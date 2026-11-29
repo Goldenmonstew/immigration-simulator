@@ -634,7 +634,7 @@ export const sourceUrls: Record<string, string> = {
     'https://www.federalregister.gov/documents/full_text/html/2025/09/24/2025-18602.html',
   'SRC-309': 'https://uscode.house.gov/us/usc/t8/s1255/',
   'SRC-310':
-    'https://www.uscis.gov/sites/default/files/document/policy-alerts/05.21.2026_Discretionary_Adjudication_of_Adjustment_of_Status_Applications_PM-602-0199.pdf',
+    'https://www.uscis.gov/sites/default/files/document/memos/PM-602-0199-AdjustmentOfStatusAndDiscretion-20260521.pdf',
   'SRC-311': 'https://uscode.house.gov/us/usc/t8/s1182/',
   'SRC-312':
     'https://www.ecfr.gov/api/versioner/v1/full/2026-11-19/title-42.xml?part=34',
