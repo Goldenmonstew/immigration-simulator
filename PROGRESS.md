@@ -1561,3 +1561,4 @@
 | 1696 | 任务 143 审核修正（review143-4）：政策页 GV-03 补登 PD-446 | `apps/web/lib/greece-policy.ts`、`apps/web/test/greece.test.tsx` |
 | 1697 | 任务 143 报告补"审核修正（review143-4）"一节与 GV-03 输入组合 54 格表 | `docs/tasks/reports/143-gr-reform.md` |
 | 2000 | 任务 151：逐条核对 SRC-098（General Scheme 2026）各 Head 的原文定位并登记 2026-11-29 复核结果；新增 PD-490 至 PD-497（生效与过渡、两年连续居住的缺席、年数折天、自足、语言与公民知识、附表 1 罪行、s16A 新增排除、申请期间持续条件）；PD-119 改为指向第二栏 | `docs/SOURCES.md`、`docs/pending-details.md` |
+| 2001 | 任务 151：新增爱尔兰入籍修法草案参数 `irelandGeneralScheme2026`（规则集 `ie.general-scheme-2026-09`，`basedOn` 现行法律）：连续居住 2 年、回溯 10 年／5 年、累计 2190／1095 天、婚姻 5 年、自足条件的 2 年与 6 个月、附表 1 罪行清单、公布日，各带 SRC-098 页码 | `packages/policy-data/src/parameters/ireland-general-scheme-2026.ts`、`packages/policy-data/src/index.ts` |
