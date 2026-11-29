@@ -155,6 +155,13 @@ export interface MyFullRequest {
     completeTravelRecords?: boolean;
     taxReturnsFiveYears?: boolean;
     inFederationOnMerdekaDay?: boolean;
+    /**
+     * A citizenship application already made and still pending. Read only
+     * by the Act A1752 column: an application pending when the Act comes
+     * into operation is decided under the unamended text (SRC-501 s.12(2)).
+     */
+    pendingApplication?:
+      'none' | 'naturalisation' | 'wife-registration' | 'child-registration';
   };
   mm2h?: {
     category?: MyMm2hCategory;

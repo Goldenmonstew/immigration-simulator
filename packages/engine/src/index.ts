@@ -303,6 +303,7 @@ export {
 } from './united-states-full';
 export type * from './united-states-full';
 export { MY_FULL_PATHWAYS, evaluateMalaysiaFull } from './malaysia-full';
+export { evaluateMalaysiaAmendment } from './malaysia-full-amendment';
 export type {
   MyFamilyTie,
   MyFullRequest,
