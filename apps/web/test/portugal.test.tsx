@@ -34,6 +34,7 @@ import {
 } from '../lib/portugal-fields';
 import { portugalModule as pt } from '../lib/portugal-module';
 import { decodeDraft, encodeDraft, linkedResultDraft } from '../lib/share';
+import { diffPathways } from '../lib/whatif';
 import { sourceUrls } from '../lib/sources';
 import { draftStorage } from '../lib/storage';
 import { ukModule } from '../lib/uk-module';
@@ -504,6 +505,42 @@ test('earlier links keep the receipt meaning and leave the ARI family version pe
       investment: { ...ariRead.investment, filedBeforeFamilyRule: true },
     }),
   ).toBeUndefined();
+});
+
+// review141-1 #6: a condition that no longer applies after the change is
+// listed even when the engine leaves it out.
+test('the comparison lists a family renewal condition that stops applying', () => {
+  const draft: PortugalDraft = {
+    ...permanentDraft(),
+    simulationDate: '2025-10-24',
+    targets: ['renewal'],
+    renewal: { purpose: 'family-reunification' },
+  };
+  const renewalPath = (simulationDate: string) =>
+    pathway({ ...draft, simulationDate }, 'PT-TEMPORARY-RENEWAL');
+  const before = renewalPath('2025-10-24');
+  const after = renewalPath('2025-10-22');
+  expect(before.checks.map(({ id }) => id)).toContain('PT-E06-FAMILY');
+  expect(after.checks.map(({ id }) => id)).not.toContain('PT-E06-FAMILY');
+  expect(pt.whatif.listRemoved).toBe(true);
+  expect(
+    diffPathways(before, after, undefined, true).becameInapplicable.map(
+      ({ id }) => id,
+    ),
+  ).toEqual(['PT-E06-FAMILY']);
+  // Other countries keep listing only conditions marked inapplicable.
+  expect(diffPathways(before, after).becameInapplicable).toEqual([]);
+  // A condition already inapplicable before, or kept, is not listed.
+  const kept = before.checks[0];
+  const gone = { ...before.checks[1], applicable: false };
+  expect(
+    diffPathways(
+      { ...before, checks: [kept, gone] },
+      { ...before, checks: [kept] },
+      undefined,
+      true,
+    ).becameInapplicable,
+  ).toEqual([]);
 });
 
 // Shared options from task 93: scenario fragments between result, edit and
