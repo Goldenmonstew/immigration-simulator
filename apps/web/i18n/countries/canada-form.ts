@@ -293,8 +293,10 @@ export const caFormZh = {
   'ca.field.equityOnlyFromPay': '股权只来自薪酬',
   'ca.field.licenceRequired': '岗位需要执照',
   'ca.field.validLicence': '持有有效执照',
-  'ca.field.consecutiveOntarioMonths': '递交前一年在安省同一岗位的连续月数',
-  'ca.field.lowerOntarioMonths': '递交前两年在安省同一岗位的累计月数',
+  'ca.field.consecutiveOntarioMonths':
+    '递交前一年在安省同一岗位（同一雇主、NOC 与地点）全职的连续月数',
+  'ca.field.lowerOntarioMonths':
+    '递交前两年在安省同一岗位（同一雇主、NOC 与地点）全职的累计月数',
   'ca.field.ontarioWork': '近五年的全职工作经验',
   'ca.field.noc': '职业 NOC 代码',
   'ca.field.months': '月数',
@@ -1137,9 +1139,9 @@ export const caFormEn: Record<keyof typeof caFormZh, string> = {
   'ca.field.licenceRequired': 'The job requires a licence',
   'ca.field.validLicence': 'Valid licence held',
   'ca.field.consecutiveOntarioMonths':
-    'Consecutive months in the same Ontario job in the year before filing',
+    'Consecutive full-time months in the same Ontario job (same employer, NOC and location) in the year before filing',
   'ca.field.lowerOntarioMonths':
-    'Total months in the same Ontario job in the two years before filing',
+    'Total full-time months in the same Ontario job (same employer, NOC and location) in the two years before filing',
   'ca.field.ontarioWork': 'Full-time work in the past five years',
   'ca.field.noc': 'NOC code',
   'ca.field.months': 'Months',

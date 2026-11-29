@@ -467,11 +467,17 @@ export function pnpChecks({ req, L, check }: Context): Item[] {
             driving === undefined ? undefined : driving ? sameJob : experience,
           ),
           L(
-            `同岗连续 ${on.sameJobMonths} 个月，近期合资格安省毕业生为 ${on.graduateJobMonths} 个月；或近五年相关 NOC 等值 ${on.relatedJobMonths} 个月。必需的执照须有效，驾驶岗位仍须连续同岗经历。`,
-            `Verify ${on.sameJobMonths} consecutive months in the job, ${on.graduateJobMonths} for recent eligible Ontario graduates, or ${on.relatedJobMonths} equivalent months in eligible NOCs in the last five years. A mandatory valid licence may exempt experience, except for drivers.`,
+            `同岗连续 ${on.sameJobMonths} 个月，近期合资格安省毕业生为 ${on.graduateJobMonths} 个月；或近五年相关 NOC 等值 ${on.relatedJobMonths} 个月。必需的执照须有效，驾驶岗位仍须连续同岗经历。全职指每周至少 ${on.experienceHoursPerWeek} 小时有偿工作；同岗指同一雇主、NOC 代码与工作地点。`,
+            `Verify ${on.sameJobMonths} consecutive months in the job, ${on.graduateJobMonths} for recent eligible Ontario graduates, or ${on.relatedJobMonths} equivalent months in eligible NOCs in the last five years. A mandatory valid licence may exempt experience, except for drivers. Full time means at least ${on.experienceHoursPerWeek} paid hours a week; the same job means the same employer, NOC code and location.`,
           ),
-          [ref('SRC-272', 'O. Reg. 422/17 ss1, 5(1) paras 4–8, 5(2)–(4), 16')],
-          ['PD-251'],
+          [
+            ref('SRC-272', 'O. Reg. 422/17 ss1, 5(1) paras 4–8, 5(2)–(4), 16'),
+            ref(
+              'SRC-272',
+              'Workforce Priority (272b): Work experience, job offer under TEER 0–3',
+            ),
+          ],
+          ['PD-251', 'PD-465'],
         ),
       );
       const trade =
@@ -542,16 +548,16 @@ export function pnpChecks({ req, L, check }: Context): Item[] {
             education(a, provincialReceipt, true),
           ),
           L(
-            `两年内安省合法同岗累计 ${on.lowerTeerMonths} 个月，持所需执照、中学或等值学历，四项均达 CLB/NCLC ${on.lowerLanguage}。`,
-            `Within the past two years accumulate ${on.lowerTeerMonths} lawful months in the offered Ontario job. Check any mandatory licence, secondary or equivalent education and CLB/NCLC ${on.lowerLanguage} in all four skills.`,
+            `两年内安省合法同岗全职累计 ${on.lowerTeerMonths} 个月，持所需执照、中学或等值学历，四项均达 CLB/NCLC ${on.lowerLanguage}。全职指每周至少 ${on.experienceHoursPerWeek} 小时有偿工作；同岗指同一雇主、NOC 代码与工作地点。`,
+            `Within the past two years accumulate ${on.lowerTeerMonths} lawful full-time months in the offered Ontario job. Check any mandatory licence, secondary or equivalent education and CLB/NCLC ${on.lowerLanguage} in all four skills. Full time means at least ${on.experienceHoursPerWeek} paid hours a week; the same job means the same employer, NOC code and location.`,
           ),
           [
             ref(
               'SRC-272',
-              'O. Reg. 422/17 ss6, 15; Workforce Priority: Applicant requirements',
+              'O. Reg. 422/17 ss6, 15; Workforce Priority: Applicant requirements; Work experience, job offer under TEER 4 or 5 (272b)',
             ),
           ],
-          ['PD-251'],
+          ['PD-251', 'PD-465'],
         ),
       );
     }

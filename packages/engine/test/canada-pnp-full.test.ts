@@ -383,4 +383,21 @@ describe('provincial nominee class and Ontario Workforce Priority', () => {
       ),
     ).toBe(false);
   });
+  test('task 148: experience counts full-time months in the same employer, NOC and location (SRC-272b, 2026-11-18)', () => {
+    const higher = on(50, {});
+    expect(higher.status).toBe('MET');
+    expect(higher.explanation).toMatch(/30.*NOC/);
+    expect(
+      on(50, { consecutiveOntarioMonths: undefined }).pendingDetails,
+    ).toContain('PD-465');
+    const lower = on(52, {
+      category: 'lower',
+      offerNoc: '44101',
+      lowerOntarioMonths: 9,
+      education: 'secondary',
+      language: { date: '2026-10-19', scores: [4, 4, 4, 4] },
+    });
+    expect(lower.status).toBe('MET');
+    expect(lower.explanation).toMatch(/30.*NOC/);
+  });
 });

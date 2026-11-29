@@ -736,6 +736,7 @@ export const canadaFull2026_11 = {
         graduateJobMonths: 3,
         relatedJobMonths: 24,
         lowerTeerMonths: 9,
+        experienceHoursPerWeek: 30,
         highLanguage: 6,
         tradeLanguage: 5,
         lowerLanguage: 4,
@@ -750,6 +751,11 @@ export const canadaFull2026_11 = {
           srcId: 'SRC-272',
           locator:
             'O. Reg. 422/17 ss1, 4–7, 15–16; Workforce Priority: Steps to apply; 2026 program updates, August 4; OINP application process: Cost to apply',
+        },
+        {
+          srcId: 'SRC-272',
+          locator:
+            'Workforce Priority (272b, Updated 2026-11-18): Work experience, Full-time work experience and Work experience in the employment position',
         },
         {
           srcId: 'SRC-279',
