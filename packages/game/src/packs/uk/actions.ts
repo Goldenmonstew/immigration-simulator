@@ -1,4 +1,4 @@
-import { addDays, firstWeekday } from '../../calendar';
+import { quarterDays } from '../../calendar';
 import { balance as b } from '../../balance';
 import { characterOf } from '../../characters';
 import {
@@ -268,7 +268,7 @@ export function afterAction(
     const posted = notices.filter((n) =>
       next.flags.includes(`quarter-board-${n.id}`),
     );
-    const quizDate = firstWeekday(firstWeekday(addDays(state.date, 7), 2), 6);
+    const quizDate = quarterDays(state.date, b.monthsPerQuarter).weekend;
     next.outcome.text = {
       zhCN: posted
         .map(

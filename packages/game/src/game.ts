@@ -1,4 +1,4 @@
-import { addDays, addMonths, firstWeekday } from './calendar';
+import { addMonths, quarterDays } from './calendar';
 import { defaultBalance } from './default-balance';
 import type { GameContentPack, GameTools } from './content-pack';
 import type {
@@ -1051,19 +1051,14 @@ export function createGame<
     const weather = (['sunny', 'cloudy', 'rain', 'snow'] as Weather[])[
       weights.findIndex((n) => (cursor -= n) < 0)
     ];
-    const workday = firstWeekday(addDays(state.date, 7), 2);
-    const weekend = firstWeekday(workday, 6);
-    const quarterEnd = addMonths(state.date, b.monthsPerQuarter);
-    const fallbackDate = addDays(quarterEnd, -1);
     const scheduled = pack.calendar?.(state);
-    let specialDate = scheduled?.date ?? fallbackDate;
     // Keep the festival's weekday when it falls before the playable weekend.
-    while (specialDate >= state.date && specialDate <= weekend)
-      specialDate = addDays(specialDate, 7);
-    const special =
-      specialDate > weekend && specialDate < quarterEnd
-        ? { date: specialDate, festival: scheduled?.festival }
-        : { date: fallbackDate, festival: undefined };
+    const days = quarterDays(state.date, b.monthsPerQuarter, scheduled?.date);
+    const { workday, weekend } = days;
+    const special = {
+      date: days.special,
+      festival: days.onSchedule ? scheduled?.festival : undefined,
+    };
     state.day = {
       index,
       kind: (['workday', 'weekend', 'special'] as const)[index],

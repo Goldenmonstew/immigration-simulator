@@ -2,7 +2,7 @@ import {
   evaluateUnitedStatesFull,
   type UsFullResult,
 } from '@uk-immigration/engine';
-import { addDays, addMonths, firstWeekday } from '../../calendar';
+import { addDays, addMonths, quarterWorkday } from '../../calendar';
 import type { GameTools } from '../../content-pack';
 import type {
   Achievement,
@@ -112,8 +112,7 @@ const i751OpenToday = (state: UsState) => i751OpenOn(state, state.day.date);
 
 const visaHours = usPlaces.find((place) => place.id === 'visa')!.hours!;
 /** A quarter's workday, as the shared day plan sets it (game.ts beginDay). */
-export const workdayOf = (quarterStart: IsoDate) =>
-  firstWeekday(addDays(quarterStart, 7), 2);
+export const workdayOf = quarterWorkday;
 
 /**
  * Whether a trip home would keep a conditional resident away on every day the

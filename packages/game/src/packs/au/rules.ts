@@ -8,7 +8,7 @@ import {
   type CountryResult,
 } from '@uk-immigration/engine';
 import { auRegionalParameters } from '@uk-immigration/policy-data';
-import { addDays, addMonths, firstWeekday } from '../../calendar';
+import { addMonths, quarterWorkday } from '../../calendar';
 import type { EvaluationAdapter } from '../../content-pack';
 import type { GameState, IsoDate, Locale, Progress } from '../../model';
 import { auBalance as b } from './balance';
@@ -196,7 +196,7 @@ function visaMonthsLeft(state: AuState): number {
 export function workdayAfter(state: AuState, through: IsoDate): IsoDate {
   let quarter = state.date;
   while (quarter < through) quarter = addMonths(quarter, b.monthsPerQuarter);
-  return firstWeekday(addDays(quarter, 7), 2);
+  return quarterWorkday(quarter);
 }
 
 function progress(state: AuState): Progress<AuColumn, AuOutcome> {

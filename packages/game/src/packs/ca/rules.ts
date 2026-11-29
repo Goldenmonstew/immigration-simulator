@@ -6,7 +6,7 @@ import {
   type Locale,
 } from '@uk-immigration/engine';
 import { canadaFull2026_11 } from '@uk-immigration/policy-data';
-import { addDays, addMonths, dayMs, firstWeekday } from '../../calendar';
+import { addDays, addMonths, dayMs, quarterWorkday } from '../../calendar';
 import type { EvaluationAdapter } from '../../content-pack';
 import type { GameState, IsoDate, Progress } from '../../model';
 import { caBalance as b } from './balance';
@@ -373,7 +373,7 @@ export function offerLanguageLevel(teer: number) {
 }
 
 /** A quarter's one workday, when offices open (as the shared calendar plays it). */
-const workdayOf = (quarter: IsoDate) => firstWeekday(addDays(quarter, 7), 2);
+const workdayOf = quarterWorkday;
 /** The start of the last coming quarter whose workday is on or before a date. */
 function lastQuarterBy(state: CaState, date: IsoDate): IsoDate | undefined {
   let last: IsoDate | undefined;

@@ -9,7 +9,7 @@ import {
   portugal2026_11,
   portugalFull2026_11,
 } from '@uk-immigration/policy-data';
-import { addDays, addMonths, firstWeekday } from '../../calendar';
+import { addDays, addMonths, quarterWorkday } from '../../calendar';
 import type { EvaluationAdapter } from '../../content-pack';
 import type { GameState, IsoDate, Locale, Progress } from '../../model';
 import { ptBalance as b } from './balance';
@@ -117,10 +117,6 @@ export function renewalWindow(state: { timeline: PtTimeline }) {
     closes: addDays(to, -time.renewalDeadlineDays.value),
   };
 }
-
-/** A quarter's workday: the first Tuesday after its first week (game.ts beginDay). */
-const quarterWorkday = (quarter: IsoDate) =>
-  firstWeekday(addDays(quarter, 7), 2);
 
 /** The first workday on or after a date, for a player who stays in Portugal. */
 export function workdayAfter(state: { date: IsoDate }, date: IsoDate) {
