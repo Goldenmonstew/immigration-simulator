@@ -133,11 +133,17 @@
   margin: 4px 0;
   font-size: 1rem;
 }
-.summary a {
-  display: inline-flex;
-  align-items: center;
+.summary li > button {
   min-height: 44px;
+  padding: 8px 0;
+  border: 0;
+  background: transparent;
+  color: #1d70b8;
   font-size: 1rem;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  cursor: pointer;
 }
 @media (min-width: 768px) {
   .summary {

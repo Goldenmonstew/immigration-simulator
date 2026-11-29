@@ -32,7 +32,7 @@ import { basisRule, shorterPathwaysNotUsed } from '../lib/gap-summary';
 import site from '../app/site.module.css';
 import styles from '../app/uk/result/result.module.css';
 
-function jumpToAssessment(id: string) {
+export function jumpToAssessment(id: string) {
   const heading = document.getElementById(id);
   heading?.focus({ preventScroll: true });
   heading?.scrollIntoView({ block: 'start' });

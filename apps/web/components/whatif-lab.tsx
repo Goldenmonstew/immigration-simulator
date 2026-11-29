@@ -26,6 +26,7 @@ import {
   type WhatIfTarget,
 } from '../lib/whatif';
 import { PolicyStatus, ruleSetStatusText } from './policy-status';
+import { jumpToAssessment } from './result-view';
 import { ShareLink } from './share-link';
 import site from '../app/site.module.css';
 import resultStyles from '../app/uk/result/result.module.css';
@@ -215,7 +216,7 @@ function Comparison({
 type Column = ReturnType<typeof displayedColumns>[number];
 
 // Phones only: the outcome and date of each column, right after the controls.
-function MobileSummary({
+export function MobileSummary({
   columns,
   earliestLabel,
 }: {
@@ -271,18 +272,14 @@ function MobileSummary({
                   </p>
                 );
               })}
-              <a
-                href={`#${id}-heading`}
-                onClick={(event) => {
-                  // Keep the scenario in the address; only scroll.
-                  event.preventDefault();
-                  document
-                    .getElementById(`${id}-heading`)
-                    ?.scrollIntoView({ block: 'start' });
-                }}
+              {/* Like the result page: move focus to the column, keep the
+                  scenario in the address. */}
+              <button
+                type="button"
+                onClick={() => jumpToAssessment(`${id}-heading`)}
               >
                 {t('whatif.summaryJump').replace('{column}', column.title)}
-              </a>
+              </button>
             </li>
           );
         })}
@@ -341,6 +338,10 @@ function WhatIfLab<D extends CountryDraft, K>({
     : readPageResult(country, locale, afterDraft, 'preview');
   const after = compared?.result;
   const beforeColumns = displayedColumns(country, before);
+  // One pairing feeds both the phone summary and the comparison columns.
+  const columns = after
+    ? pairById(beforeColumns, displayedColumns(country, after))
+    : [];
   return (
     <>
       <p className={site.lead}>{t('whatif.intro')}</p>
@@ -376,7 +377,7 @@ function WhatIfLab<D extends CountryDraft, K>({
         </section>
         {after && !(after.shortCircuit && !after.columns.length) && (
           <MobileSummary
-            columns={pairById(beforeColumns, displayedColumns(country, after))}
+            columns={columns}
             earliestLabel={country.earliestLabel}
           />
         )}
@@ -392,54 +393,54 @@ function WhatIfLab<D extends CountryDraft, K>({
           {!after ? (
             <p role="status">{t('form.fixErrors')}</p>
           ) : (
-            pairById(beforeColumns, displayedColumns(country, after)).map(
-              ({ id, before: previous, after: next }) => {
-                const column = (next ?? previous)!;
-                const ruleSet = column.ruleSet;
-                // Screening can stop the whole run before any column is assessed.
-                const paths =
-                  after.shortCircuit && !after.columns.length
-                    ? []
-                    : pairById(previous?.pathways ?? [], next?.pathways ?? []);
-                return (
-                  <section
-                    key={id}
-                    aria-labelledby={`${id}-heading`}
-                    className={`${resultStyles.assessment} ${ruleSet?.kind === 'ANNOUNCED' ? resultStyles.announced : ''}`}
-                  >
-                    <h2 id={`${id}-heading`}>{column.title}</h2>
-                    {ruleSet &&
-                      ruleSetStatusText(ruleSet, locale) !== column.title && (
-                        <span
-                          className={`${site.badge} ${ruleSet.kind === 'ANNOUNCED' ? site.announced : ''}`}
-                        >
-                          {ruleSetStatusText(ruleSet, locale)}
-                        </span>
-                      )}
-                    {paths.length ? (
-                      paths.map((path) => {
-                        const title = (path.after ?? path.before)!.title;
-                        return (
-                          <Fragment key={path.id}>
-                            {(paths.length > 1 || title !== column.title) && (
-                              <h3>{title}</h3>
-                            )}
-                            <Comparison
-                              before={path.before}
-                              after={path.after}
-                              earliestLabel={country.earliestLabel}
-                              compared={country.whatif.compared}
-                            />
-                          </Fragment>
-                        );
-                      })
-                    ) : (
-                      <p>{t('result.missingAssessment')}</p>
+            columns.map(({ id, before: previous, after: next }) => {
+              const column = (next ?? previous)!;
+              const ruleSet = column.ruleSet;
+              // Screening can stop the whole run before any column is assessed.
+              const paths =
+                after.shortCircuit && !after.columns.length
+                  ? []
+                  : pairById(previous?.pathways ?? [], next?.pathways ?? []);
+              return (
+                <section
+                  key={id}
+                  aria-labelledby={`${id}-heading`}
+                  className={`${resultStyles.assessment} ${ruleSet?.kind === 'ANNOUNCED' ? resultStyles.announced : ''}`}
+                >
+                  <h2 id={`${id}-heading`} tabIndex={-1}>
+                    {column.title}
+                  </h2>
+                  {ruleSet &&
+                    ruleSetStatusText(ruleSet, locale) !== column.title && (
+                      <span
+                        className={`${site.badge} ${ruleSet.kind === 'ANNOUNCED' ? site.announced : ''}`}
+                      >
+                        {ruleSetStatusText(ruleSet, locale)}
+                      </span>
                     )}
-                  </section>
-                );
-              },
-            )
+                  {paths.length ? (
+                    paths.map((path) => {
+                      const title = (path.after ?? path.before)!.title;
+                      return (
+                        <Fragment key={path.id}>
+                          {(paths.length > 1 || title !== column.title) && (
+                            <h3>{title}</h3>
+                          )}
+                          <Comparison
+                            before={path.before}
+                            after={path.after}
+                            earliestLabel={country.earliestLabel}
+                            compared={country.whatif.compared}
+                          />
+                        </Fragment>
+                      );
+                    })
+                  ) : (
+                    <p>{t('result.missingAssessment')}</p>
+                  )}
+                </section>
+              );
+            })
           )}
         </div>
       </div>

@@ -1469,3 +1469,4 @@
 | 1636 | 任务 140 报告追加审核修正（review140-3）一节（含边界表），初版实现描述标注已被替代 | `docs/tasks/reports/140-de-reform.md` |
 | 1637 | 任务 140 审核建议（review140-4）：离境当天输出 UNKNOWN 时，完整结果的 DE-C28 带出"离境之前递交"的条件日期与中断后的预测日期 | `packages/engine/src/germany-full.ts`、`packages/engine/test/germany-full.test.ts` |
 | 1638 | 任务 140 报告收尾（review140-4）：初版描述标注已被替代，追加第四轮一节 | `docs/tasks/reports/140-de-reform.md` |
+| 1916 | 任务 156 审核修正（review156-1 问题 1、建议）：手机对比页"结果摘要"的跳转改为按钮，沿用结果页的 `jumpToAssessment`（改为导出）滚动并把焦点移到目标栏标题，对比页栏标题加 `tabIndex={-1}`，不再用只含标题片段的 `href`；摘要与对比栏共用同一份配对结果；新增 `whatif-summary.test.tsx`（中英文：触发后 `document.activeElement` 是目标标题，地址 hash 不变） | `apps/web/components/whatif-lab.tsx`、`apps/web/components/result-view.tsx`、`apps/web/app/uk/whatif/whatif.module.css`、`apps/web/test/whatif-summary.test.tsx` |
