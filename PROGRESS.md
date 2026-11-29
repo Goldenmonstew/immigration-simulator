@@ -1411,3 +1411,4 @@
 | 1771 | 任务 147 审核修正（review147-2 #3）：例外说明写清 §6(b)(iii) 只适用于持所列非移民签证出行、§8(c) 只保护已签发签证不被撤销，持旧签证另办移民签证的按第三项作答（PD-235，`UNKNOWN`），并有测试 | `apps/web/i18n/countries/united-states-form.ts` |
 | 1772 | 任务 147 报告补审核修正（review147-2） | `docs/tasks/reports/147-us-reform.md` |
 | 1773 | 任务 147 审核修正（review147-3 #1、风险）：已确认的未来 NVC 开放日不论递件授权是否填写都作入境暂停的核准下界（已授权时不计），问卷与引擎同用 `entrySuspensionDate`；国籍一问说明加"按本人情况回答" | `packages/engine/src/united-states-full/admission.ts`、`packages/engine/test/united-states-full.test.ts`、`apps/web/i18n/countries/united-states-form.ts`、`apps/web/test/united-states.test.tsx` |
+| 1774 | 任务 147 审核修正（review147-3 建议）：同步 PD-235、PD-236 的说明，报告补审核修正一节 | `docs/pending-details.md`、`docs/tasks/reports/147-us-reform.md` |
