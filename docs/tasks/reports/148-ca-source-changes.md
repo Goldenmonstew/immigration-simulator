@@ -173,7 +173,7 @@
 | PROGRESS | commit | 内容 |
 |---|---|---|
 | 1796 | `Fix: CA-R74 说明按 IRPR 条文写排除条件并限定过渡期（review148-3）` | 问题：逐句对照 IRPR s.117(9)(d)、s.125(1)(d) 英文原文（"the sponsor previously made an application for permanent residence and became a permanent resident and, at the time of that application, the foreign national was a non-accompanying family member of the sponsor and was not examined"），中英文说明改为：担保人以往申请并成为 PR，而在那次申请时被担保人是其不随行家庭成员且未接受检查的，不能被担保；是否申报不是条文要件，已申报但未受检同样会被排除。不再用"未经申报"概括。风险 1：回 SRC-570 "Applications received on or before September 10, 2026" 与 "Transitional cases" 核对后写明：2019-05-31 前收件的，须当日仍在审，或在 2019-05-31 至 2026-09-10 期间待重新考虑或经上诉、司法复核发回重审；2026-09-10 之后才发回重审的不适用（2019-05-31 至 2026-09-10 收件、之后才发回重审的仍适用）。问卷题面：原来问"以往已申报并审查，或例外已确认"，按条文改为"担保人当年申请永久居民时，该子女随行、已作为不随行家庭成员接受检查或当时还不是其家庭成员，或例外已确认"。取舍：字段名与取值含义不变，答"是"仍表示不受这项排除；原来按"已申报并审查"答"是"的，在新问法下仍为"是"；只有"当时还不是其家庭成员"一类在旧问法下可能答了"否"或留空，新问法更贴近条文，旧答案不做转换。判定不变。 |
-| 1797 | `Fix: 魁省执照的到期日与没有到期日不再并存（review148-3）` | 风险 2：问卷已有的条件显示只到分节（`when`），这次给字段加 `shownWhen`（按所在记录决定是否显示），`activeCanadaAnswers` 同步略过不显示的字段，所以它们不进评估与分享。"没有到期日"只在证明类型为正式执照且没填到期日时显示；填了到期日就隐藏并丢弃，选了"没有到期日"的人自然不会再填到期日。引擎在两项同时存在时也以到期日为准。旧值同时带过期到期日与"没有到期日"时，结果为不满足，不再得出 `MET`。 |
+| 1797 | `Fix: 魁省执照的到期日与没有到期日不再并存（review148-3）` | 风险 2：问卷已有的条件显示只到分节（`when`），这次给字段加 `shownWhen`（按所在记录决定是否显示），`activeCanadaAnswers` 同步略过不显示的字段，所以它们不进评估与分享。"没有到期日"只在证明类型为正式执照且没填到期日时显示；填了到期日就隐藏，并从评估与分享中剔除（编辑中的草稿仍保留隐藏值，清空到期日后该答项会重新显示），选了"没有到期日"的人自然不会再填到期日。引擎在两项同时存在时也以到期日为准。旧值同时带过期到期日与"没有到期日"时，结果为不满足，不再得出 `MET`。 |
 | 1798 | `Docs: 任务 148 报告补审核修正一节（review148-3）` | 建议：事项 5 的来源摘要改为最终口径（SCLPC 担保人的原类别只有配偶或同居伴侣，补排除条件与过渡条件），"第一轮实现"的标记覆盖到判断与测试两段。本节。 |
 
 ### 测试
@@ -194,3 +194,50 @@
 
 - 没有在浏览器里检查"没有到期日"一题随到期日显示、隐藏的交互，留给视觉验收。
 - `shownWhen` 目前只用在这一题；问卷校验（`validateStep`）对不显示的字段没有另加处理，因为它被隐藏时值已不进评估与分享。
+
+## 审核修正（review148-4）
+
+第四轮 Codex 审核：2 个问题（都在 CA-R74 的文字上）、1 条风险、1 条建议。分支先已由协调员合入最新 main（`44f8283d`）。CA-R74 的三处文字（结果说明、问卷题面、SRC-570 登记备注）这次从下面同一张对照表出，逐句核对后再改。先写测试：三处文字一致性的断言在改前失败；出生即为公民的担保人回归（答"是"为满足、"否"为不满足、留空为 `UNKNOWN`）在改前也通过，因为判定逻辑没变，变的是题面能否照实答"是"。
+
+### 原句对照表
+
+英文原句摘自 `policy-sources/2026-11-29-ca-irpr.xml`（SRC-261b）与 `policy-sources/2026-11-29-ca-family-r117-public-policy.html`（SRC-570）。"—"表示该处不涉及这一句。
+
+| 原文 | 结果说明（CA-R74，中文） | 问卷题面（`priorDisclosureExamOrExceptionConfirmed`，答"是"表示不受排除） | 登记备注（SRC-570） |
+|---|---|---|---|
+| IRPR s.117(9)(d)："subject to subsection (10), the sponsor previously made an application for permanent residence and became a permanent resident and, at the time of that application, the foreign national was a non-accompanying family member of the sponsor and was not examined." | 按 s.117(9)(d)（家庭类）与 s.125(1)(d)（SCLPC 类），担保人以往申请并成为永久居民，而在那次申请时被担保人是担保人的不随行家庭成员且未接受检查的，不能被担保；是否申报不是条文要件，已申报但未受检同样会被排除。 | "是"包括：担保人从未申请过永久居民身份（例如出生即为加拿大公民）；或担保人当年申请时该子女随行、已作为不随行家庭成员接受检查或当时还不是其家庭成员。 | 担保人曾申请并取得 PR，而被担保人在那次申请时是其不随行家庭成员且未接受检查的，终身不能被担保（是否申报不是条文要件）。 |
+| IRPR s.117(10)："Subject to subsection (11), paragraph (9)(d) does not apply in respect of a foreign national referred to in that paragraph who was not examined because an officer determined that they were not required by the Act or the former Act, as applicable, to be examined." | 2026-09-10 以后收件的申请，只能按家庭类 s.117(10)、SCLPC 类 s.125(2) 的例外或人道理由处理。 | "或例外已确认"。 | R117(10)、R125(2)：官员认定当时依法无须检查的除外，R117(11)、R125(3) 另有限制。 |
+| IRPR s.125(1)(d)：与 s.117(9)(d) 同句，"subject to subsection (2)"，适用于 SCLPC 类。 | 同第一行。 | 同第一行。 | 同第一行。 |
+| IRPR s.125(2)：与 s.117(10) 同句，"Subject to subsection (3), paragraph (1)(d) does not apply …"。 | 同第二行。 | 同第二行。 | 同第二行。 |
+| SRC-570 "Applications received on or before September 10, 2026"："applications received before May 31, 2019, that remained in process as of May 31, 2019"；"applications received between May 31, 2019, and September 10, 2026 … This includes applications … sent back to IRCC for redetermination after September 10, 2026."；"applications pending reconsideration between May 31, 2019, and September 10, 2026" | 2019-05-31 前收件的，须当日仍在审，或在 2019-05-31 至 2026-09-10 期间待重新考虑或经上诉、司法复核发回重审，不能单凭收件日适用；2019-05-31 至 2026-09-10 收件、2026-09-10 之后才发回重审的仍适用。 | — | 适用于 2019-05-31 前收件且当日仍在审的、2019-05-31 至 2026-09-10 收件的（之后才发回重审的仍适用）、这期间待重新考虑的申请。 |
+| SRC-570 "Transitional cases"："The public policy also applies if an appeal before the Immigration Appeal Division (IAD) or a judicial review at the Federal Court has been allowed and an application has been sent back to IRCC for a new decision between May 31, 2019, and September 10, 2026." | 当日已结案、只靠重新考虑或发回重审取得适用资格的，须在这一期间内，2026-09-10 之后才发回重审的不适用；当日仍在审的早期收件已满足时间条件，之后再发回重审不影响。 | — | 以及在这期间经上诉或司法复核发回重审的申请；当日已结案的早期收件只能靠这期间的重新考虑或发回重审取得资格，2026-09-10 之后才发回的不适用。 |
+| SRC-570 "Applications received after September 10, 2026"："unless Humanitarian & Compassionate (H&C) considerations under sections A25 or A25.1 … or an exception as outlined under R117(10) or R125(2) apply." | 同第二行。 | — | 2026-09-11 起收件的按 R117(9)(d)／R125(1)(d) 审，除非适用 H&C（IRPA ss.25、25.1）或例外：家庭类 R117(10)、SCLPC 类 R125(2)。 |
+| SRC-570 "Eligibility"："The foreign national has applied as either of the following: a spouse or a common-law partner under the SCLPC class; a spouse, a common-law partner, conjugal partner or a dependent child under the family class"；"The sponsor was granted permanent residence status in Canada as any of the following: a resettled refugee …; a protected person; a sponsored spouse, a common-law partner, a conjugal partner or a dependent child under the family class; a sponsored spouse or a common-law partner under the SCLPC class"；"The foreign national, if declared and examined at the time their sponsor immigrated to Canada, would not have made their sponsor ineligible in the class under which the sponsor applied and was granted permanent residence." | 2026-09-10 及以前收件的适用豁免这一排除的公共政策，须同时满足：被担保人是家庭类的配偶、同居伴侣、婚姻性伴侣或受抚养子女，或 SCLPC 类的配偶或同居伴侣；担保人以重新安置难民、受保护人、家庭类被担保的配偶、同居伴侣、婚姻性伴侣或受抚养子女，或 SCLPC 类被担保的配偶或同居伴侣身份取得 PR；该家庭成员若当时申报并受检，不会使担保人失去原移民类别的资格。 | — | 同左，另记受抚养子女按 IRPR s.2 定义，家庭类按 IRPR s.25.1 收件日锁龄。 |
+
+题面的"是"在原先三种情形之外补了"担保人从未申请过永久居民身份"：这类担保人不存在"当年申请时不随行"的家庭成员，s.117(9)(d)／s.125(1)(d) 不适用。字段名和取值含义不变，旧答案不做转换。
+
+### 做了什么（按 commit）
+
+| PROGRESS | commit | 内容 |
+|---|---|---|
+| 1799 | `Fix: CA-R74 结果说明、题面与登记备注按条文对照表对齐（review148-4）` | 问题 1：SRC-570 登记备注首段按条文改写，不再把"未申报"和"未接受检查"写成两个独立的排除条件，补 R117(10)／R125(2) 与 (11)／(3)；过渡一条按原文分开写各类适用情形。问题 2：题面"是"的情形补"担保人从未申请过永久居民身份（例如出生即为加拿大公民）"（中英文）。风险："之后才发回重审的不适用"限定为 2019-05-31 当日已结案、只靠这期间的重新考虑或发回重审取得资格的早期收件；当日仍在审的早期收件已满足时间条件，之后再发回重审不影响（中英文结果说明与登记备注同步）。判定不变。 |
+| 1800 | `Docs: 任务 148 报告补审核修正一节（review148-4）` | 建议：1797 一行的"隐藏并丢弃"改为"隐藏，并从评估与分享中剔除（编辑中的草稿仍保留隐藏值，清空到期日后该答项会重新显示）"。本节与上面的对照表。 |
+
+### 测试
+
+- `canada-family-full.test.ts` "task 148: citizen-by-birth sponsor of a partner and accompanying child, prior-application answer …"：配偶担保带一名随行未成年子女、其他子女条件齐备，按题面答"是"为满足、"否"为不满足、留空为 `UNKNOWN`。
+- `canada-family-full.test.ts` "task 148: R117(9)(d) wording matches in the result, question and register"：SRC-570 登记备注不再含"未申报或未接受检查"、含"不随行家庭成员且未接受检查"；题面中英文含"担保人从未申请过永久居民身份（例如出生即为加拿大公民）"；结果说明含"不随行家庭成员且未接受检查""只靠重新考虑或发回重审取得适用资格""当日仍在审的早期收件已满足时间条件"。
+
+### 怎么验证的
+
+- 修改前：三处文字一致性的断言在改前失败，改后通过；出生即为公民的担保人回归在改前改后都通过（判定逻辑未变）。
+- 完整验收：`VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test && pnpm build`，退出码 0：error-report 3 项、policy-data 67 项、engine 6283 项通过 1 项跳过、game 1632 项、web 1455 项（合入 main 后数量增加），英国平衡测试没有超时。日志 `<scratchpad>/gate-148-review4.log`。
+- e2e：确认 4517 端口空闲后，`cd apps/e2e && E2E_PORT=4517 npx playwright test tests/canada.spec.ts tests/canada-game.spec.ts --project=desktop --reporter=line`，7 项通过；已删除 `apps/e2e/test-results`，端口已释放。日志 `<scratchpad>/e2e-148-review4.log`。
+- 对照表里结果说明一栏的中文句子逐句用 `grep -F` 在 `family.ts` 中核对存在。
+- `git diff --check origin/main...HEAD` 无输出。
+- 提交钩子每次都通过，没有使用 `--no-verify`。
+
+### 没做或没验证的
+
+- 对照表里"当日仍在审的早期收件，之后再发回重审不影响"一句是按协调员的口径写的：过渡条款原文只写了 2019-05-31 至 2026-09-10 收件、之后发回重审的仍适用，没有单独写早期收件之后发回重审的情形。
+- 没有在浏览器里截图检查加长后的题面。
