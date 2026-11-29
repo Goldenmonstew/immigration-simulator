@@ -755,10 +755,19 @@ export const germanyFull2026_11 = {
         stAG('§ 35a Satz 1', '35a'),
         {
           srcId: 'SRC-150',
-          locator:
-            'BGBl. 2025 I Nr. 364 Art. 3 Nr. 2 (p3); BGBl. 2026 I Nr. 49 (p1)',
+          locator: 'BGBl. 2025 I Nr. 364 Art. 3 Nr. 2 (p3)',
+          url: 'https://www.recht.bund.de/bgbl/1/2025/364/regelungstext.pdf?__blob=publicationFile',
         },
-        { srcId: 'SRC-150', locator: 'BT-Drs. 21/3079, Zu § 35a (p11–p12)' },
+        {
+          srcId: 'SRC-150',
+          locator: 'BGBl. 2026 I Nr. 49, Berichtigung (p1)',
+          url: 'https://www.recht.bund.de/bgbl/1/2026/49/regelungstext.pdf?__blob=publicationFile',
+        },
+        {
+          srcId: 'SRC-150',
+          locator: 'BT-Drs. 21/3079, Zu § 35a (p11–p12)',
+          url: 'https://dserver.bundestag.de/btd/21/030/2103079.pdf',
+        },
       ],
     },
     // In force the day after promulgation on 2025-12-23.
@@ -768,6 +777,7 @@ export const germanyFull2026_11 = {
         {
           srcId: 'SRC-150',
           locator: 'BGBl. 2025 I Nr. 364 Art. 7 Satz 1 (p4), Ausgabedatum (p1)',
+          url: 'https://www.recht.bund.de/bgbl/1/2025/364/regelungstext.pdf?__blob=publicationFile',
         },
       ],
     },

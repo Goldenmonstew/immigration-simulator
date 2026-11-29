@@ -1410,3 +1410,4 @@
 | 1630 | 任务 140 审核修正（review140-1 #2、#4）：SRC-100 补 § 2 Abs. 13，SRC-101 § 35a 要件补"作出或使用"，PD-156、PD-157 改写 | `docs/SOURCES.md`、`docs/pending-details.md` |
 | 1631 | 任务 140 报告追加审核修正（review140-1）一节 | `docs/tasks/reports/140-de-reform.md` |
 | 1632 | 任务 140 审核修正（review140-2 #1、建议 1）：返德当天按中断后的计时判断；模拟日之后的出境在时间检查里写成计划中的中断 | `packages/engine/src/germany.ts`、`packages/engine/test/germany.test.ts` |
+| 1633 | 任务 140 审核修正（review140-2 #3）：§ 35a 的 Nr. 364、Nr. 49 更正与 BT-Drs. 21/3079 各用自己的官方链接，结果页与政策页链接测试 | `packages/policy-data/src/parameters/germany-2026-11.ts`、`apps/web/test/germany.test.tsx` |

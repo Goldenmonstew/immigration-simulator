@@ -2328,3 +2328,47 @@ test('the § 35a questions ask for the formal decision and the latest event (rev
   expect(t('de.field.eventOn', 'zh-CN')).toContain('最近一次');
   expect(t('de.field.eventOn', 'en')).toContain('latest');
 });
+
+// review140-2 #3: each § 35a document opens its own official file.
+test('the § 35a sources link the law, the correction and the committee report separately on the result and policy pages', () => {
+  const urls = {
+    law: 'https://www.recht.bund.de/bgbl/1/2025/364/regelungstext.pdf?__blob=publicationFile',
+    correction:
+      'https://www.recht.bund.de/bgbl/1/2026/49/regelungstext.pdf?__blob=publicationFile',
+    report: 'https://dserver.bundestag.de/btd/21/030/2103079.pdf',
+  };
+  const link = (html: string, label: string) =>
+    [...html.matchAll(/<a href="([^"]+)"[^>]*>([^<]*)<\/a>/g)]
+      .filter(([, , text]) => text.includes(label))
+      .map(([, href]) => href);
+  const draft: GermanyDraft = {
+    ...sampleDraft(),
+    routes: ['R07'],
+    citizenship: { naturalisationBar: { kind: 'none' } },
+  };
+  const result = renderToStaticMarkup(
+    <ResultView country={de} result={de.run(draft, 'zh-CN')} draft={draft} />,
+  );
+  const policy = renderToStaticMarkup(
+    <LocaleContext value={{ locale: 'zh-CN', setLocale: () => {} }}>
+      <GermanyPolicyPage />
+    </LocaleContext>,
+  );
+  for (const html of [result, policy]) {
+    expect(link(html, 'BT-Drs. 21/3079')).toEqual(
+      expect.arrayContaining([urls.report]),
+    );
+    expect(new Set(link(html, 'BT-Drs. 21/3079'))).toEqual(
+      new Set([urls.report]),
+    );
+    expect(link(html, 'BGBl. 2026 I Nr. 49')).toEqual(
+      expect.arrayContaining([urls.correction]),
+    );
+    expect(new Set(link(html, 'BGBl. 2026 I Nr. 49'))).toEqual(
+      new Set([urls.correction]),
+    );
+    expect(new Set(link(html, 'BGBl. 2025 I Nr. 364'))).toEqual(
+      new Set([urls.law]),
+    );
+  }
+});
