@@ -377,6 +377,32 @@ test('the town map has every place, schedule stop and garden plot', () => {
 });
 
 test.each(['bluecard', 'spouse'])(
+  'a %s save from before the § 35a question continues with no bar and reopens the same assessment (task 140)',
+  (id) => {
+    const storage = new Map<string, string>();
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => storage.get(key) ?? null,
+      setItem: (key: string, value: string) => storage.set(key, value),
+      removeItem: (key: string) => storage.delete(key),
+    });
+    const state = de.newGame(id, 7, 'zh-CN');
+    const citizenship = { ...state.timeline.citizenship };
+    delete citizenship.naturalisationBar;
+    state.timeline.citizenship = citizenship;
+    state.result = de.deRules.evaluate(state);
+    deShell.gameStorage(id, state);
+
+    const continued = deShell.previewGameSave(id).state!;
+    expect(continued.timeline.citizenship.naturalisationBar).toEqual({
+      kind: 'none',
+    });
+    const nat = de.pathwayOf(continued.result, continued.timeline, 'nat');
+    expect(nat?.checks.find((c) => c.id === 'DE-C53-bar')?.status).toBe('MET');
+    reopen(continued);
+  },
+);
+
+test.each(['bluecard', 'spouse'])(
   'a %s save from before the livelihood question changed continues, settles and reopens the same assessment (review126-3 #1)',
   (id) => {
     const storage = new Map<string, string>();
