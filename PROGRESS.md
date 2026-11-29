@@ -1551,6 +1551,7 @@
 | 1943 | 任务 154 站点外壳的场景页名单改读 `site-countries.ts` 的 `nonUkCountries`，测试核对各国模块的 `scenarioLinks` 与之一致 | `apps/web/components/site-shell.tsx`、`apps/web/test/game-drafts.test.ts` |
 | 1944 | 任务 154 依赖告警：eslint 升到 10.15.0、typescript-eslint 升到 8.73.0，传递依赖 minimatch 由 10.2.6 升到 11.0.9 | `package.json`、`pnpm-lock.yaml` |
 | 1945 | 任务 154 分享链接与错误页：共用的列表长度上限 `MAX_LIST_ROWS`（1000 条），所有国家的分享链接与英国的草稿、情景读取超过即按无效处理；错误页预填的 issue 只带错误类型、页面路径与版本号 | `apps/web/lib/share.ts`、`apps/web/lib/uk-draft.ts`、`apps/web/app/error.tsx`、`apps/web/test/share.test.ts`、`apps/web/test/error-page.test.tsx` |
+| 1946 | 任务 154 报告 | `docs/tasks/reports/154-low-audit-items.md` |
 | 1809 | 任务 149 审核修正（review149-3）：新增按日期求值的 `nzLocationOn`（行程内为境外，出入境当天与行程外为境内，"目前是否在新西兰"只代表原模拟日，答境外而无行程覆盖时此后位置未知，行程优先于答案）；澳大利亚路径的居留资格、在境天数与预测都用它；对比页改日期时按它重写位置答案；两种起点 × 四个日期的表驱动回归 | `packages/engine/src/new-zealand-resident.ts`、`packages/engine/src/index.ts`、`apps/web/lib/new-zealand-whatif.ts`、`apps/web/test/new-zealand.test.tsx`、`docs/pending-details.md` |
 | 1810 | 任务 149 报告补审核修正（review149-3）：位置口径、两种起点的回归表与可推断的日期 | `docs/tasks/reports/149-nz-opsmanual.md` |
 | 1811 | 任务 149 审核修正（review149-4）：对比页改日期时，原日期的位置答案按引擎同一顺序读取（递交地点、"目前是否在新西兰"、宗教工作者"递交时在新西兰"），只重写用户答过的项，行程推断不出新日期位置时保留原答案；入籍、永居、旅行条件、伴侣（递交地点）、宗教工作者五条路径各加改日一天结论不变的回归 | `apps/web/lib/new-zealand-whatif.ts`、`apps/web/test/new-zealand.test.tsx` |
