@@ -219,6 +219,8 @@ export const zhCN = {
   'scenarios.needsCorrection': '需修正',
   'scenarios.beforeShare': '打开分享前的草稿',
   'scenarios.load': '载入',
+  'scenarios.continue': '继续填写',
+  'scenarios.unfinished': '尚未填完，载入后回到原来的步骤继续填写。',
   'scenarios.delete': '删除',
   'scenarios.confirmDelete': '删除情景“{name}”？',
   'scenarios.unavailable': '无法读取或保存本机情景。请检查浏览器存储是否可用。',

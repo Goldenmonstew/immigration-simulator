@@ -240,6 +240,9 @@ export const en: Record<keyof typeof zhCN, string> = {
   'scenarios.needsCorrection': 'Needs correction',
   'scenarios.beforeShare': 'Draft before opening a link',
   'scenarios.load': 'Load',
+  'scenarios.continue': 'Continue filling in',
+  'scenarios.unfinished':
+    'Not finished yet. Continue from the step where you left off.',
   'scenarios.delete': 'Delete',
   'scenarios.confirmDelete': 'Delete scenario “{name}”?',
   'scenarios.unavailable':

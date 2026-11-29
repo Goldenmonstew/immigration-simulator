@@ -65,26 +65,36 @@ export function readPageResult<D extends CountryDraft, K>(
         step: 0,
         completed: true,
       });
-    const local = importing ? draftStorage(country).draft : undefined;
+    const stored = importing ? draftStorage(country) : undefined;
+    const local = stored?.draft;
+    // A saved draft that cannot be read is kept, as the questionnaire keeps it.
     const replacing =
-      importing && (!local || answers(local) !== answers(draft));
+      importing &&
+      !stored?.rejected &&
+      (!local || answers(local) !== answers(draft));
     // The draft it replaces, with its hidden answers, is kept first.
     const backedUp =
       replacing &&
       !!local &&
       saveBeforeShare(country, t('scenarios.beforeShare', locale), local);
-    // Without a backup the local draft stays, as when a link opens beside it.
-    if (replacing && (!local || backedUp)) draftStorage(country, draft);
+    // Without a backup the local draft stays, as when a link opens beside it;
+    // a link whose draft cannot be saved is not loaded either.
+    const imported =
+      replacing &&
+      (!local || backedUp) &&
+      draftStorage(country, draft).available;
     if (!cached && (importing || source === null))
       rememberResult(country, draft, result, locale, deviceDay);
-    // Opened beside a local draft it did not replace (a refresh keeps the
-    // notice the page already shows).
-    const kept = (opening && !importing) || (replacing && !!local && !backedUp);
+    // Opened beside a local draft it did not replace. A link with the local
+    // draft's own answers counts as loaded; a refresh keeps the notice the
+    // page already shows.
+    const sameAnswers = importing && !stored?.rejected && !replacing;
+    const kept = opening && !imported && !sameAnswers;
     return {
       draft,
       result,
       shared,
-      ...(backedUp && { backedUp }),
+      ...(imported && backedUp && { backedUp }),
       ...(kept && { kept }),
     };
   }

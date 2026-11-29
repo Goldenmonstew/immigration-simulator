@@ -23,6 +23,15 @@ import {
 import site from '../app/site.module.css';
 import styles from './saved-scenarios.module.css';
 
+// An unfinished backup is continued in the questionnaire, not assessed.
+function unfinished(scenario: SavedScenario<CountryDraft>) {
+  return (
+    !scenario.invalid &&
+    scenario.id === BEFORE_SHARE_ID &&
+    !scenario.draft.completed
+  );
+}
+
 interface SavedScenariosProps<D extends CountryDraft, K> {
   country: CountryModule<D, K>;
   draft?: D;
@@ -60,7 +69,8 @@ function CountryScenarios<D extends CountryDraft, K>({
   const summaries = useMemo(
     () =>
       scenarios.map((scenario) => {
-        if (scenario.invalid) return { ...scenario, columns: undefined };
+        if (scenario.invalid || unfinished(scenario))
+          return { ...scenario, columns: undefined };
         const { result } = readPageResult(
           country,
           locale,
@@ -164,26 +174,34 @@ function CountryScenarios<D extends CountryDraft, K>({
                 ))}
               </dl>
             ) : (
-              <p>{t('scenarios.needsCorrection')}</p>
+              <p>
+                {t(
+                  unfinished(scenario)
+                    ? 'scenarios.unfinished'
+                    : 'scenarios.needsCorrection',
+                )}
+              </p>
             )}
             <div className={styles.row}>
               <Link
                 href={countryPath(
                   country.id,
                   // An unfinished backup reopens in the questionnaire.
-                  scenario.id === BEFORE_SHARE_ID && !scenario.draft.completed
-                    ? 'simulate'
-                    : 'result',
+                  unfinished(scenario) ? 'simulate' : 'result',
                 )}
                 className={site.button}
-                aria-label={`${t('scenarios.load')} ${scenario.name}`}
+                aria-label={`${t(unfinished(scenario) ? 'scenarios.continue' : 'scenarios.load')} ${scenario.name}`}
                 onClick={() => {
                   const next = loadScenario(country, scenario);
                   onLoad?.(next);
                   setSaved(false);
                 }}
               >
-                {t('scenarios.load')}
+                {t(
+                  unfinished(scenario)
+                    ? 'scenarios.continue'
+                    : 'scenarios.load',
+                )}
               </Link>
               <button
                 className={site.secondary}

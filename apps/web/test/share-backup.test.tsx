@@ -176,17 +176,22 @@ function openResultPage(hash: string) {
     return (inner.type as (props: object) => ReactNode)(inner.props);
   });
   scenarios.settle();
-  const loadBackup = () => {
-    const [link] = scenarios.find(
-      (element) =>
-        element.props['aria-label'] ===
-        `${t('scenarios.load', 'en')} ${t('scenarios.beforeShare', 'en')}`,
+  // The backup card's link: "Load", or "Continue" for an unfinished draft.
+  const backupLink = () =>
+    scenarios.find((element) =>
+      (['scenarios.load', 'scenarios.continue'] as const).some(
+        (key) =>
+          element.props['aria-label'] ===
+          `${t(key, 'en')} ${t('scenarios.beforeShare', 'en')}`,
+      ),
     );
+  const loadBackup = () => {
+    const [link] = backupLink();
     expect(link).toBeDefined();
     (link.props.onClick as () => void)();
     page.settle();
   };
-  return { page, scenarios, loadBackup };
+  return { page, scenarios, loadBackup, backupLink };
 }
 
 // The status line the result page shows above a shared result.
@@ -212,14 +217,22 @@ test.each([
   'loading the backup of an unfinished draft (%s) restores it where it was (review129-4 #1)',
   (_, local) => {
     draftStorage(uk, local);
-    const { loadBackup } = openResultPage(
+    // Watched from the start: only the shared answers are assessed
+    // (review129-5), not the unfinished backup shown in its card.
+    const run = vi.spyOn(uk, 'run');
+    const { loadBackup, backupLink } = openResultPage(
       `#s=${encodeDraft(uk, otherDraft())}`,
     );
+    expect(run).toHaveBeenCalledTimes(1);
+    expect(run.mock.calls[0][0].timeline.dateOfBirth).toBe('1985-03-04');
+    const [link] = backupLink();
+    expect(link.props['aria-label']).toBe(
+      `${t('scenarios.continue', 'en')} ${t('scenarios.beforeShare', 'en')}`,
+    );
     expect(draftStorage(uk).draft?.timeline.dateOfBirth).toBe('1985-03-04');
-    const run = vi.spyOn(uk, 'run');
     loadBackup();
     expect(draftStorage(uk).draft).toEqual(local);
-    expect(run).not.toHaveBeenCalled();
+    expect(run).toHaveBeenCalledTimes(1);
     // The questionnaire reopens on the step the user left.
     const reopened = draftReducer(createDraft(), {
       type: 'restore',
@@ -234,19 +247,14 @@ test('a second link opened on the same result page lists and loads the newest ba
   const local = answered(2, { criminality: 'no', breach: 'no', debt: 'no' });
   draftStorage(uk, local);
   const first = otherDraft('1985-03-04');
-  const { page, scenarios, loadBackup } = openResultPage(
+  const { page, scenarios, loadBackup, backupLink } = openResultPage(
     `#s=${encodeDraft(uk, first)}`,
   );
   location.hash = `#s=${encodeDraft(uk, otherDraft('1979-12-30'))}`;
   handlers.hashchange();
   page.settle();
   scenarios.settle();
-  const cards = scenarios.find(
-    (element) =>
-      element.props['aria-label'] ===
-      `${t('scenarios.load', 'en')} ${t('scenarios.beforeShare', 'en')}`,
-  );
-  expect(cards).toHaveLength(1);
+  expect(backupLink()).toHaveLength(1);
   loadBackup();
   expect(draftStorage(uk).draft?.timeline.dateOfBirth).toBe('1985-03-04');
 });
@@ -297,4 +305,37 @@ test('loading a finished backup returns to its result', () => {
   expect(draftStorage(uk).draft).toEqual(local);
   const [shown] = page.find((element) => element.props.result !== undefined);
   expect(shown).toBeDefined();
+});
+
+test('a link is not counted as loaded when its draft cannot be saved (review129-5 risk 1)', () => {
+  const local = answered(2, { criminality: 'no', breach: 'no', debt: 'no' });
+  draftStorage(uk, local);
+  const before = storage.get('uk-immigration-draft-v1');
+  vi.stubGlobal('localStorage', {
+    getItem: (key: string) => storage.get(key) ?? null,
+    setItem: (key: string, value: string) => {
+      if (key.includes('draft')) throw new Error('QuotaExceededError');
+      storage.set(key, value);
+    },
+  });
+  const page = readPageResult(uk, 'en', encodeDraft(uk, otherDraft()));
+  expect(page.result).toBeDefined();
+  expect(page.kept).toBe(true);
+  expect(page.backedUp).toBeUndefined();
+  expect(notice(`#s=${encodeDraft(uk, otherDraft())}`)).toBe(
+    t('share.viewing', 'en'),
+  );
+  expect(storage.get('uk-immigration-draft-v1')).toBe(before);
+});
+
+test('a broken local draft is not replaced by a valid link (review129-5 risk 2)', () => {
+  storage.set('uk-immigration-draft-v1', '{broken');
+  const page = readPageResult(uk, 'en', encodeDraft(uk, otherDraft()));
+  expect(page.result).toBeDefined();
+  expect(page.kept).toBe(true);
+  expect(notice(`#s=${encodeDraft(uk, otherDraft())}`)).toBe(
+    t('share.viewing', 'en'),
+  );
+  expect(storage.get('uk-immigration-draft-v1')).toBe('{broken');
+  expect(readScenarios(uk).scenarios).toEqual([]);
 });
