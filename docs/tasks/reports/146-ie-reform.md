@@ -1,0 +1,64 @@
+# 任务 146：爱尔兰——改革文件调研查出的规则修正
+
+实现者：Claude Opus 5.5（子 agent）。分支 `fable/146-ie-reform`，基于 main `e7cf997a`。
+
+## 1. 做了什么（按 commit）
+
+| PROGRESS | commit | 内容 |
+|---|---|---|
+| 1740 | `Docs: 登记爱尔兰临时保护过渡计划与 COVID 延期来源，新增 PD-460 至 PD-462（任务 146）` | `docs/SOURCES.md` 新增 SRC-565 至 SRC-569（行与登记备注）；`docs/pending-details.md` 在"爱尔兰完整版"一节新增 PD-460、PD-461、PD-462，PD-114 的"临时保护也没写"改为指向 PD-460；`apps/web/lib/sources.ts` 补 5 条 URL。 |
+| 1741 | `Feat: 爱尔兰参数补临时保护与 COVID 延期日期（任务 146）` | `ireland2026_11.values` 新增 `temporaryProtectionExcludedFrom`（2026-09-30）、`covidExtensionExpiringFrom`（2020-03-20）、`covidExtensionTo`（2022-05-31）、`covidExtensionKnownFrom`（2021-12-17），各附 SRC 定位；`irelandFull2026_11.naturalisation.age` 的来源补 SRC-095 Stamp 2 例外与 SRC-569 Form 8 p5。 |
+| 1742 | `Feat: 爱尔兰入籍计时处理临时保护、COVID 延期与受扶养青年（任务 146）` | 引擎（见下"逐项"）；新增测试 10 个。 |
+| 1743 | `Feat: 爱尔兰问卷与政策页同步临时保护、COVID 延期与受扶养青年（任务 146）` | 问卷新增许可选项"临时保护"，"其他"选项去掉"临时保护等"字样；入籍新增是否题"以受扶养青年身份申请"（只对一般入籍显示）；许可与到期日提示补过渡计划 Stamp 4 与 COVID 延期的填法；政策页 NAT-CONTINUOUS、NAT-PRIOR、WCATT-TIME 补来源与 PD，更新记录补"临时保护期间不计入入籍"一条；`IrelandFullRequest` 不暴露引擎内部字段 `dependentYoungAdultBorn`；新增测试 2 个。 |
+| 1744 | `Docs: 任务 146 报告` | 本报告。 |
+
+### 逐项：原文出处、与调研摘要的差异、规则改动与测试
+
+**1. 临时保护与入籍计入居住**
+
+- 原文：SRC-565 司法、内政与移民部 2026-09-30 新闻稿 Notes for Editors："Time living in Ireland under the new permission will count towards naturalisation, whereas time under Temporary Protection is not reckonable for this purpose."；SRC-566 专页（Last updated 2026-11-04）写过渡计划"provided on a Stamp 4 basis"、"Time on the permission will count towards naturalisation"，FAQ p9 写两年期从批准信日起算，Policy §9.1（p13）发 Stamp 4 许可信。SRC-091 s16A(1)（p26，截至 2026-06-12 的编纂版）只列 (a) 无许可、(b) 学习、(c) 保护申请人、(d) IPA 2026 下的申请人、遣返决定、撤销保护、s236(1)(e) 的许可；SRC-408 显示 s236(1)(e) 是临时性 programme refugee，临时保护是 s237(8) 的许可，不在其中。SRC-098 Head 9（p18）拟新增 (e) 项"in accordance with a permission given … under subsection (8) of section 237"。
+- 与摘要的差异：摘要正确。补充两点：现行 s16A(1)(d)(iv) 指的不是临时保护（容易误读为已排除）；原文没提 2026-09-30 前已递交申请如何处理，也没提 Stamp 5 和 long term residency。gov.ie 与 irishimmigration.ie 当前的入籍指南（SRC-095，dateModified 2026-11-09，与已存档版本文字完全相同）与 Stamp 页（SRC-096，dateModified 2026-06-05，同样未变）都没有提到临时保护。
+- 规则：新增许可类别 `temporary-protection`。模拟日在 2026-09-30 及以后，入籍（s15、s15A）不计这段时间（严格和较宽读法都不计），结果的假设说明写明这是部门口径、s16A 尚未修改（PD-460）；模拟日更早时与"其他"一样按待确认处理（PD-114）。Stamp 5 仍按待确认处理（PD-460）。过渡计划的许可按 Stamp 4 录入、计入，问卷提示写明从批准信日起填。过渡计划本身的资格没有建模（见第 3 段）。
+- 测试：`from 2026-09-30 temporary protection is not reckonable; the scheme Stamp 4 is`、`before 2026-09-30 temporary protection stays uncertain (PD-114)`、`Stamp 5 still treats temporary protection as uncertain (PD-460)`（`packages/engine/test/ireland.test.ts`）；`an old draft with an "other" permission keeps its meaning; temporary protection has its own option`（`apps/web/test/ireland.test.tsx`）。
+
+**2a. 18 至 23 岁受扶养青年**
+
+- 原文：SRC-095 Guide "Reckonable Residence for Young Adults"列条件：递交时 18–23 岁、随家庭合法入境、在读中学或中学毕业直接在境内升读第三级教育、住宿与生活费依靠父母；"Permissions that do not count"写这类申请人"limited periods of Stamp 2 or 2A may be considered at the Minister’s discretion"。SRC-569 Form 8（CTZ3）v7.2 p5："may be covered by their parent’s permission … and may continue to be covered up to age 23"。
+- 与第三方说法的差异：原文不是"借用父母的计入居住"（父母的居住天数并不转给子女），而是子女本人的居住可以由父母的许可覆盖，并且是"may"、部长酌情；"limited"多长没写。因此只按"学生许可期间待确认"实现，不按"满足"。
+- 规则：问卷答"是"、填了出生日期、递交日在 18 岁生日至 24 岁生日前一天之间时，一般入籍把学生许可期间计入较宽读法，只有计入才能满足时输出 `UNKNOWN`（PD-462）。配偶路径不适用；没有答"是"或年龄不符时学生许可照旧不计。
+- 测试：`student time is uncertain, not excluded, for a dependent young adult`、`without the answer, or from age 24 on filing, student time does not count`、`the spouse route does not use it`（`packages/engine/test/ireland-full.test.ts`）；`the dependent young adult answer is asked only for ordinary naturalisation and reaches the clock`（web）。
+
+**2b. COVID 期间自动延期的许可**
+
+- 原文：SRC-567 九次延期公告（存档第 1–3、5–9 次新闻稿与 ISD 2021-09-14 公告后的 FAQ），各次都写"on the same basis as your existing permission"，第 9 次（2021-12-17）把 2022-01-15 至 05-31 到期、含此前已延期的许可延至 2022-05-31。SRC-568 Dáil 书面答复：2021-03-03 PQ 688 写延期期间"will count as reckonable residence for citizenship purposes in circumstances where the person already held a permission that counted"；2021-09-21 PQ 488 写 2020-03-20 持有效且可计入的许可、依靠八次延期、"there are no reasons why that permission should not be renewed"的，2020-03-20 至 2022-01-15 计入；2022-03-08 PQ 455 写延期期间计入 long term residence。
+- 与第三方说法的差异：确有其事，但官方明确的入籍口径带条件（原许可可计入、没有不应续期的理由），且 PQ 488 只写到 2022-01-15；第 9 次延期后的入籍口径靠 PQ 688 的一般表述与第 9 次公告"包括此前已延期的许可"推出，登记为 PD-461。司法部当年没有在 ISD 入籍指南里写这一条。
+- 规则：模拟日在 2021-12-17 及以后，2020-03-20 至 2022-05-30 之间到期的许可（北爱尔兰居住除外），在没有接上新许可的日子里按原类别延至 2022-05-31 或下一段许可开始前一天，只用于入籍计时（s15、s15A，含出境期间的合法覆盖判断）；原许可不可计（如学生许可）时延期也不计。结果写明"没有不应续期的理由"本计算无法核实（PD-461）。模拟日更早时沿用旧读法（空档不计）。Stamp 5 与 long term residency 不套用（LTR 引擎不按许可时间线计算）。
+- 测试：`a reckonable permission that lapsed during the extensions counts until the next one`、`before the last extension notice the gap still breaks the year`、`extensions stop on 2022-05-31 and do not reach permissions ending before 2020-03-20`、`an extended student permission is still not reckonable`（`packages/engine/test/ireland.test.ts`）。
+
+### 问卷与旧数据
+
+- 旧草稿与旧分享链接：许可类别列表只新增 `temporary-protection`，没有改名或删除；旧数据里的 `other` 原样读回，仍按待确认处理（PD-114），即保持原含义。用户若想按新规则计算，需要把那段改选为"临时保护"。新是否题是可选字段，旧数据没有它即为未答。
+- 游戏：游戏角色的许可与入籍字段（`packages/game/src/packs/ie/characters.ts`）不涉及临时保护、学生许可或 2020–2022 年的许可，新增字段都是可选的，未改游戏；`ireland-game` 单元测试与 e2e 照常通过，已上线存档的读法未变。
+
+## 2. 怎么验证的
+
+- 测试与代码在同一轮写成，先写测试再写实现，但没有单独跑一次确认改代码前失败；首轮运行时有一个期望日期写错（窗口内有两个 2 月 29 日），已按计算改为 2031-10-16。
+- `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test && pnpm build`：退出码 0（`<scratchpad>/gate-146.log`，引擎 6184 通过 1 跳过，web 1616、game 1382、policy-data 67 通过）。此前单独跑引擎全量时有一次 1 个失败、重跑通过，属负载下的超时，未复现。
+- 确认 4516 端口空闲后 `cd apps/e2e && E2E_PORT=4516 npx playwright test tests/ireland.spec.ts tests/ireland-game.spec.ts --project=desktop --reporter=line`：7 passed（`<scratchpad>/e2e-146.log`）；已删除 `apps/e2e/test-results`，端口已释放。
+- 提交均通过仓库的提交钩子。
+
+## 3. 没做或没验证的
+
+- 第 4 次 COVID 延期（2020-08-20 至 09-20 到期）的新闻稿没有取得；gov.ie 搜索未找到。规则按第 5、9 次公告"包括此前各次已延期的许可"连续计（PD-461）。如需存档，请在浏览器里在 gov.ie 司法部新闻稿列表中找 2020 年 8 月的"temporary extension of immigration permissions"。
+- oireachtas.ie 网页对命令行返回人机验证，书面答复改从官方开放数据 API 取得 data.oireachtas.ie 的 XML（与网页同一份 Official Report）；如需网页版快照，URL 为 `https://www.oireachtas.ie/en/debates/question/2021-03-03/688/`、`.../2021-09-21/488/`、`.../2022-03-08/455/`。
+- 模拟日在 2020-03-20 至 2021-12-16 之间时，不按当时已公布的各次延期逐次计算，统一沿用旧读法。
+- 临时保护过渡计划本身（一年临时保护、六个月就业且年薪 €29,432、不住国家安置住房、2027-03-30 截止）没有作为路径建模。
+- 没有在浏览器里截图做视觉检查（问卷只多一个选项和一个是否题，由 Fable 视觉验收）。
+
+## 4. 发现与建议（范围外，不实现）
+
+- 每周来源核对：新登记的 gov.ie 新闻稿与专页页面含反馈表、Cookie 设置等站点公共部分，若出现仅标记变化，可考虑把 gov.ie 的站点级动态内容加入核对规则。
+- SRC-569 Form 8 是 2023 年 10 月版；ISD 现行入籍改为线上申请，若有更新版表格可替换。
+- PQ 455 写 COVID 延期期间计入 long term residence；LTR 引擎目前只核对登记月数、不按许可时间线计算，若以后改为按许可计时，需要同样处理。
+- 临时保护是否计入 Stamp 5、过渡计划 Stamp 4 是否计入 Stamp 5 的 96 个月，官方都没写，待 ISD 更新 Stamp 5 页后再处理。
+- SRC-095 写受扶养青年"limited periods of Stamp 2 or 2A"，若 ISD 公开酌情标准（时长、在读证明），可把 PD-462 收窄。
