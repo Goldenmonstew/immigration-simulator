@@ -1,4 +1,7 @@
-import { ireland2026_11 as ie } from '@uk-immigration/policy-data';
+import {
+  ireland2026_11 as ie,
+  irelandFull2026_11 as ieFull,
+} from '@uk-immigration/policy-data';
 import { addDays, addMonths, addYears, daysBetween } from './dates';
 import { Days, HORIZON_YEARS, afterYears } from './pilot';
 import type { PilotPathway, PilotResult, PilotStatus } from './pilot';
@@ -23,7 +26,11 @@ import type { IsoDate, Locale } from './types';
  * reunification as such a spouse or partner, before moving to 1G; stamp4d: Stamp 4D or
  * 4S; student: Stamp 2 or 2A; protection-applicant: waiting for an
  * international protection decision; ni-residence: lawful residence in
- * Northern Ireland (s15A only); other: temporary protection and the rest.
+ * Northern Ireland (s15A only); temporary-protection: a permission under
+ * the Temporary Protection Directive (IPA 2026 s237(8)); stamp4-tpts: Stamp 4
+ * under the Temporary Protection Transition Scheme, from the grant letter
+ * (SRC-566); parent-covered: a dependent child's residence covered by a
+ * parent's permission (SRC-569 Form 8 p5); other: the rest.
  */
 export const IE_PERMISSION_KINDS = [
   'stamp1',
@@ -40,10 +47,13 @@ export const IE_PERMISSION_KINDS = [
   'stamp4',
   'stamp4d',
   'stamp4-eufam',
+  'stamp4-tpts',
   'stamp5',
   'student',
   'protection-applicant',
   'ni-residence',
+  'temporary-protection',
+  'parent-covered',
   'other',
 ] as const;
 export type IePermissionKind = (typeof IE_PERMISSION_KINDS)[number];
@@ -66,6 +76,8 @@ export interface IePermission {
   from: IsoDate;
   /** Last day of validity; absent = renewed on time. */
   to?: IsoDate;
+  /** stamp4-tpts: the date the permission was registered (IRP). */
+  registeredOn?: IsoDate;
 }
 
 /** Left Ireland on `departed`, came back on `returned`. */
@@ -83,6 +95,11 @@ export interface IeRequest {
   stamp4Route: IeStamp4Route;
   /** Routes csep and gep: started work in the State on that permit. */
   employmentStart?: IsoDate;
+  /**
+   * Ordinary naturalisation: born on this date and a dependent young adult
+   * (SRC-095 Reckonable Residence for Young Adults; SRC-569 Form 8 p5).
+   */
+  dependentYoungAdultBorn?: IsoDate;
   locale?: Locale;
 }
 
@@ -112,9 +129,22 @@ export const RECKONABLE: IePermissionKind[] = [
   'stamp4',
   'stamp4d',
   'stamp4-eufam',
+  'stamp4-tpts',
   'stamp5',
 ];
-const UNCERTAIN: IePermissionKind[] = ['stamp1a', 'other'];
+// Temporary protection: the Department says it does not count, s16A(1)
+// does not list it (PD-460), so only the wider reading counts it.
+// Records that are not themselves a permission to remain.
+const NOT_PERMISSIONS: IePermissionKind[] = [
+  'protection-applicant',
+  'ni-residence',
+  'parent-covered',
+];
+const UNCERTAIN: IePermissionKind[] = [
+  'stamp1a',
+  'other',
+  'temporary-protection',
+];
 // Counted towards Stamp 5 by SRC-097's list; Stamp 0, 1A, 4 EUFam, ICT
 // Stamp 1 and ICT family 1G are listed as not counting; `other` is
 // uncertain, the list being indicative (PD-114).
@@ -147,6 +177,74 @@ export function permissionValidity(permissions: IePermission[]): IePermission[] 
   });
 }
 
+/** A COVID-19 extension of a permission, and whether it is confirmed. */
+export interface IeExtension extends IePermission {
+  to: IsoDate;
+  /** A later permission follows straight on (SRC-568 PQ 488, PD-461). */
+  confirmed: boolean;
+}
+
+/**
+ * COVID-19 automatic renewals (SRC-567), for the s15 and s15A clocks only:
+ * each notice applies from the day it was published. A permission replaced
+ * before its expiry is not extended. The extension runs to the day before
+ * the next permission; it is confirmed when that permission follows straight
+ * on, and otherwise counts on the wider reading only (PD-461).
+ */
+export function covidExtensions(
+  permissions: IePermission[],
+  sim: IsoDate,
+): IeExtension[] {
+  const notices = ieFull.naturalisation.covidExtensions.value.filter(
+    (n) => n.published <= sim,
+  );
+  if (!notices.length) return [];
+  const valid = permissionValidity(permissions).filter(
+    ({ kind }) => kind !== 'ni-residence',
+  );
+  return valid.flatMap((p) => {
+    const expiry = p.to;
+    if (!expiry) return [];
+    if (valid.some((q) => q !== p && q.from > p.from && q.from <= expiry))
+      return [];
+    let end = expiry;
+    let extended = false;
+    for (const n of notices) {
+      const inWindow = end >= n.expiringFrom && end <= n.expiringTo;
+      if ('months' in n) {
+        if (inWindow) {
+          end = addMonths(end, n.months);
+          extended = true;
+        }
+      } else if (inWindow || (n.previous && extended && end < n.extendedTo)) {
+        if (n.extendedTo > end) end = n.extendedTo;
+        extended = true;
+      }
+    }
+    if (!extended) return [];
+    const next = valid
+      .filter(({ from }) => from > expiry)
+      .map(({ from }) => from)
+      .sort()[0];
+    const to = next && next <= end ? addDays(next, -1) : end;
+    // Confirmed only by a valid permission that has started by the
+    // simulation date: a reckonable Stamp or a renewal of the same one.
+    const confirmed =
+      !!next &&
+      next <= addDays(end, 1) &&
+      next <= sim &&
+      valid.some(
+        (q) =>
+          q.from === next &&
+          (RECKONABLE.includes(q.kind) ||
+            (q.kind === p.kind && !NOT_PERMISSIONS.includes(q.kind))),
+      );
+    return to > expiry
+      ? [{ kind: p.kind, from: addDays(expiry, 1), to, confirmed }]
+      : [];
+  });
+}
+
 export function evaluateIreland(req: IeRequest): IeResult {
   return evaluateIrelandTimeline(req);
 }
@@ -167,6 +265,8 @@ export interface IeResidenceDays {
   sure: number[];
   maybe: number[];
   away: number[];
+  /** The wider reading for a dependent young adult filing from `from` until before `until` (PD-462). */
+  young?: { maybe: number[]; from: IsoDate; until: IsoDate };
 }
 
 /** The full assessment can also count documented residence without a Stamp. */
@@ -198,6 +298,20 @@ export function evaluateIrelandTimeline(
   for (const p of permissionValidity(req.permissions)) {
     days.mark(byKind[p.kind], p.from, p.to);
   }
+  // Naturalisation also counts the COVID-19 extensions: confirmed ones as
+  // the permission, the rest on the wider reading only (PD-461).
+  const extensions = covidExtensions(req.permissions, sim);
+  const natByKind = Object.fromEntries(
+    IE_PERMISSION_KINDS.map((k) => [k, [...byKind[k]]]),
+  ) as Record<IePermissionKind, boolean[]>;
+  const unconfirmed = flags();
+  const uncertain = UNCERTAIN;
+  const lastNotice = ieFull.naturalisation.covidExtensions.value.at(-1)!;
+  const extensionEnd = 'extendedTo' in lastNotice ? lastNotice.extendedTo : '';
+  for (const p of extensions)
+    if (p.confirmed) days.mark(natByKind[p.kind], p.from, p.to);
+    else if ([...RECKONABLE, ...UNCERTAIN].includes(p.kind))
+      days.mark(unconfirmed, p.from, p.to);
   const withoutStamp = residenceEvidence ? flags() : [];
   const possibleWithoutStamp = residenceEvidence ? flags() : [];
   for (const { from, to } of residenceEvidence?.confirmed ?? []) {
@@ -239,6 +353,8 @@ export function evaluateIrelandTimeline(
   }
   const holds = (kinds: IePermissionKind[]) => (i: number) =>
     kinds.some((k) => byKind[k][i]);
+  const natHolds = (kinds: IePermissionKind[]) => (i: number) =>
+    kinds.some((k) => natByKind[k][i]);
   const sums = {
     leap: days.sums((i) => days.date(i).endsWith('-02-29')),
   };
@@ -300,18 +416,47 @@ export function evaluateIrelandTimeline(
     // s15A only, and no residence in the State even on an unexpired Irish
     // permission (s15(1)(c)).
     const inState = (kinds: IePermissionKind[], possible = false) => {
-      const held = holds(kinds);
+      const held = natHolds(kinds);
       return (i: number) => ni[i]
         ? route === 'spouse'
-        : held(i) || withoutStamp[i] === true || (possible && possibleWithoutStamp[i] === true);
+        : held(i) || withoutStamp[i] === true ||
+          (possible && (possibleWithoutStamp[i] === true || unconfirmed[i]));
     };
     const reckonable = inState(RECKONABLE);
     const sure = days.sums(reckonable);
-    const maybe = days.sums(inState([...RECKONABLE, ...UNCERTAIN], true));
+    const maybe = days.sums(inState([...RECKONABLE, ...uncertain], true));
+    // A dependent young adult aged 18 to 23 on filing: student time may
+    // count at the Minister's discretion (SRC-095, SRC-569; PD-462).
+    const born = route === 'general' ? req.dependentYoungAdultBorn : undefined;
+    const youngMaybe = born
+      ? days.sums(
+          inState([...RECKONABLE, ...uncertain, 'student', 'parent-covered'], true),
+        )
+      : maybe;
+    const youngOn = (d: IsoDate) =>
+      !!born &&
+      d >= addYears(born, ieFull.naturalisation.age.value.adult) &&
+      d < addYears(born, ieFull.naturalisation.age.value.dependentStudentMax + 1);
     const absent = route === 'spouse' ? offIsland : away;
     const absentSums = days.sums((i) => absent[i]);
     const sureHome = days.sums((i) => reckonable(i) && !absent[i]);
-    if (counted) counted[route] = { days, sure: sureHome, maybe, away: absentSums };
+    if (counted)
+      counted[route] = {
+        days,
+        sure: sureHome,
+        maybe,
+        away: absentSums,
+        ...(born && {
+          young: {
+            maybe: youngMaybe,
+            from: addYears(born, ieFull.naturalisation.age.value.adult),
+            until: addYears(
+              born,
+              ieFull.naturalisation.age.value.dependentStudentMax + 1,
+            ),
+          },
+        }),
+      };
     const windowYears = v.priorWindowYears.value[route];
     const priorDays = v.priorResidenceDays.value[route];
     const year = v.continuousYears.value;
@@ -320,6 +465,7 @@ export function evaluateIrelandTimeline(
       const from = addYears(d, -year);
       const priorFrom = addYears(from, -windowYears);
       const priorTo = addDays(from, -1);
+      const wideSums = youngOn(d) ? youngMaybe : maybe;
       return {
         from,
         to: addDays(d, -1),
@@ -327,11 +473,11 @@ export function evaluateIrelandTimeline(
         priorTo,
         // The whole year and the application day on a reckonable permission.
         sure: covered(sure, from, d),
-        maybe: covered(maybe, from, d),
+        maybe: covered(wideSums, from, d),
         away: days.total(absentSums, from, addDays(d, -1)),
         // Strict: days abroad left out; wide: uncertain permissions in.
         strict: days.total(sureHome, priorFrom, priorTo),
-        wide: days.total(maybe, priorFrom, priorTo),
+        wide: days.total(wideSums, priorFrom, priorTo),
         need: priorDays + days.total(sums.leap, priorFrom, priorTo),
       };
     };
@@ -352,6 +498,17 @@ export function evaluateIrelandTimeline(
     const possible = firstDate((d) => verdict(d) !== 'no');
     const f = facts(sim);
     const p = possible && facts(possible);
+    const tp = has(['temporary-protection']);
+    const covid = extensions.length > 0;
+    // What the wider reading adds: uncertain permissions (PD-114),
+    // temporary protection (PD-460), unconfirmed COVID-19 extensions
+    // (PD-461), the young adult discretion (PD-462).
+    const widerCauses = (d: IsoDate) => [
+      ...(has(['stamp1a', 'other']) ? ['PD-114'] : []),
+      ...(tp ? ['PD-460'] : []),
+      ...(extensions.some(({ confirmed }) => !confirmed) ? ['PD-461'] : []),
+      ...(youngOn(d) && has(['student', 'parent-covered']) ? ['PD-462'] : []),
+    ];
     const wider =
       p && (!earliest || possible < earliest)
         ? [
@@ -364,14 +521,14 @@ export function evaluateIrelandTimeline(
               (residenceEvidence ? L(
                 '可计的合法居住证明待确认（PD-323）',
                 'evidence of reckonable lawful residence needs confirmation (PD-323)',
-              ) : L(
-                '计入了待确认的许可（PD-114）',
-                'counting permissions whose status is uncertain (PD-114)',
+              ) : widerCauses(possible).length > 0 && L(
+                `计入了待确认的期间（${widerCauses(possible).join('、')}）`,
+                `counting periods still to be confirmed (${widerCauses(possible).join(', ')})`,
               )),
             p.strict < p.need &&
               L(
-                `此前 ${windowYears} 年按较宽口径计（计入待确认的许可、不扣出境、闰日不另加天，PD-112、PD-113）`,
-                `the ${windowYears} years before that counted widely (uncertain permissions in, days abroad not deducted, no extra day for 29 February; PD-112, PD-113)`,
+                `此前 ${windowYears} 年按较宽口径计（计入待确认的期间、不扣出境、闰日不另加天，${[...widerCauses(possible), 'PD-112', 'PD-113'].join('、')}）`,
+                `the ${windowYears} years before that counted widely (periods to be confirmed in, days abroad not deducted, no extra day for 29 February; ${[...widerCauses(possible), 'PD-112', 'PD-113'].join(', ')})`,
               ),
           ].filter((s) => s !== false)
         : [];
@@ -425,8 +582,8 @@ export function evaluateIrelandTimeline(
             `核对递交前 ${year} 年（${f.from} 至 ${f.to}）及递交当天的可计合法居住，包括经核实的免登记居住。`,
             `Check reckonable lawful residence in the ${year} year before filing (${f.from} to ${f.to}) and on the filing date, including verified residence without registration.`,
           ) : L(
-            `递交前 ${year} 年（${f.from} 至 ${f.to}）每天都持计入入籍的许可${spouse ? '或在北爱尔兰合法居住' : ''}，递交当天也是（学生 Stamp 2／2A、等待国际保护决定的期间与许可之间的空档不计）`,
-            `A reckonable permission${spouse ? ' or lawful residence in Northern Ireland' : ''} on every day of the year before applying (${f.from} to ${f.to}) and on the application day (student Stamp 2 or 2A, time waiting for a protection decision and gaps between permissions do not count)`,
+            `递交前 ${year} 年（${f.from} 至 ${f.to}）每天都持计入入籍的许可${spouse ? '或在北爱尔兰合法居住' : ''}，递交当天也是（${born ? '学生 Stamp 2／2A 与父母许可覆盖的期间按受扶养青年的酌情规则待确认（PD-462）' : '学生 Stamp 2／2A 不计'}；等待国际保护决定的期间不计；${tp ? '临时保护按部门口径不计、法条尚未写明（PD-460）；' : ''}许可之间的空档不计${covid ? '，新冠自动延期期间按原许可计入（PD-461）' : ''}）`,
+            `A reckonable permission${spouse ? ' or lawful residence in Northern Ireland' : ''} on every day of the year before applying (${f.from} to ${f.to}) and on the application day (${born ? 'student Stamp 2 or 2A and time covered by a parent’s permission are to be confirmed under the young adult discretion (PD-462)' : 'student Stamp 2 or 2A does not count'}; time waiting for a protection decision does not count; ${tp ? 'temporary protection does not count on the Department’s position, which the law does not yet state (PD-460); ' : ''}gaps between permissions do not count${covid ? ', but COVID-19 automatic extensions count as the permission extended (PD-461)' : ''})`,
           ),
           met: f.sure ? true : f.maybe ? undefined : false,
           sources: [
@@ -496,6 +653,30 @@ export function evaluateIrelandTimeline(
           '免登记居住的预测以继续合法居住为前提，实际递交时须提供届时的居住证明。',
           'The projection assumes lawful residence continues. Provide up-to-date residence evidence when you apply.',
         )] : []),
+        ...(tp
+          ? [
+              L(
+                '司法、内政与移民部明确表示临时保护期间不计入入籍的 reckonable residence（2026-02-10、2026-10-01 的议会书面答复，2026-09-30 新闻稿），按此口径申请很可能被拒；但 1956 年法 s16A(1) 尚未写明这一排除，修法草案拟写入，并拟不适用于修法生效前已递交的申请（General Scheme Head 9）。因此严格读法不计、较宽读法计入，这段居住决定结论时为待确认（PD-460）。临时保护过渡计划的 Stamp 4 自批准信日期起计入。',
+                'The Department of Justice, Home Affairs and Migration says time on temporary protection is not reckonable residence for naturalisation (Dáil written answers of 2026-02-10 and 2026-10-01; press release of 2026-09-30), so an application relying on it is likely to be refused. But s16A(1) of the 1956 Act does not yet state the exclusion; the draft bill would add it and not apply it to applications already made before it takes effect (General Scheme Head 9). The strict reading leaves it out and the wider one counts it, so where it decides the result, the result is to be confirmed (PD-460). Stamp 4 under the Transition Scheme counts from the date of the grant letter.',
+              ),
+            ]
+          : []),
+        ...(covid
+          ? [
+              L(
+                `新冠疫情期间许可自动延期：各次公告自公布之日起，按原条件续期覆盖期内到期的许可，最后一次续至 ${extensionEnd}。你的许可到期后未接上新许可的日子，按原许可计入，最多到下一段许可开始前一天；司法部长的议会答复与 ISD 写明原许可计入时延期期间也计入，前提是没有不应续期的理由。延期后紧接着续上了许可的，按已确认计入；没有接上的，只在较宽读法里计入（PD-461）。`,
+                `COVID-19 automatic extensions: from the day each notice was published, permissions due to expire in its window were renewed on the same terms, the last to ${extensionEnd}. Days after a permission of yours expired and before the next one began count as that permission did, up to the day before the next one; the Minister’s parliamentary answers and ISD say this applies where the permission counted and there was no reason not to renew it. Where a new permission followed straight on, the extension counts as confirmed; otherwise it counts on the wider reading only (PD-461).`,
+              ),
+            ]
+          : []),
+        ...(born
+          ? [
+              L(
+                `受扶养青年：递交时 ${ieFull.naturalisation.age.value.adult} 至 ${ieFull.naturalisation.age.value.dependentStudentMax} 岁、未成年时随家庭合法来到爱尔兰并在境内读书的，ISD 写有限的学生 Stamp 2／2A 期间可由部长酌情考虑，Form 8 写受扶养子女可由父母的许可覆盖；这些期间只在较宽读法里计入，决定结论时为待确认（PD-462）。`,
+                `Dependent young adult: for applicants aged ${ieFull.naturalisation.age.value.adult} to ${ieFull.naturalisation.age.value.dependentStudentMax} on filing who came to Ireland legally as children with their family and studied here, ISD says limited periods of student Stamp 2 or 2A may be considered at the Minister’s discretion, and Form 8 says a dependent child may be covered by a parent’s permission; that time counts on the wider reading only, so where it decides the result, the result is to be confirmed (PD-462).`,
+              ),
+            ]
+          : []),
         projection,
       ],
       pendingDetails: [
@@ -503,7 +684,10 @@ export function evaluateIrelandTimeline(
         'PD-111',
         'PD-112',
         'PD-113',
-        ...(has(UNCERTAIN) ? ['PD-114'] : []),
+        ...(has(uncertain) ? ['PD-114'] : []),
+        ...(tp ? ['PD-460'] : []),
+        ...(covid ? ['PD-461'] : []),
+        ...(born ? ['PD-462'] : []),
         ...(spouse ? ['PD-115'] : []),
         ...(residenceEvidence ? ['PD-323'] : []),
         'PD-119',
@@ -867,10 +1051,62 @@ export function evaluateIrelandTimeline(
     } else {
       const months = v.wcattMonths.value;
       // Legal residence in the State: not while living in Northern Ireland.
-      const counts = holds(WCATT);
-      const uncertain = holds([...WCATT, 'other']);
+      // Transition Scheme Stamp 4 runs from the grant letter. Stamp 5 goes by
+      // passport stamps or IRP (SRC-097): only a recorded registration date
+      // starts the strict count. The 90-day deadline and the under-16
+      // exemption (SRC-566 Policy §§11.1–11.2, p14) are no evidence, so
+      // without a date the whole permission counts on the wider reading only
+      // (PD-463).
+      // Each scheme row is judged on its own registration date, its end
+      // inferred as for any permission; the strict days are then merged.
+      const schemeAge =
+        ieFull.naturalisation.temporaryProtection.value.schemeRegistrationAge;
+      const registered = flags();
+      let preRegistration = false;
+      for (const row of permissionValidity(req.permissions)) {
+        if (row.kind !== 'stamp4-tpts') continue;
+        if (row.registeredOn !== row.from) preRegistration = true;
+        if (row.registeredOn && (!row.to || row.registeredOn <= row.to))
+          days.mark(
+            registered,
+            row.registeredOn > row.from ? row.registeredOn : row.from,
+            row.to,
+          );
+      }
+      const wcattHeld = holds(WCATT);
+      const counts = (i: number) => wcattHeld(i) || registered[i];
+      const uncertainWcatt = holds([
+        ...WCATT,
+        'stamp4-tpts',
+        'other',
+        'temporary-protection',
+      ]);
+      // What the wider reading adds, by cause.
+      const wcattWider = { zh: [] as string[], en: [] as string[], ids: [] as string[] };
+      const widerCause = (zh: string, en: string, id: string) => {
+        wcattWider.zh.push(zh);
+        wcattWider.en.push(en);
+        wcattWider.ids.push(id);
+      };
+      if (has(['other'])) widerCause('"其他"类许可计入', 'counting "other" permissions', 'PD-114');
+      if (has(['temporary-protection'])) widerCause('临时保护计入', 'counting temporary protection', 'PD-460');
+      if (preRegistration)
+        widerCause('过渡计划 Stamp 4 登记前的日子计入', 'counting the scheme Stamp 4 before registration', 'PD-463');
+      // A break in the time that may count for Stamp 5, with such time on
+      // both sides, a student permission included (PD-118).
+      let seen = false;
+      let broken = false;
+      let gap = false;
+      for (let i = 0; i < days.count && !gap; i++) {
+        const held = !ni[i] && uncertainWcatt(i);
+        if (held && broken) gap = true;
+        else if (held) seen = true;
+        else if (seen) broken = true;
+      }
+      if (gap)
+        widerCause('空档前后的居留可以累加', 'adding up residence on both sides of a gap', 'PD-118');
       const sure = days.sums((i) => !ni[i] && counts(i));
-      const wide = (i: number) => !ni[i] && uncertain(i);
+      const wide = (i: number) => !ni[i] && uncertainWcatt(i);
       const wideSums = days.sums(wide);
       const verdict = (d: IsoDate): Verdict => {
         const from = addMonths(d, -months);
@@ -921,16 +1157,17 @@ export function evaluateIrelandTimeline(
                   `按现有记录，10 年内达不到连续 ${months} 个月的合法居留。`,
                   `With your record you will not have ${months} months of legal residence without a break within 10 years.`,
                 )) +
-          (possible && possible !== earliest
+          // No sentence without a named cause.
+          (possible && possible !== earliest && wcattWider.ids.length
             ? L(
-                `若"其他"类许可计入、或空档前后的居留可以累加，最早 ${possible}（PD-114、PD-118）。`,
-                ` Counting "other" permissions, or adding up residence on both sides of a gap, it could be ${possible} (PD-114, PD-118).`,
+                `若${wcattWider.zh.join('、')}，最早 ${possible}（${wcattWider.ids.join('、')}）。`,
+                ` ${wcattWider.en.join(', or ').replace(/^./, (c) => c.toUpperCase())}, it could be ${possible} (${wcattWider.ids.join(', ')}).`,
               )
             : '') +
           (onReturn === 'maybe' && otherOnly
             ? L(
-                `按已录入的出行，你那天在境外；${filing} 回到爱尔兰时持的是"其他"类许可，它能否计入 Stamp 5 待确认：若计入，最早 ${filing} 回到爱尔兰后递交（PD-114）。`,
-                ` By your recorded trips you are abroad that day, and when you are back on ${filing} you hold an "other" permission, which may or may not count for Stamp 5: if it does, the earliest filing date is ${filing} (PD-114).`,
+                `按已录入的出行，你那天在境外；${filing} 回到爱尔兰时持的是"其他"类许可或临时保护，它能否计入 Stamp 5 待确认：若计入，最早 ${filing} 回到爱尔兰后递交（PD-114）。`,
+                ` By your recorded trips you are abroad that day, and when you are back on ${filing} you hold an "other" permission or temporary protection, which may or may not count for Stamp 5: if it does, the earliest filing date is ${filing} (PD-114).`,
               )
             : onReturn === 'maybe'
               ? L(
@@ -979,9 +1216,17 @@ export function evaluateIrelandTimeline(
         ],
         assumptions: [
           L(
-            `${months} 个月按连续持有计，住在北爱尔兰的日子不算在国家合法居留；许可之间有空档时，空档前后能否累加没写，累加后的日期另列（PD-118）。"其他"类许可是否计入待确认（PD-114）。`,
-            `The ${months} months are taken as held without a break, and days living in Northern Ireland are not legal residence in the State; after a gap, whether residence on both sides can be added up is not stated, so that date is shown separately (PD-118). Whether "other" permissions count is uncertain (PD-114).`,
+            `${months} 个月按连续持有计，住在北爱尔兰的日子不算在国家合法居留；许可之间有空档时，空档前后能否累加没写，累加后的日期另列（PD-118）。"其他"类许可与临时保护是否计入待确认（PD-114、PD-460）。`,
+            `The ${months} months are taken as held without a break, and days living in Northern Ireland are not legal residence in the State; after a gap, whether residence on both sides can be added up is not stated, so that date is shown separately (PD-118). Whether "other" permissions and temporary protection count is uncertain (PD-114, PD-460).`,
           ),
+          ...(preRegistration
+            ? [
+                L(
+                  `临时保护过渡计划的 Stamp 4 自批准信日期起算；Stamp 5 凭护照印章或 IRP 计算居住期，过渡计划的登记期限与未满 ${schemeAge} 岁的登记豁免都不能证明批准信之后的日子可计入。填了 IRP 登记日期的，严格读法自登记日期起计；没填的，整段过渡计划 Stamp 4 只在较宽读法里计入（PD-463）。`,
+                  `Stamp 4 under the Temporary Protection Transition Scheme runs from the grant letter. Stamp 5 counts residence by passport stamps or IRP, and neither the scheme’s registration deadline nor the exemption for children under ${schemeAge} shows that the days after the letter count. With an IRP registration date, the strict reading counts from that date; without one, the whole scheme Stamp 4 counts on the wider reading only (PD-463).`,
+                ),
+              ]
+            : []),
           L(
             'ISD 不受理在境外或没有有效居留许可时递交的申请（申请表 p1）：满期那天按已录入的出行在境外的，最早递交日顺延到回到爱尔兰当天，那天还须持有效许可。',
             'ISD does not accept applications from people outside the State or without a residence permission (application form p1): if your recorded trips have you abroad on the date the months are complete, the earliest filing date moves to the day you are back, when you also need a valid permission.',
@@ -994,6 +1239,8 @@ export function evaluateIrelandTimeline(
         ],
         pendingDetails: [
           ...(has(['other']) ? ['PD-114'] : []),
+          ...(has(['temporary-protection']) ? ['PD-460'] : []),
+          ...(preRegistration ? ['PD-463'] : []),
           'PD-117',
           'PD-118',
         ],

@@ -409,7 +409,12 @@ export function wcatt(
     );
     return;
   }
-  a.time(clock, ['WCATT-TIME'], [['PD-114', 'PD-118', 'PD-321']]);
+  // The details the clock names (PD-114, PD-460, PD-463) and the gap.
+  a.time(clock, ['WCATT-TIME'], [[
+    ...(clock.pendingDetails ?? []).filter((id) => ['PD-114', 'PD-460', 'PD-463'].includes(id)),
+    'PD-118',
+    'PD-321',
+  ]]);
   add(
     'B24',
     all(data.nonEea, inState, data.validPermissionWhileProcessing),

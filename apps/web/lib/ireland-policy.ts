@@ -118,8 +118,11 @@ const timeRules: [string, TranslationKey, readonly SourceRef[], string[]][] = [
         locator:
           'Guide: Time That Does Not Count; Permissions that do not count',
       },
+      ...full.naturalisation.temporaryProtection.sources,
+      ...full.naturalisation.covidExtensions.sources,
+      ...full.naturalisation.age.sources,
     ],
-    ['PD-114', 'PD-115', 'PD-321', 'PD-323'],
+    ['PD-114', 'PD-115', 'PD-321', 'PD-323', 'PD-460', 'PD-461', 'PD-462'],
   ],
   [
     'NAT-ABSENCES',
@@ -131,7 +134,16 @@ const timeRules: [string, TranslationKey, readonly SourceRef[], string[]][] = [
     'NAT-PRIOR',
     'ie.policy.rule.natPrior',
     [...time.priorWindowYears.sources, ...time.priorResidenceDays.sources],
-    ['PD-112', 'PD-113', 'PD-114', 'PD-115', 'PD-323'],
+    [
+      'PD-112',
+      'PD-113',
+      'PD-114',
+      'PD-115',
+      'PD-323',
+      'PD-460',
+      'PD-461',
+      'PD-462',
+    ],
   ],
   [
     'SPOUSE-MARRIAGE',
@@ -170,8 +182,9 @@ const timeRules: [string, TranslationKey, readonly SourceRef[], string[]][] = [
         locator: 'Application form p1',
         url: 'https://www.irishimmigration.ie/wp-content/uploads/2026/02/Without-Conditions-as-to-Time-Stamp-5-editable-23-02-2026.pdf',
       },
+      ...full.naturalisation.temporaryProtection.sources,
     ],
-    ['PD-114', 'PD-118', 'PD-321'],
+    ['PD-114', 'PD-118', 'PD-321', 'PD-460', 'PD-463'],
   ],
 ];
 

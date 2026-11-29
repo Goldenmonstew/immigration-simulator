@@ -2118,3 +2118,262 @@ test('the policy page labels association points and the net income table for chi
     );
   }
 });
+
+// Task 146: temporary protection, COVID-19 extensions and dependent young
+// adults on the questionnaire (SRC-565–569, PD-460–462).
+test('an old draft with an "other" permission keeps its meaning; temporary protection has its own option', () => {
+  const old: IrelandDraft = {
+    ...naturalisationDraft,
+    simulationDate: '2026-11-29',
+    permissions: [{ kind: 'other', from: '2022-04-01' }],
+  };
+  const decoded = decodeDraft(ie, encodeDraft(ie, old))!;
+  expect(decoded.permissions).toEqual(old.permissions);
+  const before = pathway(decoded, 'IE-NATURALISATION');
+  expect(before.status).toBe('UNKNOWN');
+  expect(before.pendingDetails).toContain('PD-114');
+  const protectedDraft: IrelandDraft = {
+    ...old,
+    permissions: [{ kind: 'temporary-protection', from: '2022-04-01' }],
+  };
+  expect(decodeDraft(ie, encodeDraft(ie, protectedDraft))).toEqual(
+    protectedDraft,
+  );
+  const after = pathway(protectedDraft, 'IE-NATURALISATION');
+  expect(after.status).toBe('UNKNOWN');
+  expect(after.pendingDetails).toContain('PD-460');
+  expect(t('ie.option.permissionKind.other', 'en')).toBe('Other');
+});
+
+test('the dependent young adult answer is asked only for ordinary naturalisation and reaches the clock', () => {
+  const field = (topFields.citizenship as { fields: IrelandFields }).fields
+    .dependentYoungAdult;
+  expect(shownField(field, { pathways: ['IE-NATURALISATION'] })).toBe(true);
+  expect(shownField(field, { pathways: ['IE-SPOUSE'] })).toBe(false);
+  const draft: IrelandDraft = {
+    ...naturalisationDraft,
+    dateOfBirth: '2004-06-01',
+    permissions: [
+      { kind: 'stamp3', from: '2016-01-01', to: '2021-08-31' },
+      { kind: 'student', from: '2021-09-01' },
+    ],
+  };
+  expect(pathway(draft, 'IE-NATURALISATION').status).toBe('NOT_MET');
+  const young = {
+    ...draft,
+    citizenship: { ...draft.citizenship, dependentYoungAdult: true },
+  };
+  expect(decodeDraft(ie, encodeDraft(ie, young))).toEqual(young);
+  const route = pathway(young, 'IE-NATURALISATION');
+  expect(route.status).toBe('UNKNOWN');
+  expect(route.pendingDetails).toContain('PD-462');
+  // Pruned from the other routes' requests.
+  expect(
+    irelandRequest({ ...young, pathways: ['IE-SPOUSE'] }, 'IE-SPOUSE')
+      .citizenship?.dependentYoungAdult,
+  ).toBeUndefined();
+});
+
+test('review146-1: the young adult question names entry as a minor, and parent-covered time reads back', () => {
+  for (const locale of ['zh-CN', 'en'] as const) {
+    expect(t('ie.hint.dependentYoungAdult', locale)).toMatch(
+      locale === 'en' ? /before turning 18/ : /未满 18 岁时/,
+    );
+    expect(t('ie.field.dependentYoungAdult', locale)).toContain(
+      String(irelandFull2026_11.naturalisation.age.value.dependentStudentMax),
+    );
+  }
+  const covered: IrelandDraft = {
+    ...naturalisationDraft,
+    dateOfBirth: '2004-06-01',
+    permissions: [
+      { kind: 'parent-covered', from: '2014-01-01', to: '2024-12-31' },
+      { kind: 'stamp4', from: '2025-01-01' },
+    ],
+    citizenship: { ...naturalisationDraft.citizenship, dependentYoungAdult: true },
+  };
+  expect(decodeDraft(ie, encodeDraft(ie, covered))).toEqual(covered);
+  expect(pathway(covered, 'IE-NATURALISATION').status).toBe('UNKNOWN');
+});
+
+test('review146-1: each written answer links to its own record, and PQ 455 is not cited for naturalisation', () => {
+  const records: Record<string, string> = {
+    'PQ 688': 'dail/2021-03-03/writtens/mul@/dbsect_601.xml',
+    'PQ 488': 'dail/2021-09-21/writtens/mul@/dbsect_423.xml',
+    'PQ 455': 'dail/2022-03-08/writtens/mul@/dbsect_422.xml',
+    'PQ 782': 'dail/2026-02-10/writtens/mul@/dbsect_557.xml',
+    'PQ 385': 'dail/2026-10-01/writtens/mul@/dbsect_322.xml',
+  };
+  const rules = ie.policy.rules['ie.current-law-2026-11'];
+  const cited = rules.flatMap((rule) => rule.sources);
+  let checked = 0;
+  for (const source of cited) {
+    const pq = Object.keys(records).find((key) => source.locator.includes(key));
+    if (!pq) continue;
+    checked++;
+    expect(source.url, source.locator).toContain(records[pq]);
+  }
+  expect(checked).toBeGreaterThanOrEqual(4);
+  const naturalisation = rules.filter((rule) =>
+    ['IE-NAT-CONTINUOUS', 'IE-NAT-PRIOR'].includes(rule.id),
+  );
+  for (const rule of naturalisation)
+    expect(rule.sources.some((s) => s.locator.includes('PQ 455'))).toBe(false);
+  // The register lists PQ 455 under its own record.
+  expect(ie.policy.sourceUrls['SRC-568']).toBeDefined();
+});
+
+test('review146-1: the continuous residence detail says when COVID-19 extensions count', () => {
+  const draft: IrelandDraft = {
+    ...naturalisationDraft,
+    simulationDate: '2022-03-01',
+    permissions: [
+      { kind: 'stamp4', from: '2016-01-01', to: '2021-06-30' },
+      { kind: 'stamp4', from: '2021-12-01' },
+    ],
+  };
+  const check = pathway(draft, 'IE-NATURALISATION', 'en').checks.find(
+    (item) => item.id === 'IE-NAT-CONTINUOUS',
+  )!;
+  expect(check.explanation).toContain('COVID-19 automatic extensions count');
+  const plain = pathway(naturalisationDraft, 'IE-NATURALISATION', 'en').checks.find(
+    (item) => item.id === 'IE-NAT-CONTINUOUS',
+  )!;
+  expect(plain.explanation).not.toContain('COVID-19');
+});
+
+test('review146-2: the parent-covered option follows Form 8 p5, secondary school only', () => {
+  expect(t('ie.option.permissionKind.parent-covered')).toContain('中学');
+  expect(t('ie.option.permissionKind.parent-covered')).toContain('小学阶段不填');
+  expect(t('ie.option.permissionKind.parent-covered', 'en')).toContain(
+    'secondary school in Ireland',
+  );
+  expect(t('ie.option.permissionKind.parent-covered', 'en')).toContain(
+    'not primary school',
+  );
+  expect(t('ie.hint.permissions', 'en')).toContain('Do not enter primary school years');
+});
+
+test('review146-2: a scheme Stamp 4 keeps its IRP registration date, and an old draft without it reads as blank', () => {
+  // The date is asked when Stamp 5 is assessed (review146-3 #2).
+  const scheme = (registeredOn?: string): IrelandDraft => ({
+    ...naturalisationDraft,
+    completed: false,
+    step: 1,
+    pathways: ['IE-STAMP5'],
+    simulationDate: '2026-11-29',
+    permissions: [
+      { kind: 'temporary-protection', from: '2022-04-01', to: '2026-10-14' },
+      { kind: 'stamp4-tpts', from: '2026-10-15', ...(registeredOn && { registeredOn }) },
+    ],
+  });
+  const registered = scheme('2026-11-01');
+  expect(decodeDraft(ie, encodeDraft(ie, registered))!.permissions).toEqual(
+    registered.permissions,
+  );
+  const blank = decodeDraft(ie, encodeDraft(ie, scheme()))!;
+  expect(blank.permissions?.[1].registeredOn).toBeUndefined();
+  const route = (draft: IrelandDraft) =>
+    pathway({ ...draft, pathways: ['IE-STAMP5'] }, 'IE-STAMP5', 'en');
+  expect(route(blank).pendingDetails).toContain('PD-463');
+  expect(route(blank).summary).toContain('PD-463');
+  expect(route(registered).summary).not.toContain('PD-114');
+});
+
+test('review146-2: the IRP registration date is asked only on a scheme Stamp 4 row and stays out of other rows', () => {
+  const draft: IrelandDraft = {
+    ...naturalisationDraft,
+    completed: false,
+    pathways: ['IE-STAMP5'],
+    step: 1,
+    permissions: [
+      { kind: 'stamp4', from: '2016-01-01', to: '2026-10-14', registeredOn: '2016-02-01' },
+      { kind: 'stamp4-tpts', from: '2026-10-15', registeredOn: '2026-11-01' },
+    ],
+  };
+  const html = render(
+    IrelandSimulatePage().props.children({ draft, errors: {}, update: () => {} }),
+    'en',
+  );
+  expect(html).not.toContain('id="ie-permissions-0-registeredOn"');
+  expect(html).toContain('id="ie-permissions-1-registeredOn"');
+  const shared = decodeDraft(ie, encodeDraft(ie, draft))!;
+  expect(shared.permissions?.[0]).toEqual({
+    kind: 'stamp4',
+    from: '2016-01-01',
+    to: '2026-10-14',
+  });
+  expect(shared.permissions?.[1].registeredOn).toBe('2026-11-01');
+  expect(
+    irelandRequest(draft, 'IE-STAMP5').permissions[0].registeredOn,
+  ).toBeUndefined();
+});
+
+test('review146-3: the IRP registration date is asked only when Stamp 5 is assessed, and not before the grant letter', () => {
+  const rows: IrelandDraft['permissions'] = [
+    { kind: 'stamp4-tpts', from: '2026-10-15', registeredOn: '2026-11-01' },
+  ];
+  const naturalisation: IrelandDraft = {
+    ...naturalisationDraft,
+    step: 1,
+    permissions: rows,
+  };
+  const html = render(
+    IrelandSimulatePage().props.children({
+      draft: naturalisation,
+      errors: {},
+      update: () => {},
+    }),
+    'en',
+  );
+  expect(html).not.toContain('id="ie-permissions-0-registeredOn"');
+  expect(
+    decodeDraft(ie, encodeDraft(ie, naturalisation))!.permissions?.[0].registeredOn,
+  ).toBeUndefined();
+  expect(
+    irelandRequest(naturalisation, 'IE-NATURALISATION').permissions[0].registeredOn,
+  ).toBeUndefined();
+  const stamp5: IrelandDraft = {
+    ...naturalisation,
+    pathways: ['IE-STAMP5'],
+  };
+  expect(
+    irelandRequest(stamp5, 'IE-STAMP5').permissions[0].registeredOn,
+  ).toBe('2026-11-01');
+  const reversed: IrelandDraft = {
+    ...stamp5,
+    permissions: [{ kind: 'stamp4-tpts', from: '2026-10-15', registeredOn: '2026-10-01' }],
+  };
+  expect(ie.validateStep(reversed)['ie-permissions-0-registeredOn']).toBe(
+    'ie.error.order',
+  );
+  expect(t('ie.hint.registeredOn', 'en')).toContain(
+    String(irelandFull2026_11.naturalisation.temporaryProtection.value.schemeRegistrationAge),
+  );
+});
+
+test('review146-4: a hidden IRP registration date does not block the step', () => {
+  const visible: IrelandDraft = {
+    ...naturalisationDraft,
+    completed: false,
+    step: 1,
+    pathways: ['IE-STAMP5'],
+    permissions: [
+      { kind: 'stamp4-tpts', from: '2026-10-15', registeredOn: '2026-10-01' },
+    ],
+  };
+  const id = 'ie-permissions-0-registeredOn';
+  expect(ie.validateStep(visible)[id]).toBe('ie.error.order');
+  // (a) The row changed to an ordinary Stamp 4.
+  const ordinary: IrelandDraft = {
+    ...visible,
+    permissions: [{ ...visible.permissions![0], kind: 'stamp4' }],
+  };
+  expect(ie.validateStep(ordinary)[id]).toBeUndefined();
+  // (b) Back to the first step, ordinary naturalisation only.
+  const naturalisation: IrelandDraft = {
+    ...visible,
+    pathways: ['IE-NATURALISATION'],
+  };
+  expect(ie.validateStep(naturalisation)[id]).toBeUndefined();
+});
