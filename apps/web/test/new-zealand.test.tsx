@@ -18,6 +18,7 @@ import { LocaleContext } from '../i18n/locale';
 import { punct } from '../i18n/punctuation';
 import { japanModule } from '../lib/japan-module';
 import {
+  activeNzAnswers,
   nzStepDefinitions,
   nzSteps,
   type NzDraft,
@@ -787,39 +788,141 @@ test('an older "protection order" answer is asked again; the new answers split a
   ).toBe('UNKNOWN');
 });
 
-test('an Australian basis counts every day present since the first resident visa on arrival', () => {
+// Granted a resident visa on each arrival since 2019; the latest one, on the
+// last return, is the date on the visa now held.
+function australianDraft(citizenshipAnswers: object): NzDraft {
   const draft = citizenshipDraft();
-  const australian: NzDraft = {
+  return {
     ...draft,
     answers: {
       ...draft.answers,
-      residentVisa: { granted: '2019-01-01', category: 'general' },
+      residentVisa: { granted: '2026-03-31', category: 'general' },
       permanentResidentVisa: undefined,
       trips: [2021, 2022, 2023, 2024, 2025, 2026].map((year) => ({
         departed: `${year}-03-01`,
         returned: `${year}-03-31`,
       })),
-    },
-  };
-  expect(outcome(australian, 'NZ-CITIZENSHIP').checks['NZ-P3-1-STATUS']).toBe(
-    'NOT_MET',
-  );
-  const answered: NzDraft = {
-    ...australian,
-    answers: {
-      ...australian.answers,
       resident: {
-        ...australian.answers.resident,
-        citizenship: { ...citizenship, australianBasis: true },
+        ...draft.answers.resident,
+        citizenship: { ...citizenship, ...citizenshipAnswers },
         // No s49(1) conditions on the visa.
         prv: { conditions: 'none' },
       },
     },
   };
+}
+
+test('an Australian basis counts every day present since the first resident visa on arrival, asked separately', () => {
+  // The shared grant date is the latest visa: presence from it falls short.
+  expect(
+    outcome(australianDraft({}), 'NZ-CITIZENSHIP').checks['NZ-P3-1-PRESENCE'],
+  ).toBe('NOT_MET');
+  const answered = australianDraft({
+    australianBasis: 'australian-citizen',
+    firstAustralianResidentVisaOn: '2019-01-01',
+  });
   expect(outcome(answered, 'NZ-CITIZENSHIP')).toMatchObject({
     status: 'MET',
     checks: { 'NZ-P3-1-STATUS': 'MET', 'NZ-P3-1-PRESENCE': 'MET' },
   });
+  // The first-grant question appears only for an Australian basis, with its
+  // own wording, and the shared grant date keeps its meaning.
+  const field = (d: NzDraft) =>
+    activeNzAnswers(d).answers.resident?.citizenship;
+  expect(
+    field(
+      australianDraft({
+        australianBasis: 'none',
+        firstAustralianResidentVisaOn: '2019-01-01',
+      }),
+    ),
+  ).not.toHaveProperty('firstAustralianResidentVisaOn');
+  expect(field(answered)).toHaveProperty(
+    'firstAustralianResidentVisaOn',
+    '2019-01-01',
+  );
+  expect(t('nz.f.firstAustralianResidentVisaOn' as TranslationKey)).toContain(
+    '首次',
+  );
+  expect(
+    t('nz.h.firstAustralianResidentVisaOn' as TranslationKey, 'en'),
+  ).toContain('not the date on your latest visa');
+  expect(t('nz.f.residentGranted' as TranslationKey)).not.toContain('首次');
+});
+
+test('an earlier yes-or-no Australian answer reads back unanswered', () => {
+  const old = australianDraft({ australianBasis: true });
+  const link = Buffer.from(
+    JSON.stringify({ country: 'nz', v: 1, draft: old }),
+  ).toString('base64url');
+  const read = decodeDraft(nz, link)!;
+  expect(read).toBeDefined();
+  expect(read.answers.resident!.citizenship).not.toHaveProperty(
+    'australianBasis',
+  );
+  expect(
+    nz.restoreStoredDraft!(old).answers.resident!.citizenship,
+  ).not.toHaveProperty('australianBasis');
+});
+
+test('protection order answers and results name an order made against the applicant', () => {
+  for (const value of [
+    'protection-order-in-force',
+    'protection-order-discharged',
+  ]) {
+    expect(t(`nz.o.${value}` as TranslationKey)).toContain('针对你本人');
+    expect(t(`nz.o.${value}` as TranslationKey, 'en')).toContain('against you');
+  }
+  expect(t('nz.h.citizenshipCharacter' as TranslationKey)).toContain(
+    '受保护的一方',
+  );
+  const draft = citizenshipDraft();
+  const html = render(
+    <ResultView country={nz} result={nz.run(draft, 'en')} draft={draft} />,
+    'en',
+  );
+  expect(html).toContain('protection orders made against the applicant');
+});
+
+test('an older protection order answer in a local draft or saved scenario is asked again', () => {
+  const storage = new Map<string, string>();
+  vi.stubGlobal('localStorage', {
+    getItem: (key: string) => storage.get(key) ?? null,
+    setItem: (key: string, json: string) => storage.set(key, json),
+  });
+  const draft = citizenshipDraft();
+  const old = {
+    ...draft,
+    answers: {
+      ...draft.answers,
+      resident: {
+        ...draft.answers.resident,
+        citizenship: { ...citizenship, character: 'protection-order' },
+      },
+    },
+  };
+  storage.set('nz-immigration-draft-v1', JSON.stringify(old));
+  storage.set(
+    'nz-immigration-scenarios-v1',
+    JSON.stringify([
+      { id: 'a', name: 'old', savedAt: '2026-11-01', draft: old },
+    ]),
+  );
+  for (const restored of [
+    draftStorage(nz).draft!,
+    readScenarios(nz).scenarios[0].draft,
+  ]) {
+    expect(restored.answers.resident!.citizenship).not.toHaveProperty(
+      'character',
+    );
+    expect(outcome(restored, 'NZ-CITIZENSHIP').checks['NZ-P3-3']).toBe(
+      'UNKNOWN',
+    );
+  }
+  // The stored draft is written back without the old answer.
+  expect(storage.get('nz-immigration-draft-v1')).not.toContain(
+    '"protection-order"',
+  );
 });
 
 test('travel without a chosen action asks for it instead of assessing a first entry (RV3.5)', () => {

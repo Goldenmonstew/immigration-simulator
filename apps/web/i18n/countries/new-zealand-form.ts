@@ -147,8 +147,9 @@ export const nzFormZh = {
   'nz.f.fullCapacity': '具备完全行为能力',
   'nz.f.capacityException': '行为能力的例外',
   'nz.f.entitlementConfirmed': '无限期居留权已确认',
-  'nz.f.australianBasis':
-    '凭澳大利亚公民身份或澳大利亚永久居民签证在入境时获发居民签证',
+  'nz.f.australianBasis': '是否凭澳大利亚身份在入境时获发居民签证',
+  'nz.f.firstAustralianResidentVisaOn':
+    '首次凭澳大利亚身份到埠获发居民签证的日期',
   'nz.f.presenceException': '在境要求的例外',
   'nz.f.exceptionalResidentDaysInWindow': '例外窗口内以居民身份在境的天数',
   'nz.f.specialPresenceAcceptedByDia': 'DIA 已接受特殊在境情形',
@@ -436,6 +437,12 @@ export const nzFormZh = {
   'nz.h.firstResidentEntry':
     '在境外获批、或在离境当天获批时填写；在境内获批可留空。',
   'nz.h.historyConditions': '不确定就选「不确定」，会按签证类别判断。',
+  'nz.h.australianBasis':
+    '澳大利亚公民和永久居民每次入境都会获发新的居民签证，离境即失效。选「是」时，在境天数从首次到埠获发居民签证之日算，不用上面填的获批日期。',
+  'nz.h.firstAustralianResidentVisaOn':
+    '填第一次凭澳大利亚身份入境、获发居民签证的那一天，不是最近一张签证上的日期。',
+  'nz.h.citizenshipCharacter':
+    '保护令只算法院针对你本人签发的；你是受保护的一方时不要选。',
   'nz.h.otherCommitments':
     '多选。不勾选表示未回答；确认只按在境天数申请时，勾选「都不主张」。',
   'nz.h.monthsInWindow': '只计这段工作落在回溯期内、且与其他记录不重叠的月数。',
@@ -471,6 +478,9 @@ export const nzFormZh = {
   'nz.o.offshore': '在新西兰境外',
   'nz.o.ordinary': '普通',
   'nz.o.australian': '澳大利亚公民或永久居民',
+  'nz.o.australian-citizen': '是，澳大利亚公民',
+  'nz.o.australian-permanent-resident':
+    '是，澳大利亚永久居民（持永居签证或居民返程签证）',
   'nz.o.partner': '伴侣',
   'nz.o.secondment': '外派',
   'nz.o.old-investor': '旧版投资类别',
@@ -517,8 +527,8 @@ export const nzFormZh = {
   'nz.o.clear': '没有问题',
   'nz.o.old-conviction': '有早年定罪',
   'nz.o.pending-charge': '有未决指控',
-  'nz.o.protection-order-in-force': '有仍然有效的保护令',
-  'nz.o.protection-order-discharged': '曾有保护令，已解除',
+  'nz.o.protection-order-in-force': '针对你本人签发的保护令仍然有效',
+  'nz.o.protection-order-discharged': '曾有针对你本人签发的保护令，已解除',
   'nz.o.requested': '已申请',
   'nz.o.citizenEnglish.evidenced': '已有证明',
   'nz.o.citizenEnglish.waived': '已获豁免',
@@ -842,7 +852,9 @@ export const nzFormEn: Record<keyof typeof nzFormZh, string> = {
   'nz.f.capacityException': 'Capacity exception',
   'nz.f.entitlementConfirmed': 'Entitlement to stay indefinitely confirmed',
   'nz.f.australianBasis':
-    'Granted resident visas on arrival as an Australian citizen or Australian permanent resident',
+    'Resident visa granted on arrival as an Australian citizen or permanent resident',
+  'nz.f.firstAustralianResidentVisaOn':
+    'Date of your first resident visa granted on arrival as an Australian',
   'nz.f.presenceException': 'Exception to the presence requirement',
   'nz.f.exceptionalResidentDaysInWindow':
     'Days present as a resident in the exception window',
@@ -1204,6 +1216,12 @@ export const nzFormEn: Record<keyof typeof nzFormZh, string> = {
     'Fill this in if the visa was granted abroad or on a day you left. Leave it blank for a grant in New Zealand.',
   'nz.h.historyConditions':
     'If you are not sure, choose “Not sure” and the visa category is used.',
+  'nz.h.australianBasis':
+    'Australian citizens and permanent residents get a new resident visa each time they arrive, and it expires when they leave. If yes, presence counts from your first resident visa on arrival, not from the grant date above.',
+  'nz.h.firstAustralianResidentVisaOn':
+    'The day you first arrived as an Australian and were granted a resident visa, not the date on your latest visa.',
+  'nz.h.citizenshipCharacter':
+    'Only a protection order a court made against you counts. Do not choose it if the order protects you.',
   'nz.h.otherCommitments':
     'Choose any that apply. Nothing ticked means not answered; tick “None claimed” if you rely on days in New Zealand only.',
   'nz.h.monthsInWindow':
@@ -1242,6 +1260,9 @@ export const nzFormEn: Record<keyof typeof nzFormZh, string> = {
   'nz.o.offshore': 'Outside New Zealand',
   'nz.o.ordinary': 'Ordinary',
   'nz.o.australian': 'Australian citizen or permanent resident',
+  'nz.o.australian-citizen': 'Yes, as an Australian citizen',
+  'nz.o.australian-permanent-resident':
+    'Yes, as an Australian permanent resident (permanent or resident return visa)',
   'nz.o.partner': 'Partner',
   'nz.o.secondment': 'Secondment',
   'nz.o.old-investor': 'Former investor category',
@@ -1291,8 +1312,10 @@ export const nzFormEn: Record<keyof typeof nzFormZh, string> = {
   'nz.o.clear': 'No issues',
   'nz.o.old-conviction': 'Earlier conviction',
   'nz.o.pending-charge': 'Pending charge',
-  'nz.o.protection-order-in-force': 'Protection order still in force',
-  'nz.o.protection-order-discharged': 'Protection order since discharged',
+  'nz.o.protection-order-in-force':
+    'A protection order against you is still in force',
+  'nz.o.protection-order-discharged':
+    'A protection order against you has been discharged',
   'nz.o.requested': 'Requested',
   'nz.o.citizenEnglish.evidenced': 'Evidenced',
   'nz.o.citizenEnglish.waived': 'Waived',

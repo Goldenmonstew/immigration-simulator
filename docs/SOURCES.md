@@ -440,6 +440,7 @@
 | SRC-527 | GUIDANCE | 马来西亚 · 移民局外籍服务司（ESD）《Revised Expatriate Salary Booklet》 | https://esd.imi.gov.my/portal/pdf/Revised_Expatriate_Salary_Policy.pdf | 2026-06-01 生效；PDF 2026-08-07 | 2026-11-24 | `policy-sources/2026-08-07-my-esd-revised-expatriate-salary-policy.pdf`（sha256 `19e813ad52c807f7fc0cdfc152732a1197033aaea19c095d625b1c9b882303e6`） | archived |
 | SRC-528 | GUIDANCE | 马来西亚 · MDEC DE Rantau Nomad Pass FAQ（第 11 版、第 10 版） | https://mdec.my/api/media/file/DE-Rantau_Pass_FAQ_Version-11_%2029102026.pdf ；https://www.mdec.my/api/media/file/DE-Rantau_Pass_FAQ_v10.pdf | 2026-11-01；2026-08-28 | 2026-11-24 | `policy-sources/2026-11-01-my-mdec-derantau-faq-v11.pdf`（sha256 `df83e358482888c8edd42e30c7cd29dca6cdec9bc34bf3d79615b85cfe6c282d`）；`policy-sources/2026-08-28-my-mdec-derantau-faq-v10.pdf`（sha256 `b6b731ddb2d755f3a959667f7427a7e6f9df7fe3437656c22fc9d894c0a7b473`） | archived |
 | SRC-540 | GUIDANCE | 马来西亚 · 移民局外籍服务司（ESD）《Revised Expatriate Salary Policy》常见问题 | https://esd.imi.gov.my/portal/pdf/Revised_Expatriate_Salary_Policy_FAQ.pdf | PDF 2026-02-13 | 2026-11-29 | `policy-sources/2026-02-13-my-esd-revised-expatriate-salary-policy-faq.pdf`（sha256 `149317412a05ad58df3c084f79bdd0c4b21611c742d60680b3b94f3bb3db104f`） | archived |
+| SRC-575 | GUIDANCE | 新西兰：INZ Australian Resident Visa（澳大利亚公民与永久居民到埠获发的居民签证） | https://www.immigration.govt.nz/visas/australian-resident-visa/ | 页面无版本日 | 2026-11-29 | `policy-sources/2026-11-29-nz-inz-australian-resident-visa.html`（sha256 `cf8c604979359d767aafa6d11eed52cc0705df7193bdb13a35b35aba71a96f3f`） | archived |
 
 ## 登记备注（按 SRC）
 
@@ -3146,6 +3147,12 @@ R5.125(a) 涵盖任一申请人的亲生或收养受抚养子女。(b) 规定未
 
 - `policy-sources/2026-11-29-nz-opmanual-91965.html` → <https://opmanual.immigration.govt.nz/content/en/91965.html> R5.125（旧编号 91747，新站改为 91965）；网页版 <https://opmanual.immigration.govt.nz/#/showid/91965>；此前版本：`2026-11-12-nz-ops-r5-125.html`
 - `policy-sources/2026-11-29-nz-opmanual-30996.html` → <https://opmanual.immigration.govt.nz/content/en/30996.html> R5.30；网页版 <https://opmanual.immigration.govt.nz/#/showid/30996>；此前版本：`2025-12-14-nz-ops-r5-30.html`
+
+### SRC-575 INZ Australian Resident Visa
+
+2026-11-29（任务 149 审核修正）登记。页面写明澳大利亚公民、持有效澳大利亚永久居民签证或居民返程签证的永久居民只能在到埠时获发居民签证，可无限期居留；"While you are in New Zealand → Travel"：可随意出入境，但每次离开新西兰，居民签证即失效；页头说明离境后可申请变更旅行条件，最长 24 个月（RV3.20.1，SRC-230）。页尾 Incapsula 脚本地址的参数每次请求都变，文字不变时每周核对报 markup-only。
+
+- `policy-sources/2026-11-29-nz-inz-australian-resident-visa.html` → <https://www.immigration.govt.nz/visas/australian-resident-visa/>
 
 ## 希腊完整版来源登记（任务 88）
 

@@ -234,7 +234,16 @@ export const citizenshipFields: NzField[] = [
   ...flags('parentCitizenOrAboutToBe', 'fullCapacity'),
   choice('capacityException', ['referred', 'granted', 'declined']),
   bool('entitlementConfirmed'),
-  bool('australianBasis'),
+  choice('australianBasis', [
+    'none',
+    'australian-citizen',
+    'australian-permanent-resident',
+  ]),
+  when(
+    'australianBasis',
+    'australian-citizen',
+    'australian-permanent-resident',
+  )(date('firstAustralianResidentVisaOn')),
   choice('presenceException', [
     'none',
     'exceptional',

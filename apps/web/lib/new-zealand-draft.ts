@@ -563,11 +563,17 @@ function upgradePartner(answers: Record_): Record_ {
 }
 
 // "Protection order" did not say whether the order was still in force, which
-// decides between a bar and a review (SRC-231 pp15–16): ask again.
+// decides between a bar and a review (SRC-231 pp15–16). The yes-or-no
+// Australian question did not tell citizens from permanent residents, whose
+// visa on arrival ends on departure (SRC-575). Both are asked again.
 function upgradeCitizenshipCharacter(answers: Record_): Record_ {
   const path = ['resident', 'citizenship'];
-  const { character, ...citizenship } = recordAt(answers, path);
-  if (character !== 'protection-order') return answers;
+  const citizenship = { ...recordAt(answers, path) };
+  const oldCharacter = citizenship.character === 'protection-order';
+  const oldBasis = typeof citizenship.australianBasis === 'boolean';
+  if (!oldCharacter && !oldBasis) return answers;
+  if (oldCharacter) delete citizenship.character;
+  if (oldBasis) delete citizenship.australianBasis;
   return withRecordAt(answers, path, citizenship);
 }
 

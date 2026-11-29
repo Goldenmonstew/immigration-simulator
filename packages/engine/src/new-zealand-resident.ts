@@ -16,7 +16,7 @@ import {
   type NzDependantAnswers,
 } from './new-zealand-checks';
 import { evaluateNewZealandTime, type NzPathway } from './new-zealand';
-import { afterYears } from './pilot';
+import { Days, HORIZON_YEARS, afterYears } from './pilot';
 
 const time = newZealand2026_11.values;
 const travel = p.travel.value;
@@ -116,7 +116,10 @@ interface CitizenshipEvidence {
   capacityException?: 'referred' | 'granted' | 'declined';
   entitlementConfirmed?: boolean;
   /** Resident visas granted on each arrival as an Australian citizen or permanent resident (R5.30.1). */
-  australianBasis?: boolean;
+  australianBasis?:
+    'none' | 'australian-citizen' | 'australian-permanent-resident';
+  /** First resident visa granted on arrival on that basis. */
+  firstAustralianResidentVisaOn?: string;
   presenceException?: 'none' | 'exceptional' | 'realm' | 'crown-service';
   exceptionalResidentDaysInWindow?: number;
   specialPresenceAcceptedByDia?: boolean;
@@ -1289,10 +1292,9 @@ function jointPrvPath(
   };
 }
 
-function citizenshipCharacter(
-  ctx: NzContext,
-  c: CitizenshipEvidence,
-): boolean | undefined {
+// The s9A conviction bars and a protection order against the applicant are
+// assessed separately, so one pending answer does not hide the other.
+function citizenshipCharacter(ctx: NzContext, c: CitizenshipEvidence) {
   // Clean Slate convictions are omitted from the questionnaire.
   const recent = (date: string | undefined, years: number) =>
     date !== undefined && date <= ctx.date && ctx.date < addYears(date, years);
@@ -1300,12 +1302,20 @@ function citizenshipCharacter(
     atLeast(c.longestPrisonYears, conviction.permanentBarYears) ||
     recent(c.lastShortSentenceOrParoleOn, conviction.custodialBarYears) ||
     recent(c.lastNonCustodialConvictionOn, conviction.otherBarYears);
-  if (barred && c.ministerialConvictionException !== 'granted')
-    return c.ministerialConvictionException === 'requested' ? undefined : false;
-  // SRC-231 pp15–16: family violence aggressors do not meet good character
-  // until any protection order is discharged; after that it is a judgement.
-  if (c.character === 'protection-order-in-force') return false;
-  if (
+  const exceptionPending =
+    barred && c.ministerialConvictionException === 'requested';
+  const convictions =
+    barred && c.ministerialConvictionException !== 'granted'
+      ? exceptionPending
+        ? undefined
+        : false
+      : true;
+  // SRC-231 pp15–16: an aggressor in family violence does not meet good
+  // character until any protection order against them is discharged; after
+  // that it is a judgement.
+  const orderInForce = c.character === 'protection-order-in-force';
+  const review =
+    orderInForce ||
     c.character !== 'clear' ||
     atLeast(c.demeritPoints, conviction.demeritsForReview) ||
     (c.lastShortSentenceOrParoleOn &&
@@ -1313,25 +1323,53 @@ function citizenshipCharacter(
     (c.lastNonCustodialConvictionOn &&
       c.lastNonCustodialConvictionOn <= ctx.date) ||
     (c.longestPrisonYears !== undefined && c.longestPrisonYears > 0)
-  )
-    return undefined;
-  return true;
+      ? undefined
+      : true;
+  return {
+    met: all(convictions, orderInForce ? false : true, review),
+    orderInForce,
+    exceptionPending,
+  };
 }
 
-function australianDays(ctx: NzContext, r: ResidentRecord) {
-  const { trips, residentVisa } = ctx.time;
+// Every day present from the first resident visa on arrival counts: each
+// arrival brings a new one (R5.30.1) and departures end it (SRC-575), so no
+// travel conditions lapse. Days after the simulation date assume no trips
+// beyond those listed. Undefined while the current absence has no known start.
+function australianPresence(ctx: NzContext, r: ResidentRecord, start?: string) {
+  const { trips } = ctx.time;
   const known =
     r.onshore === true ||
     trips?.some((t) => t.departed <= ctx.date && ctx.date <= t.returned);
-  return (from: string, until: string) => {
-    const start = residentVisa?.granted;
-    if (!trips || !start || !known) return undefined;
-    let count = 0;
-    for (let d = from; d < until; d = addDays(d, 1))
-      if (d >= start && !trips.some((t) => t.departed < d && d < t.returned))
-        count++;
-    return count;
+  if (!trips || !start || !known) return undefined;
+  const window = time.citizenshipWindowYears.value;
+  const range = new Days(
+    addDays(addYears(ctx.date, -window), -1),
+    addYears(ctx.date, HORIZON_YEARS),
+  );
+  const sums = range.sums((i) => {
+    const d = range.date(i);
+    return d >= start && !trips.some((t) => t.departed < d && d < t.returned);
+  });
+  const count = (from: string, until: string) =>
+    range.total(sums, from, addDays(until, -1));
+  const met = (on: string) => {
+    const years = Array.from({ length: window }, (_, i) =>
+      count(addYears(on, -i - 1), addYears(on, -i)),
+    );
+    return (
+      years.every((n) => n >= time.citizenshipYearDays.value) &&
+      years.reduce((sum, n) => sum + n, 0) >= time.citizenshipTotalDays.value
+    );
   };
+  let earliest: string | undefined;
+  for (
+    let on = addDays(ctx.date, 1);
+    !earliest && on <= addYears(ctx.date, HORIZON_YEARS);
+    on = addDays(on, 1)
+  )
+    if (met(on)) earliest = on;
+  return { count, met: met(ctx.date), earliest };
 }
 
 function citizenshipPath(
@@ -1355,11 +1393,20 @@ function citizenshipPath(
   const young = age === undefined ? undefined : age < grant.childReviewAge;
   const minor = age === undefined ? undefined : age < adultAge;
   const checks: CountryCheck[] = [];
-  const australian = c.australianBasis === true;
-  // SRC-231 p8: Australian citizens, and Australian permanent residents
-  // issued a resident visa, clearly meet s8(2)(a).
+  const australian =
+    c.australianBasis === 'australian-citizen' ||
+    c.australianBasis === 'australian-permanent-resident';
+  const australianPr = c.australianBasis === 'australian-permanent-resident';
+  // SRC-231 p8: Australian citizens clearly meet s8(2)(a), as do Australian
+  // permanent residents issued a resident visa. That visa ends on departure
+  // (SRC-575); abroad without other residence the reading is open (PD-470).
   const entitled = australian
-    ? (c.entitlementConfirmed ?? true)
+    ? (c.entitlementConfirmed ??
+      (!australianPr ||
+      hasDate(ctx.time.permanentResidentVisa, ctx.date) ||
+      r.onshore === true
+        ? true
+        : undefined))
     : r.expired === true && !hasDate(ctx.time.permanentResidentVisa, ctx.date)
       ? false
       : (c.entitlementConfirmed ??
@@ -1375,6 +1422,7 @@ function citizenshipPath(
       [...ref('SRC-070', 's8(2)(a), s8(3)'), ...ref('SRC-231', 'p8')],
       '须有无限期居留权，签证条件已履行或取消；可在居民签证阶段申请。澳大利亚公民及获发居民签证的澳大利亚永久居民符合此项。',
       'Indefinite residence and fulfilled or cancelled visa conditions are required. A resident visa can qualify, as can Australian citizenship or Australian permanent residence with a resident visa.',
+      australianPr ? 'PD-470' : undefined,
     ),
   );
   const presenceChecks = (
@@ -1389,11 +1437,15 @@ function citizenshipPath(
     presenceChecks && presenceChecks.length > 0
       ? all(...presenceChecks.map((check) => check.met))
       : undefined;
-  // A resident visa granted on each arrival has no travel conditions to
-  // outlast: every day present since the first one counts (s8(2)(b)).
-  const days = australian ? australianDays(ctx, r) : r.residentDays;
+  const onArrival = australian
+    ? australianPresence(ctx, r, c.firstAustralianResidentVisaOn)
+    : undefined;
+  const days = australian
+    ? (from: string, until: string) => onArrival?.count(from, until)
+    : r.residentDays;
+  if (australian) standard = onArrival?.met;
   // Special first-entry rules and a missing DOB can bypass the pilot's standard adult branch.
-  if (standard === undefined && (australian || r.entryValid === true)) {
+  else if (standard === undefined && r.entryValid === true) {
     const years = Array.from(
       { length: time.citizenshipWindowYears.value },
       (_, i) => days(addYears(ctx.date, -i - 1), addYears(ctx.date, -i)),
@@ -1455,15 +1507,28 @@ function citizenshipPath(
       'PD-223',
     ),
   );
+  const character = citizenshipCharacter(ctx, c);
   checks.push(
     ctx.check(
       'NZ-P3-3',
       '入籍品格及刑事禁止期',
       'Citizenship character and conviction bars',
-      any(young, citizenshipCharacter(ctx, c)),
+      any(young, character.met),
       p.conviction.sources,
-      `须披露未受 Clean Slate 保护的定罪、未决指控、保护令及违章记录。监禁满 ${conviction.permanentBarYears} 年、近 ${conviction.custodialBarYears} 年较短监禁或假释、近 ${conviction.otherBarYears} 年非监禁定罪受 s9A 限制；其他不利信息须个案裁定。`,
-      `Disclose unshielded convictions, charges, protection orders and infringements. Section 9A covers terms of ${conviction.permanentBarYears}+ years, shorter sentences or parole within ${conviction.custodialBarYears} years, and non-custodial convictions within ${conviction.otherBarYears} years. Other adverse records require review.`,
+      `须披露未受 Clean Slate 保护的定罪、未决指控、针对申请人本人签发的保护令（申请人是受保护的一方不算）及违章记录。监禁满 ${conviction.permanentBarYears} 年、近 ${conviction.custodialBarYears} 年较短监禁或假释、近 ${conviction.otherBarYears} 年非监禁定罪受 s9A 限制；其他不利信息须个案裁定。` +
+        (character.exceptionPending
+          ? '定罪受 s9A 限制，部长例外申请待决。'
+          : '') +
+        (character.orderInForce
+          ? '针对申请人本人的保护令仍有效，解除前不符合品格要求（SRC-231 p15）。'
+          : ''),
+      `Disclose unshielded convictions, charges, protection orders made against the applicant (not orders protecting them) and infringements. Section 9A covers terms of ${conviction.permanentBarYears}+ years, shorter sentences or parole within ${conviction.custodialBarYears} years, and non-custodial convictions within ${conviction.otherBarYears} years. Other adverse records require review.` +
+        (character.exceptionPending
+          ? ' A s9A conviction bar applies and the ministerial exception is pending.'
+          : '') +
+        (character.orderInForce
+          ? ' A protection order against the applicant is still in force; good character is not met until it is discharged (SRC-231 p15).'
+          : ''),
       'PD-223',
     ),
   );
@@ -1501,10 +1566,13 @@ function citizenshipPath(
     c.english === 'waived',
     c.fullCapacity === false,
   );
-  const testDate =
-    old?.status === 'FUTURE' && old.earliestDate && presence !== true
+  // The projected date, on the same count as presence today.
+  const projected = australian
+    ? onArrival?.earliest
+    : old?.status === 'FUTURE'
       ? old.earliestDate
-      : ctx.date;
+      : undefined;
+  const testDate = projected && presence !== true ? projected : ctx.date;
   const test =
     testDate < p.citizenshipTestReviewFrom.value || exemption === true
       ? true
@@ -1625,8 +1693,9 @@ function citizenshipPath(
     ['NZ-P3-7-OATH', 'NZ-P3-7-FEE'],
   );
   if (
-    r.standardTimeline &&
-    old?.status === 'FUTURE' &&
+    (australian
+      ? projected !== undefined
+      : r.standardTimeline && old?.status === 'FUTURE') &&
     presence === false &&
     checks
       .filter(
@@ -1640,8 +1709,15 @@ function citizenshipPath(
     return {
       ...path,
       status: 'FUTURE' as const,
-      earliestDate: old.earliestDate,
-      assumptions: old.assumptions,
+      earliestDate: projected,
+      assumptions: australian
+        ? [
+            ctx.L(
+              `从首次到埠获发居民签证之日（${c.firstAustralianResidentVisaOn}）起，每个在新西兰的日子都计入，出入境当天按在境计；之后假定不再出境，已填的行程照计。`,
+              `Every day in New Zealand from the first resident visa on arrival (${c.firstAustralianResidentVisaOn}) counts, including arrival and departure days. Later days assume no trips beyond those listed.`,
+            ),
+          ]
+        : old!.assumptions,
     };
   return {
     ...path,
