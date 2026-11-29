@@ -185,8 +185,16 @@ export function citizenshipTimeRequest(
   r: AuFullRequest,
   original: AuRequest,
 ): AuRequest {
+  // Someone born in Australia may have no arrival date: the earliest visa
+  // then marks the start of the record (s22(2) leaves only s22(1)(c)).
   const base = r.citizenship?.bornInAustraliaOrFormerCitizen
-    ? { ...original, citizenshipPartialExemption: true }
+    ? {
+        ...original,
+        citizenshipPartialExemption: true,
+        firstArrival:
+          original.firstArrival ??
+          original.visas.map((visa) => visa.from).sort()[0],
+      }
     : original;
   const scv = r.citizenship?.scv;
   if (
@@ -728,7 +736,26 @@ function citizenshipChecks(
       : scv && scv.continuousEligible === undefined
         ? undefined
         : residence?.atApplication);
+  // s22(2) disapplies s22(1)(a) and (b), and with them (1C) (SRC-068 p16 §6.1).
+  const partialExemption = c.bornInAustraliaOrFormerCitizen === true;
   const timeChecks = timeTitles.map(([key, zh, en, locator], index) => {
+    if (partialExemption && key !== 'permanent' && key !== 'recent-absences') {
+      const exempt = q(
+        `AU-CIT-time-${key}`,
+        true,
+        zh,
+        en,
+        `在澳大利亚出生或曾是澳大利亚公民，此项不适用（s22(2)）。`,
+        `Does not apply if you were born in Australia or were an Australian citizen before (s22(2)).`,
+        'SRC-061',
+        's22(2)',
+      );
+      exempt.sources.push(
+        { srcId: 'SRC-061', locator },
+        { srcId: 'SRC-068', locator: 'p16 §6.1' },
+      );
+      return exempt;
+    }
     const old = pilot?.checks[index + 1];
     const historicalMet =
       key === 'permanent' ? residence?.previousYear : old?.met;
@@ -794,8 +821,6 @@ function citizenshipChecks(
         (confined !== 'ongoing' &&
           afterYears(confined, v.citizenshipResidenceYears.value) <=
             r.simulationDate);
-  // s22(1C) only bars s22(1)(a), which s22(2) disapplies (SRC-068 p16 §6.1).
-  const partialExemption = c.bornInAustraliaOrFormerCitizen === true;
   const confinement =
     residenceOverride || partialExemption || confinementClear === true
       ? true

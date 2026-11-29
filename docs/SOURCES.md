@@ -938,7 +938,7 @@ UKCISA 是英国国际学生事务委员会。下列页面抓取于 2026-11-19�
 - 快照取 legislation.gov.au 该版本的 EPUB 正文页，版本 Compilation No. 37（Compilation date 2026-06-04，含 Act No. 75, 2025）。澳洲条文用 section 号定位，如 `s22(1)(a)`。
 - `s5(1)`：permanent resident 指在澳并持永久签证的人；在境外时，须此前在澳且上次离境前已持永久签证（离境后在境外另获的永久签证，如 RRV，不改变这一点）。因此在境外获发的第一份永久签证，要持该签证入境后才算永久居民；只有日期时，引擎把出境当天生效的永久签证视为离境后才获发。
 - `s21(2)`：一般资格，(a) 申请时满 18 岁，(b) 申请时和决定时都是 permanent resident，(c) 申请时满足一般居住要求（s22）。
-- `s22(1)`：申请日前 4 年在澳（a）、其间不曾是 unlawful non-citizen（b）、申请日前 12 个月以永久居民身份在澳（c）。`s22(1A)`：4 年内出境合计不超过 12 个月视为在澳。`s22(1B)`：最后 12 个月出境合计不超过 90 天且出境期间一直是永久居民，视为以永久居民身份在澳。`s22(1C)` 规定 4 年内曾被监禁或依法院命令收治的不满足 (1)(a)。`s22(2)` 起为豁免与部长裁量，试点不建模。
+- `s22(1)`：申请日前 4 年在澳（a）、其间不曾是 unlawful non-citizen（b）、申请日前 12 个月以永久居民身份在澳（c）。`s22(1A)`：4 年内出境合计不超过 12 个月视为在澳。`s22(1B)`：最后 12 个月出境合计不超过 90 天且出境期间一直是永久居民，视为以永久居民身份在澳。`s22(1C)` 规定 4 年内曾被监禁或依法院命令收治的不满足 (1)(a)。`s22(2)` 起为豁免与部长裁量：s22(2) 部分豁免自任务 144 起建模（见下一条），其余豁免与部长裁量不建模。
 - `s22(2)`（标题 Partial exemption—person born in Australia or former Australian citizen）：在澳大利亚出生、或申请前任何时候曾是澳大利亚公民的，s22(1)(a)、(b) 不适用，仍须满足 (c)。2026-11-29 经 legislation.gov.au 版本接口核对，Compilation No. 37 仍为现行与最新版本，无未合并修正。
 
 ## SRC-062 Migration Regulations 1994
@@ -3224,7 +3224,8 @@ PDF 为对开页，物理 p12 含印刷页 22–23（健康保险，60 岁及以
 ## SRC-560 澳大利亚访客签证一律附 8503
 
 - 正文 s 2：全文 2026-11-28 施行。Sch 1 items 1–3：600.611(3)(a)、(3)(b)、(4)，Tourist stream 一律附 8503；item 4：600.613 Business Visitor stream 必须附 8115、8201、8503；item 5：601.611（ETA）、651.611（eVisitor）加入 8503；item 6：Sch 13 Part 171 item 17101，适用于施行日或之后提出的签证申请。
-- Explanatory Statement：修改前 Sponsored Family、Approved Destination Status、Frequent Traveller 三个 stream 已必须附 8503，Tourist 与 Business Visitor 由部长酌定，601、651 不能附；修改后 600 全部 stream、601、651 都必须附；不影响按 reg 2.05 豁免 8503 的权力（Attachment A、Attachment B item 5），持签者仍可在境内申请 protection visa；不溯及现持签证者（Attachment B item 6）。
+- Explanatory Statement：修改前 Sponsored Family、Approved Destination Status、Frequent Traveller 三个 stream 已必须附 8503；Tourist stream 中按 cl 600.224 获批担保的申请人也已必须附（修改前 600.611(2)，见 SRC-200 卷 2，2026-11-12 版），其余 Tourist 申请人（600.611(3)(b)、(4)）与 Business Visitor（600.613(b)）由部长酌定，601、651 不能附；修改后 600 全部 stream、601、651 都必须附；不影响按 reg 2.05 豁免 8503 的权力（Attachment A、Attachment B item 5），持签者仍可在境内申请 protection visa；不溯及现持签证者（Attachment B item 6）。
+- 限制范围：8503 使持签者在境内不能获批保护签证以外的实质签证（substantive visa）；s46(1A) 适用于自最近一次入境以来持有过附该条件签证的人，包括入境后在境内获批这类签证的人。过桥签证不是实质签证（SRC-069 s5(1)），不在限制之内。
 - 豁免依据仍是 SRC-200 reg 2.05(4)（部长可在获签后出现无法控制、使情况重大改变的 compelling and compassionate circumstances 时豁免）及 (4AA)（技术类签证），配合 SRC-069 ss 41(2)(a)、(2A)、46(1A)。
 - `policy-sources/2026-11-13-au-f2026l01503-visitor-8503.html` → <https://www.legislation.gov.au/F2026L01503/asmade/2026-11-13/text/original/epub/OEBPS/document_1/document_1.html>
 - `policy-sources/2026-11-13-au-f2026l01503-visitor-8503-es.html` → <https://www.legislation.gov.au/F2026L01503/asmade/2026-11-13/es/original/epub/OEBPS/document_1/document_1.html>

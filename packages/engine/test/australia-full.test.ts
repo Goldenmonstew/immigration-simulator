@@ -582,6 +582,25 @@ test('onshore lodgement notes that visitor visas applied for from 2026-11-28 alw
     'Visitor visas (subclasses 600, 601 and 651) applied for on or after 2026-11-28',
   );
   expect(onshore.sources.map((s) => s.srcId)).toContain('SRC-560');
+  // review144-1: the bar covers substantive visas other than protection visas
+  // for anyone who has held a visa subject to 8503 since last entering.
+  expect(onshore.explanation).toContain(
+    'Anyone who has held a visa subject to 8503 since last entering Australia, including one granted in Australia',
+  );
+  expect(onshore.explanation).toContain(
+    'any substantive visa other than a protection visa',
+  );
+  expect(onshore.explanation).toContain(
+    'bridging visas are not substantive visas',
+  );
+  expect(onshore.explanation).not.toContain('after entering on one');
+  const zh = get('AU-186-DE', 'AU-lodgement-location', {
+    ...directEntry,
+    locale: 'zh-CN',
+  });
+  expect(zh.explanation).toContain('保护签证以外的实质签证');
+  expect(zh.explanation).toContain('包括入境后在境内获批的');
+  expect(zh.explanation).not.toContain('持这类签证入境后');
   const offshore = get('AU-186-DE', 'AU-lodgement-location', {
     ...directEntry,
     locationAtApplication: 'offshore',

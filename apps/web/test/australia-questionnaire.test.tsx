@@ -353,6 +353,71 @@ test('the s22(2) answer defaults to no, so older drafts and shares keep their ci
   expect(status(shared, 'AU-CITIZENSHIP', 'AU-CIT-time-permanent')).toBe('MET');
 });
 
-test('the no-further-stay question explains the 2026-11-28 visitor visa change', () => {
-  expect(form(au.createDraft())).toContain(t('au.form.noFurtherStayHint'));
+test('the no-further-stay question explains the visitor visa change from the policy parameters (review144-1)', () => {
+  const html = form(au.createDraft());
+  expect(html).toContain('2026-11-28 起申请的访客签证（600、601、651 类）');
+  expect(html).toContain('保护签证以外的实质签证');
+  expect(html).toContain('包括入境后在境内获批的');
+  expect(html).not.toContain('{visitor');
+  expect(t('au.form.noFurtherStayHint')).not.toContain('2026-11-28');
+});
+
+test.each([
+  ['AU-191', false],
+  ['AU-CITIZENSHIP', true],
+  [undefined, true],
+] as const)(
+  'the s22(2) question for %s is shown, assessed and shared only when citizenship is assessed (review144-1)',
+  (pathway, shown) => {
+    const draft: AustraliaDraft = {
+      ...au.createDraft(),
+      completed: true,
+      simulationDate: '2026-11-23',
+      pathway,
+      dateOfBirth: '1990-01-01',
+      firstArrival: '2025-06-01',
+      visas: [{ subclass: '189', from: '2025-06-01' }],
+      trips: [],
+      citizenship: { bornInAustraliaOrFormerCitizen: true },
+    };
+    expect(
+      form({ ...draft, step: 6 }).includes(
+        'au-citizenship-bornInAustraliaOrFormerCitizen',
+      ),
+    ).toBe(shown);
+    const shared = decodeDraft(au, encodeDraft(au, draft))!;
+    expect(shared.citizenship?.bornInAustraliaOrFormerCitizen).toBe(
+      shown ? true : undefined,
+    );
+    expect(
+      activeAustraliaAnswers(draft).citizenship?.bornInAustraliaOrFormerCitizen,
+    ).toBe(shown ? true : undefined);
+    expect(draft.citizenship?.bornInAustraliaOrFormerCitizen).toBe(true);
+  },
+);
+
+test('with the s22(2) answer a first arrival date is optional and trips need none (review144-1)', () => {
+  const draft: AustraliaDraft = {
+    ...au.createDraft(),
+    completed: true,
+    step: 0,
+    simulationDate: '2026-11-23',
+    pathway: 'AU-CITIZENSHIP',
+    dateOfBirth: '1990-01-01',
+    visas: [{ subclass: '189', from: '2025-06-01' }],
+    trips: [{ departed: '2026-03-01', returned: '2026-03-20' }],
+  };
+  expect(au.validateStep(draft)['au-trips-0-departed']).toBe(
+    'au.error.beforeArrival',
+  );
+  const exempt = {
+    ...draft,
+    citizenship: { bornInAustraliaOrFormerCitizen: true },
+  };
+  expect(au.validateStep(exempt)).toEqual({});
+  expect(form(exempt)).toContain(t('au.form.firstArrivalHint'));
+  const shared = decodeDraft(au, encodeDraft(au, exempt))!;
+  expect(shared.firstArrival).toBeUndefined();
+  expect(status(shared, 'AU-CITIZENSHIP', 'AU-CIT-time-arrival')).toBe('MET');
+  expect(status(shared, 'AU-CITIZENSHIP', 'AU-CIT-time-permanent')).toBe('MET');
 });

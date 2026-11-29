@@ -6,6 +6,8 @@ import {
 import type { TranslationKey } from '../i18n';
 import type { CountryDraft, DraftReadMode } from './country-module';
 import {
+  assessesCitizenship,
+  citizenshipExemptionField,
   citizenshipFields,
   employerCommonFields,
   englishFields,
@@ -81,6 +83,15 @@ export function activeAustraliaAnswers(draft: AustraliaDraft): AustraliaDraft {
   const next = { ...draft };
   for (const [step, keys] of Object.entries(stepAnswers))
     if (!visible.has(Number(step))) for (const key of keys) delete next[key];
+  if (
+    !assessesCitizenship(draft.pathway) &&
+    isRecord(next.citizenship) &&
+    citizenshipExemptionField in next.citizenship
+  ) {
+    const citizenship = { ...next.citizenship };
+    delete citizenship[citizenshipExemptionField];
+    next.citizenship = citizenship;
+  }
   return next;
 }
 
@@ -224,6 +235,11 @@ export function checkAustraliaStep(
     )
       errors[id] ??= key;
   };
+  // s22(2): someone born in Australia may have no first arrival.
+  const bornInAustralia =
+    assessesCitizenship(draft.pathway) &&
+    isRecord(draft.citizenship) &&
+    draft.citizenship[citizenshipExemptionField] === true;
   switch (step) {
     case 0:
       checkFields(step0Fields, draft, 'au', submitting, errors);
@@ -247,6 +263,7 @@ export function checkAustraliaStep(
           if (
             submitting &&
             validDate(trip.departed) &&
+            !(!draft.firstArrival && bornInAustralia) &&
             (!draft.firstArrival ||
               !validDate(draft.firstArrival) ||
               trip.departed < draft.firstArrival)

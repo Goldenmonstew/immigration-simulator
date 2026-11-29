@@ -8,6 +8,8 @@ import {
   type AustraliaDraft,
 } from '../../../lib/australia-draft';
 import {
+  assessesCitizenship,
+  citizenshipExemptionField,
   citizenshipFields,
   employerCommonFields,
   englishFields,
@@ -274,7 +276,13 @@ function AustraliaStep({ draft, errors, update }: StepProps) {
           <section className={styles.section}>
             <h2>{t('au.section.citizenship')}</h2>
             <EvidenceFields
-              fields={citizenshipFields}
+              fields={
+                assessesCitizenship(draft.pathway)
+                  ? citizenshipFields
+                  : citizenshipFields.filter(
+                      (field) => field.name !== citizenshipExemptionField,
+                    )
+              }
               values={draft.citizenship ?? {}}
               prefix="au-citizenship"
               errors={errors}

@@ -50,7 +50,9 @@ export const auFormZh = {
   'au.form.simulationDateHint':
     '按这一天评估并作为拟递交日（配偶签若填写了原合并递交日则按原递交日核对首阶段）。',
   'au.form.noFurtherStayHint':
-    '2026-11-28 起申请的访客签证（600 各类别、601 ETA、651 eVisitor）一律附 8503。持这类签证入境后在境内申请其他签证（如 820 配偶签证），须先获部长豁免（reg 2.05(4)），只有保护签证不受限制。',
+    '{visitorFrom} 起申请的访客签证（{visitorSubclasses} 类）一律附 8503。自最近一次入境以来持有过附 8503 签证的人（包括入境后在境内获批的），在境内申请保护签证以外的实质签证（substantive visa，如 820 配偶签证）前须先获部长豁免（reg 2.05(4)）；过桥签证不属于实质签证。',
+  'au.form.firstArrivalHint':
+    '在澳大利亚出生、没有首次入境记录的，可留空，并在入籍一步回答“在澳大利亚出生”。',
   'au.form.visasHint':
     '按时间顺序填写每一份澳洲签证（含过桥签；不填 ETA、特殊目的签或船员签）。新的实质签证生效即终止前一份签证；仍有效或已被新签终止的签证到期日可留空。',
   'au.form.tripsHint': '每次离开澳大利亚填一行，计划中的出行也可填入。',
@@ -620,7 +622,9 @@ export const auFormEn: Record<keyof typeof auFormZh, string> = {
   'au.form.simulationDateHint':
     'Assess as of this date and use it as the proposed lodgement date (unless an earlier combined partner lodgement date is entered).',
   'au.form.noFurtherStayHint':
-    'Visitor visas applied for on or after 2026-11-28 (all subclass 600 streams, 601 ETA and 651 eVisitor) always carry condition 8503. After entering on one, applying in Australia for another visa (such as a subclass 820 partner visa) needs a ministerial waiver first (reg 2.05(4)); only a protection visa is not barred.',
+    'Visitor visas (subclasses {visitorSubclasses}) applied for on or after {visitorFrom} always carry condition 8503. Anyone who has held a visa subject to 8503 since last entering Australia, including one granted in Australia, needs a ministerial waiver (reg 2.05(4)) before applying in Australia for any substantive visa other than a protection visa (such as a subclass 820 partner visa); bridging visas are not substantive visas.',
+  'au.form.firstArrivalHint':
+    'If you were born in Australia and have no first arrival, leave this blank and answer the born-in-Australia question in the citizenship step.',
   'au.form.visasHint':
     'Enter each Australian visa in date order, including bridging visas (exclude ETAs, special purpose visas and maritime crew visas). A new substantive visa ends an earlier one; leave the end date blank if the visa is still in effect or was ended by a later grant.',
   'au.form.tripsHint':

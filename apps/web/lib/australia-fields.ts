@@ -4,6 +4,7 @@ import {
   AU_TEMPORARY_SUBCLASSES,
   type AuFullPathId,
 } from '@uk-immigration/engine';
+import { auPublicCriteria } from '@uk-immigration/policy-data';
 import type { auFormZh } from '../i18n/countries/australia-form';
 
 type Suffix<P extends string> =
@@ -147,7 +148,7 @@ export const step0Fields: AustraliaField[] = [
   date('simulationDate', true, 'simulationDate', 'simulationDateHint'),
   { name: 'pathway', label: 'pathway', type: 'pathway' },
   date('dateOfBirth'),
-  date('firstArrival'),
+  date('firstArrival', false, 'firstArrival', 'firstArrivalHint'),
   choice('locationAtApplication', locations),
   choice('locationAtDecision', locations),
   bool('permissibleOnshoreVisa'),
@@ -571,3 +572,22 @@ export const publicInterestFields: AustraliaField[] = [
 ];
 
 export { AU_FULL_PATHWAYS, type AuFullPathId };
+
+/** Fills the visitor visa 8503 date and subclasses from the parameters. */
+export function withVisitorPolicy(text: string, locale: 'zh-CN' | 'en') {
+  const { appliedFrom, subclasses } =
+    auPublicCriteria.visitorNoFurtherStay.value;
+  return text
+    .replaceAll('{visitorFrom}', appliedFrom)
+    .replaceAll(
+      '{visitorSubclasses}',
+      locale === 'en'
+        ? `${subclasses.slice(0, -1).join(', ')} and ${subclasses.at(-1)}`
+        : subclasses.join('、'),
+    );
+}
+
+/** The s22(2) question applies only while citizenship is assessed. */
+export const assessesCitizenship = (pathway?: string) =>
+  !pathway || pathway === 'AU-CITIZENSHIP';
+export const citizenshipExemptionField = 'bornInAustraliaOrFormerCitizen';

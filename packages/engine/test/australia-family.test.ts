@@ -408,6 +408,48 @@ describe('citizenship by conferral', () => {
       }
     },
   );
+  test.each([
+    [[], 'MET', 'MET'],
+    [[{ departed: '2026-03-01', returned: '2026-06-05' }], 'NOT_MET', 'MET'],
+  ] as const)(
+    's22(2) without a first arrival date uses the permanent visa and trips only (review144-1) %#',
+    (trips, recent, permanent) => {
+      const request: AuFullRequest = {
+        ...base,
+        pathway: 'AU-CITIZENSHIP',
+        firstArrival: undefined,
+        visas: [{ subclass: '189', from: '2025-06-01' }],
+        trips: [...trips],
+        citizenship: {
+          ...citizen,
+          confinementEnded: '2024-01-01',
+          bornInAustraliaOrFormerCitizen: true,
+        },
+      };
+      const result = evaluateAustraliaFull(request).columns[0].pathways[0];
+      const status = (id: string) => get(result.checks, id).status;
+      for (const id of ['arrival', 'absences', 'lawful'])
+        expect(status(`AU-CIT-time-${id}`)).toBe('MET');
+      expect(status('AU-CIT-confinement')).toBe('MET');
+      expect(status('AU-CIT-time-permanent')).toBe(permanent);
+      expect(status('AU-CIT-time-recent-absences')).toBe(recent);
+      expect(status('AU-CIT-pr')).toBe('MET');
+    },
+  );
+  test('s22(2) exempt checks do not depend on the residence history being complete (review144-1)', () => {
+    const result = evaluateAustraliaFull({
+      simulationDate: '2026-11-23',
+      pathway: 'AU-CITIZENSHIP',
+      locale: 'en',
+      citizenship: { bornInAustraliaOrFormerCitizen: true },
+    }).columns[0].pathways[0];
+    for (const id of ['arrival', 'absences', 'lawful']) {
+      const check = get(result.checks, `AU-CIT-time-${id}`);
+      expect(check.status).toBe('MET');
+      expect(check.explanation).toContain('s22(2)');
+    }
+    expect(get(result.checks, 'AU-CIT-time-permanent').status).toBe('UNKNOWN');
+  });
   test('s22(2) still requires 12 months as a permanent resident with at most 90 days away', () => {
     const request: AuFullRequest = {
       ...base,

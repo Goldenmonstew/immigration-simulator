@@ -726,7 +726,11 @@ function assess(r: AuFullRequest, project: boolean): CountryResult {
       citizenshipPilot = citizenTimeline.result.pathways.find(
         (p) => p.id === 'AU-CITIZENSHIP',
       );
-      if (r.firstArrival && r.visas && r.trips)
+      if (
+        (r.firstArrival || r.citizenship?.bornInAustraliaOrFormerCitizen) &&
+        r.visas &&
+        r.trips
+      )
         citizenshipResidence = citizenTimeline.citizenshipResidence;
     }
   }
@@ -737,7 +741,9 @@ function assess(r: AuFullRequest, project: boolean): CountryResult {
         : pilots.find((p) => p.id === id);
     const trusted =
       id === 'AU-CITIZENSHIP' || id === 'AU-RRV'
-        ? r.firstArrival &&
+        ? (r.firstArrival ||
+            (id === 'AU-CITIZENSHIP' &&
+              r.citizenship?.bornInAustraliaOrFormerCitizen)) &&
           r.visas &&
           r.trips &&
           (id !== 'AU-CITIZENSHIP' || r.dateOfBirth)
