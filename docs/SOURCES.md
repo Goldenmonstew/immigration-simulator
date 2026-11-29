@@ -461,6 +461,7 @@
 | SRC-571 | LAW | Ontario Regulation 422/17（General，Ontario Immigration Act, 2015）e-Laws 合订本：consolidation period 2026-06-25 起，e-Laws currency date 2026-11-25，last amendment O. Reg. 204/26；浏览器核对 | https://www.ontario.ca/laws/regulation/170422 | 2026-11-25 | 2026-11-29 | —（e-Laws 要靠 JavaScript 渲染，命令行取不到；协调员 2026-11-29 在浏览器里核对，不存快照字节） | dynamic（只能在浏览器里访问） |
 | SRC-575 | GUIDANCE | 新西兰：INZ Australian Resident Visa（澳大利亚公民与永久居民到埠获发的居民签证） | https://www.immigration.govt.nz/visas/australian-resident-visa/ | 页面无版本日 | 2026-11-29 | `policy-sources/2026-11-29-nz-inz-australian-resident-visa.html`（sha256 `cf8c604979359d767aafa6d11eed52cc0705df7193bdb13a35b35aba71a96f3f`） | archived |
 | SRC-590 | PARLIAMENT | Dáil Éireann 书面答复（司法、内政与移民部国务部长）：2026-02-10 PQ 782 [9192/26]（"It is existing policy that temporary immigration permissions do not count towards reckonable residence"，拟修法明确排除临时保护）；2026-10-01 PQ 385 [69667/26]（"Existing policy is that … time spent in the State on the basis of temporary protection … is not reckonable for naturalisation purposes. The legislation will be clarified to reflect this position."）。经 Oireachtas 官方开放数据 API 取得 XML | https://data.oireachtas.ie/akn/ie/debateRecord/dail/2026-02-10/writtens/mul@/dbsect_557.xml ；https://data.oireachtas.ie/akn/ie/debateRecord/dail/2026-10-01/writtens/mul@/dbsect_322.xml | 2026-02-10；2026-10-01 | 2026-11-29 | `policy-sources/2026-02-10-ie-pq-782-temporary-protection-citizenship.xml`（sha256 `4414e03b74322d3491a6f24dd86d342314fb7fd21ba735bb711581b58b844a52`）；`policy-sources/2026-10-01-ie-pq-385-temporary-protection-reckonable.xml`（sha256 `68aec8b50101278853f363476861d98ff2e6beee3a704fb5070398aeeb00bd04`） | archived |
+| SRC-660 | GUIDANCE | MIFI《Guide des procédures d’immigration》第 3 章 3.10 节 Programme de sélection des travailleurs qualifiés（2026-10-21 版，PDF 48 页）：§6.5.6 认可的全法语中学文凭视为听说读写 Échelle 9 级 | https://cdn-contenu.quebec.ca/cdn-contenu/adm/min/immigration/publications-adm/gpi/02_GPI_ch3_sect1_PSTQ.pdf | 2026-10-21 | 2026-11-29 | `policy-sources/2026-11-29-ca-quebec-gpi-pstq.pdf`（sha256 `45efb0cca5e949088e2bde6dd1e3d3b9321bd292306ca0d5e65a7eef0d7f0dd2`） | archived |
 
 ## 登记备注（按 SRC）
 
@@ -3464,6 +3465,14 @@ PDF 为对开页，物理 p12 含印刷页 22–23（健康保险，60 岁及以
 - "Cases where the public policy does not apply"：已因 R117(10)／R125(2) 免除的不适用；担保人以经济类等其他类别取得 PR 的不适用。
 
 - `policy-sources/2026-11-29-ca-family-r117-public-policy.html` → <https://www.canada.ca/en/immigration-refugees-citizenship/corporate/publications-manuals/operational-bulletins-manuals/permanent-residence/non-economic-classes/family-class-spouse/pilot-exempt-r117-r125.html>
+
+### SRC-660 MIFI 程序指南：PSTQ（3.10 节）
+
+PDF 共 48 页（`pdfinfo`），物理页 = 页脚印刷页码。指南序言写明它是供 MIFI 人员使用的解释性指引，与《Loi sur l’immigration au Québec》或其条例冲突时以法律、条例为准。
+
+- §6.5.6 "Documents exigés pour la connaissance du français" p40–41：Stream 1、2、3 须证明法语理解与表达；可交 MIFI 认可、递交时不超过两年的考试成绩证明或法语评估文凭（等级按对照表），或 MIFI 认可、全部以法语完成的中学文凭之一，"Ces diplômes correspondent à un niveau 9 à l’oral et à l’écrit"；具体文凭清单见 MIFI 网站（SRC-273j、SRC-278h：法国教育部颁发的普通、职业与技术 baccalauréat，比利时法语区政府颁发的 CESS，瑞士法语区学校的 certificat de maturité）。中学文凭一条没有写年限。Stream 3 另接受职业公会文件（视为口语 7 级、书面 5 级）。同时交考试成绩与中学文凭的，以考试成绩为准；交了多份的，以最近的为准。
+- "Mise à jour de la section" p5–6：更新记录最早一条为 2025-08-14，其后各条（2025-10-24 至 2026-10-21）没有改动中学文凭这一句。
+- 对照表 PDF（`TAB_PSTQ_Correspondance_niveaux_francais.pdf`，Version du 29 novembre 2024）只列考试与 DELF／DALF 的分数换算，没有列中学文凭，未另存快照。
 
 ### SRC-540 马来西亚 · 移民局外籍服务司（ESD）《Revised Expatriate Salary Policy》常见问题
 

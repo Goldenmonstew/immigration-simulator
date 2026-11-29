@@ -732,4 +732,6 @@ export const sourceUrls: Record<string, string> = {
   'SRC-571': 'https://www.ontario.ca/laws/regulation/170422',
   'SRC-590':
     'https://data.oireachtas.ie/akn/ie/debateRecord/dail/2026-10-01/writtens/mul@/dbsect_322.xml',
+  'SRC-660':
+    'https://cdn-contenu.quebec.ca/cdn-contenu/adm/min/immigration/publications-adm/gpi/02_GPI_ch3_sect1_PSTQ.pdf',
 };
