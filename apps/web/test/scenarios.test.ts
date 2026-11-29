@@ -3,6 +3,7 @@ import { createDraft, encodeDraft, runSimulation } from './uk-scenarios';
 import { readPageResult } from '../components/result-page';
 import { ukModule } from '../lib/uk-module';
 import { applyWhatIf, initialWhatIf } from '../lib/uk-whatif';
+import { activeUkAnswers } from '../lib/questionnaire';
 import {
   deleteScenario,
   draftStorage,
@@ -12,6 +13,12 @@ import {
   rememberResult,
   saveScenario,
 } from './uk-scenarios';
+
+// A finished UK questionnaire answered its screening questions.
+const answered = () => ({
+  ...createDraft(),
+  screening: { criminality: 'no', breach: 'no', debt: 'no' } as const,
+});
 
 const storage = new Map<string, string>();
 beforeEach(() => {
@@ -25,7 +32,7 @@ afterEach(() => vi.unstubAllGlobals());
 
 test('two named scenarios persist as drafts including the principal, without stored results', async () => {
   const draft = {
-    ...createDraft(),
+    ...answered(),
     completed: true,
     principal: createDraft().timeline,
   };
@@ -52,7 +59,7 @@ test('two named scenarios persist as drafts including the principal, without sto
 });
 
 test('loading replaces the current draft and clears the previous result; deleting keeps the other scenario', () => {
-  const draft = { ...createDraft(), completed: true };
+  const draft = { ...answered(), completed: true };
   saveScenario('A', draft);
   saveScenario('B', { ...draft, simulationDate: '2030-01-01' });
   const [first, second] = readScenarios().scenarios;
@@ -70,7 +77,7 @@ test('loading replaces the current draft and clears the previous result; deletin
 });
 
 test('a saved What-if date change loads as completed while retaining the original saved draft', () => {
-  const baseline = { ...createDraft(), completed: true };
+  const baseline = { ...answered(), completed: true };
   const adjusted = applyWhatIf(baseline, {
     ...initialWhatIf(baseline),
     simulationDate: '2030-01-01',
@@ -78,9 +85,14 @@ test('a saved What-if date change loads as completed while retaining the origina
   expect(adjusted.completed).toBe(false);
   draftStorage(adjusted);
   expect(readPageResult(ukModule, 'en')).toEqual({});
-  expect(readPageResult(ukModule, 'en', encodeDraft(adjusted))).toEqual({
-    draft: adjusted,
-    result: ukModule.run(adjusted, 'en'),
+  // An unfinished link is not assessed; the comparison shares a finished one.
+  expect(readPageResult(ukModule, 'en', encodeDraft(adjusted))).toEqual({});
+  const shared = activeUkAnswers({ ...adjusted, completed: true });
+  expect(
+    readPageResult(ukModule, 'en', encodeDraft({ ...adjusted, completed: true })),
+  ).toEqual({
+    draft: shared,
+    result: ukModule.run(shared, 'en'),
     shared: true,
   });
   saveScenario('What-if', adjusted);

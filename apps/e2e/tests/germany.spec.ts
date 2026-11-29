@@ -213,8 +213,11 @@ test('Germany questionnaire, result, what-if comparison, share link, and saved s
     await expect.poll(own).toContain('"R18"');
     const before = await own();
     await shared.goto(shareUrl);
+    // The page says the link is viewed beside the receiver's own draft.
     await expect(
-      shared.getByRole('main').getByText(zhCN['share.loaded'], { exact: true }),
+      shared
+        .getByRole('main')
+        .getByText(zhCN['share.viewing'], { exact: true }),
     ).toBeVisible();
     await expect(assessment(shared, zhCN)).toHaveText(originalText, {
       useInnerText: true,

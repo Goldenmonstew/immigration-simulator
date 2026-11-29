@@ -7,6 +7,7 @@ import { PrincipalAssessment } from './uk-result-views';
 import {
   activePersonDraft,
   createDraft,
+  activeUkAnswers,
   draftReducer,
   needsPrincipal,
   runPrincipalSimulation,
@@ -99,7 +100,9 @@ test('principal editing and storage restore keep the two timelines and screening
       draft: draftStorage().draft!,
     });
     expect(restored).toEqual(draft);
-    expect(decodeDraft(encodeDraft(restored))).toEqual(restored);
+    expect(decodeDraft(encodeDraft(restored))).toEqual(
+      activeUkAnswers(restored),
+    );
     draft = draftReducer(restored, { type: 'principal-return' });
     expect(validateStep(draft)).toEqual({ principal: 'principal.required' });
     draft = draftReducer(draft, { type: 'principal-return', completed: true });
@@ -263,7 +266,7 @@ test.each([true, false, undefined])(
       const saved = draftStorage().draft!;
       const shared = decodeDraft(encodeDraft(saved))!;
       expect(saved).toEqual(draft);
-      expect(shared).toEqual(saved);
+      expect(shared).toEqual(activeUkAnswers(saved));
       runSimulation(shared, 'en');
       expect(evaluate).toHaveBeenLastCalledWith(
         expect.objectContaining({

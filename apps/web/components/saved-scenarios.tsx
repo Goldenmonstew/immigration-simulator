@@ -13,6 +13,7 @@ import {
   pathwayTitle,
 } from '../lib/country-module';
 import {
+  BEFORE_SHARE_ID,
   type SavedScenario,
   deleteScenario,
   loadScenario,
@@ -22,10 +23,22 @@ import {
 import site from '../app/site.module.css';
 import styles from './saved-scenarios.module.css';
 
+// An unfinished backup is continued in the questionnaire, not assessed.
+function unfinished(scenario: SavedScenario<CountryDraft>) {
+  return (
+    !scenario.invalid &&
+    scenario.id === BEFORE_SHARE_ID &&
+    !scenario.draft.completed
+  );
+}
+
 interface SavedScenariosProps<D extends CountryDraft, K> {
   country: CountryModule<D, K>;
   draft?: D;
-  onLoad?: (draft: D) => void;
+  // Called with undefined when the scenario is invalid and was not loaded.
+  onLoad?: (draft: D | undefined) => void;
+  // A new value re-reads the list, e.g. after opening a link saved a backup.
+  refreshKey?: unknown;
 }
 
 export function SavedScenarios<D extends CountryDraft, K>(
@@ -38,6 +51,7 @@ function CountryScenarios<D extends CountryDraft, K>({
   country,
   draft,
   onLoad,
+  refreshKey,
 }: SavedScenariosProps<D, K>) {
   const { t, locale } = useTranslation();
   const p = punct(locale);
@@ -51,10 +65,12 @@ function CountryScenarios<D extends CountryDraft, K>({
     setScenarios(stored.scenarios);
     setAvailable(stored.available);
     setReady(true);
-  }, [country]);
+  }, [country, refreshKey]);
   const summaries = useMemo(
     () =>
       scenarios.map((scenario) => {
+        if (scenario.invalid || unfinished(scenario))
+          return { ...scenario, columns: undefined };
         const { result } = readPageResult(
           country,
           locale,
@@ -126,13 +142,15 @@ function CountryScenarios<D extends CountryDraft, K>({
         {summaries.map((scenario) => (
           <li key={scenario.id} className={styles.card}>
             <h3>{scenario.name}</h3>
-            <p>
-              {t('whatif.date')}
-              {p.colon}
-              <time dateTime={scenario.draft.simulationDate}>
-                {scenario.draft.simulationDate}
-              </time>
-            </p>
+            {!scenario.invalid && (
+              <p>
+                {t('whatif.date')}
+                {p.colon}
+                <time dateTime={scenario.draft.simulationDate}>
+                  {scenario.draft.simulationDate}
+                </time>
+              </p>
+            )}
             {scenario.columns ? (
               <dl className={styles.summaries}>
                 {scenario.columns.map((column) => (
@@ -156,20 +174,34 @@ function CountryScenarios<D extends CountryDraft, K>({
                 ))}
               </dl>
             ) : (
-              <p>{t('scenarios.needsCorrection')}</p>
+              <p>
+                {t(
+                  unfinished(scenario)
+                    ? 'scenarios.unfinished'
+                    : 'scenarios.needsCorrection',
+                )}
+              </p>
             )}
             <div className={styles.row}>
               <Link
-                href={countryPath(country.id, 'result')}
+                href={countryPath(
+                  country.id,
+                  // An unfinished backup reopens in the questionnaire.
+                  unfinished(scenario) ? 'simulate' : 'result',
+                )}
                 className={site.button}
-                aria-label={`${t('scenarios.load')} ${scenario.name}`}
+                aria-label={`${t(unfinished(scenario) ? 'scenarios.continue' : 'scenarios.load')} ${scenario.name}`}
                 onClick={() => {
                   const next = loadScenario(country, scenario);
                   onLoad?.(next);
                   setSaved(false);
                 }}
               >
-                {t('scenarios.load')}
+                {t(
+                  unfinished(scenario)
+                    ? 'scenarios.continue'
+                    : 'scenarios.load',
+                )}
               </Link>
               <button
                 className={site.secondary}

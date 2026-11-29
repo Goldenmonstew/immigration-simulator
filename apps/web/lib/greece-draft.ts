@@ -450,9 +450,22 @@ function checkStep(draft: GreeceDraft, step: number, submitting: boolean) {
             'gr.error.duplicateYear';
       });
       break;
-    case 5:
+    case 5: {
       sections(goldenVisaSections, draft.goldenVisa, 'gr-goldenVisa');
+      const filed = draft.goldenVisa?.overseasFilingDate;
+      if (
+        filed &&
+        validDate(filed) &&
+        validDate(draft.simulationDate) &&
+        filed > draft.simulationDate
+      )
+        errors['gr-goldenVisa-overseasFilingDate'] ??=
+          'gr.error.filingAfterSimulation';
+      const count = draft.goldenVisa?.propertyCount;
+      if (typeof count === 'number' && count < 1)
+        errors['gr-goldenVisa-propertyCount'] ??= 'gr.error.propertyCount';
       break;
+    }
     case 6:
       if (has(draft, 'GR-GREEK-FAMILY-PR'))
         sections(greekFamilySections, draft.greekFamily, 'gr-greekFamily');

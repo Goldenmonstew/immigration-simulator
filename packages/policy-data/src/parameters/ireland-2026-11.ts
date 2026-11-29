@@ -212,6 +212,108 @@ export const irelandFull2026_11 = {
         { srcId: 'SRC-091', locator: 's15B(1)–(3)' },
         { srcId: 'SRC-380', locator: 'S.I. 498/2023 Form 11 §5' },
         { srcId: 'SRC-095', locator: 'Proof of residence: Young adults' },
+        // Dependent young adults aged 18 to 23: limited student time may
+        // count at the Minister's discretion (PD-462).
+        {
+          srcId: 'SRC-095',
+          locator:
+            'Guide: Permissions that do not count (Stamp 2 exception); Reckonable Residence for Young Adults',
+        },
+        { srcId: 'SRC-569', locator: 'Form 8 (CTZ3) v7.2 note on permissions (p5)' },
+      ],
+    },
+    // Temporary protection (IPA 2026 s237(8)): the Department says it is
+    // not reckonable (SRC-565, SRC-590), but s16A(1) does not list it and
+    // the draft bill would add it, sparing applications already made
+    // (SRC-098 Head 9). The strict reading leaves it out, the wider one
+    // counts it (PD-460). The Transition Scheme grants Stamp 4 from the
+    // grant letter, to be registered within this many days (PD-463).
+    temporaryProtection: {
+      // Scheme Stamp 4 is registered within `schemeRegistrationDays` of the
+      // grant letter from `schemeRegistrationAge`; younger children need not
+      // register (SRC-566 Policy §§11.1–11.2, p14). Neither counts for
+      // Stamp 5 by itself (PD-463).
+      value: { schemeRegistrationDays: 90, schemeRegistrationAge: 16 },
+      sources: [
+        {
+          srcId: 'SRC-590',
+          locator: 'Dáil written answer 2026-02-10, PQ 782 [9192/26]',
+          url: 'https://data.oireachtas.ie/akn/ie/debateRecord/dail/2026-02-10/writtens/mul@/dbsect_557.xml',
+        },
+        {
+          srcId: 'SRC-590',
+          locator: 'Dáil written answer 2026-10-01, PQ 385 [69667/26]',
+          url: 'https://data.oireachtas.ie/akn/ie/debateRecord/dail/2026-10-01/writtens/mul@/dbsect_322.xml',
+        },
+        {
+          srcId: 'SRC-565',
+          locator: 'Press release 2026-09-30: Notes for Editors',
+          url: 'https://www.gov.ie/en/department-of-justice-home-affairs-and-migration/press-releases/minister-colm-brophy-launches-new-immigration-permission-scheme-for-people-with-temporary-protection-status/',
+        },
+        { srcId: 'SRC-091', locator: 's16A(1)(a)–(d) (p26)' },
+        { srcId: 'SRC-408', locator: 'ss236(1)(e), 237(8)' },
+        {
+          srcId: 'SRC-098',
+          locator:
+            'General Scheme Head 9 subhead 1(b)(e) (p18); Explanatory Note (p19); subhead 2 note (p20)',
+        },
+        {
+          srcId: 'SRC-566',
+          locator:
+            'A New Permission (EN): Stamp 4 basis, counts towards naturalisation; FAQ p9; Policy §9.1 (p13), §§11.1–11.2 (p14)',
+          url: 'https://www.gov.ie/en/department-of-justice-home-affairs-and-migration/collections/a-new-permission-en/',
+        },
+      ],
+    },
+    // COVID-19 automatic renewals, each from the day its notice was
+    // published: permissions due to expire in the window were renewed on
+    // the same basis for `months` or to `extendedTo`; `previous` notices
+    // also renewed permissions extended before (SRC-567). The fourth
+    // notice is known from ISD's FAQ, its window and length from the notices
+    // either side (PD-461). They count for naturalisation where the
+    // permission did (SRC-568 PQs 688 and 488; ISD FAQ Q103).
+    covidExtensions: {
+      value: [
+        { published: '2020-03-20', expiringFrom: '2020-03-20', expiringTo: '2020-05-20', months: 2, previous: false },
+        { published: '2020-05-13', expiringFrom: '2020-05-20', expiringTo: '2020-07-20', months: 2, previous: true },
+        { published: '2020-07-16', expiringFrom: '2020-07-20', expiringTo: '2020-08-20', months: 1, previous: true },
+        { published: '2020-08-18', expiringFrom: '2020-08-20', expiringTo: '2020-09-20', months: 1, previous: true },
+        { published: '2020-09-18', expiringFrom: '2020-09-20', expiringTo: '2021-01-20', extendedTo: '2021-01-20', previous: true },
+        { published: '2020-12-22', expiringFrom: '2021-01-21', expiringTo: '2021-04-20', extendedTo: '2021-04-20', previous: true },
+        { published: '2021-03-26', expiringFrom: '2021-04-21', expiringTo: '2021-09-20', extendedTo: '2021-09-20', previous: true },
+        { published: '2021-09-14', expiringFrom: '2021-09-21', expiringTo: '2022-01-15', extendedTo: '2022-01-15', previous: true },
+        { published: '2021-12-17', expiringFrom: '2022-01-15', expiringTo: '2022-05-31', extendedTo: '2022-05-31', previous: true },
+      ],
+      sources: [
+        { srcId: 'SRC-567', locator: 'Press release 2020-03-20 (1)', url: 'https://www.gov.ie/en/department-of-justice-home-affairs-and-migration/press-releases/minister-flanagan-announces-temporary-extension-of-immigration-permissions/' },
+        { srcId: 'SRC-567', locator: 'Press release 2020-05-13 (2)', url: 'https://www.gov.ie/en/department-of-justice-home-affairs-and-migration/press-releases/minister-flanagan-announces-further-temporary-extension-of-immigration-permissions/' },
+        { srcId: 'SRC-567', locator: 'Press release 2020-07-16 (3)', url: 'https://www.gov.ie/en/department-of-justice-home-affairs-and-migration/press-releases/minister-mcentee-announces-further-temporary-extension-of-immigration-permissions/' },
+        {
+          srcId: 'SRC-567',
+          locator: 'ISD COVID-19 FAQ December 2021, Q9–10 (p7): notice of 18 August 2020 (4)',
+          url: 'https://www.irishimmigration.ie/wp-content/uploads/2021/12/Impact-of-COVID-19-on-Immigration-and-International-Protection-FAQs-Dec-21.pdf',
+        },
+        { srcId: 'SRC-567', locator: 'Press release 2020-09-18 (5)', url: 'https://www.gov.ie/en/department-of-justice-home-affairs-and-migration/press-releases/minister-announces-further-temporary-extension-of-immigration-permissions/' },
+        { srcId: 'SRC-567', locator: 'Press release 2020-12-22 (6)', url: 'https://www.gov.ie/en/department-of-justice-home-affairs-and-migration/press-releases/minister-mcentee-announces-further-temporary-extension-of-immigration-permissions-3/' },
+        { srcId: 'SRC-567', locator: 'Press release 2021-03-26 (7)', url: 'https://www.gov.ie/en/department-of-justice-home-affairs-and-migration/press-releases/minister-mcentee-announces-further-temporary-extension-of-immigration-permissions-2/' },
+        { srcId: 'SRC-567', locator: 'Press release 2021-09-14 (8)', url: 'https://www.gov.ie/en/department-of-justice-home-affairs-and-migration/press-releases/ministers-humphreys-and-browne-announce-final-temporary-extension-of-immigration-permissions/' },
+        { srcId: 'SRC-567', locator: 'Press release 2021-12-17 (9)', url: 'https://www.gov.ie/en/department-of-justice-home-affairs-and-migration/press-releases/minister-mcentee-announces-further-temporary-extension-of-immigration-permissions-17-december-2021/' },
+        { srcId: 'SRC-567', locator: 'Statement 2022-05-27: nine extensions to 31 May 2022', url: 'https://www.gov.ie/en/department-of-justice-home-affairs-and-migration/press-releases/statement-from-the-minister-for-justice-on-the-arrangements-for-the-renewal-and-registration-of-immigration-permissions-post-31-may-2022/' },
+        {
+          srcId: 'SRC-568',
+          locator: 'Dáil written answer 2021-03-03, PQ 688 [11755/21]',
+          url: 'https://data.oireachtas.ie/akn/ie/debateRecord/dail/2021-03-03/writtens/mul@/dbsect_601.xml',
+        },
+        {
+          srcId: 'SRC-568',
+          locator: 'Dáil written answer 2021-09-21, PQ 488 [44641/21]',
+          url: 'https://data.oireachtas.ie/akn/ie/debateRecord/dail/2021-09-21/writtens/mul@/dbsect_423.xml',
+        },
+        {
+          srcId: 'SRC-567',
+          locator: 'ISD COVID-19 FAQ December 2021, Q103 (p27)',
+          url: 'https://www.irishimmigration.ie/wp-content/uploads/2021/12/Impact-of-COVID-19-on-Immigration-and-International-Protection-FAQs-Dec-21.pdf',
+        },
       ],
     },
     minor: {

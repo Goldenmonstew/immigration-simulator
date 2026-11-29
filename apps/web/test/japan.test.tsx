@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
+import { storedReadbackCases } from './readback-cases';
 import type { JpFullReentryRequest } from '@uk-immigration/engine';
 import { prEvidence } from '../../../packages/engine/test/japan-pr-fixture';
 import { japanFull2026_11 } from '@uk-immigration/policy-data';
@@ -1800,4 +1801,10 @@ test('weekday evidence from an older draft remains usable when the requested wee
     .columns[0].pathways;
   for (const path of paths)
     expect(path).toMatchObject({ status: 'MET', earliestDate: '2027-04-05' });
+});
+
+storedReadbackCases(jp, travelDraft, {
+  'the trips list is an object': (draft) => {
+    draft.trips = {};
+  },
 });

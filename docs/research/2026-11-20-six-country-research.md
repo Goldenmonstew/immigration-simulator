@@ -62,7 +62,7 @@
 
 ## 新西兰
 
-- **永久居留签（PRV）：** 持居留签 ≥2 年，且近 2 年每年在境 ≥184 天（另有税务居民路线）。https://www.immigration.govt.nz/visas/permanent-resident-visa/ ；规则段落 RV2.5：https://www.immigration.govt.nz/opsmanual/30505.htm
+- **永久居留签（PRV）：** 持居留签 ≥2 年，且近 2 年每年在境 ≥184 天（另有税务居民路线）。https://www.immigration.govt.nz/visas/permanent-resident-visa/ ；规则段落 RV2.5：https://opmanual.immigration.govt.nz/#/showid/30505
 - **入籍：** 5 年内 ≥1,350 天且每年 ≥240 天。https://www.govt.nz/browse/passports-citizenship-and-identity/nz-citizenship/requirements-for-nz-citizenship/presence-requirements/
 - **官方入籍计算器：** https://dia.services.govt.nz/presence-calculator/
 - **SMC 改革：** 2026-08-24 起新增两条通道，新西兰境内工作经验的计分上限从 3 年降为 2 年。https://www.immigration.govt.nz/about-us/news-centre/further-changes-to-the-skilled-migrant-category-to-come-into-effect-in-august-2026/

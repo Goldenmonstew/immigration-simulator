@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, test, vi } from 'vitest';
+import { storedReadbackCases } from './readback-cases';
 import { usePathname } from 'next/navigation';
 import { germanyFull2026_11 } from '@uk-immigration/policy-data';
 import GermanyPage from '../app/germany/page';
@@ -2204,6 +2205,31 @@ test('a renewal confirmed only for the original date does not add Blue Card mont
       condition(de.run(later, 'zh-CN'), 'DE-R03', 'DE-C19-months')?.status,
     ).toBe('NOT_MET');
   }
+});
+
+storedReadbackCases(de, sampleDraft, {
+  'the trips list is an object': (draft) => {
+    draft.trips = {};
+  },
+  'a route is unknown': (draft) => {
+    draft.routes = ['R01', 'R99'];
+  },
+  // Task 140 (merged from main): the § 35a bar kind takes listed values only.
+  'the naturalisation bar kind is unknown': (draft) => {
+    draft.citizenship = {
+      ...(draft.citizenship as object),
+      naturalisationBar: { kind: 'x' },
+    };
+  },
+});
+
+test('a protection answer on a permit row that is not protection is not shared (task 140, shared readback)', () => {
+  const draft = sampleDraft();
+  draft.permits = [
+    { kind: 'skilled', from: '2022-05-23', internationalProtection: true },
+  ];
+  const link = Buffer.from(encodeDraft(de, draft), 'base64url').toString();
+  expect(link).not.toContain('internationalProtection');
 });
 
 test('the § 35a bar and the § 9b Abs. 1 Satz 5 trip answer read back; earlier drafts and shares keep their meaning (task 140)', () => {

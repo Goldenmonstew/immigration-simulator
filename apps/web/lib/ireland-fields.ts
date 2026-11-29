@@ -32,6 +32,8 @@ export type IrelandField = {
   max?: number;
   /** Shown only when one of these pathways is selected. */
   paths?: readonly IrelandFullPathwayId[];
+  /** Shown only when the answer to this sibling question is this value. */
+  when?: { name: string; is: string };
 } & (
   | {
       type:
@@ -51,7 +53,7 @@ export type IrelandFields = Record<string, IrelandField>;
 type Fields<T> = { [K in keyof T]-?: IrelandField };
 type Extra = Pick<
   IrelandField,
-  'label' | 'hint' | 'required' | 'blank' | 'max' | 'paths'
+  'label' | 'hint' | 'required' | 'blank' | 'max' | 'paths' | 'when'
 >;
 
 const bool = (extra?: Extra): IrelandField => ({ type: 'boolean', ...extra });
@@ -181,6 +183,10 @@ export const citizenshipSections = {
       'uncertain',
     ]),
     recognisedEarlyMarriage: bool(),
+    dependentYoungAdult: bool({
+      hint: 'dependentYoungAdult',
+      paths: ['IE-NATURALISATION'],
+    }),
     character,
     vetting: choice([
       'completed',
@@ -930,6 +936,11 @@ export const topFields = {
       }),
       from: date(required),
       to: date({ hint: 'permissionTo' }),
+      registeredOn: date({
+        hint: 'registeredOn',
+        paths: ['IE-STAMP5'],
+        when: { name: 'kind', is: 'stamp4-tpts' },
+      }),
     },
     { hint: 'permissions', paths: STAMP_RECORD_PATHS, ...required },
   ),

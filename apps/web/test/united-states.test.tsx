@@ -8,6 +8,7 @@ import {
 import { usePathname } from 'next/navigation';
 import { unitedStatesFull2026_11 } from '@uk-immigration/policy-data';
 import { afterEach, expect, test, vi } from 'vitest';
+import { storedReadbackCases } from './readback-cases';
 import UnitedStatesPage from '../app/united-states/page';
 import UnitedStatesPolicyPage from '../app/united-states/policy/page';
 import { GET as offlinePages } from '../app/offline-pages.json/route';
@@ -1718,6 +1719,13 @@ test('amounts in result explanations are grouped (review96-1 suggestion 3)', () 
   }
 });
 
+storedReadbackCases(us, () => structuredClone(naturalizationDraft), {
+  // recheck 93: a trip that is not a record
+  'a trip is null': (draft) => {
+    draft.trips = [null];
+  },
+});
+
 // Proclamation 10998 (SRC-280): consular immigrant visas ask whether the
 // nationality is on the list, never the nationality itself (task 147).
 test('the entry suspension question asks only about the list and old drafts read it as unanswered (task 147)', () => {
@@ -1895,7 +1903,10 @@ test('an unrecognised exception value reads the same way from local storage, the
   ).toBeUndefined();
   storage.set('us-immigration-draft-v1', JSON.stringify(saved));
   expect(readPageResult(us, 'en').result).toBeUndefined();
-  expect(draftStorage(us).draft).not.toHaveProperty('pathway');
+  // The shared readback check (task 129) rejects it before the module's own
+  // restore; the saved value stays until the questionnaire is edited.
+  expect(draftStorage(us)).toMatchObject({ draft: undefined, rejected: true });
+  expect(storage.get('us-immigration-draft-v1')).toBe(JSON.stringify(saved));
   // A valid answer still reads alike from all three.
   const valid: UsDraft = {
     ...saved,

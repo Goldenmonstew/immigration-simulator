@@ -39,7 +39,10 @@ export interface CountryModule<D extends CountryDraft, K> {
   // Return a new draft when a local correction needs to be persisted.
   restoreStoredDraft?(draft: D, forResult?: boolean): D;
   validateStep(draft: D): Record<string, TranslationKey>;
+  // Checks external input (share links, and local drafts and saved scenarios
+  // unless decodeStoredDraft is given) before anything assesses it.
   decodeDraft(value: unknown, mode?: DraftReadMode): D | undefined;
+  decodeStoredDraft?(value: unknown, mode?: DraftReadMode): D | undefined;
   incompleteResultMessage?(draft: D, locale: Locale): string;
   run(draft: D, locale: Locale): CountryResult;
   whatif: CountryWhatIf<D, K>;
