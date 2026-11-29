@@ -440,6 +440,8 @@
 | SRC-527 | GUIDANCE | 马来西亚 · 移民局外籍服务司（ESD）《Revised Expatriate Salary Booklet》 | https://esd.imi.gov.my/portal/pdf/Revised_Expatriate_Salary_Policy.pdf | 2026-06-01 生效；PDF 2026-08-07 | 2026-11-24 | `policy-sources/2026-08-07-my-esd-revised-expatriate-salary-policy.pdf`（sha256 `19e813ad52c807f7fc0cdfc152732a1197033aaea19c095d625b1c9b882303e6`） | archived |
 | SRC-528 | GUIDANCE | 马来西亚 · MDEC DE Rantau Nomad Pass FAQ（第 11 版、第 10 版） | https://mdec.my/api/media/file/DE-Rantau_Pass_FAQ_Version-11_%2029102026.pdf ；https://www.mdec.my/api/media/file/DE-Rantau_Pass_FAQ_v10.pdf | 2026-11-01；2026-08-28 | 2026-11-24 | `policy-sources/2026-11-01-my-mdec-derantau-faq-v11.pdf`（sha256 `df83e358482888c8edd42e30c7cd29dca6cdec9bc34bf3d79615b85cfe6c282d`）；`policy-sources/2026-08-28-my-mdec-derantau-faq-v10.pdf`（sha256 `b6b731ddb2d755f3a959667f7427a7e6f9df7fe3437656c22fc9d894c0a7b473`） | archived |
 | SRC-540 | GUIDANCE | 马来西亚 · 移民局外籍服务司（ESD）《Revised Expatriate Salary Policy》常见问题 | https://esd.imi.gov.my/portal/pdf/Revised_Expatriate_Salary_Policy_FAQ.pdf | PDF 2026-02-13 | 2026-11-29 | `policy-sources/2026-02-13-my-esd-revised-expatriate-salary-policy-faq.pdf`（sha256 `149317412a05ad58df3c084f79bdd0c4b21611c742d60680b3b94f3bb3db104f`） | archived |
+| SRC-555 | LAW | 日本 · 令和6年法律第60号（入管法及技能実習法修正法，育成就労制度，2024-06-21 公布）施行期日：出入国在留管理庁「育成就労制度の制度概要・関係法令」页与「施行期日を定める政令」（政令第三百四十号，施行期日 2027-04-01） | https://www.moj.go.jp/isa/03_00163.html ；https://www.moj.go.jp/isa/content/001447680.pdf | 见快照 | 2026-11-29 | `policy-sources/2026-11-29-jp-isa-ikusei-law-page.html`（sha256 `229bd21165755327f5e8083c36bfb67ebc9afc7613d61b6582212f29c4b8e3e3`）；`policy-sources/2026-11-29-jp-isa-ikusei-shikobi-seirei.pdf`（sha256 `f3cc76c0105e68d844a97b88420384ab5a083685c9f58654463932a656e43d60`） | archived |
+| SRC-556 | LAW | 日本 · 入管法施行規則 2027-04-01 施行版（令和7年法務省令第45号，2025-09-30 公布）：別表第二 在留期間；e-Gov 修订列表 | https://laws.e-gov.go.jp/api/2/law_data/356M50000010054_20270401_507M60000010045?response_format=xml&law_full_text_format=xml ；https://laws.e-gov.go.jp/api/2/law_revisions/356M50000010054 | 2027-04-01 | 2026-11-29 | `policy-sources/2027-04-01-jp-egov-nyukanho-sekokisoku-r7-45.xml`（sha256 `def546ef0a6a5b3dfac17a38b7315b3eec2534bfebdb4f8bb0a16d0419957039`）；`policy-sources/2026-11-29-jp-egov-nyukanho-sekokisoku-revisions.json`（sha256 `55118a658c19f91ea945c4ed56afac3018339285fd73eb50a23e41f218067ef4`） | archived |
 
 ## 登记备注（按 SRC）
 
@@ -2086,6 +2088,7 @@ SRC-349 BOE · RDL 3/2004，IPREM 制定机制。
 ## SRC-441 入管法 2027-04-01 施行版
 
 - 第22条第2項，永住义务；第22条の4、第22条の6，许可后的取消及变更。
+- 別表第一の二 企業内転勤 第1号（技術・人文知識・国際業務的活动）与第2号（技能等修得的讲习与业务）、育成就労；附則第7条：施行时持企業内転勤者视为持第1号，在留期间到原期满日；附則第8条：技能実習在留者的资格与期间なお従前の例。
 - `policy-sources/2027-04-01-jp-egov-nyukanho-unenforced-r6-60.xml` → <https://laws.e-gov.go.jp/api/2/law_data/326CO0000000319_20270401_506AC0000000060?response_format=xml&law_full_text_format=xml>
 
 ## SRC-442 入管特例法
@@ -3199,3 +3202,18 @@ PDF 为对开页，物理 p12 含印刷页 22–23（健康保险，60 岁及以
 
 - `policy-sources/2026-11-01-my-mdec-derantau-faq-v11.pdf` → <https://mdec.my/api/media/file/DE-Rantau_Pass_FAQ_Version-11_%2029102026.pdf>
 - `policy-sources/2026-08-28-my-mdec-derantau-faq-v10.pdf` → <https://www.mdec.my/api/media/file/DE-Rantau_Pass_FAQ_v10.pdf>
+
+## SRC-555 育成就労制度施行期日
+
+- 「制度概要・関係法令」页：法律 公布日 令和6年6月21日（法律第60号），施行日 除部分规定外 令和9年（2027 年）4 月 1 日；同页列出施行期日政令、関係政令（令和7年政令第341号）与法務省令。
+- 施行期日政令 PDF（2 页，p1）：依令和6年法律第60号附則第1条，施行期日为令和9年4月1日。PDF 未印公布日。
+- 修正后条文（別表第一の二 企業内転勤第1号・第2号、育成就労；附則第7条 原企業内転勤视为第1号、在留期间到原期满日；附則第8条 技能実習なお従前の例）见 SRC-441 快照。
+- `policy-sources/2026-11-29-jp-isa-ikusei-law-page.html` → <https://www.moj.go.jp/isa/03_00163.html>
+- `policy-sources/2026-11-29-jp-isa-ikusei-shikobi-seirei.pdf` → <https://www.moj.go.jp/isa/content/001447680.pdf>
+
+## SRC-556 入管法施行規則 2027-04-01 施行版
+
+- `別表第二`：企業内転勤 第1号 五年、三年、一年又は三月；第2号 一年を超えない範囲内で法務大臣が個々の外国人について指定する期間；育成就労 二年を超えない範囲内で法務大臣が個々の外国人について指定する期間；技能実習一项已删除（在留者按附則なお従前の例）。
+- 修订列表：`356M50000010054_20270401_507M60000010045`，施行日 2027-04-01，令和七年法務省令第四十五号，公布 2025-09-30（UnEnforced）。
+- `policy-sources/2027-04-01-jp-egov-nyukanho-sekokisoku-r7-45.xml` → <https://laws.e-gov.go.jp/api/2/law_data/356M50000010054_20270401_507M60000010045?response_format=xml&law_full_text_format=xml>
+- `policy-sources/2026-11-29-jp-egov-nyukanho-sekokisoku-revisions.json` → <https://laws.e-gov.go.jp/api/2/law_revisions/356M50000010054>
