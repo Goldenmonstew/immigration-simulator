@@ -7,6 +7,8 @@ const { taxYearsA } = irelandFull2026_11.family.income.value;
 const { adult, dependentStudentMax } =
   irelandFull2026_11.naturalisation.age.value;
 const notices = irelandFull2026_11.naturalisation.covidExtensions.value;
+const { schemeRegistrationDays } =
+  irelandFull2026_11.naturalisation.temporaryProtection.value;
 const covidFrom = notices[0].expiringFrom.slice(0, 4);
 const covidTo = notices[notices.length - 1].expiringTo.slice(0, 4);
 const messages = {
@@ -176,8 +178,12 @@ const messages = {
     'Where you are on the simulation date. In-State registration, renewal and most naturalisation checks use this day.',
   ],
   'ie.hint.permissions': [
-    '按 IRP 卡或护照印章，每段许可填一行；按时续期的接着填下一段。学生许可、等待国际保护决定的期间、临时保护和在北爱尔兰合法居住的期间也请填上，它们按规则分别计入或不计入。临时保护过渡计划（Temporary Protection Transition Scheme）批准后的许可选对应的 Stamp 4 选项，从批准信日期起。未成年时没有自己的许可、由父母的许可覆盖的期间可以按"由父母的许可覆盖"填，只在以受扶养青年身份申请入籍时有意义。',
-    'Going by your IRP cards or passport stamps, add a row for each permission, then the next one if renewed on time. Include student permissions, time waiting for a protection decision, temporary protection and lawful residence in Northern Ireland: the rules count or exclude them as applicable. For a permission under the Temporary Protection Transition Scheme, choose its Stamp 4 option, from the date of the grant letter. Time without your own permission as a child, covered by a parent’s permission, can be entered as "covered by a parent’s permission"; it only matters when applying for naturalisation as a dependent young adult.',
+    `按 IRP 卡或护照印章，每段许可填一行；按时续期的接着填下一段。学生许可、等待国际保护决定的期间、临时保护和在北爱尔兰合法居住的期间也请填上，它们按规则分别计入或不计入。临时保护过渡计划（Temporary Protection Transition Scheme）批准后的许可选对应的 Stamp 4 选项，从批准信日期起，并填 IRP 登记日期。没有自己的许可、由父母的许可覆盖的期间可以按"由父母的许可覆盖"填，只在以受扶养青年身份申请入籍时有意义，而且按 Form 8 只填两种期间：在爱尔兰读中学的期间；中学毕业后直接在爱尔兰升读第三级教育、一直受父母扶养、到 ${dependentStudentMax} 岁为止的期间。小学阶段不填。`,
+    `Going by your IRP cards or passport stamps, add a row for each permission, then the next one if renewed on time. Include student permissions, time waiting for a protection decision, temporary protection and lawful residence in Northern Ireland: the rules count or exclude them as applicable. For a permission under the Temporary Protection Transition Scheme, choose its Stamp 4 option, from the date of the grant letter, and add the IRP registration date. Time without your own permission, covered by a parent’s permission, can be entered as "covered by a parent’s permission". It only matters when applying for naturalisation as a dependent young adult, and under Form 8 only two kinds of period qualify: while at secondary school in Ireland, and after it up to age ${dependentStudentMax} while still dependent on your parents and gone straight on to third-level education here. Do not enter primary school years.`,
+  ],
+  'ie.hint.registeredOn': [
+    `只用于临时保护过渡计划的 Stamp 4：填 IRP 卡的登记日期。年满 16 岁须在批准信日期后 ${schemeRegistrationDays} 天内登记，未满 16 岁不须登记。Stamp 5 按登记计算；不清楚可留空，结果按待确认显示。`,
+    `Only for Stamp 4 under the Temporary Protection Transition Scheme: the date the IRP was registered. From 16 it must be registered within ${schemeRegistrationDays} days of the grant letter; under 16 it need not be. Stamp 5 goes by registration; leave blank if unsure and the result shows it as to be confirmed.`,
   ],
   'ie.hint.permissionTo': [
     `仍有效可留空。旧许可在卡上到期日之前就被新许可取代的，填实际的最后一天。${covidFrom} 至 ${covidTo} 年新冠期间卡已到期、靠自动延期留下的，填卡上的到期日即可，延期期间按规则计入入籍。`,
@@ -312,6 +318,7 @@ const messages = {
   'ie.field.permissionKind': ['许可类型', 'Permission type'],
   'ie.field.from': ['开始日期', 'From'],
   'ie.field.to': ['结束日期', 'Until'],
+  'ie.field.registeredOn': ['IRP 登记日期', 'IRP registration date'],
   'ie.field.trips': ['出境记录', 'Trips abroad'],
   'ie.field.departed': ['离开爱尔兰的日期', 'Date you left Ireland'],
   'ie.field.returned': ['回到爱尔兰的日期', 'Date you came back to Ireland'],
@@ -1459,8 +1466,8 @@ const messages = {
     'Stamp 4 (Temporary Protection Transition Scheme, from the grant letter)',
   ],
   'ie.option.permissionKind.parent-covered': [
-    '由父母的许可覆盖（未成年或受扶养期间）',
-    'Covered by a parent’s permission (as a minor or dependant)',
+    `由父母的许可覆盖（在爱尔兰读中学期间，或此后受扶养并直接升读第三级教育至 ${dependentStudentMax} 岁；小学阶段不填）`,
+    `Covered by a parent’s permission (while at secondary school in Ireland, or after it up to ${dependentStudentMax} while dependent and gone straight on to third level here; not primary school)`,
   ],
   'ie.option.permissionKind.temporary-protection': [
     '临时保护（Temporary Protection，乌克兰）',

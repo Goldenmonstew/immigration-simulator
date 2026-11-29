@@ -3986,6 +3986,34 @@ describe('Ireland dependent young adults (task 146)', () => {
     expect(not.status).toBe('FUTURE');
   });
 
+  test('A08 judges age on the filing date it checks (review146-2 #1)', () => {
+    const route = checks(
+      'IE-NATURALISATION',
+      {
+        simulationDate: '2025-07-01',
+        dateOfBirth: '2001-09-01',
+        permissions: [
+          { kind: 'stamp3', from: '2019-06-01', to: '2023-12-31' },
+          { kind: 'student', from: '2024-01-01', to: '2024-12-31' },
+          { kind: 'stamp4', from: '2025-01-01' },
+        ],
+        registration: { ...registration, registrationDate: '2025-07-01' },
+        citizenship: {
+          ...citizen,
+          dependentYoungAdult: true,
+          residenceEvidence: {
+            requiredYears: [],
+            years: evidenceYears(2019, 2025).map((year) =>
+              year.year === 2021 ? { ...year, strong: 0 } : year,
+            ),
+          },
+        },
+      },
+      { 'NAT-CONTINUOUS': 'UNKNOWN', A08: 'UNKNOWN' },
+    );
+    expect(route.status).toBe('UNKNOWN');
+  });
+
   test('the spouse route does not use it', () => {
     checks(
       'IE-SPOUSE',

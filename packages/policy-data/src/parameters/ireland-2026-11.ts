@@ -256,7 +256,7 @@ export const irelandFull2026_11 = {
         {
           srcId: 'SRC-566',
           locator:
-            'A New Permission (EN): Stamp 4 basis, counts towards naturalisation; FAQ p9; Policy §§9.1, 11.1 (p13)',
+            'A New Permission (EN): Stamp 4 basis, counts towards naturalisation; FAQ p9; Policy §9.1 (p13), §§11.1–11.2 (p14)',
           url: 'https://www.gov.ie/en/department-of-justice-home-affairs-and-migration/collections/a-new-permission-en/',
         },
       ],

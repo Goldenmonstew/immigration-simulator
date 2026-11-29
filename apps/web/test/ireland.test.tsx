@@ -2241,3 +2241,35 @@ test('review146-1: the continuous residence detail says when COVID-19 extensions
   )!;
   expect(plain.explanation).not.toContain('COVID-19');
 });
+
+test('review146-2: the parent-covered option follows Form 8 p5, secondary school only', () => {
+  expect(t('ie.option.permissionKind.parent-covered')).toContain('中学');
+  expect(t('ie.option.permissionKind.parent-covered')).toContain('小学阶段不填');
+  expect(t('ie.option.permissionKind.parent-covered', 'en')).toContain(
+    'secondary school in Ireland',
+  );
+  expect(t('ie.option.permissionKind.parent-covered', 'en')).toContain(
+    'not primary school',
+  );
+  expect(t('ie.hint.permissions', 'en')).toContain('Do not enter primary school years');
+});
+
+test('review146-2: a scheme Stamp 4 keeps its IRP registration date, and an old draft without it reads as blank', () => {
+  const scheme = (registeredOn?: string): IrelandDraft => ({
+    ...naturalisationDraft,
+    simulationDate: '2026-11-29',
+    permissions: [
+      { kind: 'temporary-protection', from: '2022-04-01', to: '2026-10-14' },
+      { kind: 'stamp4-tpts', from: '2026-10-15', ...(registeredOn && { registeredOn }) },
+    ],
+  });
+  const registered = scheme('2026-11-01');
+  expect(decodeDraft(ie, encodeDraft(ie, registered))).toEqual(registered);
+  const blank = decodeDraft(ie, encodeDraft(ie, scheme()))!;
+  expect(blank.permissions?.[1].registeredOn).toBeUndefined();
+  const route = (draft: IrelandDraft) =>
+    pathway({ ...draft, pathways: ['IE-STAMP5'] }, 'IE-STAMP5', 'en');
+  expect(route(blank).pendingDetails).toContain('PD-463');
+  expect(route(blank).summary).toContain('PD-463');
+  expect(route(registered).summary).not.toContain('PD-114');
+});

@@ -787,7 +787,12 @@ export function naturalisation(
       prior: waiver.includes('prior')
         ? undefined
         : { from: priorFrom, to: addDays(from, -1), need },
-      counted: counted[kind],
+      // The same reading as the clock on this filing date (PD-462).
+      counted: counted[kind]?.young &&
+        filing >= counted[kind].young.from &&
+        filing < counted[kind].young.until
+        ? { ...counted[kind], maybe: counted[kind].young.maybe }
+        : counted[kind],
     };
     const ids = ['NAT-CONTINUOUS', 'NAT-ABSENCES', 'NAT-PRIOR'];
     const clockDetails = [

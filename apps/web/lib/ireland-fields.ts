@@ -934,6 +934,7 @@ export const topFields = {
       }),
       from: date(required),
       to: date({ hint: 'permissionTo' }),
+      registeredOn: date({ hint: 'registeredOn' }),
     },
     { hint: 'permissions', paths: STAMP_RECORD_PATHS, ...required },
   ),

@@ -1139,12 +1139,17 @@ describe('temporary protection and COVID-19 extensions (task 146)', () => {
     // 1462 days are needed (29 February 2016 and 2020 in the window): the
     // year from 2021-03-02 still has enough before it.
     expect(before.earliestDate).toBe('2022-03-02');
+    // On 2020-12-22 the sixth notice reaches the next permission, but that
+    // permission is still to come, so the extension counts on the wider
+    // reading only (review146-2 #2).
     const after = pathway(
-      { simulationDate: '2020-12-22', permissions: gap },
+      { simulationDate: '2020-12-22', permissions: gap, locale: 'en' },
       'IE-NATURALISATION',
     );
-    expect(after.status).toBe('FUTURE');
-    expect(after.earliestDate! < '2022-03-02').toBe(true);
+    expect(after.earliestDate).toBe('2022-03-02');
+    const wider = after.summary.match(/could be (\d{4}-\d{2}-\d{2})/)?.[1];
+    expect(wider! < '2022-03-02').toBe(true);
+    expect(after.summary).toContain('PD-461');
   });
 
   test('a permission replaced before its card expiry is not extended (review146-1 #3)', () => {
@@ -1231,5 +1236,105 @@ describe('temporary protection and COVID-19 extensions (task 146)', () => {
     );
     expect(p.checks[0].met).not.toBe(true);
     expect(p.pendingDetails).not.toContain('PD-461');
+  });
+
+  // review146-2 #2: only a valid permission that has started confirms it.
+  // The extension (2021-07-01 to 2021-12-31) decides the earlier 4 years:
+  // 1458 days without it, 1462 needed.
+  test.each([
+    ['the same Stamp renewed', 'stamp4', true],
+    ['another reckonable Stamp', 'stamp1', true],
+    ['a student permission', 'student', undefined],
+    ['waiting for a protection decision', 'protection-applicant', undefined],
+  ] as const)('the extension is confirmed by %s', (_, kind, met) => {
+    const p = pathway(
+      {
+        simulationDate: '2026-11-29',
+        permissions: [
+          { kind: 'stamp4', from: '2020-06-01', to: '2021-06-30' },
+          { kind, from: '2022-01-01', to: '2022-12-31' },
+          { kind: 'stamp4', from: '2023-01-01' },
+        ],
+      },
+      'IE-NATURALISATION',
+    );
+    expect(p.checks[2].met).toBe(met);
+    expect(p.pendingDetails).toContain('PD-461');
+  });
+
+  test.each([
+    [
+      'a renewal still to come',
+      [{ kind: 'stamp4' as const, from: '2022-05-20' }],
+    ],
+    ['nothing after it', []],
+  ])('the extension is not confirmed by %s', (_, next) => {
+    const p = pathway(
+      {
+        simulationDate: '2022-03-01',
+        permissions: [
+          { kind: 'stamp4', from: '2012-01-01', to: '2021-06-30' },
+          ...next,
+        ],
+      },
+      'IE-NATURALISATION',
+    );
+    expect(p.checks[0].met).toBeUndefined();
+    expect(p.status).toBe('UNKNOWN');
+  });
+
+  test('the wider reading names the COVID-19 extension, not PD-114 (review146-2 suggestion)', () => {
+    const p = pathway(
+      {
+        simulationDate: '2022-03-01',
+        permissions: [{ kind: 'stamp4', from: '2012-01-01', to: '2021-06-30' }],
+        locale: 'en',
+      },
+      'IE-NATURALISATION',
+    );
+    expect(p.summary).toContain('PD-461');
+    expect(p.summary).not.toContain('PD-114');
+  });
+
+  // review146-2 #4: Stamp 5 counts the scheme Stamp 4 from registration.
+  const scheme = (extra: Partial<IeRequest> & { registeredOn?: string }) => {
+    const { registeredOn, ...rest } = extra;
+    return pathway(
+      {
+        simulationDate: '2026-11-29',
+        permissions: [
+          {
+            kind: 'temporary-protection',
+            from: '2022-04-01',
+            to: '2026-10-14',
+          },
+          { kind: 'stamp4-tpts', from: '2026-10-15', registeredOn },
+        ],
+        stamp4Route: 'wcatt',
+        locale: 'en',
+        ...rest,
+      },
+      'IE-STAMP4',
+    );
+  };
+
+  test('Stamp 5 counts the scheme Stamp 4 from the IRP registration date', () => {
+    expect(scheme({ registeredOn: '2026-11-01' }).earliestDate).toBe(
+      '2034-11-01',
+    );
+  });
+
+  test('without a registration date, Stamp 5 counts from 90 days after the grant letter and names PD-463', () => {
+    const p = scheme({});
+    expect(p.earliestDate).toBe('2035-01-13');
+    expect(p.pendingDetails).toContain('PD-463');
+    expect(p.summary).toContain('PD-463');
+    expect(p.summary).not.toContain('PD-114');
+  });
+
+  test('a child under 16 on the grant letter need not register: Stamp 5 counts from the letter', () => {
+    expect(scheme({ dateOfBirth: '2012-01-01' }).earliestDate).toBe(
+      '2034-10-15',
+    );
   });
 });
