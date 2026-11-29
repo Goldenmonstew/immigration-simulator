@@ -713,4 +713,18 @@ test('task 148: R74 notes the expired R117(9)(d) public policy (SRC-570)', () =>
   expect(check.explanation).toContain('2019-05-31');
   expect(check.explanation).toContain('发回重审');
   expect(en.explanation).toContain('sent back for redetermination');
+  // review148-3: the statutory wording — a non-accompanying family member at
+  // the sponsor's own PR application who was not examined; declaring alone
+  // does not avoid it.
+  expect(check.explanation).not.toContain('未经申报');
+  expect(check.explanation).toContain('不随行家庭成员且未接受检查');
+  expect(check.explanation).toContain('已申报但未受检');
+  expect(en.explanation).toContain(
+    'at the time of that application, the person was a non-accompanying family member of the sponsor and was not examined',
+  );
+  expect(en.explanation).toContain('declared but not examined');
+  // review148-3 risk 1: earlier closed cases count only if reconsidered or
+  // sent back within the policy period.
+  expect(check.explanation).toContain('之后才发回重审的不适用');
+  expect(en.explanation).toContain('sent back only after');
 });

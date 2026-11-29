@@ -566,7 +566,7 @@ export const caFormZh = {
   'ca.field.legalOrPracticalBarriersConfirmed': '无法同居或结婚的障碍已确认',
   'ca.field.sponsoredChild': '被担保子女（或伴侣唯一的随行子女）',
   'ca.field.priorDisclosureExamOrExceptionConfirmed':
-    '以往已申报并审查，或例外已确认',
+    '担保人当年申请永久居民时，该子女随行、已作为不随行家庭成员接受检查或当时还不是其家庭成员，或例外已确认',
   'ca.field.federalUndertakingAndAgreementSigned': '已签联邦担保承诺与协议',
   'ca.field.federalIncome': '联邦收入核算',
   'ca.field.unduplicatedHouseholdSize': '家庭人数（不重复计算）',
@@ -1472,7 +1472,7 @@ export const caFormEn: Record<keyof typeof caFormZh, string> = {
   'ca.field.sponsoredChild':
     "Sponsored child (or the partner's only accompanying child)",
   'ca.field.priorDisclosureExamOrExceptionConfirmed':
-    'Declared and examined earlier, or exception confirmed',
+    'When the sponsor applied for permanent residence, the child accompanied them, was examined as a non-accompanying family member or was not yet their family member, or an exception is confirmed',
   'ca.field.federalUndertakingAndAgreementSigned':
     'Federal undertaking and agreement signed',
   'ca.field.federalIncome': 'Federal income',
