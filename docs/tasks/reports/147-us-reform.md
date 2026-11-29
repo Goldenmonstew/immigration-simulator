@@ -155,3 +155,7 @@
   - engine 6189 项通过（1 项跳过）、game 1616 项、web 1391 项通过
   - build 成功，英国平衡测试这次没有超时
 - e2e：确认 4515 端口空闲后跑 `united-states.spec.ts`、`united-states-game.spec.ts`（desktop），7 项通过；跑完端口无监听，已删除 `apps/e2e/test-results`。
+
+## 审核结论（review147-5）
+
+第五轮 Codex 审核通过，没有问题。合并前只做文档收尾：PD-236 补明未来 NVC 开放日含与评估日同日，与实现一致。
