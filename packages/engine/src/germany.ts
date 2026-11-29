@@ -720,7 +720,10 @@ export function evaluateGermanyTimeline(
   /** The latest start of a stretch ending the day before `k` worth `need`. */
   const stretch = (c: Count, k: number, need: number) => {
     const r = c.run[k - 1];
-    if (r < 0 || c.sums[k] - c.sums[r] < need) return undefined;
+    // A stretch that starts again on `k` (a trip broke it) leaves nothing
+    // before `k`.
+    if (r < 0 || c.run[k] === k || c.sums[k] - c.sums[r] < need)
+      return undefined;
     let lo = r;
     let hi = k - 1;
     while (lo < hi) {
@@ -1360,12 +1363,23 @@ export function evaluateGermanyTimeline(
     const sureTrips = req.trips.filter(
       (_, n) => sim >= foundFrom && foundState[n] === 'sure',
     );
-    const breakText = sureTrips.length
-      ? L(
-          `；${sureTrips.map((t) => `${t.departed} 至 ${t.returned}`).join('、')} 的出境在他国被发现无居留权，计时中断、从返回日重新起算（§ 9b Abs. 1 Satz 5）`,
-          `; the trip${sureTrips.length > 1 ? 's' : ''} ${sureTrips.map((t) => `${t.departed} to ${t.returned}`).join(', ')}, on which you were found in another member state without a right of residence, broke the count, which starts again on the day you came back (§ 9b Abs. 1 Satz 5)`,
-        )
-      : '';
+    const pastTrips = sureTrips.filter((t) => t.departed <= sim);
+    const plannedTrips = sureTrips.filter((t) => t.departed > sim);
+    const list = (trips: DeTrip[], sep: string, to: string) =>
+      trips.map((t) => `${t.departed}${to}${t.returned}`).join(sep);
+    const breakText =
+      (pastTrips.length
+        ? L(
+            `；${list(pastTrips, '、', ' 至 ')} 的出境在他国被发现无居留权，计时中断、从返回日重新起算（§ 9b Abs. 1 Satz 5）`,
+            `; the trip${pastTrips.length > 1 ? 's' : ''} ${list(pastTrips, ', ', ' to ')}, on which you were found in another member state without a right of residence, broke the count, which starts again on the day you came back (§ 9b Abs. 1 Satz 5)`,
+          )
+        : '') +
+      (plannedTrips.length
+        ? L(
+            `；计划中的 ${list(plannedTrips, '、', ' 至 ')} 出境标明在他国被发现无居留权，出发后的递交日按从返回日重新起算判断（§ 9b Abs. 1 Satz 5）`,
+            `; the planned trip${plannedTrips.length > 1 ? 's' : ''} ${list(plannedTrips, ', ', ' to ')}, marked as found in another member state without a right of residence, would start the count again on the day you come back for applications after leaving (§ 9b Abs. 1 Satz 5)`,
+          )
+        : '');
     const already = held === 'eu-long-term';
     const simIndex = days.index(sim);
     // Holding it on the simulation date depends on where a trip was spent.

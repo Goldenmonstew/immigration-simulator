@@ -1012,6 +1012,58 @@ describe('Daueraufenthalt-EU (§§ 9a, 9b)', () => {
       }
     });
 
+    // review140-2 #1: on the day of return the count has already started again.
+    test.each([
+      ['same day', '2026-07-01'],
+      ['overnight', '2026-07-02'],
+    ])('on the day back from a %s trip: yes, no and unanswered', (_, back) => {
+      const on = (flag?: boolean) =>
+        pathway(
+          {
+            simulationDate: back,
+            permits: protection,
+            trips: [
+              {
+                departed: '2026-07-01',
+                returned: back,
+                ...(flag !== undefined && { foundWithoutRightElsewhere: flag }),
+              },
+            ],
+          },
+          'DE-EU-LONG-TERM',
+        );
+      const yes = on(true);
+      expect(yes.status).toBe('FUTURE');
+      expect(yes.earliestDate).toBe(addYears(back, 5));
+      expect(on(false).status).toBe('MET');
+      expect(on(undefined).status).toBe('UNKNOWN');
+    });
+
+    // review140-2 suggestion 1: a trip after the simulation date is described
+    // as planned.
+    test('a planned trip is described as a future break', () => {
+      const p = pathway(
+        {
+          simulationDate: '2026-06-30',
+          permits: protection,
+          trips: [found('2026-07-01', '2026-07-20')],
+        },
+        'DE-EU-LONG-TERM',
+      );
+      expect(p.status).toBe('MET');
+      expect(p.checks[0].text).toContain('计划');
+      expect(p.checks[0].text).not.toContain('计时中断');
+      const en = evaluateGermany({
+        ...base,
+        simulationDate: '2026-06-30',
+        permits: protection,
+        trips: [found('2026-07-01', '2026-07-20')],
+        locale: 'en',
+      }).pathways.find((x) => x.id === 'DE-EU-LONG-TERM')!;
+      expect(en.checks[0].text).toContain('planned');
+      expect(en.checks[0].text).not.toContain('broke the count');
+    });
+
     // review140-1 #4: § 2 Abs. 13 — refugee or subsidiary protection, not
     // asylum under Art. 16a GG alone.
     test('asylum under Art. 16a GG alone does not count; an unknown basis is uncertain', () => {
