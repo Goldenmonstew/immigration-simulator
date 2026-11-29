@@ -1381,3 +1381,4 @@
 | 1533 | 任务 115 合入 main 后补爱尔兰游戏季度小结的已过期显示测试（两国共用的 `VisaStatus.expired` 合并核对） | `apps/web/test/ireland-game.test.tsx` |
 | 1534 | 任务 115 报告补合入 main（爱尔兰游戏） | `docs/tasks/reports/115-my-game.md` |
 | 1620 | 任务 140 德国改革来源：登记 SRC-150（BGBl. 2025 I Nr. 364 § 35a、2026 I Nr. 49 更正、BT-Drs. 21/3079），SRC-100 备注改正 Nr. 221 新增的 § 51 Abs. 1 Nr. 9 失效事由并补 § 9b Abs. 1 Satz 5，登记 PD-156、PD-157 | `docs/SOURCES.md`、`docs/pending-details.md`、`apps/web/lib/sources.ts` |
+| 1621 | 任务 140 德国参数：§ 35a Sperrfrist 年限与生效日、§ 9b Abs. 1 Satz 5 生效日 | `packages/policy-data/src/parameters/germany-2026-11.ts` |
