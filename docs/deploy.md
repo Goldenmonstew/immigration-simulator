@@ -57,9 +57,10 @@ unset CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID
 
 配置好之后，每当 `main` 分支的 CI（`.github/workflows/ci.yml`）通过，`.github/workflows/deploy.yml` 会自动安装锁文件依赖并构建产物，先部署到预发环境（`https://staging.<项目名>.pages.dev`）运行 `@smoke` 冒烟测试，通过后再部署到正式环境并创建 GitHub Release。在 GitHub **Actions → Deploy to Cloudflare Pages** 查看运行结果，再打开 `https://<项目名>.pages.dev` 确认更新。
 
-- 发布前先查被发布的提交是否仍是 `main` 的最新提交（"Check this is the latest main"）；不是就跳过其余步骤，日志里留一条 `Not deploying <提交>: main is now at <最新提交>.` 的提示，运行仍为成功。这样重跑一次旧的 CI 不会把旧代码发到线上。GitHub Pages 副本的工作流有同样的检查。
-- Cloudflare 的两个密钥只给两次 `wrangler pages deploy`，有写权限的 `GH_TOKEN` 只给版本检查与 "Record release"；构建、安装 Playwright 和冒烟测试读不到它们，检出时也不把令牌留在 git 配置里。
-- "Record release" 失败不阻断：网站此时已经发布，该步骤显示为失败并留下注释，整次运行仍为成功。
+- 只发布仍是 `main` 最新提交的那次运行：`.github/scripts/latest-main.sh` 在构建前、预发上传前、正式上传前各查一次（GitHub Pages 副本在构建前与 deploy job 开始时各查一次）。不是最新就跳过其后的步骤，日志里留一条 `Not publishing <提交>: main is now at <最新提交>.` 的提示，运行仍为成功。这样重跑一次旧的 CI，或发布途中又合入了新提交，都不会把旧代码发到线上；新提交自己的运行随后发布它。
+- 两个工作流的 `concurrency` 设 `queue: max`：运行按开始等待的先后串行执行，排队中的运行不会被后来的运行取消。
+- 检出、构建、部署所在的 job 只有 `contents: read`；Cloudflare 的两个密钥只给两次 `wrangler pages deploy`，只读的 `GH_TOKEN` 只给版本检查，构建、安装 Playwright 和冒烟测试读不到它们，检出时也不把令牌留在 git 配置里。
+- 创建 GitHub Release 是单独的 `release` job：只在正式上传成功后运行，是唯一有 `contents: write` 的 job。失败不阻断：网站此时已经发布，"Record release" 步骤显示为失败并留下注释，整次运行仍为成功。没有上一条 Release 时，说明列出最近 20 个提交。
 
 错误上报 Worker 的来源白名单在 `apps/error-report/src/index.ts`，站点域名变化时要同步修改并重新部署（2026-11-23 改名后漏改过一次）。
 
