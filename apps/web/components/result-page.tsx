@@ -203,6 +203,7 @@ export function ResultPage<D extends CountryDraft, K>({
         <SavedScenarios
           country={country}
           draft={result ? draft : undefined}
+          refreshKey={page}
           onLoad={(next) => {
             if (country.scenarioLinks)
               displayedScenario.current = next && { hash: '', source: next };

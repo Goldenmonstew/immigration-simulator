@@ -13,6 +13,7 @@ import {
   pathwayTitle,
 } from '../lib/country-module';
 import {
+  BEFORE_SHARE_ID,
   type SavedScenario,
   deleteScenario,
   loadScenario,
@@ -27,6 +28,8 @@ interface SavedScenariosProps<D extends CountryDraft, K> {
   draft?: D;
   // Called with undefined when the scenario is invalid and was not loaded.
   onLoad?: (draft: D | undefined) => void;
+  // A new value re-reads the list, e.g. after opening a link saved a backup.
+  refreshKey?: unknown;
 }
 
 export function SavedScenarios<D extends CountryDraft, K>(
@@ -39,6 +42,7 @@ function CountryScenarios<D extends CountryDraft, K>({
   country,
   draft,
   onLoad,
+  refreshKey,
 }: SavedScenariosProps<D, K>) {
   const { t, locale } = useTranslation();
   const p = punct(locale);
@@ -52,7 +56,7 @@ function CountryScenarios<D extends CountryDraft, K>({
     setScenarios(stored.scenarios);
     setAvailable(stored.available);
     setReady(true);
-  }, [country]);
+  }, [country, refreshKey]);
   const summaries = useMemo(
     () =>
       scenarios.map((scenario) => {
@@ -164,7 +168,13 @@ function CountryScenarios<D extends CountryDraft, K>({
             )}
             <div className={styles.row}>
               <Link
-                href={countryPath(country.id, 'result')}
+                href={countryPath(
+                  country.id,
+                  // An unfinished backup reopens in the questionnaire.
+                  scenario.id === BEFORE_SHARE_ID && !scenario.draft.completed
+                    ? 'simulate'
+                    : 'result',
+                )}
                 className={site.button}
                 aria-label={`${t('scenarios.load')} ${scenario.name}`}
                 onClick={() => {

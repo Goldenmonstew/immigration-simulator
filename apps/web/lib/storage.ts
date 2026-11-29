@@ -198,8 +198,10 @@ export function readScenarios<D extends CountryDraft>(
     // Each scenario is read on its own; one that fails is marked, not dropped.
     for (const scenario of scenarios as SavedScenario<D>[]) {
       const answers = readStoredDraft(country, scenario.draft);
+      // The backup made before opening a link keeps its progress as saved.
+      const asSaved = scenario.id === BEFORE_SHARE_ID;
       const draft =
-        answers && (country.restoreStoredDraft?.(answers, true) ?? answers);
+        answers && (country.restoreStoredDraft?.(answers, !asSaved) ?? answers);
       if (!draft || needsCorrection(country, scenario.draft, draft))
         scenario.invalid = true;
       else scenario.draft = draft;
@@ -303,6 +305,12 @@ export function loadScenario<D extends CountryDraft>(
 ): D | undefined {
   // An invalid scenario leaves the current draft in place.
   if (scenario.invalid) return undefined;
+  // The backup made before opening a link returns to its own step, finished
+  // or not.
+  if (scenario.id === BEFORE_SHARE_ID) {
+    draftStorage(country, scenario.draft);
+    return scenario.draft;
+  }
   // What-if share links can contain drafts marked incomplete after an edit.
   // Marked complete, it must pass the same checks as a finished draft.
   const next = country.restoreStoredDraft

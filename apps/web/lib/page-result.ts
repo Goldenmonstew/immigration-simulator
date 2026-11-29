@@ -73,7 +73,8 @@ export function readPageResult<D extends CountryDraft, K>(
       replacing &&
       !!local &&
       saveBeforeShare(country, t('scenarios.beforeShare', locale), local);
-    if (replacing) draftStorage(country, draft);
+    // Without a backup the local draft stays, as when a link opens beside it.
+    if (replacing && (!local || backedUp)) draftStorage(country, draft);
     if (!cached && (importing || source === null))
       rememberResult(country, draft, result, locale, deviceDay);
     return { draft, result, shared, ...(backedUp && { backedUp }) };
