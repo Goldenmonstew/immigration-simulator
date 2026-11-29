@@ -941,7 +941,7 @@ test('a lapsed work permit ends the story, and the assessment shows the lapse', 
   expect(ca.pathwayOf(state.result, 'CA-AIP')?.status).not.toBe('MET');
 });
 
-test('three failed citizenship tests show the final result, not "applied" (review133-1)', () => {
+test('three failed citizenship tests show the final result, not "applied", from that day (review133-1, review133-2)', () => {
   const opening = settle(ca.newGame('citizen', 5, 'en'));
   const state = jump(opening, '2027-09-01', '2027-09-14');
   let played = nextQuarter(
@@ -950,10 +950,21 @@ test('three failed citizenship tests show the final result, not "applied" (revie
   expect(ca.progress(played).cit.outcome).toBe('FILED');
   for (let i = 0; i < values.citTestFormat.value.attempts; i++) {
     played.stats.civics = 40;
-    played = nextQuarter(
-      settle(ca.doActivity(visit(played, 'visa', 600), 'cit-test')),
+    const failed = settle(
+      ca.doActivity(visit(played, 'visa', 600), 'cit-test'),
     );
-    // With chances left, the application is still in and waiting.
+    // With chances left, the application is still in and waiting. The last
+    // failure shows on its own day, once its card is closed (review133-2).
+    if (i < values.citTestFormat.value.attempts - 1)
+      expect(ca.progress(failed).cit.outcome).toBe('FILED');
+    else {
+      expect(failed.pendingEvent).toBeUndefined();
+      expect(ca.progress(failed).cit).toEqual({
+        outcome: 'NOT_MET',
+        percent: 0,
+      });
+    }
+    played = nextQuarter(failed);
     if (i < values.citTestFormat.value.attempts - 1)
       expect(ca.progress(played).cit.outcome).toBe('FILED');
   }

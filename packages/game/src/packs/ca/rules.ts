@@ -469,24 +469,29 @@ function progress(state: CaState): Progress<CaColumn, CaOutcome> {
   };
   // A met citizenship route is not yet citizenship: say which step it is at.
   // Ready also when it can be filed today, as the office's button offers.
-  const cit = entry('cit');
+  const assessed = entry('cit');
+  // Every test chance used without a pass is final from that day, before the
+  // next quarter's assessment records it (SRC-263; review133-2).
+  const cit =
+    testAnswer(testSittings(state))?.outcome === 'finally-failed'
+      ? { outcome: 'NOT_MET' as const, percent: assessed.percent }
+      : assessed;
+  const applied = state.flags.includes('cit-applied');
+  // An application that has finally failed no longer fills the bar.
+  const failed =
+    applied && (cit.outcome === 'NOT_MET' || cit.outcome === 'NOT_APPLICABLE');
   const step: CaOutcome | undefined =
     state.ending === 'settled' && state.flags.includes('cit-ceremony-invited')
       ? 'CITIZEN'
       : // Applied, unless the assessment is already a final failure, such
         // as every test chance used (review133-1).
-        state.flags.includes('cit-applied') &&
-          cit.outcome !== 'NOT_MET' &&
-          cit.outcome !== 'NOT_APPLICABLE'
+        applied && !failed
         ? 'FILED'
-        : cit.outcome === 'MET' ||
-            (state.timeline.goals[0] !== 'CA-AIP' && readyToFile(state))
+        : !failed &&
+            (cit.outcome === 'MET' ||
+              (state.timeline.goals[0] !== 'CA-AIP' && readyToFile(state)))
           ? 'READY'
           : undefined;
-  // An application that has finally failed no longer fills the bar.
-  const failed =
-    state.flags.includes('cit-applied') &&
-    (cit.outcome === 'NOT_MET' || cit.outcome === 'NOT_APPLICABLE');
   return {
     pr: entry('pr'),
     cit: step

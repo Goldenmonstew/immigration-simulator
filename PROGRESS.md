@@ -1416,3 +1416,4 @@
 | 1616 | 任务 133 审核修正（review133-1 建议）：西班牙"最后可递交日"用例保留种子 3 预约成功、种子 1 预约失败两条分支，注释写明换种子的原因；葡萄牙报税卡注释与报告核对表改正（旧春季第三个可玩日是 4 月 25 日，新卡三天都在 6 月） | `packages/game/src/packs/pt/events.ts`、`packages/game/test/es-pack.test.ts`、`docs/tasks/reports/133-game-shell-followups.md` |
 | 1617 | 任务 133 审核修正（review133-1 问题 1 跟进）：已排期的卡打开时只放宽季节与日子类型，天气与节日仍核对（完整验收里只在雨天送达的旧卡、节日一次性卡两条既有用例要求如此）；三份旧存档夹具照常通过 | `packages/game/src/game.ts` |
 | 1618 | 任务 133 报告补审核修正一节（review133-1） | `docs/tasks/reports/133-game-shell-followups.md`、`PROGRESS.md` |
+| 1619 | 任务 133 审核修正（review133-2 问题 1）：加拿大三次入籍考试机会用完且未通过时，进度在失败当天（关闭最终失败卡之后）就显示最终失败的状态、进度条为 0，不等下一季评估；测试在失败当天断言 | `packages/game/src/packs/ca/rules.ts`、`packages/game/test/ca-pack.test.ts` |
