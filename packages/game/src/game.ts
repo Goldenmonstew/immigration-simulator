@@ -172,6 +172,18 @@ export function createGame<
       )
     );
   }
+  /**
+   * A card already set for today: its season and day were checked when it
+   * was scheduled (beginDay), so a save made before they changed still
+   * opens it (review133-1).
+   */
+  function scheduled(event: GameEvent): GameEvent {
+    return {
+      ...event,
+      season: undefined,
+      when: event.when?.filter((c) => !dayCondition(c)),
+    };
+  }
   function random(state: GameState) {
     state.randomState = (state.randomState + 0x6d2b79f5) | 0;
     let value = Math.imul(
@@ -270,7 +282,7 @@ export function createGame<
         delivery.channel === 'letter'
           ? { ...state, day: { ...state.day, minute: b.wakeMinute } }
           : state;
-      if (!available(check, event)) continue;
+      if (!available(check, scheduled(event))) continue;
       state.day.deliveries = state.day.deliveries.filter(
         (d) => d.eventId !== delivery.eventId,
       );
