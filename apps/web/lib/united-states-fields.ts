@@ -183,6 +183,11 @@ const onlyAdjustment = inDraft(
   (draft) => isImmigrant(draft) && process(draft) === 'adjustment',
 );
 const onlyConsular = inDraft(isConsular);
+const adjustmentOrConsular = inDraft(
+  (draft) =>
+    isImmigrant(draft) &&
+    (process(draft) === 'adjustment' || process(draft) === 'consular'),
+);
 const suspensionMayApply = inDraft(
   (draft) =>
     isConsular(draft) &&
@@ -825,6 +830,23 @@ export const processFields: UsField[] = [
       when: (context) =>
         suspensionMayApply(context) &&
         context.record.entrySuspensionCovered === true,
+    },
+  ),
+  // INA 212(e) bars an immigrant visa and INA 245 adjustment for a subject
+  // former J-1 or J-2 until the two-year requirement is met or waived
+  // (SRC-311, SRC-309 8 CFR 245.1(c)(2), SRC-650).
+  bool('exchangeVisitor', {
+    hint: 'exchangeVisitor',
+    when: adjustmentOrConsular,
+  }),
+  choice(
+    'homeResidence',
+    ['not-subject', 'fulfilled', 'waived', 'unmet', 'unsure'],
+    {
+      hint: 'homeResidence',
+      when: (context) =>
+        adjustmentOrConsular(context) &&
+        context.record.exchangeVisitor === true,
     },
   ),
   // Consular filing uses current availability; every decision uses the

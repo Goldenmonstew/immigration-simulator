@@ -540,8 +540,9 @@ test('the policy page lists every condition, United States sources only, under a
   const ids = rules.map((rule) => rule.id);
   expect(new Set(ids).size).toBe(ids.length);
   // Including the pending-I-485 condition (review96-1 #7).
-  expect(ids).toHaveLength(106);
+  expect(ids).toHaveLength(107);
   expect(ids).toContain('US-ENTRY-SUSPENSION');
+  expect(ids).toContain('US-HOME-RESIDENCE-212E');
   expect(ids).toContain('US-I485-PENDING-ELIGIBILITY');
   for (const rule of rules) {
     expect(rule.titleEn, rule.id).toBeTruthy();
@@ -555,8 +556,11 @@ test('the policy page lists every condition, United States sources only, under a
   expect(
     sources.every((id) => {
       const n = Number(id.slice(4));
-      // SRC-280 is Proclamation 10998 (task 147).
-      return (n >= 79 && n <= 82) || n === 280 || (n >= 290 && n <= 319);
+      // SRC-280 is Proclamation 10998 (task 147); SRC-650 is INA 212(e)
+      // (task 155).
+      return (
+        (n >= 79 && n <= 82) || n === 280 || (n >= 290 && n <= 319) || n === 650
+      );
     }),
   ).toBe(true);
   expect(t('us.policy.pageTitle')).toBe('美国政策依据');
@@ -985,6 +989,7 @@ const spouseAdjustment = (admission: UsDraft['admission'] = {}): UsDraft => ({
     i485FiledOn: '2026-10-01',
     legalEntry: 'admitted',
     otherAdjustmentBar: 'none',
+    exchangeVisitor: false,
     qualifyingViolationsDays: 0,
     discretion: 'cleared',
     visaAtFilingByMonth: [{ month: '2026-10', availability: 'available' }],
@@ -2112,4 +2117,88 @@ test('an NVC opening on the assessment date still asks about the suspension (rev
       (item) => item.id === 'US-ENTRY-SUSPENSION',
     )?.status,
   ).toBe('NOT_MET');
+});
+
+// INA 212(e) (SRC-311, SRC-309, SRC-650): adjustment and consular immigrant
+// visas ask whether the applicant held J-1 or J-2 status and, if so, about
+// the two-year home residence requirement (task 155).
+test('the INA 212(e) questions are asked only where the check applies and old drafts read them as unanswered (task 155)', () => {
+  const processNames = usStepDefinitions
+    .find((definition) => definition.title === 'process')!
+    .sections.flatMap((section) => section.fields.map((field) => field.name));
+  expect(processNames).toEqual(
+    expect.arrayContaining(['exchangeVisitor', 'homeResidence']),
+  );
+  const home = (draft: UsDraft) =>
+    pathwayOf(draft, 'en').checks.find(
+      (check) => check.id === 'US-HOME-RESIDENCE-212E',
+    );
+  // Completed drafts and links saved before the questions existed still
+  // open; the requirement stays to be confirmed.
+  for (const process of ['adjustment', 'consular'] as const) {
+    const saved = immigrantDraft(
+      'US-FAMILY',
+      { process, decisionOn: '2026-12-10' },
+      {
+        completed: true,
+        family: { petitioner: 'citizen', relationship: 'spouse' },
+      },
+    );
+    expect(us.decodeDraft(saved, true)).toEqual(saved);
+    expect(decodeDraft(us, encodeDraft(us, saved))).toEqual(saved);
+    expect(home(saved)?.status, process).toBe('UNKNOWN');
+
+    const answered = (
+      admission: Partial<NonNullable<UsDraft['admission']>>,
+    ): UsDraft => ({
+      ...saved,
+      admission: { ...saved.admission, ...admission },
+    });
+    // The second question is kept and assessed only for a former J visitor.
+    const never = answered({ exchangeVisitor: false, homeResidence: 'unmet' });
+    expect(us.activeAnswers!(never).admission).not.toHaveProperty(
+      'homeResidence',
+    );
+    expect(
+      decodeDraft(us, encodeDraft(us, never))?.admission,
+    ).not.toHaveProperty('homeResidence');
+    expect(home(never)?.status).toBe('MET');
+    const unmet = answered({ exchangeVisitor: true, homeResidence: 'unmet' });
+    expect(decodeDraft(us, encodeDraft(us, unmet))).toEqual(unmet);
+    expect(home(unmet)?.status).toBe('NOT_MET');
+    expect(
+      home(answered({ exchangeVisitor: true, homeResidence: 'waived' }))
+        ?.status,
+    ).toBe('MET');
+    expect(
+      home(answered({ exchangeVisitor: true, homeResidence: 'unsure' }))
+        ?.status,
+    ).toBe('UNKNOWN');
+    expect(home(answered({ exchangeVisitor: true }))?.status).toBe('UNKNOWN');
+    // Unrecognised values are refused, as for every questionnaire field.
+    expect(
+      us.decodeDraft(
+        answered({ exchangeVisitor: true, homeResidence: 'j2' as never }),
+      ),
+    ).toBeUndefined();
+  }
+  // Refugee and asylee adjustment under INA 209 is exempt and not asked.
+  const humanitarian: UsDraft = {
+    ...us.createDraft(),
+    pathway: 'US-HUMANITARIAN',
+    admission: { exchangeVisitor: true, homeResidence: 'unmet' },
+  };
+  expect(us.activeAnswers!(humanitarian).admission ?? {}).not.toHaveProperty(
+    'exchangeVisitor',
+  );
+  // The hints name the subject categories, J-2 dependants and waivers.
+  expect(usFormEn['us.hint.homeResidence']).toMatch(/J-2/);
+  expect(usFormEn['us.hint.homeResidence']).toMatch(/graduate medical/);
+  expect(usFormZh['us.hint.homeResidence']).toContain('豁免');
+});
+
+test('the policy page lists the INA 212(e) rule with its sources (task 155)', () => {
+  const html = render(<UnitedStatesPolicyPage />, 'en');
+  expect(html).toContain('US-HOME-RESIDENCE-212E');
+  expect(html).toContain('SRC-650');
 });

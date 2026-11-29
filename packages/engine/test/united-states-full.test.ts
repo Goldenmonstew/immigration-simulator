@@ -9028,9 +9028,7 @@ describe('task 147 Proclamation 10998 entry suspension', () => {
 // 302.13-2). Refugee and asylee adjustment under INA 209 is exempt (SRC-314).
 describe('task 155 INA 212(e) two-year home residence requirement', () => {
   const homeCheck = (request: UsFullRequest) =>
-    path(request).checks.find(
-      (item) => item.id === 'US-HOME-RESIDENCE-212E',
-    );
+    path(request).checks.find((item) => item.id === 'US-HOME-RESIDENCE-212E');
   const exchange = (
     request: UsFullRequest,
     homeResidence?: UsAdmissionAnswers['homeResidence'],
