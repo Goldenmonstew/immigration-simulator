@@ -1383,3 +1383,4 @@
 | 1760 | 任务 147 登记 Proclamation 10998 原文（SRC-280）与未定细节 PD-235、PD-236 | `docs/SOURCES.md`、`docs/pending-details.md` |
 | 1761 | 任务 147 美国参数：Proclamation 10998 生效日与受限国别清单（`entrySuspension`，附 SRC-280 定位） | `packages/policy-data/src/parameters/united-states-2026-11.ts` |
 | 1762 | 任务 147 美国引擎：领馆移民签证加 Proclamation 10998 入境暂停检查（`US-ENTRY-SUSPENSION`，裁决日早于 2026-01-01 不适用，境内调整身份不检查），新增问卷字段 `entrySuspensionCovered`、`entrySuspensionException` 与测试 | `packages/engine/src/united-states-full/`、`packages/engine/test/united-states-full.test.ts` |
+| 1763 | 任务 147 美国页面：领馆程序步骤加"是否属于公告所列国家"与例外两问（只问是否在名单内，不记录国籍），政策页加 Proclamation 10998 变更与 SRC-280 链接；旧草稿与旧分享链接按未答回读并有测试 | `apps/web/lib/united-states-fields.ts`、`apps/web/lib/united-states-policy.ts`、`apps/web/lib/sources.ts`、`apps/web/i18n/countries/united-states*.ts`、`apps/web/test/united-states.test.tsx` |

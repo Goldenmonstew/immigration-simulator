@@ -6,6 +6,7 @@ import {
   type UsFullPathway,
 } from '@uk-immigration/engine';
 import { usePathname } from 'next/navigation';
+import { unitedStatesFull2026_11 } from '@uk-immigration/policy-data';
 import { afterEach, expect, test, vi } from 'vitest';
 import UnitedStatesPage from '../app/united-states/page';
 import UnitedStatesPolicyPage from '../app/united-states/policy/page';
@@ -537,7 +538,8 @@ test('the policy page lists every condition, United States sources only, under a
   const ids = rules.map((rule) => rule.id);
   expect(new Set(ids).size).toBe(ids.length);
   // Including the pending-I-485 condition (review96-1 #7).
-  expect(ids).toHaveLength(105);
+  expect(ids).toHaveLength(106);
+  expect(ids).toContain('US-ENTRY-SUSPENSION');
   expect(ids).toContain('US-I485-PENDING-ELIGIBILITY');
   for (const rule of rules) {
     expect(rule.titleEn, rule.id).toBeTruthy();
@@ -551,7 +553,8 @@ test('the policy page lists every condition, United States sources only, under a
   expect(
     sources.every((id) => {
       const n = Number(id.slice(4));
-      return (n >= 79 && n <= 82) || (n >= 290 && n <= 319);
+      // SRC-280 is Proclamation 10998 (task 147).
+      return (n >= 79 && n <= 82) || n === 280 || (n >= 290 && n <= 319);
     }),
   ).toBe(true);
   expect(t('us.policy.pageTitle')).toBe('美国政策依据');
@@ -1712,4 +1715,96 @@ test('amounts in result explanations are grouped (review96-1 suggestion 3)', () 
     for (const check of checks)
       expect(check.explanation, check.id).not.toMatch(/USD \d{4}/);
   }
+});
+
+// Proclamation 10998 (SRC-280): consular immigrant visas ask whether the
+// nationality is on the list, never the nationality itself (task 147).
+test('the entry suspension question asks only about the list and old drafts read it as unanswered (task 147)', () => {
+  const { full, partial } =
+    unitedStatesFull2026_11.values.entrySuspension.value;
+  for (const country of [...full, ...partial])
+    expect(usFormEn['us.hint.entrySuspensionCovered']).toContain(country);
+  expect(usFormZh['us.hint.entrySuspensionCovered']).toContain('津巴布韦');
+  const processNames = usStepDefinitions
+    .find((definition) => definition.title === 'process')!
+    .sections.flatMap((section) => section.fields.map((field) => field.name));
+  expect(processNames).toEqual(
+    expect.arrayContaining([
+      'entrySuspensionCovered',
+      'entrySuspensionException',
+    ]),
+  );
+  expect(processNames.join(' ')).not.toMatch(/nationality|citizenship/i);
+
+  // A completed consular draft or link saved before the question existed
+  // still opens, and the suspension stays to be confirmed.
+  const saved = immigrantDraft(
+    'US-FAMILY',
+    { process: 'consular', decisionOn: '2026-12-10' },
+    {
+      completed: true,
+      family: { petitioner: 'citizen', relationship: 'spouse' },
+    },
+  );
+  expect(us.decodeDraft(saved, true)).toEqual(saved);
+  expect(decodeDraft(us, encodeDraft(us, saved))).toEqual(saved);
+  const suspension = (draft: UsDraft) =>
+    pathwayOf(draft, 'en').checks.find(
+      (check) => check.id === 'US-ENTRY-SUSPENSION',
+    );
+  expect(suspension(saved)?.status).toBe('UNKNOWN');
+
+  // The exception is asked, kept and assessed only for a listed national.
+  const answered = (
+    admission: Partial<NonNullable<UsDraft['admission']>>,
+  ): UsDraft => ({
+    ...saved,
+    admission: { ...saved.admission, ...admission },
+  });
+  const notListed = answered({
+    entrySuspensionCovered: false,
+    entrySuspensionException: 'none',
+  });
+  expect(us.activeAnswers!(notListed).admission).not.toHaveProperty(
+    'entrySuspensionException',
+  );
+  expect(suspension(notListed)?.status).toBe('MET');
+  const listed = answered({
+    entrySuspensionCovered: true,
+    entrySuspensionException: 'none',
+  });
+  expect(decodeDraft(us, encodeDraft(us, listed))).toEqual(listed);
+  expect(suspension(listed)?.status).toBe('NOT_MET');
+  expect((pathwayOf(listed, 'en') as UsFullPathway).approvalStatus).toBe(
+    'NOT_MET',
+  );
+  expect(suspension(answered({ entrySuspensionCovered: true }))?.status).toBe(
+    'UNKNOWN',
+  );
+  expect(
+    us.decodeDraft(
+      answered({
+        entrySuspensionCovered: true,
+        entrySuspensionException: 'family' as never,
+      }),
+    ),
+  ).toBeUndefined();
+  // Adjustment of status inside the United States does not ask or check it.
+  const adjustment: UsDraft = {
+    ...listed,
+    admission: { ...listed.admission, process: 'adjustment' },
+  };
+  expect(us.activeAnswers!(adjustment).admission).not.toHaveProperty(
+    'entrySuspensionCovered',
+  );
+  expect(suspension(adjustment)).toBeUndefined();
+});
+
+test('the policy page shows the entry suspension rule, list and change (task 147)', () => {
+  const html = render(<UnitedStatesPolicyPage />, 'en');
+  expect(html).toContain('US-ENTRY-SUSPENSION');
+  expect(html).toContain('PD-235');
+  expect(html).toContain('Proclamation 10998 entry suspension');
+  expect(html).toContain('nationals of 39 countries');
+  expect(html).toContain('Zimbabwe');
 });

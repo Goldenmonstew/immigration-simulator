@@ -797,6 +797,27 @@ export const processFields: UsField[] = [
       when: onlyConsular,
     },
   ),
+  // Asks only whether the nationality is on the list (SRC-280 §§2–5).
+  bool('entrySuspensionCovered', {
+    hint: 'entrySuspensionCovered',
+    when: onlyConsular,
+  }),
+  choice(
+    'entrySuspensionException',
+    [
+      'none',
+      'other-passport',
+      'us-government-siv',
+      'iran-minority',
+      'national-interest',
+      'in-us-or-visa-at-effective-date',
+    ],
+    {
+      hint: 'entrySuspensionException',
+      when: (context) =>
+        onlyConsular(context) && context.record.entrySuspensionCovered === true,
+    },
+  ),
   // Consular filing uses current availability; every decision uses the
   // decision month's chart.
   monthTable('visaAtFilingByMonth', onlyAdjustment),

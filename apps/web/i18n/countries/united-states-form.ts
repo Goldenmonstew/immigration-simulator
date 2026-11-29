@@ -869,6 +869,14 @@ const messages = {
   ],
   'us.field.nvcDs260': ['DS-260 提交', 'DS-260 submission'],
   'us.field.nvcCivilDocuments': ['民事文件', 'Civil documents'],
+  'us.field.entrySuspensionCovered': [
+    '是否为 Proclamation 10998 所列国家的国民',
+    'National of a country listed in Proclamation 10998',
+  ],
+  'us.field.entrySuspensionException': [
+    '适用的公告例外',
+    'Exception under the proclamation',
+  ],
   'us.field.visaAtFilingByMonth': [
     '按月份的递交表排期',
     'Filing chart by month',
@@ -1144,6 +1152,14 @@ const messages = {
     '用于年龄条件、英语例外、儿童费率和换卡。',
     'Used for age requirements, English exceptions, child fees and card renewal.',
   ],
+  'us.hint.entrySuspensionCovered': [
+    '所列国家：阿富汗、安哥拉、安提瓜和巴布达、贝宁、布基纳法索、缅甸、布隆迪、乍得、刚果共和国、科特迪瓦、古巴、多米尼克、赤道几内亚、厄立特里亚、加蓬、冈比亚、海地、伊朗、老挝、利比亚、马拉维、马里、毛里塔尼亚、尼日尔、尼日利亚、塞内加尔、塞拉利昂、索马里、南苏丹、苏丹、叙利亚、坦桑尼亚、多哥、汤加、土库曼斯坦、委内瑞拉、也门、赞比亚、津巴布韦。持巴勒斯坦权力机构签发或背书的旅行证件也选“是”。只问是否属于名单，不记录具体国籍；答案只保存在本机和你自己复制的分享链接里。',
+    'Listed countries: Afghanistan, Angola, Antigua and Barbuda, Benin, Burkina Faso, Burma, Burundi, Chad, Republic of the Congo, Cote d’Ivoire, Cuba, Dominica, Equatorial Guinea, Eritrea, Gabon, The Gambia, Haiti, Iran, Laos, Libya, Malawi, Mali, Mauritania, Niger, Nigeria, Senegal, Sierra Leone, Somalia, South Sudan, Sudan, Syria, Tanzania, Togo, Tonga, Turkmenistan, Venezuela, Yemen, Zambia, Zimbabwe. Also choose “Yes” if you travel on documents issued or endorsed by the Palestinian Authority. Only membership of the list is asked, not your nationality. The answer stays on this device and in any share link you copy yourself.',
+  ],
+  'us.hint.entrySuspensionException': [
+    '亲属移民签证已不再整体例外。生效时已在美国境内或持有有效签证的情形，原文未写明此后申请移民签证是否适用。',
+    'Family-based immigrant visas are no longer a general exception. For people in the United States or holding a valid visa when it took effect, the text does not say whether a later immigrant visa application is covered.',
+  ],
   'us.hint.process': [
     '在美国境内递交 I-485，或经 NVC 和领馆办理移民签证。',
     'File Form I-485 in the U.S., or apply for an immigrant visa through NVC and a consulate.',
@@ -1401,6 +1417,26 @@ const messages = {
   'us.option.245i': ['245(i)', '245(i)'],
   'us.option.other': ['其他', 'Other'],
   'us.option.none': ['无', 'None'],
+  'us.option.other-passport': [
+    '双重国籍，以非受限国护照出行',
+    'Dual national travelling on a passport of a country not listed',
+  ],
+  'us.option.us-government-siv': [
+    '美国政府雇员特殊移民签证（INA 101(a)(27)(D)）',
+    'Special immigrant visa for U.S. Government employees (INA 101(a)(27)(D))',
+  ],
+  'us.option.iran-minority': [
+    '在伊朗受迫害的少数族裔或宗教少数群体',
+    'Ethnic or religious minority facing persecution in Iran',
+  ],
+  'us.option.national-interest': [
+    '已获个案国家利益例外',
+    'Case-by-case national interest exception granted',
+  ],
+  'us.option.in-us-or-visa-at-effective-date': [
+    '公告生效时身处美国境内或持有有效美国签证',
+    'In the United States or holding a valid U.S. visa when the proclamation took effect',
+  ],
   'us.option.regular': ['一般绿卡（无条件）', 'Regular (no conditions)'],
   'us.option.marriage': [
     '婚姻条件绿卡（I-751）',
