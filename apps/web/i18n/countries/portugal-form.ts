@@ -89,6 +89,16 @@ export const ptFormZh = {
     '旧法从申请首张临时居留许可之日起算（以获批为前提）；留空则从许可生效日起算。',
   'pt.hint.emancipation': '只在申请时尚未成年的情况下相关。',
   'pt.hint.officialPortugueseCountryNational': '留空时按所选国籍类别推定。',
+  'pt.hint.paymentProofIssuedOn':
+    'AIMA 签发的续期缴费凭证（DL 85-B/2025 art. 2(2)），与上面的续期回执分开填。卡在 {expiredFrom} 至 {expiredUntil} 之间到期的，凭证自签发起有固定有效期；其他卡的凭证效力待确认（PD-442）。',
+  'pt.hint.statelessRecognitionBasis':
+    '{statelessProcedureFrom} 起无国籍身份按 Lei 47/2026 程序认定：AIMA 主管程序，由主管移民事务的政府成员决定，可授权 AIMA 理事会（PD-440）。',
+  'pt.hint.familyNotAttributable':
+    '{familyRenewalFrom} 起开始的家庭团聚续期须证明 art. 101 的条件（Lei 61/2025 修订），除非未满足的原因不可归责于家属。这里问 AIMA 是否已认可这一例外（PD-441）。',
+  'pt.hint.familyHousing':
+    '须先有自有或租赁住房的证明（前面“葡萄牙住房”一题），且住房按同地区可比家庭的通常标准并符合安全卫生规定（art. 101(1)(a)）。具体标准由部长令规定，尚未找到；无法判断时选“无法判断”（PD-441）。',
+  'pt.hint.filedBeforeFamilyRule':
+    '{familyRenewalFrom} 前已递交的续期沿用此前的条件；不答时适用版本待确认。',
   'pt.hint.operation': '留空时按证件记录判断。',
   'pt.hint.monthlyEligibleEur': '扣除适用项目后的月净额。',
   'pt.hint.confirmedMonthlyMinimumEur':
@@ -122,6 +132,7 @@ export const ptFormZh = {
   'pt.field.emancipation': '成年前是否已依法解除未成年状态（emancipação）',
   'pt.field.emancipationFrom': 'emancipação 生效日期',
   'pt.field.statelessRecognized': '是否已获法定无国籍身份认定',
+  'pt.field.statelessRecognitionBasis': '认定依据',
   'pt.field.officialPortugueseCountryNational':
     '是否为以葡萄牙语为官方语言的国家的国民',
   'pt.field.bornInOfficialPortugueseCountry':
@@ -215,6 +226,14 @@ export const ptFormZh = {
   'pt.field.sponsorAriStatus': '投资人首次 ARI 申请的结果',
   'pt.field.sponsorAriValid': '投资人当前的 ARI 许可是否有效',
   'pt.field.relationshipContinues': '家庭关系是否仍然存续',
+  'pt.field.filedBeforeFamilyRule': '本次续期是否在 Lei 61/2025 施行前已递交',
+  'pt.field.familyNotAttributable': 'AIMA 是否已认可未满足的原因不可归责于家属',
+  'pt.field.familyHousing':
+    '以自有或租赁的住房为前提，住房是否符合家庭团聚的标准',
+  'pt.field.familyMeasures':
+    '融入措施（葡语、宪法原则价值培训，未成年人义务教育）',
+  'pt.field.familyKnowledgeAccepted': '对葡语与宪法原则价值的认识是否已获认可',
+  'pt.field.familyMeansWithoutSupport': '不计社会救助时生计是否仍足够',
   'pt.field.familyEvidenceAccepted': '家庭团聚资格是否已获认可',
   'pt.field.familyApplicationChannel': '递交渠道',
   'pt.field.entry': '入境方式',
@@ -262,6 +281,7 @@ export const ptFormZh = {
   'pt.field.filedOn': '续期申请的递交日期',
   'pt.field.lateSubmissionAccepted': '逾期递交是否已获受理',
   'pt.field.receiptIssuedOn': '续期回执签发日期',
+  'pt.field.paymentProofIssuedOn': 'AIMA 续期缴费凭证签发日期',
   'pt.field.receiptExtendedThrough': '回执正式延长至',
   'pt.field.releasedOn': '出狱日期',
   'pt.field.purpose': '原许可目的',
@@ -487,7 +507,19 @@ export const ptFormZh = {
   'pt.option.purpose.entrepreneur': '创业',
   'pt.option.purpose.labour-integration': '劳动融入',
   'pt.option.purpose.blue-card': '欧盟蓝卡',
+  'pt.option.purpose.family-reunification': '家庭团聚',
   'pt.option.purpose.other': '其他',
+  'pt.option.statelessRecognitionBasis.lei-47-2026':
+    '按 Lei 47/2026 程序取得的认定（部长决定或获授权的 AIMA 理事会决定）',
+  'pt.option.statelessRecognitionBasis.other':
+    '其他方式（境外、联合国难民署等）',
+  'pt.option.familyHousing.meets': '符合',
+  'pt.option.familyHousing.not-met': '不符合',
+  'pt.option.familyHousing.unclear': '无法判断',
+  'pt.option.familyMeasures.completed': '已完成',
+  'pt.option.familyMeasures.exempted':
+    '经人道理由豁免（art. 101(5)，只免措施）',
+  'pt.option.familyMeasures.not-completed': '未完成',
   'pt.option.contumacia.none': '没有',
   'pt.option.contumacia.lifted': '已解除',
   'pt.option.contumacia.active': '仍有效',
@@ -645,6 +677,16 @@ export const ptFormEn: Record<keyof typeof ptFormZh, string> = {
     'Relevant only if you are still a minor when applying.',
   'pt.hint.officialPortugueseCountryNational':
     'If blank, the nationality group you chose is used.',
+  'pt.hint.paymentProofIssuedOn':
+    'AIMA’s renewal payment proof (DL 85-B/2025 art. 2(2)), entered apart from the renewal receipt above. For a card that ended between {expiredFrom} and {expiredUntil} the proof is valid for a set time from issue; for other cards its effect is pending (PD-442).',
+  'pt.hint.statelessRecognitionBasis':
+    'From {statelessProcedureFrom} stateless status is recognised under the Lei 47/2026 procedure: AIMA runs it and the minister responsible for migration decides, possibly through AIMA’s board by delegation (PD-440).',
+  'pt.hint.familyNotAttributable':
+    'A family reunification renewal started from {familyRenewalFrom} must show the art. 101 conditions (as amended by Lei 61/2025), unless the shortfall has a cause not attributable to the family. This asks whether AIMA has accepted that exception (PD-441).',
+  'pt.hint.familyHousing':
+    'This presupposes proof of own or rented housing (the earlier “Accommodation in Portugal” question), normal for a comparable family in the same region and meeting safety and health rules (art. 101(1)(a)). A portaria sets the standard and none has been found; choose “Cannot tell” if unsure (PD-441).',
+  'pt.hint.filedBeforeFamilyRule':
+    'A renewal filed before {familyRenewalFrom} keeps the earlier conditions; if unanswered, the applicable version is pending.',
   'pt.hint.operation': 'If blank, it is worked out from your permits.',
   'pt.hint.monthlyEligibleEur':
     'Net monthly amount after the applicable deductions.',
@@ -687,6 +729,7 @@ export const ptFormEn: Record<keyof typeof ptFormZh, string> = {
   'pt.field.emancipation': 'Legally emancipated before adulthood (emancipação)',
   'pt.field.emancipationFrom': 'Date the emancipação took effect',
   'pt.field.statelessRecognized': 'Formally recognised as stateless',
+  'pt.field.statelessRecognitionBasis': 'Basis of the recognition',
   'pt.field.officialPortugueseCountryNational':
     'National of a country where Portuguese is an official language',
   'pt.field.bornInOfficialPortugueseCountry':
@@ -797,6 +840,18 @@ export const ptFormEn: Record<keyof typeof ptFormZh, string> = {
     'Outcome of the investor’s first ARI application',
   'pt.field.sponsorAriValid': 'Investor’s current ARI permit valid',
   'pt.field.relationshipContinues': 'Family relationship continues',
+  'pt.field.filedBeforeFamilyRule':
+    'Renewal filed before Lei 61/2025 came into force',
+  'pt.field.familyNotAttributable':
+    'AIMA accepted a cause not attributable to the family',
+  'pt.field.familyHousing':
+    'Own or rented housing that meets the family reunification standard',
+  'pt.field.familyMeasures':
+    'Integration measures (Portuguese, constitutional principles and values, compulsory schooling for minors)',
+  'pt.field.familyKnowledgeAccepted':
+    'Knowledge of Portuguese and constitutional principles and values accepted',
+  'pt.field.familyMeansWithoutSupport':
+    'Means suffice without counting social support',
   'pt.field.familyEvidenceAccepted': 'Eligibility for reunification accepted',
   'pt.field.familyApplicationChannel': 'Filing channel',
   'pt.field.entry': 'How you entered',
@@ -853,6 +908,7 @@ export const ptFormEn: Record<keyof typeof ptFormZh, string> = {
   'pt.field.filedOn': 'Date the renewal was filed',
   'pt.field.lateSubmissionAccepted': 'Late filing accepted',
   'pt.field.receiptIssuedOn': 'Renewal receipt issued on',
+  'pt.field.paymentProofIssuedOn': 'AIMA renewal payment proof issued on',
   'pt.field.receiptExtendedThrough': 'Receipt formally extended until',
   'pt.field.releasedOn': 'Date released from prison',
   'pt.field.purpose': 'Original permit purpose',
@@ -1112,7 +1168,19 @@ export const ptFormEn: Record<keyof typeof ptFormZh, string> = {
   'pt.option.purpose.entrepreneur': 'Entrepreneur',
   'pt.option.purpose.labour-integration': 'Labour integration',
   'pt.option.purpose.blue-card': 'EU Blue Card',
+  'pt.option.purpose.family-reunification': 'Family reunification',
   'pt.option.purpose.other': 'Other',
+  'pt.option.statelessRecognitionBasis.lei-47-2026':
+    'Recognised under the Lei 47/2026 procedure (minister’s decision or AIMA’s board by delegation)',
+  'pt.option.statelessRecognitionBasis.other':
+    'Otherwise (abroad, UNHCR or similar)',
+  'pt.option.familyHousing.meets': 'Meets it',
+  'pt.option.familyHousing.not-met': 'Does not meet it',
+  'pt.option.familyHousing.unclear': 'Cannot tell',
+  'pt.option.familyMeasures.completed': 'Completed',
+  'pt.option.familyMeasures.exempted':
+    'Exempted on humanitarian grounds (art. 101(5), measures only)',
+  'pt.option.familyMeasures.not-completed': 'Not completed',
   'pt.option.contumacia.none': 'None',
   'pt.option.contumacia.lifted': 'Lifted',
   'pt.option.contumacia.active': 'Still in effect',

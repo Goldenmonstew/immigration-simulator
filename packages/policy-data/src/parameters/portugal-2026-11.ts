@@ -264,6 +264,12 @@ export const portugalFull2026_11 = {
       nationality,
       'Lei 37/81 art. 6(3), (12), p3',
     ),
+    // Lei 47/2026: AIMA recognises stateless status from this date.
+    statelessProcedureFrom: input(
+      '2026-09-01',
+      'SRC-545',
+      'Lei 47/2026 arts. 3–4, 13, 21, pp1, 5, 7',
+    ),
     cipleFee: input(
       95,
       'SRC-482',
@@ -332,6 +338,28 @@ export const portugalFull2026_11 = {
       'Lei 23/2007 art. 80(1)(b), p67',
     ),
     renewalReceiptDays: input(60, foreigners, 'Lei 23/2007 art. 78(7), p67'),
+    // DL 85-B/2025: permits that ended in this range were accepted until
+    // acceptedUntil; afterwards with an AIMA renewal payment proof valid for
+    // proofDays from issue. In force from the given date.
+    expiredPermitRenewal: input(
+      {
+        from: '2025-07-01',
+        expiredFrom: '2020-02-22',
+        expiredUntil: '2025-06-30',
+        acceptedUntil: '2025-10-15',
+        proofDays: 180,
+      },
+      'SRC-546',
+      'DL 85-B/2025 arts. 2(1)–(2), 3, p2',
+    ),
+    // Lei 61/2025: renewal procedures for family reunification started from
+    // this date need the art. 101 integration conditions.
+    familyRenewalIntegrationFrom: input(
+      '2025-10-23',
+      foreigners,
+      'Lei 61/2025 art. 2 (Lei 23/2007 art. 101(1), (3)–(5)), p5; arts. 8–9, p9',
+      'https://files.diariodarepublica.pt/1s/2025/10/20400/0000900017.pdf',
+    ),
     renewalReleaseDays: input(30, foreigners, 'Lei 23/2007 art. 79(2), p67'),
     renewalPrisonYears: input(1, foreigners, 'Lei 23/2007 art. 78(2)(d), p66'),
     ariPunishableYears: input(
