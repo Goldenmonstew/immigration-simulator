@@ -211,6 +211,11 @@ export const caCountry: GameCountry<CaKinds> = {
             </div>
           )}
         </dl>
+        {/* The bar's "ready to apply" reads this assessment: only the fees,
+            paid with the application, are left (review133-3). */}
+        {caGame.progress(state)[id].outcome === 'READY' && (
+          <p>{t('ca.game.feesOnFiling')}</p>
+        )}
       </>
     );
   },

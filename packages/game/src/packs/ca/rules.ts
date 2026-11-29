@@ -485,8 +485,19 @@ function progress(state: CaState): Progress<CaColumn, CaOutcome> {
     };
   };
   // A met citizenship route is not yet citizenship: say which step it is at.
-  // Ready also when it can be filed today, as the office's button offers.
+  // Ready when the assessment the details show is met, or lacks only the
+  // fees, which are paid with the application (CA-R17; review133-3).
   const cit = entry('cit');
+  const shown = pathwayOf(
+    shownAssessment(state),
+    columnPathway(state.timeline, 'cit'),
+  );
+  const feesOnly =
+    shown?.status === 'UNKNOWN' &&
+    shown.checks.every(
+      (check) =>
+        check.advisory || check.status === 'MET' || check.id === 'CA-R17',
+    );
   const applied = state.flags.includes('cit-applied');
   // An application that has finally failed no longer fills the bar.
   const failed =
@@ -498,9 +509,7 @@ function progress(state: CaState): Progress<CaColumn, CaOutcome> {
         // as every test chance used (review133-1).
         applied && !failed
         ? 'FILED'
-        : !failed &&
-            (cit.outcome === 'MET' ||
-              (state.timeline.goals[0] !== 'CA-AIP' && readyToFile(state)))
+        : !failed && (cit.outcome === 'MET' || feesOnly)
           ? 'READY'
           : undefined;
   return {

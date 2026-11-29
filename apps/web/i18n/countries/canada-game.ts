@@ -14,6 +14,8 @@ export const caGameZh = {
   'ca.game.citReady': '可递交入籍申请',
   'ca.game.citFiled': '已递交，等待后续步骤',
   'ca.game.citizen': '已宣誓入籍',
+  'ca.game.feesOnFiling':
+    '除入籍费用外都已满足：费用在递交申请时一并缴纳，评估里这一项在递交前显示待确认。',
   'ca.game.entry': '玩一局 · 枫港生活',
   'ca.game.entryDesc':
     '在哈利法克斯港边的像素小镇上班、钓鲭鱼、溜冰、赶百家宴，看看日常选择怎样影响永久居民和入籍的时间线。',
@@ -65,6 +67,8 @@ export const caGameEn: Record<keyof typeof caGameZh, string> = {
   'ca.game.citReady': 'Ready to apply',
   'ca.game.citFiled': 'Applied: next steps to come',
   'ca.game.citizen': 'Citizen after the oath',
+  'ca.game.feesOnFiling':
+    'Everything is met but the fees, which are paid with the application; until then the assessment shows them as to be confirmed.',
   'ca.game.entry': 'Play a round · Life in Maple Harbour',
   'ca.game.entryDesc':
     'Work, fish for mackerel, skate and join the potluck in a pixel-art corner of Halifax harbour, and see how everyday choices shape your PR and citizenship timeline.',

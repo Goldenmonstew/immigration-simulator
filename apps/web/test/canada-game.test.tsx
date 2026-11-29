@@ -539,3 +539,17 @@ test('on the day the last test fails, the bar and its details give the same resu
   caShell.gameStorage('citizen', state);
   check(caShell.previewGameSave('citizen').state!);
 });
+
+test('a citizenship bar ready to apply has details that say why (review133-3)', () => {
+  const opening = settleAll(ca.newGame('citizen', 5, 'zh-CN'));
+  const state = jump(opening, '2027-09-01', '2027-09-14');
+  // The bar and its details read the same assessment: met but for the fees,
+  // which are paid with the application.
+  expect(ca.progress(state).cit.outcome).toBe('READY');
+  const detail = pathway(state, ca.columnPathway(state.timeline, 'cit'));
+  expect(detail.status).toBe('UNKNOWN');
+  const html = render(
+    <>{caCountry.progressDetail(state, 'cit', (key) => t(key))}</>,
+  );
+  expect(html).toContain(t('ca.game.feesOnFiling'));
+});

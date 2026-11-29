@@ -261,8 +261,29 @@ test('citizenship: sign when the days are in, pass the test, then take the oath'
   expect(ca.readyToFile(state)).toBe(true);
   const office = visit(state, 'visa', 600);
   expect(ids(office, 'visa')).toEqual(['apply-citizenship']);
-  // Met but not yet applied for: ready to apply, not citizenship.
+  // The assessment the bar and its details both show lacks only the fees,
+  // paid when applying: ready to apply, not citizenship (review133-3).
+  const fees = ca.pathwayOf(ca.shownAssessment(state), 'CA-CITIZENSHIP')!;
+  expect(fees.status).toBe('UNKNOWN');
+  expect(
+    fees.checks
+      .filter((check) => !check.advisory && check.status !== 'MET')
+      .map(({ id }) => id),
+  ).toEqual(['CA-R17']);
   expect(ca.progress(state).cit).toEqual({ outcome: 'READY', percent: 100 });
+  // A quarter earlier the days were not in yet: the bar shows the assessment.
+  const early = jump(opening, '2027-06-01', '2027-06-15');
+  expect(
+    ca
+      .pathwayOf(ca.shownAssessment(early), 'CA-CITIZENSHIP')!
+      .checks.some(
+        (check) =>
+          !check.advisory && check.status !== 'MET' && check.id !== 'CA-R17',
+      ),
+  ).toBe(true);
+  expect(ca.progress(early).cit.outcome).toBe(
+    ca.pathwayOf(ca.shownAssessment(early), 'CA-CITIZENSHIP')!.status,
+  );
   const signed = settle(ca.doActivity(office, 'apply-citizenship'));
   const fee = values.citAdultProcessingFee.value + values.citRightFee.value;
   expect(signed.stats.money).toBe(office.stats.money - fee);
