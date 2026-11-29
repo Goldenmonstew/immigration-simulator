@@ -62,6 +62,7 @@ export function createGame<
     home = 'home',
     fishingPlace = 'pond',
     fishingSpot = { zhCN: '池塘', en: 'the pond' },
+    harvestSpot = { zhCN: '菜地', en: 'the garden plot' },
     allotmentPlace = 'allotment',
   } = pack;
   const b = { ...defaultBalance, ...pack.balance };
@@ -916,8 +917,8 @@ export function createGame<
     const pursuits: Text[] = [];
     if (harvests)
       pursuits.push({
-        zhCN: `菜地收成 ${harvests} 次`,
-        en: `${harvests} harvest${harvests === 1 ? '' : 's'} from the garden plot`,
+        zhCN: `${harvestSpot.zhCN}收成 ${harvests} 次`,
+        en: `${harvests} harvest${harvests === 1 ? '' : 's'} from ${harvestSpot.en}`,
       });
     if (casts)
       pursuits.push({

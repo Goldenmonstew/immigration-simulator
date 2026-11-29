@@ -38,6 +38,7 @@ export const caGameContent: GameContentPack<
   places: caPlaces,
   actions: caActions,
   fishingSpot: { zhCN: '钓鱼码头', en: 'the fishing wharf' },
+  harvestSpot: { zhCN: '社区菜园', en: 'the community garden' },
   informationAction: { id: 'assessment', place: 'council' },
   npcs: caNpcs,
   events: caEvents,

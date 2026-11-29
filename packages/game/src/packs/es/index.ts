@@ -67,6 +67,7 @@ export const esGameContent: GameContentPack<
   catchItem: hooks.catchItem,
   ledgerText: hooks.ledgerText,
   fishingSpot: { zhCN: '防波堤', en: 'the breakwater' },
+  harvestSpot: { zhCN: '街区菜园', en: 'the neighbourhood allotments' },
 };
 
 export const {
