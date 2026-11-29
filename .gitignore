@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.next/
+out/
+coverage/
+.DS_Store
+.env*
+*.tsbuildinfo
+next-env.d.ts
+*.log
+.turbo/
+.worktrees/
+.claude/launch.json
+apps/e2e/test-results/
+apps/e2e/playwright-report/
+policy-sources

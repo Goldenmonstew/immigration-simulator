@@ -1,0 +1,699 @@
+// URLs transcribed from docs/SOURCES.md, including UK advice and background sources.
+export const ukSourceUrls: Record<string, string> = {
+  'SRC-001':
+    'https://assets.publishing.service.gov.uk/media/6ae90b0e5b14ba0182a272a4/A_Fairer_Pathway_to_Settlement_-_Government_response_to_the_consultation.pdf',
+  'SRC-002':
+    'https://hansard.parliament.uk/Commons/2026-11-02/debates/09F388D2-539E-4B0A-ABE2-D3195B14AF0E/ImmigrationEarnedSettlement',
+  'SRC-003':
+    'https://hansard.parliament.uk/Lords/2026-11-02/debates/5D3D04DB-0971-4B22-B841-6414AAFAA8C9/ImmigrationEarnedSettlement',
+  'SRC-004':
+    'https://www.gov.uk/guidance/immigration-rules/immigration-rules-appendix-skilled-worker',
+  'SRC-005':
+    'https://www.gov.uk/guidance/immigration-rules/immigration-rules-appendix-long-residence',
+  'SRC-006':
+    'https://www.gov.uk/government/publications/public-funds--2/public-funds',
+  'SRC-007':
+    'https://www.gov.uk/government/publications/statement-of-changes-to-the-immigration-rules-hc-1619-5-march-2026',
+  'SRC-008':
+    'https://www.gov.uk/guidance/immigration-rules/immigration-rules-appendix-continuous-residence',
+  'SRC-009':
+    'https://www.gov.uk/government/publications/iaa-adviser-registration-explained/iaa-adviser-registration-explained',
+  'SRC-010': 'https://content-api.publishing.service.gov.uk/',
+  'SRC-011': 'https://www.legislation.gov.uk/new',
+  'SRC-012':
+    'https://www.gov.uk/government/publications/restoring-control-over-the-immigration-system-white-paper',
+  'SRC-013': 'https://www.gov.uk/government/consultations/earned-settlement',
+  'SRC-014':
+    'https://www.gov.uk/guidance/immigration-rules/immigration-rules-appendix-english-language',
+  'SRC-015':
+    'https://www.gov.uk/guidance/immigration-rules/immigration-rules-appendix-kol-uk',
+  'SRC-016':
+    'https://www.gov.uk/government/organisations/immigration-advice-authority/about',
+  'SRC-017':
+    'https://www.gov.uk/guidance/immigration-rules/immigration-rules-appendix-skilled-occupations',
+  'SRC-018':
+    'https://www.gov.uk/guidance/immigration-rules/immigration-rules-appendix-children',
+  'SRC-019':
+    'https://www.gov.uk/guidance/immigration-rules/immigration-rules-appendix-immigration-salary-list',
+  'SRC-020':
+    'https://www.gov.uk/guidance/immigration-rules/immigration-rules-appendix-hong-kong-british-national-overseas',
+  'SRC-021':
+    'https://www.gov.uk/guidance/immigration-rules/immigration-rules-appendix-global-talent',
+  'SRC-022':
+    'https://www.gov.uk/guidance/immigration-rules/immigration-rules-appendix-settlement-family-life',
+  'SRC-023':
+    'https://www.gov.uk/guidance/immigration-rules/immigration-rules-appendix-settlement-protection',
+  'SRC-024':
+    'https://www.gov.uk/guidance/immigration-rules/immigration-rules-appendix-fm-family-members',
+  'SRC-025':
+    'https://www.gov.uk/guidance/immigration-rules/immigration-rules-appendix-koll',
+  'SRC-026':
+    'https://www.gov.uk/guidance/immigration-rules/immigration-rules-appendix-uk-ancestry',
+  'SRC-027':
+    'https://www.gov.uk/guidance/immigration-rules/immigration-rules-appendix-innovator-founder',
+  'SRC-028':
+    'https://www.gov.uk/guidance/immigration-rules/immigration-rules-appendix-private-life',
+  'SRC-029':
+    'https://www.gov.uk/guidance/immigration-rules/immigration-rules-part-8-family-members',
+  'SRC-030': 'https://www.gov.uk/skilled-worker-visa/how-much-it-costs',
+  'SRC-031':
+    'https://www.gov.uk/government/publications/visa-regulations-revised-table/home-office-immigration-and-nationality-fees-8-october-2026',
+  'SRC-032':
+    'https://www.gov.uk/government/publications/budget-2026-document/budget-2026-html',
+  'SRC-033':
+    'https://questions-statements.parliament.uk/written-questions/detail/2026-11-02/40064',
+  'SRC-034':
+    'https://www.gov.uk/guidance/immigration-rules/immigration-rules-appendix-graduate',
+  'SRC-035':
+    'https://www.gov.uk/guidance/immigration-rules/immigration-rules-appendix-high-potential-individual',
+  'SRC-036':
+    'https://www.gov.uk/government/publications/high-potential-individual-visa-global-universities-list/high-potential-individual-visa-global-universities-list-2026',
+  'SRC-037':
+    'https://questions-statements.parliament.uk/written-questions/detail/2026-11-02/39721',
+  'SRC-038':
+    'https://questions-statements.parliament.uk/written-questions/detail/2026-11-03/40262',
+  'SRC-039':
+    'https://questions-statements.parliament.uk/written-questions/detail/2026-11-10/41453',
+  'SRC-040': 'https://committees.parliament.uk/oralevidence/18236/html',
+  'SRC-041':
+    'https://committees.parliament.uk/publications/55734/standard/pdf/',
+  'SRC-042': 'https://www.gov.uk/evisa/travel-with-evisa',
+  'SRC-043': 'https://www.gov.uk/eta',
+  'SRC-044':
+    'https://www.gov.uk/healthcare-immigration-application/how-much-pay',
+  'SRC-045': 'https://www.gov.uk/life-in-the-uk-test',
+  'SRC-046':
+    'https://www.gov.uk/government/publications/income-tax-treatment-of-immigration-skills-charge-and-certificate-of-sponsorship-fees/income-tax-immigration-skills-charge-and-certificate-of-sponsorship-fees',
+  'SRC-047':
+    'https://hansard.parliament.uk/Commons/2026-11-03/debates/31AB917B-C6F4-41D2-B256-BAB5D978DA92/BudgetResolutions',
+  'SRC-048':
+    'https://www.gov.uk/government/publications/statement-of-changes-to-the-immigration-rules-hc-584-3-september-2026/statement-of-changes-to-the-immigration-rules-hc-584-3-september-2026-accessible',
+  'SRC-049':
+    'https://publications.parliament.uk/pa/bills/cbill/59-02/0173/260173.pdf',
+  'SRC-050':
+    'https://www.gov.uk/government/publications/skilled-worker-visa-caseworker-guidance/skilled-worker-caseworker-guidance-accessible',
+  'SRC-051':
+    'https://www.gov.uk/guidance/immigration-rules/immigration-rules-appendix-student',
+  'SRC-052':
+    'https://www.gov.uk/government/publications/student-route-caseworker-guidance/student-and-child-student',
+  'SRC-053':
+    'https://www.gov.uk/guidance/immigration-rules/immigration-rules-appendix-fm-se-family-members-specified-evidence',
+  'SRC-054':
+    'https://assets.publishing.service.gov.uk/media/6911ee0de9348ac8fb54f484/Appendix%2BFM%2Band%2BAdult%2BDependent%2BRelative%2BAdequate%2Bmaintenance%2Band%2Baccommodation.pdf',
+  'SRC-055': 'https://www.legislation.gov.uk/ukpga/1971/77/section/3C',
+  'SRC-056':
+    'https://www.gov.uk/government/publications/workers-and-temporary-workers-guidance-for-sponsors-part-2-sponsor-a-worker/workers-and-temporary-workers-guidance-for-sponsors-part-2-sponsor-a-worker-accessible--2',
+  'SRC-057':
+    'https://www.gov.uk/government/publications/continuous-residence-caseworker-guidance/continuous-residence-guidance-accessible-version',
+  'SRC-058':
+    'https://questions-statements.parliament.uk/written-questions/detail/2026-11-02/40091',
+  'SRC-059':
+    'https://www.gov.uk/government/publications/immigration-status-and-enforcement-action-caseworker-guidance/cancellation-and-curtailment-of-permission-accessible',
+  'SRC-060':
+    'https://www.gov.uk/government/publications/statement-of-changes-to-the-immigration-rules-hc-590-14-march-2024/statement-of-changes-to-the-immigration-rules-hc-590-14-march-2024-accessible-version',
+};
+
+export const sourceUrls: Record<string, string> = {
+  ...ukSourceUrls,
+  'SRC-061':
+    'https://www.legislation.gov.au/C2007A00020/2026-06-04/2026-06-04/text',
+  'SRC-062':
+    'https://www.legislation.gov.au/F1996B03551/2026-11-03/2026-11-03/text',
+  'SRC-063':
+    'https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/skilled-regional-191/regional-provisional',
+  'SRC-064':
+    'https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/employer-nomination-scheme-186/temporary-residence-transition-stream',
+  'SRC-065':
+    'https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/partner-onshore/permanent-801',
+  'SRC-066':
+    'https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/resident-return-visa-155-157',
+  'SRC-067':
+    'https://immi.homeaffairs.gov.au/citizenship/become-a-citizen/permanent-resident',
+  'SRC-068':
+    'https://www.homeaffairs.gov.au/foi/files/2025/fa-250801434-document-released.PDF',
+  'SRC-069':
+    'https://www.legislation.gov.au/C1958A00062/2026-10-08/2026-10-08/text',
+  'SRC-070': 'https://www.legislation.govt.nz/act/public/1977/61/en/latest/',
+  'SRC-071': 'https://www.legislation.govt.nz/act/public/2009/51/en/latest/',
+  'SRC-072': 'https://www.immigration.govt.nz/opsmanual/30505.htm',
+  'SRC-073':
+    'https://www.govt.nz/browse/passports-citizenship-and-identity/nz-citizenship/requirements-for-nz-citizenship/presence-requirements/',
+  'SRC-074': 'https://laws-lois.justice.gc.ca/eng/acts/c-29/section-5.html',
+  'SRC-075': 'https://laws-lois.justice.gc.ca/eng/acts/i-2.5/section-28.html',
+  'SRC-076':
+    'https://www.canada.ca/en/immigration-refugees-citizenship/services/canadian-citizenship/become-canadian-citizen/eligibility.html',
+  'SRC-077':
+    'https://www.canada.ca/en/immigration-refugees-citizenship/corporate/publications-manuals/operational-bulletins-manuals/canadian-citizenship/grant/residence/calculate-physical-presence.html',
+  'SRC-078':
+    'https://www.canada.ca/en/immigration-refugees-citizenship/corporate/publications-manuals/operational-bulletins-manuals/permanent-residence/card/permanent-resident-determination.html',
+  'SRC-079': 'https://uscode.house.gov/us/usc/t8/s1427/',
+  'SRC-080':
+    'https://www.ecfr.gov/api/versioner/v1/full/2026-11-19/title-8.xml?part=316',
+  'SRC-081': 'https://www.uscis.gov/policy-manual/volume-12-part-d-chapter-3',
+  'SRC-082':
+    'https://www.uscis.gov/forms/when-to-file-your-petition-to-remove-conditions',
+  'SRC-083': 'https://www.boe.es/buscar/act.php?id=BOE-A-2024-24099',
+  'SRC-084': 'https://www.boe.es/buscar/act.php?id=BOE-A-1889-4763',
+  'SRC-085':
+    'https://administracion.gob.es/pag_Home/Tu-espacio-europeo/derechos-obligaciones/ciudadanos/residencia/obtencion-nacionalidad',
+  'SRC-086':
+    'https://ia37rg02wpsa01.blob.core.windows.net/fek/01/2023/20230100081.pdf',
+  'SRC-087':
+    'https://ia37rg02wpsa01.blob.core.windows.net/fek/01/2026/20260100090.pdf',
+  'SRC-088':
+    'https://ia37rg02wpsa01.blob.core.windows.net/fek/01/2010/20100100049.pdf',
+  'SRC-089':
+    'https://www.ypes.gr/wp-content/uploads/2026/02/Proypotheseis20260130.pdf',
+  'SRC-090':
+    'https://www.boe.es/buscar/pdf/2015/BOE-A-2015-10565-consolidado.pdf',
+  'SRC-091': 'https://revisedacts.lawreform.ie/eli/1956/act/26/revised/en/html',
+  'SRC-092':
+    'https://www.irishstatutebook.ie/eli/2023/act/18/section/8/enacted/en/html',
+  'SRC-093':
+    'https://www.irishstatutebook.ie/eli/2026/act/9/section/295/enacted/en/html',
+  'SRC-094': 'https://www.irishstatutebook.ie/eli/2005/act/23/enacted/en/pdf',
+  'SRC-095':
+    'https://www.irishimmigration.ie/how-to-become-an-irish-citizen-guide/',
+  'SRC-096':
+    'https://www.irishimmigration.ie/registering-your-immigration-permission/information-on-registering/immigration-permission-stamps/',
+  'SRC-097':
+    'https://www.irishimmigration.ie/my-situation-has-changed-since-i-arrived-in-ireland/without-condition-as-to-time/',
+  'SRC-098':
+    'https://assets.gov.ie/static/documents/cadca21c/General_Scheme_of_the_Irish_Nationality_and_Citizenship_Amendment_Bill_2026.pdf',
+  'SRC-120':
+    'https://files.diariodarepublica.pt/1s/2026/05/09500/0000200020.pdf',
+  'SRC-121':
+    'https://files.diariodarepublica.pt/1s/2024/03/04600/0000200019.pdf',
+  'SRC-122': 'https://www.tribunalconstitucional.pt/tc/acordaos/20251133.html',
+  'SRC-123':
+    'https://files.diariodarepublica.pt/1s/2022/08/16400/0000200137.pdf',
+  'SRC-124':
+    'https://files.diariodarepublica.pt/1s/2015/09/17101/0000200038.pdf',
+  'SRC-125':
+    'https://www.pgdlisboa.pt/leis/lei_print_articulado.php?nid=940&tabela=leis',
+  'SRC-126':
+    'https://aima.gov.pt/pt/viver/autorizacao-de-residencia-para-investimento-art-90-o-a',
+  'SRC-127':
+    'https://justica.gov.pt/Noticias/Lei-da-Nacionalidade-novas-regras-entram-em-vigor-a-19-de-maio',
+  'SRC-470':
+    'https://files.diariodarepublica.pt/1s/2022/03/05500/0000200059.pdf',
+  'SRC-471':
+    'https://files.diariodarepublica.pt/1s/2024/01/01200/0000600050.pdf',
+  'SRC-472':
+    'https://files.diariodarepublica.pt/1s/2022/09/19000/0002800097.pdf',
+  'SRC-473':
+    'https://files.diariodarepublica.pt/gratuitos/1s/2007/12/23800.pdf',
+  'SRC-474':
+    'https://files.diariodarepublica.pt/1s/2025/12/24900/0001400016.pdf',
+  'SRC-475': 'https://aima.gov.pt/pt/temas-transversais/meios-de-subsistencia',
+  'SRC-476':
+    'https://aima.gov.pt/media/pages/documents/dc677d0005-1772305205/tabela-de-taxas-e-demais-encargos-a-cobrar-pelos-procedimentos-administrativos.pdf',
+  'SRC-477':
+    'https://aima.gov.pt/media/pages/documents/fa233e86c7-1750429842/portaria-307.pdf',
+  'SRC-478': 'https://files.diariodarepublica.pt/1s/2006/08/15300/57175724.pdf',
+  'SRC-479':
+    'https://files.diariodarepublica.pt/1s/2024/01/01500/0001300017.pdf',
+  'SRC-480':
+    'https://files.diariodarepublica.pt/gratuitos/1s/2020/08/15100.pdf',
+  'SRC-481':
+    'https://aima.gov.pt/pt/a-aima/perguntas-frequentes-faqs/autorizacao-de-residencia-para-investimento-ari',
+  'SRC-482': 'https://caple.letras.ulisboa.pt/exame/2/ciple',
+  'SRC-483':
+    'https://justica.gov.pt/Como-obter-nacionalidade-portuguesa/E-casado-ou-vive-em-uniao-de-facto-com-um-portugues-ha-mais-de-3-anos',
+  'SRC-484':
+    'https://aima.gov.pt/pt/nacionais-ue-e-familiares/nacionais-ue/certificado-de-residencia-permanente-para-nacionais-ue',
+  'SRC-485':
+    'https://files.diariodarepublica.pt/gratuitos/1s/2023/06/10700.pdf',
+  'SRC-486':
+    'https://files.diariodarepublica.pt/1s/2024/06/10601/0000200003.pdf',
+  'SRC-487':
+    'https://files.diariodarepublica.pt/1s/2025/04/06400/0000300012.pdf',
+  'SRC-488':
+    'https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/legislacao/diplomas_legislativos/Documents/Decreto_Lei_209_2012.pdf',
+  'SRC-489':
+    'https://files.diariodarepublica.pt/2s/2014/10/205000000/2681226813.pdf',
+  'SRC-490':
+    'https://files.diariodarepublica.pt/1s/2017/07/13400/0373103734.pdf',
+  'SRC-491':
+    'https://files.diariodarepublica.pt/1s/2023/08/16900/0000700024.pdf',
+  'SRC-492':
+    'https://files.diariodarepublica.pt/1s/2026/11/22400/0000200050.pdf',
+  'SRC-493':
+    'https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=CELEX:62013CJ0244',
+  'SRC-494': 'https://eur-lex.europa.eu/eli/C/2023/1392/oj/eng',
+  'SRC-495':
+    'https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=CELEX:62019CJ0032',
+  'SRC-110': 'https://laws.e-gov.go.jp/law/326CO0000000319',
+  'SRC-111': 'https://laws.e-gov.go.jp/law/325AC0000000147',
+  'SRC-112': 'https://laws.e-gov.go.jp/law/129AC0000000089',
+  'SRC-113':
+    'https://www.moj.go.jp/isa/applications/resources/nyukan_nyukan50.html',
+  'SRC-114': 'https://www.moj.go.jp/isa/10_00279.html',
+  'SRC-115':
+    'https://public-comment.e-gov.go.jp/pcm/1040?CLASSNAME=PCM1040&id=315000140&Mode=1',
+  'SRC-116':
+    'https://www.moj.go.jp/isa/immigration/procedures/sainyukoku_00002.html',
+  'SRC-117': 'https://www.moj.go.jp/MINJI/minji78.html',
+  'SRC-118': 'https://www.moj.go.jp/hisho/kouhou/hisho08_00706.html',
+  'SRC-119': 'https://www.moj.go.jp/isa/applications/procedures/16-4.html',
+  'SRC-100':
+    'https://www.gesetze-im-internet.de/aufenthg_2004/BJNR195010004.html',
+  'SRC-101': 'https://www.gesetze-im-internet.de/stag/BJNR005830913.html',
+  'SRC-102': 'https://www.gesetze-im-internet.de/bgb/__187.html',
+  'SRC-103': 'https://www.gesetze-im-internet.de/asylvfg_1992/__55.html',
+  'SRC-104': 'https://dserver.bundestag.de/btd/21/005/2100537.pdf',
+  'SRC-105': 'https://dserver.bundestag.de/btd/20/090/2009044.pdf',
+  'SRC-106':
+    'https://www.bmi.bund.de/SharedDocs/downloads/DE/veroeffentlichungen/themen/verfassung/staatsangehoerigkeit/2505_anwendungshinweise-staatsangehoerigkeit.pdf?__blob=publicationFile&v=6',
+  'SRC-107':
+    'https://www.bmi.bund.de/SharedDocs/downloads/DE/veroeffentlichungen/themen/migration/anwendungshinweise-fachkraefteeinwanderungsgesetz.pdf?__blob=publicationFile&v=5',
+  'SRC-108':
+    'https://www.verwaltungsvorschriften-im-internet.de/pdf/BMI-MI3-20091026-SF-A001.pdf',
+  'SRC-109':
+    'https://www.bamf.de/DE/Themen/MigrationAufenthalt/ZuwandererDrittstaaten/Migrathek/Niederlassen/niederlassen-node.html',
+  'SRC-440': 'https://laws.e-gov.go.jp/law/356M50000010054',
+  'SRC-441':
+    'https://laws.e-gov.go.jp/api/2/law_data/326CO0000000319_20270401_506AC0000000060?response_format=xml&law_full_text_format=xml',
+  'SRC-442': 'https://laws.e-gov.go.jp/law/403AC0000000071',
+  'SRC-443': 'https://laws.e-gov.go.jp/law/410CO0000000178',
+  'SRC-444': 'https://www.moj.go.jp/isa/01_00644.html',
+  'SRC-445': 'https://www.moj.go.jp/ONLINE/NATIONALITY/6-2.html',
+  'SRC-446': 'https://laws.e-gov.go.jp/law/359M50000010039',
+  'SRC-447': 'https://laws.e-gov.go.jp/law/322AC0000000224',
+  'SRC-448': 'https://laws.e-gov.go.jp/law/426M60000010037',
+  'SRC-449': 'https://laws.e-gov.go.jp/law/505M60000010025',
+  'SRC-450': 'https://www.moj.go.jp/isa/content/001436512.pdf',
+  'SRC-451': 'https://www.moj.go.jp/isa/applications/procedures/16-10.html',
+  'SRC-452': 'https://laws.e-gov.go.jp/law/402M50000010016',
+  'SRC-453':
+    'https://www.moj.go.jp/isa/applications/resources/nyukan_nyukan36.html',
+  'SRC-454': 'https://laws.e-gov.go.jp/law/322AC0000000026',
+  'SRC-455': 'https://www.moj.go.jp/isa/content/001351658.pdf',
+  'SRC-456': 'https://www.moj.go.jp/isa/support/portal/guidebook_all.html',
+  'SRC-457': 'https://www.moj.go.jp/isa/tokutei.html',
+  'SRC-458': 'https://www.moj.go.jp/isa/policies/bill/nyukan_hourei_h02.html',
+  'SRC-459': 'https://houmukyoku.moj.go.jp/tokyo/page000001_00891.html',
+  'SRC-460':
+    'https://www.japaneselawtranslation.go.jp/ja/laws/download/4713/14/s25Aa001470504je16.0_r4A102.pdf',
+  'SRC-461': 'https://www.moj.go.jp/isa/immigration/procedures/16-5.html',
+  'SRC-462': 'https://laws.e-gov.go.jp/law/327CO0000000074',
+  'SRC-410': 'https://www.gesetze-im-internet.de/aufenthv/BJNR294510004.html',
+  'SRC-411': 'https://www.gesetze-im-internet.de/einbtestv/BJNR164900008.html',
+  'SRC-412': 'https://www.gesetze-im-internet.de/intv/BJNR337000004.html',
+  'SRC-413': 'https://www.gesetze-im-internet.de/bmg/BJNR108410013.html',
+  'SRC-414': 'https://service.berlin.de/dienstleistung/318998/',
+  'SRC-415': 'https://service.berlin.de/dienstleistung/354205/',
+  'SRC-416': 'https://service.berlin.de/dienstleistung/352770/',
+  'SRC-417': 'https://service.berlin.de/dienstleistung/326564/',
+  'SRC-418': 'https://service.berlin.de/dienstleistung/324863/',
+  'SRC-419': 'https://service.berlin.de/dienstleistung/121864/',
+  'SRC-420':
+    'https://www.bundesanzeiger.de/pub/publication/REViP4bN6jVdpGxPaiQ/content/REViP4bN6jVdpGxPaiQ/BAnz%20AT%2018.12.2025%20B3.pdf?inline=',
+  'SRC-421':
+    'https://www.make-it-in-germany.com/de/ankommen-bleiben/dauerhaft-in-deutschland/niederlassungserlaubnis',
+  'SRC-422':
+    'https://www.gesetze-im-internet.de/freiz_gg_eu_2004/BJNR198600004.html',
+  'SRC-423': 'https://www.gesetze-im-internet.de/sgb_6/__35.html',
+  'SRC-424': 'https://www.gesetze-im-internet.de/bzrg/__46.html',
+  'SRC-425':
+    'https://www.gesetze-im-internet.de/svbezgrv_2026/BJNR1160A0025.html',
+  'SRC-426':
+    'https://www.bmas.de/DE/Arbeit/Grundsicherung-fuer-Arbeitsuchende/Leistungen-und-Bedarfe-in-der-Grundsicherung-fuer-Arbeitsuchende/leistungen-und-bedarfe-in-der-grundsicherung-fuer-arbeitsuchende-art.html',
+  'SRC-427': 'https://service.berlin.de/dienstleistung/327012/',
+  'SRC-428': 'https://service.berlin.de/dienstleistung/326554/',
+  'SRC-429': 'https://service.berlin.de/dienstleistung/324281/',
+  'SRC-430': 'https://service.berlin.de/dienstleistung/326558/',
+  'SRC-431': 'https://service.berlin.de/dienstleistung/326556/',
+  'SRC-432':
+    'https://www.bamf.de/SharedDocs/Anlagen/DE/Integration/Integrationskurse/Lehrkraefte/konzeption-fuer-die-zusatzqualifizierung-von-lehrkraeften-neu-pdf.pdf?__blob=publicationFile&v=6',
+  'SRC-433': 'https://www.gesetze-im-internet.de/pauswgebv/__1.html',
+  'SRC-434':
+    'https://www.bgbl.de/xaver/bgbl/start.xav?start=%2F%2F%2A%5B%40attr_id%3D%27I_2017_47_inhaltsverz%27%5D',
+  'SRC-435': 'https://www.bverwg.de/160811U1C12.10.0',
+  'SRC-436': 'https://www.gesetze-im-internet.de/sgb_6/__159.html',
+  'SRC-437':
+    'https://publications.europa.eu/resource/cellar/9d5fe9f4-69bd-11f1-ae88-01aa75ed71a1.0005.02/DOC_1',
+  'SRC-438':
+    'https://www.recht.bund.de/bgbl/1/2026/111/regelungstext.pdf?__blob=publicationFile',
+  'SRC-439':
+    'https://www.recht.bund.de/bgbl/1/2023/217/regelungstext.pdf?__blob=publicationFile',
+  'SRC-200':
+    'https://www.legislation.gov.au/F1996B03551/2026-11-12/2026-11-12/text',
+  'SRC-201':
+    'https://www.legislation.gov.au/F2019L01400/2019-10-31/2019-10-31/text/original/epub/OEBPS/document_1/document_1.html',
+  'SRC-202':
+    'https://www.legislation.gov.au/F2022L00231/2022-03-02/2022-03-02/text/original/epub/OEBPS/document_1/document_1.html',
+  'SRC-203':
+    'https://www.legislation.gov.au/F2019L01404/2024-12-07/2024-12-07/text/original/epub/OEBPS/document_1/document_1.html',
+  'SRC-204':
+    'https://www.legislation.gov.au/F2018L01092/2024-12-07/2024-12-07/text/original/epub/OEBPS/document_1/document_1.html',
+  'SRC-205':
+    'https://www.legislation.gov.au/F2025L00904/2025-08-06/2025-08-06/text/original/epub/OEBPS/document_1/document_1.html',
+  'SRC-206':
+    'https://www.legislation.gov.au/F2025L00905/2025-08-06/2025-08-06/text/original/epub/OEBPS/document_1/document_1.html',
+  'SRC-207':
+    'https://www.legislation.gov.au/F2019L00278/2026-03-28/2026-03-28/text/original/epub/OEBPS/document_1/document_1.html',
+  'SRC-208':
+    'https://www.legislation.gov.au/F2024L01618/2026-03-28/2026-03-28/text/original/epub/OEBPS/document_1/document_1.html',
+  'SRC-209':
+    'https://www.legislation.gov.au/F2016L01916/2026-07-01/2026-07-01/text/original/epub/OEBPS/document_1/document_1.html',
+  'SRC-210':
+    'https://www.legislation.gov.au/F2018L00284/2026-07-01/2026-07-01/text/original/epub/OEBPS/document_1/document_1.html',
+  'SRC-211':
+    'https://www.legislation.gov.au/C1958A00062/2026-10-08/2026-10-08/text/original/epub/OEBPS/document_2/document_2.html',
+  'SRC-212':
+    'https://www.legislation.gov.au/F2009L02356/2026-11-01/2026-11-01/text/original/epub/OEBPS/document_1/document_1.html',
+  'SRC-213':
+    'https://www.legislation.gov.au/C2004A00101/2026-11-04/2026-11-04/text/original/epub/OEBPS/document_1/document_1.html',
+  'SRC-214':
+    'https://immi.homeaffairs.gov.au/visas/employing-and-sponsoring-someone/sponsoring-workers/nominating-a-position/salary-requirements',
+  'SRC-215':
+    'https://immi.homeaffairs.gov.au/citizenship/test-and-interview/learn-about-citizenship-interview-and-test',
+  'SRC-216':
+    'https://immi.homeaffairs.gov.au/entering-and-leaving-australia/new-zealand-citizens/pathway-to-permanent-resident-and-citizenship',
+  'SRC-217': 'https://immi.homeaffairs.gov.au/form-listing/forms/1298i.pdf',
+  'SRC-218':
+    'https://immi.homeaffairs.gov.au/help-support/meeting-our-requirements/health/protecting-health-care-and-community-services',
+  'SRC-219':
+    'https://immi.homeaffairs.gov.au/help-support/meeting-our-requirements/health/health-waiver',
+  'SRC-220':
+    'https://immi.homeaffairs.gov.au/help-support/meeting-our-requirements/character',
+  'SRC-221':
+    'https://immi.homeaffairs.gov.au/visas/getting-a-visa/fees-and-charges/current-visa-pricing',
+  'SRC-225':
+    'https://immi.homeaffairs.gov.au/visas/working-in-australia/skills-assessment',
+  'SRC-226':
+    'https://immi.homeaffairs.gov.au/help-support/meeting-our-requirements/english-language/competent-english',
+  'SRC-229':
+    'https://ielts.org/take-a-test/your-results/ielts-scoring-in-detail',
+  'SRC-320': 'https://www.boe.es/buscar/act.php?id=BOE-A-2000-544',
+  'SRC-321': 'https://www.boe.es/eli/es/rd/2015/11/06/1004/con',
+  'SRC-322': 'https://www.boe.es/eli/es/o/2016/09/30/jus1625/con',
+  'SRC-323':
+    'https://www.mjusticia.gob.es/es/ciudadania/nacionalidad/informacion-nacionalidad',
+  'SRC-324':
+    'https://www.inclusion.gob.es/web/migraciones/w/50.-autorizacion-de-residencia-de-larga-duracion-ue',
+  'SRC-325': 'https://www.boe.es/buscar/act.php?id=BOE-A-2025-12056',
+  'SRC-326': 'https://www.boe.es/buscar/act.php?id=BOE-A-2022-22128',
+  'SRC-327': 'https://www.boe.es/buscar/act.php?id=BOE-A-2007-4184',
+  'SRC-328':
+    'https://www.inclusion.gob.es/web/migraciones/w/63.-tarjeta-de-residencia-permanente-de-familiar-de-ciudadano-de-la-union-europea',
+  'SRC-329': 'https://www.boe.es/eli/es/o/2012/07/09/pre1490',
+  'SRC-330': 'https://www.boe.es/doue/2004/229/L00035-00048.pdf',
+  'SRC-331':
+    'https://eur-lex.europa.eu/legal-content/ES/TXT/HTML/?uri=CELEX:02003L0109-20110520',
+  'SRC-332': 'https://www.boe.es/buscar/act.php?id=BOE-A-2013-10074',
+  'SRC-333':
+    'https://www.inclusion.gob.es/web/migraciones/w/51.-residencia-de-larga-duracion-en-espana-del-residente-de-larga-duracion-ue-en-otro-eemm-de-la-ue-duplicar-0-1',
+  'SRC-334': 'https://www.boe.es/buscar/act.php?id=BOE-A-2015-7851',
+  'SRC-335':
+    'https://bruselas.cervantes.es/es/examenes_espanol/ccse/ccse.htm?cadena_busqueda=2026',
+  'SRC-336':
+    'https://examenes.cervantes.es/sites/default/files/ic-tabla-precios-dele-2026.pdf',
+  'SRC-337': 'https://www.boe.es/buscar/act.php?id=BOE-A-2021-21007',
+  'SRC-338': 'https://www.boe.es/diario_boe/txt.php?id=BOE-A-2024-24099',
+  'SRC-339':
+    'https://www.poderjudicial.es/cgpj/es/Poder-Judicial/Audiencia-Nacional/Jurisprudencia/Actualidad-Jurisprudencial/ci.AN-C-A--Estima-el-recurso-contra-resolucion-de-la-DGRN---que-acuerda-conceder-la-nacionalidad-espanola-por-residencia--Anula-la-misma-por-su-disconformidad-a-Derecho--La-permanencia-en-Espana-amparada-en-la-tarjeta-de-estudiante-o-en-autorizacion-de-estancia-para-cursar-estudios-no-puede-considerarse-que-reuna-las-notas-exigidas-de-residencia-legal--continuada-e-inmediatamente-anterior-a-la-peticion-previsto-en-el-art--22-3-del-CC-para-la-adquisicion-de-la-nacionalidad-.formato3',
+  'SRC-340': 'https://www.boe.es/buscar/act.php?id=BOE-A-2026-3815',
+  'SRC-341': 'https://www.boe.es/buscar/act.php?id=BOE-A-2006-7899',
+  'SRC-342': 'https://www.boe.es/buscar/doc.php?id=BOE-A-2024-18114',
+  'SRC-343': 'https://www.boe.es/buscar/act.php?id=BOE-A-2011-12628',
+  'SRC-344':
+    'https://www.seg-social.es/wps/portal/wss/internet/Trabajadores/PrestacionesPensionesTrabajadores/10963/28393/28396/28472?changeLanguage=es',
+  'SRC-345':
+    'https://www.inclusion.gob.es/web/migraciones/w/51.-residencia-de-larga-duracion-en-espana-del-residente-de-larga-duracion-ue-en-otro-eemm-de-la-ue',
+  'SRC-346': 'https://www.boe.es/buscar/doc.php?id=BOE-A-2022-4916',
+  'SRC-347': 'https://www.boe.es/buscar/act.php?id=BOE-A-2011-8222',
+  'SRC-348':
+    'https://curia.europa.eu/jcms/upload/docs/application/pdf/2022-01/cp220010es.pdf',
+  'SRC-349': 'https://www.boe.es/buscar/act.php?id=BOE-A-2004-12010',
+  'SRC-260': 'https://laws-lois.justice.gc.ca/eng/XML/C-29.xml',
+  'SRC-261': 'https://laws-lois.justice.gc.ca/eng/XML/I-2.5.xml',
+  'SRC-262':
+    'https://www.canada.ca/en/immigration-refugees-citizenship/services/canadian-citizenship/adult-minor/who.html',
+  'SRC-263':
+    'https://www.canada.ca/en/immigration-refugees-citizenship/services/canadian-citizenship/become-canadian-citizen/eligibility/language-proof.html',
+  'SRC-264': 'https://ircc.canada.ca/english/information/fees/fees.asp',
+  'SRC-265':
+    'https://www.canada.ca/en/immigration-refugees-citizenship/services/permanent-residents/status.html',
+  'SRC-266':
+    'https://www.canada.ca/en/immigration-refugees-citizenship/services/admissibility-enforcement/inadmissibility/reasons.html',
+  'SRC-267':
+    'https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/who-can-apply/federal-skilled-workers.html',
+  'SRC-268':
+    'https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/documents/proof-funds.html',
+  'SRC-269':
+    'https://www.canada.ca/en/immigration-refugees-citizenship/corporate/mandate/policies-operational-instructions-agreements/ministerial-instructions/express-entry-application-management-system.html',
+  'SRC-270':
+    'https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/atlantic-immigration/how-to-immigrate/eligibility.html',
+  'SRC-271':
+    'https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/provincial-nominees.html',
+  'SRC-272': 'https://www.ontario.ca/laws/regulation/170422',
+  'SRC-273':
+    'https://www.quebec.ca/en/immigration/permanent/skilled-workers/skilled-worker-selection-program/requirements',
+  'SRC-274':
+    'https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/family-sponsorship/spouse-partner-children/eligibility.html',
+  'SRC-275':
+    'https://www.quebec.ca/en/immigration/permanent/sponsor-family-member/sponsoring-spouse-conjugal-partner',
+  'SRC-276':
+    'https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/rounds-invitations/category-based-selection.html',
+  'SRC-277': 'https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1110024101',
+  'SRC-278':
+    'https://www.publicationsduquebec.gouv.qc.ca/fileadmin/gazette/pdf_encrypte/lois_reglements/2026F/88289.pdf',
+  'SRC-279':
+    'https://www.ontario.ca/page/oinp-employer-guide?redirect_id=page%2Fontario-immigrant-nominee-program-oinp-employer-guide&redirect_year=2026?redirect_id=page%2Foinp-employer-job-offer-streams-employer-guide&redirect_year=2026',
+  'SRC-380': 'https://www.irishstatutebook.ie/eli/2011/si/569/made/en/print',
+  'SRC-381':
+    'https://www.irishimmigration.ie/how-to-become-a-citizen/become-an-irish-citizen-by-naturalisation/proofs-of-identity-and-residence/',
+  'SRC-382':
+    'https://www.irishimmigration.ie/how-to-become-a-citizen/become-an-irish-citizen-by-naturalisation/citizenship-applicants-guide-to-an-garda-siochana-national-vetting-bureau-e-vetting/',
+  'SRC-383': 'https://revisedacts.lawreform.ie/eli/2004/act/1/revised/en/html',
+  'SRC-384':
+    'https://www.irishimmigration.ie/registering-your-immigration-permission/how-to-renew-your-current-permission/renewing-your-registration-permission-if-you-live-in-the-republic-of-ireland/',
+  'SRC-385':
+    'https://www.irishimmigration.ie/coming-to-join-family-in-ireland/policy-document-archive/',
+  'SRC-386':
+    'https://www.irishimmigration.ie/coming-to-join-family-in-ireland/financial-thresholds/',
+  'SRC-387':
+    'https://www.irishimmigration.ie/wp-content/uploads/2026/06/Family-Reunification-Policy-12-June-2026.pdf',
+  'SRC-388':
+    'https://www.irishimmigration.ie/my-situation-has-changed-since-i-arrived-in-ireland/spouse-civil-partner-of-irish-national-scheme/',
+  'SRC-389':
+    'https://www.irishimmigration.ie/coming-to-join-family-in-ireland/joining-an-eea-or-swiss-national/eu-treaty-rights/',
+  'SRC-390': 'https://www.irishstatutebook.ie/eli/2015/si/548/made/en/print',
+  'SRC-391':
+    'https://www.irishimmigration.ie/wp-content/uploads/2026/09/Explanatory-leaflet-for-Form-EUTR3-updated-August-2026.pdf',
+  'SRC-392': 'https://www.irishstatutebook.ie/eli/2020/si/728/made/en/print',
+  'SRC-393': 'https://www.irishstatutebook.ie/eli/2024/act/17/enacted/en/print',
+  'SRC-394':
+    'https://enterprise.gov.ie/en/what-we-do/workplace-and-skills/employment-permits/permit-types/critical-skills-employment-permit/',
+  'SRC-395':
+    'https://home-affairs.ec.europa.eu/system/files/2022-06/20221_directive_2003109ec_duration_of_absence_and_loss_of_the_long-term_resident_status%20%281%29.pdf',
+  'SRC-397':
+    'https://enterprise.gov.ie/en/what-we-do/workplace-and-skills/employment-permits/latest-updates/',
+  'SRC-398':
+    'https://www.irishimmigration.ie/my-situation-has-changed-since-i-arrived-in-ireland/long-term-residency/',
+  'SRC-399':
+    'https://www.irishimmigration.ie/my-situation-has-changed-since-i-arrived-in-ireland/immigration-guidelines-for-victims-of-domestic-abuse/',
+  'SRC-400':
+    'https://www.irishimmigration.ie/apply-for-irish-citizenship-by-irish-descent-or-irish-associations/',
+  'SRC-401': 'https://www.irishstatutebook.ie/eli/1985/act/2/enacted/en/print',
+  'SRC-402': 'https://revisedacts.lawreform.ie/eli/1966/act/21/revised/en/html',
+  'SRC-404':
+    'https://enterprise.gov.ie/en/publications/publication-files/employment-permits-minimum-annual-remuneration-outcome-of-the-roadmap-review-2025.pdf',
+  'SRC-405':
+    'https://www.irishimmigration.ie/registering-your-immigration-permission/how-to-register-your-immigration-permission-for-the-first-time/registration-requirements-for-minors/',
+  'SRC-406':
+    'https://www.irishimmigration.ie/preclearance-and-entry-visas-fees/',
+  'SRC-407': 'https://www.irishstatutebook.ie/eli/isbc/2024_17.html',
+  'SRC-408':
+    'https://www.irishstatutebook.ie/eli/2026/act/9/enacted/en/print.html',
+  'SRC-409':
+    'https://www.irishimmigration.ie/my-situation-has-changed-since-i-arrived-in-ireland/family-dependents/',
+  'SRC-230': 'https://www.immigration.govt.nz/opsmanual/43640.htm',
+  'SRC-231':
+    'https://www.dia.govt.nz/diawebsite.nsf/Files/Citizenship-2026/$file/Citizenship-Guidance-Document-October-2026.pdf',
+  'SRC-232':
+    'https://www.govt.nz/browse/passports-citizenship-and-identity/nz-citizenship/requirements-for-nz-citizenship/',
+  'SRC-233':
+    'https://www.regulation.govt.nz/assets/RIS-Documents/cris2-mbie-ifalr-jun24-v2.pdf',
+  'SRC-234':
+    'https://www.govt.nz/browse/passports-citizenship-and-identity/nz-citizenship/citizenship-fees/',
+  'SRC-235': 'https://www.immigration.govt.nz/opsmanual/77806.htm',
+  'SRC-236': 'https://www.immigration.govt.nz/opsmanual/77811.htm',
+  'SRC-237': 'https://www.immigration.govt.nz/opsmanual/77204.htm',
+  'SRC-238': 'https://www.immigration.govt.nz/opsmanual/78790.htm',
+  'SRC-239': 'https://www.immigration.govt.nz/opsmanual/46506.htm',
+  'SRC-240': 'https://www.immigration.govt.nz/opsmanual/35057.htm',
+  'SRC-241': 'https://www.immigration.govt.nz/opsmanual/77808.htm',
+  'SRC-242': 'https://www.immigration.govt.nz/opsmanual/46503.htm',
+  'SRC-243': 'https://www.immigration.govt.nz/opsmanual/73244.htm',
+  'SRC-244': 'https://www.immigration.govt.nz/opsmanual/78330.htm',
+  'SRC-245': 'https://www.immigration.govt.nz/opsmanual/88421.htm',
+  'SRC-246': 'https://www.immigration.govt.nz/opsmanual/42677.htm',
+  'SRC-247':
+    'https://www.ird.govt.nz/international-tax/individuals/tax-residency-status-for-individuals',
+  'SRC-248':
+    'https://www.regulation.govt.nz/assets/RIS-Documents/Supplementary-Analysis-Report-Enabling-investor-visa-holders-to-purchase-or-build-a-home-in-New-Zealand.pdf',
+  'SRC-249':
+    'https://www.immigration.govt.nz/assets/inz/documents/forms-and-guides/Fees-Guide-INZ-1028.pdf',
+  'SRC-250':
+    'https://www.linz.govt.nz/sites/default/files/doc/guidance-investor-visa-holders-long-form-march2026-v3.pdf',
+  'SRC-251': 'https://www.immigration.govt.nz/opsmanual/88409.htm',
+  'SRC-252': 'https://www.immigration.govt.nz/opsmanual/91747.htm',
+  'SRC-350':
+    'https://ia37rg02wpsa01.blob.core.windows.net/fek/01/2007/20070100135.pdf',
+  'SRC-351':
+    'https://ia37rg02wpsa01.blob.core.windows.net/fek/01/2014/20140100024.pdf',
+  'SRC-352':
+    'https://ia37rg02wpsa01.blob.core.windows.net/fek/02/2014/20140202962.pdf',
+  'SRC-353':
+    'https://ia37rg02wpsa01.blob.core.windows.net/fek/02/2021/20210201652.pdf',
+  'SRC-354':
+    'https://ia37rg02wpsa01.blob.core.windows.net/fek/02/2021/20210203967.pdf',
+  'SRC-355':
+    'https://ia37rg02wpsa01.blob.core.windows.net/fek/02/2021/20210205125.pdf',
+  'SRC-356':
+    'https://ia37rg02wpsa01.blob.core.windows.net/fek/02/2024/20240201807.pdf',
+  'SRC-357':
+    'https://ia37rg02wpsa01.blob.core.windows.net/fek/02/2024/20240201974.pdf',
+  'SRC-358':
+    'https://ia37rg02wpsa01.blob.core.windows.net/fek/02/2024/20240202626.pdf',
+  'SRC-359':
+    'https://ia37rg02wpsa01.blob.core.windows.net/fek/02/2024/20240205223.pdf',
+  'SRC-360':
+    'https://ia37rg02wpsa01.blob.core.windows.net/fek/02/2026/20260202319.pdf',
+  'SRC-361':
+    'https://ia37rg02wpsa01.blob.core.windows.net/fek/02/2025/20250201476.pdf',
+  'SRC-362':
+    'https://ia37rg02wpsa01.blob.core.windows.net/fek/01/2025/20250100152.pdf',
+  'SRC-363':
+    'https://ia37rg02wpsa01.blob.core.windows.net/fek/02/2026/20260201759.pdf',
+  'SRC-364':
+    'https://home-affairs.ec.europa.eu/policies/migration-and-asylum/eu-immigration-portal/eu-blue-card/eu-blue-card-greece_en',
+  'SRC-365':
+    'https://mitos.gov.gr/index.php/%CE%94%CE%94:%CE%94%CE%B9%CE%BF%CF%81%CE%B3%CE%AC%CE%BD%CF%89%CF%83%CE%B7_%CE%B5%CE%BE%CE%B5%CF%84%CE%AC%CF%83%CE%B5%CF%89%CE%BD_%CE%B5%CE%BB%CE%BB%CE%B7%CE%BD%CE%BF%CE%BC%CE%AC%CE%B8%CE%B5%CE%B9%CE%B1%CF%82_%CE%B3%CE%B9%CE%B1_%CF%80%CE%BF%CE%BB%CE%AF%CF%84%CE%B5%CF%82_%CF%84%CF%81%CE%AF%CF%84%CF%89%CE%BD_%CF%87%CF%89%CF%81%CF%8E%CE%BD,_%CF%80%CF%81%CE%BF%CE%BA%CE%B5%CE%B9%CE%BC%CE%AD%CE%BD%CE%BF%CF%85_%CE%BD%CE%B1_%CF%85%CF%80%CE%B1%CF%87%CE%B8%CE%BF%CF%8D%CE%BD_%CF%83%CF%84%CE%BF_%CE%BA%CE%B1%CE%B8%CE%B5%CF%83%CF%84%CF%8E%CF%82_%CF%84%CE%BF%CF%85_%CE%B5%CF%80%CE%AF_%CE%BC%CE%B1%CE%BA%CF%81%CF%8C%CE%BD_%CE%B4%CE%B9%CE%B1%CE%BC%CE%AD%CE%BD%CE%BF%CE%BD%CF%84%CE%BF%CF%82',
+  'SRC-366':
+    'https://mitos.gov.gr/index.php/%CE%94%CE%94:%CE%86%CE%B4%CE%B5%CE%B9%CE%B1_%CE%B4%CE%B9%CE%B1%CE%BC%CE%BF%CE%BD%CE%AE%CF%82_%CF%85%CF%88%CE%B7%CE%BB%CE%AE%CF%82_%CE%B5%CE%B9%CE%B4%CE%AF%CE%BA%CE%B5%CF%85%CF%83%CE%B7%CF%82_(%C2%AB%CE%95.1%C2%BB)_%CE%BA%CE%B1%CF%84%CF%8C%CF%80%CE%B9%CE%BD_%CE%AD%CE%B3%CE%BA%CF%81%CE%B9%CF%83%CE%B7%CF%82_%CE%B1%CE%B9%CF%84%CE%AE%CE%BC%CE%B1%CF%84%CE%BF%CF%82_%CF%84%CE%BF%CF%85_%CE%B5%CF%81%CE%B3%CE%BF%CE%B4%CF%8C%CF%84%CE%B7_%E2%80%93_%CE%91%CF%81%CF%87%CE%B9%CE%BA%CE%AE_%CF%87%CE%BF%CF%81%CE%AE%CE%B3%CE%B7%CF%83%CE%B7',
+  'SRC-367':
+    'https://mitos.gov.gr/index.php/%CE%94%CE%94:%CE%86%CE%B4%CE%B5%CE%B9%CE%B1_%CE%B4%CE%B9%CE%B1%CE%BC%CE%BF%CE%BD%CE%AE%CF%82_%CE%BA%CE%B1%CF%84%CF%8C%CF%80%CE%B9%CE%BD_%CE%AD%CE%B3%CE%BA%CF%81%CE%B9%CF%83%CE%B7%CF%82_%CE%BC%CE%B5%CF%84%CE%AC%CE%BA%CE%BB%CE%B7%CF%83%CE%B7%CF%82_%CE%B3%CE%B9%CE%B1_%CE%B5%CE%BE%CE%B1%CF%81%CF%84%CE%B7%CE%BC%CE%AD%CE%BD%CE%B7_%CE%B5%CF%81%CE%B3%CE%B1%CF%83%CE%AF%CE%B1_%E2%80%93_%CE%91%CF%81%CF%87%CE%B9%CE%BA%CE%AE_%CF%87%CE%BF%CF%81%CE%AE%CE%B3%CE%B7%CF%83%CE%B7_(%C2%AB%CE%95.4%C2%BB)',
+  'SRC-368':
+    'https://mitos.gov.gr/index.php/ΔΔ:Μόνιμη_άδεια_διαμονής_επενδυτή_(αλλαγή_χρήσης)_–_Αρχική_χορήγηση',
+  'SRC-369':
+    'https://mitos.gov.gr/index.php/%CE%94%CE%94:%CE%95%CE%BE%CE%B5%CF%84%CE%AC%CF%83%CE%B5%CE%B9%CF%82_%CE%B1%CF%80%CF%8C%CE%BA%CF%84%CE%B7%CF%83%CE%B7%CF%82_%CE%A0%CE%B9%CF%83%CF%84%CE%BF%CF%80%CE%BF%CE%B9%CE%B7%CF%84%CE%B9%CE%BA%CE%BF%CF%8D_%CE%95%CF%80%CE%AC%CF%81%CE%BA%CE%B5%CE%B9%CE%B1%CF%82_%CE%93%CE%BD%CF%8E%CF%83%CE%B5%CF%89%CE%BD_%CE%B3%CE%B9%CE%B1_%CE%A0%CE%BF%CE%BB%CE%B9%CF%84%CE%BF%CE%B3%CF%81%CE%AC%CF%86%CE%B7%CF%83%CE%B7',
+  'SRC-370':
+    'https://ia37rg02wpsa01.blob.core.windows.net/fek/01/2024/20240100207.pdf',
+  'SRC-371':
+    'https://migration.gov.gr/wp-content/uploads/2024/10/9%CE%95%CE%B3%CE%BA%CF%8D%CE%BA%CE%BB%CE%B9%CE%BF%CF%82-Golden-24.9.2024-FINAL.pdf',
+  'SRC-372':
+    'https://www.ypes.gr/wp-content/uploads/2026/09/eggr52779-20260924.pdf',
+  'SRC-373':
+    'https://www.hellenicparliament.gr/UserFiles/67715b2c-ec81-4f0c-ad6a-476a34d732bd/12574231.pdf',
+  'SRC-374':
+    'https://mitos.gov.gr/index.php/ΔΔ:Άδεια_διαμονής_κατόπιν_έγκρισης_μετάκλησης_για_εξαρτημένη_εργασία_–_Ανανέωση_(«Ε.4»)',
+  'SRC-375': 'https://api.et.gr/apiFEK/2/2025/6014/pdf',
+  'SRC-376':
+    'https://en.mitos.gov.gr/index.php/%CE%94%CE%94%3AResidence_permit_for_family_members_of_a_highly_qualified_residence_permit_holder_%28%E2%80%98E.1%E2%80%99%29_%E2%80%93_Initial_granting',
+  'SRC-377':
+    'https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=OJ:C_202301392',
+  'SRC-378': 'https://api.et.gr/apiFEK/1/2021/81/pdf',
+  'SRC-379': 'https://api.et.gr/apiFEK/1/1983/25/pdf',
+  'SRC-290': 'https://uscode.house.gov/us/usc/t8/s1445/',
+  'SRC-291': 'https://uscode.house.gov/us/usc/t8/s1423/',
+  'SRC-292': 'https://www.uscis.gov/policy-manual/volume-12-part-e-chapter-2',
+  'SRC-293': 'https://www.uscis.gov/policy-manual/volume-12-part-f-chapter-2',
+  'SRC-294': 'https://uscode.house.gov/us/usc/t8/s1424/',
+  'SRC-295': 'https://www.sss.gov/register/who-needs-to-register/',
+  'SRC-296': 'https://uscode.house.gov/us/usc/t8/s1448/',
+  'SRC-297':
+    'https://www.uscis.gov/sites/default/files/document/forms/i-751instr.pdf',
+  'SRC-298': 'https://www.uscis.gov/policy-manual/volume-6-part-g-chapter-7',
+  'SRC-299': 'https://uscode.house.gov/us/usc/t8/s1304/',
+  'SRC-300':
+    'https://www.ecfr.gov/api/versioner/v1/full/2026-11-19/title-8.xml?part=223',
+  'SRC-301': 'https://uscode.house.gov/us/usc/t8/s1227/',
+  'SRC-302': 'https://uscode.house.gov/us/usc/t8/s1151/',
+  'SRC-303': 'https://uscode.house.gov/us/usc/t8/s1183a/',
+  'SRC-304':
+    'https://www.federalregister.gov/documents/full_text/text/2026/01/15/2026-00755.txt',
+  'SRC-305':
+    'https://www.ecfr.gov/api/versioner/v1/full/2026-11-19/title-20.xml?part=656',
+  'SRC-306': 'https://www.uscis.gov/policy-manual/volume-6-part-f-chapter-2',
+  'SRC-307': 'https://www.uscis.gov/policy-manual/volume-6-part-g-chapter-2',
+  'SRC-308':
+    'https://www.federalregister.gov/documents/full_text/html/2025/09/24/2025-18602.html',
+  'SRC-309': 'https://uscode.house.gov/us/usc/t8/s1255/',
+  'SRC-310':
+    'https://www.uscis.gov/sites/default/files/document/policy-alerts/05.21.2026_Discretionary_Adjudication_of_Adjustment_of_Status_Applications_PM-602-0199.pdf',
+  'SRC-311': 'https://uscode.house.gov/us/usc/t8/s1182/',
+  'SRC-312':
+    'https://www.ecfr.gov/api/versioner/v1/full/2026-11-19/title-42.xml?part=34',
+  'SRC-313':
+    'https://www.federalregister.gov/documents/full_text/html/2026/07/20/2026-14539.html',
+  'SRC-314': 'https://uscode.house.gov/us/usc/t8/s1159/',
+  'SRC-315': 'https://uscode.house.gov/us/usc/t8/s1439/',
+  'SRC-316':
+    'https://www.uscis.gov/sites/default/files/document/forms/g-1055.pdf',
+  'SRC-317':
+    'https://www.ecfr.gov/api/versioner/v1/full/2026-11-19/title-22.xml?section=22.1',
+  'SRC-318':
+    'https://www.federalregister.gov/documents/full_text/text/2026/09/30/2026-20016.txt',
+  'SRC-319':
+    'https://www.federalregister.gov/documents/full_text/html/2026/04/29/2026-08333.html',
+  'SRC-500':
+    'https://www.moha.gov.my/utama/images/akta-pekeliling-garispanduan/bhg-pendaftaran-negara-pertubuhan/akta/0.0_Perlembagaan-Persekutuan-Cetakan-Semula-2020-1.pdf',
+  'SRC-501':
+    'https://lom.agc.gov.my/ilims/upload/portal/akta/outputaktap/2759695_BI/A1752%20Constitution%20(Amendment)%20Act%202025.pdf',
+  'SRC-502': 'https://lom.agc.gov.my/federal-constitution.php?language=BI',
+  'SRC-503':
+    'https://lom.agc.gov.my/ilims/upload/portal/akta/LOM/EN/Act%20155.pdf',
+  'SRC-504':
+    'https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/1725704/PUA56.pdf',
+  'SRC-505':
+    'https://drive.google.com/uc?export=download&id=1gAWRFlcz4HoZzOMDFaQHPftgx7rVjoSQ',
+  'SRC-506':
+    'https://www.imi.gov.my/wp-content/uploads/2026/11/GARIS-PANDUAN-REP.pdf',
+  'SRC-507': 'https://www.imi.gov.my/index.php/en/main-services/permit/',
+  'SRC-508':
+    'https://www.imi.gov.my/index.php/en/main-services/pass/residence-pass/',
+  'SRC-509':
+    'https://www.imi.gov.my/index.php/en/main-services/pass/visitor-pass/social-visit-pass/long-term-social-visit-pass/',
+  'SRC-510':
+    'https://www.imi.gov.my/index.php/en/main-services/visa/security-bond-bank-guarantee-rates/',
+  'SRC-511':
+    'https://www.moha.gov.my/utama/images/akta-pekeliling-garispanduan/bhg-imigresen/borang/SENARAI_DOKUMEN_DIPERLUKAN_BAGI_PERMOHONAN_RAYUAN_PERMIT_MASUK.pdf',
+  'SRC-512':
+    'https://www.jpn.gov.my/en/services/citizenship/application-for-citizenship-status-under-article-19-of-the-federal-constitution-aged-21-years-or-above/',
+  'SRC-513':
+    'https://www.jpn.gov.my/en/services/citizenship/application-for-citizenship-status-under-article-151-of-the-federal-constitution-wife-of-a-citizen/',
+  'SRC-514':
+    'https://www.jpn.gov.my/en/services/citizenship/application-for-citizenship-status-under-article-152-of-the-federal-constitution-child-of-a-citizen-under-the-age-of-21/',
+  'SRC-515': 'https://www.jpn.gov.my/en/faq/citizenship/',
+  'SRC-516':
+    'https://www.eaic.gov.my/phocadownloadpap/KENYATAAN%20MEDIA%20EAIC%20100726.pdf',
+  'SRC-517':
+    'https://www.motac.gov.my/wp-content/uploads/2025/12/Syarat-%E2%80%93-Syarat-Kelayakan-Baharu-Penyertaan-Program-MM2H.pdf',
+  'SRC-518':
+    'https://www.motac.gov.my/wp-content/uploads/2025/12/Syarat-%E2%80%93-Syarat-Khas-Peserta-Program-MM2H-Di-Bawah-Zon-Ekonomi-Khas-Zon-Kewangan-Khas.pdf',
+  'SRC-519':
+    'https://www.motac.gov.my/wp-content/uploads/2025/12/Senarai-Semak-Permohonan-MM2H.pdf',
+  'SRC-520':
+    'https://www.motac.gov.my/wp-content/uploads/2025/12/Guide-Malaysia-My-Second-Home.pdf',
+  'SRC-521':
+    'https://www.motac.gov.my/wp-content/uploads/2025/12/Insights-on-The-Categories.pdf',
+  'SRC-522':
+    'https://www.motac.gov.my/wp-content/uploads/2025/12/Pengumuman-Terkini-Program-MM2H.pdf',
+  'SRC-523':
+    'https://www.motac.gov.my/wp-content/uploads/2025/12/Pengumuman-Terkini-Sistem-MM2H.pdf',
+  'SRC-524': 'https://www.mm2h.gov.my/category/overview',
+  'SRC-525':
+    'https://www.talentcorp.com.my/our-initiatives/for-professionals/rpt/',
+  'SRC-526':
+    'https://www.talentcorp.com.my/our-initiatives/for-professionals/rep/',
+  'SRC-527':
+    'https://esd.imi.gov.my/portal/pdf/Revised_Expatriate_Salary_Policy.pdf',
+  'SRC-528':
+    'https://mdec.my/api/media/file/DE-Rantau_Pass_FAQ_Version-11_%2029102026.pdf',
+  'SRC-540':
+    'https://esd.imi.gov.my/portal/pdf/Revised_Expatriate_Salary_Policy_FAQ.pdf',
+};

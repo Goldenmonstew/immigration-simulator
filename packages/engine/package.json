@@ -1,0 +1,17 @@
+{
+  "name": "@uk-immigration/engine",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "test": "vitest run --testTimeout=60000",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "export:wording": "EXPORT_WORDING=1 vitest run test/export-wording.test.ts"
+  },
+  "dependencies": {
+    "@uk-immigration/policy-data": "workspace:*"
+  }
+}

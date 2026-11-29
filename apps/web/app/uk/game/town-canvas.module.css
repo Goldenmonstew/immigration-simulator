@@ -1,0 +1,121 @@
+.canvas {
+  position: relative;
+  width: 100%;
+  max-width: 960px;
+  height: max(160px, min(360px, calc(100dvh - 440px)));
+  margin: 0 auto;
+  overflow: hidden;
+  background: #a8c580;
+  touch-action: pan-y;
+}
+
+.canvas.interior {
+  height: max(208px, min(416px, calc(100dvh - 400px)));
+  background: #2a1f18;
+}
+
+.canvas.canvas:focus-visible {
+  outline: 2px solid #ffe082;
+  outline-offset: -2px;
+  box-shadow: none;
+}
+
+.canvas canvas {
+  display: block;
+  image-rendering: pixelated;
+}
+
+.textLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+.sceneText {
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  width: max-content;
+  max-width: calc(100% - 12px);
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  line-height: 1.4;
+  white-space: pre-wrap;
+  text-align: center;
+  border-radius: 4px;
+  padding: 2px 7px;
+}
+
+.label,
+.homeLabel {
+  background: rgb(43 33 24 / 88%);
+  border: 1px solid #c89b54;
+  color: #fff8e7;
+}
+
+.label {
+  padding: 1px 5px;
+  border-color: #8d7557;
+}
+
+.label[data-highlighted='true'] {
+  border-color: #c89b54;
+  background: #493826;
+}
+
+.label[data-nearby='true'],
+.homeLabel[data-nearby='true'] {
+  font-size: 14px;
+  font-weight: 700;
+  z-index: 1;
+  border-color: #ffe082;
+  box-shadow: 0 0 0 2px #ffe082;
+}
+
+.badge {
+  color: #fff;
+  background: #9e3d35;
+}
+.badge::before {
+  content: '';
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  margin-right: 4px;
+  vertical-align: -3px;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M3 5h18v14H3z M3 5l9 7 9-7'/%3E%3C/svg%3E")
+    no-repeat center / contain;
+}
+
+.feedback {
+  z-index: 2;
+  color: #fff9ce;
+  background: rgb(38 62 57 / 94%);
+  font-size: 14px;
+}
+
+.bubble {
+  color: #b83b2e;
+  background: #fff8df;
+  font-size: 16px;
+}
+
+@media (max-width: 760px) {
+  .canvas {
+    height: clamp(
+      240px,
+      calc(100dvh - 420px - env(safe-area-inset-bottom)),
+      360px
+    );
+  }
+  .canvas.interior {
+    height: auto;
+    aspect-ratio: 18 / 13;
+    max-height: 310px;
+  }
+}

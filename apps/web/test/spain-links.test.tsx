@@ -1,0 +1,314 @@
+import { renderToStaticMarkup } from 'react-dom/server';
+import { afterEach, expect, test, vi } from 'vitest';
+import { usePathname } from 'next/navigation';
+import { SiteShell } from '../components/site-shell';
+import { t } from '../i18n';
+import { LocaleContext } from '../i18n/locale';
+import { readPageResult } from '../lib/page-result';
+import { encodeDraft, linkedResultDraft } from '../lib/share';
+import type { SpainDraft } from '../lib/spain-draft';
+import { spainModule as es } from '../lib/spain-module';
+import { draftStorage } from '../lib/storage';
+import site from '../app/site.module.css';
+
+vi.mock('next/navigation', () => ({ usePathname: vi.fn() }));
+afterEach(() => {
+  vi.resetAllMocks();
+  vi.unstubAllGlobals();
+});
+
+function sharedDraft(): SpainDraft {
+  return {
+    ...es.createDraft(),
+    step: 3,
+    completed: true,
+    simulationDate: '2026-11-23',
+    targets: ['L'],
+    timeRecordsComplete: true,
+    permits: [{ from: '2017-01-01', study: false }],
+    trips: [],
+    residence: {
+      thirdCountryRegime: true,
+      entryRestrictionsClear: true,
+      noReturnCommitmentClear: true,
+      residentInSpain: true,
+      validIdentityDocument: true,
+      competentOfficeAndApplication: true,
+      criminalCertificateOriginOrResidence: true,
+      securityDecision: 'clear',
+      nationalAlternatives: [],
+      schooling: { children: [] },
+    },
+  };
+}
+
+test('opening a Spanish share link keeps the existing local draft', () => {
+  const storage = new Map<string, string>();
+  vi.stubGlobal('localStorage', {
+    getItem: (key: string) => storage.get(key) ?? null,
+    setItem: (key: string, json: string) => storage.set(key, json),
+  });
+  const local: SpainDraft = {
+    ...es.createDraft(),
+    simulationDate: '2026-10-01',
+    targets: ['N'],
+  };
+  draftStorage(es, local);
+  const page = readPageResult(es, 'zh-CN', encodeDraft(es, sharedDraft()));
+  expect(page.shared).toBe(true);
+  expect(page.draft?.simulationDate).toBe('2026-11-23');
+  expect(JSON.parse(storage.get('es-immigration-draft-v1')!)).toEqual(local);
+  expect(draftStorage(es).draft).toEqual(local);
+});
+
+test('result, edit and comparison links carry the Spanish scenario', () => {
+  const encoded = encodeDraft(es, sharedDraft());
+  const shared = linkedResultDraft(es, `#s=${encoded}`);
+  expect(shared?.draft?.simulationDate).toBe('2026-11-23');
+  expect(shared?.resultHash).toBe(`#s=${encoded}`);
+  const own = linkedResultDraft(es, `#draft=${encoded}`);
+  expect(own?.draft?.targets).toEqual(['L']);
+  expect(own?.resultHash).toBe('');
+});
+
+test.each(['zh-CN', 'en'] as const)(
+  'skipping to the main content keeps a Spanish scenario fragment in %s',
+  (locale) => {
+    for (const page of ['', 'simulate', 'result', 'whatif', 'policy']) {
+      vi.mocked(usePathname).mockReturnValue(`/spain${page && `/${page}`}`);
+      const html = renderToStaticMarkup(
+        <LocaleContext value={{ locale, setLocale: () => {} }}>
+          <SiteShell>
+            <main id="main">Content</main>
+          </SiteShell>
+        </LocaleContext>,
+      );
+      expect(html).toContain(`href="/#about">${t('site.about', locale)}</a>`);
+      expect(html).not.toContain('href="/uk/about"');
+      const scenario = ['simulate', 'result', 'whatif'].includes(page);
+      expect(html.includes(`<button type="button" class="${site.skip}">`)).toBe(
+        scenario,
+      );
+      expect(html.includes(`class="${site.skip}" href="#main"`)).toBe(
+        !scenario,
+      );
+    }
+  },
+);
+
+// recheck-82: a partial detailed U trip list must not hide simple-list trips.
+function partialTripDraft(): SpainDraft {
+  return {
+    ...es.createDraft(),
+    step: 6,
+    completed: true,
+    simulationDate: '2026-11-28',
+    targets: ['U'],
+    timeRecordsComplete: true,
+    trips: [
+      { departed: '2023-02-01', returned: '2023-10-01' },
+      { departed: '2025-05-01', returned: '2025-05-15' },
+    ],
+    freeMovement: {
+      person: 'eu-eea-swiss',
+      residenceFrom: '2020-01-01',
+      history: [{ from: '2020-01-01', basis: 'employment', documented: true }],
+      trips: [
+        { departed: '2025-05-01', returned: '2025-05-15', reason: 'ordinary' },
+      ],
+      noExecutedExpulsion: true,
+      noOfficialRestriction: true,
+    },
+  };
+}
+
+test('a partial U trip list keeps the earlier simple-list trip on the result page and share link', () => {
+  const storage = new Map<string, string>();
+  vi.stubGlobal('localStorage', {
+    getItem: (key: string) => storage.get(key) ?? null,
+    setItem: (key: string, json: string) => storage.set(key, json),
+  });
+  const draft = partialTripDraft();
+  const state = (
+    page: ReturnType<typeof readPageResult<SpainDraft, never>>,
+  ) => {
+    const p = page.result?.columns[0].pathways[0];
+    return [p?.status, p?.earliestDate];
+  };
+  const own = readPageResult(es, 'zh-CN', draft);
+  const shared = readPageResult(es, 'zh-CN', encodeDraft(es, draft));
+  expect(state(own)).toEqual(['UNKNOWN', undefined]);
+  expect(state(shared)).toEqual(state(own));
+  const confirmed: SpainDraft = {
+    ...draft,
+    freeMovement: {
+      ...draft.freeMovement,
+      trips: [
+        { departed: '2023-02-01', returned: '2023-10-01', reason: 'ordinary' },
+        ...draft.freeMovement.trips!,
+      ],
+    },
+  };
+  const confirmedOwn = readPageResult(es, 'zh-CN', confirmed);
+  expect(state(confirmedOwn)).toEqual(['FUTURE', '2028-10-01']);
+  expect(
+    state(readPageResult(es, 'zh-CN', encodeDraft(es, confirmed))),
+  ).toEqual(state(confirmedOwn));
+});
+
+test('legacy Spanish forms with malformed permit fields are not migrated', () => {
+  const legacy = {
+    simulationDate: '2026-11-21',
+    permits: [{ from: '2010-01-01', to: '', study: false }],
+    trips: [],
+    route: 'general',
+    marriedOn: '',
+  };
+  expect(es.decodeDraft(legacy)?.permits).toEqual([
+    { from: '2010-01-01', study: false },
+  ]);
+  for (const permit of [
+    { from: '2010-01-01', to: 123, study: false },
+    { from: '2010-01-01', study: 'true' },
+    { from: '2010-01-01', to: 'not-a-date' },
+  ]) {
+    const bad = { ...legacy, permits: [permit] };
+    expect(es.decodeDraft(bad)).toBeUndefined();
+    const encoded = btoa(JSON.stringify({ country: 'es', v: 1, draft: bad }))
+      .replaceAll('+', '-')
+      .replaceAll('/', '_')
+      .replace(/=+$/, '');
+    expect(readPageResult(es, 'zh-CN', encoded).result).toBeUndefined();
+  }
+  expect(
+    es.decodeDraft({ ...legacy, route: 'marriage', marriedOn: 'soon' }),
+  ).toBeUndefined();
+});
+
+test('a stored Spanish result draft with an unknown target is not assessed', () => {
+  const storage = new Map<string, string>();
+  vi.stubGlobal('localStorage', {
+    getItem: (key: string) => storage.get(key) ?? null,
+    setItem: (key: string, json: string) => storage.set(key, json),
+  });
+  const tampered = { ...sharedDraft(), targets: ['L', 'X'] };
+  storage.set('es-immigration-draft-v1', JSON.stringify(tampered));
+  const page = readPageResult(es, 'zh-CN');
+  expect(page.result).toBeUndefined();
+  expect(page.correction).toBe(t('es.result.finishQuestionnaire', 'zh-CN'));
+  expect(
+    readPageResult(es, 'zh-CN', tampered as unknown as SpainDraft).result,
+  ).toBeUndefined();
+});
+
+test('confirmed ordinary trips over the limit stay NOT_MET beside an unconfirmed short trip (review125-1)', () => {
+  const storage = new Map<string, string>();
+  vi.stubGlobal('localStorage', {
+    getItem: (key: string) => storage.get(key) ?? null,
+    setItem: (key: string, json: string) => storage.set(key, json),
+  });
+  const base = partialTripDraft();
+  const draft: SpainDraft = {
+    ...base,
+    trips: [{ departed: '2025-05-01', returned: '2025-05-15' }],
+    freeMovement: {
+      ...base.freeMovement,
+      residenceFrom: '2021-11-01',
+      history: [{ from: '2021-11-01', basis: 'employment', documented: true }],
+      trips: [
+        { departed: '2024-02-01', returned: '2024-06-01', reason: 'ordinary' },
+        { departed: '2024-06-15', returned: '2024-10-15', reason: 'ordinary' },
+      ],
+    },
+  };
+  draftStorage(es, draft);
+  for (const page of [
+    readPageResult(es, 'zh-CN'),
+    readPageResult(es, 'zh-CN', draft),
+    readPageResult(es, 'zh-CN', encodeDraft(es, draft)),
+  ]) {
+    const p = page.result?.columns[0].pathways[0];
+    expect(p?.checks.find((c) => c.id === 'ES-U04')?.status).toBe('NOT_MET');
+    expect(p?.status).toBe('NOT_MET');
+  }
+});
+
+test('an old criminal certificate answer of "no" reads back unanswered; "yes" is kept (review125-1)', () => {
+  const storage = new Map<string, string>();
+  vi.stubGlobal('localStorage', {
+    getItem: (key: string) => storage.get(key) ?? null,
+    setItem: (key: string, json: string) => storage.set(key, json),
+  });
+  const residence = { ...sharedDraft().residence };
+  delete residence.criminalCertificateOriginOrResidence;
+  const old = (answer: unknown) => ({
+    ...sharedDraft(),
+    residence: { ...residence, criminalCertificatesWhereRequired: answer },
+  });
+  const envelope = (draft: object) =>
+    btoa(JSON.stringify({ country: 'es', v: 1, draft }))
+      .replaceAll('+', '-')
+      .replaceAll('/', '_')
+      .replace(/=+$/, '');
+  for (const [answer, kept] of [
+    [false, undefined],
+    [null, undefined],
+    [true, true],
+  ] as const) {
+    storage.set('es-immigration-draft-v1', JSON.stringify(old(answer)));
+    const own = readPageResult(es, 'zh-CN');
+    const shared = readPageResult(es, 'zh-CN', envelope(old(answer)));
+    for (const page of [own, shared]) {
+      expect(page.draft?.residence).not.toHaveProperty(
+        'criminalCertificatesWhereRequired',
+      );
+      expect(page.draft?.residence.criminalCertificateOriginOrResidence).toBe(
+        kept,
+      );
+      const p = page.result?.columns[0].pathways[0];
+      const cert = p?.checks.find((c) => c.id === 'ES-L12-CERT');
+      expect([cert?.status, p?.status]).toEqual(
+        kept ? ['MET', 'MET'] : ['UNKNOWN', 'UNKNOWN'],
+      );
+    }
+  }
+});
+
+test('legacy forms reject null study and keep a valid marriage date behind a blank one (review125-1)', () => {
+  const legacy = {
+    simulationDate: '2026-11-21',
+    permits: [{ from: '2010-01-01', study: null }],
+    trips: [],
+    route: 'marriage',
+    marriedOn: '',
+    marriedToSpaniard: '2025-06-01',
+  };
+  expect(es.decodeDraft(legacy)).toBeUndefined();
+  expect(
+    es.decodeDraft({ ...legacy, permits: [{ from: '2010-01-01' }] })
+      ?.marriedToSpaniard,
+  ).toBe('2025-06-01');
+});
+
+test('a draft missing a section reads back the same from every entry and does not throw (review125-1)', () => {
+  const storage = new Map<string, string>();
+  vi.stubGlobal('localStorage', {
+    getItem: (key: string) => storage.get(key) ?? null,
+    setItem: (key: string, json: string) => storage.set(key, json),
+  });
+  const draft: Partial<SpainDraft> = partialTripDraft();
+  delete draft.freeMovement;
+  storage.set('es-immigration-draft-v1', JSON.stringify(draft));
+  const pages = [
+    readPageResult(es, 'zh-CN'),
+    readPageResult(es, 'zh-CN', draft as SpainDraft),
+    readPageResult(es, 'zh-CN', encodeDraft(es, draft as SpainDraft)),
+  ];
+  for (const page of pages) {
+    expect(page.draft?.freeMovement).toEqual({});
+    expect(page.correction).toBe(pages[0].correction);
+    expect(page.result?.columns[0].pathways[0].status).toBe(
+      pages[0].result?.columns[0].pathways[0].status,
+    );
+  }
+});

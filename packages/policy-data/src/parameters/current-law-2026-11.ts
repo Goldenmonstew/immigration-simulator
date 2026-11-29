@@ -1,0 +1,475 @@
+import type { ParameterSet } from '../types';
+
+// Immigration Rules in force (SRC-004 Appendix Skilled Worker, version
+// 2026-10-08).
+export const currentLaw2026_11 = {
+  ruleSetId: 'current-law-2026-11',
+  asOf: '2026-11-04',
+  values: {
+    familyLifeHistoricAbsencesBefore: {
+      value: '2022-06-20',
+      sources: [{ srcId: 'SRC-008', locator: 'CR 3.6' }],
+    },
+    settlementEnglishExceptionYears: {
+      value: 15,
+      sources: [
+        { srcId: 'SRC-014', locator: 'EL 1.1(d)(i)' },
+        { srcId: 'SRC-025', locator: 'KoLL 3.2(a)' },
+      ],
+    },
+    // SRC-034 GR 8.1: non-doctoral applications before this date receive
+    // two years, measured from the decision date, not the application date.
+    graduateNonDoctoralEarlyGrantMonths: {
+      value: 24,
+      sources: [
+        { srcId: 'SRC-034', locator: 'GR 8.1, non-doctoral table row' },
+      ],
+    },
+    graduateNonDoctoralShorterGrantFrom: {
+      value: '2027-01-01',
+      sources: [
+        { srcId: 'SRC-034', locator: 'GR 8.1, non-doctoral table row' },
+      ],
+    },
+    // GBP, standard in-country Skilled Worker application for up to 3 years;
+    // not the Immigration Salary List or Health and Care fee.
+    skilledWorkerExtensionFeeInUk: {
+      value: 943,
+      sources: [
+        {
+          srcId: 'SRC-030',
+          locator: 'Application fees: inside the UK, up to 3 years',
+        },
+      ],
+    },
+    immigrationHealthSurchargePerYear: {
+      value: 1035,
+      sources: [
+        {
+          srcId: 'SRC-030',
+          locator: 'How much it costs: healthcare surcharge, per year',
+        },
+      ],
+    },
+    // GBP, in-country BN(O) permission for 30 months, per applicant.
+    hongKongBnoExtensionFee: {
+      value: 206,
+      sources: [
+        {
+          srcId: 'SRC-031',
+          locator:
+            '9. Other applications made in the UK: Hong Kong British National (In-Country) for 30 months - main applicant and dependants; Fee from 8 October 2026',
+        },
+      ],
+    },
+    // GBP, in-country partner extension under Leave to remain - Other.
+    familyPartnerExtensionFee: {
+      value: 1407,
+      sources: [
+        {
+          srcId: 'SRC-031',
+          locator:
+            '9. Other applications made in the UK: Leave to remain - Other; Fee from 8 October 2026',
+        },
+      ],
+    },
+    settlementApplicationFee: {
+      value: 3226,
+      sources: [
+        {
+          srcId: 'SRC-031',
+          locator:
+            '9. Other applications made in the UK: Indefinite leave to remain - main applicant and dependants; Fee from 8 October 2026',
+        },
+      ],
+    },
+    // Continuous residence: no more than this many days outside the UK in any
+    // window of this many months (CR 3.1).
+    continuousResidenceMaxAbsenceDays: {
+      value: 180,
+      sources: [{ srcId: 'SRC-008', locator: 'CR 3.1' }],
+    },
+    continuousResidenceWindowMonths: {
+      value: 12,
+      sources: [{ srcId: 'SRC-008', locator: 'CR 3.1' }],
+    },
+    continuousResidenceReferenceDays: {
+      value: 28,
+      sources: [{ srcId: 'SRC-008', locator: 'CR 1.1(b)' }],
+    },
+    continuousResidenceLegacyPermissionBefore: {
+      value: '2018-01-11',
+      sources: [{ srcId: 'SRC-008', locator: 'CR 3.2' }],
+    },
+    continuousResidenceGracePeriodFrom: {
+      value: '2020-08-01',
+      sources: [
+        { srcId: 'SRC-008', locator: 'CR 2.1(d), CR 4.1(d)(v), CR 4.3' },
+      ],
+    },
+    continuousResidenceGracePeriodTo: {
+      value: '2020-08-31',
+      sources: [
+        { srcId: 'SRC-008', locator: 'CR 2.1(d), CR 4.1(d)(v), CR 4.3' },
+      ],
+    },
+
+    // Settlement applicants under 18 or aged 65 and over are exempt from the
+    // English language and Life in the UK requirements.
+    settlementMinorAge: {
+      value: 18,
+      sources: [
+        { srcId: 'SRC-014', locator: 'EL 1.1(b)' },
+        { srcId: 'SRC-015', locator: 'KOL 1.1(b)' },
+      ],
+    },
+    settlementExemptionAge: {
+      value: 65,
+      sources: [
+        { srcId: 'SRC-014', locator: 'EL 1.1(a)' },
+        { srcId: 'SRC-015', locator: 'KOL 1.1(a)' },
+      ],
+    },
+    // B1 before 2027-03-26, B2 from then.
+    longResidenceSettlementEnglishBefore: {
+      value: 'B1',
+      sources: [{ srcId: 'SRC-005', locator: 'LR 13.1(a)' }],
+    },
+    longResidenceSettlementEnglish: {
+      value: { cefrLevel: 'B2', applicationsFrom: '2027-03-26' },
+      sources: [{ srcId: 'SRC-005', locator: 'LR 13.1(b)' }],
+    },
+
+    // Long Residence absences that started before this date: no more than 548
+    // days in all and 184 days at a time instead of CR 3.1 (CR 3.3).
+    longResidenceLegacyAbsenceBefore: {
+      value: '2024-04-11',
+      sources: [{ srcId: 'SRC-008', locator: 'CR 3.3' }],
+    },
+    longResidenceLegacyMaxTotalAbsenceDays: {
+      value: 548,
+      sources: [{ srcId: 'SRC-008', locator: 'CR 3.3(a)' }],
+    },
+    longResidenceLegacyMaxSingleAbsenceDays: {
+      value: 184,
+      sources: [{ srcId: 'SRC-008', locator: 'CR 3.3(b)' }],
+    },
+    longResidenceQualifyingYears: {
+      value: 10,
+      sources: [{ srcId: 'SRC-005', locator: 'LR 11.1' }],
+    },
+    // Months on the current route by the application date, unless the
+    // current permission was granted before the second date (LR 11.4).
+    longResidenceCurrentRouteMonths: {
+      value: 12,
+      sources: [{ srcId: 'SRC-005', locator: 'LR 11.3' }],
+    },
+    longResidenceCurrentRouteGrantedFrom: {
+      value: '2024-04-11',
+      sources: [{ srcId: 'SRC-005', locator: 'LR 11.4' }],
+    },
+
+    // Hours per week behind the annual going rates (Table 1 introduction;
+    // Table 2 and the additional tables follow the same basis).
+    goingRateWeeklyHours: {
+      value: 37.5,
+      sources: [{ srcId: 'SRC-017', locator: 'Table 1 introduction' }],
+    },
+
+    skilledWorkerQualifyingYears: {
+      value: 5,
+      sources: [{ srcId: 'SRC-004', locator: 'SW 21.1' }],
+    },
+
+    // GBP per year, general salary threshold for permission (SW 4.2 Option A)
+    // and for settlement (SW 24.3 row A).
+    skilledWorkerGeneralSalaryThreshold: {
+      value: 41700,
+      sources: [
+        { srcId: 'SRC-004', locator: 'SW 4.2' },
+        { srcId: 'SRC-004', locator: 'SW 24.3 row A' },
+      ],
+    },
+    // New entrant permission (SW 4.2 Option E): salary of at least this amount
+    // and this percentage of the going rate. SW 12.3 caps the combined Skilled
+    // Worker, Graduate and Tier 2 permission. Evaluated for the game's
+    // Graduate switch only (task 35), not for settlement.
+    skilledWorkerNewEntrantSalaryThreshold: {
+      value: 33400,
+      sources: [{ srcId: 'SRC-004', locator: 'SW 4.2 Option E' }],
+    },
+    skilledWorkerNewEntrantGoingRatePercent: {
+      value: 70,
+      sources: [{ srcId: 'SRC-004', locator: 'SW 4.2 Option E' }],
+    },
+    skilledWorkerNewEntrantMaxCombinedYears: {
+      value: 4,
+      sources: [{ srcId: 'SRC-004', locator: 'SW 12.3' }],
+    },
+    // SW 12.2(f): an expired Graduate permission must have expired less than
+    // this many years before the date of application.
+    skilledWorkerNewEntrantGraduateExpiryYears: {
+      value: 2,
+      sources: [{ srcId: 'SRC-004', locator: 'SW 12.2(f)' }],
+    },
+    // SW 18.1: permission runs until this many days after the CoS end date.
+    skilledWorkerGrantDaysAfterCos: {
+      value: 14,
+      sources: [{ srcId: 'SRC-004', locator: 'SW 18.1' }],
+    },
+    // GBP per year, settlement general salary for the other SW 24.3 rows:
+    // B (Immigration Salary List), C (meets SW 4.2(b)), D (Immigration Salary
+    // List and SW 4.2(b), or a Table 3 health or education occupation). Row E
+    // (Tier 2 (General) STEM codes) is not modelled.
+    skilledWorkerSettlementSalaryRowB: {
+      value: 33400,
+      sources: [{ srcId: 'SRC-004', locator: 'SW 24.3 row B' }],
+    },
+    skilledWorkerSettlementSalaryRowC: {
+      value: 31300,
+      sources: [{ srcId: 'SRC-004', locator: 'SW 24.3 row C' }],
+    },
+    skilledWorkerSettlementSalaryRowD: {
+      value: 25000,
+      sources: [{ srcId: 'SRC-004', locator: 'SW 24.3 row D' }],
+    },
+    // SW 4.2(b)(ii): granted Skilled Worker permission under the rules before
+    // this date, continuous Skilled Worker permission since, and applying
+    // before the next date. Also the cut-off of Appendix Skilled Occupations
+    // Table 2a.
+    skilledWorkerPre2024RulesBefore: {
+      value: '2024-04-04',
+      sources: [
+        { srcId: 'SRC-004', locator: 'SW 4.2(b)(ii)' },
+        { srcId: 'SRC-017', locator: 'Table 2a' },
+        { srcId: 'SRC-060', locator: 'Implementation' },
+      ],
+    },
+    skilledWorkerPre2024ApplicationsBefore: {
+      value: '2030-04-04',
+      sources: [{ srcId: 'SRC-004', locator: 'SW 4.2(b)(ii)' }],
+    },
+    // Tables 1a, 2aa and 3a of Appendix Skilled Occupations only apply to
+    // those granted Skilled Worker permission under the rules before this
+    // date with continuous Skilled Worker permission since (SW 6.1(d)).
+    skilledWorkerPre2025RulesBefore: {
+      value: '2025-07-22',
+      sources: [
+        { srcId: 'SRC-004', locator: 'SW 6.1(d)' },
+        { srcId: 'SRC-017', locator: 'Table 1a' },
+        { srcId: 'SRC-017', locator: 'Table 2aa' },
+      ],
+    },
+    // Settlement applications made on or after this date need B2 English
+    // unless exempt (inserted by HC 1691).
+    skilledWorkerSettlementEnglish: {
+      value: { cefrLevel: 'B2', applicationsFrom: '2027-03-26' },
+      sources: [
+        { srcId: 'SRC-004', locator: 'SW 22A.1' },
+        { srcId: 'SRC-007', locator: 'p24, APP SW5' },
+      ],
+    },
+    skilledWorkerDependantSettlementEnglish: {
+      value: { cefrLevel: 'B2', applicationsFrom: '2027-03-26' },
+      sources: [
+        { srcId: 'SRC-004', locator: 'SW 44.1(b)' },
+        { srcId: 'SRC-007', locator: 'pp24–25, APP SW8' },
+      ],
+    },
+    // A Skilled Worker's dependent partner or child applying before that date.
+    skilledWorkerDependantSettlementEnglishBefore: {
+      value: 'B1',
+      sources: [{ srcId: 'SRC-004', locator: 'SW 44.1(a)' }],
+    },
+
+    // Appendix Hong Kong British National (Overseas), version 2026-10-08.
+    hongKongBnoQualifyingYears: {
+      value: 5,
+      sources: [{ srcId: 'SRC-020', locator: 'HK 62.1(b)' }],
+    },
+    // B1 whatever the application date: HC 1691 did not add B2 to this
+    // Appendix (it is not among those listed in EM 5.60).
+    hongKongBnoSettlementEnglish: {
+      value: 'B1',
+      sources: [
+        { srcId: 'SRC-020', locator: 'HK 60.1' },
+        { srcId: 'SRC-007', locator: 'EM 5.60' },
+      ],
+    },
+
+    // Appendix Global Talent, version 2026-08-03. 3 years if endorsed by a
+    // research body, under the exceptional talent criteria by Arts Council
+    // England or Tech Nation, or granted on a prize; 5 years if endorsed under
+    // the exceptional promise criteria by Arts Council England or Tech Nation.
+    globalTalentQualifyingYearsShort: {
+      value: 3,
+      sources: [{ srcId: 'SRC-021', locator: 'GT 11.1' }],
+    },
+    globalTalentQualifyingYearsLong: {
+      value: 5,
+      sources: [{ srcId: 'SRC-021', locator: 'GT 11.2' }],
+    },
+    // B1 before 2027-03-26, B2 from then.
+    // Also a dependent partner or child (GT 32.1).
+    globalTalentSettlementEnglishBefore: {
+      value: 'B1',
+      sources: [
+        { srcId: 'SRC-021', locator: 'GT 13.1(a)' },
+        { srcId: 'SRC-021', locator: 'GT 32.1(a)' },
+      ],
+    },
+    globalTalentSettlementEnglish: {
+      value: { cefrLevel: 'B2', applicationsFrom: '2027-03-26' },
+      sources: [
+        { srcId: 'SRC-021', locator: 'GT 13.1(b)' },
+        { srcId: 'SRC-021', locator: 'GT 32.1(b)' },
+        { srcId: 'SRC-007', locator: 'EM 5.60' },
+      ],
+    },
+    // Continuous years as the Global Talent's dependent partner, whatever the
+    // principal's own qualifying period.
+    globalTalentPartnerQualifyingYears: {
+      value: 5,
+      sources: [{ srcId: 'SRC-021', locator: 'GT 30.1' }],
+    },
+
+    // Appendix Settlement Family Life (10-year partner route), version
+    // 2026-08-03.
+    familyPartnerQualifyingYearsTen: {
+      value: 10,
+      sources: [{ srcId: 'SRC-022', locator: 'SETF 3.1' }],
+    },
+    // B1 before 2027-03-26, B2 from then: SETF 5.1 for the 10-year route,
+    // Appendix KoLL (via E-ILRP.1.6) for the 5-year route, and for the
+    // children of 5-year route partners aged 18 or over (Part 8 para 298(vii)).
+    familyPartnerSettlementEnglishBefore: {
+      value: 'B1',
+      sources: [
+        { srcId: 'SRC-022', locator: 'SETF 5.1(a)' },
+        { srcId: 'SRC-022', locator: 'SETF 15.1(a)' },
+        { srcId: 'SRC-025', locator: 'KoLL 2.2(b)' },
+        { srcId: 'SRC-025', locator: 'KoLL 2.2(c)(i)' },
+        { srcId: 'SRC-029', locator: 'para 298(vii)' },
+      ],
+    },
+    familyPartnerSettlementEnglish: {
+      value: { cefrLevel: 'B2', applicationsFrom: '2027-03-26' },
+      sources: [
+        { srcId: 'SRC-022', locator: 'SETF 5.1(b)' },
+        { srcId: 'SRC-022', locator: 'SETF 15.1(b)' },
+        { srcId: 'SRC-025', locator: 'KoLL 2.2(ba)' },
+        { srcId: 'SRC-025', locator: 'KoLL 2.2(c)(ii)' },
+        { srcId: 'SRC-029', locator: 'para 298(vii)' },
+        { srcId: 'SRC-007', locator: 'EM 5.60' },
+      ],
+    },
+
+    // Appendix FM (5-year partner route), version 2026-10-08.
+    familyPartnerQualifyingYearsFive: {
+      value: 5,
+      sources: [{ srcId: 'SRC-024', locator: 'E-ILRP.1.3(1)' }],
+    },
+    // GBP per year, gross income of the applicant and partner (E-LTRP.3.2),
+    // applied at settlement through E-ILRP.1.3(1A). Also the cap on the
+    // transitional requirement (E-LTRP.3.8).
+    familyPartnerMinimumIncome: {
+      value: 29000,
+      sources: [
+        { srcId: 'SRC-024', locator: 'E-LTRP.3.1(a)' },
+        { srcId: 'SRC-024', locator: 'E-LTRP.3.8' },
+      ],
+    },
+    // A successful first partner (or fiancé(e)) application before this date,
+    // with the same partner since: the transitional requirement applies.
+    familyPartnerTransitionalBefore: {
+      value: '2024-04-11',
+      sources: [
+        { srcId: 'SRC-024', locator: 'E-LTRP.3.5' },
+        { srcId: 'SRC-024', locator: 'E-LTRP.3.6' },
+      ],
+    },
+    familyPartnerTransitionalIncome: {
+      value: 18600,
+      sources: [{ srcId: 'SRC-024', locator: 'E-LTRP.3.7(a)(i)' }],
+    },
+    familyPartnerTransitionalFirstChild: {
+      value: 3800,
+      sources: [{ srcId: 'SRC-024', locator: 'E-LTRP.3.7(a)(ii)' }],
+    },
+    familyPartnerTransitionalAdditionalChild: {
+      value: 2400,
+      sources: [{ srcId: 'SRC-024', locator: 'E-LTRP.3.7(a)(iii)' }],
+    },
+    // Savings that make up an income shortfall: this amount plus the
+    // shortfall, not 2.5 times it, at settlement (E-ILRP.1.3(1A)).
+    familyPartnerSavingsBase: {
+      value: 16000,
+      sources: [
+        { srcId: 'SRC-024', locator: 'E-LTRP.3.1(b)(i)' },
+        { srcId: 'SRC-024', locator: 'E-LTRP.3.7(b)(i)' },
+      ],
+    },
+    // Continuous years in the UK with refugee status or humanitarian
+    // protection. Appendix Settlement Protection sets no English or Life in
+    // the UK requirement (PD-072).
+    protectionQualifyingYears: {
+      value: 5,
+      sources: [{ srcId: 'SRC-023', locator: 'STP 3.1' }],
+    },
+
+    // Appendix UK Ancestry, version 2026-08-03.
+    ukAncestryQualifyingYears: {
+      value: 5,
+      sources: [{ srcId: 'SRC-026', locator: 'UKA 13.1' }],
+    },
+    ukAncestrySettlementEnglishBefore: {
+      value: 'B1',
+      sources: [{ srcId: 'SRC-026', locator: 'UKA 15.1(a)' }],
+    },
+    ukAncestrySettlementEnglish: {
+      value: { cefrLevel: 'B2', applicationsFrom: '2027-03-26' },
+      sources: [
+        { srcId: 'SRC-026', locator: 'UKA 15.1(b)' },
+        { srcId: 'SRC-007', locator: 'EM 5.60' },
+      ],
+    },
+
+    // Appendix Innovator Founder, version 2026-08-03. The main applicant's
+    // settlement has no English requirement (INNF 15.1–21.6).
+    innovatorFounderQualifyingYears: {
+      value: 3,
+      sources: [{ srcId: 'SRC-027', locator: 'INNF 18.1' }],
+    },
+    // Of the business criteria in INNF 17.1(f)(i)–(vii).
+    innovatorFounderSettlementCriteriaMinimum: {
+      value: 2,
+      sources: [{ srcId: 'SRC-027', locator: 'INNF 17.1(f)' }],
+    },
+
+    // Appendix Private Life, version 2026-10-08. Five years after permission
+    // as a child or a young adult who met the half-life test, ten otherwise.
+    privateLifeQualifyingYearsFive: {
+      value: 5,
+      sources: [{ srcId: 'SRC-028', locator: 'PL 14.1' }],
+    },
+    privateLifeQualifyingYearsTen: {
+      value: 10,
+      sources: [{ srcId: 'SRC-028', locator: 'PL 14.2(a)' }],
+    },
+    privateLifeOtherRouteMinimumPermissionYears: {
+      value: 1,
+      sources: [{ srcId: 'SRC-028', locator: 'PL 14.4(b)' }],
+    },
+    privateLifeSettlementEnglishBefore: {
+      value: 'B1',
+      sources: [{ srcId: 'SRC-028', locator: 'PL 16.1(a)' }],
+    },
+    privateLifeSettlementEnglish: {
+      value: { cefrLevel: 'B2', applicationsFrom: '2027-03-26' },
+      sources: [
+        { srcId: 'SRC-028', locator: 'PL 16.1(b)' },
+        { srcId: 'SRC-007', locator: 'EM 5.60' },
+      ],
+    },
+  },
+} satisfies ParameterSet;

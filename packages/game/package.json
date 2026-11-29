@@ -1,0 +1,43 @@
+{
+  "name": "@uk-immigration/game",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./core": "./src/core.ts",
+    "./uk/presentation": "./src/packs/uk/presentation.ts",
+    "./jp": "./src/packs/jp/index.ts",
+    "./jp/presentation": "./src/packs/jp/presentation.ts",
+    "./nz": "./src/packs/nz/index.ts",
+    "./nz/presentation": "./src/packs/nz/presentation.ts",
+    "./ca": "./src/packs/ca/index.ts",
+    "./ca/presentation": "./src/packs/ca/presentation.ts",
+    "./au": "./src/packs/au/index.ts",
+    "./au/presentation": "./src/packs/au/presentation.ts",
+    "./de": "./src/packs/de/index.ts",
+    "./de/presentation": "./src/packs/de/presentation.ts",
+    "./pt": "./src/packs/pt/index.ts",
+    "./pt/presentation": "./src/packs/pt/presentation.ts",
+    "./gr": "./src/packs/gr/index.ts",
+    "./gr/presentation": "./src/packs/gr/presentation.ts",
+    "./us": "./src/packs/us/index.ts",
+    "./us/presentation": "./src/packs/us/presentation.ts",
+    "./my": "./src/packs/my/index.ts",
+    "./my/presentation": "./src/packs/my/presentation.ts",
+    "./es": "./src/packs/es/index.ts",
+    "./es/presentation": "./src/packs/es/presentation.ts",
+    "./ie": "./src/packs/ie/index.ts",
+    "./ie/presentation": "./src/packs/ie/presentation.ts"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "test": "vitest run --testTimeout=60000",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@uk-immigration/engine": "workspace:*",
+    "@uk-immigration/policy-data": "workspace:*"
+  }
+}

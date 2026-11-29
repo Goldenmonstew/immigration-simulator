@@ -1,0 +1,2 @@
+# Every task appends rows to the progress table; keep both sides instead of conflicting.
+PROGRESS.md merge=union

@@ -1,0 +1,12 @@
+# Allowlist for scripts/check-sensitive.mjs. Only for confirmed false positives.
+# Each line: <rule name><TAB><file glob><TAB><regex for the hit content>. No line numbers.
+# Keep entries as narrow as possible and explain new ones in the task report.
+
+# Berlin VAB (Verfahrenshinweise der Ausländerbehörde Berlin) paragraph number, cited as a
+# cross-check source; it has the shape of a private IPv4 address.
+private-ip	docs/pending-details.md	^10\.1\.1\.2$
+private-ip	docs/tasks/reports/69-germany.md	^10\.1\.1\.2$
+
+# Synthetic IPv6 unique-local and link-local hosts in the error-report host classification test
+# (task 119); documentation-style fixtures, not real machines.
+private-ip	apps/web/test/report.test.ts	^\[?(fd00|fe80)::1\]?$

@@ -1,0 +1,176 @@
+.ruleSets {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+.card {
+  border: 1px solid #b1b4b6;
+  border-top: 4px solid #1d70b8;
+  padding: 24px;
+  min-width: 0;
+}
+.announcedCard {
+  border-top-color: #b58800;
+}
+.sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 0;
+  font-size: 1rem;
+}
+.parameters {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  margin-bottom: 32px;
+}
+.parameters caption {
+  font-size: 1.2rem;
+  font-weight: 700;
+  text-align: left;
+  padding: 16px 0;
+}
+.parameters th,
+.parameters td {
+  text-align: left;
+  vertical-align: top;
+  padding: 16px 12px;
+  border-bottom: 1px solid #b1b4b6;
+  overflow-wrap: anywhere;
+}
+.parameters thead {
+  background: #f3f2f1;
+}
+.parameters code {
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+.valueTable {
+  border-collapse: collapse;
+  margin: 4px 0;
+}
+.parameters .valueTable th,
+.parameters .valueTable td {
+  padding: 2px 8px 2px 0;
+  border-bottom: 1px solid #e3e3e3;
+  overflow-wrap: normal;
+}
+/* Keep short CJK column names such as 听力 on one line. */
+.parameters .valueTable th {
+  word-break: keep-all;
+}
+.group {
+  margin: 16px 0;
+  border-bottom: 1px solid #b1b4b6;
+  padding-bottom: 8px;
+}
+.group > summary h3 {
+  display: inline;
+  margin: 0;
+}
+.tableScroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.entries {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.entries > li {
+  padding: 24px 0;
+  border-bottom: 1px solid #b1b4b6;
+  overflow-wrap: anywhere;
+}
+.entries h3,
+.entries h4 {
+  margin: 8px 0;
+}
+.entries p {
+  margin: 8px 0;
+}
+.changelog p {
+  max-width: 720px;
+}
+.sourceList > li {
+  display: grid;
+  gap: 4px 16px;
+  padding: 14px 0;
+}
+@media (min-width: 601px) {
+  .sourceList > li {
+    grid-template-columns: 88px minmax(0, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  .parameters code {
+    font-size: 0.875rem;
+  }
+  .ruleSets {
+    grid-template-columns: 1fr;
+  }
+  .parameters thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .parameters tbody,
+  .parameters tr,
+  .parameters th,
+  .parameters td {
+    display: block;
+  }
+  .parameters tr {
+    border-bottom: 1px solid #b1b4b6;
+    padding: 16px 0;
+  }
+  .parameters th,
+  .parameters td {
+    border: 0;
+    padding: 4px 0;
+  }
+  .parameters td::before {
+    content: attr(data-label) ': ';
+    font-weight: 700;
+  }
+  .parameters .valueTable thead {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+  }
+  .parameters .valueTable tbody {
+    display: table-row-group;
+  }
+  .parameters .valueTable tr {
+    display: table-row;
+    border: 0;
+    padding: 0;
+  }
+  .parameters .valueTable th,
+  .parameters .valueTable td {
+    display: table-cell;
+    padding: 2px 8px 2px 0;
+  }
+  .parameters .valueTable td::before {
+    content: none;
+  }
+  .parameters .valueTable th {
+    word-break: normal;
+  }
+  .parameters dd {
+    margin-inline-start: 12px;
+  }
+}
+
+@media print {
+  .tableScroll {
+    overflow: visible;
+  }
+}

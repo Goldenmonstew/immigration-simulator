@@ -1,0 +1,14 @@
+pnpm-lock.yaml
+**/node_modules/
+**/dist/
+**/.next/
+**/out/
+**/coverage/
+**/next-env.d.ts
+.worktrees/
+docs/
+policy-sources/
+packages/policy-data/test/fixtures/*.html
+AGENTS.md
+CLAUDE.md
+PROGRESS.md
