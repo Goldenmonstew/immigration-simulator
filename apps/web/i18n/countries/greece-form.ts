@@ -109,12 +109,12 @@ export const grFormZh = {
   'gr.hint.closingDate': '签订最终买卖合同并付清全部价款之日。',
   'gr.hint.legacyZone':
     '原高价区指旧法单处高门槛一档的区位：{legacyHighZones}。其余地区选"原其他地区"。',
-  'gr.hint.preliminaryContractSigned':
-    '原高价区按订金过渡档申请时，须在订金截止日（含当日）前同时付订金并签署预合同；金额与日期见结果页的"原批条件与过渡日期"。',
+  'gr.hint.preliminaryContractByCutoff':
+    '原高价区按订金过渡档申请时适用：订金与预合同都须在这一日期当日或之前完成；之后才签署的选"否"。',
   'gr.hint.lapsedInvestorCard':
     '曾持有投资者许可、因未续期而失效的选"是"；从未申请过的选"否"。',
-  'gr.hint.substituteDeedsReady':
-    '只适用于旧卡失效、取不到公证人证明的情形：买卖合同和付清价款的公证书都已备齐。',
+  'gr.hint.notaryUnavailableSubstituteReady':
+    '仍能请公证人出具证明的选"否"，并先取得证明。',
   'gr.hint.divorceDurationEnd':
     '离婚诉讼开始日或协议离婚日，可能早于离婚生效日。',
   'gr.hint.residenceFrom':
@@ -310,7 +310,8 @@ export const grFormZh = {
   'gr.field.legacyZone': '旧门槛或过渡投资的原法定区位',
   'gr.field.depositPercent': '已付订金比例（%）',
   'gr.field.depositDate': '订金支付日',
-  'gr.field.preliminaryContractSigned': '已签署预合同',
+  'gr.field.preliminaryContractByCutoff':
+    '截至 {highDepositBy}（含当日）已签署预合同',
   'gr.field.closingDate': '交割日',
   'gr.field.replacementProperty': '替换房产',
   'gr.field.investmentKind': '投资类型',
@@ -334,7 +335,8 @@ export const grFormZh = {
   'gr.field.payer': '付款人',
   'gr.field.notarialEvidence': '公证人证明交易、付款及原用途',
   'gr.field.lapsedInvestorCard': '曾持投资者许可，已失效未续',
-  'gr.field.substituteDeedsReady': '买卖合同及付清价款公证书齐备',
+  'gr.field.notaryUnavailableSubstituteReady':
+    '无法取得公证人证明，且买卖合同与付清价款的公证书两份替代文件已齐备',
   'gr.field.registeredTransferEvidence': '已完成产权登记',
   'gr.field.registrationProofSubmittedAtGrant': '首签时已提交登记完成证明',
   'gr.field.e9DeclarationCopy': 'Ε9 申报副本',
@@ -872,12 +874,12 @@ export const grFormEn: Record<keyof typeof grFormZh, string> = {
     'The date the final purchase contract was signed and the price paid in full.',
   'gr.hint.legacyZone':
     'The zones of the former single-property higher tier: {legacyHighZones}. Choose “Former other zone” for anywhere else.',
-  'gr.hint.preliminaryContractSigned':
-    'For the deposit tier in a former high-value zone, the deposit and a signed preliminary contract were both needed on or before the deposit cut-off. The amounts and dates appear under “Grandfathering and transition deadlines” in the result.',
+  'gr.hint.preliminaryContractByCutoff':
+    'For the deposit tier in a former high-value zone: the deposit and the preliminary contract were both needed on or before this date. Answer no if the contract was signed later.',
   'gr.hint.lapsedInvestorCard':
     'Yes if you held an investor permit that lapsed without renewal; no if you never applied.',
-  'gr.hint.substituteDeedsReady':
-    'Only where a lapsed card holder cannot obtain the notary’s certificate: the purchase contract and settlement deed are both available.',
+  'gr.hint.notaryUnavailableSubstituteReady':
+    'Answer no if a notary can still issue the certificate, and obtain it first.',
   'gr.hint.divorceDurationEnd':
     'The date proceedings began or the consensual divorce date, which may precede the final divorce.',
   'gr.hint.residenceFrom':
@@ -1098,7 +1100,8 @@ export const grFormEn: Record<keyof typeof grFormZh, string> = {
     'Original statutory zone of an earlier-threshold or transitional investment',
   'gr.field.depositPercent': 'Deposit paid (%)',
   'gr.field.depositDate': 'Deposit paid on',
-  'gr.field.preliminaryContractSigned': 'Preliminary contract signed',
+  'gr.field.preliminaryContractByCutoff':
+    'Preliminary contract signed on or before {highDepositBy}',
   'gr.field.closingDate': 'Completion date',
   'gr.field.replacementProperty': 'Replacement property',
   'gr.field.investmentKind': 'Investment type',
@@ -1125,8 +1128,8 @@ export const grFormEn: Record<keyof typeof grFormZh, string> = {
     'Notary attests the transaction, payment and previous use',
   'gr.field.lapsedInvestorCard':
     'Earlier investor permit lapsed without renewal',
-  'gr.field.substituteDeedsReady':
-    'Purchase contract and settlement deed available',
+  'gr.field.notaryUnavailableSubstituteReady':
+    'The notary’s certificate cannot be obtained, and both substitutes (purchase contract and settlement deed) are available',
   'gr.field.registeredTransferEvidence': 'Registration completed',
   'gr.field.registrationProofSubmittedAtGrant':
     'Registration proof submitted at the initial grant',

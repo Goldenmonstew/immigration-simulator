@@ -1548,9 +1548,9 @@ test('review143-1: drafts saved before the new investor answers read back with t
   expect(checkOf(row2, 'GV-03')?.status).toBe('UNKNOWN');
   const answered = golden({
     ...row2.goldenVisa,
-    preliminaryContractSigned: true,
+    preliminaryContractByCutoff: true,
     lapsedInvestorCard: true,
-    substituteDeedsReady: true,
+    notaryUnavailableSubstituteReady: true,
   });
   expect(decodeDraft(gr, encodeDraft(gr, answered))).toEqual(answered);
   expect(checkOf(answered, 'GV-10')?.status).toBe('MET');
@@ -1566,10 +1566,68 @@ test('review143-1: drafts saved before the new investor answers read back with t
       ),
     )
     .join('');
-  expect(html).toContain('id="gr-goldenVisa-preliminaryContractSigned"');
+  expect(html).toContain('id="gr-goldenVisa-preliminaryContractByCutoff"');
   expect(html).toContain('id="gr-goldenVisa-lapsedInvestorCard"');
   expect(html).toContain('Δήμος Βάρης - Βούλας - Βουλιαγμένης');
   expect(html).not.toContain('{legacyHighZones}');
+});
+
+test('review143-2: the earlier-threshold questions appear, run and share only for that filing', () => {
+  const answers = {
+    preliminaryContractByCutoff: true,
+    lapsedInvestorCard: true,
+    notaryUnavailableSubstituteReady: true,
+  };
+  const golden = (goldenVisa: NonNullable<GreeceDraft['goldenVisa']>) =>
+    routeDraft({ pathways: ['GR-GOLDEN-VISA'], goldenVisa });
+  for (const goldenVisa of [
+    { stage: 'initial', regime: 'current', ...answers },
+    { stage: 'initial', regime: 'transition', ...answers },
+    { stage: 'renewal', regime: 'earlier-completed', ...answers },
+  ] as const) {
+    const draft = golden(goldenVisa);
+    const active = activeGreeceAnswers(draft).goldenVisa ?? {};
+    for (const name of Object.keys(answers)) {
+      expect(active, `${goldenVisa.regime} ${name}`).not.toHaveProperty(name);
+      expect(greeceRequest(draft).goldenVisa).not.toHaveProperty(name);
+    }
+  }
+  const earlier = golden({
+    stage: 'initial',
+    regime: 'earlier-completed',
+    ...answers,
+  });
+  expect(activeGreeceAnswers(earlier).goldenVisa).toMatchObject(answers);
+  const html = greeceSteps(earlier)
+    .map(({ step }) =>
+      render(
+        GreeceSimulatePage().props.children({
+          draft: { ...earlier, step },
+          errors: {},
+          update: () => {},
+        }),
+      ),
+    )
+    .join('');
+  // The cut-off comes from the policy parameter.
+  expect(html).toContain('截至 2023-07-31（含当日）已签署预合同');
+  expect(html).toContain('无法取得公证人证明');
+  expect(html).not.toContain('{highDepositBy}');
+  const current = greeceSteps(golden({ stage: 'initial', regime: 'current' }))
+    .map(({ step }) =>
+      render(
+        GreeceSimulatePage().props.children({
+          draft: {
+            ...golden({ stage: 'initial', regime: 'current' }),
+            step,
+          },
+          errors: {},
+          update: () => {},
+        }),
+      ),
+    )
+    .join('');
+  expect(current).not.toContain('id="gr-goldenVisa-lapsedInvestorCard"');
 });
 
 test('case-by-case pending details are not presented as details awaiting a government decision', () => {

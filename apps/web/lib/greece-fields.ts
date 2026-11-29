@@ -520,6 +520,10 @@ export const nationalitySections: Partial<
   ],
 };
 
+// Questions that only an earlier-threshold first filing reads.
+const earlierFirstFiling = (answers: Answers) =>
+  answers.regime === 'earlier-completed' && answers.stage !== 'renewal';
+
 const familyKinds = [
   'spouse',
   'registered-partner',
@@ -547,7 +551,10 @@ export const goldenVisaSections: Partial<Record<GreeceSection, GreeceField[]>> =
       }),
       num('depositPercent'),
       date('depositDate'),
-      bool('preliminaryContractSigned', { hint: 'preliminaryContractSigned' }),
+      bool('preliminaryContractByCutoff', {
+        hint: 'preliminaryContractByCutoff',
+        when: earlierFirstFiling,
+      }),
       date('closingDate', { hint: 'closingDate' }),
       bool('replacementProperty'),
     ],
@@ -602,8 +609,14 @@ export const goldenVisaSections: Partial<Record<GreeceSection, GreeceField[]>> =
         'other',
       ]),
       bool('notarialEvidence'),
-      bool('lapsedInvestorCard', { hint: 'lapsedInvestorCard' }),
-      bool('substituteDeedsReady', { hint: 'substituteDeedsReady' }),
+      bool('lapsedInvestorCard', {
+        hint: 'lapsedInvestorCard',
+        when: earlierFirstFiling,
+      }),
+      bool('notaryUnavailableSubstituteReady', {
+        hint: 'notaryUnavailableSubstituteReady',
+        when: earlierFirstFiling,
+      }),
       {
         ...base('registeredTransferEvidence'),
         type: 'boolean',
