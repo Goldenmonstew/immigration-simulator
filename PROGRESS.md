@@ -1471,3 +1471,4 @@
 | 1637 | 任务 140 审核建议（review140-4）：离境当天输出 UNKNOWN 时，完整结果的 DE-C28 带出"离境之前递交"的条件日期与中断后的预测日期 | `packages/engine/src/germany-full.ts`、`packages/engine/test/germany-full.test.ts` |
 | 1638 | 任务 140 报告收尾（review140-4）：初版描述标注已被替代，追加第四轮一节 | `docs/tasks/reports/140-de-reform.md` |
 | 1595 | 任务 129 合入 main（美国、西班牙、德国改革修正）：三个测试文件文末追加冲突两边都保留；美国新用例对本机异常草稿的预期改为共用回读拒收（`rejected`，原值保留）；核对三国新字段走共用回读校验，德国 § 35a 取值、德国非保护许可行的保护答案不分享、西班牙临时保护答案类型各加断言 | `apps/web/test/{germany,spain-links,united-states}.test.tsx`、`docs/tasks/reports/129-readback-validation.md` |
+| 1596 | 任务 129：德国 e2e 中接收方本机已有草稿时，期望提示改为"正在查看分享的情景，本机草稿未改动"（与 1592 一致） | `apps/e2e/tests/germany.spec.ts` |
