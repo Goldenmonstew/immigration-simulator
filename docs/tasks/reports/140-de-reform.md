@@ -84,7 +84,6 @@
 
 ### 3. 没做或没验证的
 
-- 已发出的旧游戏结局链接：直接打开时 `DE-C53-bar` 为 `UNKNOWN`、入籍栏待确认（问题 7 的决定，见上表）。普通旧问卷缺答同样保持 `UNKNOWN`。
 - 风险 1（未处理，记录在此）：其一，授予国际保护的决定可能早于居留许可的签发，出境恰在两者之间时，引擎以许可开始日判断"出境时已享有保护"，会漏掉这次中断；其二，有保护经历、又按 § 9b Abs. 2 走蓝卡跨国累计的人，完整引擎用 `mobilityTime` 的结果覆盖国内计时，Satz 5 的中断不会进入那条计算。两种组合的适用口径都需要另行核实。
 - 问卷的出境题仍对所有出境行显示（行内看不到许可种类），题目写明没有国际保护的可以不填。
 - 没有在浏览器里做视觉验收（问卷新题与许可新字段的排版），留给 Fable。
@@ -92,3 +91,31 @@
 ### 4. 发现与建议（范围外，不实现）
 
 - 审核建议"出境新题只在 § 9b 可能适用的路径和身份下显示"需要让出境行读到许可记录，改动跨问卷框架，留待另行安排。
+
+## 审核修正（review140-2）
+
+### 1. 做了什么（按 commit）
+
+| PROGRESS | commit | 内容 |
+|---|---|---|
+| 1632 | `Fix: 返德当天按中断后的计时判断（review140-2）` | 问题 1。按 Satz 5 中断的出境在返回日重新起算后，返回日当天的递交也只看重新起算后的计时（`stretch` 在当天重新起算时不再读取前一天的累计）：明确答"是"为未满足并给出重新起算后的最早日期，缺答为 `UNKNOWN`，答"否"照原计时；当天往返与过夜各测一次。建议 1：模拟日之后才出发的出境在时间检查里写成"计划中的出境"，不再说已经中断。 |
+| 1633 | `Fix: § 35a 三份来源文件各用自己的链接（review140-2）` | 问题 3。沿用既有的 `SourceRef.url`（单个定位带自己的链接，与 SRC-104 的做法相同），不新增 SRC：`naturalisationBarYears` 的来源拆为 Nr. 364 第 3 条、Nr. 49 更正、BT-Drs. 21/3079 三条，各带自己的官方 URL；`naturalisationBarFrom` 指向 Nr. 364。`sources.ts` 的 SRC-150 仍是登记表第一份文件。 |
+| 1634 | `Docs: 任务 140 报告追加审核修正（review140-2）` | 本节。 |
+
+问题 2（已发出的游戏结局链接）：协调员决定不改行为。旧链接没有回答 2025-12-24 起生效的新条件，按当前规则重新评估时，新条件缺答显示待确认是如实的；不能为旧游戏链接而对所有缺答的旧分享默认"没有禁入事由"。存档读档后重新生成的链接与游戏内评估一致。现有固定行为的测试（`an earlier %s ending link opened directly reads the § 35a bar as unanswered`）保留。
+
+### 2. 怎么验证的
+
+- 先写失败的测试再改：`on the day back from a %s trip: yes, no and unanswered`（当天往返、过夜两例，改前"是"为 `MET`）、`a planned trip is described as a future break`（改前说明写已中断）、`the § 35a sources link the law, the correction and the committee report separately on the result and policy pages`（改前 BT-Drs. 与 Nr. 49 的链接打开 Nr. 364 原刊）。
+- 完整验收 `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test && pnpm build` 退出码 0（日志 `gate-140-r2.log`）：error-report 3 项、policy-data 67 项、engine 6193 项（1 项跳过）、game 1617 项、web 1388 项、`scripts/` 28 项通过，构建完成；英国平衡测试没有超时。
+- e2e：4510 端口确认空闲后跑 `germany.spec.ts`、`germany-game.spec.ts`（`--project=desktop`），7 项通过；跑完端口无监听，已删除 `apps/e2e/test-results`。
+
+### 3. 没做或没验证的
+
+- 风险（不改，记录在此）：授予国际保护的决定早于发证、出境恰在两者之间时，按许可开始日判断会漏掉这次中断；兼有国际保护经历与蓝卡跨国累计（§ 9b Abs. 2）的，完整引擎的 `mobilityTime` 可能绕过国内计时的中断。两种组合的适用口径待核实。
+- 风险（不改，记录在此）：出境题的采集范围偏宽，只选入籍的用户也能填写，答案随草稿与分享保存；更窄的采集需要让出境行读到路线与许可记录。
+- 没有在浏览器里做视觉验收，留给 Fable。
+
+### 4. 发现与建议（范围外，不实现）
+
+- 无新增。
