@@ -173,15 +173,15 @@ export function createGame<
     );
   }
   /**
-   * A card already set for today: its season and day were checked when it
-   * was scheduled (beginDay), so a save made before they changed still
-   * opens it (review133-1).
+   * A card already set for today: its season and day kind were checked when
+   * it was scheduled (beginDay), so a save made before they changed still
+   * opens it (review133-1). Weather and festival are still checked.
    */
   function scheduled(event: GameEvent): GameEvent {
     return {
       ...event,
       season: undefined,
-      when: event.when?.filter((c) => !dayCondition(c)),
+      when: event.when?.filter((c) => !('dayKind' in c)),
     };
   }
   function random(state: GameState) {
