@@ -1382,3 +1382,4 @@
 | 1534 | 任务 115 报告补合入 main（爱尔兰游戏） | `docs/tasks/reports/115-my-game.md` |
 | 1620 | 任务 140 德国改革来源：登记 SRC-150（BGBl. 2025 I Nr. 364 § 35a、2026 I Nr. 49 更正、BT-Drs. 21/3079），SRC-100 备注改正 Nr. 221 新增的 § 51 Abs. 1 Nr. 9 失效事由并补 § 9b Abs. 1 Satz 5，登记 PD-156、PD-157 | `docs/SOURCES.md`、`docs/pending-details.md`、`apps/web/lib/sources.ts` |
 | 1621 | 任务 140 德国参数：§ 35a Sperrfrist 年限与生效日、§ 9b Abs. 1 Satz 5 生效日 | `packages/policy-data/src/parameters/germany-2026-11.ts` |
+| 1622 | 任务 140 德国引擎：入籍四条路径新增 § 35a Sperrfrist 检查（DE-C53-bar），欧盟长期居留实现 § 9b Abs. 1 Satz 5 受国际保护者在他国被发现无居留权的中断，均附测试 | `packages/engine/src/germany-citizenship.ts`、`packages/engine/src/germany.ts`、`packages/engine/test/germany-citizenship.test.ts`、`packages/engine/test/germany.test.ts` |

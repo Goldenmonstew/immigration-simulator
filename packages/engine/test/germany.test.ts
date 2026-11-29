@@ -921,6 +921,100 @@ describe('Daueraufenthalt-EU (§§ 9a, 9b)', () => {
     );
     expect(p.earliestDate).toBe('2028-08-01');
   });
+
+  // SRC-100 § 9b Abs. 1 Satz 5, in force from 2026-06-12 (SRC-438 Nr. 111
+  // Art. 2 Nr. 3, Art. 13 Abs. 2): a protection holder found in another
+  // member state without a right of residence breaks the count.
+  describe('found in another member state without a right of residence (§ 9b Abs. 1 Satz 5)', () => {
+    const protection = [{ kind: 'protection' as const, from: '2021-05-01' }];
+    const found = (departed: string, returned: string, flag = true) => ({
+      departed,
+      returned,
+      ...(flag && { foundWithoutRightElsewhere: true }),
+    });
+
+    test('from 2026-06-12 the count starts again on return', () => {
+      const p = pathway(
+        { permits: protection, trips: [found('2026-07-01', '2026-07-20')] },
+        'DE-EU-LONG-TERM',
+      );
+      expect(p.status).toBe('FUTURE');
+      expect(p.earliestDate).toBe('2031-07-20');
+      expect(p.pendingDetails).not.toContain('PD-157');
+      // The same short trip without the finding counts.
+      expect(
+        pathway(
+          {
+            permits: protection,
+            trips: [found('2026-07-01', '2026-07-20', false)],
+          },
+          'DE-EU-LONG-TERM',
+        ).status,
+      ).toBe('MET');
+    });
+
+    test('only for international protection; not for settlement or naturalisation', () => {
+      expect(
+        pathway(
+          {
+            permits: [{ kind: 'skilled', from: '2021-05-01' }],
+            trips: [found('2026-07-01', '2026-07-20')],
+          },
+          'DE-EU-LONG-TERM',
+        ).status,
+      ).toBe('MET');
+      expect(
+        pathway(
+          {
+            permits: [{ kind: 'subsidiary', from: '2021-05-01' }],
+            trips: [found('2026-07-01', '2026-07-20')],
+          },
+          'DE-EU-LONG-TERM',
+        ).earliestDate,
+      ).toBe('2031-07-20');
+      expect(
+        pathway(
+          { permits: protection, trips: [found('2026-07-01', '2026-07-20')] },
+          'DE-NATURALISATION',
+        ).status,
+      ).toBe('MET');
+    });
+
+    test('not applied to an application before 2026-06-12', () => {
+      expect(
+        pathway(
+          {
+            simulationDate: '2026-06-01',
+            permits: protection,
+            trips: [found('2026-03-01', '2026-03-20')],
+          },
+          'DE-EU-LONG-TERM',
+        ).status,
+      ).toBe('MET');
+    });
+
+    test('a trip before 2026-06-12 is uncertain (no transitional rule, PD-157)', () => {
+      const p = pathway(
+        { permits: protection, trips: [found('2026-03-01', '2026-03-20')] },
+        'DE-EU-LONG-TERM',
+      );
+      expect(p.status).toBe('UNKNOWN');
+      expect(p.pendingDetails).toContain('PD-157');
+      // A projection past the start date uses the certain reading and lists
+      // the other one.
+      const later = pathway(
+        {
+          simulationDate: '2026-01-01',
+          permits: [{ kind: 'protection', from: '2021-08-01' }],
+          trips: [found('2025-10-01', '2025-10-10')],
+        },
+        'DE-EU-LONG-TERM',
+      );
+      expect(later.status).toBe('FUTURE');
+      expect(later.earliestDate).toBe('2030-10-10');
+      expect(later.summary).toContain('2026-08-01');
+    });
+  });
 });
 
 describe('Einbürgerung (StAG §§ 9, 10, 12b)', () => {

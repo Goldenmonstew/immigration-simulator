@@ -29,6 +29,7 @@ const standard: DeCitizenshipAnswers = {
   knowledge: { kind: 'lid', correct: 17 },
   criminalRecord: { kind: 'none' },
   exclusionReview: 'cleared',
+  naturalisationBar: { kind: 'none' },
   solemnDeclaration: true,
   certificateHandedOver: true,
 };
@@ -1261,5 +1262,82 @@ describe('StAG specific pathways', () => {
       find('C62', { discretionary: { decision: 'refused' } }, 'R17').status,
     ).toBe('NOT_MET');
     expect(find('C62', {}, 'R17').status).toBe('UNKNOWN');
+  });
+});
+
+// SRC-150: § 35a StAG from 2025-12-24 (BGBl. 2025 I Nr. 364 Art. 3 Nr. 2,
+// Art. 7; BT-Drs. 21/3079 p12 for when each bar starts).
+describe('§ 35a StAG ten-year naturalisation bar', () => {
+  const bar = (
+    naturalisationBar: DeCitizenshipAnswers['naturalisationBar'],
+    route = 'R07',
+    dates: Partial<DeFullRequest> = {},
+    patch: DeCitizenshipAnswers = {},
+  ) =>
+    citizenshipChecks(route, {
+      ...base,
+      ...dates,
+      citizenship: { ...standard, ...patch, naturalisationBar },
+    }).find((c) => c.id === 'DE-C53-bar');
+
+  test('no withdrawal or finding meets it; unanswered stays open', () => {
+    expect(bar({ kind: 'none' })?.status).toBe('MET');
+    expect(bar(undefined)?.status).toBe('UNKNOWN');
+    expect(bar({ kind: 'withdrawal-final' })?.status).toBe('UNKNOWN');
+  });
+
+  test('ten years from the day after the withdrawal became final or the finding was made (BGB §§ 187–188)', () => {
+    const withdrawn = bar({ kind: 'withdrawal-final', on: '2026-03-10' });
+    expect(withdrawn?.status).toBe('NOT_MET');
+    expect(withdrawn?.explanation).toContain('2036-03-11');
+    expect(bar({ kind: 'deception-finding', on: '2026-02-01' })?.status).toBe(
+      'NOT_MET',
+    );
+    const later = { simulationDate: '2036-03-11' };
+    expect(
+      bar({ kind: 'withdrawal-final', on: '2026-03-10' }, 'R07', later, {
+        applicationOn: '2036-03-11',
+      })?.status,
+    ).toBe('MET');
+    // An application made during the bar is inadmissible.
+    expect(
+      bar({ kind: 'withdrawal-final', on: '2026-03-10' }, 'R07', later, {
+        applicationOn: '2036-03-10',
+      })?.status,
+    ).toBe('NOT_MET');
+  });
+
+  test('events before 2025-12-24 are open questions (PD-156)', () => {
+    const old = bar({ kind: 'withdrawal-final', on: '2025-12-23' });
+    expect(old?.status).toBe('UNKNOWN');
+    expect(old?.pendingDetails).toEqual(['PD-156']);
+    expect(
+      bar({ kind: 'deception-finding', on: '2025-11-01' })?.pendingDetails,
+    ).toEqual(['PD-156']);
+    expect(bar({ kind: 'withdrawal-final', on: '2025-12-24' })?.status).toBe(
+      'NOT_MET',
+    );
+  });
+
+  test('not checked before § 35a was in force', () => {
+    expect(
+      bar({ kind: 'withdrawal-final', on: '2025-12-01' }, 'R07', {
+        simulationDate: '2025-12-23',
+      }),
+    ).toBeUndefined();
+  });
+
+  test('applies to all four naturalisation routes and decides the pathway', () => {
+    for (const route of ['R07', 'R08', 'R16', 'R17'])
+      expect(
+        bar({ kind: 'deception-finding', on: '2026-02-01' }, route)?.status,
+        route,
+      ).toBe('NOT_MET');
+    expect(
+      citizenshipRoute('2018-01-01', {
+        naturalisationBar: { kind: 'deception-finding', on: '2026-02-01' },
+      }).status,
+    ).toBe('NOT_MET');
+    expect(citizenshipRoute('2018-01-01', {}).status).toBe('MET');
   });
 });
