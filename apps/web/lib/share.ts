@@ -14,6 +14,20 @@ type ShareModule<D extends CountryDraft> = Pick<
   | 'scenarioLinks'
 >;
 
+// No real answer has this many rows in one list; a crafted link that does is
+// read as invalid instead of tying up the page.
+export const MAX_LIST_ROWS = 1000;
+
+export function withinListLimit(value: unknown): boolean {
+  if (Array.isArray(value))
+    return value.length <= MAX_LIST_ROWS && value.every(withinListLimit);
+  return (
+    !value ||
+    typeof value !== 'object' ||
+    Object.values(value).every(withinListLimit)
+  );
+}
+
 export function encodeDraft<D extends CountryDraft>(
   country: ShareModule<D>,
   draft: D,
@@ -48,7 +62,8 @@ export function decodeDraft<D extends CountryDraft>(
     const value = JSON.parse(
       new TextDecoder('utf-8', { fatal: true }).decode(bytes),
     ) as Record<string, unknown> | null;
-    if (!value || typeof value !== 'object') return undefined;
+    if (!value || typeof value !== 'object' || !withinListLimit(value))
+      return undefined;
     if ('country' in value || 'v' in value) {
       if (value.country !== country.id || value.v !== country.version)
         return undefined;

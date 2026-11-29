@@ -5,6 +5,7 @@ import {
   sustainedActivityNames,
 } from '@uk-immigration/policy-data';
 import type { DraftReadMode } from './country-module';
+import { withinListLimit } from './share';
 import {
   type Draft,
   needsPrincipal,
@@ -52,7 +53,9 @@ export function decodeUkDraft(
   value: unknown,
   mode: DraftReadMode = false,
 ): Draft | undefined {
-  if (!value || typeof value !== 'object') return undefined;
+  // Local drafts and saved scenarios are read here too, not only links.
+  if (!value || typeof value !== 'object' || !withinListLimit(value))
+    return undefined;
   const draft = value as Draft;
   // Check the containers needed to reopen external input in the questionnaire.
   const { timeline, principalScreening } = draft;

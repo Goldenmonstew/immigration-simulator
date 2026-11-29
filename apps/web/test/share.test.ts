@@ -14,6 +14,8 @@ import {
 } from '../lib/questionnaire';
 import { readPageResult } from '../lib/page-result';
 import { activeUkAnswers, type Draft } from '../lib/questionnaire';
+import { MAX_LIST_ROWS, decodeDraft as decodeCountryDraft } from '../lib/share';
+import { japanModule } from '../lib/japan-module';
 import { ukModule } from '../lib/uk-module';
 import { decodeDraft, draftStorage, encodeDraft } from './uk-scenarios';
 import { applyWhatIf, initialWhatIf } from '../lib/uk-whatif';
@@ -151,6 +153,40 @@ test('share input rejects malformed ISL and settlement fields', () => {
     expect(
       decode({ ...draft.timeline, episodes: [{ immigrationSalaryList }] }),
     ).toBeUndefined();
+});
+
+test('a list longer than any real answer makes a draft or link invalid', () => {
+  const draft = createDraft();
+  const absence = { from: '2025-07-01', to: '2025-07-20' };
+  const withAbsences = (count: number) =>
+    ({
+      ...draft,
+      timeline: { ...draft.timeline, absences: Array(count).fill(absence) },
+    }) as Draft;
+  expect(ukModule.decodeDraft(withAbsences(MAX_LIST_ROWS))).toBeDefined();
+  expect(ukModule.decodeDraft(withAbsences(MAX_LIST_ROWS + 1))).toBeUndefined();
+  expect(decodeDraft(encodeDraft(withAbsences(MAX_LIST_ROWS)))).toBeDefined();
+  expect(
+    decodeDraft(encodeDraft(withAbsences(MAX_LIST_ROWS + 1))),
+  ).toBeUndefined();
+  // Other countries' links share the same limit.
+  const japan = japanModule.createDraft();
+  const reopen = (count: number) =>
+    decodeCountryDraft(
+      japanModule,
+      btoa(
+        JSON.stringify({
+          country: 'jp',
+          v: japanModule.version,
+          draft: {
+            ...japan,
+            trips: Array(count).fill({ from: '2025-07-01', to: '2025-07-20' }),
+          },
+        }),
+      ).replace(/=+$/, ''),
+    );
+  expect(reopen(MAX_LIST_ROWS)).toBeDefined();
+  expect(reopen(MAX_LIST_ROWS + 1)).toBeUndefined();
 });
 
 test('sharing accepts optional protection fields on both timelines without changing draft version', () => {
