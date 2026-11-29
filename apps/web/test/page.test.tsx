@@ -99,6 +99,48 @@ test.each(['zh-CN', 'en'] as const)(
   },
 );
 
+// Route tags left off a card (at most four are shown) stay named in its text.
+const omittedRoutes: Partial<
+  Record<(typeof siteCountries)[number]['id'], Record<'zh-CN' | 'en', string[]>>
+> = {
+  au: {
+    'zh-CN': ['155/157 居民返程签证', '公民身份'],
+    en: ['155/157 Resident Return', 'citizenship by conferral'],
+  },
+  ca: {
+    'zh-CN': ['魁北克', '大西洋', '担保'],
+    en: ['Québec', 'Atlantic', 'sponsorship'],
+  },
+  es: {
+    'zh-CN': ['欧盟自由流动永居'],
+    en: ['EU free movement permanent residence'],
+  },
+  my: {
+    'zh-CN': ['RP-T', 'DE Rantau', '就业准证'],
+    en: ['RP-T', 'DE Rantau', 'Employment Pass'],
+  },
+  pt: {
+    'zh-CN': ['临时居留续期', '自由流动', '伴侣取得国籍'],
+    en: [
+      'temporary residence renewal',
+      'free movement',
+      'nationality through a Portuguese partner',
+    ],
+  },
+};
+
+test.each(['zh-CN', 'en'] as const)(
+  'route tags left off a hub card are named in its description in %s',
+  (locale) => {
+    for (const [id, routes] of Object.entries(omittedRoutes))
+      for (const route of routes[locale])
+        expect(
+          t(`hub.${id}.desc` as TranslationKey, locale),
+          `${id}: ${route}`,
+        ).toContain(route);
+  },
+);
+
 test('hub scope and storage copy matches every listed country', () => {
   // Every country's draft and scenarios go to localStorage (lib/storage.ts);
   // game progress exists only where a country has a game (hasGame), and every

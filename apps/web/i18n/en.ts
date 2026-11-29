@@ -340,7 +340,7 @@ export const en: Record<keyof typeof zhCN, string> = {
   'hub.es.paths':
     'Citizenship · National and EU long-term residence · EU mobility and family · Recovery',
   'hub.es.desc':
-    'Check residence periods, absence continuity, DELE and CCSE exams, IPREM household means, SMI salary, health cover, conduct and post-grant steps across eight pathways. Compare scenarios, share links and inspect official sources.',
+    'Check residence periods, absence continuity, DELE and CCSE exams, IPREM household means, SMI salary, health cover, conduct and post-grant steps across eight pathways, including EU free movement permanent residence. Compare scenarios, share links and inspect official sources.',
   'site.skip': 'Skip to main content',
   'site.home': 'Home',
   'site.footer':
