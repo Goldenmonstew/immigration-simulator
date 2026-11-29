@@ -266,3 +266,44 @@
 
 - 没有做浏览器视觉验收。
 - 没有下载新快照：8503、s41、s46、2.07AG 的原文都已在 SRC-200、SRC-069 快照里，2.07AG 在 Compilation 293 中逐字一致（见 review144-3）。
+
+## 审核修正（review144-5）
+
+协调员已把最新 main 合入本分支（`a2ced877`），本轮在其上修改。
+
+### 做了什么
+
+| PROGRESS | commit | 内容 |
+|---|---|---|
+| 1719 | `Fix: 澳大利亚依据不明的旧豁免答项在境外递交清单外签证时待确认（review144-5）` | 问题、风险与建议。 |
+| 1720 | `Docs: 任务 144 报告补审核修正（review144-5）` | 本节。 |
+
+- **问题（境外递交时，旧答项仍让清单外签证判为满足）**：依据不明的旧答项 `waived` 可能就是按 (4AA)／(5A) 获准的豁免，所以境外递交清单外签证（858、309、155/157）时，它与"按 (4AA) 或 (5A) 获准"一样回到待确认并挂 PD-455，说明里注明"豁免依据不明"。清单内签证在境内外都保持原结论。PD-455 的"如何评估"一栏同步更新。
+
+  8503 豁免答项的判定（`AU-lodgement-location`，清单内以 186 为例，清单外以 858 为例；309 伴侣路径与 RRV 的境外情形另有用例）：
+
+  | 答项 | 境内·清单内 | 境外·清单内 | 境内·清单外 | 境外·清单外 |
+  |---|---|---|---|---|
+  | `waived-general`（按 (4) 等获准） | MET | MET | MET | MET |
+  | `waived-skilled`（按 (4AA)／(5A) 获准） | MET | MET | NOT_MET | UNKNOWN + PD-455 |
+  | `waived`（依据不明，旧答项） | MET | MET | UNKNOWN | UNKNOWN + PD-455 |
+
+  - 测试：
+    - 表驱动 `8503 answer %s, lodged %s, %s: %s (review144-5)`，12 格逐一写明预期，以及是否带 PD-455。
+    - `a (4AA) or (5A) waiver and an application made outside Australia` 扩展为两种答项 × 858、309、RRV。
+    - 问卷 `an older share of "waived" for an 858 lodged outside Australia is unresolved (review144-5)`：固定的旧分享链接字符串。`apps/web/lib/share.ts` 与 origin/main 相同，测试同时断言当前编码器生成的字符串与它一致。
+    - 问卷 `an older local draft of "waived" ... (review144-5)`：本地存储里按旧格式写入的草稿。
+  - 改代码前，表中"waived·境外·清单外"一格、扩展用例中 `waived` 的三条，以及两条回读测试都失败。
+- **风险（RRV 留空获批地点时丢了 PD-455）**：境外因 2.07AG 待确认时，不论该检查是否已因别的缺答成为 `UNKNOWN`，都把 PD-455 加进待确认细节，与已有原因并列（`NOT_MET` 时不加）。改动只在 `withNoFurtherStay` 一处，结果结构不变。测试：`an RRV with no grant location keeps PD-455 among its pending details (review144-5)`。
+- **建议（标签测试看实际渲染）**：`the "basis unknown" label appears only in the 8503 questions, not in the police documents question (review144-5)`。伴侣问卷的 8503 题渲染"已获豁免，依据不明"，警察证明题仍渲染"已获正式豁免"。这条测试在改代码前已经通过，因为上一轮的实现本就按字段覆盖标签，这里只是补上直接断言。
+
+### 怎么验证的
+
+- 先写测试并确认失败（见上），再改代码。
+- 完整验收：`VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test && pnpm build`，日志 `<scratchpad>/gate-144-review5.log`。退出码 0；测试 policy-data 67、engine 6329（1 skipped）、game 1632、web 1476、scripts 28 全部通过，build 完成。
+- e2e 四份 spec（端口 4514），日志 `<scratchpad>/e2e-144-review5.log`。26 passed，退出码 0；跑前确认端口空闲，跑完删除 `apps/e2e/test-results`。
+
+### 没做或没验证的
+
+- 没有做浏览器视觉验收。
+- 旧分享链接字符串是按 origin/main 未变的编码格式在本地生成的，不是从线上截取的真实链接。
