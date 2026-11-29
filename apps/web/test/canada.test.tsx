@@ -587,7 +587,11 @@ test('Québec professional-order French documents round-trip and older drafts re
   expect(t('ca.option.qcOrderDocument.other', 'en')).toContain('AMF');
   // review148-1 #1: a share saved before the issue date question reopens
   // with the date unanswered, so the licence awaits it.
-  const { licenceIssued: _, ...withoutIssue } = french;
+  const withoutIssue = {
+    evidence: french.evidence,
+    orderDocument: french.orderDocument,
+    documentDate: french.documentDate,
+  };
   const beforeIssue: CanadaDraft = {
     ...draft,
     answers: { quebec: { ...draft.answers.quebec, french: withoutIssue } },
