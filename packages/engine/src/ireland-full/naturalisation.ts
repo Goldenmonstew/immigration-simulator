@@ -3,7 +3,12 @@ import {
   irelandFull2026_11 as full,
 } from '@uk-immigration/policy-data';
 import { addDays, addYears, daysBetween } from '../dates';
-import { evaluateIrelandTimeline, permissionValidity, RECKONABLE } from '../ireland';
+import {
+  covidExtensions,
+  evaluateIrelandTimeline,
+  permissionValidity,
+  RECKONABLE,
+} from '../ireland';
 import type { IeRequest, IeResidenceDays, IeResult, IeTrip } from '../ireland';
 import { Days } from '../pilot';
 import type { IsoDate } from '../types';
@@ -62,6 +67,12 @@ export interface IrelandCitizenship {
     suppliedOn?: IsoDate;
   };
   addressUpdated?: boolean;
+  /**
+   * Aged 18 to 23 on filing, came to Ireland legally with family, at
+   * secondary school or went straight on to third level here, and dependent
+   * on parents for accommodation and living expenses (SRC-095).
+   */
+  dependentYoungAdult?: boolean;
   /** Actual legal and factual residence. Record permission validity and trips separately. */
   residence?: (IrelandResidencePeriod & {
     basis: 'reckonable' | 'excluded' | 'uncertain';
@@ -195,7 +206,10 @@ function residenceWithTrips(c: IrelandCitizenship, req: IeRequest) {
   const day = req.simulationDate;
   const away = mergePeriods(tripPeriods(req.trips), day);
   const ranges = mergePeriods(residence.filter(({ basis }) => basis !== 'excluded'), day);
-  const permissions = permissionValidity(req.permissions);
+  const permissions = [
+    ...permissionValidity(req.permissions),
+    ...covidExtensions(req.permissions, day),
+  ];
   const reckonable = permissions.filter(({ kind }) => RECKONABLE.includes(kind));
   const excluded = [
     ...residence.filter(({ basis }) => basis === 'excluded'),
@@ -768,10 +782,11 @@ export function naturalisation(
       counted: counted[kind],
     };
     const ids = ['NAT-CONTINUOUS', 'NAT-ABSENCES', 'NAT-PRIOR'];
+    const young = !isSpouse && req.dependentYoungAdultBorn ? ['PD-462'] : [];
     const pending = [
-      ['PD-114', 'PD-321', ...(evidence ? ['PD-323'] : [])],
+      ['PD-114', 'PD-321', ...(evidence ? ['PD-323'] : []), ...young],
       ['PD-111'],
-      ['PD-112', 'PD-113', 'PD-114', ...(evidence ? ['PD-323'] : [])],
+      ['PD-112', 'PD-113', 'PD-114', ...(evidence ? ['PD-323'] : []), ...young],
     ];
     a.time(
       clock,

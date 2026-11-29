@@ -186,11 +186,19 @@ export function evaluateIrelandFull(
   };
   const timeline = (stamp4Route: IeStamp4Route) =>
     evaluateIreland({ ...request, stamp4Route });
+  // Ordinary naturalisation reads the dependent young adult answer (PD-462).
+  const clockRequest: IeRequest = {
+    ...request,
+    stamp4Route: 'none',
+    dependentYoungAdultBorn: request.citizenship?.dependentYoungAdult
+      ? dob
+      : undefined,
+  };
   const legacyCounts: NonNullable<Parameters<typeof evaluateIrelandTimeline>[2]> = {};
   const legacyNaturalisation = options.some(
     (id) => id === 'IE-NATURALISATION' || id === 'IE-SPOUSE',
   )
-    ? evaluateIrelandTimeline({ ...request, stamp4Route: 'none' }, undefined, legacyCounts)
+    ? evaluateIrelandTimeline(clockRequest, undefined, legacyCounts)
     : undefined;
   const pathways = options.map((id) => {
     const a = assessment(day, locale);
@@ -309,7 +317,7 @@ export function evaluateIrelandFull(
         applicable = naturalisation(
           a,
           id,
-          { ...request, stamp4Route: 'none' },
+          clockRequest,
           request.citizenship ?? {},
           dob,
           birthplace,

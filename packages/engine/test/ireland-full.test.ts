@@ -3897,3 +3897,55 @@ describe('Ireland check kinds', () => {
     expect(checkOf(work, 'B02')?.kind).toBe('budget');
   });
 });
+
+// Task 146: dependent young adults aged 18 to 23 (SRC-095 Guide, SRC-569
+// Form 8 p5): student time may count at the Minister's discretion (PD-462).
+describe('Ireland dependent young adults (task 146)', () => {
+  const youngAdult: Partial<IrelandFullRequest> = {
+    dateOfBirth: '2004-06-01',
+    permissions: [
+      { kind: 'stamp3', from: '2016-01-01', to: '2021-08-31' },
+      { kind: 'student', from: '2021-09-01' },
+    ],
+  };
+
+  test('student time is uncertain, not excluded, for a dependent young adult', () => {
+    const route = checks(
+      'IE-NATURALISATION',
+      { ...youngAdult, citizenship: { ...citizen, dependentYoungAdult: true } },
+      { 'NAT-CONTINUOUS': 'UNKNOWN' },
+    );
+    expect(route.status).toBe('UNKNOWN');
+    expect(checkOf(route.checks, 'NAT-CONTINUOUS')?.pendingDetails).toContain('PD-462');
+    expect(route.pendingDetails).toContain('PD-462');
+  });
+
+  test('without the answer, or from age 24 on filing, student time does not count', () => {
+    checks(
+      'IE-NATURALISATION',
+      { ...youngAdult, citizenship: citizen },
+      { 'NAT-CONTINUOUS': 'NOT_MET' },
+    );
+    checks(
+      'IE-NATURALISATION',
+      {
+        ...youngAdult,
+        dateOfBirth: '2002-11-23',
+        citizenship: { ...citizen, dependentYoungAdult: true },
+      },
+      { 'NAT-CONTINUOUS': 'NOT_MET' },
+    );
+  });
+
+  test('the spouse route does not use it', () => {
+    checks(
+      'IE-SPOUSE',
+      {
+        ...youngAdult,
+        marriedOn: '2022-01-01',
+        citizenship: { ...citizen, spouse, dependentYoungAdult: true },
+      },
+      { 'NAT-CONTINUOUS': 'NOT_MET' },
+    );
+  });
+});
