@@ -9,10 +9,15 @@ const path = (sub = '') => countryPath('my', sub);
 type Dict = Record<keyof typeof zhCN, string>;
 
 const questionnaire = (page: Page) => page.locator('main form');
-// The engine names its single column after the current rules.
+// The engine names the current rules column; the Act A1752 column follows.
 const assessment = (page: Page, dict: Dict) =>
   page.getByRole('region', {
     name: dict === en ? 'Current Malaysian rules' : '马来西亚现行规则',
+    exact: true,
+  });
+const amendment = (page: Page, dict: Dict) =>
+  page.getByRole('region', {
+    name: dict['my.policy.amendmentTitle'],
     exact: true,
   });
 const naturalisationTitle = {
@@ -294,12 +299,81 @@ test('English mobile questionnaire compares dates and shows Malaysian policy sou
     name: en['policyPage.rules'],
     exact: true,
   });
+  // Both rule sets list the condition; open the current rules.
   const condition = '[data-rule="my.cit.residence"]';
-  await rules
+  const current = rules
     .locator('details')
     .filter({ has: page.locator(condition) })
-    .locator('summary')
-    .click();
-  await expect(rules.locator(condition)).toBeVisible();
+    .first();
+  await current.locator('summary').click();
+  await expect(current.locator(condition)).toBeVisible();
   await noHorizontalScroll(page);
+});
+
+test('the Act A1752 column is assessed next to the current rules and follows the comparison', async ({
+  page,
+}) => {
+  await begin(page, zhCN);
+  // Aged 19: 18 or over once the amendment is in force, under 21 now.
+  await page.locator('#my-dateOfBirth').fill('2007-06-01');
+  await next(page, zhCN);
+  await confirmNone(page, zhCN, 'passes');
+  await confirmNone(page, zhCN, 'trips');
+  await next(page, zhCN);
+  await page.locator('#my-criminalRecord').selectOption('none');
+  await next(page, zhCN);
+  await fillCitizenship(page);
+  await page
+    .locator('#my-citizenship-permanentResidentSince')
+    .fill('2014-01-01');
+  await page.locator('#my-citizenship-pendingApplication').selectOption('none');
+  await next(page, zhCN, true);
+
+  await expect(page).toHaveURL(path('result'));
+  await expect(
+    page.getByText(zhCN['my.result.amendmentNotice'], { exact: true }),
+  ).toBeVisible();
+  const current = assessment(page, zhCN);
+  const amended = amendment(page, zhCN);
+  for (const column of [current, amended])
+    await expect(
+      column.getByRole('heading', {
+        name: naturalisationTitle.zh,
+        exact: true,
+      }),
+    ).toBeVisible();
+  await expect(current).toContainText(zhCN['policy.CURRENT_LAW']);
+  await expect(
+    current.getByRole('heading', {
+      name: zhCN['country.status.NOT_MET'],
+      exact: true,
+    }),
+  ).toBeVisible();
+  await expect(
+    current.locator('time[datetime="2028-06-01"]').first(),
+  ).toBeVisible();
+  await expect(amended).toContainText(zhCN['policy.ANNOUNCED_NOT_IN_FORCE']);
+  await expect(
+    amended.getByRole('heading', {
+      name: zhCN['country.status.UNKNOWN'],
+      exact: true,
+    }),
+  ).toBeVisible();
+  await expect(amended).toContainText('PD-510');
+
+  await page
+    .getByRole('main')
+    .getByRole('link', { name: zhCN['whatif.title'], exact: true })
+    .first()
+    .click();
+  await expect(page).toHaveURL(new RegExp(`${path('whatif')}#draft=`));
+  const timeDate = (column: ReturnType<typeof assessment>) =>
+    column
+      .getByText(zhCN['country.timeDate'], { exact: true })
+      .locator('xpath=following-sibling::dd[1]');
+  await page.locator('#my-whatif-date').fill('2028-07-01');
+  await expect(timeDate(assessment(page, zhCN))).toHaveText(
+    '2028-06-01→2028-07-01',
+  );
+  await expect(timeDate(amendment(page, zhCN))).toHaveText('—→2028-07-01');
 });

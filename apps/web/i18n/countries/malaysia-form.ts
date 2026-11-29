@@ -104,6 +104,7 @@ export const myFormZh = {
   'my.field.intendsToResidePermanently': '打算在马来西亚永久居住',
   'my.field.qualifyingReferees': '符合条件的推荐人人数',
   'my.field.renounceOtherNationality': '愿意宣誓并放弃原国籍',
+  'my.field.pendingApplication': '已递交、仍在审理中的公民身份申请',
   'my.field.completeTravelRecords': '能交齐清单所列期间的全部护照',
   'my.field.taxReturnsFiveYears': '有清单所列的所得税或雇主 BE 表',
   'my.field.inFederationOnMerdekaDay': '默迪卡日（独立日）时在联邦境内',
@@ -156,6 +157,8 @@ export const myFormZh = {
     '填 MyPR 卡或 Permit Masuk 上的签发日，不是批准信日期；获批到签发之间仍按凭准证居留计算。',
   'my.hint.qualifyingReferees':
     '符合国民登记局全部条件的推荐人人数：公民、认识你足够年数、非亲属、非受雇者、非律师，并在递交时到场。',
+  'my.hint.pendingApplication':
+    '只用于“宪法修正案生效后”一栏：修正案生效时仍在审理的申请按未修正的宪法处理。现行规则一栏不读这一项。',
   'my.hint.propertyValueRm': '已购或拟购住宅的价值。',
   'my.hint.contractStart':
     '远程雇员填雇佣合同开始日；自由职业者填最近一份客户合同的开始日。',
@@ -210,6 +213,10 @@ export const myFormZh = {
   'my.option.renounceOtherNationality.yes': '愿意',
   'my.option.renounceOtherNationality.no': '不愿意',
   'my.option.renounceOtherNationality.unsure': '不确定',
+  'my.option.pendingApplication.none': '没有',
+  'my.option.pendingApplication.naturalisation': '归化申请',
+  'my.option.pendingApplication.wife-registration': '公民之妻登记申请',
+  'my.option.pendingApplication.child-registration': '公民子女登记申请',
   'my.option.mm2hCategory.platinum': 'Platinum',
   'my.option.mm2hCategory.gold': 'Gold',
   'my.option.mm2hCategory.silver': 'Silver',
@@ -341,6 +348,8 @@ export const myFormEn: Record<keyof typeof myFormZh, string> = {
   'my.field.qualifyingReferees': 'Qualifying referees',
   'my.field.renounceOtherNationality':
     'Willing to take the oath and give up other nationality',
+  'my.field.pendingApplication':
+    'Citizenship application already made and still pending',
   'my.field.completeTravelRecords':
     'Can provide every passport for the period the checklist sets',
   'my.field.taxReturnsFiveYears':
@@ -399,6 +408,8 @@ export const myFormEn: Record<keyof typeof myFormZh, string> = {
     'The issue date on the MyPR card or Permit Masuk, not the date of the approval letter. Time between approval and issue still counts as residence on a pass.',
   'my.hint.qualifyingReferees':
     'Referees meeting every National Registration Department condition: citizens who have known you for long enough, not relatives, not paid and not lawyers, attending the filing.',
+  'my.hint.pendingApplication':
+    'Used only by the “once the constitutional amendment is in force” column: an application still pending when the amendment comes into force is decided under the unamended Constitution. The current rules column does not read this answer.',
   'my.hint.propertyValueRm':
     'The value of the residence bought or to be bought.',
   'my.hint.contractStart':
@@ -460,6 +471,12 @@ export const myFormEn: Record<keyof typeof myFormZh, string> = {
   'my.option.renounceOtherNationality.yes': 'Willing',
   'my.option.renounceOtherNationality.no': 'Not willing',
   'my.option.renounceOtherNationality.unsure': 'Not sure',
+  'my.option.pendingApplication.none': 'None',
+  'my.option.pendingApplication.naturalisation': 'Naturalisation',
+  'my.option.pendingApplication.wife-registration':
+    'Registration as a citizen’s wife',
+  'my.option.pendingApplication.child-registration':
+    'Registration of a citizen’s child',
   'my.option.mm2hCategory.platinum': 'Platinum',
   'my.option.mm2hCategory.gold': 'Gold',
   'my.option.mm2hCategory.silver': 'Silver',

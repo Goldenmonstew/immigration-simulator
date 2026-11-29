@@ -1,10 +1,13 @@
 import {
+  evaluateMalaysiaAmendment,
   evaluateMalaysiaFull,
+  type CountryColumn,
   type Locale,
   type MyFullRequest,
   type RuleMeta,
 } from '@uk-immigration/engine';
 import {
+  malaysiaA1752 as amended,
   malaysiaFull2026_11 as full,
   type SourceRef,
 } from '@uk-immigration/policy-data';
@@ -19,6 +22,8 @@ import {
 
 const ruleSetId = full.ruleSetId;
 const values = full.values;
+const valuesOf = (id?: string) =>
+  id === amended.ruleSetId ? amended.values : values;
 const title = (key: TranslationKey) => ({ 'zh-CN': t(key), en: t(key, 'en') });
 
 // Answer sets that together reach every source and pending detail each
@@ -169,6 +174,27 @@ const samples: MyFullRequest[] = [
     criminalRecord: 'convicted',
     rep: { relation: 'none' },
   },
+  // An application already pending on each citizenship route, which the
+  // Act A1752 column decides under the unamended text (s.12(2)).
+  ...(
+    ['naturalisation', 'wife-registration', 'child-registration'] as const
+  ).map((pendingApplication) => ({
+    ...answered,
+    simulationDate: '2026-05-01',
+    dateOfBirth: '2006-05-01',
+    family: {
+      ...answered.family,
+      tie:
+        pendingApplication === 'child-registration'
+          ? ('child-of-citizen' as const)
+          : ('wife-of-citizen' as const),
+    },
+    citizenship: { ...answered.citizenship, pendingApplication },
+  })),
+  {
+    ...answered,
+    citizenship: { ...answered.citizenship, pendingApplication: 'none' },
+  },
   // A former citizen's Residence Pass (Category 5) only needs a valid pass,
   // under its own condition title.
   { ...answered, family: { tie: 'former-citizen' } },
@@ -186,11 +212,14 @@ const samples: MyFullRequest[] = [
   },
 ];
 
-function catalogue() {
+function catalogue(
+  evaluate: (request: MyFullRequest) => CountryColumn,
+  setId: RuleMeta['ruleSetId'],
+) {
   const rules = new Map<string, RuleMeta & { titles: Set<string>[] }>();
   for (const request of samples) {
-    const [zh, en] = (['zh-CN', 'en'] as const).map(
-      (locale) => evaluateMalaysiaFull({ ...request, locale }).columns[0],
+    const [zh, en] = (['zh-CN', 'en'] as const).map((locale) =>
+      evaluate({ ...request, locale }),
     );
     zh.pathways.forEach((pathway, p) =>
       pathway.checks.forEach((check, c) => {
@@ -200,7 +229,7 @@ function catalogue() {
           titleEn: '',
           sources: [],
           pendingDetails: [],
-          ruleSetId,
+          ruleSetId: setId,
           titles: [new Set<string>(), new Set<string>()],
         };
         rule.titles[0].add(check.title);
@@ -241,6 +270,22 @@ const set: PolicyRuleSet = {
     { srcId: 'SRC-500', locator: 'Part III、附表一、附表二第三部分' },
     { srcId: 'SRC-503', locator: 's.8(3) p12–14、s.10 p18' },
     { srcId: 'SRC-505', locator: '§§4–15 p17–34' },
+  ],
+};
+
+// Gazetted but not in force, with no commencement date (PD-417): the badge
+// reads "announced, not in force"; `IN_FORCE_FUTURE_VERSION` needs a date.
+const amendmentSet: PolicyRuleSet = {
+  id: amended.ruleSetId,
+  title: title('my.policy.amendmentTitle'),
+  kind: 'ANNOUNCED',
+  status: 'ANNOUNCED_NOT_IN_FORCE',
+  sources: [
+    {
+      srcId: 'SRC-501',
+      locator: 's.1(2) p3、ss.2–3 p3–4、s.5 p4、s.6 p5、s.8 p6、s.12 p8',
+    },
+    { srcId: 'SRC-502', locator: '修订表 A1752 COMMENCEMENTREMARK' },
   ],
 };
 
@@ -431,7 +476,9 @@ const amounts = ['prFeeRm'];
 function displayParameter(
   name: string,
   locale: Locale,
+  setId?: string,
 ): PolicyParameterValue | undefined {
+  const values = valuesOf(setId);
   const label = (key: Field[0]) =>
     t((key.includes('.') ? key : `my.param.${key}`) as TranslationKey, locale);
   const format = (value: number | string, unit?: Unit) =>
@@ -499,7 +546,12 @@ function fill(text: string, entries: Record<string, string | number>) {
   );
 }
 const change = (
-  key: 'employmentPass' | 'deRantau' | 'mm2hSystem' | 'amendment',
+  key:
+    | 'employmentPass'
+    | 'deRantau'
+    | 'mm2hSystem'
+    | 'amendment'
+    | 'amendmentColumn',
   on: string,
   sources: readonly SourceRef[],
   entries: Record<string, string | number>,
@@ -516,16 +568,30 @@ const ep = values.employmentPass;
 const income = values.deRantauIncomeUsd;
 const amendment = values.constitutionAmendment2025;
 export const malaysiaPolicy = withPolicySources({
-  ruleSets: [set],
-  displayedRuleSets: [set],
+  ruleSets: [set, amendmentSet],
+  displayedRuleSets: [set, amendmentSet],
   pathways: MY_TARGETS.map((target) => ({
     id: myPathwayByTarget[target],
     title: title(`my.target.${target}`),
   })),
   parameters: {
     [ruleSetId]: { asOf: full.asOf, ruleSetId, values },
+    [amended.ruleSetId]: {
+      asOf: amended.asOf,
+      ruleSetId: amended.ruleSetId,
+      values: amended.values,
+    },
   },
-  rules: { [ruleSetId]: catalogue() },
+  rules: {
+    [ruleSetId]: catalogue(
+      (request) => evaluateMalaysiaFull(request).columns[0],
+      ruleSetId,
+    ),
+    [amended.ruleSetId]: catalogue(
+      evaluateMalaysiaAmendment,
+      amended.ruleSetId,
+    ),
+  },
   displayParameter,
   changelog: [
     change('employmentPass', ep.value.revisedFrom, ep.sources, {
@@ -551,6 +617,10 @@ export const malaysiaPolicy = withPolicySources({
       assent: amendment.value.royalAssent,
       age: values.naturalisation.value.minAge,
       newAge: amendment.value.newMinAge,
+    }),
+    change('amendmentColumn', amended.asOf, amendmentSet.sources, {
+      age: values.naturalisation.value.minAge,
+      newAge: amended.values.naturalisation.value.minAge,
     }),
   ],
 });

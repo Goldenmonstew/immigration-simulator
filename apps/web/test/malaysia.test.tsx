@@ -3,12 +3,16 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, test, vi } from 'vitest';
 import { storedReadbackCases } from './readback-cases';
 import {
+  evaluateMalaysiaAmendment,
   evaluateMalaysiaFull,
   type CountryPathway,
   type MyFullRequest,
   type MyPassKind,
 } from '@uk-immigration/engine';
-import { malaysiaFull2026_11 } from '@uk-immigration/policy-data';
+import {
+  malaysiaA1752,
+  malaysiaFull2026_11,
+} from '@uk-immigration/policy-data';
 import Home from '../app/page';
 import { GET as offlinePages } from '../app/offline-pages.json/route';
 import MalaysiaPage from '../app/malaysia/page';
@@ -1223,7 +1227,7 @@ test('blank answers from a share link or storage are unanswered', () => {
         checked++;
       }
   // Every question but the simulation date and the two lists.
-  expect(checked).toBe(59);
+  expect(checked).toBe(60);
 });
 
 test('drafts round-trip in their country envelope and reject other countries', () => {
@@ -2237,3 +2241,295 @@ storedReadbackCases(my, () => naturalisationDraft(), {
     draft.targets = ['cit-naturalisation', 'x'];
   },
 });
+
+// ---------- Act A1752 column (task 153) ----------
+
+const AMENDMENT = 'my.constitution-amendment-2025';
+
+// A permanent resident since childhood, aged 19 on the simulation date and
+// a citizen's child: 18 or over under the amended Article 19(1), under 21
+// under the unamended text.
+function youngDraft(
+  targets: MyTarget[] = ['cit-naturalisation', 'cit-child'],
+): MalaysiaDraft {
+  const draft = naturalisationDraft(targets);
+  return {
+    ...draft,
+    dateOfBirth: '2007-06-01',
+    family: { tie: 'child-of-citizen' },
+    citizenship: { ...draft.citizenship, permanentResidentSince: '2014-01-01' },
+  };
+}
+const column = (draft: MalaysiaDraft, id: string, locale: 'zh-CN' | 'en') =>
+  my.run(draft, locale).columns.find((item) => item.id === id)!;
+const shapeOf = (pathways: CountryPathway[]) =>
+  pathways.map((assessed) => [
+    assessed.id,
+    assessed.status,
+    assessed.timeStatus,
+    assessed.timeEarliestDate,
+    assessed.checks.map((item) => [item.id, item.status]),
+  ]);
+
+test.each(['zh-CN', 'en'] as const)(
+  'the result shows the current rules and the Act A1752 column, each with its own gaps and dates (%s)',
+  (locale) => {
+    const draft = youngDraft();
+    const result = my.run(draft, locale);
+    expect(result.columns.map((item) => item.id)).toEqual([
+      malaysiaFull2026_11.ruleSetId,
+      AMENDMENT,
+    ]);
+    expect(result.policyAsOf).toBe(malaysiaA1752.asOf);
+    // Regression: the current rules column is the engine's own, unchanged.
+    expect(shapeOf(result.columns[0].pathways)).toEqual(
+      shapeOf(
+        evaluateMalaysiaFull(malaysiaRequest(draft, locale)).columns[0]
+          .pathways,
+      ),
+    );
+    expect(result.columns[0].title).toBe(t('my.policy.title', locale));
+    const [now, after] = result.columns.map((item) =>
+      item.pathways.find(
+        (assessed) => assessed.id === 'my.cit.naturalisation',
+      )!,
+    );
+    expect(now.status).toBe('NOT_MET');
+    expect(gapRules(now).map((rule) => rule.id)).toContain('my.cit.age');
+    expect(now.timeEarliestDate).toBe('2028-06-01');
+    expect(check(now, 'my.cit.constitution-amendment')).toBeDefined();
+    expect(after.status).toBe('UNKNOWN');
+    expect(check(after, 'my.cit.age').status).toBe('UNKNOWN');
+    expect(check(after, 'my.cit.age').pendingDetails).toEqual(['PD-510']);
+    expect(after.timeStatus).toBe('UNKNOWN');
+    expect(gapRules(after).map((rule) => rule.id)).toContain('my.cit.age');
+
+    const page = readPageResult(my, locale, draft);
+    const html = render(
+      <ResultView country={my} result={page.result!} draft={page.draft} />,
+      locale,
+    );
+    for (const text of [
+      t('my.policy.title', locale),
+      t('my.policy.amendmentTitle', locale),
+      t('policy.CURRENT_LAW', locale),
+      t('policy.ANNOUNCED_NOT_IN_FORCE', locale),
+      t('my.result.amendmentNotice', locale),
+      'PD-510',
+    ])
+      expect(html, text).toContain(text);
+    expect(html).toContain(`id="${AMENDMENT}-heading"`);
+    expect(html).toContain(
+      t('country.status.FUTURE', locale).replace('{date}', '2028-06-01'),
+    );
+  },
+);
+
+test('routes the amendment leaves alone are the same in both columns', () => {
+  for (const draft of [wifeDraft([...MY_TARGETS]), naturalisationDraft()]) {
+    const [now, after] = my.run(draft, 'en').columns;
+    now.pathways.forEach((assessed, i) => {
+      if (!assessed.id.startsWith('my.cit.'))
+        expect(after.pathways[i], assessed.id).toEqual(assessed);
+    });
+  }
+});
+
+test('the comparison recalculates both columns', () => {
+  const { whatif } = my;
+  const draft = youngDraft(['cit-naturalisation']);
+  // At 21 both readings meet the age.
+  const knobs = { ...whatif.initial(draft), simulationDate: '2028-07-01' };
+  const changed = whatif.apply(draft, knobs);
+  expect(whatif.validate(changed, knobs)).toEqual({});
+  const age = (result: MalaysiaDraft, id: string) =>
+    check(column(result, id, 'zh-CN').pathways[0], 'my.cit.age').status;
+  expect([
+    age(draft, malaysiaFull2026_11.ruleSetId),
+    age(changed, malaysiaFull2026_11.ruleSetId),
+  ]).toEqual(['NOT_MET', 'MET']);
+  expect([age(draft, AMENDMENT), age(changed, AMENDMENT)]).toEqual([
+    'UNKNOWN',
+    'MET',
+  ]);
+  const diff = diffPathways(
+    column(draft, AMENDMENT, 'zh-CN').pathways[0],
+    column(changed, AMENDMENT, 'zh-CN').pathways[0],
+    whatif.compared,
+  );
+  expect(diff.becameMet.map((item) => item.id)).toContain('my.cit.age');
+  for (const locale of ['zh-CN', 'en'] as const) {
+    const html = render(<WhatIfView country={my} draft={draft} />, locale);
+    expect(html).toContain(t('my.policy.title', locale));
+    expect(html).toContain(t('my.policy.amendmentTitle', locale));
+    expect(html).toContain(t('policy.ANNOUNCED_NOT_IN_FORCE', locale));
+    expect(html).toContain(t('my.result.amendmentNotice', locale));
+  }
+});
+
+test('the pending application question shows for the citizenship routes only and is shared only then', () => {
+  const field = 'my-citizenship-pendingApplication';
+  const at = (draft: MalaysiaDraft, title: string) => ({
+    ...draft,
+    step: malaysiaSteps.findIndex((item) => item.title === title),
+  });
+  for (const target of ['cit-naturalisation', 'cit-wife', 'cit-child'] as const)
+    expect(step(at(youngDraft([target]), 'my.form.step5'))).toContain(
+      `id="${field}"`,
+    );
+  expect(
+    malaysiaStepList(wifeDraft(['pr-wife'])).map((item) => item.title),
+  ).not.toContain('my.form.step5');
+  // The Malay self-rating now also shows for a citizen's wife registering.
+  expect(step(at(youngDraft(['cit-wife']), 'my.form.step3'))).toContain(
+    'id="my-language-malay"',
+  );
+  const answered = (targets: MyTarget[]): MalaysiaDraft => {
+    const draft = youngDraft(targets);
+    return {
+      ...draft,
+      citizenship: { ...draft.citizenship, pendingApplication: 'none' },
+    };
+  };
+  expect(
+    activeMalaysiaAnswers(answered(['cit-child'])).citizenship
+      .pendingApplication,
+  ).toBe('none');
+  // Hidden for a route that does not read it: not assessed, not shared.
+  const hidden = answered(['pr-child']);
+  expect(
+    activeMalaysiaAnswers(hidden).citizenship.pendingApplication,
+  ).toBeUndefined();
+  expect(
+    decodeDraft(my, encodeDraft(my, hidden))?.citizenship.pendingApplication,
+  ).toBeUndefined();
+  expect(
+    decodeDraft(my, encodeDraft(my, answered(['cit-child'])))?.citizenship
+      .pendingApplication,
+  ).toBe('none');
+});
+
+test('old drafts and links without the new answer keep the current column and leave the new condition open', () => {
+  const old = youngDraft();
+  expect(old.citizenship.pendingApplication).toBeUndefined();
+  const shared = readPageResult(my, 'zh-CN', encodeDraft(my, old));
+  expect(shared.correction).toBeUndefined();
+  const result = shared.result!;
+  // The current column does not read the answer at all.
+  const pending: MalaysiaDraft = {
+    ...old,
+    citizenship: { ...old.citizenship, pendingApplication: 'naturalisation' },
+  };
+  expect(shapeOf(result.columns[0].pathways)).toEqual(
+    shapeOf(my.run(pending, 'zh-CN').columns[0].pathways),
+  );
+  const saving = check(
+    result.columns[1].pathways[0],
+    'my.cit.amendment-saving',
+  );
+  expect(saving.explanation).toContain('未填是否已有该路径的在审申请');
+  expect(check(result.columns[1].pathways[0], 'my.cit.age').status).toBe(
+    'UNKNOWN',
+  );
+  // Answered "pending", s.12(2) keeps the unamended text.
+  const decided = my.run(pending, 'zh-CN').columns[1].pathways[0];
+  expect(check(decided, 'my.cit.age').status).toBe('NOT_MET');
+  expect(decided.status).toBe(result.columns[0].pathways[0].status);
+});
+
+storedReadbackCases(my, () => youngDraft(), {
+  'the pending application is not an option': (draft) => {
+    (draft.citizenship as Record<string, unknown>).pendingApplication = 'maybe';
+  },
+});
+
+test.each(['zh-CN', 'en'] as const)(
+  'the policy page has a card, parameters, rules and a change for the Act A1752 rule set (%s)',
+  (locale) => {
+    const [current, amendment] = my.policy.ruleSets;
+    expect(my.policy.displayedRuleSets).toEqual(my.policy.ruleSets);
+    expect(amendment).toMatchObject({
+      id: AMENDMENT,
+      kind: 'ANNOUNCED',
+      status: 'ANNOUNCED_NOT_IN_FORCE',
+    });
+    expect(amendment.effectiveFrom).toBeUndefined();
+    expect(current.status).toBe('CURRENT_LAW');
+    expect(my.policy.parameters[AMENDMENT].asOf).toBe(malaysiaA1752.asOf);
+    // Each rule set shows its own values.
+    const minAge = (id: string) =>
+      (
+        my.policy.displayParameter!('naturalisation', locale, id) as Record<
+          string,
+          string | number
+        >
+      )[t('my.param.minAge', locale)];
+    expect([minAge(current.id), minAge(AMENDMENT)]).toEqual([21, 18]);
+    const html = render(<MalaysiaPolicyPage />, locale);
+    expect(html).toContain(`data-rule-set="${AMENDMENT}"`);
+    expect(html).toContain(t('my.policy.amendmentTitle', locale));
+    expect(html).toContain(t('policy.ANNOUNCED_NOT_IN_FORCE', locale));
+    expect(html).toContain(
+      t('my.policy.change.amendmentColumn', locale).replaceAll('"', '&quot;'),
+    );
+    expect(html).toContain(`data-policy-change="${malaysiaA1752.asOf}"`);
+    for (const id of ['SRC-501', 'SRC-502'])
+      expect(html).toContain(`data-source="${id}"`);
+    expect(my.policy.rules[AMENDMENT].map((rule) => rule.id)).toEqual(
+      expect.arrayContaining([
+        'my.cit.amendment-saving',
+        'my.cit.malay-language',
+      ]),
+    );
+  },
+);
+
+test('the policy page lists exactly the sources and pending details the Act A1752 column cites', () => {
+  const answers = [
+    'none',
+    'naturalisation',
+    'wife-registration',
+    'child-registration',
+    undefined,
+  ] as const;
+  const cited = new Map<string, Set<string>>();
+  // The boundaries random dates rarely reach, as for the current column.
+  const boundaries: MyFullRequest[] = [
+    { simulationDate: '2026-05-01', dateOfBirth: '2008-05-01' },
+    {
+      simulationDate: '2026-11-24',
+      family: { tie: 'none' },
+      passes: [
+        { kind: 'employment', from: '2021-09-01', to: '2023-11-30' },
+        { kind: 'employment', from: '2024-05-01', to: '2027-12-31' },
+      ],
+    },
+  ];
+  [...boundaries, ...randomRequests(3000, 153)].forEach((request, i) => {
+    const pendingApplication = answers[i % answers.length];
+    const assessed = evaluateMalaysiaAmendment({
+      ...request,
+      citizenship: { ...request.citizenship, pendingApplication },
+    });
+    for (const pathway of assessed.pathways)
+      for (const item of pathway.checks) {
+        const entry = cited.get(item.id) ?? new Set();
+        cited.set(item.id, entry);
+        for (const source of item.sources)
+          entry.add(`${source.srcId} ${source.locator}`);
+        for (const pd of item.pendingDetails ?? []) entry.add(pd);
+      }
+  });
+  const listed = new Map(
+    my.policy.rules[AMENDMENT].map((rule) => [
+      rule.id,
+      [
+        ...rule.sources.map((source) => `${source.srcId} ${source.locator}`),
+        ...rule.pendingDetails,
+      ].sort(),
+    ]),
+  );
+  expect(listed).toEqual(
+    new Map([...cited].map(([id, entry]) => [id, [...entry].sort()])),
+  );
+}, 30_000);

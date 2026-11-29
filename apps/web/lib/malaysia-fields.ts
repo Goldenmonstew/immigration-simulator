@@ -419,10 +419,12 @@ export const malaysiaSteps: MalaysiaStep[] = [
         id: 'language',
         path: ['language'],
         fields: [
+          // Registration as a citizen's wife reads it only in the Act A1752
+          // column (new Article 15(1)(c)).
           choice('malay', levels, {
             set: 'level',
             hint: 'selfRating',
-            for: [...PR, 'cit-naturalisation'],
+            for: [...PR, 'cit-naturalisation', 'cit-wife'],
           }),
           choice('english', levels, {
             set: 'level',
@@ -496,6 +498,20 @@ export const malaysiaSteps: MalaysiaStep[] = [
           choice('renounceOtherNationality', ['yes', 'no', 'unsure'], {
             for: ['cit-naturalisation', 'cit-wife', 'cit-child'],
           }),
+          // Read only by the Act A1752 column (s.12(2)).
+          choice(
+            'pendingApplication',
+            [
+              'none',
+              'naturalisation',
+              'wife-registration',
+              'child-registration',
+            ],
+            {
+              hint: 'pendingApplication',
+              for: ['cit-naturalisation', 'cit-wife', 'cit-child'],
+            },
+          ),
           ...(
             [
               'completeTravelRecords',

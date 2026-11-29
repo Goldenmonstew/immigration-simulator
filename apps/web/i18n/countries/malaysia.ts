@@ -27,6 +27,9 @@ export const myZh = {
   'my.result.notice':
     '所有条件按模拟日期（视为递交日）核对。年限条件已满足时，永久居留之妻、之夫、子女与完全外国人类、REP 配偶、Residence Pass 第 3、4 类与 RP-T 的“仅按时间条件推算的日期”是当前连续满足的起点；REP 子女、Residence Pass 第 5 类（前公民）、归化、公民之妻登记与公民子女登记显示的是模拟日期本身。尚未满足时，这个日期是最早满足的日期。永久居留与公民身份即使门槛全部满足，仍由主管机关裁量批准。',
 
+  'my.result.amendmentNotice':
+    '第二栏不是现行法律：它按 Constitution (Amendment) Act 2025 [Act A1752] 修正后的条文评估。这部宪法修正案已经刊宪，但尚未生效，生效日未定；本栏假设它在模拟日期已生效。修正案只改变归化与登记为公民的条件，其他路径与现行规则一栏相同。保留条款是否适用于生效前出生者此后提出的申请，原文未写明，两种读法结论不同的条件显示为待确认。',
+
   'my.whatif.date': '模拟日期（递交日）',
   'my.whatif.dateHint':
     '年龄、准证、居住与护照效期按新日期重新计算；已纳税年数、工作经验年数和每年在马天数按问卷所填数值，不随日期推进。',
@@ -41,6 +44,7 @@ export const myZh = {
 
   'my.policy.pageTitle': '马来西亚政策依据',
   'my.policy.title': '马来西亚现行规则',
+  'my.policy.amendmentTitle': '宪法修正案生效后（Act A1752）',
   'my.policy.change.employmentPass': '就业准证薪资门槛修订',
   'my.policy.change.employmentPass.summary':
     '此日起递交的就业准证按新的基本月薪分类：第 1 类 RM{category1}、第 2 类 RM{category2}、第 3 类 RM{category3}；此前为 RM{oldcategory1}、RM{oldcategory2}、RM{oldcategory3}。',
@@ -52,7 +56,10 @@ export const myZh = {
     '新申请经 MM2H 系统递交，每宗另收系统处理费 RM{amount}（不含销售与服务税）。',
   'my.policy.change.amendment': '2025 年宪法修正案刊宪（尚未生效）',
   'my.policy.change.amendment.summary':
-    'Act A1752 于 {assent} 御准、此日刊宪，生效日另行公告。生效后归化年龄由 {age} 岁降为 {newAge} 岁，公民之妻登记须有马来语知识；生效前已递交的申请按旧法处理，本工具仍按现行条文评估。',
+    'Act A1752 于 {assent} 御准、此日刊宪，生效日另行公告。生效后归化年龄由 {age} 岁降为 {newAge} 岁，公民之妻登记须有马来语知识；生效前已递交的申请按旧法处理。现行规则一栏仍按现行条文评估。',
+  'my.policy.change.amendmentColumn': '结果页新增"宪法修正案生效后"一栏',
+  'my.policy.change.amendmentColumn.summary':
+    '此日核对法律库，Act A1752 仍未生效。结果页另列一栏，假设修正案在模拟日期已生效：归化与公民子女登记的年龄由 {age} 岁改为 {newAge} 岁，公民之妻登记须有马来语知识，登记后的维持按新条文；已在审的申请按旧法处理。保留条款 s.12(1) 的适用范围未写明，两种读法结论不同时为待确认。',
 
   'my.param.marriageYears': '结婚年数（至少）',
   'my.param.ltsvpMonthsOver': '持公民之妻准证超过（月）',
@@ -187,6 +194,9 @@ export const myEn: Record<keyof typeof myZh, string> = {
   'my.result.notice':
     'Every requirement is checked on the simulation date, taken as the application date. When the time requirements are met, the “date based on time requirements alone” is when the current unbroken period of meeting them began for permanent residence as a wife, husband, child or fully foreign national, an REP participant’s spouse, the Residence Pass in Categories 3 and 4 and RP-T, and the simulation date itself for an REP participant’s child, a former citizen’s Residence Pass (Category 5), naturalisation and registration as a citizen’s wife or child. When they are not yet met, it is the first date they are. Permanent residence and citizenship remain at the authorities’ discretion even when every threshold is met.',
 
+  'my.result.amendmentNotice':
+    'The second column is not current law: it assesses the text as amended by the Constitution (Amendment) Act 2025 [Act A1752]. This constitutional amendment has been gazetted but is not yet in force, and no commencement date has been set; the column assumes it is in force on the simulation date. The amendment only changes the conditions for naturalisation and registration as a citizen, so every other route is as in the current rules column. Whether its saving clause covers later applications by people born before it comes into force is not stated, so conditions the two readings decide differently show as needing confirmation.',
+
   'my.whatif.date': 'Simulation date (application date)',
   'my.whatif.dateHint':
     'Ages, passes, residence and passport validity are worked out again for the new date. Years of tax paid, years of experience and days in Malaysia each year stay as entered and do not move with the date.',
@@ -202,6 +212,8 @@ export const myEn: Record<keyof typeof myZh, string> = {
 
   'my.policy.pageTitle': 'Policy basis for Malaysia',
   'my.policy.title': 'Current Malaysian rules',
+  'my.policy.amendmentTitle':
+    'Once the constitutional amendment is in force (Act A1752)',
   'my.policy.change.employmentPass':
     'Employment Pass salary thresholds revised',
   'my.policy.change.employmentPass.summary':
@@ -215,7 +227,11 @@ export const myEn: Record<keyof typeof myZh, string> = {
   'my.policy.change.amendment':
     'Constitution (Amendment) Act 2025 gazetted (not yet in force)',
   'my.policy.change.amendment.summary':
-    'Act A1752 received royal assent on {assent} and was gazetted on this date; the commencement date is still to be appointed. Once in force, the naturalisation age falls from {age} to {newAge} and a citizen’s wife registering needs knowledge of Malay. Applications made before then are decided under the old text, and this tool still assesses the current text.',
+    'Act A1752 received royal assent on {assent} and was gazetted on this date; the commencement date is still to be appointed. Once in force, the naturalisation age falls from {age} to {newAge} and a citizen’s wife registering needs knowledge of Malay. Applications made before then are decided under the old text. The current rules column still assesses the current text.',
+  'my.policy.change.amendmentColumn':
+    'Result page adds a column for the constitutional amendment',
+  'my.policy.change.amendmentColumn.summary':
+    'Checked against the legal database on this date, Act A1752 is still not in force. The result page adds a column that assumes it is in force on the simulation date: the age for naturalisation and for registering a citizen’s child changes from {age} to {newAge}, a citizen’s wife registering needs knowledge of Malay, and keeping citizenship after registration follows the new text. Applications already pending are decided under the old text. The reach of the saving clause s.12(1) is not stated, so conditions the two readings decide differently need confirmation.',
 
   'my.param.marriageYears': 'Years married (at least)',
   'my.param.ltsvpMonthsOver': 'Months on the wife-of-citizen pass (more than)',
