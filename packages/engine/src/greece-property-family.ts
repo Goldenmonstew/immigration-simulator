@@ -44,7 +44,8 @@ interface GoldenVisaAnswers {
   overseasFilingDate?: IsoDate;
   /** Entry and completion of the outstanding insurance and biometric evidence. */
   overseasEvidenceCompletedOn?: IsoDate;
-  regime?: 'current' | 'legacy-card' | 'transition';
+  /** earlier-completed: first filing on an investment completed under an earlier threshold, including after a lapsed card. */
+  regime?: 'current' | 'legacy-card' | 'transition' | 'earlier-completed';
   /** Legal basis recorded in the original grant, for use restrictions at renewal. */
   originalGrantTier?: 'standard' | 'conversion' | 'listed';
   originalConditionsStillMet?: boolean;
@@ -902,14 +903,59 @@ function conversionTier(a: GoldenVisaAnswers, filed: IsoDate): Answer {
   );
 }
 
+// Threshold at completion (final contract and full payment), or false outside the earlier tiers.
+function earlierThreshold(a: GoldenVisaAnswers): number | false | undefined {
+  const t = p.gvEarlierCompleted.value;
+  const v = p.gvTransitionalValues.value;
+  const done = a.closingDate;
+  if (done === undefined) return;
+  if (done <= p.gvEarlierAllAreasBy.value) return t.allAreasEur;
+  if (done > p.gvEarlierCompleteBy.value) return false;
+  if (a.legacyZone === undefined) return;
+  if (a.legacyZone === 'legacy-other') return v.legacyOther;
+  const deposit = all(
+    done <= p.gvEarlierHighDepositCompleteBy.value,
+    minimum(a.depositPercent, t.highDepositPercent),
+    beforeOrOn(a.depositDate, p.gvEarlierHighDepositBy.value),
+  );
+  if (deposit) return t.highDepositEur;
+  if (deposit === false || (a.qualifyingValueEur ?? 0) >= v.legacyHigh)
+    return v.legacyHigh;
+}
+
+// Only the €500,000 tier in the named zones required a single property.
+function singlePropertyTier(a: GoldenVisaAnswers): boolean {
+  return earlierThreshold(a) === p.gvTransitionalValues.value.legacyHigh;
+}
+
+function earlierTerms(a: GoldenVisaAnswers, sim: IsoDate): Answer {
+  const threshold = earlierThreshold(a);
+  const count = a.propertyCount;
+  return all(
+    beforeOrOn(a.closingDate, sim),
+    threshold === false
+      ? false
+      : threshold === undefined
+        ? undefined
+        : minimum(a.qualifyingValueEur, threshold),
+    count === undefined
+      ? undefined
+      : count === 1 || (singlePropertyTier(a) ? false : undefined),
+  );
+}
+
 function legacyTerms(
   a: GoldenVisaAnswers,
   sim: IsoDate,
   renewal: boolean,
 ): Answer {
   if (a.regime === 'current') return true;
-  if (a.regime === 'legacy-card')
+  if (
+    a.regime === 'legacy-card' ||
+    (a.regime === 'earlier-completed' && renewal)
+  )
     return all(renewal, a.originalConditionsStillMet);
+  if (a.regime === 'earlier-completed') return earlierTerms(a, sim);
   if (a.regime !== 'transition') return;
   const ordinaryCutoff = beforeOrOn(a.closingDate, p.gvLegacyCompleteBy.value);
   const replacementCutoff = all(
@@ -1001,7 +1047,19 @@ function goldenChecks(req: GrFullRequest, c: GrContext): CountryCheck[] {
   const sim = req.simulationDate;
   const renewal = a.stage === 'renewal';
   const historical = sim < p.gvReformEffective.value;
-  const legacy = a.regime === 'legacy-card' || a.regime === 'transition';
+  const legacy =
+    a.regime === 'legacy-card' ||
+    a.regime === 'transition' ||
+    a.regime === 'earlier-completed';
+  const earlier = a.regime === 'earlier-completed' && !renewal && !historical;
+  const t = {
+    ...p.gvEarlierCompleted.value,
+    allAreasBy: p.gvEarlierAllAreasBy.value,
+    highDepositBy: p.gvEarlierHighDepositBy.value,
+    highDepositCompleteBy: p.gvEarlierHighDepositCompleteBy.value,
+    completeBy: p.gvEarlierCompleteBy.value,
+  };
+  const v = p.gvTransitionalValues.value;
   const current = a.regime === 'current' && !historical;
   const transfer =
     a.acquisition === 'inheritance' || a.acquisition === 'parental-gift';
@@ -1164,7 +1222,8 @@ function goldenChecks(req: GrFullRequest, c: GrContext): CountryCheck[] {
       a.touristLeaseKind !== 'timeshare' &&
       a.eotLeaseAcknowledgment !== true;
     const acquisitionEvidence = all(
-      a.notarialEvidence,
+      // Circular 1/2026 lets a lapsed card holder file the contract and settlement deed instead.
+      earlier && a.notarialEvidence === false ? undefined : a.notarialEvidence,
       !(companyLease || a.title === 'wholly-owned-eu-company') ||
         a.companyOwnershipDocumentsReady,
       constructionEvidence,
@@ -1214,6 +1273,9 @@ function goldenChecks(req: GrFullRequest, c: GrContext): CountryCheck[] {
               ? '提供合格旅游租约及租金付款公证。旧部令明列分时租约须有希腊国家旅游组织（ΕΟΤ）知悉该租约的证明；综合旅游住宿长期租约须核实当时的材料要求。'
               : '提供合格旅游租约、公证人的租金及付款证明，以及希腊国家旅游组织（ΕΟΤ）已知悉该具体租约的证明。'
             : '确认价款付清、解除条件已撤销、付款渠道和汇款人合规，且已核对原业主用卡记录。') +
+          (earlier
+            ? '旧门槛投资首次申请，付款方式须符合现行规定；旧卡失效后重新申请而无法取得公证证明的，可改交买卖合同及付清价款的公证书。'
+            : '') +
           registrationZh +
           e9Zh +
           (companyLease || a.title === 'wholly-owned-eu-company'
@@ -1229,6 +1291,9 @@ function goldenChecks(req: GrFullRequest, c: GrContext): CountryCheck[] {
               ? 'Provide the qualifying lease and notarised evidence of rent and payment. The earlier decision expressly required ΕΟΤ acknowledgment of a specific timeshare lease. Verify the historical requirement for a long-term lease in a tourist complex.'
               : 'Provide the qualifying tourist lease, the notary’s certificate of rent and payment, and proof that the Greek National Tourism Organisation (ΕΟΤ) has acknowledged this specific lease.'
             : 'Confirm full payment, released conditions, a qualifying bank channel and payer, and the seller’s investor-card record.') +
+          (earlier
+            ? ' For a first filing at an earlier threshold, payment must meet the current rules. Where a lapsed card holder cannot obtain the notary’s certificate, the purchase contract and settlement deed may be filed instead.'
+            : '') +
           registrationEn +
           e9En +
           (companyLease || a.title === 'wholly-owned-eu-company'
@@ -1379,14 +1444,27 @@ function goldenChecks(req: GrFullRequest, c: GrContext): CountryCheck[] {
         grSource('F23', 'art. 64(3)–(4), p. 1200'),
         ...p.gvLegacyCompleteBy.sources,
         ...p.gvTransitionalValues.sources,
+        ...(earlier ? p.gvEarlierCompleted.sources : []),
       ],
       historical
         ? '按模拟日有效的原始投资条件核验，请确认当时适用的金额、区域与产权。'
-        : '旧卡按原批条件续期。过渡购房须按法定日期锁定并完成交易；换房另有截止日。',
+        : earlier
+          ? `门槛提高前已签最终合同并付清的投资，可按完成时的门槛首次申请，旧卡失效未续的也可。${t.allAreasBy} 前完成的全国 €${t.allAreasEur}。此后至 ${t.completeBy} 完成的，原高价区单处 €${v.legacyHigh}、其他地区 €${v.legacyOther}；原高价区在 ${t.highDepositBy} 前付 ${t.highDepositPercent}% 订金并签预约、${t.highDepositCompleteBy} 前完成的，仍为 €${t.highDepositEur}。`
+          : '旧卡按原批条件续期。过渡购房须按法定日期锁定并完成交易；换房另有截止日。',
       historical
         ? 'Confirm that the investment meets the value, zone and title rules in force on the simulation date.'
-        : 'Legacy cards renew under their original terms. Transitional purchases need a timely deposit and closing, with a separate replacement deadline.',
-      historical || legacy ? ['PD-308'] : undefined,
+        : earlier
+          ? `An investment with a final contract and full payment before a threshold rise may support a first filing at the threshold in force on completion, also after a lapsed card. Completion by ${t.allAreasBy}: €${t.allAreasEur} anywhere. Completion from then to ${t.completeBy}: €${v.legacyHigh} for one property in the former high-value zones, €${v.legacyOther} elsewhere. In those zones a ${t.highDepositPercent}% deposit and preliminary contract by ${t.highDepositBy} with completion by ${t.highDepositCompleteBy} keeps €${t.highDepositEur}.`
+          : 'Legacy cards renew under their original terms. Transitional purchases need a timely deposit and closing, with a separate replacement deadline.',
+      [
+        ...(historical || legacy ? ['PD-308'] : []),
+        ...(earlier &&
+        a.propertyCount !== undefined &&
+        a.propertyCount > 1 &&
+        !singlePropertyTier(a)
+          ? ['PD-445']
+          : []),
+      ],
     ),
   );
   return checks;

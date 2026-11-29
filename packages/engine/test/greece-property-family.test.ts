@@ -384,6 +384,111 @@ describe('Β.5 property and family conditions', () => {
       'MET',
     );
   });
+  test('Circular 1/2026: a first application on an investment completed under an earlier threshold', () => {
+    const e: Partial<Investor> = {
+      regime: 'earlier-completed',
+      qualifyingValueEur: 250000,
+      closingDate: '2017-06-01',
+      propertyCount: 1,
+    };
+    // Clarification 6, example 1: a 2017 purchase of €250,000, never filed.
+    expect(gv('GV-10', e).status).toBe('MET');
+    expect(gv('GV-10', { ...e, qualifyingValueEur: 249999 }).status).toBe(
+      'NOT_MET',
+    );
+    expect(gv('GV-10', { ...e, closingDate: undefined }).status).toBe(
+      'UNKNOWN',
+    );
+    expect(gv('GV-10', { ...e, closingDate: '2026-11-24' }).status).toBe(
+      'NOT_MET',
+    );
+    // Current-tier checks do not apply; the earlier tier decides.
+    expect(() => gv('GV-01', e)).toThrow('Missing GV-01');
+    // Annex row 2: 10% deposit by 2023-07-31 and completion by 2024-04-30 keep €250,000 in the named zones.
+    const deposit: Partial<Investor> = {
+      ...e,
+      legacyZone: 'legacy-high',
+      closingDate: '2024-04-30',
+      depositPercent: 10,
+      depositDate: '2023-07-31',
+    };
+    expect(gv('GV-10', deposit).status).toBe('MET');
+    expect(gv('GV-10', { ...deposit, depositDate: '2023-08-01' }).status).toBe(
+      'NOT_MET',
+    );
+    expect(gv('GV-10', { ...deposit, closingDate: '2024-05-01' }).status).toBe(
+      'NOT_MET',
+    );
+    expect(gv('GV-10', { ...deposit, depositDate: undefined }).status).toBe(
+      'UNKNOWN',
+    );
+    // Annex row 3: a single property of €500,000 completed by 2024-08-31.
+    const high: Partial<Investor> = {
+      ...e,
+      legacyZone: 'legacy-high',
+      qualifyingValueEur: 500000,
+      closingDate: '2024-08-31',
+      propertyCount: 1,
+    };
+    expect(gv('GV-10', high).status).toBe('MET');
+    expect(gv('GV-10', { ...high, propertyCount: 2 }).status).toBe('NOT_MET');
+    expect(gv('GV-10', { ...high, propertyCount: undefined }).status).toBe(
+      'UNKNOWN',
+    );
+    expect(gv('GV-10', { ...high, closingDate: '2024-09-01' }).status).toBe(
+      'NOT_MET',
+    );
+    expect(gv('GV-10', { ...high, qualifyingValueEur: 499999 }).status).toBe(
+      'NOT_MET',
+    );
+    expect(gv('GV-10', { ...high, legacyZone: undefined }).status).toBe(
+      'UNKNOWN',
+    );
+    // Annex row 4: €250,000 elsewhere.
+    const other: Partial<Investor> = {
+      ...high,
+      legacyZone: 'legacy-other',
+      qualifyingValueEur: 250000,
+    };
+    expect(gv('GV-10', other).status).toBe('MET');
+    expect(gv('GV-10', other).pendingDetails ?? []).not.toContain('PD-445');
+    // Rows 1, 2 and 4 admit several properties; Clarification 1 requires one (PD-445).
+    for (const several of [
+      { ...e, propertyCount: 2 },
+      { ...deposit, propertyCount: 2 },
+      { ...other, propertyCount: 3 },
+    ])
+      expect(gv('GV-10', several)).toMatchObject({
+        status: 'UNKNOWN',
+        pendingDetails: expect.arrayContaining(['PD-445']),
+      });
+    expect(
+      gv('GV-10', { ...e, propertyCount: 2, qualifyingValueEur: 1 }).status,
+    ).toBe('NOT_MET');
+    // Short-let restriction does not reach property acquired under earlier rules.
+    expect(gv('GV-04', { ...e, use: 'short-let-or-short-sublet' }).status).toBe(
+      'MET',
+    );
+    // Before the reform the historical branch decides.
+    expect(
+      gv('GV-10', e, { simulationDate: '2024-04-04' }).explanation,
+    ).toContain('in force on the simulation date');
+    // A lapsed card holder may substitute the contract and settlement deed for the notary's certificate.
+    expect(gv('GV-03', { ...e, notarialEvidence: false })).toMatchObject({
+      status: 'UNKNOWN',
+      explanation: expect.stringContaining('settlement deed'),
+    });
+    expect(gv('GV-03', { notarialEvidence: false }).status).toBe('NOT_MET');
+    // A renewal keeps the conditions of the earlier grant.
+    expect(
+      gv('GV-10', {
+        ...e,
+        stage: 'renewal',
+        retainsInvestment: true,
+        originalConditionsStillMet: true,
+      }).status,
+    ).toBe('MET');
+  });
 });
 
 describe('Ο.3 and Μ.3 Greek citizen family', () => {

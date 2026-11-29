@@ -276,6 +276,10 @@ const official = {
   F62: ['SRC-378', 'https://api.et.gr/apiFEK/1/2021/81/pdf'],
   F63: ['SRC-379', 'https://api.et.gr/apiFEK/1/1983/25/pdf'],
   F64: ['SRC-350', 'https://api.et.gr/apiFEK/1/2012/85/pdf'],
+  F65: [
+    'SRC-550',
+    'https://diavgeia.gov.gr/doc/%CE%A8%CE%A3%CE%99746%CE%9C%CE%94%CE%A8%CE%9F-%CE%94%CE%A7%CE%9C',
+  ],
 } as const;
 
 export function grSource(
@@ -732,6 +736,62 @@ export const greeceFull2026_11 = {
     gvTransitionalValues: {
       value: { legacyHigh: 500000, legacyOther: 250000 },
       sources: [grSource('F53', 'Circular 9/2024, II(δ), p5')],
+    },
+    // An investment completed before a threshold rise keeps the threshold in force at completion.
+    gvEarlierCompleted: {
+      value: {
+        allAreasEur: 250000,
+        highDepositPercent: 10,
+        highDepositEur: 250000,
+      },
+      sources: [
+        grSource('F23', 'art. 64(1), art. 100(2)(α)–(β), p. 1198'),
+        grSource(
+          'F65',
+          'Circular 1/2026, Clarification 6, pp. 8–9; Annex rows 1–4, p. 24',
+        ),
+      ],
+    },
+    // Completion (final contract and full payment) for the all-areas tier.
+    gvEarlierAllAreasBy: {
+      value: '2023-07-31',
+      sources: [
+        grSource('F23', 'art. 64(1), art. 100(2)(α)–(β), p. 1198'),
+        grSource(
+          'F65',
+          'Circular 1/2026, Clarification 6, pp. 8–9; Annex rows 1–4, p. 24',
+        ),
+      ],
+    },
+    gvEarlierHighDepositBy: {
+      value: '2023-07-31',
+      sources: [
+        grSource('F23', 'art. 64(1), art. 100(2)(α)–(β), p. 1198'),
+        grSource(
+          'F65',
+          'Circular 1/2026, Clarification 6, pp. 8–9; Annex rows 1–4, p. 24',
+        ),
+      ],
+    },
+    gvEarlierHighDepositCompleteBy: {
+      value: '2024-04-30',
+      sources: [
+        grSource('F23', 'art. 64(1), art. 100(2)(α)–(β), p. 1198'),
+        grSource(
+          'F65',
+          'Circular 1/2026, Clarification 6, pp. 8–9; Annex rows 1–4, p. 24',
+        ),
+      ],
+    },
+    gvEarlierCompleteBy: {
+      value: '2024-08-31',
+      sources: [
+        grSource('F23', 'art. 64(1), art. 100(2)(α)–(β), p. 1198'),
+        grSource(
+          'F65',
+          'Circular 1/2026, Clarification 6, pp. 8–9; Annex rows 1–4, p. 24',
+        ),
+      ],
     },
     minimumMonthlyGrossEur: {
       value: 920,
