@@ -550,12 +550,25 @@ export function validateNzStep(draft: NzDraft) {
 // from the sponsor, so it is left unanswered. The former count of
 // sponsorships has no key here and is dropped as unanswered (F2.10.10(b)).
 function upgradeAnswers(answers: Record_): Record_ {
+  return upgradeCitizenshipCharacter(upgradePartner(answers));
+}
+
+function upgradePartner(answers: Record_): Record_ {
   const path = ['family', 'partner'];
   const { sponsorPoliceEvidence, ...partner } = recordAt(answers, path);
   if (sponsorPoliceEvidence === undefined) return answers;
   if (sponsorPoliceEvidence === true)
     partner.sponsorPoliceCertificates ??= 'provided-unconfirmed';
   return withRecordAt(answers, path, partner);
+}
+
+// "Protection order" did not say whether the order was still in force, which
+// decides between a bar and a review (SRC-231 pp15–16): ask again.
+function upgradeCitizenshipCharacter(answers: Record_): Record_ {
+  const path = ['resident', 'citizenship'];
+  const { character, ...citizenship } = recordAt(answers, path);
+  if (character !== 'protection-order') return answers;
+  return withRecordAt(answers, path, citizenship);
 }
 
 // Local drafts and saved scenarios are read without the share decoder.

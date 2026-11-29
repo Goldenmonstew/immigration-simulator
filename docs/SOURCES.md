@@ -2899,6 +2899,8 @@ R2.40(d) 及其所引条例第 20(2A)(a)–(b) 条要求在入境管制区外的
 ### SRC-231 DIA Citizenship Guidance Document（2026 年 10 月）
 
 - `policy-sources/2026-10-14-nz-dia-citizenship-guidance.pdf` → <https://www.dia.govt.nz/diawebsite.nsf/Files/Citizenship-2026/$file/Citizenship-Guidance-Document-October-2026.pdf>
+- p8（1(a) Entitlement to reside in New Zealand）：澳大利亚公民、获发新西兰居民签证的澳大利亚永久居民明确符合 s8(2)(a)；pp9–11 的在境计算只看在新西兰且有无限期居留权的天数（任务 149）。
+- p15（Family violence）：家暴施害者在承担责任、处理成因、任何保护令已解除、暴力确已过去之前不符合品格要求；p16 把签发过保护令列为须请申请人解释的不利信息（任务 149）。
 
 ### SRC-232 govt.nz 入籍资格、申请、儿童、宣誓与拟实施考试
 

@@ -1309,7 +1309,7 @@ describe('citizenship by grant', () => {
       parentCitizenOrAboutToBe: true,
       english: 'insufficient',
       understandsResponsibilities: false,
-      character: 'protection-order',
+      character: 'protection-order-in-force',
       oath: 'unwilling',
     };
     expect(citizen(child, req).status).toBe('MET');
@@ -1414,6 +1414,74 @@ describe('citizenship by grant', () => {
     expect(
       en.checks.every((c) => c.sources.every((s) => s.locator.length > 0)),
     ).toBe(true);
+  });
+  // SRC-231 p8: an Australian citizen, or an Australian permanent resident
+  // issued a New Zealand resident visa, is entitled to be in New Zealand
+  // indefinitely; s8(2)(b) then counts the days present in New Zealand. A
+  // resident visa granted on each arrival (R5.30.1) carries no travel
+  // conditions to outlast, so departures do not end the count.
+  it('counts presence for Australian citizens and residents from their first resident visa on arrival (s8(2)(b), SRC-231 p8)', () => {
+    const trips = [2021, 2022, 2023, 2024, 2025, 2026].map((year) => ({
+      departed: `${year}-03-01`,
+      returned: `${year}-03-31`,
+    }));
+    const req = {
+      firstArrival: '2019-01-01',
+      residentVisa: { granted: '2019-01-01', category: 'general' as const },
+      trips,
+    };
+    // Read as one resident visa, it lapsed when its two-year travel
+    // conditions ended while abroad in March 2021.
+    expect(check(citizen({}, req), 'NZ-P3-1-STATUS').status).toBe('NOT_MET');
+    const path = citizen({ australianBasis: true }, req);
+    expect(check(path, 'NZ-P3-1-STATUS').status).toBe('MET');
+    expect(check(path, 'NZ-P3-1-PRESENCE').status).toBe('MET');
+    expect(path.status).toBe('MET');
+    // 125 days away in the last year leaves 240 present, 126 leaves 239.
+    const away = (returned: string) =>
+      check(
+        citizen(
+          { australianBasis: true },
+          {
+            ...req,
+            trips: [...trips.slice(0, 5), { departed: '2026-01-01', returned }],
+          },
+        ),
+        'NZ-P3-1-PRESENCE',
+      ).status;
+    expect(away('2026-05-07')).toBe('MET');
+    expect(away('2026-05-08')).toBe('NOT_MET');
+    // Days before the first resident visa on arrival do not count.
+    expect(
+      check(
+        citizen(
+          { australianBasis: true },
+          {
+            ...req,
+            residentVisa: { granted: '2022-06-01', category: 'general' },
+          },
+        ),
+        'NZ-P3-1-PRESENCE',
+      ).status,
+    ).toBe('NOT_MET');
+    // Abroad with no return yet: the current absence cannot be counted.
+    const abroad = pathway(
+      'NZ-CITIZENSHIP',
+      {
+        citizenship: { ...citizenReady, australianBasis: true },
+        prv: prvReady,
+        travel: { currentlyInNz: false },
+      },
+      req,
+    );
+    expect(check(abroad, 'NZ-P3-1-PRESENCE').status).toBe('UNKNOWN');
+  });
+  it('keeps a protection order in force as a bar and sends a discharged one to review (SRC-231 pp15–16)', () => {
+    const status = (c: Citizen) => check(citizen(c), 'NZ-P3-3').status;
+    expect(status({ character: 'protection-order-in-force' })).toBe('NOT_MET');
+    expect(status({ character: 'protection-order-discharged' })).toBe(
+      'UNKNOWN',
+    );
   });
 });
 

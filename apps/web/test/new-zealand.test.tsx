@@ -754,6 +754,74 @@ test('older partner answers read back with their meaning or unanswered', () => {
   expect(no).not.toHaveProperty('sponsorPoliceCertificates');
 });
 
+test('an older "protection order" answer is asked again; the new answers split a bar from a review', () => {
+  const withCharacter = (character: string): NzDraft => {
+    const draft = citizenshipDraft();
+    return {
+      ...draft,
+      answers: {
+        ...draft.answers,
+        resident: {
+          ...draft.answers.resident,
+          citizenship: { ...citizenship, character } as never,
+        },
+      },
+    };
+  };
+  const old = withCharacter('protection-order');
+  const link = Buffer.from(
+    JSON.stringify({ country: 'nz', v: 1, draft: old }),
+  ).toString('base64url');
+  // The old answer did not say whether the order was still in force.
+  const read = decodeDraft(nz, link)!;
+  expect(read).toEqual(nz.decodeDraft(old));
+  expect(read.answers.resident!.citizenship).not.toHaveProperty('character');
+  expect(outcome(read, 'NZ-CITIZENSHIP').checks['NZ-P3-3']).toBe('UNKNOWN');
+  expect(
+    outcome(withCharacter('protection-order-in-force'), 'NZ-CITIZENSHIP')
+      .checks['NZ-P3-3'],
+  ).toBe('NOT_MET');
+  expect(
+    outcome(withCharacter('protection-order-discharged'), 'NZ-CITIZENSHIP')
+      .checks['NZ-P3-3'],
+  ).toBe('UNKNOWN');
+});
+
+test('an Australian basis counts every day present since the first resident visa on arrival', () => {
+  const draft = citizenshipDraft();
+  const australian: NzDraft = {
+    ...draft,
+    answers: {
+      ...draft.answers,
+      residentVisa: { granted: '2019-01-01', category: 'general' },
+      permanentResidentVisa: undefined,
+      trips: [2021, 2022, 2023, 2024, 2025, 2026].map((year) => ({
+        departed: `${year}-03-01`,
+        returned: `${year}-03-31`,
+      })),
+    },
+  };
+  expect(outcome(australian, 'NZ-CITIZENSHIP').checks['NZ-P3-1-STATUS']).toBe(
+    'NOT_MET',
+  );
+  const answered: NzDraft = {
+    ...australian,
+    answers: {
+      ...australian.answers,
+      resident: {
+        ...australian.answers.resident,
+        citizenship: { ...citizenship, australianBasis: true },
+        // No s49(1) conditions on the visa.
+        prv: { conditions: 'none' },
+      },
+    },
+  };
+  expect(outcome(answered, 'NZ-CITIZENSHIP')).toMatchObject({
+    status: 'MET',
+    checks: { 'NZ-P3-1-STATUS': 'MET', 'NZ-P3-1-PRESENCE': 'MET' },
+  });
+});
+
 test('travel without a chosen action asks for it instead of assessing a first entry (RV3.5)', () => {
   // Granted onshore on 2026-09-01, overseas from 2026-11-01 until a planned
   // return on 2026-12-15. RV3.5(b) needs a first resident day 12 months

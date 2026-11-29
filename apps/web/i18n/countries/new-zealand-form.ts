@@ -147,6 +147,8 @@ export const nzFormZh = {
   'nz.f.fullCapacity': '具备完全行为能力',
   'nz.f.capacityException': '行为能力的例外',
   'nz.f.entitlementConfirmed': '无限期居留权已确认',
+  'nz.f.australianBasis':
+    '凭澳大利亚公民身份或澳大利亚永久居民签证在入境时获发居民签证',
   'nz.f.presenceException': '在境要求的例外',
   'nz.f.exceptionalResidentDaysInWindow': '例外窗口内以居民身份在境的天数',
   'nz.f.specialPresenceAcceptedByDia': 'DIA 已接受特殊在境情形',
@@ -515,7 +517,8 @@ export const nzFormZh = {
   'nz.o.clear': '没有问题',
   'nz.o.old-conviction': '有早年定罪',
   'nz.o.pending-charge': '有未决指控',
-  'nz.o.protection-order': '有保护令',
+  'nz.o.protection-order-in-force': '有仍然有效的保护令',
+  'nz.o.protection-order-discharged': '曾有保护令，已解除',
   'nz.o.requested': '已申请',
   'nz.o.citizenEnglish.evidenced': '已有证明',
   'nz.o.citizenEnglish.waived': '已获豁免',
@@ -838,6 +841,8 @@ export const nzFormEn: Record<keyof typeof nzFormZh, string> = {
   'nz.f.fullCapacity': 'Full capacity',
   'nz.f.capacityException': 'Capacity exception',
   'nz.f.entitlementConfirmed': 'Entitlement to stay indefinitely confirmed',
+  'nz.f.australianBasis':
+    'Granted resident visas on arrival as an Australian citizen or Australian permanent resident',
   'nz.f.presenceException': 'Exception to the presence requirement',
   'nz.f.exceptionalResidentDaysInWindow':
     'Days present as a resident in the exception window',
@@ -1286,7 +1291,8 @@ export const nzFormEn: Record<keyof typeof nzFormZh, string> = {
   'nz.o.clear': 'No issues',
   'nz.o.old-conviction': 'Earlier conviction',
   'nz.o.pending-charge': 'Pending charge',
-  'nz.o.protection-order': 'Protection order',
+  'nz.o.protection-order-in-force': 'Protection order still in force',
+  'nz.o.protection-order-discharged': 'Protection order since discharged',
   'nz.o.requested': 'Requested',
   'nz.o.citizenEnglish.evidenced': 'Evidenced',
   'nz.o.citizenEnglish.waived': 'Waived',

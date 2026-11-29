@@ -115,6 +115,8 @@ interface CitizenshipEvidence {
   fullCapacity?: boolean;
   capacityException?: 'referred' | 'granted' | 'declined';
   entitlementConfirmed?: boolean;
+  /** Resident visas granted on each arrival as an Australian citizen or permanent resident (R5.30.1). */
+  australianBasis?: boolean;
   presenceException?: 'none' | 'exceptional' | 'realm' | 'crown-service';
   exceptionalResidentDaysInWindow?: number;
   specialPresenceAcceptedByDia?: boolean;
@@ -122,7 +124,8 @@ interface CitizenshipEvidence {
     | 'clear'
     | 'old-conviction'
     | 'pending-charge'
-    | 'protection-order'
+    | 'protection-order-in-force'
+    | 'protection-order-discharged'
     | 'other-adverse';
   /** Most serious unshielded prison term; includes the possible term of an indefinite sentence. */
   longestPrisonYears?: number;
@@ -1299,7 +1302,9 @@ function citizenshipCharacter(
     recent(c.lastNonCustodialConvictionOn, conviction.otherBarYears);
   if (barred && c.ministerialConvictionException !== 'granted')
     return c.ministerialConvictionException === 'requested' ? undefined : false;
-  if (c.character === 'protection-order') return false;
+  // SRC-231 pp15–16: family violence aggressors do not meet good character
+  // until any protection order is discharged; after that it is a judgement.
+  if (c.character === 'protection-order-in-force') return false;
   if (
     c.character !== 'clear' ||
     atLeast(c.demeritPoints, conviction.demeritsForReview) ||
@@ -1311,6 +1316,22 @@ function citizenshipCharacter(
   )
     return undefined;
   return true;
+}
+
+function australianDays(ctx: NzContext, r: ResidentRecord) {
+  const { trips, residentVisa } = ctx.time;
+  const known =
+    r.onshore === true ||
+    trips?.some((t) => t.departed <= ctx.date && ctx.date <= t.returned);
+  return (from: string, until: string) => {
+    const start = residentVisa?.granted;
+    if (!trips || !start || !known) return undefined;
+    let count = 0;
+    for (let d = from; d < until; d = addDays(d, 1))
+      if (d >= start && !trips.some((t) => t.departed < d && d < t.returned))
+        count++;
+    return count;
+  };
 }
 
 function citizenshipPath(
@@ -1334,8 +1355,12 @@ function citizenshipPath(
   const young = age === undefined ? undefined : age < grant.childReviewAge;
   const minor = age === undefined ? undefined : age < adultAge;
   const checks: CountryCheck[] = [];
-  const entitled =
-    r.expired === true && !hasDate(ctx.time.permanentResidentVisa, ctx.date)
+  const australian = c.australianBasis === true;
+  // SRC-231 p8: Australian citizens, and Australian permanent residents
+  // issued a resident visa, clearly meet s8(2)(a).
+  const entitled = australian
+    ? (c.entitlementConfirmed ?? true)
+    : r.expired === true && !hasDate(ctx.time.permanentResidentVisa, ctx.date)
       ? false
       : (c.entitlementConfirmed ??
         (hasDate(ctx.time.permanentResidentVisa, ctx.date)
@@ -1347,28 +1372,31 @@ function citizenshipPath(
       '无限期居留及附加条件',
       'Indefinite residence and visa conditions',
       all(entitled, attachedConditions(ctx, a.prv ?? {}, true)),
-      ref('SRC-070', 's8(2)(a), s8(3)'),
-      '须有无限期居留权，签证条件已履行或取消；可在居民签证阶段申请。',
-      'Indefinite residence and fulfilled or cancelled visa conditions are required. A resident visa can qualify.',
+      [...ref('SRC-070', 's8(2)(a), s8(3)'), ...ref('SRC-231', 'p8')],
+      '须有无限期居留权，签证条件已履行或取消；可在居民签证阶段申请。澳大利亚公民及获发居民签证的澳大利亚永久居民符合此项。',
+      'Indefinite residence and fulfilled or cancelled visa conditions are required. A resident visa can qualify, as can Australian citizenship or Australian permanent residence with a resident visa.',
     ),
   );
-  const presenceChecks = (r.standardTimeline ? old : undefined)?.checks.filter(
-    (check) =>
-      check.sources.some(
-        (source) =>
-          source.srcId === 'SRC-070' && source.locator.startsWith('s8(2)(b)'),
-      ),
+  const presenceChecks = (
+    r.standardTimeline && !australian ? old : undefined
+  )?.checks.filter((check) =>
+    check.sources.some(
+      (source) =>
+        source.srcId === 'SRC-070' && source.locator.startsWith('s8(2)(b)'),
+    ),
   );
   let standard =
     presenceChecks && presenceChecks.length > 0
       ? all(...presenceChecks.map((check) => check.met))
       : undefined;
+  // A resident visa granted on each arrival has no travel conditions to
+  // outlast: every day present since the first one counts (s8(2)(b)).
+  const days = australian ? australianDays(ctx, r) : r.residentDays;
   // Special first-entry rules and a missing DOB can bypass the pilot's standard adult branch.
-  if (standard === undefined && r.entryValid === true) {
+  if (standard === undefined && (australian || r.entryValid === true)) {
     const years = Array.from(
       { length: time.citizenshipWindowYears.value },
-      (_, i) =>
-        r.residentDays(addYears(ctx.date, -i - 1), addYears(ctx.date, -i)),
+      (_, i) => days(addYears(ctx.date, -i - 1), addYears(ctx.date, -i)),
     );
     if (years.every((n) => n !== undefined))
       standard =
@@ -1382,10 +1410,7 @@ function citizenshipPath(
     special = all(
       atLeast(
         c.exceptionalResidentDaysInWindow ??
-          r.residentDays(
-            addMonths(ctx.date, -grant.exceptionalPresenceMonths),
-            ctx.date,
-          ),
+          days(addMonths(ctx.date, -grant.exceptionalPresenceMonths), ctx.date),
         grant.exceptionalPresenceDays,
       ),
       c.specialPresenceAcceptedByDia,
