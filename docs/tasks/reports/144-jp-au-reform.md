@@ -34,7 +34,7 @@
 - 摘要要求核对"育成就労在永住、高度専門職、归化各路径里是否计入就労资格年数"：
   - 永住一般路径：指南注2 明确不计，按此实现。
   - 高度専門職（70 点、80 点）与 J-Skip 路径：指南第3の6–8 只看持有点数或特别高度人才认定的年数，不涉及"就労資格"年数，育成就労与此无关，不需要新规则。
-  - 归化：国籍法第5条、法务省 Q&A Q9、政府答辩书（SRC-117、SRC-118）只要求住所 5 年与运用上原则在留 10 年，都没有在留资格类型的要求；是否有资格类型要求本就登记在 PD-137（"有无资格类型要求"未公开），本任务不新增 PD，也不改归化计算。
+  - 归化：国籍法第5条与法务省 Q&A Q9（SRC-117）要求连续 5 年住所，且住所须合法，即须持有正当的在留资格；育成就労是合法在留资格，期间可计入这 5 年。政府答辩书（SRC-118）所说运用上原则在留 10 年的审查中，资格类型是否以及如何计入没有公开，这一点本就登记在 PD-137。本任务不新增 PD，也不改归化计算。
 
 **规则改动**（`packages/engine/src/japan-full-pr.ts`）
 
@@ -106,3 +106,44 @@
 - 2027-04-01 起，持企業内転勤第2号、特定技能1号、育成就労者的配偶与子女不能取得家族滞在（修正后別表第一の四 家族滞在）。日本完整版问卷的家族路径没有按主申请人资格核对这一点，可另开任务。
 - 澳大利亚问卷的 8503 问题只问"是否受限"，不问访客签证的申请日；若要从签证历史自动推断 8503，需要在签证记录里加 600、601、651 与申请日，属于新功能。
 - 归化"原则在留 10 年"是否有资格类型要求仍未公开（PD-137），育成就労的年数如何计入取决于此。
+
+## 审核修正（review144-1）
+
+### 做了什么
+
+| PROGRESS | commit | 内容 |
+|---|---|---|
+| 1709 | `Fix: 日本两类新资格按生效日先行判定并不适用三年过渡（review144-1）` | 问题 1、风险 1、建议（日本部分）。 |
+| 1710 | `Fix: 澳大利亚 s22(2) 豁免不依赖首次入境日，8503 文案按原文范围统一（review144-1）` | 问题 2、3、4，建议（澳大利亚部分与来源登记）。 |
+| 1711 | `Docs: 任务 144 报告补审核修正（review144-1）` | 本节，以及上文归化一句的改写。 |
+
+- **问题 1（日本）**：现持企業内転勤2号或育成就労、递交日早于 2027-04-01（SRC-555）时，资格还不存在。这一判断先于自报"资格有效"与"官署确认最长期间"：在日身份一项与最长期间一项都不满足。最长期间的说明改为"施行时仍持有旧企業内転勤资格的人视为第1号，沿用原到期日"（SRC-441 附則第7条）。
+  - 测试：`%s cannot be held before 2027-04-01, whatever the self-report or confirmation says (review144-1)`（引擎）；`a %s status confirmed for a filing before 2027-04-01 is not met in a share or a what-if date change (review144-1)`（问卷，覆盖分享回读与对比页把递交日拨回 2027-03-31 两种入口）。
+- **风险 1（日本）**：两类新资格不走三年过渡，只按 SRC-556 別表第二的上限（12、24 个月）判断。测试：`the three-year transition does not override the statutory maximum for %s (review144-1)`。
+- **问题 2（澳大利亚）**：勾选 s22(2) 后，4 年在澳、4 年出境合计、4 年合法居留三项与监禁一项（s22(1C)）直接给出豁免结论，不依赖签证、出境或首次入境记录是否齐全。
+  - 没填首次入境日时，以最早一份签证的起始日作为记录起点，只用永久签证与出境记录判断最后 12 个月永居与 90 天出境。
+  - 问卷的首次入境日加提示"在澳出生、没有首次入境记录的可留空"；勾选豁免且首次入境日为空时，出境记录不再报"早于首次入境"。
+  - 测试：`s22(2) without a first arrival date uses the permanent visa and trips only (review144-1)`（无出境为 MET；离境 95 天时 90 天一项为 NOT_MET）；`s22(2) exempt checks do not depend on the residence history being complete (review144-1)`；`with the s22(2) answer a first arrival date is optional and trips need none (review144-1)`（问卷）。
+- **问题 3（澳大利亚）**：引擎说明、问卷提示与政策页摘要统一为：自最近一次入境以来持有过附 8503 签证的人（包括入境后在境内获批的），在境内申请保护签证以外的实质签证（substantive visa，如 820）须先获豁免；过桥签证不属于实质签证（SRC-069 s5(1)）。
+  - 生效日与签证类别改为从参数 `visitorNoFurtherStay` 填入（`withVisitorPolicy`），文案里只留占位符。
+  - 来源登记补上改革前 600.611(2)：Tourist stream 中经 cl 600.224 获批担保的申请人已经必须附 8503；同时补了限制范围的说明。
+  - 测试：引擎 `onshore lodgement notes that visitor visas applied for from 2026-11-28 always carry 8503` 加中英文范围断言；问卷 `the no-further-stay question explains the visitor visa change from the policy parameters (review144-1)`；政策页渲染断言日期、类别与范围。
+- **问题 4（澳大利亚）**：s22(2) 一问只在评估入籍或同时评估全部路径时显示、参与评估、进入分享链接。选了其他路径时，本地草稿保留答案，但不评估、不分享；这和问卷里按步骤隐藏答案的现有做法（`activeAustraliaAnswers`）一致。测试：`the s22(2) question for %s is shown, assessed and shared only when citizenship is assessed (review144-1)`（191 不显示也不进分享；入籍与全部路径都显示并分享）。
+- **建议**：
+  - 日本问卷选项不再在文案里重复生效日。
+  - 日本政策页变更记录加"企業内転勤分为第1号与第2号，新设育成就労"一条，两类资格的最长在留期间从参数填入（测试 `Japan policy changelog describes the 2027-04-01 statuses with their maximum periods from the parameters (review144-1)`）。
+  - `docs/SOURCES.md` SRC-061 里"s22(2) 起试点不建模"改为"s22(2) 部分豁免自任务 144 起建模，其余豁免与部长裁量不建模"。
+  - 归化一句已区分 SRC-117 Q9 与 PD-137（见 §1.1）。
+- **风险 2（日本家族滞在）**：按协调员决定不做，保留在 §4。
+
+### 怎么验证的
+
+- 每项先写测试并确认失败（日本：引擎 4 条、问卷 2 条、政策页 1 条；澳大利亚：引擎 3 条加 1 条断言补充，问卷 3 条，政策页断言），再改代码。
+- 完整验收：`VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test && pnpm build`，日志 `<scratchpad>/gate-144-review1.log`。退出码 0；测试 policy-data 67、engine 6196（1 skipped）、game 1616、web 1392、scripts 28 全部通过，build 完成。
+- e2e 四份 spec（端口 4514），日志 `<scratchpad>/e2e-144-review1.log`。26 passed，退出码 0；跑前确认端口空闲，跑完删除 `apps/e2e/test-results`。
+
+### 没做或没验证的
+
+- 没有做浏览器视觉验收。
+- 风险 2 不做。
+- 无首次入境日的人以最早签证起始日作为在澳起点。这对在澳出生的人只影响永久签证之前的日子，而豁免后这些日子不参与判断；对在境外出生、曾是公民、又没填首次入境日的人，可能把入境前的日子算作在澳。问卷提示已限定只有在澳出生的人才留空。
