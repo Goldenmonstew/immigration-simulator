@@ -14,6 +14,7 @@ import { GapSummary } from '../components/gap-summary';
 import { readPageResult } from '../lib/page-result';
 import { ResultView } from '../components/result-view';
 import { WhatIfView } from '../components/whatif-lab';
+import { t } from '../i18n';
 import { LocaleContext } from '../i18n/locale';
 import type { JapanDraft } from '../lib/japan-draft';
 import { japanModule as jp } from '../lib/japan-module';
@@ -1726,6 +1727,24 @@ test('Japan policy lists every cited source exactly once and includes pathway-sp
     'jp.reentry.consular-extension-fee',
   ])
     expect(rules).toContain(id);
+});
+
+test('Japan policy changelog describes the 2027-04-01 statuses with their maximum periods from the parameters (review144-1)', () => {
+  const period = japanFull2026_11.values.longestPeriod;
+  const entry = jp.policy.changelog.find(
+    (c) => c.title === t('jp.policy.statusChange'),
+  )!;
+  expect(entry.date).toBe(period.value.newStatusesFrom);
+  expect(entry.summaryEn).toContain(
+    `${period.value.maximumMonths.transfer2} months`,
+  );
+  expect(entry.summaryEn).toContain(
+    `${period.value.maximumMonths.ikuseiShuro} months`,
+  );
+  expect(entry.summary).toContain('育成就労');
+  expect(entry.sources).toEqual(period.sources);
+  for (const kind of ['transfer', 'transfer2', 'ikuseiShuro'] as const)
+    expect(t(`jp.option.${kind}`, 'en')).not.toContain('2027');
 });
 
 test('Japan policy links every SRC-116 locator to its official document', () => {

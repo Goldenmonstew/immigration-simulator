@@ -332,19 +332,24 @@ function familyEligibility(f?: JpPrFamilyEvidence) {
   return { spouse, child, confirmed: any(spouse, child) };
 }
 
+const newStatus = (status: JpPrStatusEvidence | undefined) =>
+  status?.kind === 'transfer2' || status?.kind === 'ikuseiShuro';
+
+/** Neither status exists before the 2024 amendment takes effect (SRC-555). */
+const notYetCreated = (status: JpPrStatusEvidence | undefined, date: IsoDate) =>
+  newStatus(status) && date < full.longestPeriod.value.newStatusesFrom;
+
 function longestPeriod(status: JpPrStatusEvidence | undefined, date: IsoDate) {
   if (!status) return undefined;
+  if (notYetCreated(status, date)) return false;
   if (status.authorityConfirmedLongest !== undefined)
     return status.authorityConfirmedLongest;
   const p = full.longestPeriod.value;
-  // Neither status exists before the 2024 amendment takes effect (SRC-555).
-  if (
-    (status.kind === 'transfer2' || status.kind === 'ikuseiShuro') &&
-    date < p.newStatusesFrom
-  )
-    return false;
   const period = status.grantedPeriodMonths;
   if (period === undefined) return undefined;
+  // Created after the transition day, so only the 別表第二 maximum applies.
+  if (newStatus(status))
+    return period === p.maximumMonths[status.kind as 'transfer2'];
   if (
     status.kind === 'hsp2' ||
     status.kind === 'permanent' ||
@@ -599,22 +604,24 @@ function assessJapanPrOnDate(
   );
   const status = e.status;
   const ineligibleStatus = status?.kind === 'none' ? true : undefined;
-  const validStatus =
-    (status?.kind === 'temporary-visitor' && status.fitsCurrentCriteria !== true
-      ? undefined
-      : status?.valid) ??
-    (ineligibleStatus
-      ? false
-      : status?.kind === 'temporary-visitor'
+  const validStatus = notYetCreated(status, date)
+    ? false
+    : ((status?.kind === 'temporary-visitor' &&
+      status.fitsCurrentCriteria !== true
         ? undefined
-        : status?.expiresOn && date > status.expiresOn
-          ? status.timelyRenewalPending === false ||
-            date > addMonths(status.expiresOn, old.renewalPendingMonths.value)
-            ? false
-            : undefined
-          : status?.expiresOn
-            ? true
-            : undefined);
+        : status?.valid) ??
+      (ineligibleStatus
+        ? false
+        : status?.kind === 'temporary-visitor'
+          ? undefined
+          : status?.expiresOn && date > status.expiresOn
+            ? status.timelyRenewalPending === false ||
+              date > addMonths(status.expiresOn, old.renewalPendingMonths.value)
+              ? false
+              : undefined
+            : status?.expiresOn
+              ? true
+              : undefined));
   const prDoesNotApply =
     e.japaneseCitizen === true ||
     status?.kind === 'permanent' ||
@@ -870,8 +877,8 @@ function assessJapanPrOnDate(
     'Longest grant for current status',
     longestPeriod(status, date),
     v.longestPeriod.sources,
-    `核对原授予期间及三年过渡。过渡需 ${v.longestPeriod.value.transitionOn} 持三年许可、之后首次递交，并在原许可有效期内处分。${transferNote ? `企業内転勤2号与育成就労 ${v.longestPeriod.value.newStatusesFrom} 起才设立；此前持企業内転勤的，届时视为1号。` : ''}`,
-    `Check the original grant. The transition requires a three-year grant on ${v.longestPeriod.value.transitionOn}, the first subsequent filing and a decision before that grant expires.${transferNote ? ` Intra-company Transferee (ii) and Employment for Skill Development exist only from ${v.longestPeriod.value.newStatusesFrom}; an Intra-company Transferee held before then becomes category (i).` : ''}`,
+    `核对原授予期间及三年过渡。过渡需 ${v.longestPeriod.value.transitionOn} 持三年许可、之后首次递交，并在原许可有效期内处分。${transferNote ? `企業内転勤2号与育成就労 ${v.longestPeriod.value.newStatusesFrom} 起才设立，最长期间按別表第二的上限，不适用三年过渡；施行时仍持有旧企業内転勤资格的人视为第1号，沿用原到期日。` : ''}`,
+    `Check the original grant. The transition requires a three-year grant on ${v.longestPeriod.value.transitionOn}, the first subsequent filing and a decision before that grant expires.${transferNote ? ` Intra-company Transferee (ii) and Employment for Skill Development exist only from ${v.longestPeriod.value.newStatusesFrom}; their maximum under 別表第二 applies, without the three-year transition. Anyone who still held an Intra-company Transferee status when the amendment took effect is treated as holding category (i) until the original expiry date.` : ''}`,
     ['PD-369'],
   );
   if (birth)

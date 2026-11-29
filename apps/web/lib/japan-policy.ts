@@ -26,6 +26,12 @@ const set: PolicyRuleSet = {
   ],
 };
 
+const longest = full.values.longestPeriod;
+const statusSummary = (locale: 'zh-CN' | 'en') =>
+  t('jp.policy.statusSummary', locale)
+    .replaceAll('{transfer2}', String(longest.value.maximumMonths.transfer2))
+    .replaceAll('{ikusei}', String(longest.value.maximumMonths.ikuseiShuro));
+
 export const japanPolicy = withPolicySources({
   ruleSets: [set],
   displayedRuleSets: [set],
@@ -69,6 +75,14 @@ export const japanPolicy = withPolicySources({
       summary: t('jp.policy.guidelineSummary'),
       summaryEn: t('jp.policy.guidelineSummary', 'en'),
       sources: time.newGuidelineFrom.sources,
+    },
+    {
+      date: longest.value.newStatusesFrom,
+      title: t('jp.policy.statusChange'),
+      titleEn: t('jp.policy.statusChange', 'en'),
+      summary: statusSummary('zh-CN'),
+      summaryEn: statusSummary('en'),
+      sources: [...longest.sources],
     },
   ],
 });

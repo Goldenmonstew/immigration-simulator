@@ -305,6 +305,55 @@ describe('permanent residence', () => {
     },
   );
 
+  test.each(['transfer2', 'ikuseiShuro'] as const)(
+    '%s cannot be held before 2027-04-01, whatever the self-report or confirmation says (review144-1)',
+    (kind) => {
+      const evidence = {
+        ...prEvidence,
+        status: {
+          ...prEvidence.status,
+          kind,
+          valid: true,
+          authorityConfirmedLongest: true,
+          grantedPeriodMonths: kind === 'transfer2' ? 12 : 24,
+        },
+      } satisfies JpPrCommonEvidence;
+      const before = pr(general, evidence, { applicationDate: '2027-03-31' });
+      expect(status(before, 'longest-period')).toBe('NOT_MET');
+      expect(status(before, 'lawful-filing-status')).toBe('NOT_MET');
+      const after = pr(general, evidence, { applicationDate: '2027-04-01' });
+      expect(status(after, 'longest-period')).toBe('MET');
+      expect(status(after, 'lawful-filing-status')).toBe('MET');
+      expect(condition(after, 'longest-period').explanation).toContain(
+        'still held an Intra-company Transferee status when the amendment took effect',
+      );
+    },
+  );
+
+  test.each(['transfer2', 'ikuseiShuro'] as const)(
+    'the three-year transition does not override the statutory maximum for %s (review144-1)',
+    (kind) => {
+      const evidence = {
+        ...prEvidence,
+        status: {
+          ...prEvidence.status,
+          kind,
+          grantedPeriodMonths: 36,
+          heldThreeYearPeriodOnTransitionDay: true,
+          firstApplicationAfterTransition: true,
+          transitionPermitExpiresOn: '2028-04-01',
+          decisionOn: '2027-06-01',
+        },
+      } satisfies JpPrCommonEvidence;
+      expect(
+        status(
+          pr(general, evidence, { applicationDate: '2027-04-01' }),
+          'longest-period',
+        ),
+      ).toBe('NOT_MET');
+    },
+  );
+
   test.each([
     [undefined, undefined, 'UNKNOWN', 'UNKNOWN'],
     [false, undefined, 'NOT_MET', 'NOT_MET'],
