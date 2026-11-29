@@ -3,6 +3,7 @@ import { createDraft, encodeDraft, runSimulation } from './uk-scenarios';
 import { readPageResult } from '../components/result-page';
 import { ukModule } from '../lib/uk-module';
 import { applyWhatIf, initialWhatIf } from '../lib/uk-whatif';
+import { activeUkAnswers } from '../lib/questionnaire';
 import {
   deleteScenario,
   draftStorage,
@@ -86,13 +87,9 @@ test('a saved What-if date change loads as completed while retaining the origina
   expect(readPageResult(ukModule, 'en')).toEqual({});
   // An unfinished link is not assessed; the comparison shares a finished one.
   expect(readPageResult(ukModule, 'en', encodeDraft(adjusted))).toEqual({});
-  const shared = { ...adjusted, completed: true };
+  const shared = activeUkAnswers({ ...adjusted, completed: true });
   expect(
-    readPageResult(
-      ukModule,
-      'en',
-      encodeDraft({ ...adjusted, completed: true }),
-    ),
+    readPageResult(ukModule, 'en', encodeDraft({ ...adjusted, completed: true })),
   ).toEqual({
     draft: shared,
     result: ukModule.run(shared, 'en'),

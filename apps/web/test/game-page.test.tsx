@@ -56,6 +56,7 @@ import { t, withCount } from '../i18n';
 import townMap from '../public/game/town.json';
 import homeMap from '../public/game/home.json';
 import { decodeDraft, encodeDraft } from './uk-scenarios';
+import { activeUkAnswers } from '../lib/questionnaire';
 import { portraitPath, townBanner } from '../app/uk/game/art';
 import Home from '../app/uk/home-content';
 import { AssessmentColumns } from '../components/result-view';
@@ -611,8 +612,9 @@ test('language replacement preserves timeline, random state, inventory and simul
   });
   expect(next.inventory).toBe(state.inventory);
   expect(next.randomState).toBe(state.randomState);
+  // The link leaves out income rows the questionnaire does not show.
   expect(decodeDraft(encodeDraft(gameDraft(next)))!.timeline).toEqual(
-    state.timeline,
+    activeUkAnswers(gameDraft(state)).timeline,
   );
 });
 

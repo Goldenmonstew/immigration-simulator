@@ -6,7 +6,12 @@ import type {
   ImmigrationEpisode,
   PersonTimeline,
 } from '@uk-immigration/engine';
-import { createDraft, draftReducer, runSimulation } from '../lib/questionnaire';
+import {
+  createDraft,
+  draftReducer,
+  runSimulation,
+  visibleIncomeYears,
+} from '../lib/questionnaire';
 import { readPageResult } from '../lib/page-result';
 import { ukModule } from '../lib/uk-module';
 import { decodeDraft, draftStorage, encodeDraft } from './uk-scenarios';
@@ -511,6 +516,32 @@ storedReadbackCases(ukModule, skilledWorkerDraft, {
   'a screening answer is not yes, no or blank': (draft) => {
     (draft.screening as Record<string, unknown>).debt = 'maybe';
   },
+});
+
+test('a UK link leaves out income for tax years the questionnaire no longer shows (review 98)', () => {
+  const draft = skilledWorkerDraft();
+  draft.timeline.incomeYears = draft.timeline.incomeYears.map((row) =>
+    row.taxYear === '2025-26' ? { ...row, earnings: 43210 } : row,
+  );
+  draft.principal = structuredClone(draft.timeline);
+  const earlier = draftReducer(draft, { type: 'date', date: '2025-11-28' });
+  expect(visibleIncomeYears(earlier).map((row) => row.taxYear)).not.toContain(
+    '2025-26',
+  );
+  const encoded = encodeDraft({ ...earlier, completed: true });
+  const json = Buffer.from(encoded, 'base64url').toString('utf8');
+  expect(json).not.toContain('2025-26');
+  expect(json).not.toContain('43210');
+  const shared = decodeDraft(encoded)!;
+  for (const timeline of [shared.timeline, shared.principal!])
+    expect(timeline.incomeYears.map((row) => row.taxYear)).toEqual(
+      visibleIncomeYears(earlier).map((row) => row.taxYear),
+    );
+  // The local draft keeps the hidden row for when the date moves back.
+  expect(
+    earlier.timeline.incomeYears.find((row) => row.taxYear === '2025-26')
+      ?.earnings,
+  ).toBe(43210);
 });
 
 test('a UK link or local draft with a blank government debt answer is reopened, not read as no (review 98)', () => {

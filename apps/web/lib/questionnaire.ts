@@ -301,6 +301,23 @@ export function visibleIncomeYears(draft: Draft): IncomeYear[] {
   );
 }
 
+// Income rows outside the tax years before the simulation date are hidden
+// from the questionnaire and the engine, so shared links leave them out too.
+export function activeUkAnswers(draft: Draft): Draft {
+  const years = taxYearsBefore(draft.simulationDate);
+  const visible = (timeline: PersonTimeline) => ({
+    ...timeline,
+    incomeYears: timeline.incomeYears.filter((row) =>
+      years.includes(row.taxYear),
+    ),
+  });
+  return {
+    ...draft,
+    timeline: visible(draft.timeline),
+    ...(draft.principal && { principal: visible(draft.principal) }),
+  };
+}
+
 export function assessesSettledWorkerPartner(draft: Draft): boolean {
   return (
     !!draft.principal &&

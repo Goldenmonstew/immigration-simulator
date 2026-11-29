@@ -11,6 +11,7 @@ import {
   runPrincipalSimulation,
   runSimulation,
   validateStep,
+  activeUkAnswers,
 } from '../lib/questionnaire';
 import { decodeDraft, draftStorage, encodeDraft } from './uk-scenarios';
 
@@ -163,7 +164,8 @@ test('legacy protection yes loads from storage and sharing without a frontend sh
     const loaded = draftStorage().draft!;
     expect(loaded).toEqual(draft);
     const shared = decodeDraft(encodeDraft(loaded))!;
-    expect(shared).toEqual(draft);
+    // Income rows hidden for the simulation date stay out of the link.
+    expect(shared).toEqual(activeUkAnswers(draft));
     runSimulation(shared);
     expect(evaluate).toHaveBeenCalledOnce();
     runPrincipalSimulation(shared);
