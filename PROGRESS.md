@@ -1394,3 +1394,4 @@
 | 1533 | 任务 115 合入 main 后补爱尔兰游戏季度小结的已过期显示测试（两国共用的 `VisaStatus.expired` 合并核对） | `apps/web/test/ireland-game.test.tsx` |
 | 1534 | 任务 115 报告补合入 main（爱尔兰游戏） | `docs/tasks/reports/115-my-game.md` |
 | 1573 | 任务 120 审核修正（review120-4）：每个 td／th 在文本节点序列中占位（空单元格也算）；mm2h、jpn 计数规则只略过纯数字文本节点；imi.gov.my 时钟只认英文与马来文星期名；实体只解一层（未收录实体加标记，补 euro 等），textarea／title 内的 `<` 按文字处理；新增 5 个测试 | `packages/policy-data/scripts/check-sources.mjs`、`packages/policy-data/test/check-sources.test.mjs` |
+| 1574 | 任务 120 报告补审核修正一节（review120-4）与 `docs/versioning.md` 空单元格、实体一句：新数字 407／93／286／0／146／40（972 份快照）、与上一版的差异说明、§7.3 站点数更正 | `docs/tasks/reports/120-source-check.md`、`docs/versioning.md` |

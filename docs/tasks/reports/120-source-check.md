@@ -459,3 +459,46 @@ changed 由 44 升到 91：新增 48 条，减少 1 条（SRC-125 `2026-11-22-pt
 
 - 刷新 uscode.house.gov（28）、quebec.ca（15）、bverwg.de（2）的快照，可一次去掉 45 条一次性红灯。
 - 继续观察 SRC-339、SRC-502 是否反复出现；若每周都有，再按站点、按元素登记，或标 dynamic。
+
+## 8. 审核修正（review120-4）
+
+分支已由统筹搬到重建后的 main 之上；本节的提交接在其上，PROGRESS 1573 起。
+
+### 8.1 做了什么
+
+| PROGRESS | commit | 内容 |
+|---|---|---|
+| 1573 | `Fix: 来源核对保留空单元格位置并收紧两条动态规则（review120-4）` | 问题 1 与风险 1、2 |
+| 1574 | `Docs: 任务 120 报告补审核修正（review120-4）` | `docs/versioning.md` §2 一句与本节 |
+
+- **问题 1（空单元格）**：每个 `<td>`／`<th>` 开始标签在文本节点序列里占一个位置，空单元格也算，所以文字移进相邻空单元格报 `changed`。其余位置的空段照旧丢弃，例如空 `<p>` 报 `markup-only`。
+- **风险 1（两条动态规则）**：
+  - mm2h.gov.my 计数框和 jpn.gov.my 访问统计只略过"整个文本节点就是一个计数"的部分，标签文字（含年份）照常比较。
+  - imi.gov.my 时钟只略过真正的英文或马来文星期名（Monday–Sunday、Isnin–Ahad）加英文日期与时刻。
+  - 马来文星期是本次完整运行发现的：只认英文星期时，两个马来文页面（SRC-507 `…-permit-masuk-ms.html`、SRC-509 `…-spouse-new-application-ms.html`）的 "Selasa"／"Sabtu" 时钟报了 `changed`，补上后回到 `markup-only`。
+- **风险 2**：两项都做了。
+  - 实体只解一层：未收录的命名实体保持原样并加内部标记，不会与 `&amp;name;` 解出的字面文字相同；实体表补上 `euro`、`pound`、`copy`、`laquo`、`raquo`。
+  - `textarea`、`title` 里的 `<` 按文字处理，不当作标签剥离。
+- **测试**：新增 5 个测试，覆盖 SRC-035 那类表格（显式与省略结束标签两种）、mm2h 标签年份与计数、imi 时钟（英文、马来文、伪星期）、`&euro;`／`&amp;euro;`／`€`、`textarea` 与 `title`。改代码前这 5 项都失败，改后全部通过。
+- `pnpm lint`、`pnpm typecheck` 退出码 0；`pnpm --filter policy-data test` 67 项通过，退出码 0。
+
+### 8.2 新的分类数字（本机完整运行，`--markup-details`）
+
+本轮运行使用重建后 main 上的登记表，解析出 972 份快照；上一版（§7.3）运行时是 971 份。
+
+| 版本 | unchanged | changed | markup-only | register mismatch | fetch failed（地址失效） | dynamic | 合计 |
+|---|---|---|---|---|---|---|---|
+| review120-3 版 | 405 | 91 | 288 | 0 | 147（145） | 40 | 971 |
+| 本版 | 407 | 93 | 286 | 0 | 146（145） | 40 | 972 |
+
+changed 多 2 条，都是时有时无的差异，不是规则造成的：
+- SRC-502 `2026-11-24-my-lom-federal-constitution-page.html` 又出现一次（§7.3 已记）。
+- SRC-266 `2026-11-23-ca-police-dubai.html` 本次报 changed，随后用脚本同样的请求头重抓一次，文字与快照一致。
+
+SRC-339 仍在 changed 里，同样时有时无：前一次完整运行没有出现，这一次又出现。其余 90 条与上一版相同。
+
+fetch failed：145 条地址失效不变；另有 imi.gov.my 1 条超时（SRC-506）。上一版的 federalregister.gov 429 本次正常。
+
+### 8.3 对 §7.3 的更正
+
+§7.3 站点分布表的末行写"其余 11 个站点各 1"，按原始输出应为 12 个站点各 1，合计 288，与汇总一致。
