@@ -440,7 +440,7 @@
 }
 .townLayout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 250px;
+  grid-template-columns: minmax(0, 1fr) 292px;
   gap: 12px;
   align-items: start;
 }
@@ -469,6 +469,9 @@
 }
 .theme .destinations button {
   position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   min-width: 44px;
   min-height: 44px;
   padding: 8px 12px;
@@ -479,14 +482,17 @@
   color: var(--ink);
   cursor: pointer;
   font-size: 14px;
-  overflow-wrap: normal;
+  line-height: 1.35;
+  text-align: center;
+  /* Keep CJK names whole, but wrap rather than run under the lock icon. */
+  overflow-wrap: anywhere;
   word-break: keep-all;
 }
 .destinations button:hover {
   background: var(--lining);
 }
 .theme .destinations .closedPlace {
-  padding-inline: 10px 26px;
+  padding-inline: 10px 30px;
   background: var(--lining);
   border-color: var(--line);
   border-style: dashed;
@@ -548,8 +554,13 @@
   font-size: 13px;
 }
 .toolbar {
-  justify-content: space-between;
   margin: 12px 0;
+}
+@media (min-width: 761px) {
+  /* Keep the tools together; only the character switch sits apart. */
+  .toolbar > :last-child {
+    margin-left: auto;
+  }
 }
 .toolbar .destinationTrigger {
   display: none;

@@ -1398,3 +1398,4 @@
 | 1573 | 任务 120 审核修正（review120-4）：每个 td／th 在文本节点序列中占位（空单元格也算）；mm2h、jpn 计数规则只略过纯数字文本节点；imi.gov.my 时钟只认英文与马来文星期名；实体只解一层（未收录实体加标记，补 euro 等），textarea／title 内的 `<` 按文字处理；新增 5 个测试 | `packages/policy-data/scripts/check-sources.mjs`、`packages/policy-data/test/check-sources.test.mjs` |
 | 1574 | 任务 120 报告补审核修正一节（review120-4）与 `docs/versioning.md` 空单元格、实体一句：新数字 407／93／286／0／146／40（972 份快照）、与上一版的差异说明、§7.3 站点数更正 | `docs/tasks/reports/120-source-check.md`、`docs/versioning.md` |
 | 1900 | 任务 156（设计评审问题 2）：`.notice` 改用 `.body .notice` 设上下 24px 外边距，压过 `.body p` 的上边距清零，提示框紧跟按钮或卡片时不再贴边（十二国共用） | `apps/web/app/site.module.css` |
+| 1901 | 任务 156（设计评审问题 1、10）：游戏桌面端地点列宽 250px → 292px，地点按钮改为弹性居中、可折行（CJK 仍整词优先，放不下再折），锁定地点右内边距 26px → 30px，长地名不再压住锁图标；底部工具栏去掉左中右三点分布，按钮聚拢在左、"换角色"单独靠右（仅桌面端） | `apps/web/app/uk/game/game.module.css` |
