@@ -1391,3 +1391,4 @@
 | 1608 | 任务 133 第 9 项：加拿大入籍进度条在路径满足后按步骤显示：可递交入籍申请（当天可递交时也算）、已递交等待后续步骤、宣誓后已宣誓入籍，不再一律显示"已满足条件 / 100%"；结果页与引擎结论不变；补内容包与网页断言 | `packages/game/src/packs/ca/rules.ts`、`apps/web/app/canada/game/shell.tsx`、`apps/web/i18n/countries/canada-game.ts`、两处测试 |
 | 1609 | 任务 133 第 10 项：共用存档读取校验 `date`、`day.date` 与行程起止日是真实存在的日期（如 `2026-99-99`、`2026-02-30` 按"不可用"处理），不再让状态栏抛 `RangeError`；正常存档照常可读；补损坏日期断言 | `apps/web/app/game-shell/session.ts`、`apps/web/test/game-page.test.tsx` |
 | 1610 | 任务 133 第 11 项：十二国各角色在开局与玩满一年后，游戏生成的问卷草稿经本国分享编码与草稿解码器往返后保持不变的单测，提前发现问卷字段改名造成的不同步 | `apps/web/test/game-drafts.test.ts` |
+| 1611 | 任务 133 报告（十一项、验证与第 8 项核对表） | `docs/tasks/reports/133-game-shell-followups.md`、`PROGRESS.md` |
