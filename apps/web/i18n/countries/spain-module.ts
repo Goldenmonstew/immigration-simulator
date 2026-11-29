@@ -8,7 +8,7 @@ export const zhCN = {
   'es.policy.regulationSummary':
     'RD 1155/2024 施行，规范国内长期居留、欧盟长期居留、其他成员国欧盟长居者迁入西班牙与随迁家属，以及长期居留身份的恢复与换卡。',
   'es.policy.temporaryProtectionChange':
-    '乌克兰临时保护期间计入国内长期居留（Instrucciones SEM 2/2026）',
+    'Instrucciones SEM 2/2026 签署：乌克兰临时保护期间计入国内长期居留',
   'es.policy.temporaryProtectionSummary':
     '移民国务秘书处指令第六条：持 Decisión 2022/382 临时保护居留许可的时间全额计入国内长期居留所需的居留年限，并与之后的许可累计。指令未涉及入籍。欧盟长期居留：递交时仍凭临时保护居留的不适用；转为其他许可后，既往临时保护期间能否计入没有直接规定。',
   'es.policy.feeChange': '居留与身份证明费表更新（Orden PJC/617/2025）',
@@ -54,7 +54,7 @@ export const en: Record<keyof typeof zhCN, string> = {
   'es.policy.regulationSummary':
     'RD 1155/2024 takes effect, governing national long-term residence, EU long-term residence, mobility of EU long-term residents and their family, and recovery and card renewal.',
   'es.policy.temporaryProtectionChange':
-    'Ukraine temporary protection counts for national long-term residence (Instrucciones SEM 2/2026)',
+    'Instrucciones SEM 2/2026 signed: Ukraine temporary protection counts for national long-term residence',
   'es.policy.temporaryProtectionSummary':
     'Instruction six of the Secretary of State for Migration: time on a Decision 2022/382 temporary protection permit counts in full towards the residence period for national long-term residence and adds to later permits. The instruction does not cover nationality. EU long-term status does not apply to people still residing on temporary protection when they apply; nothing says directly whether past protection counts after a change of status.',
   'es.policy.feeChange':

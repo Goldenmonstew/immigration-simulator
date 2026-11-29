@@ -479,3 +479,45 @@ test('protection held on the filing day and entered only in the permit list fail
     'NOT_MET',
   );
 });
+
+// review142-3: drafts simulated before 2022-03-04 must still evaluate.
+test('an ordinary residence draft simulated in 2021 reads back from storage, a share link and the comparison page (review142-3)', () => {
+  const storage = new Map<string, string>();
+  vi.stubGlobal('localStorage', {
+    getItem: (key: string) => storage.get(key) ?? null,
+    setItem: (key: string, json: string) => storage.set(key, json),
+  });
+  const draft: SpainDraft = {
+    ...sharedDraft(),
+    simulationDate: '2021-06-15',
+    permits: [{ from: '2015-01-01', study: false }],
+  };
+  storage.set('es-immigration-draft-v1', JSON.stringify(draft));
+  // As on main: an application before RD 1155/2024 took effect is a transition check.
+  const first = (result?: ReturnType<typeof es.run>) =>
+    result?.columns[0].pathways[0].checks.map((c) => [c.id, c.status]);
+  const expected = [['ES-TRANSITION', 'UNKNOWN']];
+  expect(first(readPageResult(es, 'zh-CN').result)).toEqual(expected);
+  expect(
+    first(readPageResult(es, 'zh-CN', encodeDraft(es, draft)).result),
+  ).toEqual(expected);
+  expect(
+    first(es.run(es.whatif.apply(draft, es.whatif.initial(draft)), 'zh-CN')),
+  ).toEqual(expected);
+});
+
+// review142-3: the questionnaire names the permit category only; the result page explains the EU treatment.
+test.each(['zh-CN', 'en'] as const)(
+  'the temporary protection option does not state how it counts for EU status in %s (review142-3)',
+  (locale) => {
+    const label = t('es.option.temporary-protection', locale);
+    expect(label).toContain('2022/382');
+    expect(label).not.toMatch(/欧盟|EU|长居|long-term/);
+  },
+);
+
+test('the policy page marks 2026-06-22 as the signature date of SEM 2/2026 (review142-3)', () => {
+  const change = es.policy.changelog.find((c) => c.date === '2026-06-22');
+  expect(change?.title).toContain('签署');
+  expect(change?.titleEn).toContain('signed');
+});

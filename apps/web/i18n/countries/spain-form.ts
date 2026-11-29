@@ -671,8 +671,8 @@ const messages = {
   'es.option.asylum-wait': ['已获保护的西班牙国际保护申请等待期', 'Spanish international protection application waiting period'],
   'es.option.temporary-only': ['仅限临时居留（不计入长居）', 'Temporary-only stay (excluded from long-term residence)'],
   'es.option.temporary-protection': [
-    '乌克兰临时保护（Decisión 2022/382，计入国内长居、不计入欧盟长居）',
-    'Ukraine temporary protection (Decision 2022/382; counts for national, not EU, long-term residence)',
+    '乌克兰临时保护（Decisión 2022/382）',
+    'Ukraine temporary protection (Decision 2022/382)',
   ],
   'es.option.unclassified': ['未分类许可（需核实性质）', 'Unclassified permission (requires verification)'],
   'es.option.work': ['因工作原因离境', 'Work-related absence'],
