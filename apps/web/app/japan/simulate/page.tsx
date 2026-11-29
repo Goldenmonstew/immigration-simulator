@@ -376,9 +376,11 @@ function JapanStep({ draft: stored, errors, update: save }: StepProps) {
               </p>
             )}
             {(['pr', 'nat', 'travel'] as const).map((group) => (
-              <fieldset key={group} className={form.fieldset}>
-                <legend className={form.legend}>{t(`jp.form.${group}`)}</legend>
-                <div className={form.checkboxes}>
+              <fieldset key={group} className={form.subFieldset}>
+                <legend className={form.subLegend}>
+                  {t(`jp.form.${group}`)}
+                </legend>
+                <div className={`${form.checkboxes} ${form.checkboxColumns}`}>
                   {Object.keys(routeFields[group]).map((route) => {
                     const checked = routes[group].some(
                       (r) => r.route === route,

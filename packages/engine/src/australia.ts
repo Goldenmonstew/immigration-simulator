@@ -67,6 +67,11 @@ export interface AuRequest {
    * period after arriving, with no unpaid leave.
    */
   sponsoredFullTime?: boolean;
+  /**
+   * Born in Australia, or an Australian citizen at any time before applying:
+   * s22(1)(a) and (b) do not apply (s22(2)).
+   */
+  citizenshipPartialExemption?: boolean;
   /** Combined 820/801 (onshore) or 309/100 (offshore) partner application. */
   partnerApplication?: {
     lodged: IsoDate;
@@ -966,8 +971,8 @@ export function evaluateAustraliaTimeline(req: AuRequest) {
         'Still being a permanent resident at the decision (s21(2)(b)(ii)); any time in prison or court-ordered psychiatric confinement in the 4 years (s22(1C))',
       ),
       L(
-        '居住要求的豁免与部长裁量（s22(2)–(11)、s22A–22C），以及 SCV 444 持有人、部分新西兰 189 签证持有人的特殊起算（SRC-067）',
-        'Exemptions and ministerial discretion (s22(2)–(11), s22A–22C), and the special start dates for SCV 444 holders and some New Zealand 189 visa holders (SRC-067)',
+        '居住要求的部长裁量（s22(4A)–(11)、s22A–22C），以及 SCV 444 持有人、部分新西兰 189 签证持有人的特殊起算（SRC-067）',
+        'Ministerial discretion over the residence requirement (s22(4A)–(11), s22A–22C), and the special start dates for SCV 444 holders and some New Zealand 189 visa holders (SRC-067)',
       ),
     ];
     if (!visas.some((x) => PERMANENT.has(x.subclass))) {
@@ -998,14 +1003,16 @@ export function evaluateAustraliaTimeline(req: AuRequest) {
           recentAbsent: days.total(absences, recent, addDays(d, -1)),
         };
       };
+      const exempt = req.citizenshipPartialExemption === true;
       const ok = (absences: number[]) => (d: IsoDate) => {
         const f = facts(d, absences);
         return (
           d >= adult &&
-          !!fourYears &&
-          d >= fourYears &&
-          f.absent <= v.citizenshipAbsenceDays.value &&
-          f.unlawful === 0 &&
+          (exempt ||
+            (!!fourYears &&
+              d >= fourYears &&
+              f.absent <= v.citizenshipAbsenceDays.value &&
+              f.unlawful === 0)) &&
           f.notResident === 0 &&
           f.recentAbsent <= v.citizenshipRecentAbsenceDays.value
         );
@@ -1049,35 +1056,52 @@ export function evaluateAustraliaTimeline(req: AuRequest) {
             met: sim >= adult,
             sources: v.citizenshipMinAge.sources,
           },
-          {
-            text: fourYears
-              ? L(
-                  `首次入境满 4 年（${fourYears}）`,
-                  `4 years since you first arrived (on ${fourYears})`,
-                )
-              : L(
-                  '首次入境满 4 年（尚未入境）',
-                  '4 years since you first arrived (not arrived yet)',
-                ),
-            met: !!fourYears && sim >= fourYears,
-            sources: v.citizenshipResidenceYears.sources,
-          },
-          {
-            text: L(
-              `前 4 年出境合计 ${f.absent} 天（上限 365 天）`,
-              `${f.absent} days outside Australia in the past 4 years (365 at most)`,
-            ),
-            met: f.absent <= v.citizenshipAbsenceDays.value,
-            sources: v.citizenshipAbsenceDays.sources,
-          },
-          {
-            text: L(
-              `前 4 年在澳期间一直持有签证（无签证 ${f.unlawful} 天）`,
-              `A visa throughout your time in Australia in the past 4 years (${f.unlawful} days without one)`,
-            ),
-            met: f.unlawful === 0,
-            sources: [{ srcId: 'SRC-061', locator: 's22(1)(b)' }],
-          },
+          ...[
+            {
+              text: fourYears
+                ? L(
+                    `首次入境满 4 年（${fourYears}）`,
+                    `4 years since you first arrived (on ${fourYears})`,
+                  )
+                : L(
+                    '首次入境满 4 年（尚未入境）',
+                    '4 years since you first arrived (not arrived yet)',
+                  ),
+              met: !!fourYears && sim >= fourYears,
+              sources: v.citizenshipResidenceYears.sources,
+            },
+            {
+              text: L(
+                `前 4 年出境合计 ${f.absent} 天（上限 365 天）`,
+                `${f.absent} days outside Australia in the past 4 years (365 at most)`,
+              ),
+              met: f.absent <= v.citizenshipAbsenceDays.value,
+              sources: v.citizenshipAbsenceDays.sources,
+            },
+            {
+              text: L(
+                `前 4 年在澳期间一直持有签证（无签证 ${f.unlawful} 天）`,
+                `A visa throughout your time in Australia in the past 4 years (${f.unlawful} days without one)`,
+              ),
+              met: f.unlawful === 0,
+              sources: [{ srcId: 'SRC-061', locator: 's22(1)(b)' }],
+            },
+          ].map((c) =>
+            exempt
+              ? {
+                  text: L(
+                    `在澳大利亚出生或曾是澳大利亚公民，此项不适用（s22(2)）：${c.text}`,
+                    `Does not apply if you were born in Australia or were an Australian citizen before (s22(2)): ${c.text}`,
+                  ),
+                  met: true,
+                  sources: [
+                    ...c.sources,
+                    { srcId: 'SRC-061', locator: 's22(2)' },
+                    { srcId: 'SRC-068', locator: 'p16 §6.1' },
+                  ],
+                }
+              : c,
+          ),
           {
             text: L(
               '前 12 个月及递交日一直是永久居民',

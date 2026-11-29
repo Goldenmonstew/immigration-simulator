@@ -10,6 +10,9 @@ export const zhCN = {
   'jp.policy.guidelineChange': '新版永住许可指南开始适用',
   'jp.policy.guidelineSummary':
     '按递交日期适用新版指南，核对在留、出境、语言、生活规则与适龄子女就学等事项。',
+  'jp.policy.statusChange': '企業内転勤分为第1号与第2号，新设育成就労',
+  'jp.policy.statusSummary':
+    '企業内転勤第2号的在留期间由法务大臣个别指定，最长 {transfer2} 个月；育成就労最长 {ikusei} 个月。施行时仍持有企業内転勤资格的人视为第1号，沿用原到期日。新版永住指南不把企業内転勤（两号）与育成就労算作就労资格。',
   'jp.whatif.date': '拟递交日期',
   'jp.whatif.dateEvidence':
     '改动递交日后，需要重新确认与原日期绑定的证据，例如当天是否在日本、在留是否有效、高度人材积分。要补录，请在问卷中先设定新递交日，再填写相应证据。',
@@ -49,6 +52,10 @@ export const en: Record<keyof typeof zhCN, string> = {
     'Revised permanent residence guidelines take effect',
   'jp.policy.guidelineSummary':
     'The filing date determines when the new guidance applies to residence, absences, Japanese language, knowledge of everyday rules and school attendance.',
+  'jp.policy.statusChange':
+    'Intra-company Transferee split into categories (i) and (ii); Employment for Skill Development created',
+  'jp.policy.statusSummary':
+    'Intra-company Transferee (ii) is granted for a period the Minister of Justice sets individually, up to {transfer2} months; Employment for Skill Development for up to {ikusei} months. Anyone who still held an Intra-company Transferee status when the amendment took effect is treated as holding category (i) until the original expiry date. The revised permanent residence guidelines do not count either Intra-company Transferee category or Employment for Skill Development as a work status.',
   'jp.whatif.date': 'Proposed filing date',
   'jp.whatif.dateEvidence':
     'Changing the filing date clears evidence tied to the previous date, such as presence in Japan, lawful status and highly skilled points. Set the new filing date in the questionnaire before entering the evidence for your route.',

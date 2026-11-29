@@ -5,7 +5,7 @@ import { Field } from '../../simulate/field';
 import type { TranslationKey } from '../../../i18n';
 import { useTranslation } from '../../../i18n/locale';
 import { changedJapanAnswer } from '../../../lib/japan-draft';
-import type { JapanField } from '../../../lib/japan-fields';
+import { japanOptionLabel, type JapanField } from '../../../lib/japan-fields';
 import form from '../../simulate/form.module.css';
 import site from '../../site.module.css';
 
@@ -243,7 +243,7 @@ function Question({
           ) : (
             field.options.map((option) => (
               <option key={option} value={option}>
-                {t(`jp.option.${option}`)}
+                {japanOptionLabel(t(`jp.option.${option}`))}
               </option>
             ))
           )}

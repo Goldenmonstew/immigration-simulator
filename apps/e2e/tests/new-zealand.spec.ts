@@ -31,7 +31,12 @@ async function fillCitizenship(page: Page, dict: Dict, mobile = false) {
   await main
     .getByRole('link', { name: dict['home.start'], exact: true })
     .click();
+  // The first of several steps shows the progress bar at 1.
   await expect(main.getByRole('progressbar')).toBeVisible();
+  await expect(main.getByRole('progressbar')).toHaveAttribute(
+    'aria-valuenow',
+    '1',
+  );
 
   // Submitting without a pathway focuses the pathway choices.
   await next(page, dict, 'form.continue');

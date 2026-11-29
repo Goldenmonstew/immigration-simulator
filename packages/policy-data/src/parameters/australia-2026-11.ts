@@ -522,6 +522,46 @@ export const auPublicCriteria = {
     value: { shortCourseMonths: 12, yearsOutside: 2 },
     sources: [{ srcId: 'SRC-200', locator: 'Sch 5 cl 5010(3)–(5)' }],
   },
+  // A waiver of 8503 under reg 2.05(4AA) (or of 8534 under (5A)) supports a
+  // valid application only for these visas (reg 2.07AG).
+  skilledWaiverVisas: {
+    value: {
+      generalSkilled: [
+        '175',
+        '176',
+        '189',
+        '190',
+        '475',
+        '476',
+        '485',
+        '487',
+        '489',
+        '491',
+        '885',
+        '886',
+        '887',
+      ],
+      subclasses: ['186', '187', '188', '191', '482', '494'],
+    },
+    sources: [
+      {
+        srcId: 'SRC-200',
+        locator: 'reg 1.03 (General Skilled Migration visa)',
+      },
+      { srcId: 'SRC-200', locator: 'reg 2.05(4AA), (5A); reg 2.07AG(1)–(2)' },
+    ],
+  },
+  // Visitor visas applied for from this date always carry condition 8503.
+  visitorNoFurtherStay: {
+    value: { appliedFrom: '2026-11-28', subclasses: ['600', '601', '651'] },
+    sources: [
+      {
+        srcId: 'SRC-560',
+        locator: 's 2; Sch 1 items 1–6 (600.611, 600.613, 601.611, 651.611)',
+      },
+      { srcId: 'SRC-560', locator: 'Sch 1 item 6 (Sch 13 item 17101)' },
+    ],
+  },
 };
 
 function australianVisaTariff(

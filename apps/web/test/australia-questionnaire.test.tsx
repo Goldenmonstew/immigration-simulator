@@ -10,7 +10,9 @@ import {
   type AustraliaDraft,
 } from '../lib/australia-draft';
 import { australiaModule as au } from '../lib/australia-module';
+import { withAustraliaPolicy } from '../lib/australia-fields';
 import { decodeDraft, encodeDraft } from '../lib/share';
+import { draftStorage } from '../lib/storage';
 
 // Capture each rendered control's change handler by its id.
 const fields = new Map<
@@ -323,4 +325,331 @@ test('the 189 Hong Kong stream skips the regional step, and step 1 keeps its fie
     australiaSteps({ ...fresh, pathway: 'AU-191-HK' }).map((s) => s.step),
   ).toEqual([0, 1, 4, 6]);
   expect(form(fresh)).toMatch(/^<p[^>]*>[^<]*<\/p><section/);
+});
+
+test('the s22(2) answer defaults to no, so older drafts and shares keep their citizenship result', () => {
+  const draft: AustraliaDraft = {
+    ...au.createDraft(),
+    completed: true,
+    simulationDate: '2026-11-23',
+    pathway: 'AU-CITIZENSHIP',
+    dateOfBirth: '1990-01-01',
+    firstArrival: '2025-06-01',
+    visas: [{ subclass: '189', from: '2025-06-01' }],
+    trips: [],
+  };
+  const old = decodeDraft(au, encodeDraft(au, draft))!;
+  expect(old.citizenship?.bornInAustraliaOrFormerCitizen).toBeUndefined();
+  expect(status(old, 'AU-CITIZENSHIP', 'AU-CIT-time-arrival')).toBe('NOT_MET');
+  const html = form({ ...draft, step: 0 });
+  expect(html).toContain(t('au.field.bornInAustraliaOrFormerCitizen'));
+  const answered = editField(
+    { ...draft, step: 0 },
+    'au-citizenship-bornInAustraliaOrFormerCitizen',
+    'born-in-australia',
+  );
+  expect(answered.citizenship?.bornInAustraliaOrFormerCitizen).toBe(
+    'born-in-australia',
+  );
+  const shared = decodeDraft(au, encodeDraft(au, answered))!;
+  expect(shared.citizenship?.bornInAustraliaOrFormerCitizen).toBe(
+    'born-in-australia',
+  );
+  expect(status(shared, 'AU-CITIZENSHIP', 'AU-CIT-time-arrival')).toBe('MET');
+  expect(status(shared, 'AU-CITIZENSHIP', 'AU-CIT-time-permanent')).toBe('MET');
+});
+
+test('the no-further-stay question explains the visitor visa change from the policy parameters (review144-1)', () => {
+  const html = form(au.createDraft());
+  expect(html).toContain('2026-11-28 起申请的访客签证（600、601、651 类）');
+  expect(html).toContain('保护签证以外的实质签证');
+  expect(html).toContain('包括入境后在境内获批的');
+  expect(html).not.toContain('{visitor');
+  expect(t('au.form.noFurtherStayHint')).not.toContain('2026-11-28');
+});
+
+test.each([
+  ['AU-191', false],
+  ['AU-CITIZENSHIP', true],
+  [undefined, true],
+] as const)(
+  'the s22(2) question for %s is shown, assessed and shared only when citizenship is assessed (review144-1)',
+  (pathway, shown) => {
+    const draft: AustraliaDraft = {
+      ...au.createDraft(),
+      completed: true,
+      simulationDate: '2026-11-23',
+      pathway,
+      dateOfBirth: '1990-01-01',
+      firstArrival: '2025-06-01',
+      visas: [{ subclass: '189', from: '2025-06-01' }],
+      trips: [],
+      citizenship: { bornInAustraliaOrFormerCitizen: 'born-in-australia' },
+    };
+    expect(
+      form({ ...draft, step: 0 }).includes(
+        'au-citizenship-bornInAustraliaOrFormerCitizen',
+      ),
+    ).toBe(shown);
+    const shared = decodeDraft(au, encodeDraft(au, draft))!;
+    expect(shared.citizenship?.bornInAustraliaOrFormerCitizen).toBe(
+      shown ? 'born-in-australia' : undefined,
+    );
+    expect(
+      activeAustraliaAnswers(draft).citizenship?.bornInAustraliaOrFormerCitizen,
+    ).toBe(shown ? 'born-in-australia' : undefined);
+    expect(draft.citizenship?.bornInAustraliaOrFormerCitizen).toBe(
+      'born-in-australia',
+    );
+  },
+);
+
+test('with the s22(2) answer a first arrival date is optional and trips need none (review144-1)', () => {
+  const draft: AustraliaDraft = {
+    ...au.createDraft(),
+    completed: true,
+    step: 0,
+    simulationDate: '2026-11-23',
+    pathway: 'AU-CITIZENSHIP',
+    dateOfBirth: '1990-01-01',
+    visas: [{ subclass: '189', from: '2025-06-01' }],
+    trips: [{ departed: '2026-03-01', returned: '2026-03-20' }],
+  };
+  expect(au.validateStep(draft)['au-trips-0-departed']).toBe(
+    'au.error.beforeArrival',
+  );
+  const exempt = {
+    ...draft,
+    citizenship: { bornInAustraliaOrFormerCitizen: 'born-in-australia' },
+  } satisfies AustraliaDraft;
+  expect(au.validateStep(exempt)).toEqual({});
+  // review144-2: a former citizen born abroad still gives a first arrival.
+  expect(
+    au.validateStep({
+      ...draft,
+      citizenship: { bornInAustraliaOrFormerCitizen: 'former-citizen' },
+    })['au-trips-0-departed'],
+  ).toBe('au.error.beforeArrival');
+  expect(form(exempt)).toContain(t('au.form.firstArrivalHint'));
+  const shared = decodeDraft(au, encodeDraft(au, exempt))!;
+  expect(shared.firstArrival).toBeUndefined();
+  expect(status(shared, 'AU-CITIZENSHIP', 'AU-CIT-time-arrival')).toBe('MET');
+  expect(status(shared, 'AU-CITIZENSHIP', 'AU-CIT-time-permanent')).toBe('MET');
+});
+
+test('from a blank draft, someone born in Australia with a past trip and no first arrival reaches a citizenship result (review144-2)', () => {
+  let draft: AustraliaDraft = {
+    ...au.createDraft(),
+    simulationDate: '2026-11-23',
+  };
+  draft = editField(draft, 'au-pathway', 'AU-CITIZENSHIP');
+  draft = editField(draft, 'au-dateOfBirth', '1990-01-01');
+  draft = {
+    ...draft,
+    visas: [{ subclass: '189', from: '2025-06-01' }],
+    trips: [{ departed: '2026-03-01', returned: '2026-03-20' }],
+  };
+  expect(draft.firstArrival).toBeUndefined();
+  expect(au.validateStep(draft)['au-trips-0-departed']).toBe(
+    'au.error.beforeArrival',
+  );
+  // The s22(2) question sits next to the first arrival date on this step.
+  const html = form(draft);
+  expect(html.indexOf('au-firstArrival')).toBeLessThan(
+    html.indexOf('au-citizenship-bornInAustraliaOrFormerCitizen'),
+  );
+  expect(
+    html.indexOf('au-citizenship-bornInAustraliaOrFormerCitizen'),
+  ).toBeLessThan(html.indexOf('au-locationAtApplication'));
+  draft = editField(
+    draft,
+    'au-citizenship-bornInAustraliaOrFormerCitizen',
+    'born-in-australia',
+  );
+  expect(au.validateStep(draft)).toEqual({});
+  for (const { step } of australiaSteps(draft))
+    expect(au.validateStep({ ...draft, step })).toEqual({});
+  const shared = decodeDraft(
+    au,
+    encodeDraft(au, { ...draft, completed: true }),
+  )!;
+  expect(shared.citizenship?.bornInAustraliaOrFormerCitizen).toBe(
+    'born-in-australia',
+  );
+  const path = au
+    .run(shared, 'zh-CN')
+    .columns[0].pathways.find((p) => p.id === 'AU-CITIZENSHIP')!;
+  expect(path.status).toBeDefined();
+  for (const id of [
+    'arrival',
+    'absences',
+    'lawful',
+    'permanent',
+    'recent-absences',
+  ])
+    expect(status(shared, 'AU-CITIZENSHIP', `AU-CIT-time-${id}`)).toBe('MET');
+});
+
+test.each(['zh-CN', 'en'] as const)(
+  'the 8503 hint cites reg 2.05 and places (4) and (4AA) under their own circumstances in %s (review144-2)',
+  (locale) => {
+    const hint = withAustraliaPolicy(
+      t('au.form.noFurtherStayHint', locale),
+      locale,
+    );
+    expect(hint).toContain('reg 2.05');
+    expect(hint).toContain(
+      locale === 'en'
+        ? 'compelling and compassionate circumstances that arose after the visa was granted, beyond your control, and that changed your circumstances significantly (reg 2.05(4))'
+        : '获签后发生、本人无法控制并使情况发生重大变化的 compelling and compassionate circumstances（reg 2.05(4)）',
+    );
+    expect(hint).toContain(
+      locale === 'en'
+        ? 'a genuine intention to apply for a General Skilled Migration visa (subclasses 175, 176, 189, 190, 475, 476, 485, 487, 489, 491, 885, 886 and 887) or a subclass 186, 187, 188, 191, 482 or 494 visa (reg 2.05(4AA))'
+        : '确有意申请 General Skilled Migration 签证（175、176、189、190、475、476、485、487、489、491、885、886、887 类）或 186、187、188、191、482、494 类签证（reg 2.05(4AA)）',
+    );
+    expect(hint).not.toMatch(
+      /waiver \(reg 2\.05\(4\)\) before|部长豁免（reg 2\.05\(4\)）/,
+    );
+  },
+);
+
+test.each(['zh-CN', 'en'] as const)(
+  'the 8503 hint lists the (4AA) visas from the parameters, is not exhaustive and limits a (4AA) waiver in %s (review144-3)',
+  (locale) => {
+    const raw = t('au.form.noFurtherStayHint', locale);
+    expect(raw).toContain('{skilledWaiverVisas}');
+    const hint = withAustraliaPolicy(raw, locale);
+    expect(hint).not.toContain('{');
+    expect(hint).toContain(
+      locale === 'en'
+        ? 'General Skilled Migration visa (subclasses 175, 176, 189, 190, 475, 476, 485, 487, 489, 491, 885, 886 and 887) or a subclass 186, 187, 188, 191, 482 or 494 visa'
+        : 'General Skilled Migration 签证（175、176、189、190、475、476、485、487、489、491、885、886、887 类）或 186、187、188、191、482、494 类签证',
+    );
+    expect(hint).toContain(
+      locale === 'en'
+        ? 'the two grounds most visitors rely on'
+        : '访客签证持有人常见的两项依据',
+    );
+    expect(hint).toContain('reg 2.05(4AB)');
+    expect(hint).toContain('reg 2.07AG(1)');
+  },
+);
+
+test.each([
+  ['AU-186-DE', 'MET'],
+  ['AU-858', 'UNKNOWN'],
+] as const)(
+  'an older answer "waived" keeps the result for %s only where a (4AA) waiver also counts (review144-3)',
+  (pathway, expected) => {
+    const draft: AustraliaDraft = {
+      ...au.createDraft(),
+      completed: true,
+      simulationDate: '2026-11-23',
+      pathway,
+      locationAtApplication: 'onshore',
+      permissibleOnshoreVisa: true,
+      noFurtherStay: 'waived',
+    };
+    const shared = decodeDraft(au, encodeDraft(au, draft))!;
+    expect(shared.noFurtherStay).toBe('waived');
+    expect(status(shared, pathway, 'AU-lodgement-location')).toBe(expected);
+    const html = form(draft);
+    for (const option of ['waived-general', 'waived-skilled'])
+      expect(html).toContain(`<option value="${option}">`);
+  },
+);
+
+test('the first arrival hint only says it may be left blank where a blank date is accepted (review144-4)', () => {
+  const trips = [{ departed: '2026-03-01', returned: '2026-03-20' }];
+  const born = { bornInAustraliaOrFormerCitizen: 'born-in-australia' as const };
+  const citizenship: AustraliaDraft = {
+    ...au.createDraft(),
+    completed: true,
+    simulationDate: '2026-11-23',
+    pathway: 'AU-CITIZENSHIP',
+    trips,
+    citizenship: born,
+  };
+  expect(form(citizenship)).toContain(t('au.form.firstArrivalHint'));
+  expect(au.validateStep(citizenship)['au-trips-0-departed']).toBeUndefined();
+  // Only assessing 191, the same trips need a first arrival date, so the
+  // questionnaire does not say the date may be left blank.
+  const regional = { ...citizenship, pathway: 'AU-191' as const };
+  expect(form(regional)).not.toContain(t('au.form.firstArrivalHint'));
+  expect(form(regional)).not.toContain('id="au-firstArrival-hint"');
+  expect(au.validateStep(regional)['au-trips-0-departed']).toBe(
+    'au.error.beforeArrival',
+  );
+});
+
+test('an 8503 answer without its basis is labelled as such, other "waived" answers keep their label (review144-4)', () => {
+  const html = form(au.createDraft());
+  expect(html).toContain(
+    `<option value="waived">${t('au.option.waived-unspecified')}</option>`,
+  );
+  expect(t('au.option.waived-unspecified')).toBe('已获豁免，依据不明');
+  expect(t('au.option.waived-unspecified', 'en')).toBe(
+    'Waiver granted, basis unknown',
+  );
+  expect(t('au.option.waived')).toBe('已获正式豁免');
+});
+
+// review144-5: a share link and a local draft saved before this change. The
+// share encoder (lib/share.ts) is unchanged from origin/main.
+const oldOffshore858 = {
+  version: 1,
+  step: 0,
+  completed: true,
+  simulationDate: '2026-11-23',
+  pathway: 'AU-858',
+  locationAtApplication: 'offshore',
+  noFurtherStay: 'waived',
+} as const satisfies AustraliaDraft;
+const oldShare =
+  'eyJjb3VudHJ5IjoiYXUiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsInBhdGh3YXkiOiJBVS04NTgiLCJsb2NhdGlvbkF0QXBwbGljYXRpb24iOiJvZmZzaG9yZSIsIm5vRnVydGhlclN0YXkiOiJ3YWl2ZWQifX0';
+
+test('an older share of "waived" for an 858 lodged outside Australia is unresolved (review144-5)', () => {
+  expect(encodeDraft(au, oldOffshore858)).toBe(oldShare);
+  const shared = decodeDraft(au, oldShare)!;
+  expect(shared.noFurtherStay).toBe('waived');
+  expect(status(shared, 'AU-858', 'AU-lodgement-location')).toBe('UNKNOWN');
+});
+
+test('an older local draft of "waived" for an 858 lodged outside Australia is unresolved (review144-5)', () => {
+  const storage = new Map<string, string>([
+    ['au-immigration-draft-v1', JSON.stringify(oldOffshore858)],
+  ]);
+  vi.stubGlobal('localStorage', {
+    getItem: (key: string) => storage.get(key) ?? null,
+    setItem: (key: string, json: string) => storage.set(key, json),
+  });
+  try {
+    const local = draftStorage(au).draft!;
+    expect(local.noFurtherStay).toBe('waived');
+    expect(status(local, 'AU-858', 'AU-lodgement-location')).toBe('UNKNOWN');
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
+
+test('the "basis unknown" label appears only in the 8503 questions, not in the police documents question (review144-5)', () => {
+  const unspecified = `<option value="waived">${t('au.option.waived-unspecified')}</option>`;
+  const plain = `<option value="waived">${t('au.option.waived')}</option>`;
+  const partner = form({
+    ...au.createDraft(),
+    pathway: 'AU-PARTNER',
+    step: 5,
+  });
+  expect(partner).toMatch(
+    new RegExp(
+      `id="au-partner-noFurtherStay"[^]*?${unspecified.replace(/[()]/g, '\\$&')}`,
+    ),
+  );
+  const publicInterest = form({ ...au.createDraft(), step: 6 });
+  const police = publicInterest.split(
+    'id="au-publicInterest-policeDocuments"',
+  )[1];
+  expect(police.split('</select>')[0]).toContain(plain);
+  expect(police.split('</select>')[0]).not.toContain(unspecified);
 });

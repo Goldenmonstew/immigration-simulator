@@ -25,7 +25,8 @@ import {
   takeWhatIfTarget,
   type WhatIfTarget,
 } from '../lib/whatif';
-import { PolicyStatus, RuleSetStatus } from './policy-status';
+import { PolicyStatus, ruleSetStatusText } from './policy-status';
+import { jumpToAssessment } from './result-view';
 import { ShareLink } from './share-link';
 import site from '../app/site.module.css';
 import resultStyles from '../app/uk/result/result.module.css';
@@ -172,13 +173,16 @@ function Comparison({
                   }
                 >
                   <strong>{rule.title}</strong>
+                  {/* Spacing, not a dot, separates the id and the status. */}
                   <div className={styles.ruleMeta}>
-                    {rule.id} ·{' '}
-                    {t(
-                      rule.applicable === false
-                        ? 'country.status.NOT_APPLICABLE'
-                        : `result.${checkLabelStatus[rule.status]}`,
-                    )}
+                    <span>{rule.id}</span>
+                    <span>
+                      {t(
+                        rule.applicable === false
+                          ? 'country.status.NOT_APPLICABLE'
+                          : `result.${checkLabelStatus[rule.status]}`,
+                      )}
+                    </span>
                   </div>
                   <p>{rule.explanation}</p>
                 </li>
@@ -208,6 +212,81 @@ function Comparison({
         </>
       )}
     </>
+  );
+}
+
+type Column = ReturnType<typeof displayedColumns>[number];
+
+// Phones only: the outcome and date of each column, right after the controls.
+export function MobileSummary({
+  columns,
+  earliestLabel,
+}: {
+  columns: { id: string; before?: Column; after?: Column }[];
+  earliestLabel?: EarliestLabel;
+}) {
+  const { t, locale } = useTranslation();
+  const p = punct(locale);
+  return (
+    <section className={styles.summary} aria-labelledby="whatif-summary">
+      <h2 id="whatif-summary">{t('whatif.summary')}</h2>
+      <ul>
+        {columns.map(({ id, before: previous, after: next }) => {
+          const column = (next ?? previous)!;
+          const paths = pairById(
+            previous?.pathways ?? [],
+            next?.pathways ?? [],
+          );
+          return (
+            <li key={id}>
+              <strong>{column.title}</strong>
+              {paths.map((path) => {
+                const pathway = (path.after ?? path.before)!;
+                const beforeDate = pathwayDate(path.before, earliestLabel);
+                const afterDate = pathwayDate(path.after, earliestLabel);
+                const date = afterDate ?? beforeDate;
+                return (
+                  <p key={path.id}>
+                    {(paths.length > 1 || pathway.title !== column.title) && (
+                      <>
+                        {pathway.title}
+                        {p.colon}
+                      </>
+                    )}
+                    {path.after ? pathwayTitle(path.after, t) : '—'}
+                    {date && (
+                      <>
+                        <br />
+                        {t(date.label)}
+                        {p.colon}
+                        {/* Both values and the arrow wrap as one unit. */}
+                        <span className={styles.values}>
+                          {beforeDate
+                            ? (beforeDate.date ?? t('result.undetermined'))
+                            : '—'}{' '}
+                          →{' '}
+                          {afterDate
+                            ? (afterDate.date ?? t('result.undetermined'))
+                            : '—'}
+                        </span>
+                      </>
+                    )}
+                  </p>
+                );
+              })}
+              {/* Like the result page: move focus to the column, keep the
+                  scenario in the address. */}
+              <button
+                type="button"
+                onClick={() => jumpToAssessment(`${id}-heading`)}
+              >
+                {t('whatif.summaryJump').replace('{column}', column.title)}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
 
@@ -261,6 +340,10 @@ function WhatIfLab<D extends CountryDraft, K>({
     : readPageResult(country, locale, afterDraft, 'preview');
   const after = compared?.result;
   const beforeColumns = displayedColumns(country, before);
+  // One pairing feeds both the phone summary and the comparison columns.
+  const columns = after
+    ? pairById(beforeColumns, displayedColumns(country, after))
+    : [];
   return (
     <>
       <p className={site.lead}>{t('whatif.intro')}</p>
@@ -299,6 +382,12 @@ function WhatIfLab<D extends CountryDraft, K>({
             <Link href={backHref}>{t('whatif.back')}</Link>
           </div>
         </section>
+        {after && !(after.shortCircuit && !after.columns.length) && (
+          <MobileSummary
+            columns={columns}
+            earliestLabel={country.earliestLabel}
+          />
+        )}
         <div
           className={styles.comparisons}
           style={
@@ -311,54 +400,55 @@ function WhatIfLab<D extends CountryDraft, K>({
           {!after ? (
             <p role="status">{t('form.fixErrors')}</p>
           ) : (
-            pairById(beforeColumns, displayedColumns(country, after)).map(
-              ({ id, before: previous, after: next }) => {
-                const column = (next ?? previous)!;
-                const ruleSet = column.ruleSet;
-                // Screening can stop the whole run before any column is assessed.
-                const paths =
-                  after.shortCircuit && !after.columns.length
-                    ? []
-                    : pairById(previous?.pathways ?? [], next?.pathways ?? []);
-                return (
-                  <section
-                    key={id}
-                    aria-labelledby={`${id}-heading`}
-                    className={`${resultStyles.assessment} ${ruleSet?.kind === 'ANNOUNCED' ? resultStyles.announced : ''}`}
-                  >
-                    <h2 id={`${id}-heading`}>{column.title}</h2>
-                    {ruleSet && (
+            columns.map(({ id, before: previous, after: next }) => {
+              const column = (next ?? previous)!;
+              const ruleSet = column.ruleSet;
+              // Screening can stop the whole run before any column is assessed.
+              const paths =
+                after.shortCircuit && !after.columns.length
+                  ? []
+                  : pairById(previous?.pathways ?? [], next?.pathways ?? []);
+              return (
+                <section
+                  key={id}
+                  aria-labelledby={`${id}-heading`}
+                  className={`${resultStyles.assessment} ${ruleSet?.kind === 'ANNOUNCED' ? resultStyles.announced : ''}`}
+                >
+                  <h2 id={`${id}-heading`} tabIndex={-1}>
+                    {column.title}
+                  </h2>
+                  {ruleSet &&
+                    ruleSetStatusText(ruleSet, locale) !== column.title && (
                       <span
                         className={`${site.badge} ${ruleSet.kind === 'ANNOUNCED' ? site.announced : ''}`}
                       >
-                        <RuleSetStatus ruleSet={ruleSet} />
+                        {ruleSetStatusText(ruleSet, locale)}
                       </span>
                     )}
-                    {paths.length ? (
-                      paths.map((path) => {
-                        const title = (path.after ?? path.before)!.title;
-                        return (
-                          <Fragment key={path.id}>
-                            {(paths.length > 1 || title !== column.title) && (
-                              <h3>{title}</h3>
-                            )}
-                            <Comparison
-                              before={path.before}
-                              after={path.after}
-                              earliestLabel={country.earliestLabel}
-                              compared={country.whatif.compared}
-                              listRemoved={country.whatif.listRemoved}
-                            />
-                          </Fragment>
-                        );
-                      })
-                    ) : (
-                      <p>{t('result.missingAssessment')}</p>
-                    )}
-                  </section>
-                );
-              },
-            )
+                  {paths.length ? (
+                    paths.map((path) => {
+                      const title = (path.after ?? path.before)!.title;
+                      return (
+                        <Fragment key={path.id}>
+                          {(paths.length > 1 || title !== column.title) && (
+                            <h3>{title}</h3>
+                          )}
+                          <Comparison
+                            before={path.before}
+                            after={path.after}
+                            earliestLabel={country.earliestLabel}
+                            compared={country.whatif.compared}
+                            listRemoved={country.whatif.listRemoved}
+                          />
+                        </Fragment>
+                      );
+                    })
+                  ) : (
+                    <p>{t('result.missingAssessment')}</p>
+                  )}
+                </section>
+              );
+            })
           )}
         </div>
       </div>

@@ -1,18 +1,23 @@
 'use client';
 
-import type { RuleSet } from '@uk-immigration/engine';
+import type { Locale, RuleSet } from '@uk-immigration/engine';
+import { t as translate } from '../i18n';
 import { useTranslation } from '../i18n/locale';
 import type { CountryPolicy } from '../lib/policy';
 import styles from '../app/site.module.css';
 
-export function RuleSetStatus({ ruleSet }: { ruleSet: RuleSet }) {
-  const { t } = useTranslation();
+export function ruleSetStatusText(ruleSet: RuleSet, locale: Locale) {
   return ruleSet.status === 'IN_FORCE_FUTURE_VERSION'
-    ? t('policy.IN_FORCE_FUTURE_VERSION.effectiveFrom').replace(
+    ? translate('policy.IN_FORCE_FUTURE_VERSION.effectiveFrom', locale).replace(
         '{date}',
         ruleSet.effectiveFrom,
       )
-    : t(`policy.${ruleSet.status}`);
+    : translate(`policy.${ruleSet.status}`, locale);
+}
+
+export function RuleSetStatus({ ruleSet }: { ruleSet: RuleSet }) {
+  const { locale } = useTranslation();
+  return ruleSetStatusText(ruleSet, locale);
 }
 
 export function PolicyStatus({

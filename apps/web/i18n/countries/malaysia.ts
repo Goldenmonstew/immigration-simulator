@@ -6,8 +6,7 @@ export const myZh = {
   ...myGameZh,
   'my.name': '马来西亚',
   'hub.my.code': 'MY',
-  'hub.my.paths':
-    '永久居留 · 公民身份 · Residence Pass · MM2H · RP-T · DE Rantau · 就业准证',
+  'hub.my.paths': '永久居留 · 公民身份 · Residence Pass · MM2H',
   'hub.my.desc':
     '逐项核对永久居留（Permit Masuk）、归化与登记为公民、Residence Pass 以及 MM2H、RP-T、DE Rantau、就业准证等长期准证的条件，查看年限推算、待确认事项与官方依据。',
   'my.title': '马来西亚永久居留、公民身份与长期准证模拟',
@@ -164,8 +163,7 @@ export const myEn: Record<keyof typeof myZh, string> = {
   ...myGameEn,
   'my.name': 'Malaysia',
   'hub.my.code': 'MY',
-  'hub.my.paths':
-    'Permanent residence · Citizenship · Residence Pass · MM2H · RP-T · DE Rantau · Employment Pass',
+  'hub.my.paths': 'Permanent residence · Citizenship · Residence Pass · MM2H',
   'hub.my.desc':
     'Check the requirements for permanent residence (Permit Masuk), naturalisation and registration as a citizen, the Residence Pass and long-term passes such as MM2H, RP-T, DE Rantau and the Employment Pass. See when the time requirements are met, open questions and official sources.',
   'my.title': 'Malaysian permanent residence, citizenship and long-term passes',

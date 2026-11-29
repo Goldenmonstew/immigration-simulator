@@ -87,6 +87,9 @@ export interface AuFamilyAnswers {
       | 'sensory-claimed'
       | 'sensory-confirmed';
     understandsApplication?: boolean;
+    /** The s22(2) ground, if any: born in Australia or an Australian citizen before applying; absent = none. */
+    bornInAustraliaOrFormerCitizen?:
+      'born-in-australia' | 'former-citizen' | 'none';
     /** Continuous qualifying SCV status from first grant, including any periods abroad. */
     scv?: { firstGrant: IsoDate; continuousEligible?: boolean };
     permanentAtApplication?: boolean;
@@ -179,10 +182,32 @@ export function partnerWaitDate(r: AuFullRequest): IsoDate | undefined {
   return afterYears(start, v.partnerWaitYears.value);
 }
 
+/** The s22(2) ground answered for citizenship, if any. */
+export function partialExemptionGround(r: AuFullRequest) {
+  const ground = r.citizenship?.bornInAustraliaOrFormerCitizen;
+  return ground === 'born-in-australia' || ground === 'former-citizen'
+    ? ground
+    : undefined;
+}
+
 export function citizenshipTimeRequest(
   r: AuFullRequest,
-  base: AuRequest,
+  original: AuRequest,
 ): AuRequest {
+  // Someone born in Australia may have no arrival date: the earliest visa
+  // then marks the start of the record (s22(2) leaves only s22(1)(c)).
+  const ground = partialExemptionGround(r);
+  const base = ground
+    ? {
+        ...original,
+        citizenshipPartialExemption: true,
+        firstArrival:
+          original.firstArrival ??
+          (ground === 'born-in-australia'
+            ? original.visas.map((visa) => visa.from).sort()[0]
+            : undefined),
+      }
+    : original;
   const scv = r.citizenship?.scv;
   if (
     !scv?.continuousEligible ||
@@ -457,6 +482,7 @@ function partnerChecks(r: AuFullRequest): CountryCheck[] {
         '820.211(1), (2)(d); Sch 3',
         'PD-214',
       ),
+      (stream ?? r.locationAtApplication) === 'offshore' ? '309' : '820',
     ),
     q(
       'AU-PARTNER-temporary-stage',
@@ -605,6 +631,7 @@ function rrvChecks(r: AuFullRequest, pilot?: PilotPathway): CountryCheck[] {
         'SRC-200',
         'Sch 1 item 1128(3)(b); 155.411; 157.411',
       ),
+      '155',
     ),
     q(
       'AU-RRV-option-residence',
@@ -723,7 +750,41 @@ function citizenshipChecks(
       : scv && scv.continuousEligible === undefined
         ? undefined
         : residence?.atApplication);
+  // s22(2) disapplies s22(1)(a) and (b), and with them (1C) (SRC-068 p16 §6.1).
+  const ground = partialExemptionGround(r);
+  const partialExemption = ground !== undefined;
+  // A former citizen born abroad without an arrival date: the record cannot
+  // show when a permanent visa granted abroad was first used to enter.
+  const unknownFinalYear = ground === 'former-citizen' && !r.firstArrival;
   const timeChecks = timeTitles.map(([key, zh, en, locator], index) => {
+    if (partialExemption && key !== 'permanent' && key !== 'recent-absences') {
+      const exempt = q(
+        `AU-CIT-time-${key}`,
+        true,
+        zh,
+        en,
+        `在澳大利亚出生或曾是澳大利亚公民，此项不适用（s22(2)）。`,
+        `Does not apply if you were born in Australia or were an Australian citizen before (s22(2)).`,
+        'SRC-061',
+        's22(2)',
+      );
+      exempt.sources.push(
+        { srcId: 'SRC-061', locator },
+        { srcId: 'SRC-068', locator: 'p16 §6.1' },
+      );
+      return exempt;
+    }
+    if (unknownFinalYear && !residenceOverride)
+      return q(
+        `AU-CIT-time-${key}`,
+        undefined,
+        zh,
+        en,
+        '曾是澳大利亚公民而未填首次入境日：无法确认在境外获发的永久签证何时持签入境，请填写首次入境日。',
+        'You were an Australian citizen but gave no first arrival date, so the record cannot show when a permanent visa granted abroad was first used to enter. Enter your first arrival date.',
+        'SRC-061',
+        locator,
+      );
     const old = pilot?.checks[index + 1];
     const historicalMet =
       key === 'permanent' ? residence?.previousYear : old?.met;
@@ -790,7 +851,7 @@ function citizenshipChecks(
           afterYears(confined, v.citizenshipResidenceYears.value) <=
             r.simulationDate);
   const confinement =
-    residenceOverride || confinementClear === true
+    residenceOverride || partialExemption || confinementClear === true
       ? true
       : minor === undefined || c.otherResidenceBasis === 'pending'
         ? undefined
@@ -880,10 +941,14 @@ function citizenshipChecks(
       confinement,
       '居住期间的监禁或法院收容',
       'Confinement during residence',
-      '核对一般居住期内的监禁或法院命令的刑事精神收容；部长可依法另行认定。',
-      'Check imprisonment or court-ordered psychiatric confinement during general residence, subject to a ministerial determination.',
+      partialExemption
+        ? '在澳大利亚出生或曾是澳大利亚公民的，s22(2) 使 4 年居住条件不适用，s22(1C) 的监禁或收容因此不影响居住要求。'
+        : '核对一般居住期内的监禁或法院命令的刑事精神收容；部长可依法另行认定。',
+      partialExemption
+        ? 'If you were born in Australia or were an Australian citizen before, s22(2) disapplies the 4-year residence condition, so confinement under s22(1C) does not affect the residence requirement.'
+        : 'Check imprisonment or court-ordered psychiatric confinement during general residence, subject to a ministerial determination.',
       'SRC-061',
-      's 22(1C), (5A)',
+      partialExemption ? 's 22(1C), (2), (5A)' : 's 22(1C), (5A)',
       c.confinementDiscretion === 'pending' ||
         c.otherResidenceBasis === 'pending'
         ? 'PD-219'

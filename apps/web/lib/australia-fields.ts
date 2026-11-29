@@ -4,6 +4,10 @@ import {
   AU_TEMPORARY_SUBCLASSES,
   type AuFullPathId,
 } from '@uk-immigration/engine';
+import {
+  auPublicCriteria,
+  australia2026_11,
+} from '@uk-immigration/policy-data';
 import type { auFormZh } from '../i18n/countries/australia-form';
 
 type Suffix<P extends string> =
@@ -39,7 +43,12 @@ export type AustraliaField = {
       type: 'status-date';
       literals: readonly ('none' | 'never' | 'ongoing')[];
     }
-  | { type: 'choice'; options: readonly AuOption[] }
+  | {
+      type: 'choice';
+      options: readonly AuOption[];
+      /** Option labels that differ from the shared option text. */
+      labels?: Partial<Record<AuOption, AuOption>>;
+    }
   | { type: 'group' | 'list'; fields: AustraliaField[] }
   | {
       type: 'union-group';
@@ -131,10 +140,23 @@ const subclasses = [
 const locations = ['onshore', 'offshore', 'clearance'] as const;
 const noFurtherStayOptions = [
   'clear',
+  'waived-general',
+  'waived-skilled',
   'waived',
   'waiver-pending',
   'barred',
 ] as const;
+// "waived" is an earlier answer that did not say on which ground the waiver
+// was granted.
+const noFurtherStay = (
+  label: AuFieldName = 'noFurtherStay',
+): AustraliaField => ({
+  name: 'noFurtherStay',
+  label,
+  type: 'choice',
+  options: noFurtherStayOptions,
+  labels: { waived: 'waived-unspecified' },
+});
 const section48Options = [
   'none',
   'qualifying-refusal',
@@ -147,11 +169,11 @@ export const step0Fields: AustraliaField[] = [
   date('simulationDate', true, 'simulationDate', 'simulationDateHint'),
   { name: 'pathway', label: 'pathway', type: 'pathway' },
   date('dateOfBirth'),
-  date('firstArrival'),
+  date('firstArrival', false, 'firstArrival', 'firstArrivalHint'),
   choice('locationAtApplication', locations),
   choice('locationAtDecision', locations),
   bool('permissibleOnshoreVisa'),
-  choice('noFurtherStay', noFurtherStayOptions),
+  { ...noFurtherStay(), hint: 'noFurtherStayHint' },
   choice('section48History', section48Options),
   choice('regionalLockException', ['instrument-confirmed', 'claimed', 'none']),
   choice('visaCompliance', complianceOptions),
@@ -411,7 +433,7 @@ export const partnerFields: AustraliaField[] = [
     'needs-review',
     'transit',
   ]),
-  choice('noFurtherStay', noFurtherStayOptions, 'partnerNoFurtherStay'),
+  noFurtherStay('partnerNoFurtherStay'),
   choice('section48History', section48Options, 'partnerSection48History'),
   bool('section48LodgementRequirementsMet'),
   bool('temporaryStageGranted'),
@@ -567,3 +589,45 @@ export const publicInterestFields: AustraliaField[] = [
 ];
 
 export { AU_FULL_PATHWAYS, type AuFullPathId };
+
+const list = (items: readonly string[], locale: 'zh-CN' | 'en') =>
+  locale === 'en'
+    ? `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`
+    : items.join('、');
+
+/** Fills policy dates, visa lists and periods in questionnaire and policy text. */
+export function withAustraliaPolicy(text: string, locale: 'zh-CN' | 'en') {
+  const { appliedFrom, subclasses } =
+    auPublicCriteria.visitorNoFurtherStay.value;
+  const skilled = auPublicCriteria.skilledWaiverVisas.value;
+  const others = skilled.subclasses;
+  return text
+    .replaceAll('{visitorFrom}', appliedFrom)
+    .replaceAll('{visitorSubclasses}', list(subclasses, locale))
+    .replaceAll(
+      '{skilledWaiverVisas}',
+      locale === 'en'
+        ? `General Skilled Migration visa (subclasses ${list(skilled.generalSkilled, locale)}) or a subclass ${others.slice(0, -1).join(', ')} or ${others.at(-1)} visa`
+        : `General Skilled Migration 签证（${list(skilled.generalSkilled, locale)} 类）或 ${list(others, locale)} 类签证`,
+    )
+    .replaceAll(
+      '{permanentMonths}',
+      String(australia2026_11.values.citizenshipPermanentMonths.value),
+    );
+}
+
+/** The s22(2) question applies only while citizenship is assessed. */
+export const assessesCitizenship = (pathway?: string) =>
+  !pathway || pathway === 'AU-CITIZENSHIP';
+export const citizenshipExemptionField = 'bornInAustraliaOrFormerCitizen';
+/** Asked next to the first arrival date and stored with the citizenship answers. */
+export const citizenshipExemptionFields: AustraliaField[] = [
+  {
+    ...choice(citizenshipExemptionField, [
+      'born-in-australia',
+      'former-citizen',
+      'none',
+    ]),
+    hint: 'bornInAustraliaOrFormerCitizenHint',
+  },
+];
