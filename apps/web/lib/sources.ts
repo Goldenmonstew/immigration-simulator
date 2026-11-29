@@ -464,6 +464,8 @@ export const sourceUrls: Record<string, string> = {
     'https://www.ontario.ca/page/oinp-employer-guide?redirect_id=page%2Fontario-immigrant-nominee-program-oinp-employer-guide&redirect_year=2026?redirect_id=page%2Foinp-employer-job-offer-streams-employer-guide&redirect_year=2026',
   'SRC-280':
     'https://www.govinfo.gov/content/pkg/FR-2025-12-19/pdf/2025-23570.pdf',
+  'SRC-281':
+    'https://www.govinfo.gov/content/pkg/FR-2025-06-10/pdf/2025-10669.pdf',
   'SRC-380': 'https://www.irishstatutebook.ie/eli/2011/si/569/made/en/print',
   'SRC-381':
     'https://www.irishimmigration.ie/how-to-become-a-citizen/become-an-irish-citizen-by-naturalisation/proofs-of-identity-and-residence/',
