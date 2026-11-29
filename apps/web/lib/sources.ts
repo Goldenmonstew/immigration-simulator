@@ -710,4 +710,8 @@ export const sourceUrls: Record<string, string> = {
     'https://files.diariodarepublica.pt/1s/2026/08/15800/0004000046.pdf',
   'SRC-546':
     'https://files.diariodarepublica.pt/1s/2025/06/12301/0000700008.pdf',
+  'SRC-600':
+    'https://www.legislation.gov.au/F2026L01607/asmade/2026-11-27/text/original/epub/OEBPS/document_1/document_1.html',
+  'SRC-601':
+    'https://www.legislation.gov.au/F2026L01609/asmade/2026-11-27/text/original/epub/OEBPS/document_1/document_1.html',
 };

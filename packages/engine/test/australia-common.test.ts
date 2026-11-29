@@ -411,6 +411,40 @@ describe('AUD budget at the research date', () => {
       }).explanation,
     ).toContain('Family total AUD 11,710.');
   });
+  // SRC-600: reg 2.12C(10)–(11) and Sch 13 cl 16901 (applications made on or
+  // after 2026-11-28); Pacific-regional subparagraphs of item 1124B(2)(a) are not listed.
+  test('onshore partner lodgement from 2026-11-28 adds the onshore application charge per applicant', () => {
+    const lodge = (
+      lodged: string,
+      stream: 'onshore' | 'offshore' | undefined,
+      extra: Partial<AuFullRequest['fees']> = {},
+    ) =>
+      cost('AU-PARTNER', {
+        simulationDate: lodged,
+        partner: stream ? { stream } : undefined,
+        fees: { ...fees, partnerCategory: 'ordinary', ...extra },
+      }).explanation;
+    expect(lodge('2026-11-27', 'onshore')).toContain('Family total AUD 20,505.');
+    // 11,710 + 5,860 + 2,935 + 3 × 1,500
+    expect(lodge('2026-11-28', 'onshore')).toContain('Family total AUD 25,005.');
+    expect(lodge('2026-11-28', 'onshore')).toContain(
+      'onshore application charge AUD 4,500.',
+    );
+    expect(
+      lodge('2026-11-28', 'onshore', { pacificRegionalPassport: true }),
+    ).toContain('Family total AUD 16,810.');
+    expect(lodge('2026-11-28', 'offshore')).toContain(
+      'Family total AUD 20,505.',
+    );
+    expect(lodge('2026-11-28', undefined)).toContain('Total awaits');
+    expect(
+      lodge('2026-11-28', 'onshore', {
+        additionalAdults: 0,
+        additionalMinors: 0,
+        partnerCategory: 'qualifying-current-300',
+      }),
+    ).toContain('Family total AUD 3,455.');
+  });
   test('each RRV application has its own charge and optional paper surcharge', () => {
     expect(cost('AU-RRV', {}).status).toBe('UNKNOWN');
     expect(

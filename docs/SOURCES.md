@@ -448,6 +448,8 @@
 | SRC-543 | LAW | 欧盟理事会 · Directiva 2001/55/CE（临时保护最低标准，DO L 212 de 7.8.2001，12 页）：art. 4.1 保护期一年，未终止则每 6 个月自动延长、最长一年（p3）；art. 4.2 理事会可再延长至多一年（p3） | https://www.boe.es/doue/2001/212/L00012-00023.pdf | 2001-08-07 | 2026-11-29 | `policy-sources/2001-08-07-es-doue-directiva-2001-55.pdf`（sha256 `2fea19187d56868cdccbda786c6571c70701f0f5a60037f501601320bc3de1d9`） | archived |
 | SRC-545 | LAW | 葡萄牙 · Lei 47/2026，无国籍身份认定程序（落实 Lei 41/2023；DR 1.ª série n.º 158/2026，7 页） | https://files.diariodarepublica.pt/1s/2026/08/15800/0004000046.pdf | 2026-08-17 | 2026-11-29 | `policy-sources/2026-08-17-pt-lei-47-2026.pdf`（sha256 `ea0c123166cd6edd9843d0b0d8fe5df0ed09de19f6e517e7e9bcd970520e4e83`） | archived |
 | SRC-546 | LAW | 葡萄牙 · DL 85-B/2025，过期居留许可的效力延长与续期缴费凭证（DR 1.ª série n.º 123/2025 suplemento，2 页） | https://files.diariodarepublica.pt/1s/2025/06/12301/0000700008.pdf | 2025-06-30 | 2026-11-29 | `policy-sources/2025-06-30-pt-dl-85-b-2025.pdf`（sha256 `b1c07a8506ba2dff7430783bc27658f97b7865d04b8d994129548f4352ba18c6`） | archived |
+| SRC-600 | LAW | 澳大利亚 · Migration Amendment (Onshore Application Charge and Other Measures) Regulations 2026（F2026L01607，2026-11-28 生效）及其 Explanatory Statement：reg 1.03 新增 onshore application charge 定义，reg 2.12C(10)–(11) 境内递交另收 $1,500 | https://www.legislation.gov.au/F2026L01607/asmade/2026-11-27/text/original/epub/OEBPS/document_1/document_1.html ；https://www.legislation.gov.au/F2026L01607/asmade/2026-11-27/es/original/epub/OEBPS/document_1/document_1.html | 2026-11-26（签署）；登记 2026-11-27 | 2026-11-29 | `policy-sources/2026-11-29-au-f2026l01607-onshore-application-charge.html`（sha256 `b3cb88d22961fbe9ab517be3111a34d4f5ca7962ecf8422a0da1f871fc829e9d`）；`policy-sources/2026-11-29-au-f2026l01607-explanatory-statement.html`（sha256 `570b96285832b34e95db9f32c8497f58c70201c173a5ee840419ec4e14d8c89e`） | archived |
+| SRC-601 | LAW | 澳大利亚 · Migration Amendment (Ballots for Second and Third Working Holiday Maker Applications and Other Measures) Regulations 2026（F2026L01609，2026-11-28 生效）及其 Explanatory Statement：第二、三次 417／462 签证抽签与 4 个月指定工作，废止 COVID-19 条款 | https://www.legislation.gov.au/F2026L01609/asmade/2026-11-27/text/original/epub/OEBPS/document_1/document_1.html ；https://www.legislation.gov.au/F2026L01609/asmade/2026-11-27/es/original/epub/OEBPS/document_1/document_1.html | 2026-11-26（签署）；登记 2026-11-27 | 2026-11-29 | `policy-sources/2026-11-29-au-f2026l01609-whm-ballots.html`（sha256 `13d059f119c508195efd65f36c9439f440dae0710648d9fa703907a4ed9628ec`）；`policy-sources/2026-11-29-au-f2026l01609-explanatory-statement.html`（sha256 `e348cb2a83aa84cb4e27285d13489b024d5c313f4ab8be131e580f591ad2c8c0`） | archived |
 
 ## 登记备注（按 SRC）
 
@@ -1430,7 +1432,7 @@ SRC-090 BOE · Ley 39/2015 行政程序法 PDF。
 
 任务 83 复用 SRC-061、SRC-068、SRC-069 同版本快照及 SRC-062 的原时间算法定位。SRC-063–067 的一级来源表列最新抓取，各条备注保留早期快照。
 
-卷 1 收录 regs 1.03、1.20J–KC、2.03A、5.19 和 Schedule 1 的递交条件与费用。卷 2 收录 100、155、157、186、189、190、191、309、801。卷 3 收录 820、858 及 Schedules 3–6D、8。
+卷 1 收录 regs 1.03、1.20J–KC、2.03A、5.19 和 Schedule 1 的递交条件与费用。Compilation 292 不含 2026-11-28 生效的 F2026L01607（onshore application charge，见 SRC-600）与 F2026L01609（Working Holiday Maker 抽签，见 SRC-601）。卷 2 收录 100、155、157、186、189、190、191、309、801。卷 3 收录 820、858 及 Schedules 3–6D、8。
 
 卷 1 reg 2.12(a)、(b)、(s) 分别列出境内配偶 UK、BS 及州提名 SN。Sch 1 items 1113、1114B、1124B、1128、1137–1139、1214C 界定本引擎涉及的境内签证类别。s 48 适用时，境内配偶合并递交另按 item 1124B(3)(e)、(3A) 核对既往指定拒签、随件表格及声明。
 
@@ -2902,6 +2904,22 @@ arts. 1–4（p1）：程序由 AIMA 主管，依申请或依职权启动；art.
 art. 2(1)（p2）：有效期在 2020-02-22 至 2025-06-30 之间届满的居留许可，按原样接受至 2025-10-15；art. 2(2)（p2）：2025-10-15 之后，凭 AIMA 签发的续期缴费凭证（comprovativo do pagamento do pedido da respetiva renovação）接受，凭证自签发起 180 天有效；art. 3（p2）：公布次日生效，即 2025-07-01。本法是过渡安排，没有修改 Lei 23/2007 art. 78(7) 的续期回执 60 天（SRC-123，Lei 18/2022 重新公布 p67；Lei 62/2026 art. 4 未改该款）。
 
 - `policy-sources/2025-06-30-pt-dl-85-b-2025.pdf` → <https://files.diariodarepublica.pt/1s/2025/06/12301/0000700008.pdf>
+
+## SRC-600 澳大利亚 · F2026L01607，onshore application charge
+
+任务 150 核对。s 2：全部条文 2026-11-28 生效。Sch 1 item 1 在 reg 1.03 插入 onshore application charge 的定义（指 reg 2.12C(10)）；items 2–6 把它列为第一期 VAC 的组成部分（reg 2.12C(1)(a)(iv)、(2)(a)(iv)、(2)(c)）；item 7 新增 reg 2.12C(10)–(11)：递交时申请人在澳境内，或合并申请中申请人或主申请人在澳境内，且第一期含表中所列分项的，每位申请人另付 $1,500。表 item 4 为 Partner (Residence) (Class BS)，所列分项是 Sch 1 item 1124B(2)(a)(iii)、(v)、(vii)、(ix)、(xi)、(xiii)、(xv)、(xvii)，即各类非太平洋地区护照费率；太平洋地区护照费率的 (ii)、(iv)、(vi)、(viii)、(x)、(xii)、(xiv)、(xvi) 不在表中。其余表项为 Class BT、BU、BP、DG、TK、UU、TU（500、590）、VC（485），本引擎未建模这些类别的费用。Part 2 item 17 把 Sch 1 item 1402（Refugee and Humanitarian，Class XB）基本申请费 $570 改为 $580，本引擎未建模。Part 3 item 18 插入 Sch 13 Part 169 cl 16901：Parts 1、2 适用于 2026-11-28 及以后递交的申请。
+
+Explanatory Statement（Attachment B，Item [7]）说明合并申请中的副申请人同样缴付，太平洋地区护照申请人对所有相关类别豁免；境外递交的 100 等签证不收。
+
+- `policy-sources/2026-11-29-au-f2026l01607-onshore-application-charge.html` → <https://www.legislation.gov.au/F2026L01607/asmade/2026-11-27/text/original/epub/OEBPS/document_1/document_1.html>
+- `policy-sources/2026-11-29-au-f2026l01607-explanatory-statement.html` → <https://www.legislation.gov.au/F2026L01607/asmade/2026-11-27/es/original/epub/OEBPS/document_1/document_1.html>
+
+## SRC-601 澳大利亚 · F2026L01609，Working Holiday Maker 抽签
+
+任务 150 核对。s 2：2026-11-28 生效。Sch 1 改 Sch 1 items 1224A（Work and Holiday，Class US）、1225（Working Holiday，Class TZ）与 Sch 2 Parts 417、462：属于部长指定人群的第二、三次申请须在 s 46C(1) 抽签中被选中；第二次签证的指定工作由 3 个月改为 4 个月（417.211(5)(b)、462.218(1)(b)）。Sch 2 废止已失效的 COVID-19 条款（1224A(3)(e)–(f)、1225(3BB)、(3BD)、417.211(1A)(c) 等）。Sch 3 插入 Sch 13 Part 172 cl 17201：适用于 2026-11-28 及以后的申请；2026-11-28 至 2027-02-28 递交且满足此前要件的（第一次 462 除外）可按旧规定。本引擎不建模 417／462 签证，也不把它们作为其他路径的前置签证，规则不受影响。
+
+- `policy-sources/2026-11-29-au-f2026l01609-whm-ballots.html` → <https://www.legislation.gov.au/F2026L01609/asmade/2026-11-27/text/original/epub/OEBPS/document_1/document_1.html>
+- `policy-sources/2026-11-29-au-f2026l01609-explanatory-statement.html` → <https://www.legislation.gov.au/F2026L01609/asmade/2026-11-27/es/original/epub/OEBPS/document_1/document_1.html>
 
 ### SRC-230 居民身份、旅行、变更、再发与通用递交条件
 

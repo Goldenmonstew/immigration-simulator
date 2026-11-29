@@ -1495,3 +1495,4 @@
 | 1636 | 任务 140 报告追加审核修正（review140-3）一节（含边界表），初版实现描述标注已被替代 | `docs/tasks/reports/140-de-reform.md` |
 | 1637 | 任务 140 审核建议（review140-4）：离境当天输出 UNKNOWN 时，完整结果的 DE-C28 带出"离境之前递交"的条件日期与中断后的预测日期 | `packages/engine/src/germany-full.ts`、`packages/engine/test/germany-full.test.ts` |
 | 1638 | 任务 140 报告收尾（review140-4）：初版描述标注已被替代，追加第四轮一节 | `docs/tasks/reports/140-de-reform.md` |
+| 1820 | 任务 150 澳大利亚 F2026L01607：2026-11-28 起境内递交的 820/801 合并申请每位申请人另付 onshore application charge（太平洋地区护照主申免收），参数带生效日、先写测试；政策页更新记录；登记 SRC-600（F2026L01607）与 SRC-601（F2026L01609，Working Holiday 抽签，未建模、不影响规则） | `packages/policy-data/src/parameters/australia-2026-11.ts`、`packages/engine/src/australia-fees.ts`、`packages/engine/test/australia-common.test.ts`、`apps/web/lib/australia-policy.ts`、`apps/web/lib/sources.ts`、`apps/web/i18n/countries/australia-module.ts`、`docs/SOURCES.md` |

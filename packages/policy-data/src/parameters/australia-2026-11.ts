@@ -606,6 +606,19 @@ export const auCharges = {
     [2030, 1015, 510],
     0,
   ),
+  // Added to the first instalment of each applicant in an onshore Partner
+  // (Residence) application made on or after `from`, except under the
+  // Pacific-regional subparagraphs of item 1124B(2)(a).
+  onshoreApplication: {
+    value: { amount: 1500, from: '2026-11-28' },
+    sources: [
+      {
+        srcId: 'SRC-600',
+        locator:
+          'Sch 1 item 7 (reg 2.12C(10) table item 4, 2.12C(11)); s 2; Sch 1 item 18 (Sch 13 cl 16901)',
+      },
+    ],
+  },
   innovation: australianVisaTariff(
     'Sch 1 item 1113(2)',
     [6235, 3120, 1560],
