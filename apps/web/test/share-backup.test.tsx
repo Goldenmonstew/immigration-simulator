@@ -8,6 +8,7 @@ import { createDraft, draftReducer, type Draft } from '../lib/questionnaire';
 import { encodeDraft } from '../lib/share';
 import { draftStorage, readScenarios } from '../lib/storage';
 import { ukModule as uk } from '../lib/uk-module';
+import { countryPath } from '../lib/site-countries';
 
 // Components run outside React: hooks are answered by the mounted instance
 // being rendered, and effects run when the test settles it.
@@ -229,6 +230,8 @@ test.each([
     expect(link.props['aria-label']).toBe(
       `${t('scenarios.continue', 'en')} ${t('scenarios.beforeShare', 'en')}`,
     );
+    // "Continue" opens the questionnaire, not the result page.
+    expect(link.props.href).toBe(countryPath('uk', 'simulate'));
     expect(draftStorage(uk).draft?.timeline.dateOfBirth).toBe('1985-03-04');
     loadBackup();
     expect(draftStorage(uk).draft).toEqual(local);
@@ -326,6 +329,11 @@ test('a link is not counted as loaded when its draft cannot be saved (review129-
     t('share.viewing', 'en'),
   );
   expect(storage.get('uk-immigration-draft-v1')).toBe(before);
+  // The backup written before the failed import stays, holding the same draft.
+  const [backup] = readScenarios(uk).scenarios.filter(
+    ({ id }) => id === 'before-share',
+  );
+  expect(backup.draft).toEqual(local);
 });
 
 test('a broken local draft is not replaced by a valid link (review129-5 risk 2)', () => {

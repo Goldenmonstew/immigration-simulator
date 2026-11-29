@@ -1512,3 +1512,4 @@
 | 1595 | 任务 129 合入 main（美国、西班牙、德国改革修正）：三个测试文件文末追加冲突两边都保留；美国新用例对本机异常草稿的预期改为共用回读拒收（`rejected`，原值保留）；核对三国新字段走共用回读校验，德国 § 35a 取值、德国非保护许可行的保护答案不分享、西班牙临时保护答案类型各加断言 | `apps/web/test/{germany,spain-links,united-states}.test.tsx`、`docs/tasks/reports/129-readback-validation.md` |
 | 1596 | 任务 129：德国 e2e 中接收方本机已有草稿时，期望提示改为"正在查看分享的情景，本机草稿未改动"（与 1592 一致） | `apps/e2e/tests/germany.spec.ts` |
 | 1597 | 任务 129 合入 main（葡萄牙改革修正 #8、游戏外壳跟进 #9）：自动合并无冲突，删去合并带出的 3 行重复 PROGRESS；核对葡萄牙新字段与游戏存档读回 | `PROGRESS.md`、`docs/tasks/reports/129-readback-validation.md` |
+| 1598 | 任务 129：合入 main 后补断言——"继续填写"目标为问卷页、草稿写入失败后备份位仍在、葡萄牙未知认定依据拒收；游戏草稿往返期望改为可见答案；报告补"合入 main（葡萄牙、游戏外壳）"一节 | `apps/web/test/{share-backup,portugal,game-drafts}.test.*`、`docs/tasks/reports/129-readback-validation.md` |

@@ -332,3 +332,18 @@
 - **验证**：
   - 完整验收（日志 `gate-129-merge.log`，只含本 worktree 的路径）：`VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test && pnpm build` 退出码 0。测试数：error-report 3、policy-data 67、engine 6271（1 跳过）、game 1617、web 1542，全部通过；`next build` 生成了 84 个静态页面。
   - e2e：`questionnaire`、`site`、`germany`、`spain`、`united-states` 五个 spec 在端口 4490 共 16 项通过。第一次跑时德国 1 项因上述期望失败，改后单独重跑与五个 spec 合跑都通过。之后删除了 `test-results`，4490 端口已无监听。
+
+## 合入 main（葡萄牙、游戏外壳）
+
+- **合并情况**：`git merge main`（main 为 `76c00e58`）自动完成，没有冲突，所以不需要协调员的行合并脚本。唯一要处理的是 `PROGRESS.md`：合并后有 3 行（1573、1574、1590）在两侧位置不同而各出现了一次，删去重复的那一份。合并提交的说明改为 `Merge: 合入 main`。
+- **葡萄牙新字段**：家庭团聚住房、缴费凭证日期、无国籍认定依据、续签的家庭条件等新字段都写在葡萄牙的字段表里，经过 `decodePortugalDraft` 的取值检查，也经过 `activePortugalAnswers` 的显隐过滤（main 已有用例断言隐藏的认定依据不进有效答案）。新加一条断言：认定依据为未知值时，`decodeDraft`、v1 分享、本机读回都拒收（`rejected`）。
+- **游戏存档**：#9 改的是 `apps/web/app/game-shell/` 的存档读回（日期不可用的处理、旧档读回），本任务没有改这部分。游戏外壳打开结果页用的分享链接仍经过同一个 `decodeDraft`，两者不重复，也不互相绕过。
+- **审核建议补的两条断言**（`share-backup.test.tsx`）：
+  - "继续填写"的链接目标固定为问卷页；
+  - 草稿键写入失败后，备份位仍在，内容就是原草稿。
+- **合并后的语义冲突**：main 新增的 `apps/web/test/game-drafts.test.ts` 断言"游戏草稿经分享原样读回"。英国游戏时间线里有当前（还没显示的）税年收入，本任务的分享会剔除它，所以这条期望改为 `module.activeAnswers?.(draft) ?? draft`；其他十一国的可见答案与草稿相同，结果不变。（与本节两条新断言同一提交，PROGRESS 1598。）
+- **验证**：
+  - 完整验收（日志 `gate-129-merge2.log`，只含本 worktree 的路径）：`VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test && pnpm build` 退出码 0。测试数：error-report 3、policy-data 67、engine 6275（1 跳过）、game 1632、web 1589，全部通过；`next build` 生成了 84 个静态页面。
+  - e2e（日志 `e2e-129-merge2.log`，端口 4490）：`questionnaire`、`site`、`portugal`、`game`、`life`，另加 `portugal-game`、`germany-game` 两国游戏，共 43 项通过，退出码 0。之后删除了 `test-results`，4490 端口已无监听。
+
+第六轮通过。
