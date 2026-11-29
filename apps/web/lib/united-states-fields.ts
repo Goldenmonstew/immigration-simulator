@@ -1,4 +1,9 @@
-import type { UsFullPathwayId } from '@uk-immigration/engine';
+import {
+  entrySuspensionDate,
+  type UsAdmissionAnswers,
+  type UsFullPathwayId,
+} from '@uk-immigration/engine';
+import { unitedStatesFull2026_11 } from '@uk-immigration/policy-data';
 import type { usFormZh } from '../i18n/countries/united-states-form';
 
 type Suffix<P extends string> =
@@ -178,6 +183,14 @@ const onlyAdjustment = inDraft(
   (draft) => isImmigrant(draft) && process(draft) === 'adjustment',
 );
 const onlyConsular = inDraft(isConsular);
+const suspensionMayApply = inDraft(
+  (draft) =>
+    isConsular(draft) &&
+    entrySuspensionDate({
+      simulationDate: String(get(draft, ['simulationDate'])),
+      admission: get(draft, ['admission']) as UsAdmissionAnswers | undefined,
+    }) >= unitedStatesFull2026_11.values.entrySuspension.value.effective,
+);
 const onlyPathway =
   (...pathways: string[]) =>
   ({ draft }: FieldContext) =>
@@ -795,6 +808,23 @@ export const processFields: UsField[] = [
     ['complete', 'missing', 'nonavailability-explained'],
     {
       when: onlyConsular,
+    },
+  ),
+  // Asks only whether the nationality is on the list and whether any
+  // exception applies, while the visa can be decided after the
+  // proclamation takes effect (SRC-280 §§2–6, 8, 10).
+  bool('entrySuspensionCovered', {
+    hint: 'entrySuspensionCovered',
+    when: suspensionMayApply,
+  }),
+  choice(
+    'entrySuspensionException',
+    ['exception-applies', 'no-exception', 'in-us-or-visa-at-effective-date'],
+    {
+      hint: 'entrySuspensionException',
+      when: (context) =>
+        suspensionMayApply(context) &&
+        context.record.entrySuspensionCovered === true,
     },
   ),
   // Consular filing uses current availability; every decision uses the

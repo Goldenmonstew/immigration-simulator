@@ -1,5 +1,10 @@
 import { describe, expect, test } from 'vitest';
-import { evaluateUnitedStates, evaluateUnitedStatesFull } from '../src';
+import {
+  entrySuspensionDate,
+  evaluateUnitedStates,
+  evaluateUnitedStatesFull,
+} from '../src';
+import { unitedStatesFull2026_11 } from '@uk-immigration/policy-data';
 import type {
   UsAdmissionAnswers,
   UsConditionsAnswers,
@@ -154,6 +159,8 @@ const support: UsSupportAnswers = {
 };
 const admission: UsAdmissionAnswers = {
   process: 'adjustment',
+  // Read only for a consular immigrant visa (Proclamation 10998).
+  entrySuspensionCovered: false,
   qualifyingBasis: 'cleared',
   petitionStatus: 'approved',
   visaAtFiling: 'available',
@@ -8738,4 +8745,276 @@ describe('review86-26 concurrent filing', () => {
       }
     },
   );
+});
+
+// Proclamation 10998 suspends entry as immigrants for nationals of the listed
+// countries from 2026-01-01 (SRC-280 §§2–6, 10). Consular immigrant visas are
+// checked; adjustment of status inside the United States is not an entry.
+describe('task 147 Proclamation 10998 entry suspension', () => {
+  const decided: UsFullRequest = {
+    ...authorizedConsular,
+    admission: {
+      ...authorizedConsular.admission,
+      decisionOn: '2026-12-15',
+      entrySuspensionCovered: false,
+    },
+  };
+  const covered = (
+    overrides: Partial<UsAdmissionAnswers>,
+    request: UsFullRequest = decided,
+  ): UsFullRequest => ({
+    ...request,
+    admission: {
+      ...request.admission,
+      entrySuspensionCovered: true,
+      ...overrides,
+    },
+  });
+  const suspension = (request: UsFullRequest) =>
+    path(request).checks.find((item) => item.id === 'US-ENTRY-SUSPENSION');
+
+  test('lists 39 countries and the Palestinian Authority documents', () => {
+    const { full, partial, travelDocuments, effective } =
+      unitedStatesFull2026_11.values.entrySuspension.value;
+    expect(effective).toBe('2026-01-01');
+    expect(new Set([...full, ...partial]).size).toBe(39);
+    expect(full).toHaveLength(19);
+    expect(partial).toHaveLength(20);
+    expect(travelDocuments).toEqual(['Palestinian Authority']);
+  });
+
+  test('a national of a listed country cannot get an immigrant visa without an exception', () => {
+    expect(path(decided).approvalStatus).toBe('FUTURE');
+    expect(suspension(decided)).toMatchObject({
+      status: 'MET',
+      filingStatus: 'NOT_APPLICABLE',
+    });
+    const request = covered({ entrySuspensionException: 'no-exception' });
+    expect(suspension(request)).toMatchObject({
+      status: 'NOT_MET',
+      filingStatus: 'NOT_APPLICABLE',
+    });
+    expect(suspension(request)!.sources.map((s) => s.srcId)).toContain(
+      'SRC-280',
+    );
+    // NVC submission is not an entry; only the visa and entry are suspended.
+    expect(path(request)).toMatchObject({
+      status: 'MET',
+      approvalStatus: 'NOT_MET',
+    });
+  });
+
+  test('family immediate relatives are no longer a categorical exception', () => {
+    expect(decided.admission?.adjustmentBasis).toBe('immediate-relative');
+    expect(
+      path(covered({ entrySuspensionException: 'no-exception' }))
+        .approvalStatus,
+    ).toBe('NOT_MET');
+  });
+
+  test('an applicable exception lifts the suspension', () => {
+    const request = covered({ entrySuspensionException: 'exception-applies' });
+    expect(suspension(request)!.status).toBe('MET');
+    expect(path(request).approvalStatus).toBe('FUTURE');
+  });
+
+  test('an unanswered nationality or exception, or the effective-date scope, is to be confirmed', () => {
+    const blank: UsFullRequest = {
+      ...decided,
+      admission: { ...decided.admission, entrySuspensionCovered: undefined },
+    };
+    expect(suspension(blank)!.status).toBe('UNKNOWN');
+    expect(path(blank).approvalStatus).toBe('UNKNOWN');
+    expect(suspension(covered({}))!.status).toBe('UNKNOWN');
+    const scope = suspension(
+      covered({ entrySuspensionException: 'in-us-or-visa-at-effective-date' }),
+    )!;
+    expect(scope.status).toBe('UNKNOWN');
+    expect(scope.pendingDetails).toContain('PD-235');
+  });
+
+  test('a decision before 2026-01-01 keeps the earlier rules', () => {
+    const before = covered({
+      entrySuspensionException: 'no-exception',
+      decisionOn: '2025-12-31',
+    });
+    const before2025: UsFullRequest = {
+      ...before,
+      simulationDate: '2025-12-01',
+      dateOfBirth: decided.dateOfBirth,
+    };
+    expect(suspension(before2025)).toMatchObject({ applicable: false });
+    expect(path(before2025).approvalStatus).not.toBe('NOT_MET');
+    const onTheDay: UsFullRequest = {
+      ...before2025,
+      admission: { ...before2025.admission, decisionOn: '2026-01-01' },
+    };
+    expect(suspension(onTheDay)!.status).toBe('NOT_MET');
+  });
+
+  test('employment and Gold Card consular visas are checked, adjustment of status is not', () => {
+    const goldCovered = covered(
+      { entrySuspensionException: 'no-exception' },
+      gold,
+    );
+    expect(suspension(goldCovered)!.status).toBe('NOT_MET');
+    expect(path(goldCovered).approvalStatus).toBe('NOT_MET');
+    const adjustment: UsFullRequest = {
+      ...f,
+      admission: {
+        ...f.admission,
+        entrySuspensionCovered: true,
+        entrySuspensionException: 'no-exception',
+      },
+    };
+    expect(suspension(adjustment)).toBeUndefined();
+  });
+  // review147-1 #1: without a decision date, the earliest possible approval
+  // is the latest known date the decision cannot precede.
+  test.each([
+    ['an interview', { interviewOn: '2026-01-05' }],
+    [
+      'an NVC opening',
+      { visaAtFiling: 'unavailable', nvcFilingOpensOn: '2026-01-10' },
+    ],
+  ] as const)(
+    'a case with %s after the effective date is checked (review147-1 #1)',
+    (_, dates) => {
+      const request: UsFullRequest = {
+        ...covered({
+          entrySuspensionException: 'no-exception',
+          decisionOn: undefined,
+          ...dates,
+        }),
+        simulationDate: '2025-12-01',
+      };
+      const check = suspension(request)!;
+      expect(check.applicable).not.toBe(false);
+      expect(check.status).toBe('NOT_MET');
+      expect(path(request).approvalStatus).toBe('NOT_MET');
+    },
+  );
+
+  // review147-1 #2: an inapplicable suspension reads as met, so a later
+  // decision shows it as newly unmet in the comparison.
+  test('the suspension before the effective date is reported as met and inapplicable (review147-1 #2)', () => {
+    const before: UsFullRequest = {
+      ...covered({
+        entrySuspensionException: 'no-exception',
+        decisionOn: '2025-12-31',
+      }),
+      simulationDate: '2025-12-01',
+    };
+    expect(suspension(before)).toMatchObject({
+      applicable: false,
+      status: 'MET',
+    });
+  });
+  // review147-2 #2: a decision must follow a confirmed future NVC opening, so
+  // an opening on 2025-12-31 puts the earliest approval on the effective date.
+  test('an NVC opening the day before the effective date is checked (review147-2 #2)', () => {
+    const request: UsFullRequest = {
+      ...covered({
+        entrySuspensionException: 'no-exception',
+        decisionOn: undefined,
+        visaAtFiling: 'unavailable',
+        nvcFilingOpensOn: '2025-12-31',
+      }),
+      simulationDate: '2025-12-01',
+    };
+    expect(entrySuspensionDate(request)).toBe('2026-01-01');
+    expect(suspension(request)!.status).toBe('NOT_MET');
+    // An opening already authorized does not bound the decision.
+    expect(
+      entrySuspensionDate({
+        ...request,
+        admission: { ...request.admission, visaAtFiling: 'available' },
+      }),
+    ).toBe('2025-12-01');
+  });
+  // review147-3 #1: a confirmed future opening bounds the decision even when
+  // the current NVC authorization is left blank.
+  test('an NVC opening with the authorization left blank is checked (review147-3 #1)', () => {
+    const request: UsFullRequest = {
+      ...covered({
+        entrySuspensionException: 'no-exception',
+        decisionOn: undefined,
+        visaAtFiling: undefined,
+        nvcFilingOpensOn: '2025-12-31',
+      }),
+      simulationDate: '2025-12-01',
+    };
+    expect(entrySuspensionDate(request)).toBe('2026-01-01');
+    const check = suspension(request)!;
+    expect(check.applicable).not.toBe(false);
+    expect(check.status).toBe('NOT_MET');
+  });
+  // review147-4 risk 1: an opening on the assessment date still bounds the
+  // decision to the day after.
+  test('an NVC opening on the assessment date is checked (review147-4)', () => {
+    const request: UsFullRequest = {
+      ...covered({
+        entrySuspensionException: 'no-exception',
+        decisionOn: undefined,
+        visaAtFiling: 'unavailable',
+        nvcFilingOpensOn: '2025-12-31',
+      }),
+      simulationDate: '2025-12-31',
+    };
+    expect(entrySuspensionDate(request)).toBe('2026-01-01');
+    expect(suspension(request)!.status).toBe('NOT_MET');
+    expect(
+      entrySuspensionDate({
+        ...request,
+        admission: { ...request.admission, visaAtFiling: 'available' },
+      }),
+    ).toBe('2025-12-31');
+  });
+
+  // review147-4 suggestion: without a decision date the earlier rules apply
+  // on the dates entered, not on a known approval date.
+  test('the earlier rules are explained by the dates entered when no decision date is given (review147-4)', () => {
+    const undated: UsFullRequest = {
+      ...covered({
+        entrySuspensionException: 'no-exception',
+        decisionOn: undefined,
+      }),
+      simulationDate: '2025-12-01',
+    };
+    expect(suspension(undated)).toMatchObject({ applicable: false });
+    expect(suspension(undated)!.explanation).toBe(
+      'Based on the dates entered so far, this assessment applies the earlier rules.',
+    );
+    const zh = evaluateUnitedStatesFull({
+      ...undated,
+      locale: 'zh-CN',
+    }).columns[0].pathways[0].checks.find(
+      (item) => item.id === 'US-ENTRY-SUSPENSION',
+    )!;
+    expect(zh.explanation).toBe('按目前填写的日期，本次评估沿用此前规则。');
+    const dated: UsFullRequest = {
+      ...undated,
+      admission: { ...undated.admission, decisionOn: '2025-12-31' },
+    };
+    expect(suspension(dated)!.explanation).toContain(
+      'The visa decision is before the proclamation takes effect',
+    );
+  });
+
+  // review147-4: the Palestinian Authority documents count only when used
+  // for this trip; a national of an unlisted country using another passport
+  // answers no.
+  test('the not-listed explanation speaks of documents used for this trip (review147-4)', () => {
+    const zh = evaluateUnitedStatesFull({
+      ...decided,
+      locale: 'zh-CN',
+    }).columns[0].pathways[0].checks.find(
+      (item) => item.id === 'US-ENTRY-SUSPENSION',
+    )!;
+    expect(zh.status).toBe('MET');
+    expect(zh.explanation).toContain(
+      '本次也不使用巴勒斯坦权力机构签发或背书的旅行证件赴美',
+    );
+    expect(zh.explanation).not.toContain('未持');
+  });
 });

@@ -24,6 +24,8 @@ export interface EsPermit {
   /** Absent = still valid and renewed on time. */
   to?: IsoDate;
   study?: boolean;
+  /** Granted under Decision (EU) 2022/382 (temporary protection for people displaced from Ukraine). */
+  temporaryProtection?: boolean;
 }
 
 /** Left Spain on `departed`, came back on `returned`. */
