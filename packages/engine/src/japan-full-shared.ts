@@ -14,7 +14,7 @@ import { textFor } from './rule';
 import type { IsoDate } from './types';
 
 export type JpFullCheck = CountryCheck & {
-  kind: 'requirement' | 'factor' | 'information';
+  kind: 'requirement' | 'factor' | 'information' | 'afterApproval';
   applicable?: false;
   fee?: {
     currency: 'JPY' | 'CNY';
@@ -165,7 +165,9 @@ export function scheduleFiling(
           '候选递交日的窗口开放情况待确认（PD-370）。',
           ' Confirm whether the counter opens on the proposed filing date (PD-370).',
         ),
-      pendingDetails: [...new Set([...(result.pendingDetails ?? []), 'PD-370'])],
+      pendingDetails: [
+        ...new Set([...(result.pendingDetails ?? []), 'PD-370']),
+      ],
     };
   if (next === candidateDate) return result;
 

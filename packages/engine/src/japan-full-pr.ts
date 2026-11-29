@@ -114,6 +114,12 @@ export interface JpPrCommonEvidence {
     | 'arrest-only'
     | 'traffic-penalty'
     | 'other';
+  /** For a custodial sentence: whether, and when, it was for an Article 22-4(1)(ix) offence. */
+  listedOffenceSentence?:
+    | 'not-listed'
+    | 'before-permanent'
+    | 'while-permanent-before-reform'
+    | 'while-permanent-from-reform';
   nationalInterestConfirmed?: boolean;
   /** Whether the authority accepted the reasons for the absences assessed under the revised general guideline. */
   absenceReasonsConfirmedReasonable?: boolean;
@@ -125,6 +131,12 @@ export interface JpPrCommonEvidence {
   tax?: JpPayment;
   pension?: JpPayment;
   publicHealthInsurance?: JpPayment;
+  /** Why a tax or contribution was paid late or not at all (Article 22-4(1)(viii)). */
+  unpaidReason?:
+    | 'unavoidable'
+    | 'instalments-kept'
+    | 'employer-withheld'
+    | 'no-intent-to-pay';
   addressNotices?: JpPrNotice[];
   actualAddressAndRegister?: boolean;
   livelihoodConfirmed?: boolean;
@@ -378,11 +390,7 @@ function longestPeriod(status: JpPrStatusEvidence | undefined, date: IsoDate) {
   );
 }
 
-function onTimeNotices(
-  date: IsoDate,
-  maxDays: number,
-  events?: JpPrNotice[],
-) {
+function onTimeNotices(date: IsoDate, maxDays: number, events?: JpPrNotice[]) {
   return (
     events &&
     all(

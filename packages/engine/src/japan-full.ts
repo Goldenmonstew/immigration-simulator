@@ -5,6 +5,7 @@ import type { JpFullNaturalisationRequest } from './japan-full-naturalisation';
 import { assessJapanPr } from './japan-full-pr';
 import type { JpFullPrRequest } from './japan-full-pr';
 import { assessJapanReentry } from './japan-full-reentry';
+import { japanRevocationColumns } from './japan-full-revocation';
 import type {
   JpFullReentryRequest,
   JpTripConflict,
@@ -28,10 +29,7 @@ export interface JpFullRequest extends JpFullContext {
 
 const labels = {
   stayExpiry: ['在留届满日', 'expiry of stay'],
-  renewalPending: [
-    '出境时续期是否仍待决',
-    'renewal status at departure',
-  ],
+  renewalPending: ['出境时续期是否仍待决', 'renewal status at departure'],
   renewalDecisionOn: ['续期处分日', 'renewal decision date'],
   specialPermanentResident: [
     '出境时的特別永住者身份',
@@ -188,6 +186,12 @@ export function evaluateJapanFull(
     return trip;
   });
   const history = { ...req, trips: req.tripsForReentryOnly ? [] : trips };
+  const prEvidence = req.permanentResidence?.evidence ?? {};
+  const prPathways =
+    req.permanentResidence?.routes.map((route) =>
+      assessJapanPr(history, route, prEvidence),
+    ) ?? [];
+  const reform = japanRevocationColumns(history, prPathways, prEvidence);
   return {
     policyAsOf: japanFull2026_11.asOf,
     columns: [
@@ -195,13 +199,7 @@ export function evaluateJapanFull(
         id: japanFull2026_11.ruleSetId,
         title: L('日本现行及已公布规则', 'Japan’s current and published rules'),
         pathways: [
-          ...(req.permanentResidence?.routes.map((route) =>
-            assessJapanPr(
-              history,
-              route,
-              req.permanentResidence?.evidence ?? {},
-            ),
-          ) ?? []),
+          ...prPathways,
           ...(req.naturalisation?.routes.map((route) => {
             const assessment = assessJapanNaturalisation(
               history,
@@ -221,6 +219,7 @@ export function evaluateJapanFull(
           ),
         ],
       },
+      ...reform,
     ],
   };
 }

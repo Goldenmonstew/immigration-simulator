@@ -61,9 +61,9 @@ export const japanRevocation2027_04 = {
       ],
     },
   },
-} satisfies {
+} as const satisfies {
   asOf: string;
   ruleSetId: string;
   basedOn: string;
-  values: Record<string, Parameter<string | string[]>>;
+  values: Record<string, Parameter<string | readonly string[]>>;
 };
