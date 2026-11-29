@@ -425,7 +425,9 @@ test('earlier drafts read back with the stateless basis and family renewal quest
   const family = renewalDraft({
     purpose: 'family-reunification',
     purposeEvidence: true,
-    familyIntegration: 'met',
+    familyMeasures: 'completed',
+    familyKnowledgeAccepted: true,
+    familyMeansWithoutSupport: true,
   });
   expect(decodeDraft(pt, encodeDraft(pt, family))).toEqual(
     activePortugalAnswers(family),
@@ -435,7 +437,72 @@ test('earlier drafts read back with the stateless basis and family renewal quest
     activePortugalAnswers({
       ...family,
       renewal: { ...family.renewal, purpose: 'employment' },
-    }).renewal.familyIntegration,
+    }).renewal.familyMeasures,
+  ).toBeUndefined();
+});
+
+// review141-1 #2 and risk: an earlier link's receipt date keeps the art. 78(7)
+// meaning, and an ARI family renewal without the new filing answer stays
+// pending.
+test('earlier links keep the receipt meaning and leave the ARI family version pending', () => {
+  const expired: PortugalDraft = {
+    ...permanentDraft({
+      kind: 'temporary',
+      from: '2023-07-01',
+      to: '2025-06-30',
+    }),
+    simulationDate: '2025-09-01',
+    targets: ['renewal'],
+    renewal: { receiptIssuedOn: '2025-04-20' },
+  };
+  const read = decodeDraft(
+    pt,
+    encodeDraft(pt, {
+      ...expired,
+      step: portugalStepList(expired).at(-1)!.step,
+    }),
+  )!;
+  expect(read.completed).toBe(true);
+  const checks = pathway(read, 'PT-TEMPORARY-RENEWAL').checks;
+  const receipt = checks.find(({ id }) => id === 'PT-E01-RECEIPT')!;
+  expect(receipt.status).toBe('NOT_MET');
+  expect(receipt.sources.map(({ srcId }) => srcId)).toEqual(['SRC-123']);
+  expect(checks.find(({ id }) => id === 'PT-E01-PAYMENT-PROOF')?.status).toBe(
+    'MET',
+  );
+
+  const ari: PortugalDraft = {
+    ...permanentDraft({
+      kind: 'golden-visa',
+      from: '2024-01-23',
+      to: '2026-12-31',
+    }),
+    targets: ['investment'],
+    investment: {
+      operation: 'renew',
+      holder: 'family',
+      relationshipContinues: true,
+      familyEvidenceAccepted: true,
+      maintenance: 'maintained',
+      documentsReady: true,
+    },
+  };
+  const ariRead = decodeDraft(
+    pt,
+    encodeDraft(pt, { ...ari, step: portugalStepList(ari).at(-1)!.step }),
+  )!;
+  expect(ariRead.completed).toBe(true);
+  expect(ariRead.investment.filedBeforeFamilyRule).toBeUndefined();
+  const family = (draft: PortugalDraft) =>
+    pathway(draft, 'PT-GOLDEN-VISA').checks.find(
+      ({ id }) => id === 'PT-D08-FAMILY',
+    );
+  expect(family(ariRead)?.status).toBe('UNKNOWN');
+  expect(
+    family({
+      ...ariRead,
+      investment: { ...ariRead.investment, filedBeforeFamilyRule: true },
+    }),
   ).toBeUndefined();
 });
 
@@ -973,6 +1040,13 @@ const branches: PtFullRequest[] = [
     renewal: { receiptIssuedOn: '2025-08-01', purpose: 'family-reunification' },
   },
   {
+    simulationDate: '2026-11-23',
+    route: 'other',
+    permits: [{ kind: 'temporary', from: '2015-10-01', to: '2027-01-22' }],
+    trips: [],
+    renewal: { paymentProofIssuedOn: '2026-10-01' },
+  },
+  {
     simulationDate: '2027-03-02',
     route: 'other',
     permits: [{ kind: 'temporary', from: '2015-10-01', to: '2027-01-22' }],
@@ -1312,7 +1386,7 @@ test('the policy page lists exactly the sources and pending details the engine c
       ]),
     ),
   );
-  expect(cited.size).toBe(110);
+  expect(cited.size).toBe(111);
 
   // Only Portuguese sources appear, and each has an archived address.
   const used = new Set(

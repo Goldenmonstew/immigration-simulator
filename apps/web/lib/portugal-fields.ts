@@ -624,10 +624,19 @@ export const portugalSteps: PortugalStep[] = [
           bool('sponsorAriValid', { when: grant }),
           bool('relationshipContinues'),
           bool('familyEvidenceAccepted'),
-          choice('familyIntegration', ['met', 'not-met', 'pending'], {
-            hint: 'familyIntegration',
+          bool('filedBeforeFamilyRule', {
+            hint: 'filedBeforeFamilyRule',
             when: on('operation', 'renew'),
           }),
+          bool('familyNotAttributable', {
+            hint: 'familyNotAttributable',
+            when: on('operation', 'renew'),
+          }),
+          choice('familyMeasures', ['completed', 'exempted', 'not-completed'], {
+            when: on('operation', 'renew'),
+          }),
+          bool('familyKnowledgeAccepted', { when: on('operation', 'renew') }),
+          bool('familyMeansWithoutSupport', { when: on('operation', 'renew') }),
           choice('familyApplicationChannel', ['abroad', 'in-portugal'], {
             when: grant,
           }),
@@ -731,8 +740,9 @@ export const portugalSteps: PortugalStep[] = [
         fields: [
           date('filedOn', { hint: 'filedOn', filed: true }),
           bool('lateSubmissionAccepted'),
-          date('receiptIssuedOn', { hint: 'receiptIssuedOn' }),
+          date('receiptIssuedOn'),
           date('receiptExtendedThrough'),
+          date('paymentProofIssuedOn', { hint: 'paymentProofIssuedOn' }),
           date('releasedOn', { hint: 'releasedOn' }),
         ],
       },
@@ -754,8 +764,17 @@ export const portugalSteps: PortugalStep[] = [
             'other',
           ] satisfies NonNullable<PtRenewalEvidence['purpose']>[]),
           bool('purposeEvidence'),
-          choice('familyIntegration', ['met', 'not-met', 'pending'], {
-            hint: 'familyIntegration',
+          bool('familyNotAttributable', {
+            hint: 'familyNotAttributable',
+            when: on('purpose', 'family-reunification'),
+          }),
+          choice('familyMeasures', ['completed', 'exempted', 'not-completed'], {
+            when: on('purpose', 'family-reunification'),
+          }),
+          bool('familyKnowledgeAccepted', {
+            when: on('purpose', 'family-reunification'),
+          }),
+          bool('familyMeansWithoutSupport', {
             when: on('purpose', 'family-reunification'),
           }),
           bool('studyInterruptionAccepted', { when: on('purpose', 'study') }),

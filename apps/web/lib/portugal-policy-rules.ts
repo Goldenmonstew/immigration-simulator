@@ -786,10 +786,12 @@ export const portugalRules: RuleMeta[] = [
     ],
     ['PD-145', 'PD-149'],
   ),
-  rule('PT-E01-RECEIPT', [
-    src('SRC-123', 'Lei 23/2007 art. 78(7), p67'),
-    src('SRC-546', 'DL 85-B/2025 arts. 2(1)–(2), 3, p2'),
-  ]),
+  rule('PT-E01-RECEIPT', [src('SRC-123', 'Lei 23/2007 art. 78(7), p67')]),
+  rule(
+    'PT-E01-PAYMENT-PROOF',
+    [src('SRC-546', 'DL 85-B/2025 arts. 2(1)–(2), 3, p2')],
+    ['PD-442'],
+  ),
   rule('PT-E01-RELEASE', [src('SRC-123', 'Lei 23/2007 art. 79(2), p67')]),
   rule(
     'PT-E02',

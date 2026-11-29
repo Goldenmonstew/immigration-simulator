@@ -193,8 +193,8 @@ export const ptConditionTitles = {
     'SIS, Portuguese convictions and UCFE grounds for refusal',
   ],
   'PT-D08-FAMILY': [
-    '家庭团聚续期的融入条件与不靠社会救助',
-    'Family reunification renewal: integration conditions and no reliance on social support',
+    '家庭团聚续期的融入条件与不计社会救助的生计',
+    'Family reunification renewal: integration conditions and means without social support',
   ],
   'PT-D09': [
     '旧资本或房产投资的过渡手续',
@@ -209,6 +209,10 @@ export const ptConditionTitles = {
   'PT-E01-RECEIPT': [
     '续期回执的效力期限',
     'Validity period of the renewal receipt',
+  ],
+  'PT-E01-PAYMENT-PROOF': [
+    '过期卡的过渡效力与 AIMA 续期缴费凭证',
+    'Transitional acceptance of an expired card and AIMA’s renewal payment proof',
   ],
   'PT-E01-RELEASE': [
     '出狱后续期的免罚期限',
@@ -237,8 +241,8 @@ export const ptConditionTitles = {
     'Travel document and Portuguese criminal-record check',
   ],
   'PT-E06-FAMILY': [
-    '家庭团聚续期的融入条件与不靠社会救助',
-    'Family reunification renewal: integration conditions and no reliance on social support',
+    '家庭团聚续期的融入条件与不计社会救助的生计',
+    'Family reunification renewal: integration conditions and means without social support',
   ],
   'PT-E06-STUDY-HEALTH': [
     '有效医保或 SNS 覆盖证明',
@@ -331,13 +335,13 @@ export const zhCN = {
     'LO 1/2026 修改国籍法：入籍年限与起算方式改变，并新增葡语、公民知识、庄严声明与生计条件。施行前递交、施行时仍在审的申请适用旧文本。',
   'pt.policy.statelessChange': '无国籍身份认定程序施行',
   'pt.policy.statelessSummary':
-    'Lei 47/2026 由 AIMA 认定无国籍身份。此后递交的无国籍入籍申请，以按该程序取得的认定为准；以其他方式取得的认定待确认。',
+    'Lei 47/2026 规定无国籍身份的认定程序（AIMA 主管，主管政府成员决定）。此后递交的无国籍入籍申请，以按该程序取得的认定为准；以其他方式取得的认定待确认。',
   'pt.policy.familyRenewalChange': '家庭团聚续期加融入条件',
   'pt.policy.familyRenewalSummary':
-    'Lei 61/2025 修订 art. 101：此后开始的家庭团聚续期须证明完成葡语与宪法价值等融入措施，生计不计社会救助。融入措施的条例尚未找到。',
+    'Lei 61/2025 修订 art. 101：此后开始的家庭团聚续期须证明融入措施、对葡语与宪法价值的认识以及不计社会救助的生计，原因不可归责于家属的除外；人道豁免只免融入措施。融入措施的条例尚未找到。',
   'pt.policy.expiredPermitsChange': '过期居留许可改凭续期缴费凭证',
   'pt.policy.expiredPermitsSummary':
-    'DL 85-B/2025：在所列期间内到期的居留许可，过渡期后凭 AIMA 续期缴费凭证接受，凭证自签发起计有效期（见参数表）。其他续期回执仍按 art. 78(7)。',
+    'DL 85-B/2025：在所列期间内到期的居留许可接受至过渡期末，此后凭 AIMA 续期缴费凭证接受，凭证自签发起计有效期（见参数表）。其他卡的缴费凭证效力待确认；续期回执仍按 art. 78(7)。',
   'pt.policy.ariChange': '投资居留 ARI 改革',
   'pt.policy.ariSummary':
     'Lei 56/2023 取消资本转移和购置房产等投资方式，新申请只能选择保留的投资方式；此前的申请与许可按过渡规定处理。',
@@ -455,15 +459,15 @@ export const en: Record<keyof typeof zhCN, string> = {
     'LO 1/2026 amends the nationality law: the residence period and how it is counted change, and Portuguese, civic knowledge, a solemn declaration and means become requirements. Applications made before it came into force and still pending then fall under the earlier text.',
   'pt.policy.statelessChange': 'Stateless status procedure in force',
   'pt.policy.statelessSummary':
-    'Under Lei 47/2026 AIMA recognises stateless status. Stateless naturalisation applications made from then on rely on recognition under this procedure; a recognition made otherwise is to be confirmed.',
+    'Lei 47/2026 sets the stateless status procedure (run by AIMA, decided by the minister responsible). Stateless naturalisation applications made from then on rely on recognition under this procedure; a recognition made otherwise is to be confirmed.',
   'pt.policy.familyRenewalChange':
     'Integration conditions for family reunification renewals',
   'pt.policy.familyRenewalSummary':
-    'Lei 61/2025 amends art. 101: family reunification renewals started from then on must show integration measures such as Portuguese and constitutional values, with means not counting social support. The regulation on the measures has not been found.',
+    'Lei 61/2025 amends art. 101: family reunification renewals started from then on must show the integration measures, knowledge of Portuguese and constitutional values and means without social support, unless the cause is not attributable to the family; a humanitarian exemption covers the measures only. The regulation on the measures has not been found.',
   'pt.policy.expiredPermitsChange':
     'Expired permits rely on the renewal payment proof',
   'pt.policy.expiredPermitsSummary':
-    'DL 85-B/2025: residence permits that ended within the listed period are accepted after the transition with AIMA’s renewal payment proof, valid for a set time from issue (see the parameters). Other renewal receipts still follow art. 78(7).',
+    'DL 85-B/2025: residence permits that ended within the listed period are accepted until the end of the transition, then with AIMA’s renewal payment proof, valid for a set time from issue (see the parameters). For other cards the proof’s effect is pending; renewal receipts still follow art. 78(7).',
   'pt.policy.ariChange': 'Investment residence (ARI) reform',
   'pt.policy.ariSummary':
     'Lei 56/2023 removes the capital transfer and property options. New applications can only use the remaining investment options; earlier applications and permits follow the transitional rules.',
