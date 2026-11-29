@@ -110,7 +110,14 @@ const samples: UsFullRequest[] = [
       },
     ],
   }),
-  immigrant('US-FAMILY', 'consular'),
+  immigrant('US-FAMILY', 'consular', {
+    admission: {
+      process: 'consular',
+      decisionOn: '2027-06-01',
+      entrySuspensionCovered: true,
+      entrySuspensionException: 'in-us-or-visa-at-effective-date',
+    },
+  }),
   immigrant('US-EMPLOYMENT', 'adjustment', {
     employment: { category: 'eb3', perm: 'certified' },
     admission: {
@@ -188,7 +195,7 @@ const set: PolicyRuleSet = {
 
 const change = (
   on: string,
-  key: 'civics' | 'poverty' | 'hr1' | 'eb5',
+  key: 'civics' | 'poverty' | 'hr1' | 'eb5' | 'entrySuspension',
   sources: RuleMeta['sources'],
   values: Record<string, string | number> = {},
 ) => {
@@ -339,5 +346,15 @@ export const unitedStatesPolicy = withPolicySources({
     }),
     change(full.hr1Fees.value.effective, 'hr1', full.hr1Fees.sources),
     change(full.eb5Fees.value.effective, 'eb5', full.eb5Fees.sources),
+    change(
+      full.entrySuspension.value.effective,
+      'entrySuspension',
+      full.entrySuspension.sources,
+      {
+        count:
+          full.entrySuspension.value.full.length +
+          full.entrySuspension.value.partial.length,
+      },
+    ),
   ],
 });

@@ -394,6 +394,10 @@ export const germanyConditionTitles = {
   'DE-C51': ['公民知识及入籍考试', 'Civic knowledge and naturalisation test'],
   'DE-C52': ['刑事记录及待决程序', 'Convictions and pending proceedings'],
   'DE-C53': ['法定排除及安全核查', 'Statutory exclusions and security review'],
+  'DE-C53-bar': [
+    '撤回入籍或认定欺诈后的入籍 Sperrfrist（StAG § 35a）',
+    'Naturalisation bar after a withdrawal or a finding of deception (StAG § 35a)',
+  ],
   'DE-C54': [
     '庄严声明及证书交付',
     'Solemn declaration and certificate delivery',

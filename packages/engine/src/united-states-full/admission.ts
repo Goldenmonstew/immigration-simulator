@@ -718,6 +718,126 @@ function adjustmentBar(
   return all(other, status, any(employmentStatus, k));
 }
 
+// Proclamation 10998 suspends entry as immigrants for nationals of the listed
+// countries, without the former family exception. NVC submission is not
+// entry, so only the visa decision is assessed (SRC-280 §§2–6, 8, 10).
+type NvcDates = {
+  simulationDate: IsoDate;
+  admission?: Pick<
+    UsAdmissionAnswers,
+    'decisionOn' | 'interviewOn' | 'nvcFilingOpensOn' | 'visaAtFiling'
+  >;
+};
+
+/** A confirmed NVC opening after the simulation date, when submission is not yet authorized. */
+export function futureNvcOpening({
+  simulationDate,
+  admission: a,
+}: NvcDates): IsoDate | undefined {
+  return (a?.visaAtFiling === 'unavailable' ||
+    a?.visaAtFiling === 'future-bulletin') &&
+    a.nvcFilingOpensOn &&
+    a.nvcFilingOpensOn > simulationDate
+    ? a.nvcFilingOpensOn
+    : undefined;
+}
+
+// Without a decision date the visa cannot be approved before the simulation
+// date or the interview, nor on or before a confirmed future NVC opening.
+// The opening, even on the simulation date, bounds the decision unless
+// submission is already authorized, whether or not the current
+// authorization was answered. The earliest
+// possible approval decides whether the proclamation applies; the
+// questionnaire uses the same date to decide whether to ask.
+export function entrySuspensionDate(request: NvcDates): IsoDate {
+  const a = request.admission;
+  const opening =
+    a?.visaAtFiling !== 'available' &&
+    a?.nvcFilingOpensOn &&
+    a.nvcFilingOpensOn >= request.simulationDate
+      ? a.nvcFilingOpensOn
+      : undefined;
+  return [
+    a?.decisionOn,
+    a?.interviewOn,
+    opening && addDays(opening, 1),
+  ].reduce<IsoDate>(
+    (latest, on) => (on && on > latest ? on : latest),
+    request.simulationDate,
+  );
+}
+
+function entrySuspensionCheck(request: UsFullRequest) {
+  const check = checksFor(request);
+  const a = request.admission;
+  const { effective } = v.entrySuspension.value;
+  if (entrySuspensionDate(request) < effective)
+    return {
+      ...check(
+        'ENTRY-SUSPENSION',
+        '公告入境暂停（Proclamation 10998）',
+        'Entry suspension under Proclamation 10998',
+        true,
+        s.entrySuspension,
+        undefined,
+        a?.decisionOn
+          ? [
+              `签证核准早于公告生效日 ${effective}，不适用。`,
+              `The visa decision is before the proclamation takes effect on ${effective}, so it does not apply.`,
+            ]
+          : [
+              '按目前填写的日期，本次评估沿用此前规则。',
+              'Based on the dates entered so far, this assessment applies the earlier rules.',
+            ],
+        'NOT_APPLICABLE',
+      ),
+      applicable: false,
+    };
+  const exception = a?.entrySuspensionException;
+  const scope = exception === 'in-us-or-visa-at-effective-date';
+  const answer: Answer =
+    a?.entrySuspensionCovered === false
+      ? true
+      : a?.entrySuspensionCovered !== true || !exception || scope
+        ? undefined
+        : exception === 'exception-applies';
+  const detail: [string, string] =
+    a?.entrySuspensionCovered === false
+      ? [
+          '所填国籍不在公告所列国家之内，本次也不使用巴勒斯坦权力机构签发或背书的旅行证件赴美。',
+          'You are not a national of a listed country and are not using travel documents issued or endorsed by the Palestinian Authority for this trip to the United States.',
+        ]
+      : scope
+        ? [
+            '公告只适用于生效日身处美国境外且没有有效签证的人，未写明此后另行申请移民签证时是否适用。须由领馆个案确认。',
+            'The proclamation applies to people outside the United States without a valid visa on the effective date. It does not say whether it applies to a later immigrant visa application. The consulate must confirm this for your case.',
+          ]
+        : answer === true
+          ? [
+              '适用公告例外时不受暂停限制，由领馆或主管部门核实。',
+              'An applicable exception lifts the suspension, subject to confirmation by the consulate or the responsible department.',
+            ]
+          : answer === false
+            ? [
+                `自 ${effective} 起，公告所列国家的国民不能以移民身份入境，亲属移民签证也不再整体例外。可以照常向 NVC 递件，但签证须有适用例外或个案国家利益例外才能核准。`,
+                `From ${effective}, nationals of the listed countries cannot enter as immigrants, and family-based visas are no longer a general exception. You can still submit to NVC, but the visa needs an applicable exception or a case-by-case national interest exception.`,
+              ]
+            : [
+                '请确认是否为公告所列国家的国民，以及是否适用例外。',
+                'Confirm whether you are a national of a listed country and whether an exception applies.',
+              ];
+  return check(
+    'ENTRY-SUSPENSION',
+    '公告入境暂停（Proclamation 10998）',
+    'Entry suspension under Proclamation 10998',
+    answer,
+    s.entrySuspension,
+    scope ? 'PD-235' : undefined,
+    detail,
+    'NOT_APPLICABLE',
+  );
+}
+
 export function adjustmentChecks(
   request: UsFullRequest,
   category: AdjustmentCategory,
@@ -995,6 +1115,7 @@ export function adjustmentChecks(
             ],
             civilDocuments === 'nonavailability-explained' ? 'MET' : undefined,
           ),
+          entrySuspensionCheck(request),
         ]
       : a?.process === 'adjustment'
         ? [
