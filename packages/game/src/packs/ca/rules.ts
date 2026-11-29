@@ -64,7 +64,12 @@ export type CaState = GameState<CaTimeline, CaFullResult, CaFestival>;
 /** Progress columns: the character's PR route, then citizenship. */
 export type CaColumn = 'pr' | 'cit';
 type CaPathway = CaFullResult['columns'][number]['pathways'][number];
-export type CaOutcome = CaPathway['status'];
+/**
+ * The route's outcome, or for citizenship the step reached once it is met:
+ * ready to apply, applied with the test and oath still to come, or a citizen
+ * after the oath.
+ */
+export type CaOutcome = CaPathway['status'] | 'READY' | 'FILED' | 'CITIZEN';
 
 export type CaEffect =
   /** File last year's income tax return. */
@@ -462,7 +467,22 @@ function progress(state: CaState): Progress<CaColumn, CaOutcome> {
           : Math.round((met / required.length) * 100),
     };
   };
-  return { pr: entry('pr'), cit: entry('cit') };
+  // A met citizenship route is not yet citizenship: say which step it is at.
+  // Ready also when it can be filed today, as the office's button offers.
+  const cit = entry('cit');
+  const step: CaOutcome | undefined =
+    state.ending === 'settled' && state.flags.includes('cit-ceremony-invited')
+      ? 'CITIZEN'
+      : state.flags.includes('cit-applied')
+        ? 'FILED'
+        : cit.outcome === 'MET' ||
+            (state.timeline.goals[0] !== 'CA-AIP' && readyToFile(state))
+          ? 'READY'
+          : undefined;
+  return {
+    pr: entry('pr'),
+    cit: step ? { outcome: step, percent: 100 } : cit,
+  };
 }
 
 export const caRules: EvaluationAdapter<

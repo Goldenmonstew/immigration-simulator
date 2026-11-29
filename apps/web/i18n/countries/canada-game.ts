@@ -11,6 +11,9 @@ export const caGameZh = {
   'ca.game.prepare-turnip-mash': '煮软压成泥，拌进黄油',
   'ca.game.prColumn': '永久居民',
   'ca.game.citColumn': '入籍',
+  'ca.game.citReady': '可递交入籍申请',
+  'ca.game.citFiled': '已递交，等待后续步骤',
+  'ca.game.citizen': '已宣誓入籍',
   'ca.game.entry': '玩一局 · 枫港生活',
   'ca.game.entryDesc':
     '在哈利法克斯港边的像素小镇上班、钓鲭鱼、溜冰、赶百家宴，看看日常选择怎样影响永久居民和入籍的时间线。',
@@ -59,6 +62,9 @@ export const caGameEn: Record<keyof typeof caGameZh, string> = {
   'ca.game.prepare-turnip-mash': 'Boil soft, mash and fold in butter',
   'ca.game.prColumn': 'Permanent residence',
   'ca.game.citColumn': 'Citizenship',
+  'ca.game.citReady': 'Ready to apply',
+  'ca.game.citFiled': 'Applied: next steps to come',
+  'ca.game.citizen': 'Citizen after the oath',
   'ca.game.entry': 'Play a round · Life in Maple Harbour',
   'ca.game.entryDesc':
     'Work, fish for mackerel, skate and join the potluck in a pixel-art corner of Halifax harbour, and see how everyday choices shape your PR and citizenship timeline.',

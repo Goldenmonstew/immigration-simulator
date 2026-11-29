@@ -133,12 +133,18 @@ export const caCountry: GameCountry<CaKinds> = {
     { id: 'cit', label: 'ca.game.citColumn' },
   ],
   outcomeLabel: ({ outcome, earliestDate }, t) =>
-    isDecisionOutcome(outcome)
-      ? t(`outcome.${outcome}`)
-      : t(`country.status.${outcome}`).replace(
-          '{date}',
-          earliestDate ?? t('result.undetermined'),
-        ),
+    outcome === 'READY'
+      ? t('ca.game.citReady')
+      : outcome === 'FILED'
+        ? t('ca.game.citFiled')
+        : outcome === 'CITIZEN'
+          ? t('ca.game.citizen')
+          : isDecisionOutcome(outcome)
+            ? t(`outcome.${outcome}`)
+            : t(`country.status.${outcome}`).replace(
+                '{date}',
+                earliestDate ?? t('result.undetermined'),
+              ),
   missingRules(state, id) {
     const titles = caGame
       .pathwayOf(state.result, caGame.columnPathway(state.timeline, id))

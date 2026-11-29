@@ -261,6 +261,8 @@ test('citizenship: sign when the days are in, pass the test, then take the oath'
   expect(ca.readyToFile(state)).toBe(true);
   const office = visit(state, 'visa', 600);
   expect(ids(office, 'visa')).toEqual(['apply-citizenship']);
+  // Met but not yet applied for: ready to apply, not citizenship.
+  expect(ca.progress(state).cit).toEqual({ outcome: 'READY', percent: 100 });
   const signed = settle(ca.doActivity(office, 'apply-citizenship'));
   const fee = values.citAdultProcessingFee.value + values.citRightFee.value;
   expect(signed.stats.money).toBe(office.stats.money - fee);
@@ -276,7 +278,8 @@ test('citizenship: sign when the days are in, pass the test, then take the oath'
   expect(unmet(invited, 'CA-CITIZENSHIP')).toEqual([]);
   const waiting = ca.pathwayOf(invited.result, 'CA-CITIZENSHIP');
   expect(waiting?.status).toBe('MET');
-  expect(ca.progress(invited).cit).toEqual({ outcome: 'MET', percent: 100 });
+  // The bar says the application is in, with steps to come, not citizenship.
+  expect(ca.progress(invited).cit).toEqual({ outcome: 'FILED', percent: 100 });
   expect(
     waiting?.checks.find(({ id }) => id === 'CA-R11')?.explanation,
   ).toContain('test invitation after it receives the application');
@@ -301,6 +304,8 @@ test('citizenship: sign when the days are in, pass the test, then take the oath'
   expect(ids(ceremony, 'visa')).toEqual(['oath']);
   const ended = ca.doActivity(ceremony, 'oath');
   expect(ended.ending).toBe('settled');
+  expect(ca.progress(ceremony).cit.outcome).toBe('FILED');
+  expect(ca.progress(ended).cit).toEqual({ outcome: 'CITIZEN', percent: 100 });
   // After the oath on 2028-03-14 she is a citizen, no longer a permanent
   // resident: the last assessment reviews the citizenship application as it
   // stood the day before, with no oath in the answers.

@@ -134,8 +134,11 @@ function readBack(states: State[]) {
     expect(page.draft!.simulationDate, label).toBe(ca.assessedOn(state));
     expect(view(page.result!), label).toEqual(view(shownResult(state)));
     const progress = ca.progress(state);
+    // A met citizenship route shows the step reached (ready, applied, citizen).
+    const status = (outcome: string) =>
+      ['READY', 'FILED', 'CITIZEN'].includes(outcome) ? 'MET' : outcome;
     for (const column of ['pr', 'cit'] as const)
-      expect(progress[column].outcome, `${label} ${column}`).toBe(
+      expect(status(progress[column].outcome), `${label} ${column}`).toBe(
         page.result!.columns[0].pathways.find(
           ({ id }) => id === ca.columnPathway(state.timeline, column),
         )!.status,
@@ -476,3 +479,21 @@ test('the town map has every place, schedule stop and garden plot', () => {
   const home = layer('places').find((o) => o.name === 'home')!;
   expect([spawn.x, spawn.y - 16]).toEqual([home.x, home.y]);
 });
+
+test.each(['zh-CN', 'en'] as const)(
+  'the citizenship bar tells ready, applied and citizen apart in %s',
+  (locale) => {
+    const label = (outcome: ca.CaOutcome) =>
+      caCountry.outcomeLabel({ outcome, percent: 100 } as never, (key) =>
+        t(key, locale),
+      );
+    const labels = (['MET', 'READY', 'FILED', 'CITIZEN'] as const).map(label);
+    expect(new Set(labels).size).toBe(4);
+    expect(label('READY')).toBe(t('ca.game.citReady', locale));
+    expect(label('FILED')).toBe(t('ca.game.citFiled', locale));
+    expect(label('CITIZEN')).toBe(t('ca.game.citizen', locale));
+    // Only the oath says citizen.
+    for (const outcome of ['READY', 'FILED'] as const)
+      expect(label(outcome)).not.toMatch(/入籍$|^Citizen/);
+  },
+);
