@@ -18,19 +18,24 @@ export default function UnitedStatesContent() {
         country={unitedStatesModule}
         asOf={policy.parameters[policy.displayedRuleSets[0].id].asOf}
       />
-      <div className={styles.narrow}>
-        <h1>{t('us.title')}</h1>
-        <p className={styles.lead}>{t('us.intro')}</p>
-        <details className={styles.scope}>
-          <summary>{t('home.scopeTitle')}</summary>
-          <p>{t('us.scope')}</p>
-          <p>{t('us.outOfScope')}</p>
-        </details>
-        <div className={styles.actions}>
-          <Link className={styles.button} href={countryPath('us', 'simulate')}>
-            {t('home.start')}
-          </Link>
-          <Link href={countryPath('us', 'policy')}>{t('site.policy')}</Link>
+      <div className={styles.homeHero}>
+        <div className={styles.narrow}>
+          <h1>{t('us.title')}</h1>
+          <p className={styles.lead}>{t('us.intro')}</p>
+          <details className={styles.scope}>
+            <summary>{t('home.scopeTitle')}</summary>
+            <p>{t('us.scope')}</p>
+            <p>{t('us.outOfScope')}</p>
+          </details>
+          <div className={`${styles.actions} ${styles.homeActions}`}>
+            <Link
+              className={styles.button}
+              href={countryPath('us', 'simulate')}
+            >
+              {t('home.start')}
+            </Link>
+            <Link href={countryPath('us', 'policy')}>{t('site.policy')}</Link>
+          </div>
         </div>
         <Link className={styles.gameEntry} href={countryPath('us', 'game')}>
           <span
@@ -43,12 +48,14 @@ export default function UnitedStatesContent() {
           <span className={styles.gameEntryTitle}>{t('us.game.entry')}</span>
           <span className={styles.gameEntryDesc}>{t('us.game.entryDesc')}</span>
         </Link>
+      </div>
+      <div className={styles.narrow}>
+        <SavedScenarios country={unitedStatesModule} />
         <section className={styles.section}>
           <h2>{t('home.before')}</h2>
           <p>{t('us.prepare')}</p>
           <p className={styles.notice}>{t('us.privacy')}</p>
         </section>
-        <SavedScenarios country={unitedStatesModule} />
         <section className={styles.section}>
           <h2>{t('home.disclaimerTitle')}</h2>
           <p>{t('home.disclaimer')}</p>

@@ -320,7 +320,7 @@ export const zhCN = {
   'site.home': '首页',
   'site.language': '语言',
   'site.footer': '一般政策信息与假设情景模拟',
-  'home.title': '了解可能适用的移民路径',
+  'home.title': '英国：了解可能适用的移民路径',
   'home.intro': '从你的时间线出发，查看可能适用的路径、关键条件与未定事项。',
   'home.scopeTitle': '建模范围',
   'home.scope':

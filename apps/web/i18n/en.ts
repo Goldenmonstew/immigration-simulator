@@ -345,7 +345,7 @@ export const en: Record<keyof typeof zhCN, string> = {
   'site.home': 'Home',
   'site.footer':
     'General policy information and hypothetical scenario modelling',
-  'home.title': 'Explore potentially relevant immigration pathways',
+  'home.title': 'United Kingdom: explore potentially relevant immigration pathways',
   'home.intro':
     'Use your timeline to explore potentially relevant pathways, key conditions and unresolved details.',
   'home.scopeTitle': 'Modelled scope',
