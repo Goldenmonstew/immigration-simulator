@@ -124,13 +124,24 @@ export function timelineOn(timeline: DeTimeline, date: IsoDate): DeTimeline {
  * Saves made before the livelihood question changed record the livelihood
  * as confirmed. The office has not assessed it, as when a new game starts
  * (PD-341), so a continued save assesses and shares as a new one does.
+ * Saves made before the § 35a question (SRC-101) lack its answer; the
+ * characters have no withdrawal or finding, as in a new game.
  */
 export function restoreTimeline(_id: string, timeline: DeTimeline): DeTimeline {
-  if (!('livelihoodConfirmed' in timeline.common)) return timeline;
-  const common = { ...timeline.common };
+  let restored = timeline;
+  if (!restored.citizenship.naturalisationBar)
+    restored = {
+      ...restored,
+      citizenship: {
+        ...restored.citizenship,
+        naturalisationBar: { kind: 'none' },
+      },
+    };
+  if (!('livelihoodConfirmed' in restored.common)) return restored;
+  const common = { ...restored.common };
   delete common.livelihoodConfirmed;
   common.livelihoodAuthority ??= 'pending';
-  return { ...timeline, common };
+  return { ...restored, common };
 }
 
 /**

@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { evaluateGermany } from '../src';
 import { needed } from '../src/germany';
+import { addYears } from '../src/dates';
 import type { DePathwayId, DeRequest } from '../src';
 
 // A skilled worker permit from 2022-03-15, renewed on time, 60 months of
@@ -920,6 +921,343 @@ describe('Daueraufenthalt-EU (§§ 9a, 9b)', () => {
       'DE-EU-LONG-TERM',
     );
     expect(p.earliestDate).toBe('2028-08-01');
+  });
+
+  // SRC-100 § 9b Abs. 1 Satz 5, in force from 2026-06-12 (SRC-438 Nr. 111
+  // Art. 2 Nr. 3, Art. 13 Abs. 2): a protection holder found in another
+  // member state without a right of residence breaks the count.
+  describe('found in another member state without a right of residence (§ 9b Abs. 1 Satz 5)', () => {
+    const protection = [
+      {
+        kind: 'protection' as const,
+        from: '2021-05-01',
+        internationalProtection: true,
+      },
+    ];
+    const found = (
+      departed: string,
+      returned: string,
+      flag: boolean | undefined = true,
+    ) => ({ departed, returned, foundWithoutRightElsewhere: flag });
+
+    test('from 2026-06-12 the count starts again on return', () => {
+      const p = pathway(
+        { permits: protection, trips: [found('2026-07-01', '2026-07-20')] },
+        'DE-EU-LONG-TERM',
+      );
+      expect(p.status).toBe('FUTURE');
+      expect(p.earliestDate).toBe('2031-07-20');
+      expect(p.pendingDetails).not.toContain('PD-157');
+      // The same short trip without the finding counts.
+      expect(
+        pathway(
+          {
+            permits: protection,
+            trips: [found('2026-07-01', '2026-07-20', false)],
+          },
+          'DE-EU-LONG-TERM',
+        ).status,
+      ).toBe('MET');
+    });
+
+    test('only for international protection; not for settlement or naturalisation', () => {
+      expect(
+        pathway(
+          {
+            permits: [{ kind: 'skilled', from: '2021-05-01' }],
+            trips: [found('2026-07-01', '2026-07-20')],
+          },
+          'DE-EU-LONG-TERM',
+        ).status,
+      ).toBe('MET');
+      expect(
+        pathway(
+          {
+            permits: [{ kind: 'subsidiary', from: '2021-05-01' }],
+            trips: [found('2026-07-01', '2026-07-20')],
+          },
+          'DE-EU-LONG-TERM',
+        ).earliestDate,
+      ).toBe('2031-07-20');
+      expect(
+        pathway(
+          { permits: protection, trips: [found('2026-07-01', '2026-07-20')] },
+          'DE-NATURALISATION',
+        ).status,
+      ).toBe('MET');
+    });
+
+    test('not applied to an application before 2026-06-12', () => {
+      expect(
+        pathway(
+          {
+            simulationDate: '2026-06-01',
+            permits: protection,
+            trips: [found('2026-03-01', '2026-03-20')],
+          },
+          'DE-EU-LONG-TERM',
+        ).status,
+      ).toBe('MET');
+    });
+
+    // review140-1 #3: the departure itself breaks the count.
+    test('a same-day or overnight trip with a finding also breaks the count', () => {
+      for (const returned of ['2026-07-01', '2026-07-02']) {
+        const p = pathway(
+          { permits: protection, trips: [found('2026-07-01', returned)] },
+          'DE-EU-LONG-TERM',
+        );
+        expect(p.status, returned).toBe('FUTURE');
+        expect(p.earliestDate, returned).toBe(addYears(returned, 5));
+      }
+    });
+
+    // review140-2 #1: on the day of return the count has already started again.
+    test.each([
+      ['same day', '2026-07-01'],
+      ['overnight', '2026-07-02'],
+    ])('on the day back from a %s trip: yes, no and unanswered', (_, back) => {
+      const on = (flag?: boolean) =>
+        pathway(
+          {
+            simulationDate: back,
+            permits: protection,
+            trips: [
+              {
+                departed: '2026-07-01',
+                returned: back,
+                ...(flag !== undefined && { foundWithoutRightElsewhere: flag }),
+              },
+            ],
+          },
+          'DE-EU-LONG-TERM',
+        );
+      const yes = on(true);
+      expect(yes.status).toBe('FUTURE');
+      expect(yes.earliestDate).toBe(addYears(back, 5));
+      expect(on(false).status).toBe('MET');
+      expect(on(undefined).status).toBe('UNKNOWN');
+    });
+
+    // review140-2 suggestion 1: a trip after the simulation date is described
+    // as planned.
+    test('a planned trip is described as a future break', () => {
+      const p = pathway(
+        {
+          simulationDate: '2026-06-30',
+          permits: protection,
+          trips: [found('2026-07-01', '2026-07-20')],
+        },
+        'DE-EU-LONG-TERM',
+      );
+      expect(p.status).toBe('MET');
+      expect(p.checks[0].text).toContain('计划');
+      expect(p.checks[0].text).not.toContain('计时中断');
+      const en = evaluateGermany({
+        ...base,
+        simulationDate: '2026-06-30',
+        permits: protection,
+        trips: [found('2026-07-01', '2026-07-20')],
+        locale: 'en',
+      }).pathways.find((x) => x.id === 'DE-EU-LONG-TERM')!;
+      expect(en.checks[0].text).toContain('planned');
+      expect(en.checks[0].text).not.toContain('broke the count');
+    });
+
+    // review140-3: every date boundary of the break, for each answer and
+    // trip shape. `yes` breaks the count: unknown on the day of departure
+    // (filing before or after leaving changes the result), not met from the
+    // next day and started again from the day back. A same-day trip follows
+    // the day-back rule. `no` keeps the count; unanswered is unknown once it
+    // could matter.
+    describe('date boundaries of a break under § 9b Abs. 1 Satz 5', () => {
+      type Answer = 'yes' | 'no' | 'unanswered';
+      type Expect = 'MET' | 'UNKNOWN' | 'BROKEN';
+      const shapes = {
+        'several days': {
+          departed: '2026-07-01',
+          returned: '2026-07-20',
+          days: {
+            'day before leaving': ['2026-06-30', 'MET', 'MET'],
+            'day of leaving': ['2026-07-01', 'UNKNOWN', 'UNKNOWN'],
+            'day after leaving': ['2026-07-02', 'BROKEN', 'UNKNOWN'],
+            abroad: ['2026-07-10', 'BROKEN', 'UNKNOWN'],
+            'day before return': ['2026-07-19', 'BROKEN', 'UNKNOWN'],
+            'day of return': ['2026-07-20', 'BROKEN', 'UNKNOWN'],
+            'day after return': ['2026-07-21', 'BROKEN', 'UNKNOWN'],
+          },
+        },
+        overnight: {
+          departed: '2026-07-01',
+          returned: '2026-07-02',
+          days: {
+            'day before leaving': ['2026-06-30', 'MET', 'MET'],
+            // Also the day before return.
+            'day of leaving': ['2026-07-01', 'UNKNOWN', 'UNKNOWN'],
+            // Also the day after leaving.
+            'day of return': ['2026-07-02', 'BROKEN', 'UNKNOWN'],
+            'day after return': ['2026-07-03', 'BROKEN', 'UNKNOWN'],
+          },
+        },
+        'same day': {
+          departed: '2026-07-01',
+          returned: '2026-07-01',
+          days: {
+            'day before leaving': ['2026-06-30', 'MET', 'MET'],
+            // Leaving and return on one day: the day-back rule.
+            'day of leaving and return': ['2026-07-01', 'BROKEN', 'UNKNOWN'],
+            'day after return': ['2026-07-02', 'BROKEN', 'UNKNOWN'],
+          },
+        },
+      } as const;
+      const cases = Object.entries(shapes).flatMap(([shape, s]) =>
+        Object.entries(s.days).flatMap(([day, [date, yes, open]]) =>
+          (['yes', 'no', 'unanswered'] as Answer[]).map(
+            (answer) =>
+              [
+                shape,
+                day,
+                answer,
+                s.departed,
+                s.returned,
+                date,
+                (answer === 'yes'
+                  ? yes
+                  : answer === 'no'
+                    ? 'MET'
+                    : open) as Expect,
+              ] as const,
+          ),
+        ),
+      );
+      test.each(cases)(
+        '%s trip, %s, answer %s',
+        (_, __, answer, departed, returned, date, expected) => {
+          const p = pathway(
+            {
+              simulationDate: date,
+              permits: protection,
+              trips: [
+                {
+                  departed,
+                  returned,
+                  ...(answer !== 'unanswered' && {
+                    foundWithoutRightElsewhere: answer === 'yes',
+                  }),
+                },
+              ],
+            },
+            'DE-EU-LONG-TERM',
+          );
+          if (expected === 'BROKEN') {
+            expect(p.status).toBe('FUTURE');
+            expect(p.earliestDate).toBe(addYears(returned, 5));
+          } else expect(p.status).toBe(expected);
+          if (
+            expected === 'UNKNOWN' &&
+            date === departed &&
+            departed < returned
+          )
+            expect(p.checks[0].text).toContain('先后');
+        },
+      );
+    });
+
+    // review140-1 #4: § 2 Abs. 13 — refugee or subsidiary protection, not
+    // asylum under Art. 16a GG alone.
+    test('asylum under Art. 16a GG alone does not count; an unknown basis is uncertain', () => {
+      const trips = [found('2026-07-01', '2026-07-20')];
+      const basis = (internationalProtection?: boolean) =>
+        pathway(
+          {
+            permits: [
+              {
+                kind: 'protection',
+                from: '2021-05-01',
+                internationalProtection,
+              },
+            ],
+            trips,
+          },
+          'DE-EU-LONG-TERM',
+        );
+      expect(basis(false).status).toBe('MET');
+      expect(basis(true).earliestDate).toBe('2031-07-20');
+      const open = basis(undefined);
+      expect(open.status).toBe('UNKNOWN');
+      expect(open.pendingDetails).toContain('PD-157');
+      expect(open.summary).toContain('2031-07-20');
+    });
+
+    // review140-1 #5: no answer is not a "no".
+    test('an unanswered trip is uncertain where it changes the result; an explicit no keeps the count', () => {
+      const unanswered = pathway(
+        {
+          permits: protection,
+          trips: [{ departed: '2026-07-01', returned: '2026-07-20' }],
+        },
+        'DE-EU-LONG-TERM',
+      );
+      expect(unanswered.status).toBe('UNKNOWN');
+      expect(unanswered.pendingDetails).toContain('PD-157');
+      expect(
+        pathway(
+          {
+            permits: protection,
+            trips: [found('2026-07-01', '2026-07-20', false)],
+          },
+          'DE-EU-LONG-TERM',
+        ).status,
+      ).toBe('MET');
+      // No protection: the question does not matter.
+      expect(
+        pathway(
+          {
+            permits: [{ kind: 'skilled', from: '2021-05-01' }],
+            trips: [{ departed: '2026-07-01', returned: '2026-07-20' }],
+          },
+          'DE-EU-LONG-TERM',
+        ).pendingDetails,
+      ).not.toContain('PD-157');
+    });
+
+    // review140-1 #6: the time check explains a confirmed break.
+    test('the time check names the trip that broke the count', () => {
+      const p = pathway(
+        { permits: protection, trips: [found('2026-07-01', '2026-07-20')] },
+        'DE-EU-LONG-TERM',
+      );
+      expect(p.checks[0].text).toContain('§ 9b Abs. 1 Satz 5');
+      expect(p.checks[0].text).toContain('2026-07-01');
+    });
+
+    test('a trip before 2026-06-12 is uncertain (no transitional rule, PD-157)', () => {
+      const p = pathway(
+        { permits: protection, trips: [found('2026-03-01', '2026-03-20')] },
+        'DE-EU-LONG-TERM',
+      );
+      expect(p.status).toBe('UNKNOWN');
+      expect(p.pendingDetails).toContain('PD-157');
+      // A projection past the start date uses the certain reading and lists
+      // the other one.
+      const later = pathway(
+        {
+          simulationDate: '2026-01-01',
+          permits: [
+            {
+              kind: 'protection',
+              from: '2021-08-01',
+              internationalProtection: true,
+            },
+          ],
+          trips: [found('2025-10-01', '2025-10-10')],
+        },
+        'DE-EU-LONG-TERM',
+      );
+      expect(later.status).toBe('FUTURE');
+      expect(later.earliestDate).toBe('2030-10-10');
+      expect(later.summary).toContain('2026-08-01');
+    });
   });
 });
 
