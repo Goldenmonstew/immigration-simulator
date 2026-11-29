@@ -1407,3 +1407,4 @@
 | 1627 | 任务 140 审核修正（review140-1 #3–#6）：§ 9b Abs. 1 Satz 5 当日往返与过夜出境也中断；国际保护按 § 2 Abs. 13 区分，许可未说明或出境未回答时按确定与不中断两种读法给出（PD-157）；时间检查写明中断的出境，完整结果带出两种日期 | `packages/engine/src/germany.ts`、`packages/engine/src/germany-full.ts`、`packages/engine/test/germany.test.ts`、`packages/engine/test/germany-full.test.ts` |
 | 1628 | 任务 140 审核修正（review140-1 #2、#4–#6、风险 2）：问卷按正式决定问 § 35a 并要求最近一次决定日期，庇护或难民许可新增是否基于难民身份；旧分享缺答在影响结果时待确认；对比页拨回日期时晚于对比日的决定按尚未作出；政策页来源与 PD | `apps/web/lib/germany-fields.ts`、`apps/web/lib/germany-whatif.ts`、`apps/web/lib/germany-policy-rules.ts`、`apps/web/i18n/countries/germany-form.ts`、`apps/web/test/germany.test.tsx` |
 | 1629 | 任务 140 审核修正（review140-1 #7）：已发出的游戏结局链接直接回读时 Sperrfrist 为待答的测试 | `apps/web/test/germany-game.test.tsx` |
+| 1630 | 任务 140 审核修正（review140-1 #2、#4）：SRC-100 补 § 2 Abs. 13，SRC-101 § 35a 要件补"作出或使用"，PD-156、PD-157 改写 | `docs/SOURCES.md`、`docs/pending-details.md` |
