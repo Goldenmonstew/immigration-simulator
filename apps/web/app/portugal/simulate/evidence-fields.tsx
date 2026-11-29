@@ -1,6 +1,9 @@
 'use client';
 
-import { portugal2026_11 } from '@uk-immigration/policy-data';
+import {
+  portugal2026_11,
+  portugalFull2026_11,
+} from '@uk-immigration/policy-data';
 import type { TranslationKey } from '../../../i18n';
 import { useTranslation } from '../../../i18n/locale';
 import { fieldShown, type PortugalField } from '../../../lib/portugal-fields';
@@ -17,6 +20,15 @@ export function updateAnswer<T extends object>(
   if (value === undefined) delete (next as Record<string, unknown>)[name];
   return next;
 }
+
+const full = portugalFull2026_11.values;
+const hintDates = {
+  lawInForce: portugal2026_11.values.lawInForce.value,
+  statelessProcedureFrom: full.statelessProcedureFrom.value,
+  familyRenewalFrom: full.familyRenewalIntegrationFrom.value,
+  expiredFrom: full.expiredPermitRenewal.value.expiredFrom,
+  expiredUntil: full.expiredPermitRenewal.value.expiredUntil,
+};
 
 interface FieldsProps {
   fields: PortugalField[];
@@ -47,9 +59,9 @@ function Question({
   const label = t(`pt.field.${field.label}`);
   const hint =
     field.hint &&
-    t(`pt.hint.${field.hint}`).replace(
-      '{lawInForce}',
-      portugal2026_11.values.lawInForce.value,
+    Object.entries(hintDates).reduce(
+      (text, [name, date]) => text.replace(`{${name}}`, date),
+      t(`pt.hint.${field.hint}`),
     );
   const error = errors[id];
   const nested = (

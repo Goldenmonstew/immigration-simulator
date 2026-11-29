@@ -7,7 +7,7 @@ import {
   type DeFullRoute,
 } from '@uk-immigration/engine';
 import { germanyFull2026_11 } from '@uk-immigration/policy-data';
-import { addDays, addMonths, firstWeekday } from '../../calendar';
+import { addMonths, quarterWorkday } from '../../calendar';
 import type { EvaluationAdapter } from '../../content-pack';
 import type { GameState, IsoDate, Progress } from '../../model';
 import { deBalance as b } from './balance';
@@ -261,7 +261,7 @@ export const deRules: EvaluationAdapter<
     if (extensionPending(state)) return true;
     let back = state.date;
     while (back < through) back = addMonths(back, b.monthsPerQuarter);
-    return firstWeekday(addDays(back, 7), 2) <= to;
+    return quarterWorkday(back) <= to;
   },
   // A home visit is an ordinary, temporary absence: no other ground for the
   // permit to lapse, and back within the ordinary period (SRC-100 § 51 Abs. 1 Nr. 6–7).

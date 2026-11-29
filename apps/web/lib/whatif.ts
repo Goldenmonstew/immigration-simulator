@@ -24,6 +24,9 @@ export interface CountryWhatIf<D, K> {
   Controls: ComponentType<WhatIfControlsProps<D, K>>;
   // The conditions the comparison groups list; every condition when unset.
   compared?: (check: CountryCheck) => boolean;
+  // Also list conditions the engine leaves out after the change as no longer
+  // applicable.
+  listRemoved?: boolean;
 }
 
 export function parseWhatIfFocus(
@@ -51,6 +54,7 @@ export function diffPathways(
   before?: CountryPathway,
   after?: CountryPathway,
   compared: (check: CountryCheck) => boolean = () => true,
+  listRemoved = false,
 ) {
   const becameMet: CountryPathway['checks'] = [];
   const becameUnmet: CountryPathway['checks'] = [];
@@ -77,6 +81,13 @@ export function diffPathways(
       stillUnmet.push(check);
     }
   }
+  if (listRemoved)
+    for (const check of before?.checks ?? [])
+      if (
+        check.applicable !== false &&
+        !after?.checks.some((item) => item.id === check.id)
+      )
+        becameInapplicable.push(check);
   return {
     becameMet,
     becameUnmet,

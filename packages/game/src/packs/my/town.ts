@@ -289,10 +289,10 @@ export const myFestivals: Festival<MyFestival>[] = [
   {
     id: 'malaysia-day',
     season: 4,
-    name: t('马来西亚日嘉年华', 'Malaysia Day carnival'),
+    name: t('马来西亚日社区嘉年华', 'Malaysia Day community carnival'),
     text: t(
-      '沙巴和砂拉越的摊位排成一行：千层糕、哥罗面、竹筒饭。舞台上有人敲着竹筒跳舞。',
-      'Stalls from Sabah and Sarawak line up: kek lapis, kolo mee, rice in bamboo. On stage, dancers step between clapping bamboo poles.',
+      '居民协会为马来西亚日办了一场社区嘉年华。沙巴和砂拉越的摊位排成一行：千层糕、哥罗面、竹筒饭。舞台上有人敲着竹筒跳舞。',
+      'The residents’ association holds a community carnival for Malaysia Day. Stalls from Sabah and Sarawak line up: kek lapis, kolo mee, rice in bamboo. On stage, dancers step between clapping bamboo poles.',
     ),
   },
 ];

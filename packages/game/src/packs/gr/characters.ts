@@ -328,10 +328,10 @@ const spouseEvents: GrEvent[] = [
     id: 'sp-spring-festival',
     channel: 'phone',
     season: 1,
-    title: t('除夕的视频', 'New Year’s Eve call'),
+    title: t('过年前的视频', 'A call before New Year'),
     text: t(
-      '福建那边正在包饺子，奶奶凑到镜头前：「希腊也过年吗？」',
-      'At home in Fujian they are folding dumplings. Grandma leans into the camera: “Do they celebrate New Year in Greece?”',
+      '福建那边已经开始备年货，奶奶凑到镜头前：「希腊也过年吗？」',
+      'At home in Fujian they are already shopping for New Year. Grandma leans into the camera: “Do they celebrate New Year in Greece?”',
     ),
     weight: 3,
     once: true,
@@ -359,10 +359,12 @@ const spouseEvents: GrEvent[] = [
     id: 'sp-name-day',
     channel: 'morning',
     season: 1,
+    // On Theophany (6 January), the eve of Saint John's day.
+    when: [{ festival: 'theophany' }],
     title: t('扬尼斯的命名日', 'Yannis’s name day'),
     text: t(
-      '1 月 7 日，圣约翰日。门铃从早上就没停过：亲戚、邻居、扬尼斯的船员朋友，谁都没打招呼就来了。',
-      'January 7th, Saint John’s day. The doorbell rings from morning on: relatives, neighbours, Yannis’s crewmates, all unannounced.',
+      '明天 1 月 7 日是圣约翰日，扬尼斯的命名日。按习惯谁都不用打招呼：亲戚、邻居、扬尼斯的船员朋友，明天一早门铃就不会停。',
+      'Tomorrow, January 7th, is Saint John’s day, Yannis’s name day. By custom no one calls ahead: relatives, neighbours and Yannis’s crewmates will be ringing the bell from morning on.',
     ),
     weight: 3,
     once: true,
@@ -378,7 +380,7 @@ const spouseEvents: GrEvent[] = [
       },
       {
         id: 'tea',
-        label: t('泡一大壶山茶招待', 'Brew a big pot of mountain tea'),
+        label: t('备好一大壶山茶招待', 'Get a big pot of mountain tea ready'),
         effects: [{ type: 'stat', key: 'mood', delta: 4 }],
       },
     ],

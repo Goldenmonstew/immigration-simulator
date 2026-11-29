@@ -8,7 +8,7 @@ import {
   type PilotStatus,
 } from '@uk-immigration/engine';
 import { malaysiaFull2026_11 } from '@uk-immigration/policy-data';
-import { addDays, addMonths, firstWeekday } from '../../calendar';
+import { addMonths, quarterWorkday } from '../../calendar';
 import type { EvaluationAdapter } from '../../content-pack';
 import type { GameState, IsoDate, Progress } from '../../model';
 import { myBalance as b } from './balance';
@@ -169,12 +169,8 @@ function visaMonthsLeft(state: MyState): number {
 export const passExpired = (state: MyState) =>
   currentPass(state).to < today(state);
 
-/**
- * A quarter's one working day, as the shared calendar sets it: the first
- * Tuesday after the quarter's first week (see beginDay in game.ts).
- */
-export const quarterWorkday = (quarter: IsoDate) =>
-  firstWeekday(addDays(quarter, 7), 2);
+/** A quarter's one working day, as the shared calendar sets it. */
+export { quarterWorkday };
 
 function progress(state: MyState): Progress<MyColumn, MyOutcome> {
   const start = Date.parse(state.timeline.passes[0].from);

@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { characters, newGame, sleep } from '../src';
+import { quarterDays, quarterWorkday } from '../src/calendar';
 import { clear } from './helpers';
 
 const windows = {
@@ -54,5 +55,24 @@ describe('10.5 calendar seasons and festival dates', () => {
     expect(state.day.date).toBe('2025-02-01');
     state = clear(sleep(state));
     expect(state.day.date).toBe('2025-02-08');
+  });
+});
+
+test('the shared quarter days: a workday after the first week, its weekend and the special day', () => {
+  // 2026-03-01 is a Sunday: the workday is Tuesday 10 March.
+  expect(quarterWorkday('2026-03-01')).toBe('2026-03-10');
+  expect(quarterDays('2026-03-01', 3)).toEqual({
+    workday: '2026-03-10',
+    weekend: '2026-03-14',
+    special: '2026-05-31',
+    onSchedule: true,
+  });
+  // A festival on or before the weekend moves on by whole weeks.
+  expect(quarterDays('2026-03-01', 3, '2026-03-14').special).toBe('2026-03-21');
+  expect(quarterDays('2026-03-01', 3, '2026-04-17').special).toBe('2026-04-17');
+  // One outside the quarter gives way to its last day.
+  expect(quarterDays('2026-03-01', 3, '2026-06-06')).toMatchObject({
+    special: '2026-05-31',
+    onSchedule: false,
   });
 });

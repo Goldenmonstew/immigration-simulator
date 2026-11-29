@@ -20,6 +20,7 @@ export const grGameZh = {
     '在阿提卡海边的利马纳基安顿下来。上班、学希腊语、逛菜市和教堂广场的节日，把四季过成自己的故事。',
   'gr.game.chooseCharacter': '谁将搬进利马纳基？',
   'gr.game.visa': '居留卡剩余 {count} 个月',
+  'gr.game.visaExpired': '居留卡已过期',
   'gr.game.visaUrgent': '居留卡即将到期',
   'gr.game.visaReminderTitle': '新一季，看看居留卡',
   'gr.game.visaReminder':
@@ -68,6 +69,7 @@ export const grGameEn: Record<keyof typeof grGameZh, string> = {
     'Settle into Limanaki on the Attic coast. Work, learn Greek, shop at the street market, join the feasts on the church square and make the seasons your own.',
   'gr.game.chooseCharacter': 'Who is moving to Limanaki?',
   'gr.game.visa': 'Residence card: {count} month{count:s} left',
+  'gr.game.visaExpired': 'Residence card expired',
   'gr.game.visaUrgent': 'Residence card ending soon',
   'gr.game.visaReminderTitle': 'A new quarter: check your residence card',
   'gr.game.visaReminder':
