@@ -440,6 +440,8 @@
 | SRC-527 | GUIDANCE | 马来西亚 · 移民局外籍服务司（ESD）《Revised Expatriate Salary Booklet》 | https://esd.imi.gov.my/portal/pdf/Revised_Expatriate_Salary_Policy.pdf | 2026-06-01 生效；PDF 2026-08-07 | 2026-11-24 | `policy-sources/2026-08-07-my-esd-revised-expatriate-salary-policy.pdf`（sha256 `19e813ad52c807f7fc0cdfc152732a1197033aaea19c095d625b1c9b882303e6`） | archived |
 | SRC-528 | GUIDANCE | 马来西亚 · MDEC DE Rantau Nomad Pass FAQ（第 11 版、第 10 版） | https://mdec.my/api/media/file/DE-Rantau_Pass_FAQ_Version-11_%2029102026.pdf ；https://www.mdec.my/api/media/file/DE-Rantau_Pass_FAQ_v10.pdf | 2026-11-01；2026-08-28 | 2026-11-24 | `policy-sources/2026-11-01-my-mdec-derantau-faq-v11.pdf`（sha256 `df83e358482888c8edd42e30c7cd29dca6cdec9bc34bf3d79615b85cfe6c282d`）；`policy-sources/2026-08-28-my-mdec-derantau-faq-v10.pdf`（sha256 `b6b731ddb2d755f3a959667f7427a7e6f9df7fe3437656c22fc9d894c0a7b473`） | archived |
 | SRC-540 | GUIDANCE | 马来西亚 · 移民局外籍服务司（ESD）《Revised Expatriate Salary Policy》常见问题 | https://esd.imi.gov.my/portal/pdf/Revised_Expatriate_Salary_Policy_FAQ.pdf | PDF 2026-02-13 | 2026-11-29 | `policy-sources/2026-02-13-my-esd-revised-expatriate-salary-policy-faq.pdf`（sha256 `149317412a05ad58df3c084f79bdd0c4b21611c742d60680b3b94f3bb3db104f`） | archived |
+| SRC-545 | LAW | 葡萄牙 · Lei 47/2026，无国籍身份认定程序（落实 Lei 41/2023；DR 1.ª série n.º 158/2026，7 页） | https://files.diariodarepublica.pt/1s/2026/08/15800/0004000046.pdf | 2026-08-17 | 2026-11-29 | `policy-sources/2026-08-17-pt-lei-47-2026.pdf`（sha256 `ea0c123166cd6edd9843d0b0d8fe5df0ed09de19f6e517e7e9bcd970520e4e83`） | archived |
+| SRC-546 | LAW | 葡萄牙 · DL 85-B/2025，过期居留许可的效力延长与续期缴费凭证（DR 1.ª série n.º 123/2025 suplemento，2 页） | https://files.diariodarepublica.pt/1s/2025/06/12301/0000700008.pdf | 2025-06-30 | 2026-11-29 | `policy-sources/2025-06-30-pt-dl-85-b-2025.pdf`（sha256 `b1c07a8506ba2dff7430783bc27658f97b7865d04b8d994129548f4352ba18c6`） | archived |
 
 ## 登记备注（按 SRC）
 
@@ -1371,6 +1373,7 @@ SRC-090 BOE · Ley 39/2015 行政程序法 PDF。
 
 ## SRC-123 Lei n.º 23/2007（外国人法）
 
+- 任务 141：Lei 61/2025 art. 2 修订的 art. 101（PDF p5）：n.º 1 a)–b) 住房与不靠社会救助（sem recurso a apoios sociais）的生计；n.º 3 获准团聚后的家属须参加葡语与宪法原则价值培训、未成年人入读义务教育，具体由 decreto regulamentar 规定；n.º 4 除非原因不可归责于家属，家庭团聚许可续期须证明符合前几款的条件与措施（含不计社会救助）以及对葡语和宪法原则价值的认识；n.º 5 可经主管移民事务的政府成员以人道理由豁免融入措施。同法 art. 8（p9）：art. 2、3 适用于其施行后开始的行政程序；art. 9（p9）：公布次日（2025-10-23）施行。Lei 62/2026 未改 art. 101。
 - ARI 境外家属由担保人提出入境及居留申请，见 Lei 18/2022 附件 art. 103(1)、(3)（p81）。境内申请适用 Lei 61/2025 art. 2 修订的 art. 103(2)（p5），担保人的许可有效性及 ARI 等待期豁免见同法修订的 art. 98(1)、(3)(c)（p4）。
 - 任务 92：Lei 18/2022 附件 arts. 77–82（pp65–68）、90-A（p72）、121-I、125–131（pp100–104）分别用于授予、续期、永久居留、ARI、蓝卡与 ERLD。ERLD 因缺席丧失后的恢复条件与决定期限见 art. 131(4)–(5)（p104）。投资选五项与历史过渡查 Lei 56/2023 arts. 42–44、55，蓝卡与通用拒绝的中间修订查 SRC-491。ARI 家庭团聚的资格及等待期例外见 Lei 61/2025 art. 2 对 arts. 98(1)、98(3)(c)、99、103(2) 的修订（pp4–6）。Lei 62/2026 arts. 2、4 为后续修订。
 
@@ -2854,6 +2857,18 @@ art. 2 修改外国人法 arts. 77、81、121-I、121-J，扩展蓝卡欧盟累�
 §§38–39、44 及主文将退休提前取得的工作和居留条件锚定在停止工作时。葡萄牙对应条文见 SRC-478 art. 11(1)(a)、(2)–(5)。
 
 - `policy-sources/2020-01-22-pt-cjeu-c-32-19.pdf` → <https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=CELEX:62019CJ0032>
+## SRC-545 葡萄牙 · Lei 47/2026，无国籍身份认定程序
+
+arts. 1–4（p1）：程序由 AIMA 主管，依申请或依职权启动；art. 9(1)(a)（p4）：程序开启后发 6 个月临时居留许可，可续至最终决定；art. 13（p5）：由主管移民事务的政府成员（可授权 AIMA 理事会）作出认定决定；art. 15（p6）：程序免费；art. 17(1)（p6）：获认定的发 2 年临时居留许可，可续，并发无国籍人旅行证件；art. 19（p7）：取得葡萄牙或其他国籍即终止；art. 21（p7）：公布后次月第一日生效，即 2026-09-01。本法不修改国籍法；国籍法 art. 6(3) 的 4 年路径仍以 SRC-120 为准。议会立法进程（2026-07-09 最终表决、2026-08-17 送国家印刷局）见议会开放数据 IniciativasXVII（只作公布日交叉核对，未存档）。
+
+- `policy-sources/2026-08-17-pt-lei-47-2026.pdf` → <https://files.diariodarepublica.pt/1s/2026/08/15800/0004000046.pdf>
+
+## SRC-546 葡萄牙 · DL 85-B/2025，过期居留许可的效力延长与续期缴费凭证
+
+art. 2(1)（p2）：有效期在 2020-02-22 至 2025-06-30 之间届满的居留许可，按原样接受至 2025-10-15；art. 2(2)（p2）：2025-10-15 之后，凭 AIMA 签发的续期缴费凭证（comprovativo do pagamento do pedido da respetiva renovação）接受，凭证自签发起 180 天有效；art. 3（p2）：公布次日生效，即 2025-07-01。本法是过渡安排，没有修改 Lei 23/2007 art. 78(7) 的续期回执 60 天（SRC-123，Lei 18/2022 重新公布 p67；Lei 62/2026 art. 4 未改该款）。
+
+- `policy-sources/2025-06-30-pt-dl-85-b-2025.pdf` → <https://files.diariodarepublica.pt/1s/2025/06/12301/0000700008.pdf>
+
 ### SRC-230 居民身份、旅行、变更、再发与通用递交条件
 
 RV2.5、RV2.10、RV1.5、RV1.15、RV1.20、R5.66 复用 SRC-072。入籍在境日算法继续使用 SRC-070、073。
