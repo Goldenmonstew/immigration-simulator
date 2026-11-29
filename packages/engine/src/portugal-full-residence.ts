@@ -947,12 +947,15 @@ export function familyRenewal(
 ) {
   if (applies === false) return [];
   const excused = e?.familyNotAttributable === true;
+  // The standard presupposes proof of own or rented housing, recorded in the
+  // general accommodation answer.
+  const proof = ctx.req.residence?.accommodation;
   const housing = excused
     ? true
-    : e?.familyHousing === 'meets'
-      ? true
-      : e?.familyHousing === 'not-met'
-        ? false
+    : proof === 'none' || e?.familyHousing === 'not-met'
+      ? false
+      : proof === 'documented' && e?.familyHousing === 'meets'
+        ? true
         : undefined;
   const met = excused
     ? true
@@ -979,8 +982,8 @@ export function familyRenewal(
       p.familyRenewalIntegrationFrom.sources,
       ['PD-441'],
       ctx.L(
-        '自有或租赁的住房，按同地区可比家庭的通常标准，并符合安全卫生的一般规定（art. 101(1)(a)）；具体标准由部长令（portaria）规定，尚未找到已公布的部长令，以 AIMA 的认定为准。',
-        'Own or rented housing that is normal for a comparable family in the same region and meets the general safety and health rules (art. 101(1)(a)); a portaria sets the standard and none has been found published, so AIMA’s finding decides.',
+        '须有自有或租赁住房的证明，且住房按同地区可比家庭的通常标准、符合安全卫生的一般规定（art. 101(1)(a)）；具体标准由部长令（portaria）规定，尚未找到已公布的部长令，以 AIMA 的认定为准。',
+        'Proof of own or rented housing that is normal for a comparable family in the same region and meets the general safety and health rules (art. 101(1)(a)); a portaria sets the standard and none has been found published, so AIMA’s finding decides.',
       ) + version,
     ),
     ctx.check(

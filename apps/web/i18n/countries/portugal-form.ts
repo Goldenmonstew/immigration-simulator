@@ -96,7 +96,7 @@ export const ptFormZh = {
   'pt.hint.familyNotAttributable':
     '{familyRenewalFrom} 起开始的家庭团聚续期须证明 art. 101 的条件（Lei 61/2025 修订），除非未满足的原因不可归责于家属。这里问 AIMA 是否已认可这一例外（PD-441）。',
   'pt.hint.familyHousing':
-    '自有或租赁、按同地区可比家庭的通常标准并符合安全卫生规定的住房（art. 101(1)(a)）。具体标准由部长令规定，尚未找到；无法判断时选“无法判断”（PD-441）。',
+    '须先有自有或租赁住房的证明（前面“葡萄牙住房”一题），且住房按同地区可比家庭的通常标准并符合安全卫生规定（art. 101(1)(a)）。具体标准由部长令规定，尚未找到；无法判断时选“无法判断”（PD-441）。',
   'pt.hint.filedBeforeFamilyRule':
     '{familyRenewalFrom} 前已递交的续期沿用此前的条件；不答时适用版本待确认。',
   'pt.hint.operation': '留空时按证件记录判断。',
@@ -228,7 +228,8 @@ export const ptFormZh = {
   'pt.field.relationshipContinues': '家庭关系是否仍然存续',
   'pt.field.filedBeforeFamilyRule': '本次续期是否在 Lei 61/2025 施行前已递交',
   'pt.field.familyNotAttributable': 'AIMA 是否已认可未满足的原因不可归责于家属',
-  'pt.field.familyHousing': '住房是否符合家庭团聚的标准',
+  'pt.field.familyHousing':
+    '以自有或租赁的住房为前提，住房是否符合家庭团聚的标准',
   'pt.field.familyMeasures':
     '融入措施（葡语、宪法原则价值培训，未成年人义务教育）',
   'pt.field.familyKnowledgeAccepted': '对葡语与宪法原则价值的认识是否已获认可',
@@ -683,7 +684,7 @@ export const ptFormEn: Record<keyof typeof ptFormZh, string> = {
   'pt.hint.familyNotAttributable':
     'A family reunification renewal started from {familyRenewalFrom} must show the art. 101 conditions (as amended by Lei 61/2025), unless the shortfall has a cause not attributable to the family. This asks whether AIMA has accepted that exception (PD-441).',
   'pt.hint.familyHousing':
-    'Own or rented housing, normal for a comparable family in the same region and meeting safety and health rules (art. 101(1)(a)). A portaria sets the standard and none has been found; choose “Cannot tell” if unsure (PD-441).',
+    'This presupposes proof of own or rented housing (the earlier “Accommodation in Portugal” question), normal for a comparable family in the same region and meeting safety and health rules (art. 101(1)(a)). A portaria sets the standard and none has been found; choose “Cannot tell” if unsure (PD-441).',
   'pt.hint.filedBeforeFamilyRule':
     'A renewal filed before {familyRenewalFrom} keeps the earlier conditions; if unanswered, the applicable version is pending.',
   'pt.hint.operation': 'If blank, it is worked out from your permits.',
@@ -843,7 +844,8 @@ export const ptFormEn: Record<keyof typeof ptFormZh, string> = {
     'Renewal filed before Lei 61/2025 came into force',
   'pt.field.familyNotAttributable':
     'AIMA accepted a cause not attributable to the family',
-  'pt.field.familyHousing': 'Housing meets the family reunification standard',
+  'pt.field.familyHousing':
+    'Own or rented housing that meets the family reunification standard',
   'pt.field.familyMeasures':
     'Integration measures (Portuguese, constitutional principles and values, compulsory schooling for minors)',
   'pt.field.familyKnowledgeAccepted':

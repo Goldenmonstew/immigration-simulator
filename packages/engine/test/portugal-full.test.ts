@@ -2028,6 +2028,13 @@ describe('D · investment residence', () => {
       { ...request, investment: { ...evidence, familyHousing: undefined } },
       { 'D08-FAMILY-HOUSING': 'UNKNOWN' },
     );
+    // review141-3 #1: no proof of own or rented housing, standard "meets".
+    const noProof = {
+      ...request,
+      residence: { ...resources, accommodation: 'none' as const },
+    };
+    expect(pathway(D, noProof).status).not.toBe('MET');
+    statuses(D, noProof, { 'D08-FAMILY-HOUSING': 'NOT_MET' });
     // An ARI family member holds a family reunification permit (art. 98).
     statuses(
       D,
@@ -2371,6 +2378,19 @@ describe('E · ordinary temporary renewal', () => {
     expect(
       housing({ familyHousing: 'not-met', familyNotAttributable: true }).status,
     ).toBe('MET');
+    // review141-3 #1: the standard presupposes proof of own or rented
+    // housing (art. 101(1)(a)).
+    const noProof = (accommodation: 'none' | undefined) => ({
+      ...family,
+      residence: { ...resources, accommodation },
+    });
+    expect(pathway(E, noProof('none')).status).not.toBe('MET');
+    expect(condition(E, 'E06-FAMILY-HOUSING', noProof('none')).status).toBe(
+      'NOT_MET',
+    );
+    expect(condition(E, 'E06-FAMILY-HOUSING', noProof(undefined)).status).toBe(
+      'UNKNOWN',
+    );
     expect(status({ familyMeasures: 'not-completed' })).toBe('NOT_MET');
     expect(status({ familyMeansWithoutSupport: false })).toBe('NOT_MET');
     expect(status({ familyKnowledgeAccepted: undefined })).toBe('UNKNOWN');
