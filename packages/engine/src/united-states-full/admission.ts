@@ -743,12 +743,19 @@ export function futureNvcOpening({
 }
 
 // Without a decision date the visa cannot be approved before the simulation
-// date or the interview, nor on or before a future NVC opening. The earliest
+// date or the interview, nor on or before a confirmed future NVC opening.
+// The opening bounds the decision unless submission is already authorized,
+// whether or not the current authorization was answered. The earliest
 // possible approval decides whether the proclamation applies; the
 // questionnaire uses the same date to decide whether to ask.
 export function entrySuspensionDate(request: NvcDates): IsoDate {
   const a = request.admission;
-  const opening = futureNvcOpening(request);
+  const opening =
+    a?.visaAtFiling !== 'available' &&
+    a?.nvcFilingOpensOn &&
+    a.nvcFilingOpensOn > request.simulationDate
+      ? a.nvcFilingOpensOn
+      : undefined;
   return [
     a?.decisionOn,
     a?.interviewOn,

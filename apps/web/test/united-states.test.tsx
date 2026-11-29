@@ -2017,3 +2017,32 @@ test('moving the decision onto the effective date in the comparison shows the su
     'Confirm whether you are a national of a listed country',
   );
 });
+
+test('an NVC opening with the authorization left blank still asks about the suspension (review147-3 #1)', () => {
+  const draft = immigrantDraft(
+    'US-FAMILY',
+    {
+      process: 'consular',
+      nvcFilingOpensOn: '2025-12-31',
+      entrySuspensionCovered: true,
+      entrySuspensionException: 'no-exception',
+    },
+    { simulationDate: '2025-12-01' },
+  );
+  expect(us.activeAnswers!(draft).admission).toMatchObject({
+    entrySuspensionCovered: true,
+    entrySuspensionException: 'no-exception',
+  });
+  const check = pathwayOf(draft, 'en').checks.find(
+    (item) => item.id === 'US-ENTRY-SUSPENSION',
+  )!;
+  expect(check.applicable).not.toBe(false);
+  expect(check.status).toBe('NOT_MET');
+  // Each applicant answers for themselves (review147-3 risk).
+  expect(usFormEn['us.hint.entrySuspensionCovered']).toContain(
+    'Answer for yourself',
+  );
+  expect(usFormZh['us.hint.entrySuspensionCovered']).toContain(
+    '按本人情况回答',
+  );
+});

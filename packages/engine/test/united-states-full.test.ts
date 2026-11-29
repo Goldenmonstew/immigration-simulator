@@ -8932,4 +8932,21 @@ describe('task 147 Proclamation 10998 entry suspension', () => {
       }),
     ).toBe('2025-12-01');
   });
+  // review147-3 #1: a confirmed future opening bounds the decision even when
+  // the current NVC authorization is left blank.
+  test('an NVC opening with the authorization left blank is checked (review147-3 #1)', () => {
+    const request: UsFullRequest = {
+      ...covered({
+        entrySuspensionException: 'no-exception',
+        decisionOn: undefined,
+        visaAtFiling: undefined,
+        nvcFilingOpensOn: '2025-12-31',
+      }),
+      simulationDate: '2025-12-01',
+    };
+    expect(entrySuspensionDate(request)).toBe('2026-01-01');
+    const check = suspension(request)!;
+    expect(check.applicable).not.toBe(false);
+    expect(check.status).toBe('NOT_MET');
+  });
 });
