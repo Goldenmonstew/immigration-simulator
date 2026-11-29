@@ -95,5 +95,16 @@ export const spainPolicy = withPolicySources({
       summaryEn: t('es.policy.feeSummary', 'en'),
       sources: full.values.feeScheduleFrom.sources,
     },
+    {
+      date: full.values.temporaryProtectionLongTermFrom.value,
+      title: t('es.policy.temporaryProtectionChange'),
+      titleEn: t('es.policy.temporaryProtectionChange', 'en'),
+      summary: t('es.policy.temporaryProtectionSummary'),
+      summaryEn: t('es.policy.temporaryProtectionSummary', 'en'),
+      sources: [
+        ...full.values.temporaryProtectionLongTermFrom.sources,
+        { srcId: 'SRC-331', locator: 'Directiva 2003/109/CE art. 3.2.b' },
+      ],
+    },
   ],
 });

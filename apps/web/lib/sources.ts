@@ -271,6 +271,8 @@ export const sourceUrls: Record<string, string> = {
     'https://www.verwaltungsvorschriften-im-internet.de/pdf/BMI-MI3-20091026-SF-A001.pdf',
   'SRC-109':
     'https://www.bamf.de/DE/Themen/MigrationAufenthalt/ZuwandererDrittstaaten/Migrathek/Niederlassen/niederlassen-node.html',
+  'SRC-150':
+    'https://www.recht.bund.de/bgbl/1/2025/364/regelungstext.pdf?__blob=publicationFile',
   'SRC-440': 'https://laws.e-gov.go.jp/law/356M50000010054',
   'SRC-441':
     'https://laws.e-gov.go.jp/api/2/law_data/326CO0000000319_20270401_506AC0000000060?response_format=xml&law_full_text_format=xml',
@@ -427,6 +429,10 @@ export const sourceUrls: Record<string, string> = {
   'SRC-348':
     'https://curia.europa.eu/jcms/upload/docs/application/pdf/2022-01/cp220010es.pdf',
   'SRC-349': 'https://www.boe.es/buscar/act.php?id=BOE-A-2004-12010',
+  'SRC-541':
+    'https://inclusion.gob.es/documents/d/migraciones/instrucciones_transicion_desde_la_proteccion_temporal.pdf',
+  'SRC-542': 'https://www.boe.es/buscar/doc.php?id=DOUE-L-2022-80366',
+  'SRC-543': 'https://www.boe.es/doue/2001/212/L00012-00023.pdf',
   'SRC-260': 'https://laws-lois.justice.gc.ca/eng/XML/C-29.xml',
   'SRC-261': 'https://laws-lois.justice.gc.ca/eng/XML/I-2.5.xml',
   'SRC-262':
@@ -462,6 +468,10 @@ export const sourceUrls: Record<string, string> = {
     'https://www.publicationsduquebec.gouv.qc.ca/fileadmin/gazette/pdf_encrypte/lois_reglements/2026F/88289.pdf',
   'SRC-279':
     'https://www.ontario.ca/page/oinp-employer-guide?redirect_id=page%2Fontario-immigrant-nominee-program-oinp-employer-guide&redirect_year=2026?redirect_id=page%2Foinp-employer-job-offer-streams-employer-guide&redirect_year=2026',
+  'SRC-280':
+    'https://www.govinfo.gov/content/pkg/FR-2025-12-19/pdf/2025-23570.pdf',
+  'SRC-281':
+    'https://www.govinfo.gov/content/pkg/FR-2025-06-10/pdf/2025-10669.pdf',
   'SRC-380': 'https://www.irishstatutebook.ie/eli/2011/si/569/made/en/print',
   'SRC-381':
     'https://www.irishimmigration.ie/how-to-become-a-citizen/become-an-irish-citizen-by-naturalisation/proofs-of-identity-and-residence/',
@@ -696,6 +706,10 @@ export const sourceUrls: Record<string, string> = {
     'https://mdec.my/api/media/file/DE-Rantau_Pass_FAQ_Version-11_%2029102026.pdf',
   'SRC-540':
     'https://esd.imi.gov.my/portal/pdf/Revised_Expatriate_Salary_Policy_FAQ.pdf',
+  'SRC-545':
+    'https://files.diariodarepublica.pt/1s/2026/08/15800/0004000046.pdf',
+  'SRC-546':
+    'https://files.diariodarepublica.pt/1s/2025/06/12301/0000700008.pdf',
   'SRC-550':
     'https://diavgeia.gov.gr/doc/%CE%A8%CE%A3%CE%99746%CE%9C%CE%94%CE%A8%CE%9F-%CE%94%CE%A7%CE%9C',
 };

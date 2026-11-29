@@ -137,7 +137,13 @@ export const spainStep0Fields: SpainField[] = [
 
 export const spainHistoryFields: SpainField[] = [
   bool('timeRecordsComplete', true),
-  list('permits', [date('from', true), date('to'), bool('study', true)]),
+  list('permits', [
+    date('from', true),
+    date('to'),
+    bool('study', true),
+    // Optional: drafts saved before task 142 have no answer, meaning no.
+    bool('temporaryProtection'),
+  ]),
   list('trips', [date('departed', true), date('returned', true)]),
 ];
 
@@ -458,6 +464,7 @@ export const spainResidenceSections = {
           'protection',
           'asylum-wait',
           'temporary-only',
+          'temporary-protection',
           'unclassified',
         ],
         true,

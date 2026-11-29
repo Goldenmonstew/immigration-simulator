@@ -13,6 +13,7 @@ import type { PtFullContext } from './portugal-full-common';
 import {
   aimaFees,
   compliance,
+  familyRenewal,
   foreignLaw,
   generalRefusal,
   health,
@@ -368,12 +369,20 @@ export function investmentResidence(
           pilot.summary,
         ),
       );
+    const familyRule =
+      !family || ctx.at < p.familyRenewalIntegrationFrom.value
+        ? false
+        : e.filedBeforeFamilyRule === undefined
+          ? undefined
+          : !e.filedBeforeFamilyRule;
     return pathway(
       id,
       title,
       [
         resource,
-        accommodation,
+        // The art. 101(1)(a) housing standard replaces the general check for
+        // a family renewal under Lei 61/2025.
+        ...(familyRule === true ? [] : [accommodation]),
         coverage,
         check(
           'D07',
@@ -413,6 +422,7 @@ export function investmentResidence(
           ],
           ['PD-392', 'PD-395'],
         ),
+        ...(family ? familyRenewal(ctx, 'D08-FAMILY', e, familyRule) : []),
         ...(legacy ? [legacy] : []),
       ],
       { applicable, pilot, timing, timeChecks, notes: [documents, fee] },

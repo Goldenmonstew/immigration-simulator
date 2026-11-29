@@ -544,4 +544,23 @@ export function decodeUnitedStatesDraft(
   return invalid ? { ...draft, completed: false, step: invalid.step } : draft;
 }
 
+// A stored draft is read through the questionnaire's checks, so the result
+// page, the questionnaire and a link read it alike: a draft the questionnaire
+// cannot read starts afresh there too. Entry suspension answers that a
+// decision before the proclamation hides are not kept on the device.
+export function restoreStoredUnitedStatesDraft(stored: UsDraft): UsDraft {
+  const draft = decodeUnitedStatesDraft(stored) ?? createUnitedStatesDraft();
+  const active = activeUnitedStatesAnswers(draft).admission;
+  const hidden = (
+    ['entrySuspensionCovered', 'entrySuspensionException'] as const
+  ).filter(
+    (name) =>
+      draft.admission?.[name] !== undefined && active?.[name] === undefined,
+  );
+  if (!hidden.length) return draft;
+  const admission = { ...draft.admission };
+  for (const name of hidden) delete admission[name];
+  return { ...draft, admission };
+}
+
 export { isI485 };

@@ -91,6 +91,7 @@ export type {
 } from './portugal';
 export { evaluatePortugalFull } from './portugal-full';
 export type {
+  PtFamilyRenewalEvidence,
   PtFreeMovementEvidence,
   PtFullRequest,
   PtInvestment,
@@ -295,7 +296,10 @@ export type { NzResidentAnswers } from './new-zealand-resident';
 export type { NzSkilledAnswers } from './new-zealand-skilled';
 export type { NzFamilyAnswers } from './new-zealand-family';
 
-export { evaluateUnitedStatesFull } from './united-states-full';
+export {
+  entrySuspensionDate,
+  evaluateUnitedStatesFull,
+} from './united-states-full';
 export type * from './united-states-full';
 export { MY_FULL_PATHWAYS, evaluateMalaysiaFull } from './malaysia-full';
 export type {
