@@ -1,6 +1,7 @@
 import { beforeAll, expect, test } from 'vitest';
 import type { CountryModule } from '../lib/country-module';
 import { decodeDraft, encodeDraft } from '../lib/share';
+import { nonUkCountries, siteCountries } from '../lib/site-countries';
 import { australiaModule } from '../lib/australia-module';
 import { canadaModule } from '../lib/canada-module';
 import { germanyModule } from '../lib/germany-module';
@@ -93,9 +94,15 @@ test.each(countries.map((c) => [c.country.id, c] as const))(
   },
 );
 
-// The site shell treats every non-UK result, simulate and what-if page as a
-// scenario page; this keeps that list in step with the modules.
-test('every country but the UK carries its scenario in the URL fragment', () => {
-  for (const { module } of countries)
-    expect(!!module.scenarioLinks, module.id).toBe(module.id !== 'uk');
+// The site shell treats the result, simulate and what-if pages of
+// nonUkCountries as scenario pages; this keeps that registry in step with the
+// modules that carry their scenario in the URL fragment.
+test('the site registry lists exactly the countries with scenario links', () => {
+  const ids = (list: readonly { id: string }[]) =>
+    list.map(({ id }) => id).sort();
+  const modules = countries.map(({ module }) => module);
+  expect(ids(modules)).toEqual(ids(siteCountries));
+  expect(ids(modules.filter((module) => module.scenarioLinks))).toEqual(
+    ids(nonUkCountries),
+  );
 });
