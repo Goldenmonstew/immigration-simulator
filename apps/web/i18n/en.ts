@@ -485,6 +485,8 @@ export const en: Record<keyof typeof zhCN, string> = {
   'whatif.inapplicableCount':
     'These checks no longer count toward the totals for met, unmet or unknown conditions.',
   'whatif.unchanged': 'Same as the current scenario',
+  'whatif.summary': 'Result summary',
+  'whatif.summaryJump': 'See the {column} comparison',
   'form.unknown': 'Not provided / unsure',
   'form.fixErrors': 'Please check the highlighted fields.',
   'english.level': 'English CEFR level or exemption',

@@ -483,6 +483,8 @@ export const zhCN = {
   'whatif.becameInapplicable': '不再适用',
   'whatif.inapplicableCount': '以下条件不再计入已满足、未满足或待确认的项数。',
   'whatif.unchanged': '与当前情景相同',
+  'whatif.summary': '结果摘要',
+  'whatif.summaryJump': '查看{column}的对比详情',
   'outcome.LIKELY_ELIGIBLE': '可能符合条件',
   'outcome.LIKELY_ELIGIBLE.description':
     '至少有一条路径满足已建模的全部要求；这不保证申请结果。',

@@ -209,6 +209,82 @@ function Comparison({
   );
 }
 
+type Column = ReturnType<typeof displayedColumns>[number];
+
+// Phones only: the outcome and date of each column, right after the controls.
+function MobileSummary({
+  columns,
+  earliestLabel,
+}: {
+  columns: { id: string; before?: Column; after?: Column }[];
+  earliestLabel?: EarliestLabel;
+}) {
+  const { t, locale } = useTranslation();
+  const p = punct(locale);
+  return (
+    <section className={styles.summary} aria-labelledby="whatif-summary">
+      <h2 id="whatif-summary">{t('whatif.summary')}</h2>
+      <ul>
+        {columns.map(({ id, before: previous, after: next }) => {
+          const column = (next ?? previous)!;
+          const paths = pairById(
+            previous?.pathways ?? [],
+            next?.pathways ?? [],
+          );
+          return (
+            <li key={id}>
+              <strong>{column.title}</strong>
+              {paths.map((path) => {
+                const pathway = (path.after ?? path.before)!;
+                const beforeDate = pathwayDate(path.before, earliestLabel);
+                const afterDate = pathwayDate(path.after, earliestLabel);
+                const date = afterDate ?? beforeDate;
+                return (
+                  <p key={path.id}>
+                    {(paths.length > 1 || pathway.title !== column.title) && (
+                      <>
+                        {pathway.title}
+                        {p.colon}
+                      </>
+                    )}
+                    {path.after ? pathwayTitle(path.after, t) : '—'}
+                    {date && (
+                      <>
+                        <br />
+                        {t(date.label)}
+                        {p.colon}
+                        {beforeDate
+                          ? (beforeDate.date ?? t('result.undetermined'))
+                          : '—'}{' '}
+                        →{' '}
+                        {afterDate
+                          ? (afterDate.date ?? t('result.undetermined'))
+                          : '—'}
+                      </>
+                    )}
+                  </p>
+                );
+              })}
+              <a
+                href={`#${id}-heading`}
+                onClick={(event) => {
+                  // Keep the scenario in the address; only scroll.
+                  event.preventDefault();
+                  document
+                    .getElementById(`${id}-heading`)
+                    ?.scrollIntoView({ block: 'start' });
+                }}
+              >
+                {t('whatif.summaryJump').replace('{column}', column.title)}
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
 function WhatIfLab<D extends CountryDraft, K>({
   country,
   draft,
@@ -292,6 +368,12 @@ function WhatIfLab<D extends CountryDraft, K>({
             <Link href={backHref}>{t('whatif.back')}</Link>
           </div>
         </section>
+        {after && !(after.shortCircuit && !after.columns.length) && (
+          <MobileSummary
+            columns={pairById(beforeColumns, displayedColumns(country, after))}
+            earliestLabel={country.earliestLabel}
+          />
+        )}
         <div
           className={styles.comparisons}
           style={
