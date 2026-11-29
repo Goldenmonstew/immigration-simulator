@@ -129,6 +129,8 @@ export {
   pathwayOf,
   presenceCheck,
   readyToFile,
+  shownAssessedOn,
+  shownAssessment,
   type CaColumn,
   type CaEffect,
   type CaFestival,

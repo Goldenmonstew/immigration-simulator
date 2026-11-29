@@ -97,9 +97,12 @@ export function gameDraft(state: CaState): CanadaDraft {
   });
 }
 
-/** The game's assessment as the result page shows it. */
+/**
+ * The game's assessment as the result page shows it: the same one the
+ * progress bars read (`shownAssessment`, review133-3).
+ */
 export const shownResult = (state: CaState) =>
-  presentCanadaResult(state.result, goalsOf(state));
+  presentCanadaResult(caGame.shownAssessment(state), goalsOf(state));
 const shownPathway = (state: CaState, column: CaColumn) =>
   shownResult(state).columns[0]?.pathways.find(
     (pathway) => pathway.id === caGame.columnPathway(state.timeline, column),
@@ -110,7 +113,7 @@ const assessment = (state: CaState, idPrefix: string) => (
   <CountryAssessmentColumns
     country={canadaModule}
     result={shownResult(state)}
-    simulationDate={caGame.assessedOn(state)}
+    simulationDate={caGame.shownAssessedOn(state)}
     idPrefix={idPrefix}
   />
 );
@@ -147,7 +150,10 @@ export const caCountry: GameCountry<CaKinds> = {
               ),
   missingRules(state, id) {
     const titles = caGame
-      .pathwayOf(state.result, caGame.columnPathway(state.timeline, id))
+      .pathwayOf(
+        caGame.shownAssessment(state),
+        caGame.columnPathway(state.timeline, id),
+      )
       ?.checks.filter((check) => !check.advisory && check.status !== 'MET')
       .map((check) => check.title);
     return titles?.length ? [...new Set(titles)] : undefined;

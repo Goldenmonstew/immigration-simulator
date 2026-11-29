@@ -497,3 +497,45 @@ test.each(['zh-CN', 'en'] as const)(
       expect(label(outcome)).not.toMatch(/入籍$|^Citizen/);
   },
 );
+
+test('on the day the last test fails, the bar and its details give the same result (review133-3)', () => {
+  const storage = new Map<string, string>();
+  vi.stubGlobal('localStorage', {
+    getItem: (key: string) => storage.get(key) ?? null,
+    setItem: (key: string, value: string) => storage.set(key, value),
+  });
+  const opening = settleAll(ca.newGame('citizen', 5, 'zh-CN'));
+  let state = nextQuarter(
+    settleAll(
+      ca.doActivity(
+        visit(jump(opening, '2027-09-01', '2027-09-14'), 'visa', 600),
+        'apply-citizenship',
+      ),
+    ),
+  );
+  for (let i = 0; i < 3; i++) {
+    state.stats.civics = 40;
+    state = settleAll(ca.doActivity(visit(state, 'visa', 600), 'cit-test'));
+    if (i < 2) state = nextQuarter(state);
+  }
+  expect(state.day.date).toBe('2028-06-13');
+  expect(state.pendingEvent).toBeUndefined();
+  const check = (day: State) => {
+    const bar = ca.progress(day).cit;
+    const detail = pathway(day, ca.columnPathway(day.timeline, 'cit'));
+    expect([bar.outcome, detail.status]).toEqual(['NOT_MET', 'NOT_MET']);
+    const html = render(
+      <>{caCountry.progressDetail(day, 'cit', (key) => t(key))}</>,
+    );
+    // The bar's label is the one the details show.
+    const label = caCountry.outcomeLabel(bar, (key) => t(key));
+    expect(label).toBe(t('country.status.NOT_MET'));
+    // The details' heading line (the time row may still be met).
+    expect(html).toContain(`· ${label}`);
+    expect(html).not.toContain(`· ${t('country.status.MET')}`);
+  };
+  check(state);
+  // The same after saving and reading the save back.
+  caShell.gameStorage('citizen', state);
+  check(caShell.previewGameSave('citizen').state!);
+});

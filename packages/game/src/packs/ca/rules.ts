@@ -302,6 +302,23 @@ const evaluate = (timeline: CaTimeline, date: IsoDate, locale: Locale) =>
 export const assessedOn = (state: { date: IsoDate; timeline: CaTimeline }) =>
   state.timeline.endedOn ?? state.date;
 
+/**
+ * The assessment the progress bars and their details show. It is the
+ * quarter's, except once every citizenship test chance has been used without
+ * a pass after that assessment: the result is final that day (SRC-263), so
+ * both show the day's assessment, which includes it (review133-2, -3).
+ */
+export function shownAssessment(state: CaState): CaFullResult {
+  const sittings = testSittings(state);
+  return testAnswer(sittings).outcome === 'finally-failed' &&
+    sittings.some((sitting) => sitting.on > assessedOn(state))
+    ? evaluate(state.timeline, state.day.date, state.locale)
+    : state.result;
+}
+/** The date of `shownAssessment`. */
+export const shownAssessedOn = (state: CaState) =>
+  shownAssessment(state) === state.result ? assessedOn(state) : state.day.date;
+
 export const pathwayOf = (
   result: CaFullResult,
   id: CaFullPathwayId,
@@ -434,7 +451,7 @@ function progress(state: CaState): Progress<CaColumn, CaOutcome> {
   const start = Date.parse(state.timeline.arrived);
   const entry = (column: CaColumn) => {
     const pathway = pathwayOf(
-      state.result,
+      shownAssessment(state),
       columnPathway(state.timeline, column),
     );
     if (!pathway) return { outcome: 'UNKNOWN' as const, percent: 0 };
@@ -469,13 +486,7 @@ function progress(state: CaState): Progress<CaColumn, CaOutcome> {
   };
   // A met citizenship route is not yet citizenship: say which step it is at.
   // Ready also when it can be filed today, as the office's button offers.
-  const assessed = entry('cit');
-  // Every test chance used without a pass is final from that day, before the
-  // next quarter's assessment records it (SRC-263; review133-2).
-  const cit =
-    testAnswer(testSittings(state))?.outcome === 'finally-failed'
-      ? { outcome: 'NOT_MET' as const, percent: assessed.percent }
-      : assessed;
+  const cit = entry('cit');
   const applied = state.flags.includes('cit-applied');
   // An application that has finally failed no longer fills the bar.
   const failed =
