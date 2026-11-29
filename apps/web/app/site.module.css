@@ -390,6 +390,9 @@
   border-left: 5px solid #1d70b8;
   padding: 16px 20px;
   background: #f3f7fa;
+}
+/* Outranks the .body p margin reset when the notice follows a button or card. */
+.body .notice {
   margin: 24px 0;
 }
 .notice p:last-child {
