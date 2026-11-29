@@ -733,4 +733,8 @@ export const sourceUrls: Record<string, string> = {
   'SRC-590':
     'https://data.oireachtas.ie/akn/ie/debateRecord/dail/2026-10-01/writtens/mul@/dbsect_322.xml',
   'SRC-650': 'https://fam.state.gov/FAM/09FAM/09FAM030213.html',
+  'SRC-655':
+    'https://www.landtag.sachsen-anhalt.de/fileadmin/files/plenum/wp8/058stzg.pdf',
+  'SRC-656':
+    'https://www.parlamentsdokumentation.brandenburg.de/parladoku/w8/plpr/18.pdf',
 };
