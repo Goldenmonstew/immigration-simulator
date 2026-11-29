@@ -85,7 +85,10 @@ interface When {
 /** A route that reads the answer, and the sibling answer it reads it under. */
 interface Read {
   for: readonly MyTarget[];
-  when: When;
+  when?: When;
+  // Not read while that route's application is reported as already pending:
+  // the Act A1752 column then assesses it under the unamended text.
+  unlessPending?: true;
 }
 
 export type MalaysiaField = {
@@ -420,11 +423,15 @@ export const malaysiaSteps: MalaysiaStep[] = [
         path: ['language'],
         fields: [
           // Registration as a citizen's wife reads it only in the Act A1752
-          // column (new Article 15(1)(c)).
+          // column (new Article 15(1)(c)), and not for an application already
+          // pending, which that column assesses under the unamended text.
           choice('malay', levels, {
             set: 'level',
             hint: 'selfRating',
-            for: [...PR, 'cit-naturalisation', 'cit-wife'],
+            reads: [
+              { for: [...PR, 'cit-naturalisation'] },
+              { for: ['cit-wife'], unlessPending: true },
+            ],
           }),
           choice('english', levels, {
             set: 'level',
@@ -498,20 +505,23 @@ export const malaysiaSteps: MalaysiaStep[] = [
           choice('renounceOtherNationality', ['yes', 'no', 'unsure'], {
             for: ['cit-naturalisation', 'cit-wife', 'cit-child'],
           }),
-          // Read only by the Act A1752 column (s.12(2)).
-          choice(
-            'pendingApplication',
+          // Read only by the Act A1752 column (s.12(2)): an application on
+          // the route already pending, and the date it was filed.
+          ...(
             [
-              'none',
-              'naturalisation',
-              'wife-registration',
-              'child-registration',
-            ],
-            {
-              hint: 'pendingApplication',
-              for: ['cit-naturalisation', 'cit-wife', 'cit-child'],
-            },
-          ),
+              ['pendingNaturalisation', 'cit-naturalisation'],
+              ['pendingWife', 'cit-wife'],
+              ['pendingChild', 'cit-child'],
+            ] as const
+          ).flatMap(([label, target]) => [
+            bool(label, { hint: 'pendingApplication', for: [target] }),
+            date(`${label}On`, {
+              hint: 'pendingFiledOn',
+              when: on(label, true),
+              for: [target],
+              past: true,
+            }),
+          ]),
           ...(
             [
               'completeTravelRecords',
@@ -583,11 +593,29 @@ export const malaysiaSteps: MalaysiaStep[] = [
 export interface MyScope {
   targets: readonly MyTarget[];
   repRelation?: unknown;
+  // Routes whose application is reported as already pending.
+  pending?: readonly MyTarget[];
 }
+const pendingAnswers = {
+  'cit-naturalisation': 'pendingNaturalisation',
+  'cit-wife': 'pendingWife',
+  'cit-child': 'pendingChild',
+} as const;
 export const scopeOf = (draft: {
   targets: readonly MyTarget[];
   rep?: { relation?: unknown };
-}): MyScope => ({ targets: draft.targets, repRelation: draft.rep?.relation });
+  citizenship?: Partial<Record<string, unknown>>;
+}): MyScope => ({
+  targets: draft.targets,
+  repRelation: draft.rep?.relation,
+  pending: (
+    Object.keys(pendingAnswers) as (keyof typeof pendingAnswers)[]
+  ).filter(
+    (target) =>
+      draft.targets.includes(target) &&
+      draft.citizenship?.[pendingAnswers[target]] === true,
+  ),
+});
 
 const chosen = (
   targets: readonly MyTarget[] | undefined,
@@ -595,31 +623,38 @@ const chosen = (
 ) => !targets || targets.some((target) => assessedTargets.includes(target));
 const holds = (when: When | undefined, record: object) =>
   !when || when.values.includes((record as Record<string, unknown>)[when.name]);
+// A route marked `unlessPending` reads the answer unless its application is
+// already pending.
+const reading = (read: Read, { targets, pending = [] }: MyScope) =>
+  read.unlessPending
+    ? read.for.some(
+        (target) => targets.includes(target) && !pending.includes(target),
+      )
+    : chosen(read.for, targets);
 
-const assessed = (field: MalaysiaField, targets: readonly MyTarget[]) =>
+const assessed = (field: MalaysiaField, scope: MyScope) =>
   (field.reads
-    ? field.reads.some((read) => chosen(read.for, targets))
-    : chosen(field.for, targets)) ||
-  (!!field.rep && targets.includes('pr-rep'));
+    ? field.reads.some((read) => reading(read, scope))
+    : chosen(field.for, scope.targets)) ||
+  (!!field.rep && scope.targets.includes('pr-rep'));
 
 export function fieldShown(
   field: MalaysiaField,
   record: object,
-  { targets, repRelation }: MyScope,
+  scope: MyScope,
 ) {
+  const { targets, repRelation } = scope;
   const byRep =
     !!field.rep &&
     targets.includes('pr-rep') &&
     field.rep.includes(repRelation as string);
   const byAnswers = field.reads
     ? field.reads.some(
-        (read) => chosen(read.for, targets) && holds(read.when, record),
+        (read) => reading(read, scope) && holds(read.when, record),
       )
     : chosen(field.for, targets) && holds(field.when, record);
   return byRep || byAnswers;
 }
 
-export const sectionShown = (
-  section: MalaysiaSection,
-  targets: readonly MyTarget[],
-) => section.fields.some((field) => assessed(field, targets));
+export const sectionShown = (section: MalaysiaSection, scope: MyScope) =>
+  section.fields.some((field) => assessed(field, scope));

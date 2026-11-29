@@ -1227,7 +1227,7 @@ test('blank answers from a share link or storage are unanswered', () => {
         checked++;
       }
   // Every question but the simulation date and the two lists.
-  expect(checked).toBe(60);
+  expect(checked).toBe(65);
 });
 
 test('drafts round-trip in their country envelope and reject other countries', () => {
@@ -2368,58 +2368,149 @@ test('the comparison recalculates both columns', () => {
   }
 });
 
-test('the pending application question shows for the citizenship routes only and is shared only then', () => {
-  const field = 'my-citizenship-pendingApplication';
+test('each pending application question shows for its own route only and is shared only then', () => {
   const at = (draft: MalaysiaDraft, title: string) => ({
     ...draft,
     step: malaysiaSteps.findIndex((item) => item.title === title),
   });
-  for (const target of ['cit-naturalisation', 'cit-wife', 'cit-child'] as const)
-    expect(step(at(youngDraft([target]), 'my.form.step5'))).toContain(
-      `id="${field}"`,
-    );
+  const questions = {
+    'cit-naturalisation': 'pendingNaturalisation',
+    'cit-wife': 'pendingWife',
+    'cit-child': 'pendingChild',
+  } as const;
+  for (const [target, name] of Object.entries(questions)) {
+    const html = step(at(youngDraft([target as MyTarget]), 'my.form.step5'));
+    for (const other of Object.values(questions))
+      expect(html.includes(`id="my-citizenship-${other}"`), other).toBe(
+        other === name,
+      );
+    // The filing date is asked only once the application is pending.
+    expect(html).not.toContain(`id="my-citizenship-${name}On"`);
+    const draft = youngDraft([target as MyTarget]);
+    expect(
+      step(
+        at(
+          { ...draft, citizenship: { ...draft.citizenship, [name]: true } },
+          'my.form.step5',
+        ),
+      ),
+    ).toContain(`id="my-citizenship-${name}On"`);
+  }
   expect(
     malaysiaStepList(wifeDraft(['pr-wife'])).map((item) => item.title),
   ).not.toContain('my.form.step5');
-  // The Malay self-rating now also shows for a citizen's wife registering.
-  expect(step(at(youngDraft(['cit-wife']), 'my.form.step3'))).toContain(
-    'id="my-language-malay"',
-  );
-  const answered = (targets: MyTarget[]): MalaysiaDraft => {
-    const draft = youngDraft(targets);
-    return {
-      ...draft,
-      citizenship: { ...draft.citizenship, pendingApplication: 'none' },
-    };
-  };
-  expect(
-    activeMalaysiaAnswers(answered(['cit-child'])).citizenship
-      .pendingApplication,
-  ).toBe('none');
-  // Hidden for a route that does not read it: not assessed, not shared.
-  const hidden = answered(['pr-child']);
-  expect(
-    activeMalaysiaAnswers(hidden).citizenship.pendingApplication,
-  ).toBeUndefined();
-  expect(
-    decodeDraft(my, encodeDraft(my, hidden))?.citizenship.pendingApplication,
-  ).toBeUndefined();
-  expect(
-    decodeDraft(my, encodeDraft(my, answered(['cit-child'])))?.citizenship
-      .pendingApplication,
-  ).toBe('none');
 });
 
-test('old drafts and links without the new answer keep the current column and leave the new condition open', () => {
+// review153-1 #4: answers no column reads are neither asked nor shared.
+test('a share carries only the pending answers and Malay rating some column reads', () => {
+  const envelope = (draft: MalaysiaDraft) =>
+    JSON.parse(
+      Buffer.from(encodeDraft(my, draft), 'base64url').toString('utf8'),
+    ).draft as MalaysiaDraft;
+  const at = (draft: MalaysiaDraft, title: string) => ({
+    ...draft,
+    step: malaysiaSteps.findIndex((item) => item.title === title),
+  });
+  // Registration as a wife, already pending: neither column checks Malay.
+  const base = youngDraft(['cit-wife']);
+  const wife: MalaysiaDraft = {
+    ...base,
+    family: {
+      tie: 'wife-of-citizen',
+      marriageRegistration: 'malaysia',
+      separated: false,
+      divorced: false,
+    },
+    language: { malay: 'good' },
+    citizenship: {
+      ...base.citizenship,
+      pendingWife: true,
+      pendingWifeOn: '2026-01-01',
+    },
+  };
+  expect(envelope(wife).language).toEqual({});
+  expect(
+    my.run(wife, 'zh-CN').columns[1].pathways[0].checks.map((c) => c.id),
+  ).not.toContain('my.cit.malay-language');
+  expect(malaysiaStepList(wife).map((item) => item.title)).toContain(
+    'my.form.step3',
+  );
+  expect(step(at(wife, 'my.form.step3'))).not.toContain(
+    'id="my-language-malay"',
+  );
+  // Not pending: the amendment column checks Malay, so it is asked.
+  const open: MalaysiaDraft = {
+    ...wife,
+    citizenship: { ...wife.citizenship, pendingWife: false },
+  };
+  expect(envelope(open).language).toEqual({ malay: 'good' });
+  expect(step(at(open, 'my.form.step3'))).toContain('id="my-language-malay"');
+  // A child's registration: other routes' pending answers stay out.
+  const child: MalaysiaDraft = {
+    ...youngDraft(['cit-child']),
+    citizenship: {
+      ...youngDraft(['cit-child']).citizenship,
+      pendingChild: false,
+      pendingNaturalisation: true,
+      pendingNaturalisationOn: '2026-01-01',
+      pendingWife: false,
+    },
+  };
+  const shared = envelope(child).citizenship;
+  expect(shared.pendingChild).toBe(false);
+  for (const name of [
+    'pendingNaturalisation',
+    'pendingNaturalisationOn',
+    'pendingWife',
+  ] as const)
+    expect(shared[name], name).toBeUndefined();
+});
+
+// review153-1 #1: the comparison does not re-date a pending application.
+test('a registration filed at 19 stays met in the comparison at 21', () => {
+  const { whatif } = my;
+  const base = youngDraft(['cit-child']);
+  const draft: MalaysiaDraft = {
+    ...base,
+    citizenship: {
+      ...base.citizenship,
+      pendingChild: true,
+      pendingChildOn: '2026-11-25',
+    },
+  };
+  const knobs = { ...whatif.initial(draft), simulationDate: '2028-07-01' };
+  const changed = whatif.apply(draft, knobs);
+  expect(whatif.validate(changed, knobs)).toEqual({});
+  const [now, after] = my
+    .run(changed, 'zh-CN')
+    .columns.map((item) => item.pathways[0]);
+  expect(check(now, 'my.cit.age').status).toBe('NOT_MET');
+  expect(check(after, 'my.cit.age').status).toBe('MET');
+  expect(after.status).not.toBe('NOT_MET');
+  // Without the filing date, the age on it is open.
+  const unfiled: MalaysiaDraft = {
+    ...draft,
+    citizenship: { ...draft.citizenship, pendingChildOn: undefined },
+  };
+  expect(
+    check(my.run(unfiled, 'zh-CN').columns[1].pathways[0], 'my.cit.age').status,
+  ).toBe('UNKNOWN');
+});
+
+test('old drafts and links without the new answers keep the current column and leave the new condition open', () => {
   const old = youngDraft();
-  expect(old.citizenship.pendingApplication).toBeUndefined();
+  expect(old.citizenship.pendingNaturalisation).toBeUndefined();
   const shared = readPageResult(my, 'zh-CN', encodeDraft(my, old));
   expect(shared.correction).toBeUndefined();
   const result = shared.result!;
-  // The current column does not read the answer at all.
+  // The current column does not read the answers at all.
   const pending: MalaysiaDraft = {
     ...old,
-    citizenship: { ...old.citizenship, pendingApplication: 'naturalisation' },
+    citizenship: {
+      ...old.citizenship,
+      pendingNaturalisation: true,
+      pendingNaturalisationOn: '2026-11-25',
+    },
   };
   expect(shapeOf(result.columns[0].pathways)).toEqual(
     shapeOf(my.run(pending, 'zh-CN').columns[0].pathways),
@@ -2438,9 +2529,30 @@ test('old drafts and links without the new answer keep the current column and le
   expect(decided.status).toBe(result.columns[0].pathways[0].status);
 });
 
+test.each(['zh-CN', 'en'] as const)(
+  'the notice limits the change to the routes assessed and states one commencement date (%s)',
+  (locale) => {
+    const notice = t('my.result.amendmentNotice', locale);
+    expect(notice).toContain(
+      locale === 'en'
+        ? 'Among the routes this tool assesses'
+        : '在本工具评估的路径中',
+    );
+    expect(notice).toContain(locale === 'en' ? 'same day' : '同日生效');
+    for (const key of [
+      'my.policy.change.amendment.summary',
+      'my.policy.change.amendmentColumn.summary',
+    ] as const)
+      expect(t(key, locale)).toContain(
+        locale === 'en' ? 'still pending when' : '生效时仍在审理',
+      );
+  },
+);
+
 storedReadbackCases(my, () => youngDraft(), {
-  'the pending application is not an option': (draft) => {
-    (draft.citizenship as Record<string, unknown>).pendingApplication = 'maybe';
+  'a pending answer is not a yes or no': (draft) => {
+    (draft.citizenship as Record<string, unknown>).pendingNaturalisation =
+      'maybe';
   },
 });
 
@@ -2487,12 +2599,14 @@ test.each(['zh-CN', 'en'] as const)(
 
 test('the policy page lists exactly the sources and pending details the Act A1752 column cites', () => {
   const answers = [
-    'none',
-    'naturalisation',
-    'wife-registration',
-    'child-registration',
-    undefined,
-  ] as const;
+    {},
+    { pendingNaturalisation: false, pendingWife: false, pendingChild: false },
+    { pendingNaturalisation: true, pendingNaturalisationOn: '2025-01-01' },
+    { pendingNaturalisation: true },
+    { pendingWife: true, pendingWifeOn: '2025-01-01' },
+    { pendingChild: true, pendingChildOn: '2025-01-01' },
+    { pendingChild: true },
+  ];
   const cited = new Map<string, Set<string>>();
   // The boundaries random dates rarely reach, as for the current column.
   const boundaries: MyFullRequest[] = [
@@ -2507,10 +2621,9 @@ test('the policy page lists exactly the sources and pending details the Act A175
     },
   ];
   [...boundaries, ...randomRequests(3000, 153)].forEach((request, i) => {
-    const pendingApplication = answers[i % answers.length];
     const assessed = evaluateMalaysiaAmendment({
       ...request,
-      citizenship: { ...request.citizenship, pendingApplication },
+      citizenship: { ...request.citizenship, ...answers[i % answers.length] },
     });
     for (const pathway of assessed.pathways)
       for (const item of pathway.checks) {

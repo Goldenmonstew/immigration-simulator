@@ -330,7 +330,16 @@ test('the Act A1752 column is assessed next to the current rules and follows the
   await page
     .locator('#my-citizenship-permanentResidentSince')
     .fill('2014-01-01');
-  await page.locator('#my-citizenship-pendingApplication').selectOption('none');
+  // The filing date is asked only once the application is pending.
+  const pending = page.locator('#my-citizenship-pendingNaturalisation');
+  await pending.selectOption('yes');
+  await expect(
+    page.locator('#my-citizenship-pendingNaturalisationOn'),
+  ).toBeVisible();
+  await pending.selectOption('no');
+  await expect(
+    page.locator('#my-citizenship-pendingNaturalisationOn'),
+  ).toHaveCount(0);
   await next(page, zhCN, true);
 
   await expect(page).toHaveURL(path('result'));

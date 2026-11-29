@@ -175,25 +175,35 @@ const samples: MyFullRequest[] = [
     rep: { relation: 'none' },
   },
   // An application already pending on each citizenship route, which the
-  // Act A1752 column decides under the unamended text (s.12(2)).
+  // Act A1752 column decides under the unamended text as filed (s.12(2)),
+  // with and without the filing date; a minor wife is told about the oath.
   ...(
-    ['naturalisation', 'wife-registration', 'child-registration'] as const
-  ).map((pendingApplication) => ({
-    ...answered,
-    simulationDate: '2026-05-01',
-    dateOfBirth: '2006-05-01',
-    family: {
-      ...answered.family,
-      tie:
-        pendingApplication === 'child-registration'
-          ? ('child-of-citizen' as const)
-          : ('wife-of-citizen' as const),
-    },
-    citizenship: { ...answered.citizenship, pendingApplication },
-  })),
+    [
+      ['pendingNaturalisation', 'wife-of-citizen'],
+      ['pendingWife', 'wife-of-citizen'],
+      ['pendingChild', 'child-of-citizen'],
+    ] as const
+  ).flatMap(([pending, tie]) =>
+    [undefined, '2025-05-01'].map((filedOn) => ({
+      ...answered,
+      simulationDate: '2026-05-01',
+      dateOfBirth: '2010-05-01',
+      family: { ...answered.family, tie },
+      citizenship: {
+        ...answered.citizenship,
+        [pending]: true,
+        [`${pending}On`]: filedOn,
+      },
+    })),
+  ),
   {
     ...answered,
-    citizenship: { ...answered.citizenship, pendingApplication: 'none' },
+    citizenship: {
+      ...answered.citizenship,
+      pendingNaturalisation: false,
+      pendingWife: false,
+      pendingChild: false,
+    },
   },
   // A former citizen's Residence Pass (Category 5) only needs a valid pass,
   // under its own condition title.
