@@ -1408,3 +1408,4 @@
 | 1908 | 任务 156（设计评审问题 9）：对比页禁用的输入框与下拉框边框、底色降级（#b1b4b6 边框、#f3f2f1 底、#505a5f 字），滑块灰色，所在字段的标签同步变淡；`.change` 前后值与箭头改为紧凑的弹性排列；规则编号后的"· 状态"作为一个不折行的整体，分隔符不再孤零零留在行尾；结果页"复制分享链接"从标题之上移到标题与导语之下，与对比页一致（`ResultView` 新增 `share` 插槽） | `apps/web/app/uk/whatif/whatif.module.css`、`apps/web/components/whatif-lab.tsx`、`apps/web/components/result-view.tsx`、`apps/web/components/result-page.tsx` |
 | 1909 | 任务 156（设计评审问题 6 补充）：结果页手机端顶部两个按钮字号 18px → 16px，英文界面"Scenario lab · What-if"与"Edit inputs"在 390px 宽也能同行（截图核对后补） | `apps/web/app/site.module.css` |
 | 1910 | 任务 156（设计评审问题 9 补充）：对比页规则编号后改为"编号 + 不折行的 · 状态"标记，马来西亚对比页测试的正反断言随之改为匹配 `编号 <span`（门禁发现） | `apps/web/test/malaysia.test.tsx` |
+| 1911 | 任务 156 报告（逐项改前改后、截图核对、门禁与 e2e 结果、需重生成的基线） | `docs/tasks/reports/156-design-review-fixes.md` |
