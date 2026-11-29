@@ -815,9 +815,15 @@ describe('a (4AA) or (5A) waiver and an application made outside Australia (revi
     ],
     ['AU-RRV', 'AU-RRV-clearance', { rrv: { status: 'current-pr' } }],
   ] as const;
-  test.each(cases)(
-    '%s outside the list is unresolved (PD-455)',
-    (pathway, key, extra) => {
+  test.each(
+    cases.flatMap(([pathway, key, extra]) =>
+      (['waived-skilled', 'waived'] as const).map(
+        (answer) => [pathway, key, extra, answer] as const,
+      ),
+    ),
+  )(
+    '%s outside the list is unresolved (PD-455) %#',
+    (pathway, key, extra, answer) => {
       const withPartner = (answer: AuFullRequest['noFurtherStay']) =>
         pathway === 'AU-PARTNER'
           ? {
@@ -825,12 +831,7 @@ describe('a (4AA) or (5A) waiver and an application made outside Australia (revi
               partner: { ...partner.partner, noFurtherStay: answer },
             }
           : extra;
-      const skilled = offshore(
-        pathway,
-        key,
-        'waived-skilled',
-        withPartner('waived-skilled'),
-      );
+      const skilled = offshore(pathway, key, answer, withPartner(answer));
       const general = offshore(
         pathway,
         key,
@@ -848,6 +849,49 @@ describe('a (4AA) or (5A) waiver and an application made outside Australia (revi
       offshore('AU-186-DE', 'AU-lodgement-location', 'waived-skilled').status,
     ).toBe('MET');
   });
+});
+
+// review144-5: every waiver answer × place of lodgement × reg 2.07AG list.
+const waiverTable = [
+  ['waived-general', 'onshore', 'AU-186-DE', 'MET', false],
+  ['waived-general', 'offshore', 'AU-186-DE', 'MET', false],
+  ['waived-general', 'onshore', 'AU-858', 'MET', false],
+  ['waived-general', 'offshore', 'AU-858', 'MET', false],
+  ['waived-skilled', 'onshore', 'AU-186-DE', 'MET', false],
+  ['waived-skilled', 'offshore', 'AU-186-DE', 'MET', false],
+  ['waived-skilled', 'onshore', 'AU-858', 'NOT_MET', false],
+  ['waived-skilled', 'offshore', 'AU-858', 'UNKNOWN', true],
+  ['waived', 'onshore', 'AU-186-DE', 'MET', false],
+  ['waived', 'offshore', 'AU-186-DE', 'MET', false],
+  ['waived', 'onshore', 'AU-858', 'UNKNOWN', false],
+  ['waived', 'offshore', 'AU-858', 'UNKNOWN', true],
+] as const;
+test.each(waiverTable)(
+  '8503 answer %s, lodged %s, %s: %s (review144-5)',
+  (noFurtherStay, locationAtApplication, pathway, expected, pd455) => {
+    const check = get(pathway, 'AU-lodgement-location', {
+      ...directEntry,
+      locationAtApplication,
+      noFurtherStay,
+      locale: 'en',
+    });
+    expect(check.status).toBe(expected);
+    expect(check.pendingDetails?.includes('PD-455') ?? false).toBe(pd455);
+  },
+);
+
+test('an RRV with no grant location keeps PD-455 among its pending details (review144-5)', () => {
+  const check = evaluateAustraliaFull({
+    ...directEntry,
+    pathway: 'AU-RRV',
+    rrv: { status: 'current-pr' },
+    locationAtApplication: 'offshore',
+    locationAtDecision: undefined,
+    noFurtherStay: 'waived-skilled',
+    locale: 'en',
+  }).columns[0].pathways[0].checks.find((c) => c.id === 'AU-RRV-clearance')!;
+  expect(check.status).toBe('UNKNOWN');
+  expect(check.pendingDetails).toContain('PD-455');
 });
 
 test('a dated partner lodgement and a proposed visa lodgement can have different conditions', () => {

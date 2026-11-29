@@ -12,6 +12,7 @@ import {
 import { australiaModule as au } from '../lib/australia-module';
 import { withAustraliaPolicy } from '../lib/australia-fields';
 import { decodeDraft, encodeDraft } from '../lib/share';
+import { draftStorage } from '../lib/storage';
 
 // Capture each rendered control's change handler by its id.
 const fields = new Map<
@@ -592,4 +593,63 @@ test('an 8503 answer without its basis is labelled as such, other "waived" answe
     'Waiver granted, basis unknown',
   );
   expect(t('au.option.waived')).toBe('已获正式豁免');
+});
+
+// review144-5: a share link and a local draft saved before this change. The
+// share encoder (lib/share.ts) is unchanged from origin/main.
+const oldOffshore858 = {
+  version: 1,
+  step: 0,
+  completed: true,
+  simulationDate: '2026-11-23',
+  pathway: 'AU-858',
+  locationAtApplication: 'offshore',
+  noFurtherStay: 'waived',
+} as const satisfies AustraliaDraft;
+const oldShare =
+  'eyJjb3VudHJ5IjoiYXUiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsInBhdGh3YXkiOiJBVS04NTgiLCJsb2NhdGlvbkF0QXBwbGljYXRpb24iOiJvZmZzaG9yZSIsIm5vRnVydGhlclN0YXkiOiJ3YWl2ZWQifX0';
+
+test('an older share of "waived" for an 858 lodged outside Australia is unresolved (review144-5)', () => {
+  expect(encodeDraft(au, oldOffshore858)).toBe(oldShare);
+  const shared = decodeDraft(au, oldShare)!;
+  expect(shared.noFurtherStay).toBe('waived');
+  expect(status(shared, 'AU-858', 'AU-lodgement-location')).toBe('UNKNOWN');
+});
+
+test('an older local draft of "waived" for an 858 lodged outside Australia is unresolved (review144-5)', () => {
+  const storage = new Map<string, string>([
+    ['au-immigration-draft-v1', JSON.stringify(oldOffshore858)],
+  ]);
+  vi.stubGlobal('localStorage', {
+    getItem: (key: string) => storage.get(key) ?? null,
+    setItem: (key: string, json: string) => storage.set(key, json),
+  });
+  try {
+    const local = draftStorage(au).draft!;
+    expect(local.noFurtherStay).toBe('waived');
+    expect(status(local, 'AU-858', 'AU-lodgement-location')).toBe('UNKNOWN');
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
+
+test('the "basis unknown" label appears only in the 8503 questions, not in the police documents question (review144-5)', () => {
+  const unspecified = `<option value="waived">${t('au.option.waived-unspecified')}</option>`;
+  const plain = `<option value="waived">${t('au.option.waived')}</option>`;
+  const partner = form({
+    ...au.createDraft(),
+    pathway: 'AU-PARTNER',
+    step: 5,
+  });
+  expect(partner).toMatch(
+    new RegExp(
+      `id="au-partner-noFurtherStay"[^]*?${unspecified.replace(/[()]/g, '\\$&')}`,
+    ),
+  );
+  const publicInterest = form({ ...au.createDraft(), step: 6 });
+  const police = publicInterest.split(
+    'id="au-publicInterest-policeDocuments"',
+  )[1];
+  expect(police.split('</select>')[0]).toContain(plain);
+  expect(police.split('</select>')[0]).not.toContain(unspecified);
 });
