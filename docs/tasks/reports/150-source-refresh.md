@@ -21,24 +21,24 @@
 
 - **原文**：SRC-600 Migration Amendment (Onshore Application Charge and Other Measures) Regulations 2026（F2026L01607）及 Explanatory Statement；SRC-601 Migration Amendment (Ballots for Second and Third Working Holiday Maker Applications and Other Measures) Regulations 2026（F2026L01609）及 Explanatory Statement。均取自 legislation.gov.au 的 as made 版（2026-11-27 登记，s 2：2026-11-28 生效）。
 - **F2026L01607 的变化**：Sch 1 item 1 在 reg 1.03 加 onshore application charge 定义；items 2–6 把它列为第一期 VAC 的组成部分；item 7 新增 reg 2.12C(10)–(11)：递交时申请人（合并申请时申请人或主申请人）在澳境内、签证类别在表中、第一期含所列分项的，每位申请人另付 $1,500。表 item 4 为 Partner (Residence) (Class BS)，所列分项是 Sch 1 item 1124B(2)(a)(iii)、(v)、(vii)、(ix)、(xi)、(xiii)、(xv)、(xvii)，即全部非太平洋地区护照费率（对照 SRC-200 Compilation 292 卷 1 item 1124B(2)(a) 逐项核对）；太平洋地区护照费率不在表中。Explanatory Statement（Attachment B，Item [7]）写明合并申请的副申请人同样缴付、太平洋地区护照申请人豁免。Part 3 item 18（Sch 13 cl 16901）：适用于 2026-11-28 及以后递交的申请。
-- **影响**：本引擎的 AU-PARTNER 境内合并申请（820/801，费用在 item 1124B）受影响。其余表项（Class BT、BU、BP、DG、TK、UU、TU 的 500／590、VC 的 485）和 Part 2 item 17（Refugee and Humanitarian 基本费 $570 → $580）都不是本引擎计算费用的路径；境外 309/100、186、189、190、191、858、居民返程签证与入籍不在表中。
+- **影响**：本引擎的 AU-PARTNER 境内合并申请（820/801，费用在 item 1124B）受影响。其余表项（Class BT、BU、BP、DG、TK、UU、TU 的 500／590、VC 的 485）和 Part 2 item 17（Class XB 内 Subclass 202 的基本费 $570 → $580；review150-1 更正范围）都不是本引擎计算费用的路径；境外 309/100、186、189、190、191、858、居民返程签证与入籍不在表中。
 - **改动**：
   - 参数 `auCharges.onshoreApplication`（`australia-2026-11.ts`）：`{ amount: 1500, from: '2026-11-28' }`，定位 SRC-600 Sch 1 item 7（reg 2.12C(10) 表 item 4、2.12C(11)）、s 2、Sch 1 item 18（Sch 13 cl 16901）。
   - 引擎 `australia-fees.ts`：配偶路径在递交日（有合并递交日用递交日，否则用模拟日）不早于生效日、不是境外递交时，主申请人非太平洋地区护照的，第一期加 1,500 ×（1 + 成年副申 + 未成年副申）；太平洋地区护照为 0；递交地点未答时总额待定。说明文字写出这笔费用，检查项的来源加上 SRC-600。
   - 政策页（`australia-policy.ts`）"政策变化"加一条 2026-11-28 的记录，中英文案在 `australia-module.ts`（文案不含金额，金额来自参数）；`apps/web/lib/sources.ts` 补 SRC-600、SRC-601 链接；SRC-200 备注注明 Compilation 292 不含这两部修订。
   - 问卷字段没有增改（已有递交地点与太平洋地区护照两题），旧草稿与分享链接的读法不变；澳大利亚游戏只有 191 香港类别一名角色，不受影响。
-- **F2026L01609**：第二、三次 417／462 签证对部长指定人群改为抽签，第二次签证的指定工作 3 个月改 4 个月，废止 COVID-19 条款，2026-11-28 至 2027-02-28 符合旧要件的可按旧规定。本引擎不建模 417／462，也不把它们当作其他路径的前置签证，规则不受影响；只登记来源。
+- **F2026L01609**：第二、三次 417／462 签证对部长指定人群改为抽签，第二次签证的指定工作 3 个月改 4 个月，废止 COVID-19 条款，2026-11-28 至 2027-02-28 符合旧要件的（第一次 462 除外）只延后 Schedule 1 的修订，Schedule 2 对已失效 COVID-19 条款的废止仍自 11-28 适用（review150-1 更正）。本引擎不建模 417／462，也不把它们当作其他路径的前置签证，规则不受影响；只登记来源。
 - **测试**：`packages/engine/test/australia-common.test.ts` › `AUD budget at the research date` › `onshore partner lodgement from 2026-11-28 adds the onshore application charge per applicant`：11-27 递交为 AUD 20,505；11-28 境内递交为 AUD 25,005（含 onshore application charge AUD 4,500）；太平洋地区护照 AUD 16,810；境外 AUD 20,505；递交地点未答为待定；现持 300 签证类别无副申为 AUD 3,455。改代码前该测试失败，改后通过。
 
 ### 1.2 其余官方内容确有变化的来源（都不影响规则）
 
 | SRC | 原文与变化 | 是否影响规则（依据） |
 |---|---|---|
-| SRC-054 | Home Office《Adequate maintenance and accommodation》v13.0（2025-11-11）→ v14.0（2026-11-19），旧附件地址跳到新附件，登记 URL 改为新附件，新快照按版本日命名 `2026-11-19-appendix-fm-adequate-maintenance-and-accommodation-v14.pdf`。逐词比对：适用范围扩到 Appendix Adoption、Appendix Child Relative (Sponsors with Protection)、Appendix Armed Forces（新增 AD、CRP 段落列举）；"minimum income threshold"改"requirement"；福利费率链接改指 2026 to 2027 Benefit and pension rates；删去指向 Part 8 指引的一句；页码后移一页（备注里的定位已改）。金额（£111.30 算例等）、期限与计算方法未变 | 不影响：规则与参数未引用，只在 `sources.ts` 列出（链接已改为新附件） |
-| SRC-340 | BOE Estatuto de los Trabajadores 更新到 2026-11-25：RDL 42/2026（BOE-A-2026-24700）改 art. 34.8 措辞、art. 37（丧假延长、新增 h)、i) 项）、art. 48 | 不影响：逐条定位差异只在 arts. 34、37、48；参数引用的 ET arts. 6–7 未变，RD 126/2026（SMI）快照字节未变 |
+| SRC-054 | Home Office《Adequate maintenance and accommodation》v13.0（2025-11-11）→ v14.0（2026-11-19），旧附件地址跳到新附件，登记 URL 改为新附件，新快照按版本日命名 `2026-11-19-appendix-fm-adequate-maintenance-and-accommodation-v14.pdf`。逐词比对：适用范围扩到 Appendix Adoption、Appendix Child Relative (Sponsors with Protection)、Appendix Armed Forces（新增 AD、CRP 段落列举）；"minimum income threshold"改"requirement"；福利费率链接改指 2026 to 2027 Benefit and pension rates；第 5 页仍保留指向 Part 8 指引的句子及链接（初版误写为删去，review150-1 更正）；v14.0 的版本日 2026-11-19 是 PDF 第 4 页的员工发布日，GOV.UK 发布集合的更新日是 2026-11-25；页码后移一页（备注里的定位已改）。金额（£111.30 算例等）、期限与计算方法未变 | 不影响：规则与参数未引用，只在 `sources.ts` 列出（链接已改为新附件） |
+| SRC-340 | BOE Estatuto de los Trabajadores 更新到 2026-11-25：RDL 42/2026（BOE-A-2026-24700，11-24 签署、11-25 刊登、11-26 生效）改 art. 34.8 措辞、art. 37（丧假延长、新增 h)、i) 项）、art. 48 | 不影响：逐条定位差异只在 arts. 34、37、48；参数引用的 ET arts. 6–7 未变，RD 126/2026（SMI）快照字节未变 |
 | SRC-368 | mitos Β.5 页元数据新增"Τελευταία νομοθετική αλλαγή 27/03/2026"，"Τελευταία ενημέρωση"变为 12/11/2026；页面所列法律依据（ν. 5038/2023 άρθ. 100、ν. 5100/2024 άρθ. 64、ΚΥΑ 214926/2025 ΦΕΚ Β' 6014、通函 9/2024）、条件、费用与文件未变 | 不影响：`greece-2026-11.ts` 引用的要件未变。27/03/2026 指哪部法规没能确定：逐期查了 ΦΕΚ Α' 45–55（2026-03-20 至 04-03）与 Β' 1640–1789（03-24 至 03-31），没有修改 ν. 5038/2023 άρθ. 100 的条文（见 §3） |
 | SRC-455 | 入管厅在线申请 FAQ 新增 Q11–Q13（姓名填写、支付方式不能更改、结算手续费的适格请求书）及收据一节 | 不影响：手续费金额与支付方式说明未变 |
-| SRC-397 | DETE permit 最新公告新增 2026-11-27 一条：2026-12-01 至 2027-01-31 可凭刚过期的 IRP 卡出入境 | 不影响：只在 `sources.ts` 列出 |
+| SRC-397 | DETE permit 最新公告新增 2026-11-27 一条：2026-12-01 至 2027-01-31 刚过期的 IRP 卡可作入境资格证明；按所链 ISD Travel Confirmation Notice，只适用于卡到期前已递交续期的人，须同时出示该通知、过期卡与续期凭证（review150-1 补充） | 不影响：只在 `sources.ts` 列出 |
 | SRC-010 | GOV.UK Content API 文档首页与 reference 的介绍和目录重写，锚点 `#what-you-can-39-t-do-with-this-api` 改为 `#what-you-cannot-do-with-this-api`（备注已改） | 不影响：参考来源；`#rate-limiting` 仍写每客户端 10 请求/秒 |
 | SRC-109 | BAMF Einbürgerung 页的考试评分进度"Tests bis Prüfungsdatum"每周变（11-22 快照 10.09.2026，11-29 为 18.09.2026） | 不影响：规则与参数未引用这一句（5 年要件另以 SRC-101 StAG § 10 为据）。按 `docs/versioning.md` §2 把这一个快照标 `dynamic`，写明理由；没有找到不含进度栏的官方页面 |
 | SRC-125 | 本轮报 `markup-only`（任务 120 已加站点编码，两个快照按 windows-1252 解码后文字一致） | 不需处理 |
@@ -110,3 +110,42 @@
 - `2026-11-29-au-f2026l01607-onshore-application-charge.html`、`2026-11-29-au-f2026l01607-explanatory-statement.html`、`2026-11-29-au-f2026l01609-whm-ballots.html`、`2026-11-29-au-f2026l01609-explanatory-statement.html`。
 - `2026-11-19-appendix-fm-adequate-maintenance-and-accommodation-v14.pdf`。
 - `2026-11-29-` 前缀的其余 22 个：`de-bmas-regelbedarf.html`、`de-bverwg-1c12-10.html`、`de-bverwg-1c21-09.html`、`es-estatuto-trabajadores.html`、`es-hoja51.html`、`es-hoja52.html`、`es-hoja63.html`、`es-justicia-nacionalidad.html`、`es-justicia-residencia.html`、`es-justicia-tasa-aviso.html`、`es-ley31-2022.html`、`govuk-content-api-docs.html`、`govuk-content-api-reference.html`、`gr-mitos-b5-change-of-use.html`、`ie-permit-latest.html`、`immigration-act-1971-section-3c.html`、`jp-isa-online-fees.html`、`my-jpn-art15-1-en.html`、`my-jpn-art15-2-en.html`、`my-jpn-art15a-ms.html`、`my-jpn-art19-en.html`、`my-jpn-faq-citizenship-en.html`。
+
+## 6. 审核修正（review150-1）
+
+### 6.1 做了什么
+
+| PROGRESS | commit | 内容 |
+|---|---|---|
+| 1825 | `Fix: 澳大利亚 onshore application charge 在护照未答时待定，说明估算范围（review150-1）` | 问题 1、问题 2、风险 |
+| 1826 | `Feat: 澳大利亚太平洋地区护照签发国清单进参数并在问卷提示（review150-1）` | 建议 1 的护照部分 |
+| 1827 | `Docs: 更正 SRC-054、340、397、600、601 登记备注，SRC-567 快照单元格只留哈希（review150-1）` | 问题 3、4、5，建议 1 的登记部分，SRC-567 小修 |
+| 1828 | `Docs: 任务 150 报告补审核修正（review150-1）` | 本节 |
+
+- **问题 1**：主申请人是否持合资格太平洋地区护照未答、且递交日不早于 2026-11-28 的境内配偶申请，onshore application charge 不再算出金额：第一期为待确认，说明写"是否加收 onshore application charge 取决于主申请人的护照"；确认不持合资格护照后才写出"第一期含 … AUD 4,500"。
+- **问题 2**：政策页英文改为 "as part of the first instalment"；中文由"第一期申请费另加"改为"第一期申请费都含"；费用说明的中英文同样改成"第一期含／the first instalment … includes"。
+- **风险**：说明在给出金额时写明"按主申请人与所有副申请人同时递交估算；副申请人在生效日后另行申请并合并的，按其本人的申请日与所在地判断"。只加文字，计算不变。
+- **建议 1**：
+  - reg 1.03 的 13 个签发国以 ISO 代码进参数 `auCharges.pacificRegionalCountries`（SRC-200 reg 1.03 "Pacific-regional country" (a)–(m)）。问卷护照题加提示，列出这些国家（按页面语言显示国名），并说明以主申请人（居民返程签证为申请人本人）递交时持有的有效护照为准。
+  - SRC-600 备注补明表项 4 针对 Class BS（801）：820/801 合并递交时费用在 item 1124B，单独递交、落入所列分项的 801 同样适用；零费的 (i)（如 445 持有人申请 801）、820 本身与境外 309/100 不在表中。
+- **问题 3**：SRC-397 登记与报告按 ISD [Travel Confirmation Notice](https://www.irishimmigration.ie/wp-content/uploads/2026/11/Downloadable-Travel-Confirmation-Notice-December-2026-to-January-2027.pdf) 原文补上条件：须在卡到期前已递交续期（回执载明申请日与 OREG 编号）；到期后才递交的不适用；须一并出示通知、过期卡与续期凭证。DETE 页面本身只写"刚过期的卡可作证明"并链接到 ISD。
+- **问题 4**（回快照逐一核对后改）：
+  - SRC-054：v14.0 PDF 第 4 页写明 2026-11-19 向员工发布（版本日）；GOV.UK Content API 的 change history 显示发布集合于 2026-11-25 更新。第 5 页仍有"本指引不适用于 Part 8……refer to Part 8-Maintenance Guidance"的句子，初版"删去"的说法错了，已改。
+  - SRC-340：快照写"Real Decreto-ley 42/2026, de 24 de noviembre"与"publicada el 25/11/2026, en vigor a partir del 26/11/2026"，登记改为 11-24 签署、11-25 刊登、11-26 生效。
+- **问题 5**：SRC-600 的 $570 → $580 写明限于 Class XB 内的 Subclass 202（Explanatory Statement Item [17]）；SRC-601 写明 cl 17201(2) 只让过渡期内的申请不适用 Schedule 1 的修订，Schedule 2 对已失效 COVID-19 条款的废止仍自 2026-11-28 适用。报告 §1.1 同步。
+- **SRC-567 小修**：快照单元格里"官方地址现返回 404……"的说明移出 sha256 括号，括号里只留哈希；这段说明本已写在状态列的 dynamic 理由与登记备注里。
+
+### 6.2 测试
+
+改代码前先写、先失败：
+
+- `packages/engine/test/australia-common.test.ts` › `an unanswered passport question leaves the onshore charge pending (review150-1)`：11-28 境内递交、一名成年与一名未成年副申、护照题留空时为 `UNKNOWN`，有 "First instalment pending"，没有 "onshore application charge AUD 4,500"，有"取决于主申请人的护照"的中英文说明。改前失败（说明里同时出现 AUD 4,500）。
+- 同文件 `the actual combined lodgement date, not the simulation date, decides the onshore charge`：原合并递交日 11-27、模拟日 12-15 为 AUD 20,505；原合并递交日 11-28、模拟日 11-27 为 AUD 25,005，并带估算范围说明。改前失败（缺估算范围说明）。
+- `apps/web/test/australia-questionnaire.test.tsx` › `the Pacific-regional passport hint lists the reg 1.03 countries in %s (review150-1)`（中英文各一）。
+
+### 6.3 验证
+
+- 来源核对（`<scratchpad>/check-sources-150-review1.log`）：`630 unchanged / 36 changed / 309 markup-only / 0 register mismatch / 0 fetch failed / 45 dynamic`。`register mismatch` 为 0（SRC-567 已不再报）；36 条 `changed` 仍全是加拿大（任务 148）与新西兰 SRC-233、234（任务 149），本任务来源没有 `changed`。
+- 完整验收（`<scratchpad>/gate-150-review1.log`）：`VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test && pnpm build` 退出码 0；各包测试 3、67、6540（另 1 项跳过）、1632、1659 项全部通过。
+- 澳大利亚两份 e2e（`<scratchpad>/e2e-150-review1.log`）：`E2E_PORT=4519 npx playwright test tests/australia.spec.ts tests/australia-game.spec.ts --project=desktop --reporter=line`，7 项通过，退出码 0；跑完删除 `apps/e2e/test-results`，端口 4519 已释放。
+- 没有新下载快照；ISD Travel Confirmation Notice 只在备注里引用官方 URL，没有登记为快照。
