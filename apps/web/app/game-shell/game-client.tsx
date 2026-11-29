@@ -5,7 +5,7 @@ import { withCount } from '../../i18n';
 import type { PlaceId, Text } from '@uk-immigration/game/core';
 import { GameIcon, localText, Modal, useGameText } from './game-ui';
 import { OutcomeText } from './life-overlays';
-import type { GameSave } from './session';
+import { visaPlaceOf, type GameSave } from './session';
 import type { Interaction, SceneFeedback } from './scene';
 import type { DayMemory, ChangeSource } from './diary';
 import type { StateChange } from './quarter-summary';
@@ -475,7 +475,10 @@ export function createGameClient<K extends GameKinds>(
       if (overlay.kind === 'plot')
         return t('game.plot').replace('{count}', String(overlay.id + 1));
       if (overlay.kind === 'detail')
-        return t(c.ruleColumns.find((r) => r.id === overlay.id)!.label);
+        return t(
+          c.progressTitle?.(current!, overlay.id) ??
+            c.ruleColumns.find((r) => r.id === overlay.id)!.label,
+        );
       if (overlay.kind === 'destinations') return t('game.destinations');
       if (overlay.kind === 'collection') return t('game.collection');
       if (overlay.kind === 'dialogue')
@@ -748,7 +751,7 @@ export function createGameClient<K extends GameKinds>(
                     onVisa={() => {
                       setSummary(undefined);
                       setMorning(false);
-                      walkTo(c.visaPlace?.(summary.after) ?? 'visa');
+                      walkTo(visaPlaceOf(c, summary.after) ?? 'visa');
                     }}
                     onVisit={() => {
                       setSummary(undefined);
@@ -767,7 +770,7 @@ export function createGameClient<K extends GameKinds>(
                     onContinue={() => setMorning(false)}
                     onVisit={() => {
                       setMorning(false);
-                      walkTo(c.visaPlace?.(current) ?? 'visa');
+                      walkTo(visaPlaceOf(c, current) ?? 'visa');
                     }}
                   />
                 </Modal>
@@ -829,15 +832,18 @@ export function createGameClient<K extends GameKinds>(
                                 )
                               : t('game.fastVisaWarningNone')}
                         </p>
-                        {c.visaPlace?.(current) !== null && (
+                        {visaPlaceOf(c, current) !== null && (
                           <button
                             className={styles.secondary}
                             onClick={() => {
                               setConfirmation(undefined);
-                              walkTo(c.visaPlace?.(current) ?? 'visa');
+                              walkTo(visaPlaceOf(c, current) ?? 'visa');
                             }}
                           >
-                            {t('game.visaVisit')}
+                            {t(
+                              c.visaVisitLabels?.[visaPlaceOf(c, current)!] ??
+                                'game.visaVisit',
+                            )}
                           </button>
                         )}
                       </>

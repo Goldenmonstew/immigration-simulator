@@ -196,6 +196,10 @@ describe('11.2 optional household spending', () => {
       expect(state.timeline).toEqual(without.timeline);
       state = clear(state);
     }
+    // With the rent covered, the let rolls on without a move back.
+    expect(state.log.some((entry) => entry.id === 'brighter-home-return')).toBe(
+      false,
+    );
     state.day.place = 'home';
     const money = state.stats.money;
     const exited = doActivity(state, 'leave-brighter-home');
@@ -213,8 +217,8 @@ describe('11.2 optional household spending', () => {
     expect(
       returned.log.find((entry) => entry.id === 'brighter-home-return')?.text,
     ).toEqual({
-      zhCN: '短租住处到期，你搬回原住处，押金回到账户，额外房租停止。',
-      en: 'The short let ends. You move back to the original place, recover the deposit and stop paying the extra rent.',
+      zhCN: '账户余额不够在留足生活储备的同时再付下一季房租，你退掉短租住处搬回原住处，押金回到账户，额外房租停止。',
+      en: 'The balance cannot pay next quarter’s rent and still keep the household reserve, so you give up the short let and move back to the original place. The deposit comes back and the extra rent stops.',
     });
     expect(returned.timeline.absences).toEqual(tight.timeline.absences);
   });

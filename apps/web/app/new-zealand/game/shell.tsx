@@ -30,6 +30,7 @@ import {
 } from '../../../lib/new-zealand-module';
 import { encodeDraft } from '../../../lib/share';
 import { countryPath } from '../../../lib/site-countries';
+import { lapsedBy } from '../../game-shell/session';
 import { createGameShell } from '../../game-shell/shell';
 import type { GameCountry } from '../../game-shell/types';
 import styles from '../../uk/game/game.module.css';
@@ -182,6 +183,7 @@ export const nzCountry: GameCountry<NzKinds> = {
       months: nzGame.visaMonthsLeft(state),
       renewed: false,
       ...(end >= state.day.date && { validTo: end }),
+      expired: lapsedBy(state, end),
     };
   },
   furnishingNames: nzGame.nzFurnishingNames,

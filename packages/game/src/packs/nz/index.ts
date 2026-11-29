@@ -46,6 +46,7 @@ export const nzGameContent: GameContentPack<
   festivals: nzFestivals,
   notices: nzNotices,
   fishingSpot: { zhCN: '海湾码头', en: 'the harbour wharf' },
+  harvestSpot: { zhCN: '社区菜园', en: 'the community garden' },
   achievements: hooks.nzAchievements,
   balance: b,
   rules: nzRules,

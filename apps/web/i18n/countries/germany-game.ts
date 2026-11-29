@@ -24,6 +24,7 @@ export const deGameZh = {
   'de.game.chooseCharacter': '谁将搬进林登岸？',
   'de.game.visa': '居留许可剩余 {count} 个月',
   'de.game.visaPending': '蓝卡延期审理中',
+  'de.game.visaExpired': '居留许可已过期',
   'de.game.visaUrgent': '居留许可即将到期',
   'de.game.visaReminderTitle': '新一季，看看居留许可',
   'de.game.visaReminder':
@@ -72,6 +73,7 @@ export const deGameEn: Record<keyof typeof deGameZh, string> = {
   'de.game.chooseCharacter': 'Who is moving to Lindenufer?',
   'de.game.visa': 'Residence permit: {count} month{count:s} left',
   'de.game.visaPending': 'Blue Card: extension pending',
+  'de.game.visaExpired': 'Residence permit expired',
   'de.game.visaUrgent': 'Residence permit ending soon',
   'de.game.visaReminderTitle': 'A new quarter: check your residence permit',
   'de.game.visaReminder':

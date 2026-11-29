@@ -22,6 +22,7 @@ import {
 } from '../../../lib/ireland-module';
 import { encodeDraft } from '../../../lib/share';
 import { countryPath } from '../../../lib/site-countries';
+import { offeredOnArrival } from '../../game-shell/session';
 import { createGameShell } from '../../game-shell/shell';
 import type { GameCountry } from '../../game-shell/types';
 import styles from '../../uk/game/game.module.css';
@@ -228,6 +229,12 @@ export const ieCountry: GameCountry<IeKinds> = {
     );
   },
   visaNotice: renewalNotice,
+  // A button only when the office, reached now, takes the renewal or the
+  // Stamp 4 upgrade the reminder names (review133-2).
+  visaPlace: (state) =>
+    offeredOnArrival(ieGame, state, 'visa', ['extend', 'settle'])
+      ? 'visa'
+      : null,
   placeNote(state, place) {
     if (place !== 'visa') return undefined;
     const { irpExpiresOn: expiry, renewalPending } =

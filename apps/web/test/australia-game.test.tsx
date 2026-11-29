@@ -262,12 +262,15 @@ test('leaving on a festival after the visa has ended links the lapse on that day
     'footy-final',
   ]);
   const hud = render(<auShell.StatusBar state={state} />);
-  expect(hud).toContain(withCount(t('au.game.visa', 'zh-CN'), 'count', 0));
+  // The visa ended earlier in the quarter: expired, not "0 months left".
+  expect(hud).toContain(t('au.game.visaExpired', 'zh-CN'));
+  expect(hud).not.toContain(withCount(t('au.game.visa', 'zh-CN'), 'count', 0));
   // No visa runs on: the fast-forward warning says the game ends this quarter.
   expect(auCountry.visaStatus(state)).toEqual({
     months: 0,
     renewed: false,
     validTo: '2029-07-14',
+    expired: true,
   });
   expect(auCountry.visaNotice?.(state)?.zhCN).toContain(
     '签证到期所在的季度结束时，本局结束',

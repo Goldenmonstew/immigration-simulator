@@ -21,6 +21,7 @@ export const jpGameZh = {
     '在横滨一角的港坂町安顿下来。上班、学日语、逛祭典，把四季过成自己的故事。',
   'jp.game.chooseCharacter': '谁将搬进港坂？',
   'jp.game.visa': '在留期限剩余 {count} 个月',
+  'jp.game.visaExpired': '在留期限已过',
   'jp.game.visaUrgent': '在留期限即将到期',
   'jp.game.visaReminderTitle': '新一季，看看在留期限',
   'jp.game.visaReminder':
@@ -65,6 +66,7 @@ export const jpGameEn: Record<keyof typeof jpGameZh, string> = {
     'Settle into Minatozaka, a corner of Yokohama. Work, learn Japanese, join the festivals and make the seasons your own.',
   'jp.game.chooseCharacter': 'Who is moving to Minatozaka?',
   'jp.game.visa': 'Period of stay: {count} month{count:s} left',
+  'jp.game.visaExpired': 'Period of stay expired',
   'jp.game.visaUrgent': 'Period of stay ending soon',
   'jp.game.visaReminderTitle': 'A new quarter: check your period of stay',
   'jp.game.visaReminder':

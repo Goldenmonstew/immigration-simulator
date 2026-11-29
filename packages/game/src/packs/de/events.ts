@@ -174,17 +174,20 @@ export const deEvents: DeEvent[] = [
     id: 'de-silvester',
     channel: 'morning',
     season: 1,
-    title: t('新年夜的烟花', 'New Year’s Eve fireworks'),
+    title: t('跨年烟花的通知', 'A notice about New Year’s fireworks'),
     text: t(
-      '午夜一过，整个街区都在放烟花，运河上的天空一片通红。第二天一早，人行道上全是纸屑。',
-      'After midnight the whole Kiez sets off fireworks and the sky over the canal glows red. Next morning the pavements are covered in paper.',
+      '楼道里贴出通知：新年夜午夜一过，整个街区都会放烟花，运河上的天空会一片通红。第二天一早，人行道上全是纸屑。',
+      'A notice goes up in the stairwell: after midnight on New Year’s Eve the whole Kiez sets off fireworks and the sky over the canal glows red. Next morning the pavements are covered in paper.',
     ),
     weight: 3,
     once: true,
     choices: [
       {
         id: 'sweep',
-        label: t('拿扫帚帮楼前扫干净', 'Sweep the front of the building'),
+        label: t(
+          '答应到时拿扫帚帮楼前扫干净',
+          'Offer to sweep the front of the building',
+        ),
         effects: [
           { type: 'stat', key: 'mood', delta: 3 },
           { type: 'friendship', npc: 'gisela', delta: 10 },
@@ -192,7 +195,10 @@ export const deEvents: DeEvent[] = [
       },
       {
         id: 'sleep',
-        label: t('睡到中午', 'Sleep until noon'),
+        label: t(
+          '先补个觉，跨年那晚好熬夜',
+          'Bank some sleep for the late night',
+        ),
         effects: [{ type: 'stat', key: 'health', delta: 3 }],
       },
     ],
