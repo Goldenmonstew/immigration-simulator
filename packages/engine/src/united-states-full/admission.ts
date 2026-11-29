@@ -838,6 +838,66 @@ function entrySuspensionCheck(request: UsFullRequest) {
   );
 }
 
+// INA 212(e): a former J-1 or J-2 exchange visitor subject to the two-year
+// home residence requirement cannot apply for an immigrant visa or adjust
+// status under INA 245 until it is met or waived. NVC submission is not the
+// visa application, so a consular case is assessed at approval only
+// (SRC-311 8 U.S.C. 1182(e), 8 CFR 212.7(c); SRC-309 8 CFR 245.1(c)(2);
+// SRC-650 22 CFR 40.202, 9 FAM 302.13-2).
+function homeResidenceCheck(request: UsFullRequest, consular: boolean) {
+  const check = checksFor(request);
+  const a = request.admission;
+  const status = a?.homeResidence;
+  const { years } = v.homeResidence.value;
+  const answer: Answer =
+    a?.exchangeVisitor === false
+      ? true
+      : a?.exchangeVisitor !== true
+        ? undefined
+        : status === 'unmet'
+          ? false
+          : status === 'not-subject' ||
+              status === 'fulfilled' ||
+              status === 'waived'
+            ? true
+            : undefined;
+  const detail: [string, string] =
+    a?.exchangeVisitor === false
+      ? [
+          '未曾持 J-1 或 J-2 交流访问者身份，不涉及两年本国居住要求。',
+          'You have not held J-1 or J-2 exchange visitor status, so the two-year home residence requirement does not apply.',
+        ]
+      : answer === true
+        ? status === 'not-subject'
+          ? [
+              '曾持 J 类身份但不受 INA 212(e) 约束。是否受约束以国务院的认定为准。',
+              'You held J status but are not subject to INA 212(e). The Department of State decides whether the requirement applies.',
+            ]
+          : [
+              `已在国籍国或最后居住国累计居住并实际在场满 ${years} 年，或已获豁免。`,
+              `You have resided and been physically present in your country of nationality or last residence for an aggregate of ${years} years, or the requirement has been waived.`,
+            ]
+        : answer === false
+          ? [
+              `受 INA 212(e) 约束的 J-1 交流访问者及其 J-2 家属，在离美后于国籍国或最后居住国累计居住并实际在场满 ${years} 年、或获得豁免之前，${consular ? '不能取得移民签证；可以照常向 NVC 递件' : '不能按 INA 245 调整身份'}。豁免途径：联邦机构请求、美国公民或永久居民配偶或子女的特殊困难、回国会受迫害、本国政府无异议声明（研究生医学培训者除外）；州卫生部门请求的豁免须履行 INA 214(l) 的服务条件。难民与庇护者按 INA 209 调整不受此限。`,
+              `A J-1 exchange visitor subject to INA 212(e), and a J-2 spouse or child, ${consular ? 'cannot get an immigrant visa' : 'cannot adjust status under INA 245'} until they have resided and been physically present in their country of nationality or last residence for an aggregate of ${years} years after leaving the United States, or the requirement is waived.${consular ? ' You can still submit to NVC.' : ''} Waivers: a request from an interested U.S. government agency, exceptional hardship to a U.S. citizen or permanent resident spouse or child, persecution on return, or a no-objection statement from the home government (not for graduate medical training). A waiver requested by a state health department requires the INA 214(l) service conditions. Refugee and asylee adjustment under INA 209 is exempt.`,
+            ]
+          : [
+              '请确认是否曾持 J-1 或 J-2 身份、是否受 INA 212(e) 约束，以及是否已满足或获豁免。',
+              'Confirm whether you have held J-1 or J-2 status, whether INA 212(e) applies to you, and whether it has been met or waived.',
+            ];
+  return check(
+    'HOME-RESIDENCE-212E',
+    'J 类交流访问者两年本国居住要求（INA 212(e)）',
+    'Two-year home residence requirement for exchange visitors (INA 212(e))',
+    answer,
+    s.homeResidence,
+    undefined,
+    detail,
+    consular ? 'NOT_APPLICABLE' : undefined,
+  );
+}
+
 export function adjustmentChecks(
   request: UsFullRequest,
   category: AdjustmentCategory,
@@ -1116,6 +1176,7 @@ export function adjustmentChecks(
             civilDocuments === 'nonavailability-explained' ? 'MET' : undefined,
           ),
           entrySuspensionCheck(request),
+          homeResidenceCheck(request, true),
         ]
       : a?.process === 'adjustment'
         ? [
@@ -1132,6 +1193,7 @@ export function adjustmentChecks(
               ],
               transfer ? checkStatus(originalBars) : undefined,
             ),
+            homeResidenceCheck(request, false),
             check(
               'C35-DISCRETION',
               '境内调整身份裁量',

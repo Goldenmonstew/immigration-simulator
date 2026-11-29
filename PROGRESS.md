@@ -1634,3 +1634,4 @@
 | 1926 | 任务 156（Fable）：英国首页的视觉基线换成 CI 基线工作流在本分支上生成的新图（标题带国名；其余四张基线逐字节未变）。 | apps/e2e/tests/__screenshots__/site.spec.ts/home.png |
 | 2120 | 任务 155：登记美国 INA § 212(e) 两年本国居住要求的国务院法规与 FAM（SRC-650：22 CFR 40.202、41.63，9 FAM 302.13），并列出已在其他 SRC 存档的 8 CFR 212.7(c)、245.1(c)(2)、209.2(b) 与 7 USCIS-PM L.2 定位 | `docs/SOURCES.md`、`apps/web/lib/sources.ts` |
 | 2121 | 任务 155：美国参数加 INA § 212(e) 两年本国居住要求（`homeResidence`，`years: 2`），来源为 8 U.S.C. 1182(e)、8 CFR 212.7(c)、245.1(c)(2)、22 CFR 40.202、41.63、9 FAM 302.13-2 与 8 CFR 209.2(b) | `packages/policy-data/src/parameters/united-states-2026-11.ts` |
+| 2122 | 任务 155：美国引擎加 `US-HOME-RESIDENCE-212E`（INA § 212(e)）：境内调整身份（INA 245）与领馆移民签证都检查；未曾持 J 类身份、不受约束、已满足或已获豁免为满足，受约束且未满足为不满足（领馆案只影响签证核准，NVC 递件照常），未答或"不确定"为 `UNKNOWN`；难民与庇护者按 INA 209 调整不检查 | `packages/engine/src/united-states-full/admission.ts`、`packages/engine/src/united-states-full/types.ts`、`packages/engine/test/united-states-full.test.ts` |

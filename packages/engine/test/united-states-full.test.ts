@@ -161,6 +161,8 @@ const admission: UsAdmissionAnswers = {
   process: 'adjustment',
   // Read only for a consular immigrant visa (Proclamation 10998).
   entrySuspensionCovered: false,
+  // Former J-1 or J-2 exchange visitors are asked about INA 212(e).
+  exchangeVisitor: false,
   qualifyingBasis: 'cleared',
   petitionStatus: 'approved',
   visaAtFiling: 'available',
@@ -9016,5 +9018,94 @@ describe('task 147 Proclamation 10998 entry suspension', () => {
       '本次也不使用巴勒斯坦权力机构签发或背书的旅行证件赴美',
     );
     expect(zh.explanation).not.toContain('未持');
+  });
+});
+
+// INA 212(e): a J-1 or J-2 exchange visitor subject to the two-year home
+// residence requirement cannot get an immigrant visa or adjust status under
+// INA 245 until it is met or waived (SRC-311 8 U.S.C. 1182(e), 8 CFR
+// 212.7(c)(4); SRC-309 8 CFR 245.1(c)(2); SRC-650 22 CFR 40.202, 9 FAM
+// 302.13-2). Refugee and asylee adjustment under INA 209 is exempt (SRC-314).
+describe('task 155 INA 212(e) two-year home residence requirement', () => {
+  const homeCheck = (request: UsFullRequest) =>
+    path(request).checks.find(
+      (item) => item.id === 'US-HOME-RESIDENCE-212E',
+    );
+  const exchange = (
+    request: UsFullRequest,
+    homeResidence?: UsAdmissionAnswers['homeResidence'],
+  ): UsFullRequest => ({
+    ...request,
+    admission: {
+      ...request.admission,
+      exchangeVisitor: true,
+      homeResidence,
+    },
+  });
+
+  test('the requirement is two years', () => {
+    expect(unitedStatesFull2026_11.values.homeResidence.value.years).toBe(2);
+  });
+
+  test('someone who never held J status meets it', () => {
+    expect(homeCheck(f)).toMatchObject({ status: 'MET' });
+    expect(homeCheck(authorizedConsular)).toMatchObject({ status: 'MET' });
+  });
+
+  test('a subject exchange visitor without compliance or a waiver cannot adjust status', () => {
+    const request = exchange(f, 'unmet');
+    const check = homeCheck(request)!;
+    expect(check.status).toBe('NOT_MET');
+    expect(check.filingStatus).toBeUndefined();
+    expect(check.sources.map((s) => s.locator)).toEqual(
+      expect.arrayContaining(['8 CFR 245.1(c)(2)', '8 U.S.C. § 1182(e)']),
+    );
+    expect(check.explanation).toContain('2 years');
+    expect(path(request).status).toBe('NOT_MET');
+  });
+
+  test('a subject exchange visitor can still submit to NVC but cannot get the immigrant visa', () => {
+    const request = exchange(authorizedConsular, 'unmet');
+    expect(homeCheck(request)).toMatchObject({
+      status: 'NOT_MET',
+      filingStatus: 'NOT_APPLICABLE',
+    });
+    expect(homeCheck(request)!.sources.map((s) => s.srcId)).toContain(
+      'SRC-650',
+    );
+    expect(path(request)).toMatchObject({
+      status: 'MET',
+      approvalStatus: 'NOT_MET',
+    });
+  });
+
+  test.each(['not-subject', 'fulfilled', 'waived'] as const)(
+    '%s meets it',
+    (homeResidence) => {
+      expect(homeCheck(exchange(f, homeResidence))!.status).toBe('MET');
+      expect(
+        homeCheck(exchange(authorizedConsular, homeResidence))!.status,
+      ).toBe('MET');
+    },
+  );
+
+  test('an unanswered or uncertain answer is to be confirmed, as in earlier drafts', () => {
+    const blank: UsFullRequest = {
+      ...f,
+      admission: { ...f.admission, exchangeVisitor: undefined },
+    };
+    expect(homeCheck(blank)!.status).toBe('UNKNOWN');
+    expect(path(blank).status).toBe('UNKNOWN');
+    expect(homeCheck(exchange(f))!.status).toBe('UNKNOWN');
+    expect(homeCheck(exchange(authorizedConsular, 'unsure'))!.status).toBe(
+      'UNKNOWN',
+    );
+  });
+
+  test('employment and Gold Card cases are checked; refugee and asylee adjustment is not', () => {
+    expect(homeCheck(exchange(e, 'unmet'))!.status).toBe('NOT_MET');
+    expect(homeCheck(exchange(gold, 'unmet'))!.status).toBe('NOT_MET');
+    expect(homeCheck(exchange(p7, 'unmet'))!.status).toBe('NOT_MET');
+    expect(homeCheck(exchange(h, 'unmet'))).toBeUndefined();
   });
 });
