@@ -432,6 +432,16 @@ export const spainFull2026_11 = {
         },
       ],
     },
+    temporaryProtectionPeriod: {
+      value: { from: '2022-03-04', until: '2028-03-04' },
+      sources: [
+        {
+          srcId: 'SRC-542',
+          locator:
+            'Decisión 2022/382 art. 4 (p6), DO L 71 de 4.3.2022; Decisión 2026/1912 art. 1 (p4)',
+        },
+      ],
+    },
     feeScheduleFrom: {
       value: '2025-06-16',
       sources: [{ srcId: 'SRC-325', locator: 'DF 4' }],
