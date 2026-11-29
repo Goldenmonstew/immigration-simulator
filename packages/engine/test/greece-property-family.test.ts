@@ -1111,6 +1111,57 @@ describe('Β.5 earlier-threshold first filing (review143-4)', () => {
   );
 });
 
+// Task 159: annex rows 8–9 of Circular 1/2026 (p. 25) and the property count of a
+// transitional investment. Fixture: deposit 10% on 2024-08-31, short let, simulation 2026-11-23.
+describe('Β.5 transition property count (task 159)', () => {
+  const zones = {
+    high: { legacyZone: 'legacy-high', qualifyingValueEur: 500000 },
+    other: { legacyZone: 'legacy-other', qualifyingValueEur: 500000 },
+    unanswered: { legacyZone: undefined, qualifyingValueEur: 500000 },
+  } as const;
+  const counts = { missing: undefined, zero: 0, one: 1, two: 2 } as const;
+  const paths = {
+    // Same property by 2025-02-28, another property by 2025-04-30, or too late.
+    same: { replacementProperty: false, closingDate: '2025-02-28' },
+    replacement: { replacementProperty: true, closingDate: '2025-04-30' },
+    late: { replacementProperty: true, closingDate: '2025-05-01' },
+  } as const;
+  const base: Partial<Investor> = {
+    regime: 'transition',
+    originalConditionsStillMet: true,
+    depositPercent: 10,
+    depositDate: '2024-08-31',
+    use: 'short-let-or-short-sublet',
+  };
+  type Z = keyof typeof zones;
+  type C = keyof typeof counts;
+  type P = keyof typeof paths;
+  // [zone, count, path, GV-10, GV-04, GV-10 lists PD-445]
+  const table: [Z, C, P, string, string, boolean][] = [];
+  for (const z of Object.keys(zones) as Z[])
+    for (const c of Object.keys(counts) as C[])
+      for (const path of Object.keys(paths) as P[]) {
+        const status =
+          path === 'late' ? 'NOT_MET' : z === 'unanswered' ? 'UNKNOWN' : 'MET';
+        table.push([z, c, path, status, status, false]);
+      }
+  test.each(table)(
+    'zone %s, count %s, path %s: GV-10 %s, GV-04 %s, PD-445 %s',
+    (z, c, path, gv10, gv04, pd) => {
+      const a = {
+        ...base,
+        ...zones[z],
+        ...paths[path],
+        propertyCount: counts[c],
+      };
+      const ten = gv('GV-10', a);
+      expect(ten.status).toBe(gv10);
+      expect((ten.pendingDetails ?? []).includes('PD-445')).toBe(pd);
+      expect(gv('GV-04', a).status).toBe(gv04);
+    },
+  );
+});
+
 describe('Ο.3 and Μ.3 Greek citizen family', () => {
   test.each(['initial', 'renewal', 'permanent'] as const)(
     'Ο.3 and Μ.3 accept documented child incapacity and consular civil partnerships at %s',
