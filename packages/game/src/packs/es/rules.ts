@@ -361,8 +361,8 @@ function settleLeaseEnd(state: EsState) {
   );
   if (lease) {
     lease.text = {
-      zhCN: '带阳台的公寓短租到期，你搬回原来的住处，押金回到账户，额外房租停止。住址变了，记得更新 padrón。',
-      en: 'The lease on the flat with a balcony ends. You move back to your old place, recover the deposit and stop paying the extra rent. A new address means updating the padrón.',
+      zhCN: '账户余额不够在留足生活储备的同时再付下一季房租，你退掉带阳台的公寓，搬回原来的住处，押金回到账户，额外房租停止。住址变了，记得更新 padrón。',
+      en: 'The balance cannot pay next quarter’s rent and still keep the household reserve, so you give up the flat with a balcony and move back to your old place. The deposit comes back and the extra rent stops. A new address means updating the padrón.',
     };
     if (!state.flags.includes('lease-ended')) state.flags.push('lease-ended');
   }

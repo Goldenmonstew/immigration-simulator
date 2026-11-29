@@ -782,8 +782,8 @@ export function createGame<
       next.flags = next.flags.filter((flag) => flag !== 'brighter-home');
       applyEffects(next, [{ type: 'money', delta: b.housingDeposit }]);
       recordLife(next, 'brighter-home-return', {
-        zhCN: '短租住处到期，你搬回原住处，押金回到账户，额外房租停止。',
-        en: 'The short let ends. You move back to the original place, recover the deposit and stop paying the extra rent.',
+        zhCN: '账户余额不够在留足生活储备的同时再付下一季房租，你退掉短租住处搬回原住处，押金回到账户，额外房租停止。',
+        en: 'The balance cannot pay next quarter’s rent and still keep the household reserve, so you give up the short let and move back to the original place. The deposit comes back and the extra rent stops.',
       });
     }
     const brighter = next.flags.includes('brighter-home');

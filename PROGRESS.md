@@ -1381,3 +1381,4 @@
 | 1533 | 任务 115 合入 main 后补爱尔兰游戏季度小结的已过期显示测试（两国共用的 `VisaStatus.expired` 合并核对） | `apps/web/test/ireland-game.test.tsx` |
 | 1534 | 任务 115 报告补合入 main（爱尔兰游戏） | `docs/tasks/reports/115-my-game.md` |
 | 1600 | 任务 133 第 1 项：共用外壳加 `progressTitle`，希腊进度详情弹窗按角色实际评估的路径命名（蓝卡「欧盟长期居民 Μ.1」、配偶「希腊公民家属 Ο.3 / Μ.3」），补两角色标题断言 | `apps/web/app/game-shell/`、`apps/web/app/greece/game/shell.tsx`、`apps/web/test/greece-game.test.tsx` |
+| 1601 | 任务 133 第 2 项：季末因余额不足以在保留生活储备的同时付下一季房租而自动退租时，共用日记（及西班牙改写的本地文案）写明余额不足、退掉短租、押金退回；补断言余额充足时短租按季续租不写退租日记 | `packages/game/src/game.ts`、`packages/game/src/packs/es/rules.ts`、两处测试 |

@@ -266,6 +266,8 @@ test('a lease the balance cannot carry ends with a move to register', () => {
   const lease = next.log.find(({ id }) => id === 'brighter-home-return')!;
   expect(lease.text.zhCN).toContain('带阳台的公寓');
   expect(lease.text.en).toContain('flat with a balcony');
+  expect(lease.text.zhCN).toContain('账户余额不够');
+  expect(lease.text.en).toContain('balance cannot pay');
   // Updating the padrón next quarter restores the address evidence.
   const ward = visit(next, 'ward', 510);
   const updated = es.doActivity(ward, 'padron');
