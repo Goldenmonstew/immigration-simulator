@@ -15,6 +15,7 @@ import {
   createDraft,
   runPrincipalSimulation,
   runSimulation,
+  type Draft,
 } from '../lib/questionnaire';
 import { loadScenario, readScenarios, saveScenario } from './uk-scenarios';
 import { applyWhatIf, initialWhatIf } from '../lib/uk-whatif';
@@ -82,6 +83,17 @@ function familyDraft() {
   return {
     ...createDraft(),
     ...structuredClone(fixture.request),
+    screening: {
+      criminality: 'no',
+      breach: 'no',
+      debt: 'no',
+    } as Draft['screening'],
+    principalScreening: {
+      criminality: 'no',
+      breach: 'no',
+      debt: 'no',
+    } as Draft['screening'],
+    principalCompleted: true,
     completed: true,
   };
 }

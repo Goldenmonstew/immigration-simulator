@@ -1,6 +1,7 @@
 import {
   asylumSupportRepaymentNames,
   resettlementSchemeNames,
+  routeNames,
   sustainedActivityNames,
 } from '@uk-immigration/policy-data';
 import type { DraftReadMode } from './country-module';
@@ -10,26 +11,33 @@ import {
   screeningKeys,
   shortCircuitKeys,
   steps,
+  validDate,
 } from './questionnaire';
+
+const stoppedEarly = (screening: Draft['screening']) =>
+  shortCircuitKeys.some((key) => screening[key] === 'yes');
 
 // The questionnaire finishes at a "yes" to a short-circuit question;
 // otherwise every screening question was answered. A blank is not a "no".
 function screeningAnswered(screening: Draft['screening']) {
   return (
-    shortCircuitKeys.some((key) => screening[key] === 'yes') ||
+    stoppedEarly(screening) ||
     screeningKeys.every((key) => screening[key] !== '')
   );
 }
 
-// The step to correct in a finished draft with an unanswered screening
-// question: the applicant's, then the principal's (reopened from step 9).
-function unansweredScreeningStep(draft: Draft) {
+// The step to correct in a finished draft: the applicant's screening, then
+// the principal (step 9), whose details a dependant must have completed
+// unless their screening stopped the questionnaire.
+function unansweredStep(draft: Draft) {
   if (!screeningAnswered(draft.screening)) return 1;
+  if (stoppedEarly(draft.screening) || !needsPrincipal(draft)) return;
+  const screening = draft.principalScreening;
   if (
-    !shortCircuitKeys.some((key) => draft.screening[key] === 'yes') &&
-    needsPrincipal(draft) &&
-    draft.principalScreening &&
-    !screeningAnswered(draft.principalScreening)
+    !draft.principal ||
+    !screening ||
+    !screeningAnswered(screening) ||
+    (draft.principalCompleted !== true && !stoppedEarly(screening))
   )
     return 9;
 }
@@ -48,7 +56,7 @@ export function decodeUkDraft(
     draft.step < 0 ||
     draft.step >= steps.length ||
     typeof draft.completed !== 'boolean' ||
-    typeof draft.simulationDate !== 'string' ||
+    !dateField(draft.simulationDate) ||
     !screeningKeys.every((key) =>
       ['', 'yes', 'no'].includes(draft.screening?.[key]),
     ) ||
@@ -69,16 +77,80 @@ export function decodeUkDraft(
         !draft.principalScreening))
   )
     return undefined;
-  const step = draft.completed ? unansweredScreeningStep(draft) : undefined;
+  const step = draft.completed ? unansweredStep(draft) : undefined;
   if (step === undefined) return draft;
-  return mode === 'show-correction'
-    ? { ...draft, completed: false, step, principalStep: undefined }
-    : undefined;
+  if (mode !== 'show-correction') return undefined;
+  return {
+    ...draft,
+    completed: false,
+    step,
+    principalStep: undefined,
+    ...(step === 9 && { principalCompleted: false }),
+  };
 }
+
+type Row = Record<string, unknown>;
+// Date inputs hold a full date or nothing yet.
+const dateField = (value: unknown) =>
+  value === '' || (typeof value === 'string' && validDate(value));
+const optional = (value: unknown, check: (value: unknown) => boolean) =>
+  value === undefined || check(value);
+const amount = (value: unknown) =>
+  typeof value === 'number' && Number.isFinite(value);
+const oneOf = (values: readonly string[]) => (value: unknown) =>
+  values.includes(value as string);
+const route = oneOf(Object.keys(routeNames));
+
+// The type of every field in each list row, as the questionnaire writes it.
+const rowChecks: Record<string, (row: Row) => boolean> = {
+  episodes: (row) =>
+    route(row.route) &&
+    oneOf(['MAIN', 'DEPENDANT'])(row.role) &&
+    dateField(row.validFrom) &&
+    dateField(row.validTo) &&
+    optional(row.socCode, (v) => typeof v === 'string') &&
+    optional(row.salary, amount),
+  absences: (row) => dateField(row.from) && dateField(row.to),
+  incomeYears: (row) =>
+    typeof row.taxYear === 'string' &&
+    optional(row.earnings, amount) &&
+    optional(row.partnerEarnings, amount),
+  benefits: (row) =>
+    typeof row.benefitType === 'string' &&
+    dateField(row.from) &&
+    optional(row.to, dateField),
+  relationships: (row) =>
+    oneOf(['PARTNER', 'PARENT', 'CHILD'])(row.type) &&
+    oneOf(['BRITISH_CITIZEN', 'SETTLED', 'OTHER'])(row.otherPartyStatus),
+  criminalRecord: (row) => dateField(row.date),
+  immigrationBreaches: (row) =>
+    oneOf([
+      'OVERSTAYING',
+      'CONDITION_BREACH',
+      'DECEPTION',
+      'FRUSTRATING_CONTROLS',
+      'ILLEGAL_ENTRY',
+    ])(row.type) && dateField(row.date),
+};
 
 function validTimeline(value: unknown): boolean {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
   const timeline = value as Record<string, unknown>;
+  if (
+    !dateField(timeline.dateOfBirth) ||
+    Object.entries(rowChecks).some(
+      ([key, check]) =>
+        !Array.isArray(timeline[key]) ||
+        !timeline[key].every(
+          (row: unknown) =>
+            !!row && typeof row === 'object' && check(row as Row),
+        ),
+    ) ||
+    (timeline.settled !== undefined &&
+      (!dateField((timeline.settled as Row)?.date) ||
+        !route((timeline.settled as Row)?.route)))
+  )
+    return false;
   const settled = timeline.settled as Record<string, unknown> | undefined;
   const exception = timeline.englishFifteenYearException as
     Record<string, unknown> | undefined;

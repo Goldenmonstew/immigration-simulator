@@ -1,7 +1,9 @@
 import {
   evaluate,
   hasSettledSkilledWorkerPartner,
+  onProtection,
 } from '@uk-immigration/engine';
+import { ROUTE_GROUPS } from '@uk-immigration/policy-data';
 import type {
   IncomeYear,
   ImmigrationEpisode,
@@ -301,20 +303,148 @@ export function visibleIncomeYears(draft: Draft): IncomeYear[] {
   );
 }
 
-// Income rows outside the tax years before the simulation date are hidden
-// from the questionnaire and the engine, so shared links leave them out too.
+// Keep only the given answers that are present.
+function answered<T extends object>(values: T): Partial<T> {
+  return Object.fromEntries(
+    Object.entries(values).filter(([, value]) => value !== undefined),
+  ) as Partial<T>;
+}
+
+// The episode's follow-up questions, each shown for its route and role.
+function activeEpisode(episode: ImmigrationEpisode): ImmigrationEpisode {
+  const {
+    dependantOf,
+    globalTalentEndorsement,
+    globalTalentCriteria,
+    familyPermission,
+    innovatorSettlementEndorser,
+    innovatorSettlementCriteria,
+    privateLifeRoute,
+    resettlementScheme,
+    sustainedActivity,
+    socCode,
+    salary,
+    immigrationSalaryList,
+    ...rest
+  } = episode;
+  const main = episode.role === 'MAIN';
+  const is = (route: ImmigrationEpisode['route']) => episode.route === route;
+  const talent = is('GLOBAL_TALENT') && main;
+  const innovator = is('INNOVATOR_FOUNDER') && main;
+  return {
+    ...rest,
+    ...answered({
+      dependantOf:
+        !main && (dependantOf !== 'RELATIVE' || is('HONG_KONG_BNO'))
+          ? dependantOf
+          : undefined,
+      globalTalentEndorsement: talent ? globalTalentEndorsement : undefined,
+      globalTalentCriteria:
+        talent &&
+        (globalTalentEndorsement === 'ARTS_COUNCIL_ENGLAND' ||
+          globalTalentEndorsement === 'TECH_NATION')
+          ? globalTalentCriteria
+          : undefined,
+      familyPermission:
+        is('FAMILY_PARTNER_OR_PARENT') && main ? familyPermission : undefined,
+      innovatorSettlementEndorser: innovator
+        ? innovatorSettlementEndorser
+        : undefined,
+      innovatorSettlementCriteria: innovator
+        ? innovatorSettlementCriteria
+        : undefined,
+      privateLifeRoute:
+        is('FAMILY_AND_PRIVATE_LIFE') && main ? privateLifeRoute : undefined,
+      resettlementScheme: is('SAFE_AND_LEGAL') ? resettlementScheme : undefined,
+      sustainedActivity: is('PROTECTION_WORK_AND_STUDY')
+        ? sustainedActivity
+        : undefined,
+      socCode: is('SKILLED_WORKER') ? socCode : undefined,
+      salary: is('SKILLED_WORKER') ? salary : undefined,
+      immigrationSalaryList:
+        is('SKILLED_WORKER') && main ? immigrationSalaryList : undefined,
+    }),
+  };
+}
+
+const activeScreening = ({ criminality, breach, debt }: Screening) => ({
+  criminality,
+  breach,
+  debt,
+});
+
+/**
+ * The answers the questionnaire currently shows. Answers it hides (a step or
+ * question whose condition no longer holds, income outside the tax years
+ * before the simulation date) stay in the local draft for when they apply
+ * again, but are not shared or assessed.
+ */
 export function activeUkAnswers(draft: Draft): Draft {
   const years = taxYearsBefore(draft.simulationDate);
-  const visible = (timeline: PersonTimeline) => ({
-    ...timeline,
-    incomeYears: timeline.incomeYears.filter((row) =>
-      years.includes(row.taxYear),
-    ),
-  });
+  const person = (
+    timeline: PersonTimeline,
+    screening: Screening | undefined,
+    principal: boolean,
+  ): PersonTimeline => {
+    const {
+      settled,
+      asylumSupportRepayment,
+      protectionStatusRevoked,
+      cashSavings,
+      partnerSpecifiedBenefit,
+      ...rest
+    } = timeline;
+    const partner = hasFamilyPartnerFiveYear(timeline);
+    const protectionRoute = timeline.episodes.some((episode) =>
+      ROUTE_GROUPS[episode.route].some((group) => group === 'PROTECTION'),
+    );
+    return {
+      ...rest,
+      episodes: timeline.episodes.map(activeEpisode),
+      incomeYears: timeline.incomeYears.filter((row) =>
+        years.includes(row.taxYear),
+      ),
+      immigrationBreaches:
+        screening?.breach === 'yes'
+          ? timeline.immigrationBreaches.map(({ article31, ...breach }) =>
+              breach.type === 'ILLEGAL_ENTRY' && article31 !== undefined
+                ? { ...breach, article31 }
+                : breach,
+            )
+          : [],
+      ...answered({
+        settled: principal ? settled : undefined,
+        asylumSupportRepayment: protectionRoute
+          ? asylumSupportRepayment
+          : undefined,
+        protectionStatusRevoked: onProtection(timeline, draft.simulationDate)
+          ? protectionStatusRevoked
+          : undefined,
+        cashSavings: partner ? cashSavings : undefined,
+        partnerSpecifiedBenefit: partner ? partnerSpecifiedBenefit : undefined,
+      }),
+    };
+  };
+  const {
+    principal,
+    principalScreening,
+    principalCompleted,
+    principalStep,
+    ...applicant
+  } = draft;
   return {
-    ...draft,
-    timeline: visible(draft.timeline),
-    ...(draft.principal && { principal: visible(draft.principal) }),
+    ...applicant,
+    screening: activeScreening(draft.screening),
+    timeline: person(draft.timeline, draft.screening, false),
+    ...(needsPrincipal(draft) &&
+      principal &&
+      answered({
+        principal: person(principal, principalScreening, true),
+        principalScreening:
+          principalScreening && activeScreening(principalScreening),
+        principalCompleted,
+        principalStep,
+      })),
   };
 }
 

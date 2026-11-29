@@ -49,10 +49,13 @@ export const ukModule: CountryModule<Draft, WhatIf> = {
   activeAnswers: activeUkAnswers,
   validateStep,
   decodeDraft: decodeUkDraft,
-  run: (draft, locale) => ukResult(runSimulation(draft, locale), locale),
+  // Hidden answers are not assessed.
+  run: (draft, locale) =>
+    ukResult(runSimulation(activeUkAnswers(draft), locale), locale),
   principal(draft, locale) {
     const result =
-      needsPrincipal(draft) && runPrincipalSimulation(draft, locale);
+      needsPrincipal(draft) &&
+      runPrincipalSimulation(activeUkAnswers(draft), locale);
     return result ? ukResult(result, locale) : undefined;
   },
   resultNotes(draft) {

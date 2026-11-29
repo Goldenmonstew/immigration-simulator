@@ -457,7 +457,8 @@ function migrateLegacySpainForm(
     typeof value.simulationDate !== 'string' ||
     !validDate(value.simulationDate) ||
     !Array.isArray(value.permits) ||
-    !Array.isArray(value.trips)
+    !Array.isArray(value.trips) ||
+    (value.completed !== undefined && typeof value.completed !== 'boolean')
   )
     return undefined;
   if (!ES_NATIONALITY_ROUTES.includes(value.route as EsNationalityRoute))
@@ -482,7 +483,8 @@ function migrateLegacySpainForm(
   }));
   return {
     ...createSpainDraft(),
-    completed: true,
+    // Earlier forms had no completion flag; an explicit one keeps its meaning.
+    completed: value.completed !== false,
     simulationDate: value.simulationDate,
     targets: ['L', 'N'],
     timeRecordsComplete: true,

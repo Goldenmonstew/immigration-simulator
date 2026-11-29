@@ -12,6 +12,7 @@ type DraftModule<D extends CountryDraft> = Pick<
   | 'decodeStoredDraft'
   | 'restoreStoredDraft'
   | 'storedAnswers'
+  | 'incompleteResultMessage'
 >;
 type StorageCountry = Pick<DraftModule<CountryDraft>, 'id' | 'version'>;
 
@@ -58,6 +59,28 @@ export function readStoredDraft<D extends CountryDraft>(
     : decode(value);
 }
 
+function parseJSON(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+}
+
+// A finished draft read back as unfinished needs correction. Countries that
+// explain this on the result page reopen it; others do not assess or load it.
+function needsCorrection<D extends CountryDraft>(
+  country: DraftModule<D>,
+  stored: unknown,
+  read: D,
+) {
+  return (
+    !country.incompleteResultMessage &&
+    (stored as Partial<CountryDraft>).completed === true &&
+    read.completed !== true
+  );
+}
+
 // A single storage boundary handles unavailable storage and invalid JSON.
 export function draftStorage<D extends CountryDraft>(
   country: DraftModule<D>,
@@ -65,6 +88,8 @@ export function draftStorage<D extends CountryDraft>(
 ): {
   draft: D | undefined;
   available: boolean;
+  // A saved draft exists but was not read: it stays until the user replaces it.
+  rejected?: true;
 } {
   const key = storageKey(country, 'draft');
   let draft = memoryDrafts.get(key) as D | undefined;
@@ -83,11 +108,11 @@ export function draftStorage<D extends CountryDraft>(
       return { draft, available };
     }
     const saved = localStorage.getItem(key);
-    const parsed: D | undefined = saved ? JSON.parse(saved) : undefined;
-    if (parsed?.version === country.version) {
-      const answers = readStoredDraft(country, parsed);
-      // An invalid draft is not assessed; it stays saved until replaced.
-      if (!answers) return { draft: undefined, available };
+    if (saved !== null) {
+      // Broken JSON, another version or an invalid draft is not assessed,
+      // nor replaced by an older draft held in memory.
+      const answers = readStoredDraft(country, parseJSON(saved));
+      if (!answers) return { draft: undefined, available, rejected: true };
       draft = country.restoreStoredDraft?.(answers) ?? answers;
       memoryDrafts.set(key, draft);
       // Keep the corrections made on reading, such as a reopened step.
@@ -166,16 +191,18 @@ export function readScenarios<D extends CountryDraft>(
           !item ||
           typeof item.id !== 'string' ||
           typeof item.name !== 'string' ||
-          typeof item.savedAt !== 'string' ||
-          item.draft?.version !== country.version,
+          typeof item.savedAt !== 'string',
       )
     )
       return { scenarios: [], available: false };
+    // Each scenario is read on its own; one that fails is marked, not dropped.
     for (const scenario of scenarios as SavedScenario<D>[]) {
       const answers = readStoredDraft(country, scenario.draft);
-      if (!answers) scenario.invalid = true;
-      else
-        scenario.draft = country.restoreStoredDraft?.(answers, true) ?? answers;
+      const draft =
+        answers && (country.restoreStoredDraft?.(answers, true) ?? answers);
+      if (!draft || needsCorrection(country, scenario.draft, draft))
+        scenario.invalid = true;
+      else scenario.draft = draft;
     }
     const read = scenarioJSON(country, scenarios);
     if (saved && read !== saved) localStorage.setItem(key, read);
@@ -253,7 +280,8 @@ export function loadScenario<D extends CountryDraft>(
   const next = country.restoreStoredDraft
     ? country.restoreStoredDraft(scenario.draft, true)
     : readStoredDraft(country, { ...scenario.draft, completed: true });
-  if (!next) return undefined;
+  if (!next || needsCorrection(country, { completed: true }, next))
+    return undefined;
   draftStorage(country, next);
   return next;
 }

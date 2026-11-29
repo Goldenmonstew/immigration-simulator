@@ -168,7 +168,9 @@ test('legacy protection yes loads from storage and sharing without a frontend sh
     expect(shared).toEqual(activeUkAnswers(draft));
     runSimulation(shared);
     expect(evaluate).toHaveBeenCalledOnce();
-    runPrincipalSimulation(shared);
+    // The applicant is not a dependant, so the link leaves the principal out.
+    expect(shared.principal).toBeUndefined();
+    runPrincipalSimulation(loaded);
     expect(evaluate).toHaveBeenCalledTimes(2);
     expect(validateStep({ ...shared, step: 1 })).toEqual({});
   } finally {

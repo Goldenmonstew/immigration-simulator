@@ -13,9 +13,20 @@ import {
   visibleIncomeYears,
 } from '../lib/questionnaire';
 import { readPageResult } from '../lib/page-result';
+import { activeUkAnswers, type Draft } from '../lib/questionnaire';
 import { ukModule } from '../lib/uk-module';
 import { decodeDraft, draftStorage, encodeDraft } from './uk-scenarios';
 import { applyWhatIf, initialWhatIf } from '../lib/uk-whatif';
+
+// A link keeps the answers the questionnaire shows; the decoder accepts every
+// stored value, including those on a timeline the link leaves out.
+function expectRoundTrip(draft: Draft) {
+  const stored = JSON.parse(JSON.stringify(draft));
+  expect(ukModule.decodeDraft(stored)).toEqual(stored);
+  expect(decodeDraft(encodeDraft(draft))).toEqual(
+    JSON.parse(JSON.stringify(activeUkAnswers(draft))),
+  );
+}
 
 test('a complete draft round trips through UTF-8 base64url without dropping inputs', () => {
   const draft = createDraft();
@@ -54,7 +65,7 @@ test('a complete draft round trips through UTF-8 base64url without dropping inpu
   };
   const encoded = encodeDraft(draft);
   expect(encoded).toMatch(/^[A-Za-z0-9_-]+$/);
-  expect(decodeDraft(encoded)).toEqual(draft);
+  expectRoundTrip(draft);
   const adjusted = applyWhatIf(draft, {
     ...initialWhatIf(draft),
     simulationDate: '2030-01-15',
@@ -63,9 +74,9 @@ test('a complete draft round trips through UTF-8 base64url without dropping inpu
     noAbsences: true,
     noPublicFunds: true,
   });
-  expect(decodeDraft(encodeDraft(adjusted))).toEqual(adjusted);
-  expect(runSimulation(decodeDraft(encodeDraft(adjusted))!)).toEqual(
-    runSimulation(adjusted),
+  expect(decodeDraft(encodeDraft(adjusted))).toEqual(activeUkAnswers(adjusted));
+  expect(ukModule.run(decodeDraft(encodeDraft(adjusted))!, 'zh-CN')).toEqual(
+    ukModule.run(adjusted, 'zh-CN'),
   );
   expect(draft.timeline.absences).toHaveLength(1);
 });
@@ -193,9 +204,7 @@ test('sharing accepts optional protection fields on both timelines without chang
       { type: 'ILLEGAL_ENTRY', date: '2027-05-01', article31 },
     ];
     draft.principal = structuredClone(draft.timeline);
-    expect(decodeDraft(encodeDraft(draft))).toEqual(
-      JSON.parse(JSON.stringify(draft)),
-    );
+    expectRoundTrip(draft);
   }
   expect(draft.version).toBe(1);
 });
@@ -261,9 +270,7 @@ test('sharing accepts all optional current law inputs on both timelines', () => 
           },
         ];
         draft.principal = structuredClone(draft.timeline);
-        expect(decodeDraft(encodeDraft(draft))).toEqual(
-          JSON.parse(JSON.stringify(draft)),
-        );
+        expectRoundTrip(draft);
       }
     }
   }
@@ -318,9 +325,7 @@ test.each([undefined, 'PARTNER', 'PARENT', 'RELATIVE'] as const)(
       },
     ];
     draft.principal = structuredClone(draft.timeline);
-    expect(decodeDraft(encodeDraft(draft))).toEqual(
-      JSON.parse(JSON.stringify(draft)),
-    );
+    expectRoundTrip(draft);
   },
 );
 
@@ -365,7 +370,7 @@ test('sharing preserves all extension two values, including empty criteria and o
         draft.timeline.protectionStatusRevoked = protectionStatusRevoked;
         draft.principal = structuredClone(draft.timeline);
         const restored = decodeDraft(encodeDraft(draft))!;
-        expect(restored).toEqual(JSON.parse(JSON.stringify(draft)));
+        expectRoundTrip(draft);
         expect(
           restored.timeline.episodes[0].innovatorSettlementCriteria,
         ).toEqual(innovatorSettlementCriteria);
@@ -393,9 +398,7 @@ test.each([
       },
     ];
     draft.principal = structuredClone(draft.timeline);
-    expect(decodeDraft(encodeDraft(draft))).toEqual(
-      JSON.parse(JSON.stringify(draft)),
-    );
+    expectRoundTrip(draft);
   },
 );
 
@@ -446,9 +449,7 @@ test('sharing preserves savings and specified benefit values on both timelines',
       draft.timeline.cashSavings = cashSavings;
       draft.timeline.partnerSpecifiedBenefit = partnerSpecifiedBenefit;
       draft.principal = structuredClone(draft.timeline);
-      expect(decodeDraft(encodeDraft(draft))).toEqual(
-        JSON.parse(JSON.stringify(draft)),
-      );
+      expectRoundTrip(draft);
     }
   }
 });
@@ -523,7 +524,17 @@ test('a UK link leaves out income for tax years the questionnaire no longer show
   draft.timeline.incomeYears = draft.timeline.incomeYears.map((row) =>
     row.taxYear === '2025-26' ? { ...row, earnings: 43210 } : row,
   );
+  // The applicant is a partner, so the principal's income is shown too.
   draft.principal = structuredClone(draft.timeline);
+  draft.timeline.episodes = [
+    {
+      ...draft.timeline.episodes[0],
+      role: 'DEPENDANT',
+      dependantOf: 'PARTNER',
+    },
+  ];
+  draft.principalScreening = { criminality: 'no', breach: 'no', debt: 'no' };
+  draft.principalCompleted = true;
   const earlier = draftReducer(draft, { type: 'date', date: '2025-11-28' });
   expect(visibleIncomeYears(earlier).map((row) => row.taxYear)).not.toContain(
     '2025-26',

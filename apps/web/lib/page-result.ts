@@ -34,8 +34,14 @@ export function readPageResult<D extends CountryDraft, K>(
         };
       }
       // UK comparison edits clear the completion flag. The comparison and
-      // its saved card can preview them.
-      if (shared || mode !== 'preview' || country.id !== 'uk') return {};
+      // its saved card can preview them once they would pass as finished.
+      if (
+        shared ||
+        mode !== 'preview' ||
+        country.id !== 'uk' ||
+        !country.decodeDraft({ ...draft, completed: true })
+      )
+        return {};
     }
     const deviceDay = resultDeviceDay(country);
     const cached =
@@ -46,7 +52,16 @@ export function readPageResult<D extends CountryDraft, K>(
       shared &&
       mode !== 'refresh' &&
       (!country.scenarioLinks || !hasDraft(country));
-    if (importing) draftStorage(country, draft);
+    // A link carries only the answers shown; opening one made from the local
+    // draft keeps that draft and the answers it hides.
+    const local = importing ? draftStorage(country).draft : undefined;
+    if (
+      importing &&
+      (!local ||
+        JSON.stringify(country.activeAnswers?.(local) ?? local) !==
+          JSON.stringify(draft))
+    )
+      draftStorage(country, draft);
     if (!cached && (importing || source === null))
       rememberResult(country, draft, result, locale, deviceDay);
     return { draft, result, shared };
