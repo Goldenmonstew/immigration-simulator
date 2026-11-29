@@ -54,11 +54,11 @@ interface GoldenVisaAnswers {
   depositPercent?: number;
   depositDate?: IsoDate;
   /** Annex row 2 of Circular 1/2026: preliminary contract signed by the deposit cut-off. */
-  preliminaryContractSigned?: boolean;
+  preliminaryContractByCutoff?: boolean;
   /** Earlier investor permit that lapsed without renewal. */
   lapsedInvestorCard?: boolean;
   /** Purchase contract and settlement deed in place of the notary's certificate. */
-  substituteDeedsReady?: boolean;
+  notaryUnavailableSubstituteReady?: boolean;
   closingDate?: IsoDate;
   replacementProperty?: boolean;
   kind?:
@@ -939,7 +939,7 @@ function earlierTerms(a: GoldenVisaAnswers, filed: IsoDate): Answer {
       beforeOrOn(done, p.gvEarlierHighDepositCompleteBy.value),
       minimum(a.depositPercent, t.highDepositPercent),
       beforeOrOn(a.depositDate, p.gvEarlierHighDepositBy.value),
-      a.preliminaryContractSigned,
+      a.preliminaryContractByCutoff,
       minimum(value, t.highDepositEur),
       several,
     ),
@@ -1077,7 +1077,8 @@ function goldenChecks(req: GrFullRequest, c: GrContext): CountryCheck[] {
     a.regime === 'legacy-card' ||
     a.regime === 'transition' ||
     a.regime === 'earlier-completed';
-  const earlier = a.regime === 'earlier-completed' && !renewal && !historical;
+  const earlierFiling = a.regime === 'earlier-completed' && !renewal;
+  const earlier = earlierFiling && !historical;
   const t = {
     ...p.gvEarlierCompleted.value,
     allAreasBy: p.gvEarlierAllAreasBy.value,
@@ -1152,9 +1153,19 @@ function goldenChecks(req: GrFullRequest, c: GrContext): CountryCheck[] {
         ? undefined
         : a.propertyCount === investment.properties,
   );
+  // Before the reform the conditions then in force apply, but an earlier-threshold
+  // investment must still be complete by the filing.
   const oldTerms = historical
-    ? a.originalConditionsStillMet
+    ? all(
+        a.originalConditionsStillMet,
+        earlierFiling ? beforeOrOn(a.closingDate, filingDate) : true,
+      )
     : legacyTerms(a, sim, renewal, filingDate);
+  // The earlier tiers apart from the PD-445 property-count doubt.
+  const earlierTierApartFromCount =
+    earlier &&
+    earlierTerms({ ...a, propertyCount: investment.properties }, filingDate);
+  const noEarlierTier = earlier && oldTerms === false;
   const deferredCover = overseasInvestorFiling(req);
   const shortLet =
     a.use === 'short-let-or-short-sublet' ||
@@ -1165,10 +1176,15 @@ function goldenChecks(req: GrFullRequest, c: GrContext): CountryCheck[] {
     if (historical) use = true;
     // Circular 1/2026, Clarification 7(β): acquisition under the earlier rules or within the transition.
     else if (shortLet)
+      // Only an earlier tier that holds supports the exemption; otherwise the current ban applies.
       use = current
         ? false
         : earlier
-          ? beforeOrOn(a.closingDate, p.gvEarlierCompleteBy.value)
+          ? noEarlierTier
+            ? false
+            : oldTerms === true || earlierTierApartFromCount === true
+              ? beforeOrOn(a.closingDate, p.gvEarlierCompleteBy.value)
+              : undefined
           : oldTerms;
     else if (a.use === 'sublet-terms-unknown')
       use = legacy && oldTerms === true ? true : undefined;
@@ -1254,14 +1270,17 @@ function goldenChecks(req: GrFullRequest, c: GrContext): CountryCheck[] {
       a.eotLeaseAcknowledgment !== true;
     // Circular 1/2026, Clarification 6: only a holder whose card lapsed may file the
     // purchase contract and settlement deed instead; nothing shows this before the circular.
-    const substituteBasis = all(a.lapsedInvestorCard, a.substituteDeedsReady);
+    const substituteBasis = all(
+      a.lapsedInvestorCard,
+      a.notaryUnavailableSubstituteReady,
+    );
     const substituteBeforeCircular =
       substituteBasis === true && filingDate < p.gvEarlierCircularFrom.value;
     const substituteDeeds = substituteBeforeCircular
       ? undefined
       : substituteBasis;
     const acquisitionEvidence = all(
-      earlier && a.notarialEvidence === false
+      earlierFiling && a.notarialEvidence === false
         ? substituteDeeds
         : a.notarialEvidence,
       !(companyLease || a.title === 'wholly-owned-eu-company') ||
@@ -1316,8 +1335,8 @@ function goldenChecks(req: GrFullRequest, c: GrContext): CountryCheck[] {
               ? '提供合格旅游租约及租金付款公证。旧部令明列分时租约须有希腊国家旅游组织（ΕΟΤ）知悉该租约的证明；综合旅游住宿长期租约须核实当时的材料要求。'
               : '提供合格旅游租约、公证人的租金及付款证明，以及希腊国家旅游组织（ΕΟΤ）已知悉该具体租约的证明。'
             : '确认价款付清、解除条件已撤销、付款渠道和汇款人合规，且已核对原业主用卡记录。') +
-          (earlier
-            ? `旧门槛投资首次申请，付款方式须符合现行规定并附公证人证明；只有旧卡失效、失去续期机会且取不到公证人证明的，可改交买卖合同及付清价款的公证书。${p.gvEarlierCircularFrom.value} 通函签发前递件的替代文件待确认（PD-446）。`
+          (earlierFiling
+            ? `旧门槛投资首次申请，付款方式须符合现行规定并附公证人证明；只有旧卡失效、失去续期机会且无法取得公证人证明的，可改交买卖合同及付清价款的公证书，仍能取得证明的须先取得证明。${p.gvEarlierCircularFrom.value} 通函签发前递件的替代文件待确认（PD-446）。`
             : '') +
           registrationZh +
           e9Zh +
@@ -1334,8 +1353,8 @@ function goldenChecks(req: GrFullRequest, c: GrContext): CountryCheck[] {
               ? 'Provide the qualifying lease and notarised evidence of rent and payment. The earlier decision expressly required ΕΟΤ acknowledgment of a specific timeshare lease. Verify the historical requirement for a long-term lease in a tourist complex.'
               : 'Provide the qualifying tourist lease, the notary’s certificate of rent and payment, and proof that the Greek National Tourism Organisation (ΕΟΤ) has acknowledged this specific lease.'
             : 'Confirm full payment, released conditions, a qualifying bank channel and payer, and the seller’s investor-card record.') +
-          (earlier
-            ? ` For a first filing at an earlier threshold, payment must meet the current rules, with the notary’s certificate. Only a former holder whose card lapsed without renewal and who cannot obtain that certificate may file the purchase contract and settlement deed instead. For filings before the circular of ${p.gvEarlierCircularFrom.value}, that substitute is unconfirmed (PD-446).`
+          (earlierFiling
+            ? ` For a first filing at an earlier threshold, payment must meet the current rules, with the notary’s certificate. Only a former holder whose card lapsed without renewal and who cannot obtain that certificate may file the purchase contract and settlement deed instead; if you can still get it, obtain the notary’s certificate first. For filings before the circular of ${p.gvEarlierCircularFrom.value}, that substitute is unconfirmed (PD-446).`
             : '') +
           registrationEn +
           e9En +
@@ -1349,7 +1368,7 @@ function goldenChecks(req: GrFullRequest, c: GrContext): CountryCheck[] {
           ...(uncertainLeaseEvidence || (!transfer && a.payer === undefined)
             ? ['PD-307']
             : []),
-          ...(earlier &&
+          ...(earlierFiling &&
           a.notarialEvidence === false &&
           substituteBeforeCircular
             ? ['PD-446']
@@ -1369,8 +1388,8 @@ function goldenChecks(req: GrFullRequest, c: GrContext): CountryCheck[] {
         grSource('F53', 'Circular 9/2024, I(Δ)(α)–(β), p4'),
         grSource('F59', 'art. 2, §3(ζ), renewal of permits granted under §2.6'),
       ],
-      `新制禁止共享经济短租及短期转租。按用途变更档取得许可的房产还禁止用作营业注册地或分支机构，续期须核对原批准档位。违规可撤销许可并罚款 €${p.gvFines.value.prohibitedUse}。核对转租期限及服务内容，按旧制或合格过渡规定取得的房产豁免短租限制。`,
-      `Current rules prohibit sharing-economy short lets and short sublets. Property approved under the conversion tier may not serve as a business headquarters or branch. Check the original grant tier at renewal. Breaches risk revocation and a €${p.gvFines.value.prohibitedUse} fine. Check sublease terms and services. Properties acquired under older rules or a valid transition are exempt from the short-let restriction.`,
+      `新制禁止共享经济短租及短期转租。按用途变更档取得许可的房产还禁止用作营业注册地或分支机构，续期须核对原批准档位。违规可撤销许可并罚款 €${p.gvFines.value.prohibitedUse}。核对转租期限及服务内容，按旧制或合格过渡规定取得的房产豁免短租限制。${noEarlierTier ? '本次没有可适用的旧门槛档位，因此按现行规定判断，不享有豁免。' : ''}`,
+      `Current rules prohibit sharing-economy short lets and short sublets. Property approved under the conversion tier may not serve as a business headquarters or branch. Check the original grant tier at renewal. Breaches risk revocation and a €${p.gvFines.value.prohibitedUse} fine. Check sublease terms and services. Properties acquired under older rules or a valid transition are exempt from the short-let restriction.${noEarlierTier ? ' As no earlier tier holds here, the current rules apply and the exemption does not.' : ''}`,
       (shortLet && !current) || a.use === 'sublet-terms-unknown'
         ? ['PD-308']
         : undefined,
