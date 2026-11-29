@@ -103,7 +103,8 @@ export type IrelandFullPathwayId = keyof typeof titles;
 /** Pathway titles in Chinese and English, in assessment order. */
 export const IRELAND_FULL_PATHWAY_TITLES = titles;
 
-export interface IrelandFullRequest extends Omit<IeRequest, 'stamp4Route'> {
+export interface IrelandFullRequest
+  extends Omit<IeRequest, 'stamp4Route' | 'dependentYoungAdultBorn'> {
   pathways?: readonly IrelandFullPathwayId[];
   dateOfBirth?: IsoDate;
   birthplace?: 'state' | 'northern-ireland' | 'elsewhere';
@@ -186,11 +187,19 @@ export function evaluateIrelandFull(
   };
   const timeline = (stamp4Route: IeStamp4Route) =>
     evaluateIreland({ ...request, stamp4Route });
+  // Ordinary naturalisation reads the dependent young adult answer (PD-462).
+  const clockRequest: IeRequest = {
+    ...request,
+    stamp4Route: 'none',
+    dependentYoungAdultBorn: request.citizenship?.dependentYoungAdult
+      ? dob
+      : undefined,
+  };
   const legacyCounts: NonNullable<Parameters<typeof evaluateIrelandTimeline>[2]> = {};
   const legacyNaturalisation = options.some(
     (id) => id === 'IE-NATURALISATION' || id === 'IE-SPOUSE',
   )
-    ? evaluateIrelandTimeline({ ...request, stamp4Route: 'none' }, undefined, legacyCounts)
+    ? evaluateIrelandTimeline(clockRequest, undefined, legacyCounts)
     : undefined;
   const pathways = options.map((id) => {
     const a = assessment(day, locale);
@@ -309,7 +318,7 @@ export function evaluateIrelandFull(
         applicable = naturalisation(
           a,
           id,
-          { ...request, stamp4Route: 'none' },
+          clockRequest,
           request.citizenship ?? {},
           dob,
           birthplace,

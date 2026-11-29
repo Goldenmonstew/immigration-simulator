@@ -68,3 +68,30 @@ test('the service worker keeps the site pages available offline', async ({
     page.getByRole('heading', { level: 1, name: '许可、出入境与登记' }),
   ).toBeFocused();
 });
+
+// review129-1 #6: a saved draft the questionnaire cannot read stays saved
+// until the user changes something.
+for (const country of ['uk', 'ca', 'nz'] as const) {
+  test(`opening the ${country} questionnaire keeps a rejected local draft`, async ({
+    page,
+  }) => {
+    const key = `${country}-immigration-draft-v1`;
+    const rejected = JSON.stringify({
+      version: 1,
+      step: 0,
+      completed: 'false',
+      simulationDate: '2026-11-16',
+    });
+    await page.goto(countryPath(country, 'result'));
+    await page.evaluate(
+      ([key, value]) => localStorage.setItem(key, value),
+      [key, rejected],
+    );
+    await page.goto(countryPath(country, 'simulate'));
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await page.waitForTimeout(500);
+    expect(await page.evaluate((key) => localStorage.getItem(key), key)).toBe(
+      rejected,
+    );
+  });
+}

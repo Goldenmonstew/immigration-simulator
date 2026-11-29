@@ -42,6 +42,8 @@ export function useFormKit() {
   const [errors, setErrors] = useState<Errors>({});
   const [compactRoutes, setCompactRoutes] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
+  // A saved draft that could not be read is kept until the user edits.
+  const keepRejected = useRef(false);
   const active = activePersonDraft(draft);
   const { timeline } = active;
   const familyPartnerFiveYear = hasFamilyPartnerFiveYear(timeline);
@@ -74,12 +76,15 @@ export function useFormKit() {
       if (stored.draft.completed && !restored.completed)
         setErrors(ukModule.validateStep(activePersonDraft(restored)));
     }
+    keepRejected.current = !!stored.rejected;
     setStorageAvailable(stored.available);
     setReady(true);
   }, []);
 
   useEffect(() => {
-    if (ready) setStorageAvailable(draftStorage(ukModule, draft).available);
+    if (!ready) return;
+    if (keepRejected.current) keepRejected.current = false;
+    else setStorageAvailable(draftStorage(ukModule, draft).available);
   }, [draft, ready]);
 
   useEffect(() => {

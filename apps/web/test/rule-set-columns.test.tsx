@@ -15,6 +15,7 @@ import {
   createDraft,
   runPrincipalSimulation,
   runSimulation,
+  type Draft,
 } from '../lib/questionnaire';
 import { loadScenario, readScenarios, saveScenario } from './uk-scenarios';
 import { applyWhatIf, initialWhatIf } from '../lib/uk-whatif';
@@ -82,6 +83,17 @@ function familyDraft() {
   return {
     ...createDraft(),
     ...structuredClone(fixture.request),
+    screening: {
+      criminality: 'no',
+      breach: 'no',
+      debt: 'no',
+    } as Draft['screening'],
+    principalScreening: {
+      criminality: 'no',
+      breach: 'no',
+      debt: 'no',
+    } as Draft['screening'],
+    principalCompleted: true,
     completed: true,
   };
 }
@@ -141,7 +153,7 @@ test('saved scenarios recalculate their summaries with the displayed rule sets',
   saveScenario('Synthetic version', familyDraft());
   const [scenario] = readScenarios().scenarios;
   expect(scenario.name).toBe('Synthetic version');
-  for (const draft of [scenario.draft, loadScenario(scenario)]) {
+  for (const draft of [scenario.draft, loadScenario(scenario)!]) {
     const result = runSimulation(draft);
     expect(Object.keys(result.byRuleSet)).toEqual([CURRENT, FUTURE]);
     expect(result.policyAsOf).toBe('2027-01-05');

@@ -520,6 +520,10 @@ export const nationalitySections: Partial<
   ],
 };
 
+// Questions that only an earlier-threshold first filing reads.
+const earlierFirstFiling = (answers: Answers) =>
+  answers.regime === 'earlier-completed' && answers.stage !== 'renewal';
+
 const familyKinds = [
   'spouse',
   'registered-partner',
@@ -533,15 +537,25 @@ export const goldenVisaSections: Partial<Record<GreeceSection, GreeceField[]>> =
       choice('stage', ['initial', 'renewal']),
       date('overseasFilingDate'),
       date('overseasEvidenceCompletedOn'),
-      choice('regime', ['current', 'legacy-card', 'transition']),
+      choice(
+        'regime',
+        ['current', 'legacy-card', 'transition', 'earlier-completed'],
+        { hint: 'regime' },
+      ),
       choice('originalGrantTier', ['standard', 'conversion', 'listed'], {
         labels: { listed: 'listed-building' },
       }),
       bool('originalConditionsStillMet'),
-      choice('legacyZone', ['legacy-high', 'legacy-other']),
+      choice('legacyZone', ['legacy-high', 'legacy-other'], {
+        hint: 'legacyZone',
+      }),
       num('depositPercent'),
       date('depositDate'),
-      date('closingDate'),
+      bool('preliminaryContractByCutoff', {
+        hint: 'preliminaryContractByCutoff',
+        when: earlierFirstFiling,
+      }),
+      date('closingDate', { hint: 'closingDate' }),
       bool('replacementProperty'),
     ],
     gvProperty: [
@@ -595,6 +609,14 @@ export const goldenVisaSections: Partial<Record<GreeceSection, GreeceField[]>> =
         'other',
       ]),
       bool('notarialEvidence'),
+      bool('renewalRightLost', {
+        hint: 'renewalRightLost',
+        when: earlierFirstFiling,
+      }),
+      bool('notaryUnavailableSubstituteReady', {
+        hint: 'notaryUnavailableSubstituteReady',
+        when: earlierFirstFiling,
+      }),
       {
         ...base('registeredTransferEvidence'),
         type: 'boolean',

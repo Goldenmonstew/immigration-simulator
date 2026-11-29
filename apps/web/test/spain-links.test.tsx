@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, test, vi } from 'vitest';
+import { storedReadbackCases } from './readback-cases';
 import { usePathname } from 'next/navigation';
 import { SiteShell } from '../components/site-shell';
 import { t } from '../i18n';
@@ -56,6 +57,8 @@ test('opening a Spanish share link keeps the existing local draft', () => {
   draftStorage(es, local);
   const page = readPageResult(es, 'zh-CN', encodeDraft(es, sharedDraft()));
   expect(page.shared).toBe(true);
+  // Shown beside the local draft, which it does not replace.
+  expect(page.kept).toBe(true);
   expect(page.draft?.simulationDate).toBe('2026-11-23');
   expect(JSON.parse(storage.get('es-immigration-draft-v1')!)).toEqual(local);
   expect(draftStorage(es).draft).toEqual(local);
@@ -193,9 +196,9 @@ test('a stored Spanish result draft with an unknown target is not assessed', () 
   });
   const tampered = { ...sharedDraft(), targets: ['L', 'X'] };
   storage.set('es-immigration-draft-v1', JSON.stringify(tampered));
-  const page = readPageResult(es, 'zh-CN');
-  expect(page.result).toBeUndefined();
-  expect(page.correction).toBe(t('es.result.finishQuestionnaire', 'zh-CN'));
+  // A draft a share link would reject shows the empty result page.
+  expect(readPageResult(es, 'zh-CN')).toEqual({});
+  expect(storage.get('es-immigration-draft-v1')).toBe(JSON.stringify(tampered));
   expect(
     readPageResult(es, 'zh-CN', tampered as unknown as SpainDraft).result,
   ).toBeUndefined();
@@ -311,6 +314,17 @@ test('a draft missing a section reads back the same from every entry and does no
       pages[0].result?.columns[0].pathways[0].status,
     );
   }
+});
+
+storedReadbackCases(es, sharedDraft, {
+  // recheck 82: an unknown target
+  'a target is unknown': (draft) => {
+    draft.targets = ['L', 'X'];
+  },
+  // Task 142 (merged from main): the temporary protection answer is yes or no.
+  'a temporary protection answer is a string': (draft) => {
+    (draft.permits as Record<string, unknown>[])[0].temporaryProtection = 'yes';
+  },
 });
 
 // Task 142: Ukraine temporary protection was added to the step-one permit row

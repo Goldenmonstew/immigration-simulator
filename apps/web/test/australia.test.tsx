@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, test, vi } from 'vitest';
+import { storedReadbackCases } from './readback-cases';
 import AustraliaPage from '../app/australia/page';
 import AustraliaPolicyPage from '../app/australia/policy/page';
 import AustraliaSimulatePage from '../app/australia/simulate/page';
@@ -846,4 +847,10 @@ test('the 186 salary knob keeps a recorded market rate (review93-2)', () => {
     .columns[0].pathways.find((p) => p.id === 'AU-186-TRT')
     ?.checks.find((c) => c.id === 'AU-186-TRT-market-salary');
   expect(market?.status).toBe('NOT_MET');
+});
+
+storedReadbackCases(au, fullAustraliaDraft, {
+  'the trips list is an object': (draft) => {
+    draft.trips = {};
+  },
 });

@@ -265,7 +265,12 @@ function WhatIfLab<D extends CountryDraft, K>({
     <>
       <p className={site.lead}>{t('whatif.intro')}</p>
       {after && compared.draft && (
-        <ShareLink country={country} draft={compared.draft} />
+        // The comparison is shown only once it can be assessed, so its link
+        // opens as a finished questionnaire.
+        <ShareLink
+          country={country}
+          draft={{ ...compared.draft, completed: true }}
+        />
       )}
       {country.resultNotes?.().notices.map((key) => (
         <p key={key} className={`${site.notice} ${site.warning}`}>

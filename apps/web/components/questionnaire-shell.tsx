@@ -44,6 +44,8 @@ export function QuestionnaireShell<D extends CountryDraft, K>({
   const [editHash, setEditHash] = useState<string>();
   const [errors, setErrors] = useState<Errors>({});
   const heading = useRef<HTMLHeadingElement>(null);
+  // A saved draft that could not be read is kept until the user edits.
+  const keepRejected = useRef(false);
 
   useEffect(() => {
     const open = (hash: string) => {
@@ -76,6 +78,7 @@ export function QuestionnaireShell<D extends CountryDraft, K>({
           '',
         );
       }
+      keepRejected.current = !!stored?.rejected;
       setEditHash(linked ? hash : undefined);
       setDraft(next);
       setAvailable(stored?.available ?? true);
@@ -99,6 +102,8 @@ export function QuestionnaireShell<D extends CountryDraft, K>({
         },
         '',
       );
+    } else if (keepRejected.current) {
+      keepRejected.current = false;
     } else {
       setAvailable(draftStorage(country, draft).available);
     }
