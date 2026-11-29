@@ -1,0 +1,984 @@
+// Synthetic samples only: official page content stays in the private
+// snapshot repository.
+
+import { Buffer } from 'node:buffer';
+import { URL } from 'node:url';
+import { expect, test } from 'vitest';
+import {
+  attributes,
+  blockedResponse,
+  checkEntry,
+  compare,
+  fetchFailure,
+  failureReason,
+  movedTo,
+  normalizedHtml,
+  parseRegister,
+  report,
+  sha256,
+} from '../scripts/check-sources.mjs';
+
+const page = (main, extra = '') =>
+  `<html><head><title>t</title><script nonce="${extra}">var a=1</script></head><body><header>Site</header><main class="m-${extra}">${main}</main></body></html>`;
+
+function entry(snapshot, local, url = 'https://example.gov/page') {
+  return { id: 'SRC-900', snapshot, url, expected: sha256(local) };
+}
+
+test('HTML: attributes, scripts, styles and comments are markup-only', () => {
+  const before = page('<p data-token="aaa">Fee is <b>£100</b></p>', 'n1');
+  const after = page(
+    '<!-- build 2 --><style>p{}</style><p data-token="bbb">Fee is <b>£100</b></p><script>track()</script>',
+    'n2',
+  );
+  const local = Buffer.from(before);
+  expect(
+    compare(entry('policy-sources/a.html', local), local, Buffer.from(after)),
+  ).toMatchObject({ status: 'markup-only', detail: '正文一致、标记变化' });
+});
+
+test('HTML: changed visible text is still a change', () => {
+  const local = Buffer.from(page('<p>Fee is £100</p>'));
+  const remote = Buffer.from(page('<p>Fee is £120</p>'));
+  expect(
+    compare(entry('policy-sources/a.html', local), local, remote).status,
+  ).toBe('changed');
+});
+
+test('HTML: zero-width characters are not text; every text node counts, also without <body>', () => {
+  const doc = (inner) => `<html><body>${inner}</body></html>`;
+  expect(normalizedHtml(doc('<main><p>Rule\u200b text</p></main>'))).toBe(
+    normalizedHtml(doc('<main><p>Rule text</p></main>')),
+  );
+  expect(normalizedHtml(doc('<nav>Home / Visas</nav><p>Rule</p>'))).not.toBe(
+    normalizedHtml(doc('<nav>Home</nav><p>Rule</p>')),
+  );
+  const bodyless = (text) =>
+    `<html><head><title>t</title></head><p>${text}</p></html>`;
+  expect(normalizedHtml(bodyless('a'))).not.toBe(normalizedHtml(bodyless('b')));
+});
+
+test('responses that are not the document are fetch failures', () => {
+  const html = Buffer.from(page('<p>Rule</p>'));
+  expect(
+    blockedResponse('policy-sources/a.pdf', Buffer.from('%PDF-1.7'), html),
+  ).toBe('响应不是 PDF（未跳转，可能被拦截或地址已改作网页）');
+  expect(
+    blockedResponse(
+      'policy-sources/a.pdf',
+      Buffer.from('%PDF-1.7'),
+      Buffer.from('%PDF-1.7 b'),
+    ),
+  ).toBeUndefined();
+  const challenge = Buffer.from(
+    '<html><head><script src="/_Incapsula_Resource?x=1"></script></head><body></body></html>',
+  );
+  expect(blockedResponse('policy-sources/a.html', html, challenge)).toBe(
+    '人机验证页',
+  );
+  expect(blockedResponse('policy-sources/a.html', html, html)).toBeUndefined();
+});
+
+test('redirects are reported only when they leave the requested page', () => {
+  expect(movedTo('https://a.gov/x', 'https://a.gov/x/')).toBeUndefined();
+  expect(movedTo('http://a.gov/x', 'https://a.gov/x')).toBeUndefined();
+  expect(movedTo('https://a.gov/x', 'https://b.gov/landing')).toBe(
+    'https://b.gov/landing',
+  );
+});
+
+test('PDF and other binary snapshots compare raw bytes only', () => {
+  const local = Buffer.from('%PDF-1.7 a');
+  const e = entry('policy-sources/a.pdf', local, 'https://example.gov/a.pdf');
+  expect(compare(e, local, local).status).toBe('unchanged');
+  expect(compare(e, local, Buffer.from('%PDF-1.7 b')).status).toBe('changed');
+});
+
+const register = (status, notes = '') => `
+## 一级来源
+
+| ID | 等级 | 标题 | URL | 发布日 | 抓取日 | 本地快照 | 状态 |
+|---|---|---|---|---|---|---|---|
+| SRC-900 | GUIDANCE | t | https://example.gov/a ；https://example.gov/b.pdf | — | 2026-11-29 | \`policy-sources/a.html\`（sha256 \`${'a'.repeat(64)}\`）；\`policy-sources/b.pdf\`（sha256 \`${'b'.repeat(64)}\`） | ${status} |
+
+## 登记备注
+
+### SRC-900 t
+
+${notes}
+`;
+
+test('register: URLs come from the notes mapping first, then by position', () => {
+  const entries = parseRegister(
+    register(
+      'archived',
+      '- `policy-sources/a.html` → <https://example.gov/other>，pp2–5。',
+    ),
+  );
+  expect(entries.map((e) => [e.snapshot, e.url, e.dynamic])).toEqual([
+    ['policy-sources/a.html', 'https://example.gov/other', undefined],
+    ['policy-sources/b.pdf', 'https://example.gov/b.pdf', undefined],
+  ]);
+});
+
+test('register: dynamic（…） marks the whole row, or only the snapshots it names', () => {
+  expect(
+    parseRegister(register('archived；dynamic（每次重新生成）')).map(
+      (e) => e.dynamic,
+    ),
+  ).toEqual(['每次重新生成', '每次重新生成']);
+  expect(
+    parseRegister(
+      register(
+        'archived；dynamic（`policy-sources/b.pdf`：只能在浏览器里访问）',
+      ),
+    ).map((e) => e.dynamic),
+  ).toEqual([undefined, '只能在浏览器里访问']);
+});
+
+test('fetch failures are reduced to a short reason', () => {
+  expect(failureReason(new Error('HTTP 404 Not Found'))).toBe('HTTP 404');
+  const timeout = new Error('fetch failed', {
+    cause: Object.assign(new Error('Connect Timeout Error'), {
+      code: 'UND_ERR_CONNECT_TIMEOUT',
+    }),
+  });
+  expect(failureReason(timeout)).toBe('connect timeout');
+  const tls = new Error('fetch failed', {
+    cause: Object.assign(new Error('unable to verify the first certificate'), {
+      code: 'UNABLE_TO_VERIFY_LEAF_SIGNATURE',
+    }),
+  });
+  expect(failureReason(tls)).toBe('TLS (UNABLE_TO_VERIFY_LEAF_SIGNATURE)');
+});
+
+const e = (id, host) => ({
+  id,
+  snapshot: `policy-sources/${id}.html`,
+  url: `https://${host}/${id}`,
+});
+
+test('report: fetch failures warn, grouped by host, and do not fail the run', () => {
+  const entries = [
+    e('SRC-1', 'a.gov'),
+    e('SRC-2', 'a.gov'),
+    e('SRC-3', 'b.gov'),
+  ];
+  const { text, exitCode } = report(entries, [
+    { status: 'failed', detail: 'HTTP 403' },
+    { status: 'failed', detail: 'HTTP 403' },
+    { status: 'unchanged', detail: '' },
+  ]);
+  expect(exitCode).toBe(0);
+  expect(text).toContain('- a.gov — HTTP 403：2/2 个快照（SRC-1、SRC-2）');
+  expect(text).toContain(
+    'Summary: 1 unchanged / 0 changed / 0 markup-only (warning) / 0 register mismatch / 2 fetch failed (warning; 0 retired address) / 0 dynamic',
+  );
+});
+
+test('report: content changes and register mismatches fail the run', () => {
+  const entries = [e('SRC-1', 'a.gov'), e('SRC-2', 'b.gov')];
+  expect(
+    report(entries, [
+      { status: 'changed', detail: '正文变' },
+      { status: 'unchanged', detail: '' },
+    ]).exitCode,
+  ).toBe(1);
+  expect(
+    report(entries, [
+      { status: 'register', detail: '快照文件不存在' },
+      { status: 'dynamic', detail: '动态列表' },
+    ]).exitCode,
+  ).toBe(1);
+});
+
+test('report: no successful fetch at all (offline) fails the run', () => {
+  const entries = [e('SRC-1', 'a.gov'), e('SRC-2', 'b.gov')];
+  const { text, exitCode } = report(entries, [
+    { status: 'failed', detail: 'DNS' },
+    { status: 'dynamic', detail: '动态列表' },
+  ]);
+  expect(exitCode).toBe(1);
+  expect(text).toContain('没有任何来源完成联网比较');
+});
+
+// review120-1: counterexamples where the normalisation hid an official change.
+
+const changedStatus = (snapshot, before, after, url, contentType) => {
+  const local = Buffer.from(before);
+  return compare(
+    entry(snapshot, local, url),
+    local,
+    Buffer.from(after),
+    contentType,
+  ).status;
+};
+
+test('review120-1 #1: a Shift_JIS page is decoded by its declared charset', () => {
+  // 一日 / 二日 in Shift_JIS; 日 = 0x93fa, 一 = 0x88ea, 二 = 0x93f1.
+  const sjis = (first) =>
+    Buffer.concat([
+      Buffer.from(
+        '<html><head><meta charset="Shift_JIS"><title>t</title></head><body><p>',
+      ),
+      Buffer.from(first),
+      Buffer.from([0x93, 0xfa]),
+      Buffer.from('</p></body></html>'),
+    ]);
+  const local = sjis([0x88, 0xea]);
+  const remote = sjis([0x93, 0xf1]);
+  expect(
+    compare(entry('policy-sources/a.html', local), local, remote).status,
+  ).toBe('changed');
+  // Decoded by the HTTP header when the page itself declares nothing.
+  const bare = (first) =>
+    Buffer.concat([
+      Buffer.from('<html><body><p>'),
+      Buffer.from(first),
+      Buffer.from([0x93, 0xfa]),
+      Buffer.from('</p></body></html>'),
+    ]);
+  expect(
+    changedStatus(
+      'policy-sources/a.html',
+      bare([0x88, 0xea]),
+      bare([0x93, 0xf1]),
+      undefined,
+      'text/html; charset=Shift_JIS',
+    ),
+  ).toBe('changed');
+  // Same text, different markup: markup-only once decoded.
+  const tagged = (attr) =>
+    Buffer.concat([
+      Buffer.from(
+        `<html><head><meta charset="Shift_JIS"></head><body><p class="${attr}">`,
+      ),
+      Buffer.from([0x88, 0xea, 0x93, 0xfa]),
+      Buffer.from('</p></body></html>'),
+    ]);
+  const l2 = tagged('a');
+  expect(
+    compare(entry('policy-sources/a.html', l2), l2, tagged('b')).status,
+  ).toBe('markup-only');
+});
+
+test('review120-1 #1: undeclared bytes that are not valid UTF-8 fall back to a byte comparison', () => {
+  const bytes = (b) =>
+    Buffer.concat([
+      Buffer.from('<html><body><p>'),
+      Buffer.from([0x88, b, 0x93, 0xfa]),
+      Buffer.from('</p></body></html>'),
+    ]);
+  const local = bytes(0xea);
+  expect(
+    compare(entry('policy-sources/a.html', local), local, bytes(0xeb)).status,
+  ).toBe('changed');
+});
+
+test('review120-1 #2: rendered-at rules apply only on their own site and wording', () => {
+  const p = (text) => page(`<p>${text}</p>`);
+  const cases = [
+    // A Spanish application deadline is content, on any site.
+    [
+      'https://www.example.gob.es/plazo',
+      'Plazo: hasta el lunes, 30 noviembre 2026 14:00',
+      'Plazo: hasta el martes, 1 diciembre 2026 14:00',
+    ],
+    [
+      'https://sede.mjusticia.gob.es/x',
+      'Plazo: hasta el lunes, 30 noviembre 2026 14:00',
+      'Plazo: hasta el martes, 1 diciembre 2026 14:00',
+    ],
+    // "current to" in a licence validity is content.
+    [
+      'https://www.example.ca/licence',
+      'The licence is current to 2026-12-31.',
+      'The licence is current to 2027-06-30.',
+    ],
+    [
+      'https://laws-lois.justice.gc.ca/eng/x',
+      'The licence is current to 2026-12-31.',
+      'The licence is current to 2027-06-30.',
+    ],
+    // A Public Law cited in the text is content.
+    [
+      'https://uscode.house.gov/x',
+      'as amended by laws in effect through Public Law 119-142 (November 10, 2026)',
+      'as amended by laws in effect through Public Law 119-149 (November 23, 2026)',
+    ],
+    [
+      'https://www.example.gov/x',
+      'The United States Code Online is current through Public Law 119-142 (November 10, 2026).',
+      'The United States Code Online is current through Public Law 119-149 (November 23, 2026).',
+    ],
+    // The BAMF test-evaluation progress is information applicants use.
+    [
+      'https://www.bamf.de/x',
+      'Aktuell wertet das Bundesamt Tests bis Prüfungsdatum 10.09.2026 aus.',
+      'Aktuell wertet das Bundesamt Tests bis Prüfungsdatum 18.09.2026 aus.',
+    ],
+  ];
+  for (const [url, before, after] of cases) {
+    expect(
+      changedStatus('policy-sources/a.html', p(before), p(after), url),
+      `${url}: ${before}`,
+    ).toBe('changed');
+  }
+});
+
+test('review120-1 #3 (as of review120-3): list numbering and document link targets are markup-only; SVG text is text', () => {
+  const cases = [
+    [
+      '<ol start="1"><li>Passport</li></ol>',
+      '<ol start="2"><li>Passport</li></ol>',
+    ],
+    [
+      '<ol><li value="3">Passport</li></ol>',
+      '<ol><li value="4">Passport</li></ol>',
+    ],
+    [
+      '<p><a href="/docs/guidance-v1.pdf">Guidance</a></p>',
+      '<p><a href="/docs/guidance-v2.pdf">Guidance</a></p>',
+    ],
+  ];
+  for (const [before, after] of cases) {
+    expect(
+      changedStatus('policy-sources/a.html', page(before), page(after)),
+      before,
+    ).toBe('markup-only');
+  }
+  // Decorative icons and ordinary page links: markup-only too.
+  expect(
+    changedStatus(
+      'policy-sources/a.html',
+      page(
+        '<p><svg aria-hidden="true"><path d="M0 0"/></svg><a href="/x?s=1">Home</a> Fee</p>',
+      ),
+      page(
+        '<p><svg aria-hidden="true"><path d="M1 1"/></svg><a href="/x?s=2">Home</a> Fee</p>',
+      ),
+    ),
+  ).toBe('markup-only');
+});
+
+test('review120-1 #4: help text about challenge pages is not a challenge page', () => {
+  const help = (fee) =>
+    Buffer.from(
+      page(
+        `<p>If you see "Just a moment..." or "Verifying your browser before proceeding", wait. Fee ${fee}</p>`,
+      ),
+    );
+  const local = help('£100');
+  expect(blockedResponse('policy-sources/a.html', local, help('£120'))).toBe(
+    undefined,
+  );
+  expect(
+    compare(entry('policy-sources/a.html', local), local, help('£120')).status,
+  ).toBe('changed');
+  // A real page that loads an Incapsula script is not a challenge either.
+  const real = Buffer.from(
+    page(
+      '<p>Fee £120</p><script src="/_Incapsula_Resource?SWJIYLWA=1"></script>',
+    ),
+  );
+  expect(blockedResponse('policy-sources/a.html', local, real)).toBe(undefined);
+  // Interstitials: by title, or a challenge iframe/script with no text.
+  const interstitials = [
+    '<html><head><title>Just a moment...</title></head><body><p>Checking</p></body></html>',
+    '<html><head><title>Radware Page</title></head><body></body></html>',
+    '<html><body><iframe id="main-iframe" src="/_Incapsula_Resource?x=1">Request unsuccessful. Incapsula incident ID: 1-2</iframe></body></html>',
+    '<html><head><script src="/_Incapsula_Resource?SWJIYLWA=1"></script></head><body></body></html>',
+  ];
+  for (const html of interstitials) {
+    expect(
+      blockedResponse('policy-sources/a.html', local, Buffer.from(html)),
+      html,
+    ).toBe('人机验证页');
+  }
+});
+
+test('review120-1 #5: a run with no online comparison at all fails, whatever the reason', () => {
+  expect(report([], []).exitCode).toBe(1);
+  const entries = [e('SRC-1', 'a.gov')];
+  const allDynamic = report(entries, [{ status: 'dynamic', detail: '动态' }]);
+  expect(allDynamic.exitCode).toBe(1);
+  expect(allDynamic.text).toContain('没有任何来源完成联网比较');
+});
+
+test('review120-1 risk 1: retired addresses get their own warning group with the redirect target', () => {
+  const entries = [
+    e('SRC-1', 'a.gov'),
+    e('SRC-2', 'a.gov'),
+    e('SRC-3', 'b.gov'),
+    e('SRC-4', 'c.gov'),
+  ];
+  const { text, exitCode } = report(entries, [
+    { status: 'failed', detail: 'HTTP 404', retired: true },
+    { status: 'unchanged', detail: '' },
+    {
+      status: 'failed',
+      detail: '响应不是 PDF（跳转到 https://b.gov/error）',
+      retired: true,
+    },
+    { status: 'failed', detail: 'connect timeout' },
+  ]);
+  expect(exitCode).toBe(0);
+  const retired = text.indexOf('## 地址失效');
+  const other = text.indexOf('## 抓取失败');
+  expect(retired).toBeGreaterThan(-1);
+  expect(other).toBeGreaterThan(retired);
+  expect(text.slice(retired, other)).toContain('a.gov — HTTP 404');
+  expect(text.slice(retired, other)).toContain('跳转到 https://b.gov/error');
+  expect(text.slice(other)).toContain('c.gov — connect timeout');
+});
+
+test('review120-1 risk 1: a PDF address that returns HTML names where it went', () => {
+  expect(
+    blockedResponse(
+      'policy-sources/a.pdf',
+      Buffer.from('%PDF-1.7'),
+      Buffer.from(page('<p>Error</p>')),
+      'https://b.gov/error',
+    ),
+  ).toBe('响应不是 PDF（跳转到 https://b.gov/error）');
+});
+
+// review120-2: three results. Text changes are `changed`; markup-only changes
+// are `markup-only`; neither may come out as `unchanged`.
+
+const status = (before, after, url = 'https://example.gov/page', ct) =>
+  changedStatus('policy-sources/a.html', before, after, url, ct);
+const doc = (body, head = '') =>
+  `<html><head><title>t</title>${head}</head><body>${body}</body></html>`;
+
+test('review120-2: visible text outside <main> and inside <article><footer> counts', () => {
+  const shell = (title) =>
+    doc(
+      `<header><a href="/">Site</a></header><nav>Home</nav><h1>${title}</h1><main><p>Rule</p></main><footer>© Site</footer>`,
+    );
+  expect(status(shell('Stamp 4'), shell('Stamp 5'))).toBe('changed');
+  const article = (date) =>
+    doc(
+      `<main><article><p>Rule</p><footer>Effective ${date}</footer></article></main>`,
+    );
+  expect(status(article('1 May 2026'), article('1 June 2026'))).toBe('changed');
+  const header = (title) =>
+    doc(`<main><header><h1>${title}</h1></header><p>Rule</p></main>`);
+  expect(status(header('Stamp 4'), header('Stamp 5'))).toBe('changed');
+  // Site shell text is text too (review120-3).
+  const site = (menu) =>
+    doc(
+      `<header>${menu}</header><main><p>Rule</p></main><footer>${menu}</footer>`,
+    );
+  expect(status(site('Menu A'), site('Menu B'))).toBe('changed');
+});
+
+test('review120-2/3: structure, attributes and anchors are markup-only, never unchanged', () => {
+  const cases = [
+    [
+      '<ol start="1"><li>Passport</li></ol>',
+      '<ol start="2"><li>Passport</li></ol>',
+    ],
+    ['<ol><li>Passport</li></ol>', '<ul><li>Passport</li></ul>'],
+    [
+      '<ol><li value="3">Passport</li></ol>',
+      '<ol><li value="4">Passport</li></ol>',
+    ],
+    [
+      '<table><tr><td colspan="2">Fee</td></tr></table>',
+      '<table><tr><td colspan="3">Fee</td></tr></table>',
+    ],
+    [
+      '<p><a href="/docs/guidance-v1.pdf">Guidance</a></p>',
+      '<p><a href="/docs/guidance-v2.pdf">Guidance</a></p>',
+    ],
+    [
+      '<p><a href="/f/i-485.pdf#page=7">Form</a></p>',
+      '<p><a href="/f/i-485.pdf#page=8">Form</a></p>',
+    ],
+    ['<p data-token="a">Rule</p>', '<p data-token="b">Rule</p>'],
+    ['<p>Rule</p><script>a()</script>', '<p>Rule</p><script>b()</script>'],
+  ];
+  for (const [before, after] of cases) {
+    expect(status(page(before), page(after)), before).toBe('markup-only');
+  }
+});
+
+test('review120-3: only line endings differ → markup-only', () => {
+  expect(status('<p>a</p>\r\n<p>b</p>\r\n', '<p>a</p>\n<p>b</p>\n')).toBe(
+    'markup-only',
+  );
+  // Only identical bytes are unchanged.
+  expect(status('<p>a</p>\n', '<p>a</p>\n')).toBe('unchanged');
+});
+
+test('review120-2: rendered-at rules only remove their own element', () => {
+  const sameSiteBody = [
+    // Body text on the same sites keeps its dates and law numbers.
+    [
+      'https://www.bamf.de/x',
+      '<p>Termin der Prüfung, Datum: 01.12.2026</p>',
+      '<p>Termin der Prüfung, Datum: 08.12.2026</p>',
+    ],
+    [
+      'https://uscode.house.gov/x',
+      '<p>as amended by Public Law 119-142 (November 10, 2026)</p>',
+      '<p>as amended by Public Law 119-149 (November 23, 2026)</p>',
+    ],
+    [
+      'https://uscode.house.gov/x',
+      '<p>The United States Code Online is current through Public Law 119-142 (November 10, 2026).</p>',
+      '<p>The United States Code Online is current through Public Law 119-149 (November 23, 2026).</p>',
+    ],
+    [
+      'https://sede.mjusticia.gob.es/x',
+      '<p>Plazo: <span id="date">30 noviembre 2026</span></p>',
+      '<p>Plazo: <span id="date">1 diciembre 2026</span></p>',
+    ],
+    [
+      'https://laws-lois.justice.gc.ca/x',
+      '<p>Licence current to 2026-12-31 and last amended on 2025-01-01</p>',
+      '<p>Licence current to 2027-06-30 and last amended on 2025-01-01</p>',
+    ],
+    [
+      'https://www.jpn.gov.my/x',
+      '<p>Visitors Today : 3 applications</p>',
+      '<p>Visitors Today : 4 applications</p>',
+    ],
+    [
+      'https://www.canada.ca/x',
+      '<p>Page details 2025-11-26</p>',
+      '<p>Page details 2026-11-26</p>',
+    ],
+    [
+      'https://justica.gov.pt/x',
+      '<p>Atualizado em 09.10.2026</p>',
+      '<p>Atualizado em 23.11.2026</p>',
+    ],
+  ];
+  for (const [url, before, after] of sameSiteBody) {
+    expect(status(page(before), page(after), url), `${url} ${before}`).toBe(
+      'changed',
+    );
+  }
+  // The confirmed elements: the change is reported as markup-only.
+  const elements = [
+    [
+      'https://www.legislation.gov.uk/x',
+      (d) =>
+        `<div id="statusWarning"><p class="intro">Section 3C is up to date with all changes known to be in force on or before ${d}. There are changes that may be brought into force at a future date.</p></div><p>Rule</p>`,
+      ['18 November 2026', '29 November 2026'],
+    ],
+    [
+      'https://uscode.house.gov/x',
+      (d) =>
+        `<div id="notice-banner">Notice. <br>The United States Code Online is current through Public Law ${d}.</div><span class="lawsInEffect">Text contains those laws in effect through Public Law ${d}.</span><p>Rule</p>`,
+      ['119-142 (November 10, 2026)', '119-149 (November 23, 2026)'],
+    ],
+    [
+      'https://laws-lois.justice.gc.ca/x',
+      (d) =>
+        `<span class="fileSize">[${d === '2026-10-29' ? 710 : 699} KB]</span><p id="assentedDate">Act current to ${d} and last amended on 2025-12-15.</p><dl id="wb-dtmd"><dt>Date modified: </dt><dd>${d}</dd></dl><p>Rule</p>`,
+      ['2026-10-29', '2026-11-12'],
+    ],
+    [
+      'https://www.canada.ca/x',
+      (d) =>
+        `<p>Rule</p><section class="pagedetails"><h2>Page details</h2><gcds-date-modified> ${d} </gcds-date-modified></section>`,
+      ['2025-11-26', '2026-11-26'],
+    ],
+    [
+      'https://www.bamf.de/x',
+      (d) =>
+        `<h1><span>Einbürgerung</span><span class="c-meta"><span class="aural">Datum: </span><span class="c-meta__item">${d}</span></span></h1><p>Rule</p>`,
+      ['16.11.2026', '23.11.2026'],
+    ],
+    [
+      'https://justica.gov.pt/x',
+      (d) =>
+        `<p class="mt-3 Hero_LastModifiedOnDate"> Atualizado em ${d} </p><p>Rule</p>`,
+      ['09.10.2026', '23.11.2026'],
+    ],
+    [
+      'https://sede.mjusticia.gob.es/x',
+      (d) =>
+        `<div class="date-hour"><span id="date">${d}</span><span id="hour">03:50</span></div><p>Rule</p>`,
+      ['sábado, 28 noviembre 2026', 'domingo, 29 noviembre 2026'],
+    ],
+    [
+      'https://www.mm2h.gov.my/x',
+      (d) =>
+        `<p>Rule</p><div class="details mt-1"><p>Email us</p></div><div class="details"><p class="mb-1">Today Visitors : <span>${d}</span></p></div>`,
+      ['798', '1,591'],
+    ],
+    [
+      'https://www.imi.gov.my/x',
+      (d) => `<p class='sfcd-date'>${d}</p><p>Rule</p>`,
+      [
+        'Tuesday : November 24, 2026 - 3.28 pm',
+        'Saturday : November 28, 2026 - 3.32 pm',
+      ],
+    ],
+    [
+      'https://www.jpn.gov.my/x',
+      (d) =>
+        `<p>Rule</p><div class="jpn-visitor-stats"><span>Visitors Today :</span><strong>${d}</strong></div><p>© 2026 JPN Malaysia.<span class="jpn-last-updated">Last updated: ${d === '1,928' ? '24 November 2026' : '27 November 2026'}</span></p>`,
+      ['1,928', '2,948'],
+    ],
+  ];
+  for (const [url, html, [a, b]] of elements) {
+    expect(status(page(html(a)), page(html(b)), url), url).toBe('markup-only');
+    expect(
+      status(page(html(a)), page(html(b)), 'https://example.gov/x'),
+      `other site ${url}`,
+    ).toBe('changed');
+  }
+});
+
+test('review120-2: each side is decoded with its own declared encoding', () => {
+  const local = Buffer.concat([
+    Buffer.from('<html><head><meta charset="ISO-8859-15"></head><body><p>'),
+    Buffer.from([0xa4]),
+    Buffer.from('100</p></body></html>'),
+  ]);
+  const remote = Buffer.concat([
+    Buffer.from('<html><head><meta charset="ISO-8859-15"></head><body><p>'),
+    Buffer.from([0xa4]),
+    Buffer.from('100 </p></body></html>'),
+  ]);
+  // The new response says windows-1252 (¤100); the snapshot meant €100.
+  expect(
+    compare(
+      entry('policy-sources/a.html', local),
+      local,
+      remote,
+      'text/html; charset=windows-1252',
+    ).status,
+  ).toBe('changed');
+  // An unknown declared encoding on either side: compare bytes.
+  const odd = Buffer.from(
+    '<html><head><meta charset="x-unknown"></head><body><p>a</p></body></html>',
+  );
+  expect(
+    compare(
+      entry('policy-sources/a.html', odd),
+      odd,
+      Buffer.from(page('<p>a</p>')),
+    ).status,
+  ).toBe('changed');
+});
+
+test('review120-2: a real page mentioning an Incapsula incident ID is not a challenge', () => {
+  const real = (fee) =>
+    Buffer.from(
+      page(
+        `<p>If blocked, quote your Incapsula incident ID. Fee ${fee}</p><script src="/_Incapsula_Resource?SWJIYLWA=1"></script>`,
+      ),
+    );
+  const local = Buffer.from(
+    page('<p>If blocked, quote your Incapsula incident ID. Fee £100</p>'),
+  );
+  expect(blockedResponse('policy-sources/a.html', local, real('£120'))).toBe(
+    undefined,
+  );
+  expect(
+    compare(entry('policy-sources/a.html', local), local, real('£120')).status,
+  ).toBe('changed');
+});
+
+test('review120-2: only a leading %PDF- marks a PDF', () => {
+  const error = Buffer.from(
+    '<html><body><p>Error: expected %PDF-1.7 document</p></body></html>',
+  );
+  expect(
+    blockedResponse('policy-sources/a.pdf', Buffer.from('%PDF-1.7'), error),
+  ).toMatch(/^响应不是 PDF/);
+});
+
+test('review120-2: a redirect that ends in 404 keeps the final URL', () => {
+  const error = Object.assign(new Error('HTTP 404 Not Found'), {
+    finalUrl: 'https://a.gov/gone',
+  });
+  expect(fetchFailure(error, 'https://a.gov/doc')).toEqual({
+    status: 'failed',
+    detail: 'HTTP 404（跳转到 https://a.gov/gone）',
+    retired: true,
+  });
+  expect(fetchFailure(new Error('HTTP 410 Gone'), 'https://a.gov/doc')).toEqual(
+    { status: 'failed', detail: 'HTTP 410', retired: true },
+  );
+});
+
+test('review120-2: a register without SRC rows gives the zero-comparison notice', () => {
+  expect(parseRegister('')).toEqual([]);
+  expect(parseRegister('## 一级来源\n\n| ID |\n|---|\n')).toEqual([]);
+  expect(report(parseRegister(''), []).text).toContain(
+    '没有任何来源完成联网比较',
+  );
+});
+
+test('review120-2: markup-only is a warning, one line per site, details on request', () => {
+  const entries = [
+    e('SRC-1', 'a.gov'),
+    e('SRC-2', 'a.gov'),
+    e('SRC-3', 'b.gov'),
+  ];
+  const results = [
+    { status: 'markup-only', detail: '正文一致、标记变化' },
+    { status: 'markup-only', detail: '正文一致、标记变化' },
+    { status: 'unchanged', detail: '' },
+  ];
+  const { text, exitCode } = report(entries, results);
+  expect(exitCode).toBe(0);
+  expect(text).toContain('- a.gov：2 个快照（SRC-1、SRC-2）');
+  expect(text).not.toContain('SRC-1 policy-sources/SRC-1.html');
+  expect(text).toContain(
+    'Summary: 1 unchanged / 0 changed / 2 markup-only (warning) / 0 register mismatch / 0 fetch failed (warning; 0 retired address) / 0 dynamic',
+  );
+  expect(report(entries, results, { markupDetails: true }).text).toContain(
+    '  - SRC-1 policy-sources/SRC-1.html',
+  );
+});
+
+// review120-3: the text layer is strict. Text changes anywhere in the
+// document are `changed`; only exactly identical bytes are `unchanged`.
+
+test('review120-3: a UTF-16LE page with a BOM is compared by its text, not by bytes rewritten as line ends', () => {
+  const utf16 = (text) =>
+    Buffer.from(`\ufeff<html><body><p>${text}</p></body></html>`, 'utf16le');
+  // č is U+010D (0d 01), Ċ is U+010A (0a 01).
+  expect(status(utf16('č'), utf16('Ċ'))).toBe('changed');
+});
+
+test('review120-3: a title in a top-level <header> and text after an inner </body> count', () => {
+  const header = (title) =>
+    doc(
+      `<header><nav>Menu</nav><h1 id="page-title">${title}</h1></header><main><p>Rule</p></main>`,
+    );
+  expect(status(header('Stamp 4'), header('Stamp 5'))).toBe('changed');
+  const inner = (text) =>
+    doc(
+      `<main><p>Rule</p><div class="contact"><body><p>Call us</p></body><p>${text}</p></div></main>`,
+    );
+  expect(status(inner('Open 9 to 5'), inner('Open 9 to 4'))).toBe('changed');
+});
+
+test('review120-3: text moving between cells of a table without end tags counts', () => {
+  // "2004." moves from the end of row 3 to the start of row 4: the joined
+  // text is the same, the cells are not.
+  const table = (third, fourth) =>
+    page(`<table><tr><td>€10<td>${third}<tr><td>${fourth}<td>€20</table>`);
+  expect(
+    status(
+      table('3. Regulations 2004.', '4. Fee'),
+      table('3. Regulations', '2004. 4. Fee'),
+    ),
+  ).toBe('changed');
+});
+
+test('review120-3: a registered element only blanks its dynamic part', () => {
+  const bamf = (date, topic) =>
+    page(
+      `<h1><span>Einbürgerung</span><span class="c-meta"><span class="aural">Datum: </span><span class="c-meta__item">${date}</span><span class="aural">Format: </span><span class="c-meta__item">Artikel</span><span class="aural">Thema: </span><span class="c-meta__item">${topic}</span></span></h1>`,
+    );
+  const bamfUrl = 'https://www.bamf.de/x';
+  expect(
+    status(
+      bamf('16.11.2026', 'Integration'),
+      bamf('16.11.2026', 'Staatsangehörigkeit'),
+      bamfUrl,
+    ),
+  ).toBe('changed');
+  expect(
+    status(
+      bamf('16.11.2026', 'Integration'),
+      bamf('23.11.2026', 'Integration'),
+      bamfUrl,
+    ),
+  ).toBe('markup-only');
+  const lawsUrl = 'https://laws-lois.justice.gc.ca/eng/acts/x';
+  const assented = (current, amended) =>
+    page(
+      `<p id='assentedDate'>Act current to ${current} and <a href='index.html#hist'>last amended</a> on ${amended}.</p><p>Rule</p>`,
+    );
+  expect(
+    status(
+      assented('2026-10-29', '2025-12-15'),
+      assented('2026-11-12', '2025-12-15'),
+      lawsUrl,
+    ),
+  ).toBe('markup-only');
+  expect(
+    status(
+      assented('2026-10-29', '2025-12-15'),
+      assented('2026-10-29', '2026-11-03'),
+      lawsUrl,
+    ),
+  ).toBe('changed');
+});
+
+test('review120-3: element rules read the real id and class attributes', () => {
+  const tricky = (fee) =>
+    page(`<p title="id='assentedDate'">Fee $${fee}, current to 2026-10-29</p>`);
+  expect(
+    status(tricky(100), tricky(120), 'https://laws-lois.justice.gc.ca/x'),
+  ).toBe('changed');
+  expect(attributes(`<p title="id='assentedDate'" class="a b">`)).toEqual(
+    new Map([
+      ['title', "id='assentedDate'"],
+      ['class', 'a b'],
+    ]),
+  );
+});
+
+test('review120-3: an AWS WAF marker inside a comment does not make a challenge page', () => {
+  const local = Buffer.from(page('<p>Rule</p>'));
+  const commented =
+    '<html><head><!-- window.awsWafCookieDomainList = [] --></head><body></body></html>';
+  expect(
+    blockedResponse('policy-sources/a.html', local, Buffer.from(commented)),
+  ).toBe(undefined);
+  const challenge =
+    '<html><head><script>window.awsWafCookieDomainList = [];</script></head><body></body></html>';
+  expect(
+    blockedResponse('policy-sources/a.html', local, Buffer.from(challenge)),
+  ).toBe('人机验证页');
+});
+
+test('review120-3: a malformed registered hash is a register mismatch, not a skipped snapshot', async () => {
+  const tick = '`';
+  const snap = (name, hash) =>
+    `${tick}policy-sources/${name}${tick}（sha256 ${tick}${hash}${tick}）`;
+  const text = [
+    '## 一级来源',
+    '',
+    '| ID | 等级 | 标题 | URL | 发布日 | 抓取日 | 本地快照 | 状态 |',
+    '|---|---|---|---|---|---|---|---|',
+    `| SRC-900 | GUIDANCE | t | https://example.gov/a ；https://example.gov/b | — | — | ${snap('a.html', 'z' + 'a'.repeat(63))}；${snap('b.html', 'b'.repeat(64))} | archived |`,
+    '',
+  ].join('\n');
+  const entries = parseRegister(text);
+  expect(entries.map((entry) => entry.snapshot)).toEqual([
+    'policy-sources/a.html',
+    'policy-sources/b.html',
+  ]);
+  expect(
+    await checkEntry(entries[0], new URL('./no-such-root/', import.meta.url)),
+  ).toEqual({
+    status: 'register',
+    detail: '登记的 sha256 缺失或格式错误（应为 64 位小写十六进制）',
+  });
+});
+
+test('review120-3: the mm2h counter rule leaves other div.details as text', () => {
+  const box = (email) =>
+    page(
+      `<div class="details mt-1"><p>${email}</p></div><div class="details"><p>Today Visitors : <span>798</span></p></div>`,
+    );
+  expect(
+    status(box('Email a'), box('Email b'), 'https://www.mm2h.gov.my/x'),
+  ).toBe('changed');
+});
+
+test('review120-3: a site registered with an encoding is decoded with it when the page declares none', () => {
+  const latin = (text) =>
+    Buffer.concat([
+      Buffer.from('<html><body><p>'),
+      Buffer.from(text, 'latin1'),
+      Buffer.from('</p></body></html>'),
+    ]);
+  const url = 'https://www.pgdlisboa.pt/leis/x.php';
+  expect(status(latin('Artigo 1.º'), latin('Artigo 1.º '), url)).toBe(
+    'markup-only',
+  );
+  expect(status(latin('Artigo 1.º'), latin('Artigo 2.º'), url)).toBe('changed');
+  // Elsewhere undeclared non-UTF-8 bytes are still compared as bytes.
+  expect(status(latin('Artigo 1.º'), latin('Artigo 1.º '))).toBe('changed');
+});
+
+// review120-4: empty table cells keep their place; narrower dynamic rules;
+// one level of entity decoding; text-only elements.
+
+test('review120-4: text moving into an adjacent empty cell counts', () => {
+  const row = (granted, next) =>
+    page(
+      `<table><tr><th>Route</th><th>Period granted</th><th></th></tr><tr><td>Partner</td><td>${granted}</td><td>${next}</td></tr></table>`,
+    );
+  expect(status(row('3 years', ''), row('', '3 years'))).toBe('changed');
+  const loose = (granted, next) =>
+    page(`<table><tr><td>Partner<td>${granted}<td>${next}</table>`);
+  expect(status(loose('3 years', ''), loose('', '3 years'))).toBe('changed');
+  // Empty paragraphs elsewhere still do not count.
+  expect(status(page('<p>Rule</p><p></p>'), page('<p>Rule</p>'))).toBe(
+    'markup-only',
+  );
+});
+
+test('review120-4: the mm2h counter rule only blanks the counts', () => {
+  const box = (label, count) =>
+    page(
+      `<div class="details"><p class="mb-1">Today Visitors : <span>798</span></p><p>${label} : <span>${count}</span></p></div>`,
+    );
+  const url = 'https://www.mm2h.gov.my/x';
+  expect(
+    status(
+      box('Monthly Visitors 2026', '96,708'),
+      box('Monthly Visitors 2027', '96,708'),
+      url,
+    ),
+  ).toBe('changed');
+  expect(
+    status(
+      box('Monthly Visitors 2026', '96,708'),
+      box('Monthly Visitors 2026', '113,439'),
+      url,
+    ),
+  ).toBe('markup-only');
+});
+
+test('review120-4: the imi.gov.my clock rule only blanks a real weekday, date and time', () => {
+  const clock = (text) => page(`<p class='sfcd-date'>${text}</p><p>Rule</p>`);
+  const url = 'https://www.imi.gov.my/x';
+  expect(
+    status(
+      clock('Tuesday : November 24, 2026 - 3.28 pm'),
+      clock('Notice : November 24, 2026 - 3.28 pm'),
+      url,
+    ),
+  ).toBe('changed');
+  expect(
+    status(
+      clock('Tuesday : November 24, 2026 - 3.28 pm'),
+      clock('Saturday : November 28, 2026 - 3.32 pm'),
+      url,
+    ),
+  ).toBe('markup-only');
+  expect(
+    status(
+      clock('Selasa : November 24, 2026 - 3.28 pm'),
+      clock('Sabtu : November 28, 2026 - 3.38 pm'),
+      url,
+    ),
+  ).toBe('markup-only');
+});
+
+test('review120-4: entities are decoded once; &amp;euro; is not €', () => {
+  expect(
+    status(page('<p>Fee &euro;100</p>'), page('<p>Fee &amp;euro;100</p>')),
+  ).toBe('changed');
+  expect(status(page('<p>Fee &euro;100</p>'), page('<p>Fee €100</p>'))).toBe(
+    'markup-only',
+  );
+});
+
+test('review120-4: angle brackets inside textarea and title are text', () => {
+  expect(
+    status(
+      page('<textarea>See <section-7></textarea>'),
+      page('<textarea>See <section-8></textarea>'),
+    ),
+  ).toBe('changed');
+  const titled = (t) =>
+    `<html><head><title>${t}</title></head><body><p>Rule</p></body></html>`;
+  expect(status(titled('Fees <2026>'), titled('Fees <2027>'))).toBe('changed');
+});
