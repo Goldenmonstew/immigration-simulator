@@ -425,13 +425,10 @@ export function activeUkAnswers(draft: Draft): Draft {
       }),
     };
   };
-  const {
-    principal,
-    principalScreening,
-    principalCompleted,
-    principalStep,
-    ...applicant
-  } = draft;
+  const { principal, principalScreening, principalCompleted, ...applicant } =
+    draft;
+  // The step being edited in the principal's answers is not an answer.
+  delete applicant.principalStep;
   return {
     ...applicant,
     screening: activeScreening(draft.screening),
@@ -443,7 +440,6 @@ export function activeUkAnswers(draft: Draft): Draft {
         principalScreening:
           principalScreening && activeScreening(principalScreening),
         principalCompleted,
-        principalStep,
       })),
   };
 }

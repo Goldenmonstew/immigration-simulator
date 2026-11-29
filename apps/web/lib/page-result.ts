@@ -53,14 +53,16 @@ export function readPageResult<D extends CountryDraft, K>(
       mode !== 'refresh' &&
       (!country.scenarioLinks || !hasDraft(country));
     // A link carries only the answers shown; opening one made from the local
-    // draft keeps that draft and the answers it hides.
+    // draft keeps that draft and the answers it hides. The questionnaire's
+    // step and completion flag are not answers.
+    const answers = (value: D) =>
+      JSON.stringify({
+        ...(country.activeAnswers?.(value) ?? value),
+        step: 0,
+        completed: true,
+      });
     const local = importing ? draftStorage(country).draft : undefined;
-    if (
-      importing &&
-      (!local ||
-        JSON.stringify(country.activeAnswers?.(local) ?? local) !==
-          JSON.stringify(draft))
-    )
+    if (importing && (!local || answers(local) !== answers(draft)))
       draftStorage(country, draft);
     if (!cached && (importing || source === null))
       rememberResult(country, draft, result, locale, deviceDay);

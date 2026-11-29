@@ -28,13 +28,19 @@ function screeningAnswered(screening: Draft['screening']) {
 
 // The step to correct in a finished draft: the applicant's screening, then
 // the principal (step 9), whose details a dependant must have completed
-// unless their screening stopped the questionnaire.
+// unless their screening stopped the questionnaire. Without principal
+// details (a comparison dated into a dependant period) the engine reports
+// the principal's conditions as to be confirmed.
 function unansweredStep(draft: Draft) {
   if (!screeningAnswered(draft.screening)) return 1;
-  if (stoppedEarly(draft.screening) || !needsPrincipal(draft)) return;
+  if (
+    stoppedEarly(draft.screening) ||
+    !needsPrincipal(draft) ||
+    !draft.principal
+  )
+    return;
   const screening = draft.principalScreening;
   if (
-    !draft.principal ||
     !screening ||
     !screeningAnswered(screening) ||
     (draft.principalCompleted !== true && !stoppedEarly(screening))
@@ -77,6 +83,8 @@ export function decodeUkDraft(
         !draft.principalScreening))
   )
     return undefined;
+  // A finished questionnaire is assessed on its simulation date.
+  if (draft.completed && !validDate(draft.simulationDate)) return undefined;
   const step = draft.completed ? unansweredStep(draft) : undefined;
   if (step === undefined) return draft;
   if (mode !== 'show-correction') return undefined;
