@@ -724,10 +724,31 @@ test('task 148: R74 notes the expired R117(9)(d) public policy (SRC-570)', () =>
     'at the time of that application, the person was a non-accompanying family member of the sponsor and was not examined',
   );
   expect(en.explanation).toContain('declared but not examined');
-  // review148-3 risk 1: earlier closed cases count only if reconsidered or
-  // sent back within the policy period.
-  expect(check.explanation).toContain('之后才发回重审的不适用');
-  expect(en.explanation).toContain('sent back only after');
+  // review148-5: the boundary is a final decision made before 2019-05-31,
+  // and the after-deadline send-back clause covers only receipts in the
+  // policy period (SRC-570).
+  expect(check.explanation).toContain(
+    '2019-05-31 前收件、且在该日前尚无最终决定的申请，符合时间条件',
+  );
+  expect(check.explanation).toContain(
+    '2019-05-31 至 2026-09-10 收件的申请，符合时间条件，包括在 2026-09-10 后发回重审的申请',
+  );
+  expect(check.explanation).toContain(
+    '该期间内待重新考虑，或经上诉或司法复核发回 IRCC 作新决定的申请，也符合时间条件',
+  );
+  expect(en.explanation).toContain(
+    'received before 2019-05-31 with no final decision made before that date',
+  );
+  expect(en.explanation).toContain(
+    'received from 2019-05-31 to 2026-09-10 meets it, including one sent back for redetermination after 2026-09-10',
+  );
+  for (const text of [check.explanation, en.explanation]) {
+    expect(text).not.toContain('当日已结案');
+    expect(text).not.toContain('当日仍在审');
+    expect(text).not.toContain('不影响');
+    expect(text).not.toContain('closed by that date');
+    expect(text).not.toContain('does not change that');
+  }
 });
 
 // review148-4 #2: a sponsor who never applied for permanent residence (for
@@ -780,6 +801,12 @@ test('task 148: R117(9)(d) wording matches in the result, question and register'
   );
   const zh = filedFamily({}).checks.find((c) => c.id === 'CA-R74')!.explanation;
   expect(zh).toContain('不随行家庭成员且未接受检查');
-  expect(zh).toContain('只靠重新考虑或发回重审取得适用资格');
-  expect(zh).toContain('当日仍在审的早期收件已满足时间条件');
+  expect(zh).toContain('且在该日前尚无最终决定');
+  const transition = section.slice(
+    section.indexOf('"Applications received on or before September 10, 2026"'),
+  );
+  expect(transition).toContain(
+    '2019-05-31 前收件、且在该日前尚无最终决定的申请，符合时间条件',
+  );
+  expect(transition).not.toContain('当日已结案');
 });
