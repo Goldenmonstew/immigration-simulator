@@ -38,6 +38,15 @@ export const spainRules: RuleMeta[] = [
     ],
     ['PD-098', 'PD-099', 'PD-100'],
   ),
+  rule(
+    'ES-N01-TP',
+    [
+      ref('SRC-084', 'art. 22.3'),
+      ref('SRC-541', 'Instrucción sexta (p8)'),
+      ref('SRC-542', 'Decisión 2022/382 art. 4; Decisión 2026/1912 art. 1'),
+    ],
+    ['PD-435'],
+  ),
   rule('ES-N02', [
     ref('SRC-084', 'art. 22.1'),
     ref('SRC-322', 'Orden JUS/1625/2016 anexo §2.h'),
@@ -174,6 +183,15 @@ export const spainRules: RuleMeta[] = [
   rule('ES-L01-SINGLE', [ref('SRC-083', 'art. 183.2')], ['PD-097']),
   rule('ES-L01-TOTAL', [ref('SRC-083', 'art. 183.2')], ['PD-097']),
   rule('ES-L02', [ref('SRC-083', 'art. 183.2')], ['PD-285']),
+  rule(
+    'ES-L15',
+    [
+      ref('SRC-541', 'Instrucción sexta.2 (p8)'),
+      ref('SRC-542', 'Decisión 2022/382 art. 4; Decisión 2026/1912 art. 1'),
+      ref('SRC-083', 'art. 183.1'),
+    ],
+    ['PD-435'],
+  ),
   rule('ES-L03', [ref('SRC-083', 'arts. 183.3.a, 184.4')]),
   rule('ES-L04', [ref('SRC-083', 'arts. 183.3.b, 184.4')], ['PD-286']),
   rule(
@@ -257,6 +275,32 @@ export const spainRules: RuleMeta[] = [
       ref('SRC-332', 'art. 71 bis.4'),
     ],
     ['PD-285', 'PD-289'],
+  ),
+  rule(
+    'ES-E10',
+    [
+      ref('SRC-331', 'Directiva 2003/109/CE art. 3.2.b'),
+      ref('SRC-083', 'art. 175'),
+      ref('SRC-542', 'Decisiones 2022/382 a 2026/1912, fechas de publicación'),
+      ref('SRC-543', 'Directiva 2001/55/CE art. 4.1'),
+    ],
+    ['PD-435'],
+  ),
+  rule(
+    'ES-E11',
+    [
+      ref('SRC-331', 'Directiva 2003/109/CE arts. 3.2.b, 4.2'),
+      ref('SRC-083', 'art. 176.a'),
+    ],
+    ['PD-435'],
+  ),
+  rule(
+    'ES-TP-RECORDS',
+    [
+      ref('SRC-541', 'Instrucción sexta (p8)'),
+      ref('SRC-331', 'Directiva 2003/109/CE art. 3.2.b'),
+    ],
+    ['PD-435'],
   ),
   rule(
     'ES-E04',
