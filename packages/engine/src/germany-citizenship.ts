@@ -136,7 +136,7 @@ export interface DeCitizenshipAnswers {
    */
   naturalisationBar?:
     | { kind: 'none' }
-    | { kind: 'withdrawal-final' | 'deception-finding'; on?: IsoDate };
+    | { kind: 'withdrawal-final' | 'deception-finding'; eventOn?: IsoDate };
   solemnDeclaration?: boolean;
   certificateHandedOver?: boolean;
   spouse?: {
@@ -512,7 +512,7 @@ function naturalisationBar(
   const a = req.citizenship ?? {};
   const bar = a.naturalisationBar;
   const years = p.naturalisationBarYears.value;
-  const event = bar && bar.kind !== 'none' ? bar.on : undefined;
+  const event = bar && bar.kind !== 'none' ? bar.eventOn : undefined;
   // BGB §§ 187 Abs. 1, 188 Abs. 2: the event day does not count, so the bar
   // ends on the anniversary and filing is possible the day after.
   const free = event && addDays(addYears(event, years), 1);

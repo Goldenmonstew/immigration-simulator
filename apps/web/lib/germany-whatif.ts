@@ -65,6 +65,7 @@ const focusByCondition: Record<string, keyof typeof germanyFocusControls> = {
   'DE-C42-time': 'date',
   'DE-C44': 'date',
   'DE-C46-application': 'date',
+  'DE-C53-bar': 'date',
   'DE-C55': 'date',
   'DE-C56-time': 'date',
   'DE-C11-deadline': 'date',

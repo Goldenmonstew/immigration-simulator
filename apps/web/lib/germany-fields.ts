@@ -233,6 +233,7 @@ export const permitFields: GermanyField[] = [
 export const tripFields: GermanyField[] = [
   date('departed', true),
   date('returned', true),
+  bool('foundWithoutRightElsewhere'),
 ];
 
 const titleKinds = [
@@ -1044,6 +1045,19 @@ export const citizenshipSections = {
       ),
     ]),
     choice('exclusionReview', ['cleared', 'excluded', 'pending']),
+    group('naturalisationBar', [
+      labelled(
+        choice('kind', ['none', 'withdrawal-final', 'deception-finding'], true),
+        'naturalisationBarKind',
+      ),
+      actualDate(
+        'eventOn',
+        false,
+        'eventOn',
+        undefined,
+        (r) => r.kind !== 'none',
+      ),
+    ]),
   ],
 } satisfies Record<string, GermanyField[]>;
 

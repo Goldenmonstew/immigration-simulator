@@ -2205,3 +2205,73 @@ test('a renewal confirmed only for the original date does not add Blue Card mont
     ).toBe('NOT_MET');
   }
 });
+
+test('the § 35a bar and the § 9b Abs. 1 Satz 5 trip answer read back; earlier drafts and shares keep their meaning (task 140)', () => {
+  const storage = new Map<string, string>();
+  vi.stubGlobal('localStorage', {
+    getItem: (key: string) => storage.get(key) ?? null,
+    setItem: (key: string, json: string) => storage.set(key, json),
+  });
+  const before: GermanyDraft = {
+    ...sampleDraft(),
+    routes: ['R06', 'R07'],
+    firstEntry: '2021-05-01',
+    permits: [{ kind: 'protection', from: '2021-05-01' }],
+    trips: [{ departed: '2026-07-01', returned: '2026-07-20' }],
+    mobility: {
+      titles: [
+        {
+          kind: 'protection',
+          validTo: '2027-04-30',
+          noOtherLossEvent: true,
+          trips: [],
+        },
+      ],
+    },
+  };
+  const pathway = (draft: GermanyDraft, id: string) =>
+    de.run(draft, 'zh-CN').columns[0].pathways.find((p) => p.id === id)!;
+  const bar = (draft: GermanyDraft) =>
+    pathway(draft, 'DE-R07').checks.find((c) => c.id === 'DE-C53-bar');
+
+  // A share from before the questions: the trip reads as no finding, as it
+  // did, and the bar reads back unanswered.
+  const old = decodeDraft(
+    de,
+    envelope({ ...storeGermanyAnswers(before), trips: before.trips }),
+  );
+  expect(old?.trips).toEqual(before.trips);
+  expect(old?.citizenship?.naturalisationBar).toBeUndefined();
+  expect(bar(old!)?.status).toBe('UNKNOWN');
+  const oldTime = pathway(old!, 'DE-R06').checks.find((c) => c.id === 'DE-C28');
+  expect(oldTime?.status).toBe('MET');
+
+  // An unanswered trip question is stored as pending and reads back unset.
+  draftStorage(de, before);
+  const raw = JSON.parse(storage.get('de-immigration-draft-v1')!);
+  expect(raw.trips[0].foundWithoutRightElsewhere).toBeNull();
+  expect(draftStorage(de).draft?.trips).toEqual(before.trips);
+
+  const answered: GermanyDraft = {
+    ...before,
+    trips: [{ ...before.trips![0], foundWithoutRightElsewhere: true }],
+    citizenship: {
+      naturalisationBar: { kind: 'deception-finding', eventOn: '2026-02-01' },
+    },
+  };
+  const shared = decodeDraft(de, encodeDraft(de, answered));
+  expect(shared?.trips).toEqual(answered.trips);
+  expect(shared?.citizenship?.naturalisationBar).toEqual(
+    answered.citizenship!.naturalisationBar,
+  );
+  expect(bar(shared!)?.status).toBe('NOT_MET');
+  expect(bar(shared!)?.explanation).toContain('2036-02-02');
+  const time = pathway(shared!, 'DE-R06').checks.find((c) => c.id === 'DE-C28');
+  expect(time?.status).toBe('NOT_MET');
+  expect(
+    bar({
+      ...answered,
+      citizenship: { naturalisationBar: { kind: 'none' } },
+    })?.status,
+  ).toBe('MET');
+});

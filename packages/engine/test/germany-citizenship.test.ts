@@ -1287,41 +1287,41 @@ describe('§ 35a StAG ten-year naturalisation bar', () => {
   });
 
   test('ten years from the day after the withdrawal became final or the finding was made (BGB §§ 187–188)', () => {
-    const withdrawn = bar({ kind: 'withdrawal-final', on: '2026-03-10' });
+    const withdrawn = bar({ kind: 'withdrawal-final', eventOn: '2026-03-10' });
     expect(withdrawn?.status).toBe('NOT_MET');
     expect(withdrawn?.explanation).toContain('2036-03-11');
-    expect(bar({ kind: 'deception-finding', on: '2026-02-01' })?.status).toBe(
-      'NOT_MET',
-    );
+    expect(
+      bar({ kind: 'deception-finding', eventOn: '2026-02-01' })?.status,
+    ).toBe('NOT_MET');
     const later = { simulationDate: '2036-03-11' };
     expect(
-      bar({ kind: 'withdrawal-final', on: '2026-03-10' }, 'R07', later, {
+      bar({ kind: 'withdrawal-final', eventOn: '2026-03-10' }, 'R07', later, {
         applicationOn: '2036-03-11',
       })?.status,
     ).toBe('MET');
     // An application made during the bar is inadmissible.
     expect(
-      bar({ kind: 'withdrawal-final', on: '2026-03-10' }, 'R07', later, {
+      bar({ kind: 'withdrawal-final', eventOn: '2026-03-10' }, 'R07', later, {
         applicationOn: '2036-03-10',
       })?.status,
     ).toBe('NOT_MET');
   });
 
   test('events before 2025-12-24 are open questions (PD-156)', () => {
-    const old = bar({ kind: 'withdrawal-final', on: '2025-12-23' });
+    const old = bar({ kind: 'withdrawal-final', eventOn: '2025-12-23' });
     expect(old?.status).toBe('UNKNOWN');
     expect(old?.pendingDetails).toEqual(['PD-156']);
     expect(
-      bar({ kind: 'deception-finding', on: '2025-11-01' })?.pendingDetails,
+      bar({ kind: 'deception-finding', eventOn: '2025-11-01' })?.pendingDetails,
     ).toEqual(['PD-156']);
-    expect(bar({ kind: 'withdrawal-final', on: '2025-12-24' })?.status).toBe(
-      'NOT_MET',
-    );
+    expect(
+      bar({ kind: 'withdrawal-final', eventOn: '2025-12-24' })?.status,
+    ).toBe('NOT_MET');
   });
 
   test('not checked before § 35a was in force', () => {
     expect(
-      bar({ kind: 'withdrawal-final', on: '2025-12-01' }, 'R07', {
+      bar({ kind: 'withdrawal-final', eventOn: '2025-12-01' }, 'R07', {
         simulationDate: '2025-12-23',
       }),
     ).toBeUndefined();
@@ -1330,12 +1330,13 @@ describe('§ 35a StAG ten-year naturalisation bar', () => {
   test('applies to all four naturalisation routes and decides the pathway', () => {
     for (const route of ['R07', 'R08', 'R16', 'R17'])
       expect(
-        bar({ kind: 'deception-finding', on: '2026-02-01' }, route)?.status,
+        bar({ kind: 'deception-finding', eventOn: '2026-02-01' }, route)
+          ?.status,
         route,
       ).toBe('NOT_MET');
     expect(
       citizenshipRoute('2018-01-01', {
-        naturalisationBar: { kind: 'deception-finding', on: '2026-02-01' },
+        naturalisationBar: { kind: 'deception-finding', eventOn: '2026-02-01' },
       }).status,
     ).toBe('NOT_MET');
     expect(citizenshipRoute('2018-01-01', {}).status).toBe('MET');

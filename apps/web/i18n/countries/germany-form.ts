@@ -90,6 +90,8 @@ export const deFormZh = {
   'de.field.trips': '出境记录',
   'de.field.departed': '离开德国的日期',
   'de.field.returned': '回到德国的日期',
+  'de.field.foundWithoutRightElsewhere':
+    '这次出境期间，在德获国际保护的你在其他欧盟成员国被发现、在当地没有居留权（§ 9b Abs. 1 Satz 5；不填按没有处理）',
   'de.field.titles': '逐份文书存续核查（§ 51 AufenthG）',
   'de.field.validTo': '文书有效期截止日',
   'de.field.continuingUnder81':
@@ -551,6 +553,10 @@ export const deFormZh = {
   'de.field.disregardExcess':
     '刑量刚超出 90 日额／3 个月缓刑上限（不超 21 日额）时，机关是否决定忽略（§ 12a Abs. 1 Satz 3）',
   'de.field.exclusionReview': '§ 11 法定排除事由与宪法保卫安全核查结论',
+  'de.field.naturalisationBar':
+    '入籍 Sperrfrist：以前的入籍被撤回，或在入籍程序中被认定欺诈（StAG § 35a）',
+  'de.field.naturalisationBarKind': '有没有这类决定',
+  'de.field.eventOn': '撤回不可撤销之日，或认定决定作出之日',
   'de.field.spouse': '德国公民配偶或登记伴侣入籍专用条件（StAG § 9）',
   'de.field.status': '婚姻或登记伴侣关系当前状态',
   'de.field.recognisedGermanRelationship':
@@ -899,6 +905,9 @@ export const deFormZh = {
   'de.option.custody': '有一项或多项国内自由刑判决（Freiheitsstrafe）',
 
   'de.option.cleared': '经核查无 § 11 排除事由',
+  'de.option.withdrawal-final': '以前的入籍按 § 35 被撤回，且决定已不可撤销',
+  'de.option.deception-finding':
+    '国籍机关在入籍程序中认定欺诈、胁迫、行贿或故意不实陈述',
   'de.option.excluded':
     '存在 § 11 排除事由（危害自由民主秩序、多重婚姻或严重驱逐事由）',
 
@@ -1094,6 +1103,8 @@ export const deFormEn: Record<keyof typeof deFormZh, string> = {
   'de.field.trips': 'Trips abroad',
   'de.field.departed': 'Date you left Germany',
   'de.field.returned': 'Date you came back to Germany',
+  'de.field.foundWithoutRightElsewhere':
+    'On this trip you, holding international protection in Germany, were found in another EU member state without a right of residence there (§ 9b Abs. 1 Satz 5; left blank means no)',
   'de.field.titles': 'Per-document retention review (§ 51 AufenthG)',
   'de.field.validTo': 'Document expiry date',
   'de.field.continuingUnder81':
@@ -1653,6 +1664,11 @@ export const deFormEn: Record<keyof typeof deFormZh, string> = {
     'Where the total slightly exceeds the 90-day-rate / 3-month limit (by at most 21 day rates), did the authority disregard the excess (§ 12a Abs. 1 Satz 3)?',
   'de.field.exclusionReview':
     '§ 11 statutory exclusion and constitutional protection security review',
+  'de.field.naturalisationBar':
+    'Naturalisation bar: an earlier naturalisation withdrawn, or deception found in a naturalisation procedure (StAG § 35a)',
+  'de.field.naturalisationBarKind': 'Is there such a decision?',
+  'de.field.eventOn':
+    'Day the withdrawal became final, or the finding was made',
   'de.field.spouse':
     'Conditions for the spouse or registered partner of a German citizen (StAG § 9)',
   'de.field.status': 'Current status of the marriage or registered partnership',
@@ -2086,6 +2102,10 @@ export const deFormEn: Record<keyof typeof deFormZh, string> = {
     'One or more final domestic custodial sentences (Freiheitsstrafe)',
 
   'de.option.cleared': 'Cleared of § 11 exclusion grounds',
+  'de.option.withdrawal-final':
+    'An earlier naturalisation was withdrawn under § 35 by a final decision',
+  'de.option.deception-finding':
+    'The nationality authority found deception, threats, bribery or deliberately false statements in a naturalisation procedure',
   'de.option.excluded':
     'Excluded under § 11 (anti-constitutional activity, plural marriage or serious expulsion ground)',
 
