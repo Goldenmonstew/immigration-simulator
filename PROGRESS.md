@@ -1402,3 +1402,4 @@
 | 1682 | 任务 143：希腊问卷"适用制度"新增"旧门槛投资首次申请"选项与说明、交割日说明，政策页黄金签证摘要补第 1/2026 号通函；测试旧草稿三种制度原样回读、新选项经分享链接回读、未知取值拒收 | `apps/web/lib/greece-fields.ts`、`apps/web/i18n/countries/greece-form.ts`、`apps/web/i18n/countries/greece.ts`、`apps/web/test/greece.test.tsx` |
 | 1683 | 任务 143：政策页新增"旧门槛投资可首次申请黄金签证"变更（日期取通函签发日 `gvEarlierCircularFrom`，SRC-550），GV-10 登记 PD-445，来源链接表补 SRC-550；回读测试补类型 | `packages/policy-data/src/parameters/greece-2026-11.ts`、`apps/web/lib/greece-policy.ts`、`apps/web/lib/sources.ts`、`apps/web/i18n/countries/greece.ts`、`apps/web/test/greece.test.tsx` |
 | 1684 | 任务 143 报告：通函原文出处、与调研摘要的差异、规则改动与测试名、NAT-03 核对结论、52779/2026 原件取不到的 URL | `docs/tasks/reports/143-gr-reform.md` |
+| 1685 | 任务 143 审核修正（review143-1）：PD-445 改为订金或预合同资料未知、仍可能落入第 2 行时保持待定；新增 PD-446（通函签发前替代文件的适用） | `docs/pending-details.md` |
