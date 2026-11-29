@@ -4,7 +4,10 @@ import { all, compare, p, reviewed, src, time } from './portugal-full-common';
 import type { PtFullContext, Verdict } from './portugal-full-common';
 import { basicPortugueseLevel } from './portugal-full-nationality';
 import type { PtPathway, PtTrip } from './portugal';
-import type { PtResidenceEvidence } from './portugal-full-types';
+import type {
+  PtFamilyIntegration,
+  PtResidenceEvidence,
+} from './portugal-full-types';
 import type { IsoDate } from './types';
 
 export const foreignLaw = (locator: string) => src('SRC-123', locator);
@@ -929,6 +932,39 @@ export function renewalCrime(ctx: PtFullContext, id: string) {
   );
 }
 
+// Lei 61/2025 art. 101(1), (3)–(5): a family reunification renewal in a
+// procedure started from its entry into force needs AIMA's finding on the
+// integration measures and means without social support (PD-441).
+export function familyRenewal(
+  ctx: PtFullContext,
+  id: string,
+  integration: PtFamilyIntegration | undefined,
+  date: IsoDate,
+) {
+  if (date < p.familyRenewalIntegrationFrom.value) return [];
+  return [
+    ctx.check(
+      id,
+      all(
+        integration === 'met'
+          ? true
+          : integration === 'not-met'
+            ? false
+            : undefined,
+        compare(ctx.req.residence?.means?.solidarityReliance, (v) => !v),
+      ),
+      '家庭团聚续期的融入条件与不靠社会救助',
+      'Family reunification renewal: integration conditions and no reliance on social support',
+      p.familyRenewalIntegrationFrom.sources,
+      ['PD-441'],
+      ctx.L(
+        '融入措施与语言、宪法价值认识的标准由 decreto regulamentar 规定，尚未找到已公布的条例；以 AIMA 的认定为准。',
+        'A decreto regulamentar sets the integration measures and the expected knowledge of Portuguese and constitutional values; none has been found published, so AIMA’s finding decides.',
+      ),
+    ),
+  ];
+}
+
 export function ordinaryRenewal(ctx: PtFullContext) {
   const { req, at, L, check, pathway } = ctx;
   const e = req.renewal;
@@ -978,6 +1014,14 @@ export function ordinaryRenewal(ctx: PtFullContext) {
         ? e.purposeEvidence
         : undefined;
   const fees = e?.purpose === 'blue-card' ? p.aimaBlueFees : p.aimaOrdinaryFees;
+  // DL 85-B/2025: a card that ended in its range relies on the AIMA payment
+  // proof, read here as the receipt (PD-442).
+  const expired = p.expiredPermitRenewal.value;
+  const paymentProof =
+    at >= expired.from &&
+    !!card?.to &&
+    card.to >= expired.expiredFrom &&
+    card.to <= expired.expiredUntil;
   const notes = [
     ...(e?.receiptIssuedOn
       ? [
@@ -986,11 +1030,24 @@ export function ordinaryRenewal(ctx: PtFullContext) {
             e.receiptIssuedOn <= at &&
               at <=
                 (e.receiptExtendedThrough ??
-                  addDays(e.receiptIssuedOn, p.renewalReceiptDays.value)),
+                  addDays(
+                    e.receiptIssuedOn,
+                    paymentProof
+                      ? expired.proofDays
+                      : p.renewalReceiptDays.value,
+                  )),
             '续期回执的效力期限',
             'Validity period of the renewal receipt',
-            p.renewalReceiptDays.sources,
-            ['PD-145'],
+            paymentProof
+              ? p.expiredPermitRenewal.sources
+              : p.renewalReceiptDays.sources,
+            paymentProof ? ['PD-145', 'PD-442'] : ['PD-145'],
+            paymentProof
+              ? L(
+                  `卡在 ${expired.expiredFrom} 至 ${expired.expiredUntil} 之间到期：${expired.acceptedUntil} 后凭 AIMA 续期缴费凭证，自签发起 ${expired.proofDays} 天有效；该凭证按问卷的回执签发日计（PD-442）。`,
+                  `The card ended between ${expired.expiredFrom} and ${expired.expiredUntil}: after ${expired.acceptedUntil} it is accepted with AIMA’s renewal payment proof, valid ${expired.proofDays} days from issue; the receipt date entered is read as the proof’s issue date (PD-442).`,
+                )
+              : undefined,
           ),
         ]
       : []),
@@ -1083,6 +1140,9 @@ export function ordinaryRenewal(ctx: PtFullContext) {
         ],
         ['PD-395'],
       ),
+      ...(e?.purpose === 'family-reunification'
+        ? familyRenewal(ctx, 'E06-FAMILY', e.familyIntegration, date)
+        : []),
       ...(e?.purpose === 'study'
         ? [
             health(ctx, 'E06-STUDY-HEALTH', [

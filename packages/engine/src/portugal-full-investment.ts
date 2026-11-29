@@ -13,6 +13,7 @@ import type { PtFullContext } from './portugal-full-common';
 import {
   aimaFees,
   compliance,
+  familyRenewal,
   foreignLaw,
   generalRefusal,
   health,
@@ -413,6 +414,9 @@ export function investmentResidence(
           ],
           ['PD-392', 'PD-395'],
         ),
+        ...(family
+          ? familyRenewal(ctx, 'D08-FAMILY', e.familyIntegration, ctx.at)
+          : []),
         ...(legacy ? [legacy] : []),
       ],
       { applicable, pilot, timing, timeChecks, notes: [documents, fee] },

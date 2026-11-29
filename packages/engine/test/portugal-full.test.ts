@@ -13,6 +13,7 @@ const adult: PtFullRequest = {
 
 const nationality: NonNullable<PtFullRequest['nationality']> = {
   statelessRecognized: true,
+  statelessRecognitionBasis: 'lei-47-2026',
   newLanguageAccepted: true,
   cultureAccepted: true,
   civicsAccepted: true,
@@ -1159,6 +1160,50 @@ describe('A · ordinary, stateless and pending naturalisation', () => {
     );
   });
 
+  test('from 2026-09-01 the stateless branch needs recognition under the Lei 47/2026 procedure', () => {
+    const request = {
+      route: 'stateless' as const,
+      birthDate: '2010-11-23',
+      nationality,
+    };
+    const basis = (
+      statelessRecognitionBasis: 'lei-47-2026' | 'other' | undefined,
+      patch: Partial<PtFullRequest> = {},
+    ) => ({
+      ...request,
+      ...patch,
+      nationality: { ...nationality, statelessRecognitionBasis },
+    });
+    expect(condition(A, 'A-STATELESS', request).sources).toContainEqual(
+      expect.objectContaining({ srcId: 'SRC-545' }),
+    );
+    statuses(A, basis('other'), {
+      'A-STATELESS': 'UNKNOWN',
+      'A11-FEE': 'UNKNOWN',
+    });
+    // A draft saved before the basis question keeps its recognition answer.
+    statuses(A, basis(undefined), { 'A-STATELESS': 'UNKNOWN' });
+    statuses(
+      A,
+      {
+        ...request,
+        nationality: { ...nationality, statelessRecognized: false },
+      },
+      { 'A-STATELESS': 'NOT_MET' },
+    );
+    // Filed before the procedure existed: the earlier reading applies.
+    statuses(A, basis(undefined, { simulationDate: '2026-08-31' }), {
+      'A-STATELESS': 'MET',
+      'A11-FEE': 'MET',
+    });
+    statuses(A, basis('other', { pendingApplication: '2026-08-31' }), {
+      'A-STATELESS': 'MET',
+    });
+    statuses(A, basis('other', { simulationDate: '2026-09-01' }), {
+      'A-STATELESS': 'UNKNOWN',
+    });
+  });
+
   test('emancipation legally acquired before repeal can be valid at a later old-law filing', () => {
     const request = {
       pendingApplication: '2025-06-01',
@@ -1945,11 +1990,15 @@ describe('D · investment residence', () => {
       holder: 'family' as const,
       relationshipContinues: true,
       familyEvidenceAccepted: true,
+      familyIntegration: 'met' as const,
       maintenance: 'maintained' as const,
       documentsReady: true,
     };
     const request = {
-      residence: resources,
+      residence: {
+        ...resources,
+        means: { ...resources.means, solidarityReliance: false },
+      },
       investment: evidence,
       permits,
       renewal,
@@ -1962,7 +2011,20 @@ describe('D · investment residence', () => {
       D08: 'MET',
       'D08-CRIME': 'MET',
       'D08-GENERAL': 'MET',
+      'D08-FAMILY': 'MET',
     });
+    // An ARI family member holds a family reunification permit (art. 98).
+    statuses(
+      D,
+      { ...request, investment: { ...evidence, familyIntegration: 'pending' } },
+      { 'D08-FAMILY': 'UNKNOWN' },
+    );
+    expect(
+      pathway(D, {
+        ...request,
+        investment: { ...evidence, holder: 'investor' },
+      }).checks.map(({ id }) => id),
+    ).not.toContain('PT-D08-FAMILY');
     expect(condition(D, 'D07-STAY', request).sources).toEqual(
       original.checks[1].sources,
     );
@@ -2134,6 +2196,127 @@ describe('E · ordinary temporary renewal', () => {
         renewal: { ...renewal, lateSubmissionAccepted: false },
       },
       { E01: 'NOT_MET' },
+    );
+  });
+
+  test('permits that ended from 2020-02-22 to 2025-06-30 rely on a 180-day AIMA payment proof (DL 85-B/2025)', () => {
+    const expired = {
+      permits: [
+        { kind: 'temporary' as const, from: '2023-07-01', to: '2025-06-30' },
+      ],
+      renewal: { ...renewal, receiptIssuedOn: '2025-08-01' },
+    };
+    const receipt = condition(E, 'E01-RECEIPT', {
+      ...expired,
+      simulationDate: '2026-01-28',
+    });
+    expect(receipt.status).toBe('MET');
+    expect(receipt.sources).toContainEqual(
+      expect.objectContaining({ srcId: 'SRC-546' }),
+    );
+    statuses(
+      E,
+      { ...expired, simulationDate: '2026-01-29' },
+      { 'E01-RECEIPT': 'NOT_MET' },
+    );
+    // A card that ended after 2025-06-30 keeps the 60-day receipt.
+    statuses(
+      E,
+      {
+        ...expired,
+        permits: [{ ...expired.permits[0], to: '2025-07-01' }],
+        simulationDate: '2025-10-01',
+      },
+      { 'E01-RECEIPT': 'NOT_MET' },
+    );
+    // Before DL 85-B/2025 came into force the receipt lasted 60 days.
+    statuses(
+      E,
+      {
+        ...expired,
+        renewal: { ...renewal, receiptIssuedOn: '2025-04-20' },
+        simulationDate: '2025-06-30',
+      },
+      { 'E01-RECEIPT': 'NOT_MET' },
+    );
+    statuses(
+      E,
+      {
+        ...expired,
+        renewal: { ...renewal, receiptIssuedOn: '2025-04-20' },
+        simulationDate: '2025-07-01',
+      },
+      { 'E01-RECEIPT': 'MET' },
+    );
+  });
+
+  test('family reunification renewals started from 2025-10-23 need the art. 101 integration finding', () => {
+    const family = {
+      residence: {
+        ...resources,
+        means: {
+          officialAssessment: 'clear' as const,
+          solidarityReliance: false,
+        },
+      },
+      renewal: {
+        ...renewal,
+        purpose: 'family-reunification' as const,
+        familyIntegration: 'met' as const,
+      },
+    };
+    expect(pathway(E, family).status).toBe('MET');
+    statuses(E, family, { E06: 'MET', 'E06-FAMILY': 'MET' });
+    expect(
+      condition(E, 'E06-FAMILY', {
+        ...family,
+        renewal: { ...family.renewal, familyIntegration: 'pending' },
+      }).pendingDetails,
+    ).toContain('PD-441');
+    statuses(
+      E,
+      {
+        ...family,
+        renewal: { ...family.renewal, familyIntegration: 'not-met' },
+      },
+      { 'E06-FAMILY': 'NOT_MET' },
+    );
+    statuses(
+      E,
+      {
+        ...family,
+        renewal: { ...family.renewal, familyIntegration: 'pending' },
+      },
+      { 'E06-FAMILY': 'UNKNOWN' },
+    );
+    statuses(
+      E,
+      {
+        ...family,
+        residence: {
+          ...family.residence,
+          means: { officialAssessment: 'clear', solidarityReliance: true },
+        },
+      },
+      { 'E06-FAMILY': 'NOT_MET' },
+    );
+    const ids = (patch: Partial<PtFullRequest>) =>
+      pathway(E, patch).checks.map(({ id }) => id);
+    // Procedures started before Lei 61/2025 came into force keep the old conditions.
+    expect(
+      ids({
+        ...family,
+        renewal: { ...family.renewal, filedOn: '2025-10-22' },
+      }),
+    ).not.toContain('PT-E06-FAMILY');
+    expect(
+      ids({
+        ...family,
+        renewal: { ...family.renewal, filedOn: '2025-10-23' },
+      }),
+    ).toContain('PT-E06-FAMILY');
+    expect(ids({ residence: resources, renewal })).not.toContain(
+      'PT-E06-FAMILY',
     );
   });
 

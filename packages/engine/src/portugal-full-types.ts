@@ -4,6 +4,9 @@ import type { IsoDate } from './types';
 
 export type PtOfficialReview = 'clear' | 'barred' | 'pending';
 
+/** AIMA's finding on the art. 101 integration conditions for a family reunification renewal. */
+export type PtFamilyIntegration = 'met' | 'not-met' | 'pending';
+
 export interface PtLanguageEvidence {
   kind:
     | 'accepted'
@@ -38,6 +41,8 @@ export interface PtNationalityCrime {
 
 export interface PtNationalityEvidence {
   statelessRecognized?: boolean;
+  /** How the recognition was made: AIMA's Lei 47/2026 procedure or otherwise. */
+  statelessRecognitionBasis?: 'lei-47-2026' | 'other';
   bornInOfficialPortugueseCountry?: boolean;
   officialPortugueseCountryNational?: boolean;
   languagePresumptionDisputed?: boolean;
@@ -205,6 +210,7 @@ export interface PtInvestmentEvidence {
   familyEvidenceAccepted?: boolean;
   /** The AIMA family reunification channel, based on where the family member is at filing. */
   familyApplicationChannel?: 'abroad' | 'in-portugal';
+  familyIntegration?: PtFamilyIntegration;
   entry?: 'schengen-visa' | 'visa-free' | 'other-legal' | 'irregular';
   lawfullyInPortugal?: boolean;
   firstEntry?: IsoDate;
@@ -250,8 +256,10 @@ export interface PtRenewalEvidence {
     | 'entrepreneur'
     | 'labour-integration'
     | 'blue-card'
+    | 'family-reunification'
     | 'other';
   purposeEvidence?: boolean;
+  familyIntegration?: PtFamilyIntegration;
   studyInterruptionAccepted?: boolean;
   studyEnrolled?: boolean;
   studyProgress?: boolean;

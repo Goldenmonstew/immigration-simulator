@@ -216,6 +216,15 @@ export function naturalisation(
   const e = req.nationality;
   const old = law === 'old';
   const stateless = !old && req.route === 'stateless';
+  // From Lei 47/2026's start, recognition comes from AIMA's procedure; other
+  // bases are for the registry to accept (PD-440).
+  const procedure = filing >= p.statelessProcedureFrom.value;
+  const recognised =
+    procedure && e?.statelessRecognized
+      ? e.statelessRecognitionBasis === 'lei-47-2026'
+        ? true
+        : undefined
+      : e?.statelessRecognized;
   const portugueseNational =
     e?.officialPortugueseCountryNational ?? req.route === 'cplp';
   const timeChecks = pilotChecks(pilot, ['A02', 'A02-CURRENT-ALTERNATIVE']);
@@ -270,7 +279,7 @@ export function naturalisation(
       ctx,
       'A11',
       filing,
-      stateless ? (e?.statelessRecognized === true ? true : undefined) : false,
+      stateless ? (recognised === true ? true : undefined) : false,
       old,
     ),
   ];
@@ -362,11 +371,20 @@ export function naturalisation(
           ? [
               check(
                 'A-STATELESS',
-                e?.statelessRecognized,
+                recognised,
                 '法定无国籍身份',
                 'Recognised stateless status',
-                [newLaw('art. 6(3), (12), p3')],
-                ['PD-384'],
+                [
+                  newLaw('art. 6(3), (12), p3'),
+                  ...p.statelessProcedureFrom.sources,
+                ],
+                ['PD-384', 'PD-440'],
+                procedure
+                  ? L(
+                      `自 ${p.statelessProcedureFrom.value} 起无国籍身份由 AIMA 按 Lei 47/2026 程序认定；以其他方式取得的认定能否用于入籍待确认。`,
+                      `From ${p.statelessProcedureFrom.value} AIMA recognises stateless status under the Lei 47/2026 procedure; whether a recognition made otherwise is accepted for nationality is to be confirmed.`,
+                    )
+                  : undefined,
               ),
             ]
           : [
