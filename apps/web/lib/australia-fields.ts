@@ -43,7 +43,12 @@ export type AustraliaField = {
       type: 'status-date';
       literals: readonly ('none' | 'never' | 'ongoing')[];
     }
-  | { type: 'choice'; options: readonly AuOption[] }
+  | {
+      type: 'choice';
+      options: readonly AuOption[];
+      /** Option labels that differ from the shared option text. */
+      labels?: Partial<Record<AuOption, AuOption>>;
+    }
   | { type: 'group' | 'list'; fields: AustraliaField[] }
   | {
       type: 'union-group';
@@ -141,6 +146,17 @@ const noFurtherStayOptions = [
   'waiver-pending',
   'barred',
 ] as const;
+// "waived" is an earlier answer that did not say on which ground the waiver
+// was granted.
+const noFurtherStay = (
+  label: AuFieldName = 'noFurtherStay',
+): AustraliaField => ({
+  name: 'noFurtherStay',
+  label,
+  type: 'choice',
+  options: noFurtherStayOptions,
+  labels: { waived: 'waived-unspecified' },
+});
 const section48Options = [
   'none',
   'qualifying-refusal',
@@ -157,10 +173,7 @@ export const step0Fields: AustraliaField[] = [
   choice('locationAtApplication', locations),
   choice('locationAtDecision', locations),
   bool('permissibleOnshoreVisa'),
-  {
-    ...choice('noFurtherStay', noFurtherStayOptions),
-    hint: 'noFurtherStayHint',
-  },
+  { ...noFurtherStay(), hint: 'noFurtherStayHint' },
   choice('section48History', section48Options),
   choice('regionalLockException', ['instrument-confirmed', 'claimed', 'none']),
   choice('visaCompliance', complianceOptions),
@@ -420,7 +433,7 @@ export const partnerFields: AustraliaField[] = [
     'needs-review',
     'transit',
   ]),
-  choice('noFurtherStay', noFurtherStayOptions, 'partnerNoFurtherStay'),
+  noFurtherStay('partnerNoFurtherStay'),
   choice('section48History', section48Options, 'partnerSection48History'),
   bool('section48LodgementRequirementsMet'),
   bool('temporaryStageGranted'),

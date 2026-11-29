@@ -355,7 +355,7 @@ function Question({
           ) : (
             field.options.map((option) => (
               <option key={option} value={option}>
-                {t(`au.option.${option}`)}
+                {t(`au.option.${field.labels?.[option] ?? option}`)}
               </option>
             ))
           )}

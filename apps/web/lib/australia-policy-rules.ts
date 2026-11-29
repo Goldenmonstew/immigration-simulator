@@ -149,6 +149,10 @@ const extraPending: Record<string, string[]> = {
   'AU-186-TRT-time-work': ['PD-085', 'PD-207'],
   'AU-CIT-time-absences': ['PD-084'],
   'AU-CIT-time-recent-absences': ['PD-084'],
+  // A (4AA) or (5A) waiver and an application made outside Australia.
+  'AU-lodgement-location': ['PD-455'],
+  'AU-PARTNER-onshore-status': ['PD-455'],
+  'AU-RRV-clearance': ['PD-455'],
 };
 
 function buildAustraliaRules(): RuleMeta[] {

@@ -34,12 +34,28 @@ export function withNoFurtherStay(
   /** Subclass applied for, to test a waiver under reg 2.05(4AA) against reg 2.07AG. */
   subclass: string,
 ): CountryCheck {
-  if (r.locationAtApplication !== 'onshore') return check;
   const skilled = auPublicCriteria.skilledWaiverVisas;
   const skilledWaiverCounts = [
     ...skilled.value.generalSkilled,
     ...skilled.value.subclasses,
   ].includes(subclass);
+  if (r.locationAtApplication !== 'onshore') {
+    // 8503 and s46(1A) apply in the migration zone, but reg 2.07AG has no
+    // such limit: whether it reaches an application made outside Australia
+    // is not stated (PD-455).
+    if (r.noFurtherStay !== 'waived-skilled' || skilledWaiverCounts)
+      return check;
+    if (check.status === 'MET') {
+      check.status = 'UNKNOWN';
+      check.pendingDetails = [...(check.pendingDetails ?? []), 'PD-455'];
+    }
+    check.explanation += textFor(r)(
+      ' 按 reg 2.05(4AA) 或 (5A) 获准豁免后，reg 2.07AG 只允许有效递交所列技术类签证，本签证不在其中；条文没有限定境内递交，在境外递交是否同样受限未写明（PD-455）。',
+      ' After a waiver under reg 2.05(4AA) or (5A), reg 2.07AG allows valid applications only for the listed skilled visas, and this visa is not one of them. The regulation does not limit this to applications made in Australia, and whether it reaches an application made outside Australia is not stated (PD-455).',
+    );
+    check.sources.push(...skilled.sources);
+    return check;
+  }
   const condition = r.noFurtherStay;
   if (
     condition === 'barred' ||

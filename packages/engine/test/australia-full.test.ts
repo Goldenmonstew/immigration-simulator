@@ -790,6 +790,66 @@ function combinedPartner(stream: 'onshore' | 'offshore'): AuFullRequest {
   };
 }
 
+describe('a (4AA) or (5A) waiver and an application made outside Australia (review144-4)', () => {
+  const offshore = (
+    pathway: AuFullPathId,
+    key: string,
+    noFurtherStay: AuFullRequest['noFurtherStay'],
+    extra: Partial<AuFullRequest> = {},
+  ) =>
+    evaluateAustraliaFull({
+      ...directEntry,
+      ...extra,
+      pathway,
+      locationAtApplication: 'offshore',
+      noFurtherStay,
+      locale: 'en',
+    }).columns[0].pathways[0].checks.find((c) => c.id === key)!;
+  const partner = combinedPartner('offshore');
+  const cases = [
+    ['AU-858', 'AU-lodgement-location', {}],
+    [
+      'AU-PARTNER',
+      'AU-PARTNER-onshore-status',
+      { ...partner, partner: { ...partner.partner } },
+    ],
+    ['AU-RRV', 'AU-RRV-clearance', { rrv: { status: 'current-pr' } }],
+  ] as const;
+  test.each(cases)(
+    '%s outside the list is unresolved (PD-455)',
+    (pathway, key, extra) => {
+      const withPartner = (answer: AuFullRequest['noFurtherStay']) =>
+        pathway === 'AU-PARTNER'
+          ? {
+              ...extra,
+              partner: { ...partner.partner, noFurtherStay: answer },
+            }
+          : extra;
+      const skilled = offshore(
+        pathway,
+        key,
+        'waived-skilled',
+        withPartner('waived-skilled'),
+      );
+      const general = offshore(
+        pathway,
+        key,
+        'waived-general',
+        withPartner('waived-general'),
+      );
+      expect(general.status).toBe('MET');
+      expect(skilled.status).toBe('UNKNOWN');
+      expect(skilled.pendingDetails).toContain('PD-455');
+      expect(skilled.explanation).toContain('reg 2.07AG');
+    },
+  );
+  test('a visa on the list made outside Australia is unaffected', () => {
+    expect(
+      offshore('AU-186-DE', 'AU-lodgement-location', 'waived-skilled').status,
+    ).toBe('MET');
+  });
+});
+
 test('a dated partner lodgement and a proposed visa lodgement can have different conditions', () => {
   const request = combinedPartner('onshore');
   for (const [current, original, proposed, combined] of [

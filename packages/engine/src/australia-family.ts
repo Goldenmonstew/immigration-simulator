@@ -482,7 +482,7 @@ function partnerChecks(r: AuFullRequest): CountryCheck[] {
         '820.211(1), (2)(d); Sch 3',
         'PD-214',
       ),
-      '820',
+      (stream ?? r.locationAtApplication) === 'offshore' ? '309' : '820',
     ),
     q(
       'AU-PARTNER-temporary-stage',

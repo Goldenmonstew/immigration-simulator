@@ -559,10 +559,37 @@ test.each([
   },
 );
 
-test('the first arrival hint only points to the s22(2) question when it is shown (review144-3)', () => {
-  const citizenship = form({ ...au.createDraft(), pathway: 'AU-CITIZENSHIP' });
-  expect(citizenship).toContain(t('au.form.firstArrivalHint'));
-  const regional = form({ ...au.createDraft(), pathway: 'AU-191' });
-  expect(regional).not.toContain(t('au.form.firstArrivalHint'));
-  expect(regional).toContain(t('au.form.firstArrivalHintPlain'));
+test('the first arrival hint only says it may be left blank where a blank date is accepted (review144-4)', () => {
+  const trips = [{ departed: '2026-03-01', returned: '2026-03-20' }];
+  const born = { bornInAustraliaOrFormerCitizen: 'born-in-australia' as const };
+  const citizenship: AustraliaDraft = {
+    ...au.createDraft(),
+    completed: true,
+    simulationDate: '2026-11-23',
+    pathway: 'AU-CITIZENSHIP',
+    trips,
+    citizenship: born,
+  };
+  expect(form(citizenship)).toContain(t('au.form.firstArrivalHint'));
+  expect(au.validateStep(citizenship)['au-trips-0-departed']).toBeUndefined();
+  // Only assessing 191, the same trips need a first arrival date, so the
+  // questionnaire does not say the date may be left blank.
+  const regional = { ...citizenship, pathway: 'AU-191' as const };
+  expect(form(regional)).not.toContain(t('au.form.firstArrivalHint'));
+  expect(form(regional)).not.toContain('id="au-firstArrival-hint"');
+  expect(au.validateStep(regional)['au-trips-0-departed']).toBe(
+    'au.error.beforeArrival',
+  );
+});
+
+test('an 8503 answer without its basis is labelled as such, other "waived" answers keep their label (review144-4)', () => {
+  const html = form(au.createDraft());
+  expect(html).toContain(
+    `<option value="waived">${t('au.option.waived-unspecified')}</option>`,
+  );
+  expect(t('au.option.waived-unspecified')).toBe('已获豁免，依据不明');
+  expect(t('au.option.waived-unspecified', 'en')).toBe(
+    'Waiver granted, basis unknown',
+  );
+  expect(t('au.option.waived')).toBe('已获正式豁免');
 });

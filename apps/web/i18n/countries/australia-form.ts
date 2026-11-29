@@ -53,8 +53,6 @@ export const auFormZh = {
     '{visitorFrom} 起申请的访客签证（{visitorSubclasses} 类）一律附 8503。自最近一次入境以来持有过附 8503 签证的人（包括入境后在境内获批的），在境内申请保护签证以外的实质签证（substantive visa）前须先获部长豁免（reg 2.05）。访客签证持有人常见的两项依据：一是获签后发生、本人无法控制并使情况发生重大变化的 compelling and compassionate circumstances（reg 2.05(4)），按此获准的豁免可用于包括 820 配偶签证在内的签证；二是确有意申请 {skilledWaiverVisas}（reg 2.05(4AA)），按此获准的豁免只能用于递交这些签证（reg 2.07AG(1)），不能用于 820、858、155 等。另有 reg 2.05(4AB)（Safe Haven Enterprise visa 现持有人或前持有人）等依据，不在本模拟范围。过桥签证不属于实质签证。',
   'au.form.firstArrivalHint':
     '在澳大利亚出生、没有首次入境记录的，可留空，并在下一问选择“在澳大利亚出生”。境外出生者（包括曾是澳大利亚公民的）请填写首次入境日。',
-  'au.form.firstArrivalHintPlain':
-    '在澳大利亚出生、此前没有入境记录的，可留空。',
   'au.form.bornInAustraliaOrFormerCitizenHint':
     '只须满足最后 {permanentMonths} 个月以永久居民身份在澳。曾是公民但在境外出生的，请填写首次入境日，否则最后 {permanentMonths} 个月无法判断。',
   'au.form.visasHint':
@@ -424,6 +422,7 @@ export const auFormZh = {
   'au.option.clearance': '入境移民查验区内（Immigration clearance）',
   'au.option.clear': '无限制 / 无不良记录',
   'au.option.waived': '已获正式豁免',
+  'au.option.waived-unspecified': '已获豁免，依据不明',
   'au.option.waived-general': '已获豁免：按 reg 2.05(4) 等不限签证类别的依据',
   'au.option.waived-skilled':
     '已获豁免：按 reg 2.05(4AA) 或 (5A)（只可递交技术类签证）',
@@ -633,8 +632,6 @@ export const auFormEn: Record<keyof typeof auFormZh, string> = {
     'Visitor visas (subclasses {visitorSubclasses}) applied for on or after {visitorFrom} always carry condition 8503. Anyone who has held a visa subject to 8503 since last entering Australia, including one granted in Australia, needs a ministerial waiver (reg 2.05) before applying in Australia for any substantive visa other than a protection visa. These are the two grounds most visitors rely on: compelling and compassionate circumstances that arose after the visa was granted, beyond your control, and that changed your circumstances significantly (reg 2.05(4)), which supports any visa including a subclass 820 partner visa; or a genuine intention to apply for a {skilledWaiverVisas} (reg 2.05(4AA)), which supports an application only for those visas (reg 2.07AG(1)), not for a subclass 820, 858 or 155 visa. Other grounds such as reg 2.05(4AB), for current or former Safe Haven Enterprise visa holders, are outside this simulator. Bridging visas are not substantive visas.',
   'au.form.firstArrivalHint':
     'If you were born in Australia and have no first arrival, leave this blank and choose “Born in Australia” in the next question. If you were born abroad, including as a former Australian citizen, enter your first arrival date.',
-  'au.form.firstArrivalHintPlain':
-    'If you were born in Australia and have no earlier arrival, leave this blank.',
   'au.form.bornInAustraliaOrFormerCitizenHint':
     'Only the final {permanentMonths} months as a permanent resident in Australia then apply. A former citizen born abroad should enter the first arrival date, or the final {permanentMonths} months cannot be assessed.',
   'au.form.visasHint':
@@ -1089,6 +1086,7 @@ export const auFormEn: Record<keyof typeof auFormZh, string> = {
   'au.option.clearance': 'In immigration clearance',
   'au.option.clear': 'No restriction / clear record',
   'au.option.waived': 'Waiver granted',
+  'au.option.waived-unspecified': 'Waiver granted, basis unknown',
   'au.option.waived-general':
     'Waiver granted under reg 2.05(4) or another ground not limited to certain visas',
   'au.option.waived-skilled':
