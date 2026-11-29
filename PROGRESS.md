@@ -1415,3 +1415,4 @@
 | 1615 | 任务 133 审核修正（review133-1 问题 4）：加拿大入籍递交后若评估已是最终失败（如三次考试都未通过，`NOT_MET`），进度显示评估的状态与文案、进度条清零，`cit-applied` 不再覆盖为"已递交"；仍有考试机会时照旧显示"已递交，等待后续步骤"；补连续三次未通过的复现测试 | `packages/game/src/packs/ca/rules.ts`、`packages/game/test/ca-pack.test.ts` |
 | 1616 | 任务 133 审核修正（review133-1 建议）：西班牙"最后可递交日"用例保留种子 3 预约成功、种子 1 预约失败两条分支，注释写明换种子的原因；葡萄牙报税卡注释与报告核对表改正（旧春季第三个可玩日是 4 月 25 日，新卡三天都在 6 月） | `packages/game/src/packs/pt/events.ts`、`packages/game/test/es-pack.test.ts`、`docs/tasks/reports/133-game-shell-followups.md` |
 | 1617 | 任务 133 审核修正（review133-1 问题 1 跟进）：已排期的卡打开时只放宽季节与日子类型，天气与节日仍核对（完整验收里只在雨天送达的旧卡、节日一次性卡两条既有用例要求如此）；三份旧存档夹具照常通过 | `packages/game/src/game.ts` |
+| 1618 | 任务 133 报告补审核修正一节（review133-1） | `docs/tasks/reports/133-game-shell-followups.md`、`PROGRESS.md` |
