@@ -117,9 +117,9 @@
   border-radius: 3px;
   accent-color: #0b0c0c;
 }
-/* Match the 2px dark border of the text inputs on the native controls. */
-.radios input:not(:focus-visible),
-.checkboxes input:not(:focus-visible) {
+/* Match the 2px dark border of the text inputs on unchecked controls. */
+.radios input:not(:checked, :focus-visible),
+.checkboxes input:not(:checked, :focus-visible) {
   outline: 2px solid #0b0c0c;
   outline-offset: -2px;
 }
