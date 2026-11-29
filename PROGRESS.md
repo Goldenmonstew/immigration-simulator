@@ -1398,3 +1398,4 @@
 | 1573 | 任务 120 审核修正（review120-4）：每个 td／th 在文本节点序列中占位（空单元格也算）；mm2h、jpn 计数规则只略过纯数字文本节点；imi.gov.my 时钟只认英文与马来文星期名；实体只解一层（未收录实体加标记，补 euro 等），textarea／title 内的 `<` 按文字处理；新增 5 个测试 | `packages/policy-data/scripts/check-sources.mjs`、`packages/policy-data/test/check-sources.test.mjs` |
 | 1574 | 任务 120 报告补审核修正一节（review120-4）与 `docs/versioning.md` 空单元格、实体一句：新数字 407／93／286／0／146／40（972 份快照）、与上一版的差异说明、§7.3 站点数更正 | `docs/tasks/reports/120-source-check.md`、`docs/versioning.md` |
 | 1700 | 任务 144 日本：登记 SRC-555（育成就労法施行期日：入管厅关係法令页与施行期日政令）、SRC-556（入管法施行規則 2027-04-01 版，別表第二 企業内転勤1号・2号与育成就労的在留期间），SRC-441 补企業内転勤分号与附則第7、8条定位 | `docs/SOURCES.md` |
+| 1701 | 任务 144 日本参数：最长在留期间加 `newStatusesFrom`（2027-04-01）与企業内転勤2号 12 个月、育成就労 24 个月，附 SRC-556 別表第二、SRC-441 附則第7条、SRC-555 施行期日 | `packages/policy-data/src/parameters/japan-2026-11.ts` |
