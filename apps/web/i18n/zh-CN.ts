@@ -69,7 +69,7 @@ export const zhCN = {
     '本机存储不可用，仍可继续玩；刷新或关闭页面后，这局进度可能丢失。',
   'game.yearQuarter': '第 {year} 年 · 第 {quarter} 季',
   'game.actionsLeft': '行动点 {count}',
-  'game.visaShort': '{count}月',
+  'game.visaShort': '在留{count}月',
   'game.visa': '签证剩余 {count} 个月',
   'game.renewedThisSeason': '本季已续签。',
   'game.renewedThrough': '本季已续签，当时签发的许可有效至 {date}。',

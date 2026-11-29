@@ -1399,3 +1399,4 @@
 | 1574 | 任务 120 报告补审核修正一节（review120-4）与 `docs/versioning.md` 空单元格、实体一句：新数字 407／93／286／0／146／40（972 份快照）、与上一版的差异说明、§7.3 站点数更正 | `docs/tasks/reports/120-source-check.md`、`docs/versioning.md` |
 | 1900 | 任务 156（设计评审问题 2）：`.notice` 改用 `.body .notice` 设上下 24px 外边距，压过 `.body p` 的上边距清零，提示框紧跟按钮或卡片时不再贴边（十二国共用） | `apps/web/app/site.module.css` |
 | 1901 | 任务 156（设计评审问题 1、10）：游戏桌面端地点列宽 250px → 292px，地点按钮改为弹性居中、可折行（CJK 仍整词优先，放不下再折），锁定地点右内边距 26px → 30px，长地名不再压住锁图标；底部工具栏去掉左中右三点分布，按钮聚拢在左、"换角色"单独靠右（仅桌面端） | `apps/web/app/uk/game/game.module.css` |
+| 1902 | 任务 156（设计评审问题 5）：游戏手机端两张进度卡改为单列；状态栏数值条加 1px 浅色槽位轮廓（约 3.7:1），高度桌面 8px → 10px、手机 5px → 8px；手机端在留徽章短写由"12月／12m"改为"在留12月／12m left" | `apps/web/app/uk/game/game.module.css`、`apps/web/i18n/zh-CN.ts`、`apps/web/i18n/en.ts` |

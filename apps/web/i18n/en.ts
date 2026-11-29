@@ -80,7 +80,7 @@ export const en: Record<keyof typeof zhCN, string> = {
     'Local storage is unavailable. You can keep playing, but progress may be lost when you refresh or close the page.',
   'game.yearQuarter': 'Year {year} · Quarter {quarter}',
   'game.actionsLeft': '{count} action points',
-  'game.visaShort': '{count}m',
+  'game.visaShort': '{count}m left',
   'game.visa': 'Permission: {count} month{count:s} left',
   'game.renewedThisSeason': 'You renewed this season.',
   'game.renewedThrough':
