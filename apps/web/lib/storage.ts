@@ -2,6 +2,7 @@ import type { CountryResult, Locale } from '@uk-immigration/engine';
 import type { CountryDraft, CountryModule } from './country-module';
 
 import { today } from './questionnaire';
+import { withinSizeLimits } from './share';
 
 type DraftModule<D extends CountryDraft> = Pick<
   CountryModule<D, never>,
@@ -41,14 +42,15 @@ export function hasDraft(country: StorageCountry) {
   }
 }
 
-// Saved drafts are external data: they pass the country's share checks
-// before anything reads them. A finished draft that no longer passes reopens
+// Saved drafts are external data: they pass the size limits of a link and
+// the country's share checks before anything reads them. A finished draft that no longer passes reopens
 // at the step to correct where the country supports it, otherwise it is
 // rejected. Stored answers are read in the format a share link carries.
 export function readStoredDraft<D extends CountryDraft>(
   country: Pick<DraftModule<D>, 'decodeDraft' | 'decodeStoredDraft'>,
   value: unknown,
 ): D | undefined {
+  if (!withinSizeLimits(value)) return undefined;
   const decode = country.decodeStoredDraft ?? country.decodeDraft;
   const finished =
     !!value &&

@@ -14,10 +14,19 @@ import {
 } from '../lib/questionnaire';
 import { readPageResult } from '../lib/page-result';
 import { activeUkAnswers, type Draft } from '../lib/questionnaire';
-import { MAX_LIST_ROWS, decodeDraft as decodeCountryDraft } from '../lib/share';
+import {
+  MAX_LINK_LENGTH,
+  MAX_LIST_ROWS,
+  decodeDraft as decodeCountryDraft,
+} from '../lib/share';
 import { japanModule } from '../lib/japan-module';
 import { ukModule } from '../lib/uk-module';
-import { decodeDraft, draftStorage, encodeDraft } from './uk-scenarios';
+import {
+  decodeDraft,
+  draftStorage,
+  encodeDraft,
+  readScenarios,
+} from './uk-scenarios';
 import { applyWhatIf, initialWhatIf } from '../lib/uk-whatif';
 
 // A link keeps the answers the questionnaire shows; the decoder accepts every
@@ -155,35 +164,93 @@ test('share input rejects malformed ISL and settlement fields', () => {
     ).toBeUndefined();
 });
 
-test('a list longer than any real answer makes a draft or link invalid', () => {
+// A crafted link or stored draft over a size limit reads as an invalid draft:
+// never an exception, which would report storage as unavailable.
+test('a link or stored draft over the size limits is an invalid draft', () => {
   const draft = createDraft();
   const absence = { from: '2025-07-01', to: '2025-07-20' };
-  const withAbsences = (count: number) =>
-    ({
-      ...draft,
-      timeline: { ...draft.timeline, absences: Array(count).fill(absence) },
-    }) as Draft;
-  expect(ukModule.decodeDraft(withAbsences(MAX_LIST_ROWS))).toBeDefined();
-  expect(ukModule.decodeDraft(withAbsences(MAX_LIST_ROWS + 1))).toBeUndefined();
-  expect(decodeDraft(encodeDraft(withAbsences(MAX_LIST_ROWS)))).toBeDefined();
-  expect(
-    decodeDraft(encodeDraft(withAbsences(MAX_LIST_ROWS + 1))),
-  ).toBeUndefined();
-  // Other countries' links share the same limit.
+  const withTimeline = (extra: object) =>
+    ({ ...draft, timeline: { ...draft.timeline, ...extra } }) as Draft;
+  const absences = (count: number) =>
+    withTimeline({ absences: Array(count).fill(absence) });
+  let deep: unknown = [];
+  for (let i = 0; i < 5000; i++) deep = [deep];
+  // Every list within its row limit, but too many values in all.
+  const crowded = withTimeline(
+    Object.fromEntries(
+      Array.from({ length: 25 }, (_, i) => [`extra${i}`, Array(900).fill(0)]),
+    ),
+  );
+  const oversized = [
+    absences(MAX_LIST_ROWS + 1),
+    withTimeline({ deep }),
+    crowded,
+  ];
+  // Only the size limits reject these: each fits in a link and passes the
+  // UK checks.
+  for (const value of oversized) {
+    expect(JSON.stringify(value).length).toBeLessThan(MAX_LINK_LENGTH);
+    expect(ukModule.decodeDraft(value)).toBeDefined();
+  }
+  expect(decodeDraft(encodeDraft(absences(MAX_LIST_ROWS)))).toBeDefined();
+  for (const value of oversized)
+    expect(
+      decodeDraft(Buffer.from(JSON.stringify(value)).toString('base64url')),
+    ).toBeUndefined();
+  expect(decodeDraft('A'.repeat(MAX_LINK_LENGTH + 1))).toBeUndefined();
+
+  const storage = new Map<string, string>();
+  vi.stubGlobal('localStorage', {
+    getItem: (key: string) => storage.get(key) ?? null,
+    setItem: (key: string, value: string) => storage.set(key, value),
+  });
+  try {
+    for (const value of oversized) {
+      storage.set('uk-immigration-draft-v1', JSON.stringify(value));
+      expect(draftStorage()).toEqual({
+        draft: undefined,
+        available: true,
+        rejected: true,
+      });
+    }
+    // One bad saved scenario is marked; the others still show.
+    const saved = (id: string, value: unknown) => ({
+      id,
+      name: id,
+      savedAt: '2026-11-29T00:00:00.000Z',
+      draft: value,
+    });
+    storage.set(
+      'uk-immigration-scenarios-v1',
+      JSON.stringify([
+        saved('good', draft),
+        ...oversized.map((value, i) => saved(`bad${i}`, value)),
+      ]),
+    );
+    const { scenarios, available } = readScenarios();
+    expect(available).toBe(true);
+    expect(scenarios.map(({ id, invalid }) => [id, !!invalid])).toEqual([
+      ['good', false],
+      ['bad0', true],
+      ['bad1', true],
+      ['bad2', true],
+    ]);
+  } finally {
+    vi.unstubAllGlobals();
+  }
+
+  // Other countries' links share the same limits.
   const japan = japanModule.createDraft();
   const reopen = (count: number) =>
     decodeCountryDraft(
       japanModule,
-      btoa(
+      Buffer.from(
         JSON.stringify({
           country: 'jp',
           v: japanModule.version,
-          draft: {
-            ...japan,
-            trips: Array(count).fill({ from: '2025-07-01', to: '2025-07-20' }),
-          },
+          draft: { ...japan, trips: Array(count).fill(absence) },
         }),
-      ).replace(/=+$/, ''),
+      ).toString('base64url'),
     );
   expect(reopen(MAX_LIST_ROWS)).toBeDefined();
   expect(reopen(MAX_LIST_ROWS + 1)).toBeUndefined();
