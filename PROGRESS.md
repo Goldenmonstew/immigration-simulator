@@ -1381,3 +1381,4 @@
 | 1533 | 任务 115 合入 main 后补爱尔兰游戏季度小结的已过期显示测试（两国共用的 `VisaStatus.expired` 合并核对） | `apps/web/test/ireland-game.test.tsx` |
 | 1534 | 任务 115 报告补合入 main（爱尔兰游戏） | `docs/tasks/reports/115-my-game.md` |
 | 1760 | 任务 147 登记 Proclamation 10998 原文（SRC-280）与未定细节 PD-235、PD-236 | `docs/SOURCES.md`、`docs/pending-details.md` |
+| 1761 | 任务 147 美国参数：Proclamation 10998 生效日与受限国别清单（`entrySuspension`，附 SRC-280 定位） | `packages/policy-data/src/parameters/united-states-2026-11.ts` |
