@@ -284,6 +284,7 @@ export const germanyRules: RuleMeta[] = [
       ...time.euSingleAbsenceMonths.sources,
       ...time.euTotalAbsenceMonths.sources,
       ...time.euProtectionFoundFrom.sources,
+      aufenthG('§ 2 Abs. 13'),
       ...full.euMobility.sources,
     ],
     ['PD-125', 'PD-157', 'PD-353'],
@@ -497,7 +498,7 @@ export const germanyRules: RuleMeta[] = [
       ...full.naturalisationBarFrom.sources,
       ref('SRC-102', 'BGB §§ 187 Abs. 1, 188 Abs. 2'),
     ],
-    ['PD-156', 'PD-345'],
+    ['PD-156'],
   ),
   rule(
     'DE-C54',

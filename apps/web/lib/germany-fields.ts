@@ -228,6 +228,7 @@ export const permitFields: GermanyField[] = [
   date('to', false, 'to', undefined, hasPermitEndDate),
   bool('renewing', false, hasPermitEndDate),
   bool('protectedResettlement', false, (row) => row.kind === 'resettlement'),
+  bool('internationalProtection', false, (row) => row.kind === 'protection'),
 ];
 
 export const tripFields: GermanyField[] = [

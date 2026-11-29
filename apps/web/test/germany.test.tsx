@@ -2234,8 +2234,9 @@ test('the § 35a bar and the § 9b Abs. 1 Satz 5 trip answer read back; earlier 
   const bar = (draft: GermanyDraft) =>
     pathway(draft, 'DE-R07').checks.find((c) => c.id === 'DE-C53-bar');
 
-  // A share from before the questions: the trip reads as no finding, as it
-  // did, and the bar reads back unanswered.
+  // A share from before the questions: both answers read back unanswered;
+  // where the missing trip answer could change the date the result is open
+  // (review140-1 #5).
   const old = decodeDraft(
     de,
     envelope({ ...storeGermanyAnswers(before), trips: before.trips }),
@@ -2244,7 +2245,8 @@ test('the § 35a bar and the § 9b Abs. 1 Satz 5 trip answer read back; earlier 
   expect(old?.citizenship?.naturalisationBar).toBeUndefined();
   expect(bar(old!)?.status).toBe('UNKNOWN');
   const oldTime = pathway(old!, 'DE-R06').checks.find((c) => c.id === 'DE-C28');
-  expect(oldTime?.status).toBe('MET');
+  expect(oldTime?.status).toBe('UNKNOWN');
+  expect(oldTime?.pendingDetails).toContain('PD-157');
 
   // An unanswered trip question is stored as pending and reads back unset.
   draftStorage(de, before);
@@ -2252,8 +2254,21 @@ test('the § 35a bar and the § 9b Abs. 1 Satz 5 trip answer read back; earlier 
   expect(raw.trips[0].foundWithoutRightElsewhere).toBeNull();
   expect(draftStorage(de).draft?.trips).toEqual(before.trips);
 
-  const answered: GermanyDraft = {
+  // Explicit answers: refugee status and no finding keep the count.
+  const no: GermanyDraft = {
     ...before,
+    permits: [
+      { kind: 'protection', from: '2021-05-01', internationalProtection: true },
+    ],
+    trips: [{ ...before.trips![0], foundWithoutRightElsewhere: false }],
+  };
+  expect(
+    pathway(decodeDraft(de, encodeDraft(de, no))!, 'DE-R06').checks.find(
+      (c) => c.id === 'DE-C28',
+    )?.status,
+  ).toBe('MET');
+  const answered: GermanyDraft = {
+    ...no,
     trips: [{ ...before.trips![0], foundWithoutRightElsewhere: true }],
     citizenship: {
       naturalisationBar: { kind: 'deception-finding', eventOn: '2026-02-01' },
@@ -2274,4 +2289,42 @@ test('the § 35a bar and the § 9b Abs. 1 Satz 5 trip answer read back; earlier 
       citizenship: { naturalisationBar: { kind: 'none' } },
     })?.status,
   ).toBe('MET');
+});
+
+test('What-if before a § 35a decision shows it as not yet made (review140-1 #6)', () => {
+  const draft: GermanyDraft = {
+    ...sampleDraft(),
+    routes: ['R07'],
+    citizenship: {
+      naturalisationBar: { kind: 'deception-finding', eventOn: '2026-03-10' },
+    },
+  };
+  for (const simulationDate of ['2025-12-23', '2026-03-09']) {
+    const knobs = { ...de.whatif.initial(draft), simulationDate };
+    const after = de.whatif.apply(draft, knobs);
+    expect(de.whatif.validate(after, knobs), simulationDate).toEqual({});
+    const bar = de
+      .run(after, 'zh-CN')
+      .columns[0].pathways[0].checks.find((c) => c.id === 'DE-C53-bar');
+    expect(bar?.status ?? 'absent', simulationDate).toBe(
+      simulationDate < '2025-12-24' ? 'absent' : 'MET',
+    );
+  }
+  const knobs = { ...de.whatif.initial(draft), simulationDate: '2026-03-10' };
+  expect(
+    de
+      .run(de.whatif.apply(draft, knobs), 'zh-CN')
+      .columns[0].pathways[0].checks.find((c) => c.id === 'DE-C53-bar')?.status,
+  ).toBe('NOT_MET');
+});
+
+test('the § 35a questions ask for the formal decision and the latest event (review140-1 #2, risk 2)', () => {
+  for (const locale of ['zh-CN', 'en'] as const) {
+    expect(t('de.option.deception-finding', locale)).toContain(
+      '§ 35a Satz 1 Nr. 2',
+    );
+    expect(t('de.option.withdrawal-final', locale)).toContain('§ 35');
+  }
+  expect(t('de.field.eventOn', 'zh-CN')).toContain('最近一次');
+  expect(t('de.field.eventOn', 'en')).toContain('latest');
 });

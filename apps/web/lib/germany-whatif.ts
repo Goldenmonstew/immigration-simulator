@@ -407,6 +407,16 @@ export const germanyWhatIf: CountryWhatIf<GermanyDraft, GermanyWhatIf> = {
         countableAnnualGross: knobs.annualGrossSalary,
       };
 
+    // A § 35a decision dated after the compared date has not been made yet.
+    const bar = citizenship.naturalisationBar;
+    if (
+      bar &&
+      bar.kind !== 'none' &&
+      bar.eventOn &&
+      bar.eventOn > knobs.simulationDate
+    )
+      citizenship.naturalisationBar = { kind: 'none' };
+
     // Confirmations made for the original date are open again on another date.
     if (knobs.simulationDate !== draft.simulationDate) {
       mobility.titles = mobility.titles?.map((title) => ({
