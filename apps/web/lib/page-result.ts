@@ -25,7 +25,8 @@ export function readPageResult<D extends CountryDraft, K>(
   const shared = typeof source === 'string';
   function assess(draft?: D): ResultPageState<D> {
     if (!draft) return {};
-    if (!draft.completed) {
+    // Only a finished questionnaire is assessed; a link is never completed here.
+    if (draft.completed !== true) {
       if (country.incompleteResultMessage) {
         return {
           draft: shared ? undefined : draft,
@@ -33,10 +34,8 @@ export function readPageResult<D extends CountryDraft, K>(
         };
       }
       // UK comparison edits clear the completion flag. The comparison and
-      // its saved card can preview them; imported links still require validation.
-      if (shared) {
-        if (!country.decodeDraft({ ...draft, completed: true })) return {};
-      } else if (mode !== 'preview' || country.id !== 'uk') return {};
+      // its saved card can preview them.
+      if (shared || mode !== 'preview' || country.id !== 'uk') return {};
     }
     const deviceDay = resultDeviceDay(country);
     const cached =

@@ -1,12 +1,15 @@
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
+import { storedReadbackCases } from './readback-cases';
 
 import type {
   ImmigrationBreach,
   ImmigrationEpisode,
   PersonTimeline,
 } from '@uk-immigration/engine';
-import { createDraft, runSimulation } from '../lib/questionnaire';
-import { decodeDraft, encodeDraft } from './uk-scenarios';
+import { createDraft, draftReducer, runSimulation } from '../lib/questionnaire';
+import { readPageResult } from '../lib/page-result';
+import { ukModule } from '../lib/uk-module';
+import { decodeDraft, draftStorage, encodeDraft } from './uk-scenarios';
 import { applyWhatIf, initialWhatIf } from '../lib/uk-whatif';
 
 test('a complete draft round trips through UTF-8 base64url without dropping inputs', () => {
@@ -474,4 +477,72 @@ test('sharing rejects invalid savings and specified benefit values on either tim
     }).replace('"non-finite"', '1e400');
     expect(decodeDraft(btoa(nonFinite))).toBeUndefined();
   }
+});
+
+// A finished Skilled Worker questionnaire with every screening answer given.
+function skilledWorkerDraft() {
+  const draft = createDraft();
+  draft.completed = true;
+  draft.step = 8;
+  draft.simulationDate = '2026-11-28';
+  draft.screening = { criminality: 'no', breach: 'no', debt: 'no' };
+  draft.timeline = {
+    ...draftReducer(draft, { type: 'date', date: '2026-11-28' }).timeline,
+    dateOfBirth: '1991-08-19',
+    nationality: 'CHN',
+    episodes: [
+      {
+        route: 'SKILLED_WORKER',
+        role: 'MAIN',
+        validFrom: '2021-01-01',
+        validTo: '2031-01-01',
+        salary: 55000,
+        socCode: '2134',
+      },
+    ],
+  };
+  return draft;
+}
+
+storedReadbackCases(ukModule, skilledWorkerDraft, {
+  'the absences list is an object': (draft) => {
+    (draft.timeline as Record<string, unknown>).absences = {};
+  },
+  'a screening answer is not yes, no or blank': (draft) => {
+    (draft.screening as Record<string, unknown>).debt = 'maybe';
+  },
+});
+
+test('a UK link or local draft with a blank government debt answer is reopened, not read as no (review 98)', () => {
+  const storage = new Map<string, string>();
+  vi.stubGlobal('localStorage', {
+    getItem: (key: string) => storage.get(key) ?? null,
+    setItem: (key: string, value: string) => storage.set(key, value),
+  });
+  const local = skilledWorkerDraft();
+  draftStorage(local);
+  const localJson = storage.get('uk-immigration-draft-v1');
+  const blank = skilledWorkerDraft();
+  blank.screening.debt = '';
+  const run = vi.spyOn(ukModule, 'run');
+  expect(readPageResult(ukModule, 'en', encodeDraft(blank))).toEqual({});
+  expect(run).not.toHaveBeenCalled();
+  expect(storage.get('uk-immigration-draft-v1')).toBe(localJson);
+  expect(ukModule.decodeDraft(blank)).toBeUndefined();
+
+  storage.set('uk-immigration-draft-v1', JSON.stringify(blank));
+  expect(draftStorage().draft).toEqual({
+    ...blank,
+    completed: false,
+    step: 1,
+    principalStep: undefined,
+  });
+  expect(readPageResult(ukModule, 'en')).toEqual({});
+  expect(run).not.toHaveBeenCalled();
+  // A "yes" to the criminality question finishes the screening early.
+  const shortCircuit = skilledWorkerDraft();
+  shortCircuit.screening = { criminality: 'yes', breach: '', debt: '' };
+  expect(ukModule.decodeDraft(shortCircuit)).toEqual(shortCircuit);
+  run.mockRestore();
+  vi.unstubAllGlobals();
 });

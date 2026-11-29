@@ -204,8 +204,8 @@ export function ResultPage<D extends CountryDraft, K>({
           draft={result ? draft : undefined}
           onLoad={(next) => {
             if (country.scenarioLinks)
-              displayedScenario.current = { hash: '', source: next };
-            setPage(readPageResult(country, locale, next));
+              displayedScenario.current = next && { hash: '', source: next };
+            setPage(next ? readPageResult(country, locale, next) : {});
           }}
         />
       )}

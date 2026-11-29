@@ -25,7 +25,8 @@ import styles from './saved-scenarios.module.css';
 interface SavedScenariosProps<D extends CountryDraft, K> {
   country: CountryModule<D, K>;
   draft?: D;
-  onLoad?: (draft: D) => void;
+  // Called with undefined when the scenario is invalid and was not loaded.
+  onLoad?: (draft: D | undefined) => void;
 }
 
 export function SavedScenarios<D extends CountryDraft, K>(
@@ -55,6 +56,7 @@ function CountryScenarios<D extends CountryDraft, K>({
   const summaries = useMemo(
     () =>
       scenarios.map((scenario) => {
+        if (scenario.invalid) return { ...scenario, columns: undefined };
         const { result } = readPageResult(
           country,
           locale,
@@ -126,13 +128,15 @@ function CountryScenarios<D extends CountryDraft, K>({
         {summaries.map((scenario) => (
           <li key={scenario.id} className={styles.card}>
             <h3>{scenario.name}</h3>
-            <p>
-              {t('whatif.date')}
-              {p.colon}
-              <time dateTime={scenario.draft.simulationDate}>
-                {scenario.draft.simulationDate}
-              </time>
-            </p>
+            {!scenario.invalid && (
+              <p>
+                {t('whatif.date')}
+                {p.colon}
+                <time dateTime={scenario.draft.simulationDate}>
+                  {scenario.draft.simulationDate}
+                </time>
+              </p>
+            )}
             {scenario.columns ? (
               <dl className={styles.summaries}>
                 {scenario.columns.map((column) => (

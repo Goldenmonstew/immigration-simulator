@@ -12,6 +12,7 @@ import {
   clearUnconfirmedJapanDeclaration,
   createJapanDraft,
   decodeJapanDraft,
+  decodeStoredJapanDraft,
   invalidJapanFactStep,
   japanDepartureStatus,
   ordinaryFilingDays,
@@ -128,6 +129,7 @@ export const japanModule: CountryModule<JapanDraft, JapanWhatIf> = {
   restoreStoredDraft: restoreStoredJapanDraft,
   validateStep: validateJapanStep,
   decodeDraft: decodeJapanDraft,
+  decodeStoredDraft: decodeStoredJapanDraft,
   incompleteResultMessage(draft, locale) {
     return (
       factCorrection(draft, locale)?.message ??

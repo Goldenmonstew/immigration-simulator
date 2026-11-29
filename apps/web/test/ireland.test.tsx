@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test, vi } from 'vitest';
+import { storedReadbackCases } from './readback-cases';
 import { usePathname } from 'next/navigation';
 import {
   IRELAND_CONDITION_IDS,
@@ -324,8 +325,10 @@ test('an empty string in a yes/no, choice or number answer is rejected, not read
   const omitted = { ...citizenship };
   delete omitted.willingToDeclare;
   expect(
-    pathway({ ...naturalisationDraft, citizenship: omitted }, 'IE-NATURALISATION')
-      .checks.find((check) => check.id === 'IE-A06')?.status,
+    pathway(
+      { ...naturalisationDraft, citizenship: omitted },
+      'IE-NATURALISATION',
+    ).checks.find((check) => check.id === 'IE-A06')?.status,
   ).toBe('UNKNOWN');
   for (const answers of [
     { willingToDeclare: '' },
@@ -338,9 +341,14 @@ test('an empty string in a yes/no, choice or number answer is rejected, not read
     } as never as IrelandDraft;
     // Share link: rejected outright.
     expect(decodeDraft(ie, encodeDraft(ie, bad))).toBeUndefined();
-    expect(readPageResult(ie, 'zh-CN', encodeDraft(ie, bad)).result).toBeUndefined();
+    expect(
+      readPageResult(ie, 'zh-CN', encodeDraft(ie, bad)).result,
+    ).toBeUndefined();
     // Local draft: sent back to the step with the question, no result.
-    expect(ie.restoreStoredDraft!(bad)).toMatchObject({ completed: false, step: 2 });
+    expect(ie.restoreStoredDraft!(bad)).toMatchObject({
+      completed: false,
+      step: 2,
+    });
     expect(readPageResult(ie, 'zh-CN', bad).result).toBeUndefined();
   }
 });
@@ -406,7 +414,8 @@ test('evidence for one listed year does not complete the residence years claimed
       },
     },
   };
-  const page = readPageResult(ie, 'zh-CN', draft).result!.columns[0].pathways[0];
+  const page = readPageResult(ie, 'zh-CN', draft).result!.columns[0]
+    .pathways[0];
   const shared = readPageResult(ie, 'zh-CN', encodeDraft(ie, draft)).result!
     .columns[0].pathways[0];
   for (const route of [page, shared]) {
@@ -448,16 +457,19 @@ test.each(['2021-10-01', '2022-06-01'])(
     const shared = readPageResult(ie, 'zh-CN', encodeDraft(ie, draft)).result!
       .columns[0].pathways[0];
     for (const route of [engine, page, shared]) {
-      expect(route).toMatchObject({ status: 'UNKNOWN', earliestDate: undefined });
-      expect(
-        route.checks.find((check) => check.id === 'IE-A08')?.status,
-      ).toBe('UNKNOWN');
+      expect(route).toMatchObject({
+        status: 'UNKNOWN',
+        earliestDate: undefined,
+      });
+      expect(route.checks.find((check) => check.id === 'IE-A08')?.status).toBe(
+        'UNKNOWN',
+      );
     }
     expect(shared.checks).toEqual(page.checks);
   },
 );
 
-test('review130-2: a spouse\'s evidenced Northern Ireland residence is counted for the evidence', () => {
+test("review130-2: a spouse's evidenced Northern Ireland residence is counted for the evidence", () => {
   const draft: IrelandDraft = {
     ...naturalisationDraft,
     pathways: ['IE-SPOUSE'],
@@ -468,7 +480,9 @@ test('review130-2: a spouse\'s evidenced Northern Ireland residence is counted f
     citizenship: {
       ...naturalisationDraft.citizenship,
       intendToReside: 'northern-ireland',
-      residence: [{ from: '2023-01-01', to: '2023-12-31', basis: 'reckonable' }],
+      residence: [
+        { from: '2023-01-01', to: '2023-12-31', basis: 'reckonable' },
+      ],
       unregisteredResidenceEvidence: [{ from: '2023-01-01', to: '2023-12-31' }],
       spouse: {
         relationship: 'spouse',
@@ -485,12 +499,15 @@ test('review130-2: a spouse\'s evidenced Northern Ireland residence is counted f
     ...irelandRequest(draft, 'IE-SPOUSE'),
     locale: 'zh-CN',
   }).columns[0].pathways[0];
-  const page = readPageResult(ie, 'zh-CN', draft).result!.columns[0].pathways[0];
+  const page = readPageResult(ie, 'zh-CN', draft).result!.columns[0]
+    .pathways[0];
   const shared = readPageResult(ie, 'zh-CN', encodeDraft(ie, draft)).result!
     .columns[0].pathways[0];
   for (const route of [engine, page, shared]) {
     expect(route).toMatchObject({ status: 'MET', earliestDate: day });
-    expect(route.checks.find((check) => check.id === 'IE-A08')?.status).toBe('MET');
+    expect(route.checks.find((check) => check.id === 'IE-A08')?.status).toBe(
+      'MET',
+    );
   }
   expect(shared.checks).toEqual(page.checks);
 });
@@ -2117,4 +2134,14 @@ test('the policy page labels association points and the net income table for chi
       `${cell(`${thresholds.length}+`)}${cell(`€${thresholds.at(-1)!.toLocaleString(locale)}`)}`,
     );
   }
+});
+
+storedReadbackCases(ie, () => structuredClone(naturalisationDraft), {
+  // recheck 89: a blank string is not an explicit no
+  'the declaration answer is a blank string': (draft) => {
+    (draft.citizenship as Record<string, unknown>).willingToDeclare = '';
+  },
+  'a pathway is unknown': (draft) => {
+    draft.pathways = ['IE-X'];
+  },
 });

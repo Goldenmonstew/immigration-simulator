@@ -1,6 +1,7 @@
 import { usePathname } from 'next/navigation';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, test, vi } from 'vitest';
+import { storedReadbackCases } from './readback-cases';
 import {
   evaluatePortugalFull,
   type CountryPathway,
@@ -1337,3 +1338,12 @@ test.each(['zh-CN', 'en'] as const)(
     expect(row('ariResearchEur')).toContain('500,000');
   },
 );
+
+storedReadbackCases(pt, () => permanentDraft(), {
+  'the trips list is an object': (draft) => {
+    draft.trips = {};
+  },
+  'a target is unknown': (draft) => {
+    draft.targets = ['permanent', 'x'];
+  },
+});

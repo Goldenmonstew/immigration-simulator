@@ -52,7 +52,14 @@ export function decodeDraft<D extends CountryDraft>(
     if ('country' in value || 'v' in value) {
       if (value.country !== country.id || value.v !== country.version)
         return undefined;
-      const draft = country.decodeDraft(value.draft, mode);
+      // An unfinished questionnaire's link is never completed on opening.
+      const finished =
+        !!value.draft &&
+        (value.draft as Partial<CountryDraft>).completed === true;
+      const draft = country.decodeDraft(
+        value.draft,
+        mode === 'show-correction' && !finished ? false : mode,
+      );
       return draft && (country.activeAnswers?.(draft) ?? draft);
     }
     // Before country envelopes, only UK questionnaires produced share links.

@@ -1380,3 +1380,4 @@
 | 1250 | 任务 109 报告追加审核修正（review109g-2）一节 | `docs/tasks/reports/109-ie-game.md` |
 | 1533 | 任务 115 合入 main 后补爱尔兰游戏季度小结的已过期显示测试（两国共用的 `VisaStatus.expired` 合并核对） | `apps/web/test/ireland-game.test.tsx` |
 | 1534 | 任务 115 报告补合入 main（爱尔兰游戏） | `docs/tasks/reports/115-my-game.md` |
+| 1580 | 任务 129：本机草稿与命名方案回读前走与分享相同的本国校验（`readStoredDraft` 复用各国 `decodeDraft`，日本另给 `decodeStoredDraft` 保留本机旧声明清理）；`completed` 只认 `true`；未完成的分享不出结果、打开时不被补成已完成，比较页分享按已完成编码；异常命名方案标为无效、不评估不载入且原样保留；英国已完成草稿的筛查空白不再当作"否"，退回筛查步骤；十二国表驱动回归 | `apps/web/lib/storage.ts`、`page-result.ts`、`share.ts`、`country-module.ts`、`japan-draft.ts`、`japan-module.ts`、`uk-draft.ts`、`apps/web/components/{result-page,saved-scenarios,whatif-lab}.tsx`、`apps/web/test/readback-cases.ts` 与各国测试 |

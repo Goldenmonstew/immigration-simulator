@@ -3,9 +3,41 @@ import {
   resettlementSchemeNames,
   sustainedActivityNames,
 } from '@uk-immigration/policy-data';
-import { type Draft, screeningKeys, steps } from './questionnaire';
+import type { DraftReadMode } from './country-module';
+import {
+  type Draft,
+  needsPrincipal,
+  screeningKeys,
+  shortCircuitKeys,
+  steps,
+} from './questionnaire';
 
-export function decodeUkDraft(value: unknown): Draft | undefined {
+// The questionnaire finishes at a "yes" to a short-circuit question;
+// otherwise every screening question was answered. A blank is not a "no".
+function screeningAnswered(screening: Draft['screening']) {
+  return (
+    shortCircuitKeys.some((key) => screening[key] === 'yes') ||
+    screeningKeys.every((key) => screening[key] !== '')
+  );
+}
+
+// The step to correct in a finished draft with an unanswered screening
+// question: the applicant's, then the principal's (reopened from step 9).
+function unansweredScreeningStep(draft: Draft) {
+  if (!screeningAnswered(draft.screening)) return 1;
+  if (
+    !shortCircuitKeys.some((key) => draft.screening[key] === 'yes') &&
+    needsPrincipal(draft) &&
+    draft.principalScreening &&
+    !screeningAnswered(draft.principalScreening)
+  )
+    return 9;
+}
+
+export function decodeUkDraft(
+  value: unknown,
+  mode: DraftReadMode = false,
+): Draft | undefined {
   if (!value || typeof value !== 'object') return undefined;
   const draft = value as Draft;
   // Check the containers needed to reopen external input in the questionnaire.
@@ -37,7 +69,11 @@ export function decodeUkDraft(value: unknown): Draft | undefined {
         !draft.principalScreening))
   )
     return undefined;
-  return draft;
+  const step = draft.completed ? unansweredScreeningStep(draft) : undefined;
+  if (step === undefined) return draft;
+  return mode === 'show-correction'
+    ? { ...draft, completed: false, step, principalStep: undefined }
+    : undefined;
 }
 
 function validTimeline(value: unknown): boolean {

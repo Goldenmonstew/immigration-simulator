@@ -141,7 +141,7 @@ test('saved scenarios recalculate their summaries with the displayed rule sets',
   saveScenario('Synthetic version', familyDraft());
   const [scenario] = readScenarios().scenarios;
   expect(scenario.name).toBe('Synthetic version');
-  for (const draft of [scenario.draft, loadScenario(scenario)]) {
+  for (const draft of [scenario.draft, loadScenario(scenario)!]) {
     const result = runSimulation(draft);
     expect(Object.keys(result.byRuleSet)).toEqual([CURRENT, FUTURE]);
     expect(result.policyAsOf).toBe('2027-01-05');

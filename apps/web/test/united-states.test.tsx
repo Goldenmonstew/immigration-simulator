@@ -7,6 +7,7 @@ import {
 } from '@uk-immigration/engine';
 import { usePathname } from 'next/navigation';
 import { afterEach, expect, test, vi } from 'vitest';
+import { storedReadbackCases } from './readback-cases';
 import UnitedStatesPage from '../app/united-states/page';
 import UnitedStatesPolicyPage from '../app/united-states/policy/page';
 import { GET as offlinePages } from '../app/offline-pages.json/route';
@@ -1712,4 +1713,11 @@ test('amounts in result explanations are grouped (review96-1 suggestion 3)', () 
     for (const check of checks)
       expect(check.explanation, check.id).not.toMatch(/USD \d{4}/);
   }
+});
+
+storedReadbackCases(us, () => structuredClone(naturalizationDraft), {
+  // recheck 93: a trip that is not a record
+  'a trip is null': (draft) => {
+    draft.trips = [null];
+  },
 });

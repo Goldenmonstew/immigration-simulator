@@ -5,7 +5,13 @@ import { today } from './questionnaire';
 
 type DraftModule<D extends CountryDraft> = Pick<
   CountryModule<D, never>,
-  'id' | 'version' | 'createDraft' | 'restoreStoredDraft' | 'storedAnswers'
+  | 'id'
+  | 'version'
+  | 'createDraft'
+  | 'decodeDraft'
+  | 'decodeStoredDraft'
+  | 'restoreStoredDraft'
+  | 'storedAnswers'
 >;
 type StorageCountry = Pick<DraftModule<CountryDraft>, 'id' | 'version'>;
 
@@ -32,6 +38,24 @@ export function hasDraft(country: StorageCountry) {
   } catch {
     return memoryDrafts.has(key);
   }
+}
+
+// Saved drafts are external data: they pass the country's share checks
+// before anything reads them. A finished draft that no longer passes reopens
+// at the step to correct where the country supports it, otherwise it is
+// rejected. Stored answers are read in the format a share link carries.
+export function readStoredDraft<D extends CountryDraft>(
+  country: Pick<DraftModule<D>, 'decodeDraft' | 'decodeStoredDraft'>,
+  value: unknown,
+): D | undefined {
+  const decode = country.decodeStoredDraft ?? country.decodeDraft;
+  const finished =
+    !!value &&
+    typeof value === 'object' &&
+    (value as Partial<CountryDraft>).completed === true;
+  return finished
+    ? (decode(value, 'show-correction') ?? decode(value))
+    : decode(value);
 }
 
 // A single storage boundary handles unavailable storage and invalid JSON.
@@ -61,14 +85,16 @@ export function draftStorage<D extends CountryDraft>(
     const saved = localStorage.getItem(key);
     const parsed: D | undefined = saved ? JSON.parse(saved) : undefined;
     if (parsed?.version === country.version) {
-      const answers = country.storedAnswers?.decode(parsed) ?? parsed;
+      const answers = readStoredDraft(country, parsed);
+      // An invalid draft is not assessed; it stays saved until replaced.
+      if (!answers) return { draft: undefined, available };
       draft = country.restoreStoredDraft?.(answers) ?? answers;
       memoryDrafts.set(key, draft);
-      if (draft !== answers)
-        localStorage.setItem(
-          key,
-          JSON.stringify(country.storedAnswers?.encode(draft) ?? draft),
-        );
+      // Keep the corrections made on reading, such as a reopened step.
+      const read = JSON.stringify(
+        country.storedAnswers?.encode(draft) ?? draft,
+      );
+      if (read !== saved) localStorage.setItem(key, read);
       return { draft, available };
     }
   } catch {
@@ -118,6 +144,9 @@ export interface SavedScenario<D extends CountryDraft> {
   name: string;
   savedAt: string;
   draft: D;
+  // The saved draft failed the share checks. It is kept as stored, unread,
+  // and is neither assessed nor loaded.
+  invalid?: true;
 }
 
 export function readScenarios<D extends CountryDraft>(
@@ -142,16 +171,14 @@ export function readScenarios<D extends CountryDraft>(
       )
     )
       return { scenarios: [], available: false };
-    if (country.restoreStoredDraft || country.storedAnswers) {
-      let changed = false;
-      for (const scenario of scenarios) {
-        const answers =
-          country.storedAnswers?.decode(scenario.draft) ?? scenario.draft;
+    for (const scenario of scenarios as SavedScenario<D>[]) {
+      const answers = readStoredDraft(country, scenario.draft);
+      if (!answers) scenario.invalid = true;
+      else
         scenario.draft = country.restoreStoredDraft?.(answers, true) ?? answers;
-        if (scenario.draft !== answers) changed = true;
-      }
-      if (changed) localStorage.setItem(key, scenarioJSON(country, scenarios));
     }
+    const read = scenarioJSON(country, scenarios);
+    if (saved && read !== saved) localStorage.setItem(key, read);
     return { scenarios, available: true };
   } catch {
     return { scenarios: [], available: false };
@@ -164,9 +191,9 @@ function scenarioJSON<D extends CountryDraft>(
 ) {
   const codec = country.storedAnswers;
   return JSON.stringify(
-    codec
-      ? scenarios.map((item) => ({ ...item, draft: codec.encode(item.draft) }))
-      : scenarios,
+    scenarios.map(({ invalid, ...item }) =>
+      codec && !invalid ? { ...item, draft: codec.encode(item.draft) } : item,
+    ),
   );
 }
 
@@ -218,12 +245,15 @@ export function deleteScenario<D extends CountryDraft>(
 export function loadScenario<D extends CountryDraft>(
   country: DraftModule<D>,
   scenario: SavedScenario<D>,
-): D {
+): D | undefined {
+  // An invalid scenario leaves the current draft in place.
+  if (scenario.invalid) return undefined;
   // What-if share links can contain drafts marked incomplete after an edit.
-  const next = country.restoreStoredDraft?.(scenario.draft, true) ?? {
-    ...scenario.draft,
-    completed: true,
-  };
+  // Marked complete, it must pass the same checks as a finished draft.
+  const next = country.restoreStoredDraft
+    ? country.restoreStoredDraft(scenario.draft, true)
+    : readStoredDraft(country, { ...scenario.draft, completed: true });
+  if (!next) return undefined;
   draftStorage(country, next);
   return next;
 }

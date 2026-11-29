@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, test, vi } from 'vitest';
+import { storedReadbackCases } from './readback-cases';
 import { usePathname } from 'next/navigation';
 import { SiteShell } from '../components/site-shell';
 import { t } from '../i18n';
@@ -193,9 +194,9 @@ test('a stored Spanish result draft with an unknown target is not assessed', () 
   });
   const tampered = { ...sharedDraft(), targets: ['L', 'X'] };
   storage.set('es-immigration-draft-v1', JSON.stringify(tampered));
-  const page = readPageResult(es, 'zh-CN');
-  expect(page.result).toBeUndefined();
-  expect(page.correction).toBe(t('es.result.finishQuestionnaire', 'zh-CN'));
+  // A draft a share link would reject shows the empty result page.
+  expect(readPageResult(es, 'zh-CN')).toEqual({});
+  expect(storage.get('es-immigration-draft-v1')).toBe(JSON.stringify(tampered));
   expect(
     readPageResult(es, 'zh-CN', tampered as unknown as SpainDraft).result,
   ).toBeUndefined();
@@ -311,4 +312,11 @@ test('a draft missing a section reads back the same from every entry and does no
       pages[0].result?.columns[0].pathways[0].status,
     );
   }
+});
+
+storedReadbackCases(es, sharedDraft, {
+  // recheck 82: an unknown target
+  'a target is unknown': (draft) => {
+    draft.targets = ['L', 'X'];
+  },
 });

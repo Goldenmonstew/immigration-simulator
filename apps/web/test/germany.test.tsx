@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, test, vi } from 'vitest';
+import { storedReadbackCases } from './readback-cases';
 import { usePathname } from 'next/navigation';
 import { germanyFull2026_11 } from '@uk-immigration/policy-data';
 import GermanyPage from '../app/germany/page';
@@ -2204,4 +2205,13 @@ test('a renewal confirmed only for the original date does not add Blue Card mont
       condition(de.run(later, 'zh-CN'), 'DE-R03', 'DE-C19-months')?.status,
     ).toBe('NOT_MET');
   }
+});
+
+storedReadbackCases(de, sampleDraft, {
+  'the trips list is an object': (draft) => {
+    draft.trips = {};
+  },
+  'a route is unknown': (draft) => {
+    draft.routes = ['R01', 'R99'];
+  },
 });
