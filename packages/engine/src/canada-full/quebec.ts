@@ -33,6 +33,8 @@ interface QuebecFrench {
   documentDate?: IsoDate;
   /** Licence issue date. */
   licenceIssued?: IsoDate;
+  /** The licence has no expiry date. */
+  licenceNoExpiry?: boolean;
   revoked?: boolean;
   listening?: number;
   speaking?: number;
@@ -222,13 +224,16 @@ function orderDocumentValid(f: QuebecFrench, date: IsoDate | undefined) {
   const doc = f.orderDocument;
   if (doc === undefined) return undefined;
   if (doc === 'other') return false;
-  if (!date || !f.documentDate) return undefined;
+  if (!date) return undefined;
   const since = addYears(date, -q.orderDocumentYears);
   if (doc === 'regular-licence')
     return all(
       f.licenceIssued === undefined ? undefined : f.licenceIssued <= date,
-      f.documentDate >= since,
+      // A licence with no expiry date stays valid (review148-2).
+      f.licenceNoExpiry ||
+        (f.documentDate ? f.documentDate >= since : undefined),
     );
+  if (!f.documentDate) return undefined;
   return all(
     inWindow(f.documentDate, since, date),
     doc === 'oqlf-oaciq' && date < orderPagesUpdated ? undefined : true,

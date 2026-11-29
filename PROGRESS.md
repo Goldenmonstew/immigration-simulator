@@ -1465,3 +1465,4 @@
 | 1636 | 任务 140 报告追加审核修正（review140-3）一节（含边界表），初版实现描述标注已被替代 | `docs/tasks/reports/140-de-reform.md` |
 | 1637 | 任务 140 审核建议（review140-4）：离境当天输出 UNKNOWN 时，完整结果的 DE-C28 带出"离境之前递交"的条件日期与中断后的预测日期 | `packages/engine/src/germany-full.ts`、`packages/engine/test/germany-full.test.ts` |
 | 1638 | 任务 140 报告收尾（review140-4）：初版描述标注已被替代，追加第四轮一节 | `docs/tasks/reports/140-de-reform.md` |
+| 1792 | 任务 148 审核修正（review148-2 问题 1）：魁省职业公会正式执照可明确答"没有到期日（长期有效）"（新答项 `licenceNoExpiry`，与问卷"长期（没有固定结束日）"的做法一致）；选了按有效处理，签发日校验照旧；到期日留空且没选仍为 UNKNOWN，旧草稿与旧分享没有这一答项时结果不变 | `packages/engine/src/canada-full/quebec.ts`、`packages/engine/test/canada-quebec-full.test.ts`、`apps/web/lib/canada-fields.ts`、`apps/web/i18n/countries/canada-form.ts`、`apps/web/test/canada.test.tsx` |

@@ -457,6 +457,7 @@ export const caFormZh = {
   'ca.field.qcOrderDocument': '职业公会文件（仅受规管职业的主申请人）',
   'ca.field.qcOrderDocumentDate': '执照到期日或 OQLF 证明日期',
   'ca.field.qcLicenceIssued': '执照签发日期',
+  'ca.field.qcLicenceNoExpiry': '执照没有到期日（长期有效）',
   'ca.field.authorisationRequiredInProposedSetting': '拟从事的工作需要执业许可',
   'ca.field.qcEducation': '学历',
   'ca.field.eligibleDiploma': '所选类别要求的文凭已获认可',
@@ -1341,6 +1342,8 @@ export const caFormEn: Record<keyof typeof caFormZh, string> = {
   'ca.field.qcOrderDocumentDate':
     'Licence expiry date or OQLF certificate date',
   'ca.field.qcLicenceIssued': 'Licence issue date',
+  'ca.field.qcLicenceNoExpiry':
+    'The licence has no expiry date (valid indefinitely)',
   'ca.field.authorisationRequiredInProposedSetting':
     'The intended job requires authorization to practise',
   'ca.field.qcEducation': 'Education',

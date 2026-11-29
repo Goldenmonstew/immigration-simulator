@@ -602,6 +602,27 @@ test('Québec professional-order French documents round-trip and older drafts re
     pathway(reopened, 'CA-QC-PSTQ').checks.find(({ id }) => id === 'CA-R64')
       ?.status,
   ).toBe('UNKNOWN');
+  // review148-2 #1: a licence with no expiry date is answered explicitly;
+  // drafts without that answer keep their earlier result.
+  const lifelong: CanadaDraft = {
+    ...draft,
+    answers: {
+      quebec: {
+        ...draft.answers.quebec,
+        french: {
+          evidence: 'professional-order',
+          orderDocument: 'regular-licence',
+          licenceIssued: '2024-01-01',
+          licenceNoExpiry: true,
+        },
+      },
+    },
+  };
+  expect(decodeDraft(ca, encodeDraft(ca, lifelong))).toEqual(lifelong);
+  expect(
+    pathway(lifelong, 'CA-QC-PSTQ').checks.find(({ id }) => id === 'CA-R64')
+      ?.status,
+  ).toBe('MET');
   // Suggestion: the OQLF options name a passed test.
   expect(t('ca.option.qcOrderDocument.oqlf-order')).toContain('通过');
   expect(t('ca.option.qcOrderDocument.oqlf-order', 'en')).toContain('passing');

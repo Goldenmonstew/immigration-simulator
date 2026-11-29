@@ -608,6 +608,26 @@ describe('Québec PSTQ selection and federal filing', () => {
       expect(c.status, JSON.stringify(french)).toBe(expected);
       if (expected === 'UNKNOWN') expect(c.pendingDetails).toContain('PD-466');
     }
+    // review148-2 #1: a regular licence with no expiry date counts as valid
+    // once issued; a blank expiry without that answer stays UNKNOWN.
+    const lifelong = (licenceIssued: string): French => ({
+      ...order('regular-licence', undefined, licenceIssued),
+      licenceNoExpiry: true,
+    });
+    for (const [french, expected] of [
+      [lifelong('2026-04-01'), 'MET'],
+      [lifelong('2026-11-27'), 'NOT_MET'],
+      [order('regular-licence', undefined, '2026-04-01'), 'UNKNOWN'],
+    ] as const)
+      expect(
+        check(
+          64,
+          { ...regulated, filed: '2026-11-26', french },
+          undefined,
+          '2026-11-30',
+        ).status,
+        JSON.stringify(french),
+      ).toBe(expected);
     for (const [filed, expected] of [
       ['2026-11-24', 'UNKNOWN'],
       ['2026-11-25', 'MET'],
