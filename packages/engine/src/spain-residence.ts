@@ -917,21 +917,6 @@ export function residencePath(
           ['PD-285'],
         ),
       );
-    if (req.permits.some((p) => p.temporaryProtection))
-      details.push(
-        check(
-          L,
-          'ES-L15',
-          `乌克兰临时保护（Decisión 2022/382）期间全额计入 ${years} 年，并与之后的许可累计。${v.temporaryProtectionLongTermFrom.value} 签署的 SEM 2/2026 指令之前没有官方说明。`,
-          `Time under Ukraine temporary protection (Decision 2022/382) counts in full towards the ${years} years and adds to any later permit. There was no official guidance before Instruction SEM 2/2026 of ${v.temporaryProtectionLongTermFrom.value}.`,
-          day >= v.temporaryProtectionLongTermFrom.value ? true : undefined,
-          [
-            ...v.temporaryProtectionLongTermFrom.sources,
-            rd('art. 183.1 (p133)'),
-          ],
-          ['PD-435'],
-        ),
-      );
     const selected =
       f.nationalAlternatives ?? (Object.keys(lSources) as NationalGround[]);
     const school = schooling(req);
@@ -1150,14 +1135,17 @@ export function residencePath(
     }
     if (blue.windows && details.at(-1)?.id === 'ES-E03')
       details[details.length - 1].explanation += windowNote(blue.windows);
-    if (periods.some((p) => p.kind === 'temporary-protection'))
-      details.push(
+    const protection = periods.filter(
+      (p) => p.territory === 'spain' && p.kind === 'temporary-protection',
+    );
+    if (protection.length)
+      requirements.push(
         check(
           L,
           'ES-E10',
-          '临时保护期间已从欧盟长居年限中剔除：欧盟长居不适用于凭临时保护获准居留的人。',
-          'Time under temporary protection is left out of the EU long-term residence period: EU status does not apply to people residing on that basis.',
-          true,
+          '递交时不是凭临时保护居留；临时保护期间也不计入欧盟长居年限。',
+          'At filing, the applicant does not reside on the basis of temporary protection, and time under temporary protection is left out of the EU long-term residence period.',
+          !protection.some((p) => p.from <= day && (!p.to || p.to >= day)),
           [
             ref('SRC-331', 'Directiva 2003/109/CE art. 3.2.b'),
             rd('art. 175 (p128)'),
