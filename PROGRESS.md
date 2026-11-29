@@ -1560,3 +1560,4 @@
 | 1695 | 任务 143 审核修正（review143-4）：递件日晚于模拟日时 GV-10 判不满足并说明日期矛盾（GV-04 随之不享豁免），同日完成同日递件仍可通过；GV-03 的续期窗口只用许可记录里的投资者卡，并按递件日选卡，通用的当前卡到期日不再用于这项判断；表驱动测试覆盖投资者卡记录 × 失去续期资格答项 × 公证人证明 × 递件日（54 格） | `packages/engine/src/greece-property-family.ts`、`packages/engine/test/greece-property-family.test.ts` |
 | 1696 | 任务 143 审核修正（review143-4）：政策页 GV-03 补登 PD-446 | `apps/web/lib/greece-policy.ts`、`apps/web/test/greece.test.tsx` |
 | 1697 | 任务 143 报告补"审核修正（review143-4）"一节与 GV-03 输入组合 54 格表 | `docs/tasks/reports/143-gr-reform.md` |
+| 2000 | 任务 151：逐条核对 SRC-098（General Scheme 2026）各 Head 的原文定位并登记 2026-11-29 复核结果；新增 PD-490 至 PD-497（生效与过渡、两年连续居住的缺席、年数折天、自足、语言与公民知识、附表 1 罪行、s16A 新增排除、申请期间持续条件）；PD-119 改为指向第二栏 | `docs/SOURCES.md`、`docs/pending-details.md` |
