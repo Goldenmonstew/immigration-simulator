@@ -100,3 +100,42 @@
 - 新站的 `data-modifieddate` 会随发布批次变，可能导致片段字节变化、文字不变，届时报 markup-only，属正常。
 - 澳大利亚人申请永久居民签证时，每次入境重新获发的居民签证如何累计 RV2.5 的"持有 24 个月"与在境天数，原文（RV2.5、RV3.20.1）没有直接写，引擎目前仍按单一居民签证处理。建议另开任务核对。
 - 敏感信息检查的 `local-path` 规则会把 URL 片段里的 `#/home/<数字>/` 当成本机路径。本任务已经绕开；以后其他单页应用的地址也可能被拦。
+
+## 审核修正（review149-1）
+
+来源：Codex gpt-6.2-sol 第一轮审核（review149-1），5 个问题、1 条风险、1 条建议；按协调员的决定处理。
+
+### 1. 做了什么（按 commit）
+
+| PROGRESS | commit | 内容 |
+|---|---|---|
+| 1804 | `Fix: 入籍的澳大利亚居留依据与保护令按审核意见修正（review149-1）` | 问题 1–4、风险、建议（见下） |
+| 1805 | `Docs: 迁址说明去掉旧站完整地址，SRC-073 改称完整页面（review149-1）` | 问题 5 |
+| 1806 | `Docs: 任务 149 报告补审核修正（review149-1）` | 本节 |
+
+- **问题 1（澳大利亚永久居民离境后被误判）**：原文出处：INZ Australian Resident Visa 页面（新登记 **SRC-575**，快照 `2026-11-29-nz-inz-australian-resident-visa.html`）写明澳大利亚公民或永久居民只能到埠获发居民签证；"each time you leave New Zealand your resident visa will expire"，离境后可申请最长 24 个月的旅行条件变更。SRC-231 p8：澳大利亚公民明确符合 s8(2)(a)；澳大利亚永久居民须"have been issued a New Zealand resident visa"。引擎改动：`australianBasis` 由布尔改为 `none`／`australian-citizen`／`australian-permanent-resident`。公民的居留资格按 p8 判满足（人在境外也一样）；永久居民在模拟日人在新西兰、持永久居民签证，或答"无限期居留权已确认"时为满足，答"否"为不满足；人在境外、到埠签证已随离境失效、又没有确认其他居留依据时，p8 的"曾获发"能否继续成立原文没写，输出 UNKNOWN 并登记 **PD-470**。
+- **问题 2（多次获签的用户不知道填哪天）**：新增 `firstAustralianResidentVisaOn`（"首次凭澳大利亚身份到埠获发居民签证的日期"），只在选了澳大利亚身份时出现，提示写明不是最近一张签证上的日期；澳大利亚分支只用这个日期起算，没填为 UNKNOWN。共用的"获批日期"在其他路径里含义不变。
+- **问题 3（最早申请日沿用旧模型）**：`australianPresence` 一个函数用前缀和算出当前在境、5 年窗口计数和 10 年内的最早达标日（之后假定只有已填的行程）。当前在境、s8(7) 的 20 个月 450 天、最早申请日 `FUTURE` 与考试适用日（`NZ-P3-4`）都用它。审核的复现：2022-10-01 首次获签、2026-11-23 模拟，没有出境和 2025 年 1 月往返两周两种情况都为 `FUTURE`，日期 2027-05-29。
+- **问题 4（受保护的一方会被带入不合格分支）**：选项改为"针对你本人签发的保护令仍然有效"／"曾有针对你本人签发的保护令，已解除"（英文"A protection order against you …"）；新增品格题提示"保护令只算法院针对你本人签发的；你是受保护的一方时不要选"；`NZ-P3-3` 结果说明写明"针对申请人本人签发的保护令（申请人是受保护的一方不算）"，保护令仍有效时另加一句不合格的理由（SRC-231 p15）。
+- **风险（有效保护令被 s9A 例外待决掩盖）**：`citizenshipCharacter` 把 s9A 定罪限制、保护令和其他个案审查分开判断，再三值相与：保护令仍有效时，例外待决也为 NOT_MET，说明里同时写出"部长例外申请待决"和"保护令仍有效"。
+- **建议**：补了经由本机存储读取旧保护令答案的测试（本机草稿与保存的方案都清空旧值、`NZ-P3-3` 为 UNKNOWN、草稿写回后不再含旧值）。
+- **旧值回读**：未上线的布尔 `australianBasis` 在分享链接与本机草稿回读时删除（未答），用户重答；没有做迁移。
+- 测试：引擎 `counts presence for Australian citizens from their first resident visa on arrival (s8(2)(b), SRC-231 p8)`、`checks an Australian permanent resident still holds a resident visa on the day (SRC-231 p8, SRC-575)`（11-10 离境、12-01 返回、11-23 模拟：永久居民为 UNKNOWN 且带 PD-470；确认有居留依据为 MET；答否为 NOT_MET；人在新西兰或持永居签证为 MET；公民在境外为 MET）、`projects the earliest Australian date on the same count as presence today`（含首次获签 2023-01-01、预测日 2027-08-29 晚于考试日 2027-07-01 时 `NZ-P3-4` 为 UNKNOWN）、`keeps a protection order against the applicant in force as a bar and sends a discharged one to review (SRC-231 pp15–16)`（含中英文说明）、`reflects an order in force even while a s9A conviction exception is pending`。网页 `an Australian basis counts every day present since the first resident visa on arrival, asked separately`（按审核复现：共用获批日期填最近一张签证为 NOT_MET；选澳大利亚公民并填首次日期为 MET；本机结果与分享链接回读一致；选"都不是"时首次日期题隐藏）、`an earlier yes-or-no Australian answer reads back unanswered`、`protection order answers and results name an order made against the applicant`、`an older protection order answer in a local draft or saved scenario is asked again`。
+- 先写测试后改代码的情况：引擎五项都先确认失败再改。网页的文案断言是在改完中英文文字后补写的，所以没有先失败；本机存储迁移测试一写就通过（这一行为已在上一轮实现，这次是补覆盖）。
+- **问题 5**：(a) SOURCES.md 迁址说明与本报告 §1.1 改为"旧站 immigration.govt.nz 上 opsmanual 路径"这类描述。`git grep immigration.govt.nz/opsmanual` 排除 `docs/tasks/reports/120-source-check.md` 后没有结果；那份是已合并任务 120 的历史报告，按协调员决定不改。(b) SRC-073 表格的"Religious Worker Resident Visa 页面（节选）"改为"（完整页面）"。
+
+### 2. 怎么验证的
+
+- 引擎新西兰 5 个测试文件 304 项、网页 `new-zealand.test.tsx`／`new-zealand-questionnaire.test.tsx`／`policy-page.test.tsx` 54 项、`new-zealand-game.test.tsx` 17 项通过；`pnpm typecheck` 退出码 0。
+- 完整验收 `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test && pnpm build`（日志 `<scratchpad>/gate-149-review1.log`）：退出码 0；error-report 3 项、67 项、engine 6179 项（1 项跳过）、game 1616 项、web 1385 项通过，构建生成 84 页。
+- e2e：端口 4518 确认空闲后跑新西兰两份 spec（日志 `<scratchpad>/e2e-149-review1.log`）：7 项通过，退出码 0；跑完端口无监听，已删除 `apps/e2e/test-results`。
+- `git grep -n "immigration.govt.nz/opsmanual" -- . ':!docs/tasks/reports/120-source-check.md'` 无结果。
+
+### 3. 没做或没验证的
+
+- 永久居民离境后申请变更旅行条件（RV3.20.1）的情形，问卷没有单独的题，用"无限期居留权已确认"表达；永居签证（RV2.5）路径对澳大利亚人仍按单一居民签证计算（见 §4）。
+- 新题的页面没有在浏览器里做视觉检查。
+
+### 4. 发现与建议
+
+- PD-470 的口径（离境后的澳大利亚永久居民是否仍按"曾获发"认定）可向 DIA 求证。

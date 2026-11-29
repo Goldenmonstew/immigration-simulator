@@ -1403,3 +1403,4 @@
 | 1803 | 任务 149 报告 | `docs/tasks/reports/149-nz-opsmanual.md` |
 | 1804 | 任务 149 审核修正（review149-1）：澳大利亚身份改为三选一（公民／永久居民／都不是），另问首次到埠获发居民签证的日期；永久居民在模拟日人在境外、无永居签证且未确认仍有居留依据时居留资格为 UNKNOWN（PD-470，新登记 SRC-575 INZ Australian Resident Visa）；最早申请日与考试适用日改用同一套在境计数；保护令选项、提示与结果说明写明是针对申请人本人签发的；有效保护令与 s9A 例外待决各自判断；旧布尔答案回读为未答；补本机存储读取旧保护令答案的测试 | `packages/engine/src/new-zealand-resident.ts`、`packages/engine/test/new-zealand-resident.test.ts`、`apps/web/lib/new-zealand-fields.ts`、`apps/web/lib/new-zealand-draft.ts`、`apps/web/lib/sources.ts`、`apps/web/i18n/countries/new-zealand-form.ts`、`apps/web/test/new-zealand.test.tsx`、`docs/SOURCES.md`、`docs/pending-details.md` |
 | 1805 | 任务 149 审核修正（review149-1）问题 5：迁址说明不再写旧站完整地址（全库搜旧地址只剩已合并的任务 120 报告）；SRC-073 表格里宗教工作者页改称完整页面 | `docs/SOURCES.md`、`docs/tasks/reports/149-nz-opsmanual.md` |
+| 1806 | 任务 149 报告补审核修正（review149-1） | `docs/tasks/reports/149-nz-opsmanual.md` |
