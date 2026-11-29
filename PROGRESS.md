@@ -1422,3 +1422,4 @@
 | 1622 | 任务 133 审核修正（review133-3 问题）：加拿大进度栏、详情弹窗、"还差"列表与评估栏都改读同一份 `shownAssessment`（季初评估；三次考试机会在评估日之后用完且未通过时，改为当天的评估），不再一处读当天考试记录、一处读季初 `state.result`；补 2028-06-13 失败当天进度栏与详情一致、读档后仍一致的断言 | `packages/game/src/packs/ca/`、`apps/web/app/canada/game/shell.tsx`、`apps/web/test/canada-game.test.tsx` |
 | 1623 | 任务 133 审核修正（review133-3 核对其他国家时发现）：加拿大入籍"可递交"不再按当天的 `readyToFile` 判断，改为由进度栏与详情共读的同一份评估得出（已满足，或只差递交时缴纳的入籍费用 CA-R17）；详情在"可递交"时写明费用在递交时缴纳；其他十一国核对结论写入报告 | `packages/game/src/packs/ca/rules.ts`、`apps/web/app/canada/game/shell.tsx`、`apps/web/i18n/countries/canada-game.ts`、两处测试 |
 | 1624 | 任务 133 审核修正（review133-3 建议）：加拿大柜台对三次考试未通过的说明限定为本局的评估与本局的最终结果（中英文同步），不再写成现实流程的结论；补断言 | `packages/game/src/packs/ca/hooks.ts`、`packages/game/test/ca-pack.test.ts` |
+| 1625 | 任务 133 报告补审核修正一节（review133-3，含其他十一国核对结论） | `docs/tasks/reports/133-game-shell-followups.md`、`PROGRESS.md` |
