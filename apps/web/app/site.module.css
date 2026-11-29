@@ -254,6 +254,9 @@
 .gameEntry:hover .gameEntryTitle {
   text-decoration: underline;
 }
+.homeHero h1 {
+  text-wrap: balance;
+}
 .homeHero {
   display: grid;
   grid-template-columns: minmax(0, 720px);
@@ -535,9 +538,6 @@
     grid-template-columns: minmax(0, 1fr);
     align-items: stretch;
     gap: 12px;
-  }
-  .homeActions > a:not([class]) {
-    justify-content: center;
   }
   /* Both result shortcuts share one row on a phone when they fit. */
   .topActions {
