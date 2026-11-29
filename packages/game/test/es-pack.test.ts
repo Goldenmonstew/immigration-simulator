@@ -741,6 +741,10 @@ test('the last office day to file is named, and after it that none is left', () 
   // office closes at 14:00.
   const june = (seed: number) =>
     playTo(settle(es.newGame('exporter', seed, 'en')), '2027-06-01');
+  // Seed 3 books the slot and seed 1 does not (below), so both branches stay
+  // covered. Seed 2 also booked until task 133 moved the spring tax letter
+  // to summer, which shifts the random cursor (review133-1); the last office
+  // day, 2027-06-15, is the same on every seed.
   const yutong = june(3);
   expect([yutong.date, yutong.day.date, yutong.day.kind]).toEqual([
     '2027-06-01',

@@ -98,8 +98,9 @@ export const ptEvents: PtEvent[] = [
   {
     id: 'pt-tax-season',
     channel: 'letter',
-    // The return opens in spring and runs to the end of June: summer's
-    // playable days fall inside it, spring's are all in March, before it.
+    // The return opens in spring and runs to the end of June. Spring's
+    // workday and weekend are in March, before it opens (its third day is
+    // 25 April); summer's three days are all in June, inside it.
     season: 3,
     title: t('年度报税季', 'Tax return season'),
     text: t(
