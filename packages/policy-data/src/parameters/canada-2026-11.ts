@@ -291,6 +291,16 @@ export const canadaFull2026_11 = {
       value: 22,
       sources: [{ srcId: 'SRC-261', locator: 'IRPR s.2: dependent child' }],
     },
+    undeclaredMemberPolicyLastReceipt: {
+      value: '2026-09-10',
+      sources: [
+        {
+          srcId: 'SRC-570',
+          locator:
+            'Applications received on or before September 10, 2026; Applications received after September 10, 2026; Eligibility',
+        },
+      ],
+    },
     childConsentAgeLimit: {
       value: 18,
       sources: [

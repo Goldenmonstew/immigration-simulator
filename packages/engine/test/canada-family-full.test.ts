@@ -682,3 +682,10 @@ test.each([
       expect(result.status).toBe('MET');
   },
 );
+
+test('task 148: R74 notes the expired R117(9)(d) public policy (SRC-570)', () => {
+  const check = filedFamily({}).checks.find((c) => c.id === 'CA-R74')!;
+  expect(check.explanation).toContain('2026-09-10');
+  expect(check.explanation).toContain('117(9)(d)');
+  expect(check.sources.map((s) => s.srcId)).toContain('SRC-570');
+});

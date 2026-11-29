@@ -491,8 +491,8 @@ export function familyChecks({ req, L, check }: Context): Item[] {
               ),
           ),
       L(
-        `核对被担保子女的先前申报、移民检查及适用例外；配偶或伴侣担保已确认无随行子女时无需此项。直接担保和随行的子女均在完整申请收件日锁龄。当日未满 ${v.familyChildAge.value} 岁者，审理期间须持续无配偶或同居伴侣。已达该年龄者，须自该年龄前持续经济依赖父母，且因身心状况无法自立。联邦申请中每名未满 ${v.childConsentAgeLimit.value} 岁、需要另一位法定家长同意的子女，须有其同意或准许迁居的法院文件。仅提供缺件说明时，等待审查。`,
-        `Check the sponsored child's prior declaration, examination and applicable exceptions; a partner sponsorship confirmed to have no accompanying child needs none. Age locks at complete receipt for both directly sponsored and accompanying children. A child under ${v.familyChildAge.value} on that date must remain unmarried and without a common-law partner throughout processing. Older children must have depended on parental financial support since before that age and remain unable to support themselves due to a physical or mental condition. For each immigrating child under ${v.childConsentAgeLimit.value} on the federal application who needs the other legal parent's consent, check that consent or a court document permitting relocation. An explanation for missing documents awaits review.`,
+        `核对被担保子女的先前申报、移民检查及适用例外；配偶或伴侣担保已确认无随行子女时无需此项。直接担保和随行的子女均在完整申请收件日锁龄。当日未满 ${v.familyChildAge.value} 岁者，审理期间须持续无配偶或同居伴侣。已达该年龄者，须自该年龄前持续经济依赖父母，且因身心状况无法自立。联邦申请中每名未满 ${v.childConsentAgeLimit.value} 岁、需要另一位法定家长同意的子女，须有其同意或准许迁居的法院文件。仅提供缺件说明时，等待审查。未经申报和检查的家庭成员按 IRPR s.117(9)(d)／s.125(1)(d) 不能被担保；免除这一排除的公共政策只适用于 ${v.undeclaredMemberPolicyLastReceipt.value} 及以前收件的申请（担保人须以难民、受保护人或家庭类、SCLPC 类的配偶、伴侣或受抚养子女身份取得 PR），此后收件的只能按 s.117(10) 例外或人道理由。`,
+        `Check the sponsored child's prior declaration, examination and applicable exceptions; a partner sponsorship confirmed to have no accompanying child needs none. Age locks at complete receipt for both directly sponsored and accompanying children. A child under ${v.familyChildAge.value} on that date must remain unmarried and without a common-law partner throughout processing. Older children must have depended on parental financial support since before that age and remain unable to support themselves due to a physical or mental condition. For each immigrating child under ${v.childConsentAgeLimit.value} on the federal application who needs the other legal parent's consent, check that consent or a court document permitting relocation. An explanation for missing documents awaits review. A family member who was not declared and examined is excluded under IRPR s.117(9)(d)/s.125(1)(d); the public policy exempting this applies only to applications received on or before ${v.undeclaredMemberPolicyLastReceipt.value} (the sponsor must have become a PR as a refugee, protected person, or family class or SCLPC spouse, partner or dependent child). Later applications rely on the s.117(10) exception or humanitarian grounds.`,
       ),
       [
         ref('SRC-261', 'IRPR ss.2, 25.1, 117(9)–(11), 125'),
@@ -501,6 +501,7 @@ export function familyChecks({ req, L, check }: Context): Item[] {
           'Guide 5289: Definitions of dependent children; Step 5, incomplete applications and “If you’re sponsoring dependent children”, bullet 3 (274c)',
         ),
         ...v.childConsentAgeLimit.sources,
+        ...v.undeclaredMemberPolicyLastReceipt.sources,
       ],
       ['PD-245', 'PD-255'],
     ),
