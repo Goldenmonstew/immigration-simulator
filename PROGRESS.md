@@ -1407,3 +1407,4 @@
 | 1587 | 任务 129 审核修正（review129-3）：打开分享导入、将改写本机草稿前，把原草稿（含隐藏答案）存进"本机保存的情景"的固定备份位 `before-share`（每次覆盖），提示里说明可载入；新西兰补同居月数字符串回归 | `apps/web/lib/{page-result,storage}.ts`、`apps/web/components/result-page.tsx`、`apps/web/i18n/{zh-CN,en}.ts`、`apps/web/test/review129-3.test.ts`、`apps/web/test/new-zealand.test.tsx` |
 | 1588 | 任务 129 报告补 review129-3 修正一节 | `docs/tasks/reports/129-readback-validation.md` |
 | 1589 | 任务 129 审核修正（review129-4）：`before-share` 备份位按原完成标记与步号载入（未完成的进入问卷原步），同页导入后情景列表重读，备份写入失败或情景列表损坏时不导入、不改写本机草稿 | `apps/web/lib/{storage,page-result}.ts`、`apps/web/components/{saved-scenarios,result-page}.tsx`、`apps/web/test/review129-4.test.tsx` |
+| 1591 | 任务 129 报告补 review129-4 修正一节（含各入口备份与载入行为表） | `docs/tasks/reports/129-readback-validation.md` |
