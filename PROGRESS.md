@@ -1410,3 +1410,4 @@
 | 1910 | 任务 156（设计评审问题 9 补充）：对比页规则编号后改为"编号 + 不折行的 · 状态"标记，马来西亚对比页测试的正反断言随之改为匹配 `编号 <span`（门禁发现） | `apps/web/test/malaysia.test.tsx` |
 | 1911 | 任务 156 报告（逐项改前改后、截图核对、门禁与 e2e 结果、需重生成的基线） | `docs/tasks/reports/156-design-review-fixes.md` |
 | 1912 | 任务 156 复看（第 3、4、5 项）：结果页与对比页栏目卡片的状态徽章与栏目标题同名时不再显示（"现行法律"），"已公布、未生效"保留；手机端对比页"结果摘要"里"日期 → 日期"作为不换行的整体，标签太长时整组换到下一行；对比页规则条目的编号与状态改为两个 span、用 16px 间距分隔，不再有字面圆点，换行后句首不带点；马来西亚对比页测试断言随之改为匹配 `<span>编号</span>` | `apps/web/components/result-view.tsx`、`apps/web/components/whatif-lab.tsx`、`apps/web/app/uk/whatif/whatif.module.css`、`apps/web/test/malaysia.test.tsx` |
+| 1913 | 任务 156 复看（第 6 项与第 9 项游戏部分）：桌面端地点面板用 `contain: size` 与左侧画布区等高、超出时面板内滚动（19 个地点的西、希、马都是 478px 等高，面板内滚 30px），列宽 292px → 304px 并加 6px 内边距保住焦点框；进度卡移到工具栏之后，1440×900 下工具栏底边统一在 737px（原西班牙英文 978px）；手机端在留徽章与存款之间间距 4px → 8px | `apps/web/app/uk/game/game.module.css`、`apps/web/app/game-shell/game-client.tsx` |

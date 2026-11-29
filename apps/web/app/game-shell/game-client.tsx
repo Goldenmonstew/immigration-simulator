@@ -679,12 +679,6 @@ export function createGameClient<K extends GameKinds>(
                   </div>
                   {destinations(false)}
                 </div>
-                <ProgressBars
-                  state={current}
-                  onOpen={(id) => {
-                    if (!paused) openOverlay({ kind: 'detail', id });
-                  }}
-                />
                 <ControlHint />
                 <div className={styles.toolbar}>
                   <button
@@ -723,6 +717,14 @@ export function createGameClient<K extends GameKinds>(
                     {t('game.changeCharacter')}
                   </button>
                 </div>
+                {/* After the toolbar, so long progress notes never push the
+                    tools below a 900px-high desktop window. */}
+                <ProgressBars
+                  state={current}
+                  onOpen={(id) => {
+                    if (!paused) openOverlay({ kind: 'detail', id });
+                  }}
+                />
               </>
             )}
             {(sceneReady || current.trip || returned) &&
