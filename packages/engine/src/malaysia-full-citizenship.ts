@@ -252,6 +252,20 @@ function amendmentInfo(ctx: MyContext, change: string): MyCheck {
   );
 }
 
+/** New Article 18(1a), added by Act A1752 s.5. */
+function registeredMinorOath(ctx: MyContext, ifMinor: boolean) {
+  const { newMinAge: adult, oathMonths } = amendment.value;
+  return ifMinor
+    ? ctx.L(
+        `若登记时未满 ${adult} 岁，须在满 ${adult} 岁后 ${oathMonths} 个月内宣誓，否则丧失公民身份（新 Art. 18(1a)）。`,
+        ` Anyone registered under ${adult} must take the oath within ${oathMonths} months of turning ${adult} or cease to be a citizen (new Article 18(1a)).`,
+      )
+    : ctx.L(
+        `未满 ${adult} 岁登记为公民者，须在满 ${adult} 岁后 ${oathMonths} 个月内宣誓，否则丧失公民身份（新 Art. 18(1a)）。`,
+        `Anyone registered under ${adult} must take the oath within ${oathMonths} months of turning ${adult} or cease to be a citizen (new Article 18(1a)).`,
+      );
+}
+
 /** New Article 15(1)(c), added by Act A1752 s.2(a)(iii). */
 function wifeMalay(ctx: MyContext): MyCheck {
   const { L } = ctx;
@@ -532,6 +546,10 @@ export function assessWifeRegistration(
 ): MyPathway {
   const { req, date, L } = ctx;
   const w = valuesOf(amended).wifeRegistration.value;
+  // New Article 18(1a) reaches a wife registered under 18 (SRC-501 s.5).
+  const wifeAge = age(req.dateOfBirth, date);
+  const minorOath =
+    amended && (wifeAge === undefined || wifeAge < amendment.value.newMinAge);
   const tie = req.family?.tie;
   const wife = tie === 'wife-of-citizen';
   const subsists = marriageSubsists(ctx);
@@ -613,11 +631,20 @@ export function assessWifeRegistration(
     info(
       'my.cit.entitlement',
       L('登记的性质', 'Nature of registration'),
-      [fc('Art. 15(1) p39'), ref('SRC-513', 'Conditions、Procedure')],
-      L(
-        '政府认可居住与品格后，申请人"berhak"（有权）登记，不属一般裁量；夫妻须一同到国民登记局递交 Form A。',
-        'Once the Government is satisfied about residence and character, the applicant is "berhak" (entitled) to registration rather than subject to general discretion. Both spouses file Form A together at the National Registration Department.',
-      ),
+      [
+        ...(amended ? [act('s.2(a) p3–4')] : []),
+        fc('Art. 15(1) p39'),
+        ref('SRC-513', 'Conditions、Procedure'),
+      ],
+      amended
+        ? L(
+            '政府认可居住、品格与足够的马来语知识后，申请人"berhak"（有权）登记，不属一般裁量；夫妻须一同到国民登记局递交 Form A。',
+            'Once the Government is satisfied about residence, character and adequate knowledge of Malay, the applicant is "berhak" (entitled) to registration rather than subject to general discretion. Both spouses file Form A together at the National Registration Department.',
+          )
+        : L(
+            '政府认可居住与品格后，申请人"berhak"（有权）登记，不属一般裁量；夫妻须一同到国民登记局递交 Form A。',
+            'Once the Government is satisfied about residence and character, the applicant is "berhak" (entitled) to registration rather than subject to general discretion. Both spouses file Form A together at the National Registration Department.',
+          ),
     ),
   ];
   const f = v.citizenshipFeesRm.value;
@@ -644,11 +671,16 @@ export function assessWifeRegistration(
       ? info(
           'my.cit.after-grant',
           L('登记后的维持', 'Keeping citizenship after registration'),
-          [act('s.8 p6'), fc('Art. 26(2) p54'), fc('Art. 24(4) p51')],
+          [
+            act('s.8 p6'),
+            fc('Art. 26(2) p54'),
+            fc('Art. 24(4) p51'),
+            ...(minorOath ? [act('s.5 p4')] : []),
+          ],
           L(
-            `婚姻自以登记取得公民身份之日起 ${w.dissolutionYears} 年内因死亡以外原因解除的，政府可褫夺公民身份（修正前自结婚日起算）；因与非公民结婚而取得外国国籍的也可被褫夺。`,
-            `Citizenship may be removed if the marriage ends other than by death within ${w.dissolutionYears} years of acquiring citizenship by registration (before the amendment, of the marriage date), or if she acquires another country’s citizenship by marrying a non-citizen.`,
-          ),
+            `婚姻自以登记取得公民身份之日起 ${w.dissolutionYears} 年内因死亡以外原因解除的，政府可褫夺公民身份；因与非公民结婚而取得外国国籍的也可被褫夺。`,
+            `Citizenship may be removed if the marriage ends other than by death within ${w.dissolutionYears} years of acquiring citizenship by registration, or if she acquires another country’s citizenship by marrying a non-citizen.`,
+          ) + (minorOath ? registeredMinorOath(ctx, true) : ''),
         )
       : info(
           'my.cit.after-grant',
@@ -784,10 +816,7 @@ export function assessChildRegistration(
           'my.cit.after-grant',
           L('登记后的维持', 'Keeping citizenship after registration'),
           [act('s.5 p4')],
-          L(
-            `未满 ${amendment.value.newMinAge} 岁登记为公民者，须在满 ${amendment.value.newMinAge} 岁后 ${amendment.value.oathMonths} 个月内宣誓，否则丧失公民身份（新 Art. 18(1a)）。`,
-            `Anyone registered under ${amendment.value.newMinAge} must take the oath within ${amendment.value.oathMonths} months of turning ${amendment.value.newMinAge} or cease to be a citizen (new Article 18(1a)).`,
-          ),
+          registeredMinorOath(ctx, false),
         )
       : amendmentInfo(
           ctx,

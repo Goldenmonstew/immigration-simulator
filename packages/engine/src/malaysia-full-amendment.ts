@@ -17,30 +17,40 @@ import {
   type MyPathway,
   type MyPathwayId,
 } from './malaysia-full-shared';
+import type { IsoDate } from './types';
 
 const a = malaysiaA1752.values.constitutionAmendment2025.value;
 const act = (locator: string) => ref('SRC-501', locator);
 
-// The routes Act A1752 changes, assessed under the amended text.
+// The routes Act A1752 changes, assessed under the amended text, with the
+// answers that report an application on that route already pending.
 const amendedRoutes = {
   'my.cit.naturalisation': {
     assess: assessNaturalisation,
-    pending: 'naturalisation',
+    pending: 'pendingNaturalisation',
+    filedOn: 'pendingNaturalisationOn',
     discretionary: true,
   },
   'my.cit.wife-registration': {
     assess: assessWifeRegistration,
-    pending: 'wife-registration',
+    pending: 'pendingWife',
+    filedOn: 'pendingWifeOn',
     discretionary: false,
   },
   'my.cit.child-registration': {
     assess: assessChildRegistration,
-    pending: 'child-registration',
+    pending: 'pendingChild',
+    filedOn: 'pendingChildOn',
     discretionary: true,
   },
 } as const;
 type AmendedRoute = keyof typeof amendedRoutes;
 const isAmended = (id: MyPathwayId): id is AmendedRoute => id in amendedRoutes;
+
+// Conditions checked on the application date; the registration oath turns
+// on the age then.
+const onApplicationDate = ['my.cit.age', 'my.cit.residence'];
+const registrationOath = 'my.cit.renunciation-oath';
 
 const statusText = (ctx: MyContext, status: MyCheck['status']) =>
   ({
@@ -50,6 +60,49 @@ const statusText = (ctx: MyContext, status: MyCheck['status']) =>
   })[status];
 
 const counts = (c: MyCheck) => c.kind === 'requirement';
+const withPd510 = (...lists: (string[] | undefined)[]) => [
+  ...new Set([...lists.flatMap((list) => list ?? []), 'PD-510']),
+];
+
+/**
+ * Information that differs between the texts, or exists under one only:
+ * both are given with PD-510. For what follows a grant, s.12 does not say
+ * which text applies at all.
+ */
+function bothTexts(
+  ctx: MyContext,
+  amended: MyCheck,
+  old: MyCheck | undefined,
+  afterGrant: boolean,
+): MyCheck {
+  const { L } = ctx;
+  return {
+    ...amended,
+    status: 'UNKNOWN',
+    explanation:
+      L('按修正后的条文：', 'Under the amended text: ') +
+      amended.explanation +
+      (old
+        ? L(
+            `按未修正的条文：${old.explanation}`,
+            ` Under the unamended text: ${old.explanation}`,
+          )
+        : L(
+            '未修正的条文没有这一项。',
+            ' The unamended text has no such provision.',
+          )) +
+      (afterGrant
+        ? L(
+            's.12 没有写明获批后发生的事实适用哪一种条文。',
+            ' Section 12 does not say which text applies to what happens after the grant.',
+          )
+        : L(
+            '保留条款 s.12(1) 是否适用于生效前出生者此后提出的申请，原文未写明。',
+            ' The saving clause s.12(1) does not say whether it covers later applications by people born before the Act comes into operation.',
+          )),
+    pendingDetails: withPd510(amended.pendingDetails, old?.pendingDetails),
+  };
+}
 
 /**
  * One condition under both readings of the saving clause s.12(1) (PD-510):
@@ -62,12 +115,13 @@ function mergeCheck(
   old: MyCheck | undefined,
 ): MyCheck {
   const { L } = ctx;
-  const pending = (...lists: (string[] | undefined)[]) => [
-    ...new Set([...lists.flatMap((list) => list ?? []), 'PD-510']),
-  ];
+  if (!counts(amended) && !(old && counts(old)))
+    return old?.explanation === amended.explanation
+      ? amended
+      : bothTexts(ctx, amended, old, amended.id === 'my.cit.after-grant');
   // A requirement the amendment adds does not exist under the old text.
   if (!old) {
-    if (!counts(amended) || amended.status === 'MET') return amended;
+    if (amended.status === 'MET') return amended;
     return {
       ...amended,
       status: 'UNKNOWN',
@@ -77,10 +131,9 @@ function mergeCheck(
           '未修正的条文没有这项要求，保留条款 s.12(1) 适用时不须满足。',
           ' The unamended text has no such requirement, so it does not apply if the saving clause s.12(1) does.',
         ),
-      pendingDetails: pending(amended.pendingDetails),
+      pendingDetails: withPd510(amended.pendingDetails),
     };
   }
-  if (!counts(amended) && !counts(old)) return amended;
   if (amended.status === old.status)
     return amended.explanation === old.explanation
       ? amended
@@ -89,8 +142,8 @@ function mergeCheck(
           explanation:
             amended.explanation +
             L(
-              '按未修正的条文（保留条款 s.12(1) 的较宽读法）结论相同。',
-              ' The unamended text (the wider reading of the saving clause s.12(1)) gives the same result.',
+              `按未修正的条文（保留条款 s.12(1) 的较宽读法，PD-510）：${old.explanation}此项同样${statusText(ctx, old.status)}。`,
+              ` Under the unamended text (the wider reading of the saving clause s.12(1), PD-510): ${old.explanation} This is also ${statusText(ctx, old.status)}.`,
             ),
         };
   // The reading under which the condition still decides the route.
@@ -106,15 +159,22 @@ function mergeCheck(
         `未修正的条文为：${old.explanation}按修正后的条文${statusText(ctx, amended.status)}，按未修正的条文${statusText(ctx, old.status)}；保留条款 s.12(1) 是否适用于生效前出生者此后提出的申请，原文未写明。`,
         ` Unamended text: ${old.explanation} Under the amended text this is ${statusText(ctx, amended.status)}, under the unamended text ${statusText(ctx, old.status)}; the saving clause s.12(1) does not say whether it covers later applications by people born before the Act comes into operation.`,
       ),
-    pendingDetails: pending(amended.pendingDetails, old.pendingDetails),
+    pendingDetails: withPd510(amended.pendingDetails, old.pendingDetails),
   };
 }
 
+const dateText = (ctx: MyContext, p: MyPathway) =>
+  p.timeEarliestDate ?? statusText(ctx, 'UNKNOWN');
+
 /** Commencement and the saving clauses, s.1(2) and s.12. */
-function saving(ctx: MyContext, pendingHere: boolean) {
-  const { L, req } = ctx;
-  const answer = req.citizenship?.pendingApplication;
-  return info(
+function saving(
+  ctx: MyContext,
+  pending: boolean | undefined,
+  filedOn: IsoDate | undefined,
+  dates?: { amended: MyPathway; old: MyPathway },
+) {
+  const { L } = ctx;
+  const c = info(
     'my.cit.amendment-saving',
     L('修正案的生效与保留条款', 'Commencement and saving clauses'),
     [
@@ -123,18 +183,27 @@ function saving(ctx: MyContext, pendingHere: boolean) {
       ...malaysiaA1752.values.constitutionAmendment2025.sources.slice(1),
     ],
     L(
-      `本栏假设 Act A1752 在模拟日期已生效：该法 ${a.royalAssent} 御准、${a.gazetted} 刊宪，法律库仍标"尚未生效"，生效日由最高元首另行公告。`,
-      `This column assumes Act A1752 is in force on the simulation date. It received royal assent on ${a.royalAssent} and was gazetted on ${a.gazetted}, but the legal database still lists it as not yet in force; the King appoints the date.`,
+      `本栏假设 Act A1752 在模拟日期已生效，且各条同日生效（该法允许分别指定）：该法 ${a.royalAssent} 御准、${a.gazetted} 刊宪，法律库仍标"尚未生效"，生效日由最高元首另行公告。`,
+      `This column assumes Act A1752 is in force on the simulation date, every section on the same day (the Act allows different dates). It received royal assent on ${a.royalAssent} and was gazetted on ${a.gazetted}, but the legal database still lists it as not yet in force; the King appoints the date.`,
     ) +
-      (pendingHere
+      (pending
         ? L(
-            '所填该路径已有在审申请：生效时仍在审理的申请按未修正的条文处理（s.12(2)），本路径与现行规则一栏相同。',
-            ' An application on this route is reported as pending: an application still pending when the Act comes into operation is decided under the unamended text (s.12(2)), so this route is as in the current rules column.',
-          )
-        : (answer === undefined
+            '所填该路径已有在审申请：修正案生效前已递交、生效时仍在审理的申请按未修正的条文处理（s.12(2)），',
+            ' An application on this route is reported as pending: one made before the Act comes into operation and still pending then is decided under the unamended text (s.12(2)),',
+          ) +
+          (filedOn
             ? L(
-                '未填是否已有该路径的在审申请；生效时仍在审理的申请按未修正的条文处理（s.12(2)）。',
-                ' Whether an application on this route is pending is not entered; one still pending when the Act comes into operation is decided under the unamended text (s.12(2)).',
+                `按所填递交日 ${filedOn} 评估，不随模拟日期变化。`,
+                ` assessed on the filing date entered, ${filedOn}, whatever the simulation date.`,
+              )
+            : L(
+                '未填递交日，以申请日为准的条件待确认。',
+                ' No filing date is entered, so conditions checked on the application date are open.',
+              ))
+        : (pending === undefined
+            ? L(
+                '未填是否已有该路径的在审申请；生效前已递交、生效时仍在审理的申请按未修正的条文处理（s.12(2)）。',
+                ' Whether an application on this route is pending is not entered; one made before the Act comes into operation and still pending then is decided under the unamended text (s.12(2)).',
               )
             : L(
                 '所填没有该路径的在审申请，按修正后的条文评估。',
@@ -143,27 +212,96 @@ function saving(ctx: MyContext, pendingHere: boolean) {
           L(
             '生效前出生者的公民身份按未修正的条文处理（s.12(1)），是否包括此后提出的申请未写明：两种读法结论不同的条件待确认。',
             ' The citizenship status of people born before the Act comes into operation is dealt with under the unamended text (s.12(1)); whether that covers later applications is not stated, so conditions the two readings decide differently are open.',
-          )),
+          ) +
+          (dates
+            ? L(
+                `两种读法的年限日期不同：按修正后的条文为 ${dateText(ctx, dates.amended)}，按未修正的条文为 ${dateText(ctx, dates.old)}，因此待确认。`,
+                ` The two readings date the time requirements differently: ${dateText(ctx, dates.amended)} under the amended text and ${dateText(ctx, dates.old)} under the unamended text, so the date is open.`,
+              )
+            : '')),
     false,
-    ['PD-417'],
+    dates ? ['PD-417', 'PD-510'] : ['PD-417'],
+  );
+  return c;
+}
+
+const kept = (pathway: MyPathway) =>
+  pathway.checks.filter((c) => c.id !== 'my.cit.constitution-amendment');
+
+/**
+ * An application pending when the Act comes into operation (s.12(2)): the
+ * unamended text on the date it was filed. What follows the grant is given
+ * under both texts.
+ */
+function assessPending(
+  ctx: MyContext,
+  id: AmendedRoute,
+  filedOn: IsoDate | undefined,
+): MyPathway {
+  const route = amendedRoutes[id];
+  const filed = filedOn
+    ? context({ ...ctx.req, applicationDate: filedOn })
+    : ctx;
+  const old = route.assess(filed);
+  const amended = route.assess(filed, true);
+  const after = (p: MyPathway) =>
+    p.checks.find((c) => c.id === 'my.cit.after-grant');
+  const afterGrant = after(amended);
+  const open = (c: MyCheck): MyCheck =>
+    c.applicable === false && c.id !== registrationOath
+      ? c
+      : {
+          ...c,
+          applicable: undefined,
+          kind: 'requirement',
+          status: 'UNKNOWN',
+          explanation:
+            c.explanation +
+            ctx.L(
+              '未填在审申请的递交日，无法按递交日核对。',
+              ' The pending application’s filing date is not entered, so this cannot be checked on that date.',
+            ),
+          pendingDetails: undefined,
+        };
+  const checks = kept(old)
+    .filter((c) => c.id !== 'my.cit.after-grant')
+    .map((c) =>
+      !filedOn &&
+      (onApplicationDate.includes(c.id) ||
+        (c.id === registrationOath && id !== 'my.cit.naturalisation'))
+        ? open(c)
+        : c,
+    );
+  return assemble(
+    filed,
+    id,
+    old.title,
+    [
+      ...checks,
+      ...(afterGrant ? [mergeCheck(ctx, afterGrant, after(old))] : []),
+      saving(ctx, true, filedOn),
+    ],
+    {
+      discretionary: route.discretionary,
+      time: !old.timeStatus
+        ? undefined
+        : filedOn
+          ? {
+              timeStatus: old.timeStatus,
+              timeEarliestDate: old.timeEarliestDate,
+            }
+          : { timeStatus: 'UNKNOWN' },
+      assumptions: filedOn ? old.assumptions : [],
+    },
   );
 }
 
 function assessAmended(ctx: MyContext, id: AmendedRoute): MyPathway {
   const route = amendedRoutes[id];
+  const answers = ctx.req.citizenship;
+  const pending = answers?.[route.pending];
+  if (pending) return assessPending(ctx, id, answers?.[route.filedOn]);
   const old = route.assess(ctx);
-  const pendingHere = ctx.req.citizenship?.pendingApplication === route.pending;
-  const kept = (pathway: MyPathway) =>
-    pathway.checks.filter((c) => c.id !== 'my.cit.constitution-amendment');
-  if (pendingHere)
-    return assemble(ctx, id, old.title, [...kept(old), saving(ctx, true)], {
-      discretionary: route.discretionary,
-      time: old.timeStatus && {
-        timeStatus: old.timeStatus,
-        timeEarliestDate: old.timeEarliestDate,
-      },
-      assumptions: old.assumptions,
-    });
   const amended = route.assess(ctx, true);
   const byId = new Map(old.checks.map((c) => [c.id, c]));
   const sameTime =
@@ -175,7 +313,7 @@ function assessAmended(ctx: MyContext, id: AmendedRoute): MyPathway {
     amended.title,
     [
       ...kept(amended).map((c) => mergeCheck(ctx, c, byId.get(c.id))),
-      saving(ctx, false),
+      saving(ctx, pending, undefined, sameTime ? undefined : { amended, old }),
     ],
     {
       discretionary: route.discretionary,

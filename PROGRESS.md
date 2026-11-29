@@ -1613,3 +1613,4 @@
 | 1924 | 任务 156 审核修正（review156-2 风险）：摘要跳转单测改为渲染真实的英国对比页（展开 `WhatIfView`→`WhatIfLab`→`MobileSummary`），点击摘要按钮后断言焦点落在页面里真实的栏标题上（按 ID 取自渲染树，带 `tabIndex={-1}`，HTML 里同为 `tabindex="-1"`）；已用两种变异确认会失败：去掉标题的 `tabIndex`、按钮指向错误的 ID | `apps/web/test/whatif-summary.test.tsx` |
 | 1925 | 任务 156 报告补"代码审核修正（review156-2）"一节（徽章短写改前改后、十二国短写与完整标签对照表、真实结构单测与变异核对、验收结果） | `docs/tasks/reports/156-design-review-fixes.md` |
 | 1926 | 任务 156（Fable）：英国首页的视觉基线换成 CI 基线工作流在本分支上生成的新图（标题带国名；其余四张基线逐字节未变）。 | apps/e2e/tests/__screenshots__/site.spec.ts/home.png |
+| 2085 | 任务 153 审核修正（review153-1 #1 #2 #3 风险）：在审申请按三条路径分别回答并带递交日，第二栏按未修正条文以原递交日评估、不随模拟日变化，缺递交日时以申请日为准的条件 UNKNOWN；获批后说明与 15A 年龄按两种条文并列并附 PD-510，日期分歧在保留条款说明里列出两种日期并附 PD-510，年龄说明不再写"结论相同"；公民之妻"登记的性质"含马来语，可能未满 18 岁时提示新宣誓义务；先写失败测试 | `packages/engine/src/malaysia-full-amendment.ts`、`packages/engine/src/malaysia-full-citizenship.ts`、`packages/engine/src/malaysia-full-shared.ts`、`packages/engine/test/malaysia-amendment.test.ts` |

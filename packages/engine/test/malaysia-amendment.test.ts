@@ -69,14 +69,23 @@ const cond = (
   expect(c, id).toBeDefined();
   return c!;
 };
+// An application on one route already made and still pending, filed on
+// `filedOn`; 'none' answers "no" on every route.
 const pending = (
   req: MyFullRequest,
-  pendingApplication: NonNullable<
-    MyFullRequest['citizenship']
-  >['pendingApplication'],
+  route: 'naturalisation' | 'wife' | 'child' | 'none',
+  filedOn?: string,
 ): MyFullRequest => ({
   ...req,
-  citizenship: { ...req.citizenship, pendingApplication },
+  citizenship: {
+    ...req.citizenship,
+    pendingNaturalisation: route === 'naturalisation',
+    pendingWife: route === 'wife',
+    pendingChild: route === 'child',
+    ...(route === 'naturalisation' && { pendingNaturalisationOn: filedOn }),
+    ...(route === 'wife' && { pendingWifeOn: filedOn }),
+    ...(route === 'child' && { pendingChildOn: filedOn }),
+  },
 });
 
 describe('the Act A1752 rule set', () => {
@@ -182,6 +191,22 @@ describe('naturalisation, Article 19 as amended by s.6', () => {
     );
   });
 
+  // review153-1 #2: both readings fail the age today but date it apart.
+  test('a minor’s earliest date under the two readings is open with PD-510', () => {
+    const minor = { ...young, dateOfBirth: '2010-06-01' };
+    const p = amended('my.cit.naturalisation', minor);
+    const age = cond(p, 'my.cit.age');
+    expect(age.status).toBe('NOT_MET');
+    expect(age.explanation).not.toContain('结论相同');
+    expect(age.explanation).toContain('21');
+    expect(p.timeStatus).toBe('UNKNOWN');
+    expect(p.pendingDetails).toContain('PD-510');
+    const saving = cond(p, 'my.cit.amendment-saving');
+    expect(saving.pendingDetails).toContain('PD-510');
+    expect(saving.explanation).toContain('2028-06-01');
+    expect(saving.explanation).toContain('2031-06-01');
+  });
+
   test('an age both readings meet keeps the result and date of the current rules', () => {
     const adult = { ...young, dateOfBirth: '1980-01-01' };
     const now = current('my.cit.naturalisation', adult);
@@ -198,7 +223,7 @@ describe('naturalisation, Article 19 as amended by s.6', () => {
   });
 
   test('a pending application is decided under the unamended text (s.12(2))', () => {
-    const req = pending(young, 'naturalisation');
+    const req = pending(young, 'naturalisation', day);
     const now = current('my.cit.naturalisation', req);
     const p = amended('my.cit.naturalisation', req);
     expect([p.status, p.timeStatus, p.timeEarliestDate]).toEqual([
@@ -213,7 +238,7 @@ describe('naturalisation, Article 19 as amended by s.6', () => {
     // A pending application on another route does not count here.
     expect(
       cond(
-        amended('my.cit.naturalisation', pending(young, 'child-registration')),
+        amended('my.cit.naturalisation', pending(young, 'child', day)),
         'my.cit.age',
       ).status,
     ).toBe('UNKNOWN');
@@ -259,10 +284,66 @@ describe('registration of a citizen’s child, Articles 15(2) and 15A as amended
   test('a pending registration keeps the under-21 limit', () => {
     const p = amended(
       'my.cit.child-registration',
-      pending(young, 'child-registration'),
+      pending(young, 'child', day),
     );
     expect(cond(p, 'my.cit.age').status).toBe('MET');
     expect(p.timeStatus).toBe('MET');
+  });
+
+  // review153-1 #1: s.12(2) keeps the application as filed; a later
+  // simulation (or comparison) date does not re-date it.
+  test('a registration filed at 19 stays met when the simulation date moves to 21', () => {
+    const later = {
+      ...pending(young, 'child', day),
+      simulationDate: '2028-07-01',
+    };
+    expect(
+      cond(current('my.cit.child-registration', later), 'my.cit.age').status,
+    ).toBe('NOT_MET');
+    const p = amended('my.cit.child-registration', later);
+    expect(cond(p, 'my.cit.age').status).toBe('MET');
+    expect([p.timeStatus, p.timeEarliestDate]).toEqual(['MET', day]);
+    expect(p.status).not.toBe('NOT_MET');
+    expect(cond(p, 'my.cit.amendment-saving').explanation).toContain(day);
+  });
+
+  test('without the filing date, conditions on the application date are open', () => {
+    const p = amended('my.cit.child-registration', pending(young, 'child'));
+    expect(cond(p, 'my.cit.age').status).toBe('UNKNOWN');
+    expect(cond(p, 'my.cit.age').explanation).toContain('未填');
+    expect(p.timeStatus).toBe('UNKNOWN');
+    const n = amended(
+      'my.cit.naturalisation',
+      pending(young, 'naturalisation'),
+    );
+    for (const id of ['my.cit.age', 'my.cit.residence'])
+      expect(cond(n, id).status, id).toBe('UNKNOWN');
+  });
+
+  // review153-1 #2: what follows the grant is not covered by s.12.
+  test('what follows the grant is given under both texts with PD-510', () => {
+    const child = { ...young, dateOfBirth: '2016-01-01' };
+    for (const req of [child, pending(child, 'child', day)]) {
+      const after = cond(
+        amended('my.cit.child-registration', req),
+        'my.cit.after-grant',
+      );
+      expect([after.kind, after.status, after.pendingDetails]).toEqual([
+        'information',
+        'UNKNOWN',
+        ['PD-510'],
+      ]);
+      expect(after.explanation).toContain('按修正后的条文');
+      expect(after.explanation).toContain('48');
+      expect(after.explanation).toContain('s.12');
+    }
+    const special = cond(
+      amended('my.cit.child-registration', child),
+      'my.cit.special-circumstances',
+    );
+    expect(special.pendingDetails).toEqual(['PD-510']);
+    expect(special.explanation).toContain('按修正后的条文');
+    expect(special.explanation).toContain('21');
   });
 });
 
@@ -289,16 +370,33 @@ describe('registration as a citizen’s wife, Article 15(1) as amended by s.2', 
     const after = cond(p, 'my.cit.after-grant');
     expect(after.sources[0]).toEqual({ srcId: 'SRC-501', locator: 's.8 p6' });
     expect(after.explanation).toContain('以登记取得公民身份之日');
+    expect(after.explanation).toContain('自结婚日起');
+    expect(after.pendingDetails).toEqual(['PD-510']);
+    // review153-1 #3: entitlement now also turns on Malay.
+    expect(cond(p, 'my.cit.entitlement').explanation).toContain('马来语');
+    // An adult wife is not told about the registered minor's oath.
+    expect(after.explanation).not.toContain('48');
+  });
+
+  test('a wife who may be under 18 is told about the new oath (review153-1 risk)', () => {
+    const minor = { ...wife, dateOfBirth: '2010-01-01' };
+    const after = cond(
+      amended('my.cit.wife-registration', minor),
+      'my.cit.after-grant',
+    );
+    expect(after.explanation).toContain('48');
+    expect(after.sources.map((x) => x.locator)).toContain('s.5 p4');
   });
 
   test('a pending registration has no Malay requirement', () => {
-    const req = pending(wife, 'wife-registration');
+    const req = pending(wife, 'wife', day);
     const now = current('my.cit.wife-registration', req);
     const p = amended('my.cit.wife-registration', req);
     expect(p.checks.map((c) => c.id)).not.toContain('my.cit.malay-language');
     expect(p.status).toBe(now.status);
-    expect(cond(p, 'my.cit.after-grant')).toEqual(
-      cond(now, 'my.cit.after-grant'),
-    );
+    const after = cond(p, 'my.cit.after-grant');
+    expect(after.explanation).toContain('自结婚日起');
+    expect(after.explanation).toContain('以登记取得公民身份之日');
+    expect(after.pendingDetails).toEqual(['PD-510']);
   });
 });
