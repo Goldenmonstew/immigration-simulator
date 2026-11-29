@@ -1,6 +1,10 @@
 import { irelandFull2026_11 } from '@uk-immigration/policy-data';
 import type { CountryResult } from '../country-result';
-import { evaluateIreland, evaluateIrelandTimeline } from '../ireland';
+import {
+  IE_DRAFT_BILL_CLOCK,
+  evaluateIreland,
+  evaluateIrelandTimeline,
+} from '../ireland';
 import type { IeRequest, IeStamp4Route } from '../ireland';
 import { textFor } from '../rule';
 import type { IsoDate } from '../types';
@@ -104,7 +108,10 @@ export type IrelandFullPathwayId = keyof typeof titles;
 export const IRELAND_FULL_PATHWAY_TITLES = titles;
 
 export interface IrelandFullRequest
-  extends Omit<IeRequest, 'stamp4Route' | 'dependentYoungAdultBorn'> {
+  extends Omit<
+    IeRequest,
+    'stamp4Route' | 'dependentYoungAdultBorn' | 'naturalisationClock'
+  > {
   pathways?: readonly IrelandFullPathwayId[];
   dateOfBirth?: IsoDate;
   birthplace?: 'state' | 'northern-ireland' | 'elsewhere';
@@ -123,6 +130,37 @@ export interface IrelandFullRequest
 export function evaluateIrelandFull(
   request: IrelandFullRequest,
 ): CountryResult {
+  return evaluate(request, false);
+}
+
+/** The pathways the 2026 draft bill (General Scheme, SRC-098) changes. */
+export const IRELAND_DRAFT_BILL_PATHWAYS = [
+  'IE-NATURALISATION',
+  'IE-SPOUSE',
+] as const satisfies readonly IrelandFullPathwayId[];
+// Citizenship routes the draft reaches only indirectly: s15B, and the s16
+// routes that dispense with s15 conditions (Heads 5, 8 and 9).
+const otherCitizenship: readonly IrelandFullPathwayId[] = [
+  'IE-MINOR-BORN-IN-STATE',
+  'IE-MINOR-NATURALISED-PARENT',
+  'IE-IRISH-ASSOCIATIONS',
+  'IE-PROTECTION',
+  'IE-PUBLIC-SERVICE',
+];
+
+/**
+ * The draft bill column: ordinary and spouse naturalisation under the
+ * General Scheme's periods and added conditions, as if in force on the
+ * simulation date (PD-490). Other selected pathways are listed as not
+ * assessed in this column.
+ */
+export function evaluateIrelandDraftBill(
+  request: IrelandFullRequest,
+): CountryResult {
+  return evaluate(request, true);
+}
+
+function evaluate(request: IrelandFullRequest, draftBill: boolean): CountryResult {
   const L = textFor(request);
   const {
     simulationDate: day,
@@ -131,8 +169,13 @@ export function evaluateIrelandFull(
     currentLocation,
     locale,
   } = request;
-  const options =
+  const requested =
     request.pathways ?? (Object.keys(titles) as IrelandFullPathwayId[]);
+  const options = draftBill
+    ? requested.filter((id) =>
+        (IRELAND_DRAFT_BILL_PATHWAYS as readonly string[]).includes(id),
+      )
+    : requested;
   const family = request.family;
   const renewal = family?.application?.registrationStage === 'renewal';
   const inState =
@@ -194,6 +237,7 @@ export function evaluateIrelandFull(
     dependentYoungAdultBorn: request.citizenship?.dependentYoungAdult
       ? dob
       : undefined,
+    ...(draftBill && { naturalisationClock: IE_DRAFT_BILL_CLOCK }),
   };
   const legacyCounts: NonNullable<Parameters<typeof evaluateIrelandTimeline>[2]> = {};
   const legacyNaturalisation = options.some(
@@ -353,6 +397,13 @@ export function evaluateIrelandFull(
           ? L('现有许可续期', 'Renewal of existing permission')
           : L(titles[id][0], titles[id][1]);
     const result = a.finish(id, title, applicable);
+    // The draft's added conditions cannot all be met yet, so its residence
+    // timing is shown on its own (PD-493, PD-494).
+    const timing = draftBill ? a.timing() : undefined;
+    if (timing) {
+      result.timeStatus = timing.status;
+      if (timing.earliestDate) result.timeEarliestDate = timing.earliestDate;
+    }
     const expiry = renewalDates?.expires;
     if (
       result.status === 'FUTURE' &&
@@ -368,13 +419,98 @@ export function evaluateIrelandFull(
     }
     return result;
   });
+  if (!draftBill)
+    return {
+      policyAsOf: irelandFull2026_11.asOf,
+      columns: [
+        {
+          id: 'ie.current-law-2026-11',
+          title: L('现行法律与政策', 'Current law and policy'),
+          pathways,
+        },
+      ],
+    };
+  const draftPathways = pathways.map((pathway) => {
+    return {
+      ...pathway,
+      notChecked: [
+        ...(pathway.id === 'IE-NATURALISATION'
+          ? [
+              L(
+                '决定前须继续居住并维持品格、自足与无附表 1 罪行等条件（草案 s15(1)(j)，PD-497）',
+                'Continuing to reside and to meet character, self-sufficiency and the Schedule 1 condition until the decision (draft s15(1)(j), PD-497)',
+              ),
+            ]
+          : []),
+        L(
+          '草案 Head 9 新增的其他不计入期间：EU Treaty Rights 申请被拒、复核失败、欺诈或滥用权利的期间，以及部长另行规定的临时许可（PD-496）',
+          'Other periods Head 9 of the draft would exclude: time on EU Treaty Rights applications later refused, upheld on review or based on fraud or abuse, and temporary permissions the Minister prescribes (PD-496)',
+        ),
+      ],
+      pendingDetails: [
+        ...new Set([...(pathway.pendingDetails ?? []), 'PD-490', 'PD-496']),
+      ],
+    };
+  });
+  const names = (ids: IrelandFullPathwayId[]) =>
+    ids.map((id) => L(titles[id][0], titles[id][1])).join(L('、', '; '));
+  const citizenship = requested.filter((id) => otherCitizenship.includes(id));
+  const permissions = requested.filter(
+    (id) =>
+      !otherCitizenship.includes(id) &&
+      !(IRELAND_DRAFT_BILL_PATHWAYS as readonly string[]).includes(id),
+  );
+  const notCovered = (
+    id: string,
+    ids: IrelandFullPathwayId[],
+    title: string,
+    summary: string,
+  ) => ({
+    id,
+    title,
+    status: 'NOT_APPLICABLE' as const,
+    summary: `${summary}${names(ids)}`,
+    checks: [],
+    assumptions: [],
+  });
   return {
     policyAsOf: irelandFull2026_11.asOf,
     columns: [
       {
-        id: 'ie.current-law-2026-11',
-        title: L('现行法律与政策', 'Current law and policy'),
-        pathways,
+        id: 'ie.general-scheme-2026-09',
+        title: L(
+          '修法草案（General Scheme 2026，尚未立法）',
+          'Draft bill (General Scheme 2026, not law)',
+        ),
+        pathways: [
+          ...draftPathways,
+          ...(citizenship.length
+            ? [
+                notCovered(
+                  'IE-DRAFT-OTHER-CITIZENSHIP',
+                  citizenship,
+                  L('本栏未评估的入籍路径', 'Citizenship routes not assessed here'),
+                  L(
+                    '草案的新条件、s16 豁免范围与 s16A 不计入期间也会影响这些路径，本栏没有评估，请看现行法律一栏：',
+                    'The draft’s new conditions, the scope of s16 waivers and the s16A exclusions also reach these routes, which this column does not assess; see the current law column: ',
+                  ),
+                ),
+              ]
+            : []),
+          ...(permissions.length
+            ? [
+                notCovered(
+                  'IE-DRAFT-NOT-COVERED',
+                  permissions,
+                  L('草案未涉及的路径', 'Routes the draft does not cover'),
+                  L(
+                    '草案不修改这些许可与居留的条件，沿用现行法律一栏的结论：',
+                    'The draft does not change these permissions; the current law column applies: ',
+                  ),
+                ),
+              ]
+            : []),
+        ],
       },
     ],
   };

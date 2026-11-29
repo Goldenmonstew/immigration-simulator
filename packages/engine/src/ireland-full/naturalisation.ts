@@ -1,11 +1,13 @@
 import {
   ireland2026_11 as pilot,
   irelandFull2026_11 as full,
+  irelandGeneralScheme2026,
 } from '@uk-immigration/policy-data';
 import { addDays, addYears, daysBetween } from '../dates';
 import {
   covidExtensions,
   evaluateIrelandTimeline,
+  IE_CURRENT_CLOCK,
   permissionValidity,
   RECKONABLE,
 } from '../ireland';
@@ -73,6 +75,19 @@ export interface IrelandCitizenship {
    * on parents for accommodation and living expenses (SRC-095).
    */
   dependentYoungAdult?: boolean;
+  /**
+   * Read only by the 2026 draft bill column (SRC-098): committed an offence
+   * listed in its Schedule 1 (draft s15(1)(g), s15A(1)(i)).
+   */
+  draftScheduleOffence?: boolean;
+  /**
+   * Ordinary naturalisation, draft s15(3)(b), (4): welfare payments or
+   * housing support in the 2 years before filing, within the 6 months the
+   * Minister may accept and none now, or more or still received.
+   */
+  draftWelfare?: 'none' | 'within-limit' | 'over-limit';
+  /** Draft s15(3)(c): owes Revenue or social protection debt, or an unpaid court fine. */
+  draftStateDebt?: boolean;
   /** Actual legal and factual residence. Record permission validity and trips separately. */
   residence?: (IrelandResidencePeriod & {
     basis: 'reckonable' | 'excluded' | 'uncertain';
@@ -579,6 +594,100 @@ function residenceEvidence(
   return { met, finalYears, covered, need, missing, strongOnly, absentYears };
 }
 
+/** Conditions the 2026 draft bill adds to s15 and s15A (SRC-098 Heads 5–8). */
+function draftConditions(
+  a: IrelandAssessment,
+  isSpouse: boolean,
+  c: IrelandCitizenship,
+) {
+  const { add, L } = a;
+  const { welfareWindowYears: years, discretionMonths: months } =
+    irelandGeneralScheme2026.values.selfSufficiency.value;
+  // Self-sufficiency is added to s15 only; Head 6 gives s15A no such condition.
+  if (!isSpouse) {
+    add(
+      'DRAFT-INCOME',
+      undefined,
+      L(
+        '申请时及申请过程中收入不低于部长规定的最低收入；数额尚未规定（PD-493）。',
+        'Income at or above a minimum the Minister will prescribe, on applying and throughout the application; no amount is set yet (PD-493).',
+      ),
+      ['PD-493'],
+    );
+    const welfare = c.draftWelfare;
+    add(
+      'DRAFT-WELFARE',
+      welfare === 'none' ? true : undefined,
+      welfare === 'none'
+        ? L(
+            `递交前 ${years} 年内和现在都没有领取社会福利或住房支持。`,
+            `No welfare payment or housing support in the ${years} years before filing or now.`,
+          )
+        : welfare === 'within-limit'
+          ? L(
+              `递交前 ${years} 年内领取过、合计不超过 ${months} 个月，现在没有领取：是否属于规定的福利或住房支持要看尚未公布的清单，属于时部长可酌情批准（s15(4)，PD-493）。`,
+              `Received in the ${years} years before filing for no more than ${months} months in all, and not now: whether it is a prescribed payment or support depends on a list not yet published, and if it is, the Minister may still grant (s15(4), PD-493).`,
+            )
+          : welfare === 'over-limit'
+            ? L(
+                `递交前 ${years} 年内领取合计超过 ${months} 个月，或现在仍在领取：属于规定的福利或住房支持时不符合，清单尚未公布（PD-493）。`,
+                `Received for more than ${months} months in the ${years} years before filing, or still received: this fails if it is a prescribed payment or support, and the list is not yet published (PD-493).`,
+              )
+            : L(
+                `缺少递交前 ${years} 年内是否领取社会福利或住房支持的回答；规定的清单尚未公布（PD-493）。`,
+                `Answer whether you received welfare payments or housing support in the ${years} years before filing; the prescribed list is not yet published (PD-493).`,
+              ),
+      ['PD-493'],
+    );
+    add(
+      'DRAFT-DEBTS',
+      c.draftStateDebt === undefined ? undefined : !c.draftStateDebt,
+      L(
+        '申请时及申请过程中不欠 Revenue 或社会保障部的债务，也没有未缴的法院罚款。',
+        'No debt to the Revenue Commissioners or the Department of Social Protection and no unpaid court fine, on applying and throughout the application.',
+      ),
+      ['PD-493'],
+    );
+  }
+  add(
+    'DRAFT-OFFENCES',
+    c.draftScheduleOffence === undefined ? undefined : !c.draftScheduleOffence,
+    L(
+      '递交前后任何时候都没有犯草案附表 1 所列的移民相关罪行（按自报，不区分是否定罪，PD-495）。',
+      'No immigration-related offence listed in Schedule 1 of the draft at any time before or after applying (self-reported, whether or not convicted, PD-495).',
+    ),
+    ['PD-495'],
+  );
+  add(
+    'DRAFT-LANGUAGE',
+    undefined,
+    L(
+      '爱尔兰语、英语或爱尔兰手语能力：标准与核验方式由部长规定，尚未公布；部长可按规定情形豁免（PD-494）。',
+      'Proficiency in Irish, English or Irish Sign Language: the standard and how it is verified will be prescribed by the Minister and are not yet published; prescribed cases may be waived (PD-494).',
+    ),
+    ['PD-494'],
+  );
+  add(
+    'DRAFT-CIVICS',
+    undefined,
+    L(
+      '爱尔兰公民知识：标准与核验方式由部长规定，尚未公布；部长可按规定情形豁免（PD-494）。',
+      'Knowledge and understanding of Irish civics: the standard and how it is verified will be prescribed by the Minister and are not yet published; prescribed cases may be waived (PD-494).',
+    ),
+    ['PD-494'],
+  );
+  add(
+    'DRAFT-COMMENCEMENT',
+    undefined,
+    L(
+      '草案由部长令生效、日期未定；年限变化没有过渡条款，生效前已递交的申请按哪套条件审未写明（PD-490）。本栏假设递交时草案已按现文本生效。',
+      'The draft comes into force by ministerial order on a date not yet set; it has no transitional rule for the new periods, and does not say which conditions apply to applications made before then (PD-490). This column assumes the draft is in force as written on the filing date.',
+    ),
+    ['PD-490'],
+    false,
+  );
+}
+
 export function naturalisation(
   a: IrelandAssessment,
   route: IrelandNaturalisationPath,
@@ -774,10 +883,11 @@ export function naturalisation(
     const filing =
       clock.status === 'FUTURE' && clock.earliestDate ? clock.earliestDate : day;
     const kind = isSpouse ? 'spouse' : 'general';
-    const from = addYears(filing, -pilot.values.continuousYears.value);
-    const priorFrom = addYears(from, -pilot.values.priorWindowYears.value[kind]);
+    const periods = req.naturalisationClock ?? IE_CURRENT_CLOCK;
+    const from = addYears(filing, -periods.continuousYears.value);
+    const priorFrom = addYears(from, -periods.priorWindowYears.value[kind]);
     // As for the prior residence period, each 29 February adds a day.
-    let need = pilot.values.priorResidenceDays.value[kind];
+    let need = periods.priorResidenceDays.value[kind];
     for (let y = yearOf(priorFrom); y <= yearOf(from); y++) {
       const leap = addDays(`${y}-02-28`, 1);
       if (leap.endsWith('-29') && leap >= priorFrom && leap < from) need++;
@@ -795,17 +905,25 @@ export function naturalisation(
         : counted[kind],
     };
     const ids = ['NAT-CONTINUOUS', 'NAT-ABSENCES', 'NAT-PRIOR'];
+    const draftBill = periods.draftBill === true;
     const clockDetails = [
       ...(req.permissions.some(({ kind }) => kind === 'temporary-protection')
-        ? ['PD-460']
+        ? [draftBill ? 'PD-496' : 'PD-460']
         : []),
       ...(covidExtensions(req.permissions, day).length ? ['PD-461'] : []),
       ...(!isSpouse && req.dependentYoungAdultBorn ? ['PD-462'] : []),
     ];
     const pending = [
       ['PD-114', 'PD-321', ...(evidence ? ['PD-323'] : []), ...clockDetails],
-      ['PD-111'],
-      ['PD-112', 'PD-113', 'PD-114', ...(evidence ? ['PD-323'] : []), ...clockDetails],
+      [draftBill ? 'PD-491' : 'PD-111'],
+      [
+        'PD-112',
+        'PD-113',
+        'PD-114',
+        ...(draftBill ? ['PD-492'] : []),
+        ...(evidence ? ['PD-323'] : []),
+        ...clockDetails,
+      ],
     ];
     a.time(
       clock,
@@ -860,6 +978,7 @@ export function naturalisation(
           : 'Intend in good faith to continue residing in the State.',
       ),
     );
+    if (draftBill) draftConditions(a, isSpouse, c);
   }
   if (isMinor) minorResidence(a, residence, req.trips);
 

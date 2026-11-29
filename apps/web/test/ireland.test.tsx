@@ -697,9 +697,12 @@ function filled(seed: number, sparse: boolean): IrelandDraft {
         case 'dates':
           record[name] = [sample[pick % sample.length]];
           break;
-        case 'group':
-          record[name] = fill(field.fields);
+        case 'group': {
+          // The questionnaire does not save a group with no answers.
+          const group = fill(field.fields);
+          if (Object.keys(group).length) record[name] = group;
           break;
+        }
         case 'list':
           record[name] = [fill(field.fields), fill(field.fields)];
       }

@@ -1,4 +1,7 @@
-import { irelandFull2026_11 } from '@uk-immigration/policy-data';
+import {
+  irelandFull2026_11,
+  irelandGeneralScheme2026,
+} from '@uk-immigration/policy-data';
 
 // Questionnaire wording for Ireland: ie.field.<label>, ie.hint.<hint> and
 // ie.option.<label>.<value> follow lib/ireland-fields.ts.
@@ -9,6 +12,8 @@ const { adult, dependentStudentMax } =
 const notices = irelandFull2026_11.naturalisation.covidExtensions.value;
 const { schemeRegistrationDays, schemeRegistrationAge } =
   irelandFull2026_11.naturalisation.temporaryProtection.value;
+const { welfareWindowYears, discretionMonths } =
+  irelandGeneralScheme2026.values.selfSufficiency.value;
 const covidFrom = notices[0].expiringFrom.slice(0, 4);
 const covidTo = notices[notices.length - 1].expiringTo.slice(0, 4);
 const messages = {
@@ -89,6 +94,10 @@ const messages = {
   'ie.form.section.natSpouse': [
     '爱尔兰公民配偶／民事伴侣',
     'Spouse or civil partner of an Irish citizen',
+  ],
+  'ie.form.section.natDraftBill': [
+    '只用于"修法草案"一栏的问题',
+    'Questions for the draft bill column only',
   ],
   'ie.form.section.natMinor': ['未成年人申请', 'Applications for minors'],
   'ie.form.section.natAssociation': [
@@ -212,6 +221,18 @@ const messages = {
   'ie.hint.dependentYoungAdult': [
     `递交时 ${adult} 至 ${dependentStudentMax} 岁；未满 18 岁时随家庭合法来到爱尔兰；正在境内读中学，或中学毕业后直接在境内升读第三级教育；住宿和生活费依靠父母。四项都符合才答"是"。答"是"时，学生 Stamp 2／2A 期间和许可记录里"由父母的许可覆盖"的期间可能由部长酌情计入，结果按待确认显示。`,
     `Aged ${adult} to ${dependentStudentMax} when you apply; came to Ireland legally with your family before turning 18; at secondary school here, or went straight on to third-level education here; and dependent on your parents for accommodation and living costs. Answer yes only if all four apply. If yes, student Stamp 2 or 2A time and periods recorded as "covered by a parent’s permission" may be accepted at the Minister’s discretion, and the result shows them as to be confirmed.`,
+  ],
+  'ie.hint.draftScheduleOffence': [
+    '附表 1 列出 1956 年国籍法 s29A、Immigration Act 1999 与 2004、International Protection Act 2015 与 2026、自由流动条例与 Withdrawal Agreement 条例中的指定罪行，清单见政策页。草案写的是"犯过"，不以定罪为限。只用于结果页的"修法草案"一栏，不影响现行法律一栏；不清楚可留空。',
+    'Schedule 1 lists offences under s29A of the 1956 Act, the Immigration Acts 1999 and 2004, the International Protection Acts 2015 and 2026, and the free movement and Withdrawal Agreement regulations; the policy page has the list. The draft says "committed", not only convicted. Used only by the draft bill column on the result page, not the current law column. Leave blank if unsure.',
+  ],
+  'ie.hint.draftWelfare': [
+    `包括社会福利、社会住房支持、无家可归者住宿、司法部提供或协助的住宿以及慈善住房支持。草案只把部长日后列入清单的项目算作不符合，清单尚未公布；${welfareWindowYears} 年内合计不超过 ${discretionMonths} 个月的，部长可以酌情批准。只用于一般入籍的"修法草案"一栏。`,
+    `Includes welfare payments, social housing support, accommodation for homeless people, accommodation provided or assisted by the Department of Justice and charitable housing support. Under the draft only what the Minister later prescribes counts against you, and the list is not published yet; the Minister may still grant where it totals no more than ${discretionMonths} months in the ${welfareWindowYears} years. Used only by the draft bill column for ordinary naturalisation.`,
+  ],
+  'ie.hint.draftStateDebt': [
+    '包括须退还的社会福利多付款。只用于一般入籍的"修法草案"一栏。',
+    'Includes social welfare overpayments to be repaid. Used only by the draft bill column for ordinary naturalisation.',
   ],
   'ie.hint.residence': [
     '实际在爱尔兰居住的时段及其法律性质。许可和出境另行记录。',
@@ -389,6 +410,18 @@ const messages = {
   'ie.field.dependentYoungAdult': [
     `以受扶养青年身份申请（${adult} 至 ${dependentStudentMax} 岁，未成年时随家庭合法来到爱尔兰）`,
     `Applying as a dependent young adult (aged ${adult} to ${dependentStudentMax}, came to Ireland legally with your family as a child)`,
+  ],
+  'ie.field.draftScheduleOffence': [
+    '是否犯过修法草案附表 1 所列的移民相关罪行',
+    'Committed an immigration-related offence listed in Schedule 1 of the draft bill',
+  ],
+  'ie.field.draftWelfare': [
+    `递交前 ${welfareWindowYears} 年内是否领取社会福利或住房支持`,
+    `Welfare payments or housing support in the ${welfareWindowYears} years before filing`,
+  ],
+  'ie.field.draftStateDebt': [
+    '是否欠 Revenue 或社会保障部的债务，或有未缴的法院罚款',
+    'Owe a debt to Revenue or the Department of Social Protection, or have an unpaid court fine',
   ],
   'ie.field.character': ['品格与刑事记录', 'Character and criminal record'],
   'ie.field.record': ['刑事记录', 'Criminal record'],
@@ -1536,6 +1569,15 @@ const messages = {
   'ie.option.feeExemption.protection-mapping-uncertain': [
     '保护身份是否免费尚不确定',
     'Unclear whether the protection status is exempt',
+  ],
+  'ie.option.draftWelfare.none': ['没有', 'None'],
+  'ie.option.draftWelfare.within-limit': [
+    `领取过，合计不超过 ${discretionMonths} 个月，现在没有领取`,
+    `Received for no more than ${discretionMonths} months in all, and not now`,
+  ],
+  'ie.option.draftWelfare.over-limit': [
+    `合计超过 ${discretionMonths} 个月，或现在仍在领取`,
+    `More than ${discretionMonths} months in all, or still received`,
   ],
   'ie.option.entitlement.none': [
     '没有爱尔兰国籍，也没有其他取得途径',
