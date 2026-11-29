@@ -15,6 +15,7 @@ import type { UsPathway } from '../united-states';
 import {
   admissionChecks,
   adjustmentChecks,
+  futureNvcOpening,
   humanitarianChecks,
 } from './admission';
 import { checksFor, checkStatus, returnFromTrip, reviewed, s } from './check';
@@ -38,6 +39,7 @@ import type {
 } from './types';
 
 export type * from './types';
+export { entrySuspensionDate } from './admission';
 
 const titles: Record<UsFullPathwayId, [string, string]> = {
   'US-NATURALIZATION': ['一般入籍', 'General naturalization'],
@@ -447,15 +449,9 @@ export function evaluateUnitedStatesFull(request: UsFullRequest): UsFullResult {
         : receipt,
     );
   };
-  const nvcOpening = admission?.nvcFilingOpensOn;
-  const nvcFilingDate =
-    consularApplication &&
-    (admission.visaAtFiling === 'unavailable' ||
-      admission.visaAtFiling === 'future-bulletin') &&
-    nvcOpening &&
-    nvcOpening > date
-      ? nvcOpening
-      : undefined;
+  const nvcFilingDate = consularApplication
+    ? futureNvcOpening(request)
+    : undefined;
   let filingCandidate = nvcFilingDate ?? date;
   let applicationReceipt = filedI485On ? date : receiptOn(filingCandidate);
   if (planningI485) {

@@ -216,6 +216,16 @@ export function naturalisation(
   const e = req.nationality;
   const old = law === 'old';
   const stateless = !old && req.route === 'stateless';
+  // From Lei 47/2026's start, recognition comes from its procedure (run by
+  // AIMA, decided by the minister or AIMA's board by delegation, arts. 3,
+  // 13(1)); other bases are for the registry to accept (PD-440).
+  const procedure = filing >= p.statelessProcedureFrom.value;
+  const recognised =
+    procedure && e?.statelessRecognized
+      ? e.statelessRecognitionBasis === 'lei-47-2026'
+        ? true
+        : undefined
+      : e?.statelessRecognized;
   const portugueseNational =
     e?.officialPortugueseCountryNational ?? req.route === 'cplp';
   const timeChecks = pilotChecks(pilot, ['A02', 'A02-CURRENT-ALTERNATIVE']);
@@ -270,7 +280,7 @@ export function naturalisation(
       ctx,
       'A11',
       filing,
-      stateless ? (e?.statelessRecognized === true ? true : undefined) : false,
+      stateless ? (recognised === true ? true : undefined) : false,
       old,
     ),
   ];
@@ -362,11 +372,20 @@ export function naturalisation(
           ? [
               check(
                 'A-STATELESS',
-                e?.statelessRecognized,
+                recognised,
                 '法定无国籍身份',
                 'Recognised stateless status',
-                [newLaw('art. 6(3), (12), p3')],
-                ['PD-384'],
+                [
+                  newLaw('art. 6(3), (12), p3'),
+                  ...p.statelessProcedureFrom.sources,
+                ],
+                ['PD-384', 'PD-440'],
+                procedure
+                  ? L(
+                      `自 ${p.statelessProcedureFrom.value} 起无国籍身份按 Lei 47/2026 程序认定：AIMA 主管程序，由主管移民事务的政府成员决定，可授权 AIMA 理事会（art. 3、art. 13(1)）；以其他方式取得的认定能否用于入籍待确认。`,
+                      `From ${p.statelessProcedureFrom.value} stateless status is recognised under the Lei 47/2026 procedure: AIMA runs it and the minister responsible for migration decides, possibly through AIMA’s board by delegation (art. 3, art. 13(1)); whether a recognition made otherwise is accepted for nationality is to be confirmed.`,
+                    )
+                  : undefined,
               ),
             ]
           : [

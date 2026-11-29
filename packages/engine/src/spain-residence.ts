@@ -237,6 +237,12 @@ export interface EsEuPeriod {
     | 'protection'
     | 'asylum-wait'
     | 'temporary-only'
+    /**
+     * Decision (EU) 2022/382: counts for L (SRC-541). For E, not applicable while
+     * still held at filing (Directive 2003/109 art. 3.2.b); past periods after a
+     * change of status are unconfirmed (PD-435).
+     */
+    | 'temporary-protection'
     | 'unclassified';
   /** For asylum-wait, this exact application led to protection in Spain. */
   protectionGranted?: boolean;
@@ -609,7 +615,8 @@ function periodWeight(
 ): number {
   if (p.territory !== 'spain' && !blue) return 0;
   if (p.kind === 'unclassified') return optimistic ? 1 : 0;
-  if (p.kind === 'temporary-only') return 0;
+  if (p.kind === 'temporary-only' || p.kind === 'temporary-protection')
+    return 0;
   if (p.kind === 'asylum-wait')
     return p.territory === 'spain' &&
       ((p.protectionGranted === true &&
@@ -692,7 +699,12 @@ function euTime(
     (p) =>
       p.territory === 'spain' &&
       !isPartial(p) &&
-      !['temporary-only', 'unclassified', 'asylum-wait'].includes(p.kind),
+      ![
+        'temporary-only',
+        'temporary-protection',
+        'unclassified',
+        'asylum-wait',
+      ].includes(p.kind),
   );
   const current = residentPermits.some(
     (p) => p.from <= day && (!p.to || p.to >= day),
@@ -776,9 +788,14 @@ export function residencePath(
   const periods: EsEuPeriod[] =
     f.periods ??
     req.permits.map((p) => ({
-      ...p,
+      from: p.from,
+      to: p.to,
       territory: 'spain',
-      kind: p.study ? 'study' : 'residence',
+      kind: p.temporaryProtection
+        ? 'temporary-protection'
+        : p.study
+          ? 'study'
+          : 'residence',
     }));
   const recordCertain = req.timeRecordsComplete !== false;
   const recordsRisk = ['PD-097', 'PD-099', 'PD-285'];
@@ -1122,6 +1139,32 @@ export function residencePath(
     }
     if (blue.windows && details.at(-1)?.id === 'ES-E03')
       details[details.length - 1].explanation += windowNote(blue.windows);
+    // Directive 2003/109 art. 3.2.b: the basis of stay on the filing day (PD-435).
+    const tp = req.protection;
+    const on = (spans: { from: IsoDate; to?: IsoDate }[]) =>
+      spans.some((s) => s.from <= day && (!s.to || s.to >= day));
+    if (tp && (tp.days.length || tp.conflicts.length))
+      requirements.push(
+        check(
+          L,
+          'ES-E10',
+          '递交时不是凭临时保护居留。',
+          'At filing, the applicant does not reside on the basis of temporary protection.',
+          on(tp.conflicts)
+            ? undefined
+            : on(tp.days)
+              ? tp.until && day <= tp.until
+                ? false
+                : undefined
+              : true,
+          [
+            ref('SRC-331', 'Directiva 2003/109/CE art. 3.2.b'),
+            rd('art. 175 (p128)'),
+            ...v.temporaryProtectionTerms.sources,
+          ],
+          ['PD-435'],
+        ),
+      );
     if (periods.some((p) => p.kind === 'asylum-wait')) {
       const waits = periods.filter((p) => p.kind === 'asylum-wait');
       details.push(

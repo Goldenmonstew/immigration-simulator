@@ -152,6 +152,20 @@ export const germany2026_11 = {
       value: 6,
       sources: [aufenthG('§ 51 Abs. 9 Satz 1 Nr. 4', '51')],
     },
+    // § 9b Abs. 1 Satz 5: from this date leaving interrupts the EU long-term
+    // count of a person granted international protection in Germany who is
+    // found in another member state without a right of residence there.
+    euProtectionFoundFrom: {
+      value: '2026-06-12',
+      sources: [
+        aufenthG('§ 9b Abs. 1 Satz 5', '9b'),
+        {
+          srcId: 'SRC-438',
+          locator:
+            'BGBl. 2026 I Nr. 111 Art. 2 Nr. 3 (p27), Art. 13 Abs. 2 (p40)',
+        },
+      ],
+    },
     // Einbürgerung: years of lawful habitual residence by route.
     naturalisationYears: {
       value: { general: 5, spouse: 3 },
@@ -732,6 +746,40 @@ export const germanyFull2026_11 = {
     initialEntrepreneurPensionAge: {
       value: 45,
       sources: [aufenthG('§ 21 Abs. 3', '21')],
+    },
+    // § 35a StAG: no naturalisation for this many years after a final
+    // withdrawal of a naturalisation or a finding of deception.
+    naturalisationBarYears: {
+      value: 10,
+      sources: [
+        stAG('§ 35a Satz 1', '35a'),
+        {
+          srcId: 'SRC-150',
+          locator: 'BGBl. 2025 I Nr. 364 Art. 3 Nr. 2 (p3)',
+          url: 'https://www.recht.bund.de/bgbl/1/2025/364/regelungstext.pdf?__blob=publicationFile',
+        },
+        {
+          srcId: 'SRC-150',
+          locator: 'BGBl. 2026 I Nr. 49, Berichtigung (p1)',
+          url: 'https://www.recht.bund.de/bgbl/1/2026/49/regelungstext.pdf?__blob=publicationFile',
+        },
+        {
+          srcId: 'SRC-150',
+          locator: 'BT-Drs. 21/3079, Zu § 35a (p11–p12)',
+          url: 'https://dserver.bundestag.de/btd/21/030/2103079.pdf',
+        },
+      ],
+    },
+    // In force the day after promulgation on 2025-12-23.
+    naturalisationBarFrom: {
+      value: '2025-12-24',
+      sources: [
+        {
+          srcId: 'SRC-150',
+          locator: 'BGBl. 2025 I Nr. 364 Art. 7 Satz 1 (p4), Ausgabedatum (p1)',
+          url: 'https://www.recht.bund.de/bgbl/1/2025/364/regelungstext.pdf?__blob=publicationFile',
+        },
+      ],
     },
   },
 } satisfies ParameterSet;
