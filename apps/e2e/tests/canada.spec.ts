@@ -80,7 +80,7 @@ async function fillResidency(page: Page, dict: Dict) {
   await page.locator('#ca-trips-0-departed').fill('2021-01-04');
   await page.locator('#ca-trips-0-returned').fill('2025-06-01');
   await section(page, dict['ca.section.prDays']).click();
-  for (const list of ['ca.field.credits', 'ca.field.exclusions'] as const)
+  for (const list of ['ca.field.prCredits', 'ca.field.exclusions'] as const)
     await form
       .getByRole('group', { name: dict[list], exact: true })
       .getByRole('button', { name: dict['ca.form.noRecords'], exact: true })
