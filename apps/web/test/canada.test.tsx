@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { isValidElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test, vi } from 'vitest';
@@ -632,6 +633,57 @@ test('Québec professional-order French documents round-trip and older drafts re
   );
   expect(html).toContain(t('ca.whatif.qcFrenchOrderDocument'));
   expect(html).not.toMatch(/<input[^>]*id="ca-whatif-qc-french"/);
+});
+
+// review148-2 #2: a cited sub-source opens its own page, not the row's
+// first URL, on the result page and the policy page.
+const citedPages = {
+  '(273j':
+    'https://www.quebec.ca/en/immigration/permanent/skilled-workers/skilled-worker-selection-program/requirements/knowledge-french',
+  '(278h':
+    'https://www.quebec.ca/immigration/permanente/travailleurs-qualifies/programme-selection-travailleurs-qualifies/exigences/connaissance-francais',
+  '(272b': 'https://www.ontario.ca/page/ontario-workforce-priority-stream',
+  'IRPR s.61(6)': 'https://laws-lois.justice.gc.ca/eng/XML/SOR-2002-227.xml',
+} as const;
+function expectCitedPages(html: string, keys: (keyof typeof citedPages)[]) {
+  const links = [
+    ...html.matchAll(/<a href="([^"]+)"[^>]*>(SRC-\d+ [^<]*)<\/a>/g),
+  ];
+  for (const key of keys) {
+    const found = links.filter(([, , text]) => text.includes(key));
+    expect(found.length, key).toBeGreaterThan(0);
+    for (const [, href, text] of found)
+      expect(href, text).toBe(citedPages[key]);
+  }
+}
+test('French evidence, Ontario guidance and IRPR s.61(6) citations open their own pages', () => {
+  const draft: CanadaDraft = {
+    ...ca.createDraft(),
+    step: 0,
+    completed: true,
+    simulationDate: '2026-11-24',
+    goals: ['CA-QC-PSTQ'],
+    answers: { quebec: { stream: 'regulated', feer: 3 } },
+  };
+  expectCitedPages(
+    render(
+      <ResultView country={ca} result={ca.run(draft, 'zh-CN')} draft={draft} />,
+    ),
+    ['(273j', '(278h'],
+  );
+  expectCitedPages(render(<CanadaPolicyPage />), [
+    '(273j',
+    '(278h',
+    '(272b',
+    'IRPR s.61(6)',
+  ]);
+  // The register lists every page for its source.
+  const register = readFileSync(
+    new URL('../../../docs/SOURCES.md', import.meta.url),
+    'utf8',
+  );
+  for (const [key, url] of Object.entries(citedPages))
+    expect(register, key).toContain(url);
 });
 
 // review148-1 suggestion: the questions show the parameter values.

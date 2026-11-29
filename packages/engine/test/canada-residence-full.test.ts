@@ -581,5 +581,6 @@ test('task 148: a child accompanying a parent abroad is under 22 and not a spous
   expect(c.sources).toContainEqual({
     srcId: 'SRC-261',
     locator: 'IRPR s.61(6)',
+    url: 'https://laws-lois.justice.gc.ca/eng/XML/SOR-2002-227.xml',
   });
 });

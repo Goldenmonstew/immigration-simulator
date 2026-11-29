@@ -1,5 +1,16 @@
 import type { Parameter } from '../types';
 
+// Pages of multi-page sources, for citations of one page (docs/SOURCES.md).
+export const canadaSourcePages = {
+  irpr: 'https://laws-lois.justice.gc.ca/eng/XML/SOR-2002-227.xml',
+  ontarioWorkforce:
+    'https://www.ontario.ca/page/ontario-workforce-priority-stream',
+  quebecFrenchEn:
+    'https://www.quebec.ca/en/immigration/permanent/skilled-workers/skilled-worker-selection-program/requirements/knowledge-french',
+  quebecFrenchFr:
+    'https://www.quebec.ca/immigration/permanente/travailleurs-qualifies/programme-selection-travailleurs-qualifies/exigences/connaissance-francais',
+} as const;
+
 // Canada pilot (phase 18, task 61): Immigration and Refugee Protection Act
 // s28 (SRC-075) and Citizenship Act s5 (SRC-074), current to 2026-10-29.
 export const canada2026_11 = {
@@ -303,7 +314,13 @@ export const canadaFull2026_11 = {
     },
     prAccompanyingChildAge: {
       value: 22,
-      sources: [{ srcId: 'SRC-261', locator: 'IRPR s.61(6)' }],
+      sources: [
+        {
+          srcId: 'SRC-261',
+          locator: 'IRPR s.61(6)',
+          url: canadaSourcePages.irpr,
+        },
+      ],
     },
     childConsentAgeLimit: {
       value: 18,
@@ -771,6 +788,7 @@ export const canadaFull2026_11 = {
           srcId: 'SRC-272',
           locator:
             'Workforce Priority (272b, Updated 2026-11-18): Work experience, Full-time work experience and Work experience in the employment position',
+          url: canadaSourcePages.ontarioWorkforce,
         },
         {
           srcId: 'SRC-571',
@@ -827,11 +845,13 @@ export const canadaFull2026_11 = {
           srcId: 'SRC-273',
           locator:
             'Knowledge of French (273j, Last update 2026-11-27): Documents from a professional order',
+          url: canadaSourcePages.quebecFrenchEn,
         },
         {
           srcId: 'SRC-278',
           locator:
             'Connaissance du français (278h, Dernière mise à jour 2026-11-25) : Documents d’un ordre professionnel',
+          url: canadaSourcePages.quebecFrenchFr,
         },
         {
           srcId: 'SRC-278',

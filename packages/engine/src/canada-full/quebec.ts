@@ -1,4 +1,7 @@
-import { canadaFull2026_11 as ca } from '@uk-immigration/policy-data';
+import {
+  canadaFull2026_11 as ca,
+  canadaSourcePages as pages,
+} from '@uk-immigration/policy-data';
 import { addDays, addYears, fullYears } from '../dates';
 import type { IsoDate } from '../types';
 import {
@@ -555,12 +558,15 @@ export function quebecChecks({ req, L, check }: Context): Item[] {
         guide(
           'PSTQ Requirements: Streams 1–4; Demonstrate your knowledge of French',
         ),
-        guide(
+        ref(
+          'SRC-273',
           'Knowledge of French (273j): Documents from a professional order',
+          pages.quebecFrenchEn,
         ),
         ref(
           'SRC-278',
           'Connaissance du français (278h) : Documents d’un ordre professionnel',
+          pages.quebecFrenchFr,
         ),
         gazette('arts.32.3, 32.6, 32.11'),
       ],

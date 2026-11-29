@@ -1,4 +1,7 @@
-import { canadaFull2026_11 as ca } from '@uk-immigration/policy-data';
+import {
+  canadaFull2026_11 as ca,
+  canadaSourcePages as pages,
+} from '@uk-immigration/policy-data';
 import { addDays, addYears } from '../dates';
 import type { IsoDate } from '../types';
 import {
@@ -475,6 +478,7 @@ export function pnpChecks({ req, L, check }: Context): Item[] {
             ref(
               'SRC-272',
               'Workforce Priority (272b): Work experience, job offer under TEER 0–3',
+              pages.ontarioWorkforce,
             ),
             ref(
               'SRC-571',
@@ -556,9 +560,11 @@ export function pnpChecks({ req, L, check }: Context): Item[] {
             `Within the two years before filing accumulate ${on.lowerTeerMonths} paid full-time months in the offered job, counting only time lawfully staying and working in Ontario. Check any mandatory licence, secondary or equivalent education and CLB/NCLC ${on.lowerLanguage} in all four skills. The guidance defines full time as at least ${on.experienceHoursPerWeek} paid hours a week; the regulation defines a full-time position as at least ${on.hoursPerYear} paid hours a year and at least ${on.hoursPerWeek} a week. The same job means the same employer, NOC code and location.`,
           ),
           [
+            ref('SRC-272', 'O. Reg. 422/17 ss6, 15'),
             ref(
               'SRC-272',
-              'O. Reg. 422/17 ss6, 15; Workforce Priority: Applicant requirements; Work experience, job offer under TEER 4 or 5 (272b)',
+              'Workforce Priority (272b): Applicant requirements; Work experience, job offer under TEER 4 or 5',
+              pages.ontarioWorkforce,
             ),
             ref(
               'SRC-571',
