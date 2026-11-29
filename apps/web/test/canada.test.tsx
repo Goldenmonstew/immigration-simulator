@@ -624,6 +624,36 @@ test('Québec professional-order French documents round-trip and older drafts re
     pathway(lifelong, 'CA-QC-PSTQ').checks.find(({ id }) => id === 'CA-R64')
       ?.status,
   ).toBe('MET');
+  // review148-3 risk 2: an entered expiry date hides the "no expiry date"
+  // answer, which is then dropped from the assessment and the share.
+  const both: CanadaDraft = {
+    ...lifelong,
+    answers: {
+      quebec: {
+        ...lifelong.answers.quebec,
+        french: {
+          ...lifelong.answers.quebec!.french,
+          documentDate: '2024-10-29',
+        },
+      },
+    },
+  };
+  expect(
+    decodeDraft(ca, encodeDraft(ca, both))?.answers.quebec?.french,
+  ).not.toHaveProperty('licenceNoExpiry');
+  expect(
+    pathway(both, 'CA-QC-PSTQ').checks.find(({ id }) => id === 'CA-R64')
+      ?.status,
+  ).toBe('NOT_MET');
+  const frenchStep = canadaSteps.find(({ sections }) =>
+    sections.some(({ id }) => id === 'qcFrench'),
+  )!.step;
+  expect(form({ ...both, step: frenchStep })).not.toContain(
+    'id="ca-quebec-french-licenceNoExpiry"',
+  );
+  expect(form({ ...lifelong, step: frenchStep })).toContain(
+    'id="ca-quebec-french-licenceNoExpiry"',
+  );
   // Suggestion: the OQLF options name a passed test.
   expect(t('ca.option.qcOrderDocument.oqlf-order')).toContain('通过');
   expect(t('ca.option.qcOrderDocument.oqlf-order', 'en')).toContain('passing');

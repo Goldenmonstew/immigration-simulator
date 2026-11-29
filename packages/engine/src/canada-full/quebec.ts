@@ -232,9 +232,9 @@ function orderDocumentValid(f: QuebecFrench, date: IsoDate | undefined) {
   if (doc === 'regular-licence')
     return all(
       f.licenceIssued === undefined ? undefined : f.licenceIssued <= date,
-      // A licence with no expiry date stays valid (review148-2).
-      f.licenceNoExpiry ||
-        (f.documentDate ? f.documentDate >= since : undefined),
+      // An entered expiry date decides; a licence with no expiry date stays
+      // valid (review148-2, review148-3).
+      f.documentDate ? f.documentDate >= since : f.licenceNoExpiry || undefined,
     );
   if (!f.documentDate) return undefined;
   return all(

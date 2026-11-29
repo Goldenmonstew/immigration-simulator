@@ -617,6 +617,9 @@ describe('Québec PSTQ selection and federal filing', () => {
     for (const [french, expected] of [
       [lifelong('2026-04-01'), 'MET'],
       [lifelong('2026-11-27'), 'NOT_MET'],
+      // review148-3 risk 2: an entered expiry date decides, even if an old
+      // "no expiry date" answer is still stored.
+      [{ ...lifelong('2026-04-01'), documentDate: '2024-11-25' }, 'NOT_MET'],
       [order('regular-licence', undefined, '2026-04-01'), 'UNKNOWN'],
     ] as const)
       expect(

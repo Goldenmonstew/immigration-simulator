@@ -24,6 +24,8 @@ export type CanadaField = {
   name: string;
   label: CanadaFieldLabel;
   required?: boolean;
+  /** Asked, assessed and shared only while true for the enclosing record. */
+  shownWhen?: (record: Record<string, unknown>) => boolean;
 } & (
   | { type: 'date' | 'text' | 'dates' | 'taxYears' }
   // notRequired: a third answer recording that the condition does not apply.
@@ -436,7 +438,12 @@ const quebecFrench = (name: string, label = name as Label) =>
       ),
       date('documentDate', 'qcOrderDocumentDate'),
       date('licenceIssued', 'qcLicenceIssued'),
-      bool('licenceNoExpiry', 'qcLicenceNoExpiry'),
+      {
+        ...bool('licenceNoExpiry', 'qcLicenceNoExpiry'),
+        // An entered expiry date replaces it (review148-3).
+        shownWhen: (record) =>
+          record.orderDocument === 'regular-licence' && !record.documentDate,
+      },
       bool('revoked'),
       ...levelSkills.map(level),
     ],

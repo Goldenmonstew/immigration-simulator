@@ -34,7 +34,10 @@ function withAnswer(record: Answers, name: string, value: unknown) {
 
 export function CanadaFields(props: FieldsProps) {
   const record = props.values ?? {};
-  return props.fields.map((field) => (
+  const shown = props.fields.filter(
+    (field) => !field.shownWhen || field.shownWhen(record),
+  );
+  return shown.map((field) => (
     <Question
       key={field.name}
       field={field}
