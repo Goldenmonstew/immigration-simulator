@@ -1,0 +1,125 @@
+# 任务 152：日本——"改革后"一栏（2027-04-01 起的永住取消与职权变更）
+
+实现者：Claude Opus 5.5（子 agent）。分支 `fable/152-jp-reform-column`。原文于 2026-11-29 从官方渠道取得，快照在私有快照库（`policy-sources/`），不进公开仓库。
+
+## 1. 做了什么（按 commit）
+
+| PROGRESS | commit | 内容 |
+|---|---|---|
+| 2040 | `Docs: 登记日本永住取消指南与适正化 Q&A，补第22条の4、第22条の6 定位与待定事项` | SRC-630、SRC-631；SRC-441 补定位；PD-500、PD-501；`sources.ts` 两条链接。 |
+| 2041 | `Feat: 日本新增 2027-04-01 起永住取消与职权变更的规则集参数` | `jp.pr-revocation-2027-04`（`basedOn: jp.current-law-2026-11`）。 |
+| 2042 | `Feat: 日本引擎加 2027-04-01 起永住取消与职权变更一栏` | `japan-full-revocation.ts`、`evaluateJapanFull` 第二栏、24 条测试。 |
+| 2043 | `Feat: 日本结果页、对比页、问卷与政策页加 2027-04-01 起永住取消一栏` | 页面、问卷、政策页、游戏只取现行一栏、单测与 e2e。 |
+| 2044 | `Test: 日本第二栏 e2e 先展开问卷的证据分组` | e2e 修正。 |
+| 2045 | `Docs: 任务 152 报告` | 本报告。 |
+
+### 1.1 原文与调研摘要的对照
+
+- 修正法：令和6年法律第60号（2024-06-21 公布），施行日 2027-04-01（SRC-555 施行期日政令 p1；附則第1条）。
+- 修正后入管法（SRC-441，e-Gov 2027-04-01 施行版）：
+  - 第22条の4第1項新增第8号（永住者不遵守本法规定的义务〔第11、12号住居地申报除外〕，或故意不支付公租公課）、第9号（永住者因所列刑法章节与特别法罪名被判拘禁刑）；原第8–10号（住居地申报）顺延为第10–12号，这三项现行法已有，不是新事由。
+  - 第1項本文把难民认定与补完的保护对象者认定者除外。
+  - 第22条の6：因第8、9号取消时，除认定不宜继续在留外，依职权许可变更为永住者以外的在留资格。
+  - 第22条第2項写明"この法律に規定する義務の遵守、公租公課の支払等"。
+  - 附則第25条：适用第8号时充分考虑以往缴纳情况与现在的生活状况。附則没有第8、9号适用于施行前事实的经过措置。
+- 运用指南：出入国在留管理庁「永住者の在留資格の取消しに関するガイドライン」（令和８年１０月１日策定，SRC-630）是正式指南，本任务按它实现；另有「永住許可制度の適正化Q＆A」（SRC-631）。
+- 与调研摘要的差异：
+  - 摘要只写"永住取消指南，2027-04-01 起运用"。原文指南 2026-10-01 已策定公布，取消事由自 2027-04-01 施行。
+  - 摘要所列的"特定刑事定罪"，原文限于第9号所列罪名的拘禁刑（含缓刑，不含罚金、过失交通事故、道路交通法违反，SRC-631 Q11）。
+  - 摘要没有提到的两点：难民与补完的保护认定者除外（第22条の4第1項本文），特別永住者不是对象（SRC-631 Q1）。
+  - 永住许可要件：SRC-631 Q7 写明第22条第2項的写入不新增也不加严要件。永住许可指南没有随修正法另行修订；2027-04-01 起递交适用的仍是 2026-10-01 改定版（SRC-114），现行一栏早已按递交日适用它，两栏相同。
+
+### 1.2 第二栏的每项条件
+
+规则集 `jp.pr-revocation-2027-04`：`kind: 'LAW'`，`status: 'IN_FORCE_FUTURE_VERSION'`，`effectiveFrom: 2027-04-01`（参数 `effectiveFrom`，SRC-555、SRC-441 附則第1条）。
+
+**第二栏何时出现**：只在选了永住路径时出现，归化与再入国不受这部法律的取消条文影响。
+
+**第二栏的内容**：
+- 尚未持永住的人：每条永住路径沿用现行一栏的递交评估。检查项逐条相同，状态、最早日期与"还差什么"分别计算，结果相同。之后加"永住许可要件"说明一项与"批准后事项"四项。
+- 已持永住的人（在留资格选"永住者"）：只显示"永住者在留资格的维持"一条，不显示递交日期。现行一栏对这类人仍显示"不适用"。
+
+| 条件（检查 ID） | 原文定位 | 与现行法律的差别 | 实现 | 测试 |
+|---|---|---|---|---|
+| 永住许可要件（`jp.pr.reform-requirements`，说明） | SRC-441 第22条第2項；SRC-631 Q7；SRC-114 第6 (p13) | 措辞写入法律，要件不变 | 恒为满足的说明项 | `the reform column repeats the filing assessment and adds the after-approval grounds` |
+| 遵守入管法规定的义务（`jp.pr.revocation-duties`） | SRC-441 第22条の4第1項第8号；SRC-630 第2の1 (p3–p5)；SRC-631 Q8 | 新增取消事由 | 沿用现有问卷答案"在留卡义务"：是→满足，否→不满足，未答→待确认。说明写明一次失念不设想据此取消 | `a permanent resident gets a retention pathway…`（未履行义务→不满足） |
+| 没有故意不缴公租公課（`jp.pr.revocation-public-charges`） | SRC-441 第8号、附則第25条；SRC-630 第2の2 (p5–p7)，注2 (p6)；SRC-631 Q9、Q10 | 新增取消事由 | 纳税、年金、医保三项都按期或豁免→满足。任一迟缴或未缴时看新问题"未缴原因"：不得已、按约分納或猶予、雇主未缴（参数 `notIntentionalReasons`，SRC-630 (3)② ア・イ・エ）→满足；有能力未缴或不回应督促→不满足；未答→待确认 | `item 8 public charges with %o and reason %s is %s`（7 组） |
+| 持永住期间没有因第9号所列罪名被判拘禁刑（`jp.pr.revocation-conviction`） | SRC-441 第9号；SRC-630 第2の3 (p7)、第4の2(3) (p11)；SRC-631 Q11 | 新增取消事由 | 刑事记录为无、罚金、少年处分、仅逮捕、交通处罚→满足；"其他"→待确认。"拘禁刑等"时看新问题"罪名与判处时间"：非所列罪名或取得永住前→满足；持永住期间、2027-04-01 前→待确认（PD-500）；持永住期间、2027-04-01 及以后→不满足 | `item 9 with history %s and sentence %s is %s`（9 组） |
+| 职权变更或取消（`jp.pr.revocation-outcome`） | SRC-441 第22条の6第1項；SRC-630 第4の1–3 (p9–p11)；SRC-631 Q12–Q14 | 新增 | 无事由不满足→满足（说明）。有事由不满足→待确认（PD-501），说明列出指南的取消相当事例，并写明多数变更为定住者（参数 `usualConversionStatus`） | `a permanent resident gets a retention pathway…` |
+| 除外：难民或补完的保护认定 | SRC-441 第22条の4第1項本文（参数 `excludedRecognitions`） | — | 三项事由标"不适用"并写明理由 | `recognition as %s excludes the revocation grounds` |
+| 除外：特別永住者 | SRC-631 Q1（参数 `notCoveredStatuses`） | — | 同上 | `special permanent residents are outside the scheme` |
+
+**两栏的关系**：
+- 第二栏每条结果的摘要按日期说明适用状态。持永住者的维持一条按模拟日，申请路径按递交日。
+  - 早于 2027-04-01："本栏是已经立法、2027-04-01 起施行的规则，在此之前不适用"。
+  - 当日及以后："2027-04-01 起本栏的规则已经施行；现行法律一栏不含这些取消事由"。
+- 结果页与对比页顶部另有一句提示，写明第二栏不是现行法律（`jp.result.reformNotice`）。
+- 测试：`before the effective date the column says the rules do not apply yet`。
+
+**现行一栏不变的回归**：
+- `the current-law column is identical with or without the reform-only answers`（引擎）。
+- `an old share without the reform answers keeps its current-law result and leaves the new conditions undetermined`（web）。
+- 原有日本引擎与 web 测试全部照旧通过。
+
+**`policyAsOf`**：有第二栏时取两栏核对日的较晚者，即 2026-11-29（`docs/versioning.md` §5.2）。为此改了 `japan-full.test.ts` 一处断言。
+
+### 1.3 页面
+
+- **结果页与对比页**：`japan-module.ts` 的 `run` 对所有栏补递交日说明与金额格式，跳过维持一条。新增 `resultNotes`：选了永住路径时，或在对比页，显示第二栏提示。共用组件未改，栏、徽章与跳转按钮由现有 `displayedColumns` 按规则集渲染。
+- **问卷**（第 4 步"素行、公共义务与在留活动"分组）新增两问：
+  - `listedOffenceSentence`：只在刑事记录选"拘禁刑等"时显示。
+  - `unpaidReason`：只在任一缴费项选"迟缴后缴清"或"仍欠缴"时显示。
+  - 两问都写进字段表 `prStatusSections.prConduct`，走现有的取值检查（非法值回读拒收，有测试）。
+  - 显隐由 `hiddenJapanPrAnswer` 判断。渲染（`evidence-fields.tsx`）与 `activeJapanAnswers` 共用这个判断，所以隐藏的答案不进分享，也不参与评估。本机草稿保留这些答案。
+  - 选项文案里的施行日从参数填入。
+- **政策页**：规则集卡片"永住取消与职权变更（修正入管法）"，状态"已立法，2027-04-01 起生效"。另加规则目录 5 条（`japanRevocationRules`）、参数表（施行日、除外认定、特別永住者、不视为故意的理由、第9号罪名清单、通常变更的资格）、变更记录 2027-04-01 一条；来源链接补 SRC-630、SRC-631。
+- **中英文案**：`japan-form.ts`、`japan-module.ts`。
+
+### 1.4 游戏
+
+- 日本游戏不改规则，但引擎现在会多出第二栏。为了让游戏仍只按现行法律评估，`packages/game/src/packs/jp/rules.ts` 的 `evaluate` 只保留第一栏（改了一处）。
+- 结局链接回读结果页时出现两栏，现行一栏与游戏内结果一致（原测试）。
+- 第二栏三项事由都为满足：游戏草稿填了"无刑事记录"与"按期缴纳"，两个新问题不需要回答，所以没有缺答。测试：`japan-game.test.tsx` 的 `the ending link opens the same %s timeline…` 加了断言。
+
+### 1.5 共用文件的改动（方便与任务 151、153 合并）
+
+- `apps/web/lib/sources.ts`：在 `SRC-590` 之后加 `SRC-630`、`SRC-631` 两行。
+- `docs/SOURCES.md`：表格在 SRC-590 行后加两行，文末加两节登记备注；SRC-441 备注第一条补长句。
+- `docs/pending-details.md`：文末加一节。
+- `packages/policy-data/src/index.ts`：日本导出后加一行。
+- `result-view.tsx`、`policy.ts`、`country-module.ts`、`i18n/en.ts`、`i18n/zh-CN.ts` 未改。
+
+## 2. 怎么验证的
+
+- 完整验收：`VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test && pnpm build`，日志 `<scratchpad>/gate-152.log`，`GATE EXIT 0`。
+  - 测试：error-report 3、policy-data 67、engine 6561（1 skipped）、game 1632、web 1667、scripts 28，全部通过；英国平衡测试未超时。
+  - build 完成静态导出。
+  - 这次验收之后只改了 e2e 文件（commit 2044），单独跑了 e2e 的 `tsc` 与 `eslint`。
+- e2e：`cd apps/e2e && E2E_PORT=4523 npx playwright test tests/japan.spec.ts tests/japan-game.spec.ts --project=desktop --reporter=line`，日志 `<scratchpad>/e2e-152.log`，20 passed，退出码 0。
+  - 新增一条 e2e：从问卷到结果，两栏与徽章都出现，第二栏的"故意不缴"为待确认；对比页两栏都出现，把递交日改到施行日前后，第二栏的说明随之变化。
+  - 跑前确认端口空闲，跑完删除 `apps/e2e/test-results`，4523 无监听。
+- 单测：
+  - 引擎 `packages/engine/test/japan-revocation.test.ts`，24 条。
+  - web `apps/web/test/japan-reform-column.test.tsx`，10 条：两栏与徽章中英文、只有归化时没有第二栏、问题显隐与分享过滤、旧分享回读、非法值拒收、持永住者、对比页、政策页。
+  - 游戏回读断言见 §1.4。
+- 截图：用 worktree 的 Playwright，对本地构建（`node serve.ts`，端口 4524，按 PID 停止）截取结果页，放 `<scratchpad>/t152/result-{1440,390}-{zh-CN,en}.png`。看到的内容：
+  - 桌面两栏并排：左栏"日本现行及已公布规则"，徽章"现行法律"；右栏"2027-04-01 起：永住取消与职权变更"，徽章"已立法，2027-04-01 起生效"。英文版右栏徽章为 "Laid, in force from 2027-04-01"。
+  - 两栏上方有黄色提示，说明第二栏不是现行法律。
+  - 右栏的"批准后事项"中，"没有故意不缴公租公課（第8号）"在待确认一组，说明末尾提示选择未缴原因；"遵守入管法规定的义务"同样标"批准后事项"。
+  - 手机 390：两栏上下排列，顶部两个跳转按钮分别指向两栏，截图中没有内容超出屏宽。
+- 快照 SHA-256 用 `shasum -a 256` 计算后写入登记表。
+
+## 3. 没做或没验证的
+
+- 第9号对施行前已判处拘禁刑的适用没有原文依据，输出待确认（PD-500）。变更还是取消、变更后的在留期间由法务大臣个案判断（PD-501）。
+- 第8号前段义务违反若发生在施行前，指南没有写明如何处理。引擎按问卷现在的答案（是否已履行义务）判断，说明里写明"施行后仍未履行的可构成取消事由"，没有另设 PD。
+- 已持永住者走"维持"一条时，现行问卷的许多永住申请问题（收入、语言等）对这一条无关，但仍会被问到。本任务没有为持永住者另做一套问卷。
+- 修正法新旧对照条文 PDF 没有另存，条文以 e-Gov 合并后的 2027-04-01 施行版（SRC-441）为准。
+- 只跑了 brief 指定的两个 e2e 文件。
+
+## 4. 发现与建议（范围外，未实现）
+
+- 共用徽章英文 `policy.IN_FORCE_FUTURE_VERSION.effectiveFrom` 为 "Laid, in force from {date}"，"Laid" 是英国议会的说法。日本这部法律已公布（promulgated），用 "Enacted, in force from {date}" 更准确；英国的 `rule-set-columns.test.tsx` 断言了现有文案，属共用改动，未改。中文"已立法"准确。
+- 现行一栏标题"日本现行及已公布规则"在有了第二栏后容易混淆，可考虑改为"日本现行规则"。这会改动现行一栏的显示，本任务没有改。
+- 第22条の4第1項第7号（配偶者活动 6 个月未行）、第10–12号（住居地申报）的现行取消事由，日本问卷没有作为取消风险评估。
+- SRC-631 Q14 提到，持「永住者の配偶者等」的家人在永住者被变更后须改为「定住者」等；家族路径没有建模这一连带影响。
