@@ -1411,3 +1411,4 @@
 | 1691 | 任务 143 报告补"审核修正（review143-2）"一节与边界表，第 1 项原文内容改用"截至（含当日）""签署预合同" | `docs/tasks/reports/143-gr-reform.md` |
 | 1692 | 任务 143 审核修正（review143-3）：房产数未填时第 3 行与短租豁免保持 `UNKNOWN`（不再当作一处）；完成日须同时不晚于模拟日与递件日；单处判断用等于 1，房产数 0 不满足；替代文件以失去续期资格为前提，引擎能算出旧投资者卡仍在续期或逾期续期窗口内时判 `NOT_MET` 并指向续期；GV-04 补 SRC-550 说明 7(β)，GV-03 修法前也列说明 6 | `packages/engine/src/greece-property-family.ts`、`packages/engine/test/greece-property-family.test.ts` |
 | 1693 | 任务 143 审核修正（review143-3）：问卷校验递件日不得晚于模拟日、房产数至少为 1；旧卡答项改为"已过逾期续期期限、失去续期资格"，期限取参数 `lateRenewalMonths`；PD-445 末句同步 | `apps/web/lib/greece-draft.ts`、`apps/web/lib/greece-fields.ts`、`apps/web/i18n/countries/greece-form.ts`、`apps/web/app/greece/simulate/evidence-fields.tsx`、`apps/web/test/greece.test.tsx`、`docs/pending-details.md` |
+| 1694 | 任务 143 报告补"审核修正（review143-3）"一节、GV-03／GV-04／GV-10 联动表与缺答表，正文规则表补第 2 行预合同与短租判断 | `docs/tasks/reports/143-gr-reform.md` |
