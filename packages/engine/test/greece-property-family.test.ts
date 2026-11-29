@@ -518,10 +518,10 @@ describe('Β.5 earlier-threshold first filing (review143-1)', () => {
   test('only a lapsed card holder may substitute the contract and settlement deed', () => {
     const missing = { ...e, notarialEvidence: false };
     expect(gv('GV-03', missing).status).toBe('UNKNOWN');
-    expect(gv('GV-03', { ...missing, lapsedInvestorCard: false }).status).toBe(
+    expect(gv('GV-03', { ...missing, renewalRightLost: false }).status).toBe(
       'NOT_MET',
     );
-    const lapsed = { ...missing, lapsedInvestorCard: true };
+    const lapsed = { ...missing, renewalRightLost: true };
     expect(gv('GV-03', lapsed).status).toBe('UNKNOWN');
     expect(
       gv('GV-03', { ...lapsed, notaryUnavailableSubstituteReady: false })
@@ -558,7 +558,7 @@ describe('Β.5 earlier-threshold first filing (review143-1)', () => {
     const before = {
       ...e,
       notarialEvidence: false,
-      lapsedInvestorCard: true,
+      renewalRightLost: true,
       notaryUnavailableSubstituteReady: true,
       overseasFilingDate: '2026-04-20',
     };
@@ -569,7 +569,7 @@ describe('Β.5 earlier-threshold first filing (review143-1)', () => {
     expect(
       gv('GV-03', { ...before, overseasFilingDate: '2026-04-21' }).status,
     ).toBe('MET');
-    expect(gv('GV-03', { ...before, lapsedInvestorCard: false }).status).toBe(
+    expect(gv('GV-03', { ...before, renewalRightLost: false }).status).toBe(
       'NOT_MET',
     );
   });
@@ -643,7 +643,7 @@ describe('Β.5 earlier-threshold first filing (review143-2)', () => {
     propertyCount: 1,
     title: 'sole',
     originalConditionsStillMet: true,
-    lapsedInvestorCard: true,
+    renewalRightLost: true,
   };
   test('a preliminary contract signed after the cut-off does not keep €250,000 (answered no)', () => {
     // Deposit on 2023-07-31, preliminary contract on 2023-08-01: the question asks
@@ -835,6 +835,128 @@ describe('Β.5 earlier-threshold first filing (review143-2)', () => {
       expect((r.pendingDetails ?? []).includes('PD-446')).toBe(pd);
     },
   );
+});
+
+describe('Β.5 earlier-threshold first filing (review143-3)', () => {
+  const base: Partial<Investor> = {
+    regime: 'earlier-completed',
+    legacyZone: 'legacy-high',
+    qualifyingValueEur: 500000,
+    closingDate: '2024-05-15',
+    title: 'sole',
+    originalConditionsStillMet: true,
+  };
+  test('an unanswered property count keeps row 3 and the short-let exemption open', () => {
+    const shortLet = {
+      ...base,
+      propertyCount: undefined,
+      use: 'short-let-or-short-sublet',
+    } as const;
+    expect(gv('GV-10', shortLet).status).toBe('UNKNOWN');
+    expect(gv('GV-10', shortLet).pendingDetails ?? []).not.toContain('PD-445');
+    expect(gv('GV-04', shortLet).status).toBe('UNKNOWN');
+    expect(gv('GV-04', { ...shortLet, propertyCount: 2 }).status).toBe(
+      'NOT_MET',
+    );
+    expect(gv('GV-04', { ...shortLet, propertyCount: 1 }).status).toBe('MET');
+  });
+  test('completion must not be later than the simulation date or the filing date', () => {
+    const same = {
+      ...base,
+      propertyCount: 1,
+      overseasFilingDate: '2024-05-15',
+    };
+    expect(gv('GV-10', same).status).toBe('MET');
+    expect(gv('GV-10', same, { simulationDate: '2024-05-14' }).status).not.toBe(
+      'MET',
+    );
+    expect(gv('GV-10', same, { simulationDate: '2024-05-14' }).status).toBe(
+      'NOT_MET',
+    );
+  });
+  test('a zero property count does not satisfy the single-property tier', () => {
+    expect(gv('GV-10', { ...base, propertyCount: 0 }).status).toBe('NOT_MET');
+    expect(
+      gv('GV-10', {
+        ...base,
+        legacyZone: 'legacy-other',
+        qualifyingValueEur: 250000,
+        propertyCount: 0,
+      }).status,
+    ).toBe('NOT_MET');
+  });
+  test('a card still within the late-renewal window has not lost the renewal (Clarification 6)', () => {
+    const substitute = {
+      ...base,
+      closingDate: '2017-06-01',
+      qualifyingValueEur: 250000,
+      propertyCount: 1,
+      notarialEvidence: false,
+      renewalRightLost: true,
+      notaryUnavailableSubstituteReady: true,
+    };
+    const within = gv('GV-03', substitute, {
+      currentCardExpiresOn: '2026-11-01',
+    });
+    expect(within.status).toBe('NOT_MET');
+    expect(within.explanation).toContain('renew');
+    // Past the late-renewal deadline the exception applies.
+    expect(
+      gv('GV-03', substitute, { currentCardExpiresOn: '2026-01-01' }).status,
+    ).toBe('MET');
+    // With an investor card in the permit history the same window decides.
+    expect(
+      gv('GV-03', substitute, {
+        permits: [{ kind: 'investor', from: '2021-11-01', to: '2026-11-01' }],
+      }).status,
+    ).toBe('NOT_MET');
+    // Before the circular, also before the reform, GV-03 cites Clarification 6.
+    const early = gv('GV-03', {
+      ...substitute,
+      overseasFilingDate: '2024-04-04',
+    });
+    expect(early.pendingDetails).toContain('PD-446');
+    expect(
+      early.sources.some(
+        (s) => s.srcId === 'SRC-550' && s.locator.includes('Clarification 6'),
+      ),
+    ).toBe(true);
+  });
+  // Extra boundary group: a filing date later than the simulation date (2024-05-14).
+  test.each([
+    ['before', '2017-06-01', 'MET'],
+    ['same as filing', '2024-05-15', 'NOT_MET'],
+    ['after filing', '2024-05-16', 'NOT_MET'],
+  ] as const)(
+    'filing 2024-05-15 after simulation 2024-05-14, completion %s → GV-10 %s',
+    (_, closingDate, status) => {
+      expect(
+        gv(
+          'GV-10',
+          {
+            ...base,
+            legacyZone: 'legacy-other',
+            qualifyingValueEur: 250000,
+            propertyCount: 1,
+            overseasFilingDate: '2024-05-15',
+            closingDate,
+          },
+          { simulationDate: '2024-05-14' },
+        ).status,
+      ).toBe(status);
+    },
+  );
+  test('GV-04 cites Clarification 7(β) for an earlier-threshold filing', () => {
+    expect(
+      gv('GV-04', {
+        ...base,
+        propertyCount: 1,
+        use: 'short-let-or-short-sublet',
+      }).sources.some(
+        (s) => s.srcId === 'SRC-550' && s.locator.includes('7(β)'),
+      ),
+    ).toBe(true);
+  });
 });
 
 describe('Ο.3 and Μ.3 Greek citizen family', () => {
