@@ -1499,3 +1499,4 @@
 | 1941 | 任务 154 预发冒烟加日本再入国问卷到结果的用例（CI e2e 同样运行） | `apps/e2e/tests/japan.spec.ts` |
 | 1942 | 任务 154 离线缓存名改为构建时由提交哈希生成（`sw.js` 占位符 + `scripts/stamp-sw.ts`，没有 `BUILD_SHA` 时为 `dev`），测试改为断言生成机制 | `apps/web/public/sw.js`、`apps/web/scripts/stamp-sw.ts`、`apps/web/package.json`、`apps/web/test/about-page.test.tsx`、`docs/deploy.md` |
 | 1943 | 任务 154 站点外壳的场景页名单改读 `site-countries.ts` 的 `nonUkCountries`，测试核对各国模块的 `scenarioLinks` 与之一致 | `apps/web/components/site-shell.tsx`、`apps/web/test/game-drafts.test.ts` |
+| 1944 | 任务 154 依赖告警：eslint 升到 10.15.0、typescript-eslint 升到 8.73.0，传递依赖 minimatch 由 10.2.6 升到 11.0.9 | `package.json`、`pnpm-lock.yaml` |
