@@ -705,5 +705,12 @@ test('task 148: R74 notes the expired R117(9)(d) public policy (SRC-570)', () =>
   expect(en.explanation).toContain(
     'family class: a spouse, common-law partner, conjugal partner or dependent child; SCLPC class: a spouse or common-law partner',
   );
-  expect(en.explanation).toContain('would not have made the sponsor ineligible');
+  expect(en.explanation).toContain(
+    'would not have made the sponsor ineligible',
+  );
+  // review148-2 risk: applications received before 2019-05-31 qualify only
+  // if still in process then or later reconsidered or sent back.
+  expect(check.explanation).toContain('2019-05-31');
+  expect(check.explanation).toContain('发回重审');
+  expect(en.explanation).toContain('sent back for redetermination');
 });

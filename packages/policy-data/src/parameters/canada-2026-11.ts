@@ -302,6 +302,16 @@ export const canadaFull2026_11 = {
       value: 22,
       sources: [{ srcId: 'SRC-261', locator: 'IRPR s.2: dependent child' }],
     },
+    undeclaredMemberPolicyFrom: {
+      value: '2019-05-31',
+      sources: [
+        {
+          srcId: 'SRC-570',
+          locator:
+            'Applications received on or before September 10, 2026, bullet 1; Transitional cases',
+        },
+      ],
+    },
     undeclaredMemberPolicyLastReceipt: {
       value: '2026-09-10',
       sources: [
