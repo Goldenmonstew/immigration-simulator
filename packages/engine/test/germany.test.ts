@@ -1064,6 +1064,105 @@ describe('Daueraufenthalt-EU (§§ 9a, 9b)', () => {
       expect(en.checks[0].text).not.toContain('broke the count');
     });
 
+    // review140-3: every date boundary of the break, for each answer and
+    // trip shape. `yes` breaks the count: unknown on the day of departure
+    // (filing before or after leaving changes the result), not met from the
+    // next day and started again from the day back. A same-day trip follows
+    // the day-back rule. `no` keeps the count; unanswered is unknown once it
+    // could matter.
+    describe('date boundaries of a break under § 9b Abs. 1 Satz 5', () => {
+      type Answer = 'yes' | 'no' | 'unanswered';
+      type Expect = 'MET' | 'UNKNOWN' | 'BROKEN';
+      const shapes = {
+        'several days': {
+          departed: '2026-07-01',
+          returned: '2026-07-20',
+          days: {
+            'day before leaving': ['2026-06-30', 'MET', 'MET'],
+            'day of leaving': ['2026-07-01', 'UNKNOWN', 'UNKNOWN'],
+            'day after leaving': ['2026-07-02', 'BROKEN', 'UNKNOWN'],
+            abroad: ['2026-07-10', 'BROKEN', 'UNKNOWN'],
+            'day before return': ['2026-07-19', 'BROKEN', 'UNKNOWN'],
+            'day of return': ['2026-07-20', 'BROKEN', 'UNKNOWN'],
+            'day after return': ['2026-07-21', 'BROKEN', 'UNKNOWN'],
+          },
+        },
+        overnight: {
+          departed: '2026-07-01',
+          returned: '2026-07-02',
+          days: {
+            'day before leaving': ['2026-06-30', 'MET', 'MET'],
+            // Also the day before return.
+            'day of leaving': ['2026-07-01', 'UNKNOWN', 'UNKNOWN'],
+            // Also the day after leaving.
+            'day of return': ['2026-07-02', 'BROKEN', 'UNKNOWN'],
+            'day after return': ['2026-07-03', 'BROKEN', 'UNKNOWN'],
+          },
+        },
+        'same day': {
+          departed: '2026-07-01',
+          returned: '2026-07-01',
+          days: {
+            'day before leaving': ['2026-06-30', 'MET', 'MET'],
+            // Leaving and return on one day: the day-back rule.
+            'day of leaving and return': ['2026-07-01', 'BROKEN', 'UNKNOWN'],
+            'day after return': ['2026-07-02', 'BROKEN', 'UNKNOWN'],
+          },
+        },
+      } as const;
+      const cases = Object.entries(shapes).flatMap(([shape, s]) =>
+        Object.entries(s.days).flatMap(([day, [date, yes, open]]) =>
+          (['yes', 'no', 'unanswered'] as Answer[]).map(
+            (answer) =>
+              [
+                shape,
+                day,
+                answer,
+                s.departed,
+                s.returned,
+                date,
+                (answer === 'yes'
+                  ? yes
+                  : answer === 'no'
+                    ? 'MET'
+                    : open) as Expect,
+              ] as const,
+          ),
+        ),
+      );
+      test.each(cases)(
+        '%s trip, %s, answer %s',
+        (_, __, answer, departed, returned, date, expected) => {
+          const p = pathway(
+            {
+              simulationDate: date,
+              permits: protection,
+              trips: [
+                {
+                  departed,
+                  returned,
+                  ...(answer !== 'unanswered' && {
+                    foundWithoutRightElsewhere: answer === 'yes',
+                  }),
+                },
+              ],
+            },
+            'DE-EU-LONG-TERM',
+          );
+          if (expected === 'BROKEN') {
+            expect(p.status).toBe('FUTURE');
+            expect(p.earliestDate).toBe(addYears(returned, 5));
+          } else expect(p.status).toBe(expected);
+          if (
+            expected === 'UNKNOWN' &&
+            date === departed &&
+            departed < returned
+          )
+            expect(p.checks[0].text).toContain('先后');
+        },
+      );
+    });
+
     // review140-1 #4: § 2 Abs. 13 — refugee or subsidiary protection, not
     // asylum under Art. 16a GG alone.
     test('asylum under Art. 16a GG alone does not count; an unknown basis is uncertain', () => {

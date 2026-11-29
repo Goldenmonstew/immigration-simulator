@@ -381,7 +381,8 @@ export type Cond =
   | 'absence'
   | 'credit'
   | 'humanitarian'
-  | 'found';
+  | 'found'
+  | 'departure';
 export type Allow = ReadonlySet<Cond>;
 const NONE: Allow = new Set();
 interface Needed {
@@ -1289,24 +1290,32 @@ export function evaluateGermanyTimeline(
     const readings = new Map<string, Reading>();
     // Certain: a trip that may have ended the title did, § 24 or § 25 Abs. 4
     // Satz 1 time does not count, and every trip with a finding breaks.
+    const cutOf = (allow: Allow, d: IsoDate) =>
+      d < foundFrom ? 'none' : allow.has('found') ? 'sure' : 'all';
+    const breaksOn = (allow: Allow, d: IsoDate) => {
+      const cut = cutOf(allow, d);
+      return (n: number) =>
+        cut === 'none'
+          ? false
+          : cut === 'sure'
+            ? foundState[n] === 'sure'
+            : foundState[n] !== 'no';
+    };
     const readingFor = (allow: Allow, d: IsoDate) => {
       const lapsed = !allow.has('lapse') || !doubtful.length;
       const counted = allow.has('humanitarian') && hasTemporaryProtection;
-      const cut = d < foundFrom ? 'none' : allow.has('found') ? 'sure' : 'all';
-      const key = `${lapsed},${counted},${cut}`;
+      const key = `${lapsed},${counted},${cutOf(allow, d)}`;
       if (!readings.has(key))
-        readings.set(
-          key,
-          reading(lapsed, counted, (n) =>
-            cut === 'none'
-              ? false
-              : cut === 'sure'
-                ? foundState[n] === 'sure'
-                : foundState[n] !== 'no',
-          ),
-        );
+        readings.set(key, reading(lapsed, counted, breaksOn(allow, d)));
       return readings.get(key)!;
     };
+    // A trip that breaks the count on that reading, left on `d` and back on
+    // a later day: filing that day before leaving keeps the count, after
+    // leaving it does not (review140-3).
+    const leavesOn = (allow: Allow, d: IsoDate) =>
+      req.trips.some(
+        (t, n) => t.departed === d && t.returned > d && breaksOn(allow, d)(n),
+      );
     const shortAway = days.sums((i) => tripOn[i] >= 0 && short[tripOn[i]]);
     const judge = (r: Reading, d: IsoDate): Verdict => {
       const k = days.index(d);
@@ -1331,10 +1340,16 @@ export function evaluateGermanyTimeline(
       'absence',
       'humanitarian',
       ...(anyFoundOpen ? (['found'] as const) : []),
+      ...(foundState.some(
+        (s, n) => s !== 'no' && req.trips[n].returned > req.trips[n].departed,
+      )
+        ? (['departure'] as const)
+        : []),
     ];
     const all: Allow = new Set(conds);
     const meets = (d: IsoDate, allow: Allow) => {
       const got = judge(readingFor(allow, d), d);
+      if (leavesOn(allow, d) && !allow.has('departure')) return false;
       return (
         (got === 'yes' || (got === 'maybe' && allow.has('absence'))) &&
         (!pending[days.index(d)] || allow.has('pending'))
@@ -1353,6 +1368,10 @@ export function evaluateGermanyTimeline(
         '临时保护（§ 24）或临时停留（§ 25 Abs. 4 Satz 1）的期间也计入 5 年（条文没有写明，PD-155）',
         'time on temporary protection (§ 24) or a temporary stay (§ 25 Abs. 4 Satz 1) also counts towards the 5 years (the law does not say, PD-155)',
       ],
+      departure: [
+        '在离境之前递交（当天递交与离境的先后会改变结论）',
+        'you apply before leaving that day (whether you apply before or after leaving on the same day changes the result)',
+      ],
       found: [
         `${openTrips.map(({ t, n }) => `${t.departed} 至 ${t.returned} 的出境（${foundReason(n)[0]}）`).join('、')}不按 § 9b Abs. 1 Satz 5 中断计时（PD-157）`,
         `the trip${openTrips.length > 1 ? 's' : ''} ${openTrips.map(({ t, n }) => `${t.departed} to ${t.returned} (${foundReason(n)[1]})`).join(', ')} did not break the count under § 9b Abs. 1 Satz 5 (PD-157)`,
@@ -1363,7 +1382,16 @@ export function evaluateGermanyTimeline(
     const sureTrips = req.trips.filter(
       (_, n) => sim >= foundFrom && foundState[n] === 'sure',
     );
-    const pastTrips = sureTrips.filter((t) => t.departed <= sim);
+    const pastTrips = sureTrips.filter(
+      (t) => t.departed < sim || t.returned === sim,
+    );
+    const leavingTrips = req.trips.filter(
+      (t, n) =>
+        sim >= foundFrom &&
+        foundState[n] !== 'no' &&
+        t.departed === sim &&
+        t.returned > sim,
+    );
     const plannedTrips = sureTrips.filter((t) => t.departed > sim);
     const list = (trips: DeTrip[], sep: string, to: string) =>
       trips.map((t) => `${t.departed}${to}${t.returned}`).join(sep);
@@ -1372,6 +1400,12 @@ export function evaluateGermanyTimeline(
         ? L(
             `；${list(pastTrips, '、', ' 至 ')} 的出境在他国被发现无居留权，计时中断、从返回日重新起算（§ 9b Abs. 1 Satz 5）`,
             `; the trip${pastTrips.length > 1 ? 's' : ''} ${list(pastTrips, ', ', ' to ')}, on which you were found in another member state without a right of residence, broke the count, which starts again on the day you came back (§ 9b Abs. 1 Satz 5)`,
+          )
+        : '') +
+      (leavingTrips.length
+        ? L(
+            `；模拟日当天离境的 ${list(leavingTrips, '、', ' 至 ')} 出境可能按 § 9b Abs. 1 Satz 5 中断计时：当天递交与离境的先后会改变结论`,
+            `; you leave on the simulation date for the trip${leavingTrips.length > 1 ? 's' : ''} ${list(leavingTrips, ', ', ' to ')}, which may break the count under § 9b Abs. 1 Satz 5: whether you apply before or after leaving that day changes the result`,
           )
         : '') +
       (plannedTrips.length
