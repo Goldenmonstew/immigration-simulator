@@ -424,9 +424,13 @@ describe('AUD budget at the research date', () => {
         partner: stream ? { stream } : undefined,
         fees: { ...fees, partnerCategory: 'ordinary', ...extra },
       }).explanation;
-    expect(lodge('2026-11-27', 'onshore')).toContain('Family total AUD 20,505.');
+    expect(lodge('2026-11-27', 'onshore')).toContain(
+      'Family total AUD 20,505.',
+    );
     // 11,710 + 5,860 + 2,935 + 3 × 1,500
-    expect(lodge('2026-11-28', 'onshore')).toContain('Family total AUD 25,005.');
+    expect(lodge('2026-11-28', 'onshore')).toContain(
+      'Family total AUD 25,005.',
+    );
     expect(lodge('2026-11-28', 'onshore')).toContain(
       'onshore application charge AUD 4,500.',
     );
@@ -444,6 +448,50 @@ describe('AUD budget at the research date', () => {
         partnerCategory: 'qualifying-current-300',
       }),
     ).toContain('Family total AUD 3,455.');
+  });
+  test('an unanswered passport question leaves the onshore charge pending (review150-1)', () => {
+    const rest = { ...fees, pacificRegionalPassport: undefined };
+    const r = cost('AU-PARTNER', {
+      simulationDate: '2026-11-28',
+      partner: { stream: 'onshore' },
+      fees: { ...rest, partnerCategory: 'ordinary' },
+    });
+    expect(r.status).toBe('UNKNOWN');
+    expect(r.explanation).toContain('First instalment pending');
+    expect(r.explanation).not.toContain('onshore application charge AUD 4,500');
+    expect(r.explanation).toContain(
+      "Whether the onshore application charge applies depends on the primary applicant's passport.",
+    );
+    const zh = cost('AU-PARTNER', {
+      simulationDate: '2026-11-28',
+      partner: { stream: 'onshore' },
+      fees: { ...rest, partnerCategory: 'ordinary' },
+      locale: 'zh-CN',
+    });
+    expect(zh.explanation).toContain(
+      '是否加收 onshore application charge 取决于主申请人的护照',
+    );
+  });
+  test('the actual combined lodgement date, not the simulation date, decides the onshore charge', () => {
+    const at = (lodged: string, simulationDate: string) =>
+      cost('AU-PARTNER', {
+        simulationDate,
+        partnerApplication: {
+          lodged,
+          stream: 'onshore',
+          longTermRelationship: false,
+        },
+        fees: { ...fees, partnerCategory: 'ordinary' },
+      }).explanation;
+    expect(at('2026-11-27', '2026-12-15')).toContain(
+      'Family total AUD 20,505.',
+    );
+    expect(at('2026-11-28', '2026-11-27')).toContain(
+      'Family total AUD 25,005.',
+    );
+    expect(at('2026-11-28', '2026-11-27')).toContain(
+      'assumes every applicant lodges at the same time',
+    );
   });
   test('each RRV application has its own charge and optional paper surcharge', () => {
     expect(cost('AU-RRV', {}).status).toBe('UNKNOWN');

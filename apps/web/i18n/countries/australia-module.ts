@@ -21,7 +21,7 @@ export const auModuleZh = {
     '按递交日期适用最新财年的签证申请费、太平洋地区护照优惠费率、入籍申请费及 186 雇主提名核心技能收入门槛（CSIT）。',
   'au.policy.onshoreChargeChange': '境内递交配偶签证另收 onshore application charge',
   'au.policy.onshoreChargeSummary':
-    '自生效日起在澳境内递交的 820/801 合并申请，每位申请人的第一期申请费另加一笔固定的 onshore application charge；主申请人持太平洋地区护照的不收，境外递交的 309/100 不收。',
+    '自生效日起在澳境内递交的 820/801 合并申请，每位申请人的第一期申请费都含一笔固定的 onshore application charge；主申请人持太平洋地区护照的不收，境外递交的 309/100 不收。',
   'au.policy.minAge': '年龄下限（周岁）',
   'au.policy.minMonths': '月数下限',
   'au.policy.points': '分数',
@@ -99,7 +99,7 @@ export const auModuleEn: Record<keyof typeof auModuleZh, string> = {
   'au.policy.onshoreChargeChange':
     'Onshore application charge for partner visas lodged in Australia',
   'au.policy.onshoreChargeSummary':
-    'From commencement, each applicant in a combined 820/801 application lodged in Australia pays a fixed onshore application charge on top of the first instalment. It does not apply when the primary applicant holds a Pacific-regional passport, or to offshore 309/100 applications.',
+    'From commencement, each applicant in a combined 820/801 application lodged in Australia pays a fixed onshore application charge as part of the first instalment. It does not apply when the primary applicant holds a Pacific-regional passport, or to offshore 309/100 applications.',
   'au.policy.minAge': 'From age',
   'au.policy.minMonths': 'From months',
   'au.policy.points': 'Points',

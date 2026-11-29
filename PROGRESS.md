@@ -1613,3 +1613,4 @@
 | 1924 | 任务 156 审核修正（review156-2 风险）：摘要跳转单测改为渲染真实的英国对比页（展开 `WhatIfView`→`WhatIfLab`→`MobileSummary`），点击摘要按钮后断言焦点落在页面里真实的栏标题上（按 ID 取自渲染树，带 `tabIndex={-1}`，HTML 里同为 `tabindex="-1"`）；已用两种变异确认会失败：去掉标题的 `tabIndex`、按钮指向错误的 ID | `apps/web/test/whatif-summary.test.tsx` |
 | 1925 | 任务 156 报告补"代码审核修正（review156-2）"一节（徽章短写改前改后、十二国短写与完整标签对照表、真实结构单测与变异核对、验收结果） | `docs/tasks/reports/156-design-review-fixes.md` |
 | 1926 | 任务 156（Fable）：英国首页的视觉基线换成 CI 基线工作流在本分支上生成的新图（标题带国名；其余四张基线逐字节未变）。 | apps/e2e/tests/__screenshots__/site.spec.ts/home.png |
+| 1825 | 任务 150 审核修正（review150-1）：护照题未答时 onshore application charge 不显示确定金额（第一期待确认，说明写明取决于主申请人护照）；说明写明按全体申请人同时递交估算、事后合并的副申按其本人申请日与所在地判断；中英文改为"第一期的组成部分"；补真实递交日与模拟日跨越生效日的测试 | `packages/engine/src/australia-fees.ts`、`packages/engine/test/australia-common.test.ts`、`apps/web/i18n/countries/australia-module.ts` |
