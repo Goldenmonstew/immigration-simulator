@@ -198,18 +198,30 @@ export function readScenarios<D extends CountryDraft>(
     )
       return { scenarios: [], available: false };
     // Each scenario is read on its own; one that fails is marked, not dropped.
+    let oversized = false;
     for (const scenario of scenarios as SavedScenario<D>[]) {
-      const answers = readStoredDraft(country, scenario.draft);
-      // The backup made before opening a link keeps its progress as saved.
-      const asSaved = scenario.id === BEFORE_SHARE_ID;
-      const draft =
-        answers && (country.restoreStoredDraft?.(answers, !asSaved) ?? answers);
-      if (!draft || needsCorrection(country, scenario.draft, draft))
+      try {
+        const answers = readStoredDraft(country, scenario.draft);
+        // The backup made before opening a link keeps its progress as saved.
+        const asSaved = scenario.id === BEFORE_SHARE_ID;
+        const draft =
+          answers &&
+          (country.restoreStoredDraft?.(answers, !asSaved) ?? answers);
+        if (!draft || needsCorrection(country, scenario.draft, draft))
+          scenario.invalid = true;
+        else scenario.draft = draft;
+      } catch {
         scenario.invalid = true;
-      else scenario.draft = draft;
+      }
+      // An oversized draft is not walked again, not even to write it back:
+      // it is shown from a placeholder and the stored text stays as it was.
+      if (scenario.invalid && !withinSizeLimits(scenario.draft)) {
+        scenario.draft = {} as D;
+        oversized = true;
+      }
     }
     const read = scenarioJSON(country, scenarios);
-    if (saved && read !== saved) localStorage.setItem(key, read);
+    if (saved && !oversized && read !== saved) localStorage.setItem(key, read);
     return { scenarios, available: true };
   } catch {
     return { scenarios: [], available: false };

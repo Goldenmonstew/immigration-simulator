@@ -239,6 +239,34 @@ test('a link or stored draft over the size limits is an invalid draft', () => {
     vi.unstubAllGlobals();
   }
 
+  // Too deep even to serialise again: the bad scenario is marked from its
+  // stored text and the good one still shows (review154-2).
+  const entry = (id: string, value: string) =>
+    `{"id":"${id}","name":"${id}","savedAt":"2026-11-29T00:00:00.000Z","draft":${value}}`;
+  const stored = `[${entry('good', JSON.stringify(draft))},${entry(
+    'deep',
+    '['.repeat(10_000) + ']'.repeat(10_000),
+  )}]`;
+  const writes: string[] = [];
+  vi.stubGlobal('localStorage', {
+    getItem: (key: string) =>
+      key === 'uk-immigration-scenarios-v1' ? stored : null,
+    setItem: (_: string, value: string) => writes.push(value),
+  });
+  try {
+    const { scenarios, available } = readScenarios();
+    expect(available).toBe(true);
+    expect(scenarios.map(({ id, invalid }) => [id, !!invalid])).toEqual([
+      ['good', false],
+      ['deep', true],
+    ]);
+    // Shown from a placeholder; the stored text is left as it was.
+    expect(scenarios[1].draft).toEqual({});
+    expect(writes).toEqual([]);
+  } finally {
+    vi.unstubAllGlobals();
+  }
+
   // Other countries' links share the same limits.
   const japan = japanModule.createDraft();
   const reopen = (count: number) =>
