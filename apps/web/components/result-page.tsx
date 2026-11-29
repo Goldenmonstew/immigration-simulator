@@ -64,7 +64,9 @@ export function ResultPage<D extends CountryDraft, K>({
           displayedScenario.current = hashTracked
             ? { hash, source: source ?? next.draft }
             : undefined;
-        setPage(next);
+        setPage((shown) =>
+          refresh && shown?.kept ? { ...next, kept: shown.kept } : next,
+        );
       }
     };
     read();
@@ -97,7 +99,8 @@ export function ResultPage<D extends CountryDraft, K>({
     };
   }, [country, locale, preview]);
 
-  const { draft, result, shared, backedUp, mock, correction } = page ?? {};
+  const { draft, result, shared, backedUp, kept, mock, correction } =
+    page ?? {};
   const principalResult = draft && country.principal?.(draft, locale);
   const scenarioHash =
     country.scenarioLinks && draft
@@ -126,7 +129,7 @@ export function ResultPage<D extends CountryDraft, K>({
           </p>
           {shared && (
             <p className={`${styles.notice} ${styles.noPrint}`} role="status">
-              {t('share.loaded')}
+              {t(kept ? 'share.viewing' : 'share.loaded')}
               {backedUp && ` ${t('share.backedUp')}`}
             </p>
           )}

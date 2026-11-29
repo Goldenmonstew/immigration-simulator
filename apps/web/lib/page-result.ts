@@ -18,6 +18,8 @@ export interface ResultPageState<D> {
   shared?: boolean;
   // The local draft the link replaced was kept as a saved scenario.
   backedUp?: true;
+  // The link is shown beside a local draft it did not replace.
+  kept?: true;
 }
 
 export function readPageResult<D extends CountryDraft, K>(
@@ -52,10 +54,8 @@ export function readPageResult<D extends CountryDraft, K>(
       !shared && getRememberedResult(country, draft, locale, deviceDay);
     const result = cached || country.run(draft, locale);
     // A scenario link can open or reopen while another tab owns the local draft.
-    const importing =
-      shared &&
-      mode !== 'refresh' &&
-      (!country.scenarioLinks || !hasDraft(country));
+    const opening = shared && mode !== 'refresh';
+    const importing = opening && (!country.scenarioLinks || !hasDraft(country));
     // A link carries only the answers shown; opening one made from the local
     // draft keeps that draft and the answers it hides. The questionnaire's
     // step and completion flag are not answers.
@@ -77,7 +77,16 @@ export function readPageResult<D extends CountryDraft, K>(
     if (replacing && (!local || backedUp)) draftStorage(country, draft);
     if (!cached && (importing || source === null))
       rememberResult(country, draft, result, locale, deviceDay);
-    return { draft, result, shared, ...(backedUp && { backedUp }) };
+    // Opened beside a local draft it did not replace (a refresh keeps the
+    // notice the page already shows).
+    const kept = (opening && !importing) || (replacing && !!local && !backedUp);
+    return {
+      draft,
+      result,
+      shared,
+      ...(backedUp && { backedUp }),
+      ...(kept && { kept }),
+    };
   }
 
   if (source === null) return assess(draftStorage(country).draft);

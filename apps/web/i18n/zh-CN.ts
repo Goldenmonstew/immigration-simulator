@@ -450,6 +450,7 @@ export const zhCN = {
   'share.copied': '分享链接已复制。',
   'share.manual': '无法自动复制，请手动复制下方链接。',
   'share.loaded': '已载入分享的情景，可修改输入',
+  'share.viewing': '正在查看分享的情景，本机草稿未改动。',
   'share.backedUp':
     '原来的草稿已另存为“打开分享前的草稿”，可在“本机保存的情景”里载入。',
   'whatif.title': '情景实验室 · What-if',

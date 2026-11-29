@@ -446,6 +446,8 @@ export const en: Record<keyof typeof zhCN, string> = {
   'share.copied': 'Share link copied.',
   'share.manual': 'Copying was not available. Copy the link below manually.',
   'share.loaded': 'Shared scenario loaded. You can edit the inputs.',
+  'share.viewing':
+    'Viewing a shared scenario. Your draft on this device is unchanged.',
   'share.backedUp':
     'Your previous draft was saved as “Draft before opening a link”; you can load it from Saved scenarios on this device.',
   'whatif.title': 'Scenario lab · What-if',

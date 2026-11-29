@@ -57,6 +57,8 @@ test('opening a Spanish share link keeps the existing local draft', () => {
   draftStorage(es, local);
   const page = readPageResult(es, 'zh-CN', encodeDraft(es, sharedDraft()));
   expect(page.shared).toBe(true);
+  // Shown beside the local draft, which it does not replace.
+  expect(page.kept).toBe(true);
   expect(page.draft?.simulationDate).toBe('2026-11-23');
   expect(JSON.parse(storage.get('es-immigration-draft-v1')!)).toEqual(local);
   expect(draftStorage(es).draft).toEqual(local);

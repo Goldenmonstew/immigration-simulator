@@ -1408,3 +1408,4 @@
 | 1588 | 任务 129 报告补 review129-3 修正一节 | `docs/tasks/reports/129-readback-validation.md` |
 | 1589 | 任务 129 审核修正（review129-4）：`before-share` 备份位按原完成标记与步号载入（未完成的进入问卷原步），同页导入后情景列表重读，备份写入失败或情景列表损坏时不导入、不改写本机草稿 | `apps/web/lib/{storage,page-result}.ts`、`apps/web/components/{saved-scenarios,result-page}.tsx`、`apps/web/test/review129-4.test.tsx` |
 | 1591 | 任务 129 报告补 review129-4 修正一节（含各入口备份与载入行为表） | `docs/tasks/reports/129-readback-validation.md` |
+| 1592 | 任务 129 审核修正（review129-4 补充）：分享未导入（本机已有草稿，或备份写入失败）时提示"正在查看分享的情景，本机草稿未改动"，不再显示"已载入"；十二国共用 | `apps/web/lib/page-result.ts`、`apps/web/components/result-page.tsx`、`apps/web/i18n/{zh-CN,en}.ts`、`apps/web/test/{review129-4,spain-links,japan-questionnaire}.test.*`、`docs/tasks/reports/129-readback-validation.md` |

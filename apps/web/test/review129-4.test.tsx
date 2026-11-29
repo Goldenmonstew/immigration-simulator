@@ -189,6 +189,16 @@ function openResultPage(hash: string) {
   return { page, scenarios, loadBackup };
 }
 
+// The status line the result page shows above a shared result.
+function notice(hash: string) {
+  const { page } = openResultPage(hash);
+  const [status] = page.find((element) => element.props.role === 'status');
+  return [status.props.children as ReactNode]
+    .flat()
+    .filter((part) => typeof part === 'string')
+    .join('');
+}
+
 test.each([
   [
     'only part of the screening answered',
@@ -254,6 +264,10 @@ test('a link is not imported over the local draft when the backup cannot be save
   const page = readPageResult(uk, 'en', encodeDraft(uk, otherDraft()));
   expect(page.result).toBeDefined();
   expect(page.backedUp).toBeUndefined();
+  expect(page.kept).toBe(true);
+  expect(notice(`#s=${encodeDraft(uk, otherDraft())}`)).toBe(
+    t('share.viewing', 'en'),
+  );
   expect(draftStorage(uk).draft).toEqual(local);
   expect(readScenarios(uk).scenarios).toEqual([]);
 });
@@ -265,6 +279,10 @@ test('a link is not imported over the local draft when the saved scenarios canno
   const page = readPageResult(uk, 'en', encodeDraft(uk, otherDraft()));
   expect(page.result).toBeDefined();
   expect(page.backedUp).toBeUndefined();
+  expect(page.kept).toBe(true);
+  expect(notice(`#s=${encodeDraft(uk, otherDraft())}`)).toBe(
+    t('share.viewing', 'en'),
+  );
   expect(draftStorage(uk).draft).toEqual(local);
   expect(storage.get('uk-immigration-scenarios-v1')).toBe('{broken');
 });
