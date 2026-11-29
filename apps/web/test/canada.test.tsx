@@ -529,6 +529,62 @@ test('drafts round-trip in their envelope and reject malformed answers', () => {
 });
 
 // review95-1 #2: answers left on hidden steps, groups or routes stay local.
+// Task 148 (SRC-273j): Stream 3 professional-order French documents are a
+// new evidence option with two new fields; drafts and share links saved
+// before it keep their French answers unchanged.
+test('Québec professional-order French documents round-trip and older drafts read back unchanged', () => {
+  const french = {
+    evidence: 'professional-order',
+    orderDocument: 'regular-licence',
+    documentDate: '2026-01-01',
+  } as const;
+  const draft: CanadaDraft = {
+    ...ca.createDraft(),
+    step: 0,
+    simulationDate: '2026-11-24',
+    goals: ['CA-QC-PSTQ'],
+    answers: {
+      quebec: {
+        stream: 'regulated',
+        feer: 3,
+        invited: '2026-08-01',
+        accepted: '2026-08-31',
+        filed: '2026-10-30',
+        accompanyingPartner: false,
+        french,
+      },
+    },
+  };
+  expect(decodeDraft(ca, encodeDraft(ca, draft))).toEqual(draft);
+  expect(
+    pathway(draft, 'CA-QC-PSTQ').checks.find(({ id }) => id === 'CA-R64')
+      ?.status,
+  ).toBe('MET');
+  const older: CanadaDraft = {
+    ...draft,
+    answers: {
+      quebec: {
+        ...draft.answers.quebec,
+        french: { evidence: 'approved-test', testDate: '2025-01-01' },
+      },
+    },
+  };
+  expect(decodeDraft(ca, encodeDraft(ca, older))).toEqual(older);
+  expect(
+    ca.decodeDraft({
+      ...draft,
+      answers: {
+        quebec: {
+          ...draft.answers.quebec,
+          french: { ...french, orderDocument: 'amf-permit' },
+        },
+      },
+    }),
+  ).toBeUndefined();
+  expect(t('ca.option.qcOrderDocument.other')).toContain('AMF');
+  expect(t('ca.option.qcOrderDocument.other', 'en')).toContain('AMF');
+});
+
 test('hidden routes and groups stay out of the engine, validation and share links', () => {
   const draft: CanadaDraft = {
     ...ca.createDraft(),

@@ -793,12 +793,19 @@ export const canadaFull2026_11 = {
         lowerSecondaryHours: 600,
         universityCredits: 30,
         equivalenceYears: 5,
+        orderDocumentYears: 2,
+        orderOaciqFrom: '2026-11-27',
       },
       sources: [
         {
           srcId: 'SRC-273',
           locator:
             'PSTQ Requirements: General requirements, Streams 1–4; Applying: Actions to be taken; Values and Online assessment; Demonstrate your knowledge of French',
+        },
+        {
+          srcId: 'SRC-273',
+          locator:
+            'Knowledge of French (273j, Last update 2026-11-27): Documents from a professional order',
         },
         {
           srcId: 'SRC-278',

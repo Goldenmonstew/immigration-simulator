@@ -404,10 +404,22 @@ const quebecFrench = (name: string, label = name as Label) =>
       choice(
         'evidence',
         'qcFrenchEvidence',
-        ['approved-test', 'accepted-education', 'unrecognised'],
+        [
+          'approved-test',
+          'accepted-education',
+          'professional-order',
+          'unrecognised',
+        ],
         'qcFrenchEvidence',
       ),
       date('testDate'),
+      choice(
+        'orderDocument',
+        'qcOrderDocument',
+        ['regular-licence', 'oqlf-order', 'oqlf-oaciq', 'other'],
+        'qcOrderDocument',
+      ),
+      date('documentDate', 'qcOrderDocumentDate'),
       bool('revoked'),
       ...levelSkills.map(level),
     ],

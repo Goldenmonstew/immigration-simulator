@@ -452,6 +452,8 @@ export const caFormZh = {
   'ca.field.qcFrench': '本人的法语证明',
   'ca.field.partnerFrench': '伴侣的法语证明',
   'ca.field.qcFrenchEvidence': '证明类型',
+  'ca.field.qcOrderDocument': '职业公会文件（仅受规管职业的主申请人）',
+  'ca.field.qcOrderDocumentDate': '执照到期日或 OQLF 证明日期',
   'ca.field.authorisationRequiredInProposedSetting': '拟从事的工作需要执业许可',
   'ca.field.qcEducation': '学历',
   'ca.field.eligibleDiploma': '所选类别要求的文凭已获认可',
@@ -761,6 +763,12 @@ export const caFormZh = {
   'ca.option.qcStream.talent': '卓越人才',
   'ca.option.qcFrenchEvidence.approved-test': '认可的考试',
   'ca.option.qcFrenchEvidence.accepted-education': '认可的法语学历',
+  'ca.option.qcFrenchEvidence.professional-order': '职业公会文件',
+  'ca.option.qcOrderDocument.regular-licence': '魁省职业公会颁发的正式执照',
+  'ca.option.qcOrderDocument.oqlf-order': '魁省职业公会规定的 OQLF 考试证明',
+  'ca.option.qcOrderDocument.oqlf-oaciq': 'OACIQ 规定的 OQLF 考试证明',
+  'ca.option.qcOrderDocument.other':
+    '其他执照（含临时执照、AMF 或 CCQ 的许可）',
   'ca.option.qcFrenchEvidence.unrecognised': '未获认可',
   'ca.option.attempt.first': '第一次',
   'ca.option.attempt.second': '第二次',
@@ -1322,6 +1330,10 @@ export const caFormEn: Record<keyof typeof caFormZh, string> = {
   'ca.field.qcFrench': 'Your French evidence',
   'ca.field.partnerFrench': "Partner's French evidence",
   'ca.field.qcFrenchEvidence': 'Type of evidence',
+  'ca.field.qcOrderDocument':
+    'Professional order document (regulated-occupation principal only)',
+  'ca.field.qcOrderDocumentDate':
+    'Licence expiry date or OQLF certificate date',
   'ca.field.authorisationRequiredInProposedSetting':
     'The intended job requires authorization to practise',
   'ca.field.qcEducation': 'Education',
@@ -1667,6 +1679,16 @@ export const caFormEn: Record<keyof typeof caFormZh, string> = {
   'ca.option.qcStream.talent': 'Exceptional talent',
   'ca.option.qcFrenchEvidence.approved-test': 'Approved test',
   'ca.option.qcFrenchEvidence.accepted-education': 'Accepted French education',
+  'ca.option.qcFrenchEvidence.professional-order':
+    'Professional order document',
+  'ca.option.qcOrderDocument.regular-licence':
+    'Regular licence from a Québec professional order',
+  'ca.option.qcOrderDocument.oqlf-order':
+    'OQLF test certificate prescribed by a Québec professional order',
+  'ca.option.qcOrderDocument.oqlf-oaciq':
+    'OQLF test certificate prescribed by OACIQ',
+  'ca.option.qcOrderDocument.other':
+    'Other licence (including temporary, AMF or CCQ authorizations)',
   'ca.option.qcFrenchEvidence.unrecognised': 'Not recognized',
   'ca.option.attempt.first': 'First',
   'ca.option.attempt.second': 'Second',
