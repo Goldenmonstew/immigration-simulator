@@ -1,0 +1,108 @@
+# 任务 144：日本与澳大利亚，改革文件调研查出的规则修正
+
+实现者：Claude Opus 5.5（子 agent）。分支 `fable/144-jp-au-reform`。原文均于 2026-11-29 从官方渠道重新取得，快照放在私有快照库（`policy-sources/`），不进公开仓库。
+
+## 1. 做了什么（按 commit）
+
+| PROGRESS | commit | 内容 |
+|---|---|---|
+| 1700 | `Docs: 登记育成就労法施行期日与 2027-04-01 施行規則在留期间来源` | SRC-555、SRC-556；SRC-441 补定位。 |
+| 1701 | `Feat: 日本参数补 2027-04-01 起企業内転勤2号与育成就労的最长在留期间` | `japanFull2026_11.longestPeriod`：`newStatusesFrom: '2027-04-01'`，`transfer2: 12`，`ikuseiShuro: 24`。 |
+| 1702 | `Feat: 日本完整版永住按 2027-04-01 起的企業内転勤2号与育成就労判定` | 引擎与测试，见 §1.1。 |
+| 1703 | `Feat: 日本完整版问卷加入企業内転勤2号与育成就労选项` | 问卷、文案、政策页来源链接与测试。 |
+| 1704 | `Docs: 登记访客签证 8503 修正条例并补入籍居住要求部分豁免定位` | SRC-560；SRC-061 补 s22(2)；SRC-068 补 p16 §6.1。 |
+| 1705 | `Feat: 澳大利亚参数补访客签证一律附 8503 的生效日与签证类别` | `auPublicCriteria.visitorNoFurtherStay`。 |
+| 1706 | `Feat: 澳大利亚引擎补访客签证 8503 说明与入籍 s22(2) 部分豁免` | 引擎与测试，见 §1.2、§1.3。 |
+| 1707 | `Feat: 澳大利亚问卷与政策页补访客签证 8503 说明与入籍 s22(2) 问题` | 问卷、政策页与测试。 |
+| 1708 | `Docs: 任务 144 报告` | 本报告。 |
+
+日本一组（1700–1703）与澳大利亚一组（1704–1707）分开提交，互不依赖；两组都改了 `apps/web/lib/sources.ts` 末尾，各加各的条目。
+
+### 1.1 日本：2027-04-01 起的在留资格调整
+
+**原文**
+
+- 修正法：令和6年法律第60号（出入国管理及び難民認定法及び外国人の技能実習の適正な実施及び技能実習生の保護に関する法律の一部を改正する法律），公布 2024-06-21（SRC-555 入管厅「制度概要・関係法令」页；e-Gov 入管法修订列表同样记载）。
+- 施行日：施行期日を定める政令（政令第三百四十号，SRC-555 PDF p1）定为令和9年（2027 年）4 月 1 日；附則第1条的部分规定另有施行日。PDF 未印公布日；同批的関係政令为令和7年政令第341号（e-Gov 记 2025-10-01 公布）。
+- 修正后的入管法（SRC-441，已有快照）：別表第一の二 企業内転勤分为第1号（转勤从事技術・人文知識・国際業務的活动）与第2号（符合省令基准的机构为修得技能等而转勤，讲习并从事相关业务），新设育成就労；附則第7条：施行时持企業内転勤者视为持第1号，在留期间到原期满日；附則第8条：技能実習在留者的资格与期间なお従前の例。
+- 施行規則 2027-04-01 版（SRC-556，令和7年法務省令第45号，2025-09-30 公布）別表第二：企業内転勤第1号 5年、3年、1年、3月；第2号 1年以内个别指定；育成就労 2年以内个别指定；技能実習一项删除。
+- 永住指南现行文本（SRC-114 2026-10-01 改定，2027-04-01 起递交适用）注2：就労を目的とした在留資格不含「技能実習」「育成就労」「特定技能１号」「企業内転勤」及一部「特定活動」。企業内転勤没有分号，两号都排除。
+
+**与调研摘要的差异**
+
+- 摘要说"参数表没有反映"：属实的部分只有最长在留期间表（缺第2号与育成就労）。永住一般路径在新版指南下不计企業内転勤、育成就労已有实现（PD-134 与试点提示文字早已列出育成就労）；只是完整版问卷选不到这两类资格，引擎也只对企業内転勤做了排除。
+- 摘要要求核对"育成就労在永住、高度専門職、归化各路径里是否计入就労资格年数"：
+  - 永住一般路径：指南注2 明确不计，按此实现。
+  - 高度専門職（70 点、80 点）与 J-Skip 路径：指南第3の6–8 只看持有点数或特别高度人才认定的年数，不涉及"就労資格"年数，育成就労与此无关，不需要新规则。
+  - 归化：国籍法第5条、法务省 Q&A Q9、政府答辩书（SRC-117、SRC-118）只要求住所 5 年与运用上原则在留 10 年，都没有在留资格类型的要求；是否有资格类型要求本就登记在 PD-137（"有无资格类型要求"未公开），本任务不新增 PD，也不改归化计算。
+
+**规则改动**（`packages/engine/src/japan-full-pr.ts`）
+
+- 现持资格为企業内転勤2号或育成就労、递交日早于 2027-04-01 的，"现持最长在留期间"不满足（该资格尚不存在）；之后按 12、24 个月判断。
+- 一般路径（及国际保护路径借用的一般路径时间计算）：现持企業内転勤2号或育成就労的，与企業内転勤一样把新版范围的起点设为"尚未起算"（SRC-114 注2）。
+- 现持企業内転勤（任一号）或育成就労的，最长期间一项的说明补"两类资格 2027-04-01 起才设立，此前的企業内転勤届时视为1号"。
+- 问卷原有取值 `transfer` 不变（旧草稿、旧分享链接含义不变），标签改为"企業内転勤（2027-04-01 起视为1号）"；新增 `transfer2`、`ikuseiShuro` 两个选项。没有新增或改名问卷字段，日本游戏（工程师、配偶两个角色）不需要同步。
+
+**测试**
+
+- `packages/engine/test/japan-full.test.ts`：`%s, created on 2027-04-01, does not count under the revised guideline`（transfer2、ikuseiShuro）；`longest period for %s with %i months on %s (SRC-556 別表第二)`（8 组：两类资格施行日前后与各自上限，企業内転勤 60 个月仍满足）。改代码前先跑，10 条全部失败。
+- `apps/web/test/japan-questionnaire.test.tsx`：`a shared %s status keeps its 2027-04-01 longest period and is not a qualifying work status`（transfer、transfer2、ikuseiShuro 三组：选项渲染、分享编码回读、最长期间满足、新版就労资格年数不满足）。
+
+### 1.2 澳大利亚：访客签证一律附 8503（F2026L01503）
+
+**原文**（SRC-560，正文与 Explanatory Statement）
+
+- Migration Amendment (Preventing Further Stay for Visitor Visas) Regulations 2026，2026-11-12 制定，s 2：全文 2026-11-28 施行。
+- Sch 1 items 1–3：600.611(3)(a)、(3)(b)、(4)，Tourist stream 一律附 8503；item 4：600.613 Business Visitor stream 必须附 8115、8201、8503；item 5：601.611（ETA）、651.611（eVisitor）加入 8503。Sponsored Family、Approved Destination Status、Frequent Traveller 三个 stream 原本就必须附（ES）。
+- item 6（Sch 13 Part 171 item 17101）：适用于施行日或之后**提出申请**的签证；ES 说明不溯及现持签证者。
+- 豁免：ES 写明不影响按 reg 2.05 豁免 8503 的权力，只有 protection visa 不受限制。reg 2.05(4)（获签后出现无法控制、导致情况重大改变的 compelling and compassionate circumstances，书面请求）与 (4AA)（打算申请技术类签证）见 SRC-200；ss 41(2)(a)、(2A)、46(1A) 见 SRC-069。引擎原有说明"若 8503 等条件限制本次申请，递交前须已获豁免"与此一致。
+
+**与调研摘要的差异**
+
+- 摘要说"访客签证一律附加"：原文覆盖 600 全部 stream、601 ETA 与 651 eVisitor 三类，不止 600。
+- "按申请日还是签发日"：按申请日（2026-11-28 或之后提出的申请）。
+- 例外：条例本身没有例外；唯一出口是 reg 2.05 豁免，及 protection visa。
+- "境内转 820 须先获豁免"：原文不是专门针对 820，而是限制保护签证以外的所有实质签证；820 是其中之一，豁免依据是 reg 2.05(4)（(4AA) 只针对技术类签证）。
+
+**规则改动**：引擎判定逻辑不变（仍按用户自报的 8503 状态）。`withNoFurtherStay`（`packages/engine/src/australia-check.ts`）在境内递交时的说明后补一句，日期与签证类别取参数 `visitorNoFurtherStay`，来源加 SRC-560 两条定位。问卷 8503 问题加提示（`au.form.noFurtherStayHint`）；政策页变更记录加 2026-11-28 一条（`au.policy.visitorChange`／`visitorSummary`），来源链接补 SRC-560。
+
+**测试**：`packages/engine/test/australia-full.test.ts` `onshore lodgement notes that visitor visas applied for from 2026-11-28 always carry 8503`（境内有说明与 SRC-560，境外没有）；`apps/web/test/australia-questionnaire.test.tsx` `the no-further-stay question explains the 2026-11-28 visitor visa change`；`apps/web/test/australia.test.tsx` 政策页渲染加 SRC-560 与变更记录标题的断言。
+
+### 1.3 澳大利亚：入籍一般居住要求 s22(2) 部分豁免
+
+**原文**
+
+- Australian Citizenship Act 2007 现行合订本：2026-11-29 经 legislation.gov.au 版本接口（`versions/find(titleId='C2007A00020',asAtSpecification='Latest')`）核对，Compilation No. 37（2026-06-04）仍是现行与最新版本，无未合并修正，与已有快照 SRC-061 相同，没有重新下载。
+- s22(2)（标题 Partial exemption—person born in Australia or former Australian citizen）：(a) 在澳大利亚出生，或 (b) 申请前任何时候曾是澳大利亚公民的，s22(1)(a)（申请前 4 年在澳）与 (b)（其间不曾是 unlawful non-citizen）不适用。
+- SRC-068 SOP p16 §6.1（印刷页 19/32，图像页）：适用部分豁免的申请人"只须满足 s22(1)(c)"，即申请前 12 个月以永久居民身份在澳；含丧失或放弃公民身份者。
+
+**与调研摘要的差异**：摘要称"一般居住要求部分豁免"，与原文一致；条号是 s22(2)。豁免只针对 (1)(a)、(b)，(1)(c) 最后 12 个月永居与 (1B) 90 天出境上限照旧。原引擎的"未检查"清单把 s22(2) 列为不检查，属实。
+
+**规则改动**
+
+- 试点时间引擎（`AuRequest.citizenshipPartialExemption`）：为真时，4 年在澳、4 年出境合计、4 年合法居留三项不再作为条件（检查项写明"此项不适用（s22(2)）"，来源加 SRC-061 s22(2)、SRC-068 p16 §6.1）；最后 12 个月永居、90 天出境与年龄照旧。未检查清单改为只列部长裁量（s22(4A)–(11)、s22A–22C）。
+- 完整版（`citizenship.bornInAustraliaOrFormerCitizen`）：经 `citizenshipTimeRequest` 传给时间引擎；监禁、收容一项（s22(1C)）在豁免下视为满足——(1C) 的效果只是"视为不满足 (1)(a)"，而 (1)(a) 已不适用，SOP 也写"只须满足 (1)(c)"。说明文字与定位相应改写。
+- 问卷入籍一步加一问"在澳大利亚出生，或递交前曾是澳大利亚公民"。未回答按否：旧草稿、旧分享链接没有这一项，结论不变。澳大利亚游戏两个角色走 191，不涉入籍，游戏草稿不带这一项，回读一致，不需要同步。
+- 政策页规则目录加一个 s22(2) 探针，使相应来源出现在目录里。
+
+**测试**：`packages/engine/test/australia-family.test.ts` `s22(2): born in Australia or a former citizen (%s) needs only the final permanent residence year`（未答、否、是三组；是：三项时间检查与监禁一项满足、整体 MET；否与未答：4 年、合法居留与监禁不满足）、`s22(2) still requires 12 months as a permanent resident with at most 90 days away`；`apps/web/test/australia-questionnaire.test.tsx` `the s22(2) answer defaults to no, so older drafts and shares keep their citizenship result`（旧分享回读不含该项、结论不变；在问卷中答"是"后分享回读与结论）。改代码前先跑，"是"一组与 8503 说明一条失败，其余（否、未答、仍须 12 个月）按原结论通过。
+
+## 2. 怎么验证的
+
+- 改代码前后分别跑相关单测（见各节"测试"）。
+- 完整验收：`VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test && pnpm build`，日志 `<scratchpad>/gate-144.log`，退出码 0。测试：policy-data 67、engine 6189（1 skipped）、game 1616、web 1385、scripts 28，全部通过；英国平衡测试未超时；build 完成静态导出。
+- e2e：`cd apps/e2e && E2E_PORT=4514 npx playwright test tests/japan.spec.ts tests/japan-game.spec.ts tests/australia.spec.ts tests/australia-game.spec.ts --project=desktop --reporter=line`，日志 `<scratchpad>/e2e-144.log`，26 passed，退出码 0；跑前确认端口空闲，跑完删除 `apps/e2e/test-results`，端口已释放。
+- 快照 SHA-256 用 `shasum -a 256` 计算后写入登记表。
+
+## 3. 没做或没验证的
+
+- 施行期日政令的公布日：PDF 未印，e-Gov 没有收录该政令，登记表只写政令号与施行日。
+- 修正法本身（令和6年法律第60号原文 PDF、新旧对照条文）与法務省令整备省令（15 MB PDF）没有另存快照；条文以 e-Gov 合并后的 2027-04-01 施行版（SRC-441、SRC-556）为准。
+- 没有在浏览器里做视觉验收（问卷只加了一个选项、一个是否问题和一段提示）。
+- SOP §6.1 是图像页，靠渲染后人工阅读，没有文字层可供检索；其后一段按 s. 47E(d) 删节，内容未知。
+
+## 4. 发现与建议（范围外，未实现）
+
+- 2027-04-01 起，持企業内転勤第2号、特定技能1号、育成就労者的配偶与子女不能取得家族滞在（修正后別表第一の四 家族滞在）。日本完整版问卷的家族路径没有按主申请人资格核对这一点，可另开任务。
+- 澳大利亚问卷的 8503 问题只问"是否受限"，不问访客签证的申请日；若要从签证历史自动推断 8503，需要在签证记录里加 600、601、651 与申请日，属于新功能。
+- 归化"原则在留 10 年"是否有资格类型要求仍未公开（PD-137），育成就労的年数如何计入取决于此。
