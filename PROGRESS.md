@@ -1397,3 +1397,4 @@
 | 1590 | 任务 118 跟进（Fable）：AGENTS.md 写明仓库所属的 GitHub 账号名不属于禁止写入的个人信息、提交身份用账号名加 noreply 邮箱；Git 一节记下 2026-11-29 公开仓库重建与 PR 重新编号 | `AGENTS.md` |
 | 1573 | 任务 120 审核修正（review120-4）：每个 td／th 在文本节点序列中占位（空单元格也算）；mm2h、jpn 计数规则只略过纯数字文本节点；imi.gov.my 时钟只认英文与马来文星期名；实体只解一层（未收录实体加标记，补 euro 等），textarea／title 内的 `<` 按文字处理；新增 5 个测试 | `packages/policy-data/scripts/check-sources.mjs`、`packages/policy-data/test/check-sources.test.mjs` |
 | 1574 | 任务 120 报告补审核修正一节（review120-4）与 `docs/versioning.md` 空单元格、实体一句：新数字 407／93／286／0／146／40（972 份快照）、与上一版的差异说明、§7.3 站点数更正 | `docs/tasks/reports/120-source-check.md`、`docs/versioning.md` |
+| 1780 | 任务 148：加拿大 20 份快照重新抓取并登记（SRC-075、077、078、261、264、265、271、272、273、274、278，抓取日 2026-11-29，旧快照保留并在登记备注写"此前版本"）；新增 SRC-570（IRCC R117(9)(d)／R125(1)(d) 豁免公共政策正文，已于 2026-09-11 失效）及 `sources.ts` 地址 | `docs/SOURCES.md`、`apps/web/lib/sources.ts` |
