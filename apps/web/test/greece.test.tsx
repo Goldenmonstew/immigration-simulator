@@ -649,6 +649,10 @@ test('the policy page lists Greek routes, conditions, parameters and only Greek 
   expect(html.match(/data-policy-change=/g)).toHaveLength(7);
   expect(html).toContain('data-source="SRC-550"');
   expect(html).toContain('旧门槛投资可首次申请黄金签证');
+  // review143-1: the GV-10 entry cites Circular 1/2026 directly.
+  expect(html.match(/data-rule="GV-10">[\s\S]*?<\/ul>/)![0]).toContain(
+    'SRC-550',
+  );
   expect(render(<GreecePolicyPage />, 'en')).toContain(
     '<h1>Policy basis for Greece</h1>',
   );
@@ -1479,6 +1483,7 @@ test('investor regime: old drafts keep their meaning and an earlier-threshold fi
         qualifyingValueEur: 250000,
         closingDate: '2017-06-01',
         propertyCount: 1,
+        title: 'sole',
       },
     });
   for (const regime of ['current', 'legacy-card', 'transition'] as const)
@@ -1489,6 +1494,82 @@ test('investor regime: old drafts keep their meaning and an earlier-threshold fi
   expect(decodeGreeceDraft(investor('earlier' as Regime))).toBeUndefined();
   expect(checkOf(earlier, 'GV-10')?.status).toBe('MET');
   expect(checkOf(investor('legacy-card'), 'GV-10')?.status).toBe('NOT_MET');
+});
+
+test('review143-1: drafts saved before the new investor answers read back with those checks open', () => {
+  const golden = (goldenVisa: NonNullable<GreeceDraft['goldenVisa']>) =>
+    routeDraft({ pathways: ['GR-GOLDEN-VISA'], goldenVisa });
+  // The three earlier regimes keep their conclusions without the new answers.
+  const transition = golden({
+    stage: 'initial',
+    regime: 'transition',
+    originalConditionsStillMet: true,
+    legacyZone: 'legacy-high',
+    qualifyingValueEur: 500000,
+    depositPercent: 10,
+    depositDate: '2024-08-31',
+    closingDate: '2025-02-28',
+    replacementProperty: false,
+  });
+  expect(decodeGreeceDraft(transition)).toEqual(transition);
+  expect(checkOf(transition, 'GV-10')?.status).toBe('MET');
+  expect(
+    checkOf(
+      golden({
+        stage: 'renewal',
+        regime: 'legacy-card',
+        originalConditionsStillMet: true,
+      }),
+      'GV-10',
+    )?.status,
+  ).toBe('MET');
+  expect(
+    checkOf(golden({ stage: 'initial', regime: 'legacy-card' }), 'GV-10')
+      ?.status,
+  ).toBe('NOT_MET');
+  expect(
+    checkOf(golden({ stage: 'initial', regime: 'current' }), 'GV-10')?.status,
+  ).toBe('MET');
+  // An earlier-threshold draft without the new answers leaves those checks open.
+  const row2 = golden({
+    stage: 'initial',
+    regime: 'earlier-completed',
+    legacyZone: 'legacy-high',
+    qualifyingValueEur: 250000,
+    closingDate: '2024-04-30',
+    depositPercent: 10,
+    depositDate: '2023-07-31',
+    propertyCount: 1,
+    title: 'sole',
+    notarialEvidence: false,
+  });
+  expect(decodeDraft(gr, encodeDraft(gr, row2))).toEqual(row2);
+  expect(checkOf(row2, 'GV-10')?.status).toBe('UNKNOWN');
+  expect(checkOf(row2, 'GV-03')?.status).toBe('UNKNOWN');
+  const answered = golden({
+    ...row2.goldenVisa,
+    preliminaryContractSigned: true,
+    lapsedInvestorCard: true,
+    substituteDeedsReady: true,
+  });
+  expect(decodeDraft(gr, encodeDraft(gr, answered))).toEqual(answered);
+  expect(checkOf(answered, 'GV-10')?.status).toBe('MET');
+  // The questionnaire explains the former high-value zones from the parameter list.
+  const html = greeceSteps(answered)
+    .map(({ step }) =>
+      render(
+        GreeceSimulatePage().props.children({
+          draft: { ...answered, step },
+          errors: {},
+          update: () => {},
+        }),
+      ),
+    )
+    .join('');
+  expect(html).toContain('id="gr-goldenVisa-preliminaryContractSigned"');
+  expect(html).toContain('id="gr-goldenVisa-lapsedInvestorCard"');
+  expect(html).toContain('Δήμος Βάρης - Βούλας - Βουλιαγμένης');
+  expect(html).not.toContain('{legacyHighZones}');
 });
 
 test('case-by-case pending details are not presented as details awaiting a government decision', () => {

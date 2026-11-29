@@ -1,5 +1,6 @@
 'use client';
 
+import { greeceFull2026_11 } from '@uk-immigration/policy-data';
 import { Field } from '../../simulate/field';
 import type { TranslationKey } from '../../../i18n';
 import { useTranslation } from '../../../i18n/locale';
@@ -69,10 +70,15 @@ function Question({
   ].find((date) => typeof date === 'string' && date);
   const hint =
     field.hint &&
-    t(`gr.hint.${field.hint}`).replace(
-      '{from}',
-      (from as string | undefined) ?? t('gr.form.residenceStartMissing'),
-    );
+    t(`gr.hint.${field.hint}`)
+      .replace(
+        '{from}',
+        (from as string | undefined) ?? t('gr.form.residenceStartMissing'),
+      )
+      .replace(
+        '{legacyHighZones}',
+        greeceFull2026_11.values.gvLegacyHighZones.value,
+      );
   const error = errors[id];
   const marked = label + (field.required ? ' *' : '');
   const optionLabel = (option: string) =>

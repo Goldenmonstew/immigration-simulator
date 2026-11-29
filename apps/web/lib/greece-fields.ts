@@ -542,9 +542,12 @@ export const goldenVisaSections: Partial<Record<GreeceSection, GreeceField[]>> =
         labels: { listed: 'listed-building' },
       }),
       bool('originalConditionsStillMet'),
-      choice('legacyZone', ['legacy-high', 'legacy-other']),
+      choice('legacyZone', ['legacy-high', 'legacy-other'], {
+        hint: 'legacyZone',
+      }),
       num('depositPercent'),
       date('depositDate'),
+      bool('preliminaryContractSigned', { hint: 'preliminaryContractSigned' }),
       date('closingDate', { hint: 'closingDate' }),
       bool('replacementProperty'),
     ],
@@ -599,6 +602,8 @@ export const goldenVisaSections: Partial<Record<GreeceSection, GreeceField[]>> =
         'other',
       ]),
       bool('notarialEvidence'),
+      bool('lapsedInvestorCard', { hint: 'lapsedInvestorCard' }),
+      bool('substituteDeedsReady', { hint: 'substituteDeedsReady' }),
       {
         ...base('registeredTransferEvidence'),
         type: 'boolean',
