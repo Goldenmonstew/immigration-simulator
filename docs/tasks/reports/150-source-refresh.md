@@ -1,0 +1,112 @@
+# 任务 150：其余官方来源变化、失效地址与快照刷新
+
+实现者：Claude Opus 5.5（子 agent）。分支 `fable/150-source-refresh`。开工前与完成前各合入一次 `origin/main`。
+
+工作清单取自开工时的完整核对（`node packages/policy-data/scripts/check-sources.mjs --markup-details`，输出 `<scratchpad>/check-sources-150-before.log`）：91 条 `changed`、145 条地址失效、0 条 `register mismatch`。去掉加拿大（SRC-26x／27x、SRC-075／077／078，由任务 148 处理）与新西兰全部来源（SRC-233、234、247 及 Operational Manual 137 条，由任务 149 处理）之后，本任务处理的是下文各项。新来源编号用 SRC-600、SRC-601；没有新增 PD。
+
+## 1. 做了什么（按 commit）
+
+| PROGRESS | commit | 内容 |
+|---|---|---|
+| 1820 | `Feat: 澳大利亚境内递交配偶签证的 onshore application charge（任务 150）` | 见 §1.1 |
+| 1821 | `Docs: 刷新页面外壳变化的来源快照（任务 150）` | 见 §1.3 |
+| 1822 | `Docs: 登记官方内容变化的来源新快照，SRC-109 进度栏标 dynamic（任务 150）` | 见 §1.2 |
+| 1823 | `Docs: 更新迁址来源的官方地址，Cervantes 已撤下的页面标 dynamic（任务 150）` | 见 §1.4 |
+| — | `Merge: 合入 main` | 合入 main（SRC-550 至 SRC-590 等新行），冲突只在 `docs/SOURCES.md` 与 `apps/web/lib/sources.ts` 的追加位置，两边都保留 |
+| 1824 | `Docs: 任务 150 报告` | 本报告 |
+
+快照登记的通用做法：新快照按脚本同样的请求头抓取，存进 `policy-sources/`；`docs/SOURCES.md` 该行换成新文件名与 SHA-256、更新抓取日（只换了部分快照的行写"部分快照 2026-11-29"），备注里写"任务 150（2026-11-29）刷新快照，此前版本：<旧文件名>"及变化内容与不影响规则的理由；旧快照不删。
+
+### 1.1 澳大利亚 F2026L01607、F2026L01609（官方内容确有变化，影响费用）
+
+- **原文**：SRC-600 Migration Amendment (Onshore Application Charge and Other Measures) Regulations 2026（F2026L01607）及 Explanatory Statement；SRC-601 Migration Amendment (Ballots for Second and Third Working Holiday Maker Applications and Other Measures) Regulations 2026（F2026L01609）及 Explanatory Statement。均取自 legislation.gov.au 的 as made 版（2026-11-27 登记，s 2：2026-11-28 生效）。
+- **F2026L01607 的变化**：Sch 1 item 1 在 reg 1.03 加 onshore application charge 定义；items 2–6 把它列为第一期 VAC 的组成部分；item 7 新增 reg 2.12C(10)–(11)：递交时申请人（合并申请时申请人或主申请人）在澳境内、签证类别在表中、第一期含所列分项的，每位申请人另付 $1,500。表 item 4 为 Partner (Residence) (Class BS)，所列分项是 Sch 1 item 1124B(2)(a)(iii)、(v)、(vii)、(ix)、(xi)、(xiii)、(xv)、(xvii)，即全部非太平洋地区护照费率（对照 SRC-200 Compilation 292 卷 1 item 1124B(2)(a) 逐项核对）；太平洋地区护照费率不在表中。Explanatory Statement（Attachment B，Item [7]）写明合并申请的副申请人同样缴付、太平洋地区护照申请人豁免。Part 3 item 18（Sch 13 cl 16901）：适用于 2026-11-28 及以后递交的申请。
+- **影响**：本引擎的 AU-PARTNER 境内合并申请（820/801，费用在 item 1124B）受影响。其余表项（Class BT、BU、BP、DG、TK、UU、TU 的 500／590、VC 的 485）和 Part 2 item 17（Refugee and Humanitarian 基本费 $570 → $580）都不是本引擎计算费用的路径；境外 309/100、186、189、190、191、858、居民返程签证与入籍不在表中。
+- **改动**：
+  - 参数 `auCharges.onshoreApplication`（`australia-2026-11.ts`）：`{ amount: 1500, from: '2026-11-28' }`，定位 SRC-600 Sch 1 item 7（reg 2.12C(10) 表 item 4、2.12C(11)）、s 2、Sch 1 item 18（Sch 13 cl 16901）。
+  - 引擎 `australia-fees.ts`：配偶路径在递交日（有合并递交日用递交日，否则用模拟日）不早于生效日、不是境外递交时，主申请人非太平洋地区护照的，第一期加 1,500 ×（1 + 成年副申 + 未成年副申）；太平洋地区护照为 0；递交地点未答时总额待定。说明文字写出这笔费用，检查项的来源加上 SRC-600。
+  - 政策页（`australia-policy.ts`）"政策变化"加一条 2026-11-28 的记录，中英文案在 `australia-module.ts`（文案不含金额，金额来自参数）；`apps/web/lib/sources.ts` 补 SRC-600、SRC-601 链接；SRC-200 备注注明 Compilation 292 不含这两部修订。
+  - 问卷字段没有增改（已有递交地点与太平洋地区护照两题），旧草稿与分享链接的读法不变；澳大利亚游戏只有 191 香港类别一名角色，不受影响。
+- **F2026L01609**：第二、三次 417／462 签证对部长指定人群改为抽签，第二次签证的指定工作 3 个月改 4 个月，废止 COVID-19 条款，2026-11-28 至 2027-02-28 符合旧要件的可按旧规定。本引擎不建模 417／462，也不把它们当作其他路径的前置签证，规则不受影响；只登记来源。
+- **测试**：`packages/engine/test/australia-common.test.ts` › `AUD budget at the research date` › `onshore partner lodgement from 2026-11-28 adds the onshore application charge per applicant`：11-27 递交为 AUD 20,505；11-28 境内递交为 AUD 25,005（含 onshore application charge AUD 4,500）；太平洋地区护照 AUD 16,810；境外 AUD 20,505；递交地点未答为待定；现持 300 签证类别无副申为 AUD 3,455。改代码前该测试失败，改后通过。
+
+### 1.2 其余官方内容确有变化的来源（都不影响规则）
+
+| SRC | 原文与变化 | 是否影响规则（依据） |
+|---|---|---|
+| SRC-054 | Home Office《Adequate maintenance and accommodation》v13.0（2025-11-11）→ v14.0（2026-11-19），旧附件地址跳到新附件，登记 URL 改为新附件，新快照按版本日命名 `2026-11-19-appendix-fm-adequate-maintenance-and-accommodation-v14.pdf`。逐词比对：适用范围扩到 Appendix Adoption、Appendix Child Relative (Sponsors with Protection)、Appendix Armed Forces（新增 AD、CRP 段落列举）；"minimum income threshold"改"requirement"；福利费率链接改指 2026 to 2027 Benefit and pension rates；删去指向 Part 8 指引的一句；页码后移一页（备注里的定位已改）。金额（£111.30 算例等）、期限与计算方法未变 | 不影响：规则与参数未引用，只在 `sources.ts` 列出（链接已改为新附件） |
+| SRC-340 | BOE Estatuto de los Trabajadores 更新到 2026-11-25：RDL 42/2026（BOE-A-2026-24700）改 art. 34.8 措辞、art. 37（丧假延长、新增 h)、i) 项）、art. 48 | 不影响：逐条定位差异只在 arts. 34、37、48；参数引用的 ET arts. 6–7 未变，RD 126/2026（SMI）快照字节未变 |
+| SRC-368 | mitos Β.5 页元数据新增"Τελευταία νομοθετική αλλαγή 27/03/2026"，"Τελευταία ενημέρωση"变为 12/11/2026；页面所列法律依据（ν. 5038/2023 άρθ. 100、ν. 5100/2024 άρθ. 64、ΚΥΑ 214926/2025 ΦΕΚ Β' 6014、通函 9/2024）、条件、费用与文件未变 | 不影响：`greece-2026-11.ts` 引用的要件未变。27/03/2026 指哪部法规没能确定：逐期查了 ΦΕΚ Α' 45–55（2026-03-20 至 04-03）与 Β' 1640–1789（03-24 至 03-31），没有修改 ν. 5038/2023 άρθ. 100 的条文（见 §3） |
+| SRC-455 | 入管厅在线申请 FAQ 新增 Q11–Q13（姓名填写、支付方式不能更改、结算手续费的适格请求书）及收据一节 | 不影响：手续费金额与支付方式说明未变 |
+| SRC-397 | DETE permit 最新公告新增 2026-11-27 一条：2026-12-01 至 2027-01-31 可凭刚过期的 IRP 卡出入境 | 不影响：只在 `sources.ts` 列出 |
+| SRC-010 | GOV.UK Content API 文档首页与 reference 的介绍和目录重写，锚点 `#what-you-can-39-t-do-with-this-api` 改为 `#what-you-cannot-do-with-this-api`（备注已改） | 不影响：参考来源；`#rate-limiting` 仍写每客户端 10 请求/秒 |
+| SRC-109 | BAMF Einbürgerung 页的考试评分进度"Tests bis Prüfungsdatum"每周变（11-22 快照 10.09.2026，11-29 为 18.09.2026） | 不影响：规则与参数未引用这一句（5 年要件另以 SRC-101 StAG § 10 为据）。按 `docs/versioning.md` §2 把这一个快照标 `dynamic`，写明理由；没有找到不含进度栏的官方页面 |
+| SRC-125 | 本轮报 `markup-only`（任务 120 已加站点编码，两个快照按 windows-1252 解码后文字一致） | 不需处理 |
+
+### 1.3 一次性的页面外壳变化（刷新快照，正文未变）
+
+逐个看过文本节点差异，只有站点外壳变化：
+
+- uscode.house.gov 28 个条文页（SRC-079 6 个，SRC-290、294、299、302 各 3 个，SRC-315 2 个，SRC-291、295、296、301、303、309、311、314 各 1 个）：新增 Chapter／Subchapter／Part 面包屑；版本行由 Public Law 119-142（2026-11-10）变为 119-149（2026-11-23），条文、注释与修订记录文字没有差异。SRC-079 标题与备注的版本号已改。
+- jpn.gov.my 5 个（SRC-512、513、514 ×2、515）：页脚新增 ISO/IEC 27001:2022 证书一行。
+- mjusticia.gob.es 3 个（SRC-323）：改版（标题、导航、语言栏、社交链接、cookie 横幅、列表编号）；国籍申请费 104,05 € 与要件、文件清单文字未变。
+- inclusion.gob.es 3 个（SRC-328 Hoja 63、SRC-345 Hoja 51／52）：导航新增"Normativa e instrucciones"等子菜单。
+- bverwg.de 2 个（SRC-435）：导航"Präsidentin/Präsident"改"Präsident"。
+- legislation.gov.uk s 3C（SRC-055）：页脚去掉"New site design"。
+- bmas.de（SRC-426）：日期抬头月份显示为英文"July"。
+- BOE Ley 31/2022（SRC-326）：几处"artículo N del"移进相邻链接，文字未变。
+
+### 1.4 地址失效或迁移
+
+| SRC | 处理 |
+|---|---|
+| SRC-293、310、313（USCIS 4 个 PDF） | 按 USCIS Policy Memoranda（含第 2 页）与 Policy Manual Updates 页上的链接找到新地址：PM-602-0188 → `policy-alerts/08.15.2025-Restoring_a_Good_Moral_Character_Evaluation_Standard_for_Aliens_Applying_for_Naturalization-Policy_Memorandum_FINAL.pdf`；PM-602-0201 → `policy-alerts/PM-602-201-GMCPublicBenefits-20261104.pdf`；PM-602-0199 → `memos/PM-602-0199-AdjustmentOfStatusAndDiscretion-20260521.pdf`；2026-08-18 Public Charge → `policy-manual-updates/20260818-PublicChargeFinalRule.pdf`。四个文件与原快照逐字节相同，只改登记 URL（`SOURCES.md`、`sources.ts`、`united-states-2026-11.ts` 里的链接） |
+| SRC-323、343（mjusticia 2 个 PDF） | 按改版后 Residencia 页的链接，新地址为 `/documents/d/asset-library-280926/nota-entrada-en-vigor-ley-8-2021` 与 `…/instruccion-dgsjfp-notarias-declaraciones-nacionalidad-residencia`，文件与原快照逐字节相同，只改登记 URL |
+| SRC-335、336（Instituto Cervantes） | CCSE 指南 PDF、报名条款页、价格页与 DELE 2026 价目 PDF 都跳到 cervantes.org 的维护期总页"Información para las convocatorias DELE y CCSE 2027"。新总页与 `cervantes.org/es/examenes/ccse` 只有 2027 年各期考试与报名日期，没有考试结构、价格与重考条款；所链《manual de preparación CCSE 2026》是学习材料，不重述题数与及格线。官方已撤下，保留 2026-11-23 的快照，这四个快照标 `dynamic`（理由写明）。没有找到 2027 年度的官方指南或价目，参数维持原值（25 题、15 题及格、6 个月免费重考、DELE 2026 年西班牙价 138 欧元、`nationalityExamPriceYear` 2026）。SRC-335a 布鲁塞尔中心页（字节未变）仍写 CCSE 报名费 85 欧元，`nationalityCcseFee` 增列该页定位 |
+
+### 1.5 偶发的条目
+
+- SRC-339（cgpj）：本轮 `markup-only`，偶发。
+- SRC-502 联邦宪法页：重试 4 次有 1 次报 `changed`，差异只是页脚分隔符"||"与"|"交替出现（服务器两种输出），属偶发外壳差异，没有改登记（见 §4）。加密 JSON 快照任务 120 已标 dynamic。
+- SRC-266：加拿大来源，由任务 148 处理。
+- SRC-109 niederlassen 页：脚本请求偶有 ECONNRESET，随后 curl 与 node 重试均 200，偶发。
+
+### 1.6 没动的
+
+- SRC-420、SRC-421（make-it-in-germany）：快照是人机验证页，协调员在浏览器里也取不到，保持 dynamic 原状。
+- 加拿大与新西兰的全部来源：由任务 148／149 处理。
+
+## 2. 怎么验证的
+
+- 开工前完整核对：`check-sources-150-before.log`，Summary `423 unchanged / 91 changed / 289 markup-only / 0 register mismatch / 145 fetch failed（145 retired）/ 40 dynamic`，退出码 1。
+- 每批登记后用同样的比较函数对涉及的 SRC 单独联网比较，结果都是 `unchanged`、`markup-only` 或 `dynamic`。
+- 完成前合入 main 后完整核对（`<scratchpad>/check-sources-150.log`）：Summary `624 unchanged / 36 changed / 308 markup-only / 1 register mismatch / 1 fetch failed（0 retired）/ 44 dynamic`，退出码 1。
+  - 36 条 `changed` 全是本任务不处理的来源：加拿大 34 条（SRC-075、077、078、261、264、265、266、271–276、278，任务 148）与新西兰 2 条（SRC-233、234，任务 149）。本任务涉及的来源没有 `changed`。
+  - 地址失效 0 条（开工时 145 条：新西兰 137 条已由任务 149 处理，其余 8 条由本任务处理）。
+  - 1 条 `register mismatch` 是 main 上任务 146 新登记的 SRC-567（`2021-12-06-ie-isd-covid-faq-dec-2021.pdf`）：登记写成"（sha256 `…`，官方地址现返回 404…）"，解析要求括号里只有哈希，于是报"sha256 缺失或格式错误"。不属本任务，没有改（见 §4）。
+  - 1 条抓取失败是 main 上的 SRC-541（inclusion.gob.es PDF，TLS 证书链），不属本任务。
+- 门禁（合入 main 之后）：`VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test && pnpm build` 退出码 0（`<scratchpad>/gate-150.log`）；各包测试 3、67、6484（另 1 项跳过）、1632、1627 项全部通过，英国平衡测试没有超时。
+
+## 3. 没做或没验证的
+
+- SRC-368 的"最近一次立法变动 27/03/2026"没能确定对应哪部法规（查过的 ΦΕΚ 范围见 §1.2），只确认页面所列依据与要件未变。
+- Instituto Cervantes 2027 年度的 CCSE 指南与 DELE／CCSE 价目：命令行在官方站点上找不到（新站维护中，`https://tienda.cervantes.org/` 是脚本渲染的商店页）。请协调员在浏览器里看 <https://cervantes.org/es/examenes/dele>、<https://cervantes.org/es/examenes/ccse>、<https://tienda.cervantes.org/>。
+- SRC-420、SRC-421：<https://www.make-it-in-germany.com/en/visa-recognition/visa-types/eu-blue-card>、<https://www.make-it-in-germany.com/de/ankommen-bleiben/dauerhaft-in-deutschland/niederlassungserlaubnis> 是人机验证页，按协调员说明没有处理。
+- `markup-only` 的 289 条只抽查了本任务涉及的站点，没有逐站审查。
+- 没有跑 e2e（只有澳大利亚配偶费用的说明与政策页一条记录有变化，单元测试覆盖；协调员可按需跑澳大利亚两份 e2e）。
+
+## 4. 发现与建议（范围外，不实现）
+
+1. `australiaFull2026_11.asOf` 仍是 2026-11-23：2026-11-28 及以后的递交日在费用检查里按"预测"输出 `UNKNOWN`（金额已含 onshore application charge）。如果要把 11-28 之后视为已核实的现行费率，需要统一更新这个日期并复核其余澳大利亚规则。
+2. SRC-426 bmas.de 的月份语言如果下周又变回德文"Juli"，会再报 `changed`；连续翻动就按 `docs/versioning.md` §2 标 dynamic。
+3. SRC-502 联邦宪法页的页脚分隔符随请求交替，大约四分之一的运行会报红；如果每周核对里反复出现，可以把这一个快照标 dynamic。
+4. Cervantes 新站上线后应重新登记 CCSE 指南与 2027 年价目；届时如果价格变化，参数要带生效日（考试日）更新，并考虑在 2027 年的模拟日上把 DELE 价格标为待定。
+5. SRC-567（任务 146 新登记）的快照单元格写法让核对脚本报 `register mismatch`：把"官方地址现返回 404…"这段说明从 `（sha256 `…`）` 的括号里移到备注或状态列即可。SRC-541 的 inclusion.gob.es PDF 本机 TLS 校验失败（UNABLE_TO_VERIFY_LEAF_SIGNATURE），同站 HTML 页正常。
+6. 新西兰 regulation.govt.nz 的 SRC-233、234 与 ird.govt.nz 的 SRC-247 本轮仍报 `changed`，属任务 149 的范围。
+
+## 5. 新下载的快照（55 个，都在 `policy-sources/`，由协调员推送到私有快照库）
+
+- `2026-11-29-us-usc-<条号>.html` 28 个（文件名与旧快照相同，只换日期前缀）。
+- `2026-11-29-au-f2026l01607-onshore-application-charge.html`、`2026-11-29-au-f2026l01607-explanatory-statement.html`、`2026-11-29-au-f2026l01609-whm-ballots.html`、`2026-11-29-au-f2026l01609-explanatory-statement.html`。
+- `2026-11-19-appendix-fm-adequate-maintenance-and-accommodation-v14.pdf`。
+- `2026-11-29-` 前缀的其余 22 个：`de-bmas-regelbedarf.html`、`de-bverwg-1c12-10.html`、`de-bverwg-1c21-09.html`、`es-estatuto-trabajadores.html`、`es-hoja51.html`、`es-hoja52.html`、`es-hoja63.html`、`es-justicia-nacionalidad.html`、`es-justicia-residencia.html`、`es-justicia-tasa-aviso.html`、`es-ley31-2022.html`、`govuk-content-api-docs.html`、`govuk-content-api-reference.html`、`gr-mitos-b5-change-of-use.html`、`ie-permit-latest.html`、`immigration-act-1971-section-3c.html`、`jp-isa-online-fees.html`、`my-jpn-art15-1-en.html`、`my-jpn-art15-2-en.html`、`my-jpn-art15a-ms.html`、`my-jpn-art19-en.html`、`my-jpn-faq-citizenship-en.html`。
