@@ -1,12 +1,12 @@
-import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test, vi } from 'vitest';
 import AboutPage, { metadata } from '../app/uk/about/page';
 import { GET as offlinePages } from '../app/offline-pages.json/route';
-import {
-  CACHE_VERSION_PLACEHOLDER,
-  stampServiceWorker,
-} from '../scripts/stamp-sw';
 import Home from '../app/uk/page';
 import PolicyPage from '../app/uk/policy/page';
 import { ResultView } from './uk-result-views';
@@ -150,14 +150,29 @@ test('the service worker precaches about and names its cache after the build', a
   expect(await offlinePages().json()).toContain('/uk/about');
   expect(source).toContain("fetch(at('/offline-pages.json')");
   expect(source).toContain(
-    `const CACHE_NAME = \`\${CACHE_PREFIX}${CACHE_VERSION_PLACEHOLDER}\`;`,
+    'const CACHE_NAME = `${CACHE_PREFIX}__CACHE_VERSION__`;',
   );
-  expect(stampServiceWorker(source, 'abc1234def5678')).toContain(
-    'const CACHE_NAME = `${CACHE_PREFIX}abc1234`;',
+  // The build runs the same script on out/sw.js and fails as it does here.
+  const stamp = (text: string, BUILD_SHA: string) => {
+    const file = join(mkdtempSync(join(tmpdir(), 'sw-')), 'sw.js');
+    writeFileSync(file, text);
+    execFileSync(
+      process.execPath,
+      [
+        fileURLToPath(new URL('../scripts/stamp-sw.mjs', import.meta.url)),
+        file,
+      ],
+      { env: { ...process.env, BUILD_SHA }, stdio: 'pipe' },
+    );
+    return readFileSync(file, 'utf8');
+  };
+  const released = stamp(source, 'abc1234def5678');
+  expect(released).toContain('const CACHE_NAME = `${CACHE_PREFIX}abc1234`;');
+  expect(released).not.toContain('__CACHE_VERSION__');
+  expect(stamp(source, '')).toContain(
+    'const CACHE_NAME = `${CACHE_PREFIX}dev`;',
   );
-  const local = stampServiceWorker(source);
-  expect(local).toContain('const CACHE_NAME = `${CACHE_PREFIX}dev`;');
-  expect(local).not.toContain(CACHE_VERSION_PLACEHOLDER);
+  expect(() => stamp(released, 'fedcba9')).toThrow();
 });
 
 test('the privacy note says which copy of the site counts visits', () => {

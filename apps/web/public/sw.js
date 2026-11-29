@@ -1,7 +1,7 @@
 /* global self, caches, fetch, URL, Response */
 
 const CACHE_PREFIX = 'uk-immigration-pwa-';
-// The build replaces the placeholder with the commit (scripts/stamp-sw.ts),
+// The build replaces the placeholder with the commit (scripts/stamp-sw.mjs),
 // so each release opens a new cache and activate drops the older ones.
 const CACHE_NAME = `${CACHE_PREFIX}__CACHE_VERSION__`;
 // The site may live under a base path (GitHub Pages): take it from the scope.
