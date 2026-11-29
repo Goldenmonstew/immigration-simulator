@@ -1381,3 +1381,4 @@
 | 1533 | 任务 115 合入 main 后补爱尔兰游戏季度小结的已过期显示测试（两国共用的 `VisaStatus.expired` 合并核对） | `apps/web/test/ireland-game.test.tsx` |
 | 1534 | 任务 115 报告补合入 main（爱尔兰游戏） | `docs/tasks/reports/115-my-game.md` |
 | 1640 | 任务 141 葡萄牙改革文件：登记 SRC-545（Lei 47/2026 无国籍认定程序）、SRC-546（DL 85-B/2025 过期许可与续期缴费凭证），SRC-123 备注补 Lei 61/2025 修订的 art. 101(4) 定位；待定细节 PD-440～442 | `docs/SOURCES.md`、`docs/pending-details.md`、`PROGRESS.md` |
+| 1641 | 任务 141 葡萄牙参数：`statelessProcedureFrom`（Lei 47/2026 施行日 2026-09-01，SRC-545）、`expiredPermitRenewal`（DL 85-B/2025 过期许可区间、2025-10-15 与缴费凭证 180 天，SRC-546）、`familyRenewalIntegrationFrom`（Lei 61/2025 施行日 2025-10-23，SRC-123）；art. 78(7) 回执 60 天按原文不变 | `packages/policy-data/src/parameters/portugal-2026-11.ts`、`PROGRESS.md` |
