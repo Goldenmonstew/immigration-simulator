@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { evaluateGermany } from '../src';
 import { needed } from '../src/germany';
+import { addYears } from '../src/dates';
 import type { DePathwayId, DeRequest } from '../src';
 
 // A skilled worker permit from 2022-03-15, renewed on time, 60 months of
@@ -926,12 +927,18 @@ describe('Daueraufenthalt-EU (§§ 9a, 9b)', () => {
   // Art. 2 Nr. 3, Art. 13 Abs. 2): a protection holder found in another
   // member state without a right of residence breaks the count.
   describe('found in another member state without a right of residence (§ 9b Abs. 1 Satz 5)', () => {
-    const protection = [{ kind: 'protection' as const, from: '2021-05-01' }];
-    const found = (departed: string, returned: string, flag = true) => ({
-      departed,
-      returned,
-      ...(flag && { foundWithoutRightElsewhere: true }),
-    });
+    const protection = [
+      {
+        kind: 'protection' as const,
+        from: '2021-05-01',
+        internationalProtection: true,
+      },
+    ];
+    const found = (
+      departed: string,
+      returned: string,
+      flag: boolean | undefined = true,
+    ) => ({ departed, returned, foundWithoutRightElsewhere: flag });
 
     test('from 2026-06-12 the count starts again on return', () => {
       const p = pathway(
@@ -993,6 +1000,86 @@ describe('Daueraufenthalt-EU (§§ 9a, 9b)', () => {
       ).toBe('MET');
     });
 
+    // review140-1 #3: the departure itself breaks the count.
+    test('a same-day or overnight trip with a finding also breaks the count', () => {
+      for (const returned of ['2026-07-01', '2026-07-02']) {
+        const p = pathway(
+          { permits: protection, trips: [found('2026-07-01', returned)] },
+          'DE-EU-LONG-TERM',
+        );
+        expect(p.status, returned).toBe('FUTURE');
+        expect(p.earliestDate, returned).toBe(addYears(returned, 5));
+      }
+    });
+
+    // review140-1 #4: § 2 Abs. 13 — refugee or subsidiary protection, not
+    // asylum under Art. 16a GG alone.
+    test('asylum under Art. 16a GG alone does not count; an unknown basis is uncertain', () => {
+      const trips = [found('2026-07-01', '2026-07-20')];
+      const basis = (internationalProtection?: boolean) =>
+        pathway(
+          {
+            permits: [
+              {
+                kind: 'protection',
+                from: '2021-05-01',
+                internationalProtection,
+              },
+            ],
+            trips,
+          },
+          'DE-EU-LONG-TERM',
+        );
+      expect(basis(false).status).toBe('MET');
+      expect(basis(true).earliestDate).toBe('2031-07-20');
+      const open = basis(undefined);
+      expect(open.status).toBe('UNKNOWN');
+      expect(open.pendingDetails).toContain('PD-157');
+      expect(open.summary).toContain('2031-07-20');
+    });
+
+    // review140-1 #5: no answer is not a "no".
+    test('an unanswered trip is uncertain where it changes the result; an explicit no keeps the count', () => {
+      const unanswered = pathway(
+        {
+          permits: protection,
+          trips: [{ departed: '2026-07-01', returned: '2026-07-20' }],
+        },
+        'DE-EU-LONG-TERM',
+      );
+      expect(unanswered.status).toBe('UNKNOWN');
+      expect(unanswered.pendingDetails).toContain('PD-157');
+      expect(
+        pathway(
+          {
+            permits: protection,
+            trips: [found('2026-07-01', '2026-07-20', false)],
+          },
+          'DE-EU-LONG-TERM',
+        ).status,
+      ).toBe('MET');
+      // No protection: the question does not matter.
+      expect(
+        pathway(
+          {
+            permits: [{ kind: 'skilled', from: '2021-05-01' }],
+            trips: [{ departed: '2026-07-01', returned: '2026-07-20' }],
+          },
+          'DE-EU-LONG-TERM',
+        ).pendingDetails,
+      ).not.toContain('PD-157');
+    });
+
+    // review140-1 #6: the time check explains a confirmed break.
+    test('the time check names the trip that broke the count', () => {
+      const p = pathway(
+        { permits: protection, trips: [found('2026-07-01', '2026-07-20')] },
+        'DE-EU-LONG-TERM',
+      );
+      expect(p.checks[0].text).toContain('§ 9b Abs. 1 Satz 5');
+      expect(p.checks[0].text).toContain('2026-07-01');
+    });
+
     test('a trip before 2026-06-12 is uncertain (no transitional rule, PD-157)', () => {
       const p = pathway(
         { permits: protection, trips: [found('2026-03-01', '2026-03-20')] },
@@ -1005,7 +1092,13 @@ describe('Daueraufenthalt-EU (§§ 9a, 9b)', () => {
       const later = pathway(
         {
           simulationDate: '2026-01-01',
-          permits: [{ kind: 'protection', from: '2021-08-01' }],
+          permits: [
+            {
+              kind: 'protection',
+              from: '2021-08-01',
+              internationalProtection: true,
+            },
+          ],
           trips: [found('2025-10-01', '2025-10-10')],
         },
         'DE-EU-LONG-TERM',

@@ -332,6 +332,9 @@ function timeCheck(
       : description;
   if (route === 'R08' && !changed && old?.checks[1])
     rule.explanation += ' ' + old.checks[1].text;
+  // Both readings of a trip under § 9b Abs. 1 Satz 5 (PD-157).
+  if (route === 'R06' && !changed && old?.pendingDetails?.includes('PD-157'))
+    rule.explanation += ' ' + old.summary;
   if (first === undefined)
     rule.pendingDetails = [
       ...new Set([
