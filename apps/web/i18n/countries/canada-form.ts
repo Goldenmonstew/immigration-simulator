@@ -81,6 +81,8 @@ export const caFormZh = {
   'ca.field.prDays': '居住义务的计入与排除期间',
   'ca.field.citizenshipDays': '入籍居住的计入与排除期间',
   'ca.field.credits': '在境外但依法可计入的期间',
+  'ca.field.prCredits':
+    '在境外但依法可计入的期间（以子女身份陪同父母的，按 IRPR s.61(6) 只计未达规定年龄且不是配偶或同居伴侣的期间）',
   'ca.field.exclusions': '依法不计入的期间',
   'ca.field.adjustmentEvidence': '证据状态',
   'ca.field.enforcement': '居住义务执法认定',
@@ -897,6 +899,8 @@ export const caFormEn: Record<keyof typeof caFormZh, string> = {
   'ca.field.citizenshipDays':
     'Periods credited or excluded for citizenship presence',
   'ca.field.credits': 'Periods abroad that count by law',
+  'ca.field.prCredits':
+    'Periods abroad that count by law (as a child accompanying a parent, only while under the IRPR s.61(6) age limit and not a spouse or common-law partner)',
   'ca.field.exclusions': 'Periods that do not count by law',
   'ca.field.adjustmentEvidence': 'Evidence status',
   'ca.field.enforcement': 'Residency enforcement decision',

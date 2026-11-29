@@ -144,20 +144,24 @@ const has = (draft: CanadaDraftShape, ...goals: CaFullPathwayId[]) =>
   goals.some((goal) => draft.goals.includes(goal));
 
 // Citizenship and the residency obligation share the travel record.
-const adjustments = (name: string) =>
+const adjustments = (name: string, credits: Label = 'credits') =>
   group(name, [
-    list('credits', [
-      required(date('from')),
-      required(date('to')),
-      required(
-        choice(
-          'evidence',
-          'adjustment',
-          ['accepted', 'pending'],
-          'adjustmentEvidence',
+    list(
+      'credits',
+      [
+        required(date('from')),
+        required(date('to')),
+        required(
+          choice(
+            'evidence',
+            'adjustment',
+            ['accepted', 'pending'],
+            'adjustmentEvidence',
+          ),
         ),
-      ),
-    ]),
+      ],
+      credits,
+    ),
     list('exclusions', [
       required(date('from')),
       required(date('to')),
@@ -493,7 +497,7 @@ export const canadaSteps: CanadaStep[] = [
         path: ['residence'],
         when: (d) => has(d, 'CA-RESIDENCY'),
         fields: [
-          adjustments('prDays'),
+          adjustments('prDays', 'prCredits'),
           group('enforcement', [
             required(date('decisionDate')),
             bool('laterFoundCompliant'),

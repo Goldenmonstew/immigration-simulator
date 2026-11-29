@@ -301,6 +301,10 @@ export const canadaFull2026_11 = {
         },
       ],
     },
+    prAccompanyingChildAge: {
+      value: 22,
+      sources: [{ srcId: 'SRC-261', locator: 'IRPR s.61(6)' }],
+    },
     childConsentAgeLimit: {
       value: 18,
       sources: [
