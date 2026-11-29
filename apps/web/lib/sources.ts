@@ -271,6 +271,8 @@ export const sourceUrls: Record<string, string> = {
     'https://www.verwaltungsvorschriften-im-internet.de/pdf/BMI-MI3-20091026-SF-A001.pdf',
   'SRC-109':
     'https://www.bamf.de/DE/Themen/MigrationAufenthalt/ZuwandererDrittstaaten/Migrathek/Niederlassen/niederlassen-node.html',
+  'SRC-150':
+    'https://www.recht.bund.de/bgbl/1/2025/364/regelungstext.pdf?__blob=publicationFile',
   'SRC-440': 'https://laws.e-gov.go.jp/law/356M50000010054',
   'SRC-441':
     'https://laws.e-gov.go.jp/api/2/law_data/326CO0000000319_20270401_506AC0000000060?response_format=xml&law_full_text_format=xml',

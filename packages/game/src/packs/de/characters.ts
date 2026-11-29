@@ -49,6 +49,9 @@ const citizenship = (
   knowledge: { kind: 'none' },
   criminalRecord: { kind: 'none' },
   exclusionReview: 'cleared',
+  // No earlier naturalisation was withdrawn and no deception was found
+  // (SRC-101 § 35a).
+  naturalisationBar: { kind: 'none' },
 });
 
 export const bluecardProfile: CharacterProfile = {

@@ -1437,3 +1437,25 @@
 | 1676 | 任务 142 审核修正（review142-3）页面：问卷"乌克兰临时保护"选项只标许可类别，不再写欧盟长居计入口径；政策页变更记录标题标明 2026-06-22 为 SEM 2/2026 签署日；补 2021 年模拟日的本机草稿、分享链接与对比计算回读测试及文案测试 | `apps/web/i18n/countries/spain-form.ts`、`apps/web/i18n/countries/spain-module.ts`、`apps/web/test/spain-links.test.tsx`、`PROGRESS.md` |
 | 1677 | 任务 142 报告追加审核修正（review142-3）一节，前段旧口径加注 | `docs/tasks/reports/142-es-reform.md`、`PROGRESS.md` |
 | 1678 | 任务 142 合并前收尾（review142-4）：类型注释、测试名与报告里"欧盟长居一律不计"的旧表述改为现行口径，不动逻辑与断言；报告记第四轮通过 | `packages/engine/src/spain-residence.ts`、`packages/engine/test/spain-temporary-protection.test.ts`、`docs/tasks/reports/142-es-reform.md`、`PROGRESS.md` |
+| 1620 | 任务 140 德国改革来源：登记 SRC-150（BGBl. 2025 I Nr. 364 § 35a、2026 I Nr. 49 更正、BT-Drs. 21/3079），SRC-100 备注改正 Nr. 221 新增的 § 51 Abs. 1 Nr. 9 失效事由并补 § 9b Abs. 1 Satz 5，登记 PD-156、PD-157 | `docs/SOURCES.md`、`docs/pending-details.md`、`apps/web/lib/sources.ts` |
+| 1621 | 任务 140 德国参数：§ 35a Sperrfrist 年限与生效日、§ 9b Abs. 1 Satz 5 生效日 | `packages/policy-data/src/parameters/germany-2026-11.ts` |
+| 1622 | 任务 140 德国引擎：入籍四条路径新增 § 35a Sperrfrist 检查（DE-C53-bar），欧盟长期居留实现 § 9b Abs. 1 Satz 5 受国际保护者在他国被发现无居留权的中断，均附测试 | `packages/engine/src/germany-citizenship.ts`、`packages/engine/src/germany.ts`、`packages/engine/test/germany-citizenship.test.ts`、`packages/engine/test/germany.test.ts` |
+| 1623 | 任务 140 德国页面：问卷新增出境"在他国被发现无居留权"与入籍 Sperrfrist 问题，草稿与分享读写出境行的待答项，结果、政策页与对比页登记 DE-C53-bar 与 DE-C28 新来源；旧草稿、旧分享回读测试；引擎日期字段定名 eventOn | `apps/web/lib/germany-fields.ts`、`apps/web/lib/germany-draft.ts`、`apps/web/lib/germany-policy-rules.ts`、`apps/web/lib/germany-whatif.ts`、`apps/web/i18n/countries/germany-form.ts`、`apps/web/i18n/countries/germany-module.ts`、`apps/web/test/germany.test.tsx`、`packages/engine/src/germany-citizenship.ts`、`packages/engine/test/germany-citizenship.test.ts` |
+| 1624 | 任务 140 德国游戏：角色入籍回答补"无撤回或欺诈认定"，旧存档恢复时同样补上；结局链接回读一致的测试 | `packages/game/src/packs/de/characters.ts`、`packages/game/src/packs/de/rules.ts`、`packages/game/test/de-pack.test.ts`、`apps/web/test/germany-game.test.tsx` |
+| 1625 | 任务 140 报告 | `docs/tasks/reports/140-de-reform.md` |
+| 1590 | 任务 118 跟进（Fable）：AGENTS.md 写明仓库所属的 GitHub 账号名不属于禁止写入的个人信息、提交身份用账号名加 noreply 邮箱；Git 一节记下 2026-11-29 公开仓库重建与 PR 重新编号 | `AGENTS.md` |
+| 1573 | 任务 120 审核修正（review120-4）：每个 td／th 在文本节点序列中占位（空单元格也算）；mm2h、jpn 计数规则只略过纯数字文本节点；imi.gov.my 时钟只认英文与马来文星期名；实体只解一层（未收录实体加标记，补 euro 等），textarea／title 内的 `<` 按文字处理；新增 5 个测试 | `packages/policy-data/scripts/check-sources.mjs`、`packages/policy-data/test/check-sources.test.mjs` |
+| 1574 | 任务 120 报告补审核修正一节（review120-4）与 `docs/versioning.md` 空单元格、实体一句：新数字 407／93／286／0／146／40（972 份快照）、与上一版的差异说明、§7.3 站点数更正 | `docs/tasks/reports/120-source-check.md`、`docs/versioning.md` |
+| 1626 | 任务 140 审核修正（review140-1 #1）：§ 35a 分开判断模拟日是否仍在 Sperrfrist 内与申请是否期内递交；触发决定之前递交、期满仍未决的申请 UNKNOWN；决定晚于模拟日按尚未作出 | `packages/engine/src/germany-citizenship.ts`、`packages/engine/test/germany-citizenship.test.ts` |
+| 1627 | 任务 140 审核修正（review140-1 #3–#6）：§ 9b Abs. 1 Satz 5 当日往返与过夜出境也中断；国际保护按 § 2 Abs. 13 区分，许可未说明或出境未回答时按确定与不中断两种读法给出（PD-157）；时间检查写明中断的出境，完整结果带出两种日期 | `packages/engine/src/germany.ts`、`packages/engine/src/germany-full.ts`、`packages/engine/test/germany.test.ts`、`packages/engine/test/germany-full.test.ts` |
+| 1628 | 任务 140 审核修正（review140-1 #2、#4–#6、风险 2）：问卷按正式决定问 § 35a 并要求最近一次决定日期，庇护或难民许可新增是否基于难民身份；旧分享缺答在影响结果时待确认；对比页拨回日期时晚于对比日的决定按尚未作出；政策页来源与 PD | `apps/web/lib/germany-fields.ts`、`apps/web/lib/germany-whatif.ts`、`apps/web/lib/germany-policy-rules.ts`、`apps/web/i18n/countries/germany-form.ts`、`apps/web/test/germany.test.tsx` |
+| 1629 | 任务 140 审核修正（review140-1 #7）：已发出的游戏结局链接直接回读时 Sperrfrist 为待答的测试 | `apps/web/test/germany-game.test.tsx` |
+| 1630 | 任务 140 审核修正（review140-1 #2、#4）：SRC-100 补 § 2 Abs. 13，SRC-101 § 35a 要件补"作出或使用"，PD-156、PD-157 改写 | `docs/SOURCES.md`、`docs/pending-details.md` |
+| 1631 | 任务 140 报告追加审核修正（review140-1）一节 | `docs/tasks/reports/140-de-reform.md` |
+| 1632 | 任务 140 审核修正（review140-2 #1、建议 1）：返德当天按中断后的计时判断；模拟日之后的出境在时间检查里写成计划中的中断 | `packages/engine/src/germany.ts`、`packages/engine/test/germany.test.ts` |
+| 1633 | 任务 140 审核修正（review140-2 #3）：§ 35a 的 Nr. 364、Nr. 49 更正与 BT-Drs. 21/3079 各用自己的官方链接，结果页与政策页链接测试 | `packages/policy-data/src/parameters/germany-2026-11.ts`、`apps/web/test/germany.test.tsx` |
+| 1634 | 任务 140 报告追加审核修正（review140-2）一节 | `docs/tasks/reports/140-de-reform.md` |
+| 1635 | 任务 140 审核修正（review140-3）：§ 9b Abs. 1 Satz 5 离境当天（答"是"或缺答）为待确认，说明写明当天递交与离境的先后会改变结论；三种行程 × 七个日期边界 × 三种回答的表驱动测试 | `packages/engine/src/germany.ts`、`packages/engine/test/germany.test.ts` |
+| 1636 | 任务 140 报告追加审核修正（review140-3）一节（含边界表），初版实现描述标注已被替代 | `docs/tasks/reports/140-de-reform.md` |
+| 1637 | 任务 140 审核建议（review140-4）：离境当天输出 UNKNOWN 时，完整结果的 DE-C28 带出"离境之前递交"的条件日期与中断后的预测日期 | `packages/engine/src/germany-full.ts`、`packages/engine/test/germany-full.test.ts` |
+| 1638 | 任务 140 报告收尾（review140-4）：初版描述标注已被替代，追加第四轮一节 | `docs/tasks/reports/140-de-reform.md` |
