@@ -844,6 +844,10 @@ export const canadaFull2026_11 = {
         orderDocumentYears: 2,
         orderPageUpdatedEn: '2026-11-27',
         orderPageUpdatedFr: '2026-11-25',
+        // Accepted French-language secondary diplomas count as this level in
+        // every skill; the passage predates the guide's first listed update.
+        diplomaFrenchLevel: 9,
+        diplomaLevelFrom: '2025-08-14',
       },
       sources: [
         {
@@ -867,6 +871,11 @@ export const canadaFull2026_11 = {
           srcId: 'SRC-278',
           locator:
             'Québec Gazette, PSTQ arts.32.1–32.14 (PDF pp.3–5, printed pp.4959–4961), procedure amendment and exigences',
+        },
+        {
+          srcId: 'SRC-660',
+          locator:
+            'GPI 3.10 (2026-10-21) §6.5.6 Documents exigés pour la connaissance du français, pp.40–41 (diplomaFrenchLevel); Mise à jour de la section, pp.5–6: earliest entry 2025-08-14, none changes this passage (diplomaLevelFrom)',
         },
       ],
     },

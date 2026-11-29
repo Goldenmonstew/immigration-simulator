@@ -1633,3 +1633,4 @@
 | 1925 | 任务 156 报告补"代码审核修正（review156-2）"一节（徽章短写改前改后、十二国短写与完整标签对照表、真实结构单测与变异核对、验收结果） | `docs/tasks/reports/156-design-review-fixes.md` |
 | 1926 | 任务 156（Fable）：英国首页的视觉基线换成 CI 基线工作流在本分支上生成的新图（标题带国名；其余四张基线逐字节未变）。 | apps/e2e/tests/__screenshots__/site.spec.ts/home.png |
 | 2160 | 任务 158：登记 SRC-660（MIFI 程序指南 PSTQ 3.10 节，2026-10-21 版：认可的全法语中学文凭视为听说读写 Échelle 9 级）与 PD-530（2025-08-14 之前的指南版本未取得）；`sources.ts` 加地址 | `docs/SOURCES.md`、`docs/pending-details.md`、`apps/web/lib/sources.ts` |
+| 2161 | 任务 158：参数 `quebecSelection.diplomaFrenchLevel` 9、`diplomaLevelFrom` 2025-08-14（SRC-660 §6.5.6 p40–41、更新记录 p5–6） | `packages/policy-data/src/parameters/canada-2026-11.ts` |
