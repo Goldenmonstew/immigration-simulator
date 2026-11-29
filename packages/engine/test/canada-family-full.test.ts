@@ -29,6 +29,7 @@ const base: FamilyAnswers = {
   },
   genuineAndContinuingRelationship: true,
   marriageRecognizedAndEligible: true,
+  partnerPriorExamOrExceptionConfirmed: true,
   child: { priorDisclosureExamOrExceptionConfirmed: true },
   applicationClass: 'family',
   multigenerationalDependants: false,
@@ -809,4 +810,61 @@ test('task 148: R117(9)(d) wording matches in the result, question and register'
     '2019-05-31 前收件、且在该日前尚无最终决定的申请，符合时间条件',
   );
   expect(transition).not.toContain('当日已结案');
+});
+
+// Task 158 #1: IRPR s.117(9)(d) and s.125(1)(d) exclude any sponsored foreign
+// national, so a partner who was a non-accompanying, unexamined family member
+// when the sponsor applied for permanent residence is excluded too.
+test.each([
+  ['spouse', true, 'MET'],
+  ['spouse', false, 'NOT_MET'],
+  ['spouse', undefined, 'UNKNOWN'],
+  ['common-law', false, 'NOT_MET'],
+  ['child', false, 'MET'],
+] as const)(
+  'task 158: R73 %s partner prior-application answer %s → %s',
+  (relationship, answer, expected) => {
+    const check = inspect('73', {
+      relationship,
+      cohabitationSince: '2020-01-01',
+      partnerPriorExamOrExceptionConfirmed: answer,
+    });
+    expect(check.status).toBe(expected);
+  },
+);
+
+test('task 158: R73 and R74 share the R117(9)(d) wording', () => {
+  const zh = filedFamily({}).checks;
+  const en = evaluateCanadaFull({
+    simulationDate: '2026-11-23',
+    dateOfBirth: '1990-01-01',
+    locale: 'en',
+    family: { ...base, filingDate: undefined },
+    federal,
+  }).columns[0].pathways.find((p) => p.id === 'CA-FAMILY')!.checks;
+  for (const checks of [zh, en]) {
+    const r73 = checks.find((c) => c.id === 'CA-R73')!.explanation;
+    const r74 = checks.find((c) => c.id === 'CA-R74')!.explanation;
+    const shared = r74.slice(
+      r74.indexOf(checks === zh ? '按 IRPR' : 'Under IRPR'),
+    );
+    expect(shared.length).toBeGreaterThan(200);
+    expect(r73).toContain(shared);
+  }
+  const r73 = zh.find((c) => c.id === 'CA-R73')!;
+  expect(r73.explanation).toContain('不随行家庭成员且未接受检查');
+  expect(r73.explanation).toContain(
+    '2019-05-31 前收件、且在该日前尚无最终决定的申请，符合时间条件',
+  );
+  expect(r73.sources.map((s) => s.srcId)).toContain('SRC-570');
+  const form = readFileSync(
+    new URL('../../../apps/web/i18n/countries/canada-form.ts', import.meta.url),
+    'utf8',
+  );
+  expect(form).toContain(
+    '担保人从未申请过永久居民身份（例如出生即为加拿大公民）；或担保人当年申请永久居民时，该配偶或伴侣随行、已作为不随行家庭成员接受检查或当时还不是其家庭成员；或例外已确认',
+  );
+  expect(form).toContain(
+    'when the sponsor applied for permanent residence, the spouse or partner accompanied them, was examined as a non-accompanying family member or was not yet their family member',
+  );
 });

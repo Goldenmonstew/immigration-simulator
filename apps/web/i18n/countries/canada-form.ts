@@ -564,6 +564,8 @@ export const caFormZh = {
   'ca.field.deemedCommonLawAccepted': '视同同居关系已获接受',
   'ca.field.partnershipSince': '伴侣关系开始的日期',
   'ca.field.legalOrPracticalBarriersConfirmed': '无法同居或结婚的障碍已确认',
+  'ca.field.partnerPriorExamOrExceptionConfirmed':
+    '担保人从未申请过永久居民身份（例如出生即为加拿大公民）；或担保人当年申请永久居民时，该配偶或伴侣随行、已作为不随行家庭成员接受检查或当时还不是其家庭成员；或例外已确认',
   'ca.field.sponsoredChild': '被担保子女（或伴侣唯一的随行子女）',
   'ca.field.priorDisclosureExamOrExceptionConfirmed':
     '担保人从未申请过永久居民身份（例如出生即为加拿大公民）；或担保人当年申请永久居民时，该子女随行、已作为不随行家庭成员接受检查或当时还不是其家庭成员；或例外已确认',
@@ -1469,6 +1471,8 @@ export const caFormEn: Record<keyof typeof caFormZh, string> = {
   'ca.field.partnershipSince': 'Partnership since',
   'ca.field.legalOrPracticalBarriersConfirmed':
     'Barriers to living together or marrying confirmed',
+  'ca.field.partnerPriorExamOrExceptionConfirmed':
+    'The sponsor never applied for permanent residence (for example, a Canadian citizen by birth); or, when the sponsor applied for permanent residence, the spouse or partner accompanied them, was examined as a non-accompanying family member or was not yet their family member; or an exception is confirmed',
   'ca.field.sponsoredChild':
     "Sponsored child (or the partner's only accompanying child)",
   'ca.field.priorDisclosureExamOrExceptionConfirmed':

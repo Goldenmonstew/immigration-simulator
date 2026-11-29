@@ -666,6 +666,61 @@ test('Québec professional-order French documents round-trip and older drafts re
   expect(html).not.toMatch(/<input[^>]*id="ca-whatif-qc-french"/);
 });
 
+// Task 158 #1 (IRPR ss.117(9)(d), 125(1)(d)): a spouse or partner is asked
+// the same prior-application question as a child. Drafts and share links
+// saved before it reopen with the question unanswered, so CA-R73 awaits it;
+// for a sponsored child the question is hidden, not assessed and not shared.
+test('family partner prior-application question round-trips; older drafts await it; hidden for a child', () => {
+  const family = {
+    relationship: 'spouse',
+    quebec: false,
+    genuineAndContinuingRelationship: true,
+    marriageRecognizedAndEligible: true,
+    partnerPriorExamOrExceptionConfirmed: false,
+  } as const;
+  const draft: CanadaDraft = {
+    ...ca.createDraft(),
+    step: 0,
+    simulationDate: '2026-11-24',
+    goals: ['CA-FAMILY'],
+    answers: { dateOfBirth: '1990-01-01', family },
+  };
+  const r73 = (d: CanadaDraft) =>
+    pathway(d, 'CA-FAMILY').checks.find(({ id }) => id === 'CA-R73')?.status;
+  expect(decodeDraft(ca, encodeDraft(ca, draft))).toEqual(draft);
+  expect(r73(draft)).toBe('NOT_MET');
+  const { partnerPriorExamOrExceptionConfirmed: _, ...older } = family;
+  const before = { ...draft, answers: { ...draft.answers, family: older } };
+  expect(decodeDraft(ca, encodeDraft(ca, before))).toEqual(before);
+  expect(r73(before)).toBe('UNKNOWN');
+  expect(
+    ca.decodeDraft({
+      ...draft,
+      answers: {
+        ...draft.answers,
+        family: { ...family, partnerPriorExamOrExceptionConfirmed: 'yes' },
+      },
+    }),
+  ).toBeUndefined();
+  const step = canadaSteps.find(({ sections }) =>
+    sections.some(({ id }) => id === 'relationship'),
+  )!.step;
+  const id = 'id="ca-family-partnerPriorExamOrExceptionConfirmed';
+  expect(form({ ...draft, step })).toContain(id);
+  const child: CanadaDraft = {
+    ...draft,
+    answers: {
+      ...draft.answers,
+      family: { ...family, relationship: 'child' },
+    },
+  };
+  expect(form({ ...child, step })).not.toContain(id);
+  expect(
+    decodeDraft(ca, encodeDraft(ca, child))?.answers.family,
+  ).not.toHaveProperty('partnerPriorExamOrExceptionConfirmed');
+  expect(r73(child)).toBe('MET');
+});
+
 // review148-2 #2: a cited sub-source opens its own page, not the row's
 // first URL, on the result page and the policy page.
 const citedPages = {
