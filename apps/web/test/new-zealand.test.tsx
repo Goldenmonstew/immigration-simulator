@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import type { ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
 import { afterEach, expect, test, vi } from 'vitest';
+import { storedReadbackCases } from './readback-cases';
 import NewZealandPage from '../app/new-zealand/page';
 import NewZealandPolicyPage from '../app/new-zealand/policy/page';
 import NewZealandSimulatePage from '../app/new-zealand/simulate/page';
@@ -1429,4 +1430,22 @@ test('the sponsor police hint follows R5.95.1(b)–(c)', () => {
   expect(t('nz.o.sponsorPolice.provided-unconfirmed', 'en')).toContain(
     'in date',
   );
+});
+
+storedReadbackCases(nz, citizenshipDraft, {
+  'the trips list is an object': (draft) => {
+    (draft.answers as Record<string, unknown>).trips = {};
+  },
+  'a goal is unknown': (draft) => {
+    draft.goals = ['citizenship', 'x'];
+  },
+  // recheck 85: cohabitation months stored as a string
+  'the cohabitation months are a string': (draft) => {
+    const answers = draft.answers as Record<string, Record<string, unknown>>;
+    const resident = answers.resident;
+    resident.travel = {
+      ...(resident.travel as object),
+      genuineCohabitationMonths: '18',
+    };
+  },
 });

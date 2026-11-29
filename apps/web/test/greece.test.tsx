@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, test, vi } from 'vitest';
+import { storedReadbackCases } from './readback-cases';
 import { usePathname } from 'next/navigation';
 import GreecePage from '../app/greece/page';
 import GreecePolicyPage from '../app/greece/policy/page';
@@ -1528,4 +1529,10 @@ test('the result date is the projected filing date, so Greece keeps the default 
   expect(gr.earliestLabel).toBeUndefined();
   expect(html).toContain(`<dt>${t('result.earliest')}</dt>`);
   expect(html).toContain(`${t('result.earliest')}：2027-06-01`);
+});
+
+storedReadbackCases(gr, longTermDraft, {
+  'the trips list is an object': (draft) => {
+    draft.trips = {};
+  },
 });

@@ -1394,6 +1394,23 @@
 | 1250 | 任务 109 报告追加审核修正（review109g-2）一节 | `docs/tasks/reports/109-ie-game.md` |
 | 1533 | 任务 115 合入 main 后补爱尔兰游戏季度小结的已过期显示测试（两国共用的 `VisaStatus.expired` 合并核对） | `apps/web/test/ireland-game.test.tsx` |
 | 1534 | 任务 115 报告补合入 main（爱尔兰游戏） | `docs/tasks/reports/115-my-game.md` |
+| 1580 | 任务 129：本机草稿与命名方案回读前走与分享相同的本国校验（`readStoredDraft` 复用各国 `decodeDraft`，日本另给 `decodeStoredDraft` 保留本机旧声明清理）；`completed` 只认 `true`；未完成的分享不出结果、打开时不被补成已完成，比较页分享按已完成编码；异常命名方案标为无效、不评估不载入且原样保留；英国已完成草稿的筛查空白不再当作"否"，退回筛查步骤；十二国表驱动回归 | `apps/web/lib/storage.ts`、`page-result.ts`、`share.ts`、`country-module.ts`、`japan-draft.ts`、`japan-module.ts`、`uk-draft.ts`、`apps/web/components/{result-page,saved-scenarios,whatif-lab}.tsx`、`apps/web/test/readback-cases.ts` 与各国测试 |
+| 1581 | 任务 129：英国分享链接只编码当前可见税年的收入（`activeUkAnswers`），模拟日改早后隐藏的收入不再随链接带出；本机草稿仍保留该行 | `apps/web/lib/questionnaire.ts`、`apps/web/lib/uk-module.ts`、`apps/web/test/{share,scenarios,game-page,refugee}.test.*` |
+| 1582 | 任务 129 报告：本机与分享回读校验、各国接入入口与验证 | `docs/tasks/reports/129-readback-validation.md` |
+| 1590 | 任务 118 跟进（Fable）：AGENTS.md 写明仓库所属的 GitHub 账号名不属于禁止写入的个人信息、提交身份用账号名加 noreply 邮箱；Git 一节记下 2026-11-29 公开仓库重建与 PR 重新编号 | `AGENTS.md` |
+| 1573 | 任务 120 审核修正（review120-4）：每个 td／th 在文本节点序列中占位（空单元格也算）；mm2h、jpn 计数规则只略过纯数字文本节点；imi.gov.my 时钟只认英文与马来文星期名；实体只解一层（未收录实体加标记，补 euro 等），textarea／title 内的 `<` 按文字处理；新增 5 个测试 | `packages/policy-data/scripts/check-sources.mjs`、`packages/policy-data/test/check-sources.test.mjs` |
+| 1574 | 任务 120 报告补审核修正一节（review120-4）与 `docs/versioning.md` 空单元格、实体一句：新数字 407／93／286／0／146／40（972 份快照）、与上一版的差异说明、§7.3 站点数更正 | `docs/tasks/reports/120-source-check.md`、`docs/versioning.md` |
+| 1583 | 任务 129 审核修正（review129-1）：英国分享与引擎只用当前可见的答案（主申请人、违规、保护、家庭伴侣、各路线追问、隐藏税年），打开自己的分享不改写本机草稿；英国回读查主申请人必答与列表行内字段类型；待修正的英国等国命名方案不评估、不载入；拒收的本机草稿在用户修改前不被问卷自动覆盖，JSON 损坏不回退内存旧草稿；德国、西班牙旧格式保留显式未完成；命名方案逐条读取 | `apps/web/lib/{questionnaire,uk-module,uk-draft,storage,page-result,germany-draft,spain-draft}.ts`、`apps/web/components/questionnaire-shell.tsx`、`apps/web/app/uk/simulate/form-kit.tsx`、`apps/web/test/review129-1.test.ts` 与相关测试、`apps/e2e/tests/site.spec.ts` |
+| 1584 | 任务 129 报告补 review129-1 修正一节 | `docs/tasks/reports/129-readback-validation.md` |
+| 1585 | 任务 129 审核修正（review129-2）：打开自己的英国分享时只比可见答案（不比步号、完成标记，主申请人编辑步不进分享），本机隐藏收入不被覆盖；已完成英国草稿没有主申请人资料时不再拒收，比较页跨主副申请人身份的日期恢复两列结果与分享；已完成英国草稿的模拟日必须是合法日期 | `apps/web/lib/{page-result,questionnaire,uk-draft}.ts`、`apps/web/test/review129-2.test.ts` |
+| 1586 | 任务 129 报告补 review129-2 修正一节 | `docs/tasks/reports/129-readback-validation.md` |
+| 1587 | 任务 129 审核修正（review129-3）：打开分享导入、将改写本机草稿前，把原草稿（含隐藏答案）存进"本机保存的情景"的固定备份位 `before-share`（每次覆盖），提示里说明可载入；新西兰补同居月数字符串回归 | `apps/web/lib/{page-result,storage}.ts`、`apps/web/components/result-page.tsx`、`apps/web/i18n/{zh-CN,en}.ts`、`apps/web/test/review129-3.test.ts`、`apps/web/test/new-zealand.test.tsx` |
+| 1588 | 任务 129 报告补 review129-3 修正一节 | `docs/tasks/reports/129-readback-validation.md` |
+| 1589 | 任务 129 审核修正（review129-4）：`before-share` 备份位按原完成标记与步号载入（未完成的进入问卷原步），同页导入后情景列表重读，备份写入失败或情景列表损坏时不导入、不改写本机草稿 | `apps/web/lib/{storage,page-result}.ts`、`apps/web/components/{saved-scenarios,result-page}.tsx`、`apps/web/test/review129-4.test.tsx` |
+| 1591 | 任务 129 报告补 review129-4 修正一节（含各入口备份与载入行为表） | `docs/tasks/reports/129-readback-validation.md` |
+| 1592 | 任务 129 审核修正（review129-4 补充）：分享未导入（本机已有草稿，或备份写入失败）时提示"正在查看分享的情景，本机草稿未改动"，不再显示"已载入"；十二国共用 | `apps/web/lib/page-result.ts`、`apps/web/components/result-page.tsx`、`apps/web/i18n/{zh-CN,en}.ts`、`apps/web/test/{review129-4,spain-links,japan-questionnaire}.test.*`、`docs/tasks/reports/129-readback-validation.md` |
+| 1593 | 任务 129 审核修正（review129-5）：未完成的 `before-share` 卡片不预览、不调用引擎，只提供"继续填写"；分享草稿写入失败不算导入；本机草稿读回为 rejected 时不导入、不改写；两者都提示"正在查看" | `apps/web/lib/page-result.ts`、`apps/web/components/saved-scenarios.tsx`、`apps/web/i18n/{zh-CN,en}.ts`、`apps/web/test/share-backup.test.tsx`（由 review129-4.test.tsx 改名） |
+| 1594 | 任务 129 报告补 review129-5 修正一节（打开分享路径上的写入表、入口表补充） | `docs/tasks/reports/129-readback-validation.md` |
 | 1600 | 任务 133 第 1 项：共用外壳加 `progressTitle`，希腊进度详情弹窗按角色实际评估的路径命名（蓝卡「欧盟长期居民 Μ.1」、配偶「希腊公民家属 Ο.3 / Μ.3」），补两角色标题断言 | `apps/web/app/game-shell/`、`apps/web/app/greece/game/shell.tsx`、`apps/web/test/greece-game.test.tsx` |
 | 1601 | 任务 133 第 2 项：季末因余额不足以在保留生活储备的同时付下一季房租而自动退租时，共用日记（及西班牙改写的本地文案）写明余额不足、退掉短租、押金退回；补断言余额充足时短租按季续租不写退租日记 | `packages/game/src/game.ts`、`packages/game/src/packs/es/rules.ts`、两处测试 |
 | 1602 | 任务 133 第 3 项：共用 `beginDay` 在回国后把行程期间推迟的信排进日子之前，复查事件可用性（季节、数值、旗标与内容包的 `eventAvailable`，不含日子与时段条件），不再适用的放回卡池并清掉推迟旗标；德国内容包为此加的 `afterQuarter` 改用共用机制后删除；补报税季的信跨出春季、事业跌破 40 的绩效信两条断言 | `packages/game/src/game.ts`、`packages/game/src/packs/de/`、`packages/game/test/de-pack.test.ts` |
@@ -1406,9 +1423,6 @@
 | 1609 | 任务 133 第 10 项：共用存档读取校验 `date`、`day.date` 与行程起止日是真实存在的日期（如 `2026-99-99`、`2026-02-30` 按"不可用"处理），不再让状态栏抛 `RangeError`；正常存档照常可读；补损坏日期断言 | `apps/web/app/game-shell/session.ts`、`apps/web/test/game-page.test.tsx` |
 | 1610 | 任务 133 第 11 项：十二国各角色在开局与玩满一年后，游戏生成的问卷草稿经本国分享编码与草稿解码器往返后保持不变的单测，提前发现问卷字段改名造成的不同步 | `apps/web/test/game-drafts.test.ts` |
 | 1611 | 任务 133 报告（十一项、验证与第 8 项核对表） | `docs/tasks/reports/133-game-shell-followups.md`、`PROGRESS.md` |
-| 1590 | 任务 118 跟进（Fable）：AGENTS.md 写明仓库所属的 GitHub 账号名不属于禁止写入的个人信息、提交身份用账号名加 noreply 邮箱；Git 一节记下 2026-11-29 公开仓库重建与 PR 重新编号 | `AGENTS.md` |
-| 1573 | 任务 120 审核修正（review120-4）：每个 td／th 在文本节点序列中占位（空单元格也算）；mm2h、jpn 计数规则只略过纯数字文本节点；imi.gov.my 时钟只认英文与马来文星期名；实体只解一层（未收录实体加标记，补 euro 等），textarea／title 内的 `<` 按文字处理；新增 5 个测试 | `packages/policy-data/scripts/check-sources.mjs`、`packages/policy-data/test/check-sources.test.mjs` |
-| 1574 | 任务 120 报告补审核修正一节（review120-4）与 `docs/versioning.md` 空单元格、实体一句：新数字 407／93／286／0／146／40（972 份快照）、与上一版的差异说明、§7.3 站点数更正 | `docs/tasks/reports/120-source-check.md`、`docs/versioning.md` |
 | 1612 | 任务 133 审核修正（review133-1 问题 1）：已排进当天的卡（信箱里的信等）打开时不再按新版的季节与日子条件重新校验，触发条件只在排期时判断一次；新增西班牙报税信、葡萄牙报税信、希腊圣诞礼金信三份旧存档夹具，读档后能打开、结算并从信箱移除 | `packages/game/src/game.ts`、`apps/web/test/game-old-saves.test.ts` |
 | 1613 | 任务 133 审核修正（review133-1 问题 2）：提醒按钮问内容包"现在去还能不能办"：希腊、美国、爱尔兰按办手续要的一小时（`officeTimeLeft`），澳大利亚按 191 的递交时间（`centreTimeLeft`），西班牙按预约加递交是否赶得上（`fileableToday`）；其他国家仍按关门时间；补希腊 2026-09-15 14:20 复现与各国边界断言 | `packages/game/src/packs/{gr,us,au,ie,es}/`、对应五国 `game/shell.tsx`、`apps/web/test/game-shell-countries.test.tsx` |
 | 1614 | 任务 133 审核修正（review133-1 问题 3）：共用状态栏在证件已过期时悬停提示也用"已过期"文案（各国 `visaExpired` 键已齐），不再同时显示"即将到期"；已过期的证件也按"紧急"样式显示（季初剩余月数仍多于 6 时原本不显示提示）；补希腊桌面与手机两处提示断言、九国过期状态栏断言 | `apps/web/app/game-shell/hud.tsx`、`apps/web/test/game-shell-countries.test.tsx` |
@@ -1524,3 +1538,7 @@
 | 1753 | 任务 146 报告补审核修正（review146-3）一节，开头阅读提示与 review146-2 一节标明被本轮取代的两条推定 | `docs/tasks/reports/146-ie-reform.md` |
 | 1754 | 任务 146 审核修正（review146-4）：日期先后校验跳过因路径或许可类别隐藏的字段（与渲染、整理答案同一判断）；Stamp 5 的空档按可计入 Stamp 5 的期间判断（学生许可也算打断），原因列表为空时不输出带空括号的句子（入籍摘要同样处理）；每条过渡计划记录各自按登记日期计入严格读法再合并，前一条不影响续期记录；Stamp 5 说明里的年龄取 `schemeRegistrationAge`；PD-463 补一句；测试文件末尾空行删去；新增 4 个测试 | `apps/web/lib/ireland-draft.ts`、`packages/engine/src/ireland.ts`、`packages/engine/test/ireland.test.ts`、`apps/web/test/ireland.test.tsx`、`docs/pending-details.md` |
 | 1755 | 任务 146 报告补审核修正（review146-4）一节 | `docs/tasks/reports/146-ie-reform.md` |
+| 1595 | 任务 129 合入 main（美国、西班牙、德国改革修正）：三个测试文件文末追加冲突两边都保留；美国新用例对本机异常草稿的预期改为共用回读拒收（`rejected`，原值保留）；核对三国新字段走共用回读校验，德国 § 35a 取值、德国非保护许可行的保护答案不分享、西班牙临时保护答案类型各加断言 | `apps/web/test/{germany,spain-links,united-states}.test.tsx`、`docs/tasks/reports/129-readback-validation.md` |
+| 1596 | 任务 129：德国 e2e 中接收方本机已有草稿时，期望提示改为"正在查看分享的情景，本机草稿未改动"（与 1592 一致） | `apps/e2e/tests/germany.spec.ts` |
+| 1597 | 任务 129 合入 main（葡萄牙改革修正 #8、游戏外壳跟进 #9）：自动合并无冲突，删去合并带出的 3 行重复 PROGRESS；核对葡萄牙新字段与游戏存档读回 | `PROGRESS.md`、`docs/tasks/reports/129-readback-validation.md` |
+| 1598 | 任务 129：合入 main 后补断言——"继续填写"目标为问卷页、草稿写入失败后备份位仍在、葡萄牙未知认定依据拒收；游戏草稿往返期望改为可见答案；报告补"合入 main（葡萄牙、游戏外壳）"一节 | `apps/web/test/{share-backup,portugal,game-drafts}.test.*`、`docs/tasks/reports/129-readback-validation.md` |
