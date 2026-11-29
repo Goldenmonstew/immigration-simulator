@@ -1398,3 +1398,4 @@
 | 1573 | 任务 120 审核修正（review120-4）：每个 td／th 在文本节点序列中占位（空单元格也算）；mm2h、jpn 计数规则只略过纯数字文本节点；imi.gov.my 时钟只认英文与马来文星期名；实体只解一层（未收录实体加标记，补 euro 等），textarea／title 内的 `<` 按文字处理；新增 5 个测试 | `packages/policy-data/scripts/check-sources.mjs`、`packages/policy-data/test/check-sources.test.mjs` |
 | 1574 | 任务 120 报告补审核修正一节（review120-4）与 `docs/versioning.md` 空单元格、实体一句：新数字 407／93／286／0／146／40（972 份快照）、与上一版的差异说明、§7.3 站点数更正 | `docs/tasks/reports/120-source-check.md`、`docs/versioning.md` |
 | 1800 | 任务 149 新西兰 Operational Manual 迁址重新登记：137 个快照改为新站正文片段（136 页，9 页换了编号），逐页对比条文文字不变；登记备注给出网页版地址与此前版本；`sources.ts` 与文档里的旧链接改成新站网页版地址 | `docs/SOURCES.md`、`apps/web/lib/sources.ts`、`docs/research/2026-11-20-six-country-research.md`、`docs/tasks/reports/84-nz-rules.md` |
+| 1801 | 任务 149 同批新西兰来源：SRC-247 IRD 页去掉已撤下的停机横幅后刷新快照；SRC-073 宗教工作者居民签证页已能用命令行取到，换成完整页面并去掉 dynamic；SRC-070、071（legislation.govt.nz，AWS WAF 202，XML／PDF 同样被拦）保持原状 | `docs/SOURCES.md` |
