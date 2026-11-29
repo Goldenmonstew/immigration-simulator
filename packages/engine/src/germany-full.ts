@@ -332,6 +332,22 @@ function timeCheck(
       : description;
   if (route === 'R08' && !changed && old?.checks[1])
     rule.explanation += ' ' + old.checks[1].text;
+  // Both readings of a trip under § 9b Abs. 1 Satz 5: PD-157, or leaving on
+  // the simulation date (review140-4).
+  const leaving =
+    old?.status === 'UNKNOWN' &&
+    req.trips?.some(
+      (t) =>
+        t.departed === req.simulationDate &&
+        t.returned > t.departed &&
+        t.foundWithoutRightElsewhere !== false,
+    );
+  if (
+    route === 'R06' &&
+    !changed &&
+    (old?.pendingDetails?.includes('PD-157') || leaving)
+  )
+    rule.explanation += ' ' + old!.summary;
   if (first === undefined)
     rule.pendingDetails = [
       ...new Set([

@@ -6,6 +6,7 @@ import {
   type UsFullPathway,
 } from '@uk-immigration/engine';
 import { usePathname } from 'next/navigation';
+import { unitedStatesFull2026_11 } from '@uk-immigration/policy-data';
 import { afterEach, expect, test, vi } from 'vitest';
 import { storedReadbackCases } from './readback-cases';
 import UnitedStatesPage from '../app/united-states/page';
@@ -37,6 +38,7 @@ import {
   unitedStatesModule as us,
 } from '../lib/united-states-module';
 import type { UnitedStatesWhatIf } from '../lib/united-states-whatif';
+import { diffPathways } from '../lib/whatif';
 import { japanModule } from '../lib/japan-module';
 import { sourceUrls } from '../lib/sources';
 import { gapRules } from '../lib/gap-summary';
@@ -538,7 +540,8 @@ test('the policy page lists every condition, United States sources only, under a
   const ids = rules.map((rule) => rule.id);
   expect(new Set(ids).size).toBe(ids.length);
   // Including the pending-I-485 condition (review96-1 #7).
-  expect(ids).toHaveLength(105);
+  expect(ids).toHaveLength(106);
+  expect(ids).toContain('US-ENTRY-SUSPENSION');
   expect(ids).toContain('US-I485-PENDING-ELIGIBILITY');
   for (const rule of rules) {
     expect(rule.titleEn, rule.id).toBeTruthy();
@@ -552,7 +555,8 @@ test('the policy page lists every condition, United States sources only, under a
   expect(
     sources.every((id) => {
       const n = Number(id.slice(4));
-      return (n >= 79 && n <= 82) || (n >= 290 && n <= 319);
+      // SRC-280 is Proclamation 10998 (task 147).
+      return (n >= 79 && n <= 82) || n === 280 || (n >= 290 && n <= 319);
     }),
   ).toBe(true);
   expect(t('us.policy.pageTitle')).toBe('美国政策依据');
@@ -1720,4 +1724,392 @@ storedReadbackCases(us, () => structuredClone(naturalizationDraft), {
   'a trip is null': (draft) => {
     draft.trips = [null];
   },
+});
+
+// Proclamation 10998 (SRC-280): consular immigrant visas ask whether the
+// nationality is on the list, never the nationality itself (task 147).
+test('the entry suspension question asks only about the list and old drafts read it as unanswered (task 147)', () => {
+  const { full, partial } =
+    unitedStatesFull2026_11.values.entrySuspension.value;
+  // The English list names exactly the countries in the proclamation.
+  const named = /^Listed countries: (.+?)\. Also/.exec(
+    usFormEn['us.hint.entrySuspensionCovered'],
+  )![1];
+  expect(named.split(', ').sort()).toEqual([...full, ...partial].sort());
+  expect(usFormZh['us.hint.entrySuspensionCovered']).toContain('津巴布韦');
+  const processNames = usStepDefinitions
+    .find((definition) => definition.title === 'process')!
+    .sections.flatMap((section) => section.fields.map((field) => field.name));
+  expect(processNames).toEqual(
+    expect.arrayContaining([
+      'entrySuspensionCovered',
+      'entrySuspensionException',
+    ]),
+  );
+  expect(processNames.join(' ')).not.toMatch(/nationality|citizenship/i);
+
+  // A completed consular draft or link saved before the question existed
+  // still opens, and the suspension stays to be confirmed.
+  const saved = immigrantDraft(
+    'US-FAMILY',
+    { process: 'consular', decisionOn: '2026-12-10' },
+    {
+      completed: true,
+      family: { petitioner: 'citizen', relationship: 'spouse' },
+    },
+  );
+  expect(us.decodeDraft(saved, true)).toEqual(saved);
+  expect(decodeDraft(us, encodeDraft(us, saved))).toEqual(saved);
+  const suspension = (draft: UsDraft) =>
+    pathwayOf(draft, 'en').checks.find(
+      (check) => check.id === 'US-ENTRY-SUSPENSION',
+    );
+  expect(suspension(saved)?.status).toBe('UNKNOWN');
+
+  // The exception is asked, kept and assessed only for a listed national.
+  const answered = (
+    admission: Partial<NonNullable<UsDraft['admission']>>,
+  ): UsDraft => ({
+    ...saved,
+    admission: { ...saved.admission, ...admission },
+  });
+  const notListed = answered({
+    entrySuspensionCovered: false,
+    entrySuspensionException: 'no-exception',
+  });
+  expect(us.activeAnswers!(notListed).admission).not.toHaveProperty(
+    'entrySuspensionException',
+  );
+  expect(suspension(notListed)?.status).toBe('MET');
+  const listed = answered({
+    entrySuspensionCovered: true,
+    entrySuspensionException: 'no-exception',
+  });
+  expect(decodeDraft(us, encodeDraft(us, listed))).toEqual(listed);
+  expect(suspension(listed)?.status).toBe('NOT_MET');
+  expect((pathwayOf(listed, 'en') as UsFullPathway).approvalStatus).toBe(
+    'NOT_MET',
+  );
+  expect(suspension(answered({ entrySuspensionCovered: true }))?.status).toBe(
+    'UNKNOWN',
+  );
+  expect(
+    us.decodeDraft(
+      answered({
+        entrySuspensionCovered: true,
+        entrySuspensionException: 'family' as never,
+      }),
+    ),
+  ).toBeUndefined();
+  // Adjustment of status inside the United States does not ask or check it.
+  const adjustment: UsDraft = {
+    ...listed,
+    admission: { ...listed.admission, process: 'adjustment' },
+  };
+  expect(us.activeAnswers!(adjustment).admission).not.toHaveProperty(
+    'entrySuspensionCovered',
+  );
+  expect(suspension(adjustment)).toBeUndefined();
+});
+
+test('the policy page shows the entry suspension rule, list and change (task 147)', () => {
+  const html = render(<UnitedStatesPolicyPage />, 'en');
+  expect(html).toContain('US-ENTRY-SUSPENSION');
+  expect(html).toContain('PD-235');
+  expect(html).toContain('Proclamation 10998 entry suspension');
+  expect(html).toContain('nationals of 39 countries');
+  expect(html).toContain('Zimbabwe');
+});
+
+// review147-1: the question is asked only while the proclamation can apply,
+// stores only whether an exception applies, and lists every exception.
+test('the entry suspension follows the earliest possible decision and keeps only whether an exception applies (review147-1)', () => {
+  const draft = (admission: NonNullable<UsDraft['admission']>): UsDraft =>
+    immigrantDraft('US-FAMILY', admission, {
+      simulationDate: '2025-12-01',
+      completed: true,
+      family: { petitioner: 'citizen', relationship: 'spouse' },
+    });
+  const answers = {
+    process: 'consular',
+    entrySuspensionCovered: true,
+    entrySuspensionException: 'no-exception',
+  } as const;
+  // #4: a decision known to fall before the effective date asks nothing.
+  const early = draft({ ...answers, decisionOn: '2025-12-20' });
+  expect(us.activeAnswers!(early).admission).not.toHaveProperty(
+    'entrySuspensionCovered',
+  );
+  expect(decodeDraft(us, encodeDraft(us, early))?.admission).not.toHaveProperty(
+    'entrySuspensionException',
+  );
+  // #1: an interview after the effective date asks and checks it.
+  const later = draft({ ...answers, interviewOn: '2026-01-05' });
+  expect(us.activeAnswers!(later).admission).toMatchObject(answers);
+  const check = (value: UsDraft) =>
+    pathwayOf(value, 'en').checks.find(
+      (item) => item.id === 'US-ENTRY-SUSPENSION',
+    )!;
+  expect(check(later).status).toBe('NOT_MET');
+  // #2: moving the decision onto the effective date is a new gap.
+  const before = draft({ ...answers, decisionOn: '2025-12-31' });
+  const after = draft({ ...answers, decisionOn: '2026-01-01' });
+  const diff = diffPathways(pathwayOf(before, 'en'), pathwayOf(after, 'en'));
+  expect(diff.becameUnmet.map((item) => item.id)).toContain(
+    'US-ENTRY-SUSPENSION',
+  );
+  expect(diff.stillUnmet.map((item) => item.id)).not.toContain(
+    'US-ENTRY-SUSPENSION',
+  );
+  // #3 and risks: the hint lists every exception in §§6 and 8, including
+  // athletes and asylees, and says how to answer when one also holds.
+  for (const locale of [usFormZh, usFormEn])
+    expect(locale['us.hint.entrySuspensionException']).toMatch(
+      /§6\(b\)\(iv\)[\s\S]*§8\(d\)/,
+    );
+  expect(usFormEn['us.hint.entrySuspensionException']).toContain('athlete');
+  expect(usFormEn['us.hint.entrySuspensionException']).toContain('asylum');
+  expect(usFormEn['us.hint.entrySuspensionException']).toContain(
+    'choose “An exception applies”',
+  );
+});
+
+// review147-2
+test('an unrecognised exception value reads the same way from local storage, the questionnaire and a link (review147-2 #1)', () => {
+  const storage = new Map<string, string>();
+  vi.stubGlobal('localStorage', {
+    getItem: (key: string) => storage.get(key) ?? null,
+    setItem: (key: string, json: string) => storage.set(key, json),
+  });
+  const saved = immigrantDraft(
+    'US-FAMILY',
+    {
+      process: 'consular',
+      decisionOn: '2026-12-10',
+      entrySuspensionCovered: true,
+      entrySuspensionException: 'other-passport' as never,
+    },
+    {
+      completed: true,
+      family: { petitioner: 'citizen', relationship: 'spouse' },
+    },
+  );
+  // The questionnaire cannot read the value and starts afresh; neither a
+  // link nor the local result page assesses it.
+  expect(us.decodeDraft(saved)).toBeUndefined();
+  expect(decodeDraft(us, encodeDraft(us, saved))).toBeUndefined();
+  expect(
+    readPageResult(us, 'en', encodeDraft(us, saved)).result,
+  ).toBeUndefined();
+  storage.set('us-immigration-draft-v1', JSON.stringify(saved));
+  expect(readPageResult(us, 'en').result).toBeUndefined();
+  // The shared readback check (task 129) rejects it before the module's own
+  // restore; the saved value stays until the questionnaire is edited.
+  expect(draftStorage(us)).toMatchObject({ draft: undefined, rejected: true });
+  expect(storage.get('us-immigration-draft-v1')).toBe(JSON.stringify(saved));
+  // A valid answer still reads alike from all three.
+  const valid: UsDraft = {
+    ...saved,
+    admission: {
+      ...saved.admission,
+      entrySuspensionException: 'exception-applies',
+    },
+  };
+  storage.set('us-immigration-draft-v1', JSON.stringify(valid));
+  const status = (draft?: UsDraft) =>
+    draft &&
+    pathwayOf(draft, 'en').checks.find(
+      (check) => check.id === 'US-ENTRY-SUSPENSION',
+    )?.status;
+  expect(status(us.decodeDraft(valid))).toBe('MET');
+  expect(status(decodeDraft(us, encodeDraft(us, valid)))).toBe('MET');
+  expect(
+    readPageResult(us, 'en').result?.columns[0].pathways[0].checks.find(
+      (check) => check.id === 'US-ENTRY-SUSPENSION',
+    )?.status,
+  ).toBe('MET');
+});
+
+test('answers hidden by an earlier decision are dropped from the local draft (review147-2 risk)', () => {
+  const storage = new Map<string, string>();
+  vi.stubGlobal('localStorage', {
+    getItem: (key: string) => storage.get(key) ?? null,
+    setItem: (key: string, json: string) => storage.set(key, json),
+  });
+  const early = immigrantDraft(
+    'US-FAMILY',
+    {
+      process: 'consular',
+      decisionOn: '2025-12-20',
+      entrySuspensionCovered: true,
+      entrySuspensionException: 'no-exception',
+    },
+    { simulationDate: '2025-12-01' },
+  );
+  storage.set('us-immigration-draft-v1', JSON.stringify(early));
+  expect(draftStorage(us).draft?.admission).not.toHaveProperty(
+    'entrySuspensionCovered',
+  );
+  expect(
+    JSON.parse(storage.get('us-immigration-draft-v1')!).admission,
+  ).not.toHaveProperty('entrySuspensionException');
+});
+
+test('an NVC opening on the day before the effective date still asks about the suspension (review147-2 #2)', () => {
+  const draft = immigrantDraft(
+    'US-FAMILY',
+    {
+      process: 'consular',
+      visaAtFiling: 'unavailable',
+      nvcFilingOpensOn: '2025-12-31',
+      entrySuspensionCovered: true,
+      entrySuspensionException: 'no-exception',
+    },
+    { simulationDate: '2025-12-01' },
+  );
+  expect(us.activeAnswers!(draft).admission).toMatchObject({
+    entrySuspensionCovered: true,
+    entrySuspensionException: 'no-exception',
+  });
+  expect(
+    pathwayOf(draft, 'en').checks.find(
+      (check) => check.id === 'US-ENTRY-SUSPENSION',
+    )?.status,
+  ).toBe('NOT_MET');
+});
+
+test('a visa held on the effective date is not an exception for a later immigrant visa (review147-2 #3)', () => {
+  const hint = usFormEn['us.hint.entrySuspensionException'];
+  expect(hint).toContain('§6(b)(iii) travelling on a valid A-1');
+  expect(hint).toContain(
+    '§8(c) protects only a visa issued before the effective date',
+  );
+  expect(usFormZh['us.hint.entrySuspensionException']).toContain(
+    '§8(c) 只保护生效日前已签发的签证本身',
+  );
+  // A listed national who held a B visa then applies for an immigrant visa
+  // chooses the effective-date option, which stays to be confirmed (PD-235).
+  const draft = immigrantDraft(
+    'US-FAMILY',
+    {
+      process: 'consular',
+      decisionOn: '2026-12-10',
+      entrySuspensionCovered: true,
+      entrySuspensionException: 'in-us-or-visa-at-effective-date',
+    },
+    { family: { petitioner: 'citizen', relationship: 'spouse' } },
+  );
+  const check = pathwayOf(draft, 'en').checks.find(
+    (item) => item.id === 'US-ENTRY-SUSPENSION',
+  )!;
+  expect(check.status).toBe('UNKNOWN');
+  expect(check.pendingDetails).toContain('PD-235');
+});
+
+test('moving the decision onto the effective date in the comparison shows the suspension as to be answered (review147-2 suggestion)', () => {
+  const before = immigrantDraft(
+    'US-FAMILY',
+    { process: 'consular', decisionOn: '2025-12-31' },
+    {
+      simulationDate: '2025-12-01',
+      completed: true,
+      family: { petitioner: 'citizen', relationship: 'spouse' },
+    },
+  );
+  const knobs = us.whatif.initial(before);
+  const after = us.whatif.apply(before, { ...knobs, decisionOn: '2026-01-01' });
+  expect(us.whatif.validate(after, knobs)).toEqual({});
+  const diff = diffPathways(pathwayOf(before, 'en'), pathwayOf(after, 'en'));
+  const flipped = diff.becameUnmet.find(
+    (check) => check.id === 'US-ENTRY-SUSPENSION',
+  );
+  expect(flipped?.status).toBe('UNKNOWN');
+  expect(flipped?.explanation).toContain(
+    'Confirm whether you are a national of a listed country',
+  );
+});
+
+test('an NVC opening with the authorization left blank still asks about the suspension (review147-3 #1)', () => {
+  const draft = immigrantDraft(
+    'US-FAMILY',
+    {
+      process: 'consular',
+      nvcFilingOpensOn: '2025-12-31',
+      entrySuspensionCovered: true,
+      entrySuspensionException: 'no-exception',
+    },
+    { simulationDate: '2025-12-01' },
+  );
+  expect(us.activeAnswers!(draft).admission).toMatchObject({
+    entrySuspensionCovered: true,
+    entrySuspensionException: 'no-exception',
+  });
+  const check = pathwayOf(draft, 'en').checks.find(
+    (item) => item.id === 'US-ENTRY-SUSPENSION',
+  )!;
+  expect(check.applicable).not.toBe(false);
+  expect(check.status).toBe('NOT_MET');
+  // Each applicant answers for themselves (review147-3 risk).
+  expect(usFormEn['us.hint.entrySuspensionCovered']).toContain(
+    'Answer for yourself',
+  );
+  expect(usFormZh['us.hint.entrySuspensionCovered']).toContain(
+    '按本人情况回答',
+  );
+});
+
+test('Palestinian Authority documents count only when used for this trip, in both languages (review147-4)', () => {
+  expect(usFormZh['us.hint.entrySuspensionCovered']).toContain(
+    '本次使用巴勒斯坦权力机构签发或背书的旅行证件赴美的，也选“是”',
+  );
+  expect(usFormZh['us.hint.entrySuspensionCovered']).not.toContain(
+    '持巴勒斯坦',
+  );
+  expect(usFormEn['us.hint.entrySuspensionCovered']).toContain(
+    'if you are using travel documents issued or endorsed by the Palestinian Authority for this trip to the United States',
+  );
+  expect(t('us.policy.change.entrySuspension.summary')).toContain(
+    '本次使用巴勒斯坦权力机构签发或背书的旅行证件赴美者',
+  );
+  expect(t('us.policy.change.entrySuspension.summary', 'en')).toContain(
+    'people using travel documents issued or endorsed by the Palestinian Authority',
+  );
+  // A national of an unlisted country who holds such a document but uses
+  // another passport answers no, and the suspension does not apply.
+  const draft = immigrantDraft(
+    'US-FAMILY',
+    {
+      process: 'consular',
+      decisionOn: '2026-12-10',
+      entrySuspensionCovered: false,
+    },
+    { family: { petitioner: 'citizen', relationship: 'spouse' } },
+  );
+  expect(
+    pathwayOf(draft, 'en').checks.find(
+      (item) => item.id === 'US-ENTRY-SUSPENSION',
+    )?.status,
+  ).toBe('MET');
+});
+
+test('an NVC opening on the assessment date still asks about the suspension (review147-4)', () => {
+  const draft = immigrantDraft(
+    'US-FAMILY',
+    {
+      process: 'consular',
+      visaAtFiling: 'unavailable',
+      nvcFilingOpensOn: '2025-12-31',
+      entrySuspensionCovered: true,
+      entrySuspensionException: 'no-exception',
+    },
+    { simulationDate: '2025-12-31' },
+  );
+  expect(us.activeAnswers!(draft).admission).toMatchObject({
+    entrySuspensionCovered: true,
+  });
+  expect(
+    pathwayOf(draft, 'en').checks.find(
+      (item) => item.id === 'US-ENTRY-SUSPENSION',
+    )?.status,
+  ).toBe('NOT_MET');
 });

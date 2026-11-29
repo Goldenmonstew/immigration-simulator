@@ -318,3 +318,17 @@
 ### 4. 发现与建议
 
 - 无新增。
+
+## 合入 main（美国、西班牙、德国）
+
+- **冲突**：只有 `apps/web/test/{germany,spain-links,united-states}.test.tsx` 三个文件。三处都是两边各在文件末尾追加了用例：本分支是 `storedReadbackCases` 表驱动用例，main 是任务 140、142、147 的新规则用例。解法是两边都保留，本分支的块在前、main 的块在后，不取舍任何一边的内容。
+- **美国用例的预期调整**：main 的 review147-2 #1 用例原本断言"本机异常草稿读回为新草稿"。本分支的共用回读会先拒收这份草稿，所以改为断言 `draftStorage` 返回 `rejected`、存储原值保留（问卷修改前不覆盖）。同一用例里的其他断言照旧：结果页不评估、问卷不读入、分享不出结果。main 新增的美国 `restoreStoredDraft`（会清除已隐藏的入境暂停答案）在共用校验之后照常执行。
+- **新字段核对**：三国新增的问卷字段都写在各自的字段表里，所以都经过 `decodeDraft` 的类型与取值检查，也都经过 `activeAnswers` 的显隐过滤，没有绕过共用回读校验。逐项加了断言：
+  - 德国 `naturalisationBar.kind` 为未知值时，本机、情景、分享三处都拒收（加进表驱动用例）；
+  - 德国许可行 `internationalProtection` 在非保护许可上不进分享；
+  - 西班牙许可行 `temporaryProtection` 为字符串时拒收（加进表驱动用例）；
+  - 美国 `entrySuspensionException` 为未知值时拒收，main 的用例已覆盖。
+- **e2e 期望调整**（单独一个提交，PROGRESS 1596）：`apps/e2e/tests/germany.spec.ts` 里接收方本机已有自己的草稿，链接不替换它。自 1592 起这种情况显示"正在查看分享的情景，本机草稿未改动"，所以期望从 `share.loaded` 改为 `share.viewing`。其他国家的 e2e 接收方都没有本机草稿，链接会照常导入，仍显示 `share.loaded`。
+- **验证**：
+  - 完整验收（日志 `gate-129-merge.log`，只含本 worktree 的路径）：`VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test && pnpm build` 退出码 0。测试数：error-report 3、policy-data 67、engine 6271（1 跳过）、game 1617、web 1542，全部通过；`next build` 生成了 84 个静态页面。
+  - e2e：`questionnaire`、`site`、`germany`、`spain`、`united-states` 五个 spec 在端口 4490 共 16 项通过。第一次跑时德国 1 项因上述期望失败，改后单独重跑与五个 spec 合跑都通过。之后删除了 `test-results`，4490 端口已无监听。

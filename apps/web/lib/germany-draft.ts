@@ -788,6 +788,7 @@ export function storeGermanyAnswers(draft: GermanyDraft): object {
   return {
     ...draft,
     permits: draft.permits?.map((p) => mapAnswers(p, permitFields, true)),
+    trips: draft.trips?.map((t) => mapAnswers(t, tripFields, true)),
     common: write(draft.common, allCommonFields),
     settlement: write(
       draft.settlement,
@@ -847,6 +848,9 @@ export function readGermanyAnswers(stored: GermanyDraft): GermanyDraft {
     ...draft,
     permits: draft.permits?.map(
       (p) => mapAnswers(p, permitFields, false) as unknown as typeof p,
+    ),
+    trips: draft.trips?.map(
+      (t) => mapAnswers(t, tripFields, false) as unknown as typeof t,
     ),
     common: draft.common
       ? (mapAnswers(

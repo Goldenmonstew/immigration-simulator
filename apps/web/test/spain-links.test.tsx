@@ -321,4 +321,217 @@ storedReadbackCases(es, sharedDraft, {
   'a target is unknown': (draft) => {
     draft.targets = ['L', 'X'];
   },
+  // Task 142 (merged from main): the temporary protection answer is yes or no.
+  'a temporary protection answer is a string': (draft) => {
+    (draft.permits as Record<string, unknown>[])[0].temporaryProtection = 'yes';
+  },
+});
+
+// Task 142: Ukraine temporary protection was added to the step-one permit row
+// and to the EU period categories. Earlier answers keep their meaning.
+test('temporary protection answers round-trip, and earlier drafts and shares keep their permit rows and period categories (task 142)', () => {
+  const storage = new Map<string, string>();
+  vi.stubGlobal('localStorage', {
+    getItem: (key: string) => storage.get(key) ?? null,
+    setItem: (key: string, json: string) => storage.set(key, json),
+  });
+  const envelope = (draft: object) =>
+    btoa(JSON.stringify({ country: 'es', v: 1, draft }))
+      .replaceAll('+', '-')
+      .replaceAll('/', '_')
+      .replace(/=+$/, '');
+  const pages = (draft: SpainDraft) => {
+    storage.set('es-immigration-draft-v1', JSON.stringify(draft));
+    return [
+      readPageResult(es, 'zh-CN'),
+      readPageResult(es, 'zh-CN', envelope(draft)),
+    ];
+  };
+  const rows = (page: ReturnType<typeof pages>[number]) =>
+    Object.fromEntries(
+      page.result!.columns[0].pathways.flatMap((p) =>
+        p.checks.map((c) => [c.id, c.status]),
+      ),
+    );
+  const permits = [
+    { from: '2022-04-01', to: '2025-06-30', study: false },
+    { from: '2025-07-01', study: false },
+  ];
+  const old: SpainDraft = {
+    ...sharedDraft(),
+    simulationDate: '2027-04-02',
+    targets: ['L', 'E'],
+    permits,
+    residence: {
+      ...sharedDraft().residence,
+      tripDetails: [],
+      periods: [
+        {
+          from: '2022-04-01',
+          to: '2025-06-30',
+          territory: 'spain',
+          kind: 'protection',
+        },
+        { from: '2025-07-01', territory: 'spain', kind: 'residence' },
+      ],
+    },
+  };
+  for (const page of pages(old)) {
+    expect(page.draft?.permits).toEqual(permits);
+    expect(page.draft?.residence.periods?.[0].kind).toBe('protection');
+    const r = rows(page);
+    expect([r['ES-L01-PERMIT'], r['ES-E01']]).toEqual(['MET', 'MET']);
+    expect(r).not.toHaveProperty('ES-L15');
+    expect(r).not.toHaveProperty('ES-E10');
+  }
+  const marked: SpainDraft = {
+    ...old,
+    permits: [{ ...permits[0], temporaryProtection: true }, permits[1]],
+    residence: {
+      ...old.residence,
+      periods: [
+        { ...old.residence.periods![0], kind: 'temporary-protection' },
+        old.residence.periods![1],
+      ],
+    },
+  };
+  const [own, shared] = pages(marked);
+  for (const page of [own, shared]) {
+    expect(page.draft?.permits?.[0].temporaryProtection).toBe(true);
+    expect(page.draft?.residence.periods?.[0].kind).toBe(
+      'temporary-protection',
+    );
+    expect(rows(page)).toMatchObject({
+      'ES-L01-PERMIT': 'MET',
+      'ES-L15': 'MET',
+      // Whether past protection counts for EU status is unconfirmed (review142-2).
+      'ES-E01': 'UNKNOWN',
+      'ES-E10': 'MET',
+      'ES-E11': 'UNKNOWN',
+    });
+  }
+  expect(rows(shared)).toEqual(rows(own));
+});
+
+// review142-1: a mark in only one record applies on the result and comparison pages.
+test('a temporary protection mark in only the permit list also reaches E on the result and comparison pages (review142-1, review142-2)', () => {
+  const draft: SpainDraft = {
+    ...sharedDraft(),
+    simulationDate: '2027-04-02',
+    targets: ['L', 'E'],
+    permits: [
+      {
+        from: '2022-04-01',
+        to: '2025-05-31',
+        study: false,
+        temporaryProtection: true,
+      },
+      { from: '2025-06-01', study: false },
+    ],
+    residence: {
+      ...sharedDraft().residence,
+      tripDetails: [],
+      periods: [
+        {
+          from: '2022-04-01',
+          to: '2025-05-31',
+          territory: 'spain',
+          kind: 'residence',
+        },
+        { from: '2025-06-01', territory: 'spain', kind: 'residence' },
+      ],
+    },
+  };
+  const pastProtection = (d: SpainDraft) =>
+    es
+      .run(d, 'zh-CN')
+      .columns[0].pathways.flatMap((p) => p.checks)
+      .find((c) => c.id === 'ES-E11')?.status;
+  expect(pastProtection(draft)).toBe('UNKNOWN');
+  expect(pastProtection(es.whatif.apply(draft, es.whatif.initial(draft)))).toBe(
+    'UNKNOWN',
+  );
+  expect(
+    readPageResult(es, 'zh-CN', encodeDraft(es, draft))
+      .result?.columns[0].pathways.flatMap((p) => p.checks)
+      .find((c) => c.id === 'ES-E11')?.status,
+  ).toBe('UNKNOWN');
+});
+
+// review142-2: protection only in the permit list still reaches E10 on every page.
+test('protection held on the filing day and entered only in the permit list fails E on the result and comparison pages (review142-2)', () => {
+  const draft: SpainDraft = {
+    ...sharedDraft(),
+    simulationDate: '2026-06-15',
+    targets: ['E'],
+    permits: [
+      { from: '2021-01-01', to: '2026-05-31', study: false },
+      { from: '2026-06-01', study: false, temporaryProtection: true },
+    ],
+    residence: {
+      ...sharedDraft().residence,
+      tripDetails: [],
+      periods: [
+        {
+          from: '2021-01-01',
+          to: '2026-05-31',
+          territory: 'spain',
+          kind: 'residence',
+        },
+      ],
+    },
+  };
+  const e10 = (result?: ReturnType<typeof es.run>) =>
+    result?.columns[0].pathways
+      .flatMap((p) => p.checks)
+      .find((c) => c.id === 'ES-E10')?.status;
+  expect(e10(es.run(draft, 'zh-CN'))).toBe('NOT_MET');
+  expect(
+    e10(es.run(es.whatif.apply(draft, es.whatif.initial(draft)), 'zh-CN')),
+  ).toBe('NOT_MET');
+  expect(e10(readPageResult(es, 'zh-CN', encodeDraft(es, draft)).result)).toBe(
+    'NOT_MET',
+  );
+});
+
+// review142-3: drafts simulated before 2022-03-04 must still evaluate.
+test('an ordinary residence draft simulated in 2021 reads back from storage, a share link and the comparison page (review142-3)', () => {
+  const storage = new Map<string, string>();
+  vi.stubGlobal('localStorage', {
+    getItem: (key: string) => storage.get(key) ?? null,
+    setItem: (key: string, json: string) => storage.set(key, json),
+  });
+  const draft: SpainDraft = {
+    ...sharedDraft(),
+    simulationDate: '2021-06-15',
+    permits: [{ from: '2015-01-01', study: false }],
+  };
+  storage.set('es-immigration-draft-v1', JSON.stringify(draft));
+  // As on main: an application before RD 1155/2024 took effect is a transition check.
+  const first = (result?: ReturnType<typeof es.run>) =>
+    result?.columns[0].pathways[0].checks.map((c) => [c.id, c.status]);
+  const expected = [['ES-TRANSITION', 'UNKNOWN']];
+  expect(first(readPageResult(es, 'zh-CN').result)).toEqual(expected);
+  expect(
+    first(readPageResult(es, 'zh-CN', encodeDraft(es, draft)).result),
+  ).toEqual(expected);
+  expect(
+    first(es.run(es.whatif.apply(draft, es.whatif.initial(draft)), 'zh-CN')),
+  ).toEqual(expected);
+});
+
+// review142-3: the questionnaire names the permit category only; the result page explains the EU treatment.
+test.each(['zh-CN', 'en'] as const)(
+  'the temporary protection option does not state how it counts for EU status in %s (review142-3)',
+  (locale) => {
+    const label = t('es.option.temporary-protection', locale);
+    expect(label).toContain('2022/382');
+    expect(label).not.toMatch(/欧盟|EU|长居|long-term/);
+  },
+);
+
+test('the policy page marks 2026-06-22 as the signature date of SEM 2/2026 (review142-3)', () => {
+  const change = es.policy.changelog.find((c) => c.date === '2026-06-22');
+  expect(change?.title).toContain('签署');
+  expect(change?.titleEn).toContain('signed');
 });

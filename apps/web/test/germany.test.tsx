@@ -2214,4 +2214,187 @@ storedReadbackCases(de, sampleDraft, {
   'a route is unknown': (draft) => {
     draft.routes = ['R01', 'R99'];
   },
+  // Task 140 (merged from main): the § 35a bar kind takes listed values only.
+  'the naturalisation bar kind is unknown': (draft) => {
+    draft.citizenship = {
+      ...(draft.citizenship as object),
+      naturalisationBar: { kind: 'x' },
+    };
+  },
+});
+
+test('a protection answer on a permit row that is not protection is not shared (task 140, shared readback)', () => {
+  const draft = sampleDraft();
+  draft.permits = [
+    { kind: 'skilled', from: '2022-05-23', internationalProtection: true },
+  ];
+  const link = Buffer.from(encodeDraft(de, draft), 'base64url').toString();
+  expect(link).not.toContain('internationalProtection');
+});
+
+test('the § 35a bar and the § 9b Abs. 1 Satz 5 trip answer read back; earlier drafts and shares keep their meaning (task 140)', () => {
+  const storage = new Map<string, string>();
+  vi.stubGlobal('localStorage', {
+    getItem: (key: string) => storage.get(key) ?? null,
+    setItem: (key: string, json: string) => storage.set(key, json),
+  });
+  const before: GermanyDraft = {
+    ...sampleDraft(),
+    routes: ['R06', 'R07'],
+    firstEntry: '2021-05-01',
+    permits: [{ kind: 'protection', from: '2021-05-01' }],
+    trips: [{ departed: '2026-07-01', returned: '2026-07-20' }],
+    mobility: {
+      titles: [
+        {
+          kind: 'protection',
+          validTo: '2027-04-30',
+          noOtherLossEvent: true,
+          trips: [],
+        },
+      ],
+    },
+  };
+  const pathway = (draft: GermanyDraft, id: string) =>
+    de.run(draft, 'zh-CN').columns[0].pathways.find((p) => p.id === id)!;
+  const bar = (draft: GermanyDraft) =>
+    pathway(draft, 'DE-R07').checks.find((c) => c.id === 'DE-C53-bar');
+
+  // A share from before the questions: both answers read back unanswered;
+  // where the missing trip answer could change the date the result is open
+  // (review140-1 #5).
+  const old = decodeDraft(
+    de,
+    envelope({ ...storeGermanyAnswers(before), trips: before.trips }),
+  );
+  expect(old?.trips).toEqual(before.trips);
+  expect(old?.citizenship?.naturalisationBar).toBeUndefined();
+  expect(bar(old!)?.status).toBe('UNKNOWN');
+  const oldTime = pathway(old!, 'DE-R06').checks.find((c) => c.id === 'DE-C28');
+  expect(oldTime?.status).toBe('UNKNOWN');
+  expect(oldTime?.pendingDetails).toContain('PD-157');
+
+  // An unanswered trip question is stored as pending and reads back unset.
+  draftStorage(de, before);
+  const raw = JSON.parse(storage.get('de-immigration-draft-v1')!);
+  expect(raw.trips[0].foundWithoutRightElsewhere).toBeNull();
+  expect(draftStorage(de).draft?.trips).toEqual(before.trips);
+
+  // Explicit answers: refugee status and no finding keep the count.
+  const no: GermanyDraft = {
+    ...before,
+    permits: [
+      { kind: 'protection', from: '2021-05-01', internationalProtection: true },
+    ],
+    trips: [{ ...before.trips![0], foundWithoutRightElsewhere: false }],
+  };
+  expect(
+    pathway(decodeDraft(de, encodeDraft(de, no))!, 'DE-R06').checks.find(
+      (c) => c.id === 'DE-C28',
+    )?.status,
+  ).toBe('MET');
+  const answered: GermanyDraft = {
+    ...no,
+    trips: [{ ...before.trips![0], foundWithoutRightElsewhere: true }],
+    citizenship: {
+      naturalisationBar: { kind: 'deception-finding', eventOn: '2026-02-01' },
+    },
+  };
+  const shared = decodeDraft(de, encodeDraft(de, answered));
+  expect(shared?.trips).toEqual(answered.trips);
+  expect(shared?.citizenship?.naturalisationBar).toEqual(
+    answered.citizenship!.naturalisationBar,
+  );
+  expect(bar(shared!)?.status).toBe('NOT_MET');
+  expect(bar(shared!)?.explanation).toContain('2036-02-02');
+  const time = pathway(shared!, 'DE-R06').checks.find((c) => c.id === 'DE-C28');
+  expect(time?.status).toBe('NOT_MET');
+  expect(
+    bar({
+      ...answered,
+      citizenship: { naturalisationBar: { kind: 'none' } },
+    })?.status,
+  ).toBe('MET');
+});
+
+test('What-if before a § 35a decision shows it as not yet made (review140-1 #6)', () => {
+  const draft: GermanyDraft = {
+    ...sampleDraft(),
+    routes: ['R07'],
+    citizenship: {
+      naturalisationBar: { kind: 'deception-finding', eventOn: '2026-03-10' },
+    },
+  };
+  for (const simulationDate of ['2025-12-23', '2026-03-09']) {
+    const knobs = { ...de.whatif.initial(draft), simulationDate };
+    const after = de.whatif.apply(draft, knobs);
+    expect(de.whatif.validate(after, knobs), simulationDate).toEqual({});
+    const bar = de
+      .run(after, 'zh-CN')
+      .columns[0].pathways[0].checks.find((c) => c.id === 'DE-C53-bar');
+    expect(bar?.status ?? 'absent', simulationDate).toBe(
+      simulationDate < '2025-12-24' ? 'absent' : 'MET',
+    );
+  }
+  const knobs = { ...de.whatif.initial(draft), simulationDate: '2026-03-10' };
+  expect(
+    de
+      .run(de.whatif.apply(draft, knobs), 'zh-CN')
+      .columns[0].pathways[0].checks.find((c) => c.id === 'DE-C53-bar')?.status,
+  ).toBe('NOT_MET');
+});
+
+test('the § 35a questions ask for the formal decision and the latest event (review140-1 #2, risk 2)', () => {
+  for (const locale of ['zh-CN', 'en'] as const) {
+    expect(t('de.option.deception-finding', locale)).toContain(
+      '§ 35a Satz 1 Nr. 2',
+    );
+    expect(t('de.option.withdrawal-final', locale)).toContain('§ 35');
+  }
+  expect(t('de.field.eventOn', 'zh-CN')).toContain('最近一次');
+  expect(t('de.field.eventOn', 'en')).toContain('latest');
+});
+
+// review140-2 #3: each § 35a document opens its own official file.
+test('the § 35a sources link the law, the correction and the committee report separately on the result and policy pages', () => {
+  const urls = {
+    law: 'https://www.recht.bund.de/bgbl/1/2025/364/regelungstext.pdf?__blob=publicationFile',
+    correction:
+      'https://www.recht.bund.de/bgbl/1/2026/49/regelungstext.pdf?__blob=publicationFile',
+    report: 'https://dserver.bundestag.de/btd/21/030/2103079.pdf',
+  };
+  const link = (html: string, label: string) =>
+    [...html.matchAll(/<a href="([^"]+)"[^>]*>([^<]*)<\/a>/g)]
+      .filter(([, , text]) => text.includes(label))
+      .map(([, href]) => href);
+  const draft: GermanyDraft = {
+    ...sampleDraft(),
+    routes: ['R07'],
+    citizenship: { naturalisationBar: { kind: 'none' } },
+  };
+  const result = renderToStaticMarkup(
+    <ResultView country={de} result={de.run(draft, 'zh-CN')} draft={draft} />,
+  );
+  const policy = renderToStaticMarkup(
+    <LocaleContext value={{ locale: 'zh-CN', setLocale: () => {} }}>
+      <GermanyPolicyPage />
+    </LocaleContext>,
+  );
+  for (const html of [result, policy]) {
+    expect(link(html, 'BT-Drs. 21/3079')).toEqual(
+      expect.arrayContaining([urls.report]),
+    );
+    expect(new Set(link(html, 'BT-Drs. 21/3079'))).toEqual(
+      new Set([urls.report]),
+    );
+    expect(link(html, 'BGBl. 2026 I Nr. 49')).toEqual(
+      expect.arrayContaining([urls.correction]),
+    );
+    expect(new Set(link(html, 'BGBl. 2026 I Nr. 49'))).toEqual(
+      new Set([urls.correction]),
+    );
+    expect(new Set(link(html, 'BGBl. 2025 I Nr. 364'))).toEqual(
+      new Set([urls.law]),
+    );
+  }
 });
