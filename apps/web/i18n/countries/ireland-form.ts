@@ -7,7 +7,7 @@ const { taxYearsA } = irelandFull2026_11.family.income.value;
 const { adult, dependentStudentMax } =
   irelandFull2026_11.naturalisation.age.value;
 const notices = irelandFull2026_11.naturalisation.covidExtensions.value;
-const { schemeRegistrationDays } =
+const { schemeRegistrationDays, schemeRegistrationAge } =
   irelandFull2026_11.naturalisation.temporaryProtection.value;
 const covidFrom = notices[0].expiringFrom.slice(0, 4);
 const covidTo = notices[notices.length - 1].expiringTo.slice(0, 4);
@@ -182,8 +182,8 @@ const messages = {
     `Going by your IRP cards or passport stamps, add a row for each permission, then the next one if renewed on time. Include student permissions, time waiting for a protection decision, temporary protection and lawful residence in Northern Ireland: the rules count or exclude them as applicable. For a permission under the Temporary Protection Transition Scheme, choose its Stamp 4 option, from the date of the grant letter, and add the IRP registration date. Time without your own permission, covered by a parent’s permission, can be entered as "covered by a parent’s permission". It only matters when applying for naturalisation as a dependent young adult, and under Form 8 only two kinds of period qualify: while at secondary school in Ireland, and after it up to age ${dependentStudentMax} while still dependent on your parents and gone straight on to third-level education here. Do not enter primary school years.`,
   ],
   'ie.hint.registeredOn': [
-    `只用于临时保护过渡计划的 Stamp 4：填 IRP 卡的登记日期。年满 16 岁须在批准信日期后 ${schemeRegistrationDays} 天内登记，未满 16 岁不须登记。Stamp 5 按登记计算；不清楚可留空，结果按待确认显示。`,
-    `Only for Stamp 4 under the Temporary Protection Transition Scheme: the date the IRP was registered. From 16 it must be registered within ${schemeRegistrationDays} days of the grant letter; under 16 it need not be. Stamp 5 goes by registration; leave blank if unsure and the result shows it as to be confirmed.`,
+    `只用于评估 Stamp 5 时的临时保护过渡计划 Stamp 4：填 IRP 卡的登记日期，不得早于批准信日期。年满 ${schemeRegistrationAge} 岁须在批准信日期后 ${schemeRegistrationDays} 天内登记，未满 ${schemeRegistrationAge} 岁不须登记。Stamp 5 凭 IRP 计算：填了登记日期的自该日起计，没填的整段按待确认显示。`,
+    `Only when assessing Stamp 5, for Stamp 4 under the Temporary Protection Transition Scheme: the date the IRP was registered, not before the grant letter. From ${schemeRegistrationAge} it must be registered within ${schemeRegistrationDays} days of the grant letter; under ${schemeRegistrationAge} it need not be. Stamp 5 goes by the IRP: with this date it counts from it, without it the whole period shows as to be confirmed.`,
   ],
   'ie.hint.permissionTo': [
     `仍有效可留空。旧许可在卡上到期日之前就被新许可取代的，填实际的最后一天。${covidFrom} 至 ${covidTo} 年新冠期间卡已到期、靠自动延期留下的，填卡上的到期日即可，延期期间按规则计入入籍。`,

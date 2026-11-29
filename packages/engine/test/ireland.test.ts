@@ -1296,12 +1296,13 @@ describe('temporary protection and COVID-19 extensions (task 146)', () => {
     expect(p.summary).not.toContain('PD-114');
   });
 
-  // review146-2 #4: Stamp 5 counts the scheme Stamp 4 from registration.
-  const scheme = (extra: Partial<IeRequest> & { registeredOn?: string }) => {
-    const { registeredOn, ...rest } = extra;
-    return pathway(
+  // review146-2 #4, review146-3 #1: Stamp 5 counts the scheme Stamp 4 from
+  // a recorded IRP registration; without one, the whole permission counts
+  // on the wider reading only (PD-463).
+  const scheme = (registeredOn?: string, simulationDate = '2026-11-29') =>
+    pathway(
       {
-        simulationDate: '2026-11-29',
+        simulationDate,
         permissions: [
           {
             kind: 'temporary-protection',
@@ -1312,29 +1313,48 @@ describe('temporary protection and COVID-19 extensions (task 146)', () => {
         ],
         stamp4Route: 'wcatt',
         locale: 'en',
-        ...rest,
       },
       'IE-STAMP4',
     );
-  };
 
   test('Stamp 5 counts the scheme Stamp 4 from the IRP registration date', () => {
-    expect(scheme({ registeredOn: '2026-11-01' }).earliestDate).toBe(
-      '2034-11-01',
-    );
+    const p = scheme('2026-11-01');
+    expect(p.earliestDate).toBe('2034-11-01');
+    // No gap between permissions: PD-118 is not a cause (review146-3).
+    expect(p.summary).toContain('PD-463');
+    expect(p.summary).not.toContain('PD-118');
   });
 
-  test('without a registration date, Stamp 5 counts from 90 days after the grant letter and names PD-463', () => {
-    const p = scheme({});
-    expect(p.earliestDate).toBe('2035-01-13');
+  test('a registration date years after the letter counts from that date (review146-3 #1)', () => {
+    expect(scheme('2028-01-04').earliestDate).toBe('2036-01-04');
+  });
+
+  test('without a registration date the scheme Stamp 4 is not counted on the strict reading (review146-3 #1)', () => {
+    const p = scheme();
+    expect(p.status).toBe('UNKNOWN');
+    expect(p.earliestDate).toBeUndefined();
     expect(p.pendingDetails).toContain('PD-463');
     expect(p.summary).toContain('PD-463');
     expect(p.summary).not.toContain('PD-114');
+    const later = scheme(undefined, '2035-01-13');
+    expect(later.status).toBe('UNKNOWN');
+    expect(later.checks[0].met).toBeUndefined();
   });
 
-  test('a child under 16 on the grant letter need not register: Stamp 5 counts from the letter', () => {
-    expect(scheme({ dateOfBirth: '2012-01-01' }).earliestDate).toBe(
-      '2034-10-15',
+  test('a COVID-19 extension that only decides the earlier years is named in the summary (review146-3)', () => {
+    const p = pathway(
+      {
+        simulationDate: '2026-11-29',
+        permissions: [
+          { kind: 'stamp4', from: '2020-06-01', to: '2021-06-30' },
+          { kind: 'student', from: '2022-01-01', to: '2022-12-31' },
+          { kind: 'stamp4', from: '2023-01-01' },
+        ],
+        locale: 'en',
+      },
+      'IE-NATURALISATION',
     );
+    expect(p.checks[2].met).toBeUndefined();
+    expect(p.summary).toContain('PD-461');
   });
 });

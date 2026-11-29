@@ -4053,3 +4053,23 @@ test('the COVID-19 extensions do not change the minor route', () => {
   // Expiring 2021-06-30 falls in the seventh notice; 2020-03-19 in none.
   expect(run('2021-06-30')).toEqual(run('2020-03-19'));
 });
+
+// review146-3 #1: a child under 16 need not register (SRC-566 §11.2), but
+// that exemption is no evidence for Stamp 5: a recorded registration date
+// still starts the strict count (PD-463).
+test('Stamp 5 counts a scheme Stamp 4 from the recorded registration even for a child', () => {
+  const run = (simulationDate: string) =>
+    checkOf(
+      result('IE-STAMP5', {
+        simulationDate,
+        dateOfBirth: '2012-01-01',
+        permissions: [
+          { kind: 'temporary-protection', from: '2022-04-01', to: '2026-10-14' },
+          { kind: 'stamp4-tpts', from: '2026-10-15', registeredOn: '2028-01-04' },
+        ],
+      }).checks,
+      'WCATT-TIME',
+    )?.status;
+  expect(run('2034-10-15')).not.toBe('MET');
+  expect(run('2036-01-04')).toBe('MET');
+});

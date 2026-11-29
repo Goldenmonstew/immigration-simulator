@@ -2255,8 +2255,12 @@ test('review146-2: the parent-covered option follows Form 8 p5, secondary school
 });
 
 test('review146-2: a scheme Stamp 4 keeps its IRP registration date, and an old draft without it reads as blank', () => {
+  // The date is asked when Stamp 5 is assessed (review146-3 #2).
   const scheme = (registeredOn?: string): IrelandDraft => ({
     ...naturalisationDraft,
+    completed: false,
+    step: 1,
+    pathways: ['IE-STAMP5'],
     simulationDate: '2026-11-29',
     permissions: [
       { kind: 'temporary-protection', from: '2022-04-01', to: '2026-10-14' },
@@ -2264,7 +2268,9 @@ test('review146-2: a scheme Stamp 4 keeps its IRP registration date, and an old 
     ],
   });
   const registered = scheme('2026-11-01');
-  expect(decodeDraft(ie, encodeDraft(ie, registered))).toEqual(registered);
+  expect(decodeDraft(ie, encodeDraft(ie, registered))!.permissions).toEqual(
+    registered.permissions,
+  );
   const blank = decodeDraft(ie, encodeDraft(ie, scheme()))!;
   expect(blank.permissions?.[1].registeredOn).toBeUndefined();
   const route = (draft: IrelandDraft) =>
@@ -2277,6 +2283,8 @@ test('review146-2: a scheme Stamp 4 keeps its IRP registration date, and an old 
 test('review146-2: the IRP registration date is asked only on a scheme Stamp 4 row and stays out of other rows', () => {
   const draft: IrelandDraft = {
     ...naturalisationDraft,
+    completed: false,
+    pathways: ['IE-STAMP5'],
     step: 1,
     permissions: [
       { kind: 'stamp4', from: '2016-01-01', to: '2026-10-14', registeredOn: '2016-02-01' },
@@ -2297,6 +2305,50 @@ test('review146-2: the IRP registration date is asked only on a scheme Stamp 4 r
   });
   expect(shared.permissions?.[1].registeredOn).toBe('2026-11-01');
   expect(
-    irelandRequest(draft, 'IE-NATURALISATION').permissions[0].registeredOn,
+    irelandRequest(draft, 'IE-STAMP5').permissions[0].registeredOn,
   ).toBeUndefined();
 });
+
+test('review146-3: the IRP registration date is asked only when Stamp 5 is assessed, and not before the grant letter', () => {
+  const rows: IrelandDraft['permissions'] = [
+    { kind: 'stamp4-tpts', from: '2026-10-15', registeredOn: '2026-11-01' },
+  ];
+  const naturalisation: IrelandDraft = {
+    ...naturalisationDraft,
+    step: 1,
+    permissions: rows,
+  };
+  const html = render(
+    IrelandSimulatePage().props.children({
+      draft: naturalisation,
+      errors: {},
+      update: () => {},
+    }),
+    'en',
+  );
+  expect(html).not.toContain('id="ie-permissions-0-registeredOn"');
+  expect(
+    decodeDraft(ie, encodeDraft(ie, naturalisation))!.permissions?.[0].registeredOn,
+  ).toBeUndefined();
+  expect(
+    irelandRequest(naturalisation, 'IE-NATURALISATION').permissions[0].registeredOn,
+  ).toBeUndefined();
+  const stamp5: IrelandDraft = {
+    ...naturalisation,
+    pathways: ['IE-STAMP5'],
+  };
+  expect(
+    irelandRequest(stamp5, 'IE-STAMP5').permissions[0].registeredOn,
+  ).toBe('2026-11-01');
+  const reversed: IrelandDraft = {
+    ...stamp5,
+    permissions: [{ kind: 'stamp4-tpts', from: '2026-10-15', registeredOn: '2026-10-01' }],
+  };
+  expect(ie.validateStep(reversed)['ie-permissions-0-registeredOn']).toBe(
+    'ie.error.order',
+  );
+  expect(t('ie.hint.registeredOn', 'en')).toContain(
+    String(irelandFull2026_11.naturalisation.temporaryProtection.value.schemeRegistrationAge),
+  );
+});
+

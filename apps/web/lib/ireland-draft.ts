@@ -249,6 +249,7 @@ const datetime = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}Z$/;
 // Later dates in a record must not come before the earlier ones.
 const ordered = [
   ['from', 'to'],
+  ['from', 'registeredOn'],
   ['departed', 'returned'],
   ['leftOn', 'returnedOn'],
   ['offerFrom', 'offerEnd'],

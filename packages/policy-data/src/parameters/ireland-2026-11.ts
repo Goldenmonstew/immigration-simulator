@@ -229,7 +229,11 @@ export const irelandFull2026_11 = {
     // counts it (PD-460). The Transition Scheme grants Stamp 4 from the
     // grant letter, to be registered within this many days (PD-463).
     temporaryProtection: {
-      value: { schemeRegistrationDays: 90 },
+      // Scheme Stamp 4 is registered within `schemeRegistrationDays` of the
+      // grant letter from `schemeRegistrationAge`; younger children need not
+      // register (SRC-566 Policy §§11.1–11.2, p14). Neither counts for
+      // Stamp 5 by itself (PD-463).
+      value: { schemeRegistrationDays: 90, schemeRegistrationAge: 16 },
       sources: [
         {
           srcId: 'SRC-590',

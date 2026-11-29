@@ -938,6 +938,7 @@ export const topFields = {
       to: date({ hint: 'permissionTo' }),
       registeredOn: date({
         hint: 'registeredOn',
+        paths: ['IE-STAMP5'],
         when: { name: 'kind', is: 'stamp4-tpts' },
       }),
     },
