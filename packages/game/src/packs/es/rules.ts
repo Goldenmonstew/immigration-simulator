@@ -214,7 +214,7 @@ const minutesOf = (id: string) => esActions.find((a) => a.id === id)!.minutes;
  * Long-term residence needs a cita previa first, tried once a day at the
  * library; nationality goes straight to the civil registry.
  */
-function fileableToday(state: EsState, kind: 'lt' | 'nat') {
+export function fileableToday(state: EsState, kind: 'lt' | 'nat') {
   if (!office.dayKinds!.includes(state.day.kind)) return false;
   let minute = Math.max(state.day.minute, office.opens);
   if (kind === 'lt' && !state.flags.includes('cita-booked')) {

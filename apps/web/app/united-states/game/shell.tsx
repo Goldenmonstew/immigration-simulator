@@ -172,6 +172,8 @@ export const usCountry: GameCountry<UsKinds> = {
       .map((check) => check.title);
     return titles?.length ? [...new Set(titles)] : undefined;
   },
+  // The Federal Building takes an application only with an hour left.
+  visaPlace: (state) => (usGame.officeTimeLeft(state) ? 'visa' : null),
   visaStatus: (state) => ({
     months: usGame.visaMonthsLeft(state),
     renewed: state.flags.includes('quarter-visa-renewed'),

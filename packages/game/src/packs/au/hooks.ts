@@ -185,15 +185,13 @@ const lodging = auActions.find(({ id }) => id === 'settle')!.minutes;
  * is still to come before the current visa ends: today's, while a 191 still
  * fits before it shuts (the shared menu's cut-off), or a later quarter's.
  */
+/** Whether the service centre can still take a 191 today, before it shuts. */
+export const centreTimeLeft = ({ day }: AuState) =>
+  centre.dayKinds!.includes(day.kind) && day.minute + lodging <= centre.closes;
+
 export function lodgingDayLeft(state: AuState): boolean {
   const to = currentVisa(state).to!;
-  const { day } = state;
-  if (
-    centre.dayKinds!.includes(day.kind) &&
-    day.minute + lodging <= centre.closes &&
-    day.date <= to
-  )
-    return true;
+  if (centreTimeLeft(state) && state.day.date <= to) return true;
   return workdayAfter(state, addDays(state.date, 1)) <= to;
 }
 

@@ -222,6 +222,8 @@ export const grCountry: GameCountry<GrKinds> = {
         : 'gr.pathway.GR-GREEK-FAMILY-PR'
       : undefined,
   visaNotice: renewalNotice,
+  // The office takes an application only with an hour left before closing.
+  visaPlace: (state) => (grGame.officeTimeLeft(state) ? 'visa' : null),
   placeNote(state, place) {
     if (place !== 'visa') return undefined;
     const expiry = state.timeline.currentCardExpiresOn;

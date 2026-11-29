@@ -22,6 +22,9 @@ import { ptCountry, ptShell } from '../app/portugal/game/shell';
 import { ukCountry, ukShell } from '../app/uk/game/shell';
 import { usCountry, usShell } from '../app/united-states/game/shell';
 
+/** Minutes of paperwork a country's own filing checks keep before closing. */
+const paperwork: Record<string, number> = { au: 60, gr: 60, ie: 60, us: 60 };
+
 /** Countries whose status bar counts down to a document's end date. */
 const countries = [
   [auCountry, auShell],
@@ -95,7 +98,25 @@ test.each(
       visaPlaceOf(c, { ...state, day: { ...state.day, kind, minute } });
     expect(state.day.kind).toBe('workday');
     expect(at('workday', 420)).toBe('visa');
-    expect(at('workday', office.hours!.closes - 1)).toBe('visa');
+    // Countries that know how long the paperwork takes ask for that much time
+    // before closing (review133-1); the others go by the closing time.
+    if (c.id === 'es') {
+      // Spain asks whether a cita previa and the filing still fit today.
+      for (let minute = 420; minute <= office.hours!.closes; minute += 10)
+        expect(at('workday', minute), String(minute)).toBe(
+          es.fileableToday(
+            { ...state, day: { ...state.day, minute } } as never,
+            'lt',
+          )
+            ? 'visa'
+            : null,
+        );
+      expect(at('workday', office.hours!.closes - 60)).toBeNull();
+    } else {
+      const last = office.hours!.closes - (paperwork[c.id] ?? 1);
+      expect(at('workday', last)).toBe('visa');
+      expect(at('workday', last + 1)).toBeNull();
+    }
     expect(at('workday', office.hours!.closes)).toBeNull();
     for (const kind of ['weekend', 'special'] as const)
       expect(at(kind, 600)).toBe(
@@ -105,6 +126,24 @@ test.each(
       );
   },
 );
+
+test('the Greek Blue Card warning at 14:20 on the last workday has no button (review133-1)', () => {
+  // The card ended on 2026-09-14; the quarter's workday is 2026-09-15 and the
+  // migration office closes at 14:30, with an hour of paperwork.
+  const fresh = grCountry.game.newGame('bluecard', 4, 'zh-CN');
+  const state = {
+    ...fresh,
+    date: '2026-09-01',
+    quarter: 4 as const,
+    pendingEvent: undefined,
+    day: { ...fresh.day, date: '2026-09-15', minute: 860 },
+  };
+  expect(grCountry.visaNotice!(state)?.zhCN).toContain('没有能续期的工作日');
+  expect(visaPlaceOf(grCountry, state)).toBeNull();
+  expect(
+    visaPlaceOf(grCountry, { ...state, day: { ...state.day, minute: 810 } }),
+  ).toBe('visa');
+});
 
 test('no button walks to the office once nothing can be filed there in this game', () => {
   // Australia: no service centre workday is left before the visa ends.

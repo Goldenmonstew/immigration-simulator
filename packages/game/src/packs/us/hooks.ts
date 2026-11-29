@@ -114,6 +114,11 @@ const visaHours = usPlaces.find((place) => place.id === 'visa')!.hours!;
 /** A quarter's workday, as the shared day plan sets it (game.ts beginDay). */
 export const workdayOf = quarterWorkday;
 
+/** Whether the Federal Building can still take an application today. */
+export const officeTimeLeft = (state: UsState) =>
+  visaHours.dayKinds!.includes(state.day.kind) &&
+  state.day.minute + b.minutes.paperwork <= visaHours.closes;
+
 /**
  * Whether a trip home would keep a conditional resident away on every day the
  * I-751 can still go in. The Federal Building opens on the quarter's workday,
@@ -125,11 +130,7 @@ export function tripSkipsI751(state: UsState, months: number): boolean {
   if (!conditional(state)) return false;
   const back = addMonths(state.day.date, months);
   const skipped: IsoDate[] = [];
-  if (
-    state.day.kind === 'workday' &&
-    state.day.minute + b.minutes.paperwork <= visaHours.closes
-  )
-    skipped.push(state.day.date);
+  if (officeTimeLeft(state)) skipped.push(state.day.date);
   for (
     let start = addMonths(state.date, b.monthsPerQuarter);
     start < back;

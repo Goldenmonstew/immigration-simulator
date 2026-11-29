@@ -122,6 +122,7 @@ export {
   cardNotice,
   lateFilingDeadline,
   ltFilingClosed,
+  fileableToday,
   pathwayOf,
   type EsColumn,
   type EsEffect,

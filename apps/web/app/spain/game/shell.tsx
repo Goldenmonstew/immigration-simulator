@@ -19,7 +19,6 @@ import {
   type SpainDraft,
 } from '../../../lib/spain-draft';
 import { presentSpainResult, spainModule } from '../../../lib/spain-module';
-import { visaOfficeToday } from '../../game-shell/session';
 import { createGameShell } from '../../game-shell/shell';
 import type { GameCountry } from '../../game-shell/types';
 import styles from '../../uk/game/game.module.css';
@@ -196,13 +195,16 @@ export const esCountry: GameCountry<EsKinds> = {
   // still be filed, and when the story ends.
   visaNotice: esGame.cardNotice,
   // Once the card has expired only long-term residence can still be filed:
-  // no button to the office when it is unmet or this game has no time left.
+  // no button to the office when it is unmet or this game has no time left,
+  // nor when a cita previa and the filing no longer fit before closing today.
   visaPlace(state) {
     const expired = esGame.currentPermit(state).to! < state.day.date;
     const lt = esGame.pathwayOf(esGame.currentResult(state), 'lt')?.status;
     return expired && (lt !== 'MET' || esGame.ltFilingClosed(state))
       ? null
-      : visaOfficeToday(esGame.places, state);
+      : esGame.fileableToday(state, 'lt')
+        ? 'visa'
+        : null;
   },
   placeNote(state, place) {
     if (place !== 'visa') return;
