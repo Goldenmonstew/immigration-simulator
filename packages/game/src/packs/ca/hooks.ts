@@ -410,8 +410,8 @@ export function nextStep(state: CaState): Text | undefined {
       );
     if (testResult(state)?.outcome === 'finally-failed')
       return t(
-        `${testAttempts} 次入籍考试机会都没通过（SRC-263），评估里公民知识考试判为未满足。之后怎么处理，游戏没有收录。`,
-        `All ${testAttempts} citizenship test chances were used without a pass (SRC-263), so the assessment finds the test not met, which is final. The game does not cover what follows.`,
+        `${testAttempts} 次入籍考试机会都没通过（SRC-263），本局的评估把公民知识考试判为未满足，这是本局的最终结果。之后怎么处理，游戏没有收录。`,
+        `All ${testAttempts} citizenship test chances were used without a pass (SRC-263), so this game’s assessment finds the test not met; that is the final result in this game. The game does not cover what follows.`,
       );
     if (flags.includes('cit-test-invited')) return;
     if (flags.includes('cit-applied'))

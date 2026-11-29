@@ -984,6 +984,12 @@ test('three failed citizenship tests show the final result, not "applied", from 
         outcome: 'NOT_MET',
         percent: 0,
       });
+      // The office speaks of this game's result, not the real process's
+      // next steps (review133-3).
+      const step = ca.nextStep(failed)!;
+      expect(step.en).not.toContain('which is final');
+      expect(step.en).toContain('final result in this game');
+      expect(step.zhCN).toContain('本局的最终结果');
     }
     played = nextQuarter(failed);
     if (i < values.citTestFormat.value.attempts - 1)
