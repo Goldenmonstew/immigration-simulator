@@ -43,8 +43,8 @@
 
 **事项 5：SRC-274 与新登记的 SRC-570**
 
-- 变化：274e 目录里 "Pilot program to exempt … from paragraph R117(9)(d) or R125(1)(d) exclusion" 改称 "Public policy …"。按链接取政策正文（SRC-570，Date modified 2026-11-26）：这项公共政策 2019-05-31 宣布、先后延长，最后一期 2023-09-10 至 2026-09-10，"As of September 11, 2026, the public policy is expired"；2026-09-10 及以前收件（含其后发回重审）的仍适用，此后收件的按 R117(9)(d)／R125(1)(d) 审，只能靠 H&C（IRPA ss.25、25.1）或 R117(10)／R125(2) 例外。适用条件：担保人以重新安置难民、受保护人、家庭类或 SCLPC 类配偶、伴侣或受抚养子女身份取得 PR，且该成员若当时申报不会使担保人失去资格。
-- 判断（第一轮实现；说明里的担保人类别与例外写法已由 review148-1、review148-2 的审核修正取代，见文末）：不是转为长期政策，而是已失效。`family.ts` CA-R74 已按用户回答 `priorDisclosureExamOrExceptionConfirmed`（先前申报、检查或例外已确认）判定，模型不另建一条规则；在 CA-R74 说明里写明这项政策只适用于 2026-09-10 及以前收件，以及其后可用的例外（参数 `undeclaredMemberPolicyLastReceipt`，来源 SRC-570）。判定逻辑不变。
+- 变化：274e 目录里 "Pilot program to exempt … from paragraph R117(9)(d) or R125(1)(d) exclusion" 改称 "Public policy …"。按链接取政策正文（SRC-570，Date modified 2026-11-26）：这项公共政策 2019-05-31 宣布、先后延长，最后一期 2023-09-10 至 2026-09-10，"As of September 11, 2026, the public policy is expired"；2019-05-31 至 2026-09-10 收件的（含其后发回重审的）适用；2019-05-31 前收件的，须当日仍在审，或在 2019-05-31 至 2026-09-10 期间待重新考虑或发回重审才适用；2026-09-11 起收件的按 R117(9)(d)／R125(1)(d) 审，只能靠 H&C（IRPA ss.25、25.1）或例外（家庭类 R117(10)、SCLPC 类 R125(2)）。适用条件（须同时满足）：被担保人是家庭类的配偶、同居伴侣、婚姻性伴侣或受抚养子女，或 SCLPC 类的配偶或同居伴侣；担保人以重新安置难民、受保护人、家庭类被担保的配偶、同居伴侣、婚姻性伴侣或受抚养子女，或 SCLPC 类被担保的配偶或同居伴侣身份取得 PR；该家庭成员若当时申报并受检，不会使担保人失去原类别资格。排除条件本身按条文：担保人以往申请并成为 PR，而在那次申请时被担保人是其不随行家庭成员且未接受检查（是否申报不是要件）。（以上为 review148-3 后的最终口径。）
+- 判断（本条与下一条测试说明均为第一轮实现；CA-R74 说明里的排除条件、担保人类别、例外与过渡条件写法已由 review148-1、review148-2、review148-3 的审核修正取代，见文末）：不是转为长期政策，而是已失效。`family.ts` CA-R74 已按用户回答 `priorDisclosureExamOrExceptionConfirmed`（先前申报、检查或例外已确认）判定，模型不另建一条规则；在 CA-R74 说明里写明这项政策只适用于 2026-09-10 及以前收件，以及其后可用的例外（参数 `undeclaredMemberPolicyLastReceipt`，来源 SRC-570）。判定逻辑不变。
 - 测试：`canada-family-full.test.ts` "task 148: R74 notes the expired R117(9)(d) public policy (SRC-570)"。
 
 **事项 6：SRC-077、078、265、271**（IRCC 操作手册各页）
@@ -163,3 +163,34 @@
 ### 发现与建议
 
 - 建议另开任务，把各国引用多页来源中某一页的定位都补上页面地址（`ref` 已支持第三个参数）。
+
+## 审核修正（review148-3）
+
+第三轮 Codex 审核：1 个问题、2 条风险、1 条建议，按协调员的决定处理。分支先已由协调员合入最新 main（`eccfc950`）。每项先写测试并确认修改前失败（引擎 2 项、网页 1 项），再改代码。
+
+### 做了什么（按 commit）
+
+| PROGRESS | commit | 内容 |
+|---|---|---|
+| 1796 | `Fix: CA-R74 说明按 IRPR 条文写排除条件并限定过渡期（review148-3）` | 问题：逐句对照 IRPR s.117(9)(d)、s.125(1)(d) 英文原文（"the sponsor previously made an application for permanent residence and became a permanent resident and, at the time of that application, the foreign national was a non-accompanying family member of the sponsor and was not examined"），中英文说明改为：担保人以往申请并成为 PR，而在那次申请时被担保人是其不随行家庭成员且未接受检查的，不能被担保；是否申报不是条文要件，已申报但未受检同样会被排除。不再用"未经申报"概括。风险 1：回 SRC-570 "Applications received on or before September 10, 2026" 与 "Transitional cases" 核对后写明：2019-05-31 前收件的，须当日仍在审，或在 2019-05-31 至 2026-09-10 期间待重新考虑或经上诉、司法复核发回重审；2026-09-10 之后才发回重审的不适用（2019-05-31 至 2026-09-10 收件、之后才发回重审的仍适用）。问卷题面：原来问"以往已申报并审查，或例外已确认"，按条文改为"担保人当年申请永久居民时，该子女随行、已作为不随行家庭成员接受检查或当时还不是其家庭成员，或例外已确认"。取舍：字段名与取值含义不变，答"是"仍表示不受这项排除；原来按"已申报并审查"答"是"的，在新问法下仍为"是"；只有"当时还不是其家庭成员"一类在旧问法下可能答了"否"或留空，新问法更贴近条文，旧答案不做转换。判定不变。 |
+| 1797 | `Fix: 魁省执照的到期日与没有到期日不再并存（review148-3）` | 风险 2：问卷已有的条件显示只到分节（`when`），这次给字段加 `shownWhen`（按所在记录决定是否显示），`activeCanadaAnswers` 同步略过不显示的字段，所以它们不进评估与分享。"没有到期日"只在证明类型为正式执照且没填到期日时显示；填了到期日就隐藏并丢弃，选了"没有到期日"的人自然不会再填到期日。引擎在两项同时存在时也以到期日为准。旧值同时带过期到期日与"没有到期日"时，结果为不满足，不再得出 `MET`。 |
+| 1798 | `Docs: 任务 148 报告补审核修正一节（review148-3）` | 建议：事项 5 的来源摘要改为最终口径（SCLPC 担保人的原类别只有配偶或同居伴侣，补排除条件与过渡条件），"第一轮实现"的标记覆盖到判断与测试两段。本节。 |
+
+### 测试
+
+- `canada-family-full.test.ts` "task 148: R74 notes …"：中英文说明不再含"未经申报"，含"不随行家庭成员且未接受检查""已申报但未受检"、条文英文原句与 "declared but not examined"；含"之后才发回重审的不适用"与 "sent back only after"。
+- `canada-quebec-full.test.ts` "task 148: Stream 3 professional-order French documents"：同时带过期到期日与"没有到期日"为不满足。
+- `apps/web/test/canada.test.tsx` round-trip 用例：两项并存的草稿分享后不带"没有到期日"，结果为不满足；填了到期日时问卷不显示该题，没填时显示。
+
+### 怎么验证的
+
+- 修改前：新加的断言在改代码前运行，引擎 2 项（家庭、魁省）与网页 1 项全部失败；改后通过。
+- 完整验收：`VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test && pnpm build`，退出码 0：error-report 3 项、policy-data 67 项、engine 6279 项通过 1 项跳过、game 1617 项、web 1413 项，英国平衡测试没有超时。日志 `<scratchpad>/gate-148-review3.log`。
+- e2e：确认 4517 端口空闲后，`cd apps/e2e && E2E_PORT=4517 npx playwright test tests/canada.spec.ts tests/canada-game.spec.ts --project=desktop --reporter=line`，7 项通过；已删除 `apps/e2e/test-results`，端口已释放。日志 `<scratchpad>/e2e-148-review3.log`。
+- `git diff --check origin/main...HEAD` 无输出。
+- 提交钩子每次都通过，没有使用 `--no-verify`。
+
+### 没做或没验证的
+
+- 没有在浏览器里检查"没有到期日"一题随到期日显示、隐藏的交互，留给视觉验收。
+- `shownWhen` 目前只用在这一题；问卷校验（`validateStep`）对不显示的字段没有另加处理，因为它被隐藏时值已不进评估与分享。
