@@ -1187,12 +1187,12 @@ const messages = {
     'Intra-company transferee (category (i) once split)',
   ],
   'jp.option.transfer2': [
-    '企業内転勤2号（新设）',
-    'Intra-company transferee (ii) (new)',
+    '企業内転勤2号（{newStatusesFrom} 起）',
+    'Intra-company transferee (ii) (from {newStatusesFrom})',
   ],
   'jp.option.ikuseiShuro': [
-    '育成就労（新设）',
-    'Employment for Skill Development (new)',
+    '育成就労（{newStatusesFrom} 起）',
+    'Employment for Skill Development (from {newStatusesFrom})',
   ],
   'jp.option.nursing': ['介護', 'Nursing care'],
   'jp.option.entertainer': ['興行', 'Entertainer'],

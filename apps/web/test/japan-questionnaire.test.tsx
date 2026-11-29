@@ -9,6 +9,8 @@ import { readPageResult } from '../lib/page-result';
 import { t } from '../i18n';
 import { LocaleContext } from '../i18n/locale';
 import { japanSteps, type JapanDraft } from '../lib/japan-draft';
+import { japanOptionLabel } from '../lib/japan-fields';
+import { japanFull2026_11 } from '@uk-immigration/policy-data';
 import { japanModule as jp } from '../lib/japan-module';
 import { decodeDraft, encodeDraft } from '../lib/share';
 import {
@@ -2842,9 +2844,16 @@ test.each([
         evidence: { status: { kind, grantedPeriodMonths } },
       },
     };
-    expect(form({ ...draft, step: 3 })).toContain(
-      `>${t(`jp.option.${kind}`, 'en')}</option>`,
+    const html = form({ ...draft, step: 3 });
+    expect(html).toContain(
+      `>${japanOptionLabel(t(`jp.option.${kind}`, 'en'))}</option>`,
     );
+    // review144-2: the new statuses show their start date from the parameters.
+    if (kind !== 'transfer')
+      expect(html).toContain(
+        ` (from ${japanFull2026_11.values.longestPeriod.value.newStatusesFrom})</option>`,
+      );
+    expect(html).not.toContain('{newStatusesFrom}');
     const shared = decodeDraft(jp, encodeDraft(jp, draft))!;
     expect(shared.permanentResidence.evidence.status).toMatchObject({
       kind,
