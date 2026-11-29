@@ -1542,6 +1542,99 @@ describe('citizenship by grant', () => {
       check(australian({}, offshore, false), 'NZ-P3-1-STATUS').status,
     ).toBe('MET');
   });
+  // The entitlement on a given day (review149-2). A citizen meets s8(2)(a)
+  // throughout (SRC-231 p8). A permanent resident needs the resident visa
+  // granted on arrival: not yet before the first one, open while abroad on a
+  // listed trip because it expired on departure (SRC-575, PD-470), met in
+  // New Zealand. A permanent resident visa or a confirmed entitlement is
+  // another basis on any day.
+  describe.each([
+    // identity, position, other basis, expected NZ-P3-1-STATUS
+    ['australian-citizen', 'in-nz', 'none', 'MET'],
+    ['australian-citizen', 'in-nz', 'prv', 'MET'],
+    ['australian-citizen', 'in-nz', 'confirmed', 'MET'],
+    ['australian-citizen', 'on-trip', 'none', 'MET'],
+    ['australian-citizen', 'on-trip', 'prv', 'MET'],
+    ['australian-citizen', 'on-trip', 'confirmed', 'MET'],
+    ['australian-citizen', 'before-first', 'none', 'MET'],
+    ['australian-citizen', 'before-first', 'prv', 'MET'],
+    ['australian-citizen', 'before-first', 'confirmed', 'MET'],
+    ['australian-permanent-resident', 'in-nz', 'none', 'MET'],
+    ['australian-permanent-resident', 'in-nz', 'prv', 'MET'],
+    ['australian-permanent-resident', 'in-nz', 'confirmed', 'MET'],
+    ['australian-permanent-resident', 'on-trip', 'none', 'UNKNOWN'],
+    ['australian-permanent-resident', 'on-trip', 'prv', 'MET'],
+    ['australian-permanent-resident', 'on-trip', 'confirmed', 'MET'],
+    ['australian-permanent-resident', 'before-first', 'none', 'NOT_MET'],
+    ['australian-permanent-resident', 'before-first', 'prv', 'MET'],
+    ['australian-permanent-resident', 'before-first', 'confirmed', 'MET'],
+  ] as const)(
+    'Australian entitlement on the day: %s, %s, other basis %s',
+    (basis, position, other, expected) => {
+      it(`is ${expected}`, () => {
+        // Assessed on 2026-11-23. On a trip from 2026-11-10 to 2026-12-01, or
+        // in New Zealand on another visa until a first resident visa on
+        // arrival on 2026-12-01.
+        const onTrip = position === 'on-trip';
+        const path = australian(
+          {
+            australianBasis: basis,
+            ...(position === 'before-first'
+              ? { firstAustralianResidentVisaOn: '2026-12-01' }
+              : {}),
+            ...(other === 'confirmed' ? { entitlementConfirmed: true } : {}),
+          },
+          {
+            ...(onTrip
+              ? {
+                  trips: [
+                    ...trips,
+                    { departed: '2026-11-10', returned: '2026-12-01' },
+                  ],
+                }
+              : {}),
+            ...(other === 'prv' ? { permanentResidentVisa: '2024-01-01' } : {}),
+          },
+          !onTrip,
+        );
+        const status = check(path, 'NZ-P3-1-STATUS');
+        expect(status.status).toBe(expected);
+        if (expected === 'UNKNOWN')
+          expect(status.pendingDetails).toContain('PD-470');
+      });
+    },
+  );
+  it('projects a permanent resident past a listed trip abroad on the projected date (review149-2)', () => {
+    // First resident visa on arrival 2022-10-01; presence is met from
+    // 2027-05-29, but the applicant is abroad from 2027-05-20 to 2027-06-02.
+    // The visa expired on departure, so the earliest date is the return.
+    const req = {
+      trips: [{ departed: '2027-05-20', returned: '2027-06-02' }],
+    };
+    const first = { firstAustralianResidentVisaOn: '2022-10-01' };
+    const pr = australian(
+      { ...first, australianBasis: 'australian-permanent-resident' },
+      req,
+    );
+    expect(pr.status).toBe('FUTURE');
+    expect(pr.earliestDate).toBe('2027-06-02');
+    // A citizen is not affected (SRC-231 p8).
+    const citizen = australian(first, req);
+    expect(citizen.status).toBe('FUTURE');
+    expect(citizen.earliestDate).toBe('2027-05-29');
+    // Assessed on each of those days with the same answers.
+    const on = (simulationDate: string) =>
+      check(
+        australian(
+          { ...first, australianBasis: 'australian-permanent-resident' },
+          { ...req, simulationDate },
+        ),
+        'NZ-P3-1-STATUS',
+      ).status;
+    expect(on('2027-05-20')).toBe('MET');
+    expect(on('2027-05-29')).toBe('UNKNOWN');
+    expect(on('2027-06-02')).toBe('MET');
+  });
   it('projects the earliest Australian date on the same count as presence today', () => {
     // First resident visa on arrival 2022-10-01, assessed 2026-11-23: the
     // first of the five years needs 240 days from 2022-10-01, which it has

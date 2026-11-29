@@ -1336,7 +1336,12 @@ function citizenshipCharacter(ctx: NzContext, c: CitizenshipEvidence) {
 // arrival brings a new one (R5.30.1) and departures end it (SRC-575), so no
 // travel conditions lapse. Days after the simulation date assume no trips
 // beyond those listed. Undefined while the current absence has no known start.
-function australianPresence(ctx: NzContext, r: ResidentRecord, start?: string) {
+function australianPresence(
+  ctx: NzContext,
+  r: ResidentRecord,
+  start: string | undefined,
+  entitledOn: (on: string) => boolean | undefined,
+) {
   const { trips } = ctx.time;
   const known =
     r.onshore === true ||
@@ -1368,8 +1373,40 @@ function australianPresence(ctx: NzContext, r: ResidentRecord, start?: string) {
     !earliest && on <= addYears(ctx.date, HORIZON_YEARS);
     on = addDays(on, 1)
   )
-    if (met(on)) earliest = on;
+    if (met(on) && entitledOn(on) === true) earliest = on;
   return { count, met: met(ctx.date), earliest };
+}
+
+// s8(2)(a) for an Australian applicant on a given day. SRC-231 p8: an
+// Australian citizen clearly meets it; so does an Australian permanent
+// resident issued a resident visa, which is granted on each arrival and
+// expires on departure (SRC-575). Before the first one the basis does not
+// exist yet; on a listed trip abroad the reading is open (PD-470). A
+// permanent resident visa, or an answer confirming the entitlement, is
+// another basis on any day.
+function australianEntitlementAt(
+  ctx: NzContext,
+  r: ResidentRecord,
+  c: CitizenshipEvidence,
+  on: string,
+): boolean | undefined {
+  if (c.entitlementConfirmed !== undefined) return c.entitlementConfirmed;
+  if (
+    c.australianBasis === 'australian-citizen' ||
+    hasDate(ctx.time.permanentResidentVisa, on)
+  )
+    return true;
+  const first = c.firstAustralianResidentVisaOn;
+  if (!first) return undefined;
+  if (first > on) return false;
+  const trips = ctx.time.trips ?? [];
+  if (trips.some((t) => t.departed < on && on < t.returned)) return undefined;
+  if (on === ctx.date) return r.onshore === true ? true : undefined;
+  // Abroad now with no return date: later days are open too.
+  const openTrip =
+    r.onshore === false &&
+    !trips.some((t) => t.departed <= ctx.date && ctx.date <= t.returned);
+  return on > ctx.date && openTrip ? undefined : true;
 }
 
 function citizenshipPath(
@@ -1401,12 +1438,7 @@ function citizenshipPath(
   // permanent residents issued a resident visa. That visa ends on departure
   // (SRC-575); abroad without other residence the reading is open (PD-470).
   const entitled = australian
-    ? (c.entitlementConfirmed ??
-      (!australianPr ||
-      hasDate(ctx.time.permanentResidentVisa, ctx.date) ||
-      r.onshore === true
-        ? true
-        : undefined))
+    ? australianEntitlementAt(ctx, r, c, ctx.date)
     : r.expired === true && !hasDate(ctx.time.permanentResidentVisa, ctx.date)
       ? false
       : (c.entitlementConfirmed ??
@@ -1438,7 +1470,9 @@ function citizenshipPath(
       ? all(...presenceChecks.map((check) => check.met))
       : undefined;
   const onArrival = australian
-    ? australianPresence(ctx, r, c.firstAustralianResidentVisaOn)
+    ? australianPresence(ctx, r, c.firstAustralianResidentVisaOn, (on) =>
+        australianEntitlementAt(ctx, r, c, on),
+      )
     : undefined;
   const days = australian
     ? (from: string, until: string) => onArrival?.count(from, until)

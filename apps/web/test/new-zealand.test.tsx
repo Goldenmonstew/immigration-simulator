@@ -850,6 +850,51 @@ test('an Australian basis counts every day present since the first resident visa
   expect(t('nz.f.residentGranted' as TranslationKey)).not.toContain('首次');
 });
 
+test('the comparison page reassesses an Australian permanent resident on a trip planned past the projected date (review149-2)', () => {
+  // First resident visa on arrival 2022-10-01, in New Zealand on
+  // 2026-11-23, abroad from 2027-05-20 to 2027-06-02. Presence is met from
+  // 2027-05-29, but the visa expires on departure (SRC-575): the earliest
+  // date is the return, and a day abroad is open (PD-470).
+  const base = australianDraft({
+    australianBasis: 'australian-permanent-resident',
+    firstAustralianResidentVisaOn: '2022-10-01',
+  });
+  const draft: NzDraft = {
+    ...base,
+    answers: {
+      ...base.answers,
+      residentVisa: { granted: '2022-10-01', category: 'general' },
+      trips: [{ departed: '2027-05-20', returned: '2027-06-02' }],
+    },
+  };
+  expect(outcome(draft, 'NZ-CITIZENSHIP')).toMatchObject({
+    status: 'FUTURE',
+    earliestDate: '2027-06-02',
+  });
+  // From the result page into the comparison page, moving only the date.
+  const linked = linkedResultDraft(nz, '#draft=' + encodeDraft(nz, draft))!
+    .draft as NzDraft;
+  const on = (date: string) => {
+    const knobs = { ...nz.whatif.initial(linked), date };
+    expect(nz.whatif.validate(linked, knobs)).toEqual({});
+    return outcome(nz.whatif.apply(linked, knobs), 'NZ-CITIZENSHIP');
+  };
+  // The planned departure day is still in New Zealand; presence falls
+  // short, and the projection again skips the trip.
+  expect(on('2027-05-20')).toMatchObject({
+    status: 'FUTURE',
+    earliestDate: '2027-06-02',
+  });
+  expect(on('2027-05-29')).toMatchObject({
+    status: 'UNKNOWN',
+    checks: { 'NZ-P3-1-STATUS': 'UNKNOWN', 'NZ-P3-1-PRESENCE': 'MET' },
+  });
+  expect(on('2027-06-02')).toMatchObject({
+    status: 'MET',
+    checks: { 'NZ-P3-1-STATUS': 'MET' },
+  });
+});
+
 test('an earlier yes-or-no Australian answer reads back unanswered', () => {
   const old = australianDraft({ australianBasis: true });
   const link = Buffer.from(
