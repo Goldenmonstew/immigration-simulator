@@ -688,4 +688,22 @@ test('task 148: R74 notes the expired R117(9)(d) public policy (SRC-570)', () =>
   expect(check.explanation).toContain('2026-09-10');
   expect(check.explanation).toContain('117(9)(d)');
   expect(check.sources.map((s) => s.srcId)).toContain('SRC-570');
+  // review148-1 #3: both statutory exceptions, the class-specific sponsor
+  // scope and the "would not have made the sponsor ineligible" condition.
+  expect(check.explanation).toContain('s.117(10)');
+  expect(check.explanation).toContain('s.125(2)');
+  expect(check.explanation).toContain('不会使担保人');
+  const en = evaluateCanadaFull({
+    simulationDate: '2026-11-23',
+    dateOfBirth: '1990-01-01',
+    locale: 'en',
+    family: { ...base, filingDate: undefined },
+    federal,
+  })
+    .columns[0].pathways.find((p) => p.id === 'CA-FAMILY')!
+    .checks.find((c) => c.id === 'CA-R74')!;
+  expect(en.explanation).toContain(
+    'family class: a spouse, common-law partner, conjugal partner or dependent child; SCLPC class: a spouse or common-law partner',
+  );
+  expect(en.explanation).toContain('would not have made the sponsor ineligible');
 });

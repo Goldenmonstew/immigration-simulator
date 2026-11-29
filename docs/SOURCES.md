@@ -3193,7 +3193,12 @@ PDF 为对开页，物理 p12 含印刷页 22–23（健康保险，60 岁及以
 
 ### SRC-570 IRCC 免除 IRPR s.117(9)(d)／s.125(1)(d) 排除的公共政策
 
-页面 Date modified 2026-11-26，由 SRC-274e 目录链接进入。首段：未申报并接受检查的非随行家庭成员按 R117(9)(d)／R125(1)(d) 终身不能在家庭类或 SCLPC 类被担保；2019-05-31 宣布试点，先后延长，最后一期 2023-09-10 至 2026-09-10，"As of September 11, 2026, the public policy is expired"。"Applications received on or before September 10, 2026" 与 "Applications received after September 10, 2026"：2026-09-10 及以前收件（含其后发回重审）的仍适用，2026-09-11 起收件的按 R117(9)(d)／R125(1)(d) 审，除非适用 H&C（IRPA ss.25、25.1）或 R117(10)／R125(2) 例外。"Eligibility"：担保人须以重新安置难民、受保护人、家庭类或 SCLPC 类配偶、伴侣或受抚养子女身份取得 PR，且该成员若当时申报不会使担保人失去资格。
+页面 Date modified 2026-11-26，由 SRC-274e 目录链接进入。首段：未申报或未接受检查的非随行家庭成员，按 R117(9)(d)（家庭类）或 R125(1)(d)（SCLPC 类）终身不能被担保；2019-05-31 宣布试点，先后延长，最后一期 2023-09-10 至 2026-09-10，"As of September 11, 2026, the public policy is expired"。
+
+- "Applications received after September 10, 2026"：2026-09-11 起收件的按 R117(9)(d)／R125(1)(d) 审，除非适用 H&C（IRPA ss.25、25.1）或例外：家庭类 R117(10)、SCLPC 类 R125(2)。
+- "Applications received on or before September 10, 2026" 与 "Transitional cases"：2019-05-31 前收件且当日仍在审的、2019-05-31 至 2026-09-10 收件的（含其后发回重审的）、这期间待重新考虑的申请适用。
+- "Eligibility"（须同时满足）：被担保人以 SCLPC 类配偶或同居伴侣，或家庭类配偶、同居伴侣、婚姻性伴侣或受抚养子女身份申请；担保人以重新安置难民、受保护人、家庭类被担保的配偶、同居伴侣、婚姻性伴侣或受抚养子女，或 SCLPC 类被担保的配偶或同居伴侣身份取得 PR；该家庭成员若在担保人移民时申报并受检，不会使担保人在其申请类别中失去资格。受抚养子女按 IRPR s.2 定义，家庭类按 IRPR s.25.1 收件日锁龄。
+- "Cases where the public policy does not apply"：已因 R117(10)／R125(2) 免除的不适用；担保人以经济类等其他类别取得 PR 的不适用。
 
 - `policy-sources/2026-11-29-ca-family-r117-public-policy.html` → <https://www.canada.ca/en/immigration-refugees-citizenship/corporate/publications-manuals/operational-bulletins-manuals/permanent-residence/non-economic-classes/family-class-spouse/pilot-exempt-r117-r125.html>
 
