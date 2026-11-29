@@ -58,6 +58,7 @@ export {
   japanFull2026_11,
   japanImmigrationGuidance,
 } from './parameters/japan-2026-11';
+export { japanRevocation2027_04 } from './parameters/japan-revocation-2027-04';
 export {
   germany2026_11,
   germanyFull2026_11,
