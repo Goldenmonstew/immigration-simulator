@@ -1,0 +1,102 @@
+# 任务 149：新西兰——Operational Manual 迁址后的重新登记
+
+实现者：Claude Opus 5.5（子 agent）。分支 `fable/149-nz-opsmanual`。抓取日 2026-11-29，抓取串行、每次间隔 0.6 秒以上。
+
+## 1. 做了什么（按 commit）
+
+| PROGRESS | commit | 内容 |
+|---|---|---|
+| 1800 | `Docs: 新西兰 Operational Manual 迁址后重新登记快照与链接（任务 149）` | 事项 1、3（见 §1.1、§1.3） |
+| 1801 | `Docs: 刷新 IRD 税务居民页与宗教工作者签证页快照（任务 149）` | 事项 4（见 §1.4） |
+| 1802 | `Fix: 新西兰入籍按 DIA 指引处理澳大利亚居留依据与已解除的保护令（任务 149）` | 事项 5（见 §1.5） |
+| 1803 | `Docs: 任务 149 报告` | 本报告 |
+
+### 1.1 逐页重新登记（事项 1）
+
+- 原文出处：新站正文片段 `https://opmanual.immigration.govt.nz/content/en/<id>.html`（命令行用核对脚本的 User-Agent 即返回 200，无需浏览器 User-Agent）；目录 `content/en/toc.json`；发布批次 `content/en/info.txt`（Job 27841，2026-11-26 发布）；旧站跳转页 `https://www.immigration.govt.nz/opsmanual/` 内嵌 5,666 条旧编号到新地址的映射。
+- 登记表里 137 个 `opsmanual/<id>.htm` 快照（SRC-072、230、233、235–246、251、252）对应 136 页（SRC-072 的两份 R5.66 快照是同一页，合并为一份）。新快照 136 个，命名 `2026-11-29-nz-opmanual-<id>.html`。
+- **换了编号的 9 页**（旧编号不在 `toc.json`，新站片段 404）：
+
+  | 旧编号 | 条文 | 新编号 | 依据 |
+  |---|---|---|---|
+  | 90257 | SR3.35 Skilled Work Experience Pathway | 89966 | 旧站跳转页映射 |
+  | 90261 | SR3.40 Trades and Technician Pathway | 89967 | 同上 |
+  | 90266 | Appendix 21 Amber List | 89664 | 同上 |
+  | 90267 | Appendix 22 Red List | 89665 | 同上 |
+  | 90268 | Appendix 23 Trades and Technician occupations | 89666 | 同上 |
+  | 90550 | BN6.5 | 89936 | 同上 |
+  | 90551 | BN7.10 | 89938 | 同上 |
+  | 91283 | SR2.15 | 89954 | 同上 |
+  | 91747 | R5.125 | 91965 | 跳转页没有这一条；`toc.json` 里同名的现行条目（R5 下），`Effective 12/11/2026` 与旧快照一致 |
+
+  没有被撤销或并入别处的页：136 页都在 `toc.json` 里，且都是现行条目（名称不带"(dd/mm/yyyy)"历史版本后缀）。
+- **逐段对比**：旧快照取标题段到 `Effective` 段（跳过旧站导航、"IN THIS SECTION"／"PREVIOUS IMMIGRATION INSTRUCTIONS" 列表与页脚），新片段取全文，去标签、解实体后去掉全部空白逐字符比较：136 页全部一致（不做引号、破折号归一化也一致），`Effective` 日期全部不变。差异只有链接标签前后的换行（片段把 `</a>` 前后排版成多行）。
+- `data-modifieddate`：114 页晚于旧快照文件名里的生效日，其中 36 页是 2026-10-27、17 页是 2026-11-19，晚于旧快照抓取日（2026-11-23）的只有 SR7.15（79670，2026-11-26）。条文文字都没变，这个日期是新站内容管理的修改日（随发布批次与内部链接改写变化），不是条文生效日。登记备注里写明了这一点。
+- `docs/SOURCES.md`：各行 URL 改为片段地址（顺序不变），新增"网页版"地址；抓取日加"2026-11-29 迁址重抓"；快照与 SHA-256 换成新快照；各 SRC 登记备注逐个快照写一行 `` `policy-sources/<新快照>` → <片段地址> 条文号；网页版 <…>；此前版本：`<旧文件名>` ``，换号的写明旧编号；SRC-072 写总说明，其余各条引用。旧快照文件保留。SRC-072 备注里"`Effective` 日期即快照文件名中的日期"一句改为分前后两种命名。
+
+### 1.2 正文有变化的（事项 2）
+
+没有。136 页条文文字与此前快照一致，不影响 `packages/engine/src/new-zealand-*.ts` 与 `packages/policy-data` 的新西兰参数。（brief 写的 `packages/engine/src/new-zealand-full/` 目录不存在，新西兰引擎在 `packages/engine/src/new-zealand-*.ts`。）
+
+| 来源 | 页数 | 正文变化 | 是否影响规则 |
+|---|---|---|---|
+| SRC-072 | 6（7 个旧快照） | 无 | 不影响：RV2.5、RV2.10、RV1.15、R5.66、RV1.5、RV1.20 文字与生效日不变 |
+| SRC-230 | 22 | 无 | 不影响：同上 |
+| SRC-233 | 2（A6.10、A6.11） | 无 | 不影响 |
+| SRC-235–246、251、252 | 106 | 无（含换号的 9 页） | 不影响：换号只是新站编号，条文与生效日相同 |
+
+### 1.3 给用户看的链接（事项 3）
+
+- 给人看的地址用 `https://opmanual.immigration.govt.nz/#/showid/<id>`。新站路由里 `#/showid/<id>` 会跳到 `#/home/<id>/10/11`（片段里的站内链接也用 `#showid/<id>`），在浏览器里用 R5.125（91965）验证过：打开后跳到该编号的 `#/home/<id>/10/11` 页面，显示该条与 `Effective 12/11/2026`。
+- 没有用跳转页给的 `#/home/<id>/10/11`：仓库的敏感信息检查把其中的 `/home/<数字>/` 当成本机路径（`local-path` 规则）拦下提交；brief 不允许改放行清单，所以换成同样有效的 `#/showid/<id>`。
+- 改动：`apps/web/lib/sources.ts` 16 条；`docs/SOURCES.md` 正文里的旧链接；`docs/research/2026-11-20-six-country-research.md` 1 条；`docs/tasks/reports/84-nz-rules.md` 6 条。`docs/tasks/reports/120-source-check.md` 里的旧地址是在描述迁址本身，保留。`apps/web/test/policy-page.test.tsx` 断言 `sources.ts` 的地址出现在登记行里，所以登记行 URL 列末尾加了"网页版：<地址>"（核对脚本按快照逐个用备注映射，不受这个多出来的地址影响）。
+
+### 1.4 同批其他新西兰来源（事项 4）
+
+- **SRC-247**（ird.govt.nz）：此前快照页头带"Planned system test"横幅（11-28 15:00 至 11-29 09:00 停机），现在横幅已撤下，文本节点只少了这 3 段，其余相同（183 天、325 天、永久住所测试等）。刷新为 `2026-11-29-nz-ird-tax-residency.html`，不影响规则。
+- **SRC-073 宗教工作者居民签证页**：现在用命令行取得到完整页面（200，约 855 KB；以前是 Incapsula 拦截）。此前的浏览器节选里每一段文字在完整页面里都原样存在。换成完整快照 `2026-11-29-nz-religious-worker-resident-visa.html`，去掉该快照的 dynamic 标记。两次请求字节不同（页尾 Incapsula 脚本地址的参数），文字相同，核对结果为 markup-only。不影响规则。
+- **SRC-070、071**（legislation.govt.nz）：现行版页面、`whole.html`、PDF（`/en/2026-06-06.pdf`）与 XML（`/subscribe/…/latest/DLM443684.xml`）全部返回 AWS WAF 202 空响应，换浏览器 User-Agent 也一样；`api.legislation.govt.nz` 要 API key。保持原状（dynamic），URL 见 §3。
+
+### 1.5 对照第三方指南的两条核实项（事项 5）
+
+**(a) 澳大利亚公民的在境天数。** 确有其事，已实现。
+
+- 原文：Citizenship Act 1977 s8(2)(a)–(b)（SRC-070 快照，Version as at 6 June 2026）要求"entitled in terms of the Immigration Act 2009 to be in New Zealand indefinitely"，在境天数只算有这项资格的日子；s8 没有针对澳大利亚人的特别规定。DIA Citizenship Guidance（SRC-231，2026 年 10 月版）p8 1(a)：澳大利亚公民、获发新西兰居民签证的澳大利亚永久居民明确符合 s8(2)(a)；p9 2(a)：在境按"present in New Zealand with the right to remain indefinitely"计算。govt.nz 在境要求页（SRC-073，2026-11-29 重抓与快照文字一致）单列澳大利亚公民或永久居民。R5.30.1（SRC-252）：持澳大利亚护照、澳大利亚永居或居民返程签证的人在入境时获发居民签证。
+- 问题：问卷无法表明居留依据是澳大利亚身份。引擎把"居民签证获批日"当成一张有两年旅行条件的居民签证，2 年后出境即判失效，此后的在境天数不再计，`NZ-P3-1-STATUS` 判 NOT_MET；而澳大利亚人每次入境都会重新获发居民签证。
+- 改动：入籍问题新增 `australianBasis`（"凭澳大利亚公民身份或澳大利亚永久居民签证在入境时获发居民签证"）。为是时：`NZ-P3-1-STATUS` 的居留资格判满足（仍可由"无限期居留权已确认"覆盖，s49 条件照常核对）；`NZ-P3-1-PRESENCE` 按首次入境获发居民签证之日起、不在行程内的日子计算（出入境当天计入，与原算法一致），不套用旅行条件失效；人在境外且没有返回日时为 UNKNOWN。s8(7) 的 20 个月 450 天也用同一算法。`NZ-P3-1-STATUS` 的来源加 SRC-231 p8，说明里写了澳大利亚情形。
+- 其他"按特殊方式计算在境天数的人群"（s8(4)(b) 库克群岛、纽埃、托克劳，s8(5)–(6) Crown service，s8(7) 例外情形，s9 随父母入籍的子女）问卷原来就有（`presenceException`、`parentCitizenOrAboutToBe`），不改。
+- 测试：引擎 `counts presence for Australian citizens and residents from their first resident visa on arrival (s8(2)(b), SRC-231 p8)`（2019-01-01 起，2021–2026 每年 3 月出境 30 天：不答为 NOT_MET；答是则资格、在境与路径都 MET；最后一年离开 125 天为 MET、126 天为 NOT_MET；首张居民签证在 2022-06-01 为 NOT_MET；人在境外无返回日为 UNKNOWN）。网页 `an Australian basis counts every day present since the first resident visa on arrival`（本机结果与分享链接回读一致）。
+
+**(b) 保护令解除后的品格审查。** 确有其事，已实现；但依据不是 brief 写的 Immigration Act ss15–17 与 A5。
+
+- Immigration Act ss15–17：现行文本取不到（WAF），用 Operational Manual A5.20（新快照 `2026-11-29-nz-opmanual-35057.html`，转述 ss15、16、17）核对：签证的排除情形是特定刑期、驱逐、禁止入境、部长有理由相信的风险等，没有保护令；A5.25、A5.30、A5.35 同样没有。引擎的签证品格本来就不涉及保护令，不改。
+- 引擎里"有保护令一律不合格"的是**入籍**品格（`NZ-P3-3`）。DIA 指引（SRC-231）p15 Family violence：家暴施害者在承担责任、处理成因、"any protection order has been discharged"、暴力确已过去之前不符合 good character；p16 把曾被签发保护令列为须请申请人解释的不利信息。即：保护令仍有效时不合格；解除后回到个案判断。
+- 改动：选项 `protection-order` 拆成 `protection-order-in-force`（"有仍然有效的保护令"，NOT_MET）与 `protection-order-discharged`（"曾有保护令，已解除"，UNKNOWN，沿用 PD-223）。旧草稿与旧分享链接里的 `protection-order` 不知道是否仍有效，回读时清空该题，改为未答（结果为 UNKNOWN），让用户重答。
+- 测试：引擎 `keeps a protection order in force as a bar and sends a discharged one to review (SRC-231 pp15–16)`；原有儿童用例改用新值；网页 `an older "protection order" answer is asked again; the new answers split a bar from a review`（改前格式的分享链接与本机回读一致、该题被清空、三种答案的 `NZ-P3-3`）。
+
+两条都先写测试并确认失败，再改代码。
+
+## 2. 怎么验证的
+
+- 对比脚本（放在 `<scratchpad>`，不进仓库）：136 页逐字符一致；`toc.json` 核对 136 个现行条目；第二次抓取 3 页字节相同。
+- 敏感信息检查：`node scripts/check-sensitive.mjs --staged` 退出码 0；三次提交均通过钩子。
+- `node packages/policy-data/scripts/check-sources.mjs`（日志 `<scratchpad>/check-sources-149.log`）：Summary 544 unchanged / 89 changed / 291 markup-only / 0 register mismatch / 8 fetch failed（8 个地址失效，都是 uscis.gov、mjusticia.gob.es、cervantes.es）/ 39 dynamic，退出码 1（来自其他国家的 changed）。本任务涉及的来源：136 个 opmanual 快照与 SRC-247 不在 changed、地址失效或 register mismatch 里；SRC-073 宗教工作者页为 markup-only；SRC-070、071 为 dynamic。唯一相关的 changed 是 SRC-233 的 regulation.govt.nz HTML 页（见 §4）。
+- 单项测试：引擎新西兰 5 个测试文件 301 项通过；网页 `new-zealand.test.tsx`、`new-zealand-questionnaire.test.tsx`、`policy-page.test.tsx` 通过；`pnpm typecheck` 退出码 0。
+- 完整验收 `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test && pnpm build`（日志 `<scratchpad>/gate-149.log`）：退出码 0；error-report 3 项、67 项、engine 6176 项（1 项跳过）、game 1616 项、web 1382 项通过，构建生成 84 页。
+- e2e：确认端口 4518 空闲后跑 `cd apps/e2e && E2E_PORT=4518 npx playwright test tests/new-zealand.spec.ts tests/new-zealand-game.spec.ts --project=desktop --reporter=line`：7 项通过，退出码 0；服务由 Playwright 随测试启停，跑完端口无监听，已删除 `apps/e2e/test-results`。
+
+## 3. 没做或没验证的
+
+- 命令行取不到、需要协调员在浏览器里取的 URL（SRC-070、071 保持 dynamic）：
+  - https://www.legislation.govt.nz/act/public/1977/61/en/latest/ （及 PDF https://www.legislation.govt.nz/act/public/1977/61/en/2026-06-06.pdf ）
+  - https://www.legislation.govt.nz/act/public/2009/51/en/latest/ （ss15–17、s71、ss73–74）
+- Immigration Act ss15–17 没有直接核对现行法条，用 A5.20 的转述代替。
+- 没有在浏览器里看问卷的新题与新选项（只加了一个是否题、改了两个选项的文字）。
+- 澳大利亚居留依据只改了入籍路径；永居（RV2.5）、旅行条件（RV3.20.1 的 24 个月变更已有）等路径对这类申请人仍按单一居民签证计算，见 §4。
+
+## 4. 发现与建议
+
+- SRC-233 `2024-09-19-nz-mfr-cris-immigration-fees.html` 与 SRC-234 `2026-06-17-nz-mfr-cris-citizenship-fees-2026.html`：regulation.govt.nz 仍有"Having trouble creating a RegRoom account?"临时横幅（任务 120 报告已记）。这是临时公告，现在刷新会把横幅写进快照、撤下后又报 changed，所以没刷新；建议横幅撤下后再刷新。
+- 新站的 `data-modifieddate` 会随发布批次变，可能导致片段字节变化、文字不变，届时报 markup-only，属正常。
+- 澳大利亚人申请永久居民签证时，每次入境重新获发的居民签证如何累计 RV2.5 的"持有 24 个月"与在境天数，原文（RV2.5、RV3.20.1）没有直接写，引擎目前仍按单一居民签证处理。建议另开任务核对。
+- 敏感信息检查的 `local-path` 规则会把 URL 片段里的 `#/home/<数字>/` 当成本机路径。本任务已经绕开；以后其他单页应用的地址也可能被拦。
