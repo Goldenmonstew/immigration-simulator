@@ -106,3 +106,45 @@ Codex 第一轮审核结论"需要修改"：7 个问题、3 条风险、2 条建
 
 - `queue: max` 最多保留 100 个排队运行，超过时新到的运行被取消；本仓库的合并频率远低于此。
 - 审核的三条风险（实际发布与跳过状态、Release 的写入与呈现、预发耗时）都只能在 main 上的实际发布中核对，已并入上面的清单。
+
+## 审核修正（review154-2）
+
+Codex 第二轮审核结论"需要修改"：1 个问题、3 条风险、1 条建议。开工时 HEAD 为协调员合入加拿大 #15 后的 `510167cd`。PROGRESS 1953–1955。两项改动都先写测试、确认失败后再改。
+
+### 1. 做了什么（按 commit）
+
+| PROGRESS | commit | 内容 |
+| --- | --- | --- |
+| 1953 | `Fix: 第一次核对用工作流自身版本的脚本，重跑旧 CI 也能正常跳过（review154-2）` | 问题与建议。原来两个工作流先检出待发布提交、再从它的树里运行 `latest-main.sh`；本任务合入之前的提交没有这个脚本，重跑那时的 CI 会因 `sh` 找不到文件（退出码 127）而失败。现在每个 job 的第一步不带 `ref` 稀疏检出 `.github/scripts` 到 `release-gate/`（`workflow_run` 触发的工作流按默认分支的工作流文件运行，不带 `ref` 的检出取默认分支在触发时的提交，即工作流自身的版本），第一次核对把脚本复制到 `$RUNNER_TEMP` 再运行；核对通过后才检出待发布提交（带 `ref`）。Cloudflare 后两次核对与 GitHub Pages deploy job 的核对都运行 `$RUNNER_TEMP` 里同一份脚本。构建与上传仍用并核对目标 SHA。脚本改为：最新提交取 `LATEST_MAIN`（未设时调 GitHub API），相同输出 `current=true`；不同时只留 notice、不输出、退出码 0。新增 `scripts/release-gate.test.mjs`（`pnpm test` 末尾的 `node --test scripts/` 会跑，不新增 CI job）：相同与不同两种结果；逐行读取两个工作流（没有 YAML 库，按缩进拆出各 job 的步骤），断言第一次核对之前的步骤不检出其他提交、每次核对都运行 `$RUNNER_TEMP` 的脚本、第一次核对之后的每一步都有 `steps.<id>.outputs.current == 'true'` 条件、每次上传（两次 wrangler、`upload-pages-artifact`、`deploy-pages`）等待紧邻它之前的那次核对。改前四项全部失败；改后通过。另做了一次变异检查：把正式上传的条件改成预发前的核对，测试报"does not wait for the check right before it"。`docs/deploy.md` 同步。 |
+| 1954 | `Fix: 超大的保存情景以占位呈现、不再序列化，单条异常不影响其余情景（review154-2）` | 风险 2。`readScenarios` 逐条读取，单条抛异常只把该条标为无效；被大小检查拒绝的情景把 `draft` 换成占位 `{}`（界面对无效情景只显示名称与日期，不读 `draft`），这次读取不回写存储，原文保留。测试：一条 10,000 层的坏情景与一条正常情景并存时，`available` 为真，正常情景照常显示，坏情景标为无效、`draft` 为 `{}`，没有写回存储。说明：本机 Node 26 下 10,000 层（直到 100,000 层）的 `JSON.stringify` 并不抛异常，所以改前这条测试只在"占位、不回写"的断言上失败；浏览器的栈更小时才会出现审核描述的整列不可用，改后不再对这类条目做深度序列化。 |
+| 1955 | `Docs: 任务 154 报告补审核修正（review154-2）` | 本节。 |
+
+### 时序推演补充
+
+在 review154-1 一节的四种时序之后补一行：
+
+5. **重跑本任务合入之前的旧 CI。** 第一次核对用的是工作流自身版本（默认分支）的脚本，不依赖旧提交的树：旧提交不是 main 最新，核对留下 notice、不输出 current；其后的检出、构建、上传、`release` job 与 GitHub Pages 的 deploy job 全部跳过，运行成功结束。
+
+### 2. 怎么验证的
+
+- `node --test scripts/release-gate.test.mjs`：改前 4 项失败，改后 4 项通过；变异检查见上。
+- `share.test.ts` 的大小限制用例：改前在占位断言处失败，改后通过；`share.test.ts`、`country-scenarios.test.ts`、`share-backup.test.tsx` 共 63 项通过。
+- 两个工作流 YAML 解析通过。
+- 完整验收 `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test && BUILD_SHA=abc1234def pnpm build`（日志 `<scratchpad>/gate-154-review2.log`）：退出码 0。测试数：error-report 3、policy-data 67、engine 6545（1 项跳过）、game 1632、web 1662、`scripts/` 32（含新增 4 项），全部通过，英国平衡测试没有超时；`apps/web/out/sw.js` 为 `${CACHE_PREFIX}abc1234`。开工前与验收前各 `git fetch`，main（`b99862cd`）已在本分支内，无需再合。
+- e2e（日志 `<scratchpad>/e2e-154-review2.log`；4521 端口先确认空闲，跑完无残留，已删除 `apps/e2e/test-results`）：site、questionnaire、legacy-urls 三个文件 14 项通过；`--grep @smoke` 6 项通过。
+
+### 3. 没做或没验证的
+
+"只能在实际发布中验证"清单在 review154-1 的基础上补充：
+
+- **重跑合入前的旧 CI**：两个发布工作流的第一次核对步骤留 `Not publishing …` notice，其余步骤与 job 显示跳过，运行为成功（不再出现退出码 127）。
+- **稀疏检出**：第一步的日志应显示检出默认分支，`release-gate/` 只含 `.github/scripts`；随后带 `ref` 的检出为待发布提交。
+
+已知限制（风险 1、3，按协调员决定不改）：
+
+- 最后一次核对与实际上传之间仍有几秒的窗口：新提交恰在这时合入，旧提交会短暂上线，随后新提交自己的运行（排在同一并发组里）再发布它，线上最终是新提交。两次相近的合并后核对排队、跳过状态与两站最终的 SHA。
+- 实际发布仍待核对：Release 的目标 SHA 与正文、日本冒烟用例与预发耗时。`release` job 的检出如遇 GitHub 故障失败，会让整次运行显示失败（站点已上线）；步骤级 `continue-on-error` 只覆盖 "Record release" 本身。
+
+### 4. 发现与建议（范围外，不实现）
+
+- `release` job 的检出失败也会让运行变红；如需完全不阻断，可把 `continue-on-error` 提到 job 级，本次按协调员上一轮的决定维持步骤级。
