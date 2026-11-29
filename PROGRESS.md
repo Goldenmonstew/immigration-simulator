@@ -1410,3 +1410,4 @@
 | 1591 | 任务 129 报告补 review129-4 修正一节（含各入口备份与载入行为表） | `docs/tasks/reports/129-readback-validation.md` |
 | 1592 | 任务 129 审核修正（review129-4 补充）：分享未导入（本机已有草稿，或备份写入失败）时提示"正在查看分享的情景，本机草稿未改动"，不再显示"已载入"；十二国共用 | `apps/web/lib/page-result.ts`、`apps/web/components/result-page.tsx`、`apps/web/i18n/{zh-CN,en}.ts`、`apps/web/test/{review129-4,spain-links,japan-questionnaire}.test.*`、`docs/tasks/reports/129-readback-validation.md` |
 | 1593 | 任务 129 审核修正（review129-5）：未完成的 `before-share` 卡片不预览、不调用引擎，只提供"继续填写"；分享草稿写入失败不算导入；本机草稿读回为 rejected 时不导入、不改写；两者都提示"正在查看" | `apps/web/lib/page-result.ts`、`apps/web/components/saved-scenarios.tsx`、`apps/web/i18n/{zh-CN,en}.ts`、`apps/web/test/share-backup.test.tsx`（由 review129-4.test.tsx 改名） |
+| 1594 | 任务 129 报告补 review129-5 修正一节（打开分享路径上的写入表、入口表补充） | `docs/tasks/reports/129-readback-validation.md` |
