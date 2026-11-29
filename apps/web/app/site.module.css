@@ -546,6 +546,7 @@
   .topActions > * {
     flex: 1 1 auto;
     padding: 10px 12px;
+    font-size: 16px;
   }
   .policy {
     margin-bottom: 28px;
