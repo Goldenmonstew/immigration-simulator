@@ -1561,3 +1561,4 @@
 | 1696 | 任务 143 审核修正（review143-4）：政策页 GV-03 补登 PD-446 | `apps/web/lib/greece-policy.ts`、`apps/web/test/greece.test.tsx` |
 | 1697 | 任务 143 报告补"审核修正（review143-4）"一节与 GV-03 输入组合 54 格表 | `docs/tasks/reports/143-gr-reform.md` |
 | 2080 | 任务 153：SRC-502 按备注方法重取 LOM 修订表（2026-11-29，A1752 仍"NOT YET IN FORCE"，新快照登记、旧快照保留），SRC-501 逐条核对原文补定位；PD-417 处理口径更新，新增 PD-510（s.12(1) 适用范围）、PD-511（公民之妻马来语评估） | `docs/SOURCES.md`、`docs/pending-details.md` |
+| 2081 | 任务 153：马来西亚新增规则集 `my.constitution-amendment-2025`（Act A1752）的参数文件：沿用现行参数，只覆盖归化与子女登记年龄（18 岁，SRC-501 s.6(a)、s.2(b)、s.3）与公民之妻登记的来源（s.2(a)、s.8）；登记进 `RULE_SET_IDS_BY_COUNTRY.my` 与 `PARAMETERS_BY_COUNTRY.my` | `packages/policy-data/src/parameters/malaysia-a1752.ts`、`packages/policy-data/src/parameters/index.ts`、`packages/policy-data/src/index.ts`、`packages/policy-data/src/types.ts`、`packages/engine/test/malaysia-full.test.ts` |
