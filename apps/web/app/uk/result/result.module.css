@@ -90,6 +90,16 @@
   width: fit-content;
   padding: 10px 0;
 }
+.gapToggle {
+  min-height: 44px;
+  padding: 8px 0;
+  border: 0;
+  background: transparent;
+  color: var(--assessment-link, #1d70b8);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  cursor: pointer;
+}
 .facts div {
   border-bottom: 1px solid var(--assessment-border, #b1b4b6);
   padding: 12px 0;
@@ -173,6 +183,10 @@
     text-align: left;
     text-decoration: underline;
     text-underline-offset: 0.18em;
+  }
+  /* The bar above the columns already offers the jump. */
+  .columnNavigation ~ .columns .columnJump {
+    display: none;
   }
   .columns {
     grid-template-columns: 1fr;

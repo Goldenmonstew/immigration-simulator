@@ -69,7 +69,8 @@ export const zhCN = {
     '本机存储不可用，仍可继续玩；刷新或关闭页面后，这局进度可能丢失。',
   'game.yearQuarter': '第 {year} 年 · 第 {quarter} 季',
   'game.actionsLeft': '行动点 {count}',
-  'game.visaShort': '{count}月',
+  // Neutral: the full label names what is counting down in each country.
+  'game.visaShort': '剩{count}月',
   'game.visa': '签证剩余 {count} 个月',
   'game.renewedThisSeason': '本季已续签。',
   'game.renewedThrough': '本季已续签，当时签发的许可有效至 {date}。',
@@ -315,15 +316,14 @@ export const zhCN = {
   'hub.uk.desc':
     '评估 Skilled Worker、BN(O)、Global Talent、家庭、保护与 10 年长居等路线的定居条件，并排对比现行 Immigration Rules 与已公布改革。',
   'hub.es.code': 'ES',
-  'hub.es.paths':
-    '按居住入籍 · 国内与欧盟长期居留 · 跨境迁居与家属 · 恢复长居 · 欧盟自由流动永居',
+  'hub.es.paths': '按居住入籍 · 国内与欧盟长期居留 · 跨境迁居与家属 · 恢复长居',
   'hub.es.desc':
-    '核对八条路径的居留年限、离境连续性、DELE 与 CCSE 考试、IPREM 家庭资源、SMI 薪资、医保、品格安全及获批后办卡与宣誓条件。支持情景对比、分享链接与官方来源核查。',
+    '核对八条路径（含欧盟自由流动永居）的居留年限、离境连续性、DELE 与 CCSE 考试、IPREM 家庭资源、SMI 薪资、医保、品格安全及获批后办卡与宣誓条件。支持情景对比、分享链接与官方来源核查。',
   'site.skip': '跳到主要内容',
   'site.home': '首页',
   'site.language': '语言',
   'site.footer': '一般政策信息与假设情景模拟',
-  'home.title': '了解可能适用的移民路径',
+  'home.title': '英国：了解可能适用的移民路径',
   'home.intro': '从你的时间线出发，查看可能适用的路径、关键条件与未定事项。',
   'home.scopeTitle': '建模范围',
   'home.scope':
@@ -490,6 +490,8 @@ export const zhCN = {
   'whatif.becameInapplicable': '不再适用',
   'whatif.inapplicableCount': '以下条件不再计入已满足、未满足或待确认的项数。',
   'whatif.unchanged': '与当前情景相同',
+  'whatif.summary': '结果摘要',
+  'whatif.summaryJump': '查看{column}的对比详情',
   'outcome.LIKELY_ELIGIBLE': '可能符合条件',
   'outcome.LIKELY_ELIGIBLE.description':
     '至少有一条路径满足已建模的全部要求；这不保证申请结果。',
