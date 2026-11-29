@@ -43,7 +43,7 @@
 ## 2. 怎么验证的
 
 - 测试与代码在同一轮写成，先写测试再写实现，但没有单独跑一次确认改代码前失败；首轮运行时有一个期望日期写错（窗口内有两个 2 月 29 日），已按计算改为 2031-10-16。
-- `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test && pnpm build`：退出码 0（`<scratchpad>/gate-146.log`，引擎 6184 通过 1 跳过，web 1616、game 1382、policy-data 67 通过）。此前单独跑引擎全量时有一次 1 个失败、重跑通过，属负载下的超时，未复现。
+- `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test && pnpm build`：退出码 0（`<scratchpad>/gate-146.log`，引擎 6184 通过 1 跳过，game 1616、web 1382、policy-data 67 通过）。此前单独跑引擎全量时有一次 1 个失败、重跑通过，属负载下的超时，未复现。
 - 确认 4516 端口空闲后 `cd apps/e2e && E2E_PORT=4516 npx playwright test tests/ireland.spec.ts tests/ireland-game.spec.ts --project=desktop --reporter=line`：7 passed（`<scratchpad>/e2e-146.log`）；已删除 `apps/e2e/test-results`，端口已释放。
 - 提交均通过仓库的提交钩子。
 
@@ -62,3 +62,49 @@
 - PQ 455 写 COVID 延期期间计入 long term residence；LTR 引擎目前只核对登记月数、不按许可时间线计算，若以后改为按许可计时，需要同样处理。
 - 临时保护是否计入 Stamp 5、过渡计划 Stamp 4 是否计入 Stamp 5 的 96 个月，官方都没写，待 ISD 更新 Stamp 5 页后再处理。
 - SRC-095 写受扶养青年"limited periods of Stamp 2 or 2A"，若 ISD 公开酌情标准（时长、在读证明），可把 PD-462 收窄。
+
+## 审核修正（review146-1）
+
+审核结论"需要修改"（6 个问题、2 条风险、2 条建议），按协调员的决定逐条修正。基于 `c0b2a147`。
+
+### 1. 做了什么
+
+| PROGRESS | commit | 内容 |
+|---|---|---|
+| 1745 | `Docs: 补登临时保护书面答复与 COVID 延期材料，改写 PD-460 至 PD-462、新增 PD-463（review146-1）` | 新登记 SRC-590；SRC-567 补材料；PD-460 至 PD-462 改写，新增 PD-463。 |
+| 1746 | `Fix: 爱尔兰临时保护、COVID 延期与受扶养青年按审核意见修正（review146-1）` | 参数、引擎、页面与测试。 |
+| 1747 | `Docs: 任务 146 报告补审核修正（review146-1）` | 本节。 |
+
+逐条：
+
+- **问题 1（临时保护的日期分界）**：回原文核对属实。SRC-590 的 2026-02-10 PQ 782 已称"existing policy"是临时许可不计入，并说拟修法明确排除临时保护；2026-10-01 PQ 385 称临时保护期间"is not reckonable for naturalisation purposes. The legislation will be clarified to reflect this position."；SRC-098 Head 9 subhead 1(b)(e)（p18）、Explanatory Note（p19）"move … from being reckonable"、subhead 2 说明（p20）拟不适用于修法生效前已递交的申请。2026-09-30 新闻稿只是复述，不是生效日。改为：去掉 `temporaryProtectionExcludedFrom` 参数与日期分界；临时保护归入待确认类别，严格读法不计、较宽读法计入，决定结论时 `UNKNOWN`，两种读法结论相同时照常给结论；结果说明先写部门口径（明确不计、按此申请很可能被拒），再写 s16A(1) 未写明、草案拟写入并保留已递交申请。PD-460 记全各份材料的差异。政策页去掉"临时保护期间不计入入籍"的更新记录（它没有生效日）。审核给的 prelive 网页地址分别是 section/549 与 section/310，对应开放数据里的 dbsect_557（PQ 782）与 dbsect_322（PQ 385），内容与审核引述一致。
+- **过渡计划 Stamp 4**：新增许可类别 `stamp4-tpts`（"Stamp 4（临时保护过渡计划，自批准信日期起）"），入籍按 Stamp 4 自批准信日期起计入（SRC-566）。
+- **问题 2（用第九次公告关闭此前的延期）**：属实。参数 `irelandFull2026_11.naturalisation.covidExtensions` 列出九次公告的公布日、到期窗口、延长期限（前四次为延长月数，后五次为延至某日）与是否续接此前已延期的许可，各附 SRC-567 定位；模拟日在某次公告公布日当天及以后，该次延期才计入。延期计入入籍的依据为 PQ 688、PQ 488 与 ISD FAQ Q103；PQ 455 只用于说明 LTR，不再作为入籍依据。
+- **问题 3（已被取代的许可；无法确认的延期）**：(a) 另一段许可的起始日晚于旧许可起始日、且不晚于旧许可到期日的，旧许可不补延期；(b) PQ 488 的条件里，时间线能表达的是"延期结束前续上了许可"：延期结束后一天之内有新许可开始的按已确认计入严格读法，其余（没有接上，或接上前已过延期期限）只进较宽读法，决定结论时 `UNKNOWN`（PD-461）。"没有不应续期的理由"仍无法核实，写在说明里。
+- **问题 4（A08 与计时口径不一）**：引擎把受扶养青年在递交日适用时的较宽天数交给居住证明检查，A08 与计时用同一读法，有材料支持的天数可能达标时为 `UNKNOWN`。
+- **问题 5（未成年入境）**：是否题题面改为"以受扶养青年身份申请（18 至 23 岁，未成年时随家庭合法来到爱尔兰）"，说明列出四项条件（含"未满 18 岁时随家庭合法来到爱尔兰"），要求都符合才答"是"；没有新增入境日期或父母资料字段。
+- **问题 6（说明与链接）**：连续居住明细按实际情况写：有 COVID 延期时写"新冠自动延期期间按原许可计入（PD-461）"，评估受扶养青年时写学生期与父母许可覆盖的期间待确认（PD-462），有临时保护时写部门口径与法条未写明（PD-460）；结果页与对比页读同一段文字。政策页引用的每条书面答复都带自己的官方 XML 地址（PQ 688 → dbsect_601，PQ 488 → dbsect_423，PQ 782 → dbsect_557，PQ 385 → dbsect_322）；PQ 455 不再出现在入籍规则的来源里，只在 SOURCES 的 SRC-568 登记。
+- **风险 1（由父母许可覆盖的期间）**：新增许可类别 `parent-covered`（"由父母的许可覆盖（未成年或受扶养期间）"）：只在受扶养青年答"是"且年龄符合时进较宽读法，决定结论时 `UNKNOWN`（PD-462）；其他情形不计，Stamp 5 不计。不收集父母资料。旧草稿与旧分享链接不含这个值，照常读回。
+- **风险 2（共用辅助函数）**：COVID 延期只用于 s15、s15A 计时；`residenceWithTrips` 只在一般入籍与配偶入籍时把已确认的延期算作出境期间的合法覆盖，未成年人、Irish associations、难民、公共服务路径不再读取；Stamp 5 不使用延期。过渡计划 Stamp 4 在 Stamp 5 里：最早一段 `stamp4-tpts` 自起始日起 90 天（Policy §11.1 的登记期限）只进较宽读法，决定结论时 `UNKNOWN`（PD-463）。
+- **建议 1（第四次延期）**：ISD COVID-19 FAQ 2021 年 12 月版 p7 Q9–10 写明有 2020-08-18 的通知，登记进 SRC-567；其窗口（2020-08-20 至 09-20 到期）与延长一个月按前后两次窗口相接推定，写入 PD-461。该 FAQ 的官方地址现在返回 404，快照字节取自 Internet Archive 对官方地址的原样存档，已在 SOURCES 登记备注写明，是否接受由协调员决定。司法部 2022-05-27 声明一并登记。
+- **建议 2（问卷数字取参数）**：是否题的年龄范围与到期日提示里的 COVID 年份改为从 `irelandFull2026_11` 取值。
+
+### 2. 怎么验证的
+
+- 引擎：先写测试并运行，确认 6 个失败后再改：`temporary protection is out on the strict reading and in on the wider one, with no date boundary (review146-1 #1)`、`Transition Scheme Stamp 4 counts for naturalisation from the grant letter`、`Stamp 5: days between the scheme grant letter and registration are uncertain (PD-463)`、`each extension counts from the day its notice was published (review146-1 #2)`（含审核复现：2021-06-30 到期、2021-12-01 续上，模拟日 12-16 与 12-17 都为满足）、`a permission replaced before its card expiry is not extended (review146-1 #3)`、`an extension with no later permission is uncertain, not confirmed (review146-1 #3)`；`residence evidence reads student time the same way as the clock (review146-1 #4)` 与 `time covered by a parent's permission counts only on the wider reading (review146-1 risk 1)` 也先失败。`Stamp 5 does not use the extensions` 与 `the COVID-19 extensions do not change the minor route` 改前已通过，作为回归保护（见第 3 段）。一个期望日期按窗口内两个 2 月 29 日改正为 2022-03-02。
+- web：`review146-1: the young adult question names entry as a minor, and parent-covered time reads back`、`review146-1: each written answer links to its own record, and PQ 455 is not cited for naturalisation`、`review146-1: the continuous residence detail says when COVID-19 extensions count`，以及改写的旧草稿回读测试。
+- `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test && pnpm build` 退出码 0（`<scratchpad>/gate-146-review1.log`）：引擎 6191 通过 1 跳过，game 1616、web 1385、policy-data 67 通过。
+- 确认 4516 端口空闲后跑爱尔兰两份 e2e（desktop）：7 passed（`<scratchpad>/e2e-146-review1.log`），已删除 `apps/e2e/test-results`，端口已释放。
+- 提交均通过仓库的提交钩子。
+
+### 3. 没做或没验证的
+
+- web 的三个新测试与页面改动同时写成，没有单独在改动前跑一次确认失败。
+- 没能构造出"COVID 延期改变未成年人路径输出"的实例：该路径的计数本就扣除出境天数，出境期间的合法覆盖只影响出入境当天，在试过的数据里结果相同。代码已收窄，测试作为回归保护。
+- 第 4 次延期的新闻稿仍未取得，窗口与时长是推定的（PD-461）。
+- 没有在浏览器里截图做视觉检查。
+
+### 4. 发现与建议（范围外，不实现）
+
+- ISD COVID-19 FAQ 12 月版的官方地址已失效；如需只收官方渠道直取的快照，可在私有库里把该份标为 URL 登记、不存字节。
+- 过渡计划 Stamp 4 的续期（每两年）是否同样有批准信到登记的空档，原文没写；目前只对最早一段处理。
