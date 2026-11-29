@@ -1393,3 +1393,4 @@
 | 1250 | 任务 109 报告追加审核修正（review109g-2）一节 | `docs/tasks/reports/109-ie-game.md` |
 | 1533 | 任务 115 合入 main 后补爱尔兰游戏季度小结的已过期显示测试（两国共用的 `VisaStatus.expired` 合并核对） | `apps/web/test/ireland-game.test.tsx` |
 | 1534 | 任务 115 报告补合入 main（爱尔兰游戏） | `docs/tasks/reports/115-my-game.md` |
+| 1573 | 任务 120 审核修正（review120-4）：每个 td／th 在文本节点序列中占位（空单元格也算）；mm2h、jpn 计数规则只略过纯数字文本节点；imi.gov.my 时钟只认英文与马来文星期名；实体只解一层（未收录实体加标记，补 euro 等），textarea／title 内的 `<` 按文字处理；新增 5 个测试 | `packages/policy-data/scripts/check-sources.mjs`、`packages/policy-data/test/check-sources.test.mjs` |

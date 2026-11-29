@@ -16,15 +16,21 @@ import process from 'node:process';
 import { fileURLToPath, URL } from 'node:url';
 import { TextDecoder } from 'node:util';
 
-// WHATWG entities.json entries found in policy-sources, plus the frac12 case.
+// WHATWG entities.json entries found in policy-sources, plus the frac12 case
+// and a few common currency and quote marks. Others stay as written.
 const namedEntities = new Map([
   ['amp', '&'],
+  ['copy', '©'],
+  ['euro', '€'],
   ['frac12', '½'],
   ['gt', '>'],
+  ['laquo', '«'],
   ['ldquo', '“'],
   ['lt', '<'],
   ['nbsp', ' '],
+  ['pound', '£'],
   ['quot', '"'],
+  ['raquo', '»'],
   ['rdquo', '”'],
   ['rsquo', '’'],
   ['times', '×'],
@@ -39,14 +45,16 @@ export function decodeEntities(text) {
   return text.replace(
     /&(?:#([0-9]+|[xX][0-9a-fA-F]+);?|([a-zA-Z][a-zA-Z0-9]+);)/g,
     (entity, number, name) => {
-      if (name) return namedEntities.get(name) ?? entity;
+      // An unknown named entity stays as written, marked so that it cannot
+      // equal the literal text that "&amp;name;" decodes to (one level only).
+      if (name) return namedEntities.get(name) ?? `\u0001${entity}`;
       const codePoint = Number(number.replace(/^[xX]/, '0x'));
       if (
         codePoint === 0 ||
         codePoint > 0x10ffff ||
         (codePoint >= 0xd800 && codePoint <= 0xdfff)
       ) {
-        return '�';
+        return '\ufffd';
       }
       if (codePoint >= 0x80 && codePoint <= 0x9f) {
         return windows1252.decode(Uint8Array.of(codePoint));
@@ -108,16 +116,25 @@ const hasClass = (tag, name) =>
 export function normalizedBody(html) {
   const cleaned = html
     .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/<(script|style|noscript|template)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, '')
+    // textarea and title hold text only: a "<" inside them is not a tag.
     .replace(
-      /<(script|style|noscript|template)\b[^>]*>[\s\S]*?<\/\1\s*>/gi,
-      '',
+      /(<(textarea|title)\b[^>]*>)([\s\S]*?)(<\/\2\s*>)/gi,
+      (all, open, name, text, close) =>
+        open + text.replace(/</g, '&lt;') + close,
     );
   const nodes = [];
-  for (const text of cleaned.split(
-    /<\/?[a-z!][^"'<>]*(?:(?:"[^"]*"|'[^']*')[^"'<>]*)*>/gi,
-  )) {
+  for (const [index, part] of cleaned
+    .split(/(<\/?[a-z!][^"'<>]*(?:(?:"[^"]*"|'[^']*')[^"'<>]*)*>)/gi)
+    .entries()) {
+    if (index % 2) {
+      // Every table cell starts a slot, even an empty one, so text moving
+      // into a neighbouring empty cell is a change.
+      if (/^<t[dh]\b/i.test(part)) nodes.push('\u0002cell');
+      continue;
+    }
     // Zero-width characters (U+200B to U+200D, U+FEFF) are editor residue.
-    const node = decodeEntities(text)
+    const node = decodeEntities(part)
       .replace(/[\u200b-\u200d\ufeff]/g, '')
       .replace(/\s+/g, ' ')
       .trim();
@@ -210,14 +227,16 @@ const renderedElements = [
     hosts: ['www.imi.gov.my'],
     tag: 'p',
     match: (tag) => hasClass(tag, 'sfcd-date'),
-    pattern: /[A-Z][a-z]+ : [A-Z][a-z]+ \d{1,2}, \d{4} - \d{1,2}\.\d{2} [ap]m/g,
+    pattern:
+      /\b(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|Isnin|Selasa|Rabu|Khamis|Jumaat|Sabtu|Ahad) : (?:January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}, \d{4} - \d{1,2}\.\d{2} [ap]m\b/g,
   },
   // Visitor counters and the site-wide "Last updated".
   {
     hosts: ['www.jpn.gov.my'],
     tag: 'div',
     match: (tag) => hasClass(tag, 'jpn-visitor-stats'),
-    pattern: /\b\d[\d,]*\b/g,
+    // Only text nodes that are a count and nothing else.
+    pattern: /^\s*\d[\d,]*\s*$/g,
   },
   // The counter box in the footer: the div.details that holds "Today
   // Visitors" (other div.details hold contact details and stay as text).
@@ -226,7 +245,9 @@ const renderedElements = [
     tag: 'div',
     match: (tag) => hasClass(tag, 'details'),
     text: /Today Visitors :/,
-    pattern: /\b\d[\d,]*\b/g,
+    // Only text nodes that are a count and nothing else (the counts sit in
+    // their own <span>); the labels, years included, still count.
+    pattern: /^\s*\d[\d,]*\s*$/g,
   },
   {
     hosts: ['www.jpn.gov.my'],

@@ -895,3 +895,90 @@ test('review120-3: a site registered with an encoding is decoded with it when th
   // Elsewhere undeclared non-UTF-8 bytes are still compared as bytes.
   expect(status(latin('Artigo 1.º'), latin('Artigo 1.º '))).toBe('changed');
 });
+
+// review120-4: empty table cells keep their place; narrower dynamic rules;
+// one level of entity decoding; text-only elements.
+
+test('review120-4: text moving into an adjacent empty cell counts', () => {
+  const row = (granted, next) =>
+    page(
+      `<table><tr><th>Route</th><th>Period granted</th><th></th></tr><tr><td>Partner</td><td>${granted}</td><td>${next}</td></tr></table>`,
+    );
+  expect(status(row('3 years', ''), row('', '3 years'))).toBe('changed');
+  const loose = (granted, next) =>
+    page(`<table><tr><td>Partner<td>${granted}<td>${next}</table>`);
+  expect(status(loose('3 years', ''), loose('', '3 years'))).toBe('changed');
+  // Empty paragraphs elsewhere still do not count.
+  expect(status(page('<p>Rule</p><p></p>'), page('<p>Rule</p>'))).toBe(
+    'markup-only',
+  );
+});
+
+test('review120-4: the mm2h counter rule only blanks the counts', () => {
+  const box = (label, count) =>
+    page(
+      `<div class="details"><p class="mb-1">Today Visitors : <span>798</span></p><p>${label} : <span>${count}</span></p></div>`,
+    );
+  const url = 'https://www.mm2h.gov.my/x';
+  expect(
+    status(
+      box('Monthly Visitors 2026', '96,708'),
+      box('Monthly Visitors 2027', '96,708'),
+      url,
+    ),
+  ).toBe('changed');
+  expect(
+    status(
+      box('Monthly Visitors 2026', '96,708'),
+      box('Monthly Visitors 2026', '113,439'),
+      url,
+    ),
+  ).toBe('markup-only');
+});
+
+test('review120-4: the imi.gov.my clock rule only blanks a real weekday, date and time', () => {
+  const clock = (text) => page(`<p class='sfcd-date'>${text}</p><p>Rule</p>`);
+  const url = 'https://www.imi.gov.my/x';
+  expect(
+    status(
+      clock('Tuesday : November 24, 2026 - 3.28 pm'),
+      clock('Notice : November 24, 2026 - 3.28 pm'),
+      url,
+    ),
+  ).toBe('changed');
+  expect(
+    status(
+      clock('Tuesday : November 24, 2026 - 3.28 pm'),
+      clock('Saturday : November 28, 2026 - 3.32 pm'),
+      url,
+    ),
+  ).toBe('markup-only');
+  expect(
+    status(
+      clock('Selasa : November 24, 2026 - 3.28 pm'),
+      clock('Sabtu : November 28, 2026 - 3.38 pm'),
+      url,
+    ),
+  ).toBe('markup-only');
+});
+
+test('review120-4: entities are decoded once; &amp;euro; is not €', () => {
+  expect(
+    status(page('<p>Fee &euro;100</p>'), page('<p>Fee &amp;euro;100</p>')),
+  ).toBe('changed');
+  expect(status(page('<p>Fee &euro;100</p>'), page('<p>Fee €100</p>'))).toBe(
+    'markup-only',
+  );
+});
+
+test('review120-4: angle brackets inside textarea and title are text', () => {
+  expect(
+    status(
+      page('<textarea>See <section-7></textarea>'),
+      page('<textarea>See <section-8></textarea>'),
+    ),
+  ).toBe('changed');
+  const titled = (t) =>
+    `<html><head><title>${t}</title></head><body><p>Rule</p></body></html>`;
+  expect(status(titled('Fees <2026>'), titled('Fees <2027>'))).toBe('changed');
+});
