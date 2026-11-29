@@ -734,6 +734,12 @@ test('Québec French diploma hides the score questions; older drafts with scores
   );
   expect(html).toContain(t('ca.whatif.qcFrenchDiploma'));
   expect(html).not.toMatch(/<input[^>]*id="ca-whatif-qc-french"/);
+  // The policy page lists the diploma source and its pending detail.
+  const rule = ca.policy.rules[ca.policy.displayedRuleSets[0].id].find(
+    ({ id }) => id === 'CA-R64',
+  )!;
+  expect(rule.pendingDetails).toContain('PD-530');
+  expect(rule.sources.map(({ srcId }) => srcId)).toContain('SRC-660');
 });
 
 // Task 158 #1 (IRPR ss.117(9)(d), 125(1)(d)): a spouse or partner is asked

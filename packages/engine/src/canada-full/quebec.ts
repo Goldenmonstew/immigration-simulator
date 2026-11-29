@@ -588,15 +588,9 @@ export function quebecChecks({ req, L, check }: Context): Item[] {
         ),
         gazette('arts.32.3, 32.6, 32.11'),
       ],
-      [
-        'PD-253',
-        ...(a.stream === 'regulated' ? ['PD-466'] : []),
-        ...([a.french, a.partnerFrench].some(
-          (f) => f?.evidence === 'accepted-education',
-        )
-          ? ['PD-530']
-          : []),
-      ],
+      a.stream === 'regulated'
+        ? ['PD-253', 'PD-466', 'PD-530']
+        : ['PD-253', 'PD-530'],
     ),
   ];
   const unregulated =
