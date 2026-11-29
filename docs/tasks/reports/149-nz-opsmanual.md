@@ -122,14 +122,14 @@
 - **旧值回读**：未上线的布尔 `australianBasis` 在分享链接与本机草稿回读时删除（未答），用户重答；没有做迁移。
 - 测试：引擎 `counts presence for Australian citizens from their first resident visa on arrival (s8(2)(b), SRC-231 p8)`、`checks an Australian permanent resident still holds a resident visa on the day (SRC-231 p8, SRC-575)`（11-10 离境、12-01 返回、11-23 模拟：永久居民为 UNKNOWN 且带 PD-470；确认有居留依据为 MET；答否为 NOT_MET；人在新西兰或持永居签证为 MET；公民在境外为 MET）、`projects the earliest Australian date on the same count as presence today`（含首次获签 2023-01-01、预测日 2027-08-29 晚于考试日 2027-07-01 时 `NZ-P3-4` 为 UNKNOWN）、`keeps a protection order against the applicant in force as a bar and sends a discharged one to review (SRC-231 pp15–16)`（含中英文说明）、`reflects an order in force even while a s9A conviction exception is pending`。网页 `an Australian basis counts every day present since the first resident visa on arrival, asked separately`（按审核复现：共用获批日期填最近一张签证为 NOT_MET；选澳大利亚公民并填首次日期为 MET；本机结果与分享链接回读一致；选"都不是"时首次日期题隐藏）、`an earlier yes-or-no Australian answer reads back unanswered`、`protection order answers and results name an order made against the applicant`、`an older protection order answer in a local draft or saved scenario is asked again`。
 - 先写测试后改代码的情况：引擎五项都先确认失败再改。网页的文案断言是在改完中英文文字后补写的，所以没有先失败；本机存储迁移测试一写就通过（这一行为已在上一轮实现，这次是补覆盖）。
-- **问题 5**：(a) SOURCES.md 迁址说明与本报告 §1.1 改为"旧站 immigration.govt.nz 上 opsmanual 路径"这类描述。`git grep immigration.govt.nz/opsmanual` 排除 `docs/tasks/reports/120-source-check.md` 后没有结果；那份是已合并任务 120 的历史报告，按协调员决定不改。(b) SRC-073 表格的"Religious Worker Resident Visa 页面（节选）"改为"（完整页面）"。
+- **问题 5**：(a) SOURCES.md 迁址说明与本报告 §1.1 改为"旧站 immigration.govt.nz 上 opsmanual 路径"这类描述。全库搜旧站完整地址（命令见 §2）排除 `docs/tasks/reports/120-source-check.md` 后没有结果；那份是已合并任务 120 的历史报告，按协调员决定不改。(b) SRC-073 表格的"Religious Worker Resident Visa 页面（节选）"改为"（完整页面）"。
 
 ### 2. 怎么验证的
 
 - 引擎新西兰 5 个测试文件 304 项、网页 `new-zealand.test.tsx`／`new-zealand-questionnaire.test.tsx`／`policy-page.test.tsx` 54 项、`new-zealand-game.test.tsx` 17 项通过；`pnpm typecheck` 退出码 0。
 - 完整验收 `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test && pnpm build`（日志 `<scratchpad>/gate-149-review1.log`）：退出码 0；error-report 3 项、67 项、engine 6179 项（1 项跳过）、game 1616 项、web 1385 项通过，构建生成 84 页。
 - e2e：端口 4518 确认空闲后跑新西兰两份 spec（日志 `<scratchpad>/e2e-149-review1.log`）：7 项通过，退出码 0；跑完端口无监听，已删除 `apps/e2e/test-results`。
-- `git grep -n "immigration.govt.nz/opsmanual" -- . ':!docs/tasks/reports/120-source-check.md'` 无结果。
+- 全库搜旧站完整地址：`git grep -n "immigration.govt.nz/""opsmanual" -- . ':!docs/tasks/reports/120-source-check.md'`（搜索词在 shell 里拼接，报告本身不含完整的字面串）。这一句当时写成完整字面串，命中了本报告自己的两处命令文本，review149-2 指出后改写，见下一节。
 
 ### 3. 没做或没验证的
 
@@ -139,3 +139,55 @@
 ### 4. 发现与建议
 
 - PD-470 的口径（离境后的澳大利亚永久居民是否仍按"曾获发"认定）可向 DIA 求证。
+
+## 审核修正（review149-2）
+
+来源：Codex gpt-6.2-sol 第二轮审核（review149-2），3 个问题、1 条风险、1 条建议；按协调员的决定处理。
+
+### 1. 做了什么（按 commit）
+
+| PROGRESS | commit | 内容 |
+|---|---|---|
+| 1807 | `Fix: 澳大利亚永久居民的入籍居留资格按日期判断（review149-2）` | 问题 1、2 与建议 |
+| 1808 | `Docs: 任务 149 报告补审核修正（review149-2）` | 问题 3、风险、本节 |
+
+- **问题 1、2（居留资格只按模拟日当下的答案判断）**：新增 `australianEntitlementAt(ctx, r, c, on)`，按某一天求 s8(2)(a)。依据：SRC-231 p8（公民明确符合；永久居民须"have been issued a New Zealand resident visa"），SRC-575（到埠获发，每次离境即失效）。判断顺序：
+  1. 答了"无限期居留权已确认"时按答案；
+  2. 澳大利亚公民，或该日已持永久居民签证，为满足；
+  3. 没填首次到埠获签日为 UNKNOWN；首签日晚于该日为不满足（这一依据还不成立）；
+  4. 该日落在已填境外行程内（离境之后、返回之前）为 UNKNOWN（PD-470）；
+  5. 该日就是模拟日时，人在新西兰为满足，位置不明为 UNKNOWN；以后的日子，人在境外且没有返回日为 UNKNOWN，否则为满足。
+
+  当前判断（`NZ-P3-1-STATUS`）、最早申请日预测、考试适用日（`NZ-P3-4`）都调用它。预测只取在境天数达标、且该日居留资格为满足的日子，所以会跳过境外行程内的日子。对比页改日期时引擎按新日期重算：行程先于"人在境内"的答案判断，所以不沿用原来的境内答案。澳大利亚公民不受影响。
+- **建议**：从结果页的链接进入对比页、只改日期的回归（审核的复现：首签 2022-10-01，模拟日 2026-11-23，计划 2027-05-20 离境、2027-06-02 返回）。
+- 表驱动测试（引擎 `Australian entitlement on the day: %s, %s, other basis %s`；模拟日 2026-11-23；"已填行程内"为 2026-11-10 离境、2026-12-01 返回；"首签之前"为 2026-12-01 才首次到埠获签，模拟日人在新西兰持其他签证；永居签证 2024-01-01 获批）：
+
+  | 身份 | 该日位置 | 其他依据：无 | 永久居民签证 | 已确认无限期居留权 |
+  |---|---|---|---|---|
+  | 澳大利亚公民 | 境内 | MET | MET | MET |
+  | 澳大利亚公民 | 已填行程内 | MET | MET | MET |
+  | 澳大利亚公民 | 首签之前 | MET | MET | MET |
+  | 澳大利亚永久居民 | 境内 | MET | MET | MET |
+  | 澳大利亚永久居民 | 已填行程内 | UNKNOWN（PD-470） | MET | MET |
+  | 澳大利亚永久居民 | 首签之前 | NOT_MET | MET | MET |
+
+  公民一列按 SRC-231 p8 直接满足。公民在"首签之前"时，在境天数仍从首签日起算，这张表只看居留资格一项。
+- 其他测试：引擎 `projects a permanent resident past a listed trip abroad on the projected date (review149-2)`（永久居民 `FUTURE`、2027-06-02；公民 `FUTURE`、2027-05-29；同一答案在 2027-05-20、05-29、06-02 评估分别为 MET、UNKNOWN、MET）；网页 `the comparison page reassesses an Australian permanent resident on a trip planned past the projected date (review149-2)`（结果 `FUTURE`／2027-06-02；对比页改到出境日为 `FUTURE`／2027-06-02，境外日为 UNKNOWN 且在境 MET，返境日为 MET；三次对比校验都无错误；本机结果与分享链接回读一致）。
+- 先写测试的情况：表中只有"永久居民 × 首签之前 × 无"一格在改前失败，其余 17 格的行为上一轮已经正确，这次是补覆盖。预测测试改前失败。网页对比页回归是在引擎改好后写的，我把引擎文件临时换回改前的版本重跑，确认它失败，再换回。
+- **问题 3（旧地址搜索结果无法复现）**：上一节写的搜索命令里带了完整旧地址，排除任务 120 报告后仍命中本报告自己的两行。已改为描述和拼接写法 `git grep -n "immigration.govt.nz/""opsmanual" -- . ':!docs/tasks/reports/120-source-check.md'`：shell 会把两段拼成完整搜索词，文件里却没有完整的字面串。现在复跑无结果，退出码 1。
+
+### 2. 怎么验证的
+
+- 引擎 `new-zealand-resident.test.ts` 94 项通过（含表的 18 格）；网页对比页回归通过；引擎 `tsc --noEmit` 通过。
+- 上面的拼接搜索命令无结果。
+- 完整验收 `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test && pnpm build`（日志 `<scratchpad>/gate-149-review2.log`）：退出码 0；error-report 3 项、67 项、engine 6198 项（1 项跳过）、game 1616 项、web 1386 项通过，构建生成 84 页。
+- e2e：端口 4518 确认空闲后跑新西兰两份 spec（日志 `<scratchpad>/e2e-149-review2.log`）：7 项通过，退出码 0；跑完端口无监听，已删除 `apps/e2e/test-results`。
+
+### 3. 没做或没验证的
+
+- **风险（已获批旅行条件变更、只填了签证上的旅行条件到期日）**：按协调员决定不建模。澳大利亚永久居民离境后已获批 RV3.20.1 旅行条件变更的，用户需要答"无限期居留权已确认"；只填了签证上的旅行条件到期日、没答这一项时，人在境外的那几天仍为 UNKNOWN（PD-470）。
+- 新题的页面没有在浏览器里做视觉检查。
+
+### 4. 发现与建议
+
+- 对比页改日期时，问卷里"目前是否在新西兰"的答案仍是原模拟日的答案。入籍路径已经先按行程判断；其他读取这项答案的路径（旅行条件、永居）在对比日落在行程内时是否需要同样处理，建议另开任务核对。

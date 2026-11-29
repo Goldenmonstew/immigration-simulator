@@ -1405,3 +1405,4 @@
 | 1805 | 任务 149 审核修正（review149-1）问题 5：迁址说明不再写旧站完整地址（全库搜旧地址只剩已合并的任务 120 报告）；SRC-073 表格里宗教工作者页改称完整页面 | `docs/SOURCES.md`、`docs/tasks/reports/149-nz-opsmanual.md` |
 | 1806 | 任务 149 报告补审核修正（review149-1） | `docs/tasks/reports/149-nz-opsmanual.md` |
 | 1807 | 任务 149 审核修正（review149-2）：澳大利亚身份的居留资格改为按日期求值（`australianEntitlementAt`）：首次到埠获签日之前不满足、该日在已填境外行程内为 UNKNOWN（PD-470）、在新西兰为满足，永居签证或已确认的居留权任何一天都算；当前判断、最早申请日预测（跳过境外行程内的日子）、考试适用日与对比页改日期共用；公民不变；表驱动测试 18 格与对比页回归 | `packages/engine/src/new-zealand-resident.ts`、`packages/engine/test/new-zealand-resident.test.ts`、`apps/web/test/new-zealand.test.tsx` |
+| 1808 | 任务 149 报告补审核修正（review149-2）：按日期求值的口径表、旧地址搜索命令改为拼接写法、旅行条件变更的风险写入未做事项 | `docs/tasks/reports/149-nz-opsmanual.md` |
