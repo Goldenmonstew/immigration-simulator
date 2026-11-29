@@ -522,6 +522,17 @@ export const auPublicCriteria = {
     value: { shortCourseMonths: 12, yearsOutside: 2 },
     sources: [{ srcId: 'SRC-200', locator: 'Sch 5 cl 5010(3)–(5)' }],
   },
+  // Visitor visas applied for from this date always carry condition 8503.
+  visitorNoFurtherStay: {
+    value: { appliedFrom: '2026-11-28', subclasses: ['600', '601', '651'] },
+    sources: [
+      {
+        srcId: 'SRC-560',
+        locator: 's 2; Sch 1 items 1–6 (600.611, 600.613, 601.611, 651.611)',
+      },
+      { srcId: 'SRC-560', locator: 'Sch 1 item 6 (Sch 13 item 17101)' },
+    ],
+  },
 };
 
 function australianVisaTariff(

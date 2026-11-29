@@ -1402,3 +1402,4 @@
 | 1702 | 任务 144 日本引擎：完整版永住的企業内転勤2号、育成就労 2027-04-01 前不能持有（最长期间不满足），新版指南下与企業内転勤同样不算就労资格；最长期间说明补施行日与原企業内転勤视为1号；先写测试 | `packages/engine/src/japan-full-pr.ts`、`packages/engine/test/japan-full.test.ts` |
 | 1703 | 任务 144 日本页面：完整版问卷在留资格加企業内転勤2号、育成就労（2027-04-01 起），企業内転勤改标"2027-04-01 起视为1号"（取值不变，旧草稿与分享链接含义不变）；政策页来源链接补 SRC-555、SRC-556；补分享回读与评估测试 | `apps/web/lib/japan-fields.ts`、`apps/web/i18n/countries/japan-form.ts`、`apps/web/lib/sources.ts`、`apps/web/test/japan-questionnaire.test.tsx` |
 | 1704 | 任务 144 澳大利亚：登记 SRC-560（F2026L01503 访客签证一律附 8503，正文与 Explanatory Statement）；SRC-061 补 s22(2) 部分豁免与现行版核对，SRC-068 补 p16 §6.1 | `docs/SOURCES.md` |
+| 1705 | 任务 144 澳大利亚参数：`visitorNoFurtherStay`（2026-11-28 起申请的 600、601、651 一律附 8503，按申请日，SRC-560） | `packages/policy-data/src/parameters/australia-2026-11.ts` |
