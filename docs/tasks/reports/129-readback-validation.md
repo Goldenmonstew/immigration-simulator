@@ -75,3 +75,64 @@
 - 希腊 `decodeGreeceDraft` 对未完成草稿只查顶层结构，步骤内字段到继续填写时才查；未完成草稿不会进入引擎，但问卷渲染异常字段的风险仍在，可另开任务对齐其他国家的结构检查。
 - 各国 `decodeDraft` 的 `'show-correction'` 语义不一致（加拿大、新西兰忽略，美国在该模式下要求已完成），可考虑统一。
 - 复查 84 提到的加拿大异常同分时间戳、复查 83 提到的德国旧草稿迁移丢行与额外顶层字段被再次分享，不属于本任务的回读校验范围，未处理。
+
+## 审核修正（review129-1）
+
+### 1. 做了什么
+
+| PROGRESS | Commit | 要点 |
+|---|---|---|
+| 1583 | `Fix: review129-1 英国只分享与评估可见答案，回读查到行内字段，拒收草稿不被覆盖` | 下列 1–8 |
+| 1584 | `Docs: 任务 129 报告补 review129-1 修正` | 本节、`PROGRESS.md` |
+
+1. **打开自己的英国分享不丢隐藏收入**（`page-result.ts`）：导入前比较分享内容与本机草稿的可见部分（`activeAnswers`），一致时不改写本机草稿，隐藏的答案留在本机；不一致时照旧导入并显示现有的"已载入分享的情景"提示。
+2. **英国所有按条件显示的答案都不进分享与引擎**（`questionnaire.ts` 的 `activeUkAnswers`，`uk-module.ts` 的 `run`／`principal` 也先经过它）：
+   - 申请人不需要主申请人时，`principal`、`principalScreening`、`principalCompleted`、`principalStep` 都不带出；
+   - 筛查违规未答"是"时清空违规记录；Article 31 只对非法入境保留；
+   - 本人时间线上的 `settled` 不带出，主申请人的保留；
+   - 庇护支持偿还只在有保护类路线时保留，保护身份撤销只在模拟日处于保护身份时保留；
+   - 现金储蓄与伴侣福利只在五年家庭伴侣路线下保留；
+   - 旧的 `protection` 筛查答案不带出；
+   - 每段居留的追问按路线与身份保留：`dependantOf`（RELATIVE 只限 BN(O)）、Global Talent 背书与标准、家庭许可、Innovator 背书与标准、私人生活路线、安置计划、持续活动、SOC 与薪资（Skilled Worker）、ISL（Skilled Worker 主申请人）；
+   - 模拟日之前七个税年以外的收入行（上一轮已做）。
+3. **英国欠款留空的命名方案**（`storage.ts`）：已完成的方案读回后变成未完成、且该国结果页没有"补全提示"（英国、加拿大、新西兰、美国）时标为无效，卡片显示"需要修正"、不评估；载入不写本机草稿。比较页保存的未完成英国方案，只有按已完成也能通过校验时才预览。
+4. **英国主申请人必答**（`uk-draft.ts`）：已完成的副申请人草稿必须有主申请人时间线与筛查、筛查已答，并且 `principalCompleted` 为 `true`（主申请人筛查答"是"提前结束时除外）；回读退到第 9 步时同时把 `principalCompleted` 改为 `false`。
+5. **英国列表行内字段的类型**（`uk-draft.ts` 的 `rowChecks`）：
+   - 日期字段只接受空串或合法日期，包括模拟日、出生日期与 `settled`；
+   - 路线、身份、关系、违规类型必须是已知值；
+   - SOC 必须是字符串，薪资与收入必须是有限数字；
+   - 本人与主申请人两条时间线都查。
+6. **拒收的本机草稿不被自动覆盖**：
+   - `draftStorage` 对存储里有值却读不出的草稿返回 `rejected: true`，JSON 损坏或版本不符也这样处理，不再回退到内存里的旧草稿；
+   - 通用问卷页（`questionnaire-shell.tsx`，覆盖加拿大、新西兰等）和英国问卷（`form-kit.tsx`）在这种情况下跳过首次自动保存，用户实际修改后才写入。
+7. **德国、西班牙的旧格式迁移**：显式的 `completed: false` 保留原意，非布尔值拒收；没有这个字段的旧链接仍按已完成读。
+8. **风险项**：命名方案逐条读取，版本坏的一条标为需要修正，其余照常显示；只有元数据（id、名称、时间）坏或整体不是数组时，才整表显示不可用。
+
+**测试**
+- 新增 `apps/web/test/review129-1.test.ts`，共 48 项，修代码前先跑确认全部失败：
+  - 打开自己的分享后改回模拟日，隐藏收入仍在；
+  - 条件显示字段的表驱动用例 24 项：隐藏时链接与引擎请求里都没有，显示时链接里有；
+  - 欠款留空的方案不评估、不载入、本机草稿不变；
+  - 主申请人筛查缺失或留空；
+  - 行内字段类型错误 17 项，覆盖草稿与命名方案；
+  - JSON 损坏不回退内存，拒收时返回 `rejected`；
+  - 德国、西班牙旧格式显式未完成；
+  - 一条方案版本坏不影响其他方案。
+- 新增 e2e（`apps/e2e/tests/site.spec.ts`）：英国、加拿大、新西兰各一项，本机存一份被拒收的草稿后打开问卷页，确认原值未被改写。在修正前的构建上 3 项都失败。
+- 现有英国分享用例改用 `expectRoundTrip`：解码器直接接受原始草稿（两条时间线的全部取值），分享往返得到 `activeUkAnswers` 的结果。家庭、保护、规则列用例的期望或夹具也相应调整：去掉旧 `protection` 答案，非副申请人不带主申请人，夹具补主申请人筛查与完成标记。
+
+### 2. 怎么验证的
+
+- 新回归先在修改前跑：48 项单测全部失败；3 项 e2e 在修正前的构建上全部失败。修改后全部通过。
+- 完整验收（仓库根目录，日志用带任务号的文件名）：`VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test && pnpm build` 退出码 0，并确认日志里只有本 worktree 的路径。测试数：error-report 3、policy-data 67、engine 6174（1 跳过）、game 1616、web 1497，全部通过，英国平衡测试没有超时；`next build` 成功。
+- e2e：`E2E_PORT=4490 npx playwright test tests/questionnaire.spec.ts tests/site.spec.ts --project=desktop --reporter=line` 共 10 项通过（含新增 3 项），退出码 0。之后删除了 `apps/e2e/test-results`，4490 端口已无监听。
+
+### 3. 没做或没验证的
+
+- 英国问卷里从不提问、只能经外部链接带入的字段（`englishFifteenYearException`、`sponsorshipCertificateDate`、`skilledWorkerSponsorshipException`、`earningsExemptHealth`、`criminalRecord`、`governmentDebt`）不算"按条件隐藏"，仍原样分享与评估。
+- 被拒收的草稿只是跳过首次自动保存，没有另存备份键，也没有在页面上提示；用户一旦修改，新草稿会覆盖原值。
+- 问卷页的这项行为只由 e2e 覆盖（单测环境没有 DOM）；开发模式下 React 严格模式会让 effect 执行两次，可能仍会写入，生产构建不受影响。
+
+### 4. 发现与建议
+
+- 英国问卷的条件显示规则现在分别写在步骤组件、`draftReducer` 与 `activeUkAnswers` 三处，可考虑由同一份描述生成，避免以后增加题目时漏掉。
