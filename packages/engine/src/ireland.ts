@@ -521,7 +521,7 @@ export function evaluateIrelandTimeline(
               (residenceEvidence ? L(
                 '可计的合法居住证明待确认（PD-323）',
                 'evidence of reckonable lawful residence needs confirmation (PD-323)',
-              ) : L(
+              ) : widerCauses(possible).length > 0 && L(
                 `计入了待确认的期间（${widerCauses(possible).join('、')}）`,
                 `counting periods still to be confirmed (${widerCauses(possible).join(', ')})`,
               )),
@@ -1057,14 +1057,30 @@ export function evaluateIrelandTimeline(
       // exemption (SRC-566 Policy §§11.1–11.2, p14) are no evidence, so
       // without a date the whole permission counts on the wider reading only
       // (PD-463).
-      const beforeRegistration = flags();
-      for (const row of req.permissions) {
+      // Each scheme row is judged on its own registration date, its end
+      // inferred as for any permission; the strict days are then merged.
+      const schemeAge =
+        ieFull.naturalisation.temporaryProtection.value.schemeRegistrationAge;
+      const registered = flags();
+      let preRegistration = false;
+      for (const row of permissionValidity(req.permissions)) {
         if (row.kind !== 'stamp4-tpts') continue;
-        const last = row.registeredOn ? addDays(row.registeredOn, -1) : row.to;
-        if (last && last < row.from) continue;
-        days.mark(beforeRegistration, row.from, row.to && last && row.to < last ? row.to : last);
+        if (row.registeredOn !== row.from) preRegistration = true;
+        if (row.registeredOn && (!row.to || row.registeredOn <= row.to))
+          days.mark(
+            registered,
+            row.registeredOn > row.from ? row.registeredOn : row.from,
+            row.to,
+          );
       }
-      const preRegistration = beforeRegistration.some(Boolean);
+      const wcattHeld = holds(WCATT);
+      const counts = (i: number) => wcattHeld(i) || registered[i];
+      const uncertainWcatt = holds([
+        ...WCATT,
+        'stamp4-tpts',
+        'other',
+        'temporary-protection',
+      ]);
       // What the wider reading adds, by cause.
       const wcattWider = { zh: [] as string[], en: [] as string[], ids: [] as string[] };
       const widerCause = (zh: string, en: string, id: string) => {
@@ -1076,26 +1092,19 @@ export function evaluateIrelandTimeline(
       if (has(['temporary-protection'])) widerCause('临时保护计入', 'counting temporary protection', 'PD-460');
       if (preRegistration)
         widerCause('过渡计划 Stamp 4 登记前的日子计入', 'counting the scheme Stamp 4 before registration', 'PD-463');
-      // A gap between permissions held in the State (PD-118).
-      const firstHeld = days.index(
-        [...req.permissions].map(({ from }) => from).sort()[0] ?? sim,
-      );
-      const heldInState = holds(IE_PERMISSION_KINDS.filter((k) => k !== 'ni-residence'));
+      // A break in the time that may count for Stamp 5, with such time on
+      // both sides, a student permission included (PD-118).
+      let seen = false;
+      let broken = false;
       let gap = false;
-      for (let i = Math.max(0, firstHeld); i < days.index(sim) && !gap; i++)
-        gap = !heldInState(i);
+      for (let i = 0; i < days.count && !gap; i++) {
+        const held = !ni[i] && uncertainWcatt(i);
+        if (held && broken) gap = true;
+        else if (held) seen = true;
+        else if (seen) broken = true;
+      }
       if (gap)
         widerCause('空档前后的居留可以累加', 'adding up residence on both sides of a gap', 'PD-118');
-      const wcattHeld = holds(WCATT);
-      const tpts = holds(['stamp4-tpts']);
-      const counts = (i: number) =>
-        wcattHeld(i) || (tpts(i) && !beforeRegistration[i]);
-      const uncertainWcatt = holds([
-        ...WCATT,
-        'stamp4-tpts',
-        'other',
-        'temporary-protection',
-      ]);
       const sure = days.sums((i) => !ni[i] && counts(i));
       const wide = (i: number) => !ni[i] && uncertainWcatt(i);
       const wideSums = days.sums(wide);
@@ -1148,7 +1157,8 @@ export function evaluateIrelandTimeline(
                   `按现有记录，10 年内达不到连续 ${months} 个月的合法居留。`,
                   `With your record you will not have ${months} months of legal residence without a break within 10 years.`,
                 )) +
-          (possible && possible !== earliest
+          // No sentence without a named cause.
+          (possible && possible !== earliest && wcattWider.ids.length
             ? L(
                 `若${wcattWider.zh.join('、')}，最早 ${possible}（${wcattWider.ids.join('、')}）。`,
                 ` ${wcattWider.en.join(', or ').replace(/^./, (c) => c.toUpperCase())}, it could be ${possible} (${wcattWider.ids.join(', ')}).`,
@@ -1212,8 +1222,8 @@ export function evaluateIrelandTimeline(
           ...(preRegistration
             ? [
                 L(
-                  '临时保护过渡计划的 Stamp 4 自批准信日期起算；Stamp 5 凭护照印章或 IRP 计算居住期，过渡计划的登记期限与未满 16 岁的登记豁免都不能证明批准信之后的日子可计入。填了 IRP 登记日期的，严格读法自登记日期起计；没填的，整段过渡计划 Stamp 4 只在较宽读法里计入（PD-463）。',
-                  'Stamp 4 under the Temporary Protection Transition Scheme runs from the grant letter. Stamp 5 counts residence by passport stamps or IRP, and neither the scheme’s registration deadline nor the exemption for children under 16 shows that the days after the letter count. With an IRP registration date, the strict reading counts from that date; without one, the whole scheme Stamp 4 counts on the wider reading only (PD-463).',
+                  `临时保护过渡计划的 Stamp 4 自批准信日期起算；Stamp 5 凭护照印章或 IRP 计算居住期，过渡计划的登记期限与未满 ${schemeAge} 岁的登记豁免都不能证明批准信之后的日子可计入。填了 IRP 登记日期的，严格读法自登记日期起计；没填的，整段过渡计划 Stamp 4 只在较宽读法里计入（PD-463）。`,
+                  `Stamp 4 under the Temporary Protection Transition Scheme runs from the grant letter. Stamp 5 counts residence by passport stamps or IRP, and neither the scheme’s registration deadline nor the exemption for children under ${schemeAge} shows that the days after the letter count. With an IRP registration date, the strict reading counts from that date; without one, the whole scheme Stamp 4 counts on the wider reading only (PD-463).`,
                 ),
               ]
             : []),

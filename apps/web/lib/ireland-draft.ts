@@ -367,6 +367,14 @@ function checkFields(
     }
   }
   for (const [first, last] of ordered) {
+    // A question hidden by the pathways or a sibling answer is not checked
+    // (the same test as rendering and the share link use).
+    if (
+      [first, last].some(
+        (name) => fields[name] && !shownField(fields[name], draft, record),
+      )
+    )
+      continue;
     const from = record[first];
     const to = record[last];
     if (

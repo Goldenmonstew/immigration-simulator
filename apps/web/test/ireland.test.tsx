@@ -2352,3 +2352,28 @@ test('review146-3: the IRP registration date is asked only when Stamp 5 is asses
   );
 });
 
+test('review146-4: a hidden IRP registration date does not block the step', () => {
+  const visible: IrelandDraft = {
+    ...naturalisationDraft,
+    completed: false,
+    step: 1,
+    pathways: ['IE-STAMP5'],
+    permissions: [
+      { kind: 'stamp4-tpts', from: '2026-10-15', registeredOn: '2026-10-01' },
+    ],
+  };
+  const id = 'ie-permissions-0-registeredOn';
+  expect(ie.validateStep(visible)[id]).toBe('ie.error.order');
+  // (a) The row changed to an ordinary Stamp 4.
+  const ordinary: IrelandDraft = {
+    ...visible,
+    permissions: [{ ...visible.permissions![0], kind: 'stamp4' }],
+  };
+  expect(ie.validateStep(ordinary)[id]).toBeUndefined();
+  // (b) Back to the first step, ordinary naturalisation only.
+  const naturalisation: IrelandDraft = {
+    ...visible,
+    pathways: ['IE-NATURALISATION'],
+  };
+  expect(ie.validateStep(naturalisation)[id]).toBeUndefined();
+});

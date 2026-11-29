@@ -1357,4 +1357,58 @@ describe('temporary protection and COVID-19 extensions (task 146)', () => {
     expect(p.checks[2].met).toBeUndefined();
     expect(p.summary).toContain('PD-461');
   });
+
+  // review146-4 #2: a student permission breaks the time that counts for
+  // Stamp 5, so the wider reading names PD-118.
+  test('a student permission between two Stamp 4s is a gap for Stamp 5 (review146-4 #2)', () => {
+    for (const locale of ['zh-CN', 'en'] as const) {
+      const p = pathway(
+        {
+          simulationDate: '2026-11-29',
+          permissions: [
+            { kind: 'stamp4', from: '2016-10-01', to: '2020-09-30' },
+            { kind: 'student', from: '2020-10-01', to: '2021-09-30' },
+            { kind: 'stamp4', from: '2021-10-01' },
+          ],
+          stamp4Route: 'wcatt',
+          locale,
+        },
+        'IE-STAMP4',
+      );
+      expect(p.status).toBe('UNKNOWN');
+      expect(p.summary).toContain('PD-118');
+      expect(p.summary).not.toMatch(/（）|\(\)|若，/);
+    }
+  });
+
+  // review146-4 risk: each scheme row is judged on its own registration.
+  test.each([
+    ['with its end date', '2028-10-14'],
+    ['with its end date left blank', undefined],
+  ])(
+    'an unregistered first scheme row does not hide a registered renewal (%s)',
+    (_, to) => {
+      const p = pathway(
+        {
+          simulationDate: '2026-11-29',
+          permissions: [
+            {
+              kind: 'temporary-protection',
+              from: '2022-04-01',
+              to: '2026-10-14',
+            },
+            { kind: 'stamp4-tpts', from: '2026-10-15', ...(to && { to }) },
+            {
+              kind: 'stamp4-tpts',
+              from: '2028-10-14',
+              registeredOn: '2028-10-14',
+            },
+          ],
+          stamp4Route: 'wcatt',
+        },
+        'IE-STAMP4',
+      );
+      expect(p.earliestDate).toBe('2036-10-14');
+    },
+  );
 });
