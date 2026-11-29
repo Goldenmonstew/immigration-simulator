@@ -1403,3 +1403,4 @@
 | 1583 | 任务 129 审核修正（review129-1）：英国分享与引擎只用当前可见的答案（主申请人、违规、保护、家庭伴侣、各路线追问、隐藏税年），打开自己的分享不改写本机草稿；英国回读查主申请人必答与列表行内字段类型；待修正的英国等国命名方案不评估、不载入；拒收的本机草稿在用户修改前不被问卷自动覆盖，JSON 损坏不回退内存旧草稿；德国、西班牙旧格式保留显式未完成；命名方案逐条读取 | `apps/web/lib/{questionnaire,uk-module,uk-draft,storage,page-result,germany-draft,spain-draft}.ts`、`apps/web/components/questionnaire-shell.tsx`、`apps/web/app/uk/simulate/form-kit.tsx`、`apps/web/test/review129-1.test.ts` 与相关测试、`apps/e2e/tests/site.spec.ts` |
 | 1584 | 任务 129 报告补 review129-1 修正一节 | `docs/tasks/reports/129-readback-validation.md` |
 | 1585 | 任务 129 审核修正（review129-2）：打开自己的英国分享时只比可见答案（不比步号、完成标记，主申请人编辑步不进分享），本机隐藏收入不被覆盖；已完成英国草稿没有主申请人资料时不再拒收，比较页跨主副申请人身份的日期恢复两列结果与分享；已完成英国草稿的模拟日必须是合法日期 | `apps/web/lib/{page-result,questionnaire,uk-draft}.ts`、`apps/web/test/review129-2.test.ts` |
+| 1586 | 任务 129 报告补 review129-2 修正一节 | `docs/tasks/reports/129-readback-validation.md` |
