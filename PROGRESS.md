@@ -1412,3 +1412,4 @@
 | 1652 | 任务 141 审核修正（review141-3 问题 2、建议）：SRC-545 与报告改正立法日期（2026-07-03 最终表决、08-11 送国家印刷局、08-17 刊登，生效 09-01 不变），补 art. 19 另一国家给予类似身份也终止 | `docs/SOURCES.md`、`docs/tasks/reports/141-pt-reform.md`、`PROGRESS.md` |
 | 1653 | 任务 141 审核修正（review141-3 问题 1）：家庭团聚住房项叠加通用住房证明（普通续期与 ARI 家属续期）：葡萄牙住房为“没有”或标准“不符合”不满足，有证明且标准“符合”才满足，其余待确认（PD-441）；题面与提示写明以自有或租赁住房为前提；附两条复现测试 | `packages/engine/src/portugal-full-residence.ts`、`packages/engine/test/portugal-full.test.ts`、`apps/web/i18n/countries/portugal-form.ts`、`PROGRESS.md` |
 | 1654 | 任务 141 审核修正（review141-3）：PD-441 写明住房项以住房证明为前提；报告追加第三轮审核修正一节、删末尾空行 | `docs/pending-details.md`、`docs/tasks/reports/141-pt-reform.md`、`PROGRESS.md` |
+| 1655 | 任务 141 第四轮审核（review141-4）通过后的文档收尾：SRC-545 的 art. 9(1)(a) 定位改为 p3，PD-440 补齐页码，报告记第四轮通过 | `docs/SOURCES.md`、`docs/pending-details.md`、`docs/tasks/reports/141-pt-reform.md`、`PROGRESS.md` |
