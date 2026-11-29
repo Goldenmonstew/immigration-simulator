@@ -1414,3 +1414,4 @@
 | 1634 | 任务 140 报告追加审核修正（review140-2）一节 | `docs/tasks/reports/140-de-reform.md` |
 | 1635 | 任务 140 审核修正（review140-3）：§ 9b Abs. 1 Satz 5 离境当天（答"是"或缺答）为待确认，说明写明当天递交与离境的先后会改变结论；三种行程 × 七个日期边界 × 三种回答的表驱动测试 | `packages/engine/src/germany.ts`、`packages/engine/test/germany.test.ts` |
 | 1636 | 任务 140 报告追加审核修正（review140-3）一节（含边界表），初版实现描述标注已被替代 | `docs/tasks/reports/140-de-reform.md` |
+| 1637 | 任务 140 审核建议（review140-4）：离境当天输出 UNKNOWN 时，完整结果的 DE-C28 带出"离境之前递交"的条件日期与中断后的预测日期 | `packages/engine/src/germany-full.ts`、`packages/engine/test/germany-full.test.ts` |
