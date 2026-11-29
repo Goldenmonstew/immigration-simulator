@@ -267,6 +267,44 @@ describe('permanent residence', () => {
     ).toBe('MET');
   });
 
+  test.each(['transfer2', 'ikuseiShuro'] as const)(
+    '%s, created on 2027-04-01, does not count under the revised guideline',
+    (kind) => {
+      const evidence = {
+        ...prEvidence,
+        status: { ...prEvidence.status, kind },
+      } satisfies JpPrCommonEvidence;
+      const result = pr(general, evidence, { stayStart: '2012-04-01' });
+      expect(status(result, 'continuous-stay')).toBe('MET');
+      expect(status(result, 'qualifying-status-stay')).toBe('NOT_MET');
+      expect(result.earliestDate).toBeUndefined();
+    },
+  );
+
+  test.each([
+    ['transfer', 60, '2027-04-01', 'MET'],
+    ['transfer', 12, '2027-04-01', 'NOT_MET'],
+    ['transfer2', 12, '2027-04-01', 'MET'],
+    ['transfer2', 6, '2027-04-01', 'NOT_MET'],
+    ['transfer2', 12, '2027-03-31', 'NOT_MET'],
+    ['ikuseiShuro', 24, '2027-04-01', 'MET'],
+    ['ikuseiShuro', 12, '2027-04-01', 'NOT_MET'],
+    ['ikuseiShuro', 24, '2027-03-31', 'NOT_MET'],
+  ] as const)(
+    'longest period for %s with %i months on %s (SRC-556 別表第二)',
+    (kind, grantedPeriodMonths, applicationDate, expected) => {
+      const evidence = {
+        ...prEvidence,
+        status: { ...prEvidence.status, kind, grantedPeriodMonths },
+      } satisfies JpPrCommonEvidence;
+      const result = pr(general, evidence, { applicationDate });
+      const check = condition(result, 'longest-period');
+      expect(check.status).toBe(expected);
+      expect(check.sources.map(({ srcId }) => srcId)).toContain('SRC-556');
+      expect(check.explanation).toContain('category (i)');
+    },
+  );
+
   test.each([
     [undefined, undefined, 'UNKNOWN', 'UNKNOWN'],
     [false, undefined, 'NOT_MET', 'NOT_MET'],

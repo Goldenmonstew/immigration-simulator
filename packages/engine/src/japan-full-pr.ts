@@ -337,6 +337,12 @@ function longestPeriod(status: JpPrStatusEvidence | undefined, date: IsoDate) {
   if (status.authorityConfirmedLongest !== undefined)
     return status.authorityConfirmedLongest;
   const p = full.longestPeriod.value;
+  // Neither status exists before the 2024 amendment takes effect (SRC-555).
+  if (
+    (status.kind === 'transfer2' || status.kind === 'ikuseiShuro') &&
+    date < p.newStatusesFrom
+  )
+    return false;
   const period = status.grantedPeriodMonths;
   if (period === undefined) return undefined;
   if (
@@ -667,11 +673,16 @@ function assessJapanPrOnDate(
     switch (route.route) {
       case 'general':
       case 'international-protection':
-        // The revised guideline excludes the current transferee status (SRC-114, note 2).
+        // The revised guideline excludes Intra-company Transferee (both
+        // categories) and Employment for Skill Development (SRC-114, note 2).
         return {
           ...route,
           route: 'general',
-          ...(status?.kind === 'transfer' ? { newStatusStart: 'none' } : {}),
+          ...(status?.kind === 'transfer' ||
+          status?.kind === 'transfer2' ||
+          status?.kind === 'ikuseiShuro'
+            ? { newStatusStart: 'none' }
+            : {}),
         };
       case 'j-skip':
         return {
@@ -849,14 +860,18 @@ function assessJapanPrOnDate(
       'See the acquisition and filing-window checks for a newborn.',
     );
 
+  const transferNote =
+    status?.kind === 'transfer' ||
+    status?.kind === 'transfer2' ||
+    status?.kind === 'ikuseiShuro';
   const max = p(
     'longest-period',
     '现持最长在留期间',
     'Longest grant for current status',
     longestPeriod(status, date),
     v.longestPeriod.sources,
-    `核对原授予期间及三年过渡。过渡需 ${v.longestPeriod.value.transitionOn} 持三年许可、之后首次递交，并在原许可有效期内处分。`,
-    `Check the original grant. The transition requires a three-year grant on ${v.longestPeriod.value.transitionOn}, the first subsequent filing and a decision before that grant expires.`,
+    `核对原授予期间及三年过渡。过渡需 ${v.longestPeriod.value.transitionOn} 持三年许可、之后首次递交，并在原许可有效期内处分。${transferNote ? `企業内転勤2号与育成就労 ${v.longestPeriod.value.newStatusesFrom} 起才设立；此前持企業内転勤的，届时视为1号。` : ''}`,
+    `Check the original grant. The transition requires a three-year grant on ${v.longestPeriod.value.transitionOn}, the first subsequent filing and a decision before that grant expires.${transferNote ? ` Intra-company Transferee (ii) and Employment for Skill Development exist only from ${v.longestPeriod.value.newStatusesFrom}; an Intra-company Transferee held before then becomes category (i).` : ''}`,
     ['PD-369'],
   );
   if (birth)
