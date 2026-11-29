@@ -384,6 +384,731 @@ describe('Β.5 property and family conditions', () => {
       'MET',
     );
   });
+  test('Circular 1/2026: a first application on an investment completed under an earlier threshold', () => {
+    const e: Partial<Investor> = {
+      regime: 'earlier-completed',
+      qualifyingValueEur: 250000,
+      closingDate: '2017-06-01',
+      propertyCount: 1,
+    };
+    // Clarification 6, example 1: a 2017 purchase of €250,000, never filed.
+    expect(gv('GV-10', e).status).toBe('MET');
+    expect(gv('GV-10', { ...e, qualifyingValueEur: 249999 }).status).toBe(
+      'NOT_MET',
+    );
+    expect(gv('GV-10', { ...e, closingDate: undefined }).status).toBe(
+      'UNKNOWN',
+    );
+    expect(gv('GV-10', { ...e, closingDate: '2026-11-24' }).status).toBe(
+      'NOT_MET',
+    );
+    // Current-tier checks do not apply; the earlier tier decides.
+    expect(() => gv('GV-01', e)).toThrow('Missing GV-01');
+    // Annex row 2: 10% deposit by 2023-07-31 and completion by 2024-04-30 keep €250,000 in the named zones.
+    const deposit: Partial<Investor> = {
+      ...e,
+      legacyZone: 'legacy-high',
+      closingDate: '2024-04-30',
+      depositPercent: 10,
+      depositDate: '2023-07-31',
+      preliminaryContractByCutoff: true,
+    };
+    expect(gv('GV-10', deposit).status).toBe('MET');
+    expect(gv('GV-10', { ...deposit, depositDate: '2023-08-01' }).status).toBe(
+      'NOT_MET',
+    );
+    expect(gv('GV-10', { ...deposit, closingDate: '2024-05-01' }).status).toBe(
+      'NOT_MET',
+    );
+    expect(gv('GV-10', { ...deposit, depositDate: undefined }).status).toBe(
+      'UNKNOWN',
+    );
+    // Annex row 3: a single property of €500,000 completed by 2024-08-31.
+    const high: Partial<Investor> = {
+      ...e,
+      legacyZone: 'legacy-high',
+      qualifyingValueEur: 500000,
+      closingDate: '2024-08-31',
+      propertyCount: 1,
+    };
+    expect(gv('GV-10', high).status).toBe('MET');
+    expect(gv('GV-10', { ...high, propertyCount: 2 }).status).toBe('NOT_MET');
+    expect(gv('GV-10', { ...high, propertyCount: undefined }).status).toBe(
+      'UNKNOWN',
+    );
+    expect(gv('GV-10', { ...high, closingDate: '2024-09-01' }).status).toBe(
+      'NOT_MET',
+    );
+    expect(gv('GV-10', { ...high, qualifyingValueEur: 499999 }).status).toBe(
+      'NOT_MET',
+    );
+    expect(gv('GV-10', { ...high, legacyZone: undefined }).status).toBe(
+      'UNKNOWN',
+    );
+    // Annex row 4: €250,000 elsewhere.
+    const other: Partial<Investor> = {
+      ...high,
+      legacyZone: 'legacy-other',
+      qualifyingValueEur: 250000,
+    };
+    expect(gv('GV-10', other).status).toBe('MET');
+    expect(gv('GV-10', other).pendingDetails ?? []).not.toContain('PD-445');
+    // Rows 1, 2 and 4 admit several properties; Clarification 1 requires one (PD-445).
+    for (const several of [
+      { ...e, propertyCount: 2 },
+      { ...deposit, propertyCount: 2 },
+      { ...other, propertyCount: 3 },
+    ])
+      expect(gv('GV-10', several)).toMatchObject({
+        status: 'UNKNOWN',
+        pendingDetails: expect.arrayContaining(['PD-445']),
+      });
+    expect(
+      gv('GV-10', { ...e, propertyCount: 2, qualifyingValueEur: 1 }).status,
+    ).toBe('NOT_MET');
+    // Short-let restriction does not reach property acquired under earlier rules.
+    expect(gv('GV-04', { ...e, use: 'short-let-or-short-sublet' }).status).toBe(
+      'MET',
+    );
+    // Before the reform the historical branch decides.
+    expect(
+      gv('GV-10', e, { simulationDate: '2024-04-04' }).explanation,
+    ).toContain('in force on the simulation date');
+    // A renewal keeps the conditions of the earlier grant.
+    expect(
+      gv('GV-10', {
+        ...e,
+        stage: 'renewal',
+        retainsInvestment: true,
+        originalConditionsStillMet: true,
+      }).status,
+    ).toBe('MET');
+  });
+});
+
+describe('Β.5 earlier-threshold first filing (review143-1)', () => {
+  const e: Partial<Investor> = {
+    regime: 'earlier-completed',
+    qualifyingValueEur: 250000,
+    closingDate: '2017-06-01',
+    propertyCount: 1,
+  };
+  const row2: Partial<Investor> = {
+    ...e,
+    legacyZone: 'legacy-high',
+    closingDate: '2024-04-30',
+    depositPercent: 10,
+    depositDate: '2023-07-31',
+    preliminaryContractByCutoff: true,
+  };
+  test('annex row 2 needs the preliminary contract signed by 2023-07-31 as well as the deposit', () => {
+    expect(gv('GV-10', row2).status).toBe('MET');
+    expect(
+      gv('GV-10', { ...row2, preliminaryContractByCutoff: undefined }).status,
+    ).toBe('UNKNOWN');
+    expect(
+      gv('GV-10', { ...row2, preliminaryContractByCutoff: false }).status,
+    ).toBe('NOT_MET');
+  });
+  test('the current tiers are waived but the article 100(1) title is still checked', () => {
+    expect(gv('GV-10', { ...e, title: 'ineligible' }).status).toBe('NOT_MET');
+    expect(gv('GV-10', { ...e, title: undefined }).status).toBe('UNKNOWN');
+    expect(gv('GV-10', e).sources.map((s) => s.srcId)).toContain('SRC-550');
+  });
+  test('only a lapsed card holder may substitute the contract and settlement deed', () => {
+    const missing = { ...e, notarialEvidence: false };
+    expect(gv('GV-03', missing).status).toBe('UNKNOWN');
+    expect(gv('GV-03', { ...missing, renewalRightLost: false }).status).toBe(
+      'NOT_MET',
+    );
+    const lapsed = { ...missing, renewalRightLost: true };
+    expect(gv('GV-03', lapsed).status).toBe('UNKNOWN');
+    expect(
+      gv('GV-03', { ...lapsed, notaryUnavailableSubstituteReady: false })
+        .status,
+    ).toBe('NOT_MET');
+    const substitute = gv('GV-03', {
+      ...lapsed,
+      notaryUnavailableSubstituteReady: true,
+    });
+    expect(substitute.status).toBe('MET');
+    expect(substitute.explanation).toContain('settlement deed');
+    expect(substitute.sources.map((s) => s.srcId)).toContain('SRC-550');
+    expect(gv('GV-03', { notarialEvidence: false }).status).toBe('NOT_MET');
+  });
+  test('the filing date, where given, decides the regime and whether the investment was complete', () => {
+    const high = {
+      ...e,
+      legacyZone: 'legacy-high',
+      qualifyingValueEur: 500000,
+      closingDate: '2024-05-15',
+    } as const;
+    expect(gv('GV-10', high).status).toBe('MET');
+    expect(
+      gv('GV-10', { ...high, overseasFilingDate: '2024-04-20' }).status,
+    ).toBe('NOT_MET');
+    expect(
+      gv('GV-10', { ...high, overseasFilingDate: '2024-05-15' }).status,
+    ).toBe('MET');
+    // Filed before the reform: the conditions then in force decide.
+    expect(
+      gv('GV-10', { ...e, overseasFilingDate: '2024-04-04' }).explanation,
+    ).toContain('in force on the simulation date');
+    // The substitute deeds have no basis before the circular was issued (PD-446).
+    const before = {
+      ...e,
+      notarialEvidence: false,
+      renewalRightLost: true,
+      notaryUnavailableSubstituteReady: true,
+      overseasFilingDate: '2026-04-20',
+    };
+    expect(gv('GV-03', before)).toMatchObject({
+      status: 'UNKNOWN',
+      pendingDetails: expect.arrayContaining(['PD-446']),
+    });
+    expect(
+      gv('GV-03', { ...before, overseasFilingDate: '2026-04-21' }).status,
+    ).toBe('MET');
+    expect(gv('GV-03', { ...before, renewalRightLost: false }).status).toBe(
+      'NOT_MET',
+    );
+  });
+  test('a value below every tier fails whatever the deposit answers', () => {
+    expect(
+      gv('GV-10', {
+        ...e,
+        legacyZone: 'legacy-high',
+        closingDate: '2024-04-30',
+        qualifyingValueEur: 200000,
+      }).status,
+    ).toBe('NOT_MET');
+    expect(
+      gv('GV-10', {
+        ...e,
+        legacyZone: undefined,
+        closingDate: '2024-06-01',
+        qualifyingValueEur: 200000,
+      }).status,
+    ).toBe('NOT_MET');
+  });
+  test('several properties stay open while annex row 2 is still possible', () => {
+    const several = {
+      ...e,
+      legacyZone: 'legacy-high',
+      qualifyingValueEur: 500000,
+      closingDate: '2024-04-30',
+      propertyCount: 2,
+    } as const;
+    expect(gv('GV-10', several)).toMatchObject({
+      status: 'UNKNOWN',
+      pendingDetails: expect.arrayContaining(['PD-445']),
+    });
+    expect(
+      gv('GV-10', { ...several, preliminaryContractByCutoff: false }).status,
+    ).toBe('NOT_MET');
+  });
+  test('the short-let exemption follows acquisition under the earlier rules alone', () => {
+    const shortLet = {
+      ...e,
+      propertyCount: 2,
+      use: 'short-let-or-short-sublet',
+    } as const;
+    expect(gv('GV-04', shortLet)).toMatchObject({ status: 'MET' });
+    expect(gv('GV-04', shortLet).pendingDetails ?? []).not.toContain('PD-445');
+    // review143-2: a later completion needs a tier that holds (here the zone is unanswered).
+    expect(gv('GV-04', { ...shortLet, closingDate: '2024-08-31' }).status).toBe(
+      'UNKNOWN',
+    );
+    expect(
+      gv('GV-04', {
+        ...shortLet,
+        closingDate: '2024-08-31',
+        legacyZone: 'legacy-other',
+      }).status,
+    ).toBe('MET');
+    expect(gv('GV-04', { ...shortLet, closingDate: '2024-09-01' }).status).toBe(
+      'NOT_MET',
+    );
+    expect(gv('GV-04', { ...shortLet, closingDate: undefined }).status).toBe(
+      'UNKNOWN',
+    );
+  });
+});
+
+describe('Β.5 earlier-threshold first filing (review143-2)', () => {
+  const base: Partial<Investor> = {
+    regime: 'earlier-completed',
+    legacyZone: 'legacy-other',
+    qualifyingValueEur: 250000,
+    propertyCount: 1,
+    title: 'sole',
+    originalConditionsStillMet: true,
+    renewalRightLost: true,
+  };
+  test('a preliminary contract signed after the cut-off does not keep €250,000 (answered no)', () => {
+    // Deposit on 2023-07-31, preliminary contract on 2023-08-01: the question asks
+    // whether it was signed on or before the cut-off, so the answer is no.
+    expect(
+      gv('GV-10', {
+        ...base,
+        legacyZone: 'legacy-high',
+        closingDate: '2024-04-30',
+        depositPercent: 10,
+        depositDate: '2023-07-31',
+        preliminaryContractByCutoff: false,
+      }).status,
+    ).toBe('NOT_MET');
+  });
+  test('before the reform the investment must still be complete by the filing', () => {
+    const late = { ...base, closingDate: '2024-05-15' };
+    expect(
+      gv('GV-10', { ...late, overseasFilingDate: '2024-04-04' }).status,
+    ).toBe('NOT_MET');
+    expect(gv('GV-10', late, { simulationDate: '2024-04-04' }).status).toBe(
+      'NOT_MET',
+    );
+    expect(
+      gv(
+        'GV-10',
+        { ...base, closingDate: '2017-06-01' },
+        {
+          simulationDate: '2024-04-04',
+        },
+      ).status,
+    ).toBe('MET');
+  });
+  test('someone who can still obtain the notary certificate must obtain it', () => {
+    const r = gv('GV-03', {
+      ...base,
+      closingDate: '2017-06-01',
+      notarialEvidence: false,
+      notaryUnavailableSubstituteReady: false,
+    });
+    expect(r.status).toBe('NOT_MET');
+    expect(r.explanation).toContain('obtain the notary’s certificate first');
+  });
+  test('substitute deeds before the circular stay open, also before the reform (PD-446)', () => {
+    expect(
+      gv('GV-03', {
+        ...base,
+        closingDate: '2017-06-01',
+        notarialEvidence: false,
+        notaryUnavailableSubstituteReady: true,
+        overseasFilingDate: '2024-04-04',
+      }),
+    ).toMatchObject({
+      status: 'UNKNOWN',
+      pendingDetails: expect.arrayContaining(['PD-446']),
+    });
+  });
+  test('no short-let exemption when no earlier tier holds', () => {
+    const probe = {
+      ...base,
+      legacyZone: 'legacy-high',
+      qualifyingValueEur: 200000,
+      closingDate: '2024-04-30',
+      use: 'short-let-or-short-sublet',
+    } as const;
+    expect(gv('GV-10', probe).status).toBe('NOT_MET');
+    const r = gv('GV-04', probe);
+    expect(r.status).toBe('NOT_MET');
+    expect(r.explanation).toContain('no earlier tier');
+    // Only the PD-445 property-count doubt: the acquisition fact still decides.
+    expect(
+      gv('GV-04', {
+        ...base,
+        closingDate: '2017-06-01',
+        propertyCount: 2,
+        use: 'short-let-or-short-sublet',
+      }).status,
+    ).toBe('MET');
+    // Other open answers leave the exemption open.
+    expect(
+      gv('GV-04', {
+        ...base,
+        closingDate: '2024-04-30',
+        legacyZone: undefined,
+        use: 'short-let-or-short-sublet',
+      }).status,
+    ).toBe('UNKNOWN');
+  });
+  // Filing interval × completion relative to the filing × notary evidence.
+  // Fixture: other zone, €250,000, one property, lapsed card. Simulation 2026-11-23.
+  const intervals = {
+    'before 2024-04-05': '2024-03-01',
+    '2024-04-05 to 2026-04-20': '2024-06-01',
+    'from 2026-04-21': '2026-05-01',
+    'no filing date': undefined,
+  } as const;
+  const nextDay = (d: string) =>
+    new Date(Date.parse(d) + 86400000).toISOString().slice(0, 10);
+  const notary = {
+    certificate: { notarialEvidence: true },
+    substitute: {
+      notarialEvidence: false,
+      notaryUnavailableSubstituteReady: true,
+    },
+    none: {
+      notarialEvidence: false,
+      notaryUnavailableSubstituteReady: false,
+    },
+  } as const;
+  // [interval, completion, GV-10] — completion before is 2017-06-01.
+  const gv10: [keyof typeof intervals, 'before' | 'same' | 'after', string][] =
+    [
+      ['before 2024-04-05', 'before', 'MET'],
+      ['before 2024-04-05', 'same', 'MET'],
+      ['before 2024-04-05', 'after', 'NOT_MET'],
+      ['2024-04-05 to 2026-04-20', 'before', 'MET'],
+      ['2024-04-05 to 2026-04-20', 'same', 'MET'],
+      ['2024-04-05 to 2026-04-20', 'after', 'NOT_MET'],
+      // Completion on or after 2026-05-01 is past every earlier tier.
+      ['from 2026-04-21', 'before', 'MET'],
+      ['from 2026-04-21', 'same', 'NOT_MET'],
+      ['from 2026-04-21', 'after', 'NOT_MET'],
+      ['no filing date', 'before', 'MET'],
+      ['no filing date', 'same', 'NOT_MET'],
+      ['no filing date', 'after', 'NOT_MET'],
+    ];
+  // [interval, notary, GV-03, PD-446]
+  const gv03: [keyof typeof intervals, keyof typeof notary, string, boolean][] =
+    [
+      ['before 2024-04-05', 'certificate', 'MET', false],
+      ['before 2024-04-05', 'substitute', 'UNKNOWN', true],
+      ['before 2024-04-05', 'none', 'NOT_MET', false],
+      ['2024-04-05 to 2026-04-20', 'certificate', 'MET', false],
+      ['2024-04-05 to 2026-04-20', 'substitute', 'UNKNOWN', true],
+      ['2024-04-05 to 2026-04-20', 'none', 'NOT_MET', false],
+      ['from 2026-04-21', 'certificate', 'MET', false],
+      ['from 2026-04-21', 'substitute', 'MET', false],
+      ['from 2026-04-21', 'none', 'NOT_MET', false],
+      ['no filing date', 'certificate', 'MET', false],
+      ['no filing date', 'substitute', 'MET', false],
+      ['no filing date', 'none', 'NOT_MET', false],
+    ];
+  const filing = (interval: keyof typeof intervals) =>
+    intervals[interval] ?? simulationDate;
+  const completion = (
+    interval: keyof typeof intervals,
+    rel: 'before' | 'same' | 'after',
+  ) =>
+    rel === 'before'
+      ? '2017-06-01'
+      : rel === 'same'
+        ? filing(interval)
+        : nextDay(filing(interval));
+  test.each(
+    gv10.flatMap(([interval, rel, status]) =>
+      (Object.keys(notary) as (keyof typeof notary)[]).map(
+        (n) => [interval, rel, n, status] as const,
+      ),
+    ),
+  )(
+    'GV-10: filing %s, completion %s, notary %s → %s',
+    (interval, rel, n, status) => {
+      expect(
+        gv('GV-10', {
+          ...base,
+          ...notary[n],
+          overseasFilingDate: intervals[interval],
+          closingDate: completion(interval, rel),
+        }).status,
+      ).toBe(status);
+    },
+  );
+  test.each(
+    gv03.flatMap(([interval, n, status, pd]) =>
+      (['before', 'same', 'after'] as const).map(
+        (rel) => [interval, rel, n, status, pd] as const,
+      ),
+    ),
+  )(
+    'GV-03: filing %s, completion %s, notary %s → %s (PD-446 %s)',
+    (interval, rel, n, status, pd) => {
+      const r = gv('GV-03', {
+        ...base,
+        ...notary[n],
+        overseasFilingDate: intervals[interval],
+        closingDate: completion(interval, rel),
+      });
+      expect(r.status).toBe(status);
+      expect((r.pendingDetails ?? []).includes('PD-446')).toBe(pd);
+    },
+  );
+});
+
+describe('Β.5 earlier-threshold first filing (review143-3)', () => {
+  const base: Partial<Investor> = {
+    regime: 'earlier-completed',
+    legacyZone: 'legacy-high',
+    qualifyingValueEur: 500000,
+    closingDate: '2024-05-15',
+    title: 'sole',
+    originalConditionsStillMet: true,
+  };
+  test('an unanswered property count keeps row 3 and the short-let exemption open', () => {
+    const shortLet = {
+      ...base,
+      propertyCount: undefined,
+      use: 'short-let-or-short-sublet',
+    } as const;
+    expect(gv('GV-10', shortLet).status).toBe('UNKNOWN');
+    expect(gv('GV-10', shortLet).pendingDetails ?? []).not.toContain('PD-445');
+    expect(gv('GV-04', shortLet).status).toBe('UNKNOWN');
+    expect(gv('GV-04', { ...shortLet, propertyCount: 2 }).status).toBe(
+      'NOT_MET',
+    );
+    expect(gv('GV-04', { ...shortLet, propertyCount: 1 }).status).toBe('MET');
+  });
+  test('completion must not be later than the simulation date or the filing date', () => {
+    const same = {
+      ...base,
+      propertyCount: 1,
+      overseasFilingDate: '2024-05-15',
+    };
+    expect(gv('GV-10', same).status).toBe('MET');
+    expect(gv('GV-10', same, { simulationDate: '2024-05-14' }).status).not.toBe(
+      'MET',
+    );
+    expect(gv('GV-10', same, { simulationDate: '2024-05-14' }).status).toBe(
+      'NOT_MET',
+    );
+  });
+  test('a zero property count does not satisfy the single-property tier', () => {
+    expect(gv('GV-10', { ...base, propertyCount: 0 }).status).toBe('NOT_MET');
+    expect(
+      gv('GV-10', {
+        ...base,
+        legacyZone: 'legacy-other',
+        qualifyingValueEur: 250000,
+        propertyCount: 0,
+      }).status,
+    ).toBe('NOT_MET');
+  });
+  test('a card still within the late-renewal window has not lost the renewal (Clarification 6)', () => {
+    const substitute = {
+      ...base,
+      closingDate: '2017-06-01',
+      qualifyingValueEur: 250000,
+      propertyCount: 1,
+      notarialEvidence: false,
+      renewalRightLost: true,
+      notaryUnavailableSubstituteReady: true,
+    };
+    // review143-4: only an investor card in the permit history sets the window.
+    const within = gv('GV-03', substitute, {
+      permits: [{ kind: 'investor', from: '2021-11-01', to: '2026-11-01' }],
+    });
+    expect(within.status).toBe('NOT_MET');
+    expect(within.explanation).toContain('renew');
+    // Past the late-renewal deadline the exception applies.
+    expect(
+      gv('GV-03', substitute, {
+        permits: [{ kind: 'investor', from: '2021-01-01', to: '2026-01-01' }],
+      }).status,
+    ).toBe('MET');
+    // With an investor card in the permit history the same window decides.
+    expect(
+      gv('GV-03', substitute, {
+        permits: [{ kind: 'investor', from: '2021-11-01', to: '2026-11-01' }],
+      }).status,
+    ).toBe('NOT_MET');
+    // Before the circular, also before the reform, GV-03 cites Clarification 6.
+    const early = gv('GV-03', {
+      ...substitute,
+      overseasFilingDate: '2024-04-04',
+    });
+    expect(early.pendingDetails).toContain('PD-446');
+    expect(
+      early.sources.some(
+        (s) => s.srcId === 'SRC-550' && s.locator.includes('Clarification 6'),
+      ),
+    ).toBe(true);
+  });
+  // Extra boundary group: a filing date later than the simulation date (2024-05-14).
+  test.each([
+    // review143-4: a filing after the simulation date has not happened yet.
+    ['before', '2017-06-01', 'NOT_MET'],
+    ['same as filing', '2024-05-15', 'NOT_MET'],
+    ['after filing', '2024-05-16', 'NOT_MET'],
+  ] as const)(
+    'filing 2024-05-15 after simulation 2024-05-14, completion %s → GV-10 %s',
+    (_, closingDate, status) => {
+      expect(
+        gv(
+          'GV-10',
+          {
+            ...base,
+            legacyZone: 'legacy-other',
+            qualifyingValueEur: 250000,
+            propertyCount: 1,
+            overseasFilingDate: '2024-05-15',
+            closingDate,
+          },
+          { simulationDate: '2024-05-14' },
+        ).status,
+      ).toBe(status);
+    },
+  );
+  test('GV-04 cites Clarification 7(β) for an earlier-threshold filing', () => {
+    expect(
+      gv('GV-04', {
+        ...base,
+        propertyCount: 1,
+        use: 'short-let-or-short-sublet',
+      }).sources.some(
+        (s) => s.srcId === 'SRC-550' && s.locator.includes('7(β)'),
+      ),
+    ).toBe(true);
+  });
+});
+
+describe('Β.5 earlier-threshold first filing (review143-4)', () => {
+  const base: Partial<Investor> = {
+    regime: 'earlier-completed',
+    legacyZone: 'legacy-other',
+    qualifyingValueEur: 250000,
+    closingDate: '2017-06-01',
+    propertyCount: 1,
+    title: 'sole',
+  };
+  test('a filing date after the simulation date is a contradiction, also for the short-let exemption', () => {
+    const later = {
+      ...base,
+      overseasFilingDate: '2024-05-15',
+      use: 'short-let-or-short-sublet',
+    } as const;
+    const req = { simulationDate: '2024-05-14' };
+    const r = gv('GV-10', later, req);
+    expect(r.status).toBe('NOT_MET');
+    expect(r.explanation).toContain('after the simulation date');
+    expect(gv('GV-04', later, req).status).not.toBe('MET');
+    // Same-day completion and filing on the simulation date still pass.
+    expect(
+      gv(
+        'GV-10',
+        {
+          ...later,
+          closingDate: '2024-05-14',
+          overseasFilingDate: '2024-05-14',
+        },
+        req,
+      ).status,
+    ).toBe('MET');
+  });
+  const substitute = {
+    ...base,
+    notarialEvidence: false,
+    notaryUnavailableSubstituteReady: true,
+  };
+  test('another residence card does not set the investor renewal window', () => {
+    // (a) Never an investor: the ordinary card expiry does not make the answer "yes".
+    expect(
+      gv(
+        'GV-03',
+        { ...substitute, renewalRightLost: false },
+        { currentCardExpiresOn: '2026-01-01' },
+      ).status,
+    ).toBe('NOT_MET');
+    // (b) Investor card past its window, another card still valid: not sent to renewal.
+    const r = gv(
+      'GV-03',
+      { ...substitute, renewalRightLost: true },
+      {
+        currentCardExpiresOn: '2027-06-01',
+        permits: [
+          { kind: 'investor', from: '2020-01-01', to: '2025-01-01' },
+          { kind: 'regular', from: '2025-02-01', to: '2027-06-01' },
+        ],
+      },
+    );
+    expect(r.status).toBe('MET');
+    expect(r.explanation).not.toContain('renew it instead');
+  });
+  test('the investor card is chosen on the filing date', () => {
+    expect(
+      gv(
+        'GV-03',
+        {
+          ...substitute,
+          renewalRightLost: true,
+          overseasFilingDate: '2026-05-01',
+        },
+        {
+          permits: [
+            { kind: 'investor', from: '2017-07-01', to: '2022-07-01' },
+            { kind: 'investor', from: '2026-06-01', to: '2031-06-01' },
+          ],
+        },
+      ).status,
+    ).toBe('MET');
+  });
+  // Investor record × renewal-right answer × notary evidence × filing date.
+  const records = {
+    none: undefined,
+    'in window': [{ kind: 'investor', from: '2021-04-15', to: '2026-04-15' }],
+    'past window': [{ kind: 'investor', from: '2020-01-01', to: '2025-01-01' }],
+  } as const;
+  const answers = { yes: true, no: false, unanswered: undefined } as const;
+  const notary = {
+    certificate: { notarialEvidence: true },
+    substitute: {
+      notarialEvidence: false,
+      notaryUnavailableSubstituteReady: true,
+    },
+    none: {
+      notarialEvidence: false,
+      notaryUnavailableSubstituteReady: false,
+    },
+  } as const;
+  const filings = {
+    'before the circular': '2026-04-20',
+    'after the circular': '2026-05-01',
+  } as const;
+  // Lost renewal right: from the record where one exists, otherwise the answer.
+  const lost = (r: keyof typeof records, a: keyof typeof answers) =>
+    r === 'in window' ? false : r === 'past window' ? true : answers[a];
+  const expected = (
+    r: keyof typeof records,
+    a: keyof typeof answers,
+    n: keyof typeof notary,
+    f: keyof typeof filings,
+  ): [string, boolean] => {
+    if (n === 'certificate') return ['MET', false];
+    if (n === 'none') return ['NOT_MET', false];
+    const l = lost(r, a);
+    if (l === false) return ['NOT_MET', false];
+    if (l === undefined) return ['UNKNOWN', false];
+    return f === 'before the circular' ? ['UNKNOWN', true] : ['MET', false];
+  };
+  const cases = (Object.keys(records) as (keyof typeof records)[]).flatMap(
+    (r) =>
+      (Object.keys(answers) as (keyof typeof answers)[]).flatMap((a) =>
+        (Object.keys(notary) as (keyof typeof notary)[]).flatMap((n) =>
+          (Object.keys(filings) as (keyof typeof filings)[]).map(
+            (f) => [r, a, n, f, ...expected(r, a, n, f)] as const,
+          ),
+        ),
+      ),
+  );
+  test('the table has every combination', () => expect(cases).toHaveLength(54));
+  test.each(cases)(
+    'investor record %s, renewal right lost %s, notary %s, filed %s → GV-03 %s (PD-446 %s)',
+    (r, a, n, f, status, pd) => {
+      const result = gv(
+        'GV-03',
+        {
+          ...base,
+          ...notary[n],
+          renewalRightLost: answers[a],
+          overseasFilingDate: filings[f],
+        },
+        records[r] ? { permits: [...records[r]] } : {},
+      );
+      expect(result.status).toBe(status);
+      expect((result.pendingDetails ?? []).includes('PD-446')).toBe(pd);
+    },
+  );
 });
 
 describe('Ο.3 and Μ.3 Greek citizen family', () => {

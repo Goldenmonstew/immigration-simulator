@@ -711,6 +711,8 @@ export const sourceUrls: Record<string, string> = {
     'https://files.diariodarepublica.pt/1s/2026/08/15800/0004000046.pdf',
   'SRC-546':
     'https://files.diariodarepublica.pt/1s/2025/06/12301/0000700008.pdf',
+  'SRC-550':
+    'https://diavgeia.gov.gr/doc/%CE%A8%CE%A3%CE%99746%CE%9C%CE%94%CE%A8%CE%9F-%CE%94%CE%A7%CE%9C',
   'SRC-565':
     'https://www.gov.ie/en/department-of-justice-home-affairs-and-migration/press-releases/minister-colm-brophy-launches-new-immigration-permission-scheme-for-people-with-temporary-protection-status/',
   'SRC-566':
