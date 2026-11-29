@@ -1,5 +1,9 @@
 import { describe, expect, test } from 'vitest';
-import { evaluateUnitedStates, evaluateUnitedStatesFull } from '../src';
+import {
+  entrySuspensionDate,
+  evaluateUnitedStates,
+  evaluateUnitedStatesFull,
+} from '../src';
 import { unitedStatesFull2026_11 } from '@uk-immigration/policy-data';
 import type {
   UsAdmissionAnswers,
@@ -8905,5 +8909,27 @@ describe('task 147 Proclamation 10998 entry suspension', () => {
       applicable: false,
       status: 'MET',
     });
+  });
+  // review147-2 #2: a decision must follow a confirmed future NVC opening, so
+  // an opening on 2025-12-31 puts the earliest approval on the effective date.
+  test('an NVC opening the day before the effective date is checked (review147-2 #2)', () => {
+    const request: UsFullRequest = {
+      ...covered({
+        entrySuspensionException: 'no-exception',
+        decisionOn: undefined,
+        visaAtFiling: 'unavailable',
+        nvcFilingOpensOn: '2025-12-31',
+      }),
+      simulationDate: '2025-12-01',
+    };
+    expect(entrySuspensionDate(request)).toBe('2026-01-01');
+    expect(suspension(request)!.status).toBe('NOT_MET');
+    // An opening already authorized does not bound the decision.
+    expect(
+      entrySuspensionDate({
+        ...request,
+        admission: { ...request.admission, visaAtFiling: 'available' },
+      }),
+    ).toBe('2025-12-01');
   });
 });

@@ -1406,3 +1406,4 @@
 | 1766 | 任务 147 审核修正（review147-1 #3 #4、风险 1 2）：问卷例外说明按 §6(b)、§6(d)–(f)、§8(c)–(d) 逐项列出（含大型体育赛事、已获庇护或难民），只问是否有适用例外，写明与 PD-235 同时成立时的答法；裁决明确早于生效日时不再询问；旧草稿的具体例外读回时归并 | `apps/web/lib/united-states-fields.ts`、`apps/web/lib/united-states-draft.ts`、`apps/web/i18n/countries/united-states-form.ts`、`apps/web/test/united-states.test.tsx` |
 | 1767 | 任务 147 审核修正（review147-1 #5）：登记 Proclamation 10949 原文（SRC-281），PD-236 的 2025-06-09 引其 §8 | `docs/SOURCES.md`、`docs/pending-details.md`、`apps/web/lib/sources.ts` |
 | 1768 | 任务 147 报告补审核修正（review147-1） | `docs/tasks/reports/147-us-reform.md` |
+| 1769 | 任务 147 审核修正（review147-2 #2）：入境暂停的最早可能核准日把未授权时的 NVC 开放日计为次日起，NVC 开放判断抽成 `futureNvcOpening` 与领馆时序共用，问卷沿用同一个 `entrySuspensionDate` | `packages/engine/src/united-states-full/admission.ts`、`packages/engine/src/united-states-full/index.ts`、`packages/engine/test/united-states-full.test.ts` |

@@ -721,18 +721,39 @@ function adjustmentBar(
 // Proclamation 10998 suspends entry as immigrants for nationals of the listed
 // countries, without the former family exception. NVC submission is not
 // entry, so only the visa decision is assessed (SRC-280 §§2–6, 8, 10).
-// Without a decision date the visa cannot be approved before the latest
-// known date (simulation, interview or NVC opening), so that date decides
-// whether the proclamation applies.
-export function entrySuspensionDate(request: {
+type NvcDates = {
   simulationDate: IsoDate;
   admission?: Pick<
     UsAdmissionAnswers,
-    'decisionOn' | 'interviewOn' | 'nvcFilingOpensOn'
+    'decisionOn' | 'interviewOn' | 'nvcFilingOpensOn' | 'visaAtFiling'
   >;
-}): IsoDate {
+};
+
+/** A confirmed NVC opening after the simulation date, when submission is not yet authorized. */
+export function futureNvcOpening({
+  simulationDate,
+  admission: a,
+}: NvcDates): IsoDate | undefined {
+  return (a?.visaAtFiling === 'unavailable' ||
+    a?.visaAtFiling === 'future-bulletin') &&
+    a.nvcFilingOpensOn &&
+    a.nvcFilingOpensOn > simulationDate
+    ? a.nvcFilingOpensOn
+    : undefined;
+}
+
+// Without a decision date the visa cannot be approved before the simulation
+// date or the interview, nor on or before a future NVC opening. The earliest
+// possible approval decides whether the proclamation applies; the
+// questionnaire uses the same date to decide whether to ask.
+export function entrySuspensionDate(request: NvcDates): IsoDate {
   const a = request.admission;
-  return [a?.decisionOn, a?.interviewOn, a?.nvcFilingOpensOn].reduce<IsoDate>(
+  const opening = futureNvcOpening(request);
+  return [
+    a?.decisionOn,
+    a?.interviewOn,
+    opening && addDays(opening, 1),
+  ].reduce<IsoDate>(
     (latest, on) => (on && on > latest ? on : latest),
     request.simulationDate,
   );

@@ -15,6 +15,7 @@ import type { UsPathway } from '../united-states';
 import {
   admissionChecks,
   adjustmentChecks,
+  futureNvcOpening,
   humanitarianChecks,
 } from './admission';
 import { checksFor, checkStatus, returnFromTrip, reviewed, s } from './check';
@@ -448,15 +449,9 @@ export function evaluateUnitedStatesFull(request: UsFullRequest): UsFullResult {
         : receipt,
     );
   };
-  const nvcOpening = admission?.nvcFilingOpensOn;
-  const nvcFilingDate =
-    consularApplication &&
-    (admission.visaAtFiling === 'unavailable' ||
-      admission.visaAtFiling === 'future-bulletin') &&
-    nvcOpening &&
-    nvcOpening > date
-      ? nvcOpening
-      : undefined;
+  const nvcFilingDate = consularApplication
+    ? futureNvcOpening(request)
+    : undefined;
   let filingCandidate = nvcFilingDate ?? date;
   let applicationReceipt = filedI485On ? date : receiptOn(filingCandidate);
   if (planningI485) {
