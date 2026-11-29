@@ -158,6 +158,8 @@ export interface GameCountry<K extends GameKinds> {
   assessment(state: State<K>, idPrefix: string): ReactNode;
   endingAssessment(state: State<K>, t: Translate, locale: Locale): ReactNode;
   progressDetail(state: State<K>, id: K['rule'], t: Translate): ReactNode;
+  /** The detail dialog's title when the column's label names another route. */
+  progressTitle?(state: State<K>, id: K['rule']): TranslationKey | undefined;
   /**
    * Replaces the residence card reminder and fast-forward warning, such as
    * once a card can no longer be renewed. A notice is shown even while the

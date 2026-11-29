@@ -405,6 +405,21 @@ test('the Blue Card holder sees the missing integration requirement', () => {
   ]);
 });
 
+test('the residence dialog is titled with the route each character is assessed on', () => {
+  const title = (id: string) =>
+    t(
+      grCountry.progressTitle!(gr.newGame(id, 4, 'zh-CN'), 'pr') ??
+        'gr.game.prColumn',
+    );
+  expect(title('bluecard')).toBe('欧盟长期居民 Μ.1');
+  expect(title('spouse')).toBe('希腊公民家属 Ο.3 / Μ.3');
+  const spouse = gr.newGame('spouse', 4, 'zh-CN');
+  expect(gr.pathwayOf(spouse.result, 'pr')!.id).toBe('GR-GREEK-FAMILY-PR');
+  expect(
+    grCountry.progressTitle!(gr.newGame('bluecard', 4, 'en'), 'nat'),
+  ).toBeUndefined();
+});
+
 test('a late address report does not show as missing, as it does not bar filing', () => {
   const state = gr.newGame('bluecard', 4, 'en');
   state.date = '2029-12-01';

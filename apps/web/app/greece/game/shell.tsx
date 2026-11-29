@@ -211,6 +211,14 @@ export const grCountry: GameCountry<GrKinds> = {
       </>
     );
   },
+  // The column reads "long-term residence" for both characters; the dialog
+  // names the route actually assessed (Μ.1, or Ο.3 / Μ.3 for the spouse).
+  progressTitle: (state, id) =>
+    id === 'pr'
+      ? grGame.isBlueCard(state)
+        ? 'gr.pathway.GR-LONG-TERM'
+        : 'gr.pathway.GR-GREEK-FAMILY-PR'
+      : undefined,
   visaNotice: renewalNotice,
   placeNote(state, place) {
     if (place !== 'visa') return undefined;
