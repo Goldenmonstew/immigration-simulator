@@ -113,6 +113,15 @@ const probes: AuFullRequest[] = [
       },
     },
   },
+  {
+    simulationDate: '2026-11-23',
+    pathway: 'AU-CITIZENSHIP',
+    dateOfBirth: '1990-01-01',
+    firstArrival: '2026-01-01',
+    visas: [{ subclass: '189', from: '2026-01-01' }],
+    trips: [],
+    citizenship: { bornInAustraliaOrFormerCitizen: true },
+  },
 ];
 
 const extraSources: Record<string, SourceRef[]> = {

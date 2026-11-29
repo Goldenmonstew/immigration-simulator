@@ -10,6 +10,9 @@ export const auModuleZh = {
   'au.policy.scvChange': '新西兰公民 SCV 直接入籍通道生效',
   'au.policy.scvSummary':
     '符合条件的新西兰特殊类别签证（SCV）持有人在计算入籍一般居住要求时可按专门规则视为永久居民。',
+  'au.policy.visitorChange': '访客签证一律附 8503（不得再留）',
+  'au.policy.visitorSummary':
+    '2026-11-28 起申请的 600（各类别）、601 ETA 与 651 eVisitor 签证一律附 8503 条件；持签入境后在境内申请保护签证以外的实质签证（含 820 配偶签证）须先获部长豁免。此前申请的签证不受影响。',
   'au.policy.englishChange': '新版英语考试与成绩文书生效',
   'au.policy.englishSummary':
     '按考试举行日期适用 LIN 25/014（Functional English）与 LIN 25/016（Competent / Proficient / Superior English）的考试种类和分数标准。',
@@ -78,6 +81,10 @@ export const auModuleEn: Record<keyof typeof auModuleZh, string> = {
     'Direct citizenship pathway for New Zealand SCV holders takes effect',
   'au.policy.scvSummary':
     'Eligible Special Category Visa (SCV) holders are treated as permanent residents under the special rules when assessing the general residence requirement for citizenship.',
+  'au.policy.visitorChange':
+    'Condition 8503 on every visitor visa (no further stay)',
+  'au.policy.visitorSummary':
+    'Subclass 600 (all streams), 601 ETA and 651 eVisitor visas applied for on or after 2026-11-28 always carry condition 8503; after entering on one, applying in Australia for any substantive visa other than a protection visa (including a subclass 820 partner visa) needs a ministerial waiver first. Visas applied for earlier are not affected.',
   'au.policy.englishChange':
     'Updated English language test instruments take effect',
   'au.policy.englishSummary':

@@ -184,6 +184,14 @@ export const australiaPolicy = withPolicySources({
       sources: v.skilledEnglish.sources,
     },
     {
+      date: v.visitorNoFurtherStay.value.appliedFrom,
+      title: t('au.policy.visitorChange'),
+      titleEn: t('au.policy.visitorChange', 'en'),
+      summary: t('au.policy.visitorSummary'),
+      summaryEn: t('au.policy.visitorSummary', 'en'),
+      sources: v.visitorNoFurtherStay.sources,
+    },
+    {
       date: v.effectiveFrom.value,
       title: t('au.policy.feeChange'),
       titleEn: t('au.policy.feeChange', 'en'),

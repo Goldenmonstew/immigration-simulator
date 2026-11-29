@@ -699,4 +699,5 @@ export const sourceUrls: Record<string, string> = {
   'SRC-555': 'https://www.moj.go.jp/isa/03_00163.html',
   'SRC-556':
     'https://laws.e-gov.go.jp/api/2/law_data/356M50000010054_20270401_507M60000010045?response_format=xml&law_full_text_format=xml',
+  'SRC-560': 'https://www.legislation.gov.au/F2026L01503/asmade/text',
 };

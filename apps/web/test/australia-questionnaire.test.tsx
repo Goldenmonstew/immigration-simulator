@@ -324,3 +324,35 @@ test('the 189 Hong Kong stream skips the regional step, and step 1 keeps its fie
   ).toEqual([0, 1, 4, 6]);
   expect(form(fresh)).toMatch(/^<p[^>]*>[^<]*<\/p><section/);
 });
+
+test('the s22(2) answer defaults to no, so older drafts and shares keep their citizenship result', () => {
+  const draft: AustraliaDraft = {
+    ...au.createDraft(),
+    completed: true,
+    simulationDate: '2026-11-23',
+    pathway: 'AU-CITIZENSHIP',
+    dateOfBirth: '1990-01-01',
+    firstArrival: '2025-06-01',
+    visas: [{ subclass: '189', from: '2025-06-01' }],
+    trips: [],
+  };
+  const old = decodeDraft(au, encodeDraft(au, draft))!;
+  expect(old.citizenship?.bornInAustraliaOrFormerCitizen).toBeUndefined();
+  expect(status(old, 'AU-CITIZENSHIP', 'AU-CIT-time-arrival')).toBe('NOT_MET');
+  const html = form({ ...draft, step: 6 });
+  expect(html).toContain(t('au.field.bornInAustraliaOrFormerCitizen'));
+  const answered = editField(
+    { ...draft, step: 6 },
+    'au-citizenship-bornInAustraliaOrFormerCitizen',
+    'yes',
+  );
+  expect(answered.citizenship?.bornInAustraliaOrFormerCitizen).toBe(true);
+  const shared = decodeDraft(au, encodeDraft(au, answered))!;
+  expect(shared.citizenship?.bornInAustraliaOrFormerCitizen).toBe(true);
+  expect(status(shared, 'AU-CITIZENSHIP', 'AU-CIT-time-arrival')).toBe('MET');
+  expect(status(shared, 'AU-CITIZENSHIP', 'AU-CIT-time-permanent')).toBe('MET');
+});
+
+test('the no-further-stay question explains the 2026-11-28 visitor visa change', () => {
+  expect(form(au.createDraft())).toContain(t('au.form.noFurtherStayHint'));
+});

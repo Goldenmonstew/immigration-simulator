@@ -406,6 +406,8 @@ test.each(['zh-CN', 'en'] as const)(
     const policyHtml = render(<AustraliaPolicyPage />, locale);
     expect(policyHtml).toContain(t('au.policy.pageTitle', locale));
     expect(policyHtml).toContain('data-source="SRC-200"');
+    expect(policyHtml).toContain('data-source="SRC-560"');
+    expect(policyHtml).toContain(t('au.policy.visitorChange', locale));
     expect(policyHtml).not.toContain('data-source="SRC-001"');
     expect(policyHtml).not.toContain('data-source="SRC-110"');
   },

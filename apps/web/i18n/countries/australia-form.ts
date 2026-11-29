@@ -49,6 +49,8 @@ export const auFormZh = {
   'au.form.allPathways': '同时评估全部 11 条路径',
   'au.form.simulationDateHint':
     '按这一天评估并作为拟递交日（配偶签若填写了原合并递交日则按原递交日核对首阶段）。',
+  'au.form.noFurtherStayHint':
+    '2026-11-28 起申请的访客签证（600 各类别、601 ETA、651 eVisitor）一律附 8503。持这类签证入境后在境内申请其他签证（如 820 配偶签证），须先获部长豁免（reg 2.05(4)），只有保护签证不受限制。',
   'au.form.visasHint':
     '按时间顺序填写每一份澳洲签证（含过桥签；不填 ETA、特殊目的签或船员签）。新的实质签证生效即终止前一份签证；仍有效或已被新签终止的签证到期日可留空。',
   'au.form.tripsHint': '每次离开澳大利亚填一行，计划中的出行也可填入。',
@@ -311,6 +313,8 @@ export const auFormZh = {
   'au.field.medicalBranch': '入籍年龄与医疗/身心障碍分支（s 21(2)–(5)）',
   'au.field.understandsApplication':
     '60 岁以上或感官障碍免考申请人是否理解入籍申请的性质',
+  'au.field.bornInAustraliaOrFormerCitizen':
+    '在澳大利亚出生，或递交前曾是澳大利亚公民（s22(2)：只须满足最后 12 个月永居条件）',
   'au.field.scv': '新西兰公民特殊类别签证（SCV 444）直接入籍通道记录',
   'au.field.firstGrant': '首次获发合资格 SCV 的日期',
   'au.field.continuousEligible':
@@ -615,6 +619,8 @@ export const auFormEn: Record<keyof typeof auFormZh, string> = {
   'au.form.allPathways': 'Assess and compare all 11 pathways',
   'au.form.simulationDateHint':
     'Assess as of this date and use it as the proposed lodgement date (unless an earlier combined partner lodgement date is entered).',
+  'au.form.noFurtherStayHint':
+    'Visitor visas applied for on or after 2026-11-28 (all subclass 600 streams, 601 ETA and 651 eVisitor) always carry condition 8503. After entering on one, applying in Australia for another visa (such as a subclass 820 partner visa) needs a ministerial waiver first (reg 2.05(4)); only a protection visa is not barred.',
   'au.form.visasHint':
     'Enter each Australian visa in date order, including bridging visas (exclude ETAs, special purpose visas and maritime crew visas). A new substantive visa ends an earlier one; leave the end date blank if the visa is still in effect or was ended by a later grant.',
   'au.form.tripsHint':
@@ -936,6 +942,8 @@ export const auFormEn: Record<keyof typeof auFormZh, string> = {
     'Citizenship age or medical/impairment branch (s 21(2)–(5))',
   'au.field.understandsApplication':
     'Applicant aged 60+ or with sensory impairment understands the nature of the application',
+  'au.field.bornInAustraliaOrFormerCitizen':
+    'Born in Australia, or an Australian citizen at any time before applying (s22(2): only the final 12 months as a permanent resident apply)',
   'au.field.scv':
     'New Zealand Special Category Visa (SCV 444) direct citizenship pathway record',
   'au.field.firstGrant': 'Date of first qualifying SCV grant',
