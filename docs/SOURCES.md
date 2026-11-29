@@ -442,6 +442,7 @@
 | SRC-540 | GUIDANCE | 马来西亚 · 移民局外籍服务司（ESD）《Revised Expatriate Salary Policy》常见问题 | https://esd.imi.gov.my/portal/pdf/Revised_Expatriate_Salary_Policy_FAQ.pdf | PDF 2026-02-13 | 2026-11-29 | `policy-sources/2026-02-13-my-esd-revised-expatriate-salary-policy-faq.pdf`（sha256 `149317412a05ad58df3c084f79bdd0c4b21611c742d60680b3b94f3bb3db104f`） | archived |
 | SRC-555 | LAW | 日本 · 令和6年法律第60号（入管法及技能実習法修正法，育成就労制度，2024-06-21 公布）施行期日：出入国在留管理庁「育成就労制度の制度概要・関係法令」页与「施行期日を定める政令」（政令第三百四十号，施行期日 2027-04-01） | https://www.moj.go.jp/isa/03_00163.html ；https://www.moj.go.jp/isa/content/001447680.pdf | 见快照 | 2026-11-29 | `policy-sources/2026-11-29-jp-isa-ikusei-law-page.html`（sha256 `229bd21165755327f5e8083c36bfb67ebc9afc7613d61b6582212f29c4b8e3e3`）；`policy-sources/2026-11-29-jp-isa-ikusei-shikobi-seirei.pdf`（sha256 `f3cc76c0105e68d844a97b88420384ab5a083685c9f58654463932a656e43d60`） | archived |
 | SRC-556 | LAW | 日本 · 入管法施行規則 2027-04-01 施行版（令和7年法務省令第45号，2025-09-30 公布）：別表第二 在留期間；e-Gov 修订列表 | https://laws.e-gov.go.jp/api/2/law_data/356M50000010054_20270401_507M60000010045?response_format=xml&law_full_text_format=xml ；https://laws.e-gov.go.jp/api/2/law_revisions/356M50000010054 | 2027-04-01 | 2026-11-29 | `policy-sources/2027-04-01-jp-egov-nyukanho-sekokisoku-r7-45.xml`（sha256 `def546ef0a6a5b3dfac17a38b7315b3eec2534bfebdb4f8bb0a16d0419957039`）；`policy-sources/2026-11-29-jp-egov-nyukanho-sekokisoku-revisions.json`（sha256 `55118a658c19f91ea945c4ed56afac3018339285fd73eb50a23e41f218067ef4`） | archived |
+| SRC-560 | LAW | 澳大利亚 · Migration Amendment (Preventing Further Stay for Visitor Visas) Regulations 2026（F2026L01503，2026-11-12 制定，2026-11-28 施行）正文与 Explanatory Statement | https://www.legislation.gov.au/F2026L01503/asmade/2026-11-13/text/original/epub/OEBPS/document_1/document_1.html ；https://www.legislation.gov.au/F2026L01503/asmade/2026-11-13/es/original/epub/OEBPS/document_1/document_1.html （登记页：https://www.legislation.gov.au/F2026L01503/asmade/text ） | 2026-11-28 | 2026-11-29 | `policy-sources/2026-11-13-au-f2026l01503-visitor-8503.html`（sha256 `a0fe96f81790a774a7cbc702f73493357ae4f86783d781d2e9b400458d295d6e`）；`policy-sources/2026-11-13-au-f2026l01503-visitor-8503-es.html`（sha256 `03e831462cdf4e8f93956c350c4c55a71a38d07e2292a500210cd214aceae8c9`） | archived |
 
 ## 登记备注（按 SRC）
 
@@ -938,6 +939,7 @@ UKCISA 是英国国际学生事务委员会。下列页面抓取于 2026-11-19�
 - `s5(1)`：permanent resident 指在澳并持永久签证的人；在境外时，须此前在澳且上次离境前已持永久签证（离境后在境外另获的永久签证，如 RRV，不改变这一点）。因此在境外获发的第一份永久签证，要持该签证入境后才算永久居民；只有日期时，引擎把出境当天生效的永久签证视为离境后才获发。
 - `s21(2)`：一般资格，(a) 申请时满 18 岁，(b) 申请时和决定时都是 permanent resident，(c) 申请时满足一般居住要求（s22）。
 - `s22(1)`：申请日前 4 年在澳（a）、其间不曾是 unlawful non-citizen（b）、申请日前 12 个月以永久居民身份在澳（c）。`s22(1A)`：4 年内出境合计不超过 12 个月视为在澳。`s22(1B)`：最后 12 个月出境合计不超过 90 天且出境期间一直是永久居民，视为以永久居民身份在澳。`s22(1C)` 规定 4 年内曾被监禁或依法院命令收治的不满足 (1)(a)。`s22(2)` 起为豁免与部长裁量，试点不建模。
+- `s22(2)`（标题 Partial exemption—person born in Australia or former Australian citizen）：在澳大利亚出生、或申请前任何时候曾是澳大利亚公民的，s22(1)(a)、(b) 不适用，仍须满足 (c)。2026-11-29 经 legislation.gov.au 版本接口核对，Compilation No. 37 仍为现行与最新版本，无未合并修正。
 
 ## SRC-062 Migration Regulations 1994
 
@@ -982,6 +984,7 @@ UKCISA 是英国国际学生事务委员会。下列页面抓取于 2026-11-19�
 - `policy-sources/2025-09-15-au-sop-general-residence-requirement-foi.pdf` → <https://www.homeaffairs.gov.au/foi/files/2025/fa-250801434-document-released.PDF>
 - 内部操作程序经 FOI 公开，部分内容按 s. 47E(d) 删节，版本记录页未公开。`p<N>` 指 PDF 页序。
 - `p5 §3.3`：出境须以此前曾在澳为前提，首次入境未满 4 年不能满足居住要求。`p6` 情景（Mr Barnaby）以 365 天作为"12 个月"的出境上限，两次出境分别记 296 天和 67 天，即入境日减出境日。同页正文称入境日与出境日都计为在澳，按此两次出境应为 295 天和 66 天，两者相差每次一天。引擎按正文计，并另列按示例算出的日期，见 PD-084。
+- `p16 §6.1`（印刷页 19/32，图像页，无文字层）：在澳出生或曾是澳大利亚公民（含丧失或放弃公民身份者）适用 s22(2) 部分豁免，s22(1)(a)、(b) 不适用，只须满足 s22(1)(c)，即申请日前 12 个月以永久居民身份在澳；其后一段按 s. 47E(d) 删节。
 
 ## SRC-069 Migration Act 1958
 
@@ -3217,3 +3220,11 @@ PDF 为对开页，物理 p12 含印刷页 22–23（健康保险，60 岁及以
 - 修订列表：`356M50000010054_20270401_507M60000010045`，施行日 2027-04-01，令和七年法務省令第四十五号，公布 2025-09-30（UnEnforced）。
 - `policy-sources/2027-04-01-jp-egov-nyukanho-sekokisoku-r7-45.xml` → <https://laws.e-gov.go.jp/api/2/law_data/356M50000010054_20270401_507M60000010045?response_format=xml&law_full_text_format=xml>
 - `policy-sources/2026-11-29-jp-egov-nyukanho-sekokisoku-revisions.json` → <https://laws.e-gov.go.jp/api/2/law_revisions/356M50000010054>
+
+## SRC-560 澳大利亚访客签证一律附 8503
+
+- 正文 s 2：全文 2026-11-28 施行。Sch 1 items 1–3：600.611(3)(a)、(3)(b)、(4)，Tourist stream 一律附 8503；item 4：600.613 Business Visitor stream 必须附 8115、8201、8503；item 5：601.611（ETA）、651.611（eVisitor）加入 8503；item 6：Sch 13 Part 171 item 17101，适用于施行日或之后提出的签证申请。
+- Explanatory Statement：修改前 Sponsored Family、Approved Destination Status、Frequent Traveller 三个 stream 已必须附 8503，Tourist 与 Business Visitor 由部长酌定，601、651 不能附；修改后 600 全部 stream、601、651 都必须附；不影响按 reg 2.05 豁免 8503 的权力（Attachment A、Attachment B item 5），持签者仍可在境内申请 protection visa；不溯及现持签证者（Attachment B item 6）。
+- 豁免依据仍是 SRC-200 reg 2.05(4)（部长可在获签后出现无法控制、使情况重大改变的 compelling and compassionate circumstances 时豁免）及 (4AA)（技术类签证），配合 SRC-069 ss 41(2)(a)、(2A)、46(1A)。
+- `policy-sources/2026-11-13-au-f2026l01503-visitor-8503.html` → <https://www.legislation.gov.au/F2026L01503/asmade/2026-11-13/text/original/epub/OEBPS/document_1/document_1.html>
+- `policy-sources/2026-11-13-au-f2026l01503-visitor-8503-es.html` → <https://www.legislation.gov.au/F2026L01503/asmade/2026-11-13/es/original/epub/OEBPS/document_1/document_1.html>
