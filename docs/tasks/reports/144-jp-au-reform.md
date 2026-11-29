@@ -147,3 +147,45 @@
 - 没有做浏览器视觉验收。
 - 风险 2 不做。
 - 无首次入境日的人以最早签证起始日作为在澳起点。这对在澳出生的人只影响永久签证之前的日子，而豁免后这些日子不参与判断；对在境外出生、曾是公民、又没填首次入境日的人，可能把入境前的日子算作在澳。问卷提示已限定只有在澳出生的人才留空。
+
+## 审核修正（review144-2）
+
+### 做了什么
+
+| PROGRESS | commit | 内容 |
+|---|---|---|
+| 1712 | `Feat: 日本问卷两类新资格选项按参数显示生效日（review144-2）` | 建议：企業内転勤2号、育成就労选项旁显示 `newStatusesFrom`（2027-04-01），文案只留占位符。测试：`a shared %s status keeps its 2027-04-01 longest period and is not a qualifying work status` 增加生效日断言。 |
+| 1713 | `Fix: 澳大利亚 s22(2) 一问移到首次入境日旁并区分在澳出生与曾为公民，8503 豁免改引 reg 2.05（review144-2）` | 问题 1、问题 2、风险。 |
+| 1714 | `Docs: 任务 144 报告补审核修正（review144-2）` | 本节。 |
+
+- **问题 1（第一步拦住在澳出生者）**：
+  - s22(2) 一问从入籍一步挪到第一步，紧挨首次入境日，只在评估入籍或全部路径时显示。答案仍存在 `citizenship.bornInAustraliaOrFormerCitizen`，字段名和存放位置不变，第一步的校验一并检查。
+  - 选"在澳大利亚出生"后，首次入境日可留空，出境记录不再报"早于首次入境"。
+  - 测试：`from a blank draft, someone born in Australia with a past trip and no first arrival reaches a citizenship result (review144-2)`。按审核的入口复现：空白草稿，选入籍，留空首次入境日，填一趟已结束的出境，先确认第一步报错；再在同一步回答豁免，逐步校验到最后一步都通过，分享回读后入籍五项时间检查都为 MET。
+- **风险（境外出生的前公民漏填首次入境日）**：
+  - 原先这一问是是否题，没有区分两种情形。现在改为三个选项："在澳大利亚出生"、"曾为澳大利亚公民"、"都不是"（`born-in-australia`／`former-citizen`／`none`）。
+  - 引擎分不清永久签证是不是在境外获发，所以选"曾为公民"且首次入境日留空时，最后 12 个月永居与 90 天出境两项输出 `UNKNOWN`，说明里请用户填写首次入境日。"曾为公民"时出境记录仍要求先填首次入境日。
+  - 首次入境日与这一问的提示都写明"境外出生者请填写首次入境日"。
+  - 测试：`a former citizen with first arrival %s cannot have the final permanent residence year assumed (review144-2)`，用审核的例子：2025-06-01 境外获签，2026-04-01 首次入境，2026-11-23 递交。填首次入境日时最后 12 个月为 `NOT_MET`、整体为 FUTURE；留空时为 `UNKNOWN`。
+  - 字段从是否题改成选项后，取值随之改变。这个字段只在本 PR 里出现，还没合并上线，线上没有用旧取值 `true` 保存的草稿或分享链接。
+- **问题 2（8503 豁免条款）**：
+  - 问卷提示（中英）改为引用 reg 2.05，分列两种情形：(4) 是获签后发生、本人无法控制并导致情况重大变化的 compelling and compassionate circumstances，适用于包括 820 在内的任何签证；(4AA) 是确有意申请 General Skilled Migration 签证（reg 1.03 定义含 189、190、485、491 等）或 186、187、188、191、482、494 类签证。
+  - 模拟器覆盖的 186、189、190、191 都在 (4AA) 之内；820、858、155 不在，只能走 (4)。
+  - 引擎说明和政策页摘要同样注明 reg 2.05。
+  - 原文核对：legislation.gov.au 版本接口显示最新合订本为 Compilation No. 293（F2026C01242，2026-11-13），reg 2.05 全文、reg 1.03 GSM 定义与 SRC-200 快照（Compilation 292）逐字一致。2026-11-28 起的现行版另含未合并的 F2026L01503、F2026L01607、F2026L01609，后两者的正文未涉及 reg 2.05。因此只在 SRC-560 备注里补定位，没有新存快照。
+  - 测试：`the 8503 hint cites reg 2.05 and places (4) and (4AA) under their own circumstances in %s (review144-2)`；引擎 `onshore lodgement notes ...` 与政策页渲染加 reg 2.05 断言。
+
+### 怎么验证的
+
+- 每项先写测试并确认失败，再改代码。
+- 完整验收：`VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test && pnpm build`，日志 `<scratchpad>/gate-144-review2.log`。退出码 0；测试 policy-data 67、engine 6199（1 skipped）、game 1616、web 1395、scripts 28 全部通过，build 完成。
+- e2e 四份 spec（端口 4514），日志 `<scratchpad>/e2e-144-review2.log`。26 passed，退出码 0；跑前确认端口空闲，跑完删除 `apps/e2e/test-results`。
+
+### 没做或没验证的
+
+- 没有做浏览器视觉验收。
+- F2026L01607（Onshore Application Charge and Other Measures）与 F2026L01609（Working Holiday 抽签 and Other Measures），都在 2026-11-28 进入现行版：只确认了两者正文没有改动 reg 2.05，其余内容没有核对。
+
+### 发现与建议（范围外，不实现）
+
+- F2026L01607 在 reg 1.03 加入 onshore application charge 定义（指向 reg 2.12C(10)），可能影响澳大利亚境内递交的收费；F2026L01609 的 "Other Measures" 部分也未核对。建议另开任务对照这两份条例检查澳大利亚的费用与各路径规则。
