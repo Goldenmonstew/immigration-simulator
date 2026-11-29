@@ -10,6 +10,7 @@ import { LocaleContext } from '../i18n/locale';
 import { t, withCount, type TranslationKey } from '../i18n';
 import { germanyModule } from '../lib/germany-module';
 import { readPageResult } from '../lib/page-result';
+import { encodeDraft } from '../lib/share';
 import { sitePagePaths, siteCountries } from '../lib/site-countries';
 import {
   deCountry,
@@ -428,5 +429,29 @@ test.each(['bluecard', 'spouse'])(
     const settled = de.doActivity(visit(continued, 'visa', 600), 'settle');
     expect(settled.ending).toBe('settled');
     reopen(settled);
+  },
+);
+
+// review140-1 #7: an ending link made before the § 35a question cannot be
+// told apart from a questionnaire share, so the bar reads back unanswered.
+test.each(['bluecard', 'spouse'])(
+  'an earlier %s ending link opened directly reads the § 35a bar as unanswered',
+  (id) => {
+    const state = de.newGame(id, 7, 'zh-CN');
+    const draft = gameDraft(state);
+    const citizenship = { ...draft.citizenship };
+    delete citizenship.naturalisationBar;
+    const page = readPageResult(
+      germanyModule,
+      'zh-CN',
+      encodeDraft(germanyModule, { ...draft, citizenship }),
+      'result',
+    );
+    const bar = (result: CountryResult) =>
+      de
+        .pathwayOf(result, state.timeline, 'nat')
+        ?.checks.find((c) => c.id === 'DE-C53-bar')?.status;
+    expect(bar(state.result)).toBe('MET');
+    expect(bar(page.result!)).toBe('UNKNOWN');
   },
 );
