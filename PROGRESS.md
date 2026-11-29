@@ -1409,3 +1409,4 @@
 | 1769 | 任务 147 审核修正（review147-2 #2）：入境暂停的最早可能核准日把未授权时的 NVC 开放日计为次日起，NVC 开放判断抽成 `futureNvcOpening` 与领馆时序共用，问卷沿用同一个 `entrySuspensionDate` | `packages/engine/src/united-states-full/admission.ts`、`packages/engine/src/united-states-full/index.ts`、`packages/engine/test/united-states-full.test.ts` |
 | 1770 | 任务 147 审核修正（review147-2 #1、风险、#2 问卷测试、建议）：删掉旧例外值的迁移；美国模块加 `restoreStoredDraft`，本机草稿按问卷同一套回读校验读取（读不了的与问卷一样重新开始），结果页、问卷、分享链接结论一致；被较早裁决日隐藏的入境暂停答案不再留在本机草稿；补 NVC 开放日边界与对比页只改日期的回归测试 | `apps/web/lib/united-states-draft.ts`、`apps/web/lib/united-states-module.ts`、`apps/web/test/united-states.test.tsx` |
 | 1771 | 任务 147 审核修正（review147-2 #3）：例外说明写清 §6(b)(iii) 只适用于持所列非移民签证出行、§8(c) 只保护已签发签证不被撤销，持旧签证另办移民签证的按第三项作答（PD-235，`UNKNOWN`），并有测试 | `apps/web/i18n/countries/united-states-form.ts` |
+| 1772 | 任务 147 报告补审核修正（review147-2） | `docs/tasks/reports/147-us-reform.md` |

@@ -88,3 +88,30 @@
 - e2e（4517 端口确认空闲）：`united-states.spec.ts`、`united-states-game.spec.ts`（desktop）7 项通过；跑完端口无监听，已删除 `apps/e2e/test-results`。
 
 未采纳：问卷国别清单仍写在中英文文案里，没有改为从 `policy-data` 生成；中文国名需要另维护一份对照表，英文部分已有集合相等测试。说明里没有写生效时刻，因为问卷文案不写日期，生效日在结果说明和政策页里显示。
+
+## 审核修正（review147-2）
+
+| PROGRESS | commit | 内容 |
+|---|---|---|
+| 1769 | `Fix: NVC 开放日前一天的领馆案仍按生效日后核准判断（review147-2）` | 问题 2：未授权递件时，确认的 NVC 开放日要求核准晚于该日，所以最早可能核准日按开放日次日计。是否属于这种情况的判断抽成 `futureNvcOpening`，领馆时序和 `entrySuspensionDate` 共用；问卷的显示条件仍直接调用引擎导出的 `entrySuspensionDate`，没有另写一套。开放日 2025-12-31 时，下界是 2026-01-01。 |
+| 1770 | `Fix: 美国本机草稿按问卷回读校验读取并去掉旧例外迁移（review147-2）` | 问题 1：删掉 review147-1 加的旧例外值迁移表与测试（这些值从未上线）。美国模块加共用钩子 `restoreStoredDraft`，本机草稿按问卷同一个 `decodeUnitedStatesDraft` 读取：问卷读不了的草稿，在本机结果页也重新开始，与问卷和分享链接一致，不会对不认识的值给出 `NOT_MET`。风险：同一钩子在读回本机草稿时去掉被较早裁决日隐藏的两问答案。建议：用对比页真实入口（`whatif.initial`/`apply`）只把裁决日移到生效日，本项落在"新增未满足"，状态 `UNKNOWN`，说明提示补答。 |
+| 1771 | `Fix: 例外说明写清 §6(b)(iii) 与 §8(c) 的适用范围（review147-2）` | 问题 3：§6(b)(iii) 写明只适用于持所列非移民签证出行，不适用于另办的移民签证；§8(c) 写明只保护生效日前已签发的签证不被撤销，不是另办移民签证的例外。说明引导持旧签证（包括 B 签）另办领馆移民签证的人选第三项，引擎按 PD-235 给出 `UNKNOWN`。体育赛事、已获庇护等例外保留，仍只保存"是否有适用例外"。 |
+| 1772 | `Docs: 任务 147 报告补审核修正（review147-2）` | 本节。 |
+
+验证：每个问题先写回归测试，确认失败后再改代码。
+- 引擎测试：`an NVC opening the day before the effective date is checked (review147-2 #2)`，改前下界为 2025-12-31，不适用。
+- 页面测试：
+  - `an unrecognised exception value reads the same way from local storage, the questionnaire and a link (review147-2 #1)`：改前本机结果页给出结果；另验证有效答案在三个入口都是 `MET`。
+  - `answers hidden by an earlier decision are dropped from the local draft (review147-2 risk)`
+  - `an NVC opening on the day before the effective date still asks about the suspension (review147-2 #2)`
+  - `a visa held on the effective date is not an exception for a later immigrant visa (review147-2 #3)`
+  - `moving the decision onto the effective date in the comparison shows the suspension as to be answered (review147-2 suggestion)`：这条锁定现有行为，改前已通过。
+- 完整验收 `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test && pnpm build`（日志 `<scratchpad>/gate-147-review2.log`）退出码 0：error-report 3 项、policy-data 67 项、engine 6185 项（1 项跳过）、game 1616 项、web 1388 项、scripts 28 项通过，build 成功，英国平衡测试没有超时。
+- e2e（4515 端口确认空闲）：`united-states.spec.ts`、`united-states-game.spec.ts`（desktop）7 项通过；跑完端口无监听，已删除 `apps/e2e/test-results`。
+
+没做或没验证的：
+- 风险只在本机草稿读回时处理。问卷编辑中的自动保存（共用外壳 `questionnaire-shell.tsx`）仍会先写入隐藏的答案，直到下次读回才去掉；按协调员要求没有改共用外壳。这些答案不进入评估和分享链接。
+- 本机草稿读不了时现在会重新开始，与问卷原有行为一致；此前本机结果页会直接拿未校验的草稿去评估。
+
+发现与建议：
+- 共用外壳的自动保存写入的是完整草稿，任何被隐藏问题的答案都会留在本机。如需本机只保留当前显示的答案，建议在任务 129（共用回读校验）或另开任务里统一处理。
