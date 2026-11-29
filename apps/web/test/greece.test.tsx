@@ -1466,6 +1466,28 @@ test('fees, the oath, reporting duties and the two renewal windows are labelled 
     expect(html).toContain(`· ${t(`country.check.${kind}`)}`);
 });
 
+test('investor regime: old drafts keep their meaning and an earlier-threshold first filing reads back', () => {
+  const investor = (regime: string) =>
+    routeDraft({
+      pathways: ['GR-GOLDEN-VISA'],
+      goldenVisa: {
+        stage: 'initial',
+        regime,
+        qualifyingValueEur: 250000,
+        closingDate: '2017-06-01',
+        propertyCount: 1,
+      },
+    });
+  for (const regime of ['current', 'legacy-card', 'transition'])
+    expect(decodeGreeceDraft(investor(regime))).toEqual(investor(regime));
+  const earlier = investor('earlier-completed');
+  expect(decodeGreeceDraft(earlier)).toEqual(earlier);
+  expect(decodeDraft(gr, encodeDraft(gr, earlier))).toEqual(earlier);
+  expect(decodeGreeceDraft(investor('earlier'))).toBeUndefined();
+  expect(checkOf(earlier, 'GV-10')?.status).toBe('MET');
+  expect(checkOf(investor('legacy-card'), 'GV-10')?.status).toBe('NOT_MET');
+});
+
 test('case-by-case pending details are not presented as details awaiting a government decision', () => {
   const draft = routeDraft({
     pathways: ['GR-GOLDEN-VISA'],

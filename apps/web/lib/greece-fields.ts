@@ -533,7 +533,11 @@ export const goldenVisaSections: Partial<Record<GreeceSection, GreeceField[]>> =
       choice('stage', ['initial', 'renewal']),
       date('overseasFilingDate'),
       date('overseasEvidenceCompletedOn'),
-      choice('regime', ['current', 'legacy-card', 'transition']),
+      choice(
+        'regime',
+        ['current', 'legacy-card', 'transition', 'earlier-completed'],
+        { hint: 'regime' },
+      ),
       choice('originalGrantTier', ['standard', 'conversion', 'listed'], {
         labels: { listed: 'listed-building' },
       }),
@@ -541,7 +545,7 @@ export const goldenVisaSections: Partial<Record<GreeceSection, GreeceField[]>> =
       choice('legacyZone', ['legacy-high', 'legacy-other']),
       num('depositPercent'),
       date('depositDate'),
-      date('closingDate'),
+      date('closingDate', { hint: 'closingDate' }),
       bool('replacementProperty'),
     ],
     gvProperty: [

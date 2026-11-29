@@ -104,6 +104,9 @@ export const grFormZh = {
     '每个纳税年度一行，填可计入的应税收入（含配偶；受扶养的申请人填扶养人的收入）。',
   'gr.hint.qualifyingValueEur':
     '配偶或伴侣共同购买填合计价格；与无亲属关系者共有只填自己的份额。',
+  'gr.hint.regime':
+    '门槛提高前已签最终合同并付清、但从未申请或旧卡已失效未续的，选"旧门槛投资首次申请"。',
+  'gr.hint.closingDate': '签订最终买卖合同并付清全部价款之日。',
   'gr.hint.divorceDurationEnd':
     '离婚诉讼开始日或协议离婚日，可能早于离婚生效日。',
   'gr.hint.residenceFrom':
@@ -296,7 +299,7 @@ export const grFormZh = {
   'gr.field.regime': '适用制度',
   'gr.field.originalGrantTier': '原批准档位',
   'gr.field.originalConditionsStillMet': '原批准条件仍满足',
-  'gr.field.legacyZone': '过渡投资的原法定区位',
+  'gr.field.legacyZone': '旧门槛或过渡投资的原法定区位',
   'gr.field.depositPercent': '已付订金比例（%）',
   'gr.field.depositDate': '订金支付日',
   'gr.field.closingDate': '交割日',
@@ -627,6 +630,7 @@ export const grFormZh = {
   'gr.option.current': '现行制度',
   'gr.option.legacy-card': '旧制已发卡',
   'gr.option.transition': '过渡交易',
+  'gr.option.earlier-completed': '旧门槛投资首次申请',
   'gr.option.standard': '普通档',
   'gr.option.conversion': '用途变更为住宅',
   'gr.option.legacy-high': '原高价区',
@@ -851,6 +855,10 @@ export const grFormEn: Record<keyof typeof grFormZh, string> = {
     'One row per tax year with the eligible taxable income, including a spouse, or the supporting taxpayer’s income for a dependent applicant.',
   'gr.hint.qualifyingValueEur':
     'Spouses or partners enter the combined price; unrelated co-owners enter their own share.',
+  'gr.hint.regime':
+    'Choose “First filing at an earlier threshold” if the final contract was signed and the price paid in full before a threshold rise, but no permit was sought or the card lapsed without renewal.',
+  'gr.hint.closingDate':
+    'The date the final purchase contract was signed and the price paid in full.',
   'gr.hint.divorceDurationEnd':
     'The date proceedings began or the consensual divorce date, which may precede the final divorce.',
   'gr.hint.residenceFrom':
@@ -1067,7 +1075,8 @@ export const grFormEn: Record<keyof typeof grFormZh, string> = {
   'gr.field.regime': 'Applicable regime',
   'gr.field.originalGrantTier': 'Original grant tier',
   'gr.field.originalConditionsStillMet': 'Original grant conditions still met',
-  'gr.field.legacyZone': 'Original statutory zone of a transitional investment',
+  'gr.field.legacyZone':
+    'Original statutory zone of an earlier-threshold or transitional investment',
   'gr.field.depositPercent': 'Deposit paid (%)',
   'gr.field.depositDate': 'Deposit paid on',
   'gr.field.closingDate': 'Completion date',
@@ -1438,6 +1447,7 @@ export const grFormEn: Record<keyof typeof grFormZh, string> = {
   'gr.option.current': 'Current regime',
   'gr.option.legacy-card': 'Card issued under the former regime',
   'gr.option.transition': 'Transitional transaction',
+  'gr.option.earlier-completed': 'First filing at an earlier threshold',
   'gr.option.standard': 'Standard tier',
   'gr.option.conversion': 'Conversion to housing',
   'gr.option.legacy-high': 'Former high-value zone',
