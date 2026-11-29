@@ -38,6 +38,7 @@ export const ptGameContent: GameContentPack<
   loadCharacter: async (id) => hooks.characterOf(id),
   characterOf: hooks.characterOf,
   fishingSpot: { zhCN: '特茹河岸', en: 'the Tagus riverside' },
+  harvestSpot: { zhCN: '社区菜园', en: 'the community garden' },
   places: ptPlaces,
   actions: ptActions,
   informationAction: { id: 'assessment', place: 'council' },

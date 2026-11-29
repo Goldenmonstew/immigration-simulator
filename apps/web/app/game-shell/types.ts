@@ -158,6 +158,8 @@ export interface GameCountry<K extends GameKinds> {
   assessment(state: State<K>, idPrefix: string): ReactNode;
   endingAssessment(state: State<K>, t: Translate, locale: Locale): ReactNode;
   progressDetail(state: State<K>, id: K['rule'], t: Translate): ReactNode;
+  /** The detail dialog's title when the column's label names another route. */
+  progressTitle?(state: State<K>, id: K['rule']): TranslationKey | undefined;
   /**
    * Replaces the residence card reminder and fast-forward warning, such as
    * once a card can no longer be renewed. A notice is shown even while the
@@ -166,9 +168,12 @@ export interface GameCountry<K extends GameKinds> {
   visaNotice?(state: State<K>): Text | undefined;
   /**
    * Where the permission reminder's button walks to, or null for no button
-   * when nothing can be filed today. Defaults to `visa`.
+   * when nothing can be filed today. Defaults to `visa` while that office
+   * still opens today, and no button once it has closed or does not open.
    */
   visaPlace?(state: State<K>): string | null;
+  /** The button's label for a `visaPlace` other than `visa`. */
+  visaVisitLabels?: Partial<Record<string, TranslationKey>>;
   /** A status line for a place, such as a route's next step. */
   placeNote?(state: State<K>, place: string): Text | undefined;
   /** A different label and confirmation for an ending action. */

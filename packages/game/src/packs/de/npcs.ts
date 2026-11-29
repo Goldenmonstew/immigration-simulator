@@ -144,7 +144,7 @@ export const deNpcs: DeNpc[] = [
         { heartsMin: 6 },
       ],
       [
-        '圣诞集市今天开了。帮我看一下热潘趣的摊子，我去找零钱。',
+        '圣诞集市今天也开着。帮我看一下热潘趣的摊子，我去找零钱。',
         'The Christmas market’s open today. Mind the punch stall while I find change.',
         { festival: 'weihnachtsmarkt' },
       ],

@@ -642,6 +642,35 @@ test('a review letter held back by a trip is dropped once a promotion pays more'
   expect(read.timeline.mobility.blueCard!.countableAnnualGross).toBe(68_000);
 });
 
+test('letters held back by a trip that no longer apply on the return are dropped', () => {
+  const away = (id: string, setup: (state: State) => void) => {
+    const state = settle(de.newGame('bluecard', 5, 'en'));
+    setup(state);
+    state.eventQueue.push(id);
+    const back = settle(
+      de.doActivity(visit(state, 'station', 600), 'travel-1'),
+    );
+    expect(back.trip).toBeUndefined();
+    return back;
+  };
+  // The tax return letter is a spring card: the trip runs into summer.
+  const tax = away('de-tax-return', (state) => {
+    state.quarter = 2;
+  });
+  expect(tax.quarter).not.toBe(2);
+  expect(de.mailbox(tax)).not.toContain('de-tax-return');
+  expect(tax.eventQueue).not.toContain('de-tax-return');
+  expect(tax.flags).not.toContain('travel-deferred:de-tax-return');
+  // The review needs a career of 40, and the quarter's end takes one point.
+  const review = away('bc-review', (state) => {
+    state.year = 2;
+    state.stats.career = 40;
+  });
+  expect(review.stats.career).toBeLessThan(40);
+  expect(de.mailbox(review)).not.toContain('bc-review');
+  expect(review.flags).not.toContain('travel-deferred:bc-review');
+});
+
 test('the annual review never lowers the Blue Card salary', () => {
   const review = (gross: number) => {
     const state = settle(de.newGame('bluecard', 5, 'en'));

@@ -1,6 +1,6 @@
 import type { CountryResult } from '@uk-immigration/engine';
 import { germanyFull2026_11 } from '@uk-immigration/policy-data';
-import { addDays, addMonths, firstWeekday } from '../../calendar';
+import { addDays, addMonths, firstWeekday, quarterDays } from '../../calendar';
 import type { GameTools } from '../../content-pack';
 import type {
   Achievement,
@@ -62,7 +62,14 @@ export function calendar(state: DeState) {
     year++
   ) {
     const date = festivalDate(festival, year);
-    if (date >= state.date && date < end) return { date, festival };
+    if (date < state.date || date >= end) continue;
+    // The market moves past the playable weekend by whole weeks; it closes on
+    // Christmas Eve, so it is held no later than 23 December.
+    const last = `${year}-12-23`;
+    return festival === 'weihnachtsmarkt' &&
+      quarterDays(state.date, b.monthsPerQuarter, date).special > last
+      ? { date: last, festival }
+      : { date, festival };
   }
   return { date: addDays(end, -1), festival };
 }
@@ -143,22 +150,6 @@ export function eventAvailable(
         effect.annualEur <= gross,
     ),
   );
-}
-
-/**
- * Letters held back while the player is abroad wait in the event queue. One
- * that the check above now rules out, as a raise below the pay a promotion on
- * the trip brought, is dropped with its hold: delivered on the return, it
- * would sit unread in the mailbox.
- */
-export function afterQuarter(state: DeState): void {
-  for (const event of characterOf(state.characterId).events)
-    if (state.eventQueue.includes(event.id) && !eventAvailable(state, event)) {
-      state.eventQueue = state.eventQueue.filter((id) => id !== event.id);
-      state.flags = state.flags.filter(
-        (flag) => flag !== `travel-deferred:${event.id}`,
-      );
-    }
 }
 
 export function actionAvailable(
