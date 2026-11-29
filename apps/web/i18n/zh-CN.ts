@@ -217,6 +217,7 @@ export const zhCN = {
   'scenarios.saved': '情景已保存在本机。',
   'scenarios.empty': '还没有保存的情景。',
   'scenarios.needsCorrection': '需修正',
+  'scenarios.beforeShare': '打开分享前的草稿',
   'scenarios.load': '载入',
   'scenarios.delete': '删除',
   'scenarios.confirmDelete': '删除情景“{name}”？',
@@ -449,6 +450,8 @@ export const zhCN = {
   'share.copied': '分享链接已复制。',
   'share.manual': '无法自动复制，请手动复制下方链接。',
   'share.loaded': '已载入分享的情景，可修改输入',
+  'share.backedUp':
+    '原来的草稿已另存为“打开分享前的草稿”，可在“本机保存的情景”里载入。',
   'whatif.title': '情景实验室 · What-if',
   'whatif.intro':
     '调整输入，即时比较规则、年限与日期。这里的调整仅在本页有效，不会修改问卷草稿；刷新会回到基线。',

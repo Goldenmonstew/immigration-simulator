@@ -238,6 +238,7 @@ export const en: Record<keyof typeof zhCN, string> = {
   'scenarios.saved': 'Scenario saved on this device.',
   'scenarios.empty': 'No saved scenarios yet.',
   'scenarios.needsCorrection': 'Needs correction',
+  'scenarios.beforeShare': 'Draft before opening a link',
   'scenarios.load': 'Load',
   'scenarios.delete': 'Delete',
   'scenarios.confirmDelete': 'Delete scenario “{name}”?',
@@ -445,6 +446,8 @@ export const en: Record<keyof typeof zhCN, string> = {
   'share.copied': 'Share link copied.',
   'share.manual': 'Copying was not available. Copy the link below manually.',
   'share.loaded': 'Shared scenario loaded. You can edit the inputs.',
+  'share.backedUp':
+    'Your previous draft was saved as “Draft before opening a link”; you can load it from Saved scenarios on this device.',
   'whatif.title': 'Scenario lab · What-if',
   'whatif.intro':
     'Adjust inputs to compare rules, durations and dates instantly. Changes apply only to this page and do not update your questionnaire draft. Refreshing returns to the baseline.',

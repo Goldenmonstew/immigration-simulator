@@ -7,13 +7,17 @@ import {
   hasDraft,
   rememberResult,
   resultDeviceDay,
+  saveBeforeShare,
 } from './storage';
+import { t } from '../i18n';
 
 export interface ResultPageState<D> {
   draft?: D;
   result?: CountryResult;
   correction?: string;
   shared?: boolean;
+  // The local draft the link replaced was kept as a saved scenario.
+  backedUp?: true;
 }
 
 export function readPageResult<D extends CountryDraft, K>(
@@ -62,11 +66,17 @@ export function readPageResult<D extends CountryDraft, K>(
         completed: true,
       });
     const local = importing ? draftStorage(country).draft : undefined;
-    if (importing && (!local || answers(local) !== answers(draft)))
-      draftStorage(country, draft);
+    const replacing =
+      importing && (!local || answers(local) !== answers(draft));
+    // The draft it replaces, with its hidden answers, is kept first.
+    const backedUp =
+      replacing &&
+      !!local &&
+      saveBeforeShare(country, t('scenarios.beforeShare', locale), local);
+    if (replacing) draftStorage(country, draft);
     if (!cached && (importing || source === null))
       rememberResult(country, draft, result, locale, deviceDay);
-    return { draft, result, shared };
+    return { draft, result, shared, ...(backedUp && { backedUp }) };
   }
 
   if (source === null) return assess(draftStorage(country).draft);

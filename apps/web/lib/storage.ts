@@ -257,6 +257,34 @@ export function saveScenario<D extends CountryDraft>(
   ]);
 }
 
+// The local draft a share link is about to replace is kept in one fixed
+// saved scenario, overwritten each time; it is read back like any other.
+export const BEFORE_SHARE_ID = 'before-share';
+
+export function saveBeforeShare<D extends CountryDraft>(
+  country: DraftModule<D>,
+  name: string,
+  draft: D,
+) {
+  const stored = readScenarios(country);
+  if (!stored.available) return false;
+  const backup = {
+    id: BEFORE_SHARE_ID,
+    name,
+    savedAt: new Date().toISOString(),
+    draft,
+  };
+  const replaced = stored.scenarios.some(({ id }) => id === BEFORE_SHARE_ID);
+  return writeScenarios(
+    country,
+    replaced
+      ? stored.scenarios.map((item) =>
+          item.id === BEFORE_SHARE_ID ? backup : item,
+        )
+      : [...stored.scenarios, backup],
+  ).available;
+}
+
 export function deleteScenario<D extends CountryDraft>(
   country: DraftModule<D>,
   id: string,

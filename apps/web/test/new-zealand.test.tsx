@@ -1022,4 +1022,13 @@ storedReadbackCases(nz, citizenshipDraft, {
   'a goal is unknown': (draft) => {
     draft.goals = ['citizenship', 'x'];
   },
+  // recheck 85: cohabitation months stored as a string
+  'the cohabitation months are a string': (draft) => {
+    const answers = draft.answers as Record<string, Record<string, unknown>>;
+    const resident = answers.resident;
+    resident.travel = {
+      ...(resident.travel as object),
+      genuineCohabitationMonths: '18',
+    };
+  },
 });

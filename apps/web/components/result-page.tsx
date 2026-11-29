@@ -97,7 +97,7 @@ export function ResultPage<D extends CountryDraft, K>({
     };
   }, [country, locale, preview]);
 
-  const { draft, result, shared, mock, correction } = page ?? {};
+  const { draft, result, shared, backedUp, mock, correction } = page ?? {};
   const principalResult = draft && country.principal?.(draft, locale);
   const scenarioHash =
     country.scenarioLinks && draft
@@ -127,6 +127,7 @@ export function ResultPage<D extends CountryDraft, K>({
           {shared && (
             <p className={`${styles.notice} ${styles.noPrint}`} role="status">
               {t('share.loaded')}
+              {backedUp && ` ${t('share.backedUp')}`}
             </p>
           )}
           {draft && <ShareLink country={country} draft={draft} />}
