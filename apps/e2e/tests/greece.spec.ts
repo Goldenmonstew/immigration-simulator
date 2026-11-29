@@ -47,7 +47,9 @@ async function fillLongTerm(page: Page, dict: Dict) {
   };
 
   // Step 1: no route chosen yet, so the route group takes the focus.
-  await expect(progress).toHaveAttribute('aria-valuenow', '1');
+  await expect(main.locator('#form-progress-label')).toHaveText(
+    new RegExp(`^${dict['form.step']} 1 `),
+  );
   await next.click();
   await expect(form.getByRole('alert')).toHaveText(dict['form.fixErrors']);
   await expect(page.locator('#gr-pathways')).toBeFocused();

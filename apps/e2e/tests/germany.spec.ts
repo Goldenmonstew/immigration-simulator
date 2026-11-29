@@ -38,7 +38,8 @@ test('Germany questionnaire, result, what-if comparison, share link, and saved s
   await main
     .getByRole('link', { name: zhCN['home.start'], exact: true })
     .click();
-  await expect(main.getByRole('progressbar')).toBeVisible();
+  // A one-step questionnaire shows the step count without a progress bar.
+  await expect(main.locator('#form-progress-label')).toBeVisible();
 
   // Submitting step 0 without selecting any route focuses #de-routes
   const form = questionnaire(page);

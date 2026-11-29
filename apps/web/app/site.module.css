@@ -213,6 +213,13 @@
   gap: 20px;
   margin-top: 32px;
 }
+/* A plain text link beside the buttons keeps a 44px tap target. */
+.actions > a:not([class]) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 4px;
+}
 .topActions {
   margin: 16px 0 24px;
 }
@@ -527,6 +534,9 @@
     grid-template-columns: minmax(0, 1fr);
     align-items: stretch;
     gap: 12px;
+  }
+  .homeActions > a:not([class]) {
+    justify-content: center;
   }
   .policy {
     margin-bottom: 28px;

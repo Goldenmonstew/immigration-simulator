@@ -98,6 +98,7 @@
   width: 28px;
   height: 28px;
   margin: 0;
+  border-radius: 50%;
   accent-color: #0b0c0c;
 }
 .checkboxes label {
@@ -113,7 +114,39 @@
   width: 28px;
   height: 28px;
   margin: 0;
+  border-radius: 3px;
   accent-color: #0b0c0c;
+}
+/* Match the 2px dark border of the text inputs on the native controls. */
+.radios input:not(:focus-visible),
+.checkboxes input:not(:focus-visible) {
+  outline: 2px solid #0b0c0c;
+  outline-offset: -2px;
+}
+/* A group nested in a question: smaller than the question it belongs to. */
+.subFieldset {
+  margin: 20px 0 0;
+  padding: 16px 0 0;
+  border: 0;
+  border-top: 1px solid #b1b4b6;
+  min-width: 0;
+}
+.subLegend {
+  float: left;
+  width: 100%;
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.subLegend + * {
+  clear: left;
+}
+@media (min-width: 768px) {
+  .checkboxColumns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 24px;
+  }
 }
 .entry {
   border: 1px solid #b1b4b6;

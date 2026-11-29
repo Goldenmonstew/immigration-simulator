@@ -38,7 +38,8 @@ async function begin(page: Page, dict: Dict) {
   await main
     .getByRole('link', { name: dict['home.start'], exact: true })
     .click();
-  await expect(main.getByRole('progressbar')).toBeVisible();
+  // A one-step questionnaire shows the step count without a progress bar.
+  await expect(main.locator('#form-progress-label')).toBeVisible();
   await questionnaire(page).locator('button[type="submit"]').click();
   await expect(questionnaire(page).getByRole('alert')).toHaveText(
     dict['form.fixErrors'],
