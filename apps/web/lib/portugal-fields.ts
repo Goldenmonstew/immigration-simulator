@@ -632,6 +632,10 @@ export const portugalSteps: PortugalStep[] = [
             hint: 'familyNotAttributable',
             when: on('operation', 'renew'),
           }),
+          choice('familyHousing', ['meets', 'not-met', 'unclear'], {
+            hint: 'familyHousing',
+            when: on('operation', 'renew'),
+          }),
           choice('familyMeasures', ['completed', 'exempted', 'not-completed'], {
             when: on('operation', 'renew'),
           }),
@@ -766,6 +770,10 @@ export const portugalSteps: PortugalStep[] = [
           bool('purposeEvidence'),
           bool('familyNotAttributable', {
             hint: 'familyNotAttributable',
+            when: on('purpose', 'family-reunification'),
+          }),
+          choice('familyHousing', ['meets', 'not-met', 'unclear'], {
+            hint: 'familyHousing',
             when: on('purpose', 'family-reunification'),
           }),
           choice('familyMeasures', ['completed', 'exempted', 'not-completed'], {

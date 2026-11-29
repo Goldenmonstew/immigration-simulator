@@ -188,6 +188,10 @@ export const ptConditionTitles = {
     '续期刑期、公序、安全、制裁与 contumácia',
     'Renewal sentences, public order, security, sanctions and contumácia',
   ],
+  'PT-D08-FAMILY-HOUSING': [
+    '家庭团聚续期的住房标准',
+    'Family reunification renewal: housing standard',
+  ],
   'PT-D08-GENERAL': [
     'SIS、葡萄牙判刑与 UCFE 拒绝事由',
     'SIS, Portuguese convictions and UCFE grounds for refusal',
@@ -243,6 +247,10 @@ export const ptConditionTitles = {
   'PT-E06-FAMILY': [
     '家庭团聚续期的融入条件与不计社会救助的生计',
     'Family reunification renewal: integration conditions and means without social support',
+  ],
+  'PT-E06-FAMILY-HOUSING': [
+    '家庭团聚续期的住房标准',
+    'Family reunification renewal: housing standard',
   ],
   'PT-E06-STUDY-HEALTH': [
     '有效医保或 SNS 覆盖证明',

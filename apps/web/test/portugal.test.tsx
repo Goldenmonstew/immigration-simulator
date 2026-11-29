@@ -442,6 +442,53 @@ test('earlier drafts read back with the stateless basis and family renewal quest
   ).toBeUndefined();
 });
 
+// review141-2 #3: the payment proof is a note on the card's effect, not a
+// renewal requirement, so it is never a gap. #1: a family renewal saved
+// without the art. 101(1)(a) housing answer is pending.
+test('the payment proof is a procedural note and family housing starts unanswered', () => {
+  const expired: PortugalDraft = {
+    ...permanentDraft({
+      kind: 'temporary',
+      from: '2023-07-01',
+      to: '2025-06-30',
+    }),
+    simulationDate: '2025-11-01',
+    targets: ['renewal'],
+    residence: { ...residence, means: {} },
+    renewal: { lateSubmissionAccepted: true },
+  };
+  const renewalPath = pathway(expired, 'PT-TEMPORARY-RENEWAL');
+  const proof = renewalPath.checks.find(
+    ({ id }) => id === 'PT-E01-PAYMENT-PROOF',
+  )!;
+  expect(proof).toMatchObject({ status: 'UNKNOWN', kind: 'information' });
+  const gaps = gapRules(renewalPath).map(({ id }) => id);
+  expect(gaps).toContain('PT-E02');
+  expect(gaps).not.toContain('PT-E01-PAYMENT-PROOF');
+
+  const family: PortugalDraft = {
+    ...permanentDraft(),
+    targets: ['renewal'],
+    renewal: {
+      purpose: 'family-reunification',
+      purposeEvidence: true,
+      familyMeasures: 'completed',
+      familyKnowledgeAccepted: true,
+      familyMeansWithoutSupport: true,
+    },
+  };
+  const read = decodeDraft(
+    pt,
+    encodeDraft(pt, { ...family, step: portugalStepList(family).at(-1)!.step }),
+  )!;
+  expect(read.completed).toBe(true);
+  const familyPath = pathway(read, 'PT-TEMPORARY-RENEWAL');
+  expect(
+    familyPath.checks.find(({ id }) => id === 'PT-E06-FAMILY-HOUSING')?.status,
+  ).toBe('UNKNOWN');
+  expect(familyPath.status).not.toBe('MET');
+});
+
 // review141-1 #2 and risk: an earlier link's receipt date keeps the art. 78(7)
 // meaning, and an ARI family renewal without the new filing answer stays
 // pending.
@@ -527,7 +574,7 @@ test('the comparison lists a family renewal condition that stops applying', () =
     diffPathways(before, after, undefined, true).becameInapplicable.map(
       ({ id }) => id,
     ),
-  ).toEqual(['PT-E06-FAMILY']);
+  ).toEqual(['PT-E06-FAMILY-HOUSING', 'PT-E06-FAMILY']);
   // Other countries keep listing only conditions marked inapplicable.
   expect(diffPathways(before, after).becameInapplicable).toEqual([]);
   // A condition already inapplicable before, or kept, is not listed.
@@ -1423,7 +1470,7 @@ test('the policy page lists exactly the sources and pending details the engine c
       ]),
     ),
   );
-  expect(cited.size).toBe(111);
+  expect(cited.size).toBe(113);
 
   // Only Portuguese sources appear, and each has an archived address.
   const used = new Set(
