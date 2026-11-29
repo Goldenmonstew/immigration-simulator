@@ -213,3 +213,80 @@
 - `site.spec.ts` 的 `home.png`：英国首页标题均衡、"政策依据"左对齐。
 - `site.spec.ts` 的 `simulate-step-1.png`。
 - `game.spec.ts` 的 `game-start.png` 与 `mobile.spec.ts` 的 `mobile-game-start.png`：都截选角页，本轮改动不在选角页上，预计不变，建议一并重生成确认。
+
+## 6. 代码审核修正（review156-1）
+
+依据 `<coordinator>/t30/review156-1.md` 与协调员的取舍。起点：协调员合入 main 后的 `482ad852`。截图在 `<scratchpad>/design156/after3/`（英文在 `en/`），本地构建，端口 4520，起停按 PID。
+
+### 6.1 做了什么（按 commit）
+
+| PROGRESS | commit | 审核编号 |
+|---|---|---|
+| 1916 | `Fix: 对比页摘要跳转移动焦点到目标栏标题，摘要与详情共用配对（review156-1）` | 问题 1、建议（复用配对） |
+| 1917 | `Test: 问卷 e2e 首步按单步与多步分别断言进度条（review156-1）` | 问题 2 |
+| 1918 | `Fix: 西班牙入口卡说明补回欧盟自由流动永居，省略标签逐条可在说明里找到（review156-1）` | 问题 3 |
+| 1919 | `Fix: 选框深色描边只用于未选状态（review156-1）` | 风险 2 |
+| 1920 | `Fix: 中文在留徽章短写改为在留剩N月（review156-1）` | 建议（徽章短写） |
+| 1921 | `Docs: 任务 156 报告补代码审核修正一节（review156-1）` | — |
+
+### 6.2 逐项：改前 → 改后
+
+1. **摘要跳转不移动焦点**：
+   - 改前：手机对比页"结果摘要"的"查看……的对比详情"是只含标题片段的 `<a href="#…-heading">`，点击时阻止默认导航、只滚动，焦点留在原处。
+   - 改后：
+     - 改为按钮，调用结果页同一个 `jumpToAssessment`（由 `result-view.tsx` 导出）：滚动到目标栏标题，并把焦点移到 `tabIndex={-1}` 的标题。
+     - 对比页栏标题补 `tabIndex={-1}`；它的焦点框沿用站点对 `h2[tabindex='-1']` 的处理。
+     - 摘要与对比栏共用 `WhatIfLab` 里算好的同一份 `pairById` 配对结果。
+   - 测试：新增 `test/whatif-summary.test.tsx`，中英文各 1 项，断言：
+     - 不再出现 `href="#`；
+     - 每栏一个按钮，触发后 `document.activeElement` 是该栏标题；
+     - 地址 hash 不变。
+   - 浏览器实测：点第一个按钮后，焦点在 `current-law-2026-11-heading`，hash 不变。
+2. **问卷 e2e 首步回归检查**：上一轮改过的 10 处逐个核对，并给英国、澳大利亚补上首步断言：
+   - 只有一步的加、美、德、日、马、葡、西：断言 `#form-progress-label` 的完整文字是 `步骤 1 / 1`（英文用例为 `Step 1 of 1`，按各用例的字典拼出），并且 `main` 里的 `progressbar` 数量为 0。
+   - 首屏多步的爱（2 步）、新（2 步）：断言进度条可见且 `aria-valuenow` 为 1。
+   - 希腊（3 步）：恢复为断言进度条可见且 `aria-valuenow` 为 1。
+   - 英国 `questionnaire.spec.ts`（9 步）与澳大利亚 `australia.spec.ts`（7 步）：点"开始模拟"后补同样的首步断言。
+   - 截图脚本读到的 DOM 与此一致：日、美、西 `步骤 1 / 1`、无进度条；爱、新 `1 / 2`、希 `1 / 3`，进度条值为 1。中英文、桌面与手机相同。
+3. **西班牙卡片说明里没有被省略的路线**：
+   - 中文说明改为"核对八条路径（含欧盟自由流动永居）的……"，英文在"across eight pathways"后补", including EU free movement permanent residence"。
+   - 十二国核对结果：只有澳、加、西、马、葡五国省略过标签，其余七国标签本来就不超过 4 个。
+   - `page.test.tsx` 新增数据断言：五国每个被省略的标签，其名称或等价说法逐条出现在该国中英文说明里。
+
+| 国家 | 被省略的标签 | 说明里对应的文字（中文／英文） |
+|---|---|---|
+| 澳 | 返程 RRV、入籍 | 155/157 居民返程签证、公民身份／155/157 Resident Return、citizenship by conferral |
+| 加 | 魁北克、大西洋、家庭担保 | 魁北克甄选、大西洋项目、配偶子女担保／Québec selection、Atlantic program、spouse or child sponsorship |
+| 西 | 欧盟自由流动永居 | 欧盟自由流动永居／EU free movement permanent residence（本次补上） |
+| 马 | RP-T、DE Rantau、就业准证 | 原文照列／RP-T、DE Rantau、Employment Pass |
+| 葡 | 续期、自由流动、伴侣入籍 | 临时居留续期、欧盟自由流动永久权、伴侣取得国籍／temporary residence renewal、free movement、nationality through a Portuguese partner |
+
+4. **已选控件也套深色描边**：
+   - 改前：选择器只排除了键盘焦点，已选且失焦的控件也套着描边。
+   - 改后：选择器改为 `:not(:checked, :focus-visible)`，描边只补在未选状态上。已选的复选框、单选框恢复原生外观（黑色填充，`accent-color` 不变）。
+   - 特写截图：`after3/{desktop,mobile}-jp-checkboxes.png`、`after3/{desktop,mobile}-us-radios.png`，中英文都有。
+5. **中文在留徽章短写**：
+   - 改前："在留30月"。
+   - 改后："在留剩30月"，与完整标签"在留期限剩余 N 个月"含义一致；英文"27m left"不变。
+   - 390px 手机状态栏截图：一行放得下，与存款图标的 8px 间距仍在（`after3/mobile-jp-game-opening.png`）。
+
+### 6.3 怎么验证的
+
+- 门禁：`VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test && pnpm build`，日志 `gate-156-r3.log`，`GATE EXIT 0`。测试数：engine 6271 通过 1 跳过，game 1617，web 1410（含新增 2 项），其余 3 + 67。
+- e2e：十二国问卷 spec，即 `questionnaire.spec.ts`、`site.spec.ts`、`mobile.spec.ts`、`a11y.spec.ts` 加十一国 `<country>.spec.ts`，desktop 与 mobile 两个项目共 117 项全部通过，`E2E EXIT 0`，日志 `e2e-156-r3.log`。本机默认不比对基线截图，所以没有基线断言失败。跑前跑后 4520 无监听，`apps/e2e/test-results` 已删除。
+- 截图：
+  - 手机对比页全页与摘要特写；
+  - 日、美、西（单步）与爱、新、希（多步）问卷第一步，桌面与手机；
+  - 入口页西班牙卡片；
+  - 已选与未选的选框特写；
+  - 手机游戏状态栏。
+  - 以上中英文各一遍。
+
+### 6.4 没做的（写明原因）
+
+- 风险 1（440px 以下顶栏焦点跨行折返）：按协调员取舍不改 DOM 顺序。窄屏两行页眉的第一行是品牌与语言按钮，第二行是导航链接，DOM 顺序仍是品牌 → 导航 → 语言，键盘焦点会从第一行跳到第二行再回第一行。所有控件仍可达，焦点框可见；如要消除，需要把语言按钮移到导航之前，会改变桌面端的阅读顺序。
+
+### 6.5 需要重生成的视觉基线（不变）
+
+- `site.spec.ts` 的 `home.png` 与 `simulate-step-1.png`。
+- `game.spec.ts` 的 `game-start.png` 与 `mobile.spec.ts` 的 `mobile-game-start.png`：都截选角页，预计不变，建议一并重生成确认。

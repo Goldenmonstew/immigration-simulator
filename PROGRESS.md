@@ -1474,3 +1474,4 @@
 | 1918 | 任务 156 审核修正（review156-1 问题 3）：西班牙入口卡中英文说明补回"欧盟自由流动永居"／"EU free movement permanent residence"；`page.test.tsx` 新增数据断言：澳、加、西、马、葡五国被省略的路线标签，其名称或等价说法逐条出现在该国中英文说明里（其余七国没有省略标签） | `apps/web/i18n/zh-CN.ts`、`apps/web/i18n/en.ts`、`apps/web/test/page.test.tsx` |
 | 1919 | 任务 156 审核修正（review156-1 风险 2）：选框的 2px 深色描边只用于未选状态（`:not(:checked, :focus-visible)`），已选且失焦的控件恢复原生外观 | `apps/web/app/simulate/form.module.css` |
 | 1920 | 任务 156 审核修正（review156-1 建议）：手机端游戏在留徽章中文短写"在留30月"改为"在留剩30月"，与完整标签"在留期限剩余 N 个月"含义一致；英文"27m left"不变 | `apps/web/i18n/zh-CN.ts` |
+| 1921 | 任务 156 报告补"代码审核修正（review156-1）"一节（逐项改前改后、十二国省略标签核对表、门禁与 e2e 结果、风险 1 不改的原因） | `docs/tasks/reports/156-design-review-fixes.md` |
