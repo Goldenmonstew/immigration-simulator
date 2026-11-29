@@ -567,62 +567,84 @@ describe('Québec PSTQ selection and federal filing', () => {
       'UNKNOWN',
     );
   });
-  test('task 148: Stream 3 professional-order French documents (SRC-273j, 2026-11-27)', () => {
+  test('task 148: Stream 3 professional-order French documents (SRC-273j, SRC-278h)', () => {
     const regulated: Partial<QuebecAnswers> = { stream: 'regulated', feer: 3 };
+    type French = NonNullable<QuebecAnswers['french']>;
     const order = (
-      orderDocument: NonNullable<QuebecAnswers['french']>['orderDocument'],
+      orderDocument: French['orderDocument'],
       documentDate?: string,
-    ) => ({
-      evidence: 'professional-order' as const,
+      licenceIssued?: string,
+    ): French => ({
+      evidence: 'professional-order',
       orderDocument,
       documentDate,
+      licenceIssued,
     });
+    const licence = (
+      expiry?: string,
+      issued: string | undefined = '2024-01-01',
+    ) => order('regular-licence', expiry, issued);
     // Filed 2026-10-30: two years back is 2024-10-30.
     for (const [french, expected] of [
-      [order('regular-licence', '2024-10-30'), 'MET'],
-      [order('regular-licence', '2027-05-01'), 'MET'],
-      [order('regular-licence', '2024-10-29'), 'NOT_MET'],
+      [licence('2024-10-30'), 'MET'],
+      [licence('2027-05-01'), 'MET'],
+      [licence('2024-10-29'), 'NOT_MET'],
       [order('oqlf-order', '2024-10-30'), 'MET'],
       [order('oqlf-order', '2024-10-29'), 'NOT_MET'],
       [order('oqlf-order', '2026-10-31'), 'NOT_MET'],
       [order('other', '2026-01-01'), 'NOT_MET'],
       [order(undefined, '2026-01-01'), 'UNKNOWN'],
-      [order('regular-licence'), 'UNKNOWN'],
-      [{ ...order('regular-licence', '2026-01-01'), revoked: true }, 'NOT_MET'],
-      // OACIQ is first named on the 2026-11-27 page.
+      [licence(undefined), 'UNKNOWN'],
+      [{ ...licence('2027-01-01'), revoked: true }, 'NOT_MET'],
+      // review148-1 #1: the licence must already be issued at filing.
+      [licence('2027-11-15', '2026-11-15'), 'NOT_MET'],
+      [licence('2027-11-15', '2026-10-30'), 'MET'],
+      [order('regular-licence', '2027-11-15'), 'UNKNOWN'],
+      // review148-1 #2: both pages accept OACIQ without a date; filings
+      // before the earlier page update (French, 2026-11-25) are not stated.
       [order('oqlf-oaciq', '2026-01-01'), 'UNKNOWN'],
     ] as const) {
       const c = check(64, { ...regulated, french });
       expect(c.status, JSON.stringify(french)).toBe(expected);
       if (expected === 'UNKNOWN') expect(c.pendingDetails).toContain('PD-466');
     }
-    expect(
-      check(
-        64,
-        {
-          ...regulated,
-          filed: '2026-11-27',
-          french: order('oqlf-oaciq', '2026-01-01'),
-        },
-        undefined,
-        '2026-11-30',
-      ).status,
-    ).toBe('MET');
-    // Only Stream 3 accepts them; a partner's use is not stated.
-    expect(
-      check(64, { french: order('regular-licence', '2026-01-01') }).status,
-    ).toBe('NOT_MET');
+    for (const [filed, expected] of [
+      ['2026-11-24', 'UNKNOWN'],
+      ['2026-11-25', 'MET'],
+      ['2026-11-27', 'MET'],
+    ] as const)
+      expect(
+        check(
+          64,
+          {
+            ...regulated,
+            filed,
+            french: order('oqlf-oaciq', '2026-01-01'),
+          },
+          undefined,
+          '2026-11-30',
+        ).status,
+        filed,
+      ).toBe(expected);
+    // Only Stream 3 accepts them.
+    expect(check(64, { french: licence('2027-01-01') }).status).toBe('NOT_MET');
+    // A partner's use is not stated, but documents the pages exclude stay
+    // excluded (review148-1 risk 1).
+    for (const [partnerFrench, expected] of [
+      [licence('2027-01-01'), 'UNKNOWN'],
+      [order('other', '2026-01-01'), 'NOT_MET'],
+      [licence('2024-10-29'), 'NOT_MET'],
+      [licence('2027-11-15', '2026-11-15'), 'NOT_MET'],
+    ] as const)
+      expect(
+        check(64, { ...regulated, accompanyingPartner: true, partnerFrench })
+          .status,
+        JSON.stringify(partnerFrench),
+      ).toBe(expected);
     expect(
       check(64, {
-        ...regulated,
         accompanyingPartner: true,
-        partnerFrench: order('regular-licence', '2026-01-01'),
-      }).status,
-    ).toBe('UNKNOWN');
-    expect(
-      check(64, {
-        accompanyingPartner: true,
-        partnerFrench: order('regular-licence', '2026-01-01'),
+        partnerFrench: licence('2027-01-01'),
       }).status,
     ).toBe('NOT_MET');
   });

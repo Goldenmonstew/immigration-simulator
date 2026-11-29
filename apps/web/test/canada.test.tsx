@@ -537,6 +537,7 @@ test('Québec professional-order French documents round-trip and older drafts re
     evidence: 'professional-order',
     orderDocument: 'regular-licence',
     documentDate: '2026-01-01',
+    licenceIssued: '2024-01-01',
   } as const;
   const draft: CanadaDraft = {
     ...ca.createDraft(),
@@ -583,6 +584,28 @@ test('Québec professional-order French documents round-trip and older drafts re
   ).toBeUndefined();
   expect(t('ca.option.qcOrderDocument.other')).toContain('AMF');
   expect(t('ca.option.qcOrderDocument.other', 'en')).toContain('AMF');
+  // review148-1 #1: a share saved before the issue date question reopens
+  // with the date unanswered, so the licence awaits it.
+  const { licenceIssued: _, ...withoutIssue } = french;
+  const beforeIssue: CanadaDraft = {
+    ...draft,
+    answers: { quebec: { ...draft.answers.quebec, french: withoutIssue } },
+  };
+  const reopened = decodeDraft(ca, encodeDraft(ca, beforeIssue))!;
+  expect(reopened).toEqual(beforeIssue);
+  expect(
+    pathway(reopened, 'CA-QC-PSTQ').checks.find(({ id }) => id === 'CA-R64')
+      ?.status,
+  ).toBe('UNKNOWN');
+  // Suggestion: the OQLF options name a passed test.
+  expect(t('ca.option.qcOrderDocument.oqlf-order')).toContain('通过');
+  expect(t('ca.option.qcOrderDocument.oqlf-order', 'en')).toContain('passing');
+  // Suggestion: the comparison page notes that scores do not apply.
+  const html = render(
+    <WhatIfView country={ca} draft={{ ...draft, completed: true }} />,
+  );
+  expect(html).toContain(t('ca.whatif.qcFrenchOrderDocument'));
+  expect(html).not.toMatch(/<input[^>]*id="ca-whatif-qc-french"/);
 });
 
 test('hidden routes and groups stay out of the engine, validation and share links', () => {

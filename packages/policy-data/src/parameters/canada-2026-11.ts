@@ -808,7 +808,8 @@ export const canadaFull2026_11 = {
         universityCredits: 30,
         equivalenceYears: 5,
         orderDocumentYears: 2,
-        orderOaciqFrom: '2026-11-27',
+        orderPageUpdatedEn: '2026-11-27',
+        orderPageUpdatedFr: '2026-11-25',
       },
       sources: [
         {
@@ -820,6 +821,11 @@ export const canadaFull2026_11 = {
           srcId: 'SRC-273',
           locator:
             'Knowledge of French (273j, Last update 2026-11-27): Documents from a professional order',
+        },
+        {
+          srcId: 'SRC-278',
+          locator:
+            'Connaissance du français (278h, Dernière mise à jour 2026-11-25) : Documents d’un ordre professionnel',
         },
         {
           srcId: 'SRC-278',

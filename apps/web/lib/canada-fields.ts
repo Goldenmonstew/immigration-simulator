@@ -424,6 +424,7 @@ const quebecFrench = (name: string, label = name as Label) =>
         'qcOrderDocument',
       ),
       date('documentDate', 'qcOrderDocumentDate'),
+      date('licenceIssued', 'qcLicenceIssued'),
       bool('revoked'),
       ...levelSkills.map(level),
     ],

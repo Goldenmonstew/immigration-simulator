@@ -26,11 +26,13 @@ interface QuebecFrench {
   /**
    * Stream 3 only: a regular licence from a Québec professional order (not
    * AMF or CCQ), or an OQLF test certificate prescribed by a Québec
-   * professional order or by OACIQ (SRC-273j).
+   * professional order or by OACIQ (SRC-273j, SRC-278h).
    */
   orderDocument?: 'regular-licence' | 'oqlf-order' | 'oqlf-oaciq' | 'other';
   /** Licence expiry date (future while valid) or OQLF certificate date. */
   documentDate?: IsoDate;
+  /** Licence issue date. */
+  licenceIssued?: IsoDate;
   revoked?: boolean;
   listening?: number;
   speaking?: number;
@@ -207,24 +209,30 @@ function attested(
   );
 }
 
-// SRC-273j: a regular licence valid or expired for at most two years, or an
-// OQLF certificate dated within two years, both as of filing.
-function orderDocument(
-  f: QuebecFrench,
-  date: IsoDate | undefined,
-  orderDocuments: boolean | undefined,
-) {
-  if (!orderDocuments) return orderDocuments;
-  if (f.orderDocument === undefined) return undefined;
-  if (f.orderDocument === 'other') return false;
+// Neither page dates its OACIQ wording: filings before the earlier of the
+// two page updates are not stated (PD-466).
+const orderPagesUpdated = [
+  q.orderPageUpdatedEn,
+  q.orderPageUpdatedFr,
+].sort()[0];
+
+// SRC-273j, SRC-278h: a regular licence issued by filing and valid or expired
+// for at most two years, or an OQLF certificate dated within two years.
+function orderDocumentValid(f: QuebecFrench, date: IsoDate | undefined) {
+  const doc = f.orderDocument;
+  if (doc === undefined) return undefined;
+  if (doc === 'other') return false;
   if (!date || !f.documentDate) return undefined;
-  // OACIQ was first named on the 2026-11-27 page (PD-466).
-  if (f.orderDocument === 'oqlf-oaciq' && date < q.orderOaciqFrom)
-    return undefined;
   const since = addYears(date, -q.orderDocumentYears);
-  return f.orderDocument === 'regular-licence'
-    ? f.documentDate >= since
-    : inWindow(f.documentDate, since, date);
+  if (doc === 'regular-licence')
+    return all(
+      f.licenceIssued === undefined ? undefined : f.licenceIssued <= date,
+      f.documentDate >= since,
+    );
+  return all(
+    inWindow(f.documentDate, since, date),
+    doc === 'oqlf-oaciq' && date < orderPagesUpdated ? undefined : true,
+  );
 }
 
 function french(
@@ -237,7 +245,8 @@ function french(
 ) {
   if (!f) return undefined;
   if (f.evidence === 'professional-order') {
-    return all(!f.revoked, orderDocument(f, date, orderDocuments));
+    // A document the pages exclude stays excluded whoever uses it.
+    return all(!f.revoked, orderDocuments, orderDocumentValid(f, date));
   }
   const valid =
     f.evidence === undefined
@@ -534,8 +543,8 @@ export function quebecChecks({ req, L, check }: Context): Item[] {
             'Exceptional talent has no common French minimum. Check any language condition in the invitation.',
           )
         : L(
-            `核对魁省 Échelle 四项及认可证明。高技能听说各 ${q.highOral}、读写各 ${q.highWritten}；中级听说各 ${q.lowerOral}，受规管职业按 FEER 档。随行伴侣听说各 ${q.partnerOral}，考试成绩递交时不超过 ${q.languageYears} 年。受规管职业的主申请人也可用魁省职业公会的正式执照（有效或过期不超过 ${q.orderDocumentYears} 年；AMF、CCQ 不是职业公会，其他执照不接受）或职业公会、OACIQ 规定的 OQLF 考试证明（${q.orderDocumentYears} 年内）。`,
-            `Verify recognised Québec-scale scores. Highly skilled: ${q.highOral} in each oral and ${q.highWritten} in each written skill; intermediate: ${q.lowerOral} in each oral skill. Regulated occupations follow their FEER band. Accompanying partners need ${q.partnerOral} in each oral skill. Test results may be at most ${q.languageYears} years old at filing. A regulated-occupation principal may instead use a regular licence from a Québec professional order (valid or expired for at most ${q.orderDocumentYears} years; AMF and CCQ are not professional orders and no other licence counts) or an OQLF test certificate prescribed by a professional order or OACIQ, dated within ${q.orderDocumentYears} years.`,
+            `核对魁省 Échelle 四项及认可证明。高技能听说各 ${q.highOral}、读写各 ${q.highWritten}；中级听说各 ${q.lowerOral}，受规管职业按 FEER 档。随行伴侣听说各 ${q.partnerOral}，考试成绩递交时不超过 ${q.languageYears} 年。受规管职业的主申请人也可用魁省职业公会颁发、递交时已签发的正式执照（有效或过期不超过 ${q.orderDocumentYears} 年；AMF、CCQ 不是职业公会，其他执照不接受）或通过职业公会、OACIQ 规定的 OQLF 考试的证明（${q.orderDocumentYears} 年内）。`,
+            `Verify recognised Québec-scale scores. Highly skilled: ${q.highOral} in each oral and ${q.highWritten} in each written skill; intermediate: ${q.lowerOral} in each oral skill. Regulated occupations follow their FEER band. Accompanying partners need ${q.partnerOral} in each oral skill. Test results may be at most ${q.languageYears} years old at filing. A regulated-occupation principal may instead use a regular licence from a Québec professional order, issued by filing (valid or expired for at most ${q.orderDocumentYears} years; AMF and CCQ are not professional orders and no other licence counts), or a certificate of passing an OQLF test prescribed by a professional order or OACIQ, dated within ${q.orderDocumentYears} years.`,
           ),
       [
         guide(
@@ -543,6 +552,10 @@ export function quebecChecks({ req, L, check }: Context): Item[] {
         ),
         guide(
           'Knowledge of French (273j): Documents from a professional order',
+        ),
+        ref(
+          'SRC-278',
+          'Connaissance du français (278h) : Documents d’un ordre professionnel',
         ),
         gazette('arts.32.3, 32.6, 32.11'),
       ],

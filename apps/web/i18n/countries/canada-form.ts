@@ -456,6 +456,7 @@ export const caFormZh = {
   'ca.field.qcFrenchEvidence': '证明类型',
   'ca.field.qcOrderDocument': '职业公会文件（仅受规管职业的主申请人）',
   'ca.field.qcOrderDocumentDate': '执照到期日或 OQLF 证明日期',
+  'ca.field.qcLicenceIssued': '执照签发日期',
   'ca.field.authorisationRequiredInProposedSetting': '拟从事的工作需要执业许可',
   'ca.field.qcEducation': '学历',
   'ca.field.eligibleDiploma': '所选类别要求的文凭已获认可',
@@ -767,8 +768,9 @@ export const caFormZh = {
   'ca.option.qcFrenchEvidence.accepted-education': '认可的法语学历',
   'ca.option.qcFrenchEvidence.professional-order': '职业公会文件',
   'ca.option.qcOrderDocument.regular-licence': '魁省职业公会颁发的正式执照',
-  'ca.option.qcOrderDocument.oqlf-order': '魁省职业公会规定的 OQLF 考试证明',
-  'ca.option.qcOrderDocument.oqlf-oaciq': 'OACIQ 规定的 OQLF 考试证明',
+  'ca.option.qcOrderDocument.oqlf-order':
+    '通过魁省职业公会规定的 OQLF 考试的证明',
+  'ca.option.qcOrderDocument.oqlf-oaciq': '通过 OACIQ 规定的 OQLF 考试的证明',
   'ca.option.qcOrderDocument.other':
     '其他执照（含临时执照、AMF 或 CCQ 的许可）',
   'ca.option.qcFrenchEvidence.unrecognised': '未获认可',
@@ -1338,6 +1340,7 @@ export const caFormEn: Record<keyof typeof caFormZh, string> = {
     'Professional order document (regulated-occupation principal only)',
   'ca.field.qcOrderDocumentDate':
     'Licence expiry date or OQLF certificate date',
+  'ca.field.qcLicenceIssued': 'Licence issue date',
   'ca.field.authorisationRequiredInProposedSetting':
     'The intended job requires authorization to practise',
   'ca.field.qcEducation': 'Education',
@@ -1688,9 +1691,9 @@ export const caFormEn: Record<keyof typeof caFormZh, string> = {
   'ca.option.qcOrderDocument.regular-licence':
     'Regular licence from a Québec professional order',
   'ca.option.qcOrderDocument.oqlf-order':
-    'OQLF test certificate prescribed by a Québec professional order',
+    'Certificate of passing an OQLF test prescribed by a Québec professional order',
   'ca.option.qcOrderDocument.oqlf-oaciq':
-    'OQLF test certificate prescribed by OACIQ',
+    'Certificate of passing an OQLF test prescribed by OACIQ',
   'ca.option.qcOrderDocument.other':
     'Other licence (including temporary, AMF or CCQ authorizations)',
   'ca.option.qcFrenchEvidence.unrecognised': 'Not recognized',
