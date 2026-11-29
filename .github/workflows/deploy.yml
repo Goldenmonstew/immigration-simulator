@@ -32,14 +32,25 @@ jobs:
     # before building and again right before each upload. Every step runs on
     # the result of the check before it.
     steps:
+      # The check comes from this workflow's own version (the default branch),
+      # not from the commit to publish, which may predate it. It is kept in
+      # RUNNER_TEMP for the later checks.
       - uses: actions/checkout@v7
+        with:
+          path: release-gate
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+      - id: latest
+        run: |
+          cp release-gate/.github/scripts/latest-main.sh "$RUNNER_TEMP/latest-main.sh"
+          sh "$RUNNER_TEMP/latest-main.sh" "$SHA"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - if: steps.latest.outputs.current == 'true'
+        uses: actions/checkout@v7
         with:
           ref: ${{ github.event.workflow_run.head_sha }}
           persist-credentials: false
-      - id: latest
-        run: sh .github/scripts/latest-main.sh "$SHA"
-        env:
-          GH_TOKEN: ${{ github.token }}
       - if: steps.latest.outputs.current == 'true'
         uses: pnpm/action-setup@v6
       - if: steps.latest.outputs.current == 'true'
@@ -56,7 +67,7 @@ jobs:
 
       - id: before-staging
         if: steps.latest.outputs.current == 'true'
-        run: sh .github/scripts/latest-main.sh "$SHA"
+        run: sh "$RUNNER_TEMP/latest-main.sh" "$SHA"
         env:
           GH_TOKEN: ${{ github.token }}
       - name: Deploy to staging
@@ -75,7 +86,7 @@ jobs:
 
       - id: before-production
         if: steps.before-staging.outputs.current == 'true'
-        run: sh .github/scripts/latest-main.sh "$SHA"
+        run: sh "$RUNNER_TEMP/latest-main.sh" "$SHA"
         env:
           GH_TOKEN: ${{ github.token }}
       - name: Deploy to production

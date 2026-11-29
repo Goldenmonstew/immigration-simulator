@@ -24,17 +24,27 @@ jobs:
     outputs:
       current: ${{ steps.latest.outputs.current }}
     steps:
+      # Only a commit that is still the tip of main is published: checked here
+      # and again when the deploy job starts. The check comes from this
+      # workflow's own version (the default branch), not from the commit to
+      # publish, which may predate it.
       - uses: actions/checkout@v7
         with:
-          ref: ${{ github.event.workflow_run.head_sha }}
+          path: release-gate
+          sparse-checkout: .github/scripts
           persist-credentials: false
-      # Only a commit that is still the tip of main is published: checked here
-      # and again when the deploy job starts.
       - id: latest
-        run: sh .github/scripts/latest-main.sh "$SHA"
+        run: |
+          cp release-gate/.github/scripts/latest-main.sh "$RUNNER_TEMP/latest-main.sh"
+          sh "$RUNNER_TEMP/latest-main.sh" "$SHA"
         env:
           GH_TOKEN: ${{ github.token }}
           SHA: ${{ github.event.workflow_run.head_sha }}
+      - if: steps.latest.outputs.current == 'true'
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
       - if: steps.latest.outputs.current == 'true'
         uses: pnpm/action-setup@v6
       - if: steps.latest.outputs.current == 'true'
@@ -75,11 +85,13 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ github.event.workflow_run.head_sha }}
+          path: release-gate
           sparse-checkout: .github/scripts
           persist-credentials: false
       - id: latest
-        run: sh .github/scripts/latest-main.sh "$SHA"
+        run: |
+          cp release-gate/.github/scripts/latest-main.sh "$RUNNER_TEMP/latest-main.sh"
+          sh "$RUNNER_TEMP/latest-main.sh" "$SHA"
         env:
           GH_TOKEN: ${{ github.token }}
           SHA: ${{ github.event.workflow_run.head_sha }}
