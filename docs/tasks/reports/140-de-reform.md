@@ -55,3 +55,40 @@
 
 - SRC 与 PD 编号：本分支用 SRC-150（空档 128–199 中）与 PD-156、PD-157（德国 PD-155 后的空档），以减少与并行的其他改革分支（141、142、147，都从 SRC-540、PD-434 之后起号）冲突；合并时请核对一次。
 - 问卷新增的出境题对所有出境行都显示（行内无法得知许可种类），题目写明只适用于在德获国际保护者；如需更精确，可按许可记录决定是否显示。
+
+## 审核修正（review140-1）
+
+### 1. 做了什么（按 commit）
+
+| PROGRESS | commit | 内容 |
+|---|---|---|
+| 1626 | `Fix: § 35a 分开判断禁入期与期内递交（review140-1）` | 问题 1。`DE-C53-bar` 改为分情形判断：模拟日在 Sperrfrist 内（事件日至 10 年后的对应日）时入籍不能获准，不论何时递交（§ 35a Satz 1"Die Einbürgerung ist … ausgeschlossen"），说明写"到某日都不能获准"；期满后，申请在期内递交的按不合法驳回（BT-Drs. 21/3079 p12），在期满后递交的满足，在触发决定之前递交的条文和理由都没写，输出 `UNKNOWN`（PD-156）。决定日期晚于模拟日的按尚未作出处理。缺答的 PD 改为 PD-156，与安全审查的 PD-345 脱钩。 |
+| 1627 | `Fix: § 9b Abs. 1 Satz 5 的中断事件、保护范围与缺答处理（review140-1）` | 问题 3：中断改为在返回日重新起算，不再依赖完整的境外日，当日往返与过夜的出境也中断（PD-120 的计天约定不变）。问题 4：国际保护按 § 2 Abs. 13（资格指令下的难民或辅助保护）判断；辅助保护许可直接适用，庇护或难民许可看新字段 `internationalProtection`，为否（只按《基本法》第 16a 条获庇护）不适用，未说明的按不确定处理。问题 5：出境没有回答（含旧草稿、旧分享）、保护依据未说明、或离境早于 2026-06-12 的出境，按中断给出确定日期，不中断的日期作为条件读法另列，模拟日只在不中断时满足的输出 `UNKNOWN`（PD-157）；明确回答"否"的照原计时。问题 6：时间检查写明哪次出境按 Satz 5 中断；完整结果的 `DE-C28` 在涉及 PD-157 时带出底层的两种日期与原因。 |
+| 1628 | `Fix: 德国问卷与对比页按正式决定与国际保护范围提问（review140-1）` | 问题 2：两个选项改为直接问是否收到依据 § 35（不可撤销）的撤回决定、依据 § 35a Satz 1 Nr. 2 的正式认定；题目说明按条文列出全部要件（为本人或他人取得入籍、实质要件、作出或使用不实或不完整陈述）。风险 2：日期题改为"最近一次有效决定的日期"。问题 4：许可记录对庇护或难民许可新增"基于难民身份（§ 2 Abs. 13），不只是《基本法》第 16a 条庇护"。问题 6：对比页拨回日期时，晚于对比日的 § 35a 决定按尚未作出处理，不再报"事实晚于模拟日"。政策页 `DE-C28` 补 § 2 Abs. 13，`DE-C53-bar` 只列 PD-156。 |
+| 1629 | `Test: 旧游戏结局链接直接回读 § 35a 为待答（review140-1）` | 问题 7。游戏生成的结局链接草稿与问卷分享格式相同，没有可靠的标记区分，不能按角色事实补答；直接打开此前已发出的旧结局链接时，`DE-C53-bar` 回到未答（`UNKNOWN`），入籍栏随之待确认。这是已发出链接的已知变化。旧存档读档后重新生成的链接仍带"没有撤回或认定"，与游戏内评估一致。测试固定这一现状。 |
+| 1630 | `Docs: 更新 § 35a 与 § 9b 的来源要点和待定事项（review140-1）` | SRC-100 的 § 9b 一条补 § 2 Abs. 13 的定义；SRC-101 的 § 35a 要件补"作出或使用"；PD-156 增加"触发决定之前已递交的申请"，PD-157 按新的处理改写。 |
+| 1631 | `Docs: 任务 140 报告追加审核修正（review140-1）` | 本节。 |
+
+### 2. 怎么验证的
+
+- 每个问题先按复现写回归测试并确认失败，再改代码：
+  - 问题 1：`an application made before the event: excluded during the bar, open afterwards`、`an event after the simulation date does not bar it yet`（engine）。
+  - 问题 3：`a same-day or overnight trip with a finding also breaks the count`。
+  - 问题 4：`asylum under Art. 16a GG alone does not count; an unknown basis is uncertain`。
+  - 问题 5：`an unanswered trip is uncertain where it changes the result; an explicit no keeps the count`（engine），web 读回测试中旧分享的 `DE-C28` 改为 `UNKNOWN`、明确"否"仍为 `MET`。
+  - 问题 6：`the time check names the trip that broke the count`、`the EU long-term time check carries both readings of a trip under § 9b Abs. 1 Satz 5`（full engine）、`What-if before a § 35a decision shows it as not yet made (review140-1 #6)`（web）。
+  - 问题 2 与风险 2：`the § 35a questions ask for the formal decision and the latest event (review140-1 #2, risk 2)`。
+  - 问题 7：`an earlier %s ending link opened directly reads the § 35a bar as unanswered`（两名角色；记录现状的测试，改前改后都通过）。
+- 完整验收 `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test && pnpm build`（含已合入的 main）退出码 0：error-report 3 项、policy-data 67 项、engine 6190 项（1 项跳过）、game 1617 项、web 1387 项、`scripts/` 28 项通过，构建完成；英国平衡测试没有超时。日志用带任务号的文件名，没有与其他任务混写。
+- e2e：4510 端口确认空闲后跑 `germany.spec.ts`、`germany-game.spec.ts`（`--project=desktop`），7 项通过；跑完端口无监听，已删除 `apps/e2e/test-results`。
+
+### 3. 没做或没验证的
+
+- 已发出的旧游戏结局链接：直接打开时 `DE-C53-bar` 为 `UNKNOWN`、入籍栏待确认（问题 7 的决定，见上表）。普通旧问卷缺答同样保持 `UNKNOWN`。
+- 风险 1（未处理，记录在此）：其一，授予国际保护的决定可能早于居留许可的签发，出境恰在两者之间时，引擎以许可开始日判断"出境时已享有保护"，会漏掉这次中断；其二，有保护经历、又按 § 9b Abs. 2 走蓝卡跨国累计的人，完整引擎用 `mobilityTime` 的结果覆盖国内计时，Satz 5 的中断不会进入那条计算。两种组合的适用口径都需要另行核实。
+- 问卷的出境题仍对所有出境行显示（行内看不到许可种类），题目写明没有国际保护的可以不填。
+- 没有在浏览器里做视觉验收（问卷新题与许可新字段的排版），留给 Fable。
+
+### 4. 发现与建议（范围外，不实现）
+
+- 审核建议"出境新题只在 § 9b 可能适用的路径和身份下显示"需要让出境行读到许可记录，改动跨问卷框架，留待另行安排。
