@@ -423,6 +423,15 @@ export const spainFull2026_11 = {
       value: '2025-05-20',
       sources: [{ srcId: 'SRC-338', locator: 'RD 1155/2024 DT 2, DF 4' }],
     },
+    temporaryProtectionLongTermFrom: {
+      value: '2026-06-22',
+      sources: [
+        {
+          srcId: 'SRC-541',
+          locator: 'Instrucción sexta.2 (p8); firma 22/06/2026 (p1)',
+        },
+      ],
+    },
     feeScheduleFrom: {
       value: '2025-06-16',
       sources: [{ srcId: 'SRC-325', locator: 'DF 4' }],
