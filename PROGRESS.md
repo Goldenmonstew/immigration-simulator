@@ -1413,3 +1413,4 @@
 | 1773 | 任务 147 审核修正（review147-3 #1、风险）：已确认的未来 NVC 开放日不论递件授权是否填写都作入境暂停的核准下界（已授权时不计），问卷与引擎同用 `entrySuspensionDate`；国籍一问说明加"按本人情况回答" | `packages/engine/src/united-states-full/admission.ts`、`packages/engine/test/united-states-full.test.ts`、`apps/web/i18n/countries/united-states-form.ts`、`apps/web/test/united-states.test.tsx` |
 | 1774 | 任务 147 审核修正（review147-3 建议）：同步 PD-235、PD-236 的说明，报告补审核修正一节 | `docs/pending-details.md`、`docs/tasks/reports/147-us-reform.md` |
 | 1775 | 任务 147 审核修正（review147-4）：巴勒斯坦权力机构证件的中文问卷、引擎说明、政策页与来源登记统一为"本次使用……签发或背书的旅行证件赴美"，与英文一致；评估日与确认的 NVC 开放日同日时也按开放日次日作下界（已授权递件除外）；未填裁决日而沿用此前规则时，说明改为"按目前填写的日期，本次评估沿用此前规则" | `packages/engine/src/united-states-full/admission.ts`、`packages/engine/test/united-states-full.test.ts`、`apps/web/i18n/countries/united-states*.ts`、`apps/web/test/united-states.test.tsx`、`docs/SOURCES.md` |
+| 1776 | 任务 147 报告补审核修正（review147-4） | `docs/tasks/reports/147-us-reform.md` |

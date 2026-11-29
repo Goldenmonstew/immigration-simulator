@@ -14,7 +14,7 @@
 
 | 摘要 | 原文 | 处理 |
 |---|---|---|
-| 2026-01-01 起暂停 39 国国民以移民身份入境 | 一致。§10 p12 生效时间为 2026-01-01 美东 0:01；§§2–5 p6–p10 合计 39 国（全部暂停 19 国、部分暂停 20 国），全部与部分暂停都暂停以移民身份入境。另有一类摘要没提：持巴勒斯坦权力机构签发或背书的旅行证件者（§4(h) p7–p8）同样全部暂停。 | 国别清单与 PA 证件都放进 `entrySuspension` 参数；问卷说明中写明 PA 证件也选"是"。 |
+| 2026-01-01 起暂停 39 国国民以移民身份入境 | 一致。§10 p12 生效时间为 2026-01-01 美东 0:01；§§2–5 p6–p10 合计 39 国（全部暂停 19 国、部分暂停 20 国），全部与部分暂停都暂停以移民身份入境。另有一类摘要没提：本次使用巴勒斯坦权力机构签发或背书的旅行证件赴美者（§4(h)(ii) p8）同样全部暂停。 | 国别清单与 PA 证件都放进 `entrySuspension` 参数；问卷说明中写明本次使用 PA 证件赴美的也选"是"（review147-4 起中文由"持有"改为"本次使用"）。 |
 | 家属移民签证不再整体例外 | 一致。序言 p3 写明亲属移民签证不再作为宽泛的类别例外；§6(c) p11 以新例外取代 Proclamation 10949 §4(b)。 | 直系亲属不再豁免，测试固定。 |
 | 例外情形 | §6(b) p10–p11 只剩六类：永久居民；持非受限国护照的双重国籍者；A、C-2/3、G、NATO 非移民签证；大型体育赛事运动员；8 U.S.C. 1101(a)(27)(D) 美国政府雇员 SIV；伊朗受迫害的少数族裔与宗教少数群体移民签证。§6(d)–(f) 为个案国家利益例外。原 10949 的收养、阿富汗 SIV 例外不再列出。 | 初版只建模了四类，把大型体育赛事类误归为非移民情形；review147-1 起问卷说明逐项列出 §6(b)(i)–(vi)、§6(d)–(f)、§8(c)–(d)，只问是否有适用例外（见审核修正一节）。 |
 | 原文没写清的情形 | §6(a) p10 只适用于生效日身处境外且没有有效签证者，没写生效时已在美国境内或持有效签证、后来另办领馆移民签证的人是否适用，也没写"有效签证"是否含非移民签证。 | 选此情形输出 `UNKNOWN`，登记 PD-235。 |
@@ -32,7 +32,7 @@
 
 ### 问法与理由（国籍属敏感个人信息）
 
-- 只问"是否为公告所列国家的国民（或持 PA 证件）"，是／否／不清楚三选，不问、不存具体国籍。判断这条规则只需要知道是否在名单内：全部暂停与部分暂停对移民签证的效果相同，所以名单内的国家不需要再区分。
+- 只问"是否为公告所列国家的国民（或本次使用 PA 证件赴美）"，是／否／不清楚三选，不问、不存具体国籍。判断这条规则只需要知道是否在名单内：全部暂停与部分暂停对移民签证的效果相同，所以名单内的国家不需要再区分。
 - 只在领馆办理移民签证时问；境内调整身份、入籍、返美等路径不显示，答案也不进入评估（`activeAnswers` 会剪掉未显示问题的答案）。
 - 例外一问只在答"是"时出现，选项只覆盖原文对移民签证有意义的例外与 PD-235 的情形。
 - 问题说明写明：只问是否属于名单、不记录具体国籍；答案只保存在本机和用户自己复制的分享链接里。网站没有任何答案上报：`lib/report.ts` 的错误上报只发错误类型与代码位置，反馈链接不带答案。
@@ -132,3 +132,26 @@
   - game 1616 项中只有英国平衡测试 `skilled-worker: 20 seeds, active` 超时（135 s），`pnpm test` 因此中断。该文件单独重跑 13 项全部通过。
   - 中断后未跑的部分随后单独补跑：web 1389 项、scripts 28 项通过，`pnpm build` 退出码 0。
 - e2e（4515 端口确认空闲）：`united-states.spec.ts`、`united-states-game.spec.ts`（desktop）7 项通过；跑完端口无监听，已删除 `apps/e2e/test-results`。
+
+## 审核修正（review147-4）
+
+| PROGRESS | commit | 内容 |
+|---|---|---|
+| 1775 | `Fix: 巴勒斯坦权力机构证件按本次使用表述，NVC 同日开放仍作下界（review147-4）` | **问题：** 按 §4(h)(ii)，中文问卷、引擎说明、政策页变更摘要、来源登记与本报告统一为"本次使用巴勒斯坦权力机构签发或背书的旅行证件赴美"，不再写"持有"；英文问卷和政策页同步为 "using travel documents issued or endorsed by the Palestinian Authority for this trip to the United States"。<br>**中英文逐句核对：** 例外说明的"持……签证出行"和"以……护照出行"两种语言一致；第三项"持有有效美国签证"对应 §6(a) 的 have a valid visa，两种语言一致。政策页原写"按裁决日核对"，两种语言都补上"未填裁决日时按已知最早可能核准日"。没发现其他口径差异。<br>**风险 1：** 评估日与确认的 NVC 开放日同日时，也按开放日次日作下界，已授权递件的除外。<br>**建议：** 未填裁决日而沿用此前规则时，说明改为"按目前填写的日期，本次评估沿用此前规则"；填了裁决日的，说明不变。 |
+| 1776 | `Docs: 任务 147 报告补审核修正（review147-4）` | 本节。 |
+
+风险 2（同行家属逐人判断）已有提示，按协调员决定不改。
+
+验证：先写回归测试，确认失败后再改代码。
+- 引擎测试：
+  - `an NVC opening on the assessment date is checked (review147-4)`
+  - `the earlier rules are explained by the dates entered when no decision date is given (review147-4)`
+  - `the not-listed explanation speaks of documents used for this trip (review147-4)`
+- 页面测试：
+  - `Palestinian Authority documents count only when used for this trip, in both languages (review147-4)`：断言中英文问卷与政策页文案；名单外国家国民本次使用其他护照，该问答"否"，结果 `MET`。
+  - `an NVC opening on the assessment date still asks about the suspension (review147-4)`
+- 完整验收 `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test && pnpm build`（日志 `<scratchpad>/gate-147-review4.log`）退出码 0：
+  - error-report 3 项、policy-data 67 项、scripts 28 项通过
+  - engine 6189 项通过（1 项跳过）、game 1616 项、web 1391 项通过
+  - build 成功，英国平衡测试这次没有超时
+- e2e：确认 4515 端口空闲后跑 `united-states.spec.ts`、`united-states-game.spec.ts`（desktop），7 项通过；跑完端口无监听，已删除 `apps/e2e/test-results`。
