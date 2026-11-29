@@ -356,6 +356,10 @@ export const portugalSteps: PortugalStep[] = [
         show: has('naturalisation'),
         fields: [
           bool('statelessRecognized'),
+          choice('statelessRecognitionBasis', ['lei-47-2026', 'other'], {
+            hint: 'statelessRecognitionBasis',
+            when: on('statelessRecognized', true),
+          }),
           bool('officialPortugueseCountryNational', {
             hint: 'officialPortugueseCountryNational',
           }),
@@ -620,6 +624,23 @@ export const portugalSteps: PortugalStep[] = [
           bool('sponsorAriValid', { when: grant }),
           bool('relationshipContinues'),
           bool('familyEvidenceAccepted'),
+          bool('filedBeforeFamilyRule', {
+            hint: 'filedBeforeFamilyRule',
+            when: on('operation', 'renew'),
+          }),
+          bool('familyNotAttributable', {
+            hint: 'familyNotAttributable',
+            when: on('operation', 'renew'),
+          }),
+          choice('familyHousing', ['meets', 'not-met', 'unclear'], {
+            hint: 'familyHousing',
+            when: on('operation', 'renew'),
+          }),
+          choice('familyMeasures', ['completed', 'exempted', 'not-completed'], {
+            when: on('operation', 'renew'),
+          }),
+          bool('familyKnowledgeAccepted', { when: on('operation', 'renew') }),
+          bool('familyMeansWithoutSupport', { when: on('operation', 'renew') }),
           choice('familyApplicationChannel', ['abroad', 'in-portugal'], {
             when: grant,
           }),
@@ -725,6 +746,7 @@ export const portugalSteps: PortugalStep[] = [
           bool('lateSubmissionAccepted'),
           date('receiptIssuedOn'),
           date('receiptExtendedThrough'),
+          date('paymentProofIssuedOn', { hint: 'paymentProofIssuedOn' }),
           date('releasedOn', { hint: 'releasedOn' }),
         ],
       },
@@ -742,9 +764,27 @@ export const portugalSteps: PortugalStep[] = [
             'entrepreneur',
             'labour-integration',
             'blue-card',
+            'family-reunification',
             'other',
           ] satisfies NonNullable<PtRenewalEvidence['purpose']>[]),
           bool('purposeEvidence'),
+          bool('familyNotAttributable', {
+            hint: 'familyNotAttributable',
+            when: on('purpose', 'family-reunification'),
+          }),
+          choice('familyHousing', ['meets', 'not-met', 'unclear'], {
+            hint: 'familyHousing',
+            when: on('purpose', 'family-reunification'),
+          }),
+          choice('familyMeasures', ['completed', 'exempted', 'not-completed'], {
+            when: on('purpose', 'family-reunification'),
+          }),
+          bool('familyKnowledgeAccepted', {
+            when: on('purpose', 'family-reunification'),
+          }),
+          bool('familyMeansWithoutSupport', {
+            when: on('purpose', 'family-reunification'),
+          }),
           bool('studyInterruptionAccepted', { when: on('purpose', 'study') }),
           bool('studyEnrolled', { when: on('purpose', 'study') }),
           bool('studyProgress', { when: on('purpose', 'study') }),

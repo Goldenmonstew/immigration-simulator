@@ -4,6 +4,20 @@ import type { IsoDate } from './types';
 
 export type PtOfficialReview = 'clear' | 'barred' | 'pending';
 
+/** Lei 23/2007 art. 101(1), (3)–(5) answers for a family reunification renewal. */
+export interface PtFamilyRenewalEvidence {
+  /** Own or rented housing, normal for a comparable family in the region and meeting safety and health rules (n.º 1(a)). */
+  familyHousing?: 'meets' | 'not-met' | 'unclear';
+  /** AIMA accepted that the shortfall has a cause not attributable to the family (n.º 4). */
+  familyNotAttributable?: boolean;
+  /** Integration measures (n.º 3); a humanitarian exemption (n.º 5) covers the measures only. */
+  familyMeasures?: 'completed' | 'exempted' | 'not-completed';
+  /** Knowledge of Portuguese and constitutional principles and values accepted (n.º 4). */
+  familyKnowledgeAccepted?: boolean;
+  /** Means suffice without counting social support (n.º 1(b), (4)). */
+  familyMeansWithoutSupport?: boolean;
+}
+
 export interface PtLanguageEvidence {
   kind:
     | 'accepted'
@@ -38,6 +52,8 @@ export interface PtNationalityCrime {
 
 export interface PtNationalityEvidence {
   statelessRecognized?: boolean;
+  /** How the recognition was made: AIMA's Lei 47/2026 procedure or otherwise. */
+  statelessRecognitionBasis?: 'lei-47-2026' | 'other';
   bornInOfficialPortugueseCountry?: boolean;
   officialPortugueseCountryNational?: boolean;
   languagePresumptionDisputed?: boolean;
@@ -193,7 +209,7 @@ export type PtInvestment =
       transition?: PtOfficialReview;
     };
 
-export interface PtInvestmentEvidence {
+export interface PtInvestmentEvidence extends PtFamilyRenewalEvidence {
   operation?: 'grant' | 'renew' | 'convert' | 'replace-permanent';
   holder?: 'investor' | 'family';
   /** Sponsor's initial ARI decision for a family grant, including simultaneous filings. */
@@ -205,6 +221,8 @@ export interface PtInvestmentEvidence {
   familyEvidenceAccepted?: boolean;
   /** The AIMA family reunification channel, based on where the family member is at filing. */
   familyApplicationChannel?: 'abroad' | 'in-portugal';
+  /** A family renewal filed before Lei 61/2025 came into force keeps the earlier conditions. */
+  filedBeforeFamilyRule?: boolean;
   entry?: 'schengen-visa' | 'visa-free' | 'other-legal' | 'irregular';
   lawfullyInPortugal?: boolean;
   firstEntry?: IsoDate;
@@ -231,9 +249,11 @@ export interface PtInvestmentEvidence {
   permanentTerms?: PtOfficialReview;
 }
 
-export interface PtRenewalEvidence {
+export interface PtRenewalEvidence extends PtFamilyRenewalEvidence {
   filedOn?: IsoDate;
   receiptIssuedOn?: IsoDate;
+  /** AIMA's renewal payment proof under DL 85-B/2025 art. 2(2). */
+  paymentProofIssuedOn?: IsoDate;
   receiptExtendedThrough?: IsoDate;
   /** True when renewed/submitted after a card expiry under an accepted exception. */
   lateSubmissionAccepted?: boolean;
@@ -250,6 +270,7 @@ export interface PtRenewalEvidence {
     | 'entrepreneur'
     | 'labour-integration'
     | 'blue-card'
+    | 'family-reunification'
     | 'other';
   purposeEvidence?: boolean;
   studyInterruptionAccepted?: boolean;
