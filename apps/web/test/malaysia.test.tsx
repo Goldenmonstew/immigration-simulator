@@ -1821,14 +1821,15 @@ test('the comparison lists requirements, not fees, notes or review factors', () 
   const draft = wifeDraft(['pr-wife']);
   for (const locale of ['zh-CN', 'en'] as const) {
     const html = render(<WhatIfView country={my} draft={draft} />, locale);
-    expect(html).toContain('my.pr.discretion ·');
+    // The comparison shows each listed rule id in its own span.
+    expect(html).toContain('<span>my.pr.discretion</span>');
     for (const id of [
       'my.pr.fee',
       'my.pr.health',
       'my.pr.means',
       'my.pr.after-approval',
     ])
-      expect(html, id).not.toContain(`${id} ·`);
+      expect(html, id).not.toContain(`<span>${id}</span>`);
   }
 });
 

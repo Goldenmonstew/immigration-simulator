@@ -8,8 +8,7 @@ export const zhCN = {
   ...ptGameZh,
   'pt.name': '葡萄牙',
   'hub.pt.code': 'PT',
-  'hub.pt.paths':
-    '入籍 · 永久居留 · 欧盟长居 · ARI · 续期 · 自由流动 · 伴侣入籍',
+  'hub.pt.paths': '入籍 · 永久居留 · 欧盟长居 · ARI',
   'hub.pt.desc':
     '逐项核对入籍、永久居留、欧盟长期居民、投资居留 ARI、临时居留续期、欧盟自由流动永久权和伴侣取得国籍的法定条件，查看最早日期、待确认事项与官方依据。',
   'pt.title': '葡萄牙入籍、居留与 ARI 模拟',
@@ -29,8 +28,7 @@ export const en: Record<keyof typeof zhCN, string> = {
   ...ptGameEn,
   'pt.name': 'Portugal',
   'hub.pt.code': 'PT',
-  'hub.pt.paths':
-    'Naturalisation · Permanent residence · EU long-term · ARI · Renewal · Free movement · Partner nationality',
+  'hub.pt.paths': 'Naturalisation · Permanent residence · EU long-term · ARI',
   'hub.pt.desc':
     'Check the legal requirements for naturalisation, permanent residence, EU long-term resident status, investment residence (ARI), temporary residence renewal, permanent residence under free movement and nationality through a Portuguese partner. See the earliest dates, open questions and official sources.',
   'pt.title': 'Portuguese nationality, residence and ARI',

@@ -149,7 +149,7 @@ export function GapSummary<D extends CountryDraft, K>({
           {rules.length > visibleRules && (
             <button
               type="button"
-              className={`${site.secondary} ${site.noPrint}`}
+              className={`${styles.gapToggle} ${site.noPrint}`}
               aria-expanded={expanded}
               aria-controls={id}
               onClick={() => setExpanded(!expanded)}
