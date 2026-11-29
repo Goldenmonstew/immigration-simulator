@@ -653,3 +653,17 @@ test('the "basis unknown" label appears only in the 8503 questions, not in the p
   expect(police.split('</select>')[0]).toContain(plain);
   expect(police.split('</select>')[0]).not.toContain(unspecified);
 });
+
+test.each(['zh-CN', 'en'] as const)(
+  'the Pacific-regional passport hint lists the reg 1.03 countries in %s (review150-1)',
+  (locale) => {
+    const hint = withAustraliaPolicy(
+      t('au.form.pacificRegionalPassportHint', locale),
+      locale,
+    );
+    expect(hint).toContain('reg 1.03');
+    expect(hint).not.toContain('{pacificCountries}');
+    expect(hint).toContain(locale === 'en' ? 'Fiji' : '斐济');
+    expect(hint).toContain(locale === 'en' ? 'Timor-Leste' : '东帝汶');
+  },
+);

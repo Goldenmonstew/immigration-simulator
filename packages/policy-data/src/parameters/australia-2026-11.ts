@@ -646,6 +646,31 @@ export const auCharges = {
     [2030, 1015, 510],
     0,
   ),
+  // ISO 3166-1 codes of the countries listed in the reg 1.03 definition; the
+  // concession follows the valid passport the primary applicant holds.
+  pacificRegionalCountries: {
+    value: [
+      'FM',
+      'FJ',
+      'KI',
+      'NR',
+      'PW',
+      'PG',
+      'MH',
+      'WS',
+      'SB',
+      'TL',
+      'TO',
+      'TV',
+      'VU',
+    ],
+    sources: [
+      {
+        srcId: 'SRC-200',
+        locator: 'reg 1.03 (Pacific-regional country (a)–(m))',
+      },
+    ],
+  },
   // Added to the first instalment of each applicant in an onshore Partner
   // (Residence) application made on or after `from`, except under the
   // Pacific-regional subparagraphs of item 1124B(2)(a).

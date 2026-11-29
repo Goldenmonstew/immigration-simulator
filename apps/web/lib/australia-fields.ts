@@ -5,6 +5,7 @@ import {
   type AuFullPathId,
 } from '@uk-immigration/engine';
 import {
+  auCharges,
   auPublicCriteria,
   australia2026_11,
 } from '@uk-immigration/policy-data';
@@ -247,7 +248,7 @@ export const englishFields: AustraliaField[] = [
 ];
 
 export const feeFields: AustraliaField[] = [
-  bool('pacificRegionalPassport'),
+  { ...bool('pacificRegionalPassport'), hint: 'pacificRegionalPassportHint' },
   integer('additionalAdults'),
   integer('additionalMinors'),
   bool('chargeablePrimaryApplicant'),
@@ -609,6 +610,17 @@ export function withAustraliaPolicy(text: string, locale: 'zh-CN' | 'en') {
       locale === 'en'
         ? `General Skilled Migration visa (subclasses ${list(skilled.generalSkilled, locale)}) or a subclass ${others.slice(0, -1).join(', ')} or ${others.at(-1)} visa`
         : `General Skilled Migration 签证（${list(skilled.generalSkilled, locale)} 类）或 ${list(others, locale)} 类签证`,
+    )
+    .replaceAll(
+      '{pacificCountries}',
+      list(
+        auCharges.pacificRegionalCountries.value.map(
+          (code) =>
+            new Intl.DisplayNames([locale], { type: 'region' }).of(code) ??
+            code,
+        ),
+        locale,
+      ),
     )
     .replaceAll(
       '{permanentMonths}',
