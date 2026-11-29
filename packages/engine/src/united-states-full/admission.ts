@@ -744,8 +744,9 @@ export function futureNvcOpening({
 
 // Without a decision date the visa cannot be approved before the simulation
 // date or the interview, nor on or before a confirmed future NVC opening.
-// The opening bounds the decision unless submission is already authorized,
-// whether or not the current authorization was answered. The earliest
+// The opening, even on the simulation date, bounds the decision unless
+// submission is already authorized, whether or not the current
+// authorization was answered. The earliest
 // possible approval decides whether the proclamation applies; the
 // questionnaire uses the same date to decide whether to ask.
 export function entrySuspensionDate(request: NvcDates): IsoDate {
@@ -753,7 +754,7 @@ export function entrySuspensionDate(request: NvcDates): IsoDate {
   const opening =
     a?.visaAtFiling !== 'available' &&
     a?.nvcFilingOpensOn &&
-    a.nvcFilingOpensOn > request.simulationDate
+    a.nvcFilingOpensOn >= request.simulationDate
       ? a.nvcFilingOpensOn
       : undefined;
   return [
@@ -779,10 +780,15 @@ function entrySuspensionCheck(request: UsFullRequest) {
         true,
         s.entrySuspension,
         undefined,
-        [
-          `签证核准早于公告生效日 ${effective}，不适用。`,
-          `The visa decision is before the proclamation takes effect on ${effective}, so it does not apply.`,
-        ],
+        a?.decisionOn
+          ? [
+              `签证核准早于公告生效日 ${effective}，不适用。`,
+              `The visa decision is before the proclamation takes effect on ${effective}, so it does not apply.`,
+            ]
+          : [
+              '按目前填写的日期，本次评估沿用此前规则。',
+              'Based on the dates entered so far, this assessment applies the earlier rules.',
+            ],
         'NOT_APPLICABLE',
       ),
       applicable: false,
@@ -798,8 +804,8 @@ function entrySuspensionCheck(request: UsFullRequest) {
   const detail: [string, string] =
     a?.entrySuspensionCovered === false
       ? [
-          '所填国籍不在公告所列国家之内，也未持巴勒斯坦权力机构证件。',
-          'You are not a national of a listed country and are not travelling on Palestinian Authority documents.',
+          '所填国籍不在公告所列国家之内，本次也不使用巴勒斯坦权力机构签发或背书的旅行证件赴美。',
+          'You are not a national of a listed country and are not using travel documents issued or endorsed by the Palestinian Authority for this trip to the United States.',
         ]
       : scope
         ? [

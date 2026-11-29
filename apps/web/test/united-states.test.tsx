@@ -2046,3 +2046,59 @@ test('an NVC opening with the authorization left blank still asks about the susp
     '按本人情况回答',
   );
 });
+
+test('Palestinian Authority documents count only when used for this trip, in both languages (review147-4)', () => {
+  expect(usFormZh['us.hint.entrySuspensionCovered']).toContain(
+    '本次使用巴勒斯坦权力机构签发或背书的旅行证件赴美的，也选“是”',
+  );
+  expect(usFormZh['us.hint.entrySuspensionCovered']).not.toContain(
+    '持巴勒斯坦',
+  );
+  expect(usFormEn['us.hint.entrySuspensionCovered']).toContain(
+    'if you are using travel documents issued or endorsed by the Palestinian Authority for this trip to the United States',
+  );
+  expect(t('us.policy.change.entrySuspension.summary')).toContain(
+    '本次使用巴勒斯坦权力机构签发或背书的旅行证件赴美者',
+  );
+  expect(t('us.policy.change.entrySuspension.summary', 'en')).toContain(
+    'people using travel documents issued or endorsed by the Palestinian Authority',
+  );
+  // A national of an unlisted country who holds such a document but uses
+  // another passport answers no, and the suspension does not apply.
+  const draft = immigrantDraft(
+    'US-FAMILY',
+    {
+      process: 'consular',
+      decisionOn: '2026-12-10',
+      entrySuspensionCovered: false,
+    },
+    { family: { petitioner: 'citizen', relationship: 'spouse' } },
+  );
+  expect(
+    pathwayOf(draft, 'en').checks.find(
+      (item) => item.id === 'US-ENTRY-SUSPENSION',
+    )?.status,
+  ).toBe('MET');
+});
+
+test('an NVC opening on the assessment date still asks about the suspension (review147-4)', () => {
+  const draft = immigrantDraft(
+    'US-FAMILY',
+    {
+      process: 'consular',
+      visaAtFiling: 'unavailable',
+      nvcFilingOpensOn: '2025-12-31',
+      entrySuspensionCovered: true,
+      entrySuspensionException: 'no-exception',
+    },
+    { simulationDate: '2025-12-31' },
+  );
+  expect(us.activeAnswers!(draft).admission).toMatchObject({
+    entrySuspensionCovered: true,
+  });
+  expect(
+    pathwayOf(draft, 'en').checks.find(
+      (item) => item.id === 'US-ENTRY-SUSPENSION',
+    )?.status,
+  ).toBe('NOT_MET');
+});

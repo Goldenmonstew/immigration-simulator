@@ -8949,4 +8949,72 @@ describe('task 147 Proclamation 10998 entry suspension', () => {
     expect(check.applicable).not.toBe(false);
     expect(check.status).toBe('NOT_MET');
   });
+  // review147-4 risk 1: an opening on the assessment date still bounds the
+  // decision to the day after.
+  test('an NVC opening on the assessment date is checked (review147-4)', () => {
+    const request: UsFullRequest = {
+      ...covered({
+        entrySuspensionException: 'no-exception',
+        decisionOn: undefined,
+        visaAtFiling: 'unavailable',
+        nvcFilingOpensOn: '2025-12-31',
+      }),
+      simulationDate: '2025-12-31',
+    };
+    expect(entrySuspensionDate(request)).toBe('2026-01-01');
+    expect(suspension(request)!.status).toBe('NOT_MET');
+    expect(
+      entrySuspensionDate({
+        ...request,
+        admission: { ...request.admission, visaAtFiling: 'available' },
+      }),
+    ).toBe('2025-12-31');
+  });
+
+  // review147-4 suggestion: without a decision date the earlier rules apply
+  // on the dates entered, not on a known approval date.
+  test('the earlier rules are explained by the dates entered when no decision date is given (review147-4)', () => {
+    const undated: UsFullRequest = {
+      ...covered({
+        entrySuspensionException: 'no-exception',
+        decisionOn: undefined,
+      }),
+      simulationDate: '2025-12-01',
+    };
+    expect(suspension(undated)).toMatchObject({ applicable: false });
+    expect(suspension(undated)!.explanation).toBe(
+      'Based on the dates entered so far, this assessment applies the earlier rules.',
+    );
+    const zh = evaluateUnitedStatesFull({
+      ...undated,
+      locale: 'zh-CN',
+    }).columns[0].pathways[0].checks.find(
+      (item) => item.id === 'US-ENTRY-SUSPENSION',
+    )!;
+    expect(zh.explanation).toBe('按目前填写的日期，本次评估沿用此前规则。');
+    const dated: UsFullRequest = {
+      ...undated,
+      admission: { ...undated.admission, decisionOn: '2025-12-31' },
+    };
+    expect(suspension(dated)!.explanation).toContain(
+      'The visa decision is before the proclamation takes effect',
+    );
+  });
+
+  // review147-4: the Palestinian Authority documents count only when used
+  // for this trip; a national of an unlisted country using another passport
+  // answers no.
+  test('the not-listed explanation speaks of documents used for this trip (review147-4)', () => {
+    const zh = evaluateUnitedStatesFull({
+      ...decided,
+      locale: 'zh-CN',
+    }).columns[0].pathways[0].checks.find(
+      (item) => item.id === 'US-ENTRY-SUSPENSION',
+    )!;
+    expect(zh.status).toBe('MET');
+    expect(zh.explanation).toContain(
+      '本次也不使用巴勒斯坦权力机构签发或背书的旅行证件赴美',
+    );
+    expect(zh.explanation).not.toContain('未持');
+  });
 });
