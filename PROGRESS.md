@@ -1411,3 +1411,4 @@
 | 1574 | 任务 120 报告补审核修正一节（review120-4）与 `docs/versioning.md` 空单元格、实体一句：新数字 407／93／286／0／146／40（972 份快照）、与上一版的差异说明、§7.3 站点数更正 | `docs/tasks/reports/120-source-check.md`、`docs/versioning.md` |
 | 1612 | 任务 133 审核修正（review133-1 问题 1）：已排进当天的卡（信箱里的信等）打开时不再按新版的季节与日子条件重新校验，触发条件只在排期时判断一次；新增西班牙报税信、葡萄牙报税信、希腊圣诞礼金信三份旧存档夹具，读档后能打开、结算并从信箱移除 | `packages/game/src/game.ts`、`apps/web/test/game-old-saves.test.ts` |
 | 1613 | 任务 133 审核修正（review133-1 问题 2）：提醒按钮问内容包"现在去还能不能办"：希腊、美国、爱尔兰按办手续要的一小时（`officeTimeLeft`），澳大利亚按 191 的递交时间（`centreTimeLeft`），西班牙按预约加递交是否赶得上（`fileableToday`）；其他国家仍按关门时间；补希腊 2026-09-15 14:20 复现与各国边界断言 | `packages/game/src/packs/{gr,us,au,ie,es}/`、对应五国 `game/shell.tsx`、`apps/web/test/game-shell-countries.test.tsx` |
+| 1614 | 任务 133 审核修正（review133-1 问题 3）：共用状态栏在证件已过期时悬停提示也用"已过期"文案（各国 `visaExpired` 键已齐），不再同时显示"即将到期"；已过期的证件也按"紧急"样式显示（季初剩余月数仍多于 6 时原本不显示提示）；补希腊桌面与手机两处提示断言、九国过期状态栏断言 | `apps/web/app/game-shell/hud.tsx`、`apps/web/test/game-shell-countries.test.tsx` |

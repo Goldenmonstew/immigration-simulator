@@ -77,6 +77,12 @@ test.each(countries.map(([c, shell]) => [c.id, c, shell] as const))(
       for (const locale of ['zh-CN', 'en'] as const) {
         const hud = render(<shell.StatusBar state={after} />, locale);
         expect(hud).toContain(t(gameKey(c.id, 'game.visaExpired'), locale));
+        // The tooltip says expired too, not "ending soon" (review133-1).
+        if (!c.visaStatus(after).renewed)
+          expect(hud).toContain(
+            `title="${t(gameKey(c.id, 'game.visaExpired'), locale)}"`,
+          );
+        expect(hud).not.toContain(t(gameKey(c.id, 'game.visaUrgent'), locale));
         expect(hud).not.toContain(
           withCount(t(gameKey(c.id, 'game.visa'), locale), 'count', 0),
         );
@@ -169,3 +175,26 @@ test('no button walks to the office once nothing can be filed there in this game
   expect(es.pathwayOf(es.currentResult(cook), 'lt')?.status).not.toBe('MET');
   expect(visaPlaceOf(esCountry, cook)).toBeNull();
 });
+
+test.each(['zh-CN', 'en'] as const)(
+  'an expired Greek card’s tooltip says expired, not expiring, on desktop and phone in %s (review133-1)',
+  (locale) => {
+    const fresh = grCountry.game.newGame('bluecard', 4, locale);
+    const state = {
+      ...fresh,
+      date: '2026-09-01',
+      quarter: 4 as const,
+      pendingEvent: undefined,
+      day: { ...fresh.day, date: '2026-09-15', minute: 860 },
+    };
+    expect(grCountry.visaStatus(state).expired).toBe(true);
+    const hud = render(<grShell.StatusBar state={state} />, locale);
+    const expired = t('gr.game.visaExpired', locale);
+    // The desktop label and the phone icon each carry the same tooltip.
+    const titles = [...hud.matchAll(/aria-label="([^"]*)" title="([^"]*)"/g)]
+      .filter(([, label]) => label === expired)
+      .map(([, , title]) => title);
+    expect(titles).toEqual([expired, expired]);
+    expect(hud).not.toContain(t('gr.game.visaUrgent', locale));
+  },
+);
