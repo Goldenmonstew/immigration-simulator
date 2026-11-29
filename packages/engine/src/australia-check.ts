@@ -1,3 +1,4 @@
+import { auPublicCriteria } from '@uk-immigration/policy-data';
 import type { CountryCheck } from './country-result';
 import type { AuFullRequest } from './australia-full';
 import { textFor } from './rule';
@@ -39,11 +40,14 @@ export function withNoFurtherStay(
   } else if (condition === undefined && check.status === 'MET') {
     check.status = 'UNKNOWN';
   }
+  const visitor = auPublicCriteria.visitorNoFurtherStay;
+  const { appliedFrom, subclasses } = visitor.value;
   check.explanation += textFor(r)(
-    ' 核对自最近一次入境以来所持签证。若 8503 等条件限制本次申请，递交前须已获豁免。',
-    ' Check visas held since the last entry. A condition such as 8503 that bars this application must have been waived before lodgement.',
+    ` 核对自最近一次入境以来所持签证。若 8503 等条件限制本次申请，递交前须已获豁免。${appliedFrom} 起申请的访客签证（${subclasses.join('、')} 类）一律附 8503，持这类签证入境后在境内申请其他实质签证（如 820 配偶签证）须先获豁免。`,
+    ` Check visas held since the last entry. A condition such as 8503 that bars this application must have been waived before lodgement. Visitor visas (subclasses ${subclasses.slice(0, -1).join(', ')} and ${subclasses.at(-1)}) applied for on or after ${appliedFrom} always carry 8503, so after entering on one, any other substantive visa applied for in Australia (such as a subclass 820 partner visa) needs a waiver first.`,
   );
   check.sources.push(
+    ...visitor.sources,
     { srcId: 'SRC-069', locator: 'ss 41(2)(a), (2A), 46(1A)(a)–(d)' },
     {
       srcId: 'SRC-200',

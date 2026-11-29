@@ -87,6 +87,8 @@ export interface AuFamilyAnswers {
       | 'sensory-claimed'
       | 'sensory-confirmed';
     understandsApplication?: boolean;
+    /** Born in Australia or an Australian citizen before applying (s22(2)); absent = no. */
+    bornInAustraliaOrFormerCitizen?: boolean;
     /** Continuous qualifying SCV status from first grant, including any periods abroad. */
     scv?: { firstGrant: IsoDate; continuousEligible?: boolean };
     permanentAtApplication?: boolean;
@@ -181,8 +183,11 @@ export function partnerWaitDate(r: AuFullRequest): IsoDate | undefined {
 
 export function citizenshipTimeRequest(
   r: AuFullRequest,
-  base: AuRequest,
+  original: AuRequest,
 ): AuRequest {
+  const base = r.citizenship?.bornInAustraliaOrFormerCitizen
+    ? { ...original, citizenshipPartialExemption: true }
+    : original;
   const scv = r.citizenship?.scv;
   if (
     !scv?.continuousEligible ||
@@ -789,8 +794,10 @@ function citizenshipChecks(
         (confined !== 'ongoing' &&
           afterYears(confined, v.citizenshipResidenceYears.value) <=
             r.simulationDate);
+  // s22(1C) only bars s22(1)(a), which s22(2) disapplies (SRC-068 p16 §6.1).
+  const partialExemption = c.bornInAustraliaOrFormerCitizen === true;
   const confinement =
-    residenceOverride || confinementClear === true
+    residenceOverride || partialExemption || confinementClear === true
       ? true
       : minor === undefined || c.otherResidenceBasis === 'pending'
         ? undefined
@@ -880,10 +887,14 @@ function citizenshipChecks(
       confinement,
       '居住期间的监禁或法院收容',
       'Confinement during residence',
-      '核对一般居住期内的监禁或法院命令的刑事精神收容；部长可依法另行认定。',
-      'Check imprisonment or court-ordered psychiatric confinement during general residence, subject to a ministerial determination.',
+      partialExemption
+        ? '在澳大利亚出生或曾是澳大利亚公民的，s22(2) 使 4 年居住条件不适用，s22(1C) 的监禁或收容因此不影响居住要求。'
+        : '核对一般居住期内的监禁或法院命令的刑事精神收容；部长可依法另行认定。',
+      partialExemption
+        ? 'If you were born in Australia or were an Australian citizen before, s22(2) disapplies the 4-year residence condition, so confinement under s22(1C) does not affect the residence requirement.'
+        : 'Check imprisonment or court-ordered psychiatric confinement during general residence, subject to a ministerial determination.',
       'SRC-061',
-      's 22(1C), (5A)',
+      partialExemption ? 's 22(1C), (2), (5A)' : 's 22(1C), (5A)',
       c.confinementDiscretion === 'pending' ||
         c.otherResidenceBasis === 'pending'
         ? 'PD-219'

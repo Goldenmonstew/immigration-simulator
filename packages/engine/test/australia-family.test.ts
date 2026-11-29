@@ -362,6 +362,69 @@ function citizenResult(
   );
 }
 describe('citizenship by conferral', () => {
+  test.each([undefined, false, true])(
+    's22(2): born in Australia or a former citizen (%s) needs only the final permanent residence year',
+    (exempt) => {
+      const request: AuFullRequest = {
+        ...base,
+        pathway: 'AU-CITIZENSHIP',
+        firstArrival: '2025-06-01',
+        visas: [
+          { subclass: 'other-temporary', from: '2025-06-01', to: '2025-08-31' },
+          { subclass: '189', from: '2025-10-01' },
+        ],
+        trips: [{ departed: '2025-12-01', returned: '2026-01-20' }],
+        citizenship: {
+          ...citizen,
+          confinementEnded: '2024-01-01',
+          ...(exempt === undefined
+            ? {}
+            : { bornInAustraliaOrFormerCitizen: exempt }),
+        },
+      };
+      const result = evaluateAustraliaFull(request).columns[0].pathways[0];
+      const status = (id: string) => get(result.checks, id).status;
+      if (exempt) {
+        for (const id of ['arrival', 'absences', 'lawful']) {
+          const check = get(result.checks, `AU-CIT-time-${id}`);
+          expect(check.status).toBe('MET');
+          expect(check.explanation).toContain('s22(2)');
+          expect(check.sources).toContainEqual({
+            srcId: 'SRC-061',
+            locator: 's22(2)',
+          });
+        }
+        expect(status('AU-CIT-confinement')).toBe('MET');
+        expect(status('AU-CIT-time-permanent')).toBe('MET');
+        expect(result).toMatchObject({
+          status: 'MET',
+          earliestDate: '2026-11-23',
+        });
+      } else {
+        expect(status('AU-CIT-time-arrival')).toBe('NOT_MET');
+        expect(status('AU-CIT-time-lawful')).toBe('NOT_MET');
+        expect(status('AU-CIT-confinement')).toBe('NOT_MET');
+        expect(result.status).not.toBe('MET');
+      }
+    },
+  );
+  test('s22(2) still requires 12 months as a permanent resident with at most 90 days away', () => {
+    const request: AuFullRequest = {
+      ...base,
+      pathway: 'AU-CITIZENSHIP',
+      firstArrival: '2026-03-01',
+      visas: [{ subclass: '189', from: '2026-03-01' }],
+      trips: [{ departed: '2026-06-01', returned: '2026-09-15' }],
+      citizenship: { ...citizen, bornInAustraliaOrFormerCitizen: true },
+    };
+    const result = evaluateAustraliaFull(request).columns[0].pathways[0];
+    expect(get(result.checks, 'AU-CIT-time-permanent').status).toBe('NOT_MET');
+    expect(get(result.checks, 'AU-CIT-time-recent-absences').status).toBe(
+      'NOT_MET',
+    );
+    expect(result.status).toBe('FUTURE');
+    expect(result.earliestDate! > '2027-03-01').toBe(true);
+  });
   test('recent permanent grant establishes PR at application before the final residence year is complete', () => {
     const request: AuFullRequest = {
       ...base,

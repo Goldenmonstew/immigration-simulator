@@ -573,6 +573,24 @@ test('186 Direct Entry on the same Sponsored Family visitor visa requires an eff
   ).toBe('NOT_MET');
 });
 
+test('onshore lodgement notes that visitor visas applied for from 2026-11-28 always carry 8503', () => {
+  const onshore = get('AU-186-DE', 'AU-lodgement-location', {
+    ...directEntry,
+    locale: 'en',
+  });
+  expect(onshore.explanation).toContain(
+    'Visitor visas (subclasses 600, 601 and 651) applied for on or after 2026-11-28',
+  );
+  expect(onshore.sources.map((s) => s.srcId)).toContain('SRC-560');
+  const offshore = get('AU-186-DE', 'AU-lodgement-location', {
+    ...directEntry,
+    locationAtApplication: 'offshore',
+    locale: 'en',
+  });
+  expect(offshore.explanation).not.toContain('8503');
+  expect(offshore.sources.map((s) => s.srcId)).not.toContain('SRC-560');
+});
+
 const bridgingAfterRefusal: AuFullRequest = {
   ...directEntry,
   visas: [
