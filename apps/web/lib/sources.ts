@@ -696,4 +696,14 @@ export const sourceUrls: Record<string, string> = {
     'https://mdec.my/api/media/file/DE-Rantau_Pass_FAQ_Version-11_%2029102026.pdf',
   'SRC-540':
     'https://esd.imi.gov.my/portal/pdf/Revised_Expatriate_Salary_Policy_FAQ.pdf',
+  'SRC-565':
+    'https://www.gov.ie/en/department-of-justice-home-affairs-and-migration/press-releases/minister-colm-brophy-launches-new-immigration-permission-scheme-for-people-with-temporary-protection-status/',
+  'SRC-566':
+    'https://www.gov.ie/en/department-of-justice-home-affairs-and-migration/collections/a-new-permission-en/',
+  'SRC-567':
+    'https://www.gov.ie/en/department-of-justice-home-affairs-and-migration/press-releases/minister-mcentee-announces-further-temporary-extension-of-immigration-permissions-17-december-2021/',
+  'SRC-568':
+    'https://data.oireachtas.ie/akn/ie/debateRecord/dail/2021-09-21/writtens/mul@/dbsect_423.xml',
+  'SRC-569':
+    'https://www.irishimmigration.ie/wp-content/uploads/2023/10/FORM8-CTZ3-Version-7.2-Oct2023.pdf',
 };
