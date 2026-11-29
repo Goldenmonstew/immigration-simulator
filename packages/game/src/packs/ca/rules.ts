@@ -473,15 +473,27 @@ function progress(state: CaState): Progress<CaColumn, CaOutcome> {
   const step: CaOutcome | undefined =
     state.ending === 'settled' && state.flags.includes('cit-ceremony-invited')
       ? 'CITIZEN'
-      : state.flags.includes('cit-applied')
+      : // Applied, unless the assessment is already a final failure, such
+        // as every test chance used (review133-1).
+        state.flags.includes('cit-applied') &&
+          cit.outcome !== 'NOT_MET' &&
+          cit.outcome !== 'NOT_APPLICABLE'
         ? 'FILED'
         : cit.outcome === 'MET' ||
             (state.timeline.goals[0] !== 'CA-AIP' && readyToFile(state))
           ? 'READY'
           : undefined;
+  // An application that has finally failed no longer fills the bar.
+  const failed =
+    state.flags.includes('cit-applied') &&
+    (cit.outcome === 'NOT_MET' || cit.outcome === 'NOT_APPLICABLE');
   return {
     pr: entry('pr'),
-    cit: step ? { outcome: step, percent: 100 } : cit,
+    cit: step
+      ? { outcome: step, percent: 100 }
+      : failed
+        ? { ...cit, percent: 0 }
+        : cit,
   };
 }
 

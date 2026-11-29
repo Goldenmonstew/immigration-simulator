@@ -940,3 +940,29 @@ test('a lapsed work permit ends the story, and the assessment shows the lapse', 
   );
   expect(ca.pathwayOf(state.result, 'CA-AIP')?.status).not.toBe('MET');
 });
+
+test('three failed citizenship tests show the final result, not "applied" (review133-1)', () => {
+  const opening = settle(ca.newGame('citizen', 5, 'en'));
+  const state = jump(opening, '2027-09-01', '2027-09-14');
+  let played = nextQuarter(
+    settle(ca.doActivity(visit(state, 'visa', 600), 'apply-citizenship')),
+  );
+  expect(ca.progress(played).cit.outcome).toBe('FILED');
+  for (let i = 0; i < values.citTestFormat.value.attempts; i++) {
+    played.stats.civics = 40;
+    played = nextQuarter(
+      settle(ca.doActivity(visit(played, 'visa', 600), 'cit-test')),
+    );
+    // With chances left, the application is still in and waiting.
+    if (i < values.citTestFormat.value.attempts - 1)
+      expect(ca.progress(played).cit.outcome).toBe('FILED');
+  }
+  expect(played.timeline.filed?.tests?.map(({ passed }) => passed)).toEqual(
+    Array(values.citTestFormat.value.attempts).fill(false),
+  );
+  const pathway = ca.pathwayOf(played.result, 'CA-CITIZENSHIP')!;
+  expect(pathway.status).toBe('NOT_MET');
+  const cit = ca.progress(played).cit;
+  expect(cit.outcome).toBe('NOT_MET');
+  expect(cit.percent).toBeLessThan(100);
+});
