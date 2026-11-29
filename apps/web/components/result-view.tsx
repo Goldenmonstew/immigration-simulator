@@ -26,13 +26,13 @@ import {
 } from '../lib/country-module';
 import { ukModule, ukResult } from '../lib/uk-module';
 import { issueUrl } from '../lib/report';
-import { PolicyStatus, RuleSetStatus } from './policy-status';
+import { PolicyStatus, ruleSetStatusText } from './policy-status';
 import { GapSummary } from './gap-summary';
 import { basisRule, shorterPathwaysNotUsed } from '../lib/gap-summary';
 import site from '../app/site.module.css';
 import styles from '../app/uk/result/result.module.css';
 
-function jumpToAssessment(id: string) {
+export function jumpToAssessment(id: string) {
   const heading = document.getElementById(id);
   heading?.focus({ preventScroll: true });
   heading?.scrollIntoView({ block: 'start' });
@@ -72,6 +72,7 @@ export function ResultView<D extends CountryDraft, K>({
   mock = false,
   draft,
   actions,
+  share,
 }: {
   country: CountryModule<D, K>;
   result: CountryResult;
@@ -79,6 +80,8 @@ export function ResultView<D extends CountryDraft, K>({
   draft?: D;
   /** Shortcuts shown near the overview as well as after the columns. */
   actions?: ReactNode;
+  /** The share control, placed under the title and intro as on What-if. */
+  share?: ReactNode;
 }) {
   const { t } = useTranslation();
   const notes = country.resultNotes?.(draft);
@@ -93,6 +96,7 @@ export function ResultView<D extends CountryDraft, K>({
         <div className={site.narrow}>
           <h1>{t('result.shortCircuit')}</h1>
           <p className={site.lead}>{result.shortCircuit.message}</p>
+          {share}
           <Advice country={country} />
         </div>
       ) : (
@@ -119,6 +123,7 @@ export function ResultView<D extends CountryDraft, K>({
             </p>
           )}
           <p className={site.lead}>{t('result.intro')}</p>
+          {share}
           {notes?.notices.map((key) => (
             <p key={key} className={`${site.notice} ${site.warning}`}>
               {t(key)}
@@ -163,7 +168,7 @@ export function CountryAssessmentColumns<D extends CountryDraft, K>({
   canWhatIf?: boolean;
   dependant?: boolean;
 }) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const columns = displayedColumns(country, result);
   return (
     <div
@@ -203,11 +208,12 @@ export function CountryAssessmentColumns<D extends CountryDraft, K>({
                   {t('result.jumpTo').replace('{column}', other.title)}
                 </button>
               ))}
-            {ruleSet && (
+            {/* Skip the status badge when it only repeats the title. */}
+            {ruleSet && ruleSetStatusText(ruleSet, locale) !== column.title && (
               <span
-                className={`${site.badge} ${ruleSet?.kind === 'ANNOUNCED' ? site.announced : ''}`}
+                className={`${site.badge} ${ruleSet.kind === 'ANNOUNCED' ? site.announced : ''}`}
               >
-                <RuleSetStatus ruleSet={ruleSet} />
+                {ruleSetStatusText(ruleSet, locale)}
               </span>
             )}
             {!column.pathways.length ? (

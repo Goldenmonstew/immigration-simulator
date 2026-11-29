@@ -576,6 +576,9 @@ export const japanFull2026_11 = {
       value: {
         deemedMonths: 36,
         transitionOn: '2027-03-31',
+        // Intra-company Transferee (ii) and Employment for Skill Development
+        // exist only from this date; a Transferee held then becomes (i).
+        newStatusesFrom: '2027-04-01',
         maximumMonths: {
           official: 60,
           professor: 60,
@@ -590,6 +593,8 @@ export const japanFull2026_11 = {
           instructor: 60,
           engineer: 60,
           transfer: 60,
+          transfer2: 12,
+          ikuseiShuro: 24,
           nursing: 60,
           entertainer: 36,
           skilledLabour: 60,
@@ -612,6 +617,12 @@ export const japanFull2026_11 = {
       sources: [
         { srcId: 'SRC-440', locator: '別表第2' },
         { srcId: 'SRC-114', locator: '第2の5(6) 注4 (p7)' },
+        { srcId: 'SRC-556', locator: '別表第二 企業内転勤・育成就労' },
+        {
+          srcId: 'SRC-441',
+          locator: '別表第一の二 企業内転勤・育成就労、附則第7条',
+        },
+        { srcId: 'SRC-555', locator: '施行期日を定める政令 (p1)' },
       ],
     },
     immigrationDuties: {

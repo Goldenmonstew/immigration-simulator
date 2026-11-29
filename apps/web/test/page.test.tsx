@@ -70,10 +70,12 @@ test.each(['zh-CN', 'en'] as const)(
       expect(html).toContain(`<h3 id="country-${id}">${name}</h3>`);
       expect(html).toContain(t(`hub.${id}.code` as TranslationKey, locale));
       expect(html).toContain(t(`hub.${id}.desc` as TranslationKey, locale));
-      for (const pathLabel of t(
-        `hub.${id}.paths` as TranslationKey,
-        locale,
-      ).split(' · ')) {
+      const pathLabels = t(`hub.${id}.paths` as TranslationKey, locale).split(
+        ' · ',
+      );
+      // Each card shows at most four route tags; the description covers the rest.
+      expect(pathLabels.length).toBeLessThanOrEqual(4);
+      for (const pathLabel of pathLabels) {
         expect(html).toContain(`<li>${pathLabel}</li>`);
       }
       const calcAria = t('hub.calculateAria', locale).replace(
@@ -94,6 +96,48 @@ test.each(['zh-CN', 'en'] as const)(
         expect(html).not.toContain(gameHref);
       }
     }
+  },
+);
+
+// Route tags left off a card (at most four are shown) stay named in its text.
+const omittedRoutes: Partial<
+  Record<(typeof siteCountries)[number]['id'], Record<'zh-CN' | 'en', string[]>>
+> = {
+  au: {
+    'zh-CN': ['155/157 居民返程签证', '公民身份'],
+    en: ['155/157 Resident Return', 'citizenship by conferral'],
+  },
+  ca: {
+    'zh-CN': ['魁北克', '大西洋', '担保'],
+    en: ['Québec', 'Atlantic', 'sponsorship'],
+  },
+  es: {
+    'zh-CN': ['欧盟自由流动永居'],
+    en: ['EU free movement permanent residence'],
+  },
+  my: {
+    'zh-CN': ['RP-T', 'DE Rantau', '就业准证'],
+    en: ['RP-T', 'DE Rantau', 'Employment Pass'],
+  },
+  pt: {
+    'zh-CN': ['临时居留续期', '自由流动', '伴侣取得国籍'],
+    en: [
+      'temporary residence renewal',
+      'free movement',
+      'nationality through a Portuguese partner',
+    ],
+  },
+};
+
+test.each(['zh-CN', 'en'] as const)(
+  'route tags left off a hub card are named in its description in %s',
+  (locale) => {
+    for (const [id, routes] of Object.entries(omittedRoutes))
+      for (const route of routes[locale])
+        expect(
+          t(`hub.${id}.desc` as TranslationKey, locale),
+          `${id}: ${route}`,
+        ).toContain(route);
   },
 );
 
