@@ -689,7 +689,8 @@ test('family partner prior-application question round-trips; older drafts await 
     pathway(d, 'CA-FAMILY').checks.find(({ id }) => id === 'CA-R73')?.status;
   expect(decodeDraft(ca, encodeDraft(ca, draft))).toEqual(draft);
   expect(r73(draft)).toBe('NOT_MET');
-  const { partnerPriorExamOrExceptionConfirmed: _, ...older } = family;
+  const older: CanadaDraft['answers']['family'] = { ...family };
+  delete older.partnerPriorExamOrExceptionConfirmed;
   const before = { ...draft, answers: { ...draft.answers, family: older } };
   expect(decodeDraft(ca, encodeDraft(ca, before))).toEqual(before);
   expect(r73(before)).toBe('UNKNOWN');
