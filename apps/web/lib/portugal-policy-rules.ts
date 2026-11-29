@@ -24,7 +24,14 @@ function rule(
 }
 
 export const portugalRules: RuleMeta[] = [
-  rule('PT-A-STATELESS', [src('SRC-120', 'art. 6(3), (12), p3')], ['PD-384']),
+  rule(
+    'PT-A-STATELESS',
+    [
+      src('SRC-120', 'art. 6(3), (12), p3'),
+      src('SRC-545', 'Lei 47/2026 arts. 3–4, 13, 21, pp1, 5, 7'),
+    ],
+    ['PD-384', 'PD-440'],
+  ),
   rule(
     'PT-A-VERSION',
     [src('SRC-120', 'LO 1/2026 arts. 7–8'), src('SRC-121', 'LO 1/2024 art. 9')],
@@ -710,6 +717,28 @@ export const portugalRules: RuleMeta[] = [
     ['PD-388'],
   ),
   rule(
+    'PT-D08-FAMILY',
+    [
+      src(
+        'SRC-123',
+        'Lei 61/2025 art. 2 (Lei 23/2007 art. 101(1), (3)–(5)), p5; arts. 8–9, p9',
+        'https://files.diariodarepublica.pt/1s/2025/10/20400/0000900017.pdf',
+      ),
+    ],
+    ['PD-441'],
+  ),
+  rule(
+    'PT-D08-FAMILY-HOUSING',
+    [
+      src(
+        'SRC-123',
+        'Lei 61/2025 art. 2 (Lei 23/2007 art. 101(1), (3)–(5)), p5; arts. 8–9, p9',
+        'https://files.diariodarepublica.pt/1s/2025/10/20400/0000900017.pdf',
+      ),
+    ],
+    ['PD-441'],
+  ),
+  rule(
     'PT-D08-GENERAL',
     [
       src('SRC-491', 'Lei 53/2023 art. 2 (Lei 23/2007 art. 81(3), p10)'),
@@ -769,6 +798,11 @@ export const portugalRules: RuleMeta[] = [
     ['PD-145', 'PD-149'],
   ),
   rule('PT-E01-RECEIPT', [src('SRC-123', 'Lei 23/2007 art. 78(7), p67')]),
+  rule(
+    'PT-E01-PAYMENT-PROOF',
+    [src('SRC-546', 'DL 85-B/2025 arts. 2(1)–(2), 3, p2')],
+    ['PD-442'],
+  ),
   rule('PT-E01-RELEASE', [src('SRC-123', 'Lei 23/2007 art. 79(2), p67')]),
   rule(
     'PT-E02',
@@ -838,6 +872,28 @@ export const portugalRules: RuleMeta[] = [
       src('SRC-471', 'DR 84/2007 art. 63(1)–(11), (15)'),
     ],
     ['PD-395'],
+  ),
+  rule(
+    'PT-E06-FAMILY',
+    [
+      src(
+        'SRC-123',
+        'Lei 61/2025 art. 2 (Lei 23/2007 art. 101(1), (3)–(5)), p5; arts. 8–9, p9',
+        'https://files.diariodarepublica.pt/1s/2025/10/20400/0000900017.pdf',
+      ),
+    ],
+    ['PD-441'],
+  ),
+  rule(
+    'PT-E06-FAMILY-HOUSING',
+    [
+      src(
+        'SRC-123',
+        'Lei 61/2025 art. 2 (Lei 23/2007 art. 101(1), (3)–(5)), p5; arts. 8–9, p9',
+        'https://files.diariodarepublica.pt/1s/2025/10/20400/0000900017.pdf',
+      ),
+    ],
+    ['PD-441'],
   ),
   rule(
     'PT-E06-DOCUMENTS',
