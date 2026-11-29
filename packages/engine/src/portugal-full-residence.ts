@@ -934,11 +934,11 @@ export function renewalCrime(ctx: PtFullContext, id: string) {
 
 // Lei 61/2025 art. 101(1), (3)–(5): a family reunification renewal in a
 // procedure started from its entry into force (applies) must show the
-// integration measures, knowledge of Portuguese and constitutional values and
-// means without social support, unless AIMA accepts a cause not attributable
-// to the family (n.º 4). A humanitarian exemption (n.º 5) covers the measures
-// only. When the version is unknown (applies undefined) it stays pending
-// (PD-441).
+// art. 101(1)(a) housing, the integration measures, knowledge of Portuguese
+// and constitutional values and means without social support, unless AIMA
+// accepts a cause not attributable to the family (n.º 4). A humanitarian
+// exemption (n.º 5) covers the measures only. When the version is unknown
+// (applies undefined) both checks stay pending (PD-441).
 export function familyRenewal(
   ctx: PtFullContext,
   id: string,
@@ -946,17 +946,43 @@ export function familyRenewal(
   applies: Verdict,
 ) {
   if (applies === false) return [];
-  const met =
-    e?.familyNotAttributable === true
+  const excused = e?.familyNotAttributable === true;
+  const housing = excused
+    ? true
+    : e?.familyHousing === 'meets'
       ? true
-      : all(
-          e?.familyMeasures === undefined
-            ? undefined
-            : e.familyMeasures !== 'not-completed',
-          e?.familyKnowledgeAccepted,
-          e?.familyMeansWithoutSupport,
-        );
+      : e?.familyHousing === 'not-met'
+        ? false
+        : undefined;
+  const met = excused
+    ? true
+    : all(
+        e?.familyMeasures === undefined
+          ? undefined
+          : e.familyMeasures !== 'not-completed',
+        e?.familyKnowledgeAccepted,
+        e?.familyMeansWithoutSupport,
+      );
+  const version =
+    applies === undefined
+      ? ctx.L(
+          ' 未答本次续期是否在 Lei 61/2025 施行前递交，适用版本待确认。',
+          ' Whether this renewal was filed before Lei 61/2025 came into force is not answered, so the applicable version is pending.',
+        )
+      : '';
   return [
+    ctx.check(
+      `${id}-HOUSING`,
+      applies ? housing : undefined,
+      '家庭团聚续期的住房标准',
+      'Family reunification renewal: housing standard',
+      p.familyRenewalIntegrationFrom.sources,
+      ['PD-441'],
+      ctx.L(
+        '自有或租赁的住房，按同地区可比家庭的通常标准，并符合安全卫生的一般规定（art. 101(1)(a)）；具体标准由部长令（portaria）规定，尚未找到已公布的部长令，以 AIMA 的认定为准。',
+        'Own or rented housing that is normal for a comparable family in the same region and meets the general safety and health rules (art. 101(1)(a)); a portaria sets the standard and none has been found published, so AIMA’s finding decides.',
+      ) + version,
+    ),
     ctx.check(
       id,
       applies ? met : undefined,
@@ -965,15 +991,9 @@ export function familyRenewal(
       p.familyRenewalIntegrationFrom.sources,
       ['PD-441'],
       ctx.L(
-        '融入措施与语言、宪法价值认识的标准由 decreto regulamentar 规定，尚未找到已公布的条例；以 AIMA 的认定为准。人道豁免（n.º 5）只免融入措施。',
-        'A decreto regulamentar sets the integration measures and the expected knowledge of Portuguese and constitutional values; none has been found published, so AIMA’s finding decides. A humanitarian exemption (n.º 5) covers the measures only.',
-      ) +
-        (applies === undefined
-          ? ctx.L(
-              ' 未答本次续期是否在 Lei 61/2025 施行前递交，适用版本待确认。',
-              ' Whether this renewal was filed before Lei 61/2025 came into force is not answered, so the applicable version is pending.',
-            )
-          : ''),
+        '融入措施由 decreto regulamentar 规定（art. 101(3)），尚未找到已公布的条例；对葡语与宪法原则价值的认识是第 4 款另列的要求，原文没有定出标准。以 AIMA 的认定为准；人道豁免（n.º 5）只免融入措施。',
+        'A decreto regulamentar sets the integration measures (art. 101(3)) and none has been found published; knowledge of Portuguese and constitutional values is a separate requirement in n.º 4 with no stated standard. AIMA’s finding decides; a humanitarian exemption (n.º 5) covers the measures only.',
+      ) + version,
     ),
   ];
 }
@@ -1027,12 +1047,16 @@ export function ordinaryRenewal(ctx: PtFullContext) {
         ? e.purposeEvidence
         : undefined;
   const fees = e?.purpose === 'blue-card' ? p.aimaBlueFees : p.aimaOrdinaryFees;
+  const familyRule =
+    e?.purpose === 'family-reunification' &&
+    date >= p.familyRenewalIntegrationFrom.value;
   // DL 85-B/2025 art. 2: a card that ended in its range is accepted until
   // acceptedUntil (inclusive), then with AIMA's payment proof for proofDays.
   // A proof for any other card has no stated validity (PD-442).
   const expired = p.expiredPermitRenewal.value;
+  // The decree applies only from its entry into force, proof or not.
+  const inForce = at >= expired.from;
   const inRange =
-    at >= expired.from &&
     !!card?.to &&
     card.to >= expired.expiredFrom &&
     card.to <= expired.expiredUntil;
@@ -1053,7 +1077,7 @@ export function ordinaryRenewal(ctx: PtFullContext) {
           ),
         ]
       : []),
-    ...(inRange || proof
+    ...(inForce && (inRange || proof)
       ? [
           check(
             'E01-PAYMENT-PROOF',
@@ -1141,10 +1165,16 @@ export function ordinaryRenewal(ctx: PtFullContext) {
         foreignLaw('art. 78(2)(a), p66'),
         e?.purpose === 'employment' ? 'employment-renewal' : undefined,
       ),
-      housing(ctx, 'E03', [
-        foreignLaw('art. 78(2)(b), p66'),
-        residenceReg('DR 84/2007 art. 63(1)(c)'),
-      ]),
+      // A family reunification renewal under Lei 61/2025 checks the
+      // art. 101(1)(a) housing standard instead.
+      ...(familyRule
+        ? []
+        : [
+            housing(ctx, 'E03', [
+              foreignLaw('art. 78(2)(b), p66'),
+              residenceReg('DR 84/2007 art. 63(1)(c)'),
+            ]),
+          ]),
       check(
         'E04',
         all(compliance(r?.tax), compliance(r?.socialSecurity)),
@@ -1170,12 +1200,7 @@ export function ordinaryRenewal(ctx: PtFullContext) {
         ['PD-395'],
       ),
       ...(e?.purpose === 'family-reunification'
-        ? familyRenewal(
-            ctx,
-            'E06-FAMILY',
-            e,
-            date >= p.familyRenewalIntegrationFrom.value,
-          )
+        ? familyRenewal(ctx, 'E06-FAMILY', e, familyRule)
         : []),
       ...(e?.purpose === 'study'
         ? [

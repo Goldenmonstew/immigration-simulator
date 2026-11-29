@@ -6,6 +6,8 @@ export type PtOfficialReview = 'clear' | 'barred' | 'pending';
 
 /** Lei 23/2007 art. 101(1), (3)–(5) answers for a family reunification renewal. */
 export interface PtFamilyRenewalEvidence {
+  /** Own or rented housing, normal for a comparable family in the region and meeting safety and health rules (n.º 1(a)). */
+  familyHousing?: 'meets' | 'not-met' | 'unclear';
   /** AIMA accepted that the shortfall has a cause not attributable to the family (n.º 4). */
   familyNotAttributable?: boolean;
   /** Integration measures (n.º 3); a humanitarian exemption (n.º 5) covers the measures only. */

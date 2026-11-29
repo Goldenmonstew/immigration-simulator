@@ -1996,6 +1996,7 @@ describe('D · investment residence', () => {
       relationshipContinues: true,
       familyEvidenceAccepted: true,
       filedBeforeFamilyRule: false,
+      familyHousing: 'meets' as const,
       familyMeasures: 'completed' as const,
       familyKnowledgeAccepted: true,
       familyMeansWithoutSupport: true,
@@ -2017,7 +2018,16 @@ describe('D · investment residence', () => {
       'D08-CRIME': 'MET',
       'D08-GENERAL': 'MET',
       'D08-FAMILY': 'MET',
+      'D08-FAMILY-HOUSING': 'MET',
     });
+    expect(pathway(D, request).checks.map(({ id }) => id)).not.toContain(
+      'PT-D02-HOUSING',
+    );
+    statuses(
+      D,
+      { ...request, investment: { ...evidence, familyHousing: undefined } },
+      { 'D08-FAMILY-HOUSING': 'UNKNOWN' },
+    );
     // An ARI family member holds a family reunification permit (art. 98).
     statuses(
       D,
@@ -2276,6 +2286,20 @@ describe('E · ordinary temporary renewal', () => {
     expect(proof({ simulationDate: '2026-03-30' }).sources).toContainEqual(
       expect.objectContaining({ srcId: 'SRC-546' }),
     );
+    // review141-2 #2: a proof entered does not bring the decree forward.
+    const proofIssued = {
+      renewal: { ...renewal, paymentProofIssuedOn: '2025-10-01' },
+    };
+    expect(proof({ ...proofIssued, simulationDate: '2025-11-01' }).status).toBe(
+      'MET',
+    );
+    expect(
+      pathway(E, {
+        ...expired,
+        ...proofIssued,
+        simulationDate: '2025-06-30',
+      }).checks.map(({ id }) => id),
+    ).not.toContain('PT-E01-PAYMENT-PROOF');
     // Before DL 85-B/2025 came into force there is no transitional check.
     expect(
       pathway(E, { ...expired, simulationDate: '2025-06-30' }).checks.map(
@@ -2302,6 +2326,7 @@ describe('E · ordinary temporary renewal', () => {
   // means without social support are answered apart.
   test('family reunification renewals started from 2025-10-23 follow art. 101(1), (3)–(5)', () => {
     const compliant = {
+      familyHousing: 'meets' as const,
       familyMeasures: 'completed' as const,
       familyKnowledgeAccepted: true,
       familyMeansWithoutSupport: true,
@@ -2321,6 +2346,31 @@ describe('E · ordinary temporary renewal', () => {
       }).status;
     expect(pathway(E, family).status).toBe('MET');
     expect(status({})).toBe('MET');
+    // review141-2 #1: art. 101(1)(a) housing replaces the general check.
+    const housing = (patch: Partial<PtFullRequest['renewal']>) =>
+      condition(E, 'E06-FAMILY-HOUSING', {
+        ...family,
+        renewal: { ...family.renewal, ...patch },
+      });
+    const generalOnly = {
+      ...family,
+      renewal: { ...family.renewal, familyHousing: undefined },
+    };
+    expect(pathway(E, generalOnly).status).not.toBe('MET');
+    expect(condition(E, 'E06-FAMILY-HOUSING', generalOnly).status).toBe(
+      'UNKNOWN',
+    );
+    expect(pathway(E, family).checks.map(({ id }) => id)).not.toContain(
+      'PT-E03',
+    );
+    expect(housing({}).status).toBe('MET');
+    expect(housing({ familyHousing: 'not-met' }).status).toBe('NOT_MET');
+    const unclear = housing({ familyHousing: 'unclear' });
+    expect(unclear.status).toBe('UNKNOWN');
+    expect(unclear.pendingDetails).toContain('PD-441');
+    expect(
+      housing({ familyHousing: 'not-met', familyNotAttributable: true }).status,
+    ).toBe('MET');
     expect(status({ familyMeasures: 'not-completed' })).toBe('NOT_MET');
     expect(status({ familyMeansWithoutSupport: false })).toBe('NOT_MET');
     expect(status({ familyKnowledgeAccepted: undefined })).toBe('UNKNOWN');
@@ -2355,6 +2405,10 @@ describe('E · ordinary temporary renewal', () => {
     expect(ids({ residence: resources, renewal })).not.toContain(
       'PT-E06-FAMILY',
     );
+    expect(ids({ residence: resources, renewal })).toContain('PT-E03');
+    expect(
+      ids({ ...family, renewal: { ...family.renewal, filedOn: '2025-10-22' } }),
+    ).toContain('PT-E03');
   });
 
   test('scheduled AIMA fees use the archived date range only', () => {
