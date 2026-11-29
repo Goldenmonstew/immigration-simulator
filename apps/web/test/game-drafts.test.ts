@@ -90,3 +90,10 @@ test.each(countries.map((c) => [c.country.id, c] as const))(
       }
   },
 );
+
+// The site shell treats every non-UK result, simulate and what-if page as a
+// scenario page; this keeps that list in step with the modules.
+test('every country but the UK carries its scenario in the URL fragment', () => {
+  for (const { module } of countries)
+    expect(!!module.scenarioLinks, module.id).toBe(module.id !== 'uk');
+});

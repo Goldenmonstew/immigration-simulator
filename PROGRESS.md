@@ -1497,3 +1497,5 @@
 | 1638 | 任务 140 报告收尾（review140-4）：初版描述标注已被替代，追加第四轮一节 | `docs/tasks/reports/140-de-reform.md` |
 | 1940 | 任务 154 发布链路：Cloudflare 密钥与写权限令牌只给用到的步骤，检出不留令牌；两个发布工作流先查被发布的提交是否仍是 main 最新提交，不是就跳过；"Record release" 失败不阻断；回滚说明改为撤销 PR | `.github/workflows/deploy.yml`、`.github/workflows/github-pages.yml`、`docs/deploy.md` |
 | 1941 | 任务 154 预发冒烟加日本再入国问卷到结果的用例（CI e2e 同样运行） | `apps/e2e/tests/japan.spec.ts` |
+| 1942 | 任务 154 离线缓存名改为构建时由提交哈希生成（`sw.js` 占位符 + `scripts/stamp-sw.ts`，没有 `BUILD_SHA` 时为 `dev`），测试改为断言生成机制 | `apps/web/public/sw.js`、`apps/web/scripts/stamp-sw.ts`、`apps/web/package.json`、`apps/web/test/about-page.test.tsx`、`docs/deploy.md` |
+| 1943 | 任务 154 站点外壳的场景页名单改读 `site-countries.ts` 的 `nonUkCountries`，测试核对各国模块的 `scenarioLinks` 与之一致 | `apps/web/components/site-shell.tsx`、`apps/web/test/game-drafts.test.ts` |

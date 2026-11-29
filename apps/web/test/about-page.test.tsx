@@ -3,6 +3,10 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test, vi } from 'vitest';
 import AboutPage, { metadata } from '../app/uk/about/page';
 import { GET as offlinePages } from '../app/offline-pages.json/route';
+import {
+  CACHE_VERSION_PLACEHOLDER,
+  stampServiceWorker,
+} from '../scripts/stamp-sw';
 import Home from '../app/uk/page';
 import PolicyPage from '../app/uk/policy/page';
 import { ResultView } from './uk-result-views';
@@ -138,14 +142,22 @@ test.each(['zh-CN', 'en'] as const)(
   },
 );
 
-test('the service worker precaches about and uses the new cache version', async () => {
+test('the service worker precaches about and names its cache after the build', async () => {
   const source = readFileSync(
     new URL('../public/sw.js', import.meta.url),
     'utf8',
   );
   expect(await offlinePages().json()).toContain('/uk/about');
   expect(source).toContain("fetch(at('/offline-pages.json')");
-  expect(source).toContain('2026-11-29-reform1');
+  expect(source).toContain(
+    `const CACHE_NAME = \`\${CACHE_PREFIX}${CACHE_VERSION_PLACEHOLDER}\`;`,
+  );
+  expect(stampServiceWorker(source, 'abc1234def5678')).toContain(
+    'const CACHE_NAME = `${CACHE_PREFIX}abc1234`;',
+  );
+  const local = stampServiceWorker(source);
+  expect(local).toContain('const CACHE_NAME = `${CACHE_PREFIX}dev`;');
+  expect(local).not.toContain(CACHE_VERSION_PLACEHOLDER);
 });
 
 test('the privacy note says which copy of the site counts visits', () => {

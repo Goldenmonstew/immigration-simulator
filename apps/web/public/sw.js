@@ -1,7 +1,9 @@
 /* global self, caches, fetch, URL, Response */
 
 const CACHE_PREFIX = 'uk-immigration-pwa-';
-const CACHE_NAME = `${CACHE_PREFIX}2026-11-29-reform1`;
+// The build replaces the placeholder with the commit (scripts/stamp-sw.ts),
+// so each release opens a new cache and activate drops the older ones.
+const CACHE_NAME = `${CACHE_PREFIX}__CACHE_VERSION__`;
 // The site may live under a base path (GitHub Pages): take it from the scope.
 const BASE = new URL(self.registration.scope).pathname.replace(/\/$/, '');
 const at = (path) => `${BASE}${path}`;

@@ -69,6 +69,8 @@ Cloudflare Pages 的 [Serving Pages：Route matching](https://developers.cloudfl
 
 尾斜杠随文件布局区分：`uk/simulate.html` 的规范 URL 是 `/uk/simulate`；目录形式 `uk/simulate/index.html` 的规范 URL 则是 `/uk/simulate/`（文档中的例子为 `/about/index.html` → `/about/`）。按这一规则推得，本项目使用不带尾斜杠的路径，`/uk/simulate/` 会归一到 `/uk/simulate`；首次真实部署时需用浏览器实际响应确认上述重定向。
 
+离线缓存名不用手工改：`apps/web/public/sw.js` 里的 `CACHE_NAME` 以占位符 `__CACHE_VERSION__` 结尾，`apps/web` 的 `build` 在 `next build` 之后运行 `scripts/stamp-sw.ts`，把 `out/sw.js` 里的占位符换成 `BUILD_SHA` 的前 7 位（本地没有 `BUILD_SHA` 时为 `dev`）。每次发布缓存名都会变，新的 service worker 激活时删除其他以 `uk-immigration-pwa-` 开头的旧缓存。
+
 `_next/static` 无需新增 `apps/web/public/_headers`：采用 Pages 默认 CDN 缓存与浏览器 ETag 重验证即可，本次没有额外的长期浏览器缓存需求。依据：[Serving Pages：Caching and performance](https://developers.cloudflare.com/pages/configuration/serving-pages/#caching-and-performance)（官方建议通常保留默认缓存，避免自定义域名上的缓存规则导致旧资源残留）。
 
 ## 5. 绑定已有 Cloudflare 域名
