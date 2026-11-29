@@ -627,8 +627,17 @@ test('the Ireland policy page lists pathways, conditions and only Irish sources'
   const { policy } = ie;
   expect(policy.pathways).toHaveLength(16);
   const rules = policy.rules['ie.current-law-2026-11'].map((rule) => rule.id);
-  for (const id of IRELAND_CONDITION_IDS) expect(rules).toContain(`IE-${id}`);
+  const draftRules = policy.rules['ie.general-scheme-2026-09'].map(
+    (rule) => rule.id,
+  );
+  // Conditions the draft bill adds are listed only under its rule set.
+  for (const id of IRELAND_CONDITION_IDS)
+    if (id.startsWith('DRAFT-')) {
+      expect(draftRules).toContain(`IE-${id}`);
+      expect(rules).not.toContain(`IE-${id}`);
+    } else expect(rules).toContain(`IE-${id}`);
   expect(rules).toContain('IE-NAT-ABSENCES');
+  expect(draftRules).toContain('IE-NAT-ABSENCES');
   const html = render(<IrelandPolicyPage />);
   expect(html).toContain(t('ie.policy.pageTitle'));
   expect(html).toContain('data-source="SRC-091"');
@@ -2398,6 +2407,207 @@ test('review146-4: a hidden IRP registration date does not block the step', () =
   expect(ie.validateStep(naturalisation)[id]).toBeUndefined();
 });
 
+// Task 151: the draft bill column (General Scheme 2026, SRC-098).
+const draftColumn = (draft: IrelandDraft, locale: 'zh-CN' | 'en' = 'zh-CN') =>
+  ie.run(draft, locale).columns[1];
+const draftCheck = (route: { checks: { id: string; status: string }[] }, id: string) =>
+  route.checks.find((check) => check.id === id)?.status;
+const citizenshipField = (name: string) =>
+  (topFields.citizenship as { fields: IrelandFields }).fields[name];
+
+test('task 151: the result has a current law column and a draft bill column, each worked out on its own', () => {
+  const spouse: IrelandDraft = {
+    ...naturalisationDraft,
+    pathways: ['IE-NATURALISATION', 'IE-SPOUSE', 'IE-STAMP5'],
+    marriedOn: '2023-11-23',
+  };
+  const result = ie.run(spouse, 'zh-CN');
+  expect(result.columns.map(({ id }) => id)).toEqual([
+    'ie.current-law-2026-11',
+    'ie.general-scheme-2026-09',
+  ]);
+  const [law, bill] = result.columns;
+  expect(law.pathways.map(({ id }) => id)).toEqual([
+    'IE-NATURALISATION',
+    'IE-SPOUSE',
+    'IE-STAMP5',
+  ]);
+  expect(bill.pathways.map(({ id, status }) => `${id} ${status}`)).toEqual([
+    'IE-NATURALISATION UNKNOWN',
+    'IE-SPOUSE UNKNOWN',
+    'IE-DRAFT-NOT-COVERED NOT_APPLICABLE',
+  ]);
+  // Current law: met today. Draft: residence met today too (stamp from
+  // 2016), but the income, language and civics standards are not set.
+  expect(law.pathways[0]).toMatchObject({ status: 'MET', earliestDate: day });
+  expect(bill.pathways[0]).toMatchObject({ timeStatus: 'MET', timeEarliestDate: day });
+  expect(draftCheck(law.pathways[1], 'IE-SPOUSE-MARRIAGE')).toBe('MET');
+  expect(draftCheck(bill.pathways[1], 'IE-SPOUSE-MARRIAGE')).toBe('NOT_MET');
+  // Five years of marriage from 2023-11-23.
+  expect(bill.pathways[1]).toMatchObject({
+    timeStatus: 'FUTURE',
+    timeEarliestDate: '2028-11-23',
+  });
+  const html = render(<ResultView country={ie} result={result} draft={spouse} />);
+  expect(html).toContain(bill.title);
+  expect(html).toContain(t('policy.ANNOUNCED_NOT_IN_FORCE'));
+  expect(html).toContain(t('policy.CURRENT_LAW'));
+  expect(html).toContain(t('ie.result.draftBillNotice'));
+  expect(html).toContain(t('ie.policy.rule.draftAbsences'));
+  expect(html).toContain('id="ie.general-scheme-2026-09-heading"');
+  const en = render(
+    <ResultView country={ie} result={ie.run(spouse, 'en')} draft={spouse} />,
+    'en',
+  );
+  expect(en).toContain('Draft bill (General Scheme 2026, not law)');
+  expect(en).toContain(t('ie.result.draftBillNotice', 'en'));
+});
+
+test('task 151: the current law column is the same as assessing each pathway alone', () => {
+  for (const draft of [naturalisationDraft, workDraft, ...samples]) {
+    const columns = ie.run(draft, 'en').columns;
+    const alone = draft.pathways.flatMap(
+      (id) =>
+        evaluateIrelandFull({ ...irelandRequest(draft, id), locale: 'en' })
+          .columns[0].pathways,
+    );
+    // presentIrelandResult adds titles and notes; compare the conclusions.
+    const conclusions = (pathways: typeof alone) =>
+      pathways.map(({ id, status, earliestDate, checks }) => ({
+        id,
+        status,
+        earliestDate,
+        checks: checks.map((check) => `${check.id} ${check.status}`),
+      }));
+    const order = IRELAND_PATHWAYS.filter((id) => draft.pathways.includes(id));
+    expect(conclusions(columns[0].pathways)).toEqual(
+      conclusions(order.map((id) => alone.find((route) => route.id === id)!)),
+    );
+    expect(columns[1].id).toBe('ie.general-scheme-2026-09');
+  }
+}, slow);
+
+test('task 151: the draft bill questions are asked only on the pathways that read them', () => {
+  const offence = citizenshipField('draftScheduleOffence');
+  const welfare = citizenshipField('draftWelfare');
+  const debt = citizenshipField('draftStateDebt');
+  for (const field of [offence, welfare, debt])
+    expect(shownField(field, { pathways: ['IE-NATURALISATION'] })).toBe(true);
+  expect(shownField(offence, { pathways: ['IE-SPOUSE'] })).toBe(true);
+  // No self-sufficiency condition for spouses (Head 6).
+  expect(shownField(welfare, { pathways: ['IE-SPOUSE'] })).toBe(false);
+  expect(shownField(debt, { pathways: ['IE-SPOUSE'] })).toBe(false);
+  for (const field of [offence, welfare, debt])
+    expect(shownField(field, { pathways: ['IE-PROTECTION'] })).toBe(false);
+  const answers = {
+    draftScheduleOffence: false,
+    draftWelfare: 'within-limit',
+    draftStateDebt: true,
+  } as const;
+  const draft: IrelandDraft = {
+    ...naturalisationDraft,
+    citizenship: { ...naturalisationDraft.citizenship, ...answers },
+  };
+  // Shared only while they are assessed.
+  expect(decodeDraft(ie, encodeDraft(ie, draft))).toEqual(draft);
+  const spouseOnly = activeIrelandAnswers({ ...draft, pathways: ['IE-SPOUSE'] });
+  expect(spouseOnly.citizenship?.draftScheduleOffence).toBe(false);
+  expect(spouseOnly.citizenship?.draftWelfare).toBeUndefined();
+  expect(spouseOnly.citizenship?.draftStateDebt).toBeUndefined();
+  const other = activeIrelandAnswers({ ...draft, pathways: ['IE-STAMP5'] });
+  expect(other.citizenship).toBeUndefined();
+  // They reach the draft column only.
+  const bill = draftColumn(draft).pathways[0];
+  expect(draftCheck(bill, 'IE-DRAFT-OFFENCES')).toBe('MET');
+  expect(draftCheck(bill, 'IE-DRAFT-WELFARE')).toBe('UNKNOWN');
+  expect(draftCheck(bill, 'IE-DRAFT-DEBTS')).toBe('NOT_MET');
+  expect(bill.status).toBe('NOT_MET');
+  expect(ie.run(draft, 'zh-CN').columns[0]).toEqual(
+    ie.run(naturalisationDraft, 'zh-CN').columns[0],
+  );
+  // A value outside the options is rejected like any other answer.
+  const bad = {
+    ...draft,
+    citizenship: { ...draft.citizenship, draftWelfare: 'sometimes' },
+  } as never as IrelandDraft;
+  expect(decodeDraft(ie, encodeDraft(ie, bad))).toBeUndefined();
+});
+
+test('task 151: an old link without the new answers keeps its current law result and leaves them to be confirmed', () => {
+  const page = readPageResult(ie, 'zh-CN', encodeDraft(ie, naturalisationDraft));
+  expect(page.result!.columns[0]).toEqual(
+    ie.run(naturalisationDraft, 'zh-CN').columns[0],
+  );
+  expect(page.result!.columns[0].pathways[0]).toMatchObject({
+    status: 'MET',
+    earliestDate: day,
+  });
+  const bill = page.result!.columns[1].pathways[0];
+  for (const id of ['IE-DRAFT-OFFENCES', 'IE-DRAFT-WELFARE', 'IE-DRAFT-DEBTS'])
+    expect(draftCheck(bill, id)).toBe('UNKNOWN');
+  expect(bill.pendingDetails).toEqual(
+    expect.arrayContaining(['PD-490', 'PD-493', 'PD-494', 'PD-495']),
+  );
+});
+
+test('task 151: hidden answers stay out of the draft column too', () => {
+  const differences: string[] = [];
+  for (const [seed, draft] of samples.entries()) {
+    const together = ie.run(draft, 'en').columns[1].pathways;
+    for (const id of ['IE-NATURALISATION', 'IE-SPOUSE'] as const) {
+      const alone = ie.run({ ...draft, pathways: [id] }, 'en').columns[1]
+        .pathways[0];
+      if (
+        JSON.stringify(alone) !==
+        JSON.stringify(together.find((route) => route.id === id))
+      )
+        differences.push(`depends on other pathways: seed ${seed} ${id}`);
+    }
+  }
+  expect(differences).toEqual([]);
+}, slow);
+
+test('task 151: the comparison updates both columns', () => {
+  const draft: IrelandDraft = {
+    ...naturalisationDraft,
+    pathways: ['IE-SPOUSE'],
+    marriedOn: '2023-11-23',
+  };
+  const knobs = ie.whatif.initial(draft);
+  const later = ie.whatif.apply(draft, { ...knobs, simulationDate: '2028-11-23' });
+  const before = ie.run(draft, 'zh-CN');
+  const after = ie.run(later, 'zh-CN');
+  expect(after.columns.map(({ id }) => id)).toEqual(
+    before.columns.map(({ id }) => id),
+  );
+  const marriage = (result: typeof before, column: number) =>
+    draftCheck(result.columns[column].pathways[0], 'IE-SPOUSE-MARRIAGE');
+  expect(marriage(before, 0)).toBe('MET');
+  expect(marriage(before, 1)).toBe('NOT_MET');
+  expect(marriage(after, 1)).toBe('MET');
+  expect(after.columns[1].pathways[0].timeStatus).toBe('MET');
+});
+
+test('task 151: the policy page shows the draft rule set, its sources and the change', () => {
+  const { policy } = ie;
+  expect(policy.displayedRuleSets.map(({ id, kind, status }) => `${id} ${kind} ${status}`)).toEqual([
+    'ie.current-law-2026-11 LAW CURRENT_LAW',
+    'ie.general-scheme-2026-09 ANNOUNCED ANNOUNCED_NOT_IN_FORCE',
+  ]);
+  expect(policy.ruleSets[1]).not.toHaveProperty('effectiveFrom');
+  expect(policy.parameters['ie.general-scheme-2026-09'].values.continuousYears.value).toBe(2);
+  expect(policy.changelog.map(({ title }) => title)).toContain(
+    t('ie.policy.change.generalScheme'),
+  );
+  expect(policy.sourceUrls['SRC-098']).toBeDefined();
+  for (const locale of ['zh-CN', 'en'] as const) {
+    const html = render(<IrelandPolicyPage />, locale);
+    expect(html).toContain(t('ie.policy.draftTitle', locale));
+    expect(html).toContain(t('ie.policy.change.generalScheme', locale));
+    expect(html).toContain('data-source="SRC-098"');
+  }
+});
+
 storedReadbackCases(ie, () => structuredClone(naturalisationDraft), {
   // recheck 89: a blank string is not an explicit no
   'the declaration answer is a blank string': (draft) => {
@@ -2405,5 +2615,8 @@ storedReadbackCases(ie, () => structuredClone(naturalisationDraft), {
   },
   'a pathway is unknown': (draft) => {
     draft.pathways = ['IE-X'];
+  },
+  'a draft bill answer is outside its options': (draft) => {
+    (draft.citizenship as Record<string, unknown>).draftWelfare = 'sometimes';
   },
 });

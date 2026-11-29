@@ -96,7 +96,7 @@ const messages = {
     'Spouse or civil partner of an Irish citizen',
   ],
   'ie.form.section.natDraftBill': [
-    '只用于"修法草案"一栏的问题',
+    '只用于「修法草案」一栏的问题',
     'Questions for the draft bill column only',
   ],
   'ie.form.section.natMinor': ['未成年人申请', 'Applications for minors'],
@@ -223,15 +223,15 @@ const messages = {
     `Aged ${adult} to ${dependentStudentMax} when you apply; came to Ireland legally with your family before turning 18; at secondary school here, or went straight on to third-level education here; and dependent on your parents for accommodation and living costs. Answer yes only if all four apply. If yes, student Stamp 2 or 2A time and periods recorded as "covered by a parent’s permission" may be accepted at the Minister’s discretion, and the result shows them as to be confirmed.`,
   ],
   'ie.hint.draftScheduleOffence': [
-    '附表 1 列出 1956 年国籍法 s29A、Immigration Act 1999 与 2004、International Protection Act 2015 与 2026、自由流动条例与 Withdrawal Agreement 条例中的指定罪行，清单见政策页。草案写的是"犯过"，不以定罪为限。只用于结果页的"修法草案"一栏，不影响现行法律一栏；不清楚可留空。',
-    'Schedule 1 lists offences under s29A of the 1956 Act, the Immigration Acts 1999 and 2004, the International Protection Acts 2015 and 2026, and the free movement and Withdrawal Agreement regulations; the policy page has the list. The draft says "committed", not only convicted. Used only by the draft bill column on the result page, not the current law column. Leave blank if unsure.',
+    '附表 1 列出 1956 年国籍法 s29A、Immigration Act 1999 与 2004、International Protection Act 2015 与 2026、自由流动条例与 Withdrawal Agreement 条例中的指定罪行，清单见政策页。草案写的是「犯过」，不以定罪为限。只用于结果页的「修法草案」一栏，不影响现行法律一栏；不清楚可留空。',
+    'Schedule 1 lists offences under s29A of the 1956 Act, the Immigration Acts 1999 and 2004, the International Protection Acts 2015 and 2026, and the free movement and Withdrawal Agreement regulations; the policy page has the list. The draft says “committed”, not only convicted. Used only by the draft bill column on the result page, not the current law column. Leave blank if unsure.',
   ],
   'ie.hint.draftWelfare': [
-    `包括社会福利、社会住房支持、无家可归者住宿、司法部提供或协助的住宿以及慈善住房支持。草案只把部长日后列入清单的项目算作不符合，清单尚未公布；${welfareWindowYears} 年内合计不超过 ${discretionMonths} 个月的，部长可以酌情批准。只用于一般入籍的"修法草案"一栏。`,
+    `包括社会福利、社会住房支持、无家可归者住宿、司法部提供或协助的住宿以及慈善住房支持。草案只把部长日后列入清单的项目算作不符合，清单尚未公布；${welfareWindowYears} 年内合计不超过 ${discretionMonths} 个月的，部长可以酌情批准。只用于一般入籍的「修法草案」一栏。`,
     `Includes welfare payments, social housing support, accommodation for homeless people, accommodation provided or assisted by the Department of Justice and charitable housing support. Under the draft only what the Minister later prescribes counts against you, and the list is not published yet; the Minister may still grant where it totals no more than ${discretionMonths} months in the ${welfareWindowYears} years. Used only by the draft bill column for ordinary naturalisation.`,
   ],
   'ie.hint.draftStateDebt': [
-    '包括须退还的社会福利多付款。只用于一般入籍的"修法草案"一栏。',
+    '包括须退还的社会福利多付款。只用于一般入籍的「修法草案」一栏。',
     'Includes social welfare overpayments to be repaid. Used only by the draft bill column for ordinary naturalisation.',
   ],
   'ie.hint.residence': [

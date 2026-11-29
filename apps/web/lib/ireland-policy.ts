@@ -9,6 +9,7 @@ import {
 import {
   ireland2026_11,
   irelandFull2026_11,
+  irelandGeneralScheme2026,
   type SourceRef,
 } from '@uk-immigration/policy-data';
 import { t, type TranslationKey } from '../i18n';
@@ -20,8 +21,10 @@ import {
 } from './policy';
 
 const ruleSetId: RuleSetId = 'ie.current-law-2026-11';
+const draftRuleSetId: RuleSetId = 'ie.general-scheme-2026-09';
 const time = ireland2026_11.values;
 const full = irelandFull2026_11;
+const scheme = irelandGeneralScheme2026.values;
 
 function title(key: TranslationKey) {
   return { 'zh-CN': t(key), en: t(key, 'en') };
@@ -37,6 +40,21 @@ const set: PolicyRuleSet = {
     { srcId: 'SRC-383', locator: 'Immigration Act 2004 ss4–5, 9, 19' },
     { srcId: 'SRC-390', locator: 'S.I. 548/2015' },
     { srcId: 'SRC-392', locator: 'S.I. 728/2020' },
+  ],
+};
+
+// A draft at pre-legislative scrutiny: announced, not law, no commencement
+// date (SRC-098 Head 2(2); PD-490).
+const draftSet: PolicyRuleSet = {
+  id: draftRuleSetId,
+  title: title('ie.policy.draftTitle'),
+  kind: 'ANNOUNCED',
+  status: 'ANNOUNCED_NOT_IN_FORCE',
+  sources: [
+    {
+      srcId: 'SRC-098',
+      locator: 'General Scheme Heads 2, 5–9 and Schedule 1 (p4–p22)',
+    },
   ],
 };
 
@@ -192,26 +210,95 @@ const timeRules: [string, TranslationKey, readonly SourceRef[], string[]][] = [
 export const irelandTimeRuleTitles: Record<string, TranslationKey> =
   Object.fromEntries(timeRules.map(([id, key]) => [`IE-${id}`, key]));
 
-export const irelandRules: RuleMeta[] = [
-  ...timeRules.map(([id, key, sources, pendingDetails]) => ({
+// The draft bill's time checks: its periods, s15C unchanged (PD-491) and
+// the s16A exclusions it adds (Head 9, PD-496).
+const draftTimeRules: typeof timeRules = [
+  [
+    'NAT-CONTINUOUS',
+    'ie.policy.rule.natContinuous',
+    [
+      ...scheme.continuousYears.sources,
+      { srcId: 'SRC-091', locator: 's16A(1) (p26)' },
+      {
+        srcId: 'SRC-098',
+        locator: 'General Scheme Head 9 subhead 1(b): new s16A(1)(e)–(k) (p18–p19)',
+      },
+    ],
+    ['PD-114', 'PD-321', 'PD-490', 'PD-496'],
+  ],
+  [
+    'NAT-ABSENCES',
+    'ie.policy.rule.draftAbsences',
+    [
+      ...scheme.continuousYears.sources,
+      ...time.absenceDays.sources,
+      ...time.exceptionalDays.sources,
+    ],
+    ['PD-491'],
+  ],
+  [
+    'NAT-PRIOR',
+    'ie.policy.rule.natPrior',
+    [...scheme.priorWindowYears.sources, ...scheme.priorResidenceDays.sources],
+    ['PD-112', 'PD-113', 'PD-114', 'PD-492'],
+  ],
+  [
+    'SPOUSE-MARRIAGE',
+    'ie.policy.rule.spouseMarriage',
+    scheme.marriageYears.sources,
+    [],
+  ],
+];
+/** Draft bill column titles that differ from the current law's. */
+export const irelandDraftTimeRuleTitles: Record<string, TranslationKey> = {
+  'IE-NAT-ABSENCES': 'ie.policy.rule.draftAbsences',
+};
+const draftPending: Record<string, string[]> = {
+  'DRAFT-INCOME': ['PD-493'],
+  'DRAFT-WELFARE': ['PD-493'],
+  'DRAFT-DEBTS': ['PD-493'],
+  'DRAFT-OFFENCES': ['PD-495'],
+  'DRAFT-LANGUAGE': ['PD-494'],
+  'DRAFT-CIVICS': ['PD-494'],
+  'DRAFT-COMMENCEMENT': ['PD-490'],
+};
+const isDraftCondition = (id: string) => id.startsWith('DRAFT-');
+
+function conditionRule(id: (typeof IRELAND_CONDITION_IDS)[number], set: RuleSetId) {
+  const condition = irelandCondition(id);
+  return {
+    id: condition.id,
+    ruleSetId: set,
+    title: condition.zh,
+    titleEn: condition.en,
+    sources: condition.sources,
+    pendingDetails: set === ruleSetId ? pending(id) : draftPending[id],
+  };
+}
+
+const timeRule =
+  (set: RuleSetId) =>
+  ([id, key, sources, pendingDetails]: (typeof timeRules)[number]) => ({
     id: `IE-${id}`,
-    ruleSetId,
+    ruleSetId: set,
     title: t(key),
     titleEn: t(key, 'en'),
     sources: [...sources],
     pendingDetails,
-  })),
-  ...IRELAND_CONDITION_IDS.map((id) => {
-    const condition = irelandCondition(id);
-    return {
-      id: condition.id,
-      ruleSetId,
-      title: condition.zh,
-      titleEn: condition.en,
-      sources: condition.sources,
-      pendingDetails: pending(id),
-    };
-  }),
+  });
+
+export const irelandDraftRules: RuleMeta[] = [
+  ...draftTimeRules.map(timeRule(draftRuleSetId)),
+  ...IRELAND_CONDITION_IDS.filter(isDraftCondition).map((id) =>
+    conditionRule(id, draftRuleSetId),
+  ),
+];
+
+export const irelandRules: RuleMeta[] = [
+  ...timeRules.map(timeRule(ruleSetId)),
+  ...IRELAND_CONDITION_IDS.filter((id) => !isDraftCondition(id)).map((id) =>
+    conditionRule(id, ruleSetId),
+  ),
 ];
 
 // Nested parameter groups are listed by their dotted path.
@@ -270,7 +357,12 @@ function displayParameter(
 
 function change(
   date: string,
-  key: 'family2026' | 'family2025' | 'registrationFee' | 'minor',
+  key:
+    | 'family2026'
+    | 'family2025'
+    | 'registrationFee'
+    | 'minor'
+    | 'generalScheme',
   sources: readonly SourceRef[],
 ) {
   return {
@@ -284,8 +376,8 @@ function change(
 }
 
 export const irelandPolicy = withPolicySources({
-  ruleSets: [set],
-  displayedRuleSets: [set],
+  ruleSets: [set, draftSet],
+  displayedRuleSets: [set, draftSet],
   pathways: Object.entries(IRELAND_FULL_PATHWAY_TITLES).map(
     ([id, [zh, en]]) => ({ id, title: { 'zh-CN': zh, en } }),
   ),
@@ -295,8 +387,13 @@ export const irelandPolicy = withPolicySources({
       ruleSetId,
       values: parameters,
     },
+    [draftRuleSetId]: {
+      asOf: irelandGeneralScheme2026.asOf,
+      ruleSetId: draftRuleSetId,
+      values: scheme,
+    },
   },
-  rules: { [ruleSetId]: irelandRules },
+  rules: { [ruleSetId]: irelandRules, [draftRuleSetId]: irelandDraftRules },
   displayParameter,
   changelog: [
     change(full.family.versions.value.currentFrom, 'family2026', [
@@ -317,5 +414,9 @@ export const irelandPolicy = withPolicySources({
       'minor',
       full.naturalisation.minor.sources,
     ),
+    change(scheme.publishedOn.value, 'generalScheme', [
+      ...scheme.publishedOn.sources,
+      ...time.draftBill.sources,
+    ]),
   ],
 });
