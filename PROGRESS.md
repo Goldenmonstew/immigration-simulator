@@ -1462,3 +1462,4 @@
 | 1636 | 任务 140 报告追加审核修正（review140-3）一节（含边界表），初版实现描述标注已被替代 | `docs/tasks/reports/140-de-reform.md` |
 | 1637 | 任务 140 审核建议（review140-4）：离境当天输出 UNKNOWN 时，完整结果的 DE-C28 带出"离境之前递交"的条件日期与中断后的预测日期 | `packages/engine/src/germany-full.ts`、`packages/engine/test/germany-full.test.ts` |
 | 1638 | 任务 140 报告收尾（review140-4）：初版描述标注已被替代，追加第四轮一节 | `docs/tasks/reports/140-de-reform.md` |
+| 1809 | 任务 149 审核修正（review149-3）：新增按日期求值的 `nzLocationOn`（行程内为境外，出入境当天与行程外为境内，"目前是否在新西兰"只代表原模拟日，答境外而无行程覆盖时此后位置未知，行程优先于答案）；澳大利亚路径的居留资格、在境天数与预测都用它；对比页改日期时按它重写位置答案；两种起点 × 四个日期的表驱动回归 | `packages/engine/src/new-zealand-resident.ts`、`packages/engine/src/index.ts`、`apps/web/lib/new-zealand-whatif.ts`、`apps/web/test/new-zealand.test.tsx`、`docs/pending-details.md` |

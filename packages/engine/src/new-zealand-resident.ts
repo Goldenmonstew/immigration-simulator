@@ -212,9 +212,10 @@ function residentRecord(ctx: NzContext, a: NzResidentAnswers) {
     (trip) => trip.departed <= ctx.date && ctx.date <= trip.returned,
   );
   // A completed-trip list alone cannot tell us whether the person has left again.
+  const answeredInNz =
+    not(ctx.answers.residenceFiling?.filingFromOverseas) ?? t.currentlyInNz;
   const onshore =
-    not(ctx.answers.residenceFiling?.filingFromOverseas) ??
-    t.currentlyInNz ??
+    answeredInNz ??
     (tripOnDate
       ? tripOnDate.departed === ctx.date || tripOnDate.returned === ctx.date
       : req.firstArrival && req.firstArrival >= ctx.date
@@ -355,6 +356,7 @@ function residentRecord(ctx: NzContext, a: NzResidentAnswers) {
     expired,
     entered,
     onshore,
+    answeredInNz,
     portions,
     residentDays,
     standardTimeline,
@@ -1332,10 +1334,37 @@ function citizenshipCharacter(ctx: NzContext, c: CitizenshipEvidence) {
   };
 }
 
+// Where the applicant is on a day: abroad inside a listed trip, in New
+// Zealand on a departure or return day and outside every trip. The answer
+// "in New Zealand now" speaks only for the day it was given; an answer
+// "abroad" (or none) that no listed trip covers leaves that day and later
+// ones unknown, and the days since the last listed return before it.
+// Listed trips decide over the answer.
+export function nzLocationOn(
+  trips: readonly { departed: string; returned: string }[],
+  answeredOn: string,
+  answeredInNz: boolean | undefined,
+  on: string,
+): boolean | undefined {
+  if (trips.some((t) => t.departed < on && on < t.returned)) return false;
+  if (trips.some((t) => t.departed === on || t.returned === on)) return true;
+  const covered = trips.some(
+    (t) => t.departed <= answeredOn && answeredOn <= t.returned,
+  );
+  if (answeredInNz === true || covered) return true;
+  if (on >= answeredOn) return undefined;
+  const lastReturn = trips
+    .map((t) => t.returned)
+    .filter((d) => d < answeredOn)
+    .sort()
+    .at(-1);
+  return lastReturn !== undefined && on <= lastReturn ? true : undefined;
+}
+
 // Every day present from the first resident visa on arrival counts: each
 // arrival brings a new one (R5.30.1) and departures end it (SRC-575), so no
 // travel conditions lapse. Days after the simulation date assume no trips
-// beyond those listed. Undefined while the current absence has no known start.
+// beyond those listed. A count over an unknown day is unknown.
 function australianPresence(
   ctx: NzContext,
   r: ResidentRecord,
@@ -1343,25 +1372,29 @@ function australianPresence(
   entitledOn: (on: string) => boolean | undefined,
 ) {
   const { trips } = ctx.time;
-  const known =
-    r.onshore === true ||
-    trips?.some((t) => t.departed <= ctx.date && ctx.date <= t.returned);
-  if (!trips || !start || !known) return undefined;
+  if (!trips || !start) return undefined;
   const window = time.citizenshipWindowYears.value;
   const range = new Days(
     addDays(addYears(ctx.date, -window), -1),
     addYears(ctx.date, HORIZON_YEARS),
   );
-  const sums = range.sums((i) => {
-    const d = range.date(i);
-    return d >= start && !trips.some((t) => t.departed < d && d < t.returned);
-  });
+  const where = (i: number) =>
+    nzLocationOn(trips, ctx.date, r.answeredInNz, range.date(i));
+  const present = range.sums(
+    (i) => range.date(i) >= start && where(i) === true,
+  );
+  const unknown = range.sums(
+    (i) => range.date(i) >= start && where(i) === undefined,
+  );
   const count = (from: string, until: string) =>
-    range.total(sums, from, addDays(until, -1));
+    range.total(unknown, from, addDays(until, -1)) > 0
+      ? undefined
+      : range.total(present, from, addDays(until, -1));
   const met = (on: string) => {
     const years = Array.from({ length: window }, (_, i) =>
       count(addYears(on, -i - 1), addYears(on, -i)),
     );
+    if (!years.every((n) => n !== undefined)) return undefined;
     return (
       years.every((n) => n >= time.citizenshipYearDays.value) &&
       years.reduce((sum, n) => sum + n, 0) >= time.citizenshipTotalDays.value
@@ -1373,7 +1406,7 @@ function australianPresence(
     !earliest && on <= addYears(ctx.date, HORIZON_YEARS);
     on = addDays(on, 1)
   )
-    if (met(on) && entitledOn(on) === true) earliest = on;
+    if (met(on) === true && entitledOn(on) === true) earliest = on;
   return { count, met: met(ctx.date), earliest };
 }
 
@@ -1399,14 +1432,10 @@ function australianEntitlementAt(
   const first = c.firstAustralianResidentVisaOn;
   if (!first) return undefined;
   if (first > on) return false;
-  const trips = ctx.time.trips ?? [];
-  if (trips.some((t) => t.departed < on && on < t.returned)) return undefined;
-  if (on === ctx.date) return r.onshore === true ? true : undefined;
-  // Abroad now with no return date: later days are open too.
-  const openTrip =
-    r.onshore === false &&
-    !trips.some((t) => t.departed <= ctx.date && ctx.date <= t.returned);
-  return on > ctx.date && openTrip ? undefined : true;
+  // Abroad, or not known to be in New Zealand: open (PD-470).
+  return nzLocationOn(ctx.time.trips ?? [], ctx.date, r.answeredInNz, on)
+    ? true
+    : undefined;
 }
 
 function citizenshipPath(

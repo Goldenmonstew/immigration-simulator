@@ -850,6 +850,125 @@ test('an Australian basis counts every day present since the first resident visa
   expect(t('nz.f.residentGranted' as TranslationKey)).not.toContain('首次');
 });
 
+// Where the applicant is on a comparison date (review149-3). Inside a listed
+// trip they are abroad; on a departure or return day and on days outside
+// every trip they are in New Zealand; the answer "in New Zealand now" only
+// speaks for the original date, and an answer "abroad" that no listed trip
+// explains leaves later days unknown. Listed trips decide over the answer.
+// Assessed on 2026-11-23; first resident visa on arrival 2019-01-01.
+const comparisonStarts = {
+  // In New Zealand on 2026-11-23, abroad from 2026-12-10 to 2027-01-05.
+  'in-nz': {
+    inNz: true,
+    trip: { departed: '2026-12-10', returned: '2027-01-05' },
+  },
+  // Abroad on 2026-11-23, from 2026-11-10 until a planned 2026-12-01 return.
+  abroad: {
+    inNz: false,
+    trip: { departed: '2026-11-10', returned: '2026-12-01' },
+  },
+  // Abroad on 2026-11-23 with no listed trip covering it.
+  'abroad-unlisted': { inNz: false, trip: undefined },
+} as const;
+test.each([
+  // start, comparison date, identity, entitlement, presence, pathway
+  ['in-nz', '2026-11-30', 'australian-permanent-resident', 'MET', 'MET', 'MET'],
+  [
+    'in-nz',
+    '2026-12-20',
+    'australian-permanent-resident',
+    'UNKNOWN',
+    'MET',
+    'UNKNOWN',
+  ],
+  ['in-nz', '2027-01-05', 'australian-permanent-resident', 'MET', 'MET', 'MET'],
+  ['in-nz', '2027-01-06', 'australian-permanent-resident', 'MET', 'MET', 'MET'],
+  [
+    'abroad',
+    '2026-11-05',
+    'australian-permanent-resident',
+    'MET',
+    'MET',
+    'MET',
+  ],
+  [
+    'abroad',
+    '2026-11-25',
+    'australian-permanent-resident',
+    'UNKNOWN',
+    'MET',
+    'UNKNOWN',
+  ],
+  [
+    'abroad',
+    '2026-12-01',
+    'australian-permanent-resident',
+    'MET',
+    'MET',
+    'MET',
+  ],
+  [
+    'abroad',
+    '2026-12-02',
+    'australian-permanent-resident',
+    'MET',
+    'MET',
+    'MET',
+  ],
+  [
+    'abroad-unlisted',
+    '2026-11-30',
+    'australian-permanent-resident',
+    'UNKNOWN',
+    'UNKNOWN',
+    'UNKNOWN',
+  ],
+  ['in-nz', '2026-12-20', 'australian-citizen', 'MET', 'MET', 'MET'],
+  ['abroad', '2026-11-25', 'australian-citizen', 'MET', 'MET', 'MET'],
+  ['abroad', '2026-12-02', 'australian-citizen', 'MET', 'MET', 'MET'],
+  [
+    'abroad-unlisted',
+    '2026-11-30',
+    'australian-citizen',
+    'MET',
+    'UNKNOWN',
+    'UNKNOWN',
+  ],
+] as const)(
+  'comparison date from %s: %s as %s gives entitlement %s, presence %s, pathway %s (review149-3)',
+  (start, date, basis, entitlement, presence, status) => {
+    const { inNz, trip } = comparisonStarts[start];
+    const base = australianDraft({
+      australianBasis: basis,
+      firstAustralianResidentVisaOn: '2019-01-01',
+    });
+    const draft: NzDraft = {
+      ...base,
+      answers: {
+        ...base.answers,
+        trips: [...base.answers.trips!, ...(trip ? [trip] : [])],
+        resident: {
+          ...base.answers.resident,
+          travel: { currentlyInNz: inNz },
+        },
+      },
+    };
+    const linked = linkedResultDraft(nz, '#draft=' + encodeDraft(nz, draft))!
+      .draft as NzDraft;
+    const knobs = { ...nz.whatif.initial(linked), date };
+    expect(nz.whatif.validate(linked, knobs)).toEqual({});
+    expect(
+      outcome(nz.whatif.apply(linked, knobs), 'NZ-CITIZENSHIP'),
+    ).toMatchObject({
+      status,
+      checks: {
+        'NZ-P3-1-STATUS': entitlement,
+        'NZ-P3-1-PRESENCE': presence,
+      },
+    });
+  },
+);
+
 test('the comparison page reassesses an Australian permanent resident on a trip planned past the projected date (review149-2)', () => {
   // First resident visa on arrival 2022-10-01, in New Zealand on
   // 2026-11-23, abroad from 2027-05-20 to 2027-06-02. Presence is met from

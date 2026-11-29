@@ -1,4 +1,4 @@
-import type { NzEnglishEvidence } from '@uk-immigration/engine';
+import { nzLocationOn, type NzEnglishEvidence } from '@uk-immigration/engine';
 import { NzWhatIfControls } from '../app/new-zealand/whatif/controls';
 import type { TranslationKey } from '../i18n';
 import {
@@ -161,6 +161,34 @@ export const nzWhatIf: CountryWhatIf<NzDraft, NzWhatIf> = {
             periods: undefined,
             distinctMonthsAndEarningsVerified: undefined,
           };
+    // "In New Zealand now" was answered for the original date. On another
+    // date the listed trips say where the applicant is, as the engine reads
+    // them; where they cannot, the answer is open again.
+    if (knobs.date !== draft.simulationDate) {
+      const filing = answers.common?.residenceFiling;
+      const inNz = nzLocationOn(
+        answers.trips ?? [],
+        draft.simulationDate,
+        filing?.filingFromOverseas === undefined
+          ? answers.resident?.travel?.currentlyInNz
+          : !filing.filingFromOverseas,
+        knobs.date,
+      );
+      answers.resident = {
+        ...answers.resident,
+        travel: { ...answers.resident?.travel, currentlyInNz: inNz },
+      };
+      if (answers.family?.religious?.inNz !== undefined)
+        answers.family.religious = { ...answers.family.religious, inNz };
+      if (filing?.filingFromOverseas !== undefined)
+        answers.common = {
+          ...answers.common,
+          residenceFiling: {
+            ...filing,
+            filingFromOverseas: inNz === undefined ? undefined : !inNz,
+          },
+        };
+    }
     return { ...draft, simulationDate: knobs.date, answers };
   },
   validate(draft, knobs) {
