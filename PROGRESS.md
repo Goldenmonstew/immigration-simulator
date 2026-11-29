@@ -1065,6 +1065,7 @@
 | 1224 | AGENTS.md 记录用户 2026-11-25 决定：Gemini 周额度用完后由未参与实现的 Claude 子 agent 终审、通过即合并，Gemini 恢复后补复查 | `AGENTS.md` |
 | 1225 | 任务 116 报告 | `docs/tasks/reports/116-shared-fixes.md` |
 | 1226 | 任务 116 审核建议跟进（review116-1）：删掉 engine 希腊入籍单测的 10 秒单测超时（低于新的 60 秒默认）；`.theme.theme a.secondary` 同样恢复按钮文字色；报告措辞改准 | `packages/engine/test/greece-settlement.test.ts`、`apps/web/app/uk/game/game.module.css`、`docs/tasks/reports/116-shared-fixes.md` |
+| 1260 | 任务 118 全量审计（可操作性与安全性）：只读审计 main @ 4faac186、仓库设置、五个 workflow、线上与旧地址、本机环境；19 项发现（高 4、中 7、低 8），报告含证据与处理顺序；未改代码与线上配置 | `docs/tasks/reports/118-full-audit.md` |
 | 1032 | 任务 104 审核修正（review104g-1 问题 1）：合入 main（美国人生模拟 #93，缓存版本 `2026-11-28-nzgame`）后，新西兰永居与入籍按实际递交日判断。引擎把模拟日期当作递交日，滚动的在境年份可能季首满足、当天差一天（护士两次探亲 3 个月后，2028-06-01 满足、2028-06-13 最早 06-14），所以移民局与内政部柜台按当天 `state.day.date` 评估（`filingToday`）才提供申请，服务点的"现在可以申请 / 最早 X 可以申请"提示也按当天。递交时在 `beforeAction` 记下游戏字段 `filedOn`（不是问卷答案），评估日 `assessedOn` 取它，结局评估、在境核算与结局链接草稿的模拟日期都是递交当天，不再是季首。 | packages/game/src/packs/nz/{rules,hooks,index}.ts、packages/game/test/nz-pack.test.ts、apps/web/app/new-zealand/game/shell.tsx、apps/web/test/new-zealand-game.test.tsx |
 | 1033 | 任务 104 审核修正（review104g-1 问题 2）：申请费不再开局就记为已缴。两位角色的 `common.requiredFeePaid` 开局为否，递交永居或入籍时在 `beforeAction` 随扣费改为是；柜台按"当天递交并缴费"评估（`filingToday`）决定是否提供申请。季度评估、社区咨询处与结局链接在递交前把 `NZ-FILING-FEE` 显示为未满足，路径结论随之为未满足（与结果页一致）。照西班牙任务 107，进度条在只差递交时缴费时另标：还差时间条件为"时间条件最早 X 满足"（`TIME_ONLY`），时间也满足为"其余条件已满足，递交时缴费"（`READY_TO_FILE`），进度详情写明申请费递交当天缴纳。问卷只有一个缴费答案，所以递交后的结局链接只带所递那条路径（永居结局不再显示入籍费已缴）。 | packages/game/src/packs/nz/{characters,rules,hooks}.ts、packages/game/test/nz-pack.test.ts、apps/web/app/new-zealand/game/shell.tsx、apps/web/i18n/countries/new-zealand-game.ts、apps/web/test/new-zealand-game.test.tsx |
 | 1034 | 任务 104 审核修正（review104g-1 建议"进度条的两个状态"）：共用状态栏只在进度有日期时画进度条。新西兰进度给每种状态一个画条的日期：永居满足（递交后）或"其余条件已满足"时取满足的日期，画满 100%，不再显示"—"；入籍未满足或无法确定时取引擎在境核算的日期，按在境时间填充（开局 11%），结论文字仍是路径结论"未满足条件"，不写日期。 | packages/game/src/packs/nz/rules.ts、packages/game/test/nz-pack.test.ts、apps/web/test/new-zealand-game.test.tsx |
@@ -1380,3 +1381,4 @@
 | 1250 | 任务 109 报告追加审核修正（review109g-2）一节 | `docs/tasks/reports/109-ie-game.md` |
 | 1533 | 任务 115 合入 main 后补爱尔兰游戏季度小结的已过期显示测试（两国共用的 `VisaStatus.expired` 合并核对） | `apps/web/test/ireland-game.test.tsx` |
 | 1534 | 任务 115 报告补合入 main（爱尔兰游戏） | `docs/tasks/reports/115-my-game.md` |
+| 1590 | 任务 118 跟进（Fable）：AGENTS.md 写明仓库所属的 GitHub 账号名不属于禁止写入的个人信息、提交身份用账号名加 noreply 邮箱；Git 一节记下 2026-11-29 公开仓库重建与 PR 重新编号 | `AGENTS.md` |

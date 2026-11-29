@@ -41,6 +41,7 @@ main 受分支保护：所有改动走 PR。CI 的 `check` 与 `e2e` 通过、Co
 - commit 前必须通过 brief 里的验收命令。
 - 审核者不改文件、不提交；审核意见写进它的最终消息，由 Fable 转给实现者处理并附在 PR 说明里。
 - 仓库是公开的，文件、commit、PR 里不要写本机绝对路径、用户名或其他个人信息，临时目录写成 `<scratchpad>`。
+- 2026-11-29 公开仓库重建过：main 从单个根提交重新开始，此前的提交历史、PR 与审核记录在私有归档仓库。`PROGRESS.md` 与任务报告里早于这一天的 PR 编号指归档仓库；新仓库的 PR 从 #1 重新编号。来源快照不在公开仓库里，放在私有快照库（本机克隆到仓库根的 `policy-sources/`，已被忽略）。
 
 ## 验证
 
@@ -59,6 +60,7 @@ main 受分支保护：所有改动走 PR。CI 的 `check` 与 `e2e` 通过、Co
 ## 个人信息与敏感信息（用户明确要求，严格执行）
 
 - 仓库是公开的。文件、commit message、提交的作者与提交者身份、PR 标题正文与评论、报告里不得出现：本机用户名与绝对路径、真实姓名、邮箱（noreply 地址除外）、电话、带个人姓名的域名、内网地址与代理端口、账号 ID、令牌与密钥。需要指代时用 `<repo>`、`<scratchpad>`、"旧自定义域名"这类占位写法。hook 只查文件与 commit message；作者身份、PR 标题正文与评论由提交者和审核者自己核对。
+- 仓库所属的 GitHub 账号名不在上面的禁止之列：它本来就出现在仓库地址与 GitHub Pages 地址里。提交的作者与提交者身份用这个账号名加平台的 noreply 邮箱；不要用真实姓名或个人邮箱。
 - 每个本地仓库运行一次 `sh scripts/install-git-hooks.sh`：它把 `pre-commit`、`pre-merge-commit`、`commit-msg` 装进 Git 实际使用的 hooks 目录（git 公共目录，或已配置的绝对路径 `core.hooksPath`；相对路径的 `core.hooksPath` 在各 worktree 指向不同目录，安装脚本会报错退出；脚本不改这项配置），所有 worktree 与分支共用。合并提交只检查相对每个父提交都是新增的内容；自动合并的内容检查在 `commit-msg` 阶段做（那时 Git 才写入 `MERGE_HEAD`）。诊断只输出脱敏后的文件名、行号和规则名，不输出命中内容。hook 调用的是安装时复制的检查脚本与放行清单副本；main 更新了 `scripts/check-sensitive.mjs` 或 `scripts/sensitive-allowlist.txt` 后要重跑一次安装脚本刷新副本。
 - 提交与合并必须通过这三个 hook，禁止 `--no-verify`；CI 的 `check` 会对全库再查一遍。
 - 本机拒绝清单：`<git 公共目录>/info/sensitive-denylist`（每行一个字面量，`#` 开头为注释，不进版本库；也可用环境变量 `SENSITIVE_DENYLIST`），用来拦本机用户名、姓名、个人域名等。命中只报"拒绝清单第 N 项"，不能放行。CI 没有这份清单，也不要把清单内容或其哈希放进仓库或 CI。
