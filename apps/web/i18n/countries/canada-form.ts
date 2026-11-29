@@ -81,6 +81,8 @@ export const caFormZh = {
   'ca.field.prDays': '居住义务的计入与排除期间',
   'ca.field.citizenshipDays': '入籍居住的计入与排除期间',
   'ca.field.credits': '在境外但依法可计入的期间',
+  'ca.field.prCredits':
+    '在境外但依法可计入的期间（以子女身份陪同父母的，只计未满 {prAccompanyingChildAge} 岁且不是配偶或同居伴侣的期间，IRPR s.61(6)）',
   'ca.field.exclusions': '依法不计入的期间',
   'ca.field.adjustmentEvidence': '证据状态',
   'ca.field.enforcement': '居住义务执法认定',
@@ -293,8 +295,10 @@ export const caFormZh = {
   'ca.field.equityOnlyFromPay': '股权只来自薪酬',
   'ca.field.licenceRequired': '岗位需要执照',
   'ca.field.validLicence': '持有有效执照',
-  'ca.field.consecutiveOntarioMonths': '递交前一年在安省同一岗位的连续月数',
-  'ca.field.lowerOntarioMonths': '递交前两年在安省同一岗位的累计月数',
+  'ca.field.consecutiveOntarioMonths':
+    '递交前 {experienceWindowMonths} 个月内，在安省合法居留并工作期间，同一岗位（同一雇主、NOC 与地点）全职（每周至少 {experienceHoursPerWeek} 小时有偿工作）的连续月数',
+  'ca.field.lowerOntarioMonths':
+    '递交前两年内，在安省合法居留并工作期间，同一岗位（同一雇主、NOC 与地点）全职（每周至少 {experienceHoursPerWeek} 小时有偿工作）的累计月数',
   'ca.field.ontarioWork': '近五年的全职工作经验',
   'ca.field.noc': '职业 NOC 代码',
   'ca.field.months': '月数',
@@ -450,6 +454,10 @@ export const caFormZh = {
   'ca.field.qcFrench': '本人的法语证明',
   'ca.field.partnerFrench': '伴侣的法语证明',
   'ca.field.qcFrenchEvidence': '证明类型',
+  'ca.field.qcOrderDocument': '职业公会文件（仅受规管职业的主申请人）',
+  'ca.field.qcOrderDocumentDate': '执照到期日或 OQLF 证明日期',
+  'ca.field.qcLicenceIssued': '执照签发日期',
+  'ca.field.qcLicenceNoExpiry': '执照没有到期日（长期有效）',
   'ca.field.authorisationRequiredInProposedSetting': '拟从事的工作需要执业许可',
   'ca.field.qcEducation': '学历',
   'ca.field.eligibleDiploma': '所选类别要求的文凭已获认可',
@@ -558,7 +566,7 @@ export const caFormZh = {
   'ca.field.legalOrPracticalBarriersConfirmed': '无法同居或结婚的障碍已确认',
   'ca.field.sponsoredChild': '被担保子女（或伴侣唯一的随行子女）',
   'ca.field.priorDisclosureExamOrExceptionConfirmed':
-    '以往已申报并审查，或例外已确认',
+    '担保人从未申请过永久居民身份（例如出生即为加拿大公民）；或担保人当年申请永久居民时，该子女随行、已作为不随行家庭成员接受检查或当时还不是其家庭成员；或例外已确认',
   'ca.field.federalUndertakingAndAgreementSigned': '已签联邦担保承诺与协议',
   'ca.field.federalIncome': '联邦收入核算',
   'ca.field.unduplicatedHouseholdSize': '家庭人数（不重复计算）',
@@ -759,6 +767,13 @@ export const caFormZh = {
   'ca.option.qcStream.talent': '卓越人才',
   'ca.option.qcFrenchEvidence.approved-test': '认可的考试',
   'ca.option.qcFrenchEvidence.accepted-education': '认可的法语学历',
+  'ca.option.qcFrenchEvidence.professional-order': '职业公会文件',
+  'ca.option.qcOrderDocument.regular-licence': '魁省职业公会颁发的正式执照',
+  'ca.option.qcOrderDocument.oqlf-order':
+    '通过魁省职业公会规定的 OQLF 考试的证明',
+  'ca.option.qcOrderDocument.oqlf-oaciq': '通过 OACIQ 规定的 OQLF 考试的证明',
+  'ca.option.qcOrderDocument.other':
+    '其他执照（含临时执照、AMF 或 CCQ 的许可）',
   'ca.option.qcFrenchEvidence.unrecognised': '未获认可',
   'ca.option.attempt.first': '第一次',
   'ca.option.attempt.second': '第二次',
@@ -887,6 +902,8 @@ export const caFormEn: Record<keyof typeof caFormZh, string> = {
   'ca.field.citizenshipDays':
     'Periods credited or excluded for citizenship presence',
   'ca.field.credits': 'Periods abroad that count by law',
+  'ca.field.prCredits':
+    'Periods abroad that count by law (as a child accompanying a parent, only while under {prAccompanyingChildAge} and not a spouse or common-law partner, IRPR s.61(6))',
   'ca.field.exclusions': 'Periods that do not count by law',
   'ca.field.adjustmentEvidence': 'Evidence status',
   'ca.field.enforcement': 'Residency enforcement decision',
@@ -1137,9 +1154,9 @@ export const caFormEn: Record<keyof typeof caFormZh, string> = {
   'ca.field.licenceRequired': 'The job requires a licence',
   'ca.field.validLicence': 'Valid licence held',
   'ca.field.consecutiveOntarioMonths':
-    'Consecutive months in the same Ontario job in the year before filing',
+    'Consecutive full-time months (at least {experienceHoursPerWeek} paid hours a week) in the same job (same employer, NOC and location) while lawfully staying and working in Ontario, in the {experienceWindowMonths} months before filing',
   'ca.field.lowerOntarioMonths':
-    'Total months in the same Ontario job in the two years before filing',
+    'Total full-time months (at least {experienceHoursPerWeek} paid hours a week) in the same job (same employer, NOC and location) while lawfully staying and working in Ontario, in the two years before filing',
   'ca.field.ontarioWork': 'Full-time work in the past five years',
   'ca.field.noc': 'NOC code',
   'ca.field.months': 'Months',
@@ -1320,6 +1337,13 @@ export const caFormEn: Record<keyof typeof caFormZh, string> = {
   'ca.field.qcFrench': 'Your French evidence',
   'ca.field.partnerFrench': "Partner's French evidence",
   'ca.field.qcFrenchEvidence': 'Type of evidence',
+  'ca.field.qcOrderDocument':
+    'Professional order document (regulated-occupation principal only)',
+  'ca.field.qcOrderDocumentDate':
+    'Licence expiry date or OQLF certificate date',
+  'ca.field.qcLicenceIssued': 'Licence issue date',
+  'ca.field.qcLicenceNoExpiry':
+    'The licence has no expiry date (valid indefinitely)',
   'ca.field.authorisationRequiredInProposedSetting':
     'The intended job requires authorization to practise',
   'ca.field.qcEducation': 'Education',
@@ -1448,7 +1472,7 @@ export const caFormEn: Record<keyof typeof caFormZh, string> = {
   'ca.field.sponsoredChild':
     "Sponsored child (or the partner's only accompanying child)",
   'ca.field.priorDisclosureExamOrExceptionConfirmed':
-    'Declared and examined earlier, or exception confirmed',
+    'The sponsor never applied for permanent residence (for example, a Canadian citizen by birth); or, when the sponsor applied for permanent residence, the child accompanied them, was examined as a non-accompanying family member or was not yet their family member; or an exception is confirmed',
   'ca.field.federalUndertakingAndAgreementSigned':
     'Federal undertaking and agreement signed',
   'ca.field.federalIncome': 'Federal income',
@@ -1665,6 +1689,16 @@ export const caFormEn: Record<keyof typeof caFormZh, string> = {
   'ca.option.qcStream.talent': 'Exceptional talent',
   'ca.option.qcFrenchEvidence.approved-test': 'Approved test',
   'ca.option.qcFrenchEvidence.accepted-education': 'Accepted French education',
+  'ca.option.qcFrenchEvidence.professional-order':
+    'Professional order document',
+  'ca.option.qcOrderDocument.regular-licence':
+    'Regular licence from a Québec professional order',
+  'ca.option.qcOrderDocument.oqlf-order':
+    'Certificate of passing an OQLF test prescribed by a Québec professional order',
+  'ca.option.qcOrderDocument.oqlf-oaciq':
+    'Certificate of passing an OQLF test prescribed by OACIQ',
+  'ca.option.qcOrderDocument.other':
+    'Other licence (including temporary, AMF or CCQ authorizations)',
   'ca.option.qcFrenchEvidence.unrecognised': 'Not recognized',
   'ca.option.attempt.first': 'First',
   'ca.option.attempt.second': 'Second',
