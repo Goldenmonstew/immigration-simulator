@@ -1522,3 +1522,4 @@
 | 1921 | 任务 156 报告补"代码审核修正（review156-1）"一节（逐项改前改后、十二国省略标签核对表、门禁与 e2e 结果、风险 1 不改的原因） | `docs/tasks/reports/156-design-review-fixes.md` |
 | 1922 | 任务 156 合入 main（葡萄牙 #8、游戏外壳 #9）：解决 `whatif-lab.tsx` 冲突（保留共用配对、栏标题焦点与去重徽章，补上 `listRemoved`），核对游戏外壳两处自动合并，补截证件已过期时的手机状态栏；报告补"合入 main"一节 | `apps/web/components/whatif-lab.tsx`、`docs/tasks/reports/156-design-review-fixes.md` |
 | 1923 | 任务 156 审核修正（review156-2 问题）：手机游戏在留徽章的共用中文短写改为中性的"剩{count}月"（英文"{count}m left"不变），日本单独用 `jp.game.visaShort`"在留剩{count}月"；新西兰（旅行条件）、加拿大（身份证件）等其余国家不再套"在留"；`game-shell-countries.test.tsx` 用日本与新西兰正常开局状态断言中文手机短写与完整标签 | `apps/web/i18n/zh-CN.ts`、`apps/web/i18n/countries/japan-game.ts`、`apps/web/test/game-shell-countries.test.tsx` |
+| 1924 | 任务 156 审核修正（review156-2 风险）：摘要跳转单测改为渲染真实的英国对比页（展开 `WhatIfView`→`WhatIfLab`→`MobileSummary`），点击摘要按钮后断言焦点落在页面里真实的栏标题上（按 ID 取自渲染树，带 `tabIndex={-1}`，HTML 里同为 `tabindex="-1"`）；已用两种变异确认会失败：去掉标题的 `tabIndex`、按钮指向错误的 ID | `apps/web/test/whatif-summary.test.tsx` |
