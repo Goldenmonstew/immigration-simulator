@@ -41,7 +41,9 @@ test('temporary protection counts for L, not for E, and makes N unknown when it 
   const [n, l, e] = run({ residence: { ...residence, periods: [tp, after] } });
   expect(row(l, 'ES-L01-PERMIT').status).toBe('MET');
   expect(row(l, 'ES-L15').status).toBe('MET');
-  expect(row(e, 'ES-E01').status).toBe('NOT_MET');
+  // Whether past protection counts for EU status changes the outcome here (review142-2).
+  expect(row(e, 'ES-E01').status).toBe('UNKNOWN');
+  expect(row(e, 'ES-E11').pendingDetails).toEqual(['PD-435']);
   expect(row(e, 'ES-E10').status).toBe('MET');
   // Two years under the Ibero-American period: met only if protection counts.
   expect(row(n, 'ES-N01').status).toBe('UNKNOWN');
@@ -76,7 +78,7 @@ test('a temporary protection mark in only one of the two records applies to N, L
   const later = { from: '2025-06-01' };
   const spain = (kind: EsEuPeriod['kind'], p: typeof plain | typeof later) =>
     ({ ...p, territory: 'spain', kind }) as EsEuPeriod;
-  // Marked only in the step-one permits: E must not count the span.
+  // Marked only in the step-one permits: E treats the span as protection.
   const [, , e] = run({
     permits: [{ ...plain, temporaryProtection: true }, later],
     trips: [],
@@ -85,7 +87,8 @@ test('a temporary protection mark in only one of the two records applies to N, L
       periods: [spain('residence', plain), spain('residence', later)],
     },
   });
-  expect(row(e, 'ES-E01').status).toBe('NOT_MET');
+  expect(row(e, 'ES-E01').status).toBe('UNKNOWN');
+  expect(has(e, 'ES-E11')).toBe(true);
   expect(row(e, 'ES-E10').status).toBe('MET');
   // Marked only in the EU period list: N must not treat it as ordinary residence.
   const [n, l] = run({
@@ -264,4 +267,120 @@ test('existing period categories keep their meaning', () => {
   expect(row(n, 'ES-N01').status).toBe('UNKNOWN');
   expect(row(e, 'ES-E01').status).toBe('NOT_MET');
   expect(has(l, 'ES-L15')).toBe(false);
+});
+
+// review142-2: one day-by-day protection timeline from both records.
+const ordinary: EsEuPeriod = {
+  from: '2021-01-01',
+  to: '2026-05-31',
+  territory: 'spain',
+  kind: 'residence',
+};
+test('protection entered only in the permit list reaches E on the filing day (review142-2)', () => {
+  const [, , e] = run(
+    {
+      permits: [
+        { from: ordinary.from, to: ordinary.to },
+        { from: '2026-06-01', temporaryProtection: true },
+      ],
+      trips: [],
+      residence: { ...residence, periods: [ordinary] },
+    },
+    '2026-06-15',
+  );
+  expect(row(e, 'ES-E10').status).toBe('NOT_MET');
+  expect(e.status).toBe('NOT_MET');
+});
+
+test('protection entered only in the EU history reaches N and L (review142-2)', () => {
+  const [, l] = run({
+    permits: [{ from: '2025-06-01' }],
+    trips: [],
+    residence: {
+      ...residence,
+      periods: [
+        { ...tp, to: '2025-05-31' },
+        { from: '2025-06-01', territory: 'spain', kind: 'residence' },
+      ],
+    },
+  });
+  expect(row(l, 'ES-L01-PERMIT').status).toBe('MET');
+  // Met on the simulation date, not pushed to 2030 by a missing protection span.
+  expect(l.pathwayCompletionDate).toBe('2027-04-02');
+  expect(row(l, 'ES-L15').status).toBe('MET');
+});
+
+test('after the published extension, E reads the same timeline whichever record holds it (review142-2)', () => {
+  const permits = [{ from: tp.from, temporaryProtection: true }];
+  const periods: EsEuPeriod[] = [
+    { from: tp.from, territory: 'spain', kind: 'temporary-protection' },
+  ];
+  const only = run({ permits, trips: [], residence }, '2028-03-05');
+  const both = run(
+    { permits, trips: [], residence: { ...residence, periods } },
+    '2028-03-05',
+  );
+  expect(row(only[2], 'ES-E10').status).toBe('UNKNOWN');
+  expect(row(both[2], 'ES-E10').status).toBe('UNKNOWN');
+});
+
+test('a classification conflict on the filing day leaves E10 unconfirmed (review142-2)', () => {
+  const [, , e] = run(
+    {
+      permits: [
+        { from: ordinary.from, to: ordinary.to },
+        { from: '2026-06-01', temporaryProtection: false },
+      ],
+      trips: [],
+      residence: {
+        ...residence,
+        periods: [
+          ordinary,
+          {
+            from: '2026-06-01',
+            territory: 'spain',
+            kind: 'temporary-protection',
+          },
+        ],
+      },
+    },
+    '2026-06-15',
+  );
+  expect(row(e, 'ES-TP-RECORDS').status).toBe('UNKNOWN');
+  expect(row(e, 'ES-E10').status).toBe('UNKNOWN');
+  expect(e.status).not.toBe('NOT_MET');
+});
+
+test('before an extension is published, candidate dates use the period then in force (review142-2)', () => {
+  // On 2026-07-15 only Decision 2025/1460 (to 2027-03-04) was published.
+  const [, l] = run(
+    {
+      permits: [{ from: '2022-04-01', temporaryProtection: true }],
+      trips: [],
+      residence,
+    },
+    '2026-07-15',
+  );
+  expect(l.pathwayCompletionDate).toBeUndefined();
+  expect(row(l, 'ES-L15').status).toBe('UNKNOWN');
+});
+
+test('past protection makes E unknown only when counting it changes the result (review142-2)', () => {
+  // Five ordinary years alone: counting earlier protection does not matter.
+  const [, , e] = run({
+    residence: {
+      ...residence,
+      periods: [
+        {
+          from: '2022-03-04',
+          to: '2022-03-31',
+          territory: 'spain',
+          kind: 'temporary-protection',
+        },
+        { from: '2022-04-01', territory: 'spain', kind: 'residence' },
+      ],
+    },
+  });
+  expect(row(e, 'ES-E01').status).not.toBe('UNKNOWN');
+  expect(has(e, 'ES-E11')).toBe(false);
 });

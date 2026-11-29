@@ -1135,21 +1135,30 @@ export function residencePath(
     }
     if (blue.windows && details.at(-1)?.id === 'ES-E03')
       details[details.length - 1].explanation += windowNote(blue.windows);
-    const protection = periods.filter(
-      (p) => p.territory === 'spain' && p.kind === 'temporary-protection',
-    );
-    if (protection.length)
+    // Directive 2003/109 art. 3.2.b: the basis of stay on the filing day (PD-435).
+    const tp = req.protection;
+    const on = (spans: { from: IsoDate; to?: IsoDate }[]) =>
+      spans.some((s) => s.from <= day && (!s.to || s.to >= day));
+    if (tp && (tp.days.length || tp.conflicts.length))
       requirements.push(
         check(
           L,
           'ES-E10',
-          '递交时不是凭临时保护居留；临时保护期间也不计入欧盟长居年限。',
-          'At filing, the applicant does not reside on the basis of temporary protection, and time under temporary protection is left out of the EU long-term residence period.',
-          !protection.some((p) => p.from <= day && (!p.to || p.to >= day)),
+          '递交时不是凭临时保护居留。',
+          'At filing, the applicant does not reside on the basis of temporary protection.',
+          on(tp.conflicts)
+            ? undefined
+            : on(tp.days)
+              ? day <= tp.until
+                ? false
+                : undefined
+              : true,
           [
             ref('SRC-331', 'Directiva 2003/109/CE art. 3.2.b'),
             rd('art. 175 (p128)'),
+            ...v.temporaryProtectionTerms.sources,
           ],
+          ['PD-435'],
         ),
       );
     if (periods.some((p) => p.kind === 'asylum-wait')) {

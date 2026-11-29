@@ -43,6 +43,13 @@ export interface EsFullRequest extends EsRequest {
   recovery?: EsRecoveryFacts;
   longTermCard?: EsLongTermCardFacts;
   freeMovement?: EsFreeMovementFacts;
+  /** Temporary protection days from both residence records, set by evaluateSpainFull (PD-435). */
+  protection?: {
+    days: { from: IsoDate; to?: IsoDate }[];
+    conflicts: { from: IsoDate; to?: IsoDate }[];
+    /** End date published by the simulation date. */
+    until: IsoDate;
+  };
 }
 
 /** An omitted history is unanswered; an explicitly empty history is an answer. */
@@ -50,22 +57,46 @@ export type EsFullInput = Omit<EsFullRequest, 'route' | 'permits' | 'trips'> &
   Partial<Pick<EsRequest, 'route' | 'permits' | 'trips'>>;
 
 type Span = { from: IsoDate; to?: IsoDate };
-const overlaps = (a: Span, b: Span) =>
-  (!a.to || b.from <= a.to) && (!b.to || a.from <= b.to);
+/** Inclusive day range; OPEN marks a period still running. */
+type Range = [IsoDate, IsoDate];
+const OPEN = '9999-12-31';
+const range = (s: Span): Range => [s.from, s.to ?? OPEN];
+const span = ([from, to]: Range): Span =>
+  to === OPEN ? { from } : { from, to };
+const next = (d: IsoDate) => (d === OPEN ? OPEN : addDays(d, 1));
 
-/** Cut `row` at the edges of `spans`, saying for each piece whether a span covers it. */
-function split<T extends Span>(row: T, spans: Span[]): [T, boolean][] {
-  const cuts = new Set<IsoDate>();
-  for (const s of spans.filter((s) => overlaps(row, s))) {
-    if (s.from > row.from) cuts.add(s.from);
-    if (s.to && (!row.to || s.to < row.to)) cuts.add(addDays(s.to, 1));
+function union(rs: Range[]): Range[] {
+  const out: Range[] = [];
+  for (const [a, b] of [...rs].sort((x, y) => x[0].localeCompare(y[0]))) {
+    const last = out.at(-1);
+    if (last && a <= next(last[1])) {
+      if (b > last[1]) last[1] = b;
+    } else out.push([a, b]);
   }
-  const starts = [row.from, ...[...cuts].sort()];
-  return starts.map((from, i) => {
-    const piece: T = { ...row, from };
-    if (i + 1 < starts.length) piece.to = addDays(starts[i + 1], -1);
-    return [piece, spans.some((s) => overlaps({ from, to: from }, s))];
-  });
+  return out;
+}
+function intersect(a: Range[], b: Range[]): Range[] {
+  return union(
+    a.flatMap(([x, y]) =>
+      b.flatMap(([c, d]): Range[] => {
+        const lo = x > c ? x : c,
+          hi = y < d ? y : d;
+        return lo <= hi ? [[lo, hi]] : [];
+      }),
+    ),
+  );
+}
+function subtract(a: Range[], b: Range[]): Range[] {
+  let rest = union(a);
+  for (const [c, d] of union(b))
+    rest = rest.flatMap(([x, y]): Range[] => {
+      if (d < x || c > y) return [[x, y]];
+      return [
+        ...(c > x ? [[x, addDays(c, -1)] as Range] : []),
+        ...(d < y ? [[next(d), y] as Range] : []),
+      ];
+    });
+  return rest;
 }
 
 // Kinds a temporary protection permit may also be described as in the EU history.
@@ -75,64 +106,93 @@ const PROTECTION_COMPATIBLE: EsEuPeriod['kind'][] = [
   'temporary-protection',
 ];
 
-/**
- * A temporary protection mark in either the permit list or the EU history
- * applies to both (PD-435). The mark against another explicit category for
- * the same span is a conflict.
- */
-function classifyProtection(input: EsFullInput) {
-  const permits = input.permits,
-    periods = input.residence?.periods;
-  if (!permits || !periods) return { permits, periods, conflict: false };
-  const spanish = periods.filter((p) => p.territory === 'spain');
-  const marked = permits.filter((p) => p.temporaryProtection);
-  const listed = spanish.filter((p) => p.kind === 'temporary-protection');
-  const conflict =
-    marked.some((a) =>
-      spanish.some(
-        (b) => overlaps(a, b) && !PROTECTION_COMPATIBLE.includes(b.kind),
-      ),
-    ) ||
-    listed.some((b) =>
-      permits.some(
-        (a) => overlaps(a, b) && (a.temporaryProtection === false || a.study),
-      ),
-    );
-  return {
-    conflict,
-    permits: permits.flatMap((p) =>
-      p.temporaryProtection !== undefined || p.study
-        ? [p]
-        : split(p, listed).map(([q, tp]) =>
-            tp ? { ...q, temporaryProtection: true } : q,
-          ),
-    ),
-    periods: periods.flatMap((p) =>
-      p.territory === 'spain' &&
-      (p.kind === 'residence' || p.kind === 'unclassified')
-        ? split(p, marked).map(([q, tp]) =>
-            tp ? { ...q, kind: 'temporary-protection' as const } : q,
-          )
-        : [p],
-    ),
-  };
+/** The protection end date published by `day` (SRC-542, SRC-543). */
+function protectionKnownUntil(day: IsoDate): IsoDate {
+  return policy.values.temporaryProtectionTerms.value
+    .map((term) => term.split('/'))
+    .filter(([published]) => published <= day)
+    .at(-1)![1];
 }
 
 /**
- * Decision 2022/382 applies from 2022-03-04 and is extended to 2028-03-04
- * (SRC-542). Earlier "protection" is not protection; with `end`, protection
- * after the published extension is not relied on.
+ * One day-by-day temporary protection timeline from both records (PD-435).
+ * A day marked in either record is protection. A day marked in one and given
+ * another explicit category in the other is a conflict.
  */
-function withinDecision(permits: EsPermit[], end: boolean): EsPermit[] {
-  const from = policy.values.temporaryProtectionFrom.value,
-    until = policy.values.temporaryProtectionUntil.value;
-  return permits.flatMap((p) => {
-    if (!p.temporaryProtection) return [p];
-    if (p.to && p.to < from) return [];
-    const q = { ...p, from: p.from < from ? from : p.from };
-    if (end && (!q.to || q.to > until)) q.to = until;
-    return q.from <= (q.to ?? q.from) ? [q] : [];
-  });
+function protectionTimeline(input: EsFullInput) {
+  const permits = input.permits ?? [],
+    spanish = (input.residence?.periods ?? []).filter(
+      (p) => p.territory === 'spain',
+    );
+  const permitTp = union(
+    permits.filter((p) => p.temporaryProtection).map(range),
+  );
+  const periodTp = union(
+    spanish.filter((p) => p.kind === 'temporary-protection').map(range),
+  );
+  const permitOther = union(
+    permits
+      .filter((p) => p.temporaryProtection === false || p.study)
+      .map(range),
+  );
+  const periodOther = union(
+    spanish.filter((p) => !PROTECTION_COMPATIBLE.includes(p.kind)).map(range),
+  );
+  const conflicts = union([
+    ...intersect(permitTp, periodOther),
+    ...intersect(periodTp, permitOther),
+  ]);
+  const marked = subtract(union([...permitTp, ...periodTp]), conflicts);
+  // Decision 2022/382 applies from 2022-03-04; earlier "protection" has no basis.
+  const valid: Range = [policy.values.temporaryProtectionFrom.value, OPEN];
+  return {
+    conflicts,
+    days: intersect(marked, [valid]),
+    invalid: subtract(marked, [valid]),
+  };
+}
+
+function withRange<T extends Span>(row: T, [from, to]: Range): T {
+  const out: T = { ...row, from };
+  if (to === OPEN) delete out.to;
+  else out.to = to;
+  return out;
+}
+const byStart = (a: Span, b: Span) => a.from.localeCompare(b.from);
+
+/** Base permit rows with protection days replaced by protection permits. */
+function permitsWith(base: EsPermit[], tp: Range[], drop: Range[]) {
+  const cut = union([...tp, ...drop]);
+  return [
+    ...base.flatMap((p) => {
+      const plain = { ...p };
+      delete plain.temporaryProtection;
+      return subtract([range(p)], cut).map((r) => withRange(plain, r));
+    }),
+    ...tp.map((r) =>
+      withRange<EsPermit>({ from: r[0], temporaryProtection: true }, r),
+    ),
+  ].sort(byStart);
+}
+
+/** Base EU history with Spanish protection days replaced by `kind` rows. */
+function periodsWith(
+  base: EsEuPeriod[],
+  tp: Range[],
+  kind: EsEuPeriod['kind'],
+  drop: Range[],
+) {
+  const cut = union([...tp, ...drop]);
+  return [
+    ...base.flatMap((p) =>
+      p.territory !== 'spain'
+        ? [p]
+        : subtract([range(p)], cut).map((r) => withRange(p, r)),
+    ),
+    ...tp.map((r) =>
+      withRange<EsEuPeriod>({ from: r[0], territory: 'spain', kind }, r),
+    ),
+  ].sort(byStart);
 }
 
 const outcome = (p: CountryPathway) =>
@@ -144,30 +204,17 @@ const outcome = (p: CountryPathway) =>
   ]);
 
 /**
- * Assess N or L with protection counted. When excluding it (for N always, for
- * L before SEM 2/2026), or relying on it after the published extension, would
- * change the outcome, the residence period is unknown (PD-435).
+ * Assess with protection counted. When another reading of the protection days
+ * changes the outcome, the residence period is unknown (PD-435).
  */
 function protectionAware(
   req: EsFullRequest,
-  target: 'N' | 'L',
-  extended: EsPermit[],
+  variants: EsFullRequest[],
   run: (req: EsFullRequest) => CountryPathway,
 ): { path: CountryPathway; unsure: boolean } {
   const path = run(req);
-  if (!req.permits.some((p) => p.temporaryProtection))
-    return { path, unsure: false };
-  const variants = [
-    ...(target === 'N' ||
-    req.simulationDate < policy.values.temporaryProtectionLongTermFrom.value
-      ? [req.permits.filter((p) => !p.temporaryProtection)]
-      : []),
-    ...(JSON.stringify(extended) !== JSON.stringify(req.permits)
-      ? [extended]
-      : []),
-  ];
   const base = outcome(path);
-  if (variants.every((permits) => outcome(run({ ...req, permits })) === base))
+  if (variants.every((variant) => outcome(run(variant)) === base))
     return { path, unsure: false };
   return { path: run({ ...req, timeRecordsComplete: false }), unsure: true };
 }
@@ -184,11 +231,11 @@ function withRow(p: CountryPathway, row: CountryCheck): CountryPathway {
 
 function nationalityWithProtection(
   req: EsFullRequest,
-  extended: EsPermit[],
+  variants: EsFullRequest[],
   routeConfirmed: boolean,
   L: Lang,
 ): CountryPathway {
-  const { path, unsure } = protectionAware(req, 'N', extended, (r) =>
+  const { path, unsure } = protectionAware(req, variants, (r) =>
     nationalityPath(r, evaluateSpain(r).pathways[1], routeConfirmed),
   );
   return unsure
@@ -204,7 +251,7 @@ function nationalityWithProtection(
             { srcId: 'SRC-084', locator: 'art. 22.3' },
             { srcId: 'SRC-541', locator: 'Instrucción sexta (p8)' },
             ...policy.values.temporaryProtectionFrom.sources,
-            ...policy.values.temporaryProtectionUntil.sources,
+            ...policy.values.temporaryProtectionTerms.sources,
           ],
           ['PD-435'],
         ),
@@ -213,14 +260,13 @@ function nationalityWithProtection(
 }
 
 export function evaluateSpainFull(input: EsFullInput): CountryResult {
-  const classified = classifyProtection(input);
   // The page may send the detailed EU history once for all three residence calculations.
   // An unclassified Spanish permission needs a decision before it can establish N/L time.
   const periods = input.residence?.periods?.filter(
     (p) => p.territory === 'spain',
   );
   const entered =
-    classified.permits ??
+    input.permits ??
     periods
       ?.filter(
         (p) =>
@@ -230,23 +276,31 @@ export function evaluateSpainFull(input: EsFullInput): CountryResult {
         from: p.from,
         to: p.to,
         study: ['study', 'training', 'volunteering'].includes(p.kind),
-        ...(p.kind === 'temporary-protection'
-          ? { temporaryProtection: true }
-          : {}),
       }));
-  const permits = entered && withinDecision(entered, true);
-  const extended = withinDecision(entered ?? [], false);
+  const timeline = protectionTimeline(input);
+  const conflict = timeline.conflicts.length > 0;
+  const until = protectionKnownUntil(input.simulationDate);
+  // Protection after the extension published by the simulation date is not relied on.
+  const known = intersect(timeline.days, [
+    [policy.values.temporaryProtectionFrom.value, until],
+  ]);
+  const later = subtract(timeline.days, known);
+  const permitsFor = (tp: Range[], drop: Range[]) =>
+    entered && permitsWith(entered, tp, union([...timeline.invalid, ...drop]));
+  const permits = permitsFor(known, later);
   const tripsRecorded =
     input.trips !== undefined || input.residence?.tripDetails !== undefined;
-  const conflict = classified.conflict;
+  const protection = {
+    days: timeline.days.map(span),
+    conflicts: timeline.conflicts.map(span),
+    until,
+  };
   const req: EsFullRequest = {
     ...input,
-    ...(classified.periods
-      ? { residence: { ...input.residence, periods: classified.periods } }
-      : {}),
     permits: permits ?? [],
     trips: tripsWithFacts(input),
     route: input.route ?? 'general',
+    protection,
     timeRecordsComplete:
       !conflict &&
       input.timeRecordsComplete !== false &&
@@ -257,11 +311,14 @@ export function evaluateSpainFull(input: EsFullInput): CountryResult {
           (p) => p.kind === 'unclassified' || p.kind === 'temporary-only',
         )),
   };
+  const hasProtection = timeline.days.length > 0;
+  // Readings of the protection days that must agree with the counted one.
+  const excluded = { ...req, permits: permitsFor([], timeline.days) ?? [] };
+  const extended = later.length
+    ? [{ ...req, permits: permitsFor(timeline.days, []) ?? [] }]
+    : [];
   const targets = input.targets ?? ES_FULL_TARGETS,
     L = textFor(req);
-  const pilot = targets.some((t) => t === 'N' || t === 'L' || t === 'E')
-    ? evaluateSpain(req)
-    : undefined;
   const paths: CountryPathway[] = [];
   for (const target of new Set(targets)) {
     let p: CountryPathway;
@@ -269,28 +326,37 @@ export function evaluateSpainFull(input: EsFullInput): CountryResult {
       case 'N':
         p = nationalityWithProtection(
           req,
-          extended,
+          hasProtection ? [excluded, ...extended] : [],
           input.route !== undefined,
           L,
         );
         break;
       case 'L': {
-        const { path, unsure } = protectionAware(req, 'L', extended, (r) =>
-          residencePath(r, evaluateSpain(r).pathways[0], 'L'),
+        const { path, unsure } = protectionAware(
+          req,
+          [
+            ...(hasProtection &&
+            req.simulationDate <
+              policy.values.temporaryProtectionLongTermFrom.value
+              ? [excluded]
+              : []),
+            ...extended,
+          ],
+          (r) => residencePath(r, evaluateSpain(r).pathways[0], 'L'),
         );
-        p = req.permits.some((permit) => permit.temporaryProtection)
+        p = hasProtection
           ? withRow(
               path,
               check(
                 L,
                 'ES-L15',
-                '乌克兰临时保护（Decisión 2022/382）期间全额计入国内长居所需年限，并与之后的许可累计。计入与否、或 2028-03-04 之后的保护会改变结论时待确认。',
-                'Time under Ukraine temporary protection (Decision 2022/382) counts in full towards national long-term residence and adds to any later permit. Unconfirmed where the outcome depends on counting it, or on protection after 2028-03-04.',
+                `乌克兰临时保护（Decisión 2022/382）期间全额计入国内长居所需年限，并与之后的许可累计。计入与否、或模拟日已公布期限（${until}）之后的保护会改变结论时待确认。`,
+                `Time under Ukraine temporary protection (Decision 2022/382) counts in full towards national long-term residence and adds to any later permit. Unconfirmed where the outcome depends on counting it, or on protection after the end date published by the simulation date (${until}).`,
                 unsure ? undefined : true,
                 [
                   ...policy.values.temporaryProtectionLongTermFrom.sources,
                   ...policy.values.temporaryProtectionFrom.sources,
-                  ...policy.values.temporaryProtectionUntil.sources,
+                  ...policy.values.temporaryProtectionTerms.sources,
                   { srcId: 'SRC-083', locator: 'art. 183.1 (p133)' },
                 ],
                 ['PD-435'],
@@ -299,20 +365,79 @@ export function evaluateSpainFull(input: EsFullInput): CountryResult {
           : path;
         break;
       }
-      case 'E':
-        p = residencePath(
-          {
-            ...req,
-            timeRecordsComplete:
-              !conflict &&
-              input.timeRecordsComplete !== false &&
-              (input.permits !== undefined || !!input.residence?.periods) &&
-              tripsRecorded,
+      case 'E': {
+        const eu = {
+          ...req,
+          timeRecordsComplete:
+            !conflict &&
+            input.timeRecordsComplete !== false &&
+            (input.permits !== undefined || !!input.residence?.periods) &&
+            tripsRecorded,
+        };
+        // The EU history, or the permit list when there is none, with the protection days.
+        const history: EsEuPeriod[] =
+          input.residence?.periods ??
+          (entered ?? []).map((q) => ({
+            from: q.from,
+            to: q.to,
+            territory: 'spain' as const,
+            kind: q.study ? 'study' : 'residence',
+          }));
+        const withKind = (kind: EsEuPeriod['kind']) => ({
+          ...eu,
+          residence: {
+            ...input.residence,
+            periods: hasProtection
+              ? [
+                  ...periodsWith(
+                    history,
+                    known,
+                    kind,
+                    union([...timeline.invalid, ...later]),
+                  ),
+                  ...later.map((r) =>
+                    withRange<EsEuPeriod>(
+                      {
+                        from: r[0],
+                        territory: 'spain',
+                        kind: 'temporary-protection',
+                      },
+                      r,
+                    ),
+                  ),
+                ].sort(byStart)
+              : input.residence?.periods,
           },
-          pilot!.pathways[0],
-          target,
+        });
+        // Directive 2003/109 art. 4.2 excludes only art. 3.2.e–f periods; nothing
+        // says whether past protection counts after a change of status (PD-435).
+        const { path, unsure } = protectionAware(
+          withKind('temporary-protection'),
+          hasProtection ? [withKind('residence')] : [],
+          (r) => residencePath(r, evaluateSpain(r).pathways[0], 'E'),
         );
+        p = unsure
+          ? withRow(
+              path,
+              check(
+                L,
+                'ES-E11',
+                '转为其他许可后，既往临时保护期间能否计入欧盟长居年限没有直接规定；计入与不计的结论不同。',
+                'Nothing says directly whether past temporary protection counts towards EU long-term residence after a change of status, and counting it changes the outcome.',
+                undefined,
+                [
+                  {
+                    srcId: 'SRC-331',
+                    locator: 'Directiva 2003/109/CE arts. 3.2.b, 4.2',
+                  },
+                  { srcId: 'SRC-083', locator: 'art. 176.a (p128)' },
+                ],
+                ['PD-435'],
+              ),
+            )
+          : path;
         break;
+      }
       case 'M':
       case 'F':
         p = mobilityPath(req, target);
@@ -393,7 +518,12 @@ export function evaluateSpainFull(input: EsFullInput): CountryResult {
       const generalReq = { ...req, route: 'general' as const };
       const alternative = nationalityWithProtection(
         generalReq,
-        extended,
+        hasProtection
+          ? [excluded, ...extended].map((v) => ({
+              ...v,
+              route: 'general' as const,
+            }))
+          : [],
         true,
         L,
       );
