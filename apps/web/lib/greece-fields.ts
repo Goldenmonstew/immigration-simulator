@@ -609,8 +609,8 @@ export const goldenVisaSections: Partial<Record<GreeceSection, GreeceField[]>> =
         'other',
       ]),
       bool('notarialEvidence'),
-      bool('lapsedInvestorCard', {
-        hint: 'lapsedInvestorCard',
+      bool('renewalRightLost', {
+        hint: 'renewalRightLost',
         when: earlierFirstFiling,
       }),
       bool('notaryUnavailableSubstituteReady', {

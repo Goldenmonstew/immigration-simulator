@@ -1549,7 +1549,7 @@ test('review143-1: drafts saved before the new investor answers read back with t
   const answered = golden({
     ...row2.goldenVisa,
     preliminaryContractByCutoff: true,
-    lapsedInvestorCard: true,
+    renewalRightLost: true,
     notaryUnavailableSubstituteReady: true,
   });
   expect(decodeDraft(gr, encodeDraft(gr, answered))).toEqual(answered);
@@ -1567,7 +1567,7 @@ test('review143-1: drafts saved before the new investor answers read back with t
     )
     .join('');
   expect(html).toContain('id="gr-goldenVisa-preliminaryContractByCutoff"');
-  expect(html).toContain('id="gr-goldenVisa-lapsedInvestorCard"');
+  expect(html).toContain('id="gr-goldenVisa-renewalRightLost"');
   expect(html).toContain('Δήμος Βάρης - Βούλας - Βουλιαγμένης');
   expect(html).not.toContain('{legacyHighZones}');
 });
@@ -1575,7 +1575,7 @@ test('review143-1: drafts saved before the new investor answers read back with t
 test('review143-2: the earlier-threshold questions appear, run and share only for that filing', () => {
   const answers = {
     preliminaryContractByCutoff: true,
-    lapsedInvestorCard: true,
+    renewalRightLost: true,
     notaryUnavailableSubstituteReady: true,
   };
   const golden = (goldenVisa: NonNullable<GreeceDraft['goldenVisa']>) =>
@@ -1627,7 +1627,58 @@ test('review143-2: the earlier-threshold questions appear, run and share only fo
       ),
     )
     .join('');
-  expect(current).not.toContain('id="gr-goldenVisa-lapsedInvestorCard"');
+  expect(current).not.toContain('id="gr-goldenVisa-renewalRightLost"');
+});
+
+test('review143-3: contradictory investor dates and a zero property count are caught', () => {
+  const golden = (goldenVisa: NonNullable<GreeceDraft['goldenVisa']>) =>
+    routeDraft({
+      pathways: ['GR-GOLDEN-VISA'],
+      simulationDate: '2024-05-14',
+      goldenVisa,
+    });
+  const step = greeceSteps(golden({ stage: 'initial' })).find(({ step }) =>
+    render(
+      GreeceSimulatePage().props.children({
+        draft: { ...golden({ stage: 'initial' }), step },
+        errors: {},
+        update: () => {},
+      }),
+    ).includes('id="gr-goldenVisa-regime"'),
+  )!.step;
+  const errors = (goldenVisa: NonNullable<GreeceDraft['goldenVisa']>) =>
+    gr.validateStep({ ...golden(goldenVisa), step });
+  expect(
+    errors({ stage: 'initial', overseasFilingDate: '2024-05-15' })[
+      'gr-goldenVisa-overseasFilingDate'
+    ],
+  ).toBe('gr.error.filingAfterSimulation');
+  expect(
+    errors({ stage: 'initial', overseasFilingDate: '2024-05-14' })[
+      'gr-goldenVisa-overseasFilingDate'
+    ],
+  ).toBeUndefined();
+  expect(
+    errors({ stage: 'initial', propertyCount: 0 })[
+      'gr-goldenVisa-propertyCount'
+    ],
+  ).toBe('gr.error.propertyCount');
+  expect(
+    errors({ stage: 'initial', propertyCount: 1 })[
+      'gr-goldenVisa-propertyCount'
+    ],
+  ).toBeUndefined();
+  // The renewal-right question quotes the late-renewal period from the parameters.
+  const earlier = golden({ stage: 'initial', regime: 'earlier-completed' });
+  const html = render(
+    GreeceSimulatePage().props.children({
+      draft: { ...earlier, step },
+      errors: {},
+      update: () => {},
+    }),
+  );
+  expect(html).toContain('逾期续期期限（到期后 3 个月）');
+  expect(html).not.toContain('{lateRenewalMonths}');
 });
 
 test('case-by-case pending details are not presented as details awaiting a government decision', () => {

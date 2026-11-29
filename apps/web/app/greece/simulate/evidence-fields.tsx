@@ -18,6 +18,10 @@ const policyText = (text: string) =>
     .replace(
       '{highDepositBy}',
       greeceFull2026_11.values.gvEarlierHighDepositBy.value,
+    )
+    .replace(
+      '{lateRenewalMonths}',
+      String(greeceFull2026_11.values.lateRenewalMonths.value),
     );
 
 type Answers = Record<string, unknown>;

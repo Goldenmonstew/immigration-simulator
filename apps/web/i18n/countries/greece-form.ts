@@ -42,6 +42,8 @@ export const grFormZh = {
   'gr.error.duplicateYear':
     '这个纳税年度已经填过，请把同一年度的收入合并为一行。',
   'gr.error.birthAfterSimulation': '出生日期不能晚于模拟日期。',
+  'gr.error.filingAfterSimulation': '递件日期不能晚于模拟日期。',
+  'gr.error.propertyCount': '房产数至少为 1。',
   'gr.pathway.GR-LONG-TERM': '欧盟长期居民 Μ.1',
   'gr.pathway.GR-GOLDEN-VISA': '黄金签证 Β.5',
   'gr.pathway.GR-NATIONALITY': '归化入籍',
@@ -111,8 +113,8 @@ export const grFormZh = {
     '原高价区指旧法单处高门槛一档的区位：{legacyHighZones}。其余地区选"原其他地区"。',
   'gr.hint.preliminaryContractByCutoff':
     '原高价区按订金过渡档申请时适用：订金与预合同都须在这一日期当日或之前完成；之后才签署的选"否"。',
-  'gr.hint.lapsedInvestorCard':
-    '曾持有投资者许可、因未续期而失效的选"是"；从未申请过的选"否"。',
+  'gr.hint.renewalRightLost':
+    '逾期续期期限（到期后 {lateRenewalMonths} 个月）已过、又无获认可的不可抗力理由的选"是"；从未申请过、旧卡仍有效或仍可逾期续期的选"否"。',
   'gr.hint.notaryUnavailableSubstituteReady':
     '仍能请公证人出具证明的选"否"，并先取得证明。',
   'gr.hint.divorceDurationEnd':
@@ -334,7 +336,8 @@ export const grFormZh = {
   'gr.field.payment': '付款方式',
   'gr.field.payer': '付款人',
   'gr.field.notarialEvidence': '公证人证明交易、付款及原用途',
-  'gr.field.lapsedInvestorCard': '曾持投资者许可，已失效未续',
+  'gr.field.renewalRightLost':
+    '曾持投资者许可，已失效且已过逾期续期期限，失去续期资格',
   'gr.field.notaryUnavailableSubstituteReady':
     '无法取得公证人证明，且买卖合同与付清价款的公证书两份替代文件已齐备',
   'gr.field.registeredTransferEvidence': '已完成产权登记',
@@ -803,6 +806,9 @@ export const grFormEn: Record<keyof typeof grFormZh, string> = {
     'This tax year is already listed. Combine the income for one year in a single row.',
   'gr.error.birthAfterSimulation':
     'The date of birth cannot be after the simulation date.',
+  'gr.error.filingAfterSimulation':
+    'The filing date cannot be after the simulation date.',
+  'gr.error.propertyCount': 'Enter at least 1 property.',
   'gr.pathway.GR-LONG-TERM': 'EU long-term resident Μ.1',
   'gr.pathway.GR-GOLDEN-VISA': 'Golden visa Β.5',
   'gr.pathway.GR-NATIONALITY': 'Naturalisation',
@@ -876,8 +882,8 @@ export const grFormEn: Record<keyof typeof grFormZh, string> = {
     'The zones of the former single-property higher tier: {legacyHighZones}. Choose “Former other zone” for anywhere else.',
   'gr.hint.preliminaryContractByCutoff':
     'For the deposit tier in a former high-value zone: the deposit and the preliminary contract were both needed on or before this date. Answer no if the contract was signed later.',
-  'gr.hint.lapsedInvestorCard':
-    'Yes if you held an investor permit that lapsed without renewal; no if you never applied.',
+  'gr.hint.renewalRightLost':
+    'Yes if the late-renewal period ({lateRenewalMonths} months after expiry) has passed without accepted force majeure. No if you never applied, the card is still valid or a late renewal is still possible.',
   'gr.hint.notaryUnavailableSubstituteReady':
     'Answer no if a notary can still issue the certificate, and obtain it first.',
   'gr.hint.divorceDurationEnd':
@@ -1126,8 +1132,8 @@ export const grFormEn: Record<keyof typeof grFormZh, string> = {
   'gr.field.payer': 'Payer',
   'gr.field.notarialEvidence':
     'Notary attests the transaction, payment and previous use',
-  'gr.field.lapsedInvestorCard':
-    'Earlier investor permit lapsed without renewal',
+  'gr.field.renewalRightLost':
+    'Earlier investor permit lapsed and the late-renewal period has passed, so it can no longer be renewed',
   'gr.field.notaryUnavailableSubstituteReady':
     'The notary’s certificate cannot be obtained, and both substitutes (purchase contract and settlement deed) are available',
   'gr.field.registeredTransferEvidence': 'Registration completed',
