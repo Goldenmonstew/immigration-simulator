@@ -4,7 +4,10 @@ import { all, compare, p, reviewed, src, time } from './portugal-full-common';
 import type { PtFullContext, Verdict } from './portugal-full-common';
 import { basicPortugueseLevel } from './portugal-full-nationality';
 import type { PtPathway, PtTrip } from './portugal';
-import type { PtResidenceEvidence } from './portugal-full-types';
+import type {
+  PtFamilyRenewalEvidence,
+  PtResidenceEvidence,
+} from './portugal-full-types';
 import type { IsoDate } from './types';
 
 export const foreignLaw = (locator: string) => src('SRC-123', locator);
@@ -929,6 +932,75 @@ export function renewalCrime(ctx: PtFullContext, id: string) {
   );
 }
 
+// Lei 61/2025 art. 101(1), (3)–(5): a family reunification renewal in a
+// procedure started from its entry into force (applies) must show the
+// art. 101(1)(a) housing, the integration measures, knowledge of Portuguese
+// and constitutional values and means without social support, unless AIMA
+// accepts a cause not attributable to the family (n.º 4). A humanitarian
+// exemption (n.º 5) covers the measures only. When the version is unknown
+// (applies undefined) both checks stay pending (PD-441).
+export function familyRenewal(
+  ctx: PtFullContext,
+  id: string,
+  e: PtFamilyRenewalEvidence | undefined,
+  applies: Verdict,
+) {
+  if (applies === false) return [];
+  const excused = e?.familyNotAttributable === true;
+  // The standard presupposes proof of own or rented housing, recorded in the
+  // general accommodation answer.
+  const proof = ctx.req.residence?.accommodation;
+  const housing = excused
+    ? true
+    : proof === 'none' || e?.familyHousing === 'not-met'
+      ? false
+      : proof === 'documented' && e?.familyHousing === 'meets'
+        ? true
+        : undefined;
+  const met = excused
+    ? true
+    : all(
+        e?.familyMeasures === undefined
+          ? undefined
+          : e.familyMeasures !== 'not-completed',
+        e?.familyKnowledgeAccepted,
+        e?.familyMeansWithoutSupport,
+      );
+  const version =
+    applies === undefined
+      ? ctx.L(
+          ' 未答本次续期是否在 Lei 61/2025 施行前递交，适用版本待确认。',
+          ' Whether this renewal was filed before Lei 61/2025 came into force is not answered, so the applicable version is pending.',
+        )
+      : '';
+  return [
+    ctx.check(
+      `${id}-HOUSING`,
+      applies ? housing : undefined,
+      '家庭团聚续期的住房标准',
+      'Family reunification renewal: housing standard',
+      p.familyRenewalIntegrationFrom.sources,
+      ['PD-441'],
+      ctx.L(
+        '须有自有或租赁住房的证明，且住房按同地区可比家庭的通常标准、符合安全卫生的一般规定（art. 101(1)(a)）；具体标准由部长令（portaria）规定，尚未找到已公布的部长令，以 AIMA 的认定为准。',
+        'Proof of own or rented housing that is normal for a comparable family in the same region and meets the general safety and health rules (art. 101(1)(a)); a portaria sets the standard and none has been found published, so AIMA’s finding decides.',
+      ) + version,
+    ),
+    ctx.check(
+      id,
+      applies ? met : undefined,
+      '家庭团聚续期的融入条件与不计社会救助的生计',
+      'Family reunification renewal: integration conditions and means without social support',
+      p.familyRenewalIntegrationFrom.sources,
+      ['PD-441'],
+      ctx.L(
+        '融入措施由 decreto regulamentar 规定（art. 101(3)），尚未找到已公布的条例；对葡语与宪法原则价值的认识是第 4 款另列的要求，原文没有定出标准。以 AIMA 的认定为准；人道豁免（n.º 5）只免融入措施。',
+        'A decreto regulamentar sets the integration measures (art. 101(3)) and none has been found published; knowledge of Portuguese and constitutional values is a separate requirement in n.º 4 with no stated standard. AIMA’s finding decides; a humanitarian exemption (n.º 5) covers the measures only.',
+      ) + version,
+    ),
+  ];
+}
+
 export function ordinaryRenewal(ctx: PtFullContext) {
   const { req, at, L, check, pathway } = ctx;
   const e = req.renewal;
@@ -978,6 +1050,20 @@ export function ordinaryRenewal(ctx: PtFullContext) {
         ? e.purposeEvidence
         : undefined;
   const fees = e?.purpose === 'blue-card' ? p.aimaBlueFees : p.aimaOrdinaryFees;
+  const familyRule =
+    e?.purpose === 'family-reunification' &&
+    date >= p.familyRenewalIntegrationFrom.value;
+  // DL 85-B/2025 art. 2: a card that ended in its range is accepted until
+  // acceptedUntil (inclusive), then with AIMA's payment proof for proofDays.
+  // A proof for any other card has no stated validity (PD-442).
+  const expired = p.expiredPermitRenewal.value;
+  // The decree applies only from its entry into force, proof or not.
+  const inForce = at >= expired.from;
+  const inRange =
+    !!card?.to &&
+    card.to >= expired.expiredFrom &&
+    card.to <= expired.expiredUntil;
+  const proof = e?.paymentProofIssuedOn;
   const notes = [
     ...(e?.receiptIssuedOn
       ? [
@@ -991,6 +1077,33 @@ export function ordinaryRenewal(ctx: PtFullContext) {
             'Validity period of the renewal receipt',
             p.renewalReceiptDays.sources,
             ['PD-145'],
+          ),
+        ]
+      : []),
+    ...(inForce && (inRange || proof)
+      ? [
+          check(
+            'E01-PAYMENT-PROOF',
+            !inRange
+              ? undefined
+              : at <= expired.acceptedUntil
+                ? true
+                : proof
+                  ? proof <= at && at <= addDays(proof, expired.proofDays)
+                  : undefined,
+            '过期卡的过渡效力与 AIMA 续期缴费凭证',
+            'Transitional acceptance of an expired card and AIMA’s renewal payment proof',
+            p.expiredPermitRenewal.sources,
+            inRange ? [] : ['PD-442'],
+            inRange
+              ? L(
+                  `卡在 ${expired.expiredFrom} 至 ${expired.expiredUntil} 之间到期：接受至 ${expired.acceptedUntil}（含），此后凭 AIMA 续期缴费凭证，自签发起 ${expired.proofDays} 天有效。`,
+                  `The card ended between ${expired.expiredFrom} and ${expired.expiredUntil}: it is accepted until ${expired.acceptedUntil} (inclusive), then with AIMA’s renewal payment proof, valid ${expired.proofDays} days from issue.`,
+                )
+              : L(
+                  'DL 85-B/2025 的缴费凭证期限写在所列期间到期的卡之下；其他卡的缴费凭证效力待确认。',
+                  'DL 85-B/2025 sets the payment proof’s validity for cards that ended in the listed period; for other cards it is pending.',
+                ),
           ),
         ]
       : []),
@@ -1055,10 +1168,16 @@ export function ordinaryRenewal(ctx: PtFullContext) {
         foreignLaw('art. 78(2)(a), p66'),
         e?.purpose === 'employment' ? 'employment-renewal' : undefined,
       ),
-      housing(ctx, 'E03', [
-        foreignLaw('art. 78(2)(b), p66'),
-        residenceReg('DR 84/2007 art. 63(1)(c)'),
-      ]),
+      // A family reunification renewal under Lei 61/2025 checks the
+      // art. 101(1)(a) housing standard instead.
+      ...(familyRule
+        ? []
+        : [
+            housing(ctx, 'E03', [
+              foreignLaw('art. 78(2)(b), p66'),
+              residenceReg('DR 84/2007 art. 63(1)(c)'),
+            ]),
+          ]),
       check(
         'E04',
         all(compliance(r?.tax), compliance(r?.socialSecurity)),
@@ -1083,6 +1202,9 @@ export function ordinaryRenewal(ctx: PtFullContext) {
         ],
         ['PD-395'],
       ),
+      ...(e?.purpose === 'family-reunification'
+        ? familyRenewal(ctx, 'E06-FAMILY', e, familyRule)
+        : []),
       ...(e?.purpose === 'study'
         ? [
             health(ctx, 'E06-STUDY-HEALTH', [

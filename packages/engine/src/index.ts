@@ -91,6 +91,7 @@ export type {
 } from './portugal';
 export { evaluatePortugalFull } from './portugal-full';
 export type {
+  PtFamilyRenewalEvidence,
   PtFreeMovementEvidence,
   PtFullRequest,
   PtInvestment,

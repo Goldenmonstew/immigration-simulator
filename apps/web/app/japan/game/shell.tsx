@@ -14,6 +14,7 @@ import { createJapanDraft, type JapanDraft } from '../../../lib/japan-draft';
 import { japanModule } from '../../../lib/japan-module';
 import { encodeDraft } from '../../../lib/share';
 import { countryPath } from '../../../lib/site-countries';
+import { lapsedBy } from '../../game-shell/session';
 import { createGameShell } from '../../game-shell/shell';
 import type { GameCountry } from '../../game-shell/types';
 import styles from '../../uk/game/game.module.css';
@@ -112,6 +113,7 @@ export const jpCountry: GameCountry<JpKinds> = {
     months: jpGame.visaMonthsLeft(state),
     renewed: false,
     validTo: jpGame.status(state).expiresOn,
+    expired: lapsedBy(state, jpGame.status(state).expiresOn),
   }),
   absences: (state) =>
     state.timeline.trips.map((trip) => ({

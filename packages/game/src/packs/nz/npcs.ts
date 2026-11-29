@@ -799,8 +799,8 @@ export const nzNpcs: NzNpc[] = [
         'Nan’s coming for Sunday dinner with a boil-up. You’re on pudding.',
       ],
       [
-        '德国现在是冬天吧？我们这儿在海边吃圣诞午餐，你妈妈一定不信。',
-        'It’s winter in Germany now, isn’t it? We’re having Christmas lunch at the beach. Your mum won’t believe it.',
+        '德国现在是冬天吧？我们这儿圣诞在海边吃午餐，你妈妈一定不信。',
+        'It’s winter in Germany now, isn’t it? Here we have Christmas lunch at the beach. Your mum won’t believe it.',
         { season: 1 },
       ],
       [

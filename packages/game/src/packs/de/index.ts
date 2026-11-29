@@ -36,6 +36,7 @@ export const deGameContent: GameContentPack<
   loadCharacter: async (id) => hooks.characterOf(id),
   characterOf: hooks.characterOf,
   fishingSpot: { zhCN: '林登运河', en: 'the Lindenkanal' },
+  harvestSpot: { zhCN: '小菜园', en: 'the allotment' },
   places: dePlaces,
   actions: deActions,
   informationAction: { id: 'assessment', place: 'council' },
@@ -57,7 +58,6 @@ export const deGameContent: GameContentPack<
   beforeAction: hooks.beforeAction,
   afterAction: hooks.afterAction,
   afterActionAwards: hooks.afterActionAwards,
-  afterQuarter: hooks.afterQuarter,
   quarterEffects: (played) => [
     { type: 'stat', key: 'german', delta: played % 2 ? 0 : -b.germanDecay },
     { type: 'payroll' },

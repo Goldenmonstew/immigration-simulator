@@ -24,6 +24,7 @@ export const nzGameZh = {
   'nz.game.season3': '冬',
   'nz.game.season4': '春',
   'nz.game.visa': '旅行条件剩余 {count} 个月',
+  'nz.game.visaExpired': '旅行条件已到期',
   'nz.game.visaUrgent': '旅行条件即将或已经到期',
   'nz.game.visaReminderTitle': '新一季，看看旅行条件',
   'nz.game.visaReminder':
@@ -83,6 +84,7 @@ export const nzGameEn: Record<keyof typeof nzGameZh, string> = {
   'nz.game.season3': 'Winter',
   'nz.game.season4': 'Spring',
   'nz.game.visa': 'Travel conditions: {count} month{count:s} left',
+  'nz.game.visaExpired': 'Travel conditions ended',
   'nz.game.visaUrgent': 'Travel conditions ending or ended',
   'nz.game.visaReminderTitle': 'A new quarter: check your travel conditions',
   'nz.game.visaReminder':

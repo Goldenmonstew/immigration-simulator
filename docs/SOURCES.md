@@ -446,6 +446,8 @@
 | SRC-541 | GUIDANCE | 西班牙 · 移民国务秘书处 Instrucciones SEM 2/2026（乌克兰临时保护 Decisión de Ejecución (UE) 2022/382 持有人转入其他许可，9 页，2026-06-22 签署，文内无另行生效条款）：第六条第 2 款临时保护期间全额计入国内长期居留 5 年并与后续许可累计（p8）；第二条第 2 款计入 arraigo 的 2 年（p6）；第七条转换后须放弃临时保护（pp8–9）；未涉及入籍与欧盟长期居留 | https://inclusion.gob.es/documents/d/migraciones/instrucciones_transicion_desde_la_proteccion_temporal.pdf （索引页：https://inclusion.gob.es/web/migraciones/instrucciones ） | 2026-06-22 | 2026-11-29 | `policy-sources/2026-06-22-es-sem2-2026-proteccion-temporal.pdf`（sha256 `9d2755e5b788d45e63534169a90ceb4cea28c558cc461dc9e41711adc18e2e29`） | archived |
 | SRC-542 | LAW | 欧盟理事会 · 乌克兰临时保护的启动与各次延长：Decisión de Ejecución (UE) 2022/382（DO L 71 de 4.3.2022，6 页）art. 4 公布当日生效（p6）；Decisión 2023/2409（DO L 2023/2409 de 24.10.2023，2 页）art. 1 延长至 2025-03-04（p2）；Decisión 2024/1836（DO L 2024/1836 de 3.7.2024，2 页）art. 1 延长至 2026-03-04（p2）；Decisión 2025/1460（DO L 2025/1460 de 24.7.2025，3 页）art. 1 延长至 2027-03-04（p2）；Decisión 2026/1912（DO L 2026/1912 de 4.8.2026，5 页）art. 1 延长至 2028-03-04（p4），art. 3 自 2027-03-05 适用（p5），序言 (2)–(3) 列出初始一年至 2023-03-04、自动延长至 2024-03-04 及此前各次延长（p1）。引擎按各决定的公布日判断模拟日当时已知的期限 | https://www.boe.es/doue/2022/071/L00001-00006.pdf （条目：https://www.boe.es/buscar/doc.php?id=DOUE-L-2022-80366 ）；https://www.boe.es/doue/2023/2409/L00001-00002.pdf ；https://www.boe.es/doue/2024/1836/L00001-00002.pdf ；https://www.boe.es/doue/2025/1460/L00001-00003.pdf ；https://www.boe.es/doue/2026/1912/L00001-00005.pdf （条目：https://www.boe.es/buscar/doc.php?id=DOUE-L-2026-81261 ） | 2022-03-04；2023-10-24；2024-07-03；2025-07-24；2026-08-04 | 2026-11-29 | `policy-sources/2022-03-04-es-doue-decision-2022-382.pdf`（sha256 `6044d6bb561d49d5a3ca7ab8cd870029ad791d38072a37cb2ad53612c50d9726`）；`policy-sources/2023-10-24-es-doue-decision-2023-2409.pdf`（sha256 `091364bbd6558042750a123018c9ccc00460ab1f7cb0b934dd09a84ca28a4e61`）；`policy-sources/2024-07-03-es-doue-decision-2024-1836.pdf`（sha256 `e7a32d967f9be0fba806f594184281c8f34b9b19574280f13a6e4b362b881788`）；`policy-sources/2025-07-24-es-doue-decision-2025-1460.pdf`（sha256 `83724766a85134b22ddb69345638c45058c4813633254628a42c3f04f90ea79c`）；`policy-sources/2026-08-04-es-doue-decision-2026-1912.pdf`（sha256 `3e751915948acf2ba5e9e81c59f3ef3db130995cf9dae53bb9ad4d0a0a365c3a`） | archived |
 | SRC-543 | LAW | 欧盟理事会 · Directiva 2001/55/CE（临时保护最低标准，DO L 212 de 7.8.2001，12 页）：art. 4.1 保护期一年，未终止则每 6 个月自动延长、最长一年（p3）；art. 4.2 理事会可再延长至多一年（p3） | https://www.boe.es/doue/2001/212/L00012-00023.pdf | 2001-08-07 | 2026-11-29 | `policy-sources/2001-08-07-es-doue-directiva-2001-55.pdf`（sha256 `2fea19187d56868cdccbda786c6571c70701f0f5a60037f501601320bc3de1d9`） | archived |
+| SRC-545 | LAW | 葡萄牙 · Lei 47/2026，无国籍身份认定程序（落实 Lei 41/2023；DR 1.ª série n.º 158/2026，7 页） | https://files.diariodarepublica.pt/1s/2026/08/15800/0004000046.pdf | 2026-08-17 | 2026-11-29 | `policy-sources/2026-08-17-pt-lei-47-2026.pdf`（sha256 `ea0c123166cd6edd9843d0b0d8fe5df0ed09de19f6e517e7e9bcd970520e4e83`） | archived |
+| SRC-546 | LAW | 葡萄牙 · DL 85-B/2025，过期居留许可的效力延长与续期缴费凭证（DR 1.ª série n.º 123/2025 suplemento，2 页） | https://files.diariodarepublica.pt/1s/2025/06/12301/0000700008.pdf | 2025-06-30 | 2026-11-29 | `policy-sources/2025-06-30-pt-dl-85-b-2025.pdf`（sha256 `b1c07a8506ba2dff7430783bc27658f97b7865d04b8d994129548f4352ba18c6`） | archived |
 | SRC-575 | GUIDANCE | 新西兰：INZ Australian Resident Visa（澳大利亚公民与永久居民到埠获发的居民签证） | https://www.immigration.govt.nz/visas/australian-resident-visa/ | 页面无版本日 | 2026-11-29 | `policy-sources/2026-11-29-nz-inz-australian-resident-visa.html`（sha256 `cf8c604979359d767aafa6d11eed52cc0705df7193bdb13a35b35aba71a96f3f`） | archived |
 
 ## 登记备注（按 SRC）
@@ -1387,6 +1389,7 @@ SRC-090 BOE · Ley 39/2015 行政程序法 PDF。
 
 ## SRC-123 Lei n.º 23/2007（外国人法）
 
+- 任务 141：Lei 61/2025 art. 2 修订的 art. 101（PDF p5）：n.º 1 a)–b) 住房与不靠社会救助（sem recurso a apoios sociais）的生计；n.º 3 获准团聚后的家属须参加葡语与宪法原则价值培训、未成年人入读义务教育，具体由 decreto regulamentar 规定；n.º 4 除非原因不可归责于家属，家庭团聚许可续期须证明符合前几款的条件与措施（含不计社会救助）以及对葡语和宪法原则价值的认识；n.º 5 可经主管移民事务的政府成员以人道理由豁免融入措施。同法 art. 8（p9）：art. 2、3 适用于其施行后开始的行政程序；art. 9（p9）：公布次日（2025-10-23）施行。Lei 62/2026 未改 art. 101。
 - ARI 境外家属由担保人提出入境及居留申请，见 Lei 18/2022 附件 art. 103(1)、(3)（p81）。境内申请适用 Lei 61/2025 art. 2 修订的 art. 103(2)（p5），担保人的许可有效性及 ARI 等待期豁免见同法修订的 art. 98(1)、(3)(c)（p4）。
 - 任务 92：Lei 18/2022 附件 arts. 77–82（pp65–68）、90-A（p72）、121-I、125–131（pp100–104）分别用于授予、续期、永久居留、ARI、蓝卡与 ERLD。ERLD 因缺席丧失后的恢复条件与决定期限见 art. 131(4)–(5)（p104）。投资选五项与历史过渡查 Lei 56/2023 arts. 42–44、55，蓝卡与通用拒绝的中间修订查 SRC-491。ARI 家庭团聚的资格及等待期例外见 Lei 61/2025 art. 2 对 arts. 98(1)、98(3)(c)、99、103(2) 的修订（pp4–6）。Lei 62/2026 arts. 2、4 为后续修订。
 
@@ -2897,6 +2900,18 @@ art. 2 修改外国人法 arts. 77、81、121-I、121-J，扩展蓝卡欧盟累�
 §§38–39、44 及主文将退休提前取得的工作和居留条件锚定在停止工作时。葡萄牙对应条文见 SRC-478 art. 11(1)(a)、(2)–(5)。
 
 - `policy-sources/2020-01-22-pt-cjeu-c-32-19.pdf` → <https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=CELEX:62019CJ0032>
+## SRC-545 葡萄牙 · Lei 47/2026，无国籍身份认定程序
+
+arts. 1–4（p1）：程序由 AIMA 主管，依申请或依职权启动；art. 9(1)(a)（p3）：程序开启后发 6 个月临时居留许可，可续至最终决定；art. 13（p5）：由主管移民事务的政府成员（可授权 AIMA 理事会）作出认定决定；art. 15（p6）：程序免费；art. 17(1)（p6）：获认定的发 2 年临时居留许可，可续，并发无国籍人旅行证件；art. 19（p7）：取得葡萄牙或其他国籍、或另一国家给予类似身份即终止；art. 21（p7）：公布后次月第一日生效，即 2026-09-01。本法不修改国籍法；国籍法 art. 6(3) 的 4 年路径仍以 SRC-120 为准。议会立法记录（2026-07-03 最终表决，07-09 送委员会确定最终文本，08-11 送国家印刷局；公报 p7 载 2026-07-03 通过、08-07 颁布、08-10 副署），2026-08-17 公报刊登；见议会立法记录页 https://www.parlamento.pt/ActividadeParlamentar/Paginas/DetalheIniciativa.aspx?BID=315771（只作日期交叉核对，未存档）。
+
+- `policy-sources/2026-08-17-pt-lei-47-2026.pdf` → <https://files.diariodarepublica.pt/1s/2026/08/15800/0004000046.pdf>
+
+## SRC-546 葡萄牙 · DL 85-B/2025，过期居留许可的效力延长与续期缴费凭证
+
+art. 2(1)（p2）：有效期在 2020-02-22 至 2025-06-30 之间届满的居留许可，按原样接受至 2025-10-15；art. 2(2)（p2）：2025-10-15 之后，凭 AIMA 签发的续期缴费凭证（comprovativo do pagamento do pedido da respetiva renovação）接受，凭证自签发起 180 天有效；art. 3（p2）：公布次日生效，即 2025-07-01。本法是过渡安排，没有修改 Lei 23/2007 art. 78(7) 的续期回执 60 天（SRC-123，Lei 18/2022 重新公布 p67；Lei 62/2026 art. 4 未改该款）。
+
+- `policy-sources/2025-06-30-pt-dl-85-b-2025.pdf` → <https://files.diariodarepublica.pt/1s/2025/06/12301/0000700008.pdf>
+
 ### SRC-230 居民身份、旅行、变更、再发与通用递交条件
 
 RV2.5、RV2.10、RV1.5、RV1.15、RV1.20、R5.66 复用 SRC-072。入籍在境日算法继续使用 SRC-070、073。

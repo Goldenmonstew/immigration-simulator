@@ -218,7 +218,9 @@ export const esEvents: EsEvent[] = [
   {
     id: 'es-renta',
     channel: 'letter',
-    season: 2,
+    // The return opens in spring and runs to the end of June: summer's
+    // playable days fall inside it, spring's are all in March, before it.
+    season: 3,
     title: t('报税季', 'Tax return season'),
     text: t(
       '税务局的短信提醒你：年度个人所得税申报开始了。草稿已经生成，只要核对一遍。',
@@ -347,6 +349,8 @@ export const esEvents: EsEvent[] = [
     id: 'es-nochebuena',
     channel: 'letter',
     season: 1,
+    // Before Christmas Eve: the winter workday in December, not the Three Kings in January.
+    when: [{ dayKind: 'workday' }],
     title: t('平安夜的邀请', 'A Christmas Eve invitation'),
     text: t(
       '门缝里塞进来一张手写卡片：「平安夜九点，三楼，带上你自己就好。——楼上的邻居」',

@@ -266,6 +266,8 @@ test('a lease the balance cannot carry ends with a move to register', () => {
   const lease = next.log.find(({ id }) => id === 'brighter-home-return')!;
   expect(lease.text.zhCN).toContain('带阳台的公寓');
   expect(lease.text.en).toContain('flat with a balcony');
+  expect(lease.text.zhCN).toContain('账户余额不够');
+  expect(lease.text.en).toContain('balance cannot pay');
   // Updating the padrón next quarter restores the address evidence.
   const ward = visit(next, 'ward', 510);
   const updated = es.doActivity(ward, 'padron');
@@ -739,7 +741,11 @@ test('the last office day to file is named, and after it that none is left', () 
   // office closes at 14:00.
   const june = (seed: number) =>
     playTo(settle(es.newGame('exporter', seed, 'en')), '2027-06-01');
-  const yutong = june(2);
+  // Seed 3 books the slot and seed 1 does not (below), so both branches stay
+  // covered. Seed 2 also booked until task 133 moved the spring tax letter
+  // to summer, which shifts the random cursor (review133-1); the last office
+  // day, 2027-06-15, is the same on every seed.
+  const yutong = june(3);
   expect([yutong.date, yutong.day.date, yutong.day.kind]).toEqual([
     '2027-06-01',
     '2027-06-15',
@@ -753,14 +759,14 @@ test('the last office day to file is named, and after it that none is left', () 
   expect(notice(yutong)).toContain('2027-09-01 以居留卡过期收场');
   expect(es.cardNotice(yutong)!.en).toContain('the last chance to apply');
 
-  // Seed 2: the first try at 10:00 books a slot, with time left to file.
+  // Seed 3: the first try at 10:00 books a slot, with time left to file.
   const library = visit(yutong, 'library', 600);
   const booked = es.doActivity(library, 'cita-previa');
   expect(booked.flags).toContain('cita-booked');
   expect(notice(booked)).toContain(lastChance);
   expect(ids(visit(booked, 'visa', 700), 'visa')).toEqual(['settle']);
 
-  // Seed 2 at 12:30 without a slot: an hour to book and an hour to file no
+  // Seed 3 at 12:30 without a slot: an hour to book and an hour to file no
   // longer fit before 14:00, so the library no longer offers the try.
   const late = visit(yutong, 'library', 750);
   expect(notice(late)).toContain(noneLeft);

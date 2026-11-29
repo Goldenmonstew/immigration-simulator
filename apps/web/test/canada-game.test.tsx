@@ -134,8 +134,11 @@ function readBack(states: State[]) {
     expect(page.draft!.simulationDate, label).toBe(ca.assessedOn(state));
     expect(view(page.result!), label).toEqual(view(shownResult(state)));
     const progress = ca.progress(state);
+    // A met citizenship route shows the step reached (ready, applied, citizen).
+    const status = (outcome: string) =>
+      ['READY', 'FILED', 'CITIZEN'].includes(outcome) ? 'MET' : outcome;
     for (const column of ['pr', 'cit'] as const)
-      expect(progress[column].outcome, `${label} ${column}`).toBe(
+      expect(status(progress[column].outcome), `${label} ${column}`).toBe(
         page.result!.columns[0].pathways.find(
           ({ id }) => id === ca.columnPathway(state.timeline, column),
         )!.status,
@@ -475,4 +478,78 @@ test('the town map has every place, schedule stop and garden plot', () => {
   const [spawn] = layer('spawn');
   const home = layer('places').find((o) => o.name === 'home')!;
   expect([spawn.x, spawn.y - 16]).toEqual([home.x, home.y]);
+});
+
+test.each(['zh-CN', 'en'] as const)(
+  'the citizenship bar tells ready, applied and citizen apart in %s',
+  (locale) => {
+    const label = (outcome: ca.CaOutcome) =>
+      caCountry.outcomeLabel({ outcome, percent: 100 } as never, (key) =>
+        t(key, locale),
+      );
+    const labels = (['MET', 'READY', 'FILED', 'CITIZEN'] as const).map(label);
+    expect(new Set(labels).size).toBe(4);
+    expect(label('READY')).toBe(t('ca.game.citReady', locale));
+    expect(label('FILED')).toBe(t('ca.game.citFiled', locale));
+    expect(label('CITIZEN')).toBe(t('ca.game.citizen', locale));
+    // Only the oath says citizen.
+    for (const outcome of ['READY', 'FILED'] as const)
+      expect(label(outcome)).not.toMatch(/入籍$|^Citizen/);
+  },
+);
+
+test('on the day the last test fails, the bar and its details give the same result (review133-3)', () => {
+  const storage = new Map<string, string>();
+  vi.stubGlobal('localStorage', {
+    getItem: (key: string) => storage.get(key) ?? null,
+    setItem: (key: string, value: string) => storage.set(key, value),
+  });
+  const opening = settleAll(ca.newGame('citizen', 5, 'zh-CN'));
+  let state = nextQuarter(
+    settleAll(
+      ca.doActivity(
+        visit(jump(opening, '2027-09-01', '2027-09-14'), 'visa', 600),
+        'apply-citizenship',
+      ),
+    ),
+  );
+  for (let i = 0; i < 3; i++) {
+    state.stats.civics = 40;
+    state = settleAll(ca.doActivity(visit(state, 'visa', 600), 'cit-test'));
+    if (i < 2) state = nextQuarter(state);
+  }
+  expect(state.day.date).toBe('2028-06-13');
+  expect(state.pendingEvent).toBeUndefined();
+  const check = (day: State) => {
+    const bar = ca.progress(day).cit;
+    const detail = pathway(day, ca.columnPathway(day.timeline, 'cit'));
+    expect([bar.outcome, detail.status]).toEqual(['NOT_MET', 'NOT_MET']);
+    const html = render(
+      <>{caCountry.progressDetail(day, 'cit', (key) => t(key))}</>,
+    );
+    // The bar's label is the one the details show.
+    const label = caCountry.outcomeLabel(bar, (key) => t(key));
+    expect(label).toBe(t('country.status.NOT_MET'));
+    // The details' heading line (the time row may still be met).
+    expect(html).toContain(`· ${label}`);
+    expect(html).not.toContain(`· ${t('country.status.MET')}`);
+  };
+  check(state);
+  // The same after saving and reading the save back.
+  caShell.gameStorage('citizen', state);
+  check(caShell.previewGameSave('citizen').state!);
+});
+
+test('a citizenship bar ready to apply has details that say why (review133-3)', () => {
+  const opening = settleAll(ca.newGame('citizen', 5, 'zh-CN'));
+  const state = jump(opening, '2027-09-01', '2027-09-14');
+  // The bar and its details read the same assessment: met but for the fees,
+  // which are paid with the application.
+  expect(ca.progress(state).cit.outcome).toBe('READY');
+  const detail = pathway(state, ca.columnPathway(state.timeline, 'cit'));
+  expect(detail.status).toBe('UNKNOWN');
+  const html = render(
+    <>{caCountry.progressDetail(state, 'cit', (key) => t(key))}</>,
+  );
+  expect(html).toContain(t('ca.game.feesOnFiling'));
 });

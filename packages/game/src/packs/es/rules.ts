@@ -10,7 +10,7 @@ import {
   type EsTrip,
 } from '@uk-immigration/engine';
 import { spainFull2026_11 } from '@uk-immigration/policy-data';
-import { addDays, addMonths, firstWeekday } from '../../calendar';
+import { addDays, addMonths, quarterWorkday } from '../../calendar';
 import type { EvaluationAdapter } from '../../content-pack';
 import type { GameState, IsoDate, Locale, Progress, Text } from '../../model';
 import { esBalance as b } from './balance';
@@ -214,7 +214,7 @@ const minutesOf = (id: string) => esActions.find((a) => a.id === id)!.minutes;
  * Long-term residence needs a cita previa first, tried once a day at the
  * library; nationality goes straight to the civil registry.
  */
-function fileableToday(state: EsState, kind: 'lt' | 'nat') {
+export function fileableToday(state: EsState, kind: 'lt' | 'nat') {
   if (!office.dayKinds!.includes(state.day.kind)) return false;
   let minute = Math.max(state.day.minute, office.opens);
   if (kind === 'lt' && !state.flags.includes('cita-booked')) {
@@ -240,7 +240,7 @@ function officeDaysBefore(
   kind: 'lt' | 'nat',
 ) {
   const next = addMonths(state.date, b.monthsPerQuarter);
-  if (firstWeekday(addDays(next, 7), 2) <= deadline) return 'later';
+  if (quarterWorkday(next) <= deadline) return 'later';
   return state.day.date <= deadline && fileableToday(state, kind)
     ? 'today'
     : 'none';
@@ -341,7 +341,7 @@ function visaMonthsLeft(state: EsState): number {
 function workdayAfter(state: EsState, through: IsoDate): IsoDate {
   let quarter = state.date;
   while (quarter < through) quarter = addMonths(quarter, b.monthsPerQuarter);
-  return firstWeekday(addDays(quarter, 7), 2);
+  return quarterWorkday(quarter);
 }
 
 /**
@@ -361,8 +361,8 @@ function settleLeaseEnd(state: EsState) {
   );
   if (lease) {
     lease.text = {
-      zhCN: '带阳台的公寓短租到期，你搬回原来的住处，押金回到账户，额外房租停止。住址变了，记得更新 padrón。',
-      en: 'The lease on the flat with a balcony ends. You move back to your old place, recover the deposit and stop paying the extra rent. A new address means updating the padrón.',
+      zhCN: '账户余额不够在留足生活储备的同时再付下一季房租，你退掉带阳台的公寓，搬回原来的住处，押金回到账户，额外房租停止。住址变了，记得更新 padrón。',
+      en: 'The balance cannot pay next quarter’s rent and still keep the household reserve, so you give up the flat with a balcony and move back to your old place. The deposit comes back and the extra rent stops. A new address means updating the padrón.',
     };
     if (!state.flags.includes('lease-ended')) state.flags.push('lease-ended');
   }

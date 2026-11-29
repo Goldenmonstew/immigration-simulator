@@ -36,6 +36,7 @@ export const grGameContent: GameContentPack<
   loadCharacter: async (id) => hooks.characterOf(id),
   characterOf: hooks.characterOf,
   fishingSpot: { zhCN: '港口防波堤', en: 'the harbour breakwater' },
+  harvestSpot: { zhCN: '市立菜园', en: 'the municipal gardens' },
   places: grPlaces,
   actions: grActions,
   informationAction: { id: 'assessment', place: 'council' },
