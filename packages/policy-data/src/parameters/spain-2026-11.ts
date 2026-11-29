@@ -441,10 +441,24 @@ export const spainFull2026_11 = {
         },
       ],
     },
-    temporaryProtectionUntil: {
-      value: '2028-03-04',
+    /** "published/until": from each publication date, protection was known to last until that date. */
+    temporaryProtectionTerms: {
+      value: [
+        '2022-03-04/2023-03-04',
+        '2023-03-04/2023-09-04',
+        '2023-09-04/2024-03-04',
+        '2023-10-24/2025-03-04',
+        '2024-07-03/2026-03-04',
+        '2025-07-24/2027-03-04',
+        '2026-08-04/2028-03-04',
+      ],
       sources: [
-        { srcId: 'SRC-542', locator: 'Decisión 2026/1912 art. 1 (p4)' },
+        { srcId: 'SRC-543', locator: 'Directiva 2001/55/CE art. 4.1 (p3)' },
+        {
+          srcId: 'SRC-542',
+          locator:
+            'Decisión 2022/382 (DO L 71 de 4.3.2022); Decisiones 2023/2409, 2024/1836, 2025/1460 art. 1 (p2) y fechas de publicación; Decisión 2026/1912 art. 1 (p4), considerando (2) (p1)',
+        },
       ],
     },
     feeScheduleFrom: {

@@ -1408,3 +1408,4 @@
 | 1668 | 任务 142 审核修正（review142-1）页面：结果页加 ES-TP-RECORDS（时间类）、ES-E10 改归要件；政策页规则加 SRC-542 与 ES-TP-RECORDS；标题与变更摘要不再重复写年限；回读测试改用决定生效后的日期，并补"只在许可简表标临时保护"时结果页与对比页的 E 判断 | `apps/web/i18n/countries/spain-module.ts`、`apps/web/lib/sources.ts`、`apps/web/lib/spain-module.ts`、`apps/web/lib/spain-policy-rules.ts`、`apps/web/test/spain-links.test.tsx`、`apps/web/test/spain.test.tsx`、`PROGRESS.md` |
 | 1669 | 任务 142 报告追加审核修正（review142-1）一节 | `docs/tasks/reports/142-es-reform.md`、`PROGRESS.md` |
 | 1670 | 任务 142 审核修正（review142-2）来源与待定细节：SRC-542 补登 Decisión 2023/2409、2024/1836、2025/1460 并注明各次公布日；新登记 SRC-543（Directiva 2001/55/CE art. 4 自动延长）；PD-435 改为按日时间线口径，欧盟长居分开写"递交时的身份"与"既往期间能否计入" | `docs/SOURCES.md`、`docs/pending-details.md`、`PROGRESS.md` |
+| 1671 | 任务 142 审核修正（review142-2）参数：`temporaryProtectionTerms` 按公布日列出当时已知的保护期限（初始一年、两次自动延长、四次理事会延长），取代 `temporaryProtectionUntil` | `packages/policy-data/src/parameters/spain-2026-11.ts`、`PROGRESS.md` |
