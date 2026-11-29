@@ -2140,7 +2140,7 @@ test('an old draft with an "other" permission keeps its meaning; temporary prote
     protectedDraft,
   );
   const after = pathway(protectedDraft, 'IE-NATURALISATION');
-  expect(after.status).toBe('NOT_MET');
+  expect(after.status).toBe('UNKNOWN');
   expect(after.pendingDetails).toContain('PD-460');
   expect(t('ie.option.permissionKind.other', 'en')).toBe('Other');
 });
@@ -2172,4 +2172,72 @@ test('the dependent young adult answer is asked only for ordinary naturalisation
     irelandRequest({ ...young, pathways: ['IE-SPOUSE'] }, 'IE-SPOUSE')
       .citizenship?.dependentYoungAdult,
   ).toBeUndefined();
+});
+
+test('review146-1: the young adult question names entry as a minor, and parent-covered time reads back', () => {
+  for (const locale of ['zh-CN', 'en'] as const) {
+    expect(t('ie.hint.dependentYoungAdult', locale)).toMatch(
+      locale === 'en' ? /before turning 18/ : /未满 18 岁时/,
+    );
+    expect(t('ie.field.dependentYoungAdult', locale)).toContain(
+      String(irelandFull2026_11.naturalisation.age.value.dependentStudentMax),
+    );
+  }
+  const covered: IrelandDraft = {
+    ...naturalisationDraft,
+    dateOfBirth: '2004-06-01',
+    permissions: [
+      { kind: 'parent-covered', from: '2014-01-01', to: '2024-12-31' },
+      { kind: 'stamp4', from: '2025-01-01' },
+    ],
+    citizenship: { ...naturalisationDraft.citizenship, dependentYoungAdult: true },
+  };
+  expect(decodeDraft(ie, encodeDraft(ie, covered))).toEqual(covered);
+  expect(pathway(covered, 'IE-NATURALISATION').status).toBe('UNKNOWN');
+});
+
+test('review146-1: each written answer links to its own record, and PQ 455 is not cited for naturalisation', () => {
+  const records: Record<string, string> = {
+    'PQ 688': 'dail/2021-03-03/writtens/mul@/dbsect_601.xml',
+    'PQ 488': 'dail/2021-09-21/writtens/mul@/dbsect_423.xml',
+    'PQ 455': 'dail/2022-03-08/writtens/mul@/dbsect_422.xml',
+    'PQ 782': 'dail/2026-02-10/writtens/mul@/dbsect_557.xml',
+    'PQ 385': 'dail/2026-10-01/writtens/mul@/dbsect_322.xml',
+  };
+  const rules = ie.policy.rules['ie.current-law-2026-11'];
+  const cited = rules.flatMap((rule) => rule.sources);
+  let checked = 0;
+  for (const source of cited) {
+    const pq = Object.keys(records).find((key) => source.locator.includes(key));
+    if (!pq) continue;
+    checked++;
+    expect(source.url, source.locator).toContain(records[pq]);
+  }
+  expect(checked).toBeGreaterThanOrEqual(4);
+  const naturalisation = rules.filter((rule) =>
+    ['IE-NAT-CONTINUOUS', 'IE-NAT-PRIOR'].includes(rule.id),
+  );
+  for (const rule of naturalisation)
+    expect(rule.sources.some((s) => s.locator.includes('PQ 455'))).toBe(false);
+  // The register lists PQ 455 under its own record.
+  expect(ie.policy.sourceUrls['SRC-568']).toBeDefined();
+});
+
+test('review146-1: the continuous residence detail says when COVID-19 extensions count', () => {
+  const draft: IrelandDraft = {
+    ...naturalisationDraft,
+    simulationDate: '2022-03-01',
+    permissions: [
+      { kind: 'stamp4', from: '2016-01-01', to: '2021-06-30' },
+      { kind: 'stamp4', from: '2021-12-01' },
+    ],
+  };
+  const check = pathway(draft, 'IE-NATURALISATION', 'en').checks.find(
+    (item) => item.id === 'IE-NAT-CONTINUOUS',
+  )!;
+  expect(check.explanation).toContain('COVID-19 automatic extensions count');
+  const plain = pathway(naturalisationDraft, 'IE-NATURALISATION', 'en').checks.find(
+    (item) => item.id === 'IE-NAT-CONTINUOUS',
+  )!;
+  expect(plain.explanation).not.toContain('COVID-19');
 });

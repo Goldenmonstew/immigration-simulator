@@ -47,9 +47,6 @@ export const zhCN = {
   'ie.policy.change.family2025Summary': `自此日起，C 类担保人按修订版等满 ${categoryCWaitMonths} 个月，无子女伴侣按上一税年税前收入超过 ${euro(categoryC)} 核对。`,
   'ie.policy.change.registrationFee': 'IRP 登记费调整',
   'ie.policy.change.registrationFeeSummary': `自此日起，须缴费的登记或续期按 S.I. 421/2025 收费 ${registrationFee}，法定豁免情形除外。`,
-  'ie.policy.change.temporaryProtection': '临时保护期间不计入入籍',
-  'ie.policy.change.temporaryProtectionSummary':
-    '司法、内政与移民部推出临时保护过渡计划时写明：临时保护期间不是入籍的 reckonable residence，过渡计划发放的 Stamp 4 计入。这是部门口径，1956 年法 s16A 尚未修改。',
   'ie.policy.change.minor': '境内出生未成年人入籍居住要求',
   'ie.policy.change.minorSummary': `自此日起，在共和国出生的未成年人按递交前连续 ${minorContinuous} 年加此前 ${minor.windowYears} 年内累计 ${minor.priorYears} 年的居住核对（s15B 修订）。`,
   'ie.policy.category': '类别',
@@ -130,10 +127,6 @@ export const en: Record<keyof typeof zhCN, string> = {
   'ie.policy.change.family2025Summary': `From this date, Category C sponsors wait ${categoryCWaitMonths} months under the revised policy, and a couple without children needs gross income above ${euro(categoryC)} in the previous tax year.`,
   'ie.policy.change.registrationFee': 'IRP registration fee',
   'ie.policy.change.registrationFeeSummary': `From this date, a registration or renewal that is not exempt costs ${registrationFee} under S.I. 421/2025.`,
-  'ie.policy.change.temporaryProtection':
-    'Temporary protection does not count for naturalisation',
-  'ie.policy.change.temporaryProtectionSummary':
-    'Launching the Temporary Protection Transition Scheme, the Department of Justice, Home Affairs and Migration said time on temporary protection is not reckonable residence for naturalisation, while the scheme’s Stamp 4 counts. This is the Department’s position; section 16A of the 1956 Act has not been amended.',
   'ie.policy.change.minor': 'Residence for minors born in the State',
   'ie.policy.change.minorSummary': `From this date, a minor born in the State needs ${minorContinuous} year of continuous residence before filing plus ${minor.priorYears} years in the ${minor.windowYears} before that (amended s15B).`,
   'ie.policy.category': 'Category',

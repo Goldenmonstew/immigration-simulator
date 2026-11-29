@@ -3,6 +3,12 @@ import { irelandFull2026_11 } from '@uk-immigration/policy-data';
 // Questionnaire wording for Ireland: ie.field.<label>, ie.hint.<hint> and
 // ie.option.<label>.<value> follow lib/ireland-fields.ts.
 const { taxYearsA } = irelandFull2026_11.family.income.value;
+// Ages and COVID-19 extension years in hints come from the parameters.
+const { adult, dependentStudentMax } =
+  irelandFull2026_11.naturalisation.age.value;
+const notices = irelandFull2026_11.naturalisation.covidExtensions.value;
+const covidFrom = notices[0].expiringFrom.slice(0, 4);
+const covidTo = notices[notices.length - 1].expiringTo.slice(0, 4);
 const messages = {
   'ie.form.step0': ['日期与评估路径', 'Dates and pathways'],
   'ie.form.step1': [
@@ -170,12 +176,12 @@ const messages = {
     'Where you are on the simulation date. In-State registration, renewal and most naturalisation checks use this day.',
   ],
   'ie.hint.permissions': [
-    '按 IRP 卡或护照印章，每段许可填一行；按时续期的接着填下一段。学生许可、等待国际保护决定的期间、临时保护和在北爱尔兰合法居住的期间也请填上，它们按规则分别计入或不计入。临时保护过渡计划（Temporary Protection Transition Scheme）批准后的许可按 Stamp 4 填，从批准信日期起。',
-    'Going by your IRP cards or passport stamps, add a row for each permission, then the next one if renewed on time. Include student permissions, time waiting for a protection decision, temporary protection and lawful residence in Northern Ireland: the rules count or exclude them as applicable. A permission under the Temporary Protection Transition Scheme is Stamp 4, from the date of the grant letter.',
+    '按 IRP 卡或护照印章，每段许可填一行；按时续期的接着填下一段。学生许可、等待国际保护决定的期间、临时保护和在北爱尔兰合法居住的期间也请填上，它们按规则分别计入或不计入。临时保护过渡计划（Temporary Protection Transition Scheme）批准后的许可选对应的 Stamp 4 选项，从批准信日期起。未成年时没有自己的许可、由父母的许可覆盖的期间可以按"由父母的许可覆盖"填，只在以受扶养青年身份申请入籍时有意义。',
+    'Going by your IRP cards or passport stamps, add a row for each permission, then the next one if renewed on time. Include student permissions, time waiting for a protection decision, temporary protection and lawful residence in Northern Ireland: the rules count or exclude them as applicable. For a permission under the Temporary Protection Transition Scheme, choose its Stamp 4 option, from the date of the grant letter. Time without your own permission as a child, covered by a parent’s permission, can be entered as "covered by a parent’s permission"; it only matters when applying for naturalisation as a dependent young adult.',
   ],
   'ie.hint.permissionTo': [
-    '仍有效可留空。旧许可在卡上到期日之前就被新许可取代的，填实际的最后一天。2020 至 2022 年新冠期间卡已到期、靠自动延期留下的，填卡上的到期日即可，延期期间按规则计入入籍。',
-    'Leave blank if still valid. If a permission was replaced before the expiry printed on its card, enter its actual last day. If your card expired during COVID-19 (2020 to 2022) and you stayed on the automatic extensions, enter the expiry on the card: the rules count the extension for naturalisation.',
+    `仍有效可留空。旧许可在卡上到期日之前就被新许可取代的，填实际的最后一天。${covidFrom} 至 ${covidTo} 年新冠期间卡已到期、靠自动延期留下的，填卡上的到期日即可，延期期间按规则计入入籍。`,
+    `Leave blank if still valid. If a permission was replaced before the expiry printed on its card, enter its actual last day. If your card expired during COVID-19 (${covidFrom} to ${covidTo}) and you stayed on the automatic extensions, enter the expiry on the card: the rules count the extension for naturalisation.`,
   ],
   'ie.hint.trips': [
     '每次离开爱尔兰填一行，计划中的出行也可以填。出境当天和回来当天不算缺席。',
@@ -198,8 +204,8 @@ const messages = {
     'Add one row per calendar year: the years touched by the year before filing and each year of the earlier residence you claim. Count the strong and supporting documents in your name. Also add any other year ISD names. The points are listed under naturalisation.proof on the policy page.',
   ],
   'ie.hint.dependentYoungAdult': [
-    '递交时 18 至 23 岁、随家庭合法来到爱尔兰，正在境内读中学或中学毕业后直接在境内升读第三级教育，住宿和生活费依靠父母。答"是"时，学生 Stamp 2／2A 期间可能由部长酌情计入，结果按待确认显示。',
-    'Aged 18 to 23 when you apply, came to Ireland legally with your family, at secondary school here or went straight on to third-level education here, and dependent on your parents for accommodation and living costs. If yes, student Stamp 2 or 2A time may be accepted at the Minister’s discretion, and the result shows it as to be confirmed.',
+    `递交时 ${adult} 至 ${dependentStudentMax} 岁；未满 18 岁时随家庭合法来到爱尔兰；正在境内读中学，或中学毕业后直接在境内升读第三级教育；住宿和生活费依靠父母。四项都符合才答"是"。答"是"时，学生 Stamp 2／2A 期间和许可记录里"由父母的许可覆盖"的期间可能由部长酌情计入，结果按待确认显示。`,
+    `Aged ${adult} to ${dependentStudentMax} when you apply; came to Ireland legally with your family before turning 18; at secondary school here, or went straight on to third-level education here; and dependent on your parents for accommodation and living costs. Answer yes only if all four apply. If yes, student Stamp 2 or 2A time and periods recorded as "covered by a parent’s permission" may be accepted at the Minister’s discretion, and the result shows them as to be confirmed.`,
   ],
   'ie.hint.residence': [
     '实际在爱尔兰居住的时段及其法律性质。许可和出境另行记录。',
@@ -374,8 +380,8 @@ const messages = {
     'Under full age but in a recognised marriage',
   ],
   'ie.field.dependentYoungAdult': [
-    '以受扶养青年身份申请（18 至 23 岁）',
-    'Applying as a dependent young adult (aged 18 to 23)',
+    `以受扶养青年身份申请（${adult} 至 ${dependentStudentMax} 岁，未成年时随家庭合法来到爱尔兰）`,
+    `Applying as a dependent young adult (aged ${adult} to ${dependentStudentMax}, came to Ireland legally with your family as a child)`,
   ],
   'ie.field.character': ['品格与刑事记录', 'Character and criminal record'],
   'ie.field.record': ['刑事记录', 'Criminal record'],
@@ -1447,6 +1453,14 @@ const messages = {
   'ie.option.permissionKind.ni-residence': [
     '在北爱尔兰合法居住',
     'Lawful residence in Northern Ireland',
+  ],
+  'ie.option.permissionKind.stamp4-tpts': [
+    'Stamp 4（临时保护过渡计划，自批准信日期起）',
+    'Stamp 4 (Temporary Protection Transition Scheme, from the grant letter)',
+  ],
+  'ie.option.permissionKind.parent-covered': [
+    '由父母的许可覆盖（未成年或受扶养期间）',
+    'Covered by a parent’s permission (as a minor or dependant)',
   ],
   'ie.option.permissionKind.temporary-protection': [
     '临时保护（Temporary Protection，乌克兰）',

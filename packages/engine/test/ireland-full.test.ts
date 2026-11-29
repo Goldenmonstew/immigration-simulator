@@ -3937,6 +3937,55 @@ describe('Ireland dependent young adults (task 146)', () => {
     );
   });
 
+  test('residence evidence reads student time the same way as the clock (review146-1 #4)', () => {
+    const request = (dependentYoungAdult?: boolean): Partial<IrelandFullRequest> => ({
+      dateOfBirth: '2004-06-01',
+      permissions: [
+        { kind: 'stamp3', from: '2020-01-01', to: '2023-12-31' },
+        { kind: 'student', from: '2024-01-01', to: '2024-12-31' },
+        { kind: 'stamp4', from: '2025-01-01' },
+      ],
+      citizenship: {
+        ...citizen,
+        dependentYoungAdult,
+        residenceEvidence: {
+          requiredYears: [],
+          years: evidenceYears(2020, 2026).map((year) =>
+            year.year === 2021 ? { ...year, strong: 0 } : year,
+          ),
+        },
+      },
+    });
+    checks('IE-NATURALISATION', request(), {
+      'NAT-CONTINUOUS': 'MET',
+      'NAT-PRIOR': 'MET',
+      A08: 'NOT_MET',
+    });
+    checks('IE-NATURALISATION', request(true), {
+      'NAT-CONTINUOUS': 'MET',
+      'NAT-PRIOR': 'MET',
+      A08: 'UNKNOWN',
+    });
+  });
+
+  test('time covered by a parent\'s permission counts only on the wider reading (review146-1 risk 1)', () => {
+    const covered: Partial<IrelandFullRequest> = {
+      dateOfBirth: '2004-06-01',
+      permissions: [
+        { kind: 'parent-covered', from: '2014-01-01', to: '2024-12-31' },
+        { kind: 'stamp4', from: '2025-01-01' },
+      ],
+    };
+    const young = result('IE-NATURALISATION', {
+      ...covered,
+      citizenship: { ...citizen, dependentYoungAdult: true },
+    });
+    expect(young.status).toBe('UNKNOWN');
+    expect(young.pendingDetails).toContain('PD-462');
+    const not = result('IE-NATURALISATION', { ...covered, citizenship: citizen });
+    expect(not.status).toBe('FUTURE');
+  });
+
   test('the spouse route does not use it', () => {
     checks(
       'IE-SPOUSE',
@@ -3948,4 +3997,31 @@ describe('Ireland dependent young adults (task 146)', () => {
       { 'NAT-CONTINUOUS': 'NOT_MET' },
     );
   });
+});
+
+// review146-1 risk 2: the COVID-19 extensions are for the s15 and s15A
+// clocks only; other routes read the same permissions as before.
+test('the COVID-19 extensions do not change the minor route', () => {
+  const trips = [{ departed: '2021-08-01', returned: '2021-08-10' }];
+  // Residence entered on both sides of the trip: the gap counts as lawful
+  // residence only when a permission covers the trip.
+  const citizenship: IrelandCitizenship = {
+    ...naturalisationFacts,
+    residence: [
+      { from: '2014-01-01', to: '2021-07-31', basis: 'reckonable' },
+      { from: '2021-08-11', basis: 'reckonable' },
+    ],
+  };
+  const run = (to: string) =>
+    result('IE-MINOR-BORN-IN-STATE', {
+      ...naturalisationApplications['IE-MINOR-BORN-IN-STATE'],
+      trips,
+      citizenship,
+      permissions: [
+        { kind: 'stamp4', from: '2014-01-01', to },
+        { kind: 'stamp4', from: '2021-12-01' },
+      ],
+    });
+  // Expiring 2021-06-30 falls in the seventh notice; 2020-03-19 in none.
+  expect(run('2021-06-30')).toEqual(run('2020-03-19'));
 });

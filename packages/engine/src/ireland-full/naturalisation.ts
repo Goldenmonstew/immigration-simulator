@@ -200,7 +200,12 @@ function tripPeriods(trips: IeTrip[]) {
   }));
 }
 
-function residenceWithTrips(c: IrelandCitizenship, req: IeRequest) {
+function residenceWithTrips(
+  c: IrelandCitizenship,
+  req: IeRequest,
+  /** s15 and s15A only: confirmed COVID-19 extensions cover trips (PD-461). */
+  covid: boolean,
+) {
   let residence = c.residence;
   if (!residence || !req.trips.length) return residence;
   const day = req.simulationDate;
@@ -208,7 +213,9 @@ function residenceWithTrips(c: IrelandCitizenship, req: IeRequest) {
   const ranges = mergePeriods(residence.filter(({ basis }) => basis !== 'excluded'), day);
   const permissions = [
     ...permissionValidity(req.permissions),
-    ...covidExtensions(req.permissions, day),
+    ...(covid
+      ? covidExtensions(req.permissions, day).filter(({ confirmed }) => confirmed)
+      : []),
   ];
   const reckonable = permissions.filter(({ kind }) => RECKONABLE.includes(kind));
   const excluded = [
@@ -597,6 +604,7 @@ export function naturalisation(
       ? { ...c, residence: unregistered.map((period) => ({ ...period, basis: 'reckonable' })) }
       : c,
     req,
+    route === 'IE-NATURALISATION' || isSpouse,
   );
   const adultAge = ageAtLeast(dob, day, p.age.value.adult);
   const appropriateAge =
@@ -782,11 +790,17 @@ export function naturalisation(
       counted: counted[kind],
     };
     const ids = ['NAT-CONTINUOUS', 'NAT-ABSENCES', 'NAT-PRIOR'];
-    const young = !isSpouse && req.dependentYoungAdultBorn ? ['PD-462'] : [];
+    const clockDetails = [
+      ...(req.permissions.some(({ kind }) => kind === 'temporary-protection')
+        ? ['PD-460']
+        : []),
+      ...(covidExtensions(req.permissions, day).length ? ['PD-461'] : []),
+      ...(!isSpouse && req.dependentYoungAdultBorn ? ['PD-462'] : []),
+    ];
     const pending = [
-      ['PD-114', 'PD-321', ...(evidence ? ['PD-323'] : []), ...young],
+      ['PD-114', 'PD-321', ...(evidence ? ['PD-323'] : []), ...clockDetails],
       ['PD-111'],
-      ['PD-112', 'PD-113', 'PD-114', ...(evidence ? ['PD-323'] : []), ...young],
+      ['PD-112', 'PD-113', 'PD-114', ...(evidence ? ['PD-323'] : []), ...clockDetails],
     ];
     a.time(
       clock,
