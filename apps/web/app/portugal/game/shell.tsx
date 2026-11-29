@@ -22,6 +22,7 @@ import {
 } from '../../../lib/portugal-module';
 import { encodeDraft } from '../../../lib/share';
 import { countryPath } from '../../../lib/site-countries';
+import { lapsedBy } from '../../game-shell/session';
 import { createGameShell } from '../../game-shell/shell';
 import type { GameCountry } from '../../game-shell/types';
 import styles from '../../uk/game/game.module.css';
@@ -158,6 +159,7 @@ export const ptCountry: GameCountry<PtKinds> = {
     renewed: state.flags.includes('quarter-visa-renewed'),
     pending: ptGame.renewalPending(state),
     validTo: ptGame.currentCard(state).to,
+    expired: lapsedBy(state, ptGame.currentCard(state).to),
   }),
   restoreTimeline: ptGame.restoreTimeline,
   absences: (state) =>

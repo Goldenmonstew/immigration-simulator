@@ -19,6 +19,7 @@ export const caGameZh = {
     '在哈利法克斯港边的枫港安顿下来。上班、学英语、赶节日，把四季过成自己的故事。',
   'ca.game.chooseCharacter': '谁将搬进枫港？',
   'ca.game.visa': '身份证件剩余 {count} 个月',
+  'ca.game.visaExpired': '身份证件已过期',
   'ca.game.visaUrgent': '身份证件即将到期',
   'ca.game.visaReminderTitle': '新一季，看看证件日期',
   'ca.game.visaReminder':
@@ -66,6 +67,7 @@ export const caGameEn: Record<keyof typeof caGameZh, string> = {
     'Settle into Maple Harbour on Halifax harbour. Work, learn English, join the festivals and make the seasons your own.',
   'ca.game.chooseCharacter': 'Who is moving to Maple Harbour?',
   'ca.game.visa': 'Status document: {count} month{count:s} left',
+  'ca.game.visaExpired': 'Status document expired',
   'ca.game.visaUrgent': 'Status document ending soon',
   'ca.game.visaReminderTitle': 'A new quarter: check your status document',
   'ca.game.visaReminder':

@@ -23,6 +23,7 @@ import {
 } from '../../../lib/country-module';
 import { encodeDraft } from '../../../lib/share';
 import { countryPath } from '../../../lib/site-countries';
+import { lapsedBy } from '../../game-shell/session';
 import { createGameShell } from '../../game-shell/shell';
 import type { GameCountry } from '../../game-shell/types';
 import styles from '../../uk/game/game.module.css';
@@ -151,6 +152,7 @@ export const caCountry: GameCountry<CaKinds> = {
     // so it raises no reminder or warning colour.
     renewed: state.timeline.document.kind === 'pr-card',
     validTo: state.timeline.document.expires,
+    expired: lapsedBy(state, state.timeline.document.expires),
   }),
   furnishingNames: caGame.caFurnishingNames,
   absences: (state) =>

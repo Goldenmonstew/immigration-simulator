@@ -19,6 +19,7 @@ import {
 import { greeceModule } from '../../../lib/greece-module';
 import { encodeDraft } from '../../../lib/share';
 import { countryPath } from '../../../lib/site-countries';
+import { lapsedBy } from '../../game-shell/session';
 import { createGameShell } from '../../game-shell/shell';
 import type { GameCountry } from '../../game-shell/types';
 import styles from '../../uk/game/game.module.css';
@@ -160,6 +161,7 @@ export const grCountry: GameCountry<GrKinds> = {
     months: grGame.visaMonthsLeft(state),
     renewed: state.flags.includes('quarter-visa-renewed'),
     validTo: state.timeline.currentCardExpiresOn,
+    expired: lapsedBy(state, state.timeline.currentCardExpiresOn),
   }),
   absences: (state) =>
     state.timeline.trips.map((trip) => ({

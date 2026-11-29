@@ -24,6 +24,7 @@ import {
   presentUnitedStatesResult,
   unitedStatesModule,
 } from '../../../lib/united-states-module';
+import { lapsedBy } from '../../game-shell/session';
 import { createGameShell } from '../../game-shell/shell';
 import type { GameCountry } from '../../game-shell/types';
 import styles from '../../uk/game/game.module.css';
@@ -180,6 +181,7 @@ export const usCountry: GameCountry<UsKinds> = {
       (filed) => usGame.filedBy(filed, state.day.date),
     ),
     validTo: state.timeline.travel.cardExpiresOn,
+    expired: lapsedBy(state, state.timeline.travel.cardExpiresOn),
   }),
   absences: (state) =>
     state.timeline.trips.map((trip) => ({

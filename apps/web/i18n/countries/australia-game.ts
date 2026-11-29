@@ -23,6 +23,7 @@ export const auGameZh = {
     '在维多利亚州的海边小镇金合欢湾安顿下来。上班、报税、码头钓鱼、过节，把南半球的四季过成自己的故事。',
   'au.game.chooseCharacter': '谁将搬进金合欢湾？',
   'au.game.visa': '签证剩余 {count} 个月',
+  'au.game.visaExpired': '签证已过期',
   'au.game.visaUrgent': '签证即将到期',
   'au.game.visaReminderTitle': '新一季，看看签证日期',
   'au.game.visaReminder':
@@ -71,6 +72,7 @@ export const auGameEn: Record<keyof typeof auGameZh, string> = {
     'Settle into Wattle Bay, a seaside town in regional Victoria. Work, lodge your tax, fish off the jetty, join the town days and make the southern seasons your own.',
   'au.game.chooseCharacter': 'Who is moving to Wattle Bay?',
   'au.game.visa': 'Visa: {count} month{count:s} left',
+  'au.game.visaExpired': 'Visa expired',
   'au.game.visaUrgent': 'Visa ending soon',
   'au.game.visaReminderTitle': 'A new quarter: check your visa',
   'au.game.visaReminder':

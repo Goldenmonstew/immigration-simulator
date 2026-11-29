@@ -34,6 +34,18 @@ export function isPlaceOpen(
   );
 }
 
+/**
+ * Whether a document valid to `to` has lapsed on the day shown, or once the
+ * story is over, on its ending date (`VisaStatus.expired`).
+ */
+export function lapsedBy(
+  state: { date: string; day: { date: string } },
+  to: string | undefined,
+): boolean {
+  const today = state.day.date > state.date ? state.day.date : state.date;
+  return to !== undefined && to < today;
+}
+
 export interface GameSave<S> {
   state: S | undefined;
   available: boolean;

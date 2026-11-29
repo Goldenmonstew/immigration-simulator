@@ -1436,6 +1436,7 @@ test.each(['zh-CN', 'en'] as const)(
 test('visa HUD follows all adjoining permissions, but not a renewal after a gap', () => {
   const state = at(600);
   state.date = '2024-04-15';
+  state.day.date = '2024-04-23';
   state.timeline.episodes = [
     {
       ...state.timeline.episodes[0],
