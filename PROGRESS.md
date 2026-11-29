@@ -1415,3 +1415,4 @@
 | 1675 | 任务 142 审核修正（review142-3）引擎：模拟日早于 2022-03-04 时不再崩溃（没有临时保护记录的草稿不查期限表，表内无当时期限即按尚无该制度处理）；递交日仍持临时保护时不再比较既往期间、不显示 ES-E11 | `packages/engine/src/spain-full.ts`、`packages/engine/src/spain-residence.ts`、`packages/engine/test/spain-temporary-protection.test.ts`、`PROGRESS.md` |
 | 1676 | 任务 142 审核修正（review142-3）页面：问卷"乌克兰临时保护"选项只标许可类别，不再写欧盟长居计入口径；政策页变更记录标题标明 2026-06-22 为 SEM 2/2026 签署日；补 2021 年模拟日的本机草稿、分享链接与对比计算回读测试及文案测试 | `apps/web/i18n/countries/spain-form.ts`、`apps/web/i18n/countries/spain-module.ts`、`apps/web/test/spain-links.test.tsx`、`PROGRESS.md` |
 | 1677 | 任务 142 报告追加审核修正（review142-3）一节，前段旧口径加注 | `docs/tasks/reports/142-es-reform.md`、`PROGRESS.md` |
+| 1678 | 任务 142 合并前收尾（review142-4）：类型注释、测试名与报告里"欧盟长居一律不计"的旧表述改为现行口径，不动逻辑与断言；报告记第四轮通过 | `packages/engine/src/spain-residence.ts`、`packages/engine/test/spain-temporary-protection.test.ts`、`docs/tasks/reports/142-es-reform.md`、`PROGRESS.md` |

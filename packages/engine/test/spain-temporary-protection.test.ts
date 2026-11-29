@@ -5,8 +5,9 @@ import type { EsEuPeriod, EsFullInput, EsResidenceFacts } from '../src';
 // Task 142: Ukraine temporary protection (Decision 2022/382, in force
 // 2022-03-04 and extended to 2028-03-04, SRC-542). SRC-541 Instrucción
 // sexta.2 (p8) counts it in full for national long-term residence;
-// Directive 2003/109 art. 3.2.b (SRC-331) excludes it from EU status;
-// nationality has no guidance (PD-435).
+// for EU status, Directive 2003/109 art. 3.2.b (SRC-331) excludes people still
+// holding it at filing, and past periods after a change of status are
+// unconfirmed; nationality has no guidance (PD-435).
 const residence: EsResidenceFacts = { tripDetails: [] };
 const tp: EsEuPeriod = {
   from: '2022-04-01',
@@ -37,7 +38,7 @@ const row = (
 const has = (p: ReturnType<typeof run>[number], id: string) =>
   p.checks.some((c) => c.id === id);
 
-test('temporary protection counts for L, not for E, and makes N unknown when it changes the outcome', () => {
+test('temporary protection counts for L, leaves past periods for E unconfirmed, and makes N unknown when it changes the outcome', () => {
   const [n, l, e] = run({ residence: { ...residence, periods: [tp, after] } });
   expect(row(l, 'ES-L01-PERMIT').status).toBe('MET');
   expect(row(l, 'ES-L15').status).toBe('MET');

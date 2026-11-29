@@ -237,7 +237,11 @@ export interface EsEuPeriod {
     | 'protection'
     | 'asylum-wait'
     | 'temporary-only'
-    /** Decision (EU) 2022/382: counts for L (SRC-541), never for E (Directive 2003/109 art. 3.2.b). */
+    /**
+     * Decision (EU) 2022/382: counts for L (SRC-541). For E, not applicable while
+     * still held at filing (Directive 2003/109 art. 3.2.b); past periods after a
+     * change of status are unconfirmed (PD-435).
+     */
     | 'temporary-protection'
     | 'unclassified';
   /** For asylum-wait, this exact application led to protection in Spain. */
