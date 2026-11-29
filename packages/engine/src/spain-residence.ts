@@ -1149,7 +1149,7 @@ export function residencePath(
           on(tp.conflicts)
             ? undefined
             : on(tp.days)
-              ? day <= tp.until
+              ? tp.until && day <= tp.until
                 ? false
                 : undefined
               : true,

@@ -47,8 +47,8 @@ export interface EsFullRequest extends EsRequest {
   protection?: {
     days: { from: IsoDate; to?: IsoDate }[];
     conflicts: { from: IsoDate; to?: IsoDate }[];
-    /** End date published by the simulation date. */
-    until: IsoDate;
+    /** End date published by the simulation date, if the regime existed then. */
+    until?: IsoDate;
   };
 }
 
@@ -106,12 +106,12 @@ const PROTECTION_COMPATIBLE: EsEuPeriod['kind'][] = [
   'temporary-protection',
 ];
 
-/** The protection end date published by `day` (SRC-542, SRC-543). */
-function protectionKnownUntil(day: IsoDate): IsoDate {
+/** The protection end date published by `day`; none before Decision 2022/382 (SRC-542, SRC-543). */
+function protectionKnownUntil(day: IsoDate): IsoDate | undefined {
   return policy.values.temporaryProtectionTerms.value
     .map((term) => term.split('/'))
     .filter(([published]) => published <= day)
-    .at(-1)![1];
+    .at(-1)?.[1];
 }
 
 /**
@@ -151,6 +151,9 @@ function protectionTimeline(input: EsFullInput) {
     invalid: subtract(marked, [valid]),
   };
 }
+
+const covers = (rs: Range[], day: IsoDate) =>
+  rs.some(([a, b]) => a <= day && day <= b);
 
 function withRange<T extends Span>(row: T, [from, to]: Range): T {
   const out: T = { ...row, from };
@@ -279,11 +282,17 @@ export function evaluateSpainFull(input: EsFullInput): CountryResult {
       }));
   const timeline = protectionTimeline(input);
   const conflict = timeline.conflicts.length > 0;
-  const until = protectionKnownUntil(input.simulationDate);
-  // Protection after the extension published by the simulation date is not relied on.
-  const known = intersect(timeline.days, [
-    [policy.values.temporaryProtectionFrom.value, until],
-  ]);
+  // Only records with protection days need the published end date.
+  const until = timeline.days.length
+    ? protectionKnownUntil(input.simulationDate)
+    : undefined;
+  // Protection after the extension published by the simulation date is not
+  // relied on; before Decision 2022/382 there was none to rely on.
+  const known = until
+    ? intersect(timeline.days, [
+        [policy.values.temporaryProtectionFrom.value, until],
+      ])
+    : [];
   const later = subtract(timeline.days, known);
   const permitsFor = (tp: Range[], drop: Range[]) =>
     entered && permitsWith(entered, tp, union([...timeline.invalid, ...drop]));
@@ -350,8 +359,8 @@ export function evaluateSpainFull(input: EsFullInput): CountryResult {
               check(
                 L,
                 'ES-L15',
-                `乌克兰临时保护（Decisión 2022/382）期间全额计入国内长居所需年限，并与之后的许可累计。计入与否、或模拟日已公布期限（${until}）之后的保护会改变结论时待确认。`,
-                `Time under Ukraine temporary protection (Decision 2022/382) counts in full towards national long-term residence and adds to any later permit. Unconfirmed where the outcome depends on counting it, or on protection after the end date published by the simulation date (${until}).`,
+                `乌克兰临时保护（Decisión 2022/382）期间全额计入国内长居所需年限，并与之后的许可累计。计入与否、或${until ? `模拟日已公布期限（${until}）之后` : '模拟日之后才开始（当时尚无该制度）'}的保护会改变结论时待确认。`,
+                `Time under Ukraine temporary protection (Decision 2022/382) counts in full towards national long-term residence and adds to any later permit. Unconfirmed where the outcome depends on counting it, or on protection ${until ? `after the end date published by the simulation date (${until})` : 'from after the simulation date, when the regime did not yet exist'}.`,
                 unsure ? undefined : true,
                 [
                   ...policy.values.temporaryProtectionLongTermFrom.sources,
@@ -411,9 +420,17 @@ export function evaluateSpainFull(input: EsFullInput): CountryResult {
         });
         // Directive 2003/109 art. 4.2 excludes only art. 3.2.e–f periods; nothing
         // says whether past protection counts after a change of status (PD-435).
+        // ES-E11 concerns past protection after a change of status, not
+        // protection still held on the filing day (ES-E10).
+        const day = req.simulationDate;
+        const heldOnFiling =
+          !!until &&
+          day <= until &&
+          covers(timeline.days, day) &&
+          !covers(timeline.conflicts, day);
         const { path, unsure } = protectionAware(
           withKind('temporary-protection'),
-          hasProtection ? [withKind('residence')] : [],
+          hasProtection && !heldOnFiling ? [withKind('residence')] : [],
           (r) => residencePath(r, evaluateSpain(r).pathways[0], 'E'),
         );
         p = unsure

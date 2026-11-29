@@ -384,3 +384,42 @@ test('past protection makes E unknown only when counting it changes the result (
   expect(row(e, 'ES-E01').status).not.toBe('UNKNOWN');
   expect(has(e, 'ES-E11')).toBe(false);
 });
+
+// review142-3: simulation dates before Decision 2022/382 existed.
+test('a simulation before 2022-03-04 without protection records evaluates as before (review142-3)', () => {
+  const [n, l, e] = run(
+    { permits: [{ from: '2015-01-01' }], trips: [], residence },
+    '2021-06-15',
+  );
+  expect(row(n, 'ES-N01').status).toBe('MET');
+  // Applications before RD 1155/2024 took effect stay a transition check, as on main.
+  expect(l.checks.map((c) => c.id)).toEqual(['ES-TRANSITION']);
+  expect(e.checks.map((c) => c.id)).toEqual(['ES-TRANSITION']);
+});
+
+test('a simulation before 2022-03-04 ignores protection marks entered for later dates (review142-3)', () => {
+  const [n] = run(
+    {
+      permits: [
+        { from: '2015-01-01', to: '2022-03-31' },
+        { from: '2022-04-01', temporaryProtection: true },
+      ],
+      trips: [],
+      residence,
+    },
+    '2021-06-15',
+  );
+  expect(row(n, 'ES-N01').status).toBe('MET');
+  expect(has(n, 'ES-N01-TP')).toBe(false);
+});
+
+// review142-3 risk 2: ES-E11 is about past protection after a change of status.
+test('ES-E11 is not shown when protection is still held on the filing day (review142-3)', () => {
+  const [, , e] = run({
+    permits: [{ from: '2022-04-01', temporaryProtection: true }],
+    trips: [],
+    residence,
+  });
+  expect(row(e, 'ES-E10').status).toBe('NOT_MET');
+  expect(has(e, 'ES-E11')).toBe(false);
+});
