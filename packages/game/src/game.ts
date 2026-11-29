@@ -1098,6 +1098,17 @@ export function createGame<
         setFlags(state, [`travel-deferred:${id}`]);
         continue;
       }
+      // A card held back by a trip may no longer apply on the return (its
+      // season has passed, a stat fell below its condition): it goes back to
+      // the pool rather than sit unread in the mailbox.
+      if (
+        state.flags.includes(`travel-deferred:${id}`) &&
+        !available(state, event, true)
+      ) {
+        state.eventQueue.splice(state.eventQueue.indexOf(id), 1);
+        state.flags = state.flags.filter((f) => f !== `travel-deferred:${id}`);
+        continue;
+      }
       const hours = channel.startsWith('place:')
         ? places.find((p) => p.id === channel.slice(6))?.hours
         : undefined;

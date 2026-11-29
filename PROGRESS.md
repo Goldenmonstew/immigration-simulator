@@ -1382,3 +1382,4 @@
 | 1534 | 任务 115 报告补合入 main（爱尔兰游戏） | `docs/tasks/reports/115-my-game.md` |
 | 1600 | 任务 133 第 1 项：共用外壳加 `progressTitle`，希腊进度详情弹窗按角色实际评估的路径命名（蓝卡「欧盟长期居民 Μ.1」、配偶「希腊公民家属 Ο.3 / Μ.3」），补两角色标题断言 | `apps/web/app/game-shell/`、`apps/web/app/greece/game/shell.tsx`、`apps/web/test/greece-game.test.tsx` |
 | 1601 | 任务 133 第 2 项：季末因余额不足以在保留生活储备的同时付下一季房租而自动退租时，共用日记（及西班牙改写的本地文案）写明余额不足、退掉短租、押金退回；补断言余额充足时短租按季续租不写退租日记 | `packages/game/src/game.ts`、`packages/game/src/packs/es/rules.ts`、两处测试 |
+| 1602 | 任务 133 第 3 项：共用 `beginDay` 在回国后把行程期间推迟的信排进日子之前，复查事件可用性（季节、数值、旗标与内容包的 `eventAvailable`，不含日子与时段条件），不再适用的放回卡池并清掉推迟旗标；德国内容包为此加的 `afterQuarter` 改用共用机制后删除；补报税季的信跨出春季、事业跌破 40 的绩效信两条断言 | `packages/game/src/game.ts`、`packages/game/src/packs/de/`、`packages/game/test/de-pack.test.ts` |

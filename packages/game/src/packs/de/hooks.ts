@@ -145,22 +145,6 @@ export function eventAvailable(
   );
 }
 
-/**
- * Letters held back while the player is abroad wait in the event queue. One
- * that the check above now rules out, as a raise below the pay a promotion on
- * the trip brought, is dropped with its hold: delivered on the return, it
- * would sit unread in the mailbox.
- */
-export function afterQuarter(state: DeState): void {
-  for (const event of characterOf(state.characterId).events)
-    if (state.eventQueue.includes(event.id) && !eventAvailable(state, event)) {
-      state.eventQueue = state.eventQueue.filter((id) => id !== event.id);
-      state.flags = state.flags.filter(
-        (flag) => flag !== `travel-deferred:${event.id}`,
-      );
-    }
-}
-
 export function actionAvailable(
   state: DeState,
   action: DeActivity,
