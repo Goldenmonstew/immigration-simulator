@@ -2818,3 +2818,41 @@ test('filing evidence binds to the first available date and undated talent answe
     current: { on: '', confirmed: false },
   });
 });
+
+test.each([
+  ['transfer', 60],
+  ['transfer2', 12],
+  ['ikuseiShuro', 24],
+] as const)(
+  'a shared %s status keeps its 2027-04-01 longest period and is not a qualifying work status',
+  (kind, grantedPeriodMonths) => {
+    const draft: JapanDraft = {
+      ...jp.createDraft(),
+      simulationDate: '2027-04-01',
+      completed: true,
+      stayStart: '2012-04-01',
+      permanentResidence: {
+        routes: [
+          {
+            route: 'general',
+            statusStart: '2020-04-01',
+            newStatusStart: '2020-04-01',
+          },
+        ],
+        evidence: { status: { kind, grantedPeriodMonths } },
+      },
+    };
+    expect(form({ ...draft, step: 3 })).toContain(
+      `>${t(`jp.option.${kind}`, 'en')}</option>`,
+    );
+    const shared = decodeDraft(jp, encodeDraft(jp, draft))!;
+    expect(shared.permanentResidence.evidence.status).toMatchObject({
+      kind,
+      grantedPeriodMonths,
+    });
+    const checks = jp.run(shared, 'en').columns[0].pathways[0].checks;
+    const status = (id: string) => checks.find((c) => c.id === id)?.status;
+    expect(status('jp.pr.longest-period')).toBe('MET');
+    expect(status('jp.pr.qualifying-status-stay')).toBe('NOT_MET');
+  },
+);

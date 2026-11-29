@@ -1182,7 +1182,18 @@ const messages = {
     '技術・人文知識・国際業務',
     'Engineer / Specialist in Humanities / International Services',
   ],
-  'jp.option.transfer': ['企業内転勤', 'Intra-company transferee'],
+  'jp.option.transfer': [
+    '企業内転勤（2027-04-01 起视为1号）',
+    'Intra-company transferee (category (i) from 2027-04-01)',
+  ],
+  'jp.option.transfer2': [
+    '企業内転勤2号（2027-04-01 起）',
+    'Intra-company transferee (ii) (from 2027-04-01)',
+  ],
+  'jp.option.ikuseiShuro': [
+    '育成就労（2027-04-01 起）',
+    'Employment for Skill Development (from 2027-04-01)',
+  ],
   'jp.option.nursing': ['介護', 'Nursing care'],
   'jp.option.entertainer': ['興行', 'Entertainer'],
   'jp.option.skilledLabour': ['技能', 'Skilled labour'],

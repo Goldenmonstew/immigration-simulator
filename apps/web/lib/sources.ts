@@ -696,4 +696,7 @@ export const sourceUrls: Record<string, string> = {
     'https://mdec.my/api/media/file/DE-Rantau_Pass_FAQ_Version-11_%2029102026.pdf',
   'SRC-540':
     'https://esd.imi.gov.my/portal/pdf/Revised_Expatriate_Salary_Policy_FAQ.pdf',
+  'SRC-555': 'https://www.moj.go.jp/isa/03_00163.html',
+  'SRC-556':
+    'https://laws.e-gov.go.jp/api/2/law_data/356M50000010054_20270401_507M60000010045?response_format=xml&law_full_text_format=xml',
 };

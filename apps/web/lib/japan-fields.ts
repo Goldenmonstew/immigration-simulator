@@ -398,6 +398,8 @@ const statusKinds = [
   'instructor',
   'engineer',
   'transfer',
+  'transfer2',
+  'ikuseiShuro',
   'nursing',
   'entertainer',
   'skilledLabour',
