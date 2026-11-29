@@ -969,6 +969,88 @@ test.each([
   },
 );
 
+// Every pathway that reads where the applicant is (review149-4): moving
+// only the comparison date by one day, with no trip near it, keeps the
+// conclusion.
+const religiousAnswers = {
+  inNz: true,
+  holdsQualifyingWorkVisa: true,
+  compliantVisaYears: 3,
+  qualifyingTrainingOrWorkYears: 5,
+  eligibleSponsorAndLongTermNeed: 'accepted',
+  sponsorshipUndertaking: true,
+  qualifyingReligiousDutiesAndOffer: true,
+  offerYears: 5,
+  welfareSinceWorkVisa: 'none',
+} as const;
+const locationReaders: [string, string, () => NzDraft, string?][] = [
+  // resident.travel.currentlyInNz
+  ['citizenship', 'NZ-CITIZENSHIP', citizenshipDraft],
+  ['permanent resident visa', 'NZ-PRV', () => residentDraft()],
+  [
+    'travel conditions',
+    'NZ-TRAVEL',
+    () => ({
+      ...citizenshipDraft(),
+      goals: ['travel'],
+      answers: {
+        dateOfBirth: '1990-01-01',
+        firstArrival: '2026-11-23',
+        residentVisa: { granted: '2026-11-23', category: 'general' },
+        trips: [],
+        resident: {
+          travel: {
+            grantLocation: 'onshore',
+            currentlyInNz: true,
+            restrictedEntry: false,
+            action: 'initial',
+            passportCoversInitialConditions: true,
+          },
+        },
+        common: { requiredFeePaid: true },
+      },
+    }),
+  ],
+  // common.residenceFiling.filingFromOverseas
+  ['residence filing (partner)', 'NZ-P7', () => partnerDraft({})],
+  // family.religious.inNz, with the common filing location left blank
+  [
+    'religious worker',
+    'NZ-P10',
+    () => ({
+      ...partnerDraft({}),
+      goals: ['religious'],
+      answers: {
+        dateOfBirth: '1990-01-01',
+        common: {
+          ...partnerCommon,
+          residenceFiling: {
+            ...partnerCommon.residenceFiling,
+            filingFromOverseas: undefined,
+          },
+        },
+        family: { religious: religiousAnswers },
+      },
+    }),
+    'NZ-P10-1',
+  ],
+];
+test.each(locationReaders)(
+  'moving the comparison date by one day keeps the %s conclusion (review149-4)',
+  (_, id, make, keyCheck) => {
+    const draft = make();
+    const before = outcome(draft, id);
+    if (keyCheck) expect(before.checks[keyCheck]).toBe('MET');
+    const linked = linkedResultDraft(nz, '#draft=' + encodeDraft(nz, draft))!
+      .draft as NzDraft;
+    const knobs = { ...nz.whatif.initial(linked), date: '2026-11-24' };
+    expect(nz.whatif.validate(linked, knobs)).toEqual({});
+    const after = outcome(nz.whatif.apply(linked, knobs), id);
+    expect(after.status).toBe(before.status);
+    expect(after.checks).toEqual(before.checks);
+  },
+);
+
 test('the comparison page reassesses an Australian permanent resident on a trip planned past the projected date (review149-2)', () => {
   // First resident visa on arrival 2022-10-01, in New Zealand on
   // 2026-11-23, abroad from 2027-05-20 to 2027-06-02. Presence is met from

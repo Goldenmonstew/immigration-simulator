@@ -161,33 +161,49 @@ export const nzWhatIf: CountryWhatIf<NzDraft, NzWhatIf> = {
             periods: undefined,
             distinctMonthsAndEarningsVerified: undefined,
           };
-    // "In New Zealand now" was answered for the original date. On another
-    // date the listed trips say where the applicant is, as the engine reads
-    // them; where they cannot, the answer is open again.
+    // Where the applicant is was answered for the original date, in the
+    // filing location, "in New Zealand now" and the religious worker's own
+    // question; the engine reads them in that order (new-zealand-full). On
+    // another date the listed trips say where the applicant is, as the engine
+    // reads them, and each answer given is rewritten to match. Where the
+    // trips cannot tell, the answers stay as given.
     if (knobs.date !== draft.simulationDate) {
       const filing = answers.common?.residenceFiling;
+      const travel = answers.resident?.travel;
+      const religious = answers.family?.religious;
+      const given = [
+        filing?.filingFromOverseas === undefined
+          ? undefined
+          : !filing.filingFromOverseas,
+        travel?.currentlyInNz,
+        religious?.inNz,
+      ];
+      const legacy = new Set(
+        given.slice(1).filter((value) => value !== undefined),
+      );
       const inNz = nzLocationOn(
         answers.trips ?? [],
         draft.simulationDate,
-        filing?.filingFromOverseas === undefined
-          ? answers.resident?.travel?.currentlyInNz
-          : !filing.filingFromOverseas,
+        given[0] ?? (legacy.size === 1 ? [...legacy][0] : undefined),
         knobs.date,
       );
-      answers.resident = {
-        ...answers.resident,
-        travel: { ...answers.resident?.travel, currentlyInNz: inNz },
-      };
-      if (answers.family?.religious?.inNz !== undefined)
-        answers.family.religious = { ...answers.family.religious, inNz };
-      if (filing?.filingFromOverseas !== undefined)
-        answers.common = {
-          ...answers.common,
-          residenceFiling: {
-            ...filing,
-            filingFromOverseas: inNz === undefined ? undefined : !inNz,
-          },
-        };
+      if (inNz !== undefined) {
+        if (travel?.currentlyInNz !== undefined)
+          answers.resident = {
+            ...answers.resident,
+            travel: { ...travel, currentlyInNz: inNz },
+          };
+        if (religious?.inNz !== undefined)
+          answers.family = {
+            ...answers.family,
+            religious: { ...religious, inNz },
+          };
+        if (filing?.filingFromOverseas !== undefined)
+          answers.common = {
+            ...answers.common,
+            residenceFiling: { ...filing, filingFromOverseas: !inNz },
+          };
+      }
     }
     return { ...draft, simulationDate: knobs.date, answers };
   },
