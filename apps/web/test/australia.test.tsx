@@ -407,6 +407,25 @@ test.each(['zh-CN', 'en'] as const)(
     const policyHtml = render(<AustraliaPolicyPage />, locale);
     expect(policyHtml).toContain(t('au.policy.pageTitle', locale));
     expect(policyHtml).toContain('data-source="SRC-200"');
+    expect(policyHtml).toContain('data-source="SRC-560"');
+    expect(policyHtml).toContain(t('au.policy.visitorChange', locale));
+    // review144-1: the summary takes its date and subclasses from the parameters.
+    expect(policyHtml).toContain(
+      locale === 'en'
+        ? 'Subclass 600, 601 and 651 visas applied for on or after 2026-11-28'
+        : '2026-11-28 起申请的 600、601、651 类签证',
+    );
+    expect(policyHtml).toContain(
+      locale === 'en'
+        ? 'any substantive visa other than a protection visa'
+        : '保护签证以外的实质签证',
+    );
+    expect(policyHtml).not.toContain('{visitor');
+    expect(policyHtml).toContain(
+      locale === 'en'
+        ? 'ministerial waiver (reg 2.05)'
+        : '部长豁免（reg 2.05）',
+    );
     expect(policyHtml).not.toContain('data-source="SRC-001"');
     expect(policyHtml).not.toContain('data-source="SRC-110"');
   },

@@ -18,18 +18,23 @@ export default function AustraliaContent() {
         country={australiaModule}
         asOf={policy.parameters[policy.displayedRuleSets[0].id].asOf}
       />
-      <div className={styles.narrow}>
-        <h1>{t('au.title')}</h1>
-        <p className={styles.lead}>{t('au.intro')}</p>
-        <details className={styles.scope}>
-          <summary>{t('home.scopeTitle')}</summary>
-          <p>{t('au.scope')}</p>
-        </details>
-        <div className={styles.actions}>
-          <Link className={styles.button} href={countryPath('au', 'simulate')}>
-            {t('home.start')}
-          </Link>
-          <Link href={countryPath('au', 'policy')}>{t('site.policy')}</Link>
+      <div className={styles.homeHero}>
+        <div className={styles.narrow}>
+          <h1>{t('au.title')}</h1>
+          <p className={styles.lead}>{t('au.intro')}</p>
+          <details className={styles.scope}>
+            <summary>{t('home.scopeTitle')}</summary>
+            <p>{t('au.scope')}</p>
+          </details>
+          <div className={`${styles.actions} ${styles.homeActions}`}>
+            <Link
+              className={styles.button}
+              href={countryPath('au', 'simulate')}
+            >
+              {t('home.start')}
+            </Link>
+            <Link href={countryPath('au', 'policy')}>{t('site.policy')}</Link>
+          </div>
         </div>
         <Link className={styles.gameEntry} href={countryPath('au', 'game')}>
           <span
@@ -42,12 +47,14 @@ export default function AustraliaContent() {
           <span className={styles.gameEntryTitle}>{t('au.game.entry')}</span>
           <span className={styles.gameEntryDesc}>{t('au.game.entryDesc')}</span>
         </Link>
+      </div>
+      <div className={styles.narrow}>
+        <SavedScenarios country={australiaModule} />
         <section className={styles.section}>
           <h2>{t('home.before')}</h2>
           <p>{t('au.prepare')}</p>
           <p className={styles.notice}>{t('au.privacy')}</p>
         </section>
-        <SavedScenarios country={australiaModule} />
         <section className={styles.section}>
           <h2>{t('home.disclaimerTitle')}</h2>
           <p>{t('home.disclaimer')}</p>

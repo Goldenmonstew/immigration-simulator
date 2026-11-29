@@ -9,6 +9,8 @@ import { readPageResult } from '../lib/page-result';
 import { t } from '../i18n';
 import { LocaleContext } from '../i18n/locale';
 import { japanSteps, type JapanDraft } from '../lib/japan-draft';
+import { japanOptionLabel } from '../lib/japan-fields';
+import { japanFull2026_11 } from '@uk-immigration/policy-data';
 import { japanModule as jp } from '../lib/japan-module';
 import { decodeDraft, encodeDraft } from '../lib/share';
 import {
@@ -2820,3 +2822,95 @@ test('filing evidence binds to the first available date and undated talent answe
     current: { on: '', confirmed: false },
   });
 });
+
+test.each([
+  ['transfer', 60],
+  ['transfer2', 12],
+  ['ikuseiShuro', 24],
+] as const)(
+  'a shared %s status keeps its 2027-04-01 longest period and is not a qualifying work status',
+  (kind, grantedPeriodMonths) => {
+    const draft: JapanDraft = {
+      ...jp.createDraft(),
+      simulationDate: '2027-04-01',
+      completed: true,
+      stayStart: '2012-04-01',
+      permanentResidence: {
+        routes: [
+          {
+            route: 'general',
+            statusStart: '2020-04-01',
+            newStatusStart: '2020-04-01',
+          },
+        ],
+        evidence: { status: { kind, grantedPeriodMonths } },
+      },
+    };
+    const html = form({ ...draft, step: 3 });
+    expect(html).toContain(
+      `>${japanOptionLabel(t(`jp.option.${kind}`, 'en'))}</option>`,
+    );
+    // review144-2: the new statuses show their start date from the parameters.
+    if (kind !== 'transfer')
+      expect(html).toContain(
+        ` (from ${japanFull2026_11.values.longestPeriod.value.newStatusesFrom})</option>`,
+      );
+    expect(html).not.toContain('{newStatusesFrom}');
+    const shared = decodeDraft(jp, encodeDraft(jp, draft))!;
+    expect(shared.permanentResidence.evidence.status).toMatchObject({
+      kind,
+      grantedPeriodMonths,
+    });
+    const checks = jp.run(shared, 'en').columns[0].pathways[0].checks;
+    const status = (id: string) => checks.find((c) => c.id === id)?.status;
+    expect(status('jp.pr.longest-period')).toBe('MET');
+    expect(status('jp.pr.qualifying-status-stay')).toBe('NOT_MET');
+  },
+);
+
+test.each(['transfer2', 'ikuseiShuro'] as const)(
+  'a %s status confirmed for a filing before 2027-04-01 is not met in a share or a what-if date change (review144-1)',
+  (kind) => {
+    const draft: JapanDraft = {
+      ...jp.createDraft(),
+      simulationDate: '2027-04-01',
+      completed: true,
+      stayStart: '2012-04-01',
+      permanentResidence: {
+        routes: [
+          {
+            route: 'general',
+            statusStart: '2020-04-01',
+            newStatusStart: '2020-04-01',
+          },
+        ],
+        evidence: {
+          status: {
+            kind,
+            valid: true,
+            authorityConfirmedLongest: true,
+            grantedPeriodMonths: kind === 'transfer2' ? 12 : 24,
+          },
+        },
+      },
+    };
+    const longest = (d: JapanDraft) =>
+      jp
+        .run(d, 'en')
+        .columns[0].pathways[0].checks.find(
+          (c) => c.id === 'jp.pr.longest-period',
+        )?.status;
+    expect(longest(draft)).toBe('MET');
+    const shared = decodeDraft(
+      jp,
+      encodeDraft(jp, { ...draft, applicationDate: '2027-03-31' }),
+    )!;
+    expect(shared.applicationDate).toBe('2027-03-31');
+    expect(longest(shared)).toBe('NOT_MET');
+    const earlier = jp.whatif.apply(draft, {
+      ...jp.whatif.initial(draft),
+      applicationDate: '2027-03-31',
+    });
+    expect(longest(earlier)).toBe('NOT_MET');
+  },
+);

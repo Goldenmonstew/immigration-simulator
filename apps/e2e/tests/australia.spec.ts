@@ -47,6 +47,11 @@ test('Australia questionnaire flows to results, saves and shares scenarios, and 
     .getByRole('link', { name: zhCN['home.start'], exact: true })
     .click();
   await expect(page).toHaveURL(path('simulate'));
+  // The first of several steps shows the progress bar at 1.
+  await expect(page.getByRole('main').getByRole('progressbar')).toHaveAttribute(
+    'aria-valuenow',
+    '1',
+  );
 
   await page.locator('#au-simulationDate').fill('2026-11-23');
   await page.locator('#au-pathway').selectOption('AU-CITIZENSHIP');

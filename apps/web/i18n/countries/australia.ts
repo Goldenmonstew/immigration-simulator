@@ -8,7 +8,7 @@ export const zhCN = {
   ...auGameZh,
   'hub.au.code': 'AU',
   'hub.au.paths':
-    '雇主担保 186 · 技术与创新 189 / 190 / 191 / 858 · 香港通道 · 配偶 · 返程 RRV · 入籍',
+    '雇主担保 186 · 技术与创新 189 / 190 / 191 / 858 · 香港通道 · 配偶',
   'hub.au.desc':
     '评估 186（TRT 与直接申请）、189（打分类与香港类别）、190、191（偏远地区与香港类别）、配偶签（820→801 与 309→100）、858 国家创新签证、155/157 居民返程签证和授予澳大利亚公民身份的全部法定条件、最早日期与费用预算。',
   'au.name': '澳大利亚',
@@ -37,7 +37,7 @@ export const en: Record<keyof typeof zhCN, string> = {
   ...auGameEn,
   'hub.au.code': 'AU',
   'hub.au.paths':
-    'ENS 186 · Skilled and Innovation 189 / 190 / 191 / 858 · HK streams · Partner · RRV · Citizenship',
+    'ENS 186 · Skilled and Innovation 189 / 190 / 191 / 858 · HK streams · Partner',
   'hub.au.desc':
     'Assess statutory requirements, earliest projected dates and fee budgets across subclasses 186 (TRT and Direct Entry), 189 (Points-tested and Hong Kong), 190, 191 (Regional Provisional and Hong Kong Regional), Partner (820→801 and 309→100), 858 National Innovation, 155/157 Resident Return and citizenship by conferral.',
   'au.name': 'Australia',
