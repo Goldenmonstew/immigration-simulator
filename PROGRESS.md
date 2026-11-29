@@ -1582,3 +1582,4 @@
 | 1696 | 任务 143 审核修正（review143-4）：政策页 GV-03 补登 PD-446 | `apps/web/lib/greece-policy.ts`、`apps/web/test/greece.test.tsx` |
 | 1697 | 任务 143 报告补"审核修正（review143-4）"一节与 GV-03 输入组合 54 格表 | `docs/tasks/reports/143-gr-reform.md` |
 | 1801 | 任务 148 审核修正（review148-5）：CA-R74 过渡说明以"2019-05-31 之前是否已作出最终决定"为界，删去原文不支持的"之后再发回重审不影响"；中英文结果说明与 SRC-570 登记备注统一为同一段写法（2019-05-31 前收件且该日前尚无最终决定的、2019-05-31 至 2026-09-10 收件的含之后发回重审的、该期间待重新考虑或经上诉、司法复核发回的，符合时间条件）；断言锁定新边界；判定不变 | `packages/engine/src/canada-full/family.ts`、`packages/engine/test/canada-family-full.test.ts`、`docs/SOURCES.md` |
+| 1802 | 任务 148 报告补审核修正一节（review148-5）；对照表过渡两行按 SRC-570 原句重写 | `docs/tasks/reports/148-ca-source-changes.md` |

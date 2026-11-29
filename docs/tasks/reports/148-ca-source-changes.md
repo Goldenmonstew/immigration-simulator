@@ -209,8 +209,8 @@
 | IRPR s.117(10)："Subject to subsection (11), paragraph (9)(d) does not apply in respect of a foreign national referred to in that paragraph who was not examined because an officer determined that they were not required by the Act or the former Act, as applicable, to be examined." | 2026-09-10 以后收件的申请，只能按家庭类 s.117(10)、SCLPC 类 s.125(2) 的例外或人道理由处理。 | "或例外已确认"。 | R117(10)、R125(2)：官员认定当时依法无须检查的除外，R117(11)、R125(3) 另有限制。 |
 | IRPR s.125(1)(d)：与 s.117(9)(d) 同句，"subject to subsection (2)"，适用于 SCLPC 类。 | 同第一行。 | 同第一行。 | 同第一行。 |
 | IRPR s.125(2)：与 s.117(10) 同句，"Subject to subsection (3), paragraph (1)(d) does not apply …"。 | 同第二行。 | 同第二行。 | 同第二行。 |
-| SRC-570 "Applications received on or before September 10, 2026"："applications received before May 31, 2019, that remained in process as of May 31, 2019"；"applications received between May 31, 2019, and September 10, 2026 … This includes applications … sent back to IRCC for redetermination after September 10, 2026."；"applications pending reconsideration between May 31, 2019, and September 10, 2026" | 2019-05-31 前收件的，须当日仍在审，或在 2019-05-31 至 2026-09-10 期间待重新考虑或经上诉、司法复核发回重审，不能单凭收件日适用；2019-05-31 至 2026-09-10 收件、2026-09-10 之后才发回重审的仍适用。 | — | 适用于 2019-05-31 前收件且当日仍在审的、2019-05-31 至 2026-09-10 收件的（之后才发回重审的仍适用）、这期间待重新考虑的申请。 |
-| SRC-570 "Transitional cases"："The public policy also applies if an appeal before the Immigration Appeal Division (IAD) or a judicial review at the Federal Court has been allowed and an application has been sent back to IRCC for a new decision between May 31, 2019, and September 10, 2026." | 当日已结案、只靠重新考虑或发回重审取得适用资格的，须在这一期间内，2026-09-10 之后才发回重审的不适用；当日仍在审的早期收件已满足时间条件，之后再发回重审不影响。 | — | 以及在这期间经上诉或司法复核发回重审的申请；当日已结案的早期收件只能靠这期间的重新考虑或发回重审取得资格，2026-09-10 之后才发回的不适用。 |
+| SRC-570 "Applications received on or before September 10, 2026"："applications received before May 31, 2019, that remained in process as of May 31, 2019 (i.e. no final decision made before that date)"；"applications received between May 31, 2019, and September 10, 2026 … This includes applications that were received in this timeframe that are sent back to IRCC for redetermination after September 10, 2026."；"applications pending reconsideration between May 31, 2019, and September 10, 2026"（review148-5 后的最终口径） | 2019-05-31 前收件、且在该日前尚无最终决定的申请，符合时间条件。2019-05-31 至 2026-09-10 收件的申请，符合时间条件，包括在 2026-09-10 后发回重审的申请。该期间内待重新考虑，或经上诉或司法复核发回 IRCC 作新决定的申请，也符合时间条件。 | — | 2019-05-31 前收件、且在该日前尚无最终决定的申请，符合时间条件。2019-05-31 至 2026-09-10 收件的申请，符合时间条件，包括在 2026-09-10 后发回重审的申请。该期间内待重新考虑，或经上诉或司法复核发回 IRCC 作新决定的申请，也符合时间条件。 |
+| SRC-570 "Transitional cases"："The public policy applies to applications that were received before May 31, 2019, but were still in process as of May 31, 2019."；"The public policy also applies if an appeal before the Immigration Appeal Division (IAD) or a judicial review at the Federal Court has been allowed and an application has been sent back to IRCC for a new decision between May 31, 2019, and September 10, 2026."；"Cases received between May 31, 2019 and September 10, 2026 that were refused and litigated/appealed, and that were sent back for redetermination after September 10, 2026, are to be processed under the public policy." | 同上一行（三句分别对应第一、三、二句）。 | — | 同上一行。 |
 | SRC-570 "Applications received after September 10, 2026"："unless Humanitarian & Compassionate (H&C) considerations under sections A25 or A25.1 … or an exception as outlined under R117(10) or R125(2) apply." | 同第二行。 | — | 2026-09-11 起收件的按 R117(9)(d)／R125(1)(d) 审，除非适用 H&C（IRPA ss.25、25.1）或例外：家庭类 R117(10)、SCLPC 类 R125(2)。 |
 | SRC-570 "Eligibility"："The foreign national has applied as either of the following: a spouse or a common-law partner under the SCLPC class; a spouse, a common-law partner, conjugal partner or a dependent child under the family class"；"The sponsor was granted permanent residence status in Canada as any of the following: a resettled refugee …; a protected person; a sponsored spouse, a common-law partner, a conjugal partner or a dependent child under the family class; a sponsored spouse or a common-law partner under the SCLPC class"；"The foreign national, if declared and examined at the time their sponsor immigrated to Canada, would not have made their sponsor ineligible in the class under which the sponsor applied and was granted permanent residence." | 2026-09-10 及以前收件的适用豁免这一排除的公共政策，须同时满足：被担保人是家庭类的配偶、同居伴侣、婚姻性伴侣或受抚养子女，或 SCLPC 类的配偶或同居伴侣；担保人以重新安置难民、受保护人、家庭类被担保的配偶、同居伴侣、婚姻性伴侣或受抚养子女，或 SCLPC 类被担保的配偶或同居伴侣身份取得 PR；该家庭成员若当时申报并受检，不会使担保人失去原移民类别的资格。 | — | 同左，另记受抚养子女按 IRPR s.2 定义，家庭类按 IRPR s.25.1 收件日锁龄。 |
 
@@ -241,3 +241,32 @@
 
 - 对照表里"当日仍在审的早期收件，之后再发回重审不影响"一句是按协调员的口径写的：过渡条款原文只写了 2019-05-31 至 2026-09-10 收件、之后发回重审的仍适用，没有单独写早期收件之后发回重审的情形。
 - 没有在浏览器里截图检查加长后的题面。
+
+## 审核修正（review148-5）
+
+第五轮 Codex 审核：1 个问题、1 条风险、1 条建议，都在 CA-R74 过渡说明的日期边界。分支先已由协调员合入最新 main（`d7920875`）。改之前回 `policy-sources/2026-11-29-ca-family-r117-public-policy.html` 再对了一遍 "Applications received on or before September 10, 2026" 与 "Transitional cases" 两段原句（见上方对照表第五、六行，已按原文重写）。
+
+- 问题：SRC-570 的边界是"2019-05-31 之前是否已作出最终决定"（"no final decision made before that date"），上一轮写成了"当日已结案"／"closed by that date"，把 2019-05-31 当天作出最终决定的申请错放到另一类。
+- 风险：上一轮"当日仍在审的早期收件已满足时间条件，之后再发回重审不影响"一句已删除。原因：SRC-570 只明文写了 2019-05-31 至 2026-09-10 收件、在 2026-09-10 后发回重审的仍适用，没有写早期收件之后发回重审的情形；这句是转述时加的，原文不支持。
+- 中文结果说明、SRC-570 登记备注与对照表三处统一为："2019-05-31 前收件、且在该日前尚无最终决定的申请，符合时间条件。2019-05-31 至 2026-09-10 收件的申请，符合时间条件，包括在 2026-09-10 后发回重审的申请。该期间内待重新考虑，或经上诉或司法复核发回 IRCC 作新决定的申请，也符合时间条件。"英文结果说明按原句对应："An application received before 2019-05-31 with no final decision made before that date meets the time condition. An application received from 2019-05-31 to 2026-09-10 meets it, including one sent back for redetermination after 2026-09-10. An application pending reconsideration, or sent back to IRCC for a new decision after an appeal or judicial review was allowed, between 2019-05-31 and 2026-09-10 also meets it."（日期取自参数 `undeclaredMemberPolicyFrom`、`undeclaredMemberPolicyLastReceipt`。）判定不变。
+
+### 做了什么（按 commit）
+
+| PROGRESS | commit | 内容 |
+|---|---|---|
+| 1801 | `Fix: CA-R74 过渡说明以 2019-05-31 之前的最终决定为界（review148-5）` | 结果说明（中英文）、SRC-570 登记备注、测试，见上。 |
+| 1802 | `Docs: 任务 148 报告补审核修正一节（review148-5）` | 对照表第五、六行按原句重写；本节。 |
+
+### 测试
+
+- `canada-family-full.test.ts` "task 148: R74 notes …"：中文锁定"2019-05-31 前收件、且在该日前尚无最终决定的申请，符合时间条件"、"2019-05-31 至 2026-09-10 收件的申请，符合时间条件，包括在 2026-09-10 后发回重审的申请"与"该期间内待重新考虑……也符合时间条件"；英文锁定 "received before 2019-05-31 with no final decision made before that date" 与 "received from 2019-05-31 to 2026-09-10 meets it, including one sent back for redetermination after 2026-09-10"；中英文都不再含"当日已结案""当日仍在审""不影响""closed by that date""does not change that"。去掉了固定"早期收件已满足时间条件"一段的断言。
+- "task 148: R117(9)(d) wording matches in the result, question and register"：登记备注的过渡一条含同一句中文、不含"当日已结案"。
+- 改断言后先运行，两项失败；改文字后通过。
+
+### 怎么验证的
+
+- `pnpm lint && pnpm typecheck` 通过。
+- `cd packages/engine && pnpm exec vitest run test/canada-family-full.test.ts`：40 项通过。
+- `cd apps/web && pnpm exec vitest run test/canada.test.tsx`：57 项通过。
+- `git diff --check origin/main...HEAD` 无输出。按协调员要求，本轮只改说明文字、登记与测试，没有跑完整验收与 e2e。
+- 提交钩子每次都通过，没有使用 `--no-verify`。
