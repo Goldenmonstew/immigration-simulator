@@ -290,3 +290,25 @@
 
 - `site.spec.ts` 的 `home.png` 与 `simulate-step-1.png`。
 - `game.spec.ts` 的 `game-start.png` 与 `mobile.spec.ts` 的 `mobile-game-start.png`：都截选角页，预计不变，建议一并重生成确认。
+
+## 7. 合入 main（葡萄牙、游戏外壳）
+
+main 合入了葡萄牙改革修正（#8）与共用游戏外壳跟进（#9），到 `76c00e58`。协调员发起合并后，只有 `apps/web/components/whatif-lab.tsx` 冲突，由本任务解决；合并提交为 `Merge: 合入 main`。
+
+- **冲突怎么解**：冲突块只在对比栏的渲染段。
+  - main 一侧：给 `Comparison` 加了 `listRemoved={country.whatif.listRemoved}`，按国家开启"变为不适用"列表，葡萄牙用。
+  - 本分支一侧：这一段已改为 `columns.map(...)`，即与手机摘要共用的那份 `pairById` 配对；栏标题带 `tabIndex={-1}`；同名徽章不显示。
+  - 解法：以本分支一侧为准，补上 main 的 `listRemoved` 属性。`Comparison` 签名与 `diffPathways(..., listRemoved)` 在文件上方已自动合并。
+  - 合并后：摘要与对比栏仍共用同一个 `columns`。"变为不适用"组与其他三组走同一段规则条目渲染，编号与状态用两个 `span`、靠间距分隔，没有前导圆点。
+  - main 新增的 `· ${label}` 一类测试断言针对结果页与游戏的条目，不在对比页，合并后全部通过。
+- **游戏外壳核对**（都是自动合并）：
+  - `game-client.tsx`：#9 的 `visaPlaceOf`、`progressTitle`、`visaVisitLabels` 三处改动都在。本分支把 `ProgressBars` 挪到工具栏之后的改动也在，两边没有互相覆盖。
+  - `hud.tsx`：只有 #9 改过（证件已过期也按 urgent 显示、`title` 用过期文案）。本分支的在留徽章与数值条改动在 i18n 与 `game.module.css` 里，不在 `hud.tsx`，同样都在。
+  - `game.visaShort` 仍是"在留剩{count}月"／"{count}m left"，没有被国家覆盖。
+- **证件已过期时的手机状态栏**：
+  - 造法：日本游戏把存档日期改到 2029-06-01（在留期限 2027-03-31 已过）。
+  - 截图：`<scratchpad>/design156/merge/{,en/}mobile-jp-game-expired.png`。
+  - 结果：徽章按 urgent 样式显示红字白底"过期"／"Expired"，与右侧存款图标之间留有 8px，一行放得下；英文的 `aria-label` 与 `title` 都是"Period of stay expired"。
+- **验收**：
+  - 门禁：`VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test && pnpm build`，日志 `gate-156-merge.log`，`GATE EXIT 0`。测试数：engine 6275 通过 1 跳过，game 1632，web 1456，其余 3 + 67。
+  - e2e：`questionnaire`、`site`、`mobile`、`a11y`、`portugal`、`game`、`life`、`greece-game`、`canada-game`、`japan-game`，desktop 与 mobile 两个项目共 123 项全部通过，日志 `e2e-156-merge.log`。跑前跑后 4520 无监听，`apps/e2e/test-results` 已删除。

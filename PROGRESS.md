@@ -1520,3 +1520,4 @@
 | 1919 | 任务 156 审核修正（review156-1 风险 2）：选框的 2px 深色描边只用于未选状态（`:not(:checked, :focus-visible)`），已选且失焦的控件恢复原生外观 | `apps/web/app/simulate/form.module.css` |
 | 1920 | 任务 156 审核修正（review156-1 建议）：手机端游戏在留徽章中文短写"在留30月"改为"在留剩30月"，与完整标签"在留期限剩余 N 个月"含义一致；英文"27m left"不变 | `apps/web/i18n/zh-CN.ts` |
 | 1921 | 任务 156 报告补"代码审核修正（review156-1）"一节（逐项改前改后、十二国省略标签核对表、门禁与 e2e 结果、风险 1 不改的原因） | `docs/tasks/reports/156-design-review-fixes.md` |
+| 1922 | 任务 156 合入 main（葡萄牙 #8、游戏外壳 #9）：解决 `whatif-lab.tsx` 冲突（保留共用配对、栏标题焦点与去重徽章，补上 `listRemoved`），核对游戏外壳两处自动合并，补截证件已过期时的手机状态栏；报告补"合入 main"一节 | `apps/web/components/whatif-lab.tsx`、`docs/tasks/reports/156-design-review-fixes.md` |
