@@ -29,6 +29,21 @@
   padding: 0;
   accent-color: #1d70b8;
 }
+/* Disabled controls look switched off, not merely empty. */
+.field input:disabled,
+.field select:disabled {
+  border-color: #b1b4b6;
+  background: #f3f2f1;
+  color: #505a5f;
+  cursor: not-allowed;
+}
+.field input[type='range']:disabled {
+  accent-color: #929191;
+}
+.field:has(:disabled) label {
+  color: #505a5f;
+  font-weight: 400;
+}
 .income {
   min-width: 0;
   margin: 0 0 24px;
@@ -75,11 +90,14 @@
   color: #505a5f;
 }
 .change {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  gap: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
   align-items: baseline;
   font-size: 1rem;
+}
+.ruleStatus {
+  white-space: nowrap;
 }
 .error {
   color: #d4351c;

@@ -72,6 +72,7 @@ export function ResultView<D extends CountryDraft, K>({
   mock = false,
   draft,
   actions,
+  share,
 }: {
   country: CountryModule<D, K>;
   result: CountryResult;
@@ -79,6 +80,8 @@ export function ResultView<D extends CountryDraft, K>({
   draft?: D;
   /** Shortcuts shown near the overview as well as after the columns. */
   actions?: ReactNode;
+  /** The share control, placed under the title and intro as on What-if. */
+  share?: ReactNode;
 }) {
   const { t } = useTranslation();
   const notes = country.resultNotes?.(draft);
@@ -93,6 +96,7 @@ export function ResultView<D extends CountryDraft, K>({
         <div className={site.narrow}>
           <h1>{t('result.shortCircuit')}</h1>
           <p className={site.lead}>{result.shortCircuit.message}</p>
+          {share}
           <Advice country={country} />
         </div>
       ) : (
@@ -119,6 +123,7 @@ export function ResultView<D extends CountryDraft, K>({
             </p>
           )}
           <p className={site.lead}>{t('result.intro')}</p>
+          {share}
           {notes?.notices.map((key) => (
             <p key={key} className={`${site.notice} ${site.warning}`}>
               {t(key)}

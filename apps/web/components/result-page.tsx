@@ -129,13 +129,13 @@ export function ResultPage<D extends CountryDraft, K>({
               {t('share.loaded')}
             </p>
           )}
-          {draft && <ShareLink country={country} draft={draft} />}
           <ResultScenarioHash value={scenarioHash}>
             <ResultView
               country={country}
               result={result}
               mock={mock}
               draft={draft}
+              share={draft && <ShareLink country={country} draft={draft} />}
               actions={
                 <div
                   className={`${styles.actions} ${styles.topActions} ${styles.noPrint}`}

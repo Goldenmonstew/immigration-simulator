@@ -171,12 +171,16 @@ function Comparison({
                 >
                   <strong>{rule.title}</strong>
                   <div className={styles.ruleMeta}>
-                    {rule.id} ·{' '}
-                    {t(
-                      rule.applicable === false
-                        ? 'country.status.NOT_APPLICABLE'
-                        : `result.${checkLabelStatus[rule.status]}`,
-                    )}
+                    {rule.id}{' '}
+                    {/* The separator stays with the status when it wraps. */}
+                    <span className={styles.ruleStatus}>
+                      ·{' '}
+                      {t(
+                        rule.applicable === false
+                          ? 'country.status.NOT_APPLICABLE'
+                          : `result.${checkLabelStatus[rule.status]}`,
+                      )}
+                    </span>
                   </div>
                   <p>{rule.explanation}</p>
                 </li>
