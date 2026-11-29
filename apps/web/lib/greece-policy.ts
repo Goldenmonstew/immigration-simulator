@@ -190,7 +190,7 @@ const pendingDetails: Record<string, string[]> = {
   'NAT-08': ['PD-106'],
   'GV-01': ['PD-306'],
   'GV-02': ['PD-306'],
-  'GV-03': ['PD-307'],
+  'GV-03': ['PD-307', 'PD-446'],
   'GV-04': ['PD-308'],
   'GV-10': ['PD-308', 'PD-445'],
   'GF-03': ['PD-314'],

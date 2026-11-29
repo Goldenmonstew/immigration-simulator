@@ -649,6 +649,10 @@ test('the policy page lists Greek routes, conditions, parameters and only Greek 
   expect(html.match(/data-policy-change=/g)).toHaveLength(7);
   expect(html).toContain('data-source="SRC-550"');
   expect(html).toContain('旧门槛投资可首次申请黄金签证');
+  // review143-4: the GV-03 entry lists PD-446.
+  expect(
+    html.match(/data-rule="GV-03">[\s\S]*?<\/li><li data-rule=/)![0],
+  ).toContain('PD-446');
   // review143-1: the GV-10 entry cites Circular 1/2026 directly.
   expect(html.match(/data-rule="GV-10">[\s\S]*?<\/ul>/)![0]).toContain(
     'SRC-550',
