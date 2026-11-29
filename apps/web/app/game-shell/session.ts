@@ -85,6 +85,13 @@ export function visaPlaceOf<K extends GameKinds>(
     : visaOfficeToday(c.game.places, state);
 }
 
+/** A calendar day that exists, written as YYYY-MM-DD. */
+const realDate = (value: unknown) =>
+  typeof value === 'string' &&
+  /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+  !Number.isNaN(Date.parse(value)) &&
+  new Date(value).toISOString().slice(0, 10) === value;
+
 export interface GameSave<S> {
   state: S | undefined;
   available: boolean;
@@ -250,7 +257,7 @@ export function createSession<K extends GameKinds>(c: GameCountry<K>) {
         state.day.minute > 1440 ||
         !['workday', 'weekend', 'special'].includes(state.day.kind) ||
         !['sunny', 'cloudy', 'rain', 'snow'].includes(state.day.weather) ||
-        !/^\d{4}-\d{2}-\d{2}$/.test(state.day.date) ||
+        !realDate(state.day.date) ||
         !state.inventory ||
         !state.friendship ||
         !Object.values(state.inventory).every(
@@ -269,7 +276,9 @@ export function createSession<K extends GameKinds>(c: GameCountry<K>) {
             d && typeof d.channel === 'string' && typeof d.eventId === 'string',
         ) ||
         !['zh-CN', 'en'].includes(state.locale) ||
-        !/^\d{4}-\d{2}-\d{2}$/.test(state.date) ||
+        !realDate(state.date) ||
+        (state.trip !== undefined &&
+          (!realDate(state.trip?.from) || !realDate(state.trip?.to))) ||
         !c.stats.every((key) => Number.isFinite(state.stats?.[key])) ||
         ![
           state.flags,
