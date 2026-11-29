@@ -109,7 +109,10 @@ export function stepFields(step: number) {
 export function shownField(
   field: IrelandField,
   draft: Pick<IrelandDraft, 'pathways' | 'familyStage'>,
+  /** The record the field sits in, for a question shown by a sibling answer. */
+  record?: Record<string, unknown>,
 ) {
+  if (field.when && record?.[field.when.name] !== field.when.is) return false;
   // The family stage decides what the family pathways assess. Without one,
   // independent Stamp 4 assesses the change alone and only the Irish
   // citizen's partner applies for family permission.
@@ -133,7 +136,7 @@ function prune(
   const next: Record<string, unknown> = {};
   for (const [name, value] of Object.entries(record)) {
     const field = fields[name];
-    if (!field || !shownField(field, draft)) continue;
+    if (!field || !shownField(field, draft, record)) continue;
     if (field.type === 'group' && isRecord(value)) {
       const answers = prune(field.fields, value, draft);
       if (Object.keys(answers).length) next[name] = answers;
@@ -267,7 +270,7 @@ function checkFields(
   draft: IrelandDraft,
 ) {
   for (const [name, field] of Object.entries(fields)) {
-    if (submit && !shownField(field, draft)) continue;
+    if (submit && !shownField(field, draft, record)) continue;
     const id = `${prefix}-${name}`;
     const value = record[name];
     // Only a cleared date input leaves ''. Anywhere else '' is not an answer

@@ -2273,3 +2273,30 @@ test('review146-2: a scheme Stamp 4 keeps its IRP registration date, and an old 
   expect(route(blank).summary).toContain('PD-463');
   expect(route(registered).summary).not.toContain('PD-114');
 });
+
+test('review146-2: the IRP registration date is asked only on a scheme Stamp 4 row and stays out of other rows', () => {
+  const draft: IrelandDraft = {
+    ...naturalisationDraft,
+    step: 1,
+    permissions: [
+      { kind: 'stamp4', from: '2016-01-01', to: '2026-10-14', registeredOn: '2016-02-01' },
+      { kind: 'stamp4-tpts', from: '2026-10-15', registeredOn: '2026-11-01' },
+    ],
+  };
+  const html = render(
+    IrelandSimulatePage().props.children({ draft, errors: {}, update: () => {} }),
+    'en',
+  );
+  expect(html).not.toContain('id="ie-permissions-0-registeredOn"');
+  expect(html).toContain('id="ie-permissions-1-registeredOn"');
+  const shared = decodeDraft(ie, encodeDraft(ie, draft))!;
+  expect(shared.permissions?.[0]).toEqual({
+    kind: 'stamp4',
+    from: '2016-01-01',
+    to: '2026-10-14',
+  });
+  expect(shared.permissions?.[1].registeredOn).toBe('2026-11-01');
+  expect(
+    irelandRequest(draft, 'IE-NATURALISATION').permissions[0].registeredOn,
+  ).toBeUndefined();
+});
