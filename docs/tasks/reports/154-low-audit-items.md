@@ -44,3 +44,65 @@
 - 回滚方式变了：原来 `docs/deploy.md` 写的"重跑旧提交的 CI 即可回滚"与本次"只发布 main 最新提交"直接冲突，已改为 Cloudflare 后台回退或在 main 上开 `git revert` 的 PR；GitHub Pages 副本只能用撤销 PR。如果需要不经 PR 的紧急回滚，可以考虑给发布工作流加 `workflow_dispatch` 并显式指定提交，本次没做。
 - 缓存名随每次发布变化后，每次上线老用户都会重新预缓存全站（约 170 项，审计第 19 条）。之前只在页面变化时手工改版本号；上线频繁时流量会增加，可与第 19 条"按访问过的国家缓存"一起考虑。
 - 审计第 16 条最后一点（Cloudflare 与 GitHub Pages 各自发布、一边失败时版本不一致）本次没有处理，brief 未要求。
+
+## 审核修正（review154-1）
+
+Codex 第一轮审核结论"需要修改"：7 个问题、3 条风险、2 条建议。按协调员的决定逐条处理（PROGRESS 1947–1951）。
+
+### 1. 做了什么（按 commit）
+
+| PROGRESS | commit | 内容 |
+| --- | --- | --- |
+| 1947 | `Fix: 每次上传前重新核对最新提交，发布排队不互相取消，Release 拆成独立写权限 job（review154-1）` | 问题 1–4。新增 `.github/scripts/latest-main.sh`，"是否最新"只在这一处实现：比较 `gh api repos/$GITHUB_REPOSITORY/commits/main` 与传入的 SHA，相同输出 `current=true`，否则留 notice、输出 `current=false`。Cloudflare 在构建前、预发上传前、正式上传前各调一次，每段步骤都以前一次核对的输出为条件；GitHub Pages 在构建前与 deploy job 开始时各调一次（deploy job 为此稀疏检出 `.github/scripts`，权限加 `contents: read`）。两个工作流的 `concurrency` 改为 `group` + `queue: max`（文档依据见下）。`deploy` job 改为 `contents: read`，只读的 `GH_TOKEN` 只给核对步骤；"Record release" 移到新的 `release` job：`needs: deploy`，只在正式上传步骤成功时运行（`deploy` 的 `outputs.released`），唯一有 `contents: write`，步骤仍为 `continue-on-error`。没有上一条 Release 时用 `git log -20 "$SHA"`。`docs/deploy.md` 第 3 节同步。 |
+| 1948 | `Fix: 手工上传带提交 SHA，缓存盖章改为普通脚本并在构建末尾核对（review154-1）` | 问题 5、6 与建议 1。根 `package.json` 的 `deploy:pages` 改为 `BUILD_SHA=$(git rev-parse HEAD) pnpm build && …`（工作区不干净时照样带 `HEAD`，文档写明应从干净的提交上传）。`scripts/stamp-sw.ts` 换成 `scripts/stamp-sw.mjs`：普通 ESM，只用 `node:fs`、`String.prototype.replaceAll` 与 `import.meta.url`，Node 22.0 起可运行；替换后读回文件，缓存名不是 `uk-immigration-pwa-<版本>` 或占位符残留就以退出码 1 结束，`pnpm build` 随之失败。这项检查就在构建里，CI 的 `check`、`e2e` 与两个发布工作流的构建都会跑，没有新增 job。`about-page.test.tsx` 直接运行同一脚本：带 SHA 得到前 7 位且占位符消失，不带得到 `dev`，对已盖章的文件再运行则失败。 |
+| 1949 | `Fix: 草稿大小检查带深度与总量预算，链接先限长度，本机读取统一检查（review154-1）` | 问题 7。`share.ts` 的 `withinSizeLimits` 一次遍历同时限制单个列表 1000 行、嵌套 32 层、总值 20000 个，任何超限返回 `false`，深度上限保证不会因递归抛 `RangeError`。分享解码先检查编码长度不超过 `MAX_LINK_LENGTH`（100000 字符）。依据：十二国所有游戏角色玩满一年后的问卷草稿，最长的链接约 4300 字符、嵌套 7 层、几百个值；1000 条出境记录的链接约 5 万字符，仍在长度上限内，由行数上限判定。检查放在两处：`share.ts` 的 `decodeDraft`（各国链接）与 `storage.ts` 的 `readStoredDraft`（各国本机草稿与保存的情景）；`decodeUkDraft` 不再自己遍历，英国链接只检查一次。测试：1001 行、5000 层嵌套、25 个各 900 项的列表（每个都在行数上限内、总量超限）三种输入，各自都能通过英国的字段校验、也都在链接长度内；它们作为链接打开时是无效草稿；作为本机草稿读取时结果是 `{ draft: undefined, available: true, rejected: true }`（不是存储不可用）；作为保存的情景时只有这几条标为无效，正常的情景照常列出、`available` 为真。日本链接同样在 1000 / 1001 行处分界。 |
+| 1950 | `Test: 国家一致性测试直接比对注册表（review154-1）` | 建议 2。测试里的模块 ID 集合等于 `siteCountries`，启用 `scenarioLinks` 的模块 ID 集合等于 `nonUkCountries`；测试名单或注册表漏收国家都会失败。 |
+| 1951 | `Docs: 任务 154 报告补审核修正（review154-1）` | 本节。 |
+
+### 问题 2 的文档核实
+
+[GitHub Docs：Workflow syntax › concurrency](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#concurrency) 的原文（摘句）：
+
+- 默认行为："By default, any existing `pending` job or workflow in the same concurrency group will be canceled" "and the new queued job or workflow will take its place."
+- `queue` 属性："To allow more than one `pending` job or workflow run to wait in the same concurrency group, use the optional `queue` property."；"`single` (default): At most one job or workflow run can be `pending` in the concurrency group."；"`max`: Up to 100 jobs or workflow runs can be `pending` in the concurrency group." "When the queue is full, any additional jobs or workflow runs are canceled."
+- 顺序："Jobs or workflow runs in the same concurrency group are processed in first-in-first-out (FIFO) order according to the time each one started waiting on the concurrency group"
+- 限制："The combination of `queue: max` and `cancel-in-progress: true` is not allowed"（本仓库没有用 `cancel-in-progress`）。
+
+语义正是"保留全部排队的运行（最多 100 个）、按开始等待的先后串行执行"，所以采用 `queue: max`，不改用"发布 main 最新且 CI 已成功的提交"的做法。
+
+### 四种时序的推演（`queue: max` + 三次核对）
+
+以 A 先合并、B 后合并为例；"核对"指 `latest-main.sh`。两个发布工作流各自串行，推演对两者相同（GitHub Pages 的第二次核对在 deploy job 开始时）。
+
+1. **A、B 先后合并，CI 按序完成。** A 的发布运行先开始。B 在 A 的哪次核对之前合入，A 就在那次核对处跳过其后的步骤（运行成功、留 notice、不创建 Release）；B 合入时 A 已过正式上传前的核对，则 A 上线。B 的运行排在 A 之后（不会被取消），核对通过后发布 B。结果：线上是 B。
+2. **B 的 CI 先完成。** B 的运行先开始，核对通过，发布 B。A 的运行在队列里等待（默认的 `single` 下，若此前还有一次运行在进行，较晚到达的 A 会取消排队中的 B，两者都不发布——这正是审核指出的问题；`queue: max` 下 B 保留）。轮到 A 时第一次核对发现 main 是 B，跳过。结果：线上是 B，A 从未上线。
+3. **A 发布途中 B 合入。** A 在下一次核对（预发上传前或正式上传前，GitHub Pages 为 deploy job 开始时）发现 main 已是 B，跳过其后的步骤；若 B 在 A 正式上传前的核对之后才合入，A 会上线。B 的运行排在后面，发布 B。结果：线上最终是 B；旧代码最多在 B 的运行完成前短暂在线，且不会在 B 之后再被发上去。
+4. **重跑一次旧的 CI。** 旧提交的发布运行第一次核对就发现不是 main 最新，跳过全部后续步骤，运行成功。结果：线上不变。
+
+剩余情形：B 的 CI 失败时，A 的运行已因不是最新而跳过，线上停在更早的版本，直到修复 main 的提交通过 CI 并发布；这与"main 一红就先修"的约定一致。核对与上传之间仍有几秒的窗口，但同一工作流的运行是串行的，较新的运行总在其后上传，线上最终总是较新的提交。
+
+### 2. 怎么验证的
+
+- 每项改动后先跑受影响的单测：`about-page.test.tsx`（9 项）、`share.test.ts`、`country-scenarios.test.ts`、`share-backup.test.tsx`（共 63 项）、`game-drafts.test.ts` 的注册表用例。
+- `stamp-sw.mjs`：在 `<scratchpad>` 的副本上带 `BUILD_SHA=abcdef123456` 运行得到 `abcdef1`，对已盖章的副本不带 `BUILD_SHA` 再运行以退出码 1 结束并打印原因。
+- 两个工作流 YAML 解析通过，`sh -n .github/scripts/latest-main.sh` 通过；逐条核对 `if:` 链（`latest` → `before-staging` → `before-production` → `production`，GitHub Pages 为 `latest` → `needs.build.outputs.current` → deploy job 的 `latest`）。本机没有 actionlint。
+- 完整验收 `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test && BUILD_SHA=abc1234def pnpm build`：退出码 0。测试数：error-report 3、policy-data 67、engine 6483（1 项跳过）、game 1632、web 1629、`scripts/` 28，全部通过，英国平衡测试没有超时。构建末尾的盖章核对通过，`apps/web/out/sw.js` 为 `${CACHE_PREFIX}abc1234`。
+- e2e（4521 端口先确认空闲，跑完无残留，已删除 `apps/e2e/test-results`）：site、questionnaire、legacy-urls 三个文件 14 项通过（含离线用例）；`--grep @smoke` 6 项通过。
+
+### 3. 没做或没验证的
+
+"只能在实际发布中验证"清单更新为：
+
+- **正常发布**：Deploy to Cloudflare Pages 的三次核对步骤都没有 notice，预发、冒烟（6 项）、正式上传依次执行，`release` job 运行并创建 `deploy-<日期>-<sha>`，Release 的目标是该 SHA。Deploy to GitHub Pages 的两次核对都没有 notice。
+- **首次 Release**：仓库还没有任何 Release 时，说明应列出最近 20 个非合并提交，不报 `SHA~20` 解析错误。
+- **跳过**：main 前进后重跑较早的 CI，两个发布工作流都只执行第一次核对并留 `Not publishing …: main is now at ….`，其余步骤、`release` job 与 GitHub Pages 的 deploy job 都显示跳过，运行为成功。
+- **排队**：短时间内合并两个 PR 时，Actions 里两次发布运行都应先后执行（第二次在第一次结束后才开始），不出现"Canceling since a higher priority waiting request exists"一类的取消。
+- **权限**：`deploy` job 日志开头的 GITHUB_TOKEN Permissions 只有 `Contents: read`；`release` job 为 `Contents: write`。构建、Playwright 安装、冒烟步骤的 env 里没有 Cloudflare 密钥与 `GH_TOKEN`。
+- **Release 失败不阻断**：只有它真的失败时才看得到：`release` job 里该步骤红叉加注释，job 与运行为绿。
+- **缓存名**：发布后线上 `/sw.js` 的 `CACHE_NAME` 以该提交前 7 位结尾，与页脚版本号一致。
+- **手工上传**：`pnpm deploy:pages` 本次没有运行（不连接 Cloudflare）。
+
+### 4. 发现与建议（范围外，不实现）
+
+- `queue: max` 最多保留 100 个排队运行，超过时新到的运行被取消；本仓库的合并频率远低于此。
+- 审核的三条风险（实际发布与跳过状态、Release 的写入与呈现、预发耗时）都只能在 main 上的实际发布中核对，已并入上面的清单。
