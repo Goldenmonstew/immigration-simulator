@@ -45,8 +45,11 @@ async function fillResidency(page: Page, dict: Dict) {
   await main
     .getByRole('link', { name: dict['home.start'], exact: true })
     .click();
-  // A one-step questionnaire shows the step count without a progress bar.
-  await expect(main.locator('#form-progress-label')).toBeVisible();
+  // A one-step questionnaire shows "Step 1 of 1" and no progress bar.
+  await expect(main.locator('#form-progress-label')).toHaveText(
+    `${dict['form.step']} 1 ${dict['form.of']} 1`,
+  );
+  await expect(main.getByRole('progressbar')).toHaveCount(0);
 
   // Submitting without a route moves focus to the route choices.
   const form = questionnaire(page);

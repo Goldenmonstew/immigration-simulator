@@ -19,6 +19,11 @@ async function runQuestionnaire(page: Page, t: Dict, s: Scenario) {
   const next = () =>
     page.getByRole('button', { name: t['form.continue'] }).click();
   await page.getByRole('link', { name: t['home.start'] }).click();
+  // The first of nine steps shows the progress bar at 1.
+  await expect(page.getByRole('main').getByRole('progressbar')).toHaveAttribute(
+    'aria-valuenow',
+    '1',
+  );
 
   await page.getByLabel(t['basic.dob']).fill('1992-04-10');
   await page

@@ -33,8 +33,12 @@ async function begin(page: Page, dict: Dict) {
   await main
     .getByRole('link', { name: dict['home.start'], exact: true })
     .click();
-  // A one-step questionnaire shows the step count without a progress bar.
-  await expect(main.locator('#form-progress-label')).toBeVisible();
+  // The first of several steps shows the progress bar at 1.
+  await expect(main.getByRole('progressbar')).toBeVisible();
+  await expect(main.getByRole('progressbar')).toHaveAttribute(
+    'aria-valuenow',
+    '1',
+  );
   // Submitting without a pathway focuses the pathway list.
   await questionnaire(page).locator('button[type="submit"]').click();
   await expect(questionnaire(page).getByRole('alert')).toHaveText(
