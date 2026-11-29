@@ -37,6 +37,7 @@ import {
   unitedStatesModule as us,
 } from '../lib/united-states-module';
 import type { UnitedStatesWhatIf } from '../lib/united-states-whatif';
+import { diffPathways } from '../lib/whatif';
 import { japanModule } from '../lib/japan-module';
 import { sourceUrls } from '../lib/sources';
 import { gapRules } from '../lib/gap-summary';
@@ -1722,8 +1723,11 @@ test('amounts in result explanations are grouped (review96-1 suggestion 3)', () 
 test('the entry suspension question asks only about the list and old drafts read it as unanswered (task 147)', () => {
   const { full, partial } =
     unitedStatesFull2026_11.values.entrySuspension.value;
-  for (const country of [...full, ...partial])
-    expect(usFormEn['us.hint.entrySuspensionCovered']).toContain(country);
+  // The English list names exactly the countries in the proclamation.
+  const named = /^Listed countries: (.+?)\. Also/.exec(
+    usFormEn['us.hint.entrySuspensionCovered'],
+  )![1];
+  expect(named.split(', ').sort()).toEqual([...full, ...partial].sort());
   expect(usFormZh['us.hint.entrySuspensionCovered']).toContain('津巴布韦');
   const processNames = usStepDefinitions
     .find((definition) => definition.title === 'process')!
@@ -1763,7 +1767,7 @@ test('the entry suspension question asks only about the list and old drafts read
   });
   const notListed = answered({
     entrySuspensionCovered: false,
-    entrySuspensionException: 'none',
+    entrySuspensionException: 'no-exception',
   });
   expect(us.activeAnswers!(notListed).admission).not.toHaveProperty(
     'entrySuspensionException',
@@ -1771,7 +1775,7 @@ test('the entry suspension question asks only about the list and old drafts read
   expect(suspension(notListed)?.status).toBe('MET');
   const listed = answered({
     entrySuspensionCovered: true,
-    entrySuspensionException: 'none',
+    entrySuspensionException: 'no-exception',
   });
   expect(decodeDraft(us, encodeDraft(us, listed))).toEqual(listed);
   expect(suspension(listed)?.status).toBe('NOT_MET');
@@ -1807,4 +1811,80 @@ test('the policy page shows the entry suspension rule, list and change (task 147
   expect(html).toContain('Proclamation 10998 entry suspension');
   expect(html).toContain('nationals of 39 countries');
   expect(html).toContain('Zimbabwe');
+});
+
+// review147-1: the question is asked only while the proclamation can apply,
+// stores only whether an exception applies, and lists every exception.
+test('the entry suspension follows the earliest possible decision and keeps only whether an exception applies (review147-1)', () => {
+  const draft = (admission: NonNullable<UsDraft['admission']>): UsDraft =>
+    immigrantDraft('US-FAMILY', admission, {
+      simulationDate: '2025-12-01',
+      completed: true,
+      family: { petitioner: 'citizen', relationship: 'spouse' },
+    });
+  const answers = {
+    process: 'consular',
+    entrySuspensionCovered: true,
+    entrySuspensionException: 'no-exception',
+  } as const;
+  // #4: a decision known to fall before the effective date asks nothing.
+  const early = draft({ ...answers, decisionOn: '2025-12-20' });
+  expect(us.activeAnswers!(early).admission).not.toHaveProperty(
+    'entrySuspensionCovered',
+  );
+  expect(decodeDraft(us, encodeDraft(us, early))?.admission).not.toHaveProperty(
+    'entrySuspensionException',
+  );
+  // #1: an interview after the effective date asks and checks it.
+  const later = draft({ ...answers, interviewOn: '2026-01-05' });
+  expect(us.activeAnswers!(later).admission).toMatchObject(answers);
+  const check = (value: UsDraft) =>
+    pathwayOf(value, 'en').checks.find(
+      (item) => item.id === 'US-ENTRY-SUSPENSION',
+    )!;
+  expect(check(later).status).toBe('NOT_MET');
+  // #2: moving the decision onto the effective date is a new gap.
+  const before = draft({ ...answers, decisionOn: '2025-12-31' });
+  const after = draft({ ...answers, decisionOn: '2026-01-01' });
+  const diff = diffPathways(pathwayOf(before, 'en'), pathwayOf(after, 'en'));
+  expect(diff.becameUnmet.map((item) => item.id)).toContain(
+    'US-ENTRY-SUSPENSION',
+  );
+  expect(diff.stillUnmet.map((item) => item.id)).not.toContain(
+    'US-ENTRY-SUSPENSION',
+  );
+  // #4: drafts that stored which exception applied read back as the new
+  // answers, and the specific exception is not kept.
+  for (const [stored, read] of [
+    ['none', 'no-exception'],
+    ['other-passport', 'exception-applies'],
+    ['us-government-siv', 'exception-applies'],
+    ['iran-minority', 'exception-applies'],
+    ['national-interest', 'exception-applies'],
+    ['in-us-or-visa-at-effective-date', 'in-us-or-visa-at-effective-date'],
+  ] as const) {
+    const saved = draft({
+      ...answers,
+      decisionOn: '2026-02-01',
+      entrySuspensionException: stored as never,
+    });
+    expect(us.decodeDraft(saved, true)?.admission).toMatchObject({
+      entrySuspensionException: read,
+    });
+    expect(
+      decodeDraft(us, encodeDraft(us, us.decodeDraft(saved)!))?.admission
+        ?.entrySuspensionException,
+    ).toBe(read);
+  }
+  // #3 and risks: the hint lists every exception in §§6 and 8, including
+  // athletes and asylees, and says how to answer when one also holds.
+  for (const locale of [usFormZh, usFormEn])
+    expect(locale['us.hint.entrySuspensionException']).toMatch(
+      /§6\(b\)\(iv\)[\s\S]*§8\(d\)/,
+    );
+  expect(usFormEn['us.hint.entrySuspensionException']).toContain('athlete');
+  expect(usFormEn['us.hint.entrySuspensionException']).toContain('asylum');
+  expect(usFormEn['us.hint.entrySuspensionException']).toContain(
+    'choose “An exception applies”',
+  );
 });

@@ -512,6 +512,31 @@ export function invalidUnitedStatesStep(draft: UsDraft) {
   );
 }
 
+// Drafts from before review147-1 stored which exception applied. Only
+// whether one applies is kept now.
+const formerExceptions: Record<string, string> = {
+  none: 'no-exception',
+  'other-passport': 'exception-applies',
+  'us-government-siv': 'exception-applies',
+  'iran-minority': 'exception-applies',
+  'national-interest': 'exception-applies',
+};
+function upgradeEntrySuspension(value: Answers): Answers {
+  const admission = value.admission;
+  const stored = isRecord(admission)
+    ? admission.entrySuspensionException
+    : undefined;
+  return typeof stored === 'string' && Object.hasOwn(formerExceptions, stored)
+    ? {
+        ...value,
+        admission: {
+          ...(admission as Answers),
+          entrySuspensionException: formerExceptions[stored],
+        },
+      }
+    : value;
+}
+
 export function decodeUnitedStatesDraft(
   value: unknown,
   mode: DraftReadMode = false,
@@ -529,7 +554,7 @@ export function decodeUnitedStatesDraft(
       !usPathways.includes(value.pathway as never))
   )
     return undefined;
-  const draft = value as unknown as UsDraft;
+  const draft = upgradeEntrySuspension(value) as unknown as UsDraft;
   // Stored answers must have the types the questions write.
   if (
     usStepDefinitions.some(
