@@ -393,7 +393,7 @@ test.each(['zh-CN', 'en'] as const)(
       locale === 'en' ? 'Policy basis for Spain' : '西班牙政策依据',
     );
     expect(policyHtml.match(/data-pathway=/g)).toHaveLength(8);
-    expect(policyHtml.match(/data-rule=/g)).toHaveLength(104);
+    expect(policyHtml.match(/data-rule=/g)).toHaveLength(105);
     expect(policyHtml.match(/data-policy-change=/g)).toHaveLength(4);
     expect(policyHtml).toContain('data-source="SRC-083"');
     expect(policyHtml).toContain('data-source="SRC-327"');

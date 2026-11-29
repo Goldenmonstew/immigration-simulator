@@ -10,7 +10,7 @@ export const zhCN = {
   'es.policy.temporaryProtectionChange':
     '乌克兰临时保护期间计入国内长期居留（Instrucciones SEM 2/2026）',
   'es.policy.temporaryProtectionSummary':
-    '移民国务秘书处指令第六条：持 Decisión 2022/382 临时保护居留许可的时间全额计入国内长期居留的 5 年，并与之后的许可累计。指令未涉及入籍；欧盟长期居留不适用于临时保护。',
+    '移民国务秘书处指令第六条：持 Decisión 2022/382 临时保护居留许可的时间全额计入国内长期居留所需的居留年限，并与之后的许可累计。指令未涉及入籍；欧盟长期居留不适用于临时保护。',
   'es.policy.feeChange': '居留与身份证明费表更新（Orden PJC/617/2025）',
   'es.policy.feeSummary':
     '更新长期居留许可、恢复申请、TIE 卡件及欧盟公民登记证明与家属卡的 790 费表标准。',
@@ -56,7 +56,7 @@ export const en: Record<keyof typeof zhCN, string> = {
   'es.policy.temporaryProtectionChange':
     'Ukraine temporary protection counts for national long-term residence (Instrucciones SEM 2/2026)',
   'es.policy.temporaryProtectionSummary':
-    'Instruction six of the Secretary of State for Migration: time on a Decision 2022/382 temporary protection permit counts in full towards the five years for national long-term residence and adds to later permits. The instruction does not cover nationality, and EU long-term status does not apply to temporary protection.',
+    'Instruction six of the Secretary of State for Migration: time on a Decision 2022/382 temporary protection permit counts in full towards the residence period for national long-term residence and adds to later permits. The instruction does not cover nationality, and EU long-term status does not apply to temporary protection.',
   'es.policy.feeChange':
     'Updated residence and card fee schedule (Orden PJC/617/2025)',
   'es.policy.feeSummary':
@@ -238,7 +238,7 @@ export const spainConditionTitles = {
     'Criminal record certificates for the previous five years',
   ],
   'ES-L15': [
-    '乌克兰临时保护期间计入国内长居五年',
+    '乌克兰临时保护期间计入国内长居年限',
     'Ukraine temporary protection time towards national long-term residence',
   ],
   'ES-L13': [
@@ -270,8 +270,12 @@ export const spainConditionTitles = {
     'EU Blue Card mobility accumulation and last two years in Spain',
   ],
   'ES-E10': [
-    '临时保护期间不计入欧盟长居',
-    'Temporary protection excluded from EU long-term residence',
+    '递交时非临时保护身份，临时保护期间不计入欧盟长居',
+    'Not on temporary protection at filing; that time excluded from EU long-term residence',
+  ],
+  'ES-TP-RECORDS': [
+    '两份居留记录对临时保护的分类一致',
+    'Both residence records classify temporary protection the same way',
   ],
   'ES-E04': [
     '西班牙已获国际保护的申请等待期折算',

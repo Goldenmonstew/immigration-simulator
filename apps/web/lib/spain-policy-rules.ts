@@ -40,7 +40,11 @@ export const spainRules: RuleMeta[] = [
   ),
   rule(
     'ES-N01-TP',
-    [ref('SRC-084', 'art. 22.3'), ref('SRC-541', 'Instrucción sexta (p8)')],
+    [
+      ref('SRC-084', 'art. 22.3'),
+      ref('SRC-541', 'Instrucción sexta (p8)'),
+      ref('SRC-542', 'Decisión 2022/382 art. 4; Decisión 2026/1912 art. 1'),
+    ],
     ['PD-435'],
   ),
   rule('ES-N02', [
@@ -181,7 +185,11 @@ export const spainRules: RuleMeta[] = [
   rule('ES-L02', [ref('SRC-083', 'art. 183.2')], ['PD-285']),
   rule(
     'ES-L15',
-    [ref('SRC-541', 'Instrucción sexta.2 (p8)'), ref('SRC-083', 'art. 183.1')],
+    [
+      ref('SRC-541', 'Instrucción sexta.2 (p8)'),
+      ref('SRC-542', 'Decisión 2022/382 art. 4; Decisión 2026/1912 art. 1'),
+      ref('SRC-083', 'art. 183.1'),
+    ],
     ['PD-435'],
   ),
   rule('ES-L03', [ref('SRC-083', 'arts. 183.3.a, 184.4')]),
@@ -272,6 +280,14 @@ export const spainRules: RuleMeta[] = [
     ref('SRC-331', 'Directiva 2003/109/CE art. 3.2.b'),
     ref('SRC-083', 'art. 175'),
   ]),
+  rule(
+    'ES-TP-RECORDS',
+    [
+      ref('SRC-541', 'Instrucción sexta (p8)'),
+      ref('SRC-331', 'Directiva 2003/109/CE art. 3.2.b'),
+    ],
+    ['PD-435'],
+  ),
   rule(
     'ES-E04',
     [

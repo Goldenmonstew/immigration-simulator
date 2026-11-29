@@ -55,7 +55,7 @@ const time = [
   'ES-E02',
   'ES-E03',
   'ES-E04',
-  'ES-E10',
+  'ES-TP-RECORDS',
   'ES-U04',
 ];
 // Direct national grounds and early free-movement bases. The ordinary

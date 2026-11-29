@@ -340,11 +340,12 @@ test('temporary protection answers round-trip, and earlier drafts and shares kee
       ),
     );
   const permits = [
-    { from: '2021-11-01', to: '2025-06-30', study: false },
+    { from: '2022-04-01', to: '2025-06-30', study: false },
     { from: '2025-07-01', study: false },
   ];
   const old: SpainDraft = {
     ...sharedDraft(),
+    simulationDate: '2027-04-02',
     targets: ['L', 'E'],
     permits,
     residence: {
@@ -352,7 +353,7 @@ test('temporary protection answers round-trip, and earlier drafts and shares kee
       tripDetails: [],
       periods: [
         {
-          from: '2021-11-01',
+          from: '2022-04-01',
           to: '2025-06-30',
           territory: 'spain',
           kind: 'protection',
@@ -394,4 +395,47 @@ test('temporary protection answers round-trip, and earlier drafts and shares kee
     });
   }
   expect(rows(shared)).toEqual(rows(own));
+});
+
+// review142-1: a mark in only one record applies on the result and comparison pages.
+test('a temporary protection mark in only the permit list also keeps the span out of E on the result and comparison pages (review142-1)', () => {
+  const draft: SpainDraft = {
+    ...sharedDraft(),
+    simulationDate: '2027-04-02',
+    targets: ['L', 'E'],
+    permits: [
+      {
+        from: '2022-04-01',
+        to: '2025-05-31',
+        study: false,
+        temporaryProtection: true,
+      },
+      { from: '2025-06-01', study: false },
+    ],
+    residence: {
+      ...sharedDraft().residence,
+      tripDetails: [],
+      periods: [
+        {
+          from: '2022-04-01',
+          to: '2025-05-31',
+          territory: 'spain',
+          kind: 'residence',
+        },
+        { from: '2025-06-01', territory: 'spain', kind: 'residence' },
+      ],
+    },
+  };
+  const e01 = (d: SpainDraft) =>
+    es
+      .run(d, 'zh-CN')
+      .columns[0].pathways.flatMap((p) => p.checks)
+      .find((c) => c.id === 'ES-E01')?.status;
+  expect(e01(draft)).toBe('NOT_MET');
+  expect(e01(es.whatif.apply(draft, es.whatif.initial(draft)))).toBe('NOT_MET');
+  expect(
+    readPageResult(es, 'zh-CN', encodeDraft(es, draft))
+      .result?.columns[0].pathways.flatMap((p) => p.checks)
+      .find((c) => c.id === 'ES-E01')?.status,
+  ).toBe('NOT_MET');
 });
