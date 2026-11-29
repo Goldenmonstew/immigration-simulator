@@ -208,6 +208,105 @@ test('a work Stamp 4 questionnaire shows conditions, saves, shares and compares 
   await expect(comparison).toHaveText('2027-02-20→2027-06-10');
 });
 
+// Task 151: the draft bill column (General Scheme 2026) beside the current law.
+const draftColumn = (page: Page, dict: Dict) =>
+  page.getByRole('region', {
+    name:
+      dict === en
+        ? 'Draft bill (General Scheme 2026, not law)'
+        : '修法草案（General Scheme 2026，尚未立法）',
+    exact: true,
+  });
+
+test('naturalisation shows the draft bill column beside the current law, and the comparison updates both', async ({
+  page,
+}) => {
+  await begin(page, zhCN);
+  await answer(page, {
+    'ie-simulationDate': '2026-11-23',
+    'ie-dateOfBirth': '1985-01-01',
+    'ie-currentLocation': 'state',
+  });
+  await page.locator('#ie-pathway-IE-NATURALISATION').check();
+  await button(page, zhCN['form.continue']).click();
+  await button(
+    page,
+    `${zhCN['ie.form.add']} · ${zhCN['ie.field.permissions']}`,
+  ).click();
+  await answer(page, {
+    'ie-permissions-0-kind': 'stamp4',
+    'ie-permissions-0-from': '2016-01-01',
+  });
+  // 81 days away in the final year: over 70, within the 30 more.
+  await button(page, `${zhCN['ie.form.add']} · ${zhCN['ie.field.trips']}`).click();
+  await answer(page, {
+    'ie-trips-0-departed': '2026-03-01',
+    'ie-trips-0-returned': '2026-05-22',
+  });
+  await button(page, zhCN['form.continue']).click();
+  await openSection(page, zhCN['ie.form.section.natDraftBill']);
+  await answer(page, {
+    'ie-citizenship-draftScheduleOffence': 'no',
+    'ie-citizenship-draftWelfare': 'none',
+    'ie-citizenship-draftStateDebt': 'no',
+  });
+  await button(page, zhCN['form.results']).click();
+
+  await expect(page).toHaveURL(path('result'));
+  await expect(
+    page.getByText(zhCN['ie.result.draftBillNotice'], { exact: true }),
+  ).toBeVisible();
+  const law = assessment(page, zhCN);
+  const bill = draftColumn(page, zhCN);
+  await expect(law).toBeVisible();
+  await expect(bill).toBeVisible();
+  await expect(
+    bill.getByText(zhCN['policy.ANNOUNCED_NOT_IN_FORCE'], { exact: true }),
+  ).toBeVisible();
+  await expect(
+    law.getByText(zhCN['policy.CURRENT_LAW'], { exact: true }),
+  ).toBeVisible();
+  // Each column works out its own absence rule.
+  await expect(
+    law
+      .locator('[data-status="UNKNOWN"]')
+      .getByText(zhCN['ie.policy.rule.natAbsences'], { exact: true }),
+  ).toBeVisible();
+  await expect(
+    bill
+      .locator('[data-status="UNKNOWN"]')
+      .getByText(zhCN['ie.policy.rule.draftAbsences'], { exact: true }),
+  ).toBeVisible();
+  // Met conditions sit in a collapsed group.
+  await expect(
+    bill
+      .locator('[data-status="PASS"]')
+      .getByText('未犯附表 1 所列罪行', { exact: true }),
+  ).toHaveCount(1);
+  await expect(bill).toContainText('PD-491');
+
+  await page
+    .getByRole('main')
+    .getByRole('link', { name: zhCN['whatif.title'], exact: true })
+    .first()
+    .click();
+  await expect(page.locator('#ie-whatif-date')).toHaveValue('2026-11-23');
+  const lawAfter = assessment(page, zhCN);
+  const billAfter = draftColumn(page, zhCN);
+  const becameMet = (column: typeof lawAfter, title: string) =>
+    column
+      .getByRole('region', { name: zhCN['whatif.becameMet'], exact: true })
+      .getByText(title, { exact: true });
+  await expect(becameMet(lawAfter, zhCN['ie.policy.rule.natAbsences'])).toHaveCount(0);
+  await page.locator('#ie-whatif-trips').check();
+  await expect(
+    becameMet(lawAfter, zhCN['ie.policy.rule.natAbsences']),
+  ).toBeVisible();
+  await expect(
+    becameMet(billAfter, zhCN['ie.policy.rule.draftAbsences']),
+  ).toBeVisible();
+});
+
 test('English mobile questionnaire, results and policy sources for naturalisation', async ({
   page,
 }) => {
