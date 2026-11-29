@@ -276,10 +276,24 @@ export const spainRules: RuleMeta[] = [
     ],
     ['PD-285', 'PD-289'],
   ),
-  rule('ES-E10', [
-    ref('SRC-331', 'Directiva 2003/109/CE art. 3.2.b'),
-    ref('SRC-083', 'art. 175'),
-  ]),
+  rule(
+    'ES-E10',
+    [
+      ref('SRC-331', 'Directiva 2003/109/CE art. 3.2.b'),
+      ref('SRC-083', 'art. 175'),
+      ref('SRC-542', 'Decisiones 2022/382 a 2026/1912, fechas de publicación'),
+      ref('SRC-543', 'Directiva 2001/55/CE art. 4.1'),
+    ],
+    ['PD-435'],
+  ),
+  rule(
+    'ES-E11',
+    [
+      ref('SRC-331', 'Directiva 2003/109/CE arts. 3.2.b, 4.2'),
+      ref('SRC-083', 'art. 176.a'),
+    ],
+    ['PD-435'],
+  ),
   rule(
     'ES-TP-RECORDS',
     [

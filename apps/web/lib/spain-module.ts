@@ -55,6 +55,7 @@ const time = [
   'ES-E02',
   'ES-E03',
   'ES-E04',
+  'ES-E11',
   'ES-TP-RECORDS',
   'ES-U04',
 ];

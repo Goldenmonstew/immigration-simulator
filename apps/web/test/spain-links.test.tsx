@@ -390,15 +390,17 @@ test('temporary protection answers round-trip, and earlier drafts and shares kee
     expect(rows(page)).toMatchObject({
       'ES-L01-PERMIT': 'MET',
       'ES-L15': 'MET',
-      'ES-E01': 'NOT_MET',
+      // Whether past protection counts for EU status is unconfirmed (review142-2).
+      'ES-E01': 'UNKNOWN',
       'ES-E10': 'MET',
+      'ES-E11': 'UNKNOWN',
     });
   }
   expect(rows(shared)).toEqual(rows(own));
 });
 
 // review142-1: a mark in only one record applies on the result and comparison pages.
-test('a temporary protection mark in only the permit list also keeps the span out of E on the result and comparison pages (review142-1)', () => {
+test('a temporary protection mark in only the permit list also reaches E on the result and comparison pages (review142-1, review142-2)', () => {
   const draft: SpainDraft = {
     ...sharedDraft(),
     simulationDate: '2027-04-02',
@@ -426,16 +428,54 @@ test('a temporary protection mark in only the permit list also keeps the span ou
       ],
     },
   };
-  const e01 = (d: SpainDraft) =>
+  const pastProtection = (d: SpainDraft) =>
     es
       .run(d, 'zh-CN')
       .columns[0].pathways.flatMap((p) => p.checks)
-      .find((c) => c.id === 'ES-E01')?.status;
-  expect(e01(draft)).toBe('NOT_MET');
-  expect(e01(es.whatif.apply(draft, es.whatif.initial(draft)))).toBe('NOT_MET');
+      .find((c) => c.id === 'ES-E11')?.status;
+  expect(pastProtection(draft)).toBe('UNKNOWN');
+  expect(pastProtection(es.whatif.apply(draft, es.whatif.initial(draft)))).toBe(
+    'UNKNOWN',
+  );
   expect(
     readPageResult(es, 'zh-CN', encodeDraft(es, draft))
       .result?.columns[0].pathways.flatMap((p) => p.checks)
-      .find((c) => c.id === 'ES-E01')?.status,
+      .find((c) => c.id === 'ES-E11')?.status,
+  ).toBe('UNKNOWN');
+});
+
+// review142-2: protection only in the permit list still reaches E10 on every page.
+test('protection held on the filing day and entered only in the permit list fails E on the result and comparison pages (review142-2)', () => {
+  const draft: SpainDraft = {
+    ...sharedDraft(),
+    simulationDate: '2026-06-15',
+    targets: ['E'],
+    permits: [
+      { from: '2021-01-01', to: '2026-05-31', study: false },
+      { from: '2026-06-01', study: false, temporaryProtection: true },
+    ],
+    residence: {
+      ...sharedDraft().residence,
+      tripDetails: [],
+      periods: [
+        {
+          from: '2021-01-01',
+          to: '2026-05-31',
+          territory: 'spain',
+          kind: 'residence',
+        },
+      ],
+    },
+  };
+  const e10 = (result?: ReturnType<typeof es.run>) =>
+    result?.columns[0].pathways
+      .flatMap((p) => p.checks)
+      .find((c) => c.id === 'ES-E10')?.status;
+  expect(e10(es.run(draft, 'zh-CN'))).toBe('NOT_MET');
+  expect(
+    e10(es.run(es.whatif.apply(draft, es.whatif.initial(draft)), 'zh-CN')),
   ).toBe('NOT_MET');
+  expect(e10(readPageResult(es, 'zh-CN', encodeDraft(es, draft)).result)).toBe(
+    'NOT_MET',
+  );
 });
