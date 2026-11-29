@@ -25,7 +25,7 @@ import {
   takeWhatIfTarget,
   type WhatIfTarget,
 } from '../lib/whatif';
-import { PolicyStatus, RuleSetStatus } from './policy-status';
+import { PolicyStatus, ruleSetStatusText } from './policy-status';
 import { ShareLink } from './share-link';
 import site from '../app/site.module.css';
 import resultStyles from '../app/uk/result/result.module.css';
@@ -170,11 +170,10 @@ function Comparison({
                   }
                 >
                   <strong>{rule.title}</strong>
+                  {/* Spacing, not a dot, separates the id and the status. */}
                   <div className={styles.ruleMeta}>
-                    {rule.id}{' '}
-                    {/* The separator stays with the status when it wraps. */}
-                    <span className={styles.ruleStatus}>
-                      ·{' '}
+                    <span>{rule.id}</span>
+                    <span>
                       {t(
                         rule.applicable === false
                           ? 'country.status.NOT_APPLICABLE'
@@ -257,13 +256,16 @@ function MobileSummary({
                         <br />
                         {t(date.label)}
                         {p.colon}
-                        {beforeDate
-                          ? (beforeDate.date ?? t('result.undetermined'))
-                          : '—'}{' '}
-                        →{' '}
-                        {afterDate
-                          ? (afterDate.date ?? t('result.undetermined'))
-                          : '—'}
+                        {/* Both values and the arrow wrap as one unit. */}
+                        <span className={styles.values}>
+                          {beforeDate
+                            ? (beforeDate.date ?? t('result.undetermined'))
+                            : '—'}{' '}
+                          →{' '}
+                          {afterDate
+                            ? (afterDate.date ?? t('result.undetermined'))
+                            : '—'}
+                        </span>
                       </>
                     )}
                   </p>
@@ -406,13 +408,14 @@ function WhatIfLab<D extends CountryDraft, K>({
                     className={`${resultStyles.assessment} ${ruleSet?.kind === 'ANNOUNCED' ? resultStyles.announced : ''}`}
                   >
                     <h2 id={`${id}-heading`}>{column.title}</h2>
-                    {ruleSet && (
-                      <span
-                        className={`${site.badge} ${ruleSet.kind === 'ANNOUNCED' ? site.announced : ''}`}
-                      >
-                        <RuleSetStatus ruleSet={ruleSet} />
-                      </span>
-                    )}
+                    {ruleSet &&
+                      ruleSetStatusText(ruleSet, locale) !== column.title && (
+                        <span
+                          className={`${site.badge} ${ruleSet.kind === 'ANNOUNCED' ? site.announced : ''}`}
+                        >
+                          {ruleSetStatusText(ruleSet, locale)}
+                        </span>
+                      )}
                     {paths.length ? (
                       paths.map((path) => {
                         const title = (path.after ?? path.before)!.title;

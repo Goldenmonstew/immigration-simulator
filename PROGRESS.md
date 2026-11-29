@@ -1409,3 +1409,4 @@
 | 1909 | 任务 156（设计评审问题 6 补充）：结果页手机端顶部两个按钮字号 18px → 16px，英文界面"Scenario lab · What-if"与"Edit inputs"在 390px 宽也能同行（截图核对后补） | `apps/web/app/site.module.css` |
 | 1910 | 任务 156（设计评审问题 9 补充）：对比页规则编号后改为"编号 + 不折行的 · 状态"标记，马来西亚对比页测试的正反断言随之改为匹配 `编号 <span`（门禁发现） | `apps/web/test/malaysia.test.tsx` |
 | 1911 | 任务 156 报告（逐项改前改后、截图核对、门禁与 e2e 结果、需重生成的基线） | `docs/tasks/reports/156-design-review-fixes.md` |
+| 1912 | 任务 156 复看（第 3、4、5 项）：结果页与对比页栏目卡片的状态徽章与栏目标题同名时不再显示（"现行法律"），"已公布、未生效"保留；手机端对比页"结果摘要"里"日期 → 日期"作为不换行的整体，标签太长时整组换到下一行；对比页规则条目的编号与状态改为两个 span、用 16px 间距分隔，不再有字面圆点，换行后句首不带点；马来西亚对比页测试断言随之改为匹配 `<span>编号</span>` | `apps/web/components/result-view.tsx`、`apps/web/components/whatif-lab.tsx`、`apps/web/app/uk/whatif/whatif.module.css`、`apps/web/test/malaysia.test.tsx` |

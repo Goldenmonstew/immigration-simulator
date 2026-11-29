@@ -96,7 +96,13 @@
   align-items: baseline;
   font-size: 1rem;
 }
-.ruleStatus {
+.ruleMeta {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 16px;
+}
+.values {
+  display: inline-block;
   white-space: nowrap;
 }
 .error {

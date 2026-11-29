@@ -26,7 +26,7 @@ import {
 } from '../lib/country-module';
 import { ukModule, ukResult } from '../lib/uk-module';
 import { issueUrl } from '../lib/report';
-import { PolicyStatus, RuleSetStatus } from './policy-status';
+import { PolicyStatus, ruleSetStatusText } from './policy-status';
 import { GapSummary } from './gap-summary';
 import { basisRule, shorterPathwaysNotUsed } from '../lib/gap-summary';
 import site from '../app/site.module.css';
@@ -168,7 +168,7 @@ export function CountryAssessmentColumns<D extends CountryDraft, K>({
   canWhatIf?: boolean;
   dependant?: boolean;
 }) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const columns = displayedColumns(country, result);
   return (
     <div
@@ -208,11 +208,12 @@ export function CountryAssessmentColumns<D extends CountryDraft, K>({
                   {t('result.jumpTo').replace('{column}', other.title)}
                 </button>
               ))}
-            {ruleSet && (
+            {/* Skip the status badge when it only repeats the title. */}
+            {ruleSet && ruleSetStatusText(ruleSet, locale) !== column.title && (
               <span
-                className={`${site.badge} ${ruleSet?.kind === 'ANNOUNCED' ? site.announced : ''}`}
+                className={`${site.badge} ${ruleSet.kind === 'ANNOUNCED' ? site.announced : ''}`}
               >
-                <RuleSetStatus ruleSet={ruleSet} />
+                {ruleSetStatusText(ruleSet, locale)}
               </span>
             )}
             {!column.pathways.length ? (
