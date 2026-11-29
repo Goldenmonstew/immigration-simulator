@@ -36,6 +36,12 @@ export const zhCN = {
     '原计划于 {date} 出境。请在问卷中确认当天是否已经出境。',
   'jp.result.confirmDeparture':
     '请在问卷中确认，您于 {date} 实际出境时是否向入国审查官表明了返日意图。',
+  'jp.policy.revocationTitle': '永住取消与职权变更（修正入管法）',
+  'jp.policy.revocationChange': '永住者新增取消事由与职权变更',
+  'jp.policy.revocationSummary':
+    '修正后的入管法第22条の4第1項第8・9号：永住者不遵守入管法规定的义务、故意不缴公租公課，或因所列罪名被判拘禁刑，可以取消；第22条の6：此时除不宜继续在留外，依职权变更为其他在留资格，多数为定住者。永住许可要件本身不变。',
+  'jp.result.reformNotice':
+    '第二栏是已经立法、尚未施行的规则（徽章标出施行日）：在施行日之前不适用，不是现行法律。',
 };
 
 export const en: Record<keyof typeof zhCN, string> = {
@@ -86,6 +92,14 @@ export const en: Record<keyof typeof zhCN, string> = {
     'You planned to leave on {date}. Please confirm in the questionnaire whether you left that day.',
   'jp.result.confirmDeparture':
     'Please confirm in the questionnaire whether you declared your intention to return to the immigration officer when you departed on {date}.',
+  'jp.policy.revocationTitle':
+    'Revoking or converting permanent residence (amended Immigration Control Act)',
+  'jp.policy.revocationChange':
+    'New revocation grounds for permanent residents and conversion by the minister',
+  'jp.policy.revocationSummary':
+    'Amended Article 22-4(1) items 8 and 9: permanent residence can be revoked for failing to comply with duties under the Act, intentional non-payment of taxes and social insurance, or a custodial sentence for a listed offence. Article 22-6: the minister then converts the status to another one, usually Long-Term Resident, unless continued stay is inappropriate. The requirements for permanent residence are unchanged.',
+  'jp.result.reformNotice':
+    'The second column shows rules that are enacted but not yet in force (the badge gives the start date). They do not apply before then and are not current law.',
 };
 
 export const japanConditionTitles = {
@@ -350,5 +364,25 @@ export const japanConditionTitles = {
   'jp.reentry.refugee-document-validity': [
     '难民旅行证件期限及延期',
     'Validity and extension of refugee travel document',
+  ],
+  'jp.pr.reform-requirements': [
+    '永住许可要件',
+    'Permanent residence requirements',
+  ],
+  'jp.pr.revocation-duties': [
+    '遵守入管法规定的义务（第8号）',
+    'Duties under the Immigration Control Act (item 8)',
+  ],
+  'jp.pr.revocation-public-charges': [
+    '没有故意不缴公租公課（第8号）',
+    'No intentional non-payment of taxes and social insurance (item 8)',
+  ],
+  'jp.pr.revocation-conviction': [
+    '持永住期间没有因第9号所列罪名被判拘禁刑',
+    'No custodial sentence for an item 9 offence while a permanent resident',
+  ],
+  'jp.pr.revocation-outcome': [
+    '职权变更或取消（第22条の6）',
+    'Conversion or revocation (Article 22-6)',
   ],
 } as const;

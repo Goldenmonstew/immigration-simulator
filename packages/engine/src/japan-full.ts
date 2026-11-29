@@ -1,4 +1,7 @@
-import { japanFull2026_11 } from '@uk-immigration/policy-data';
+import {
+  japanFull2026_11,
+  japanRevocation2027_04,
+} from '@uk-immigration/policy-data';
 import type { JpTrip } from './japan';
 import { assessJapanNaturalisation } from './japan-full-naturalisation';
 import type { JpFullNaturalisationRequest } from './japan-full-naturalisation';
@@ -193,7 +196,10 @@ export function evaluateJapanFull(
     ) ?? [];
   const reform = japanRevocationColumns(history, prPathways, prEvidence);
   return {
-    policyAsOf: japanFull2026_11.asOf,
+    // The later of the displayed columns' check dates (docs/versioning.md §5).
+    policyAsOf: reform.length
+      ? japanRevocation2027_04.asOf
+      : japanFull2026_11.asOf,
     columns: [
       {
         id: japanFull2026_11.ruleSetId,

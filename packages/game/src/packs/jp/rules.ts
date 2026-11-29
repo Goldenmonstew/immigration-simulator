@@ -131,13 +131,17 @@ export const jpRules: EvaluationAdapter<
   JpOutcome,
   JpFestival
 > = {
-  evaluate: ({ date, timeline, locale }) =>
-    evaluateJapanFull({
+  // The game plays under current law only; the result page adds the
+  // reform column when it reopens the ending link.
+  evaluate: ({ date, timeline, locale }) => {
+    const result = evaluateJapanFull({
       ...timelineOn(timeline, date),
       simulationDate: date,
       residenceEvidenceOn: evidenceDay(date),
       locale,
-    }),
+    });
+    return { ...result, columns: result.columns.slice(0, 1) };
+  },
   progress,
   route: (state) => status(state).kind,
   visaMonthsLeft,

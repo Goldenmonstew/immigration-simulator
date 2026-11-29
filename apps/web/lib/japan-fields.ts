@@ -1,5 +1,8 @@
 import { japanDepartureByRoute } from '@uk-immigration/engine';
-import { japanFull2026_11 } from '@uk-immigration/policy-data';
+import {
+  japanFull2026_11,
+  japanRevocation2027_04,
+} from '@uk-immigration/policy-data';
 import type {
   JpFullNaturalisationRoute,
   JpFullPrRoute,
@@ -487,6 +490,15 @@ export const prStatusSections = {
       'traffic-penalty',
       'other',
     ]),
+    {
+      ...choice('listedOffenceSentence', [
+        'not-listed',
+        'before-permanent',
+        'while-permanent-before-reform',
+        'while-permanent-from-reform',
+      ]),
+      hint: 'listedOffenceHint',
+    } satisfies JapanField,
     ...flags(
       'nationalInterestConfirmed',
       'absenceReasonsConfirmedReasonable',
@@ -497,6 +509,15 @@ export const prStatusSections = {
     ),
     list('affiliationNotices', notice),
     ...payments,
+    {
+      ...choice('unpaidReason', [
+        'unavoidable',
+        'instalments-kept',
+        'employer-withheld',
+        'no-intent-to-pay',
+      ]),
+      hint: 'unpaidReasonHint',
+    } satisfies JapanField,
     list('addressNotices', notice),
     ...flags(
       'actualAddressAndRegister',
@@ -650,7 +671,23 @@ export const natSections = {
 
 /** Fills the start date of the 2027 statuses from the parameters. */
 export const japanOptionLabel = (text: string) =>
-  text.replaceAll(
-    '{newStatusesFrom}',
-    japanFull2026_11.values.longestPeriod.value.newStatusesFrom,
-  );
+  text
+    .replaceAll(
+      '{newStatusesFrom}',
+      japanFull2026_11.values.longestPeriod.value.newStatusesFrom,
+    )
+    .replaceAll(
+      '{revocationFrom}',
+      japanRevocation2027_04.values.effectiveFrom.value,
+    );
+
+const arrears = (value: unknown) => value === 'unpaid' || value === 'late-paid';
+
+/** Questions asked only where the reform column uses them. */
+export function hiddenJapanPrAnswer(name: string, evidence: object) {
+  const e = evidence as Record<string, unknown>;
+  if (name === 'listedOffenceSentence') return e.criminalHistory !== 'custody';
+  if (name === 'unpaidReason')
+    return ![e.tax, e.pension, e.publicHealthInsurance].some(arrears);
+  return false;
+}

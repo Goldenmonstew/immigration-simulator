@@ -65,7 +65,9 @@ function run(draft: JapanDraft, locale: Locale) {
   );
   const result = evaluateJapanFull({ ...confirmed, locale }, itineraries);
   const formatter = new Intl.NumberFormat(locale);
-  for (const pathway of result.columns[0].pathways) {
+  // The reform column repeats the permanent residence filing assessment.
+  for (const pathway of result.columns.flatMap((column) => column.pathways)) {
+    if (pathway.id === 'jp.pr.retention') continue;
     const trip = confirmed.reentry.find(
       (route) => pathway.id === 'jp.reentry.' + route.route,
     );
@@ -137,6 +139,13 @@ export const japanModule: CountryModule<JapanDraft, JapanWhatIf> = {
     );
   },
   run,
+  // Shown whenever the reform column can appear (comparisons pass no draft).
+  resultNotes: (draft) => ({
+    notices:
+      !draft || draft.permanentResidence.routes.length
+        ? ['jp.result.reformNotice']
+        : [],
+  }),
   whatif: japanWhatIf,
   policy: japanPolicy,
 };

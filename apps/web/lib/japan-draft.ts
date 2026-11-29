@@ -29,6 +29,7 @@ import {
   prStatusSections,
   prFilingSections,
   natSections,
+  hiddenJapanPrAnswer,
   type JapanField,
 } from './japan-fields';
 
@@ -379,7 +380,15 @@ export function activeJapanAnswers(draft: JapanDraft): JapanDraft {
       return active;
     }),
     permanentResidence: visible.includes(2)
-      ? draft.permanentResidence
+      ? {
+          ...draft.permanentResidence,
+          evidence: Object.fromEntries(
+            Object.entries(draft.permanentResidence.evidence).filter(
+              ([name]) =>
+                !hiddenJapanPrAnswer(name, draft.permanentResidence.evidence),
+            ),
+          ),
+        }
       : { routes: [], evidence: {} },
     naturalisation: visible.includes(5)
       ? draft.naturalisation

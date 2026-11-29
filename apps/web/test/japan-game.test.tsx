@@ -4,6 +4,10 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeAll, expect, test, vi } from 'vitest';
 import type { CountryResult, Locale } from '@uk-immigration/engine';
 import * as jp from '@uk-immigration/game/jp';
+import {
+  japanFull2026_11,
+  japanRevocation2027_04,
+} from '@uk-immigration/policy-data';
 import { jpGameArt } from '@uk-immigration/game/jp/presentation';
 import { CountryAssessmentColumns } from '../components/result-view';
 import { LocaleContext } from '../i18n/locale';
@@ -93,6 +97,21 @@ test.each(['engineer', 'spouse'])(
       expect(page.draft).toEqual(gameDraft(state));
       expect(page.draft!.simulationDate).toBe(state.date);
       expect(view(page.result!)).toEqual(view(state.result));
+      // The game itself stays on current law; the result page adds the
+      // reform column. Game drafts report no record and on-time payments,
+      // so the reform-only questions are not needed and nothing is missing.
+      expect(state.result.columns).toHaveLength(1);
+      expect(page.result!.columns.map((column) => column.id)).toEqual([
+        japanFull2026_11.ruleSetId,
+        japanRevocation2027_04.ruleSetId,
+      ]);
+      const reform = page.result!.columns[1].pathways[0].checks;
+      for (const id of [
+        'jp.pr.revocation-duties',
+        'jp.pr.revocation-public-charges',
+        'jp.pr.revocation-conviction',
+      ])
+        expect(reform.find((check) => check.id === id)?.status).toBe('MET');
     }
     expect(gameDraft(opening).step).toBe(5);
   },

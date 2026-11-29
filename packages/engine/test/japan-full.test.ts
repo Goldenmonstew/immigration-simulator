@@ -2903,7 +2903,8 @@ test('multiple goals return stable bilingual pathway and condition IDs with sour
   };
   const en = evaluateJapanFull(request);
   const zh = evaluateJapanFull({ ...request, locale: 'zh-CN' });
-  expect(zh.policyAsOf).toBe('2026-11-23');
+  // With a permanent residence route the reform column's later date applies.
+  expect(zh.policyAsOf).toBe('2026-11-29');
   expect(zh.columns[0].pathways.map((p) => p.id)).toEqual(
     en.columns[0].pathways.map((p) => p.id),
   );

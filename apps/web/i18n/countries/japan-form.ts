@@ -3,6 +3,14 @@ const messages = {
     '正在编辑这份结果。点击「查看结果」后，修改会保存为本机草稿。',
     'You are editing this result. Choose “View results” to save your changes as the draft on this device.',
   ],
+  'jp.form.listedOffenceHint': [
+    '只用于"{revocationFrom} 起"一栏。第9号所列罪名包括住居侵入、伪造、赌博、杀人、伤害、盗窃、诈欺、恐喝、危险驾驶致死伤等故意犯；缓刑也算。',
+    'Used only in the column for the rules from {revocationFrom}. Item 9 lists intentional offences such as trespass, forgery, gambling, homicide, injury, theft, fraud, extortion and dangerous driving causing death or injury; a suspended sentence also counts.',
+  ],
+  'jp.form.unpaidReasonHint': [
+    '只用于"{revocationFrom} 起"一栏，判断是否属于故意不缴。',
+    'Used only in the column for the rules from {revocationFrom}, to judge whether non-payment was intentional.',
+  ],
   'jp.form.optionalGroup': [
     '本组可留空。如果填写了组内资料，请同时完成标星号的项目。',
     'You can leave this group blank. If you enter details, also complete the fields marked with an asterisk.',
@@ -152,6 +160,10 @@ const messages = {
     'If you leave this date blank, the start of your stay from the first step is used.',
   ],
   'jp.pr.general': ['一般永住', 'General permanent residence'],
+  'jp.pr.retention': [
+    '永住者在留资格的维持',
+    'Keeping permanent resident status',
+  ],
   'jp.pr.spouse': [
     '日本人、永住者或特別永住者的配偶者',
     'Spouse of a Japanese national, permanent resident or special permanent resident',
@@ -592,6 +604,14 @@ const messages = {
     'Has the authority confirmed good conduct?',
   ],
   'jp.field.criminalHistory': ['刑事或交通记录', 'Criminal or traffic history'],
+  'jp.field.listedOffenceSentence': [
+    '拘禁刑的罪名与判处时间（入管法第22条の4第1項第9号）',
+    'Offence and timing of the custodial sentence (Immigration Control Act art. 22-4(1)(ix))',
+  ],
+  'jp.field.unpaidReason': [
+    '迟缴或未缴的原因',
+    'Reason for late or unpaid amounts',
+  ],
   'jp.field.nationalInterestConfirmed': [
     '是否已获认定符合日本国益？',
     'Has the authority confirmed the national interest requirement?',
@@ -1320,6 +1340,38 @@ const messages = {
   'jp.option.counter': ['窗口', 'Counter'],
   'jp.option.online': ['线上', 'Online'],
   'jp.option.china-mainland': ['中国大陆领区', 'Mainland China'],
+  'jp.option.unavoidable': [
+    '病气、灾害、失业等不得已的情况',
+    'Unavoidable hardship such as illness, disaster or unemployment',
+  ],
+  'jp.option.instalments-kept': [
+    '已获分期或缓缴，并按约定缴纳',
+    'An instalment or deferral plan that is being kept',
+  ],
+  'jp.option.employer-withheld': [
+    '工资中已扣缴，但雇主未缴',
+    'Deducted from pay but not paid over by the employer',
+  ],
+  'jp.option.no-intent-to-pay': [
+    '有能力缴纳但未缴，或未回应督促',
+    'Able to pay but not paid, or no response to reminders',
+  ],
+  'jp.option.not-listed': [
+    '不是第9号所列罪名',
+    'Not an offence listed in item 9',
+  ],
+  'jp.option.before-permanent': [
+    '所列罪名，取得永住之前被判',
+    'A listed offence, sentenced before permanent residence',
+  ],
+  'jp.option.while-permanent-before-reform': [
+    '所列罪名，持永住期间、{revocationFrom} 之前被判',
+    'A listed offence, sentenced as a permanent resident before {revocationFrom}',
+  ],
+  'jp.option.while-permanent-from-reform': [
+    '所列罪名，持永住期间、{revocationFrom} 及以后被判',
+    'A listed offence, sentenced as a permanent resident on or after {revocationFrom}',
+  ],
 } as const;
 
 type JapanFormMessages = Record<keyof typeof messages, string>;
