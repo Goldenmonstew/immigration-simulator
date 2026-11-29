@@ -1408,3 +1408,4 @@
 | 1688 | 任务 143 报告补"审核修正（review143-1）"一节，并改正第 1 项生效日论证与 `transition` 一致性的写法 | `docs/tasks/reports/143-gr-reform.md` |
 | 1689 | 任务 143 审核修正（review143-2）：修法前分支也要求投资截至递件日（含当日）已完成；替代文件答项改为"无法取得公证人证明且两份替代文件齐备"，仍可取得者按缺证明处理并提示先取得；通函签发前（含修法前）靠替代文件一律 `UNKNOWN` + PD-446；短租豁免以旧门槛某一行成立为前提（仅 PD-445 房产数疑问时仍按取得事实）；表驱动测试覆盖递件区间 × 完成日 × 公证证明 | `packages/engine/src/greece-property-family.ts`、`packages/engine/test/greece-property-family.test.ts` |
 | 1690 | 任务 143 审核修正（review143-2）：问卷预合同题面改为"截至 {日期}（含当日）已签署预合同"（日期取参数），替代文件题面纳入"无法取得公证人证明"；三项状态只在旧门槛首次申请时显示、评估与分享；来源登记与 PD-446 措辞统一 | `apps/web/lib/greece-fields.ts`、`apps/web/i18n/countries/greece-form.ts`、`apps/web/app/greece/simulate/evidence-fields.tsx`、`apps/web/test/greece.test.tsx`、`docs/SOURCES.md`、`docs/pending-details.md` |
+| 1691 | 任务 143 报告补"审核修正（review143-2）"一节与边界表，第 1 项原文内容改用"截至（含当日）""签署预合同" | `docs/tasks/reports/143-gr-reform.md` |
