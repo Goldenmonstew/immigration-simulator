@@ -718,6 +718,63 @@ function adjustmentBar(
   return all(other, status, any(employmentStatus, k));
 }
 
+// Proclamation 10998 suspends entry as immigrants for nationals of the listed
+// countries, without the former family exception. NVC submission is not
+// entry, so only the visa decision is assessed (SRC-280 §§2–6, 10).
+function entrySuspensionCheck(request: UsFullRequest, decision?: IsoDate) {
+  const check = checksFor(request);
+  const a = request.admission;
+  const { effective } = v.entrySuspension.value;
+  const exception = a?.entrySuspensionException;
+  const scope = exception === 'in-us-or-visa-at-effective-date';
+  const answer: Answer =
+    a?.entrySuspensionCovered === false
+      ? true
+      : a?.entrySuspensionCovered !== true || !exception || scope
+        ? undefined
+        : exception !== 'none';
+  const detail: [string, string] =
+    a?.entrySuspensionCovered === false
+      ? [
+          '所填国籍不在公告所列国家之内，也未持巴勒斯坦权力机构证件。',
+          'You are not a national of a listed country and are not travelling on Palestinian Authority documents.',
+        ]
+      : scope
+        ? [
+            '公告只适用于生效日身处美国境外且没有有效签证的人，未写明此后另行申请移民签证时是否适用。须由领馆个案确认。',
+            'The proclamation applies to people outside the United States without a valid visa on the effective date. It does not say whether it applies to a later immigrant visa application. The consulate must confirm this for your case.',
+          ]
+        : answer === true
+          ? [
+              '所选例外适用时不受暂停限制，由领馆或主管部门核实。',
+              'The selected exception lifts the suspension, subject to confirmation by the consulate or the responsible department.',
+            ]
+          : answer === false
+            ? [
+                `自 ${effective} 起，公告所列国家的国民不能以移民身份入境，亲属移民签证也不再整体例外。可以照常向 NVC 递件，但签证须有适用例外或个案国家利益例外才能核准。`,
+                `From ${effective}, nationals of the listed countries cannot enter as immigrants, and family-based visas are no longer a general exception. You can still submit to NVC, but the visa needs an applicable exception or a case-by-case national interest exception.`,
+              ]
+            : [
+                '请确认是否为公告所列国家的国民，以及是否适用例外。',
+                'Confirm whether you are a national of a listed country and whether an exception applies.',
+              ];
+  return {
+    ...check(
+      'ENTRY-SUSPENSION',
+      '公告入境暂停（Proclamation 10998）',
+      'Entry suspension under Proclamation 10998',
+      answer,
+      s.entrySuspension,
+      scope ? 'PD-235' : undefined,
+      detail,
+      'NOT_APPLICABLE',
+    ),
+    ...((decision ?? request.simulationDate) < effective
+      ? { applicable: false }
+      : {}),
+  };
+}
+
 export function adjustmentChecks(
   request: UsFullRequest,
   category: AdjustmentCategory,
@@ -995,6 +1052,7 @@ export function adjustmentChecks(
             ],
             civilDocuments === 'nonavailability-explained' ? 'MET' : undefined,
           ),
+          entrySuspensionCheck(request, decision),
         ]
       : a?.process === 'adjustment'
         ? [

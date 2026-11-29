@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { evaluateUnitedStates, evaluateUnitedStatesFull } from '../src';
+import { unitedStatesFull2026_11 } from '@uk-immigration/policy-data';
 import type {
   UsAdmissionAnswers,
   UsConditionsAnswers,
@@ -154,6 +155,8 @@ const support: UsSupportAnswers = {
 };
 const admission: UsAdmissionAnswers = {
   process: 'adjustment',
+  // Read only for a consular immigrant visa (Proclamation 10998).
+  entrySuspensionCovered: false,
   qualifyingBasis: 'cleared',
   petitionStatus: 'approved',
   visaAtFiling: 'available',
@@ -8738,4 +8741,129 @@ describe('review86-26 concurrent filing', () => {
       }
     },
   );
+});
+
+// Proclamation 10998 suspends entry as immigrants for nationals of the listed
+// countries from 2026-01-01 (SRC-280 §§2–6, 10). Consular immigrant visas are
+// checked; adjustment of status inside the United States is not an entry.
+describe('task 147 Proclamation 10998 entry suspension', () => {
+  const decided: UsFullRequest = {
+    ...authorizedConsular,
+    admission: {
+      ...authorizedConsular.admission,
+      decisionOn: '2026-12-15',
+      entrySuspensionCovered: false,
+    },
+  };
+  const covered = (
+    overrides: Partial<UsAdmissionAnswers>,
+    request: UsFullRequest = decided,
+  ): UsFullRequest => ({
+    ...request,
+    admission: {
+      ...request.admission,
+      entrySuspensionCovered: true,
+      ...overrides,
+    },
+  });
+  const suspension = (request: UsFullRequest) =>
+    path(request).checks.find((item) => item.id === 'US-ENTRY-SUSPENSION');
+
+  test('lists 39 countries and the Palestinian Authority documents', () => {
+    const { full, partial, travelDocuments, effective } =
+      unitedStatesFull2026_11.values.entrySuspension.value;
+    expect(effective).toBe('2026-01-01');
+    expect(new Set([...full, ...partial]).size).toBe(39);
+    expect(full).toHaveLength(19);
+    expect(partial).toHaveLength(20);
+    expect(travelDocuments).toEqual(['Palestinian Authority']);
+  });
+
+  test('a national of a listed country cannot get an immigrant visa without an exception', () => {
+    expect(path(decided).approvalStatus).toBe('FUTURE');
+    expect(suspension(decided)).toMatchObject({
+      status: 'MET',
+      filingStatus: 'NOT_APPLICABLE',
+    });
+    const request = covered({ entrySuspensionException: 'none' });
+    expect(suspension(request)).toMatchObject({
+      status: 'NOT_MET',
+      filingStatus: 'NOT_APPLICABLE',
+    });
+    expect(suspension(request)!.sources.map((s) => s.srcId)).toContain(
+      'SRC-280',
+    );
+    // NVC submission is not an entry; only the visa and entry are suspended.
+    expect(path(request)).toMatchObject({
+      status: 'MET',
+      approvalStatus: 'NOT_MET',
+    });
+  });
+
+  test('family immediate relatives are no longer a categorical exception', () => {
+    expect(decided.admission?.adjustmentBasis).toBe('immediate-relative');
+    expect(
+      path(covered({ entrySuspensionException: 'none' })).approvalStatus,
+    ).toBe('NOT_MET');
+  });
+
+  test.each([
+    'other-passport',
+    'us-government-siv',
+    'iran-minority',
+    'national-interest',
+  ] as const)('the %s exception lifts the suspension', (exception) => {
+    const request = covered({ entrySuspensionException: exception });
+    expect(suspension(request)!.status).toBe('MET');
+    expect(path(request).approvalStatus).toBe('FUTURE');
+  });
+
+  test('an unanswered nationality or exception, or the effective-date scope, is to be confirmed', () => {
+    const blank: UsFullRequest = {
+      ...decided,
+      admission: { ...decided.admission, entrySuspensionCovered: undefined },
+    };
+    expect(suspension(blank)!.status).toBe('UNKNOWN');
+    expect(path(blank).approvalStatus).toBe('UNKNOWN');
+    expect(suspension(covered({}))!.status).toBe('UNKNOWN');
+    const scope = suspension(
+      covered({ entrySuspensionException: 'in-us-or-visa-at-effective-date' }),
+    )!;
+    expect(scope.status).toBe('UNKNOWN');
+    expect(scope.pendingDetails).toContain('PD-235');
+  });
+
+  test('a decision before 2026-01-01 keeps the earlier rules', () => {
+    const before = covered({
+      entrySuspensionException: 'none',
+      decisionOn: '2025-12-31',
+    });
+    const before2025: UsFullRequest = {
+      ...before,
+      simulationDate: '2025-12-01',
+      dateOfBirth: decided.dateOfBirth,
+    };
+    expect(suspension(before2025)).toMatchObject({ applicable: false });
+    expect(path(before2025).approvalStatus).not.toBe('NOT_MET');
+    const onTheDay: UsFullRequest = {
+      ...before2025,
+      admission: { ...before2025.admission, decisionOn: '2026-01-01' },
+    };
+    expect(suspension(onTheDay)!.status).toBe('NOT_MET');
+  });
+
+  test('employment and Gold Card consular visas are checked, adjustment of status is not', () => {
+    const goldCovered = covered({ entrySuspensionException: 'none' }, gold);
+    expect(suspension(goldCovered)!.status).toBe('NOT_MET');
+    expect(path(goldCovered).approvalStatus).toBe('NOT_MET');
+    const adjustment: UsFullRequest = {
+      ...f,
+      admission: {
+        ...f.admission,
+        entrySuspensionCovered: true,
+        entrySuspensionException: 'none',
+      },
+    };
+    expect(suspension(adjustment)).toBeUndefined();
+  });
 });

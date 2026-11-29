@@ -483,6 +483,16 @@ export interface UsAdmissionAnswers {
   visaAtDecision?: UsVisaAvailability;
   /** Final Action Dates by YYYY-MM, using the month of adjudication. */
   visaAtDecisionByMonth?: Partial<Record<string, UsVisaAvailability>>;
+  /** National of a country listed in Proclamation 10998, or travelling on Palestinian Authority documents. */
+  entrySuspensionCovered?: boolean;
+  /** Proclamation 10998 exception for a covered applicant; national-interest means one already granted. */
+  entrySuspensionException?:
+    | 'none'
+    | 'other-passport'
+    | 'us-government-siv'
+    | 'iran-minority'
+    | 'national-interest'
+    | 'in-us-or-visa-at-effective-date';
   /** Formal immigrant visa application at interview, when distinct from the decision date. */
   interviewOn?: IsoDate;
   /** Adjudication date to assess. For consular cases without interviewOn, both stages share this date. */
