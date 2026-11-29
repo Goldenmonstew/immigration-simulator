@@ -1403,3 +1403,4 @@
 | 1683 | 任务 143：政策页新增"旧门槛投资可首次申请黄金签证"变更（日期取通函签发日 `gvEarlierCircularFrom`，SRC-550），GV-10 登记 PD-445，来源链接表补 SRC-550；回读测试补类型 | `packages/policy-data/src/parameters/greece-2026-11.ts`、`apps/web/lib/greece-policy.ts`、`apps/web/lib/sources.ts`、`apps/web/i18n/countries/greece.ts`、`apps/web/test/greece.test.tsx` |
 | 1684 | 任务 143 报告：通函原文出处、与调研摘要的差异、规则改动与测试名、NAT-03 核对结论、52779/2026 原件取不到的 URL | `docs/tasks/reports/143-gr-reform.md` |
 | 1685 | 任务 143 审核修正（review143-1）：PD-445 改为订金或预合同资料未知、仍可能落入第 2 行时保持待定；新增 PD-446（通函签发前替代文件的适用） | `docs/pending-details.md` |
+| 1686 | 任务 143 审核修正（review143-1）：旧门槛首次申请逐行核对附件第 1–4 行（第 2 行加签署预合同、低于各档直接不满足、原高价区单处上限进参数、订金未知时多处保持待定）；保留第 100(1) 条产权资格；有递件日时按递件日判断制度与投资是否已完成；公证人证明的替代只限旧卡失效且替代文件齐备者，通函签发前递件挂 PD-446；短租豁免只看取得时间（说明 7(β)）；参数补原高价区清单 | `packages/policy-data/src/parameters/greece-2026-11.ts`、`packages/engine/src/greece-property-family.ts`、`packages/engine/test/greece-property-family.test.ts` |

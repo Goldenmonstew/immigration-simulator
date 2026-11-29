@@ -752,6 +752,27 @@ export const greeceFull2026_11 = {
         ),
       ],
     },
+    // Annex row 3: the €500,000 tier covered one property.
+    gvEarlierHighPropertyLimit: {
+      value: 1,
+      sources: [grSource('F65', 'Circular 1/2026, Annex row 3, p. 24')],
+    },
+    // Former high-value zones of the €500,000 tier (ν. 5007/2022 art. 91), as listed in the annex.
+    gvLegacyHighZones: {
+      value: [
+        'Περιφερειακή Ενότητα Βορείου Τομέα Αθηνών',
+        'Περιφερειακή Ενότητα Κεντρικού Τομέα Αθηνών',
+        'Περιφερειακή Ενότητα Νοτίου Τομέα Αθηνών',
+        'Δήμος Βάρης - Βούλας - Βουλιαγμένης',
+        'Δήμος Θεσσαλονίκης',
+        'Περιφερειακή Ενότητα Μυκόνου',
+        'Περιφερειακή Ενότητα Σαντορίνης',
+      ],
+      sources: [
+        grSource('F65', 'Circular 1/2026, Annex rows 2–3, p. 24'),
+        grSource('F53', 'Circular 9/2024, II(β), p. 5'),
+      ],
+    },
     gvEarlierCircularFrom: {
       value: '2026-04-21',
       sources: [grSource('F65', 'Circular 1/2026, p. 1 (date and ΑΔΑ)')],
