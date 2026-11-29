@@ -698,4 +698,5 @@ export const sourceUrls: Record<string, string> = {
     'https://esd.imi.gov.my/portal/pdf/Revised_Expatriate_Salary_Policy_FAQ.pdf',
   'SRC-570':
     'https://www.canada.ca/en/immigration-refugees-citizenship/corporate/publications-manuals/operational-bulletins-manuals/permanent-residence/non-economic-classes/family-class-spouse/pilot-exempt-r117-r125.html',
+  'SRC-571': 'https://www.ontario.ca/laws/regulation/170422',
 };

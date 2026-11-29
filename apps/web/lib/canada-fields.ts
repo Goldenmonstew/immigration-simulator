@@ -71,6 +71,17 @@ export const canadaGoals: CaFullPathwayId[] = [
 ];
 
 const v = canadaFull2026_11.values;
+
+// Question texts name some limits; they come from the parameters.
+const labelValues: Record<string, number> = {
+  experienceHoursPerWeek: v.ontarioWorkforce.value.experienceHoursPerWeek,
+  experienceWindowMonths: v.ontarioWorkforce.value.experienceWindowMonths,
+  prAccompanyingChildAge: v.prAccompanyingChildAge.value,
+};
+export const fieldText = (text: string) =>
+  text.replace(/\{(\w+)\}/g, (match, key: string) =>
+    key in labelValues ? String(labelValues[key]) : match,
+  );
 export const maxLevel = 12;
 // A percentage cannot state the one-third share in IRPR s87(5)–(6)
 // (SRC-261) exactly; this is the smallest two-decimal entry that reaches it.

@@ -387,6 +387,11 @@ describe('provincial nominee class and Ontario Workforce Priority', () => {
     const higher = on(50, {});
     expect(higher.status).toBe('MET');
     expect(higher.explanation).toMatch(/30.*NOC/);
+    // review148-1 risk 2: O. Reg. 422/17 (SRC-571) look-back windows,
+    // consecutive months, lawful Ontario stay and the 1,560-hour year.
+    expect(higher.explanation).toMatch(/递交前 12 个月内.*连续.*合法居留并工作/);
+    expect(higher.explanation).toContain('1560');
+    expect(higher.sources.map((s) => s.srcId)).toContain('SRC-571');
     expect(
       on(50, { consecutiveOntarioMonths: undefined }).pendingDetails,
     ).toContain('PD-465');
@@ -399,5 +404,7 @@ describe('provincial nominee class and Ontario Workforce Priority', () => {
     });
     expect(lower.status).toBe('MET');
     expect(lower.explanation).toMatch(/30.*NOC/);
+    expect(lower.explanation).toMatch(/递交前两年内.*合法居留并工作/);
+    expect(lower.sources.map((s) => s.srcId)).toContain('SRC-571');
   });
 });

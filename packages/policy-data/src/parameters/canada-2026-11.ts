@@ -751,6 +751,7 @@ export const canadaFull2026_11 = {
         relatedJobMonths: 24,
         lowerTeerMonths: 9,
         experienceHoursPerWeek: 30,
+        experienceWindowMonths: 12,
         highLanguage: 6,
         tradeLanguage: 5,
         lowerLanguage: 4,
@@ -770,6 +771,11 @@ export const canadaFull2026_11 = {
           srcId: 'SRC-272',
           locator:
             'Workforce Priority (272b, Updated 2026-11-18): Work experience, Full-time work experience and Work experience in the employment position',
+        },
+        {
+          srcId: 'SRC-571',
+          locator:
+            'O. Reg. 422/17 (e-Laws, consolidation from 2026-06-25, checked 2026-11-29) s.1 full-time: 1,560 hours in 12 months and 30 hours a week (hoursPerYear, hoursPerWeek); s.5(1) paras 4–8 and s.6: 12-month and two-year look-back (experienceWindowMonths)',
         },
         {
           srcId: 'SRC-279',

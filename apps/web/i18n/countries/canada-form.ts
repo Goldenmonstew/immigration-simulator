@@ -82,7 +82,7 @@ export const caFormZh = {
   'ca.field.citizenshipDays': '入籍居住的计入与排除期间',
   'ca.field.credits': '在境外但依法可计入的期间',
   'ca.field.prCredits':
-    '在境外但依法可计入的期间（以子女身份陪同父母的，按 IRPR s.61(6) 只计未达规定年龄且不是配偶或同居伴侣的期间）',
+    '在境外但依法可计入的期间（以子女身份陪同父母的，只计未满 {prAccompanyingChildAge} 岁且不是配偶或同居伴侣的期间，IRPR s.61(6)）',
   'ca.field.exclusions': '依法不计入的期间',
   'ca.field.adjustmentEvidence': '证据状态',
   'ca.field.enforcement': '居住义务执法认定',
@@ -296,9 +296,9 @@ export const caFormZh = {
   'ca.field.licenceRequired': '岗位需要执照',
   'ca.field.validLicence': '持有有效执照',
   'ca.field.consecutiveOntarioMonths':
-    '递交前一年在安省同一岗位（同一雇主、NOC 与地点）全职的连续月数',
+    '递交前 {experienceWindowMonths} 个月内，在安省合法居留并工作期间，同一岗位（同一雇主、NOC 与地点）全职（每周至少 {experienceHoursPerWeek} 小时有偿工作）的连续月数',
   'ca.field.lowerOntarioMonths':
-    '递交前两年在安省同一岗位（同一雇主、NOC 与地点）全职的累计月数',
+    '递交前两年内，在安省合法居留并工作期间，同一岗位（同一雇主、NOC 与地点）全职（每周至少 {experienceHoursPerWeek} 小时有偿工作）的累计月数',
   'ca.field.ontarioWork': '近五年的全职工作经验',
   'ca.field.noc': '职业 NOC 代码',
   'ca.field.months': '月数',
@@ -902,7 +902,7 @@ export const caFormEn: Record<keyof typeof caFormZh, string> = {
     'Periods credited or excluded for citizenship presence',
   'ca.field.credits': 'Periods abroad that count by law',
   'ca.field.prCredits':
-    'Periods abroad that count by law (as a child accompanying a parent, only while under the IRPR s.61(6) age limit and not a spouse or common-law partner)',
+    'Periods abroad that count by law (as a child accompanying a parent, only while under {prAccompanyingChildAge} and not a spouse or common-law partner, IRPR s.61(6))',
   'ca.field.exclusions': 'Periods that do not count by law',
   'ca.field.adjustmentEvidence': 'Evidence status',
   'ca.field.enforcement': 'Residency enforcement decision',
@@ -1153,9 +1153,9 @@ export const caFormEn: Record<keyof typeof caFormZh, string> = {
   'ca.field.licenceRequired': 'The job requires a licence',
   'ca.field.validLicence': 'Valid licence held',
   'ca.field.consecutiveOntarioMonths':
-    'Consecutive full-time months in the same Ontario job (same employer, NOC and location) in the year before filing',
+    'Consecutive full-time months (at least {experienceHoursPerWeek} paid hours a week) in the same job (same employer, NOC and location) while lawfully staying and working in Ontario, in the {experienceWindowMonths} months before filing',
   'ca.field.lowerOntarioMonths':
-    'Total full-time months in the same Ontario job (same employer, NOC and location) in the two years before filing',
+    'Total full-time months (at least {experienceHoursPerWeek} paid hours a week) in the same job (same employer, NOC and location) while lawfully staying and working in Ontario, in the two years before filing',
   'ca.field.ontarioWork': 'Full-time work in the past five years',
   'ca.field.noc': 'NOC code',
   'ca.field.months': 'Months',

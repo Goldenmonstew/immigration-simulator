@@ -19,6 +19,7 @@ import { canadaRequest, type CanadaDraft } from '../lib/canada-draft';
 import {
   canadaGoals,
   canadaSteps,
+  fieldText,
   type CanadaField,
 } from '../lib/canada-fields';
 import { canadaModule as ca } from '../lib/canada-module';
@@ -606,6 +607,27 @@ test('Québec professional-order French documents round-trip and older drafts re
   );
   expect(html).toContain(t('ca.whatif.qcFrenchOrderDocument'));
   expect(html).not.toMatch(/<input[^>]*id="ca-whatif-qc-french"/);
+});
+
+// review148-1 suggestion: the questions show the parameter values.
+test('Ontario experience and residency credit questions show the hour and age limits', () => {
+  for (const locale of ['zh-CN', 'en'] as const) {
+    const text = fieldText(t('ca.field.consecutiveOntarioMonths', locale));
+    expect(text).toContain('30');
+    expect(text).not.toContain('{');
+  }
+  expect(fieldText(t('ca.field.consecutiveOntarioMonths'))).toContain(
+    '每周至少 30 小时',
+  );
+  expect(fieldText(t('ca.field.lowerOntarioMonths', 'en'))).toContain(
+    'lawfully',
+  );
+  const step = canadaSteps.find(({ sections }) =>
+    sections.some(({ id }) => id === 'prDays'),
+  )!.step;
+  const html = form({ ...residencyDraft(), step });
+  expect(html).toContain('未满 22 岁');
+  expect(html).not.toContain('{prAccompanyingChildAge}');
 });
 
 test('hidden routes and groups stay out of the engine, validation and share links', () => {

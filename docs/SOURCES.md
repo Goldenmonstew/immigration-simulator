@@ -441,6 +441,7 @@
 | SRC-528 | GUIDANCE | 马来西亚 · MDEC DE Rantau Nomad Pass FAQ（第 11 版、第 10 版） | https://mdec.my/api/media/file/DE-Rantau_Pass_FAQ_Version-11_%2029102026.pdf ；https://www.mdec.my/api/media/file/DE-Rantau_Pass_FAQ_v10.pdf | 2026-11-01；2026-08-28 | 2026-11-24 | `policy-sources/2026-11-01-my-mdec-derantau-faq-v11.pdf`（sha256 `df83e358482888c8edd42e30c7cd29dca6cdec9bc34bf3d79615b85cfe6c282d`）；`policy-sources/2026-08-28-my-mdec-derantau-faq-v10.pdf`（sha256 `b6b731ddb2d755f3a959667f7427a7e6f9df7fe3437656c22fc9d894c0a7b473`） | archived |
 | SRC-540 | GUIDANCE | 马来西亚 · 移民局外籍服务司（ESD）《Revised Expatriate Salary Policy》常见问题 | https://esd.imi.gov.my/portal/pdf/Revised_Expatriate_Salary_Policy_FAQ.pdf | PDF 2026-02-13 | 2026-11-29 | `policy-sources/2026-02-13-my-esd-revised-expatriate-salary-policy-faq.pdf`（sha256 `149317412a05ad58df3c084f79bdd0c4b21611c742d60680b3b94f3bb3db104f`） | archived |
 | SRC-570 | GUIDANCE | IRCC 操作指引：免除家庭类与 SCLPC 类申请人 IRPR s.117(9)(d)／s.125(1)(d) 排除的公共政策（2019 年起的试点，最后一期 2023-09-10 至 2026-09-10，2026-09-11 起失效） | https://www.canada.ca/en/immigration-refugees-citizenship/corporate/publications-manuals/operational-bulletins-manuals/permanent-residence/non-economic-classes/family-class-spouse/pilot-exempt-r117-r125.html | 2026-11-26 | 2026-11-29 | `policy-sources/2026-11-29-ca-family-r117-public-policy.html`（sha256 `15796aa6fabab9c597112a4c100eb00f44d166140cf3fa47a7523dac08ac0068`） | archived |
+| SRC-571 | LAW | Ontario Regulation 422/17（General，Ontario Immigration Act, 2015）e-Laws 合订本：consolidation period 2026-06-25 起，e-Laws currency date 2026-11-25，last amendment O. Reg. 204/26；浏览器核对 | https://www.ontario.ca/laws/regulation/170422 | 2026-11-25 | 2026-11-29 | —（e-Laws 要靠 JavaScript 渲染，命令行取不到；协调员 2026-11-29 在浏览器里核对，不存快照字节） | dynamic（只能在浏览器里访问） |
 
 ## 登记备注（按 SRC）
 
@@ -3190,6 +3191,10 @@ PDF 为对开页，物理 p12 含印刷页 22–23（健康保险，60 岁及以
 物理页 = 印刷页（"Page 01"起）+ 2：At a Glance 与 EP 特征 p3；主要变化 p4；雇佣期 p5；分类表 p6（印刷 Page 04）。
 
 - `policy-sources/2026-08-07-my-esd-revised-expatriate-salary-policy.pdf` → <https://esd.imi.gov.my/portal/pdf/Revised_Expatriate_Salary_Policy.pdf>
+
+### SRC-571 Ontario Regulation 422/17（e-Laws，浏览器核对）
+
+协调员 2026-11-29 在浏览器里读 e-Laws 合订本（Consolidation period: June 25, 2026 – e-Laws currency date November 25, 2026；Last amendment: 204/26）。s.1 "full-time"（就业岗位）：12 个月内不少于 1,560 小时带薪工作，且每周不少于 30 小时。s.5(1)：申请前 12 个月内、在安省合法居留并工作期间，该岗位带薪全职工作经验至少连续 6 个月；应届安省毕业生至少连续 3 个月（同样在申请前 12 个月内）。s.6：申请前两年内累计至少 9 个月该岗位的带薪全职工作经验（条文未写 consecutive）。与 SRC-272b 指南（2026-11-18）相比，月数与回看窗口一致；指南把全职写成每周至少 30 小时，未提 1,560 小时；两者都没有过渡安排。上面的节号沿用 SRC-272a 已有的定位（ss.1、5(1)、6），本次浏览器核对确认的是条文内容。
 
 ### SRC-570 IRCC 免除 IRPR s.117(9)(d)／s.125(1)(d) 排除的公共政策
 
