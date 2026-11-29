@@ -33,7 +33,7 @@
 
 ### 页面与旧数据
 
-- 问卷新增题的旧草稿、旧分享：出境行没有新题的，按没有被发现处理，欧盟长期居留结果不变；没有 Sperrfrist 回答的，`DE-C53-bar` 回到未答（`UNKNOWN`），入籍路径相应为待确认。测试：`apps/web/test/germany.test.tsx` 的 `the § 35a bar and the § 9b Abs. 1 Satz 5 trip answer read back; earlier drafts and shares keep their meaning (task 140)`（旧分享回读、待答项存为 `null` 并读回、新回答经分享往返后评估一致）。
+- 问卷新增题的旧草稿、旧分享（初版，出境缺答的处理已由审核修正 review140-1 替代，见该节问题 5）：出境行没有新题的，按没有被发现处理，欧盟长期居留结果不变；没有 Sperrfrist 回答的，`DE-C53-bar` 回到未答（`UNKNOWN`），入籍路径相应为待确认。测试：`apps/web/test/germany.test.tsx` 的 `the § 35a bar and the § 9b Abs. 1 Satz 5 trip answer read back; earlier drafts and shares keep their meaning (task 140)`（旧分享回读、待答项存为 `null` 并读回、新回答经分享往返后评估一致）。
 - 游戏：新游戏与读档后的旧存档都带"没有撤回或认定"，入籍栏评估与改动前一致；结局链接草稿在结果页回读与游戏内评估一致。测试：`packages/game/test/de-pack.test.ts` 的 `a save from before the § 35a question is restored with no withdrawal or finding, as a new game (task 140)`；`apps/web/test/germany-game.test.tsx` 的 `a %s save from before the § 35a question continues with no bar and reopens the same assessment (task 140)`（两名角色，经 `reopen` 比对结果页）。
 
 ## 2. 怎么验证的
@@ -166,3 +166,16 @@
 ### 4. 发现与建议（范围外，不实现）
 
 - 无新增。
+
+## 审核修正（review140-4）
+
+第四轮审核结论为通过，没有问题。按审核建议做了一处展示改动：
+
+| PROGRESS | commit | 内容 |
+|---|---|---|
+| 1637 | `Fix: 离境当天的完整结果显示两种日期（review140-4）` | 离境当天输出 `UNKNOWN` 时，完整结果（及共用它的对比页）的 `DE-C28` 说明附上底层引擎的摘要，同时给出"在离境之前递交"的条件日期与中断后重新起算的预测日期；此前只在带 PD-157 时附摘要。不改判定。测试 `on the day of leaving the EU long-term time check shows both dates`（2026-07-01 离境、07-20 返德、答"是"：条件日期 2026-07-01，预测日期 2031-07-20），改前失败。 |
+| 1638 | `Docs: 任务 140 报告收尾（review140-4）` | 本节；"页面与旧数据"的初版描述标注已被替代。 |
+
+验证：`pnpm lint`、`pnpm typecheck` 通过；按包脚本的超时设置跑 engine（6236 项，1 项跳过）、game（1617 项）、web（1388 项）测试全部通过；重新构建 web 后跑德国两份 e2e（端口 4510），7 项通过，跑完端口无监听，已删除 `apps/e2e/test-results`。
+
+第四轮通过。
