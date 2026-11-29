@@ -366,6 +366,79 @@ test('drafts round-trip in their country envelope and reject other countries', (
   });
 });
 
+// Task 141: drafts and links saved before the Lei 47/2026 basis and family
+// renewal questions keep their answers; the new questions start unanswered.
+test('earlier drafts read back with the stateless basis and family renewal questions unanswered', () => {
+  const base = partnerDraft(['naturalisation', 'partner']);
+  const stateless: PortugalDraft = {
+    ...base,
+    route: 'stateless',
+    nationality: { ...base.nationality, statelessRecognized: true },
+  };
+  const read = decodeDraft(pt, encodeDraft(pt, stateless))!;
+  expect(read).toMatchObject({ completed: true, route: 'stateless' });
+  expect(read.nationality.statelessRecognized).toBe(true);
+  expect(read.nationality.statelessRecognitionBasis).toBeUndefined();
+  const recognition = (draft: PortugalDraft) =>
+    pathway(draft, 'PT-NATURALISATION').checks.find(
+      ({ id }) => id === 'PT-A-STATELESS',
+    )!.status;
+  expect(recognition(read)).toBe('UNKNOWN');
+  expect(recognition({ ...read, simulationDate: '2026-08-31' })).toBe('MET');
+  expect(
+    recognition({
+      ...read,
+      nationality: {
+        ...read.nationality,
+        statelessRecognitionBasis: 'lei-47-2026',
+      },
+    }),
+  ).toBe('MET');
+  expect(
+    activePortugalAnswers({
+      ...stateless,
+      nationality: {
+        ...stateless.nationality,
+        statelessRecognized: false,
+        statelessRecognitionBasis: 'other',
+      },
+    }).nationality.statelessRecognitionBasis,
+  ).toBeUndefined();
+
+  const renewalDraft = (renewal: PortugalDraft['renewal']): PortugalDraft => {
+    const draft: PortugalDraft = {
+      ...permanentDraft(),
+      targets: ['renewal'],
+      renewal,
+    };
+    return { ...draft, step: portugalStepList(draft).at(-1)!.step };
+  };
+  const ids = (draft: PortugalDraft) =>
+    pathway(draft, 'PT-TEMPORARY-RENEWAL').checks.map(({ id }) => id);
+  const other = decodeDraft(
+    pt,
+    encodeDraft(pt, renewalDraft({ purpose: 'other', purposeEvidence: true })),
+  )!;
+  expect(other.completed).toBe(true);
+  expect(other.renewal).toEqual({ purpose: 'other', purposeEvidence: true });
+  expect(ids(other)).not.toContain('PT-E06-FAMILY');
+  const family = renewalDraft({
+    purpose: 'family-reunification',
+    purposeEvidence: true,
+    familyIntegration: 'met',
+  });
+  expect(decodeDraft(pt, encodeDraft(pt, family))).toEqual(
+    activePortugalAnswers(family),
+  );
+  expect(ids(family)).toContain('PT-E06-FAMILY');
+  expect(
+    activePortugalAnswers({
+      ...family,
+      renewal: { ...family.renewal, purpose: 'employment' },
+    }).renewal.familyIntegration,
+  ).toBeUndefined();
+});
+
 // Shared options from task 93: scenario fragments between result, edit and
 // comparison, and shared links that never replace the local draft.
 test('opening a Portuguese share link keeps the local draft and result links carry the scenario', () => {
@@ -892,6 +965,14 @@ test('what-if controls change copies of the draft and point to their conditions'
 // take several times longer).
 const branches: PtFullRequest[] = [
   {
+    simulationDate: '2026-01-10',
+    route: 'other',
+    permits: [{ kind: 'temporary', from: '2023-07-01', to: '2025-06-30' }],
+    trips: [],
+    investment: { operation: 'renew', holder: 'family' },
+    renewal: { receiptIssuedOn: '2025-08-01', purpose: 'family-reunification' },
+  },
+  {
     simulationDate: '2027-03-02',
     route: 'other',
     permits: [{ kind: 'temporary', from: '2015-10-01', to: '2027-01-22' }],
@@ -1079,7 +1160,10 @@ const branches: PtFullRequest[] = [
     route: 'stateless',
     permits: [{ kind: 'temporary', from: '2015-10-01' }],
     trips: [],
-    nationality: { statelessRecognized: true },
+    nationality: {
+      statelessRecognized: true,
+      statelessRecognitionBasis: 'lei-47-2026',
+    },
   },
   {
     simulationDate: '2026-05-20',
@@ -1228,7 +1312,7 @@ test('the policy page lists exactly the sources and pending details the engine c
       ]),
     ),
   );
-  expect(cited.size).toBe(108);
+  expect(cited.size).toBe(110);
 
   // Only Portuguese sources appear, and each has an archived address.
   const used = new Set(
@@ -1254,7 +1338,13 @@ test('the policy page lists exactly the sources and pending details the engine c
   for (const id of Object.keys(pt.policy.sourceUrls)) {
     const n = Number(id.slice(4));
     expect(id, id).toMatch(/^SRC-\d+$/);
-    expect((n >= 120 && n <= 127) || (n >= 470 && n <= 499), id).toBe(true);
+    expect(
+      (n >= 120 && n <= 127) ||
+        (n >= 470 && n <= 499) ||
+        n === 545 ||
+        n === 546,
+      id,
+    ).toBe(true);
   }
   for (const id of used) expect(pt.policy.sourceUrls[id], id).toBeTruthy();
 });
@@ -1282,7 +1372,7 @@ test.each(['zh-CN', 'en'] as const)(
     const nested = Object.entries(values).filter(
       ([, parameter]) => typeof parameter.value === 'object',
     );
-    expect(nested.map(([name]) => name)).toHaveLength(28);
+    expect(nested.map(([name]) => name)).toHaveLength(29);
     for (const [name, parameter] of nested) {
       const shown = pt.policy.displayParameter?.(name, locale);
       expect(shown, name).toBeDefined();

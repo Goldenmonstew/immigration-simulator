@@ -356,6 +356,10 @@ export const portugalSteps: PortugalStep[] = [
         show: has('naturalisation'),
         fields: [
           bool('statelessRecognized'),
+          choice('statelessRecognitionBasis', ['lei-47-2026', 'other'], {
+            hint: 'statelessRecognitionBasis',
+            when: on('statelessRecognized', true),
+          }),
           bool('officialPortugueseCountryNational', {
             hint: 'officialPortugueseCountryNational',
           }),
@@ -620,6 +624,10 @@ export const portugalSteps: PortugalStep[] = [
           bool('sponsorAriValid', { when: grant }),
           bool('relationshipContinues'),
           bool('familyEvidenceAccepted'),
+          choice('familyIntegration', ['met', 'not-met', 'pending'], {
+            hint: 'familyIntegration',
+            when: on('operation', 'renew'),
+          }),
           choice('familyApplicationChannel', ['abroad', 'in-portugal'], {
             when: grant,
           }),
@@ -723,7 +731,7 @@ export const portugalSteps: PortugalStep[] = [
         fields: [
           date('filedOn', { hint: 'filedOn', filed: true }),
           bool('lateSubmissionAccepted'),
-          date('receiptIssuedOn'),
+          date('receiptIssuedOn', { hint: 'receiptIssuedOn' }),
           date('receiptExtendedThrough'),
           date('releasedOn', { hint: 'releasedOn' }),
         ],
@@ -742,9 +750,14 @@ export const portugalSteps: PortugalStep[] = [
             'entrepreneur',
             'labour-integration',
             'blue-card',
+            'family-reunification',
             'other',
           ] satisfies NonNullable<PtRenewalEvidence['purpose']>[]),
           bool('purposeEvidence'),
+          choice('familyIntegration', ['met', 'not-met', 'pending'], {
+            hint: 'familyIntegration',
+            when: on('purpose', 'family-reunification'),
+          }),
           bool('studyInterruptionAccepted', { when: on('purpose', 'study') }),
           bool('studyEnrolled', { when: on('purpose', 'study') }),
           bool('studyProgress', { when: on('purpose', 'study') }),

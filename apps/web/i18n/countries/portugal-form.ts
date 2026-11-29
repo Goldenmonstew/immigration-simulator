@@ -89,6 +89,12 @@ export const ptFormZh = {
     '旧法从申请首张临时居留许可之日起算（以获批为前提）；留空则从许可生效日起算。',
   'pt.hint.emancipation': '只在申请时尚未成年的情况下相关。',
   'pt.hint.officialPortugueseCountryNational': '留空时按所选国籍类别推定。',
+  'pt.hint.receiptIssuedOn':
+    '卡在 {expiredFrom} 至 {expiredUntil} 之间到期的，填 AIMA 续期缴费凭证的签发日（DL 85-B/2025，PD-442）。',
+  'pt.hint.statelessRecognitionBasis':
+    '{statelessProcedureFrom} 起无国籍身份由 AIMA 按 Lei 47/2026 程序认定（PD-440）。',
+  'pt.hint.familyIntegration':
+    '{familyRenewalFrom} 起开始的家庭团聚续期，须证明完成葡语与宪法价值等融入措施（Lei 61/2025 修订的 art. 101）。人道豁免或原因不可归责的，按已认可处理（PD-441）。',
   'pt.hint.operation': '留空时按证件记录判断。',
   'pt.hint.monthlyEligibleEur': '扣除适用项目后的月净额。',
   'pt.hint.confirmedMonthlyMinimumEur':
@@ -122,6 +128,7 @@ export const ptFormZh = {
   'pt.field.emancipation': '成年前是否已依法解除未成年状态（emancipação）',
   'pt.field.emancipationFrom': 'emancipação 生效日期',
   'pt.field.statelessRecognized': '是否已获法定无国籍身份认定',
+  'pt.field.statelessRecognitionBasis': '认定依据',
   'pt.field.officialPortugueseCountryNational':
     '是否为以葡萄牙语为官方语言的国家的国民',
   'pt.field.bornInOfficialPortugueseCountry':
@@ -215,6 +222,7 @@ export const ptFormZh = {
   'pt.field.sponsorAriStatus': '投资人首次 ARI 申请的结果',
   'pt.field.sponsorAriValid': '投资人当前的 ARI 许可是否有效',
   'pt.field.relationshipContinues': '家庭关系是否仍然存续',
+  'pt.field.familyIntegration': 'AIMA 对融入要求的认定',
   'pt.field.familyEvidenceAccepted': '家庭团聚资格是否已获认可',
   'pt.field.familyApplicationChannel': '递交渠道',
   'pt.field.entry': '入境方式',
@@ -487,7 +495,15 @@ export const ptFormZh = {
   'pt.option.purpose.entrepreneur': '创业',
   'pt.option.purpose.labour-integration': '劳动融入',
   'pt.option.purpose.blue-card': '欧盟蓝卡',
+  'pt.option.purpose.family-reunification': '家庭团聚',
   'pt.option.purpose.other': '其他',
+  'pt.option.statelessRecognitionBasis.lei-47-2026':
+    'AIMA 按 Lei 47/2026 程序认定',
+  'pt.option.statelessRecognitionBasis.other':
+    '其他方式（境外、联合国难民署等）',
+  'pt.option.familyIntegration.met': '已认可符合（含豁免或原因不可归责）',
+  'pt.option.familyIntegration.not-met': '未符合',
+  'pt.option.familyIntegration.pending': '待 AIMA 认定',
   'pt.option.contumacia.none': '没有',
   'pt.option.contumacia.lifted': '已解除',
   'pt.option.contumacia.active': '仍有效',
@@ -645,6 +661,12 @@ export const ptFormEn: Record<keyof typeof ptFormZh, string> = {
     'Relevant only if you are still a minor when applying.',
   'pt.hint.officialPortugueseCountryNational':
     'If blank, the nationality group you chose is used.',
+  'pt.hint.receiptIssuedOn':
+    'If the card ended between {expiredFrom} and {expiredUntil}, enter the issue date of AIMA’s renewal payment proof (DL 85-B/2025, PD-442).',
+  'pt.hint.statelessRecognitionBasis':
+    'From {statelessProcedureFrom} AIMA recognises stateless status under the Lei 47/2026 procedure (PD-440).',
+  'pt.hint.familyIntegration':
+    'A family reunification renewal started from {familyRenewalFrom} must show the integration measures, such as Portuguese and constitutional values, were met (art. 101 as amended by Lei 61/2025). A humanitarian exemption or a cause not attributable to the family counts as accepted (PD-441).',
   'pt.hint.operation': 'If blank, it is worked out from your permits.',
   'pt.hint.monthlyEligibleEur':
     'Net monthly amount after the applicable deductions.',
@@ -687,6 +709,7 @@ export const ptFormEn: Record<keyof typeof ptFormZh, string> = {
   'pt.field.emancipation': 'Legally emancipated before adulthood (emancipação)',
   'pt.field.emancipationFrom': 'Date the emancipação took effect',
   'pt.field.statelessRecognized': 'Formally recognised as stateless',
+  'pt.field.statelessRecognitionBasis': 'Basis of the recognition',
   'pt.field.officialPortugueseCountryNational':
     'National of a country where Portuguese is an official language',
   'pt.field.bornInOfficialPortugueseCountry':
@@ -797,6 +820,7 @@ export const ptFormEn: Record<keyof typeof ptFormZh, string> = {
     'Outcome of the investor’s first ARI application',
   'pt.field.sponsorAriValid': 'Investor’s current ARI permit valid',
   'pt.field.relationshipContinues': 'Family relationship continues',
+  'pt.field.familyIntegration': 'AIMA finding on the integration requirements',
   'pt.field.familyEvidenceAccepted': 'Eligibility for reunification accepted',
   'pt.field.familyApplicationChannel': 'Filing channel',
   'pt.field.entry': 'How you entered',
@@ -1112,7 +1136,16 @@ export const ptFormEn: Record<keyof typeof ptFormZh, string> = {
   'pt.option.purpose.entrepreneur': 'Entrepreneur',
   'pt.option.purpose.labour-integration': 'Labour integration',
   'pt.option.purpose.blue-card': 'EU Blue Card',
+  'pt.option.purpose.family-reunification': 'Family reunification',
   'pt.option.purpose.other': 'Other',
+  'pt.option.statelessRecognitionBasis.lei-47-2026':
+    'Recognised by AIMA under Lei 47/2026',
+  'pt.option.statelessRecognitionBasis.other':
+    'Otherwise (abroad, UNHCR or similar)',
+  'pt.option.familyIntegration.met':
+    'Accepted as met (including exemption or a cause not attributable)',
+  'pt.option.familyIntegration.not-met': 'Not met',
+  'pt.option.familyIntegration.pending': 'Awaiting AIMA’s finding',
   'pt.option.contumacia.none': 'None',
   'pt.option.contumacia.lifted': 'Lifted',
   'pt.option.contumacia.active': 'Still in effect',

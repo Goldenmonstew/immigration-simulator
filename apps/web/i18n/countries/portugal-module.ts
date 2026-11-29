@@ -192,6 +192,10 @@ export const ptConditionTitles = {
     'SIS、葡萄牙判刑与 UCFE 拒绝事由',
     'SIS, Portuguese convictions and UCFE grounds for refusal',
   ],
+  'PT-D08-FAMILY': [
+    '家庭团聚续期的融入条件与不靠社会救助',
+    'Family reunification renewal: integration conditions and no reliance on social support',
+  ],
   'PT-D09': [
     '旧资本或房产投资的过渡手续',
     'Transitional procedure for legacy capital or property investment',
@@ -231,6 +235,10 @@ export const ptConditionTitles = {
   'PT-E06-DOCUMENTS': [
     '旅行文件和葡萄牙犯罪记录查询',
     'Travel document and Portuguese criminal-record check',
+  ],
+  'PT-E06-FAMILY': [
+    '家庭团聚续期的融入条件与不靠社会救助',
+    'Family reunification renewal: integration conditions and no reliance on social support',
   ],
   'PT-E06-STUDY-HEALTH': [
     '有效医保或 SNS 覆盖证明',
@@ -321,6 +329,15 @@ export const zhCN = {
   'pt.policy.nationalityChange': '新国籍法施行',
   'pt.policy.nationalitySummary':
     'LO 1/2026 修改国籍法：入籍年限与起算方式改变，并新增葡语、公民知识、庄严声明与生计条件。施行前递交、施行时仍在审的申请适用旧文本。',
+  'pt.policy.statelessChange': '无国籍身份认定程序施行',
+  'pt.policy.statelessSummary':
+    'Lei 47/2026 由 AIMA 认定无国籍身份。此后递交的无国籍入籍申请，以按该程序取得的认定为准；以其他方式取得的认定待确认。',
+  'pt.policy.familyRenewalChange': '家庭团聚续期加融入条件',
+  'pt.policy.familyRenewalSummary':
+    'Lei 61/2025 修订 art. 101：此后开始的家庭团聚续期须证明完成葡语与宪法价值等融入措施，生计不计社会救助。融入措施的条例尚未找到。',
+  'pt.policy.expiredPermitsChange': '过期居留许可改凭续期缴费凭证',
+  'pt.policy.expiredPermitsSummary':
+    'DL 85-B/2025：在所列期间内到期的居留许可，过渡期后凭 AIMA 续期缴费凭证接受，凭证自签发起计有效期（见参数表）。其他续期回执仍按 art. 78(7)。',
   'pt.policy.ariChange': '投资居留 ARI 改革',
   'pt.policy.ariSummary':
     'Lei 56/2023 取消资本转移和购置房产等投资方式，新申请只能选择保留的投资方式；此前的申请与许可按过渡规定处理。',
@@ -332,6 +349,10 @@ export const zhCN = {
     'AIMA 按 Portaria 307/2023 的年度调整公布新费表，结果中的费用参考按评估日期适用的费表显示。',
   'pt.param.years': '年数',
   'pt.param.from': '适用起始日',
+  'pt.param.expiredFrom': '许可到期日不早于',
+  'pt.param.expiredUntil': '许可到期日不晚于',
+  'pt.param.acceptedUntil': '原卡接受至',
+  'pt.param.proofDays': '缴费凭证有效期（天）',
   'pt.param.until': '适用截止日（不含当日）',
   'pt.param.amount': '金额',
   'pt.param.amountEur': '金额（EUR）',
@@ -432,6 +453,17 @@ export const en: Record<keyof typeof zhCN, string> = {
   'pt.policy.nationalityChange': 'New nationality law in force',
   'pt.policy.nationalitySummary':
     'LO 1/2026 amends the nationality law: the residence period and how it is counted change, and Portuguese, civic knowledge, a solemn declaration and means become requirements. Applications made before it came into force and still pending then fall under the earlier text.',
+  'pt.policy.statelessChange': 'Stateless status procedure in force',
+  'pt.policy.statelessSummary':
+    'Under Lei 47/2026 AIMA recognises stateless status. Stateless naturalisation applications made from then on rely on recognition under this procedure; a recognition made otherwise is to be confirmed.',
+  'pt.policy.familyRenewalChange':
+    'Integration conditions for family reunification renewals',
+  'pt.policy.familyRenewalSummary':
+    'Lei 61/2025 amends art. 101: family reunification renewals started from then on must show integration measures such as Portuguese and constitutional values, with means not counting social support. The regulation on the measures has not been found.',
+  'pt.policy.expiredPermitsChange':
+    'Expired permits rely on the renewal payment proof',
+  'pt.policy.expiredPermitsSummary':
+    'DL 85-B/2025: residence permits that ended within the listed period are accepted after the transition with AIMA’s renewal payment proof, valid for a set time from issue (see the parameters). Other renewal receipts still follow art. 78(7).',
   'pt.policy.ariChange': 'Investment residence (ARI) reform',
   'pt.policy.ariSummary':
     'Lei 56/2023 removes the capital transfer and property options. New applications can only use the remaining investment options; earlier applications and permits follow the transitional rules.',
@@ -443,6 +475,10 @@ export const en: Record<keyof typeof zhCN, string> = {
     'AIMA publishes an updated fee table under the yearly adjustment in Portaria 307/2023. Fee references in the results use the table that applies on the assessment date.',
   'pt.param.years': 'Years',
   'pt.param.from': 'Applies from',
+  'pt.param.expiredFrom': 'Permit ended on or after',
+  'pt.param.expiredUntil': 'Permit ended on or before',
+  'pt.param.acceptedUntil': 'Card accepted until',
+  'pt.param.proofDays': 'Payment proof valid for (days)',
   'pt.param.until': 'Applies until (exclusive)',
   'pt.param.amount': 'Amount',
   'pt.param.amountEur': 'Amount (EUR)',
