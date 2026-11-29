@@ -1382,3 +1382,4 @@
 | 1534 | 任务 115 报告补合入 main（爱尔兰游戏） | `docs/tasks/reports/115-my-game.md` |
 | 1580 | 任务 129：本机草稿与命名方案回读前走与分享相同的本国校验（`readStoredDraft` 复用各国 `decodeDraft`，日本另给 `decodeStoredDraft` 保留本机旧声明清理）；`completed` 只认 `true`；未完成的分享不出结果、打开时不被补成已完成，比较页分享按已完成编码；异常命名方案标为无效、不评估不载入且原样保留；英国已完成草稿的筛查空白不再当作"否"，退回筛查步骤；十二国表驱动回归 | `apps/web/lib/storage.ts`、`page-result.ts`、`share.ts`、`country-module.ts`、`japan-draft.ts`、`japan-module.ts`、`uk-draft.ts`、`apps/web/components/{result-page,saved-scenarios,whatif-lab}.tsx`、`apps/web/test/readback-cases.ts` 与各国测试 |
 | 1581 | 任务 129：英国分享链接只编码当前可见税年的收入（`activeUkAnswers`），模拟日改早后隐藏的收入不再随链接带出；本机草稿仍保留该行 | `apps/web/lib/questionnaire.ts`、`apps/web/lib/uk-module.ts`、`apps/web/test/{share,scenarios,game-page,refugee}.test.*` |
+| 1582 | 任务 129 报告：本机与分享回读校验、各国接入入口与验证 | `docs/tasks/reports/129-readback-validation.md` |

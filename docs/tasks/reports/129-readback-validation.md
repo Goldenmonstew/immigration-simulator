@@ -1,0 +1,77 @@
+# 任务 129 · 本机草稿与分享回读的统一校验
+
+实现者：Claude Opus 5.5（Claude Code 子 agent）。分支 `fable/129-readback-validation`，从 2026-11-29 重建后的 main 建。
+
+## 1. 做了什么（按 commit 列）
+
+| PROGRESS | Commit | 要点 |
+|---|---|---|
+| 1580 | `Fix: 本机草稿与命名方案回读走分享相同的本国校验` | 共用层回读校验、未完成分享不出结果、异常命名方案、英国筛查空白、十二国回归 |
+| 1581 | `Fix: 英国分享链接不再带出已隐藏的税年收入` | 英国 `activeAnswers` 与回归 |
+| 1582 | `Docs: 任务 129 本机与分享回读校验报告` | 本报告、`PROGRESS.md` |
+
+### 共用层（`apps/web/lib/storage.ts`、`page-result.ts`、`share.ts`、`country-module.ts`）
+
+- 新增 `readStoredDraft(country, value)`：本机草稿（`draftStorage` 读取时）与命名方案（`readScenarios`，以及 `loadScenario` 对无 `restoreStoredDraft` 的国家补成已完成时）都先过它，再走各国原有的 `restoreStoredDraft`。它调用国家模块的校验入口：`decodeStoredDraft`（只有日本提供），否则就是分享用的 `decodeDraft`。输入是存储（分享）格式，德国、日本的 `storedAnswers` 由各自 `decodeDraft` 读入。
+  - 已完成（`completed === true`）的草稿先按 `'show-correction'` 读，不再通过的退回对应步骤、标为未完成；该国不支持退回时再按默认模式读，仍不通过就拒收。未完成的草稿按默认模式只查结构。
+  - 拒收时 `draftStorage` 返回无草稿：结果页显示现有空状态（"还没有可显示的模拟结果。请先填写问卷。"），问卷页按各国现有做法从新草稿开始；本机存储里的原值不删除，也不动其他键。
+  - 读回结果与原存储不同（例如退回了步骤、日本清理了未确认的声明）时写回，和以前 `restoreStoredDraft` 改动时写回一致。
+- `completed` 只认 `true`：各国 `decodeDraft` 都要求布尔值，结果页的判断也改成 `draft.completed !== true`。字符串 `"false"`、缺字段都拒收。
+- 未完成的分享不出结果：结果页去掉了"英国未完成分享按 `completed: true` 副本校验后评估"的分支；`share.decodeDraft` 对 `completed` 不是 `true` 的信封不再用 `'show-correction'` 模式读，因此日本、爱尔兰、马来西亚、葡萄牙、西班牙不会在打开时把未完成的链接补成已完成。比较页（What-if）只在比较结果可评估时显示分享按钮，现在按已完成编码（`whatif-lab.tsx`），英国比较链接照常可读。
+- 异常命名方案：`SavedScenario` 增加 `invalid: true` 标记，原值不读、原样保留（保存、删除其他方案时照写回）。卡片显示现有的"需要修正"提示、不显示日期与结果；"载入"不替换本机草稿，结果页显示空状态（`loadScenario` 返回 `undefined`，`result-page.tsx` 的 `onLoad` 相应处理）。
+- `CountryModule` 的 `decodeDraft` 注释写明它同时用于本机回读；新增可选的 `decodeStoredDraft`。
+
+### 各国接入的校验入口
+
+| 国家 | 本机草稿与命名方案的校验入口 | `'show-correction'` 退回步骤 | 读后修正（原有） | 回归用例 |
+|---|---|---|---|---|
+| 英国 | `decodeUkDraft`（新增已完成草稿的筛查必答检查） | 是（第 1 步，主申请人为第 9 步） | — | `test/share.test.ts` |
+| 澳大利亚 | `decodeAustraliaDraft` | 是 | — | `test/australia.test.tsx` |
+| 加拿大 | `decodeCanadaDraft` | 否（拒收） | — | `test/canada.test.tsx` |
+| 德国 | `decodeGermanyDraft`（含 `readGermanyAnswers`） | 是 | `restoreStoredGermanyDraft` | `test/germany.test.tsx` |
+| 希腊 | `decodeGreeceDraft` | 是 | `restoreStoredGreeceDraft` | `test/greece.test.tsx` |
+| 爱尔兰 | `decodeIrelandDraft` | 是 | `restoreStoredIrelandDraft` | `test/ireland.test.tsx` |
+| 日本 | `decodeStoredJapanDraft`（同 `decodeJapanDraft`，另外总是清理未确认的出境声明，保持本机旧数据原有的读法） | 是 | `restoreStoredJapanDraft` | `test/japan.test.tsx`、`test/country-scenarios.test.ts` |
+| 马来西亚 | `decodeMalaysiaDraft` | 是 | `restoreStoredMalaysiaDraft` | `test/malaysia.test.tsx` |
+| 新西兰 | `decodeNzDraft` | 否（拒收） | `restoreStoredNzDraft` | `test/new-zealand.test.tsx` |
+| 葡萄牙 | `decodePortugalDraft` | 是 | `restoreStoredPortugalDraft` | `test/portugal.test.tsx` |
+| 西班牙 | `decodeSpainDraft`（含 `spainStructure`） | 是 | `restoreStoredSpainDraft` | `test/spain-links.test.tsx` |
+| 美国 | `decodeUnitedStatesDraft` | 否，按默认模式退回 | — | `test/united-states.test.tsx` |
+
+问卷页（`questionnaire-shell.tsx`）原本就对本机草稿再调一次 `decodeDraft`，现在读到的已是校验过的草稿；英国问卷（`form-kit.tsx`）经 `draftStorage` 同样走校验。
+
+### 英国问卷
+
+- 隐藏收入（隐私）：`questionnaire.ts` 新增 `activeUkAnswers`，只保留模拟日之前七个税年的收入行（本人与主申请人），英国模块以它作为 `activeAnswers`，分享编码与解码都经过它。本机草稿保留隐藏行，模拟日改回时仍可用。
+- 必答空白：`decodeUkDraft` 对已完成草稿要求筛查三问都已作答（犯罪问题答"是"时问卷提前结束，不要求其余两问）；主申请人需要且已有筛查答案时同样检查。分享链接不通过时结果页显示空状态、不导入、不覆盖本机草稿；本机草稿退回第 1 步（主申请人为第 9 步）待补答。
+
+### 测试
+
+- `apps/web/test/readback-cases.ts`：表驱动的 `storedReadbackCases(country, valid, invalid)`，十二国各调用一次：
+  - 正常的已完成草稿：本机读取、命名方案预览、分享链接三处结果与直接评估一致，分享往返得到 `activeAnswers` 后的草稿（即现有 v1 信封照常可读），命名方案载入后仍为已完成。
+  - 未完成的分享：不评估、不导入。
+  - 异常本机草稿（各国都测 `completed` 为字符串 `"false"` 和缺失，另加各国复查里的复现：西班牙未知目标 `X`、加拿大 `trips` 为对象、德国未知路径与 `trips` 为对象、爱尔兰 `willingToDeclare` 为空字符串、美国 `trips: [null]`、新西兰与马来西亚与葡萄牙未知目标或 `trips` 为对象、英国 `absences` 为对象与非法筛查值等）：`draftStorage` 无草稿，结果页为空状态，`run` 未被调用、不抛错，存储原值保留；同样的数据存为命名方案时标为无效、载入不改本机草稿；同样的数据作为分享也不评估。
+- 英国两处回归（`test/share.test.ts`）：模拟日从 2026-11-28 改到 2025-11-28 后链接里没有 2025–26 税年与原金额；Skilled Worker 分享的政府欠款留空时结果页为空状态、`run` 未调用、本机草稿不变，本机草稿留空时退回第 1 步。去掉修正后这两条用例都会失败（已临时还原确认）。
+- 现有用例的调整：英国的若干用例把 `createDraft()` 加 `completed: true` 当作已完成草稿，现在需要筛查已作答，夹具补了 `screening: no/no/no`；英国比较页的未完成分享改为"不出结果，按已完成编码的链接出结果"；英国分享往返与游戏导出的期望改为不含隐藏税年；西班牙未知目标的本机草稿期望从"补全提示"改为空状态；两处 `loadScenario` 返回值加了非空断言。
+
+## 2. 怎么验证的（命令 + 结果）
+
+- 两个 commit 之间：在只含第一个 commit 改动的工作树上跑 `apps/web` 的 `tsc --noEmit`、`eslint lib components test`、`vitest run`：63 个文件 1448 项通过。
+- 完整验收（最终 HEAD，仓库根目录）：`VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test && pnpm build` 退出码 0。测试：error-report 3、policy-data 23、engine 6174 通过（1 跳过）、game 1616、web 1449 项全部通过（英国平衡测试未超时）；`next build` 成功。
+- e2e：`cd apps/e2e && E2E_PORT=4490 npx playwright test tests/questionnaire.spec.ts tests/site.spec.ts --project=desktop --reporter=line`：7 项通过，退出码 0；之后删除了 `apps/e2e/test-results`，服务由 Playwright 自行启停，4490 端口已无监听。
+- 英国两条回归在临时去掉修正后失败、恢复后通过。
+- 隐私：提交经仓库的 pre-commit 与 commit-msg 检查，未使用 `--no-verify`。
+
+## 3. 没做或没验证的
+
+- 没做旧数据迁移：拒收的本机草稿与命名方案原样留在存储里，问卷页一旦保存新草稿会覆盖本机草稿键（与以前一致）。
+- 游戏外壳与游戏存档读取（`apps/web/app/game-shell/`）未改，按 brief 留给任务 133。
+- 只跑了 brief 指定的两个 e2e 文件；日本、西班牙等国家 e2e（含日本命名方案"需要修正"的流程）未跑，单测已覆盖对应读取路径。
+- 加拿大、新西兰的 `decodeDraft` 不支持 `'show-correction'`，已完成但不再通过的本机草稿被拒收（问卷从新草稿开始），没有退回对应步骤；这是两国现有问卷页的做法，未改。
+- 新西兰复查里"同居月数为字符串"的复现未单独写用例（同类型错误由 `trips` 为对象、未知目标覆盖，`decodeNzDraft` 的字段检查对两者走同一路径）。
+
+## 4. 发现与建议（范围外，不实现）
+
+- 希腊 `decodeGreeceDraft` 对未完成草稿只查顶层结构，步骤内字段到继续填写时才查；未完成草稿不会进入引擎，但问卷渲染异常字段的风险仍在，可另开任务对齐其他国家的结构检查。
+- 各国 `decodeDraft` 的 `'show-correction'` 语义不一致（加拿大、新西兰忽略，美国在该模式下要求已完成），可考虑统一。
+- 复查 84 提到的加拿大异常同分时间戳、复查 83 提到的德国旧草稿迁移丢行与额外顶层字段被再次分享，不属于本任务的回读校验范围，未处理。
