@@ -237,6 +237,8 @@ export interface EsEuPeriod {
     | 'protection'
     | 'asylum-wait'
     | 'temporary-only'
+    /** Decision (EU) 2022/382: counts for L (SRC-541), never for E (Directive 2003/109 art. 3.2.b). */
+    | 'temporary-protection'
     | 'unclassified';
   /** For asylum-wait, this exact application led to protection in Spain. */
   protectionGranted?: boolean;
@@ -609,7 +611,8 @@ function periodWeight(
 ): number {
   if (p.territory !== 'spain' && !blue) return 0;
   if (p.kind === 'unclassified') return optimistic ? 1 : 0;
-  if (p.kind === 'temporary-only') return 0;
+  if (p.kind === 'temporary-only' || p.kind === 'temporary-protection')
+    return 0;
   if (p.kind === 'asylum-wait')
     return p.territory === 'spain' &&
       ((p.protectionGranted === true &&
@@ -692,7 +695,12 @@ function euTime(
     (p) =>
       p.territory === 'spain' &&
       !isPartial(p) &&
-      !['temporary-only', 'unclassified', 'asylum-wait'].includes(p.kind),
+      ![
+        'temporary-only',
+        'temporary-protection',
+        'unclassified',
+        'asylum-wait',
+      ].includes(p.kind),
   );
   const current = residentPermits.some(
     (p) => p.from <= day && (!p.to || p.to >= day),
@@ -776,9 +784,14 @@ export function residencePath(
   const periods: EsEuPeriod[] =
     f.periods ??
     req.permits.map((p) => ({
-      ...p,
+      from: p.from,
+      to: p.to,
       territory: 'spain',
-      kind: p.study ? 'study' : 'residence',
+      kind: p.temporaryProtection
+        ? 'temporary-protection'
+        : p.study
+          ? 'study'
+          : 'residence',
     }));
   const recordCertain = req.timeRecordsComplete !== false;
   const recordsRisk = ['PD-097', 'PD-099', 'PD-285'];
@@ -902,6 +915,21 @@ export function residencePath(
           all(extended, ...exc.map((t) => t.exceptionDocumented)),
           [rd('art. 183.2 (p134)')],
           ['PD-285'],
+        ),
+      );
+    if (req.permits.some((p) => p.temporaryProtection))
+      details.push(
+        check(
+          L,
+          'ES-L15',
+          `乌克兰临时保护（Decisión 2022/382）期间全额计入 ${years} 年，并与之后的许可累计。${v.temporaryProtectionLongTermFrom.value} 签署的 SEM 2/2026 指令之前没有官方说明。`,
+          `Time under Ukraine temporary protection (Decision 2022/382) counts in full towards the ${years} years and adds to any later permit. There was no official guidance before Instruction SEM 2/2026 of ${v.temporaryProtectionLongTermFrom.value}.`,
+          day >= v.temporaryProtectionLongTermFrom.value ? true : undefined,
+          [
+            ...v.temporaryProtectionLongTermFrom.sources,
+            rd('art. 183.1 (p133)'),
+          ],
+          ['PD-435'],
         ),
       );
     const selected =
@@ -1122,6 +1150,20 @@ export function residencePath(
     }
     if (blue.windows && details.at(-1)?.id === 'ES-E03')
       details[details.length - 1].explanation += windowNote(blue.windows);
+    if (periods.some((p) => p.kind === 'temporary-protection'))
+      details.push(
+        check(
+          L,
+          'ES-E10',
+          '临时保护期间已从欧盟长居年限中剔除：欧盟长居不适用于凭临时保护获准居留的人。',
+          'Time under temporary protection is left out of the EU long-term residence period: EU status does not apply to people residing on that basis.',
+          true,
+          [
+            ref('SRC-331', 'Directiva 2003/109/CE art. 3.2.b'),
+            rd('art. 175 (p128)'),
+          ],
+        ),
+      );
     if (periods.some((p) => p.kind === 'asylum-wait')) {
       const waits = periods.filter((p) => p.kind === 'asylum-wait');
       details.push(

@@ -59,6 +59,9 @@ export function evaluateSpainFull(input: EsFullInput): CountryResult {
         from: p.from,
         to: p.to,
         study: ['study', 'training', 'volunteering'].includes(p.kind),
+        ...(p.kind === 'temporary-protection'
+          ? { temporaryProtection: true }
+          : {}),
       }));
   const tripsRecorded =
     input.trips !== undefined || input.residence?.tripDetails !== undefined;
@@ -89,7 +92,16 @@ export function evaluateSpainFull(input: EsFullInput): CountryResult {
         p = nationalityPath(req, pilot!.pathways[1], input.route !== undefined);
         break;
       case 'L':
-        p = residencePath(req, pilot!.pathways[0], target);
+        // SRC-541 counts temporary protection only from its signature date.
+        p = residencePath(
+          req.simulationDate <
+            policy.values.temporaryProtectionLongTermFrom.value &&
+            req.permits.some((permit) => permit.temporaryProtection)
+            ? { ...req, timeRecordsComplete: false }
+            : req,
+          pilot!.pathways[0],
+          target,
+        );
         break;
       case 'E':
         p = residencePath(

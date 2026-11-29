@@ -1382,3 +1382,4 @@
 | 1534 | 任务 115 报告补合入 main（爱尔兰游戏） | `docs/tasks/reports/115-my-game.md` |
 | 1660 | 任务 142 来源与待定细节：登记 SRC-541（Instrucciones SEM 2/2026，乌克兰临时保护转入其他许可，第六条计入国内长居）；新增 PD-435（临时保护期间对入籍、欧盟长居及 2026-06-22 前国内长居的计入）、PD-436（RD 316/2026 DA 21 特别 arraigo 临时居住工作期间的计入） | `docs/SOURCES.md`、`docs/pending-details.md`、`PROGRESS.md` |
 | 1661 | 任务 142 参数：`temporaryProtectionLongTermFrom`（2026-06-22，SRC-541 第六条第 2 款、签署日） | `packages/policy-data/src/parameters/spain-2026-11.ts`、`PROGRESS.md` |
+| 1662 | 任务 142 引擎：新增居住期间类别 `temporary-protection` 与许可行标记 `temporaryProtection`；国内长居自 2026-06-22 起全额计入（ES-L15，此前 L 时间 UNKNOWN）、欧盟长居一律不计（ES-E10）、入籍在计入与不计结论不同时 N01 输出 UNKNOWN（ES-N01-TP，PD-435）；旧类别含义不变 | `packages/engine/src/spain.ts`、`packages/engine/src/spain-full.ts`、`packages/engine/src/spain-residence.ts`、`packages/engine/src/spain-nationality.ts`、`packages/engine/test/spain-temporary-protection.test.ts`、`PROGRESS.md` |

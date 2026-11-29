@@ -926,10 +926,60 @@ function assessNationality(
   return { result, dates };
 }
 
+/**
+ * Ukraine temporary protection counts for national long-term residence
+ * (SRC-541); nothing says whether it is legal residence for nationality.
+ * Where counting it changes the outcome, the residence period is unknown (PD-435).
+ */
 export function nationalityPath(
   req: EsFullRequest,
   pilot: EsPathway,
   routeConfirmed = true,
+): CountryPathway {
+  const counted = assessedNationality(req, pilot, routeConfirmed);
+  if (!req.permits.some((p) => p.temporaryProtection)) return counted;
+  const strict = {
+    ...req,
+    permits: req.permits.filter((p) => !p.temporaryProtection),
+  };
+  const excluded = assessedNationality(
+    strict,
+    evaluateSpain(strict).pathways[1],
+    routeConfirmed,
+  );
+  if (
+    excluded.status === counted.status &&
+    excluded.earliestDate === counted.earliestDate &&
+    excluded.pathwayCompletionDate === counted.pathwayCompletionDate
+  )
+    return counted;
+  const unsure = assessedNationality(
+    { ...req, timeRecordsComplete: false },
+    pilot,
+    routeConfirmed,
+  );
+  return {
+    ...unsure,
+    checks: [
+      ...unsure.checks,
+      check(
+        textFor(req),
+        'ES-N01-TP',
+        '乌克兰临时保护（Decisión 2022/382）期间是否算入籍所需的合法居留，官方未说明；计入与不计的结论不同。',
+        'Whether time under Ukraine temporary protection (Decision 2022/382) is legal residence for nationality has no official guidance, and counting it changes the outcome.',
+        undefined,
+        [src('SRC-084', 'art. 22.3'), src('SRC-541', 'Instrucción sexta (p8)')],
+        ['PD-435'],
+      ),
+    ],
+    pendingDetails: [...new Set([...(unsure.pendingDetails ?? []), 'PD-435'])],
+  };
+}
+
+function assessedNationality(
+  req: EsFullRequest,
+  pilot: EsPathway,
+  routeConfirmed: boolean,
 ): CountryPathway {
   const { result, dates } = assessNationality(req, pilot, routeConfirmed);
   return projectFilingDates(
