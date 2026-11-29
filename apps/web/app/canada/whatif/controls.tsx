@@ -163,7 +163,13 @@ export function CanadaWhatIfControls({
       {goals.includes('CA-QC-PSTQ') && (
         <>
           {amount('qcFunds', 'ca.whatif.qcFunds')}
-          {amount('qcFrench', 'ca.whatif.qcFrench')}
+          {afterDraft.answers.quebec?.french?.evidence === 'professional-order'
+            ? missing(
+                ids.qcFrench,
+                'ca.whatif.qcFrench',
+                'ca.whatif.qcFrenchOrderDocument',
+              )
+            : amount('qcFrench', 'ca.whatif.qcFrench')}
         </>
       )}
       {goals.includes('CA-FAMILY') && amount('income', 'ca.whatif.income')}

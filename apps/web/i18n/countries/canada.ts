@@ -84,6 +84,8 @@ export const zhCN = {
   'ca.whatif.invalidNumber': '请填写有效的非负数值。',
   'ca.whatif.tripNeedsRecord':
     '问卷还没有出境记录。只加一趟不能代表完整行程，请先在问卷里填写出境记录，或确认没有记录。',
+  'ca.whatif.qcFrenchOrderDocument':
+    '法语证明采用职业公会文件，这类证明不看法语分数，这里不能比较。',
   'ca.whatif.crsNeedsRound':
     '问卷还没有填写邀请轮次。请先在问卷的 Express Entry 步骤填写轮次日期，再比较 CRS 分数。',
   'ca.result.earliest': '预计满足条件的日期',
@@ -201,6 +203,8 @@ export const en: Record<keyof typeof zhCN, string> = {
   'ca.whatif.invalidNumber': 'Enter a valid number of zero or more.',
   'ca.whatif.tripNeedsRecord':
     'Your answers have no travel record yet. One extra trip cannot stand for your full history, so first add your trips in the questionnaire or confirm you have none.',
+  'ca.whatif.qcFrenchOrderDocument':
+    'The French evidence is a professional order document, which has no scores to compare here.',
   'ca.whatif.crsNeedsRound':
     'Your answers have no invitation round yet. Add the round date in the Express Entry step of the questionnaire before comparing CRS scores.',
   'ca.result.earliest': 'Projected date the requirements are met',

@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { isValidElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test, vi } from 'vitest';
@@ -20,6 +21,7 @@ import { canadaRequest, type CanadaDraft } from '../lib/canada-draft';
 import {
   canadaGoals,
   canadaSteps,
+  fieldText,
   type CanadaField,
 } from '../lib/canada-fields';
 import { canadaModule as ca } from '../lib/canada-module';
@@ -530,6 +532,212 @@ test('drafts round-trip in their envelope and reject malformed answers', () => {
 });
 
 // review95-1 #2: answers left on hidden steps, groups or routes stay local.
+// Task 148 (SRC-273j): Stream 3 professional-order French documents are a
+// new evidence option with two new fields; drafts and share links saved
+// before it keep their French answers unchanged.
+test('Québec professional-order French documents round-trip and older drafts read back unchanged', () => {
+  const french = {
+    evidence: 'professional-order',
+    orderDocument: 'regular-licence',
+    documentDate: '2026-01-01',
+    licenceIssued: '2024-01-01',
+  } as const;
+  const draft: CanadaDraft = {
+    ...ca.createDraft(),
+    step: 0,
+    simulationDate: '2026-11-24',
+    goals: ['CA-QC-PSTQ'],
+    answers: {
+      quebec: {
+        stream: 'regulated',
+        feer: 3,
+        invited: '2026-08-01',
+        accepted: '2026-08-31',
+        filed: '2026-10-30',
+        accompanyingPartner: false,
+        french,
+      },
+    },
+  };
+  expect(decodeDraft(ca, encodeDraft(ca, draft))).toEqual(draft);
+  expect(
+    pathway(draft, 'CA-QC-PSTQ').checks.find(({ id }) => id === 'CA-R64')
+      ?.status,
+  ).toBe('MET');
+  const older: CanadaDraft = {
+    ...draft,
+    answers: {
+      quebec: {
+        ...draft.answers.quebec,
+        french: { evidence: 'approved-test', testDate: '2025-01-01' },
+      },
+    },
+  };
+  expect(decodeDraft(ca, encodeDraft(ca, older))).toEqual(older);
+  expect(
+    ca.decodeDraft({
+      ...draft,
+      answers: {
+        quebec: {
+          ...draft.answers.quebec,
+          french: { ...french, orderDocument: 'amf-permit' },
+        },
+      },
+    }),
+  ).toBeUndefined();
+  expect(t('ca.option.qcOrderDocument.other')).toContain('AMF');
+  expect(t('ca.option.qcOrderDocument.other', 'en')).toContain('AMF');
+  // review148-1 #1: a share saved before the issue date question reopens
+  // with the date unanswered, so the licence awaits it.
+  const withoutIssue = {
+    evidence: french.evidence,
+    orderDocument: french.orderDocument,
+    documentDate: french.documentDate,
+  };
+  const beforeIssue: CanadaDraft = {
+    ...draft,
+    answers: { quebec: { ...draft.answers.quebec, french: withoutIssue } },
+  };
+  const reopened = decodeDraft(ca, encodeDraft(ca, beforeIssue))!;
+  expect(reopened).toEqual(beforeIssue);
+  expect(
+    pathway(reopened, 'CA-QC-PSTQ').checks.find(({ id }) => id === 'CA-R64')
+      ?.status,
+  ).toBe('UNKNOWN');
+  // review148-2 #1: a licence with no expiry date is answered explicitly;
+  // drafts without that answer keep their earlier result.
+  const lifelong: CanadaDraft = {
+    ...draft,
+    answers: {
+      quebec: {
+        ...draft.answers.quebec,
+        french: {
+          evidence: 'professional-order',
+          orderDocument: 'regular-licence',
+          licenceIssued: '2024-01-01',
+          licenceNoExpiry: true,
+        },
+      },
+    },
+  };
+  expect(decodeDraft(ca, encodeDraft(ca, lifelong))).toEqual(lifelong);
+  expect(
+    pathway(lifelong, 'CA-QC-PSTQ').checks.find(({ id }) => id === 'CA-R64')
+      ?.status,
+  ).toBe('MET');
+  // review148-3 risk 2: an entered expiry date hides the "no expiry date"
+  // answer, which is then dropped from the assessment and the share.
+  const both: CanadaDraft = {
+    ...lifelong,
+    answers: {
+      quebec: {
+        ...lifelong.answers.quebec,
+        french: {
+          ...lifelong.answers.quebec!.french,
+          documentDate: '2024-10-29',
+        },
+      },
+    },
+  };
+  expect(
+    decodeDraft(ca, encodeDraft(ca, both))?.answers.quebec?.french,
+  ).not.toHaveProperty('licenceNoExpiry');
+  expect(
+    pathway(both, 'CA-QC-PSTQ').checks.find(({ id }) => id === 'CA-R64')
+      ?.status,
+  ).toBe('NOT_MET');
+  const frenchStep = canadaSteps.find(({ sections }) =>
+    sections.some(({ id }) => id === 'qcFrench'),
+  )!.step;
+  expect(form({ ...both, step: frenchStep })).not.toContain(
+    'id="ca-quebec-french-licenceNoExpiry"',
+  );
+  expect(form({ ...lifelong, step: frenchStep })).toContain(
+    'id="ca-quebec-french-licenceNoExpiry"',
+  );
+  // Suggestion: the OQLF options name a passed test.
+  expect(t('ca.option.qcOrderDocument.oqlf-order')).toContain('通过');
+  expect(t('ca.option.qcOrderDocument.oqlf-order', 'en')).toContain('passing');
+  // Suggestion: the comparison page notes that scores do not apply.
+  const html = render(
+    <WhatIfView country={ca} draft={{ ...draft, completed: true }} />,
+  );
+  expect(html).toContain(t('ca.whatif.qcFrenchOrderDocument'));
+  expect(html).not.toMatch(/<input[^>]*id="ca-whatif-qc-french"/);
+});
+
+// review148-2 #2: a cited sub-source opens its own page, not the row's
+// first URL, on the result page and the policy page.
+const citedPages = {
+  '(273j':
+    'https://www.quebec.ca/en/immigration/permanent/skilled-workers/skilled-worker-selection-program/requirements/knowledge-french',
+  '(278h':
+    'https://www.quebec.ca/immigration/permanente/travailleurs-qualifies/programme-selection-travailleurs-qualifies/exigences/connaissance-francais',
+  '(272b': 'https://www.ontario.ca/page/ontario-workforce-priority-stream',
+  'IRPR s.61(6)': 'https://laws-lois.justice.gc.ca/eng/XML/SOR-2002-227.xml',
+} as const;
+function expectCitedPages(html: string, keys: (keyof typeof citedPages)[]) {
+  const links = [
+    ...html.matchAll(/<a href="([^"]+)"[^>]*>(SRC-\d+ [^<]*)<\/a>/g),
+  ];
+  for (const key of keys) {
+    const found = links.filter(([, , text]) => text.includes(key));
+    expect(found.length, key).toBeGreaterThan(0);
+    for (const [, href, text] of found)
+      expect(href, text).toBe(citedPages[key]);
+  }
+}
+test('French evidence, Ontario guidance and IRPR s.61(6) citations open their own pages', () => {
+  const draft: CanadaDraft = {
+    ...ca.createDraft(),
+    step: 0,
+    completed: true,
+    simulationDate: '2026-11-24',
+    goals: ['CA-QC-PSTQ'],
+    answers: { quebec: { stream: 'regulated', feer: 3 } },
+  };
+  expectCitedPages(
+    render(
+      <ResultView country={ca} result={ca.run(draft, 'zh-CN')} draft={draft} />,
+    ),
+    ['(273j', '(278h'],
+  );
+  expectCitedPages(render(<CanadaPolicyPage />), [
+    '(273j',
+    '(278h',
+    '(272b',
+    'IRPR s.61(6)',
+  ]);
+  // The register lists every page for its source.
+  const register = readFileSync(
+    new URL('../../../docs/SOURCES.md', import.meta.url),
+    'utf8',
+  );
+  for (const [key, url] of Object.entries(citedPages))
+    expect(register, key).toContain(url);
+});
+
+// review148-1 suggestion: the questions show the parameter values.
+test('Ontario experience and residency credit questions show the hour and age limits', () => {
+  for (const locale of ['zh-CN', 'en'] as const) {
+    const text = fieldText(t('ca.field.consecutiveOntarioMonths', locale));
+    expect(text).toContain('30');
+    expect(text).not.toContain('{');
+  }
+  expect(fieldText(t('ca.field.consecutiveOntarioMonths'))).toContain(
+    '每周至少 30 小时',
+  );
+  expect(fieldText(t('ca.field.lowerOntarioMonths', 'en'))).toContain(
+    'lawfully',
+  );
+  const step = canadaSteps.find(({ sections }) =>
+    sections.some(({ id }) => id === 'prDays'),
+  )!.step;
+  const html = form({ ...residencyDraft(), step });
+  expect(html).toContain('未满 22 岁');
+  expect(html).not.toContain('{prAccompanyingChildAge}');
+});
+
 test('hidden routes and groups stay out of the engine, validation and share links', () => {
   const draft: CanadaDraft = {
     ...ca.createDraft(),
