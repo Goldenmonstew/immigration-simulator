@@ -508,40 +508,80 @@ function naturalisationBar(
   ) => void,
 ) {
   const from = p.naturalisationBarFrom.value;
-  if (req.simulationDate < from) return;
+  const sim = req.simulationDate;
+  if (sim < from) return;
   const a = req.citizenship ?? {};
   const bar = a.naturalisationBar;
   const years = p.naturalisationBarYears.value;
-  const event = bar && bar.kind !== 'none' ? bar.eventOn : undefined;
+  // An event after the assessment date has not happened yet on that date.
+  const event =
+    bar && bar.kind !== 'none' && (!bar.eventOn || bar.eventOn <= sim)
+      ? bar.eventOn
+      : undefined;
+  const pending = bar && bar.kind !== 'none' && !bar.eventOn;
   // BGB §§ 187 Abs. 1, 188 Abs. 2: the event day does not count, so the bar
   // ends on the anniversary and filing is possible the day after.
-  const free = event && addDays(addYears(event, years), 1);
+  const end = event && addYears(event, years);
+  const free = end && addDays(end, 1);
   const filed =
-    a.applicationOn && a.applicationOn <= req.simulationDate
-      ? a.applicationOn
-      : req.simulationDate;
+    a.applicationOn && a.applicationOn <= sim ? a.applicationOn : sim;
   const early = !!event && event < from;
-  const met: Answer = !bar
-    ? undefined
-    : bar.kind === 'none'
+  type Case =
+    'ask' | 'early' | 'none' | 'running' | 'inside' | 'before' | 'over';
+  // While it runs naturalisation is excluded (§ 35a Satz 1). Afterwards an
+  // application made during it was inadmissible (BT-Drs. 21/3079 p12); one
+  // made before the event is not addressed (PD-156).
+  const state: Case =
+    !bar || pending
+      ? 'ask'
+      : !event
+        ? 'none'
+        : early
+          ? 'early'
+          : sim <= end!
+            ? 'running'
+            : filed > end!
+              ? 'over'
+              : filed >= event
+                ? 'inside'
+                : 'before';
+  const met: Answer =
+    state === 'none' || state === 'over'
       ? true
-      : !free || early
-        ? undefined
-        : filed >= free;
-  const detail: readonly [string, string] = early
-    ? [
-        `撤回在 ${from} 前已不可撤销，或认定早于 ${from}：§ 35a 对这种情形是否适用，法律没有写，请核对决定（PD-156）。`,
-        `The withdrawal became final, or the finding was made, before ${from}: the law does not say whether § 35a applies (PD-156). Check the decision.`,
-      ]
-    : free
-      ? [
-          `入籍被撤回并不可撤销、或在入籍程序中被认定欺诈的，${years} 年内不得入籍：从 ${free} 起才能递交（事件当天不计，BGB § 187 Abs. 1、§ 188 Abs. 2）；期内递交的申请按不合法驳回。`,
-          `After a final withdrawal of naturalisation or a finding of deception in a naturalisation procedure, naturalisation is barred for ${years} years: you can apply from ${free} (the day of the event does not count, BGB §§ 187(1), 188(2)). An application made during the bar is rejected as inadmissible.`,
-        ]
-      : [
-          `请说明是否有入籍被撤回且不可撤销、或在入籍程序中被认定欺诈的决定，以及决定不可撤销或作出之日；有的话 ${years} 年内不得入籍。`,
-          `State whether an earlier naturalisation was withdrawn by a final decision or deception was found in a naturalisation procedure, and the day it became final or was made. Either bars naturalisation for ${years} years.`,
-        ];
+      : state === 'running' || state === 'inside'
+        ? false
+        : undefined;
+  const texts: Record<Case, readonly [string, string]> = {
+    ask: [
+      `请说明是否收到依据 § 35 撤回入籍并已不可撤销的决定，或依据 § 35a Satz 1 Nr. 2 作出的认定决定，以及最近一次的日期；有的话 ${years} 年内不得入籍。`,
+      `State whether you received a final decision withdrawing a naturalisation under § 35, or a finding under § 35a Satz 1 Nr. 2, and the date of the latest one. Either bars naturalisation for ${years} years.`,
+    ],
+    none: [
+      '没有依据 § 35a 引发 Sperrfrist 的决定。',
+      'No decision under § 35a has started a bar.',
+    ],
+    early: [
+      `撤回在 ${from} 前已不可撤销，或认定早于 ${from}：§ 35a 对这种情形是否适用，法律没有写，请核对决定（PD-156）。`,
+      `The withdrawal became final, or the finding was made, before ${from}: the law does not say whether § 35a applies (PD-156). Check the decision.`,
+    ],
+    running: [
+      `入籍到 ${end} 都不能获准（§ 35a Satz 1，事件当天不计，BGB § 187 Abs. 1、§ 188 Abs. 2），从 ${free} 起可以重新递交。`,
+      `Naturalisation is excluded until ${end} (§ 35a Satz 1; the day of the event does not count, BGB §§ 187(1), 188(2)). You can apply again from ${free}.`,
+    ],
+    inside: [
+      `申请在 Sperrfrist 期间（至 ${end}）递交，按不合法驳回（BT-Drs. 21/3079 p12）；须在 ${free} 或之后重新递交。`,
+      `The application was made during the bar (until ${end}) and is rejected as inadmissible (BT-Drs. 21/3079 p12). Apply again on or after ${free}.`,
+    ],
+    before: [
+      `Sperrfrist 已于 ${end} 届满，但申请在引发它的决定之前递交：这份申请能否在期满后继续审理，法律没有写（PD-156）。`,
+      `The bar ended on ${end}, but the application predates the decision that started it. The law does not say whether it can proceed after the bar (PD-156).`,
+    ],
+    over: [
+      `Sperrfrist 已于 ${end} 届满，申请在届满后递交。`,
+      `The bar ended on ${end} and the application was made after it.`,
+    ],
+  };
+  const detail = texts[state];
   add(
     'C53-bar',
     `入籍 Sperrfrist（撤回入籍或认定欺诈后 ${years} 年）`,
@@ -552,7 +592,7 @@ function naturalisationBar(
       ...p.naturalisationBarFrom.sources,
       src(102, 'BGB §§ 187 Abs. 1, 188 Abs. 2'),
     ],
-    early ? 'PD-156' : 'PD-345',
+    'PD-156',
     detail,
   );
 }

@@ -1327,6 +1327,36 @@ describe('§ 35a StAG ten-year naturalisation bar', () => {
     ).toBeUndefined();
   });
 
+  // review140-1 #1: the bar excludes naturalisation while it runs; whether
+  // an application made before the event survives it is not stated.
+  test('an application made before the event: excluded during the bar, open afterwards', () => {
+    const finding = {
+      kind: 'deception-finding' as const,
+      eventOn: '2026-03-10',
+    };
+    const during = bar(finding, 'R07', {}, { applicationOn: '2025-12-23' });
+    expect(during?.status).toBe('NOT_MET');
+    expect(during?.explanation).toContain('2036-03-10');
+    expect(during?.explanation).not.toContain('期内递交的申请');
+    const after = bar(
+      finding,
+      'R07',
+      { simulationDate: '2036-03-11' },
+      { applicationOn: '2026-01-05' },
+    );
+    expect(after?.status).toBe('UNKNOWN');
+    expect(after?.pendingDetails).toEqual(['PD-156']);
+  });
+
+  // review140-1 #6: an event after the assessment date has not happened yet.
+  test('an event after the simulation date does not bar it yet', () => {
+    expect(
+      bar({ kind: 'deception-finding', eventOn: '2026-03-10' }, 'R07', {
+        simulationDate: '2026-03-09',
+      })?.status,
+    ).toBe('MET');
+  });
+
   test('applies to all four naturalisation routes and decides the pathway', () => {
     for (const route of ['R07', 'R08', 'R16', 'R17'])
       expect(
