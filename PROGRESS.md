@@ -1394,6 +1394,24 @@
 | 1250 | 任务 109 报告追加审核修正（review109g-2）一节 | `docs/tasks/reports/109-ie-game.md` |
 | 1533 | 任务 115 合入 main 后补爱尔兰游戏季度小结的已过期显示测试（两国共用的 `VisaStatus.expired` 合并核对） | `apps/web/test/ireland-game.test.tsx` |
 | 1534 | 任务 115 报告补合入 main（爱尔兰游戏） | `docs/tasks/reports/115-my-game.md` |
+| 1760 | 任务 147 登记 Proclamation 10998 原文（SRC-280）与未定细节 PD-235、PD-236 | `docs/SOURCES.md`、`docs/pending-details.md` |
+| 1761 | 任务 147 美国参数：Proclamation 10998 生效日与受限国别清单（`entrySuspension`，附 SRC-280 定位） | `packages/policy-data/src/parameters/united-states-2026-11.ts` |
+| 1762 | 任务 147 美国引擎：领馆移民签证加 Proclamation 10998 入境暂停检查（`US-ENTRY-SUSPENSION`，裁决日早于 2026-01-01 不适用，境内调整身份不检查），新增问卷字段 `entrySuspensionCovered`、`entrySuspensionException` 与测试 | `packages/engine/src/united-states-full/`、`packages/engine/test/united-states-full.test.ts` |
+| 1763 | 任务 147 美国页面：领馆程序步骤加"是否属于公告所列国家"与例外两问（只问是否在名单内，不记录国籍），政策页加 Proclamation 10998 变更与 SRC-280 链接；旧草稿与旧分享链接按未答回读并有测试 | `apps/web/lib/united-states-fields.ts`、`apps/web/lib/united-states-policy.ts`、`apps/web/lib/sources.ts`、`apps/web/i18n/countries/united-states*.ts`、`apps/web/test/united-states.test.tsx` |
+| 1764 | 任务 147 报告 | `docs/tasks/reports/147-us-reform.md` |
 | 1590 | 任务 118 跟进（Fable）：AGENTS.md 写明仓库所属的 GitHub 账号名不属于禁止写入的个人信息、提交身份用账号名加 noreply 邮箱；Git 一节记下 2026-11-29 公开仓库重建与 PR 重新编号 | `AGENTS.md` |
 | 1573 | 任务 120 审核修正（review120-4）：每个 td／th 在文本节点序列中占位（空单元格也算）；mm2h、jpn 计数规则只略过纯数字文本节点；imi.gov.my 时钟只认英文与马来文星期名；实体只解一层（未收录实体加标记，补 euro 等），textarea／title 内的 `<` 按文字处理；新增 5 个测试 | `packages/policy-data/scripts/check-sources.mjs`、`packages/policy-data/test/check-sources.test.mjs` |
 | 1574 | 任务 120 报告补审核修正一节（review120-4）与 `docs/versioning.md` 空单元格、实体一句：新数字 407／93／286／0／146／40（972 份快照）、与上一版的差异说明、§7.3 站点数更正 | `docs/tasks/reports/120-source-check.md`、`docs/versioning.md` |
+| 1765 | 任务 147 审核修正（review147-1 #1 #2 #4）：入境暂停按已知最早核准日（裁决、面谈、NVC 开放日与模拟日中最晚者）判断是否适用；不适用时以满足加不适用标记报告，对比页把新生效的限制归入新增未满足；例外答案改为只记录是否有适用例外 | `packages/engine/src/united-states-full/`、`packages/engine/src/index.ts`、`packages/engine/test/united-states-full.test.ts` |
+| 1766 | 任务 147 审核修正（review147-1 #3 #4、风险 1 2）：问卷例外说明按 §6(b)、§6(d)–(f)、§8(c)–(d) 逐项列出（含大型体育赛事、已获庇护或难民），只问是否有适用例外，写明与 PD-235 同时成立时的答法；裁决明确早于生效日时不再询问；旧草稿的具体例外读回时归并 | `apps/web/lib/united-states-fields.ts`、`apps/web/lib/united-states-draft.ts`、`apps/web/i18n/countries/united-states-form.ts`、`apps/web/test/united-states.test.tsx` |
+| 1767 | 任务 147 审核修正（review147-1 #5）：登记 Proclamation 10949 原文（SRC-281），PD-236 的 2025-06-09 引其 §8 | `docs/SOURCES.md`、`docs/pending-details.md`、`apps/web/lib/sources.ts` |
+| 1768 | 任务 147 报告补审核修正（review147-1） | `docs/tasks/reports/147-us-reform.md` |
+| 1769 | 任务 147 审核修正（review147-2 #2）：入境暂停的最早可能核准日把未授权时的 NVC 开放日计为次日起，NVC 开放判断抽成 `futureNvcOpening` 与领馆时序共用，问卷沿用同一个 `entrySuspensionDate` | `packages/engine/src/united-states-full/admission.ts`、`packages/engine/src/united-states-full/index.ts`、`packages/engine/test/united-states-full.test.ts` |
+| 1770 | 任务 147 审核修正（review147-2 #1、风险、#2 问卷测试、建议）：删掉旧例外值的迁移；美国模块加 `restoreStoredDraft`，本机草稿按问卷同一套回读校验读取（读不了的与问卷一样重新开始），结果页、问卷、分享链接结论一致；被较早裁决日隐藏的入境暂停答案不再留在本机草稿；补 NVC 开放日边界与对比页只改日期的回归测试 | `apps/web/lib/united-states-draft.ts`、`apps/web/lib/united-states-module.ts`、`apps/web/test/united-states.test.tsx` |
+| 1771 | 任务 147 审核修正（review147-2 #3）：例外说明写清 §6(b)(iii) 只适用于持所列非移民签证出行、§8(c) 只保护已签发签证不被撤销，持旧签证另办移民签证的按第三项作答（PD-235，`UNKNOWN`），并有测试 | `apps/web/i18n/countries/united-states-form.ts` |
+| 1772 | 任务 147 报告补审核修正（review147-2） | `docs/tasks/reports/147-us-reform.md` |
+| 1773 | 任务 147 审核修正（review147-3 #1、风险）：已确认的未来 NVC 开放日不论递件授权是否填写都作入境暂停的核准下界（已授权时不计），问卷与引擎同用 `entrySuspensionDate`；国籍一问说明加"按本人情况回答" | `packages/engine/src/united-states-full/admission.ts`、`packages/engine/test/united-states-full.test.ts`、`apps/web/i18n/countries/united-states-form.ts`、`apps/web/test/united-states.test.tsx` |
+| 1774 | 任务 147 审核修正（review147-3 建议）：同步 PD-235、PD-236 的说明，报告补审核修正一节 | `docs/pending-details.md`、`docs/tasks/reports/147-us-reform.md` |
+| 1775 | 任务 147 审核修正（review147-4）：巴勒斯坦权力机构证件的中文问卷、引擎说明、政策页与来源登记统一为"本次使用……签发或背书的旅行证件赴美"，与英文一致；评估日与确认的 NVC 开放日同日时也按开放日次日作下界（已授权递件除外）；未填裁决日而沿用此前规则时，说明改为"按目前填写的日期，本次评估沿用此前规则" | `packages/engine/src/united-states-full/admission.ts`、`packages/engine/test/united-states-full.test.ts`、`apps/web/i18n/countries/united-states*.ts`、`apps/web/test/united-states.test.tsx`、`docs/SOURCES.md` |
+| 1776 | 任务 147 报告补审核修正（review147-4） | `docs/tasks/reports/147-us-reform.md` |
+| 1777 | 任务 147 文档收尾（review147-5）：PD-236 补明未来 NVC 开放日含与评估日同日，报告记第五轮通过 | `docs/pending-details.md`、`docs/tasks/reports/147-us-reform.md` |

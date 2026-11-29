@@ -483,6 +483,11 @@ export interface UsAdmissionAnswers {
   visaAtDecision?: UsVisaAvailability;
   /** Final Action Dates by YYYY-MM, using the month of adjudication. */
   visaAtDecisionByMonth?: Partial<Record<string, UsVisaAvailability>>;
+  /** National of a country listed in Proclamation 10998, or travelling on Palestinian Authority documents. */
+  entrySuspensionCovered?: boolean;
+  /** Whether any Proclamation 10998 exception applies to a covered applicant, or the effective-date scope of PD-235 when none does. */
+  entrySuspensionException?:
+    'exception-applies' | 'no-exception' | 'in-us-or-visa-at-effective-date';
   /** Formal immigrant visa application at interview, when distinct from the decision date. */
   interviewOn?: IsoDate;
   /** Adjudication date to assess. For consular cases without interviewOn, both stages share this date. */
