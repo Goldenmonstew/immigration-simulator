@@ -1403,3 +1403,4 @@
 | 1783 | 任务 148：未申报家庭成员排除的公共政策（SRC-570，Date modified 2026-11-26）——原试点已于 2026-09-11 起失效，只适用于 2026-09-10 及以前收件的申请；CA-R74 说明写明这一点与 s.117(10) 例外、人道理由（新参数 `undeclaredMemberPolicyLastReceipt`），判定不变 | `packages/policy-data/src/parameters/canada-2026-11.ts`、`packages/engine/src/canada-full/family.ts`、`packages/engine/test/canada-family-full.test.ts` |
 | 1784 | 任务 148：居住义务的"陪同父母的子女"按 IRPR s.61(6) 写明为未满 22 岁且不是配偶或同居伴侣（不是 s.2 受抚养子女定义，没有身心状况例外；第三方指南写法有误）——CA-R03 说明与来源（新参数 `prAccompanyingChildAge`），问卷居住义务的"可计入期间"单独题面；字段名不变，草稿回读不受影响 | `packages/policy-data/src/parameters/canada-2026-11.ts`、`packages/engine/src/canada-full/residence.ts`、`packages/engine/test/canada-residence-full.test.ts`、`apps/web/lib/canada-fields.ts`、`apps/web/i18n/countries/canada-form.ts` |
 | 1785 | 任务 148：e2e 居住义务一节按新题面键 `ca.field.prCredits` 找"确认没有记录"按钮 | `apps/e2e/tests/canada.spec.ts` |
+| 1786 | 任务 148 报告：逐项写明原文出处、变化、是否影响规则与测试，验收与来源核对结果，未做事项与范围外发现 | `docs/tasks/reports/148-ca-source-changes.md` |
