@@ -2,6 +2,8 @@
 
 实现者：Claude Opus 5.5（子 agent）。分支 `fable/146-ie-reform`，基于 main `e7cf997a`。
 
+> 阅读提示：第 1–4 节是初版。其中"临时保护 2026-09-30 起不计入"和"COVID 延期自 2021-12-17 起统一计入"两处统一分界已被文末"审核修正（review146-1）""审核修正（review146-2）"两节取代：临时保护不设日期分界、按严格／较宽两种读法处理；COVID 延期按各次公告自己的公布日生效，并区分已确认与未确认。现行规则以审核修正两节为准。
+
 ## 1. 做了什么（按 commit）
 
 | PROGRESS | commit | 内容 |
@@ -108,3 +110,45 @@
 
 - ISD COVID-19 FAQ 12 月版的官方地址已失效；如需只收官方渠道直取的快照，可在私有库里把该份标为 URL 登记、不存字节。
 - 过渡计划 Stamp 4 的续期（每两年）是否同样有批准信到登记的空档，原文没写；目前只对最早一段处理。
+
+## 审核修正（review146-2）
+
+审核结论"需要修改"（4 个问题、1 条风险、2 条建议），上一轮各项已确认。基于 `26b946f6`。
+
+### 1. 做了什么
+
+| PROGRESS | commit | 内容 |
+|---|---|---|
+| 1748 | `Docs: 登记 COVID FAQ 存档为 dynamic，改写 PD-461 至 PD-463（review146-2）` | SRC-567 里的 ISD COVID FAQ 12 月版快照在状态列标为 `dynamic`，理由是官方地址已返回 404、快照取自 Internet Archive 对官方地址的原样存档，按登记备注人工核对；SRC-566 补 Policy §§11.1–11.2（p14）定位（初版误写为 p13）。PD-461、PD-462、PD-463 按下文改写。 |
+| 1749 | `Fix: 爱尔兰 A08 递交日、COVID 延期确认、过渡计划登记日期与父母许可覆盖按审核修正（review146-2）` | 引擎、参数定位、问卷与测试。 |
+| 1750 | `Docs: 任务 146 报告补审核修正（review146-2）` | 本节与开头的阅读提示。 |
+
+逐条：
+
+- **问题 1（A08 的日期）**：属实。上一轮由计时函数按"严格读法的最早日期"选读法，A08 实际核对的递交日在结论为待确认时是模拟日，两者不一致。现在计时把受扶养青年的较宽天数与适用年龄区间（18 岁生日至 24 岁生日前一天）一起交出，A08 用它自己核对的递交日判断年龄、选择读法。审核复现（出生 2001-09-01、模拟日 2025-07-01）现为 A08 `UNKNOWN`、路径 `UNKNOWN`。
+- **问题 2（延期确认）**：属实。"已确认"收紧为：延期结束后一天之内开始、起始日不晚于模拟日、且是有效居留许可的一条记录（可计入的 Stamp，或与原许可同类的续期；等待国际保护决定、北爱尔兰居住、父母许可覆盖不算许可）。不满足的，延期只进较宽读法，决定结论时 `UNKNOWN`（PD-461）。
+- **问题 3（父母许可覆盖）**：属实。选项改为"由父母的许可覆盖（在爱尔兰读中学期间，或此后受扶养并直接升读第三级教育至 23 岁；小学阶段不填）"，许可记录的提示按 Form 8 p5 写明两种可填期间与"小学阶段不填"。引擎不按年龄推断学段（没有官方年龄界线），仍按申报计入较宽读法。
+- **问题 4（登记日期）**：属实，且初版把 §11 的页码写错（应为 p14）。许可记录新增选填的"IRP 登记日期"（只对过渡计划 Stamp 4 有意义）。Stamp 5：填了登记日期的，严格读法自登记日期起计入，批准信到登记之间只进较宽读法；批准信日期时未满 16 岁（§11.2 不须登记，按出生日期判断）的，自批准信日期起计入；都没有的，最早一段严格读法自批准信后第 91 天起（§11.1 的 90 天期限），此前只进较宽读法。入籍仍自批准信日期起计入。审核的例子（2026-10-15 获批、2026-11-01 登记）Stamp 5 最早 2034-11-01。
+- **风险（2022-05-31 之后的续期凭证）**：不建模。PD-461 补记司法部 2022-05-27 声明的安排（及时申请续期、凭申请凭证继续合法居留）与"是否计入入籍未说明"，这段时间仍按空档处理。
+- **建议 1（摘要指出实际原因）**：入籍较宽读法摘要按实际存在的原因列出 PD：Stamp 1A／"其他"→ PD-114，临时保护 → PD-460，未确认的 COVID 延期 → PD-461，受扶养青年的学生期或父母许可覆盖期 → PD-462。Stamp 5 摘要按原因列出"其他"类许可（PD-114）、临时保护（PD-460）、过渡计划 Stamp 4 登记前的日子（PD-463）与空档累加（PD-118）。Stamp 5 计时项的待确认细节也按计时结果给出，不再固定为 PD-114。
+- **建议 2**：报告开头加阅读提示，说明初版的两处统一分界已被审核修正取代。
+
+### 2. 怎么验证的
+
+- 引擎：先写测试、确认失败后再改。失败的有：`A08 judges age on the filing date it checks (review146-2 #1)`；延期确认表里 `a student permission`、`waiting for a protection decision`、`a renewal still to come`；`the wider reading names the COVID-19 extension, not PD-114 (review146-2 suggestion)`；`Stamp 5 counts the scheme Stamp 4 from the IRP registration date`、`without a registration date, Stamp 5 counts from 90 days after the grant letter and names PD-463`、`a child under 16 on the grant letter need not register: Stamp 5 counts from the letter`。延期确认表里 `the same Stamp renewed`、`another reckonable Stamp` 与 `nothing after it` 改前已通过，作为对照。上一轮的 `each extension counts from the day its notice was published` 中 2020-12-22 的用例按新规则改写：后续许可尚未开始，延期只进较宽读法，严格最早日期不变、较宽日期提前并点名 PD-461。
+- web：`review146-2: the parent-covered option follows Form 8 p5, secondary school only`、`review146-2: a scheme Stamp 4 keeps its IRP registration date, and an old draft without it reads as blank`。
+- `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test && pnpm build` 退出码 0（`<scratchpad>/gate-146-review2.log`）：引擎 6202 通过 1 跳过，game 1616、web 1387、policy-data 67 通过。
+- 确认 4516 端口空闲后跑爱尔兰两份 e2e（desktop）：7 passed（`<scratchpad>/e2e-146-review2.log`），已删除 `apps/e2e/test-results`，端口已释放。
+- 提交均通过仓库的提交钩子。
+
+### 3. 没做或没验证的
+
+- "由父母的许可覆盖"是申报口径：引擎相信申请人只按 Form 8 填了中学及此后受扶养、直接升读第三级教育的期间，不按年龄核对学段。
+- 2022-05-31 之后凭续期申请凭证继续合法居留的期间不建模，按空档处理（PD-461）。
+- 已填登记日期时，批准信到登记之间的日子仍只进较宽读法（Stamp 5 是否计入这段没有写明，PD-463），所以审核例子的结论是最早 2034-11-01 的未来日期，摘要另列较宽日期。
+- web 的两个新测试与文案改动同时写成，没有在改动前单独跑一次确认失败。
+- 没有截图做视觉检查。
+
+### 4. 发现与建议（范围外，不实现）
+
+- "IRP 登记日期"现在对每一行许可都显示，只对过渡计划 Stamp 4 有意义；若以后其他路径需要登记日，可复用这个字段，否则可考虑只在选了该类别时显示。
