@@ -150,6 +150,10 @@ const messages = {
   'es.field.from': ['开始／生效日期', 'Start / valid from'],
   'es.field.to': ['结束／到期日期（仍有效可留空）', 'End / valid until (leave blank if ongoing)'],
   'es.field.study': ['这是学习停留（estancia por estudios）', 'Study stay (estancia por estudios)'],
+  'es.field.temporaryProtection': [
+    '这是乌克兰临时保护许可（Decisión 2022/382）',
+    'Ukraine temporary protection permit (Decision 2022/382)',
+  ],
   'es.field.trips': ['离开西班牙的出境记录', 'Trips outside Spain'],
   'es.field.departed': ['离开日期', 'Departure date'],
   'es.field.returned': ['返回日期', 'Return date'],
@@ -666,6 +670,10 @@ const messages = {
   'es.option.research': ['研究人员居留', 'Researcher residence'],
   'es.option.asylum-wait': ['已获保护的西班牙国际保护申请等待期', 'Spanish international protection application waiting period'],
   'es.option.temporary-only': ['仅限临时居留（不计入长居）', 'Temporary-only stay (excluded from long-term residence)'],
+  'es.option.temporary-protection': [
+    '乌克兰临时保护（Decisión 2022/382，计入国内长居、不计入欧盟长居）',
+    'Ukraine temporary protection (Decision 2022/382; counts for national, not EU, long-term residence)',
+  ],
   'es.option.unclassified': ['未分类许可（需核实性质）', 'Unclassified permission (requires verification)'],
   'es.option.work': ['因工作原因离境', 'Work-related absence'],
   'es.option.force-majeure': ['不可抗力离境', 'Force majeure absence'],

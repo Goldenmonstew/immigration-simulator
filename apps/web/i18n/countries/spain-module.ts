@@ -7,6 +7,10 @@ export const zhCN = {
   'es.policy.regulationChange': '新《外国人条例》（RD 1155/2024）施行',
   'es.policy.regulationSummary':
     'RD 1155/2024 施行，规范国内长期居留、欧盟长期居留、其他成员国欧盟长居者迁入西班牙与随迁家属，以及长期居留身份的恢复与换卡。',
+  'es.policy.temporaryProtectionChange':
+    '乌克兰临时保护期间计入国内长期居留（Instrucciones SEM 2/2026）',
+  'es.policy.temporaryProtectionSummary':
+    '移民国务秘书处指令第六条：持 Decisión 2022/382 临时保护居留许可的时间全额计入国内长期居留的 5 年，并与之后的许可累计。指令未涉及入籍；欧盟长期居留不适用于临时保护。',
   'es.policy.feeChange': '居留与身份证明费表更新（Orden PJC/617/2025）',
   'es.policy.feeSummary':
     '更新长期居留许可、恢复申请、TIE 卡件及欧盟公民登记证明与家属卡的 790 费表标准。',
@@ -49,6 +53,10 @@ export const en: Record<keyof typeof zhCN, string> = {
     'New Aliens Regulation (RD 1155/2024) enters into force',
   'es.policy.regulationSummary':
     'RD 1155/2024 takes effect, governing national long-term residence, EU long-term residence, mobility of EU long-term residents and their family, and recovery and card renewal.',
+  'es.policy.temporaryProtectionChange':
+    'Ukraine temporary protection counts for national long-term residence (Instrucciones SEM 2/2026)',
+  'es.policy.temporaryProtectionSummary':
+    'Instruction six of the Secretary of State for Migration: time on a Decision 2022/382 temporary protection permit counts in full towards the five years for national long-term residence and adds to later permits. The instruction does not cover nationality, and EU long-term status does not apply to temporary protection.',
   'es.policy.feeChange':
     'Updated residence and card fee schedule (Orden PJC/617/2025)',
   'es.policy.feeSummary':
@@ -90,6 +98,10 @@ export const en: Record<keyof typeof zhCN, string> = {
 
 export const spainConditionTitles = {
   'ES-N01': ['入籍合格居留与连续性', 'Qualifying residence and continuity'],
+  'ES-N01-TP': [
+    '乌克兰临时保护期间能否计入入籍居留',
+    'Ukraine temporary protection time for nationality residence',
+  ],
   'ES-N02': [
     '难民身份五年期缩短',
     'Five-year reduction for recognised refugees',
@@ -225,6 +237,10 @@ export const spainConditionTitles = {
     '国内长居五年居住国刑事记录证明',
     'Criminal record certificates for the previous five years',
   ],
+  'ES-L15': [
+    '乌克兰临时保护期间计入国内长居五年',
+    'Ukraine temporary protection time towards national long-term residence',
+  ],
   'ES-L13': [
     '受扶养义务教育学龄子女入学证明',
     'School enrolment proof for compulsory school-age children',
@@ -252,6 +268,10 @@ export const spainConditionTitles = {
   'ES-E03': [
     '欧盟蓝卡跨境累计与近两年西班牙蓝卡',
     'EU Blue Card mobility accumulation and last two years in Spain',
+  ],
+  'ES-E10': [
+    '临时保护期间不计入欧盟长居',
+    'Temporary protection excluded from EU long-term residence',
   ],
   'ES-E04': [
     '西班牙已获国际保护的申请等待期折算',

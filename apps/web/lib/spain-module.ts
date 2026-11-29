@@ -43,16 +43,19 @@ const afterApproval = [
 ];
 const time = [
   'ES-N01',
+  'ES-N01-TP',
   'ES-L01',
   'ES-L01-PERMIT',
   'ES-L01-SINGLE',
   'ES-L01-TOTAL',
   'ES-L02',
+  'ES-L15',
   'ES-E-TIME',
   'ES-E01',
   'ES-E02',
   'ES-E03',
   'ES-E04',
+  'ES-E10',
   'ES-U04',
 ];
 // Direct national grounds and early free-movement bases. The ordinary

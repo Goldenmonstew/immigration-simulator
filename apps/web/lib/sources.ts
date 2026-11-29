@@ -427,6 +427,8 @@ export const sourceUrls: Record<string, string> = {
   'SRC-348':
     'https://curia.europa.eu/jcms/upload/docs/application/pdf/2022-01/cp220010es.pdf',
   'SRC-349': 'https://www.boe.es/buscar/act.php?id=BOE-A-2004-12010',
+  'SRC-541':
+    'https://inclusion.gob.es/documents/d/migraciones/instrucciones_transicion_desde_la_proteccion_temporal.pdf',
   'SRC-260': 'https://laws-lois.justice.gc.ca/eng/XML/C-29.xml',
   'SRC-261': 'https://laws-lois.justice.gc.ca/eng/XML/I-2.5.xml',
   'SRC-262':

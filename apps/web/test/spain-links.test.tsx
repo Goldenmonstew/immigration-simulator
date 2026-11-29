@@ -312,3 +312,86 @@ test('a draft missing a section reads back the same from every entry and does no
     );
   }
 });
+
+// Task 142: Ukraine temporary protection was added to the step-one permit row
+// and to the EU period categories. Earlier answers keep their meaning.
+test('temporary protection answers round-trip, and earlier drafts and shares keep their permit rows and period categories (task 142)', () => {
+  const storage = new Map<string, string>();
+  vi.stubGlobal('localStorage', {
+    getItem: (key: string) => storage.get(key) ?? null,
+    setItem: (key: string, json: string) => storage.set(key, json),
+  });
+  const envelope = (draft: object) =>
+    btoa(JSON.stringify({ country: 'es', v: 1, draft }))
+      .replaceAll('+', '-')
+      .replaceAll('/', '_')
+      .replace(/=+$/, '');
+  const pages = (draft: SpainDraft) => {
+    storage.set('es-immigration-draft-v1', JSON.stringify(draft));
+    return [
+      readPageResult(es, 'zh-CN'),
+      readPageResult(es, 'zh-CN', envelope(draft)),
+    ];
+  };
+  const rows = (page: ReturnType<typeof pages>[number]) =>
+    Object.fromEntries(
+      page.result!.columns[0].pathways.flatMap((p) =>
+        p.checks.map((c) => [c.id, c.status]),
+      ),
+    );
+  const permits = [
+    { from: '2021-11-01', to: '2025-06-30', study: false },
+    { from: '2025-07-01', study: false },
+  ];
+  const old: SpainDraft = {
+    ...sharedDraft(),
+    targets: ['L', 'E'],
+    permits,
+    residence: {
+      ...sharedDraft().residence,
+      tripDetails: [],
+      periods: [
+        {
+          from: '2021-11-01',
+          to: '2025-06-30',
+          territory: 'spain',
+          kind: 'protection',
+        },
+        { from: '2025-07-01', territory: 'spain', kind: 'residence' },
+      ],
+    },
+  };
+  for (const page of pages(old)) {
+    expect(page.draft?.permits).toEqual(permits);
+    expect(page.draft?.residence.periods?.[0].kind).toBe('protection');
+    const r = rows(page);
+    expect([r['ES-L01-PERMIT'], r['ES-E01']]).toEqual(['MET', 'MET']);
+    expect(r).not.toHaveProperty('ES-L15');
+    expect(r).not.toHaveProperty('ES-E10');
+  }
+  const marked: SpainDraft = {
+    ...old,
+    permits: [{ ...permits[0], temporaryProtection: true }, permits[1]],
+    residence: {
+      ...old.residence,
+      periods: [
+        { ...old.residence.periods![0], kind: 'temporary-protection' },
+        old.residence.periods![1],
+      ],
+    },
+  };
+  const [own, shared] = pages(marked);
+  for (const page of [own, shared]) {
+    expect(page.draft?.permits?.[0].temporaryProtection).toBe(true);
+    expect(page.draft?.residence.periods?.[0].kind).toBe(
+      'temporary-protection',
+    );
+    expect(rows(page)).toMatchObject({
+      'ES-L01-PERMIT': 'MET',
+      'ES-L15': 'MET',
+      'ES-E01': 'NOT_MET',
+      'ES-E10': 'MET',
+    });
+  }
+  expect(rows(shared)).toEqual(rows(own));
+});
