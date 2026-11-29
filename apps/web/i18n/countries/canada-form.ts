@@ -768,7 +768,8 @@ export const caFormZh = {
   'ca.option.qcStream.regulated': '受规管职业',
   'ca.option.qcStream.talent': '卓越人才',
   'ca.option.qcFrenchEvidence.approved-test': '认可的考试',
-  'ca.option.qcFrenchEvidence.accepted-education': '认可的法语学历',
+  'ca.option.qcFrenchEvidence.accepted-education':
+    '认可的全法语中学文凭（法国 baccalauréat、比利时法语区 CESS、瑞士法语区 certificat de maturité）',
   'ca.option.qcFrenchEvidence.professional-order': '职业公会文件',
   'ca.option.qcOrderDocument.regular-licence': '魁省职业公会颁发的正式执照',
   'ca.option.qcOrderDocument.oqlf-order':
@@ -1692,7 +1693,8 @@ export const caFormEn: Record<keyof typeof caFormZh, string> = {
   'ca.option.qcStream.regulated': 'Regulated professions',
   'ca.option.qcStream.talent': 'Exceptional talent',
   'ca.option.qcFrenchEvidence.approved-test': 'Approved test',
-  'ca.option.qcFrenchEvidence.accepted-education': 'Accepted French education',
+  'ca.option.qcFrenchEvidence.accepted-education':
+    'Accepted secondary diploma completed in French (French baccalauréat, Belgian French Community CESS, certificat de maturité from French-speaking Switzerland)',
   'ca.option.qcFrenchEvidence.professional-order':
     'Professional order document',
   'ca.option.qcOrderDocument.regular-licence':

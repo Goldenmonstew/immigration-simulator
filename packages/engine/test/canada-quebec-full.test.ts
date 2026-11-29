@@ -414,7 +414,8 @@ describe('Québec PSTQ selection and federal filing', () => {
       check(64, {
         accompanyingPartner: true,
         partnerFrench: {
-          evidence: 'accepted-education',
+          evidence: 'approved-test',
+          testDate: '2025-01-01',
           speaking: 4,
           listening: 3,
         },
@@ -424,7 +425,8 @@ describe('Québec PSTQ selection and federal filing', () => {
       check(64, {
         accompanyingPartner: true,
         partnerFrench: {
-          evidence: 'accepted-education',
+          evidence: 'approved-test',
+          testDate: '2025-01-01',
           speaking: 4,
           listening: 4,
         },
@@ -494,7 +496,12 @@ describe('Québec PSTQ selection and federal filing', () => {
     expect(
       check(64, {
         ...lower,
-        french: { evidence: 'accepted-education', speaking: 5, listening: 5 },
+        french: {
+          evidence: 'approved-test',
+          testDate: '2025-01-01',
+          speaking: 5,
+          listening: 5,
+        },
       }).status,
     ).toBe('MET');
   });
@@ -671,4 +678,46 @@ describe('Québec PSTQ selection and federal filing', () => {
       }).status,
     ).toBe('NOT_MET');
   });
+});
+
+// Task 158 #2 (SRC-660 §6.5.6 pp.40–41): an accepted French-language
+// secondary diploma counts as level 9 in every skill, so no Québec-scale
+// score is needed; before the guide's first listed update (2025-08-14) the
+// level is not stated (PD-530).
+test('task 158: an accepted French secondary diploma counts as level 9 without scores', () => {
+  const diploma = { evidence: 'accepted-education' } as const;
+  expect(check(64, { french: diploma }).status).toBe('MET');
+  // Scores entered for a diploma do not lower it.
+  expect(check(64, { french: { ...diploma, writing: 1 } }).status).toBe('MET');
+  expect(check(64, { french: { ...diploma, revoked: true } }).status).toBe(
+    'NOT_MET',
+  );
+  expect(
+    check(64, {
+      accompanyingPartner: true,
+      partnerFrench: { evidence: 'accepted-education', speaking: 3 },
+    }).status,
+  ).toBe('MET');
+  const early = check(64, {
+    eoi: '2025-03-01',
+    invited: '2025-05-01',
+    accepted: '2025-05-30',
+    filed: '2025-08-13',
+    french: diploma,
+  });
+  expect(early.status).toBe('UNKNOWN');
+  expect(early.pendingDetails).toContain('PD-530');
+  expect(
+    check(64, {
+      eoi: '2025-03-01',
+      invited: '2025-05-01',
+      accepted: '2025-05-30',
+      filed: '2025-08-14',
+      french: diploma,
+    }).status,
+  ).toBe('MET');
+  const r64 = check(64, { french: diploma });
+  expect(r64.explanation).toContain('baccalauréat');
+  expect(r64.explanation).toContain('Échelle 9 级');
+  expect(r64.sources.map((s) => s.srcId)).toContain('SRC-660');
 });

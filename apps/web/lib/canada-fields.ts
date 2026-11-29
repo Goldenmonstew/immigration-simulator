@@ -445,7 +445,12 @@ const quebecFrench = (name: string, label = name as Label) =>
           record.orderDocument === 'regular-licence' && !record.documentDate,
       },
       bool('revoked'),
-      ...levelSkills.map(level),
+      // An accepted secondary diploma counts as level 9 (SRC-660; task 158).
+      ...levelSkills.map((name) => ({
+        ...level(name),
+        shownWhen: (record: Record<string, unknown>) =>
+          record.evidence !== 'accepted-education',
+      })),
     ],
     label,
   );

@@ -666,6 +666,76 @@ test('Québec professional-order French documents round-trip and older drafts re
   expect(html).not.toMatch(/<input[^>]*id="ca-whatif-qc-french"/);
 });
 
+// Task 158 #2 (SRC-660 §6.5.6): an accepted French-language secondary
+// diploma counts as level 9, so its score questions are hidden. Older drafts
+// and share links with scores keep the diploma answer; the hidden scores are
+// neither assessed nor shared, and the comparison page shows no score input.
+test('Québec French diploma hides the score questions; older drafts with scores read back without them', () => {
+  const draft: CanadaDraft = {
+    ...ca.createDraft(),
+    step: 0,
+    simulationDate: '2026-11-24',
+    goals: ['CA-QC-PSTQ'],
+    answers: {
+      quebec: {
+        stream: 'high',
+        feer: 2,
+        invited: '2026-08-01',
+        accepted: '2026-08-31',
+        filed: '2026-10-30',
+        accompanyingPartner: false,
+        french: { evidence: 'accepted-education' },
+      },
+    },
+  };
+  const r64 = (d: CanadaDraft) =>
+    pathway(d, 'CA-QC-PSTQ').checks.find(({ id }) => id === 'CA-R64')?.status;
+  expect(decodeDraft(ca, encodeDraft(ca, draft))).toEqual(draft);
+  expect(r64(draft)).toBe('MET');
+  const older: CanadaDraft = {
+    ...draft,
+    answers: {
+      quebec: {
+        ...draft.answers.quebec,
+        french: {
+          evidence: 'accepted-education',
+          listening: 4,
+          speaking: 4,
+          reading: 3,
+          writing: 3,
+        },
+      },
+    },
+  };
+  expect(
+    decodeDraft(ca, encodeDraft(ca, older))?.answers.quebec?.french,
+  ).toEqual({ evidence: 'accepted-education' });
+  expect(r64(older)).toBe('MET');
+  const frenchStep = canadaSteps.find(({ sections }) =>
+    sections.some(({ id }) => id === 'qcFrench'),
+  )!.step;
+  expect(form({ ...older, step: frenchStep })).not.toContain(
+    'id="ca-quebec-french-listening"',
+  );
+  const test: CanadaDraft = {
+    ...older,
+    answers: {
+      quebec: {
+        ...older.answers.quebec,
+        french: { ...older.answers.quebec!.french, evidence: 'approved-test' },
+      },
+    },
+  };
+  expect(form({ ...test, step: frenchStep })).toContain(
+    'id="ca-quebec-french-listening"',
+  );
+  const html = render(
+    <WhatIfView country={ca} draft={{ ...older, completed: true }} />,
+  );
+  expect(html).toContain(t('ca.whatif.qcFrenchDiploma'));
+  expect(html).not.toMatch(/<input[^>]*id="ca-whatif-qc-french"/);
+});
+
 // Task 158 #1 (IRPR ss.117(9)(d), 125(1)(d)): a spouse or partner is asked
 // the same prior-application question as a child. Drafts and share links
 // saved before it reopen with the question unanswered, so CA-R73 awaits it;

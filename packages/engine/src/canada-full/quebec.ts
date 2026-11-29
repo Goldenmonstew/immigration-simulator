@@ -246,6 +246,8 @@ function orderDocumentValid(f: QuebecFrench, date: IsoDate | undefined) {
 function french(
   f: QuebecFrench | undefined,
   date: IsoDate | undefined,
+  /** Filing date, or the simulation date before filing. */
+  asOf: IsoDate,
   oral: number,
   written: number | undefined,
   /** Whether professional-order documents count: Stream 3 principal only. */
@@ -256,14 +258,24 @@ function french(
     // A document the pages exclude stays excluded whoever uses it.
     return all(!f.revoked, orderDocuments, orderDocumentValid(f, date));
   }
+  if (f.evidence === 'accepted-education') {
+    // SRC-660 §6.5.6: an accepted French-language secondary diploma counts
+    // as level 9 in every skill; earlier guide versions are not held (PD-530).
+    const level = q.diplomaFrenchLevel;
+    return all(
+      !f.revoked,
+      asOf < q.diplomaLevelFrom
+        ? undefined
+        : level >= oral && (written === undefined || level >= written),
+    );
+  }
   const valid =
     f.evidence === undefined
       ? undefined
-      : f.evidence === 'accepted-education' ||
-        (f.evidence === 'approved-test' &&
-          (f.testDate === undefined || !date
-            ? undefined
-            : inWindow(f.testDate, addYears(date, -q.languageYears), date)));
+      : f.evidence === 'approved-test' &&
+        (f.testDate === undefined || !date
+          ? undefined
+          : inWindow(f.testDate, addYears(date, -q.languageYears), date));
   return all(
     !f.revoked,
     valid,
@@ -445,6 +457,7 @@ export function quebecChecks({ req, L, check }: Context): Item[] {
         french(
           a.french,
           provincialReceipt,
+          date,
           high ? q.highOral : q.lowerOral,
           high ? q.highWritten : undefined,
           a.stream === 'regulated',
@@ -456,6 +469,7 @@ export function quebecChecks({ req, L, check }: Context): Item[] {
           french(
             a.partnerFrench,
             provincialReceipt,
+            date,
             q.partnerOral,
             undefined,
             // Not stated whether a partner may use them (PD-466).
@@ -551,8 +565,8 @@ export function quebecChecks({ req, L, check }: Context): Item[] {
             'Exceptional talent has no common French minimum. Check any language condition in the invitation.',
           )
         : L(
-            `核对魁省 Échelle 四项及认可证明。高技能听说各 ${q.highOral}、读写各 ${q.highWritten}；中级听说各 ${q.lowerOral}，受规管职业按 FEER 档。随行伴侣听说各 ${q.partnerOral}，考试成绩递交时不超过 ${q.languageYears} 年。受规管职业的主申请人也可用魁省职业公会颁发、递交时已签发的正式执照（有效或过期不超过 ${q.orderDocumentYears} 年；AMF、CCQ 不是职业公会，其他执照不接受）或通过职业公会、OACIQ 规定的 OQLF 考试的证明（${q.orderDocumentYears} 年内）。`,
-            `Verify recognised Québec-scale scores. Highly skilled: ${q.highOral} in each oral and ${q.highWritten} in each written skill; intermediate: ${q.lowerOral} in each oral skill. Regulated occupations follow their FEER band. Accompanying partners need ${q.partnerOral} in each oral skill. Test results may be at most ${q.languageYears} years old at filing. A regulated-occupation principal may instead use a regular licence from a Québec professional order, issued by filing (valid or expired for at most ${q.orderDocumentYears} years; AMF and CCQ are not professional orders and no other licence counts), or a certificate of passing an OQLF test prescribed by a professional order or OACIQ, dated within ${q.orderDocumentYears} years.`,
+            `核对魁省 Échelle 四项及认可证明。高技能听说各 ${q.highOral}、读写各 ${q.highWritten}；中级听说各 ${q.lowerOral}，受规管职业按 FEER 档。随行伴侣听说各 ${q.partnerOral}，考试成绩递交时不超过 ${q.languageYears} 年。也可用 MIFI 认可、全部以法语完成的中学文凭（法国教育部颁发的 baccalauréat、比利时法语区政府颁发的 CESS、瑞士法语区学校的 certificat de maturité），按 MIFI 程序指南视为听说读写均为 Échelle ${q.diplomaFrenchLevel} 级，不看分数；${q.diplomaLevelFrom} 以前递交的，所依据的指南版本未取得，等级待定。受规管职业的主申请人也可用魁省职业公会颁发、递交时已签发的正式执照（有效或过期不超过 ${q.orderDocumentYears} 年；AMF、CCQ 不是职业公会，其他执照不接受）或通过职业公会、OACIQ 规定的 OQLF 考试的证明（${q.orderDocumentYears} 年内）。`,
+            `Verify recognised Québec-scale scores. Highly skilled: ${q.highOral} in each oral and ${q.highWritten} in each written skill; intermediate: ${q.lowerOral} in each oral skill. Regulated occupations follow their FEER band. Accompanying partners need ${q.partnerOral} in each oral skill. Test results may be at most ${q.languageYears} years old at filing. An accepted secondary diploma completed entirely in French (a baccalauréat from the French education ministry, a CESS from the French Community of Belgium or a certificat de maturité from a school in a French-speaking Swiss canton) counts as level ${q.diplomaFrenchLevel} in every skill under the MIFI procedures guide, with no scores needed; for filings before ${q.diplomaLevelFrom} the guide version is not held and the level is not stated. A regulated-occupation principal may instead use a regular licence from a Québec professional order, issued by filing (valid or expired for at most ${q.orderDocumentYears} years; AMF and CCQ are not professional orders and no other licence counts), or a certificate of passing an OQLF test prescribed by a professional order or OACIQ, dated within ${q.orderDocumentYears} years.`,
           ),
       [
         guide(
@@ -568,9 +582,21 @@ export function quebecChecks({ req, L, check }: Context): Item[] {
           'Connaissance du français (278h) : Documents d’un ordre professionnel',
           pages.quebecFrenchFr,
         ),
+        ref(
+          'SRC-660',
+          'GPI 3.10 §6.5.6: Documents exigés pour la connaissance du français (pp.40–41)',
+        ),
         gazette('arts.32.3, 32.6, 32.11'),
       ],
-      a.stream === 'regulated' ? ['PD-253', 'PD-466'] : ['PD-253'],
+      [
+        'PD-253',
+        ...(a.stream === 'regulated' ? ['PD-466'] : []),
+        ...([a.french, a.partnerFrench].some(
+          (f) => f?.evidence === 'accepted-education',
+        )
+          ? ['PD-530']
+          : []),
+      ],
     ),
   ];
   const unregulated =

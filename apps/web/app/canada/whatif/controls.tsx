@@ -169,7 +169,14 @@ export function CanadaWhatIfControls({
                 'ca.whatif.qcFrench',
                 'ca.whatif.qcFrenchOrderDocument',
               )
-            : amount('qcFrench', 'ca.whatif.qcFrench')}
+            : afterDraft.answers.quebec?.french?.evidence ===
+                'accepted-education'
+              ? missing(
+                  ids.qcFrench,
+                  'ca.whatif.qcFrench',
+                  'ca.whatif.qcFrenchDiploma',
+                )
+              : amount('qcFrench', 'ca.whatif.qcFrench')}
         </>
       )}
       {goals.includes('CA-FAMILY') && amount('income', 'ca.whatif.income')}
