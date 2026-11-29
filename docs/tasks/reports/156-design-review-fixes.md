@@ -312,3 +312,75 @@ main 合入了葡萄牙改革修正（#8）与共用游戏外壳跟进（#9）�
 - **验收**：
   - 门禁：`VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test && pnpm build`，日志 `gate-156-merge.log`，`GATE EXIT 0`。测试数：engine 6275 通过 1 跳过，game 1632，web 1456，其余 3 + 67。
   - e2e：`questionnaire`、`site`、`mobile`、`a11y`、`portugal`、`game`、`life`、`greece-game`、`canada-game`、`japan-game`，desktop 与 mobile 两个项目共 123 项全部通过，日志 `e2e-156-merge.log`。跑前跑后 4520 无监听，`apps/e2e/test-results` 已删除。
+
+## 8. 代码审核修正（review156-2）
+
+依据 `<coordinator>/t30/review156-2.md`。上一轮的三项已由审核确认。截图在 `<scratchpad>/design156/after4/`（英文在 `en/`）。
+
+### 8.1 做了什么（按 commit）
+
+| PROGRESS | commit | 审核编号 |
+|---|---|---|
+| 1923 | `Fix: 手机游戏徽章共用短写改为中性的剩N月，在留剩只用于日本（review156-2）` | 问题 |
+| 1924 | `Test: 摘要跳转单测改为渲染真实对比页并断言焦点落在真实栏标题（review156-2）` | 风险 |
+| 1925 | `Docs: 任务 156 报告补代码审核修正一节（review156-2）` | — |
+
+### 8.2 逐项：改前 → 改后
+
+1. **徽章把旅行条件、证件有效期写成"在留"**：
+   - 改前：上一轮（1920）把共用的 `game.visaShort` 改成了"在留剩{count}月"，各国手机徽章都回落到这一条。新西兰开局显示"在留剩17月"，完整标签却是"旅行条件剩余 17 个月"；加拿大显示"在留剩52月"，实际倒数的是身份证件有效期。
+   - 改后：
+     - 共用中文短写改为中性的"剩{count}月"，英文"{count}m left"不变。
+     - 日本单独加 `jp.game.visaShort`："在留剩{count}月"，英文"{count}m left"，与完整标签"在留期限剩余 N 个月"一致。
+     - 其余国家没有自己的 `visaShort`，都用中性短写。完整标签已经说明倒数的对象，短写不再另带名词。
+   - 测试：`game-shell-countries.test.tsx` 新增 2 项，分别用日本与新西兰第一位角色的正常开局状态渲染手机状态栏，断言：
+     - 完整标签（`aria-label`）与中文短写一致：日本"在留剩"，新西兰"剩"；
+     - 新西兰不出现"在留剩"。
+   - 截图实测（读状态栏 DOM）：
+
+| 国家 | 中文完整标签（`aria-label`） | 中文短写 | 英文短写 |
+|---|---|---|---|
+| 日本 | 在留期限剩余 12 个月 | 在留剩12月 | 12m left |
+| 新西兰 | 旅行条件剩余 17 个月 | 剩17月 | 17m left |
+| 加拿大 | 身份证件剩余 52 个月 | 剩52月 | 52m left |
+
+   - 十二国逐国核对（文案层面）：只有日本有自己的 `visaShort`，其余十一国都用共用短写。共用短写"剩N月"／"Nm left"只表达剩余月数，与各自完整标签的含义都一致。
+
+| 国家 | 完整标签（中文） | 手机短写（中文／英文） | 是否一致 |
+|---|---|---|---|
+| 英国 | 签证剩余 N 个月（共用） | 剩N月／Nm left | 一致 |
+| 澳大利亚 | 签证剩余 N 个月 | 剩N月／Nm left | 一致 |
+| 新西兰 | 旅行条件剩余 N 个月 | 剩N月／Nm left | 一致（不再写"在留"） |
+| 加拿大 | 身份证件剩余 N 个月 | 剩N月／Nm left | 一致（不再写"在留"） |
+| 美国 | 绿卡有效期剩余 N 个月 | 剩N月／Nm left | 一致 |
+| 西班牙 | 居留卡剩余 N 个月 | 剩N月／Nm left | 一致 |
+| 希腊 | 居留卡剩余 N 个月 | 剩N月／Nm left | 一致 |
+| 爱尔兰 | IRP 剩余 N 个月 | 剩N月／Nm left | 一致 |
+| 葡萄牙 | 居留卡剩余 N 个月 | 剩N月／Nm left | 一致 |
+| 日本 | 在留期限剩余 N 个月 | 在留剩N月／Nm left | 一致 |
+| 德国 | 居留许可剩余 N 个月 | 剩N月／Nm left | 一致 |
+| 马来西亚 | 准证剩余 N 个月 | 剩N月／Nm left | 一致 |
+
+2. **摘要跳转单测只用假元素**：
+   - 改前：测试为任意 ID 造一个可聚焦的假元素，抓不到真实标题丢了 `tabIndex` 或 ID 不匹配。
+   - 改后：`whatif-summary.test.tsx` 改为渲染真实的英国对比页：用 `WhatIfView` 和英国家庭团聚样例草稿，并就地展开 `WhatIfView`→`WhatIfLab`→`MobileSummary`。测试从渲染树里取出：
+     - 摘要按钮；
+     - 页面里真实的栏标题，包括它的 `id` 与 `tabIndex`。
+   - 模拟的 `document.getElementById` 只返回这些真实标题；只有带 `tabIndex` 的标题才会接受焦点，与浏览器一致。
+   - 断言：
+     - 每个按钮点击后，`document.activeElement` 是同 ID 的真实标题；
+     - 该标题 `tabIndex` 为 -1；
+     - HTML 里是 `<h2 id="…-heading" tabindex="-1">`；
+     - 地址 hash 不变。中英文各 1 项。
+   - 变异核对：分别去掉对比页标题的 `tabIndex`、把按钮指向错误的 ID，两种情况测试都失败；还原后通过。
+
+### 8.3 怎么验证的
+
+- `pnpm lint && pnpm typecheck` 退出码 0；web 包测试按包脚本（`--testTimeout=60000`）1458 项全部通过，日志 `gate-156-r4.log`。
+- e2e：`mobile.spec.ts`、`japan-game.spec.ts`、`new-zealand-game.spec.ts`、`canada-game.spec.ts`，desktop 与 mobile 两个项目共 19 项全部通过，日志 `e2e-156-r4.log`。跑前跑后 4520 无监听，`apps/e2e/test-results` 已删除。
+- 截图：日本、新西兰、加拿大手机游戏状态栏，中英文各一张，`after4/mobile-{jp,nz,ca}-game-hud.png`。徽章一行放得下，与存款图标仍有 8px。
+- 这一轮按协调员要求没有跑完整验收。
+
+### 8.4 视觉基线
+
+- 不变：仍是 `site.spec.ts` 的 `home.png`、`simulate-step-1.png`，以及选角页的 `game-start.png`、`mobile-game-start.png`（预计不变，建议一并确认）。
