@@ -160,6 +160,86 @@ export const ireland2026_11 = {
         },
       ],
     },
+    // From the Department's statement of this date, time on temporary
+    // protection (IPA 2026 s237(8)) is not reckonable for naturalisation.
+    // This is an administrative position: s16A(1) does not list it yet
+    // ((d)(iv) covers only ad hoc programme refugees under s236(1)(e)); the
+    // draft bill would add it (Head 9). The scheme's Stamp 4 counts.
+    temporaryProtectionExcludedFrom: {
+      value: '2026-09-30',
+      sources: [
+        {
+          srcId: 'SRC-565',
+          locator: 'Press release 2026-09-30: Notes for Editors',
+          url: 'https://www.gov.ie/en/department-of-justice-home-affairs-and-migration/press-releases/minister-colm-brophy-launches-new-immigration-permission-scheme-for-people-with-temporary-protection-status/',
+        },
+        {
+          srcId: 'SRC-566',
+          locator:
+            'A New Permission (EN): Stamp 4 basis, time on the permission counts towards naturalisation; Policy §9.1 (p13)',
+          url: 'https://www.gov.ie/en/department-of-justice-home-affairs-and-migration/collections/a-new-permission-en/',
+        },
+        { srcId: 'SRC-091', locator: 's16A(1)(a)–(d) (p26)' },
+        { srcId: 'SRC-408', locator: 'ss236(1)(e), 237(8)' },
+        {
+          srcId: 'SRC-098',
+          locator: 'General Scheme Head 9 (p18)',
+          url: GENERAL_SCHEME,
+        },
+      ],
+    },
+    // COVID-19: permissions due to expire from this day were renewed
+    // automatically, on the same basis, by nine notices...
+    covidExtensionExpiringFrom: {
+      value: '2020-03-20',
+      sources: [
+        {
+          srcId: 'SRC-567',
+          locator: 'Press release 2020-03-20 (first notice)',
+          url: 'https://www.gov.ie/en/department-of-justice-home-affairs-and-migration/press-releases/minister-flanagan-announces-temporary-extension-of-immigration-permissions/',
+        },
+        {
+          srcId: 'SRC-568',
+          locator: 'Dáil written answer 2021-09-21, PQ 488 [44641/21]',
+        },
+      ],
+    },
+    // ...the last of them to this day, announced on covidExtensionKnownFrom.
+    covidExtensionTo: {
+      value: '2022-05-31',
+      sources: [
+        {
+          srcId: 'SRC-567',
+          locator: 'Press release 2021-12-17 (ninth notice)',
+          url: 'https://www.gov.ie/en/department-of-justice-home-affairs-and-migration/press-releases/minister-mcentee-announces-further-temporary-extension-of-immigration-permissions-17-december-2021/',
+        },
+        {
+          srcId: 'SRC-568',
+          locator: 'Dáil written answer 2022-03-08, PQ 455 [12988/22]',
+        },
+      ],
+    },
+    // The extended periods count as reckonable residence where the
+    // permission extended did (written answers 2021-03-03 and 2021-09-21).
+    // Simulation dates before the last notice keep the earlier reading.
+    covidExtensionKnownFrom: {
+      value: '2021-12-17',
+      sources: [
+        {
+          srcId: 'SRC-568',
+          locator: 'Dáil written answer 2021-03-03, PQ 688 [11755/21]',
+        },
+        {
+          srcId: 'SRC-568',
+          locator: 'Dáil written answer 2021-09-21, PQ 488 [44641/21]',
+        },
+        {
+          srcId: 'SRC-567',
+          locator: 'Press release 2021-12-17 (ninth notice)',
+          url: 'https://www.gov.ie/en/department-of-justice-home-affairs-and-migration/press-releases/minister-mcentee-announces-further-temporary-extension-of-immigration-permissions-17-december-2021/',
+        },
+      ],
+    },
     // Draft only (General Scheme, Heads 5 and 6): not used in any date.
     draftBill: {
       value: {
@@ -212,6 +292,14 @@ export const irelandFull2026_11 = {
         { srcId: 'SRC-091', locator: 's15B(1)–(3)' },
         { srcId: 'SRC-380', locator: 'S.I. 498/2023 Form 11 §5' },
         { srcId: 'SRC-095', locator: 'Proof of residence: Young adults' },
+        // Dependent young adults aged 18 to 23: limited student time may
+        // count at the Minister's discretion (PD-462).
+        {
+          srcId: 'SRC-095',
+          locator:
+            'Guide: Permissions that do not count (Stamp 2 exception); Reckonable Residence for Young Adults',
+        },
+        { srcId: 'SRC-569', locator: 'Form 8 (CTZ3) v7.2 note on permissions (p5)' },
       ],
     },
     minor: {
