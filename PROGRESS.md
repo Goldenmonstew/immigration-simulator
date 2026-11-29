@@ -1380,3 +1380,4 @@
 | 1250 | 任务 109 报告追加审核修正（review109g-2）一节 | `docs/tasks/reports/109-ie-game.md` |
 | 1533 | 任务 115 合入 main 后补爱尔兰游戏季度小结的已过期显示测试（两国共用的 `VisaStatus.expired` 合并核对） | `apps/web/test/ireland-game.test.tsx` |
 | 1534 | 任务 115 报告补合入 main（爱尔兰游戏） | `docs/tasks/reports/115-my-game.md` |
+| 1660 | 任务 142 来源与待定细节：登记 SRC-541（Instrucciones SEM 2/2026，乌克兰临时保护转入其他许可，第六条计入国内长居）；新增 PD-435（临时保护期间对入籍、欧盟长居及 2026-06-22 前国内长居的计入）、PD-436（RD 316/2026 DA 21 特别 arraigo 临时居住工作期间的计入） | `docs/SOURCES.md`、`docs/pending-details.md`、`PROGRESS.md` |
