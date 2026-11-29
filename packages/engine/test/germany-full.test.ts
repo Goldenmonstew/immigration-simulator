@@ -830,3 +830,70 @@ test('a passed LiD score is not overridden by a pending alternative proof (reche
   ).toBe('UNKNOWN');
   expect(rule('R01', 'C09', { orientationScore: 10 })?.status).toBe('NOT_MET');
 });
+
+// review140-1 #6: both dates of an uncertain § 9b Abs. 1 Satz 5 trip reach
+// the full result's time check.
+test('the EU long-term time check carries both readings of a trip under § 9b Abs. 1 Satz 5', () => {
+  const p = pathway('R06', {
+    simulationDate: '2026-11-23',
+    firstEntry: '2021-05-01',
+    permits: [
+      { kind: 'protection', from: '2021-05-01', internationalProtection: true },
+    ],
+    trips: [
+      {
+        departed: '2026-03-01',
+        returned: '2026-03-20',
+        foundWithoutRightElsewhere: true,
+      },
+    ],
+    mobility: {
+      titles: [
+        {
+          kind: 'protection',
+          validTo: null,
+          noOtherLossEvent: true,
+          trips: [],
+        },
+      ],
+    },
+  });
+  const time = p.checks.find((c) => c.id === 'DE-C28')!;
+  expect(time.status).toBe('UNKNOWN');
+  expect(time.pendingDetails).toContain('PD-157');
+  expect(time.explanation).toContain('2031-03-20');
+  expect(time.explanation).toContain('2026-03-01');
+});
+
+// review140-4 suggestion: on the day of leaving the full result shows the
+// date if you apply before leaving and the projected date after the break.
+test('on the day of leaving the EU long-term time check shows both dates', () => {
+  const p = pathway('R06', {
+    simulationDate: '2026-07-01',
+    firstEntry: '2021-05-01',
+    permits: [
+      { kind: 'protection', from: '2021-05-01', internationalProtection: true },
+    ],
+    trips: [
+      {
+        departed: '2026-07-01',
+        returned: '2026-07-20',
+        foundWithoutRightElsewhere: true,
+      },
+    ],
+    mobility: {
+      titles: [
+        {
+          kind: 'protection',
+          validTo: null,
+          noOtherLossEvent: true,
+          trips: [],
+        },
+      ],
+    },
+  });
+  const time = p.checks.find((c) => c.id === 'DE-C28')!;
+  expect(time.status).toBe('UNKNOWN');
+  expect(time.explanation).toContain('最早 2026-07-01');
+  expect(time.explanation).toContain('2031-07-20');
+});

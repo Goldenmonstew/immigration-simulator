@@ -720,3 +720,17 @@ test('a save from before the livelihood question changed is restored as not yet 
     expect(de.restoreTimeline(id, timeline)).toBe(timeline);
   }
 });
+
+test('a save from before the § 35a question is restored with no withdrawal or finding, as a new game (task 140)', () => {
+  for (const id of ['bluecard', 'spouse']) {
+    const state = de.newGame(id, 5, 'en');
+    const nat = de.pathwayOf(state.result, state.timeline, 'nat');
+    expect(nat?.checks.find((c) => c.id === 'DE-C53-bar')?.status).toBe('MET');
+    const timeline = structuredClone(state.timeline);
+    const citizenship = { ...timeline.citizenship };
+    delete citizenship.naturalisationBar;
+    const restored = de.restoreTimeline(id, { ...timeline, citizenship });
+    expect(restored).toEqual(timeline);
+    expect(de.restoreTimeline(id, timeline)).toBe(timeline);
+  }
+});
