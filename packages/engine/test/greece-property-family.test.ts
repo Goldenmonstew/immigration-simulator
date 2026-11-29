@@ -895,14 +895,17 @@ describe('Β.5 earlier-threshold first filing (review143-3)', () => {
       renewalRightLost: true,
       notaryUnavailableSubstituteReady: true,
     };
+    // review143-4: only an investor card in the permit history sets the window.
     const within = gv('GV-03', substitute, {
-      currentCardExpiresOn: '2026-11-01',
+      permits: [{ kind: 'investor', from: '2021-11-01', to: '2026-11-01' }],
     });
     expect(within.status).toBe('NOT_MET');
     expect(within.explanation).toContain('renew');
     // Past the late-renewal deadline the exception applies.
     expect(
-      gv('GV-03', substitute, { currentCardExpiresOn: '2026-01-01' }).status,
+      gv('GV-03', substitute, {
+        permits: [{ kind: 'investor', from: '2021-01-01', to: '2026-01-01' }],
+      }).status,
     ).toBe('MET');
     // With an investor card in the permit history the same window decides.
     expect(
@@ -924,7 +927,8 @@ describe('Β.5 earlier-threshold first filing (review143-3)', () => {
   });
   // Extra boundary group: a filing date later than the simulation date (2024-05-14).
   test.each([
-    ['before', '2017-06-01', 'MET'],
+    // review143-4: a filing after the simulation date has not happened yet.
+    ['before', '2017-06-01', 'NOT_MET'],
     ['same as filing', '2024-05-15', 'NOT_MET'],
     ['after filing', '2024-05-16', 'NOT_MET'],
   ] as const)(
@@ -957,6 +961,154 @@ describe('Β.5 earlier-threshold first filing (review143-3)', () => {
       ),
     ).toBe(true);
   });
+});
+
+describe('Β.5 earlier-threshold first filing (review143-4)', () => {
+  const base: Partial<Investor> = {
+    regime: 'earlier-completed',
+    legacyZone: 'legacy-other',
+    qualifyingValueEur: 250000,
+    closingDate: '2017-06-01',
+    propertyCount: 1,
+    title: 'sole',
+  };
+  test('a filing date after the simulation date is a contradiction, also for the short-let exemption', () => {
+    const later = {
+      ...base,
+      overseasFilingDate: '2024-05-15',
+      use: 'short-let-or-short-sublet',
+    } as const;
+    const req = { simulationDate: '2024-05-14' };
+    const r = gv('GV-10', later, req);
+    expect(r.status).toBe('NOT_MET');
+    expect(r.explanation).toContain('after the simulation date');
+    expect(gv('GV-04', later, req).status).not.toBe('MET');
+    // Same-day completion and filing on the simulation date still pass.
+    expect(
+      gv(
+        'GV-10',
+        {
+          ...later,
+          closingDate: '2024-05-14',
+          overseasFilingDate: '2024-05-14',
+        },
+        req,
+      ).status,
+    ).toBe('MET');
+  });
+  const substitute = {
+    ...base,
+    notarialEvidence: false,
+    notaryUnavailableSubstituteReady: true,
+  };
+  test('another residence card does not set the investor renewal window', () => {
+    // (a) Never an investor: the ordinary card expiry does not make the answer "yes".
+    expect(
+      gv(
+        'GV-03',
+        { ...substitute, renewalRightLost: false },
+        { currentCardExpiresOn: '2026-01-01' },
+      ).status,
+    ).toBe('NOT_MET');
+    // (b) Investor card past its window, another card still valid: not sent to renewal.
+    const r = gv(
+      'GV-03',
+      { ...substitute, renewalRightLost: true },
+      {
+        currentCardExpiresOn: '2027-06-01',
+        permits: [
+          { kind: 'investor', from: '2020-01-01', to: '2025-01-01' },
+          { kind: 'regular', from: '2025-02-01', to: '2027-06-01' },
+        ],
+      },
+    );
+    expect(r.status).toBe('MET');
+    expect(r.explanation).not.toContain('renew it instead');
+  });
+  test('the investor card is chosen on the filing date', () => {
+    expect(
+      gv(
+        'GV-03',
+        {
+          ...substitute,
+          renewalRightLost: true,
+          overseasFilingDate: '2026-05-01',
+        },
+        {
+          permits: [
+            { kind: 'investor', from: '2017-07-01', to: '2022-07-01' },
+            { kind: 'investor', from: '2026-06-01', to: '2031-06-01' },
+          ],
+        },
+      ).status,
+    ).toBe('MET');
+  });
+  // Investor record × renewal-right answer × notary evidence × filing date.
+  const records = {
+    none: undefined,
+    'in window': [{ kind: 'investor', from: '2021-04-15', to: '2026-04-15' }],
+    'past window': [{ kind: 'investor', from: '2020-01-01', to: '2025-01-01' }],
+  } as const;
+  const answers = { yes: true, no: false, unanswered: undefined } as const;
+  const notary = {
+    certificate: { notarialEvidence: true },
+    substitute: {
+      notarialEvidence: false,
+      notaryUnavailableSubstituteReady: true,
+    },
+    none: {
+      notarialEvidence: false,
+      notaryUnavailableSubstituteReady: false,
+    },
+  } as const;
+  const filings = {
+    'before the circular': '2026-04-20',
+    'after the circular': '2026-05-01',
+  } as const;
+  // Lost renewal right: from the record where one exists, otherwise the answer.
+  const lost = (r: keyof typeof records, a: keyof typeof answers) =>
+    r === 'in window' ? false : r === 'past window' ? true : answers[a];
+  const expected = (
+    r: keyof typeof records,
+    a: keyof typeof answers,
+    n: keyof typeof notary,
+    f: keyof typeof filings,
+  ): [string, boolean] => {
+    if (n === 'certificate') return ['MET', false];
+    if (n === 'none') return ['NOT_MET', false];
+    const l = lost(r, a);
+    if (l === false) return ['NOT_MET', false];
+    if (l === undefined) return ['UNKNOWN', false];
+    return f === 'before the circular' ? ['UNKNOWN', true] : ['MET', false];
+  };
+  const cases = (Object.keys(records) as (keyof typeof records)[]).flatMap(
+    (r) =>
+      (Object.keys(answers) as (keyof typeof answers)[]).flatMap((a) =>
+        (Object.keys(notary) as (keyof typeof notary)[]).flatMap((n) =>
+          (Object.keys(filings) as (keyof typeof filings)[]).map(
+            (f) => [r, a, n, f, ...expected(r, a, n, f)] as const,
+          ),
+        ),
+      ),
+  );
+  test('the table has every combination', () => expect(cases).toHaveLength(54));
+  test.each(cases)(
+    'investor record %s, renewal right lost %s, notary %s, filed %s → GV-03 %s (PD-446 %s)',
+    (r, a, n, f, status, pd) => {
+      const result = gv(
+        'GV-03',
+        {
+          ...base,
+          ...notary[n],
+          renewalRightLost: answers[a],
+          overseasFilingDate: filings[f],
+        },
+        records[r] ? { permits: [...records[r]] } : {},
+      );
+      expect(result.status).toBe(status);
+      expect((result.pendingDetails ?? []).includes('PD-446')).toBe(pd);
+    },
+  );
 });
 
 describe('Ο.3 and Μ.3 Greek citizen family', () => {

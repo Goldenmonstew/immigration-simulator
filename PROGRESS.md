@@ -1484,3 +1484,4 @@
 | 1636 | 任务 140 报告追加审核修正（review140-3）一节（含边界表），初版实现描述标注已被替代 | `docs/tasks/reports/140-de-reform.md` |
 | 1637 | 任务 140 审核建议（review140-4）：离境当天输出 UNKNOWN 时，完整结果的 DE-C28 带出"离境之前递交"的条件日期与中断后的预测日期 | `packages/engine/src/germany-full.ts`、`packages/engine/test/germany-full.test.ts` |
 | 1638 | 任务 140 报告收尾（review140-4）：初版描述标注已被替代，追加第四轮一节 | `docs/tasks/reports/140-de-reform.md` |
+| 1695 | 任务 143 审核修正（review143-4）：递件日晚于模拟日时 GV-10 判不满足并说明日期矛盾（GV-04 随之不享豁免），同日完成同日递件仍可通过；GV-03 的续期窗口只用许可记录里的投资者卡，并按递件日选卡，通用的当前卡到期日不再用于这项判断；表驱动测试覆盖投资者卡记录 × 失去续期资格答项 × 公证人证明 × 递件日（54 格） | `packages/engine/src/greece-property-family.ts`、`packages/engine/test/greece-property-family.test.ts` |

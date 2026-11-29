@@ -971,6 +971,8 @@ function earlierTerms(
     ),
   );
   return all(
+    // A filing dated after the simulation date has not happened yet.
+    filed <= sim,
     beforeOrOn(done, filed),
     beforeOrOn(done, sim),
     a.title === undefined ? undefined : a.title !== 'ineligible',
@@ -1173,6 +1175,7 @@ function goldenChecks(req: GrFullRequest, c: GrContext): CountryCheck[] {
         a.originalConditionsStillMet,
         earlierFiling
           ? all(
+              filingDate <= sim,
               beforeOrOn(a.closingDate, filingDate),
               beforeOrOn(a.closingDate, sim),
             )
@@ -1296,8 +1299,10 @@ function goldenChecks(req: GrFullRequest, c: GrContext): CountryCheck[] {
     // Circular 1/2026, Clarification 6: only a holder whose card lapsed may file the
     // purchase contract and settlement deed instead; nothing shows this before the circular.
     // Where the engine knows the investor card's expiry, the late-renewal window decides.
-    const investorExpiry =
-      req.currentCardExpiresOn ?? recordedCardExpiry(req, 'investor');
+    // Only a recorded investor card, chosen on the filing date, sets the window.
+    const investorExpiry = earlierFiling
+      ? recordedCardExpiry({ ...req, simulationDate: filingDate }, 'investor')
+      : undefined;
     const window =
       earlierFiling && investorExpiry
         ? ordinaryRenewalWindow(
@@ -1567,16 +1572,22 @@ function goldenChecks(req: GrFullRequest, c: GrContext): CountryCheck[] {
             ]
           : []),
       ],
-      historical
-        ? '按模拟日有效的原始投资条件核验，请确认当时适用的金额、区域与产权。'
-        : earlier
-          ? `递件前已签最终合同并付清、且在门槛提高前完成的投资，可按完成时的门槛首次申请，旧卡失效未续的也可；产权须属第 100(1) 条的合格类型。截至 ${t.allAreasBy}（含当日）完成的，全国 €${t.allAreasEur}。此后截至 ${t.completeBy}（含当日）完成的，原高价区单处 €${v.legacyHigh}、其他地区 €${v.legacyOther}；原高价区截至 ${t.highDepositBy}（含当日）付 ${t.highDepositPercent}% 订金并签署预合同、截至 ${t.highDepositCompleteBy}（含当日）完成的，仍为 €${t.highDepositEur}。`
-          : '旧卡按原批条件续期。过渡购房须按法定日期锁定并完成交易；换房另有截止日。',
-      historical
-        ? 'Confirm that the investment meets the value, zone and title rules in force on the simulation date.'
-        : earlier
-          ? `An investment with a final contract and full payment before both the filing and a threshold rise may support a first filing at the threshold in force on completion, also after a lapsed card. The title must qualify under article 100(1). Completion on or before ${t.allAreasBy}: €${t.allAreasEur} anywhere. Completion from then up to and including ${t.completeBy}: €${v.legacyHigh} for one property in the former high-value zones, €${v.legacyOther} elsewhere. In those zones a ${t.highDepositPercent}% deposit and a signed preliminary contract on or before ${t.highDepositBy}, with completion on or before ${t.highDepositCompleteBy}, keep €${t.highDepositEur}.`
-          : 'Legacy cards renew under their original terms. Transitional purchases need a timely deposit and closing, with a separate replacement deadline.',
+      (earlierFiling && filingDate > sim
+        ? `递件日 ${filingDate} 晚于模拟日 ${sim}，这次递件在模拟日尚未发生，日期矛盾。`
+        : '') +
+        (historical
+          ? '按模拟日有效的原始投资条件核验，请确认当时适用的金额、区域与产权。'
+          : earlier
+            ? `递件前已签最终合同并付清、且在门槛提高前完成的投资，可按完成时的门槛首次申请，旧卡失效未续的也可；产权须属第 100(1) 条的合格类型。截至 ${t.allAreasBy}（含当日）完成的，全国 €${t.allAreasEur}。此后截至 ${t.completeBy}（含当日）完成的，原高价区单处 €${v.legacyHigh}、其他地区 €${v.legacyOther}；原高价区截至 ${t.highDepositBy}（含当日）付 ${t.highDepositPercent}% 订金并签署预合同、截至 ${t.highDepositCompleteBy}（含当日）完成的，仍为 €${t.highDepositEur}。`
+            : '旧卡按原批条件续期。过渡购房须按法定日期锁定并完成交易；换房另有截止日。'),
+      (earlierFiling && filingDate > sim
+        ? `The filing date ${filingDate} is after the simulation date ${sim}, so that filing has not happened yet. `
+        : '') +
+        (historical
+          ? 'Confirm that the investment meets the value, zone and title rules in force on the simulation date.'
+          : earlier
+            ? `An investment with a final contract and full payment before both the filing and a threshold rise may support a first filing at the threshold in force on completion, also after a lapsed card. The title must qualify under article 100(1). Completion on or before ${t.allAreasBy}: €${t.allAreasEur} anywhere. Completion from then up to and including ${t.completeBy}: €${v.legacyHigh} for one property in the former high-value zones, €${v.legacyOther} elsewhere. In those zones a ${t.highDepositPercent}% deposit and a signed preliminary contract on or before ${t.highDepositBy}, with completion on or before ${t.highDepositCompleteBy}, keep €${t.highDepositEur}.`
+            : 'Legacy cards renew under their original terms. Transitional purchases need a timely deposit and closing, with a separate replacement deadline.'),
       [
         ...(historical || legacy ? ['PD-308'] : []),
         ...(earlier &&
