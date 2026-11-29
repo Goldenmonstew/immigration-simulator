@@ -362,7 +362,12 @@ function citizenResult(
   );
 }
 describe('citizenship by conferral', () => {
-  test.each([undefined, false, true])(
+  test.each([
+    undefined,
+    'none',
+    'born-in-australia',
+    'former-citizen',
+  ] as const)(
     's22(2): born in Australia or a former citizen (%s) needs only the final permanent residence year',
     (exempt) => {
       const request: AuFullRequest = {
@@ -384,7 +389,7 @@ describe('citizenship by conferral', () => {
       };
       const result = evaluateAustraliaFull(request).columns[0].pathways[0];
       const status = (id: string) => get(result.checks, id).status;
-      if (exempt) {
+      if (exempt === 'born-in-australia' || exempt === 'former-citizen') {
         for (const id of ['arrival', 'absences', 'lawful']) {
           const check = get(result.checks, `AU-CIT-time-${id}`);
           expect(check.status).toBe('MET');
@@ -423,7 +428,7 @@ describe('citizenship by conferral', () => {
         citizenship: {
           ...citizen,
           confinementEnded: '2024-01-01',
-          bornInAustraliaOrFormerCitizen: true,
+          bornInAustraliaOrFormerCitizen: 'born-in-australia',
         },
       };
       const result = evaluateAustraliaFull(request).columns[0].pathways[0];
@@ -441,7 +446,7 @@ describe('citizenship by conferral', () => {
       simulationDate: '2026-11-23',
       pathway: 'AU-CITIZENSHIP',
       locale: 'en',
-      citizenship: { bornInAustraliaOrFormerCitizen: true },
+      citizenship: { bornInAustraliaOrFormerCitizen: 'born-in-australia' },
     }).columns[0].pathways[0];
     for (const id of ['arrival', 'absences', 'lawful']) {
       const check = get(result.checks, `AU-CIT-time-${id}`);
@@ -450,6 +455,28 @@ describe('citizenship by conferral', () => {
     }
     expect(get(result.checks, 'AU-CIT-time-permanent').status).toBe('UNKNOWN');
   });
+  test.each([
+    ['2026-04-01', 'NOT_MET'],
+    [undefined, 'UNKNOWN'],
+  ] as const)(
+    'a former citizen with first arrival %s cannot have the final permanent residence year assumed (review144-2)',
+    (firstArrival, expected) => {
+      const result = evaluateAustraliaFull({
+        ...base,
+        pathway: 'AU-CITIZENSHIP',
+        firstArrival,
+        visas: [{ subclass: '189', from: '2025-06-01' }],
+        trips: [],
+        citizenship: {
+          ...citizen,
+          bornInAustraliaOrFormerCitizen: 'former-citizen',
+        },
+      }).columns[0].pathways[0];
+      expect(get(result.checks, 'AU-CIT-time-permanent').status).toBe(expected);
+      expect(get(result.checks, 'AU-CIT-time-arrival').status).toBe('MET');
+      expect(result.status).toBe(expected === 'UNKNOWN' ? 'UNKNOWN' : 'FUTURE');
+    },
+  );
   test('s22(2) still requires 12 months as a permanent resident with at most 90 days away', () => {
     const request: AuFullRequest = {
       ...base,
@@ -457,7 +484,10 @@ describe('citizenship by conferral', () => {
       firstArrival: '2026-03-01',
       visas: [{ subclass: '189', from: '2026-03-01' }],
       trips: [{ departed: '2026-06-01', returned: '2026-09-15' }],
-      citizenship: { ...citizen, bornInAustraliaOrFormerCitizen: true },
+      citizenship: {
+        ...citizen,
+        bornInAustraliaOrFormerCitizen: 'born-in-australia',
+      },
     };
     const result = evaluateAustraliaFull(request).columns[0].pathways[0];
     expect(get(result.checks, 'AU-CIT-time-permanent').status).toBe('NOT_MET');

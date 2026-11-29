@@ -339,16 +339,20 @@ test('the s22(2) answer defaults to no, so older drafts and shares keep their ci
   const old = decodeDraft(au, encodeDraft(au, draft))!;
   expect(old.citizenship?.bornInAustraliaOrFormerCitizen).toBeUndefined();
   expect(status(old, 'AU-CITIZENSHIP', 'AU-CIT-time-arrival')).toBe('NOT_MET');
-  const html = form({ ...draft, step: 6 });
+  const html = form({ ...draft, step: 0 });
   expect(html).toContain(t('au.field.bornInAustraliaOrFormerCitizen'));
   const answered = editField(
-    { ...draft, step: 6 },
+    { ...draft, step: 0 },
     'au-citizenship-bornInAustraliaOrFormerCitizen',
-    'yes',
+    'born-in-australia',
   );
-  expect(answered.citizenship?.bornInAustraliaOrFormerCitizen).toBe(true);
+  expect(answered.citizenship?.bornInAustraliaOrFormerCitizen).toBe(
+    'born-in-australia',
+  );
   const shared = decodeDraft(au, encodeDraft(au, answered))!;
-  expect(shared.citizenship?.bornInAustraliaOrFormerCitizen).toBe(true);
+  expect(shared.citizenship?.bornInAustraliaOrFormerCitizen).toBe(
+    'born-in-australia',
+  );
   expect(status(shared, 'AU-CITIZENSHIP', 'AU-CIT-time-arrival')).toBe('MET');
   expect(status(shared, 'AU-CITIZENSHIP', 'AU-CIT-time-permanent')).toBe('MET');
 });
@@ -378,21 +382,23 @@ test.each([
       firstArrival: '2025-06-01',
       visas: [{ subclass: '189', from: '2025-06-01' }],
       trips: [],
-      citizenship: { bornInAustraliaOrFormerCitizen: true },
+      citizenship: { bornInAustraliaOrFormerCitizen: 'born-in-australia' },
     };
     expect(
-      form({ ...draft, step: 6 }).includes(
+      form({ ...draft, step: 0 }).includes(
         'au-citizenship-bornInAustraliaOrFormerCitizen',
       ),
     ).toBe(shown);
     const shared = decodeDraft(au, encodeDraft(au, draft))!;
     expect(shared.citizenship?.bornInAustraliaOrFormerCitizen).toBe(
-      shown ? true : undefined,
+      shown ? 'born-in-australia' : undefined,
     );
     expect(
       activeAustraliaAnswers(draft).citizenship?.bornInAustraliaOrFormerCitizen,
-    ).toBe(shown ? true : undefined);
-    expect(draft.citizenship?.bornInAustraliaOrFormerCitizen).toBe(true);
+    ).toBe(shown ? 'born-in-australia' : undefined);
+    expect(draft.citizenship?.bornInAustraliaOrFormerCitizen).toBe(
+      'born-in-australia',
+    );
   },
 );
 
@@ -412,12 +418,93 @@ test('with the s22(2) answer a first arrival date is optional and trips need non
   );
   const exempt = {
     ...draft,
-    citizenship: { bornInAustraliaOrFormerCitizen: true },
-  };
+    citizenship: { bornInAustraliaOrFormerCitizen: 'born-in-australia' },
+  } satisfies AustraliaDraft;
   expect(au.validateStep(exempt)).toEqual({});
+  // review144-2: a former citizen born abroad still gives a first arrival.
+  expect(
+    au.validateStep({
+      ...draft,
+      citizenship: { bornInAustraliaOrFormerCitizen: 'former-citizen' },
+    })['au-trips-0-departed'],
+  ).toBe('au.error.beforeArrival');
   expect(form(exempt)).toContain(t('au.form.firstArrivalHint'));
   const shared = decodeDraft(au, encodeDraft(au, exempt))!;
   expect(shared.firstArrival).toBeUndefined();
   expect(status(shared, 'AU-CITIZENSHIP', 'AU-CIT-time-arrival')).toBe('MET');
   expect(status(shared, 'AU-CITIZENSHIP', 'AU-CIT-time-permanent')).toBe('MET');
 });
+
+test('from a blank draft, someone born in Australia with a past trip and no first arrival reaches a citizenship result (review144-2)', () => {
+  let draft: AustraliaDraft = {
+    ...au.createDraft(),
+    simulationDate: '2026-11-23',
+  };
+  draft = editField(draft, 'au-pathway', 'AU-CITIZENSHIP');
+  draft = editField(draft, 'au-dateOfBirth', '1990-01-01');
+  draft = {
+    ...draft,
+    visas: [{ subclass: '189', from: '2025-06-01' }],
+    trips: [{ departed: '2026-03-01', returned: '2026-03-20' }],
+  };
+  expect(draft.firstArrival).toBeUndefined();
+  expect(au.validateStep(draft)['au-trips-0-departed']).toBe(
+    'au.error.beforeArrival',
+  );
+  // The s22(2) question sits next to the first arrival date on this step.
+  const html = form(draft);
+  expect(html.indexOf('au-firstArrival')).toBeLessThan(
+    html.indexOf('au-citizenship-bornInAustraliaOrFormerCitizen'),
+  );
+  expect(
+    html.indexOf('au-citizenship-bornInAustraliaOrFormerCitizen'),
+  ).toBeLessThan(html.indexOf('au-locationAtApplication'));
+  draft = editField(
+    draft,
+    'au-citizenship-bornInAustraliaOrFormerCitizen',
+    'born-in-australia',
+  );
+  expect(au.validateStep(draft)).toEqual({});
+  for (const { step } of australiaSteps(draft))
+    expect(au.validateStep({ ...draft, step })).toEqual({});
+  const shared = decodeDraft(
+    au,
+    encodeDraft(au, { ...draft, completed: true }),
+  )!;
+  expect(shared.citizenship?.bornInAustraliaOrFormerCitizen).toBe(
+    'born-in-australia',
+  );
+  const path = au
+    .run(shared, 'zh-CN')
+    .columns[0].pathways.find((p) => p.id === 'AU-CITIZENSHIP')!;
+  expect(path.status).toBeDefined();
+  for (const id of [
+    'arrival',
+    'absences',
+    'lawful',
+    'permanent',
+    'recent-absences',
+  ])
+    expect(status(shared, 'AU-CITIZENSHIP', `AU-CIT-time-${id}`)).toBe('MET');
+});
+
+test.each(['zh-CN', 'en'] as const)(
+  'the 8503 hint cites reg 2.05 and places (4) and (4AA) under their own circumstances in %s (review144-2)',
+  (locale) => {
+    const hint = t('au.form.noFurtherStayHint', locale);
+    expect(hint).toContain('reg 2.05');
+    expect(hint).toContain(
+      locale === 'en'
+        ? 'compelling and compassionate circumstances that arose after the visa was granted, beyond your control, and that changed your circumstances significantly (reg 2.05(4))'
+        : '获签后发生、本人无法控制并使情况发生重大变化的 compelling and compassionate circumstances（reg 2.05(4)）',
+    );
+    expect(hint).toContain(
+      locale === 'en'
+        ? 'a genuine intention to apply for a General Skilled Migration visa (including subclasses 189, 190, 485 and 491) or a subclass 186, 187, 188, 191, 482 or 494 visa (reg 2.05(4AA))'
+        : '确有意申请 General Skilled Migration 签证（含 189、190、485、491 类）或 186、187、188、191、482、494 类签证的（reg 2.05(4AA)）',
+    );
+    expect(hint).not.toMatch(
+      /waiver \(reg 2\.05\(4\)\) before|部长豁免（reg 2\.05\(4\)）/,
+    );
+  },
+);

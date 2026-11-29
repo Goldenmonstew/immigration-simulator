@@ -50,9 +50,11 @@ export const auFormZh = {
   'au.form.simulationDateHint':
     '按这一天评估并作为拟递交日（配偶签若填写了原合并递交日则按原递交日核对首阶段）。',
   'au.form.noFurtherStayHint':
-    '{visitorFrom} 起申请的访客签证（{visitorSubclasses} 类）一律附 8503。自最近一次入境以来持有过附 8503 签证的人（包括入境后在境内获批的），在境内申请保护签证以外的实质签证（substantive visa，如 820 配偶签证）前须先获部长豁免（reg 2.05(4)）；过桥签证不属于实质签证。',
+    '{visitorFrom} 起申请的访客签证（{visitorSubclasses} 类）一律附 8503。自最近一次入境以来持有过附 8503 签证的人（包括入境后在境内获批的），在境内申请保护签证以外的实质签证（substantive visa）前须先获部长豁免（reg 2.05）。豁免的情形有两种：获签后发生、本人无法控制并使情况发生重大变化的 compelling and compassionate circumstances（reg 2.05(4)），适用于任何签证，包括 820 配偶签证；确有意申请 General Skilled Migration 签证（含 189、190、485、491 类）或 186、187、188、191、482、494 类签证的（reg 2.05(4AA)）。过桥签证不属于实质签证。',
   'au.form.firstArrivalHint':
-    '在澳大利亚出生、没有首次入境记录的，可留空，并在入籍一步回答“在澳大利亚出生”。',
+    '在澳大利亚出生、没有首次入境记录的，可留空，并在下一问选择“在澳大利亚出生”。境外出生者（包括曾是澳大利亚公民的）请填写首次入境日。',
+  'au.form.bornInAustraliaOrFormerCitizenHint':
+    '只须满足最后 12 个月以永久居民身份在澳。曾是公民但在境外出生的，请填写首次入境日，否则最后 12 个月无法判断。',
   'au.form.visasHint':
     '按时间顺序填写每一份澳洲签证（含过桥签；不填 ETA、特殊目的签或船员签）。新的实质签证生效即终止前一份签证；仍有效或已被新签终止的签证到期日可留空。',
   'au.form.tripsHint': '每次离开澳大利亚填一行，计划中的出行也可填入。',
@@ -316,7 +318,7 @@ export const auFormZh = {
   'au.field.understandsApplication':
     '60 岁以上或感官障碍免考申请人是否理解入籍申请的性质',
   'au.field.bornInAustraliaOrFormerCitizen':
-    '在澳大利亚出生，或递交前曾是澳大利亚公民（s22(2)：只须满足最后 12 个月永居条件）',
+    '入籍居住要求的部分豁免（s22(2)）：在澳大利亚出生，或递交前曾是澳大利亚公民',
   'au.field.scv': '新西兰公民特殊类别签证（SCV 444）直接入籍通道记录',
   'au.field.firstGrant': '首次获发合资格 SCV 的日期',
   'au.field.continuousEligible':
@@ -524,6 +526,7 @@ export const auFormZh = {
   'au.option.current-pr': '现持有效澳大利亚永久居民身份',
   'au.option.former-pr': '前永久居民（最近一份永居签证未被撤销）',
   'au.option.former-citizen': '曾为澳大利亚公民（已丧失或放弃澳籍）',
+  'au.option.born-in-australia': '在澳大利亚出生',
   'au.option.cancelled-pr': '最近一份永居签证已被撤销',
   'au.option.never': '从未持有澳大利亚永居或公民身份',
   'au.option.qualifying-155': '家庭成员已持有效 155 或具备独立 155 资格',
@@ -622,9 +625,11 @@ export const auFormEn: Record<keyof typeof auFormZh, string> = {
   'au.form.simulationDateHint':
     'Assess as of this date and use it as the proposed lodgement date (unless an earlier combined partner lodgement date is entered).',
   'au.form.noFurtherStayHint':
-    'Visitor visas (subclasses {visitorSubclasses}) applied for on or after {visitorFrom} always carry condition 8503. Anyone who has held a visa subject to 8503 since last entering Australia, including one granted in Australia, needs a ministerial waiver (reg 2.05(4)) before applying in Australia for any substantive visa other than a protection visa (such as a subclass 820 partner visa); bridging visas are not substantive visas.',
+    'Visitor visas (subclasses {visitorSubclasses}) applied for on or after {visitorFrom} always carry condition 8503. Anyone who has held a visa subject to 8503 since last entering Australia, including one granted in Australia, needs a ministerial waiver (reg 2.05) before applying in Australia for any substantive visa other than a protection visa. A waiver can rest on compelling and compassionate circumstances that arose after the visa was granted, beyond your control, and that changed your circumstances significantly (reg 2.05(4)), for any visa including a subclass 820 partner visa; or on a genuine intention to apply for a General Skilled Migration visa (including subclasses 189, 190, 485 and 491) or a subclass 186, 187, 188, 191, 482 or 494 visa (reg 2.05(4AA)). Bridging visas are not substantive visas.',
   'au.form.firstArrivalHint':
-    'If you were born in Australia and have no first arrival, leave this blank and answer the born-in-Australia question in the citizenship step.',
+    'If you were born in Australia and have no first arrival, leave this blank and choose “Born in Australia” in the next question. If you were born abroad, including as a former Australian citizen, enter your first arrival date.',
+  'au.form.bornInAustraliaOrFormerCitizenHint':
+    'Only the final 12 months as a permanent resident in Australia then apply. A former citizen born abroad should enter the first arrival date, or the final 12 months cannot be assessed.',
   'au.form.visasHint':
     'Enter each Australian visa in date order, including bridging visas (exclude ETAs, special purpose visas and maritime crew visas). A new substantive visa ends an earlier one; leave the end date blank if the visa is still in effect or was ended by a later grant.',
   'au.form.tripsHint':
@@ -947,7 +952,7 @@ export const auFormEn: Record<keyof typeof auFormZh, string> = {
   'au.field.understandsApplication':
     'Applicant aged 60+ or with sensory impairment understands the nature of the application',
   'au.field.bornInAustraliaOrFormerCitizen':
-    'Born in Australia, or an Australian citizen at any time before applying (s22(2): only the final 12 months as a permanent resident apply)',
+    'Partial exemption from the citizenship residence requirement (s22(2)): born in Australia, or an Australian citizen before applying',
   'au.field.scv':
     'New Zealand Special Category Visa (SCV 444) direct citizenship pathway record',
   'au.field.firstGrant': 'Date of first qualifying SCV grant',
@@ -1202,6 +1207,7 @@ export const auFormEn: Record<keyof typeof auFormZh, string> = {
   'au.option.former-pr':
     'Former permanent resident whose last permanent visa was not cancelled',
   'au.option.former-citizen': 'Former Australian citizen',
+  'au.option.born-in-australia': 'Born in Australia',
   'au.option.cancelled-pr': 'Last permanent visa was cancelled',
   'au.option.never': 'Never held Australian PR or citizenship',
   'au.option.qualifying-155':

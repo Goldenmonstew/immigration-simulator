@@ -87,8 +87,9 @@ export interface AuFamilyAnswers {
       | 'sensory-claimed'
       | 'sensory-confirmed';
     understandsApplication?: boolean;
-    /** Born in Australia or an Australian citizen before applying (s22(2)); absent = no. */
-    bornInAustraliaOrFormerCitizen?: boolean;
+    /** The s22(2) ground, if any: born in Australia or an Australian citizen before applying; absent = none. */
+    bornInAustraliaOrFormerCitizen?:
+      'born-in-australia' | 'former-citizen' | 'none';
     /** Continuous qualifying SCV status from first grant, including any periods abroad. */
     scv?: { firstGrant: IsoDate; continuousEligible?: boolean };
     permanentAtApplication?: boolean;
@@ -181,19 +182,30 @@ export function partnerWaitDate(r: AuFullRequest): IsoDate | undefined {
   return afterYears(start, v.partnerWaitYears.value);
 }
 
+/** The s22(2) ground answered for citizenship, if any. */
+export function partialExemptionGround(r: AuFullRequest) {
+  const ground = r.citizenship?.bornInAustraliaOrFormerCitizen;
+  return ground === 'born-in-australia' || ground === 'former-citizen'
+    ? ground
+    : undefined;
+}
+
 export function citizenshipTimeRequest(
   r: AuFullRequest,
   original: AuRequest,
 ): AuRequest {
   // Someone born in Australia may have no arrival date: the earliest visa
   // then marks the start of the record (s22(2) leaves only s22(1)(c)).
-  const base = r.citizenship?.bornInAustraliaOrFormerCitizen
+  const ground = partialExemptionGround(r);
+  const base = ground
     ? {
         ...original,
         citizenshipPartialExemption: true,
         firstArrival:
           original.firstArrival ??
-          original.visas.map((visa) => visa.from).sort()[0],
+          (ground === 'born-in-australia'
+            ? original.visas.map((visa) => visa.from).sort()[0]
+            : undefined),
       }
     : original;
   const scv = r.citizenship?.scv;
@@ -737,7 +749,11 @@ function citizenshipChecks(
         ? undefined
         : residence?.atApplication);
   // s22(2) disapplies s22(1)(a) and (b), and with them (1C) (SRC-068 p16 §6.1).
-  const partialExemption = c.bornInAustraliaOrFormerCitizen === true;
+  const ground = partialExemptionGround(r);
+  const partialExemption = ground !== undefined;
+  // A former citizen born abroad without an arrival date: the record cannot
+  // show when a permanent visa granted abroad was first used to enter.
+  const unknownFinalYear = ground === 'former-citizen' && !r.firstArrival;
   const timeChecks = timeTitles.map(([key, zh, en, locator], index) => {
     if (partialExemption && key !== 'permanent' && key !== 'recent-absences') {
       const exempt = q(
@@ -756,6 +772,17 @@ function citizenshipChecks(
       );
       return exempt;
     }
+    if (unknownFinalYear)
+      return q(
+        `AU-CIT-time-${key}`,
+        undefined,
+        zh,
+        en,
+        '曾是澳大利亚公民而未填首次入境日：无法确认在境外获发的永久签证何时持签入境，请填写首次入境日。',
+        'You were an Australian citizen but gave no first arrival date, so the record cannot show when a permanent visa granted abroad was first used to enter. Enter your first arrival date.',
+        'SRC-061',
+        locator,
+      );
     const old = pilot?.checks[index + 1];
     const historicalMet =
       key === 'permanent' ? residence?.previousYear : old?.met;

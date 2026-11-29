@@ -9,7 +9,7 @@ import {
 } from '../../../lib/australia-draft';
 import {
   assessesCitizenship,
-  citizenshipExemptionField,
+  citizenshipExemptionFields,
   citizenshipFields,
   employerCommonFields,
   englishFields,
@@ -29,6 +29,10 @@ import form from '../../simulate/form.module.css';
 import site from '../../site.module.css';
 import styles from '../../japan/simulate/questionnaire.module.css';
 import { EvidenceFields, updateAnswer } from './evidence-fields';
+
+// The s22(2) question follows the first arrival date it can replace.
+const firstArrivalEnd =
+  step0Fields.findIndex((field) => field.name === 'firstArrival') + 1;
 
 interface StepProps {
   draft: AustraliaDraft;
@@ -51,6 +55,11 @@ function AustraliaStep({ draft, errors, update }: StepProps) {
     } as Partial<AustraliaDraft>);
   };
 
+  const changeStep0 = (key: string, value: unknown) =>
+    update({
+      [key]: value ?? (key === 'simulationDate' ? '' : undefined),
+    } as Partial<AustraliaDraft>);
+
   const nominations = draft.employer?.nominations;
   const setNominations = (
     next: NonNullable<AustraliaDraft['employer']>['nominations'],
@@ -69,15 +78,27 @@ function AustraliaStep({ draft, errors, update }: StepProps) {
       {draft.step === 0 && (
         <section className={styles.section}>
           <EvidenceFields
-            fields={step0Fields}
+            fields={step0Fields.slice(0, firstArrivalEnd)}
             values={draft}
             prefix="au"
             errors={errors}
-            change={(key, value) =>
-              update({
-                [key]: value ?? (key === 'simulationDate' ? '' : undefined),
-              } as Partial<AustraliaDraft>)
-            }
+            change={changeStep0}
+          />
+          {assessesCitizenship(draft.pathway) && (
+            <EvidenceFields
+              fields={citizenshipExemptionFields}
+              values={draft.citizenship ?? {}}
+              prefix="au-citizenship"
+              errors={errors}
+              change={(key, value) => updateGroup('citizenship', key, value)}
+            />
+          )}
+          <EvidenceFields
+            fields={step0Fields.slice(firstArrivalEnd)}
+            values={draft}
+            prefix="au"
+            errors={errors}
+            change={changeStep0}
           />
           {/* A comparison assumption stays visible and can be withdrawn. */}
           {draft.noTrips !== undefined && (
@@ -276,13 +297,7 @@ function AustraliaStep({ draft, errors, update }: StepProps) {
           <section className={styles.section}>
             <h2>{t('au.section.citizenship')}</h2>
             <EvidenceFields
-              fields={
-                assessesCitizenship(draft.pathway)
-                  ? citizenshipFields
-                  : citizenshipFields.filter(
-                      (field) => field.name !== citizenshipExemptionField,
-                    )
-              }
+              fields={citizenshipFields}
               values={draft.citizenship ?? {}}
               prefix="au-citizenship"
               errors={errors}

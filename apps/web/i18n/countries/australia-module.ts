@@ -12,7 +12,7 @@ export const auModuleZh = {
     '符合条件的新西兰特殊类别签证（SCV）持有人在计算入籍一般居住要求时可按专门规则视为永久居民。',
   'au.policy.visitorChange': '访客签证一律附 8503（不得再留）',
   'au.policy.visitorSummary':
-    '{visitorFrom} 起申请的 {visitorSubclasses} 类签证（600 含全部类别）一律附 8503 条件。自最近一次入境以来持有过附 8503 签证的人（包括入境后在境内获批的），在境内申请保护签证以外的实质签证（含 820 配偶签证）前须先获部长豁免；过桥签证不属于实质签证。此前申请的签证不受影响。',
+    '{visitorFrom} 起申请的 {visitorSubclasses} 类签证（600 含全部类别）一律附 8503 条件。自最近一次入境以来持有过附 8503 签证的人（包括入境后在境内获批的），在境内申请保护签证以外的实质签证（含 820 配偶签证）前须先获部长豁免（reg 2.05）；过桥签证不属于实质签证。此前申请的签证不受影响。',
   'au.policy.englishChange': '新版英语考试与成绩文书生效',
   'au.policy.englishSummary':
     '按考试举行日期适用 LIN 25/014（Functional English）与 LIN 25/016（Competent / Proficient / Superior English）的考试种类和分数标准。',
@@ -84,7 +84,7 @@ export const auModuleEn: Record<keyof typeof auModuleZh, string> = {
   'au.policy.visitorChange':
     'Condition 8503 on every visitor visa (no further stay)',
   'au.policy.visitorSummary':
-    'Subclass {visitorSubclasses} visas applied for on or after {visitorFrom} (every subclass 600 stream included) always carry condition 8503. Anyone who has held a visa subject to 8503 since last entering Australia, including one granted in Australia, needs a ministerial waiver before applying in Australia for any substantive visa other than a protection visa (including a subclass 820 partner visa); bridging visas are not substantive visas. Visas applied for earlier are not affected.',
+    'Subclass {visitorSubclasses} visas applied for on or after {visitorFrom} (every subclass 600 stream included) always carry condition 8503. Anyone who has held a visa subject to 8503 since last entering Australia, including one granted in Australia, needs a ministerial waiver (reg 2.05) before applying in Australia for any substantive visa other than a protection visa (including a subclass 820 partner visa); bridging visas are not substantive visas. Visas applied for earlier are not affected.',
   'au.policy.englishChange':
     'Updated English language test instruments take effect',
   'au.policy.englishSummary':

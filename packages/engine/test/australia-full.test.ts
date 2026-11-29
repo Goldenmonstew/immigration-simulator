@@ -594,6 +594,10 @@ test('onshore lodgement notes that visitor visas applied for from 2026-11-28 alw
     'bridging visas are not substantive visas',
   );
   expect(onshore.explanation).not.toContain('after entering on one');
+  // review144-2: the waiver grounds are in reg 2.05, (4) and (4AA).
+  expect(onshore.explanation).toContain(
+    'needs a waiver under reg 2.05 (compelling and compassionate circumstances under (4), or for some skilled visas a genuine intention to apply under (4AA))',
+  );
   const zh = get('AU-186-DE', 'AU-lodgement-location', {
     ...directEntry,
     locale: 'zh-CN',

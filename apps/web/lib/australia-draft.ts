@@ -8,6 +8,7 @@ import type { CountryDraft, DraftReadMode } from './country-module';
 import {
   assessesCitizenship,
   citizenshipExemptionField,
+  citizenshipExemptionFields,
   citizenshipFields,
   employerCommonFields,
   englishFields,
@@ -239,10 +240,18 @@ export function checkAustraliaStep(
   const bornInAustralia =
     assessesCitizenship(draft.pathway) &&
     isRecord(draft.citizenship) &&
-    draft.citizenship[citizenshipExemptionField] === true;
+    draft.citizenship[citizenshipExemptionField] === 'born-in-australia';
   switch (step) {
     case 0:
       checkFields(step0Fields, draft, 'au', submitting, errors);
+      if (isRecord(draft.citizenship) && assessesCitizenship(draft.pathway))
+        checkFields(
+          citizenshipExemptionFields,
+          draft.citizenship,
+          'au-citizenship',
+          submitting,
+          errors,
+        );
       order('au-dateOfBirth', draft.dateOfBirth, draft.simulationDate);
       order(
         'au-firstArrival',

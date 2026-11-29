@@ -463,7 +463,6 @@ export const citizenshipFields: AustraliaField[] = [
     'sensory-confirmed',
   ]),
   bool('understandsApplication'),
-  bool('bornInAustraliaOrFormerCitizen'),
   group('scv', [date('firstGrant', true), bool('continuousEligible')]),
   bool('permanentAtApplication'),
   bool('permanentAtDecision'),
@@ -591,3 +590,14 @@ export function withVisitorPolicy(text: string, locale: 'zh-CN' | 'en') {
 export const assessesCitizenship = (pathway?: string) =>
   !pathway || pathway === 'AU-CITIZENSHIP';
 export const citizenshipExemptionField = 'bornInAustraliaOrFormerCitizen';
+/** Asked next to the first arrival date and stored with the citizenship answers. */
+export const citizenshipExemptionFields: AustraliaField[] = [
+  {
+    ...choice(citizenshipExemptionField, [
+      'born-in-australia',
+      'former-citizen',
+      'none',
+    ]),
+    hint: 'bornInAustraliaOrFormerCitizenHint',
+  },
+];

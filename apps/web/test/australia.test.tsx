@@ -420,6 +420,11 @@ test.each(['zh-CN', 'en'] as const)(
         : '保护签证以外的实质签证',
     );
     expect(policyHtml).not.toContain('{visitor');
+    expect(policyHtml).toContain(
+      locale === 'en'
+        ? 'ministerial waiver (reg 2.05)'
+        : '部长豁免（reg 2.05）',
+    );
     expect(policyHtml).not.toContain('data-source="SRC-001"');
     expect(policyHtml).not.toContain('data-source="SRC-110"');
   },

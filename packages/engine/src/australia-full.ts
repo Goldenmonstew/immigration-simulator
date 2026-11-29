@@ -727,7 +727,9 @@ function assess(r: AuFullRequest, project: boolean): CountryResult {
         (p) => p.id === 'AU-CITIZENSHIP',
       );
       if (
-        (r.firstArrival || r.citizenship?.bornInAustraliaOrFormerCitizen) &&
+        (r.firstArrival ||
+          r.citizenship?.bornInAustraliaOrFormerCitizen ===
+            'born-in-australia') &&
         r.visas &&
         r.trips
       )
@@ -743,7 +745,8 @@ function assess(r: AuFullRequest, project: boolean): CountryResult {
       id === 'AU-CITIZENSHIP' || id === 'AU-RRV'
         ? (r.firstArrival ||
             (id === 'AU-CITIZENSHIP' &&
-              r.citizenship?.bornInAustraliaOrFormerCitizen)) &&
+              r.citizenship?.bornInAustraliaOrFormerCitizen ===
+                'born-in-australia')) &&
           r.visas &&
           r.trips &&
           (id !== 'AU-CITIZENSHIP' || r.dateOfBirth)

@@ -120,7 +120,7 @@ const probes: AuFullRequest[] = [
     firstArrival: '2026-01-01',
     visas: [{ subclass: '189', from: '2026-01-01' }],
     trips: [],
-    citizenship: { bornInAustraliaOrFormerCitizen: true },
+    citizenship: { bornInAustraliaOrFormerCitizen: 'born-in-australia' },
   },
 ];
 
