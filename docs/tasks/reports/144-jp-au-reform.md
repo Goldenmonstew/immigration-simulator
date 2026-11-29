@@ -62,7 +62,7 @@
 - 摘要说"访客签证一律附加"：原文覆盖 600 全部 stream、601 ETA 与 651 eVisitor 三类，不止 600。
 - "按申请日还是签发日"：按申请日（2026-11-28 或之后提出的申请）。
 - 例外：条例本身没有例外；唯一出口是 reg 2.05 豁免，及 protection visa。
-- "境内转 820 须先获豁免"：原文不是专门针对 820，而是限制保护签证以外的所有实质签证；820 是其中之一，豁免依据是 reg 2.05(4)（(4AA) 只针对技术类签证）。
+- "境内转 820 须先获豁免"：原文不是专门针对 820，而是限制保护签证以外的所有实质签证；820 是其中之一。对普通访客而言，豁免依据是 reg 2.05(4)，(4AA) 只针对技术类签证；另有 (4AB) 等依据，见审核修正（review144-3）。
 
 **规则改动**：引擎判定逻辑不变（仍按用户自报的 8503 状态）。`withNoFurtherStay`（`packages/engine/src/australia-check.ts`）在境内递交时的说明后补一句，日期与签证类别取参数 `visitorNoFurtherStay`，来源加 SRC-560 两条定位。问卷 8503 问题加提示（`au.form.noFurtherStayHint`）；政策页变更记录加 2026-11-28 一条（`au.policy.visitorChange`／`visitorSummary`），来源链接补 SRC-560。
 
@@ -231,3 +231,38 @@
 
 - 没有做浏览器视觉验收。
 - (4AB) 依据（Safe Haven Enterprise visa）不建模。问卷没有对应选项；这类用户可以选"按 reg 2.05(4) 等不限签证类别的依据获准"。
+
+## 审核修正（review144-4）
+
+协调员已把最新 main 合入本分支（`148ad3d5`），本轮在其上修改。
+
+### 做了什么
+
+| PROGRESS | commit | 内容 |
+|---|---|---|
+| 1717 | `Fix: 澳大利亚技术类豁免在境外递交时按 PD-455 待确认，首次入境日提示与校验一致（review144-4）` | 问题、风险、建议（问卷标签）。 |
+| 1718 | `Docs: 任务 144 报告补审核修正（review144-4）` | 本节，以及 §1.2 关于 820 加"普通访客"限定。 |
+
+- **问题（境外递交绕过技术类豁免清单）**：
+  - 原文核对结果：
+    - Sch 8 condition 8503 写的是持有人"after entering Australia"不得获批保护签证以外的实质签证，"while the holder remains in Australia"。
+    - s41(2)(a) 用同样的措辞；s46(1A)(a) 只在"the applicant is in the migration zone"时使申请无效。
+    - reg 2.07AG(1)–(2) 规定，按 reg 2.05(4AA)、(5A) 获豁免的人提出的实质签证申请，只有属于所列签证时才有效，没有限定境内递交，也没有时限。
+  - 结论：境外递交时，8503 本身不再限制；但 2.07AG 是否同样适用于境外递交，条文没有写明。按 brief 登记 PD-455，输出 `UNKNOWN`，不按递交地点直接放行。
+  - 引擎（`withNoFurtherStay`）在境外递交时不再一律提前返回：答"按 (4AA) 或 (5A) 获准"且所申请签证不在清单内（858、309、155/157）时，原为满足的递交检查改为待确认，挂 PD-455，并加一句说明；清单内签证与其他答项不受影响。伴侣路径按 stream 区分 820 与 309。政策页规则目录为三个递交检查挂上 PD-455。
+  - 测试：`a (4AA) or (5A) waiver and an application made outside Australia (review144-4)`。858、309 伴侣路径、RRV 在境外答"按 (4AA)"为 `UNKNOWN`（含 PD-455），答"按 (4) 等"为 `MET`；清单内的 186 在境外不受影响。改代码前 3 条失败。
+- **风险（只评估 191 时提示与校验冲突）**：191 等非入籍路径带出境记录时仍需要首次入境日，所以只评估这些路径时，首次入境日不显示"可留空"的提示，回到原来没有提示的样子；上一轮新增的 `au.form.firstArrivalHintPlain` 已删除。只有评估入籍、选了"在澳大利亚出生"时，才提示可留空、也才放行校验。测试：`the first arrival hint only says it may be left blank where a blank date is accepted (review144-4)`（带行程提交：入籍放行，191 报错且不显示该提示）。
+- **建议**：
+  - 本题的旧答项 `waived` 改标"已获豁免，依据不明"（英文 "Waiver granted, basis unknown"）。做法是字段级的选项标签覆盖，其他题（如警察证明）里的"已获正式豁免"不变。测试：`an 8503 answer without its basis is labelled as such, other "waived" answers keep their label (review144-4)`。
+  - §1.2 关于 820 的说明加了"对普通访客而言"，并指向 (4AB) 的更正。
+
+### 怎么验证的
+
+- 每项先写测试并确认失败，再改代码。
+- 完整验收：`VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test && pnpm build`，日志 `<scratchpad>/gate-144-review4.log`。退出码 0；测试 policy-data 67、engine 6313（1 skipped）、game 1617、web 1431、scripts 28 全部通过（合入 main 后总数增加），build 完成。
+- e2e 四份 spec（端口 4514），日志 `<scratchpad>/e2e-144-review4.log`。26 passed，退出码 0；跑前确认端口空闲，跑完删除 `apps/e2e/test-results`。
+
+### 没做或没验证的
+
+- 没有做浏览器视觉验收。
+- 没有下载新快照：8503、s41、s46、2.07AG 的原文都已在 SRC-200、SRC-069 快照里，2.07AG 在 Compilation 293 中逐字一致（见 review144-3）。
