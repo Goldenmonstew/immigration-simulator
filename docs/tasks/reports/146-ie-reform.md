@@ -185,3 +185,34 @@
 ### 4. 发现与建议（范围外，不实现）
 
 - 无。
+
+## 审核修正（review146-4）
+
+审核结论"需要修改"（2 个问题、1 条风险、2 条建议）；第三轮的 Stamp 5 计时修正已确认。基于协调员合入 main（含葡萄牙）后的 `7eae4fa1`。
+
+### 1. 做了什么
+
+| PROGRESS | commit | 内容 |
+|---|---|---|
+| 1754 | `Fix: 隐藏的登记日期不再参与校验，Stamp 5 空档与过渡计划逐行登记按审核修正（review146-4）` | 问卷校验、引擎、测试与 PD-463 一句。 |
+| 1755 | `Docs: 任务 146 报告补审核修正（review146-4）` | 本节。 |
+
+- **问题 1（隐藏字段仍阻止提交）**：属实。逐项校验已按 `shownField(field, draft, record)` 跳过隐藏字段，但"日期先后"校验在循环外单独运行，没有跟上。现在先后校验也用同一判断：成对的两个字段任一因路径或同行答案隐藏，就不比较。核对了 `when` 的三处用法：问卷渲染（`IrelandFieldsView` 传入同一行的答案）、提交校验（逐项与先后两处）、整理答案（分享链接与评估请求经过的 `prune`）现在都用同一个判断。
+- **问题 2（学生许可打断时摘要缺原因）**：属实。"有没有空档"原先看的是有没有任何许可，学生许可把 Stamp 5 可计时间的中断掩盖了。现在按较宽读法里可能计入 Stamp 5 的期间判断：两段之间有不计入的日子（学生许可也算）才列 PD-118。另加保护：Stamp 5 摘要原因列表为空时不输出这句；入籍摘要的"计入了待确认的期间"同样在没有原因时不输出。
+- **风险（前一段盖掉续期行）**：属实。现在每条过渡计划记录各自判断：有登记日期的，自登记日期起到该行的末日（末日留空时按下一行推断，与其他许可相同）计入严格读法，再把各行的可计天数合并；没有登记日期的行不再影响别的行。
+- **建议**：Stamp 5 说明里的"未满 16 岁"改为取 `schemeRegistrationAge`；`apps/web/test/ireland.test.tsx` 末尾多出的空行已删，`git diff --check origin/main...HEAD` 无输出。
+
+### 2. 怎么验证的
+
+- 先写测试、确认失败后再改：`a student permission between two Stamp 4s is a gap for Stamp 5 (review146-4 #2)`（审核复现，中英文都断言含 PD-118、不出现空括号与"若，"）、`an unregistered first scheme row does not hide a registered renewal (with its end date)` 与 `(with its end date left blank)`（严格最早日期 2036-10-14）、`review146-4: a hidden IRP registration date does not block the step`（可见时报日期顺序错误；(a) 改成普通 Stamp 4、(b) 只选一般入籍后不再报）。
+- `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test && pnpm build` 退出码 0（`<scratchpad>/gate-146-review4.log`）：引擎 6308 通过 1 跳过，game 1617、web 1420、policy-data 67 通过。
+- 确认 4516 端口空闲后跑爱尔兰两份 e2e（desktop）：7 passed（`<scratchpad>/e2e-146-review4.log`），已删除 `apps/e2e/test-results`，端口已释放。
+- 提交均通过仓库的提交钩子；`git diff --check origin/main...HEAD` 无输出。
+
+### 3. 没做或没验证的
+
+- 没有截图做视觉检查。
+
+### 4. 发现与建议（范围外，不实现）
+
+- 无。
