@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { RuleSetStatus } from '../../../components/policy-status';
+import { ruleSetStatusText } from '../../../components/policy-status';
 import { useTranslation } from '../../../i18n/locale';
 import { countryPath } from '../../../lib/site-countries';
 import { punct } from '../../../i18n/punctuation';
@@ -19,39 +19,45 @@ export default function AboutContent() {
         <h1>{t('about.title')}</h1>
         <p className={site.lead}>{t('about.intro')}</p>
         <p className={site.notice}>{t('about.limits')}</p>
-        <section className={site.section} aria-labelledby="about-columns">
-          <h2 id="about-columns">{t('about.columnsTitle')}</h2>
-          <div className={styles.ruleSets}>
-            {displayedRuleSets.map((ruleSet) => (
-              <article
-                key={ruleSet.id}
-                className={`${styles.card} ${ruleSet.kind === 'ANNOUNCED' ? styles.announcedCard : ''}`}
-              >
-                <h3>{t(`policy.${ruleSet.kind}`)}</h3>
+      </div>
+      {/* As wide as the two result columns it explains. */}
+      <section className={site.section} aria-labelledby="about-columns">
+        <h2 id="about-columns">{t('about.columnsTitle')}</h2>
+        <div className={styles.ruleSets}>
+          {displayedRuleSets.map((ruleSet) => (
+            <article
+              key={ruleSet.id}
+              className={`${styles.card} ${ruleSet.kind === 'ANNOUNCED' ? styles.announcedCard : ''}`}
+            >
+              <h3>{t(`policy.${ruleSet.kind}`)}</h3>
+              {ruleSetStatusText(ruleSet, locale) !==
+                t(`policy.${ruleSet.kind}`) && (
                 <p
                   className={`${site.badge} ${ruleSet.kind === 'ANNOUNCED' ? site.announced : ''}`}
                 >
-                  <RuleSetStatus ruleSet={ruleSet} />
+                  {ruleSetStatusText(ruleSet, locale)}
                 </p>
-                <p>
-                  {t(
-                    ruleSet.kind === 'LAW'
-                      ? 'about.currentLaw'
-                      : 'about.reforms',
-                  )}
-                </p>
-                <p>
-                  {t(
-                    ruleSet.kind === 'LAW'
-                      ? 'about.currentLawScope'
-                      : 'about.reformScope',
-                  )}
-                </p>
-              </article>
-            ))}
-          </div>
-          <p className={site.notice}>{t('about.informationGaps')}</p>
-        </section>
+              )}
+              <p>
+                {t(
+                  ruleSet.kind === 'LAW' ? 'about.currentLaw' : 'about.reforms',
+                )}
+              </p>
+              <p>
+                {t(
+                  ruleSet.kind === 'LAW'
+                    ? 'about.currentLawScope'
+                    : 'about.reformScope',
+                )}
+              </p>
+            </article>
+          ))}
+        </div>
+        <p className={`${site.notice} ${site.narrow}`}>
+          {t('about.informationGaps')}
+        </p>
+      </section>
+      <div className={site.narrow}>
         <section className={site.section} aria-labelledby="about-sources">
           <h2 id="about-sources">{t('about.sourcesTitle')}</h2>
           <p>{t('about.sources')}</p>

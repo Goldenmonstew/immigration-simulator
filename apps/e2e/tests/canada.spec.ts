@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { en } from '../../web/i18n/en';
 import { zhCN } from '../../web/i18n/zh-CN';
+import { fieldText } from '../../web/lib/canada-fields';
 import { countryPath } from '../../web/lib/site-countries';
 import { sourceUrls } from '../../web/lib/sources';
 import { noHorizontalScroll } from './helpers';
@@ -45,7 +46,11 @@ async function fillResidency(page: Page, dict: Dict) {
   await main
     .getByRole('link', { name: dict['home.start'], exact: true })
     .click();
-  await expect(main.getByRole('progressbar')).toBeVisible();
+  // A one-step questionnaire shows "Step 1 of 1" and no progress bar.
+  await expect(main.locator('#form-progress-label')).toHaveText(
+    `${dict['form.step']} 1 ${dict['form.of']} 1`,
+  );
+  await expect(main.getByRole('progressbar')).toHaveCount(0);
 
   // Submitting without a route moves focus to the route choices.
   const form = questionnaire(page);
@@ -80,9 +85,9 @@ async function fillResidency(page: Page, dict: Dict) {
   await page.locator('#ca-trips-0-departed').fill('2021-01-04');
   await page.locator('#ca-trips-0-returned').fill('2025-06-01');
   await section(page, dict['ca.section.prDays']).click();
-  for (const list of ['ca.field.credits', 'ca.field.exclusions'] as const)
+  for (const list of ['ca.field.prCredits', 'ca.field.exclusions'] as const)
     await form
-      .getByRole('group', { name: dict[list], exact: true })
+      .getByRole('group', { name: fieldText(dict[list]), exact: true })
       .getByRole('button', { name: dict['ca.form.noRecords'], exact: true })
       .click();
   await page.locator('#ca-residence-humanitarianRelief').selectOption('none');

@@ -33,7 +33,11 @@ async function begin(page: Page, dict: Dict) {
   await main
     .getByRole('link', { name: dict['home.start'], exact: true })
     .click();
-  await expect(main.getByRole('progressbar')).toBeVisible();
+  // A one-step questionnaire shows "Step 1 of 1" and no progress bar.
+  await expect(main.locator('#form-progress-label')).toHaveText(
+    `${dict['form.step']} 1 ${dict['form.of']} 1`,
+  );
+  await expect(main.getByRole('progressbar')).toHaveCount(0);
   // Nationality and routes have no default answer.
   await questionnaire(page).locator('button[type="submit"]').click();
   await expect(questionnaire(page).getByRole('alert')).toHaveText(

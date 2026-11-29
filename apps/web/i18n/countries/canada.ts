@@ -6,8 +6,7 @@ export const zhCN = {
   ...caGameZh,
   'ca.name': '加拿大',
   'hub.ca.code': 'CA',
-  'hub.ca.paths':
-    '永居居住义务 · 入籍 · Express Entry · 省提名 · 魁北克 · 大西洋 · 家庭担保',
+  'hub.ca.paths': '永居居住义务 · 入籍 · Express Entry · 省提名',
   'hub.ca.desc':
     '核对维持永居与入籍的居住天数、报税、语言和禁止情形，以及 Express Entry、省提名、魁北克甄选、大西洋项目和配偶子女担保的法定条件。查看最早日期、待确认事项与官方依据。',
   'ca.title': '加拿大永居、入籍与移民路径模拟',
@@ -85,6 +84,8 @@ export const zhCN = {
   'ca.whatif.invalidNumber': '请填写有效的非负数值。',
   'ca.whatif.tripNeedsRecord':
     '问卷还没有出境记录。只加一趟不能代表完整行程，请先在问卷里填写出境记录，或确认没有记录。',
+  'ca.whatif.qcFrenchOrderDocument':
+    '法语证明采用职业公会文件，这类证明不看法语分数，这里不能比较。',
   'ca.whatif.crsNeedsRound':
     '问卷还没有填写邀请轮次。请先在问卷的 Express Entry 步骤填写轮次日期，再比较 CRS 分数。',
   'ca.result.earliest': '预计满足条件的日期',
@@ -116,7 +117,7 @@ export const en: Record<keyof typeof zhCN, string> = {
   'ca.name': 'Canada',
   'hub.ca.code': 'CA',
   'hub.ca.paths':
-    'PR residency obligation · Citizenship · Express Entry · Provincial nomination · Québec · Atlantic · Family sponsorship',
+    'PR residency obligation · Citizenship · Express Entry · Provincial nomination',
   'hub.ca.desc':
     'Check days in Canada, tax filing, language and prohibitions for keeping PR and for citizenship, and the legal requirements for Express Entry, provincial nomination, Québec selection, the Atlantic program and spouse or child sponsorship. See the earliest dates, what still needs confirming and the official sources.',
   'ca.title':
@@ -202,6 +203,8 @@ export const en: Record<keyof typeof zhCN, string> = {
   'ca.whatif.invalidNumber': 'Enter a valid number of zero or more.',
   'ca.whatif.tripNeedsRecord':
     'Your answers have no travel record yet. One extra trip cannot stand for your full history, so first add your trips in the questionnaire or confirm you have none.',
+  'ca.whatif.qcFrenchOrderDocument':
+    'The French evidence is a professional order document, which has no scores to compare here.',
   'ca.whatif.crsNeedsRound':
     'Your answers have no invitation round yet. Add the round date in the Express Entry step of the questionnaire before comparing CRS scores.',
   'ca.result.earliest': 'Projected date the requirements are met',

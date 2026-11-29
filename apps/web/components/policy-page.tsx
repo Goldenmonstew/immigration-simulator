@@ -1,7 +1,7 @@
 'use client';
 
 import type { SourceRef } from '@uk-immigration/policy-data';
-import { RuleSetStatus } from './policy-status';
+import { ruleSetStatusText } from './policy-status';
 import type { TranslationKey } from '../i18n';
 import { useTranslation } from '../i18n/locale';
 import { punct } from '../i18n/punctuation';
@@ -184,7 +184,9 @@ export function PolicyPage({
       </h1>
       <section className={site.section} aria-labelledby="rule-sets-heading">
         <h2 id="rule-sets-heading">{t('policyPage.ruleSets')}</h2>
-        <div className={styles.ruleSets}>
+        <div
+          className={`${styles.ruleSets} ${ruleSets.length === 1 ? styles.singleRuleSet : ''}`}
+        >
           {ruleSets.map((ruleSet) => (
             <article
               key={ruleSet.id}
@@ -192,11 +194,15 @@ export function PolicyPage({
               data-rule-set={ruleSet.id}
             >
               <h3>{ruleSetTitle(ruleSet, locale)}</h3>
-              <p
-                className={`${site.badge} ${ruleSet.kind === 'ANNOUNCED' ? site.announced : ''}`}
-              >
-                <RuleSetStatus ruleSet={ruleSet} />
-              </p>
+              {/* Skip the status badge when it only repeats the title. */}
+              {ruleSetStatusText(ruleSet, locale) !==
+                ruleSetTitle(ruleSet, locale) && (
+                <p
+                  className={`${site.badge} ${ruleSet.kind === 'ANNOUNCED' ? site.announced : ''}`}
+                >
+                  {ruleSetStatusText(ruleSet, locale)}
+                </p>
+              )}
               {!displayedRuleSets.some((set) => set.id === ruleSet.id) && (
                 <p className={site.muted}>{t('policyPage.notDisplayed')}</p>
               )}

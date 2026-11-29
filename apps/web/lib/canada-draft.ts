@@ -62,6 +62,7 @@ export function canadaRequest(
 function activeRecord(fields: CanadaField[], record: Answers, goals: string[]) {
   const active: Answers = {};
   for (const field of fields) {
+    if (field.shownWhen && !field.shownWhen(record)) continue;
     const value = activeValue(field, record[field.name], goals);
     if (value !== undefined) active[field.name] = value;
   }

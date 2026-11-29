@@ -32,7 +32,11 @@ export {
   nzCommonParameters,
   newZealandFull2026_11,
 } from './parameters/new-zealand-2026-11';
-export { canada2026_11, canadaFull2026_11 } from './parameters/canada-2026-11';
+export {
+  canada2026_11,
+  canadaFull2026_11,
+  canadaSourcePages,
+} from './parameters/canada-2026-11';
 export {
   unitedStates2026_11,
   unitedStatesFull2026_11,

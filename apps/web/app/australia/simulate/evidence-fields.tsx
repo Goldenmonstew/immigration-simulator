@@ -4,7 +4,10 @@ import { AU_FULL_PATHWAYS } from '@uk-immigration/engine';
 import { Field } from '../../simulate/field';
 import type { TranslationKey } from '../../../i18n';
 import { useTranslation } from '../../../i18n/locale';
-import type { AustraliaField } from '../../../lib/australia-fields';
+import {
+  withAustraliaPolicy,
+  type AustraliaField,
+} from '../../../lib/australia-fields';
 import form from '../../simulate/form.module.css';
 import site from '../../site.module.css';
 
@@ -43,13 +46,14 @@ function Question({
   errors,
   change,
 }: FieldsProps & { field: AustraliaField }) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const id = `${prefix}-${field.name}`;
   const answers = values as Record<string, unknown>;
   const value = answers[field.name];
   const set = (next: unknown) => change(field.name, next);
   const label = t(`au.field.${field.label}`);
-  const hint = field.hint && t(`au.form.${field.hint}`);
+  const hint =
+    field.hint && withAustraliaPolicy(t(`au.form.${field.hint}`), locale);
   const required = !!field.required;
   const marked = label + (required ? ' *' : '');
 
@@ -351,7 +355,7 @@ function Question({
           ) : (
             field.options.map((option) => (
               <option key={option} value={option}>
-                {t(`au.option.${option}`)}
+                {t(`au.option.${field.labels?.[option] ?? option}`)}
               </option>
             ))
           )}

@@ -713,6 +713,10 @@ export const sourceUrls: Record<string, string> = {
     'https://files.diariodarepublica.pt/1s/2025/06/12301/0000700008.pdf',
   'SRC-550':
     'https://diavgeia.gov.gr/doc/%CE%A8%CE%A3%CE%99746%CE%9C%CE%94%CE%A8%CE%9F-%CE%94%CE%A7%CE%9C',
+  'SRC-555': 'https://www.moj.go.jp/isa/03_00163.html',
+  'SRC-556':
+    'https://laws.e-gov.go.jp/api/2/law_data/356M50000010054_20270401_507M60000010045?response_format=xml&law_full_text_format=xml',
+  'SRC-560': 'https://www.legislation.gov.au/F2026L01503/asmade/text',
   'SRC-565':
     'https://www.gov.ie/en/department-of-justice-home-affairs-and-migration/press-releases/minister-colm-brophy-launches-new-immigration-permission-scheme-for-people-with-temporary-protection-status/',
   'SRC-566':
@@ -723,6 +727,9 @@ export const sourceUrls: Record<string, string> = {
     'https://data.oireachtas.ie/akn/ie/debateRecord/dail/2021-09-21/writtens/mul@/dbsect_423.xml',
   'SRC-569':
     'https://www.irishimmigration.ie/wp-content/uploads/2023/10/FORM8-CTZ3-Version-7.2-Oct2023.pdf',
+  'SRC-570':
+    'https://www.canada.ca/en/immigration-refugees-citizenship/corporate/publications-manuals/operational-bulletins-manuals/permanent-residence/non-economic-classes/family-class-spouse/pilot-exempt-r117-r125.html',
+  'SRC-571': 'https://www.ontario.ca/laws/regulation/170422',
   'SRC-590':
     'https://data.oireachtas.ie/akn/ie/debateRecord/dail/2026-10-01/writtens/mul@/dbsect_322.xml',
 };

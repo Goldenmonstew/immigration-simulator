@@ -80,7 +80,7 @@ export const en: Record<keyof typeof zhCN, string> = {
     'Local storage is unavailable. You can keep playing, but progress may be lost when you refresh or close the page.',
   'game.yearQuarter': 'Year {year} · Quarter {quarter}',
   'game.actionsLeft': '{count} action points',
-  'game.visaShort': '{count}m',
+  'game.visaShort': '{count}m left',
   'game.visa': 'Permission: {count} month{count:s} left',
   'game.renewedThisSeason': 'You renewed this season.',
   'game.renewedThrough':
@@ -342,14 +342,15 @@ export const en: Record<keyof typeof zhCN, string> = {
     'Assess settlement across Skilled Worker, BN(O), Global Talent, family, protection and Long Residence routes, comparing current Immigration Rules with announced reforms.',
   'hub.es.code': 'ES',
   'hub.es.paths':
-    'Citizenship · National and EU long-term residence · EU mobility and family · Recovery · Free movement',
+    'Citizenship · National and EU long-term residence · EU mobility and family · Recovery',
   'hub.es.desc':
-    'Check residence periods, absence continuity, DELE and CCSE exams, IPREM household means, SMI salary, health cover, conduct and post-grant steps across eight pathways. Compare scenarios, share links and inspect official sources.',
+    'Check residence periods, absence continuity, DELE and CCSE exams, IPREM household means, SMI salary, health cover, conduct and post-grant steps across eight pathways, including EU free movement permanent residence. Compare scenarios, share links and inspect official sources.',
   'site.skip': 'Skip to main content',
   'site.home': 'Home',
   'site.footer':
     'General policy information and hypothetical scenario modelling',
-  'home.title': 'Explore potentially relevant immigration pathways',
+  'home.title':
+    'United Kingdom: explore potentially relevant immigration pathways',
   'home.intro':
     'Use your timeline to explore potentially relevant pathways, key conditions and unresolved details.',
   'home.scopeTitle': 'Modelled scope',
@@ -492,6 +493,8 @@ export const en: Record<keyof typeof zhCN, string> = {
   'whatif.inapplicableCount':
     'These checks no longer count toward the totals for met, unmet or unknown conditions.',
   'whatif.unchanged': 'Same as the current scenario',
+  'whatif.summary': 'Result summary',
+  'whatif.summaryJump': 'See the {column} comparison',
   'form.unknown': 'Not provided / unsure',
   'form.fixErrors': 'Please check the highlighted fields.',
   'english.level': 'English CEFR level or exemption',

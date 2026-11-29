@@ -573,6 +573,78 @@ test('186 Direct Entry on the same Sponsored Family visitor visa requires an eff
   ).toBe('NOT_MET');
 });
 
+test('onshore lodgement notes that visitor visas applied for from 2026-11-28 always carry 8503', () => {
+  const onshore = get('AU-186-DE', 'AU-lodgement-location', {
+    ...directEntry,
+    locale: 'en',
+  });
+  expect(onshore.explanation).toContain(
+    'Visitor visas (subclasses 600, 601 and 651) applied for on or after 2026-11-28',
+  );
+  expect(onshore.sources.map((s) => s.srcId)).toContain('SRC-560');
+  // review144-1: the bar covers substantive visas other than protection visas
+  // for anyone who has held a visa subject to 8503 since last entering.
+  expect(onshore.explanation).toContain(
+    'Anyone who has held a visa subject to 8503 since last entering Australia, including one granted in Australia',
+  );
+  expect(onshore.explanation).toContain(
+    'any substantive visa other than a protection visa',
+  );
+  expect(onshore.explanation).toContain(
+    'bridging visas are not substantive visas',
+  );
+  expect(onshore.explanation).not.toContain('after entering on one');
+  // review144-2: the waiver grounds are in reg 2.05, (4) and (4AA).
+  expect(onshore.explanation).toContain(
+    'needs a waiver under reg 2.05 (compelling and compassionate circumstances under (4), or for some skilled visas a genuine intention to apply under (4AA))',
+  );
+  const zh = get('AU-186-DE', 'AU-lodgement-location', {
+    ...directEntry,
+    locale: 'zh-CN',
+  });
+  expect(zh.explanation).toContain('保护签证以外的实质签证');
+  expect(zh.explanation).toContain('包括入境后在境内获批的');
+  expect(zh.explanation).not.toContain('持这类签证入境后');
+  const offshore = get('AU-186-DE', 'AU-lodgement-location', {
+    ...directEntry,
+    locationAtApplication: 'offshore',
+    locale: 'en',
+  });
+  expect(offshore.explanation).not.toContain('8503');
+  expect(offshore.sources.map((s) => s.srcId)).not.toContain('SRC-560');
+});
+
+test.each([
+  ['waived-skilled', 'MET'],
+  ['waived-general', 'MET'],
+  ['waived', 'MET'],
+] as const)(
+  'a 186 lodged onshore accepts an 8503 waiver %s (review144-3)',
+  (noFurtherStay, expected) => {
+    const check = get('AU-186-DE', 'AU-lodgement-location', {
+      ...directEntry,
+      noFurtherStay,
+      locale: 'en',
+    });
+    expect(check.status).toBe(expected);
+    expect(check.explanation).not.toContain('reg 2.07AG(1)');
+  },
+);
+
+test('an 858 lodged onshore cannot rely on a (4AA) waiver (review144-3)', () => {
+  const r = {
+    ...directEntry,
+    locale: 'en' as const,
+  };
+  const check = (noFurtherStay: AuFullRequest['noFurtherStay']) =>
+    get('AU-858', 'AU-lodgement-location', { ...r, noFurtherStay });
+  expect(check('waived-skilled').status).toBe('NOT_MET');
+  expect(check('waived').status).not.toBe('MET');
+  expect(check('waived-skilled').explanation).toContain(
+    'A waiver granted under reg 2.05(4AA) does not support this visa (reg 2.07AG(1))',
+  );
+});
+
 const bridgingAfterRefusal: AuFullRequest = {
   ...directEntry,
   visas: [
@@ -643,7 +715,7 @@ test('section 48 uses the visa class, place, substantive status and relevant his
 test('no further stay applies across onshore visa lodgements and only at lodgement', () => {
   for (const [noFurtherStay, expected] of [
     ['barred', 'NOT_MET'],
-    ['waived', 'MET'],
+    ['waived-general', 'MET'],
   ] as const) {
     const request: AuFullRequest = {
       ...solo,
@@ -718,12 +790,116 @@ function combinedPartner(stream: 'onshore' | 'offshore'): AuFullRequest {
   };
 }
 
+describe('a (4AA) or (5A) waiver and an application made outside Australia (review144-4)', () => {
+  const offshore = (
+    pathway: AuFullPathId,
+    key: string,
+    noFurtherStay: AuFullRequest['noFurtherStay'],
+    extra: Partial<AuFullRequest> = {},
+  ) =>
+    evaluateAustraliaFull({
+      ...directEntry,
+      ...extra,
+      pathway,
+      locationAtApplication: 'offshore',
+      noFurtherStay,
+      locale: 'en',
+    }).columns[0].pathways[0].checks.find((c) => c.id === key)!;
+  const partner = combinedPartner('offshore');
+  const cases = [
+    ['AU-858', 'AU-lodgement-location', {}],
+    [
+      'AU-PARTNER',
+      'AU-PARTNER-onshore-status',
+      { ...partner, partner: { ...partner.partner } },
+    ],
+    ['AU-RRV', 'AU-RRV-clearance', { rrv: { status: 'current-pr' } }],
+  ] as const;
+  test.each(
+    cases.flatMap(([pathway, key, extra]) =>
+      (['waived-skilled', 'waived'] as const).map(
+        (answer) => [pathway, key, extra, answer] as const,
+      ),
+    ),
+  )(
+    '%s outside the list is unresolved (PD-455) %#',
+    (pathway, key, extra, answer) => {
+      const withPartner = (answer: AuFullRequest['noFurtherStay']) =>
+        pathway === 'AU-PARTNER'
+          ? {
+              ...extra,
+              partner: { ...partner.partner, noFurtherStay: answer },
+            }
+          : extra;
+      const skilled = offshore(pathway, key, answer, withPartner(answer));
+      const general = offshore(
+        pathway,
+        key,
+        'waived-general',
+        withPartner('waived-general'),
+      );
+      expect(general.status).toBe('MET');
+      expect(skilled.status).toBe('UNKNOWN');
+      expect(skilled.pendingDetails).toContain('PD-455');
+      expect(skilled.explanation).toContain('reg 2.07AG');
+    },
+  );
+  test('a visa on the list made outside Australia is unaffected', () => {
+    expect(
+      offshore('AU-186-DE', 'AU-lodgement-location', 'waived-skilled').status,
+    ).toBe('MET');
+  });
+});
+
+// review144-5: every waiver answer × place of lodgement × reg 2.07AG list.
+const waiverTable = [
+  ['waived-general', 'onshore', 'AU-186-DE', 'MET', false],
+  ['waived-general', 'offshore', 'AU-186-DE', 'MET', false],
+  ['waived-general', 'onshore', 'AU-858', 'MET', false],
+  ['waived-general', 'offshore', 'AU-858', 'MET', false],
+  ['waived-skilled', 'onshore', 'AU-186-DE', 'MET', false],
+  ['waived-skilled', 'offshore', 'AU-186-DE', 'MET', false],
+  ['waived-skilled', 'onshore', 'AU-858', 'NOT_MET', false],
+  ['waived-skilled', 'offshore', 'AU-858', 'UNKNOWN', true],
+  ['waived', 'onshore', 'AU-186-DE', 'MET', false],
+  ['waived', 'offshore', 'AU-186-DE', 'MET', false],
+  ['waived', 'onshore', 'AU-858', 'UNKNOWN', false],
+  ['waived', 'offshore', 'AU-858', 'UNKNOWN', true],
+] as const;
+test.each(waiverTable)(
+  '8503 answer %s, lodged %s, %s: %s (review144-5)',
+  (noFurtherStay, locationAtApplication, pathway, expected, pd455) => {
+    const check = get(pathway, 'AU-lodgement-location', {
+      ...directEntry,
+      locationAtApplication,
+      noFurtherStay,
+      locale: 'en',
+    });
+    expect(check.status).toBe(expected);
+    expect(check.pendingDetails?.includes('PD-455') ?? false).toBe(pd455);
+  },
+);
+
+test('an RRV with no grant location keeps PD-455 among its pending details (review144-5)', () => {
+  const check = evaluateAustraliaFull({
+    ...directEntry,
+    pathway: 'AU-RRV',
+    rrv: { status: 'current-pr' },
+    locationAtApplication: 'offshore',
+    locationAtDecision: undefined,
+    noFurtherStay: 'waived-skilled',
+    locale: 'en',
+  }).columns[0].pathways[0].checks.find((c) => c.id === 'AU-RRV-clearance')!;
+  expect(check.status).toBe('UNKNOWN');
+  expect(check.pendingDetails).toContain('PD-455');
+});
+
 test('a dated partner lodgement and a proposed visa lodgement can have different conditions', () => {
   const request = combinedPartner('onshore');
   for (const [current, original, proposed, combined] of [
-    ['waived', 'barred', 'MET', 'NOT_MET'],
-    [undefined, 'waived', 'UNKNOWN', 'MET'],
-    ['waived', undefined, 'MET', 'UNKNOWN'],
+    ['waived-general', 'barred', 'MET', 'NOT_MET'],
+    [undefined, 'waived-general', 'UNKNOWN', 'MET'],
+    ['waived-general', undefined, 'MET', 'UNKNOWN'],
   ] as const) {
     const paths = evaluateAustraliaFull({
       ...request,

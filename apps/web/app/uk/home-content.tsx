@@ -30,6 +30,7 @@ export default function Home() {
             >
               {t('home.start')}
             </Link>
+            <Link href={countryPath('uk', 'policy')}>{t('site.policy')}</Link>
           </div>
         </div>
         <Link className={styles.gameEntry} href={countryPath('uk', 'game')}>

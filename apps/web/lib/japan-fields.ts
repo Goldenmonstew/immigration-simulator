@@ -1,4 +1,5 @@
 import { japanDepartureByRoute } from '@uk-immigration/engine';
+import { japanFull2026_11 } from '@uk-immigration/policy-data';
 import type {
   JpFullNaturalisationRoute,
   JpFullPrRoute,
@@ -398,6 +399,8 @@ const statusKinds = [
   'instructor',
   'engineer',
   'transfer',
+  'transfer2',
+  'ikuseiShuro',
   'nursing',
   'entertainer',
   'skilledLabour',
@@ -644,3 +647,10 @@ export const natSections = {
     actualDate('familyRegistrationOn'),
   ],
 };
+
+/** Fills the start date of the 2027 statuses from the parameters. */
+export const japanOptionLabel = (text: string) =>
+  text.replaceAll(
+    '{newStatusesFrom}',
+    japanFull2026_11.values.longestPeriod.value.newStatusesFrom,
+  );
