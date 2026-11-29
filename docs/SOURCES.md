@@ -440,6 +440,7 @@
 | SRC-527 | GUIDANCE | 马来西亚 · 移民局外籍服务司（ESD）《Revised Expatriate Salary Booklet》 | https://esd.imi.gov.my/portal/pdf/Revised_Expatriate_Salary_Policy.pdf | 2026-06-01 生效；PDF 2026-08-07 | 2026-11-24 | `policy-sources/2026-08-07-my-esd-revised-expatriate-salary-policy.pdf`（sha256 `19e813ad52c807f7fc0cdfc152732a1197033aaea19c095d625b1c9b882303e6`） | archived |
 | SRC-528 | GUIDANCE | 马来西亚 · MDEC DE Rantau Nomad Pass FAQ（第 11 版、第 10 版） | https://mdec.my/api/media/file/DE-Rantau_Pass_FAQ_Version-11_%2029102026.pdf ；https://www.mdec.my/api/media/file/DE-Rantau_Pass_FAQ_v10.pdf | 2026-11-01；2026-08-28 | 2026-11-24 | `policy-sources/2026-11-01-my-mdec-derantau-faq-v11.pdf`（sha256 `df83e358482888c8edd42e30c7cd29dca6cdec9bc34bf3d79615b85cfe6c282d`）；`policy-sources/2026-08-28-my-mdec-derantau-faq-v10.pdf`（sha256 `b6b731ddb2d755f3a959667f7427a7e6f9df7fe3437656c22fc9d894c0a7b473`） | archived |
 | SRC-540 | GUIDANCE | 马来西亚 · 移民局外籍服务司（ESD）《Revised Expatriate Salary Policy》常见问题 | https://esd.imi.gov.my/portal/pdf/Revised_Expatriate_Salary_Policy_FAQ.pdf | PDF 2026-02-13 | 2026-11-29 | `policy-sources/2026-02-13-my-esd-revised-expatriate-salary-policy-faq.pdf`（sha256 `149317412a05ad58df3c084f79bdd0c4b21611c742d60680b3b94f3bb3db104f`） | archived |
+| SRC-550 | GUIDANCE | 希腊移民与庇护部第 1 号通函（2026 年，文号 72019/21.04.2026，ΑΔΑ ΨΣΙ746ΜΔΨΟ-ΔΧΜ），Β.5 投资者永久居留第 100 条的适用：说明 6 旧门槛投资首次申请（pp8–9），附件门槛与完成期限表（pp24–25） | https://diavgeia.gov.gr/doc/%CE%A8%CE%A3%CE%99746%CE%9C%CE%94%CE%A8%CE%9F-%CE%94%CE%A7%CE%9C （通函目录：https://migration.gov.gr/egkyklioi-yma/ ） | 2026-04-21 | 2026-11-29 | `policy-sources/2026-04-21-gr-migration-circular1-2026-golden.pdf`（sha256 `5cde3b5b9321246b11c50d9d94531007907558c4a0e0b615fc33594d49ce1c70`） | archived |
 
 ## 登记备注（按 SRC）
 
@@ -3199,3 +3200,9 @@ PDF 为对开页，物理 p12 含印刷页 22–23（健康保险，60 岁及以
 
 - `policy-sources/2026-11-01-my-mdec-derantau-faq-v11.pdf` → <https://mdec.my/api/media/file/DE-Rantau_Pass_FAQ_Version-11_%2029102026.pdf>
 - `policy-sources/2026-08-28-my-mdec-derantau-faq-v10.pdf` → <https://www.mdec.my/api/media/file/DE-Rantau_Pass_FAQ_v10.pdf>
+
+### SRC-550 希腊移民与庇护部第 1 号通函（2026 年）
+
+共 27 页，页码为物理页，页脚印刷页码相同；每页页眉印 ΑΔΑ。Diavgeia 元数据：文号 72019/21.04.26，类型 ΕΓΚΥΚΛΙΟΣ，2026-04-21 签发。说明 1（p4）：现行第 100 条下各类投资均须为单一房产。说明 6（pp8–9）：以低于现行门槛投资、从未申请或旧卡失效未续的第三国公民，可按旧门槛申请首张许可，条件为 (α) 投资在新门槛适用前完成、(β) 金额符合完成时的规定、(γ) 价款按现行规定支付并附公证证明；旧卡失效者取不到公证证明时可改交买卖合同与付清价款的公证书。例 1 为 2017 年 €250,000 购房、从未申请。说明 7(β)（p12）：旧制取得及第 64(4) 条过渡期内完成的房产不受短租限制。附件（pp24–25）：第 1 行全国 €250,000，2023-07-31 前签最终合同并付清，不论房产数；第 2 行原高价区 €250,000，2023-07-31 前付 10% 订金并签预约、2024-04-30 前完成；第 3 行原高价区 €500,000 单处，2024-08-31 前完成；第 4 行其他地区 €250,000，2024-08-31 前完成，不论房产数；第 5–7 行为现行门槛，第 8–9 行（p25）为第 64(4) 条过渡（与 SRC-087、SRC-370 一致）。移民部网站把通函列在"Εγκύκλιοι ΥΜΑ"目录并链到 Diavgeia；任务 143 按 ΑΔΑ 从 Diavgeia 下载原件。
+
+- `policy-sources/2026-04-21-gr-migration-circular1-2026-golden.pdf` → <https://diavgeia.gov.gr/doc/%CE%A8%CE%A3%CE%99746%CE%9C%CE%94%CE%A8%CE%9F-%CE%94%CE%A7%CE%9C>
