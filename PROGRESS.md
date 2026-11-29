@@ -1590,6 +1590,7 @@
 | 1949 | 任务 154 审核修正（review154-1 #7）：`withinSizeLimits` 带深度上限（32）与总值预算（20000），超限返回无效不抛异常；链接解码前限制编码长度（`MAX_LINK_LENGTH` 100000）；检查移到 `readStoredDraft`（各国本机草稿与情景）与分享解码，英国解码不再重复遍历；1001 行、超深、超大总量三种输入的链接、本机草稿与情景列表测试 | `apps/web/lib/share.ts`、`apps/web/lib/storage.ts`、`apps/web/lib/uk-draft.ts`、`apps/web/test/share.test.ts` |
 | 1950 | 任务 154 审核建议（review154-1 建议 2）：国家一致性测试比对注册表——模块 ID 集合等于 `siteCountries`，启用 `scenarioLinks` 的模块 ID 集合等于 `nonUkCountries` | `apps/web/test/game-drafts.test.ts` |
 | 1951 | 任务 154 报告补审核修正（review154-1）一节：并发队列的文档原文、四种时序推演与实际发布验证清单 | `docs/tasks/reports/154-low-audit-items.md` |
+| 1952 | 任务 154 报告：合入批次 #18 后重跑验收与 e2e 的结果 | `docs/tasks/reports/154-low-audit-items.md` |
 | 1809 | 任务 149 审核修正（review149-3）：新增按日期求值的 `nzLocationOn`（行程内为境外，出入境当天与行程外为境内，"目前是否在新西兰"只代表原模拟日，答境外而无行程覆盖时此后位置未知，行程优先于答案）；澳大利亚路径的居留资格、在境天数与预测都用它；对比页改日期时按它重写位置答案；两种起点 × 四个日期的表驱动回归 | `packages/engine/src/new-zealand-resident.ts`、`packages/engine/src/index.ts`、`apps/web/lib/new-zealand-whatif.ts`、`apps/web/test/new-zealand.test.tsx`、`docs/pending-details.md` |
 | 1810 | 任务 149 报告补审核修正（review149-3）：位置口径、两种起点的回归表与可推断的日期 | `docs/tasks/reports/149-nz-opsmanual.md` |
 | 1811 | 任务 149 审核修正（review149-4）：对比页改日期时，原日期的位置答案按引擎同一顺序读取（递交地点、"目前是否在新西兰"、宗教工作者"递交时在新西兰"），只重写用户答过的项，行程推断不出新日期位置时保留原答案；入籍、永居、旅行条件、伴侣（递交地点）、宗教工作者五条路径各加改日一天结论不变的回归 | `apps/web/lib/new-zealand-whatif.ts`、`apps/web/test/new-zealand.test.tsx` |

@@ -86,8 +86,8 @@ Codex 第一轮审核结论"需要修改"：7 个问题、3 条风险、2 条建
 - 每项改动后先跑受影响的单测：`about-page.test.tsx`（9 项）、`share.test.ts`、`country-scenarios.test.ts`、`share-backup.test.tsx`（共 63 项）、`game-drafts.test.ts` 的注册表用例。
 - `stamp-sw.mjs`：在 `<scratchpad>` 的副本上带 `BUILD_SHA=abcdef123456` 运行得到 `abcdef1`，对已盖章的副本不带 `BUILD_SHA` 再运行以退出码 1 结束并打印原因。
 - 两个工作流 YAML 解析通过，`sh -n .github/scripts/latest-main.sh` 通过；逐条核对 `if:` 链（`latest` → `before-staging` → `before-production` → `production`，GitHub Pages 为 `latest` → `needs.build.outputs.current` → deploy job 的 `latest`）。本机没有 actionlint。
-- 完整验收 `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test && BUILD_SHA=abc1234def pnpm build`：退出码 0。测试数：error-report 3、policy-data 67、engine 6483（1 项跳过）、game 1632、web 1629、`scripts/` 28，全部通过，英国平衡测试没有超时。构建末尾的盖章核对通过，`apps/web/out/sw.js` 为 `${CACHE_PREFIX}abc1234`。
-- e2e（4521 端口先确认空闲，跑完无残留，已删除 `apps/e2e/test-results`）：site、questionnaire、legacy-urls 三个文件 14 项通过（含离线用例）；`--grep @smoke` 6 项通过。
+- 完整验收 `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test && BUILD_SHA=abc1234def pnpm build`：退出码 0。本轮开工时 main 没有新提交；改完后 main 合入了批次 #18，再合一次（`sw.js`、`about-page.test.tsx` 取本分支的占位符，丢掉 `2026-11-29-reform3`），合并后重跑。测试数：error-report 3、policy-data 67、engine 6537（1 项跳过）、game 1632、web 1659、`scripts/` 28，全部通过，英国平衡测试没有超时。构建末尾的盖章核对通过，`apps/web/out/sw.js` 为 `${CACHE_PREFIX}abc1234`。
+- e2e（合并后重跑；4521 端口先确认空闲，跑完无残留，已删除 `apps/e2e/test-results`）：site、questionnaire、legacy-urls 三个文件 14 项通过（含离线用例）；`--grep @smoke` 6 项通过。
 
 ### 3. 没做或没验证的
 
