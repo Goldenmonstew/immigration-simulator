@@ -36,6 +36,7 @@ export const auGameContent: GameContentPack<
   loadCharacter: async (id) => hooks.characterOf(id),
   characterOf: hooks.characterOf,
   fishingSpot: { zhCN: '码头', en: 'the jetty' },
+  harvestSpot: { zhCN: '社区菜园', en: 'the community garden' },
   places: auPlaces,
   actions: auActions,
   informationAction: { id: 'assessment', place: 'council' },

@@ -21,6 +21,7 @@ export const ptGameZh = {
     '在里斯本河边山坡上的燕子街区安顿下来。上班、学葡语、逛节日，把四季过成自己的故事。',
   'pt.game.chooseCharacter': '谁将搬进燕子街区？',
   'pt.game.visa': '居留卡剩余 {count} 个月',
+  'pt.game.visaExpired': '居留卡已过期',
   'pt.game.visaUrgent': '居留卡即将到期',
   'pt.game.visaReminderTitle': '新一季，看看居留卡',
   'pt.game.visaReminder':
@@ -68,6 +69,7 @@ export const ptGameEn: Record<keyof typeof ptGameZh, string> = {
     'Settle into Andorinhas, a bairro on a Lisbon hill above the river. Work, learn Portuguese, join the festivals and make the seasons your own.',
   'pt.game.chooseCharacter': 'Who is moving to Andorinhas?',
   'pt.game.visa': 'Residence card: {count} month{count:s} left',
+  'pt.game.visaExpired': 'Residence card expired',
   'pt.game.visaUrgent': 'Residence card ending soon',
   'pt.game.visaReminderTitle': 'A new quarter: check your residence card',
   'pt.game.visaReminder':

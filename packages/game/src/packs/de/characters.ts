@@ -473,8 +473,8 @@ const bluecard: DeCharacter = {
   opening: opening(
     'bluecard',
     t(
-      '后院传来垃圾车倒车的嘀嘀声。今天是在德国的第二个春天的第一天，冰箱上还贴着垃圾分类表。',
-      'A bin lorry beeps in the back courtyard. It’s the first day of your second spring in Germany, and the bin chart is still on the fridge.',
+      '后院传来垃圾车倒车的嘀嘀声。今天是在德国的第二个春天，冰箱上还贴着垃圾分类表。',
+      'A bin lorry beeps in the back courtyard. It’s your second spring in Germany, and the bin chart is still on the fridge.',
     ),
     [
       {

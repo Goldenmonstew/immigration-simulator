@@ -46,15 +46,17 @@ function Comparison({
   after,
   earliestLabel,
   compared,
+  listRemoved,
 }: {
   before?: CountryPathway;
   after?: CountryPathway;
   earliestLabel?: EarliestLabel;
   compared?: (check: CountryPathway['checks'][number]) => boolean;
+  listRemoved?: boolean;
 }) {
   const { t, locale } = useTranslation();
   const p = punct(locale);
-  const diff = diffPathways(before, after, compared);
+  const diff = diffPathways(before, after, compared, listRemoved);
   const groups = (
     ['becameMet', 'becameUnmet', 'stillUnmet', 'becameInapplicable'] as const
   ).filter(
@@ -345,6 +347,7 @@ function WhatIfLab<D extends CountryDraft, K>({
                               after={path.after}
                               earliestLabel={country.earliestLabel}
                               compared={country.whatif.compared}
+                              listRemoved={country.whatif.listRemoved}
                             />
                           </Fragment>
                         );

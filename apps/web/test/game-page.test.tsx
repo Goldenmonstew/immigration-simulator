@@ -576,6 +576,11 @@ test('v3 saves restore inventories and random cursor; v2 and invalid saves are n
     { inventory: { tea: -1 } },
     { plots: [null] },
     { day: { ...state.day, minute: 2000 } },
+    // Dates that do not exist would break the status bar (RangeError).
+    { day: { ...state.day, date: '2026-99-99' } },
+    { day: { ...state.day, date: '2026-02-30' } },
+    { date: '2026-13-01' },
+    { trip: { from: state.day.date, to: '2026-06-31' } },
   ]) {
     storage.set(
       `uk-immigration-life-v3:${state.characterId}`,
@@ -1438,6 +1443,7 @@ test.each(['zh-CN', 'en'] as const)(
 test('visa HUD follows all adjoining permissions, but not a renewal after a gap', () => {
   const state = at(600);
   state.date = '2024-04-15';
+  state.day.date = '2024-04-23';
   state.timeline.episodes = [
     {
       ...state.timeline.episodes[0],

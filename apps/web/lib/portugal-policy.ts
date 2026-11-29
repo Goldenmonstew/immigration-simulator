@@ -15,7 +15,14 @@ import {
 
 const title = (key: TranslationKey) => ({ 'zh-CN': t(key), en: t(key, 'en') });
 const change = (
-  key: 'nationality' | 'ari' | 'blueCard' | 'fee',
+  key:
+    | 'nationality'
+    | 'ari'
+    | 'blueCard'
+    | 'fee'
+    | 'stateless'
+    | 'familyRenewal'
+    | 'expiredPermits',
   parameter: { sources: readonly SourceRef[] },
   date: string,
 ) => ({
@@ -145,6 +152,13 @@ const fields: Record<string, Record<string, Field>> = {
     crossBorderYears: ['pt.param.crossBorderYears'],
     selfEmployedAge: ['pt.param.selfEmployedAge'],
   },
+  expiredPermitRenewal: {
+    from: ['pt.param.from'],
+    expiredFrom: ['pt.param.expiredFrom'],
+    expiredUntil: ['pt.param.expiredUntil'],
+    acceptedUntil: ['pt.param.acceptedUntil'],
+    proofDays: ['pt.param.proofDays'],
+  },
   oppositionYears: opposition,
   oldOppositionYears: opposition,
   aimaFeeDates: { from: ['pt.param.from'], until: ['pt.param.until'] },
@@ -256,5 +270,20 @@ export const portugalPolicy = withPolicySources({
     change('fee', full.aimaFeeDates, full.aimaFeeDates.value.from),
     change('blueCard', full.blueCard, full.blueCard.value.from),
     change('ari', full.ariInvestmentReform, full.ariInvestmentReform.value),
+    change(
+      'stateless',
+      full.statelessProcedureFrom,
+      full.statelessProcedureFrom.value,
+    ),
+    change(
+      'familyRenewal',
+      full.familyRenewalIntegrationFrom,
+      full.familyRenewalIntegrationFrom.value,
+    ),
+    change(
+      'expiredPermits',
+      full.expiredPermitRenewal,
+      full.expiredPermitRenewal.value.from,
+    ),
   ],
 });

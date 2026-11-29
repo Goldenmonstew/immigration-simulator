@@ -10,7 +10,7 @@ import {
   type JpPrCommonEvidence,
 } from '@uk-immigration/engine';
 import { japanFull2026_11 } from '@uk-immigration/policy-data';
-import { addDays, addMonths, firstWeekday } from '../../calendar';
+import { addMonths, quarterWorkday } from '../../calendar';
 import { jpBalance as b } from './balance';
 import type { EvaluationAdapter } from '../../content-pack';
 import type { GameState, IsoDate, Progress } from '../../model';
@@ -150,7 +150,7 @@ export const jpRules: EvaluationAdapter<
     if (!to || through > to) return false;
     let back = state.date;
     while (back < through) back = addMonths(back, b.monthsPerQuarter);
-    return firstWeekday(addDays(back, 7), 2) <= to;
+    return quarterWorkday(back) <= to;
   },
   recordAbsence(state, trip) {
     state.timeline.trips.push({

@@ -462,8 +462,8 @@ const engineer: JpCharacter = {
   opening: opening(
     'engineer',
     t(
-      '窗外是商店街卷帘门拉起的声音。今天是来日本第三个春天的第一天，冰箱上还贴着垃圾分类表。',
-      'Outside, the shopping street’s shutters rattle up. It’s the first day of your third spring in Japan, and the rubbish chart is still on the fridge.',
+      '窗外是商店街卷帘门拉起的声音。今天是来日本的第三个春天，冰箱上还贴着垃圾分类表。',
+      'Outside, the shopping street’s shutters rattle up. It’s your third spring in Japan, and the rubbish chart is still on the fridge.',
     ),
     [
       {

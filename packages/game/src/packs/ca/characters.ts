@@ -265,10 +265,10 @@ const graduateEvents: CaEvent[] = [
     id: 'grad-diwali-call',
     channel: 'phone',
     season: 4,
-    title: t('排灯节', 'Diwali'),
+    title: t('排灯节快到了', 'Diwali is coming'),
     text: t(
-      '视频里，浦那的阳台点满了油灯，妹妹举着一盒拉杜甜球：「给你留了一个，等你回来。」',
-      'On the video call, the balcony in Pune glows with diyas. Your sister holds up a box of laddoos. “We saved you one.”',
+      '视频里，妹妹在浦那的阳台上试点油灯，举着一盒拉杜甜球：「排灯节快到了，给你留一个，等你回来。」',
+      'On the video call, your sister is trying out the diyas on the balcony in Pune and holds up a box of laddoos. “Diwali’s nearly here. We’ll save you one.”',
     ),
     weight: 3,
     choices: [

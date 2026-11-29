@@ -34,6 +34,91 @@ export function isPlaceOpen(
   );
 }
 
+/**
+ * Whether a document valid to `to` has lapsed on the day shown, or once the
+ * story is over, on its ending date (`VisaStatus.expired`).
+ */
+export function lapsedBy(
+  state: { date: string; day: { date: string } },
+  to: string | undefined,
+): boolean {
+  const today = state.day.date > state.date ? state.day.date : state.date;
+  return to !== undefined && to < today;
+}
+
+/**
+ * Whether a place still opens, or stays open, on the day being played: the
+ * day kind is one it opens on, and closing time has not passed.
+ */
+export function openLaterToday(
+  state: { day: { minute: number; kind: DayKind } },
+  place: Place | undefined,
+): boolean {
+  return (
+    !!place &&
+    (!place.hours ||
+      ((!place.hours.dayKinds ||
+        place.hours.dayKinds.includes(state.day.kind)) &&
+        state.day.minute < place.hours.closes))
+  );
+}
+
+/** The `visa` office while it still opens today, or null. */
+export function visaOfficeToday(
+  places: readonly Place[],
+  state: { day: { minute: number; kind: DayKind } },
+): 'visa' | null {
+  const office = places.find((place) => place.id === 'visa');
+  return openLaterToday(state, office) ? 'visa' : null;
+}
+
+/**
+ * Whether walking to `place` now finds one of these actions on offer there:
+ * the pack's own checks (windows, deadlines, fees, time before closing) run
+ * as on arrival, from opening time if it is not open yet.
+ */
+export function offeredOnArrival<K extends GameKinds>(
+  game: GameModule<K>,
+  state: State<K>,
+  place: string,
+  ids: readonly string[],
+): boolean {
+  const office = game.places.find((item) => item.id === place);
+  if (!office || state.trip) return false;
+  const there: State<K> = {
+    ...state,
+    pendingEvent: undefined,
+    day: {
+      ...state.day,
+      place: place as Place['id'],
+      minute: Math.max(state.day.minute, office.hours?.opens ?? 0),
+    },
+  };
+  return game
+    .activities(there, place as Place['id'])
+    .some((action) => ids.includes(action.id));
+}
+
+/**
+ * Where the permission reminder's button walks to today, or null for no
+ * button: the country's `visaPlace`, or else `visaOfficeToday`.
+ */
+export function visaPlaceOf<K extends GameKinds>(
+  c: GameCountry<K>,
+  state: State<K>,
+): string | null {
+  return c.visaPlace
+    ? c.visaPlace(state)
+    : visaOfficeToday(c.game.places, state);
+}
+
+/** A calendar day that exists, written as YYYY-MM-DD. */
+const realDate = (value: unknown) =>
+  typeof value === 'string' &&
+  /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+  !Number.isNaN(Date.parse(value)) &&
+  new Date(value).toISOString().slice(0, 10) === value;
+
 export interface GameSave<S> {
   state: S | undefined;
   available: boolean;
@@ -199,7 +284,7 @@ export function createSession<K extends GameKinds>(c: GameCountry<K>) {
         state.day.minute > 1440 ||
         !['workday', 'weekend', 'special'].includes(state.day.kind) ||
         !['sunny', 'cloudy', 'rain', 'snow'].includes(state.day.weather) ||
-        !/^\d{4}-\d{2}-\d{2}$/.test(state.day.date) ||
+        !realDate(state.day.date) ||
         !state.inventory ||
         !state.friendship ||
         !Object.values(state.inventory).every(
@@ -218,7 +303,9 @@ export function createSession<K extends GameKinds>(c: GameCountry<K>) {
             d && typeof d.channel === 'string' && typeof d.eventId === 'string',
         ) ||
         !['zh-CN', 'en'].includes(state.locale) ||
-        !/^\d{4}-\d{2}-\d{2}$/.test(state.date) ||
+        !realDate(state.date) ||
+        (state.trip !== undefined &&
+          (!realDate(state.trip?.from) || !realDate(state.trip?.to))) ||
         !c.stats.every((key) => Number.isFinite(state.stats?.[key])) ||
         ![
           state.flags,
