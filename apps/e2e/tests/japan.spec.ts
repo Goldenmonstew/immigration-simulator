@@ -902,6 +902,9 @@ test('the reform column appears beside current law from the questionnaire, and b
   await page.locator('#jp-pr-general-statusStart').fill('2020-04-01');
   await page.locator('#jp-pr-general-newStatusStart').fill('2020-04-01');
   await next.click();
+  // Both evidence sections start collapsed.
+  const closed = questionnaire(page).locator('details:not([open]) > summary');
+  while (await closed.count()) await closed.first().click();
   await page.locator('#jp-pr-status-kind').selectOption('engineer');
   // The reform-only questions appear only on the paths that use them.
   await expect(page.locator('#jp-pr-listedOffenceSentence')).toHaveCount(0);
