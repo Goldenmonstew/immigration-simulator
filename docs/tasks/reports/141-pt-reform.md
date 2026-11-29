@@ -14,7 +14,7 @@
 
 ### 第 1 项：Lei 47/2026 无国籍身份认定程序
 
-- **原文出处**：Lei n.º 47/2026, de 17 de agosto，DR 1.ª série n.º 158/2026，官方 PDF <https://files.diariodarepublica.pt/1s/2026/08/15800/0004000046.pdf>（7 页）。先从同日整期公报 `gratuitos/1s/2026/08/15800.pdf` 的目录找到页码，再取单篇 PDF。议会开放数据（IniciativasXVII）只用来确认公布时间（2026-07-09 最终表决，2026-08-17 送国家印刷局）。
+- **原文出处**：Lei n.º 47/2026, de 17 de agosto，DR 1.ª série n.º 158/2026，官方 PDF <https://files.diariodarepublica.pt/1s/2026/08/15800/0004000046.pdf>（7 页）。先从同日整期公报 `gratuitos/1s/2026/08/15800.pdf` 的目录找到页码，再取单篇 PDF。议会立法记录只用来确认立法进程：2026-07-03 最终表决，07-09 送委员会确定最终文本，08-11 送国家印刷局，08-17 公报刊登（review141-3 改正，原先误记为 07-09 最终表决、08-17 送国家印刷局）。
 - **与调研摘要的差异**：生效日一致（art. 21：公布后次月第一日，即 2026-09-01）。摘要写 4 年无国籍入籍路径"依赖"这个认定；原文是认定程序法（AIMA 主管，arts. 3–4、13），**没有修改国籍法**。国籍法 art. 6(3)（SRC-120）只写"apátridas"，没有写必须经哪种程序认定。所以本次的口径是：程序施行后以按该程序取得的认定为准，以其他方式取得的认定待确认（PD-440），不判为不满足。
 - **规则改动**：`PT-A-STATELESS` 按入籍递交日（未递交按模拟日）判断。早于 2026-09-01 沿用原口径，已获正式认定即满足；2026-09-01 起，依据为"AIMA 按 Lei 47/2026 程序认定"才满足，依据为"其他方式"或没答依据的为 `UNKNOWN`，未获认定的不满足。来源加 SRC-545，待定细节加 PD-440。免费（`A11-FEE` EUR 0）沿用这项结论。（review141-1 已修正，见文末“审核修正”一节。）
 - **测试**：`portugal-full.test.ts` › `A · ordinary, stateless and pending naturalisation` › `from 2026-09-01 the stateless branch needs recognition under the Lei 47/2026 procedure`；原有的 `the stateless branch requires recognition and omits adult and means requirements` 的夹具补上认定依据。
