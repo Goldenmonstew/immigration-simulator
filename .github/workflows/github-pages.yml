@@ -17,25 +17,49 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+    outputs:
+      current: ${{ steps.latest.outputs.current }}
     steps:
-      - uses: actions/checkout@v7
+      # A re-run of an older CI must not publish older code. Every later step
+      # (and the deploy job) runs only when this commit is still the tip of main.
+      - name: Check this is the latest main
+        id: latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          if [ "$latest" = "$SHA" ]; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Not publishing $SHA: main is now at $latest."
+          fi
+      - if: steps.latest.outputs.current == 'true'
+        uses: actions/checkout@v7
         with:
           ref: ${{ github.event.workflow_run.head_sha }}
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
+          persist-credentials: false
+      - if: steps.latest.outputs.current == 'true'
+        uses: pnpm/action-setup@v6
+      - if: steps.latest.outputs.current == 'true'
+        uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm build
+      - if: steps.latest.outputs.current == 'true'
+        run: pnpm install --frozen-lockfile
+      - if: steps.latest.outputs.current == 'true'
+        run: pnpm build
         env:
           BUILD_SHA: ${{ github.event.workflow_run.head_sha }}
           BASE_PATH: /${{ github.event.repository.name }}
       # A re-run of CI for a commit from before the base path support would
       # publish root-path pages; refuse to publish those.
       - name: Check the base path
+        if: steps.latest.outputs.current == 'true'
         run: grep -q '/${{ github.event.repository.name }}/_next/' apps/web/out/index.html
-      - uses: actions/upload-pages-artifact@v5
+      - if: steps.latest.outputs.current == 'true'
+        uses: actions/upload-pages-artifact@v5
         with:
           path: apps/web/out
 
@@ -43,6 +67,7 @@ jobs:
   # just-finalised artifact ("No artifacts named github-pages were found").
   deploy:
     needs: build
+    if: needs.build.outputs.current == 'true'
     runs-on: ubuntu-latest
     permissions:
       pages: write

@@ -57,6 +57,10 @@ unset CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID
 
 配置好之后，每当 `main` 分支的 CI（`.github/workflows/ci.yml`）通过，`.github/workflows/deploy.yml` 会自动安装锁文件依赖并构建产物，先部署到预发环境（`https://staging.<项目名>.pages.dev`）运行 `@smoke` 冒烟测试，通过后再部署到正式环境并创建 GitHub Release。在 GitHub **Actions → Deploy to Cloudflare Pages** 查看运行结果，再打开 `https://<项目名>.pages.dev` 确认更新。
 
+- 发布前先查被发布的提交是否仍是 `main` 的最新提交（"Check this is the latest main"）；不是就跳过其余步骤，日志里留一条 `Not deploying <提交>: main is now at <最新提交>.` 的提示，运行仍为成功。这样重跑一次旧的 CI 不会把旧代码发到线上。GitHub Pages 副本的工作流有同样的检查。
+- Cloudflare 的两个密钥只给两次 `wrangler pages deploy`，有写权限的 `GH_TOKEN` 只给版本检查与 "Record release"；构建、安装 Playwright 和冒烟测试读不到它们，检出时也不把令牌留在 git 配置里。
+- "Record release" 失败不阻断：网站此时已经发布，该步骤显示为失败并留下注释，整次运行仍为成功。
+
 错误上报 Worker 的来源白名单在 `apps/error-report/src/index.ts`，站点域名变化时要同步修改并重新部署（2026-11-23 改名后漏改过一次）。
 
 ## 4. clean URL、尾斜杠与缓存
@@ -84,8 +88,8 @@ Cloudflare Pages 的 [Serving Pages：Route matching](https://developers.cloudfl
 ## 6. 回滚
 
 - **Cloudflare Pages 后台回退**：在 Cloudflare **Workers & Pages** 打开 `immigration-simulator` 项目的 **Deployments**，找到上一个正常的生产部署并执行回退（Rollback），把生产环境直接切回上一个部署。
-- **在 GitHub Actions 重跑旧提交的 CI**：在 GitHub **Actions → CI** 找到目标旧提交在 `main` 上的 `push` 运行记录并重新运行；该次 CI 成功后，会触发 `.github/workflows/deploy.yml` 重新构建、预发冒烟并发布该提交到 Cloudflare Pages 生产环境。
-- **GitHub Pages 副本**：同理，重跑旧提交的 CI 也会触发 `.github/workflows/github-pages.yml` 重新发布该提交到 GitHub Pages 副本（目标提交须已支持 `BASE_PATH`）。
+- **在 main 上撤销有问题的改动**：用 `git revert` 开 PR 撤销出问题的提交，合并后照常走 CI、预发冒烟和两处发布。重跑旧提交的 CI 不再能回滚：两个发布工作流都只发布 `main` 的最新提交，旧提交会被跳过。
+- **GitHub Pages 副本**：没有后台回退，只能用上面的撤销 PR。
 - **核对两个地址**：回滚完成后，打开 `https://immigration-simulator.pages.dev` 与 `https://goldenmonstew.github.io/immigration-simulator/`，用页脚显示的版本号核对两个地址是否都已切回目标版本。
 
 ## 7. 不能删除的旧入口
