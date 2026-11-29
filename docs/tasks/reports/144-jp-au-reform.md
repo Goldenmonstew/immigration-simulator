@@ -170,7 +170,7 @@
   - 字段从是否题改成选项后，取值随之改变。这个字段只在本 PR 里出现，还没合并上线，线上没有用旧取值 `true` 保存的草稿或分享链接。
 - **问题 2（8503 豁免条款）**：
   - 问卷提示（中英）改为引用 reg 2.05，分列两种情形：(4) 是获签后发生、本人无法控制并导致情况重大变化的 compelling and compassionate circumstances，适用于包括 820 在内的任何签证；(4AA) 是确有意申请 General Skilled Migration 签证（reg 1.03 定义含 189、190、485、491 等）或 186、187、188、191、482、494 类签证。
-  - 模拟器覆盖的 186、189、190、191 都在 (4AA) 之内；820、858、155 不在，只能走 (4)。
+  - 模拟器覆盖的 186、189、190、191 都在 (4AA) 之内；820、858、155 不在 (4AA) 之内。（review144-3 更正：这里原写"只能走 (4)"不准确。reg 2.05(4AB) 为符合 reg 2.06AAB(2) 的 Safe Haven Enterprise visa 现持有人或前持有人另设豁免依据，2.06AAB(1) 的清单含 820、858。）
   - 引擎说明和政策页摘要同样注明 reg 2.05。
   - 原文核对：legislation.gov.au 版本接口显示最新合订本为 Compilation No. 293（F2026C01242，2026-11-13），reg 2.05 全文、reg 1.03 GSM 定义与 SRC-200 快照（Compilation 292）逐字一致。2026-11-28 起的现行版另含未合并的 F2026L01503、F2026L01607、F2026L01609，后两者的正文未涉及 reg 2.05。因此只在 SRC-560 备注里补定位，没有新存快照。
   - 测试：`the 8503 hint cites reg 2.05 and places (4) and (4AA) under their own circumstances in %s (review144-2)`；引擎 `onshore lodgement notes ...` 与政策页渲染加 reg 2.05 断言。
@@ -189,3 +189,45 @@
 ### 发现与建议（范围外，不实现）
 
 - F2026L01607 在 reg 1.03 加入 onshore application charge 定义（指向 reg 2.12C(10)），可能影响澳大利亚境内递交的收费；F2026L01609 的 "Other Measures" 部分也未核对。建议另开任务对照这两份条例检查澳大利亚的费用与各路径规则。
+
+## 审核修正（review144-3）
+
+### 做了什么
+
+| PROGRESS | commit | 内容 |
+|---|---|---|
+| 1715 | `Fix: 澳大利亚 8503 豁免区分 reg 2.05(4) 与 (4AA) 并按 2.07AG 判定（review144-3）` | 问题 1、问题 2、风险、建议。 |
+| 1716 | `Docs: 任务 144 报告补审核修正（review144-3）` | 本节，以及上文"820、858、155 只能走 (4)"的更正。 |
+
+- **问题 1（(4AA) 豁免被用于境内 820）**：
+  - 原文：reg 2.07AG(1) 规定，8503 按 reg 2.05(4AA) 获豁免的人，只能有效递交 General Skilled Migration 签证（reg 1.03 定义的 13 个类别）以及 186、187、188、191、482、494 类签证；(2) 对按 (5A) 豁免的 8534 作同样限制（SRC-200；Compilation 293 逐字一致）。
+  - 现有答项结构允许不加新题，就把"已获正式豁免"拆成"按 reg 2.05(4) 等不限签证类别的依据获准"（`waived-general`）和"按 reg 2.05(4AA) 或 (5A) 获准（只可递交技术类签证）"（`waived-skilled`）。原取值 `waived` 保留，表示依据未说明。
+  - 清单放进 policy-data 参数 `skilledWaiverVisas`，附 SRC-200 reg 1.03、2.05(4AA)、(5A)、2.07AG 定位。引擎的境内递交检查（`withNoFurtherStay`）按本次申请的签证类别判断：
+    - `waived-skilled`：186、189、190、191 满足；820、858、155 不满足。
+    - `waived-general`：都满足。
+    - 旧取值 `waived`：对清单内的签证保持原结论（两种依据都有效，结论相同）；对清单外的签证回到"待确认"，以免把 (4AA) 豁免误判为有效。
+  - 清单外的签证在结果说明里加一句："按 reg 2.05(4AA) 获准的豁免不适用于本签证（reg 2.07AG(1)）"。问卷提示和政策页摘要同步写明这项限制。
+  - 测试：
+    - 引擎 `a 186 lodged onshore accepts an 8503 waiver %s (review144-3)`（三种取值都满足）。
+    - 引擎 `an 858 lodged onshore cannot rely on a (4AA) waiver (review144-3)`。
+    - 820 的 `onshore-status` 用例：`waived-skilled` 不满足，`waived-general` 满足，`waived` 待确认。
+    - 问卷 `an older answer "waived" keeps the result for %s only where a (4AA) waiver also counts (review144-3)`（旧分享回读：186 满足、858 待确认，问卷提供两个新选项）。
+    - 原有两条把 `waived` 当作通用豁免的引擎测试，改用 `waived-general`。
+- **问题 2（问卷把豁免写成只有两种）**：中英文提示改为"访客签证持有人常见的两项依据"，并注明另有 reg 2.05(4AB)（Safe Haven Enterprise visa 现持有人或前持有人）等依据，不在本模拟范围。(4AB) 与 2.06AAB(1)、(2) 已回原文核对，两版合订本逐字一致，SRC-560 备注补了这两条的定位。报告上文的绝对表述已更正。测试：`the 8503 hint lists the (4AA) visas from the parameters, is not exhaustive and limits a (4AA) waiver in %s (review144-3)`。
+- **风险（新分支盖过已有居住豁免）**：已有的居住豁免 `residenceOverride`（未成年人，或已确认适用法定替代居住依据）现在优先于"曾是公民而缺首次入境日→`UNKNOWN`"。测试：`for %s, an existing residence override outranks a missing first arrival (review144-3)`（未成年人与已确认替代依据两个探针，最后 12 个月两项都为 MET）。
+- **建议**：
+  - 中英文 8503 提示与政策页摘要用占位符，由 `withAustraliaPolicy` 从参数填入 (4AA) 清单、访客签证生效日与类别；s22(2) 提示里的"12 个月"取自 `citizenshipPermanentMonths`。
+  - 只评估 191 等非入籍路径时，首次入境日改用不指向"下一问"的提示（`au.form.firstArrivalHintPlain`）。测试：`the first arrival hint only points to the s22(2) question when it is shown (review144-3)`。
+  - 原 review144-2 的提示断言改为按参数填入后的文字。
+- 日本部分这一轮没有改动。
+
+### 怎么验证的
+
+- 每项先写测试并确认失败，再改代码。
+- 完整验收：`VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test && pnpm build`，日志 `<scratchpad>/gate-144-review3.log`。退出码 0；测试 policy-data 67、engine 6208（1 skipped）、game 1616、web 1400、scripts 28 全部通过，build 完成。
+- e2e 四份 spec（端口 4514），日志 `<scratchpad>/e2e-144-review3.log`。26 passed，退出码 0；跑前确认端口空闲，跑完删除 `apps/e2e/test-results`。
+
+### 没做或没验证的
+
+- 没有做浏览器视觉验收。
+- (4AB) 依据（Safe Haven Enterprise visa）不建模。问卷没有对应选项；这类用户可以选"按 reg 2.05(4) 等不限签证类别的依据获准"。
