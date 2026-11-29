@@ -6,6 +6,7 @@ import type { GameCountry, GameKinds, State } from './types';
 import styles from '../uk/game/game.module.css';
 import { localText, useGameText } from './game-ui';
 import type { createLocationMenu } from './location-menu';
+import { visaPlaceOf } from './session';
 
 export function createEventCards<K extends GameKinds>(
   c: GameCountry<K>,
@@ -42,6 +43,7 @@ export function createEventCards<K extends GameKinds>(
   }) {
     const { t, locale } = useGameText(c.id);
     const notice = c.visaNotice?.(state);
+    const place = visaPlaceOf(c, state);
     return (
       <section>
         <h3>{t('game.visaReminderTitle')}</h3>
@@ -54,9 +56,9 @@ export function createEventCards<K extends GameKinds>(
                 c.visaStatus(state).months,
               )}
         </p>
-        {c.visaPlace?.(state) !== null && (
+        {place !== null && (
           <button className={styles.secondary} onClick={onVisit}>
-            {t('game.visaVisit')}
+            {t(c.visaVisitLabels?.[place] ?? 'game.visaVisit')}
           </button>
         )}
       </section>

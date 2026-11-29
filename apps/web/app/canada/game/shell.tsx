@@ -23,6 +23,7 @@ import {
 } from '../../../lib/country-module';
 import { encodeDraft } from '../../../lib/share';
 import { countryPath } from '../../../lib/site-countries';
+import { lapsedBy } from '../../game-shell/session';
 import { createGameShell } from '../../game-shell/shell';
 import type { GameCountry } from '../../game-shell/types';
 import styles from '../../uk/game/game.module.css';
@@ -96,9 +97,12 @@ export function gameDraft(state: CaState): CanadaDraft {
   });
 }
 
-/** The game's assessment as the result page shows it. */
+/**
+ * The game's assessment as the result page shows it: the same one the
+ * progress bars read (`shownAssessment`, review133-3).
+ */
 export const shownResult = (state: CaState) =>
-  presentCanadaResult(state.result, goalsOf(state));
+  presentCanadaResult(caGame.shownAssessment(state), goalsOf(state));
 const shownPathway = (state: CaState, column: CaColumn) =>
   shownResult(state).columns[0]?.pathways.find(
     (pathway) => pathway.id === caGame.columnPathway(state.timeline, column),
@@ -109,7 +113,7 @@ const assessment = (state: CaState, idPrefix: string) => (
   <CountryAssessmentColumns
     country={canadaModule}
     result={shownResult(state)}
-    simulationDate={caGame.assessedOn(state)}
+    simulationDate={caGame.shownAssessedOn(state)}
     idPrefix={idPrefix}
   />
 );
@@ -132,15 +136,24 @@ export const caCountry: GameCountry<CaKinds> = {
     { id: 'cit', label: 'ca.game.citColumn' },
   ],
   outcomeLabel: ({ outcome, earliestDate }, t) =>
-    isDecisionOutcome(outcome)
-      ? t(`outcome.${outcome}`)
-      : t(`country.status.${outcome}`).replace(
-          '{date}',
-          earliestDate ?? t('result.undetermined'),
-        ),
+    outcome === 'READY'
+      ? t('ca.game.citReady')
+      : outcome === 'FILED'
+        ? t('ca.game.citFiled')
+        : outcome === 'CITIZEN'
+          ? t('ca.game.citizen')
+          : isDecisionOutcome(outcome)
+            ? t(`outcome.${outcome}`)
+            : t(`country.status.${outcome}`).replace(
+                '{date}',
+                earliestDate ?? t('result.undetermined'),
+              ),
   missingRules(state, id) {
     const titles = caGame
-      .pathwayOf(state.result, caGame.columnPathway(state.timeline, id))
+      .pathwayOf(
+        caGame.shownAssessment(state),
+        caGame.columnPathway(state.timeline, id),
+      )
       ?.checks.filter((check) => !check.advisory && check.status !== 'MET')
       .map((check) => check.title);
     return titles?.length ? [...new Set(titles)] : undefined;
@@ -151,6 +164,7 @@ export const caCountry: GameCountry<CaKinds> = {
     // so it raises no reminder or warning colour.
     renewed: state.timeline.document.kind === 'pr-card',
     validTo: state.timeline.document.expires,
+    expired: lapsedBy(state, state.timeline.document.expires),
   }),
   furnishingNames: caGame.caFurnishingNames,
   absences: (state) =>
@@ -197,6 +211,11 @@ export const caCountry: GameCountry<CaKinds> = {
             </div>
           )}
         </dl>
+        {/* The bar's "ready to apply" reads this assessment: only the fees,
+            paid with the application, are left (review133-3). */}
+        {caGame.progress(state)[id].outcome === 'READY' && (
+          <p>{t('ca.game.feesOnFiling')}</p>
+        )}
       </>
     );
   },

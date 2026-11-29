@@ -10,7 +10,7 @@ import {
   greeceFull2026_11,
   type SourceRef,
 } from '@uk-immigration/policy-data';
-import { addDays, addMonths, firstWeekday } from '../../calendar';
+import { addMonths, quarterWorkday } from '../../calendar';
 import type { EvaluationAdapter } from '../../content-pack';
 import type { GameState, IsoDate, Progress } from '../../model';
 import { grBalance as b } from './balance';
@@ -90,12 +90,8 @@ export function renewalWindow(expiry: IsoDate) {
   };
 }
 
-/**
- * A quarter's one working day, as the shared calendar sets it: the first
- * Tuesday after the quarter's first week.
- */
-export const quarterWorkday = (quarter: IsoDate) =>
-  firstWeekday(addDays(quarter, 7), 2);
+/** A quarter's one working day, as the shared calendar sets it. */
+export { quarterWorkday };
 
 /**
  * The working day play resumes on after a trip back by this date: trips end

@@ -199,10 +199,13 @@ export const jpEvents: JpEvent[] = [
     id: 'jp-hatsumode',
     channel: 'morning',
     season: 1,
-    title: t('新年参拜', 'First shrine visit'),
+    title: t('新年参拜之前', 'Before the New Year visit'),
+    // The winter quarter's days are in December and on Setsubun: none falls
+    // in the New Year's first days, so this is the visit before them.
+    when: [{ dayKind: 'weekend' }],
     text: t(
-      '神社前排着长队。投一枚硬币，拍两下手，许个今年的愿。',
-      'A long queue at the shrine. Drop a coin, clap twice and make this year’s wish.',
+      '神社已经在为新年参拜搭帐篷，元旦这里会排长队。趁人少先来，投一枚硬币，拍两下手，许个来年的愿。',
+      'The shrine is putting up tents for the New Year visits; on New Year’s Day the queue will be long. Come early while it is quiet: drop a coin, clap twice and make a wish for the year ahead.',
     ),
     weight: 3,
     once: true,
@@ -233,6 +236,8 @@ export const jpEvents: JpEvent[] = [
     id: 'jp-year-end-clean',
     channel: 'place:home',
     season: 1,
+    // A December weekend, not Setsubun in February.
+    when: [{ dayKind: 'weekend' }],
     title: t('年末大扫除', 'Year-end clean'),
     text: t(
       '楼里的邻居都在擦窗户。按习惯，年底要把家里打扫干净再迎新年。',

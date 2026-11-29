@@ -431,8 +431,8 @@ const nurse: AuCharacter = {
   opening: opening(
     'nurse',
     t(
-      '海鸥在屋顶上吵。今天是在金合欢湾的第二个秋天的第一天，冰箱上贴着这周的排班表，还有一张写着「报税、体检、无犯罪证明」的便利贴。',
-      'Gulls squabble on the roof. It’s the first day of your second autumn in Wattle Bay. The fridge holds this week’s roster and a sticky note: “tax, medical, police check”.',
+      '海鸥在屋顶上吵。今天是在金合欢湾的第二个秋天，冰箱上贴着这周的排班表，还有一张写着「报税、体检、无犯罪证明」的便利贴。',
+      'Gulls squabble on the roof. It’s your second autumn in Wattle Bay. The fridge holds this week’s roster and a sticky note: “tax, medical, police check”.',
     ),
     [
       {

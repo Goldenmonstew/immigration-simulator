@@ -36,6 +36,7 @@ export const jpGameContent: GameContentPack<
   loadCharacter: async (id) => hooks.characterOf(id),
   characterOf: hooks.characterOf,
   fishingSpot: { zhCN: '大冈川', en: 'the Ōoka River' },
+  harvestSpot: { zhCN: '市民农园', en: 'the community garden' },
   places: jpPlaces,
   actions: jpActions,
   informationAction: { id: 'assessment', place: 'council' },

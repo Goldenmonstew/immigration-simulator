@@ -18,7 +18,7 @@ import {
   irelandFull2026_11,
   type SourceRef,
 } from '@uk-immigration/policy-data';
-import { addDays, addMonths, firstWeekday } from '../../calendar';
+import { addDays, addMonths, quarterWorkday } from '../../calendar';
 import type { EvaluationAdapter } from '../../content-pack';
 import type { GameState, IsoDate, Locale, Progress } from '../../model';
 import { ieBalance as b } from './balance';
@@ -295,12 +295,8 @@ export function awaitingIsdOnly(
 export const renewalOpens = (expiry: IsoDate) =>
   addDays(expiry, -full.registration.value.earlyRenewalWeeks * 7);
 
-/**
- * A quarter's one working day, as the shared calendar sets it: the first
- * Tuesday after the quarter's first week (game.ts beginDay).
- */
-export const quarterWorkday = (quarter: IsoDate) =>
-  firstWeekday(addDays(quarter, 7), 2);
+/** A quarter's one working day, as the shared calendar sets it. */
+export { quarterWorkday };
 
 /** The working day play resumes on after a trip back by `through`. */
 export function returnWorkday(state: IeState, through: IsoDate) {

@@ -392,7 +392,7 @@ const spouseEvents: UsEvent[] = [
     id: 'sp-lunar-new-year',
     channel: 'phone',
     season: 1,
-    title: t('成都来的拜年电话', 'New Year greetings from Chengdu'),
+    title: t('成都来的视频电话', 'A video call from Chengdu'),
     text: t(
       '妈妈在视频里端着一盘香肠腊肉：“你们那边过年吗？马库斯会包饺子不？”',
       'Mom holds a plate of cured sausage up to the camera. “Do you celebrate over there? Can Marcus fold dumplings?”',
