@@ -145,7 +145,7 @@ test('the service worker precaches about and uses the new cache version', async 
   );
   expect(await offlinePages().json()).toContain('/uk/about');
   expect(source).toContain("fetch(at('/offline-pages.json')");
-  expect(source).toContain('2026-11-29-reform2');
+  expect(source).toContain('2026-11-29-reform3');
 });
 
 test('the privacy note says which copy of the site counts visits', () => {

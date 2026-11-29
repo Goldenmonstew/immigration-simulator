@@ -154,18 +154,20 @@ export function QuestionnaireShell<D extends CountryDraft, K>({
         <p id="form-progress-label" className={form.progress}>
           {t('form.step')} {position + 1} {t('form.of')} {sequence.length}
         </p>
-        <div
-          className={form.stepProgress}
-          role="progressbar"
-          aria-labelledby="form-progress-label"
-          aria-valuemin={0}
-          aria-valuemax={sequence.length}
-          aria-valuenow={position + 1}
-        >
-          <span
-            style={{ width: `${((position + 1) / sequence.length) * 100}%` }}
-          />
-        </div>
+        {sequence.length > 1 && (
+          <div
+            className={form.stepProgress}
+            role="progressbar"
+            aria-labelledby="form-progress-label"
+            aria-valuemin={0}
+            aria-valuemax={sequence.length}
+            aria-valuenow={position + 1}
+          >
+            <span
+              style={{ width: `${((position + 1) / sequence.length) * 100}%` }}
+            />
+          </div>
+        )}
         <h1 ref={heading} tabIndex={-1}>
           {t(sequence[position].title)}
         </h1>

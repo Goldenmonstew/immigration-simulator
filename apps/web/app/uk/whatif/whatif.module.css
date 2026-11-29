@@ -29,6 +29,21 @@
   padding: 0;
   accent-color: #1d70b8;
 }
+/* Disabled controls look switched off, not merely empty. */
+.field input:disabled,
+.field select:disabled {
+  border-color: #b1b4b6;
+  background: #f3f2f1;
+  color: #505a5f;
+  cursor: not-allowed;
+}
+.field input[type='range']:disabled {
+  accent-color: #929191;
+}
+.field:has(:disabled) label {
+  color: #505a5f;
+  font-weight: 400;
+}
 .income {
   min-width: 0;
   margin: 0 0 24px;
@@ -75,16 +90,65 @@
   color: #505a5f;
 }
 .change {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  gap: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
   align-items: baseline;
   font-size: 1rem;
+}
+.ruleMeta {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 16px;
+}
+.values {
+  display: inline-block;
+  white-space: nowrap;
 }
 .error {
   color: #d4351c;
 }
+.summary {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid #b1b4b6;
+  border-left: 5px solid #1d70b8;
+  background: #f3f7fa;
+}
+.summary h2 {
+  font-size: 1.2rem;
+  margin-bottom: 8px;
+}
+.summary ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.summary li + li {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #b1b4b6;
+}
+.summary p {
+  margin: 4px 0;
+  font-size: 1rem;
+}
+.summary li > button {
+  min-height: 44px;
+  padding: 8px 0;
+  border: 0;
+  background: transparent;
+  color: #1d70b8;
+  font-size: 1rem;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  cursor: pointer;
+}
 @media (min-width: 768px) {
+  .summary {
+    display: none;
+  }
   .layout {
     grid-template-columns: 280px minmax(0, 1fr);
     gap: 32px;

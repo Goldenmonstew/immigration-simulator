@@ -320,3 +320,25 @@ test.each(['zh-CN', 'en'] as const)(
     expect(hud).not.toContain(t('gr.game.visaUrgent', locale));
   },
 );
+
+// The phone badge abbreviates the full label; only Japan's counts down the
+// period of stay itself (review156-2).
+test.each([
+  [jpCountry, jpShell, '在留期限剩余', '在留剩'],
+  [nzCountry, nzShell, '旅行条件剩余', '剩'],
+] as unknown as [
+  GameCountry<GameKinds>,
+  { StatusBar: React.ComponentType<{ state: unknown }> },
+  string,
+  string,
+][])(
+  'the %s phone badge in Chinese matches its full label',
+  (c, shell, full, short) => {
+    const state = c.game.newGame(c.game.characters[0].id, 4, 'zh-CN');
+    const { months } = c.visaStatus(state);
+    const hud = render(<shell.StatusBar state={state} />, 'zh-CN');
+    expect(hud).toContain(`aria-label="${full} ${months} 个月"`);
+    expect(hud).toContain(`${short}${months}月</span>`);
+    if (c.id !== 'jp') expect(hud).not.toContain('在留剩');
+  },
+);
