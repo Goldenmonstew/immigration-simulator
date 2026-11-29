@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { evaluateCanadaFull } from '../src';
 import type { FamilyAnswers } from '../src/canada-full/family';
@@ -727,4 +728,58 @@ test('task 148: R74 notes the expired R117(9)(d) public policy (SRC-570)', () =>
   // sent back within the policy period.
   expect(check.explanation).toContain('之后才发回重审的不适用');
   expect(en.explanation).toContain('sent back only after');
+});
+
+// review148-4 #2: a sponsor who never applied for permanent residence (for
+// example a Canadian citizen by birth) has no non-accompanying family member
+// from such an application; the question's "yes" covers that case.
+test.each([
+  [true, 'MET'],
+  [false, 'NOT_MET'],
+  [undefined, 'UNKNOWN'],
+] as const)(
+  'task 148: citizen-by-birth sponsor of a partner and accompanying child, prior-application answer %s → %s',
+  (answer, expected) => {
+    const result = filedFamily(
+      {
+        child: {
+          ...base.child,
+          custodyAndConsentReady: true,
+          priorDisclosureExamOrExceptionConfirmed: answer,
+        },
+      },
+      undefined,
+      undefined,
+      undefined,
+      [accompanyingMinor],
+    );
+    expect(result.checks.find((c) => c.id === 'CA-R74')?.status).toBe(expected);
+  },
+);
+
+// review148-4 #1: the result text, the question and the register note follow
+// the same statutory wording.
+test('task 148: R117(9)(d) wording matches in the result, question and register', () => {
+  const register = readFileSync(
+    new URL('../../../docs/SOURCES.md', import.meta.url),
+    'utf8',
+  );
+  const note = register.slice(register.indexOf('### SRC-570 '));
+  const section = note.slice(0, note.indexOf('\n### ', 1));
+  expect(section).not.toContain('未申报或未接受检查');
+  expect(section).toContain('不随行家庭成员且未接受检查');
+  const form = readFileSync(
+    new URL('../../../apps/web/i18n/countries/canada-form.ts', import.meta.url),
+    'utf8',
+  );
+  expect(form).toContain(
+    '担保人从未申请过永久居民身份（例如出生即为加拿大公民）',
+  );
+  expect(form).toContain(
+    'The sponsor never applied for permanent residence (for example, a Canadian citizen by birth)',
+  );
+  const zh = filedFamily({}).checks.find((c) => c.id === 'CA-R74')!.explanation;
+  expect(zh).toContain('不随行家庭成员且未接受检查');
+  expect(zh).toContain('只靠重新考虑或发回重审取得适用资格');
+  expect(zh).toContain('当日仍在审的早期收件已满足时间条件');
 });
