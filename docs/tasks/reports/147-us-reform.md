@@ -1,0 +1,71 @@
+# 任务 147：美国——改革文件调研查出的规则修正
+
+实现者：Claude Opus 5.5（子 agent）。分支 `fable/147-us-reform`。
+
+## 原文出处与核对
+
+- Proclamation 10998 of December 16, 2025，*Restricting and Limiting the Entry of Foreign Nationals To Protect the Security of the United States*，90 FR 59717–59729（FR Doc. 2025-23570，2025-12-19 公布）。登记为 SRC-280。
+  - govinfo 官方 PDF：<https://www.govinfo.gov/content/pkg/FR-2025-12-19/pdf/2025-23570.pdf>（13 页，物理页 p<N> = 90 FR 59716+N）
+  - Federal Register 全文 HTML：<https://www.federalregister.gov/documents/full_text/html/2025/12/19/2025-23570.html>
+  - 两份都用命令行 GET 直接取得（HTTP 200），没有用 travel.state.gov 或二手来源。
+- 2026-11-29 用 Federal Register API 按 "10998" 检索 2025-12-20 之后的文件：只有国务院授权通知与难民名额决定，没有修改本公告的总统文件。
+
+### 与调研摘要的差异
+
+| 摘要 | 原文 | 处理 |
+|---|---|---|
+| 2026-01-01 起暂停 39 国国民以移民身份入境 | 一致。§10 p12 生效时间为 2026-01-01 美东 0:01；§§2–5 p6–p10 合计 39 国（全部暂停 19 国、部分暂停 20 国），全部与部分暂停都暂停以移民身份入境。另有一类摘要没提：持巴勒斯坦权力机构签发或背书的旅行证件者（§4(h) p7–p8）同样全部暂停。 | 国别清单与 PA 证件都放进 `entrySuspension` 参数；问卷说明中写明 PA 证件也选"是"。 |
+| 家属移民签证不再整体例外 | 一致。序言 p3 写明亲属移民签证不再作为宽泛的类别例外；§6(c) p11 以新例外取代 Proclamation 10949 §4(b)。 | 直系亲属不再豁免，测试固定。 |
+| 例外情形 | §6(b) p10–p11 只剩六类：永久居民；持非受限国护照的双重国籍者；A、C-2/3、G、NATO 非移民签证；大型体育赛事运动员；8 U.S.C. 1101(a)(27)(D) 美国政府雇员 SIV；伊朗受迫害的少数族裔与宗教少数群体移民签证。§6(d)–(f) 为个案国家利益例外。原 10949 的收养、阿富汗 SIV 例外不再列出。 | 与领馆移民签证有关的四类（双重国籍、美国政府雇员 SIV、伊朗少数群体、已获国家利益例外）建模为满足；永久居民、外交与体育类是非移民或已有绿卡的情形，不进入领馆移民签证路径。 |
+| 原文没写清的情形 | §6(a) p10 只适用于生效日身处境外且没有有效签证者，没写这类人此后另行申请移民签证是否适用，也没写"有效签证"是否含非移民签证。 | 选此情形输出 `UNKNOWN`，登记 PD-235。 |
+| 境内调整身份不受影响 | 公告按 INA 212(f) 限制"入境"，§6(a) 也以身处境外为前提，没有提到境内调整身份。 | 境内调整身份（及难民、庇护转永居）不加这项检查。 |
+
+## 1. 做了什么（按 commit）
+
+| PROGRESS | commit | 内容 |
+|---|---|---|
+| 1760 | `Docs: 登记美国 Proclamation 10998 入境暂停原文与未定细节` | `docs/SOURCES.md` 登记 SRC-280（官方 URL、两份快照的 SHA-256、物理页换算、§§1–10 定位与国别清单），`docs/pending-details.md` 新增"美国入境暂停公告（任务 147）"一节：PD-235（生效日在美或持有效签证者此后申请移民签证）、PD-236（公告此前与此后的版本，Proclamation 10949 期间未建模）。编号选在空档：SRC-280 在美国 SRC-290 段之前，PD-235/236 在 PD-234 与 PD-240 之间，避开其他并行分支可能接着最大值往后编的号。 |
+| 1761 | `Feat: 美国参数加 Proclamation 10998 入境暂停国别与生效日` | `packages/policy-data/src/parameters/united-states-2026-11.ts`：来源 `entrySuspension`（SRC-280 §§2–6、8(c)–(d)、10，90 FR 59721–59728；SRC-311 8 U.S.C. 1182(f)），参数 `entrySuspension`（`effective: '2026-01-01'`，`full` 19 国、`partial` 20 国、`travelDocuments: ['Palestinian Authority']`）。 |
+| 1762 | `Feat: 美国领馆移民签证加 Proclamation 10998 入境暂停检查` | 引擎 `UsAdmissionAnswers` 加 `entrySuspensionCovered?: boolean` 与 `entrySuspensionException?`（`none`、`other-passport`、`us-government-siv`、`iran-minority`、`national-interest`、`in-us-or-visa-at-effective-date`）。`admission.ts` 的领馆分支加 `US-ENTRY-SUSPENSION`：不在名单内为满足；在名单内且无例外为不满足；四类例外为满足；未答或生效日情形为 `UNKNOWN`（后者带 PD-235）。只影响签证核准（`filingStatus: 'NOT_APPLICABLE'`），NVC 递件照常。裁决日（未填时为模拟日）早于生效日时 `applicable: false`，沿用旧规则。亲属、职业（含 EB-5、Gold Card）与"调整身份或领馆移民签证"三条路径的领馆分支都经过这项检查。 |
+| 1763 | `Feat: 美国问卷与政策页加 Proclamation 10998 入境暂停` | 问卷"调整身份或领馆程序"一步，领馆办理时加两问：是否为公告所列国家的国民（说明里列出 39 国与 PA 证件），选"是"时再问适用的例外。政策页：规则目录多出 `US-ENTRY-SUSPENSION`（含 PD-235），参数表显示国别清单，变更记录加 2026-01-01 一条，`lib/sources.ts` 加 SRC-280 链接。 |
+| 1764 | `Docs: 任务 147 报告` | 本报告。 |
+
+### 问法与理由（国籍属敏感个人信息）
+
+- 只问"是否为公告所列国家的国民（或持 PA 证件）"，是／否／不清楚三选，不问、不存具体国籍。判断这条规则只需要知道是否在名单内：全部暂停与部分暂停对移民签证的效果相同，所以名单内的国家不需要再区分。
+- 只在领馆办理移民签证时问；境内调整身份、入籍、返美等路径不显示，答案也不进入评估（`activeAnswers` 会剪掉未显示问题的答案）。
+- 例外一问只在答"是"时出现，选项只覆盖原文对移民签证有意义的例外与 PD-235 的情形。
+- 问题说明写明：只问是否属于名单、不记录具体国籍；答案只保存在本机和用户自己复制的分享链接里。网站没有任何答案上报：`lib/report.ts` 的错误上报只发错误类型与代码位置，反馈链接不带答案。
+
+### 旧草稿、旧分享链接与游戏
+
+- 两个新字段都是选填。旧草稿与旧分享链接（包括已完成的领馆案）照常打开，新问题按未答处理，入境暂停一项为 `UNKNOWN`，其他结论不变；测试 `the entry suspension question asks only about the list and old drafts read it as unanswered (task 147)` 覆盖。
+- 美国游戏的两名角色只走 `US-CONDITIONS`、`US-TRAVEL`、`US-SPOUSE`、`US-NATURALIZATION`（均为已有绿卡的情形），从不进入领馆移民签证分支，游戏的评估与结局链接草稿都不受影响，已上线存档照常可读；`packages/game/src/packs/us/` 与 `apps/web/app/united-states/game/` 没有改动。
+
+## 2. 怎么验证的
+
+- 先写测试再改代码。引擎（`packages/engine/test/united-states-full.test.ts`，`task 147 Proclamation 10998 entry suspension`）：
+  - `lists 39 countries and the Palestinian Authority documents`
+  - `a national of a listed country cannot get an immigrant visa without an exception`（递交 MET、核准 NOT_MET，来源含 SRC-280）
+  - `family immediate relatives are no longer a categorical exception`
+  - `the %s exception lifts the suspension`（四类例外）
+  - `an unanswered nationality or exception, or the effective-date scope, is to be confirmed`（含 PD-235）
+  - `a decision before 2026-01-01 keeps the earlier rules`（2025-12-31 不适用，2026-01-01 适用）
+  - `employment and Gold Card consular visas are checked, adjustment of status is not`
+  - 原有领馆测试的公共答案 `admission` 加 `entrySuspensionCovered: false`，其余 748 项结论不变。
+- 页面（`apps/web/test/united-states.test.tsx`）：上述旧草稿回读测试；`the policy page shows the entry suspension rule, list and change (task 147)`；英文说明逐一包含参数里的 39 个国名；原有规则数 105 → 106，美国来源范围加 SRC-280。
+- 完整验收 `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test && pnpm build` 在最后跑了一次，退出码 0：error-report 3 项、policy-data 23 项、engine 6184 项（1 项跳过）、game 1616 项、web 1382 项、scripts 28 项全部通过，build 成功；英国平衡测试没有超时。
+- e2e（确认 4517 端口空闲后）：`E2E_PORT=4517 npx playwright test tests/united-states.spec.ts tests/united-states-game.spec.ts --project=desktop --reporter=line`，7 项通过。服务由 Playwright 随测试启停，跑完端口无监听；已删除 `apps/e2e/test-results`。
+
+## 3. 没做或没验证的
+
+- Proclamation 10949（2025-06-09 至 2025-12-31）期间的限制与当时的例外（含直系亲属、收养、阿富汗 SIV）没有建模：裁决日早于 2026-01-01 时整项不适用，登记在 PD-236。
+- SB-1 返美居民移民签证（`US-TRAVEL`）没有加这项检查：公告 §6(b)(i) 例外永久居民，SB-1 申请人以保有永居身份为前提。
+- 没有在浏览器里截图做视觉验收（领馆程序一步多出的两问与长说明），留给 Fable。
+- 部分暂停国对 B、F、M、J 非移民签证的限制、K-1 等非移民签证不在本模拟范围内。
+
+## 4. 发现与建议（范围外，不实现）
+
+- 入籍费拟议规则尚未定稿，按 brief 属 (c)／(d)，未处理。
+- 公告 §7(a) 每 180 天评估一次是否调整；建议在每周来源核对中加入 Federal Register 对 "Proclamation 10998" 的检索，出现修订公告时更新 `entrySuspension` 参数。
+- USCIS 对受限国国民的境内申请曾另有暂停、复核的政策备忘录（线索，尚未取得原文核对）。本公告本身不涉及境内调整身份；若要反映这类处理，需要另取 USCIS 原文并另开任务。
