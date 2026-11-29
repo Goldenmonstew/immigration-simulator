@@ -729,4 +729,6 @@ export const sourceUrls: Record<string, string> = {
     'https://www.irishimmigration.ie/wp-content/uploads/2023/10/FORM8-CTZ3-Version-7.2-Oct2023.pdf',
   'SRC-590':
     'https://data.oireachtas.ie/akn/ie/debateRecord/dail/2026-10-01/writtens/mul@/dbsect_322.xml',
+  'SRC-630': 'https://www.moj.go.jp/isa/content/001416944.pdf',
+  'SRC-631': 'https://www.moj.go.jp/isa/immigration/faq/kanri_qa_00003.html',
 };

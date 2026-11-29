@@ -459,6 +459,8 @@
 | SRC-569 | GUIDANCE | ISD：Form 8（CTZ3）成年人入籍申请表 Version 7.2 Oct 23（PDF 31 页）：p5 受扶养子女可由父母许可覆盖至 23 岁 | https://www.irishimmigration.ie/wp-content/uploads/2023/10/FORM8-CTZ3-Version-7.2-Oct2023.pdf | 2023-10-16（PDF 创建日） | 2026-11-29 | `policy-sources/2023-10-16-ie-isd-form8-ctz3.pdf`（sha256 `944557ed2d3f1e36745f17ed352b73eaf2f29a6c057878154417cc4db03b8376`） | archived |
 | SRC-575 | GUIDANCE | 新西兰：INZ Australian Resident Visa（澳大利亚公民与永久居民到埠获发的居民签证） | https://www.immigration.govt.nz/visas/australian-resident-visa/ | 页面无版本日 | 2026-11-29 | `policy-sources/2026-11-29-nz-inz-australian-resident-visa.html`（sha256 `cf8c604979359d767aafa6d11eed52cc0705df7193bdb13a35b35aba71a96f3f`） | archived |
 | SRC-590 | PARLIAMENT | Dáil Éireann 书面答复（司法、内政与移民部国务部长）：2026-02-10 PQ 782 [9192/26]（"It is existing policy that temporary immigration permissions do not count towards reckonable residence"，拟修法明确排除临时保护）；2026-10-01 PQ 385 [69667/26]（"Existing policy is that … time spent in the State on the basis of temporary protection … is not reckonable for naturalisation purposes. The legislation will be clarified to reflect this position."）。经 Oireachtas 官方开放数据 API 取得 XML | https://data.oireachtas.ie/akn/ie/debateRecord/dail/2026-02-10/writtens/mul@/dbsect_557.xml ；https://data.oireachtas.ie/akn/ie/debateRecord/dail/2026-10-01/writtens/mul@/dbsect_322.xml | 2026-02-10；2026-10-01 | 2026-11-29 | `policy-sources/2026-02-10-ie-pq-782-temporary-protection-citizenship.xml`（sha256 `4414e03b74322d3491a6f24dd86d342314fb7fd21ba735bb711581b58b844a52`）；`policy-sources/2026-10-01-ie-pq-385-temporary-protection-reckonable.xml`（sha256 `68aec8b50101278853f363476861d98ff2e6beee3a704fb5070398aeeb00bd04`） | archived |
+| SRC-630 | GUIDANCE | 日本 · 出入国在留管理庁「永住者の在留資格の取消しに関するガイドライン」（令和８年１０月１日策定，PDF 11 页，与 HTML 页同文）：入管法第22条の4第1項第8号（入管法上の義務、故意に公租公課の支払をしないこと）、第9号（特定の刑罰法令違反による拘禁刑）的解释与事例，第22条の6 职权变更与取消的判断 | https://www.moj.go.jp/isa/content/001416944.pdf ；https://www.moj.go.jp/isa/11_00118.html | 2026-10-01 | 2026-11-29 | `policy-sources/2026-11-29-jp-isa-pr-revocation-guideline.pdf`（sha256 `017f5f61a1af516eeb832e59c8b0313e0f1a795f88882ecfd225fa7fcc49ede2`）；`policy-sources/2026-11-29-jp-isa-pr-revocation-guideline.html`（sha256 `eb6139af971a231bb4f72ffaea87ca84da950f6739e59ad58d68e0dc9b5d79b8`） | archived |
+| SRC-631 | GUIDANCE | 日本 · 出入国在留管理庁「永住許可制度の適正化Q＆A」（Q1–Q17：永住許可要件の明確化、取消事由の追加、職権による在留資格の変更、取消しの手続） | https://www.moj.go.jp/isa/immigration/faq/kanri_qa_00003.html | 页面无日期 | 2026-11-29 | `policy-sources/2026-11-29-jp-isa-pr-reform-qa.html`（sha256 `3240a7ee2a40fe229142803bb74918c378b538aeedd550f5822ebf54af356fe5`） | archived |
 
 ## 登记备注（按 SRC）
 
@@ -2142,7 +2144,7 @@ SRC-349 BOE · RDL 3/2004，IPREM 制定机制。
 
 ## SRC-441 入管法 2027-04-01 施行版
 
-- 第22条第2項，永住义务；第22条の4、第22条の6，许可后的取消及变更。
+- 第22条第2項，永住义务；第22条の4、第22条の6，许可后的取消及变更。第22条の4第1項本文把难民认定与补完的保护对象者认定者除外；第8号（永住者不遵守本法规定的义务〔第11、12号的住居地申报除外〕或故意不支付公租公課）、第9号（永住者因所列刑法章节与特别法罪名被判拘禁刑）为令和6年法律第60号新增，原第8–10号顺延为第10–12号；第22条の6第1項：因第8、9号取消时，除认定不宜继续在留外，依职权许可变更为永住者以外的在留资格。附則第25条：适用第8号时充分考虑以往缴纳情况与现在的生活状况；附則没有关于第8、9号适用于施行前事实的经过措置（e-Gov 合并文本只收录附則第1–3、6–8、22–26条）。
 - 別表第一の二 企業内転勤 第1号（技術・人文知識・国際業務的活动）与第2号（技能等修得的讲习与业务）、育成就労；附則第7条：施行时持企業内転勤者视为持第1号，在留期间到原期满日；附則第8条：技能実習在留者的资格与期间なお従前の例。
 - `policy-sources/2027-04-01-jp-egov-nyukanho-unenforced-r6-60.xml` → <https://laws.e-gov.go.jp/api/2/law_data/326CO0000000319_20270401_506AC0000000060?response_format=xml&law_full_text_format=xml>
 
@@ -3539,3 +3541,22 @@ PDF 31 页，页码为物理页。p5 关于许可的说明："Dependent children
 - `policy-sources/2026-02-10-ie-pq-782-temporary-protection-citizenship.xml` → <https://data.oireachtas.ie/akn/ie/debateRecord/dail/2026-02-10/writtens/mul@/dbsect_557.xml>
 - `policy-sources/2026-10-01-ie-pq-385-temporary-protection-reckonable.xml` → <https://data.oireachtas.ie/akn/ie/debateRecord/dail/2026-10-01/writtens/mul@/dbsect_322.xml>
 
+### SRC-630 永住者の在留資格の取消しに関するガイドライン
+
+PDF 11 页，页码为物理页（p1 目录，正文 p2 起，页脚印刷页码 = 物理页 − 1）。HTML 页与 PDF 同文。
+
+- 第1の1（p2）：改正法把入管法上の義務违反、故意に公租公課の支払をしないこと、特定刑罚法令违反的拘禁刑追加为永住者的取消事由（第22条の4第1項第8・9号）；该当时除不宜继续在留外，由法务大臣依职权变更为永住者以外的在留资格（第22条の6）。
+- 第2の1（p3–p5）：8号前段的"義務"指入管法上由第9章罚则担保、且不属于退去强制事由的义务（在留卡有效期更新与再交付申请、在留卡与护照的携带与提示，在留卡伪变造等与藏匿不法入国者的未遂）；有正当理由时不在此限，过失也该当；因失念或不注意的一次不履行不设想据此取消。
+- 第2の2（p5–p7）：公租为租税全般，公課为公的医療保険、公的年金保険料等；手续费、罚金、反则金不含；"故意"指明知有支付义务而敢不支付，以支付意思明显缺失为准，综合收入资产、滞纳次数额度期间、经过等判断；病气、灾害、失业等不得已事情无归责性时不该当。注2（p6）：取得永住后至施行前故意不缴、于施行后判明的，也该当8号，但不只凭施行前某一时点的情况取消。该当事例（p6）ア–カ，不该当事例（p6–p7）ア 病气灾害失业等、イ 表示支付意思并受分納或猶予、ウ 受准生活保护措施、エ 工资已扣缴而雇主未缴；(4)（p7）不设统一的滞纳额基准。
+- 第2の3（p7）：9号所列罪名均为故意犯，"拘禁刑に処せられた"不问刑期长短，含缓刑；注3 列出刑法章节与特别法条文；注6（p11）拘禁刑含令和4年刑法改正前的懲役、禁錮。
+- 第4の1（p9–p10）：职权变更多数情况下变更为「定住者」；变更后满足要件可再次取得永住。第4の2（p10–p11）：各事由取消相当的事例；9号：永住许可后（含施行前）已有拘禁刑前科、再因9号罪名被判拘禁刑的取消；初犯即使缓刑也设想职权变更。第4の3（p11）：家族关系、人道上的考虑可改为职权变更。
+- 全文没有写明：施行前已判处的拘禁刑是否该当9号（只在第4の2(3)作为取消与变更判断中的前科考虑）、施行前的8号前段义务违反如何处理、职权变更后的在留期间。
+
+- `policy-sources/2026-11-29-jp-isa-pr-revocation-guideline.pdf` → <https://www.moj.go.jp/isa/content/001416944.pdf>
+- `policy-sources/2026-11-29-jp-isa-pr-revocation-guideline.html` → <https://www.moj.go.jp/isa/11_00118.html>
+
+### SRC-631 永住許可制度の適正化Q＆A
+
+HTML 页，按问题号定位（页内锚点 `#q1`–`#q17`）。Q1：特別永住者不是本次改正的对象。Q7：第22条第2項写明"この法律に規定する義務の遵守、公租公課の支払等"只是把指南中"公的義務を適正に履行していること"写入法律，不新增也不加严永住许可要件。Q8–Q11：8号、9号的范围（过失交通事故、道路交通法违反、罚金刑不在9号之内）。Q12：职权变更多为「定住者」。Q13：变更后满足要件可再次申请永住。Q14：家族不因此被取消或变更，但「永住者の配偶者等」须改为「定住者」等。Q17：附則第25条对8号的配慮。
+
+- `policy-sources/2026-11-29-jp-isa-pr-reform-qa.html` → <https://www.moj.go.jp/isa/immigration/faq/kanri_qa_00003.html>

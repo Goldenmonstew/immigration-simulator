@@ -717,3 +717,12 @@ dependant 随主申请人定居（SRC-001 Ch.5）时，原文未规定、引擎�
 | PD-430 | DE Rantau 年龄与收入的边界：Section A Q8 写主申请人须"over eighteen (18) years old"，18 岁生日当天是否符合未写明；Section A Q3 写"The minimum annual income is USD36,000 / USD60,000"（第 10 版为 USD24,000），Section B Q3–Q4 写">USD36,000 / >USD60,000"（第 10 版">USD24,000"），收入恰为门槛时前后不一致。SRC-528 v11 Section A Q3 p1、Q8 p2、Section B Q3 p4、Q4 p5；v10 Section A Q3 p1、Section B Q3 p4 | 18 岁生日之后、收入高于门槛为 `MET`；18 岁生日当天、收入恰为门槛为 `UNKNOWN`（审核 review113-1）。 |
 | PD-431 | RP-T"Has worked in Malaysia for a minimum of three (3) consecutive years"未限定准证种类；持公民配偶 LTSVP、Residence Pass 等可工作的准证期间能否计入，引擎也不问持其他准证期间是否实际工作。SRC-525 Eligibility | 连续持就业准证满 3 年为 `MET`；连同其他准证连续在马满 3 年而就业准证不足 3 年为 `UNKNOWN`（审核 review113-1）。 |
 | PD-434 | 完全外国人类（WAS）"tiada hubungan kekeluargaan dengan warganegara Malaysia"中"亲属关系"的范围：指南未定义，公民的养父母、公婆等问卷未逐项列出的亲属关系是否使申请人不属 WAS 未写明。SRC-505 §3.11 p14、§5.4 p21 | 问卷"与马来西亚公民有上面未列的亲属关系"一项送 `other-citizen-family`，WAS 类别为 `UNKNOWN` 并挂本项；Residence Pass 遇到同一答案时类别为 `UNKNOWN`、不挂本项（SRC-508 第 3 类已列出公婆等情形，只是问卷未逐项询问）。答"与马来西亚公民没有任何亲属关系"仍为 `MET`（审核 review114-6）。 |
+
+## 日本永住取消与职权变更（任务 152）
+
+自 2027-04-01 起施行的入管法第22条の4第1項第8・9号与第22条の6（SRC-441、SRC-555），运用见 SRC-630、SRC-631。
+
+| ID | 事项 | 出处 | 如何评估 |
+|---|---|---|---|
+| PD-500 | 永住者在 2027-04-01 前已被判处第9号所列罪名的拘禁刑，施行后是否构成第9号取消事由。修正法附則没有经过措置；指南对第8号写明施行前的故意不缴可该当（注2），对第9号只把永住许可后（含施行前）的拘禁刑前科作为取消与变更判断的考虑因素。 | SRC-441 第22条の4第1項第9号、附則；SRC-630 第2の2 注2（p6）、第4の2(3)（p11） | 回答"持永住期间、2027-04-01 前被判"时，第9号一项为 `UNKNOWN`。 |
+| PD-501 | 该当第8、9号后是职权变更还是取消、变更后的在留资格与在留期间：法务大臣按经过、在留状况与今后意向综合判断，指南只说多数变更为「定住者」，没有写在留期间。 | SRC-441 第22条の6第1項；SRC-630 第4の1–3（p9–p11）；SRC-631 Q12 | 有任一事由不满足时，"职权变更或取消"一项为 `UNKNOWN`，只列出指南的取消相当事例。 |
