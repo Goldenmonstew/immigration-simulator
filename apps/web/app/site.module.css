@@ -269,15 +269,16 @@
   }
 }
 .hubHero {
-  max-width: 720px;
   margin-bottom: 36px;
   border-bottom: 1px solid #b1b4b6;
   padding-bottom: 28px;
 }
 .hubHero h1 {
   margin-bottom: 16px;
+  text-wrap: balance;
 }
 .hubHero .lead {
+  max-width: 820px;
   margin-bottom: 20px;
 }
 .hubHero .badges {

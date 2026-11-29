@@ -312,8 +312,7 @@ export const zhCN = {
   'hub.uk.desc':
     '评估 Skilled Worker、BN(O)、Global Talent、家庭、保护与 10 年长居等路线的定居条件，并排对比现行 Immigration Rules 与已公布改革。',
   'hub.es.code': 'ES',
-  'hub.es.paths':
-    '按居住入籍 · 国内与欧盟长期居留 · 跨境迁居与家属 · 恢复长居 · 欧盟自由流动永居',
+  'hub.es.paths': '按居住入籍 · 国内与欧盟长期居留 · 跨境迁居与家属 · 恢复长居',
   'hub.es.desc':
     '核对八条路径的居留年限、离境连续性、DELE 与 CCSE 考试、IPREM 家庭资源、SMI 薪资、医保、品格安全及获批后办卡与宣誓条件。支持情景对比、分享链接与官方来源核查。',
   'site.skip': '跳到主要内容',

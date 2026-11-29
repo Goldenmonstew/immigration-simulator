@@ -338,14 +338,15 @@ export const en: Record<keyof typeof zhCN, string> = {
     'Assess settlement across Skilled Worker, BN(O), Global Talent, family, protection and Long Residence routes, comparing current Immigration Rules with announced reforms.',
   'hub.es.code': 'ES',
   'hub.es.paths':
-    'Citizenship · National and EU long-term residence · EU mobility and family · Recovery · Free movement',
+    'Citizenship · National and EU long-term residence · EU mobility and family · Recovery',
   'hub.es.desc':
     'Check residence periods, absence continuity, DELE and CCSE exams, IPREM household means, SMI salary, health cover, conduct and post-grant steps across eight pathways. Compare scenarios, share links and inspect official sources.',
   'site.skip': 'Skip to main content',
   'site.home': 'Home',
   'site.footer':
     'General policy information and hypothetical scenario modelling',
-  'home.title': 'United Kingdom: explore potentially relevant immigration pathways',
+  'home.title':
+    'United Kingdom: explore potentially relevant immigration pathways',
   'home.intro':
     'Use your timeline to explore potentially relevant pathways, key conditions and unresolved details.',
   'home.scopeTitle': 'Modelled scope',

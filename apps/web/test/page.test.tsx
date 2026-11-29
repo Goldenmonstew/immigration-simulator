@@ -70,10 +70,12 @@ test.each(['zh-CN', 'en'] as const)(
       expect(html).toContain(`<h3 id="country-${id}">${name}</h3>`);
       expect(html).toContain(t(`hub.${id}.code` as TranslationKey, locale));
       expect(html).toContain(t(`hub.${id}.desc` as TranslationKey, locale));
-      for (const pathLabel of t(
-        `hub.${id}.paths` as TranslationKey,
-        locale,
-      ).split(' · ')) {
+      const pathLabels = t(`hub.${id}.paths` as TranslationKey, locale).split(
+        ' · ',
+      );
+      // Each card shows at most four route tags; the description covers the rest.
+      expect(pathLabels.length).toBeLessThanOrEqual(4);
+      for (const pathLabel of pathLabels) {
         expect(html).toContain(`<li>${pathLabel}</li>`);
       }
       const calcAria = t('hub.calculateAria', locale).replace(
