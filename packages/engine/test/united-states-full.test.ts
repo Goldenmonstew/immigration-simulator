@@ -8785,7 +8785,7 @@ describe('task 147 Proclamation 10998 entry suspension', () => {
       status: 'MET',
       filingStatus: 'NOT_APPLICABLE',
     });
-    const request = covered({ entrySuspensionException: 'none' });
+    const request = covered({ entrySuspensionException: 'no-exception' });
     expect(suspension(request)).toMatchObject({
       status: 'NOT_MET',
       filingStatus: 'NOT_APPLICABLE',
@@ -8803,17 +8803,13 @@ describe('task 147 Proclamation 10998 entry suspension', () => {
   test('family immediate relatives are no longer a categorical exception', () => {
     expect(decided.admission?.adjustmentBasis).toBe('immediate-relative');
     expect(
-      path(covered({ entrySuspensionException: 'none' })).approvalStatus,
+      path(covered({ entrySuspensionException: 'no-exception' }))
+        .approvalStatus,
     ).toBe('NOT_MET');
   });
 
-  test.each([
-    'other-passport',
-    'us-government-siv',
-    'iran-minority',
-    'national-interest',
-  ] as const)('the %s exception lifts the suspension', (exception) => {
-    const request = covered({ entrySuspensionException: exception });
+  test('an applicable exception lifts the suspension', () => {
+    const request = covered({ entrySuspensionException: 'exception-applies' });
     expect(suspension(request)!.status).toBe('MET');
     expect(path(request).approvalStatus).toBe('FUTURE');
   });
@@ -8835,7 +8831,7 @@ describe('task 147 Proclamation 10998 entry suspension', () => {
 
   test('a decision before 2026-01-01 keeps the earlier rules', () => {
     const before = covered({
-      entrySuspensionException: 'none',
+      entrySuspensionException: 'no-exception',
       decisionOn: '2025-12-31',
     });
     const before2025: UsFullRequest = {
@@ -8853,7 +8849,10 @@ describe('task 147 Proclamation 10998 entry suspension', () => {
   });
 
   test('employment and Gold Card consular visas are checked, adjustment of status is not', () => {
-    const goldCovered = covered({ entrySuspensionException: 'none' }, gold);
+    const goldCovered = covered(
+      { entrySuspensionException: 'no-exception' },
+      gold,
+    );
     expect(suspension(goldCovered)!.status).toBe('NOT_MET');
     expect(path(goldCovered).approvalStatus).toBe('NOT_MET');
     const adjustment: UsFullRequest = {
@@ -8861,9 +8860,50 @@ describe('task 147 Proclamation 10998 entry suspension', () => {
       admission: {
         ...f.admission,
         entrySuspensionCovered: true,
-        entrySuspensionException: 'none',
+        entrySuspensionException: 'no-exception',
       },
     };
     expect(suspension(adjustment)).toBeUndefined();
+  });
+  // review147-1 #1: without a decision date, the earliest possible approval
+  // is the latest known date the decision cannot precede.
+  test.each([
+    ['an interview', { interviewOn: '2026-01-05' }],
+    [
+      'an NVC opening',
+      { visaAtFiling: 'unavailable', nvcFilingOpensOn: '2026-01-10' },
+    ],
+  ] as const)(
+    'a case with %s after the effective date is checked (review147-1 #1)',
+    (_, dates) => {
+      const request: UsFullRequest = {
+        ...covered({
+          entrySuspensionException: 'no-exception',
+          decisionOn: undefined,
+          ...dates,
+        }),
+        simulationDate: '2025-12-01',
+      };
+      const check = suspension(request)!;
+      expect(check.applicable).not.toBe(false);
+      expect(check.status).toBe('NOT_MET');
+      expect(path(request).approvalStatus).toBe('NOT_MET');
+    },
+  );
+
+  // review147-1 #2: an inapplicable suspension reads as met, so a later
+  // decision shows it as newly unmet in the comparison.
+  test('the suspension before the effective date is reported as met and inapplicable (review147-1 #2)', () => {
+    const before: UsFullRequest = {
+      ...covered({
+        entrySuspensionException: 'no-exception',
+        decisionOn: '2025-12-31',
+      }),
+      simulationDate: '2025-12-01',
+    };
+    expect(suspension(before)).toMatchObject({
+      applicable: false,
+      status: 'MET',
+    });
   });
 });

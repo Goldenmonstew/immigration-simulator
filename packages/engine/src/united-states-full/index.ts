@@ -38,6 +38,7 @@ import type {
 } from './types';
 
 export type * from './types';
+export { entrySuspensionDate } from './admission';
 
 const titles: Record<UsFullPathwayId, [string, string]> = {
   'US-NATURALIZATION': ['一般入籍', 'General naturalization'],

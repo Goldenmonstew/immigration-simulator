@@ -720,11 +720,45 @@ function adjustmentBar(
 
 // Proclamation 10998 suspends entry as immigrants for nationals of the listed
 // countries, without the former family exception. NVC submission is not
-// entry, so only the visa decision is assessed (SRC-280 §§2–6, 10).
-function entrySuspensionCheck(request: UsFullRequest, decision?: IsoDate) {
+// entry, so only the visa decision is assessed (SRC-280 §§2–6, 8, 10).
+// Without a decision date the visa cannot be approved before the latest
+// known date (simulation, interview or NVC opening), so that date decides
+// whether the proclamation applies.
+export function entrySuspensionDate(request: {
+  simulationDate: IsoDate;
+  admission?: Pick<
+    UsAdmissionAnswers,
+    'decisionOn' | 'interviewOn' | 'nvcFilingOpensOn'
+  >;
+}): IsoDate {
+  const a = request.admission;
+  return [a?.decisionOn, a?.interviewOn, a?.nvcFilingOpensOn].reduce<IsoDate>(
+    (latest, on) => (on && on > latest ? on : latest),
+    request.simulationDate,
+  );
+}
+
+function entrySuspensionCheck(request: UsFullRequest) {
   const check = checksFor(request);
   const a = request.admission;
   const { effective } = v.entrySuspension.value;
+  if (entrySuspensionDate(request) < effective)
+    return {
+      ...check(
+        'ENTRY-SUSPENSION',
+        '公告入境暂停（Proclamation 10998）',
+        'Entry suspension under Proclamation 10998',
+        true,
+        s.entrySuspension,
+        undefined,
+        [
+          `签证核准早于公告生效日 ${effective}，不适用。`,
+          `The visa decision is before the proclamation takes effect on ${effective}, so it does not apply.`,
+        ],
+        'NOT_APPLICABLE',
+      ),
+      applicable: false,
+    };
   const exception = a?.entrySuspensionException;
   const scope = exception === 'in-us-or-visa-at-effective-date';
   const answer: Answer =
@@ -732,7 +766,7 @@ function entrySuspensionCheck(request: UsFullRequest, decision?: IsoDate) {
       ? true
       : a?.entrySuspensionCovered !== true || !exception || scope
         ? undefined
-        : exception !== 'none';
+        : exception === 'exception-applies';
   const detail: [string, string] =
     a?.entrySuspensionCovered === false
       ? [
@@ -746,8 +780,8 @@ function entrySuspensionCheck(request: UsFullRequest, decision?: IsoDate) {
           ]
         : answer === true
           ? [
-              '所选例外适用时不受暂停限制，由领馆或主管部门核实。',
-              'The selected exception lifts the suspension, subject to confirmation by the consulate or the responsible department.',
+              '适用公告例外时不受暂停限制，由领馆或主管部门核实。',
+              'An applicable exception lifts the suspension, subject to confirmation by the consulate or the responsible department.',
             ]
           : answer === false
             ? [
@@ -758,21 +792,16 @@ function entrySuspensionCheck(request: UsFullRequest, decision?: IsoDate) {
                 '请确认是否为公告所列国家的国民，以及是否适用例外。',
                 'Confirm whether you are a national of a listed country and whether an exception applies.',
               ];
-  return {
-    ...check(
-      'ENTRY-SUSPENSION',
-      '公告入境暂停（Proclamation 10998）',
-      'Entry suspension under Proclamation 10998',
-      answer,
-      s.entrySuspension,
-      scope ? 'PD-235' : undefined,
-      detail,
-      'NOT_APPLICABLE',
-    ),
-    ...((decision ?? request.simulationDate) < effective
-      ? { applicable: false }
-      : {}),
-  };
+  return check(
+    'ENTRY-SUSPENSION',
+    '公告入境暂停（Proclamation 10998）',
+    'Entry suspension under Proclamation 10998',
+    answer,
+    s.entrySuspension,
+    scope ? 'PD-235' : undefined,
+    detail,
+    'NOT_APPLICABLE',
+  );
 }
 
 export function adjustmentChecks(
@@ -1052,7 +1081,7 @@ export function adjustmentChecks(
             ],
             civilDocuments === 'nonavailability-explained' ? 'MET' : undefined,
           ),
-          entrySuspensionCheck(request, decision),
+          entrySuspensionCheck(request),
         ]
       : a?.process === 'adjustment'
         ? [

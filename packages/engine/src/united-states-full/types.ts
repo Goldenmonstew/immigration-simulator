@@ -485,14 +485,9 @@ export interface UsAdmissionAnswers {
   visaAtDecisionByMonth?: Partial<Record<string, UsVisaAvailability>>;
   /** National of a country listed in Proclamation 10998, or travelling on Palestinian Authority documents. */
   entrySuspensionCovered?: boolean;
-  /** Proclamation 10998 exception for a covered applicant; national-interest means one already granted. */
+  /** Whether any Proclamation 10998 exception applies to a covered applicant, or the effective-date scope of PD-235 when none does. */
   entrySuspensionException?:
-    | 'none'
-    | 'other-passport'
-    | 'us-government-siv'
-    | 'iran-minority'
-    | 'national-interest'
-    | 'in-us-or-visa-at-effective-date';
+    'exception-applies' | 'no-exception' | 'in-us-or-visa-at-effective-date';
   /** Formal immigrant visa application at interview, when distinct from the decision date. */
   interviewOn?: IsoDate;
   /** Adjudication date to assess. For consular cases without interviewOn, both stages share this date. */
