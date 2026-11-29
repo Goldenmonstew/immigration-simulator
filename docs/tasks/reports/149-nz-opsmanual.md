@@ -13,8 +13,8 @@
 
 ### 1.1 逐页重新登记（事项 1）
 
-- 原文出处：新站正文片段 `https://opmanual.immigration.govt.nz/content/en/<id>.html`（命令行用核对脚本的 User-Agent 即返回 200，无需浏览器 User-Agent）；目录 `content/en/toc.json`；发布批次 `content/en/info.txt`（Job 27841，2026-11-26 发布）；旧站跳转页 `https://www.immigration.govt.nz/opsmanual/` 内嵌 5,666 条旧编号到新地址的映射。
-- 登记表里 137 个 `opsmanual/<id>.htm` 快照（SRC-072、230、233、235–246、251、252）对应 136 页（SRC-072 的两份 R5.66 快照是同一页，合并为一份）。新快照 136 个，命名 `2026-11-29-nz-opmanual-<id>.html`。
+- 原文出处：新站正文片段 `https://opmanual.immigration.govt.nz/content/en/<id>.html`（命令行用核对脚本的 User-Agent 即返回 200，无需浏览器 User-Agent）；目录 `content/en/toc.json`；发布批次 `content/en/info.txt`（Job 27841，2026-11-26 发布）；旧站 immigration.govt.nz 的 opsmanual 路径首页（现为跳转页）内嵌 5,666 条旧编号到新地址的映射。
+- 登记表里 137 个旧站 opsmanual 路径的快照（SRC-072、230、233、235–246、251、252）对应 136 页（SRC-072 的两份 R5.66 快照是同一页，合并为一份）。新快照 136 个，命名 `2026-11-29-nz-opmanual-<id>.html`。
 - **换了编号的 9 页**（旧编号不在 `toc.json`，新站片段 404）：
 
   | 旧编号 | 条文 | 新编号 | 依据 |
