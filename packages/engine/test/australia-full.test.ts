@@ -614,6 +614,37 @@ test('onshore lodgement notes that visitor visas applied for from 2026-11-28 alw
   expect(offshore.sources.map((s) => s.srcId)).not.toContain('SRC-560');
 });
 
+test.each([
+  ['waived-skilled', 'MET'],
+  ['waived-general', 'MET'],
+  ['waived', 'MET'],
+] as const)(
+  'a 186 lodged onshore accepts an 8503 waiver %s (review144-3)',
+  (noFurtherStay, expected) => {
+    const check = get('AU-186-DE', 'AU-lodgement-location', {
+      ...directEntry,
+      noFurtherStay,
+      locale: 'en',
+    });
+    expect(check.status).toBe(expected);
+    expect(check.explanation).not.toContain('reg 2.07AG(1)');
+  },
+);
+
+test('an 858 lodged onshore cannot rely on a (4AA) waiver (review144-3)', () => {
+  const r = {
+    ...directEntry,
+    locale: 'en' as const,
+  };
+  const check = (noFurtherStay: AuFullRequest['noFurtherStay']) =>
+    get('AU-858', 'AU-lodgement-location', { ...r, noFurtherStay });
+  expect(check('waived-skilled').status).toBe('NOT_MET');
+  expect(check('waived').status).not.toBe('MET');
+  expect(check('waived-skilled').explanation).toContain(
+    'A waiver granted under reg 2.05(4AA) does not support this visa (reg 2.07AG(1))',
+  );
+});
+
 const bridgingAfterRefusal: AuFullRequest = {
   ...directEntry,
   visas: [
@@ -684,7 +715,7 @@ test('section 48 uses the visa class, place, substantive status and relevant his
 test('no further stay applies across onshore visa lodgements and only at lodgement', () => {
   for (const [noFurtherStay, expected] of [
     ['barred', 'NOT_MET'],
-    ['waived', 'MET'],
+    ['waived-general', 'MET'],
   ] as const) {
     const request: AuFullRequest = {
       ...solo,
@@ -762,9 +793,9 @@ function combinedPartner(stream: 'onshore' | 'offshore'): AuFullRequest {
 test('a dated partner lodgement and a proposed visa lodgement can have different conditions', () => {
   const request = combinedPartner('onshore');
   for (const [current, original, proposed, combined] of [
-    ['waived', 'barred', 'MET', 'NOT_MET'],
-    [undefined, 'waived', 'UNKNOWN', 'MET'],
-    ['waived', undefined, 'MET', 'UNKNOWN'],
+    ['waived-general', 'barred', 'MET', 'NOT_MET'],
+    [undefined, 'waived-general', 'UNKNOWN', 'MET'],
+    ['waived-general', undefined, 'MET', 'UNKNOWN'],
   ] as const) {
     const paths = evaluateAustraliaFull({
       ...request,

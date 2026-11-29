@@ -136,6 +136,10 @@ describe('combined partner application and permanent stage', () => {
     ['sponsorship', { sponsorshipApprovedInForce: false }, 'NOT_MET'],
     ['onshore-status', { onshoreStatus: 'needs-review' }, 'UNKNOWN'],
     ['onshore-status', { noFurtherStay: 'waiver-pending' }, 'NOT_MET'],
+    // review144-3: a (4AA) waiver cannot support an 820 (reg 2.07AG(1)).
+    ['onshore-status', { noFurtherStay: 'waived-skilled' }, 'NOT_MET'],
+    ['onshore-status', { noFurtherStay: 'waived-general' }, 'MET'],
+    ['onshore-status', { noFurtherStay: 'waived' }, 'UNKNOWN'],
     ['temporary-stage', { temporaryStageGranted: false }, 'NOT_MET'],
     ['continuity', { relationshipAtDecision: 'ended' }, 'NOT_MET'],
     ['continuity', { continuingSponsorship: false }, 'NOT_MET'],
@@ -475,6 +479,33 @@ describe('citizenship by conferral', () => {
       expect(get(result.checks, 'AU-CIT-time-permanent').status).toBe(expected);
       expect(get(result.checks, 'AU-CIT-time-arrival').status).toBe('MET');
       expect(result.status).toBe(expected === 'UNKNOWN' ? 'UNKNOWN' : 'FUTURE');
+    },
+  );
+  test.each([
+    ['a minor', { dateOfBirth: '2015-01-01' }, {}],
+    [
+      'a confirmed statutory alternative',
+      {},
+      { otherResidenceBasis: 'confirmed' as const },
+    ],
+  ])(
+    'for %s, an existing residence override outranks a missing first arrival (review144-3)',
+    (_, request, answers) => {
+      const result = evaluateAustraliaFull({
+        ...base,
+        ...request,
+        pathway: 'AU-CITIZENSHIP',
+        firstArrival: undefined,
+        visas: [{ subclass: '189', from: '2025-06-01' }],
+        trips: [],
+        citizenship: {
+          ...citizen,
+          ...answers,
+          bornInAustraliaOrFormerCitizen: 'former-citizen',
+        },
+      }).columns[0].pathways[0];
+      for (const id of ['permanent', 'recent-absences'])
+        expect(get(result.checks, `AU-CIT-time-${id}`).status).toBe('MET');
     },
   );
   test('s22(2) still requires 12 months as a permanent resident with at most 90 days away', () => {

@@ -5,7 +5,7 @@ import { Field } from '../../simulate/field';
 import type { TranslationKey } from '../../../i18n';
 import { useTranslation } from '../../../i18n/locale';
 import {
-  withVisitorPolicy,
+  withAustraliaPolicy,
   type AustraliaField,
 } from '../../../lib/australia-fields';
 import form from '../../simulate/form.module.css';
@@ -53,7 +53,7 @@ function Question({
   const set = (next: unknown) => change(field.name, next);
   const label = t(`au.field.${field.label}`);
   const hint =
-    field.hint && withVisitorPolicy(t(`au.form.${field.hint}`), locale);
+    field.hint && withAustraliaPolicy(t(`au.form.${field.hint}`), locale);
   const required = !!field.required;
   const marked = label + (required ? ' *' : '');
 

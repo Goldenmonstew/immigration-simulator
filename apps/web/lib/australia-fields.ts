@@ -4,7 +4,10 @@ import {
   AU_TEMPORARY_SUBCLASSES,
   type AuFullPathId,
 } from '@uk-immigration/engine';
-import { auPublicCriteria } from '@uk-immigration/policy-data';
+import {
+  auPublicCriteria,
+  australia2026_11,
+} from '@uk-immigration/policy-data';
 import type { auFormZh } from '../i18n/countries/australia-form';
 
 type Suffix<P extends string> =
@@ -132,6 +135,8 @@ const subclasses = [
 const locations = ['onshore', 'offshore', 'clearance'] as const;
 const noFurtherStayOptions = [
   'clear',
+  'waived-general',
+  'waived-skilled',
   'waived',
   'waiver-pending',
   'barred',
@@ -572,17 +577,29 @@ export const publicInterestFields: AustraliaField[] = [
 
 export { AU_FULL_PATHWAYS, type AuFullPathId };
 
-/** Fills the visitor visa 8503 date and subclasses from the parameters. */
-export function withVisitorPolicy(text: string, locale: 'zh-CN' | 'en') {
+const list = (items: readonly string[], locale: 'zh-CN' | 'en') =>
+  locale === 'en'
+    ? `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`
+    : items.join('、');
+
+/** Fills policy dates, visa lists and periods in questionnaire and policy text. */
+export function withAustraliaPolicy(text: string, locale: 'zh-CN' | 'en') {
   const { appliedFrom, subclasses } =
     auPublicCriteria.visitorNoFurtherStay.value;
+  const skilled = auPublicCriteria.skilledWaiverVisas.value;
+  const others = skilled.subclasses;
   return text
     .replaceAll('{visitorFrom}', appliedFrom)
+    .replaceAll('{visitorSubclasses}', list(subclasses, locale))
     .replaceAll(
-      '{visitorSubclasses}',
+      '{skilledWaiverVisas}',
       locale === 'en'
-        ? `${subclasses.slice(0, -1).join(', ')} and ${subclasses.at(-1)}`
-        : subclasses.join('、'),
+        ? `General Skilled Migration visa (subclasses ${list(skilled.generalSkilled, locale)}) or a subclass ${others.slice(0, -1).join(', ')} or ${others.at(-1)} visa`
+        : `General Skilled Migration 签证（${list(skilled.generalSkilled, locale)} 类）或 ${list(others, locale)} 类签证`,
+    )
+    .replaceAll(
+      '{permanentMonths}',
+      String(australia2026_11.values.citizenshipPermanentMonths.value),
     );
 }
 

@@ -97,7 +97,18 @@ export interface AuFullRequest
   /** Onshore visa status at lodgement for streams requiring a substantive visa or bridging A, B or C. */
   permissibleOnshoreVisa?: boolean;
   /** Applicable no-further-stay condition since last entry, including any waiver effective at the proposed lodgement. */
-  noFurtherStay?: 'clear' | 'waived' | 'waiver-pending' | 'barred';
+  /**
+   * waived-general: under reg 2.05(4) or another ground not limited by
+   * reg 2.07AG; waived-skilled: under reg 2.05(4AA) or (5A); waived: an
+   * earlier answer that did not give the basis.
+   */
+  noFurtherStay?:
+    | 'clear'
+    | 'waived-general'
+    | 'waived-skilled'
+    | 'waived'
+    | 'waiver-pending'
+    | 'barred';
   /** At the proposed lodgement, since last entry as defined by s 48(1B)–(3).
    * Count only refusals in s 48(1)(b)(i)/(1A) or cancellations in s 48(1)(b)(ii). */
   section48History?: 'none' | 'qualifying-refusal' | 'qualifying-cancellation';
@@ -238,6 +249,7 @@ function locationChecks(id: AuFullPathId, r: AuFullRequest): CountryCheck[] {
           'SRC-200',
           'Sch 1 item ' + item,
         ),
+        id.split('-')[1],
       ),
     );
   }

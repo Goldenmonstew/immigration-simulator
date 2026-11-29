@@ -482,6 +482,7 @@ function partnerChecks(r: AuFullRequest): CountryCheck[] {
         '820.211(1), (2)(d); Sch 3',
         'PD-214',
       ),
+      '820',
     ),
     q(
       'AU-PARTNER-temporary-stage',
@@ -630,6 +631,7 @@ function rrvChecks(r: AuFullRequest, pilot?: PilotPathway): CountryCheck[] {
         'SRC-200',
         'Sch 1 item 1128(3)(b); 155.411; 157.411',
       ),
+      '155',
     ),
     q(
       'AU-RRV-option-residence',
@@ -772,7 +774,7 @@ function citizenshipChecks(
       );
       return exempt;
     }
-    if (unknownFinalYear)
+    if (unknownFinalYear && !residenceOverride)
       return q(
         `AU-CIT-time-${key}`,
         undefined,

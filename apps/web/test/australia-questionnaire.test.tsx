@@ -10,6 +10,7 @@ import {
   type AustraliaDraft,
 } from '../lib/australia-draft';
 import { australiaModule as au } from '../lib/australia-module';
+import { withAustraliaPolicy } from '../lib/australia-fields';
 import { decodeDraft, encodeDraft } from '../lib/share';
 
 // Capture each rendered control's change handler by its id.
@@ -491,7 +492,10 @@ test('from a blank draft, someone born in Australia with a past trip and no firs
 test.each(['zh-CN', 'en'] as const)(
   'the 8503 hint cites reg 2.05 and places (4) and (4AA) under their own circumstances in %s (review144-2)',
   (locale) => {
-    const hint = t('au.form.noFurtherStayHint', locale);
+    const hint = withAustraliaPolicy(
+      t('au.form.noFurtherStayHint', locale),
+      locale,
+    );
     expect(hint).toContain('reg 2.05');
     expect(hint).toContain(
       locale === 'en'
@@ -500,11 +504,65 @@ test.each(['zh-CN', 'en'] as const)(
     );
     expect(hint).toContain(
       locale === 'en'
-        ? 'a genuine intention to apply for a General Skilled Migration visa (including subclasses 189, 190, 485 and 491) or a subclass 186, 187, 188, 191, 482 or 494 visa (reg 2.05(4AA))'
-        : '确有意申请 General Skilled Migration 签证（含 189、190、485、491 类）或 186、187、188、191、482、494 类签证的（reg 2.05(4AA)）',
+        ? 'a genuine intention to apply for a General Skilled Migration visa (subclasses 175, 176, 189, 190, 475, 476, 485, 487, 489, 491, 885, 886 and 887) or a subclass 186, 187, 188, 191, 482 or 494 visa (reg 2.05(4AA))'
+        : '确有意申请 General Skilled Migration 签证（175、176、189、190、475、476、485、487、489、491、885、886、887 类）或 186、187、188、191、482、494 类签证（reg 2.05(4AA)）',
     );
     expect(hint).not.toMatch(
       /waiver \(reg 2\.05\(4\)\) before|部长豁免（reg 2\.05\(4\)）/,
     );
   },
 );
+
+test.each(['zh-CN', 'en'] as const)(
+  'the 8503 hint lists the (4AA) visas from the parameters, is not exhaustive and limits a (4AA) waiver in %s (review144-3)',
+  (locale) => {
+    const raw = t('au.form.noFurtherStayHint', locale);
+    expect(raw).toContain('{skilledWaiverVisas}');
+    const hint = withAustraliaPolicy(raw, locale);
+    expect(hint).not.toContain('{');
+    expect(hint).toContain(
+      locale === 'en'
+        ? 'General Skilled Migration visa (subclasses 175, 176, 189, 190, 475, 476, 485, 487, 489, 491, 885, 886 and 887) or a subclass 186, 187, 188, 191, 482 or 494 visa'
+        : 'General Skilled Migration 签证（175、176、189、190、475、476、485、487、489、491、885、886、887 类）或 186、187、188、191、482、494 类签证',
+    );
+    expect(hint).toContain(
+      locale === 'en'
+        ? 'the two grounds most visitors rely on'
+        : '访客签证持有人常见的两项依据',
+    );
+    expect(hint).toContain('reg 2.05(4AB)');
+    expect(hint).toContain('reg 2.07AG(1)');
+  },
+);
+
+test.each([
+  ['AU-186-DE', 'MET'],
+  ['AU-858', 'UNKNOWN'],
+] as const)(
+  'an older answer "waived" keeps the result for %s only where a (4AA) waiver also counts (review144-3)',
+  (pathway, expected) => {
+    const draft: AustraliaDraft = {
+      ...au.createDraft(),
+      completed: true,
+      simulationDate: '2026-11-23',
+      pathway,
+      locationAtApplication: 'onshore',
+      permissibleOnshoreVisa: true,
+      noFurtherStay: 'waived',
+    };
+    const shared = decodeDraft(au, encodeDraft(au, draft))!;
+    expect(shared.noFurtherStay).toBe('waived');
+    expect(status(shared, pathway, 'AU-lodgement-location')).toBe(expected);
+    const html = form(draft);
+    for (const option of ['waived-general', 'waived-skilled'])
+      expect(html).toContain(`<option value="${option}">`);
+  },
+);
+
+test('the first arrival hint only points to the s22(2) question when it is shown (review144-3)', () => {
+  const citizenship = form({ ...au.createDraft(), pathway: 'AU-CITIZENSHIP' });
+  expect(citizenship).toContain(t('au.form.firstArrivalHint'));
+  const regional = form({ ...au.createDraft(), pathway: 'AU-191' });
+  expect(regional).not.toContain(t('au.form.firstArrivalHint'));
+  expect(regional).toContain(t('au.form.firstArrivalHintPlain'));
+});

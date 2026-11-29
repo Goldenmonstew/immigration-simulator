@@ -1,7 +1,7 @@
 import { AU_FULL_PATHWAYS, type Locale } from '@uk-immigration/engine';
 import { australiaFull2026_11 } from '@uk-immigration/policy-data';
 import { t, type TranslationKey } from '../i18n';
-import { withVisitorPolicy } from './australia-fields';
+import { withAustraliaPolicy } from './australia-fields';
 import { australiaRules } from './australia-policy-rules';
 import {
   withPolicySources,
@@ -188,8 +188,8 @@ export const australiaPolicy = withPolicySources({
       date: v.visitorNoFurtherStay.value.appliedFrom,
       title: t('au.policy.visitorChange'),
       titleEn: t('au.policy.visitorChange', 'en'),
-      summary: withVisitorPolicy(t('au.policy.visitorSummary'), 'zh-CN'),
-      summaryEn: withVisitorPolicy(t('au.policy.visitorSummary', 'en'), 'en'),
+      summary: withAustraliaPolicy(t('au.policy.visitorSummary'), 'zh-CN'),
+      summaryEn: withAustraliaPolicy(t('au.policy.visitorSummary', 'en'), 'en'),
       sources: v.visitorNoFurtherStay.sources,
     },
     {

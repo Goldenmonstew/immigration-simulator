@@ -78,7 +78,14 @@ function AustraliaStep({ draft, errors, update }: StepProps) {
       {draft.step === 0 && (
         <section className={styles.section}>
           <EvidenceFields
-            fields={step0Fields.slice(0, firstArrivalEnd)}
+            fields={step0Fields
+              .slice(0, firstArrivalEnd)
+              .map((field) =>
+                field.name === 'firstArrival' &&
+                !assessesCitizenship(draft.pathway)
+                  ? { ...field, hint: 'firstArrivalHintPlain' as const }
+                  : field,
+              )}
             values={draft}
             prefix="au"
             errors={errors}
