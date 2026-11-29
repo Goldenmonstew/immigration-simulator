@@ -840,7 +840,10 @@ export function createGameClient<K extends GameKinds>(
                               walkTo(visaPlaceOf(c, current) ?? 'visa');
                             }}
                           >
-                            {t('game.visaVisit')}
+                            {t(
+                              c.visaVisitLabels?.[visaPlaceOf(c, current)!] ??
+                                'game.visaVisit',
+                            )}
                           </button>
                         )}
                       </>

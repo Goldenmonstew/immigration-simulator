@@ -19,7 +19,7 @@ import {
 import { greeceModule } from '../../../lib/greece-module';
 import { encodeDraft } from '../../../lib/share';
 import { countryPath } from '../../../lib/site-countries';
-import { lapsedBy } from '../../game-shell/session';
+import { lapsedBy, offeredOnArrival } from '../../game-shell/session';
 import { createGameShell } from '../../game-shell/shell';
 import type { GameCountry } from '../../game-shell/types';
 import styles from '../../uk/game/game.module.css';
@@ -222,8 +222,12 @@ export const grCountry: GameCountry<GrKinds> = {
         : 'gr.pathway.GR-GREEK-FAMILY-PR'
       : undefined,
   visaNotice: renewalNotice,
-  // The office takes an application only with an hour left before closing.
-  visaPlace: (state) => (grGame.officeTimeLeft(state) ? 'visa' : null),
+  // A button only when the office, reached now, offers the renewal or the
+  // permanent card the reminder names (review133-2).
+  visaPlace: (state) =>
+    offeredOnArrival(grGame, state, 'visa', ['extend', 'settle'])
+      ? 'visa'
+      : null,
   placeNote(state, place) {
     if (place !== 'visa') return undefined;
     const expiry = state.timeline.currentCardExpiresOn;

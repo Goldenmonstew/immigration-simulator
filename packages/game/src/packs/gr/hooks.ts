@@ -165,7 +165,7 @@ const reportableToday = (state: GrState, minutes: number) =>
  * on (see grRules.expired).
  */
 /** Whether the migration office can still take an application today. */
-export const officeTimeLeft = (state: GrState) =>
+const officeTimeLeft = (state: GrState) =>
   visaHours.dayKinds!.includes(state.day.kind) &&
   state.day.minute + b.minutes.paperwork <= visaHours.closes;
 

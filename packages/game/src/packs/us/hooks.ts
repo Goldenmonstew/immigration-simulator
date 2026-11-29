@@ -115,7 +115,7 @@ const visaHours = usPlaces.find((place) => place.id === 'visa')!.hours!;
 export const workdayOf = quarterWorkday;
 
 /** Whether the Federal Building can still take an application today. */
-export const officeTimeLeft = (state: UsState) =>
+const officeTimeLeft = (state: UsState) =>
   visaHours.dayKinds!.includes(state.day.kind) &&
   state.day.minute + b.minutes.paperwork <= visaHours.closes;
 

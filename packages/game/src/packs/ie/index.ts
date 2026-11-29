@@ -104,13 +104,8 @@ export const {
   visaMonthsLeft,
 } = createGame(ieGameContent);
 export const characters = ieProfiles;
-export const {
-  characterOf,
-  filingMissed,
-  lastFilingTime,
-  officeTimeLeft,
-  renewalOutlook,
-} = hooks;
+export const { characterOf, filingMissed, lastFilingTime, renewalOutlook } =
+  hooks;
 export const loadCharacter = ieGameContent.loadCharacter;
 export const places = iePlaces;
 export const npcs = ieNpcs;

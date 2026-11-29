@@ -102,8 +102,7 @@ export const {
   visaMonthsLeft,
 } = createGame(grGameContent);
 export const characters = grProfiles;
-export const { characterOf, officeTimeLeft, orthodoxEaster, renewalOutlook } =
-  hooks;
+export const { characterOf, orthodoxEaster, renewalOutlook } = hooks;
 export const loadCharacter = grGameContent.loadCharacter;
 export const places = grPlaces;
 export const npcs = grNpcs;

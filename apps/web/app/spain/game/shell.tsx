@@ -19,6 +19,7 @@ import {
   type SpainDraft,
 } from '../../../lib/spain-draft';
 import { presentSpainResult, spainModule } from '../../../lib/spain-module';
+import { offeredOnArrival } from '../../game-shell/session';
 import { createGameShell } from '../../game-shell/shell';
 import type { GameCountry } from '../../game-shell/types';
 import styles from '../../uk/game/game.module.css';
@@ -194,17 +195,27 @@ export const esCountry: GameCountry<EsKinds> = {
   // As the card's last office day in this game comes or has passed: what can
   // still be filed, and when the story ends.
   visaNotice: esGame.cardNotice,
-  // Once the card has expired only long-term residence can still be filed:
-  // no button to the office when it is unmet or this game has no time left,
-  // nor when a cita previa and the filing no longer fit before closing today.
+  // The button walks to where the step the reminder names can be taken now
+  // (review133-2): while the card is valid, nationality at the civil
+  // registry, which needs no appointment; long-term residence needs a cita
+  // previa at the library first, then the filing at the immigration office,
+  // both before it closes today.
   visaPlace(state) {
-    const expired = esGame.currentPermit(state).to! < state.day.date;
-    const lt = esGame.pathwayOf(esGame.currentResult(state), 'lt')?.status;
-    return expired && (lt !== 'MET' || esGame.ltFilingClosed(state))
-      ? null
-      : esGame.fileableToday(state, 'lt')
+    const valid = esGame.currentPermit(state).to! >= state.day.date;
+    if (valid && offeredOnArrival(esGame, state, 'bureau', ['naturalise']))
+      return 'bureau';
+    if (!esGame.fileableToday(state, 'lt')) return null;
+    return state.flags.includes('cita-booked')
+      ? offeredOnArrival(esGame, state, 'visa', ['settle'])
         ? 'visa'
+        : null
+      : offeredOnArrival(esGame, state, 'library', ['cita-previa'])
+        ? 'library'
         : null;
+  },
+  visaVisitLabels: {
+    bureau: 'es.game.visaVisitBureau',
+    library: 'es.game.visaVisitLibrary',
   },
   placeNote(state, place) {
     if (place !== 'visa') return;

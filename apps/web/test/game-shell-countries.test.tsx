@@ -22,9 +22,6 @@ import { ptCountry, ptShell } from '../app/portugal/game/shell';
 import { ukCountry, ukShell } from '../app/uk/game/shell';
 import { usCountry, usShell } from '../app/united-states/game/shell';
 
-/** Minutes of paperwork a country's own filing checks keep before closing. */
-const paperwork: Record<string, number> = { au: 60, gr: 60, ie: 60, us: 60 };
-
 /** Countries whose status bar counts down to a document's end date. */
 const countries = [
   [auCountry, auShell],
@@ -92,9 +89,10 @@ test.each(countries.map(([c, shell]) => [c.id, c, shell] as const))(
 );
 
 test.each(
-  [...countries.map(([c]) => c), esCountry, ieCountry].map(
-    (c) => [c.id, c as unknown as GameCountry<GameKinds>] as const,
-  ),
+  countries
+    .map(([c]) => c)
+    .filter((c) => !c.visaPlace)
+    .map((c) => [c.id, c] as const),
 )(
   'the %s reminder button walks to the office only while it opens today',
   (_, c) => {
@@ -104,25 +102,7 @@ test.each(
       visaPlaceOf(c, { ...state, day: { ...state.day, kind, minute } });
     expect(state.day.kind).toBe('workday');
     expect(at('workday', 420)).toBe('visa');
-    // Countries that know how long the paperwork takes ask for that much time
-    // before closing (review133-1); the others go by the closing time.
-    if (c.id === 'es') {
-      // Spain asks whether a cita previa and the filing still fit today.
-      for (let minute = 420; minute <= office.hours!.closes; minute += 10)
-        expect(at('workday', minute), String(minute)).toBe(
-          es.fileableToday(
-            { ...state, day: { ...state.day, minute } } as never,
-            'lt',
-          )
-            ? 'visa'
-            : null,
-        );
-      expect(at('workday', office.hours!.closes - 60)).toBeNull();
-    } else {
-      const last = office.hours!.closes - (paperwork[c.id] ?? 1);
-      expect(at('workday', last)).toBe('visa');
-      expect(at('workday', last + 1)).toBeNull();
-    }
+    expect(at('workday', office.hours!.closes - 1)).toBe('visa');
     expect(at('workday', office.hours!.closes)).toBeNull();
     for (const kind of ['weekend', 'special'] as const)
       expect(at(kind, 600)).toBe(
@@ -151,26 +131,168 @@ test('the Greek Blue Card warning at 14:20 on the last workday has no button (re
   ).toBe('visa');
 });
 
-test('no button walks to the office once nothing can be filed there in this game', () => {
-  // Australia: no service centre workday is left before the visa ends.
-  const graduate = au.newGame('graduate', 4, 'zh-CN');
-  expect(visaPlaceOf(auCountry, graduate)).toBe('visa');
-  au.currentVisa(graduate).to = '2000-01-01';
-  expect(au.lodgingDayLeft(graduate)).toBe(false);
+test('after the Greek late renewal period no button walks to the office (review133-2)', () => {
+  // The Blue Card ended on 2026-09-14 and the late period on 2026-12-14; on
+  // 2026-12-15 at 10:00 the office is open, but it has nothing to renew.
+  const fresh = grCountry.game.newGame('bluecard', 4, 'zh-CN');
+  const state = {
+    ...fresh,
+    date: '2026-12-01',
+    quarter: 1 as const,
+    pendingEvent: undefined,
+    day: { ...fresh.day, date: '2026-12-15', minute: 600 },
+  };
+  expect(grCountry.visaNotice!(state)?.zhCN).toContain('逾期补交期已于');
+  const office = { ...state, day: { ...state.day, place: 'visa' } };
+  expect(
+    grCountry.game.activities(office, 'visa').map(({ id }) => id),
+  ).not.toContain('extend');
+  expect(visaPlaceOf(grCountry, state)).toBeNull();
+});
+
+test('a Spanish nationality reminder at 12:10 walks to the civil registry, which files it (review133-2)', () => {
+  // Joel has everything for nationality; 2027-06-15 is the last working day
+  // before his card ends. Nationality needs no appointment: an hour before the
+  // 14:00 close. Long-term residence would need a cita previa first.
+  const fresh = esCountry.game.newGame('cook', 5, 'zh-CN');
+  Object.assign(fresh.timeline.nationality, {
+    deleEvidence: 'dele',
+    deleLevel: 'A2',
+    ccse: { verifiedPass: true, issued: '2026-06-01' },
+  });
+  fresh.timeline.nationality.criminalRecords!.originRecordOrLawfulAlternative = true;
+  Object.assign(fresh.timeline.nationality.documents!, {
+    birthRecord: true,
+    foreignDocumentFormalities: true,
+  });
+  fresh.stats.money = 5000;
+  const base = {
+    ...fresh,
+    date: '2027-06-01',
+    quarter: 3 as const,
+    pendingEvent: undefined,
+    day: { ...fresh.day, date: '2027-06-15', minute: 730 },
+  };
+  const state = { ...base, result: esCountry.evaluate(base) };
+  expect(esCountry.visaNotice!(state)?.zhCN).toContain(
+    '今天是到期前本局最后一个',
+  );
+  expect(visaPlaceOf(esCountry, state)).toBe('bureau');
+  const registry = { ...state, day: { ...state.day, place: 'bureau' } };
+  expect(
+    esCountry.game.activities(registry, 'bureau').map(({ id }) => id),
+  ).toEqual(['naturalise']);
+  // At 13:10 the hour no longer fits before 14:00: no button.
+  expect(
+    visaPlaceOf(esCountry, { ...state, day: { ...state.day, minute: 790 } }),
+  ).toBeNull();
+});
+
+/** Play on, taking each card's first choice, until the quarter starting on `date`. */
+function playTo<S extends { date: string; pendingEvent?: string }>(
+  game: {
+    resolve(state: S, choice: string): S;
+    currentEvent(state: S): { choices: { id: string }[] } | undefined;
+    sleep(state: S): S;
+    isOver(state: S): boolean;
+  },
+  state: S,
+  date: string,
+) {
+  const settle = (next: S) => {
+    while (next.pendingEvent && !game.isOver(next))
+      next = game.resolve(next, game.currentEvent(next)!.choices[0].id);
+    return next;
+  };
+  state = settle(state);
+  while (state.date < date && !game.isOver(state))
+    state = settle(game.sleep(state));
+  return state;
+}
+const atMinute = <S extends { day: { minute: number } }>(
+  state: S,
+  minute: number,
+) => ({ ...state, day: { ...state.day, minute } });
+
+test('a Spanish long-term residence reminder walks to the library, then to the office (review133-2)', () => {
+  // Yutong's card ended on 2027-04-30; long-term residence can be filed until
+  // 2027-07-30, and 2027-06-15 is this game's last office day before then.
+  // A cita previa (an hour at the library) comes first, then an hour of
+  // filing before the office closes at 14:00.
+  const yutong = playTo(
+    esCountry.game,
+    es.newGame('exporter', 3, 'en'),
+    '2027-06-01',
+  );
+  expect(yutong.day.date).toBe('2027-06-15');
+  expect(visaPlaceOf(esCountry, atMinute(yutong, 600))).toBe('library');
+  expect(esCountry.visaVisitLabels?.library).toBe('es.game.visaVisitLibrary');
+  // At 12:30 the booking and the filing no longer fit.
+  expect(visaPlaceOf(esCountry, atMinute(yutong, 750))).toBeNull();
+  // With a slot booked, the office itself takes the filing until 13:00.
+  const booked = { ...yutong, flags: [...yutong.flags, 'cita-booked'] };
+  expect(visaPlaceOf(esCountry, atMinute(booked, 780))).toBe('visa');
+  expect(visaPlaceOf(esCountry, atMinute(booked, 781))).toBeNull();
+});
+
+test('each own reminder button goes only where its filing can be made now (review133-2)', () => {
+  // Greece: the Blue Card's renewal window opens in the 2026-06 quarter.
+  const blue = grCountry.game.newGame('bluecard', 7, 'en');
+  expect(
+    visaPlaceOf(grCountry, playTo(grCountry.game, blue, '2026-03-01')),
+  ).toBeNull();
+  const window = playTo(grCountry.game, blue, '2026-06-01');
+  expect(visaPlaceOf(grCountry, atMinute(window, 420))).toBe('visa');
+  // The office closes at 14:30 and renewing takes an hour.
+  expect(visaPlaceOf(grCountry, atMinute(window, 810))).toBe('visa');
+  expect(visaPlaceOf(grCountry, atMinute(window, 811))).toBeNull();
+
+  // United States: the I-751 window is open in the 2027-09 quarter.
+  const spouse = usCountry.game.newGame('spouse', 5, 'en');
+  expect(
+    visaPlaceOf(usCountry, playTo(usCountry.game, spouse, '2026-03-01')),
+  ).toBeNull();
+  const i751 = playTo(usCountry.game, spouse, '2027-09-01');
+  expect(visaPlaceOf(usCountry, atMinute(i751, 420))).toBe('visa');
+  expect(visaPlaceOf(usCountry, atMinute(i751, 900))).toBe('visa');
+  expect(visaPlaceOf(usCountry, atMinute(i751, 901))).toBeNull();
+
+  // Ireland: the IRP renewal is open in the 2027-06 quarter, until 16:00.
+  let irp = playTo(ieCountry.game, ie.newGame('spouse', 5, 'en'), '2026-03-01');
+  expect(visaPlaceOf(ieCountry, irp)).toBeNull();
+  irp = ieCountry.game.doActivity(irp, 'residence-proofs');
+  irp = playTo(ieCountry.game, irp, '2027-06-01');
+  expect(visaPlaceOf(ieCountry, atMinute(irp, 420))).toBe('visa');
+  expect(visaPlaceOf(ieCountry, atMinute(irp, 960))).toBe('visa');
+  expect(visaPlaceOf(ieCountry, atMinute(irp, 961))).toBeNull();
+
+  // Australia: the graduate can lodge the 191 in the 2027-09 quarter, with
+  // the medical and police certificates done; the centre shuts at 17:00.
+  const graduate = au.newGame('graduate', 5, 'en');
   expect(visaPlaceOf(auCountry, graduate)).toBeNull();
-  // Ireland: today is the IRP's last day, past the last time to file.
-  const spouse = ie.newGame('spouse', 4, 'zh-CN');
-  spouse.timeline.registration.irpExpiresOn = spouse.day.date;
-  const last = ie.lastFilingTime(spouse)!;
-  expect(last.date).toBe(spouse.day.date);
-  const open = { ...spouse, day: { ...spouse.day, minute: last.minute } };
-  expect(visaPlaceOf(ieCountry, open)).toBe('visa');
-  const missed = { ...open, day: { ...open.day, minute: last.minute + 1 } };
-  expect(ie.filingMissed(missed)).toBe(true);
-  expect(visaPlaceOf(ieCountry, missed)).toBeNull();
-  // Spain: the card has expired and long-term residence is not met.
+  Object.assign(graduate.timeline.records, {
+    medical: '2026-03-10',
+    police: '2026-03-10',
+  });
+  graduate.timeline.regional.assessmentYears = [2025, 2026, 2027];
+  const base = {
+    ...graduate,
+    pendingEvent: undefined,
+    date: '2027-09-01',
+    quarter: 4 as const,
+    day: { ...graduate.day, date: '2027-09-14' },
+  };
+  const ready = { ...base, result: auCountry.evaluate(base) };
+  expect(visaPlaceOf(auCountry, atMinute(ready, 420))).toBe('visa');
+  expect(visaPlaceOf(auCountry, atMinute(ready, 960))).toBe('visa');
+  expect(visaPlaceOf(auCountry, atMinute(ready, 961))).toBeNull();
+  au.currentVisa(ready).to = '2000-01-01';
+  expect(visaPlaceOf(auCountry, atMinute(ready, 420))).toBeNull();
+
+  // Spain: nothing to file at the start; an expired card with long-term
+  // residence unmet leaves nothing to file either.
   const cook = es.newGame('cook', 4, 'zh-CN');
-  expect(visaPlaceOf(esCountry, cook)).toBe('visa');
+  expect(visaPlaceOf(esCountry, cook)).toBeNull();
   es.currentPermit(cook).to = '2000-01-01';
   expect(es.pathwayOf(es.currentResult(cook), 'lt')?.status).not.toBe('MET');
   expect(visaPlaceOf(esCountry, cook)).toBeNull();

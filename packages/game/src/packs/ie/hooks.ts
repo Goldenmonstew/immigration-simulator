@@ -175,9 +175,6 @@ export function lastFilingTime(state: IeState) {
     ? { date, minute: visaHours.closes - b.minutes.paperwork }
     : undefined;
 }
-/** Whether the immigration office can still take an application today. */
-export const officeTimeLeft = (state: IeState) =>
-  state.day.minute + b.minutes.paperwork <= visaHours.closes;
 /** The last chance in this game to file at the immigration office has passed. */
 export function filingMissed(state: IeState) {
   const last = lastFilingTime(state);

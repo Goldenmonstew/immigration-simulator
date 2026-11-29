@@ -1417,3 +1417,4 @@
 | 1617 | 任务 133 审核修正（review133-1 问题 1 跟进）：已排期的卡打开时只放宽季节与日子类型，天气与节日仍核对（完整验收里只在雨天送达的旧卡、节日一次性卡两条既有用例要求如此）；三份旧存档夹具照常通过 | `packages/game/src/game.ts` |
 | 1618 | 任务 133 报告补审核修正一节（review133-1） | `docs/tasks/reports/133-game-shell-followups.md`、`PROGRESS.md` |
 | 1619 | 任务 133 审核修正（review133-2 问题 1）：加拿大三次入籍考试机会用完且未通过时，进度在失败当天（关闭最终失败卡之后）就显示最终失败的状态、进度条为 0，不等下一季评估；测试在失败当天断言 | `packages/game/src/packs/ca/rules.ts`、`packages/game/test/ca-pack.test.ts` |
+| 1620 | 任务 133 审核修正（review133-2 问题 2、3 与第 4 条核对）：共用外壳新增 `offeredOnArrival`，按"现在走到那里、内容包是否提供这条提醒对应的手续"（含窗口、补交期截止、费用、关门前时间）决定按钮；希腊（续期、永久居留）、美国（I-751 / I-90）、爱尔兰（续期、Stamp 4 升级）、澳大利亚（191）改用它；西班牙按提醒所指的手续选去处：卡有效时入籍去民事登记处（无需预约），长期居留先去图书馆预约、已约好再去外国人办公室，按钮文案随去处改；补希腊 2026-12-15、西班牙 2027-06-15 12:10 复现与五国按手续规则写明预期的场景测试 | `apps/web/app/game-shell/`、五国 `game/shell.tsx`、`apps/web/i18n/countries/spain-game.ts`、`packages/game/src/packs/{gr,us,au,ie}/`、`apps/web/test/game-shell-countries.test.tsx` |

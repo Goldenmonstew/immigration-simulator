@@ -73,6 +73,33 @@ export function visaOfficeToday(
 }
 
 /**
+ * Whether walking to `place` now finds one of these actions on offer there:
+ * the pack's own checks (windows, deadlines, fees, time before closing) run
+ * as on arrival, from opening time if it is not open yet.
+ */
+export function offeredOnArrival<K extends GameKinds>(
+  game: GameModule<K>,
+  state: State<K>,
+  place: string,
+  ids: readonly string[],
+): boolean {
+  const office = game.places.find((item) => item.id === place);
+  if (!office || state.trip) return false;
+  const there: State<K> = {
+    ...state,
+    pendingEvent: undefined,
+    day: {
+      ...state.day,
+      place: place as Place['id'],
+      minute: Math.max(state.day.minute, office.hours?.opens ?? 0),
+    },
+  };
+  return game
+    .activities(there, place as Place['id'])
+    .some((action) => ids.includes(action.id));
+}
+
+/**
  * Where the permission reminder's button walks to today, or null for no
  * button: the country's `visaPlace`, or else `visaOfficeToday`.
  */

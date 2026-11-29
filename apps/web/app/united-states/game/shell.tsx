@@ -24,7 +24,7 @@ import {
   presentUnitedStatesResult,
   unitedStatesModule,
 } from '../../../lib/united-states-module';
-import { lapsedBy } from '../../game-shell/session';
+import { lapsedBy, offeredOnArrival } from '../../game-shell/session';
 import { createGameShell } from '../../game-shell/shell';
 import type { GameCountry } from '../../game-shell/types';
 import styles from '../../uk/game/game.module.css';
@@ -172,8 +172,10 @@ export const usCountry: GameCountry<UsKinds> = {
       .map((check) => check.title);
     return titles?.length ? [...new Set(titles)] : undefined;
   },
-  // The Federal Building takes an application only with an hour left.
-  visaPlace: (state) => (usGame.officeTimeLeft(state) ? 'visa' : null),
+  // A button only when the Federal Building, reached now, takes the I-751 or
+  // I-90 the reminder names (review133-2).
+  visaPlace: (state) =>
+    offeredOnArrival(usGame, state, 'visa', ['extend']) ? 'visa' : null,
   visaStatus: (state) => ({
     months: usGame.visaMonthsLeft(state),
     renewed: state.flags.includes('quarter-visa-renewed'),

@@ -27,7 +27,7 @@ import {
 import { encodeDraft } from '../../../lib/share';
 import { countryPath } from '../../../lib/site-countries';
 import { localText } from '../../game-shell/game-ui';
-import { lapsedBy } from '../../game-shell/session';
+import { lapsedBy, offeredOnArrival } from '../../game-shell/session';
 import { createGameShell } from '../../game-shell/shell';
 import type { GameCountry } from '../../game-shell/types';
 import styles from '../../uk/game/game.module.css';
@@ -137,12 +137,10 @@ export const auCountry: GameCountry<AuKinds> = {
   // before the visa ends (or it has ended).
   visaNotice: (state) =>
     auGame.lodgingDayLeft(state) ? undefined : auGame.lodgingClosed,
-  // No button to the centre once no day to lodge is left (the notice says
-  // so), or once a 191 no longer fits before it shuts today.
+  // A button only when the centre, reached now, takes the 191 the reminder
+  // names (review133-2).
   visaPlace: (state) =>
-    auGame.lodgingDayLeft(state) && auGame.centreTimeLeft(state)
-      ? 'visa'
-      : null,
+    offeredOnArrival(auGame, state, 'visa', ['settle']) ? 'visa' : null,
   absences: (state) =>
     state.timeline.trips.map((trip) => ({
       from: trip.departed,

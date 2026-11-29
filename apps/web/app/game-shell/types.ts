@@ -172,6 +172,8 @@ export interface GameCountry<K extends GameKinds> {
    * still opens today, and no button once it has closed or does not open.
    */
   visaPlace?(state: State<K>): string | null;
+  /** The button's label for a `visaPlace` other than `visa`. */
+  visaVisitLabels?: Partial<Record<string, TranslationKey>>;
   /** A status line for a place, such as a route's next step. */
   placeNote?(state: State<K>, place: string): Text | undefined;
   /** A different label and confirmation for an ending action. */

@@ -186,7 +186,7 @@ const lodging = auActions.find(({ id }) => id === 'settle')!.minutes;
  * fits before it shuts (the shared menu's cut-off), or a later quarter's.
  */
 /** Whether the service centre can still take a 191 today, before it shuts. */
-export const centreTimeLeft = ({ day }: AuState) =>
+const centreTimeLeft = ({ day }: AuState) =>
   centre.dayKinds!.includes(day.kind) && day.minute + lodging <= centre.closes;
 
 export function lodgingDayLeft(state: AuState): boolean {

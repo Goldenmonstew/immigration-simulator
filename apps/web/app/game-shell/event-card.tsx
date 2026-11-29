@@ -43,6 +43,7 @@ export function createEventCards<K extends GameKinds>(
   }) {
     const { t, locale } = useGameText(c.id);
     const notice = c.visaNotice?.(state);
+    const place = visaPlaceOf(c, state);
     return (
       <section>
         <h3>{t('game.visaReminderTitle')}</h3>
@@ -55,9 +56,9 @@ export function createEventCards<K extends GameKinds>(
                 c.visaStatus(state).months,
               )}
         </p>
-        {visaPlaceOf(c, state) !== null && (
+        {place !== null && (
           <button className={styles.secondary} onClick={onVisit}>
-            {t('game.visaVisit')}
+            {t(c.visaVisitLabels?.[place] ?? 'game.visaVisit')}
           </button>
         )}
       </section>

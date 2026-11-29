@@ -110,7 +110,6 @@ export const {
   lodgementFee,
   lodgingClosed,
   lodgingDayLeft,
-  centreTimeLeft,
 } = hooks;
 export type { AuPending } from './hooks';
 export const loadCharacter = auGameContent.loadCharacter;
