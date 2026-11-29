@@ -2118,3 +2118,58 @@ test('the policy page labels association points and the net income table for chi
     );
   }
 });
+
+// Task 146: temporary protection, COVID-19 extensions and dependent young
+// adults on the questionnaire (SRC-565–569, PD-460–462).
+test('an old draft with an "other" permission keeps its meaning; temporary protection has its own option', () => {
+  const old: IrelandDraft = {
+    ...naturalisationDraft,
+    simulationDate: '2026-11-29',
+    permissions: [{ kind: 'other', from: '2022-04-01' }],
+  };
+  const decoded = decodeDraft(ie, encodeDraft(ie, old))!;
+  expect(decoded.permissions).toEqual(old.permissions);
+  const before = pathway(decoded, 'IE-NATURALISATION');
+  expect(before.status).toBe('UNKNOWN');
+  expect(before.pendingDetails).toContain('PD-114');
+  const protectedDraft: IrelandDraft = {
+    ...old,
+    permissions: [{ kind: 'temporary-protection', from: '2022-04-01' }],
+  };
+  expect(decodeDraft(ie, encodeDraft(ie, protectedDraft))).toEqual(
+    protectedDraft,
+  );
+  const after = pathway(protectedDraft, 'IE-NATURALISATION');
+  expect(after.status).toBe('NOT_MET');
+  expect(after.pendingDetails).toContain('PD-460');
+  expect(t('ie.option.permissionKind.other', 'en')).toBe('Other');
+});
+
+test('the dependent young adult answer is asked only for ordinary naturalisation and reaches the clock', () => {
+  const field = (topFields.citizenship as { fields: IrelandFields }).fields
+    .dependentYoungAdult;
+  expect(shownField(field, { pathways: ['IE-NATURALISATION'] })).toBe(true);
+  expect(shownField(field, { pathways: ['IE-SPOUSE'] })).toBe(false);
+  const draft: IrelandDraft = {
+    ...naturalisationDraft,
+    dateOfBirth: '2004-06-01',
+    permissions: [
+      { kind: 'stamp3', from: '2016-01-01', to: '2021-08-31' },
+      { kind: 'student', from: '2021-09-01' },
+    ],
+  };
+  expect(pathway(draft, 'IE-NATURALISATION').status).toBe('NOT_MET');
+  const young = {
+    ...draft,
+    citizenship: { ...draft.citizenship, dependentYoungAdult: true },
+  };
+  expect(decodeDraft(ie, encodeDraft(ie, young))).toEqual(young);
+  const route = pathway(young, 'IE-NATURALISATION');
+  expect(route.status).toBe('UNKNOWN');
+  expect(route.pendingDetails).toContain('PD-462');
+  // Pruned from the other routes' requests.
+  expect(
+    irelandRequest({ ...young, pathways: ['IE-SPOUSE'] }, 'IE-SPOUSE')
+      .citizenship?.dependentYoungAdult,
+  ).toBeUndefined();
+});

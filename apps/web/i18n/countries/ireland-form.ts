@@ -170,12 +170,12 @@ const messages = {
     'Where you are on the simulation date. In-State registration, renewal and most naturalisation checks use this day.',
   ],
   'ie.hint.permissions': [
-    '按 IRP 卡或护照印章，每段许可填一行；按时续期的接着填下一段。学生许可、等待国际保护决定的期间和在北爱尔兰合法居住的期间也请填上，它们按规则分别计入或不计入。',
-    'Going by your IRP cards or passport stamps, add a row for each permission, then the next one if renewed on time. Include student permissions, time waiting for a protection decision and lawful residence in Northern Ireland: the rules count or exclude them as applicable.',
+    '按 IRP 卡或护照印章，每段许可填一行；按时续期的接着填下一段。学生许可、等待国际保护决定的期间、临时保护和在北爱尔兰合法居住的期间也请填上，它们按规则分别计入或不计入。临时保护过渡计划（Temporary Protection Transition Scheme）批准后的许可按 Stamp 4 填，从批准信日期起。',
+    'Going by your IRP cards or passport stamps, add a row for each permission, then the next one if renewed on time. Include student permissions, time waiting for a protection decision, temporary protection and lawful residence in Northern Ireland: the rules count or exclude them as applicable. A permission under the Temporary Protection Transition Scheme is Stamp 4, from the date of the grant letter.',
   ],
   'ie.hint.permissionTo': [
-    '仍有效可留空。旧许可在卡上到期日之前就被新许可取代的，填实际的最后一天。',
-    'Leave blank if still valid. If a permission was replaced before the expiry printed on its card, enter its actual last day.',
+    '仍有效可留空。旧许可在卡上到期日之前就被新许可取代的，填实际的最后一天。2020 至 2022 年新冠期间卡已到期、靠自动延期留下的，填卡上的到期日即可，延期期间按规则计入入籍。',
+    'Leave blank if still valid. If a permission was replaced before the expiry printed on its card, enter its actual last day. If your card expired during COVID-19 (2020 to 2022) and you stayed on the automatic extensions, enter the expiry on the card: the rules count the extension for naturalisation.',
   ],
   'ie.hint.trips': [
     '每次离开爱尔兰填一行，计划中的出行也可以填。出境当天和回来当天不算缺席。',
@@ -196,6 +196,10 @@ const messages = {
   'ie.hint.residenceEvidence': [
     '按日历年填写：递交前一年涉及的年份，以及此前所申报居住期间的每一年，各填一行，分别数出以你名义出具的强证明和辅助证明件数。ISD 另行点名的年份也要填。计分规则见政策页的 naturalisation.proof。',
     'Add one row per calendar year: the years touched by the year before filing and each year of the earlier residence you claim. Count the strong and supporting documents in your name. Also add any other year ISD names. The points are listed under naturalisation.proof on the policy page.',
+  ],
+  'ie.hint.dependentYoungAdult': [
+    '递交时 18 至 23 岁、随家庭合法来到爱尔兰，正在境内读中学或中学毕业后直接在境内升读第三级教育，住宿和生活费依靠父母。答"是"时，学生 Stamp 2／2A 期间可能由部长酌情计入，结果按待确认显示。',
+    'Aged 18 to 23 when you apply, came to Ireland legally with your family, at secondary school here or went straight on to third-level education here, and dependent on your parents for accommodation and living costs. If yes, student Stamp 2 or 2A time may be accepted at the Minister’s discretion, and the result shows it as to be confirmed.',
   ],
   'ie.hint.residence': [
     '实际在爱尔兰居住的时段及其法律性质。许可和出境另行记录。',
@@ -368,6 +372,10 @@ const messages = {
   'ie.field.recognisedEarlyMarriage': [
     '未成年但已缔结获承认的婚姻',
     'Under full age but in a recognised marriage',
+  ],
+  'ie.field.dependentYoungAdult': [
+    '以受扶养青年身份申请（18 至 23 岁）',
+    'Applying as a dependent young adult (aged 18 to 23)',
   ],
   'ie.field.character': ['品格与刑事记录', 'Character and criminal record'],
   'ie.field.record': ['刑事记录', 'Criminal record'],
@@ -1440,10 +1448,11 @@ const messages = {
     '在北爱尔兰合法居住',
     'Lawful residence in Northern Ireland',
   ],
-  'ie.option.permissionKind.other': [
-    '其他（临时保护等）',
-    'Other (temporary protection and so on)',
+  'ie.option.permissionKind.temporary-protection': [
+    '临时保护（Temporary Protection，乌克兰）',
+    'Temporary protection (Ukraine)',
   ],
+  'ie.option.permissionKind.other': ['其他', 'Other'],
   'ie.option.registrationBasis.required': ['须登记', 'Must register'],
   'ie.option.registrationBasis.exempt': ['依法免登记', 'Exempt by law'],
   'ie.option.registrationBasis.minister-directed': [

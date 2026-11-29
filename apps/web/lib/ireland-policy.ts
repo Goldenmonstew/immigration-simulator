@@ -118,8 +118,21 @@ const timeRules: [string, TranslationKey, readonly SourceRef[], string[]][] = [
         locator:
           'Guide: Time That Does Not Count; Permissions that do not count',
       },
+      ...time.temporaryProtectionExcludedFrom.sources,
+      ...time.covidExtensionExpiringFrom.sources,
+      ...time.covidExtensionTo.sources,
+      ...time.covidExtensionKnownFrom.sources,
+      ...full.naturalisation.age.sources.slice(-2),
     ],
-    ['PD-114', 'PD-115', 'PD-321', 'PD-323'],
+    [
+      'PD-114',
+      'PD-115',
+      'PD-321',
+      'PD-323',
+      'PD-460',
+      'PD-461',
+      'PD-462',
+    ],
   ],
   [
     'NAT-ABSENCES',
@@ -131,7 +144,16 @@ const timeRules: [string, TranslationKey, readonly SourceRef[], string[]][] = [
     'NAT-PRIOR',
     'ie.policy.rule.natPrior',
     [...time.priorWindowYears.sources, ...time.priorResidenceDays.sources],
-    ['PD-112', 'PD-113', 'PD-114', 'PD-115', 'PD-323'],
+    [
+      'PD-112',
+      'PD-113',
+      'PD-114',
+      'PD-115',
+      'PD-323',
+      'PD-460',
+      'PD-461',
+      'PD-462',
+    ],
   ],
   [
     'SPOUSE-MARRIAGE',
@@ -171,7 +193,7 @@ const timeRules: [string, TranslationKey, readonly SourceRef[], string[]][] = [
         url: 'https://www.irishimmigration.ie/wp-content/uploads/2026/02/Without-Conditions-as-to-Time-Stamp-5-editable-23-02-2026.pdf',
       },
     ],
-    ['PD-114', 'PD-118', 'PD-321'],
+    ['PD-114', 'PD-118', 'PD-321', 'PD-460'],
   ],
 ];
 
@@ -257,7 +279,12 @@ function displayParameter(
 
 function change(
   date: string,
-  key: 'family2026' | 'family2025' | 'registrationFee' | 'minor',
+  key:
+    | 'family2026'
+    | 'family2025'
+    | 'registrationFee'
+    | 'minor'
+    | 'temporaryProtection',
   sources: readonly SourceRef[],
 ) {
   return {
@@ -286,6 +313,11 @@ export const irelandPolicy = withPolicySources({
   rules: { [ruleSetId]: irelandRules },
   displayParameter,
   changelog: [
+    change(
+      time.temporaryProtectionExcludedFrom.value,
+      'temporaryProtection',
+      time.temporaryProtectionExcludedFrom.sources,
+    ),
     change(full.family.versions.value.currentFrom, 'family2026', [
       ...full.family.versions.sources,
       ...full.family.income.sources,

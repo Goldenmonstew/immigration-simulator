@@ -181,6 +181,10 @@ export const citizenshipSections = {
       'uncertain',
     ]),
     recognisedEarlyMarriage: bool(),
+    dependentYoungAdult: bool({
+      hint: 'dependentYoungAdult',
+      paths: ['IE-NATURALISATION'],
+    }),
     character,
     vetting: choice([
       'completed',

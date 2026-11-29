@@ -103,7 +103,8 @@ export type IrelandFullPathwayId = keyof typeof titles;
 /** Pathway titles in Chinese and English, in assessment order. */
 export const IRELAND_FULL_PATHWAY_TITLES = titles;
 
-export interface IrelandFullRequest extends Omit<IeRequest, 'stamp4Route'> {
+export interface IrelandFullRequest
+  extends Omit<IeRequest, 'stamp4Route' | 'dependentYoungAdultBorn'> {
   pathways?: readonly IrelandFullPathwayId[];
   dateOfBirth?: IsoDate;
   birthplace?: 'state' | 'northern-ireland' | 'elsewhere';
