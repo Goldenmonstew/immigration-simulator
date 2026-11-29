@@ -46,6 +46,45 @@ export function lapsedBy(
   return to !== undefined && to < today;
 }
 
+/**
+ * Whether a place still opens, or stays open, on the day being played: the
+ * day kind is one it opens on, and closing time has not passed.
+ */
+export function openLaterToday(
+  state: { day: { minute: number; kind: DayKind } },
+  place: Place | undefined,
+): boolean {
+  return (
+    !!place &&
+    (!place.hours ||
+      ((!place.hours.dayKinds ||
+        place.hours.dayKinds.includes(state.day.kind)) &&
+        state.day.minute < place.hours.closes))
+  );
+}
+
+/** The `visa` office while it still opens today, or null. */
+export function visaOfficeToday(
+  places: readonly Place[],
+  state: { day: { minute: number; kind: DayKind } },
+): 'visa' | null {
+  const office = places.find((place) => place.id === 'visa');
+  return openLaterToday(state, office) ? 'visa' : null;
+}
+
+/**
+ * Where the permission reminder's button walks to today, or null for no
+ * button: the country's `visaPlace`, or else `visaOfficeToday`.
+ */
+export function visaPlaceOf<K extends GameKinds>(
+  c: GameCountry<K>,
+  state: State<K>,
+): string | null {
+  return c.visaPlace
+    ? c.visaPlace(state)
+    : visaOfficeToday(c.game.places, state);
+}
+
 export interface GameSave<S> {
   state: S | undefined;
   available: boolean;

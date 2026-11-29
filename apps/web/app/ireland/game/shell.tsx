@@ -22,6 +22,7 @@ import {
 } from '../../../lib/ireland-module';
 import { encodeDraft } from '../../../lib/share';
 import { countryPath } from '../../../lib/site-countries';
+import { visaOfficeToday } from '../../game-shell/session';
 import { createGameShell } from '../../game-shell/shell';
 import type { GameCountry } from '../../game-shell/types';
 import styles from '../../uk/game/game.module.css';
@@ -228,6 +229,13 @@ export const ieCountry: GameCountry<IeKinds> = {
     );
   },
   visaNotice: renewalNotice,
+  // No button to the office once this game has no time left to file there.
+  visaPlace(state) {
+    const outlook = ieGame.renewalOutlook(state);
+    return outlook && (outlook.lapsed || ieGame.filingMissed(state))
+      ? null
+      : visaOfficeToday(ieGame.places, state);
+  },
   placeNote(state, place) {
     if (place !== 'visa') return undefined;
     const { irpExpiresOn: expiry, renewalPending } =

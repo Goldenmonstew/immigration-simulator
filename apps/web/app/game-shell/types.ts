@@ -168,7 +168,8 @@ export interface GameCountry<K extends GameKinds> {
   visaNotice?(state: State<K>): Text | undefined;
   /**
    * Where the permission reminder's button walks to, or null for no button
-   * when nothing can be filed today. Defaults to `visa`.
+   * when nothing can be filed today. Defaults to `visa` while that office
+   * still opens today, and no button once it has closed or does not open.
    */
   visaPlace?(state: State<K>): string | null;
   /** A status line for a place, such as a route's next step. */

@@ -5,10 +5,16 @@ import type { Locale } from '@uk-immigration/engine';
 import { LocaleContext } from '../i18n/locale';
 import { t, withCount } from '../i18n';
 import { gameKey } from '../app/game-shell/game-ui';
+import { visaPlaceOf } from '../app/game-shell/session';
+import * as au from '@uk-immigration/game/au';
+import * as es from '@uk-immigration/game/es';
+import * as ie from '@uk-immigration/game/ie';
 import type { GameCountry, GameKinds } from '../app/game-shell/types';
 import { auCountry, auShell } from '../app/australia/game/shell';
 import { caCountry, caShell } from '../app/canada/game/shell';
 import { deCountry, deShell } from '../app/germany/game/shell';
+import { esCountry } from '../app/spain/game/shell';
+import { ieCountry } from '../app/ireland/game/shell';
 import { grCountry, grShell } from '../app/greece/game/shell';
 import { jpCountry, jpShell } from '../app/japan/game/shell';
 import { nzCountry, nzShell } from '../app/new-zealand/game/shell';
@@ -34,6 +40,8 @@ const countries = [
 
 beforeAll(async () => {
   for (const [c] of countries)
+    for (const { id } of c.game.characters) await c.game.loadCharacter(id);
+  for (const c of [esCountry, ieCountry] as unknown as GameCountry<GameKinds>[])
     for (const { id } of c.game.characters) await c.game.loadCharacter(id);
 });
 
@@ -73,3 +81,52 @@ test.each(countries.map(([c, shell]) => [c.id, c, shell] as const))(
     }
   },
 );
+
+test.each(
+  [...countries.map(([c]) => c), esCountry, ieCountry].map(
+    (c) => [c.id, c as unknown as GameCountry<GameKinds>] as const,
+  ),
+)(
+  'the %s reminder button walks to the office only while it opens today',
+  (_, c) => {
+    const state = c.game.newGame(c.game.characters[0].id, 4, 'zh-CN');
+    const office = c.game.places.find((place) => place.id === 'visa')!;
+    const at = (kind: typeof state.day.kind, minute: number) =>
+      visaPlaceOf(c, { ...state, day: { ...state.day, kind, minute } });
+    expect(state.day.kind).toBe('workday');
+    expect(at('workday', 420)).toBe('visa');
+    expect(at('workday', office.hours!.closes - 1)).toBe('visa');
+    expect(at('workday', office.hours!.closes)).toBeNull();
+    for (const kind of ['weekend', 'special'] as const)
+      expect(at(kind, 600)).toBe(
+        !office.hours!.dayKinds || office.hours!.dayKinds.includes(kind)
+          ? 'visa'
+          : null,
+      );
+  },
+);
+
+test('no button walks to the office once nothing can be filed there in this game', () => {
+  // Australia: no service centre workday is left before the visa ends.
+  const graduate = au.newGame('graduate', 4, 'zh-CN');
+  expect(visaPlaceOf(auCountry, graduate)).toBe('visa');
+  au.currentVisa(graduate).to = '2000-01-01';
+  expect(au.lodgingDayLeft(graduate)).toBe(false);
+  expect(visaPlaceOf(auCountry, graduate)).toBeNull();
+  // Ireland: today is the IRP's last day, past the last time to file.
+  const spouse = ie.newGame('spouse', 4, 'zh-CN');
+  spouse.timeline.registration.irpExpiresOn = spouse.day.date;
+  const last = ie.lastFilingTime(spouse)!;
+  expect(last.date).toBe(spouse.day.date);
+  const open = { ...spouse, day: { ...spouse.day, minute: last.minute } };
+  expect(visaPlaceOf(ieCountry, open)).toBe('visa');
+  const missed = { ...open, day: { ...open.day, minute: last.minute + 1 } };
+  expect(ie.filingMissed(missed)).toBe(true);
+  expect(visaPlaceOf(ieCountry, missed)).toBeNull();
+  // Spain: the card has expired and long-term residence is not met.
+  const cook = es.newGame('cook', 4, 'zh-CN');
+  expect(visaPlaceOf(esCountry, cook)).toBe('visa');
+  es.currentPermit(cook).to = '2000-01-01';
+  expect(es.pathwayOf(es.currentResult(cook), 'lt')?.status).not.toBe('MET');
+  expect(visaPlaceOf(esCountry, cook)).toBeNull();
+});
