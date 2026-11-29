@@ -857,6 +857,23 @@ export function decodeJapanDraft(
   value: unknown,
   mode: DraftReadMode = false,
 ): JapanDraft | undefined {
+  return readJapanDraft(value, mode, false);
+}
+
+// Local drafts and saved plans clear an unconfirmed declaration on any day,
+// as restoring them always has; a link drops it once departure is asked.
+export function decodeStoredJapanDraft(
+  value: unknown,
+  mode: DraftReadMode = false,
+): JapanDraft | undefined {
+  return readJapanDraft(value, mode, true);
+}
+
+function readJapanDraft(
+  value: unknown,
+  mode: DraftReadMode,
+  stored: boolean,
+): JapanDraft | undefined {
   if (
     !isRecord(value) ||
     value.version !== 1 ||
@@ -886,7 +903,7 @@ export function decodeJapanDraft(
   let draft = readJapanAnswers(value as unknown as JapanDraft);
   // Discard older declarations when the departure still needs confirmation.
   const deemed = draft.reentry.find((route) => route.route === 'deemed');
-  if (deemed && japanDepartureStatus(draft, deemed).askIfDeparted)
+  if (stored || (deemed && japanDepartureStatus(draft, deemed).askIfDeparted))
     draft = clearUnconfirmedJapanDeclaration(draft);
   // Validate containers before checking date relationships across their rows.
   if (titles.some((_, i) => Object.keys(checkStep(draft, i, false)).length))

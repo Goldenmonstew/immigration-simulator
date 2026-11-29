@@ -83,10 +83,12 @@ test.each(countries.map((c) => [c.country.id, c] as const))(
       ]) {
         const draft = gameDraft(state) as never;
         // Field renames in the questionnaire would drop or change answers here.
+        // A link leaves out answers the questionnaire hides (task 129), such
+        // as UK income for the tax year not yet shown.
         expect(
           decodeDraft(module, encodeDraft(module, draft)),
           `${id} ${state.date}`,
-        ).toEqual(draft);
+        ).toEqual(module.activeAnswers?.(draft) ?? draft);
       }
   },
 );

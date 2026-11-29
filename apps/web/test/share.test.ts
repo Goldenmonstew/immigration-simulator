@@ -1,13 +1,32 @@
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
+import { storedReadbackCases } from './readback-cases';
 
 import type {
   ImmigrationBreach,
   ImmigrationEpisode,
   PersonTimeline,
 } from '@uk-immigration/engine';
-import { createDraft, runSimulation } from '../lib/questionnaire';
-import { decodeDraft, encodeDraft } from './uk-scenarios';
+import {
+  createDraft,
+  draftReducer,
+  runSimulation,
+  visibleIncomeYears,
+} from '../lib/questionnaire';
+import { readPageResult } from '../lib/page-result';
+import { activeUkAnswers, type Draft } from '../lib/questionnaire';
+import { ukModule } from '../lib/uk-module';
+import { decodeDraft, draftStorage, encodeDraft } from './uk-scenarios';
 import { applyWhatIf, initialWhatIf } from '../lib/uk-whatif';
+
+// A link keeps the answers the questionnaire shows; the decoder accepts every
+// stored value, including those on a timeline the link leaves out.
+function expectRoundTrip(draft: Draft) {
+  const stored = JSON.parse(JSON.stringify(draft));
+  expect(ukModule.decodeDraft(stored)).toEqual(stored);
+  expect(decodeDraft(encodeDraft(draft))).toEqual(
+    JSON.parse(JSON.stringify(activeUkAnswers(draft))),
+  );
+}
 
 test('a complete draft round trips through UTF-8 base64url without dropping inputs', () => {
   const draft = createDraft();
@@ -46,7 +65,7 @@ test('a complete draft round trips through UTF-8 base64url without dropping inpu
   };
   const encoded = encodeDraft(draft);
   expect(encoded).toMatch(/^[A-Za-z0-9_-]+$/);
-  expect(decodeDraft(encoded)).toEqual(draft);
+  expectRoundTrip(draft);
   const adjusted = applyWhatIf(draft, {
     ...initialWhatIf(draft),
     simulationDate: '2030-01-15',
@@ -55,9 +74,9 @@ test('a complete draft round trips through UTF-8 base64url without dropping inpu
     noAbsences: true,
     noPublicFunds: true,
   });
-  expect(decodeDraft(encodeDraft(adjusted))).toEqual(adjusted);
-  expect(runSimulation(decodeDraft(encodeDraft(adjusted))!)).toEqual(
-    runSimulation(adjusted),
+  expect(decodeDraft(encodeDraft(adjusted))).toEqual(activeUkAnswers(adjusted));
+  expect(ukModule.run(decodeDraft(encodeDraft(adjusted))!, 'zh-CN')).toEqual(
+    ukModule.run(adjusted, 'zh-CN'),
   );
   expect(draft.timeline.absences).toHaveLength(1);
 });
@@ -185,9 +204,7 @@ test('sharing accepts optional protection fields on both timelines without chang
       { type: 'ILLEGAL_ENTRY', date: '2027-05-01', article31 },
     ];
     draft.principal = structuredClone(draft.timeline);
-    expect(decodeDraft(encodeDraft(draft))).toEqual(
-      JSON.parse(JSON.stringify(draft)),
-    );
+    expectRoundTrip(draft);
   }
   expect(draft.version).toBe(1);
 });
@@ -253,9 +270,7 @@ test('sharing accepts all optional current law inputs on both timelines', () => 
           },
         ];
         draft.principal = structuredClone(draft.timeline);
-        expect(decodeDraft(encodeDraft(draft))).toEqual(
-          JSON.parse(JSON.stringify(draft)),
-        );
+        expectRoundTrip(draft);
       }
     }
   }
@@ -310,9 +325,7 @@ test.each([undefined, 'PARTNER', 'PARENT', 'RELATIVE'] as const)(
       },
     ];
     draft.principal = structuredClone(draft.timeline);
-    expect(decodeDraft(encodeDraft(draft))).toEqual(
-      JSON.parse(JSON.stringify(draft)),
-    );
+    expectRoundTrip(draft);
   },
 );
 
@@ -357,7 +370,7 @@ test('sharing preserves all extension two values, including empty criteria and o
         draft.timeline.protectionStatusRevoked = protectionStatusRevoked;
         draft.principal = structuredClone(draft.timeline);
         const restored = decodeDraft(encodeDraft(draft))!;
-        expect(restored).toEqual(JSON.parse(JSON.stringify(draft)));
+        expectRoundTrip(draft);
         expect(
           restored.timeline.episodes[0].innovatorSettlementCriteria,
         ).toEqual(innovatorSettlementCriteria);
@@ -385,9 +398,7 @@ test.each([
       },
     ];
     draft.principal = structuredClone(draft.timeline);
-    expect(decodeDraft(encodeDraft(draft))).toEqual(
-      JSON.parse(JSON.stringify(draft)),
-    );
+    expectRoundTrip(draft);
   },
 );
 
@@ -438,9 +449,7 @@ test('sharing preserves savings and specified benefit values on both timelines',
       draft.timeline.cashSavings = cashSavings;
       draft.timeline.partnerSpecifiedBenefit = partnerSpecifiedBenefit;
       draft.principal = structuredClone(draft.timeline);
-      expect(decodeDraft(encodeDraft(draft))).toEqual(
-        JSON.parse(JSON.stringify(draft)),
-      );
+      expectRoundTrip(draft);
     }
   }
 });
@@ -474,4 +483,108 @@ test('sharing rejects invalid savings and specified benefit values on either tim
     }).replace('"non-finite"', '1e400');
     expect(decodeDraft(btoa(nonFinite))).toBeUndefined();
   }
+});
+
+// A finished Skilled Worker questionnaire with every screening answer given.
+function skilledWorkerDraft() {
+  const draft = createDraft();
+  draft.completed = true;
+  draft.step = 8;
+  draft.simulationDate = '2026-11-28';
+  draft.screening = { criminality: 'no', breach: 'no', debt: 'no' };
+  draft.timeline = {
+    ...draftReducer(draft, { type: 'date', date: '2026-11-28' }).timeline,
+    dateOfBirth: '1991-08-19',
+    nationality: 'CHN',
+    episodes: [
+      {
+        route: 'SKILLED_WORKER',
+        role: 'MAIN',
+        validFrom: '2021-01-01',
+        validTo: '2031-01-01',
+        salary: 55000,
+        socCode: '2134',
+      },
+    ],
+  };
+  return draft;
+}
+
+storedReadbackCases(ukModule, skilledWorkerDraft, {
+  'the absences list is an object': (draft) => {
+    (draft.timeline as Record<string, unknown>).absences = {};
+  },
+  'a screening answer is not yes, no or blank': (draft) => {
+    (draft.screening as Record<string, unknown>).debt = 'maybe';
+  },
+});
+
+test('a UK link leaves out income for tax years the questionnaire no longer shows (review 98)', () => {
+  const draft = skilledWorkerDraft();
+  draft.timeline.incomeYears = draft.timeline.incomeYears.map((row) =>
+    row.taxYear === '2025-26' ? { ...row, earnings: 43210 } : row,
+  );
+  // The applicant is a partner, so the principal's income is shown too.
+  draft.principal = structuredClone(draft.timeline);
+  draft.timeline.episodes = [
+    {
+      ...draft.timeline.episodes[0],
+      role: 'DEPENDANT',
+      dependantOf: 'PARTNER',
+    },
+  ];
+  draft.principalScreening = { criminality: 'no', breach: 'no', debt: 'no' };
+  draft.principalCompleted = true;
+  const earlier = draftReducer(draft, { type: 'date', date: '2025-11-28' });
+  expect(visibleIncomeYears(earlier).map((row) => row.taxYear)).not.toContain(
+    '2025-26',
+  );
+  const encoded = encodeDraft({ ...earlier, completed: true });
+  const json = Buffer.from(encoded, 'base64url').toString('utf8');
+  expect(json).not.toContain('2025-26');
+  expect(json).not.toContain('43210');
+  const shared = decodeDraft(encoded)!;
+  for (const timeline of [shared.timeline, shared.principal!])
+    expect(timeline.incomeYears.map((row) => row.taxYear)).toEqual(
+      visibleIncomeYears(earlier).map((row) => row.taxYear),
+    );
+  // The local draft keeps the hidden row for when the date moves back.
+  expect(
+    earlier.timeline.incomeYears.find((row) => row.taxYear === '2025-26')
+      ?.earnings,
+  ).toBe(43210);
+});
+
+test('a UK link or local draft with a blank government debt answer is reopened, not read as no (review 98)', () => {
+  const storage = new Map<string, string>();
+  vi.stubGlobal('localStorage', {
+    getItem: (key: string) => storage.get(key) ?? null,
+    setItem: (key: string, value: string) => storage.set(key, value),
+  });
+  const local = skilledWorkerDraft();
+  draftStorage(local);
+  const localJson = storage.get('uk-immigration-draft-v1');
+  const blank = skilledWorkerDraft();
+  blank.screening.debt = '';
+  const run = vi.spyOn(ukModule, 'run');
+  expect(readPageResult(ukModule, 'en', encodeDraft(blank))).toEqual({});
+  expect(run).not.toHaveBeenCalled();
+  expect(storage.get('uk-immigration-draft-v1')).toBe(localJson);
+  expect(ukModule.decodeDraft(blank)).toBeUndefined();
+
+  storage.set('uk-immigration-draft-v1', JSON.stringify(blank));
+  expect(draftStorage().draft).toEqual({
+    ...blank,
+    completed: false,
+    step: 1,
+    principalStep: undefined,
+  });
+  expect(readPageResult(ukModule, 'en')).toEqual({});
+  expect(run).not.toHaveBeenCalled();
+  // A "yes" to the criminality question finishes the screening early.
+  const shortCircuit = skilledWorkerDraft();
+  shortCircuit.screening = { criminality: 'yes', breach: '', debt: '' };
+  expect(ukModule.decodeDraft(shortCircuit)).toEqual(shortCircuit);
+  run.mockRestore();
+  vi.unstubAllGlobals();
 });

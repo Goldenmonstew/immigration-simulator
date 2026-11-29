@@ -612,10 +612,12 @@ test('loading, refreshing and sharing an old named plan agree about a renewal pe
 
   const encoded = await copyJapanShare(corrected);
   expect(decodeDraft(jp, encoded, true)).toEqual(corrected);
+  // Opened beside the loaded plan, the link leaves the local draft as it is.
   expect(readPageResult(jp, 'en', encoded)).toEqual({
     draft: corrected,
     result: jp.run(corrected, 'en'),
     shared: true,
+    kept: true,
   });
   expect(decodeDraft(jp, encodeDraft(jp, plan.draft), true)).toEqual(corrected);
 });

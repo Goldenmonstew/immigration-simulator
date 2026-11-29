@@ -1010,3 +1010,405 @@ describe('Stamp 4 and Stamp 5 (ISD policy)', () => {
     expect(p.summary).toContain('2032-07-01');
   });
 });
+
+// Task 146: temporary protection (SRC-565, SRC-566, SRC-590, SRC-091
+// s16A(1), SRC-098 Head 9) and the COVID-19 automatic extensions (SRC-567,
+// SRC-568); review146-1.
+describe('temporary protection and COVID-19 extensions (task 146)', () => {
+  test('temporary protection is out on the strict reading and in on the wider one, with no date boundary (review146-1 #1)', () => {
+    for (const simulationDate of ['2026-09-29', '2026-09-30', '2026-11-29']) {
+      const p = pathway(
+        {
+          simulationDate,
+          permissions: [{ kind: 'temporary-protection', from: '2021-01-01' }],
+          locale: 'en',
+        },
+        'IE-NATURALISATION',
+      );
+      expect(p.status, simulationDate).toBe('UNKNOWN');
+      expect(p.checks[0].met).toBeUndefined();
+      expect(p.pendingDetails).toContain('PD-460');
+      const note = p.assumptions.find((a) =>
+        a.includes('temporary protection'),
+      );
+      // The Department's position comes first, then the law and the draft.
+      expect(note).toMatch(/^The Department of Justice/);
+      expect(note).toContain('likely to be refused');
+      expect(note).toContain('s16A(1)');
+      expect(note).toContain('already made');
+    }
+  });
+
+  test('when temporary protection does not decide the result, it is given as usual', () => {
+    const p = pathway(
+      {
+        simulationDate: '2026-11-29',
+        permissions: [
+          { kind: 'stamp4', from: '2012-01-01', to: '2022-03-03' },
+          {
+            kind: 'temporary-protection',
+            from: '2022-03-04',
+            to: '2022-03-31',
+          },
+          { kind: 'stamp4', from: '2022-04-01' },
+        ],
+      },
+      'IE-NATURALISATION',
+    );
+    expect(p.status).toBe('MET');
+  });
+
+  test('Transition Scheme Stamp 4 counts for naturalisation from the grant letter', () => {
+    const p = pathway(
+      {
+        simulationDate: '2026-11-29',
+        permissions: [
+          {
+            kind: 'temporary-protection',
+            from: '2022-04-01',
+            to: '2026-10-14',
+          },
+          { kind: 'stamp4-tpts', from: '2026-10-15' },
+        ],
+      },
+      'IE-NATURALISATION',
+    );
+    expect(p.status).toBe('FUTURE');
+    // The window holds 29 February 2024 and 2028, so 1462 days from
+    // 2026-10-15 end on 2030-10-15.
+    expect(p.earliestDate).toBe('2031-10-16');
+  });
+
+  test('Stamp 5: temporary protection stays uncertain (PD-460)', () => {
+    const p = pathway(
+      {
+        simulationDate: '2026-11-29',
+        permissions: [{ kind: 'temporary-protection', from: '2015-01-01' }],
+        stamp4Route: 'wcatt',
+      },
+      'IE-STAMP4',
+    );
+    expect(p.status).toBe('UNKNOWN');
+    expect(p.pendingDetails).toContain('PD-460');
+  });
+
+  test('Stamp 5: days between the scheme grant letter and registration are uncertain (PD-463)', () => {
+    const p = pathway(
+      {
+        simulationDate: '2026-12-01',
+        permissions: [
+          { kind: 'stamp1', from: '2018-01-01', to: '2026-10-14' },
+          { kind: 'stamp4-tpts', from: '2026-10-15' },
+        ],
+        stamp4Route: 'wcatt',
+      },
+      'IE-STAMP4',
+    );
+    expect(p.status).toBe('UNKNOWN');
+    expect(p.pendingDetails).toContain('PD-463');
+  });
+
+  // review146-1 #2: Stamp 4 expiring 2021-06-30, renewed from 2021-12-01.
+  const lapsed = [
+    { kind: 'stamp4' as const, from: '2016-01-01', to: '2021-06-30' },
+    { kind: 'stamp4' as const, from: '2021-12-01' },
+  ];
+
+  test('each extension counts from the day its notice was published (review146-1 #2)', () => {
+    for (const simulationDate of ['2021-12-16', '2021-12-17', '2022-03-01']) {
+      const p = pathway(
+        { simulationDate, permissions: lapsed, locale: 'en' },
+        'IE-NATURALISATION',
+      );
+      expect(p.checks[0].met, simulationDate).toBe(true);
+      expect(p.pendingDetails).toContain('PD-461');
+      expect(p.checks[0].text).toContain('COVID-19');
+    }
+    // A notice not yet published on the simulation date is not used: on
+    // 2020-12-21 only the fifth notice (to 2021-01-20) applies, so the
+    // projection keeps a gap until 2021-02-28; the sixth notice of
+    // 2020-12-22 (to 2021-04-20) closes it.
+    const gap = [
+      { kind: 'stamp4' as const, from: '2017-01-01', to: '2020-12-31' },
+      { kind: 'stamp4' as const, from: '2021-03-01' },
+    ];
+    const before = pathway(
+      { simulationDate: '2020-12-21', permissions: gap },
+      'IE-NATURALISATION',
+    );
+    // 1462 days are needed (29 February 2016 and 2020 in the window): the
+    // year from 2021-03-02 still has enough before it.
+    expect(before.earliestDate).toBe('2022-03-02');
+    // On 2020-12-22 the sixth notice reaches the next permission, but that
+    // permission is still to come, so the extension counts on the wider
+    // reading only (review146-2 #2).
+    const after = pathway(
+      { simulationDate: '2020-12-22', permissions: gap, locale: 'en' },
+      'IE-NATURALISATION',
+    );
+    expect(after.earliestDate).toBe('2022-03-02');
+    const wider = after.summary.match(/could be (\d{4}-\d{2}-\d{2})/)?.[1];
+    expect(wider! < '2022-03-02').toBe(true);
+    expect(after.summary).toContain('PD-461');
+  });
+
+  test('a permission replaced before its card expiry is not extended (review146-1 #3)', () => {
+    const p = pathway(
+      {
+        simulationDate: '2022-03-01',
+        permissions: [
+          { kind: 'stamp4', from: '2014-01-01', to: '2021-06-30' },
+          { kind: 'student', from: '2021-06-15' },
+        ],
+      },
+      'IE-NATURALISATION',
+    );
+    expect(p.status).toBe('NOT_MET');
+  });
+
+  test('an extension with no later permission is uncertain, not confirmed (review146-1 #3)', () => {
+    const p = pathway(
+      {
+        simulationDate: '2022-03-01',
+        permissions: [{ kind: 'stamp4', from: '2012-01-01', to: '2021-06-30' }],
+      },
+      'IE-NATURALISATION',
+    );
+    expect(p.status).toBe('UNKNOWN');
+    expect(p.checks[0].met).toBeUndefined();
+    expect(p.pendingDetails).toContain('PD-461');
+  });
+
+  test('extensions stop on 2022-05-31 and do not reach permissions ending before 2020-03-20', () => {
+    const late = pathway(
+      {
+        simulationDate: '2022-12-01',
+        permissions: [
+          { kind: 'stamp4', from: '2015-01-01', to: '2021-12-31' },
+          { kind: 'stamp4', from: '2022-07-01' },
+        ],
+      },
+      'IE-NATURALISATION',
+    );
+    expect(late.checks[0].met).toBe(false);
+    expect(late.earliestDate).toBe('2023-07-01');
+    const early = pathway(
+      {
+        simulationDate: '2022-03-01',
+        permissions: [
+          { kind: 'stamp4', from: '2014-01-01', to: '2020-03-19' },
+          { kind: 'stamp4', from: '2021-06-01' },
+        ],
+      },
+      'IE-NATURALISATION',
+    );
+    expect(early.checks[0].met).toBe(false);
+    expect(early.pendingDetails).not.toContain('PD-461');
+    expect(early.checks[0].text).not.toContain('COVID-19');
+  });
+
+  test('an extended student permission is still not reckonable', () => {
+    const p = pathway(
+      {
+        simulationDate: '2022-03-01',
+        permissions: [
+          { kind: 'stamp4', from: '2014-01-01', to: '2019-12-31' },
+          { kind: 'student', from: '2020-01-01', to: '2020-12-31' },
+          { kind: 'stamp4', from: '2021-12-01' },
+        ],
+      },
+      'IE-NATURALISATION',
+    );
+    expect(p.checks[0].met).toBe(false);
+  });
+
+  test('Stamp 5 does not use the extensions (review146-1 risk 2)', () => {
+    const p = pathway(
+      {
+        simulationDate: '2026-11-29',
+        permissions: [
+          { kind: 'stamp4', from: '2016-01-01', to: '2021-06-30' },
+          { kind: 'stamp4', from: '2021-12-01' },
+        ],
+        stamp4Route: 'wcatt',
+      },
+      'IE-STAMP4',
+    );
+    expect(p.checks[0].met).not.toBe(true);
+    expect(p.pendingDetails).not.toContain('PD-461');
+  });
+
+  // review146-2 #2: only a valid permission that has started confirms it.
+  // The extension (2021-07-01 to 2021-12-31) decides the earlier 4 years:
+  // 1458 days without it, 1462 needed.
+  test.each([
+    ['the same Stamp renewed', 'stamp4', true],
+    ['another reckonable Stamp', 'stamp1', true],
+    ['a student permission', 'student', undefined],
+    ['waiting for a protection decision', 'protection-applicant', undefined],
+  ] as const)('the extension is confirmed by %s', (_, kind, met) => {
+    const p = pathway(
+      {
+        simulationDate: '2026-11-29',
+        permissions: [
+          { kind: 'stamp4', from: '2020-06-01', to: '2021-06-30' },
+          { kind, from: '2022-01-01', to: '2022-12-31' },
+          { kind: 'stamp4', from: '2023-01-01' },
+        ],
+      },
+      'IE-NATURALISATION',
+    );
+    expect(p.checks[2].met).toBe(met);
+    expect(p.pendingDetails).toContain('PD-461');
+  });
+
+  test.each([
+    [
+      'a renewal still to come',
+      [{ kind: 'stamp4' as const, from: '2022-05-20' }],
+    ],
+    ['nothing after it', []],
+  ])('the extension is not confirmed by %s', (_, next) => {
+    const p = pathway(
+      {
+        simulationDate: '2022-03-01',
+        permissions: [
+          { kind: 'stamp4', from: '2012-01-01', to: '2021-06-30' },
+          ...next,
+        ],
+      },
+      'IE-NATURALISATION',
+    );
+    expect(p.checks[0].met).toBeUndefined();
+    expect(p.status).toBe('UNKNOWN');
+  });
+
+  test('the wider reading names the COVID-19 extension, not PD-114 (review146-2 suggestion)', () => {
+    const p = pathway(
+      {
+        simulationDate: '2022-03-01',
+        permissions: [{ kind: 'stamp4', from: '2012-01-01', to: '2021-06-30' }],
+        locale: 'en',
+      },
+      'IE-NATURALISATION',
+    );
+    expect(p.summary).toContain('PD-461');
+    expect(p.summary).not.toContain('PD-114');
+  });
+
+  // review146-2 #4, review146-3 #1: Stamp 5 counts the scheme Stamp 4 from
+  // a recorded IRP registration; without one, the whole permission counts
+  // on the wider reading only (PD-463).
+  const scheme = (registeredOn?: string, simulationDate = '2026-11-29') =>
+    pathway(
+      {
+        simulationDate,
+        permissions: [
+          {
+            kind: 'temporary-protection',
+            from: '2022-04-01',
+            to: '2026-10-14',
+          },
+          { kind: 'stamp4-tpts', from: '2026-10-15', registeredOn },
+        ],
+        stamp4Route: 'wcatt',
+        locale: 'en',
+      },
+      'IE-STAMP4',
+    );
+
+  test('Stamp 5 counts the scheme Stamp 4 from the IRP registration date', () => {
+    const p = scheme('2026-11-01');
+    expect(p.earliestDate).toBe('2034-11-01');
+    // No gap between permissions: PD-118 is not a cause (review146-3).
+    expect(p.summary).toContain('PD-463');
+    expect(p.summary).not.toContain('PD-118');
+  });
+
+  test('a registration date years after the letter counts from that date (review146-3 #1)', () => {
+    expect(scheme('2028-01-04').earliestDate).toBe('2036-01-04');
+  });
+
+  test('without a registration date the scheme Stamp 4 is not counted on the strict reading (review146-3 #1)', () => {
+    const p = scheme();
+    expect(p.status).toBe('UNKNOWN');
+    expect(p.earliestDate).toBeUndefined();
+    expect(p.pendingDetails).toContain('PD-463');
+    expect(p.summary).toContain('PD-463');
+    expect(p.summary).not.toContain('PD-114');
+    const later = scheme(undefined, '2035-01-13');
+    expect(later.status).toBe('UNKNOWN');
+    expect(later.checks[0].met).toBeUndefined();
+  });
+
+  test('a COVID-19 extension that only decides the earlier years is named in the summary (review146-3)', () => {
+    const p = pathway(
+      {
+        simulationDate: '2026-11-29',
+        permissions: [
+          { kind: 'stamp4', from: '2020-06-01', to: '2021-06-30' },
+          { kind: 'student', from: '2022-01-01', to: '2022-12-31' },
+          { kind: 'stamp4', from: '2023-01-01' },
+        ],
+        locale: 'en',
+      },
+      'IE-NATURALISATION',
+    );
+    expect(p.checks[2].met).toBeUndefined();
+    expect(p.summary).toContain('PD-461');
+  });
+
+  // review146-4 #2: a student permission breaks the time that counts for
+  // Stamp 5, so the wider reading names PD-118.
+  test('a student permission between two Stamp 4s is a gap for Stamp 5 (review146-4 #2)', () => {
+    for (const locale of ['zh-CN', 'en'] as const) {
+      const p = pathway(
+        {
+          simulationDate: '2026-11-29',
+          permissions: [
+            { kind: 'stamp4', from: '2016-10-01', to: '2020-09-30' },
+            { kind: 'student', from: '2020-10-01', to: '2021-09-30' },
+            { kind: 'stamp4', from: '2021-10-01' },
+          ],
+          stamp4Route: 'wcatt',
+          locale,
+        },
+        'IE-STAMP4',
+      );
+      expect(p.status).toBe('UNKNOWN');
+      expect(p.summary).toContain('PD-118');
+      expect(p.summary).not.toMatch(/（）|\(\)|若，/);
+    }
+  });
+
+  // review146-4 risk: each scheme row is judged on its own registration.
+  test.each([
+    ['with its end date', '2028-10-14'],
+    ['with its end date left blank', undefined],
+  ])(
+    'an unregistered first scheme row does not hide a registered renewal (%s)',
+    (_, to) => {
+      const p = pathway(
+        {
+          simulationDate: '2026-11-29',
+          permissions: [
+            {
+              kind: 'temporary-protection',
+              from: '2022-04-01',
+              to: '2026-10-14',
+            },
+            { kind: 'stamp4-tpts', from: '2026-10-15', ...(to && { to }) },
+            {
+              kind: 'stamp4-tpts',
+              from: '2028-10-14',
+              registeredOn: '2028-10-14',
+            },
+          ],
+          stamp4Route: 'wcatt',
+        },
+        'IE-STAMP4',
+      );
+      expect(p.earliestDate).toBe('2036-10-14');
+    },
+  );
+});

@@ -2,7 +2,8 @@ import { greeceFull2026_11, grSource } from '@uk-immigration/policy-data';
 import type { CountryCheck } from './country-result';
 import { addDays, addMonths, addYears, daysBetween, fullYears } from './dates';
 import { monthSpan } from './pilot';
-import { overseasInvestorFiling } from './greece-common';
+import { ordinaryRenewalWindow, overseasInvestorFiling } from './greece-common';
+import { recordedCardExpiry } from './greece-permit-history';
 import type { GrFullRequest } from './greece-full';
 import {
   absenceEvidence,
@@ -44,7 +45,8 @@ interface GoldenVisaAnswers {
   overseasFilingDate?: IsoDate;
   /** Entry and completion of the outstanding insurance and biometric evidence. */
   overseasEvidenceCompletedOn?: IsoDate;
-  regime?: 'current' | 'legacy-card' | 'transition';
+  /** earlier-completed: first filing on an investment completed under an earlier threshold, including after a lapsed card. */
+  regime?: 'current' | 'legacy-card' | 'transition' | 'earlier-completed';
   /** Legal basis recorded in the original grant, for use restrictions at renewal. */
   originalGrantTier?: 'standard' | 'conversion' | 'listed';
   originalConditionsStillMet?: boolean;
@@ -52,6 +54,12 @@ interface GoldenVisaAnswers {
   legacyZone?: 'legacy-high' | 'legacy-other';
   depositPercent?: number;
   depositDate?: IsoDate;
+  /** Annex row 2 of Circular 1/2026: preliminary contract signed by the deposit cut-off. */
+  preliminaryContractByCutoff?: boolean;
+  /** Earlier investor permit that lapsed without renewal. */
+  renewalRightLost?: boolean;
+  /** Purchase contract and settlement deed in place of the notary's certificate. */
+  notaryUnavailableSubstituteReady?: boolean;
   closingDate?: IsoDate;
   replacementProperty?: boolean;
   kind?:
@@ -902,14 +910,89 @@ function conversionTier(a: GoldenVisaAnswers, filed: IsoDate): Answer {
   );
 }
 
+// Circular 1/2026, Clarification 6 and annex rows 1–4: the threshold in force at completion
+// (final contract and full payment), for an investment completed before the filing.
+function earlierTerms(
+  a: GoldenVisaAnswers,
+  filed: IsoDate,
+  sim: IsoDate,
+): Answer {
+  const t = p.gvEarlierCompleted.value;
+  const v = p.gvTransitionalValues.value;
+  const done = a.closingDate;
+  const value = a.qualifyingValueEur;
+  const count = a.propertyCount;
+  const afterRow1 =
+    done === undefined ? undefined : done > p.gvEarlierAllAreasBy.value;
+  const zone = (z: 'legacy-high' | 'legacy-other') =>
+    a.legacyZone === undefined ? undefined : a.legacyZone === z;
+  // Rows 1, 2 and 4 admit several properties; Clarification 1 requires one (PD-445).
+  const several =
+    count === undefined
+      ? undefined
+      : count === investment.properties
+        ? true
+        : count > investment.properties
+          ? undefined
+          : false;
+  const single =
+    count === undefined
+      ? undefined
+      : count === p.gvEarlierHighPropertyLimit.value;
+  const rows = any(
+    all(
+      beforeOrOn(done, p.gvEarlierAllAreasBy.value),
+      minimum(value, t.allAreasEur),
+      several,
+    ),
+    all(
+      afterRow1,
+      zone('legacy-high'),
+      beforeOrOn(done, p.gvEarlierHighDepositCompleteBy.value),
+      minimum(a.depositPercent, t.highDepositPercent),
+      beforeOrOn(a.depositDate, p.gvEarlierHighDepositBy.value),
+      a.preliminaryContractByCutoff,
+      minimum(value, t.highDepositEur),
+      several,
+    ),
+    all(
+      afterRow1,
+      zone('legacy-high'),
+      beforeOrOn(done, p.gvEarlierCompleteBy.value),
+      minimum(value, v.legacyHigh),
+      single,
+    ),
+    all(
+      afterRow1,
+      zone('legacy-other'),
+      beforeOrOn(done, p.gvEarlierCompleteBy.value),
+      minimum(value, v.legacyOther),
+      several,
+    ),
+  );
+  return all(
+    // A filing dated after the simulation date has not happened yet.
+    filed <= sim,
+    beforeOrOn(done, filed),
+    beforeOrOn(done, sim),
+    a.title === undefined ? undefined : a.title !== 'ineligible',
+    rows,
+  );
+}
+
 function legacyTerms(
   a: GoldenVisaAnswers,
   sim: IsoDate,
   renewal: boolean,
+  filed: IsoDate,
 ): Answer {
   if (a.regime === 'current') return true;
-  if (a.regime === 'legacy-card')
+  if (
+    a.regime === 'legacy-card' ||
+    (a.regime === 'earlier-completed' && renewal)
+  )
     return all(renewal, a.originalConditionsStillMet);
+  if (a.regime === 'earlier-completed') return earlierTerms(a, filed, sim);
   if (a.regime !== 'transition') return;
   const ordinaryCutoff = beforeOrOn(a.closingDate, p.gvLegacyCompleteBy.value);
   const replacementCutoff = all(
@@ -1000,14 +1083,30 @@ function goldenChecks(req: GrFullRequest, c: GrContext): CountryCheck[] {
     ];
   const sim = req.simulationDate;
   const renewal = a.stage === 'renewal';
-  const historical = sim < p.gvReformEffective.value;
-  const legacy = a.regime === 'legacy-card' || a.regime === 'transition';
+  const filingDate = renewal ? sim : (a.overseasFilingDate ?? sim);
+  // An earlier-threshold first filing is judged on its filing date.
+  const historical =
+    (a.regime === 'earlier-completed' && !renewal ? filingDate : sim) <
+    p.gvReformEffective.value;
+  const legacy =
+    a.regime === 'legacy-card' ||
+    a.regime === 'transition' ||
+    a.regime === 'earlier-completed';
+  const earlierFiling = a.regime === 'earlier-completed' && !renewal;
+  const earlier = earlierFiling && !historical;
+  const t = {
+    ...p.gvEarlierCompleted.value,
+    allAreasBy: p.gvEarlierAllAreasBy.value,
+    highDepositBy: p.gvEarlierHighDepositBy.value,
+    highDepositCompleteBy: p.gvEarlierHighDepositCompleteBy.value,
+    completeBy: p.gvEarlierCompleteBy.value,
+  };
+  const v = p.gvTransitionalValues.value;
   const current = a.regime === 'current' && !historical;
   const transfer =
     a.acquisition === 'inheritance' || a.acquisition === 'parental-gift';
   const companyLease = a.title === 'qualifying-company-timeshare';
   const lease = a.title === 'qualifying-tourist-lease' || companyLease;
-  const filingDate = renewal ? sim : (a.overseasFilingDate ?? sim);
   const currentDocuments = filingDate >= p.gvConversionDecisionEffective.value;
   const ownershipE9Required = renewal
     ? currentDocuments
@@ -1069,9 +1168,32 @@ function goldenChecks(req: GrFullRequest, c: GrContext): CountryCheck[] {
         ? undefined
         : a.propertyCount === investment.properties,
   );
+  // Before the reform the conditions then in force apply, but an earlier-threshold
+  // investment must still be complete by the filing.
   const oldTerms = historical
-    ? a.originalConditionsStillMet
-    : legacyTerms(a, sim, renewal);
+    ? all(
+        a.originalConditionsStillMet,
+        earlierFiling
+          ? all(
+              filingDate <= sim,
+              beforeOrOn(a.closingDate, filingDate),
+              beforeOrOn(a.closingDate, sim),
+            )
+          : true,
+      )
+    : legacyTerms(a, sim, renewal, filingDate);
+  // The earlier tiers apart from the PD-445 property-count doubt.
+  // Only an answered count above one is the PD-445 doubt; a missing count stays open.
+  const earlierTierApartFromCount =
+    earlier &&
+    a.propertyCount !== undefined &&
+    a.propertyCount > investment.properties &&
+    earlierTerms(
+      { ...a, propertyCount: investment.properties },
+      filingDate,
+      sim,
+    );
+  const noEarlierTier = earlier && oldTerms === false;
   const deferredCover = overseasInvestorFiling(req);
   const shortLet =
     a.use === 'short-let-or-short-sublet' ||
@@ -1080,7 +1202,18 @@ function goldenChecks(req: GrFullRequest, c: GrContext): CountryCheck[] {
   let use: Answer;
   if (a.use !== undefined) {
     if (historical) use = true;
-    else if (shortLet) use = current ? false : oldTerms;
+    // Circular 1/2026, Clarification 7(β): acquisition under the earlier rules or within the transition.
+    else if (shortLet)
+      // Only an earlier tier that holds supports the exemption; otherwise the current ban applies.
+      use = current
+        ? false
+        : earlier
+          ? noEarlierTier
+            ? false
+            : oldTerms === true || earlierTierApartFromCount === true
+              ? beforeOrOn(a.closingDate, p.gvEarlierCompleteBy.value)
+              : undefined
+          : oldTerms;
     else if (a.use === 'sublet-terms-unknown')
       use = legacy && oldTerms === true ? true : undefined;
     else if (
@@ -1163,8 +1296,41 @@ function goldenChecks(req: GrFullRequest, c: GrContext): CountryCheck[] {
       !companyLease &&
       a.touristLeaseKind !== 'timeshare' &&
       a.eotLeaseAcknowledgment !== true;
+    // Circular 1/2026, Clarification 6: only a holder whose card lapsed may file the
+    // purchase contract and settlement deed instead; nothing shows this before the circular.
+    // Where the engine knows the investor card's expiry, the late-renewal window decides.
+    // Only a recorded investor card, chosen on the filing date, sets the window.
+    const investorExpiry = earlierFiling
+      ? recordedCardExpiry({ ...req, simulationDate: filingDate }, 'investor')
+      : undefined;
+    const window =
+      earlierFiling && investorExpiry
+        ? ordinaryRenewalWindow(
+            { ...req, simulationDate: filingDate },
+            investorExpiry,
+            c,
+          ).met
+        : null;
+    const stillRenewable = window === true || typeof window === 'string';
+    const renewalLost =
+      window === null
+        ? a.renewalRightLost
+        : window === undefined
+          ? undefined
+          : !stillRenewable;
+    const substituteBasis = all(
+      renewalLost,
+      a.notaryUnavailableSubstituteReady,
+    );
+    const substituteBeforeCircular =
+      substituteBasis === true && filingDate < p.gvEarlierCircularFrom.value;
+    const substituteDeeds = substituteBeforeCircular
+      ? undefined
+      : substituteBasis;
     const acquisitionEvidence = all(
-      a.notarialEvidence,
+      earlierFiling && a.notarialEvidence === false
+        ? substituteDeeds
+        : a.notarialEvidence,
       !(companyLease || a.title === 'wholly-owned-eu-company') ||
         a.companyOwnershipDocumentsReady,
       constructionEvidence,
@@ -1206,6 +1372,9 @@ function goldenChecks(req: GrFullRequest, c: GrContext): CountryCheck[] {
           ),
           grSource('F21', 'art. 31, §§2.1–2.4'),
           grSource('F59', 'art. 2, §§2.1–2.7; arts. 3–4'),
+          ...(earlierFiling
+            ? [grSource('F65', 'Circular 1/2026, Clarification 6, pp. 8–9')]
+            : []),
         ],
         (transfer
           ? '成年继承人或受父母赠与人应提供公证估值，公证材料须列明房产此前的用卡记录。'
@@ -1214,6 +1383,9 @@ function goldenChecks(req: GrFullRequest, c: GrContext): CountryCheck[] {
               ? '提供合格旅游租约及租金付款公证。旧部令明列分时租约须有希腊国家旅游组织（ΕΟΤ）知悉该租约的证明；综合旅游住宿长期租约须核实当时的材料要求。'
               : '提供合格旅游租约、公证人的租金及付款证明，以及希腊国家旅游组织（ΕΟΤ）已知悉该具体租约的证明。'
             : '确认价款付清、解除条件已撤销、付款渠道和汇款人合规，且已核对原业主用卡记录。') +
+          (earlierFiling
+            ? `旧门槛投资首次申请，付款方式须符合现行规定并附公证人证明；只有旧卡失效、失去续期机会且无法取得公证人证明的，可改交买卖合同及付清价款的公证书，仍能取得证明的须先取得证明。${p.gvEarlierCircularFrom.value} 通函签发前递件的替代文件待确认（PD-446）。${stillRenewable ? '旧卡仍在续期或逾期续期期限内，尚未失去续期机会，应办理续期，不适用替代文件。' : ''}`
+            : '') +
           registrationZh +
           e9Zh +
           (companyLease || a.title === 'wholly-owned-eu-company'
@@ -1229,6 +1401,9 @@ function goldenChecks(req: GrFullRequest, c: GrContext): CountryCheck[] {
               ? 'Provide the qualifying lease and notarised evidence of rent and payment. The earlier decision expressly required ΕΟΤ acknowledgment of a specific timeshare lease. Verify the historical requirement for a long-term lease in a tourist complex.'
               : 'Provide the qualifying tourist lease, the notary’s certificate of rent and payment, and proof that the Greek National Tourism Organisation (ΕΟΤ) has acknowledged this specific lease.'
             : 'Confirm full payment, released conditions, a qualifying bank channel and payer, and the seller’s investor-card record.') +
+          (earlierFiling
+            ? ` For a first filing at an earlier threshold, payment must meet the current rules, with the notary’s certificate. Only a former holder whose card lapsed without renewal and who cannot obtain that certificate may file the purchase contract and settlement deed instead; if you can still get it, obtain the notary’s certificate first. For filings before the circular of ${p.gvEarlierCircularFrom.value}, that substitute is unconfirmed (PD-446).${stillRenewable ? ' The card is still within the renewal or late-renewal period, so renew it instead; the substitute does not apply.' : ''}`
+            : '') +
           registrationEn +
           e9En +
           (companyLease || a.title === 'wholly-owned-eu-company'
@@ -1237,9 +1412,16 @@ function goldenChecks(req: GrFullRequest, c: GrContext): CountryCheck[] {
           (a.kind === 'construction'
             ? ' Supply the building permit and the construction, payment or valuation evidence required for this filing.'
             : ''),
-        uncertainLeaseEvidence || (!transfer && a.payer === undefined)
-          ? ['PD-307']
-          : undefined,
+        [
+          ...(uncertainLeaseEvidence || (!transfer && a.payer === undefined)
+            ? ['PD-307']
+            : []),
+          ...(earlierFiling &&
+          a.notarialEvidence === false &&
+          substituteBeforeCircular
+            ? ['PD-446']
+            : []),
+        ],
       ),
     );
   }
@@ -1253,9 +1435,12 @@ function goldenChecks(req: GrFullRequest, c: GrContext): CountryCheck[] {
         grSource('F23', 'art. 64(1),(3), art. 100(7),(7Α)'),
         grSource('F53', 'Circular 9/2024, I(Δ)(α)–(β), p4'),
         grSource('F59', 'art. 2, §3(ζ), renewal of permits granted under §2.6'),
+        ...(earlierFiling
+          ? [grSource('F65', 'Circular 1/2026, Clarification 7(β), p. 12')]
+          : []),
       ],
-      `新制禁止共享经济短租及短期转租。按用途变更档取得许可的房产还禁止用作营业注册地或分支机构，续期须核对原批准档位。违规可撤销许可并罚款 €${p.gvFines.value.prohibitedUse}。核对转租期限及服务内容，按旧制或合格过渡规定取得的房产豁免短租限制。`,
-      `Current rules prohibit sharing-economy short lets and short sublets. Property approved under the conversion tier may not serve as a business headquarters or branch. Check the original grant tier at renewal. Breaches risk revocation and a €${p.gvFines.value.prohibitedUse} fine. Check sublease terms and services. Properties acquired under older rules or a valid transition are exempt from the short-let restriction.`,
+      `新制禁止共享经济短租及短期转租。按用途变更档取得许可的房产还禁止用作营业注册地或分支机构，续期须核对原批准档位。违规可撤销许可并罚款 €${p.gvFines.value.prohibitedUse}。核对转租期限及服务内容，按旧制或合格过渡规定取得的房产豁免短租限制。${noEarlierTier ? '本次没有可适用的旧门槛档位，因此按现行规定判断，不享有豁免。' : ''}`,
+      `Current rules prohibit sharing-economy short lets and short sublets. Property approved under the conversion tier may not serve as a business headquarters or branch. Check the original grant tier at renewal. Breaches risk revocation and a €${p.gvFines.value.prohibitedUse} fine. Check sublease terms and services. Properties acquired under older rules or a valid transition are exempt from the short-let restriction.${noEarlierTier ? ' As no earlier tier holds here, the current rules apply and the exemption does not.' : ''}`,
       (shortLet && !current) || a.use === 'sublet-terms-unknown'
         ? ['PD-308']
         : undefined,
@@ -1379,14 +1564,39 @@ function goldenChecks(req: GrFullRequest, c: GrContext): CountryCheck[] {
         grSource('F23', 'art. 64(3)–(4), p. 1200'),
         ...p.gvLegacyCompleteBy.sources,
         ...p.gvTransitionalValues.sources,
+        ...(earlier
+          ? [
+              ...p.gvEarlierCompleted.sources,
+              ...p.gvEarlierHighPropertyLimit.sources,
+              grSource('F23', 'art. 64(1), art. 100(1), p. 1198'),
+            ]
+          : []),
       ],
-      historical
-        ? '按模拟日有效的原始投资条件核验，请确认当时适用的金额、区域与产权。'
-        : '旧卡按原批条件续期。过渡购房须按法定日期锁定并完成交易；换房另有截止日。',
-      historical
-        ? 'Confirm that the investment meets the value, zone and title rules in force on the simulation date.'
-        : 'Legacy cards renew under their original terms. Transitional purchases need a timely deposit and closing, with a separate replacement deadline.',
-      historical || legacy ? ['PD-308'] : undefined,
+      (earlierFiling && filingDate > sim
+        ? `递件日 ${filingDate} 晚于模拟日 ${sim}，这次递件在模拟日尚未发生，日期矛盾。`
+        : '') +
+        (historical
+          ? '按模拟日有效的原始投资条件核验，请确认当时适用的金额、区域与产权。'
+          : earlier
+            ? `递件前已签最终合同并付清、且在门槛提高前完成的投资，可按完成时的门槛首次申请，旧卡失效未续的也可；产权须属第 100(1) 条的合格类型。截至 ${t.allAreasBy}（含当日）完成的，全国 €${t.allAreasEur}。此后截至 ${t.completeBy}（含当日）完成的，原高价区单处 €${v.legacyHigh}、其他地区 €${v.legacyOther}；原高价区截至 ${t.highDepositBy}（含当日）付 ${t.highDepositPercent}% 订金并签署预合同、截至 ${t.highDepositCompleteBy}（含当日）完成的，仍为 €${t.highDepositEur}。`
+            : '旧卡按原批条件续期。过渡购房须按法定日期锁定并完成交易；换房另有截止日。'),
+      (earlierFiling && filingDate > sim
+        ? `The filing date ${filingDate} is after the simulation date ${sim}, so that filing has not happened yet. `
+        : '') +
+        (historical
+          ? 'Confirm that the investment meets the value, zone and title rules in force on the simulation date.'
+          : earlier
+            ? `An investment with a final contract and full payment before both the filing and a threshold rise may support a first filing at the threshold in force on completion, also after a lapsed card. The title must qualify under article 100(1). Completion on or before ${t.allAreasBy}: €${t.allAreasEur} anywhere. Completion from then up to and including ${t.completeBy}: €${v.legacyHigh} for one property in the former high-value zones, €${v.legacyOther} elsewhere. In those zones a ${t.highDepositPercent}% deposit and a signed preliminary contract on or before ${t.highDepositBy}, with completion on or before ${t.highDepositCompleteBy}, keep €${t.highDepositEur}.`
+            : 'Legacy cards renew under their original terms. Transitional purchases need a timely deposit and closing, with a separate replacement deadline.'),
+      [
+        ...(historical || legacy ? ['PD-308'] : []),
+        ...(earlier &&
+        oldTerms === undefined &&
+        a.propertyCount !== undefined &&
+        a.propertyCount > investment.properties
+          ? ['PD-445']
+          : []),
+      ],
     ),
   );
   return checks;

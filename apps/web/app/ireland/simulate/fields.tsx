@@ -41,7 +41,7 @@ export function toggleOption(
 
 export function IrelandFieldsView(props: FieldsProps) {
   return Object.entries(props.fields).map(([name, field]) =>
-    shownField(field, props.draft) ? (
+    shownField(field, props.draft, props.values) ? (
       <Question key={name} {...props} name={name} field={field} />
     ) : null,
   );

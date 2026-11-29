@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import type { ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
 import { afterEach, expect, test, vi } from 'vitest';
+import { storedReadbackCases } from './readback-cases';
 import NewZealandPage from '../app/new-zealand/page';
 import NewZealandPolicyPage from '../app/new-zealand/policy/page';
 import NewZealandSimulatePage from '../app/new-zealand/simulate/page';
@@ -18,6 +19,7 @@ import { LocaleContext } from '../i18n/locale';
 import { punct } from '../i18n/punctuation';
 import { japanModule } from '../lib/japan-module';
 import {
+  activeNzAnswers,
   nzStepDefinitions,
   nzSteps,
   type NzDraft,
@@ -754,6 +756,422 @@ test('older partner answers read back with their meaning or unanswered', () => {
   expect(no).not.toHaveProperty('sponsorPoliceCertificates');
 });
 
+test('an older "protection order" answer is asked again; the new answers split a bar from a review', () => {
+  const withCharacter = (character: string): NzDraft => {
+    const draft = citizenshipDraft();
+    return {
+      ...draft,
+      answers: {
+        ...draft.answers,
+        resident: {
+          ...draft.answers.resident,
+          citizenship: { ...citizenship, character } as never,
+        },
+      },
+    };
+  };
+  const old = withCharacter('protection-order');
+  const link = Buffer.from(
+    JSON.stringify({ country: 'nz', v: 1, draft: old }),
+  ).toString('base64url');
+  // The old answer did not say whether the order was still in force.
+  const read = decodeDraft(nz, link)!;
+  expect(read).toEqual(nz.decodeDraft(old));
+  expect(read.answers.resident!.citizenship).not.toHaveProperty('character');
+  expect(outcome(read, 'NZ-CITIZENSHIP').checks['NZ-P3-3']).toBe('UNKNOWN');
+  expect(
+    outcome(withCharacter('protection-order-in-force'), 'NZ-CITIZENSHIP')
+      .checks['NZ-P3-3'],
+  ).toBe('NOT_MET');
+  expect(
+    outcome(withCharacter('protection-order-discharged'), 'NZ-CITIZENSHIP')
+      .checks['NZ-P3-3'],
+  ).toBe('UNKNOWN');
+});
+
+// Granted a resident visa on each arrival since 2019; the latest one, on the
+// last return, is the date on the visa now held.
+function australianDraft(citizenshipAnswers: object): NzDraft {
+  const draft = citizenshipDraft();
+  return {
+    ...draft,
+    answers: {
+      ...draft.answers,
+      residentVisa: { granted: '2026-03-31', category: 'general' },
+      permanentResidentVisa: undefined,
+      trips: [2021, 2022, 2023, 2024, 2025, 2026].map((year) => ({
+        departed: `${year}-03-01`,
+        returned: `${year}-03-31`,
+      })),
+      resident: {
+        ...draft.answers.resident,
+        citizenship: { ...citizenship, ...citizenshipAnswers },
+        // No s49(1) conditions on the visa.
+        prv: { conditions: 'none' },
+      },
+    },
+  };
+}
+
+test('an Australian basis counts every day present since the first resident visa on arrival, asked separately', () => {
+  // The shared grant date is the latest visa: presence from it falls short.
+  expect(
+    outcome(australianDraft({}), 'NZ-CITIZENSHIP').checks['NZ-P3-1-PRESENCE'],
+  ).toBe('NOT_MET');
+  const answered = australianDraft({
+    australianBasis: 'australian-citizen',
+    firstAustralianResidentVisaOn: '2019-01-01',
+  });
+  expect(outcome(answered, 'NZ-CITIZENSHIP')).toMatchObject({
+    status: 'MET',
+    checks: { 'NZ-P3-1-STATUS': 'MET', 'NZ-P3-1-PRESENCE': 'MET' },
+  });
+  // The first-grant question appears only for an Australian basis, with its
+  // own wording, and the shared grant date keeps its meaning.
+  const field = (d: NzDraft) =>
+    activeNzAnswers(d).answers.resident?.citizenship;
+  expect(
+    field(
+      australianDraft({
+        australianBasis: 'none',
+        firstAustralianResidentVisaOn: '2019-01-01',
+      }),
+    ),
+  ).not.toHaveProperty('firstAustralianResidentVisaOn');
+  expect(field(answered)).toHaveProperty(
+    'firstAustralianResidentVisaOn',
+    '2019-01-01',
+  );
+  expect(t('nz.f.firstAustralianResidentVisaOn' as TranslationKey)).toContain(
+    '首次',
+  );
+  expect(
+    t('nz.h.firstAustralianResidentVisaOn' as TranslationKey, 'en'),
+  ).toContain('not the date on your latest visa');
+  expect(t('nz.f.residentGranted' as TranslationKey)).not.toContain('首次');
+});
+
+// Where the applicant is on a comparison date (review149-3). Inside a listed
+// trip they are abroad; on a departure or return day and on days outside
+// every trip they are in New Zealand; the answer "in New Zealand now" only
+// speaks for the original date, and an answer "abroad" that no listed trip
+// explains leaves later days unknown. Listed trips decide over the answer.
+// Assessed on 2026-11-23; first resident visa on arrival 2019-01-01.
+const comparisonStarts = {
+  // In New Zealand on 2026-11-23, abroad from 2026-12-10 to 2027-01-05.
+  'in-nz': {
+    inNz: true,
+    trip: { departed: '2026-12-10', returned: '2027-01-05' },
+  },
+  // Abroad on 2026-11-23, from 2026-11-10 until a planned 2026-12-01 return.
+  abroad: {
+    inNz: false,
+    trip: { departed: '2026-11-10', returned: '2026-12-01' },
+  },
+  // Abroad on 2026-11-23 with no listed trip covering it.
+  'abroad-unlisted': { inNz: false, trip: undefined },
+} as const;
+test.each([
+  // start, comparison date, identity, entitlement, presence, pathway
+  ['in-nz', '2026-11-30', 'australian-permanent-resident', 'MET', 'MET', 'MET'],
+  [
+    'in-nz',
+    '2026-12-20',
+    'australian-permanent-resident',
+    'UNKNOWN',
+    'MET',
+    'UNKNOWN',
+  ],
+  ['in-nz', '2027-01-05', 'australian-permanent-resident', 'MET', 'MET', 'MET'],
+  ['in-nz', '2027-01-06', 'australian-permanent-resident', 'MET', 'MET', 'MET'],
+  [
+    'abroad',
+    '2026-11-05',
+    'australian-permanent-resident',
+    'MET',
+    'MET',
+    'MET',
+  ],
+  [
+    'abroad',
+    '2026-11-25',
+    'australian-permanent-resident',
+    'UNKNOWN',
+    'MET',
+    'UNKNOWN',
+  ],
+  [
+    'abroad',
+    '2026-12-01',
+    'australian-permanent-resident',
+    'MET',
+    'MET',
+    'MET',
+  ],
+  [
+    'abroad',
+    '2026-12-02',
+    'australian-permanent-resident',
+    'MET',
+    'MET',
+    'MET',
+  ],
+  [
+    'abroad-unlisted',
+    '2026-11-30',
+    'australian-permanent-resident',
+    'UNKNOWN',
+    'UNKNOWN',
+    'UNKNOWN',
+  ],
+  ['in-nz', '2026-12-20', 'australian-citizen', 'MET', 'MET', 'MET'],
+  ['abroad', '2026-11-25', 'australian-citizen', 'MET', 'MET', 'MET'],
+  ['abroad', '2026-12-02', 'australian-citizen', 'MET', 'MET', 'MET'],
+  [
+    'abroad-unlisted',
+    '2026-11-30',
+    'australian-citizen',
+    'MET',
+    'UNKNOWN',
+    'UNKNOWN',
+  ],
+] as const)(
+  'comparison date from %s: %s as %s gives entitlement %s, presence %s, pathway %s (review149-3)',
+  (start, date, basis, entitlement, presence, status) => {
+    const { inNz, trip } = comparisonStarts[start];
+    const base = australianDraft({
+      australianBasis: basis,
+      firstAustralianResidentVisaOn: '2019-01-01',
+    });
+    const draft: NzDraft = {
+      ...base,
+      answers: {
+        ...base.answers,
+        trips: [...base.answers.trips!, ...(trip ? [trip] : [])],
+        resident: {
+          ...base.answers.resident,
+          travel: { currentlyInNz: inNz },
+        },
+      },
+    };
+    const linked = linkedResultDraft(nz, '#draft=' + encodeDraft(nz, draft))!
+      .draft as NzDraft;
+    const knobs = { ...nz.whatif.initial(linked), date };
+    expect(nz.whatif.validate(linked, knobs)).toEqual({});
+    expect(
+      outcome(nz.whatif.apply(linked, knobs), 'NZ-CITIZENSHIP'),
+    ).toMatchObject({
+      status,
+      checks: {
+        'NZ-P3-1-STATUS': entitlement,
+        'NZ-P3-1-PRESENCE': presence,
+      },
+    });
+  },
+);
+
+// Every pathway that reads where the applicant is (review149-4): moving
+// only the comparison date by one day, with no trip near it, keeps the
+// conclusion.
+const religiousAnswers = {
+  inNz: true,
+  holdsQualifyingWorkVisa: true,
+  compliantVisaYears: 3,
+  qualifyingTrainingOrWorkYears: 5,
+  eligibleSponsorAndLongTermNeed: 'accepted',
+  sponsorshipUndertaking: true,
+  qualifyingReligiousDutiesAndOffer: true,
+  offerYears: 5,
+  welfareSinceWorkVisa: 'none',
+} as const;
+const locationReaders: [string, string, () => NzDraft, string?][] = [
+  // resident.travel.currentlyInNz
+  ['citizenship', 'NZ-CITIZENSHIP', citizenshipDraft],
+  ['permanent resident visa', 'NZ-PRV', () => residentDraft()],
+  [
+    'travel conditions',
+    'NZ-TRAVEL',
+    () => ({
+      ...citizenshipDraft(),
+      goals: ['travel'],
+      answers: {
+        dateOfBirth: '1990-01-01',
+        firstArrival: '2026-11-23',
+        residentVisa: { granted: '2026-11-23', category: 'general' },
+        trips: [],
+        resident: {
+          travel: {
+            grantLocation: 'onshore',
+            currentlyInNz: true,
+            restrictedEntry: false,
+            action: 'initial',
+            passportCoversInitialConditions: true,
+          },
+        },
+        common: { requiredFeePaid: true },
+      },
+    }),
+  ],
+  // common.residenceFiling.filingFromOverseas
+  ['residence filing (partner)', 'NZ-P7', () => partnerDraft({})],
+  // family.religious.inNz, with the common filing location left blank
+  [
+    'religious worker',
+    'NZ-P10',
+    () => ({
+      ...partnerDraft({}),
+      goals: ['religious'],
+      answers: {
+        dateOfBirth: '1990-01-01',
+        common: {
+          ...partnerCommon,
+          residenceFiling: {
+            ...partnerCommon.residenceFiling,
+            filingFromOverseas: undefined,
+          },
+        },
+        family: { religious: religiousAnswers },
+      },
+    }),
+    'NZ-P10-1',
+  ],
+];
+test.each(locationReaders)(
+  'moving the comparison date by one day keeps the %s conclusion (review149-4)',
+  (_, id, make, keyCheck) => {
+    const draft = make();
+    const before = outcome(draft, id);
+    if (keyCheck) expect(before.checks[keyCheck]).toBe('MET');
+    const linked = linkedResultDraft(nz, '#draft=' + encodeDraft(nz, draft))!
+      .draft as NzDraft;
+    const knobs = { ...nz.whatif.initial(linked), date: '2026-11-24' };
+    expect(nz.whatif.validate(linked, knobs)).toEqual({});
+    const after = outcome(nz.whatif.apply(linked, knobs), id);
+    expect(after.status).toBe(before.status);
+    expect(after.checks).toEqual(before.checks);
+  },
+);
+
+test('the comparison page reassesses an Australian permanent resident on a trip planned past the projected date (review149-2)', () => {
+  // First resident visa on arrival 2022-10-01, in New Zealand on
+  // 2026-11-23, abroad from 2027-05-20 to 2027-06-02. Presence is met from
+  // 2027-05-29, but the visa expires on departure (SRC-575): the earliest
+  // date is the return, and a day abroad is open (PD-470).
+  const base = australianDraft({
+    australianBasis: 'australian-permanent-resident',
+    firstAustralianResidentVisaOn: '2022-10-01',
+  });
+  const draft: NzDraft = {
+    ...base,
+    answers: {
+      ...base.answers,
+      residentVisa: { granted: '2022-10-01', category: 'general' },
+      trips: [{ departed: '2027-05-20', returned: '2027-06-02' }],
+    },
+  };
+  expect(outcome(draft, 'NZ-CITIZENSHIP')).toMatchObject({
+    status: 'FUTURE',
+    earliestDate: '2027-06-02',
+  });
+  // From the result page into the comparison page, moving only the date.
+  const linked = linkedResultDraft(nz, '#draft=' + encodeDraft(nz, draft))!
+    .draft as NzDraft;
+  const on = (date: string) => {
+    const knobs = { ...nz.whatif.initial(linked), date };
+    expect(nz.whatif.validate(linked, knobs)).toEqual({});
+    return outcome(nz.whatif.apply(linked, knobs), 'NZ-CITIZENSHIP');
+  };
+  // The planned departure day is still in New Zealand; presence falls
+  // short, and the projection again skips the trip.
+  expect(on('2027-05-20')).toMatchObject({
+    status: 'FUTURE',
+    earliestDate: '2027-06-02',
+  });
+  expect(on('2027-05-29')).toMatchObject({
+    status: 'UNKNOWN',
+    checks: { 'NZ-P3-1-STATUS': 'UNKNOWN', 'NZ-P3-1-PRESENCE': 'MET' },
+  });
+  expect(on('2027-06-02')).toMatchObject({
+    status: 'MET',
+    checks: { 'NZ-P3-1-STATUS': 'MET' },
+  });
+});
+
+test('an earlier yes-or-no Australian answer reads back unanswered', () => {
+  const old = australianDraft({ australianBasis: true });
+  const link = Buffer.from(
+    JSON.stringify({ country: 'nz', v: 1, draft: old }),
+  ).toString('base64url');
+  const read = decodeDraft(nz, link)!;
+  expect(read).toBeDefined();
+  expect(read.answers.resident!.citizenship).not.toHaveProperty(
+    'australianBasis',
+  );
+  expect(
+    nz.restoreStoredDraft!(old).answers.resident!.citizenship,
+  ).not.toHaveProperty('australianBasis');
+});
+
+test('protection order answers and results name an order made against the applicant', () => {
+  for (const value of [
+    'protection-order-in-force',
+    'protection-order-discharged',
+  ]) {
+    expect(t(`nz.o.${value}` as TranslationKey)).toContain('针对你本人');
+    expect(t(`nz.o.${value}` as TranslationKey, 'en')).toContain('against you');
+  }
+  expect(t('nz.h.citizenshipCharacter' as TranslationKey)).toContain(
+    '受保护的一方',
+  );
+  const draft = citizenshipDraft();
+  const html = render(
+    <ResultView country={nz} result={nz.run(draft, 'en')} draft={draft} />,
+    'en',
+  );
+  expect(html).toContain('protection orders made against the applicant');
+});
+
+test('an older protection order answer in a local draft or saved scenario is asked again', () => {
+  const storage = new Map<string, string>();
+  vi.stubGlobal('localStorage', {
+    getItem: (key: string) => storage.get(key) ?? null,
+    setItem: (key: string, json: string) => storage.set(key, json),
+  });
+  const draft = citizenshipDraft();
+  const old = {
+    ...draft,
+    answers: {
+      ...draft.answers,
+      resident: {
+        ...draft.answers.resident,
+        citizenship: { ...citizenship, character: 'protection-order' },
+      },
+    },
+  };
+  storage.set('nz-immigration-draft-v1', JSON.stringify(old));
+  storage.set(
+    'nz-immigration-scenarios-v1',
+    JSON.stringify([
+      { id: 'a', name: 'old', savedAt: '2026-11-01', draft: old },
+    ]),
+  );
+  for (const restored of [
+    draftStorage(nz).draft!,
+    readScenarios(nz).scenarios[0].draft,
+  ]) {
+    expect(restored.answers.resident!.citizenship).not.toHaveProperty(
+      'character',
+    );
+    expect(outcome(restored, 'NZ-CITIZENSHIP').checks['NZ-P3-3']).toBe(
+      'UNKNOWN',
+    );
+  }
+  // The stored draft is written back without the old answer.
+  expect(storage.get('nz-immigration-draft-v1')).not.toContain(
+    '"protection-order"',
+  );
+});
+
 test('travel without a chosen action asks for it instead of assessing a first entry (RV3.5)', () => {
   // Granted onshore on 2026-09-01, overseas from 2026-11-01 until a planned
   // return on 2026-12-15. RV3.5(b) needs a first resident day 12 months
@@ -1012,4 +1430,22 @@ test('the sponsor police hint follows R5.95.1(b)–(c)', () => {
   expect(t('nz.o.sponsorPolice.provided-unconfirmed', 'en')).toContain(
     'in date',
   );
+});
+
+storedReadbackCases(nz, citizenshipDraft, {
+  'the trips list is an object': (draft) => {
+    (draft.answers as Record<string, unknown>).trips = {};
+  },
+  'a goal is unknown': (draft) => {
+    draft.goals = ['citizenship', 'x'];
+  },
+  // recheck 85: cohabitation months stored as a string
+  'the cohabitation months are a string': (draft) => {
+    const answers = draft.answers as Record<string, Record<string, unknown>>;
+    const resident = answers.resident;
+    resident.travel = {
+      ...(resident.travel as object),
+      genuineCohabitationMonths: '18',
+    };
+  },
 });

@@ -3,7 +3,12 @@ import {
   irelandFull2026_11 as full,
 } from '@uk-immigration/policy-data';
 import { addDays, addYears, daysBetween } from '../dates';
-import { evaluateIrelandTimeline, permissionValidity, RECKONABLE } from '../ireland';
+import {
+  covidExtensions,
+  evaluateIrelandTimeline,
+  permissionValidity,
+  RECKONABLE,
+} from '../ireland';
 import type { IeRequest, IeResidenceDays, IeResult, IeTrip } from '../ireland';
 import { Days } from '../pilot';
 import type { IsoDate } from '../types';
@@ -62,6 +67,12 @@ export interface IrelandCitizenship {
     suppliedOn?: IsoDate;
   };
   addressUpdated?: boolean;
+  /**
+   * Aged 18 to 23 on filing, came to Ireland legally with family, at
+   * secondary school or went straight on to third level here, and dependent
+   * on parents for accommodation and living expenses (SRC-095).
+   */
+  dependentYoungAdult?: boolean;
   /** Actual legal and factual residence. Record permission validity and trips separately. */
   residence?: (IrelandResidencePeriod & {
     basis: 'reckonable' | 'excluded' | 'uncertain';
@@ -189,13 +200,23 @@ function tripPeriods(trips: IeTrip[]) {
   }));
 }
 
-function residenceWithTrips(c: IrelandCitizenship, req: IeRequest) {
+function residenceWithTrips(
+  c: IrelandCitizenship,
+  req: IeRequest,
+  /** s15 and s15A only: confirmed COVID-19 extensions cover trips (PD-461). */
+  covid: boolean,
+) {
   let residence = c.residence;
   if (!residence || !req.trips.length) return residence;
   const day = req.simulationDate;
   const away = mergePeriods(tripPeriods(req.trips), day);
   const ranges = mergePeriods(residence.filter(({ basis }) => basis !== 'excluded'), day);
-  const permissions = permissionValidity(req.permissions);
+  const permissions = [
+    ...permissionValidity(req.permissions),
+    ...(covid
+      ? covidExtensions(req.permissions, day).filter(({ confirmed }) => confirmed)
+      : []),
+  ];
   const reckonable = permissions.filter(({ kind }) => RECKONABLE.includes(kind));
   const excluded = [
     ...residence.filter(({ basis }) => basis === 'excluded'),
@@ -583,6 +604,7 @@ export function naturalisation(
       ? { ...c, residence: unregistered.map((period) => ({ ...period, basis: 'reckonable' })) }
       : c,
     req,
+    route === 'IE-NATURALISATION' || isSpouse,
   );
   const adultAge = ageAtLeast(dob, day, p.age.value.adult);
   const appropriateAge =
@@ -765,13 +787,25 @@ export function naturalisation(
       prior: waiver.includes('prior')
         ? undefined
         : { from: priorFrom, to: addDays(from, -1), need },
-      counted: counted[kind],
+      // The same reading as the clock on this filing date (PD-462).
+      counted: counted[kind]?.young &&
+        filing >= counted[kind].young.from &&
+        filing < counted[kind].young.until
+        ? { ...counted[kind], maybe: counted[kind].young.maybe }
+        : counted[kind],
     };
     const ids = ['NAT-CONTINUOUS', 'NAT-ABSENCES', 'NAT-PRIOR'];
+    const clockDetails = [
+      ...(req.permissions.some(({ kind }) => kind === 'temporary-protection')
+        ? ['PD-460']
+        : []),
+      ...(covidExtensions(req.permissions, day).length ? ['PD-461'] : []),
+      ...(!isSpouse && req.dependentYoungAdultBorn ? ['PD-462'] : []),
+    ];
     const pending = [
-      ['PD-114', 'PD-321', ...(evidence ? ['PD-323'] : [])],
+      ['PD-114', 'PD-321', ...(evidence ? ['PD-323'] : []), ...clockDetails],
       ['PD-111'],
-      ['PD-112', 'PD-113', 'PD-114', ...(evidence ? ['PD-323'] : [])],
+      ['PD-112', 'PD-113', 'PD-114', ...(evidence ? ['PD-323'] : []), ...clockDetails],
     ];
     a.time(
       clock,
