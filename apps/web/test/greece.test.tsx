@@ -646,7 +646,9 @@ test('the policy page lists Greek routes, conditions, parameters and only Greek 
   expect(html).toContain('<h1>希腊政策依据</h1>');
   expect(html).toContain('data-source="SRC-350"');
   expect(html).not.toContain('data-source="SRC-001"');
-  expect(html.match(/data-policy-change=/g)).toHaveLength(6);
+  expect(html.match(/data-policy-change=/g)).toHaveLength(7);
+  expect(html).toContain('data-source="SRC-550"');
+  expect(html).toContain('旧门槛投资可首次申请黄金签证');
   expect(render(<GreecePolicyPage />, 'en')).toContain(
     '<h1>Policy basis for Greece</h1>',
   );
@@ -1467,7 +1469,8 @@ test('fees, the oath, reporting duties and the two renewal windows are labelled 
 });
 
 test('investor regime: old drafts keep their meaning and an earlier-threshold first filing reads back', () => {
-  const investor = (regime: string) =>
+  type Regime = NonNullable<GreeceDraft['goldenVisa']>['regime'];
+  const investor = (regime: Regime) =>
     routeDraft({
       pathways: ['GR-GOLDEN-VISA'],
       goldenVisa: {
@@ -1478,12 +1481,12 @@ test('investor regime: old drafts keep their meaning and an earlier-threshold fi
         propertyCount: 1,
       },
     });
-  for (const regime of ['current', 'legacy-card', 'transition'])
+  for (const regime of ['current', 'legacy-card', 'transition'] as const)
     expect(decodeGreeceDraft(investor(regime))).toEqual(investor(regime));
   const earlier = investor('earlier-completed');
   expect(decodeGreeceDraft(earlier)).toEqual(earlier);
   expect(decodeDraft(gr, encodeDraft(gr, earlier))).toEqual(earlier);
-  expect(decodeGreeceDraft(investor('earlier'))).toBeUndefined();
+  expect(decodeGreeceDraft(investor('earlier' as Regime))).toBeUndefined();
   expect(checkOf(earlier, 'GV-10')?.status).toBe('MET');
   expect(checkOf(investor('legacy-card'), 'GV-10')?.status).toBe('NOT_MET');
 });

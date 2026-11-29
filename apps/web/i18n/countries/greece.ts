@@ -31,7 +31,10 @@ export const zhCN = {
     '新的移民法典取代原有规定，统一各类居留许可的入境、续期、长期居留和家庭团聚规则。',
   'gr.policy.goldenVisaChange': '黄金签证投资门槛按区位分档',
   'gr.policy.goldenVisaSummary':
-    'ν. 5100/2024 重述房产投资许可的条件，按区位和投资类型设不同金额，并限制短租用途；符合旧制或过渡规定的交易保留原条件。移民部 2026 年第 1 号通函明确，门槛提高前已完成的投资可按完成时的门槛首次申请。',
+    'ν. 5100/2024 重述房产投资许可的条件，按区位和投资类型设不同金额，并限制短租用途；符合旧制或过渡规定的交易保留原条件。',
+  'gr.policy.goldenVisaCircularChange': '旧门槛投资可首次申请黄金签证',
+  'gr.policy.goldenVisaCircularSummary':
+    '移民部 2026 年第 1 号通函说明，门槛提高前已签最终合同并付清的投资，可按完成时的门槛首次申请，旧卡失效未续的也可。',
   'gr.policy.naturalisationChange': '入籍程序与考试规则修订',
   'gr.policy.naturalisationSummary':
     'ν. 5225/2025 修订国籍法典的考试、宣誓与驳回后再申请等待期等规定。',
@@ -103,7 +106,11 @@ export const en: Record<keyof typeof zhCN, string> = {
     'The new Migration Code replaced the earlier provisions and set common rules for entry, renewal, long-term residence and family reunification.',
   'gr.policy.goldenVisaChange': 'Golden visa thresholds set by location',
   'gr.policy.goldenVisaSummary':
-    'ν. 5100/2024 restated the real estate investor permit, with amounts set by location and investment type and limits on short lets. Transactions under the former or transitional rules keep their original conditions. Ministry Circular 1/2026 confirms that an investment completed before a threshold rise may support a first filing at the threshold then in force.',
+    'ν. 5100/2024 restated the real estate investor permit, with amounts set by location and investment type and limits on short lets. Transactions under the former or transitional rules keep their original conditions.',
+  'gr.policy.goldenVisaCircularChange':
+    'Golden visa first filing at an earlier threshold',
+  'gr.policy.goldenVisaCircularSummary':
+    'Ministry Circular 1/2026 states that an investment with a final contract and full payment before a threshold rise may support a first filing at the threshold in force on completion, also after a lapsed card.',
   'gr.policy.naturalisationChange': 'Naturalisation procedure and exam revised',
   'gr.policy.naturalisationSummary':
     'ν. 5225/2025 amended the Citizenship Code on the exam, the oath and the waiting period after a rejection.',

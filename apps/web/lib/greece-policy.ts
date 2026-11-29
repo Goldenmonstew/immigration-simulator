@@ -186,7 +186,7 @@ const pendingDetails: Record<string, string[]> = {
   'GV-02': ['PD-306'],
   'GV-03': ['PD-307'],
   'GV-04': ['PD-308'],
-  'GV-10': ['PD-308'],
+  'GV-10': ['PD-308', 'PD-445'],
   'GF-03': ['PD-314'],
   'GF-05': ['PD-301'],
   'EF-03': ['PD-315'],
@@ -292,6 +292,11 @@ export const greecePolicy = withPolicySources({
       v.gvReformEffective.value,
       'goldenVisa',
       v.gvReformEffective.sources,
+    ),
+    change(
+      v.gvEarlierCircularFrom.value,
+      'goldenVisaCircular',
+      v.gvEarlierCircularFrom.sources,
     ),
     change(
       v.naturalisationReformFrom.value,

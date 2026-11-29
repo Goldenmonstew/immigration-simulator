@@ -752,6 +752,10 @@ export const greeceFull2026_11 = {
         ),
       ],
     },
+    gvEarlierCircularFrom: {
+      value: '2026-04-21',
+      sources: [grSource('F65', 'Circular 1/2026, p. 1 (date and ΑΔΑ)')],
+    },
     // Completion (final contract and full payment) for the all-areas tier.
     gvEarlierAllAreasBy: {
       value: '2023-07-31',
