@@ -36,6 +36,7 @@ export const usGameContent: GameContentPack<
   loadCharacter: async (id) => hooks.characterOf(id),
   characterOf: hooks.characterOf,
   fishingSpot: { zhCN: '湖边防波堤', en: 'the lakefront pier' },
+  harvestSpot: { zhCN: '社区菜园', en: 'the community garden' },
   places: usPlaces,
   actions: usActions,
   informationAction: { id: 'assessment', place: 'council' },

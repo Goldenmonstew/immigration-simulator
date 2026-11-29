@@ -6,7 +6,7 @@ import {
   type Locale,
 } from '@uk-immigration/engine';
 import { canadaFull2026_11 } from '@uk-immigration/policy-data';
-import { addDays, addMonths, dayMs, firstWeekday } from '../../calendar';
+import { addDays, addMonths, dayMs, quarterWorkday } from '../../calendar';
 import type { EvaluationAdapter } from '../../content-pack';
 import type { GameState, IsoDate, Progress } from '../../model';
 import { caBalance as b } from './balance';
@@ -64,7 +64,12 @@ export type CaState = GameState<CaTimeline, CaFullResult, CaFestival>;
 /** Progress columns: the character's PR route, then citizenship. */
 export type CaColumn = 'pr' | 'cit';
 type CaPathway = CaFullResult['columns'][number]['pathways'][number];
-export type CaOutcome = CaPathway['status'];
+/**
+ * The route's outcome, or for citizenship the step reached once it is met:
+ * ready to apply, applied with the test and oath still to come, or a citizen
+ * after the oath.
+ */
+export type CaOutcome = CaPathway['status'] | 'READY' | 'FILED' | 'CITIZEN';
 
 export type CaEffect =
   /** File last year's income tax return. */
@@ -297,6 +302,23 @@ const evaluate = (timeline: CaTimeline, date: IsoDate, locale: Locale) =>
 export const assessedOn = (state: { date: IsoDate; timeline: CaTimeline }) =>
   state.timeline.endedOn ?? state.date;
 
+/**
+ * The assessment the progress bars and their details show. It is the
+ * quarter's, except once every citizenship test chance has been used without
+ * a pass after that assessment: the result is final that day (SRC-263), so
+ * both show the day's assessment, which includes it (review133-2, -3).
+ */
+export function shownAssessment(state: CaState): CaFullResult {
+  const sittings = testSittings(state);
+  return testAnswer(sittings).outcome === 'finally-failed' &&
+    sittings.some((sitting) => sitting.on > assessedOn(state))
+    ? evaluate(state.timeline, state.day.date, state.locale)
+    : state.result;
+}
+/** The date of `shownAssessment`. */
+export const shownAssessedOn = (state: CaState) =>
+  shownAssessment(state) === state.result ? assessedOn(state) : state.day.date;
+
 export const pathwayOf = (
   result: CaFullResult,
   id: CaFullPathwayId,
@@ -373,7 +395,7 @@ export function offerLanguageLevel(teer: number) {
 }
 
 /** A quarter's one workday, when offices open (as the shared calendar plays it). */
-const workdayOf = (quarter: IsoDate) => firstWeekday(addDays(quarter, 7), 2);
+const workdayOf = quarterWorkday;
 /** The start of the last coming quarter whose workday is on or before a date. */
 function lastQuarterBy(state: CaState, date: IsoDate): IsoDate | undefined {
   let last: IsoDate | undefined;
@@ -429,7 +451,7 @@ function progress(state: CaState): Progress<CaColumn, CaOutcome> {
   const start = Date.parse(state.timeline.arrived);
   const entry = (column: CaColumn) => {
     const pathway = pathwayOf(
-      state.result,
+      shownAssessment(state),
       columnPathway(state.timeline, column),
     );
     if (!pathway) return { outcome: 'UNKNOWN' as const, percent: 0 };
@@ -462,7 +484,42 @@ function progress(state: CaState): Progress<CaColumn, CaOutcome> {
           : Math.round((met / required.length) * 100),
     };
   };
-  return { pr: entry('pr'), cit: entry('cit') };
+  // A met citizenship route is not yet citizenship: say which step it is at.
+  // Ready when the assessment the details show is met, or lacks only the
+  // fees, which are paid with the application (CA-R17; review133-3).
+  const cit = entry('cit');
+  const shown = pathwayOf(
+    shownAssessment(state),
+    columnPathway(state.timeline, 'cit'),
+  );
+  const feesOnly =
+    shown?.status === 'UNKNOWN' &&
+    shown.checks.every(
+      (check) =>
+        check.advisory || check.status === 'MET' || check.id === 'CA-R17',
+    );
+  const applied = state.flags.includes('cit-applied');
+  // An application that has finally failed no longer fills the bar.
+  const failed =
+    applied && (cit.outcome === 'NOT_MET' || cit.outcome === 'NOT_APPLICABLE');
+  const step: CaOutcome | undefined =
+    state.ending === 'settled' && state.flags.includes('cit-ceremony-invited')
+      ? 'CITIZEN'
+      : // Applied, unless the assessment is already a final failure, such
+        // as every test chance used (review133-1).
+        applied && !failed
+        ? 'FILED'
+        : !failed && (cit.outcome === 'MET' || feesOnly)
+          ? 'READY'
+          : undefined;
+  return {
+    pr: entry('pr'),
+    cit: step
+      ? { outcome: step, percent: 100 }
+      : failed
+        ? { ...cit, percent: 0 }
+        : cit,
+  };
 }
 
 export const caRules: EvaluationAdapter<

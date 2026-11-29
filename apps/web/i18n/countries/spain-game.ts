@@ -32,6 +32,8 @@ export const esGameZh = {
   'es.game.fastVisaWarningNone':
     '居留卡已经过期。快进会直接过完这一季，先去外国人办公室看看吧。',
   'es.game.visaVisit': '去外国人办公室',
+  'es.game.visaVisitBureau': '去民事登记处递交入籍',
+  'es.game.visaVisitLibrary': '去图书馆抢 cita previa',
   'es.game.noVisaActions': '眼下这里没有可办的居留手续。',
   'es.game.renewedThisSeason': '本季已办好居留手续。',
   'es.game.renewedThrough': '本季已办好，居留卡有效期至 {date}。',
@@ -83,6 +85,8 @@ export const esGameEn: Record<keyof typeof esGameZh, string> = {
   'es.game.fastVisaWarningNone':
     'Your residence card has expired. Fast-forwarding runs to the end of the quarter, so visit the immigration office first.',
   'es.game.visaVisit': 'Visit the immigration office',
+  'es.game.visaVisitBureau': 'Apply for nationality at the civil registry',
+  'es.game.visaVisitLibrary': 'Book a cita previa at the library',
   'es.game.noVisaActions':
     'No residence procedures are available here right now.',
   'es.game.renewedThisSeason': 'Your residence paperwork is done this season.',

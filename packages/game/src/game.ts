@@ -1,4 +1,4 @@
-import { addDays, addMonths, firstWeekday } from './calendar';
+import { addMonths, quarterDays } from './calendar';
 import { defaultBalance } from './default-balance';
 import type { GameContentPack, GameTools } from './content-pack';
 import type {
@@ -62,6 +62,7 @@ export function createGame<
     home = 'home',
     fishingPlace = 'pond',
     fishingSpot = { zhCN: '池塘', en: 'the pond' },
+    harvestSpot = { zhCN: '菜地', en: 'the garden plot' },
     allotmentPlace = 'allotment',
   } = pack;
   const b = { ...defaultBalance, ...pack.balance };
@@ -171,6 +172,18 @@ export function createGame<
       )
     );
   }
+  /**
+   * A card already set for today: its season and day kind were checked when
+   * it was scheduled (beginDay), so a save made before they changed still
+   * opens it (review133-1). Weather and festival are still checked.
+   */
+  function scheduled(event: GameEvent): GameEvent {
+    return {
+      ...event,
+      season: undefined,
+      when: event.when?.filter((c) => !('dayKind' in c)),
+    };
+  }
   function random(state: GameState) {
     state.randomState = (state.randomState + 0x6d2b79f5) | 0;
     let value = Math.imul(
@@ -269,7 +282,7 @@ export function createGame<
         delivery.channel === 'letter'
           ? { ...state, day: { ...state.day, minute: b.wakeMinute } }
           : state;
-      if (!available(check, event)) continue;
+      if (!available(check, scheduled(event))) continue;
       state.day.deliveries = state.day.deliveries.filter(
         (d) => d.eventId !== delivery.eventId,
       );
@@ -782,8 +795,8 @@ export function createGame<
       next.flags = next.flags.filter((flag) => flag !== 'brighter-home');
       applyEffects(next, [{ type: 'money', delta: b.housingDeposit }]);
       recordLife(next, 'brighter-home-return', {
-        zhCN: '短租住处到期，你搬回原住处，押金回到账户，额外房租停止。',
-        en: 'The short let ends. You move back to the original place, recover the deposit and stop paying the extra rent.',
+        zhCN: '账户余额不够在留足生活储备的同时再付下一季房租，你退掉短租住处搬回原住处，押金回到账户，额外房租停止。',
+        en: 'The balance cannot pay next quarter’s rent and still keep the household reserve, so you give up the short let and move back to the original place. The deposit comes back and the extra rent stops.',
       });
     }
     const brighter = next.flags.includes('brighter-home');
@@ -916,8 +929,8 @@ export function createGame<
     const pursuits: Text[] = [];
     if (harvests)
       pursuits.push({
-        zhCN: `菜地收成 ${harvests} 次`,
-        en: `${harvests} harvest${harvests === 1 ? '' : 's'} from the garden plot`,
+        zhCN: `${harvestSpot.zhCN}收成 ${harvests} 次`,
+        en: `${harvests} harvest${harvests === 1 ? '' : 's'} from ${harvestSpot.en}`,
       });
     if (casts)
       pursuits.push({
@@ -1050,19 +1063,14 @@ export function createGame<
     const weather = (['sunny', 'cloudy', 'rain', 'snow'] as Weather[])[
       weights.findIndex((n) => (cursor -= n) < 0)
     ];
-    const workday = firstWeekday(addDays(state.date, 7), 2);
-    const weekend = firstWeekday(workday, 6);
-    const quarterEnd = addMonths(state.date, b.monthsPerQuarter);
-    const fallbackDate = addDays(quarterEnd, -1);
     const scheduled = pack.calendar?.(state);
-    let specialDate = scheduled?.date ?? fallbackDate;
     // Keep the festival's weekday when it falls before the playable weekend.
-    while (specialDate >= state.date && specialDate <= weekend)
-      specialDate = addDays(specialDate, 7);
-    const special =
-      specialDate > weekend && specialDate < quarterEnd
-        ? { date: specialDate, festival: scheduled?.festival }
-        : { date: fallbackDate, festival: undefined };
+    const days = quarterDays(state.date, b.monthsPerQuarter, scheduled?.date);
+    const { workday, weekend } = days;
+    const special = {
+      date: days.special,
+      festival: days.onSchedule ? scheduled?.festival : undefined,
+    };
     state.day = {
       index,
       kind: (['workday', 'weekend', 'special'] as const)[index],
@@ -1096,6 +1104,17 @@ export function createGame<
       }
       if (state.trip && channel !== 'phone') {
         setFlags(state, [`travel-deferred:${id}`]);
+        continue;
+      }
+      // A card held back by a trip may no longer apply on the return (its
+      // season has passed, a stat fell below its condition): it goes back to
+      // the pool rather than sit unread in the mailbox.
+      if (
+        state.flags.includes(`travel-deferred:${id}`) &&
+        !available(state, event, true)
+      ) {
+        state.eventQueue.splice(state.eventQueue.indexOf(id), 1);
+        state.flags = state.flags.filter((f) => f !== `travel-deferred:${id}`);
         continue;
       }
       const hours = channel.startsWith('place:')

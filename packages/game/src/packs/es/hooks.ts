@@ -1,4 +1,5 @@
 import type { CountryResult } from '@uk-immigration/engine';
+import { addDays, addMonths, quarterDays } from '../../calendar';
 import type { GameTools } from '../../content-pack';
 import type {
   Achievement,
@@ -52,7 +53,16 @@ export function calendar(state: EsState) {
   // The winter quarter starts in December; the parade is next January.
   const year =
     Number(state.date.slice(0, 4)) + (state.date.slice(5, 7) === '12' ? 1 : 0);
-  return { date: `${year}-${day}`, festival };
+  const date = `${year}-${day}`;
+  // Les Falles end with the cremà on 19 March. When that day is on or before
+  // the playable weekend, the shared calendar would move it a week on, after
+  // the falla has burned: this quarter's special day is then an ordinary one.
+  if (
+    festival === 'falles' &&
+    date <= quarterDays(state.date, b.monthsPerQuarter).weekend
+  )
+    return { date: addDays(addMonths(state.date, b.monthsPerQuarter), -1) };
+  return { date, festival };
 }
 
 const festivalActions = [

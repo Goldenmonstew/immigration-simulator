@@ -1,5 +1,5 @@
 import type { CountryResult } from '@uk-immigration/engine';
-import { addDays, addMonths, firstWeekday } from '../../calendar';
+import { addDays, addMonths, quarterDays } from '../../calendar';
 import type { GameTools } from '../../content-pack';
 import type {
   Achievement,
@@ -65,7 +65,7 @@ const quarterFestival: Record<1 | 2 | 3 | 4, IeBaseFestival> = {
 };
 /** The playable weekend of a quarter, as the shared calendar sets it. */
 const quarterWeekend = (quarter: string) =>
-  firstWeekday(quarterWorkday(quarter), 6);
+  quarterDays(quarter, b.monthsPerQuarter).weekend;
 export function calendar(state: Pick<IeState, 'date' | 'quarter'>): {
   date: string;
   festival: IeFestival;
@@ -91,14 +91,12 @@ export function calendar(state: Pick<IeState, 'date' | 'quarter'>): {
 }
 
 /** The quarter's three playable days, as game.ts beginDay sets them. */
-export function quarterDays(state: Pick<IeState, 'date' | 'quarter'>) {
-  const workday = quarterWorkday(state.date);
-  const weekend = quarterWeekend(state.date);
-  const end = addMonths(state.date, b.monthsPerQuarter);
-  let special = calendar(state).date;
-  while (special >= state.date && special <= weekend)
-    special = addDays(special, 7);
-  if (special >= end) special = addDays(end, -1);
+export function playableDays(state: Pick<IeState, 'date' | 'quarter'>) {
+  const { workday, weekend, special } = quarterDays(
+    state.date,
+    b.monthsPerQuarter,
+    calendar(state).date,
+  );
   return [workday, weekend, special];
 }
 
@@ -170,7 +168,7 @@ const renewable = (state: IeState) => {
 export function lastFilingTime(state: IeState) {
   const outlook = renewalOutlook(state);
   if (!outlook?.lastQuarter) return undefined;
-  const date = quarterDays(state)
+  const date = playableDays(state)
     .filter((day) => day <= outlook.expiry)
     .at(-1);
   return date

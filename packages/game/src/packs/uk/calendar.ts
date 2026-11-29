@@ -1,4 +1,4 @@
-import { addDays, addMonths, firstWeekday } from '../../calendar';
+import { addDays, addMonths, firstWeekday, quarterDays } from '../../calendar';
 import { balance as b } from '../../balance';
 import type { GameState, IsoDate, Locale, Text, FestivalId } from '../../types';
 
@@ -154,7 +154,7 @@ export function specialDay(state: GameState): {
     const festival = pick(year);
     let date = festivalDate(festival, year);
     if (date < state.date) continue;
-    const weekend = firstWeekday(firstWeekday(addDays(state.date, 7), 2), 6);
+    const { weekend } = quarterDays(state.date, b.monthsPerQuarter);
     while (date <= weekend) date = addDays(date, 7);
     if (date < end) return { date, festival };
   }

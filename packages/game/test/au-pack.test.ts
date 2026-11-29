@@ -268,6 +268,16 @@ test('the diary casts a line off the jetty, not at a pond', () => {
   expect(diary.map(({ zhCN }) => zhCN).join('\n')).toContain('码头抛竿 1 次。');
   expect(diary.map(({ en }) => en).join('\n')).toContain('1 cast at the jetty');
   expect(JSON.stringify(diary)).not.toMatch(/池塘|pond/);
+  // Harvests come from the community garden, not the shared garden plot.
+  cast.log.push({ ...cast.log.at(-1)!, id: 'harvest' });
+  const harvested = au.narrative(cast);
+  expect(harvested.map(({ zhCN }) => zhCN).join('\n')).toContain(
+    '社区菜园收成 1 次',
+  );
+  expect(harvested.map(({ en }) => en).join('\n')).toContain(
+    '1 harvest from the community garden',
+  );
+  expect(JSON.stringify(harvested)).not.toMatch(/菜地|garden plot/);
 });
 
 test('an ended visa closes the story', () => {

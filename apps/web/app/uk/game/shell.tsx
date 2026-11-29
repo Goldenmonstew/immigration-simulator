@@ -12,6 +12,7 @@ import type {
   TownEffect,
 } from '@uk-immigration/game';
 import { AssessmentColumns } from '../../../components/result-view';
+import { lapsedBy } from '../../game-shell/session';
 import { createGameShell } from '../../game-shell/shell';
 import type { GameCountry } from '../../game-shell/types';
 import { createDraft, type Draft } from '../../../lib/questionnaire';
@@ -38,7 +39,16 @@ export function visaStatus(state: GameState) {
         episode.validFrom <= state.date && episode.validTo >= state.date,
     )
     .sort((a, b) => b.validFrom.localeCompare(a.validFrom))[0];
-  if (!active) return { months: 0, renewed: false, validTo: undefined };
+  // No permission covers the quarter: it ended before (an overstayed ending).
+  if (!active)
+    return {
+      months: 0,
+      renewed: false,
+      validTo: undefined,
+      expired: state.timeline.episodes.some(
+        (episode) => episode.validTo < state.date,
+      ),
+    };
   let validTo = active.validTo;
   for (const episode of [...state.timeline.episodes].sort((a, b) =>
     a.validFrom.localeCompare(b.validFrom),
@@ -52,6 +62,7 @@ export function visaStatus(state: GameState) {
   return {
     validTo,
     renewed: validTo > active.validTo,
+    expired: lapsedBy(state, validTo),
     months: ukGame.visaMonthsLeft({
       ...state,
       timeline: { ...state.timeline, episodes: [{ ...active, validTo }] },

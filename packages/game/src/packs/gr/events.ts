@@ -209,8 +209,8 @@ export const grEvents: GrEvent[] = [
     channel: 'morning',
     title: t('邻居的命名日', 'A neighbour’s name day'),
     text: t(
-      '今天是同楼的乔治的命名日。在希腊，命名日比生日还热闹，门一直开着，谁都可以进去坐坐。',
-      'It’s George’s name day upstairs. In Greece a name day beats a birthday: the door stays open and anyone can drop in.',
+      '今天楼上的邻居过命名日。在希腊，命名日比生日还热闹，门一直开着，谁都可以进去坐坐。',
+      'It’s a neighbour’s name day upstairs. In Greece a name day beats a birthday: the door stays open and anyone can drop in.',
     ),
     weight: 2,
     choices: [
@@ -420,6 +420,8 @@ export const grEvents: GrEvent[] = [
     id: 'gr-fourteen-pay',
     channel: 'letter',
     season: 1,
+    // With December's pay: the winter workday, not Theophany in January.
+    when: [{ dayKind: 'workday' }],
     title: t('圣诞礼金', 'The Christmas bonus'),
     text: t(
       `工资单上多了一笔圣诞礼金。希腊的工资一年发 ${values.annualPayPeriods.value} 次，这是其中之一。`,

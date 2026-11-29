@@ -53,6 +53,20 @@ describe('10.5 ending narratives', () => {
       .join('\n');
     expect(after).toContain('池塘抛竿 1 次。');
     expect(after).not.toMatch(/菜地收成|钓到鱼|使用的痕迹/);
+    // Without a pack's own name, harvests come from the garden plot.
+    const harvested = clear();
+    harvested.log.push({
+      year: 1,
+      quarter: 1,
+      kind: 'action',
+      id: 'harvest',
+      text: { zhCN: '土豆', en: 'Potato' },
+    });
+    const diary = narrative(harvested);
+    expect(diary.map((t) => t.zhCN).join('\n')).toContain('菜地收成 1 次');
+    expect(diary.map((t) => t.en).join('\n')).toContain(
+      '1 harvest from the garden plot',
+    );
   });
 
   test.each(characters)(

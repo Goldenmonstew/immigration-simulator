@@ -36,6 +36,7 @@ export const ieGameContent: GameContentPack<
   loadCharacter: async (id) => hooks.characterOf(id),
   characterOf: hooks.characterOf,
   fishingSpot: { zhCN: '运河船闸', en: 'the canal lock' },
+  harvestSpot: { zhCN: '社区菜园', en: 'the allotments' },
   places: iePlaces,
   actions: ieActions,
   informationAction: { id: 'assessment', place: 'council' },

@@ -164,6 +164,11 @@ const reportableToday = (state: GrState, minutes: number) =>
  * period's end, that next working day and the quarter start the card lapses
  * on (see grRules.expired).
  */
+/** Whether the migration office can still take an application today. */
+const officeTimeLeft = (state: GrState) =>
+  visaHours.dayKinds!.includes(state.day.kind) &&
+  state.day.minute + b.minutes.paperwork <= visaHours.closes;
+
 export function renewalOutlook(state: GrState) {
   if (!isBlueCard(state)) return undefined;
   const { early, late } = renewalWindow(state.timeline.currentCardExpiresOn);
@@ -172,8 +177,7 @@ export function renewalOutlook(state: GrState) {
   let lapses = state.date;
   while (lapses <= late) lapses = addMonths(lapses, b.monthsPerQuarter);
   const last =
-    visaHours.dayKinds!.includes(state.day.kind) &&
-    state.day.minute + b.minutes.paperwork <= visaHours.closes &&
+    officeTimeLeft(state) &&
     addMonths(state.date, b.monthsPerQuarter) > early &&
     state.day.date <= late;
   return { last, late, next, lapses };
