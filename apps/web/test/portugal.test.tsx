@@ -34,6 +34,7 @@ import {
 } from '../lib/portugal-fields';
 import { portugalModule as pt } from '../lib/portugal-module';
 import { decodeDraft, encodeDraft, linkedResultDraft } from '../lib/share';
+import { diffPathways } from '../lib/whatif';
 import { sourceUrls } from '../lib/sources';
 import { draftStorage } from '../lib/storage';
 import { ukModule } from '../lib/uk-module';
@@ -364,6 +365,229 @@ test('drafts round-trip in their country envelope and reject other countries', (
     completed: false,
     step: 0,
   });
+});
+
+// Task 141: drafts and links saved before the Lei 47/2026 basis and family
+// renewal questions keep their answers; the new questions start unanswered.
+test('earlier drafts read back with the stateless basis and family renewal questions unanswered', () => {
+  const base = partnerDraft(['naturalisation', 'partner']);
+  const stateless: PortugalDraft = {
+    ...base,
+    route: 'stateless',
+    nationality: { ...base.nationality, statelessRecognized: true },
+  };
+  const read = decodeDraft(pt, encodeDraft(pt, stateless))!;
+  expect(read).toMatchObject({ completed: true, route: 'stateless' });
+  expect(read.nationality.statelessRecognized).toBe(true);
+  expect(read.nationality.statelessRecognitionBasis).toBeUndefined();
+  const recognition = (draft: PortugalDraft) =>
+    pathway(draft, 'PT-NATURALISATION').checks.find(
+      ({ id }) => id === 'PT-A-STATELESS',
+    )!.status;
+  expect(recognition(read)).toBe('UNKNOWN');
+  expect(recognition({ ...read, simulationDate: '2026-08-31' })).toBe('MET');
+  expect(
+    recognition({
+      ...read,
+      nationality: {
+        ...read.nationality,
+        statelessRecognitionBasis: 'lei-47-2026',
+      },
+    }),
+  ).toBe('MET');
+  expect(
+    activePortugalAnswers({
+      ...stateless,
+      nationality: {
+        ...stateless.nationality,
+        statelessRecognized: false,
+        statelessRecognitionBasis: 'other',
+      },
+    }).nationality.statelessRecognitionBasis,
+  ).toBeUndefined();
+
+  const renewalDraft = (renewal: PortugalDraft['renewal']): PortugalDraft => {
+    const draft: PortugalDraft = {
+      ...permanentDraft(),
+      targets: ['renewal'],
+      renewal,
+    };
+    return { ...draft, step: portugalStepList(draft).at(-1)!.step };
+  };
+  const ids = (draft: PortugalDraft) =>
+    pathway(draft, 'PT-TEMPORARY-RENEWAL').checks.map(({ id }) => id);
+  const other = decodeDraft(
+    pt,
+    encodeDraft(pt, renewalDraft({ purpose: 'other', purposeEvidence: true })),
+  )!;
+  expect(other.completed).toBe(true);
+  expect(other.renewal).toEqual({ purpose: 'other', purposeEvidence: true });
+  expect(ids(other)).not.toContain('PT-E06-FAMILY');
+  const family = renewalDraft({
+    purpose: 'family-reunification',
+    purposeEvidence: true,
+    familyMeasures: 'completed',
+    familyKnowledgeAccepted: true,
+    familyMeansWithoutSupport: true,
+  });
+  expect(decodeDraft(pt, encodeDraft(pt, family))).toEqual(
+    activePortugalAnswers(family),
+  );
+  expect(ids(family)).toContain('PT-E06-FAMILY');
+  expect(
+    activePortugalAnswers({
+      ...family,
+      renewal: { ...family.renewal, purpose: 'employment' },
+    }).renewal.familyMeasures,
+  ).toBeUndefined();
+});
+
+// review141-2 #3: the payment proof is a note on the card's effect, not a
+// renewal requirement, so it is never a gap. #1: a family renewal saved
+// without the art. 101(1)(a) housing answer is pending.
+test('the payment proof is a procedural note and family housing starts unanswered', () => {
+  const expired: PortugalDraft = {
+    ...permanentDraft({
+      kind: 'temporary',
+      from: '2023-07-01',
+      to: '2025-06-30',
+    }),
+    simulationDate: '2025-11-01',
+    targets: ['renewal'],
+    residence: { ...residence, means: {} },
+    renewal: { lateSubmissionAccepted: true },
+  };
+  const renewalPath = pathway(expired, 'PT-TEMPORARY-RENEWAL');
+  const proof = renewalPath.checks.find(
+    ({ id }) => id === 'PT-E01-PAYMENT-PROOF',
+  )!;
+  expect(proof).toMatchObject({ status: 'UNKNOWN', kind: 'information' });
+  const gaps = gapRules(renewalPath).map(({ id }) => id);
+  expect(gaps).toContain('PT-E02');
+  expect(gaps).not.toContain('PT-E01-PAYMENT-PROOF');
+
+  const family: PortugalDraft = {
+    ...permanentDraft(),
+    targets: ['renewal'],
+    renewal: {
+      purpose: 'family-reunification',
+      purposeEvidence: true,
+      familyMeasures: 'completed',
+      familyKnowledgeAccepted: true,
+      familyMeansWithoutSupport: true,
+    },
+  };
+  const read = decodeDraft(
+    pt,
+    encodeDraft(pt, { ...family, step: portugalStepList(family).at(-1)!.step }),
+  )!;
+  expect(read.completed).toBe(true);
+  const familyPath = pathway(read, 'PT-TEMPORARY-RENEWAL');
+  expect(
+    familyPath.checks.find(({ id }) => id === 'PT-E06-FAMILY-HOUSING')?.status,
+  ).toBe('UNKNOWN');
+  expect(familyPath.status).not.toBe('MET');
+});
+
+// review141-1 #2 and risk: an earlier link's receipt date keeps the art. 78(7)
+// meaning, and an ARI family renewal without the new filing answer stays
+// pending.
+test('earlier links keep the receipt meaning and leave the ARI family version pending', () => {
+  const expired: PortugalDraft = {
+    ...permanentDraft({
+      kind: 'temporary',
+      from: '2023-07-01',
+      to: '2025-06-30',
+    }),
+    simulationDate: '2025-09-01',
+    targets: ['renewal'],
+    renewal: { receiptIssuedOn: '2025-04-20' },
+  };
+  const read = decodeDraft(
+    pt,
+    encodeDraft(pt, {
+      ...expired,
+      step: portugalStepList(expired).at(-1)!.step,
+    }),
+  )!;
+  expect(read.completed).toBe(true);
+  const checks = pathway(read, 'PT-TEMPORARY-RENEWAL').checks;
+  const receipt = checks.find(({ id }) => id === 'PT-E01-RECEIPT')!;
+  expect(receipt.status).toBe('NOT_MET');
+  expect(receipt.sources.map(({ srcId }) => srcId)).toEqual(['SRC-123']);
+  expect(checks.find(({ id }) => id === 'PT-E01-PAYMENT-PROOF')?.status).toBe(
+    'MET',
+  );
+
+  const ari: PortugalDraft = {
+    ...permanentDraft({
+      kind: 'golden-visa',
+      from: '2024-01-23',
+      to: '2026-12-31',
+    }),
+    targets: ['investment'],
+    investment: {
+      operation: 'renew',
+      holder: 'family',
+      relationshipContinues: true,
+      familyEvidenceAccepted: true,
+      maintenance: 'maintained',
+      documentsReady: true,
+    },
+  };
+  const ariRead = decodeDraft(
+    pt,
+    encodeDraft(pt, { ...ari, step: portugalStepList(ari).at(-1)!.step }),
+  )!;
+  expect(ariRead.completed).toBe(true);
+  expect(ariRead.investment.filedBeforeFamilyRule).toBeUndefined();
+  const family = (draft: PortugalDraft) =>
+    pathway(draft, 'PT-GOLDEN-VISA').checks.find(
+      ({ id }) => id === 'PT-D08-FAMILY',
+    );
+  expect(family(ariRead)?.status).toBe('UNKNOWN');
+  expect(
+    family({
+      ...ariRead,
+      investment: { ...ariRead.investment, filedBeforeFamilyRule: true },
+    }),
+  ).toBeUndefined();
+});
+
+// review141-1 #6: a condition that no longer applies after the change is
+// listed even when the engine leaves it out.
+test('the comparison lists a family renewal condition that stops applying', () => {
+  const draft: PortugalDraft = {
+    ...permanentDraft(),
+    simulationDate: '2025-10-24',
+    targets: ['renewal'],
+    renewal: { purpose: 'family-reunification' },
+  };
+  const renewalPath = (simulationDate: string) =>
+    pathway({ ...draft, simulationDate }, 'PT-TEMPORARY-RENEWAL');
+  const before = renewalPath('2025-10-24');
+  const after = renewalPath('2025-10-22');
+  expect(before.checks.map(({ id }) => id)).toContain('PT-E06-FAMILY');
+  expect(after.checks.map(({ id }) => id)).not.toContain('PT-E06-FAMILY');
+  expect(pt.whatif.listRemoved).toBe(true);
+  expect(
+    diffPathways(before, after, undefined, true).becameInapplicable.map(
+      ({ id }) => id,
+    ),
+  ).toEqual(['PT-E06-FAMILY-HOUSING', 'PT-E06-FAMILY']);
+  // Other countries keep listing only conditions marked inapplicable.
+  expect(diffPathways(before, after).becameInapplicable).toEqual([]);
+  // A condition already inapplicable before, or kept, is not listed.
+  const kept = before.checks[0];
+  const gone = { ...before.checks[1], applicable: false };
+  expect(
+    diffPathways(
+      { ...before, checks: [kept, gone] },
+      { ...before, checks: [kept] },
+      undefined,
+      true,
+    ).becameInapplicable,
+  ).toEqual([]);
 });
 
 // Shared options from task 93: scenario fragments between result, edit and
@@ -892,6 +1116,21 @@ test('what-if controls change copies of the draft and point to their conditions'
 // take several times longer).
 const branches: PtFullRequest[] = [
   {
+    simulationDate: '2026-01-10',
+    route: 'other',
+    permits: [{ kind: 'temporary', from: '2023-07-01', to: '2025-06-30' }],
+    trips: [],
+    investment: { operation: 'renew', holder: 'family' },
+    renewal: { receiptIssuedOn: '2025-08-01', purpose: 'family-reunification' },
+  },
+  {
+    simulationDate: '2026-11-23',
+    route: 'other',
+    permits: [{ kind: 'temporary', from: '2015-10-01', to: '2027-01-22' }],
+    trips: [],
+    renewal: { paymentProofIssuedOn: '2026-10-01' },
+  },
+  {
     simulationDate: '2027-03-02',
     route: 'other',
     permits: [{ kind: 'temporary', from: '2015-10-01', to: '2027-01-22' }],
@@ -1079,7 +1318,10 @@ const branches: PtFullRequest[] = [
     route: 'stateless',
     permits: [{ kind: 'temporary', from: '2015-10-01' }],
     trips: [],
-    nationality: { statelessRecognized: true },
+    nationality: {
+      statelessRecognized: true,
+      statelessRecognitionBasis: 'lei-47-2026',
+    },
   },
   {
     simulationDate: '2026-05-20',
@@ -1228,7 +1470,7 @@ test('the policy page lists exactly the sources and pending details the engine c
       ]),
     ),
   );
-  expect(cited.size).toBe(108);
+  expect(cited.size).toBe(113);
 
   // Only Portuguese sources appear, and each has an archived address.
   const used = new Set(
@@ -1254,7 +1496,13 @@ test('the policy page lists exactly the sources and pending details the engine c
   for (const id of Object.keys(pt.policy.sourceUrls)) {
     const n = Number(id.slice(4));
     expect(id, id).toMatch(/^SRC-\d+$/);
-    expect((n >= 120 && n <= 127) || (n >= 470 && n <= 499), id).toBe(true);
+    expect(
+      (n >= 120 && n <= 127) ||
+        (n >= 470 && n <= 499) ||
+        n === 545 ||
+        n === 546,
+      id,
+    ).toBe(true);
   }
   for (const id of used) expect(pt.policy.sourceUrls[id], id).toBeTruthy();
 });
@@ -1282,7 +1530,7 @@ test.each(['zh-CN', 'en'] as const)(
     const nested = Object.entries(values).filter(
       ([, parameter]) => typeof parameter.value === 'object',
     );
-    expect(nested.map(([name]) => name)).toHaveLength(28);
+    expect(nested.map(([name]) => name)).toHaveLength(29);
     for (const [name, parameter] of nested) {
       const shown = pt.policy.displayParameter?.(name, locale);
       expect(shown, name).toBeDefined();

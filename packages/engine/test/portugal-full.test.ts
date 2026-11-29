@@ -13,6 +13,7 @@ const adult: PtFullRequest = {
 
 const nationality: NonNullable<PtFullRequest['nationality']> = {
   statelessRecognized: true,
+  statelessRecognitionBasis: 'lei-47-2026',
   newLanguageAccepted: true,
   cultureAccepted: true,
   civicsAccepted: true,
@@ -1159,6 +1160,55 @@ describe('A · ordinary, stateless and pending naturalisation', () => {
     );
   });
 
+  test('from 2026-09-01 the stateless branch needs recognition under the Lei 47/2026 procedure', () => {
+    const request = {
+      route: 'stateless' as const,
+      birthDate: '2010-11-23',
+      nationality,
+    };
+    const basis = (
+      statelessRecognitionBasis: 'lei-47-2026' | 'other' | undefined,
+      patch: Partial<PtFullRequest> = {},
+    ) => ({
+      ...request,
+      ...patch,
+      nationality: { ...nationality, statelessRecognitionBasis },
+    });
+    expect(condition(A, 'A-STATELESS', request).sources).toContainEqual(
+      expect.objectContaining({ srcId: 'SRC-545' }),
+    );
+    // review141-1 #5: the decision under the procedure is the minister's,
+    // possibly delegated to AIMA's board (art. 13(1)).
+    expect(condition(A, 'A-STATELESS', basis('other')).explanation).toContain(
+      'art. 13(1)',
+    );
+    statuses(A, basis('other'), {
+      'A-STATELESS': 'UNKNOWN',
+      'A11-FEE': 'UNKNOWN',
+    });
+    // A draft saved before the basis question keeps its recognition answer.
+    statuses(A, basis(undefined), { 'A-STATELESS': 'UNKNOWN' });
+    statuses(
+      A,
+      {
+        ...request,
+        nationality: { ...nationality, statelessRecognized: false },
+      },
+      { 'A-STATELESS': 'NOT_MET' },
+    );
+    // Filed before the procedure existed: the earlier reading applies.
+    statuses(A, basis(undefined, { simulationDate: '2026-08-31' }), {
+      'A-STATELESS': 'MET',
+      'A11-FEE': 'MET',
+    });
+    statuses(A, basis('other', { pendingApplication: '2026-08-31' }), {
+      'A-STATELESS': 'MET',
+    });
+    statuses(A, basis('other', { simulationDate: '2026-09-01' }), {
+      'A-STATELESS': 'UNKNOWN',
+    });
+  });
+
   test('emancipation legally acquired before repeal can be valid at a later old-law filing', () => {
     const request = {
       pendingApplication: '2025-06-01',
@@ -1945,6 +1995,11 @@ describe('D · investment residence', () => {
       holder: 'family' as const,
       relationshipContinues: true,
       familyEvidenceAccepted: true,
+      filedBeforeFamilyRule: false,
+      familyHousing: 'meets' as const,
+      familyMeasures: 'completed' as const,
+      familyKnowledgeAccepted: true,
+      familyMeansWithoutSupport: true,
       maintenance: 'maintained' as const,
       documentsReady: true,
     };
@@ -1962,7 +2017,72 @@ describe('D · investment residence', () => {
       D08: 'MET',
       'D08-CRIME': 'MET',
       'D08-GENERAL': 'MET',
+      'D08-FAMILY': 'MET',
+      'D08-FAMILY-HOUSING': 'MET',
     });
+    expect(pathway(D, request).checks.map(({ id }) => id)).not.toContain(
+      'PT-D02-HOUSING',
+    );
+    statuses(
+      D,
+      { ...request, investment: { ...evidence, familyHousing: undefined } },
+      { 'D08-FAMILY-HOUSING': 'UNKNOWN' },
+    );
+    // review141-3 #1: no proof of own or rented housing, standard "meets".
+    const noProof = {
+      ...request,
+      residence: { ...resources, accommodation: 'none' as const },
+    };
+    expect(pathway(D, noProof).status).not.toBe('MET');
+    statuses(D, noProof, { 'D08-FAMILY-HOUSING': 'NOT_MET' });
+    // An ARI family member holds a family reunification permit (art. 98).
+    statuses(
+      D,
+      {
+        ...request,
+        investment: { ...evidence, familyKnowledgeAccepted: undefined },
+      },
+      { 'D08-FAMILY': 'UNKNOWN' },
+    );
+    // review141-1 risk: whether the renewal was filed before Lei 61/2025
+    // decides the version; a link without the answer stays pending.
+    const ids = (patch: Partial<PtFullRequest['investment']>) =>
+      pathway(D, {
+        ...request,
+        investment: { ...evidence, ...patch },
+      }).checks.map(({ id }) => id);
+    expect(ids({ filedBeforeFamilyRule: true })).not.toContain('PT-D08-FAMILY');
+    statuses(
+      D,
+      {
+        ...request,
+        investment: { ...evidence, filedBeforeFamilyRule: undefined },
+      },
+      { 'D08-FAMILY': 'UNKNOWN' },
+    );
+    statuses(
+      D,
+      {
+        ...request,
+        investment: {
+          ...evidence,
+          filedBeforeFamilyRule: undefined,
+          familyMeasures: 'not-completed',
+        },
+      },
+      { 'D08-FAMILY': 'UNKNOWN' },
+    );
+    expect(
+      pathway(D, { ...request, simulationDate: '2025-10-22' }).checks.map(
+        ({ id }) => id,
+      ),
+    ).not.toContain('PT-D08-FAMILY');
+    expect(
+      pathway(D, {
+        ...request,
+        investment: { ...evidence, holder: 'investor' },
+      }).checks.map(({ id }) => id),
+    ).not.toContain('PT-D08-FAMILY');
     expect(condition(D, 'D07-STAY', request).sources).toEqual(
       original.checks[1].sources,
     );
@@ -2135,6 +2255,180 @@ describe('E · ordinary temporary renewal', () => {
       },
       { E01: 'NOT_MET' },
     );
+  });
+
+  // review141-1 #2–#3: the art. 78(7) receipt, the card's transitional
+  // acceptance and AIMA's payment proof are separate answers.
+  test('a card that ended from 2020-02-22 to 2025-06-30 is accepted until 2025-10-15, then with a 180-day payment proof (DL 85-B/2025)', () => {
+    const expired = {
+      permits: [
+        { kind: 'temporary' as const, from: '2023-07-01', to: '2025-06-30' },
+      ],
+      renewal,
+    };
+    const proof = (patch: Partial<PtFullRequest>) =>
+      condition(E, 'E01-PAYMENT-PROOF', { ...expired, ...patch });
+    // The receipt keeps its 60 days (review141-1 #2 reproduction).
+    const receipt = condition(E, 'E01-RECEIPT', {
+      ...expired,
+      renewal: { ...renewal, receiptIssuedOn: '2025-04-20' },
+      simulationDate: '2025-09-01',
+    });
+    expect(receipt.status).toBe('NOT_MET');
+    expect(receipt.sources.map(({ srcId }) => srcId)).toEqual(['SRC-123']);
+    expect(proof({ simulationDate: '2025-09-01' }).status).toBe('MET');
+    expect(proof({ simulationDate: '2025-10-15' }).status).toBe('MET');
+    const after = proof({ simulationDate: '2025-10-16' });
+    expect(after.status).toBe('UNKNOWN');
+    expect(after.pendingDetails ?? []).not.toContain('PD-442');
+    const withProof = {
+      renewal: { ...renewal, paymentProofIssuedOn: '2025-10-01' },
+    };
+    expect(proof({ ...withProof, simulationDate: '2026-03-30' }).status).toBe(
+      'MET',
+    );
+    expect(proof({ ...withProof, simulationDate: '2026-03-31' }).status).toBe(
+      'NOT_MET',
+    );
+    expect(proof({ simulationDate: '2026-03-30' }).sources).toContainEqual(
+      expect.objectContaining({ srcId: 'SRC-546' }),
+    );
+    // review141-2 #2: a proof entered does not bring the decree forward.
+    const proofIssued = {
+      renewal: { ...renewal, paymentProofIssuedOn: '2025-10-01' },
+    };
+    expect(proof({ ...proofIssued, simulationDate: '2025-11-01' }).status).toBe(
+      'MET',
+    );
+    expect(
+      pathway(E, {
+        ...expired,
+        ...proofIssued,
+        simulationDate: '2025-06-30',
+      }).checks.map(({ id }) => id),
+    ).not.toContain('PT-E01-PAYMENT-PROOF');
+    // Before DL 85-B/2025 came into force there is no transitional check.
+    expect(
+      pathway(E, { ...expired, simulationDate: '2025-06-30' }).checks.map(
+        ({ id }) => id,
+      ),
+    ).not.toContain('PT-E01-PAYMENT-PROOF');
+  });
+
+  test('a payment proof for a card outside the DL 85-B/2025 range is pending its validity (PD-442)', () => {
+    const outside = proofOutside();
+    expect(outside.status).toBe('UNKNOWN');
+    expect(outside.pendingDetails).toContain('PD-442');
+    expect(
+      pathway(E, { residence: resources, renewal }).checks.map(({ id }) => id),
+    ).not.toContain('PT-E01-PAYMENT-PROOF');
+    function proofOutside() {
+      return condition(E, 'E01-PAYMENT-PROOF', {
+        renewal: { ...renewal, paymentProofIssuedOn: '2026-10-01' },
+      });
+    }
+  });
+
+  // review141-1 #4: art. 101(4)'s exception, (5)'s exemption, knowledge and
+  // means without social support are answered apart.
+  test('family reunification renewals started from 2025-10-23 follow art. 101(1), (3)–(5)', () => {
+    const compliant = {
+      familyHousing: 'meets' as const,
+      familyMeasures: 'completed' as const,
+      familyKnowledgeAccepted: true,
+      familyMeansWithoutSupport: true,
+    };
+    const family = {
+      residence: resources,
+      renewal: {
+        ...renewal,
+        purpose: 'family-reunification' as const,
+        ...compliant,
+      },
+    };
+    const status = (patch: Partial<PtFullRequest['renewal']>) =>
+      condition(E, 'E06-FAMILY', {
+        ...family,
+        renewal: { ...family.renewal, ...patch },
+      }).status;
+    expect(pathway(E, family).status).toBe('MET');
+    expect(status({})).toBe('MET');
+    // review141-2 #1: art. 101(1)(a) housing replaces the general check.
+    const housing = (patch: Partial<PtFullRequest['renewal']>) =>
+      condition(E, 'E06-FAMILY-HOUSING', {
+        ...family,
+        renewal: { ...family.renewal, ...patch },
+      });
+    const generalOnly = {
+      ...family,
+      renewal: { ...family.renewal, familyHousing: undefined },
+    };
+    expect(pathway(E, generalOnly).status).not.toBe('MET');
+    expect(condition(E, 'E06-FAMILY-HOUSING', generalOnly).status).toBe(
+      'UNKNOWN',
+    );
+    expect(pathway(E, family).checks.map(({ id }) => id)).not.toContain(
+      'PT-E03',
+    );
+    expect(housing({}).status).toBe('MET');
+    expect(housing({ familyHousing: 'not-met' }).status).toBe('NOT_MET');
+    const unclear = housing({ familyHousing: 'unclear' });
+    expect(unclear.status).toBe('UNKNOWN');
+    expect(unclear.pendingDetails).toContain('PD-441');
+    expect(
+      housing({ familyHousing: 'not-met', familyNotAttributable: true }).status,
+    ).toBe('MET');
+    // review141-3 #1: the standard presupposes proof of own or rented
+    // housing (art. 101(1)(a)).
+    const noProof = (accommodation: 'none' | undefined) => ({
+      ...family,
+      residence: { ...resources, accommodation },
+    });
+    expect(pathway(E, noProof('none')).status).not.toBe('MET');
+    expect(condition(E, 'E06-FAMILY-HOUSING', noProof('none')).status).toBe(
+      'NOT_MET',
+    );
+    expect(condition(E, 'E06-FAMILY-HOUSING', noProof(undefined)).status).toBe(
+      'UNKNOWN',
+    );
+    expect(status({ familyMeasures: 'not-completed' })).toBe('NOT_MET');
+    expect(status({ familyMeansWithoutSupport: false })).toBe('NOT_MET');
+    expect(status({ familyKnowledgeAccepted: undefined })).toBe('UNKNOWN');
+    // A humanitarian exemption covers the measures only.
+    expect(status({ familyMeasures: 'exempted' })).toBe('MET');
+    expect(
+      status({ familyMeasures: 'exempted', familyKnowledgeAccepted: false }),
+    ).toBe('NOT_MET');
+    // AIMA accepting a cause not attributable to the family lifts the
+    // whole requirement.
+    expect(
+      status({
+        familyNotAttributable: true,
+        familyMeasures: 'not-completed',
+        familyMeansWithoutSupport: false,
+      }),
+    ).toBe('MET');
+    expect(
+      condition(E, 'E06-FAMILY', {
+        ...family,
+        renewal: { ...family.renewal, familyKnowledgeAccepted: undefined },
+      }).pendingDetails,
+    ).toContain('PD-441');
+    const ids = (patch: Partial<PtFullRequest>) =>
+      pathway(E, patch).checks.map(({ id }) => id);
+    expect(
+      ids({ ...family, renewal: { ...family.renewal, filedOn: '2025-10-22' } }),
+    ).not.toContain('PT-E06-FAMILY');
+    expect(
+      ids({ ...family, renewal: { ...family.renewal, filedOn: '2025-10-23' } }),
+    ).toContain('PT-E06-FAMILY');
+    expect(ids({ residence: resources, renewal })).not.toContain(
+      'PT-E06-FAMILY',
+    );
+    expect(ids({ residence: resources, renewal })).toContain('PT-E03');
+    expect(
+      ids({ ...family, renewal: { ...family.renewal, filedOn: '2025-10-22' } }),
+    ).toContain('PT-E03');
   });
 
   test('scheduled AIMA fees use the archived date range only', () => {
