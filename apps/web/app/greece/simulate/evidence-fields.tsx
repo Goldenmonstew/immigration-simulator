@@ -1,11 +1,28 @@
 'use client';
 
+import { greeceFull2026_11 } from '@uk-immigration/policy-data';
 import { Field } from '../../simulate/field';
 import type { TranslationKey } from '../../../i18n';
 import { useTranslation } from '../../../i18n/locale';
 import type { GreeceField } from '../../../lib/greece-fields';
 import form from '../../simulate/form.module.css';
 import site from '../../site.module.css';
+
+// Investor questions quote the zone list and cut-off from the policy parameters.
+const policyText = (text: string) =>
+  text
+    .replace(
+      '{legacyHighZones}',
+      greeceFull2026_11.values.gvLegacyHighZones.value,
+    )
+    .replace(
+      '{highDepositBy}',
+      greeceFull2026_11.values.gvEarlierHighDepositBy.value,
+    )
+    .replace(
+      '{lateRenewalMonths}',
+      String(greeceFull2026_11.values.lateRenewalMonths.value),
+    );
 
 type Answers = Record<string, unknown>;
 
@@ -59,7 +76,7 @@ function Question({
   const id = `${prefix}-${field.name}`;
   const value = answers[field.name];
   const set = (next: unknown) => change(field.name, next);
-  const label = t(`gr.field.${field.label}` as TranslationKey);
+  const label = policyText(t(`gr.field.${field.label}` as TranslationKey));
   // The engine counts residence years from the start of residence, or else
   // from arrival (EU family) or the first card (Greek family).
   const from = [
@@ -69,7 +86,7 @@ function Question({
   ].find((date) => typeof date === 'string' && date);
   const hint =
     field.hint &&
-    t(`gr.hint.${field.hint}`).replace(
+    policyText(t(`gr.hint.${field.hint}`)).replace(
       '{from}',
       (from as string | undefined) ?? t('gr.form.residenceStartMissing'),
     );

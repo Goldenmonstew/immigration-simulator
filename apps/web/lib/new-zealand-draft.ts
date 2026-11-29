@@ -550,12 +550,31 @@ export function validateNzStep(draft: NzDraft) {
 // from the sponsor, so it is left unanswered. The former count of
 // sponsorships has no key here and is dropped as unanswered (F2.10.10(b)).
 function upgradeAnswers(answers: Record_): Record_ {
+  return upgradeCitizenshipCharacter(upgradePartner(answers));
+}
+
+function upgradePartner(answers: Record_): Record_ {
   const path = ['family', 'partner'];
   const { sponsorPoliceEvidence, ...partner } = recordAt(answers, path);
   if (sponsorPoliceEvidence === undefined) return answers;
   if (sponsorPoliceEvidence === true)
     partner.sponsorPoliceCertificates ??= 'provided-unconfirmed';
   return withRecordAt(answers, path, partner);
+}
+
+// "Protection order" did not say whether the order was still in force, which
+// decides between a bar and a review (SRC-231 pp15–16). The yes-or-no
+// Australian question did not tell citizens from permanent residents, whose
+// visa on arrival ends on departure (SRC-575). Both are asked again.
+function upgradeCitizenshipCharacter(answers: Record_): Record_ {
+  const path = ['resident', 'citizenship'];
+  const citizenship = { ...recordAt(answers, path) };
+  const oldCharacter = citizenship.character === 'protection-order';
+  const oldBasis = typeof citizenship.australianBasis === 'boolean';
+  if (!oldCharacter && !oldBasis) return answers;
+  if (oldCharacter) delete citizenship.character;
+  if (oldBasis) delete citizenship.australianBasis;
+  return withRecordAt(answers, path, citizenship);
 }
 
 // Local drafts and saved scenarios are read without the share decoder.

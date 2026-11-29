@@ -15,6 +15,7 @@ import type { TranslationKey } from '../i18n';
 import type { CountryModule } from './country-module';
 import { ruleSetTitle } from './policy';
 import {
+  activeUkAnswers,
   createDraft,
   currentEpisode,
   needsPrincipal,
@@ -45,12 +46,16 @@ export const ukModule: CountryModule<Draft, WhatIf> = {
   id: 'uk',
   version: 1,
   createDraft: () => createDraft(),
+  activeAnswers: activeUkAnswers,
   validateStep,
   decodeDraft: decodeUkDraft,
-  run: (draft, locale) => ukResult(runSimulation(draft, locale), locale),
+  // Hidden answers are not assessed.
+  run: (draft, locale) =>
+    ukResult(runSimulation(activeUkAnswers(draft), locale), locale),
   principal(draft, locale) {
     const result =
-      needsPrincipal(draft) && runPrincipalSimulation(draft, locale);
+      needsPrincipal(draft) &&
+      runPrincipalSimulation(activeUkAnswers(draft), locale);
     return result ? ukResult(result, locale) : undefined;
   },
   resultNotes(draft) {

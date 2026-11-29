@@ -79,7 +79,10 @@ test('the share envelope round trips UTF-8 drafts and checks the country and ver
 });
 
 test('existing UK drafts and scenarios stay accessible alongside another country and its fallback cache', () => {
-  const draft = ukModule.createDraft();
+  const draft = {
+    ...ukModule.createDraft(),
+    screening: { criminality: 'no', breach: 'no', debt: 'no' } as const,
+  };
   const legacy = { id: 'old', name: 'Old', savedAt: '2026-10-01', draft };
   const storage = new Map([
     ['uk-immigration-draft-v1', JSON.stringify(draft)],
@@ -121,13 +124,15 @@ test.each([ukModule, japanModule])(
     });
     const first = {
       ...country.createDraft(),
-      ...(country.id === 'jp' ? { reentry: [{ route: 'ordinary' }] } : {}),
+      ...(country.id === 'jp'
+        ? { reentry: [{ route: 'ordinary' }] }
+        : { screening: { criminality: 'no', breach: 'no', debt: 'no' } }),
       completed: true,
     };
     const second =
       country.id === 'jp'
         ? { ...first, reentry: [{ route: 'deemed' }] }
-        : { ...first, screening: { criminality: 'yes' } };
+        : { ...first, screening: { criminality: 'yes', breach: '', debt: '' } };
     const result: CountryResult = {
       policyAsOf: first.simulationDate,
       columns: [],
@@ -213,7 +218,7 @@ test.each([
     expect(draftStorage(japanModule).draft).toEqual(local);
     const plansAfterDeparture = readScenarios(japanModule).scenarios;
     expect(plansAfterDeparture).toEqual(cleanedPlans);
-    const loaded = loadScenario(japanModule, plansAfterDeparture[0]);
+    const loaded = loadScenario(japanModule, plansAfterDeparture[0])!;
     expect(loaded).toEqual(local);
     for (const draft of [local, loaded]) {
       const route = japanModule.run(draft, 'en').columns[0].pathways[0];

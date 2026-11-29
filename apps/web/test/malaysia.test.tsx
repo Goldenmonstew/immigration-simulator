@@ -1,6 +1,7 @@
 import { usePathname } from 'next/navigation';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, test, vi } from 'vitest';
+import { storedReadbackCases } from './readback-cases';
 import {
   evaluateMalaysiaFull,
   type CountryPathway,
@@ -2226,4 +2227,13 @@ test('WAS and spouse pass dates read back from a share link as the engine gives 
     expect(link).toContain('2028-01-01');
     expect(link).toContain('续签');
   }
+});
+
+storedReadbackCases(my, () => naturalisationDraft(), {
+  'the trips list is an object': (draft) => {
+    draft.trips = {};
+  },
+  'a target is unknown': (draft) => {
+    draft.targets = ['cit-naturalisation', 'x'];
+  },
 });

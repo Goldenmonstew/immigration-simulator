@@ -3897,3 +3897,179 @@ describe('Ireland check kinds', () => {
     expect(checkOf(work, 'B02')?.kind).toBe('budget');
   });
 });
+
+// Task 146: dependent young adults aged 18 to 23 (SRC-095 Guide, SRC-569
+// Form 8 p5): student time may count at the Minister's discretion (PD-462).
+describe('Ireland dependent young adults (task 146)', () => {
+  const youngAdult: Partial<IrelandFullRequest> = {
+    dateOfBirth: '2004-06-01',
+    permissions: [
+      { kind: 'stamp3', from: '2016-01-01', to: '2021-08-31' },
+      { kind: 'student', from: '2021-09-01' },
+    ],
+  };
+
+  test('student time is uncertain, not excluded, for a dependent young adult', () => {
+    const route = checks(
+      'IE-NATURALISATION',
+      { ...youngAdult, citizenship: { ...citizen, dependentYoungAdult: true } },
+      { 'NAT-CONTINUOUS': 'UNKNOWN' },
+    );
+    expect(route.status).toBe('UNKNOWN');
+    expect(checkOf(route.checks, 'NAT-CONTINUOUS')?.pendingDetails).toContain('PD-462');
+    expect(route.pendingDetails).toContain('PD-462');
+  });
+
+  test('without the answer, or from age 24 on filing, student time does not count', () => {
+    checks(
+      'IE-NATURALISATION',
+      { ...youngAdult, citizenship: citizen },
+      { 'NAT-CONTINUOUS': 'NOT_MET' },
+    );
+    checks(
+      'IE-NATURALISATION',
+      {
+        ...youngAdult,
+        dateOfBirth: '2002-11-23',
+        citizenship: { ...citizen, dependentYoungAdult: true },
+      },
+      { 'NAT-CONTINUOUS': 'NOT_MET' },
+    );
+  });
+
+  test('residence evidence reads student time the same way as the clock (review146-1 #4)', () => {
+    const request = (dependentYoungAdult?: boolean): Partial<IrelandFullRequest> => ({
+      dateOfBirth: '2004-06-01',
+      permissions: [
+        { kind: 'stamp3', from: '2020-01-01', to: '2023-12-31' },
+        { kind: 'student', from: '2024-01-01', to: '2024-12-31' },
+        { kind: 'stamp4', from: '2025-01-01' },
+      ],
+      citizenship: {
+        ...citizen,
+        dependentYoungAdult,
+        residenceEvidence: {
+          requiredYears: [],
+          years: evidenceYears(2020, 2026).map((year) =>
+            year.year === 2021 ? { ...year, strong: 0 } : year,
+          ),
+        },
+      },
+    });
+    checks('IE-NATURALISATION', request(), {
+      'NAT-CONTINUOUS': 'MET',
+      'NAT-PRIOR': 'MET',
+      A08: 'NOT_MET',
+    });
+    checks('IE-NATURALISATION', request(true), {
+      'NAT-CONTINUOUS': 'MET',
+      'NAT-PRIOR': 'MET',
+      A08: 'UNKNOWN',
+    });
+  });
+
+  test('time covered by a parent\'s permission counts only on the wider reading (review146-1 risk 1)', () => {
+    const covered: Partial<IrelandFullRequest> = {
+      dateOfBirth: '2004-06-01',
+      permissions: [
+        { kind: 'parent-covered', from: '2014-01-01', to: '2024-12-31' },
+        { kind: 'stamp4', from: '2025-01-01' },
+      ],
+    };
+    const young = result('IE-NATURALISATION', {
+      ...covered,
+      citizenship: { ...citizen, dependentYoungAdult: true },
+    });
+    expect(young.status).toBe('UNKNOWN');
+    expect(young.pendingDetails).toContain('PD-462');
+    const not = result('IE-NATURALISATION', { ...covered, citizenship: citizen });
+    expect(not.status).toBe('FUTURE');
+  });
+
+  test('A08 judges age on the filing date it checks (review146-2 #1)', () => {
+    const route = checks(
+      'IE-NATURALISATION',
+      {
+        simulationDate: '2025-07-01',
+        dateOfBirth: '2001-09-01',
+        permissions: [
+          { kind: 'stamp3', from: '2019-06-01', to: '2023-12-31' },
+          { kind: 'student', from: '2024-01-01', to: '2024-12-31' },
+          { kind: 'stamp4', from: '2025-01-01' },
+        ],
+        registration: { ...registration, registrationDate: '2025-07-01' },
+        citizenship: {
+          ...citizen,
+          dependentYoungAdult: true,
+          residenceEvidence: {
+            requiredYears: [],
+            years: evidenceYears(2019, 2025).map((year) =>
+              year.year === 2021 ? { ...year, strong: 0 } : year,
+            ),
+          },
+        },
+      },
+      { 'NAT-CONTINUOUS': 'UNKNOWN', A08: 'UNKNOWN' },
+    );
+    expect(route.status).toBe('UNKNOWN');
+  });
+
+  test('the spouse route does not use it', () => {
+    checks(
+      'IE-SPOUSE',
+      {
+        ...youngAdult,
+        marriedOn: '2022-01-01',
+        citizenship: { ...citizen, spouse, dependentYoungAdult: true },
+      },
+      { 'NAT-CONTINUOUS': 'NOT_MET' },
+    );
+  });
+});
+
+// review146-1 risk 2: the COVID-19 extensions are for the s15 and s15A
+// clocks only; other routes read the same permissions as before.
+test('the COVID-19 extensions do not change the minor route', () => {
+  const trips = [{ departed: '2021-08-01', returned: '2021-08-10' }];
+  // Residence entered on both sides of the trip: the gap counts as lawful
+  // residence only when a permission covers the trip.
+  const citizenship: IrelandCitizenship = {
+    ...naturalisationFacts,
+    residence: [
+      { from: '2014-01-01', to: '2021-07-31', basis: 'reckonable' },
+      { from: '2021-08-11', basis: 'reckonable' },
+    ],
+  };
+  const run = (to: string) =>
+    result('IE-MINOR-BORN-IN-STATE', {
+      ...naturalisationApplications['IE-MINOR-BORN-IN-STATE'],
+      trips,
+      citizenship,
+      permissions: [
+        { kind: 'stamp4', from: '2014-01-01', to },
+        { kind: 'stamp4', from: '2021-12-01' },
+      ],
+    });
+  // Expiring 2021-06-30 falls in the seventh notice; 2020-03-19 in none.
+  expect(run('2021-06-30')).toEqual(run('2020-03-19'));
+});
+
+// review146-3 #1: a child under 16 need not register (SRC-566 §11.2), but
+// that exemption is no evidence for Stamp 5: a recorded registration date
+// still starts the strict count (PD-463).
+test('Stamp 5 counts a scheme Stamp 4 from the recorded registration even for a child', () => {
+  const run = (simulationDate: string) =>
+    checkOf(
+      result('IE-STAMP5', {
+        simulationDate,
+        dateOfBirth: '2012-01-01',
+        permissions: [
+          { kind: 'temporary-protection', from: '2022-04-01', to: '2026-10-14' },
+          { kind: 'stamp4-tpts', from: '2026-10-15', registeredOn: '2028-01-04' },
+        ],
+      }).checks,
+      'WCATT-TIME',
+    )?.status;
+  expect(run('2034-10-15')).not.toBe('MET');
+  expect(run('2036-01-04')).toBe('MET');
+});

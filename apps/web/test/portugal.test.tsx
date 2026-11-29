@@ -1,6 +1,7 @@
 import { usePathname } from 'next/navigation';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, test, vi } from 'vitest';
+import { storedReadbackCases } from './readback-cases';
 import {
   evaluatePortugalFull,
   type CountryPathway,
@@ -1585,3 +1586,40 @@ test.each(['zh-CN', 'en'] as const)(
     expect(row('ariResearchEur')).toContain('500,000');
   },
 );
+
+storedReadbackCases(pt, () => permanentDraft(), {
+  'the trips list is an object': (draft) => {
+    draft.trips = {};
+  },
+  'a target is unknown': (draft) => {
+    draft.targets = ['permanent', 'x'];
+  },
+});
+
+// Task 141 fields (merged from main) go through the shared readback check: an
+// unknown stateless recognition basis is rejected locally and in a link.
+test('an unknown stateless recognition basis is not read back', () => {
+  const storage = new Map<string, string>();
+  vi.stubGlobal('localStorage', {
+    getItem: (key: string) => storage.get(key) ?? null,
+    setItem: (key: string, json: string) => storage.set(key, json),
+  });
+  const base = partnerDraft(['naturalisation', 'partner']);
+  const draft = {
+    ...base,
+    route: 'stateless',
+    nationality: {
+      ...base.nationality,
+      statelessRecognized: true,
+      statelessRecognitionBasis: 'x',
+    },
+  } as unknown as PortugalDraft;
+  expect(pt.decodeDraft(draft)).toBeUndefined();
+  const link = Buffer.from(
+    JSON.stringify({ country: 'pt', v: 1, draft }),
+    'utf8',
+  ).toString('base64url');
+  expect(decodeDraft(pt, link)).toBeUndefined();
+  storage.set('pt-immigration-draft-v1', JSON.stringify(draft));
+  expect(draftStorage(pt)).toMatchObject({ draft: undefined, rejected: true });
+});

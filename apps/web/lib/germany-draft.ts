@@ -602,7 +602,8 @@ function migrateLegacyGermanyDraft(
   if (
     typeof raw.simulationDate !== 'string' ||
     !validDate(raw.simulationDate) ||
-    (!('settlementRoute' in raw) && !('naturalisationRoute' in raw))
+    (!('settlementRoute' in raw) && !('naturalisationRoute' in raw)) ||
+    (raw.completed !== undefined && typeof raw.completed !== 'boolean')
   )
     return undefined;
   const settlementMap: Record<string, DeFullRoute> = {
@@ -681,7 +682,8 @@ function migrateLegacyGermanyDraft(
   const germanC1 = typeof raw.germanC1 === 'boolean' ? raw.germanC1 : undefined;
   return {
     ...createGermanyDraft(),
-    completed: true,
+    // Earlier forms had no completion flag; an explicit one keeps its meaning.
+    completed: raw.completed !== false,
     simulationDate: raw.simulationDate,
     firstEntry:
       typeof raw.firstEntry === 'string' && validDate(raw.firstEntry)

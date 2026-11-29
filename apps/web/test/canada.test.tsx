@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { isValidElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test, vi } from 'vitest';
+import { storedReadbackCases } from './readback-cases';
 import type { CountryPathway } from '@uk-immigration/engine';
 import CanadaPage from '../app/canada/page';
 import CanadaPolicyPage from '../app/canada/policy/page';
@@ -1887,4 +1888,14 @@ test('a citizenship test still to come at grant leaves the grant pending', () =>
       ).status,
     ).toBe('MET');
   }
+});
+
+storedReadbackCases(ca, residencyDraft, {
+  // recheck 84: the residency trips list as an object
+  'the trips list is an object': (draft) => {
+    (draft.answers as Record<string, unknown>).trips = {};
+  },
+  'a goal is unknown': (draft) => {
+    draft.goals = ['CA-RESIDENCY', 'CA-X'];
+  },
 });
