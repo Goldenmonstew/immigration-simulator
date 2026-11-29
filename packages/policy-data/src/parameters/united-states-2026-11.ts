@@ -574,6 +574,25 @@ export const unitedStatesFullSources = {
     ),
     usc('SRC-311', '1182', '(f)'),
   ],
+  // INA 212(e): former J-1 and J-2 exchange visitors subject to the two-year
+  // home residence requirement cannot get an immigrant visa or adjust status
+  // under INA 245 until it is met or waived. INA 209 adjustment is exempt.
+  homeResidence: [
+    usc('SRC-311', '1182', '(e)'),
+    source('SRC-311', '8 CFR 212.7(c)(1)–(4), (9)'),
+    source('SRC-309', '8 CFR 245.1(c)(2)'),
+    source(
+      'SRC-650',
+      '22 CFR 40.202; 22 CFR 41.63(a)',
+      'https://www.ecfr.gov/api/versioner/v1/full/2026-11-19/title-22.xml?section=40.202',
+    ),
+    source(
+      'SRC-650',
+      '9 FAM 302.13-2(A)–(B), (D)',
+      'https://fam.state.gov/FAM/09FAM/09FAM030213.html',
+    ),
+    source('SRC-314', '8 CFR 209.2(b); USCIS-PM 7.L.2'),
+  ],
   adjustmentBars: [
     usc('SRC-309', '1255', '(c) (especially (c)(7)), (d), (k), (n)'),
     source('SRC-309', '8 CFR 245.1(b)(4)–(6), (9)–(10)'),
@@ -1076,6 +1095,7 @@ export const unitedStatesFull2026_11 = {
       },
       s.entrySuspension,
     ),
+    homeResidence: parameter({ years: 2 }, s.homeResidence),
     eb5Fees: parameter(
       {
         effective: '2026-11-30',
