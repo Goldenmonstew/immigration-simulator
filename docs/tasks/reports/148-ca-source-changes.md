@@ -26,7 +26,7 @@
 **事项 2：SRC-273／SRC-278 Québec PSTQ**（273b requirements、273j knowledge-french、278g exigences）
 
 - 变化：273j "Documents from a professional order" 改为"只在 Stream 3 接受"：魁省职业公会颁发的正式执照（"regular licence … issued by a professional order of Quebec exclusively, valid or expired for two years or less"），其他执照一律不接受，并写明 AMF、CCQ 不是职业公会；OQLF 考试证明须两年内，且"admissible only if the test was prescribed by a professional order of Quebec or by the … OACIQ"。删去 "Knowledge of English" 一节（原本就说 PSTQ 没有英语要求）。273b 与 278g：受规管职业说明重写（列表说明、Arrima 只能选一份认可文件、一年内补交认可证明），删去"注意某些职业可能要求公民身份或魁省学历"一段，278g 另删去"不必在职"一条注意事项；Stream 3 条件（列表、认可文件 5 年内、一年期限）未变。273d 处理进度改为审理 2026 年 3–4 月收件。273c、g、h、i 只有更新日期或站点页脚变化。
-- 影响：引擎原来的法语证明只有"认可的考试／认可的法语学历／未获认可"三类，Stream 3 主申请人用职业公会文件时只能选"未获认可"而被判不满足，这与新旧原文都不符。按 273j 新增证明类型 `professional-order`：`orderDocument` 为 `regular-licence`（执照到期日不早于递交日前 2 年）、`oqlf-order`／`oqlf-oaciq`（证明日期在递交日前 2 年内）、`other`（临时执照、AMF／CCQ 许可等，不接受）；只对 `stream: 'regulated'` 的主申请人有效，其他类别为不满足；随行伴侣用这类文件时原文没写，为 `UNKNOWN`；OACIQ 一类在 2026-11-27 页面才出现，此前递交的为 `UNKNOWN`（PD-466）。参数 `quebecSelection.orderDocumentYears` 2、`orderOaciqFrom` 2026-11-27。CA-R64 说明补一句职业公会文件的口径。删去英语一节、受规管职业说明的改写不影响已建模的规则；审理费参数 $940 未变。
+- 影响（第一轮实现；OACIQ 的 2026-11-27 分界与执照只看到期日已由 review148-1、review148-2 的审核修正取代，见文末）：引擎原来的法语证明只有"认可的考试／认可的法语学历／未获认可"三类，Stream 3 主申请人用职业公会文件时只能选"未获认可"而被判不满足，这与新旧原文都不符。按 273j 新增证明类型 `professional-order`：`orderDocument` 为 `regular-licence`（执照到期日不早于递交日前 2 年）、`oqlf-order`／`oqlf-oaciq`（证明日期在递交日前 2 年内）、`other`（临时执照、AMF／CCQ 许可等，不接受）；只对 `stream: 'regulated'` 的主申请人有效，其他类别为不满足；随行伴侣用这类文件时原文没写，为 `UNKNOWN`；OACIQ 一类在 2026-11-27 页面才出现，此前递交的为 `UNKNOWN`（PD-466）。参数 `quebecSelection.orderDocumentYears` 2、`orderOaciqFrom` 2026-11-27。CA-R64 说明补一句职业公会文件的口径。删去英语一节、受规管职业说明的改写不影响已建模的规则；审理费参数 $940 未变。
 - 问卷：魁省法语的"证明类型"加"职业公会文件"，新增"职业公会文件"与"执照到期日或 OQLF 证明日期"两题。新字段都是可选项，旧草稿与旧分享链接里没有它们，回读不变；非法的 `orderDocument` 值整份草稿拒收（与其他选项题一致）。
 - 测试：`canada-quebec-full.test.ts` "task 148: Stream 3 professional-order French documents"；`apps/web/test/canada.test.tsx` "Québec professional-order French documents round-trip and older drafts read back unchanged"。
 
@@ -44,7 +44,7 @@
 **事项 5：SRC-274 与新登记的 SRC-570**
 
 - 变化：274e 目录里 "Pilot program to exempt … from paragraph R117(9)(d) or R125(1)(d) exclusion" 改称 "Public policy …"。按链接取政策正文（SRC-570，Date modified 2026-11-26）：这项公共政策 2019-05-31 宣布、先后延长，最后一期 2023-09-10 至 2026-09-10，"As of September 11, 2026, the public policy is expired"；2026-09-10 及以前收件（含其后发回重审）的仍适用，此后收件的按 R117(9)(d)／R125(1)(d) 审，只能靠 H&C（IRPA ss.25、25.1）或 R117(10)／R125(2) 例外。适用条件：担保人以重新安置难民、受保护人、家庭类或 SCLPC 类配偶、伴侣或受抚养子女身份取得 PR，且该成员若当时申报不会使担保人失去资格。
-- 判断：不是转为长期政策，而是已失效。`family.ts` CA-R74 已按用户回答 `priorDisclosureExamOrExceptionConfirmed`（先前申报、检查或例外已确认）判定，模型不另建一条规则；在 CA-R74 说明里写明这项政策只适用于 2026-09-10 及以前收件，以及其后可用的例外（参数 `undeclaredMemberPolicyLastReceipt`，来源 SRC-570）。判定逻辑不变。
+- 判断（第一轮实现；说明里的担保人类别与例外写法已由 review148-1、review148-2 的审核修正取代，见文末）：不是转为长期政策，而是已失效。`family.ts` CA-R74 已按用户回答 `priorDisclosureExamOrExceptionConfirmed`（先前申报、检查或例外已确认）判定，模型不另建一条规则；在 CA-R74 说明里写明这项政策只适用于 2026-09-10 及以前收件，以及其后可用的例外（参数 `undeclaredMemberPolicyLastReceipt`，来源 SRC-570）。判定逻辑不变。
 - 测试：`canada-family-full.test.ts` "task 148: R74 notes the expired R117(9)(d) public policy (SRC-570)"。
 
 **事项 6：SRC-077、078、265、271**（IRCC 操作手册各页）
@@ -127,3 +127,39 @@
 
 - 第一轮报告第 4 节的建议（CA-R73 配偶的 R117(9)(d)、"认可的法语学历"要求分数）仍未处理。
 
+## 审核修正（review148-2）
+
+第二轮 Codex 审核：2 个问题、1 条风险、1 条建议，按协调员的决定处理。分支先已由协调员合入最新 main（`a56a2959`）。每项先写测试并确认修改前失败（引擎 2 项、网页 2 项），再改代码。
+
+### 做了什么（按 commit）
+
+| PROGRESS | commit | 内容 |
+|---|---|---|
+| 1792 | `Fix: 魁省职业公会正式执照可答没有到期日（review148-2）` | 问题 1。MIFI 英法两页的原文是"regular licence … valid or expired for two years or less"／"valide ou expiré depuis deux ans ou moins"，只要求有效，没有说执照必须有到期日；OIIQ 的执照类型只作例子理解，没有写成规则。问卷新增"执照没有到期日（长期有效）"（`licenceNoExpiry`，与问卷已有的"长期（没有固定结束日）"一样用是／否题）。选了按有效处理，签发日校验照旧；到期日留空且没选仍为 `UNKNOWN`。复现用例（2026-11-26 递交、2026-04-01 签发、未被撤销、无到期日）改前为 `UNKNOWN`，改后为 `MET`；签发晚于递交日仍为不满足。旧草稿与旧分享没有这一答项，回读不变、结果不变。 |
+| 1793 | `Fix: 本任务引用的来源子页链接到各自原文（review148-2）` | 问题 2。结果页和政策页的来源链接原来一律取 `sources.ts` 里该 SRC 的第一个地址，所以 278h 打开 Gazette PDF、273j 打开 PSTQ 通用要求页。核对了本任务新增或改动的全部来源定位：SRC-570、SRC-571 与 SRC-272a（条例）的定位本来就落在正确页面；需要改的是 273j（英文法语证明页）、278h（法文法语证明页）、272b（安省 Workforce Priority 指南，原来落在条例页）与 IRPR s.61(6)（原来落在 IRPA XML）。新增 `canadaSourcePages`（各页地址与 `docs/SOURCES.md` 登记一致），引擎 `ref` 可带第三个参数 `url`，参数里的这几条来源也带 `url`；R52 原来把条例与指南写在同一条定位里，拆成两条。 |
+| 1794 | `Fix: CA-R74 说明补公共政策对早期收件的过渡条件（review148-2）` | 风险。按公共政策正文 "Applications received on or before September 10, 2026" 第 1 点与 "Transitional cases"：2019-05-31 前收件的申请，须当日仍在审，或此后有适用的重新考虑或发回重审，不能单凭收件日适用。新参数 `undeclaredMemberPolicyFrom`；只改说明，判定不变。 |
+| 1795 | `Docs: 任务 148 报告补审核修正一节（review148-2）` | 建议：前文第一轮的 11 月 27 日分界与家庭担保类别两处标明"第一轮实现，已由审核修正取代"；去掉文末空行。本节。 |
+
+### 测试
+
+- `canada-quebec-full.test.ts` "task 148: Stream 3 professional-order French documents"：无到期日且 2026-04-01 签发为满足，签发晚于递交日为不满足，到期日留空又没选为 `UNKNOWN`。
+- `canada-family-full.test.ts` "task 148: R74 notes …"：中英文说明含 2019-05-31 与"发回重审"／"sent back for redetermination"。
+- `canada-residence-full.test.ts`：IRPR s.61(6) 来源带 IRPR XML 地址。
+- `apps/web/test/canada.test.tsx`：round-trip 用例加"没有到期日"的草稿回读与结果；新增 "French evidence, Ontario guidance and IRPR s.61(6) citations open their own pages"，在结果页（273j、278h）与政策页（四条）上逐条断言链接地址，并核对登记表列有这些地址。
+
+### 怎么验证的
+
+- 修改前：新加与改写的测试在改代码前运行，引擎 2 项（魁省、家庭）与网页 2 项全部失败；改后通过。
+- 完整验收：`VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test && pnpm build`，退出码 0：error-report 3 项、policy-data 67 项、engine 6275 项通过 1 项跳过、game 1617 项、web 1409 项（合入 main 后数量增加），英国平衡测试没有超时。日志 `<scratchpad>/gate-148-review2.log`。
+- e2e：确认 4517 端口空闲后，`cd apps/e2e && E2E_PORT=4517 npx playwright test tests/canada.spec.ts tests/canada-game.spec.ts --project=desktop --reporter=line`，7 项通过；已删除 `apps/e2e/test-results`，端口已释放。日志 `<scratchpad>/e2e-148-review2.log`。
+- `git diff --check origin/main...HEAD` 无输出。
+- 提交钩子每次都通过，没有使用 `--no-verify`。
+
+### 没做或没验证的
+
+- 本任务之前就有的来源定位里，也有引用多页来源中某一页但链接到第一个地址的情形（例如 SRC-272 的 "Workforce Priority: Job offer requirements"、SRC-273 各节），不在本次核对范围内，没有改。
+- 没有在浏览器里截图检查新增的"执照没有到期日"一题，留给视觉验收。
+
+### 发现与建议
+
+- 建议另开任务，把各国引用多页来源中某一页的定位都补上页面地址（`ref` 已支持第三个参数）。
