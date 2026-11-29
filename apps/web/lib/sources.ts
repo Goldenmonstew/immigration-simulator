@@ -135,7 +135,7 @@ export const sourceUrls: Record<string, string> = {
     'https://www.legislation.gov.au/C1958A00062/2026-10-08/2026-10-08/text',
   'SRC-070': 'https://www.legislation.govt.nz/act/public/1977/61/en/latest/',
   'SRC-071': 'https://www.legislation.govt.nz/act/public/2009/51/en/latest/',
-  'SRC-072': 'https://www.immigration.govt.nz/opsmanual/30505.htm',
+  'SRC-072': 'https://opmanual.immigration.govt.nz/#/showid/30505',
   'SRC-073':
     'https://www.govt.nz/browse/passports-citizenship-and-identity/nz-citizenship/requirements-for-nz-citizenship/presence-requirements/',
   'SRC-074': 'https://laws-lois.justice.gc.ca/eng/acts/c-29/section-5.html',
@@ -510,7 +510,7 @@ export const sourceUrls: Record<string, string> = {
     'https://www.irishstatutebook.ie/eli/2026/act/9/enacted/en/print.html',
   'SRC-409':
     'https://www.irishimmigration.ie/my-situation-has-changed-since-i-arrived-in-ireland/family-dependents/',
-  'SRC-230': 'https://www.immigration.govt.nz/opsmanual/43640.htm',
+  'SRC-230': 'https://opmanual.immigration.govt.nz/#/showid/43640',
   'SRC-231':
     'https://www.dia.govt.nz/diawebsite.nsf/Files/Citizenship-2026/$file/Citizenship-Guidance-Document-October-2026.pdf',
   'SRC-232':
@@ -519,18 +519,18 @@ export const sourceUrls: Record<string, string> = {
     'https://www.regulation.govt.nz/assets/RIS-Documents/cris2-mbie-ifalr-jun24-v2.pdf',
   'SRC-234':
     'https://www.govt.nz/browse/passports-citizenship-and-identity/nz-citizenship/citizenship-fees/',
-  'SRC-235': 'https://www.immigration.govt.nz/opsmanual/77806.htm',
-  'SRC-236': 'https://www.immigration.govt.nz/opsmanual/77811.htm',
-  'SRC-237': 'https://www.immigration.govt.nz/opsmanual/77204.htm',
-  'SRC-238': 'https://www.immigration.govt.nz/opsmanual/78790.htm',
-  'SRC-239': 'https://www.immigration.govt.nz/opsmanual/46506.htm',
-  'SRC-240': 'https://www.immigration.govt.nz/opsmanual/35057.htm',
-  'SRC-241': 'https://www.immigration.govt.nz/opsmanual/77808.htm',
-  'SRC-242': 'https://www.immigration.govt.nz/opsmanual/46503.htm',
-  'SRC-243': 'https://www.immigration.govt.nz/opsmanual/73244.htm',
-  'SRC-244': 'https://www.immigration.govt.nz/opsmanual/78330.htm',
-  'SRC-245': 'https://www.immigration.govt.nz/opsmanual/88421.htm',
-  'SRC-246': 'https://www.immigration.govt.nz/opsmanual/42677.htm',
+  'SRC-235': 'https://opmanual.immigration.govt.nz/#/showid/77806',
+  'SRC-236': 'https://opmanual.immigration.govt.nz/#/showid/77811',
+  'SRC-237': 'https://opmanual.immigration.govt.nz/#/showid/77204',
+  'SRC-238': 'https://opmanual.immigration.govt.nz/#/showid/78790',
+  'SRC-239': 'https://opmanual.immigration.govt.nz/#/showid/46506',
+  'SRC-240': 'https://opmanual.immigration.govt.nz/#/showid/35057',
+  'SRC-241': 'https://opmanual.immigration.govt.nz/#/showid/77808',
+  'SRC-242': 'https://opmanual.immigration.govt.nz/#/showid/46503',
+  'SRC-243': 'https://opmanual.immigration.govt.nz/#/showid/73244',
+  'SRC-244': 'https://opmanual.immigration.govt.nz/#/showid/78330',
+  'SRC-245': 'https://opmanual.immigration.govt.nz/#/showid/88421',
+  'SRC-246': 'https://opmanual.immigration.govt.nz/#/showid/42677',
   'SRC-247':
     'https://www.ird.govt.nz/international-tax/individuals/tax-residency-status-for-individuals',
   'SRC-248':
@@ -539,8 +539,8 @@ export const sourceUrls: Record<string, string> = {
     'https://www.immigration.govt.nz/assets/inz/documents/forms-and-guides/Fees-Guide-INZ-1028.pdf',
   'SRC-250':
     'https://www.linz.govt.nz/sites/default/files/doc/guidance-investor-visa-holders-long-form-march2026-v3.pdf',
-  'SRC-251': 'https://www.immigration.govt.nz/opsmanual/88409.htm',
-  'SRC-252': 'https://www.immigration.govt.nz/opsmanual/91747.htm',
+  'SRC-251': 'https://opmanual.immigration.govt.nz/#/showid/88409',
+  'SRC-252': 'https://opmanual.immigration.govt.nz/#/showid/91965',
   'SRC-350':
     'https://ia37rg02wpsa01.blob.core.windows.net/fek/01/2007/20070100135.pdf',
   'SRC-351':
