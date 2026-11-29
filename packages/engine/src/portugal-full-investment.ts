@@ -415,7 +415,16 @@ export function investmentResidence(
           ['PD-392', 'PD-395'],
         ),
         ...(family
-          ? familyRenewal(ctx, 'D08-FAMILY', e.familyIntegration, ctx.at)
+          ? familyRenewal(
+              ctx,
+              'D08-FAMILY',
+              e,
+              ctx.at < p.familyRenewalIntegrationFrom.value
+                ? false
+                : e.filedBeforeFamilyRule === undefined
+                  ? undefined
+                  : !e.filedBeforeFamilyRule,
+            )
           : []),
         ...(legacy ? [legacy] : []),
       ],

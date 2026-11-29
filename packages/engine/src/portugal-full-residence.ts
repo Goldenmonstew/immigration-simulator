@@ -5,7 +5,7 @@ import type { PtFullContext, Verdict } from './portugal-full-common';
 import { basicPortugueseLevel } from './portugal-full-nationality';
 import type { PtPathway, PtTrip } from './portugal';
 import type {
-  PtFamilyIntegration,
+  PtFamilyRenewalEvidence,
   PtResidenceEvidence,
 } from './portugal-full-types';
 import type { IsoDate } from './types';
@@ -933,34 +933,47 @@ export function renewalCrime(ctx: PtFullContext, id: string) {
 }
 
 // Lei 61/2025 art. 101(1), (3)–(5): a family reunification renewal in a
-// procedure started from its entry into force needs AIMA's finding on the
-// integration measures and means without social support (PD-441).
+// procedure started from its entry into force (applies) must show the
+// integration measures, knowledge of Portuguese and constitutional values and
+// means without social support, unless AIMA accepts a cause not attributable
+// to the family (n.º 4). A humanitarian exemption (n.º 5) covers the measures
+// only. When the version is unknown (applies undefined) it stays pending
+// (PD-441).
 export function familyRenewal(
   ctx: PtFullContext,
   id: string,
-  integration: PtFamilyIntegration | undefined,
-  date: IsoDate,
+  e: PtFamilyRenewalEvidence | undefined,
+  applies: Verdict,
 ) {
-  if (date < p.familyRenewalIntegrationFrom.value) return [];
+  if (applies === false) return [];
+  const met =
+    e?.familyNotAttributable === true
+      ? true
+      : all(
+          e?.familyMeasures === undefined
+            ? undefined
+            : e.familyMeasures !== 'not-completed',
+          e?.familyKnowledgeAccepted,
+          e?.familyMeansWithoutSupport,
+        );
   return [
     ctx.check(
       id,
-      all(
-        integration === 'met'
-          ? true
-          : integration === 'not-met'
-            ? false
-            : undefined,
-        compare(ctx.req.residence?.means?.solidarityReliance, (v) => !v),
-      ),
-      '家庭团聚续期的融入条件与不靠社会救助',
-      'Family reunification renewal: integration conditions and no reliance on social support',
+      applies ? met : undefined,
+      '家庭团聚续期的融入条件与不计社会救助的生计',
+      'Family reunification renewal: integration conditions and means without social support',
       p.familyRenewalIntegrationFrom.sources,
       ['PD-441'],
       ctx.L(
-        '融入措施与语言、宪法价值认识的标准由 decreto regulamentar 规定，尚未找到已公布的条例；以 AIMA 的认定为准。',
-        'A decreto regulamentar sets the integration measures and the expected knowledge of Portuguese and constitutional values; none has been found published, so AIMA’s finding decides.',
-      ),
+        '融入措施与语言、宪法价值认识的标准由 decreto regulamentar 规定，尚未找到已公布的条例；以 AIMA 的认定为准。人道豁免（n.º 5）只免融入措施。',
+        'A decreto regulamentar sets the integration measures and the expected knowledge of Portuguese and constitutional values; none has been found published, so AIMA’s finding decides. A humanitarian exemption (n.º 5) covers the measures only.',
+      ) +
+        (applies === undefined
+          ? ctx.L(
+              ' 未答本次续期是否在 Lei 61/2025 施行前递交，适用版本待确认。',
+              ' Whether this renewal was filed before Lei 61/2025 came into force is not answered, so the applicable version is pending.',
+            )
+          : ''),
     ),
   ];
 }
@@ -1014,14 +1027,16 @@ export function ordinaryRenewal(ctx: PtFullContext) {
         ? e.purposeEvidence
         : undefined;
   const fees = e?.purpose === 'blue-card' ? p.aimaBlueFees : p.aimaOrdinaryFees;
-  // DL 85-B/2025: a card that ended in its range relies on the AIMA payment
-  // proof, read here as the receipt (PD-442).
+  // DL 85-B/2025 art. 2: a card that ended in its range is accepted until
+  // acceptedUntil (inclusive), then with AIMA's payment proof for proofDays.
+  // A proof for any other card has no stated validity (PD-442).
   const expired = p.expiredPermitRenewal.value;
-  const paymentProof =
+  const inRange =
     at >= expired.from &&
     !!card?.to &&
     card.to >= expired.expiredFrom &&
     card.to <= expired.expiredUntil;
+  const proof = e?.paymentProofIssuedOn;
   const notes = [
     ...(e?.receiptIssuedOn
       ? [
@@ -1030,24 +1045,38 @@ export function ordinaryRenewal(ctx: PtFullContext) {
             e.receiptIssuedOn <= at &&
               at <=
                 (e.receiptExtendedThrough ??
-                  addDays(
-                    e.receiptIssuedOn,
-                    paymentProof
-                      ? expired.proofDays
-                      : p.renewalReceiptDays.value,
-                  )),
+                  addDays(e.receiptIssuedOn, p.renewalReceiptDays.value)),
             '续期回执的效力期限',
             'Validity period of the renewal receipt',
-            paymentProof
-              ? p.expiredPermitRenewal.sources
-              : p.renewalReceiptDays.sources,
-            paymentProof ? ['PD-145', 'PD-442'] : ['PD-145'],
-            paymentProof
+            p.renewalReceiptDays.sources,
+            ['PD-145'],
+          ),
+        ]
+      : []),
+    ...(inRange || proof
+      ? [
+          check(
+            'E01-PAYMENT-PROOF',
+            !inRange
+              ? undefined
+              : at <= expired.acceptedUntil
+                ? true
+                : proof
+                  ? proof <= at && at <= addDays(proof, expired.proofDays)
+                  : undefined,
+            '过期卡的过渡效力与 AIMA 续期缴费凭证',
+            'Transitional acceptance of an expired card and AIMA’s renewal payment proof',
+            p.expiredPermitRenewal.sources,
+            inRange ? [] : ['PD-442'],
+            inRange
               ? L(
-                  `卡在 ${expired.expiredFrom} 至 ${expired.expiredUntil} 之间到期：${expired.acceptedUntil} 后凭 AIMA 续期缴费凭证，自签发起 ${expired.proofDays} 天有效；该凭证按问卷的回执签发日计（PD-442）。`,
-                  `The card ended between ${expired.expiredFrom} and ${expired.expiredUntil}: after ${expired.acceptedUntil} it is accepted with AIMA’s renewal payment proof, valid ${expired.proofDays} days from issue; the receipt date entered is read as the proof’s issue date (PD-442).`,
+                  `卡在 ${expired.expiredFrom} 至 ${expired.expiredUntil} 之间到期：接受至 ${expired.acceptedUntil}（含），此后凭 AIMA 续期缴费凭证，自签发起 ${expired.proofDays} 天有效。`,
+                  `The card ended between ${expired.expiredFrom} and ${expired.expiredUntil}: it is accepted until ${expired.acceptedUntil} (inclusive), then with AIMA’s renewal payment proof, valid ${expired.proofDays} days from issue.`,
                 )
-              : undefined,
+              : L(
+                  'DL 85-B/2025 的缴费凭证期限写在所列期间到期的卡之下；其他卡的缴费凭证效力待确认。',
+                  'DL 85-B/2025 sets the payment proof’s validity for cards that ended in the listed period; for other cards it is pending.',
+                ),
           ),
         ]
       : []),
@@ -1141,7 +1170,12 @@ export function ordinaryRenewal(ctx: PtFullContext) {
         ['PD-395'],
       ),
       ...(e?.purpose === 'family-reunification'
-        ? familyRenewal(ctx, 'E06-FAMILY', e.familyIntegration, date)
+        ? familyRenewal(
+            ctx,
+            'E06-FAMILY',
+            e,
+            date >= p.familyRenewalIntegrationFrom.value,
+          )
         : []),
       ...(e?.purpose === 'study'
         ? [
