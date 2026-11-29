@@ -353,7 +353,7 @@ GV-10 不受公证人证明影响，GV-03 不受完成日影响。测试把 4 ×
 2. **递件日晚于模拟日。** 修法后的逐行判断和修法前的历史分支，都要求完成日同时不晚于模拟日和递件日。审核的复现（2024-05-15 同日完成并递件，模拟日调回 2024-05-14）现为 `NOT_MET`。问卷在 Β.5 那一步加了校验：递件日晚于模拟日时提示 `gr.error.filingAfterSimulation`，与已有的"出生日期不能晚于模拟日期"同一写法。
 3. **"已到期"不等于"已失去续期机会"。**
    - 答项改名为 `renewalRightLost`，题面为"已失效且已过逾期续期期限，失去续期资格"。说明里引用参数 `lateRenewalMonths`（到期后 3 个月），并写明仍可逾期续期的应答"否"。
-   - 投资者卡的到期日已知时（`currentCardExpiresOn` 或许可记录里的投资者卡），引擎以现有的 `ordinaryRenewalWindow` 为准，按递件日计算：
+   - 投资者卡的到期日已知时，引擎以现有的 `ordinaryRenewalWindow` 为准，按递件日计算（review143-4 起只用许可记录里的投资者卡，见下文）：
      - 仍在续期或逾期续期窗口内：判"未失去续期资格"，GV-03 为 `NOT_MET`，说明指向续期；
      - 窗口已过且没有不可抗力：判"已失去"；
      - 不可抗力待定：`UNKNOWN`。
@@ -413,6 +413,92 @@ GV-10 不受公证人证明影响，GV-03 不受完成日影响。测试把 4 ×
 
 - 完整门禁 `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test && pnpm build`：退出码 0（日志 `<scratchpad>/gate-143-review3.log`；各包 3、67、6267（1 项跳过）、1616、1384 项全部通过）。
 - e2e `E2E_PORT=4513 npx playwright test tests/greece.spec.ts tests/greece-game.spec.ts --project=desktop --reporter=line`：7 项通过，退出码 0（日志 `<scratchpad>/e2e-143-review3.log`）；跑前端口空闲，跑完删除 `apps/e2e/test-results`，端口已释放。
+
+### 仍未做
+
+- 附件第 8–9 行的房产数，`transition` 仍未核对（见第 3 节）。
+- 本轮没有新下载快照。
+
+## 审核修正（review143-4）
+
+第四轮 Codex 审核：2 个问题、1 条风险、1 条建议；第三轮的三个复现已确认修正。开始前协调员已把最新 main 合入本分支，HEAD 为 `d3a28a6f`。PROGRESS 行 1695–1697。
+
+| PROGRESS | Commit | 内容 |
+|---|---|---|
+| 1695 | `Fix: 希腊旧门槛首次申请拒收晚于模拟日的递件，续期窗口只看投资者卡记录（任务 143 review143-4）` | 引擎和测试，包括下面的 54 格表 |
+| 1696 | `Fix: 希腊政策页 GV-03 补登 PD-446（任务 143 review143-4）` | 政策页及其测试 |
+| 1697 | `Docs: 任务 143 报告补审核修正（review143-4）` | 本节 |
+
+### 问题
+
+1. **递件日晚于模拟日。** 按问卷校验的口径，晚于模拟日的递件在模拟日还没有发生，属于日期矛盾。修法后的逐行判断和修法前分支都加上"递件日不晚于模拟日"一项；不满足时 GV-10 为 `NOT_MET`，说明写明日期矛盾。GV-04 因此不再有可适用的旧门槛档位，按现行规定判断，不享有豁免。
+   - 审核的复现（2017 年完成、2024-05-15 境外递件、模拟日 2024-05-14）：GV-10 为 `NOT_MET`，GV-04 也不是 `MET`。
+   - 完成、递件和模拟日在同一天仍为 `MET`。
+   - 上一轮把"递件 2024-05-15 晚于模拟日 2024-05-14、2017 年完成"断言为 `MET` 的用例，已改为 `NOT_MET`。
+2. **其他居留卡的到期日被当成投资者卡。** 续期窗口只用许可记录里类别为投资者许可的那一条（`recordedCardExpiry(…, 'investor')`）。通用的 `currentCardExpiresOn` 不能确认属于投资者卡，不再用于这项判断；没有投资者卡记录时按答项处理。
+   - (a) 从未持有投资者卡、普通卡 2026-01-01 到期、答"否"：`NOT_MET`。
+   - (b) 投资者卡 2025-01-01 到期，已过窗口，现持普通卡到 2027-06-01、答"是"：`MET`，说明里不再要求续期。
+   - 上一轮用 `currentCardExpiresOn` 表示投资者卡的测试，已改用许可记录。
+
+### 风险
+
+- 选卡和判断续期窗口用同一个日期，即递件日（没有递件日时用模拟日）。审核的探针（旧卡 2022-07-01 到期、2026-05-01 重新递件、后续卡 2026-06-01 生效、模拟日 2026-11）选中的是旧卡，窗口已过，结果为 `MET`。
+
+### 建议
+
+- 政策页 GV-03 的待定细节补上 PD-446，与结果页和 `docs/pending-details.md` 一致。
+
+### GV-03 输入组合（表驱动测试 `Β.5 earlier-threshold first filing (review143-4)`，54 格）
+
+夹具：原其他地区，€250,000，单处，2017 年完成，模拟日 2026-11-23。三种投资者卡记录：
+- 无：许可记录里没有投资者卡。
+- 有且在窗口内：投资者卡 2026-04-15 到期，逾期续期截至 2026-07-15，两个递件日都在窗口内。
+- 有且已过窗口：投资者卡 2025-01-01 到期。
+
+公证人证明一栏的三种取值：
+- 有：`notarialEvidence: true`。
+- 无法取得且替代文件齐：`notarialEvidence: false`，`notaryUnavailableSubstituteReady: true`。
+- 没有：`notarialEvidence: false`，`notaryUnavailableSubstituteReady: false`。
+
+判断口径：
+- 是否失去续期资格：有投资者卡记录时看记录（窗口内为"否"、已过为"是"），没有记录时看答项。
+- 替代文件只在失去续期资格时适用；通函签发前靠替代文件的为 `UNKNOWN` 并挂 PD-446。
+
+| 投资者卡记录 | 失去续期资格答项 | 公证人证明 | 通函签发前递件 | 通函签发后递件 |
+|---|---|---|---|---|
+| 无 | 是 | 有 | MET | MET |
+| 无 | 是 | 无法取得且替代文件齐 | UNKNOWN（PD-446） | MET |
+| 无 | 是 | 没有 | NOT_MET | NOT_MET |
+| 无 | 否 | 有 | MET | MET |
+| 无 | 否 | 无法取得且替代文件齐 | NOT_MET | NOT_MET |
+| 无 | 否 | 没有 | NOT_MET | NOT_MET |
+| 无 | 未答 | 有 | MET | MET |
+| 无 | 未答 | 无法取得且替代文件齐 | UNKNOWN | UNKNOWN |
+| 无 | 未答 | 没有 | NOT_MET | NOT_MET |
+| 有且在窗口内 | 是 | 有 | MET | MET |
+| 有且在窗口内 | 是 | 无法取得且替代文件齐 | NOT_MET | NOT_MET |
+| 有且在窗口内 | 是 | 没有 | NOT_MET | NOT_MET |
+| 有且在窗口内 | 否 | 有 | MET | MET |
+| 有且在窗口内 | 否 | 无法取得且替代文件齐 | NOT_MET | NOT_MET |
+| 有且在窗口内 | 否 | 没有 | NOT_MET | NOT_MET |
+| 有且在窗口内 | 未答 | 有 | MET | MET |
+| 有且在窗口内 | 未答 | 无法取得且替代文件齐 | NOT_MET | NOT_MET |
+| 有且在窗口内 | 未答 | 没有 | NOT_MET | NOT_MET |
+| 有且已过窗口 | 是 | 有 | MET | MET |
+| 有且已过窗口 | 是 | 无法取得且替代文件齐 | UNKNOWN（PD-446） | MET |
+| 有且已过窗口 | 是 | 没有 | NOT_MET | NOT_MET |
+| 有且已过窗口 | 否 | 有 | MET | MET |
+| 有且已过窗口 | 否 | 无法取得且替代文件齐 | UNKNOWN（PD-446） | MET |
+| 有且已过窗口 | 否 | 没有 | NOT_MET | NOT_MET |
+| 有且已过窗口 | 未答 | 有 | MET | MET |
+| 有且已过窗口 | 未答 | 无法取得且替代文件齐 | UNKNOWN（PD-446） | MET |
+| 有且已过窗口 | 未答 | 没有 | NOT_MET | NOT_MET |
+
+### 验证
+
+- 完整门禁 `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test && pnpm build`：退出码 0（日志 `<scratchpad>/gate-143-review4.log`；各包 3、67、6426（1 项跳过）、1617、1414 项全部通过）。
+- e2e `E2E_PORT=4513 npx playwright test tests/greece.spec.ts tests/greece-game.spec.ts --project=desktop --reporter=line`：7 项通过，退出码 0（日志 `<scratchpad>/e2e-143-review4.log`）；跑前端口空闲，跑完删除 `apps/e2e/test-results`，端口已释放。
+- 先写测试：本节 3 项复现与上一轮 1 条改正的断言在改代码前失败（4 项），54 格表在改前已与口径一致（无投资者卡记录时只用答项）。
 
 ### 仍未做
 
