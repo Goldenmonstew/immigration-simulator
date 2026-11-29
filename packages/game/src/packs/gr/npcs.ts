@@ -750,8 +750,8 @@ export const grNpcs: GrNpc[] = [
         { when: [{ stat: 'greek', min: 45 }] },
       ],
       [
-        '中国现在也过年吧？我们在这边包饺子，也算一起过。',
-        'It’s New Year in China now, isn’t it? Dumplings here count as celebrating together.',
+        '中国快过年了吧？到时候我们在这边包饺子，也算一起过。',
+        'New Year in China is coming up, isn’t it? We’ll make dumplings here and count it as celebrating together.',
         { season: 1 },
       ],
       [
