@@ -21,6 +21,7 @@ import {
 } from '../../../lib/germany-module';
 import { encodeDraft } from '../../../lib/share';
 import { countryPath } from '../../../lib/site-countries';
+import { lapsedBy } from '../../game-shell/session';
 import { createGameShell } from '../../game-shell/shell';
 import type { GameCountry } from '../../game-shell/types';
 import styles from '../../uk/game/game.module.css';
@@ -132,6 +133,7 @@ export const deCountry: GameCountry<DeKinds> = {
     renewed: false,
     pending: deGame.extensionPending(state),
     validTo: deGame.currentPermit(state).to,
+    expired: lapsedBy(state, deGame.currentPermit(state).to),
   }),
   placeNote: (state, place) =>
     place === 'visa' && deGame.extensionPending(state)

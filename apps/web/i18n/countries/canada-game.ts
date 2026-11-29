@@ -11,6 +11,11 @@ export const caGameZh = {
   'ca.game.prepare-turnip-mash': '煮软压成泥，拌进黄油',
   'ca.game.prColumn': '永久居民',
   'ca.game.citColumn': '入籍',
+  'ca.game.citReady': '可递交入籍申请',
+  'ca.game.citFiled': '已递交，等待后续步骤',
+  'ca.game.citizen': '已宣誓入籍',
+  'ca.game.feesOnFiling':
+    '除入籍费用外都已满足：费用在递交申请时一并缴纳，评估里这一项在递交前显示待确认。',
   'ca.game.entry': '玩一局 · 枫港生活',
   'ca.game.entryDesc':
     '在哈利法克斯港边的像素小镇上班、钓鲭鱼、溜冰、赶百家宴，看看日常选择怎样影响永久居民和入籍的时间线。',
@@ -19,6 +24,7 @@ export const caGameZh = {
     '在哈利法克斯港边的枫港安顿下来。上班、学英语、赶节日，把四季过成自己的故事。',
   'ca.game.chooseCharacter': '谁将搬进枫港？',
   'ca.game.visa': '身份证件剩余 {count} 个月',
+  'ca.game.visaExpired': '身份证件已过期',
   'ca.game.visaUrgent': '身份证件即将到期',
   'ca.game.visaReminderTitle': '新一季，看看证件日期',
   'ca.game.visaReminder':
@@ -58,6 +64,11 @@ export const caGameEn: Record<keyof typeof caGameZh, string> = {
   'ca.game.prepare-turnip-mash': 'Boil soft, mash and fold in butter',
   'ca.game.prColumn': 'Permanent residence',
   'ca.game.citColumn': 'Citizenship',
+  'ca.game.citReady': 'Ready to apply',
+  'ca.game.citFiled': 'Applied: next steps to come',
+  'ca.game.citizen': 'Citizen after the oath',
+  'ca.game.feesOnFiling':
+    'Everything is met but the fees, which are paid with the application; until then the assessment shows them as to be confirmed.',
   'ca.game.entry': 'Play a round · Life in Maple Harbour',
   'ca.game.entryDesc':
     'Work, fish for mackerel, skate and join the potluck in a pixel-art corner of Halifax harbour, and see how everyday choices shape your PR and citizenship timeline.',
@@ -66,6 +77,7 @@ export const caGameEn: Record<keyof typeof caGameZh, string> = {
     'Settle into Maple Harbour on Halifax harbour. Work, learn English, join the festivals and make the seasons your own.',
   'ca.game.chooseCharacter': 'Who is moving to Maple Harbour?',
   'ca.game.visa': 'Status document: {count} month{count:s} left',
+  'ca.game.visaExpired': 'Status document expired',
   'ca.game.visaUrgent': 'Status document ending soon',
   'ca.game.visaReminderTitle': 'A new quarter: check your status document',
   'ca.game.visaReminder':

@@ -98,7 +98,10 @@ export const ptEvents: PtEvent[] = [
   {
     id: 'pt-tax-season',
     channel: 'letter',
-    season: 2,
+    // The return opens in spring and runs to the end of June. Spring's
+    // workday and weekend are in March, before it opens (its third day is
+    // 25 April); summer's three days are all in June, inside it.
+    season: 3,
     title: t('年度报税季', 'Tax return season'),
     text: t(
       '税务局的邮件提醒：今年的个人所得税申报开始了，系统已经帮你预填好。',
@@ -348,6 +351,8 @@ export const ptEvents: PtEvent[] = [
     channel: 'npc:fatima',
     speaker: 'fatima',
     season: 1,
+    // Before Christmas Eve: the winter workday in December, not Dia de Reis.
+    when: [{ dayKind: 'workday' }],
     title: t('平安夜的邀请', 'A Christmas Eve invitation'),
     text: t(
       '法蒂玛奶奶拦住你：「平安夜来我家吃鳕鱼吧，一个人过节可不行。」',

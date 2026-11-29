@@ -119,6 +119,8 @@ export interface GameContentPack<
   fishingPlace?: PlaceId;
   /** Where the diary says lines were cast. Defaults to the pond. */
   fishingSpot?: Text;
+  /** Where the ending's narrative says crops were harvested. Defaults to the garden plot. */
+  harvestSpot?: Text;
   /** Registered location for the `rent-plot` activity and growing crops. Defaults to `allotment`. */
   allotmentPlace?: PlaceId;
   places: readonly Place[];

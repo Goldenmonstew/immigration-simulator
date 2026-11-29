@@ -138,8 +138,8 @@ export const usEvents: UsEvent[] = [
     season: 2,
     title: t('河水变绿了', 'The river turns green'),
     text: t(
-      '今天是圣帕特里克节前的周末，市中心的河被染成了亮绿色。丹尼发来一张自拍，从帽子到袜子全是绿的。',
-      'It is the weekend before St. Patrick’s Day, and the river downtown has been dyed bright green. Danny sends a selfie, green from hat to socks.',
+      '丹尼发来一张自拍：为了圣帕特里克节，市中心的河被染成了亮绿色，他从帽子到袜子全是绿的。',
+      'Danny sends a selfie: for St. Patrick’s Day the river downtown has been dyed bright green, and he is green from hat to socks.',
     ),
     weight: 3,
     once: true,

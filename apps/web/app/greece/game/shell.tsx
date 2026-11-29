@@ -19,6 +19,7 @@ import {
 import { greeceModule } from '../../../lib/greece-module';
 import { encodeDraft } from '../../../lib/share';
 import { countryPath } from '../../../lib/site-countries';
+import { lapsedBy, offeredOnArrival } from '../../game-shell/session';
 import { createGameShell } from '../../game-shell/shell';
 import type { GameCountry } from '../../game-shell/types';
 import styles from '../../uk/game/game.module.css';
@@ -160,6 +161,7 @@ export const grCountry: GameCountry<GrKinds> = {
     months: grGame.visaMonthsLeft(state),
     renewed: state.flags.includes('quarter-visa-renewed'),
     validTo: state.timeline.currentCardExpiresOn,
+    expired: lapsedBy(state, state.timeline.currentCardExpiresOn),
   }),
   absences: (state) =>
     state.timeline.trips.map((trip) => ({
@@ -211,7 +213,21 @@ export const grCountry: GameCountry<GrKinds> = {
       </>
     );
   },
+  // The column reads "long-term residence" for both characters; the dialog
+  // names the route actually assessed (Μ.1, or Ο.3 / Μ.3 for the spouse).
+  progressTitle: (state, id) =>
+    id === 'pr'
+      ? grGame.isBlueCard(state)
+        ? 'gr.pathway.GR-LONG-TERM'
+        : 'gr.pathway.GR-GREEK-FAMILY-PR'
+      : undefined,
   visaNotice: renewalNotice,
+  // A button only when the office, reached now, offers the renewal or the
+  // permanent card the reminder names (review133-2).
+  visaPlace: (state) =>
+    offeredOnArrival(grGame, state, 'visa', ['extend', 'settle'])
+      ? 'visa'
+      : null,
   placeNote(state, place) {
     if (place !== 'visa') return undefined;
     const expiry = state.timeline.currentCardExpiresOn;

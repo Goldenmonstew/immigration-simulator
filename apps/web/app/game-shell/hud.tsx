@@ -77,7 +77,8 @@ export function createHud<K extends GameKinds>(c: GameCountry<K>) {
       (item) => item.id === state.characterId,
     )!.name;
     const { months, renewed, pending, expired } = c.visaStatus(state);
-    const urgent = months <= 6 && !renewed && !pending;
+    // A lapsed document stands out as much as one running out.
+    const urgent = (months <= 6 || !!expired) && !renewed && !pending;
     const visa = (compact = false) => (
       <span
         className={
@@ -90,7 +91,11 @@ export function createHud<K extends GameKinds>(c: GameCountry<K>) {
               ? t('game.visaExpired')
               : withCount(t('game.visa'), 'count', months)
         }
-        title={urgent ? t('game.visaUrgent') : undefined}
+        title={
+          urgent
+            ? t(expired ? 'game.visaExpired' : 'game.visaUrgent')
+            : undefined
+        }
       >
         {compact && <GameIcon name="visa" />}
         {pending

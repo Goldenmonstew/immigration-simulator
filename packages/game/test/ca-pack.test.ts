@@ -261,6 +261,29 @@ test('citizenship: sign when the days are in, pass the test, then take the oath'
   expect(ca.readyToFile(state)).toBe(true);
   const office = visit(state, 'visa', 600);
   expect(ids(office, 'visa')).toEqual(['apply-citizenship']);
+  // The assessment the bar and its details both show lacks only the fees,
+  // paid when applying: ready to apply, not citizenship (review133-3).
+  const fees = ca.pathwayOf(ca.shownAssessment(state), 'CA-CITIZENSHIP')!;
+  expect(fees.status).toBe('UNKNOWN');
+  expect(
+    fees.checks
+      .filter((check) => !check.advisory && check.status !== 'MET')
+      .map(({ id }) => id),
+  ).toEqual(['CA-R17']);
+  expect(ca.progress(state).cit).toEqual({ outcome: 'READY', percent: 100 });
+  // A quarter earlier the days were not in yet: the bar shows the assessment.
+  const early = jump(opening, '2027-06-01', '2027-06-15');
+  expect(
+    ca
+      .pathwayOf(ca.shownAssessment(early), 'CA-CITIZENSHIP')!
+      .checks.some(
+        (check) =>
+          !check.advisory && check.status !== 'MET' && check.id !== 'CA-R17',
+      ),
+  ).toBe(true);
+  expect(ca.progress(early).cit.outcome).toBe(
+    ca.pathwayOf(ca.shownAssessment(early), 'CA-CITIZENSHIP')!.status,
+  );
   const signed = settle(ca.doActivity(office, 'apply-citizenship'));
   const fee = values.citAdultProcessingFee.value + values.citRightFee.value;
   expect(signed.stats.money).toBe(office.stats.money - fee);
@@ -276,7 +299,8 @@ test('citizenship: sign when the days are in, pass the test, then take the oath'
   expect(unmet(invited, 'CA-CITIZENSHIP')).toEqual([]);
   const waiting = ca.pathwayOf(invited.result, 'CA-CITIZENSHIP');
   expect(waiting?.status).toBe('MET');
-  expect(ca.progress(invited).cit).toEqual({ outcome: 'MET', percent: 100 });
+  // The bar says the application is in, with steps to come, not citizenship.
+  expect(ca.progress(invited).cit).toEqual({ outcome: 'FILED', percent: 100 });
   expect(
     waiting?.checks.find(({ id }) => id === 'CA-R11')?.explanation,
   ).toContain('test invitation after it receives the application');
@@ -301,6 +325,8 @@ test('citizenship: sign when the days are in, pass the test, then take the oath'
   expect(ids(ceremony, 'visa')).toEqual(['oath']);
   const ended = ca.doActivity(ceremony, 'oath');
   expect(ended.ending).toBe('settled');
+  expect(ca.progress(ceremony).cit.outcome).toBe('FILED');
+  expect(ca.progress(ended).cit).toEqual({ outcome: 'CITIZEN', percent: 100 });
   // After the oath on 2028-03-14 she is a citizen, no longer a permanent
   // resident: the last assessment reviews the citizenship application as it
   // stood the day before, with no oath in the answers.
@@ -934,4 +960,47 @@ test('a lapsed work permit ends the story, and the assessment shows the lapse', 
     expect.arrayContaining(['CA-R25', 'CA-R59']),
   );
   expect(ca.pathwayOf(state.result, 'CA-AIP')?.status).not.toBe('MET');
+});
+
+test('three failed citizenship tests show the final result, not "applied", from that day (review133-1, review133-2)', () => {
+  const opening = settle(ca.newGame('citizen', 5, 'en'));
+  const state = jump(opening, '2027-09-01', '2027-09-14');
+  let played = nextQuarter(
+    settle(ca.doActivity(visit(state, 'visa', 600), 'apply-citizenship')),
+  );
+  expect(ca.progress(played).cit.outcome).toBe('FILED');
+  for (let i = 0; i < values.citTestFormat.value.attempts; i++) {
+    played.stats.civics = 40;
+    const failed = settle(
+      ca.doActivity(visit(played, 'visa', 600), 'cit-test'),
+    );
+    // With chances left, the application is still in and waiting. The last
+    // failure shows on its own day, once its card is closed (review133-2).
+    if (i < values.citTestFormat.value.attempts - 1)
+      expect(ca.progress(failed).cit.outcome).toBe('FILED');
+    else {
+      expect(failed.pendingEvent).toBeUndefined();
+      expect(ca.progress(failed).cit).toEqual({
+        outcome: 'NOT_MET',
+        percent: 0,
+      });
+      // The office speaks of this game's result, not the real process's
+      // next steps (review133-3).
+      const step = ca.nextStep(failed)!;
+      expect(step.en).not.toContain('which is final');
+      expect(step.en).toContain('final result in this game');
+      expect(step.zhCN).toContain('本局的最终结果');
+    }
+    played = nextQuarter(failed);
+    if (i < values.citTestFormat.value.attempts - 1)
+      expect(ca.progress(played).cit.outcome).toBe('FILED');
+  }
+  expect(played.timeline.filed?.tests?.map(({ passed }) => passed)).toEqual(
+    Array(values.citTestFormat.value.attempts).fill(false),
+  );
+  const pathway = ca.pathwayOf(played.result, 'CA-CITIZENSHIP')!;
+  expect(pathway.status).toBe('NOT_MET');
+  const cit = ca.progress(played).cit;
+  expect(cit.outcome).toBe('NOT_MET');
+  expect(cit.percent).toBeLessThan(100);
 });

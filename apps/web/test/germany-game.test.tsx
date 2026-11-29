@@ -190,6 +190,7 @@ test('the ending link opens after a Blue Card extension is filed and naturalisat
     renewed: false,
     pending: true,
     validTo: '2029-01-14',
+    expired: false,
   });
   for (const date of ['2028-12-01', '2029-03-01']) {
     const later = structuredClone(next);
