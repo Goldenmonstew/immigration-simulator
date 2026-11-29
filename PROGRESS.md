@@ -1405,3 +1405,4 @@
 | 1585 | 任务 129 审核修正（review129-2）：打开自己的英国分享时只比可见答案（不比步号、完成标记，主申请人编辑步不进分享），本机隐藏收入不被覆盖；已完成英国草稿没有主申请人资料时不再拒收，比较页跨主副申请人身份的日期恢复两列结果与分享；已完成英国草稿的模拟日必须是合法日期 | `apps/web/lib/{page-result,questionnaire,uk-draft}.ts`、`apps/web/test/review129-2.test.ts` |
 | 1586 | 任务 129 报告补 review129-2 修正一节 | `docs/tasks/reports/129-readback-validation.md` |
 | 1587 | 任务 129 审核修正（review129-3）：打开分享导入、将改写本机草稿前，把原草稿（含隐藏答案）存进"本机保存的情景"的固定备份位 `before-share`（每次覆盖），提示里说明可载入；新西兰补同居月数字符串回归 | `apps/web/lib/{page-result,storage}.ts`、`apps/web/components/result-page.tsx`、`apps/web/i18n/{zh-CN,en}.ts`、`apps/web/test/review129-3.test.ts`、`apps/web/test/new-zealand.test.tsx` |
+| 1588 | 任务 129 报告补 review129-3 修正一节 | `docs/tasks/reports/129-readback-validation.md` |
