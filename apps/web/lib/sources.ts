@@ -732,4 +732,5 @@ export const sourceUrls: Record<string, string> = {
   'SRC-571': 'https://www.ontario.ca/laws/regulation/170422',
   'SRC-590':
     'https://data.oireachtas.ie/akn/ie/debateRecord/dail/2026-10-01/writtens/mul@/dbsect_322.xml',
+  'SRC-650': 'https://fam.state.gov/FAM/09FAM/09FAM030213.html',
 };

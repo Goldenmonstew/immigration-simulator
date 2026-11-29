@@ -1632,3 +1632,4 @@
 | 1924 | 任务 156 审核修正（review156-2 风险）：摘要跳转单测改为渲染真实的英国对比页（展开 `WhatIfView`→`WhatIfLab`→`MobileSummary`），点击摘要按钮后断言焦点落在页面里真实的栏标题上（按 ID 取自渲染树，带 `tabIndex={-1}`，HTML 里同为 `tabindex="-1"`）；已用两种变异确认会失败：去掉标题的 `tabIndex`、按钮指向错误的 ID | `apps/web/test/whatif-summary.test.tsx` |
 | 1925 | 任务 156 报告补"代码审核修正（review156-2）"一节（徽章短写改前改后、十二国短写与完整标签对照表、真实结构单测与变异核对、验收结果） | `docs/tasks/reports/156-design-review-fixes.md` |
 | 1926 | 任务 156（Fable）：英国首页的视觉基线换成 CI 基线工作流在本分支上生成的新图（标题带国名；其余四张基线逐字节未变）。 | apps/e2e/tests/__screenshots__/site.spec.ts/home.png |
+| 2120 | 任务 155：登记美国 INA § 212(e) 两年本国居住要求的国务院法规与 FAM（SRC-650：22 CFR 40.202、41.63，9 FAM 302.13），并列出已在其他 SRC 存档的 8 CFR 212.7(c)、245.1(c)(2)、209.2(b) 与 7 USCIS-PM L.2 定位 | `docs/SOURCES.md`、`apps/web/lib/sources.ts` |
