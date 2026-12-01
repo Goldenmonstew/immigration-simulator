@@ -1720,3 +1720,4 @@
 | 1956 | 任务 154 审核修正（review154-3）：读取把超限及无效情景标为占位，保存、删除及分享前新建或覆盖备份时保留其余情景的 JSON 原文；回归覆盖 1001 条英国出境记录及 10,000 层嵌套 | `apps/web/lib/storage.ts`、`apps/web/test/share.test.ts` |
 | 1957 | 任务 154 审核建议（review154-3）：补 GitHub Pages 的 deploy job 与 Cloudflare 的 release job 的依赖和启动条件断言 | `scripts/release-gate.test.mjs` |
 | 1958 | 任务 154 报告补审核修正（review154-3）一节，修正稀疏检出验收描述并登记实际发布待核对项 | `docs/tasks/reports/154-low-audit-items.md` |
+| 2300 | 爱尔兰网页测试的慢用例超时由 30 秒放宽到 120 秒：CI 机器上"政策页列出全部待定细节"用例实际约 32 秒，main 的 check 因此失败、发布被跳过 | `apps/web/test/ireland.test.tsx` |
