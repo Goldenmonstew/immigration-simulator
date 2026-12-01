@@ -34,11 +34,13 @@ type LtrBasis =
   | 'uncertain';
 
 interface LtrRegistration extends IrelandResidencePeriod {
-  /** Evidence applies to the registration dates recorded when answering. */
+  /** Evidence applies to the original registration and assessed extension days. */
   covidExtensionEvidence?: {
     from: IsoDate;
     to: IsoDate;
     covered: boolean;
+    /** Last assessed extension day. Older answers did not record this. */
+    through?: IsoDate;
   };
 }
 
@@ -86,13 +88,6 @@ export interface IrelandLtr {
   familyOrRenewalFeeConfirmed?: boolean;
 }
 
-export function ltrCovidCoverage(period: Partial<LtrRegistration>) {
-  const evidence = period.covidExtensionEvidence;
-  if (evidence && evidence.from === period.from && evidence.to === period.to)
-    return evidence.covered;
-  return undefined;
-}
-
 export function ltrDependentResidenceStart(period: Partial<LtrDependantRegistration>) {
   const evidence = period.dependentResidenceEvidence;
   if (evidence && evidence.from === period.from && evidence.to === (period.to || undefined))
@@ -106,6 +101,25 @@ interface LtrEvidenceScope {
   pending?: RegistrationWindow;
   dependentResidence?: boolean;
   readsAutomatic?: boolean;
+}
+
+export function ltrCovidCoverage(
+  period: Partial<LtrRegistration>,
+  scope: LtrEvidenceScope | undefined,
+) {
+  if (!scope?.readsAutomatic || !scope.automatic) return undefined;
+  const evidence = period.covidExtensionEvidence;
+  if (
+    !evidence?.through ||
+    evidence.from !== period.from ||
+    evidence.to !== period.to ||
+    evidence.through < scope.automatic.from
+  )
+    return undefined;
+  const through = evidence.through < scope.automatic.to
+    ? evidence.through
+    : scope.automatic.to;
+  return { from: evidence.from, to: evidence.to, covered: evidence.covered, through };
 }
 
 function principalPeriodFacts(data: IrelandLtr, period: LtrPrincipalRegistration) {
@@ -270,10 +284,14 @@ function addExtension(
   possible: IrelandResidencePeriod[],
 ) {
   if (!scope?.automatic) return false;
-  const coverage = scope.readsAutomatic ? ltrCovidCoverage(period) : undefined;
-  if (coverage === false) return false;
-  if (coverage === true && qualified) certain.push(scope.automatic);
-  possible.push(scope.automatic);
+  const { from, to } = scope.automatic;
+  const coverage = ltrCovidCoverage(period, scope);
+  if (coverage?.covered && qualified) certain.push({ from, to: coverage.through });
+  const possibleFrom = coverage?.covered === false
+    ? addDays(coverage.through, 1)
+    : from;
+  if (possibleFrom > to) return false;
+  possible.push({ from: possibleFrom, to });
   return true;
 }
 
@@ -301,8 +319,8 @@ function covidDetail(a: IrelandAssessment, considered: boolean) {
 function pendingRenewalDetail(a: IrelandAssessment, relevant: boolean) {
   return relevant
     ? a.L(
-        ' 门槛可能取决于最后一次自动延期结束后凭及时续签回执等候处理的期间，该期间能否计入 LTR 待确认（PD-555）。',
-        ' The threshold may depend on time spent awaiting a timely IRP renewal after the final automatic extension. Whether that time counts for LTR is unknown (PD-555).',
+        ' 门槛可能取决于最后一次自动延期结束后的登记空档。现有资料无法区分凭及时递交的 IRP 续签回执留境等候处理，或离境后持新许可返回。等候期间能否计入 LTR 也待确认（PD-555）。',
+        ' The threshold may depend on a registration gap after the final automatic extension. The answers cannot distinguish staying in Ireland while awaiting a timely IRP renewal with a receipt from leaving and returning with a new permission. Whether time spent awaiting renewal counts for LTR is also unknown (PD-555).',
       )
     : '';
 }

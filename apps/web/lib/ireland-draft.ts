@@ -206,9 +206,9 @@ function prune(
     const field = fields[name];
     if (!field || !shownField(field, draft, record, ltrScopes)) continue;
     if (field.ltrEvidence?.answer === 'automatic') {
-      const covered = ltrCovidCoverage(record);
-      if (covered !== undefined)
-        next[name] = { from: record.from, to: record.to, covered };
+      const scope = ltrScopes?.[field.ltrEvidence.timeline].get(record);
+      const coverage = ltrCovidCoverage(record, scope);
+      if (coverage) next[name] = coverage;
     } else if (field.ltrEvidence?.answer === 'dependentResidence') {
       const starts = ltrDependentResidenceStart(record);
       if (starts !== undefined)
@@ -385,7 +385,11 @@ function checkFields(
             typeof value.to !== 'string' ||
             !validDate(value.from) ||
             !validDate(value.to) ||
-            value.to < value.from
+            value.to < value.from ||
+            (value.through !== undefined &&
+              (typeof value.through !== 'string' ||
+                !validDate(value.through) ||
+                value.through <= value.to))
           )
             errors[id] = 'ie.error.date';
         } else if (typeof value !== 'boolean') errors[id] = 'ie.error.required';

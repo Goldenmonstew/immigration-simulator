@@ -24,12 +24,13 @@ const renewed = {
 function withCoverage<T extends { from: string; to: string }>(
   period: T,
   covered?: boolean,
+  through = '2022-05-31',
 ) {
   const { from, to } = period;
   return {
     ...period,
     covidExtensionEvidence:
-      covered === undefined ? undefined : { from, to, covered },
+      covered === undefined ? undefined : { from, to, covered, through },
   };
 }
 
@@ -170,6 +171,7 @@ test.each([
         withCoverage(
           { ...qualifying, from: '2015-09-10', to: '2020-09-01' },
           answer,
+          '2020-09-10',
         ),
       ],
     },
@@ -231,6 +233,43 @@ test.each([
       ),
     ).toBe(pending);
     if (pending) expect(check?.pendingDetails).toContain('PD-555');
+  },
+);
+
+test.each([
+  ['2017-02-01', true, 'NOT_MET', 'UNKNOWN'],
+  ['2016-12-16', true, 'MET', 'MET'],
+  ['2016-11-01', false, 'NOT_MET', 'UNKNOWN'],
+  ['2017-02-01', false, 'NOT_MET', 'NOT_MET'],
+] as const)(
+  'expanding the assessed extension preserves the earlier evidence (%s, %s)',
+  (from, covered, early, late) => {
+    const ltr = {
+      registeredPeriods: [withCoverage({ ...qualifying, from }, covered, '2021-12-15')],
+    };
+    expect(residence(ltr, '2021-12-16')?.status).toBe(early);
+    expect(residence(ltr, '2022-02-01')?.status).toBe(late);
+  },
+);
+
+test.each([
+  ['2022-05-31', 'NOT_MET'],
+  ['2023-03-02', 'UNKNOWN'],
+] as const)(
+  'an automatic-extension denial does not establish why the later registration gap occurred (%s)',
+  (day, status) => {
+    const check = residence({
+      registeredPeriods: [
+        withCoverage({ ...qualifying, from: '2017-02-01' }, false),
+        { ...renewed, from: '2023-03-01' },
+      ],
+    }, day);
+    expect(check?.status).toBe(status);
+    if (status === 'UNKNOWN') {
+      expect(check?.pendingDetails).toContain('PD-555');
+      expect(check?.explanation).toContain('awaiting a timely IRP renewal with a receipt');
+      expect(check?.explanation).toContain('leaving and returning with a new permission');
+    }
   },
 );
 

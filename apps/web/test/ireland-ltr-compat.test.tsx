@@ -205,9 +205,10 @@ test.each(cases)(
   },
 );
 
-const datedCoverage = (covered: boolean) => ({
+const datedCoverage = (covered: boolean, through = '2022-05-31') => ({
   ...expiredRegistration,
   covered,
+  through,
 });
 const answered: IrelandDraft = {
   ...cases.find(
@@ -323,12 +324,13 @@ const registrationConditions = [
     shown: false,
     simulationDate: '2021-10-01',
   },
-  { label: 'during the extension', shown: true, simulationDate: '2021-10-02' },
+  { label: 'during the extension', shown: true, simulationDate: '2021-10-02', through: '2021-10-01' },
   { label: 'a seamless succeeding grant', shown: false, next: '2021-10-01' },
   {
     label: 'a succeeding grant leaves one accrued day',
     shown: true,
     next: '2021-10-02',
+    through: '2021-10-01',
   },
   { label: 'a contained same-basis record', shown: true, contained: true },
   {
@@ -400,7 +402,10 @@ test.each(
       .draft as IrelandDraft;
     const expected =
       options.shown && !('stale' in options)
-        ? first.covidExtensionEvidence
+        ? {
+            ...first.covidExtensionEvidence,
+            ...('through' in options ? { through: options.through } : {}),
+          }
         : undefined;
     expect(rows(raw.ltr, timeline)?.[0]?.covidExtensionEvidence).toEqual(
       expected,
@@ -550,6 +555,81 @@ test.each([true, false])(
   },
 );
 
+const assessedCoverageCases = [
+  { label: 'yes', from: '2017-02-01', covered: true, through: '2021-12-15' },
+  { label: 'no', from: '2016-11-01', covered: false, through: '2021-12-15' },
+  { label: 'an old unscoped answer', from: '2017-02-01', covered: true },
+  { label: 'an old unscoped denial', from: '2017-02-01', covered: false },
+  { label: 'no answer', from: '2017-02-01' },
+];
+
+test.each(
+  timelines.flatMap((timeline) =>
+    assessedCoverageCases.map((condition) => ({ timeline, ...condition })),
+  ),
+)(
+  'LTR $timeline keeps $label scoped when filing moves across announcements',
+  ({ timeline, from, covered, through }) => {
+    const path = timeline === 'registeredPeriods' ? ltrPaths[0] : ltrPaths[1];
+    const other = [{ from, dependentResidenceEvidence: { from, starts: from } }];
+    const { to } = expiredRegistration;
+    const evidence = covered === undefined ? undefined : { from, to, covered, through };
+    const row = {
+      from, to, basis: 'gep', evidence: true,
+      [field]: evidence,
+      [dependentField]: { from, to, starts: from },
+    };
+    const firstDate = '2021-12-16';
+    const original = withTimeline({
+      ...answered,
+      pathways: [path],
+      simulationDate: firstDate,
+      ltr: {
+        ...answered.ltr,
+        family: {
+          ...answered.ltr?.family,
+          principalQualifyingPeriods: other.map(({ from }) => ({ from })),
+          dependentRegisteredPeriods: other,
+        },
+      },
+    }, timeline, [row]);
+    const id = `ie-ltr-${timeline === 'registeredPeriods' ? '' : 'family-'}${timeline}-0-${field}`;
+    const selected = (html: string) =>
+      html.match(new RegExp(`<select id="${id}"[^>]*>(.*?)</select>`))?.[1]
+        .match(/<option value="([^"]*)" selected=""/)?.[1];
+
+    expect(statusFor(original, path)).toBe('NOT_MET');
+    expect(selected(markup(original, 'en'))).toBe(through ? (covered ? 'yes' : 'no') : '');
+
+    const later = storedDraft(withIrelandFilingDate(original, '2022-02-01'));
+    expect(rows(later.ltr, timeline)?.[0]?.[field]).toEqual(evidence);
+    for (const locale of ['en', 'zh-CN'] as const) {
+      const html = markup(later, locale);
+      expect(selected(html)).toBe('');
+      expect(html).toContain('2022-01-31');
+      if (through) expect(html).toContain(through);
+    }
+    expect(statusFor(later, path)).toBe('UNKNOWN');
+    for (const prefix of ['#s=', '#draft=']) {
+      const shared = linkedResultDraft(ie, prefix + encodeDraft(ie, later))?.draft;
+      expect(shared?.completed).toBe(true);
+      expect(rows(shared?.ltr, timeline)?.[0]?.[field]).toEqual(through ? evidence : undefined);
+      expect(statusFor(shared!, path)).toBe('UNKNOWN');
+    }
+    if (through) {
+      const earlier = storedDraft(withIrelandFilingDate(later, '2021-12-01'));
+      const shared = decodeDraft(ie, encodeDraft(ie, earlier), true);
+      expect(rows(earlier.ltr, timeline)?.[0]?.[field]).toEqual(evidence);
+      expect(rows(shared?.ltr, timeline)?.[0]?.[field]).toEqual({
+        ...evidence, through: '2021-11-30',
+      });
+      const restored = withIrelandFilingDate(earlier, firstDate);
+      expect(selected(markup(restored, 'en'))).toBe(covered ? 'yes' : 'no');
+      expect(statusFor(restored, path)).toBe('NOT_MET');
+    }
+  },
+);
+
 test.each([
   ['registeredPeriods', { basis: 'ict' }],
   ['registeredPeriods', { basis: 'other-excluded' }],
@@ -608,6 +688,8 @@ test.each([
   'unknown',
   { ...datedCoverage(true), covered: '' },
   { ...datedCoverage(true), to: '' },
+  { ...datedCoverage(true), through: '' },
+  { ...datedCoverage(true), through: expiredRegistration.to },
 ])(
   'stored records and old-format envelopes reject invalid COVID evidence %j',
   (value) => {

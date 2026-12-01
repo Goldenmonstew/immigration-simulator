@@ -710,7 +710,7 @@ export const irelandLtrTimelineSources = [
   },
   {
     srcId: 'SRC-567',
-    locator: 'ISD COVID-19 FAQ December 2021, Q114 (pp29–30): fourth automatic extension',
+    locator: 'ISD — Impact of COVID-19 on Immigration and International Protection: Frequently Asked Questions, December 2021, Q114 (pp29–30)',
     url: 'https://www.irishimmigration.ie/wp-content/uploads/2021/12/Impact-of-COVID-19-on-Immigration-and-International-Protection-FAQs-Dec-21.pdf#page=29',
   },
   {

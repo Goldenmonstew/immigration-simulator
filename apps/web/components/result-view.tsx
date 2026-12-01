@@ -14,6 +14,7 @@ import { useTranslation } from '../i18n/locale';
 import { displayedColumns, resultRuleSets } from '../lib/policy';
 import { countryPath, sitePagePaths } from '../lib/site-countries';
 import { sourceUrls as registeredSources } from '../lib/sources';
+import { SourceCitation } from './source-citation';
 import { punct } from '../i18n/punctuation';
 import { routeGroupNames, routeLabel } from '../i18n/routes';
 import {
@@ -582,19 +583,10 @@ function RuleGroups({
                         source.url ??
                         sourceUrls[source.srcId] ??
                         registeredSources[source.srcId];
-                      return url ? (
-                        <a
-                          key={index}
-                          href={url}
-                          target="_blank"
-                          rel="noreferrer"
-                        >
+                      return (
+                        <SourceCitation key={index} url={url}>
                           {source.srcId} {source.locator}
-                        </a>
-                      ) : (
-                        <span key={index}>
-                          {source.srcId} {source.locator}
-                        </span>
+                        </SourceCitation>
                       );
                     })}
                     <a

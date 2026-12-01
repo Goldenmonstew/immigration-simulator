@@ -319,6 +319,14 @@ const messages = {
     '如能确认持证人在整段自动延期期间居住在爱尔兰共和国，且原许可按相同条件继续有效，选「是」。如确认没有符合条件的自动延期，选「否」。只能确认部分期间或资料不足时留空。家属路线请分别按主申请人和家属的许可记录填写。',
     'Choose Yes if you can confirm that the permit holder lived in the Republic of Ireland and remained covered on the original terms throughout the automatic extension. Choose No if there was no qualifying extension. Leave blank if only part of the period can be confirmed or if you are unsure. For a dependant application, answer separately for the principal and dependant.',
   ],
+  'ie.hint.covidExtensionDates': [
+    '请核对 {from} 至 {to}（含首尾两日）。答案仅适用于该日期范围。',
+    'Check {from} to {to}, inclusive. Your answer applies only to these dates.',
+  ],
+  'ie.hint.covidExtensionEarlierAnswer': [
+    '先前的回答（{answer}）适用至 {to}，后续日期仍待确认。',
+    'Your earlier answer ({answer}) applies through {to}. The later dates still need confirmation.',
+  ],
   'ie.hint.dependentRegisteredPeriods': [
     '每段登记填一行，并标明何时起以该主申请人的配偶或受抚养家属身份在爱尔兰合法居住。身份中断时分段填写。',
     'Add one row per registration and indicate when lawful residence in Ireland as this principal’s spouse or dependant began. Use separate rows if that status was interrupted.',

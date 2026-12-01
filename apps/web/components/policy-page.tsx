@@ -2,6 +2,7 @@
 
 import type { SourceRef } from '@uk-immigration/policy-data';
 import { ruleSetStatusText } from './policy-status';
+import { SourceCitation } from './source-citation';
 import type { TranslationKey } from '../i18n';
 import { useTranslation } from '../i18n/locale';
 import { punct } from '../i18n/punctuation';
@@ -26,10 +27,10 @@ function Sources({
     <ul className={styles.sources}>
       {sources.map(({ srcId, locator, url }, index) => (
         <li key={`${srcId}-${index}`}>
-          <a href={url ?? urls[srcId]} target="_blank" rel="noreferrer">
+          <SourceCitation url={url ?? urls[srcId]}>
             {srcId}{' '}
             {locale === 'en' ? locator.replace('版本', 'version') : locator}
-          </a>
+          </SourceCitation>
         </li>
       ))}
     </ul>
@@ -350,9 +351,9 @@ export function PolicyPage({
           {Object.entries(sourceUrls).map(([id, url]) => (
             <li key={id} data-source={id}>
               <strong>{id}</strong>
-              <a href={url} target="_blank" rel="noreferrer">
+              <SourceCitation url={url}>
                 {url}
-              </a>
+              </SourceCitation>
             </li>
           ))}
         </ul>

@@ -1,3 +1,9 @@
+/** Archived copies of documents with inactive official URLs, from docs/SOURCES.md. */
+export const sourceArchiveUrls: Record<string, string> = {
+  'https://www.irishimmigration.ie/wp-content/uploads/2021/12/Impact-of-COVID-19-on-Immigration-and-International-Protection-FAQs-Dec-21.pdf':
+    'https://web.archive.org/web/20241107083812id_/https://www.irishimmigration.ie/wp-content/uploads/2021/12/Impact-of-COVID-19-on-Immigration-and-International-Protection-FAQs-Dec-21.pdf',
+};
+
 // URLs transcribed from docs/SOURCES.md, including UK advice and background sources.
 export const ukSourceUrls: Record<string, string> = {
   'SRC-001':

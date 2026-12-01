@@ -3681,6 +3681,7 @@ HTML 页，按小节定位。这份新闻稿复述的是部门既有口径，不
 - `policy-sources/2021-12-17-ie-doj-pr-covid-extension-9.html` → <https://www.gov.ie/en/department-of-justice-home-affairs-and-migration/press-releases/minister-mcentee-announces-further-temporary-extension-of-immigration-permissions-17-december-2021/>
 - `policy-sources/2021-09-14-ie-isd-covid-extension-faq.pdf` → <https://www.irishimmigration.ie/wp-content/uploads/2021/09/FAQs-Extension-of-Permissions-Sep-2021.pdf>
 - `policy-sources/2021-12-06-ie-isd-covid-faq-dec-2021.pdf` → <https://www.irishimmigration.ie/wp-content/uploads/2021/12/Impact-of-COVID-19-on-Immigration-and-International-Protection-FAQs-Dec-21.pdf>
+- 2021 年 12 月版 FAQ 的官方地址已失效。[Internet Archive 存档副本](https://web.archive.org/web/20241107083812id_/https://www.irishimmigration.ie/wp-content/uploads/2021/12/Impact-of-COVID-19-on-Immigration-and-International-Protection-FAQs-Dec-21.pdf) 与上列快照 SHA-256 一致。物理页 Q9–10（p7）、Q103（p27）、Q114（pp29–30）。
 - `policy-sources/2022-05-27-ie-doj-statement-post-31-may-2022.html` → <https://www.gov.ie/en/department-of-justice-home-affairs-and-migration/press-releases/statement-from-the-minister-for-justice-on-the-arrangements-for-the-renewal-and-registration-of-immigration-permissions-post-31-may-2022/>
 
 ### SRC-568 爱尔兰 · Dáil 书面答复：COVID 延期期间是否计入

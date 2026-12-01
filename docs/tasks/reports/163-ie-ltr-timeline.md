@@ -17,7 +17,7 @@
 | SRC-398 | ISD LTR 指引 Conditions、Which stamps count、重叠示例、家属 FAQ，申请表 §2.2（p5）。以登记的护照章或 IRP 日期累计合格时间，原许可依据决定合格性，主申请人与家属须同期合法居住。[ISD 指引](https://www.irishimmigration.ie/my-situation-has-changed-since-i-arrived-in-ireland/long-term-residency/) |
 | SRC-567、SRC-685 | 各次公告的公布日、到期窗口、延长期限及原条件沿用。第九次纳入此前已延期的许可并延至 2022-05-31。现有入籍参数直接复用。企业部汇编的 2021-12-17 公告及 2021-12-24 通知独立核对了最后一次期限和条件。[企业部公告汇编](https://enterprise.gov.ie/en/what-we-do/workplace-and-skills/employment-permits/latest-updates/archived-employment-permits-notices.html) |
 | SRC-568、SRC-684 | Dáil 2022-03-08 PQ 455 [12988/22]，XML paras 5326–5329。自动延期沿用原条件，合格延期日计入 LTR，60 个月可来自多段登记。para 5330 的 CSEP 两年表述未用于替换 ISD 的 LTR 门槛，ISD CSEP FAQ 在两年处说明 Stamp 4 转换。[PQ 455 官方 XML](https://data.oireachtas.ie/akn/ie/debateRecord/dail/2022-03-08/writtens/mul@/dbsect_422.xml) |
-| SRC-567、SRC-686、PD-555 | ISD 12 月 FAQ Q9–10（p7）和 EMN §3.3（PDF p77、印刷 p48）确认第四次公告日期。完整窗口及长度仍缺原公告核对。第四次推定覆盖和缺证的延期只进入可能计时，决定门槛时为 `UNKNOWN`。[EMN 年报](https://emn.ie/wp-content/uploads/2022/07/ARM-2020-Ireland.pdf) |
+| SRC-567、SRC-686、PD-555 | ISD 12 月 FAQ Q9–10（p7）和 EMN §3.3（PDF p77、印刷 p48）确认第四次公告日期。FAQ Q114（pp29–30）确认到期窗口及从各自到期日起延长一个月。个案缺证的日期只进入可能计时，决定门槛时为 `UNKNOWN`。[ISD FAQ 存档副本](https://web.archive.org/web/20241107083812id_/https://www.irishimmigration.ie/wp-content/uploads/2021/12/Impact-of-COVID-19-on-Immigration-and-International-Protection-FAQs-Dec-21.pdf#page=29) |
 
 ### 与 origin/main 的差异
 
@@ -26,7 +26,7 @@
 ## 2. 怎么验证的
 
 - 修改前核对 `git ls-remote origin refs/heads/main`、`git rev-parse HEAD origin/main`，两者均指向上述提交。用当时的引擎和 Web 入口导出四组旧输入的逐项状态、完整检查摘要哈希及原编码链接。回归 `matches origin/main check by check for $name` 比较引擎、本地草稿、`#s=` 和 `#draft=` 回读，并覆盖中英文。历史空档样本只排除本次有意改变的 C01／C07 与相关路径汇总，再单独断言新状态。
-- 引擎用例包括 `principal COVID evidence %s yields %s at the exact 60-month threshold`、`the notice publication date and final expiry bound the time counted`、`the original Stamp/IRP basis controls extension time and a new grant ends it`、`the inferred fourth notice leaves a material extension unknown`、`dependant overlap requires coverage on both timelines (%s, %s)`、`a changed registration date leaves the original %s evidence unresolved`。
+- 引擎用例包括 `principal COVID evidence %s yields %s at the exact 60-month threshold`、`the notice publication date and final expiry bound the time counted`、`the original Stamp/IRP basis controls extension time and a new grant ends it`、`fourth-notice coverage %s yields %s for C01`、`dependant overlap requires coverage on both timelines (%s, %s)`、`a changed registration date leaves the original %s evidence unresolved`。
 - Web 用例包括 `LTR COVID evidence is shown and shared only for the matching first application and dated record`、`moving the LTR date preserves evidence and counts only residence accrued by filing`、`stored records and old-format envelopes reject invalid COVID evidence %j`、`an older payload with a registration total and no dated proof stays readable and unknown`。游戏已有回归检查存档回读及结局链接到结果页。
 - 已用 SHA-256 复核 SRC-398 指引、申请表与 SRC-567 第九次公告现有快照。在线重新下载的 PQ 455 XML 与私有快照逐字节一致，另两份下载的 SHA-256 已登记。
 - `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 退出码 0。引擎 6,846 通过、1 跳过，游戏 1,632、Web 2,664、政策数据 67、错误报告 3、仓库脚本 34 通过。补齐网页来源链接表后，政策页及 LTR 定向复测 19 通过。
@@ -35,7 +35,7 @@
 ## 3. 没做或没验证的
 
 - Git 暂存、提交、浏览器视觉检查与 e2e 交给统筹，e2e 端口 4534。
-- ISD 指引、申请表和第九次公告的原站直取返回 403。联网核对了 ISD 官方页面及申请表索引的原文，另核对 SRC-398、SRC-567 的现有快照及可直取的官方 PQ 455 与企业部汇编。仍未取得第四次公告原件，推定日期影响门槛时输出 `UNKNOWN`。
+- ISD 指引、申请表和第九次公告的原站直取返回 403。联网核对了 ISD 官方页面及申请表索引的原文，另核对 SRC-398、SRC-567 的现有快照及可直取的官方 PQ 455 与企业部汇编。第四次公告新闻稿仍未取得，其日期、窗口和长度由 SRC-567 FAQ Q9–10、Q114 确认。
 
 ## 4. 发现与建议
 
@@ -68,3 +68,27 @@
 ### 4. 发现与建议
 
 - 2022-05-31 后的及时续签回执能否计入 LTR 仍取决于 ISD 的明确指引，已登记 PD-555。推演的等待范围用于判断门槛是否待确认，无法凭这段空档确认个案持有或符合续签回执。
+
+## 审核修正（review163-2）
+
+### 1. 做了什么
+
+- **建议的 commit** `Fix: 限定爱尔兰 LTR 自动延期答案的日期范围（review163-2）`。三个 LTR 登记列表共用评估范围。原「是」或「否」只用于已核对的日期。扩大的范围如果决定 C01 或 C07，结果为 `UNKNOWN`。本地保留改期前的答案，分享仅携带当前评估会读取的日期证据。未记录作答范围的旧答案可回读，评估按缺证处理。依据为 SRC-567 FAQ Q114（pp29–30）、SRC-684 PQ 455（paras 5326–5329）及 SRC-567 的 2022-05-27 声明（以 “If an employee’s Irish Residence Permit” 开头的段落），待定口径记入 PD-555。
+  - `packages/engine/src/ireland-full/ltr.ts`、`packages/engine/test/ireland-ltr-timeline.test.ts`、`apps/web/app/ireland/simulate/fields.tsx`、`apps/web/i18n/countries/ireland-form.ts`、`apps/web/lib/ireland-draft.ts`、`apps/web/test/ireland-ltr-compat.test.tsx`、`apps/web/test/fixtures/ireland-task163-main.json`、`docs/pending-details.md`、`PROGRESS.md` 第 2382 项。
+- **建议的 commit** `Fix: 为爱尔兰失效的官方 FAQ 提供存档链接（review163-2）`。结果页和政策页显示 SRC-567 Q114 的文件名、版本、题号及页码，并链接标注为「官方地址已失效，存档副本」的 Internet Archive 副本。政策页 Q9–10、Q103 同样指向该存档。核对了爱尔兰参数与来源登记，其他已登记来源中未发现需要替换的失效地址。报告前半段已按 Q114 更新。
+  - `apps/web/components/{source-citation,policy-page,result-view}.tsx`、`apps/web/lib/sources.ts`、`apps/web/test/ireland.test.tsx`、`packages/policy-data/src/parameters/ireland-2026-11.ts`、`docs/SOURCES.md`、`docs/tasks/reports/163-ie-ltr-timeline.md`、`PROGRESS.md` 第 2383 项。
+
+### 2. 怎么验证的
+
+- `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 退出码 0，11,343 项通过、1 项跳过。差异与敏感信息检查通过。
+- `pnpm -r --workspace-concurrency=1 --filter web... build` 退出码 0。核对了爱尔兰问卷、结果和政策页的静态导出，以及政策页实际生成的存档链接。
+- 从与远端一致的 `origin/main`（`e2874c3c`）运行原版引擎、`draftStorage` 和 `encodeDraft`，重新生成五组旧草稿、旧链接和逐项结果。回归对照两种旧链接、中英文输出、三个登记列表的改期及回读，以及结果页和政策页的中英文来源。
+- Internet Archive 返回 HTTP 200 和 PDF，下载内容与现有 SRC-567 快照逐字节一致，`shasum -a 256` 与登记值匹配。[FAQ 存档副本](https://web.archive.org/web/20241107083812id_/https://www.irishimmigration.ie/wp-content/uploads/2021/12/Impact-of-COVID-19-on-Immigration-and-International-Protection-FAQs-Dec-21.pdf#page=29)
+
+### 3. 没做或没验证的
+
+- Git 暂存、提交、浏览器视觉检查与 e2e 由统筹执行。本轮复用已有快照。
+
+### 4. 发现与建议
+
+- PD-555 涉及两种无法由现有问卷区分的情形。申请人可能凭及时续签回执留境等候，也可能离境后持新许可返回。等待期是否计入 LTR 仍待官方明确。登记空档决定门槛时保持 `UNKNOWN`，结果说明列出这两种情形。

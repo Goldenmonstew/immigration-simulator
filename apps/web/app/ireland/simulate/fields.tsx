@@ -118,24 +118,41 @@ function Question({
   const { t } = useTranslation();
   const id = `${prefix}-${name}`;
   const labelName = field.label ?? name;
-  const automatic = field.ltrEvidence?.answer === 'automatic';
-  const dependentResidence = field.ltrEvidence?.answer === 'dependentResidence';
-  const value = automatic
-    ? ltrCovidCoverage(values)
+  const evidence = field.ltrEvidence;
+  const dependentResidence = evidence?.answer === 'dependentResidence';
+  const scope = evidence?.answer === 'automatic'
+    ? ltrScopes?.[evidence.timeline].get(values)
+    : undefined;
+  const extension = scope?.automatic;
+  const coverage = ltrCovidCoverage(values, scope);
+  const fullCoverage = coverage?.through === extension?.to ? coverage?.covered : undefined;
+  const value = extension
+    ? fullCoverage
     : dependentResidence
       ? ltrDependentResidenceStart(values)
       : values[name];
   const set = (next: unknown) =>
     change(
       name,
-      automatic && typeof next === 'boolean'
-        ? { from: values.from, to: values.to, covered: next }
+      extension && typeof next === 'boolean'
+        ? { from: values.from, to: values.to, covered: next, through: extension.to }
         : dependentResidence && next !== undefined
           ? { from: values.from, to: values.to || undefined, starts: next }
           : next,
     );
   const label = t(key('field', labelName)) + (field.required ? ' *' : '');
-  const hint = field.hint ? t(key('hint', field.hint)) : undefined;
+  let hint = field.hint ? t(key('hint', field.hint)) : undefined;
+  if (extension) {
+    const dates = t('ie.hint.covidExtensionDates')
+      .replace('{from}', extension.from)
+      .replace('{to}', extension.to);
+    const earlier = coverage && coverage.through < extension.to
+      ? t('ie.hint.covidExtensionEarlierAnswer')
+          .replace('{answer}', t(coverage.covered ? 'ie.form.yes' : 'ie.form.no'))
+          .replace('{to}', coverage.through)
+      : undefined;
+    hint = [dates, hint, earlier].filter(Boolean).join(' ');
+  }
   const nested = (
     fields: IrelandFields,
     record: Answers,
