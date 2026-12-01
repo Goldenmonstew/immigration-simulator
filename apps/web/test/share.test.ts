@@ -20,12 +20,15 @@ import {
   decodeDraft as decodeCountryDraft,
 } from '../lib/share';
 import { japanModule } from '../lib/japan-module';
+import { BEFORE_SHARE_ID, saveBeforeShare } from '../lib/storage';
 import { ukModule } from '../lib/uk-module';
 import {
   decodeDraft,
+  deleteScenario,
   draftStorage,
   encodeDraft,
   readScenarios,
+  saveScenario,
 } from './uk-scenarios';
 import { applyWhatIf, initialWhatIf } from '../lib/uk-whatif';
 
@@ -283,6 +286,105 @@ test('a link or stored draft over the size limits is an invalid draft', () => {
   expect(reopen(MAX_LIST_ROWS)).toBeDefined();
   expect(reopen(MAX_LIST_ROWS + 1)).toBeUndefined();
 });
+
+test.each([
+  {
+    action: 'saving another scenario',
+    write: () => saveScenario('new', createDraft()).available,
+    expected: ['keep', 'other', 'oversized', 'invalid', 'deep', 'new'],
+  },
+  {
+    action: 'deleting another scenario',
+    write: () => deleteScenario('other').available,
+    expected: ['keep', 'oversized', 'invalid', 'deep'],
+  },
+  {
+    action: 'creating the backup before opening a link',
+    write: () => saveBeforeShare(ukModule, 'backup', createDraft()),
+    expected: ['keep', 'other', 'oversized', 'invalid', 'deep', 'backup'],
+  },
+  {
+    action: 'replacing the backup before opening a link',
+    write: () => saveBeforeShare(ukModule, 'backup', createDraft()),
+    replaceBackup: true,
+    expected: ['keep', 'other', 'oversized', 'invalid', 'deep', 'backup'],
+  },
+])(
+  '$action preserves untouched stored scenario records',
+  ({ write, replaceBackup, expected }) => {
+    const draft = createDraft();
+    const oversized = {
+      ...draft,
+      timeline: {
+        ...draft.timeline,
+        absences: Array(MAX_LIST_ROWS + 1).fill({
+          from: '2025-07-01',
+          to: '2025-07-20',
+        }),
+      },
+    };
+    expect(ukModule.decodeDraft(oversized)).toBeDefined();
+    const entry = (id: string, value: string) =>
+      `{ "id": ${JSON.stringify(id)}, "name": ${JSON.stringify(id)}, "savedAt": "2026-11-29", "draft": ${value} }`;
+    const untouched = [
+      entry('keep', JSON.stringify(draft)),
+      entry('oversized', JSON.stringify(oversized)),
+      entry('invalid', JSON.stringify({ version: 2, extra: '"\\},[]' })),
+      entry('deep', '['.repeat(10_000) + ']'.repeat(10_000)),
+    ];
+    let stored = `[${[
+      untouched[0],
+      entry('other', JSON.stringify(draft)),
+      ...untouched.slice(1),
+      ...(replaceBackup ? [entry(BEFORE_SHARE_ID, '{}')] : []),
+    ].join(',')}]`;
+    const key = 'uk-immigration-scenarios-v1';
+    vi.stubGlobal('localStorage', {
+      getItem: (name: string) => (name === key ? stored : null),
+      setItem: (name: string, value: string) => {
+        if (name === key) stored = value;
+      },
+    });
+    try {
+      const before = readScenarios();
+      expect(before.available).toBe(true);
+      expect(
+        before.scenarios.filter(({ invalid }) => invalid).map(({ id }) => id),
+      ).toEqual([
+        'oversized',
+        'invalid',
+        'deep',
+        ...(replaceBackup ? [BEFORE_SHARE_ID] : []),
+      ]);
+      expect(write()).toBe(true);
+      const records = JSON.parse(stored);
+      expect(records.map(({ name }: { name: string }) => name)).toEqual(
+        expected,
+      );
+      expect(
+        records.find(({ id }: { id: string }) => id === 'oversized').draft
+          .timeline.absences,
+      ).toHaveLength(MAX_LIST_ROWS + 1);
+      for (const record of untouched) {
+        const { id } = JSON.parse(record);
+        expect(stored.includes(record), `stored record ${id} changed`).toBe(
+          true,
+        );
+      }
+      const after = readScenarios();
+      expect(
+        after.scenarios.filter(({ invalid }) => invalid).map(({ id }) => id),
+      ).toEqual(['oversized', 'invalid', 'deep']);
+      expect(
+        after.scenarios
+          .filter(({ invalid }) => invalid)
+          .map(({ draft }) => draft),
+      ).toEqual([{}, {}, {}]);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  },
+);
 
 test('sharing accepts optional protection fields on both timelines without changing draft version', () => {
   const draft = createDraft();

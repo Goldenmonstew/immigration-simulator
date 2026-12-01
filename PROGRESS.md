@@ -1648,3 +1648,11 @@
 | 1924 | 任务 156 审核修正（review156-2 风险）：摘要跳转单测改为渲染真实的英国对比页（展开 `WhatIfView`→`WhatIfLab`→`MobileSummary`），点击摘要按钮后断言焦点落在页面里真实的栏标题上（按 ID 取自渲染树，带 `tabIndex={-1}`，HTML 里同为 `tabindex="-1"`）；已用两种变异确认会失败：去掉标题的 `tabIndex`、按钮指向错误的 ID | `apps/web/test/whatif-summary.test.tsx` |
 | 1925 | 任务 156 报告补"代码审核修正（review156-2）"一节（徽章短写改前改后、十二国短写与完整标签对照表、真实结构单测与变异核对、验收结果） | `docs/tasks/reports/156-design-review-fixes.md` |
 | 1926 | 任务 156（Fable）：英国首页的视觉基线换成 CI 基线工作流在本分支上生成的新图（标题带国名；其余四张基线逐字节未变）。 | apps/e2e/tests/__screenshots__/site.spec.ts/home.png |
+
+## 2026-12-01
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 1956 | 任务 154 审核修正（review154-3）：读取把超限及无效情景标为占位，保存、删除及分享前新建或覆盖备份时保留其余情景的 JSON 原文；回归覆盖 1001 条英国出境记录及 10,000 层嵌套 | `apps/web/lib/storage.ts`、`apps/web/test/share.test.ts` |
+| 1957 | 任务 154 审核建议（review154-3）：补 GitHub Pages 的 deploy job 与 Cloudflare 的 release job 的依赖和启动条件断言 | `scripts/release-gate.test.mjs` |
+| 1958 | 任务 154 报告补审核修正（review154-3）一节，修正稀疏检出验收描述并登记实际发布待核对项 | `docs/tasks/reports/154-low-audit-items.md` |

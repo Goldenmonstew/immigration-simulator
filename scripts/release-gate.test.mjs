@@ -1,7 +1,7 @@
 // Run with: node --test scripts/
 // The release gate: .github/scripts/latest-main.sh and where the two release
-// workflows run it. Workflow files are read line by line (no YAML library):
-// each step starts with "      - " in the job's steps list.
+// workflows run it. Job and step indentation identify their fields without
+// a YAML library.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -40,24 +40,31 @@ test('the gate skips any other commit with a notice and still succeeds', () => {
   );
 });
 
-// Steps of each job, as { job, lines } with the step's own lines trimmed.
-function steps(file) {
+function readJobs(file) {
   const text = readFileSync(join(root, '.github/workflows', file), 'utf8');
-  const result = [];
+  const jobs = new Map();
   let job;
   let step;
   for (const line of text.split('\n')) {
     const jobName = /^  ([\w-]+):$/.exec(line);
-    if (jobName) [job, step] = [jobName[1], undefined];
-    else if (line.startsWith('      - '))
-      result.push((step = { job, lines: [line.slice(8)] }));
-    else if (step && line.startsWith('        ')) step.lines.push(line.trim());
-    else if (line.trim()) step = undefined;
+    if (jobName) {
+      job = { lines: [], steps: [] };
+      jobs.set(jobName[1], job);
+      step = undefined;
+    } else if (job && line.startsWith('      - ')) {
+      step = { lines: [line.slice(8)] };
+      job.steps.push(step);
+    } else if (step && line.startsWith('        ')) {
+      step.lines.push(line.trim());
+    } else if (line.trim()) {
+      step = undefined;
+      if (job && /^ {4}\S/.test(line)) job.lines.push(line.trim());
+    }
   }
-  return result;
+  return jobs;
 }
-const field = (step, name) =>
-  step.lines
+const field = (item, name) =>
+  item.lines
     .find((line) => line.startsWith(`${name}:`))
     ?.slice(name.length + 1)
     .trim();
@@ -73,9 +80,7 @@ const isUpload = (step) =>
 
 for (const file of ['deploy.yml', 'github-pages.yml'])
   test(`${file}: every step after the first check waits for a check, and uploads for the last one`, () => {
-    const all = steps(file);
-    for (const job of new Set(all.map((step) => step.job))) {
-      const jobSteps = all.filter((step) => step.job === job);
+    for (const [job, { steps: jobSteps }] of readJobs(file)) {
       const first = jobSteps.findIndex(isCheck);
       if (first < 0) continue;
       let lastCheck = field(jobSteps[first], 'id');
@@ -111,3 +116,18 @@ for (const file of ['deploy.yml', 'github-pages.yml'])
       }
     }
   });
+
+for (const [file, name, dependency, output] of [
+  ['github-pages.yml', 'deploy', 'build', 'current'],
+  ['deploy.yml', 'release', 'deploy', 'released'],
+]) {
+  test(`${file}: ${name} only runs when ${dependency} sets ${output}`, () => {
+    const job = readJobs(file).get(name);
+    assert.ok(job, `${name}: job is missing`);
+    assert.equal(field(job, 'needs'), dependency);
+    assert.equal(
+      field(job, 'if'),
+      `needs.${dependency}.outputs.${output} == 'true'`,
+    );
+  });
+}

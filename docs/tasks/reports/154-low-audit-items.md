@@ -138,7 +138,7 @@ Codex 第二轮审核结论"需要修改"：1 个问题、3 条风险、1 条建
 "只能在实际发布中验证"清单在 review154-1 的基础上补充：
 
 - **重跑合入前的旧 CI**：两个发布工作流的第一次核对步骤留 `Not publishing …` notice，其余步骤与 job 显示跳过，运行为成功（不再出现退出码 127）。
-- **稀疏检出**：第一步的日志应显示检出默认分支，`release-gate/` 只含 `.github/scripts`；随后带 `ref` 的检出为待发布提交。
+- **稀疏检出**：核对第一步检出的 SHA 对应发布事件触发时的默认分支快照，确认核对脚本取自 `release-gate/.github/scripts/latest-main.sh`。默认 cone 模式也会检出仓库根目录的文件。随后带 `ref` 的检出应对应待发布的 `workflow_run.head_sha`。
 
 已知限制（风险 1、3，按协调员决定不改）：
 
@@ -148,3 +148,36 @@ Codex 第二轮审核结论"需要修改"：1 个问题、3 条风险、1 条建
 ### 4. 发现与建议（范围外，不实现）
 
 - `release` job 的检出失败也会让运行变红；如需完全不阻断，可把 `continue-on-error` 提到 job 级，本次按协调员上一轮的决定维持步骤级。
+
+## 审核修正（review154-3）
+
+### 1. 做了什么（建议的 commit）
+
+- `Fix: 保留未操作情景的存储原文（review154-3）`（1956）
+
+  `apps/web/lib/storage.ts`、`apps/web/test/share.test.ts`、`PROGRESS.md`。读取超限和无效情景时返回无效标记，以 `{}` 作为草稿占位。保存、删除、新建或覆盖分享前备份时，逐条沿用其余记录的 JSON 原文。单独读取时仍可回写有效草稿的既有修正，同批其他记录保留原文。
+- `Test: 锁定两个发布 job 的启动条件（review154-3）`（1957）
+
+  `scripts/release-gate.test.mjs`、`PROGRESS.md`。断言 GitHub Pages 的 `deploy` 等待 `build.outputs.current` 为真，Cloudflare 的 `release` 等待 `deploy.outputs.released` 为真。
+- `Docs: 更新任务 154 审核修正报告（review154-3）`（1958）
+
+  `docs/tasks/reports/154-low-audit-items.md`、`PROGRESS.md`。稀疏检出验收核对脚本路径与两次检出的 SHA，说明默认 cone 模式会一并检出根目录文件。
+
+### 2. 怎么验证的
+
+- `VITEST_MAX_WORKERS=4 pnpm --filter web test test/share.test.ts -t 'preserves untouched stored scenario records'`。修复前四个用例均复现 1001 条英国出境记录被写成空草稿。修复后，保存、删除、新建及覆盖备份均保留未操作记录原文，复读仍返回无效占位。覆盖格式合法但超限、字段无效和 10,000 层嵌套。
+- `VITEST_MAX_WORKERS=4 pnpm --filter web test test/share.test.ts test/scenarios.test.ts test/country-scenarios.test.ts test/share-backup.test.tsx`。71 项通过。
+- `node --test scripts/release-gate.test.mjs`。6 项通过。在 `<scratchpad>` 的工作流副本里逐一删除两个 job 条件，分别触发对应测试失败。
+- `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test && BUILD_SHA=abc1234def pnpm build`。首轮 lint 发现测试夹具多余转义，修正后完整重跑退出码为 0。共 9,947 项测试通过，另有 1 项引擎测试跳过。回读本次构建的 `apps/web/out/sw.js`，缓存名以 `abc1234` 结尾，版本占位符已替换。
+- `git diff --check` 通过。
+
+### 3. 没做或没验证的
+
+浏览器 E2E 和提交由统筹执行。以下两项留待实际发布核对：
+
+- **发布排队与旧 CI 重跑。** 最后一次核对与上传之间仍有短窗口。观察两次相近合并的排队顺序及两站最终 SHA，再重跑合入前的旧 CI，确认两个工作流均成功跳过发布。
+- **首轮实际发布产物。** 核对 GitHub Release 的目标 SHA 和正文、预发冒烟六项的结果与耗时、两站 `/sw.js` 的缓存名。`release` job 的 checkout 仍可能令运行失败，步骤级 `continue-on-error` 只覆盖 `Record release`。
+
+### 4. 发现与建议
+
+本轮未发现需要另行处理的事项。
