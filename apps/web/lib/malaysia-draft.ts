@@ -101,7 +101,7 @@ export function createMalaysiaDraft(): MalaysiaDraft {
 
 export function visibleSections(draft: MalaysiaDraft, step: number) {
   return malaysiaSteps[step].sections.filter((section) =>
-    sectionShown(section, draft.targets),
+    sectionShown(section, scopeOf(draft)),
   );
 }
 

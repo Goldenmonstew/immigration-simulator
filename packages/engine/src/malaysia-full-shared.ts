@@ -155,6 +155,18 @@ export interface MyFullRequest {
     completeTravelRecords?: boolean;
     taxReturnsFiveYears?: boolean;
     inFederationOnMerdekaDay?: boolean;
+    /**
+     * A citizenship application on that route already made and still
+     * pending, and the date it was filed. Read only by the Act A1752 column:
+     * an application filed before commencement and still pending then is
+     * decided under the unamended text (SRC-501 s.12(2)), as filed.
+     */
+    pendingNaturalisation?: boolean;
+    pendingNaturalisationOn?: IsoDate;
+    pendingWife?: boolean;
+    pendingWifeOn?: IsoDate;
+    pendingChild?: boolean;
+    pendingChildOn?: IsoDate;
   };
   mm2h?: {
     category?: MyMm2hCategory;
@@ -553,6 +565,7 @@ export function assemble(
   checks: MyCheck[],
   options: {
     discretionary?: boolean;
+    requirementsUnmet?: boolean;
     time?: { timeStatus: PilotStatus; timeEarliestDate?: IsoDate };
     assumptions?: string[];
   } = {},
@@ -563,7 +576,7 @@ export function assemble(
     (c) => c.id.endsWith('.category') && c.status === 'NOT_MET',
   )
     ? 'NOT_APPLICABLE'
-    : required.some((c) => c.status === 'NOT_MET')
+    : options.requirementsUnmet || required.some((c) => c.status === 'NOT_MET')
       ? 'NOT_MET'
       : required.some((c) => c.status === 'UNKNOWN')
         ? 'UNKNOWN'

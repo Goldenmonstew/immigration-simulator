@@ -415,7 +415,7 @@
 | SRC-495 | LAW | 欧盟法院 · AT v Pensionsversicherungsanstalt，C-32/19，退休工作者提前取得永久权 | https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=CELEX:62019CJ0032 | 2020-01-22 | 2026-11-24 | `policy-sources/2020-01-22-pt-cjeu-c-32-19.pdf`（sha256 `7522f78f46fb90b96b478e62c06984a75e48a9b2df7115dece6c49a62d5525ba`） | archived；dynamic（AWS WAF 对脚本请求返回 202 质询，需在浏览器中核对） |
 | SRC-500 | LAW | 马来西亚 · 联邦宪法马来文译本（2020 年重印本，Part III 与附表一、二） | https://www.moha.gov.my/utama/images/akta-pekeliling-garispanduan/bhg-pendaftaran-negara-pertubuhan/akta/0.0_Perlembagaan-Persekutuan-Cetakan-Semula-2020-1.pdf | 2020-10-15 | 2026-11-24 | `policy-sources/2020-10-15-my-moha-federal-constitution-bm-reprint2020.pdf`（sha256 `5f371ab796314cb4e0907de7dbb60e7b6bf52f38273c7506d84adefcdb85cf6f`） | archived；dynamic（服务器不发送中间证书，脚本无法校验 TLS，需在浏览器中核对） |
 | SRC-501 | LAW | 马来西亚 · Constitution (Amendment) Act 2025 [Act A1752] | https://lom.agc.gov.my/ilims/upload/portal/akta/outputaktap/2759695_BI/A1752%20Constitution%20(Amendment)%20Act%202025.pdf | 2025-03-20 | 2026-11-24 | `policy-sources/2025-03-20-my-lom-act-a1752-constitution-amendment-2025.pdf`（sha256 `381f0f0ca30d74c2502e9d4c68449c3a4c76bf785b11134cdbee6b90370fe104`） | archived |
-| SRC-502 | LAW | 马来西亚 · LOM 联邦宪法页面与修订表（A1752 生效状态） | https://lom.agc.gov.my/federal-constitution.php?language=BI ；https://lom.agc.gov.my/json-amendment-fc-2024.php | 网页见抓取日 | 2026-11-24 | `policy-sources/2026-11-24-my-lom-federal-constitution-page.html`（sha256 `94564a6c5c95ea63956f8ba84a95bba0c184499bbaf66960f74e6ddab27d731d`）；`policy-sources/2026-11-24-my-lom-fc-amendment-list-encrypted.json`（sha256 `1fe5ab6eaf6563c9e33b21608974deb75c7fa161eb8c2ad0f9a471f48bb0f92c`） | archived；dynamic（`policy-sources/2026-11-24-my-lom-fc-amendment-list-encrypted.json`：快照为 POST 请求的加密响应，每次加密结果不同） |
+| SRC-502 | LAW | 马来西亚 · LOM 联邦宪法页面与修订表（A1752 生效状态） | https://lom.agc.gov.my/federal-constitution.php?language=BI ；https://lom.agc.gov.my/json-amendment-fc-2024.php | 网页见抓取日 | 2026-11-29 | `policy-sources/2026-11-29-my-lom-federal-constitution-page.html`（sha256 `22c310308a29157fb87e487cbef0b93a8b60b57416565b5ba9721d44534f78aa`）；`policy-sources/2026-11-29-my-lom-fc-amendment-list-encrypted.json`（sha256 `782d4f72d2bd3395028c1ba20b65ce4bd78eb58ba3df112013e04e821175fdf6`） | archived；dynamic（`policy-sources/2026-11-29-my-lom-fc-amendment-list-encrypted.json`：快照为 POST 请求的加密响应，每次加密结果不同） |
 | SRC-503 | LAW | 马来西亚 · Immigration Act 1959/63 [Act 155]（2006 年重印本） | https://lom.agc.gov.my/ilims/upload/portal/akta/LOM/EN/Act%20155.pdf | 2006-01-01 | 2026-11-24 | `policy-sources/2006-01-01-my-lom-immigration-act-155-reprint2006.pdf`（sha256 `aecca0465d43cfd7c2f9a9a77319336d90c1af17ae5885de9aff52c38bfc6ea2`） | archived |
 | SRC-504 | LAW | 马来西亚 · Immigration (Amendment) Regulations 2022 [P.U. (A) 56/2022]，MM2H 准证收费 | https://lom.agc.gov.my/ilims/upload/portal/akta/outputp/1725704/PUA56.pdf | 2022-03-15 | 2026-11-24 | `policy-sources/2022-03-15-my-lom-pua56-2022-immigration-amendment-regs.pdf`（sha256 `a8477cb0307e8d9ddb3790a4ec905c35c07db6b96113398f66f0a481e792d4f8`） | archived |
 | SRC-505 | GUIDANCE | 马来西亚 · 移民局《Buku Garis Panduan Permohonan Permit Masuk》第 3 版（Google Drive 托管，移民局页面链接） | https://drive.google.com/uc?export=download&id=1gAWRFlcz4HoZzOMDFaQHPftgx7rVjoSQ | 2025-09（封面）；附录 2025-10 | 2026-11-24 | `policy-sources/2026-11-05-my-imi-entry-permit-guideline-ebook.pdf`（sha256 `df199f159b62b26dcacdafbf02591651a162c128f2f036236f12f759ec604efb`） | archived |
@@ -3374,7 +3374,7 @@ R5.125(a) 涵盖任一申请人的亲生或收养受抚养子女。(b) 规定未
 
 ### SRC-500 马来西亚 · 联邦宪法马来文译本（2020 年重印本，Part III 与附表一、二）
 
-内政部网站发布的总检察署马来文译本，重印至 2020-10-15（最后修订 Act A1603）。封面注明在依 Art. 160B 宣布为权威文本之前不是法律文本；英文权威重印本在 LOM 返回 HTTP 500，故用本译本加 SRC-501 原文。2020 年后 LOM 修订表在 A1603 与 A1752 之间只列 A1663（2022），其内容未核对。印刷页与物理页的差值不固定（插有修订注释页），常用定位：Art. 15、15A p39–40；Art. 19(1)–(2) p44，19(3)、(9) p46；Art. 24 p51；Art. 25(1)(c) p52；Art. 25(2)、26(2) p54；附表一誓词 p359；附表二第三部分 s.20 p372–373。
+内政部网站发布的总检察署马来文译本，重印至 2020-10-15（最后修订 Act A1603）。封面注明在依 Art. 160B 宣布为权威文本之前不是法律文本；英文权威重印本在 LOM 返回 HTTP 500，故用本译本加 SRC-501 原文。2020 年后 LOM 修订表在 A1603 与 A1752 之间只列 A1663（2022），其内容未核对。印刷页与物理页的差值不固定（插有修订注释页），常用定位：Art. 15、15A p39–40；Art. 18(1) p42（按登记时的年龄确定是否须先宣誓）；Art. 19(1)–(2) p44，19(3)、(9) p46；Art. 24 p51；Art. 25(1)(c) p52；Art. 25(2)、26(2) p54；附表一誓词 p359；附表二第三部分 s.20 p372–373。
 
 - `policy-sources/2020-10-15-my-moha-federal-constitution-bm-reprint2020.pdf` → <https://www.moha.gov.my/utama/images/akta-pekeliling-garispanduan/bhg-pendaftaran-negara-pertubuhan/akta/0.0_Perlembagaan-Persekutuan-Cetakan-Semula-2020-1.pdf>
 
@@ -3382,7 +3382,7 @@ moha.gov.my 证书链缺中间证书，系统 curl（LibreSSL）握手失败，�
 
 ### SRC-501 马来西亚 · Constitution (Amendment) Act 2025 [Act A1752]
 
-s.1(2) p3 生效日由最高元首刊宪指定；s.2 p3–4（Art. 15(1) 加马来语、15(2) 年龄 21→18）；s.3 p4（15A）；s.6 p5（Art. 19 年龄）；s.8 p6（Art. 26(2) 起算点）；s.12 p8（待审申请按旧法）。物理页即 PDF 页序。
+s.1(2) p3 生效日由最高元首刊宪指定，不同条文可指定不同日期；s.2 p3–4（(a) Art. 15(1) 加 (c) 马来语 p4，(b) 15(2) 年龄 21→18 p4，(c) 删去 15(3) p4）；s.3 p4（15A 年龄 21→18）；s.4 p4（删去 16A）；s.5 p4（新 Art. 18(1a)：未满 18 岁登记为公民者满 18 岁后 48 个月内须宣誓，否则丧失公民身份）；s.6 p5（Art. 19(1)、(2) 年龄 21→18）；s.7 p5（Art. 23 放弃国籍）；s.8 p6（Art. 26(2) 改自以登记取得公民身份之日起算）；s.9 p6（26A 年龄）；s.10 p6（附表一誓词）；s.11 p6–8（附表二第二部分依法取得公民身份、第三部分）。其中 s.11(a)(iii) p7 新增的附表二第二部分 s.3(3) 针对在联邦境外出生、父母一方依同部分 s.1(c) 取得公民身份且该父母不在联邦居住的子女。该子女不依法取得公民身份，该父母可以为子女申请登记。s.12(1) p8（生效前出生者的公民身份按未修正的第三部分处理）；s.12(2) p8（生效前已递交、生效时仍待审的申请按未修正的第三部分处理）。物理页即 PDF 页序。2026-11-29（任务 153）逐条核对原文。
 
 - `policy-sources/2025-03-20-my-lom-act-a1752-constitution-amendment-2025.pdf` → <https://lom.agc.gov.my/ilims/upload/portal/akta/outputaktap/2759695_BI/A1752%20Constitution%20(Amendment)%20Act%202025.pdf>
 
@@ -3390,8 +3390,10 @@ s.1(2) p3 生效日由最高元首刊宪指定；s.2 p3–4（Art. 15(1) 加马�
 
 修订表是对 `json-amendment-fc-2024.php` 的 POST 响应（参数 start=100），内容经 AES-256-GCM 加密。用页面快照里的 `SEARCH_RESPONSE_KEY` 按 LOM `js/responseCrypto.js` 的格式（Base64 解码后前 12 字节为 IV、其后 16 字节为 tag、余下为密文）解密，A1752 两条记录为 `"COMMENCEMENTREMARK": "NOT YET IN FORCE"` 与 `"BELUM BERKUAT KUASA"`，御准日 07/03/2025，刊宪日 2025-03-20。任务 113 复核解密结果一致。每周核对用 GET 取不到相同响应，该文件报"变"或抓取失败属预期，须按本方法人工复核。
 
-- `policy-sources/2026-11-24-my-lom-federal-constitution-page.html` → <https://lom.agc.gov.my/federal-constitution.php?language=BI>
-- `policy-sources/2026-11-24-my-lom-fc-amendment-list-encrypted.json` → <https://lom.agc.gov.my/json-amendment-fc-2024.php>
+2026-11-29（任务 153）按同一方法重取：POST 参数 draw=1、start=0、length=300、order[0][column]=0、order[0][dir]=desc，一次得到全部 120 条（旧快照 start=100 只含最后 20 条）；页面里的 `SEARCH_RESPONSE_KEY` 未变。A1752 两条仍为 `"COMMENCEMENTREMARK": "NOT YET IN FORCE"`／`"BELUM BERKUAT KUASA"`，`COMMENCEMENTDATE` 为空。A1752 之后只多出 Act A1767（Constitution (Amendment) (No. 2) Act 2025，2025-07-18 刊宪，2026-10-01 生效），只修改 Art. 56、57、65（国会议长与秘书），与第三部分公民身份无关，未另登记。页面快照与 2026-11-24 版只差访问计数。旧快照 `policy-sources/2026-11-24-my-lom-federal-constitution-page.html`（sha256 `94564a6c5c95ea63956f8ba84a95bba0c184499bbaf66960f74e6ddab27d731d`）与 `policy-sources/2026-11-24-my-lom-fc-amendment-list-encrypted.json`（sha256 `1fe5ab6eaf6563c9e33b21608974deb75c7fa161eb8c2ad0f9a471f48bb0f92c`）保留在私有快照库。
+
+- `policy-sources/2026-11-29-my-lom-federal-constitution-page.html` → <https://lom.agc.gov.my/federal-constitution.php?language=BI>
+- `policy-sources/2026-11-29-my-lom-fc-amendment-list-encrypted.json` → <https://lom.agc.gov.my/json-amendment-fc-2024.php>
 
 ### SRC-503 马来西亚 · Immigration Act 1959/63 [Act 155]（2006 年重印本）
 
