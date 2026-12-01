@@ -1487,6 +1487,154 @@ describe('admission, fees and pathway results', () => {
     expect(condition(rc, 'C44-EB5-PETITION').explanation).toContain('USD 8950');
   });
 
+  test('review166-1: separate I-829 uses the investor’s window from the effective date', () => {
+    const separate: UsFullRequest = {
+      ...i829,
+      separatePetition: true,
+      principalConditional: '2024-12-01',
+      permanentResident: '2025-02-01',
+      fees: { channel: 'paper' },
+    };
+    const filing = (simulationDate: string) =>
+      condition({ ...separate, simulationDate }, 'TIME-CONDITIONS-FILING');
+    expect(filing('2026-11-29').status).toBe('UNKNOWN');
+    // The investor’s last day is Sunday, so Monday is on time for paper receipt.
+    expect(filing('2026-11-30')).toMatchObject({
+      status: 'MET',
+      sources: expect.arrayContaining([
+        expect.objectContaining({
+          srcId: 'SRC-318',
+          locator: expect.stringContaining('216.6(a)(1)(ii)'),
+        }),
+      ]),
+    });
+    const late = { ...separate, simulationDate: '2026-12-01' };
+    expect(condition(late, 'TIME-CONDITIONS-FILING').status).toBe('UNKNOWN');
+    for (const [lateFilingExcuse, status] of [
+      ['cleared', 'MET'],
+      ['barred', 'NOT_MET'],
+    ] as const) {
+      expect(
+        condition(
+          {
+            ...late,
+            conditions: { investor: { ...investor, lateFilingExcuse } },
+          },
+          'TIME-CONDITIONS-FILING',
+        ).status,
+      ).toBe(status);
+    }
+    const upcoming = {
+      ...separate,
+      simulationDate: '2026-11-30',
+      principalConditional: '2025-04-01',
+      permanentResident: '2025-06-01',
+    };
+    expect(path(upcoming)).toMatchObject({
+      status: 'FUTURE',
+      earliestDate: '2027-01-04',
+    });
+    expect(
+      condition(
+        { ...upcoming, principalConditional: undefined },
+        'TIME-CONDITIONS-FILING',
+      ),
+    ).toMatchObject({
+      status: 'UNKNOWN',
+      explanation: expect.stringContaining('date the investor'),
+    });
+  });
+
+  test('review166-1: an EB-5 fee that spans the effective date needs a postmark', () => {
+    const base: UsFullRequest = {
+      ...i829,
+      simulationDate: '2026-11-29',
+      permanentResident: '2024-12-05',
+      fees: { channel: 'paper' },
+    };
+    const fee = (request: UsFullRequest) => condition(request, 'C44-I829');
+    expect(fee(base)).toMatchObject({
+      status: 'UNKNOWN',
+      pendingDetails: ['PD-265'],
+      explanation: expect.stringMatching(
+        /postmark.*2026-11-30.*USD 3750.*USD 5000/,
+      ),
+    });
+    const chinese = evaluateUnitedStatesFull({ ...base, locale: 'zh-CN' });
+    expect(
+      chinese.columns[0].pathways[0].checks.find(
+        ({ id }) => id === 'US-C44-I829',
+      )?.explanation,
+    ).toBe(
+      '金额待确认，取决于邮戳日。邮戳早于 2026-11-30 为 USD 3750，自该日起为 USD 5000。',
+    );
+    for (const [filingOn, amount] of [
+      ['2026-11-28', 3750],
+      ['2026-11-30', 5000],
+    ] as const) {
+      expect(fee({ ...base, fees: { ...base.fees, filingOn } })).toMatchObject({
+        status: 'MET',
+        explanation: `Scheduled form fee: USD ${amount}.`,
+      });
+    }
+    const initial: UsFullRequest = {
+      ...eb5,
+      simulationDate: base.simulationDate,
+      employment: {
+        ...eb5.employment,
+        investment: { ...eb5.employment!.investment, regionalCenter: true },
+      },
+      fees: { ...base.fees, eb5Amendment: false },
+    };
+    expect(condition(initial, 'C44-EB5-PETITION')).toMatchObject({
+      status: 'UNKNOWN',
+      explanation: expect.stringMatching(/postmark.*USD 4675.*USD 8950/),
+    });
+  });
+
+  test('review166-1: I-527 and I-526E amendment fees are distinct', () => {
+    const amendment: UsFullRequest = {
+      ...eb5,
+      simulationDate: '2026-11-30',
+      employment: {
+        ...eb5.employment,
+        investment: { ...eb5.employment!.investment, regionalCenter: true },
+      },
+      fees: { channel: 'paper', eb5Amendment: true },
+    };
+    const fee = (fees?: UsFullRequest['fees']) =>
+      condition(
+        { ...amendment, fees: { ...amendment.fees, ...fees } },
+        'C44-EB5-PETITION',
+      );
+    expect(fee()).toMatchObject({
+      status: 'UNKNOWN',
+      title: 'I-526E / I-527 fee',
+    });
+    expect(fee({ eb5AmendmentForm: 'i526e' })).toMatchObject({
+      status: 'MET',
+      title: 'I-526E fee',
+      explanation: 'Scheduled form fee: USD 7775.',
+    });
+    expect(fee({ eb5AmendmentForm: 'i527' })).toMatchObject({
+      status: 'MET',
+      title: 'I-527 fee',
+      explanation: 'Scheduled form fee: USD 10330.',
+      sources: expect.arrayContaining([
+        {
+          srcId: 'SRC-316',
+          locator: 'Form G-1055 edition 11/30/26, p19, I-527',
+        },
+      ]),
+    });
+    expect(
+      fee({ eb5AmendmentForm: 'i527', filingOn: '2026-11-29' }),
+    ).toMatchObject({
+      status: 'UNKNOWN',
+      explanation: expect.stringContaining('this form has no earlier fee rate'),
+    });
+  });
+
   test('N-400 waiver at 150%, reduced at 400%, and available channels', () => {
     const fees = {
       channel: 'paper' as const,

@@ -1781,3 +1781,4 @@
 |---|---|---|
 | 2440 | 任务 166：逐项核对 65 条来源变化并刷新快照登记，同步美国 I-829 版次过渡及 EB-5 费用说明，补双语回归。 | `docs/SOURCES.md`、`docs/tasks/reports/166-source-refresh-dec.md`、美国政策参数、引擎及网页文案与测试 |
 | 2301 | 依赖安全告警：锁文件里的 cross-spawn 7.0.6 升到 7.1.2（eslint 的传递依赖，仅开发工具链）；只改这一项 | `pnpm-lock.yaml` |
+| 2441 | 任务 166 审核修正（review166-1）：I-829 家属单独递交按生效日与主投资人窗口判定；EB-5 费用处理跨档邮戳，并区分 I-526E 修订与 I-527。核对全文、修正来源定位，补引擎及旧链接回归。 | 美国参数、引擎、问卷及测试、`docs/SOURCES.md`、`docs/pending-details.md`、`docs/tasks/reports/166-source-refresh-dec.md` |

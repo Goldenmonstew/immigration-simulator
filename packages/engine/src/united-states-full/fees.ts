@@ -22,7 +22,10 @@ export function feeChecks(
   const law = v.fees.value;
   const consular = v.consularFees.value;
   const eb5 = v.eb5Fees.value;
-  const rates = date < eb5.effective ? eb5.old : eb5.current;
+  const eb5CrossesSwitch =
+    !a?.filingOn &&
+    request.simulationDate < eb5.effective &&
+    receipt >= eb5.effective;
   const immigrantApplication =
     request.pathway === 'US-FAMILY' ||
     request.pathway === 'US-EMPLOYMENT' ||
@@ -60,6 +63,36 @@ export function feeChecks(
     );
   const paperOnly = (amount: number) =>
     channel === 'online' ? undefined : amount;
+  const eb5Sources = [...s.fee, ...s.eb5Fee];
+  const eb5Fee = (
+    id: string,
+    form: string,
+    old: number | undefined,
+    current: number,
+    sources = eb5Sources,
+  ) => {
+    const amount = date < eb5.effective ? old : current;
+    const detail: [string, string] | undefined =
+      old !== undefined && eb5CrossesSwitch
+        ? [
+            `金额待确认，取决于邮戳日。邮戳早于 ${eb5.effective} 为 USD ${old}，自该日起为 USD ${current}。`,
+            `Confirm the postmark date to determine the fee. A postmark before ${eb5.effective} costs USD ${old} and a postmark on or after that date costs USD ${current}.`,
+          ]
+        : old === undefined && (eb5CrossesSwitch || amount === undefined)
+          ? [
+              `请确认邮戳日。I-527 自 ${eb5.effective} 起适用 USD ${current}，此前无该表费率。`,
+              `Confirm the postmark date. The I-527 fee of USD ${current} applies from ${eb5.effective}; this form has no earlier fee rate.`,
+            ]
+          : undefined;
+    return fee(
+      id,
+      form,
+      detail || amount === undefined ? undefined : paperOnly(amount),
+      sources,
+      'PD-265',
+      channel === 'online' ? undefined : detail,
+    );
+  };
   const lookup = (amounts: { online: number; paper: number }) =>
     channel
       ? amounts[channel]
@@ -138,15 +171,7 @@ export function feeChecks(
     case 'US-CONDITIONS':
       if (request.conditional === 'investor') {
         reliefStatus = relief(false);
-        checks.push(
-          fee(
-            'I829',
-            'I-829',
-            paperOnly(rates.i829),
-            [...s.fee, ...s.eb5Fee],
-            'PD-265',
-          ),
-        );
+        checks.push(eb5Fee('I829', 'I-829', eb5.old.i829, eb5.current.i829));
       } else if (request.conditional === 'marriage') {
         const abuse = request.conditions?.marriage?.filing === 'abuse';
         const exemption = reviewed(request.conditions?.marriage?.waiverBasis);
@@ -244,27 +269,62 @@ export function feeChecks(
       if (e?.category === 'eb5') {
         const regional = e.investment?.regionalCenter;
         const amendment = a?.eb5Amendment;
-        const amount =
-          regional === false
-            ? rates.i526
-            : regional === true && amendment === false
-              ? rates.i526e + rates.integrity
-              : regional === true && amendment === true
-                ? rates.amendment
-                : undefined;
-        checks.push(
-          fee(
-            'EB5-PETITION',
-            regional === false
-              ? 'I-526'
-              : regional
-                ? 'I-526E'
-                : 'I-526 / I-526E',
-            amount === undefined ? undefined : paperOnly(amount),
-            [...s.fee, ...s.eb5Fee],
-            'PD-265',
-          ),
-        );
+        const id = 'EB5-PETITION';
+        if (regional === false) {
+          checks.push(eb5Fee(id, 'I-526', eb5.old.i526, eb5.current.i526));
+        } else if (regional && amendment === false) {
+          checks.push(
+            eb5Fee(
+              id,
+              'I-526E',
+              eb5.old.i526e + eb5.old.integrity,
+              eb5.current.i526e + eb5.current.integrity,
+            ),
+          );
+        } else if (regional && amendment === true) {
+          const form = a?.eb5AmendmentForm;
+          if (form === 'i527') {
+            checks.push(
+              eb5Fee(id, 'I-527', undefined, eb5.current.i527, s.i527Fee),
+            );
+          } else if (
+            form === 'i526e' ||
+            (!eb5CrossesSwitch && date < eb5.effective)
+          ) {
+            checks.push(
+              eb5Fee(id, 'I-526E', eb5.old.amendment, eb5.current.amendment),
+            );
+          } else {
+            const detail: [string, string] = [
+              `请确认所递交的表格。邮戳自 ${eb5.effective} 起，I-526E 修订为 USD ${eb5.current.amendment}，I-527 为 USD ${eb5.current.i527}。`,
+              `Confirm which form you are filing. For postmarks from ${eb5.effective}, an I-526E amendment costs USD ${eb5.current.amendment} and Form I-527 costs USD ${eb5.current.i527}.`,
+            ];
+            if (eb5CrossesSwitch) {
+              detail[0] += ` 邮戳早于该日的 I-526E 修订为 USD ${eb5.old.amendment}。`;
+              detail[1] += ` An I-526E amendment postmarked before that date costs USD ${eb5.old.amendment}.`;
+            }
+            checks.push(
+              fee(
+                id,
+                'I-526E / I-527',
+                undefined,
+                [...eb5Sources, ...s.i527Fee],
+                'PD-265',
+                detail,
+              ),
+            );
+          }
+        } else {
+          checks.push(
+            fee(
+              id,
+              regional ? 'I-526E' : 'I-526 / I-526E',
+              undefined,
+              eb5Sources,
+              'PD-265',
+            ),
+          );
+        }
       } else if (e?.category === 'gold-card') {
         const people = e.gold?.includedPeople;
         checks.push(

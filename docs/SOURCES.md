@@ -297,7 +297,7 @@
 | SRC-315 | LAW | 军人入籍 INA 328、329 | https://uscode.house.gov/us/usc/t8/s1439/ | 见各快照 | 2026-11-23；部分快照 2026-11-29 | `policy-sources/2026-11-29-us-usc-8usc1439.html`（sha256 `cc1b672ff07ddf1a3fb6f2092875801753994c99411b4140c3ca7fd79c22a9e6`）；`policy-sources/2026-11-29-us-usc-8usc1440.html`（sha256 `4b0fcb7571c5096327908e3c34391987c2981d3a70b04af2c5ed1ec153b1ca73`）；`policy-sources/2026-11-19-us-ecfr-8cfr-part328.xml`（sha256 `9fce72e00780051222ee9f225f83745446a0d8a631bd05da66734cea38d3c2c5`）；`policy-sources/2026-11-19-us-ecfr-8cfr-part329.xml`（sha256 `8347744e7da91d2172450c323aa213b4f0e36f9ad217f8117c10595a69d724aa`）；`policy-sources/2026-11-23-us-pm-v12-i-ch2.html`（sha256 `166e6c38b0a3a48c4d89903129376ffb0093e5761e4354c380c704817763c1d7`）；`policy-sources/2026-11-23-us-pm-v12-i-ch3.html`（sha256 `7160846917dd69fe3828aa898a45656f5785a82d615d40865a83abff6c70ce2c`） | archived |
 | SRC-316 | GUIDANCE | USCIS 费用与减免表 | https://www.uscis.gov/sites/default/files/document/forms/g-1055.pdf | 见各快照 | 2026-11-23；部分快照 2026-12-01 | `policy-sources/2026-11-30-us-g1055.pdf`（sha256 `07877dbdc03f310489b4c92d05a437f56d1050ea8845f3cf1547ae05830105f3`）；`policy-sources/2026-11-23-us-i912instr.pdf`（sha256 `d1cb9f27aedd1102666cfd58c9e1b28cfbbf8277376422f193ab6cfa43274de3`）；`policy-sources/2026-11-19-us-ecfr-8cfr-part106.xml`（sha256 `1fa7114a39364197e234ed909dd6870cb535a5dc88a3062a1a69d8fb9a719df2`） | archived |
 | SRC-317 | LAW | 领馆办理费用 | https://www.ecfr.gov/api/versioner/v1/full/2026-11-19/title-22.xml?section=22.1 | 见各快照 | 2026-11-23 | `policy-sources/2026-11-19-us-ecfr-22cfr22.1.xml`（sha256 `e92313c52e721dac29b32ad4c78ccbcf699ffdbc650a2048249fecd351fb7eea`） | archived |
-| SRC-318 | LAW | EB-5 费用生效调整 | https://www.federalregister.gov/documents/full_text/text/2026/09/30/2026-20016.txt | 见各快照 | 2026-11-23 | `policy-sources/2026-09-30-us-fr-2026-20016-eb5-fee-rule.txt`（sha256 `73ff337ef7f191dd493189a2e10cbc8f616944a43cac6fe1c154cd5de79b823c`） | archived |
+| SRC-318 | LAW | EB-5 费用与 I-829 家属递交最终规则（91 FR 61940–61985，FR Doc. 2026-20016） | https://www.federalregister.gov/documents/full_text/text/2026/09/30/2026-20016.txt ；https://www.govinfo.gov/content/pkg/FR-2026-09-30/pdf/2026-20016.pdf | 2026-09-30 公布，2026-11-30 生效 | 2026-11-23；PDF 2026-12-01 | `policy-sources/2026-09-30-us-fr-2026-20016-eb5-fee-rule.txt`（sha256 `73ff337ef7f191dd493189a2e10cbc8f616944a43cac6fe1c154cd5de79b823c`） | archived |
 | SRC-319 | LAW | H.R. 1 基准费率与 FY2027 调整 | https://www.federalregister.gov/documents/full_text/html/2026/04/29/2026-08333.html | 见各快照 | 2026-11-23 | `policy-sources/2026-04-29-us-fr-2026-08333-hr1-fees.html`（sha256 `aa3d9488dd2a18e8be0a744ce76ca70018aa6e83dfcff7f4a6cd3312e1b7c4d1`）；`policy-sources/2026-10-01-us-fr-2026-20187-hr1-fees-fy2027.html`（sha256 `6343c4f3d3e4fb214b699481522ca489b84e896b91c395a829d8acc30195d4dd`） | archived |
 | SRC-320 | LAW | BOE · LO 4/2000，外国人组织法 | https://www.boe.es/buscar/act.php?id=BOE-A-2000-544 | 各文书版本见原件 | 2026-11-23 | `policy-sources/2026-11-23-es-lo4-2000.html`（sha256 `f19cbf7f1ceb94fe9ec699240b41afe1ee65f7ff90382c6eece43feaee1e99b2`） | archived |
 | SRC-321 | LAW | BOE · RD 1004/2015，入籍程序条例 | https://www.boe.es/eli/es/rd/2015/11/06/1004/con | 各文书版本见原件 | 2026-12-01 | `policy-sources/2026-12-01-es-rd1004.html`（sha256 `1231d59cab5c6daffbec8ce2d2a922d0dcac4b69672916a52bbe600ffec2dc4f`） | archived |
@@ -1689,7 +1689,7 @@ Understanding IELTS test scores 下的 Overall band score 小节说明，成绩�
 
 - `policy-sources/2026-11-21-us-pm-v6-g-ch7.html` → <https://www.uscis.gov/policy-manual/volume-6-part-g-chapter-7>
 - `policy-sources/2026-11-30-us-i829instr.pdf` → <https://www.uscis.gov/sites/default/files/document/forms/i-829instr.pdf>
-- 11/30/26 版 p1 `Who May File Form I-829?` 明确相关条件居民子女或前配偶未列入主投资人申请时须单独递交，p6 `Part 6` 将子女邮寄地址限制为与主申请人所填地址不同的情形。此前版本：`2026-11-23-us-i829instr.pdf`（edition 01/20/25）。
+- 11/30/26 版 p1 `Who May File Form I-829?` 明确相关条件居民子女或前配偶未列入主投资人申请时须单独递交，物理 p6 `Part 4, Items 7.a–7.h` 将子女邮寄地址限制为与主申请人所填地址不同的情形。此前版本：`2026-11-23-us-i829instr.pdf`（edition 01/20/25）。
 
 ## SRC-299 外国人登记、随身携证、换卡与地址申报
 
@@ -1910,16 +1910,19 @@ Form I-485 Part 9 Item 56 列出的境内调整公共负担豁免类别如下。
 - `policy-sources/2026-11-23-us-i912instr.pdf` → <https://www.uscis.gov/sites/default/files/document/forms/i-912instr.pdf>
 - `policy-sources/2026-11-19-us-ecfr-8cfr-part106.xml` → <https://www.ecfr.gov/api/versioner/v1/full/2026-11-19/title-8.xml?part=106>
 - G-1055 edition 11/30/26 p32 的 N-336 行列明适格 I-912 豁免为 USD 0。
-- 新版物理页码：p2 USCIS Immigrant Fee，pp2–3 区域中心 Integrity Fund 年费（按财政年度），p4 G-325R，p6 I-90，p10 I-130／I-131A，p11 I-140，pp16–18 I-485，p18 I-526／I-526E（含首次递交的诚信基金费及修订费），p24 I-751，p27 I-829，pp29–30 I-907，p32 N-336／N-400，p42 起 Appendix B。申请费生效日与邮戳见 SRC-318 DATES。此前版本：`2026-11-23-us-g1055.pdf`（edition 11/19/26）。
+- 新版物理页码：p2 USCIS Immigrant Fee，pp2–3 区域中心 Integrity Fund 年费（按财政年度），p4 G-325R，p6 I-90，p10 I-130／I-131A，p11 I-140，pp16–18 I-485，p18 I-526／I-526E（含首次递交的诚信基金费及修订费），p19 I-527，p24 I-751，p27 I-829，pp29–30 I-907，p32 N-336／N-400，p42 起 Appendix B。申请费生效日与邮戳见 SRC-318 DATES。此前版本：`2026-11-23-us-g1055.pdf`（edition 11/19/26）。
 
 ## SRC-317 领馆办理费用
 
 - `policy-sources/2026-11-19-us-ecfr-22cfr22.1.xml` → <https://www.ecfr.gov/api/versioner/v1/full/2026-11-19/title-22.xml?section=22.1>
 - 22 CFR §22.1 第 35(a) 项 *Determining Returning Resident Status* 对应 DS-117，费用 USD 180。第 32–34 项对应其他移民签证服务。
 
-## SRC-318 EB-5 费用生效调整
+## SRC-318 EB-5 费用与 I-829 家属递交最终规则
 
 - `policy-sources/2026-09-30-us-fr-2026-20016-eb5-fee-rule.txt` → <https://www.federalregister.gov/documents/full_text/text/2026/09/30/2026-20016.txt>
+- 官方 PDF 全文（46 页，含文本版略去的图表）→ <https://www.govinfo.gov/content/pkg/FR-2026-09-30/pdf/2026-20016.pdf>。快照 `2026-09-30-us-fr-2026-20016-eb5-fee-rule.pdf`，SHA-256 `1c781b86544ba568733eb878c7e85d5b50dc615c8f7c272a63572e31bf6766ca`，现置于 `<scratchpad>/task-166-sources/`，待归入私有快照库。
+- 91 FR 61940 DATES：规则自 2026-11-30 生效，新申请费按该日及此后邮戳适用。61942–61943 Table 1 列新旧费用。61984 8 CFR 106.2(d)(1)–(4) 定位申请人费率。I-527 是特定旧版 I-526 的修订表，费用 USD 10,330（SRC-316 edition 11/30/26 物理 p19 的 I-527 行金额一致，行标题末尾误印为 I-527，适用对象以 8 CFR 106.2(d)(3) 为准）。
+- 91 FR 61958–61959 IV.E.2、61985 8 CFR 216.6(a)(1)(ii) 及 (A)–(D)：家属未列入投资人的 I-829 时按投资人窗口递交，投资人身故或未递交时按其原本应适用的窗口。书面晚递理由与纸件收件仍见 SRC-079 §1186b(d)(2)、SRC-081 Vol 1 Part B Ch 6(E)。
 
 ## SRC-319 H.R. 1 基准费率与 FY2027 调整
 

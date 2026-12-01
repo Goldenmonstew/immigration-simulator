@@ -9,6 +9,7 @@ import { usePathname } from 'next/navigation';
 import { unitedStatesFull2026_11 } from '@uk-immigration/policy-data';
 import { afterEach, expect, test, vi } from 'vitest';
 import legacyImmigrantLinks from './fixtures/united-states-legacy-links.json';
+import review166Main from './fixtures/united-states-review166-main.json';
 import { storedReadbackCases } from './readback-cases';
 import UnitedStatesPage from '../app/united-states/page';
 import UnitedStatesPolicyPage from '../app/united-states/policy/page';
@@ -31,6 +32,7 @@ import {
 import {
   employmentFields,
   familyFields,
+  feeFields,
   processFields,
   usStepDefinitions,
   type UsField,
@@ -1718,6 +1720,95 @@ test('task 166: the EB-5 policy note distinguishes postmarks and annual regional
   expect(en).toContain('separate annual fee by fiscal year');
   expect(zh).toContain('按邮戳日期适用新费率');
   expect(zh).toContain('区域中心另有按财政年度缴交的年费');
+});
+
+// Links and expected findings were generated from origin/main at f118aa57.
+test.each(review166Main)(
+  'review166-1 preserves main’s checks for $name except for the reviewed change',
+  (baseline) => {
+    const expectedChecks = Object.fromEntries(
+      baseline.checks.split(' ').map((check) => check.split('=')),
+    );
+    const separate = baseline.name === 'I-829 separate on the effective date';
+    const crosses = baseline.name === 'I-829 paper receipt crosses the switch';
+    const ambiguous =
+      baseline.name === 'EB-5 legacy amendment answer after the rule';
+    if (separate) expectedChecks['US-TIME-CONDITIONS-FILING'] = 'MET';
+    if (crosses) expectedChecks['US-C44-I829'] = 'UNKNOWN';
+    if (ambiguous) expectedChecks['US-C44-EB5-PETITION'] = 'UNKNOWN';
+
+    const { result } = readPageResult(us, 'en', baseline.link);
+    const pathway = result?.columns[0].pathways[0] as UsFullPathway | undefined;
+    expect(pathway).toBeDefined();
+    expect(pathway!.status).toBe(separate ? 'MET' : baseline.status);
+    expect(pathway!.approvalStatus).toBe(
+      separate ? 'MET' : baseline.approvalStatus,
+    );
+    expect(pathway!.earliestDate).toBe(
+      separate ? '2026-11-30' : baseline.earliestDate,
+    );
+    expect(pathway!.approvalEarliestDate).toBe(
+      separate ? '2026-11-30' : baseline.approvalEarliestDate,
+    );
+    expect(
+      Object.fromEntries(pathway!.checks.map(({ id, status }) => [id, status])),
+    ).toEqual(expectedChecks);
+    const fee = pathway!.checks.find(
+      ({ id }) => id === 'US-C44-I829' || id === 'US-C44-EB5-PETITION',
+    );
+    if (crosses) {
+      expect(fee?.explanation).toMatch(/postmark.*USD 3,750.*USD 5,000/);
+    } else if (ambiguous) {
+      expect(fee?.explanation).toMatch(/I-526E.*USD 7,775.*I-527.*USD 10,330/);
+    } else {
+      expect(fee?.explanation).toBe(baseline.fee);
+    }
+  },
+);
+
+test('review166-1: the regional center amendment questions and share distinguish I-527', () => {
+  const baseline = review166Main.find(
+    ({ name }) => name === 'EB-5 legacy amendment answer after the rule',
+  )!;
+  const legacy = decodeDraft(us, baseline.link)!;
+  const draft: UsDraft = {
+    ...legacy,
+    fees: { ...legacy.fees, eb5AmendmentForm: 'i527' },
+  };
+  const fields = feeFields.filter(({ name }) =>
+    name.startsWith('eb5Amendment'),
+  );
+  const html = (draft: UsDraft, locale: 'zh-CN' | 'en') =>
+    render(
+      <UsFields
+        fields={fields}
+        values={{ ...draft.fees }}
+        draft={draft}
+        prefix="us-fees"
+        errors={{}}
+        change={() => {}}
+      />,
+      locale,
+    );
+  expect(html(draft, 'en')).toContain(
+    'I-527 (amendment to a qualifying legacy I-526)',
+  );
+  expect(html(draft, 'zh-CN')).toContain('I-527（特定旧版 I-526 修订）');
+  const standalone: UsDraft = {
+    ...draft,
+    employment: { category: 'eb5', investment: { regionalCenter: false } },
+  };
+  expect(html(standalone, 'en')).not.toContain('us-fees-eb5Amendment');
+  const { result } = readPageResult(us, 'en', encodeDraft(us, draft));
+  expect(
+    result?.columns[0].pathways[0].checks.find(
+      ({ id }) => id === 'US-C44-EB5-PETITION',
+    ),
+  ).toMatchObject({
+    status: 'MET',
+    title: 'I-527 fee',
+    explanation: 'Scheduled form fee: USD 10,330.',
+  });
 });
 
 test('amounts in result explanations are grouped (review96-1 suggestion 3)', () => {

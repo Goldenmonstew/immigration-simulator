@@ -1140,7 +1140,11 @@ const messages = {
     '申请加急处理（I-907）',
     'Premium processing (I-907)',
   ],
-  'us.field.eb5Amendment': ['EB-5 修改申请', 'EB-5 amendment'],
+  'us.field.eb5Amendment': [
+    '递交的是 I-526E 修订或 I-527 吗？',
+    'Are you filing an I-526E amendment or Form I-527?',
+  ],
+  'us.field.eb5AmendmentForm': ['修订所用表格', 'Form used for the amendment'],
   'us.field.specialFeeExemption': [
     '属于法定免费类别',
     'In a statutory fee-exempt category',
@@ -1213,12 +1217,12 @@ const messages = {
     'Green cards through a recent marriage, or through EB-5, are conditional.',
   ],
   'us.hint.principalConditional': [
-    '随父母或投资人取得条件绿卡时填写。',
-    'Enter if you became a conditional resident with a parent or the investor.',
+    '如通过父母或投资人取得条件绿卡，请填其取得条件居留的日期。两人的日期可以不同。',
+    'If you obtained conditional status through a parent or investor, enter the date they obtained it. The two dates may differ.',
   ],
   'us.hint.separatePetition': [
-    '配偶或子女不包括在主申请人的申请中时选“是”。',
-    'Choose Yes if a spouse or child is not included in the principal’s petition.',
+    '家属未列入主申请人的申请时选“是”。I-829 也包括适用的前配偶。',
+    'Choose Yes if a family member is filing separately. For I-829, this includes qualifying former spouses.',
   ],
   'us.hint.spouseCitizenSince': [
     '出生即为公民可留空。',
@@ -1589,6 +1593,11 @@ const messages = {
   'us.option.reentry-permit': ['回美证', 'Reentry permit'],
   'us.option.sb1': ['SB-1 返美签证', 'SB-1 returning resident visa'],
   'us.option.continuous-journey': ['连续行程', 'Continuous journey'],
+  'us.option.i526e': ['I-526E 修订', 'I-526E amendment'],
+  'us.option.i527': [
+    'I-527（特定旧版 I-526 修订）',
+    'I-527 (amendment to a qualifying legacy I-526)',
+  ],
   'us.option.i90': ['I-90 换卡', 'I-90 card replacement'],
   'us.option.i131': ['I-131 回美证', 'I-131 reentry permit'],
   'us.option.ds117': ['DS-117 SB-1 资格申请', 'DS-117 SB-1 eligibility'],

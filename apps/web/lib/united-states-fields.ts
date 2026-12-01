@@ -1052,6 +1052,12 @@ export const admissibilityFields: UsField[] = [
 
 // Step 13. Fees and filing method.
 const relief = (...values: string[]) => inRecord('relief', values);
+const regionalInvestor = inDraft(
+  (draft) =>
+    draft.pathway === 'US-EMPLOYMENT' &&
+    category(draft) === 'eb5' &&
+    get(draft, ['employment', 'investment', 'regionalCenter']) === true,
+);
 export const feeFields: UsField[] = [
   choice('channel', ['online', 'paper'], { hint: 'channel' }),
   date('filingOn', { hint: 'filingOn' }),
@@ -1070,9 +1076,11 @@ export const feeFields: UsField[] = [
       forCategories(...i140Categories)(context),
   }),
   bool('eb5Amendment', {
+    when: regionalInvestor,
+  }),
+  choice('eb5AmendmentForm', ['i526e', 'i527'], {
     when: (context) =>
-      context.draft.pathway === 'US-EMPLOYMENT' &&
-      forCategories('eb5')(context),
+      regionalInvestor(context) && context.record.eb5Amendment === true,
   }),
   bool('specialFeeExemption', {
     when: inDraft((draft) => isI485(draft) || isConsular(draft)),

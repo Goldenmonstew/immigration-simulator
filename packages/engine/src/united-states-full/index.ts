@@ -658,6 +658,11 @@ export function evaluateUnitedStatesFull(request: UsFullRequest): UsFullResult {
     }
     case 'US-CONDITIONS': {
       const conditionFiling = conditionsTiming(request, legacy, paper);
+      const separateRule = time.i829SeparateFilingFrom;
+      const separateInvestor =
+        request.conditional === 'investor' &&
+        request.separatePetition &&
+        date >= separateRule.value;
       eligibility = conditionFiling;
       requirements =
         eligibility.status === 'NOT_APPLICABLE'
@@ -673,7 +678,12 @@ export function evaluateUnitedStatesFull(request: UsFullRequest): UsFullResult {
               `按所选渠道，最早收件日为 ${eligibility.earliestDate}。`,
               `Earliest receipt through the selected channel: ${eligibility.earliestDate}.`,
             ]
-          : undefined;
+          : separateInvestor && !request.principalConditional
+            ? [
+                '家属单独递交 I-829 时沿用投资人的窗口。请补填投资人取得条件居留的日期。',
+                'Dependents filing a separate I-829 use the investor’s filing period. Enter the date the investor became a conditional resident.',
+              ]
+            : undefined;
       if (eligibility.status !== 'NOT_APPLICABLE') {
         timingChecks.push(
           check(
@@ -684,6 +694,7 @@ export function evaluateUnitedStatesFull(request: UsFullRequest): UsFullResult {
             legacy?.checks[0]?.sources ?? [
               ...time.conditionsWindowDays.sources,
               ...s.paperReceipt,
+              ...(separateInvestor ? separateRule.sources : []),
             ],
             ['PD-094', 'PD-274'],
             filingDetail,
@@ -709,7 +720,9 @@ export function evaluateUnitedStatesFull(request: UsFullRequest): UsFullResult {
             '单独、豁免或获准逾期递交',
             'Separate, waiver or excused late filing',
             filingAnswer,
-            request.conditional === 'investor' ? s.i829 : s.marriageWaiver,
+            request.conditional === 'investor'
+              ? [...s.i829, ...(separateInvestor ? separateRule.sources : [])]
+              : s.marriageWaiver,
             ['PD-094', 'PD-274'],
             filingDetail,
           ),

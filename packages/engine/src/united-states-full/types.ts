@@ -651,6 +651,7 @@ export interface UsFeeAnswers {
   onlineCategoryAvailable?: UsReview;
   premiumProcessing?: boolean;
   eb5Amendment?: boolean;
+  eb5AmendmentForm?: 'i526e' | 'i527';
   specialFeeExemption?: boolean;
   adjustmentSupplementA?: boolean;
   consularFeeCategory?: 'family' | 'employment' | 'other' | 'diversity';

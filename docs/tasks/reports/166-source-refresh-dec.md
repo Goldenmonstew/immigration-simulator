@@ -8,7 +8,7 @@
 - 美国参数与说明：`packages/policy-data/src/parameters/united-states-2026-11.ts`、`packages/engine/src/united-states-full/maintenance.ts`、`apps/web/i18n/countries/united-states.ts`。
 - 回归：`packages/engine/test/united-states-full.test.ts`、`apps/web/test/united-states.test.tsx`。
 
-复取日志开头 65 条对应的官方响应。57 条为 (a) 页面、元数据或响应差异（含四条原响应未复现的 BOE 条目），6 条为 (b) 项目范围外的正文或行政说明更新，2 条为 (c) 已建模美国流程的说明更新。65 份新文件名列于下表，对应官方 URL、SHA-256 与核对日均登记在来源表。原副本保留。附录文件名沿用各附录版本日，其余按可确认的版本日或本批抓取日命名。沿用原 SRC，未新增 PD。
+复取日志开头 65 条对应的官方响应。57 条为 (a) 页面、元数据或响应差异（含四条原响应未复现的 BOE 条目），5 条为 (b) 项目范围外的正文或行政说明更新，3 条为 (c) 触及已建模美国流程（含 SRC-298 在首轮审核后重新分类）。65 份新文件名列于下表，对应官方 URL、SHA-256 与核对日均登记在来源表。原副本保留。附录文件名沿用各附录版本日，其余按可确认的版本日或本批抓取日命名。沿用原 SRC，未新增 PD。
 
 英国共 24 份快照，11 月 30 日的 Immigration Rules 手册变更记录只列 Student 附录。该次 HC 584 APP ST8–ST10 启用生活费与住宿订金抵扣新额。SRC-048 `#implementation` 明定 11 月 30 日前递交者按旧规则；仓库没有 Student 生活费证明额判定、预算或相关用户文案。其余 21 份英国 HTML 只更新手册日期，2 份 API 响应只更新手册及系统时间戳。英国各附录版本仍按单页正文和 `public_updated_at` 定位。[手册变更记录](https://www.gov.uk/guidance/immigration-rules/updates) · [HC 584 实施段与修订条款](https://www.gov.uk/government/publications/statement-of-changes-to-the-immigration-rules-hc-584-3-september-2026/statement-of-changes-to-the-immigration-rules-hc-584-3-september-2026-accessible#implementation)
 
@@ -64,11 +64,11 @@
 | 46 | SRC-275 | a | 站点页脚的政府标识与导航标题消失，配偶关系条件正文一致。 | 刷新快照 · `2026-12-01-ca-quebec-family-relationship.html` |
 | 47 | SRC-275 | a | 站点页脚的政府标识与导航标题消失，子女关系条件正文一致。 | 刷新快照 · `2026-12-01-ca-quebec-child-relationship.html` |
 | 48 | SRC-276 | a | 站点页脚的政府标识与导航标题消失，MIFI 受理规则正文一致。 | 刷新快照 · `2026-12-01-ca-quebec-reception.html` |
-| 49 | SRC-298 | b | 11/30/26 版 p1 明确特定条件居民子女或前配偶未列入主投资者表时须单独递交，p6 Part 6 调整子女邮寄地址填法。 | 刷新，更新表格说明备注 · `2026-11-30-us-i829instr.pdf` |
-| 50 | SRC-316 | c | 11/30/26 版表更新 EB-5 请愿费用，另列区域中心分财政年度的年费及 I-956 系列收费；建模中的申请费金额已按 SRC-318 分期。 | 刷新，更新费用出处及政策说明 · `2026-11-30-us-g1055.pdf` |
+| 49 | SRC-298 | c | 11/30/26 版 p1 明确特定条件居民子女或前配偶未列入主投资人表时须单独递交。物理 p6 Part 4, Items 7.a–7.h 调整子女邮寄地址填法。 | 刷新并按 SRC-318 修正已建模的家属单独递交窗口 · `2026-11-30-us-i829instr.pdf` |
+| 50 | SRC-316 | c | 11/30/26 版表更新 EB-5 请愿费，物理 p19 新列 I-527。区域中心另有分财政年度的年费及 I-956 系列收费。 | 补 I-527 费及修订表格区别，处理未填邮戳且跨生效日的费用 · `2026-11-30-us-g1055.pdf` |
 | 51 | SRC-321 | a* | 原日志出现 BOE 共同响应指纹，复取 RD 1004/2015 正文与旧版一致（markup-only）。 | 刷新快照 · `2026-12-01-es-rd1004.html` |
 | 52 | SRC-322 | a* | 同一 BOE 指纹；复取 Orden JUS/1625/2016 正文一致（markup-only）。 | 刷新快照 · `2026-12-01-es-orden-jus1625.html` |
-| 53 | SRC-326 | a | 第 115、122、123 条交叉引用处链接边界移动，条文文字连读一致。 | 刷新快照 · `2026-12-01-es-ley31-2022.html` |
+| 53 | SRC-326 | a | 第 115、122、123 条交叉引用处链接边界移动，数个链接改指第 117 条，条文文字连读一致。 | 刷新快照 · `2026-12-01-es-ley31-2022.html` |
 | 54 | SRC-329 | a* | 同一 BOE 指纹；复取 Orden PRE/1490/2012 与旧快照逐字节相同。 | 刷新快照 · `2026-12-01-es-orden-pre1490.html` |
 | 55 | SRC-338 | b | 原公报分析栏增加 RD 1074/2026 境外大学学历认可程序链接，RD 1155/2024 正文一致。 | 刷新，来源备注加入新法规交叉引用 · `2026-12-01-es-publicacion-reglamento.html` |
 | 56 | SRC-346 | a* | 同一 BOE 指纹；复取西法国籍协定适用指令正文一致（markup-only）。 | 刷新快照 · `2026-12-01-es-convenio-francia-instruccion.html` |
@@ -84,9 +84,9 @@
 
 \* SRC-321、322、329、346 四个不同 BOE 文书在原日志中有同一个新正文哈希。重新取得各文书的有效正文，与各自旧件等同。原日志只有指纹，无法还原当时返回文本，暂按站点响应差异归类。
 
-### 涉及现有输出的两项
+### 涉及现有输出的来源
 
-- **SRC-082，Form I-829 → Edition Date。** 11/30/26 版与 01/20/25 版有过渡期。USCIS 明定自 2027-01-04 起只接受新版。把三个值登记为 `i829FormEdition`，投资条件居民的 `C17-I829-PAPER` 双语说明写明分界并链接表格页。表格版本是递件说明，现有纸质渠道判定和路径日期沿用原判断。测试 `task 166: I-829 paper filing explains the official edition transition`。SRC-298 新指南 p1 的亲属分别递件、p6 的子女邮寄地址属于本项目未收集的表格事实，登记来源备注。[I-829 表格页](https://www.uscis.gov/i-829)
+- **SRC-082，Form I-829 → Edition Date。** 11/30/26 版与 01/20/25 版有过渡期。USCIS 明定自 2027-01-04 起只接受新版。把三个值登记为 `i829FormEdition`，投资条件居民的 `C17-I829-PAPER` 双语说明写明分界并链接表格页。表格版本是递件说明，现有纸质渠道判定和路径日期沿用原判断。测试 `task 166: I-829 paper filing explains the official edition transition`。SRC-298 新指南 p1 的家属分别递件触及已收集事实，时间修正见下方审核修正。物理 p6 Part 4, Items 7.a–7.h 的子女邮寄地址只登记来源。[I-829 表格页](https://www.uscis.gov/i-829)
 - **SRC-316，G-1055 11/30/26 版 pp2–3、18、27、32，及 SRC-318，91 FR 61940 DATES、61984–61985。** 新版 G-1055 公布的 I-526、I-526E（含首次递交的诚信基金费及修订费）、I-829 费率已在 `eb5Fees` 以 2026-11-30 为分界登记。政策页将这些申请费按邮戳适用写清，并说明区域中心另有按财政年度缴交的年费。本项目仅计算申请人费用，I-956 系列及区域中心年费是其他主体的费用。更新 fee 与 N-336 的版次、页码。双语渲染测试 `task 166: the EB-5 policy note distinguishes postmarks and annual regional center fees`，原金额回归 `EB-5 fee switch uses filing date; new regional initial fee is $7,850 + $1,100`。[G-1055](https://www.uscis.gov/sites/default/files/document/forms/g-1055.pdf) · [最终规则](https://www.federalregister.gov/documents/full_text/text/2026/09/30/2026-20016.txt)
 
 ## 2. 怎么验证的
@@ -108,3 +108,53 @@
 
 - BOE 历史报警四项可在下一轮用响应标题排查共有指纹。当前正文已逐项对照。
 - 马来西亚移民局已登记的 sfcd-date 过滤覆盖英文月份。这次马来文页面输出马来语月份，仍会触发时钟变化。联邦宪法页的两处页脚分隔符也可能再次触发核对。
+
+## 审核修正（review166-1）
+
+### 1. 做了什么
+
+建议提交 `Fix: 修正美国 EB-5 家属递交期限与费用判定（review166-1）`（PROGRESS 2441）。
+
+- 答卷与政策页：`apps/web/i18n/countries/united-states-form.ts`、`apps/web/i18n/countries/united-states.ts`、`apps/web/lib/united-states-fields.ts`。
+- 引擎与参数：`packages/engine/src/united-states.ts`、`packages/engine/src/united-states-full/index.ts`、`packages/engine/src/united-states-full/fees.ts`、`packages/engine/src/united-states-full/types.ts`、`packages/policy-data/src/parameters/united-states-2026-11.ts`。
+- 回归：`packages/engine/test/united-states.test.ts`、`packages/engine/test/united-states-full.test.ts`、`apps/web/test/united-states.test.tsx`、`apps/web/test/fixtures/united-states-review166-main.json`、`packages/policy-data/test/sources.test.ts`。
+- 登记与交接：`docs/SOURCES.md`、`docs/pending-details.md`、`docs/tasks/reports/166-source-refresh-dec.md`、`PROGRESS.md`。
+
+I-829 家属单独递交自规则生效日起复用投资人的纸件递交窗口，缺投资人取得条件居留的日期则为 `UNKNOWN`。生效前沿用 `origin/main`。EB-5 邮戳留空且从评估日到预计收件日跨费率生效日时，费用项为 `UNKNOWN`，并列两档及邮戳依据。修订问题限定到区域中心 EB-5 的指定表格，区分 I-526E 和 I-527。I-527 按已知表格和适用邮戳报价。旧链接生效前的通用修订答案沿用旧费，进入新费期间后须确认表格。已修正对照表第 49、50、53 项，并把第 49 项归入已建模规则变更。
+
+#### 91 FR 61940–61985 全文对照
+
+逐节核对 I–V 的说明、附表及最后两页的成文修订，用 G-1055 新旧版和 I-829 新指南交叉核对。修订指令只改 8 CFR 106.2 所列 EB-5 费用与 8 CFR 216.6(a)(1)(ii) 的衍生家属规则，并更新 Part 106 授权引文、将原 106.2(d) 顺延为 (e)。下表列出触及现有检查、政策说明或相关边界的条款。[联邦公报 PDF 全文](https://www.govinfo.gov/content/pkg/FR-2026-09-30/pdf/2026-20016.pdf)
+
+| SRC-318 定位 | 与现有模型的交点 | 处理 |
+|---|---|---|
+| 61940 DATES，61941 I.C.1，61942–61943 Table 1，61956 IV.D.3 | 2026-11-30 生效，新费适用于该日及之后邮戳。旧档使用 Moody 判决后执行的费率。对早先支付的 2024 费率，DHS 未设置退款。 | 维持旧、新档原金额，增加无邮戳的跨档提示。明确邮戳和同侧收件对照 `origin/main`。历史退款与 2024／2025 的法院过渡不在本次建模范围。 |
+| 61952 III.D，61984 §106.2(d)(2)(i)、(iv) | I-526 首次费 USD 7,615 已含技术费 USD 75。 | 核对已有新档与旧档 USD 3,675。跨档时列两档，技术费已计入表格金额。 |
+| 61943 Table 1，61952–61953 III.D–E，61984 §106.2(d)(1)、(2)(ii)–(iv) | I-526E 首次费 USD 7,850 已含技术费 USD 75，另加诚信基金费 USD 1,100。I-526E 修订费 USD 7,775。G-1055 p18 明列两种附加费只在首次递交适用。 | 首次合计 USD 8,950，旧档合计 USD 4,675。确认 I-526E 修订后按旧档 USD 3,675 或新档 USD 7,775。 |
+| 61956–61958 IV.E.1，61984 Table 21 与 §106.2(d)(3) | I-527 是新设的特定旧版 I-526 修订，用于区域中心终止或 NCE／JCE 被取消资格之后按 INA §203(b)(5)(M) 主张延续资格。G-1055 物理 p19 金额 USD 10,330，表格行标题末尾误印 I-527。 | 费用根据实际所选表格。适用对象按成文条款。旧快照和 Table 21 确认为新表；生效日前该表费率待确认，不把 Table 1 的比较基数当作可递交的零费率。DHS 未给 I-527 减免或减费，沿用职业申请费用减免判定。 |
+| 61957–61958 IV.E.1，61958 IV.E.2，61961 IV.F | I-527 保留原优先日。书面通知后适用法定期限及个案延期。资金来源、就业、新投资或重新关联、失去条件身份后的救济均有个案边界。DHS 未在本文进一步明确 TEA 等补救细节。 | I-527 入口用于费用。原优先日继续由用户填写，既有 EB-5 本金、项目、就业、I-829 证据检查沿用已录入事实。缺证据仍按 PD-264、PD-278 待确认。留待 USCIS 细化的个案补救不由本规则推算。 |
+| 61942 Table 1，61984 §106.2(d)(4) | I-829 旧费 USD 3,750，新费 USD 5,000。 | 跨档缺邮戳列两档。I-829 只收纸件和版本过渡见 SRC-082，依旧按工作日收件。 |
+| 61958–61959 IV.E.2，61985 §216.6(a)(1)(ii) 与 (A)–(D) | 未随投资者递交的合资格家属沿用投资人窗口。投资人死亡时，成文 (A) 允许分别递交或纳入一份，同样沿用窗口。年满 21 岁或已结婚的子女及合资格前配偶的纳入或单独递交参见 (B)–(C)。投资人未递交时按 (D) 原本应适用的窗口。序言提到死亡时分别递交，成文 (A) 有合并选择。 | 已有是否单独递交及主投资人条件居留日期足以判窗口，计算复用 90 天、纸件工作日和现有迟交个案出口。死亡、未递交、子女婚龄及前配偶关系事实会影响所用表格或证据，现有答卷只评估录入的单份家属递交时间。 |
+| 61983–61984 V.J 与 Table 21，SRC-298 I-829 Instructions 11/30/26 | I-829 修订及 I-527 是本规则的信息收集变化。新版 I-829 p1 还提醒单独递交时附主投资人的 I-829 相关 I-797。物理 p6 `Part 4, Items 7.a–7.h` 要求子女邮寄地址与 Part 2 所填地址不同时才填。 | 修正来源及对照表定位。地址字段属于 USCIS 填表资料。 |
+| 61959–61960 IV.E.3，61984–61985 §106.2(a)(66)–(70)、(d)(5)–(9) | I-956 指定与修订、I-956F 项目申请与修订、I-956G 年度申报与补充、I-956H 人员证明、I-956K 推广人登记收费。I-956F 与投资人项目证据有关。 | C31 投资项目继续核对项目递交事实。表格费用由中心、商业主体或相关人员承担。 |
+| 61952–61953 III.E，61960–61961 IV.F，61985 §106.2(d)(10) | 区域中心诚信基金年费、人数计法、线上缴费、逾期加收、撤销指定及复核。G-1055 pp2–3 按财政年度列标准，FY 2027 为 USD 20,000／10,000，FY 2028 起为 USD 22,000／11,000，低档适用于上一财政年末不超过 20 名合计投资人的中心。 | 保留政策页的年度缴费提示。组织年费及罚款不计入个人预算，撤销指定后的个人资格仍依个案证据处理。 |
+| 61943 II.A，61945 II.D，61954 IV.C，61975 V.B | 序言重述本金、TEA／基础设施、就业和区域中心背景。另有资格与生物识别提案。 | 本金门槛与调整日期、创造岗位门槛、区域中心间接就业限制、预留名额、排期及调整身份继续使用各自的法律来源。提案和成本假设只用于说明规则背景。 |
+| 61944 II.B，61954–61956 IV.C–D，61962–61983 V.A–I，61984 修订指令 1–2 | 收费来源、审理目标、成本和小实体分析、授权引文，以及原 §106.2(d) 改编号。 | 序言指标不是个案核准日期。I-907、I-485、领馆、入籍、费用减免通则及 H.R. 1 费率没有金额或适用规则变动。 |
+
+### 2. 怎么验证的
+
+- `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 退出码 0。error-report 3 项、policy-data 68 项、engine 6,836 项、game 1,632 项、web 2,667 项及仓库脚本 34 项通过，engine 另有 1 项既有跳过。
+- `pnpm --filter web build` 退出码 0，生成 84 个静态页面，回读美国政策页的 I-829 生效参数、I-527 金额和双语邮戳说明。改动文件及新增内容通过敏感信息检查，`git diff --check` 通过。
+- 从 `origin/main` 的 `f118aa57` 导出源码，用原编码和结果入口生成 12 条旧链接及基线。回归比较两阶段状态及日期、每项检查的状态和费用说明，差异限于生效后的家属窗口、无邮戳跨档及旧链接的修订表格待确认。
+- 定向 Vitest 回归通过 4 项美国引擎测试及 13 项网页测试。覆盖窗口未开始、法定最后一日的纸件顺延、迟交理由、缺投资人日期、费率边界、I-527、I-526E、新旧链接和双语文案。来源登记另有 p6 定位断言。
+- `pdftotext`、`pdftoppm` 回读 I-829 p6、G-1055 p19 及最终规则 Table 1、Table 21。用 `pdfinfo` 与 `shasum -a 256` 核对官方全文 PDF 的页数和登记哈希。
+
+### 3. 没做或没验证的
+
+- e2e 和浏览器验收由统筹执行。Git 暂存、提交和推送由统筹办理。
+- 私有快照库拒绝写入。新增官方全文 PDF `2026-09-30-us-fr-2026-20016-eb5-fee-rule.pdf` 存于 `<scratchpad>/task-166-sources/`，待统筹归档。TXT 原快照继续留存。
+
+### 4. 发现与建议
+
+- 英国 Student 资金证明与预算尚未建模。若后续纳入，需按递交日区分伦敦与伦敦外生活费，并同步处理住宿订金可抵扣额度及旧案过渡。定位 SRC-048 `#implementation`、HC 584 APP ST8–ST10。[Home Office 手册变更记录](https://www.gov.uk/guidance/immigration-rules/updates)
+- BOE 的 SRC-326 文字一致，链接目标变化已补记到第 53 项。
