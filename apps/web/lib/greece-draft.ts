@@ -1,5 +1,5 @@
 import {
-  greeceInvestorOriginalPropertyCountApplies,
+  greeceInvestorFieldApplies,
   type GrFullPathwayId,
   type GrFullRequest,
 } from '@uk-immigration/engine';
@@ -11,6 +11,7 @@ import {
   euFamilySections,
   familyTcnSections,
   goldenVisaSections,
+  goldenVisaTopFields,
   greekFamilySections,
   historyFields,
   nationalitySections,
@@ -141,6 +142,7 @@ const draftFields: GreeceField[] = [
   ...Object.values(commonSections(true, true)).flatMap(
     (fields) => fields ?? [],
   ),
+  ...goldenVisaTopFields,
   ...Object.values(settlementFields),
   routeField,
 ];
@@ -503,13 +505,17 @@ function checkStep(draft: GreeceDraft, step: number, submitting: boolean) {
       });
       break;
     case 5: {
+      fields(goldenVisaTopFields, draft);
       sections(
         goldenVisaDraftSections(draft),
         draft.goldenVisa,
         'gr-goldenVisa',
       );
       const filed = draft.goldenVisa?.overseasFilingDate;
+      const a = draft.goldenVisa;
       if (
+        a &&
+        greeceInvestorFieldApplies(draft, a, 'overseasFilingDate') &&
         filed &&
         validDate(filed) &&
         validDate(draft.simulationDate) &&
@@ -518,12 +524,17 @@ function checkStep(draft: GreeceDraft, step: number, submitting: boolean) {
         errors['gr-goldenVisa-overseasFilingDate'] ??=
           'gr.error.filingAfterSimulation';
       const count = draft.goldenVisa?.propertyCount;
-      if (typeof count === 'number' && count < 1)
-        errors['gr-goldenVisa-propertyCount'] ??= 'gr.error.propertyCount';
-      const a = draft.goldenVisa;
       if (
-        greeceInvestorOriginalPropertyCountApplies(draft, a) &&
-        a?.originalPropertyCount === 0
+        a &&
+        greeceInvestorFieldApplies(draft, a, 'propertyCount') &&
+        typeof count === 'number' &&
+        count < 1
+      )
+        errors['gr-goldenVisa-propertyCount'] ??= 'gr.error.propertyCount';
+      if (
+        a &&
+        greeceInvestorFieldApplies(draft, a, 'originalPropertyCount') &&
+        a.originalPropertyCount === 0
       )
         errors['gr-goldenVisa-originalPropertyCount'] ??=
           'gr.error.propertyCount';

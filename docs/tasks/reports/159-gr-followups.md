@@ -226,3 +226,33 @@ SRC-550 p25 附件第 8–9 行分别规定第 64(4) 条过渡的原高价区和
 ### 4. 发现与建议
 
 - SRC-669 第 I 节（p1）要求原房未在原交割截止前完成才可按过渡规则换购。旧草稿若把已完成原交易后的另购标成换购，其余条件齐备时仍可能获得过渡认定。需要用原交易记录核对。
+
+## 审核修正（review159-5）
+
+### 1. 做了什么
+
+建议按下表提交。共用文件按改动分块，`PROGRESS.md` 随各组带上对应行。
+
+| 行 | 建议的 commit | 文件 |
+| --- | --- | --- |
+| 2220 | `Fix: 修正希腊过渡房产用途与全款锁定提示（review159-5）` | `PROGRESS.md`、`packages/engine/src/greece-property-family.ts`、`packages/engine/test/greece-property-family.test.ts`、`apps/web/i18n/countries/greece-form.ts`、`apps/web/test/greece-task159-compat.test.ts`、`apps/web/test/fixtures/greece-gv04-main.json` |
+| 2221 | `Fix: 统一希腊投资者答项读取、显隐与分享（review159-5）` | `PROGRESS.md`、`packages/engine/src/greece-common.ts`、`packages/engine/src/greece-property-family.ts`、`packages/engine/src/index.ts`、`apps/web/app/greece/simulate/page.tsx`、`apps/web/lib/greece-draft.ts`、`apps/web/lib/greece-fields.ts`、`apps/web/test/greece.test.tsx`、`docs/tasks/reports/159-gr-followups.md` |
+
+- 在 `origin/main` 的 `6d7caf626252` 隔离副本中，用同一旧链接输入复现。原其他地区两处普通房产合计 €250,000，2024-08-30 签最终合同并付清，材料齐备且未另付订金。两种用途的 GV-04 在主分支均为 `UNKNOWN`，本次有意修正为 `MET`。SRC-550 p12 说明 7(α) 允许符合条件的带服务长期旅游转租，营业地址限制适用于按第 100(2)(γ) 条用途变更档取得的房产。说明 7(β) 的过渡取得条件用于短租豁免。GV-10 单独核对过渡投资资格，交割逾期仍可判 `NOT_MET`。旧链接夹具保留主分支观察值，并逐格登记本次预期及依据。[SRC-550 说明 7](https://diavgeia.gov.gr/doc/%CE%A8%CE%A3%CE%99746%CE%9C%CE%94%CE%A8%CE%9F-%CE%94%CE%A7%CE%9C)
+- 按 SRC-087 第 64(4) 条（PDF p50，公报 p1200），双语题面明确过渡期截止前付清、稍后签最终合同时的填写方法。在订金栏填全额比例和付清日，有按期付清的付款凭证时在锁定材料题选“是”。回归覆盖证据留空 `UNKNOWN` 与确认齐备 `MET`。截止日前已付清并签最终合同的情形可直接满足锁定条件。[SRC-087 第 64(4) 条](https://api.et.gr/apiFEK/1/2024/49/pdf#page=50)
+- Β.5 问卷题面、校验、评估请求和新分享按引擎的字段适用条件处理，涵盖过渡锁定材料、订金、原房处数、首签国籍和保护、境外授权及投资者家属等答项。申请阶段清空或申请人改为欧盟类别后，锁定材料答项从题面、请求和分享移除。境外授权题移到投资者步骤，选定首签后可在同一步填写。字段回归自动枚举问卷字段与家属子字段，用实际引擎属性读取记录核对显隐、请求、分享片段与回读。其他路径继续可使用直接引擎输入中的原居留卡证据，现有家庭团聚判断继续通过回归。
+
+### 2. 怎么验证的
+
+- 在 `<scratchpad>` 解包 `origin/main` 并重放审核输入，确认两种用途的 GV-04 原为 `UNKNOWN`。当前分支以双语重放，核对 GV-03、GV-04、GV-10 均为 `MET`。
+- 用 `pdftotext` 核对 SRC-550 说明 7、SRC-087 第 64(4) 条及 SRC-669 第 I 节，使用 `shasum -a 256` 确认快照与来源登记一致。
+- `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 退出码 0。Vitest 通过 10,288 项，跳过 1 项，脚本测试另通过 28 项。境外授权题移到投资者步骤后复跑网页 lint 与 typecheck。
+- `pnpm --filter @uk-immigration/engine --filter web --workspace-concurrency=1 build` 通过，希腊问卷、结果、对比及政策页完成静态导出。`git diff --check` 与 `node scripts/check-sensitive.mjs --all` 通过。
+
+### 3. 没做或没验证的
+
+- 浏览器视觉验收、e2e 和 Git 提交由统筹执行。
+
+### 4. 发现与建议
+
+- 旧草稿的换购标记无法证明原交易未在原交割截止前完成。已完成原交易后另购，若旧档误标换购且其余条件齐备，仍可能被判符合过渡换购。应查原交易记录。依据 SRC-087 第 64(4) 条 p50 及 SRC-669 第 I 节 p1。

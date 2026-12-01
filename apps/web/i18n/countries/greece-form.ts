@@ -112,7 +112,7 @@ export const grFormZh = {
   'gr.hint.legacyZone':
     '原高价区指旧法单处高门槛一档的区位：{legacyHighZones}。其余地区选"原其他地区"。',
   'gr.hint.preliminaryContractByCutoff':
-    '旧门槛首签的原高价区订金档，以 {highDepositBy} 为截止日，核对订金与预合同。过渡投资以 {legacyDepositBy} 为截止日，核对公证预合同或有确定日期的私下协议，以及相应的银行付款凭证。如按时付清议定价款或租金，填写全部已付比例与日期，并核对相应的付款凭证。截止日当天计入。',
+    '旧门槛首签的原高价区订金档，以 {highDepositBy} 为截止日，核对订金与预合同。过渡投资以 {legacyDepositBy} 为截止日。按期付订金的，有公证预合同或有确定日期的私下协议及银行付款凭证时选“是”。按期付清议定价款或租金、稍后才签最终合同的，在订金栏填写全额比例和付清日期，有按期付清的付款凭证时选“是”。截止日当天计入。',
   'gr.hint.renewalRightLost':
     '逾期续期期限（到期后 {lateRenewalMonths} 个月）已过、又无获认可的不可抗力理由的选"是"；从未申请过、旧卡仍有效或仍可逾期续期的选"否"。',
   'gr.hint.notaryUnavailableSubstituteReady':
@@ -910,7 +910,7 @@ export const grFormEn: Record<keyof typeof grFormZh, string> = {
   'gr.hint.legacyZone':
     'The zones of the former single-property higher tier: {legacyHighZones}. Choose “Former other zone” for anywhere else.',
   'gr.hint.preliminaryContractByCutoff':
-    'For an earlier-threshold first filing under the former high-zone deposit tier, use {highDepositBy} for the deposit and preliminary contract. For a transitional investment, use {legacyDepositBy} for the notarial preliminary contract or dated private agreement and the supporting bank evidence. If you paid the agreed price or rent in full by the cutoff, enter the full percentage and date and check the proof of payment. Both deadlines are inclusive.',
+    'For an earlier-threshold first filing under the former high-zone deposit tier, use {highDepositBy} for the deposit and preliminary contract. For a transitional investment, the cutoff is {legacyDepositBy}. If you paid a deposit by that date, answer yes if you have a notarial preliminary contract or dated private agreement and bank evidence of payment. If you paid the agreed price or rent in full by the cutoff and signed the final contract later, enter the full percentage and payment date in the deposit fields and answer yes if you have evidence of the full payment by the cutoff. Both deadlines are inclusive.',
   'gr.hint.renewalRightLost':
     'Yes if the late-renewal period ({lateRenewalMonths} months after expiry) has passed without accepted force majeure. No if you never applied, the card is still valid or a late renewal is still possible.',
   'gr.hint.notaryUnavailableSubstituteReady':

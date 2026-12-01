@@ -2,6 +2,7 @@ import { grSource, greeceFull2026_11 } from '@uk-immigration/policy-data';
 import type { CountryCheck } from './country-result';
 import { addMonths, addYears } from './dates';
 import type { GrFullPathwayId, GrFullRequest } from './greece-full';
+import { greeceInvestorMandateApplies } from './greece-property-family';
 import { all, any, insuranceMet, underAgeOn } from './greece-rules';
 import type { GrContext } from './greece-rules';
 import { isJointInitialApplication } from './greece-work-family';
@@ -196,7 +197,10 @@ function overseasInvestorEvidence(req: GrFullRequest) {
   if (a?.stage !== 'initial') return;
   const filed = a.overseasFilingDate;
   if (!filed) {
-    if (req.entry === 'outside' && req.overseasInvestorMandate === true)
+    if (
+      greeceInvestorMandateApplies(req) &&
+      req.overseasInvestorMandate === true
+    )
       return { planned: true, met: true, canStillSupplement: true };
     return;
   }
@@ -621,7 +625,8 @@ export function commonChecks(
     let allowed: boolean | undefined;
     switch (entry) {
       case 'outside':
-        if (initialGold) allowed = req.overseasInvestorMandate;
+        if (initialGold && greeceInvestorMandateApplies(req))
+          allowed = req.overseasInvestorMandate;
         else if (greekFamily || euFamily) allowed = false;
         break;
       case 'receipt':

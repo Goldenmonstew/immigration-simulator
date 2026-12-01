@@ -1206,6 +1206,27 @@ describe('Β.5 transition property count (task 159)', () => {
   });
 
   test.each([
+    [undefined, 'UNKNOWN'],
+    [true, 'MET'],
+  ] as const)(
+    'GV-10 and short-let GV-04 check proof (%s) for full payment before the lock-in cutoff and a later final contract',
+    (preliminaryContractByCutoff, expected) => {
+      const answers = {
+        ...base,
+        ...zones.other,
+        ...paths.same,
+        propertyCount: 2,
+        depositPercent: 100,
+        depositDate: '2024-08-30',
+        closingDate: '2024-09-02',
+        preliminaryContractByCutoff,
+      };
+      for (const id of ['GV-10', 'GV-04'])
+        expect(gv(id, answers).status).toBe(expected);
+    },
+  );
+
+  test.each([
     ['2025-01-10', 'NOT_MET'],
     ['2025-02-28', 'MET'],
     ['2025-03-01', 'MET'],

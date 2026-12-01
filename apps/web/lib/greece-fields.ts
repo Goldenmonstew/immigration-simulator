@@ -1,6 +1,7 @@
 import {
-  greeceInvestorInitialChecks,
-  greeceInvestorOriginalPropertyCountApplies,
+  greeceInvestorFamilyFieldApplies,
+  greeceInvestorFieldApplies,
+  greeceInvestorMandateApplies,
   type GrFullRequest,
 } from '@uk-immigration/engine';
 import type { grFormZh } from '../i18n/countries/greece-form';
@@ -209,9 +210,6 @@ export const commonSections = (
       date('expectedDeparture', { hint: 'expectedDeparture' }),
     ]),
     ...(euFamily ? [bool('euFamilyEntryEvidenceAccepted')] : []),
-    ...(goldenVisa
-      ? [bool('overseasInvestorMandate', { hint: 'overseasInvestorMandate' })]
-      : []),
   ],
   conduct: [
     choice('publicOrder', ['clear', 'review', 'adverse']),
@@ -532,10 +530,6 @@ export const nationalitySections: Partial<
   ],
 };
 
-// Questions that only an earlier-threshold first filing reads.
-const earlierFirstFiling = (answers: Answers) =>
-  answers.regime === 'earlier-completed' && answers.stage !== 'renewal';
-
 const familyKinds = [
   'spouse',
   'registered-partner',
@@ -543,36 +537,31 @@ const familyKinds = [
   'child',
   'other',
 ] as const;
+export const goldenVisaTopFields = [
+  bool('overseasInvestorMandate', {
+    hint: 'overseasInvestorMandate',
+    when: (a) => greeceInvestorMandateApplies(a as unknown as GrFullRequest),
+  }),
+];
 export const goldenVisaSections = (
   context: Pick<GrFullRequest, 'simulationDate' | 'citizenship' | 'pathways'>,
   legacyNationality = false,
 ): Partial<Record<GreeceSection, GreeceField[]>> => {
-  const transition = is('regime', 'transition');
-  const initialChecks = ({ stage, overseasFilingDate }: Answers) =>
-    greeceInvestorInitialChecks(context, { stage, overseasFilingDate });
-  return {
+  const sections: Partial<Record<GreeceSection, GreeceField[]>> = {
     gvApplication: [
       choice('stage', ['initial', 'renewal']),
-      choice(
-        'investorNationality',
-        [
-          'russian',
-          'belarusian',
-          'russian-belarusian-dual',
-          'other-nationality',
-          ...(legacyNationality ? ['russian-belarusian' as const] : []),
-        ],
-        {
-          when: (a) => initialChecks(a).nationality,
-        },
-      ),
-      choice(
-        'protectionStatus',
-        ['greece-protection', 'foreign-protection', 'no-protection'],
-        {
-          when: (a) => initialChecks(a).protection,
-        },
-      ),
+      choice('investorNationality', [
+        'russian',
+        'belarusian',
+        'russian-belarusian-dual',
+        'other-nationality',
+        ...(legacyNationality ? ['russian-belarusian' as const] : []),
+      ]),
+      choice('protectionStatus', [
+        'greece-protection',
+        'foreign-protection',
+        'no-protection',
+      ]),
       date('overseasFilingDate'),
       date('overseasEvidenceCompletedOn'),
       choice(
@@ -591,13 +580,10 @@ export const goldenVisaSections = (
       date('depositDate'),
       bool('preliminaryContractByCutoff', {
         hint: 'preliminaryContractByCutoff',
-        when: (a) => transition(a) || earlierFirstFiling(a),
       }),
       date('closingDate', { hint: 'closingDate' }),
       bool('replacementProperty', { hint: 'replacementProperty' }),
-      int('originalPropertyCount', {
-        when: (a) => greeceInvestorOriginalPropertyCountApplies(context, a),
-      }),
+      int('originalPropertyCount'),
     ],
     gvProperty: [
       choice(
@@ -652,11 +638,9 @@ export const goldenVisaSections = (
       bool('notarialEvidence'),
       bool('renewalRightLost', {
         hint: 'renewalRightLost',
-        when: earlierFirstFiling,
       }),
       bool('notaryUnavailableSubstituteReady', {
         hint: 'notaryUnavailableSubstituteReady',
-        when: earlierFirstFiling,
       }),
       {
         ...base('registeredTransferEvidence'),
@@ -697,6 +681,26 @@ export const goldenVisaSections = (
       int('nationalVisas'),
     ],
   };
+  for (const fields of Object.values(sections))
+    for (const field of fields) {
+      field.when = (answers) =>
+        greeceInvestorFieldApplies(
+          context,
+          answers,
+          field.name as keyof NonNullable<GrFullRequest['goldenVisa']>,
+        );
+      if (field.name === 'family' && field.type === 'list')
+        for (const member of field.fields)
+          member.when = (answers) =>
+            greeceInvestorFamilyFieldApplies(
+              context.simulationDate,
+              answers,
+              member.name as Parameters<
+                typeof greeceInvestorFamilyFieldApplies
+              >[2],
+            );
+    }
+  return sections;
 };
 
 const retention = group('retention', [

@@ -18,6 +18,7 @@ import {
   commonSections,
   euFamilySections,
   familyTcnSections,
+  goldenVisaTopFields,
   greekFamilySections,
   historyFields,
   nationalitySections,
@@ -212,8 +213,12 @@ function GreeceStep({ draft, errors, update }: StepProps) {
           {sections('nationality', nationalitySections)}
         </>
       )}
-      {draft.step === 5 &&
-        sections('goldenVisa', goldenVisaDraftSections(draft))}
+      {draft.step === 5 && (
+        <>
+          {sections('goldenVisa', goldenVisaDraftSections(draft))}
+          {top(goldenVisaTopFields)}
+        </>
+      )}
       {draft.step === 6 && (
         <>
           {has(draft, 'GR-GREEK-FAMILY-PR') && (

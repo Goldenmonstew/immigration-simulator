@@ -145,7 +145,7 @@ test.each(
   ),
 )(
   'review159-4 GV-04 from origin/main link: $name × $use',
-  ({ name, use, link, status, pendingDetails }) => {
+  ({ name, use, link, status, currentStatus, pendingDetails }) => {
     const draft = linkedResultDraft(gr, '#s=' + link)?.draft;
     expect(draft?.completed).toBe(true);
     expect(draft?.goldenVisa?.use).toBe(use ?? undefined);
@@ -158,10 +158,53 @@ test.each(
       else
         expect(check).toEqual({
           ...gv04Baseline.checks[locale],
-          status,
+          status: currentStatus ?? status,
+          ...(currentStatus && {
+            sources: [
+              ...gv04Baseline.checks[locale].sources,
+              expect.objectContaining({
+                srcId: 'SRC-550',
+                locator: 'Circular 1/2026, Clarification 7(α), p. 12',
+              }),
+            ],
+          }),
           ...(pendingDetails && { pendingDetails }),
         });
     }
+  },
+);
+
+test.each(['long-tourist-sublet-with-services', 'business-office'] as const)(
+  'review159-5 accepts %s after full payment and closing without a deposit',
+  (use) => {
+    const row = gv04Baseline.rows.find(
+      ({ name }) => name === 'fully-paid-by-lock-in-cutoff',
+    )!;
+    const { link } = row.cells[gv04Baseline.uses.indexOf(use)];
+    const original = JSON.parse(
+      Buffer.from(link, 'base64url').toString('utf8'),
+    );
+    Object.assign(original.draft.goldenVisa, {
+      closingDate: '2024-08-30',
+      acquisition: 'purchase',
+      title: 'sole',
+      registeredTransferEvidence: true,
+      e9DeclarationCopy: true,
+      fullyPaidAndConditionsReleased: true,
+      payment: 'bank-transfer',
+      payer: 'applicant',
+      notarialEvidence: true,
+    });
+    const draft = linkedResultDraft(
+      gr,
+      '#s=' + Buffer.from(JSON.stringify(original)).toString('base64url'),
+    )?.draft;
+    expect(draft?.completed).toBe(true);
+    expect(draft?.goldenVisa).not.toHaveProperty('depositPercent');
+    expect(draft?.goldenVisa).not.toHaveProperty('depositDate');
+    for (const locale of ['en', 'zh-CN'] as const)
+      for (const id of ['GV-03', 'GV-04', 'GV-10'])
+        expect(investorCheck(draft!, locale, id)?.status, id).toBe('MET');
   },
 );
 

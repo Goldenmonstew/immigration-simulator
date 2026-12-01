@@ -31,6 +31,7 @@ import {
   euFamilySections,
   familyTcnSections,
   goldenVisaSections,
+  goldenVisaTopFields,
   greekFamilySections,
   historyFields,
   nationalitySections,
@@ -137,6 +138,7 @@ test('every question, option and hint has Chinese and English text', () => {
     ...Object.values(historyFields).flat(),
     tripList(true),
     ...Object.values(commonSections(true, true)).flat(),
+    ...goldenVisaTopFields,
     ...Object.values(settlementFields),
     routeField,
     ...[
@@ -1621,43 +1623,232 @@ const rawGreekShare = (draft: unknown) =>
     .replaceAll('/', '_')
     .replace(/=+$/, '');
 
-test.each(
-  (
-    [
-      'third-country',
-      'stateless',
-      undefined,
-      'eu',
-      'eea-swiss',
-      'greek',
-    ] as const
-  ).flatMap((citizenship) =>
-    GR_PATHWAYS.flatMap((pathway) =>
-      ([undefined, 'initial', 'renewal'] as const).map((stage) => ({
-        citizenship,
-        pathway,
-        stage,
-      })),
-    ),
-  ),
-)(
-  'review159-4 scopes every new investor field for $citizenship × $pathway × $stage',
-  ({ citizenship, pathway, stage }) => {
-    const newAnswers = {
-      investorNationality: 'other-nationality',
-      protectionStatus: 'no-protection',
-      originalPropertyCount: 1,
-    } as const;
-    const draft = routeDraft({
-      simulationDate: '2026-11-23',
-      citizenship,
-      pathways: [pathway],
-      goldenVisa: {
+const investorFieldContext = { simulationDate: '2026-11-23' };
+const investorFields = Object.values(
+  goldenVisaSections(investorFieldContext),
+).flat();
+const investorFamilyField = investorFields.find(
+  (field) => field.type === 'list',
+)!;
+
+function sampleInvestorAnswers(fields: GreeceField[]): Record<string, unknown> {
+  return Object.fromEntries(
+    fields.map((field) => [
+      field.name,
+      field.type === 'list'
+        ? [sampleInvestorAnswers(field.fields)]
+        : field.type === 'choice'
+          ? field.options[0]
+          : field.type === 'date'
+            ? '2024-09-01'
+            : field.type === 'boolean'
+              ? true
+              : 1,
+    ]),
+  );
+}
+
+function observeInvestorReads(
+  fields: GreeceField[],
+  answers: Record<string, unknown>,
+  reads: Set<string>,
+  prefix: string,
+) {
+  const observed = { ...answers };
+  for (const field of fields) {
+    const path = prefix + field.name;
+    const value = answers[field.name];
+    const nested =
+      field.type === 'list' && Array.isArray(value)
+        ? value.map((row, i) =>
+            observeInvestorReads(
+              field.fields,
+              row,
+              reads,
+              path + '.' + i + '.',
+            ),
+          )
+        : value;
+    Object.defineProperty(observed, field.name, {
+      get() {
+        reads.add(path);
+        return nested;
+      },
+    });
+  }
+  return observed;
+}
+
+type Investor = NonNullable<GreeceDraft['goldenVisa']>;
+const investorCases: {
+  name: string;
+  context: Partial<GreeceDraft>;
+  answers: Investor;
+}[] = (
+  ['third-country', 'stateless', undefined, 'eu', 'eea-swiss', 'greek'] as const
+).flatMap((citizenship) =>
+  GR_PATHWAYS.flatMap((pathway) =>
+    ([undefined, 'initial', 'renewal'] as const).map((stage) => ({
+      name: `${citizenship} × ${pathway} × ${stage}`,
+      context: { citizenship, pathways: [pathway] },
+      answers: {
         stage,
         regime: 'transition',
         legacyZone: 'legacy-high',
         replacementProperty: true,
-        ...newAnswers,
+      } satisfies Investor,
+    })),
+  ),
+);
+const investorBranches: [string, Investor, Partial<GreeceDraft>?][] = [
+  [
+    'current purchase before the transaction type is answered',
+    {
+      stage: 'initial',
+      regime: 'current',
+      acquisition: undefined,
+      title: undefined,
+    },
+  ],
+  [
+    'current factory conversion',
+    {
+      stage: 'initial',
+      regime: 'current',
+      kind: 'factory-conversion',
+      zone: 'other-island',
+      qualifyingValueEur: greeceFull2026_11.values.gvInvestment.value.otherEur,
+      overseasFilingDate: undefined,
+    },
+  ],
+  [
+    'current construction',
+    {
+      stage: 'initial',
+      regime: 'current',
+      kind: 'construction',
+      use: 'business-office',
+    },
+  ],
+  [
+    'current inheritance',
+    { stage: 'initial', regime: 'current', acquisition: 'inheritance' },
+    { entry: 'permit' },
+  ],
+  [
+    'current tourist lease',
+    { stage: 'initial', regime: 'current', title: 'qualifying-tourist-lease' },
+  ],
+  [
+    'current company timeshare',
+    {
+      stage: 'initial',
+      regime: 'current',
+      title: 'qualifying-company-timeshare',
+    },
+  ],
+  [
+    'current renewal',
+    { stage: 'renewal', regime: 'current', originalGrantTier: 'listed' },
+  ],
+  [
+    'current purchase with no family answer',
+    { stage: 'initial', regime: 'current', family: undefined },
+  ],
+  [
+    'transition in another zone',
+    {
+      stage: 'initial',
+      regime: 'transition',
+      legacyZone: 'legacy-other',
+      use: 'sublet-terms-unknown',
+    },
+  ],
+  [
+    'transition fully paid and closed by the cutoff',
+    {
+      stage: 'initial',
+      regime: 'transition',
+      legacyZone: 'legacy-other',
+      replacementProperty: false,
+      closingDate: '2024-08-30',
+      use: 'long-tourist-sublet-with-services',
+    },
+  ],
+  [
+    'earlier completed first grant',
+    {
+      stage: 'initial',
+      regime: 'earlier-completed',
+      overseasFilingDate: undefined,
+    },
+  ],
+  [
+    'earlier completed first grant before the reform',
+    {
+      stage: 'initial',
+      regime: 'earlier-completed',
+      overseasFilingDate: '2024-08-30',
+    },
+  ],
+  [
+    'earlier completed renewal',
+    { stage: 'renewal', regime: 'earlier-completed' },
+  ],
+  [
+    'first grant before the Code',
+    {
+      stage: 'initial',
+      regime: 'transition',
+      overseasFilingDate: '2024-01-01',
+    },
+    { simulationDate: '2024-02-01' },
+  ],
+  [
+    'first grant between the Code and reform',
+    { stage: 'initial', regime: 'transition', overseasFilingDate: undefined },
+    { simulationDate: '2024-05-01' },
+  ],
+  [
+    'renewal before the current decision',
+    { stage: 'renewal', regime: 'current' },
+    { simulationDate: '2025-01-01' },
+  ],
+];
+investorCases.push(
+  ...investorBranches.map(([name, answers, context]) => ({
+    name,
+    context: {
+      citizenship: 'third-country' as const,
+      pathways: ['GR-GOLDEN-VISA' as const],
+      ...context,
+    },
+    answers,
+  })),
+);
+
+test.each(investorCases)(
+  'review159-5 matches the investor field table to engine reads for $name',
+  ({ context, answers }) => {
+    const draft = routeDraft({
+      ...investorFieldContext,
+      entry: 'outside',
+      ...sampleInvestorAnswers(goldenVisaTopFields),
+      ...context,
+      goldenVisa: {
+        ...sampleInvestorAnswers(investorFields),
+        family: [
+          {
+            ...sampleInvestorAnswers(investorFamilyField.fields),
+            kind: 'spouse',
+          },
+          {
+            ...sampleInvestorAnswers(investorFamilyField.fields),
+            kind: 'child',
+            birthDate: '2012-01-01',
+          },
+        ],
+        ...answers,
       },
     });
     const html = render(
@@ -1670,40 +1861,52 @@ test.each(
     const encoded = encodeDraft(gr, draft);
     const shared = JSON.parse(
       atob(encoded.replaceAll('-', '+').replaceAll('_', '/')),
-    ).draft.goldenVisa;
+    ).draft;
     const decoded = linkedResultDraft(gr, '#s=' + encoded)?.draft;
     expect(decoded?.completed).toBe(true);
-    const request = greeceRequest(draft).goldenVisa;
-    const applicantApplies =
-      pathway === 'GR-GOLDEN-VISA' &&
-      (citizenship === undefined ||
-        citizenship === 'third-country' ||
-        citizenship === 'stateless');
-    const rawAnswers = { ...draft.goldenVisa };
-    const reads = new Map<string, ReturnType<typeof vi.fn>>();
-    for (const [name, value] of Object.entries(newAnswers)) {
-      const read = vi.fn(() => value);
-      reads.set(name, read);
-      Object.defineProperty(rawAnswers, name, { get: read });
-    }
-    evaluateGreeceFull({ ...draft, goldenVisa: rawAnswers });
-    for (const [name, value] of Object.entries(newAnswers)) {
-      const applies =
-        applicantApplies &&
-        (stage === 'initial' ||
-          (stage === 'renewal' && name === 'originalPropertyCount'));
-      expect(reads.get(name)!.mock.calls.length > 0, name).toBe(applies);
-      expect(html.includes(`id="gr-goldenVisa-${name}"`), name).toBe(applies);
-      if (applies) {
-        expect(request).toHaveProperty(name, value);
-        expect(shared).toHaveProperty(name, value);
-        expect(decoded?.goldenVisa).toHaveProperty(name, value);
-      } else {
-        expect(request ?? {}).not.toHaveProperty(name);
-        expect(shared ?? {}).not.toHaveProperty(name);
-        expect(decoded?.goldenVisa ?? {}).not.toHaveProperty(name);
+    const request = greeceRequest(draft);
+    const reads = new Set<string>();
+    const raw = observeInvestorReads(
+      goldenVisaTopFields,
+      { ...draft },
+      reads,
+      '',
+    );
+    raw.goldenVisa = observeInvestorReads(
+      investorFields,
+      { ...draft.goldenVisa },
+      reads,
+      'goldenVisa.',
+    );
+    evaluateGreeceFull(raw as unknown as GreeceDraft);
+
+    function checkFields(
+      fields: GreeceField[],
+      values: Record<string, unknown>,
+      prefix = '',
+    ) {
+      for (const field of fields) {
+        const path = prefix + field.name;
+        const value = values[field.name];
+        const read = reads.has(path);
+        const id = 'gr-' + path.replaceAll('.', '-');
+        const visible = html.includes(`id="${id}"`);
+        if (!read) expect(visible, path).toBe(false);
+        if (!visible) {
+          for (const result of [request, shared, decoded])
+            expect(result ?? {}, path).not.toHaveProperty(path);
+        } else if (field.type === 'list' && Array.isArray(value)) {
+          value.forEach((row, i) =>
+            checkFields(field.fields, row, path + '.' + i + '.'),
+          );
+        } else if (value !== undefined) {
+          for (const result of [request, shared, decoded])
+            expect(result ?? {}, path).toHaveProperty(path, value);
+        }
       }
     }
+    checkFields(goldenVisaTopFields, { ...draft });
+    checkFields(investorFields, { ...draft.goldenVisa }, 'goldenVisa.');
   },
 );
 
