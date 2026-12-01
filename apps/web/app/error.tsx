@@ -23,17 +23,15 @@ export default function ErrorPage({
     error.name === 'ChunkLoadError' ? () => window.location.reload() : reset;
   const pathname = usePathname();
   useEffect(() => {
-    // The digest stays out of the automatic report; the issue form shows it.
     reportError('boundary', error);
   }, [error]);
-  // Like the automatic report, only the error type and React code: the error
-  // text could carry fragments of the reader's inputs.
+  // Only the error type (with React's code), the path without query or
+  // fragment, and the version (added by issueUrl): the error text could carry
+  // fragments of the reader's inputs.
   const kind = describe(error);
   const report = issueUrl(`[error] ${pathname}: ${kind}`, [
     `page: ${pathname}`,
     `error: ${kind}`,
-    ...(error.digest ? [`digest: ${error.digest}`] : []),
-    `browser: ${typeof navigator === 'undefined' ? '' : navigator.userAgent}`,
   ]);
   return (
     <main id="main" className={styles.main}>

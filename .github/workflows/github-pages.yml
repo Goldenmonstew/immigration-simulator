@@ -9,7 +9,11 @@ on:
     types: [completed]
     branches: [main]
 
-concurrency: github-pages
+# Runs wait in order instead of replacing each other, so an older run that
+# finishes CI later cannot cancel the pending run of a newer commit.
+concurrency:
+  group: github-pages
+  queue: max
 
 jobs:
   build:
@@ -17,25 +21,51 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+    outputs:
+      current: ${{ steps.latest.outputs.current }}
     steps:
+      # Only a commit that is still the tip of main is published: checked here
+      # and again when the deploy job starts. The check comes from this
+      # workflow's own version (the default branch), not from the commit to
+      # publish, which may predate it.
       - uses: actions/checkout@v7
         with:
+          path: release-gate
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+      - id: latest
+        run: |
+          cp release-gate/.github/scripts/latest-main.sh "$RUNNER_TEMP/latest-main.sh"
+          sh "$RUNNER_TEMP/latest-main.sh" "$SHA"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+      - if: steps.latest.outputs.current == 'true'
+        uses: actions/checkout@v7
+        with:
           ref: ${{ github.event.workflow_run.head_sha }}
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
+          persist-credentials: false
+      - if: steps.latest.outputs.current == 'true'
+        uses: pnpm/action-setup@v6
+      - if: steps.latest.outputs.current == 'true'
+        uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm build
+      - if: steps.latest.outputs.current == 'true'
+        run: pnpm install --frozen-lockfile
+      - if: steps.latest.outputs.current == 'true'
+        run: pnpm build
         env:
           BUILD_SHA: ${{ github.event.workflow_run.head_sha }}
           BASE_PATH: /${{ github.event.repository.name }}
       # A re-run of CI for a commit from before the base path support would
       # publish root-path pages; refuse to publish those.
       - name: Check the base path
+        if: steps.latest.outputs.current == 'true'
         run: grep -q '/${{ github.event.repository.name }}/_next/' apps/web/out/index.html
-      - uses: actions/upload-pages-artifact@v5
+      - if: steps.latest.outputs.current == 'true'
+        uses: actions/upload-pages-artifact@v5
         with:
           path: apps/web/out
 
@@ -43,13 +73,28 @@ jobs:
   # just-finalised artifact ("No artifacts named github-pages were found").
   deploy:
     needs: build
+    if: needs.build.outputs.current == 'true'
     runs-on: ubuntu-latest
     permissions:
+      contents: read
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - uses: actions/checkout@v7
+        with:
+          path: release-gate
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+      - id: latest
+        run: |
+          cp release-gate/.github/scripts/latest-main.sh "$RUNNER_TEMP/latest-main.sh"
+          sh "$RUNNER_TEMP/latest-main.sh" "$SHA"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
       - id: deployment
+        if: steps.latest.outputs.current == 'true'
         uses: actions/deploy-pages@v5
