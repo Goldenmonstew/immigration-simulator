@@ -2,6 +2,7 @@ import { grSource, greeceFull2026_11 } from '@uk-immigration/policy-data';
 import type { CountryCheck } from './country-result';
 import { addMonths, addYears } from './dates';
 import type { GrFullPathwayId, GrFullRequest } from './greece-full';
+import { greeceInvestorMandateApplies } from './greece-property-family';
 import { all, any, insuranceMet, underAgeOn } from './greece-rules';
 import type { GrContext } from './greece-rules';
 import { isJointInitialApplication } from './greece-work-family';
@@ -191,12 +192,115 @@ function cardCheck(req: GrFullRequest, c: GrContext) {
   );
 }
 
-export function overseasInvestorFiling(req: GrFullRequest) {
-  return (
-    req.goldenVisa?.stage === 'initial' &&
-    req.entry === 'outside' &&
-    req.overseasInvestorMandate === true &&
-    !req.goldenVisa?.overseasFilingDate
+function overseasInvestorEvidence(req: GrFullRequest) {
+  const a = req.goldenVisa;
+  if (a?.stage !== 'initial') return;
+  const filed = a.overseasFilingDate;
+  if (!filed) {
+    if (
+      greeceInvestorMandateApplies(req) &&
+      req.overseasInvestorMandate === true
+    )
+      return { planned: true, met: true, canStillSupplement: true };
+    return;
+  }
+  const deadline = addMonths(filed, p.investorEntryMonths.value);
+  const completed = a.overseasEvidenceCompletedOn;
+  const sim = req.simulationDate;
+  const met = completed
+    ? completed >= filed && completed <= deadline && completed <= sim
+    : undefined;
+  return {
+    planned: false,
+    met,
+    deadline,
+    canStillSupplement:
+      filed <= sim && sim <= deadline && (!completed || completed > sim),
+  };
+}
+
+export function investorInsuranceCheck(
+  req: GrFullRequest,
+  c: GrContext,
+  id: 'C-05' | 'GV-06',
+) {
+  const a = req.goldenVisa;
+  const sim = req.simulationDate;
+  const filed = a?.stage === 'initial' ? (a.overseasFilingDate ?? sim) : sim;
+  const overseas = overseasInvestorEvidence(req);
+  const circular = sim >= p.gvEarlierCircularFrom.value;
+  const cover = all(
+    insuranceMet(req.insurance, 'private', false, filed),
+    id === 'C-05' || a?.family?.length === 0 || req.insurance?.coversFamily,
+  );
+  const pending = overseas?.canStillSupplement && cover !== true;
+  const uncertainDeferral = pending && circular;
+  const met = pending
+    ? overseas.planned && (id === 'C-05' || !circular)
+      ? true
+      : undefined
+    : cover;
+  const months = p.investorEntryMonths.value;
+  const days = p.gvInsuranceSupplementDays.value;
+  const statutoryZh = overseas
+    ? `第 10(11) 条允许境外授权递件先领回执，自递件起 ${months} 个月内入境并补交私保及生物识别资料，核发前核验。`
+    : '首次申请和续期递件时，须有合标私保。曾有断保的续期申请人须证明递件时已有有效保障。核对年度保额、自付比例和除外条款。境外保单须明确覆盖在希腊期间。';
+  const statutoryEn = overseas
+    ? `A representative can file abroad and obtain a receipt under Article 10(11). Enter within ${months} months of filing to supply private insurance and biometrics before grant.`
+    : 'Supply qualifying private cover in force at initial or renewal filing. For renewal, show active cover at filing even if there was a past gap. Check annual benefit limits, copay and exclusions. A foreign policy must expressly cover residence in Greece.';
+  const statusZh = overseas?.deadline
+    ? pending
+      ? `已递件，仍待补交合格保险凭证。法定截止日为 ${overseas.deadline}。`
+      : overseas.met === false || (sim > overseas.deadline && !overseas.met)
+        ? `未能证明在法定期限 ${overseas.deadline} 内补齐材料。`
+        : overseas.met === true && cover !== true
+          ? '已记录补齐材料日期，核发仍须有合格保险凭证。'
+          : ''
+    : '';
+  const statusEn = overseas?.deadline
+    ? pending
+      ? `The application is filed and qualifying insurance evidence is still due. The statutory deadline is ${overseas.deadline}.`
+      : overseas.met === false || (sim > overseas.deadline && !overseas.met)
+        ? `Completion within the statutory deadline of ${overseas.deadline} has not been shown.`
+        : overseas.met === true && cover !== true
+          ? 'A completion date was recorded. Grant still requires qualifying insurance evidence.'
+          : ''
+    : '';
+  return c.check(
+    id,
+    id === 'C-05' ? '医疗保险凭证' : '投资者与家属的私人医保',
+    id === 'C-05'
+      ? 'Health insurance evidence'
+      : 'Private cover for investor and family',
+    met,
+    [
+      grSource('F21', 'art. 31, initial grant and renewal'),
+      ...(filed >= p.gvPrivateInsuranceFrom.value
+        ? p.gvPrivateInsurance.sources
+        : p.privateInsurance.sources),
+      grSource('F71', 'Circular 6/2024, IV(1), pp. 15–16'),
+      ...(overseas ? p.investorEntryMonths.sources : []),
+      ...(circular ? p.gvInsuranceSupplementDays.sources : []),
+    ],
+    statutoryZh +
+      statusZh +
+      (circular
+        ? overseas
+          ? `通函说明 19 的 ${days} 个自然日补件期限及复议、重新递件规定如何适用于境外递件例外，仍待确认（PD-535）。`
+          : `通函说明 19 要求缺保险凭证时，在通知所限的 ${days} 个自然日内补交，逾期驳回。及时签发但未提交的可申请复议，递件后才签发的须重新申请。`
+        : ''),
+    [
+      statutoryEn,
+      statusEn,
+      circular
+        ? overseas
+          ? `How Clarification 19's ${days}-calendar-day deadline, reconsideration and refiling provisions apply to the overseas filing exception is unconfirmed (PD-535).`
+          : `Clarification 19 requires missing insurance evidence within ${days} calendar days under the request for evidence, or the application is refused. Seek reconsideration if insurance was issued in time but omitted. A policy issued after filing requires a fresh application.`
+        : '',
+    ]
+      .filter(Boolean)
+      .join(' '),
+    uncertainDeferral ? ['PD-535'] : undefined,
   );
 }
 
@@ -431,8 +535,11 @@ export function commonChecks(
   const reunion = id === 'GR-FAMILY-TCN';
   const entry = req.entry;
   const kind = work ? req.work?.permit : undefined;
-  const initialGold = id === 'GR-GOLDEN-VISA' && procedure.entry;
-  const overseas = initialGold && overseasInvestorFiling(req);
+  const investor = id === 'GR-GOLDEN-VISA';
+  const initialGold = investor && procedure.entry;
+  const investorCircular =
+    investor && req.simulationDate >= p.gvEarlierCircularFrom.value;
+  const overseas = initialGold ? overseasInvestorEvidence(req) : undefined;
   if (procedure.card) {
     const docs = req.filingDocuments;
     const exempt =
@@ -472,9 +579,29 @@ export function commonChecks(
         [
           grSource('F21', 'arts. 1, 2(α, ε, στ), p. 2'),
           grSource('F16', 'art. 171(1)–(2), pp. 103–104'),
+          ...(investorCircular
+            ? [
+                grSource(
+                  'F65',
+                  'Circular 1/2026, point 6 and Clarification 21, pp. 9–11, 22',
+                ),
+              ]
+            : []),
         ],
-        '备妥本手续的申请表、身份证件副本及适用的授权、住址和联系资料。首签时若已有文件未载出生地，须补拉丁字母声明。依法应付申请费时须有缴费凭证。',
-        'Prepare the procedure form, identity document copy and applicable mandate, address and contact details. At initial grant declare the place of birth in Latin characters if absent from other documents. Provide the payment receipt where an application fee is due.',
+        '备妥本手续的申请表、身份证件副本及适用的授权、住址和联系资料。首签时若已有文件未载出生地，须补拉丁字母声明。依法应付申请费时须有缴费凭证。' +
+          (investorCircular
+            ? '除已获准无护照例外者外，须提交有效护照或认可旅行证件的全部页面，经公共机关或授权律师认证，并附适用的入境签证。本人递件时须在希腊境内；代理律师须经 Ολομέλεια 门户递件。在希腊签署可用公证授权或经 ΚΕΠ 认证的授权；用 gov.gr 电子授权的须证明签署时人在希腊。' +
+              (initialGold
+                ? '尚未入境的首签可用希腊领事授权，或由境外有权机关或公证人出具并附 Apostille 或希腊领事认证的授权。'
+                : '境外续期可用首签已使用或远早于续期签署的希腊授权，由代理律师声明授权未撤销；更换律师时可用希腊领事或经 Apostille 或领事认证的境外授权。')
+            : ''),
+        'Prepare the procedure form, identity document copy and applicable mandate, address and contact details. At initial grant declare the place of birth in Latin characters if absent from other documents. Provide the payment receipt where an application fee is due.' +
+          (investorCircular
+            ? ' Supply a certified copy of the entire valid passport or recognised travel document and any required visa, unless you have an approved passport exemption. A public authority or authorised lawyer can certify the copy. File in person while in Greece or through a lawyer via Ολομέλεια. In Greece use a notarial or ΚΕΠ-certified mandate, or a gov.gr mandate with proof the signer was in Greece.' +
+              (initialGold
+                ? ' Before first entry, use a Greek consular mandate or one from a competent foreign authority or notary with an apostille or Greek consular legalisation.'
+                : ' For renewal from abroad, reuse the Greek mandate from the initial grant or one signed well before renewal, with a lawyer’s declaration that it has not been revoked. A new lawyer may use a Greek consular or duly apostilled or legalised foreign mandate.')
+            : ''),
       ),
     );
   }
@@ -498,7 +625,8 @@ export function commonChecks(
     let allowed: boolean | undefined;
     switch (entry) {
       case 'outside':
-        if (initialGold) allowed = req.overseasInvestorMandate;
+        if (initialGold && greeceInvestorMandateApplies(req))
+          allowed = req.overseasInvestorMandate;
         else if (greekFamily || euFamily) allowed = false;
         break;
       case 'receipt':
@@ -606,7 +734,9 @@ export function commonChecks(
       ),
     );
   }
-  if (procedure.insurance === 'initial-personal') {
+  if (investor && procedure.insurance) {
+    checks.push(investorInsuranceCheck(req, c, 'C-05'));
+  } else if (procedure.insurance === 'initial-personal') {
     checks.push(autonomousInsuranceCheck(req, c));
   } else if (procedure.insurance) {
     checks.push(
@@ -614,42 +744,21 @@ export function commonChecks(
         'C-05',
         '医疗保险凭证',
         'Health insurance evidence',
-        overseas ||
-          insuranceMet(
-            req.insurance,
-            procedure.insurance,
-            id === 'GR-GOLDEN-VISA' && !initialGold,
-          ),
-        overseas
-          ? [...p.privateInsurance.sources, ...p.investorEntryMonths.sources]
-          : p.privateInsurance.sources,
-        overseas
-          ? `可由代理人递件，须在递件后 ${p.investorEntryMonths.value} 个月内入境并补交合格医保凭证。`
-          : '私保须核对全年三项保额、最高自付比例及免赔和除外条款。境外保险须明示保障在希停留期间的相应风险及给付。核对递件日保障；续期有既往断保时另核同期失业给付或获认可的不可抗力。',
-        overseas
-          ? `Filing by mandate is permitted. Enter and provide qualifying insurance within ${p.investorEntryMonths.value} months of filing.`
-          : 'Check the three annual limits, maximum copay, deductibles, exclusions and policy term. A foreign insurer must expressly cover the required risks and benefits during residence in Greece. Check coverage at filing and, on renewal, evidence of unemployment benefits or accepted force majeure for past gaps.',
+        insuranceMet(req.insurance, procedure.insurance),
+        p.privateInsurance.sources,
+        '私保须核对全年三项保额、最高自付比例及免赔和除外条款。境外保险须明示保障在希停留期间的相应风险及给付。核对递件日保障；续期有既往断保时另核同期失业给付或获认可的不可抗力。',
+        'Check the three annual limits, maximum copay, deductibles, exclusions and policy term. A foreign insurer must expressly cover the required risks and benefits during residence in Greece. Check coverage at filing and, on renewal, evidence of unemployment benefits or accepted force majeure for past gaps.',
       ),
     );
   }
   if (procedure.changes) checks.push(changeCheck(req, c));
-  if (overseas || (initialGold && req.goldenVisa?.overseasFilingDate)) {
-    const filed = req.goldenVisa?.overseasFilingDate;
-    const completed = req.goldenVisa?.overseasEvidenceCompletedOn;
-    const deadline = filed && addMonths(filed, p.investorEntryMonths.value);
-    const met =
-      overseas ||
-      (filed && deadline && completed
-        ? completed >= filed &&
-          completed <= deadline &&
-          completed <= req.simulationDate
-        : undefined);
+  if (overseas) {
     checks.push(
       c.check(
         'C-07',
-        '入境及补交制卡材料',
-        'Entry and outstanding card evidence',
-        met,
+        '入境及补交制卡材料的期限',
+        'Deadline for entry and outstanding card evidence',
+        overseas.met,
         p.investorEntryMonths.sources,
         `境外首次递件可延后提交指纹，入境、保险与生物识别材料须在递件后 ${p.investorEntryMonths.value} 个月内完成。`,
         `Biometrics may follow the initial overseas filing. Complete entry, insurance and biometrics within ${p.investorEntryMonths.value} months of filing.`,

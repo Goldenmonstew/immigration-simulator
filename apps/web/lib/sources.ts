@@ -713,6 +713,19 @@ export const sourceUrls: Record<string, string> = {
     'https://files.diariodarepublica.pt/1s/2025/06/12301/0000700008.pdf',
   'SRC-550':
     'https://diavgeia.gov.gr/doc/%CE%A8%CE%A3%CE%99746%CE%9C%CE%94%CE%A8%CE%9F-%CE%94%CE%A7%CE%9C',
+  'SRC-665':
+    'https://diavgeia.gov.gr/doc/%CE%A1%CE%A11%CE%9946%CE%9C%CE%94%CE%A8%CE%9F-%CE%93%CE%A3%CE%98',
+  'SRC-666':
+    'https://migration.gov.gr/wp-content/uploads/2025/03/2024.10.25_%CE%91%CE%9B%CE%9B%CE%91%CE%93%CE%95%CE%A3-%CE%93%CE%93_%CE%95%CE%B9%CE%B4%CE%B9%CE%BA%CF%8C%CF%84%CE%B5%CF%81%CE%B1-%CE%98%CE%AD%CE%BC%CE%B1%CF%84%CE%B1-%CE%95%CF%80%CE%B5%CE%BD%CE%B4%CF%85%CF%84%CE%B9%CE%BA%CF%8E%CE%BD-%CE%91%CE%B4%CE%B5%CE%B9%CF%8E%CE%BD-%CE%94%CE%B9%CE%B1%CE%BC%CE%BF%CE%BD%CE%AE%CF%82.pdf',
+  'SRC-667':
+    'https://migration.gov.gr/wp-content/uploads/2025/03/%CE%88%CE%B3%CE%B3%CF%81%CE%B1%CF%86%CE%BF_%CF%85%CF%80%CE%B1%CE%B3%CF%89%CE%B3%CE%AE-%CF%83%CF%84%CE%BF%CE%BD-%CE%9A%CF%8E%CE%B4%CE%B9%CE%BA%CE%B1-%CE%B4%CE%B9%CE%BA%CE%B1%CE%B9%CE%BF%CF%8D%CF%87%CF%89%CE%BD-%CE%B4%CE%B9%CE%B5%CE%B8%CE%BD%CE%BF%CF%8D%CF%82-%CF%80%CF%81%CE%BF%CF%83%CF%84%CE%B1%CF%83%CE%AF%CE%B1%CF%82_FINAL-1.pdf',
+  'SRC-668':
+    'https://migration.gov.gr/wp-content/uploads/2024/10/6%CE%95%CE%B3%CE%BA%CF%8D%CE%BB%CE%B9%CE%BF%CF%82-3JUN2024-%CE%BD_5038_2023-%CE%B7-1%CE%B7-%CE%BC%CE%B5%CE%B3%CE%B1%CE%BB%CE%B7-%CE%9D%CF%8C%CE%BC%CE%BF%CF%85.pdf',
+  'SRC-669':
+    'https://migration.gov.gr/wp-content/uploads/2025/03/DEC2024_%CE%94%CE%B9%CE%B5%CF%85%CE%BA%CF%81%CE%B9%CE%BD%CE%B9%CF%83%CF%84%CE%B9%CE%BA%CF%8C-%CE%AD%CE%B3%CE%B3%CF%81%CE%B1%CF%86%CE%BF-%CF%83%CF%87%CE%B5%CF%84%CE%B9%CE%BA%CE%AC-%CE%BC%CF%8C%CE%BD%CE%B9%CE%BC%CE%B7-%CE%B1%CE%B4%CE%B5%CE%B9%CE%B1-%CE%B4%CE%B9%CE%B1%CE%BC%CE%BF%CE%BD%CE%B7%CF%82-%CE%B5%CF%80%CE%B5%CE%BD%CE%B4%CF%85%CF%84%CE%AE_FINAL4.pdf',
+  'SRC-670':
+    'https://migration.gov.gr/en/anastoli-ekdosis-i-ananeosis-adeion-diamonis-ependytikoy-skopoy-gia-polites-tis-rosikis-omospondias-mechri-neoteras/',
+  'SRC-671': 'https://api.et.gr/apiFEK/2/2024/2724/pdf',
   'SRC-555': 'https://www.moj.go.jp/isa/03_00163.html',
   'SRC-556':
     'https://laws.e-gov.go.jp/api/2/law_data/356M50000010054_20270401_507M60000010045?response_format=xml&law_full_text_format=xml',

@@ -54,11 +54,23 @@ const probes: GrFullRequest[] = [
     pathways: ['GR-GOLDEN-VISA' as const],
     goldenVisa: { stage, family: [{ kind: 'spouse' as const }] },
   })),
+  {
+    simulationDate: day,
+    pathways: ['GR-GOLDEN-VISA'],
+    entry: 'outside',
+    overseasInvestorMandate: true,
+    goldenVisa: { stage: 'initial' },
+  },
   // A first filing at an earlier threshold adds the sources of Circular 1/2026.
   {
     simulationDate: day,
     pathways: ['GR-GOLDEN-VISA'],
     goldenVisa: { stage: 'initial', regime: 'earlier-completed' },
+  },
+  {
+    simulationDate: day,
+    pathways: ['GR-GOLDEN-VISA'],
+    goldenVisa: { stage: 'initial', regime: 'transition' },
   },
   ...(['initial', 'renewal', 'permanent', 'retained', 'maintain'] as const).map(
     (stage) => ({
@@ -190,9 +202,11 @@ const pendingDetails: Record<string, string[]> = {
   'NAT-08': ['PD-106'],
   'GV-01': ['PD-306'],
   'GV-02': ['PD-306'],
-  'GV-03': ['PD-307', 'PD-446'],
+  'GV-03': ['PD-307', 'PD-446', 'PD-536'],
+  'GV-06': ['PD-535'],
   'GV-04': ['PD-308'],
   'GV-10': ['PD-308', 'PD-445'],
+  'GV-11': ['PD-537', 'PD-538'],
   'GF-03': ['PD-314'],
   'GF-05': ['PD-301'],
   'EF-03': ['PD-315'],
@@ -299,11 +313,12 @@ export const greecePolicy = withPolicySources({
       'goldenVisa',
       v.gvReformEffective.sources,
     ),
-    change(
-      v.gvEarlierCircularFrom.value,
-      'goldenVisaCircular',
-      v.gvEarlierCircularFrom.sources,
-    ),
+    change(v.gvEarlierCircularFrom.value, 'goldenVisaCircular', [
+      ...v.gvEarlierCircularFrom.sources,
+      ...v.gvTransitionHighPropertyLimit.sources,
+      ...v.gvInsuranceSupplementDays.sources,
+      ...v.gvNationalitySuspensionConfirmedFrom.sources,
+    ]),
     change(
       v.naturalisationReformFrom.value,
       'naturalisation',

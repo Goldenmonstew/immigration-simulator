@@ -1,4 +1,8 @@
-import type { GrFullPathwayId, GrFullRequest } from '@uk-immigration/engine';
+import {
+  greeceInvestorQuestionFields,
+  type GrFullPathwayId,
+  type GrFullRequest,
+} from '@uk-immigration/engine';
 import type { TranslationKey } from '../i18n';
 import type { CountryDraft, DraftReadMode } from './country-module';
 import {
@@ -142,16 +146,40 @@ const draftFields: GreeceField[] = [
 ];
 const groupSections = {
   nationality: nationalitySections,
-  goldenVisa: goldenVisaSections,
   greekFamily: greekFamilySections,
   euFamily: euFamilySections,
   work: workSections,
   familyTcn: familyTcnSections,
 };
 
+function investorSections(draft: GreeceDraft) {
+  const legacyNationality =
+    draft.goldenVisa?.investorNationality === 'russian-belarusian';
+  const unscoped = goldenVisaSections(undefined, legacyNationality);
+  // A saved draft with malformed answers must reopen for correction.
+  const errors: Errors = {};
+  checkFields(
+    Object.values(unscoped).flat(),
+    draft.goldenVisa,
+    'gr-goldenVisa',
+    false,
+    errors,
+  );
+  return Object.keys(errors).length
+    ? unscoped
+    : goldenVisaSections(
+        greeceInvestorQuestionFields(toGreeceRequest(draft)),
+        legacyNationality,
+      );
+}
+
+export function goldenVisaDraftSections(draft: GreeceDraft) {
+  return investorSections(activeRouteAnswers(draft));
+}
+
 // Drop answers for routes that are no longer selected, and answers to hidden
 // questions, before running or sharing.
-export function activeGreeceAnswers(draft: GreeceDraft): GreeceDraft {
+function activeRouteAnswers(draft: GreeceDraft): GreeceDraft {
   const next = visibleAnswers(draftFields, draft);
   for (const [key, sections] of Object.entries(groupSections) as [
     keyof typeof groupSections,
@@ -172,9 +200,22 @@ export function activeGreeceAnswers(draft: GreeceDraft): GreeceDraft {
   return next;
 }
 
+export function activeGreeceAnswers(draft: GreeceDraft): GreeceDraft {
+  const next = activeRouteAnswers(draft);
+  if (next.goldenVisa)
+    next.goldenVisa = visibleAnswers(
+      Object.values(investorSections(next)).flat(),
+      next.goldenVisa,
+    );
+  return next;
+}
+
 export function greeceRequest(draft: GreeceDraft): GrFullRequest {
-  const { tripsComplete, nationality, blueCardMobility, ...answers } =
-    activeGreeceAnswers(draft);
+  return toGreeceRequest(activeGreeceAnswers(draft));
+}
+
+function toGreeceRequest(draft: GreeceDraft): GrFullRequest {
+  const { tripsComplete, nationality, blueCardMobility, ...answers } = draft;
   let request: GrFullRequest & Partial<CountryDraft> = { ...answers };
   delete request.version;
   delete request.step;
@@ -216,6 +257,56 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
+function enumError(
+  field: GreeceField,
+  value: unknown,
+): TranslationKey | undefined {
+  if (value === undefined) return;
+  switch (field.type) {
+    case 'choice':
+      if (!field.options.some((option) => option === value))
+        return 'gr.error.required';
+      break;
+    case 'choice-set':
+      if (
+        !Array.isArray(value) ||
+        value.some((item) => !field.options.some((option) => option === item))
+      )
+        return 'gr.error.required';
+      break;
+    case 'boolean':
+      if (
+        field.extra &&
+        typeof value !== 'boolean' &&
+        !field.extra.some((option) => option === value)
+      )
+        return 'gr.error.required';
+      break;
+    case 'date-or':
+      if (
+        value !== field.alternative &&
+        (typeof value !== 'string' || !validDate(value))
+      )
+        return 'gr.error.date';
+      break;
+  }
+}
+
+// Check raw saved answers, including fields currently hidden by the questionnaire.
+function hasInvalidEnum(fields: GreeceField[], record: unknown): boolean {
+  if (!isRecord(record)) return false;
+  return fields.some((field) => {
+    const value = record[field.name];
+    if (field.type === 'group') return hasInvalidEnum(field.fields, value);
+    if (field.type === 'list')
+      return (
+        Array.isArray(value) &&
+        value.some((row) => hasInvalidEnum(field.fields, row))
+      );
+    return enumError(field, value) !== undefined;
+  });
+}
+
 function checkFields(
   fields: GreeceField[],
   record: unknown,
@@ -228,6 +319,11 @@ function checkFields(
     if (field.when && !field.when(answers)) continue;
     const id = `${prefix}-${field.name}`;
     const value = answers[field.name];
+    const invalidEnum = enumError(field, value);
+    if (invalidEnum) {
+      errors[id] = invalidEnum;
+      continue;
+    }
     if (value === undefined || value === '') {
       if (required && field.required) errors[id] = 'gr.error.required';
       continue;
@@ -253,30 +349,12 @@ function checkFields(
         if (!isRecord(value)) errors[id] = 'gr.error.required';
         else checkFields(field.fields, value, id, required, errors);
         break;
-      case 'choice':
-        if (!field.options.some((option) => option === value))
-          errors[id] = 'gr.error.required';
-        break;
-      case 'choice-set':
-        if (
-          !Array.isArray(value) ||
-          value.some((item) => !field.options.some((o) => o === item))
-        )
-          errors[id] = 'gr.error.required';
-        break;
       case 'boolean':
-        if (
-          typeof value !== 'boolean' &&
-          !field.extra?.some((option) => option === value)
-        )
+        if (!field.extra && typeof value !== 'boolean')
           errors[id] = 'gr.error.required';
         break;
       case 'date':
-      case 'date-or':
-        if (
-          !(field.type === 'date-or' && value === field.alternative) &&
-          (typeof value !== 'string' || !validDate(value))
-        )
+        if (typeof value !== 'string' || !validDate(value))
           errors[id] = 'gr.error.date';
         break;
       case 'number':
@@ -451,7 +529,8 @@ function checkStep(draft: GreeceDraft, step: number, submitting: boolean) {
       });
       break;
     case 5: {
-      sections(goldenVisaSections, draft.goldenVisa, 'gr-goldenVisa');
+      const investor = goldenVisaDraftSections(draft);
+      sections(investor, draft.goldenVisa, 'gr-goldenVisa');
       const filed = draft.goldenVisa?.overseasFilingDate;
       if (
         filed &&
@@ -464,6 +543,14 @@ function checkStep(draft: GreeceDraft, step: number, submitting: boolean) {
       const count = draft.goldenVisa?.propertyCount;
       if (typeof count === 'number' && count < 1)
         errors['gr-goldenVisa-propertyCount'] ??= 'gr.error.propertyCount';
+      if (
+        draft.goldenVisa?.originalPropertyCount === 0 &&
+        investor.gvApplication
+          ?.find(({ name }) => name === 'originalPropertyCount')
+          ?.when?.({ ...draft.goldenVisa })
+      )
+        errors['gr-goldenVisa-originalPropertyCount'] ??=
+          'gr.error.propertyCount';
       break;
     }
     case 6:
@@ -505,10 +592,7 @@ const groupKeys = [
 ] as const;
 const listKeys = ['permits', 'trips', 'backlogRenewals', 'changes'] as const;
 
-export function decodeGreeceDraft(
-  value: unknown,
-  mode: DraftReadMode = false,
-): GreeceDraft | undefined {
+function parseGreeceDraft(value: unknown): GreeceDraft | undefined {
   if (
     !isRecord(value) ||
     value.version !== 1 ||
@@ -524,18 +608,46 @@ export function decodeGreeceDraft(
     )
   )
     return undefined;
-  const draft = value as unknown as GreeceDraft;
+  return value as unknown as GreeceDraft;
+}
+
+export function decodeGreeceDraft(
+  value: unknown,
+  mode: DraftReadMode = false,
+): GreeceDraft | undefined {
+  const draft = parseGreeceDraft(value);
+  if (!draft) return undefined;
   const steps = greeceSteps(draft);
   if (!steps.some(({ step }) => step === draft.step)) return undefined;
-  // A draft in progress is checked step by step when the user continues.
-  if (mode !== true && !draft.completed) return draft;
-  for (const { step } of steps) {
-    if (!Object.keys(checkStep(draft, step, true)).length) continue;
-    // A result link with a missing or invalid answer reopens the questionnaire there.
-    return mode === 'show-correction'
-      ? { ...draft, completed: false, step }
-      : undefined;
-  }
+  // A draft in progress can omit answers. Check the supplied enums on every read.
+  if (mode === true || draft.completed)
+    for (const { step } of steps) {
+      if (!Object.keys(checkStep(draft, step, true)).length) continue;
+      // A result link with a missing or invalid answer reopens the questionnaire there.
+      return mode === 'show-correction'
+        ? { ...draft, completed: false, step }
+        : undefined;
+    }
+  if (
+    draft.pathways.some((id) => !GR_PATHWAYS.includes(id)) ||
+    hasInvalidEnum(draftFields, draft) ||
+    hasInvalidEnum(
+      Object.values(
+        goldenVisaSections(
+          undefined,
+          draft.goldenVisa?.investorNationality === 'russian-belarusian',
+        ),
+      ).flat(),
+      draft.goldenVisa,
+    ) ||
+    Object.entries(groupSections).some(([key, sections]) =>
+      hasInvalidEnum(
+        Object.values(sections).flatMap((fields) => fields ?? []),
+        draft[key as keyof typeof groupSections],
+      ),
+    )
+  )
+    return undefined;
   return draft;
 }
 
@@ -544,7 +656,7 @@ export function restoreStoredGreeceDraft(
   draft: GreeceDraft,
   forResult = false,
 ): GreeceDraft {
-  if (!decodeGreeceDraft({ ...draft, completed: false, step: 0 }))
+  if (!parseGreeceDraft({ ...draft, completed: false, step: 0 }))
     return createGreeceDraft();
   for (const { step } of greeceSteps(draft))
     if (

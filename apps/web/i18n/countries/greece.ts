@@ -34,7 +34,7 @@ export const zhCN = {
     'ν. 5100/2024 重述房产投资许可的条件，按区位和投资类型设不同金额，并限制短租用途；符合旧制或过渡规定的交易保留原条件。',
   'gr.policy.goldenVisaCircularChange': '旧门槛投资可首次申请黄金签证',
   'gr.policy.goldenVisaCircularSummary':
-    '移民部 2026 年第 1 号通函说明，门槛提高前已签最终合同并付清的投资，可按完成时的门槛首次申请，旧卡失效未续的也可。',
+    '移民部 2026 年第 1 号通函说明，门槛提高前已签最终合同并付清的投资，可按完成时的门槛首次申请，旧卡失效未续的也可。通函同时说明过渡购房数量、登记材料、私人保险补件及俄白投资者首签暂停。',
   'gr.policy.naturalisationChange': '入籍程序与考试规则修订',
   'gr.policy.naturalisationSummary':
     'ν. 5225/2025 修订国籍法典的考试、宣誓与驳回后再申请等待期等规定。',
@@ -110,7 +110,7 @@ export const en: Record<keyof typeof zhCN, string> = {
   'gr.policy.goldenVisaCircularChange':
     'Golden visa first filing at an earlier threshold',
   'gr.policy.goldenVisaCircularSummary':
-    'Ministry Circular 1/2026 states that an investment with a final contract and full payment before a threshold rise may support a first filing at the threshold in force on completion, also after a lapsed card.',
+    'Ministry Circular 1/2026 states that an investment with a final contract and full payment before a threshold rise may support a first filing at the threshold in force on completion, also after a lapsed card. It also addresses the transitional property count, registration evidence, private insurance supplements and the suspension of new applications from Russian and Belarusian investors.',
   'gr.policy.naturalisationChange': 'Naturalisation procedure and exam revised',
   'gr.policy.naturalisationSummary':
     'ν. 5225/2025 amended the Citizenship Code on the exam, the oath and the waiting period after a rejection.',

@@ -1,3 +1,4 @@
+import type { InvestorQuestion } from '@uk-immigration/engine';
 import type { grFormZh } from '../i18n/countries/greece-form';
 
 type Suffix<P extends string> =
@@ -204,7 +205,9 @@ export const commonSections = (
       date('expectedDeparture', { hint: 'expectedDeparture' }),
     ]),
     ...(euFamily ? [bool('euFamilyEntryEvidenceAccepted')] : []),
-    ...(goldenVisa ? [bool('overseasInvestorMandate')] : []),
+    ...(goldenVisa
+      ? [bool('overseasInvestorMandate', { hint: 'overseasInvestorMandate' })]
+      : []),
   ],
   conduct: [
     choice('publicOrder', ['clear', 'review', 'adverse']),
@@ -218,7 +221,8 @@ export const commonSections = (
   ],
   filing: [
     group('filingDocuments', [
-      ...flags('formReady', 'feeReceiptReady', 'feeExemptionDocumented'),
+      bool('formReady', goldenVisa ? { hint: 'investorFormReady' } : {}),
+      ...flags('feeReceiptReady', 'feeExemptionDocumented'),
     ]),
     choice('biometrics', [
       'provided',
@@ -250,13 +254,17 @@ export const commonSections = (
       choice('kind', ['public', 'private', 'gap', 'uninsured'], {
         ...req,
         label: 'insuranceKind',
+        hint: 'activePrivateCover',
       }),
       bool('coversFamily'),
       choice('issuer', ['greek', 'foreign'], {
         label: 'insurer',
         when: isPrivate,
       }),
-      bool('explicitlyCoversGreece', { when: isPrivate }),
+      bool('explicitlyCoversGreece', {
+        hint: 'explicitlyCoversGreece',
+        when: isPrivate,
+      }),
       num('disabilityEur', { when: isPrivate }),
       num('medicalEur', { when: isPrivate }),
       num('hospitalEur', { when: isPrivate }),
@@ -520,10 +528,6 @@ export const nationalitySections: Partial<
   ],
 };
 
-// Questions that only an earlier-threshold first filing reads.
-const earlierFirstFiling = (answers: Answers) =>
-  answers.regime === 'earlier-completed' && answers.stage !== 'renewal';
-
 const familyKinds = [
   'spouse',
   'registered-partner',
@@ -531,129 +535,157 @@ const familyKinds = [
   'child',
   'other',
 ] as const;
-export const goldenVisaSections: Partial<Record<GreeceSection, GreeceField[]>> =
-  {
-    gvApplication: [
-      choice('stage', ['initial', 'renewal']),
-      date('overseasFilingDate'),
-      date('overseasEvidenceCompletedOn'),
-      choice(
-        'regime',
-        ['current', 'legacy-card', 'transition', 'earlier-completed'],
-        { hint: 'regime' },
-      ),
-      choice('originalGrantTier', ['standard', 'conversion', 'listed'], {
-        labels: { listed: 'listed-building' },
-      }),
-      bool('originalConditionsStillMet'),
-      choice('legacyZone', ['legacy-high', 'legacy-other'], {
-        hint: 'legacyZone',
-      }),
-      num('depositPercent'),
-      date('depositDate'),
-      bool('preliminaryContractByCutoff', {
-        hint: 'preliminaryContractByCutoff',
-        when: earlierFirstFiling,
-      }),
-      date('closingDate', { hint: 'closingDate' }),
-      bool('replacementProperty'),
-    ],
-    gvProperty: [
-      choice(
-        'kind',
-        [
-          'standard',
-          'construction',
-          'conversion',
-          'factory-conversion',
-          'listed',
-        ],
-        { label: 'investmentKind', labels: { listed: 'listed-building' } },
-      ),
-      choice('zone', ['named-high-cost', 'other-mainland', 'other-island']),
-      int('censusPopulation'),
-      int('propertyCount'),
-      num('qualifyingValueEur', { hint: 'qualifyingValueEur' }),
-      choice('acquisition', ['purchase', 'inheritance', 'parental-gift']),
-      num('assessedValueEur'),
-      choice('title', [
-        'sole',
-        'spouses',
-        'own-share',
-        'wholly-owned-eu-company',
-        'qualifying-tourist-lease',
-        'qualifying-company-timeshare',
-        'ineligible',
-      ]),
-      choice('touristLeaseKind', ['timeshare', 'long-term-complex']),
-      bool('eotLeaseAcknowledgment'),
-      bool('builtOrBuildingPermit'),
-      num('mainAreaSqm'),
-      bool('conversionComplete'),
-      date('conversionCompletedOn'),
-      date('conversionActDate'),
-      num('factoryIdleYears'),
-      bool('fullyPaidAndConditionsReleased'),
-    ],
-    gvEvidence: [
-      choice('payment', [
-        'bank-transfer',
-        'crossed-cheque',
-        'greek-pos',
-        'other',
-      ]),
-      choice('payer', [
-        'applicant',
-        'spouse-partner',
-        'relative-within-second-degree',
-        'other',
-      ]),
-      bool('notarialEvidence'),
-      bool('renewalRightLost', {
-        hint: 'renewalRightLost',
-        when: earlierFirstFiling,
-      }),
-      bool('notaryUnavailableSubstituteReady', {
-        hint: 'notaryUnavailableSubstituteReady',
-        when: earlierFirstFiling,
-      }),
-      {
-        ...base('registeredTransferEvidence'),
-        type: 'boolean',
-        extra: ['application-receipt', 'lawyer-application-certificate'],
-      },
-      bool('registrationProofSubmittedAtGrant'),
-      bool('e9DeclarationCopy'),
-      bool('companyOwnershipDocumentsReady'),
-      bool('constructionDocumentsReady'),
-      bool('renewalUseDeclarationsReady'),
-    ],
-    gvUse: [
-      choice('use', [
-        'residential-or-long-let',
-        'short-let-or-short-sublet',
-        'sharing-economy-short-let',
-        'short-sublet',
-        'sublet-terms-unknown',
-        'long-tourist-sublet-with-services',
-        'business-office',
-      ]),
-      bool('worksInGreeceUnderThisPermit'),
-      bool('retainsInvestment'),
-      bool('listedRestorationComplete'),
-    ],
-    gvFamily: [
-      list('family', [
-        choice('kind', familyKinds, { ...req, label: 'memberKind' }),
-        date('birthDate'),
-        bool('filingDocumentsReady'),
-        bool('unmarriedWithRequiredCustody'),
-        bool('incapacityDocumentedAndLivingAsDependant'),
-        bool('convertingPreviousFamilyCard'),
-      ]),
-      int('nationalVisas'),
-    ],
-  };
+const earlierFirstFiling = (answers: Answers) =>
+  answers.regime === 'earlier-completed' && answers.stage !== 'renewal';
+
+export const goldenVisaSections = (
+  questions?: ReadonlySet<InvestorQuestion>,
+  legacyNationality = false,
+): Partial<Record<GreeceSection, GreeceField[]>> => ({
+  gvApplication: [
+    choice('stage', ['initial', 'renewal']),
+    choice(
+      'investorNationality',
+      [
+        'russian',
+        'belarusian',
+        'russian-belarusian-dual',
+        'other-nationality',
+        ...(legacyNationality ? ['russian-belarusian' as const] : []),
+      ],
+      { when: () => questions?.has('investorNationality') === true },
+    ),
+    choice(
+      'protectionStatus',
+      ['greece-protection', 'foreign-protection', 'no-protection'],
+      { when: () => questions?.has('protectionStatus') === true },
+    ),
+    date('overseasFilingDate'),
+    date('overseasEvidenceCompletedOn'),
+    choice(
+      'regime',
+      ['current', 'legacy-card', 'transition', 'earlier-completed'],
+      { hint: 'regime' },
+    ),
+    choice('originalGrantTier', ['standard', 'conversion', 'listed'], {
+      labels: { listed: 'listed-building' },
+    }),
+    bool('originalConditionsStillMet'),
+    choice('legacyZone', ['legacy-high', 'legacy-other'], {
+      hint: 'legacyZone',
+    }),
+    num('depositPercent'),
+    date('depositDate'),
+    bool('preliminaryContractByCutoff', {
+      hint: 'preliminaryContractByCutoff',
+      when: (answers) =>
+        earlierFirstFiling(answers) ||
+        questions?.has('preliminaryContractByCutoff') === true,
+    }),
+    date('closingDate', { hint: 'closingDate' }),
+    bool('replacementProperty', { hint: 'replacementProperty' }),
+    int('originalPropertyCount', {
+      when: () => questions?.has('originalPropertyCount') === true,
+    }),
+  ],
+  gvProperty: [
+    choice(
+      'kind',
+      [
+        'standard',
+        'construction',
+        'conversion',
+        'factory-conversion',
+        'listed',
+      ],
+      { label: 'investmentKind', labels: { listed: 'listed-building' } },
+    ),
+    choice('zone', ['named-high-cost', 'other-mainland', 'other-island']),
+    int('censusPopulation'),
+    int('propertyCount', { hint: 'propertyCount' }),
+    num('qualifyingValueEur', { hint: 'qualifyingValueEur' }),
+    choice('acquisition', ['purchase', 'inheritance', 'parental-gift']),
+    num('assessedValueEur'),
+    choice('title', [
+      'sole',
+      'spouses',
+      'own-share',
+      'wholly-owned-eu-company',
+      'qualifying-tourist-lease',
+      'qualifying-company-timeshare',
+      'ineligible',
+    ]),
+    choice('touristLeaseKind', ['timeshare', 'long-term-complex']),
+    bool('eotLeaseAcknowledgment'),
+    bool('builtOrBuildingPermit'),
+    num('mainAreaSqm'),
+    bool('conversionComplete'),
+    date('conversionCompletedOn'),
+    date('conversionActDate'),
+    num('factoryIdleYears'),
+    bool('fullyPaidAndConditionsReleased'),
+  ],
+  gvEvidence: [
+    choice('payment', [
+      'bank-transfer',
+      'crossed-cheque',
+      'greek-pos',
+      'other',
+    ]),
+    choice('payer', [
+      'applicant',
+      'spouse-partner',
+      'relative-within-second-degree',
+      'other',
+    ]),
+    bool('notarialEvidence'),
+    bool('renewalRightLost', {
+      hint: 'renewalRightLost',
+      when: earlierFirstFiling,
+    }),
+    bool('notaryUnavailableSubstituteReady', {
+      hint: 'notaryUnavailableSubstituteReady',
+      when: earlierFirstFiling,
+    }),
+    {
+      ...base('registeredTransferEvidence'),
+      type: 'boolean',
+      extra: ['application-receipt', 'lawyer-application-certificate'],
+    },
+    bool('registrationProofSubmittedAtGrant'),
+    bool('e9DeclarationCopy'),
+    bool('companyOwnershipDocumentsReady'),
+    bool('constructionDocumentsReady'),
+    bool('renewalUseDeclarationsReady'),
+  ],
+  gvUse: [
+    choice('use', [
+      'residential-or-long-let',
+      'short-let-or-short-sublet',
+      'sharing-economy-short-let',
+      'short-sublet',
+      'sublet-terms-unknown',
+      'long-tourist-sublet-with-services',
+      'business-office',
+    ]),
+    bool('worksInGreeceUnderThisPermit', {
+      hint: 'worksInGreeceUnderThisPermit',
+    }),
+    bool('retainsInvestment', { hint: 'retainsInvestment' }),
+    bool('listedRestorationComplete'),
+  ],
+  gvFamily: [
+    list('family', [
+      choice('kind', familyKinds, { ...req, label: 'memberKind' }),
+      date('birthDate'),
+      bool('filingDocumentsReady', { hint: 'investorFamilyDocuments' }),
+      bool('unmarriedWithRequiredCustody'),
+      bool('incapacityDocumentedAndLivingAsDependant'),
+      bool('convertingPreviousFamilyCard'),
+    ]),
+    int('nationalVisas'),
+  ],
+});
 
 const retention = group('retention', [
   choice(

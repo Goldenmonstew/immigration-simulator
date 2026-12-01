@@ -20,6 +20,10 @@ const policyText = (text: string) =>
       greeceFull2026_11.values.gvEarlierHighDepositBy.value,
     )
     .replace(
+      '{legacyDepositBy}',
+      greeceFull2026_11.values.gvLegacyDepositBy.value,
+    )
+    .replace(
       '{lateRenewalMonths}',
       String(greeceFull2026_11.values.lateRenewalMonths.value),
     );

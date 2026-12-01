@@ -29,11 +29,15 @@ import {
   type GrCommonAnswers,
 } from './greece-common';
 import {
+  greeceInvestorPathApplies,
+  investorSuspensionCheck,
   propertyFamilyChecks,
   type GrPropertyFamilyAnswers,
+  type InvestorQuestion,
 } from './greece-property-family';
 import {
   absencePeriods,
+  greeceResidenceApplicant,
   grContext,
   type GrContext,
   type GrEntry,
@@ -666,8 +670,9 @@ function evaluateFilingOnDate(
   req: GrFullRequest,
   scope: CountryCheck,
   times?: GrPathway[],
+  investorQuestions?: Set<InvestorQuestion>,
 ) {
-  const c = grContext(req.locale);
+  const c = grContext(req.locale, investorQuestions);
   const rules = [
     scope,
     ...commonChecks(id, req, c),
@@ -732,8 +737,9 @@ function filingUnderApplicableLaw(
   req: GrFullRequest,
   scope: CountryCheck,
   times: GrPathway[],
+  investorQuestions?: Set<InvestorQuestion>,
 ) {
-  let filing = evaluateFilingOnDate(id, req, scope, times);
+  let filing = evaluateFilingOnDate(id, req, scope, times, investorQuestions);
   let on = req.simulationDate;
   let horizon = filing.candidate;
   const waitsFromReview = new Map<string, IsoDate>();
@@ -757,7 +763,13 @@ function filingUnderApplicableLaw(
       .sort()[0];
     for (const [checkId, due] of filing.filingDates)
       waitsFromReview.set(checkId, due < on ? due : on);
-    filing = evaluateFilingOnDate(id, { ...req, simulationDate: on }, scope);
+    filing = evaluateFilingOnDate(
+      id,
+      { ...req, simulationDate: on },
+      scope,
+      undefined,
+      investorQuestions,
+    );
     if (filing.candidate && filing.candidate > horizon)
       horizon = filing.candidate;
   }
@@ -818,22 +830,37 @@ function renewalCardRequest(req: GrFullRequest) {
 }
 
 export function evaluateGreeceFull(req: GrFullRequest): CountryResult {
+  return evaluateGreece(req);
+}
+
+// Use the same card allocation, filing window and candidate dates as the result.
+export function greeceInvestorQuestionFields(req: GrFullRequest) {
+  const questions = new Set<InvestorQuestion>();
+  if (req.goldenVisa?.stage && greeceInvestorPathApplies(req))
+    evaluateGreece(req, questions);
+  return questions;
+}
+
+function evaluateGreece(
+  req: GrFullRequest,
+  investorQuestions?: Set<InvestorQuestion>,
+): CountryResult {
   const requestFor = renewalCardRequest(req);
-  const c = grContext(req.locale);
-  const ids = req.pathways ?? (Object.keys(titles) as GrFullPathwayId[]);
+  const c = grContext(req.locale, investorQuestions);
+  const ids = investorQuestions
+    ? (['GR-GOLDEN-VISA'] as const)
+    : (req.pathways ?? (Object.keys(titles) as GrFullPathwayId[]));
   const required = ids
     .map((id) => timeRoute(id, req))
     .filter((id) => id !== undefined);
   const times = pilotTimes(req, required, c);
   const pathways: CountryPathway[] = ids.map((id) => {
     const nationality = id === 'GR-NATIONALITY';
-    const inScope =
-      req.citizenship === undefined
+    const inScope = nationality
+      ? req.citizenship === undefined
         ? undefined
-        : nationality
-          ? req.citizenship !== 'greek'
-          : req.citizenship === 'third-country' ||
-            req.citizenship === 'stateless';
+        : req.citizenship !== 'greek'
+      : greeceResidenceApplicant(req.citizenship);
     const scope = c.check(
       'GR-APPLICANT',
       '申请人国籍类别',
@@ -872,13 +899,16 @@ export function evaluateGreeceFull(req: GrFullRequest): CountryResult {
         'This date predates the Migration Code covered here. Verify the provisions in force at that time.',
         ['PD-300'],
       );
+      // The suspension was already in force under the preceding Migration Code.
+      const suspension =
+        id === 'GR-GOLDEN-VISA' ? investorSuspensionCheck(req, c) : undefined;
       return {
         id,
         title: c.L(titles[id][0], titles[id][1]),
-        status: 'UNKNOWN',
-        checks: [scope, version],
+        status: suspension?.status === 'NOT_MET' ? 'NOT_MET' : 'UNKNOWN',
+        checks: [scope, version, ...(suspension ? [suspension] : [])],
         assumptions: [],
-        pendingDetails: ['PD-300'],
+        pendingDetails: ['PD-300', ...(suspension?.pendingDetails ?? [])],
       };
     }
     const { filing, on, waitsFromReview } = filingUnderApplicableLaw(
@@ -886,6 +916,7 @@ export function evaluateGreeceFull(req: GrFullRequest): CountryResult {
       requestFor(id),
       scope,
       times,
+      investorQuestions,
     );
     const { checks, time } = filing;
     const projected = on > req.simulationDate;

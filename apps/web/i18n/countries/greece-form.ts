@@ -112,7 +112,7 @@ export const grFormZh = {
   'gr.hint.legacyZone':
     '原高价区指旧法单处高门槛一档的区位：{legacyHighZones}。其余地区选"原其他地区"。',
   'gr.hint.preliminaryContractByCutoff':
-    '原高价区按订金过渡档申请时适用：订金与预合同都须在这一日期当日或之前完成；之后才签署的选"否"。',
+    '旧门槛首签的原高价区订金档，以 {highDepositBy} 为截止日，核对订金与预合同。过渡投资以 {legacyDepositBy} 为截止日。按期付订金的，有公证预合同或有确定日期的私下协议及银行付款凭证时选“是”。按期付清议定价款或租金、稍后才签最终合同的，在订金栏填写全额比例和付清日期，有按期付清的付款凭证时选“是”。截止日当天计入。',
   'gr.hint.renewalRightLost':
     '逾期续期期限（到期后 {lateRenewalMonths} 个月）已过、又无获认可的不可抗力理由的选"是"；从未申请过、旧卡仍有效或仍可逾期续期的选"否"。',
   'gr.hint.notaryUnavailableSubstituteReady':
@@ -161,6 +161,10 @@ export const grFormZh = {
   'gr.field.blankPages': '空白页数',
   'gr.field.expectedDeparture': '预计离开希腊的日期',
   'gr.field.euFamilyEntryEvidenceAccepted': '有其他获认可的自由流动入境证明',
+  'gr.hint.overseasInvestorMandate':
+    '未入境首签可用希腊领事授权，或境外有权机关出具并加附 Apostille 或希腊领事认证的授权。',
+  'gr.hint.investorFormReady':
+    'Β.5 申请须附有效护照或认可旅行证件的全部页面认证副本和适用签证，获准无护照例外的除外。代理律师须核对授权材料，并通过 Ολομέλεια 门户递件。',
   'gr.field.overseasInvestorMandate':
     '已办理领事认证或公证的境外投资递件授权书',
   'gr.field.publicOrder': '公共秩序与安全审查结果',
@@ -184,9 +188,13 @@ export const grFormZh = {
   'gr.field.deferredInitialEvidence': '首签递件后补交的证明',
   'gr.field.insurance': '医疗保险',
   'gr.field.insuranceKind': '保险类型',
+  'gr.hint.activePrivateCover':
+    '核对 Β.5 时，私保须在递件或境外首签补交保险时有效。符合现行 Β.5 规则的保单按年度保额核对。',
   'gr.field.coversFamily': '覆盖全部受扶养家属',
   'gr.field.insurer': '保险公司所在地',
   'gr.field.explicitlyCoversGreece': '保单明确承保在希腊居住期间的风险与给付',
+  'gr.hint.explicitlyCoversGreece':
+    '保单明示全球保障且实际涵盖在希腊居住期间所需的风险与给付，也可以选“是”。',
   'gr.field.disabilityEur': '残疾给付保额（€）',
   'gr.field.medicalEur': '门诊医疗保额（€）',
   'gr.field.hospitalEur': '住院保额（€）',
@@ -304,6 +312,25 @@ export const grFormZh = {
   'gr.field.feeClass': '申请费档',
   'gr.field.publicationDate': '入籍决定刊登公报的日期',
   'gr.field.oathDate': '宣誓日期',
+  'gr.field.investorNationality': '投资者国籍（首签）',
+  'gr.option.russian': '以俄罗斯国籍办理',
+  'gr.option.belarusian': '以白俄罗斯国籍办理',
+  'gr.option.russian-belarusian': '旧答案：以俄罗斯或白俄罗斯国籍办理',
+  'gr.option.russian-belarusian-dual': '持俄白国籍之一，同时以其他国籍办理',
+  'gr.option.other-nationality': '不持俄罗斯或白俄罗斯国籍',
+  'gr.field.protectionStatus': '国际或辅助保护状态',
+  'gr.option.greece-protection':
+    '在希腊申请国际保护中，或已获希腊国际或辅助保护',
+  'gr.option.foreign-protection': '仅由其他国家授予保护',
+  'gr.option.no-protection': '无上述保护或待决申请',
+  'gr.hint.propertyCount':
+    '填最终购买的房产数量。过渡投资在原高价区限单处，换购时原房与新房分别限单处。原其他地区可购买或换购多处。现行档的同楼、同一契约、辅助用途车位和储藏室可随主房产计算。',
+  'gr.hint.retainsInvestment':
+    '如更换投资房产，核实是否先完成合格的新投资、通知主管机构，再售旧房。近期 Ε9 或地籍摘录可证明持续持有产权。',
+  'gr.hint.worksInGreeceUnderThisPermit':
+    '包括为自己的公司实际工作、担任法定代表人或执行董事。可在不为公司工作的情况下行使股东或非执行董事权利。',
+  'gr.hint.investorFamilyDocuments':
+    '双方子女与尊亲属可直接依附投资者，即使另一方未办卡；境外登记的民事伴侣关系也可提交。',
   'gr.field.overseasFilingDate': '境外授权递件日',
   'gr.field.overseasEvidenceCompletedOn': '入境后补齐保险与生物信息的日期',
   'gr.field.regime': '适用制度',
@@ -312,13 +339,15 @@ export const grFormZh = {
   'gr.field.legacyZone': '旧门槛或过渡投资的原法定区位',
   'gr.field.depositPercent': '已付订金比例（%）',
   'gr.field.depositDate': '订金支付日',
-  'gr.field.preliminaryContractByCutoff':
-    '截至 {highDepositBy}（含当日）已签署预合同',
+  'gr.field.preliminaryContractByCutoff': '已在适用截止日前备妥锁定材料',
   'gr.field.closingDate': '交割日',
   'gr.field.replacementProperty': '替换房产',
+  'gr.hint.replacementProperty':
+    '仅在原先锁定的房产交易未在原交割期限内完成、随后改购另一处房产时选“是”。',
   'gr.field.investmentKind': '投资类型',
   'gr.field.zone': '区位',
   'gr.field.censusPopulation': '所在岛屿的普查人口',
+  'gr.field.originalPropertyCount': '锁定的原房产数量',
   'gr.field.propertyCount': '房产数量',
   'gr.field.qualifyingValueEur': '计入的投资金额（€）',
   'gr.field.acquisition': '取得方式',
@@ -340,7 +369,7 @@ export const grFormZh = {
     '曾持投资者许可，已失效且已过逾期续期期限，失去续期资格',
   'gr.field.notaryUnavailableSubstituteReady':
     '无法取得公证人证明，且买卖合同与付清价款的公证书两份替代文件已齐备',
-  'gr.field.registeredTransferEvidence': '已完成产权登记',
+  'gr.field.registeredTransferEvidence': '产权或租约登记的证明',
   'gr.field.registrationProofSubmittedAtGrant': '首签时已提交登记完成证明',
   'gr.field.e9DeclarationCopy': 'Ε9 申报副本',
   'gr.field.companyOwnershipDocumentsReady': '持有公司全部股权的证明',
@@ -881,7 +910,7 @@ export const grFormEn: Record<keyof typeof grFormZh, string> = {
   'gr.hint.legacyZone':
     'The zones of the former single-property higher tier: {legacyHighZones}. Choose “Former other zone” for anywhere else.',
   'gr.hint.preliminaryContractByCutoff':
-    'For the deposit tier in a former high-value zone: the deposit and the preliminary contract were both needed on or before this date. Answer no if the contract was signed later.',
+    'For an earlier-threshold first filing under the former high-zone deposit tier, use {highDepositBy} for the deposit and preliminary contract. For a transitional investment, the cutoff is {legacyDepositBy}. If you paid a deposit by that date, answer yes if you have a notarial preliminary contract or dated private agreement and bank evidence of payment. If you paid the agreed price or rent in full by the cutoff and signed the final contract later, enter the full percentage and payment date in the deposit fields and answer yes if you have evidence of the full payment by the cutoff. Both deadlines are inclusive.',
   'gr.hint.renewalRightLost':
     'Yes if the late-renewal period ({lateRenewalMonths} months after expiry) has passed without accepted force majeure. No if you never applied, the card is still valid or a late renewal is still possible.',
   'gr.hint.notaryUnavailableSubstituteReady':
@@ -932,6 +961,10 @@ export const grFormEn: Record<keyof typeof grFormZh, string> = {
   'gr.field.expectedDeparture': 'Expected date of leaving Greece',
   'gr.field.euFamilyEntryEvidenceAccepted':
     'Other accepted evidence of entry under EU free movement',
+  'gr.hint.overseasInvestorMandate':
+    'Before entering Greece, use a Greek consular mandate or a competent foreign authority’s mandate with an apostille or Greek consular legalisation.',
+  'gr.hint.investorFormReady':
+    'For Β.5, include a certified copy of the entire valid passport or recognised travel document and any required visa, unless the passport exemption applies. A lawyer checks the mandate and files via Ολομέλεια.',
   'gr.field.overseasInvestorMandate':
     'Consular or notarised mandate to file the investment application before entry',
   'gr.field.publicOrder': 'Public order and security assessment',
@@ -956,10 +989,14 @@ export const grFormEn: Record<keyof typeof grFormZh, string> = {
     'Evidence to provide after the initial filing',
   'gr.field.insurance': 'Health insurance',
   'gr.field.insuranceKind': 'Type of cover',
+  'gr.hint.activePrivateCover':
+    'For Β.5, private cover must be in force at filing or when supplied after an overseas initial filing. Under the current Β.5 rules, the benefit limits are annual.',
   'gr.field.coversFamily': 'Covers all dependent family members',
   'gr.field.insurer': 'Insurer based in',
   'gr.field.explicitlyCoversGreece':
     'Policy expressly covers residence in Greece for the required risks and benefits',
+  'gr.hint.explicitlyCoversGreece':
+    'Select Yes if a policy expressly provides worldwide cover and includes the required risks and benefits while you live in Greece.',
   'gr.field.disabilityEur': 'Disability benefit (€)',
   'gr.field.medicalEur': 'Medical cover (€)',
   'gr.field.hospitalEur': 'Hospital cover (€)',
@@ -1096,6 +1133,28 @@ export const grFormEn: Record<keyof typeof grFormZh, string> = {
   'gr.field.feeClass': 'Fee class',
   'gr.field.publicationDate': 'Gazette publication date',
   'gr.field.oathDate': 'Oath date',
+  'gr.field.investorNationality': 'Investor nationality for initial filing',
+  'gr.option.russian': 'Applying as a Russian citizen',
+  'gr.option.belarusian': 'Applying as a Belarusian citizen',
+  'gr.option.russian-belarusian':
+    'Previous answer: applying as a Russian or Belarusian citizen',
+  'gr.option.russian-belarusian-dual':
+    'Also a Russian or Belarusian citizen, applying under another nationality',
+  'gr.option.other-nationality':
+    'Holds neither Russian nor Belarusian citizenship',
+  'gr.field.protectionStatus': 'International or subsidiary protection status',
+  'gr.option.greece-protection':
+    'Greek international protection claim pending, or protection granted by Greece',
+  'gr.option.foreign-protection': 'Protection granted only by another country',
+  'gr.option.no-protection': 'None of the above',
+  'gr.hint.propertyCount':
+    'Enter the number of properties in the final purchase. A transition in a former high-value zone is limited to one original and one final property. Purchases and replacements elsewhere may involve multiple properties. For current tiers, ancillary parking and storage in the same building bought under the same deed can count with the main property.',
+  'gr.hint.retainsInvestment':
+    'If you replace the property, check that the qualifying new investment was completed and reported to the authority before selling the original. A recent Ε9 or cadastral extract can document continued ownership.',
+  'gr.hint.worksInGreeceUnderThisPermit':
+    'Include work for your own company and acting as a legal representative or executive director. You may exercise shareholder or non-executive director rights without working for the company.',
+  'gr.hint.investorFamilyDocuments':
+    'Either partner’s children and ascendants can qualify through the investor even if the other partner does not apply. A civil partnership registered abroad may be documented.',
   'gr.field.overseasFilingDate': 'Filed from abroad on',
   'gr.field.overseasEvidenceCompletedOn':
     'Insurance and biometrics completed after entry on',
@@ -1107,12 +1166,15 @@ export const grFormEn: Record<keyof typeof grFormZh, string> = {
   'gr.field.depositPercent': 'Deposit paid (%)',
   'gr.field.depositDate': 'Deposit paid on',
   'gr.field.preliminaryContractByCutoff':
-    'Preliminary contract signed on or before {highDepositBy}',
+    'Lock-in documents ready by the applicable deadline',
   'gr.field.closingDate': 'Completion date',
   'gr.field.replacementProperty': 'Replacement property',
+  'gr.hint.replacementProperty':
+    'Select Yes if the originally secured purchase did not complete by the original closing deadline and you switched to another property.',
   'gr.field.investmentKind': 'Investment type',
   'gr.field.zone': 'Location',
   'gr.field.censusPopulation': 'Island census population',
+  'gr.field.originalPropertyCount': 'Number of original properties secured',
   'gr.field.propertyCount': 'Number of properties',
   'gr.field.qualifyingValueEur': 'Qualifying value (€)',
   'gr.field.acquisition': 'How acquired',
@@ -1136,7 +1198,8 @@ export const grFormEn: Record<keyof typeof grFormZh, string> = {
     'Earlier investor permit lapsed and the late-renewal period has passed, so it can no longer be renewed',
   'gr.field.notaryUnavailableSubstituteReady':
     'The notary’s certificate cannot be obtained, and both substitutes (purchase contract and settlement deed) are available',
-  'gr.field.registeredTransferEvidence': 'Registration completed',
+  'gr.field.registeredTransferEvidence':
+    'Evidence of property or lease registration',
   'gr.field.registrationProofSubmittedAtGrant':
     'Registration proof submitted at the initial grant',
   'gr.field.e9DeclarationCopy': 'Copy of the Ε9 declaration',

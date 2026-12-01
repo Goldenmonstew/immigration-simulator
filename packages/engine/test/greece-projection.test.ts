@@ -40,6 +40,8 @@ test.each([
       overseasInvestorMandate: true,
       goldenVisa: {
         stage: 'initial',
+        investorNationality: 'other-nationality',
+        protectionStatus: 'no-protection',
         regime: 'current',
         originalConditionsStillMet: true,
         kind: 'standard',
@@ -86,6 +88,8 @@ test.each([
       overseasInvestorMandate: true,
       goldenVisa: {
         stage: 'initial',
+        investorNationality: 'other-nationality',
+        protectionStatus: 'no-protection',
         regime: 'current',
         kind: 'standard',
         zone: 'named-high-cost',

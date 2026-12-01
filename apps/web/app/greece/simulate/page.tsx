@@ -7,6 +7,7 @@ import { useTranslation } from '../../../i18n/locale';
 import {
   familyRoute,
   GR_PATHWAYS,
+  goldenVisaDraftSections,
   greeceSteps,
   has,
   settlementRoute,
@@ -17,7 +18,6 @@ import {
   commonSections,
   euFamilySections,
   familyTcnSections,
-  goldenVisaSections,
   greekFamilySections,
   historyFields,
   nationalitySections,
@@ -104,6 +104,12 @@ function GreeceStep({ draft, errors, update }: StepProps) {
           errors={errors}
           change={(name, value) => {
             const next = nestedChange(fields ?? [], record, name, value);
+            if (
+              key === 'goldenVisa' &&
+              name === 'regime' &&
+              draft.goldenVisa?.regime !== value
+            )
+              delete next.preliminaryContractByCutoff;
             update({
               [key]: Object.keys(next).length ? next : undefined,
             } as Partial<GreeceDraft>);
@@ -206,7 +212,8 @@ function GreeceStep({ draft, errors, update }: StepProps) {
           {sections('nationality', nationalitySections)}
         </>
       )}
-      {draft.step === 5 && sections('goldenVisa', goldenVisaSections)}
+      {draft.step === 5 &&
+        sections('goldenVisa', goldenVisaDraftSections(draft))}
       {draft.step === 6 && (
         <>
           {has(draft, 'GR-GREEK-FAMILY-PR') && (

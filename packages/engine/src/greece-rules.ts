@@ -3,6 +3,8 @@ import type { SourceRef } from '@uk-immigration/policy-data';
 import type { CountryCheck } from './country-result';
 import { addDays, addMonths, daysBetween, fullYears } from './dates';
 import type { GrTrip } from './greece';
+import type { GrFullRequest } from './greece-full';
+import type { InvestorQuestion } from './greece-property-family';
 import { monthSpan } from './pilot';
 import { textFor } from './rule';
 import type { IsoDate, Locale } from './types';
@@ -17,7 +19,7 @@ export type GrEntry =
   | 'unlawful'
   | 'restricted-permit';
 export interface GrInsurance {
-  /** Public means active national coverage; use gap for a break in the previous permit period. */
+  /** Public and private mean active cover for the filing or evidence submission being assessed. Use gap for a break in public cover. */
   kind: 'public' | 'private' | 'gap' | 'uninsured';
   issuer?: 'greek' | 'foreign';
   /** The insurer explicitly covers residence in Greece for the required risks and benefits. */
@@ -138,6 +140,13 @@ export function any(...answers: Answer[]): Answer {
       ? undefined
       : false;
 }
+export function greeceResidenceApplicant(
+  citizenship: GrFullRequest['citizenship'],
+): Answer {
+  return citizenship === undefined
+    ? undefined
+    : citizenship === 'third-country' || citizenship === 'stateless';
+}
 export function ageOn(
   birthDate: IsoDate | undefined,
   date: IsoDate | undefined,
@@ -156,6 +165,7 @@ export function insuranceMet(
   insurance: GrInsurance | undefined,
   mode: 'either' | 'private' | 'work',
   renewal = false,
+  investorFiledOn?: IsoDate,
 ): Answer {
   if (!insurance) return undefined;
   if (insurance.kind === 'uninsured') return false;
@@ -186,7 +196,13 @@ export function insuranceMet(
     );
   }
   if (mode === 'work') return all(territory, pastCoverage, undefined);
-  const p = greeceFull2026_11.values.privateInsurance.value;
+  const policy = greeceFull2026_11.values;
+  const currentInvestorTerms =
+    investorFiledOn !== undefined &&
+    investorFiledOn >= policy.gvPrivateInsuranceFrom.value;
+  const p = currentInvestorTerms
+    ? policy.gvPrivateInsurance.value
+    : policy.privateInsurance.value;
   const atLeast = (n: number | undefined, floor: number) =>
     n === undefined ? undefined : n >= floor;
   return all(
@@ -201,11 +217,15 @@ export function insuranceMet(
     insurance.hasDeductibleOrExclusions === undefined
       ? undefined
       : !insurance.hasDeductibleOrExclusions,
-    atLeast(insurance.policyMonths, p.months),
+    currentInvestorTerms ||
+      atLeast(insurance.policyMonths, policy.privateInsurance.value.months),
   );
 }
 
-export function grContext(locale?: Locale) {
+export function grContext(
+  locale?: Locale,
+  investorQuestions?: Set<InvestorQuestion>,
+) {
   const L = textFor({ locale });
   const calendarChanges = new Set<IsoDate>();
   // A rule keyed to the filing year changes at New Year unless the relevant date is already fixed.
@@ -265,6 +285,7 @@ export function grContext(locale?: Locale) {
   return {
     check,
     L,
+    investorQuestions,
     whenDue,
     filingDates,
     filingYear,

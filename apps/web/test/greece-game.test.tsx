@@ -76,6 +76,18 @@ function openResult(state: State) {
   expect(href.startsWith('/greece/result#s=')).toBe(true);
   return readPageResult(greeceModule, 'zh-CN', href.split('#s=')[1], 'result');
 }
+test('task 159 existing Greek game saves and ending links keep investor questions out', () => {
+  for (const { id } of gr.characters) {
+    const state = gr.newGame(id, 7, 'zh-CN');
+    expect(state.timeline.pathways).not.toContain('GR-GOLDEN-VISA');
+    expect(state.timeline.goldenVisa).toBeUndefined();
+    const page = openResult(state);
+    expect(page.correction).toBeUndefined();
+    expect(page.draft?.goldenVisa).toBeUndefined();
+    expect(view(page.result!)).toEqual(view(state.result));
+  }
+});
+
 function visit(state: State, place: string, minute: number) {
   state = settle(state);
   if (state.day.minute < minute)

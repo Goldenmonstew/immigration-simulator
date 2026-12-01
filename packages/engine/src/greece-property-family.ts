@@ -2,7 +2,7 @@ import { greeceFull2026_11, grSource } from '@uk-immigration/policy-data';
 import type { CountryCheck } from './country-result';
 import { addDays, addMonths, addYears, daysBetween, fullYears } from './dates';
 import { monthSpan } from './pilot';
-import { ordinaryRenewalWindow, overseasInvestorFiling } from './greece-common';
+import { investorInsuranceCheck, ordinaryRenewalWindow } from './greece-common';
 import { recordedCardExpiry } from './greece-permit-history';
 import type { GrFullRequest } from './greece-full';
 import {
@@ -11,6 +11,7 @@ import {
   ageOn,
   all,
   any,
+  greeceResidenceApplicant,
   insuranceMet,
   underAgeOn,
 } from './greece-rules';
@@ -41,6 +42,14 @@ interface InvestorFamilyMember {
 
 interface GoldenVisaAnswers {
   stage?: 'initial' | 'renewal';
+  investorNationality?:
+    | 'russian'
+    | 'belarusian'
+    | 'russian-belarusian'
+    | 'russian-belarusian-dual'
+    | 'other-nationality';
+  protectionStatus?:
+    'greece-protection' | 'foreign-protection' | 'no-protection';
   /** If supplied, assess completion of the application already filed from abroad. */
   overseasFilingDate?: IsoDate;
   /** Entry and completion of the outstanding insurance and biometric evidence. */
@@ -54,7 +63,7 @@ interface GoldenVisaAnswers {
   legacyZone?: 'legacy-high' | 'legacy-other';
   depositPercent?: number;
   depositDate?: IsoDate;
-  /** Annex row 2 of Circular 1/2026: preliminary contract signed by the deposit cut-off. */
+  /** Earlier tier: timely preliminary contract. Transition: timely qualifying agreement and payment evidence. */
   preliminaryContractByCutoff?: boolean;
   /** Earlier investor permit that lapsed without renewal. */
   renewalRightLost?: boolean;
@@ -62,6 +71,8 @@ interface GoldenVisaAnswers {
   notaryUnavailableSubstituteReady?: boolean;
   closingDate?: IsoDate;
   replacementProperty?: boolean;
+  /** Number of original properties in the high-zone lock-in, before a replacement. */
+  originalPropertyCount?: number;
   kind?:
     | 'standard'
     | 'construction'
@@ -916,12 +927,12 @@ function earlierTerms(
   a: GoldenVisaAnswers,
   filed: IsoDate,
   sim: IsoDate,
+  count = a.propertyCount,
 ): Answer {
   const t = p.gvEarlierCompleted.value;
   const v = p.gvTransitionalValues.value;
   const done = a.closingDate;
   const value = a.qualifyingValueEur;
-  const count = a.propertyCount;
   const afterRow1 =
     done === undefined ? undefined : done > p.gvEarlierAllAreasBy.value;
   const zone = (z: 'legacy-high' | 'legacy-other') =>
@@ -993,27 +1004,112 @@ function legacyTerms(
   )
     return all(renewal, a.originalConditionsStillMet);
   if (a.regime === 'earlier-completed') return earlierTerms(a, filed, sim);
-  if (a.regime !== 'transition') return;
-  const ordinaryCutoff = beforeOrOn(a.closingDate, p.gvLegacyCompleteBy.value);
-  const replacementCutoff = all(
-    a.replacementProperty,
-    beforeOrOn(a.closingDate, p.gvLegacyReplacementBy.value),
-  );
+}
+
+// Preserve the legacy GV-04 outcome when the sublease terms are unknown.
+function legacyTransitionUseTerms(a: GoldenVisaAnswers, sim: IsoDate): Answer {
+  const legacyZone = a.legacyZone;
+  const closing = a.closingDate;
+  const deposit = a.depositDate;
   const threshold =
-    a.legacyZone === 'legacy-high'
+    legacyZone === 'legacy-high'
       ? p.gvTransitionalValues.value.legacyHigh
       : p.gvTransitionalValues.value.legacyOther;
   return all(
     a.originalConditionsStillMet,
-    a.legacyZone === undefined
+    legacyZone === undefined
       ? undefined
       : minimum(a.qualifyingValueEur, threshold),
     minimum(a.depositPercent, p.gvLegacyDepositPercent.value),
-    beforeOrOn(a.depositDate, p.gvLegacyDepositBy.value),
-    beforeOrOn(a.closingDate, sim),
-    a.depositDate && a.closingDate ? a.depositDate <= a.closingDate : undefined,
-    any(ordinaryCutoff, replacementCutoff),
+    beforeOrOn(deposit, p.gvLegacyDepositBy.value),
+    beforeOrOn(closing, sim),
+    deposit && closing ? deposit <= closing : undefined,
+    any(
+      beforeOrOn(closing, p.gvLegacyCompleteBy.value),
+      all(
+        a.replacementProperty,
+        beforeOrOn(closing, p.gvLegacyReplacementBy.value),
+      ),
+    ),
   );
+}
+
+function transitionTerms(
+  a: GoldenVisaAnswers,
+  c: GrContext,
+  sim: IsoDate,
+  renewal: boolean,
+  filed: IsoDate,
+) {
+  const legacyZone = a.legacyZone;
+  const highZone = legacyZone === 'legacy-high';
+  const limit = p.gvTransitionHighPropertyLimit.value;
+  const depositCutoff = p.gvLegacyDepositBy.value;
+  const closing = a.closingDate;
+  const replacementProperty = a.replacementProperty;
+  const originalPropertyCount =
+    highZone && replacementProperty === true
+      ? investorQuestion(c, a, 'originalPropertyCount')
+      : undefined;
+  const propertyCount = a.propertyCount;
+  const value = a.qualifyingValueEur;
+  const ordinaryCutoff = beforeOrOn(closing, p.gvLegacyCompleteBy.value);
+  const replacementCutoff = all(
+    replacementProperty,
+    beforeOrOn(closing, p.gvLegacyReplacementBy.value),
+  );
+  const threshold = highZone
+    ? p.gvTransitionalValues.value.legacyHigh
+    : p.gvTransitionalValues.value.legacyOther;
+  const sameProperty = all(
+    replacementProperty !== true,
+    ordinaryCutoff,
+    highZone && replacementProperty === undefined ? undefined : true,
+  );
+  const replacement = all(
+    replacementCutoff,
+    !highZone ||
+      (originalPropertyCount === undefined
+        ? undefined
+        : originalPropertyCount === limit),
+  );
+  const directLockIn = all(
+    replacementProperty === false,
+    beforeOrOn(closing, depositCutoff),
+  );
+  let lockIn = directLockIn;
+  if (directLockIn !== true) {
+    const deposit = a.depositDate;
+    lockIn = any(
+      all(
+        minimum(a.depositPercent, p.gvLegacyDepositPercent.value),
+        beforeOrOn(deposit, depositCutoff),
+        deposit && closing ? deposit <= closing : undefined,
+        investorQuestion(c, a, 'preliminaryContractByCutoff'),
+      ),
+      directLockIn,
+    );
+  }
+  // Clarification 7(β) uses the same article 64(4) acquisition conditions.
+  const acquisition = all(
+    a.originalConditionsStillMet,
+    legacyZone === undefined ? undefined : minimum(value, threshold),
+    beforeOrOn(closing, sim),
+    propertyCount === undefined
+      ? undefined
+      : highZone
+        ? propertyCount === limit
+        : propertyCount >= limit,
+    lockIn,
+    any(sameProperty, replacement),
+  );
+  return {
+    acquisition,
+    filing: all(
+      acquisition,
+      renewal || all(filed <= sim, beforeOrOn(closing, filed)),
+    ),
+  };
 }
 
 function investorMember(m: InvestorFamilyMember, on: IsoDate): Answer {
@@ -1067,6 +1163,102 @@ function investorFees(a: GoldenVisaAnswers, on: IsoDate): number | undefined {
   return total;
 }
 
+export function greeceInvestorPathApplies({
+  citizenship,
+  pathways,
+}: Pick<GrFullRequest, 'citizenship' | 'pathways'>) {
+  return (
+    (pathways === undefined || pathways.includes('GR-GOLDEN-VISA')) &&
+    greeceResidenceApplicant(citizenship) !== false
+  );
+}
+
+type InvestorContext = Pick<
+  GrFullRequest,
+  'simulationDate' | 'citizenship' | 'pathways'
+>;
+export type InvestorQuestion =
+  | 'investorNationality'
+  | 'protectionStatus'
+  | 'originalPropertyCount'
+  | 'preliminaryContractByCutoff';
+
+function investorQuestion<K extends InvestorQuestion>(
+  c: GrContext,
+  answers: GoldenVisaAnswers | undefined,
+  field: K,
+) {
+  c.investorQuestions?.add(field);
+  return answers?.[field];
+}
+
+export function greeceInvestorMandateApplies(
+  req: InvestorContext & Pick<GrFullRequest, 'entry' | 'goldenVisa'>,
+) {
+  return (
+    greeceInvestorPathApplies(req) &&
+    req.simulationDate >= p.migrationCodeFrom.value &&
+    req.goldenVisa?.stage === 'initial' &&
+    req.entry === 'outside'
+  );
+}
+
+function greeceInvestorInitialChecks(
+  req: InvestorContext & Pick<GrFullRequest, 'goldenVisa'>,
+) {
+  const { simulationDate, goldenVisa } = req;
+  const initial =
+    goldenVisa?.stage === 'initial' && greeceInvestorPathApplies(req);
+  const filingDate =
+    (initial && goldenVisa?.overseasFilingDate) || simulationDate;
+  return {
+    filingDate,
+    nationality: initial && filingDate >= p.gvRussianSuspensionFrom.value,
+    protection:
+      initial &&
+      simulationDate >= p.migrationCodeFrom.value &&
+      filingDate >= p.migrationCodeFrom.value,
+  };
+}
+
+export function investorSuspensionCheck(req: GrFullRequest, c: GrContext) {
+  const { nationality: applies, filingDate } = greeceInvestorInitialChecks(req);
+  if (!applies) return;
+  const russiaFrom = p.gvRussianSuspensionFrom.value;
+  const belarusConfirmedFrom = p.gvNationalitySuspensionConfirmedFrom.value;
+  const nationality = investorQuestion(
+    c,
+    req.goldenVisa,
+    'investorNationality',
+  );
+  const belarusConfirmed = filingDate >= belarusConfirmedFrom;
+  const belarusOrLegacyAnswer =
+    nationality === 'belarusian' || nationality === 'russian-belarusian';
+  const dual = nationality === 'russian-belarusian-dual';
+  return c.check(
+    'GV-11',
+    '投资者首签申请暂停',
+    'Suspension of new investor applications',
+    nationality === 'other-nationality'
+      ? true
+      : nationality === 'russian' || (belarusOrLegacyAnswer && belarusConfirmed)
+        ? false
+        : undefined,
+    [
+      ...p.gvRussianSuspensionFrom.sources,
+      ...p.gvNationalitySuspensionConfirmedFrom.sources,
+    ],
+    `俄罗斯公民的新申请自 ${russiaFrom} 停止受理。白俄罗斯公民最迟自 ${belarusConfirmedFrom} 已确认受暂停限制，更早的起点待核实。现行暂停也涵盖转换用途及随同家属，续期已恢复。其他国籍投资者的俄白籍家属，以及持有效许可或已交续期申请的俄白籍投资者家属，可适用例外。投资、授权、入境和申请须用同一选定国籍。原国籍经正式决定丧失或发卡后取得新国籍并提供证明，可申请重新发卡。`,
+    `Greece stopped accepting new Russian applications on ${russiaFrom}. The Belarusian suspension is confirmed by ${belarusConfirmedFrom}; its exact start is unconfirmed. The current suspension includes changes of purpose and linked family applications. Renewals resumed. Exceptions cover Russian or Belarusian family of other investors and family of Russian or Belarusian investors with a valid card or renewal pending. Use the same chosen nationality for investment, mandate, entry and filing. A documented loss of that nationality or grant of a new nationality after the card was issued can support reissue.`,
+    [
+      ...(dual ? ['PD-537'] : []),
+      ...(!belarusConfirmed && (belarusOrLegacyAnswer || dual)
+        ? ['PD-538']
+        : []),
+    ],
+  );
+}
+
 function goldenChecks(req: GrFullRequest, c: GrContext): CountryCheck[] {
   const a = req.goldenVisa;
   if (!a?.stage)
@@ -1083,6 +1275,7 @@ function goldenChecks(req: GrFullRequest, c: GrContext): CountryCheck[] {
     ];
   const sim = req.simulationDate;
   const renewal = a.stage === 'renewal';
+  const circularApplies = sim >= p.gvEarlierCircularFrom.value;
   const filingDate = renewal ? sim : (a.overseasFilingDate ?? sim);
   // An earlier-threshold first filing is judged on its filing date.
   const historical =
@@ -1170,6 +1363,10 @@ function goldenChecks(req: GrFullRequest, c: GrContext): CountryCheck[] {
   );
   // Before the reform the conditions then in force apply, but an earlier-threshold
   // investment must still be complete by the filing.
+  const transition =
+    !historical && a.regime === 'transition'
+      ? transitionTerms(a, c, sim, renewal, filingDate)
+      : undefined;
   const oldTerms = historical
     ? all(
         a.originalConditionsStillMet,
@@ -1181,24 +1378,24 @@ function goldenChecks(req: GrFullRequest, c: GrContext): CountryCheck[] {
             )
           : true,
       )
-    : legacyTerms(a, sim, renewal, filingDate);
+    : transition
+      ? transition.filing
+      : legacyTerms(a, sim, renewal, filingDate);
   // The earlier tiers apart from the PD-445 property-count doubt.
   // Only an answered count above one is the PD-445 doubt; a missing count stays open.
   const earlierTierApartFromCount =
     earlier &&
     a.propertyCount !== undefined &&
     a.propertyCount > investment.properties &&
-    earlierTerms(
-      { ...a, propertyCount: investment.properties },
-      filingDate,
-      sim,
-    );
+    earlierTerms(a, filingDate, sim, investment.properties);
   const noEarlierTier = earlier && oldTerms === false;
-  const deferredCover = overseasInvestorFiling(req);
   const shortLet =
     a.use === 'short-let-or-short-sublet' ||
     a.use === 'sharing-economy-short-let' ||
     a.use === 'short-sublet';
+  const tourismOrOffice =
+    a.use === 'business-office' ||
+    a.use === 'long-tourist-sublet-with-services';
   let use: Answer;
   if (a.use !== undefined) {
     if (historical) use = true;
@@ -1213,14 +1410,20 @@ function goldenChecks(req: GrFullRequest, c: GrContext): CountryCheck[] {
             : oldTerms === true || earlierTierApartFromCount === true
               ? beforeOrOn(a.closingDate, p.gvEarlierCompleteBy.value)
               : undefined
-          : oldTerms;
+          : transition
+            ? transition.acquisition
+            : oldTerms;
     else if (a.use === 'sublet-terms-unknown')
-      use = legacy && oldTerms === true ? true : undefined;
-    else if (
-      a.use === 'business-office' ||
-      a.use === 'long-tourist-sublet-with-services'
-    ) {
-      if (legacy) use = oldTerms;
+      use =
+        legacy &&
+        (transition ? legacyTransitionUseTerms(a, sim) : oldTerms) === true
+          ? true
+          : undefined;
+    else if (tourismOrOffice) {
+      // Clarification 7(α) permits these uses for ordinary property. GV-10
+      // assesses whether the purchase qualifies under the transition.
+      if (transition) use = true;
+      else if (legacy) use = oldTerms;
       else if (renewal)
         use =
           a.originalGrantTier === undefined
@@ -1288,8 +1491,17 @@ function goldenChecks(req: GrFullRequest, c: GrContext): CountryCheck[] {
     );
   }
   if (!renewal) {
+    const fullyPaid = a.fullyPaidAndConditionsReleased;
+    const payment = a.payment;
+    const payer = a.payer;
     // Article 3 of KYA 214926/2025 also admits application receipts for earlier pending filings.
     const acceptsReceipt = sim >= p.gvConversionDecisionEffective.value;
+    const uncertainReceipt =
+      receiptOnly &&
+      !lease &&
+      a.acquisition === 'purchase' &&
+      !acceptsReceipt &&
+      sim >= p.gvRegistrationGuidanceFrom.value;
     const uncertainLeaseEvidence =
       lease &&
       !currentDocuments &&
@@ -1312,9 +1524,10 @@ function goldenChecks(req: GrFullRequest, c: GrContext): CountryCheck[] {
           ).met
         : null;
     const stillRenewable = window === true || typeof window === 'string';
+    const reportedRenewalLost = a.renewalRightLost;
     const renewalLost =
       window === null
-        ? a.renewalRightLost
+        ? reportedRenewalLost
         : window === undefined
           ? undefined
           : !stillRenewable;
@@ -1334,20 +1547,28 @@ function goldenChecks(req: GrFullRequest, c: GrContext): CountryCheck[] {
       !(companyLease || a.title === 'wholly-owned-eu-company') ||
         a.companyOwnershipDocumentsReady,
       constructionEvidence,
-      receiptOnly ? acceptsReceipt : registration,
+      receiptOnly
+        ? uncertainReceipt
+          ? undefined
+          : acceptsReceipt
+        : registration,
       e9,
       !lease || (uncertainLeaseEvidence ? undefined : a.eotLeaseAcknowledgment),
     );
     const registrationZh = acceptsReceipt
-      ? '须提供登记凭证、登记申请回执或律师对登记或登记申请的证明。'
-      : lease
-        ? '须提供已完成租约登记的凭证。'
-        : '须提供已完成登记的凭证或律师对该登记的证明。';
+      ? '须提供登记凭证、登记申请回执或律师对登记或登记申请的证明。只有申请凭证时，须在首卡有效期内或续期时补交已完成登记的证明。'
+      : uncertainReceipt
+        ? '主管机关在该历史时点是否仅凭登记申请回执或律师的登记申请证明发证，仍待确认（PD-536）。'
+        : lease
+          ? '须提供已完成租约登记的凭证。'
+          : '须提供已完成登记的凭证或律师对该登记的证明。';
     const registrationEn = acceptsReceipt
-      ? ' Provide proof of registration, the registration application receipt, or a lawyer’s certificate confirming either.'
-      : lease
-        ? ' Provide proof of completed lease registration.'
-        : ' Provide proof of completed registration or a lawyer’s certificate confirming registration.';
+      ? ' Provide proof of registration, the registration application receipt, or a lawyer’s certificate confirming either. If only an application is documented, submit proof of completed registration during the first permit or at renewal.'
+      : uncertainReceipt
+        ? ' Whether the authority granted permits on a registration application receipt or a lawyer’s certificate of application alone at that time is unconfirmed (PD-536).'
+        : lease
+          ? ' Provide proof of completed lease registration.'
+          : ' Provide proof of completed registration or a lawyer’s certificate confirming registration.';
     const adultOn =
       req.birthDate && addYears(req.birthDate, investment.adultRecipientAge);
     checks.push(
@@ -1360,9 +1581,9 @@ function goldenChecks(req: GrFullRequest, c: GrContext): CountryCheck[] {
           : transfer
             ? c.whenDue(acquisitionEvidence, adultOn, sim)
             : all(
-                a.fullyPaidAndConditionsReleased,
-                a.payment === undefined ? undefined : a.payment !== 'other',
-                a.payer === undefined ? undefined : a.payer !== 'other',
+                fullyPaid,
+                payment === undefined ? undefined : payment !== 'other',
+                payer === undefined ? undefined : payer !== 'other',
                 acquisitionEvidence,
               ),
         [
@@ -1372,6 +1593,15 @@ function goldenChecks(req: GrFullRequest, c: GrContext): CountryCheck[] {
           ),
           grSource('F21', 'art. 31, §§2.1–2.4'),
           grSource('F59', 'art. 2, §§2.1–2.7; arts. 3–4'),
+          ...p.gvRegistrationGuidanceFrom.sources,
+          ...(circularApplies
+            ? [
+                grSource(
+                  'F65',
+                  'Circular 1/2026, Clarifications 3, 4, 20 and 23, pp. 5–6, 21–23',
+                ),
+              ]
+            : []),
           ...(earlierFiling
             ? [grSource('F65', 'Circular 1/2026, Clarification 6, pp. 8–9')]
             : []),
@@ -1387,6 +1617,9 @@ function goldenChecks(req: GrFullRequest, c: GrContext): CountryCheck[] {
             ? `旧门槛投资首次申请，付款方式须符合现行规定并附公证人证明；只有旧卡失效、失去续期机会且无法取得公证人证明的，可改交买卖合同及付清价款的公证书，仍能取得证明的须先取得证明。${p.gvEarlierCircularFrom.value} 通函签发前递件的替代文件待确认（PD-446）。${stillRenewable ? '旧卡仍在续期或逾期续期期限内，尚未失去续期机会，应办理续期，不适用替代文件。' : ''}`
             : '') +
           registrationZh +
+          (circularApplies
+            ? '首签无需另交无负担或无产权争议证明，也无需证明接通公用设施。用可追溯的交易与付款材料证明实际投资；以不实或无法解释的资金往来规避门槛，已发许可可被撤销。'
+            : '') +
           e9Zh +
           (companyLease || a.title === 'wholly-owned-eu-company'
             ? '须附公司全部权益的持股证明。'
@@ -1405,6 +1638,9 @@ function goldenChecks(req: GrFullRequest, c: GrContext): CountryCheck[] {
             ? ` For a first filing at an earlier threshold, payment must meet the current rules, with the notary’s certificate. Only a former holder whose card lapsed without renewal and who cannot obtain that certificate may file the purchase contract and settlement deed instead; if you can still get it, obtain the notary’s certificate first. For filings before the circular of ${p.gvEarlierCircularFrom.value}, that substitute is unconfirmed (PD-446).${stillRenewable ? ' The card is still within the renewal or late-renewal period, so renew it instead; the substitute does not apply.' : ''}`
             : '') +
           registrationEn +
+          (circularApplies
+            ? ' At initial grant, no separate encumbrance or title-dispute certificate or proof of utility connection is required. Document the actual investment and payments; arrangements that evade the minimum investment can lead to revocation.'
+            : '') +
           e9En +
           (companyLease || a.title === 'wholly-owned-eu-company'
             ? ' Supply proof of ownership of all company shares.'
@@ -1413,7 +1649,8 @@ function goldenChecks(req: GrFullRequest, c: GrContext): CountryCheck[] {
             ? ' Supply the building permit and the construction, payment or valuation evidence required for this filing.'
             : ''),
         [
-          ...(uncertainLeaseEvidence || (!transfer && a.payer === undefined)
+          ...(uncertainReceipt ? ['PD-536'] : []),
+          ...(uncertainLeaseEvidence || (!transfer && payer === undefined)
             ? ['PD-307']
             : []),
           ...(earlierFiling &&
@@ -1435,8 +1672,17 @@ function goldenChecks(req: GrFullRequest, c: GrContext): CountryCheck[] {
         grSource('F23', 'art. 64(1),(3), art. 100(7),(7Α)'),
         grSource('F53', 'Circular 9/2024, I(Δ)(α)–(β), p4'),
         grSource('F59', 'art. 2, §3(ζ), renewal of permits granted under §2.6'),
-        ...(earlierFiling
+        ...(earlierFiling || (shortLet && transition)
           ? [grSource('F65', 'Circular 1/2026, Clarification 7(β), p. 12')]
+          : []),
+        ...(tourismOrOffice && transition
+          ? [grSource('F65', 'Circular 1/2026, Clarification 7(α), p. 12')]
+          : []),
+        ...(shortLet && transition
+          ? [
+              ...p.gvLegacyDepositBy.sources,
+              ...p.gvTransitionHighPropertyLimit.sources,
+            ]
           : []),
       ],
       `新制禁止共享经济短租及短期转租。按用途变更档取得许可的房产还禁止用作营业注册地或分支机构，续期须核对原批准档位。违规可撤销许可并罚款 €${p.gvFines.value.prohibitedUse}。核对转租期限及服务内容，按旧制或合格过渡规定取得的房产豁免短租限制。${noEarlierTier ? '本次没有可适用的旧门槛档位，因此按现行规定判断，不享有豁免。' : ''}`,
@@ -1454,34 +1700,28 @@ function goldenChecks(req: GrFullRequest, c: GrContext): CountryCheck[] {
       a.worksInGreeceUnderThisPermit === undefined
         ? undefined
         : !a.worksInGreeceUnderThisPermit,
-      [grSource('F23', 'art. 64, art. 100(9)')],
-      'Β.5 许可不赋予在希腊工作的权利。',
-      'The Β.5 permit gives no access to work in Greece.',
-    ),
-  );
-  checks.push(
-    c.check(
-      'GV-06',
-      '投资者与家属的私人医保',
-      'Private cover for investor and family',
-      deferredCover ||
-        all(
-          insuranceMet(req.insurance, 'private', renewal),
-          a.family?.length === 0 ? true : req.insurance?.coversFamily,
-        ),
       [
-        grSource('F21', 'art. 31, initial grant and renewal'),
-        grSource('F06', 'sole article'),
-        grSource('F16', 'art. 10(11), p. 4120'),
+        grSource('F23', 'art. 64, art. 100(9)'),
+        ...(circularApplies
+          ? [
+              grSource(
+                'F65',
+                'Circular 1/2026, Clarifications 13 and 18, pp. 18, 20–21',
+              ),
+            ]
+          : []),
       ],
-      deferredCover
-        ? `境外授权递件可先领回执。须在递件后 ${p.investorEntryMonths.value} 个月内入境并补交私保及生物识别资料，核发前核验。`
-        : '核发及续期均须为主申请人及随行家属提供合标私保。',
-      deferredCover
-        ? `A representative can file abroad and obtain a receipt. Enter within ${p.investorEntryMonths.value} months of filing to supply private insurance and biometrics before grant.`
-        : 'For grant and renewal investors need qualifying private cover for themselves and accompanying family.',
+      'Β.5 许可不赋予在希腊工作的权利。' +
+        (circularApplies
+          ? '可设立公司并以股东、合伙人或非执行董事身份行使股东权利，前提是未为公司实际工作，也未任法定代表人或执行董事。转换为就业等其他许可时，主管机构应先审查新许可条件，再处理投资者或家属原许可。'
+          : ''),
+      'The Β.5 permit gives no access to work in Greece.' +
+        (circularApplies
+          ? ' Investors may form a company and exercise rights as shareholders, partners or non-executive directors, provided they do no work for it and do not act as legal representatives or executive directors. When changing to a work or other permit, the authority assesses the new permit conditions before withdrawing the existing investor or family permit.'
+          : ''),
     ),
   );
+  checks.push(investorInsuranceCheck(req, c, 'GV-06'));
   checks.push(
     c.check(
       'GV-07',
@@ -1528,9 +1768,23 @@ function goldenChecks(req: GrFullRequest, c: GrContext): CountryCheck[] {
           grSource('F23', 'art. 64, art. 100(4),(7Α),(8)'),
           grSource('F21', 'art. 31(3)(α), p. 16505'),
           grSource('F59', 'art. 2, §3(α–η) and final paragraph; arts. 3–4'),
+          ...(circularApplies
+            ? [
+                grSource(
+                  'F65',
+                  'Circular 1/2026, Clarifications 11, 12 and 16, pp. 15–19',
+                ),
+              ]
+            : []),
         ],
-        `须证明产权或租约持续有效。适用时附房产用途声明及工程证明。${registrationZh}${e9Zh}保护建筑首次续期前须完成修复，否则罚 €${p.gvFines.value.listedRestoration}；离境不阻碍续期。`,
-        `Document continued title or lease, with the applicable signed use declarations and construction evidence.${registrationEn}${e9En} Listed buildings require full restoration by first renewal, with a €${p.gvFines.value.listedRestoration} fine for breach. Absence does not prevent renewal.`,
+        `须证明产权或租约持续有效。适用时附房产用途声明及工程证明。${registrationZh}${e9Zh}保护建筑首次续期前须完成修复，否则罚 €${p.gvFines.value.listedRestoration}；离境不阻碍续期。` +
+          (circularApplies
+            ? '换房须在售旧房前完成符合当时规定的新投资并通知主管机构核实；先卖后买须重新入境后申请首签。产权持续可用近期 Ε9 或地籍摘录证明；租约持续须附近期登记证明。改建或扩建须通知主管机构，并核对保留房产的面积和投资额。更换原批准国籍时，须证明原国籍已依法丧失，或提供发卡后取得新国籍的决定与新旅行证件。'
+            : ''),
+        `Document continued title or lease, with the applicable signed use declarations and construction evidence.${registrationEn}${e9En} Listed buildings require full restoration by first renewal, with a €${p.gvFines.value.listedRestoration} fine for breach. Absence does not prevent renewal.` +
+          (circularApplies
+            ? ' Complete the new qualifying investment and notify the issuing authority to verify it before selling the original property. Selling first requires a new entry and initial filing. A recent Ε9 or cadastral extract can document continued ownership. For a lease supply a recent registry statement. Notify the authority of alterations and check the retained property against the applicable area and value requirements. To change the nationality on the card, document loss of the original nationality or provide the decision and travel document for a nationality acquired after issue.'
+            : ''),
       ),
     );
   }
@@ -1549,9 +1803,23 @@ function goldenChecks(req: GrFullRequest, c: GrContext): CountryCheck[] {
         grSource('F16', 'art. 95(2)(α–δ)'),
         ...p.gvFamily.sources,
         grSource('F21', 'art. 23(I)(1)(β),(3)–(4)'),
+        ...(circularApplies
+          ? [
+              grSource(
+                'F65',
+                'Circular 1/2026, Clarifications 10, 14–15, pp. 15, 18–19',
+              ),
+            ]
+          : []),
       ],
-      `首签及续期均包括配偶、登记民事伴侣、双方的直系尊亲属，以及未满 ${p.gvFamily.value.childAge} 岁的未婚子女。非共同子女须由相应父母依法取得监护权。${sim >= p.workReformEffective.value ? '成年子女可凭认可的无行为能力证明及受养同住事实随行。' : ''}按本次手续逐人提供亲属及监护文件、旧卡或入境证明、家庭状况声明，续期另核纳税材料。已持家属卡的适龄子女可凭旧卡转独立卡。`,
-      `At first grant and renewal, family includes a spouse or registered partner, either partner’s direct ascendants, and unmarried children under ${p.gvFamily.value.childAge}. For a child of only one parent, that parent needs legal custody.${sim >= p.workReformEffective.value ? ' An adult child may qualify with recognised evidence of legal incapacity, dependency and co-residence.' : ''} Check each applicant’s applicable kinship, custody, prior card or entry evidence, family declaration and renewal tax records. An independent child card requires the previous family card.`,
+      `首签及续期均包括配偶、登记民事伴侣、双方的直系尊亲属，以及未满 ${p.gvFamily.value.childAge} 岁的未婚子女。非共同子女须由相应父母依法取得监护权。${sim >= p.workReformEffective.value ? '成年子女可凭认可的无行为能力证明及受养同住事实随行。' : ''}按本次手续逐人提供亲属及监护文件、旧卡或入境证明、家庭状况声明，续期另核纳税材料。已持家属卡的适龄子女可凭旧卡转独立卡。` +
+        (circularApplies
+          ? '双方子女和尊亲属可直接依附投资者，即使另一方配偶或伴侣未办卡；民事伴侣关系可在境外登记。与投资者的关系因离婚或死亡解除时，另一方父母失去此项家属依据。子女转独立卡向上次发家属卡的一站式机构申请，可用投资者家属的授权书例外。迟递件的未成年子女若已采集生物信息且主卡由另一机构签发，收件机构可直接发卡。'
+          : ''),
+      `At first grant and renewal, family includes a spouse or registered partner, either partner’s direct ascendants, and unmarried children under ${p.gvFamily.value.childAge}. For a child of only one parent, that parent needs legal custody.${sim >= p.workReformEffective.value ? ' An adult child may qualify with recognised evidence of legal incapacity, dependency and co-residence.' : ''} Check each applicant’s applicable kinship, custody, prior card or entry evidence, family declaration and renewal tax records. An independent child card requires the previous family card.` +
+        (circularApplies
+          ? ' Either partner’s children and ascendants may qualify directly through the investor without the spouse or partner applying. A civil partnership may be registered abroad. The partner’s parents lose this family basis if the relationship ends in divorce or death. Apply for an independent child card at the office that issued the last family permit. The investor-family mandate exception applies. An office that took a later-filing minor’s biometrics can grant the card if another office issued the sponsor’s card.'
+          : ''),
     ),
   );
   checks.push(
@@ -1564,6 +1832,13 @@ function goldenChecks(req: GrFullRequest, c: GrContext): CountryCheck[] {
         grSource('F23', 'art. 64(3)–(4), p. 1200'),
         ...p.gvLegacyCompleteBy.sources,
         ...p.gvTransitionalValues.sources,
+        ...(a.regime === 'transition' && !historical
+          ? [
+              ...p.gvTransitionHighPropertyLimit.sources,
+              grSource('F16', 'art. 10(11), p. 4120'),
+              grSource('F23', 'art. 64(1), art. 100(1), p. 1198'),
+            ]
+          : []),
         ...(earlier
           ? [
               ...p.gvEarlierCompleted.sources,
@@ -1579,7 +1854,7 @@ function goldenChecks(req: GrFullRequest, c: GrContext): CountryCheck[] {
           ? '按模拟日有效的原始投资条件核验，请确认当时适用的金额、区域与产权。'
           : earlier
             ? `递件前已签最终合同并付清、且在门槛提高前完成的投资，可按完成时的门槛首次申请，旧卡失效未续的也可；产权须属第 100(1) 条的合格类型。截至 ${t.allAreasBy}（含当日）完成的，全国 €${t.allAreasEur}。此后截至 ${t.completeBy}（含当日）完成的，原高价区单处 €${v.legacyHigh}、其他地区 €${v.legacyOther}；原高价区截至 ${t.highDepositBy}（含当日）付 ${t.highDepositPercent}% 订金并签署预合同、截至 ${t.highDepositCompleteBy}（含当日）完成的，仍为 €${t.highDepositEur}。`
-            : '旧卡按原批条件续期。过渡购房须按法定日期锁定并完成交易；换房另有截止日。'),
+            : '旧卡按原批条件续期。过渡购房须按时锁定并完成交割，首签须在递件前完成。按订金锁定时须备妥合规协议和付款证据。原高价区限单处，换购时原房和新房分别限单处。原其他地区可购买或换购多处。'),
       (earlierFiling && filingDate > sim
         ? `The filing date ${filingDate} is after the simulation date ${sim}, so that filing has not happened yet. `
         : '') +
@@ -1587,7 +1862,7 @@ function goldenChecks(req: GrFullRequest, c: GrContext): CountryCheck[] {
           ? 'Confirm that the investment meets the value, zone and title rules in force on the simulation date.'
           : earlier
             ? `An investment with a final contract and full payment before both the filing and a threshold rise may support a first filing at the threshold in force on completion, also after a lapsed card. The title must qualify under article 100(1). Completion on or before ${t.allAreasBy}: €${t.allAreasEur} anywhere. Completion from then up to and including ${t.completeBy}: €${v.legacyHigh} for one property in the former high-value zones, €${v.legacyOther} elsewhere. In those zones a ${t.highDepositPercent}% deposit and a signed preliminary contract on or before ${t.highDepositBy}, with completion on or before ${t.highDepositCompleteBy}, keep €${t.highDepositEur}.`
-            : 'Legacy cards renew under their original terms. Transitional purchases need a timely deposit and closing, with a separate replacement deadline.'),
+            : 'Legacy cards renew under their original terms. Transitional purchases must be secured and completed on time, with completion by initial filing. A deposit must be supported by a qualifying agreement and payment evidence. The transition covers one property in the former high-value zones, both before and after any replacement. Purchases and replacements elsewhere may involve multiple properties.'),
       [
         ...(historical || legacy ? ['PD-308'] : []),
         ...(earlier &&
@@ -1599,6 +1874,31 @@ function goldenChecks(req: GrFullRequest, c: GrContext): CountryCheck[] {
       ],
     ),
   );
+  const suspension = investorSuspensionCheck(req, c);
+  if (suspension) checks.push(suspension);
+  if (greeceInvestorInitialChecks(req).protection) {
+    const protection = investorQuestion(c, a, 'protectionStatus');
+    checks.push(
+      c.check(
+        'GV-12',
+        '国际保护与投资许可适用范围',
+        'International protection and investor permit scope',
+        protection === 'greece-protection'
+          ? false
+          : protection === 'foreign-protection' ||
+              protection === 'no-protection'
+            ? true
+            : undefined,
+        [
+          grSource('F16', 'art. 3(3)(ε),(ζ), pp. 4108–4109'),
+          grSource('F68', 'document 19522, pp. 1–2'),
+          grSource('F65', 'Circular 1/2026, Clarification 17, pp. 19–20'),
+        ],
+        '在希腊申请国际保护，或已获希腊国际或辅助保护时，Β.5 不适用。由其他国家授予保护时，仍可按一般条件申请；提交保护签发国的 TDV，申领 D 签时按签发国、惯常居住国或获认可的替代材料提供刑事记录证明。',
+        'Β.5 is outside the scope of a pending Greek international protection claim or Greek-granted international or subsidiary protection. Protection granted abroad allows filing under ordinary conditions. Supply the granting country’s travel document and, for a D visa, the granting country’s or country of habitual residence’s criminal record, or accepted alternative evidence.',
+      ),
+    );
+  }
   return checks;
 }
 
