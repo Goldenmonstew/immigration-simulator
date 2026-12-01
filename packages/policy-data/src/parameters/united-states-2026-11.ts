@@ -317,6 +317,9 @@ export const unitedStatesFullSources = {
     usc('SRC-079', '1186b', '(d)'),
     pm('SRC-298', 6, 'G', 7, '(A), fn. 4'),
   ],
+  i829FormEdition: [
+    source('SRC-082', 'Form I-829, Edition Date', 'https://www.uscis.gov/i-829'),
+  ],
   registration: [
     usc('SRC-299', '1304', '(e)'),
     source(
@@ -726,12 +729,12 @@ export const unitedStatesFullSources = {
   fee: [
     source(
       'SRC-316',
-      'Form G-1055 edition 11/19/26, form number rows and Appendix B',
+      'Form G-1055 edition 11/30/26, form number rows and Appendix B (prior rates: edition 11/19/26)',
     ),
   ],
   consularFee: [source('SRC-317', '22 CFR 22.1, items 32–34')],
   ds117Fee: [source('SRC-317', '22 CFR 22.1, item 35(a)')],
-  n336Fee: [source('SRC-316', 'Form G-1055 edition 11/19/26, p30, N-336')],
+  n336Fee: [source('SRC-316', 'Form G-1055 edition 11/30/26, p32, N-336')],
   eb5Fee: [source('SRC-318', '91 FR 61940 (DATES), 61984–61985 (8 CFR 106.2)')],
   hr1Fee: [
     source('SRC-319', '91 FR 22952 and 91 FR 62541, DATES and fee tables'),
@@ -933,6 +936,14 @@ export const unitedStatesFull2026_11 = {
         reservedPct: { rural: 20, unemployment: 10, infrastructure: 2 },
       },
       [...s.eb5, ...s.i829],
+    ),
+    i829FormEdition: parameter(
+      {
+        current: '11/30/26',
+        previous: '01/20/25',
+        requiredFrom: '2027-01-04',
+      },
+      s.i829FormEdition,
     ),
     gold: parameter(
       {

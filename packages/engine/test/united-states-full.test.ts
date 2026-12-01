@@ -4744,6 +4744,19 @@ describe('filing and evidence exceptions', () => {
     expect(path(hardship).status).toBe('MET');
   });
 
+  test('task 166: I-829 paper filing explains the official edition transition', () => {
+    const check = condition(i829, 'C17-I829-PAPER');
+    expect(check.status).toBe('MET');
+    expect(check.explanation).toContain('2027-01-04');
+    expect(check.explanation).toContain('11/30/26');
+    expect(check.explanation).toContain('01/20/25');
+    expect(check.sources).toContainEqual({
+      srcId: 'SRC-082',
+      locator: 'Form I-829, Edition Date',
+      url: 'https://www.uscis.gov/i-829',
+    });
+  });
+
   test('ordinary permit expiry and acceptance of qualifying medical or criminal waivers', () => {
     const permit: UsFullRequest = {
       ...t,

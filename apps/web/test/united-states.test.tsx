@@ -1711,6 +1711,15 @@ test('the policy page shows nested parameters by meaning and keeps years ungroup
   }
 });
 
+test('task 166: the EB-5 policy note distinguishes postmarks and annual regional center fees', () => {
+  const en = render(<UnitedStatesPolicyPage />, 'en');
+  const zh = render(<UnitedStatesPolicyPage />, 'zh-CN');
+  expect(en).toContain('apply by postmark date');
+  expect(en).toContain('separate annual fee by fiscal year');
+  expect(zh).toContain('按邮戳日期适用新费率');
+  expect(zh).toContain('区域中心另有按财政年度缴交的年费');
+});
+
 test('amounts in result explanations are grouped (review96-1 suggestion 3)', () => {
   const draft = immigrantDraft(
     'US-FAMILY',

@@ -1774,3 +1774,9 @@
 | 1957 | 任务 154 审核建议（review154-3）：补 GitHub Pages 的 deploy job 与 Cloudflare 的 release job 的依赖和启动条件断言 | `scripts/release-gate.test.mjs` |
 | 1958 | 任务 154 报告补审核修正（review154-3）一节，修正稀疏检出验收描述并登记实际发布待核对项 | `docs/tasks/reports/154-low-audit-items.md` |
 | 2300 | 爱尔兰网页测试的慢用例超时由 30 秒放宽到 120 秒：CI 机器上"政策页列出全部待定细节"用例实际约 32 秒，main 的 check 因此失败、发布被跳过 | `apps/web/test/ireland.test.tsx` |
+
+## 2026-12-01 任务 166
+
+| # | 改动描述 | 涉及文件 |
+|---|---|---|
+| 2440 | 任务 166：逐项核对 65 条来源变化并刷新快照登记，同步美国 I-829 版次过渡及 EB-5 费用说明，补双语回归。 | `docs/SOURCES.md`、`docs/tasks/reports/166-source-refresh-dec.md`、美国政策参数、引擎及网页文案与测试 |
