@@ -7,6 +7,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from '../i18n/locale';
 import {
   countryPath,
+  nonUkCountries,
   siteCountries,
   sitePagePaths,
 } from '../lib/site-countries';
@@ -28,22 +29,10 @@ export function SiteShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const cleanPath = (pathname ?? '/').replace(/\/+$/, '') || '/';
   const isGame = cleanPath === '/game' || cleanPath.endsWith('/game');
-  const isJapanScenario = ['result', 'simulate', 'whatif'].some((page) =>
-    (
-      [
-        'jp',
-        'au',
-        'us',
-        'gr',
-        'de',
-        'nz',
-        'pt',
-        'es',
-        'ca',
-        'ie',
-        'my',
-      ] as const
-    ).some((id) => cleanPath === countryPath(id, page)),
+  // Every country but the UK keeps its scenario in the URL fragment
+  // (CountryModule.scenarioLinks), so the skip link must not set a hash there.
+  const isScenarioPage = ['result', 'simulate', 'whatif'].some((page) =>
+    nonUkCountries.some(({ id }) => cleanPath === countryPath(id, page)),
   );
   const firstSegment = cleanPath.split('/')[1] ?? '';
   const currentCountry = siteCountries.find(
@@ -89,7 +78,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
   return (
     <div className={isGame ? game.theme : styles.shell}>
       <title>{t('site.name')}</title>
-      {isJapanScenario ? (
+      {isScenarioPage ? (
         <button type="button" className={styles.skip} onClick={focusMain}>
           {t('site.skip')}
         </button>

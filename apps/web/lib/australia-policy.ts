@@ -204,5 +204,13 @@ export const australiaPolicy = withPolicySources({
         { srcId: 'SRC-221', locator: 'Current visa pricing' },
       ],
     },
+    {
+      date: v.onshoreApplication.value.from,
+      title: t('au.policy.onshoreChargeChange'),
+      titleEn: t('au.policy.onshoreChargeChange', 'en'),
+      summary: t('au.policy.onshoreChargeSummary'),
+      summaryEn: t('au.policy.onshoreChargeSummary', 'en'),
+      sources: v.onshoreApplication.sources,
+    },
   ],
 });

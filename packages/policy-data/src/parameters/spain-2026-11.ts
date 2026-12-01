@@ -149,6 +149,10 @@ const nationalityValues = {
     value: 85,
     sources: [
       { srcId: 'SRC-335', locator: 'Precio de la prueba CCSE (desde 2023)' },
+      {
+        srcId: 'SRC-335',
+        locator: 'Instituto Cervantes Bruselas, Precio del examen CCSE',
+      },
     ],
   },
   nationalityCcseRetakeMonths: {

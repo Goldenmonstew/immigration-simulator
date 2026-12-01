@@ -16,6 +16,7 @@ import {
   admissionChecks,
   adjustmentChecks,
   futureNvcOpening,
+  homeResidenceStages,
   humanitarianChecks,
 } from './admission';
 import { checksFor, checkStatus, returnFromTrip, reviewed, s } from './check';
@@ -389,11 +390,11 @@ function districtCheck(
   };
 }
 
-export function evaluateUnitedStatesFull(request: UsFullRequest): UsFullResult {
-  const L = textFor(request);
-  const check = checksFor(request);
+function applicationTiming(
+  request: UsFullRequest,
+  category: AdjustmentCategory,
+) {
   const date = request.simulationDate;
-  const category = adjustmentCategory(request);
   const immigrantApplication =
     request.pathway === 'US-FAMILY' ||
     request.pathway === 'US-EMPLOYMENT' ||
@@ -432,6 +433,128 @@ export function evaluateUnitedStatesFull(request: UsFullRequest): UsFullResult {
     paper && request.pathway !== 'US-CONDITIONS'
       ? nextUsBusinessDay(candidate)
       : candidate;
+  const nvcFilingDate = consularApplication
+    ? futureNvcOpening(request)
+    : undefined;
+  let filingCandidate = nvcFilingDate ?? date;
+  let applicationReceipt = filedI485On ? date : receiptOn(filingCandidate);
+  if (planningI485) {
+    let returnOn =
+      returnFromTrip(request.trips, applicationReceipt) ??
+      returnFromTrip(request.trips, filingCandidate);
+    while (returnOn) {
+      filingCandidate = returnOn;
+      applicationReceipt = receiptOn(filingCandidate);
+      returnOn = returnFromTrip(request.trips, applicationReceipt);
+    }
+  }
+  const filingReceipt = filedI485On ?? applicationReceipt;
+  const interviewOn = admission?.interviewOn;
+  const decisionOn = admission?.decisionOn;
+  const invalidInterview =
+    interviewOn &&
+    ((decisionOn && interviewOn > decisionOn) ||
+      (nvcFilingDate && interviewOn <= nvcFilingDate));
+  let decision: IsoDate | undefined = applicationReceipt;
+  if (consularApplication) {
+    // A confirmed future opening still precedes NVC review and the interview.
+    decision =
+      decisionOn &&
+      decisionOn >= applicationReceipt &&
+      decisionOn !== nvcFilingDate &&
+      !invalidInterview
+        ? decisionOn
+        : undefined;
+  } else if (i485 && decisionOn) {
+    decision = decisionOn >= filingReceipt ? decisionOn : undefined;
+  }
+  // Preserve the existing timing used by I-864 and other admission checks.
+  // The INA 212(e) checks resolve their own stages in homeResidenceStages.
+  const beforeNvcOpening =
+    nvcFilingDate && interviewOn && interviewOn <= nvcFilingDate;
+  const formalApplicationOn = consularApplication
+    ? !decisionOn && !beforeNvcOpening && interviewOn
+      ? interviewOn
+      : decision && (interviewOn ?? decision)
+    : filingReceipt;
+  const filingOn = request.fees?.filingOn;
+  const postmark =
+    i485 && filingCandidate > date && filingOn && filingOn < filingCandidate
+      ? undefined
+      : filingOn;
+  const admissionTiming = {
+    receipt: filingReceipt,
+    filedI485On,
+    decision,
+    formalApplicationOn,
+    postmark,
+  };
+  return {
+    immigrantApplication,
+    i485,
+    planningI485,
+    paper,
+    paperDefault,
+    receiptOn,
+    onlineAvailable,
+    usesUscisReceipt,
+    applicationReceipt,
+    filingCandidate,
+    admissionTiming,
+  };
+}
+
+export function usHomeResidenceFields(request: UsFullRequest) {
+  const { immigrantApplication, admissionTiming } = applicationTiming(
+    request,
+    adjustmentCategory(request),
+  );
+  const process = request.admission?.process;
+  const stages =
+    immigrantApplication && (process === 'adjustment' || process === 'consular')
+      ? homeResidenceStages(request, process === 'consular', admissionTiming)
+      : [];
+  return {
+    exchangeVisitor: stages.length > 0,
+    homeResidence: stages.some(
+      ({ answerField }) => answerField === 'homeResidence',
+    ),
+    homeResidenceAtFiling: stages.some(
+      ({ answerField }) => answerField === 'homeResidenceAtFiling',
+    ),
+    homeResidenceAtApplication: stages.some(
+      ({ answerField }) => answerField === 'homeResidenceAtApplication',
+    ),
+  };
+}
+
+export function evaluateUnitedStatesFull(request: UsFullRequest): UsFullResult {
+  const L = textFor(request);
+  const check = checksFor(request);
+  const date = request.simulationDate;
+  const category = adjustmentCategory(request);
+  const {
+    immigrantApplication,
+    i485,
+    planningI485,
+    paper,
+    paperDefault,
+    receiptOn,
+    onlineAvailable,
+    usesUscisReceipt,
+    applicationReceipt,
+    filingCandidate,
+    admissionTiming,
+  } = applicationTiming(request, category);
+  const {
+    receipt: filingReceipt,
+    filedI485On,
+    decision,
+    formalApplicationOn,
+    postmark,
+  } = admissionTiming;
+  const channel = request.fees?.channel;
+  const decisionOn = request.admission?.decisionOn;
   const legacy = legacyPathway(request, receiptOn);
   const timingChecks = timeChecks(request, legacy);
   const filingChannel =
@@ -449,20 +572,7 @@ export function evaluateUnitedStatesFull(request: UsFullRequest): UsFullResult {
         : receipt,
     );
   };
-  const nvcFilingDate = consularApplication
-    ? futureNvcOpening(request)
-    : undefined;
-  let filingCandidate = nvcFilingDate ?? date;
-  let applicationReceipt = filedI485On ? date : receiptOn(filingCandidate);
   if (planningI485) {
-    let returnOn =
-      returnFromTrip(request.trips, applicationReceipt) ??
-      returnFromTrip(request.trips, filingCandidate);
-    while (returnOn) {
-      filingCandidate = returnOn;
-      applicationReceipt = receiptOn(filingCandidate);
-      returnOn = returnFromTrip(request.trips, applicationReceipt);
-    }
     if (filingCandidate > date || returnFromTrip(request.trips, date)) {
       timingChecks.push(
         check(
@@ -495,43 +605,6 @@ export function evaluateUnitedStatesFull(request: UsFullRequest): UsFullResult {
       );
     }
   }
-  const filingReceipt = filedI485On ?? applicationReceipt;
-  const interviewOn = admission?.interviewOn;
-  const decisionOn = admission?.decisionOn;
-  let decision: IsoDate | undefined = applicationReceipt;
-  if (consularApplication) {
-    // A confirmed future opening still precedes NVC review and the interview.
-    decision =
-      decisionOn &&
-      decisionOn >= applicationReceipt &&
-      decisionOn !== nvcFilingDate &&
-      (!interviewOn ||
-        (interviewOn <= decisionOn &&
-          (!nvcFilingDate || interviewOn > nvcFilingDate)))
-        ? decisionOn
-        : undefined;
-  } else if (i485 && decisionOn) {
-    decision = decisionOn >= filingReceipt ? decisionOn : undefined;
-  }
-  const beforeNvcOpening =
-    nvcFilingDate && interviewOn && interviewOn <= nvcFilingDate;
-  const formalApplicationOn = consularApplication
-    ? !decisionOn && !beforeNvcOpening && interviewOn
-      ? interviewOn
-      : decision && (interviewOn ?? decision)
-    : filingReceipt;
-  const filingOn = request.fees?.filingOn;
-  const postmark =
-    i485 && filingCandidate > date && filingOn && filingOn < filingCandidate
-      ? undefined
-      : filingOn;
-  const admissionTiming = {
-    receipt: filingReceipt,
-    filedI485On,
-    decision,
-    formalApplicationOn,
-    postmark,
-  };
   let eligibility: FilingTiming = {
     status: 'MET',
     earliestDate: filingCandidate > date ? filingCandidate : undefined,

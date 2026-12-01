@@ -1590,6 +1590,26 @@
 | 1636 | 任务 140 报告追加审核修正（review140-3）一节（含边界表），初版实现描述标注已被替代 | `docs/tasks/reports/140-de-reform.md` |
 | 1637 | 任务 140 审核建议（review140-4）：离境当天输出 UNKNOWN 时，完整结果的 DE-C28 带出"离境之前递交"的条件日期与中断后的预测日期 | `packages/engine/src/germany-full.ts`、`packages/engine/test/germany-full.test.ts` |
 | 1638 | 任务 140 报告收尾（review140-4）：初版描述标注已被替代，追加第四轮一节 | `docs/tasks/reports/140-de-reform.md` |
+| 1820 | 任务 150 澳大利亚 F2026L01607：2026-11-28 起境内递交的 820/801 合并申请每位申请人另付 onshore application charge（太平洋地区护照主申免收），参数带生效日、先写测试；政策页更新记录；登记 SRC-600（F2026L01607）与 SRC-601（F2026L01609，Working Holiday 抽签，未建模、不影响规则） | `packages/policy-data/src/parameters/australia-2026-11.ts`、`packages/engine/src/australia-fees.ts`、`packages/engine/test/australia-common.test.ts`、`apps/web/lib/australia-policy.ts`、`apps/web/lib/sources.ts`、`apps/web/i18n/countries/australia-module.ts`、`docs/SOURCES.md` |
+| 1821 | 任务 150 一次性页面外壳变化的快照刷新：uscode.house.gov 28 个条文页（面包屑导航，版本行 Public Law 119-142 → 119-149）、jpn.gov.my 5 个（页脚 ISO 证书）、mjusticia.gob.es 3 个（改版）、inclusion.gob.es 3 个与 bverwg.de 2 个（导航）、legislation.gov.uk s 3C、bmas.de、BOE Ley 31/2022；逐段确认正文未变，登记新快照与 SHA-256、注明此前版本 | `docs/SOURCES.md` |
+| 1822 | 任务 150 官方内容确有变化的来源：SRC-054 Appendix FM adequate maintenance 指引 v13.0 → v14.0（只扩适用范围与措辞，金额与方法未变；URL 改为新附件）、SRC-340 Estatuto de los Trabajadores（RDL 42/2026 改 arts. 34、37、48，arts. 6–7 未变）、SRC-368 mitos Β.5（元数据新增最近立法变动日期，所列依据与要件未变）、SRC-455 日本在线申请 FAQ、SRC-397 爱尔兰 permit 公告、SRC-010 Content API 文档；登记新快照；SRC-109 Einbürgerung 页的考试评分进度每周变化，该快照标 dynamic | `docs/SOURCES.md`、`apps/web/lib/sources.ts` |
+| 1823 | 任务 150 地址失效或迁移的来源：USCIS 4 个 policy alert／Policy Manual 更新 PDF（SRC-293、310、313）与 mjusticia.gob.es 2 个 PDF（SRC-323、343）找到官方新地址，文件与原快照逐字节相同，只改登记 URL（含 `sources.ts` 与美国参数里的链接）；Instituto Cervantes CCSE 指南、条款、价格页与 DELE 2026 价目（SRC-335、336）官方已撤下，保留 2026-11-23 快照并标 dynamic，未找到 2027 年度官方价目，参数维持原值，CCSE 报名费增列仍在线的布鲁塞尔中心页定位 | `docs/SOURCES.md`、`apps/web/lib/sources.ts`、`packages/policy-data/src/parameters/united-states-2026-11.ts`、`packages/policy-data/src/parameters/spain-2026-11.ts` |
+| 1940 | 任务 154 发布链路：Cloudflare 密钥与写权限令牌只给用到的步骤，检出不留令牌；两个发布工作流先查被发布的提交是否仍是 main 最新提交，不是就跳过；"Record release" 失败不阻断；回滚说明改为撤销 PR | `.github/workflows/deploy.yml`、`.github/workflows/github-pages.yml`、`docs/deploy.md` |
+| 1941 | 任务 154 预发冒烟加日本再入国问卷到结果的用例（CI e2e 同样运行） | `apps/e2e/tests/japan.spec.ts` |
+| 1942 | 任务 154 离线缓存名改为构建时由提交哈希生成（`sw.js` 占位符 + `scripts/stamp-sw.ts`，没有 `BUILD_SHA` 时为 `dev`），测试改为断言生成机制 | `apps/web/public/sw.js`、`apps/web/scripts/stamp-sw.ts`、`apps/web/package.json`、`apps/web/test/about-page.test.tsx`、`docs/deploy.md` |
+| 1943 | 任务 154 站点外壳的场景页名单改读 `site-countries.ts` 的 `nonUkCountries`，测试核对各国模块的 `scenarioLinks` 与之一致 | `apps/web/components/site-shell.tsx`、`apps/web/test/game-drafts.test.ts` |
+| 1944 | 任务 154 依赖告警：eslint 升到 10.15.0、typescript-eslint 升到 8.73.0，传递依赖 minimatch 由 10.2.6 升到 11.0.9 | `package.json`、`pnpm-lock.yaml` |
+| 1945 | 任务 154 分享链接与错误页：共用的列表长度上限 `MAX_LIST_ROWS`（1000 条），所有国家的分享链接与英国的草稿、情景读取超过即按无效处理；错误页预填的 issue 只带错误类型、页面路径与版本号 | `apps/web/lib/share.ts`、`apps/web/lib/uk-draft.ts`、`apps/web/app/error.tsx`、`apps/web/test/share.test.ts`、`apps/web/test/error-page.test.tsx` |
+| 1946 | 任务 154 报告 | `docs/tasks/reports/154-low-audit-items.md` |
+| 1947 | 任务 154 审核修正（review154-1 #1–#4）：共用 `latest-main.sh` 在构建前、每次上传前（GitHub Pages 在 deploy job 开始时）重新核对最新提交；`concurrency` 设 `queue: max`；Release 拆成唯一有写权限的独立 job，部署 job 只读；首次 Release 用 `git log -20` | `.github/scripts/latest-main.sh`、`.github/workflows/deploy.yml`、`.github/workflows/github-pages.yml`、`docs/deploy.md` |
+| 1948 | 任务 154 审核修正（review154-1 #5、#6、建议 1）：`deploy:pages` 以 `git rev-parse HEAD` 为 `BUILD_SHA`；盖章脚本改为普通 `.mjs`，构建末尾读回 `out/sw.js` 核对缓存名、占位符残留即失败；测试直接运行同一脚本 | `package.json`、`apps/web/package.json`、`apps/web/scripts/stamp-sw.mjs`、`apps/web/public/sw.js`、`apps/web/test/about-page.test.tsx`、`docs/deploy.md` |
+| 1949 | 任务 154 审核修正（review154-1 #7）：`withinSizeLimits` 带深度上限（32）与总值预算（20000），超限返回无效不抛异常；链接解码前限制编码长度（`MAX_LINK_LENGTH` 100000）；检查移到 `readStoredDraft`（各国本机草稿与情景）与分享解码，英国解码不再重复遍历；1001 行、超深、超大总量三种输入的链接、本机草稿与情景列表测试 | `apps/web/lib/share.ts`、`apps/web/lib/storage.ts`、`apps/web/lib/uk-draft.ts`、`apps/web/test/share.test.ts` |
+| 1950 | 任务 154 审核建议（review154-1 建议 2）：国家一致性测试比对注册表——模块 ID 集合等于 `siteCountries`，启用 `scenarioLinks` 的模块 ID 集合等于 `nonUkCountries` | `apps/web/test/game-drafts.test.ts` |
+| 1951 | 任务 154 报告补审核修正（review154-1）一节：并发队列的文档原文、四种时序推演与实际发布验证清单 | `docs/tasks/reports/154-low-audit-items.md` |
+| 1952 | 任务 154 报告：合入批次 #18 后重跑验收与 e2e 的结果 | `docs/tasks/reports/154-low-audit-items.md` |
+| 1953 | 任务 154 审核修正（review154-2 问题、建议）：第一次核对在检出待发布提交之前、用工作流自身版本的脚本（稀疏检出默认分支后复制到 `$RUNNER_TEMP`），三次核对同一份；脚本可用 `LATEST_MAIN` 驱动、不是最新时不输出 current；`scripts/release-gate.test.mjs` 覆盖相同/不同两种结果并逐行检查两个工作流每个发布步骤的条件 | `.github/scripts/latest-main.sh`、`.github/workflows/deploy.yml`、`.github/workflows/github-pages.yml`、`scripts/release-gate.test.mjs`、`docs/deploy.md` |
+| 1954 | 任务 154 审核修正（review154-2 风险 2）：情景列表逐条读取，单条异常只标记该条；被大小检查拒绝的情景以占位 `{}` 呈现、不再序列化，存储原文不回写；10,000 层坏情景与正常情景并存的测试 | `apps/web/lib/storage.ts`、`apps/web/test/share.test.ts` |
+| 1955 | 任务 154 报告补审核修正（review154-2）一节：旧 CI 重跑的时序、验证结果与已知限制 | `docs/tasks/reports/154-low-audit-items.md` |
 | 1792 | 任务 148 审核修正（review148-2 问题 1）：魁省职业公会正式执照可明确答"没有到期日（长期有效）"（新答项 `licenceNoExpiry`，与问卷"长期（没有固定结束日）"的做法一致）；选了按有效处理，签发日校验照旧；到期日留空且没选仍为 UNKNOWN，旧草稿与旧分享没有这一答项时结果不变 | `packages/engine/src/canada-full/quebec.ts`、`packages/engine/test/canada-quebec-full.test.ts`、`apps/web/lib/canada-fields.ts`、`apps/web/i18n/countries/canada-form.ts`、`apps/web/test/canada.test.tsx` |
 | 1793 | 任务 148 审核修正（review148-2 问题 2）：引用多页来源中某一页时链接到该页——273j 英文法语证明页、278h 法文法语证明页、272b 安省 Workforce Priority 指南、IRPR s.61(6)（IRPR XML）；新增 `canadaSourcePages`，引擎 `ref` 可带页面地址；R52 的条例与指南定位拆成两条；结果页与政策页各加断言，并核对登记表列有这些地址 | `packages/policy-data/src/parameters/canada-2026-11.ts`、`packages/policy-data/src/index.ts`、`packages/engine/src/canada-full/shared.ts`、`packages/engine/src/canada-full/quebec.ts`、`packages/engine/src/canada-full/pnp.ts`、`packages/engine/test/canada-residence-full.test.ts`、`apps/web/test/canada.test.tsx` |
 | 1794 | 任务 148 审核修正（review148-2 风险）：CA-R74 说明补公共政策的过渡条件——2019-05-31 前收件的申请须当日仍在审，或此后有适用的重新考虑或发回重审，不能单凭收件日适用（新参数 `undeclaredMemberPolicyFrom`，SRC-570 "Transitional cases"）；判定不变 | `packages/policy-data/src/parameters/canada-2026-11.ts`、`packages/engine/src/canada-full/family.ts`、`packages/engine/test/canada-family-full.test.ts` |
@@ -1631,6 +1651,7 @@
 | 2014 | 任务 151 报告追加「审核修正（review151-2）」 | `docs/tasks/reports/151-ie-reform-column.md` |
 | 2015 | 任务 151 审核修正（review151-3）：问卷、对比页与草稿及分享回读共用递交日校验；福利与欠款仅沿用对应原递交日的答案，附表 1 罪行答项保留；补改期、重新作答及旧数据回读回归，核对现行法律整栏 | `apps/web/app/ireland/simulate/page.tsx`、`apps/web/lib/{ireland-draft,ireland-whatif}.ts`、`apps/web/test/ireland.test.tsx`、`docs/tasks/reports/151-ie-reform-column.md` |
 | 2016 | 任务 151 审核修正（review151-4）。按 SRC-098 更正报告中 Head 8 良好品格不得豁免的适用范围，逐项复核其他 Head 的概括，并统一报告内 SRC-091 的物理页码 | `docs/tasks/reports/151-ie-reform-column.md`、`PROGRESS.md` |
+| 1824 | 任务 150 报告 | `docs/tasks/reports/150-source-refresh.md` |
 | 1801 | 任务 148 审核修正（review148-5）：CA-R74 过渡说明以"2019-05-31 之前是否已作出最终决定"为界，删去原文不支持的"之后再发回重审不影响"；中英文结果说明与 SRC-570 登记备注统一为同一段写法（2019-05-31 前收件且该日前尚无最终决定的、2019-05-31 至 2026-09-10 收件的含之后发回重审的、该期间待重新考虑或经上诉、司法复核发回的，符合时间条件）；断言锁定新边界；判定不变 | `packages/engine/src/canada-full/family.ts`、`packages/engine/test/canada-family-full.test.ts`、`docs/SOURCES.md` |
 | 1802 | 任务 148 报告补审核修正一节（review148-5）；对照表过渡两行按 SRC-570 原句重写 | `docs/tasks/reports/148-ca-source-changes.md` |
 | 1803 | 任务 148 报告收尾（review148-6 通过）：事项 5 摘要的过渡条件改为引用 review148-5 修正后的对照表，标明该段为 review148-3 时的摘要；文末记第六轮通过 | `docs/tasks/reports/148-ca-source-changes.md` |
@@ -1649,3 +1670,53 @@
 | 1924 | 任务 156 审核修正（review156-2 风险）：摘要跳转单测改为渲染真实的英国对比页（展开 `WhatIfView`→`WhatIfLab`→`MobileSummary`），点击摘要按钮后断言焦点落在页面里真实的栏标题上（按 ID 取自渲染树，带 `tabIndex={-1}`，HTML 里同为 `tabindex="-1"`）；已用两种变异确认会失败：去掉标题的 `tabIndex`、按钮指向错误的 ID | `apps/web/test/whatif-summary.test.tsx` |
 | 1925 | 任务 156 报告补"代码审核修正（review156-2）"一节（徽章短写改前改后、十二国短写与完整标签对照表、真实结构单测与变异核对、验收结果） | `docs/tasks/reports/156-design-review-fixes.md` |
 | 1926 | 任务 156（Fable）：英国首页的视觉基线换成 CI 基线工作流在本分支上生成的新图（标题带国名；其余四张基线逐字节未变）。 | apps/e2e/tests/__screenshots__/site.spec.ts/home.png |
+| 2120 | 任务 155：登记美国 INA § 212(e) 两年本国居住要求的国务院法规与 FAM（SRC-650：22 CFR 40.202、41.63，9 FAM 302.13），并列出已在其他 SRC 存档的 8 CFR 212.7(c)、245.1(c)(2)、209.2(b) 与 7 USCIS-PM L.2 定位 | `docs/SOURCES.md`、`apps/web/lib/sources.ts` |
+| 2121 | 任务 155：美国参数加 INA § 212(e) 两年本国居住要求（`homeResidence`，`years: 2`），来源为 8 U.S.C. 1182(e)、8 CFR 212.7(c)、245.1(c)(2)、22 CFR 40.202、41.63、9 FAM 302.13-2 与 8 CFR 209.2(b) | `packages/policy-data/src/parameters/united-states-2026-11.ts` |
+| 2122 | 任务 155：美国引擎加 `US-HOME-RESIDENCE-212E`（INA § 212(e)）：境内调整身份（INA 245）与领馆移民签证都检查；未曾持 J 类身份、不受约束、已满足或已获豁免为满足，受约束且未满足为不满足（领馆案只影响签证核准，NVC 递件照常），未答或"不确定"为 `UNKNOWN`；难民与庇护者按 INA 209 调整不检查 | `packages/engine/src/united-states-full/admission.ts`、`packages/engine/src/united-states-full/types.ts`、`packages/engine/test/united-states-full.test.ts` |
+| 2123 | 任务 155：美国问卷"调整身份或领馆程序"一步加两问：是否曾持 J-1／J-2 身份（境内调整与领馆移民签证时显示）、答"是"时再问 INA 212(e) 状态（不受约束／已满足／已获豁免／尚未满足也未获豁免／不确定）；字段进字段表、走共用回读校验，旧草稿与旧分享缺答为 `UNKNOWN`；政策页规则目录随引擎多出 `US-HOME-RESIDENCE-212E`（106 → 107 条）；顺带按 prettier 格式化上一提交的引擎测试 | `apps/web/lib/united-states-fields.ts`、`apps/web/i18n/countries/united-states-form.ts`、`apps/web/test/united-states.test.tsx`、`packages/engine/test/united-states-full.test.ts` |
+| 2124 | 任务 155：登记德国两州入籍时承认以色列生存权的议会记录（SRC-655 萨克森-安哈尔特 Drs. 8/3609、StenBer 8/58；SRC-656 勃兰登堡 PlPr 8/18–8/20），PD-525 记两州内部指示原文未公开、不按州区分 | `docs/SOURCES.md`、`docs/pending-details.md`、`apps/web/lib/sources.ts` |
+| 2125 | 任务 155：按 StARModG 生效日核对德国历史责任声明，现有问卷解释以色列生存权并仅在适用路径显示。补州驻联邦代表处与诺伊斯市证据（SRC-657–658），修正 PD-525 对勃兰登堡书面形式的判断，补引擎与页面回读测试。 | `packages/policy-data/src/parameters/germany-2026-11.ts`、`packages/engine/src/germany-citizenship.ts`、德国问卷与政策页、`packages/engine/test/germany-citizenship.test.ts`、`apps/web/test/germany.test.tsx`、`docs/SOURCES.md`、`docs/pending-details.md` |
+| 2126 | 任务 155：美国 § 212(e) 分开核对历史 I-485 收件与裁决，说明领馆正式申请、NVC 预处理、H/L/K 范围及技能清单更新；补 SRC-651–653、PD-520、分享与美国游戏结局回读检验。 | `packages/policy-data/src/parameters/united-states-2026-11.ts`、`packages/engine/src/united-states-full/`、美国问卷与单测、`apps/web/test/united-states-game.test.tsx`、`docs/SOURCES.md`、`docs/pending-details.md` |
+| 2127 | 任务 155：记录官方原文、分组交付、验收结果与待归档的新增快照。 | `docs/tasks/reports/155-us-de-guide-checks.md` |
+| 2160 | 任务 158：登记 SRC-660（MIFI 程序指南 PSTQ 3.10 节，2026-10-21 版：认可的全法语中学文凭视为听说读写 Échelle 9 级）与 PD-530（2025-08-14 之前的指南版本未取得）；`sources.ts` 加地址 | `docs/SOURCES.md`、`docs/pending-details.md`、`apps/web/lib/sources.ts` |
+| 2161 | 任务 158：参数 `quebecSelection.diplomaFrenchLevel` 9、`diplomaLevelFrom` 2025-08-14（SRC-660 §6.5.6 p40–41、更新记录 p5–6） | `packages/policy-data/src/parameters/canada-2026-11.ts` |
+| 2162 | 任务 158 事项 1：CA-R73 对配偶、同居伴侣、婚姻性伴侣也检查 IRPR s.117(9)(d)／s.125(1)(d)——新问卷字段 `family.partnerPriorExamOrExceptionConfirmed`（只在关系为伴侣类时显示、评估与分享），题面与 CA-R74 同一写法（"该配偶或伴侣"）；排除条件、例外与 SRC-570 过渡说明抽成 CA-R73、CA-R74 共用的一段（沿用任务 148 对照表原句），R73 引用 SRC-570；旧草稿没有该答项，回读后 R73 为 UNKNOWN | `packages/engine/src/canada-full/family.ts`、`packages/engine/test/canada-family-full.test.ts`、`apps/web/lib/canada-fields.ts`、`apps/web/i18n/countries/canada-form.ts`、`apps/web/test/canada.test.tsx` |
+| 2163 | 任务 158：2162 的网页回读用例去掉未用的解构变量（ESLint no-unused-vars） | `apps/web/test/canada.test.tsx` |
+| 2164 | 任务 158 事项 2：魁省法语证明选"认可的全法语中学文凭"时按 MIFI 程序指南（SRC-660 §6.5.6）视为听说读写 Échelle 9 级，不再要求分数；递交日（未递交时为模拟日）早于 2025-08-14 的为 UNKNOWN（PD-530）；问卷在该证明类型下隐藏四项分数（不评估、不进分享，旧草稿里的分数回读时剔除），选项题面列出三种文凭；对比页在该证明类型下不给分数输入框，改为说明 | `packages/engine/src/canada-full/quebec.ts`、`packages/engine/test/canada-quebec-full.test.ts`、`apps/web/lib/canada-fields.ts`、`apps/web/i18n/countries/canada-form.ts`、`apps/web/i18n/countries/canada.ts`、`apps/web/app/canada/whatif/controls.tsx`、`apps/web/test/canada.test.tsx` |
+| 2165 | 任务 158：CA-R64 的待定细节总是列出 PD-530（与 PD-253 一样），政策页因此列出 PD-530；网页测试断言政策页 CA-R64 列有 PD-530 与 SRC-660 | `packages/engine/src/canada-full/quebec.ts`、`apps/web/test/canada.test.tsx` |
+
+## 2026-12-01 任务 158 审核修正
+
+| # | 改动描述 | 涉及文件 |
+|---|---|---|
+| 2167 | review158-1 问题 1 与风险：CA-R73 题面及法规链接按 IRPR 修正，CA-R73／CA-R74 共用说明补齐法定例外限制与 SRC-570 的两项情形，增加双语与链接回归断言 | `packages/engine/src/canada-full/family.ts`、`packages/engine/test/canada-family-full.test.ts`、`packages/policy-data/src/parameters/canada-2026-11.ts`、`apps/web/i18n/countries/canada-form.ts`、`apps/web/test/canada.test.tsx`、`docs/SOURCES.md` |
+| 2168 | review158-1 问题 2–5 与建议：按 SRC-661／SRC-660 回溯魁省法语文凭等级，统一收件日与对比页，说明两种证明同交时考试优先，按个案显示 PD-530，增加边界、题面和旧链接回归 | `packages/engine/src/canada-full/quebec.ts`、`packages/engine/src/index.ts`、`packages/engine/test/canada-quebec-full.test.ts`、`packages/policy-data/src/parameters/canada-2026-11.ts`、`apps/web/app/canada/whatif/controls.tsx`、`apps/web/i18n/countries/canada-form.ts`、`apps/web/i18n/countries/canada.ts`、`apps/web/lib/canada-policy.ts`、`apps/web/lib/sources.ts`、`apps/web/test/canada.test.tsx`、`docs/SOURCES.md`、`docs/pending-details.md` |
+| 2169 | review158-1 验收、来源快照归档状态与提交分组写入任务报告 | `docs/tasks/reports/158-ca-followups.md` |
+| 2170 | review158-2 问题 1：CA-R64 恢复考试和职业公会文件的递交日口径，增加考试与执照日期回归；中学文凭选项提示 DELF／DALF 选考试，更新 SRC-661 归档状态 | `packages/engine/src/canada-full/quebec.ts`、`packages/engine/test/canada-quebec-full.test.ts`、`apps/web/i18n/countries/canada-form.ts`、`apps/web/test/canada.test.tsx`、`docs/SOURCES.md` |
+| 2171 | review158-2 问题 2：CA-R73 题面与共用说明明确从递交 PR 到成为永久居民的整个期间，登记 SRC-662 并补上审理期间结婚的回归用例 | `packages/engine/src/canada-full/family.ts`、`packages/engine/test/canada-family-full.test.ts`、`apps/web/i18n/countries/canada-form.ts`、`apps/web/lib/sources.ts`、`apps/web/test/canada.test.tsx`、`docs/SOURCES.md` |
+| 2172 | review158-2 验收、快照交接与剩余风险写入任务报告 | `docs/tasks/reports/158-ca-followups.md` |
+| 1825 | 任务 150 审核修正（review150-1）：护照题未答时 onshore application charge 不显示确定金额（第一期待确认，说明写明取决于主申请人护照）；说明写明按全体申请人同时递交估算、事后合并的副申按其本人申请日与所在地判断；中英文改为"第一期的组成部分"；补真实递交日与模拟日跨越生效日的测试 | `packages/engine/src/australia-fees.ts`、`packages/engine/test/australia-common.test.ts`、`apps/web/i18n/countries/australia-module.ts` |
+| 1826 | 任务 150 审核建议（review150-1）：reg 1.03 所列 13 个太平洋地区签发国进参数 `auCharges.pacificRegionalCountries`（SRC-200 reg 1.03），问卷护照题加提示引用该清单并说明按主申请人持有的有效护照判断 | `packages/policy-data/src/parameters/australia-2026-11.ts`、`apps/web/lib/australia-fields.ts`、`apps/web/i18n/countries/australia-form.ts`、`apps/web/test/australia-questionnaire.test.tsx` |
+| 1827 | 任务 150 审核修正（review150-1）：登记更正——SRC-397 补 ISD 旅行确认通知的资格条件；SRC-054 区分 v14.0 版本日与 GOV.UK 更新日、改正 Part 8 句子的说法；SRC-340 RDL 42/2026 签署、刊登、生效日；SRC-600 的 $570 → $580 限于 Subclass 202，补表项 4 的 Class BS 范围与太平洋护照判断；SRC-601 过渡条款只延后 Schedule 1；SRC-567 快照单元格的说明移出 sha256 括号 | `docs/SOURCES.md` |
+| 1828 | 任务 150 报告补审核修正（review150-1）一节 | `docs/tasks/reports/150-source-refresh.md` |
+
+## 2026-12-01
+
+| # | 改动描述 | 涉及文件 |
+|---|---|---|
+| 2128 | 任务 155 审核修正：恢复 R07、R08、R16 旧草稿和分享的 DE-C48 输出，补全联邦声明和勃兰登堡州说明。 | 德国引擎、问卷字段与中英文文案、引擎与 Web 回归测试 |
+| 2129 | 任务 155 审核修正：分别评估 I-485 收件和核准、领事正式申请和签发，补齐服务条件及历史版本 UNKNOWN。 | 美国参数、引擎、问卷、来源链接与回归测试 |
+| 2130 | 任务 155 审核修正：更新 SRC 与 PD、核对已归档的五份快照，记录修正和验收结果。 | `docs/SOURCES.md`、`docs/pending-details.md`、`docs/tasks/reports/155-us-de-guide-checks.md` |
+| 2131 | 任务 155 审核修正（review155-2）：美国 § 212(e) 四个字段复用引擎的阶段日期与适用判断，已知面谈独立于签发判断，结果补三个 CFR 直达链接并覆盖问卷与分享回归。 | 美国引擎、问卷、参数与回归测试 |
+| 2132 | 任务 155 审核修正（review155-2）：德国历史责任声明按行为能力统一显隐、分享和评估。勃兰登堡州提示按议会记录从 2025 年 6 月显示，PD-525 保留实施日待核。 | 德国引擎、问卷、参数、政策来源、回归测试与 `docs/pending-details.md` |
+| 2133 | 任务 155 审核修正（review155-2）：更新 SRC-654 及任务报告的归档状态，回读六份已归档文件并核对 SHA-256。 | `docs/SOURCES.md`、`docs/tasks/reports/155-us-de-guide-checks.md` |
+| 2134 | 任务 155 审核修正（review155-3）：§ 212(e) 单独核对领事面谈与签发，处理 NVC 同日开放冲突，按 `origin/main` 逐项回归美国旧链接和草稿的既有检查。 | 美国引擎、回归测试、旧链接夹具、`docs/pending-details.md` |
+| 2135 | 任务 155 审核修正（review155-3）：德国勃兰登堡提示从同一政策参数取年和月。 | `packages/engine/src/germany-citizenship.ts`、`apps/web/i18n/countries/germany-module.ts` |
+| 2136 | 任务 155 审核修正（review155-3）：记录规则来源、旧链接对照与验收结果。 | `docs/tasks/reports/155-us-de-guide-checks.md` |
+| 1829 | 任务 150 审核修正（review150-2）：SRC-600 与任务报告同步定位至 Attachment C，Schedule 1，Item [7]；按 reg 2.12C(10) 补全中英文后补副申请的合并状态、签证类别、第一期分项及递交时地点条件，加入境外家庭预算的中英文回归 | `docs/SOURCES.md`、`docs/tasks/reports/150-source-refresh.md`、`packages/engine/src/australia-fees.ts`、`packages/engine/test/australia-common.test.ts` |
+| 1830 | 任务 150 审核建议（review150-2）：渲染实际问卷，核对护照题关联的提示在中英文均完整列出 SRC-200 reg 1.03 的 13 个签发国 | `apps/web/test/australia-questionnaire.test.tsx` |
+| 1831 | 任务 150 审核修正（review150-3）：限定 SRC-600 护照优惠的第一期费用分项与 Class BS 合并判断，补中英文费用说明的有效递交地点及回归，收紧 SRC-601 抽签与过渡条款摘要，更正 SRC-054 报告页码方向 | `docs/SOURCES.md`、`docs/tasks/reports/150-source-refresh.md`、`packages/engine/src/australia-fees.ts`、`packages/engine/test/australia-common.test.ts`、`PROGRESS.md` |
+| --- | --- | --- |
+| 1956 | 任务 154 审核修正（review154-3）：读取把超限及无效情景标为占位，保存、删除及分享前新建或覆盖备份时保留其余情景的 JSON 原文；回归覆盖 1001 条英国出境记录及 10,000 层嵌套 | `apps/web/lib/storage.ts`、`apps/web/test/share.test.ts` |
+| 1957 | 任务 154 审核建议（review154-3）：补 GitHub Pages 的 deploy job 与 Cloudflare 的 release job 的依赖和启动条件断言 | `scripts/release-gate.test.mjs` |
+| 1958 | 任务 154 报告补审核修正（review154-3）一节，修正稀疏检出验收描述并登记实际发布待核对项 | `docs/tasks/reports/154-low-audit-items.md` |

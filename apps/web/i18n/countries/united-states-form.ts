@@ -1,3 +1,7 @@
+import { unitedStatesFull2026_11 } from '@uk-immigration/policy-data';
+
+const { skillsListFrom } = unitedStatesFull2026_11.values.homeResidence.value;
+
 // Questionnaire wording for the United States: [Chinese, English].
 const messages = {
   'us.form.optional': [
@@ -877,6 +881,22 @@ const messages = {
     '适用的公告例外',
     'Exception under the proclamation',
   ],
+  'us.field.exchangeVisitor': [
+    '是否曾持 J-1 或 J-2 交流访问者身份',
+    'Have you held J-1 or J-2 exchange visitor status?',
+  ],
+  'us.field.homeResidence': [
+    'I-485 核准时或移民签证签发时的 INA 212(e) 状态',
+    'INA 212(e) status at I-485 approval or immigrant visa issuance',
+  ],
+  'us.field.homeResidenceAtFiling': [
+    'I-485 收件时的 INA 212(e) 状态',
+    'INA 212(e) status at I-485 receipt',
+  ],
+  'us.field.homeResidenceAtApplication': [
+    '向领事官正式申请移民签证时的 INA 212(e) 状态',
+    'INA 212(e) status at formal immigrant visa application before a consular officer',
+  ],
   'us.field.visaAtFilingByMonth': [
     '按月份的递交表排期',
     'Filing chart by month',
@@ -1160,6 +1180,22 @@ const messages = {
     '公告的例外与不适用情形：§6(b)(i) 美国永久居民；§6(b)(ii) 双重国籍，以非受限国护照出行；§6(b)(iii) 持有效的 A-1、A-2、C-2、C-3、G-1 至 G-4、NATO-1 至 NATO-6 非移民签证出行，只适用于以这些签证出行，不适用于另办的移民签证；§6(b)(iv) 赴美参加世界杯、奥运会或国务卿认定的其他大型体育赛事的运动员、运动队成员、教练、必要支持人员及其直系亲属；§6(b)(v) 美国政府雇员特殊移民签证（INA 101(a)(27)(D)）；§6(b)(vi) 在伊朗受迫害的少数族裔或宗教少数群体的移民签证；§6(d)–(f) 已获司法部长、国务卿或国土安全部长的个案国家利益例外；§8(d) 已获美国庇护或已作为难民入境。符合任一项选“有适用的例外”，只记录是否有，不记录是哪一项。亲属移民签证已不再整体例外。§8(c) 只保护生效日前已签发的签证本身不被撤销，不是另办移民签证的例外。公告生效时身处美国境内或持有任何有效美国签证（包括 B 签等非移民签证），现在另办领馆移民签证，又没有上面任何一项例外时，选第三项，结论待领馆确认；同时符合上面某项例外时选“有适用的例外”。',
     'Exceptions and exclusions in the proclamation: §6(b)(i) U.S. lawful permanent residents; §6(b)(ii) dual nationals travelling on a passport of a country not listed; §6(b)(iii) travelling on a valid A-1, A-2, C-2, C-3, G-1 to G-4 or NATO-1 to NATO-6 nonimmigrant visa, which covers travel on that visa only, not a separate immigrant visa; §6(b)(iv) an athlete or member of an athletic team, including coaches, necessary support staff and immediate relatives, travelling for the World Cup, the Olympics or another major sporting event the Secretary of State determines; §6(b)(v) special immigrant visas for U.S. Government employees (INA 101(a)(27)(D)); §6(b)(vi) immigrant visas for ethnic and religious minorities facing persecution in Iran; §6(d)–(f) a case-by-case national interest exception granted by the Attorney General, the Secretary of State or the Secretary of Homeland Security; §8(d) people granted asylum by the United States or refugees already admitted. If any applies, choose “An exception applies”; only that one applies is recorded, not which. Family-based immigrant visas are no longer a general exception. §8(c) protects only a visa issued before the effective date from being revoked; it is not an exception for a separate immigrant visa. If you were in the United States or held any valid U.S. visa (including a nonimmigrant visa such as a B visa) when the proclamation took effect, are now applying for an immigrant visa through a consulate, and none of the above applies, choose the third option; the consulate must confirm the outcome. If one of the above also applies, choose “An exception applies”.',
   ],
+  'us.hint.exchangeVisitor': [
+    '曾以 J-1 交流访问者或其 J-2 配偶、子女身份入境，或入境后转为这一身份的，选“是”。只用于判断 INA 212(e) 的两年本国居住要求。',
+    'Choose Yes if you were admitted as a J-1 exchange visitor or a J-2 spouse or child, or changed to that status after admission. This is used only for the INA 212(e) two-year home residence requirement.',
+  ],
+  'us.hint.homeResidenceAtFiling': [
+    '填写这份 I-485 收件当天已有的状态。后来履行的居住期或取得的豁免不能用来确认递交时已符合资格。',
+    'Use the status on the date this I-485 was received. Residence completed or a waiver obtained later cannot establish eligibility at filing.',
+  ],
+  'us.hint.homeResidenceAtApplication': [
+    '填写在领事官面前正式签署并提交移民签证申请时的状态。NVC 预处理期间提交 DS-260 与正式申请是两个阶段。面谈后才取得的豁免应填在签发时的状态中。',
+    'Use the status when you formally executed the immigrant visa application before a consular officer. Submitting the DS-260 during NVC pre-processing is a separate stage. Record a waiver obtained after the interview in the issuance answer.',
+  ],
+  'us.hint.homeResidence': [
+    `J-1 若接受美国政府机构或本国政府全部或部分、直接或间接资助，在入境或取得 J 身份时所学领域在适用的交流访问者技能清单上，或为接受研究生医学教育或培训而来，便可能受约束。受约束者的 J-2 配偶及子女同受约束。自 ${skillsListFrom} 起，所属国从新版清单移除后，旧清单本身不再构成限制。填写该阶段已有的状态。拟递交 I-485 且未填写裁决日时，请填模拟收件日的状态。已满足：项目结束并离美后，在适用本国累计居住并实际在场满两年。国籍国与入境或取得 J 身份时的最后合法永久居住国不同时，以后者为准。因政府资助或技能清单受约束的，核对资助国或清单指定国。项目结束后，政府雇员、军人或职业外交人员应本国政府要求在美国或第三国服务的时间可能计入，须向国务院个案确认。已获有效豁免：国土安全部已批准，且适用的服务条件已履行。豁免途径包括联邦机构请求、美国公民或永久居民配偶或子女的特殊困难、回国会受迫害、本国政府无异议声明（研究生医学培训者不适用）和州卫生部门请求。联邦机构或州卫生部门为研究生医学培训者请求的豁免受 INA 214(l) 约束。州卫生部门豁免的规定服务未完成时，不能申请永久居民身份或移民签证。不清楚适用性、居住期或服务条件的，选择相应的待确认选项。`,
+    `A J-1 may be subject if the program was financed directly or indirectly, in whole or in part, by a U.S. or home-country government agency, if their field was on the applicable Exchange Visitor Skills List at admission or acquisition of J status, or if they came for graduate medical education or training. A subject J-1’s J-2 spouse and children are also subject. From ${skillsListFrom}, removal from the Skills List ends the restriction based on the previous listing alone. Use the status at the stage being assessed. If you plan to file I-485 and have no decision date, use your status at the simulated receipt. Fulfilled: after completing the program and leaving the U.S., you resided and were physically present for an aggregate of two years in the applicable home country. If your country of nationality differs from your last legal permanent residence when admitted in or acquiring J status, use the latter. If subject due to government funding or the Skills List, check the funding or designated country. Service in the U.S. or a third country after the program may count for government employees, military personnel or career diplomats sent by their home government, subject to individual State Department confirmation. An effective waiver requires DHS approval and fulfilment of any applicable service conditions. Waiver grounds include a federal agency request, exceptional hardship to a U.S. citizen or permanent resident spouse or child, persecution on return, a home-government no-objection statement (unavailable for graduate medical trainees), and a state health department request. INA 214(l) applies to federal or state health department requests for graduate medical trainees. Until the prescribed service under a state health department waiver is completed, you cannot apply for permanent residence or an immigrant visa. Use an uncertainty option if you cannot confirm applicability, residence or the waiver conditions.`,
+  ],
   'us.hint.process': [
     '在美国境内递交 I-485，或经 NVC 和领馆办理移民签证。',
     'File Form I-485 in the U.S., or apply for an immigrant visa through NVC and a consulate.',
@@ -1418,6 +1454,25 @@ const messages = {
   'us.option.other': ['其他', 'Other'],
   'us.option.none': ['无', 'None'],
   'us.option.exception-applies': ['有适用的例外', 'An exception applies'],
+  'us.option.not-subject': ['不受约束', 'Not subject to it'],
+  'us.option.fulfilled': ['受约束，已满足', 'Subject, and met'],
+  'us.option.waiver-effective': [
+    '已获有效豁免，适用的服务条件已履行',
+    'Effective waiver granted, with any applicable service conditions fulfilled',
+  ],
+  'us.option.waiver-service-incomplete': [
+    '州卫生部门豁免已获批，规定服务尚未完成',
+    'State health department waiver granted, prescribed service incomplete',
+  ],
+  'us.option.waived': [
+    '豁免已获批，服务条件待核实',
+    'Waiver granted, service conditions unverified',
+  ],
+  'us.option.unmet': [
+    '受约束，要求或有效豁免条件尚未满足',
+    'Subject, requirement or effective waiver conditions unmet',
+  ],
+  'us.option.unsure': ['不确定', 'Not sure'],
   'us.option.no-exception': ['没有适用的例外', 'No exception applies'],
   'us.option.in-us-or-visa-at-effective-date': [
     '公告生效时身处美国境内或持有有效美国签证',

@@ -39,7 +39,7 @@ unset CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID
 
 `pages project create` 必须带 `--force`：wrangler 4.157 默认把新项目委托给"新版 Pages（Workers 静态资源）"，在 monorepo 根目录会报 "application detection logic has been run in the root of a workspace" 并且什么都不创建；`--force` 直接创建经典的 Direct Upload Pages 项目，之后的 `pages deploy` 不再需要它（2026-11-04 实测）。
 
-`deploy:pages` 会先运行 `pnpm build`，再用固定版本 `wrangler@4.157.0` 上传 `apps/web/out`。此版本由 2026-11-04 的 `npm view wrangler version` 查询确定，不添加项目依赖。Wrangler 自行读取 `CLOUDFLARE_ACCOUNT_ID` 与 `CLOUDFLARE_API_TOKEN`；项目名未设置或为空时，构建后会明确报错 `CF_PAGES_PROJECT: set CF_PAGES_PROJECT` 并退出。
+`deploy:pages` 会先以当前提交（`git rev-parse HEAD`）为 `BUILD_SHA` 运行 `pnpm build`，让离线缓存名与页脚版本号对应这次提交；工作区有未提交的改动时也照样用 `HEAD`，所以应从干净的提交上传。再用固定版本 `wrangler@4.157.0` 上传 `apps/web/out`。此版本由 2026-11-04 的 `npm view wrangler version` 查询确定，不添加项目依赖。Wrangler 自行读取 `CLOUDFLARE_ACCOUNT_ID` 与 `CLOUDFLARE_API_TOKEN`；项目名未设置或为空时，构建后会明确报错 `CF_PAGES_PROJECT: set CF_PAGES_PROJECT` 并退出。
 
 部署成功后，打开 `https://<项目名>.pages.dev`（例如 `https://immigration-simulator.pages.dev`），以控制台给出的实际地址为准。Fable 再用浏览器检查首页与各国页面（如 `/uk/simulate`、`/uk/result`），并直接打开、刷新这些 clean URL。
 
@@ -57,6 +57,11 @@ unset CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID
 
 配置好之后，每当 `main` 分支的 CI（`.github/workflows/ci.yml`）通过，`.github/workflows/deploy.yml` 会自动安装锁文件依赖并构建产物，先部署到预发环境（`https://staging.<项目名>.pages.dev`）运行 `@smoke` 冒烟测试，通过后再部署到正式环境并创建 GitHub Release。在 GitHub **Actions → Deploy to Cloudflare Pages** 查看运行结果，再打开 `https://<项目名>.pages.dev` 确认更新。
 
+- 只发布仍是 `main` 最新提交的那次运行：`.github/scripts/latest-main.sh` 在构建前、预发上传前、正式上传前各查一次（GitHub Pages 副本在构建前与 deploy job 开始时各查一次）。核对脚本取自发布工作流自身的版本（默认分支），先稀疏检出到 `release-gate/` 再复制到 `$RUNNER_TEMP`，三次核对用的是同一份；待发布的提交在第一次核对通过后才检出，所以重跑本机制出现之前的旧 CI 也能正常跳过。不是最新就跳过其后的步骤，日志里留一条 `Not publishing <提交>: main is now at <最新提交>.` 的提示，运行仍为成功。本机可用 `node --test scripts/release-gate.test.mjs` 检查脚本（`LATEST_MAIN` 环境变量代替 API 返回的最新提交）以及两个工作流里每个发布步骤是否都带核对条件。这样重跑一次旧的 CI，或发布途中又合入了新提交，都不会把旧代码发到线上；新提交自己的运行随后发布它。
+- 两个工作流的 `concurrency` 设 `queue: max`：运行按开始等待的先后串行执行，排队中的运行不会被后来的运行取消。
+- 检出、构建、部署所在的 job 只有 `contents: read`；Cloudflare 的两个密钥只给两次 `wrangler pages deploy`，只读的 `GH_TOKEN` 只给版本检查，构建、安装 Playwright 和冒烟测试读不到它们，检出时也不把令牌留在 git 配置里。
+- 创建 GitHub Release 是单独的 `release` job：只在正式上传成功后运行，是唯一有 `contents: write` 的 job。失败不阻断：网站此时已经发布，"Record release" 步骤显示为失败并留下注释，整次运行仍为成功。没有上一条 Release 时，说明列出最近 20 个提交。
+
 错误上报 Worker 的来源白名单在 `apps/error-report/src/index.ts`，站点域名变化时要同步修改并重新部署（2026-11-23 改名后漏改过一次）。
 
 ## 4. clean URL、尾斜杠与缓存
@@ -64,6 +69,8 @@ unset CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID
 Cloudflare Pages 的 [Serving Pages：Route matching](https://developers.cloudflare.com/pages/configuration/serving-pages/#route-matching) 说明，匹配的 HTML 文件会直接服务于对应路径，显式 `.html` URL 会重定向到省略扩展名的 URL。因此本项目的 `out/uk/simulate.html` 对应 `/uk/simulate`，访问 `/uk/simulate.html` 会重定向到 `/uk/simulate`。
 
 尾斜杠随文件布局区分：`uk/simulate.html` 的规范 URL 是 `/uk/simulate`；目录形式 `uk/simulate/index.html` 的规范 URL 则是 `/uk/simulate/`（文档中的例子为 `/about/index.html` → `/about/`）。按这一规则推得，本项目使用不带尾斜杠的路径，`/uk/simulate/` 会归一到 `/uk/simulate`；首次真实部署时需用浏览器实际响应确认上述重定向。
+
+离线缓存名不用手工改：`apps/web/public/sw.js` 里的 `CACHE_NAME` 以占位符 `__CACHE_VERSION__` 结尾，`apps/web` 的 `build` 在 `next build` 之后运行 `scripts/stamp-sw.mjs`（普通 ESM 脚本，Node 22 起都能运行），把 `out/sw.js` 里的占位符换成 `BUILD_SHA` 的前 7 位，再读回核对：缓存名不是这个值、或占位符还在，构建失败。没有 `BUILD_SHA` 的普通本地构建为 `dev`；`pnpm deploy:pages` 与两个发布工作流都带上提交的 SHA，`dev` 不会发到线上。每次发布缓存名都会变，新的 service worker 激活时删除其他以 `uk-immigration-pwa-` 开头的旧缓存。
 
 `_next/static` 无需新增 `apps/web/public/_headers`：采用 Pages 默认 CDN 缓存与浏览器 ETag 重验证即可，本次没有额外的长期浏览器缓存需求。依据：[Serving Pages：Caching and performance](https://developers.cloudflare.com/pages/configuration/serving-pages/#caching-and-performance)（官方建议通常保留默认缓存，避免自定义域名上的缓存规则导致旧资源残留）。
 
@@ -84,8 +91,8 @@ Cloudflare Pages 的 [Serving Pages：Route matching](https://developers.cloudfl
 ## 6. 回滚
 
 - **Cloudflare Pages 后台回退**：在 Cloudflare **Workers & Pages** 打开 `immigration-simulator` 项目的 **Deployments**，找到上一个正常的生产部署并执行回退（Rollback），把生产环境直接切回上一个部署。
-- **在 GitHub Actions 重跑旧提交的 CI**：在 GitHub **Actions → CI** 找到目标旧提交在 `main` 上的 `push` 运行记录并重新运行；该次 CI 成功后，会触发 `.github/workflows/deploy.yml` 重新构建、预发冒烟并发布该提交到 Cloudflare Pages 生产环境。
-- **GitHub Pages 副本**：同理，重跑旧提交的 CI 也会触发 `.github/workflows/github-pages.yml` 重新发布该提交到 GitHub Pages 副本（目标提交须已支持 `BASE_PATH`）。
+- **在 main 上撤销有问题的改动**：用 `git revert` 开 PR 撤销出问题的提交，合并后照常走 CI、预发冒烟和两处发布。重跑旧提交的 CI 不再能回滚：两个发布工作流都只发布 `main` 的最新提交，旧提交会被跳过。
+- **GitHub Pages 副本**：没有后台回退，只能用上面的撤销 PR。
 - **核对两个地址**：回滚完成后，打开 `https://immigration-simulator.pages.dev` 与 `https://goldenmonstew.github.io/immigration-simulator/`，用页脚显示的版本号核对两个地址是否都已切回目标版本。
 
 ## 7. 不能删除的旧入口

@@ -99,7 +99,7 @@ export const ukSourceUrls: Record<string, string> = {
   'SRC-053':
     'https://www.gov.uk/guidance/immigration-rules/immigration-rules-appendix-fm-se-family-members-specified-evidence',
   'SRC-054':
-    'https://assets.publishing.service.gov.uk/media/6911ee0de9348ac8fb54f484/Appendix%2BFM%2Band%2BAdult%2BDependent%2BRelative%2BAdequate%2Bmaintenance%2Band%2Baccommodation.pdf',
+    'https://assets.publishing.service.gov.uk/media/6b004d8a8d5e3dc4db765728/Family_Migration_-_Appendix_FM__Appendix_Adoption__Appendix_Child_Relative__Sponsor_with_protection___Adult_Dependent_Relative_and_Appendix_Armed_Forces_-_Adequate_maintenance_and_accommodation__1_.pdf',
   'SRC-055': 'https://www.legislation.gov.uk/ukpga/1971/77/section/3C',
   'SRC-056':
     'https://www.gov.uk/government/publications/workers-and-temporary-workers-guidance-for-sponsors-part-2-sponsor-a-worker/workers-and-temporary-workers-guidance-for-sponsors-part-2-sponsor-a-worker-accessible--2',
@@ -635,7 +635,7 @@ export const sourceUrls: Record<string, string> = {
     'https://www.federalregister.gov/documents/full_text/html/2025/09/24/2025-18602.html',
   'SRC-309': 'https://uscode.house.gov/us/usc/t8/s1255/',
   'SRC-310':
-    'https://www.uscis.gov/sites/default/files/document/policy-alerts/05.21.2026_Discretionary_Adjudication_of_Adjustment_of_Status_Applications_PM-602-0199.pdf',
+    'https://www.uscis.gov/sites/default/files/document/memos/PM-602-0199-AdjustmentOfStatusAndDiscretion-20260521.pdf',
   'SRC-311': 'https://uscode.house.gov/us/usc/t8/s1182/',
   'SRC-312':
     'https://www.ecfr.gov/api/versioner/v1/full/2026-11-19/title-42.xml?part=34',
@@ -732,4 +732,32 @@ export const sourceUrls: Record<string, string> = {
   'SRC-571': 'https://www.ontario.ca/laws/regulation/170422',
   'SRC-590':
     'https://data.oireachtas.ie/akn/ie/debateRecord/dail/2026-10-01/writtens/mul@/dbsect_322.xml',
+  'SRC-600':
+    'https://www.legislation.gov.au/F2026L01607/asmade/2026-11-27/text/original/epub/OEBPS/document_1/document_1.html',
+  'SRC-601':
+    'https://www.legislation.gov.au/F2026L01609/asmade/2026-11-27/text/original/epub/OEBPS/document_1/document_1.html',
+  'SRC-650': 'https://fam.state.gov/FAM/09FAM/09FAM030213.html',
+  'SRC-651':
+    'https://www.govinfo.gov/content/pkg/FR-2024-12-09/pdf/2024-28718.pdf',
+  'SRC-652': 'https://fam.state.gov/FAM/09FAM/09FAM050411.html',
+  'SRC-653':
+    'https://www.govinfo.gov/content/pkg/STATUTE-75/pdf/STATUTE-75-Pg527.pdf',
+  'SRC-654':
+    'https://www.govinfo.gov/content/pkg/FR-2006-06-15/pdf/E6-8165.pdf',
+  'SRC-655':
+    'https://www.landtag.sachsen-anhalt.de/fileadmin/files/plenum/wp8/058stzg.pdf',
+  'SRC-656':
+    'https://www.parlamentsdokumentation.brandenburg.de/parladoku/w8/plpr/18.pdf',
+  'SRC-657':
+    'https://lv.sachsen-anhalt.de/fileadmin/Bibliothek/Politik_und_Verwaltung/Landesvertretung/LV/Bundesrat_Erlaeuterungen_Ergebnisse/2024/Erlaeuterungen_der_Vertretung_des_Landes_Sachsen-Anhalt_beim_Bund_zum_1041._BR.pdf',
+  'SRC-658':
+    'https://serviceportal-neuss.de/suche/-/egov-bis-detail/dokument/1562161/download?_9_WAR_vrportlet_priv_r_p_action=bisview-dienstleistung-show',
+  'SRC-659':
+    'https://travel.state.gov/content/travel/en/us-visas/study/exchange/waiver-of-the-exchange-visitor/exchange-waiver-faqs.html',
+  'SRC-660':
+    'https://cdn-contenu.quebec.ca/cdn-contenu/adm/min/immigration/publications-adm/gpi/02_GPI_ch3_sect1_PSTQ.pdf',
+  'SRC-661':
+    'https://cdn-contenu.quebec.ca/cdn-contenu/adm/min/immigration/publications-adm/acces-information/demandes-acces/2025/29342.pdf',
+  'SRC-662':
+    'https://irb-cisr.gc.ca/en/legal-policy/legal-concepts/Documents/SpoPar07_e.pdf#page=5',
 };

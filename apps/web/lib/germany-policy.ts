@@ -6,7 +6,10 @@ import {
   germanyParameterLabels as labels,
   germanyParameterText as text,
 } from '../i18n/countries/germany-module';
-import { germanyRules } from './germany-policy-rules';
+import {
+  germanyDeclarationSources,
+  germanyRules,
+} from './germany-policy-rules';
 import {
   withPolicySources,
   type PolicyParameterValue,
@@ -132,7 +135,7 @@ export const germanyPolicy = withPolicySources({
       titleEn: t('de.policy.starmodgChange', 'en'),
       summary: t('de.policy.starmodgSummary'),
       summaryEn: t('de.policy.starmodgSummary', 'en'),
-      sources: v.fiveYearsFrom.sources,
+      sources: [...v.fiveYearsFrom.sources, ...germanyDeclarationSources],
     },
     {
       date: v.turboAbolishedFrom.value,

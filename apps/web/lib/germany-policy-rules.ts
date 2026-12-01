@@ -32,6 +32,13 @@ function rule(
   };
 }
 
+export const germanyDeclarationSources = [
+  ...full.citizenshipHistoricalResponsibilityFrom.sources,
+  ...full.citizenshipSaxonyAnhaltDeclarationFrom.sources,
+  ...full.citizenshipBrandenburgDeclarationFromMonth.sources,
+  ref('SRC-658', 'Stadt Neuss, declaration form, p1'),
+];
+
 export const germanyRules: RuleMeta[] = [
   rule('DE-C01', [aufenthG('§§ 3, 5 Abs. 1 Nr. 1a, 4, 80, 81')], ['PD-340']),
   rule('DE-C01-procedure', [aufenthG('§§ 81, 82 Abs. 1, 4–5')], ['PD-340']),
@@ -448,9 +455,9 @@ export const germanyRules: RuleMeta[] = [
     'DE-C48',
     [
       stAG('§ 10 Abs. 1 Satz 1 Nr. 1, 1a, Sätze 2–3; § 11'),
-      ref('SRC-106', 'Nr. 10.1.1 Rdn. 14; Rdn. 137'),
+      ...germanyDeclarationSources,
     ],
-    ['PD-358'],
+    ['PD-358', 'PD-525'],
   ),
   rule(
     'DE-C49',

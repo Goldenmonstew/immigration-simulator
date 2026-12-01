@@ -1,9 +1,12 @@
 import {
   DE_PERMIT_KINDS,
   DE_UNLIMITED_KINDS,
+  historicalResponsibilityApplies,
+  type DeFullRequest,
   type DeFullRoute,
   type DePermitKind,
 } from '@uk-immigration/engine';
+import { germanyFull2026_11 } from '@uk-immigration/policy-data';
 import type { deFormZh } from '../i18n/countries/germany-form';
 
 type Suffix<P extends string> =
@@ -877,12 +880,12 @@ export const citizenshipSections = {
       unverified: 'currentTitle.unverified',
     }),
     actualDate('countedResidenceSince'),
-    ...flags(
-      'constitutionalAndLoyaltyDeclaration',
-      'historicalResponsibilityDeclaration',
-      'solemnDeclaration',
-      'certificateHandedOver',
-    ),
+    bool('constitutionalAndLoyaltyDeclaration'),
+    {
+      ...bool('historicalResponsibilityDeclaration'),
+      hint: 'historicalResponsibilityDeclaration',
+    },
+    ...flags('solemnDeclaration', 'certificateHandedOver'),
   ],
   natLivelihood: [
     ...flags('sustainableHouseholdSupport', 'withoutSgbIIorXII'),
@@ -1064,6 +1067,35 @@ export const citizenshipSections = {
 
 const ended = (r: Record<string, unknown>) =>
   r.status === 'died' || r.status === 'legally-ended';
+
+export function citizenshipSectionsFor(
+  routes: readonly DeFullRoute[],
+  request: Pick<DeFullRequest, 'simulationDate' | 'birthDate' | 'citizenship'>,
+) {
+  const federalFrom =
+    germanyFull2026_11.values.citizenshipHistoricalResponsibilityFrom.value;
+  const assessesDeclaration = routes.some((route) =>
+    historicalResponsibilityApplies(route, request),
+  );
+  if (assessesDeclaration && request.simulationDate >= federalFrom)
+    return citizenshipSections;
+  return {
+    ...citizenshipSections,
+    natIdentity: citizenshipSections.natIdentity.flatMap((field) =>
+      field.name !== 'historicalResponsibilityDeclaration'
+        ? [field]
+        : assessesDeclaration
+          ? [
+              {
+                ...field,
+                label: 'historicalResponsibilityDeclarationLegacy' as const,
+                hint: undefined,
+              },
+            ]
+          : [],
+    ),
+  };
+}
 
 export const citizenshipRouteFields = {
   R08: [

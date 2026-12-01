@@ -260,7 +260,7 @@ export const unitedStatesFullSources = {
     source(
       'SRC-293',
       'PM-602-0188 pp3–5',
-      'https://www.uscis.gov/sites/default/files/document/policy-alerts/08.15.2025-Restoring_a_Rigorous_Holistic_and_Comprehensive_Good_Moral_Character_Evaluation_Standard-PM-602-0188.pdf',
+      'https://www.uscis.gov/sites/default/files/document/policy-alerts/08.15.2025-Restoring_a_Good_Moral_Character_Evaluation_Standard_for_Aliens_Applying_for_Naturalization-Policy_Memorandum_FINAL.pdf',
     ),
   ],
   gmcPermanent: [
@@ -273,7 +273,7 @@ export const unitedStatesFullSources = {
     source(
       'SRC-293',
       'PM-602-0201 pp2–5',
-      'https://www.uscis.gov/sites/default/files/document/policy-alerts/11.04.2026-GMC_PublicBenefits_PM-602-0201.pdf',
+      'https://www.uscis.gov/sites/default/files/document/policy-alerts/PM-602-201-GMCPublicBenefits-20261104.pdf',
     ),
   ],
   attachment: [
@@ -573,6 +573,54 @@ export const unitedStatesFullSources = {
       'https://www.govinfo.gov/content/pkg/FR-2025-12-19/pdf/2025-23570.pdf',
     ),
     usc('SRC-311', '1182', '(f)'),
+  ],
+  // INA 212(e): former J-1 and J-2 exchange visitors subject to the two-year
+  // home residence requirement cannot get an immigrant visa or adjust status
+  // under INA 245 until it is met or waived. INA 209 adjustment is exempt.
+  homeResidence: [
+    usc('SRC-311', '1182', '(e)'),
+    source(
+      'SRC-311',
+      '8 CFR 212.7(c)(1)–(4), (9)(iv)',
+      'https://www.ecfr.gov/current/title-8/section-212.7#p-212.7(c)(9)(iv)',
+    ),
+    source(
+      'SRC-309',
+      '8 CFR 245.1(c)(2)',
+      'https://www.ecfr.gov/current/title-8/section-245.1#p-245.1(c)(2)',
+    ),
+    source(
+      'SRC-309',
+      '8 CFR 103.2(b)(1)',
+      'https://www.ecfr.gov/current/title-8/section-103.2#p-103.2(b)(1)',
+    ),
+    source(
+      'SRC-650',
+      '22 CFR 40.202',
+      'https://www.ecfr.gov/api/versioner/v1/full/2026-11-19/title-22.xml?section=40.202',
+    ),
+    source(
+      'SRC-650',
+      '22 CFR 41.63(a)',
+      'https://www.ecfr.gov/api/versioner/v1/full/2026-11-19/title-22.xml?section=41.63',
+    ),
+    source(
+      'SRC-650',
+      '9 FAM 302.13-2(A), (B)(1)(c)–(d), (B)(2), (D)',
+      'https://fam.state.gov/FAM/09FAM/09FAM030213.html',
+    ),
+    source('SRC-314', '8 CFR 209.2(b); USCIS-PM 7.L.2'),
+    source('SRC-651', '89 FR 97693–97694 (pp1–2)'),
+    source('SRC-652', '9 FAM 504.11-2(A), 504.11-4(B)–(C); 22 CFR 42.81(e)'),
+    source('SRC-654', '71 FR 34519, 34521 (pp1, 3), amendatory instruction 18'),
+    source(
+      'SRC-659',
+      'Waiver FAQ, Exchange Visitors not returning to their home countries',
+    ),
+  ],
+  historicalHomeResidence: [
+    source('SRC-653', 'Pub. L. 87-256 § 109(b)–(c), 75 Stat. 534–535 (pp8–9)'),
+    source('SRC-654', '71 FR 34519, 34521 (pp1, 3), amendatory instruction 18'),
   ],
   adjustmentBars: [
     usc('SRC-309', '1255', '(c) (especially (c)(7)), (d), (k), (n)'),
@@ -1075,6 +1123,15 @@ export const unitedStatesFull2026_11 = {
         travelDocuments: ['Palestinian Authority'],
       },
       s.entrySuspension,
+    ),
+    homeResidence: parameter(
+      {
+        years: 2,
+        effective: '1961-09-21',
+        currentTextFrom: '2006-06-15',
+        skillsListFrom: '2024-12-09',
+      },
+      [...s.homeResidence, ...s.historicalHomeResidence],
     ),
     eb5Fees: parameter(
       {
