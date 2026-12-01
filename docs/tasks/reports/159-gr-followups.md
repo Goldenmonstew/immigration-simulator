@@ -256,3 +256,32 @@ SRC-550 p25 附件第 8–9 行分别规定第 64(4) 条过渡的原高价区和
 ### 4. 发现与建议
 
 - 旧草稿的换购标记无法证明原交易未在原交割截止前完成。已完成原交易后另购，若旧档误标换购且其余条件齐备，仍可能被判符合过渡换购。应查原交易记录。依据 SRC-087 第 64(4) 条 p50 及 SRC-669 第 I 节 p1。
+
+## 审核修正（review159-6）
+
+### 1. 做了什么
+
+建议的 commit 为 `Fix: 恢复希腊投资者旧答项并保留续期预测材料（review159-6）`，对应 `PROGRESS.md` 第 2222 行。
+
+- 引擎文件为 `packages/engine/src/{greece-full,greece-property-family,greece-rules,index}.ts`。网页文件为 `apps/web/app/greece/simulate/page.tsx` 和 `apps/web/lib/{greece-draft,greece-fields}.ts`。
+- 回归文件为 `apps/web/test/{greece.test.tsx,greece-task159-compat.test.ts,fixtures/greece-review159-6-main.json}`。记录文件为 `PROGRESS.md` 和 `docs/tasks/reports/159-gr-followups.md`。
+- 恢复 Ε9、登记、用途声明、家属答项等现有字段的主分支题面、引擎输入和分享行为，境外授权题回到共同材料步骤。审核复现的模拟日为 2025-11-01，卡片于 2026-03-20 到期。材料齐备时，旧草稿、旧链接和新分享均返回 `FUTURE`，最早递件日为 2026-01-20，`GV-08 = MET`。产权 Ε9、登记及用途声明依 SRC-375 PDF p7 第 2 条第 3(δ)、(ε)、(ζ) 项，生效依 PDF p8 第 4 条。[SRC-375](https://api.et.gr/apiFEK/2/2025/6014/pdf#page=7)
+- 对本任务新增的国籍、保护、原房产处数和扩展到过渡投资的锁定材料题，问卷、评估和分享使用实际规则检查读取的字段，覆盖模拟日及引擎访问过的全部候选日。过渡换购的锁定材料和原房产处数可以在候选续期日才适用。锁定材料缺答时，过渡短租与原批条件检查仍为 `UNKNOWN` 并保有 PD-308。确认锁定材料后，其他条件齐备的样例恢复主分支的预测日期。依据 SRC-087 第 64(4) 条及 SRC-550 p12 说明 7(β)。[SRC-087](https://api.et.gr/apiFEK/1/2024/49/pdf#page=50)
+- 主分支尚未收集的新首签信息继续按既有来源处理。国籍资格缺答的 GV-11 为 `UNKNOWN`，含旧法覆盖期的首签。保护资格缺答的 GV-12 为 `UNKNOWN`。依据 SRC-670 首段、SRC-665 pp1–2 和 SRC-086 第 3(3)(ε)、(ζ) 条（公报 pp4108–4109）、SRC-667 pp1–2。补齐合格答项后，两组首签用例恢复原路径状态。
+
+### 2. 怎么验证的
+
+- 在 `<scratchpad>` 解包 `origin/main` 的 `678f0dead5458`，由该版本生成 18 份合成旧草稿及旧分享片段，并记录题面字段。覆盖五种申请人类别及留空、未选投资者路径、首签、续期、材料新规前已可续期和跨新规生效日的续期预测。
+- 在当前分支逐项对照两种语言的路径状态、最早递件日、每项检查状态及检查和路径的待定详情。覆盖本地存档、`#s=`、`#draft=` 和重新分享，并核对旧字段、评估请求及新分享内容。原分支对审核样例复现 `GV-08 = UNKNOWN`、路径 `UNKNOWN` 与最早递件日缺失。修复后两份网页专项测试通过 361 项。
+- 用 `pdftotext` 核对 SRC-375 第 2 条第 3 款和第 4 条，以及 SRC-087 第 64(4) 条与 SRC-669 第 I 节。SRC-375、SRC-087、SRC-550、SRC-669 快照的 SHA-256 与来源表一致。
+- `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 退出码 0。Vitest 通过 10,325 项，跳过 1 项，脚本测试通过 28 项。
+- `pnpm --filter @uk-immigration/engine --filter web --workspace-concurrency=1 build` 退出码 0。确认希腊问卷、结果、对比和政策页均已重新生成非空静态 HTML。
+- `git diff --check`、`node scripts/check-sensitive.mjs --all` 及新增夹具与 18 条解码分享的敏感信息扫描均通过。
+
+### 3. 没做或没验证的
+
+- 浏览器视觉验收、e2e 和 Git 提交由统筹执行。
+
+### 4. 发现与建议
+
+- 旧草稿的换购标记无法证明原交易未按期交割。已完成原交易后另购，若误标为换购且其余材料齐备，仍可能被判符合过渡换购。应核对原交易记录。依据 SRC-087 第 64(4) 条（PDF p50）及 SRC-669 第 I 节（p1）。

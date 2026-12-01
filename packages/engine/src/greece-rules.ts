@@ -4,6 +4,7 @@ import type { CountryCheck } from './country-result';
 import { addDays, addMonths, daysBetween, fullYears } from './dates';
 import type { GrTrip } from './greece';
 import type { GrFullRequest } from './greece-full';
+import type { InvestorQuestion } from './greece-property-family';
 import { monthSpan } from './pilot';
 import { textFor } from './rule';
 import type { IsoDate, Locale } from './types';
@@ -221,7 +222,10 @@ export function insuranceMet(
   );
 }
 
-export function grContext(locale?: Locale, reviewDate?: IsoDate) {
+export function grContext(
+  locale?: Locale,
+  investorQuestions?: Set<InvestorQuestion>,
+) {
   const L = textFor({ locale });
   const calendarChanges = new Set<IsoDate>();
   // A rule keyed to the filing year changes at New Year unless the relevant date is already fixed.
@@ -281,7 +285,7 @@ export function grContext(locale?: Locale, reviewDate?: IsoDate) {
   return {
     check,
     L,
-    reviewDate,
+    investorQuestions,
     whenDue,
     filingDates,
     filingYear,

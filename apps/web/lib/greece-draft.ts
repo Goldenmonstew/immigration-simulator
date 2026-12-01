@@ -1,5 +1,5 @@
 import {
-  greeceInvestorFieldApplies,
+  greeceInvestorQuestionFields,
   type GrFullPathwayId,
   type GrFullRequest,
 } from '@uk-immigration/engine';
@@ -11,7 +11,6 @@ import {
   euFamilySections,
   familyTcnSections,
   goldenVisaSections,
-  goldenVisaTopFields,
   greekFamilySections,
   historyFields,
   nationalitySections,
@@ -142,7 +141,6 @@ const draftFields: GreeceField[] = [
   ...Object.values(commonSections(true, true)).flatMap(
     (fields) => fields ?? [],
   ),
-  ...goldenVisaTopFields,
   ...Object.values(settlementFields),
   routeField,
 ];
@@ -154,22 +152,35 @@ const groupSections = {
   familyTcn: familyTcnSections,
 };
 
-export function goldenVisaDraftSections(draft: GreeceDraft) {
-  return goldenVisaSections(
-    draft,
-    draft.goldenVisa?.investorNationality === 'russian-belarusian',
+function investorSections(draft: GreeceDraft) {
+  const legacyNationality =
+    draft.goldenVisa?.investorNationality === 'russian-belarusian';
+  const unscoped = goldenVisaSections(undefined, legacyNationality);
+  // A saved draft with malformed answers must reopen for correction.
+  const errors: Errors = {};
+  checkFields(
+    Object.values(unscoped).flat(),
+    draft.goldenVisa,
+    'gr-goldenVisa',
+    false,
+    errors,
   );
+  return Object.keys(errors).length
+    ? unscoped
+    : goldenVisaSections(
+        greeceInvestorQuestionFields(toGreeceRequest(draft)),
+        legacyNationality,
+      );
+}
+
+export function goldenVisaDraftSections(draft: GreeceDraft) {
+  return investorSections(activeRouteAnswers(draft));
 }
 
 // Drop answers for routes that are no longer selected, and answers to hidden
 // questions, before running or sharing.
-export function activeGreeceAnswers(draft: GreeceDraft): GreeceDraft {
+function activeRouteAnswers(draft: GreeceDraft): GreeceDraft {
   const next = visibleAnswers(draftFields, draft);
-  if (next.goldenVisa)
-    next.goldenVisa = visibleAnswers(
-      Object.values(goldenVisaDraftSections(draft)).flat(),
-      next.goldenVisa,
-    );
   for (const [key, sections] of Object.entries(groupSections) as [
     keyof typeof groupSections,
     Partial<Record<string, GreeceField[]>>,
@@ -189,9 +200,22 @@ export function activeGreeceAnswers(draft: GreeceDraft): GreeceDraft {
   return next;
 }
 
+export function activeGreeceAnswers(draft: GreeceDraft): GreeceDraft {
+  const next = activeRouteAnswers(draft);
+  if (next.goldenVisa)
+    next.goldenVisa = visibleAnswers(
+      Object.values(investorSections(next)).flat(),
+      next.goldenVisa,
+    );
+  return next;
+}
+
 export function greeceRequest(draft: GreeceDraft): GrFullRequest {
-  const { tripsComplete, nationality, blueCardMobility, ...answers } =
-    activeGreeceAnswers(draft);
+  return toGreeceRequest(activeGreeceAnswers(draft));
+}
+
+function toGreeceRequest(draft: GreeceDraft): GrFullRequest {
+  const { tripsComplete, nationality, blueCardMobility, ...answers } = draft;
   let request: GrFullRequest & Partial<CountryDraft> = { ...answers };
   delete request.version;
   delete request.step;
@@ -505,17 +529,10 @@ function checkStep(draft: GreeceDraft, step: number, submitting: boolean) {
       });
       break;
     case 5: {
-      fields(goldenVisaTopFields, draft);
-      sections(
-        goldenVisaDraftSections(draft),
-        draft.goldenVisa,
-        'gr-goldenVisa',
-      );
+      const investor = goldenVisaDraftSections(draft);
+      sections(investor, draft.goldenVisa, 'gr-goldenVisa');
       const filed = draft.goldenVisa?.overseasFilingDate;
-      const a = draft.goldenVisa;
       if (
-        a &&
-        greeceInvestorFieldApplies(draft, a, 'overseasFilingDate') &&
         filed &&
         validDate(filed) &&
         validDate(draft.simulationDate) &&
@@ -524,17 +541,13 @@ function checkStep(draft: GreeceDraft, step: number, submitting: boolean) {
         errors['gr-goldenVisa-overseasFilingDate'] ??=
           'gr.error.filingAfterSimulation';
       const count = draft.goldenVisa?.propertyCount;
-      if (
-        a &&
-        greeceInvestorFieldApplies(draft, a, 'propertyCount') &&
-        typeof count === 'number' &&
-        count < 1
-      )
+      if (typeof count === 'number' && count < 1)
         errors['gr-goldenVisa-propertyCount'] ??= 'gr.error.propertyCount';
       if (
-        a &&
-        greeceInvestorFieldApplies(draft, a, 'originalPropertyCount') &&
-        a.originalPropertyCount === 0
+        draft.goldenVisa?.originalPropertyCount === 0 &&
+        investor.gvApplication
+          ?.find(({ name }) => name === 'originalPropertyCount')
+          ?.when?.({ ...draft.goldenVisa })
       )
         errors['gr-goldenVisa-originalPropertyCount'] ??=
           'gr.error.propertyCount';
@@ -619,7 +632,12 @@ export function decodeGreeceDraft(
     draft.pathways.some((id) => !GR_PATHWAYS.includes(id)) ||
     hasInvalidEnum(draftFields, draft) ||
     hasInvalidEnum(
-      Object.values(goldenVisaDraftSections(draft)).flat(),
+      Object.values(
+        goldenVisaSections(
+          undefined,
+          draft.goldenVisa?.investorNationality === 'russian-belarusian',
+        ),
+      ).flat(),
       draft.goldenVisa,
     ) ||
     Object.entries(groupSections).some(([key, sections]) =>

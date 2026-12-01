@@ -41,14 +41,11 @@ export {
   AU_TEMPORARY_SUBCLASSES,
   evaluateAustralia,
 } from './australia';
-export { evaluateGreeceFull } from './greece-full';
 export {
-  greeceInvestorInitialChecks,
-  greeceInvestorFieldApplies,
-  greeceInvestorFamilyFieldApplies,
-  greeceInvestorMandateApplies,
-  greeceInvestorPathApplies,
-} from './greece-property-family';
+  evaluateGreeceFull,
+  greeceInvestorQuestionFields,
+} from './greece-full';
+export type { InvestorQuestion } from './greece-property-family';
 export type { GrFullRequest, GrFullPathwayId } from './greece-full';
 export type { GrEntry, GrInsurance } from './greece-rules';
 export {

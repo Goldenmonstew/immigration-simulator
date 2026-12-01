@@ -889,18 +889,16 @@ function jointResidenceWindow(
 }
 
 function meetsStandardPrice(
-  read: ReadInvestorField,
+  a: GoldenVisaAnswers,
   price: number | undefined,
 ): Answer {
   if (price === undefined) return;
   if (price >= investment.highEur) return true;
   if (price < investment.otherEur) return false;
-  const zone = read('zone');
-  if (zone === 'named-high-cost') return false;
-  if (zone === 'other-mainland') return true;
-  const population = read('censusPopulation');
-  if (population !== undefined)
-    return population <= investment.islandPopulation;
+  if (a.zone === 'named-high-cost') return false;
+  if (a.zone === 'other-mainland') return true;
+  if (a.zone === 'other-island' && a.censusPopulation !== undefined)
+    return a.censusPopulation <= investment.islandPopulation;
 }
 
 function conversionTier(a: GoldenVisaAnswers, filed: IsoDate): Answer {
@@ -927,20 +925,18 @@ function conversionTier(a: GoldenVisaAnswers, filed: IsoDate): Answer {
 // (final contract and full payment), for an investment completed before the filing.
 function earlierTerms(
   a: GoldenVisaAnswers,
-  read: ReadInvestorField,
   filed: IsoDate,
   sim: IsoDate,
   count = a.propertyCount,
 ): Answer {
   const t = p.gvEarlierCompleted.value;
   const v = p.gvTransitionalValues.value;
-  const done = read('closingDate');
+  const done = a.closingDate;
   const value = a.qualifyingValueEur;
   const afterRow1 =
     done === undefined ? undefined : done > p.gvEarlierAllAreasBy.value;
-  const legacyZone = read('legacyZone');
   const zone = (z: 'legacy-high' | 'legacy-other') =>
-    legacyZone === undefined ? undefined : legacyZone === z;
+    a.legacyZone === undefined ? undefined : a.legacyZone === z;
   // Rows 1, 2 and 4 admit several properties; Clarification 1 requires one (PD-445).
   const several =
     count === undefined
@@ -964,9 +960,9 @@ function earlierTerms(
       afterRow1,
       zone('legacy-high'),
       beforeOrOn(done, p.gvEarlierHighDepositCompleteBy.value),
-      minimum(read('depositPercent'), t.highDepositPercent),
-      beforeOrOn(read('depositDate'), p.gvEarlierHighDepositBy.value),
-      read('preliminaryContractByCutoff'),
+      minimum(a.depositPercent, t.highDepositPercent),
+      beforeOrOn(a.depositDate, p.gvEarlierHighDepositBy.value),
+      a.preliminaryContractByCutoff,
       minimum(value, t.highDepositEur),
       several,
     ),
@@ -997,7 +993,6 @@ function earlierTerms(
 
 function legacyTerms(
   a: GoldenVisaAnswers,
-  read: ReadInvestorField,
   sim: IsoDate,
   renewal: boolean,
   filed: IsoDate,
@@ -1007,70 +1002,57 @@ function legacyTerms(
     a.regime === 'legacy-card' ||
     (a.regime === 'earlier-completed' && renewal)
   )
-    return all(renewal, read('originalConditionsStillMet'));
-  if (a.regime === 'earlier-completed')
-    return earlierTerms(a, read, filed, sim);
+    return all(renewal, a.originalConditionsStillMet);
+  if (a.regime === 'earlier-completed') return earlierTerms(a, filed, sim);
 }
 
 // Preserve the legacy GV-04 outcome when the sublease terms are unknown.
-function legacyTransitionUseTerms(
-  read: ReadInvestorField,
-  sim: IsoDate,
-): Answer {
-  const legacyZone = read('legacyZone');
-  const closing = read('closingDate');
-  const deposit = read('depositDate');
+function legacyTransitionUseTerms(a: GoldenVisaAnswers, sim: IsoDate): Answer {
+  const legacyZone = a.legacyZone;
+  const closing = a.closingDate;
+  const deposit = a.depositDate;
   const threshold =
     legacyZone === 'legacy-high'
       ? p.gvTransitionalValues.value.legacyHigh
       : p.gvTransitionalValues.value.legacyOther;
   return all(
-    read('originalConditionsStillMet'),
+    a.originalConditionsStillMet,
     legacyZone === undefined
       ? undefined
-      : minimum(read('qualifyingValueEur'), threshold),
-    minimum(read('depositPercent'), p.gvLegacyDepositPercent.value),
+      : minimum(a.qualifyingValueEur, threshold),
+    minimum(a.depositPercent, p.gvLegacyDepositPercent.value),
     beforeOrOn(deposit, p.gvLegacyDepositBy.value),
     beforeOrOn(closing, sim),
     deposit && closing ? deposit <= closing : undefined,
     any(
       beforeOrOn(closing, p.gvLegacyCompleteBy.value),
       all(
-        read('replacementProperty'),
+        a.replacementProperty,
         beforeOrOn(closing, p.gvLegacyReplacementBy.value),
       ),
     ),
   );
 }
 
-function transitionPaidAndClosed(
-  replacement: unknown,
-  closing: unknown,
-): Answer {
-  return all(
-    replacement === false,
-    beforeOrOn(
-      typeof closing === 'string' ? closing : undefined,
-      p.gvLegacyDepositBy.value,
-    ),
-  );
-}
-
 function transitionTerms(
-  read: ReadInvestorField,
+  a: GoldenVisaAnswers,
+  c: GrContext,
   sim: IsoDate,
   renewal: boolean,
   filed: IsoDate,
 ) {
-  const legacyZone = read('legacyZone');
+  const legacyZone = a.legacyZone;
   const highZone = legacyZone === 'legacy-high';
   const limit = p.gvTransitionHighPropertyLimit.value;
   const depositCutoff = p.gvLegacyDepositBy.value;
-  const closing = read('closingDate');
-  const replacementProperty = read('replacementProperty');
-  const originalPropertyCount = read('originalPropertyCount');
-  const propertyCount = read('propertyCount');
-  const value = read('qualifyingValueEur');
+  const closing = a.closingDate;
+  const replacementProperty = a.replacementProperty;
+  const originalPropertyCount =
+    highZone && replacementProperty === true
+      ? investorQuestion(c, a, 'originalPropertyCount')
+      : undefined;
+  const propertyCount = a.propertyCount;
+  const value = a.qualifyingValueEur;
   const ordinaryCutoff = beforeOrOn(closing, p.gvLegacyCompleteBy.value);
   const replacementCutoff = all(
     replacementProperty,
@@ -1091,23 +1073,26 @@ function transitionTerms(
         ? undefined
         : originalPropertyCount === limit),
   );
-  const directLockIn = transitionPaidAndClosed(replacementProperty, closing);
+  const directLockIn = all(
+    replacementProperty === false,
+    beforeOrOn(closing, depositCutoff),
+  );
   let lockIn = directLockIn;
   if (directLockIn !== true) {
-    const deposit = read('depositDate');
+    const deposit = a.depositDate;
     lockIn = any(
       all(
-        minimum(read('depositPercent'), p.gvLegacyDepositPercent.value),
+        minimum(a.depositPercent, p.gvLegacyDepositPercent.value),
         beforeOrOn(deposit, depositCutoff),
         deposit && closing ? deposit <= closing : undefined,
-        read('preliminaryContractByCutoff'),
+        investorQuestion(c, a, 'preliminaryContractByCutoff'),
       ),
       directLockIn,
     );
   }
   // Clarification 7(β) uses the same article 64(4) acquisition conditions.
   const acquisition = all(
-    read('originalConditionsStillMet'),
+    a.originalConditionsStillMet,
     legacyZone === undefined ? undefined : minimum(value, threshold),
     beforeOrOn(closing, sim),
     propertyCount === undefined
@@ -1127,48 +1112,24 @@ function transitionTerms(
   };
 }
 
-export function greeceInvestorFamilyFieldApplies(
-  on: IsoDate,
-  m: Partial<Record<keyof InvestorFamilyMember, unknown>>,
-  field: keyof InvestorFamilyMember,
-): boolean {
-  if (
-    field === 'kind' ||
-    field === 'birthDate' ||
-    field === 'filingDocumentsReady'
-  )
-    return true;
-  return (
-    m.kind === 'child' &&
-    !(typeof m.birthDate === 'string' && m.birthDate > on) &&
-    (field !== 'incapacityDocumentedAndLivingAsDependant' ||
-      on >= p.workReformEffective.value)
-  );
-}
-
 function investorMember(m: InvestorFamilyMember, on: IsoDate): Answer {
-  const { kind, birthDate } = m;
-  if (birthDate && birthDate > on) return false;
-  if (kind !== 'child') return kind !== 'other';
+  if (m.birthDate && m.birthDate > on) return false;
+  if (m.kind !== 'child') return m.kind !== 'other';
   const age = ageOn(m.birthDate, on);
   const limit = p.gvFamily.value.childAge;
-  const { unmarriedWithRequiredCustody, convertingPreviousFamilyCard } = m;
   const incapacity =
-    greeceInvestorFamilyFieldApplies(
-      on,
-      m,
-      'incapacityDocumentedAndLivingAsDependant',
-    ) && m.incapacityDocumentedAndLivingAsDependant;
+    on >= p.workReformEffective.value &&
+    m.incapacityDocumentedAndLivingAsDependant;
   // The ordinary and incapacity grounds together can cover every age.
-  if (unmarriedWithRequiredCustody && incapacity) return true;
+  if (m.unmarriedWithRequiredCustody && incapacity) return true;
   return any(
     all(
       age === undefined ? undefined : age < limit,
-      unmarriedWithRequiredCustody,
+      m.unmarriedWithRequiredCustody,
     ),
     all(minimum(age, p.gvFamily.value.adultAge), incapacity),
     all(
-      convertingPreviousFamilyCard,
+      m.convertingPreviousFamilyCard,
       age === undefined
         ? undefined
         : age >= limit && age < limit + p.gvFamily.value.independentYears,
@@ -1176,17 +1137,11 @@ function investorMember(m: InvestorFamilyMember, on: IsoDate): Answer {
   );
 }
 
-function investorFees(
-  read: ReadInvestorField,
-  on: IsoDate,
-): number | undefined {
+function investorFees(a: GoldenVisaAnswers, on: IsoDate): number | undefined {
   const fee = p.gvFees.value;
-  const family = read('family');
-  if (!family) return;
-  const nationalVisas = read('nationalVisas');
-  if (nationalVisas === undefined) return;
-  let total = fee.main + fee.card + nationalVisas * fee.visaD;
-  for (const m of family) {
+  if (!a.family || a.nationalVisas === undefined) return;
+  let total = fee.main + fee.card + a.nationalVisas * fee.visaD;
+  for (const m of a.family) {
     const age = ageOn(m.birthDate, on);
     if (age === undefined) return;
     const independent =
@@ -1222,192 +1177,20 @@ type InvestorContext = Pick<
   GrFullRequest,
   'simulationDate' | 'citizenship' | 'pathways'
 >;
-type InvestorField = keyof GoldenVisaAnswers;
-type InvestorFieldAnswers = Partial<Record<InvestorField, unknown>>;
-type ReadInvestorField = <K extends InvestorField>(
+export type InvestorQuestion =
+  | 'investorNationality'
+  | 'protectionStatus'
+  | 'originalPropertyCount'
+  | 'preliminaryContractByCutoff';
+
+function investorQuestion<K extends InvestorQuestion>(
+  c: GrContext,
+  answers: GoldenVisaAnswers | undefined,
   field: K,
-) => GoldenVisaAnswers[K];
-
-export function greeceInvestorFieldApplies(
-  context: InvestorContext,
-  a: InvestorFieldAnswers,
-  field: InvestorField,
-): boolean {
-  if (!greeceInvestorPathApplies(context)) return false;
-  if (field === 'stage') return true;
-  const initial = a.stage === 'initial';
-  const renewal = a.stage === 'renewal';
-  if (!initial && !renewal) return false;
-  const sim = context.simulationDate;
-  if (field === 'overseasFilingDate') return initial;
-  if (field === 'investorNationality')
-    return greeceInvestorInitialChecks(context, a).nationality;
-  if (field === 'protectionStatus')
-    return greeceInvestorInitialChecks(context, a).protection;
-  if (sim < p.migrationCodeFrom.value) return false;
-
-  switch (field) {
-    case 'overseasEvidenceCompletedOn':
-      return initial && Boolean(a.overseasFilingDate);
-    case 'originalConditionsStillMet':
-      return (
-        sim < p.gvReformEffective.value ||
-        a.regime === 'transition' ||
-        a.regime === 'legacy-card' ||
-        (a.regime === 'earlier-completed' &&
-          (renewal ||
-            (typeof a.overseasFilingDate === 'string' &&
-              a.overseasFilingDate < p.gvReformEffective.value)))
-      );
-    case 'legacyZone':
-    case 'depositPercent':
-    case 'depositDate':
-    case 'preliminaryContractByCutoff':
-    case 'replacementProperty':
-    case 'originalPropertyCount': {
-      const transition =
-        a.regime === 'transition' && sim >= p.gvReformEffective.value;
-      if (field === 'replacementProperty') return transition;
-      if (field === 'originalPropertyCount')
-        return (
-          transition &&
-          a.legacyZone === 'legacy-high' &&
-          a.replacementProperty === true
-        );
-      if (transition) {
-        const directLockIn =
-          transitionPaidAndClosed(a.replacementProperty, a.closingDate) ===
-          true;
-        return (
-          field === 'legacyZone' ||
-          !directLockIn ||
-          (field !== 'preliminaryContractByCutoff' &&
-            a.use === 'sublet-terms-unknown')
-        );
-      }
-      return (
-        initial &&
-        a.regime === 'earlier-completed' &&
-        (typeof a.overseasFilingDate === 'string' && a.overseasFilingDate
-          ? a.overseasFilingDate
-          : sim) >= p.gvReformEffective.value
-      );
-    }
-    case 'closingDate':
-      return (
-        (a.regime === 'transition' && sim >= p.gvReformEffective.value) ||
-        (initial && a.regime === 'earlier-completed')
-      );
-    case 'renewalRightLost':
-    case 'notaryUnavailableSubstituteReady':
-      return initial && a.regime === 'earlier-completed';
-    case 'originalGrantTier':
-    case 'listedRestorationComplete':
-    case 'retainsInvestment':
-      return renewal;
-    case 'registrationProofSubmittedAtGrant':
-      return renewal && sim >= p.gvConversionDecisionEffective.value;
-    case 'renewalUseDeclarationsReady':
-      return (
-        renewal &&
-        sim >= p.gvConversionDecisionEffective.value &&
-        (a.regime === undefined || a.regime === 'current') &&
-        !investorLease(a)
-      );
-    case 'e9DeclarationCopy':
-      return renewal
-        ? sim >= p.gvConversionDecisionEffective.value
-        : greeceInvestorInitialChecks(context, a).filingDate >=
-            p.gvReformEffective.value;
-    case 'assessedValueEur':
-      return investorTransfer(a);
-    case 'qualifyingValueEur':
-      return (
-        !investorTransfer(a) ||
-        greeceInvestorFieldApplies(context, a, 'legacyZone')
-      );
-    case 'propertyCount':
-      return (
-        (!investorTransfer(a) && !investorLease(a)) ||
-        greeceInvestorFieldApplies(context, a, 'legacyZone')
-      );
-    case 'zone':
-    case 'censusPopulation': {
-      const price = investorTransfer(a)
-        ? a.assessedValueEur
-        : a.qualifyingValueEur;
-      return (
-        typeof price === 'number' &&
-        price >= investment.otherEur &&
-        price < investment.highEur &&
-        (field === 'zone' || a.zone === 'other-island')
-      );
-    }
-    case 'touristLeaseKind':
-      return (
-        a.title === 'qualifying-company-timeshare' ||
-        (initial &&
-          investorLease(a) &&
-          greeceInvestorInitialChecks(context, a).filingDate <
-            p.gvConversionDecisionEffective.value)
-      );
-    case 'eotLeaseAcknowledgment':
-      return initial && investorLease(a);
-    case 'builtOrBuildingPermit':
-      return !investorConversion(a) && a.kind !== 'construction';
-    case 'mainAreaSqm':
-      return (
-        !investorTransfer(a) &&
-        !investorLease(a) &&
-        (investorConversion(a) ||
-          a.kind === 'construction' ||
-          a.builtOrBuildingPermit === true)
-      );
-    case 'conversionComplete':
-    case 'conversionCompletedOn':
-      return investorConversion(a);
-    case 'conversionActDate':
-      return (
-        investorConversion(a) &&
-        (renewal ? sim : greeceInvestorInitialChecks(context, a).filingDate) >=
-          p.gvConversionDecisionEffective.value
-      );
-    case 'factoryIdleYears':
-      return a.kind === 'factory-conversion' && investorConversion(a);
-    case 'fullyPaidAndConditionsReleased':
-    case 'payment':
-      return (
-        initial &&
-        !investorTransfer(a) &&
-        a.title !== undefined &&
-        (investorLease(a) || a.acquisition !== undefined)
-      );
-    case 'payer':
-      return initial && !investorTransfer(a);
-    case 'nationalVisas':
-      return Array.isArray(a.family);
-    case 'notarialEvidence':
-      return initial;
-    case 'companyOwnershipDocumentsReady':
-      return (
-        initial &&
-        (a.title === 'qualifying-company-timeshare' ||
-          a.title === 'wholly-owned-eu-company')
-      );
-    default:
-      return true;
-  }
+) {
+  c.investorQuestions?.add(field);
+  return answers?.[field];
 }
-
-const investorTransfer = (a: InvestorFieldAnswers) =>
-  a.acquisition === 'inheritance' || a.acquisition === 'parental-gift';
-const investorLease = (a: InvestorFieldAnswers) =>
-  a.title === 'qualifying-tourist-lease' ||
-  a.title === 'qualifying-company-timeshare';
-const investorConversion = (a: InvestorFieldAnswers) =>
-  !investorLease(a) &&
-  !investorTransfer(a) &&
-  (a.kind === 'conversion' || a.kind === 'factory-conversion');
 
 export function greeceInvestorMandateApplies(
   req: InvestorContext & Pick<GrFullRequest, 'entry' | 'goldenVisa'>,
@@ -1420,19 +1203,14 @@ export function greeceInvestorMandateApplies(
   );
 }
 
-export function greeceInvestorInitialChecks(
-  context: InvestorContext,
-  answers?: { stage?: unknown; overseasFilingDate?: unknown },
+function greeceInvestorInitialChecks(
+  req: InvestorContext & Pick<GrFullRequest, 'goldenVisa'>,
 ) {
-  const { simulationDate } = context;
+  const { simulationDate, goldenVisa } = req;
   const initial =
-    answers?.stage === 'initial' && greeceInvestorPathApplies(context);
+    goldenVisa?.stage === 'initial' && greeceInvestorPathApplies(req);
   const filingDate =
-    initial &&
-    typeof answers.overseasFilingDate === 'string' &&
-    answers.overseasFilingDate
-      ? answers.overseasFilingDate
-      : simulationDate;
+    (initial && goldenVisa?.overseasFilingDate) || simulationDate;
   return {
     filingDate,
     nationality: initial && filingDate >= p.gvRussianSuspensionFrom.value,
@@ -1444,14 +1222,15 @@ export function greeceInvestorInitialChecks(
 }
 
 export function investorSuspensionCheck(req: GrFullRequest, c: GrContext) {
-  const { nationality: applies, filingDate } = greeceInvestorInitialChecks(
-    req,
-    req.goldenVisa,
-  );
+  const { nationality: applies, filingDate } = greeceInvestorInitialChecks(req);
   if (!applies) return;
   const russiaFrom = p.gvRussianSuspensionFrom.value;
   const belarusConfirmedFrom = p.gvNationalitySuspensionConfirmedFrom.value;
-  const nationality = req.goldenVisa?.investorNationality;
+  const nationality = investorQuestion(
+    c,
+    req.goldenVisa,
+    'investorNationality',
+  );
   const belarusConfirmed = filingDate >= belarusConfirmedFrom;
   const belarusOrLegacyAnswer =
     nationality === 'belarusian' || nationality === 'russian-belarusian';
@@ -1495,11 +1274,9 @@ function goldenChecks(req: GrFullRequest, c: GrContext): CountryCheck[] {
       ),
     ];
   const sim = req.simulationDate;
-  const read: ReadInvestorField = (field) =>
-    greeceInvestorFieldApplies(req, a, field) ? a[field] : undefined;
   const renewal = a.stage === 'renewal';
   const circularApplies = sim >= p.gvEarlierCircularFrom.value;
-  const filingDate = read('overseasFilingDate') ?? sim;
+  const filingDate = renewal ? sim : (a.overseasFilingDate ?? sim);
   // An earlier-threshold first filing is judged on its filing date.
   const historical =
     (a.regime === 'earlier-completed' && !renewal ? filingDate : sim) <
@@ -1519,7 +1296,8 @@ function goldenChecks(req: GrFullRequest, c: GrContext): CountryCheck[] {
   };
   const v = p.gvTransitionalValues.value;
   const current = a.regime === 'current' && !historical;
-  const transfer = investorTransfer(a);
+  const transfer =
+    a.acquisition === 'inheritance' || a.acquisition === 'parental-gift';
   const companyLease = a.title === 'qualifying-company-timeshare';
   const lease = a.title === 'qualifying-tourist-lease' || companyLease;
   const currentDocuments = filingDate >= p.gvConversionDecisionEffective.value;
@@ -1528,7 +1306,7 @@ function goldenChecks(req: GrFullRequest, c: GrContext): CountryCheck[] {
     : filingDate >= p.gvReformEffective.value;
   const e9 =
     !ownershipE9Required ||
-    any(a.title === undefined ? undefined : lease, read('e9DeclarationCopy'));
+    any(a.title === undefined ? undefined : lease, a.e9DeclarationCopy);
   const e9Zh =
     ownershipE9Required && !lease
       ? '产权投资须提供投资者的 Ε9 房产申报表副本。'
@@ -1540,12 +1318,15 @@ function goldenChecks(req: GrFullRequest, c: GrContext): CountryCheck[] {
   const registration = a.registeredTransferEvidence;
   const receiptOnly = typeof registration === 'string';
   const acquisitionKnown = lease || a.acquisition !== undefined;
-  const conversion = investorConversion(a);
+  const conversion =
+    !lease &&
+    !transfer &&
+    (a.kind === 'conversion' || a.kind === 'factory-conversion');
   const specialTier = conversion
     ? conversionTier(a, filingDate)
     : !lease && !transfer && a.kind === 'listed';
   const price = transfer ? a.assessedValueEur : a.qualifyingValueEur;
-  const standardPrice = meetsStandardPrice(read, price);
+  const standardPrice = meetsStandardPrice(a, price);
   const priceMet =
     !transfer && a.kind === undefined
       ? undefined
@@ -1582,39 +1363,31 @@ function goldenChecks(req: GrFullRequest, c: GrContext): CountryCheck[] {
   );
   // Before the reform the conditions then in force apply, but an earlier-threshold
   // investment must still be complete by the filing.
-  // Future candidate filings can only use answers available on the review date.
-  const reviewContext = {
-    citizenship: req.citizenship,
-    pathways: req.pathways,
-    simulationDate: c.reviewDate ?? sim,
-  };
-  const readTransition: ReadInvestorField = (field) =>
-    greeceInvestorFieldApplies(reviewContext, a, field) ? a[field] : undefined;
   const transition =
     !historical && a.regime === 'transition'
-      ? transitionTerms(readTransition, sim, renewal, filingDate)
+      ? transitionTerms(a, c, sim, renewal, filingDate)
       : undefined;
   const oldTerms = historical
     ? all(
-        read('originalConditionsStillMet'),
+        a.originalConditionsStillMet,
         earlierFiling
           ? all(
               filingDate <= sim,
-              beforeOrOn(read('closingDate'), filingDate),
-              beforeOrOn(read('closingDate'), sim),
+              beforeOrOn(a.closingDate, filingDate),
+              beforeOrOn(a.closingDate, sim),
             )
           : true,
       )
     : transition
       ? transition.filing
-      : legacyTerms(a, read, sim, renewal, filingDate);
+      : legacyTerms(a, sim, renewal, filingDate);
   // The earlier tiers apart from the PD-445 property-count doubt.
   // Only an answered count above one is the PD-445 doubt; a missing count stays open.
   const earlierTierApartFromCount =
     earlier &&
     a.propertyCount !== undefined &&
     a.propertyCount > investment.properties &&
-    earlierTerms(a, read, filingDate, sim, investment.properties);
+    earlierTerms(a, filingDate, sim, investment.properties);
   const noEarlierTier = earlier && oldTerms === false;
   const shortLet =
     a.use === 'short-let-or-short-sublet' ||
@@ -1643,9 +1416,7 @@ function goldenChecks(req: GrFullRequest, c: GrContext): CountryCheck[] {
     else if (a.use === 'sublet-terms-unknown')
       use =
         legacy &&
-        (transition
-          ? legacyTransitionUseTerms(readTransition, sim)
-          : oldTerms) === true
+        (transition ? legacyTransitionUseTerms(a, sim) : oldTerms) === true
           ? true
           : undefined;
     else if (tourismOrOffice) {
@@ -1669,7 +1440,7 @@ function goldenChecks(req: GrFullRequest, c: GrContext): CountryCheck[] {
     } else use = true;
   }
   const fee = p.gvFees.value;
-  const total = investorFees(read, sim);
+  const total = investorFees(a, sim);
   const amountZh =
     total === undefined
       ? '提供家属出生日期、卡种及领事 D 签人数以计算合计。'
@@ -1720,9 +1491,9 @@ function goldenChecks(req: GrFullRequest, c: GrContext): CountryCheck[] {
     );
   }
   if (!renewal) {
-    const fullyPaid = read('fullyPaidAndConditionsReleased');
-    const payment = read('payment');
-    const payer = read('payer');
+    const fullyPaid = a.fullyPaidAndConditionsReleased;
+    const payment = a.payment;
+    const payer = a.payer;
     // Article 3 of KYA 214926/2025 also admits application receipts for earlier pending filings.
     const acceptsReceipt = sim >= p.gvConversionDecisionEffective.value;
     const uncertainReceipt =
@@ -1753,7 +1524,7 @@ function goldenChecks(req: GrFullRequest, c: GrContext): CountryCheck[] {
           ).met
         : null;
     const stillRenewable = window === true || typeof window === 'string';
-    const reportedRenewalLost = read('renewalRightLost');
+    const reportedRenewalLost = a.renewalRightLost;
     const renewalLost =
       window === null
         ? reportedRenewalLost
@@ -1762,7 +1533,7 @@ function goldenChecks(req: GrFullRequest, c: GrContext): CountryCheck[] {
           : !stillRenewable;
     const substituteBasis = all(
       renewalLost,
-      read('notaryUnavailableSubstituteReady'),
+      a.notaryUnavailableSubstituteReady,
     );
     const substituteBeforeCircular =
       substituteBasis === true && filingDate < p.gvEarlierCircularFrom.value;
@@ -2105,8 +1876,8 @@ function goldenChecks(req: GrFullRequest, c: GrContext): CountryCheck[] {
   );
   const suspension = investorSuspensionCheck(req, c);
   if (suspension) checks.push(suspension);
-  if (greeceInvestorInitialChecks(req, a).protection) {
-    const protection = a.protectionStatus;
+  if (greeceInvestorInitialChecks(req).protection) {
+    const protection = investorQuestion(c, a, 'protectionStatus');
     checks.push(
       c.check(
         'GV-12',

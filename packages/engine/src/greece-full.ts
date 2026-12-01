@@ -29,9 +29,11 @@ import {
   type GrCommonAnswers,
 } from './greece-common';
 import {
+  greeceInvestorPathApplies,
   investorSuspensionCheck,
   propertyFamilyChecks,
   type GrPropertyFamilyAnswers,
+  type InvestorQuestion,
 } from './greece-property-family';
 import {
   absencePeriods,
@@ -668,9 +670,9 @@ function evaluateFilingOnDate(
   req: GrFullRequest,
   scope: CountryCheck,
   times?: GrPathway[],
-  reviewDate = req.simulationDate,
+  investorQuestions?: Set<InvestorQuestion>,
 ) {
-  const c = grContext(req.locale, reviewDate);
+  const c = grContext(req.locale, investorQuestions);
   const rules = [
     scope,
     ...commonChecks(id, req, c),
@@ -735,8 +737,9 @@ function filingUnderApplicableLaw(
   req: GrFullRequest,
   scope: CountryCheck,
   times: GrPathway[],
+  investorQuestions?: Set<InvestorQuestion>,
 ) {
-  let filing = evaluateFilingOnDate(id, req, scope, times);
+  let filing = evaluateFilingOnDate(id, req, scope, times, investorQuestions);
   let on = req.simulationDate;
   let horizon = filing.candidate;
   const waitsFromReview = new Map<string, IsoDate>();
@@ -765,7 +768,7 @@ function filingUnderApplicableLaw(
       { ...req, simulationDate: on },
       scope,
       undefined,
-      req.simulationDate,
+      investorQuestions,
     );
     if (filing.candidate && filing.candidate > horizon)
       horizon = filing.candidate;
@@ -827,9 +830,26 @@ function renewalCardRequest(req: GrFullRequest) {
 }
 
 export function evaluateGreeceFull(req: GrFullRequest): CountryResult {
+  return evaluateGreece(req);
+}
+
+// Use the same card allocation, filing window and candidate dates as the result.
+export function greeceInvestorQuestionFields(req: GrFullRequest) {
+  const questions = new Set<InvestorQuestion>();
+  if (req.goldenVisa?.stage && greeceInvestorPathApplies(req))
+    evaluateGreece(req, questions);
+  return questions;
+}
+
+function evaluateGreece(
+  req: GrFullRequest,
+  investorQuestions?: Set<InvestorQuestion>,
+): CountryResult {
   const requestFor = renewalCardRequest(req);
-  const c = grContext(req.locale);
-  const ids = req.pathways ?? (Object.keys(titles) as GrFullPathwayId[]);
+  const c = grContext(req.locale, investorQuestions);
+  const ids = investorQuestions
+    ? (['GR-GOLDEN-VISA'] as const)
+    : (req.pathways ?? (Object.keys(titles) as GrFullPathwayId[]));
   const required = ids
     .map((id) => timeRoute(id, req))
     .filter((id) => id !== undefined);
@@ -896,6 +916,7 @@ export function evaluateGreeceFull(req: GrFullRequest): CountryResult {
       requestFor(id),
       scope,
       times,
+      investorQuestions,
     );
     const { checks, time } = filing;
     const projected = on > req.simulationDate;

@@ -1,12 +1,13 @@
 import { evaluateGreeceFull } from '@uk-immigration/engine';
 import { afterEach, expect, test, vi } from 'vitest';
-import type { GreeceDraft } from '../lib/greece-draft';
+import { greeceRequest, type GreeceDraft } from '../lib/greece-draft';
 import { goldenVisaSections } from '../lib/greece-fields';
 import { greeceModule as gr } from '../lib/greece-module';
-import { linkedResultDraft } from '../lib/share';
+import { encodeDraft, linkedResultDraft } from '../lib/share';
 import { draftStorage } from '../lib/storage';
 import baseline from './fixtures/greece-task159-main.json';
 import gv04Baseline from './fixtures/greece-gv04-main.json';
+import review159Main from './fixtures/greece-review159-6-main.json';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -131,9 +132,7 @@ const investorCheck = (
     .columns[0].pathways[0].checks.find((check) => check.id === id);
 
 test('review159-4 old links cover every property use choice and a blank answer', () => {
-  const field = goldenVisaSections({
-    simulationDate: '2026-11-23',
-  }).gvUse?.find(({ name }) => name === 'use');
+  const field = goldenVisaSections().gvUse?.find(({ name }) => name === 'use');
   expect(field?.type === 'choice' && [null, ...field.options]).toEqual(
     gv04Baseline.uses,
   );
@@ -229,5 +228,118 @@ test.each([
         expect(check?.status).toBe(expectedStatus);
       else expect(check).toEqual(investorCheck(draft, 'en', 'GV-04'));
     }
+  },
+);
+
+function resultState(result: ReturnType<typeof evaluateGreeceFull>) {
+  return result.columns[0].pathways.map(
+    ({ id, status, earliestDate, pendingDetails, checks }) => ({
+      id,
+      status,
+      earliestDate: earliestDate ?? null,
+      pendingDetails: pendingDetails ?? [],
+      checks: checks.map(({ id, status, pendingDetails }) =>
+        [id, status, ...(pendingDetails ?? [])].join(' '),
+      ),
+    }),
+  );
+}
+
+// Capture by running origin/main's questionnaire, storage, encoder, reader and
+// evaluator. A positive initial-grant assessment now requires the new answers.
+test.each(review159Main.cases)(
+  'review159-6 matches main storage, old links and fresh shares for $name',
+  ({ name, draft: captured, link, result }) => {
+    const draft = captured as GreeceDraft;
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) =>
+        key === 'gr-immigration-draft-v1' ? JSON.stringify(draft) : null,
+      setItem: vi.fn(),
+    });
+    const stored = draftStorage(gr).draft;
+    expect(stored).toEqual(draft);
+    const fresh = encodeDraft(gr, stored!);
+    const sharedAnswers = JSON.parse(
+      Buffer.from(link, 'base64url').toString('utf8'),
+    ).draft;
+    const withNewInitialChecks =
+      name === 'initial-current' || name === 'initial-earlier-completed';
+    const needsLockIn = name === 'crossing-renewal-transition-without-lock-in';
+    const expected = result.map((path) => {
+      if (withNewInitialChecks)
+        return {
+          ...path,
+          status: 'UNKNOWN',
+          checks: [...path.checks, 'GV-11 UNKNOWN', 'GV-12 UNKNOWN'],
+        };
+      if (name === 'initial-before-code')
+        return { ...path, checks: [...path.checks, 'GV-11 UNKNOWN'] };
+      if (needsLockIn)
+        return {
+          ...path,
+          status: 'UNKNOWN',
+          earliestDate: null,
+          pendingDetails: ['PD-308'],
+          checks: path.checks.map((check) =>
+            check === 'GV-04 MET' || check === 'GV-10 MET'
+              ? check.replace('MET', 'UNKNOWN PD-308')
+              : check,
+          ),
+        };
+      return path;
+    });
+    for (const input of [
+      stored,
+      linkedResultDraft(gr, '#s=' + link)?.draft,
+      linkedResultDraft(gr, '#draft=' + link)?.draft,
+      linkedResultDraft(gr, '#s=' + fresh)?.draft,
+    ]) {
+      expect(input?.completed).toBe(true);
+      for (const locale of ['en', 'zh-CN'] as const) {
+        expect(resultState(gr.run(input!, locale)), locale).toEqual(expected);
+        if (withNewInitialChecks)
+          expect(
+            resultState(
+              gr.run(
+                {
+                  ...input!,
+                  goldenVisa: {
+                    ...input!.goldenVisa,
+                    investorNationality: 'other-nationality',
+                    protectionStatus: 'no-protection',
+                  },
+                },
+                locale,
+              ),
+            ),
+          ).toEqual(
+            result.map((path) => ({
+              ...path,
+              checks: [...path.checks, 'GV-11 MET', 'GV-12 MET'],
+            })),
+          );
+        if (needsLockIn)
+          expect(
+            resultState(
+              gr.run(
+                {
+                  ...input!,
+                  goldenVisa: {
+                    ...input!.goldenVisa,
+                    preliminaryContractByCutoff: true,
+                  },
+                },
+                locale,
+              ),
+            ),
+          ).toEqual(result);
+      }
+      const request = greeceRequest(input!);
+      expect(request.goldenVisa).toEqual(sharedAnswers.goldenVisa);
+      expect(request.overseasInvestorMandate).toEqual(
+        sharedAnswers.overseasInvestorMandate,
+      );
+    }
+    expect(fresh).toBe(link);
   },
 );
