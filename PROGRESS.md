@@ -1590,6 +1590,22 @@
 | 1636 | 任务 140 报告追加审核修正（review140-3）一节（含边界表），初版实现描述标注已被替代 | `docs/tasks/reports/140-de-reform.md` |
 | 1637 | 任务 140 审核建议（review140-4）：离境当天输出 UNKNOWN 时，完整结果的 DE-C28 带出"离境之前递交"的条件日期与中断后的预测日期 | `packages/engine/src/germany-full.ts`、`packages/engine/test/germany-full.test.ts` |
 | 1638 | 任务 140 报告收尾（review140-4）：初版描述标注已被替代，追加第四轮一节 | `docs/tasks/reports/140-de-reform.md` |
+| 1940 | 任务 154 发布链路：Cloudflare 密钥与写权限令牌只给用到的步骤，检出不留令牌；两个发布工作流先查被发布的提交是否仍是 main 最新提交，不是就跳过；"Record release" 失败不阻断；回滚说明改为撤销 PR | `.github/workflows/deploy.yml`、`.github/workflows/github-pages.yml`、`docs/deploy.md` |
+| 1941 | 任务 154 预发冒烟加日本再入国问卷到结果的用例（CI e2e 同样运行） | `apps/e2e/tests/japan.spec.ts` |
+| 1942 | 任务 154 离线缓存名改为构建时由提交哈希生成（`sw.js` 占位符 + `scripts/stamp-sw.ts`，没有 `BUILD_SHA` 时为 `dev`），测试改为断言生成机制 | `apps/web/public/sw.js`、`apps/web/scripts/stamp-sw.ts`、`apps/web/package.json`、`apps/web/test/about-page.test.tsx`、`docs/deploy.md` |
+| 1943 | 任务 154 站点外壳的场景页名单改读 `site-countries.ts` 的 `nonUkCountries`，测试核对各国模块的 `scenarioLinks` 与之一致 | `apps/web/components/site-shell.tsx`、`apps/web/test/game-drafts.test.ts` |
+| 1944 | 任务 154 依赖告警：eslint 升到 10.15.0、typescript-eslint 升到 8.73.0，传递依赖 minimatch 由 10.2.6 升到 11.0.9 | `package.json`、`pnpm-lock.yaml` |
+| 1945 | 任务 154 分享链接与错误页：共用的列表长度上限 `MAX_LIST_ROWS`（1000 条），所有国家的分享链接与英国的草稿、情景读取超过即按无效处理；错误页预填的 issue 只带错误类型、页面路径与版本号 | `apps/web/lib/share.ts`、`apps/web/lib/uk-draft.ts`、`apps/web/app/error.tsx`、`apps/web/test/share.test.ts`、`apps/web/test/error-page.test.tsx` |
+| 1946 | 任务 154 报告 | `docs/tasks/reports/154-low-audit-items.md` |
+| 1947 | 任务 154 审核修正（review154-1 #1–#4）：共用 `latest-main.sh` 在构建前、每次上传前（GitHub Pages 在 deploy job 开始时）重新核对最新提交；`concurrency` 设 `queue: max`；Release 拆成唯一有写权限的独立 job，部署 job 只读；首次 Release 用 `git log -20` | `.github/scripts/latest-main.sh`、`.github/workflows/deploy.yml`、`.github/workflows/github-pages.yml`、`docs/deploy.md` |
+| 1948 | 任务 154 审核修正（review154-1 #5、#6、建议 1）：`deploy:pages` 以 `git rev-parse HEAD` 为 `BUILD_SHA`；盖章脚本改为普通 `.mjs`，构建末尾读回 `out/sw.js` 核对缓存名、占位符残留即失败；测试直接运行同一脚本 | `package.json`、`apps/web/package.json`、`apps/web/scripts/stamp-sw.mjs`、`apps/web/public/sw.js`、`apps/web/test/about-page.test.tsx`、`docs/deploy.md` |
+| 1949 | 任务 154 审核修正（review154-1 #7）：`withinSizeLimits` 带深度上限（32）与总值预算（20000），超限返回无效不抛异常；链接解码前限制编码长度（`MAX_LINK_LENGTH` 100000）；检查移到 `readStoredDraft`（各国本机草稿与情景）与分享解码，英国解码不再重复遍历；1001 行、超深、超大总量三种输入的链接、本机草稿与情景列表测试 | `apps/web/lib/share.ts`、`apps/web/lib/storage.ts`、`apps/web/lib/uk-draft.ts`、`apps/web/test/share.test.ts` |
+| 1950 | 任务 154 审核建议（review154-1 建议 2）：国家一致性测试比对注册表——模块 ID 集合等于 `siteCountries`，启用 `scenarioLinks` 的模块 ID 集合等于 `nonUkCountries` | `apps/web/test/game-drafts.test.ts` |
+| 1951 | 任务 154 报告补审核修正（review154-1）一节：并发队列的文档原文、四种时序推演与实际发布验证清单 | `docs/tasks/reports/154-low-audit-items.md` |
+| 1952 | 任务 154 报告：合入批次 #18 后重跑验收与 e2e 的结果 | `docs/tasks/reports/154-low-audit-items.md` |
+| 1953 | 任务 154 审核修正（review154-2 问题、建议）：第一次核对在检出待发布提交之前、用工作流自身版本的脚本（稀疏检出默认分支后复制到 `$RUNNER_TEMP`），三次核对同一份；脚本可用 `LATEST_MAIN` 驱动、不是最新时不输出 current；`scripts/release-gate.test.mjs` 覆盖相同/不同两种结果并逐行检查两个工作流每个发布步骤的条件 | `.github/scripts/latest-main.sh`、`.github/workflows/deploy.yml`、`.github/workflows/github-pages.yml`、`scripts/release-gate.test.mjs`、`docs/deploy.md` |
+| 1954 | 任务 154 审核修正（review154-2 风险 2）：情景列表逐条读取，单条异常只标记该条；被大小检查拒绝的情景以占位 `{}` 呈现、不再序列化，存储原文不回写；10,000 层坏情景与正常情景并存的测试 | `apps/web/lib/storage.ts`、`apps/web/test/share.test.ts` |
+| 1955 | 任务 154 报告补审核修正（review154-2）一节：旧 CI 重跑的时序、验证结果与已知限制 | `docs/tasks/reports/154-low-audit-items.md` |
 | 1792 | 任务 148 审核修正（review148-2 问题 1）：魁省职业公会正式执照可明确答"没有到期日（长期有效）"（新答项 `licenceNoExpiry`，与问卷"长期（没有固定结束日）"的做法一致）；选了按有效处理，签发日校验照旧；到期日留空且没选仍为 UNKNOWN，旧草稿与旧分享没有这一答项时结果不变 | `packages/engine/src/canada-full/quebec.ts`、`packages/engine/test/canada-quebec-full.test.ts`、`apps/web/lib/canada-fields.ts`、`apps/web/i18n/countries/canada-form.ts`、`apps/web/test/canada.test.tsx` |
 | 1793 | 任务 148 审核修正（review148-2 问题 2）：引用多页来源中某一页时链接到该页——273j 英文法语证明页、278h 法文法语证明页、272b 安省 Workforce Priority 指南、IRPR s.61(6)（IRPR XML）；新增 `canadaSourcePages`，引擎 `ref` 可带页面地址；R52 的条例与指南定位拆成两条；结果页与政策页各加断言，并核对登记表列有这些地址 | `packages/policy-data/src/parameters/canada-2026-11.ts`、`packages/policy-data/src/index.ts`、`packages/engine/src/canada-full/shared.ts`、`packages/engine/src/canada-full/quebec.ts`、`packages/engine/src/canada-full/pnp.ts`、`packages/engine/test/canada-residence-full.test.ts`、`apps/web/test/canada.test.tsx` |
 | 1794 | 任务 148 审核修正（review148-2 风险）：CA-R74 说明补公共政策的过渡条件——2019-05-31 前收件的申请须当日仍在审，或此后有适用的重新考虑或发回重审，不能单凭收件日适用（新参数 `undeclaredMemberPolicyFrom`，SRC-570 "Transitional cases"）；判定不变 | `packages/policy-data/src/parameters/canada-2026-11.ts`、`packages/engine/src/canada-full/family.ts`、`packages/engine/test/canada-family-full.test.ts` |
@@ -1632,3 +1648,11 @@
 | 1924 | 任务 156 审核修正（review156-2 风险）：摘要跳转单测改为渲染真实的英国对比页（展开 `WhatIfView`→`WhatIfLab`→`MobileSummary`），点击摘要按钮后断言焦点落在页面里真实的栏标题上（按 ID 取自渲染树，带 `tabIndex={-1}`，HTML 里同为 `tabindex="-1"`）；已用两种变异确认会失败：去掉标题的 `tabIndex`、按钮指向错误的 ID | `apps/web/test/whatif-summary.test.tsx` |
 | 1925 | 任务 156 报告补"代码审核修正（review156-2）"一节（徽章短写改前改后、十二国短写与完整标签对照表、真实结构单测与变异核对、验收结果） | `docs/tasks/reports/156-design-review-fixes.md` |
 | 1926 | 任务 156（Fable）：英国首页的视觉基线换成 CI 基线工作流在本分支上生成的新图（标题带国名；其余四张基线逐字节未变）。 | apps/e2e/tests/__screenshots__/site.spec.ts/home.png |
+
+## 2026-12-01
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 1956 | 任务 154 审核修正（review154-3）：读取把超限及无效情景标为占位，保存、删除及分享前新建或覆盖备份时保留其余情景的 JSON 原文；回归覆盖 1001 条英国出境记录及 10,000 层嵌套 | `apps/web/lib/storage.ts`、`apps/web/test/share.test.ts` |
+| 1957 | 任务 154 审核建议（review154-3）：补 GitHub Pages 的 deploy job 与 Cloudflare 的 release job 的依赖和启动条件断言 | `scripts/release-gate.test.mjs` |
+| 1958 | 任务 154 报告补审核修正（review154-3）一节，修正稀疏检出验收描述并登记实际发布待核对项 | `docs/tasks/reports/154-low-audit-items.md` |
