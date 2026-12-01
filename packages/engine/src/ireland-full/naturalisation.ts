@@ -654,8 +654,8 @@ function draftConditions(
     'DRAFT-OFFENCES',
     c.draftScheduleOffence === undefined ? undefined : !c.draftScheduleOffence,
     L(
-      '递交前后任何时候都没有犯草案附表 1 所列的移民相关罪行（按自报，不区分是否定罪，PD-495）。',
-      'No immigration-related offence listed in Schedule 1 of the draft at any time before or after applying (self-reported, whether or not convicted, PD-495).',
+      '递交前后任何时候都没有犯草案附表 1 所列的移民相关罪行。本项按自报核对，如何认定以及是否需要定罪仍待确认（PD-495）。',
+      'No immigration-related offence listed in Schedule 1 of the draft at any time before or after applying. This check uses self-reported answers. The standard for establishing an offence is still to be confirmed, including whether a conviction is required (PD-495).',
     ),
     ['PD-495'],
   );
@@ -889,6 +889,14 @@ export function naturalisation(
         '配偶入籍计时已按录入的外派或豁免资料核对。',
         'Spouse residence timing reflects the posting or waiver information entered.',
       );
+    }
+    if (draftBill && waiver.length) {
+      const note = L(
+        '本栏的时间预测假设现行法律下已获批的豁免同样适用于草案对应条件。实际适用范围待确认（PD-498）。',
+        'This timing projection assumes the waiver granted under current law also applies to the corresponding draft conditions. Its scope under the draft is still to be confirmed (PD-498).',
+      );
+      clock.summary = `${clock.summary} ${note}`;
+      clock.pendingDetails = [...(clock.pendingDetails ?? []), 'PD-498'];
     }
     // Evidence covers the residence up to the projected filing date
     // (SRC-091 s15(1)(c), s15A(1)(e)–(f)).

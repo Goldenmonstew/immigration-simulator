@@ -2466,6 +2466,31 @@ test('task 151: the result has a current law column and a draft bill column, eac
   expect(en).toContain(t('ie.result.draftBillNotice', 'en'));
 });
 
+test.each([
+  ['zh-CN', '本栏的时间预测假设现行法律下已获批的豁免同样适用于草案对应条件'],
+  ['en', 'This timing projection assumes the waiver granted under current law also applies to the corresponding draft conditions'],
+] as const)('review151-2: the spouse waiver assumption is visible in the result and comparison in %s', (locale, wording) => {
+  const draft: IrelandDraft = {
+    ...naturalisationDraft,
+    pathways: ['IE-SPOUSE'],
+    marriedOn: day,
+    permissions: [{ kind: 'stamp4', from: '2025-11-29' }],
+    citizenship: {
+      ...naturalisationDraft.citizenship,
+      spouse: { waiver: 'granted', waivedConditions: ['marriage'] },
+    },
+  };
+  const result = ie.run(draft, locale);
+  expect(result.columns[0].pathways[0].summary).not.toContain(wording);
+  expect(result.columns[1].pathways[0]).toMatchObject({
+    timeStatus: 'FUTURE',
+    timeEarliestDate: '2030-11-30',
+    pendingDetails: expect.arrayContaining(['PD-498']),
+  });
+  expect(render(<ResultView country={ie} result={result} draft={draft} />, locale)).toContain(wording);
+  expect(render(<WhatIfView country={ie} draft={draft} />, locale)).toContain(wording);
+});
+
 test('task 151: the current law column is the same as assessing each pathway alone', () => {
   for (const draft of [naturalisationDraft, workDraft, ...samples]) {
     const columns = ie.run(draft, 'en').columns;
@@ -2534,6 +2559,21 @@ test('task 151: the draft bill questions are asked only on the pathways that rea
     citizenship: { ...draft.citizenship, draftWelfare: 'sometimes' },
   } as never as IrelandDraft;
   expect(decodeDraft(ie, encodeDraft(ie, bad))).toBeUndefined();
+});
+
+test.each([
+  ['zh-CN', '草案未说明如何认定「犯过」，包括是否需要定罪'],
+  ['en', 'The draft leaves open how an offence is established, including whether a conviction is required'],
+] as const)('review151-2: the Schedule 1 question shows the pending standard in %s', (locale, wording) => {
+  const html = render(
+    IrelandSimulatePage().props.children({
+      draft: naturalisationDraft,
+      errors: {},
+      update: () => {},
+    }),
+    locale,
+  );
+  expect(html).toContain(wording);
 });
 
 test('task 151: an old link without the new answers keeps its current law result and leaves them to be confirmed', () => {
@@ -2612,6 +2652,47 @@ test('task 151: the comparison updates both columns', () => {
   expect(marriage(before, 1)).toBe('NOT_MET');
   expect(marriage(after, 1)).toBe('MET');
   expect(after.columns[1].pathways[0].timeStatus).toBe('MET');
+});
+
+test('review151-2: an ordinary naturalisation comparison only shares welfare and debt answers for their original filing date', () => {
+  const draft: IrelandDraft = {
+    ...naturalisationDraft,
+    trips: [{ departed: '2023-07-01', returned: '2023-07-12' }],
+    citizenship: {
+      ...naturalisationDraft.citizenship,
+      draftScheduleOffence: false,
+      draftWelfare: 'none',
+      draftStateDebt: true,
+    },
+  };
+  const knobs = ie.whatif.initial(draft);
+  const before = ie.run(draft, 'en').columns[1].pathways[0];
+  expect(draftCheck(before, 'IE-DRAFT-WELFARE')).toBe('MET');
+  expect(draftCheck(before, 'IE-DRAFT-DEBTS')).toBe('NOT_MET');
+
+  for (const simulationDate of ['2024-11-23', day]) {
+    const settings = { ...knobs, simulationDate, noTrips: simulationDate === day };
+    const after = ie.whatif.apply(draft, settings);
+    expect(ie.whatif.validate(after, settings)).toEqual({});
+    expect(after.trips).toEqual(settings.noTrips ? [] : draft.trips);
+
+    const preview = readPageResult(ie, 'en', after, 'preview');
+    const link = new URL(`https://example.test/ireland/result#s=${encodeDraft(ie, { ...preview.draft!, completed: true })}`);
+    const shared = readPageResult(ie, 'en', new URLSearchParams(link.hash.slice(1)).get('s')!);
+    expect(shared.shared).toBe(true);
+    expect(shared.draft?.simulationDate).toBe(simulationDate);
+    expect(shared.result).toEqual(preview.result);
+    const changedDate = simulationDate !== day;
+    expect(shared.draft?.citizenship?.draftWelfare).toBe(changedDate ? undefined : 'none');
+    expect(shared.draft?.citizenship?.draftStateDebt).toBe(changedDate ? undefined : true);
+    const [law, bill] = shared.result!.columns;
+    expect(draftCheck(bill.pathways[0], 'IE-DRAFT-WELFARE')).toBe(changedDate ? 'UNKNOWN' : 'MET');
+    expect(draftCheck(bill.pathways[0], 'IE-DRAFT-DEBTS')).toBe(changedDate ? 'UNKNOWN' : 'NOT_MET');
+    expect(draftCheck(bill.pathways[0], 'IE-DRAFT-OFFENCES')).toBe('MET');
+    // The previous comparison used the same inputs with only the knobs applied.
+    expect(law).toEqual(ie.run({ ...draft, simulationDate, trips: after.trips }, 'en').columns[0]);
+  }
+  expect(ie.whatif.apply(draft, knobs)).toEqual(activeIrelandAnswers(draft));
 });
 
 test('task 151: the policy page shows the draft rule set, its sources and the change', () => {

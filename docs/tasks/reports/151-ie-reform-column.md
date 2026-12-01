@@ -147,3 +147,28 @@
 ### 4. 发现与建议
 
 - 两年缺席的法定上限、Heads 5–6 的年限过渡安排和持续领取福利时的酌情适用范围，仍分别记录在 PD-491、PD-490 和 PD-493。
+
+## 审核修正（review151-2）
+
+### 1. 做了什么
+
+- 建议提交 `Fix: 改期后重新确认爱尔兰草案福利与欠款（review151-2）`。文件为 `apps/web/lib/ireland-whatif.ts`、`apps/web/test/ireland.test.tsx` 的改期和分享回归、`docs/pending-details.md` 的 PD-493，以及 `PROGRESS.md` 第 2011 条。一般入籍在对比页改递交日时，草案栏的福利与欠款均回到 `UNKNOWN`，分享回读亦如此。只改出境记录时保留两项答案。依据为 SRC-098 Head 5 subhead 3，拟议 s15(3)(b)–(c)（p8）。
+- 建议提交 `Fix: 修正爱尔兰草案条件与豁免说明（review151-2）`。文件为 `apps/web/i18n/countries/ireland-form.ts`、`apps/web/test/ireland.test.tsx` 的双语文案回归、`packages/engine/src/ireland-full/index.ts`、`packages/engine/src/ireland-full/naturalisation.ts`、`packages/engine/test/ireland-draft-bill.test.ts`、`docs/SOURCES.md`、`docs/pending-details.md` 的 PD-493 以外改动、本报告，以及 `PROGRESS.md` 第 2012–2014 条。
+  - 附表 1 的问卷与草案结果以中英文说明认定标准待确认，包括是否需要定罪。评估继续采用自报，未答为 `UNKNOWN`。依据为 SRC-098 Head 5 subhead 1(c)（p7）和 Head 6 subhead 5（p11），见 PD-495。
+  - 草案栏的 Head 9 说明写明复核后仍被认定无权入境或居住的临时许可期，并补上事后发现原本无权行使该权利的居住期。依据为 SRC-098 Head 9 subhead 1(b)(g)–(k)（pp18–19），见 PD-496。
+  - 配偶入籍的草案时间预测在结果页与对比页提示，预测假设现行法律下已获批的豁免适用于草案对应条件。适用范围待确认，登记为 PD-498。依据为 SRC-091 s15A(2)（p20）和 SRC-098 Head 6（pp11–12）。
+
+### 2. 怎么验证的
+
+- 修改前，定向回归复现改期答案沿用、附表 1 认定文案和豁免提示缺失。修改后，`VITEST_MAX_WORKERS=4 pnpm --filter @uk-immigration/engine test test/ireland-draft-bill.test.ts` 通过 14 项，`VITEST_MAX_WORKERS=4 pnpm --filter web test test/ireland.test.tsx -t review151-2` 通过 5 项。固定回归核对改期与只改出境两种情景的现行法律整栏与原输入逻辑一致。
+- `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 退出 0。error-report 3 项、policy-data 67 项、引擎 6,559 项通过且 1 项跳过、游戏 1,632 项、网页 1,675 项、仓库脚本 28 项通过。
+- `pnpm --filter @uk-immigration/engine --filter web --workspace-concurrency=1 build` 退出 0。确认静态产物包含爱尔兰问卷、结果和对比页。`node scripts/check-sensitive.mjs --all` 与 `git diff --check` 通过。
+- 核对 SRC-091、SRC-098 的本地 PDF 原文。两个 SHA-256 均与 `docs/SOURCES.md` 一致。
+
+### 3. 没做或没验证的
+
+- 浏览器画面与 e2e 由统筹验收。未下载新来源快照，未暂存、提交或推送。
+
+### 4. 发现与建议
+
+- PD-495 的认定标准、PD-498 的既有豁免适用范围，可在最终法案、过渡条款或 ISD 指南明确后复核。

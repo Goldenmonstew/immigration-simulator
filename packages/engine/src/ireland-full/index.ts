@@ -443,8 +443,8 @@ function evaluate(request: IrelandFullRequest, draftBill: boolean): CountryResul
             ]
           : []),
         L(
-          '草案 Head 9 新增的其他不计入期间：EU Treaty Rights 申请被拒、复核失败、欺诈或滥用权利的期间，以及部长另行规定的临时许可（PD-496）',
-          'Other periods Head 9 of the draft would exclude: time on EU Treaty Rights applications later refused, upheld on review or based on fraud or abuse, and temporary permissions the Minister prescribes (PD-496)',
+          '草案 Head 9 拟排除的其他期间包括 EU Treaty Rights 申请后未获居留的临时许可期、复核后仍被认定无权入境或居住的临时许可期、因欺诈或滥用权利而被拒发或撤销许可的居住期、事后发现本人原本无权行使该权利的居住期，以及部长另行规定的临时或有限期许可（PD-496）。',
+          'Head 9 would also exclude time on temporary permission while an EU Treaty Rights application was pending if residence permission was later refused, or while a review was pending if the person was still found to have no right to enter or reside after review. It would also exclude residence where permission was refused or revoked for fraud or abuse, residence where the person was later found not to have been entitled to exercise that right, and any temporary or limited-duration permissions prescribed by the Minister (PD-496).',
         ),
       ],
       pendingDetails: [

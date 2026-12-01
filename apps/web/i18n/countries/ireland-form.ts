@@ -223,8 +223,8 @@ const messages = {
     `Aged ${adult} to ${dependentStudentMax} when you apply; came to Ireland legally with your family before turning 18; at secondary school here, or went straight on to third-level education here; and dependent on your parents for accommodation and living costs. Answer yes only if all four apply. If yes, student Stamp 2 or 2A time and periods recorded as "covered by a parent’s permission" may be accepted at the Minister’s discretion, and the result shows them as to be confirmed.`,
   ],
   'ie.hint.draftScheduleOffence': [
-    '附表 1 列出 1956 年国籍法 s29A、Immigration Act 1999 与 2004、International Protection Act 2015 与 2026、自由流动条例与 Withdrawal Agreement 条例中的指定罪行，清单见政策页。草案写的是「犯过」，不以定罪为限。只用于结果页的「修法草案」一栏，不影响现行法律一栏；不清楚可留空。',
-    'Schedule 1 lists offences under s29A of the 1956 Act, the Immigration Acts 1999 and 2004, the International Protection Acts 2015 and 2026, and the free movement and Withdrawal Agreement regulations; the policy page has the list. The draft says “committed”, not only convicted. Used only by the draft bill column on the result page, not the current law column. Leave blank if unsure.',
+    '附表 1 列出 1956 年国籍法 s29A、Immigration Act 1999 与 2004、International Protection Act 2015 与 2026、自由流动条例与 Withdrawal Agreement 条例中的指定罪行，清单见政策页。草案未说明如何认定「犯过」，包括是否需要定罪。结果页的「修法草案」一栏按自报评估。不清楚可留空。',
+    'The policy page lists the Schedule 1 offences under s29A of the 1956 Act, the Immigration Acts 1999 and 2004, the International Protection Acts 2015 and 2026, and the free movement and Withdrawal Agreement regulations. The draft leaves open how an offence is established, including whether a conviction is required. The draft bill column uses your own answer. Leave blank if unsure.',
   ],
   'ie.hint.draftWelfare': [
     `包括社会福利、社会住房支持、无家可归者住宿、司法部提供或协助的住宿以及慈善住房支持。草案只把部长日后列入清单的项目算作不符合，清单尚未公布；${welfareWindowYears} 年内合计不超过 ${discretionMonths} 个月的，部长可以酌情批准。只用于一般入籍的「修法草案」一栏。`,

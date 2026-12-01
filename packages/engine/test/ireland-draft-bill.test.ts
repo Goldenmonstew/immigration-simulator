@@ -310,6 +310,24 @@ test('the current law column ignores the draft bill answers', () => {
       ).toEqual(evaluateIrelandFull({ ...base, pathways: [id] }));
 });
 
+test.each([
+  ['zh-CN', '是否需要定罪仍待确认', '复核后仍被认定无权入境或居住', '事后发现本人原本无权行使该权利'],
+  ['en', 'still to be confirmed, including whether a conviction is required', 'still found to have no right to enter or reside after review', 'later found not to have been entitled to exercise that right'],
+] as const)('review151-2: the draft states the pending Schedule 1 standard and Head 9 exclusions in %s', (locale, offence, review, right) => {
+  for (const id of ['IE-NATURALISATION', 'IE-SPOUSE'] as const) {
+    const pathway = draft(id, { locale });
+    expect(check(pathway, 'IE-DRAFT-OFFENCES')).toMatchObject({
+      status: 'UNKNOWN',
+      explanation: expect.stringContaining(offence),
+      pendingDetails: ['PD-495'],
+    });
+    const exclusions = pathway.notChecked?.find((line) => line.includes('PD-496'));
+    expect(exclusions).toContain(review);
+    expect(exclusions).toContain(right);
+    expect(current(id, { locale }).notChecked ?? []).toEqual([]);
+  }
+});
+
 test('Chinese wording for the draft column', () => {
   const zh = evaluateIrelandDraftBill({
     ...base,

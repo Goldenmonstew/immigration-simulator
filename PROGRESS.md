@@ -1625,6 +1625,10 @@
 | 2008 | 任务 151 审核修正（review151-1 风险 2）：草案配偶入籍预测按剩余时间条件计算，状态和最早日期一致；补已获婚姻年限豁免与外派未确认的回归 | `packages/engine/src/{ireland.ts,ireland-full/naturalisation.ts}`、`packages/engine/test/ireland-draft-bill.test.ts` |
 | 2009 | 任务 151 审核修正（review151-1 建议）：爱尔兰结果页和对比页的页首政策核对日采用两栏较晚者；补静态渲染断言 | `apps/web/lib/ireland-module.ts`、`apps/web/test/ireland.test.tsx` |
 | 2010 | 任务 151 报告追加「审核修正（review151-1）」 | `docs/tasks/reports/151-ie-reform-column.md` |
+| 2011 | 任务 151 审核修正（review151-2 问题 1、建议）：一般入籍对比情景改递交日时，草案栏福利、欠款回到 `UNKNOWN`，分享回读一致；固定改期及仅改出境的回归，核对现行法律整栏 | `apps/web/lib/ireland-whatif.ts`、`apps/web/test/ireland.test.tsx`、`docs/pending-details.md` |
+| 2012 | 任务 151 审核修正（review151-2 问题 2、3）：附表 1 双语问卷和草案结果提示认定标准待确认；按 Head 9 原文修正复核结果并补事后发现无权行使权利的期间；补双语回归与来源定位 | `apps/web/i18n/countries/ireland-form.ts`、`apps/web/test/ireland.test.tsx`、`packages/engine/src/ireland-full/{index,naturalisation}.ts`、`packages/engine/test/ireland-draft-bill.test.ts`、`docs/{SOURCES,pending-details}.md` |
+| 2013 | 任务 151 审核修正（review151-2 风险）：草案配偶入籍结果与对比页的时间预测提示已获豁免的适用假设，登记 PD-498 并补双语回归 | `packages/engine/src/ireland-full/naturalisation.ts`、`apps/web/test/ireland.test.tsx`、`docs/pending-details.md` |
+| 2014 | 任务 151 报告追加「审核修正（review151-2）」 | `docs/tasks/reports/151-ie-reform-column.md` |
 | 1801 | 任务 148 审核修正（review148-5）：CA-R74 过渡说明以"2019-05-31 之前是否已作出最终决定"为界，删去原文不支持的"之后再发回重审不影响"；中英文结果说明与 SRC-570 登记备注统一为同一段写法（2019-05-31 前收件且该日前尚无最终决定的、2019-05-31 至 2026-09-10 收件的含之后发回重审的、该期间待重新考虑或经上诉、司法复核发回的，符合时间条件）；断言锁定新边界；判定不变 | `packages/engine/src/canada-full/family.ts`、`packages/engine/test/canada-family-full.test.ts`、`docs/SOURCES.md` |
 | 1802 | 任务 148 报告补审核修正一节（review148-5）；对照表过渡两行按 SRC-570 原句重写 | `docs/tasks/reports/148-ca-source-changes.md` |
 | 1803 | 任务 148 报告收尾（review148-6 通过）：事项 5 摘要的过渡条件改为引用 review148-5 修正后的对照表，标明该段为 review148-3 时的摘要；文末记第六轮通过 | `docs/tasks/reports/148-ca-source-changes.md` |
