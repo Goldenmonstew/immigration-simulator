@@ -1780,3 +1780,4 @@
 | # | 改动描述 | 涉及文件 |
 | --- | --- | --- |
 | 2320 | 按施行日期核对日本家族滞在担保资格，接入改革栏、问卷、分享与对比，固定主分支旧结果并登记官方来源及待确认事项。 | 日本政策参数、引擎、Web 问卷及结果、回归测试、`docs/SOURCES.md`、`docs/pending-details.md`、`docs/tasks/reports/160-jp-family-stay.md` |
+| 2301 | 依赖安全告警：锁文件里的 cross-spawn 7.0.6 升到 7.1.2（eslint 的传递依赖，仅开发工具链）；只改这一项 | `pnpm-lock.yaml` |
