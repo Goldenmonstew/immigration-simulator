@@ -1,6 +1,8 @@
 import {
   IRELAND_FULL_PATHWAY_TITLES,
-  ltrCovidEvidenceApplies,
+  ltrCovidCoverage,
+  ltrDependentResidenceStart,
+  ltrEvidenceScopes,
   type IePermission,
   type IeTrip,
   type IrelandFullPathwayId,
@@ -145,18 +147,39 @@ export function stepFields(step: number) {
   return steps[step].fields;
 }
 
+export function irelandLtrEvidenceScopes(draft: IrelandDraft) {
+  if (
+    !draft.ltr ||
+    draft.ltrStage === 'renewal' ||
+    !validDate(draft.simulationDate)
+  )
+    return undefined;
+  const principal = draft.pathways.includes('IE-LTR-PRINCIPAL');
+  const family = draft.pathways.includes('IE-LTR-FAMILY');
+  if (principal || family)
+    return ltrEvidenceScopes(draft.ltr, draft.simulationDate, {
+      principal,
+      family,
+    });
+  return undefined;
+}
+
+type LtrScopes = ReturnType<typeof irelandLtrEvidenceScopes>;
+
 export function shownField(
   field: IrelandField,
   draft: Pick<IrelandDraft, 'pathways' | 'familyStage' | 'ltrStage'>,
   /** The record the field sits in, for a question shown by a sibling answer. */
   record?: Record<string, unknown>,
+  ltrScopes?: LtrScopes,
 ) {
   if (field.when && record?.[field.when.name] !== field.when.is) return false;
-  if (
-    field.ltrCovidEvidence &&
-    !ltrCovidEvidenceApplies(draft.ltrStage === 'renewal', record)
-  )
-    return false;
+  if (field.ltrEvidence) {
+    const scope = record && ltrScopes?.[field.ltrEvidence.timeline].get(record);
+    return field.ltrEvidence.answer === 'automatic'
+      ? !!scope?.readsAutomatic
+      : !!scope?.dependentResidence;
+  }
   // The family stage decides what the family pathways assess. Without one,
   // independent Stamp 4 assesses the change alone and only the Irish
   // citizen's partner applies for family permission.
@@ -176,17 +199,26 @@ function prune(
   fields: IrelandFields,
   record: Record<string, unknown>,
   draft: IrelandDraft,
+  ltrScopes: LtrScopes,
 ) {
   const next: Record<string, unknown> = {};
   for (const [name, value] of Object.entries(record)) {
     const field = fields[name];
-    if (!field || !shownField(field, draft, record)) continue;
-    if (field.type === 'group' && isRecord(value)) {
-      const answers = prune(field.fields, value, draft);
+    if (!field || !shownField(field, draft, record, ltrScopes)) continue;
+    if (field.ltrEvidence?.answer === 'automatic') {
+      const covered = ltrCovidCoverage(record);
+      if (covered !== undefined)
+        next[name] = { from: record.from, to: record.to, covered };
+    } else if (field.ltrEvidence?.answer === 'dependentResidence') {
+      const starts = ltrDependentResidenceStart(record);
+      if (starts !== undefined)
+        next[name] = { from: record.from, to: record.to || undefined, starts };
+    } else if (field.type === 'group' && isRecord(value)) {
+      const answers = prune(field.fields, value, draft, ltrScopes);
       if (Object.keys(answers).length) next[name] = answers;
     } else if (field.type === 'list' && Array.isArray(value))
       next[name] = value.map((row) =>
-        isRecord(row) ? prune(field.fields, row, draft) : row,
+        isRecord(row) ? prune(field.fields, row, draft, ltrScopes) : row,
       );
     else next[name] = value;
   }
@@ -199,7 +231,12 @@ export function activeIrelandAnswers(draft: IrelandDraft): IrelandDraft {
   for (const step of visible)
     for (const name of steps[step].fields)
       answers[name] = (draft as unknown as Record<string, unknown>)[name];
-  const active = prune(topFields, answers, draft) as Partial<IrelandDraft>;
+  const active = prune(
+    topFields,
+    answers,
+    draft,
+    irelandLtrEvidenceScopes(draft),
+  ) as Partial<IrelandDraft>;
   if (active.eu) {
     const eu = { ...active.eu };
     delete eu.wa;
@@ -316,16 +353,19 @@ function checkFields(
   submit: boolean,
   errors: Errors,
   draft: IrelandDraft,
+  ltrScopes: LtrScopes,
 ) {
   for (const [name, field] of Object.entries(fields)) {
-    if (submit && !shownField(field, draft, record)) continue;
+    if (submit && !shownField(field, draft, record, ltrScopes)) continue;
     const id = `${prefix}-${name}`;
     const value = record[name];
     // Only a cleared date input leaves ''. Anywhere else '' is not an answer
     // and would read as a clear no, so it fails the type check below.
     if (
       value === undefined ||
-      (value === '' && (field.type === 'date' || field.type === 'datetime'))
+      (value === '' &&
+        !field.ltrEvidence &&
+        (field.type === 'date' || field.type === 'datetime'))
     ) {
       if (submit && field.required)
         errors[id] =
@@ -337,7 +377,7 @@ function checkFields(
     };
     switch (field.type) {
       case 'boolean':
-        if (field.ltrCovidEvidence) {
+        if (field.ltrEvidence?.answer === 'automatic') {
           if (!isRecord(value) || typeof value.covered !== 'boolean')
             errors[id] = 'ie.error.required';
           else if (
@@ -363,7 +403,20 @@ function checkFields(
           errors[id] = 'ie.error.required';
         break;
       case 'date':
-        if (typeof value !== 'string' || !validDate(value))
+        if (field.ltrEvidence?.answer === 'dependentResidence') {
+          if (
+            !isRecord(value) ||
+            (value.starts !== false &&
+              (typeof value.starts !== 'string' || !validDate(value.starts))) ||
+            typeof value.from !== 'string' ||
+            !validDate(value.from) ||
+            (value.to !== undefined &&
+              (typeof value.to !== 'string' ||
+                !validDate(value.to) ||
+                value.to < value.from))
+          )
+            errors[id] = 'ie.error.date';
+        } else if (typeof value !== 'string' || !validDate(value))
           errors[id] = 'ie.error.date';
         break;
       case 'datetime':
@@ -408,7 +461,15 @@ function checkFields(
         break;
       case 'group':
         if (isRecord(value))
-          checkFields(field.fields, value, id, submit, errors, draft);
+          checkFields(
+            field.fields,
+            value,
+            id,
+            submit,
+            errors,
+            draft,
+            ltrScopes,
+          );
         else errors[id] = 'ie.error.required';
         break;
       case 'list':
@@ -418,7 +479,15 @@ function checkFields(
         }
         value.forEach((row, i) => {
           if (isRecord(row))
-            checkFields(field.fields, row, `${id}-${i}`, submit, errors, draft);
+            checkFields(
+              field.fields,
+              row,
+              `${id}-${i}`,
+              submit,
+              errors,
+              draft,
+              ltrScopes,
+            );
           else errors[id] = 'ie.error.list';
         });
         break;
@@ -458,6 +527,7 @@ function checkStep(draft: IrelandDraft, step: number, submit: boolean) {
     submit,
     errors,
     draft,
+    submit && step === 5 ? irelandLtrEvidenceScopes(draft) : undefined,
   );
   if (step === 0 && submit && !draft.pathways.length)
     errors['ie-pathways'] = 'ie.error.pathways';

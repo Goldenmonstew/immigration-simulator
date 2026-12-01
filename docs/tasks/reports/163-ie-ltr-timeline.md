@@ -41,3 +41,30 @@
 
 - 私有快照路径拒绝写入。`<scratchpad>/ie-ltr-163/` 保留 `2026-12-01-ie-pq-455-covid-extension-ltr.xml`、`2026-12-01-ie-dete-archived-employment-notices.html`、`2022-07-20-ie-emn-migration-report-2020.pdf`。PQ 455 已有同字节快照，另两份交由统筹归档。
 - SRC-567 的 2022-05-27 声明说明最后一次延期后的及时递交续签安排。PQ 455 确认的是已公告的自动延期，后续续签回执如何计入 LTR 无明示依据，留作以后核对。
+
+## 审核修正（review163-1）
+
+### 1. 做了什么
+
+**建议的 commit** `Fix: 修正爱尔兰 LTR 延期、家属计时与分享证据（review163-1）`（PROGRESS 2381）。
+
+- 引擎与政策参数 — `packages/engine/src/{index.ts,ireland.ts,ireland-full/ltr.ts}`、`packages/policy-data/src/{index.ts,parameters/ireland-2026-11.ts}`。第四次延期按 SRC-567 ISD FAQ Q9–10（p7）及 Q114（pp29–30）核对。已确认的覆盖可计入，个案缺证仍可能为 `UNKNOWN`。同依据且完全包含的重叠凭证只去重，能辨认的新许可仍截断原延期。
+- 家属 C07 按 SRC-398 Introduction 和家属 FAQ 第 2 项，只计以该主申请人的配偶或受抚养家属身份合法居住的时间，并与主申请人的合格时间求交。每段家属登记可填写身份居住的实际开始日或明确确认整段不符合。证据绑定原登记起止日。旧档没有该项时，已有日期不足以证实达标的结果维持或变为 `UNKNOWN`，不会因旧时间线而新增 `MET`。
+- 问卷与分享 — `apps/web/app/ireland/simulate/fields.tsx`、`apps/web/i18n/countries/ireland-form.ts`、`apps/web/lib/{ireland-draft,ireland-fields}.ts`。问卷、分享和引擎共用日期证据适用范围。改登记日期或模拟日后，本地草稿保留原答案，分享和请求只采用当前有效的证据。家属身份日期与自动延期分别核对，明确否认与缺答分别处理。
+- 回归与记录 — `packages/engine/test/{ireland-full,ireland-ltr-timeline}.test.ts`、`apps/web/test/ireland-ltr-compat.test.tsx`、`apps/web/test/fixtures/ireland-task163-main.json`、`docs/{SOURCES,pending-details}.md`、`docs/tasks/reports/163-ie-ltr-timeline.md`、`PROGRESS.md`。按 SRC-567 司法部 2022-05-27 声明登记 PD-555。最后一次自动延期后的登记空档若可能决定门槛，输出 `UNKNOWN`，可能范围截至下一次登记或模拟日的前一天。
+
+### 2. 怎么验证的
+
+- 用与远端一致的 `origin/main`（`f118aa57`）运行原版本引擎、`draftStorage` 与 `encodeDraft`，生成五组旧草稿、旧链接和逐项结果。对照两种链接片段及中英文结果，保留本次有意改变的检查例外。旧家属案例覆盖原 `MET` 因缺身份材料变为 `UNKNOWN`，也覆盖较晚结婚的旧档原 `NOT_MET` 变为 `UNKNOWN`。
+- 引擎回归覆盖第四次延期窗口、个案缺证、成为家属前后的日期、同一许可的重叠记录及最后一次延期后的续签空档。Web 表驱动回归覆盖三个登记列表，核对显隐、原始分享载荷、请求、回读和引擎对证据的实际读取，并验证原证据从草稿回读后可随日期恢复。
+- 复核 SRC-398 指引、SRC-567 12 月 FAQ 和 5 月 27 日声明的现有归档，三项 SHA-256 与登记一致。FAQ 原站 HEAD 返回 403，本次用现有快照第 29–30 页核对 Q114。
+- `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 退出码 0，11,318 项通过、1 项跳过。`git diff --check` 和 `node scripts/check-sensitive.mjs --all` 通过。
+- `pnpm -r --workspace-concurrency=1 --filter web... build` 退出码 0。核对了问卷和政策静态产物，以及产物中的家属日期证据和续签待确认逻辑。
+
+### 3. 没做或没验证的
+
+- 暂存、提交、浏览器视觉检查与 e2e 由统筹执行。本轮复用已归档文件，无新增快照。
+
+### 4. 发现与建议
+
+- 2022-05-31 后的及时续签回执能否计入 LTR 仍取决于 ISD 的明确指引，已登记 PD-555。推演的等待范围用于判断门槛是否待确认，无法凭这段空档确认个案持有或符合续签回执。

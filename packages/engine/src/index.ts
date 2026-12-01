@@ -277,7 +277,7 @@ export {
 } from './germany-full';
 export type { DeFullRequest, DeFullRoute } from './germany-full';
 export { historicalResponsibilityApplies } from './germany-citizenship';
-export { ltrCovidCoverage, ltrCovidEvidenceApplies } from './ireland-full/ltr';
+export { ltrCovidCoverage, ltrDependentResidenceStart, ltrEvidenceScopes } from './ireland-full/ltr';
 export {
   IRELAND_CONDITION_IDS,
   IRELAND_DRAFT_BILL_PATHWAYS,

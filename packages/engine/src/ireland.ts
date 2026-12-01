@@ -221,13 +221,11 @@ export interface IeExtension extends IePermission {
 export function covidPermissionExpiry(
   expiry: IsoDate,
   day: IsoDate,
-  includeInferred = true,
 ): IsoDate {
   let end = expiry;
   let extended = false;
   for (const notice of ieFull.naturalisation.covidExtensions.value) {
-    if (notice.published > day || (!includeInferred && 'inferred' in notice))
-      continue;
+    if (notice.published > day) continue;
     const inWindow = end >= notice.expiringFrom && end <= notice.expiringTo;
     if ('months' in notice) {
       if (inWindow) {

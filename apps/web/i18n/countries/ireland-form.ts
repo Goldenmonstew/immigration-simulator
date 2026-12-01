@@ -319,6 +319,22 @@ const messages = {
     '如能确认持证人在整段自动延期期间居住在爱尔兰共和国，且原许可按相同条件继续有效，选「是」。如确认没有符合条件的自动延期，选「否」。只能确认部分期间或资料不足时留空。家属路线请分别按主申请人和家属的许可记录填写。',
     'Choose Yes if you can confirm that the permit holder lived in the Republic of Ireland and remained covered on the original terms throughout the automatic extension. Choose No if there was no qualifying extension. Leave blank if only part of the period can be confirmed or if you are unsure. For a dependant application, answer separately for the principal and dependant.',
   ],
+  'ie.hint.dependentRegisteredPeriods': [
+    '每段登记填一行，并标明何时起以该主申请人的配偶或受抚养家属身份在爱尔兰合法居住。身份中断时分段填写。',
+    'Add one row per registration and indicate when lawful residence in Ireland as this principal’s spouse or dependant began. Use separate rows if that status was interrupted.',
+  ],
+  'ie.form.noDependentResidence': [
+    '这段登记没有以该身份合法居住的日期',
+    'No lawful residence in that capacity during this registration',
+  ],
+  'ie.hint.dependentResidenceFrom': [
+    '若整段登记都符合，填登记开始日。较晚才符合则填实际开始日。整段都不符合时勾选下方选项，无法确认时留空。若在登记到期前停止以该身份居住，按实际结束日填写，只有原许可到期确实触发延期才确认自动延期。',
+    'Enter the registration start if you qualified throughout, or the actual date that residence began. Tick the box below if none of the registration qualifies, or leave blank if unsure. If you stopped living in that capacity before expiry, record the actual end of that residence. Confirm an extension only if the original permission expired and was automatically extended.',
+  ],
+  'ie.hint.dependentCovidExtensionEvidence': [
+    '只有家属在整段自动延期期间仍以该主申请人的配偶或受抚养家属身份在爱尔兰共和国合法居住、且原许可按相同条件继续有效时才选「是」。确认没有符合条件的延期时选「否」，资料不足时留空。',
+    'Choose Yes only if the dependant continued to live lawfully in the Republic of Ireland as this principal’s spouse or dependant throughout the automatic extension, with the original permission continuing on the same terms. Choose No if there was no qualifying extension. Leave blank if unsure.',
+  ],
   'ie.hint.maintenance': [
     '已持有 LTR 时，填写获批后的条件与续期材料。',
     'If you already hold LTR, enter the post-grant conditions and renewal evidence.',
@@ -1106,6 +1122,14 @@ const messages = {
   'ie.field.covidExtensionEvidence': [
     '能确认该许可的新冠自动延期符合原条件',
     'Can you confirm that the COVID automatic extension applied on the original terms?',
+  ],
+  'ie.field.dependentResidenceFrom': [
+    '该段登记中以配偶或受抚养家属身份合法居住的开始日期',
+    'Start of lawful residence as a spouse or dependant for this registration',
+  ],
+  'ie.field.dependentCovidExtensionEvidence': [
+    '能确认家属在原条件自动延期期间以该身份合法居住',
+    'Can you confirm lawful residence as a spouse or dependant during the automatic extension?',
   ],
   'ie.field.councilRegisteredOn': [
     '在医学委员会注册的日期',

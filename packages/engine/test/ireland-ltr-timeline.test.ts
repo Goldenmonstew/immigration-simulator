@@ -33,6 +33,18 @@ function withCoverage<T extends { from: string; to: string }>(
   };
 }
 
+function asDependant<T extends { from: string; to?: string }>(
+  period: T,
+  starts: string | false | undefined,
+) {
+  const { from, to } = period;
+  return {
+    ...period,
+    dependentResidenceEvidence:
+      starts === undefined ? undefined : { from, to, starts },
+  };
+}
+
 function residence(
   ltr: IrelandLtr,
   simulationDate = filingDay,
@@ -86,7 +98,7 @@ test('the notice publication date and final expiry bound the time counted', () =
       withCoverage({ ...qualifying, from: '2017-06-02' }, true),
     ],
   };
-  expect(residence(tooShort, '2022-08-01')?.status).toBe('NOT_MET');
+  expect(residence(tooShort, filingDay)?.status).toBe('NOT_MET');
 });
 
 test('the original Stamp/IRP basis controls extension time and a new grant ends it', () => {
@@ -133,25 +145,94 @@ test('confirmed COVID time can count without a later card, and overlapping regis
   ).toBe('NOT_MET');
 });
 
-test('the inferred fourth notice leaves a material extension unknown', () => {
+test('Q114 can follow the third notice at their overlapping boundary', () => {
+  expect(covidPermissionExpiry('2020-08-20', '2020-08-17')).toBe('2020-09-20');
+  expect(covidPermissionExpiry('2020-08-20', '2020-08-18')).toBe('2020-10-20');
+});
+
+test.each([
+  ['2020-09-01', '2020-10-01'],
+  ['2020-09-15', '2020-10-15'],
+  ['2020-09-20', '2020-10-20'],
+])('Q114 extends %s one month from its own expiry', (expiry, until) => {
+  // Before publication of the fifth notice, the fourth is the last applicable one.
+  expect(covidPermissionExpiry(expiry, '2020-09-17')).toBe(until);
+});
+
+test.each([
+  [true, 'MET'],
+  [false, 'NOT_MET'],
+  [undefined, 'UNKNOWN'],
+] as const)('fourth-notice coverage %s yields %s for C01', (answer, status) => {
   const check = residence(
     {
       registeredPeriods: [
         withCoverage(
-          {
-            ...qualifying,
-            from: '2015-09-10',
-            to: '2020-09-01',
-          },
-          true,
+          { ...qualifying, from: '2015-09-10', to: '2020-09-01' },
+          answer,
         ),
       ],
     },
     '2020-09-11',
   );
-  expect(check?.status).toBe('UNKNOWN');
-  expect(check?.pendingDetails).toContain('PD-555');
+  expect(check?.status).toBe(status);
+  if (answer === true) {
+    expect(check?.sources).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          srcId: 'SRC-567',
+          locator: expect.stringContaining('Q114 (pp29–30)'),
+        }),
+      ]),
+    );
+  }
+  if (answer === undefined) expect(check?.pendingDetails).toContain('PD-555');
 });
+
+test.each([
+  { from: qualifying.from, to: '2020-01-01' },
+  { from: '2020-01-01', to: '2020-02-01' },
+  { from: '2021-08-31', to: qualifying.to },
+  { from: qualifying.from, to: qualifying.to },
+])(
+  'same-basis overlapping evidence only deduplicates dates: %j',
+  (duplicate) => {
+    const records = [
+      withCoverage(qualifying, true),
+      { ...qualifying, ...duplicate },
+    ];
+    for (const registeredPeriods of [records, [...records].reverse()]) {
+      expect(residence({ registeredPeriods })?.status).toBe('MET');
+    }
+  },
+);
+
+test.each([
+  ['2022-05-31', '2022-06-03', 'NOT_MET', false],
+  ['2022-06-02', '2022-06-03', 'UNKNOWN', true],
+  ['2022-06-02', '2022-06-01', 'MET', false],
+  ['2022-06-02', '2022-06-05', 'UNKNOWN', true],
+] as const)(
+  'post-cap renewal gap at %s with next card %s yields %s',
+  (day, next, status, pending) => {
+    const check = residence(
+      {
+        registeredPeriods: [
+          withCoverage({ ...qualifying, from: '2017-06-02' }, true),
+          { ...renewed, from: next },
+        ],
+      },
+      day,
+    );
+    expect(check?.status).toBe(status);
+    expect(
+      check?.sources.some(({ locator }) =>
+        locator?.includes('employees awaiting IRP'),
+      ),
+    ).toBe(pending);
+    if (pending) expect(check?.pendingDetails).toContain('PD-555');
+  },
+);
 
 test.each([
   [true, true, 'MET'],
@@ -172,7 +253,9 @@ test.each([
             principalHoldsLtr: true,
             eligibleDependentRelationship: true,
             principalQualifyingPeriods: [withCoverage({ from, to }, sponsor)],
-            dependentRegisteredPeriods: [withCoverage({ from, to }, applicant)],
+            dependentRegisteredPeriods: [
+              asDependant(withCoverage({ from, to }, applicant), from),
+            ],
           },
         },
         filingDay,
@@ -181,6 +264,60 @@ test.each([
     ).toBe(status);
   },
 );
+
+test.each([
+  ['2017-06-01', 'MET'],
+  ['2021-09-29', 'NOT_MET'],
+  ['2021-10-01', 'NOT_MET'],
+  [false, 'NOT_MET'],
+  [undefined, 'UNKNOWN'],
+] as const)(
+  'dependant lawful residence from %s yields %s',
+  (dependentResidenceFrom, status) => {
+    const check = residence(
+      {
+        validPermission: true,
+        family: {
+          principalHoldsLtr: true,
+          eligibleDependentRelationship: true,
+          principalQualifyingPeriods: [withCoverage(qualifying, true), renewed],
+          dependentRegisteredPeriods: [
+            asDependant(withCoverage(qualifying, true), dependentResidenceFrom),
+            asDependant({ from: renewed.from }, renewed.from),
+          ],
+        },
+      },
+      filingDay,
+      dependant,
+    );
+    expect(check?.status).toBe(status);
+  },
+);
+
+test('C07 can depend on post-cap pending time only when it overlaps qualifying sponsor time', () => {
+  const { to } = qualifying;
+  const from = '2017-06-02';
+  const applicant = asDependant(withCoverage({ from, to }, true), from);
+  for (const [sponsor, status] of [
+    [{ from, to: '2022-05-31' }, 'UNKNOWN'],
+    [{ from, to: '2020-03-19' }, 'NOT_MET'],
+  ] as const) {
+    const check = residence(
+      {
+        validPermission: true,
+        family: {
+          principalHoldsLtr: true,
+          eligibleDependentRelationship: true,
+          principalQualifyingPeriods: [sponsor],
+          dependentRegisteredPeriods: [applicant],
+        },
+      },
+      '2022-06-02',
+      dependant,
+    );
+    expect(check?.status).toBe(status);
+  }
+});
 
 test('missing registration dates stay unknown and LTR renewals do not read extension evidence', () => {
   expect(residence({})?.status).toBe('UNKNOWN');

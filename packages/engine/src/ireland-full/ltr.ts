@@ -1,11 +1,12 @@
 import {
   irelandFull2026_11 as full,
   irelandLtrTimelineSources,
+  irelandLtrPendingRenewalSource,
 } from '@uk-immigration/policy-data';
 import { addDays } from '../dates';
 import { covidPermissionExpiry } from '../ireland';
 import type { IsoDate } from '../types';
-import { all, character, permissionValidity, registeredMonths } from './common';
+import { all, character, mergePeriods, permissionValidity, registeredMonths } from './common';
 import type {
   IrelandAssessment,
   IrelandCharacter,
@@ -17,7 +18,7 @@ import type { IrelandBurden } from './work';
 
 const p = full.ltr.value;
 const covidNotices = full.naturalisation.covidExtensions.value;
-const lastCovidNotice = covidNotices[covidNotices.length - 1];
+const covidExpiryCap = covidNotices[covidNotices.length - 1].expiringTo;
 
 type LtrBasis =
   | 'gep'
@@ -41,12 +42,19 @@ interface LtrRegistration extends IrelandResidencePeriod {
   };
 }
 
+interface LtrPrincipalRegistration extends LtrRegistration {
+  basis: LtrBasis;
+  /** Evidence of the qualifying underlying grant and corresponding Stamp/IRP. */
+  evidence?: boolean;
+}
+
+interface LtrDependantRegistration extends LtrRegistration {
+  /** When lawful residence as this principal's spouse or dependant began, or none. */
+  dependentResidenceEvidence?: IrelandResidencePeriod & { starts: IsoDate | false };
+}
+
 export interface IrelandLtr {
-  registeredPeriods?: (LtrRegistration & {
-    basis: LtrBasis;
-    /** Evidence of the qualifying underlying grant and corresponding Stamp/IRP. */
-    evidence?: boolean;
-  })[];
+  registeredPeriods?: LtrPrincipalRegistration[];
   councilRegisteredOn?: IsoDate;
   historicPublicDoctorEvidence?: boolean;
   employment?: 'employed' | 'self-employed' | 'unemployed';
@@ -62,7 +70,7 @@ export interface IrelandLtr {
     eligibleDependentRelationship?: boolean;
     principalHoldsLtr?: boolean;
     principalQualifyingPeriods?: LtrRegistration[];
-    dependentRegisteredPeriods?: LtrRegistration[];
+    dependentRegisteredPeriods?: LtrDependantRegistration[];
   };
   /** If the applicant already holds LTR, provide post-grant conditions and renewal evidence. */
   maintenance?: {
@@ -78,25 +86,6 @@ export interface IrelandLtr {
   familyOrRenewalFeeConfirmed?: boolean;
 }
 
-/** Scope of the optional evidence question, independent of the simulation date. */
-export function ltrCovidEvidenceApplies(
-  renewal: boolean,
-  period?: { from?: unknown; to?: unknown; basis?: unknown; evidence?: unknown },
-) {
-  return (
-    !renewal &&
-    typeof period?.from === 'string' &&
-    period.from !== '' &&
-    typeof period.to === 'string' &&
-    period.to >= period.from &&
-    period.to >= covidNotices[0].expiringFrom &&
-    period.to < lastCovidNotice.expiringTo &&
-    period.basis !== 'ict' &&
-    period.basis !== 'other-excluded' &&
-    period.evidence !== false
-  );
-}
-
 export function ltrCovidCoverage(period: Partial<LtrRegistration>) {
   const evidence = period.covidExtensionEvidence;
   if (evidence && evidence.from === period.from && evidence.to === period.to)
@@ -104,33 +93,188 @@ export function ltrCovidCoverage(period: Partial<LtrRegistration>) {
   return undefined;
 }
 
-function ltrCovidPeriods(
-  period: LtrRegistration,
-  timeline: readonly LtrRegistration[],
+export function ltrDependentResidenceStart(period: Partial<LtrDependantRegistration>) {
+  const evidence = period.dependentResidenceEvidence;
+  if (evidence && evidence.from === period.from && evidence.to === (period.to || undefined))
+    return evidence.starts;
+  return undefined;
+}
+
+type RegistrationWindow = { from: IsoDate; to: IsoDate };
+interface LtrEvidenceScope {
+  automatic?: RegistrationWindow;
+  pending?: RegistrationWindow;
+  dependentResidence?: boolean;
+  readsAutomatic?: boolean;
+}
+
+function principalPeriodFacts(data: IrelandLtr, period: LtrPrincipalRegistration) {
+  let { from, evidence } = period;
+  if (period.basis === 'public-sho-registrar') {
+    evidence = all(
+      evidence,
+      data.historicPublicDoctorEvidence,
+      from < p.doctorTransition ? true : undefined,
+      data.councilRegisteredOn ? true : undefined,
+    );
+    if (data.councilRegisteredOn && data.councilRegisteredOn > from)
+      from = data.councilRegisteredOn;
+  }
+  if (
+    evidence !== false &&
+    (period.basis === 'multi-site-doctor' || period.basis === 'uncertain')
+  )
+    evidence = undefined;
+  return { from, evidence };
+}
+
+function registrationWindows(
+  period: LtrRegistration & { basis?: LtrBasis },
+  timeline: readonly (LtrRegistration & { basis?: LtrBasis })[],
   day: IsoDate,
-) {
+): LtrEvidenceScope {
   const expiry = period.to;
-  if (!expiry || !ltrCovidEvidenceApplies(false, period)) return {};
+  if (
+    !period.from || !expiry || expiry < period.from || expiry >= day ||
+    expiry < covidNotices[0].expiringFrom || expiry > covidExpiryCap
+  )
+    return {};
   const from = addDays(expiry, 1);
   if (from >= day) return {};
-  const nextStart = timeline
-    .filter((next) => next.from > period.from)
-    .map((next) => next.from)
-    .sort()[0];
+  let nextStart: IsoDate | undefined;
+  for (const next of timeline) {
+    if (!next.from || (next.to && next.to < next.from)) continue;
+    const sameBasis = next.basis === period.basis;
+    // Contained evidence of the same permission does not replace it. A
+    // covering record already supplies the days after the shorter record.
+    if (
+      sameBasis && next.from <= period.from && (!next.to || next.to > expiry)
+    )
+      return {};
+    if (
+      next.from <= period.from ||
+      (sameBasis && next.to && next.to <= expiry)
+    )
+      continue;
+    if (nextStart === undefined || next.from < nextStart) nextStart = next.from;
+  }
   if (nextStart && nextStart <= from) return {};
-  const coverage = ltrCovidCoverage(period);
-  if (coverage === false) return {};
-  // A different registered permission ends the extension, even on an
-  // excluded basis. Gaps beyond the final announcement remain gaps.
-  const until = (includeInferred: boolean) => {
-    const end = covidPermissionExpiry(expiry, day, includeInferred);
-    const to = nextStart && nextStart <= end ? addDays(nextStart, -1) : end;
-    return to >= from ? { from, to } : undefined;
-  };
+  const lastDay = addDays(nextStart && nextStart < day ? nextStart : day, -1);
+  const end = covidPermissionExpiry(expiry, day);
+  const to = end < lastDay ? end : lastDay;
   return {
-    certain: coverage === true ? until(false) : undefined,
-    possible: until(true),
+    automatic: to >= from ? { from, to } : undefined,
+    // SRC-567: the receipt may establish lawful presence after the final
+    // automatic extension. Its LTR treatment remains open (PD-555).
+    pending: end === covidExpiryCap && lastDay > covidExpiryCap
+      ? { from: addDays(covidExpiryCap, 1), to: lastDay }
+      : undefined,
   };
+}
+
+const overlaps = (range: IrelandResidencePeriod, other: RegistrationWindow) =>
+  range.from <= other.to && (!range.to || range.to >= other.from);
+
+function ltrWindows(
+  period: LtrRegistration,
+  scope: LtrEvidenceScope,
+  from = period.from,
+) {
+  if (!from || (period.to && from > period.to)) return [];
+  return [{ from, to: period.to }, scope.automatic, scope.pending].filter(
+    (range) => range !== undefined,
+  );
+}
+
+/** The engine and questionnaire use the same windows for each dated answer. */
+export function ltrEvidenceScopes(
+  data: IrelandLtr,
+  day: IsoDate,
+  paths: { principal?: boolean; family?: boolean },
+) {
+  const scopes = {
+    registeredPeriods: new Map<object, LtrEvidenceScope>(),
+    principalQualifyingPeriods: new Map<object, LtrEvidenceScope>(),
+    dependentRegisteredPeriods: new Map<object, LtrEvidenceScope>(),
+  };
+  if (paths.principal) {
+    const timeline = data.registeredPeriods ?? [];
+    for (const period of timeline) {
+      if (
+        !period.basis || period.basis === 'ict' ||
+        period.basis === 'other-excluded'
+      )
+        continue;
+      const { from, evidence } = principalPeriodFacts(data, period);
+      if (evidence === false || (period.to && from > period.to)) continue;
+      const scope = registrationWindows(period, timeline, day);
+      scopes.registeredPeriods.set(period, { ...scope, readsAutomatic: !!scope.automatic });
+    }
+  }
+  if (!paths.family) return scopes;
+
+  const sponsor = data.family?.principalQualifyingPeriods;
+  const dependant = data.family?.dependentRegisteredPeriods;
+  if (!sponsor?.length || !dependant?.length) return scopes;
+
+  const lastDay = addDays(day, -1);
+  const sponsorPlans = sponsor.map((period) => ({
+    period,
+    scope: registrationWindows(period, sponsor, day),
+  }));
+  const sponsorWindows = mergePeriods(
+    sponsorPlans.flatMap(({ period, scope }) => ltrWindows(period, scope)),
+    lastDay,
+  );
+  const dependantWindows = mergePeriods(
+    dependant.flatMap((period) => {
+      const scope = registrationWindows(period, dependant, day);
+      const relevant = (range?: IrelandResidencePeriod) =>
+        !!range && sponsorWindows.some((other) => overlaps(range, other));
+      if (!ltrWindows(period, scope).some(relevant)) return [];
+
+      const starts = ltrDependentResidenceStart(period);
+      const from = starts && starts > period.from ? starts : period.from;
+      const windows = starts === false ? [] : ltrWindows(period, scope, from);
+      const automatic = windows.length && relevant(scope.automatic)
+        ? scope.automatic
+        : undefined;
+      scopes.dependentRegisteredPeriods.set(period, {
+        dependentResidence: true,
+        automatic,
+        pending: windows.length && relevant(scope.pending) ? scope.pending : undefined,
+        readsAutomatic: !!starts && !!automatic,
+      });
+      return windows;
+    }),
+    lastDay,
+  );
+  for (const { period, scope } of sponsorPlans) {
+    const relevant = (range?: IrelandResidencePeriod) =>
+      !!range && dependantWindows.some((other) => overlaps(range, other));
+    const automatic = relevant(scope.automatic) ? scope.automatic : undefined;
+    scopes.principalQualifyingPeriods.set(period, {
+      automatic,
+      pending: relevant(scope.pending) ? scope.pending : undefined,
+      readsAutomatic: !!automatic,
+    });
+  }
+  return scopes;
+}
+
+function addExtension(
+  period: LtrRegistration,
+  scope: LtrEvidenceScope | undefined,
+  qualified: boolean,
+  certain: IrelandResidencePeriod[],
+  possible: IrelandResidencePeriod[],
+) {
+  if (!scope?.automatic) return false;
+  const coverage = scope.readsAutomatic ? ltrCovidCoverage(period) : undefined;
+  if (coverage === false) return false;
+  if (coverage === true && qualified) certain.push(scope.automatic);
+  possible.push(scope.automatic);
+  return true;
 }
 
 function reckonableMonths(
@@ -154,9 +298,20 @@ function covidDetail(a: IrelandAssessment, considered: boolean) {
     : '';
 }
 
+function pendingRenewalDetail(a: IrelandAssessment, relevant: boolean) {
+  return relevant
+    ? a.L(
+        ' 门槛可能取决于最后一次自动延期结束后凭及时续签回执等候处理的期间，该期间能否计入 LTR 待确认（PD-555）。',
+        ' The threshold may depend on time spent awaiting a timely IRP renewal after the final automatic extension. Whether that time counts for LTR is unknown (PD-555).',
+      )
+    : '';
+}
+
 function principalResidence(a: IrelandAssessment, data: IrelandLtr) {
   const certain: IrelandResidencePeriod[] = [];
   const possible: IrelandResidencePeriod[] = [];
+  const pending: IrelandResidencePeriod[] = [];
+  const scopes = ltrEvidenceScopes(data, a.day, { principal: true }).registeredPeriods;
   let specialStatus: boolean | undefined;
   let special = false;
   let consideredExtensions = false;
@@ -168,23 +323,9 @@ function principalResidence(a: IrelandAssessment, data: IrelandLtr) {
       period.basis === 'other-excluded'
     )
       continue;
-    let evidence = period.evidence;
-    let from = period.from;
-    if (period.basis === 'public-sho-registrar') {
-      special = true;
-      evidence = all(
-        evidence,
-        data.historicPublicDoctorEvidence,
-        period.from < p.doctorTransition ? true : undefined,
-        data.councilRegisteredOn ? true : undefined,
-      );
-      if (data.councilRegisteredOn && data.councilRegisteredOn > from)
-        from = data.councilRegisteredOn;
-    }
-    if (period.basis === 'multi-site-doctor' || period.basis === 'uncertain') {
-      special ||= period.basis === 'multi-site-doctor';
-      if (evidence !== false) evidence = undefined;
-    }
+    const { from, evidence } = principalPeriodFacts(data, period);
+    special ||= period.basis === 'public-sho-registrar' ||
+      period.basis === 'multi-site-doctor';
     if (period.basis === 'hosting' || period.basis === 'hosting-stamp4')
       special = true;
     if (
@@ -196,35 +337,33 @@ function principalResidence(a: IrelandAssessment, data: IrelandLtr) {
       specialStatus =
         evidence === true || specialStatus === true ? true : evidence;
     }
-    if (evidence === true) certain.push({ ...period, from });
-    if (evidence !== false) possible.push({ ...period, from });
-    if (evidence !== false && (!period.to || from <= period.to)) {
-      const extension = ltrCovidPeriods(period, timeline, a.day);
-      if (evidence === true && extension.certain) certain.push(extension.certain);
-      if (extension.possible) {
-        possible.push(extension.possible);
-        consideredExtensions = true;
-      }
-    }
+    if (evidence === true) certain.push({ from, to: period.to });
+    if (evidence !== false) possible.push({ from, to: period.to });
+    const scope = scopes.get(period);
+    if (addExtension(period, scope, evidence === true, certain, possible))
+      consideredExtensions = true;
+    if (scope?.pending) pending.push(scope.pending);
   }
-  const met =
-    data.registeredPeriods === undefined
-      ? undefined
-      : reckonableMonths(certain, possible, a.day);
+  const met = data.registeredPeriods === undefined
+    ? undefined
+    : reckonableMonths(certain, possible, a.day);
+  const pendingRenewal = met === false && pending.length > 0 &&
+    registeredMonths([...possible, ...pending], a.day, p.months) !== false;
   const residenceCheck = a.add(
     'C01',
-    met,
+    pendingRenewal ? undefined : met,
     a.L(
       `须累计 ${p.months} 个月合格 Stamp 1／4 登记；按 IRP 或护照章有效期去重，空档不计。ICT、家庭等基础不可替代合格就业许可（PD-335）。`,
       `Accumulate ${p.months} months of qualifying Stamp 1 or 4 registration, deduplicating IRP or stamp periods and excluding gaps. ICT, family and other excluded bases do not substitute for employment permission (PD-335).`,
-    ) + covidDetail(a, consideredExtensions),
-    ['PD-335', ...(consideredExtensions ? ['PD-555'] : [])],
+    ) + covidDetail(a, consideredExtensions) + pendingRenewalDetail(a, pendingRenewal),
+    ['PD-335', ...(consideredExtensions || pendingRenewal ? ['PD-555'] : [])],
   );
   if (consideredExtensions)
     residenceCheck.sources = [
       ...residenceCheck.sources,
       ...irelandLtrTimelineSources,
     ];
+  if (pendingRenewal) residenceCheck.sources.push(irelandLtrPendingRenewalSource);
   if (special)
     a.add(
       'C02',
@@ -238,19 +377,30 @@ function principalResidence(a: IrelandAssessment, data: IrelandLtr) {
     );
 }
 
-function familyTimeline(timeline: readonly LtrRegistration[], day: IsoDate) {
-  const certain: IrelandResidencePeriod[] = [...timeline];
-  const possible: IrelandResidencePeriod[] = [...timeline];
+function familyTimeline(
+  timeline: readonly LtrDependantRegistration[],
+  scopes: ReadonlyMap<object, LtrEvidenceScope>,
+  dependant: boolean,
+) {
+  const certain: IrelandResidencePeriod[] = [];
+  const possible: IrelandResidencePeriod[] = [];
+  const pending: IrelandResidencePeriod[] = [];
   let consideredExtensions = false;
+  let hasDependantEvidence = false;
   for (const period of timeline) {
-    const extension = ltrCovidPeriods(period, timeline, day);
-    if (extension.certain) certain.push(extension.certain);
-    if (extension.possible) {
-      possible.push(extension.possible);
+    const scope = scopes.get(period);
+    const starts = scope?.dependentResidence ? ltrDependentResidenceStart(period) : undefined;
+    const from = starts && starts > period.from ? starts : period.from;
+    if (starts !== undefined) hasDependantEvidence = true;
+    if (starts === false || (period.to && from > period.to)) continue;
+    const qualified = !dependant || !!starts;
+    if (qualified) certain.push({ from, to: period.to });
+    possible.push({ from, to: period.to });
+    if (addExtension(period, scope, qualified, certain, possible))
       consideredExtensions = true;
-    }
+    if (scope?.pending) pending.push(scope.pending);
   }
-  return { certain, possible, consideredExtensions };
+  return { certain, possible, pending, consideredExtensions, hasDependantEvidence };
 }
 
 function overlappingRegistrations(
@@ -343,13 +493,16 @@ export function longTermResidence(
     const f = data.family;
     let qualifyingHistory: boolean | undefined = renewal ? true : undefined;
     let consideredExtensions = false;
+    let pendingRenewal = false;
+    let showDependantEvidence = false;
     if (
       !renewal &&
       f?.dependentRegisteredPeriods &&
       f.principalQualifyingPeriods
     ) {
-      const dependent = familyTimeline(f.dependentRegisteredPeriods, day);
-      const principal = familyTimeline(f.principalQualifyingPeriods, day);
+      const scopes = ltrEvidenceScopes(data, day, { family: true });
+      const dependent = familyTimeline(f.dependentRegisteredPeriods, scopes.dependentRegisteredPeriods, true);
+      const principal = familyTimeline(f.principalQualifyingPeriods, scopes.principalQualifyingPeriods, false);
       consideredExtensions =
         dependent.consideredExtensions || principal.consideredExtensions;
       qualifyingHistory = reckonableMonths(
@@ -357,6 +510,20 @@ export function longTermResidence(
         overlappingRegistrations(dependent.possible, principal.possible, day),
         day,
       );
+      pendingRenewal = qualifyingHistory === false &&
+        (dependent.pending.length > 0 || principal.pending.length > 0) &&
+        registeredMonths(
+          overlappingRegistrations(
+            [...dependent.possible, ...dependent.pending],
+            [...principal.possible, ...principal.pending],
+            day,
+          ),
+          day,
+          p.months,
+        ) !== false;
+      showDependantEvidence = dependent.hasDependantEvidence || qualifyingHistory === undefined ||
+        pendingRenewal;
+      if (pendingRenewal) qualifyingHistory = undefined;
     }
     const familyCheck = add(
       'C07',
@@ -373,11 +540,20 @@ export function longTermResidence(
       ) : L(
         `主申请人须持 LTR Stamp 4，家属在同一合格期间合法登记累计 ${p.months} 个月，且在境内递交（PD-335）。`,
         `The principal must hold LTR Stamp 4. The dependant needs ${p.months} months of lawful overlapping registration and must apply in the State (PD-335).`,
-      ) + covidDetail(a, consideredExtensions),
-      ['PD-335', ...(consideredExtensions ? ['PD-555'] : [])],
+      ) + (showDependantEvidence ? L(
+        ' 只计算家属以该主申请人的配偶或受抚养家属身份在爱尔兰合法居住的时段。缺少该身份的时段证明且会影响门槛时，结果为待确认。',
+        ' Only lawful residence in Ireland as this principal’s spouse or dependant counts. If missing evidence of that status could affect the threshold, the result is unknown.',
+      ) : '') + covidDetail(a, consideredExtensions) + pendingRenewalDetail(a, pendingRenewal),
+      ['PD-335', ...(consideredExtensions || pendingRenewal ? ['PD-555'] : [])],
     );
+    if (showDependantEvidence)
+      familyCheck.sources = [...familyCheck.sources, {
+        srcId: 'SRC-398',
+        locator: 'Introduction; Can my spouse/dependent apply for Long Term Residence?, item 2',
+      }];
     if (consideredExtensions)
       familyCheck.sources = [...familyCheck.sources, ...irelandLtrTimelineSources];
+    if (pendingRenewal) familyCheck.sources.push(irelandLtrPendingRenewalSource);
   }
   const m = data.maintenance;
   if (m || renewal) {

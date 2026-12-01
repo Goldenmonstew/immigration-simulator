@@ -1775,4 +1775,5 @@
 | 1958 | 任务 154 报告补审核修正（review154-3）一节，修正稀疏检出验收描述并登记实际发布待核对项 | `docs/tasks/reports/154-low-audit-items.md` |
 | 2300 | 爱尔兰网页测试的慢用例超时由 30 秒放宽到 120 秒：CI 机器上"政策页列出全部待定细节"用例实际约 32 秒，main 的 check 因此失败、发布被跳过 | `apps/web/test/ireland.test.tsx` |
 | 2380 | 任务 163：按 LTR 主申请人与家属的合格登记时间线核对 COVID 自动延期，复用公告参数，补来源、证据问卷、旧档和分享回归及任务报告 | 爱尔兰引擎、政策参数、问卷与测试，`docs/SOURCES.md`、`docs/pending-details.md`、`docs/tasks/reports/163-ie-ltr-timeline.md` |
+| 2381 | 任务 163 审核修正（review163-1）：按 ISD FAQ Q114 计第四次自动延期；C07 只计合格身份的同期登记；统一日期证据的问卷、请求和分享，重叠凭证去重及续签空档按 PD-555 待确认；补主分支旧草稿、旧链接与回归 | 爱尔兰引擎、政策参数、问卷和测试，`docs/{SOURCES,pending-details}.md`、`docs/tasks/reports/163-ie-ltr-timeline.md` |
 | 2301 | 依赖安全告警：锁文件里的 cross-spawn 7.0.6 升到 7.1.2（eslint 的传递依赖，仅开发工具链）；只改这一项 | `pnpm-lock.yaml` |
