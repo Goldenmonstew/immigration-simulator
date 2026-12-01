@@ -236,8 +236,8 @@ function currentBudget(
   const partner = id === 'AU-PARTNER';
   const stream = r.partnerApplication?.stream ?? r.partner?.stream;
   const offshore = stream === 'offshore';
-  // SRC-600 reg 2.12C(10)–(11): every applicant in an onshore application
-  // lodged from the start date, unless the primary holds a Pacific passport.
+  // The family estimate assumes a single combined lodgement (SRC-600,
+  // reg 2.12C(10) table item 4 and reg 2.12C(11)).
   const onshoreRate = charges.onshoreApplication.value;
   const onshoreApplies = partner && date >= onshoreRate.from && !offshore;
   const onshoreCharge = onshoreApplies
@@ -294,25 +294,24 @@ function currentBudget(
   const secondRatesEn = employer
     ? `For applicants assessed as chargeable, ${money(charges.employerPrimarySecond.value)} for the primary applicant and ${money(rate.second)} for each additional adult.`
     : `${money(rate.second)} per chargeable person.`;
-  // The estimate assumes the primary and every additional applicant lodge
-  // together; a later combined applicant is assessed on their own date and place.
   const passportOpen =
     onshoreApplies && f?.pacificRegionalPassport === undefined;
   const onshoreZh = passportOpen
     ? '是否加收 onshore application charge 取决于主申请人的护照。'
     : onshoreCharge
-      ? `第一期含 onshore application charge ${money(onshoreCharge)}（按主申请人与所有副申请人同时递交估算；副申请人在生效日后另行申请并合并的，按其本人的申请日与所在地判断）。`
+      ? `第一期含 onshore application charge ${money(onshoreCharge)}。`
       : '';
   const onshoreEn = passportOpen
     ? " Whether the onshore application charge applies depends on the primary applicant's passport."
     : onshoreCharge
-      ? ` First instalment includes onshore application charge ${money(onshoreCharge)}. This estimate assumes every applicant lodges at the same time; an additional applicant who applies later and is combined is assessed on their own application date and location.`
+      ? ` First instalment includes onshore application charge ${money(onshoreCharge)}.`
       : '';
+  // SRC-600 reg 2.12C(10)(a)(ii), (b)–(c) and Sch 13 cl 16901.
   const extraPartnerZh = partner
-    ? `费用在合并申请时缴纳，已合并递交的永久阶段另收 AUD 0。符合条件的现持或曾持 300 签证者适用不同的境内费率。${onshoreRate.from} 起在澳境内递交，每位申请人的第一期含 onshore application charge ${money(onshoreRate.amount)}，主申请人持太平洋地区护照的除外。${onshoreZh}`
+    ? `费用在合并申请时缴纳，已合并递交的永久阶段另收 AUD 0。符合条件的现持或曾持 300 签证者适用不同的境内费率。${onshoreRate.from} 起在澳境内递交，每位申请人的第一期含 onshore application charge ${money(onshoreRate.amount)}，主申请人持太平洋地区护照的除外。${onshoreZh}家庭预算按所有申请人同时递交估算。自上述生效日起另行递交的副申请，若已与主申请合并或拟合并，签证类别在表中、第一期含对应分项，且副申请人或主申请人在副申请递交时位于澳大利亚，则该副申请人须在第一期缴纳这笔附加费。`
     : '';
   const extraPartnerEn = partner
-    ? ` Pay once at combined lodgement. Additional permanent-stage charge AUD 0. Different onshore tariffs apply to qualifying current and former 300 holders. From ${onshoreRate.from}, the first instalment of each applicant in an application lodged in Australia includes an onshore application charge of ${money(onshoreRate.amount)}, unless the primary applicant holds a Pacific-regional passport.${onshoreEn}`
+    ? ` Pay once at combined lodgement. Additional permanent-stage charge AUD 0. Different onshore tariffs apply to qualifying current and former 300 holders. From ${onshoreRate.from}, the first instalment of each applicant in an application lodged in Australia includes an onshore application charge of ${money(onshoreRate.amount)}, unless the primary applicant holds a Pacific-regional passport.${onshoreEn} This estimate assumes every applicant lodges at the same time. If an additional applicant lodges on or after that date and their application is combined or sought to be combined with the primary application, they must pay the charge in the first instalment if the visa class is listed, the first instalment includes the corresponding component, and either the additional or the primary applicant is in Australia when the additional application is lodged.`
     : '';
   const result = checker(r.locale)(
     budgetId,

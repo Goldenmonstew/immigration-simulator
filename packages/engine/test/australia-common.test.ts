@@ -493,6 +493,37 @@ describe('AUD budget at the research date', () => {
       'assumes every applicant lodges at the same time',
     );
   });
+  // SRC-600 Sch 1 item 7, reg 2.12C(10)(a)(ii), (b)–(c) and table item 4.
+  test.each([
+    {
+      locale: 'en',
+      total: 'Family total AUD 20,505.',
+      conditions:
+        'the visa class is listed, the first instalment includes the corresponding component, and either the additional or the primary applicant is in Australia when the additional application is lodged',
+      combination:
+        'combined or sought to be combined with the primary application',
+    },
+    {
+      locale: 'zh-CN',
+      total: '家庭合计 AUD 20,505。',
+      conditions:
+        '签证类别在表中、第一期含对应分项，且副申请人或主申请人在副申请递交时位于澳大利亚',
+      combination: '已与主申请合并或拟合并',
+    },
+  ] as const)(
+    'the partner budget explains later combined lodgements in $locale (review150-2)',
+    ({ locale, total, conditions, combination }) => {
+      const result = cost('AU-PARTNER', {
+        simulationDate: '2026-11-28',
+        partner: { stream: 'offshore' },
+        fees: { ...fees, partnerCategory: 'ordinary' },
+        locale,
+      });
+      expect(result.explanation).toContain(total);
+      expect(result.explanation).toContain(combination);
+      expect(result.explanation).toContain(conditions);
+    },
+  );
   test('each RRV application has its own charge and optional paper surcharge', () => {
     expect(cost('AU-RRV', {}).status).toBe('UNKNOWN');
     expect(

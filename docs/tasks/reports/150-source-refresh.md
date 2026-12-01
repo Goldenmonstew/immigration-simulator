@@ -20,7 +20,7 @@
 ### 1.1 澳大利亚 F2026L01607、F2026L01609（官方内容确有变化，影响费用）
 
 - **原文**：SRC-600 Migration Amendment (Onshore Application Charge and Other Measures) Regulations 2026（F2026L01607）及 Explanatory Statement；SRC-601 Migration Amendment (Ballots for Second and Third Working Holiday Maker Applications and Other Measures) Regulations 2026（F2026L01609）及 Explanatory Statement。均取自 legislation.gov.au 的 as made 版（2026-11-27 登记，s 2：2026-11-28 生效）。
-- **F2026L01607 的变化**：Sch 1 item 1 在 reg 1.03 加 onshore application charge 定义；items 2–6 把它列为第一期 VAC 的组成部分；item 7 新增 reg 2.12C(10)–(11)：递交时申请人（合并申请时申请人或主申请人）在澳境内、签证类别在表中、第一期含所列分项的，每位申请人另付 $1,500。表 item 4 为 Partner (Residence) (Class BS)，所列分项是 Sch 1 item 1124B(2)(a)(iii)、(v)、(vii)、(ix)、(xi)、(xiii)、(xv)、(xvii)，即全部非太平洋地区护照费率（对照 SRC-200 Compilation 292 卷 1 item 1124B(2)(a) 逐项核对）；太平洋地区护照费率不在表中。Explanatory Statement（Attachment B，Item [7]）写明合并申请的副申请人同样缴付、太平洋地区护照申请人豁免。Part 3 item 18（Sch 13 cl 16901）：适用于 2026-11-28 及以后递交的申请。
+- **F2026L01607 的变化**：Sch 1 item 1 在 reg 1.03 加 onshore application charge 定义；items 2–6 把它列为第一期 VAC 的组成部分；item 7 新增 reg 2.12C(10)–(11)：递交时申请人（合并申请时申请人或主申请人）在澳境内、签证类别在表中、第一期含所列分项的，每位申请人另付 $1,500。表 item 4 为 Partner (Residence) (Class BS)，所列分项是 Sch 1 item 1124B(2)(a)(iii)、(v)、(vii)、(ix)、(xi)、(xiii)、(xv)、(xvii)，即全部非太平洋地区护照费率（对照 SRC-200 Compilation 292 卷 1 item 1124B(2)(a) 逐项核对）；太平洋地区护照费率不在表中。Explanatory Statement（Attachment C，Schedule 1，Item [7]）说明合并或拟合并的副申请在满足地点、签证类别与第一期费用分项条件时也要缴费，太平洋地区护照申请人豁免。Part 3 item 18（Sch 13 cl 16901）：适用于 2026-11-28 及以后递交的申请。
 - **影响**：本引擎的 AU-PARTNER 境内合并申请（820/801，费用在 item 1124B）受影响。其余表项（Class BT、BU、BP、DG、TK、UU、TU 的 500／590、VC 的 485）和 Part 2 item 17（Class XB 内 Subclass 202 的基本费 $570 → $580；review150-1 更正范围）都不是本引擎计算费用的路径；境外 309/100、186、189、190、191、858、居民返程签证与入籍不在表中。
 - **改动**：
   - 参数 `auCharges.onshoreApplication`（`australia-2026-11.ts`）：`{ amount: 1500, from: '2026-11-28' }`，定位 SRC-600 Sch 1 item 7（reg 2.12C(10) 表 item 4、2.12C(11)）、s 2、Sch 1 item 18（Sch 13 cl 16901）。
@@ -124,7 +124,7 @@
 
 - **问题 1**：主申请人是否持合资格太平洋地区护照未答、且递交日不早于 2026-11-28 的境内配偶申请，onshore application charge 不再算出金额：第一期为待确认，说明写"是否加收 onshore application charge 取决于主申请人的护照"；确认不持合资格护照后才写出"第一期含 … AUD 4,500"。
 - **问题 2**：政策页英文改为 "as part of the first instalment"；中文由"第一期申请费另加"改为"第一期申请费都含"；费用说明的中英文同样改成"第一期含／the first instalment … includes"。
-- **风险**：说明在给出金额时写明"按主申请人与所有副申请人同时递交估算；副申请人在生效日后另行申请并合并的，按其本人的申请日与所在地判断"。只加文字，计算不变。
+- **风险**：说明写明家庭预算按主申请人与所有副申请人同时递交估算。后补副申请的地点条件与适用范围以第 7 节按 reg 2.12C(10) 补全的说明为准。
 - **建议 1**：
   - reg 1.03 的 13 个签发国以 ISO 代码进参数 `auCharges.pacificRegionalCountries`（SRC-200 reg 1.03 "Pacific-regional country" (a)–(m)）。问卷护照题加提示，列出这些国家（按页面语言显示国名），并说明以主申请人（居民返程签证为申请人本人）递交时持有的有效护照为准。
   - SRC-600 备注补明表项 4 针对 Class BS（801）：820/801 合并递交时费用在 item 1124B，单独递交、落入所列分项的 801 同样适用；零费的 (i)（如 445 持有人申请 801）、820 本身与境外 309/100 不在表中。
@@ -141,7 +141,7 @@
 
 - `packages/engine/test/australia-common.test.ts` › `an unanswered passport question leaves the onshore charge pending (review150-1)`：11-28 境内递交、一名成年与一名未成年副申、护照题留空时为 `UNKNOWN`，有 "First instalment pending"，没有 "onshore application charge AUD 4,500"，有"取决于主申请人的护照"的中英文说明。改前失败（说明里同时出现 AUD 4,500）。
 - 同文件 `the actual combined lodgement date, not the simulation date, decides the onshore charge`：原合并递交日 11-27、模拟日 12-15 为 AUD 20,505；原合并递交日 11-28、模拟日 11-27 为 AUD 25,005，并带估算范围说明。改前失败（缺估算范围说明）。
-- `apps/web/test/australia-questionnaire.test.tsx` › `the Pacific-regional passport hint lists the reg 1.03 countries in %s (review150-1)`（中英文各一）。
+- `apps/web/test/australia-questionnaire.test.tsx` › `the Pacific-regional passport hint lists the reg 1.03 countries in %s (review150-1)`（中英文各一，第 7 节记录了替换后的渲染回归测试）。
 
 ### 6.3 验证
 
@@ -149,3 +149,34 @@
 - 完整验收（`<scratchpad>/gate-150-review1.log`）：`VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test && pnpm build` 退出码 0；各包测试 3、67、6540（另 1 项跳过）、1632、1659 项全部通过。
 - 澳大利亚两份 e2e（`<scratchpad>/e2e-150-review1.log`）：`E2E_PORT=4519 npx playwright test tests/australia.spec.ts tests/australia-game.spec.ts --project=desktop --reporter=line`，7 项通过，退出码 0；跑完删除 `apps/e2e/test-results`，端口 4519 已释放。
 - 没有新下载快照；ISD Travel Confirmation Notice 只在备注里引用官方 URL，没有登记为快照。
+
+## 7. 审核修正（review150-2）
+
+### 7.1 做了什么（建议的 commit）
+
+- **`Fix: 按原文修正澳大利亚后补副申请的附加费说明（review150-2）`**
+
+  `docs/SOURCES.md`、`docs/tasks/reports/150-source-refresh.md`、`packages/engine/src/australia-fees.ts`、`packages/engine/test/australia-common.test.ts`、`PROGRESS.md`（1829）。两处 SRC-600 引用同步更正为 Explanatory Statement 的 Attachment C，Schedule 1，Item [7]。中英文预算说明补齐后补副申请的条件。自生效日起另行递交、已与主申请合并或拟合并的副申请，若签证类别及第一期费用分项符合表列条件，且副申请递交时副申请人或主申请人任一人在澳大利亚，副申请人须在第一期缴费。副申请人在境外、主申请人当时在澳也满足地点条件。依据为 SRC-600 Sch 1 item 7，reg 2.12C(10)(a)(ii)、(b)–(c)、表 item 4 和 Sch 13 cl 16901。预算仍按同批递交计算，境内和境外预算都显示这条说明。
+- **`Test: 核对澳大利亚问卷渲染全部护照签发国（review150-2）`**
+
+  `apps/web/test/australia-questionnaire.test.tsx`、`PROGRESS.md`（1830）。中英文均渲染真实费用问卷，断言护照题通过 `aria-describedby` 关联提示，并比对 SRC-200 卷 1 reg 1.03 (a)–(m) 所列全部 13 个签发国。
+
+### 7.2 怎么验证的
+
+- 对照 SRC-600 条例及 Explanatory Statement、SRC-200 卷 1 快照。三份文件的 `shasum -a 256` 均与来源登记一致。
+- 改前，新增的两项后补副申请说明断言均失败。修正后，`VITEST_MAX_WORKERS=4 pnpm --filter @uk-immigration/engine test test/australia-common.test.ts` 通过 42 项，`VITEST_MAX_WORKERS=4 pnpm --filter web test test/australia-questionnaire.test.tsx` 通过 29 项。新增回归覆盖原合并申请从境外递交时，两种语言仍显示 AUD 20,505 的家庭预算及后补副申请条件。
+- 串行运行以下命令，均退出 0。engine 通过 6,550 项、跳过 1 项，web 通过 1,662 项。`git diff --check` 通过。
+
+  ```sh
+  pnpm -r --filter @uk-immigration/engine --filter web --workspace-concurrency=1 lint
+  pnpm -r --filter @uk-immigration/engine --filter web --workspace-concurrency=1 typecheck
+  VITEST_MAX_WORKERS=4 pnpm -r --filter @uk-immigration/engine --filter web --workspace-concurrency=1 test
+  ```
+
+### 7.3 没做或没验证的
+
+- 浏览器验证和 e2e 由统筹运行。改动留在工作树，由统筹代为暂存并提交。本轮复用已登记的官方快照。
+
+### 7.4 发现与建议
+
+- reg 2.12C(10) 已明确合并或拟合并时的地点及第一期分项条件，本轮无需新增待确认条目。

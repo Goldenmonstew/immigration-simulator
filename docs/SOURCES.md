@@ -3000,7 +3000,7 @@ art. 2(1)（p2）：有效期在 2020-02-22 至 2025-06-30 之间届满的居留
 
 任务 150 核对。s 2：全部条文 2026-11-28 生效。Sch 1 item 1 在 reg 1.03 插入 onshore application charge 的定义（指 reg 2.12C(10)）；items 2–6 把它列为第一期 VAC 的组成部分（reg 2.12C(1)(a)(iv)、(2)(a)(iv)、(2)(c)）；item 7 新增 reg 2.12C(10)–(11)：递交时申请人在澳境内，或合并申请中申请人或主申请人在澳境内，且第一期含表中所列分项的，每位申请人另付 $1,500。表 item 4 针对 Partner (Residence) (Class BS)，即 801 签证（820/801 合并递交时费用列在 item 1124B；单独递交、落入所列分项的 801 同样适用），所列分项是 Sch 1 item 1124B(2)(a)(iii)、(v)、(vii)、(ix)、(xi)、(xiii)、(xv)、(xvii)，即各类非太平洋地区护照费率；太平洋地区护照费率的 (ii)、(iv)、(vi)、(viii)、(x)、(xii)、(xiv)、(xvi) 与零费的 (i)（如 445 持有人申请 801）不在表中；820（Class UK）本身与境外 309/100 不在表中。太平洋地区护照按主申请人持有的有效护照判断，签发国见 SRC-200 卷 1 reg 1.03 "Pacific-regional country" (a)–(m)（参数 `auCharges.pacificRegionalCountries`）。其余表项为 Class BT、BU、BP、DG、TK、UU、TU（500、590）、VC（485），本引擎未建模这些类别的费用。Part 2 item 17 把 Sch 1 item 1402(2)(a)(i) 表 item 1 的基本申请费 $570 改为 $580，只涉及 Refugee and Humanitarian (Class XB) 内的 Subclass 202（Global Special Humanitarian）签证（Explanatory Statement Item [17]），本引擎未建模（review150-1 更正范围）。Part 3 item 18 插入 Sch 13 Part 169 cl 16901：Parts 1、2 适用于 2026-11-28 及以后递交的申请。
 
-Explanatory Statement（Attachment B，Item [7]）说明合并申请中的副申请人同样缴付，太平洋地区护照申请人对所有相关类别豁免；境外递交的 100 等签证不收。
+Explanatory Statement（Attachment C，Schedule 1，Item [7]）说明，合并或拟合并的副申请在该申请递交时，若副申请人或主申请人任一人在澳大利亚，且签证类别与第一期费用分项符合 reg 2.12C(10) 表列条件，则副申请人也须缴付。太平洋地区护照申请人对所有相关类别豁免；境外递交的 100 等签证不收。
 
 - `policy-sources/2026-11-29-au-f2026l01607-onshore-application-charge.html` → <https://www.legislation.gov.au/F2026L01607/asmade/2026-11-27/text/original/epub/OEBPS/document_1/document_1.html>
 - `policy-sources/2026-11-29-au-f2026l01607-explanatory-statement.html` → <https://www.legislation.gov.au/F2026L01607/asmade/2026-11-27/es/original/epub/OEBPS/document_1/document_1.html>

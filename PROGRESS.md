@@ -1641,3 +1641,10 @@
 | 1826 | 任务 150 审核建议（review150-1）：reg 1.03 所列 13 个太平洋地区签发国进参数 `auCharges.pacificRegionalCountries`（SRC-200 reg 1.03），问卷护照题加提示引用该清单并说明按主申请人持有的有效护照判断 | `packages/policy-data/src/parameters/australia-2026-11.ts`、`apps/web/lib/australia-fields.ts`、`apps/web/i18n/countries/australia-form.ts`、`apps/web/test/australia-questionnaire.test.tsx` |
 | 1827 | 任务 150 审核修正（review150-1）：登记更正——SRC-397 补 ISD 旅行确认通知的资格条件；SRC-054 区分 v14.0 版本日与 GOV.UK 更新日、改正 Part 8 句子的说法；SRC-340 RDL 42/2026 签署、刊登、生效日；SRC-600 的 $570 → $580 限于 Subclass 202，补表项 4 的 Class BS 范围与太平洋护照判断；SRC-601 过渡条款只延后 Schedule 1；SRC-567 快照单元格的说明移出 sha256 括号 | `docs/SOURCES.md` |
 | 1828 | 任务 150 报告补审核修正（review150-1）一节 | `docs/tasks/reports/150-source-refresh.md` |
+
+## 2026-12-01
+
+| # | 改动描述 | 涉及文件 |
+|---|---|---|
+| 1829 | 任务 150 审核修正（review150-2）：SRC-600 与任务报告同步定位至 Attachment C，Schedule 1，Item [7]；按 reg 2.12C(10) 补全中英文后补副申请的合并状态、签证类别、第一期分项及递交时地点条件，加入境外家庭预算的中英文回归 | `docs/SOURCES.md`、`docs/tasks/reports/150-source-refresh.md`、`packages/engine/src/australia-fees.ts`、`packages/engine/test/australia-common.test.ts` |
+| 1830 | 任务 150 审核建议（review150-2）：渲染实际问卷，核对护照题关联的提示在中英文均完整列出 SRC-200 reg 1.03 的 13 个签发国 | `apps/web/test/australia-questionnaire.test.tsx` |

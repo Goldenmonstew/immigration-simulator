@@ -38,10 +38,11 @@ function form(
   draft: AustraliaDraft,
   update: (patch: Partial<AustraliaDraft>) => void = () => {},
   errors = {},
+  locale: 'zh-CN' | 'en' = 'zh-CN',
 ) {
   fields.clear();
   return renderToStaticMarkup(
-    <LocaleContext value={{ locale: 'zh-CN', setLocale: () => {} }}>
+    <LocaleContext value={{ locale, setLocale: () => {} }}>
       {AustraliaSimulatePage().props.children({ draft, errors, update })}
     </LocaleContext>,
   );
@@ -655,15 +656,41 @@ test('the "basis unknown" label appears only in the 8503 questions, not in the p
 });
 
 test.each(['zh-CN', 'en'] as const)(
-  'the Pacific-regional passport hint lists the reg 1.03 countries in %s (review150-1)',
+  'the questionnaire renders all reg 1.03 passport countries in %s (review150-2)',
   (locale) => {
-    const hint = withAustraliaPolicy(
-      t('au.form.pacificRegionalPassportHint', locale),
+    const html = form(
+      { ...au.createDraft(), pathway: 'AU-PARTNER', step: 1 },
+      undefined,
+      {},
       locale,
     );
-    expect(hint).toContain('reg 1.03');
-    expect(hint).not.toContain('{pacificCountries}');
-    expect(hint).toContain(locale === 'en' ? 'Fiji' : '斐济');
-    expect(hint).toContain(locale === 'en' ? 'Timor-Leste' : '东帝汶');
+    const id = 'au-fees-pacificRegionalPassport';
+    expect(html).toContain(`id="${id}" aria-describedby="${id}-hint"`);
+    const hint = html.match(
+      new RegExp(`<p id="${id}-hint"[^>]*>([^<]*)</p>`),
+    )?.[1];
+    // SRC-200 vol. 1, reg 1.03, "Pacific-regional country" (a)–(m).
+    const codes = [
+      'FM',
+      'FJ',
+      'KI',
+      'NR',
+      'PW',
+      'PG',
+      'MH',
+      'WS',
+      'SB',
+      'TL',
+      'TO',
+      'TV',
+      'VU',
+    ];
+    const names = new Intl.DisplayNames([locale], { type: 'region' });
+    const countries = codes.map((code) => names.of(code));
+    expect(hint).toContain(
+      locale === 'en'
+        ? `reg 1.03: ${countries.slice(0, -1).join(', ')} and ${countries.at(-1)}.`
+        : `reg 1.03 所列签发国判断：${countries.join('、')}。`,
+    );
   },
 );
