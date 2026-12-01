@@ -104,7 +104,11 @@ export const japanRevocationAnswerKeys = [
   'unpaidReason',
   'listedOffenceSentence',
 ] as const;
-type JpRevocationAnswer = (typeof japanRevocationAnswerKeys)[number];
+export const japanRevocationEvidenceKeys = [
+  ...japanRevocationAnswerKeys,
+  'criminalHistory',
+] as const;
+type JpRevocationAnswer = (typeof japanRevocationEvidenceKeys)[number];
 
 export interface JpPrCommonEvidence {
   japaneseCitizen?: boolean;
@@ -140,6 +144,8 @@ export interface JpPrCommonEvidence {
     'no-applicable-breach' | 'ended-before-reform' | 'confirmed-from-reform';
   /** Earlier of the assessment and simulation dates when each answer was given. */
   revocationEvidenceOn?: Partial<Record<JpRevocationAnswer, IsoDate>>;
+  /** Original simulation date for older answers recorded without a cutoff. */
+  revocationLegacySimulationDate?: IsoDate;
   affiliationNotices?: JpPrNotice[];
   tax?: JpPayment;
   pension?: JpPayment;

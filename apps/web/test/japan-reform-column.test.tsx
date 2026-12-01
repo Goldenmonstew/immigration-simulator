@@ -321,13 +321,23 @@ test.each([
 );
 
 test.each([
-  ['an impossible calendar date', { revocationDuties: '2027-04-31' }],
-  ['a non-string date', { revocationDuties: 20270402 }],
-  ['an unknown field', { criminalHistory: '2027-04-02' }],
-  ['an array', []],
+  [
+    'an impossible calendar date',
+    { revocationEvidenceOn: { revocationDuties: '2027-04-31' } },
+  ],
+  [
+    'a non-string criminal-history date',
+    { revocationEvidenceOn: { criminalHistory: 20270402 } },
+  ],
+  [
+    'an unknown field',
+    { revocationEvidenceOn: { criminalRecord: '2027-04-02' } },
+  ],
+  ['an array', { revocationEvidenceOn: [] }],
+  ['an invalid legacy date', { revocationLegacySimulationDate: '2027-04-31' }],
 ])(
   'rejects evidence dates with %s from local drafts and shares',
-  (_name, dates) => {
+  (_name, invalidEvidence) => {
     const d = draft(holder);
     const raw = {
       ...d,
@@ -335,7 +345,7 @@ test.each([
         ...d.permanentResidence,
         evidence: {
           ...d.permanentResidence.evidence,
-          revocationEvidenceOn: dates,
+          ...invalidEvidence,
         },
       },
     };
@@ -382,7 +392,7 @@ test('the retention comparison actually changes the date used for the new ground
   expect(html).toContain(t('jp.whatif.retentionDate', 'en'));
 });
 
-test('retention comparison after commencement discards reform answers without evidence by the earlier date', () => {
+test('retention comparison preserves undated reform answers without assuming they cover the earlier date', () => {
   const original = {
     ...draft({
       ...holder,
@@ -401,7 +411,12 @@ test('retention comparison after commencement discards reform answers without ev
   const compared = jp.whatif.apply(original, knobs);
   expect(jp.whatif.validate(compared, knobs)).toEqual({});
   for (const key of reformAnswers)
-    expect(compared.permanentResidence.evidence[key]).toBeUndefined();
+    expect(compared.permanentResidence.evidence[key]).toBe(
+      original.permanentResidence.evidence[key],
+    );
+  expect(
+    compared.permanentResidence.evidence.revocationEvidenceOn,
+  ).toBeUndefined();
 
   for (const id of ['duties', 'conviction']) {
     const checkId = `jp.pr.revocation-${id}`;
@@ -462,9 +477,12 @@ test.each(['2027-03-31', '2027-04-10'])(
       decodeDraft(jp, encoded),
     ]) {
       expect(restored?.completed).toBe(true);
+      expect(
+        restored!.permanentResidence.evidence.revocationEvidenceOn,
+      ).toBeUndefined();
       for (const key of reformAnswers)
         expect(restored!.permanentResidence.evidence[key]).toBe(
-          expected.permanentResidence.evidence[key],
+          legacy.permanentResidence.evidence[key],
         );
       expect(jp.run(restored!, 'en').columns[0]).toEqual(
         jp.run(expected, 'en').columns[0],

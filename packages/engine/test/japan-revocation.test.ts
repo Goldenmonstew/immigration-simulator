@@ -4,7 +4,11 @@ import {
   japanRevocation2027_04,
 } from '@uk-immigration/policy-data';
 import { prEvidence } from './japan-pr-fixture';
-import { evaluateJapanFull, japanRevocationAnswersAsOf } from '../src';
+import {
+  evaluateJapanFull,
+  japanRevocationAnswersAsOf,
+  japanRevocationEvidenceKeys,
+} from '../src';
 import type { JpFullRequest, JpPrCommonEvidence } from '../src';
 
 const reformId = japanRevocation2027_04.ruleSetId;
@@ -376,7 +380,7 @@ test.each(['instalments-kept', 'resolved-before-permanent'] as const)(
       pendingDetails: ['PD-504'],
     });
     expect(condition(earlier, 'revocation-duties').status).toBe('UNKNOWN');
-    expect(condition(earlier, 'revocation-conviction').status).toBe('MET');
+    expect(condition(earlier, 'revocation-conviction').status).toBe('UNKNOWN');
   },
 );
 
@@ -430,7 +434,113 @@ test('an older record without a cutoff establishes no ground only at its simulat
     const original = reform(evidence, { simulationDate, applicationDate });
     expect(condition(original, 'revocation-duties').status).toBe(expected);
     expect(condition(original, 'revocation-conviction').status).toBe(expected);
+    const noHistory = reform(
+      { ...evidence, criminalHistory: 'none' },
+      { simulationDate, applicationDate },
+    );
+    expect(condition(noHistory, 'revocation-conviction').status).toBe(expected);
   }
+});
+
+const early = '2027-04-02';
+const middle = '2027-04-03';
+const late = '2027-04-10';
+const evidenceDateOrders = [
+  // Order, S, A, E, valid absence, valid reported fact.
+  ['S < A < E', early, middle, late, false, false],
+  ['S < E < A', early, late, middle, false, false],
+  ['A < S < E', middle, early, late, false, false],
+  ['A < E < S', late, early, middle, true, false],
+  ['E < S < A', middle, late, early, false, true],
+  ['E < A < S', late, middle, early, false, true],
+  ['S = A < E', early, early, late, false, false],
+  ['S = E < A', early, late, early, false, true],
+  ['A = E < S', late, early, early, true, true],
+  ['S < A = E', early, late, late, false, false],
+  ['A < S = E', late, early, late, true, false],
+  ['E < S = A', late, late, early, false, true],
+  ['S = A = E', early, early, early, true, true],
+] as const;
+
+const evidenceKinds = [
+  [
+    'no ground',
+    {
+      revocationDuties: 'no-applicable-breach',
+      otherPublicChargeIssues: 'none',
+      unpaidReason: 'instalments-kept',
+      listedOffenceSentence: 'not-listed',
+    },
+    'custody',
+    'MET',
+  ],
+  [
+    'reported ground',
+    {
+      revocationDuties: 'confirmed-from-reform',
+      otherPublicChargeIssues: 'reported',
+      unpaidReason: 'no-intent-to-pay',
+      listedOffenceSentence: 'while-permanent-from-reform',
+    },
+    'custody',
+    'NOT_MET',
+  ],
+  ['no criminal record', { criminalHistory: 'none' }, 'none', 'MET'],
+] as const;
+
+test.each(
+  evidenceDateOrders.flatMap(
+    ([order, simulationDate, applicationDate, evidenceOn, absent, present]) =>
+      evidenceKinds.map(([kind, answers, criminalHistory, status]) => ({
+        order,
+        kind,
+        answers,
+        criminalHistory,
+        status,
+        simulationDate,
+        applicationDate,
+        evidenceOn,
+        valid: kind === 'reported ground' ? present : absent,
+      })),
+  ),
+)('$kind with $order (SRC-630 第2の1–3)', (row) => {
+  const inputs: JpPrCommonEvidence = row.answers;
+  const keys = japanRevocationEvidenceKeys.filter((key) => key in inputs);
+  const evidence: JpPrCommonEvidence = {
+    ...holder,
+    tax: 'unpaid',
+    criminalHistory: row.criminalHistory,
+    ...row.answers,
+    revocationEvidenceOn: Object.fromEntries(
+      Object.keys(row.answers).map((key) => [key, row.evidenceOn]),
+    ),
+  };
+  const dates = {
+    simulationDate: row.simulationDate,
+    applicationDate: row.applicationDate,
+  };
+  const projected = japanRevocationAnswersAsOf(evidence, dates);
+  for (const key of keys) {
+    expect(projected[key]).toBe(row.valid ? evidence[key] : undefined);
+    expect(evidence[key]).toBe(inputs[key]);
+    expect(evidence.revocationEvidenceOn).toHaveProperty(key, row.evidenceOn);
+  }
+  const path = reform(evidence, dates);
+  const expected = row.valid ? row.status : 'UNKNOWN';
+  expect(condition(path, 'revocation-conviction').status).toBe(expected);
+  if (row.kind !== 'no criminal record')
+    expect(condition(path, 'revocation-duties').status).toBe(expected);
+  if (row.kind === 'no ground')
+    expect(condition(path, 'revocation-public-charges').status).toBe(expected);
+  const undated: JpPrCommonEvidence = {
+    ...evidence,
+    revocationEvidenceOn: undefined,
+  };
+  expect(
+    evaluateJapanFull(request(undated, dates), undefined, {
+      currentLawOnly: true,
+    }).columns[0],
+  ).toEqual(run(evidence, dates).columns[0]);
 });
 
 test('retention checks each answer against its own evidence date (SRC-630 第2の1–3)', () => {
@@ -452,9 +562,7 @@ test('retention checks each answer against its own evidence date (SRC-630 第2�
 
   const earlier = reform(evidence, { simulationDate: later, applicationDate });
   expect(condition(earlier, 'revocation-duties').status).toBe('MET');
-  expect(condition(earlier, 'revocation-public-charges').status).toBe(
-    'MET',
-  );
+  expect(condition(earlier, 'revocation-public-charges').status).toBe('MET');
   expect(condition(earlier, 'revocation-conviction').status).toBe('UNKNOWN');
   expect(condition(earlier, 'revocation-outcome').pendingDetails).toEqual([
     'PD-506',
@@ -462,7 +570,9 @@ test('retention checks each answer against its own evidence date (SRC-630 第2�
 
   const current = reform(evidence, { simulationDate: later });
   expect(condition(current, 'revocation-duties').status).toBe('UNKNOWN');
-  expect(condition(current, 'revocation-public-charges').status).toBe('UNKNOWN');
+  expect(condition(current, 'revocation-public-charges').status).toBe(
+    'UNKNOWN',
+  );
   expect(condition(current, 'revocation-conviction').status).toBe('NOT_MET');
 });
 

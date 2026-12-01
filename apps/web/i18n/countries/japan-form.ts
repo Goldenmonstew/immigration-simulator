@@ -3,6 +3,10 @@ const messages = {
     '正在编辑这份结果。点击「查看结果」后，修改会保存为本机草稿。',
     'You are editing this result. Choose “View results” to save your changes as the draft on this device.',
   ],
+  'jp.form.revocationEvidenceUncovered': [
+    '本组有已填答案不足以确认第二栏在当前日期的结果。可按当前日期重新作答。',
+    'A saved answer in this section does not establish the result in the second column for the selected dates. You can answer again for these dates.',
+  ],
   'jp.form.listedOffenceHint': [
     '只用于「{revocationFrom} 起」一栏。填写截至评估日和模拟日中较早一天已宣判的记录。第9号所列罪名包括住居侵入、伪造、赌博、杀人、伤害、盗窃、诈欺、恐喝、危险驾驶致死伤等故意犯，缓刑也算。有多笔判刑时，按最不利的一笔作答。',
     'Used only in the column for the rules from {revocationFrom}. Use sentences already imposed by the earlier of the assessment date and the simulation date. Item 9 lists intentional offences such as trespass, forgery, gambling, homicide, injury, theft, fraud, extortion and dangerous driving causing death or injury. Suspended sentences also count. If you have more than one sentence, answer for the one most likely to count as a ground.',

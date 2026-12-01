@@ -198,7 +198,10 @@ export {
   japanRevocationEvidenceDay,
   japanRevocationExclusion,
 } from './japan-full-revocation';
-export { japanRevocationAnswerKeys } from './japan-full-pr';
+export {
+  japanRevocationAnswerKeys,
+  japanRevocationEvidenceKeys,
+} from './japan-full-pr';
 export {
   editJapanTripAnswer,
   isJapanReturnComparison,
