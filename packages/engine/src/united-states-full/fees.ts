@@ -5,9 +5,52 @@ import { nextUsBusinessDay } from '../united-states';
 import { all, any, atMost, checksFor, poverty, reviewed, s, v } from './check';
 import type { Answer } from './check';
 import { supportExemption } from './immigration';
-import { isFamilyCategory } from './petition';
+import {
+  isFamilyCategory,
+  isUsImmigrantPathway,
+  usApplicationMethod,
+} from './petition';
 import type { AdjustmentCategory } from './petition';
-import type { UsFullRequest } from './types';
+import type { UsFeeAnswers, UsFullRequest } from './types';
+
+type Eb5FeeRequest = Pick<
+  Partial<UsFullRequest>,
+  'pathway' | 'conditional' | 'employment' | 'fees'
+> & {
+  admission?: Pick<NonNullable<UsFullRequest['admission']>, 'adjustmentBasis'>;
+};
+
+export function isUsEb5Petition(request: Eb5FeeRequest) {
+  return (
+    request.pathway === 'US-EMPLOYMENT' &&
+    request.admission?.adjustmentBasis !== 'sij' &&
+    request.employment?.category === 'eb5'
+  );
+}
+
+export function usesUsEb5Postmark(request: Eb5FeeRequest) {
+  if (request.fees?.channel === 'online') return false;
+  if (request.pathway === 'US-CONDITIONS')
+    return request.conditional === 'investor';
+  if (!isUsEb5Petition(request)) return false;
+  const regional = request.employment?.investment?.regionalCenter;
+  return (
+    regional === false ||
+    (regional === true && request.fees?.eb5Amendment !== undefined)
+  );
+}
+
+export function usesUsHr1FilingOn(
+  pathway?: UsFullRequest['pathway'],
+  fees?: UsFeeAnswers,
+) {
+  return isUsImmigrantPathway(pathway) && (
+    fees?.hr1 === 'asylum-annual' ||
+    fees?.hr1 === 'work-initial' ||
+    fees?.hr1 === 'tps' ||
+    (fees?.hr1 === 'parole' && fees.pendingI485AdvanceParole === false)
+  );
+}
 
 export function feeChecks(
   request: UsFullRequest,
@@ -23,21 +66,19 @@ export function feeChecks(
   const law = v.fees.value;
   const consular = v.consularFees.value;
   const eb5 = v.eb5Fees.value;
-  const immigrantApplication =
-    request.pathway === 'US-FAMILY' ||
-    request.pathway === 'US-EMPLOYMENT' ||
-    request.pathway === 'US-ADJUSTMENT';
-  const immigration = immigrantApplication
-    ? request.admission?.process
+  const immigration = usApplicationMethod(
+    request.pathway,
+    request.admission?.process,
+  );
+  const eb5Petition = isUsEb5Petition(request);
+  const eb5Postmark = usesUsEb5Postmark(request)
+    ? eb5Petition
+      ? a?.eb5FilingOn
+      : a?.filingOn
     : undefined;
-  // In an EB-5 adjustment case the general date belongs to the I-485.
-  const eb5Postmark =
-    immigration === 'adjustment' ? a?.eb5FilingOn : a?.filingOn;
-  const eb5Receipt =
-    request.pathway === 'US-EMPLOYMENT' &&
-    request.employment?.category === 'eb5'
-      ? nextUsBusinessDay(request.simulationDate)
-      : receipt;
+  const eb5Receipt = eb5Petition
+    ? nextUsBusinessDay(request.simulationDate)
+    : receipt;
   const eb5CrossesSwitch =
     !eb5Postmark &&
     (request.simulationDate >= eb5.effective || eb5Receipt >= eb5.effective);
@@ -278,8 +319,8 @@ export function feeChecks(
       if (category !== 'employment') break;
       reliefStatus = relief(false);
       const e = request.employment;
-      if (e?.category === 'eb5') {
-        const regional = e.investment?.regionalCenter;
+      if (eb5Petition) {
+        const regional = e?.investment?.regionalCenter;
         const amendment = a?.eb5Amendment;
         const id = 'EB5-PETITION';
         if (regional === false) {
@@ -398,10 +439,7 @@ export function feeChecks(
         ),
       );
   }
-  if (
-    !filedI485On &&
-    (immigration === 'adjustment' || request.pathway === 'US-HUMANITARIAN')
-  ) {
+  if (!filedI485On && immigration === 'adjustment') {
     const child =
       request.dateOfBirth !== undefined &&
       receipt < afterYears(request.dateOfBirth, law.i485ChildAge);
@@ -482,7 +520,13 @@ export function feeChecks(
   }
 
   const hr1 = v.hr1Fees.value;
-  const period = date < hr1.effective ? 0 : 1;
+  const hr1FilingOn = usesUsHr1FilingOn(request.pathway, a)
+    ? a?.hr1FilingOn
+    : undefined;
+  const hr1Date = isUsImmigrantPathway(request.pathway)
+    ? (hr1FilingOn ?? request.simulationDate)
+    : date;
+  const period = hr1Date < hr1.effective ? 0 : 1;
   const feesByType = {
     'asylum-initial': hr1.asylumInitial,
     'asylum-annual': hr1.asylumAnnual[period],

@@ -915,7 +915,8 @@ const messages = {
     '移民签证面谈日',
     'Immigrant visa interview date',
   ],
-  'us.field.decisionOn': ['预计裁决日', 'Expected decision date'],
+  'us.field.i485DecisionOn': ['预计 I-485 核准日', 'Expected I-485 approval date'],
+  'us.field.visaDecisionOn': ['预计领馆裁决日', 'Expected consular decision date'],
   'us.field.legalEntry': ['最近一次入境方式', 'Most recent entry'],
   'us.field.entryException': [
     '入境要求的例外已证明',
@@ -1126,6 +1127,8 @@ const messages = {
     '本次 EB-5 表格的邮戳日期',
     'Postmark date for this EB-5 form',
   ],
+  'us.field.i829FilingOn': ['I-829 邮戳日期', 'I-829 postmark date'],
+  'us.field.hr1FilingOn': ['H.R. 1 费用对应的递交日', 'Filing date for the H.R. 1 fee'],
   'us.field.onlineCategoryAvailable': [
     '该表格和类别可以网申',
     'Online filing available for the form and category',
@@ -1356,9 +1359,9 @@ const messages = {
     '按评估日所在月份的 Final Action Dates。',
     'Use Final Action Dates for the month of the assessment date.',
   ],
-  'us.hint.decisionOn': [
-    '核准条件按这一天评估。领馆案件为面谈后的裁决日。',
-    'Approval requirements are assessed on this date. For consular cases, use the decision date after the interview.',
+  'us.hint.visaDecisionOn': [
+    '填写领馆面谈后的预计裁决日。',
+    'Enter the expected decision date after the consular interview.',
   ],
   'us.hint.qualifyingViolationsDays': [
     '自相关合法入境起的失去身份、非法工作等违规天数，不重复计算。',
@@ -1382,12 +1385,20 @@ const messages = {
     'If blank, the available channels are assumed.',
   ],
   'us.hint.filingOn': [
+    '用于核对适用的费率。',
+    'Used to determine the applicable fee schedule.',
+  ],
+  'us.hint.i485FeeFilingOn': [
     '用于费用生效日和 I-485 公共负担政策的适用。',
     'Used for fee effective dates and for I-485 public charge policy.',
   ],
   'us.hint.eb5FilingOn': [
     '用这张表的实际邮戳或计划邮寄日期。若缺少邮戳且新旧费用都可能适用，结果会提示确认日期。',
     'Use the actual postmark or planned mailing date for this form. If either fee could apply, the result will ask you to confirm the date.',
+  ],
+  'us.hint.eb5AmendmentForm': [
+    'I-527 适用于符合条件的旧版 I-526 投资人，在区域中心被终止指定，或新商业企业（NCE）或创造就业实体（JCE）被取消资格后申请保留资格。',
+    'I-527 is for qualifying legacy I-526 investors seeking to retain eligibility after their regional center is terminated or their new commercial enterprise (NCE) or job-creating entity (JCE) is debarred.',
   ],
 
   'us.option.US-NATURALIZATION': ['一般入籍', 'General naturalization'],

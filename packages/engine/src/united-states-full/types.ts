@@ -642,7 +642,7 @@ export interface UsFeeAnswers {
   channel?: 'online' | 'paper';
   /** Filing or postmark date for fees and for I-485 public-charge policy applicability. */
   filingOn?: IsoDate;
-  /** Date of the EB-5 petition when the case also includes an I-485. */
+  /** Postmark of the I-526, I-526E or I-527, independent of the admission method. */
   eb5FilingOn?: IsoDate;
   relief?: 'none' | 'waiver' | 'reduced';
   household?: UsHousehold;
@@ -659,6 +659,7 @@ export interface UsFeeAnswers {
   consularFeeCategory?: 'family' | 'employment' | 'other' | 'diversity';
   travelForm?: 'advance-parole' | 'refugee-document';
   /** Ancillary H.R. 1 fees, where separately relevant. */
+  hr1FilingOn?: IsoDate;
   hr1?:
     | 'asylum-initial'
     | 'asylum-annual'

@@ -1,0 +1,244 @@
+[
+  {
+    "name": "consular EB-5 pre-switch postmark",
+    "draft": {
+      "version": 1,
+      "step": 13,
+      "completed": true,
+      "simulationDate": "2026-12-01",
+      "dateOfBirth": "1990-05-01",
+      "pathway": "US-EMPLOYMENT",
+      "employment": {
+        "category": "eb5",
+        "investment": {
+          "regionalCenter": true
+        }
+      },
+      "admission": {
+        "process": "consular",
+        "petitionStatus": "approved",
+        "petitionFiledOn": "2026-11-27",
+        "decisionOn": "2027-02-01",
+        "interviewOn": "2027-01-15"
+      },
+      "fees": {
+        "channel": "paper",
+        "relief": "none",
+        "eb5Amendment": false,
+        "filingOn": "2026-11-27"
+      }
+    },
+    "link": "eyJjb3VudHJ5IjoidXMiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjoxMywiY29tcGxldGVkIjp0cnVlLCJzaW11bGF0aW9uRGF0ZSI6IjIwMjYtMTItMDEiLCJwYXRod2F5IjoiVVMtRU1QTE9ZTUVOVCIsImRhdGVPZkJpcnRoIjoiMTk5MC0wNS0wMSIsImFkbWlzc2lvbiI6eyJwcm9jZXNzIjoiY29uc3VsYXIiLCJwZXRpdGlvblN0YXR1cyI6ImFwcHJvdmVkIiwicGV0aXRpb25GaWxlZE9uIjoiMjAyNi0xMS0yNyIsImludGVydmlld09uIjoiMjAyNy0wMS0xNSIsImRlY2lzaW9uT24iOiIyMDI3LTAyLTAxIn0sImVtcGxveW1lbnQiOnsiY2F0ZWdvcnkiOiJlYjUiLCJpbnZlc3RtZW50Ijp7InJlZ2lvbmFsQ2VudGVyIjp0cnVlfX0sImZlZXMiOnsiY2hhbm5lbCI6InBhcGVyIiwiZmlsaW5nT24iOiIyMDI2LTExLTI3IiwicmVsaWVmIjoibm9uZSIsImViNUFtZW5kbWVudCI6ZmFsc2V9fX0",
+    "status": "UNKNOWN",
+    "approvalStatus": "UNKNOWN",
+    "checks": "US-EMPLOYMENT-MARRIAGE-FRAUD=MET US-C31-INVESTMENT-AMOUNT=MET US-C31-INVESTMENT-PROJECT=MET US-C31-INVESTMENT-JOBS=MET US-C25-SUPPORT-INCOME=MET US-C26-SPONSOR=MET US-C27-SUPPORT-EXEMPTION=MET US-C33-VISA-AND-ENTRY=UNKNOWN US-NVC-DS-260=UNKNOWN US-NVC-CIVIL-DOCUMENTS=UNKNOWN US-ENTRY-SUSPENSION=UNKNOWN US-HOME-RESIDENCE-212E-APPLICATION=UNKNOWN US-HOME-RESIDENCE-212E=UNKNOWN US-C36-HEALTH=UNKNOWN US-C37-PUBLIC-CHARGE=UNKNOWN US-C38-CRIMINAL-INADMISSIBILITY=UNKNOWN US-C39-SECURITY=UNKNOWN US-C40-IMMIGRATION-HISTORY=UNKNOWN US-C44-EB5-PETITION=MET US-C44-IMMIGRANT-VISA=MET US-C44-IMMIGRANT-FEE=MET US-C45-FEE-RELIEF=MET",
+    "fee": "Scheduled form fee: USD 4,675."
+  },
+  {
+    "name": "consular EB-5 post-switch postmark",
+    "draft": {
+      "version": 1,
+      "step": 13,
+      "completed": true,
+      "simulationDate": "2026-12-01",
+      "dateOfBirth": "1990-05-01",
+      "pathway": "US-EMPLOYMENT",
+      "employment": {
+        "category": "eb5",
+        "investment": {
+          "regionalCenter": true
+        }
+      },
+      "admission": {
+        "process": "consular",
+        "petitionStatus": "approved",
+        "petitionFiledOn": "2026-11-27",
+        "decisionOn": "2027-02-01",
+        "interviewOn": "2027-01-15"
+      },
+      "fees": {
+        "channel": "paper",
+        "relief": "none",
+        "eb5Amendment": false,
+        "filingOn": "2026-12-01"
+      }
+    },
+    "link": "eyJjb3VudHJ5IjoidXMiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjoxMywiY29tcGxldGVkIjp0cnVlLCJzaW11bGF0aW9uRGF0ZSI6IjIwMjYtMTItMDEiLCJwYXRod2F5IjoiVVMtRU1QTE9ZTUVOVCIsImRhdGVPZkJpcnRoIjoiMTk5MC0wNS0wMSIsImFkbWlzc2lvbiI6eyJwcm9jZXNzIjoiY29uc3VsYXIiLCJwZXRpdGlvblN0YXR1cyI6ImFwcHJvdmVkIiwicGV0aXRpb25GaWxlZE9uIjoiMjAyNi0xMS0yNyIsImludGVydmlld09uIjoiMjAyNy0wMS0xNSIsImRlY2lzaW9uT24iOiIyMDI3LTAyLTAxIn0sImVtcGxveW1lbnQiOnsiY2F0ZWdvcnkiOiJlYjUiLCJpbnZlc3RtZW50Ijp7InJlZ2lvbmFsQ2VudGVyIjp0cnVlfX0sImZlZXMiOnsiY2hhbm5lbCI6InBhcGVyIiwiZmlsaW5nT24iOiIyMDI2LTEyLTAxIiwicmVsaWVmIjoibm9uZSIsImViNUFtZW5kbWVudCI6ZmFsc2V9fX0",
+    "status": "UNKNOWN",
+    "approvalStatus": "UNKNOWN",
+    "checks": "US-EMPLOYMENT-MARRIAGE-FRAUD=MET US-C31-INVESTMENT-AMOUNT=MET US-C31-INVESTMENT-PROJECT=MET US-C31-INVESTMENT-JOBS=MET US-C25-SUPPORT-INCOME=MET US-C26-SPONSOR=MET US-C27-SUPPORT-EXEMPTION=MET US-C33-VISA-AND-ENTRY=UNKNOWN US-NVC-DS-260=UNKNOWN US-NVC-CIVIL-DOCUMENTS=UNKNOWN US-ENTRY-SUSPENSION=UNKNOWN US-HOME-RESIDENCE-212E-APPLICATION=UNKNOWN US-HOME-RESIDENCE-212E=UNKNOWN US-C36-HEALTH=UNKNOWN US-C37-PUBLIC-CHARGE=UNKNOWN US-C38-CRIMINAL-INADMISSIBILITY=UNKNOWN US-C39-SECURITY=UNKNOWN US-C40-IMMIGRATION-HISTORY=UNKNOWN US-C44-EB5-PETITION=MET US-C44-IMMIGRANT-VISA=MET US-C44-IMMIGRANT-FEE=MET US-C45-FEE-RELIEF=MET",
+    "fee": "Scheduled form fee: USD 8,950."
+  },
+  {
+    "name": "consular EB-5 and H.R. 1 legacy fee date",
+    "draft": {
+      "version": 1,
+      "step": 13,
+      "completed": true,
+      "simulationDate": "2026-12-01",
+      "dateOfBirth": "1990-05-01",
+      "pathway": "US-EMPLOYMENT",
+      "employment": {
+        "category": "eb5",
+        "investment": {
+          "regionalCenter": true
+        }
+      },
+      "admission": {
+        "process": "consular",
+        "petitionStatus": "approved",
+        "petitionFiledOn": "2026-11-27",
+        "decisionOn": "2027-02-01",
+        "interviewOn": "2027-01-15"
+      },
+      "fees": {
+        "channel": "paper",
+        "relief": "none",
+        "eb5Amendment": false,
+        "filingOn": "2026-10-15",
+        "hr1": "asylum-annual"
+      }
+    },
+    "link": "eyJjb3VudHJ5IjoidXMiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjoxMywiY29tcGxldGVkIjp0cnVlLCJzaW11bGF0aW9uRGF0ZSI6IjIwMjYtMTItMDEiLCJwYXRod2F5IjoiVVMtRU1QTE9ZTUVOVCIsImRhdGVPZkJpcnRoIjoiMTk5MC0wNS0wMSIsImFkbWlzc2lvbiI6eyJwcm9jZXNzIjoiY29uc3VsYXIiLCJwZXRpdGlvblN0YXR1cyI6ImFwcHJvdmVkIiwicGV0aXRpb25GaWxlZE9uIjoiMjAyNi0xMS0yNyIsImludGVydmlld09uIjoiMjAyNy0wMS0xNSIsImRlY2lzaW9uT24iOiIyMDI3LTAyLTAxIn0sImVtcGxveW1lbnQiOnsiY2F0ZWdvcnkiOiJlYjUiLCJpbnZlc3RtZW50Ijp7InJlZ2lvbmFsQ2VudGVyIjp0cnVlfX0sImZlZXMiOnsiY2hhbm5lbCI6InBhcGVyIiwiZmlsaW5nT24iOiIyMDI2LTEwLTE1IiwicmVsaWVmIjoibm9uZSIsImViNUFtZW5kbWVudCI6ZmFsc2UsImhyMSI6ImFzeWx1bS1hbm51YWwifX19",
+    "status": "UNKNOWN",
+    "approvalStatus": "UNKNOWN",
+    "checks": "US-EMPLOYMENT-MARRIAGE-FRAUD=MET US-C31-INVESTMENT-AMOUNT=MET US-C31-INVESTMENT-PROJECT=MET US-C31-INVESTMENT-JOBS=MET US-C25-SUPPORT-INCOME=MET US-C26-SPONSOR=MET US-C27-SUPPORT-EXEMPTION=MET US-C33-VISA-AND-ENTRY=UNKNOWN US-NVC-DS-260=UNKNOWN US-NVC-CIVIL-DOCUMENTS=UNKNOWN US-ENTRY-SUSPENSION=UNKNOWN US-HOME-RESIDENCE-212E-APPLICATION=UNKNOWN US-HOME-RESIDENCE-212E=UNKNOWN US-C36-HEALTH=UNKNOWN US-C37-PUBLIC-CHARGE=UNKNOWN US-C38-CRIMINAL-INADMISSIBILITY=UNKNOWN US-C39-SECURITY=UNKNOWN US-C40-IMMIGRATION-HISTORY=UNKNOWN US-C44-EB5-PETITION=MET US-C44-IMMIGRANT-VISA=MET US-C44-IMMIGRANT-FEE=MET US-C44-HR1=MET US-C45-FEE-RELIEF=MET",
+    "fee": "Scheduled form fee: USD 4,675.",
+    "hr1Fee": "Scheduled form fee: USD 102."
+  },
+  {
+    "name": "consular EB-5 standalone postmark",
+    "draft": {
+      "version": 1,
+      "step": 13,
+      "completed": true,
+      "simulationDate": "2026-12-01",
+      "dateOfBirth": "1990-05-01",
+      "pathway": "US-EMPLOYMENT",
+      "employment": {
+        "category": "eb5",
+        "investment": {
+          "regionalCenter": false
+        }
+      },
+      "admission": {
+        "process": "consular",
+        "petitionStatus": "approved",
+        "petitionFiledOn": "2026-11-27",
+        "decisionOn": "2027-02-01",
+        "interviewOn": "2027-01-15"
+      },
+      "fees": {
+        "channel": "paper",
+        "relief": "none",
+        "eb5Amendment": false,
+        "filingOn": "2026-11-27"
+      }
+    },
+    "link": "eyJjb3VudHJ5IjoidXMiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjoxMywiY29tcGxldGVkIjp0cnVlLCJzaW11bGF0aW9uRGF0ZSI6IjIwMjYtMTItMDEiLCJwYXRod2F5IjoiVVMtRU1QTE9ZTUVOVCIsImRhdGVPZkJpcnRoIjoiMTk5MC0wNS0wMSIsImFkbWlzc2lvbiI6eyJwcm9jZXNzIjoiY29uc3VsYXIiLCJwZXRpdGlvblN0YXR1cyI6ImFwcHJvdmVkIiwicGV0aXRpb25GaWxlZE9uIjoiMjAyNi0xMS0yNyIsImludGVydmlld09uIjoiMjAyNy0wMS0xNSIsImRlY2lzaW9uT24iOiIyMDI3LTAyLTAxIn0sImVtcGxveW1lbnQiOnsiY2F0ZWdvcnkiOiJlYjUiLCJpbnZlc3RtZW50Ijp7InJlZ2lvbmFsQ2VudGVyIjpmYWxzZX19LCJmZWVzIjp7ImNoYW5uZWwiOiJwYXBlciIsImZpbGluZ09uIjoiMjAyNi0xMS0yNyIsInJlbGllZiI6Im5vbmUiLCJlYjVBbWVuZG1lbnQiOmZhbHNlfX19",
+    "status": "UNKNOWN",
+    "approvalStatus": "UNKNOWN",
+    "checks": "US-EMPLOYMENT-MARRIAGE-FRAUD=MET US-C31-INVESTMENT-AMOUNT=MET US-C31-INVESTMENT-PROJECT=MET US-C31-INVESTMENT-JOBS=MET US-C25-SUPPORT-INCOME=MET US-C26-SPONSOR=MET US-C27-SUPPORT-EXEMPTION=MET US-C33-VISA-AND-ENTRY=UNKNOWN US-NVC-DS-260=UNKNOWN US-NVC-CIVIL-DOCUMENTS=UNKNOWN US-ENTRY-SUSPENSION=UNKNOWN US-HOME-RESIDENCE-212E-APPLICATION=UNKNOWN US-HOME-RESIDENCE-212E=UNKNOWN US-C36-HEALTH=UNKNOWN US-C37-PUBLIC-CHARGE=UNKNOWN US-C38-CRIMINAL-INADMISSIBILITY=UNKNOWN US-C39-SECURITY=UNKNOWN US-C40-IMMIGRATION-HISTORY=UNKNOWN US-C44-EB5-PETITION=MET US-C44-IMMIGRANT-VISA=MET US-C44-IMMIGRANT-FEE=MET US-C45-FEE-RELIEF=MET",
+    "fee": "Scheduled form fee: USD 3,675."
+  },
+  {
+    "name": "mixed EB-5 and I-485 date",
+    "draft": {
+      "version": 1,
+      "step": 13,
+      "completed": true,
+      "simulationDate": "2026-12-01",
+      "dateOfBirth": "1990-05-01",
+      "pathway": "US-EMPLOYMENT",
+      "employment": {
+        "category": "eb5",
+        "investment": {
+          "regionalCenter": true
+        }
+      },
+      "admission": {
+        "process": "adjustment",
+        "petitionStatus": "approved",
+        "petitionFiledOn": "2026-11-27",
+        "decisionOn": "2027-02-01",
+        "interviewOn": "2027-01-15",
+        "i485FiledOn": "2026-11-30"
+      },
+      "fees": {
+        "channel": "paper",
+        "relief": "none",
+        "eb5Amendment": false,
+        "filingOn": "2026-11-28"
+      }
+    },
+    "link": "eyJjb3VudHJ5IjoidXMiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjoxMywiY29tcGxldGVkIjp0cnVlLCJzaW11bGF0aW9uRGF0ZSI6IjIwMjYtMTItMDEiLCJwYXRod2F5IjoiVVMtRU1QTE9ZTUVOVCIsImRhdGVPZkJpcnRoIjoiMTk5MC0wNS0wMSIsImFkbWlzc2lvbiI6eyJwcm9jZXNzIjoiYWRqdXN0bWVudCIsInBldGl0aW9uU3RhdHVzIjoiYXBwcm92ZWQiLCJwZXRpdGlvbkZpbGVkT24iOiIyMDI2LTExLTI3IiwiaTQ4NUZpbGVkT24iOiIyMDI2LTExLTMwIiwiZGVjaXNpb25PbiI6IjIwMjctMDItMDEifSwiZW1wbG95bWVudCI6eyJjYXRlZ29yeSI6ImViNSIsImludmVzdG1lbnQiOnsicmVnaW9uYWxDZW50ZXIiOnRydWV9fSwiZmVlcyI6eyJjaGFubmVsIjoicGFwZXIiLCJmaWxpbmdPbiI6IjIwMjYtMTEtMjgiLCJyZWxpZWYiOiJub25lIiwiZWI1QW1lbmRtZW50IjpmYWxzZX19fQ",
+    "status": "UNKNOWN",
+    "approvalStatus": "UNKNOWN",
+    "checks": "US-EMPLOYMENT-MARRIAGE-FRAUD=MET US-C31-INVESTMENT-AMOUNT=MET US-C31-INVESTMENT-PROJECT=MET US-C31-INVESTMENT-JOBS=MET US-C25-SUPPORT-INCOME=MET US-C26-SPONSOR=MET US-C27-SUPPORT-EXEMPTION=MET US-C33-VISA-AND-ENTRY=UNKNOWN US-C34-ADJUSTMENT-BARS=UNKNOWN US-HOME-RESIDENCE-212E-RECEIPT=UNKNOWN US-HOME-RESIDENCE-212E=UNKNOWN US-C35-DISCRETION=UNKNOWN US-C36-HEALTH=UNKNOWN US-C37-PUBLIC-CHARGE=UNKNOWN US-C38-CRIMINAL-INADMISSIBILITY=UNKNOWN US-C39-SECURITY=UNKNOWN US-C40-IMMIGRATION-HISTORY=UNKNOWN US-I485-PENDING-TRAVEL=UNKNOWN US-C44-EB5-PETITION=MET",
+    "fee": "Scheduled form fee: USD 4,675."
+  },
+  {
+    "name": "family adjustment dates",
+    "draft": {
+      "version": 1,
+      "step": 13,
+      "completed": true,
+      "simulationDate": "2026-12-01",
+      "dateOfBirth": "1990-05-01",
+      "pathway": "US-FAMILY",
+      "admission": {
+        "process": "adjustment",
+        "petitionStatus": "approved",
+        "petitionFiledOn": "2026-11-27",
+        "decisionOn": "2027-02-01",
+        "interviewOn": "2027-01-15",
+        "i485FiledOn": "2026-12-01",
+        "i693SignedOn": "2026-11-20"
+      },
+      "fees": {
+        "channel": "paper",
+        "filingOn": "2026-11-30"
+      },
+      "family": {
+        "petitioner": "citizen",
+        "relationship": "spouse"
+      }
+    },
+    "link": "eyJjb3VudHJ5IjoidXMiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjoxMywiY29tcGxldGVkIjp0cnVlLCJzaW11bGF0aW9uRGF0ZSI6IjIwMjYtMTItMDEiLCJwYXRod2F5IjoiVVMtRkFNSUxZIiwiZGF0ZU9mQmlydGgiOiIxOTkwLTA1LTAxIiwiYWRtaXNzaW9uIjp7InByb2Nlc3MiOiJhZGp1c3RtZW50IiwicGV0aXRpb25TdGF0dXMiOiJhcHByb3ZlZCIsInBldGl0aW9uRmlsZWRPbiI6IjIwMjYtMTEtMjciLCJpNDg1RmlsZWRPbiI6IjIwMjYtMTItMDEiLCJkZWNpc2lvbk9uIjoiMjAyNy0wMi0wMSIsImk2OTNTaWduZWRPbiI6IjIwMjYtMTEtMjAifSwiZmFtaWx5Ijp7InBldGl0aW9uZXIiOiJjaXRpemVuIiwicmVsYXRpb25zaGlwIjoic3BvdXNlIn0sImZlZXMiOnsiY2hhbm5lbCI6InBhcGVyIiwiZmlsaW5nT24iOiIyMDI2LTExLTMwIn19fQ",
+    "status": "UNKNOWN",
+    "approvalStatus": "UNKNOWN",
+    "checks": "US-C23-RELATIONSHIP=UNKNOWN US-C24-PETITION-BARS=MET US-C25-SUPPORT-INCOME=UNKNOWN US-C26-SPONSOR=UNKNOWN US-C27-SUPPORT-EXEMPTION=MET US-C33-VISA-AND-ENTRY=UNKNOWN US-C34-ADJUSTMENT-BARS=UNKNOWN US-HOME-RESIDENCE-212E-RECEIPT=UNKNOWN US-HOME-RESIDENCE-212E=UNKNOWN US-C35-DISCRETION=UNKNOWN US-C36-HEALTH=UNKNOWN US-C37-PUBLIC-CHARGE=UNKNOWN US-C38-CRIMINAL-INADMISSIBILITY=UNKNOWN US-C39-SECURITY=UNKNOWN US-C40-IMMIGRATION-HISTORY=UNKNOWN US-I485-PENDING-TRAVEL=UNKNOWN US-C44-I130=MET US-C44-I864=MET"
+  },
+  {
+    "name": "family consular dates",
+    "draft": {
+      "version": 1,
+      "step": 13,
+      "completed": true,
+      "simulationDate": "2026-12-01",
+      "dateOfBirth": "1990-05-01",
+      "pathway": "US-FAMILY",
+      "admission": {
+        "process": "consular",
+        "petitionStatus": "approved",
+        "petitionFiledOn": "2026-11-27",
+        "decisionOn": "2027-02-01",
+        "interviewOn": "2027-01-15",
+        "i485FiledOn": "2026-12-01",
+        "i693SignedOn": "2026-11-20"
+      },
+      "fees": {
+        "channel": "paper",
+        "filingOn": "2026-11-30"
+      },
+      "family": {
+        "petitioner": "citizen",
+        "relationship": "spouse"
+      }
+    },
+    "link": "eyJjb3VudHJ5IjoidXMiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjoxMywiY29tcGxldGVkIjp0cnVlLCJzaW11bGF0aW9uRGF0ZSI6IjIwMjYtMTItMDEiLCJwYXRod2F5IjoiVVMtRkFNSUxZIiwiZGF0ZU9mQmlydGgiOiIxOTkwLTA1LTAxIiwiYWRtaXNzaW9uIjp7InByb2Nlc3MiOiJjb25zdWxhciIsInBldGl0aW9uU3RhdHVzIjoiYXBwcm92ZWQiLCJwZXRpdGlvbkZpbGVkT24iOiIyMDI2LTExLTI3IiwiaW50ZXJ2aWV3T24iOiIyMDI3LTAxLTE1IiwiZGVjaXNpb25PbiI6IjIwMjctMDItMDEiLCJpNjkzU2lnbmVkT24iOiIyMDI2LTExLTIwIn0sImZhbWlseSI6eyJwZXRpdGlvbmVyIjoiY2l0aXplbiIsInJlbGF0aW9uc2hpcCI6InNwb3VzZSJ9LCJmZWVzIjp7ImNoYW5uZWwiOiJwYXBlciIsImZpbGluZ09uIjoiMjAyNi0xMS0zMCJ9fX0",
+    "status": "UNKNOWN",
+    "approvalStatus": "UNKNOWN",
+    "checks": "US-C23-RELATIONSHIP=UNKNOWN US-C24-PETITION-BARS=MET US-C25-SUPPORT-INCOME=UNKNOWN US-C26-SPONSOR=UNKNOWN US-C27-SUPPORT-EXEMPTION=MET US-C33-VISA-AND-ENTRY=UNKNOWN US-NVC-DS-260=UNKNOWN US-NVC-CIVIL-DOCUMENTS=UNKNOWN US-ENTRY-SUSPENSION=UNKNOWN US-HOME-RESIDENCE-212E-APPLICATION=UNKNOWN US-HOME-RESIDENCE-212E=UNKNOWN US-C36-HEALTH=UNKNOWN US-C37-PUBLIC-CHARGE=UNKNOWN US-C38-CRIMINAL-INADMISSIBILITY=UNKNOWN US-C39-SECURITY=UNKNOWN US-C40-IMMIGRATION-HISTORY=UNKNOWN US-C44-I130=MET US-C44-I864=UNKNOWN US-C44-IMMIGRANT-VISA=MET US-C44-IMMIGRANT-FEE=MET US-C45-FEE-RELIEF=MET"
+  }
+]

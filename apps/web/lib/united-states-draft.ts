@@ -1,14 +1,18 @@
-import type {
-  Locale,
-  UsAdmissionAnswers,
-  UsFullRequest,
-  UsReview,
-  UsTravelAnswers,
+import {
+  usesUsHr1FilingOn,
+  type Locale,
+  type UsAdmissionAnswers,
+  type UsFeeAnswers,
+  type UsFullRequest,
+  type UsReview,
+  type UsTravelAnswers,
 } from '@uk-immigration/engine';
 import type { TranslationKey } from '../i18n';
 import type { CountryDraft, DraftReadMode } from './country-module';
 import { today, validDate } from './questionnaire';
 import {
+  decisionDateField,
+  feeFilingDateField,
   isI485,
   isPermanentResident,
   usPathways,
@@ -27,6 +31,8 @@ type Tables =
   | 'otherInadmissibilityByGround';
 // Month and ground tables are edited as rows and become records for the engine.
 export type UsAdmissionDraft = Omit<UsAdmissionAnswers, Tables> & {
+  i485DecisionOn?: string;
+  visaDecisionOn?: string;
   visaAtFilingByMonth?: MonthRow[];
   visaAtDecisionByMonth?: MonthRow[];
   otherInadmissibilityByGround?: GroundRow[];
@@ -34,9 +40,14 @@ export type UsAdmissionDraft = Omit<UsAdmissionAnswers, Tables> & {
 export type UsDraft = CountryDraft &
   Omit<
     Partial<UsFullRequest>,
-    'locale' | 'simulationDate' | 'admission' | 'travel'
+    'locale' | 'simulationDate' | 'admission' | 'travel' | 'fees'
   > & {
     admission?: UsAdmissionDraft;
+    fees?: UsFeeAnswers & {
+      feeFilingOn?: string;
+      i485FeeFilingOn?: string;
+      i829FilingOn?: string;
+    };
     travel?: Omit<UsTravelAnswers, 'admission'> & {
       admission?: UsAdmissionDraft;
     };
@@ -105,7 +116,28 @@ function mergeAt(target: Answers, path: readonly string[], values: Answers) {
   Object.assign(record, values);
 }
 
-export function activeUnitedStatesAnswers(draft: UsDraft): UsDraft {
+// Older forms used a shared date key. Assign it once using the saved context,
+// so editing the application method cannot reinterpret the old value.
+export function migrateUnitedStatesDates(draft: UsDraft): UsDraft {
+  const { admission, fees } = draft;
+  if (isRecord(admission) && 'decisionOn' in admission) {
+    const { decisionOn, ...rest } = admission;
+    const field = decisionDateField(draft);
+    if (field) rest[field] ??= decisionOn;
+    draft = { ...draft, admission: rest };
+  }
+  if (isRecord(fees) && 'filingOn' in fees) {
+    const { filingOn, ...rest } = fees;
+    rest[feeFilingDateField(draft)] ??= filingOn;
+    // The old generic fee date also selected the ancillary fee's rate.
+    if (usesUsHr1FilingOn(draft.pathway, rest)) rest.hr1FilingOn ??= filingOn;
+    draft = { ...draft, fees: rest };
+  }
+  return draft;
+}
+
+export function activeUnitedStatesAnswers(input: UsDraft): UsDraft {
+  const draft = migrateUnitedStatesDates(input);
   const { version, step, completed, simulationDate } = draft;
   const active: Answers = { version, step, completed, simulationDate };
   for (const section of visibleSections(draft)) {
@@ -118,6 +150,8 @@ export function activeUnitedStatesAnswers(draft: UsDraft): UsDraft {
 }
 
 function admissionRequest({
+  i485DecisionOn,
+  visaDecisionOn,
   visaAtFilingByMonth,
   visaAtDecisionByMonth,
   otherInadmissibilityByGround,
@@ -127,6 +161,7 @@ function admissionRequest({
     Object.fromEntries(rows.map((row) => [row.month, row.availability]));
   return {
     ...answers,
+    decisionOn: i485DecisionOn ?? visaDecisionOn,
     ...(visaAtFilingByMonth && {
       visaAtFilingByMonth: months(visaAtFilingByMonth),
     }),
@@ -146,11 +181,17 @@ export function unitedStatesRequest(
   locale: Locale,
 ): UsFullRequest {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { version, step, completed, admission, travel, ...answers } =
+  const { version, step, completed, admission, travel, fees, ...answers } =
     activeUnitedStatesAnswers(draft);
+  const { feeFilingOn, i485FeeFilingOn, i829FilingOn, ...feeAnswers } =
+    fees ?? {};
   return {
     ...answers,
     pathway: answers.pathway!,
+    fees: fees && {
+      ...feeAnswers,
+      filingOn: i485FeeFilingOn ?? i829FilingOn ?? feeFilingOn,
+    },
     admission: admission && admissionRequest(admission),
     travel: travel && {
       ...travel,
@@ -264,9 +305,9 @@ function checkOrder(
 const checkDecision = (admission: UsAdmissionDraft, errors: Errors) =>
   checkOrder(
     errors,
-    'us-admission-decisionOn',
+    'us-admission-i485DecisionOn',
     admission.i485FiledOn,
-    admission.decisionOn,
+    admission.i485DecisionOn,
     'us.error.decisionBeforeI485',
   );
 
@@ -502,11 +543,12 @@ function checkStep(draft: UsDraft, step: number, submitting: boolean): Errors {
 }
 
 export function validateUnitedStatesStep(draft: UsDraft) {
-  return checkStep(draft, draft.step, true);
+  return checkStep(migrateUnitedStatesDates(draft), draft.step, true);
 }
 
 // The first visible step a completed draft fails, if any.
-export function invalidUnitedStatesStep(draft: UsDraft) {
+export function invalidUnitedStatesStep(input: UsDraft) {
+  const draft = migrateUnitedStatesDates(input);
   return unitedStatesSteps(draft).find(
     ({ step }) => Object.keys(checkStep(draft, step, true)).length,
   );
@@ -529,7 +571,7 @@ export function decodeUnitedStatesDraft(
       !usPathways.includes(value.pathway as never))
   )
     return undefined;
-  const draft = value as unknown as UsDraft;
+  const draft = migrateUnitedStatesDates(value as unknown as UsDraft);
   // Stored answers must have the types the questions write.
   if (
     usStepDefinitions.some(
@@ -542,25 +584,6 @@ export function decodeUnitedStatesDraft(
   // Results and shared links need a completed, valid questionnaire.
   if (mode) return draft.completed && !invalid ? draft : undefined;
   return invalid ? { ...draft, completed: false, step: invalid.step } : draft;
-}
-
-// A stored draft is read through the questionnaire's checks, so the result
-// page, the questionnaire and a link read it alike: a draft the questionnaire
-// cannot read starts afresh there too. Entry suspension answers that a
-// decision before the proclamation hides are not kept on the device.
-export function restoreStoredUnitedStatesDraft(stored: UsDraft): UsDraft {
-  const draft = decodeUnitedStatesDraft(stored) ?? createUnitedStatesDraft();
-  const active = activeUnitedStatesAnswers(draft).admission;
-  const hidden = (
-    ['entrySuspensionCovered', 'entrySuspensionException'] as const
-  ).filter(
-    (name) =>
-      draft.admission?.[name] !== undefined && active?.[name] === undefined,
-  );
-  if (!hidden.length) return draft;
-  const admission = { ...draft.admission };
-  for (const name of hidden) delete admission[name];
-  return { ...draft, admission };
 }
 
 export { isI485 };

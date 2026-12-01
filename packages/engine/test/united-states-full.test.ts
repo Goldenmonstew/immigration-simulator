@@ -1675,16 +1675,15 @@ describe('admission, fees and pathway results', () => {
     test.each(
       [before, effective, after].flatMap((simulationDate) =>
         [undefined, before, effective, after].flatMap((postmark) =>
-          [false, true].map((otherReceipt) => ({
-            simulationDate,
-            postmark,
-            otherReceipt,
-          })),
+          [false, true].flatMap((otherReceipt) =>
+            (isI829 ? ['adjustment'] as const : ['adjustment', 'consular'] as const)
+              .map((process) => ({ simulationDate, postmark, otherReceipt, process })),
+          ),
         ),
       ),
     )(
-      'assessment $simulationDate, postmark $postmark, other receipt $otherReceipt',
-      ({ simulationDate, postmark, otherReceipt }) => {
+      'assessment $simulationDate, postmark $postmark, other receipt $otherReceipt, $process',
+      ({ simulationDate, postmark, otherReceipt, process }) => {
         const fee = condition(
           {
             ...base,
@@ -1703,12 +1702,13 @@ describe('admission, fees and pathway results', () => {
               : {
                   admission: {
                     ...eb5.admission,
+                    process,
                     i485FiledOn: otherReceipt ? '2025-02-01' : undefined,
                   },
                 }),
             fees: {
               channel: 'paper',
-              filingOn: isI829 ? postmark : undefined,
+              filingOn: isI829 ? postmark : otherReceipt ? after : undefined,
               eb5FilingOn: isI829 ? undefined : postmark,
               eb5Amendment: amendment !== undefined,
               eb5AmendmentForm: amendment,

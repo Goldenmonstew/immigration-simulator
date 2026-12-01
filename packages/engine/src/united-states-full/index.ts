@@ -28,7 +28,9 @@ import { i485PendencyChecks } from './pendency';
 import {
   adjustmentCategory,
   isFamilyCategory,
+  isUsImmigrantPathway,
   preapprovedFacts,
+  usApplicationMethod,
 } from './petition';
 import type { AdjustmentCategory } from './petition';
 import type {
@@ -40,7 +42,9 @@ import type {
 } from './types';
 
 export type * from './types';
-export { entrySuspensionDate } from './admission';
+export { entrySuspensionDate, usesUsNvcFilingOpening } from './admission';
+export { isUsEb5Petition, usesUsEb5Postmark, usesUsHr1FilingOn } from './fees';
+export { isUsImmigrantPathway, usApplicationMethod } from './petition';
 
 const titles: Record<UsFullPathwayId, [string, string]> = {
   'US-NATURALIZATION': ['一般入籍', 'General naturalization'],
@@ -395,16 +399,11 @@ function applicationTiming(
   category: AdjustmentCategory,
 ) {
   const date = request.simulationDate;
-  const immigrantApplication =
-    request.pathway === 'US-FAMILY' ||
-    request.pathway === 'US-EMPLOYMENT' ||
-    request.pathway === 'US-ADJUSTMENT';
+  const immigrantApplication = isUsImmigrantPathway(request.pathway);
   const admission = request.admission;
-  const consularApplication =
-    immigrantApplication && admission?.process === 'consular';
-  const i485 =
-    (immigrantApplication && admission?.process === 'adjustment') ||
-    request.pathway === 'US-HUMANITARIAN';
+  const method = usApplicationMethod(request.pathway, admission?.process);
+  const consularApplication = method === 'consular';
+  const i485 = method === 'adjustment';
   const recordedI485Receipt = i485
     ? (admission?.i485FiledOn ??
       (category === 'employment' && !admission?.i485BasisTransfer

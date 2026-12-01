@@ -1784,3 +1784,4 @@
 | 2441 | 任务 166 审核修正（review166-1）：I-829 家属单独递交按生效日与主投资人窗口判定；EB-5 费用处理跨档邮戳，并区分 I-526E 修订与 I-527。核对全文、修正来源定位，补引擎及旧链接回归。 | 美国参数、引擎、问卷及测试、`docs/SOURCES.md`、`docs/pending-details.md`、`docs/tasks/reports/166-source-refresh-dec.md` |
 | 2442 | 任务 166 审核修正（review166-2）：EB-5 各表按自己的邮戳择档，缺邮戳时覆盖生效日当天及之后的回查；分开采集 EB-5 与 I-485 日期，补 120 组费用回归及旧链接回归。 | 美国引擎、问卷及测试、`docs/pending-details.md` |
 | 2443 | 任务 166 审核修正（review166-2）：登记归档的 SRC-318 官方 PDF 及 SHA-256，验证 TXT 与 PDF 均能解析并补审核报告。 | `docs/SOURCES.md`、`packages/policy-data/test/check-sources.test.mjs`、`docs/tasks/reports/166-source-refresh-dec.md` |
+| 2444 | 任务 166 审核修正（review166-3）：统一两种申请方式的 EB-5 邮戳字段，分别保留 I-485、领馆裁决及 H.R. 1 日期，补 I-527 双语提示、双向切换及主线旧草稿与旧链接回归。 | 美国引擎、问卷、比较页及回归测试、`docs/pending-details.md`、`docs/tasks/reports/166-source-refresh-dec.md` |
