@@ -1048,17 +1048,19 @@ UKCISA 是英国国际学生事务委员会。下列页面抓取于 2026-11-19�
 - `policy-sources/2026-06-06-nz-citizenship-act-1977-s8.html` → <https://www.legislation.govt.nz/act/public/1977/61/en/latest/>
 - `policy-sources/2026-06-06-nz-citizenship-act-1977.pdf` → <https://www.legislation.govt.nz/act/public/1977/61/en/2026-06-06.pdf>
 - 旧 HTML 保留同版本 s8 节选（元素 `DLM443855`），正文和修订注均与全文 PDF 一致。该站曾对脚本请求返回 AWS WAF 质询（HTTP 202、空正文），版本更新按站点人工核对。
-- p12 的 `s8(1)(a)` 规定年满 16 岁，`s8(2)(a)` 规定申请时依 Immigration Act 2009 可无限期留在新西兰。p12–p13 的 `s8(2)(b)` 规定申请日前 5 年内在新西兰合计不少于 1,350 天（i），其中每年不少于 240 天（ii），只算可无限期留在新西兰的日子。p13 的 `s8(3)` 涉及未满足或未取消的居留附加条件，`s8(5)` 涉及 Crown service 视同在境。p14 的 `s8(7)` 规定部长可在个案特殊情况下接受 20 个月内至少 450 天合资格在境。出入境当天的计法见 PD-086。
+- 普通授予的年龄与在境条件见 p12–p13。`s8(1)(a)` 规定年满 16 岁。`s8(2)(a)` 要求申请时依 Immigration Act 2009 有权无限期留在新西兰。`s8(2)(b)` 要求紧接申请日前的 5 年内在新西兰合计不少于 1,350 天（i），且每年不少于 240 天（ii），只计有权在新西兰无限期居留的日子。出入境当天的计法见 PD-086。
+- p13 的 `s8(3)` 规定，若依据 Immigration Act 2009 对无限期居留权附有条件，且申请入籍时这些条件既未完全满足也未取消，则就 `s8(2)(a)` 而言，申请人不视为有权在新西兰无限期居留。`s8(5)` 允许部长将申请前 5 年内为新西兰政府服 Crown service 的期间，或因陪同为新西兰政府服 Crown service 的新西兰公民配偶、民事结合伴侣或事实伴侣而在境外的期间，视为在新西兰。p14 的 `s8(7)` 允许部长在申请人有足以支持酌情处理的个案特殊情形时，接受紧接申请前的 20 个月内至少 450 天实际在境，且计入的日子均有权在当地无限期居留。`s8(7)(a)` 对应 `s8(2)(b)` 的新西兰在境要求，`s8(7)(b)` 对应 `s8(4)(b)` 在库克群岛、纽埃或托克劳的在境要求。
 
 ## SRC-071 Immigration Act 2009（新西兰）
 
 - 全文 PDF 共 463 页，p1 标明 Version as at 10 July 2026。下列物理页与印刷页码相同。
-- p89 的 s71(1)(a) 允许在境外且拟赴新西兰定居的人申请。s71(1)(b) 允许在境内持 temporary visa 或 resident visa 且不受 s150 约束的人申请。s71(1)(c) 对在管制区等指定地点申请的人规定了适用免签和法定类别要求。s71(2)–(3) 要求邀请制类别按期凭邀请递交。s71(3A) 禁止曾按 s75A 被取消居民类签证的人申请。s71(4) 禁止 Interim Visa、limited visa、transit visa 持有人及依法可被遣返者申请居民类签证。p90 的 s71(5) 保留部长对 s71(4) 所列人士的酌情授签权。另存的 INZ RA5(a)–(b) 明载相应禁令及酌情权限（SRC-230）。[Immigration Act 2009 s71](https://www.legislation.govt.nz/act/public/2009/51/en/latest/sections/DLM1440686/)
+- p89 的 s71(1)(a) 涵盖在境外且拟赴新西兰无限期居留的人，s71(1)(b) 涵盖在境内持 temporary visa 或 resident visa 且不受 s150 约束的人，s71(1)(c) 涵盖适用免签且属法规规定类别、在 s383 指定场所、移民管制区或法规规定场所递交的人。s71(2) 要求邀请制类别凭邀请申请，s71(3) 要求回应邀请的申请在 residence instructions 指定期限内递交。s71(3A) 禁止曾按 s75A 被取消居民类签证的人申请居民类签证。s71(4) 禁止 limited visa、interim visa、transit visa 持有人及依法可被遣返者申请居民类签证。p90 的 s71(5) 保留部长对 s71(4) 所列人士的绝对酌情授签权，相关禁令与酌情权限也见 SRC-230 的 INZ RA5(a)–(b)。[Immigration Act 2009 s71](https://www.legislation.govt.nz/act/public/2009/51/en/latest/sections/DLM1440686/)
 - 任务 84 衔接居民签与永久居民签的身份和旅行权利；签发及失效后的具体路径由 SRC-072、230 的 INZ 条文规定。
 - `policy-sources/2026-07-10-nz-immigration-act-2009-ss73-74.html` → <https://www.legislation.govt.nz/act/public/2009/51/en/latest/>
 - `policy-sources/2026-07-10-nz-immigration-act-2009.pdf` → <https://www.legislation.govt.nz/act/public/2009/51/en/2026-07-10.pdf>
 - 旧 HTML 保留同版本 s73–s74 节选（元素 `DLM1440688`、`DLM1440689`），正文与全文 PDF 一致。s71 先前经网页核对，旧 HTML 的节选范围为 s73–s74。版本更新的核对方式同 SRC-070。
-- p90 的 `s73` 规定永久居民签证持有人可随时前往新西兰、获准入境并无限期居留。`s74(1)` 规定居民签证持有人可前往新西兰并申请入境许可，获准后可按签证条件无限期居留。p91 的 `s74(2)` 限定赴新须符合旅行条件。p85 的 `s63(2)` 另规定持有人在境外时签证按两个适用时点中的较早者失效，包括旅行期限末日的次日开始，或条件不准再赴新时的离境日与时刻。失效后的申请路径见 SRC-072 及 PD-088。
+- 就旅行和居留权而言，p90 的 `s73(a)–(c)` 规定永久居民签证持有人可随时前往新西兰、有权获准入境并无限期居留。`s74(1)(a)` 与 p91 的 `s74(2)` 规定，赴新行程符合旅行条件时，居民签证持有人可前往新西兰，也可在赴新前或赴新后申请入境许可。获准后依 `s74(1)(b)(i)` 按签证所附条件（如有）无限期居留。
+- p85 的 `s63(2)` 规定持有人在新西兰境外时，失效按两项适用时点中的较早者确定。`s63(2)(a)` 所列时点是签证条件不允许再次赴新时的离境日与时刻，`s63(2)(b)` 所列时点是签证条件所列最后旅行日的次日开始。与 INZ 操作示例的日期差异及失效后的申请路径见 PD-088。
 
 ## SRC-072 Immigration Instructions（新西兰移民局操作手册）
 
@@ -1068,7 +1070,7 @@ UKCISA 是英国国际学生事务委员会。下列页面抓取于 2026-11-19�
 - R5.66.5(b)(i)–(ii) 以获签时所在地确定首个居民日。境内获签取获签日，境外获签取首次凭该居民签获准入境之日。RV2.5(b) 从该日计算永居首入条件。[INZ R5.66](https://opmanual.immigration.govt.nz/#/showid/44894)
 - `RV2.10`：Migrant Investment、Parent Retirement、Active Investor Plus 类别的居民签证转永居，看是否已满足投资条件，不看在境天数。
 - `RV1.15.5` 注：以居民身份在新西兰的期间，入境日与出境日都计入。
-- `RV1.5`：居民签证持有人离开新西兰时签证已没有有效的旅行条件，或旅行条件在其身处境外时到期，居民签证即失效（法条依据为 Immigration Act s63(2)，试点未存档该条）。失效后可在 90 天内以前持有人身份申请永久居民签证（RV2.5(a)(ii)），或按 RV4 另行申请居民签证。`RV3.1` 另规定只有签证仍有效时才能变更旅行条件（试点未存档该页）。
+- `RV1.5`：居民签证持有人离开新西兰时签证已没有有效的旅行条件，或旅行条件在其身处境外时到期，居民签证失效。法条见 SRC-071 p85 `s63(2)`，失效时点与操作示例的差异见 PD-088。失效后，符合 RV2.5(a)(ii) 等适用条件的前持有人可在 90 天内申请永久居民签证。符合 RV4 的可另行申请居民签证。`RV3.1` 另规定只有签证仍有效时才能变更旅行条件（试点未存档该页）。
 - `RV1.20`：随同居民签证获批的伴侣、子女（non-principal applicants），主申请人持永久居民签证是唯一条件，例外是 RV2.1 排除、须单独评估（RV1.20.1–RV1.20.20）、从未以居民身份到过新西兰（RV1.5(d)）或不符合品格要求。
 - RV1.20(a)–(b)、RV1.20.5 区分原主申与原随同者。其 Andrea 示例另按 R2.1 判断子女能否同表。后来独立获居民签的家属按本人记录评估。RV1.20(a)(ii) 将特定投资类原主申获签后出生、其后获 Dependent Child Resident Visa 的子女列为随同者，须已持该签入境。[INZ 永居说明，Including family in your application](https://www.immigration.govt.nz/visas/permanent-resident-visa/)
 - `R5.66.1`：境外获批的，首次入境须在获批后 1 年内（萨摩亚配额、太平洋准入类别为 3 个月，试点不建模）。`R5.66.5`：多次入境的旅行条件自首次以居民身份在新西兰之日起 2 年；父母类 10 年、宗教工作者 5 年、Active Investor Plus 的 Growth 类 4 年、Balanced 类 6 年。首次以居民身份在新西兰之日，是在新西兰境内获批的获批日，或境外获批后首次凭该签证获准入境之日。超出旅行条件再前往新西兰、又不符合永久居民签证的，可申请变更旅行条件（RV3）。旅行条件的最后一天按哪天算，见 PD-087。
@@ -2457,7 +2459,7 @@ BMG §§ 17、19、27 涵盖通常登记期限、住房提供者的证明及例�
 两份 BAnz 公告的 p1 分别覆盖 2025 和 2026 年；联邦指南用于岗位、认可、合同和低工资档。2024 年按 SRC-425 的当年计费上限核算。
 
 - BAnz AT 04.12.2024 B2 p1 公布 2025 年一般档 €48,300、低档 €43,759.80。BAnz AT 18.12.2025 B3 p1 公布 2026 年一般档 €50,700、低档 €45,934.20。两份公告均按法定养老保险年度缴费基数上限的 50% 和 45.3% 公布年度税前工资门槛。
-- 2026-12-01 补存联邦政府正式英文网页。其 Overview、young professionals、IT specialists 小节与 2026 年公告及原德文流程图 p1 的对应工资档一致。英文 HTML 按小节定位。旧 HTML 是人机验证页，只作抓取记录。德文流程图为另行发布的一页 PDF，继续保留。
+- 2026-12-01 补存联邦政府正式英文网页。Overview 小节列一般档与短缺职业低档，young professionals 与 IT specialists 小节分别列各自路径的低档，金额与 2026 年公告及德文流程图 p1 的对应档一致。英文 HTML 按小节定位。旧 HTML 是人机验证页，只作抓取记录。德文流程图为另行发布的一页 PDF，继续保留。
 - `policy-sources/2026-11-23-de-banz-2025-b2-blaue-karte.pdf` → <https://www.bundesanzeiger.de/pub/publication/6yuuiNCa7LgGKapMrQK/content/6yuuiNCa7LgGKapMrQK/BAnz%20AT%2004.12.2024%20B2.pdf>
 - `policy-sources/2026-11-23-de-banz-2026-b3-blaue-karte.pdf` → <https://www.bundesanzeiger.de/pub/publication/REViP4bN6jVdpGxPaiQ/content/REViP4bN6jVdpGxPaiQ/BAnz%20AT%2018.12.2025%20B3.pdf?inline=>
 - `policy-sources/2026-11-23-de-mig-blue-card.html` → <https://www.make-it-in-germany.com/en/visa-recognition/visa-types/eu-blue-card>
@@ -3374,7 +3376,7 @@ R5.125(a) 涵盖任一申请人的亲生或收养受抚养子女。(b) 规定未
 - SRC-369 · `2026-11-23-gr-mitos-pegp.html`。成本和成功条件栏，Π.Ε.Γ.Π. 考试。 [官方原件](https://mitos.gov.gr/index.php/%CE%94%CE%94:%CE%95%CE%BE%CE%B5%CF%84%CE%AC%CF%83%CE%B5%CE%B9%CF%82_%CE%B1%CF%80%CF%8C%CE%BA%CF%84%CE%B7%CF%83%CE%B7%CF%82_%CE%A0%CE%B9%CF%83%CF%84%CE%BF%CF%80%CE%BF%CE%B9%CE%B7%CF%84%CE%B9%CE%BA%CE%BF%CF%8D_%CE%95%CF%80%CE%AC%CF%81%CE%BA%CE%B5%CE%B9%CE%B1%CF%82_%CE%93%CE%BD%CF%8E%CF%83%CE%B5%CF%89%CE%BD_%CE%B3%CE%B9%CE%B1_%CE%A0%CE%BF%CE%BB%CE%B9%CF%84%CE%BF%CE%B3%CF%81%CE%AC%CF%86%CE%B7%CF%83%CE%B7)
 - SRC-370 · `2024-12-20-gr-fek-a207-2024-n5167.pdf`。实施时补查，ν. 5167/2024 第 37(1) 条，Β.5 过渡期交割期限延长。[官方原件](https://ia37rg02wpsa01.blob.core.windows.net/fek/01/2024/20240100207.pdf)
 - SRC-371 · `2024-09-25-gr-migration-circular9-golden.pdf`。实施时补查，移民部第 9 号通函，第 I.Δ(β)、II(δ) 节，旧制房产及符合过渡条款者的短租豁免与原投资金额。[官方原件](https://migration.gov.gr/wp-content/uploads/2024/10/9%CE%95%CE%B3%CE%BA%CF%8D%CE%BA%CE%BB%CE%B9%CE%BF%CF%82-Golden-24.9.2024-FINAL.pdf)
-- SRC-372 · `2026-09-24-gr-ypes-economic-integration-52779.pdf` 为七页官方原件，物理页与印刷页码相同。p1 右上电子印章核实文号与日期，p2–p5 为持续经济活动、税保、家庭及生活资源的核查依据，p5 明定适用于待决与新申请并要求拒绝理由个别化，p6 说明已终局的拒绝决定仍有效，p7 仅有页码。旧 `2026-09-24-gr-ypes-economic-integration-52779.txt` 保留早先从官方 PDF 网页阅读结果取得的正文提取，正文及页界与原件一致，部分页码与上一页尾行相连，且缺少首页印章。两个哈希分别对应各自文件。[官方 PDF](https://www.ypes.gr/wp-content/uploads/2026/09/eggr52779-20260924.pdf)
+- SRC-372 · `2026-09-24-gr-ypes-economic-integration-52779.pdf` 为七页官方原件，物理页与印刷页码相同。p1 右上电子印章核实文号与日期。p2 将年度个人或家庭收入金额列为综合评估经济融入的指标之一。p3–p5 说明如何核查稳定合法就业或持续开展的其他合法经济活动、持续履行税务和社保义务，以及家庭与生活资源。p5 明定指引适用于所有待决及此后递交的入籍申请，拒绝决定须载明完整、个别化的理由及支撑事实。p6 说明已终局且尚未依法撤回或撤销的拒绝决定继续有效。p7 仅有页码。旧 `2026-09-24-gr-ypes-economic-integration-52779.txt` 保留早先从官方 PDF 网页阅读结果取得的正文提取，正文及页界与原件一致，部分页码与上一页尾行相连，且缺少首页印章。两个哈希分别对应各自文件。[官方 PDF](https://www.ypes.gr/wp-content/uploads/2026/09/eggr52779-20260924.pdf)
 - SRC-373 · `2024-05-08-gr-ministry-e4-renewal-reply.pdf`。第 1 页答复正文第 2–3 段。原材料清单误列劳动合同。自移民法典施行起，普通续期查原卡期间的纳税义务、当前有效参保资格及 €150 规费。[官方原件](https://www.hellenicparliament.gr/UserFiles/67715b2c-ec81-4f0c-ad6a-476a34d732bd/12574231.pdf)
 - SRC-374 · `2026-11-03-gr-mitos-e4-renewal.html`。条件 2–3 和材料 2–3 列明有效参保及原卡期间税务证明。费用 1–2 为许可 €150、制卡 €16。[官方原件](https://mitos.gov.gr/index.php/ΔΔ:Άδεια_διαμονής_κατόπιν_έγκρισης_μετάκλησης_για_εξαρτημένη_εργασία_–_Ανανέωση_(«Ε.4»))
 - SRC-375 · `2025-11-11-gr-fek-b6014-2025-kya214926.pdf`。第 2 条第 2.1、2.6(ε) 项（公报第 75064–75065、75067–75068 页）。标准购房按区位金额及适用的面积要求核验。用途变更特例按行政文件签发日核验，原许可可凭 2024-04-05 当日或之后的更新或修订满足日期条件。第 2.1(γ)、2.6(γ)、2.2(δ) 项允许普通购房、改住宅及旅游租约首签提供登记凭证、登记申请回执或律师相应证明。第 3(ε) 项规定，首签未交已完成登记证明者，续期须补交登记凭证或律师对已完成登记的证明。普通购房及改住宅首签分别依第 2.1(ζ)、2.6(η) 项交 Ε9 副本，旅游租约的第 2.2 项无此材料。第 3(δ) 项要求续期提交 Ε9，明确豁免两类旅游租约。第 3(ζ) 项要求按用途变更档获批者续期时声明房产仍作住宅且未用作企业总部或分支机构。第 3、4 条规定本令自公布日起生效，此前已递交的首签申请也可按新例外提交登记申请回执或律师相应证明。[官方原件](https://api.et.gr/apiFEK/2/2025/6014/pdf)
