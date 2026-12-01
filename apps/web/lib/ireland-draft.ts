@@ -1,5 +1,6 @@
 import {
   IRELAND_FULL_PATHWAY_TITLES,
+  ltrCovidEvidenceApplies,
   type IePermission,
   type IeTrip,
   type IrelandFullPathwayId,
@@ -146,11 +147,16 @@ export function stepFields(step: number) {
 
 export function shownField(
   field: IrelandField,
-  draft: Pick<IrelandDraft, 'pathways' | 'familyStage'>,
+  draft: Pick<IrelandDraft, 'pathways' | 'familyStage' | 'ltrStage'>,
   /** The record the field sits in, for a question shown by a sibling answer. */
   record?: Record<string, unknown>,
 ) {
   if (field.when && record?.[field.when.name] !== field.when.is) return false;
+  if (
+    field.ltrCovidEvidence &&
+    !ltrCovidEvidenceApplies(draft.ltrStage === 'renewal', record)
+  )
+    return false;
   // The family stage decides what the family pathways assess. Without one,
   // independent Stamp 4 assesses the change alone and only the Irish
   // citizen's partner applies for family permission.
@@ -331,7 +337,18 @@ function checkFields(
     };
     switch (field.type) {
       case 'boolean':
-        if (typeof value !== 'boolean') errors[id] = 'ie.error.required';
+        if (field.ltrCovidEvidence) {
+          if (!isRecord(value) || typeof value.covered !== 'boolean')
+            errors[id] = 'ie.error.required';
+          else if (
+            typeof value.from !== 'string' ||
+            typeof value.to !== 'string' ||
+            !validDate(value.from) ||
+            !validDate(value.to) ||
+            value.to < value.from
+          )
+            errors[id] = 'ie.error.date';
+        } else if (typeof value !== 'boolean') errors[id] = 'ie.error.required';
         break;
       case 'choice':
         if (!field.options.includes(value as string))

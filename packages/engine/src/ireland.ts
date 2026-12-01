@@ -217,6 +217,34 @@ export interface IeExtension extends IePermission {
   confirmed: boolean;
 }
 
+/** The same notice windows apply to naturalisation and Long Term Residency (SRC-567). */
+export function covidPermissionExpiry(
+  expiry: IsoDate,
+  day: IsoDate,
+  includeInferred = true,
+): IsoDate {
+  let end = expiry;
+  let extended = false;
+  for (const notice of ieFull.naturalisation.covidExtensions.value) {
+    if (notice.published > day || (!includeInferred && 'inferred' in notice))
+      continue;
+    const inWindow = end >= notice.expiringFrom && end <= notice.expiringTo;
+    if ('months' in notice) {
+      if (inWindow) {
+        end = addMonths(end, notice.months);
+        extended = true;
+      }
+    } else if (
+      inWindow ||
+      (notice.previous && extended && end < notice.extendedTo)
+    ) {
+      if (notice.extendedTo > end) end = notice.extendedTo;
+      extended = true;
+    }
+  }
+  return end;
+}
+
 /**
  * COVID-19 automatic renewals (SRC-567), for the s15 and s15A clocks only:
  * each notice applies from the day it was published. A permission replaced
@@ -228,10 +256,7 @@ export function covidExtensions(
   permissions: IePermission[],
   sim: IsoDate,
 ): IeExtension[] {
-  const notices = ieFull.naturalisation.covidExtensions.value.filter(
-    (n) => n.published <= sim,
-  );
-  if (!notices.length) return [];
+  if (sim < ieFull.naturalisation.covidExtensions.value[0].published) return [];
   const valid = permissionValidity(permissions).filter(
     ({ kind }) => kind !== 'ni-residence',
   );
@@ -240,21 +265,8 @@ export function covidExtensions(
     if (!expiry) return [];
     if (valid.some((q) => q !== p && q.from > p.from && q.from <= expiry))
       return [];
-    let end = expiry;
-    let extended = false;
-    for (const n of notices) {
-      const inWindow = end >= n.expiringFrom && end <= n.expiringTo;
-      if ('months' in n) {
-        if (inWindow) {
-          end = addMonths(end, n.months);
-          extended = true;
-        }
-      } else if (inWindow || (n.previous && extended && end < n.extendedTo)) {
-        if (n.extendedTo > end) end = n.extendedTo;
-        extended = true;
-      }
-    }
-    if (!extended) return [];
+    const end = covidPermissionExpiry(expiry, sim);
+    if (end <= expiry) return [];
     const next = valid
       .filter(({ from }) => from > expiry)
       .map(({ from }) => from)

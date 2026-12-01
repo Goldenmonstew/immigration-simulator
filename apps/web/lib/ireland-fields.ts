@@ -34,6 +34,8 @@ export type IrelandField = {
   paths?: readonly IrelandFullPathwayId[];
   /** Shown only when the answer to this sibling question is this value. */
   when?: { name: string; is: string };
+  /** Evidence about an automatic extension on a first LTR application. */
+  ltrCovidEvidence?: true;
 } & (
   | {
       type:
@@ -53,7 +55,14 @@ export type IrelandFields = Record<string, IrelandField>;
 type Fields<T> = { [K in keyof T]-?: IrelandField };
 type Extra = Pick<
   IrelandField,
-  'label' | 'hint' | 'required' | 'blank' | 'max' | 'paths' | 'when'
+  | 'label'
+  | 'hint'
+  | 'required'
+  | 'blank'
+  | 'max'
+  | 'paths'
+  | 'when'
+  | 'ltrCovidEvidence'
 >;
 
 const bool = (extra?: Extra): IrelandField => ({ type: 'boolean', ...extra });
@@ -679,6 +688,23 @@ export const stamp5Fields = {
 } satisfies Fields<IrelandWcatt>;
 
 type LtrFamily = NonNullable<IrelandLtr['family']>;
+const ltrCovidEvidence = (path: (typeof LTR_PATHS)[number]) =>
+  bool({
+    hint: 'covidExtensionEvidence',
+    paths: [path],
+    ltrCovidEvidence: true,
+  });
+const ltrFamilyPeriods = (
+  label: 'principalQualifyingPeriods' | 'dependentRegisteredPeriods',
+) =>
+  list<NonNullable<LtrFamily[typeof label]>[number]>(
+    {
+      from: date(required),
+      to: date({ hint: 'to' }),
+      covidExtensionEvidence: ltrCovidEvidence('IE-LTR-FAMILY'),
+    },
+    { label },
+  );
 export const ltrFields = {
   registeredPeriods: list<NonNullable<IrelandLtr['registeredPeriods']>[number]>(
     {
@@ -701,6 +727,7 @@ export const ltrFields = {
         { label: 'ltrBasis', ...required },
       ),
       evidence: bool({ label: 'grantEvidence' }),
+      covidExtensionEvidence: ltrCovidEvidence('IE-LTR-PRINCIPAL'),
     },
     { hint: 'registeredPeriods' },
   ),
@@ -720,12 +747,10 @@ export const ltrFields = {
     {
       eligibleDependentRelationship: bool(),
       principalHoldsLtr: bool(),
-      principalQualifyingPeriods: periods({
-        label: 'principalQualifyingPeriods',
-      }),
-      dependentRegisteredPeriods: periods({
-        label: 'dependentRegisteredPeriods',
-      }),
+      principalQualifyingPeriods: ltrFamilyPeriods(
+        'principalQualifyingPeriods',
+      ),
+      dependentRegisteredPeriods: ltrFamilyPeriods('dependentRegisteredPeriods'),
     },
     { label: 'ltrFamily', paths: ['IE-LTR-FAMILY'] },
   ),

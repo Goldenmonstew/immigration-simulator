@@ -312,8 +312,12 @@ const messages = {
     `Add each tax year’s gross income (€), earliest first, so the last row is the latest year. For a Category A (Irish citizen) sponsor, enter exactly the ${taxYearsA} tax years before applying, or the result stays to be confirmed; Category C uses the last row. For the Spouse Unit, exclude State welfare benefits.`,
   ],
   'ie.hint.registeredPeriods': [
-    'IRP 上每段登记许可填一行，并选择其所依据的许可。',
-    'Add one row for each registered permission on your IRP and choose the grant it was based on.',
+    '每段护照盖章或 IRP 登记许可填一行，填写原登记起止日并选择许可依据。新冠自动延期由系统按公告核对。',
+    'Add one row per passport stamp or IRP registration, with its original dates and underlying permission. The simulator checks COVID automatic extensions against the notices.',
+  ],
+  'ie.hint.covidExtensionEvidence': [
+    '如能确认持证人在整段自动延期期间居住在爱尔兰共和国，且原许可按相同条件继续有效，选「是」。如确认没有符合条件的自动延期，选「否」。只能确认部分期间或资料不足时留空。家属路线请分别按主申请人和家属的许可记录填写。',
+    'Choose Yes if you can confirm that the permit holder lived in the Republic of Ireland and remained covered on the original terms throughout the automatic extension. Choose No if there was no qualifying extension. Leave blank if only part of the period can be confirmed or if you are unsure. For a dependant application, answer separately for the principal and dependant.',
   ],
   'ie.hint.maintenance': [
     '已持有 LTR 时，填写获批后的条件与续期材料。',
@@ -1098,6 +1102,10 @@ const messages = {
   'ie.field.grantEvidence': [
     '有该许可及对应 Stamp／IRP 的证明',
     'Evidence of the grant and matching stamp or IRP',
+  ],
+  'ie.field.covidExtensionEvidence': [
+    '能确认该许可的新冠自动延期符合原条件',
+    'Can you confirm that the COVID automatic extension applied on the original terms?',
   ],
   'ie.field.councilRegisteredOn': [
     '在医学委员会注册的日期',

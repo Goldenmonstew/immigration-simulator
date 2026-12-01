@@ -277,7 +277,7 @@ export const irelandFull2026_11 = {
         { published: '2020-03-20', expiringFrom: '2020-03-20', expiringTo: '2020-05-20', months: 2, previous: false },
         { published: '2020-05-13', expiringFrom: '2020-05-20', expiringTo: '2020-07-20', months: 2, previous: true },
         { published: '2020-07-16', expiringFrom: '2020-07-20', expiringTo: '2020-08-20', months: 1, previous: true },
-        { published: '2020-08-18', expiringFrom: '2020-08-20', expiringTo: '2020-09-20', months: 1, previous: true },
+        { published: '2020-08-18', expiringFrom: '2020-08-20', expiringTo: '2020-09-20', months: 1, previous: true, inferred: true },
         { published: '2020-09-18', expiringFrom: '2020-09-20', expiringTo: '2021-01-20', extendedTo: '2021-01-20', previous: true },
         { published: '2020-12-22', expiringFrom: '2021-01-21', expiringTo: '2021-04-20', extendedTo: '2021-04-20', previous: true },
         { published: '2021-03-26', expiringFrom: '2021-04-21', expiringTo: '2021-09-20', extendedTo: '2021-09-20', previous: true },
@@ -699,3 +699,18 @@ export const irelandFull2026_11 = {
     ],
   },
 } as const;
+
+/** Sources specific to reckoning residence across COVID automatic extensions. */
+export const irelandLtrTimelineSources = [
+  { srcId: 'SRC-398', locator: 'Conditions; Which stamps count; overlapping stamps example; application form §2.2 (p5)' },
+  {
+    srcId: 'SRC-567',
+    locator: 'Each automatic extension notice: due-to-expire window, duration and existing permission conditions',
+    url: 'https://www.gov.ie/en/department-of-justice-home-affairs-and-migration/press-releases/minister-mcentee-announces-further-temporary-extension-of-immigration-permissions-17-december-2021/',
+  },
+  {
+    srcId: 'SRC-684',
+    locator: 'Dáil written answer PQ 455 [12988/22], paras 5326–5329',
+    url: 'https://data.oireachtas.ie/akn/ie/debateRecord/dail/2022-03-08/writtens/mul@/dbsect_422.xml',
+  },
+] as const;

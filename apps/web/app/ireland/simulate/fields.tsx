@@ -1,5 +1,6 @@
 'use client';
 
+import { ltrCovidCoverage } from '@uk-immigration/engine';
 import type { TranslationKey } from '../../../i18n';
 import { useTranslation } from '../../../i18n/locale';
 import { shownField, type IrelandDraft } from '../../../lib/ireland-draft';
@@ -98,8 +99,14 @@ function Question({
   const { t } = useTranslation();
   const id = `${prefix}-${name}`;
   const labelName = field.label ?? name;
-  const value = values[name];
-  const set = (next: unknown) => change(name, next);
+  const value = field.ltrCovidEvidence ? ltrCovidCoverage(values) : values[name];
+  const set = (next: unknown) =>
+    change(
+      name,
+      field.ltrCovidEvidence && typeof next === 'boolean'
+        ? { from: values.from, to: values.to, covered: next }
+        : next,
+    );
   const label = t(key('field', labelName)) + (field.required ? ' *' : '');
   const hint = field.hint ? t(key('hint', field.hint)) : undefined;
   const nested = (

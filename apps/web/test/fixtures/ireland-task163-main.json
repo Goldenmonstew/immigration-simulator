@@ -1,0 +1,533 @@
+{
+  "originMain": "5cd64678294a1b8b050d2a499bd53a2de67c3e5b",
+  "cases": [
+    {
+      "name": "all pathways with non-LTR COVID history",
+      "link": "eyJjb3VudHJ5IjoiaWUiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo1LCJjb21wbGV0ZWQiOnRydWUsInBhdGh3YXlzIjpbIklFLU5BVFVSQUxJU0FUSU9OIiwiSUUtU1BPVVNFIiwiSUUtTUlOT1ItQk9STi1JTi1TVEFURSIsIklFLU1JTk9SLU5BVFVSQUxJU0VELVBBUkVOVCIsIklFLUlSSVNILUFTU09DSUFUSU9OUyIsIklFLVBST1RFQ1RJT04iLCJJRS1QVUJMSUMtU0VSVklDRSIsIklFLVNUQU1QNC0yMSIsIklFLVNUQU1QNC01NyIsIklFLVNUQU1QNC1JTkRFUEVOREVOVC1GQU1JTFkiLCJJRS1TVEFNUDUiLCJJRS1TVEFNUDQtSVJJU0gtRkFNSUxZIiwiSUUtTFRSLVBSSU5DSVBBTCIsIklFLUxUUi1GQU1JTFkiLCJJRS1FVS1QRVJNQU5FTlQiLCJJRS1XQS1QRVJNQU5FTlQiXSwic2ltdWxhdGlvbkRhdGUiOiIyMDI2LTEyLTAxIiwiZGF0ZU9mQmlydGgiOiIxOTg4LTAxLTAxIiwiYmlydGhwbGFjZSI6ImVsc2V3aGVyZSIsImN1cnJlbnRMb2NhdGlvbiI6InN0YXRlIiwicGVybWlzc2lvbnMiOlt7ImtpbmQiOiJzdHVkZW50IiwiZnJvbSI6IjIwMTYtMDEtMDEiLCJ0byI6IjIwMTgtMDEtMDEifSx7ImtpbmQiOiJzdGFtcDEtZ2VwIiwiZnJvbSI6IjIwMTgtMDEtMDIiLCJ0byI6IjIwMjEtMDktMzAifSx7ImtpbmQiOiJzdGFtcDQiLCJmcm9tIjoiMjAyMi0wNi0wMSJ9XSwidHJpcHMiOlt7ImRlcGFydGVkIjoiMjAyNC0wMi0wMSIsInJldHVybmVkIjoiMjAyNC0wMy0wMSJ9XSwicmVnaXN0cmF0aW9uIjp7InZhbGlkUGVybWlzc2lvbiI6dHJ1ZSwiaXJwRXhwaXJlc09uIjoiMjAyNy0wMS0wMSJ9LCJtYXJyaWVkT24iOiIyMDIwLTA3LTAxIiwibHRyIjp7InZhbGlkUGVybWlzc2lvbiI6dHJ1ZSwidGVybXNDb21wbGllZCI6dHJ1ZSwiZW1wbG95bWVudCI6ImVtcGxveWVkIiwiY2FuQ29udGludWVFbXBsb3ltZW50Ijp0cnVlLCJyZXNpZGVuY2VBbmRBcHBsaWNhdGlvbkV2aWRlbmNlIjp0cnVlLCJidXJkZW4iOnsiYmVuZWZpdCI6Im5vbmUifSwiY2hhcmFjdGVyIjp7InJlY29yZCI6Im5vbmUifSwicmVnaXN0ZXJlZFBlcmlvZHMiOlt7ImZyb20iOiIyMDIxLTEyLTAxIiwiYmFzaXMiOiJnZXAiLCJldmlkZW5jZSI6dHJ1ZX1dLCJmYW1pbHkiOnsicHJpbmNpcGFsSG9sZHNMdHIiOnRydWUsImVsaWdpYmxlRGVwZW5kZW50UmVsYXRpb25zaGlwIjp0cnVlLCJwcmluY2lwYWxRdWFsaWZ5aW5nUGVyaW9kcyI6W3siZnJvbSI6IjIwMjEtMTItMDEifV0sImRlcGVuZGVudFJlZ2lzdGVyZWRQZXJpb2RzIjpbeyJmcm9tIjoiMjAyMS0xMi0wMSJ9XX19fX0",
+      "engine": [
+        {
+          "id": "IE-NATURALISATION",
+          "statuses": "IE-A01=UNKNOWN IE-A02=UNKNOWN IE-A03=UNKNOWN IE-NAT-CONTINUOUS=MET IE-NAT-ABSENCES=MET IE-NAT-PRIOR=MET IE-A04=MET IE-A05=UNKNOWN IE-A06=UNKNOWN IE-A07=UNKNOWN IE-A08=UNKNOWN IE-A09=UNKNOWN IE-A10=UNKNOWN IE-A11=MET IE-A12=UNKNOWN",
+          "output": "b4df5adf64dc53f3d5ace9bf2dd0b9574e75345adda8d014ef76051528a4270a"
+        },
+        {
+          "id": "IE-SPOUSE",
+          "statuses": "IE-A01=UNKNOWN IE-A02=UNKNOWN IE-A03=UNKNOWN IE-SPOUSE-MARRIAGE=MET IE-NAT-CONTINUOUS=MET IE-NAT-ABSENCES=MET IE-NAT-PRIOR=MET IE-A04=MET IE-A05=UNKNOWN IE-A06=UNKNOWN IE-A07=UNKNOWN IE-A08=UNKNOWN IE-A09=UNKNOWN IE-A10=UNKNOWN IE-A11=MET IE-A12=UNKNOWN IE-A13=UNKNOWN",
+          "output": "aff0afad53100c9c030bb3837cd6e20ee1f5a5888fd6924c55f9d0b6572c9b3e"
+        },
+        {
+          "id": "IE-MINOR-BORN-IN-STATE",
+          "statuses": "IE-A01=NOT_MET IE-A02=UNKNOWN IE-A03=UNKNOWN IE-A04=UNKNOWN IE-A06=UNKNOWN IE-A07=UNKNOWN IE-A08=UNKNOWN IE-A09=UNKNOWN IE-A10=UNKNOWN IE-A11=MET IE-A12=UNKNOWN IE-A15=NOT_MET IE-A16=UNKNOWN",
+          "output": "f772f345c2860d5b36879ed4c3504fa8d3b8bc3ae1e47d721ac238c605010685"
+        },
+        {
+          "id": "IE-MINOR-NATURALISED-PARENT",
+          "statuses": "IE-A01=NOT_MET IE-A02=UNKNOWN IE-A03=UNKNOWN IE-A06=UNKNOWN IE-A07=UNKNOWN IE-A08=UNKNOWN IE-A09=UNKNOWN IE-A10=UNKNOWN IE-A11=MET IE-A12=UNKNOWN IE-A17=UNKNOWN IE-A04=UNKNOWN",
+          "output": "c0b2103b91896443a00e2b7a636fda79538118f6363d3913e2ff94ca9ee4ea11"
+        },
+        {
+          "id": "IE-IRISH-ASSOCIATIONS",
+          "statuses": "IE-A01=UNKNOWN IE-A02=UNKNOWN IE-A03=UNKNOWN IE-A06=UNKNOWN IE-A07=UNKNOWN IE-A08=UNKNOWN IE-A09=UNKNOWN IE-A10=UNKNOWN IE-A11=MET IE-A12=UNKNOWN IE-A04=UNKNOWN IE-A18=UNKNOWN IE-A19=UNKNOWN",
+          "output": "50d392f80ba4108963bfa60030afb1d4c6304ebc92025fc83ad929343d3893da"
+        },
+        {
+          "id": "IE-PROTECTION",
+          "statuses": "IE-A01=UNKNOWN IE-A02=UNKNOWN IE-A03=UNKNOWN IE-A06=UNKNOWN IE-A07=UNKNOWN IE-A08=UNKNOWN IE-A09=UNKNOWN IE-A10=UNKNOWN IE-A11=MET IE-A12=UNKNOWN IE-A20=UNKNOWN",
+          "output": "75cd3825179256b2a5200c7505c473f438023eee7de363c65a45c67bd407b8a4"
+        },
+        {
+          "id": "IE-PUBLIC-SERVICE",
+          "statuses": "IE-A01=UNKNOWN IE-A02=UNKNOWN IE-A03=UNKNOWN IE-A06=UNKNOWN IE-A07=UNKNOWN IE-A08=UNKNOWN IE-A09=UNKNOWN IE-A10=UNKNOWN IE-A11=MET IE-A12=UNKNOWN IE-A04=UNKNOWN IE-A21=UNKNOWN",
+          "output": "0224aa95fcd6d5f4867017951f5089680c9be080321b42bc1d6d7d34466436e9"
+        },
+        {
+          "id": "IE-STAMP4-21",
+          "statuses": "IE-IRP-RENEWAL-WINDOW=MET IE-STAMP4-WORK-TIME=UNKNOWN IE-B03=UNKNOWN IE-B04=UNKNOWN IE-B05=UNKNOWN IE-B06=UNKNOWN IE-B01=UNKNOWN IE-B02=UNKNOWN",
+          "output": "839cab6efae7411b31a538d71104b62368f799f311c9277b97062af2b72ec272"
+        },
+        {
+          "id": "IE-STAMP4-57",
+          "statuses": "IE-IRP-RENEWAL-WINDOW=MET IE-STAMP4-WORK-TIME=UNKNOWN IE-B03=UNKNOWN IE-B04=UNKNOWN IE-B05=UNKNOWN IE-B06=UNKNOWN IE-B01=UNKNOWN IE-B02=UNKNOWN",
+          "output": "b4d75de3eb13c2c061b0540e4df0e5660e35ffaf3ddcc414485752e1d5e451af"
+        },
+        {
+          "id": "IE-STAMP4-INDEPENDENT-FAMILY",
+          "statuses": "IE-FAMILY-LEGACY-TIME=NOT_MET IE-B11=UNKNOWN IE-B12=NOT_MET IE-B01=UNKNOWN IE-B02=UNKNOWN",
+          "output": "d09906ec3d0593a185e76e369c29c02e937edd7faabb0f282a54a482dd7fe7dd"
+        },
+        {
+          "id": "IE-STAMP5",
+          "statuses": "IE-WCATT-TIME=UNKNOWN IE-B24=UNKNOWN IE-B25=UNKNOWN IE-B26=UNKNOWN IE-B27=UNKNOWN IE-B28=UNKNOWN IE-B01=UNKNOWN IE-B02=UNKNOWN",
+          "output": "07f3126442e65c1e30b69d85619a770558f4230c66c81b0c4cd85c0fae5f1060"
+        },
+        {
+          "id": "IE-STAMP4-IRISH-FAMILY",
+          "statuses": "IE-FAMILY-IRISH-SPONSOR=UNKNOWN IE-FAMILY-CHANNEL=UNKNOWN IE-B14=UNKNOWN IE-B15=UNKNOWN IE-B16=UNKNOWN IE-B17=UNKNOWN IE-B19=UNKNOWN IE-B20=UNKNOWN IE-FAMILY-ENTRY-FEE=UNKNOWN IE-B01=UNKNOWN IE-B02=UNKNOWN",
+          "output": "f77ba6a63a982374b02b70b3deee04f97e710754f9d8ab754593c56f6bf479f0"
+        },
+        {
+          "id": "IE-LTR-PRINCIPAL",
+          "statuses": "IE-C01=MET IE-C03=MET IE-C04=MET IE-C05=MET IE-C06=UNKNOWN IE-C09=UNKNOWN IE-C10=MET IE-B01=UNKNOWN IE-B02=UNKNOWN",
+          "output": "ff093c57f20e61429d8691faf172c93606da343fb674d16244a28021ff5b0a23"
+        },
+        {
+          "id": "IE-LTR-FAMILY",
+          "statuses": "IE-C04=MET IE-C05=MET IE-C06=UNKNOWN IE-C07=MET IE-C09=UNKNOWN IE-C10=MET IE-B01=UNKNOWN IE-B02=UNKNOWN",
+          "output": "0df1108df68c23dde52ded50d6d4278082bea1d0f9da2b1b2c8556237e533798"
+        },
+        {
+          "id": "IE-EU-PERMANENT",
+          "statuses": "IE-D01=UNKNOWN IE-D02=UNKNOWN IE-D03=UNKNOWN IE-D06=UNKNOWN IE-D07=UNKNOWN IE-D08=UNKNOWN IE-TREATY-RESTRICTION=UNKNOWN",
+          "output": "8b0a44c16440b177fe07b1fcacea31c133baf24c7d6535e4b9da9e506bcf633b"
+        },
+        {
+          "id": "IE-WA-PERMANENT",
+          "statuses": "IE-E01=UNKNOWN IE-D02=UNKNOWN IE-E02=UNKNOWN IE-E03=UNKNOWN IE-TREATY-RESTRICTION=UNKNOWN",
+          "output": "91c094e95da97106e4a79e1eea4cc16713497e30361a8c105a0518e8bba62c6b"
+        }
+      ],
+      "web": [
+        [
+          {
+            "id": "ie.current-law-2026-11",
+            "pathways": [
+              {
+                "id": "IE-NATURALISATION",
+                "statuses": "IE-A01=UNKNOWN IE-A02=UNKNOWN IE-A03=UNKNOWN IE-NAT-CONTINUOUS=MET IE-NAT-ABSENCES=MET IE-NAT-PRIOR=MET IE-A04=MET IE-A05=UNKNOWN IE-A06=UNKNOWN IE-A07=UNKNOWN IE-A08=UNKNOWN IE-A09=UNKNOWN IE-A10=UNKNOWN IE-A11=MET IE-A12=UNKNOWN",
+                "output": "7efa11306691c520d96f934eea3a19e4119c19c966d4172b275a578e41e70ab1"
+              },
+              {
+                "id": "IE-SPOUSE",
+                "statuses": "IE-A01=UNKNOWN IE-A02=UNKNOWN IE-A03=UNKNOWN IE-SPOUSE-MARRIAGE=MET IE-NAT-CONTINUOUS=MET IE-NAT-ABSENCES=MET IE-NAT-PRIOR=MET IE-A04=MET IE-A05=UNKNOWN IE-A06=UNKNOWN IE-A07=UNKNOWN IE-A08=UNKNOWN IE-A09=UNKNOWN IE-A10=UNKNOWN IE-A11=MET IE-A12=UNKNOWN IE-A13=UNKNOWN",
+                "output": "ee5a2eaa753e2ab732affd3a4eadd16893ea667a1960531fa01b14c7d5bc2f6b"
+              },
+              {
+                "id": "IE-MINOR-BORN-IN-STATE",
+                "statuses": "IE-A01=NOT_MET IE-A02=UNKNOWN IE-A03=UNKNOWN IE-A04=UNKNOWN IE-A06=UNKNOWN IE-A07=UNKNOWN IE-A08=UNKNOWN IE-A09=UNKNOWN IE-A10=UNKNOWN IE-A11=MET IE-A12=UNKNOWN IE-A15=NOT_MET IE-A16=UNKNOWN",
+                "output": "f772f345c2860d5b36879ed4c3504fa8d3b8bc3ae1e47d721ac238c605010685"
+              },
+              {
+                "id": "IE-MINOR-NATURALISED-PARENT",
+                "statuses": "IE-A01=NOT_MET IE-A02=UNKNOWN IE-A03=UNKNOWN IE-A06=UNKNOWN IE-A07=UNKNOWN IE-A08=UNKNOWN IE-A09=UNKNOWN IE-A10=UNKNOWN IE-A11=MET IE-A12=UNKNOWN IE-A17=UNKNOWN IE-A04=UNKNOWN",
+                "output": "c0b2103b91896443a00e2b7a636fda79538118f6363d3913e2ff94ca9ee4ea11"
+              },
+              {
+                "id": "IE-IRISH-ASSOCIATIONS",
+                "statuses": "IE-A01=UNKNOWN IE-A02=UNKNOWN IE-A03=UNKNOWN IE-A06=UNKNOWN IE-A07=UNKNOWN IE-A08=UNKNOWN IE-A09=UNKNOWN IE-A10=UNKNOWN IE-A11=MET IE-A12=UNKNOWN IE-A04=UNKNOWN IE-A18=UNKNOWN IE-A19=UNKNOWN",
+                "output": "50d392f80ba4108963bfa60030afb1d4c6304ebc92025fc83ad929343d3893da"
+              },
+              {
+                "id": "IE-PROTECTION",
+                "statuses": "IE-A01=UNKNOWN IE-A02=UNKNOWN IE-A03=UNKNOWN IE-A06=UNKNOWN IE-A07=UNKNOWN IE-A08=UNKNOWN IE-A09=UNKNOWN IE-A10=UNKNOWN IE-A11=MET IE-A12=UNKNOWN IE-A20=UNKNOWN",
+                "output": "75cd3825179256b2a5200c7505c473f438023eee7de363c65a45c67bd407b8a4"
+              },
+              {
+                "id": "IE-PUBLIC-SERVICE",
+                "statuses": "IE-A01=UNKNOWN IE-A02=UNKNOWN IE-A03=UNKNOWN IE-A06=UNKNOWN IE-A07=UNKNOWN IE-A08=UNKNOWN IE-A09=UNKNOWN IE-A10=UNKNOWN IE-A11=MET IE-A12=UNKNOWN IE-A04=UNKNOWN IE-A21=UNKNOWN",
+                "output": "0224aa95fcd6d5f4867017951f5089680c9be080321b42bc1d6d7d34466436e9"
+              },
+              {
+                "id": "IE-STAMP4-21",
+                "statuses": "IE-IRP-RENEWAL-WINDOW=MET IE-STAMP4-WORK-TIME=UNKNOWN IE-B03=UNKNOWN IE-B04=UNKNOWN IE-B05=UNKNOWN IE-B06=UNKNOWN IE-B01=UNKNOWN IE-B02=UNKNOWN",
+                "output": "839cab6efae7411b31a538d71104b62368f799f311c9277b97062af2b72ec272"
+              },
+              {
+                "id": "IE-STAMP4-57",
+                "statuses": "IE-IRP-RENEWAL-WINDOW=MET IE-STAMP4-WORK-TIME=UNKNOWN IE-B03=UNKNOWN IE-B04=UNKNOWN IE-B05=UNKNOWN IE-B06=UNKNOWN IE-B01=UNKNOWN IE-B02=UNKNOWN",
+                "output": "b4d75de3eb13c2c061b0540e4df0e5660e35ffaf3ddcc414485752e1d5e451af"
+              },
+              {
+                "id": "IE-STAMP4-INDEPENDENT-FAMILY",
+                "statuses": "IE-FAMILY-LEGACY-TIME=NOT_MET IE-B11=UNKNOWN IE-B12=NOT_MET IE-B01=UNKNOWN IE-B02=UNKNOWN",
+                "output": "fbe682a61cb7524f5de2c14a3cf437fed2deb86bad2aaf5a31e5c9fffae24b57"
+              },
+              {
+                "id": "IE-STAMP5",
+                "statuses": "IE-WCATT-TIME=UNKNOWN IE-B24=UNKNOWN IE-B25=UNKNOWN IE-B26=UNKNOWN IE-B27=UNKNOWN IE-B28=UNKNOWN IE-B01=UNKNOWN IE-B02=UNKNOWN",
+                "output": "f47c6bea1f6e96b530338e110ad367df29dd9952eb1a5182ad9c5ef3d732ec0a"
+              },
+              {
+                "id": "IE-STAMP4-IRISH-FAMILY",
+                "statuses": "IE-FAMILY-IRISH-SPONSOR=UNKNOWN IE-FAMILY-CHANNEL=UNKNOWN IE-B14=UNKNOWN IE-B15=UNKNOWN IE-B16=UNKNOWN IE-B17=UNKNOWN IE-B19=UNKNOWN IE-B20=UNKNOWN IE-FAMILY-ENTRY-FEE=UNKNOWN IE-B01=UNKNOWN IE-B02=UNKNOWN",
+                "output": "f77ba6a63a982374b02b70b3deee04f97e710754f9d8ab754593c56f6bf479f0"
+              },
+              {
+                "id": "IE-LTR-PRINCIPAL",
+                "statuses": "IE-C01=MET IE-C03=MET IE-C04=MET IE-C05=MET IE-C06=UNKNOWN IE-C09=UNKNOWN IE-C10=MET IE-B01=UNKNOWN IE-B02=UNKNOWN",
+                "output": "ff093c57f20e61429d8691faf172c93606da343fb674d16244a28021ff5b0a23"
+              },
+              {
+                "id": "IE-LTR-FAMILY",
+                "statuses": "IE-C04=MET IE-C05=MET IE-C06=UNKNOWN IE-C07=MET IE-C09=UNKNOWN IE-C10=MET IE-B01=UNKNOWN IE-B02=UNKNOWN",
+                "output": "0df1108df68c23dde52ded50d6d4278082bea1d0f9da2b1b2c8556237e533798"
+              },
+              {
+                "id": "IE-EU-PERMANENT",
+                "statuses": "IE-D01=UNKNOWN IE-D02=UNKNOWN IE-D03=UNKNOWN IE-D06=UNKNOWN IE-D07=UNKNOWN IE-D08=UNKNOWN IE-TREATY-RESTRICTION=UNKNOWN",
+                "output": "8b0a44c16440b177fe07b1fcacea31c133baf24c7d6535e4b9da9e506bcf633b"
+              },
+              {
+                "id": "IE-WA-PERMANENT",
+                "statuses": "IE-E01=UNKNOWN IE-D02=UNKNOWN IE-E02=UNKNOWN IE-E03=UNKNOWN IE-TREATY-RESTRICTION=UNKNOWN",
+                "output": "91c094e95da97106e4a79e1eea4cc16713497e30361a8c105a0518e8bba62c6b"
+              }
+            ]
+          },
+          {
+            "id": "ie.general-scheme-2026-09",
+            "pathways": [
+              {
+                "id": "IE-NATURALISATION",
+                "statuses": "IE-A01=UNKNOWN IE-A02=UNKNOWN IE-A03=UNKNOWN IE-NAT-CONTINUOUS=MET IE-NAT-ABSENCES=MET IE-NAT-PRIOR=MET IE-A04=MET IE-A05=UNKNOWN IE-DRAFT-INCOME=UNKNOWN IE-DRAFT-WELFARE=UNKNOWN IE-DRAFT-DEBTS=UNKNOWN IE-DRAFT-OFFENCES=UNKNOWN IE-DRAFT-LANGUAGE=UNKNOWN IE-DRAFT-CIVICS=UNKNOWN IE-DRAFT-COMMENCEMENT=UNKNOWN IE-A06=UNKNOWN IE-A07=UNKNOWN IE-A08=UNKNOWN IE-A09=UNKNOWN IE-A10=UNKNOWN IE-A11=MET IE-A12=UNKNOWN",
+                "output": "dff5dffd2e4836e0ffcadfc1232b49dbf225a7db4ccb479aa22acdde19c68a01"
+              },
+              {
+                "id": "IE-SPOUSE",
+                "statuses": "IE-A01=UNKNOWN IE-A02=UNKNOWN IE-A03=UNKNOWN IE-SPOUSE-MARRIAGE=MET IE-NAT-CONTINUOUS=MET IE-NAT-ABSENCES=MET IE-NAT-PRIOR=MET IE-A04=MET IE-A05=UNKNOWN IE-DRAFT-OFFENCES=UNKNOWN IE-DRAFT-LANGUAGE=UNKNOWN IE-DRAFT-CIVICS=UNKNOWN IE-DRAFT-COMMENCEMENT=UNKNOWN IE-A06=UNKNOWN IE-A07=UNKNOWN IE-A08=UNKNOWN IE-A09=UNKNOWN IE-A10=UNKNOWN IE-A11=MET IE-A12=UNKNOWN IE-A13=UNKNOWN",
+                "output": "546cb55832859c2b595ed64d8fdc0284e7ad32d93be7b4d44be679c59033e1ea"
+              },
+              {
+                "id": "IE-DRAFT-OTHER-CITIZENSHIP",
+                "statuses": "",
+                "output": "af3e2d296712a7e2482795c67b6afd94ed896ac50216334f7500a78e3eeb66e3"
+              },
+              {
+                "id": "IE-DRAFT-NOT-COVERED",
+                "statuses": "",
+                "output": "10bf8a4212fbc827699b80538c04fe77b18782c90c22ee7a8c15c0644f8415e1"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "id": "ie.current-law-2026-11",
+            "pathways": [
+              {
+                "id": "IE-NATURALISATION",
+                "statuses": "IE-A01=UNKNOWN IE-A02=UNKNOWN IE-A03=UNKNOWN IE-NAT-CONTINUOUS=MET IE-NAT-ABSENCES=MET IE-NAT-PRIOR=MET IE-A04=MET IE-A05=UNKNOWN IE-A06=UNKNOWN IE-A07=UNKNOWN IE-A08=UNKNOWN IE-A09=UNKNOWN IE-A10=UNKNOWN IE-A11=MET IE-A12=UNKNOWN",
+                "output": "a366d154be8143f7ef053d232133901a38109c5de74f2d81a1cb9dcf48cce77e"
+              },
+              {
+                "id": "IE-SPOUSE",
+                "statuses": "IE-A01=UNKNOWN IE-A02=UNKNOWN IE-A03=UNKNOWN IE-SPOUSE-MARRIAGE=MET IE-NAT-CONTINUOUS=MET IE-NAT-ABSENCES=MET IE-NAT-PRIOR=MET IE-A04=MET IE-A05=UNKNOWN IE-A06=UNKNOWN IE-A07=UNKNOWN IE-A08=UNKNOWN IE-A09=UNKNOWN IE-A10=UNKNOWN IE-A11=MET IE-A12=UNKNOWN IE-A13=UNKNOWN",
+                "output": "6cebc738488cb754b9e6ed89229808851300b1252c4ecbe9ecac39212dc20f4f"
+              },
+              {
+                "id": "IE-MINOR-BORN-IN-STATE",
+                "statuses": "IE-A01=NOT_MET IE-A02=UNKNOWN IE-A03=UNKNOWN IE-A04=UNKNOWN IE-A06=UNKNOWN IE-A07=UNKNOWN IE-A08=UNKNOWN IE-A09=UNKNOWN IE-A10=UNKNOWN IE-A11=MET IE-A12=UNKNOWN IE-A15=NOT_MET IE-A16=UNKNOWN",
+                "output": "85dbd71e503e46f5744893191f0e715a378d30409a8b736c81f937e171d8295e"
+              },
+              {
+                "id": "IE-MINOR-NATURALISED-PARENT",
+                "statuses": "IE-A01=NOT_MET IE-A02=UNKNOWN IE-A03=UNKNOWN IE-A06=UNKNOWN IE-A07=UNKNOWN IE-A08=UNKNOWN IE-A09=UNKNOWN IE-A10=UNKNOWN IE-A11=MET IE-A12=UNKNOWN IE-A17=UNKNOWN IE-A04=UNKNOWN",
+                "output": "65d7196156b360d935dfb5927543b2f132867b8fe965354b0c8c5e11cf8ce4c8"
+              },
+              {
+                "id": "IE-IRISH-ASSOCIATIONS",
+                "statuses": "IE-A01=UNKNOWN IE-A02=UNKNOWN IE-A03=UNKNOWN IE-A06=UNKNOWN IE-A07=UNKNOWN IE-A08=UNKNOWN IE-A09=UNKNOWN IE-A10=UNKNOWN IE-A11=MET IE-A12=UNKNOWN IE-A04=UNKNOWN IE-A18=UNKNOWN IE-A19=UNKNOWN",
+                "output": "55cd616044ea6753514cafa6d09967f5395309ec1629487578bee27e22f88fca"
+              },
+              {
+                "id": "IE-PROTECTION",
+                "statuses": "IE-A01=UNKNOWN IE-A02=UNKNOWN IE-A03=UNKNOWN IE-A06=UNKNOWN IE-A07=UNKNOWN IE-A08=UNKNOWN IE-A09=UNKNOWN IE-A10=UNKNOWN IE-A11=MET IE-A12=UNKNOWN IE-A20=UNKNOWN",
+                "output": "7faf7d6e8ef3cb47de93adaf4d75efad528f4a40c16628dea49f2f6cc8036369"
+              },
+              {
+                "id": "IE-PUBLIC-SERVICE",
+                "statuses": "IE-A01=UNKNOWN IE-A02=UNKNOWN IE-A03=UNKNOWN IE-A06=UNKNOWN IE-A07=UNKNOWN IE-A08=UNKNOWN IE-A09=UNKNOWN IE-A10=UNKNOWN IE-A11=MET IE-A12=UNKNOWN IE-A04=UNKNOWN IE-A21=UNKNOWN",
+                "output": "cf71120a61d5bf20ce991a57d6f33949928ba0eb10646e905cd6c2528c5a5d17"
+              },
+              {
+                "id": "IE-STAMP4-21",
+                "statuses": "IE-IRP-RENEWAL-WINDOW=MET IE-STAMP4-WORK-TIME=UNKNOWN IE-B03=UNKNOWN IE-B04=UNKNOWN IE-B05=UNKNOWN IE-B06=UNKNOWN IE-B01=UNKNOWN IE-B02=UNKNOWN",
+                "output": "d4deb30903ae42812f747afeb689e72fd2b6699eee9719a45631a60fa14516e3"
+              },
+              {
+                "id": "IE-STAMP4-57",
+                "statuses": "IE-IRP-RENEWAL-WINDOW=MET IE-STAMP4-WORK-TIME=UNKNOWN IE-B03=UNKNOWN IE-B04=UNKNOWN IE-B05=UNKNOWN IE-B06=UNKNOWN IE-B01=UNKNOWN IE-B02=UNKNOWN",
+                "output": "312195a8f32820744356121e5f3bcf79e5ec3ab1eb76ac62415c978a235f55ea"
+              },
+              {
+                "id": "IE-STAMP4-INDEPENDENT-FAMILY",
+                "statuses": "IE-FAMILY-LEGACY-TIME=NOT_MET IE-B11=UNKNOWN IE-B12=NOT_MET IE-B01=UNKNOWN IE-B02=UNKNOWN",
+                "output": "1db434e7ddfc3a51d8d11d2700ec5b6a804cfa0a333b780c04ebe8ae790f7a7b"
+              },
+              {
+                "id": "IE-STAMP5",
+                "statuses": "IE-WCATT-TIME=UNKNOWN IE-B24=UNKNOWN IE-B25=UNKNOWN IE-B26=UNKNOWN IE-B27=UNKNOWN IE-B28=UNKNOWN IE-B01=UNKNOWN IE-B02=UNKNOWN",
+                "output": "a55fa55002d2e2a0353b4a661cb21de0ee57aae08c0fc17ee745a5c62aa2e5ac"
+              },
+              {
+                "id": "IE-STAMP4-IRISH-FAMILY",
+                "statuses": "IE-FAMILY-IRISH-SPONSOR=UNKNOWN IE-FAMILY-CHANNEL=UNKNOWN IE-B14=UNKNOWN IE-B15=UNKNOWN IE-B16=UNKNOWN IE-B17=UNKNOWN IE-B19=UNKNOWN IE-B20=UNKNOWN IE-FAMILY-ENTRY-FEE=UNKNOWN IE-B01=UNKNOWN IE-B02=UNKNOWN",
+                "output": "a00a92a9daa91d23bb09e2a6e4915c811941cd9d9ec807e7bd98aac87525120e"
+              },
+              {
+                "id": "IE-LTR-PRINCIPAL",
+                "statuses": "IE-C01=MET IE-C03=MET IE-C04=MET IE-C05=MET IE-C06=UNKNOWN IE-C09=UNKNOWN IE-C10=MET IE-B01=UNKNOWN IE-B02=UNKNOWN",
+                "output": "b07f0c7967406dd12a92b5ad119a4c25c0c546c43c56e0394724a0b10b6bd9e2"
+              },
+              {
+                "id": "IE-LTR-FAMILY",
+                "statuses": "IE-C04=MET IE-C05=MET IE-C06=UNKNOWN IE-C07=MET IE-C09=UNKNOWN IE-C10=MET IE-B01=UNKNOWN IE-B02=UNKNOWN",
+                "output": "64daac7dd5dfa10f8990932e2ac3e584d2f10a6571d0ee877d207493f1c7ae41"
+              },
+              {
+                "id": "IE-EU-PERMANENT",
+                "statuses": "IE-D01=UNKNOWN IE-D02=UNKNOWN IE-D03=UNKNOWN IE-D06=UNKNOWN IE-D07=UNKNOWN IE-D08=UNKNOWN IE-TREATY-RESTRICTION=UNKNOWN",
+                "output": "6ab286d1b8ab0758d9c6b8161cfb0e1e01c1e630f11ae68fbbd5f82b5c4719ab"
+              },
+              {
+                "id": "IE-WA-PERMANENT",
+                "statuses": "IE-E01=UNKNOWN IE-D02=UNKNOWN IE-E02=UNKNOWN IE-E03=UNKNOWN IE-TREATY-RESTRICTION=UNKNOWN",
+                "output": "375fe35a5e5c5b50fb3700bbbc1495f8c3fcb34f386d4d5fa427eea420034eda"
+              }
+            ]
+          },
+          {
+            "id": "ie.general-scheme-2026-09",
+            "pathways": [
+              {
+                "id": "IE-NATURALISATION",
+                "statuses": "IE-A01=UNKNOWN IE-A02=UNKNOWN IE-A03=UNKNOWN IE-NAT-CONTINUOUS=MET IE-NAT-ABSENCES=MET IE-NAT-PRIOR=MET IE-A04=MET IE-A05=UNKNOWN IE-DRAFT-INCOME=UNKNOWN IE-DRAFT-WELFARE=UNKNOWN IE-DRAFT-DEBTS=UNKNOWN IE-DRAFT-OFFENCES=UNKNOWN IE-DRAFT-LANGUAGE=UNKNOWN IE-DRAFT-CIVICS=UNKNOWN IE-DRAFT-COMMENCEMENT=UNKNOWN IE-A06=UNKNOWN IE-A07=UNKNOWN IE-A08=UNKNOWN IE-A09=UNKNOWN IE-A10=UNKNOWN IE-A11=MET IE-A12=UNKNOWN",
+                "output": "8226b5297463fd00de16fe068d81cdf66fbd29ddcf5a066a4c384db84bfdac2f"
+              },
+              {
+                "id": "IE-SPOUSE",
+                "statuses": "IE-A01=UNKNOWN IE-A02=UNKNOWN IE-A03=UNKNOWN IE-SPOUSE-MARRIAGE=MET IE-NAT-CONTINUOUS=MET IE-NAT-ABSENCES=MET IE-NAT-PRIOR=MET IE-A04=MET IE-A05=UNKNOWN IE-DRAFT-OFFENCES=UNKNOWN IE-DRAFT-LANGUAGE=UNKNOWN IE-DRAFT-CIVICS=UNKNOWN IE-DRAFT-COMMENCEMENT=UNKNOWN IE-A06=UNKNOWN IE-A07=UNKNOWN IE-A08=UNKNOWN IE-A09=UNKNOWN IE-A10=UNKNOWN IE-A11=MET IE-A12=UNKNOWN IE-A13=UNKNOWN",
+                "output": "91fcd99cdd4441bdaae28f1656152681aba14d927683513e8824aff4313acc09"
+              },
+              {
+                "id": "IE-DRAFT-OTHER-CITIZENSHIP",
+                "statuses": "",
+                "output": "b3e0253de1492169ca04da03151e75c51ef1108d560a241fd9daf22be1bb2e51"
+              },
+              {
+                "id": "IE-DRAFT-NOT-COVERED",
+                "statuses": "",
+                "output": "5cca4c758794c9c8cb09c949b6d47b3e41990e3fc786b0ef40c7703d04ea6c63"
+              }
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "name": "first LTR without registration timelines",
+      "link": "eyJjb3VudHJ5IjoiaWUiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo1LCJjb21wbGV0ZWQiOnRydWUsInBhdGh3YXlzIjpbIklFLUxUUi1QUklOQ0lQQUwiLCJJRS1MVFItRkFNSUxZIl0sInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMi0wMSIsImRhdGVPZkJpcnRoIjoiMTk4OC0wMS0wMSIsImJpcnRocGxhY2UiOiJlbHNld2hlcmUiLCJjdXJyZW50TG9jYXRpb24iOiJzdGF0ZSIsInBlcm1pc3Npb25zIjpbeyJraW5kIjoic3R1ZGVudCIsImZyb20iOiIyMDE2LTAxLTAxIiwidG8iOiIyMDE4LTAxLTAxIn0seyJraW5kIjoic3RhbXAxLWdlcCIsImZyb20iOiIyMDE4LTAxLTAyIiwidG8iOiIyMDIxLTA5LTMwIn0seyJraW5kIjoic3RhbXA0IiwiZnJvbSI6IjIwMjItMDYtMDEifV0sInRyaXBzIjpbeyJkZXBhcnRlZCI6IjIwMjQtMDItMDEiLCJyZXR1cm5lZCI6IjIwMjQtMDMtMDEifV0sInJlZ2lzdHJhdGlvbiI6eyJ2YWxpZFBlcm1pc3Npb24iOnRydWUsImlycEV4cGlyZXNPbiI6IjIwMjctMDEtMDEifSwibHRyIjp7InZhbGlkUGVybWlzc2lvbiI6dHJ1ZX19fQ",
+      "engine": [
+        {
+          "id": "IE-LTR-PRINCIPAL",
+          "statuses": "IE-C01=UNKNOWN IE-C03=UNKNOWN IE-C04=UNKNOWN IE-C05=UNKNOWN IE-C06=UNKNOWN IE-C09=UNKNOWN IE-C10=MET IE-B01=UNKNOWN IE-B02=UNKNOWN",
+          "output": "76fb53fad3c16acbd970ba1a68e7858547936a6bf90633446c5cadd59a527bcd"
+        },
+        {
+          "id": "IE-LTR-FAMILY",
+          "statuses": "IE-C04=UNKNOWN IE-C05=UNKNOWN IE-C06=UNKNOWN IE-C07=UNKNOWN IE-C09=UNKNOWN IE-C10=MET IE-B01=UNKNOWN IE-B02=UNKNOWN",
+          "output": "3720def29c2385afc23c2f3e4ce4fdb43496302529b913cd19925b98c39575e1"
+        }
+      ],
+      "web": [
+        [
+          {
+            "id": "ie.current-law-2026-11",
+            "pathways": [
+              {
+                "id": "IE-LTR-PRINCIPAL",
+                "statuses": "IE-C01=UNKNOWN IE-C03=UNKNOWN IE-C04=UNKNOWN IE-C05=UNKNOWN IE-C06=UNKNOWN IE-C09=UNKNOWN IE-C10=MET IE-B01=UNKNOWN IE-B02=UNKNOWN",
+                "output": "76fb53fad3c16acbd970ba1a68e7858547936a6bf90633446c5cadd59a527bcd"
+              },
+              {
+                "id": "IE-LTR-FAMILY",
+                "statuses": "IE-C04=UNKNOWN IE-C05=UNKNOWN IE-C06=UNKNOWN IE-C07=UNKNOWN IE-C09=UNKNOWN IE-C10=MET IE-B01=UNKNOWN IE-B02=UNKNOWN",
+                "output": "3720def29c2385afc23c2f3e4ce4fdb43496302529b913cd19925b98c39575e1"
+              }
+            ]
+          },
+          {
+            "id": "ie.general-scheme-2026-09",
+            "pathways": [
+              {
+                "id": "IE-DRAFT-NOT-COVERED",
+                "statuses": "",
+                "output": "3086a2e140b2f32195223416a005ab7d25407552f86a2723576bb1658316bc19"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "id": "ie.current-law-2026-11",
+            "pathways": [
+              {
+                "id": "IE-LTR-PRINCIPAL",
+                "statuses": "IE-C01=UNKNOWN IE-C03=UNKNOWN IE-C04=UNKNOWN IE-C05=UNKNOWN IE-C06=UNKNOWN IE-C09=UNKNOWN IE-C10=MET IE-B01=UNKNOWN IE-B02=UNKNOWN",
+                "output": "9e2165c904e4ef6a8bf2a9fb312ba1e6e8af78f8eeeb457f16aa669a8a707371"
+              },
+              {
+                "id": "IE-LTR-FAMILY",
+                "statuses": "IE-C04=UNKNOWN IE-C05=UNKNOWN IE-C06=UNKNOWN IE-C07=UNKNOWN IE-C09=UNKNOWN IE-C10=MET IE-B01=UNKNOWN IE-B02=UNKNOWN",
+                "output": "02f98244785adbf28807381b32219625696d51a15acd94037fba341aa43360ed"
+              }
+            ]
+          },
+          {
+            "id": "ie.general-scheme-2026-09",
+            "pathways": [
+              {
+                "id": "IE-DRAFT-NOT-COVERED",
+                "statuses": "",
+                "output": "f0353d75b962df0badfb917b7bb09d69b3f367ad7d44bce3e718bbdd51e158e1"
+              }
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "name": "first LTR with an unconfirmed historic expiry",
+      "link": "eyJjb3VudHJ5IjoiaWUiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo1LCJjb21wbGV0ZWQiOnRydWUsInBhdGh3YXlzIjpbIklFLUxUUi1QUklOQ0lQQUwiLCJJRS1MVFItRkFNSUxZIl0sInNpbXVsYXRpb25EYXRlIjoiMjAyMi0wNi0wMSIsImRhdGVPZkJpcnRoIjoiMTk4OC0wMS0wMSIsImJpcnRocGxhY2UiOiJlbHNld2hlcmUiLCJjdXJyZW50TG9jYXRpb24iOiJzdGF0ZSIsInBlcm1pc3Npb25zIjpbeyJraW5kIjoic3R1ZGVudCIsImZyb20iOiIyMDE2LTAxLTAxIiwidG8iOiIyMDE4LTAxLTAxIn0seyJraW5kIjoic3RhbXAxLWdlcCIsImZyb20iOiIyMDE4LTAxLTAyIiwidG8iOiIyMDIxLTA5LTMwIn0seyJraW5kIjoic3RhbXA0IiwiZnJvbSI6IjIwMjItMDYtMDEifV0sInRyaXBzIjpbeyJkZXBhcnRlZCI6IjIwMjQtMDItMDEiLCJyZXR1cm5lZCI6IjIwMjQtMDMtMDEifV0sInJlZ2lzdHJhdGlvbiI6eyJ2YWxpZFBlcm1pc3Npb24iOnRydWUsImlycEV4cGlyZXNPbiI6IjIwMjctMDEtMDEifSwibHRyIjp7InZhbGlkUGVybWlzc2lvbiI6dHJ1ZSwidGVybXNDb21wbGllZCI6dHJ1ZSwiZW1wbG95bWVudCI6ImVtcGxveWVkIiwiY2FuQ29udGludWVFbXBsb3ltZW50Ijp0cnVlLCJyZXNpZGVuY2VBbmRBcHBsaWNhdGlvbkV2aWRlbmNlIjp0cnVlLCJidXJkZW4iOnsiYmVuZWZpdCI6Im5vbmUifSwiY2hhcmFjdGVyIjp7InJlY29yZCI6Im5vbmUifSwicmVnaXN0ZXJlZFBlcmlvZHMiOlt7ImZyb20iOiIyMDE3LTA2LTAxIiwidG8iOiIyMDIxLTA5LTMwIiwiYmFzaXMiOiJnZXAiLCJldmlkZW5jZSI6dHJ1ZX0seyJmcm9tIjoiMjAyMi0wNi0wMSIsImJhc2lzIjoiZ2VwIiwiZXZpZGVuY2UiOnRydWV9XSwiZmFtaWx5Ijp7InByaW5jaXBhbEhvbGRzTHRyIjp0cnVlLCJlbGlnaWJsZURlcGVuZGVudFJlbGF0aW9uc2hpcCI6dHJ1ZSwicHJpbmNpcGFsUXVhbGlmeWluZ1BlcmlvZHMiOlt7ImZyb20iOiIyMDE3LTA2LTAxIiwidG8iOiIyMDIxLTA5LTMwIn0seyJmcm9tIjoiMjAyMi0wNi0wMSJ9XSwiZGVwZW5kZW50UmVnaXN0ZXJlZFBlcmlvZHMiOlt7ImZyb20iOiIyMDE3LTA2LTAxIiwidG8iOiIyMDIxLTA5LTMwIn0seyJmcm9tIjoiMjAyMi0wNi0wMSJ9XX19fX0",
+      "engine": [
+        {
+          "id": "IE-LTR-PRINCIPAL",
+          "statuses": "IE-C03=MET IE-C04=MET IE-C05=MET IE-C06=UNKNOWN IE-C09=UNKNOWN IE-C10=MET IE-B01=UNKNOWN IE-B02=UNKNOWN",
+          "output": "74f98350cebdffceffcad2d43116ff524494b6e4759806241c89a3e41704f1b4"
+        },
+        {
+          "id": "IE-LTR-FAMILY",
+          "statuses": "IE-C04=MET IE-C05=MET IE-C06=UNKNOWN IE-C09=UNKNOWN IE-C10=MET IE-B01=UNKNOWN IE-B02=UNKNOWN",
+          "output": "044f31d4567c0be4c76c2b51bc2ae27f185af01566aacaac8ad35c2e96fa2f69"
+        }
+      ],
+      "web": [
+        [
+          {
+            "id": "ie.current-law-2026-11",
+            "pathways": [
+              {
+                "id": "IE-LTR-PRINCIPAL",
+                "statuses": "IE-C03=MET IE-C04=MET IE-C05=MET IE-C06=UNKNOWN IE-C09=UNKNOWN IE-C10=MET IE-B01=UNKNOWN IE-B02=UNKNOWN",
+                "output": "74f98350cebdffceffcad2d43116ff524494b6e4759806241c89a3e41704f1b4"
+              },
+              {
+                "id": "IE-LTR-FAMILY",
+                "statuses": "IE-C04=MET IE-C05=MET IE-C06=UNKNOWN IE-C09=UNKNOWN IE-C10=MET IE-B01=UNKNOWN IE-B02=UNKNOWN",
+                "output": "044f31d4567c0be4c76c2b51bc2ae27f185af01566aacaac8ad35c2e96fa2f69"
+              }
+            ]
+          },
+          {
+            "id": "ie.general-scheme-2026-09",
+            "pathways": [
+              {
+                "id": "IE-DRAFT-NOT-COVERED",
+                "statuses": "",
+                "output": "3086a2e140b2f32195223416a005ab7d25407552f86a2723576bb1658316bc19"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "id": "ie.current-law-2026-11",
+            "pathways": [
+              {
+                "id": "IE-LTR-PRINCIPAL",
+                "statuses": "IE-C03=MET IE-C04=MET IE-C05=MET IE-C06=UNKNOWN IE-C09=UNKNOWN IE-C10=MET IE-B01=UNKNOWN IE-B02=UNKNOWN",
+                "output": "e7effe8b631c80fbfba2c92383c6ba4333afa641228053044890269fd1447deb"
+              },
+              {
+                "id": "IE-LTR-FAMILY",
+                "statuses": "IE-C04=MET IE-C05=MET IE-C06=UNKNOWN IE-C09=UNKNOWN IE-C10=MET IE-B01=UNKNOWN IE-B02=UNKNOWN",
+                "output": "21bbf09d8f7deca3df4c6c2fc0e2776a3f48a08c176e95f62a6045adcf74ea6e"
+              }
+            ]
+          },
+          {
+            "id": "ie.general-scheme-2026-09",
+            "pathways": [
+              {
+                "id": "IE-DRAFT-NOT-COVERED",
+                "statuses": "",
+                "output": "f0353d75b962df0badfb917b7bb09d69b3f367ad7d44bce3e718bbdd51e158e1"
+              }
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "name": "LTR renewals with old histories present",
+      "link": "eyJjb3VudHJ5IjoiaWUiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo1LCJjb21wbGV0ZWQiOnRydWUsInBhdGh3YXlzIjpbIklFLUxUUi1QUklOQ0lQQUwiLCJJRS1MVFItRkFNSUxZIl0sInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMi0wMSIsImRhdGVPZkJpcnRoIjoiMTk4OC0wMS0wMSIsImJpcnRocGxhY2UiOiJlbHNld2hlcmUiLCJjdXJyZW50TG9jYXRpb24iOiJzdGF0ZSIsInBlcm1pc3Npb25zIjpbeyJraW5kIjoic3R1ZGVudCIsImZyb20iOiIyMDE2LTAxLTAxIiwidG8iOiIyMDE4LTAxLTAxIn0seyJraW5kIjoic3RhbXAxLWdlcCIsImZyb20iOiIyMDE4LTAxLTAyIiwidG8iOiIyMDIxLTA5LTMwIn0seyJraW5kIjoic3RhbXA0IiwiZnJvbSI6IjIwMjItMDYtMDEifV0sInRyaXBzIjpbeyJkZXBhcnRlZCI6IjIwMjQtMDItMDEiLCJyZXR1cm5lZCI6IjIwMjQtMDMtMDEifV0sInJlZ2lzdHJhdGlvbiI6eyJ2YWxpZFBlcm1pc3Npb24iOnRydWUsImlycEV4cGlyZXNPbiI6IjIwMjctMDEtMDEifSwibHRyU3RhZ2UiOiJyZW5ld2FsIiwibHRyIjp7InZhbGlkUGVybWlzc2lvbiI6dHJ1ZSwidGVybXNDb21wbGllZCI6dHJ1ZSwiZW1wbG95bWVudCI6ImVtcGxveWVkIiwiY2FuQ29udGludWVFbXBsb3ltZW50Ijp0cnVlLCJyZXNpZGVuY2VBbmRBcHBsaWNhdGlvbkV2aWRlbmNlIjp0cnVlLCJidXJkZW4iOnsiYmVuZWZpdCI6Im5vbmUifSwiY2hhcmFjdGVyIjp7InJlY29yZCI6Im5vbmUifSwicmVnaXN0ZXJlZFBlcmlvZHMiOlt7ImZyb20iOiIyMDIxLTEyLTAxIiwiYmFzaXMiOiJnZXAiLCJldmlkZW5jZSI6dHJ1ZX1dLCJmYW1pbHkiOnsicHJpbmNpcGFsSG9sZHNMdHIiOnRydWUsImVsaWdpYmxlRGVwZW5kZW50UmVsYXRpb25zaGlwIjp0cnVlLCJwcmluY2lwYWxRdWFsaWZ5aW5nUGVyaW9kcyI6W3siZnJvbSI6IjIwMjEtMTItMDEifV0sImRlcGVuZGVudFJlZ2lzdGVyZWRQZXJpb2RzIjpbeyJmcm9tIjoiMjAyMS0xMi0wMSJ9XX0sIm1haW50ZW5hbmNlIjp7InByZXZpb3VzR3JhbnRZZWFyc0V2aWRlbmNlIjp0cnVlfX19fQ",
+      "engine": [
+        {
+          "id": "IE-LTR-PRINCIPAL",
+          "statuses": "IE-IRP-RENEWAL-WINDOW=MET IE-C04=MET IE-C05=MET IE-C06=UNKNOWN IE-C08=MET IE-C09=UNKNOWN IE-C10=MET IE-B02=UNKNOWN",
+          "output": "ba66a24a4cb1ec05ce57432ebd6dbff6d7643eefc007f37c1b74f4a0f620e640"
+        },
+        {
+          "id": "IE-LTR-FAMILY",
+          "statuses": "IE-IRP-RENEWAL-WINDOW=MET IE-C04=MET IE-C05=MET IE-C06=UNKNOWN IE-C07=MET IE-C08=MET IE-C09=UNKNOWN IE-C10=MET IE-B02=UNKNOWN",
+          "output": "2fcc766259596798890a343fa50e30f6beb50489a228840c340ddd20e8baa401"
+        }
+      ],
+      "web": [
+        [
+          {
+            "id": "ie.current-law-2026-11",
+            "pathways": [
+              {
+                "id": "IE-LTR-PRINCIPAL",
+                "statuses": "IE-IRP-RENEWAL-WINDOW=MET IE-C04=MET IE-C05=MET IE-C06=UNKNOWN IE-C08=MET IE-C09=UNKNOWN IE-C10=MET IE-B02=UNKNOWN",
+                "output": "ba66a24a4cb1ec05ce57432ebd6dbff6d7643eefc007f37c1b74f4a0f620e640"
+              },
+              {
+                "id": "IE-LTR-FAMILY",
+                "statuses": "IE-IRP-RENEWAL-WINDOW=MET IE-C04=MET IE-C05=MET IE-C06=UNKNOWN IE-C07=MET IE-C08=MET IE-C09=UNKNOWN IE-C10=MET IE-B02=UNKNOWN",
+                "output": "2fcc766259596798890a343fa50e30f6beb50489a228840c340ddd20e8baa401"
+              }
+            ]
+          },
+          {
+            "id": "ie.general-scheme-2026-09",
+            "pathways": [
+              {
+                "id": "IE-DRAFT-NOT-COVERED",
+                "statuses": "",
+                "output": "3086a2e140b2f32195223416a005ab7d25407552f86a2723576bb1658316bc19"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "id": "ie.current-law-2026-11",
+            "pathways": [
+              {
+                "id": "IE-LTR-PRINCIPAL",
+                "statuses": "IE-IRP-RENEWAL-WINDOW=MET IE-C04=MET IE-C05=MET IE-C06=UNKNOWN IE-C08=MET IE-C09=UNKNOWN IE-C10=MET IE-B02=UNKNOWN",
+                "output": "940c14285ab36af347250edcd997c104fd34ebef40f88af891221a7edd61c3ba"
+              },
+              {
+                "id": "IE-LTR-FAMILY",
+                "statuses": "IE-IRP-RENEWAL-WINDOW=MET IE-C04=MET IE-C05=MET IE-C06=UNKNOWN IE-C07=MET IE-C08=MET IE-C09=UNKNOWN IE-C10=MET IE-B02=UNKNOWN",
+                "output": "0eda176190a1f023513838209e349fc0318878fc31a58e6c9b0f60ff9df592aa"
+              }
+            ]
+          },
+          {
+            "id": "ie.general-scheme-2026-09",
+            "pathways": [
+              {
+                "id": "IE-DRAFT-NOT-COVERED",
+                "statuses": "",
+                "output": "f0353d75b962df0badfb917b7bb09d69b3f367ad7d44bce3e718bbdd51e158e1"
+              }
+            ]
+          }
+        ]
+      ]
+    }
+  ]
+}

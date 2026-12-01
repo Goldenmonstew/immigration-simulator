@@ -485,6 +485,9 @@
 | SRC-660 | GUIDANCE | MIFI《Guide des procédures d’immigration》第 3 章 3.10 节 Programme de sélection des travailleurs qualifiés（2026-10-21 版，PDF 48 页）：§6.5.6 认可的全法语中学文凭视为听说读写 Échelle 9 级 | https://cdn-contenu.quebec.ca/cdn-contenu/adm/min/immigration/publications-adm/gpi/02_GPI_ch3_sect1_PSTQ.pdf | 2026-10-21 | 2026-11-29 | `policy-sources/2026-11-29-ca-quebec-gpi-pstq.pdf`（sha256 `45efb0cca5e949088e2bde6dd1e3d3b9321bd292306ca0d5e65a7eef0d7f0dd2`） | archived |
 | SRC-661 | GUIDANCE | MIFI 信息公开答复 29342 与 PSTQ 问答，PDF 第 1、3、19 页 | https://cdn-contenu.quebec.ca/cdn-contenu/adm/min/immigration/publications-adm/acces-information/demandes-acces/2025/29342.pdf | 2025-07-29 | 2026-12-01 | `policy-sources/2026-12-01-ca-quebec-mifi-pstq-disclosure-29342.pdf`（sha256 `4839acc723ce80b6b72c9a3d34441be0ece544ed3be923f5df5c966937c61267`） | archived |
 | SRC-662 | GUIDANCE | 加拿大移民与难民委员会（IRB）《Sponsorship Appeals》第 7 章，第 5 页及注 29 | https://irb-cisr.gc.ca/en/legal-policy/legal-concepts/Documents/SpoPar07_e.pdf#page=5 | 2008-01-01 | 2026-12-01 | `policy-sources/2008-01-01-ca-irb-sponsorship-appeals-ch7.pdf`（sha256 `f5ae3289712cd466f02cc185c5627d49cc40bc71f2a3376bfb83e5a5e37b7a2a`） | todo |
+| SRC-684 | PARLIAMENT | Dáil Éireann PQ 455 [12988/22]，书面答复 paras 5326–5329：COVID 自动延期沿用原许可条件，合格期间计入 Long Term Residency；重新取得 SRC-568 的同一 XML | https://data.oireachtas.ie/akn/ie/debateRecord/dail/2022-03-08/writtens/mul@/dbsect_422.xml | 2022-03-08 | 2026-12-01 | `policy-sources/2022-03-08-ie-pq-455-covid-extension-ltr.xml`（sha256 `20d52e931961fe9e56974ed8fa7b1d7a3b5575e38cf60e57bc47e86eb7e56164`） | archived |
+| SRC-685 | GUIDANCE | 爱尔兰企业部旧就业许可公告汇编：2021-12-17 司法部延期公告及 2021-12-24 给雇主的通知 | https://enterprise.gov.ie/en/what-we-do/workplace-and-skills/employment-permits/latest-updates/archived-employment-permits-notices.html | 各条日期见正文 | 2026-12-01 | `policy-sources/2026-12-01-ie-dete-archived-employment-notices.html`（sha256 `f21c2f63a7821aa7820037bffb3fa47777a86ccda3649d14c6fa8af18bfcec44`） | todo |
+| SRC-686 | POLICY | European Migration Network 爱尔兰联络点 2020 年移民与庇护年度报告，§3.3（PDF p77、印刷 p48）：确认第四次公告发布日期及自动延期沿用原条件 | https://emn.ie/wp-content/uploads/2022/07/ARM-2020-Ireland.pdf | 2022-07-20 | 2026-12-01 | `policy-sources/2022-07-20-ie-emn-migration-report-2020.pdf`（sha256 `63a673d787b9fcfdfc41c037b7d11a6c0d5a41deef728f874a5791471ba66354`） | todo |
 
 ## 登记备注（按 SRC）
 
@@ -3756,3 +3759,9 @@ HTML 页，按问题号定位（页内锚点 `#q01`–`#q17`）。Q1：特別永
 - 州内政部网站、BRAVORS 州法规数据库与州议会文件库未找到指示全文。部长确认从 2025 年 6 月初开始要求承认，但该批官方记录没有确认具体日期、是否必须另作书面声明或拒签如何处理。
 - 其他州：SRC-658 p1 确认北莱茵-威斯特法伦州诺伊斯市公布有签字栏的独立表格，明列联邦法 Nr. 1a。单一市级表格不能推定该州所有国籍机关采用同一形式。
 
+
+### SRC-684 至 SRC-686 爱尔兰 · Long Term Residency 与 COVID 自动延期（任务 163）
+
+- SRC-684 PQ 455 [12988/22]，paras 5326–5329 确认九次自动延期及原许可条件沿用，符合 LTR 的延期期间可以累计，60 个月可来自不连续的合格登记期间。para 5330 另提到 CSEP 的两年条件，未改变上一段及 SRC-398 明列的 LTR 60 个月门槛；SRC-398 的 CSEP FAQ 在两年处说明 Stamp 4 转换。XML 与 SRC-568 快照逐字节一致。
+- SRC-398 Conditions、Which stamps count、重叠示例与家属 FAQ 对照申请表 §2.2（p5）：按护照盖章或 IRP 的登记起止日，按原许可类别核验，合格日期去重，家属与主申请人须同期居住。在线核对 ISD 指引及申请表的索引原文，并复核原有快照。
+- SRC-685 的 2021-12-17 公告和 2021-12-24 通知分别确认第九次延期纳入此前已延期许可及原条件沿用，和 SRC-567 一致。SRC-686 §3.3 确认第四次公告日期与延续原条件，没有单列第四次的窗口及长度，见 PD-461、PD-555。
