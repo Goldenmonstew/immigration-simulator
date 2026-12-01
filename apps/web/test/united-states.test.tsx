@@ -540,9 +540,11 @@ test('the policy page lists every condition, United States sources only, under a
   const ids = rules.map((rule) => rule.id);
   expect(new Set(ids).size).toBe(ids.length);
   // Including the pending-I-485 condition (review96-1 #7).
-  expect(ids).toHaveLength(107);
+  expect(ids).toHaveLength(109);
   expect(ids).toContain('US-ENTRY-SUSPENSION');
   expect(ids).toContain('US-HOME-RESIDENCE-212E');
+  expect(ids).toContain('US-HOME-RESIDENCE-212E-APPLICATION');
+  expect(ids).toContain('US-HOME-RESIDENCE-212E-RECEIPT');
   expect(ids).toContain('US-I485-PENDING-ELIGIBILITY');
   for (const rule of rules) {
     expect(rule.titleEn, rule.id).toBeTruthy();
@@ -556,13 +558,14 @@ test('the policy page lists every condition, United States sources only, under a
   expect(
     sources.every((id) => {
       const n = Number(id.slice(4));
-      // SRC-280 is Proclamation 10998 (task 147); SRC-650–653 cover INA 212(e)
+      // SRC-280 is Proclamation 10998 (task 147); SRC-650–654 and SRC-659 cover INA 212(e)
       // (task 155).
       return (
         (n >= 79 && n <= 82) ||
         n === 280 ||
         (n >= 290 && n <= 319) ||
-        (n >= 650 && n <= 653)
+        (n >= 650 && n <= 654) ||
+        n === 659
       );
     }),
   ).toBe(true);
@@ -2134,6 +2137,7 @@ test('the INA 212(e) questions are asked only where the check applies and old dr
       'exchangeVisitor',
       'homeResidence',
       'homeResidenceAtFiling',
+      'homeResidenceAtApplication',
     ]),
   );
   const home = (draft: UsDraft) =>
@@ -2145,7 +2149,11 @@ test('the INA 212(e) questions are asked only where the check applies and old dr
   for (const process of ['adjustment', 'consular'] as const) {
     const saved = immigrantDraft(
       'US-FAMILY',
-      { process, decisionOn: '2026-12-10' },
+      {
+        process,
+        decisionOn: '2026-12-10',
+        ...(process === 'consular' ? { interviewOn: '2026-12-05' } : {}),
+      },
       {
         completed: true,
         family: { petitioner: 'citizen', relationship: 'spouse' },
@@ -2173,31 +2181,69 @@ test('the INA 212(e) questions are asked only where the check applies and old dr
     const unmet = answered({ exchangeVisitor: true, homeResidence: 'unmet' });
     expect(decodeDraft(us, encodeDraft(us, unmet))).toEqual(unmet);
     expect(home(unmet)?.status).toBe('NOT_MET');
+    const at = (draft: UsDraft, stage: 'RECEIPT' | 'APPLICATION') =>
+      pathwayOf(draft, 'en').checks.find(
+        ({ id }) => id === `US-HOME-RESIDENCE-212E-${stage}`,
+      );
     const historical = answered({
       exchangeVisitor: true,
-      homeResidence: 'waived',
+      homeResidence: 'waiver-effective',
+      homeResidenceAtApplication: 'waiver-service-incomplete',
       homeResidenceAtFiling: 'unmet',
       i485FiledOn: '2026-11-01',
     });
     const reopened = decodeDraft(us, encodeDraft(us, historical))!;
     if (process === 'adjustment') {
       expect(reopened.admission?.homeResidenceAtFiling).toBe('unmet');
-      expect(home(reopened)).toMatchObject({
-        status: 'MET',
-        filingStatus: 'NOT_MET',
-      });
+      expect(reopened.admission).not.toHaveProperty(
+        'homeResidenceAtApplication',
+      );
+      expect(home(reopened)?.status).toBe('MET');
+      expect(at(reopened, 'RECEIPT')?.status).toBe('NOT_MET');
     } else {
       expect(reopened.admission).not.toHaveProperty('homeResidenceAtFiling');
+      expect(reopened.admission?.homeResidenceAtApplication).toBe(
+        'waiver-service-incomplete',
+      );
+      expect(home(reopened)?.status).toBe('MET');
+      expect(at(reopened, 'APPLICATION')?.status).toBe('NOT_MET');
+      expect(at(saved, 'APPLICATION')?.status).toBe('UNKNOWN');
+      expect(
+        at(
+          answered({ exchangeVisitor: true, homeResidence: 'waived' }),
+          'APPLICATION',
+        )?.status,
+      ).toBe('UNKNOWN');
     }
     expect(
-      home(answered({ exchangeVisitor: true, homeResidence: 'waived' }))
-        ?.status,
+      home(
+        answered({ exchangeVisitor: true, homeResidence: 'waiver-effective' }),
+      )?.status,
     ).toBe('MET');
     expect(
       home(answered({ exchangeVisitor: true, homeResidence: 'unsure' }))
         ?.status,
     ).toBe('UNKNOWN');
     expect(home(answered({ exchangeVisitor: true }))?.status).toBe('UNKNOWN');
+    const legacyWaiver = answered({
+      exchangeVisitor: true,
+      homeResidence: 'waived',
+    });
+    expect(home(decodeDraft(us, encodeDraft(us, legacyWaiver))!)?.status).toBe(
+      'UNKNOWN',
+    );
+    expect(
+      decodeDraft(
+        us,
+        encodeDraft(
+          us,
+          answered({
+            exchangeVisitor: false,
+            homeResidenceAtApplication: 'fulfilled',
+          }),
+        ),
+      )?.admission,
+    ).not.toHaveProperty('homeResidenceAtApplication');
     // Unrecognised values are refused, as for every questionnaire field.
     expect(
       us.decodeDraft(
@@ -2221,6 +2267,19 @@ test('the INA 212(e) questions are asked only where the check applies and old dr
     /removal from the Skills List/,
   );
   expect(usFormZh['us.hint.homeResidence']).toContain('豁免');
+  // SRC-650 9 FAM 302.13-2(B)(1)(c) and SRC-659, review155-1 #5.
+  expect(usFormEn['us.hint.homeResidence']).toMatch(
+    /differs from your last legal permanent residence when admitted in or acquiring J status, use the latter/,
+  );
+  expect(usFormEn['us.hint.homeResidence']).toContain(
+    'subject to individual State Department confirmation',
+  );
+  expect(usFormZh['us.hint.homeResidence']).toContain(
+    '最后合法永久居住国不同时，以后者为准',
+  );
+  expect(usFormEn['us.hint.homeResidence']).toContain(
+    'cannot apply for permanent residence or an immigrant visa',
+  );
 });
 
 test('the policy page lists the INA 212(e) rule with its sources (task 155)', () => {

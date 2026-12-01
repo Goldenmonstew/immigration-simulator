@@ -2429,7 +2429,10 @@ test('the policy page cites the Israel recognition sources for DE-C48 (task 155)
   expect(rule).toContain('SRC-657');
   expect(rule).toContain('SRC-658');
   expect(rule).toContain('PD-525');
-  expect(policy).toContain('with the written form still unconfirmed');
+  expect(policy).toContain('early June 2025');
+  expect(policy).toContain(
+    'The exact date, written form and treatment of refusals remain unconfirmed',
+  );
   expect(policy).toContain('The city of Neuss');
 });
 
@@ -2452,26 +2455,83 @@ test('the existing German declaration question explains Israel and still reads o
     </LocaleContext>,
   );
   expect(html).toContain('recognition of Israel’s security and right to exist');
-  const old: GermanyDraft = {
+  expect(html).toContain('peaceful coexistence among peoples');
+  expect(html).toContain('prohibition on waging a war of aggression');
+});
+
+test.each(['R07', 'R08', 'R16'] as const)(
+  'preserves DE-C48 for older %s drafts and shares (review155-1 #1)',
+  (route) => {
+    const check = (draft: GermanyDraft) =>
+      de
+        .run(draft, 'en')
+        .columns[0].pathways[0].checks.find(({ id }) => id === 'DE-C48');
+    for (const simulationDate of ['2024-06-26', '2024-06-27', '2026-11-23']) {
+      const old: GermanyDraft = {
+        ...sampleDraft(),
+        routes: [route],
+        simulationDate,
+        citizenship: {
+          canActWithoutGuardian: true,
+          constitutionalAndLoyaltyDeclaration: true,
+          historicalResponsibilityDeclaration: true,
+        },
+      };
+      expect(
+        citizenshipSectionsFor(old.routes, simulationDate).natIdentity,
+      ).toContainEqual(
+        expect.objectContaining({
+          name: 'historicalResponsibilityDeclaration',
+        }),
+      );
+      for (const [answer, status] of [
+        [true, 'MET'],
+        [false, 'NOT_MET'],
+        [undefined, 'UNKNOWN'],
+      ] as const) {
+        old.citizenship!.historicalResponsibilityDeclaration = answer;
+        // The older encoder included all common citizenship answers on these routes.
+        const oldLink = encodeDraft(
+          { id: de.id, version: de.version, decodeDraft: de.decodeDraft },
+          old,
+        );
+        const loaded = restoreStoredGermanyDraft(old)!;
+        const linked = decodeDraft(de, oldLink)!;
+        expect(loaded.citizenship?.historicalResponsibilityDeclaration).toBe(
+          answer,
+        );
+        expect(linked.citizenship?.historicalResponsibilityDeclaration).toBe(
+          answer,
+        );
+        expect(check(loaded)?.status).toBe(status);
+        expect(check(linked)?.status).toBe(status);
+        expect(
+          decodeDraft(de, encodeDraft(de, linked))?.citizenship
+            ?.historicalResponsibilityDeclaration,
+        ).toBe(answer);
+      }
+    }
+  },
+);
+
+test('filters DE-C48 answers when only a non-assessing route is selected (review155-1 #1)', () => {
+  const draft: GermanyDraft = {
     ...sampleDraft(),
-    routes: ['R07'],
+    routes: ['R17'],
     citizenship: { historicalResponsibilityDeclaration: true },
   };
-  expect(decodeDraft(de, encodeDraft(de, old))?.citizenship).toMatchObject(
-    old.citizenship!,
-  );
-  const historical = {
-    ...old,
-    simulationDate: '2024-06-26',
-    firstEntry: undefined,
-    permits: [],
-  };
   expect(
-    citizenshipSectionsFor(['R07'], historical.simulationDate).natIdentity,
+    citizenshipSectionsFor(draft.routes, draft.simulationDate).natIdentity,
   ).not.toContainEqual(
     expect.objectContaining({ name: 'historicalResponsibilityDeclaration' }),
   );
-  expect(activeGermanyAnswers(historical).citizenship).not.toHaveProperty(
+  expect(activeGermanyAnswers(draft).citizenship).not.toHaveProperty(
     'historicalResponsibilityDeclaration',
   );
+  expect(
+    decodeDraft(de, encodeDraft(de, draft))?.citizenship,
+  ).not.toHaveProperty('historicalResponsibilityDeclaration');
+  expect(
+    de.run(draft, 'en').columns[0].pathways[0].checks.map(({ id }) => id),
+  ).not.toContain('DE-C48');
 });

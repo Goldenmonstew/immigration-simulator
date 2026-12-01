@@ -738,6 +738,8 @@ export const sourceUrls: Record<string, string> = {
   'SRC-652': 'https://fam.state.gov/FAM/09FAM/09FAM050411.html',
   'SRC-653':
     'https://www.govinfo.gov/content/pkg/STATUTE-75/pdf/STATUTE-75-Pg527.pdf',
+  'SRC-654':
+    'https://www.govinfo.gov/content/pkg/FR-2006-06-15/pdf/E6-8165.pdf',
   'SRC-655':
     'https://www.landtag.sachsen-anhalt.de/fileadmin/files/plenum/wp8/058stzg.pdf',
   'SRC-656':
@@ -746,4 +748,6 @@ export const sourceUrls: Record<string, string> = {
     'https://lv.sachsen-anhalt.de/fileadmin/Bibliothek/Politik_und_Verwaltung/Landesvertretung/LV/Bundesrat_Erlaeuterungen_Ergebnisse/2024/Erlaeuterungen_der_Vertretung_des_Landes_Sachsen-Anhalt_beim_Bund_zum_1041._BR.pdf',
   'SRC-658':
     'https://serviceportal-neuss.de/suche/-/egov-bis-detail/dokument/1562161/download?_9_WAR_vrportlet_priv_r_p_action=bisview-dienstleistung-show',
+  'SRC-659':
+    'https://travel.state.gov/content/travel/en/us-visas/study/exchange/waiver-of-the-exchange-visitor/exchange-waiver-faqs.html',
 };

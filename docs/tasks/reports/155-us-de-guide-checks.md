@@ -6,11 +6,11 @@
 
 ### 建议的 commit
 
-- **Feat: 核实并补齐德国入籍历史责任声明**  
+- **Feat: 核实并补齐德国入籍历史责任声明**
   `packages/policy-data/src/parameters/germany-2026-11.ts`、`packages/engine/src/germany-citizenship.ts`、`packages/engine/test/germany-citizenship.test.ts`、`apps/web/app/germany/simulate/page.tsx`、`apps/web/i18n/countries/germany-form.ts`、`apps/web/i18n/countries/germany-module.ts`、`apps/web/lib/germany-draft.ts`、`apps/web/lib/germany-fields.ts`、`apps/web/lib/germany-policy-rules.ts`、`apps/web/lib/germany-policy.ts`、`apps/web/test/germany.test.tsx`、德国部分的 `apps/web/lib/sources.ts`、`docs/SOURCES.md`、`docs/pending-details.md` 和 `PROGRESS.md` 2125。
-- **Fix: 补齐美国交流访问者居住要求的阶段判断与来源**  
+- **Fix: 补齐美国交流访问者居住要求的阶段判断与来源**
   `packages/policy-data/src/parameters/united-states-2026-11.ts`、`packages/engine/src/united-states-full/admission.ts`、`packages/engine/src/united-states-full/types.ts`、`packages/engine/test/united-states-full.test.ts`、`apps/web/i18n/countries/united-states-form.ts`、`apps/web/lib/united-states-fields.ts`、`apps/web/test/united-states.test.tsx`、`apps/web/test/united-states-game.test.tsx`、美国部分的 `apps/web/lib/sources.ts`、`docs/SOURCES.md`、`docs/pending-details.md` 和 `PROGRESS.md` 2126。
-- **Docs: 记录任务 155 的核实结果与验收**  
+- **Docs: 记录任务 155 的核实结果与验收**
   `docs/tasks/reports/155-us-de-guide-checks.md`、`PROGRESS.md` 2127。
 
 德国联邦规则定位为 SRC-101 StAG § 10 Abs. 1 Satz 1 Nr. 1a。Satz 3 规定反犹、种族主义等动机的行为违反自由民主基本秩序。SRC-105 BGBl. 2024 I Nr. 104 Art. 1 Nr. 6 和 Art. 6 Abs. 1 给出联邦要件的施行日，SRC-106 Nr. 10.1.1a Rdn. 39–44 说明承认以色列安全与生存权属于历史责任声明的涵义，Rdn. 14、137 说明行为能力豁免。引擎按模拟日期判断，现有问卷用原字段显示该声明和说明。旧答案保持原含义，联邦要件尚未生效或所选路径不评估该项时，答案不进入评估或分享。
@@ -43,3 +43,40 @@
 ## 4. 发现与建议
 
 - 后续取得勃兰登堡官方指示时，按 PD-525 核对签字形式、确切生效日及拒签处理。诺伊斯表格的适用范围应按各地国籍机关公布的文件核实。
+
+## 审核修正（review155-1）
+
+### 1. 做了什么（建议的 commit）
+
+- **Fix: 恢复德国入籍声明的旧草稿和分享兼容性（review155-1）**
+
+  R07、R08、R16 的字段显隐、评估与分享采用同一适用范围。保留 `origin/main` 的 DE-C48 判定，包括联邦 Nr. 1a 生效前的旧模拟器口径。同期问卷和结果标明旧版口径，联邦说明按生效日显示。问卷补全各民族和平共处、禁止发动侵略战争的内容。勃兰登堡按议会记录写明自 2025 年 6 月初起要求承认以色列生存权，确切日期、书面形式和拒签处理仍待确认。对应问题 1。定位为 SRC-101 StAG § 10 Abs. 1 Satz 1 Nr. 1a、Abs. 2，SRC-105 Art. 1 Nr. 6、Art. 6 Abs. 1，以及 SRC-656 PlPr 8/18 p60。 [StAG § 10](https://www.gesetze-im-internet.de/stag/__10.html) · [勃兰登堡州议会记录](https://www.parlamentsdokumentation.brandenburg.de/parladoku/w8/plpr/18.pdf#page=60)
+
+  文件为 `apps/web/i18n/countries/germany-form.ts`、`apps/web/i18n/countries/germany-module.ts`、`apps/web/lib/germany-fields.ts`、`apps/web/test/germany.test.tsx`、`packages/engine/src/germany-citizenship.ts`、`packages/engine/test/germany-citizenship.test.ts`、`PROGRESS.md` 2128。
+
+- **Fix: 分阶段判断美国交流访问者居住与豁免条件（review155-1）**
+
+  I-485 收件与核准各自判断，收件的 `NOT_MET` 或 `UNKNOWN` 同时计入核准汇总。领事正式申请和签发分别记录，NVC 预处理独立判断。正式申请时的限制单独显示，领事可凭后续有效豁免重新审查签发资格。州卫生部门豁免的规定服务未完成时，调整身份及领事移民签证均受限制。旧 `waived` 答案可回读，服务条件没有证据时为 `UNKNOWN`。问卷说明最后合法永久居住国的优先规则和政府外派的个案确认，结果明确 H、L、K 覆盖申请和取得。1961-09-21 至 2006-06-15 前的阶段，对可能涉及 J 身份的个案按 PD-526 输出 `UNKNOWN`。对应问题 2–6 与外派风险。依据为 SRC-309 8 CFR §§ 103.2(b)(1)、245.1(c)(2)，SRC-311 8 CFR § 212.7(c)(9)(iv)，SRC-650 22 CFR § 40.202 和 9 FAM 302.13-2(B)(1)(c)–(d)，SRC-652 9 FAM 504.11-2(A)、504.11-4(B)–(C) 和 22 CFR § 42.81(e)，SRC-653 § 109(c)（PDF p9），SRC-654 71 FR 34519、34521（PDF pp1、3），以及 SRC-659 国务院豁免 FAQ。 [I-485 递交及裁决](https://www.ecfr.gov/current/title-8/section-103.2#p-103.2(b)(1)) · [州卫生部门豁免](https://www.ecfr.gov/current/title-8/section-212.7#p-212.7(c)(9)(iv)) · [领事居住要求](https://www.ecfr.gov/current/title-22/section-40.202) · [FAM 领事裁决](https://fam.state.gov/FAM/09FAM/09FAM050411.html) · [现行文本生效日](https://www.govinfo.gov/content/pkg/FR-2006-06-15/pdf/E6-8165.pdf) · [国务院豁免 FAQ](https://travel.state.gov/content/travel/en/us-visas/study/exchange/waiver-of-the-exchange-visitor/exchange-waiver-faqs.html)
+
+  文件为 `apps/web/i18n/countries/united-states-form.ts`、`apps/web/lib/sources.ts`、`apps/web/lib/united-states-fields.ts`、`apps/web/test/united-states.test.tsx`、`packages/engine/src/united-states-full/admission.ts`、`packages/engine/src/united-states-full/types.ts`、`packages/engine/test/united-states-full.test.ts`、`packages/policy-data/src/parameters/united-states-2026-11.ts`、`PROGRESS.md` 2129。
+
+- **Docs: 更新来源归档状态并记录任务 155 验收（review155-1）**
+
+  更新 SRC-651–653、SRC-657–658 的归档状态，登记 SRC-654 和 SRC-659，补 PD-520、PD-525、PD-526，清理任务报告的行尾空格。文件为 `docs/SOURCES.md`、`docs/pending-details.md`、`docs/tasks/reports/155-us-de-guide-checks.md`、`PROGRESS.md` 2130。
+
+### 2. 怎么验证的
+
+- 用 `git archive origin/main` 取基线代码，分别载入基线和本次代码。用基线编码并回读 45 份旧草稿、45 条旧链接，覆盖 R07、R08、R16、R17 和 R16 与 R17 混选，以及生效日前、生效日、现行日期和是、否、缺答。两版的路径与检查状态全部一致。
+- 回读私有快照库的已提交版本，核对 SRC-651–653、SRC-657–658 共五份快照的 SHA-256，均与登记一致。核对 SRC-654 原文生效日和修订指令，另核对下载文件 SHA-256。
+- 设置 `VITEST_MAX_WORKERS=4` 后运行 `pnpm lint && pnpm typecheck && pnpm test`，退出码 0。error-report 3 项、policy-data 67 项、engine 6,575 项（跳过 1 项）、game 1,632 项、Web 1,668 项、scripts 28 项通过。六条审核意见均有回归用例，覆盖收件与核准汇总、领事两阶段、州卫生部门豁免服务状态、履行地及签证范围、历史边界，以及德国字段显隐、存档和分享回读。
+- `pnpm build` 退出码 0，导出 84 个静态页面。回读美德问卷、结果及政策页产物，确认美国政策页包含两个新增阶段检查，德国政策页包含 DE-C48。
+- `git diff origin/main --check` 和 `node scripts/check-sensitive.mjs --all` 均通过。
+
+### 3. 没做或没验证的
+
+- Git 提交、浏览器视觉验收和 Playwright e2e 由 Fable 负责。
+- 新增 SRC-654 的原始 PDF 已下载并校验。私有快照库在沙箱中只读，文件留在 `<scratchpad>/review155-sources.f3CYmd/2006-06-15-us-fr-22cfr40.202-dhs.pdf`，待 Fable 转入。SRC-659 已核对在线官方原文，命令行下载返回 HTTP 403，登记为动态来源。 [SRC-654 Federal Register](https://www.govinfo.gov/content/pkg/FR-2006-06-15/pdf/E6-8165.pdf) · [SRC-659 国务院 FAQ](https://travel.state.gov/content/travel/en/us-visas/study/exchange/waiver-of-the-exchange-visitor/exchange-waiver-faqs.html)
+
+### 4. 发现与建议
+
+- PD-525 保留勃兰登堡州指示的确切日期、书面形式和拒签处理待确认。PD-526 记录尚未建模的 INA § 212(e) 历史版本。

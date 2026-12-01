@@ -1072,15 +1072,25 @@ export function citizenshipSectionsFor(
 ) {
   const federalFrom =
     germanyFull2026_11.values.citizenshipHistoricalResponsibilityFrom.value;
-  if (
-    simulationDate >= federalFrom &&
-    (routes.includes('R07') || routes.includes('R08'))
-  )
+  const assessesDeclaration = routes.some(
+    (route) => route === 'R07' || route === 'R08' || route === 'R16',
+  );
+  if (assessesDeclaration && simulationDate >= federalFrom)
     return citizenshipSections;
   return {
     ...citizenshipSections,
-    natIdentity: citizenshipSections.natIdentity.filter(
-      ({ name }) => name !== 'historicalResponsibilityDeclaration',
+    natIdentity: citizenshipSections.natIdentity.flatMap((field) =>
+      field.name !== 'historicalResponsibilityDeclaration'
+        ? [field]
+        : assessesDeclaration
+          ? [
+              {
+                ...field,
+                label: 'historicalResponsibilityDeclarationLegacy' as const,
+                hint: undefined,
+              },
+            ]
+          : [],
     ),
   };
 }

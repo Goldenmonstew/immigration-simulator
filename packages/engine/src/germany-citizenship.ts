@@ -822,19 +822,17 @@ export function citizenshipChecks(
   const federalDeclarationApplies = sim >= federalDeclaration.value;
   const saxonyAnhaltPractice = sim >= saxonyAnhaltDeclaration.value;
   const brandenburgPracticeConfirmed = sim >= brandenburgDeclaration.value;
+  const brandenburgYear = brandenburgDeclaration.value.slice(0, 4);
   add(
     'C48',
-    federalDeclarationApplies ? '宪制、忠诚及历史责任声明' : '宪制及忠诚声明',
-    federalDeclarationApplies
-      ? 'Constitutional, loyalty and historical-responsibility declarations'
-      : 'Constitutional and loyalty declarations',
+    '宪制、忠诚及历史责任声明',
+    'Constitutional, loyalty and historical-responsibility declarations',
     any(
       exemptFromDeclaration,
       all(
         a.constitutionalAndLoyaltyDeclaration,
-        federalDeclarationApplies
-          ? a.historicalResponsibilityDeclaration
-          : true,
+        // Preserve the existing simulator result for older drafts and links.
+        a.historicalResponsibilityDeclaration,
       ),
     ),
     [
@@ -844,6 +842,7 @@ export function citizenshipChecks(
           ? '§ 10 Abs. 1 Satz 1 Nr. 1, 1a, Sätze 2–3; § 11'
           : '§ 10 Abs. 1 Satz 1 Nr. 1',
       ),
+      ...(route === 'R16' ? [src(101, '§ 10 Abs. 2')] : []),
       ...(federalDeclarationApplies ? federalDeclaration.sources : []),
       ...(saxonyAnhaltPractice ? saxonyAnhaltDeclaration.sources : []),
       ...(brandenburgPracticeConfirmed ? brandenburgDeclaration.sources : []),
@@ -853,22 +852,22 @@ export function citizenshipChecks(
       '核对本人是否具备作出宪制承诺及忠诚声明的行为能力，以及声明是否真实。' +
         (federalDeclarationApplies
           ? ' 联邦适用说明把保护犹太生活、承认德国与以色列的特殊关系及以色列的安全与生存权列入历史责任声明的涵义。'
-          : '') +
+          : ' 在联邦 Nr. 1a 生效前，历史责任声明的回答沿用旧版模拟器的评估口径。') +
         (saxonyAnhaltPractice
           ? ' 萨克森-安哈尔特在交付入籍证书前要求书面承认以色列生存权。州驻联邦代表处说明，拒签时不交付证书。'
           : '') +
         (brandenburgPracticeConfirmed
-          ? ' 勃兰登堡已确认办理入籍时要求承认以色列生存权，书面形式待确认（PD-525）。'
+          ? ` 勃兰登堡州政府确认自 ${brandenburgYear} 年 6 月初起要求承认以色列生存权。确切日期、书面形式及拒签处理待确认（PD-525）。`
           : ''),
       'Check the applicant’s capacity to make the constitutional and loyalty declarations and whether those declarations are genuine.' +
         (federalDeclarationApplies
           ? ' Federal guidance explains that the historical-responsibility declaration covers protecting Jewish life, recognising Germany’s special relationship with Israel, and recognising Israel’s security and right to exist.'
-          : '') +
+          : ' Before federal Nr. 1a took effect, the historical-responsibility answer retains its meaning in the earlier simulator.') +
         (saxonyAnhaltPractice
           ? ' Saxony-Anhalt requires written recognition of Israel’s right to exist before handing over the naturalisation certificate. The state’s federal delegation says the certificate is withheld if the applicant refuses to sign.'
           : '') +
         (brandenburgPracticeConfirmed
-          ? ' Brandenburg has confirmed that it requires recognition of Israel’s right to exist in the naturalisation process. Whether a written declaration is mandatory remains unconfirmed (PD-525).'
+          ? ` Brandenburg confirmed that it has required recognition of Israel’s right to exist since early June ${brandenburgYear}. The exact date, written form and treatment of refusals remain unconfirmed (PD-525).`
           : ''),
     ],
   );

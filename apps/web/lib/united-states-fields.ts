@@ -188,13 +188,19 @@ const adjustmentOrConsular = inDraft(
     isImmigrant(draft) &&
     (process(draft) === 'adjustment' || process(draft) === 'consular'),
 );
+const homeResidenceDates = unitedStatesFull2026_11.values.homeResidence.value;
 const exchangeResidenceApplies = (context: FieldContext) =>
   adjustmentOrConsular(context) &&
-  String(get(context.draft, ['simulationDate'])) >=
-    unitedStatesFull2026_11.values.homeResidence.value.effective;
+  [
+    context.record.decisionOn,
+    context.record.interviewOn,
+    get(context.draft, ['simulationDate']),
+  ].some((on) => typeof on === 'string' && on >= homeResidenceDates.effective);
 const homeResidenceOptions = [
   'not-subject',
   'fulfilled',
+  'waiver-effective',
+  'waiver-service-incomplete',
   'waived',
   'unmet',
   'unsure',
@@ -853,30 +859,45 @@ export const processFields: UsField[] = [
   choice('homeResidence', homeResidenceOptions, {
     hint: 'homeResidence',
     when: (context) =>
-      exchangeResidenceApplies(context) &&
-      context.record.exchangeVisitor === true,
+      adjustmentOrConsular(context) &&
+      context.record.exchangeVisitor === true &&
+      String(
+        context.record.decisionOn ?? get(context.draft, ['simulationDate']),
+      ) >= homeResidenceDates.currentTextFrom,
   }),
   choice('homeResidenceAtFiling', homeResidenceOptions, {
     hint: 'homeResidenceAtFiling',
     when: (context) => {
       const { draft, record } = context;
-      if (
-        !exchangeResidenceApplies(context) ||
-        !onlyAdjustment(context) ||
-        record.exchangeVisitor !== true
-      )
+      if (!onlyAdjustment(context) || record.exchangeVisitor !== true)
         return false;
+      const simulationDate = String(get(draft, ['simulationDate']));
       const filed =
         record.i485FiledOn ??
         (hasEmploymentPetition(draft) && !record.i485BasisTransfer
           ? get(draft, ['employment', 'jobPortability', 'i485PendingSince'])
           : undefined);
+      const recordedReceipt =
+        typeof filed === 'string' && filed <= simulationDate
+          ? filed
+          : undefined;
+      const receipt = recordedReceipt ?? simulationDate;
       return (
-        typeof filed === 'string' &&
-        filed >= unitedStatesFull2026_11.values.homeResidence.value.effective &&
-        filed < String(get(draft, ['simulationDate']))
+        receipt >= homeResidenceDates.currentTextFrom &&
+        (recordedReceipt !== undefined || typeof record.decisionOn === 'string')
       );
     },
+  }),
+  choice('homeResidenceAtApplication', homeResidenceOptions, {
+    hint: 'homeResidenceAtApplication',
+    when: (context) =>
+      onlyConsular(context) &&
+      context.record.exchangeVisitor === true &&
+      String(
+        context.record.interviewOn ??
+          context.record.decisionOn ??
+          get(context.draft, ['simulationDate']),
+      ) >= homeResidenceDates.currentTextFrom,
   }),
   // Consular filing uses current availability; every decision uses the
   // decision month's chart.

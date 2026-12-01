@@ -172,7 +172,10 @@ describe('StAG common entitlement conditions', () => {
     expect(check.sources.find((s) => s.srcId === 'SRC-106')?.locator).toContain(
       'Nr. 10.1.1a Rdn. 39–44',
     );
-    expect(check.explanation).toContain('书面形式待确认（PD-525）');
+    expect(check.explanation).toContain('2025 年 6 月初');
+    expect(check.explanation).toContain(
+      '确切日期、书面形式及拒签处理待确认（PD-525）',
+    );
     expect(
       find('C48', { historicalResponsibilityDeclaration: undefined }).status,
     ).toBe('UNKNOWN');
@@ -181,27 +184,45 @@ describe('StAG common entitlement conditions', () => {
     ).toBe('NOT_MET');
   });
 
-  test('the federal historical-responsibility declaration starts on the StARModG effective date (task 155)', () => {
-    const answers = { historicalResponsibilityDeclaration: false };
-    const before = find('C48', answers, 'R07', {
-      simulationDate: '2024-06-26',
-    });
-    expect(before.status).toBe('MET');
-    expect(before.explanation).not.toContain('勃兰登堡');
-    expect(
-      find(
-        'C48',
-        { ...answers, constitutionalAndLoyaltyDeclaration: false },
-        'R07',
-        { simulationDate: '2024-06-26' },
-      ).status,
-    ).toBe('NOT_MET');
-    const effective = find('C48', answers, 'R07', {
-      simulationDate: '2024-06-27',
-    });
-    expect(effective.status).toBe('NOT_MET');
-    expect(effective.sources.map(({ srcId }) => srcId)).toContain('SRC-105');
-  });
+  test.each(['R07', 'R08', 'R16'])(
+    'DE-C48 preserves the previous %s answer semantics before and after the StARModG date (review155-1 #1)',
+    (route) => {
+      for (const simulationDate of ['2024-06-26', '2024-06-27', '2026-11-23']) {
+        const dates = { simulationDate };
+        expect(
+          find(
+            'C48',
+            { historicalResponsibilityDeclaration: true },
+            route,
+            dates,
+          ).status,
+        ).toBe('MET');
+        expect(
+          find(
+            'C48',
+            { historicalResponsibilityDeclaration: false },
+            route,
+            dates,
+          ).status,
+        ).toBe('NOT_MET');
+        expect(
+          find(
+            'C48',
+            { historicalResponsibilityDeclaration: undefined },
+            route,
+            dates,
+          ).status,
+        ).toBe('UNKNOWN');
+      }
+      const before = find('C48', {}, route, { simulationDate: '2024-06-26' });
+      expect(before.sources.map(({ srcId }) => srcId)).not.toContain('SRC-105');
+      expect(before.explanation).not.toContain('勃兰登堡');
+      const effective = find('C48', {}, route, {
+        simulationDate: '2024-06-27',
+      });
+      expect(effective.sources.map(({ srcId }) => srcId)).toContain('SRC-105');
+    },
+  );
 
   test('full time now and 20 of the last 24 months; partner must also live with a minor child', () => {
     const worker: DeCitizenshipAnswers = {

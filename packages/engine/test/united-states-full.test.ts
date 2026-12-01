@@ -9045,16 +9045,31 @@ describe('task 155 INA 212(e) two-year home residence requirement', () => {
     expect(unitedStatesFull2026_11.values.homeResidence.value.years).toBe(2);
   });
 
-  test('someone who never held J status meets it', () => {
+  const consular: UsFullRequest = {
+    ...authorizedConsular,
+    admission: {
+      ...authorizedConsular.admission,
+      interviewOn: '2026-11-21',
+      decisionOn: time.simulationDate,
+    },
+  };
+  const atReceipt = (request: UsFullRequest) =>
+    condition(request, 'HOME-RESIDENCE-212E-RECEIPT');
+  const atApplication = (request: UsFullRequest) =>
+    condition(request, 'HOME-RESIDENCE-212E-APPLICATION');
+
+  test('someone who never held J status meets it at each stage', () => {
     expect(homeCheck(f)).toMatchObject({ status: 'MET' });
+    expect(atReceipt(f).status).toBe('MET');
     expect(homeCheck(authorizedConsular)).toMatchObject({ status: 'MET' });
+    expect(atApplication(authorizedConsular).status).toBe('MET');
   });
 
   test('a subject exchange visitor without compliance or a waiver cannot adjust status', () => {
     const request = exchange(f, 'unmet');
     const check = homeCheck(request)!;
     expect(check.status).toBe('NOT_MET');
-    expect(check.filingStatus).toBeUndefined();
+    expect(atReceipt(request).status).toBe('NOT_MET');
     expect(check.sources.map((s) => s.locator)).toEqual(
       expect.arrayContaining([
         '8 CFR 245.1(c)(2); 8 CFR 103.2(b)(1)',
@@ -9062,64 +9077,205 @@ describe('task 155 INA 212(e) two-year home residence requirement', () => {
       ]),
     );
     expect(check.explanation).toContain('2 years');
-    expect(path(request).status).toBe('NOT_MET');
-  });
-
-  test('a subject exchange visitor can still submit to NVC but cannot get the immigrant visa', () => {
-    const request = exchange(authorizedConsular, 'unmet');
-    expect(homeCheck(request)).toMatchObject({
-      status: 'NOT_MET',
-      filingStatus: 'NOT_APPLICABLE',
-    });
-    expect(homeCheck(request)!.sources.map((s) => s.srcId)).toContain(
-      'SRC-650',
-    );
-    expect(homeCheck(request)!.explanation).toContain('H, L or K visas');
-    expect(homeCheck(request)!.explanation).toContain(
-      'formal visa application',
-    );
     expect(path(request)).toMatchObject({
-      status: 'MET',
+      status: 'NOT_MET',
       approvalStatus: 'NOT_MET',
     });
   });
 
-  test('a later waiver cannot establish INA 245 eligibility at an earlier I-485 receipt', () => {
-    const request = exchange(f, 'waived');
-    const filed: UsFullRequest = {
-      ...request,
-      admission: { ...request.admission, i485FiledOn: '2026-07-01' },
+  test.each([
+    ['unmet', 'NOT_MET'],
+    [undefined, 'UNKNOWN'],
+    ['fulfilled', 'MET'],
+  ] as const)(
+    'I-485 receipt evidence (%s) also controls the overall approval outcome (review155-1 #2)',
+    (homeResidenceAtFiling, expected) => {
+      const request = exchange(f, 'waiver-effective');
+      const filed: UsFullRequest = {
+        ...request,
+        support: { ...support, sponsorAge: 19 },
+        admission: {
+          ...request.admission,
+          i485FiledOn: '2026-07-01',
+          i485PendingEvents: [],
+          homeResidenceAtFiling,
+        },
+      };
+      expect(homeCheck(filed)?.status).toBe('MET');
+      expect(atReceipt(filed).status).toBe(expected);
+      expect(path(filed)).toMatchObject({
+        status: expected,
+        approvalStatus: expected,
+      });
+    },
+  );
+
+  test('an I-485 already received on the simulation date needs receipt evidence (review155-1 #2)', () => {
+    const request = exchange(f, 'waiver-effective');
+    request.admission = {
+      ...request.admission,
+      i485FiledOn: request.simulationDate,
     };
-    expect(homeCheck(filed)).toMatchObject({
-      status: 'MET',
-      filingStatus: 'UNKNOWN',
-      pendingDetails: ['PD-520'],
+    expect(atReceipt(request).status).toBe('UNKNOWN');
+    expect(homeCheck(request)?.status).toBe('MET');
+    expect(path(request)).toMatchObject({
+      status: 'UNKNOWN',
+      approvalStatus: 'UNKNOWN',
     });
-    expect(
-      homeCheck({
-        ...filed,
-        admission: { ...filed.admission, homeResidenceAtFiling: 'unmet' },
-      }),
-    ).toMatchObject({ status: 'MET', filingStatus: 'NOT_MET' });
   });
 
-  test('the INA 212(e) check starts on its statutory effective date', () => {
+  test('I-485 approval uses its own evidence for a planned case (review155-1 #2)', () => {
     const request = exchange(f, 'unmet');
-    expect(
-      homeCheck({ ...request, simulationDate: '1961-09-20' }),
-    ).toBeUndefined();
-    expect(
-      homeCheck({ ...request, simulationDate: '1961-09-21' })?.status,
-    ).toBe('NOT_MET');
+    request.admission = {
+      ...request.admission,
+      decisionOn: '2026-11-24',
+      homeResidenceAtFiling: 'fulfilled',
+    };
+    expect(atReceipt(request).status).toBe('MET');
+    expect(homeCheck(request)?.status).toBe('NOT_MET');
+    expect(path(request)).toMatchObject({
+      status: 'MET',
+      approvalStatus: 'NOT_MET',
+    });
+    request.admission.homeResidence = undefined;
+    expect(homeCheck(request)?.status).toBe('UNKNOWN');
+    expect(path(request)).toMatchObject({
+      status: 'MET',
+      approvalStatus: 'UNKNOWN',
+    });
   });
 
-  test.each(['not-subject', 'fulfilled', 'waived'] as const)(
+  test.each([
+    ['unmet', 'NOT_MET'],
+    [undefined, 'UNKNOWN'],
+    ['waiver-effective', 'MET'],
+  ] as const)(
+    'formal application evidence (%s) is independent of NVC and later visa issuance (review155-1 #3)',
+    (homeResidenceAtApplication, expected) => {
+      const request = exchange(consular, 'waiver-effective');
+      request.admission = { ...request.admission, homeResidenceAtApplication };
+      expect(atApplication(request).status).toBe(expected);
+      expect(homeCheck(request)?.status).toBe('MET');
+      expect(path(request)).toMatchObject({
+        status: 'MET',
+        approvalStatus: 'MET',
+      });
+    },
+  );
+
+  test('formal application evidence alone cannot establish visa issuance eligibility (review155-1 #3)', () => {
+    const request = exchange(consular);
+    request.admission = {
+      ...request.admission,
+      homeResidenceAtApplication: 'fulfilled',
+    };
+    expect(atApplication(request).status).toBe('MET');
+    expect(homeCheck(request)?.status).toBe('UNKNOWN');
+    expect(path(request)).toMatchObject({
+      status: 'MET',
+      approvalStatus: 'UNKNOWN',
+    });
+  });
+
+  test.each([
+    ['waiver-service-incomplete', 'NOT_MET'],
+    ['waived', 'UNKNOWN'],
+    ['waiver-effective', 'MET'],
+  ] as const)(
+    'state health department waiver status (%s) is checked in both routes (review155-1 #4)',
+    (evidence, expected) => {
+      const request = exchange(consular, evidence);
+      request.admission = {
+        ...request.admission,
+        homeResidenceAtApplication: evidence,
+      };
+      expect(atApplication(request).status).toBe(expected);
+      expect(homeCheck(request)?.status).toBe(expected);
+      expect(path(request)).toMatchObject({
+        status: 'MET',
+        approvalStatus: expected,
+      });
+      const adjustment = exchange(f, evidence);
+      expect(atReceipt(adjustment).status).toBe(expected);
+      expect(homeCheck(adjustment)?.status).toBe(expected);
+      expect(path(adjustment)).toMatchObject({
+        status: expected,
+        approvalStatus: expected,
+      });
+    },
+  );
+
+  test('the current text restricts applying for and receiving the listed visas (review155-1 #5)', () => {
+    const check = homeCheck(exchange(consular, 'unmet'))!;
+    expect(check.explanation).toContain(
+      'apply for or receive an immigrant visa or H, L or K visas',
+    );
+    expect(check.explanation).toContain('Government-directed service');
+    expect(check.sources.map((source) => source.locator)).toEqual(
+      expect.arrayContaining([
+        '22 CFR 40.202',
+        '8 CFR 212.7(c)(1)–(4), (9)(iv)',
+      ]),
+    );
+  });
+
+  test.each([
+    ['1961-09-20', undefined],
+    ['1961-09-21', 'UNKNOWN'],
+    ['2006-06-14', 'UNKNOWN'],
+    ['2006-06-15', 'NOT_MET'],
+  ])(
+    'uses the documented statutory and current-text boundaries (%s) (review155-1 #6)',
+    (simulationDate, expected) => {
+      const request = exchange(
+        { ...f, simulationDate, fees: { channel: 'online' } },
+        'unmet',
+      );
+      const check = homeCheck(request);
+      expect(check?.status).toBe(expected);
+      if (expected === 'UNKNOWN') {
+        expect(check?.pendingDetails).toEqual(['PD-526']);
+        expect(check?.sources.map((source) => source.srcId)).toEqual([
+          'SRC-653',
+          'SRC-654',
+        ]);
+        expect(check?.explanation).not.toContain('H, L or K');
+      }
+    },
+  );
+
+  test('uses each stage date across the historical boundary (review155-1 #6)', () => {
+    const adjustment = exchange(f, 'waiver-effective');
+    adjustment.admission = {
+      ...adjustment.admission,
+      i485FiledOn: '2006-06-14',
+      decisionOn: '2006-06-15',
+      homeResidenceAtFiling: 'fulfilled',
+    };
+    expect(atReceipt(adjustment)).toMatchObject({
+      status: 'UNKNOWN',
+      pendingDetails: ['PD-526'],
+    });
+    expect(homeCheck(adjustment)?.status).toBe('MET');
+    const visa = exchange(
+      { ...consular, simulationDate: '2006-06-14' },
+      'waiver-effective',
+    );
+    visa.admission = {
+      ...visa.admission,
+      interviewOn: '2006-06-15',
+      decisionOn: '2006-06-16',
+      homeResidenceAtApplication: 'fulfilled',
+    };
+    expect(atApplication(visa).status).toBe('MET');
+    expect(homeCheck(visa)?.status).toBe('MET');
+  });
+
+  test.each(['not-subject', 'fulfilled', 'waiver-effective'] as const)(
     '%s meets it',
     (homeResidence) => {
       expect(homeCheck(exchange(f, homeResidence))!.status).toBe('MET');
-      expect(
-        homeCheck(exchange(authorizedConsular, homeResidence))!.status,
-      ).toBe('MET');
+      expect(homeCheck(exchange(consular, homeResidence))!.status).toBe('MET');
     },
   );
 
@@ -9138,7 +9294,12 @@ describe('task 155 INA 212(e) two-year home residence requirement', () => {
 
   test('employment and Gold Card cases are checked; refugee and asylee adjustment is not', () => {
     expect(homeCheck(exchange(e, 'unmet'))!.status).toBe('NOT_MET');
-    expect(homeCheck(exchange(gold, 'unmet'))!.status).toBe('NOT_MET');
+    const goldVisa = exchange(gold, 'unmet');
+    goldVisa.admission = {
+      ...goldVisa.admission,
+      decisionOn: time.simulationDate,
+    };
+    expect(homeCheck(goldVisa)!.status).toBe('NOT_MET');
     expect(homeCheck(exchange(p7, 'unmet'))!.status).toBe('NOT_MET');
     expect(homeCheck(exchange(h, 'unmet'))).toBeUndefined();
   });

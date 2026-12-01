@@ -490,10 +490,19 @@ export interface UsAdmissionAnswers {
     'exception-applies' | 'no-exception' | 'in-us-or-visa-at-effective-date';
   /** Ever admitted in, or acquired, J-1 or J-2 exchange visitor status. */
   exchangeVisitor?: boolean;
-  /** INA 212(e) two-year home residence requirement for a former exchange visitor. */
-  homeResidence?: 'not-subject' | 'fulfilled' | 'waived' | 'unmet' | 'unsure';
-  /** INA 212(e) status at an earlier I-485 receipt. */
+  /** Status at I-485 approval or immigrant visa issuance; "waived" leaves conditions unverified. */
+  homeResidence?:
+    | 'not-subject'
+    | 'fulfilled'
+    | 'waived'
+    | 'waiver-effective'
+    | 'waiver-service-incomplete'
+    | 'unmet'
+    | 'unsure';
+  /** INA 212(e) status at I-485 receipt when assessed separately from approval. */
   homeResidenceAtFiling?: UsAdmissionAnswers['homeResidence'];
+  /** INA 212(e) status when the formal application is executed before a consular officer. */
+  homeResidenceAtApplication?: UsAdmissionAnswers['homeResidence'];
   /** Formal immigrant visa application at interview, when distinct from the decision date. */
   interviewOn?: IsoDate;
   /** Adjudication date to assess. For consular cases without interviewOn, both stages share this date. */

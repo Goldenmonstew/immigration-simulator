@@ -1640,3 +1640,11 @@
 | 2125 | 任务 155：按 StARModG 生效日核对德国历史责任声明，现有问卷解释以色列生存权并仅在适用路径显示。补州驻联邦代表处与诺伊斯市证据（SRC-657–658），修正 PD-525 对勃兰登堡书面形式的判断，补引擎与页面回读测试。 | `packages/policy-data/src/parameters/germany-2026-11.ts`、`packages/engine/src/germany-citizenship.ts`、德国问卷与政策页、`packages/engine/test/germany-citizenship.test.ts`、`apps/web/test/germany.test.tsx`、`docs/SOURCES.md`、`docs/pending-details.md` |
 | 2126 | 任务 155：美国 § 212(e) 分开核对历史 I-485 收件与裁决，说明领馆正式申请、NVC 预处理、H/L/K 范围及技能清单更新；补 SRC-651–653、PD-520、分享与美国游戏结局回读检验。 | `packages/policy-data/src/parameters/united-states-2026-11.ts`、`packages/engine/src/united-states-full/`、美国问卷与单测、`apps/web/test/united-states-game.test.tsx`、`docs/SOURCES.md`、`docs/pending-details.md` |
 | 2127 | 任务 155：记录官方原文、分组交付、验收结果与待归档的新增快照。 | `docs/tasks/reports/155-us-de-guide-checks.md` |
+
+## 2026-12-01
+
+| # | 改动描述 | 涉及文件 |
+|---|---|---|
+| 2128 | 任务 155 审核修正：恢复 R07、R08、R16 旧草稿和分享的 DE-C48 输出，补全联邦声明和勃兰登堡州说明。 | 德国引擎、问卷字段与中英文文案、引擎与 Web 回归测试 |
+| 2129 | 任务 155 审核修正：分别评估 I-485 收件和核准、领事正式申请和签发，补齐服务条件及历史版本 UNKNOWN。 | 美国参数、引擎、问卷、来源链接与回归测试 |
+| 2130 | 任务 155 审核修正：更新 SRC 与 PD、核对已归档的五份快照，记录修正和验收结果。 | `docs/SOURCES.md`、`docs/pending-details.md`、`docs/tasks/reports/155-us-de-guide-checks.md` |
