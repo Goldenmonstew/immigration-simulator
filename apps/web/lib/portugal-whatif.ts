@@ -114,6 +114,15 @@ export const portugalWhatIf: CountryWhatIf<PortugalDraft, PortugalWhatIf> = {
     const next: PortugalDraft = {
       ...draft,
       simulationDate: knobs.simulationDate,
+      // The comparison date can bring retained refugee evidence back in scope.
+      renewal: {
+        ...draft.renewal,
+        familyRefugeeSponsor: stored.renewal.familyRefugeeSponsor,
+      },
+      investment: {
+        ...draft.investment,
+        familyRefugeeSponsor: stored.investment.familyRefugeeSponsor,
+      },
     };
     if (knobs.noTrips) {
       if (draft.trips) next.trips = [];

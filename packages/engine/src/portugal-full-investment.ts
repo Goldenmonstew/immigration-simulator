@@ -5,6 +5,7 @@ import {
   any,
   compare,
   p,
+  ptFamilyRefugeeAssessmentDate,
   reviewed,
   src,
   time,
@@ -422,7 +423,13 @@ export function investmentResidence(
           ],
           ['PD-392', 'PD-395'],
         ),
-        ...(family ? familyRenewal(ctx, 'D08-FAMILY', e, familyRule) : []),
+        ...familyRenewal(
+          ctx,
+          'D08-FAMILY',
+          e,
+          familyRule,
+          ptFamilyRefugeeAssessmentDate(req, 'investment'),
+        ),
         ...(legacy ? [legacy] : []),
       ],
       { applicable, pilot, timing, timeChecks, notes: [documents, fee] },
@@ -517,7 +524,8 @@ export function investmentResidence(
             ) +
               (e.sponsorAriStatus === 'pending' && sponsorGrant === undefined
                 ? L(' 主案待批。', ' The principal application is pending.')
-                : e.sponsorAriStatus === 'approved' && sponsorGrant === undefined
+                : e.sponsorAriStatus === 'approved' &&
+                    sponsorGrant === undefined
                   ? L(
                       ' 请核实主案当前许可是否有效。',
                       ' Verify whether the sponsor’s current permit is valid.',

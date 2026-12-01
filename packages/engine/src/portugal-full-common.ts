@@ -13,6 +13,30 @@ export const time = portugal2026_11.values;
 export const p = portugalFull2026_11.values;
 export type Verdict = boolean | undefined;
 
+/** A date is returned only when this renewal uses the refugee answer. */
+export function ptFamilyRefugeeAssessmentDate(
+  req: Pick<PtFullRequest, 'simulationDate' | 'investment' | 'renewal'> &
+    Partial<Pick<PtFullRequest, 'route'>>,
+  procedure: 'investment' | 'renewal',
+): IsoDate | undefined {
+  const { simulationDate: at, investment, renewal, route } = req;
+  if (route === undefined || route === 'eu' || route === 'eea') return;
+  const from = p.familyRenewalIntegrationFrom.value;
+  if (procedure === 'investment') {
+    if (
+      at >= from &&
+      investment?.holder === 'family' &&
+      investment.operation === 'renew' &&
+      investment.filedBeforeFamilyRule === false
+    )
+      return at;
+    return;
+  }
+  const date = renewal?.filedOn ?? at;
+  if (renewal?.purpose === 'family-reunification' && date >= from && date <= at)
+    return date;
+}
+
 export function all(...facts: Verdict[]): Verdict {
   return facts.includes(false)
     ? false

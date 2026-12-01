@@ -91,7 +91,9 @@ export function portugalStepList(draft: PortugalDraft) {
 
 export function visibleSections(draft: PortugalDraft, step: number) {
   return portugalSteps[step].sections.filter(
-    (section) => !section.show || section.show(draft),
+    (section) =>
+      (!section.show || section.show(draft)) &&
+      (!section.evidenceDate || section.evidenceDate(draft) !== undefined),
   );
 }
 
@@ -100,6 +102,16 @@ export const sectionPrefix = (section: Pick<PortugalSection, 'path'>) =>
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function validRefugeeAnswer(value: unknown): boolean {
+  return (
+    value === undefined ||
+    (isRecord(value) &&
+      typeof value.recognised === 'boolean' &&
+      (value.assessedOn === undefined ||
+        (typeof value.assessedOn === 'string' && validDate(value.assessedOn))))
+  );
 }
 
 export function readPath(
@@ -137,6 +149,9 @@ function shownAnswers(
       // A group whose answers are all hidden was not answered.
       const nested = shownAnswers(field.fields, value);
       if (Object.keys(nested).length) answers[field.name] = nested;
+    } else if (field.type === 'dated-boolean' && isRecord(value)) {
+      const { recognised, assessedOn } = value;
+      answers[field.name] = { recognised, assessedOn };
     } else
       answers[field.name] =
         field.type === 'list' && Array.isArray(value)
@@ -283,6 +298,9 @@ function checkFields(
       case 'boolean':
         if (typeof value !== 'boolean') errors[id] = 'pt.form.required';
         break;
+      case 'dated-boolean':
+        if (!validRefugeeAnswer(value)) errors[id] = 'pt.form.required';
+        break;
       case 'date':
         if (typeof value !== 'string' || !validDate(value))
           errors[id] = 'pt.error.date';
@@ -378,6 +396,8 @@ export function decodePortugalDraft(
     ...Object.fromEntries(evidenceKeys.map((key) => [key, value[key] ?? {}])),
   } as unknown as PortugalDraft;
   if (
+    !validRefugeeAnswer(draft.renewal.familyRefugeeSponsor) ||
+    !validRefugeeAnswer(draft.investment.familyRefugeeSponsor) ||
     portugalSteps.some(
       (_, step) => Object.keys(checkStep(draft, step, false)).length,
     )

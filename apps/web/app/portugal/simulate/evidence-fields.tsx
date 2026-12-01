@@ -1,5 +1,6 @@
 'use client';
 
+import type { PtFamilyRenewalEvidence } from '@uk-immigration/engine';
 import {
   portugal2026_11,
   portugalFull2026_11,
@@ -36,6 +37,7 @@ interface FieldsProps {
   prefix: string;
   errors: Record<string, TranslationKey>;
   change: (name: string, value: unknown) => void;
+  evidenceDate?: string;
 }
 
 export function EvidenceFields(props: FieldsProps) {
@@ -50,6 +52,7 @@ function Question({
   prefix,
   errors,
   change,
+  evidenceDate,
 }: FieldsProps & { field: PortugalField }) {
   const { t } = useTranslation();
   if (!fieldShown(field, values)) return null;
@@ -59,10 +62,12 @@ function Question({
   const label = t(`pt.field.${field.label}`);
   const hint =
     field.hint &&
-    Object.entries(hintDates).reduce(
-      (text, [name, date]) => text.replace(`{${name}}`, date),
-      t(`pt.hint.${field.hint}`),
-    );
+    Object.entries(hintDates)
+      .reduce(
+        (text, [name, date]) => text.replace(`{${name}}`, date),
+        t(`pt.hint.${field.hint}`),
+      )
+      .replace('{assessmentDate}', evidenceDate ?? '');
   const error = errors[id];
   const nested = (
     record: Record<string, unknown>,
@@ -215,9 +220,22 @@ function Question({
   };
   const required = !!field.required;
   const marked = label + (required ? ' *' : '');
-  if (field.type === 'boolean' || field.type === 'choice') {
+  if (
+    field.type === 'boolean' ||
+    field.type === 'dated-boolean' ||
+    field.type === 'choice'
+  ) {
+    const dated = field.type === 'dated-boolean';
+    const stored = dated
+      ? (value as PtFamilyRenewalEvidence['familyRefugeeSponsor'])
+      : undefined;
+    const answer = dated
+      ? evidenceDate !== undefined && stored?.assessedOn === evidenceDate
+        ? stored?.recognised
+        : undefined
+      : value;
     const selected =
-      value === true ? 'yes' : value === false ? 'no' : String(value ?? '');
+      answer === true ? 'yes' : answer === false ? 'no' : String(answer ?? '');
     const options =
       field.type === 'choice'
         ? field.options.map((option) => [
@@ -241,7 +259,9 @@ function Question({
                 ? undefined
                 : field.type === 'boolean'
                   ? answer === 'yes'
-                  : answer,
+                  : dated
+                    ? { recognised: answer === 'yes', assessedOn: evidenceDate }
+                    : answer,
             );
           }}
         >

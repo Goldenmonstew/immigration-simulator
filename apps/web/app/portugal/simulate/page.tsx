@@ -81,6 +81,7 @@ function PortugalStep(props: StepProps) {
             values={values}
             prefix={prefix}
             errors={errors}
+            evidenceDate={section.evidenceDate?.(draft)}
             change={(name, value) => {
               const next = updateAnswer(values, name, value);
               // The simulation date stays a string, as every draft has one.

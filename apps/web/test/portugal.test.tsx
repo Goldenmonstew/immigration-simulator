@@ -1121,7 +1121,11 @@ const branches: PtFullRequest[] = [
     route: 'other',
     permits: [{ kind: 'temporary', from: '2023-07-01', to: '2025-06-30' }],
     trips: [],
-    investment: { operation: 'renew', holder: 'family' },
+    investment: {
+      operation: 'renew',
+      holder: 'family',
+      filedBeforeFamilyRule: false,
+    },
     renewal: { receiptIssuedOn: '2025-08-01', purpose: 'family-reunification' },
   },
   {
@@ -1501,7 +1505,8 @@ test('the policy page lists exactly the sources and pending details the engine c
       (n >= 120 && n <= 127) ||
         (n >= 470 && n <= 499) ||
         n === 545 ||
-        n === 546,
+        n === 546 ||
+        n === 688,
       id,
     ).toBe(true);
   }
@@ -1623,3 +1628,183 @@ test('an unknown stateless recognition basis is not read back', () => {
   storage.set('pt-immigration-draft-v1', JSON.stringify(draft));
   expect(draftStorage(pt)).toMatchObject({ draft: undefined, rejected: true });
 });
+
+test.each([
+  {
+    evidence: 'renewal',
+    target: 'renewal',
+    page: 6,
+    id: 'PT-E06-FAMILY-HOUSING',
+    path: 'PT-TEMPORARY-RENEWAL',
+  },
+  {
+    evidence: 'investment',
+    target: 'investment',
+    page: 5,
+    id: 'PT-D08-FAMILY-HOUSING',
+    path: 'PT-GOLDEN-VISA',
+  },
+] as const)(
+  'refugee sponsor scope, date and old answer retention in $evidence',
+  ({ evidence, target, page, id, path }) => {
+    const base: PortugalDraft = {
+      ...permanentDraft(),
+      step: page,
+      targets: [target],
+      renewal: { purpose: 'family-reunification', familyHousing: 'not-met' },
+      investment: {
+        operation: 'renew',
+        holder: 'family',
+        filedBeforeFamilyRule: false,
+        familyHousing: 'not-met',
+      },
+    };
+    const answer = { recognised: true, assessedOn: base.simulationDate };
+    const filled = {
+      ...base,
+      [evidence]: { ...base[evidence], familyRefugeeSponsor: answer },
+    };
+    const fieldId = `pt-${evidence}-familyRefugeeSponsor`;
+    const status = (draft: PortugalDraft) =>
+      pathway(draft, path).checks.find((check) => check.id === id);
+    expect(step(filled)).toContain(`id="${fieldId}"`);
+    expect(step(filled)).toContain(base.simulationDate);
+    expect(
+      decodeDraft(pt, encodeDraft(pt, filled))?.[evidence].familyRefugeeSponsor,
+    ).toEqual(answer);
+    expect(status(filled)).toMatchObject({ status: 'MET', applicable: false });
+    expect(gapRules(pathway(filled, path)).map(({ id }) => id)).not.toContain(
+      id,
+    );
+    expect(status(base)).toMatchObject({
+      status: 'UNKNOWN',
+      pendingDetails: ['PD-441', 'PD-560'],
+    });
+
+    const moved = clearHiddenPortugalAnswers({
+      ...filled,
+      simulationDate: '2026-11-24',
+    });
+    expect(moved[evidence].familyRefugeeSponsor).toEqual(answer);
+    expect(status(moved)?.status).toBe('UNKNOWN');
+    expect(status({ ...moved, simulationDate: base.simulationDate })).toEqual(
+      status(filled),
+    );
+    expect(
+      decodeDraft(pt, encodeDraft(pt, moved))?.[evidence].familyRefugeeSponsor,
+    ).toEqual(answer);
+
+    const historical = { ...filled, simulationDate: '2025-10-22' };
+    const compared = pt.whatif.apply(historical, {
+      ...pt.whatif.initial(historical),
+      simulationDate: base.simulationDate,
+    });
+    expect(status(compared)).toEqual(status(filled));
+
+    const hidden =
+      evidence === 'renewal'
+        ? {
+            ...filled,
+            renewal: { ...filled.renewal, purpose: 'employment' as const },
+          }
+        : {
+            ...filled,
+            investment: { ...filled.investment, holder: 'investor' as const },
+          };
+    for (const draft of [
+      hidden,
+      { ...filled, route: 'eu' as const },
+      historical,
+      ...(evidence === 'investment'
+        ? [true, undefined].map((filedBeforeFamilyRule) => ({
+            ...filled,
+            investment: { ...filled.investment, filedBeforeFamilyRule },
+          }))
+        : []),
+    ]) {
+      expect(step(draft)).not.toContain(`id="${fieldId}"`);
+      expect(
+        activePortugalAnswers(draft)[evidence].familyRefugeeSponsor,
+      ).toBeUndefined();
+      expect(
+        decodeDraft(pt, encodeDraft(pt, draft))?.[evidence]
+          .familyRefugeeSponsor,
+      ).toBeUndefined();
+      const { [evidence]: original } = draft;
+      const { familyRefugeeSponsor, ...withoutAnswer } = original;
+      expect(familyRefugeeSponsor).toEqual(answer);
+      const { route, permits, trips } = draft;
+      const request = {
+        ...draft,
+        route: route!,
+        permits: permits!,
+        trips: trips!,
+      };
+      expect(evaluatePortugalFull(request)).toEqual(
+        evaluatePortugalFull({ ...request, [evidence]: withoutAnswer }),
+      );
+    }
+
+    const no = {
+      ...filled,
+      [evidence]: {
+        ...filled[evidence],
+        familyRefugeeSponsor: { ...answer, recognised: false },
+      },
+    };
+    const restoredNo = decodeDraft(pt, encodeDraft(pt, no))!;
+    expect(restoredNo[evidence].familyRefugeeSponsor?.recognised).toBe(false);
+    expect(status(restoredNo)?.status).toBe('NOT_MET');
+  },
+);
+
+test('ordinary refugee sponsor evidence follows the filing date when the simulation date changes', () => {
+  const draft: PortugalDraft = {
+    ...permanentDraft(),
+    targets: ['renewal'],
+    step: 6,
+    renewal: {
+      purpose: 'family-reunification',
+      filedOn: '2025-10-23',
+      familyHousing: 'not-met',
+      familyRefugeeSponsor: { recognised: true, assessedOn: '2025-10-23' },
+    },
+  };
+  const check = (input: PortugalDraft) =>
+    pathway(input, 'PT-TEMPORARY-RENEWAL').checks.find(
+      ({ id }) => id === 'PT-E06-FAMILY-HOUSING',
+    );
+  expect(check({ ...draft, simulationDate: '2026-11-24' })?.applicable).toBe(
+    false,
+  );
+  const changedFiling = clearHiddenPortugalAnswers({
+    ...draft,
+    renewal: { ...draft.renewal, filedOn: '2025-10-24' },
+  });
+  expect(changedFiling.renewal.familyRefugeeSponsor).toEqual(
+    draft.renewal.familyRefugeeSponsor,
+  );
+  expect(check(changedFiling)?.status).toBe('UNKNOWN');
+  expect(
+    check({ ...draft, renewal: { ...draft.renewal, filedOn: '2025-10-22' } }),
+  ).toBeUndefined();
+});
+
+test.each(['', 'unknown', 'subsidiary-protection'])(
+  'refugee sponsor rejects the invalid enum %j in incomplete drafts and links',
+  (recognised) => {
+    const field = { recognised, assessedOn: '2026-11-23' };
+    const draft = {
+      ...permanentDraft(),
+      step: 6,
+      completed: false,
+      targets: ['renewal'],
+      renewal: { purpose: 'employment', familyRefugeeSponsor: field },
+    };
+    expect(pt.decodeDraft(draft)).toBeUndefined();
+    const link = Buffer.from(
+      JSON.stringify({ country: 'pt', v: 1, draft }),
+    ).toString('base64url');
+    expect(decodeDraft(pt, link)).toBeUndefined();
+  },
+);

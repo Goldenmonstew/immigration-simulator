@@ -1774,3 +1774,9 @@
 | 1957 | 任务 154 审核建议（review154-3）：补 GitHub Pages 的 deploy job 与 Cloudflare 的 release job 的依赖和启动条件断言 | `scripts/release-gate.test.mjs` |
 | 1958 | 任务 154 报告补审核修正（review154-3）一节，修正稀疏检出验收描述并登记实际发布待核对项 | `docs/tasks/reports/154-low-audit-items.md` |
 | 2300 | 爱尔兰网页测试的慢用例超时由 30 秒放宽到 120 秒：CI 机器上"政策页列出全部待定细节"用例实际约 32 秒，main 的 check 因此失败、发布被跳过 | `apps/web/test/ireland.test.tsx` |
+
+## 2026-12-01 任务 164
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 2400 | 葡萄牙家庭团聚续期按 art. 101(2) 核对难民担保人及住房、生计豁免，附官方来源与主分支旧数据回归 | `packages/{engine,policy-data}`、`apps/web`、`docs/{SOURCES,pending-details}.md`、`docs/tasks/reports/164-pt-refugee-reunification.md` |

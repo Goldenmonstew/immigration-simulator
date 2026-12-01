@@ -1,6 +1,7 @@
 import {
   PT_NATIONALITY_ROUTES,
   PT_PERMIT_KINDS,
+  ptFamilyRefugeeAssessmentDate,
   type PtFreeMovementEvidence,
   type PtFullRequest,
   type PtInvestment,
@@ -62,7 +63,10 @@ export type PortugalField = {
   // A filing that has happened: on or before the simulation date.
   filed?: boolean;
 } & (
-  | { type: 'boolean' | 'date' | 'number' | 'integer' | 'percent' }
+  | {
+      type:
+        'boolean' | 'dated-boolean' | 'date' | 'number' | 'integer' | 'percent';
+    }
   | {
       type: 'choice' | 'multi';
       options: readonly string[];
@@ -89,6 +93,12 @@ const bool = (label: PtFieldLabel, extra?: Extra): PortugalField => ({
   ...base(label, extra),
   type: 'boolean',
 });
+const familyRefugeeSponsor: PortugalField = {
+  name: 'familyRefugeeSponsor',
+  label: 'familyRefugeeSponsor',
+  hint: 'familyRefugeeSponsor',
+  type: 'dated-boolean',
+};
 const date = (label: PtFieldLabel, extra?: Extra): PortugalField => ({
   ...base(label, extra),
   type: 'date',
@@ -286,15 +296,18 @@ export interface PortugalSection {
   path: PtPath;
   fields: PortugalField[];
   show?: (draft: PtSectionDraft) => boolean;
+  evidenceDate?: (draft: PtSectionDraft) => string | undefined;
 }
 
 // The answers a section may depend on. Kept structural to avoid a cycle with the draft module.
 export interface PtSectionDraft {
   simulationDate: string;
   targets: readonly PtTarget[];
+  route?: PtFullRequest['route'];
   permits?: PtFullRequest['permits'];
   longTerm: PtLongTermEvidence;
   investment: PtInvestmentEvidence;
+  renewal: PtRenewalEvidence;
   freeMovement: PtFreeMovementEvidence;
 }
 
@@ -647,6 +660,13 @@ export const portugalSteps: PortugalStep[] = [
         ],
       },
       {
+        id: 'invRefugeeSponsor',
+        path: ['investment'],
+        evidenceDate: (draft) =>
+          ptFamilyRefugeeAssessmentDate(draft, 'investment'),
+        fields: [familyRefugeeSponsor],
+      },
+      {
         id: 'invEntry',
         path: ['investment'],
         show: (draft) => draft.investment.operation === 'grant',
@@ -790,6 +810,14 @@ export const portugalSteps: PortugalStep[] = [
           bool('studyProgress', { when: on('purpose', 'study') }),
           bool('feesAndInternshipEvidence', { when: on('purpose', 'study') }),
         ],
+      },
+      {
+        id: 'renRefugeeSponsor',
+        path: ['renewal'],
+        show: has('renewal'),
+        evidenceDate: (draft) =>
+          ptFamilyRefugeeAssessmentDate(draft, 'renewal'),
+        fields: [familyRefugeeSponsor],
       },
       {
         id: 'renReview',
