@@ -445,7 +445,12 @@ const quebecFrench = (name: string, label = name as Label) =>
           record.orderDocument === 'regular-licence' && !record.documentDate,
       },
       bool('revoked'),
-      ...levelSkills.map(level),
+      // An accepted secondary diploma counts as level 9 (SRC-660; task 158).
+      ...levelSkills.map((name) => ({
+        ...level(name),
+        shownWhen: (record: Record<string, unknown>) =>
+          record.evidence !== 'accepted-education',
+      })),
     ],
     label,
   );
@@ -1486,6 +1491,13 @@ export const canadaSteps: CanadaStep[] = [
           bool('deemedCommonLawAccepted'),
           date('partnershipSince'),
           bool('legalOrPracticalBarriersConfirmed'),
+          {
+            ...bool('partnerPriorExamOrExceptionConfirmed'),
+            // CA-R73 reads it only for a spouse or partner (task 158).
+            shownWhen: (record) =>
+              record.relationship !== undefined &&
+              record.relationship !== 'child',
+          },
           group(
             'child',
             [

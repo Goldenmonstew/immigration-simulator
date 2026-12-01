@@ -129,6 +129,18 @@ const stamp1Note = t(
   'A Stamp 1 IRP renewal needs a valid new employment permit from DETE first (SRC-384, registration FAQ). You can file the permit renewal with DETE at the Docklands with HR, but the game does not assume DETE’s decision, so the Stamp 1 renewal cannot be made in this game; what this office takes is the Stamp 4 upgrade, once the 57 months are up and the renewal window is open.',
 );
 
+// The game assesses the current law only (task 151): its panels show that
+// column alone, at full width.
+const gameCountry = {
+  ...irelandModule,
+  policy: {
+    ...irelandModule.policy,
+    displayedRuleSets: irelandModule.policy.displayedRuleSets.filter(
+      (set) => set.kind === 'LAW',
+    ),
+  },
+};
+
 export const ieCountry: GameCountry<IeKinds> = {
   id: 'ie',
   game: ieGame,
@@ -192,7 +204,7 @@ export const ieCountry: GameCountry<IeKinds> = {
     `${countryPath('ie', 'result')}#s=${encodeDraft(irelandModule, gameDraft(state))}`,
   assessment: (state, idPrefix) => (
     <CountryAssessmentColumns
-      country={irelandModule}
+      country={gameCountry}
       result={shownResult(state)}
       simulationDate={ieGame.assessmentDay(state)}
       idPrefix={idPrefix}
@@ -200,7 +212,7 @@ export const ieCountry: GameCountry<IeKinds> = {
   ),
   endingAssessment: (state) => (
     <CountryAssessmentColumns
-      country={irelandModule}
+      country={gameCountry}
       result={shownResult(state)}
       simulationDate={ieGame.assessmentDay(state)}
       idPrefix="ending-"

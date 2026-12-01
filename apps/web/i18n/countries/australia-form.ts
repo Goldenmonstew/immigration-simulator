@@ -58,6 +58,8 @@ export const auFormZh = {
   'au.form.visasHint':
     '按时间顺序填写每一份澳洲签证（含过桥签；不填 ETA、特殊目的签或船员签）。新的实质签证生效即终止前一份签证；仍有效或已被新签终止的签证到期日可留空。',
   'au.form.tripsHint': '每次离开澳大利亚填一行，计划中的出行也可填入。',
+  'au.form.pacificRegionalPassportHint':
+    '按 Migration Regulations reg 1.03 所列签发国判断：{pacificCountries}。以主申请人（居民返程签证为申请人本人）递交时持有的有效护照为准。',
   'au.form.noTripsAssumed':
     '按没有离境记录评估（来自对比页的假设），上面的出境记录暂不计入。取消勾选后按所填记录评估。',
   'au.form.nominationsHint':
@@ -638,6 +640,8 @@ export const auFormEn: Record<keyof typeof auFormZh, string> = {
     'Enter each Australian visa in date order, including bridging visas (exclude ETAs, special purpose visas and maritime crew visas). A new substantive visa ends an earlier one; leave the end date blank if the visa is still in effect or was ended by a later grant.',
   'au.form.tripsHint':
     'Add a row for each trip outside Australia, including planned trips.',
+  'au.form.pacificRegionalPassportHint':
+    'Pacific-regional countries as listed in Migration Regulations reg 1.03: {pacificCountries}. Use the valid passport the primary applicant (for a Resident Return visa, the applicant) holds at lodgement.',
   'au.form.noTripsAssumed':
     'Assess as if there were no trips (an assumption from the comparison page); the trips above are not counted. Untick to use them.',
   'au.form.nominationsHint':

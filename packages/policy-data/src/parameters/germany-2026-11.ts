@@ -457,6 +457,52 @@ export const germanyFull2026_11 = {
       value: 16,
       sources: [stAG('§ 34 Satz 1; § 10 Abs. 4 Satz 2; § 37', '34')],
     },
+    citizenshipHistoricalResponsibilityFrom: {
+      value: '2024-06-27',
+      sources: [
+        {
+          srcId: 'SRC-105',
+          locator:
+            'StARModG Art. 1 Nr. 6 Buchst. a Doppelbuchst. aa (bbb), Art. 6 Abs. 1 (pp2, 9)',
+          url: 'https://www.recht.bund.de/bgbl/1/2024/104/VO.html',
+        },
+        {
+          srcId: 'SRC-106',
+          locator: 'Nr. 10.1.1a Rdn. 39–44 (pp52–53); Rdn. 14, 137',
+        },
+      ],
+    },
+    citizenshipSaxonyAnhaltDeclarationFrom: {
+      value: '2023-11-29',
+      sources: [
+        {
+          srcId: 'SRC-655',
+          locator: 'Drs. 8/3609 pp1–2',
+          url: 'https://www.landtag.sachsen-anhalt.de/fileadmin/files/drs/wp8/drs/d3609aan.pdf',
+        },
+        {
+          srcId: 'SRC-655',
+          locator: 'StenBer 8/58 pp28, 33–34',
+          url: 'https://www.landtag.sachsen-anhalt.de/fileadmin/files/plenum/wp8/058stzg.pdf',
+        },
+        { srcId: 'SRC-657', locator: 'Erläuterungen zum 1041. BR, TOP 2, p22' },
+      ],
+    },
+    citizenshipBrandenburgDeclarationFromMonth: {
+      value: '2025-06',
+      sources: [
+        {
+          srcId: 'SRC-656',
+          locator: 'PlPr 8/18 p60',
+          url: 'https://www.parlamentsdokumentation.brandenburg.de/parladoku/w8/plpr/18.pdf',
+        },
+        {
+          srcId: 'SRC-656',
+          locator: 'PlPr 8/19 pp33–34',
+          url: 'https://www.parlamentsdokumentation.brandenburg.de/parladoku/w8/plpr/19.pdf',
+        },
+      ],
+    },
     citizenshipMinorAge: {
       value: 18,
       sources: [

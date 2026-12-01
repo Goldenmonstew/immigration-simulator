@@ -173,6 +173,30 @@ test('the endings link to the same result: Stamp 4 filed, citizenship filed, IRP
   const filed = ie.doActivity(visit(spouse, 'visa', 780), 'naturalise');
   expect(filed.ending).toBe('settled');
   expectSameResult(filed);
+  // Each opened link also assesses the draft bill column (task 151).
+}, 30_000);
+
+test('task 151: the ending link also opens the draft bill column, with its new answers to be confirmed', () => {
+  const state = settle(ie.newGame('spouse', 7, 'zh-CN'));
+  expectSameResult(state);
+  const result = openResult(state).result!;
+  expect(result.columns.map(({ id }) => id)).toEqual([
+    'ie.current-law-2026-11',
+    'ie.general-scheme-2026-09',
+  ]);
+  // The game's own assessment stays on the current law.
+  expect(shownResult(state).columns.map(({ id }) => id)).toEqual([
+    'ie.current-law-2026-11',
+  ]);
+  const spouse = result.columns[1].pathways.find(({ id }) => id === 'IE-SPOUSE')!;
+  expect(spouse.status).not.toBe('MET');
+  for (const id of ['IE-DRAFT-OFFENCES', 'IE-DRAFT-LANGUAGE', 'IE-DRAFT-CIVICS'])
+    expect(spouse.checks.find((check) => check.id === id)?.status).toBe('UNKNOWN');
+  // The in-game panel shows the current law column alone, at full width.
+  const html = render(ieCountry.assessment(state, 'town-'));
+  expect(html).toContain('town-ie.current-law-2026-11-heading');
+  expect(html).not.toContain('ie.general-scheme-2026-09');
+  expect(html).toContain('grid-template-columns:minmax(0, 1fr)');
 });
 
 test.each(['zh-CN', 'en'] as const)(
