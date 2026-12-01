@@ -751,6 +751,10 @@ test('Québec French diploma hides scores in assessment and links while local dr
   expect(t('ca.field.qcFrenchEvidence', 'en')).toContain(
     'choose “Approved test”',
   );
+  expect(testForm).toContain('DELF／DALF 请选择「认可的考试」');
+  expect(t('ca.option.qcFrenchEvidence.accepted-education', 'en')).toContain(
+    'For DELF or DALF, choose “Approved test”',
+  );
   expect(
     r64({
       ...test,
@@ -803,12 +807,14 @@ test('Québec French diploma hides scores in assessment and links while local dr
 // the same prior-application question as a child. Drafts and share links
 // saved before it reopen with the question unanswered, so CA-R73 awaits it;
 // for a sponsored child the question is hidden, not assessed and not shared.
-test('family partner prior-application question round-trips; older drafts await it; hidden for a child', () => {
+test('family partner prior-application question covers marriage during processing and round-trips', () => {
   const family = {
     relationship: 'spouse',
     quebec: false,
     genuineAndContinuingRelationship: true,
     marriageRecognizedAndEligible: true,
+    // The sponsor married after filing, before becoming a permanent resident.
+    // The spouse did not accompany them or undergo examination, and no exception applies.
     partnerPriorExamOrExceptionConfirmed: false,
   } as const;
   const draft: CanadaDraft = {
@@ -840,12 +846,19 @@ test('family partner prior-application question round-trips; older drafts await 
     sections.some(({ id }) => id === 'relationship'),
   )!.step;
   const id = 'id="ca-family-partnerPriorExamOrExceptionConfirmed';
-  expect(form({ ...draft, step })).toContain(id);
+  const questionnaire = form({ ...draft, step });
+  expect(questionnaire).toContain(id);
+  expect(questionnaire).toContain(
+    '从递交 PR 申请到成为永久居民的整个期间始终不属于 IRPR s.1(3) 所称家庭成员',
+  );
+  expect(t('ca.field.partnerPriorExamOrExceptionConfirmed', 'en')).toContain(
+    'the entire period from filing the PR application to becoming a permanent resident',
+  );
   expectCitedPages(
     render(
       <ResultView country={ca} result={ca.run(draft, 'zh-CN')} draft={draft} />,
     ),
-    ['IRPR (SRC-261b) ss.1(3)'],
+    ['IRPR (SRC-261b) ss.1(3)', 'Sponsorship Appeals, ch. 7'],
   );
   const child: CanadaDraft = {
     ...draft,
@@ -872,6 +885,8 @@ const citedPages = {
   'IRPR s.61(6)': 'https://laws-lois.justice.gc.ca/eng/XML/SOR-2002-227.xml',
   'IRPR (SRC-261b) ss.1(3)':
     'https://laws-lois.justice.gc.ca/eng/XML/SOR-2002-227.xml',
+  'Sponsorship Appeals, ch. 7':
+    'https://irb-cisr.gc.ca/en/legal-policy/legal-concepts/Documents/SpoPar07_e.pdf#page=5',
 } as const;
 function expectCitedPages(html: string, keys: (keyof typeof citedPages)[]) {
   const links = [

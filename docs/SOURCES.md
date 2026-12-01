@@ -462,7 +462,8 @@
 | SRC-575 | GUIDANCE | 新西兰：INZ Australian Resident Visa（澳大利亚公民与永久居民到埠获发的居民签证） | https://www.immigration.govt.nz/visas/australian-resident-visa/ | 页面无版本日 | 2026-11-29 | `policy-sources/2026-11-29-nz-inz-australian-resident-visa.html`（sha256 `cf8c604979359d767aafa6d11eed52cc0705df7193bdb13a35b35aba71a96f3f`） | archived |
 | SRC-590 | PARLIAMENT | Dáil Éireann 书面答复（司法、内政与移民部国务部长）：2026-02-10 PQ 782 [9192/26]（"It is existing policy that temporary immigration permissions do not count towards reckonable residence"，拟修法明确排除临时保护）；2026-10-01 PQ 385 [69667/26]（"Existing policy is that … time spent in the State on the basis of temporary protection … is not reckonable for naturalisation purposes. The legislation will be clarified to reflect this position."）。经 Oireachtas 官方开放数据 API 取得 XML | https://data.oireachtas.ie/akn/ie/debateRecord/dail/2026-02-10/writtens/mul@/dbsect_557.xml ；https://data.oireachtas.ie/akn/ie/debateRecord/dail/2026-10-01/writtens/mul@/dbsect_322.xml | 2026-02-10；2026-10-01 | 2026-11-29 | `policy-sources/2026-02-10-ie-pq-782-temporary-protection-citizenship.xml`（sha256 `4414e03b74322d3491a6f24dd86d342314fb7fd21ba735bb711581b58b844a52`）；`policy-sources/2026-10-01-ie-pq-385-temporary-protection-reckonable.xml`（sha256 `68aec8b50101278853f363476861d98ff2e6beee3a704fb5070398aeeb00bd04`） | archived |
 | SRC-660 | GUIDANCE | MIFI《Guide des procédures d’immigration》第 3 章 3.10 节 Programme de sélection des travailleurs qualifiés（2026-10-21 版，PDF 48 页）：§6.5.6 认可的全法语中学文凭视为听说读写 Échelle 9 级 | https://cdn-contenu.quebec.ca/cdn-contenu/adm/min/immigration/publications-adm/gpi/02_GPI_ch3_sect1_PSTQ.pdf | 2026-10-21 | 2026-11-29 | `policy-sources/2026-11-29-ca-quebec-gpi-pstq.pdf`（sha256 `45efb0cca5e949088e2bde6dd1e3d3b9321bd292306ca0d5e65a7eef0d7f0dd2`） | archived |
-| SRC-661 | GUIDANCE | MIFI 信息公开答复 29342 与 PSTQ 问答，PDF 第 1、3、19 页 | https://cdn-contenu.quebec.ca/cdn-contenu/adm/min/immigration/publications-adm/acces-information/demandes-acces/2025/29342.pdf | 2025-07-29 | 2026-12-01 | 原件已下载并核对，待存入私有快照库 `policy-sources/2026-12-01-ca-quebec-mifi-pstq-disclosure-29342.pdf`（sha256 `4839acc723ce80b6b72c9a3d34441be0ece544ed3be923f5df5c966937c61267`） | todo |
+| SRC-661 | GUIDANCE | MIFI 信息公开答复 29342 与 PSTQ 问答，PDF 第 1、3、19 页 | https://cdn-contenu.quebec.ca/cdn-contenu/adm/min/immigration/publications-adm/acces-information/demandes-acces/2025/29342.pdf | 2025-07-29 | 2026-12-01 | `policy-sources/2026-12-01-ca-quebec-mifi-pstq-disclosure-29342.pdf`（sha256 `4839acc723ce80b6b72c9a3d34441be0ece544ed3be923f5df5c966937c61267`） | archived |
+| SRC-662 | GUIDANCE | 加拿大移民与难民委员会（IRB）《Sponsorship Appeals》第 7 章，第 5 页及注 29 | https://irb-cisr.gc.ca/en/legal-policy/legal-concepts/Documents/SpoPar07_e.pdf#page=5 | 2008-01-01 | 2026-12-01 | `policy-sources/2008-01-01-ca-irb-sponsorship-appeals-ch7.pdf`（sha256 `f5ae3289712cd466f02cc185c5627d49cc40bc71f2a3376bfb83e5a5e37b7a2a`） | todo |
 
 ## 登记备注（按 SRC）
 
@@ -3478,6 +3479,10 @@ PDF 共 48 页（`pdfinfo`），物理页 = 页脚印刷页码。指南序言写
 ### SRC-661 MIFI 信息公开答复 29342：PSTQ 问答
 
 PDF 共 52 页。物理页 p1 的答复签署于 2025-07-29，p3 附件指向当时的官方 PSTQ 程序指南。物理页 p19（问答印刷页 14，Q45）列出甄选阶段接受的法国、比利时法语区和瑞士法语区中学文凭。Q45 没有列文凭对应等级，随后 Q46 的等级举例属邀请排序。模拟器结合 SRC-660 §6.5.6 的等级和 p5–6 的修订记录，把 2025-07-29 作为目前能从已公开官方材料回溯的分界。答复日期不是规则生效日。更早期间的等级没有在已取得的官方 PSTQ 材料中得到证实，见 PD-530。
+
+### SRC-662 IRB《Sponsorship Appeals》第 7 章：Relationship
+
+PDF 共 17 页，物理第 5 页与印刷页码相同。第 5 页及注 29 援引联邦上诉法院 Dela Fuente, 2006 FCA 186 对 IRPR s.117(9)(d) 中 “at the time of that application” 的解释，涵盖从递交 PR 申请到取得永久居民身份的整个期间。CA-R73 按该期间核对是否曾为不随行、未受检的家庭成员，包括在原申请审理期间结婚的配偶。s.125(1)(d) 使用相同的时间措辞（SRC-261b），模拟器也采用这一期间。
 
 ### SRC-540 马来西亚 · 移民局外籍服务司（ESD）《Revised Expatriate Salary Policy》常见问题
 

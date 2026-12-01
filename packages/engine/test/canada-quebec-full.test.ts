@@ -718,7 +718,7 @@ test.each([
   },
 );
 
-test('review158-1: a received complete application anchors diploma and test evidence', () => {
+test('review158-1: a received complete application anchors diploma evidence', () => {
   const sim = '2025-07-28';
   const future = '2025-07-29';
   const futureFiling = { filed: future, french: diploma };
@@ -733,16 +733,39 @@ test('review158-1: a received complete application anchors diploma and test evid
     check(64, { filed: undefined, french: diploma, ...earlyReceipt }).status,
   ).toBe('UNKNOWN');
   expect(
-    check(64, {
-      ...futureFiling,
-      ...earlyReceipt,
-      french: { ...base.french, testDate: '2023-07-28' },
-    }).status,
-  ).toBe('MET');
-  expect(
     check(64, { filed: undefined, french: diploma }, undefined, future).status,
   ).toBe('MET');
 });
+
+// SRC-660 §6.5.6 dates test results at filing. Keep origin/main's filing-date
+// check for tests and professional-order documents (SRC-273j, SRC-278h).
+test.each([
+  ['test', { french: base.french }, 'MET'],
+  [
+    'licence',
+    {
+      stream: 'regulated',
+      french: {
+        evidence: 'professional-order',
+        orderDocument: 'regular-licence',
+        licenceIssued: '2026-11-02',
+        documentDate: '2027-05-01',
+      },
+    },
+    'NOT_MET',
+  ],
+] as const)(
+  'review158-2: %s keeps its filing-date result with a later complete receipt',
+  (_evidence, patch, expected) => {
+    expect(
+      check(64, {
+        ...patch,
+        filed: '2026-10-30',
+        completeSelectionApplicationReceived: '2026-11-05',
+      }).status,
+    ).toBe(expected);
+  },
+);
 
 test('review158-1: PD-530 appears only when the historical diploma can change CA-R64', () => {
   const filed = '2025-07-28';

@@ -81,3 +81,30 @@
 ### 4. 发现与建议
 
 - 2025-07-29 是公开答复日期。答复确认可用的文凭，具体四项等级来自程序指南。两份官方材料支持本次模拟器分界，更早的文凭等级继续为 `UNKNOWN`。
+
+## 审核修正（review158-2）
+
+### 1. 做了什么（建议的 commit）
+
+- **`Fix: 恢复魁省法语考试与执照的递交日判定（review158-2）`**。CA-R64 的考试与职业公会文件恢复使用截至模拟日已发生的递交日。完整收件日优先的口径只用于中学文凭。补了两条日期回归，中学文凭选项提示 DELF／DALF 选择「认可的考试」。SRC-661 更新为已归档，文件名与 SHA-256 沿用原值。[SRC-660 §6.5.6](https://cdn-contenu.quebec.ca/cdn-contenu/adm/min/immigration/publications-adm/gpi/02_GPI_ch3_sect1_PSTQ.pdf#page=40) · [SRC-278h](https://www.quebec.ca/immigration/permanente/travailleurs-qualifies/programme-selection-travailleurs-qualifies/exigences/connaissance-francais)
+  - 文件包括 `packages/engine/src/canada-full/quebec.ts`、`packages/engine/test/canada-quebec-full.test.ts`，以及 `apps/web/i18n/countries/canada-form.ts`、`apps/web/test/canada.test.tsx`、`docs/SOURCES.md` 的魁省部分与 `PROGRESS.md` 第 2170 项。
+- **`Fix: 明确加拿大伴侣担保的先前申请期间（review158-2）`**。中英文 CA-R73 题面和 CA-R73／CA-R74 共用说明明确从递交 PR 申请到成为永久居民的整个期间，覆盖递交后、取得 PR 前结婚的情形。回归用例覆盖该题面，并验证不随行、未受检且无适用例外的配偶填「否」时 CA-R73 为 `NOT_MET`。登记 SRC-662，结果页链接直达第 5 页。[SRC-662 第 7 章第 5 页及注 29](https://irb-cisr.gc.ca/en/legal-policy/legal-concepts/Documents/SpoPar07_e.pdf#page=5)
+  - 文件包括 `packages/engine/src/canada-full/family.ts`、`packages/engine/test/canada-family-full.test.ts`、`apps/web/lib/sources.ts`，以及 `apps/web/i18n/countries/canada-form.ts`、`apps/web/test/canada.test.tsx`、`docs/SOURCES.md` 的家庭担保部分与 `PROGRESS.md` 第 2171 项。
+- **`Docs: 记录任务 158 第二轮审核修正与复验（review158-2）`**。文件包括 `docs/tasks/reports/158-ca-followups.md` 与 `PROGRESS.md` 第 2172 项。
+
+### 2. 怎么验证的
+
+- 用 `git archive origin/main` 取出 `372df7be` 的引擎和政策数据，在临时目录用 `pnpm exec vitest run` 执行同一组日期回归。递交日为 2026-10-30、完整收件日为 2026-11-05 时，主分支与修正后分支均为考试 `MET`、执照 `NOT_MET`。修正前分支的两项结果相反。
+- `pnpm --filter web exec vitest run test/canada.test.tsx test/policy-page.test.tsx` 通过 67 项。设置 `VITEST_MAX_WORKERS=4` 后，串行执行 `pnpm lint && pnpm typecheck && pnpm test`，全部通过，共 9951 项测试通过、1 项跳过。`pnpm build` 成功生成 84 个静态页面。
+- 用 `pdfinfo`、`pdftotext -f 5 -l 5` 和 `shasum -a 256` 核对 SRC-662 的 17 页原件、第 5 页及注 29、登记哈希。SRC-661 私有快照的实算 SHA-256 与登记一致。
+- `git diff --check` 与 `node scripts/check-sensitive.mjs --all` 均通过。
+
+### 3. 没做或没验证的
+
+- 风险一。首轮获邀后、2025-07-29 前递交的历史个案缺少明确等级的官方 PSTQ 指南。该等级影响 CA-R64 时仍为 `UNKNOWN`，见 PD-530。
+- 风险二。旧草稿及分享链接使用同一个通用学历选项值，无法判定当时填写的是中学文凭还是 DELF／DALF。历史分数仍按旧值的现行中学文凭映射从评估与分享中过滤，题面已提示 DELF／DALF 选考试。
+- 浏览器视觉检查、e2e 和 Git 暂存、提交由统筹处理。
+
+### 4. 发现与建议
+
+- 私有快照库拒绝写入。SRC-662 已下载并校验，按报告版本日期命名为 `2008-01-01-ca-irb-sponsorship-appeals-ch7.pdf`，留在 `<scratchpad>`，供统筹归档后更新来源状态。

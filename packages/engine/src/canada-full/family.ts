@@ -69,9 +69,10 @@ export interface FamilyAnswers {
   legalOrPracticalBarriersConfirmed?: boolean;
   sponsoredOutsideCanada?: boolean;
   /**
-   * The sponsor never applied for permanent residence; or, at that
-   * application, the partner accompanied them, was examined or was not yet a
-   * family member; or an exception is confirmed (IRPR ss.117(9)(d), 125(1)(d)).
+   * The sponsor did not become a permanent resident through a prior
+   * application; or the partner accompanied them, was examined or was never
+   * a family member from filing to becoming a permanent resident; or an
+   * exception is confirmed (IRPR ss.117(9)(d), 125(1)(d); SRC-662 p.5).
    */
   partnerPriorExamOrExceptionConfirmed?: boolean;
   /** For the sponsored child, or for a partner's sole accompanying child. */
@@ -385,13 +386,13 @@ export function familyChecks({ req, L, check }: Context): Item[] {
       : undefined;
   const qcOnly = (value: boolean | undefined) =>
     qc === undefined ? undefined : !qc || value;
-  // The regulatory exclusion and SRC-570 guidance apply to both checks.
+  // The regulatory exclusion, SRC-662 timing and SRC-570 guidance apply to both checks.
   const policyFrom = v.undeclaredMemberPolicyFrom.value;
   const pilotInstructions = v.undeclaredMemberPilotInstructionsFrom.value;
   const exclusion =
     L(
-      '按 IRPR s.117(9)(d)（家庭类）与 s.125(1)(d)（SCLPC 类），担保人以往申请并成为永久居民，而在那次申请时被担保人是担保人的不随行家庭成员且未接受检查的，会被排除。是否申报不改变这一条的适用条件。IRPR s.1(3) 的家庭成员包括配偶、同居伴侣、本人或其配偶或同居伴侣的受抚养子女，以及这些受抚养子女的受抚养子女。当时仅为婚姻性伴侣的，不因该关系属于这里的家庭成员。',
-      ' Under IRPR s.117(9)(d) (family class) and s.125(1)(d) (SCLPC class), the exclusion applies if the sponsor previously applied for and became a permanent resident and the applicant was the sponsor’s non-accompanying family member at the time of that application and was never examined in that application. The test applies regardless of declaration. Under IRPR s.1(3), family members are the person’s spouse or common-law partner, any dependent child of the person or of that spouse or partner, and any dependent child of those children. A person who was solely a conjugal partner at the time does not qualify as a family member through that relationship.',
+      '按 IRPR s.117(9)(d)（家庭类）与 s.125(1)(d)（SCLPC 类），担保人以往申请并成为永久居民的，应核对从递交 PR 申请到成为永久居民的整个期间。被担保人在这段期间曾是担保人的不随行家庭成员且未接受检查的，会被排除。是否申报不改变这一条的适用条件。IRPR s.1(3) 的家庭成员包括配偶、同居伴侣、本人或其配偶或同居伴侣的受抚养子女，以及这些受抚养子女的受抚养子女。期间结婚的，须核对配偶关系。整个期间仅为婚姻性伴侣的，不因该关系属于这里的家庭成员。',
+      ' Under IRPR s.117(9)(d) (family class) and s.125(1)(d) (SCLPC class), if the sponsor previously applied for and became a permanent resident, check the entire period from filing the PR application to becoming a permanent resident. The exclusion applies if the applicant was the sponsor’s non-accompanying family member at any point in that period and was never examined in that application. The test applies regardless of declaration. Under IRPR s.1(3), family members are the person’s spouse or common-law partner, any dependent child of the person or of that spouse or partner, and any dependent child of those children. A marriage during that period must be considered. A person who was solely a conjugal partner throughout that period does not qualify as a family member through that relationship.',
     ) +
     L(
       '官员认定被担保人当时根据 IRPA 或适用的旧法无须受检，因此未受检的，可适用 s.117(10) 或 s.125(2)。但如果官员认定在那次申请时，担保人已获告知可以安排被担保人接受检查、也有能力安排，却未作安排或被担保人未到场，或者被担保人是担保人的配偶、当时分居且未受检，则 s.117(11) 或 s.125(3) 恢复排除。',
@@ -494,6 +495,7 @@ export function familyChecks({ req, L, check }: Context): Item[] {
           'SRC-274',
           'Guide 5289: Sponsoring your spouse, common-law partner or conjugal partner',
         ),
+        ref('SRC-662', 'Sponsorship Appeals, ch. 7, p. 5 and n. 29'),
         ...v.undeclaredMemberPolicyFrom.sources,
         ...v.undeclaredMemberPilotInstructionsFrom.sources,
         ...v.undeclaredMemberPolicyLastReceipt.sources,
@@ -544,6 +546,7 @@ export function familyChecks({ req, L, check }: Context): Item[] {
           'SRC-274',
           'Guide 5289: Definitions of dependent children; Step 5, incomplete applications and “If you’re sponsoring dependent children”, bullet 3 (274c)',
         ),
+        ref('SRC-662', 'Sponsorship Appeals, ch. 7, p. 5 and n. 29'),
         ...v.childConsentAgeLimit.sources,
         ...v.undeclaredMemberPolicyFrom.sources,
         ...v.undeclaredMemberPilotInstructionsFrom.sources,

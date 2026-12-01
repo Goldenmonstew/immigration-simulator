@@ -720,7 +720,7 @@ test('task 148: R74 notes the expired R117(9)(d) public policy (SRC-570)', () =>
   expect(check.explanation).toContain('不随行家庭成员且未接受检查');
   expect(check.explanation).toContain('是否申报不改变这一条的适用条件');
   expect(en.explanation).toContain(
-    'was the sponsor’s non-accompanying family member at the time of that application and was never examined in that application',
+    'was the sponsor’s non-accompanying family member at any point in that period and was never examined in that application',
   );
   expect(en.explanation).toContain('regardless of declaration');
   // review148-5: the boundary is a final decision made before 2019-05-31,
@@ -812,7 +812,7 @@ test('task 148: R117(9)(d) wording matches in the result, question and register'
 
 // Task 158 #1: IRPR s.117(9)(d) and s.125(1)(d) exclude any sponsored foreign
 // national, so a partner who was a non-accompanying, unexamined family member
-// when the sponsor applied for permanent residence is excluded too.
+// between filing and the sponsor becoming a permanent resident is excluded too.
 test.each([
   ['spouse', true, 'MET'],
   ['spouse', false, 'NOT_MET'],
@@ -841,13 +841,19 @@ test('task 158: R73 and R74 share the R117(9)(d) wording', () => {
     federal,
   }).columns[0].pathways.find((p) => p.id === 'CA-FAMILY')!.checks;
   for (const checks of [zh, en]) {
-    const r73 = checks.find((c) => c.id === 'CA-R73')!.explanation;
-    const r74 = checks.find((c) => c.id === 'CA-R74')!.explanation;
-    const shared = r74.slice(
-      r74.indexOf(checks === zh ? '按 IRPR' : 'Under IRPR'),
+    const r73 = checks.find((c) => c.id === 'CA-R73')!;
+    const r74 = checks.find((c) => c.id === 'CA-R74')!;
+    const shared = r74.explanation.slice(
+      r74.explanation.indexOf(checks === zh ? '按 IRPR' : 'Under IRPR'),
     );
     expect(shared.length).toBeGreaterThan(200);
-    expect(r73).toContain(shared);
+    expect(r73.explanation).toContain(shared);
+    for (const check of [r73, r74]) {
+      expect(check.sources).toContainEqual({
+        srcId: 'SRC-662',
+        locator: 'Sponsorship Appeals, ch. 7, p. 5 and n. 29',
+      });
+    }
   }
   const r73 = zh.find((c) => c.id === 'CA-R73')!;
   expect(r73.explanation).toContain('不随行家庭成员且未接受检查');
@@ -864,7 +870,9 @@ test('task 158: R73 and R74 share the R117(9)(d) wording', () => {
     srcId: 'SRC-570',
     locator: 'Transitional cases, para. 2',
   });
-  expect(r73.explanation).toContain('当时仅为婚姻性伴侣的');
+  expect(r73.explanation).toContain('从递交 PR 申请到成为永久居民的整个期间');
+  expect(r73.explanation).toContain('期间结婚的，须核对配偶关系');
+  expect(r73.explanation).toContain('整个期间仅为婚姻性伴侣的');
   expect(r73.explanation).toContain(
     '官员认定被担保人当时根据 IRPA 或适用的旧法无须受检',
   );
@@ -879,6 +887,10 @@ test('task 158: R73 and R74 share the R117(9)(d) wording', () => {
     '不能仅因当时申报该家庭成员会提高原担保方的财务要求',
   );
   const english = en.find((c) => c.id === 'CA-R73')!.explanation;
+  expect(english).toContain(
+    'the entire period from filing the PR application to becoming a permanent resident',
+  );
+  expect(english).toContain('A marriage during that period must be considered');
   expect(english).toContain(
     'because an officer determined that examination was not required',
   );
@@ -899,6 +911,6 @@ test('task 158: R73 and R74 share the R117(9)(d) wording', () => {
   expect(form).toContain(
     'The sponsor has no prior application through which they became a permanent resident',
   );
-  expect(form).toContain('当时仅为婚姻性伴侣');
+  expect(form).toContain('始终仅为婚姻性伴侣');
   expect(form).toContain('they were only a conjugal partner');
 });

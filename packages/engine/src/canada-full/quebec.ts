@@ -243,21 +243,16 @@ function orderDocumentValid(f: QuebecFrench, date: IsoDate | undefined) {
   );
 }
 
-function frenchReceipt(a: QuebecAnswers | undefined, sim: IsoDate) {
-  return (
-    receivedBy(a?.completeSelectionApplicationReceived, sim) ??
-    receivedBy(a?.filed, sim)
-  );
-}
-
 export function quebecFrenchDiplomaLevel(
   a: QuebecAnswers | undefined,
   sim: IsoDate,
 ) {
   // A future filing does not bring the evidence cutoff forward in a simulation.
-  return (frenchReceipt(a, sim) ?? sim) >= q.diplomaLevelFrom
-    ? q.diplomaFrenchLevel
-    : undefined;
+  const receipt =
+    receivedBy(a?.completeSelectionApplicationReceived, sim) ??
+    receivedBy(a?.filed, sim) ??
+    sim;
+  return receipt >= q.diplomaLevelFrom ? q.diplomaFrenchLevel : undefined;
 }
 
 function french(
@@ -464,7 +459,6 @@ export function quebecChecks({ req, L, check }: Context): Item[] {
       a.feer <= q.highFeerMax);
   const frenchKnown =
     !!a.stream && (a.stream !== 'regulated' || a.feer !== undefined);
-  const languageReceipt = frenchReceipt(a, sim);
   const diplomaLevel = quebecFrenchDiplomaLevel(a, sim);
   const meetsFrench = (level: number | undefined) =>
     !frenchKnown
@@ -473,7 +467,7 @@ export function quebecChecks({ req, L, check }: Context): Item[] {
         all(
           french(
             a.french,
-            languageReceipt,
+            provincialReceipt,
             level,
             high ? q.highOral : q.lowerOral,
             high ? q.highWritten : undefined,
@@ -485,7 +479,7 @@ export function quebecChecks({ req, L, check }: Context): Item[] {
               : !a.accompanyingPartner,
             french(
               a.partnerFrench,
-              languageReceipt,
+              provincialReceipt,
               level,
               q.partnerOral,
               undefined,
