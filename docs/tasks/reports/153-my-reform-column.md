@@ -109,7 +109,7 @@
 | 2086 | `Fix: 马来西亚修正案一栏的问卷与说明按审核修正（review153-1）` | 问卷与分享、结果页与对比页说明、变更记录 |
 | 2087 | `Docs: 任务 153 审核修正（review153-1）的待定事项与报告` | PD-417、PD-510 与本节 |
 
-- **问题 1（在审申请按模拟日重算）**：原来的单选题改为三条路径各问一题（"已递交归化申请、仍在审理中"等，只在该路径被评估时显示），答"是"才问"递交日"。引擎请求相应改为 `pendingNaturalisation`／`pendingNaturalisationOn`、`pendingWife`／`pendingWifeOn`、`pendingChild`／`pendingChildOn`（只有第二栏读）。第二栏对在审的路径按未修正条文、以所填递交日为申请日评估年龄、年限与登记宣誓的年龄条件，不随模拟日或对比页日期变化；没填递交日时，这些以申请日为准的条件与年限为 `UNKNOWN`。保留条款说明、问卷提示、变更记录和 PD-417 都改为"生效前已递交、生效时仍在审理"。审核复现（19 岁时已递交子女登记申请，对比页调到 21 岁）现在第二栏年龄仍为满足。
+- **问题 1（在审申请按模拟日重算）**：原来的单选题改为三条路径各问一题（"已递交归化申请、仍在审理中"等，只在该路径被评估时显示），答"是"才问"递交日"。引擎请求相应改为 `pendingNaturalisation`／`pendingNaturalisationOn`、`pendingWife`／`pendingWifeOn`、`pendingChild`／`pendingChildOn`（只有第二栏读）。第二栏对在审的路径按未修正条文、以所填递交日为申请日评估年龄与年限，不随模拟日或对比页日期变化（登记宣誓的年龄基准见下方 review153-2）；没填递交日时，这些以申请日为准的条件与年限为 `UNKNOWN`。保留条款说明、问卷提示、变更记录和 PD-417 都改为"生效前已递交、生效时仍在审理"。审核复现（19 岁时已递交子女登记申请，对比页调到 21 岁）现在第二栏年龄仍为满足。
   - 测试：E: a registration filed at 19 stays met when the simulation date moves to 21；E: without the filing date, conditions on the application date are open；W: a registration filed at 19 stays met in the comparison at 21；W: the notice limits the change…（变更记录的限定）。
 - **问题 2（PD-510 没有贯穿）**：
   - 信息项（获批后说明、Art. 15A 的特殊情形）两种条文说法不同或只有一种条文有时，并列"按修正后的条文：…按未修正的条文：…"，写明 s.12 没有规定获批后发生的事实适用哪种条文（15A 则写 s.12(1) 的适用范围未写明），状态为待确认并附 PD-510。在审申请的路径同样如此，不再只展示旧法说明。
@@ -125,16 +125,51 @@
 
 - 新测试先在旧实现上运行：引擎 10 项失败；web 把五个页面文件临时换回上一提交后运行，9 项失败；恢复后全部通过。
 - 现行规则一栏：同一临时脚本对 3000 组随机请求、中英两种语言跑 `evaluateMalaysiaFull`，输出的 SHA-256 与任务开始时相同（`127c4edc…`）；web 用例"the result shows the current rules and the Act A1752 column…"仍逐条比较第一栏与引擎输出。
-- 完整验收（`<scratchpad>/gate-153-review1.log`）：GATE_REVIEW1_PLACEHOLDER
-- e2e（端口 4524，`<scratchpad>/e2e-153-review1.log`）：E2E_REVIEW1_PLACEHOLDER。新增 e2e 里改为回答"已递交归化申请"：答"是"出现递交日，改回"否"递交日消失。跑完删除 `apps/e2e/test-results`，端口无监听。
+- 完整门禁由统筹在本机运行，`lint`、`typecheck`、`test` 均退出 0。
+- E2E 由统筹运行。该轮新增的 E2E 覆盖归化在审题答“是”时出现递交日，改回“否”时递交日消失。
 
 ### 3. 没做或没验证的（评估边界）
 
 - s.5 的宣誓义务按登记时的年龄适用：子女登记一律提示；公民之妻只在可能未满 18 岁时提示；归化不涉及（Art. 19 的申请人至少 18 岁）。
-- s.9（Art. 26A：父母放弃或被褫夺国籍时，未成年登记子女可被褫夺的年龄范围由 21 改为 18）与 s.11（附表二第二部分依法取得公民身份的修改，含新第 3 条：境外出生、父母一方为不在联邦居住的依法公民者，其子女须登记）未建模；这些不属于本工具评估的三条申请路径。
+- s.9（Art. 26A：父母放弃或被褫夺国籍时，未成年登记子女可被褫夺的年龄范围由 21 改为 18）与 s.11 的派生子女情形未建模。SRC-501 s.11(a)(iii) p7 新增的附表二第二部分 s.3(3) 针对在联邦境外出生、父母一方依同部分 s.1(c) 取得公民身份且该父母不在联邦居住的子女。该子女不依法取得公民身份，该父母可以为子女申请登记。
 - 递交日只核对不晚于模拟日期；没有核对它是否早于修正案生效日（生效日未定），按"现在仍在审理"的问法视为生效前已递交。
 - 截图没有重拍（页面结构未变，只改了文案与问卷题目）。
 
 ### 4. 发现与建议
 
 - 无新增。
+
+## 审核修正（review153-2）
+
+### 1. 做了什么（建议的 commit）
+
+- **2088 · `Fix: 修正马来西亚修正案栏的判定与双语说明（review153-2）`**
+
+  文件包括 `packages/engine/src/malaysia-full-amendment.ts`、`packages/engine/src/malaysia-full-citizenship.ts`、`packages/engine/test/malaysia-amendment.test.ts`、`apps/web/app/malaysia/simulate/evidence-fields.tsx`、`apps/web/i18n/countries/malaysia-form.ts`、`apps/web/i18n/countries/malaysia.ts`、`apps/web/lib/malaysia-policy.ts`、`apps/web/test/malaysia.test.tsx`、`PROGRESS.md`（2088）。
+
+  1. 在审子女登记和公民之妻登记的宣誓按登记时年龄判断。未满 18 岁时已递交、实际登记年龄未定且答不愿宣誓时，按届时年龄给出条件式说明并显示 `UNKNOWN`。申请日年龄及居住年限继续按原递交日核对。来源为 SRC-500 Art. 18(1) p42、SRC-501 s.12(2) p8。
+  2. 缺答是否在审时，第二栏的申请日条件与年限为 `UNKNOWN`。回归用例使用 `origin/main` 的编码器生成的 21 岁子女登记旧链接，验证缺答为 `UNKNOWN`，补填 19 岁时递交且仍在审为 `MET`，明确无在审申请为 `NOT_MET`。三种情况下现行栏相同。来源为 SRC-501 s.12(1)–(2) p8、s.2(b) p4。
+  3. 明确无在审申请的 19 岁子女，PD-510 说明分别显示修正后超龄、无可申请日期，以及未修正条文下的具体日期。合并的年限结果仍为 `UNKNOWN`。来源为 SRC-501 s.2(b) p4、s.12(1) p8。
+  4. 修正案参数表把公民之妻的褫夺期限改为自以登记取得公民身份之日起算。现行法律参数表继续显示从结婚日起算。两栏数值取原有 policy-data 参数。来源为 SRC-501 s.8 p6、SRC-500 Art. 26(2) p54。
+  5. 公民之妻问卷说明马来语自评供模拟器记录，并提示官方评估方式尚未公布。第二栏该条件按 PD-511 继续为 `UNKNOWN`。来源为 SRC-501 s.2(a)(iii) p4。
+
+- **2089 · `Docs: 补齐马来西亚修正案审核来源与验收记录（review153-2）`**
+
+  文件包括 `docs/SOURCES.md`、`docs/pending-details.md`、`docs/tasks/reports/153-my-reform-column.md`、`PROGRESS.md`（2089）。按 SRC-501 s.11(a)(iii) p7 收窄 s.3(3) 对派生子女的说明，更新 PD-510、PD-511，并按统筹提供的实际执行状态更新第一轮验收记录。
+
+### 2. 怎么验证的
+
+- 新增回归用例在旧实现上重现五个问题，引擎 4 项、web 5 项按预期失败。
+- `pdftotext` 核对 SRC-500 pp.42、54 与 SRC-501 pp.4、6–8，`shasum -a 256` 核对两份快照，结果与来源登记一致。
+- 在 `origin/main` 的归档副本编码并回读合成旧链接，与本分支回读后的完整现行栏逐字段比较，中英文 2 项均通过。
+- `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 退出 0。共 9,980 项测试通过，1 项跳过。新增回归用例全部通过。
+- `pnpm build` 退出 0，生成 84 个静态页面。
+- `git diff --check` 与 `node scripts/check-sensitive.mjs --all` 通过。
+
+### 3. 没做或没验证的
+
+- 浏览器验收与 E2E 由统筹运行，Git 提交由统筹代办。
+
+### 4. 发现与建议
+
+- 附表二第二部分 s.3(3) 的派生子女情形，仅修正来源登记与报告中的范围说明。

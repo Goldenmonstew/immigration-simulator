@@ -1649,7 +1649,11 @@ test('the result note tells the citizenship time date from the met-since date', 
 
 // The values the end-to-end tests assert.
 test('the result page shows the end-to-end scenario and links its gaps to the MyPR control', () => {
-  const draft = naturalisationDraft();
+  const base = naturalisationDraft();
+  const draft = {
+    ...base,
+    citizenship: { ...base.citizenship, pendingNaturalisation: false },
+  };
   const page = readPageResult(my, 'zh-CN', draft);
   const html = render(
     <ResultView country={my} result={page.result!} draft={page.draft} />,
@@ -2338,7 +2342,11 @@ test('routes the amendment leaves alone are the same in both columns', () => {
 
 test('the comparison recalculates both columns', () => {
   const { whatif } = my;
-  const draft = youngDraft(['cit-naturalisation']);
+  const base = youngDraft(['cit-naturalisation']);
+  const draft = {
+    ...base,
+    citizenship: { ...base.citizenship, pendingNaturalisation: false },
+  };
   // At 21 both readings meet the age.
   const knobs = { ...whatif.initial(draft), simulationDate: '2028-07-01' };
   const changed = whatif.apply(draft, knobs);
@@ -2529,6 +2537,77 @@ test('old drafts and links without the new answers keep the current column and l
   expect(decided.status).toBe(result.columns[0].pathways[0].status);
 });
 
+test('a child registration link made on origin/main at age 21 leaves the A1752 age and timing open', () => {
+  // Encoded by origin/main (b99862cd) with a completed child registration
+  // draft for someone born on 2007-06-01, assessed on 2028-07-01.
+  const legacy =
+    'eyJjb3VudHJ5IjoibXkiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUs' +
+    'InNpbXVsYXRpb25EYXRlIjoiMjAyOC0wNy0wMSIsInRhcmdldHMiOlsiY2l0LWNoaWxkIl0sImZhbWlseSI6eyJ0aWUiOiJjaGls' +
+    'ZC1vZi1jaXRpemVuIn0sImV2aWRlbmNlIjp7fSwibGFuZ3VhZ2UiOnt9LCJ3YXMiOnt9LCJyZXAiOnt9LCJjaXRpemVuc2hpcCI6' +
+    'eyJyZW5vdW5jZU90aGVyTmF0aW9uYWxpdHkiOiJ5ZXMifSwibW0yaCI6e30sIndvcmsiOnt9LCJycHQiOnt9LCJkZVJhbnRhdSI6' +
+    'e30sImRhdGVPZkJpcnRoIjoiMjAwNy0wNi0wMSJ9fQ';
+  const shared = readPageResult(my, 'en', legacy);
+  expect(shared.correction).toBeUndefined();
+  const draft = shared.draft!;
+  expect(draft.citizenship.pendingChild).toBeUndefined();
+  const [now, after] = shared.result!.columns.map((item) => item.pathways[0]);
+  const outcome = (p: CountryPathway) => [
+    p.status,
+    check(p, 'my.cit.age').status,
+    p.timeStatus,
+    p.timeEarliestDate,
+  ];
+  expect(outcome(now)).toEqual(['NOT_MET', 'NOT_MET', 'NOT_MET', undefined]);
+  expect(outcome(after)).toEqual(['UNKNOWN', 'UNKNOWN', 'UNKNOWN', undefined]);
+  expect(check(after, 'my.cit.age').explanation).toContain('s.12(2)');
+  for (const [answer, expected] of [
+    [true, ['UNKNOWN', 'MET', 'MET', '2026-11-25']],
+    [false, ['NOT_MET', 'NOT_MET', 'NOT_MET', undefined]],
+  ] as const) {
+    const answered = {
+      ...draft,
+      citizenship: {
+        ...draft.citizenship,
+        pendingChild: answer,
+        ...(answer && { pendingChildOn: '2026-11-25' }),
+      },
+    };
+    const [currentColumn, amendmentColumn] = my.run(answered, 'en').columns;
+    expect(currentColumn).toEqual(shared.result!.columns[0]);
+    expect(outcome(amendmentColumn.pathways[0])).toEqual(expected);
+  }
+});
+
+test.each(['zh-CN', 'en'] as const)(
+  'the wife registration question presents the Malay rating as a simulator input (%s)',
+  (locale) => {
+    const base = wifeDraft(['cit-wife']);
+    const draft = {
+      ...base,
+      step: malaysiaSteps.findIndex((item) => item.title === 'my.form.step3'),
+      citizenship: { ...base.citizenship, pendingWife: false },
+    };
+    const html = render(
+      MalaysiaSimulatePage().props.children({
+        draft,
+        errors: {},
+        update: () => {},
+      }),
+      locale,
+    );
+    expect(html).toContain('id="my-language-malay"');
+    expect(html).toContain(
+      locale === 'en' ? 'for this simulator' : '供本模拟器记录',
+    );
+    expect(html).toContain(
+      locale === 'en'
+        ? 'official assessment method has not been published'
+        : '官方评估方式尚未公布',
+    );
+    expect(html).not.toContain(t('my.hint.selfRating', locale));
+  },
+);
+
 test.each(['zh-CN', 'en'] as const)(
   'the notice limits the change to the routes assessed and states one commencement date (%s)',
   (locale) => {
@@ -2594,6 +2673,38 @@ test.each(['zh-CN', 'en'] as const)(
         'my.cit.malay-language',
       ]),
     );
+  },
+);
+
+test.each([
+  ['zh-CN', '结婚后', '以登记取得公民身份之日起'],
+  [
+    'en',
+    'after the marriage',
+    'from the date citizenship was acquired by registration',
+  ],
+] as const)(
+  'the policy tables distinguish the starting dates of the deprivation period (%s)',
+  (locale, oldText, amendedText) => {
+    const [current, amendment] = my.policy.ruleSets;
+    for (const [id, text] of [
+      [current.id, oldText],
+      [amendment.id, amendedText],
+    ]) {
+      const shown = my.policy.displayParameter!(
+        'wifeRegistration',
+        locale,
+        id,
+      ) as Record<string, number>;
+      const label = Object.keys(shown).find((key) => key.includes(text));
+      expect(label).toBeDefined();
+      expect(shown[label!]).toBe(
+        malaysiaFull2026_11.values.wifeRegistration.value.dissolutionYears,
+      );
+    }
+    const html = render(<MalaysiaPolicyPage />, locale);
+    expect(html).toContain(oldText);
+    expect(html).toContain(amendedText);
   },
 );
 

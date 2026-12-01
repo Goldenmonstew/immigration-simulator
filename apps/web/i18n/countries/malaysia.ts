@@ -90,6 +90,8 @@ export const myZh = {
   'my.param.recentMonths': '紧接申请前须居住（月）',
   'my.param.refereeKnownYears': '推荐人认识申请人（年）',
   'my.param.dissolutionYears': '婚姻在结婚后此年数内非因死亡解除可褫夺',
+  'my.param.dissolutionYearsFromRegistration':
+    '自以登记取得公民身份之日起，此年数内婚姻非因死亡解除可褫夺公民身份',
   'my.param.applicationFee': '申请登记费',
   'my.param.naturalisationCertificate': '归化证书费',
   'my.param.naturalisationCertificateMerdeka': '归化证书费（默迪卡日在联邦者）',
@@ -263,6 +265,8 @@ export const myEn: Record<keyof typeof myZh, string> = {
   'my.param.refereeKnownYears': 'Years the referee has known the applicant',
   'my.param.dissolutionYears':
     'Years after the marriage within which its end (other than by death) allows deprivation',
+  'my.param.dissolutionYearsFromRegistration':
+    'Years from the date citizenship was acquired by registration within which the end of the marriage (other than by death) allows deprivation',
   'my.param.applicationFee': 'Application fee',
   'my.param.naturalisationCertificate': 'Naturalisation certificate',
   'my.param.naturalisationCertificateMerdeka':

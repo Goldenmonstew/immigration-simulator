@@ -156,6 +156,8 @@ export const myFormZh = {
   'my.hint.citizenReferees':
     '愿意提供身份证（MyKad）副本作推荐人的马来西亚公民人数。',
   'my.hint.selfRating': '申请表要求自评，不设最低等级。',
+  'my.hint.wifeRegistrationMalay':
+    '自评供本模拟器记录。修正案要求公民之妻具备足够的马来语知识，官方评估方式尚未公布。',
   'my.hint.repReferees':
     '愿意作推荐人、达到 REP 指南所列年龄的马来西亚公民人数。',
   'my.hint.permanentResidentSince':
@@ -413,6 +415,8 @@ export const myFormEn: Record<keyof typeof myFormZh, string> = {
     'Malaysian citizens who will provide a copy of their identity card (MyKad) as referees.',
   'my.hint.selfRating':
     'The application form asks for a self-rating with no minimum level.',
+  'my.hint.wifeRegistrationMalay':
+    'Record a self-rating for this simulator. The amendment requires a citizen’s wife to have adequate knowledge of Malay. The official assessment method has not been published.',
   'my.hint.repReferees':
     'Malaysian citizens of the age the REP guideline sets who will act as referees.',
   'my.hint.permanentResidentSince':

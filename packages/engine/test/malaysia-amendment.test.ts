@@ -194,7 +194,7 @@ describe('naturalisation, Article 19 as amended by s.6', () => {
   // review153-1 #2: both readings fail the age today but date it apart.
   test('a minor’s earliest date under the two readings is open with PD-510', () => {
     const minor = { ...young, dateOfBirth: '2010-06-01' };
-    const p = amended('my.cit.naturalisation', minor);
+    const p = amended('my.cit.naturalisation', pending(minor, 'none'));
     const age = cond(p, 'my.cit.age');
     expect(age.status).toBe('NOT_MET');
     expect(age.explanation).not.toContain('结论相同');
@@ -210,7 +210,7 @@ describe('naturalisation, Article 19 as amended by s.6', () => {
   test('an age both readings meet keeps the result and date of the current rules', () => {
     const adult = { ...young, dateOfBirth: '1980-01-01' };
     const now = current('my.cit.naturalisation', adult);
-    const p = amended('my.cit.naturalisation', adult);
+    const p = amended('my.cit.naturalisation', pending(adult, 'none'));
     const age = cond(p, 'my.cit.age');
     expect(age.status).toBe('MET');
     expect(age.pendingDetails).toBeUndefined();
@@ -244,13 +244,17 @@ describe('naturalisation, Article 19 as amended by s.6', () => {
     ).toBe('UNKNOWN');
   });
 
-  test('an unanswered pending question (old drafts and links) is no more certain than "none"', () => {
+  test('an unanswered pending question leaves application-date conditions and timing open', () => {
     const open = amended('my.cit.naturalisation', young);
     const none = amended('my.cit.naturalisation', pending(young, 'none'));
     expect(open.status).toBe(none.status);
-    expect(open.checks.map((c) => c.status)).toEqual(
-      none.checks.map((c) => c.status),
-    );
+    expect(cond(none, 'my.cit.residence').status).toBe('MET');
+    expect(cond(open, 'my.cit.residence').status).toBe('UNKNOWN');
+    expect(cond(open, 'my.cit.age').status).toBe('UNKNOWN');
+    expect([open.timeStatus, open.timeEarliestDate]).toEqual([
+      'UNKNOWN',
+      undefined,
+    ]);
     const text = (p: typeof open) =>
       cond(p, 'my.cit.amendment-saving').explanation;
     expect(text(open)).not.toBe(text(none));
@@ -267,10 +271,31 @@ describe('registration of a citizen’s child, Articles 15(2) and 15A as amended
     expect(p.timeStatus).toBe('UNKNOWN');
   });
 
+  test.each([
+    ['zh-CN', '按修正后的条文，无可申请日期（已超出年龄上限）'],
+    [
+      'en',
+      'Under the amended text, there is no eligible application date (over the age limit)',
+    ],
+  ] as const)(
+    'PD-510 distinguishes an age bar from a missing date (%s)',
+    (locale, text) => {
+      const p = amended(
+        'my.cit.child-registration',
+        pending({ ...young, locale }, 'none'),
+      );
+      expect([p.timeStatus, p.timeEarliestDate]).toEqual(['UNKNOWN', undefined]);
+      const saving = cond(p, 'my.cit.amendment-saving');
+      expect(saving.pendingDetails).toContain('PD-510');
+      expect(saving.explanation).toContain(text);
+      expect(saving.explanation).toContain(day);
+    },
+  );
+
   test('a young child meets both readings and is told about the new oath', () => {
     const child = { ...young, dateOfBirth: '2016-01-01' };
     const now = current('my.cit.child-registration', child);
-    const p = amended('my.cit.child-registration', child);
+    const p = amended('my.cit.child-registration', pending(child, 'none'));
     expect(cond(p, 'my.cit.age').status).toBe('MET');
     expect([p.status, p.timeStatus]).toEqual([now.status, now.timeStatus]);
     const after = cond(p, 'my.cit.after-grant');
@@ -306,6 +331,57 @@ describe('registration of a citizen’s child, Articles 15(2) and 15A as amended
     expect(p.status).not.toBe('NOT_MET');
     expect(cond(p, 'my.cit.amendment-saving').explanation).toContain(day);
   });
+
+  // SRC-500 Art. 18(1): the age at registration determines the prior oath.
+  test.each(['my.cit.child-registration', 'my.cit.wife-registration'] as const)(
+    'a pending %s filed at 17 leaves the oath conditional on age at registration',
+    (id) => {
+      const isChild = id === 'my.cit.child-registration';
+      const route = isChild ? 'child' : 'wife';
+      const filedOn = '2026-05-31';
+      const req = pending(
+        {
+          ...(isChild ? young : wife),
+          dateOfBirth: '2008-06-01',
+          citizenship: {
+            renounceOtherNationality: 'no',
+            permanentResidentSince: '2020-01-01',
+          },
+          locale: 'en',
+        },
+        route,
+        filedOn,
+      );
+      const p = amended(id, req);
+      const oath = (path: typeof p) => cond(path, 'my.cit.renunciation-oath');
+      expect([oath(p).status, oath(p).kind]).toEqual(['UNKNOWN', 'requirement']);
+      expect(oath(p).explanation).toContain(
+        'if the applicant is 18 or over at registration',
+      );
+      expect(oath(p).explanation).toContain('if they are still under 18');
+      expect(oath(p).sources).toContainEqual({
+        srcId: 'SRC-500',
+        locator: 'Art. 18(1) p42',
+      });
+      expect(oath(current(id, req)).status).toBe('NOT_MET');
+      const willing = amended(id, {
+        ...req,
+        citizenship: { ...req.citizenship, renounceOtherNationality: 'yes' },
+      });
+      expect(oath(willing).status).toBe('MET');
+      expect(oath(amended(id, pending(req, route, '2026-06-01'))).status).toBe(
+        'NOT_MET',
+      );
+      if (isChild) {
+        expect(cond(p, 'my.cit.age').status).toBe('MET');
+        expect(p.timeEarliestDate).toBe(filedOn);
+      } else {
+        expect(cond(p, 'my.cit.residence')).toEqual(
+          cond(current(id, { ...req, applicationDate: filedOn }), 'my.cit.residence'),
+        );
+      }
+    },
+  );
 
   test('without the filing date, conditions on the application date are open', () => {
     const p = amended('my.cit.child-registration', pending(young, 'child'));
@@ -350,7 +426,7 @@ describe('registration of a citizen’s child, Articles 15(2) and 15A as amended
 describe('registration as a citizen’s wife, Article 15(1) as amended by s.2', () => {
   test('the new Malay requirement is open, and the route with it', () => {
     const now = current('my.cit.wife-registration', wife);
-    const p = amended('my.cit.wife-registration', wife);
+    const p = amended('my.cit.wife-registration', pending(wife, 'none'));
     const malay = cond(p, 'my.cit.malay-language');
     expect([malay.status, malay.kind, malay.pendingDetails]).toEqual([
       'UNKNOWN',

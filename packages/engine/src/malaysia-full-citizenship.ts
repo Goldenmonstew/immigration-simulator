@@ -184,12 +184,33 @@ const residenceRules = (ctx: MyContext) =>
   );
 
 /** First Schedule oath: Article 19(9) for naturalisation, 18(1) for registration. */
-function oath(ctx: MyContext, registration: boolean): MyCheck {
+function oath(
+  ctx: MyContext,
+  registration: boolean,
+  registrationDateUnknown = false,
+): MyCheck {
   const { req, date, L } = ctx;
   const answer = req.citizenship?.renounceOtherNationality;
-  const years = age(req.dateOfBirth, date);
+  const years = registrationDateUnknown
+    ? undefined
+    : age(req.dateOfBirth, date);
+  const minimum = v.registrationOathAge.value;
   // Art. 18(1): registration needs the oath only from 18.
   const ageUnknown = registration && years === undefined && answer === 'no';
+  const introduction = registrationDateUnknown
+    ? L(
+        `登记日未定。若登记时年满 ${minimum} 岁，须先宣誓才能登记。若届时仍未满 ${minimum} 岁，登记前不须宣誓。誓词`,
+        `The registration date is unknown. The oath is required if the applicant is ${minimum} or over at registration. No prior oath is needed if they are still under ${minimum}. The oath`,
+      )
+    : registration
+      ? L(
+          `年满 ${minimum} 岁者须先宣誓才能登记，`,
+          `Anyone aged ${minimum} or over is registered only after taking the oath, which`,
+        )
+      : L(
+          '获证前须宣誓，',
+          'Before the certificate is granted the applicant takes the oath, which',
+        );
   const c = check(
     'my.cit.renunciation-oath',
     L('宣誓与放弃原国籍', 'Oath and giving up other nationality'),
@@ -202,38 +223,41 @@ function oath(ctx: MyContext, registration: boolean): MyCheck {
       fc('Art. 24(1) p49'),
       ref('SRC-516', 'p3'),
     ],
-    (registration
-      ? L(
-          `年满 ${v.registrationOathAge.value} 岁者须先宣誓才能登记，`,
-          `Anyone aged ${v.registrationOathAge.value} or over is registered only after taking the oath, which`,
-        )
-      : L(
-          '获证前须宣誓，',
-          'Before the certificate is granted the applicant takes the oath, which',
-        )) +
+    introduction +
       L(
         '誓词放弃对任何外国的一切效忠；宪法不承认双重国籍，自愿取得外国国籍可被褫夺。放弃原国籍的期限与证明方式未公布。',
         ' renounces all allegiance to any other country. The Constitution does not recognise dual citizenship, and voluntarily acquiring another may lead to deprivation. No deadline or proof for renouncing the old nationality is published.',
       ) +
-      (ageUnknown
+      (ageUnknown && !registrationDateUnknown
         ? L(
-            `未填生日，无法确认是否已满 ${v.registrationOathAge.value} 岁而须宣誓。`,
-            ` No date of birth is entered, so whether the applicant is ${v.registrationOathAge.value} or over and must take the oath is unknown.`,
+            `未填生日，无法确认是否已满 ${minimum} 岁而须宣誓。`,
+            ` No date of birth is entered, so whether the applicant is ${minimum} or over and must take the oath is unknown.`,
           )
         : ''),
     answer === 'unsure' ? ['PD-418'] : [],
   );
-  return registration &&
-    years !== undefined &&
-    years < v.registrationOathAge.value
+  return registration && years !== undefined && years < minimum
     ? inapplicable(
         c,
         L(
-          `未满 ${v.registrationOathAge.value} 岁的登记不须宣誓。`,
-          `No oath is needed to register someone under ${v.registrationOathAge.value}.`,
+          `未满 ${minimum} 岁的登记不须宣誓。`,
+          `No oath is needed to register someone under ${minimum}.`,
         ),
       )
     : c;
+}
+
+/** A pending application can only be registered on or after it was filed. */
+export function pendingRegistrationOath(
+  ctx: MyContext,
+  filedOn: IsoDate | undefined,
+) {
+  const yearsAtFiling = filedOn ? age(ctx.req.dateOfBirth, filedOn) : undefined;
+  return oath(
+    ctx,
+    true,
+    yearsAtFiling === undefined || yearsAtFiling < v.registrationOathAge.value,
+  );
 }
 
 function amendmentInfo(ctx: MyContext, change: string): MyCheck {

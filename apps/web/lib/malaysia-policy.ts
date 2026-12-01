@@ -532,6 +532,11 @@ function displayParameter(
     };
   const layout = fields[name];
   if (!layout) return undefined;
+  if (name === 'wifeRegistration' && setId === amended.ruleSetId)
+    return shown({
+      ...layout,
+      dissolutionYears: ['dissolutionYearsFromRegistration'],
+    });
   if (name !== 'employmentPass') return shown(layout);
   // Minimum basic monthly salary by category, revised and before.
   const { revised, previous } = values.employmentPass.value;

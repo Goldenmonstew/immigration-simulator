@@ -1640,3 +1640,10 @@
 | 2085 | 任务 153 审核修正（review153-1 #1 #2 #3 风险）：在审申请按三条路径分别回答并带递交日，第二栏按未修正条文以原递交日评估、不随模拟日变化，缺递交日时以申请日为准的条件 UNKNOWN；获批后说明与 15A 年龄按两种条文并列并附 PD-510，日期分歧在保留条款说明里列出两种日期并附 PD-510，年龄说明不再写"结论相同"；公民之妻"登记的性质"含马来语，可能未满 18 岁时提示新宣誓义务；先写失败测试 | `packages/engine/src/malaysia-full-amendment.ts`、`packages/engine/src/malaysia-full-citizenship.ts`、`packages/engine/src/malaysia-full-shared.ts`、`packages/engine/test/malaysia-amendment.test.ts` |
 | 2086 | 任务 153 审核修正（review153-1 #1 #3 #4 建议）：问卷在审申请改为三条路径各问一题，答"是"才问递交日；马来语自评只在某栏会读时询问与分享（公民之妻登记已在审时不问）；在审答案只保留所选路径的；结果页与对比页说明限定"在本工具评估的路径中"并写明假设各条同日生效；变更记录与提示补"生效时仍待审"；先写失败测试，e2e 跟进 | `apps/web/lib/malaysia-fields.ts`、`apps/web/lib/malaysia-draft.ts`、`apps/web/lib/malaysia-policy.ts`、`apps/web/i18n/countries/malaysia.ts`、`apps/web/i18n/countries/malaysia-form.ts`、`apps/web/test/malaysia.test.tsx`、`apps/e2e/tests/malaysia.spec.ts` |
 | 2087 | 任务 153 审核修正（review153-1）：PD-417 补"生效时仍待审"、PD-510 补获批后与日期分歧、在审申请按原递交日的处理；报告追加审核修正一节 | `docs/pending-details.md`、`docs/tasks/reports/153-my-reform-column.md` |
+
+## 2026-12-01
+
+| # | 改动描述 | 涉及文件 |
+|---|---|---|
+| 2088 | 任务 153 审核修正（review153-2 #1–#5）：在审登记宣誓按登记时年龄，缺答是否在审时第二栏的申请日条件与年限待确认，PD-510 区分超龄和日期不明，修正案参数表改褫夺期限起算点，问卷说明马来语自评用途和官方评估待公布。补引擎、旧分享回读、双语渲染回归用例 | `packages/engine/src/malaysia-full-amendment.ts`、`packages/engine/src/malaysia-full-citizenship.ts`、`packages/engine/test/malaysia-amendment.test.ts`、`apps/web/app/malaysia/simulate/evidence-fields.tsx`、`apps/web/i18n/countries/malaysia-form.ts`、`apps/web/i18n/countries/malaysia.ts`、`apps/web/lib/malaysia-policy.ts`、`apps/web/test/malaysia.test.tsx` |
+| 2089 | 任务 153 审核修正（review153-2）：登记宣誓与过渡条款补来源定位，收窄 s.11 对派生子女的说明，补 PD-510／511 处理口径，更新验收报告 | `docs/SOURCES.md`、`docs/pending-details.md`、`docs/tasks/reports/153-my-reform-column.md` |
