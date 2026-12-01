@@ -347,6 +347,7 @@ describe('Β.5 property and family conditions', () => {
       qualifyingValueEur: 500000,
       depositPercent: 10,
       depositDate: '2024-08-31',
+      preliminaryContractByCutoff: true,
       closingDate: '2025-02-28',
       replacementProperty: false,
     };
@@ -372,6 +373,7 @@ describe('Β.5 property and family conditions', () => {
       gv('GV-10', {
         ...t,
         replacementProperty: true,
+        originalPropertyCount: 1,
         closingDate: '2025-04-30',
       }).status,
     ).toBe('MET');
@@ -1118,7 +1120,7 @@ describe('Β.5 earlier-threshold first filing (review143-4)', () => {
 describe('Β.5 transition property count (task 159)', () => {
   const zones = {
     high: { legacyZone: 'legacy-high', qualifyingValueEur: 500000 },
-    other: { legacyZone: 'legacy-other', qualifyingValueEur: 500000 },
+    other: { legacyZone: 'legacy-other', qualifyingValueEur: 250000 },
     unanswered: { legacyZone: undefined, qualifyingValueEur: 500000 },
   } as const;
   const counts = { missing: undefined, zero: 0, one: 1, two: 2 } as const;
@@ -1133,14 +1135,15 @@ describe('Β.5 transition property count (task 159)', () => {
     originalConditionsStillMet: true,
     depositPercent: 10,
     depositDate: '2024-08-31',
+    preliminaryContractByCutoff: true,
+    originalPropertyCount: 1,
     use: 'short-let-or-short-sublet',
   };
   type Z = keyof typeof zones;
   type C = keyof typeof counts;
   type P = keyof typeof paths;
   // [zone, count, path, GV-10, GV-04, GV-10 lists PD-445]
-  // Row 8 (former high-value zones) admits one property; row 9 (elsewhere) admits
-  // several, which Clarification 1 contradicts (PD-445). A late closing fails either way.
+  // Annex row 8 limits the former high-value zones to one property; row 9 admits several elsewhere.
   const M = 'MET';
   const N = 'NOT_MET';
   const U = 'UNKNOWN';
@@ -1155,13 +1158,13 @@ describe('Β.5 transition property count (task 159)', () => {
       missing: [U, U, false],
       zero: [N, N, false],
       one: [M, M, false],
-      two: [U, M, true],
+      two: [M, M, false],
     },
     unanswered: {
       missing: [U, U, false],
       zero: [N, N, false],
       one: [U, U, false],
-      two: [U, U, true],
+      two: [U, U, false],
     },
   };
   const table: [Z, C, P, string, string, boolean][] = [];
@@ -1188,6 +1191,79 @@ describe('Β.5 transition property count (task 159)', () => {
       expect(gv('GV-04', a).status).toBe(gv04);
     },
   );
+  test.each([
+    [false, 'NOT_MET'],
+    [undefined, 'UNKNOWN'],
+    [true, 'MET'],
+  ] as const)(
+    'GV-10 checks transition lock-in evidence %s',
+    (preliminaryContractByCutoff, expected) => {
+      expect(
+        gv('GV-10', {
+          ...base,
+          ...zones.other,
+          ...paths.same,
+          propertyCount: 2,
+          preliminaryContractByCutoff,
+        }).status,
+      ).toBe(expected);
+    },
+  );
+
+  test('GV-10 accepts the documented full price and final contract by the lock-in cutoff', () => {
+    expect(
+      gv('GV-10', {
+        ...base,
+        ...zones.other,
+        ...paths.same,
+        propertyCount: 2,
+        closingDate: '2024-08-31',
+        depositDate: undefined,
+        depositPercent: undefined,
+        preliminaryContractByCutoff: false,
+      }).status,
+    ).toBe('MET');
+  });
+
+  test.each([
+    ['2025-01-10', 'NOT_MET'],
+    ['2025-02-28', 'MET'],
+    ['2025-03-01', 'MET'],
+  ] as const)(
+    'GV-10 requires final contract and full payment by first filing %s',
+    (overseasFilingDate, expected) => {
+      expect(
+        gv('GV-10', {
+          ...base,
+          ...zones.other,
+          ...paths.same,
+          propertyCount: 2,
+          overseasFilingDate,
+        }).status,
+      ).toBe(expected);
+    },
+  );
+
+  test.each([
+    [undefined, 1, 'UNKNOWN'],
+    [2, 1, 'NOT_MET'],
+    [1, 2, 'NOT_MET'],
+    [1, 1, 'MET'],
+  ] as const)(
+    'GV-10 checks high-zone replacement counts independently (%s, %s)',
+    (originalPropertyCount, propertyCount, expected) => {
+      expect(
+        gv('GV-10', {
+          ...base,
+          ...zones.high,
+          ...paths.replacement,
+          originalPropertyCount,
+          propertyCount,
+        }).status,
+      ).toBe(expected);
+    },
+  );
+
   test('GV-10 keeps the historical investment test before the reform', () => {
     const check = gv(
       'GV-10',
@@ -1303,8 +1379,12 @@ describe('Β.5 Circular 1/2026 follow-ups (task 159)', () => {
   });
 
   test.each([
-    ['2022-02-27', 'russian-belarusian', undefined, undefined],
-    ['2022-02-28', 'russian-belarusian', 'UNKNOWN', 'PD-538'],
+    ['2022-02-27', 'russian', undefined, undefined],
+    ['2022-02-28', 'russian', 'NOT_MET', undefined],
+    ['2022-03-31', 'russian', 'NOT_MET', undefined],
+    ['2022-02-28', 'belarusian', 'UNKNOWN', 'PD-538'],
+    ['2022-03-31', 'belarusian', 'UNKNOWN', 'PD-538'],
+    ['2022-04-01', 'belarusian', 'NOT_MET', undefined],
     ['2022-03-31', 'russian-belarusian', 'UNKNOWN', 'PD-538'],
     ['2022-04-01', 'russian-belarusian', 'NOT_MET', undefined],
     ['2026-11-23', 'russian-belarusian-dual', 'UNKNOWN', 'PD-537'],
@@ -1334,7 +1414,7 @@ describe('Β.5 Circular 1/2026 follow-ups (task 159)', () => {
   );
 
   test('GV-11 covers change of purpose and evaluates an already filed case by its filing date', () => {
-    const answer = { investorNationality: 'russian-belarusian' } as const;
+    const answer = { investorNationality: 'belarusian' } as const;
     expect(gv('GV-11', answer, { entry: 'restricted-permit' }).status).toBe(
       'NOT_MET',
     );
@@ -1348,6 +1428,7 @@ describe('Β.5 Circular 1/2026 follow-ups (task 159)', () => {
     ['foreign-protection', 'MET'],
     ['no-protection', 'MET'],
     [undefined, 'UNKNOWN'],
+    ['' as Investor['protectionStatus'], 'UNKNOWN'],
   ] as const)(
     'GV-12 scope with protection answer %s is %s',
     (protectionStatus, status) => {
@@ -3976,6 +4057,99 @@ describe('property and family reviews through evaluateGreeceFull', () => {
       'UNKNOWN',
     );
   });
+
+  test.each([
+    ['2024-05-09', 'NOT_MET'],
+    ['2024-05-10', 'MET'],
+    ['2025-12-01', 'MET'],
+    ['2026-04-21', 'MET'],
+  ] as const)(
+    'Β.5 renewal with current short-term cover after a past lapse on %s',
+    (simulationDate, expected) => {
+      const result = full('GR-GOLDEN-VISA', {
+        simulationDate,
+        goldenVisa: { ...investor, stage: 'renewal' },
+        insurance: { ...insurance, gapEvidence: 'none', policyMonths: 6 },
+      });
+      for (const id of ['C-05', 'GV-06']) {
+        expect(result.checks.find((check) => check.id === id)?.status).toBe(
+          expected,
+        );
+        expect(result.checks.find((check) => check.id === id)?.sources).toEqual(
+          expect.arrayContaining([
+            expect.objectContaining({ srcId: 'SRC-668' }),
+            expect.objectContaining({
+              srcId: expected === 'MET' ? 'SRC-671' : 'SRC-352',
+            }),
+          ]),
+        );
+      }
+    },
+  );
+
+  test('Β.5 renewal before Circular 1/2026 checks active cover after a gap and annual limits', () => {
+    const simulationDate = '2025-12-01';
+    for (const [cover, expected] of [
+      [{ ...insurance, gapEvidence: 'none' }, 'MET'],
+      [{ ...insurance, hospitalEur: 9999, policyMonths: 6 }, 'NOT_MET'],
+      [{ kind: 'uninsured' }, 'NOT_MET'],
+    ] as const) {
+      const result = full('GR-GOLDEN-VISA', {
+        simulationDate,
+        goldenVisa: { ...investor, stage: 'renewal' },
+        insurance: cover,
+      });
+      for (const id of ['C-05', 'GV-06'])
+        expect(result.checks.find((check) => check.id === id)?.status).toBe(
+          expected,
+        );
+    }
+  });
+
+  test.each([
+    ['2026-05-02', undefined, false, 'UNKNOWN', 'UNKNOWN', true],
+    ['2027-05-01', undefined, false, 'UNKNOWN', 'UNKNOWN', true],
+    ['2027-05-02', undefined, false, 'NOT_MET', 'NOT_MET', false],
+    ['2026-05-02', '2026-05-02', false, 'NOT_MET', 'MET', false],
+    ['2026-05-02', '2026-05-02', true, 'MET', 'MET', false],
+  ] as const)(
+    'Β.5 overseas filing on record: review %s, completion %s, cover %s',
+    (
+      simulationDate,
+      overseasEvidenceCompletedOn,
+      covered,
+      expected,
+      card,
+      pending,
+    ) => {
+      const result = full('GR-GOLDEN-VISA', {
+        simulationDate,
+        entry: 'receipt',
+        goldenVisa: {
+          ...investor,
+          overseasFilingDate: '2026-05-01',
+          overseasEvidenceCompletedOn,
+        },
+        insurance: covered ? insurance : { kind: 'uninsured' },
+      });
+      expect(result.checks.find((check) => check.id === 'C-02')?.status).toBe(
+        'MET',
+      );
+      expect(result.checks.find((check) => check.id === 'C-07')?.status).toBe(
+        card,
+      );
+      for (const id of ['C-05', 'GV-06']) {
+        expect(result.checks.find((check) => check.id === id)?.status).toBe(
+          expected,
+        );
+        expect(
+          result.checks
+            .find((check) => check.id === id)
+            ?.pendingDetails?.includes('PD-535') ?? false,
+        ).toBe(pending);
+      }
+    },
+  );
 
   test('2. Athens purchase filed by an overseas representative can receive a receipt before cover and biometrics', () => {
     const req = {

@@ -142,17 +142,28 @@ const draftFields: GreeceField[] = [
 ];
 const groupSections = {
   nationality: nationalitySections,
-  goldenVisa: goldenVisaSections,
   greekFamily: greekFamilySections,
   euFamily: euFamilySections,
   work: workSections,
   familyTcn: familyTcnSections,
 };
 
+export function goldenVisaDraftSections(draft: GreeceDraft) {
+  return goldenVisaSections(
+    draft.simulationDate,
+    draft.goldenVisa?.investorNationality === 'russian-belarusian',
+  );
+}
+
 // Drop answers for routes that are no longer selected, and answers to hidden
 // questions, before running or sharing.
 export function activeGreeceAnswers(draft: GreeceDraft): GreeceDraft {
   const next = visibleAnswers(draftFields, draft);
+  if (next.goldenVisa)
+    next.goldenVisa = visibleAnswers(
+      Object.values(goldenVisaDraftSections(draft)).flat(),
+      next.goldenVisa,
+    );
   for (const [key, sections] of Object.entries(groupSections) as [
     keyof typeof groupSections,
     Partial<Record<string, GreeceField[]>>,
@@ -228,7 +239,10 @@ function checkFields(
     if (field.when && !field.when(answers)) continue;
     const id = `${prefix}-${field.name}`;
     const value = answers[field.name];
-    if (value === undefined || value === '') {
+    if (
+      value === undefined ||
+      (value === '' && field.name !== 'protectionStatus')
+    ) {
       if (required && field.required) errors[id] = 'gr.error.required';
       continue;
     }
@@ -451,7 +465,11 @@ function checkStep(draft: GreeceDraft, step: number, submitting: boolean) {
       });
       break;
     case 5: {
-      sections(goldenVisaSections, draft.goldenVisa, 'gr-goldenVisa');
+      sections(
+        goldenVisaDraftSections(draft),
+        draft.goldenVisa,
+        'gr-goldenVisa',
+      );
       const filed = draft.goldenVisa?.overseasFilingDate;
       if (
         filed &&
@@ -464,6 +482,15 @@ function checkStep(draft: GreeceDraft, step: number, submitting: boolean) {
       const count = draft.goldenVisa?.propertyCount;
       if (typeof count === 'number' && count < 1)
         errors['gr-goldenVisa-propertyCount'] ??= 'gr.error.propertyCount';
+      const a = draft.goldenVisa;
+      if (
+        a?.regime === 'transition' &&
+        a.legacyZone === 'legacy-high' &&
+        a.replacementProperty &&
+        a.originalPropertyCount === 0
+      )
+        errors['gr-goldenVisa-originalPropertyCount'] ??=
+          'gr.error.propertyCount';
       break;
     }
     case 6:

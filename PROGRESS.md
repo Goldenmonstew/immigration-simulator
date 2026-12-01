@@ -1639,3 +1639,11 @@
 | 2204 | 任务 159：同步希腊问卷、结果、对比和政策页；验证新增首签答案回读、旧草稿待答、隐藏答案移除及模拟日比较 | `apps/web/i18n/countries/greece-form.ts`、`apps/web/i18n/countries/greece.ts`、`apps/web/lib/greece-fields.ts`、`apps/web/lib/greece-policy.ts`、`apps/web/lib/greece-whatif.ts`、`apps/web/lib/sources.ts`、`apps/web/test/greece.test.tsx` |
 | 2205 | 任务 159：核对希腊游戏已有角色从结局链接回读时的判断一致性，覆盖与 Β.5 无关的存档和草稿 | `apps/web/test/greece-game.test.tsx` |
 | 2206 | 任务 159：整理通函说明 1–23 对照表、快照归档交接及本地验收结果 | `docs/tasks/reports/159-gr-followups.md` |
+
+## 2026-12-01
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 2207 | 任务 159 审核修正（review159-1 问题 1–2）：恢复原其他地区合格多处过渡投资，核对锁定材料与首签交割日，分别检查原高价区换购的原房和新房 | `packages/engine/{src,test}/greece-property-family.*`、`packages/policy-data/src/parameters/greece-2026-11.ts`、`apps/web/{app/greece/simulate,i18n/countries,lib,test}`、`docs/{SOURCES,pending-details}.md` |
+| 2208 | 任务 159 审核修正（review159-1 问题 3、6–7）：区分俄白首签暂停日期，按递件日期决定问卷和分享字段，拦截空保护答案 | `packages/engine/{src,test}/greece-property-family.*`、`packages/policy-data/src/parameters/greece-2026-11.ts`、`apps/web/{app/greece/simulate,i18n/countries,lib,test}`、`docs/{SOURCES,pending-details}.md` |
+| 2209 | 任务 159 审核修正（review159-1 问题 4–5）：按递件时有效与年度保额评估 Β.5 私保，区分境外回执、补证和发卡状态，同步核对快照与报告 | `packages/engine/{src,test}/greece-*.ts`、`packages/policy-data/src/parameters/greece-2026-11.ts`、`apps/web/{i18n/countries,lib}`、`docs/{SOURCES,pending-details}.md`、`docs/tasks/reports/159-gr-followups.md` |

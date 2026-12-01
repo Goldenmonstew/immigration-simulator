@@ -134,7 +134,7 @@ test('every question, option and hint has Chinese and English text', () => {
     routeField,
     ...[
       nationalitySections,
-      goldenVisaSections,
+      goldenVisaSections('2026-12-01', true),
       greekFamilySections,
       euFamilySections,
       workSections,
@@ -1532,6 +1532,139 @@ test('task 159 investor answers read back, reject unknown values and leave old l
   }
 });
 
+test.each([
+  ['2022-02-27', undefined, false, false],
+  ['2022-02-28', undefined, true, false],
+  ['2024-03-30', undefined, true, false],
+  ['2024-03-31', undefined, true, true],
+  ['2025-01-01', '2022-02-27', false, false],
+  ['2025-01-01', '2024-03-30', true, false],
+] as const)(
+  'review159-1 shares and shows investor answers on %s with filing date %s',
+  (simulationDate, overseasFilingDate, nationality, protection) => {
+    const draft = routeDraft({
+      simulationDate,
+      pathways: ['GR-GOLDEN-VISA'],
+      goldenVisa: {
+        stage: 'initial',
+        investorNationality: 'russian',
+        protectionStatus: 'greece-protection',
+        overseasFilingDate,
+      },
+    });
+    const fragment = encodeDraft(gr, draft);
+    const envelope = JSON.parse(
+      new TextDecoder().decode(
+        Uint8Array.from(
+          atob(fragment.replaceAll('-', '+').replaceAll('_', '/')),
+          (byte) => byte.charCodeAt(0),
+        ),
+      ),
+    );
+    const html = render(
+      GreeceSimulatePage().props.children({
+        draft: { ...draft, step: 5 },
+        errors: {},
+        update: () => {},
+      }),
+    );
+    for (const [field, check, applies] of [
+      ['investorNationality', 'GV-11', nationality],
+      ['protectionStatus', 'GV-12', protection],
+    ] as const) {
+      expect(Object.hasOwn(envelope.draft.goldenVisa, field)).toBe(applies);
+      expect(Object.hasOwn(greeceRequest(draft).goldenVisa!, field)).toBe(
+        applies,
+      );
+      expect(html.includes(`id="gr-goldenVisa-${field}"`)).toBe(applies);
+      expect(checkOf(draft, check) !== undefined).toBe(applies);
+    }
+  },
+);
+
+test('review159-1 rejects a completed share containing an empty protection answer', () => {
+  const draft = routeDraft({
+    simulationDate: '2026-11-23',
+    pathways: ['GR-GOLDEN-VISA'],
+    goldenVisa: { stage: 'initial', regime: 'current' },
+  });
+  const goldenVisa = { ...draft.goldenVisa, protectionStatus: '' };
+  const encoded = btoa(
+    JSON.stringify({ country: 'gr', v: 1, draft: { ...draft, goldenVisa } }),
+  )
+    .replaceAll('+', '-')
+    .replaceAll('/', '_')
+    .replace(/=+$/, '');
+  expect(decodeDraft(gr, encoded)).toBeUndefined();
+  expect(decodeDraft(gr, encoded, 'show-correction')).toMatchObject({
+    completed: false,
+    step: 5,
+  });
+});
+
+test('review159-1 offers separate nationalities and reads the previous combined answer', () => {
+  const draft = routeDraft({
+    simulationDate: '2022-03-31',
+    pathways: ['GR-GOLDEN-VISA'],
+    goldenVisa: { stage: 'initial', investorNationality: 'russian-belarusian' },
+  });
+  expect(decodeDraft(gr, encodeDraft(gr, draft))).toEqual(draft);
+  expect(checkOf(draft, 'GV-11')).toMatchObject({
+    status: 'UNKNOWN',
+    pendingDetails: ['PD-538'],
+  });
+  const blank = {
+    ...draft,
+    goldenVisa: { ...draft.goldenVisa, investorNationality: undefined },
+  };
+  const html = render(
+    GreeceSimulatePage().props.children({
+      draft: { ...blank, step: 5 },
+      errors: {},
+      update: () => {},
+    }),
+  );
+  expect(html).toContain('value="russian"');
+  expect(html).toContain('value="belarusian"');
+  expect(html).not.toContain('value="russian-belarusian"');
+});
+
+test('review159-1 shows and shares the lock-in and original property count for a high-zone replacement', () => {
+  const draft = routeDraft({
+    pathways: ['GR-GOLDEN-VISA'],
+    goldenVisa: {
+      stage: 'initial',
+      regime: 'transition',
+      legacyZone: 'legacy-high',
+      replacementProperty: true,
+      preliminaryContractByCutoff: true,
+      originalPropertyCount: 1,
+      propertyCount: 1,
+    },
+  });
+  const html = render(
+    GreeceSimulatePage().props.children({
+      draft: { ...draft, step: 5 },
+      errors: {},
+      update: () => {},
+    }),
+  );
+  expect(html).toContain('id="gr-goldenVisa-originalPropertyCount"');
+  expect(html).toContain('过渡投资以 2024-08-31 为截止日');
+  expect(decodeDraft(gr, encodeDraft(gr, draft))?.goldenVisa).toMatchObject({
+    preliminaryContractByCutoff: true,
+    originalPropertyCount: 1,
+    propertyCount: 1,
+  });
+  const other = {
+    ...draft,
+    goldenVisa: { ...draft.goldenVisa, legacyZone: 'legacy-other' as const },
+  };
+  expect(
+    decodeDraft(gr, encodeDraft(gr, other))?.goldenVisa,
+  ).not.toHaveProperty('originalPropertyCount');
+});
+
 test('task 159 compares the suspension across filing dates and links its policy sources', () => {
   const before = routeDraft({
     simulationDate: '2022-03-31',
@@ -1540,7 +1673,7 @@ test('task 159 compares the suspension across filing dates and links its policy 
     goldenVisa: {
       stage: 'initial',
       regime: 'current',
-      investorNationality: 'russian-belarusian',
+      investorNationality: 'belarusian',
     },
   });
   const after = gr.whatif.apply(before, {
@@ -1565,6 +1698,7 @@ test('task 159 compares the suspension across filing dates and links its policy 
     pendingDetails: ['PD-537', 'PD-538'],
     sources: expect.arrayContaining([
       expect.objectContaining({ srcId: 'SRC-665' }),
+      expect.objectContaining({ srcId: 'SRC-670' }),
     ]),
   });
   expect(rules.find(({ id }) => id === 'GV-12')?.sources).toContainEqual(
@@ -1682,7 +1816,6 @@ test('review143-2: the earlier-threshold questions appear, run and share only fo
     routeDraft({ pathways: ['GR-GOLDEN-VISA'], goldenVisa });
   for (const goldenVisa of [
     { stage: 'initial', regime: 'current', ...answers },
-    { stage: 'initial', regime: 'transition', ...answers },
     { stage: 'renewal', regime: 'earlier-completed', ...answers },
   ] as const) {
     const draft = golden(goldenVisa);
@@ -1710,7 +1843,7 @@ test('review143-2: the earlier-threshold questions appear, run and share only fo
     )
     .join('');
   // The cut-off comes from the policy parameter.
-  expect(html).toContain('截至 2023-07-31（含当日）已签署预合同');
+  expect(html).toContain('以 2023-07-31 为截止日，核对订金与预合同');
   expect(html).toContain('无法取得公证人证明');
   expect(html).not.toContain('{highDepositBy}');
   const current = greeceSteps(golden({ stage: 'initial', regime: 'current' }))

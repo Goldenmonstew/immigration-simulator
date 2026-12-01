@@ -191,12 +191,116 @@ function cardCheck(req: GrFullRequest, c: GrContext) {
   );
 }
 
-export function overseasInvestorFiling(req: GrFullRequest) {
-  return (
-    req.goldenVisa?.stage === 'initial' &&
-    req.entry === 'outside' &&
-    req.overseasInvestorMandate === true &&
-    !req.goldenVisa?.overseasFilingDate
+function overseasInvestorEvidence(req: GrFullRequest) {
+  const a = req.goldenVisa;
+  if (a?.stage !== 'initial') return;
+  const filed = a.overseasFilingDate;
+  if (!filed) {
+    if (req.entry === 'outside' && req.overseasInvestorMandate === true)
+      return { planned: true, met: true };
+    return;
+  }
+  const deadline = addMonths(filed, p.investorEntryMonths.value);
+  const completed = a.overseasEvidenceCompletedOn;
+  const sim = req.simulationDate;
+  const met =
+    filed > sim || (sim > deadline && (!completed || completed > sim))
+      ? false
+      : completed && completed <= sim
+        ? completed >= filed && completed <= deadline
+        : undefined;
+  return { planned: false, met, deadline };
+}
+
+export function investorInsuranceCheck(
+  req: GrFullRequest,
+  c: GrContext,
+  id: 'C-05' | 'GV-06',
+) {
+  const a = req.goldenVisa;
+  const sim = req.simulationDate;
+  const filed = a?.stage === 'initial' ? (a.overseasFilingDate ?? sim) : sim;
+  const overseas = overseasInvestorEvidence(req);
+  const circular = sim >= p.gvEarlierCircularFrom.value;
+  const cover = all(
+    insuranceMet(req.insurance, 'private', false, filed),
+    id === 'C-05' || a?.family?.length === 0 || req.insurance?.coversFamily,
+  );
+  const pending =
+    overseas &&
+    cover !== true &&
+    (overseas.planned || overseas.met === undefined);
+  const uncertainDeferral = pending && circular;
+  const met = pending
+    ? overseas.planned && (id === 'C-05' || !circular)
+      ? true
+      : undefined
+    : overseas && cover !== true
+      ? false
+      : cover;
+  const months = p.investorEntryMonths.value;
+  const days = p.gvInsuranceSupplementDays.value;
+  const statutoryZh = overseas
+    ? `第 10(11) 条允许境外授权递件先领回执，自递件起 ${months} 个月内入境并补交私保及生物识别资料，核发前核验。`
+    : '首次申请和续期递件时，须有合标私保。曾有断保的续期申请人须证明递件时已有有效保障。核对年度保额、自付比例和除外条款。境外保单须明确覆盖在希腊期间。';
+  const statutoryEn = overseas
+    ? `A representative can file abroad and obtain a receipt under Article 10(11). Enter within ${months} months of filing to supply private insurance and biometrics before grant.`
+    : 'Supply qualifying private cover in force at initial or renewal filing. For renewal, show active cover at filing even if there was a past gap. Check annual benefit limits, copay and exclusions. A foreign policy must expressly cover residence in Greece.';
+  const statusZh = overseas?.deadline
+    ? overseas.met === false
+      ? `未能证明在法定期限 ${overseas.deadline} 内补齐材料。`
+      : pending
+        ? `已递件，仍待补交合格保险凭证。法定截止日为 ${overseas.deadline}。`
+        : cover !== true
+          ? '已记录补齐材料日期，核发仍须有合格保险凭证。'
+          : ''
+    : '';
+  const statusEn = overseas?.deadline
+    ? overseas.met === false
+      ? `Completion within the statutory deadline of ${overseas.deadline} has not been shown.`
+      : pending
+        ? `The application is filed and qualifying insurance evidence is still due. The statutory deadline is ${overseas.deadline}.`
+        : cover !== true
+          ? 'A completion date was recorded. Grant still requires qualifying insurance evidence.'
+          : ''
+    : '';
+  return c.check(
+    id,
+    id === 'C-05' ? '医疗保险凭证' : '投资者与家属的私人医保',
+    id === 'C-05'
+      ? 'Health insurance evidence'
+      : 'Private cover for investor and family',
+    met,
+    [
+      grSource('F21', 'art. 31, initial grant and renewal'),
+      ...(filed >= p.gvPrivateInsuranceFrom.value
+        ? p.gvPrivateInsurance.sources
+        : p.privateInsurance.sources),
+      grSource('F71', 'Circular 6/2024, IV(1), pp. 15–16'),
+      ...(overseas ? p.investorEntryMonths.sources : []),
+      ...(circular ? p.gvInsuranceSupplementDays.sources : []),
+    ],
+    statutoryZh +
+      statusZh +
+      (circular
+        ? `通函说明 19 要求缺保险凭证时，在通知所限的 ${days} 个自然日内补交，逾期驳回。及时签发但未提交的可申请复议，递件后才签发的须重新申请。`
+        : '') +
+      (uncertainDeferral
+        ? '该通知期限与境外递件例外如何衔接待确认（PD-535）。'
+        : ''),
+    [
+      statutoryEn,
+      statusEn,
+      circular
+        ? `Clarification 19 requires missing insurance evidence within ${days} calendar days under the request for evidence, or the application is refused. Seek reconsideration if insurance was issued in time but omitted. A policy issued after filing requires a fresh application.`
+        : '',
+      uncertainDeferral
+        ? 'How the supplement deadline interacts with overseas filing is unconfirmed (PD-535).'
+        : '',
+    ]
+      .filter(Boolean)
+      .join(' '),
+    uncertainDeferral ? ['PD-535'] : undefined,
   );
 }
 
@@ -435,7 +539,7 @@ export function commonChecks(
   const initialGold = investor && procedure.entry;
   const investorCircular =
     investor && req.simulationDate >= p.gvEarlierCircularFrom.value;
-  const overseas = initialGold && overseasInvestorFiling(req);
+  const overseas = initialGold ? overseasInvestorEvidence(req) : undefined;
   if (procedure.card) {
     const docs = req.filingDocuments;
     const exempt =
@@ -629,7 +733,9 @@ export function commonChecks(
       ),
     );
   }
-  if (procedure.insurance === 'initial-personal') {
+  if (investor && procedure.insurance) {
+    checks.push(investorInsuranceCheck(req, c, 'C-05'));
+  } else if (procedure.insurance === 'initial-personal') {
     checks.push(autonomousInsuranceCheck(req, c));
   } else if (procedure.insurance) {
     checks.push(
@@ -637,49 +743,21 @@ export function commonChecks(
         'C-05',
         '医疗保险凭证',
         'Health insurance evidence',
-        overseas ||
-          insuranceMet(
-            req.insurance,
-            procedure.insurance,
-            investor && !initialGold && !investorCircular,
-          ),
-        overseas
-          ? [...p.privateInsurance.sources, ...p.investorEntryMonths.sources]
-          : [
-              ...p.privateInsurance.sources,
-              ...(investorCircular ? p.gvInsuranceSupplementDays.sources : []),
-            ],
-        overseas
-          ? `可由代理人递件，须在递件后 ${p.investorEntryMonths.value} 个月内入境并补交合格医保凭证。`
-          : investorCircular
-            ? '私保须核对递件日保障、三项保额、自付比例及免赔和除外条款。境外保单须明确覆盖希腊。'
-            : '私保须核对全年三项保额、最高自付比例及免赔和除外条款。境外保险须明示保障在希停留期间的相应风险及给付。核对递件日保障；续期有既往断保时另核同期失业给付或获认可的不可抗力。',
-        overseas
-          ? `Filing by mandate is permitted. Enter and provide qualifying insurance within ${p.investorEntryMonths.value} months of filing.`
-          : investorCircular
-            ? 'Check the private policy in force at filing, including the three annual limits, copay, deductibles and exclusions. A foreign policy must expressly cover Greece.'
-            : 'Check the three annual limits, maximum copay, deductibles, exclusions and policy term. A foreign insurer must expressly cover the required risks and benefits during residence in Greece. Check coverage at filing and, on renewal, evidence of unemployment benefits or accepted force majeure for past gaps.',
+        insuranceMet(req.insurance, procedure.insurance),
+        p.privateInsurance.sources,
+        '私保须核对全年三项保额、最高自付比例及免赔和除外条款。境外保险须明示保障在希停留期间的相应风险及给付。核对递件日保障；续期有既往断保时另核同期失业给付或获认可的不可抗力。',
+        'Check the three annual limits, maximum copay, deductibles, exclusions and policy term. A foreign insurer must expressly cover the required risks and benefits during residence in Greece. Check coverage at filing and, on renewal, evidence of unemployment benefits or accepted force majeure for past gaps.',
       ),
     );
   }
   if (procedure.changes) checks.push(changeCheck(req, c));
-  if (overseas || (initialGold && req.goldenVisa?.overseasFilingDate)) {
-    const filed = req.goldenVisa?.overseasFilingDate;
-    const completed = req.goldenVisa?.overseasEvidenceCompletedOn;
-    const deadline = filed && addMonths(filed, p.investorEntryMonths.value);
-    const met =
-      overseas ||
-      (filed && deadline && completed
-        ? completed >= filed &&
-          completed <= deadline &&
-          completed <= req.simulationDate
-        : undefined);
+  if (overseas) {
     checks.push(
       c.check(
         'C-07',
-        '入境及补交制卡材料',
-        'Entry and outstanding card evidence',
-        met,
+        '入境及补交制卡材料的期限',
+        'Deadline for entry and outstanding card evidence',
+        overseas.met,
         p.investorEntryMonths.sources,
         `境外首次递件可延后提交指纹，入境、保险与生物识别材料须在递件后 ${p.investorEntryMonths.value} 个月内完成。`,
         `Biometrics may follow the initial overseas filing. Complete entry, insurance and biometrics within ${p.investorEntryMonths.value} months of filing.`,

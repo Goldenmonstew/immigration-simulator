@@ -292,6 +292,19 @@ const official = {
     'SRC-667',
     'https://migration.gov.gr/wp-content/uploads/2025/03/%CE%88%CE%B3%CE%B3%CF%81%CE%B1%CF%86%CE%BF_%CF%85%CF%80%CE%B1%CE%B3%CF%89%CE%B3%CE%AE-%CF%83%CF%84%CE%BF%CE%BD-%CE%9A%CF%8E%CE%B4%CE%B9%CE%BA%CE%B1-%CE%B4%CE%B9%CE%BA%CE%B1%CE%B9%CE%BF%CF%8D%CF%87%CF%89%CE%BD-%CE%B4%CE%B9%CE%B5%CE%B8%CE%BD%CE%BF%CF%8D%CF%82-%CF%80%CF%81%CE%BF%CF%83%CF%84%CE%B1%CF%83%CE%AF%CE%B1%CF%82_FINAL-1.pdf',
   ],
+  F69: [
+    'SRC-670',
+    'https://migration.gov.gr/en/anastoli-ekdosis-i-ananeosis-adeion-diamonis-ependytikoy-skopoy-gia-polites-tis-rosikis-omospondias-mechri-neoteras/',
+  ],
+  F70: ['SRC-671', 'https://api.et.gr/apiFEK/2/2024/2724/pdf'],
+  F71: [
+    'SRC-668',
+    'https://migration.gov.gr/wp-content/uploads/2024/10/6%CE%95%CE%B3%CE%BA%CF%8D%CE%BB%CE%B9%CE%BF%CF%82-3JUN2024-%CE%BD_5038_2023-%CE%B7-1%CE%B7-%CE%BC%CE%B5%CE%B3%CE%B1%CE%BB%CE%B7-%CE%9D%CF%8C%CE%BC%CE%BF%CF%85.pdf',
+  ],
+  F72: [
+    'SRC-669',
+    'https://migration.gov.gr/wp-content/uploads/2025/03/DEC2024_%CE%94%CE%B9%CE%B5%CF%85%CE%BA%CF%81%CE%B9%CE%BD%CE%B9%CF%83%CF%84%CE%B9%CE%BA%CF%8C-%CE%AD%CE%B3%CE%B3%CF%81%CE%B1%CF%86%CE%BF-%CF%83%CF%87%CE%B5%CF%84%CE%B9%CE%BA%CE%AC-%CE%BC%CF%8C%CE%BD%CE%B9%CE%BC%CE%B7-%CE%B1%CE%B4%CE%B5%CE%B9%CE%B1-%CE%B4%CE%B9%CE%B1%CE%BC%CE%BF%CE%BD%CE%B7%CF%82-%CE%B5%CF%80%CE%B5%CE%BD%CE%B4%CF%85%CF%84%CE%AE_FINAL4.pdf',
+  ],
 } as const;
 
 export function grSource(
@@ -411,6 +424,19 @@ export const greeceFull2026_11 = {
         grSource('F06', 'art. 1 B–D, pp. 35507–35508'),
         grSource('F21', 'art. 2(d)'),
       ],
+    },
+    gvPrivateInsuranceFrom: {
+      value: '2024-05-10',
+      sources: [grSource('F70', 'art. 2, p. 2')],
+    },
+    gvPrivateInsurance: {
+      value: {
+        disabilityEur: 15000,
+        medicalEur: 1500,
+        hospitalEur: 10000,
+        maxCopayPercent: 20,
+      },
+      sources: [grSource('F70', 'arts. 1–2, pp. 1–2')],
     },
     changeReporting: {
       value: { months: 2, birthYears: 2, firstFine: 100, repeatFine: 200 },
@@ -606,7 +632,10 @@ export const greeceFull2026_11 = {
     },
     investorEntryMonths: {
       value: 12,
-      sources: [grSource('F16', 'art. 10(11)')],
+      sources: [
+        grSource('F16', 'art. 10(11), p. 4120'),
+        grSource('F72', 'document 309573, section III, pp. 3–4'),
+      ],
     },
     gvInvestment: {
       value: {
@@ -770,7 +799,7 @@ export const greeceFull2026_11 = {
       sources: [grSource('F65', 'Circular 1/2026, Annex row 3, p. 24')],
     },
     // Annex row 8: the article 64(4) transition in the former high-value zones covers one property;
-    // row 9 elsewhere admits several (PD-445).
+    // row 9 elsewhere admits several.
     gvTransitionHighPropertyLimit: {
       value: 1,
       sources: [grSource('F65', 'Circular 1/2026, Annex rows 8–9, p. 25')],
@@ -799,9 +828,11 @@ export const greeceFull2026_11 = {
       value: 30,
       sources: [grSource('F65', 'Circular 1/2026, Clarification 19, p. 21')],
     },
-    gvNationalitySuspensionPossibleFrom: {
+    gvRussianSuspensionFrom: {
       value: '2022-02-28',
-      sources: [grSource('F66', 'document 186958, p. 1, cited decisions')],
+      sources: [
+        grSource('F69', 'announcement of 28 February 2022, first paragraph'),
+      ],
     },
     gvNationalitySuspensionConfirmedFrom: {
       value: '2022-04-01',

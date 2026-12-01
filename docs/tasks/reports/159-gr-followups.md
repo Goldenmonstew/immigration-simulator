@@ -77,3 +77,40 @@ SRC-550 p25 第 8 行确认原高价区的原房与换购均为单处。第 9 �
 
 - 通函说明 5、9 另有两个与现行特殊档有关的分支。说明 5 区分先为住宅后绕道转换及新建非住宅再转换。说明 9 区分同一档位重复使用与满足不同特殊档位。这些条件涉及独立的物业用途及原许可历史，留给现行特殊档的后续核对。
 - 授权、换房先后、亲属材料、办件机关及保险补件均使用现有资格和材料问卷。程序细节列在相应的结果说明中。当前任务没有为换发国籍、主管机关流转或保险通知送达建新的流程。
+
+## 审核修正（review159-1）
+
+### 1. 做了什么
+
+以下为建议的 commit。共用文件按对应改动分块暂存，`PROGRESS.md` 随各组带上对应行。
+
+| 行 | 建议的 commit | 文件 |
+| --- | --- | --- |
+| 2207 | `Fix: 修正希腊投资者过渡购房与换购条件（review159-1）` | `PROGRESS.md`、`docs/SOURCES.md`、`docs/pending-details.md`、`packages/policy-data/src/parameters/greece-2026-11.ts`、`packages/engine/src/greece-property-family.ts`、`packages/engine/test/greece-property-family.test.ts`、`apps/web/app/greece/simulate/evidence-fields.tsx`、`apps/web/app/greece/simulate/page.tsx`、`apps/web/i18n/countries/greece-form.ts`、`apps/web/lib/greece-draft.ts`、`apps/web/lib/greece-fields.ts`、`apps/web/test/greece.test.tsx` |
+| 2208 | `Fix: 核对希腊投资者首签国籍与保护答项（review159-1）` | `PROGRESS.md`、`docs/SOURCES.md`、`docs/pending-details.md`、`packages/policy-data/src/parameters/greece-2026-11.ts`、`packages/engine/src/greece-property-family.ts`、`packages/engine/test/greece-property-family.test.ts`、`apps/web/app/greece/simulate/page.tsx`、`apps/web/i18n/countries/greece-form.ts`、`apps/web/lib/greece-draft.ts`、`apps/web/lib/greece-fields.ts`、`apps/web/lib/sources.ts`、`apps/web/test/greece.test.tsx` |
+| 2209 | `Fix: 修正希腊投资者私保与境外补证判断（review159-1）` | `PROGRESS.md`、`docs/SOURCES.md`、`docs/pending-details.md`、`docs/tasks/reports/159-gr-followups.md`、`packages/policy-data/src/parameters/greece-2026-11.ts`、`packages/engine/src/greece-common.ts`、`packages/engine/src/greece-property-family.ts`、`packages/engine/src/greece-rules.ts`、`packages/engine/test/greece-full.test.ts`、`packages/engine/test/greece-property-family.test.ts`、`apps/web/i18n/countries/greece-form.ts`、`apps/web/lib/greece-fields.ts`、`apps/web/lib/greece-policy.ts`、`apps/web/lib/sources.ts` |
+
+- **问题 1。** SRC-550 p4 说明 1 指向现行第 100(2) 条，p25 第 8–9 行分别列出第 64(4) 条过渡的两个区位档。原其他地区合格的 €250,000 多处购买或换购恢复与 `origin/main` 一致的 `MET`，GV-04 按实际满足的过渡条件核对豁免。PD-445 限于附件第 1、2、4 行的旧门槛首签。
+- **问题 2。** SRC-087 第 64(4) 条（p50，公报 p1200）及 SRC-550 p25 用于核对锁定和完成材料。问卷现可记录过渡锁定的协议与付款凭证，或按时付清议定价款的付款凭证。交割日定义为最终合同签署且付清价款的日期，首签最晚在递件当日完成，依据 SRC-087 第 64(1) 条所订第 100(1) 条（p48，公报 p1198）及 SRC-086 第 10(11) 条（p18，公报 p4120）。`origin/main` 曾允许订金日期合规但锁定材料明确不齐的案例，也曾允许记载的递件日早于交割日的案例。现在两者为 `NOT_MET`，锁定材料缺答的通常为 `UNKNOWN`。原高价区换购新增原房数量，原房与最终购房分别核对。旧草稿可读回，缺少必要原房数量时结果待确认。
+- **问题 3。** SRC-670 首段确认俄罗斯自 2022-02-28 停止受理新的投资居留申请。SRC-665 pp1–2 确认白俄罗斯最迟在 2022-04-01 已受暂停限制。早期窗口内的白俄罗斯及旧俄白合并答项维持 `UNKNOWN`（PD-538），新问卷分别提供俄罗斯和白俄罗斯选项。
+- **问题 4。** SRC-668 第 IV 节第 1 点（pp15–16）明确 Β.5 续期免查原卡全期连续保险，核对递件时有效的保险。SRC-671 第 1–2 条（pp1–2）支持自 2024-05-10 按有效保单、年度保额、自付比例和条款核对，移除适用该部令后的固定保单月数门槛。C-05 和 GV-06 使用相同的 Β.5 保险规则。
+- **问题 5。** SRC-086 第 10(11) 条、SRC-669 第 III 节（pp3–4）与 SRC-550 p21 说明 19 分别用于回执与补证。已从境外授权递件、在法定期限内待补私保时，C-05 和 GV-06 为 `UNKNOWN`，与通函通知期限的衔接仍列 PD-535。期限已过且证据未补齐，或已记录完成日但发卡保险证据仍欠缺时，两项为 `NOT_MET`。补齐期限、可领回执及实际保险证据分别核对。
+- **问题 6–7。** 按 GV-11、GV-12 的实际日期和首签阶段显示问卷、构造引擎输入及分享。保护检查覆盖日取 SRC-086 第 3(3)(ε)、(ζ) 条与施行日期，并核对 SRC-667 pp1–2。带空字符串保护答项的已完成分享返回问卷修正，直接评估该值为 `UNKNOWN`。
+- **来源表。** SRC-666、SRC-667 在私有快照库已受 Git 跟踪，摘要一致。SRC-668、SRC-669 通过移民部法规目录找到可下载的原件，并核对页码。新增 SRC-670、SRC-671，四份下载均已登记官方 URL 与 SHA-256。
+
+### 2. 怎么验证的
+
+- `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 退出码 0。Vitest 共通过 10007 项，跳过 1 项。脚本测试另通过 28 项。
+- `pnpm build` 退出码 0，希腊问卷、结果、对比和政策页已静态生成。
+- `git diff --check` 和 `node scripts/check-sensitive.mjs --all` 均通过。
+- 校对官方快照的指定页和公告首段。用 `shasum -a 256` 核对 SRC-666 至 SRC-671 的文件摘要。
+- 新增七项问题的回归覆盖，包括多处购买及换购、两组高价区房产数量、锁定材料与递件先后、俄白日期分界、续期过去断保及短保单、境外递件补证边界、实际分享片段的字段以及空字符串回读。
+
+### 3. 没做或没验证的
+
+- 浏览器视觉验收、e2e 和 Git 提交由统筹执行。
+- 快照目录只读。四份已校验的新下载保存在 `<scratchpad>`，文件为 `2024-06-04-gr-migration-circular6-2024.pdf`、`2024-12-30-gr-migration-investor-transition-309573.pdf`、`2022-02-28-gr-migration-russian-investor-suspension.html`、`2024-05-10-gr-fek-b2724-2024-kya133692.pdf`。
+
+### 4. 发现与建议
+
+- 白俄罗斯暂停确切起点、双国籍以另一国籍递件及境外递件与保险通知期的衔接仍分别按 PD-538、PD-537、PD-535 处理。

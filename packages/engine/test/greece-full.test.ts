@@ -661,7 +661,7 @@ describe('common permit rules', () => {
       check('C-03', { birthDate: '2011-11-23', publicOrder: undefined }).status,
     ).toBe('UNKNOWN');
   });
-  test('insurance checks all three limits, maximum participation, exclusions and term', () => {
+  test('Β.5 insurance checks annual benefit limits, maximum participation and exclusions', () => {
     const policy: GrInsurance = {
       kind: 'private',
       issuer: 'greek',
@@ -680,10 +680,10 @@ describe('common permit rules', () => {
       { medicalEur: 1499 },
       { hospitalEur: 9999 },
       { maxCopayPercent: 21 },
-      { policyMonths: 11 },
       { hasDeductibleOrExclusions: true },
     ])
       expect(coverage({ ...policy, ...patch })).toBe('NOT_MET');
+    expect(coverage({ ...policy, policyMonths: 11 })).toBe('MET');
     expect(coverage({ ...policy, medicalEur: undefined })).toBe('UNKNOWN');
   });
   test('change deadlines use calendar months/years and passport renewals have their own filing date', () => {

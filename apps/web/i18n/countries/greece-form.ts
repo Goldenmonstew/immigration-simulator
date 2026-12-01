@@ -112,7 +112,7 @@ export const grFormZh = {
   'gr.hint.legacyZone':
     '原高价区指旧法单处高门槛一档的区位：{legacyHighZones}。其余地区选"原其他地区"。',
   'gr.hint.preliminaryContractByCutoff':
-    '原高价区按订金过渡档申请时适用：订金与预合同都须在这一日期当日或之前完成；之后才签署的选"否"。',
+    '旧门槛首签的原高价区订金档，以 {highDepositBy} 为截止日，核对订金与预合同。过渡投资以 {legacyDepositBy} 为截止日，核对公证预合同或有确定日期的私下协议，以及相应的银行付款凭证。如按时付清议定价款或租金，填写全部已付比例与日期，并核对相应的付款凭证。截止日当天计入。',
   'gr.hint.renewalRightLost':
     '逾期续期期限（到期后 {lateRenewalMonths} 个月）已过、又无获认可的不可抗力理由的选"是"；从未申请过、旧卡仍有效或仍可逾期续期的选"否"。',
   'gr.hint.notaryUnavailableSubstituteReady':
@@ -188,6 +188,8 @@ export const grFormZh = {
   'gr.field.deferredInitialEvidence': '首签递件后补交的证明',
   'gr.field.insurance': '医疗保险',
   'gr.field.insuranceKind': '保险类型',
+  'gr.hint.activePrivateCover':
+    '核对 Β.5 时，私保须在递件或境外首签补交保险时有效。符合现行 Β.5 规则的保单按年度保额核对。',
   'gr.field.coversFamily': '覆盖全部受扶养家属',
   'gr.field.insurer': '保险公司所在地',
   'gr.field.explicitlyCoversGreece': '保单明确承保在希腊居住期间的风险与给付',
@@ -309,7 +311,9 @@ export const grFormZh = {
   'gr.field.publicationDate': '入籍决定刊登公报的日期',
   'gr.field.oathDate': '宣誓日期',
   'gr.field.investorNationality': '投资者国籍（首签）',
-  'gr.option.russian-belarusian': '以俄罗斯或白俄罗斯国籍办理',
+  'gr.option.russian': '以俄罗斯国籍办理',
+  'gr.option.belarusian': '以白俄罗斯国籍办理',
+  'gr.option.russian-belarusian': '旧答案：以俄罗斯或白俄罗斯国籍办理',
   'gr.option.russian-belarusian-dual': '持俄白国籍之一，同时以其他国籍办理',
   'gr.option.other-nationality': '不持俄罗斯或白俄罗斯国籍',
   'gr.field.protectionStatus': '国际或辅助保护状态',
@@ -318,7 +322,7 @@ export const grFormZh = {
   'gr.option.foreign-protection': '仅由其他国家授予保护',
   'gr.option.no-protection': '无上述保护或待决申请',
   'gr.hint.propertyCount':
-    '过渡投资在原高价区限单处。原其他地区的多处投资按通函附件与正文的冲突列为待确认。现行档的同楼、同一契约、辅助用途车位和储藏室可随主房产计算。',
+    '填最终购买的房产数量。过渡投资在原高价区限单处，换购时原房与新房分别限单处。原其他地区可购买或换购多处。现行档的同楼、同一契约、辅助用途车位和储藏室可随主房产计算。',
   'gr.hint.retainsInvestment':
     '如更换投资房产，核实是否先完成合格的新投资、通知主管机构，再售旧房。近期 Ε9 或地籍摘录可证明持续持有产权。',
   'gr.hint.worksInGreeceUnderThisPermit':
@@ -333,13 +337,13 @@ export const grFormZh = {
   'gr.field.legacyZone': '旧门槛或过渡投资的原法定区位',
   'gr.field.depositPercent': '已付订金比例（%）',
   'gr.field.depositDate': '订金支付日',
-  'gr.field.preliminaryContractByCutoff':
-    '截至 {highDepositBy}（含当日）已签署预合同',
+  'gr.field.preliminaryContractByCutoff': '已在适用截止日前备妥锁定材料',
   'gr.field.closingDate': '交割日',
   'gr.field.replacementProperty': '替换房产',
   'gr.field.investmentKind': '投资类型',
   'gr.field.zone': '区位',
   'gr.field.censusPopulation': '所在岛屿的普查人口',
+  'gr.field.originalPropertyCount': '锁定的原房产数量',
   'gr.field.propertyCount': '房产数量',
   'gr.field.qualifyingValueEur': '计入的投资金额（€）',
   'gr.field.acquisition': '取得方式',
@@ -902,7 +906,7 @@ export const grFormEn: Record<keyof typeof grFormZh, string> = {
   'gr.hint.legacyZone':
     'The zones of the former single-property higher tier: {legacyHighZones}. Choose “Former other zone” for anywhere else.',
   'gr.hint.preliminaryContractByCutoff':
-    'For the deposit tier in a former high-value zone: the deposit and the preliminary contract were both needed on or before this date. Answer no if the contract was signed later.',
+    'For an earlier-threshold first filing under the former high-zone deposit tier, use {highDepositBy} for the deposit and preliminary contract. For a transitional investment, use {legacyDepositBy} for the notarial preliminary contract or dated private agreement and the supporting bank evidence. If you paid the agreed price or rent in full by the cutoff, enter the full percentage and date and check the proof of payment. Both deadlines are inclusive.',
   'gr.hint.renewalRightLost':
     'Yes if the late-renewal period ({lateRenewalMonths} months after expiry) has passed without accepted force majeure. No if you never applied, the card is still valid or a late renewal is still possible.',
   'gr.hint.notaryUnavailableSubstituteReady':
@@ -981,6 +985,8 @@ export const grFormEn: Record<keyof typeof grFormZh, string> = {
     'Evidence to provide after the initial filing',
   'gr.field.insurance': 'Health insurance',
   'gr.field.insuranceKind': 'Type of cover',
+  'gr.hint.activePrivateCover':
+    'For Β.5, private cover must be in force at filing or when supplied after an overseas initial filing. Under the current Β.5 rules, the benefit limits are annual.',
   'gr.field.coversFamily': 'Covers all dependent family members',
   'gr.field.insurer': 'Insurer based in',
   'gr.field.explicitlyCoversGreece':
@@ -1122,7 +1128,10 @@ export const grFormEn: Record<keyof typeof grFormZh, string> = {
   'gr.field.publicationDate': 'Gazette publication date',
   'gr.field.oathDate': 'Oath date',
   'gr.field.investorNationality': 'Investor nationality for initial filing',
-  'gr.option.russian-belarusian': 'Applying as a Russian or Belarusian citizen',
+  'gr.option.russian': 'Applying as a Russian citizen',
+  'gr.option.belarusian': 'Applying as a Belarusian citizen',
+  'gr.option.russian-belarusian':
+    'Previous answer: applying as a Russian or Belarusian citizen',
   'gr.option.russian-belarusian-dual':
     'Also a Russian or Belarusian citizen, applying under another nationality',
   'gr.option.other-nationality':
@@ -1133,7 +1142,7 @@ export const grFormEn: Record<keyof typeof grFormZh, string> = {
   'gr.option.foreign-protection': 'Protection granted only by another country',
   'gr.option.no-protection': 'None of the above',
   'gr.hint.propertyCount':
-    'A transitional investment in a former high-value zone is limited to one property. For multiple properties elsewhere, the annex and circular give different instructions. For current tiers, ancillary parking and storage in the same building bought under the same deed can count with the main property.',
+    'Enter the number of properties in the final purchase. A transition in a former high-value zone is limited to one original and one final property. Purchases and replacements elsewhere may involve multiple properties. For current tiers, ancillary parking and storage in the same building bought under the same deed can count with the main property.',
   'gr.hint.retainsInvestment':
     'If you replace the property, check that the qualifying new investment was completed and reported to the authority before selling the original. A recent Ε9 or cadastral extract can document continued ownership.',
   'gr.hint.worksInGreeceUnderThisPermit':
@@ -1151,12 +1160,13 @@ export const grFormEn: Record<keyof typeof grFormZh, string> = {
   'gr.field.depositPercent': 'Deposit paid (%)',
   'gr.field.depositDate': 'Deposit paid on',
   'gr.field.preliminaryContractByCutoff':
-    'Preliminary contract signed on or before {highDepositBy}',
+    'Lock-in documents ready by the applicable deadline',
   'gr.field.closingDate': 'Completion date',
   'gr.field.replacementProperty': 'Replacement property',
   'gr.field.investmentKind': 'Investment type',
   'gr.field.zone': 'Location',
   'gr.field.censusPopulation': 'Island census population',
+  'gr.field.originalPropertyCount': 'Number of original properties secured',
   'gr.field.propertyCount': 'Number of properties',
   'gr.field.qualifyingValueEur': 'Qualifying value (€)',
   'gr.field.acquisition': 'How acquired',

@@ -17,7 +17,7 @@ export type GrEntry =
   | 'unlawful'
   | 'restricted-permit';
 export interface GrInsurance {
-  /** Public means active national coverage; use gap for a break in the previous permit period. */
+  /** Public and private mean active cover for the filing or evidence submission being assessed. Use gap for a break in public cover. */
   kind: 'public' | 'private' | 'gap' | 'uninsured';
   issuer?: 'greek' | 'foreign';
   /** The insurer explicitly covers residence in Greece for the required risks and benefits. */
@@ -156,6 +156,7 @@ export function insuranceMet(
   insurance: GrInsurance | undefined,
   mode: 'either' | 'private' | 'work',
   renewal = false,
+  investorFiledOn?: IsoDate,
 ): Answer {
   if (!insurance) return undefined;
   if (insurance.kind === 'uninsured') return false;
@@ -186,7 +187,13 @@ export function insuranceMet(
     );
   }
   if (mode === 'work') return all(territory, pastCoverage, undefined);
-  const p = greeceFull2026_11.values.privateInsurance.value;
+  const policy = greeceFull2026_11.values;
+  const currentInvestorTerms =
+    investorFiledOn !== undefined &&
+    investorFiledOn >= policy.gvPrivateInsuranceFrom.value;
+  const p = currentInvestorTerms
+    ? policy.gvPrivateInsurance.value
+    : policy.privateInsurance.value;
   const atLeast = (n: number | undefined, floor: number) =>
     n === undefined ? undefined : n >= floor;
   return all(
@@ -201,7 +208,8 @@ export function insuranceMet(
     insurance.hasDeductibleOrExclusions === undefined
       ? undefined
       : !insurance.hasDeductibleOrExclusions,
-    atLeast(insurance.policyMonths, p.months),
+    currentInvestorTerms ||
+      atLeast(insurance.policyMonths, policy.privateInsurance.value.months),
   );
 }
 

@@ -1,3 +1,4 @@
+import { greeceFull2026_11 } from '@uk-immigration/policy-data';
 import type { grFormZh } from '../i18n/countries/greece-form';
 
 type Suffix<P extends string> =
@@ -253,6 +254,7 @@ export const commonSections = (
       choice('kind', ['public', 'private', 'gap', 'uninsured'], {
         ...req,
         label: 'insuranceKind',
+        hint: 'activePrivateCover',
       }),
       bool('coversFamily'),
       choice('issuer', ['greek', 'foreign'], {
@@ -534,19 +536,43 @@ const familyKinds = [
   'child',
   'other',
 ] as const;
-export const goldenVisaSections: Partial<Record<GreeceSection, GreeceField[]>> =
-  {
+const p = greeceFull2026_11.values;
+export const goldenVisaSections = (
+  simulationDate: string,
+  legacyNationality = false,
+): Partial<Record<GreeceSection, GreeceField[]>> => {
+  const filingDate = (answers: Answers) =>
+    typeof answers.overseasFilingDate === 'string' && answers.overseasFilingDate
+      ? answers.overseasFilingDate
+      : simulationDate;
+  const transition = is('regime', 'transition');
+  return {
     gvApplication: [
       choice('stage', ['initial', 'renewal']),
       choice(
         'investorNationality',
-        ['russian-belarusian', 'russian-belarusian-dual', 'other-nationality'],
-        { when: is('stage', 'initial') },
+        [
+          'russian',
+          'belarusian',
+          'russian-belarusian-dual',
+          'other-nationality',
+          ...(legacyNationality ? ['russian-belarusian' as const] : []),
+        ],
+        {
+          when: (a) =>
+            a.stage === 'initial' &&
+            filingDate(a) >= p.gvRussianSuspensionFrom.value,
+        },
       ),
       choice(
         'protectionStatus',
         ['greece-protection', 'foreign-protection', 'no-protection'],
-        { when: is('stage', 'initial') },
+        {
+          when: (a) =>
+            a.stage === 'initial' &&
+            simulationDate >= p.migrationCodeFrom.value &&
+            filingDate(a) >= p.migrationCodeFrom.value,
+        },
       ),
       date('overseasFilingDate'),
       date('overseasEvidenceCompletedOn'),
@@ -566,10 +592,16 @@ export const goldenVisaSections: Partial<Record<GreeceSection, GreeceField[]>> =
       date('depositDate'),
       bool('preliminaryContractByCutoff', {
         hint: 'preliminaryContractByCutoff',
-        when: earlierFirstFiling,
+        when: (a) => transition(a) || earlierFirstFiling(a),
       }),
       date('closingDate', { hint: 'closingDate' }),
       bool('replacementProperty'),
+      int('originalPropertyCount', {
+        when: (a) =>
+          transition(a) &&
+          a.legacyZone === 'legacy-high' &&
+          a.replacementProperty === true,
+      }),
     ],
     gvProperty: [
       choice(
@@ -669,6 +701,7 @@ export const goldenVisaSections: Partial<Record<GreeceSection, GreeceField[]>> =
       int('nationalVisas'),
     ],
   };
+};
 
 const retention = group('retention', [
   choice(

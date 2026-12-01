@@ -54,6 +54,13 @@ const probes: GrFullRequest[] = [
     pathways: ['GR-GOLDEN-VISA' as const],
     goldenVisa: { stage, family: [{ kind: 'spouse' as const }] },
   })),
+  {
+    simulationDate: day,
+    pathways: ['GR-GOLDEN-VISA'],
+    entry: 'outside',
+    overseasInvestorMandate: true,
+    goldenVisa: { stage: 'initial' },
+  },
   // A first filing at an earlier threshold adds the sources of Circular 1/2026.
   {
     simulationDate: day,
