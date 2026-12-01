@@ -499,6 +499,8 @@ export const deFormZh = {
     '作出拥护基本法自由民主基本秩序的承诺及忠诚声明（§ 10 Abs. 1 Nr. 1）',
   'de.field.historicalResponsibilityDeclaration':
     '承认德国国家社会主义不法政权的历史责任及保护犹太生活声明（§ 10 Abs. 1 Nr. 1a）',
+  'de.form.historicalResponsibilityDeclaration':
+    '联邦适用说明把承认德国与以色列的特殊关系以及以色列的安全与生存权列入这项声明的涵义。书面手续由受理机关说明。',
   'de.field.solemnDeclaration':
     '在证书交付仪式上作出 § 16 庄严声明（未满 16 岁免）',
   'de.field.certificateHandedOver':
@@ -1602,6 +1604,8 @@ export const deFormEn: Record<keyof typeof deFormZh, string> = {
     'Commitment to the free democratic basic order of the Basic Law and loyalty declaration (§ 10 Abs. 1 Nr. 1)',
   'de.field.historicalResponsibilityDeclaration':
     'Acknowledgement of Germany’s special historical responsibility for the National Socialist regime and protection of Jewish life (§ 10 Abs. 1 Nr. 1a)',
+  'de.form.historicalResponsibilityDeclaration':
+    'Federal guidance explains that this declaration covers Germany’s special relationship with Israel and recognition of Israel’s security and right to exist. Ask the naturalisation authority about any written forms.',
   'de.field.solemnDeclaration':
     'Solemn declaration under § 16 made at certificate delivery (exempt under age 16)',
   'de.field.certificateHandedOver':

@@ -4,6 +4,7 @@ import {
   type DeFullRoute,
   type DePermitKind,
 } from '@uk-immigration/engine';
+import { germanyFull2026_11 } from '@uk-immigration/policy-data';
 import type { deFormZh } from '../i18n/countries/germany-form';
 
 type Suffix<P extends string> =
@@ -877,12 +878,12 @@ export const citizenshipSections = {
       unverified: 'currentTitle.unverified',
     }),
     actualDate('countedResidenceSince'),
-    ...flags(
-      'constitutionalAndLoyaltyDeclaration',
-      'historicalResponsibilityDeclaration',
-      'solemnDeclaration',
-      'certificateHandedOver',
-    ),
+    bool('constitutionalAndLoyaltyDeclaration'),
+    {
+      ...bool('historicalResponsibilityDeclaration'),
+      hint: 'historicalResponsibilityDeclaration',
+    },
+    ...flags('solemnDeclaration', 'certificateHandedOver'),
   ],
   natLivelihood: [
     ...flags('sustainableHouseholdSupport', 'withoutSgbIIorXII'),
@@ -1064,6 +1065,25 @@ export const citizenshipSections = {
 
 const ended = (r: Record<string, unknown>) =>
   r.status === 'died' || r.status === 'legally-ended';
+
+export function citizenshipSectionsFor(
+  routes: readonly DeFullRoute[],
+  simulationDate: string,
+) {
+  const federalFrom =
+    germanyFull2026_11.values.citizenshipHistoricalResponsibilityFrom.value;
+  if (
+    simulationDate >= federalFrom &&
+    (routes.includes('R07') || routes.includes('R08'))
+  )
+    return citizenshipSections;
+  return {
+    ...citizenshipSections,
+    natIdentity: citizenshipSections.natIdentity.filter(
+      ({ name }) => name !== 'historicalResponsibilityDeclaration',
+    ),
+  };
+}
 
 export const citizenshipRouteFields = {
   R08: [

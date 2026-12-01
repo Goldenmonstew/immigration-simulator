@@ -1,3 +1,7 @@
+import { unitedStatesFull2026_11 } from '@uk-immigration/policy-data';
+
+const { skillsListFrom } = unitedStatesFull2026_11.values.homeResidence.value;
+
 // Questionnaire wording for the United States: [Chinese, English].
 const messages = {
   'us.form.optional': [
@@ -885,6 +889,10 @@ const messages = {
     'INA 212(e) 两年本国居住要求',
     'INA 212(e) two-year home residence requirement',
   ],
+  'us.field.homeResidenceAtFiling': [
+    'I-485 收件时的 INA 212(e) 状态',
+    'INA 212(e) status at I-485 receipt',
+  ],
   'us.field.visaAtFilingByMonth': [
     '按月份的递交表排期',
     'Filing chart by month',
@@ -1172,9 +1180,13 @@ const messages = {
     '曾以 J-1 交流访问者或其 J-2 配偶、子女身份入境，或入境后转为这一身份的，选“是”。只用于判断 INA 212(e) 的两年本国居住要求。',
     'Choose Yes if you were admitted as a J-1 exchange visitor or a J-2 spouse or child, or changed to that status after admission. This is used only for the INA 212(e) two-year home residence requirement.',
   ],
+  'us.hint.homeResidenceAtFiling': [
+    '填写这份 I-485 收件当天已有的状态。后来履行的居住期或取得的豁免不能用来确认递交时已符合资格。',
+    'Use the status on the date this I-485 was received. Residence completed or a waiver obtained later cannot establish eligibility at filing.',
+  ],
   'us.hint.homeResidence': [
-    '受约束的 J-1：项目全部或部分、直接或间接由美国政府机构或本国（国籍国或最后居住国）政府资助；入境或取得 J 身份时，所学领域列在本国的交流访问者技能清单上；或为接受研究生医学教育或培训而来。受约束 J-1 的 J-2 配偶和子女同受约束。是否受约束以国务院的认定为准，不清楚的选“不确定”。已满足：离美后在国籍国或取得 J 身份时的最后永久居住国累计居住并实际在场满两年，可以不连续；因资助或技能清单受约束的，须在资助或列名的国家。已获豁免：国土安全部已批准豁免，途径有联邦机构请求、美国公民或永久居民配偶或子女的特殊困难、回国会受迫害、本国政府无异议声明（研究生医学培训者不适用）、州卫生部门请求。州卫生部门请求的豁免，在履行完 INA 214(l) 规定的服务条件之前，境内调整身份仍受限制，请选“尚未满足也未获豁免”。',
-    'A J-1 is subject if the program was financed in whole or in part, directly or indirectly, by a U.S. government agency or by the government of the country of nationality or last residence; if the field of study was on that country’s Exchange Visitor Skills List at admission or when J status was acquired; or if the J-1 came for graduate medical education or training. A J-2 spouse or child of a subject J-1 is also subject. The Department of State decides whether it applies; choose “Not sure” if you do not know. Met: after leaving the United States, you resided and were physically present for an aggregate of two years, not necessarily continuous, in your country of nationality or of last permanent residence when you acquired J status; if subject through funding or the Skills List, in that country. Waived: the Department of Homeland Security granted a waiver, on a request from an interested U.S. government agency, exceptional hardship to a U.S. citizen or permanent resident spouse or child, persecution on return, a no-objection statement from the home government (not for graduate medical training), or a request from a state health department. Until the INA 214(l) service conditions of a state health department waiver are fulfilled, adjustment of status is still barred: choose “Subject, not met or waived”.',
+    `受约束的 J-1：项目全部或部分、直接或间接由美国政府机构或本国（国籍国或最后居住国）政府资助；入境或取得 J 身份时，所学领域列在本国的交流访问者技能清单上；或为接受研究生医学教育或培训而来。受约束 J-1 的 J-2 配偶和子女同受约束。自 ${skillsListFrom} 起，原先仅因旧技能清单受限、且所属国已从新版清单移除的，不再因清单受限。是否受约束以国务院的认定为准，不清楚的选“不确定”。已满足：离美后在国籍国或取得 J 身份时的最后永久居住国累计居住并实际在场满两年，可以不连续；因资助或技能清单受约束的，须在资助或列名的国家。已获豁免：国土安全部已批准豁免，途径有联邦机构请求、美国公民或永久居民配偶或子女的特殊困难、回国会受迫害、本国政府无异议声明（研究生医学培训者不适用）、州卫生部门请求。联邦机构或州卫生部门为研究生医学培训者请求的豁免受 INA 214(l) 约束。州卫生部门请求的豁免，在履行完适用的服务条件之前，境内调整身份仍受限制，请选“要求或有效豁免条件尚未满足”。`,
+    `A J-1 is subject if the program was financed in whole or in part, directly or indirectly, by a U.S. government agency or by the government of the country of nationality or last residence; if the field of study was on that country’s Exchange Visitor Skills List at admission or when J status was acquired; or if the J-1 came for graduate medical education or training. A J-2 spouse or child of a subject J-1 is also subject. From ${skillsListFrom}, a country’s removal from the Skills List ends the restriction based on its previous listing. Government funding or graduate medical training can still independently trigger the requirement. The Department of State decides whether it applies; choose “Not sure” if you do not know. Met: after leaving the United States, you resided and were physically present for an aggregate of two years, not necessarily continuous, in your country of nationality or of last permanent residence when you acquired J status; if subject through funding or the Skills List, in that country. Waived: the Department of Homeland Security granted a waiver, on a request from an interested U.S. government agency, exceptional hardship to a U.S. citizen or permanent resident spouse or child, persecution on return, a no-objection statement from the home government (not for graduate medical training), or a request from a state health department. INA 214(l) applies to waivers requested by an interested federal agency or state health department for graduate medical trainees. Until the applicable service conditions of a state health department waiver are fulfilled, adjustment of status is still barred: choose “Subject, requirement or effective waiver conditions unmet”.`,
   ],
   'us.hint.process': [
     '在美国境内递交 I-485，或经 NVC 和领馆办理移民签证。',
@@ -1438,8 +1450,8 @@ const messages = {
   'us.option.fulfilled': ['受约束，已满足', 'Subject, and met'],
   'us.option.waived': ['受约束，已获豁免', 'Subject, and waived'],
   'us.option.unmet': [
-    '受约束，尚未满足也未获豁免',
-    'Subject, not met or waived',
+    '受约束，要求或有效豁免条件尚未满足',
+    'Subject, requirement or effective waiver conditions unmet',
   ],
   'us.option.unsure': ['不确定', 'Not sure'],
   'us.option.no-exception': ['没有适用的例外', 'No exception applies'],

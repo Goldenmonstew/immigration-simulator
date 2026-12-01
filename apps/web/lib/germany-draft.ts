@@ -13,6 +13,7 @@ import {
   blueCardFields,
   citizenshipRouteFields,
   citizenshipSections,
+  citizenshipSectionsFor,
   commonSections,
   feeFields,
   freeMovementFields,
@@ -158,8 +159,15 @@ const allCommonFields = Object.values(commonSections).flat();
 const allSettlementFields = settlementFields(
   Object.keys(settlementRouteFields) as DetailRoute[],
 );
-const citizenshipFields = (routes: readonly DeFullRoute[]) => [
-  ...Object.values(citizenshipSections).flat(),
+const citizenshipFields = (
+  routes: readonly DeFullRoute[],
+  simulationDate?: string,
+) => [
+  ...Object.values(
+    simulationDate === undefined
+      ? citizenshipSections
+      : citizenshipSectionsFor(routes, simulationDate),
+  ).flat(),
   ...(['R08', 'R16', 'R17'] as const)
     .filter((route) => routes.includes(route))
     .flatMap(
@@ -243,7 +251,10 @@ export function activeGermanyAnswers(draft: GermanyDraft): GermanyDraft {
         : {}),
     },
     citizenship: visible.has(4)
-      ? keep(draft.citizenship, citizenshipFields(draft.routes))
+      ? keep(
+          draft.citizenship,
+          citizenshipFields(draft.routes, draft.simulationDate),
+        )
       : {},
     fees: visible.has(5) ? keep(draft.fees, feeFields) : {},
   };
@@ -557,7 +568,9 @@ function checkStep(draft: GermanyDraft, step: number, submitting: boolean) {
       }
       break;
     case 4:
-      for (const section of Object.values(citizenshipSections))
+      for (const section of Object.values(
+        citizenshipSectionsFor(draft.routes, draft.simulationDate),
+      ))
         fields(section, draft.citizenship ?? {}, 'de-nat');
       if (
         submitting &&
@@ -795,7 +808,10 @@ export function storeGermanyAnswers(draft: GermanyDraft): object {
       settlementFields(selectedSettlementDetailRoutes(draft)),
     ),
     mobility: mapMobility(draft.mobility, true),
-    citizenship: write(draft.citizenship, citizenshipFields(draft.routes)),
+    citizenship: write(
+      draft.citizenship,
+      citizenshipFields(draft.routes, draft.simulationDate),
+    ),
     fees: write(draft.fees, feeFields),
   };
 }

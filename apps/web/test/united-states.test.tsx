@@ -556,10 +556,13 @@ test('the policy page lists every condition, United States sources only, under a
   expect(
     sources.every((id) => {
       const n = Number(id.slice(4));
-      // SRC-280 is Proclamation 10998 (task 147); SRC-650 is INA 212(e)
+      // SRC-280 is Proclamation 10998 (task 147); SRC-650–653 cover INA 212(e)
       // (task 155).
       return (
-        (n >= 79 && n <= 82) || n === 280 || (n >= 290 && n <= 319) || n === 650
+        (n >= 79 && n <= 82) ||
+        n === 280 ||
+        (n >= 290 && n <= 319) ||
+        (n >= 650 && n <= 653)
       );
     }),
   ).toBe(true);
@@ -2127,7 +2130,11 @@ test('the INA 212(e) questions are asked only where the check applies and old dr
     .find((definition) => definition.title === 'process')!
     .sections.flatMap((section) => section.fields.map((field) => field.name));
   expect(processNames).toEqual(
-    expect.arrayContaining(['exchangeVisitor', 'homeResidence']),
+    expect.arrayContaining([
+      'exchangeVisitor',
+      'homeResidence',
+      'homeResidenceAtFiling',
+    ]),
   );
   const home = (draft: UsDraft) =>
     pathwayOf(draft, 'en').checks.find(
@@ -2166,6 +2173,22 @@ test('the INA 212(e) questions are asked only where the check applies and old dr
     const unmet = answered({ exchangeVisitor: true, homeResidence: 'unmet' });
     expect(decodeDraft(us, encodeDraft(us, unmet))).toEqual(unmet);
     expect(home(unmet)?.status).toBe('NOT_MET');
+    const historical = answered({
+      exchangeVisitor: true,
+      homeResidence: 'waived',
+      homeResidenceAtFiling: 'unmet',
+      i485FiledOn: '2026-11-01',
+    });
+    const reopened = decodeDraft(us, encodeDraft(us, historical))!;
+    if (process === 'adjustment') {
+      expect(reopened.admission?.homeResidenceAtFiling).toBe('unmet');
+      expect(home(reopened)).toMatchObject({
+        status: 'MET',
+        filingStatus: 'NOT_MET',
+      });
+    } else {
+      expect(reopened.admission).not.toHaveProperty('homeResidenceAtFiling');
+    }
     expect(
       home(answered({ exchangeVisitor: true, homeResidence: 'waived' }))
         ?.status,
@@ -2194,6 +2217,9 @@ test('the INA 212(e) questions are asked only where the check applies and old dr
   // The hints name the subject categories, J-2 dependants and waivers.
   expect(usFormEn['us.hint.homeResidence']).toMatch(/J-2/);
   expect(usFormEn['us.hint.homeResidence']).toMatch(/graduate medical/);
+  expect(usFormEn['us.hint.homeResidence']).toMatch(
+    /removal from the Skills List/,
+  );
   expect(usFormZh['us.hint.homeResidence']).toContain('豁免');
 });
 
@@ -2201,4 +2227,6 @@ test('the policy page lists the INA 212(e) rule with its sources (task 155)', ()
   const html = render(<UnitedStatesPolicyPage />, 'en');
   expect(html).toContain('US-HOME-RESIDENCE-212E');
   expect(html).toContain('SRC-650');
+  expect(html).toContain('SRC-651');
+  expect(html).toContain('SRC-652');
 });

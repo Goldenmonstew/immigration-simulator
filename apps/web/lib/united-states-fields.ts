@@ -188,6 +188,17 @@ const adjustmentOrConsular = inDraft(
     isImmigrant(draft) &&
     (process(draft) === 'adjustment' || process(draft) === 'consular'),
 );
+const exchangeResidenceApplies = (context: FieldContext) =>
+  adjustmentOrConsular(context) &&
+  String(get(context.draft, ['simulationDate'])) >=
+    unitedStatesFull2026_11.values.homeResidence.value.effective;
+const homeResidenceOptions = [
+  'not-subject',
+  'fulfilled',
+  'waived',
+  'unmet',
+  'unsure',
+] as const;
 const suspensionMayApply = inDraft(
   (draft) =>
     isConsular(draft) &&
@@ -837,18 +848,36 @@ export const processFields: UsField[] = [
   // (SRC-311, SRC-309 8 CFR 245.1(c)(2), SRC-650).
   bool('exchangeVisitor', {
     hint: 'exchangeVisitor',
-    when: adjustmentOrConsular,
+    when: exchangeResidenceApplies,
   }),
-  choice(
-    'homeResidence',
-    ['not-subject', 'fulfilled', 'waived', 'unmet', 'unsure'],
-    {
-      hint: 'homeResidence',
-      when: (context) =>
-        adjustmentOrConsular(context) &&
-        context.record.exchangeVisitor === true,
+  choice('homeResidence', homeResidenceOptions, {
+    hint: 'homeResidence',
+    when: (context) =>
+      exchangeResidenceApplies(context) &&
+      context.record.exchangeVisitor === true,
+  }),
+  choice('homeResidenceAtFiling', homeResidenceOptions, {
+    hint: 'homeResidenceAtFiling',
+    when: (context) => {
+      const { draft, record } = context;
+      if (
+        !exchangeResidenceApplies(context) ||
+        !onlyAdjustment(context) ||
+        record.exchangeVisitor !== true
+      )
+        return false;
+      const filed =
+        record.i485FiledOn ??
+        (hasEmploymentPetition(draft) && !record.i485BasisTransfer
+          ? get(draft, ['employment', 'jobPortability', 'i485PendingSince'])
+          : undefined);
+      return (
+        typeof filed === 'string' &&
+        filed >= unitedStatesFull2026_11.values.homeResidence.value.effective &&
+        filed < String(get(draft, ['simulationDate']))
+      );
     },
-  ),
+  }),
   // Consular filing uses current availability; every decision uses the
   // decision month's chart.
   monthTable('visaAtFilingByMonth', onlyAdjustment),

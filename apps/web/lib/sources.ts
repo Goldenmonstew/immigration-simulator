@@ -733,8 +733,17 @@ export const sourceUrls: Record<string, string> = {
   'SRC-590':
     'https://data.oireachtas.ie/akn/ie/debateRecord/dail/2026-10-01/writtens/mul@/dbsect_322.xml',
   'SRC-650': 'https://fam.state.gov/FAM/09FAM/09FAM030213.html',
+  'SRC-651':
+    'https://www.govinfo.gov/content/pkg/FR-2024-12-09/pdf/2024-28718.pdf',
+  'SRC-652': 'https://fam.state.gov/FAM/09FAM/09FAM050411.html',
+  'SRC-653':
+    'https://www.govinfo.gov/content/pkg/STATUTE-75/pdf/STATUTE-75-Pg527.pdf',
   'SRC-655':
     'https://www.landtag.sachsen-anhalt.de/fileadmin/files/plenum/wp8/058stzg.pdf',
   'SRC-656':
     'https://www.parlamentsdokumentation.brandenburg.de/parladoku/w8/plpr/18.pdf',
+  'SRC-657':
+    'https://lv.sachsen-anhalt.de/fileadmin/Bibliothek/Politik_und_Verwaltung/Landesvertretung/LV/Bundesrat_Erlaeuterungen_Ergebnisse/2024/Erlaeuterungen_der_Vertretung_des_Landes_Sachsen-Anhalt_beim_Bund_zum_1041._BR.pdf',
+  'SRC-658':
+    'https://serviceportal-neuss.de/suche/-/egov-bis-detail/dokument/1562161/download?_9_WAR_vrportlet_priv_r_p_action=bisview-dienstleistung-show',
 };

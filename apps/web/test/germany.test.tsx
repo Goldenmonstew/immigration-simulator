@@ -6,6 +6,7 @@ import { germanyFull2026_11 } from '@uk-immigration/policy-data';
 import GermanyPage from '../app/germany/page';
 import GermanyPolicyPage from '../app/germany/policy/page';
 import GermanySimulatePage from '../app/germany/simulate/page';
+import { EvidenceFields } from '../app/germany/simulate/evidence-fields';
 import { GET as offlinePages } from '../app/offline-pages.json/route';
 import sitemap from '../app/sitemap';
 import { ResultView } from '../components/result-view';
@@ -23,6 +24,7 @@ import {
   type GermanyDraft,
 } from '../lib/germany-draft';
 import { germanyModule as de } from '../lib/germany-module';
+import { citizenshipSectionsFor } from '../lib/germany-fields';
 import { gapRules } from '../lib/gap-summary';
 import { readPageResult } from '../lib/page-result';
 import { decodeDraft, encodeDraft, linkedResultDraft } from '../lib/share';
@@ -2397,4 +2399,79 @@ test('the § 35a sources link the law, the correction and the committee report s
       new Set([urls.law]),
     );
   }
+});
+
+// Task 155: the policy page cites the federal guidance and the two state
+// parliaments for the Nr. 1a declaration, without a question by state.
+test('the policy page cites the Israel recognition sources for DE-C48 (task 155)', () => {
+  const policy = renderToStaticMarkup(
+    <LocaleContext value={{ locale: 'en', setLocale: () => {} }}>
+      <GermanyPolicyPage />
+    </LocaleContext>,
+  );
+  const rule = policy
+    .split('data-rule="DE-C48"')[1]
+    .split('data-rule="DE-C49"')[0];
+  // Each parliamentary record links to its own document.
+  expect(rule).toContain(
+    'href="https://www.landtag.sachsen-anhalt.de/fileadmin/files/drs/wp8/drs/d3609aan.pdf"',
+  );
+  expect(rule).toContain(
+    'href="https://www.landtag.sachsen-anhalt.de/fileadmin/files/plenum/wp8/058stzg.pdf"',
+  );
+  expect(rule).toContain(
+    'href="https://www.parlamentsdokumentation.brandenburg.de/parladoku/w8/plpr/18.pdf"',
+  );
+  expect(rule).toContain(
+    'href="https://www.parlamentsdokumentation.brandenburg.de/parladoku/w8/plpr/19.pdf"',
+  );
+  expect(rule).toContain('Nr. 10.1.1a Rdn. 39–44');
+  expect(rule).toContain('SRC-657');
+  expect(rule).toContain('SRC-658');
+  expect(rule).toContain('PD-525');
+  expect(policy).toContain('with the written form still unconfirmed');
+  expect(policy).toContain('The city of Neuss');
+});
+
+test('the existing German declaration question explains Israel and still reads old answers (task 155)', () => {
+  const fields = citizenshipSectionsFor(
+    ['R07'],
+    '2026-11-23',
+  ).natIdentity.filter(
+    ({ name }) => name === 'historicalResponsibilityDeclaration',
+  );
+  const html = renderToStaticMarkup(
+    <LocaleContext value={{ locale: 'en', setLocale: () => {} }}>
+      <EvidenceFields
+        fields={fields}
+        values={{}}
+        prefix="nat"
+        errors={{}}
+        change={() => {}}
+      />
+    </LocaleContext>,
+  );
+  expect(html).toContain('recognition of Israel’s security and right to exist');
+  const old: GermanyDraft = {
+    ...sampleDraft(),
+    routes: ['R07'],
+    citizenship: { historicalResponsibilityDeclaration: true },
+  };
+  expect(decodeDraft(de, encodeDraft(de, old))?.citizenship).toMatchObject(
+    old.citizenship!,
+  );
+  const historical = {
+    ...old,
+    simulationDate: '2024-06-26',
+    firstEntry: undefined,
+    permits: [],
+  };
+  expect(
+    citizenshipSectionsFor(['R07'], historical.simulationDate).natIdentity,
+  ).not.toContainEqual(
+    expect.objectContaining({ name: 'historicalResponsibilityDeclaration' }),
+  );
+  expect(activeGermanyAnswers(historical).citizenship).not.toHaveProperty(
+    'historicalResponsibilityDeclaration',
+  );
 });

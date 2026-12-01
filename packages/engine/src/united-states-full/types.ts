@@ -492,6 +492,8 @@ export interface UsAdmissionAnswers {
   exchangeVisitor?: boolean;
   /** INA 212(e) two-year home residence requirement for a former exchange visitor. */
   homeResidence?: 'not-subject' | 'fulfilled' | 'waived' | 'unmet' | 'unsure';
+  /** INA 212(e) status at an earlier I-485 receipt. */
+  homeResidenceAtFiling?: UsAdmissionAnswers['homeResidence'];
   /** Formal immigrant visa application at interview, when distinct from the decision date. */
   interviewOn?: IsoDate;
   /** Adjudication date to assess. For consular cases without interviewOn, both stages share this date. */

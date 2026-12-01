@@ -838,63 +838,68 @@ function entrySuspensionCheck(request: UsFullRequest) {
   );
 }
 
-// INA 212(e): a former J-1 or J-2 exchange visitor subject to the two-year
-// home residence requirement cannot apply for an immigrant visa or adjust
-// status under INA 245 until it is met or waived. NVC submission is not the
-// visa application, so a consular case is assessed at approval only
-// (SRC-311 8 U.S.C. 1182(e), 8 CFR 212.7(c); SRC-309 8 CFR 245.1(c)(2);
-// SRC-650 22 CFR 40.202, 9 FAM 302.13-2).
-function homeResidenceCheck(request: UsFullRequest, consular: boolean) {
+// NVC pre-processing is separate from the formal visa application before
+// a consular officer (SRC-650 22 CFR 40.202; SRC-652 9 FAM 504.11-2(A)).
+function homeResidenceCheck(
+  request: UsFullRequest,
+  consular: boolean,
+  filedI485On?: IsoDate,
+) {
   const check = checksFor(request);
   const a = request.admission;
   const status = a?.homeResidence;
-  const { years } = v.homeResidence.value;
-  const answer: Answer =
+  const { effective, years } = v.homeResidence.value;
+  const eligible = (value: UsAdmissionAnswers['homeResidence']): Answer =>
     a?.exchangeVisitor === false
       ? true
       : a?.exchangeVisitor !== true
         ? undefined
-        : status === 'unmet'
+        : value === 'unmet'
           ? false
-          : status === 'not-subject' ||
-              status === 'fulfilled' ||
-              status === 'waived'
+          : value === 'not-subject' ||
+              value === 'fulfilled' ||
+              value === 'waived'
             ? true
             : undefined;
-  const detail: [string, string] =
-    a?.exchangeVisitor === false
-      ? [
-          '未曾持 J-1 或 J-2 交流访问者身份，不涉及两年本国居住要求。',
-          'You have not held J-1 or J-2 exchange visitor status, so the two-year home residence requirement does not apply.',
-        ]
-      : answer === true
-        ? status === 'not-subject'
-          ? [
-              '曾持 J 类身份但不受 INA 212(e) 约束。是否受约束以国务院的认定为准。',
-              'You held J status but are not subject to INA 212(e). The Department of State decides whether the requirement applies.',
-            ]
-          : [
-              `已在国籍国或最后居住国累计居住并实际在场满 ${years} 年，或已获豁免。`,
-              `You have resided and been physically present in your country of nationality or last residence for an aggregate of ${years} years, or the requirement has been waived.`,
-            ]
-        : answer === false
-          ? [
-              `受 INA 212(e) 约束的 J-1 交流访问者及其 J-2 家属，在离美后于国籍国或最后居住国累计居住并实际在场满 ${years} 年、或获得豁免之前，${consular ? '不能取得移民签证；可以照常向 NVC 递件' : '不能按 INA 245 调整身份'}。豁免途径：联邦机构请求、美国公民或永久居民配偶或子女的特殊困难、回国会受迫害、本国政府无异议声明（研究生医学培训者除外）；州卫生部门请求的豁免须履行 INA 214(l) 的服务条件。难民与庇护者按 INA 209 调整不受此限。`,
-              `A J-1 exchange visitor subject to INA 212(e), and a J-2 spouse or child, ${consular ? 'cannot get an immigrant visa' : 'cannot adjust status under INA 245'} until they have resided and been physically present in their country of nationality or last residence for an aggregate of ${years} years after leaving the United States, or the requirement is waived.${consular ? ' You can still submit to NVC.' : ''} Waivers: a request from an interested U.S. government agency, exceptional hardship to a U.S. citizen or permanent resident spouse or child, persecution on return, or a no-objection statement from the home government (not for graduate medical training). A waiver requested by a state health department requires the INA 214(l) service conditions. Refugee and asylee adjustment under INA 209 is exempt.`,
-            ]
-          : [
-              '请确认是否曾持 J-1 或 J-2 身份、是否受 INA 212(e) 约束，以及是否已满足或获豁免。',
-              'Confirm whether you have held J-1 or J-2 status, whether INA 212(e) applies to you, and whether it has been met or waived.',
-            ];
+  const answer = eligible(status);
+  // Eligibility at receipt and through adjudication (SRC-309, 8 CFR 103.2(b)(1)).
+  const historicalFiling = filedI485On && filedI485On < request.simulationDate;
+  const filing = historicalFiling
+    ? filedI485On < effective
+      ? 'NOT_APPLICABLE'
+      : checkStatus(eligible(a?.homeResidenceAtFiling))
+    : undefined;
+  const detail: [string, string] = [
+    `受 INA 212(e) 约束的 J-1 及其 J-2 配偶或子女，须在离美后于适用本国累计居住并实际在场满 ${years} 年，或获得有效豁免，才能按 INA 245 调整身份、向领事官正式申请或取得移民签证，或取得 H、L、K 签证。NVC 预处理是另一个阶段。`,
+    `A J-1 exchange visitor subject to INA 212(e) and their J-2 spouse or child must complete ${years} years of residence and physical presence in the applicable home country after departure in aggregate, or have an effective waiver, before adjusting status under INA 245, making a formal visa application for or obtaining an immigrant visa, or obtaining H, L or K visas. NVC pre-processing is a separate stage.`,
+  ];
+  if (filing === 'NOT_MET' || filing === 'UNKNOWN') {
+    detail[0] +=
+      filing === 'NOT_MET'
+        ? ' 本案 I-485 收件时仍受限制。'
+        : ' 请核实本案 I-485 收件时是否已满足要求或有有效豁免。';
+    detail[1] +=
+      filing === 'NOT_MET'
+        ? ' The bar still applied at the I-485 receipt.'
+        : ' Confirm whether the requirement was fulfilled or an effective waiver was in place at the I-485 receipt.';
+  } else if (answer === undefined) {
+    detail[0] +=
+      ' 如不确定是否受约束，或是否已满足或取得有效豁免，须核实个案状态。';
+    detail[1] +=
+      ' If applicability, fulfilment or an effective waiver is uncertain, confirm the case status.';
+  } else if (a?.exchangeVisitor === false) {
+    detail[0] += ' 按所填资料，申请人未曾持 J 类身份。';
+    detail[1] += ' The applicant reports no previous J status.';
+  }
   return check(
     'HOME-RESIDENCE-212E',
     'J 类交流访问者两年本国居住要求（INA 212(e)）',
     'Two-year home residence requirement for exchange visitors (INA 212(e))',
     answer,
     s.homeResidence,
-    undefined,
+    'PD-520',
     detail,
-    consular ? 'NOT_APPLICABLE' : undefined,
+    consular ? 'NOT_APPLICABLE' : filing,
   );
 }
 
@@ -918,6 +923,8 @@ export function adjustmentChecks(
   const availability = (value?: UsAdmissionAnswers['visaAtFiling']): Answer =>
     value === 'available' ? true : value === 'unavailable' ? false : undefined;
   const consular = a?.process === 'consular';
+  const homeResidenceApplies =
+    request.simulationDate >= v.homeResidence.value.effective;
   const immediateAtFiling = immediateRelative(
     request,
     category,
@@ -1176,7 +1183,7 @@ export function adjustmentChecks(
             civilDocuments === 'nonavailability-explained' ? 'MET' : undefined,
           ),
           entrySuspensionCheck(request),
-          homeResidenceCheck(request, true),
+          ...(homeResidenceApplies ? [homeResidenceCheck(request, true)] : []),
         ]
       : a?.process === 'adjustment'
         ? [
@@ -1193,7 +1200,9 @@ export function adjustmentChecks(
               ],
               transfer ? checkStatus(originalBars) : undefined,
             ),
-            homeResidenceCheck(request, false),
+            ...(homeResidenceApplies
+              ? [homeResidenceCheck(request, false, filedI485On)]
+              : []),
             check(
               'C35-DISCRETION',
               '境内调整身份裁量',

@@ -580,11 +580,16 @@ export const unitedStatesFullSources = {
   homeResidence: [
     usc('SRC-311', '1182', '(e)'),
     source('SRC-311', '8 CFR 212.7(c)(1)–(4), (9)'),
-    source('SRC-309', '8 CFR 245.1(c)(2)'),
+    source('SRC-309', '8 CFR 245.1(c)(2); 8 CFR 103.2(b)(1)'),
     source(
       'SRC-650',
-      '22 CFR 40.202; 22 CFR 41.63(a)',
+      '22 CFR 40.202',
       'https://www.ecfr.gov/api/versioner/v1/full/2026-11-19/title-22.xml?section=40.202',
+    ),
+    source(
+      'SRC-650',
+      '22 CFR 41.63(a)',
+      'https://www.ecfr.gov/api/versioner/v1/full/2026-11-19/title-22.xml?section=41.63',
     ),
     source(
       'SRC-650',
@@ -592,6 +597,9 @@ export const unitedStatesFullSources = {
       'https://fam.state.gov/FAM/09FAM/09FAM030213.html',
     ),
     source('SRC-314', '8 CFR 209.2(b); USCIS-PM 7.L.2'),
+    source('SRC-651', '89 FR 97693–97694 (pp1–2)'),
+    source('SRC-652', '9 FAM 504.11-2(A)'),
+    source('SRC-653', 'Pub. L. 87-256 § 109(b)–(c), 75 Stat. 534–535 (pp8–9)'),
   ],
   adjustmentBars: [
     usc('SRC-309', '1255', '(c) (especially (c)(7)), (d), (k), (n)'),
@@ -1095,7 +1103,10 @@ export const unitedStatesFull2026_11 = {
       },
       s.entrySuspension,
     ),
-    homeResidence: parameter({ years: 2 }, s.homeResidence),
+    homeResidence: parameter(
+      { years: 2, effective: '1961-09-21', skillsListFrom: '2024-12-09' },
+      s.homeResidence,
+    ),
     eb5Fees: parameter(
       {
         effective: '2026-11-30',

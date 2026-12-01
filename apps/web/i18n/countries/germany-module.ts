@@ -6,7 +6,7 @@ export const zhCN = {
     '《技术移民法》改革生效后，§ 18c Abs. 1 技术人员定居年限由 4 年降至 3 年（养老缴费 36 个月），德国毕业档为 2 年（24 个月）。',
   'de.policy.starmodgChange': '国籍法现代化法（StARModG）生效',
   'de.policy.starmodgSummary':
-    'StAG § 10 一般入籍的合法惯常居住年限由 8 年改为 5 年，放宽多重国籍限制，并完善全职工作生计例外与历史责任声明要求。',
+    'StAG § 10 一般入籍的合法惯常居住年限由 8 年改为 5 年，放宽多重国籍限制，并完善全职工作生计例外与历史责任声明要求。联邦适用说明将承认以色列的安全与生存权列入历史责任声明的涵义。萨克森-安哈尔特在交付证书前要求书面承认。勃兰登堡确认要求承认，书面形式待确认（PD-525）。北莱茵-威斯特法伦州诺伊斯市也公布了签字表格。',
   'de.policy.turboChange': '取消 3 年加速入籍条款',
   'de.policy.turboSummary':
     'BGBl. 2025 I Nr. 256 删除了 StAG § 10 Abs. 3 的 3 年特别融合加速入籍路径，一般入籍统一适用 5 年居住要求。',
@@ -57,7 +57,7 @@ export const en: Record<keyof typeof zhCN, string> = {
   'de.policy.starmodgChange':
     'Act to Modernise Nationality Law (StARModG) takes effect',
   'de.policy.starmodgSummary':
-    'StAG § 10 ordinary naturalisation requires 5 years of lawful habitual residence instead of 8, permits multiple nationality and updates the full-time work livelihood exception and historical-responsibility declaration.',
+    'StAG § 10 ordinary naturalisation requires 5 years of lawful habitual residence instead of 8, permits multiple nationality and updates the full-time work livelihood exception and historical-responsibility declaration. Federal guidance explains that the declaration covers Israel’s security and right to exist. Saxony-Anhalt requires written recognition before handing over the certificate. Brandenburg has confirmed the recognition requirement, with the written form still unconfirmed (PD-525). The city of Neuss in North Rhine-Westphalia has also published a form for signature.',
   'de.policy.turboChange':
     'Repeal of the 3-year accelerated naturalisation route',
   'de.policy.turboSummary':

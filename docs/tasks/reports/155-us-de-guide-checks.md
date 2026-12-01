@@ -1,0 +1,45 @@
+# 任务 155 · 美国 INA § 212(e) 与德国入籍声明
+
+## 1. 做了什么
+
+前任的五笔提交已在本分支。美国来源、参数、规则、问卷与政策目录分别见 `eae5ac46`、`095cd935`、`50e7ca83`、`f456d5f2`，德国议会记录与待定细节见 `62fbf502`。
+
+### 建议的 commit
+
+- **Feat: 核实并补齐德国入籍历史责任声明**  
+  `packages/policy-data/src/parameters/germany-2026-11.ts`、`packages/engine/src/germany-citizenship.ts`、`packages/engine/test/germany-citizenship.test.ts`、`apps/web/app/germany/simulate/page.tsx`、`apps/web/i18n/countries/germany-form.ts`、`apps/web/i18n/countries/germany-module.ts`、`apps/web/lib/germany-draft.ts`、`apps/web/lib/germany-fields.ts`、`apps/web/lib/germany-policy-rules.ts`、`apps/web/lib/germany-policy.ts`、`apps/web/test/germany.test.tsx`、德国部分的 `apps/web/lib/sources.ts`、`docs/SOURCES.md`、`docs/pending-details.md` 和 `PROGRESS.md` 2125。
+- **Fix: 补齐美国交流访问者居住要求的阶段判断与来源**  
+  `packages/policy-data/src/parameters/united-states-2026-11.ts`、`packages/engine/src/united-states-full/admission.ts`、`packages/engine/src/united-states-full/types.ts`、`packages/engine/test/united-states-full.test.ts`、`apps/web/i18n/countries/united-states-form.ts`、`apps/web/lib/united-states-fields.ts`、`apps/web/test/united-states.test.tsx`、`apps/web/test/united-states-game.test.tsx`、美国部分的 `apps/web/lib/sources.ts`、`docs/SOURCES.md`、`docs/pending-details.md` 和 `PROGRESS.md` 2126。
+- **Docs: 记录任务 155 的核实结果与验收**  
+  `docs/tasks/reports/155-us-de-guide-checks.md`、`PROGRESS.md` 2127。
+
+德国联邦规则定位为 SRC-101 StAG § 10 Abs. 1 Satz 1 Nr. 1a。Satz 3 规定反犹、种族主义等动机的行为违反自由民主基本秩序。SRC-105 BGBl. 2024 I Nr. 104 Art. 1 Nr. 6 和 Art. 6 Abs. 1 给出联邦要件的施行日，SRC-106 Nr. 10.1.1a Rdn. 39–44 说明承认以色列安全与生存权属于历史责任声明的涵义，Rdn. 14、137 说明行为能力豁免。引擎按模拟日期判断，现有问卷用原字段显示该声明和说明。旧答案保持原含义，联邦要件尚未生效或所选路径不评估该项时，答案不进入评估或分享。
+
+两州一律要求书面声明的线索只得到部分证实。萨克森-安哈尔特议会记录和州驻联邦代表处说明确认了交付证书前的书面声明、建议用语以及拒签时不交付证书，州内政部长将其描述为对后来联邦明确的声明内容的提前落实。勃兰登堡州政府证实入籍程序要求承认以色列生存权，书面形式、确切生效日和拒签处理仍待确认。北莱茵-威斯特法伦州诺伊斯市公开了注明联邦 Nr. 1a 的签字表格，证据覆盖该市。州和市县程序写入政策说明与 PD-525，联邦入籍判断按该项法定要件执行。 [SRC-655 州议会全会记录](https://www.landtag.sachsen-anhalt.de/fileadmin/files/plenum/wp8/058stzg.pdf) · [SRC-656 勃兰登堡州议会记录](https://www.parlamentsdokumentation.brandenburg.de/parladoku/w8/plpr/18.pdf) · [SRC-657 州驻联邦代表处说明](https://lv.sachsen-anhalt.de/fileadmin/Bibliothek/Politik_und_Verwaltung/Landesvertretung/LV/Bundesrat_Erlaeuterungen_Ergebnisse/2024/Erlaeuterungen_der_Vertretung_des_Landes_Sachsen-Anhalt_beim_Bund_zum_1041._BR.pdf) · [SRC-658 诺伊斯市表格](https://serviceportal-neuss.de/suche/-/egov-bis-detail/dokument/1562161/download?_9_WAR_vrportlet_priv_r_p_action=bisview-dienstleistung-show)
+
+美国线索证实。SRC-311 8 U.S.C. § 1182(e)、8 CFR § 212.7(c)(1)–(4)、(9) 和 SRC-650 22 CFR §§ 40.202、41.63，以及 9 FAM 302.13-2(A)、(B)、(D) 覆盖政府资助、技能清单、研究生医学教育或培训，受约束的 J-2 配偶和子女，以及政府机构请求、特殊困难、迫害、无异议声明和州卫生部门请求等豁免途径。INA 212(e) 本文列 H、L，国务院法规另列 K。SRC-314 8 CFR § 209.2(b) 和 7 USCIS-PM L.2 确认 INA 209 难民／庇护调整的例外。SRC-309 8 CFR §§ 103.2(b)(1)、245.1(c)(2) 要求核对 I-485 收件时及裁决时的资格。SRC-652 9 FAM 504.11-2(A) 区分 NVC 预处理和向领事官正式申请。SRC-651 89 FR 97693–97694 规定新版技能清单和移除国家的过渡处理。SRC-653 § 109(b)–(c) 追溯 INA 212(e) 的生效日。已收件案填写当时的状态，缺证据时相应阶段输出 `UNKNOWN`（PD-520）。美国游戏角色已持绿卡，结局链接回读测试验证这些路径不携带新增回答。 [SRC-650 国务院 FAM](https://fam.state.gov/FAM/09FAM/09FAM030213.html) · [SRC-651 Federal Register](https://www.govinfo.gov/content/pkg/FR-2024-12-09/pdf/2024-28718.pdf) · [SRC-652 国务院领事拒签说明](https://fam.state.gov/FAM/09FAM/09FAM050411.html) · [SRC-653 Statutes at Large](https://www.govinfo.gov/content/pkg/STATUTE-75/pdf/STATUTE-75-Pg527.pdf)
+
+## 2. 怎么验证的
+
+- 修改规则前运行两个引擎测试文件。德国声明生效日、德国州别说明、美国领事说明和历史 I-485 收件的四项新增断言按预期失败。
+- 核对 SRC-650 至 SRC-658 已登记的 13 份快照，SHA-256 均与登记一致，包括五份待转入私有库的文件。
+- 测试覆盖 `the historical-responsibility declaration distinguishes federal and local practice`、`the federal historical-responsibility declaration starts on the StARModG effective date`、`the policy page cites the Israel recognition sources for DE-C48`、`the existing German declaration question explains Israel and still reads old answers`、`a later waiver cannot establish INA 245 eligibility at an earlier I-485 receipt`、`the INA 212(e) check starts on its statutory effective date`、美国新旧问卷回读、政策页来源及两名角色的结局链接。
+- 设置 `VITEST_MAX_WORKERS=4` 后运行 `pnpm lint && pnpm typecheck && pnpm test && pnpm build`。修正德国参数类型后，lint、typecheck 和前四个测试包通过。error-report 3 项、policy-data 67 项、engine 6,558 项（跳过 1 项）、game 1,632 项。Web 的来源白名单断言仍只接受 SRC-650，导致链路退出 1。
+- 补齐白名单后运行 `pnpm --filter web lint && pnpm --filter web typecheck && pnpm --filter web test && node --test scripts/ && pnpm build`，退出码 0。Web 1,664 项、scripts 28 项通过，构建导出 84 个静态页面，确认美德问卷、结果、对比、政策和游戏路由的产物存在。日志见 `<scratchpad>/gate-155.log` 和 `<scratchpad>/gate-155-web-recheck.log`。
+- `git diff --check` 和仓库敏感信息检查通过，另用同一检查脚本扫描尚未添加到 Git 的任务报告。
+
+## 3. 没做或没验证的
+
+- Fable 负责 Git 提交和浏览器、Playwright e2e 验收。美国 H、L、K 签证范围已说明，现有模拟器没有这三类非移民签证申请入口。8 CFR § 245.1(c)(2) 提及的 IMMACT 1990 § 133 特别立法申请也在现有入口之外。
+- 新下载快照已校验，私有快照库链接在本沙箱中只读。五个文件保存在 `<scratchpad>/task-155-sources.cWFDU1/`，待 Fable 转入 `policy-sources/` 后更新 SRC 状态并推送私有库。
+  - `1961-09-21-us-pl87-256-exchange-visitor.pdf`
+  - `2024-12-09-us-exchange-visitor-skills-list.pdf`
+  - `2026-12-01-us-9fam504.11.html`
+  - `2024-02-02-de-st-1041-bundesrat.pdf`
+  - `2026-12-01-de-neuss-israel-declaration.pdf`
+- 前任新增的八份快照已在 `policy-sources/`，本次回读并核对了散列。按 SRC-650 的记录，国务院的豁免指南页面对命令行返回 HTTP 403，已有 FAM 与法规覆盖相关原文。USCIS Policy Manual 的实时请求也返回 403，已核对 SRC-314 的本地官方快照。 [国务院豁免说明](https://travel.state.gov/content/travel/en/us-visas/study/exchange/waiver-of-the-exchange-visitor.html) · [7 USCIS-PM L.2](https://www.uscis.gov/policy-manual/volume-7-part-l-chapter-2)
+- 萨克森-安哈尔特州政府站、州法规库和州议会库，以及勃兰登堡州内政部、BRAVORS 法规库和州议会库均未找到内部指示的官方发布地址。现有结论基于政府及议会在官方站点公布的记录。
+
+## 4. 发现与建议
+
+- 后续取得勃兰登堡官方指示时，按 PD-525 核对签字形式、确切生效日及拒签处理。诺伊斯表格的适用范围应按各地国籍机关公布的文件核实。

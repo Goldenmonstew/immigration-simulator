@@ -9056,7 +9056,10 @@ describe('task 155 INA 212(e) two-year home residence requirement', () => {
     expect(check.status).toBe('NOT_MET');
     expect(check.filingStatus).toBeUndefined();
     expect(check.sources.map((s) => s.locator)).toEqual(
-      expect.arrayContaining(['8 CFR 245.1(c)(2)', '8 U.S.C. § 1182(e)']),
+      expect.arrayContaining([
+        '8 CFR 245.1(c)(2); 8 CFR 103.2(b)(1)',
+        '8 U.S.C. § 1182(e)',
+      ]),
     );
     expect(check.explanation).toContain('2 years');
     expect(path(request).status).toBe('NOT_MET');
@@ -9071,10 +9074,43 @@ describe('task 155 INA 212(e) two-year home residence requirement', () => {
     expect(homeCheck(request)!.sources.map((s) => s.srcId)).toContain(
       'SRC-650',
     );
+    expect(homeCheck(request)!.explanation).toContain('H, L or K visas');
+    expect(homeCheck(request)!.explanation).toContain(
+      'formal visa application',
+    );
     expect(path(request)).toMatchObject({
       status: 'MET',
       approvalStatus: 'NOT_MET',
     });
+  });
+
+  test('a later waiver cannot establish INA 245 eligibility at an earlier I-485 receipt', () => {
+    const request = exchange(f, 'waived');
+    const filed: UsFullRequest = {
+      ...request,
+      admission: { ...request.admission, i485FiledOn: '2026-07-01' },
+    };
+    expect(homeCheck(filed)).toMatchObject({
+      status: 'MET',
+      filingStatus: 'UNKNOWN',
+      pendingDetails: ['PD-520'],
+    });
+    expect(
+      homeCheck({
+        ...filed,
+        admission: { ...filed.admission, homeResidenceAtFiling: 'unmet' },
+      }),
+    ).toMatchObject({ status: 'MET', filingStatus: 'NOT_MET' });
+  });
+
+  test('the INA 212(e) check starts on its statutory effective date', () => {
+    const request = exchange(f, 'unmet');
+    expect(
+      homeCheck({ ...request, simulationDate: '1961-09-20' }),
+    ).toBeUndefined();
+    expect(
+      homeCheck({ ...request, simulationDate: '1961-09-21' })?.status,
+    ).toBe('NOT_MET');
   });
 
   test.each(['not-subject', 'fulfilled', 'waived'] as const)(

@@ -153,6 +153,56 @@ describe('StAG common entitlement conditions', () => {
     expect(citizenshipAdvisoryIds.has('DE-C54')).toBe(true);
   });
 
+  test('the historical-responsibility declaration distinguishes federal and local practice (task 155)', () => {
+    const check = find('C48', {});
+    expect(check.status).toBe('MET');
+    expect(check.explanation).toContain('以色列');
+    expect(check.explanation).toContain('萨克森-安哈尔特');
+    expect(check.explanation).toContain('勃兰登堡');
+    expect(check.sources.map((s) => s.srcId)).toEqual(
+      expect.arrayContaining([
+        'SRC-101',
+        'SRC-105',
+        'SRC-106',
+        'SRC-655',
+        'SRC-656',
+        'SRC-657',
+      ]),
+    );
+    expect(check.sources.find((s) => s.srcId === 'SRC-106')?.locator).toContain(
+      'Nr. 10.1.1a Rdn. 39–44',
+    );
+    expect(check.explanation).toContain('书面形式待确认（PD-525）');
+    expect(
+      find('C48', { historicalResponsibilityDeclaration: undefined }).status,
+    ).toBe('UNKNOWN');
+    expect(
+      find('C48', { historicalResponsibilityDeclaration: false }).status,
+    ).toBe('NOT_MET');
+  });
+
+  test('the federal historical-responsibility declaration starts on the StARModG effective date (task 155)', () => {
+    const answers = { historicalResponsibilityDeclaration: false };
+    const before = find('C48', answers, 'R07', {
+      simulationDate: '2024-06-26',
+    });
+    expect(before.status).toBe('MET');
+    expect(before.explanation).not.toContain('勃兰登堡');
+    expect(
+      find(
+        'C48',
+        { ...answers, constitutionalAndLoyaltyDeclaration: false },
+        'R07',
+        { simulationDate: '2024-06-26' },
+      ).status,
+    ).toBe('NOT_MET');
+    const effective = find('C48', answers, 'R07', {
+      simulationDate: '2024-06-27',
+    });
+    expect(effective.status).toBe('NOT_MET');
+    expect(effective.sources.map(({ srcId }) => srcId)).toContain('SRC-105');
+  });
+
   test('full time now and 20 of the last 24 months; partner must also live with a minor child', () => {
     const worker: DeCitizenshipAnswers = {
       withoutSgbIIorXII: false,

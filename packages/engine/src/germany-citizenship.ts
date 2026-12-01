@@ -816,25 +816,60 @@ export function citizenshipChecks(
       'Confirm the centre of life in Germany and a permanent right, Swiss-agreement permit, Blue Card or other qualifying status at decision. An unidentified card or provisional document needs review.',
     ],
   );
+  const federalDeclaration = p.citizenshipHistoricalResponsibilityFrom;
+  const saxonyAnhaltDeclaration = p.citizenshipSaxonyAnhaltDeclarationFrom;
+  const brandenburgDeclaration = p.citizenshipBrandenburgDeclarationConfirmedOn;
+  const federalDeclarationApplies = sim >= federalDeclaration.value;
+  const saxonyAnhaltPractice = sim >= saxonyAnhaltDeclaration.value;
+  const brandenburgPracticeConfirmed = sim >= brandenburgDeclaration.value;
   add(
     'C48',
-    '宪制、忠诚及历史责任声明',
-    'Constitutional, loyalty and historical-responsibility declarations',
+    federalDeclarationApplies ? '宪制、忠诚及历史责任声明' : '宪制及忠诚声明',
+    federalDeclarationApplies
+      ? 'Constitutional, loyalty and historical-responsibility declarations'
+      : 'Constitutional and loyalty declarations',
     any(
       exemptFromDeclaration,
       all(
         a.constitutionalAndLoyaltyDeclaration,
-        a.historicalResponsibilityDeclaration,
+        federalDeclarationApplies
+          ? a.historicalResponsibilityDeclaration
+          : true,
       ),
     ),
     [
-      src(101, '§ 10 Abs. 1 Satz 1 Nr. 1, 1a, Sätze 2–3; § 11'),
-      src(106, 'Nr. 10.1.1 Rdn. 14; Rdn. 137'),
+      src(
+        101,
+        federalDeclarationApplies
+          ? '§ 10 Abs. 1 Satz 1 Nr. 1, 1a, Sätze 2–3; § 11'
+          : '§ 10 Abs. 1 Satz 1 Nr. 1',
+      ),
+      ...(federalDeclarationApplies ? federalDeclaration.sources : []),
+      ...(saxonyAnhaltPractice ? saxonyAnhaltDeclaration.sources : []),
+      ...(brandenburgPracticeConfirmed ? brandenburgDeclaration.sources : []),
     ],
     'PD-358',
     [
-      '核对本人对自由民主宪制、历史责任和保护犹太生活等事项的真实声明及行为能力。',
-      'Check personal, truthful declarations on the democratic constitutional order, historical responsibility and protection of Jewish life, subject to capacity.',
+      '核对本人是否具备作出宪制承诺及忠诚声明的行为能力，以及声明是否真实。' +
+        (federalDeclarationApplies
+          ? ' 联邦适用说明把保护犹太生活、承认德国与以色列的特殊关系及以色列的安全与生存权列入历史责任声明的涵义。'
+          : '') +
+        (saxonyAnhaltPractice
+          ? ' 萨克森-安哈尔特在交付入籍证书前要求书面承认以色列生存权。州驻联邦代表处说明，拒签时不交付证书。'
+          : '') +
+        (brandenburgPracticeConfirmed
+          ? ' 勃兰登堡已确认办理入籍时要求承认以色列生存权，书面形式待确认（PD-525）。'
+          : ''),
+      'Check the applicant’s capacity to make the constitutional and loyalty declarations and whether those declarations are genuine.' +
+        (federalDeclarationApplies
+          ? ' Federal guidance explains that the historical-responsibility declaration covers protecting Jewish life, recognising Germany’s special relationship with Israel, and recognising Israel’s security and right to exist.'
+          : '') +
+        (saxonyAnhaltPractice
+          ? ' Saxony-Anhalt requires written recognition of Israel’s right to exist before handing over the naturalisation certificate. The state’s federal delegation says the certificate is withheld if the applicant refuses to sign.'
+          : '') +
+        (brandenburgPracticeConfirmed
+          ? ' Brandenburg has confirmed that it requires recognition of Israel’s right to exist in the naturalisation process. Whether a written declaration is mandatory remains unconfirmed (PD-525).'
+          : ''),
     ],
   );
   add(
