@@ -99,18 +99,32 @@ export function japanRevocationEvidenceDay({
     : simulationDate;
 }
 
+function noItem9Ground(e: JpPrCommonEvidence): boolean | undefined {
+  const { criminalHistory, listedOffenceSentence } = e;
+  if (criminalHistory === undefined || criminalHistory === 'other')
+    return undefined;
+  if (criminalHistory !== 'custody') return true;
+  if (
+    listedOffenceSentence === undefined ||
+    listedOffenceSentence === 'while-permanent-before-reform'
+  )
+    return undefined;
+  if (listedOffenceSentence === 'while-permanent-from-reform')
+    return e.status?.kind === 'permanent' ? false : undefined;
+  return true;
+}
+
 function isNoGroundAnswer(e: JpPrCommonEvidence, key: ReformAnswerKey) {
   switch (key) {
     case 'criminalHistory':
-      return e.criminalHistory === 'none';
+    case 'listedOffenceSentence':
+      return noItem9Ground(e) === true;
     case 'revocationDuties':
       return e.revocationDuties === 'no-applicable-breach';
     case 'otherPublicChargeIssues':
       return e.otherPublicChargeIssues === 'none';
     case 'unpaidReason':
       return e.unpaidReason !== 'no-intent-to-pay';
-    case 'listedOffenceSentence':
-      return e.listedOffenceSentence === 'not-listed';
   }
 }
 
@@ -128,8 +142,6 @@ function legacyHistoricalEvidenceDay(
         ? from
         : undefined;
     case 'listedOffenceSentence':
-      if (holder && e.listedOffenceSentence === 'before-permanent')
-        return observedOn;
       return observedOn >= from &&
         e.listedOffenceSentence === 'while-permanent-before-reform'
         ? from
@@ -153,12 +165,13 @@ export function japanRevocationAnswersAsOf(
   if (!assessedOn || !observedOn) return e;
   const legacyEvidenceOn = e.revocationLegacySimulationDate ?? simulationDate;
   const answers = { ...e };
+  // For custody, the follow-up supplies the facts and date for item 9.
+  const unusedConvictionKey =
+    e.criminalHistory === 'custody'
+      ? 'criminalHistory'
+      : 'listedOffenceSentence';
   for (const key of japanRevocationEvidenceKeys) {
-    if (
-      e[key] === undefined ||
-      (key === 'criminalHistory' && e.criminalHistory !== 'none')
-    )
-      continue;
+    if (e[key] === undefined || key === unusedConvictionKey) continue;
     const noGround = isNoGroundAnswer(e, key);
     let date = e.revocationEvidenceOn?.[key];
     if (date === undefined) {
@@ -217,17 +230,7 @@ function grounds(e: JpPrCommonEvidence, L: JpText, kind: Kind) {
 
   const history = e.criminalHistory;
   const sentence = e.listedOffenceSentence;
-  const sentenceFromReform = sentence === 'while-permanent-from-reform';
-  const conviction =
-    history === undefined || history === 'other'
-      ? undefined
-      : history !== 'custody'
-        ? true
-        : sentence === undefined ||
-            sentence === 'while-permanent-before-reform' ||
-            (sentenceFromReform && !holder)
-          ? undefined
-          : !sentenceFromReform;
+  const conviction = noItem9Ground(e);
 
   const prospective = L(
     '这项事由核对持永住期间的事实。申请阶段的记录不能确定获批后的情况（PD-505）。',
@@ -402,7 +405,7 @@ function revocationChecks(
       ),
       kind: kind === 'afterApproval' ? kind : 'information',
     }));
-  if (!found && !pending.length)
+  if (checks.every((c) => c.status === 'MET'))
     return [
       ...checks,
       {

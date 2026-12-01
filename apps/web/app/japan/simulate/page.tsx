@@ -337,11 +337,7 @@ function JapanStep({ draft: stored, errors, update: save }: StepProps) {
                 if (reformKey) {
                   const dates = { ...next.revocationEvidenceOn };
                   const evidenceOn = japanRevocationEvidenceDay(draft);
-                  if (
-                    evidenceOn &&
-                    value !== undefined &&
-                    (reformKey !== 'criminalHistory' || value === 'none')
-                  )
+                  if (evidenceOn && value !== undefined)
                     dates[reformKey] = evidenceOn;
                   else delete dates[reformKey];
                   if (Object.keys(dates).length)

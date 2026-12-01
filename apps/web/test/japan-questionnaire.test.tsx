@@ -1,7 +1,10 @@
 import { Children, isValidElement, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, test, vi } from 'vitest';
-import { prEvidence } from '../../../packages/engine/test/japan-pr-fixture';
+import {
+  evidenceDateOrders,
+  prEvidence,
+} from '../../../packages/engine/test/japan-pr-fixture';
 import JapanSimulatePage from '../app/japan/simulate/page';
 import { ShareLink } from '../components/share-link';
 import { WhatIfView } from '../components/whatif-lab';
@@ -9,8 +12,11 @@ import { readPageResult } from '../lib/page-result';
 import { t } from '../i18n';
 import { LocaleContext } from '../i18n/locale';
 import { japanSteps, type JapanDraft } from '../lib/japan-draft';
-import { japanOptionLabel } from '../lib/japan-fields';
-import { evaluateJapanFull } from '@uk-immigration/engine';
+import { japanOptionLabel, prStatusSections } from '../lib/japan-fields';
+import {
+  evaluateJapanFull,
+  japanRevocationEvidenceKeys,
+} from '@uk-immigration/engine';
 import { japanFull2026_11 } from '@uk-immigration/policy-data';
 import { japanModule as jp } from '../lib/japan-module';
 import { decodeDraft, encodeDraft, linkedResultDraft } from '../lib/share';
@@ -2853,14 +2859,121 @@ const noItem8 = [met, met, unknown] as const;
 const reported = [unmet, unknown, unmet] as const;
 const noConviction = [unknown, unknown, met] as const;
 const outside = 'outside' as const;
+type PrEvidence = JapanDraft['permanentResidence']['evidence'];
+type ReformAnswers = Pick<
+  PrEvidence,
+  (typeof japanRevocationEvidenceKeys)[number]
+>;
 type ExpectedReform = readonly string[] | typeof outside;
 type ReformStep =
-  | readonly [
-      'answer',
-      Partial<JapanDraft['permanentResidence']['evidence']>,
-      ExpectedReform,
-    ]
+  | readonly ['answer', ReformAnswers, ExpectedReform]
   | readonly ['simulation' | 'assessment' | 'compare', string, ExpectedReform];
+type ReformSequence = {
+  name: string;
+  simulation: string;
+  assessment?: string;
+  taxArrears?: boolean;
+  steps: ReformStep[];
+};
+
+function conductOptions<K extends 'criminalHistory' | 'listedOffenceSentence'>(
+  key: K,
+) {
+  const field = prStatusSections.prConduct.find((field) => field.name === key);
+  if (field?.type !== 'choice')
+    throw new Error(`Expected a choice field: ${key}`);
+  return field.options as readonly NonNullable<PrEvidence[K]>[];
+}
+
+const criminalHistories = conductOptions('criminalHistory');
+const listedOffenceSentences = conductOptions('listedOffenceSentence');
+
+function item9AtEvidenceDay(
+  history: PrEvidence['criminalHistory'],
+  sentence: PrEvidence['listedOffenceSentence'],
+) {
+  if (!history || history === 'other') return unknown;
+  if (history !== 'custody') return met;
+  if (sentence === 'not-listed' || sentence === 'before-permanent') return met;
+  return sentence === 'while-permanent-from-reform' ? unmet : unknown;
+}
+
+const recordsWithoutItem9Ground = criminalHistories.flatMap((criminalHistory) =>
+  (criminalHistory === 'custody' ? listedOffenceSentences : [undefined])
+    .filter((sentence) => item9AtEvidenceDay(criminalHistory, sentence) === met)
+    .map((listedOffenceSentence) =>
+      criminalHistory === 'custody'
+        ? { criminalHistory, listedOffenceSentence }
+        : { criminalHistory },
+    ),
+);
+
+test.each(
+  evidenceDateOrders.flatMap(
+    ([order, simulationDate, applicationDate, evidenceOn, absent, present]) =>
+      [undefined, ...criminalHistories].flatMap((criminalHistory) =>
+        [undefined, ...listedOffenceSentences].map((listedOffenceSentence) => ({
+          order,
+          simulationDate,
+          applicationDate,
+          evidenceOn,
+          absent,
+          present,
+          criminalHistory,
+          listedOffenceSentence,
+        })),
+      ),
+  ),
+)(
+  'item 9: $criminalHistory / $listedOffenceSentence with $order (SRC-631 Q11)',
+  (row) => {
+    const {
+      simulationDate,
+      applicationDate,
+      evidenceOn,
+      criminalHistory,
+      listedOffenceSentence,
+    } = row;
+    const draft = reformQuestionnaire(simulationDate, applicationDate);
+    const evidence: PrEvidence = {
+      ...draft.permanentResidence.evidence,
+      ...noItem8Ground,
+      tax: 'on-time',
+      criminalHistory,
+      listedOffenceSentence,
+      revocationEvidenceOn: {
+        revocationDuties: applicationDate,
+        otherPublicChargeIssues: applicationDate,
+        ...(criminalHistory && { criminalHistory: evidenceOn }),
+        ...(listedOffenceSentence && { listedOffenceSentence: evidenceOn }),
+      },
+    };
+    const current = item9AtEvidenceDay(criminalHistory, listedOffenceSentence);
+    const expected =
+      (current === met && row.absent) || (current === unmet && row.present)
+        ? current
+        : unknown;
+    const request = {
+      ...draft,
+      permanentResidence: { ...draft.permanentResidence, evidence },
+      locale: 'en',
+    } as const;
+    const result = evaluateJapanFull(request);
+    const item8 = applicationDate <= simulationDate ? met : unknown;
+    assertReformChecks(result, [item8, item8, expected]);
+    const undated = {
+      ...request,
+      permanentResidence: {
+        ...request.permanentResidence,
+        evidence: { ...evidence, revocationEvidenceOn: undefined },
+      },
+    };
+    expect(result.columns[0]).toEqual(
+      evaluateJapanFull(undated, undefined, { currentLawOnly: true })
+        .columns[0],
+    );
+  },
+);
 
 function assertReformChecks(
   result: ReturnType<typeof jp.run>,
@@ -2884,15 +2997,17 @@ function assertReformChecks(
   expect(path.status).toBe(found ? unmet : allMet ? met : unknown);
   expect(outcome.status).toBe(allMet ? met : unknown);
   if (allMet) expect(outcome.applicable).toBe(false);
-  else
+  else {
+    expect(outcome.applicable).not.toBe(false);
     expect(outcome.explanation).toContain(
       found
         ? 'A ground has been identified'
         : 'At least one ground is undetermined',
     );
+  }
 }
 
-test.each([
+test.each<ReformSequence>([
   {
     name: 'review152-3: rewind the simulation before commencement, then compare after it',
     simulation: laterReformDay,
@@ -2988,6 +3103,24 @@ test.each([
       ['compare', earlierReformDay, noConviction],
     ],
   },
+  ...recordsWithoutItem9Ground.map<ReformSequence>((record) => ({
+    name: `review152-7: ${record.listedOffenceSentence ?? record.criminalHistory} stays saved when its coverage expires`,
+    simulation: earlierReformDay,
+    assessment: earlierReformDay,
+    steps: [
+      ['answer', { ...record, ...noItem8Ground }, absent],
+      ['compare', laterReformDay, pending],
+      ['answer', noItem8Ground, pending],
+      ['simulation', laterReformDay, pending],
+      ['answer', noItem8Ground, noItem8],
+      ['compare', earlierReformDay, absent],
+      ['compare', laterReformDay, noItem8],
+      ...(record.criminalHistory === 'custody'
+        ? [['answer', { criminalHistory: 'custody' }, noItem8] as const]
+        : []),
+      ['answer', record, absent],
+    ],
+  })),
   {
     name: 'recognise reported facts through the simulation day at a future assessment',
     simulation: earlierReformDay,
@@ -2998,13 +3131,7 @@ test.each([
       ['assessment', laterReformDay, reported],
     ],
   },
-] satisfies {
-  name: string;
-  simulation: string;
-  assessment?: string;
-  taxArrears?: boolean;
-  steps: ReformStep[];
-}[])('$name', ({ simulation, assessment, taxArrears, steps }) => {
+])('$name', ({ simulation, assessment, taxArrears, steps }) => {
   let draft: JapanDraft = reformQuestionnaire(simulation, assessment);
   if (!taxArrears) draft.permanentResidence.evidence.tax = 'on-time';
   const answers: Record<string, unknown> = {};
@@ -3063,7 +3190,23 @@ test.each([
         )?.[1];
         expect(select).toContain(`<option value="${choice}" selected="">`);
       }
-      assertReformChecks(jp.run(restored!, 'en'), expected);
+      const result = jp.run(restored!, 'en');
+      assertReformChecks(result, expected);
+      expect(result.columns[0]).toEqual(
+        jp.run(
+          {
+            ...restored!,
+            permanentResidence: {
+              ...restored!.permanentResidence,
+              evidence: {
+                ...restored!.permanentResidence.evidence,
+                revocationEvidenceOn: undefined,
+              },
+            },
+          },
+          'en',
+        ).columns[0],
+      );
     }
     assertReformChecks(shared.result!, expected);
     assertReformChecks(
@@ -3073,51 +3216,54 @@ test.each([
   }
 });
 
-test('changing the simulation day preserves the original day of undated answers through storage and sharing', () => {
-  const original: JapanDraft = reformQuestionnaire(
-    laterReformDay,
-    laterReformDay,
-  );
-  Object.assign(
-    original.permanentResidence.evidence,
-    noItem8Ground,
-    noCriminalRecord,
-    {
-      tax: 'on-time',
-    },
-  );
-  assertReformChecks(jp.run(original, 'en'), absent);
-  const rewound = editField(
-    { ...original, step: 0 },
-    'jp-simulationDate',
-    earlierReformDay,
-  );
-  const advanced = editField(rewound, 'jp-simulationDate', '2027-04-11');
-  const completed = { ...advanced, step: 4, completed: true };
-  for (const restored of [
-    readStoredDraft(jp, jp.storedAnswers!.encode(completed))!,
-    decodeDraft(jp, encodeDraft(jp, completed))!,
-  ]) {
-    expect(restored.permanentResidence.evidence).toMatchObject({
-      ...noItem8Ground,
-      ...noCriminalRecord,
-      revocationLegacySimulationDate: laterReformDay,
-    });
-    expect(
-      restored.permanentResidence.evidence.revocationEvidenceOn,
-    ).toBeUndefined();
-    assertReformChecks(jp.run(restored, 'en'), absent);
-    const earlier = jp.whatif.apply(restored, {
-      ...jp.whatif.initial(restored),
-      applicationDate: earlierReformDay,
-    });
-    assertReformChecks(jp.run(earlier, 'en'), pending);
-    expect(form({ ...earlier, step: 3 })).toContain(
-      t('jp.form.revocationEvidenceUncovered', 'en'),
+test.each(recordsWithoutItem9Ground)(
+  'the original day of undated answers survives storage and sharing: $criminalHistory / $listedOffenceSentence',
+  (record) => {
+    const original: JapanDraft = reformQuestionnaire(
+      laterReformDay,
+      laterReformDay,
     );
-  }
-  assertReformChecks(jp.run(rewound, 'en'), pending);
-});
+    const item8EvidenceOn = {
+      revocationDuties: laterReformDay,
+      otherPublicChargeIssues: laterReformDay,
+    };
+    Object.assign(original.permanentResidence.evidence, noItem8Ground, record, {
+      tax: 'on-time',
+      revocationEvidenceOn: item8EvidenceOn,
+    });
+    assertReformChecks(jp.run(original, 'en'), absent);
+    const rewound = editField(
+      { ...original, step: 0 },
+      'jp-simulationDate',
+      earlierReformDay,
+    );
+    const advanced = editField(rewound, 'jp-simulationDate', '2027-04-11');
+    const completed = { ...advanced, step: 4, completed: true };
+    for (const restored of [
+      readStoredDraft(jp, jp.storedAnswers!.encode(completed))!,
+      decodeDraft(jp, encodeDraft(jp, completed))!,
+    ]) {
+      expect(restored.permanentResidence.evidence).toMatchObject({
+        ...noItem8Ground,
+        ...record,
+        revocationLegacySimulationDate: laterReformDay,
+      });
+      expect(restored.permanentResidence.evidence.revocationEvidenceOn).toEqual(
+        item8EvidenceOn,
+      );
+      assertReformChecks(jp.run(restored, 'en'), absent);
+      const earlier = jp.whatif.apply(restored, {
+        ...jp.whatif.initial(restored),
+        applicationDate: earlierReformDay,
+      });
+      assertReformChecks(jp.run(earlier, 'en'), noItem8);
+      expect(form({ ...earlier, step: 3 })).toContain(
+        t('jp.form.revocationEvidenceUncovered', 'en'),
+      );
+    }
+    assertReformChecks(jp.run(rewound, 'en'), pending);
+  },
+);
 
 test('filing evidence binds to the first available date and undated talent answers survive a filing date edit', () => {
   let draft: JapanDraft = {

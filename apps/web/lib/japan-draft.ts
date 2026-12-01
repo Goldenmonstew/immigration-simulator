@@ -141,9 +141,7 @@ export function ordinaryAnswersForDate(
 function hasUndatedRevocationAnswers(e: JpPrCommonEvidence) {
   return japanRevocationEvidenceKeys.some(
     (key) =>
-      e[key] !== undefined &&
-      (key !== 'criminalHistory' || e.criminalHistory === 'none') &&
-      e.revocationEvidenceOn?.[key] === undefined,
+      e[key] !== undefined && e.revocationEvidenceOn?.[key] === undefined,
   );
 }
 
@@ -399,7 +397,10 @@ function activeJapanPrEvidence({
     delete evidence[key];
     delete dates[key];
   }
-  if (evidence.criminalHistory !== 'none' || japanRevocationExclusion(evidence))
+  if (
+    evidence.criminalHistory === undefined ||
+    japanRevocationExclusion(evidence)
+  )
     delete dates.criminalHistory;
   if (Object.keys(dates).length) evidence.revocationEvidenceOn = dates;
   if (
