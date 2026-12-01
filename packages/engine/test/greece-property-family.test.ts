@@ -1142,43 +1142,23 @@ describe('Β.5 transition property count (task 159)', () => {
   type Z = keyof typeof zones;
   type C = keyof typeof counts;
   type P = keyof typeof paths;
-  // [zone, count, path, GV-10, GV-04, GV-10 lists PD-445]
   // Annex row 8 limits the former high-value zones to one property; row 9 admits several elsewhere.
   const M = 'MET';
   const N = 'NOT_MET';
   const U = 'UNKNOWN';
-  const byCount: Record<Z, Record<C, [string, string, boolean]>> = {
-    high: {
-      missing: [U, M, false],
-      zero: [N, M, false],
-      one: [M, M, false],
-      two: [N, M, false],
-    },
-    other: {
-      missing: [U, M, false],
-      zero: [N, M, false],
-      one: [M, M, false],
-      two: [M, M, false],
-    },
-    unanswered: {
-      missing: [U, U, false],
-      zero: [N, U, false],
-      one: [U, U, false],
-      two: [U, U, false],
-    },
+  const byCount: Record<Z, Record<C, string>> = {
+    high: { missing: U, zero: N, one: M, two: N },
+    other: { missing: U, zero: N, one: M, two: M },
+    unanswered: { missing: U, zero: N, one: U, two: U },
   };
-  const table: [Z, C, P, string, string, boolean][] = [];
+  const table: [Z, C, P, string][] = [];
   for (const z of Object.keys(zones) as Z[])
     for (const c of Object.keys(counts) as C[])
       for (const path of Object.keys(paths) as P[])
-        table.push(
-          path === 'late'
-            ? [z, c, path, N, N, false]
-            : [z, c, path, ...byCount[z][c]],
-        );
+        table.push([z, c, path, path === 'late' ? N : byCount[z][c]]);
   test.each(table)(
-    'zone %s, count %s, path %s: GV-10 %s, GV-04 %s, PD-445 %s',
-    (z, c, path, gv10, gv04, pd) => {
+    'zone %s, count %s, path %s: GV-10 and GV-04 are %s',
+    (z, c, path, status) => {
       const a = {
         ...base,
         ...zones[z],
@@ -1186,9 +1166,9 @@ describe('Β.5 transition property count (task 159)', () => {
         propertyCount: counts[c],
       };
       const ten = gv('GV-10', a);
-      expect(ten.status).toBe(gv10);
-      expect((ten.pendingDetails ?? []).includes('PD-445')).toBe(pd);
-      expect(gv('GV-04', a).status).toBe(gv04);
+      expect(ten.status).toBe(status);
+      expect(ten.pendingDetails ?? []).not.toContain('PD-445');
+      expect(gv('GV-04', a).status).toBe(status);
     },
   );
   test.each([
@@ -1196,39 +1176,40 @@ describe('Β.5 transition property count (task 159)', () => {
     [undefined, 'UNKNOWN'],
     [true, 'MET'],
   ] as const)(
-    'GV-10 checks transition lock-in evidence %s',
+    'GV-10 and GV-04 check transition lock-in evidence %s',
     (preliminaryContractByCutoff, expected) => {
-      expect(
-        gv('GV-10', {
-          ...base,
-          ...zones.other,
-          ...paths.same,
-          propertyCount: 2,
-          preliminaryContractByCutoff,
-        }).status,
-      ).toBe(expected);
-    },
-  );
-
-  test('GV-10 accepts the documented full price and final contract by the lock-in cutoff', () => {
-    expect(
-      gv('GV-10', {
+      const answers = {
         ...base,
         ...zones.other,
         ...paths.same,
         propertyCount: 2,
-        closingDate: '2024-08-31',
-        depositDate: undefined,
-        depositPercent: undefined,
-        preliminaryContractByCutoff: false,
-      }).status,
-    ).toBe('MET');
+        preliminaryContractByCutoff,
+      };
+      for (const id of ['GV-10', 'GV-04'])
+        expect(gv(id, answers).status).toBe(expected);
+    },
+  );
+
+  test('GV-10 and GV-04 accept the final contract and full price by the lock-in cutoff', () => {
+    const answers = {
+      ...base,
+      ...zones.other,
+      ...paths.same,
+      propertyCount: 2,
+      closingDate: '2024-08-31',
+      depositDate: undefined,
+      depositPercent: undefined,
+      preliminaryContractByCutoff: false,
+    };
+    for (const id of ['GV-10', 'GV-04'])
+      expect(gv(id, answers).status).toBe('MET');
   });
 
   test.each([
     ['2025-01-10', 'NOT_MET'],
     ['2025-02-28', 'MET'],
     ['2025-03-01', 'MET'],
+    ['2026-11-24', 'NOT_MET'],
   ] as const)(
     'GV-10 requires completion by first filing %s, GV-04 follows acquisition',
     (overseasFilingDate, expected) => {
@@ -1242,11 +1223,17 @@ describe('Β.5 transition property count (task 159)', () => {
       expect(gv('GV-10', answers).status).toBe(expected);
       const use = gv('GV-04', answers);
       expect(use.status).toBe('MET');
-      expect(use.sources).toContainEqual(
-        expect.objectContaining({
-          srcId: 'SRC-550',
-          locator: 'Circular 1/2026, Clarification 7(β), p. 12',
-        }),
+      expect(use.sources).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            srcId: 'SRC-550',
+            locator: 'Circular 1/2026, Clarification 7(β), p. 12',
+          }),
+          expect.objectContaining({
+            srcId: 'SRC-550',
+            locator: 'Circular 1/2026, Annex rows 8–9, p. 25',
+          }),
+        ]),
       );
     },
   );
@@ -1257,17 +1244,17 @@ describe('Β.5 transition property count (task 159)', () => {
     [1, 2, 'NOT_MET'],
     [1, 1, 'MET'],
   ] as const)(
-    'GV-10 checks high-zone replacement counts independently (%s, %s)',
+    'GV-10 and GV-04 check high-zone replacement counts independently (%s, %s)',
     (originalPropertyCount, propertyCount, expected) => {
-      expect(
-        gv('GV-10', {
-          ...base,
-          ...zones.high,
-          ...paths.replacement,
-          originalPropertyCount,
-          propertyCount,
-        }).status,
-      ).toBe(expected);
+      const answers = {
+        ...base,
+        ...zones.high,
+        ...paths.replacement,
+        originalPropertyCount,
+        propertyCount,
+      };
+      for (const id of ['GV-10', 'GV-04'])
+        expect(gv(id, answers).status).toBe(expected);
     },
   );
 
@@ -1308,12 +1295,12 @@ describe('Β.5 transition property count (task 159)', () => {
 describe('Β.5 Circular 1/2026 follow-ups (task 159)', () => {
   test.each([
     ['2024-10-24', 'NOT_MET', false],
-    ['2024-10-25', 'NOT_MET', true],
-    ['2025-11-10', 'NOT_MET', true],
+    ['2024-10-25', 'UNKNOWN', true],
+    ['2025-11-10', 'UNKNOWN', true],
     ['2025-11-11', 'MET', false],
   ] as const)(
-    'GV-03 registration receipt on %s is %s (historical PD-536 note %s)',
-    (simulationDate, status, historicalNote) => {
+    'GV-03 registration receipt on %s is %s (PD-536 %s)',
+    (simulationDate, status, pending) => {
       for (const registeredTransferEvidence of [
         'application-receipt',
         'lawyer-application-certificate',
@@ -1324,8 +1311,26 @@ describe('Β.5 Circular 1/2026 follow-ups (task 159)', () => {
           { simulationDate },
         );
         expect(check.status).toBe(status);
-        expect(check.explanation.includes('PD-536')).toBe(historicalNote);
+        expect(check.explanation.includes('PD-536')).toBe(pending);
+        expect(check.pendingDetails).toEqual(pending ? ['PD-536'] : undefined);
       }
+    },
+  );
+
+  test.each([
+    [true, 'MET'],
+    [false, 'NOT_MET'],
+    [undefined, 'UNKNOWN'],
+  ] as const)(
+    'GV-03 keeps historical registration evidence %s outside the receipt-only exception',
+    (registeredTransferEvidence, status) => {
+      const check = gv(
+        'GV-03',
+        { registeredTransferEvidence },
+        { simulationDate: '2025-11-10' },
+      );
+      expect(check.status).toBe(status);
+      expect(check.pendingDetails).toBeUndefined();
     },
   );
 
@@ -3662,11 +3667,12 @@ describe('property and family reviews through evaluateGreeceFull', () => {
       ...investor,
       registeredTransferEvidence: 'application-receipt',
     } as const;
-    verify(
-      full('GR-GOLDEN-VISA', { simulationDate: '2025-11-10', goldenVisa }),
-      'GV-03',
-      'NOT_MET',
-    );
+    const historical = full('GR-GOLDEN-VISA', {
+      simulationDate: '2025-11-10',
+      goldenVisa,
+    });
+    verify(historical, 'GV-03', 'UNKNOWN');
+    expect(historical.pendingDetails).toContain('PD-536');
     for (const e9DeclarationCopy of [true, false]) {
       verify(
         full('GR-GOLDEN-VISA', {

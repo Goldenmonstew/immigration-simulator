@@ -156,3 +156,45 @@ SRC-550 p25 附件第 8–9 行分别规定第 64(4) 条过渡的原高价区和
 ### 4. 发现与建议
 
 - 境外延期与通函通知、复议和重新递件的衔接继续列 PD-535。仅凭登记申请凭证能否在 SRC-375 生效前发证，继续列 PD-536。
+
+## 审核修正（review159-3）
+
+### 1. 做了什么
+
+建议按下表提交。共用文件按对应改动分块，旧情景的状态预期随规则修正，截止日与待定项预期随 2217。
+
+| 行 | 建议的 commit | 文件 |
+| --- | --- | --- |
+| 2214 | `Fix: 统一希腊过渡投资与短租豁免判断（review159-3）` | `packages/engine/src/greece-property-family.ts`、`packages/engine/test/greece-property-family.test.ts`、`apps/web/test/fixtures/greece-task159-main.json`、`PROGRESS.md` |
+| 2215 | `Fix: 标出希腊历史登记凭证待确认（review159-3）` | `packages/engine/src/greece-property-family.ts`、`packages/engine/test/greece-property-family.test.ts`、`apps/web/test/fixtures/greece-task159-main.json`、`docs/pending-details.md`、`PROGRESS.md` |
+| 2216 | `Fix: 统一希腊投资者答项范围与枚举回读（review159-3）` | `packages/engine/src/greece-property-family.ts`、`packages/engine/src/index.ts`、`apps/web/lib/greece-draft.ts`、`apps/web/lib/greece-fields.ts`、`apps/web/test/greece.test.tsx`、`PROGRESS.md` |
+| 2217 | `Test: 补验希腊旧情景截止日与待定项（review159-3）` | `apps/web/test/greece-task159-compat.test.ts`、`apps/web/test/fixtures/greece-task159-main.json`、`docs/tasks/reports/159-gr-followups.md`、`PROGRESS.md` |
+
+- GV-04 和 GV-10 共用第 64(4) 条的投资判断，核对锁定材料、原高价区单处限制和交割期限。只有 GV-10 核对首签递件时序。依据 SRC-087 第 64(4) 条（公报 p1200）和 SRC-550 说明 7(β)（p12）、附件第 8–9 行（p25）。
+- 自 2024-10-25 起至 2025-11-11 生效前，购房首签仅有登记申请回执或律师的登记申请证明时，登记材料为 `UNKNOWN`。GV-03 因此待确认时，检查和路径的结构化结果列出 PD-536。自生效日起接受两类申请凭证，包括尚未审结的较早递件。日期沿用政策参数。依据 SRC-550 说明 4（p6）、SRC-666 第 II 点（p2）和 SRC-375 第 3–4 条（pp7–8）。
+- 逐一核对了任务 159 新增的三个字段。三者均受申请人类别和是否选择投资者路径约束，再按各自条件筛选。
+
+  | 字段 | 额外显示与分享条件 |
+  | --- | --- |
+  | `investorNationality` | 首签，且递件日在暂停检查覆盖期内 |
+  | `protectionStatus` | 首签，且模拟日与递件日均在保护检查覆盖期内 |
+  | `originalPropertyCount` | 原高价区过渡换购 |
+
+- 草稿和分享回读共用枚举校验。未完成草稿可缺答，已填的空字符串或非法枚举会被拒收，包括隐藏字段与多选值。旧输入对照补验了境外补证截止日，以及登记、房产用途和保险检查的结构化待定项。
+
+### 2. 怎么验证的
+
+- `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 退出码 0。Vitest 通过 10,073 项，跳过 1 项。脚本测试通过 28 项。
+- `pnpm build` 退出码 0。希腊问卷、结果、对比和政策页均已静态生成。
+- `git diff --check` 和 `node scripts/check-sensitive.mjs --all` 通过。
+- 对照 SRC-087、SRC-375、SRC-550、SRC-666、SRC-669 的归档原文，并校验快照 SHA-256 与来源表一致。
+- 回归覆盖过渡投资的 36 格边界、锁定材料、原房与新房数量、递件时序、两类登记凭证的历史窗口、三个字段从问卷到实际分享片段的显隐，以及未完成草稿中的非法枚举。
+- 38 个旧情景继续逐项比对直接求值、本地草稿及两种旧链接，相关情景同时核对截止日及结构化待定项。境外补证期限依据 SRC-086 第 10(11) 条（公报 p4120），截止日从原递件日计算。
+
+### 3. 没做或没验证的
+
+- 浏览器视觉验收、e2e 和 Git 提交由统筹执行。本次改动保留在工作区。
+
+### 4. 发现与建议
+
+- SRC-669 第 I 节（p1）要求原房未按期完成交割才可按过渡规则换购。只保存换购标记的旧草稿缺少这项独立证据，其余条件齐备时仍可能按过渡换购判断。此类个案须用原交易记录核对。

@@ -1,4 +1,8 @@
-import type { GrFullPathwayId, GrFullRequest } from '@uk-immigration/engine';
+import {
+  greeceInvestorPathApplies,
+  type GrFullPathwayId,
+  type GrFullRequest,
+} from '@uk-immigration/engine';
 import type { TranslationKey } from '../i18n';
 import type { CountryDraft, DraftReadMode } from './country-module';
 import {
@@ -227,29 +231,53 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
-function isEmptyEnum(field: GreeceField, value: unknown) {
-  return (
-    (value === '' &&
-      (field.type === 'choice' ||
-        field.type === 'choice-set' ||
-        field.type === 'date-or' ||
-        (field.type === 'boolean' && field.extra !== undefined))) ||
-    (field.type === 'choice-set' && Array.isArray(value) && value.includes(''))
-  );
+function enumError(
+  field: GreeceField,
+  value: unknown,
+): TranslationKey | undefined {
+  if (value === undefined) return;
+  switch (field.type) {
+    case 'choice':
+      if (!field.options.some((option) => option === value))
+        return 'gr.error.required';
+      break;
+    case 'choice-set':
+      if (
+        !Array.isArray(value) ||
+        value.some((item) => !field.options.some((option) => option === item))
+      )
+        return 'gr.error.required';
+      break;
+    case 'boolean':
+      if (
+        field.extra &&
+        typeof value !== 'boolean' &&
+        !field.extra.some((option) => option === value)
+      )
+        return 'gr.error.required';
+      break;
+    case 'date-or':
+      if (
+        value !== field.alternative &&
+        (typeof value !== 'string' || !validDate(value))
+      )
+        return 'gr.error.date';
+      break;
+  }
 }
 
 // Check raw saved answers, including fields currently hidden by the questionnaire.
-function hasEmptyEnum(fields: GreeceField[], record: unknown): boolean {
+function hasInvalidEnum(fields: GreeceField[], record: unknown): boolean {
   if (!isRecord(record)) return false;
   return fields.some((field) => {
     const value = record[field.name];
-    if (field.type === 'group') return hasEmptyEnum(field.fields, value);
+    if (field.type === 'group') return hasInvalidEnum(field.fields, value);
     if (field.type === 'list')
       return (
         Array.isArray(value) &&
-        value.some((row) => hasEmptyEnum(field.fields, row))
+        value.some((row) => hasInvalidEnum(field.fields, row))
       );
-    return isEmptyEnum(field, value);
+    return enumError(field, value) !== undefined;
   });
 }
 
@@ -265,7 +293,12 @@ function checkFields(
     if (field.when && !field.when(answers)) continue;
     const id = `${prefix}-${field.name}`;
     const value = answers[field.name];
-    if (value === undefined || (value === '' && !isEmptyEnum(field, value))) {
+    const invalidEnum = enumError(field, value);
+    if (invalidEnum) {
+      errors[id] = invalidEnum;
+      continue;
+    }
+    if (value === undefined || value === '') {
       if (required && field.required) errors[id] = 'gr.error.required';
       continue;
     }
@@ -290,30 +323,12 @@ function checkFields(
         if (!isRecord(value)) errors[id] = 'gr.error.required';
         else checkFields(field.fields, value, id, required, errors);
         break;
-      case 'choice':
-        if (!field.options.some((option) => option === value))
-          errors[id] = 'gr.error.required';
-        break;
-      case 'choice-set':
-        if (
-          !Array.isArray(value) ||
-          value.some((item) => !field.options.some((o) => o === item))
-        )
-          errors[id] = 'gr.error.required';
-        break;
       case 'boolean':
-        if (
-          typeof value !== 'boolean' &&
-          !field.extra?.some((option) => option === value)
-        )
+        if (!field.extra && typeof value !== 'boolean')
           errors[id] = 'gr.error.required';
         break;
       case 'date':
-      case 'date-or':
-        if (
-          !(field.type === 'date-or' && value === field.alternative) &&
-          (typeof value !== 'string' || !validDate(value))
-        )
+        if (typeof value !== 'string' || !validDate(value))
           errors[id] = 'gr.error.date';
         break;
       case 'number':
@@ -507,6 +522,7 @@ function checkStep(draft: GreeceDraft, step: number, submitting: boolean) {
         errors['gr-goldenVisa-propertyCount'] ??= 'gr.error.propertyCount';
       const a = draft.goldenVisa;
       if (
+        greeceInvestorPathApplies(draft) &&
         a?.regime === 'transition' &&
         a.legacyZone === 'legacy-high' &&
         a.replacementProperty &&
@@ -582,7 +598,7 @@ export function decodeGreeceDraft(
   if (!draft) return undefined;
   const steps = greeceSteps(draft);
   if (!steps.some(({ step }) => step === draft.step)) return undefined;
-  // A draft in progress is checked step by step when the user continues.
+  // A draft in progress can omit answers. Check the supplied enums on every read.
   if (mode === true || draft.completed)
     for (const { step } of steps) {
       if (!Object.keys(checkStep(draft, step, true)).length) continue;
@@ -592,14 +608,14 @@ export function decodeGreeceDraft(
         : undefined;
     }
   if (
-    (draft.pathways as string[]).includes('') ||
-    hasEmptyEnum(draftFields, draft) ||
-    hasEmptyEnum(
+    draft.pathways.some((id) => !GR_PATHWAYS.includes(id)) ||
+    hasInvalidEnum(draftFields, draft) ||
+    hasInvalidEnum(
       Object.values(goldenVisaDraftSections(draft)).flat(),
       draft.goldenVisa,
     ) ||
     Object.entries(groupSections).some(([key, sections]) =>
-      hasEmptyEnum(
+      hasInvalidEnum(
         Object.values(sections).flatMap((fields) => fields ?? []),
         draft[key as keyof typeof groupSections],
       ),

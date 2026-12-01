@@ -18,8 +18,29 @@ function statuses(result: ReturnType<typeof evaluateGreeceFull>) {
 }
 
 type ExpectedChanges = Partial<
-  Record<'GV-10' | 'GV-11' | 'GV-12' | 'C-05' | 'GV-06', string>
+  Record<
+    'GV-03' | 'GV-04' | 'GV-10' | 'GV-11' | 'GV-12' | 'C-05' | 'GV-06',
+    string
+  >
 >;
+
+function expectInvestorDetails(
+  result: ReturnType<typeof evaluateGreeceFull>,
+  details?: Partial<
+    Record<string, { pendingDetails: string[]; deadline?: string }>
+  >,
+) {
+  if (!details) return;
+  const investor = result.columns[0].pathways.find(
+    ({ id }) => id === 'GR-GOLDEN-VISA',
+  );
+  for (const [id, expected] of Object.entries(details)) {
+    const check = investor!.checks.find((check) => check.id === id)!;
+    expect(check.pendingDetails ?? [], id).toEqual(expected!.pendingDetails);
+    if (expected!.deadline)
+      expect(check.explanation, id).toContain(expected!.deadline);
+  }
+}
 
 function expected(
   mainChecks: Partial<Record<string, string>>,
@@ -42,16 +63,26 @@ function expected(
 // origin/main. Changes enumerate the intentional Β.5 exceptions per sample.
 test.each(baseline.cases)(
   'task 159 keeps every old Greek check status for $name',
-  ({ draft, link, checks, changes, engineChecks, engineChanges }) => {
+  ({
+    draft,
+    link,
+    checks,
+    changes,
+    engineChecks,
+    engineChanges,
+    investorDetails,
+  }) => {
     const { completed, step, version, ...input } = draft as GreeceDraft;
     expect({ completed, step, version }).toEqual({
       completed: true,
       step: 5,
       version: 1,
     });
-    expect(statuses(evaluateGreeceFull({ ...input, locale: 'en' }))).toEqual(
+    const direct = evaluateGreeceFull({ ...input, locale: 'en' });
+    expect(statuses(direct)).toEqual(
       expected(engineChecks ?? checks, engineChanges ?? changes),
     );
+    expectInvestorDetails(direct, investorDetails);
 
     const webChecks = expected(checks, changes);
     vi.stubGlobal('localStorage', {
@@ -61,11 +92,15 @@ test.each(baseline.cases)(
     });
     const saved = draftStorage(gr).draft;
     expect(saved).toEqual(draft);
-    expect(statuses(gr.run(saved!, 'en'))).toEqual(webChecks);
+    const storedResult = gr.run(saved!, 'en');
+    expect(statuses(storedResult)).toEqual(webChecks);
+    expectInvestorDetails(storedResult, investorDetails);
     for (const fragment of ['#s=', '#draft=']) {
       const shared = linkedResultDraft(gr, fragment + link)?.draft;
       expect(shared?.completed).toBe(true);
-      expect(statuses(gr.run(shared!, 'en'))).toEqual(webChecks);
+      const sharedResult = gr.run(shared!, 'en');
+      expect(statuses(sharedResult)).toEqual(webChecks);
+      expectInvestorDetails(sharedResult, investorDetails);
     }
   },
 );

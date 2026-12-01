@@ -1028,13 +1028,6 @@ function transitionTerms(
   const threshold = highZone
     ? p.gvTransitionalValues.value.legacyHigh
     : p.gvTransitionalValues.value.legacyOther;
-  const investment = all(
-    a.originalConditionsStillMet,
-    a.legacyZone === undefined
-      ? undefined
-      : minimum(a.qualifyingValueEur, threshold),
-    beforeOrOn(a.closingDate, sim),
-  );
   const sameProperty = all(
     a.replacementProperty !== true,
     ordinaryCutoff,
@@ -1054,24 +1047,26 @@ function transitionTerms(
       beforeOrOn(a.closingDate, depositCutoff),
     ),
   );
+  // Clarification 7(β) uses the same article 64(4) acquisition conditions.
+  const acquisition = all(
+    a.originalConditionsStillMet,
+    a.legacyZone === undefined
+      ? undefined
+      : minimum(a.qualifyingValueEur, threshold),
+    beforeOrOn(a.closingDate, sim),
+    a.propertyCount === undefined
+      ? undefined
+      : highZone
+        ? a.propertyCount === limit
+        : a.propertyCount >= limit,
+    lockIn,
+    any(sameProperty, replacement),
+  );
   return {
-    // Clarification 7(β) assesses the acquisition for the use of the property.
-    // Keep the historical acquisition test for existing inputs to GV-04.
-    acquisition: all(
-      investment,
-      deposit,
-      any(ordinaryCutoff, replacementCutoff),
-    ),
+    acquisition,
     filing: all(
-      investment,
-      a.propertyCount === undefined
-        ? undefined
-        : highZone
-          ? a.propertyCount === limit
-          : a.propertyCount >= limit,
-      lockIn,
+      acquisition,
       renewal || all(filed <= sim, beforeOrOn(a.closingDate, filed)),
-      any(sameProperty, replacement),
     ),
   };
 }
@@ -1127,20 +1122,28 @@ function investorFees(a: GoldenVisaAnswers, on: IsoDate): number | undefined {
   return total;
 }
 
+export function greeceInvestorPathApplies({
+  citizenship,
+  pathways,
+}: Pick<GrFullRequest, 'citizenship' | 'pathways'>) {
+  return (
+    (pathways === undefined || pathways.includes('GR-GOLDEN-VISA')) &&
+    greeceResidenceApplicant(citizenship) !== false
+  );
+}
+
 export function greeceInvestorInitialChecks(
   context: Pick<GrFullRequest, 'simulationDate' | 'citizenship' | 'pathways'>,
   answers?: { stage?: unknown; overseasFilingDate?: unknown },
 ) {
-  const { simulationDate, citizenship, pathways } = context;
+  const { simulationDate } = context;
   const filingDate =
     typeof answers?.overseasFilingDate === 'string' &&
     answers.overseasFilingDate
       ? answers.overseasFilingDate
       : simulationDate;
   const initial =
-    answers?.stage === 'initial' &&
-    (pathways === undefined || pathways.includes('GR-GOLDEN-VISA')) &&
-    greeceResidenceApplicant(citizenship) !== false;
+    answers?.stage === 'initial' && greeceInvestorPathApplies(context);
   return {
     filingDate,
     nationality: initial && filingDate >= p.gvRussianSuspensionFrom.value,
@@ -1419,6 +1422,7 @@ function goldenChecks(req: GrFullRequest, c: GrContext): CountryCheck[] {
     // Article 3 of KYA 214926/2025 also admits application receipts for earlier pending filings.
     const acceptsReceipt = sim >= p.gvConversionDecisionEffective.value;
     const uncertainReceipt =
+      receiptOnly &&
       !lease &&
       a.acquisition === 'purchase' &&
       !acceptsReceipt &&
@@ -1467,21 +1471,25 @@ function goldenChecks(req: GrFullRequest, c: GrContext): CountryCheck[] {
       !(companyLease || a.title === 'wholly-owned-eu-company') ||
         a.companyOwnershipDocumentsReady,
       constructionEvidence,
-      receiptOnly ? acceptsReceipt : registration,
+      receiptOnly
+        ? uncertainReceipt
+          ? undefined
+          : acceptsReceipt
+        : registration,
       e9,
       !lease || (uncertainLeaseEvidence ? undefined : a.eotLeaseAcknowledgment),
     );
     const registrationZh = acceptsReceipt
       ? '须提供登记凭证、登记申请回执或律师对登记或登记申请的证明。只有申请凭证时，须在首卡有效期内或续期时补交已完成登记的证明。'
       : uncertainReceipt
-        ? '这里按当时已有明文的登记证明要求核对。主管机关当时是否仅凭申请凭证发证，仍待确认（PD-536）。'
+        ? '主管机关在该历史时点是否仅凭登记申请回执或律师的登记申请证明发证，仍待确认（PD-536）。'
         : lease
           ? '须提供已完成租约登记的凭证。'
           : '须提供已完成登记的凭证或律师对该登记的证明。';
     const registrationEn = acceptsReceipt
       ? ' Provide proof of registration, the registration application receipt, or a lawyer’s certificate confirming either. If only an application is documented, submit proof of completed registration during the first permit or at renewal.'
       : uncertainReceipt
-        ? ' This check applies the documented registration evidence requirements for that date. Whether the authority then granted permits on an application receipt alone is unconfirmed (PD-536).'
+        ? ' Whether the authority granted permits on a registration application receipt or a lawyer’s certificate of application alone at that time is unconfirmed (PD-536).'
         : lease
           ? ' Provide proof of completed lease registration.'
           : ' Provide proof of completed registration or a lawyer’s certificate confirming registration.';
@@ -1514,7 +1522,7 @@ function goldenChecks(req: GrFullRequest, c: GrContext): CountryCheck[] {
             ? [
                 grSource(
                   'F65',
-                  'Circular 1/2026, Clarifications 3, 20 and 23, pp. 5–6, 21–23',
+                  'Circular 1/2026, Clarifications 3, 4, 20 and 23, pp. 5–6, 21–23',
                 ),
               ]
             : []),
@@ -1565,6 +1573,7 @@ function goldenChecks(req: GrFullRequest, c: GrContext): CountryCheck[] {
             ? ' Supply the building permit and the construction, payment or valuation evidence required for this filing.'
             : ''),
         [
+          ...(uncertainReceipt ? ['PD-536'] : []),
           ...(uncertainLeaseEvidence || (!transfer && a.payer === undefined)
             ? ['PD-307']
             : []),
@@ -1589,6 +1598,12 @@ function goldenChecks(req: GrFullRequest, c: GrContext): CountryCheck[] {
         grSource('F59', 'art. 2, §3(ζ), renewal of permits granted under §2.6'),
         ...(earlierFiling || (a.regime === 'transition' && !historical)
           ? [grSource('F65', 'Circular 1/2026, Clarification 7(β), p. 12')]
+          : []),
+        ...(transition
+          ? [
+              ...p.gvLegacyDepositBy.sources,
+              ...p.gvTransitionHighPropertyLimit.sources,
+            ]
           : []),
       ],
       `新制禁止共享经济短租及短期转租。按用途变更档取得许可的房产还禁止用作营业注册地或分支机构，续期须核对原批准档位。违规可撤销许可并罚款 €${p.gvFines.value.prohibitedUse}。核对转租期限及服务内容，按旧制或合格过渡规定取得的房产豁免短租限制。${noEarlierTier ? '本次没有可适用的旧门槛档位，因此按现行规定判断，不享有豁免。' : ''}`,

@@ -42,7 +42,10 @@ export {
   evaluateAustralia,
 } from './australia';
 export { evaluateGreeceFull } from './greece-full';
-export { greeceInvestorInitialChecks } from './greece-property-family';
+export {
+  greeceInvestorInitialChecks,
+  greeceInvestorPathApplies,
+} from './greece-property-family';
 export type { GrFullRequest, GrFullPathwayId } from './greece-full';
 export type { GrEntry, GrInsurance } from './greece-rules';
 export {

@@ -1621,58 +1621,117 @@ const rawGreekShare = (draft: unknown) =>
     .replace(/=+$/, '');
 
 test.each([
+  ['third-country', ['GR-GOLDEN-VISA'], true],
+  ['stateless', ['GR-GOLDEN-VISA'], true],
+  [undefined, ['GR-GOLDEN-VISA'], true],
+  ['eu', ['GR-GOLDEN-VISA'], false],
+  ['eea-swiss', ['GR-GOLDEN-VISA'], false],
+  ['greek', ['GR-GOLDEN-VISA'], false],
+  ['third-country', ['GR-LONG-TERM'], false],
+] as const)(
+  'review159-3 scopes every new investor field for %s with routes %j',
+  (citizenship, pathways, applies) => {
+    const newAnswers = {
+      investorNationality: 'other-nationality',
+      protectionStatus: 'no-protection',
+      originalPropertyCount: 1,
+    } as const;
+    const draft = routeDraft({
+      simulationDate: '2026-11-23',
+      citizenship,
+      pathways: [...pathways],
+      goldenVisa: {
+        stage: 'initial',
+        regime: 'transition',
+        legacyZone: 'legacy-high',
+        replacementProperty: true,
+        ...newAnswers,
+      },
+    });
+    const html = render(
+      GreeceSimulatePage().props.children({
+        draft: { ...draft, step: 5 },
+        errors: {},
+        update: () => {},
+      }),
+    );
+    const shared = JSON.parse(
+      atob(encodeDraft(gr, draft).replaceAll('-', '+').replaceAll('_', '/')),
+    ).draft.goldenVisa;
+    const request = greeceRequest(draft).goldenVisa;
+    for (const [name, value] of Object.entries(newAnswers)) {
+      expect(html.includes(`id="gr-goldenVisa-${name}"`)).toBe(applies);
+      if (applies) {
+        expect(request).toHaveProperty(name, value);
+        expect(shared).toHaveProperty(name, value);
+      } else {
+        expect(request ?? {}).not.toHaveProperty(name);
+        expect(shared ?? {}).not.toHaveProperty(name);
+      }
+    }
+  },
+);
+
+test.each([
   'investorNationality',
   'protectionStatus',
   'regime',
   'registeredTransferEvidence',
-])('review159-2 rejects an empty %s in draft and share readback', (field) => {
+])('review159-3 rejects invalid %s in draft and share readback', (field) => {
   const draft = routeDraft({
     simulationDate: '2026-11-23',
     pathways: ['GR-GOLDEN-VISA'],
     goldenVisa: { stage: 'initial', regime: 'current' },
   });
-  const malformed = {
-    ...draft,
-    goldenVisa: { ...draft.goldenVisa, [field]: '' },
-  };
-  const encoded = rawGreekShare(malformed);
-  expect(decodeDraft(gr, encoded)).toBeUndefined();
-  expect(decodeDraft(gr, encoded, 'show-correction')).toMatchObject({
-    completed: false,
-    step: 5,
-  });
-  expect(readStoredDraft(gr, malformed)).toMatchObject({
-    completed: false,
-    step: 5,
-  });
-  const unfinished = { ...malformed, completed: false };
-  expect(decodeDraft(gr, rawGreekShare(unfinished))).toBeUndefined();
-  expect(readStoredDraft(gr, unfinished)).toBeUndefined();
+  for (const value of ['', 'bad-value']) {
+    const malformed = {
+      ...draft,
+      goldenVisa: { ...draft.goldenVisa, [field]: value },
+    };
+    const encoded = rawGreekShare(malformed);
+    expect(decodeDraft(gr, encoded)).toBeUndefined();
+    expect(decodeDraft(gr, encoded, 'show-correction')).toMatchObject({
+      completed: false,
+      step: 5,
+    });
+    expect(readStoredDraft(gr, malformed)).toMatchObject({
+      completed: false,
+      step: 5,
+    });
+    const unfinished = { ...malformed, completed: false, step: 0 };
+    expect(decodeDraft(gr, rawGreekShare(unfinished))).toBeUndefined();
+    expect(readStoredDraft(gr, unfinished)).toBeUndefined();
+  }
 });
 
-test('review159-2 rejects empty enums from hidden fields and enum arrays', () => {
+test('review159-3 rejects invalid enums from hidden fields and enum arrays', () => {
   const draft = routeDraft({
     citizenship: 'eu',
     pathways: ['GR-GOLDEN-VISA'],
     goldenVisa: { stage: 'initial', regime: 'current' },
   });
-  for (const malformed of [
-    { ...draft, goldenVisa: { ...draft.goldenVisa, investorNationality: '' } },
-    {
-      ...draft,
-      goldenVisa: {
-        ...draft.goldenVisa,
-        stage: 'renewal',
-        protectionStatus: '',
+  for (const value of ['', 'bad-value'])
+    for (const malformed of [
+      {
+        ...draft,
+        goldenVisa: { ...draft.goldenVisa, investorNationality: value },
       },
-    },
-    { ...draft, deferredInitialEvidence: [''] },
-  ]) {
-    expect(decodeDraft(gr, rawGreekShare(malformed))).toBeUndefined();
-    expect(
-      decodeDraft(gr, rawGreekShare({ ...malformed, completed: false })),
-    ).toBeUndefined();
-  }
+      {
+        ...draft,
+        goldenVisa: {
+          ...draft.goldenVisa,
+          stage: 'renewal',
+          protectionStatus: value,
+        },
+      },
+      { ...draft, deferredInitialEvidence: [value] },
+      { ...draft, pathways: ['GR-GOLDEN-VISA', value] },
+    ]) {
+      expect(decodeDraft(gr, rawGreekShare(malformed))).toBeUndefined();
+      const unfinished = { ...malformed, completed: false, step: 0 };
+      expect(decodeDraft(gr, rawGreekShare(unfinished))).toBeUndefined();
+      expect(readStoredDraft(gr, unfinished)).toBeUndefined();
+    }
 });
 
 test('review159-1 offers separate nationalities and reads the previous combined answer', () => {

@@ -1,5 +1,6 @@
 import {
   greeceInvestorInitialChecks,
+  greeceInvestorPathApplies,
   type GrFullRequest,
 } from '@uk-immigration/engine';
 import type { grFormZh } from '../i18n/countries/greece-form';
@@ -596,6 +597,7 @@ export const goldenVisaSections = (
       bool('replacementProperty', { hint: 'replacementProperty' }),
       int('originalPropertyCount', {
         when: (a) =>
+          greeceInvestorPathApplies(context) &&
           transition(a) &&
           a.legacyZone === 'legacy-high' &&
           a.replacementProperty === true,

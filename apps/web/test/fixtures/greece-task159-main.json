@@ -1004,6 +1004,11 @@
       "changes": {
         "GV-11": "UNKNOWN",
         "GV-12": "UNKNOWN"
+      },
+      "investorDetails": {
+        "GV-03": {
+          "pendingDetails": []
+        }
       }
     },
     {
@@ -1057,8 +1062,16 @@
         "GR-GOLDEN-VISA": "GR-APPLICANT=MET C-01=UNKNOWN C-FILING=UNKNOWN C-02=MET C-03=UNKNOWN C-04=UNKNOWN C-05=MET C-06=UNKNOWN C-07=UNKNOWN GV-01=MET GV-02=MET GV-03=NOT_MET GV-04=MET GV-05=MET GV-06=MET GV-07=MET GV-09=MET GV-10=MET"
       },
       "changes": {
+        "GV-03": "UNKNOWN",
         "GV-11": "UNKNOWN",
         "GV-12": "UNKNOWN"
+      },
+      "investorDetails": {
+        "GV-03": {
+          "pendingDetails": [
+            "PD-536"
+          ]
+        }
       }
     },
     {
@@ -1112,8 +1125,16 @@
         "GR-GOLDEN-VISA": "GR-APPLICANT=MET C-01=UNKNOWN C-FILING=UNKNOWN C-02=MET C-03=UNKNOWN C-04=UNKNOWN C-05=MET C-06=UNKNOWN C-07=UNKNOWN GV-01=MET GV-02=MET GV-03=NOT_MET GV-04=MET GV-05=MET GV-06=MET GV-07=MET GV-09=MET GV-10=MET"
       },
       "changes": {
+        "GV-03": "UNKNOWN",
         "GV-11": "UNKNOWN",
         "GV-12": "UNKNOWN"
+      },
+      "investorDetails": {
+        "GV-03": {
+          "pendingDetails": [
+            "PD-536"
+          ]
+        }
       }
     },
     {
@@ -1169,6 +1190,11 @@
       "changes": {
         "GV-11": "UNKNOWN",
         "GV-12": "UNKNOWN"
+      },
+      "investorDetails": {
+        "GV-03": {
+          "pendingDetails": []
+        }
       }
     },
     {
@@ -1311,6 +1337,20 @@
       "changes": {
         "GV-11": "UNKNOWN",
         "GV-12": "UNKNOWN"
+      },
+      "investorDetails": {
+        "C-05": {
+          "pendingDetails": [
+            "PD-535"
+          ],
+          "deadline": "2027-05-01"
+        },
+        "GV-06": {
+          "pendingDetails": [
+            "PD-535"
+          ],
+          "deadline": "2027-05-01"
+        }
       }
     },
     {
@@ -1361,6 +1401,20 @@
         "GV-06": "UNKNOWN",
         "GV-11": "UNKNOWN",
         "GV-12": "UNKNOWN"
+      },
+      "investorDetails": {
+        "C-05": {
+          "pendingDetails": [
+            "PD-535"
+          ],
+          "deadline": "2027-05-01"
+        },
+        "GV-06": {
+          "pendingDetails": [
+            "PD-535"
+          ],
+          "deadline": "2027-05-01"
+        }
       }
     },
     {
@@ -1409,6 +1463,16 @@
       "changes": {
         "GV-11": "UNKNOWN",
         "GV-12": "UNKNOWN"
+      },
+      "investorDetails": {
+        "C-05": {
+          "pendingDetails": [],
+          "deadline": "2027-05-01"
+        },
+        "GV-06": {
+          "pendingDetails": [],
+          "deadline": "2027-05-01"
+        }
       }
     },
     {
@@ -1727,9 +1791,17 @@
         "GR-GOLDEN-VISA": "GR-APPLICANT=MET C-01=UNKNOWN C-FILING=UNKNOWN C-02=MET C-03=UNKNOWN C-04=UNKNOWN C-05=MET C-06=UNKNOWN C-07=UNKNOWN GV-03=UNKNOWN GV-04=MET GV-05=MET GV-06=MET GV-07=MET GV-09=MET GV-10=MET"
       },
       "changes": {
+        "GV-04": "UNKNOWN",
         "GV-10": "UNKNOWN",
         "GV-11": "UNKNOWN",
         "GV-12": "UNKNOWN"
+      },
+      "investorDetails": {
+        "GV-04": {
+          "pendingDetails": [
+            "PD-308"
+          ]
+        }
       }
     },
     {
@@ -1790,9 +1862,17 @@
         "GR-GOLDEN-VISA": "GR-APPLICANT=MET C-01=UNKNOWN C-FILING=UNKNOWN C-02=MET C-03=UNKNOWN C-04=UNKNOWN C-05=MET C-06=UNKNOWN C-07=UNKNOWN GV-03=UNKNOWN GV-04=MET GV-05=MET GV-06=MET GV-07=MET GV-09=MET GV-10=MET"
       },
       "changes": {
+        "GV-04": "UNKNOWN",
         "GV-10": "NOT_MET",
         "GV-11": "UNKNOWN",
         "GV-12": "UNKNOWN"
+      },
+      "investorDetails": {
+        "GV-04": {
+          "pendingDetails": [
+            "PD-308"
+          ]
+        }
       }
     },
     {
@@ -1852,9 +1932,17 @@
         "GR-GOLDEN-VISA": "GR-APPLICANT=MET C-01=UNKNOWN C-FILING=UNKNOWN C-02=MET C-03=UNKNOWN C-04=UNKNOWN C-05=MET C-06=UNKNOWN C-07=UNKNOWN GV-03=UNKNOWN GV-04=MET GV-05=MET GV-06=MET GV-07=MET GV-09=MET GV-10=MET"
       },
       "changes": {
+        "GV-04": "UNKNOWN",
         "GV-10": "UNKNOWN",
         "GV-11": "UNKNOWN",
         "GV-12": "UNKNOWN"
+      },
+      "investorDetails": {
+        "GV-04": {
+          "pendingDetails": [
+            "PD-308"
+          ]
+        }
       }
     },
     {
@@ -1914,9 +2002,17 @@
         "GR-GOLDEN-VISA": "GR-APPLICANT=MET C-01=UNKNOWN C-FILING=UNKNOWN C-02=MET C-03=UNKNOWN C-04=UNKNOWN C-05=MET C-06=UNKNOWN C-07=UNKNOWN GV-03=UNKNOWN GV-04=MET GV-05=MET GV-06=MET GV-07=MET GV-09=MET GV-10=MET"
       },
       "changes": {
+        "GV-04": "UNKNOWN",
         "GV-10": "UNKNOWN",
         "GV-11": "UNKNOWN",
         "GV-12": "UNKNOWN"
+      },
+      "investorDetails": {
+        "GV-04": {
+          "pendingDetails": [
+            "PD-308"
+          ]
+        }
       }
     },
     {
@@ -1976,9 +2072,15 @@
         "GR-GOLDEN-VISA": "GR-APPLICANT=MET C-01=UNKNOWN C-FILING=UNKNOWN C-02=MET C-03=UNKNOWN C-04=UNKNOWN C-05=MET C-06=UNKNOWN C-07=UNKNOWN GV-03=UNKNOWN GV-04=MET GV-05=MET GV-06=MET GV-07=MET GV-09=MET GV-10=MET"
       },
       "changes": {
+        "GV-04": "NOT_MET",
         "GV-10": "NOT_MET",
         "GV-11": "UNKNOWN",
         "GV-12": "UNKNOWN"
+      },
+      "investorDetails": {
+        "GV-04": {
+          "pendingDetails": []
+        }
       }
     },
     {
@@ -2037,9 +2139,17 @@
         "GR-GOLDEN-VISA": "GR-APPLICANT=MET C-01=UNKNOWN C-FILING=UNKNOWN C-02=MET C-03=UNKNOWN C-04=UNKNOWN C-05=MET C-06=UNKNOWN C-07=UNKNOWN GV-03=UNKNOWN GV-04=MET GV-05=MET GV-06=MET GV-07=MET GV-09=MET GV-10=MET"
       },
       "changes": {
+        "GV-04": "UNKNOWN",
         "GV-10": "UNKNOWN",
         "GV-11": "UNKNOWN",
         "GV-12": "UNKNOWN"
+      },
+      "investorDetails": {
+        "GV-04": {
+          "pendingDetails": [
+            "PD-308"
+          ]
+        }
       }
     },
     {
