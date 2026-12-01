@@ -304,6 +304,61 @@ test('special permanent residents are outside the scheme (SRC-631 Q1)', () => {
   expect(duties.explanation).toContain('Special permanent residents');
 });
 
+test.each([prEvidence.status, holder.status])(
+  'Japanese citizenship excludes all reform checks with status record %o (SRC-631 Q1)',
+  (status) => {
+    const pathway = reform({
+      ...holder,
+      status,
+      japaneseCitizen: true,
+      revocationDuties: 'confirmed-from-reform',
+      criminalHistory: 'custody',
+      listedOffenceSentence: 'while-permanent-from-reform',
+    });
+    expect(pathway.status).toBe('NOT_APPLICABLE');
+    for (const id of [
+      'revocation-duties',
+      'revocation-public-charges',
+      'revocation-conviction',
+      'revocation-outcome',
+    ]) {
+      expect(condition(pathway, id)).toMatchObject({
+        applicable: false,
+        explanation: expect.stringContaining('Japanese nationals'),
+        sources: expect.arrayContaining([
+          expect.objectContaining({ srcId: 'SRC-631', locator: 'Q1' }),
+        ]),
+      });
+    }
+    expect(pathway.checks.some((c) => c.status === 'UNKNOWN')).toBe(false);
+    expect(pathway.pendingDetails).toEqual([]);
+  },
+);
+
+test.each([
+  ['instalments-kept', 'UNKNOWN', ['PD-504']],
+  ['resolved-before-permanent', 'MET', undefined],
+] as const)(
+  'arrears with reason %s at the simulation date are %s when assessed earlier (SRC-630 第2の2)',
+  (unpaidReason, status, pendingDetails) => {
+    const evidence = {
+      ...holder,
+      tax: 'late-paid',
+      unpaidReason,
+    } satisfies JpPrCommonEvidence;
+    const simulationDate = '2027-04-10';
+    const id = 'revocation-public-charges';
+    expect(condition(reform(evidence, { simulationDate }), id).status).toBe(
+      'MET',
+    );
+    const earlier = reform(evidence, { simulationDate, applicationDate: from });
+    expect(condition(earlier, id).status).toBe(status);
+    expect(condition(earlier, id).pendingDetails).toEqual(pendingDetails);
+    expect(condition(earlier, 'revocation-duties').status).toBe('MET');
+    expect(condition(earlier, 'revocation-conviction').status).toBe('MET');
+  },
+);
+
 test('before the effective date the column says the rules do not apply yet', () => {
   const before = reform(prEvidence, {
     simulationDate: '2026-12-01',
@@ -331,28 +386,48 @@ test('the reform note uses the return day for residence timing without moving fi
   expect(result.summary).toContain(`The new rules apply from ${from}`);
 });
 
-test.each([false, true])(
-  'SRC-114 section 6 preserves the same income and public-burden rules on both columns for a pre-commencement filing, pending = %s',
-  (pendingOnIncomeReviewDate) => {
+test.each([
+  ['2026-09-30', false, false],
+  ['2026-09-30', true, true],
+  ['2026-12-01', false, true],
+] as const)(
+  'SRC-114 section 6 and the application notice preserve both columns for a filing on %s, pending = %s',
+  (simulationDate, pendingOnIncomeReviewDate, incomeReviewApplies) => {
     const { filingsFrom, pendingOn } =
       japanFull2026_11.values.incomeReview.value;
-    const [current, next] = run(
-      {
-        ...prEvidence,
-        pendingOnIncomeReviewDate,
-        householdIncomeConfirmed: true,
-        publicBurdenConfirmedAcceptable: true,
-      },
-      { simulationDate: '2026-09-30' },
-    ).columns.map((column) => column.pathways[0]);
-    for (const id of ['household-income', 'public-burden']) {
-      expect(condition(next, id)).toEqual(condition(current, id));
-      expect(condition(next, id).applicable === false).toBe(
-        !pendingOnIncomeReviewDate,
+    for (const locale of ['zh-CN', 'en'] as const) {
+      const [current, next] = run(
+        {
+          ...prEvidence,
+          pendingOnIncomeReviewDate,
+          householdIncomeConfirmed: true,
+          publicBurdenConfirmedAcceptable: true,
+        },
+        { simulationDate, locale },
+      ).columns.map((column) => column.pathways[0]);
+      for (const id of ['household-income', 'public-burden']) {
+        expect(condition(next, id)).toEqual(condition(current, id));
+        expect(condition(next, id).applicable === false).toBe(
+          !incomeReviewApplies,
+        );
+      }
+      const note = condition(next, 'reform-requirements');
+      expect(note.explanation).toContain(
+        locale === 'zh-CN'
+          ? `自 ${filingsFrom} 起、${pendingOn} 前递交且在改定日仍在审`
+          : `filed from ${filingsFrom} before ${pendingOn} and still pending on that date`,
+      );
+      expect(note.explanation).toContain(
+        locale === 'zh-CN'
+          ? `自 ${pendingOn} 起、完整新版施行前递交的案件，沿用旧版主体，收入和公共负担适用新版`
+          : `filed from ${pendingOn} before the full revision takes effect, follow the earlier guideline except for income and public burdens, for which revised sections 2-4(2) and 2-5(7) apply`,
+      );
+      expect(note.sources).toContainEqual(
+        expect.objectContaining({
+          srcId: 'SRC-114',
+          locator: 'ガイドラインの適用について',
+        }),
       );
     }
-    expect(condition(next, 'reform-requirements').explanation).toContain(
-      `from ${filingsFrom} that were still pending on ${pendingOn}`,
-    );
   },
 );

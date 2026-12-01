@@ -25,6 +25,12 @@ const holder = {
   revocationDuties: 'no-applicable-breach',
   otherPublicChargeIssues: 'none',
 } satisfies JapanDraft['permanentResidence']['evidence'];
+const reformAnswers = [
+  'listedOffenceSentence',
+  'unpaidReason',
+  'revocationDuties',
+  'otherPublicChargeIssues',
+] as const;
 
 function draft(evidence: JapanDraft['permanentResidence']['evidence']) {
   return {
@@ -204,6 +210,8 @@ test.each([
   { protectionRecognition: 'refugee' },
   { protectionRecognition: 'complementary-protection' },
   { status: { kind: 'special-permanent' } },
+  { japaneseCitizen: true, status: prEvidence.status },
+  { japaneseCitizen: true },
 ] satisfies JapanDraft['permanentResidence']['evidence'][])(
   'excluded respondents %o are neither asked for reform answers nor included in the shared payload',
   (excluded) => {
@@ -222,12 +230,7 @@ test.each([
     );
     const shared = decodeDraft(jp, encoded);
     expect(shared).toBeDefined();
-    for (const key of [
-      'listedOffenceSentence',
-      'unpaidReason',
-      'revocationDuties',
-      'otherPublicChargeIssues',
-    ] as const) {
+    for (const key of reformAnswers) {
       expect(html).not.toContain(t(`jp.field.${key}`, 'en'));
       expect(envelope.draft.permanentResidence.evidence).not.toHaveProperty(
         key,
@@ -242,24 +245,43 @@ test.each([
     expect(reformCheck(answers, 'jp.pr.revocation-outcome')?.applicable).toBe(
       false,
     );
+    if (excluded.japaneseCitizen) {
+      const result = jp.run(shared!, 'en');
+      for (const column of result.columns)
+        expect(column.pathways[0].status).toBe('NOT_APPLICABLE');
+      for (const id of ['duties', 'public-charges', 'conviction', 'outcome']) {
+        expect(reformCheck(shared!, `jp.pr.revocation-${id}`)).toMatchObject({
+          applicable: false,
+          explanation: expect.stringContaining('Japanese nationals'),
+        });
+      }
+    }
   },
 );
 
 test('an old share without the reform answers keeps its current-law result and leaves the new conditions undetermined', () => {
   const old = draft({
-    ...holder,
+    ...prEvidence,
+    status: { kind: 'permanent' },
     criminalHistory: 'custody',
     tax: 'unpaid',
   });
   const answered = draft({
     ...old.permanentResidence.evidence,
+    revocationDuties: 'confirmed-from-reform',
+    otherPublicChargeIssues: 'none',
     listedOffenceSentence: 'while-permanent-from-reform',
     unpaidReason: 'no-intent-to-pay',
   });
-  const opened = readPageResult(jp, 'en', encodeDraft(jp, old)).result!;
+  const encoded = encodeDraft(jp, old);
+  const shared = decodeDraft(jp, encoded)!;
+  for (const key of reformAnswers)
+    expect(shared.permanentResidence.evidence).not.toHaveProperty(key);
+  const opened = readPageResult(jp, 'en', encoded).result!;
   expect(opened.columns[0]).toEqual(jp.run(answered, 'en').columns[0]);
   const reform = opened.columns[1].pathways[0].checks;
   for (const id of [
+    'jp.pr.revocation-duties',
     'jp.pr.revocation-public-charges',
     'jp.pr.revocation-conviction',
     'jp.pr.revocation-outcome',
@@ -318,6 +340,42 @@ test('the retention comparison actually changes the date used for the new ground
   });
   const html = withLocale('en', <WhatIfView country={jp} draft={d} />);
   expect(html).toContain(t('jp.whatif.retentionDate', 'en'));
+});
+
+test('retention comparison after commencement does not backdate a breach or sentence', () => {
+  const original = {
+    ...draft({
+      ...holder,
+      revocationDuties: 'confirmed-from-reform',
+      criminalHistory: 'custody',
+      listedOffenceSentence: 'while-permanent-from-reform',
+    }),
+    simulationDate: '2027-04-10',
+  };
+  const knobs = {
+    ...jp.whatif.initial(original),
+    applicationDate: '2027-04-02',
+  };
+  const compared = jp.whatif.apply(original, knobs);
+  expect(jp.whatif.validate(compared, knobs)).toEqual({});
+
+  for (const id of ['duties', 'conviction']) {
+    const checkId = `jp.pr.revocation-${id}`;
+    expect(reformCheck(original, checkId)?.status).toBe('NOT_MET');
+    expect(reformCheck(compared, checkId)?.status).toBe('UNKNOWN');
+  }
+  expect(reformCheck(compared, 'jp.pr.revocation-outcome')).toMatchObject({
+    status: 'UNKNOWN',
+    explanation: expect.stringContaining('At least one ground is undetermined'),
+    pendingDetails: ['PD-503', 'PD-506'],
+  });
+  expect(jp.run(compared, 'en').columns[1].pathways[0]).toMatchObject({
+    status: 'UNKNOWN',
+    summary: expect.stringContaining('retention assessment is for 2027-04-02'),
+  });
+
+  const reopened = decodeDraft(jp, encodeDraft(jp, compared))!;
+  expect(jp.run(reopened, 'en')).toEqual(jp.run(compared, 'en'));
 });
 
 test('the comparison page recalculates both columns', () => {

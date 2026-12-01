@@ -1644,3 +1644,7 @@
 | # | 改动描述 | 涉及文件 |
 |---|---|---|
 | 2046 | 任务 152 审核修正（review152-1）：按持永住期间和个案证据核对第8号，区分第22条の6的适用与处分，登记 PD-502–PD-506；日期跟随递交、返日或维持评估；除外对象过滤改革答案；还原单栏全宽及游戏核对日，更新双语说明、来源及回归用例 | `packages/engine/src/{index,japan,japan-full,japan-full-pr,japan-full-revocation}.ts`、`packages/engine/test/japan-revocation.test.ts`、`packages/policy-data/src/parameters/japan-revocation-2027-04.ts`、`packages/game/src/packs/jp/rules.ts`、`apps/web` 的日本问卷、对比页、政策模块、共用结果组件及测试、`apps/e2e/tests/japan.spec.ts`、`docs/{SOURCES,pending-details}.md`、`docs/tasks/reports/152-jp-reform-column.md` |
+| 2047 | 任务 152 审核修正（review152-2 问题 1）：已具有日本国籍时，问卷、分享过滤与引擎共用改革适用判断，第二栏显示不适用；补 SRC-631 Q1 定位及普通在留、残留永住状态的回归用例 | `packages/engine/src/japan-full-revocation.ts`、`packages/engine/test/japan-revocation.test.ts`、`apps/web/test/japan-reform-column.test.tsx`、`docs/SOURCES.md` |
+| 2048 | 任务 152 审核修正（review152-2 问题 2）：较早的维持评估日无法定位施行后义务违反、判刑或欠缴原因时，相关事由输出待确认；补 PD-503、PD-504、PD-506 与回归用例 | `packages/engine/src/japan-full-revocation.ts`、`packages/engine/test/japan-revocation.test.ts`、`apps/web/test/japan-reform-column.test.tsx`、`docs/pending-details.md` |
+| 2049 | 任务 152 审核修正（review152-2 问题 3、建议）：补日本永住改革栏双语递交过渡说明及两栏一致性断言；旧分享样本覆盖四项改革字段均缺失 | `packages/engine/src/japan-full-revocation.ts`、`packages/engine/test/japan-revocation.test.ts`、`apps/web/test/japan-reform-column.test.tsx` |
+| 2050 | 任务 152 报告补审核修正一节（review152-2） | `docs/tasks/reports/152-jp-reform-column.md` |
