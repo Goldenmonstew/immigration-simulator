@@ -5,7 +5,7 @@ import {
   assessNaturalisation,
   assessWifeRegistration,
   couldMeetResidenceAtFiling,
-  pendingRegistrationOath,
+  futureRegistrationOath,
 } from './malaysia-full-citizenship';
 import { MY_FULL_PATHWAYS, myAssessors } from './malaysia-full';
 import {
@@ -297,7 +297,7 @@ function assessPending(
     .filter((c) => c.id !== 'my.cit.after-grant')
     .map((c) => {
       if (c.id === registrationOath && !naturalisation)
-        return pendingRegistrationOath(ctx);
+        return futureRegistrationOath(ctx, latestFiling.date);
       if (filedOn && onApplicationDate.includes(c.id))
         return {
           ...c,
@@ -377,12 +377,17 @@ function assessAmended(ctx: MyContext, id: AmendedRoute): MyPathway {
       ? amended.timeEarliestDate
       : undefined;
   const checks = kept(amended).map((c) => {
+    if (c.id === registrationOath && id !== 'my.cit.naturalisation') {
+      // The prior oath is the same under both texts. If the pending answer
+      // is missing, allow registration in either scenario's date range.
+      const earliest =
+        existing && ctx.req.simulationDate < ctx.date
+          ? ctx.req.simulationDate
+          : ctx.date;
+      return futureRegistrationOath(ctx, earliest);
+    }
     const merged = mergeCheck(ctx, c, byId.get(c.id));
-    if (
-      !existing ||
-      !(onApplicationDate.includes(c.id) || c.id === registrationOath)
-    )
-      return merged;
+    if (!existing || !onApplicationDate.includes(c.id)) return merged;
     const filed = existing.checks.find((item) => item.id === c.id)!;
     if (merged.status === filed.status && merged.kind === filed.kind)
       return merged;

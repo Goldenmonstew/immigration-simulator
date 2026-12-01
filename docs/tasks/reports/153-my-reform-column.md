@@ -201,3 +201,30 @@
 ### 4. 发现与建议
 
 - SRC-501 s.11(a)(iii) p7 的境外出生派生子女登记仍在评估范围外。
+
+## 审核修正（review153-4）
+
+### 1. 做了什么
+
+建议的 commit 为 `Fix: 修正马来西亚登记宣誓判定与递交日提示（review153-4）`，对应 `PROGRESS.md` 第 2091 项。
+
+- 引擎与回归测试包括 `packages/engine/src/malaysia-full-amendment.ts`、`packages/engine/src/malaysia-full-citizenship.ts`、`packages/engine/test/malaysia-amendment.test.ts`。
+- 问卷与记录包括 `apps/web/i18n/countries/malaysia-form.ts`、`docs/pending-details.md`、`docs/tasks/reports/153-my-reform-column.md`、`PROGRESS.md`。
+
+修正案栏的新申请、在审和缺答情形统一按登记年龄判断先宣誓条件。确认届时已达门槛时按宣誓意愿核对。结果随登记日变化时给 `UNKNOWN`，并说明登记时满 18 岁与未满 18 岁的处理。门槛沿用 `packages/policy-data`。双语递交日提示说明，留空时只在所有可能递交日结论一致的情况下给出确定结果。依据 SRC-500 Art. 18(1) p42、SRC-501 s.12(1)–(2) p8。
+
+### 2. 怎么验证的
+
+- 核对 SRC-500 Art. 18(1)、SRC-501 s.5 与 s.12、SRC-515 的 “How can I expedite my citizenship application?”，三份快照的 SHA-256 均与 `docs/SOURCES.md` 一致。
+- 九格表覆盖三种在审答案与三种递交年龄，并逐格核对现行栏。旧实现复现两项新申请误判，另有四格缺少 PD-416。修正后九格通过。
+- `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 退出 0，共 9,997 项测试通过，1 项跳过。
+- `pnpm --filter @uk-immigration/engine build && pnpm --filter web build` 退出 0，Web 生成 84 个静态页面。`git diff --check` 与 `node scripts/check-sensitive.mjs --all` 通过。
+
+### 3. 没做或没验证的
+
+- 浏览器验收与 E2E 由统筹运行，Git 提交由统筹代办。
+
+### 4. 发现与建议
+
+- 官方资料未给出最晚登记日。以现有输入，即使递交时离 18 岁还远，也无法确定届时仍未满 18 岁。此情形已登记到 PD-416。
+- SRC-501 s.11(a)(iii) p7 的境外出生派生子女登记仍在评估范围外。

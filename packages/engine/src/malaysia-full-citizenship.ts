@@ -237,17 +237,17 @@ export function couldMeetResidenceAtFiling(
 function oath(
   ctx: MyContext,
   registration: boolean,
-  registrationDateUnknown = false,
+  registrationAgeUncertain = false,
 ): MyCheck {
   const { req, date, L } = ctx;
   const answer = req.citizenship?.renounceOtherNationality;
-  const years = registrationDateUnknown
+  const years = registrationAgeUncertain
     ? undefined
     : age(req.dateOfBirth, date);
   const minimum = v.registrationOathAge.value;
   // Art. 18(1): registration needs the oath only from 18.
   const ageUnknown = registration && years === undefined && answer === 'no';
-  const introduction = registrationDateUnknown
+  const introduction = registrationAgeUncertain
     ? L(
         `登记日未定。若登记时年满 ${minimum} 岁，须先宣誓才能登记。若届时仍未满 ${minimum} 岁，登记前不须宣誓。誓词`,
         `The registration date is unknown. The oath is required if the applicant is ${minimum} or over at registration. No prior oath is needed if they are still under ${minimum}. The oath`,
@@ -278,13 +278,16 @@ function oath(
         '誓词放弃对任何外国的一切效忠；宪法不承认双重国籍，自愿取得外国国籍可被褫夺。放弃原国籍的期限与证明方式未公布。',
         ' renounces all allegiance to any other country. The Constitution does not recognise dual citizenship, and voluntarily acquiring another may lead to deprivation. No deadline or proof for renouncing the old nationality is published.',
       ) +
-      (ageUnknown && !registrationDateUnknown
+      (ageUnknown && !registrationAgeUncertain
         ? L(
             `未填生日，无法确认是否已满 ${minimum} 岁而须宣誓。`,
             ` No date of birth is entered, so whether the applicant is ${minimum} or over and must take the oath is unknown.`,
           )
         : ''),
-    answer === 'unsure' ? ['PD-418'] : [],
+    [
+      ...(registrationAgeUncertain ? ['PD-416'] : []),
+      ...(answer === 'unsure' ? ['PD-418'] : []),
+    ],
   );
   return registration && years !== undefined && years < minimum
     ? inapplicable(
@@ -297,12 +300,11 @@ function oath(
     : c;
 }
 
-/** An application still pending on the simulation date can only be registered then or later. */
-export function pendingRegistrationOath(ctx: MyContext) {
-  const registration = { ...ctx, date: ctx.req.simulationDate };
-  const years = age(ctx.req.dateOfBirth, registration.date);
+/** Article 18(1) uses the age at registration. There is no known latest date (PD-416). */
+export function futureRegistrationOath(ctx: MyContext, earliest: IsoDate) {
+  const years = age(ctx.req.dateOfBirth, earliest);
   return oath(
-    registration,
+    { ...ctx, date: earliest },
     true,
     years === undefined || years < v.registrationOathAge.value,
   );

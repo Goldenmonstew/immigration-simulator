@@ -167,7 +167,7 @@ export const myFormZh = {
   'my.hint.pendingApplication':
     '只用于“宪法修正案生效后”一栏：修正案生效前已递交、生效时仍在审理的申请按未修正的宪法处理。现行规则一栏不读这一项。',
   'my.hint.pendingFiledOn':
-    '该栏按这一天核对申请日的年龄与年限，不随模拟日期变化；不填则这些条件待确认。',
+    '该栏以原递交日核对申请年龄与居住年限。留空时，只有截至模拟日的所有可能递交日结论一致，才给出确定结果。',
   'my.hint.propertyValueRm': '已购或拟购住宅的价值。',
   'my.hint.contractStart':
     '远程雇员填雇佣合同开始日；自由职业者填最近一份客户合同的开始日。',
@@ -426,7 +426,7 @@ export const myFormEn: Record<keyof typeof myFormZh, string> = {
   'my.hint.pendingApplication':
     'Used only by the “once the constitutional amendment is in force” column: an application made before the amendment comes into force and still pending when it does is decided under the unamended Constitution. The current rules column does not read this answer.',
   'my.hint.pendingFiledOn':
-    'That column checks the age and residence on the application date on this day, whatever the simulation date. Left blank, those conditions need confirmation.',
+    'The amendment column checks the application age and residence requirements on the original filing date. If you leave this blank, a requirement gets a definite result only if it is the same on every possible filing date up to the simulation date.',
   'my.hint.propertyValueRm':
     'The value of the residence bought or to be bought.',
   'my.hint.contractStart':

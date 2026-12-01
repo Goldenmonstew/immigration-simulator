@@ -371,7 +371,63 @@ describe('registration of a citizen’s child, Articles 15(2) and 15A as amended
     expect(cond(p, 'my.cit.amendment-saving').explanation).toContain(day);
   });
 
-  // SRC-500 Art. 18(1): the age at registration determines the prior oath.
+  // SRC-500 Art. 18(1) p42: the age at registration determines the prior oath.
+  // SRC-515 (PD-416) gives no latest registration date, even for a young child.
+  test.each([
+    ['new', 'well under the threshold', '2016-01-01', 'UNKNOWN'],
+    ['new', 'one week short of the threshold', '2008-12-08', 'UNKNOWN'],
+    ['new', 'at the threshold', '2008-12-01', 'NOT_MET'],
+    ['pending', 'well under the threshold', '2016-01-01', 'UNKNOWN'],
+    ['pending', 'one week short of the threshold', '2008-12-08', 'UNKNOWN'],
+    ['pending', 'at the threshold', '2008-12-01', 'NOT_MET'],
+    ['unanswered', 'well under the threshold', '2016-01-01', 'UNKNOWN'],
+    ['unanswered', 'one week short of the threshold', '2008-12-08', 'UNKNOWN'],
+    ['unanswered', 'at the threshold', '2008-12-01', 'NOT_MET'],
+  ] as const)(
+    'child registration (%s), filed %s, uses the age at registration for the prior oath',
+    (scenario, _, dateOfBirth, status) => {
+      const id = 'my.cit.child-registration';
+      const child = {
+        ...young,
+        simulationDate: '2026-12-01',
+        dateOfBirth,
+        citizenship: { renounceOtherNationality: 'no' },
+        locale: 'en',
+      } satisfies MyFullRequest;
+      const req =
+        scenario === 'pending'
+          ? pending(child, 'child', child.simulationDate)
+          : scenario === 'new'
+            ? pending(child, 'none')
+            : child;
+      const pathway = amended(id, req);
+      const oath = cond(pathway, 'my.cit.renunciation-oath');
+      expect(oath).toMatchObject({ status, kind: 'requirement' });
+      expect(oath.sources).toContainEqual({
+        srcId: 'SRC-500',
+        locator: 'Art. 18(1) p42',
+      });
+      if (status === 'UNKNOWN') {
+        expect(oath.explanation).toContain('18 or over at registration');
+        expect(oath.explanation).toContain('if they are still under 18');
+        expect(oath.pendingDetails).toEqual(['PD-416']);
+        expect(cond(pathway, 'my.cit.age').status).toBe('MET');
+      } else {
+        expect(oath.explanation).toContain(
+          'is registered only after taking the oath',
+        );
+      }
+      expect(current(id, req)).toEqual(current(id, child));
+      expect(cond(current(id, req), 'my.cit.renunciation-oath')).toMatchObject(
+        status === 'UNKNOWN'
+          ? { status: 'MET', kind: 'information', applicable: false }
+          : { status: 'NOT_MET', kind: 'requirement' },
+      );
+    },
+  );
+
+  // Registration after the simulation date can already be over the threshold
+  // even when the known original filing date was just before it.
   test.each(['my.cit.child-registration', 'my.cit.wife-registration'] as const)(
     'a pending %s requires the oath once the applicant reaches the registration age',
     (id) => {
@@ -399,28 +455,9 @@ describe('registration of a citizen’s child, Articles 15(2) and 15A as amended
       ]);
       expect(oath(p).explanation).not.toContain('if they are still under 18');
       expect(oath(amended(id, pending(req, route))).status).toBe('NOT_MET');
-      const stillMinor = { ...req, simulationDate: filedOn };
-      const conditional = oath(amended(id, stillMinor));
-      expect([conditional.status, conditional.kind]).toEqual([
-        'UNKNOWN',
-        'requirement',
-      ]);
-      expect(conditional.explanation).toContain(
-        'if the applicant is 18 or over at registration',
-      );
-      expect(conditional.explanation).toContain('if they are still under 18');
       expect(
-        oath(
-          amended(id, {
-            ...stillMinor,
-            citizenship: {
-              ...stillMinor.citizenship,
-              pendingChild: undefined,
-              pendingWife: undefined,
-            },
-          }),
-        ).status,
-      ).toBe('UNKNOWN');
+        oath(amended(id, { ...req, simulationDate: filedOn })),
+      ).toMatchObject({ status: 'UNKNOWN', kind: 'requirement' });
       expect(oath(p).sources).toContainEqual({
         srcId: 'SRC-500',
         locator: 'Art. 18(1) p42',
