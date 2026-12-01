@@ -13,7 +13,7 @@ import {
 import {
   basicFields,
   citizenshipRouteFields,
-  citizenshipSections,
+  citizenshipSectionsFor,
   commonSections,
   feeFields,
   GERMANY_ROUTE_GROUPS,
@@ -258,7 +258,7 @@ function GermanyStep({ draft, errors, update }: StepProps) {
       {draft.step === 4 && (
         <>
           {renderCollapsibleSections(
-            citizenshipSections,
+            citizenshipSectionsFor(draft.routes, draft),
             draft.citizenship ?? {},
             'de-nat',
             (key, value) =>

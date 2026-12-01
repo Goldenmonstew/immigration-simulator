@@ -13,6 +13,14 @@ import type { IsoDate } from './types';
 
 const p = germanyFull2026_11.values;
 const time = germany2026_11.values;
+const brandenburgDeclaration = p.citizenshipBrandenburgDeclarationFromMonth;
+const [brandenburgYear, brandenburgMonth] =
+  brandenburgDeclaration.value.split('-');
+const brandenburgMonthAndYear = new Intl.DateTimeFormat('en-GB', {
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+}).format(new Date(`${brandenburgDeclaration.value}-01T00:00:00Z`));
 type Answer = boolean | undefined;
 type Decision = 'accepted' | 'refused' | 'pending';
 // Exact printed AufenthG sections on the exclusion list in § 10(1) no. 2 StAG.
@@ -606,6 +614,30 @@ export const citizenshipAdvisoryIds = new Set<string>([
   'DE-C61-guidance',
 ]);
 
+const citizenshipCapacity = (
+  on: IsoDate,
+  birthDate: IsoDate | undefined,
+  canActWithoutGuardian: Answer,
+) =>
+  all(
+    atLeast(ageAt(birthDate, on), p.citizenshipProcedureAge.value),
+    canActWithoutGuardian,
+  );
+
+export function historicalResponsibilityApplies(
+  route: string,
+  request: Pick<DeFullRequest, 'simulationDate' | 'birthDate' | 'citizenship'>,
+) {
+  return (
+    (route === 'R07' || route === 'R08' || route === 'R16') &&
+    citizenshipCapacity(
+      request.simulationDate,
+      request.birthDate,
+      request.citizenship?.canActWithoutGuardian,
+    ) !== false
+  );
+}
+
 export function citizenshipChecks(
   route: string,
   req: DeFullRequest,
@@ -615,10 +647,7 @@ export function citizenshipChecks(
   const age = ageAt(req.birthDate, sim);
   const adultProcedure = p.citizenshipProcedureAge.value;
   const capacity = (on: IsoDate) =>
-    all(
-      atLeast(ageAt(req.birthDate, on), adultProcedure),
-      a.canActWithoutGuardian,
-    );
+    citizenshipCapacity(on, req.birthDate, a.canActWithoutGuardian);
   const capable = capacity(sim);
   const statutoryCapacity = any(
     capacity(a.applicationOn ?? sim),
@@ -816,25 +845,61 @@ export function citizenshipChecks(
       'Confirm the centre of life in Germany and a permanent right, Swiss-agreement permit, Blue Card or other qualifying status at decision. An unidentified card or provisional document needs review.',
     ],
   );
+  const federalDeclaration = p.citizenshipHistoricalResponsibilityFrom;
+  const saxonyAnhaltDeclaration = p.citizenshipSaxonyAnhaltDeclarationFrom;
+  const federalDeclarationApplies = sim >= federalDeclaration.value;
+  const saxonyAnhaltPractice = sim >= saxonyAnhaltDeclaration.value;
+  // The record gives a month, so display the advisory at month precision.
+  const brandenburgPracticeConfirmed =
+    sim.slice(0, 7) >= brandenburgDeclaration.value;
   add(
     'C48',
     '宪制、忠诚及历史责任声明',
     'Constitutional, loyalty and historical-responsibility declarations',
-    any(
-      exemptFromDeclaration,
-      all(
-        a.constitutionalAndLoyaltyDeclaration,
-        a.historicalResponsibilityDeclaration,
-      ),
-    ),
+    historicalResponsibilityApplies(route, req)
+      ? any(
+          exemptFromDeclaration,
+          all(
+            a.constitutionalAndLoyaltyDeclaration,
+            // Preserve the existing simulator result for older drafts and links.
+            a.historicalResponsibilityDeclaration,
+          ),
+        )
+      : true,
     [
-      src(101, '§ 10 Abs. 1 Satz 1 Nr. 1, 1a, Sätze 2–3; § 11'),
-      src(106, 'Nr. 10.1.1 Rdn. 14; Rdn. 137'),
+      src(
+        101,
+        federalDeclarationApplies
+          ? '§ 10 Abs. 1 Satz 1 Nr. 1, 1a, Sätze 2–3; § 11'
+          : '§ 10 Abs. 1 Satz 1 Nr. 1',
+      ),
+      ...(route === 'R16' ? [src(101, '§ 10 Abs. 2')] : []),
+      ...(federalDeclarationApplies ? federalDeclaration.sources : []),
+      ...(saxonyAnhaltPractice ? saxonyAnhaltDeclaration.sources : []),
+      ...(brandenburgPracticeConfirmed ? brandenburgDeclaration.sources : []),
     ],
     'PD-358',
     [
-      '核对本人对自由民主宪制、历史责任和保护犹太生活等事项的真实声明及行为能力。',
-      'Check personal, truthful declarations on the democratic constitutional order, historical responsibility and protection of Jewish life, subject to capacity.',
+      '核对本人是否具备作出宪制承诺及忠诚声明的行为能力，以及声明是否真实。' +
+        (federalDeclarationApplies
+          ? ' 联邦适用说明把保护犹太生活、承认德国与以色列的特殊关系及以色列的安全与生存权列入历史责任声明的涵义。'
+          : ' 在联邦 Nr. 1a 生效前，历史责任声明的回答沿用旧版模拟器的评估口径。') +
+        (saxonyAnhaltPractice
+          ? ' 萨克森-安哈尔特在交付入籍证书前要求书面承认以色列生存权。州驻联邦代表处说明，拒签时不交付证书。'
+          : '') +
+        (brandenburgPracticeConfirmed
+          ? ` 勃兰登堡州政府确认自 ${brandenburgYear} 年 ${Number(brandenburgMonth)} 月初起要求承认以色列生存权。确切日期、书面形式及拒签处理待确认（PD-525）。`
+          : ''),
+      'Check the applicant’s capacity to make the constitutional and loyalty declarations and whether those declarations are genuine.' +
+        (federalDeclarationApplies
+          ? ' Federal guidance explains that the historical-responsibility declaration covers protecting Jewish life, recognising Germany’s special relationship with Israel, and recognising Israel’s security and right to exist.'
+          : ' Before federal Nr. 1a took effect, the historical-responsibility answer retains its meaning in the earlier simulator.') +
+        (saxonyAnhaltPractice
+          ? ' Saxony-Anhalt requires written recognition of Israel’s right to exist before handing over the naturalisation certificate. The state’s federal delegation says the certificate is withheld if the applicant refuses to sign.'
+          : '') +
+        (brandenburgPracticeConfirmed
+          ? ` Brandenburg confirmed that it has required recognition of Israel’s right to exist since early ${brandenburgMonthAndYear}. The exact date, written form and treatment of refusals remain unconfirmed (PD-525).`
+          : ''),
     ],
   );
   add(

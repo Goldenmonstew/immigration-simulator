@@ -17,6 +17,12 @@ export function JapanWhatIfControls({
   errors,
 }: WhatIfControlsProps<JapanDraft, JapanWhatIf>) {
   const { t } = useTranslation();
+  const retention =
+    afterDraft.permanentResidence.routes.length > 0 &&
+    afterDraft.permanentResidence.evidence.status?.kind === 'permanent';
+  const otherRoutes =
+    afterDraft.naturalisation.routes.length > 0 ||
+    afterDraft.reentry.length > 0;
   function choice(
     field:
       | 'prJapaneseB1'
@@ -60,7 +66,15 @@ export function JapanWhatIfControls({
   return (
     <>
       <div className={styles.field}>
-        <label htmlFor={ids.date}>{t('jp.whatif.date')}</label>
+        <label htmlFor={ids.date}>
+          {t(
+            retention
+              ? otherRoutes
+                ? 'jp.whatif.filingAndRetentionDate'
+                : 'jp.whatif.retentionDate'
+              : 'jp.whatif.date',
+          )}
+        </label>
         <input
           id={ids.date}
           type="date"
@@ -73,7 +87,11 @@ export function JapanWhatIfControls({
               : 'jp-whatif-date-hint'
           }
         />
-        <p id="jp-whatif-date-hint">{t('jp.whatif.dateEvidence')}</p>
+        <p id="jp-whatif-date-hint">
+          {(!retention || otherRoutes) && t('jp.whatif.dateEvidence')}
+          {retention &&
+            (otherRoutes ? ' ' : '') + t('jp.whatif.retentionDateEvidence')}
+        </p>
         {error('date')}
       </div>
       {!!afterDraft.permanentResidence.routes.length && (

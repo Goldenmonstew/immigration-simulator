@@ -1,11 +1,15 @@
-import { japan2026_11, japanFull2026_11 } from '@uk-immigration/policy-data';
+import {
+  japan2026_11,
+  japanFull2026_11,
+  japanRevocation2027_04,
+} from '@uk-immigration/policy-data';
 import { t, type TranslationKey } from '../i18n';
 import {
   prRouteFields,
   natRouteFields,
   travelRouteFields,
 } from './japan-fields';
-import { japanRules } from './japan-policy-rules';
+import { japanRevocationRules, japanRules } from './japan-policy-rules';
 import { withPolicySources, type PolicyRuleSet } from './policy';
 
 function title(key: TranslationKey) {
@@ -26,6 +30,25 @@ const set: PolicyRuleSet = {
   ],
 };
 
+const revocation = japanRevocation2027_04;
+const reformSet: PolicyRuleSet = {
+  id: revocation.ruleSetId,
+  title: title('jp.policy.revocationTitle'),
+  kind: 'LAW',
+  status: 'IN_FORCE_FUTURE_VERSION',
+  effectiveFrom: revocation.values.effectiveFrom.value,
+  effectiveFromStatus: title('jp.policy.enactedFrom'),
+  sources: [
+    {
+      srcId: 'SRC-441',
+      locator: '第22条第2項、第22条の4第1項第8・9号、第22条の6、附則第25条',
+    },
+    ...revocation.values.effectiveFrom.sources,
+    { srcId: 'SRC-630', locator: '第1–第4 (p2–p11)' },
+    { srcId: 'SRC-631', locator: 'Q1–Q17' },
+  ],
+};
+
 const longest = full.values.longestPeriod;
 const statusSummary = (locale: 'zh-CN' | 'en') =>
   t('jp.policy.statusSummary', locale)
@@ -33,9 +56,11 @@ const statusSummary = (locale: 'zh-CN' | 'en') =>
     .replaceAll('{ikusei}', String(longest.value.maximumMonths.ikuseiShuro));
 
 export const japanPolicy = withPolicySources({
-  ruleSets: [set],
-  displayedRuleSets: [set],
+  ruleSets: [set, reformSet],
+  displayedRuleSets: [set, reformSet],
+  useResultRuleSets: true,
   pathways: [
+    { id: 'jp.pr.retention', title: title('jp.pr.retention') },
     ...Object.keys(prRouteFields).map((name) => ({
       id: `jp.pr.${name}`,
       title: title(`jp.pr.${name}` as TranslationKey),
@@ -49,8 +74,11 @@ export const japanPolicy = withPolicySources({
       title: title(`jp.travel.${name}` as TranslationKey),
     })),
   ],
-  parameters: { [set.id]: { ...full, values: { ...time, ...full.values } } },
-  rules: { [set.id]: japanRules },
+  parameters: {
+    [set.id]: { ...full, values: { ...time, ...full.values } },
+    [reformSet.id]: revocation,
+  },
+  rules: { [set.id]: japanRules, [reformSet.id]: japanRevocationRules },
   changelog: [
     {
       date: time.naturalisationPracticeFrom.value,
@@ -83,6 +111,14 @@ export const japanPolicy = withPolicySources({
       summary: statusSummary('zh-CN'),
       summaryEn: statusSummary('en'),
       sources: [...longest.sources],
+    },
+    {
+      date: revocation.values.effectiveFrom.value,
+      title: t('jp.policy.revocationChange'),
+      titleEn: t('jp.policy.revocationChange', 'en'),
+      summary: t('jp.policy.revocationSummary'),
+      summaryEn: t('jp.policy.revocationSummary', 'en'),
+      sources: [...reformSet.sources],
     },
   ],
 });

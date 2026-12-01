@@ -1,4 +1,7 @@
-import { canadaFull2026_11 as ca } from '@uk-immigration/policy-data';
+import {
+  canadaFull2026_11 as ca,
+  canadaSourcePages as pages,
+} from '@uk-immigration/policy-data';
 import { addMonths, addYears, fullYears } from '../dates';
 import type { IsoDate } from '../types';
 import {
@@ -65,6 +68,13 @@ export interface FamilyAnswers {
   partnershipSince?: IsoDate;
   legalOrPracticalBarriersConfirmed?: boolean;
   sponsoredOutsideCanada?: boolean;
+  /**
+   * The sponsor did not become a permanent resident through a prior
+   * application; or the partner accompanied them, was examined or was never
+   * a family member from filing to becoming a permanent resident; or an
+   * exception is confirmed (IRPR ss.117(9)(d), 125(1)(d); SRC-662 p.5).
+   */
+  partnerPriorExamOrExceptionConfirmed?: boolean;
   /** For the sponsored child, or for a partner's sole accompanying child. */
   child?: DependentChildAnswers & {
     parentageConfirmed?: boolean;
@@ -376,6 +386,26 @@ export function familyChecks({ req, L, check }: Context): Item[] {
       : undefined;
   const qcOnly = (value: boolean | undefined) =>
     qc === undefined ? undefined : !qc || value;
+  // The regulatory exclusion, SRC-662 timing and SRC-570 guidance apply to both checks.
+  const policyFrom = v.undeclaredMemberPolicyFrom.value;
+  const pilotInstructions = v.undeclaredMemberPilotInstructionsFrom.value;
+  const exclusion =
+    L(
+      '按 IRPR s.117(9)(d)（家庭类）与 s.125(1)(d)（SCLPC 类），担保人以往申请并成为永久居民的，应核对从递交 PR 申请到成为永久居民的整个期间。被担保人在这段期间曾是担保人的不随行家庭成员且未接受检查的，会被排除。是否申报不改变这一条的适用条件。IRPR s.1(3) 的家庭成员包括配偶、同居伴侣、本人或其配偶或同居伴侣的受抚养子女，以及这些受抚养子女的受抚养子女。期间结婚的，须核对配偶关系。整个期间仅为婚姻性伴侣的，不因该关系属于这里的家庭成员。',
+      ' Under IRPR s.117(9)(d) (family class) and s.125(1)(d) (SCLPC class), if the sponsor previously applied for and became a permanent resident, check the entire period from filing the PR application to becoming a permanent resident. The exclusion applies if the applicant was the sponsor’s non-accompanying family member at any point in that period and was never examined in that application. The test applies regardless of declaration. Under IRPR s.1(3), family members are the person’s spouse or common-law partner, any dependent child of the person or of that spouse or partner, and any dependent child of those children. A marriage during that period must be considered. A person who was solely a conjugal partner throughout that period does not qualify as a family member through that relationship.',
+    ) +
+    L(
+      '官员认定被担保人当时根据 IRPA 或适用的旧法无须受检，因此未受检的，可适用 s.117(10) 或 s.125(2)。但如果官员认定在那次申请时，担保人已获告知可以安排被担保人接受检查、也有能力安排，却未作安排或被担保人未到场，或者被担保人是担保人的配偶、当时分居且未受检，则 s.117(11) 或 s.125(3) 恢复排除。',
+      ' Under s.117(10) or s.125(2), the exception applies when the applicant went unexamined because an officer determined that examination was not required under the IRPA or the applicable former Act. Under s.117(11) or s.125(3), the exclusion still applies if an officer determines that, at the time of the prior application, the sponsor was told that the applicant could be examined and was able to make them available, but failed to do so or the applicant did not attend. It also applies if the officer determines that the applicant was the sponsor’s spouse, was living separately from them and went unexamined.',
+    ) +
+    L(
+      `若受排除，${policyLastReceipt} 以后收件的申请按上述法定例外或人道理由处理。${policyLastReceipt} 及以前收件的申请适用豁免这一排除的公共政策，须同时满足三个条件。被担保人须是家庭类的配偶、同居伴侣、婚姻性伴侣或受抚养子女，或 SCLPC 类的配偶或同居伴侣。担保人须以重新安置难民、受保护人、家庭类被担保的配偶、同居伴侣、婚姻性伴侣或受抚养子女，或 SCLPC 类被担保的配偶或同居伴侣身份取得 PR。该家庭成员若当时申报并受检，不会使担保人失去原移民类别的资格。担保人以私人担保难民身份来加的，不能仅因当时申报该家庭成员会提高原担保方的财务要求而排除该家庭成员适用公共政策。`,
+      ` Where the exclusion applies, applications received after ${policyLastReceipt} rely on the statutory exception above or humanitarian and compassionate considerations. The exempting public policy for applications received on or before ${policyLastReceipt} has three requirements. The applicant must be a family-class spouse, common-law partner, conjugal partner or dependent child, or an SCLPC spouse or common-law partner. The sponsor must have become a permanent resident as a resettled refugee, a protected person, a sponsored family-class spouse, common-law partner, conjugal partner or dependent child, or a sponsored SCLPC spouse or common-law partner. Declaring and examining the family member must not have made the sponsor ineligible in their original immigration class. For sponsors who came as privately sponsored refugees, higher financial requirements for their original sponsors are not, by themselves, a reason to exclude the family member from this public policy.`,
+    ) +
+    L(
+      `${policyFrom} 前收件、且在该日前尚无最终决定的申请，符合时间条件。${policyFrom} 至 ${policyLastReceipt} 收件的申请，符合时间条件，包括上诉或司法复核后在 ${policyLastReceipt} 之后发回重审的申请。该期间内待重新考虑，或上诉或司法复核获准后在该期间内发回 IRCC 作新决定的申请，也符合时间条件。自 ${policyFrom} 起、在 ${pilotInstructions} 试点指引发布前，仅因 s.117(9)(d) 或 s.125(1)(d) 被拒、且遭拒申请人已要求重新评估的，官员应重新考虑该申请。`,
+      ` An application received before ${policyFrom} with no final decision made before that date meets the time condition. An application received from ${policyFrom} to ${policyLastReceipt} meets it, including one sent back for redetermination after ${policyLastReceipt} following litigation or appeal. An application pending reconsideration in that period, or sent back to IRCC for a new decision during that period after an appeal or judicial review was allowed, also meets it. For refusals from ${policyFrom} up to the release of the pilot instructions on ${pilotInstructions} (excluding that date), officers should reconsider if s.117(9)(d) or s.125(1)(d) was the only refusal ground and the refused applicant requested reassessment.`,
+    );
   const ex = L(
     '此分支免除此项。',
     'This requirement does not apply to this branch.',
@@ -435,7 +465,10 @@ export function familyChecks({ req, L, check }: Context): Item[] {
     ),
     check(
       'CA-R73',
-      L('伴侣关系、年龄及真实性', 'Partner relationship, age and genuineness'),
+      L(
+        '伴侣关系、年龄、真实性及先前检查',
+        'Partner relationship, age, genuineness and prior examination',
+      ),
       partner === undefined
         ? undefined
         : !partner ||
@@ -443,19 +476,29 @@ export function familyChecks({ req, L, check }: Context): Item[] {
               age === undefined ? undefined : age >= adult,
               f.genuineAndContinuingRelationship,
               relOk,
+              // IRPR s.117(9)(d), s.125(1)(d) apply to a partner as to a child.
+              f.partnerPriorExamOrExceptionConfirmed,
             ),
       partner === false
         ? ex
         : L(
             `双方关系须持续真实。核对有效婚姻、连续同住 ${v.familyPartnerMonths.value} 个月或已确认的法定例外，或境外伴侣关系及婚姻/同住障碍。`,
             `Confirm a continuing genuine relationship: a recognized marriage, ${v.familyPartnerMonths.value} consecutive months of cohabitation or a confirmed legal exception, or a conjugal relationship abroad with proven barriers.`,
-          ),
+          ) + exclusion,
       [
-        ref('SRC-261', 'IRPR ss.1–2, 4–5, 117, 121, 124–125'),
+        ref(
+          'SRC-261',
+          'IRPR (SRC-261b) ss.1(3), 2, 4–5, 117(9)(d), 117(10)–(11), 121, 124, 125(1)(d), 125(2)–(3)',
+          pages.irpr,
+        ),
         ref(
           'SRC-274',
           'Guide 5289: Sponsoring your spouse, common-law partner or conjugal partner',
         ),
+        ref('SRC-662', 'Sponsorship Appeals, ch. 7, p. 5 and n. 29'),
+        ...v.undeclaredMemberPolicyFrom.sources,
+        ...v.undeclaredMemberPilotInstructionsFrom.sources,
+        ...v.undeclaredMemberPolicyLastReceipt.sources,
       ],
       ['PD-255'],
     ),
@@ -465,8 +508,9 @@ export function familyChecks({ req, L, check }: Context): Item[] {
       partner === undefined
         ? undefined
         : all(
-            // IRPR s.117(9)(d) excludes a sponsored family member who was not
-            // declared and examined (SRC-261b; SRC-274b/c). A partner with no
+            // IRPR s.117(9)(d) excludes a sponsored family member who was a
+            // non-accompanying, unexamined family member when the sponsor
+            // applied for PR (SRC-261b; SRC-274b/c). A partner with no
             // accompanying child brings no child under this check.
             partner && sponsoredChildren === false
               ? true
@@ -493,17 +537,19 @@ export function familyChecks({ req, L, check }: Context): Item[] {
               ),
           ),
       L(
-        `核对被担保子女的先前申报、移民检查及适用例外；配偶或伴侣担保已确认无随行子女时无需此项。直接担保和随行的子女均在完整申请收件日锁龄。当日未满 ${v.familyChildAge.value} 岁者，审理期间须持续无配偶或同居伴侣。已达该年龄者，须自该年龄前持续经济依赖父母，且因身心状况无法自立。联邦申请中每名未满 ${v.childConsentAgeLimit.value} 岁、需要另一位法定家长同意的子女，须有其同意或准许迁居的法院文件。仅提供缺件说明时，等待审查。按 IRPR s.117(9)(d)（家庭类）与 s.125(1)(d)（SCLPC 类），担保人以往申请并成为永久居民，而在那次申请时被担保人是担保人的不随行家庭成员且未接受检查的，不能被担保；是否申报不是条文要件，已申报但未受检同样会被排除。${policyLastReceipt} 以后收件的申请，只能按家庭类 s.117(10)、SCLPC 类 s.125(2) 的例外或人道理由处理。${policyLastReceipt} 及以前收件的申请适用豁免这一排除的公共政策，须同时满足：被担保人是家庭类的配偶、同居伴侣、婚姻性伴侣或受抚养子女，或 SCLPC 类的配偶或同居伴侣；担保人以重新安置难民、受保护人、家庭类被担保的配偶、同居伴侣、婚姻性伴侣或受抚养子女，或 SCLPC 类被担保的配偶或同居伴侣身份取得 PR；该家庭成员若当时申报并受检，不会使担保人失去原移民类别的资格。${v.undeclaredMemberPolicyFrom.value} 前收件、且在该日前尚无最终决定的申请，符合时间条件。${v.undeclaredMemberPolicyFrom.value} 至 ${policyLastReceipt} 收件的申请，符合时间条件，包括在 ${policyLastReceipt} 后发回重审的申请。该期间内待重新考虑，或经上诉或司法复核发回 IRCC 作新决定的申请，也符合时间条件。`,
-        `Check the sponsored child's prior declaration, examination and applicable exceptions; a partner sponsorship confirmed to have no accompanying child needs none. Age locks at complete receipt for both directly sponsored and accompanying children. A child under ${v.familyChildAge.value} on that date must remain unmarried and without a common-law partner throughout processing. Older children must have depended on parental financial support since before that age and remain unable to support themselves due to a physical or mental condition. For each immigrating child under ${v.childConsentAgeLimit.value} on the federal application who needs the other legal parent's consent, check that consent or a court document permitting relocation. An explanation for missing documents awaits review. Under IRPR s.117(9)(d) (family class) and s.125(1)(d) (SCLPC class), a person is excluded if the sponsor previously made an application for permanent residence and became a permanent resident and, at the time of that application, the person was a non-accompanying family member of the sponsor and was not examined. Declaring the person is not part of the test: one declared but not examined is also excluded. Applications received after ${policyLastReceipt} rely on the s.117(10) (family class) or s.125(2) (SCLPC class) exception or humanitarian grounds. Applications received on or before ${policyLastReceipt} fall under the exempting public policy only if the applicant is, in the family class: a spouse, common-law partner, conjugal partner or dependent child; SCLPC class: a spouse or common-law partner; the sponsor became a PR as a resettled refugee, a protected person, a sponsored family class spouse, common-law partner, conjugal partner or dependent child, or a sponsored SCLPC spouse or common-law partner; and the family member, had they been declared and examined, would not have made the sponsor ineligible in that class. An application received before ${v.undeclaredMemberPolicyFrom.value} with no final decision made before that date meets the time condition. An application received from ${v.undeclaredMemberPolicyFrom.value} to ${policyLastReceipt} meets it, including one sent back for redetermination after ${policyLastReceipt}. An application pending reconsideration, or sent back to IRCC for a new decision after an appeal or judicial review was allowed, between ${v.undeclaredMemberPolicyFrom.value} and ${policyLastReceipt} also meets it.`,
-      ),
+        `核对被担保子女的先前申报、移民检查及适用例外；配偶或伴侣担保已确认无随行子女时无需此项。直接担保和随行的子女均在完整申请收件日锁龄。当日未满 ${v.familyChildAge.value} 岁者，审理期间须持续无配偶或同居伴侣。已达该年龄者，须自该年龄前持续经济依赖父母，且因身心状况无法自立。联邦申请中每名未满 ${v.childConsentAgeLimit.value} 岁、需要另一位法定家长同意的子女，须有其同意或准许迁居的法院文件。仅提供缺件说明时，等待审查。`,
+        `Check the sponsored child's prior declaration, examination and applicable exceptions; a partner sponsorship confirmed to have no accompanying child needs none. Age locks at complete receipt for both directly sponsored and accompanying children. A child under ${v.familyChildAge.value} on that date must remain unmarried and without a common-law partner throughout processing. Older children must have depended on parental financial support since before that age and remain unable to support themselves due to a physical or mental condition. For each immigrating child under ${v.childConsentAgeLimit.value} on the federal application who needs the other legal parent's consent, check that consent or a court document permitting relocation. An explanation for missing documents awaits review.`,
+      ) + exclusion,
       [
         ref('SRC-261', 'IRPR ss.2, 25.1, 117(9)–(11), 125'),
         ref(
           'SRC-274',
           'Guide 5289: Definitions of dependent children; Step 5, incomplete applications and “If you’re sponsoring dependent children”, bullet 3 (274c)',
         ),
+        ref('SRC-662', 'Sponsorship Appeals, ch. 7, p. 5 and n. 29'),
         ...v.childConsentAgeLimit.sources,
         ...v.undeclaredMemberPolicyFrom.sources,
+        ...v.undeclaredMemberPilotInstructionsFrom.sources,
         ...v.undeclaredMemberPolicyLastReceipt.sources,
       ],
       ['PD-245', 'PD-255'],

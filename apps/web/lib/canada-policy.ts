@@ -1,4 +1,5 @@
 import {
+  addDays,
   evaluateCanadaFull,
   type CaFullRequest,
   type Locale,
@@ -74,6 +75,15 @@ const branches: (Omit<CaFullRequest, 'simulationDate' | 'locale'> & {
   ...(['high', 'intermediate', 'regulated', 'talent'] as const).map(
     (stream) => ({ quebec: { stream } }),
   ),
+  // Historical diploma evidence reaches PD-530 for the policy catalogue.
+  {
+    simulationDate: addDays(v.quebecSelection.value.diplomaLevelFrom, -1),
+    quebec: {
+      stream: 'high',
+      accompanyingPartner: false,
+      french: { evidence: 'accepted-education' },
+    },
+  },
   { family: { quebec: true } },
 ];
 

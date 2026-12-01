@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { japanRevocation2027_04 } from '../../../packages/policy-data/src/parameters/japan-revocation-2027-04';
 import { en } from '../../web/i18n/en';
 import { zhCN } from '../../web/i18n/zh-CN';
 import { countryPath } from '../../web/lib/site-countries';
@@ -548,6 +549,31 @@ test(
   },
 );
 
+// The shortest questionnaire on the site: one route and its own step.
+test(
+  'a Japanese re-entry questionnaire reaches its result',
+  { tag: '@smoke' },
+  async ({ page }) => {
+    await page.goto(path('simulate'));
+    const form = questionnaire(page);
+    await page.locator('#jp-simulationDate').fill('2027-04-03');
+    await page.locator('#jp-route-travel-ordinary').check();
+    await form
+      .getByRole('button', { name: zhCN['form.continue'], exact: true })
+      .click();
+    await form
+      .getByRole('button', { name: zhCN['form.results'], exact: true })
+      .click();
+    await expect(page).toHaveURL(path('result'));
+    await expect(
+      assessment(page, zhCN).getByRole('heading', {
+        name: '普通再入国許可',
+        exact: true,
+      }),
+    ).toBeVisible();
+  },
+);
+
 test('switching Japanese scenario links in one tab restores the selected route, dates and edit history', async ({
   page,
 }) => {
@@ -882,4 +908,75 @@ test.describe('device in Japan', () => {
       ).toBe(unfinished);
     });
   }
+});
+
+test('the reform column appears beside current law from the questionnaire, and both columns update in the comparison', async ({
+  page,
+}) => {
+  const from = japanRevocation2027_04.values.effectiveFrom.value;
+  const reformTitle = `${from} 起：永住取消与职权变更`;
+  await begin(page, zhCN);
+  await page.locator('#jp-route-pr-general').check();
+  await page.locator('#jp-stayStart').fill('2014-04-01');
+  const next = questionnaire(page).getByRole('button', {
+    name: zhCN['form.continue'],
+    exact: true,
+  });
+  await next.click();
+  await next.click();
+  await page.locator('#jp-pr-general-statusStart').fill('2020-04-01');
+  await page.locator('#jp-pr-general-newStatusStart').fill('2020-04-01');
+  await next.click();
+  // Both evidence sections start collapsed.
+  const closed = questionnaire(page).locator('details:not([open]) > summary');
+  while (await closed.count()) await closed.first().click();
+  await page.locator('#jp-pr-status-kind').selectOption('engineer');
+  // The reform-only questions appear only on the paths that use them.
+  await expect(page.locator('#jp-pr-listedOffenceSentence')).toHaveCount(0);
+  await expect(page.locator('#jp-pr-unpaidReason')).toHaveCount(0);
+  await page.locator('#jp-pr-criminalHistory').selectOption('none');
+  await page.locator('#jp-pr-tax').selectOption('unpaid');
+  // Filing evidence predates the grant and is not asked again for revocation.
+  await expect(page.locator('#jp-pr-unpaidReason')).toHaveCount(0);
+  await next.click();
+  await questionnaire(page)
+    .getByRole('button', { name: zhCN['form.results'], exact: true })
+    .click();
+
+  await expect(page).toHaveURL(path('result'));
+  const current = assessment(page, zhCN);
+  const reform = page.getByRole('region', { name: reformTitle, exact: true });
+  await expect(current).toBeVisible();
+  await expect(reform).toBeVisible();
+  await expect(
+    reform.getByText(
+      zhCN['policy.IN_FORCE_FUTURE_VERSION.effectiveFrom'].replace(
+        '{date}',
+        from,
+      ),
+      { exact: true },
+    ),
+  ).toBeVisible();
+  await expect(
+    page.getByText(zhCN['jp.result.reformNotice'], { exact: true }),
+  ).toBeVisible();
+  await expect(reform).toContainText(`${from} 起本栏的规则已经施行`);
+  await expect(
+    reform
+      .locator('[data-status="UNKNOWN"]')
+      .getByText('没有故意不缴公租公課（第8号）', { exact: true }),
+  ).toHaveCount(1);
+  await expect(current).not.toContainText('公租公課（第8号）');
+
+  await page
+    .getByRole('main')
+    .getByRole('link', { name: zhCN['whatif.title'], exact: true })
+    .first()
+    .click();
+  const compared = page.getByRole('region', { name: reformTitle, exact: true });
+  await expect(assessment(page, zhCN)).toBeVisible();
+  await expect(compared).toContainText(`${from} 起本栏的规则已经施行`);
+  await page.locator('#jp-whatif-date').fill('2026-12-01');
+  await expect(compared).toContainText('在此之前不适用');
+  await expect(assessment(page, zhCN)).toContainText('2026-12-01');
 });

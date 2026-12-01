@@ -85,6 +85,15 @@ function readBack(state: State) {
   expect(page.draft).toEqual(gameDraft(state));
   expect(page.draft!.simulationDate).toBe(state.date);
   expect(view(page.result!)).toEqual(view(state.result));
+  // The result page adds the Act A1752 column (task 153). The game's routes
+  // are permanent residence and passes, which the Act leaves unchanged.
+  expect(page.result!.columns.map((column) => column.id)).toEqual([
+    'my.current-law-2026-11',
+    'my.constitution-amendment-2025',
+  ]);
+  expect(view({ ...page.result!, columns: [page.result!.columns[1]] })).toEqual(
+    view(state.result),
+  );
   return page;
 }
 

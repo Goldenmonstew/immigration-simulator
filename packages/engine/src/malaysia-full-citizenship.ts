@@ -1,3 +1,4 @@
+import { malaysiaA1752 } from '@uk-immigration/policy-data';
 import { addDays, addMonths, addYears, daysBetween } from './dates';
 import { marriageRegistration } from './malaysia-full-pr';
 import {
@@ -26,7 +27,10 @@ import {
 import type { IsoDate } from './types';
 
 const fc = (locator: string) => ref('SRC-500', locator);
+const act = (locator: string) => ref('SRC-501', locator);
 const amendment = v.constitutionAmendment2025;
+// The Act A1752 column assesses the amended text with its own values.
+const valuesOf = (amended: boolean) => (amended ? malaysiaA1752.values : v);
 
 /**
  * Residence under the Second Schedule Part III s.20: permanent residence
@@ -179,13 +183,85 @@ const residenceRules = (ctx: MyContext) =>
     ` Absences under ${v.shortAbsenceMonths.value} months and those for health or federal or state service count. Time on a pass counts only with the Minister’s consent, and longer absences for education or any other reason only if the Minister approves or prescribes them, so permanent residence is used and the result needs confirmation when only those periods would meet it.`,
   );
 
+function naturalisationResidence(
+  spans: Span[],
+  date: IsoDate,
+  { windowYears, residenceYears, recentMonths } = v.naturalisation.value,
+) {
+  return (
+    daysIn(spans, addYears(date, -windowYears), date) >=
+      daysBetween(addYears(date, -residenceYears), date) &&
+    fullyCovered(spans, addMonths(date, -recentMonths), date)
+  );
+}
+
+function wifeResidence(
+  spans: Span[],
+  date: IsoDate,
+  years = v.wifeRegistration.value.residenceYears,
+) {
+  return fullyCovered(spans, addYears(date, -years), date);
+}
+
+/** Could the recorded residence cover any filing date up to ctx.date? */
+export function couldMeetResidenceAtFiling(
+  ctx: MyContext,
+  naturalisation: boolean,
+  adult?: IsoDate,
+): boolean {
+  const { dateOfBirth: born } = ctx.req;
+  const last = ctx.date;
+  const years = naturalisation
+    ? v.naturalisation.value.residenceYears
+    : v.wifeRegistration.value.residenceYears;
+  if ((adult && adult > last) || (born && addYears(last, -years) < born))
+    return false;
+  const r = residence(ctx, last);
+  if (!r.prKnown || !r.passesKnown) return true;
+  const spans = born
+    ? r.withConsent
+        .map((s) => ({ ...s, start: s.start < born ? born : s.start }))
+        .filter((s) => s.start < s.end)
+    : r.withConsent;
+  const first = spans[0]?.start;
+  if (!first) return false;
+  const from = latest(addYears(first, years), adult ?? first)!;
+  const ok = (date: IsoDate) =>
+    naturalisation
+      ? naturalisationResidence(spans, date, v.naturalisation.value)
+      : wifeResidence(spans, date);
+  // A rolling residence window can have been met before a long absence.
+  return firstDay(from, last, ok) !== undefined;
+}
+
 /** First Schedule oath: Article 19(9) for naturalisation, 18(1) for registration. */
-function oath(ctx: MyContext, registration: boolean): MyCheck {
+function oath(
+  ctx: MyContext,
+  registration: boolean,
+  registrationAgeUncertain = false,
+): MyCheck {
   const { req, date, L } = ctx;
   const answer = req.citizenship?.renounceOtherNationality;
-  const years = age(req.dateOfBirth, date);
+  const years = registrationAgeUncertain
+    ? undefined
+    : age(req.dateOfBirth, date);
+  const minimum = v.registrationOathAge.value;
   // Art. 18(1): registration needs the oath only from 18.
   const ageUnknown = registration && years === undefined && answer === 'no';
+  const introduction = registrationAgeUncertain
+    ? L(
+        `登记日未定。若登记时年满 ${minimum} 岁，须先宣誓才能登记。若届时仍未满 ${minimum} 岁，登记前不须宣誓。誓词`,
+        `The registration date is unknown. The oath is required if the applicant is ${minimum} or over at registration. No prior oath is needed if they are still under ${minimum}. The oath`,
+      )
+    : registration
+      ? L(
+          `年满 ${minimum} 岁者须先宣誓才能登记，`,
+          `Anyone aged ${minimum} or over is registered only after taking the oath, which`,
+        )
+      : L(
+          '获证前须宣誓，',
+          'Before the certificate is granted the applicant takes the oath, which',
+        );
   const c = check(
     'my.cit.renunciation-oath',
     L('宣誓与放弃原国籍', 'Oath and giving up other nationality'),
@@ -198,38 +274,41 @@ function oath(ctx: MyContext, registration: boolean): MyCheck {
       fc('Art. 24(1) p49'),
       ref('SRC-516', 'p3'),
     ],
-    (registration
-      ? L(
-          `年满 ${v.registrationOathAge.value} 岁者须先宣誓才能登记，`,
-          `Anyone aged ${v.registrationOathAge.value} or over is registered only after taking the oath, which`,
-        )
-      : L(
-          '获证前须宣誓，',
-          'Before the certificate is granted the applicant takes the oath, which',
-        )) +
+    introduction +
       L(
         '誓词放弃对任何外国的一切效忠；宪法不承认双重国籍，自愿取得外国国籍可被褫夺。放弃原国籍的期限与证明方式未公布。',
         ' renounces all allegiance to any other country. The Constitution does not recognise dual citizenship, and voluntarily acquiring another may lead to deprivation. No deadline or proof for renouncing the old nationality is published.',
       ) +
-      (ageUnknown
+      (ageUnknown && !registrationAgeUncertain
         ? L(
-            `未填生日，无法确认是否已满 ${v.registrationOathAge.value} 岁而须宣誓。`,
-            ` No date of birth is entered, so whether the applicant is ${v.registrationOathAge.value} or over and must take the oath is unknown.`,
+            `未填生日，无法确认是否已满 ${minimum} 岁而须宣誓。`,
+            ` No date of birth is entered, so whether the applicant is ${minimum} or over and must take the oath is unknown.`,
           )
         : ''),
-    answer === 'unsure' ? ['PD-418'] : [],
+    [
+      ...(registrationAgeUncertain ? ['PD-416'] : []),
+      ...(answer === 'unsure' ? ['PD-418'] : []),
+    ],
   );
-  return registration &&
-    years !== undefined &&
-    years < v.registrationOathAge.value
+  return registration && years !== undefined && years < minimum
     ? inapplicable(
         c,
         L(
-          `未满 ${v.registrationOathAge.value} 岁的登记不须宣誓。`,
-          `No oath is needed to register someone under ${v.registrationOathAge.value}.`,
+          `未满 ${minimum} 岁的登记不须宣誓。`,
+          `No oath is needed to register someone under ${minimum}.`,
         ),
       )
     : c;
+}
+
+/** Article 18(1) uses the age at registration. There is no known latest date (PD-416). */
+export function futureRegistrationOath(ctx: MyContext, earliest: IsoDate) {
+  const years = age(ctx.req.dateOfBirth, earliest);
+  return oath(
+    { ...ctx, date: earliest },
+    true,
+    years === undefined || years < v.registrationOathAge.value,
+  );
 }
 
 function amendmentInfo(ctx: MyContext, change: string): MyCheck {
@@ -248,9 +327,55 @@ function amendmentInfo(ctx: MyContext, change: string): MyCheck {
   );
 }
 
-export function assessNaturalisation(ctx: MyContext): MyPathway {
+/** New Article 18(1a), added by Act A1752 s.5. */
+function registeredMinorOath(ctx: MyContext, ifMinor: boolean) {
+  const { newMinAge: adult, oathMonths } = amendment.value;
+  return ifMinor
+    ? ctx.L(
+        `若登记时未满 ${adult} 岁，须在满 ${adult} 岁后 ${oathMonths} 个月内宣誓，否则丧失公民身份（新 Art. 18(1a)）。`,
+        ` Anyone registered under ${adult} must take the oath within ${oathMonths} months of turning ${adult} or cease to be a citizen (new Article 18(1a)).`,
+      )
+    : ctx.L(
+        `未满 ${adult} 岁登记为公民者，须在满 ${adult} 岁后 ${oathMonths} 个月内宣誓，否则丧失公民身份（新 Art. 18(1a)）。`,
+        `Anyone registered under ${adult} must take the oath within ${oathMonths} months of turning ${adult} or cease to be a citizen (new Article 18(1a)).`,
+      );
+}
+
+/** New Article 15(1)(c), added by Act A1752 s.2(a)(iii). */
+function wifeMalay(ctx: MyContext): MyCheck {
+  const { L } = ctx;
+  const malay = ctx.req.language?.malay;
+  return check(
+    'my.cit.malay-language',
+    L('马来语知识', 'Knowledge of Malay'),
+    undefined,
+    [act('s.2(a)(iii) p4')],
+    L(
+      '修正案新增：须有足够的马来语知识（新 Art. 15(1)(c)）；对公民之妻如何评估未公布。',
+      'Added by the amendment: adequate knowledge of Malay is required (new Article 15(1)(c)). How it is assessed for a citizen’s wife is not published.',
+    ) + malayRating(ctx, malay),
+    ['PD-511'],
+  );
+}
+
+function malayRating(
+  ctx: MyContext,
+  malay: NonNullable<MyContext['req']['language']>['malay'],
+) {
+  return malay
+    ? ctx.L(
+        `所填自评为${{ weak: '弱', moderate: '一般', good: '良好', 'very-good': '很好' }[malay]}。`,
+        ` Self-rated ${{ weak: 'weak', moderate: 'moderate', good: 'good', 'very-good': 'very good' }[malay]}.`,
+      )
+    : '';
+}
+
+export function assessNaturalisation(
+  ctx: MyContext,
+  amended = false,
+): MyPathway {
   const { req, date, L } = ctx;
-  const n = v.naturalisation.value;
+  const n = valuesOf(amended).naturalisation.value;
   const c = req.citizenship;
   const years = age(req.dateOfBirth, date);
   const adult = req.dateOfBirth && birthday(req.dateOfBirth, n.minAge);
@@ -258,7 +383,9 @@ export function assessNaturalisation(ctx: MyContext): MyPathway {
     'my.cit.age',
     L('申请日年龄', 'Age on the application date'),
     years === undefined ? undefined : years >= n.minAge,
-    [fc('Art. 19(1) p44'), ref('SRC-512', 'Conditions')],
+    amended
+      ? [act('s.6(a) p5'), fc('Art. 19(1) p44')]
+      : [fc('Art. 19(1) p44'), ref('SRC-512', 'Conditions')],
     L(
       `申请日须年满 ${n.minAge} 岁。`,
       `The applicant must be at least ${n.minAge} on the application date.`,
@@ -274,10 +401,7 @@ export function assessNaturalisation(ctx: MyContext): MyPathway {
   const start = adult && adult > date ? adult : date;
   const until = horizon(ctx, start, n.windowYears);
   const r = residence(ctx, addDays(until, 1));
-  const ok = (s: Span[], d: IsoDate) =>
-    daysIn(s, addYears(d, -n.windowYears), d) >=
-      daysBetween(addYears(d, -n.residenceYears), d) &&
-    fullyCovered(s, addMonths(d, -n.recentMonths), d);
+  const ok = (s: Span[], d: IsoDate) => naturalisationResidence(s, d, n);
   const met = verdict(r, (s) => ok(s, date));
   const first = earliestResidence(r, start, until, n.residenceYears, ok);
   const residenceCheck = check(
@@ -339,13 +463,7 @@ export function assessNaturalisation(ctx: MyContext): MyPathway {
     L(
       '须有足够的马来语知识；国民登记局以马来语知识测试（UPBM）评估，形式、及格线与豁免未公开。',
       'Adequate knowledge of Malay is required. The National Registration Department assesses it with the Malay knowledge test (UPBM), whose format, pass mark and exemptions are not published.',
-    ) +
-      (malay
-        ? L(
-            `所填自评为${{ weak: '弱', moderate: '一般', good: '良好', 'very-good': '很好' }[malay]}。`,
-            ` Self-rated ${{ weak: 'weak', moderate: 'moderate', good: 'good', 'very-good': 'very good' }[malay]}.`,
-          )
-        : ''),
+    ) + malayRating(ctx, malay),
     ['PD-414'],
   );
 
@@ -389,7 +507,11 @@ export function assessNaturalisation(ctx: MyContext): MyPathway {
   const special = info(
     'my.cit.special-circumstances',
     L('特殊情形下的归化', 'Naturalisation in special circumstances'),
-    [fc('Art. 19(2) p44'), ref('SRC-516', 'p2–3')],
+    [
+      ...(amended ? [act('s.6(b) p5')] : []),
+      fc('Art. 19(2) p44'),
+      ref('SRC-516', 'p2–3'),
+    ],
     L(
       '宪法另允许政府在其认为合适的特殊情形下授予，条件文字相同；没有公开准则，执法机构诚信委员会建议制定标准作业程序。',
       'The Constitution also lets the Government grant it in special circumstances on the same wording. No criteria are published, and the Enforcement Agency Integrity Commission has recommended a standard procedure.',
@@ -453,13 +575,17 @@ export function assessNaturalisation(ctx: MyContext): MyPathway {
     special,
     ...fees,
     afterGrant,
-    amendmentInfo(
-      ctx,
-      L(
-        `生效后归化年龄将由 ${n.minAge} 岁降为 ${amendment.value.newMinAge} 岁。`,
-        ` Once in force, the naturalisation age falls from ${n.minAge} to ${amendment.value.newMinAge}.`,
-      ),
-    ),
+    ...(amended
+      ? []
+      : [
+          amendmentInfo(
+            ctx,
+            L(
+              `生效后归化年龄将由 ${n.minAge} 岁降为 ${amendment.value.newMinAge} 岁。`,
+              ` Once in force, the naturalisation age falls from ${n.minAge} to ${amendment.value.newMinAge}.`,
+            ),
+          ),
+        ]),
   ];
   return assemble(
     ctx,
@@ -486,9 +612,16 @@ export function assessNaturalisation(ctx: MyContext): MyPathway {
   );
 }
 
-export function assessWifeRegistration(ctx: MyContext): MyPathway {
+export function assessWifeRegistration(
+  ctx: MyContext,
+  amended = false,
+): MyPathway {
   const { req, date, L } = ctx;
-  const w = v.wifeRegistration.value;
+  const w = valuesOf(amended).wifeRegistration.value;
+  // New Article 18(1a) reaches a wife registered under 18 (SRC-501 s.5).
+  const wifeAge = age(req.dateOfBirth, date);
+  const minorOath =
+    amended && (wifeAge === undefined || wifeAge < amendment.value.newMinAge);
   const tie = req.family?.tie;
   const wife = tie === 'wife-of-citizen';
   const subsists = marriageSubsists(ctx);
@@ -510,8 +643,7 @@ export function assessWifeRegistration(ctx: MyContext): MyPathway {
   );
   const until = horizon(ctx, date, w.residenceYears);
   const r = residence(ctx, addDays(until, 1));
-  const ok = (s: Span[], d: IsoDate) =>
-    fullyCovered(s, addYears(d, -w.residenceYears), d);
+  const ok = (s: Span[], d: IsoDate) => wifeResidence(s, d, w.residenceYears);
   const met = verdict(r, (s) => ok(s, date));
   const first = earliestResidence(r, date, until, w.residenceYears, ok);
   const residenceCheck = check(
@@ -565,15 +697,25 @@ export function assessWifeRegistration(ctx: MyContext): MyPathway {
           : ''),
       ['PD-415'],
     ),
+    ...(amended ? [wifeMalay(ctx)] : []),
     oath(ctx, true),
     info(
       'my.cit.entitlement',
       L('登记的性质', 'Nature of registration'),
-      [fc('Art. 15(1) p39'), ref('SRC-513', 'Conditions、Procedure')],
-      L(
-        '政府认可居住与品格后，申请人"berhak"（有权）登记，不属一般裁量；夫妻须一同到国民登记局递交 Form A。',
-        'Once the Government is satisfied about residence and character, the applicant is "berhak" (entitled) to registration rather than subject to general discretion. Both spouses file Form A together at the National Registration Department.',
-      ),
+      [
+        ...(amended ? [act('s.2(a) p3–4')] : []),
+        fc('Art. 15(1) p39'),
+        ref('SRC-513', 'Conditions、Procedure'),
+      ],
+      amended
+        ? L(
+            '政府认可居住、品格与足够的马来语知识后，申请人"berhak"（有权）登记，不属一般裁量；夫妻须一同到国民登记局递交 Form A。',
+            'Once the Government is satisfied about residence, character and adequate knowledge of Malay, the applicant is "berhak" (entitled) to registration rather than subject to general discretion. Both spouses file Form A together at the National Registration Department.',
+          )
+        : L(
+            '政府认可居住与品格后，申请人"berhak"（有权）登记，不属一般裁量；夫妻须一同到国民登记局递交 Form A。',
+            'Once the Government is satisfied about residence and character, the applicant is "berhak" (entitled) to registration rather than subject to general discretion. Both spouses file Form A together at the National Registration Department.',
+          ),
     ),
   ];
   const f = v.citizenshipFeesRm.value;
@@ -596,22 +738,41 @@ export function assessWifeRegistration(ctx: MyContext): MyPathway {
       ),
       f.wifeCertificate,
     ),
-    info(
-      'my.cit.after-grant',
-      L('登记后的维持', 'Keeping citizenship after registration'),
-      [fc('Art. 26(2) p54'), fc('Art. 24(4) p51')],
-      L(
-        `婚姻自结婚日起 ${w.dissolutionYears} 年内因死亡以外原因解除的，政府可褫夺公民身份；因与非公民结婚而取得外国国籍的也可被褫夺。`,
-        `Citizenship may be removed if the marriage ends other than by death within ${w.dissolutionYears} years of the marriage date, or if she acquires another country’s citizenship by marrying a non-citizen.`,
-      ),
-    ),
-    amendmentInfo(
-      ctx,
-      L(
-        '生效后须有足够的马来语知识，褫夺的两年改自取得公民身份之日起算。',
-        ' Once in force, adequate knowledge of Malay is required and the two-year deprivation period runs from the date of registration.',
-      ),
-    ),
+    amended
+      ? info(
+          'my.cit.after-grant',
+          L('登记后的维持', 'Keeping citizenship after registration'),
+          [
+            act('s.8 p6'),
+            fc('Art. 26(2) p54'),
+            fc('Art. 24(4) p51'),
+            ...(minorOath ? [act('s.5 p4')] : []),
+          ],
+          L(
+            `婚姻自以登记取得公民身份之日起 ${w.dissolutionYears} 年内因死亡以外原因解除的，政府可褫夺公民身份；因与非公民结婚而取得外国国籍的也可被褫夺。`,
+            `Citizenship may be removed if the marriage ends other than by death within ${w.dissolutionYears} years of acquiring citizenship by registration, or if she acquires another country’s citizenship by marrying a non-citizen.`,
+          ) + (minorOath ? registeredMinorOath(ctx, true) : ''),
+        )
+      : info(
+          'my.cit.after-grant',
+          L('登记后的维持', 'Keeping citizenship after registration'),
+          [fc('Art. 26(2) p54'), fc('Art. 24(4) p51')],
+          L(
+            `婚姻自结婚日起 ${w.dissolutionYears} 年内因死亡以外原因解除的，政府可褫夺公民身份；因与非公民结婚而取得外国国籍的也可被褫夺。`,
+            `Citizenship may be removed if the marriage ends other than by death within ${w.dissolutionYears} years of the marriage date, or if she acquires another country’s citizenship by marrying a non-citizen.`,
+          ),
+        ),
+    ...(amended
+      ? []
+      : [
+          amendmentInfo(
+            ctx,
+            L(
+              '生效后须有足够的马来语知识，褫夺的两年改自取得公民身份之日起算。',
+              ' Once in force, adequate knowledge of Malay is required and the two-year deprivation period runs from the date of registration.',
+            ),
+          ),
+        ]),
   );
   return assemble(
     ctx,
@@ -636,9 +797,13 @@ export function assessWifeRegistration(ctx: MyContext): MyPathway {
   );
 }
 
-export function assessChildRegistration(ctx: MyContext): MyPathway {
+export function assessChildRegistration(
+  ctx: MyContext,
+  amended = false,
+): MyPathway {
   const { req, date, L } = ctx;
-  const under = v.childRegistration.value.underAge;
+  const registration = valuesOf(amended).childRegistration;
+  const under = registration.value.underAge;
   const tie = req.family?.tie;
   const years = age(req.dateOfBirth, date);
   const deadline = req.dateOfBirth && birthday(req.dateOfBirth, under);
@@ -658,7 +823,7 @@ export function assessChildRegistration(ctx: MyContext): MyPathway {
       'my.cit.age',
       L('申请日年龄', 'Age on the application date'),
       years === undefined ? undefined : years < under,
-      v.childRegistration.sources,
+      registration.sources,
       L(
         `须在未满 ${under} 岁时递交。`,
         `The application must be made before age ${under}.`,
@@ -691,7 +856,9 @@ export function assessChildRegistration(ctx: MyContext): MyPathway {
     info(
       'my.cit.special-circumstances',
       L('特殊情形下的子女登记', 'Registering a child in special circumstances'),
-      [fc('Art. 15A p40'), ref('SRC-514', 'Perkara 15A Syarat')],
+      amended
+        ? [act('s.3 p4'), fc('Art. 15A p40')]
+        : [fc('Art. 15A p40'), ref('SRC-514', 'Perkara 15A Syarat')],
       L(
         `不符合第 15(2) 条的，政府也可在其认为合适的特殊情形下为未满 ${under} 岁者登记，须说明理由，由有亲属关系的父母或监护人申请。`,
         `Outside Article 15(2), the Government may register a person under ${under} in special circumstances it thinks fit; a related parent or guardian applies and gives the reasons.`,
@@ -715,13 +882,20 @@ export function assessChildRegistration(ctx: MyContext): MyPathway {
       ),
       f.childCertificate,
     ),
-    amendmentInfo(
-      ctx,
-      L(
-        `生效后年龄上限由 ${under} 岁降为 ${amendment.value.newMinAge} 岁；未满 ${amendment.value.newMinAge} 岁登记者须在满 ${amendment.value.newMinAge} 岁后 ${amendment.value.oathMonths} 个月内宣誓，否则丧失公民身份。`,
-        ` Once in force, the age limit falls from ${under} to ${amendment.value.newMinAge}, and anyone registered under ${amendment.value.newMinAge} must take the oath within ${amendment.value.oathMonths} months of turning ${amendment.value.newMinAge} or cease to be a citizen.`,
-      ),
-    ),
+    amended
+      ? info(
+          'my.cit.after-grant',
+          L('登记后的维持', 'Keeping citizenship after registration'),
+          [act('s.5 p4')],
+          registeredMinorOath(ctx, false),
+        )
+      : amendmentInfo(
+          ctx,
+          L(
+            `生效后年龄上限由 ${under} 岁降为 ${amendment.value.newMinAge} 岁；未满 ${amendment.value.newMinAge} 岁登记者须在满 ${amendment.value.newMinAge} 岁后 ${amendment.value.oathMonths} 个月内宣誓，否则丧失公民身份。`,
+            ` Once in force, the age limit falls from ${under} to ${amendment.value.newMinAge}, and anyone registered under ${amendment.value.newMinAge} must take the oath within ${amendment.value.oathMonths} months of turning ${amendment.value.newMinAge} or cease to be a citizen.`,
+          ),
+        ),
   ];
   return assemble(
     ctx,

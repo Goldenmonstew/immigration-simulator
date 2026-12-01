@@ -3,6 +3,9 @@ import {
   clearJapanTalentMaintenance,
   isJapanReturnComparison,
   japanOrdinaryFiling,
+  japanRevocationAnswerKeys,
+  japanRevocationEvidenceKeys,
+  japanRevocationExclusion,
   japanTalentHistoricalDate,
   nextCounterFilingDay,
   japanTripReturnOn,
@@ -29,6 +32,7 @@ import {
   prStatusSections,
   prFilingSections,
   natSections,
+  hiddenJapanPrAnswer,
   type JapanField,
 } from './japan-fields';
 
@@ -134,10 +138,34 @@ export function ordinaryAnswersForDate(
   return route;
 }
 
+function hasUndatedRevocationAnswers(e: JpPrCommonEvidence) {
+  return japanRevocationEvidenceKeys.some(
+    (key) =>
+      e[key] !== undefined && e.revocationEvidenceOn?.[key] === undefined,
+  );
+}
+
 export function datedJapanAnswers(
   draft: JapanDraft,
   previous = draft,
 ): JapanDraft {
+  const prEvidence = draft.permanentResidence.evidence;
+  if (
+    draft.simulationDate !== previous.simulationDate &&
+    validDate(previous.simulationDate) &&
+    prEvidence.revocationLegacySimulationDate === undefined &&
+    hasUndatedRevocationAnswers(prEvidence)
+  )
+    draft = {
+      ...draft,
+      permanentResidence: {
+        ...draft.permanentResidence,
+        evidence: {
+          ...prEvidence,
+          revocationLegacySimulationDate: previous.simulationDate,
+        },
+      },
+    };
   const reentry = draft.reentry.map((route) => {
     // Older comparisons sometimes kept only the independently recorded return.
     if (
@@ -357,6 +385,33 @@ export function japanSteps(draft: JapanDraft) {
   });
 }
 
+function activeJapanPrEvidence({
+  revocationEvidenceOn,
+  revocationLegacySimulationDate,
+  ...answers
+}: JpPrCommonEvidence): JpPrCommonEvidence {
+  const evidence: JpPrCommonEvidence = answers;
+  const dates = { ...revocationEvidenceOn };
+  for (const key of japanRevocationAnswerKeys) {
+    if (!hiddenJapanPrAnswer(key, evidence)) continue;
+    delete evidence[key];
+    delete dates[key];
+  }
+  if (
+    evidence.criminalHistory === undefined ||
+    japanRevocationExclusion(evidence)
+  )
+    delete dates.criminalHistory;
+  if (Object.keys(dates).length) evidence.revocationEvidenceOn = dates;
+  if (
+    revocationLegacySimulationDate !== undefined &&
+    !japanRevocationExclusion(evidence) &&
+    hasUndatedRevocationAnswers(evidence)
+  )
+    evidence.revocationLegacySimulationDate = revocationLegacySimulationDate;
+  return evidence;
+}
+
 // The local questionnaire may keep answers for a route the user deselected.
 // Only evidence from currently visible steps can leave that editing context.
 export function activeJapanAnswers(draft: JapanDraft): JapanDraft {
@@ -379,7 +434,10 @@ export function activeJapanAnswers(draft: JapanDraft): JapanDraft {
       return active;
     }),
     permanentResidence: visible.includes(2)
-      ? draft.permanentResidence
+      ? {
+          ...draft.permanentResidence,
+          evidence: activeJapanPrEvidence(draft.permanentResidence.evidence),
+        }
       : { routes: [], evidence: {} },
     naturalisation: visible.includes(5)
       ? draft.naturalisation
@@ -898,6 +956,22 @@ function readJapanDraft(
     !isRecord(value.naturalisation.evidence) ||
     !validRoutes(value.naturalisation.routes, natRouteFields) ||
     !validRoutes(value.reentry, travelRouteFields)
+  )
+    return undefined;
+  const dates = value.permanentResidence.evidence.revocationEvidenceOn;
+  const legacyDate =
+    value.permanentResidence.evidence.revocationLegacySimulationDate;
+  if (
+    (legacyDate !== undefined &&
+      (typeof legacyDate !== 'string' || !validDate(legacyDate))) ||
+    (dates !== undefined &&
+      (!isRecord(dates) ||
+        !Object.entries(dates).every(
+          ([key, day]) =>
+            japanRevocationEvidenceKeys.some((field) => field === key) &&
+            typeof day === 'string' &&
+            validDate(day),
+        )))
   )
     return undefined;
   let draft = readJapanAnswers(value as unknown as JapanDraft);

@@ -5,7 +5,11 @@ import { Field } from '../../simulate/field';
 import type { TranslationKey } from '../../../i18n';
 import { useTranslation } from '../../../i18n/locale';
 import { changedJapanAnswer } from '../../../lib/japan-draft';
-import { japanOptionLabel, type JapanField } from '../../../lib/japan-fields';
+import {
+  hiddenJapanPrAnswer,
+  japanOptionLabel,
+  type JapanField,
+} from '../../../lib/japan-fields';
 import form from '../../simulate/form.module.css';
 import site from '../../site.module.css';
 
@@ -55,6 +59,7 @@ function Question({
     return null;
   if (field.label === 'specialAtDeparture' && answers.departure !== 'deemed')
     return null;
+  if (hiddenJapanPrAnswer(field.name, answers)) return null;
   const set = (next: unknown) => change(field.name, next);
   const label = t(`jp.field.${field.label}`).replace(
     '{date}',
@@ -64,7 +69,7 @@ function Question({
     field.name === 'departure' && value === undefined
       ? 'departureEvidence'
       : field.hint;
-  const hint = hintKey && t(`jp.form.${hintKey}`);
+  const hint = hintKey && japanOptionLabel(t(`jp.form.${hintKey}`));
   const nested = (
     definitions: JapanField[],
     record: object,

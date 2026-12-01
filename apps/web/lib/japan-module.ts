@@ -4,7 +4,10 @@ import {
   japanTripOccurrences,
   type Locale,
 } from '@uk-immigration/engine';
-import { japanFull2026_11 } from '@uk-immigration/policy-data';
+import {
+  japanFull2026_11,
+  japanRevocation2027_04,
+} from '@uk-immigration/policy-data';
 import { t } from '../i18n';
 import type { CountryModule } from './country-module';
 import {
@@ -65,7 +68,9 @@ function run(draft: JapanDraft, locale: Locale) {
   );
   const result = evaluateJapanFull({ ...confirmed, locale }, itineraries);
   const formatter = new Intl.NumberFormat(locale);
-  for (const pathway of result.columns[0].pathways) {
+  // The reform column repeats the permanent residence filing assessment.
+  for (const pathway of result.columns.flatMap((column) => column.pathways)) {
+    if (pathway.id === 'jp.pr.retention') continue;
     const trip = confirmed.reentry.find(
       (route) => pathway.id === 'jp.reentry.' + route.route,
     );
@@ -137,6 +142,13 @@ export const japanModule: CountryModule<JapanDraft, JapanWhatIf> = {
     );
   },
   run,
+  resultNotes: (_draft, result) => ({
+    notices: result?.columns.some(
+      ({ id }) => id === japanRevocation2027_04.ruleSetId,
+    )
+      ? ['jp.result.reformNotice']
+      : [],
+  }),
   whatif: japanWhatIf,
   policy: japanPolicy,
 };

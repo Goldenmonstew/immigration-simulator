@@ -1,6 +1,7 @@
 import {
   ireland2026_11,
   irelandFull2026_11,
+  irelandGeneralScheme2026,
 } from '@uk-immigration/policy-data';
 import { ieFormEn, ieFormZh } from './ireland-form';
 import { ieGameEn, ieGameZh } from './ireland-game';
@@ -13,6 +14,8 @@ const { categoryCWaitMonths } = relationship.value;
 const registrationFee = euro(irelandFull2026_11.registration.value.fee);
 const minor = irelandFull2026_11.naturalisation.minor.value;
 const minorContinuous = ireland2026_11.values.continuousYears.value;
+const draft = ireland2026_11.values.draftBill.value;
+const draftPublished = irelandGeneralScheme2026.values.publishedOn.value;
 
 export const zhCN = {
   ...ieFormZh,
@@ -26,7 +29,7 @@ export const zhCN = {
   'ie.intro':
     '选择与你有关的路径，逐项核对法定条件，查看最早可递交的日期，以及还需要补充或等待确认的事项。',
   'ie.scope':
-    '入籍涵盖一般入籍、爱尔兰公民配偶、境内出生或父母已入籍的未成年人、Irish descent／associations、难民与无国籍人、境外公共服务。居留涵盖就业与家庭 Stamp 4、Stamp 5、Long Term Residency，以及 EU Treaty Rights 与 Withdrawal Agreement 下的永久居留。Stamp 4、Stamp 5 和 LTR 是 ISD 的行政政策。2026 年公布的入籍修法草案尚未成为法律，不进入计算。裁量与个案认定保留为待确认。',
+    '入籍涵盖一般入籍、爱尔兰公民配偶、境内出生或父母已入籍的未成年人、Irish descent／associations、难民与无国籍人、境外公共服务。居留涵盖就业与家庭 Stamp 4、Stamp 5、Long Term Residency，以及 EU Treaty Rights 与 Withdrawal Agreement 下的永久居留。Stamp 4、Stamp 5 和 LTR 是 ISD 的行政政策。2026 年公布的入籍修法草案尚未成为法律：结果页另列「修法草案」一栏，按草案计算一般入籍与配偶入籍，不代表现行法律。裁量与个案认定保留为待确认。',
   'ie.prepare':
     '准备每段居留许可（Stamp）与 IRP 的起止日、出入境记录，以及与所选路径有关的材料，例如雇主信与工资单、身份与逐年居住证明、担保人收入、住房和保险资料，或欧盟居住活动记录。',
   'ie.privacy':
@@ -49,6 +52,11 @@ export const zhCN = {
   'ie.policy.change.registrationFeeSummary': `自此日起，须缴费的登记或续期按 S.I. 421/2025 收费 ${registrationFee}，法定豁免情形除外。`,
   'ie.policy.change.minor': '境内出生未成年人入籍居住要求',
   'ie.policy.change.minorSummary': `自此日起，在共和国出生的未成年人按递交前连续 ${minorContinuous} 年加此前 ${minor.windowYears} 年内累计 ${minor.priorYears} 年的居住核对（s15B 修订）。`,
+  'ie.policy.draftTitle': '入籍修法草案（General Scheme 2026，尚未立法）',
+  'ie.policy.rule.draftAbsences': '连续居住期内的缺席（草案未改 s15C）',
+  'ie.policy.change.generalScheme': '入籍修法草案（General Scheme）公布',
+  'ie.policy.change.generalSchemeSummary': `修法草案尚未作为法案提交，没有生效日：一般入籍拟改为递交前 ${draft.continuousYears} 年连续居住加此前 ${draft.windowYears} 年内累计 ${draft.totalYears} 年，配偶入籍拟改为婚姻满 ${draft.spouseMarriageYears} 年、${draft.spouseContinuousYears} 年连续居住加此前 ${draft.spouseWindowYears} 年内累计 ${draft.spouseTotalYears} 年；新增附表 1 罪行、语言与公民知识条件，一般入籍另加自足条件；临时保护期间拟不计入。结果页的「修法草案」一栏按此计算，现行法律一栏不变。`,
+  'ie.result.draftBillNotice': `「修法草案」一栏不是现行法律：它按政府 ${draftPublished} 公布的入籍修法草案（General Scheme）计算，草案尚未作为法案提交，条文与生效日都可能变化。草案新增的最低收入、语言与公民知识标准尚未规定，该栏的结论最多为「待确认」。现在递交以现行法律一栏为准。`,
   'ie.policy.category': '类别',
   'ie.policy.maxPoints': '满分',
   'ie.policy.association.experiential': '经历关联',
@@ -104,7 +112,7 @@ export const en: Record<keyof typeof zhCN, string> = {
   'ie.intro':
     'Choose the pathways relevant to you, check each statutory requirement and see the earliest date you could apply, with anything you still need to provide or have confirmed.',
   'ie.scope':
-    'Naturalisation covers ordinary naturalisation, spouses of Irish citizens, minors born in the State or with a naturalised parent, Irish descent or associations, refugees and stateless people, and public service abroad. Residence covers work and family Stamp 4, Stamp 5, Long Term Residency and permanent residence under EU Treaty Rights and the Withdrawal Agreement. Stamp 4, Stamp 5 and LTR are ISD policy. The 2026 draft citizenship bill is not law and is not used. Discretionary and individual decisions stay to be confirmed.',
+    'Naturalisation covers ordinary naturalisation, spouses of Irish citizens, minors born in the State or with a naturalised parent, Irish descent or associations, refugees and stateless people, and public service abroad. Residence covers work and family Stamp 4, Stamp 5, Long Term Residency and permanent residence under EU Treaty Rights and the Withdrawal Agreement. Stamp 4, Stamp 5 and LTR are ISD policy. The 2026 draft citizenship bill is not law: the result page shows it in a separate draft bill column for ordinary and spouse naturalisation, which is not the current law. Discretionary and individual decisions stay to be confirmed.',
   'ie.prepare':
     'Have the start and end dates of each permission (stamp) and IRP, your trips abroad and the evidence for your pathways ready, such as employer letters and payslips, identity and yearly residence evidence, sponsor income, housing and insurance details, or a record of EU residence activities.',
   'ie.privacy':
@@ -129,6 +137,12 @@ export const en: Record<keyof typeof zhCN, string> = {
   'ie.policy.change.registrationFeeSummary': `From this date, a registration or renewal that is not exempt costs ${registrationFee} under S.I. 421/2025.`,
   'ie.policy.change.minor': 'Residence for minors born in the State',
   'ie.policy.change.minorSummary': `From this date, a minor born in the State needs ${minorContinuous} year of continuous residence before filing plus ${minor.priorYears} years in the ${minor.windowYears} before that (amended s15B).`,
+  'ie.policy.draftTitle': 'Draft citizenship bill (General Scheme 2026, not law)',
+  'ie.policy.rule.draftAbsences':
+    'Absences in the continuous period (s15C not amended by the draft)',
+  'ie.policy.change.generalScheme': 'Draft citizenship bill (General Scheme) published',
+  'ie.policy.change.generalSchemeSummary': `The draft has not been introduced as a Bill and has no commencement date. Ordinary naturalisation would need ${draft.continuousYears} years’ continuous residence before filing plus ${draft.totalYears} years in the ${draft.windowYears} before that; spouses would need ${draft.spouseMarriageYears} years of marriage, ${draft.spouseContinuousYears} years’ continuous residence and ${draft.spouseTotalYears} years in the ${draft.spouseWindowYears} before that. It adds conditions on Schedule 1 offences, language and civics, plus self-sufficiency for ordinary naturalisation, and would exclude time on temporary protection. The draft bill column on the result page uses it; the current law column is unchanged.`,
+  'ie.result.draftBillNotice': `The draft bill column is not the current law. It follows the draft citizenship bill (General Scheme) the Government published on ${draftPublished}, which has not been introduced as a Bill; its text and commencement may change. The minimum income and the language and civics standards it adds are not set yet, so that column can at best show “to be confirmed”. If you apply now, the current law column is what counts.`,
   'ie.policy.category': 'Category',
   'ie.policy.maxPoints': 'Maximum points',
   'ie.policy.association.experiential': 'Experiential connection',

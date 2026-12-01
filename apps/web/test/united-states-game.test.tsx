@@ -218,6 +218,9 @@ test.each(['engineer', 'spouse'])(
       expect(page.correction).toBeUndefined();
       const draft = page.draft!;
       expect(draft).toEqual(gameDraft(state));
+      // These characters already hold green cards, and their later pathways
+      // do not ask for INA 212(e) answers.
+      expect(draft.admission).toBeUndefined();
       expect(draft.simulationDate).toBe(us.filingDay(state.date));
       expect(draft.step).toBe(unitedStatesSteps(draft).at(-1)!.step);
       // The N-400 and the interview enter on their own day, never earlier.
@@ -242,6 +245,9 @@ test.each(['engineer', 'spouse'])(
       // The game's assessment, progress bar and detail show the same result.
       const shown = view(page.result!, draft.pathway!);
       expect(shown).toHaveLength(1);
+      expect(shown[0].checks.map(([check]) => check)).not.toContain(
+        'US-HOME-RESIDENCE-212E',
+      );
       expect(view(shownResult(state), draft.pathway!)).toEqual(shown);
       expect(us.progress(state)[column].outcome).toBe(shown[0].status);
       if (state.ending === 'overstayed')

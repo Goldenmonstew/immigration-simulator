@@ -1,8 +1,11 @@
 import {
+  evaluateMalaysiaAmendment,
   evaluateMalaysiaFull,
   type CountryCheck,
+  type CountryResult,
   type Locale,
 } from '@uk-immigration/engine';
+import { malaysiaA1752 } from '@uk-immigration/policy-data';
 import { t } from '../i18n';
 import type { CountryModule } from './country-module';
 import {
@@ -67,11 +70,19 @@ function checkKind(check: CountryCheck): CountryCheck['kind'] {
     : check.kind;
 }
 
-function run(draft: MalaysiaDraft, locale: Locale) {
-  const result = evaluateMalaysiaFull(malaysiaRequest(draft, locale));
+// The current rules, then the same answers once Act A1752 is in force (a
+// column that is not current law, see the result notice).
+function run(draft: MalaysiaDraft, locale: Locale): CountryResult {
+  const request = malaysiaRequest(draft, locale);
+  const current = evaluateMalaysiaFull(request);
+  const result = {
+    ...current,
+    policyAsOf: [current.policyAsOf, malaysiaA1752.asOf].sort()[1],
+    columns: [...current.columns, evaluateMalaysiaAmendment(request)],
+  };
   const amount = new Intl.NumberFormat(locale);
   const separator = locale === 'en' ? ' ' : '';
-  for (const pathway of result.columns[0].pathways) {
+  for (const pathway of result.columns.flatMap((column) => column.pathways)) {
     for (const check of pathway.checks) {
       check.kind = checkKind(check);
       check.explanation = check.explanation.replace(
@@ -85,9 +96,10 @@ function run(draft: MalaysiaDraft, locale: Locale) {
     // Categories 3 and 4 and RP-T, which can be before the application date.
     // An REP participant's child, a former citizen's Residence Pass
     // (Category 5) and the citizenship routes give the application date
-    // itself, so they get no sentence.
+    // itself (the original filing date for pending citizenship cases).
     if (
       pathway.timeStatus === 'MET' &&
+      !pathway.id.startsWith('my.cit.') &&
       pathway.timeEarliestDate &&
       pathway.timeEarliestDate < draft.simulationDate
     )
@@ -117,7 +129,9 @@ export const malaysiaModule: CountryModule<MalaysiaDraft, MalaysiaWhatIf> = {
     return t('my.result.finishQuestionnaire', locale);
   },
   run,
-  resultNotes: () => ({ notices: ['my.result.notice'] }),
+  resultNotes: () => ({
+    notices: ['my.result.notice', 'my.result.amendmentNotice'],
+  }),
   // The engine gives a route's date only once everything it checks is met,
   // and then it is the application date checked, which can be later than the
   // first date the route could have been applied for (the time requirements

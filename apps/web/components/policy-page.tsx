@@ -269,8 +269,11 @@ export function PolicyPage({
                         <td data-label={t('policyPage.value')}>
                           <ParameterValue
                             value={
-                              country.policy.displayParameter?.(name, locale) ??
-                              parameter.value
+                              country.policy.displayParameter?.(
+                                name,
+                                locale,
+                                ruleSet.id,
+                              ) ?? parameter.value
                             }
                             name={name}
                           />

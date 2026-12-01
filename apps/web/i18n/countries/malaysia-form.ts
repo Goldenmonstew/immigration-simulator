@@ -104,6 +104,12 @@ export const myFormZh = {
   'my.field.intendsToResidePermanently': '打算在马来西亚永久居住',
   'my.field.qualifyingReferees': '符合条件的推荐人人数',
   'my.field.renounceOtherNationality': '愿意宣誓并放弃原国籍',
+  'my.field.pendingNaturalisation': '已递交归化申请、仍在审理中',
+  'my.field.pendingNaturalisationOn': '该归化申请的递交日',
+  'my.field.pendingWife': '已递交公民之妻登记申请、仍在审理中',
+  'my.field.pendingWifeOn': '该登记申请的递交日',
+  'my.field.pendingChild': '已递交公民子女登记申请、仍在审理中',
+  'my.field.pendingChildOn': '该登记申请的递交日',
   'my.field.completeTravelRecords': '能交齐清单所列期间的全部护照',
   'my.field.taxReturnsFiveYears': '有清单所列的所得税或雇主 BE 表',
   'my.field.inFederationOnMerdekaDay': '默迪卡日（独立日）时在联邦境内',
@@ -150,12 +156,18 @@ export const myFormZh = {
   'my.hint.citizenReferees':
     '愿意提供身份证（MyKad）副本作推荐人的马来西亚公民人数。',
   'my.hint.selfRating': '申请表要求自评，不设最低等级。',
+  'my.hint.wifeRegistrationMalay':
+    '自评供本模拟器记录。修正案要求公民之妻具备足够的马来语知识，官方评估方式尚未公布。',
   'my.hint.repReferees':
     '愿意作推荐人、达到 REP 指南所列年龄的马来西亚公民人数。',
   'my.hint.permanentResidentSince':
     '填 MyPR 卡或 Permit Masuk 上的签发日，不是批准信日期；获批到签发之间仍按凭准证居留计算。',
   'my.hint.qualifyingReferees':
     '符合国民登记局全部条件的推荐人人数：公民、认识你足够年数、非亲属、非受雇者、非律师，并在递交时到场。',
+  'my.hint.pendingApplication':
+    '只用于“宪法修正案生效后”一栏：修正案生效前已递交、生效时仍在审理的申请按未修正的宪法处理。现行规则一栏不读这一项。',
+  'my.hint.pendingFiledOn':
+    '原递交日早于模拟日时，按原递交日核对申请年龄与居住年限。本栏假设修正案在模拟日已生效，当天或之后递交的按新申请评估。留空时，只有模拟日以前的所有可能递交日结论一致，才给出确定结果。',
   'my.hint.propertyValueRm': '已购或拟购住宅的价值。',
   'my.hint.contractStart':
     '远程雇员填雇佣合同开始日；自由职业者填最近一份客户合同的开始日。',
@@ -341,6 +353,16 @@ export const myFormEn: Record<keyof typeof myFormZh, string> = {
   'my.field.qualifyingReferees': 'Qualifying referees',
   'my.field.renounceOtherNationality':
     'Willing to take the oath and give up other nationality',
+  'my.field.pendingNaturalisation':
+    'Naturalisation application already made and still pending',
+  'my.field.pendingNaturalisationOn':
+    'Date that naturalisation application was made',
+  'my.field.pendingWife':
+    'Application to register as a citizen’s wife already made and still pending',
+  'my.field.pendingWifeOn': 'Date that registration application was made',
+  'my.field.pendingChild':
+    'Application to register a citizen’s child already made and still pending',
+  'my.field.pendingChildOn': 'Date that registration application was made',
   'my.field.completeTravelRecords':
     'Can provide every passport for the period the checklist sets',
   'my.field.taxReturnsFiveYears':
@@ -393,12 +415,18 @@ export const myFormEn: Record<keyof typeof myFormZh, string> = {
     'Malaysian citizens who will provide a copy of their identity card (MyKad) as referees.',
   'my.hint.selfRating':
     'The application form asks for a self-rating with no minimum level.',
+  'my.hint.wifeRegistrationMalay':
+    'Record a self-rating for this simulator. The amendment requires a citizen’s wife to have adequate knowledge of Malay. The official assessment method has not been published.',
   'my.hint.repReferees':
     'Malaysian citizens of the age the REP guideline sets who will act as referees.',
   'my.hint.permanentResidentSince':
     'The issue date on the MyPR card or Permit Masuk, not the date of the approval letter. Time between approval and issue still counts as residence on a pass.',
   'my.hint.qualifyingReferees':
     'Referees meeting every National Registration Department condition: citizens who have known you for long enough, not relatives, not paid and not lawyers, attending the filing.',
+  'my.hint.pendingApplication':
+    'Used only by the “once the constitutional amendment is in force” column: an application made before the amendment comes into force and still pending when it does is decided under the unamended Constitution. The current rules column does not read this answer.',
+  'my.hint.pendingFiledOn':
+    'If you filed before the simulation date, the amendment column checks age and residence on the original filing date. It assumes the amendment is already in force on the simulation date, so a filing on or after the simulation date is assessed as a new application. If you leave this blank, a requirement gets a definite result only if it is the same on every possible filing date before the simulation date.',
   'my.hint.propertyValueRm':
     'The value of the residence bought or to be bought.',
   'my.hint.contractStart':

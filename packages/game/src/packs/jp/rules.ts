@@ -131,13 +131,19 @@ export const jpRules: EvaluationAdapter<
   JpOutcome,
   JpFestival
 > = {
+  // The game plays under current law only; the result page adds the
+  // reform column when it reopens the ending link.
   evaluate: ({ date, timeline, locale }) =>
-    evaluateJapanFull({
-      ...timelineOn(timeline, date),
-      simulationDate: date,
-      residenceEvidenceOn: evidenceDay(date),
-      locale,
-    }),
+    evaluateJapanFull(
+      {
+        ...timelineOn(timeline, date),
+        simulationDate: date,
+        residenceEvidenceOn: evidenceDay(date),
+        locale,
+      },
+      undefined,
+      { currentLawOnly: true },
+    ),
   progress,
   route: (state) => status(state).kind,
   visaMonthsLeft,
