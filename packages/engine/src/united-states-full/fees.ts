@@ -44,11 +44,9 @@ export function usesUsHr1FilingOn(
   pathway?: UsFullRequest['pathway'],
   fees?: UsFeeAnswers,
 ) {
-  return isUsImmigrantPathway(pathway) && (
-    fees?.hr1 === 'asylum-annual' ||
-    fees?.hr1 === 'work-initial' ||
-    fees?.hr1 === 'tps' ||
-    (fees?.hr1 === 'parole' && fees.pendingI485AdvanceParole === false)
+  return (
+    isUsImmigrantPathway(pathway) &&
+    (fees?.hr1 === 'work-initial' || fees?.hr1 === 'tps')
   );
 }
 
@@ -529,21 +527,45 @@ export function feeChecks(
   const period = hr1Date < hr1.effective ? 0 : 1;
   const feesByType = {
     'asylum-initial': hr1.asylumInitial,
-    'asylum-annual': hr1.asylumAnnual[period],
     'work-initial': hr1.workInitial[period],
     'work-renewal-asylum': hr1.asylumWorkRenewal,
     'work-renewal-other': hr1.otherWorkRenewal,
     tps: hr1.tps[period],
     sij: hr1.sij,
-    parole:
-      a?.pendingI485AdvanceParole === true
-        ? law.none
-        : a?.pendingI485AdvanceParole === false
-          ? hr1.parole[period]
-          : undefined,
     i94: hr1.i94[period],
   };
-  if (a?.hr1) checks.push(fee('HR1', 'H.R. 1', feesByType[a.hr1], s.hr1Fee));
+  if (a?.hr1 === 'asylum-annual') {
+    checks.push(
+      fee('HR1', 'H.R. 1', undefined, s.hr1AsylumAnnualFee, 'PD-276', [
+        '庇护待决年费须在 USCIS 发出个别缴费通知后缴纳，金额和期限以该通知为准。',
+        'Wait for the individual USCIS notice, which gives the amount and due date for the annual asylum fee.',
+      ]),
+    );
+  } else if (a?.hr1 === 'parole') {
+    const exception = a.pendingI485AdvanceParole;
+    const detail: [string, string] =
+      exception === false
+        ? [
+            '假释费取决于实际获准假释的时间及是否适用其他法定例外。收到有条件批准或缴费通知后，请按主管机关指示核对金额。',
+            'The amount depends on the actual grant of parole and any other exceptions. Follow the agency’s instructions if it notifies you of conditional approval or requests payment.',
+          ]
+        : [
+            '假释费在实际获准假释时触发。请确认是否为持待决 I-485 临时出境后返美，或是否适用其他法定例外。收到有条件批准或缴费通知后，请按主管机关指示核对金额。',
+            'The fee is triggered by the actual grant of parole. Please confirm whether you are returning from temporary travel with a pending I-485 or qualify for another exception. Follow the agency’s instructions if it notifies you of conditional approval or requests payment.',
+          ];
+    checks.push(
+      fee(
+        'HR1',
+        'H.R. 1',
+        exception === true ? law.none : undefined,
+        s.hr1ParoleFee,
+        'PD-276',
+        exception === true ? undefined : detail,
+      ),
+    );
+  } else if (a?.hr1) {
+    checks.push(fee('HR1', 'H.R. 1', feesByType[a.hr1], s.hr1Fee));
+  }
   if (!filedI485On)
     checks.push(
       check(

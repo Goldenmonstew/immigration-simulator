@@ -759,6 +759,18 @@ export const unitedStatesFullSources = {
   hr1Fee: [
     source('SRC-319', '91 FR 22952 and 91 FR 62541, DATES and fee tables'),
   ],
+  hr1AsylumAnnualFee: [
+    source('SRC-316', 'Form G-1055 edition 11/30/26, p19, I-589 Annual Asylum Fee'),
+    source('SRC-319', '91 FR 22957–22959, section IV.C (Annual Asylum Fee)'),
+  ],
+  hr1ParoleFee: [
+    source('SRC-316', 'Form G-1055 edition 11/30/26, Appendix B, pp49–50'),
+    source(
+      'SRC-319',
+      '90 FR 48318–48319, sections III–IV (parole trigger, exceptions and collection)',
+      'https://www.federalregister.gov/documents/full_text/html/2025/10/16/2025-19564.html',
+    ),
+  ],
   feeRelief: [
     source(
       'SRC-316',

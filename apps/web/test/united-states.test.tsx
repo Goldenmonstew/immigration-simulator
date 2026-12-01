@@ -1928,6 +1928,7 @@ test.each(review1663Main)(
       expect(pathway.earliestDate).toBeUndefined();
       expect(pathway.approvalStatus).toBe(approvalStatus);
       expect(pathway.approvalEarliestDate).toBeUndefined();
+      const annualAsylum = draft.fees?.hr1 === 'asylum-annual';
       expect(
         pathway.checks.map(({ id, status }) => `${id}=${status}`).join(' '),
       ).toBe(
@@ -1936,7 +1937,9 @@ test.each(review1663Main)(
               'US-C44-EB5-PETITION=MET',
               'US-C44-EB5-PETITION=UNKNOWN',
             )
-          : checks,
+          : annualAsylum
+            ? checks.replace('US-C44-HR1=MET', 'US-C44-HR1=UNKNOWN')
+            : checks,
       );
       const petitionFee = pathway.checks.find(
         ({ id }) => id === 'US-C44-EB5-PETITION',
@@ -1946,7 +1949,11 @@ test.each(review1663Main)(
       );
       expect(
         pathway.checks.find(({ id }) => id === 'US-C44-HR1')?.explanation,
-      ).toBe(hr1Fee);
+      ).toEqual(
+        annualAsylum
+          ? expect.stringMatching(/USCIS notice.*amount and due date/)
+          : hr1Fee,
+      );
     }
   },
 );
@@ -2012,7 +2019,7 @@ test.each([
           eb5FilingOn: entry.postmark,
           eb5Amendment: entry.amendment,
           eb5AmendmentForm: entry.form,
-          hr1: 'asylum-annual',
+          hr1: 'work-initial',
           hr1FilingOn: '2026-10-15',
         },
       },
@@ -2099,7 +2106,7 @@ test.each([
       expect(
         pathwayOf(linked, 'en').checks.find(({ id }) => id === 'US-C44-HR1')
           ?.explanation,
-      ).toBe('Scheduled form fee: USD 102.');
+      ).toBe('Scheduled form fee: USD 560.');
     };
     check(initial);
     const consular = saveAndRead({
@@ -2127,6 +2134,122 @@ test.each([
     check(returned);
     expect(returned.admission?.visaDecisionOn).toBe('2027-04-01');
     expect(returned.fees?.i485FeeFilingOn).toBe('2026-12-01');
+  },
+);
+
+test.each([
+  { hr1: 'asylum-initial', amount: 100 },
+  { hr1: 'asylum-annual', detail: /USCIS notice.*amount and due date/ },
+  { hr1: 'work-initial', amount: 560, current: 570 },
+  { hr1: 'work-renewal-asylum', amount: 275 },
+  { hr1: 'work-renewal-other', amount: 280 },
+  { hr1: 'tps', amount: 510, current: 520 },
+  { hr1: 'sij', amount: 250 },
+  { hr1: 'parole', detail: /actual grant of parole.*confirm whether/ },
+  {
+    hr1: 'parole',
+    exception: false,
+    detail: /actual grant of parole.*other exceptions/,
+  },
+  { hr1: 'parole', exception: true, amount: 0 },
+  { hr1: 'i94', amount: 24 },
+] as const)(
+  'review166-4: H.R. 1 date applicability for $hr1 ($exception)',
+  (entry) => {
+    const storage = new Map<string, string>();
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => storage.get(key) ?? null,
+      setItem: (key: string, value: string) => storage.set(key, value),
+    });
+    const takesDate = 'current' in entry;
+    const exception = 'exception' in entry ? entry.exception : undefined;
+    const date = '2026-10-15';
+    for (const process of ['adjustment', 'consular'] as const) {
+      const draft = immigrantDraft(
+        'US-FAMILY',
+        { process },
+        {
+          completed: true,
+          simulationDate: '2026-12-01',
+          dateOfBirth: '1990-05-01',
+          family: { petitioner: 'citizen', relationship: 'spouse' },
+          fees: {
+            channel: 'paper',
+            hr1: entry.hr1,
+            hr1FilingOn: date,
+            pendingI485AdvanceParole: entry.hr1 === 'parole' ? exception : true,
+          },
+        },
+      );
+      const html = render(
+        <UsFields
+          fields={feeFields}
+          values={{ ...draft.fees }}
+          draft={draft}
+          prefix="us-fees"
+          errors={{}}
+          change={() => {}}
+        />,
+        'en',
+      );
+      expect(html.includes('id="us-fees-hr1FilingOn"')).toBe(takesDate);
+      expect(html.includes('id="us-fees-pendingI485AdvanceParole"')).toBe(
+        entry.hr1 === 'parole',
+      );
+
+      draftStorage(us, draft);
+      const local = draftStorage(us).draft!;
+      expect(local.completed).toBe(true);
+      expect(local.fees?.hr1FilingOn).toBe(date);
+      const linked = decodeDraft(us, encodeDraft(us, local), true)!;
+      expect(linked.fees?.hr1FilingOn).toBe(takesDate ? date : undefined);
+      expect(linked.fees?.pendingI485AdvanceParole).toBe(exception);
+      expect(unitedStatesRequest(local, 'en').fees?.hr1FilingOn).toBe(
+        takesDate ? date : undefined,
+      );
+
+      const fee = (value: UsDraft, locale: 'en' | 'zh-CN' = 'en') =>
+        pathwayOf(value, locale).checks.find(({ id }) => id === 'US-C44-HR1');
+      expect(fee(linked)).toEqual(fee(local));
+      expect(fee(local)).toMatchObject(
+        entry.detail
+          ? {
+              status: 'UNKNOWN',
+              explanation: expect.stringMatching(entry.detail),
+            }
+          : {
+              status: 'MET',
+              explanation: `Scheduled form fee: USD ${entry.amount}.`,
+            },
+      );
+      if (entry.detail)
+        expect(fee(local, 'zh-CN')?.explanation).toMatch(
+          /个别缴费通知|实际获准假释/,
+        );
+      if (takesDate) {
+        expect(
+          fee({ ...local, fees: { ...local.fees, hr1FilingOn: undefined } })
+            ?.explanation,
+        ).toBe(`Scheduled form fee: USD ${entry.current}.`);
+      } else {
+        draftStorage(us, {
+          ...local,
+          fees: { ...local.fees, hr1: 'work-initial' },
+        });
+        const switched = draftStorage(us).draft!;
+        expect(unitedStatesRequest(switched, 'en').fees?.hr1FilingOn).toBe(
+          date,
+        );
+        expect(fee(switched)?.explanation).toBe('Scheduled form fee: USD 560.');
+        draftStorage(us, {
+          ...switched,
+          fees: { ...switched.fees, hr1: entry.hr1 },
+        });
+        const returned = draftStorage(us).draft!;
+        expect(returned.fees?.hr1FilingOn).toBe(date);
+        expect(fee(returned)).toEqual(fee(local));
+      }
+    }
   },
 );
 

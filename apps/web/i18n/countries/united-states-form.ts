@@ -1128,7 +1128,10 @@ const messages = {
     'Postmark date for this EB-5 form',
   ],
   'us.field.i829FilingOn': ['I-829 邮戳日期', 'I-829 postmark date'],
-  'us.field.hr1FilingOn': ['H.R. 1 费用对应的递交日', 'Filing date for the H.R. 1 fee'],
+  'us.field.hr1FilingOn': [
+    '这项 H.R. 1 费用的纸件邮戳日或网申提交日',
+    'Postmark or online submission date for this H.R. 1 fee',
+  ],
   'us.field.onlineCategoryAvailable': [
     '该表格和类别可以网申',
     'Online filing available for the form and category',
@@ -1171,8 +1174,8 @@ const messages = {
   'us.field.travelForm': ['出行证件申请', 'Travel document application'],
   'us.field.hr1': ['H.R. 1 附加费项目', 'H.R. 1 fee item'],
   'us.field.pendingI485AdvanceParole': [
-    '为待决 I-485 申请 advance parole',
-    'Advance parole for a pending I-485',
+    '持待决 I-485 临时出境后以 advance parole 返美',
+    'Returning on advance parole after temporary travel with a pending I-485',
   ],
 
   'us.hint.simulationDate': [

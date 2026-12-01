@@ -1438,26 +1438,72 @@ describe('admission, fees and pathway results', () => {
     expect(path(consular).status).toBe('UNKNOWN');
   });
 
-  test('H.R. 1 asylum annual fee has its own effective date and advance parole exception', () => {
-    expect(
-      condition(
-        { ...h, fees: { hr1: 'asylum-annual', filingOn: '2026-10-15' } },
-        'C44-HR1',
-      ).explanation,
-    ).toContain('USD 102');
-    expect(
-      condition(
-        { ...h, fees: { hr1: 'asylum-annual', filingOn: '2026-10-16' } },
-        'C44-HR1',
-      ).explanation,
-    ).toContain('USD 105');
-    expect(
-      condition(
-        { ...p7, fees: { hr1: 'parole', pendingI485AdvanceParole: true } },
-        'C44-HR1',
-      ).explanation,
-    ).toContain('USD 0');
-  });
+  test.each(
+    [h, p7].flatMap((base) =>
+      [undefined, '2026-10-15', '2026-10-16'].map((filingOn) => ({
+        base,
+        filingOn,
+      })),
+    ),
+  )(
+    'H.R. 1 event fees do not use filing or simulation dates ($base.pathway, $filingOn)',
+    ({ base, filingOn }) => {
+      for (const simulationDate of ['2026-10-15', '2026-12-01']) {
+        const request = { ...base, simulationDate };
+        const dates = { filingOn, hr1FilingOn: filingOn };
+        const annual = condition(
+          { ...request, fees: { ...dates, hr1: 'asylum-annual' } },
+          'C44-HR1',
+        );
+        expect(annual).toMatchObject({
+          status: 'UNKNOWN',
+          explanation: expect.stringMatching(
+            /USCIS notice.*amount and due date/,
+          ),
+          pendingDetails: ['PD-276'],
+        });
+        expect(annual.sources).toContainEqual(
+          expect.objectContaining({
+            srcId: 'SRC-316',
+            locator: expect.stringContaining('p19'),
+          }),
+        );
+
+        for (const pendingI485AdvanceParole of [undefined, false, true]) {
+          const parole = condition(
+            {
+              ...request,
+              fees: { ...dates, hr1: 'parole', pendingI485AdvanceParole },
+            },
+            'C44-HR1',
+          );
+          if (pendingI485AdvanceParole === true) {
+            expect(parole).toMatchObject({
+              status: 'MET',
+              explanation: 'Scheduled form fee: USD 0.',
+            });
+          } else {
+            expect(parole).toMatchObject({
+              status: 'UNKNOWN',
+              explanation: expect.stringMatching(/actual grant of parole/),
+              pendingDetails: ['PD-276'],
+            });
+            expect(parole.explanation).toContain(
+              pendingI485AdvanceParole === false
+                ? 'other exceptions'
+                : 'confirm whether',
+            );
+          }
+          expect(parole.sources).toContainEqual(
+            expect.objectContaining({
+              srcId: 'SRC-319',
+              locator: expect.stringContaining('90 FR 48318'),
+            }),
+          );
+        }
+      }
+    },
+  );
 
   test('EB-5 fee switch uses filing date; new regional initial fee is $7,850 + $1,100', () => {
     expect(

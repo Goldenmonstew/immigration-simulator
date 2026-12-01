@@ -129,7 +129,7 @@ export function migrateUnitedStatesDates(draft: UsDraft): UsDraft {
   if (isRecord(fees) && 'filingOn' in fees) {
     const { filingOn, ...rest } = fees;
     rest[feeFilingDateField(draft)] ??= filingOn;
-    // The old generic fee date also selected the ancillary fee's rate.
+    // Preserve the legacy date for H.R. 1 fees still based on filing.
     if (usesUsHr1FilingOn(draft.pathway, rest)) rest.hr1FilingOn ??= filingOn;
     draft = { ...draft, fees: rest };
   }

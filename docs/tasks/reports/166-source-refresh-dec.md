@@ -189,7 +189,7 @@ I-829 家属单独递交自规则生效日起复用投资人的纸件递交窗�
 - **建议的 commit** `Fix: 统一 EB-5 邮戳并分开美国申请方式的日期（review166-3）`（PROGRESS 2444）。
 - I-526、I-526E 首次与修订、I-527 在境内调整和领馆程序中都读取 `eb5FilingOn`。I-485 递交或邮戳与 I-829 邮戳分别采集。两档都可能适用且该份请愿邮戳缺失时，费用为 `UNKNOWN`。补了 I-527 双语适用提示，说明区域中心被终止指定，或 NCE／JCE 被取消资格后，符合条件的旧版 I-526 投资人可申请保留资格。依据 SRC-318，91 FR 61940 DATES、61984 的 8 CFR 106.2(d)(2)–(4)。[联邦公报](https://www.govinfo.gov/content/pkg/FR-2026-09-30/pdf/2026-20016.pdf)
 - 预计 I-485 核准日与预计领馆裁决日分别保存。检查了基础请愿收件日、I-485 收件与待决日期、雇主转换及 I-693 日期、NVC 开放日和领馆面谈等日期的显隐与传入引擎的值。已获 NVC 授权时，开放日留在本机供以后参考。共享的基础请愿日期沿用原义。隐藏的日期和入境暂停答项保留在本机。比较页按更改后的日期评估原有本机答项，分享只携带当前方法和评估日期适用的答项。相关阶段见 SRC-309，7 USCIS-PM A.6(C)(4)–(5)，SRC-312，I-693 Instructions 与 8 USCIS-PM B.9，SRC-652，9 FAM 504.11-2(A)、504.11-4(B)–(C)，以及 SRC-280 §6(a)、§8(c)。
-- 会随年度调整的 H.R. 1 费用在这两种申请方式下采用自己的递交日，留空按评估日估算。旧答卷有通用日期且该日期曾用于 H.R. 1 费率时，迁移后保留该费率。见 SRC-319，91 FR 62541–62542。[联邦公报](https://www.federalregister.gov/documents/full_text/html/2026/10/01/2026-08333.html)
+- 为会随年度调整的 H.R. 1 费用拆分独立日期字段。递交日现适用的费用与两项触发例外见 review166-4。FY2027 费率见 SRC-319，91 FR 62541–62542，公告编号 2026-20187。[联邦公报](https://www.federalregister.gov/documents/full_text/html/2026/10/01/2026-20187.html)
 - 文件为 `packages/engine/src/index.ts`、`packages/engine/src/united-states-full/{admission,fees,index,petition,types}.ts`、`packages/engine/test/united-states-full.test.ts`、`apps/web/lib/united-states-{draft,fields,module,whatif}.ts`、`apps/web/i18n/countries/united-states-form.ts`、`apps/web/test/united-states{,-game}.test.tsx`、`apps/web/test/fixtures/united-states-review166-3-main.json`、`docs/pending-details.md`、本报告与 `PROGRESS.md`。
 
 ### 2. 怎么验证的
@@ -209,3 +209,49 @@ I-829 家属单独递交自规则生效日起复用投资人的纸件递交窗�
 
 - 英国 Student 资金证明仍在模型范围外。HC 584 调整伦敦、伦敦外生活费及住宿订金抵扣上限，生效日前已递交的申请沿用旧额。见 SRC-048 实施条款及 APP ST8–ST10，SRC-051 ST 12.3–12.4。[HC 584 实施条款](https://www.gov.uk/government/publications/statement-of-changes-to-the-immigration-rules-hc-584-3-september-2026/statement-of-changes-to-the-immigration-rules-hc-584-3-september-2026-accessible#implementation)
 - 旧混合答卷的通用日期可能有歧义。旧领馆 EB-5 答卷按保存时的用法迁移为 EB-5 邮戳。旧境内调整答卷将通用日期读为 I-485 日期。若当时在该栏填的是 EB-5 邮戳，需在 EB-5 邮戳栏确认，跨档可能时费用保持 `UNKNOWN`。见 PD-265。
+
+## 审核修正（review166-4）
+
+### 1. 做了什么
+
+- **建议的 commit** `Fix: 按通知与实际假释核对 H.R. 1 费用（review166-4）`（PROGRESS 2445）。文件为 `packages/engine/src/united-states-full/{fees,types}.ts`、`packages/engine/test/united-states-full.test.ts`、`packages/policy-data/src/parameters/united-states-2026-11.ts`、`apps/web/{i18n/countries/united-states-form.ts,lib/united-states-draft.ts,test/united-states.test.tsx}`、`docs/SOURCES.md`、`docs/pending-details.md`、本报告和 `PROGRESS.md`。
+- 庇护待决年费由 USCIS 个别通知列明金额和缴期，问卷缺少通知时输出 `UNKNOWN`。假释费以实际获准假释为触发，待决 I-485 申请人临时出境后以 advance parole 返美的例外可确认免缴。缺答时提示确认该例外，答否时仍需确认实际假释及其他例外，金额为 `UNKNOWN`。费用提示独立于路径资格。见 SRC-316 G-1055 11/30/26 版物理 p19、Appendix B pp49–50 与 SRC-319，91 FR 22957–22959 IV.C、90 FR 48318–48319 III–IV。[G-1055](https://www.uscis.gov/sites/default/files/document/forms/g-1055.pdf) · [USCIS 庇护年费说明](https://my.uscis.gov/accounts/annual-asylum-fee/start/overview) · [DHS 假释费公告](https://www.federalregister.gov/documents/full_text/html/2025/10/16/2025-19564.html)
+- 问卷、分享与引擎通过同一判断启用首次工卡及 TPS 登记的 H.R. 1 日期。其它费用忽略该日期，已填值保留在本机草稿，切回适用项目后继续使用。旧草稿或旧链接中的通用日期继续按原保存情境迁移。FY2027 公告编号已修为 `2026-20187`。见 SRC-319，91 FR 62540 DATES、62541–62542、III。[FY2027 公告](https://www.federalregister.gov/documents/full_text/html/2026/10/01/2026-20187.html)
+
+| 费用 | 择档或触发依据 | 官方定位 |
+|---|---|---|
+| I-589 庇护初次附加费 | 主申请人随表递交，已建模两期同额。 | SRC-316 p19、SRC-319 91 FR 62541 |
+| I-589 庇护待决年费 | USCIS 个别通知列明金额和缴期。新版 G-1055 公布 USD 105。个案缺通知时为 `UNKNOWN`。 | SRC-316 p19、SRC-319 91 FR 22957–22959 IV.C、62541 |
+| I-765 首次工卡附加费 | 对应 I-765 的纸件邮戳或网申提交日。境内调整或领馆评估留空时按评估日估算。 | SRC-316 pp24、53 起 I-765 类别表，SRC-319 91 FR 62540 DATES、62541–62542 |
+| I-765 庇护续期工卡附加费 | 随续期申请递交，已建模两期同额。 | SRC-319 91 FR 62541 与注 3 |
+| I-765 假释或 TPS 续期工卡附加费 | 随对应续期申请递交，已建模两期同额。 | SRC-319 91 FR 62541–62542 |
+| I-821 TPS 登记附加费 | 对应 I-821 的纸件邮戳或网申提交日。境内调整或领馆评估留空时按评估日估算。 | SRC-316 p26、SRC-319 91 FR 62540 DATES、62542 |
+| I-360 SIJ 附加费 | 随 I-360 递交，已建模两期同额。 | SRC-319 91 FR 62542 |
+| I-131 移民假释费 | 实际获准假释触发。USCIS 可先发有条件批准通知，缴费后才最终批准。新版 G-1055 公布 USD 1,050。适用法定例外可免缴，缺个案依据时为 `UNKNOWN`。 | SRC-316 Appendix B pp49–50、SRC-319 90 FR 48318–48319 III–IV、91 FR 62542 |
+| I-94 附加费 | USCIS 办理的 I-94 费用随符合条件的 I-102 递交，已建模两期同额。 | SRC-316 p7、SRC-319 91 FR 22955 IV.A、62542 |
+| I-526 独立投资人请愿费 | 按 I-526 自身纸件邮戳。跨档且缺有效依据时为 `UNKNOWN`。 | SRC-316 p18、SRC-318 91 FR 61940 DATES、61984 |
+| I-526E 首次请愿费及诚信基金费 | 两项均随首次请愿，按同一份 I-526E 的邮戳择档。 | SRC-316 p18、SRC-318 91 FR 61940 DATES、61984 |
+| I-526E 修订费 | 按修订件自身纸件邮戳。首次递交的附加费只适用于首次表格。 | SRC-316 p18、SRC-318 91 FR 61940 DATES、61984 |
+| I-527 特定旧版 I-526 修订费 | 按 I-527 自身纸件邮戳。生效日前无该表费率。 | SRC-316 p19、SRC-318 91 FR 61940 DATES、61984 |
+| I-829 解除投资条件费 | 按 I-829 自身纸件邮戳。表格版次过渡单独核对。 | SRC-316 p27、SRC-318 91 FR 61940 DATES、61984、SRC-082 Edition Date |
+| I-485 费用日期输入 | 这一栏记录本次 I-485 的递交日或邮戳，I-485 费用继续按原有类别、渠道与豁免逻辑。 | SRC-316 I-485 表格费率栏、SRC-309 I-485 Instructions |
+| 区域中心诚信基金年费 | 按应缴财政年度及上一财政年度投资人数核对，列于政策说明。 | SRC-316 pp2–3、SRC-318 91 FR 61985，8 CFR 106.2(d)(10) |
+| I-956 / I-956F / I-956G / I-956H / I-956K | 按各表的提交事件核对。I-956G 为区域中心年度申报费，表格费用均在个人费用模型之外。 | SRC-316 p31、SRC-318 91 FR 61940 DATES、61984–61985 |
+| N-336 | 纸申与网申按各自收费标准，分档依据为渠道。此任务更新来源版次和页码。 | SRC-316 p32 |
+
+### 2. 怎么验证的
+
+- 引擎回归先复现旧实现误报确定金额。最终 6 个表驱动用例覆盖两条路径及评估日和递交日期跨档、留空，以及假释例外缺答、答否、答是。网页回归覆盖 9 种费用、11 种答法和两种申请方式，检查显隐、分享、引擎输入、双语说明及本机往返切换。定向网页 32 项通过。
+- 从 `origin/main`（`e2874c3c`）实际生成 44 组旧草稿及旧链接。分别通过本机草稿和分享入口回读，共 88 次。除两项费用有意修正外，其余 H.R. 1 金额、检查状态、路径两阶段状态和最早递交日期一致。既有 EB-5 旧草稿和旧链接回归继续通过。
+- `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 退出码 0。error-report 3 项、policy-data 69 项、engine 7,058 项、game 1,632 项、web 2,699 项及仓库脚本 34 项通过。engine 另有 1 项既有跳过。
+- `pnpm --filter web build` 生成 84 个静态页面，回读美国问卷、结果、政策和比较页静态文件及新增问卷与结果文案。`pdftotext` 核对 G-1055 费率定位，`parseRegister` 与 SHA-256 实算核对 SRC-319 三条快照。`git diff --check` 和 `node scripts/check-sensitive.mjs --all` 通过。
+
+### 3. 没做或没验证的
+
+- 审核问题 1 对应结果页进入比较页时丢失本机隐藏答项，已由统筹建任务 168 在共用层处理。该入口留待任务 168 验证。浏览器、e2e 和 Git 提交由统筹执行。
+- 私有快照库在本工作树只读。已按归档格式登记 SRC-319，待复制的官方快照为 `<scratchpad>/review166-4-sources/2026-12-01-us-fr-2025-19564-parole-fee.html`。
+
+### 4. 发现与建议
+
+- 英国 Student 资金证明仍在模型范围外。HC 584 调整伦敦与伦敦外生活费及住宿订金抵扣上限，生效日前已递交适用旧标准。见 SRC-048 实施条款及 APP ST8–ST10、SRC-051 ST 12.3–12.4。[HC 584 实施条款](https://www.gov.uk/government/publications/statement-of-changes-to-the-immigration-rules-hc-584-3-september-2026/statement-of-changes-to-the-immigration-rules-hc-584-3-september-2026-accessible#implementation)
+- 旧答卷中的假释免缴答案仍按用户自报处理。旧题曾写成「为待决 I-485 申请 advance parole」，若只申领过旅行文件，需按新题确认是否实际符合临时出境后返美的例外。其它个条例外及机构的实际获准时间由个案材料确定。见 SRC-319，90 FR 48318–48319 III–IV。

@@ -658,7 +658,7 @@ export interface UsFeeAnswers {
   adjustmentSupplementA?: boolean;
   consularFeeCategory?: 'family' | 'employment' | 'other' | 'diversity';
   travelForm?: 'advance-parole' | 'refugee-document';
-  /** Ancillary H.R. 1 fees, where separately relevant. */
+  /** Filing or postmark date for the separately dated H.R. 1 initial EAD or TPS fee. */
   hr1FilingOn?: IsoDate;
   hr1?:
     | 'asylum-initial'
