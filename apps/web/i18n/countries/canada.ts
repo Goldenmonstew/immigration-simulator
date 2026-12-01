@@ -87,7 +87,9 @@ export const zhCN = {
   'ca.whatif.qcFrenchOrderDocument':
     '法语证明采用职业公会文件，这类证明不看法语分数，这里不能比较。',
   'ca.whatif.qcFrenchDiploma':
-    '法语证明采用认可的全法语中学文凭，这类文凭按 MIFI 程序指南视为各项 9 级、不看分数，这里不能比较。',
+    '有效的认可全法语中学文凭按 MIFI 程序指南视为各项 {level} 级。',
+  'ca.whatif.qcFrenchDiplomaPending':
+    '官方档案尚未证实此日期适用的认可全法语中学文凭等级。',
   'ca.whatif.crsNeedsRound':
     '问卷还没有填写邀请轮次。请先在问卷的 Express Entry 步骤填写轮次日期，再比较 CRS 分数。',
   'ca.result.earliest': '预计满足条件的日期',
@@ -208,7 +210,9 @@ export const en: Record<keyof typeof zhCN, string> = {
   'ca.whatif.qcFrenchOrderDocument':
     'The French evidence is a professional order document, which has no scores to compare here.',
   'ca.whatif.qcFrenchDiploma':
-    'The French evidence is an accepted secondary diploma completed in French, which the MIFI procedures guide counts as level 9 in every skill, so there are no scores to compare here.',
+    'A valid, accepted secondary diploma completed entirely in French counts as level {level} in every skill under the MIFI procedures guide.',
+  'ca.whatif.qcFrenchDiplomaPending':
+    'Official records do not establish the level for an accepted French-language secondary diploma on this date.',
   'ca.whatif.crsNeedsRound':
     'Your answers have no invitation round yet. Add the round date in the Express Entry step of the questionnaire before comparing CRS scores.',
   'ca.result.earliest': 'Projected date the requirements are met',

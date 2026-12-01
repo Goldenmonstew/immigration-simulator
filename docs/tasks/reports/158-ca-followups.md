@@ -1,6 +1,6 @@
 # 任务 158：加拿大——审核中记下的两条跟进项
 
-实现者：Claude Opus 5.5（子 agent）。输入：任务 148 报告第 4 节"发现与建议"的前两条。两条都先回官方原文核对，确有其事后再改。
+实现者：Claude Opus 5.5（子 agent）。输入：任务 148 报告第 4 节"发现与建议"的前两条。两条都先回官方原文核对，确有其事后再改。本节记录原实现，审核后的口径见文末。
 
 ## 1. 做了什么（按 commit）
 
@@ -31,7 +31,7 @@
   - 新取得的 MIFI 程序指南 PSTQ 一节（SRC-660，2026-10-21 版）§6.5.6 "Documents exigés pour la connaissance du français" p40–41："L’un des diplômes d’études secondaires réalisées entièrement en français acceptés par le Ministère. Ces diplômes correspondent à un niveau 9 à l’oral et à l’écrit"。这一条没有写年限（两年期限只写在考试与法语评估文凭一条）。指南序言说明它是解释性指引，与法律、条例冲突时以法律、条例为准；PSTQ 条例（SRC-278e）只规定所需等级，没有规定证明方式。
   - 指南的"Mise à jour de la section"（p5–6）最早一条为 2025-08-14，其后 2025-10-24 至 2026-10-21 各条都没有改动这一句。
 - 规则改动（CA-R64）：证明类型为认可的中学文凭时，按 9 级与所需等级比较（高技能口语 7、书面 5，中级口语 5，随行伴侣口语 4，都不超过 9），不看分数、不设年限，撤销仍判不满足；主申请人与随行伴侣都适用（指南这一节不分主申请人、伴侣，原代码对伴侣也接受这一证明类型）。递交日（未递交时为模拟日）早于 2025-08-14 的，所依据的指南版本没有取得，为 `UNKNOWN`（PD-530）。CA-R64 说明（中英文）补一句文凭清单与 9 级口径，来源加 SRC-660 §6.5.6；待定细节总列 PD-530（与 PD-253 一样），政策页随之列出。
-- 问卷：证明类型为中学文凭时，四项分数题用 `shownWhen` 隐藏，不评估也不进分享；选项题面改为列出三种文凭。旧草稿与旧分享链接若在这一证明类型下带了分数，证明类型照旧，分数在回读与分享时剔除，结论按 9 级重新得出（原来分数低于要求的会由不满足变为满足——这正是本次要纠正的情形）。
+- 问卷：证明类型为中学文凭时，四项分数题用 `shownWhen` 隐藏，不评估也不进分享；选项题面改为列出三种文凭。旧本地草稿仍保留曾填写的隐藏分数。评估、生成分享链接及回读旧分享链接时会过滤这些分数，保留证明类型，结论按适用日期重新得出（原来分数低于要求的会由不满足变为满足——这正是本次要纠正的情形）。
 - 对比页：本人法语证明为中学文凭时，不给"魁北克本人法语：四项等级"输入框，改为说明（新键 `ca.whatif.qcFrenchDiploma`），做法与任务 148 的职业公会文件一致。
 - 游戏：加拿大游戏不走 PSTQ，不用改。
 - 测试：`canada-quebec-full.test.ts` "task 158: an accepted French secondary diploma counts as level 9 without scores"（不填分数为满足、填低分仍满足、撤销为不满足、伴侣口语 3 分仍满足、2025-08-13 递交为 `UNKNOWN` 并列 PD-530、2025-08-14 递交为满足、说明与来源）；原用例里两处用"学历"类型测分数门槛的断言改为"认可的考试"类型（门槛本身未变）。`apps/web/test/canada.test.tsx` "Québec French diploma hides the score questions; older drafts with scores read back without them"（回读、隐藏分数、旧草稿剔除分数后为满足、改回考试类型后分数题重新显示、对比页说明、政策页列 PD-530 与 SRC-660）。
@@ -42,7 +42,7 @@
 
 ## 2. 怎么验证的
 
-GATE_PLACEHOLDER
+统筹确认原轮验收 `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 退出码为 0。本轮复验见文末。
 
 ## 3. 没做或没验证的
 
@@ -56,3 +56,28 @@ GATE_PLACEHOLDER
 - 指南另写：同时交考试成绩与中学文凭的以考试成绩为准，交了多份的以最近的为准。问卷每人只选一种证明类型，没有建模这两条。
 - 证明类型为中学文凭或职业公会文件时，问卷仍显示"考试日期"一题（只对考试类型有用）；职业公会文件下也仍显示四项分数题。可以一并按证明类型隐藏。
 - IRPR s.117(11)(b)（被担保人当时是担保人的配偶、分居且未受检时，s.117(10) 的例外不适用）专门针对配偶；CA-R73 题面的"例外已确认"已涵盖，但说明沿用对照表原句，没有单独写出。如需要，可在对照表加一行后再改三处文字。
+
+## 审核修正（review158-1）
+
+### 1. 做了什么（建议的 commit）
+
+- **`Fix: 修正加拿大伴侣担保的排除题面与例外说明（review158-1）`**。CA-R73 按 IRPR s.1(3)、s.117(9)(d)–(11) 与 s.125(1)(d)–(3) 修正题面和法规链接。CA-R73／CA-R74 共用说明写清官员的免检认定和恢复排除的两种情况。按 SRC-570 的 “Transitional cases” 第 2 段与 “Cases where the public policy does not apply” 的附注补齐早期拒签重审和私人担保难民的财务情形。双语回归测试覆盖题面、限制、两个过渡说明与实际法规链接。
+  - 文件包括 `packages/engine/src/canada-full/family.ts`、`packages/engine/test/canada-family-full.test.ts`，以及 `packages/policy-data/src/parameters/canada-2026-11.ts`、`apps/web/i18n/countries/canada-form.ts`、`apps/web/test/canada.test.tsx`、`docs/SOURCES.md` 的家庭担保部分和 `PROGRESS.md` 2167。
+- **`Fix: 校正魁省法语文凭的历史分界与个案判定（review158-1）`**。按 SRC-661 物理页 1、3、19（Q45）与 SRC-660 §6.5.6 和更新记录，将文凭等级可回溯的分界调整到 2025-07-29。CA-R64 优先用模拟日已发生的完整申请收件日，其次用已到达的填写递交日，缺失时用模拟日。对比页复用这一日期口径，从参数读等级。中英文题面提示同时递交标准化考试成绩和认可中学文凭时选考试。仅当补足历史文凭等级能改变 CA-R64 结论时显示 PD-530，政策页继续收录。补上分界、日期优先级、双语对比页、考试优先题面与 PD-530 的回归用例。另用 `origin/main`（`b99862cd`）编码的旧链接验证回读行为。旧本地草稿保留隐藏分数，评估与分享过滤这些分数。
+  - 文件包括 `packages/engine/src/canada-full/quebec.ts`、`packages/engine/src/index.ts`、`packages/engine/test/canada-quebec-full.test.ts`、`apps/web/app/canada/whatif/controls.tsx`、`apps/web/i18n/countries/canada.ts`、`apps/web/lib/canada-policy.ts`、`apps/web/lib/sources.ts`、`docs/pending-details.md`，以及 `packages/policy-data/src/parameters/canada-2026-11.ts`、`apps/web/i18n/countries/canada-form.ts`、`apps/web/test/canada.test.tsx`、`docs/SOURCES.md` 的魁省法语部分和 `PROGRESS.md` 2168。
+- **`Docs: 记录任务 158 审核修正与复验（review158-1）`**。替换原报告门禁占位符，追加复验与归档状态。文件包括 `docs/tasks/reports/158-ca-followups.md` 和 `PROGRESS.md` 2169。
+
+### 2. 怎么验证的
+
+- 设置 `VITEST_MAX_WORKERS=4` 后串行运行 `pnpm lint && pnpm typecheck && pnpm test`，退出码 0。共 9949 项测试通过，1 项跳过。
+- `pnpm build` 退出码 0，生成 84 个静态页面。`git diff --check` 和 `node scripts/check-sensitive.mjs --all` 均通过。
+- 下载并回读 SRC-661 的官方 PDF。用 `pdfinfo` 核对共 52 页，用 `shasum -a 256` 核对原件哈希与来源登记一致。
+
+### 3. 没做或没验证的
+
+- 浏览器视觉检查和 e2e 由统筹执行。未暂存或提交。
+- SRC-661 的官方 PDF 由实现者下载并校验，沙箱不能写入快照库，已由统筹存入私有快照库（文件名 `2026-12-01-ca-quebec-mifi-pstq-disclosure-29342.pdf`，SHA-256 与登记一致）。
+
+### 4. 发现与建议
+
+- 2025-07-29 是公开答复日期。答复确认可用的文凭，具体四项等级来自程序指南。两份官方材料支持本次模拟器分界，更早的文凭等级继续为 `UNKNOWN`。

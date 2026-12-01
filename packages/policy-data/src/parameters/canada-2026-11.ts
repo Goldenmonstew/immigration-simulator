@@ -312,6 +312,10 @@ export const canadaFull2026_11 = {
         },
       ],
     },
+    undeclaredMemberPilotInstructionsFrom: {
+      value: '2019-09-06',
+      sources: [{ srcId: 'SRC-570', locator: 'Transitional cases, para. 2' }],
+    },
     undeclaredMemberPolicyLastReceipt: {
       value: '2026-09-10',
       sources: [
@@ -847,7 +851,7 @@ export const canadaFull2026_11 = {
         // Accepted French-language secondary diplomas count as this level in
         // every skill; the passage predates the guide's first listed update.
         diplomaFrenchLevel: 9,
-        diplomaLevelFrom: '2025-08-14',
+        diplomaLevelFrom: '2025-07-29',
       },
       sources: [
         {
@@ -875,7 +879,12 @@ export const canadaFull2026_11 = {
         {
           srcId: 'SRC-660',
           locator:
-            'GPI 3.10 (2026-10-21) §6.5.6 Documents exigés pour la connaissance du français, pp.40–41 (diplomaFrenchLevel); Mise à jour de la section, pp.5–6: earliest entry 2025-08-14, none changes this passage (diplomaLevelFrom)',
+            'GPI 3.10 §6.5.6, pp.40–41 (diplomaFrenchLevel); change log, pp.5–6 (the 2025-08-14 update concerns §7)',
+        },
+        {
+          srcId: 'SRC-661',
+          locator:
+            'MIFI disclosure dated 2025-07-29, PDF pp.1, 3 and 19 (Q45): accepted PSTQ selection evidence and contemporaneous GPI link (diplomaLevelFrom, read with SRC-660)',
         },
       ],
     },

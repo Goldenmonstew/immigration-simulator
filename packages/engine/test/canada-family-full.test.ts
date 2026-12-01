@@ -705,11 +705,9 @@ test('task 148: R74 notes the expired R117(9)(d) public policy (SRC-570)', () =>
     .columns[0].pathways.find((p) => p.id === 'CA-FAMILY')!
     .checks.find((c) => c.id === 'CA-R74')!;
   expect(en.explanation).toContain(
-    'family class: a spouse, common-law partner, conjugal partner or dependent child; SCLPC class: a spouse or common-law partner',
+    'a family-class spouse, common-law partner, conjugal partner or dependent child, or an SCLPC spouse or common-law partner',
   );
-  expect(en.explanation).toContain(
-    'would not have made the sponsor ineligible',
-  );
+  expect(en.explanation).toContain('must not have made the sponsor ineligible');
   // review148-2 risk: applications received before 2019-05-31 qualify only
   // if still in process then or later reconsidered or sent back.
   expect(check.explanation).toContain('2019-05-31');
@@ -720,11 +718,11 @@ test('task 148: R74 notes the expired R117(9)(d) public policy (SRC-570)', () =>
   // does not avoid it.
   expect(check.explanation).not.toContain('未经申报');
   expect(check.explanation).toContain('不随行家庭成员且未接受检查');
-  expect(check.explanation).toContain('已申报但未受检');
+  expect(check.explanation).toContain('是否申报不改变这一条的适用条件');
   expect(en.explanation).toContain(
-    'at the time of that application, the person was a non-accompanying family member of the sponsor and was not examined',
+    'was the sponsor’s non-accompanying family member at the time of that application and was never examined in that application',
   );
-  expect(en.explanation).toContain('declared but not examined');
+  expect(en.explanation).toContain('regardless of declaration');
   // review148-5: the boundary is a final decision made before 2019-05-31,
   // and the after-deadline send-back clause covers only receipts in the
   // policy period (SRC-570).
@@ -732,10 +730,10 @@ test('task 148: R74 notes the expired R117(9)(d) public policy (SRC-570)', () =>
     '2019-05-31 前收件、且在该日前尚无最终决定的申请，符合时间条件',
   );
   expect(check.explanation).toContain(
-    '2019-05-31 至 2026-09-10 收件的申请，符合时间条件，包括在 2026-09-10 后发回重审的申请',
+    '2019-05-31 至 2026-09-10 收件的申请，符合时间条件，包括上诉或司法复核后在 2026-09-10 之后发回重审的申请',
   );
   expect(check.explanation).toContain(
-    '该期间内待重新考虑，或经上诉或司法复核发回 IRCC 作新决定的申请，也符合时间条件',
+    '该期间内待重新考虑，或上诉或司法复核获准后在该期间内发回 IRCC 作新决定的申请，也符合时间条件',
   );
   expect(en.explanation).toContain(
     'received before 2019-05-31 with no final decision made before that date',
@@ -856,15 +854,51 @@ test('task 158: R73 and R74 share the R117(9)(d) wording', () => {
   expect(r73.explanation).toContain(
     '2019-05-31 前收件、且在该日前尚无最终决定的申请，符合时间条件',
   );
-  expect(r73.sources.map((s) => s.srcId)).toContain('SRC-570');
+  expect(r73.sources).toContainEqual(
+    expect.objectContaining({
+      srcId: 'SRC-261',
+      url: 'https://laws-lois.justice.gc.ca/eng/XML/SOR-2002-227.xml',
+    }),
+  );
+  expect(r73.sources).toContainEqual({
+    srcId: 'SRC-570',
+    locator: 'Transitional cases, para. 2',
+  });
+  expect(r73.explanation).toContain('当时仅为婚姻性伴侣的');
+  expect(r73.explanation).toContain(
+    '官员认定被担保人当时根据 IRPA 或适用的旧法无须受检',
+  );
+  expect(r73.explanation).toContain('有能力安排，却未作安排或被担保人未到场');
+  expect(r73.explanation).toContain(
+    '当时分居且未受检，则 s.117(11) 或 s.125(3) 恢复排除',
+  );
+  expect(r73.explanation).toContain(
+    '在 2019-09-06 试点指引发布前，仅因 s.117(9)(d) 或 s.125(1)(d) 被拒、且遭拒申请人已要求重新评估',
+  );
+  expect(r73.explanation).toContain(
+    '不能仅因当时申报该家庭成员会提高原担保方的财务要求',
+  );
+  const english = en.find((c) => c.id === 'CA-R73')!.explanation;
+  expect(english).toContain(
+    'because an officer determined that examination was not required',
+  );
+  expect(english).toContain(
+    'was living separately from them and went unexamined',
+  );
+  expect(english).toContain(
+    'only refusal ground and the refused applicant requested reassessment',
+  );
+  expect(english).toContain(
+    'higher financial requirements for their original sponsors are not, by themselves',
+  );
   const form = readFileSync(
     new URL('../../../apps/web/i18n/countries/canada-form.ts', import.meta.url),
     'utf8',
   );
+  expect(form).toContain('担保人没有通过以往的永久居民申请取得该身份');
   expect(form).toContain(
-    '担保人从未申请过永久居民身份（例如出生即为加拿大公民）；或担保人当年申请永久居民时，该配偶或伴侣随行、已作为不随行家庭成员接受检查或当时还不是其家庭成员；或例外已确认',
+    'The sponsor has no prior application through which they became a permanent resident',
   );
-  expect(form).toContain(
-    'when the sponsor applied for permanent residence, the spouse or partner accompanied them, was examined as a non-accompanying family member or was not yet their family member',
-  );
+  expect(form).toContain('当时仅为婚姻性伴侣');
+  expect(form).toContain('they were only a conjugal partner');
 });

@@ -1638,3 +1638,11 @@
 | 2163 | 任务 158：2162 的网页回读用例去掉未用的解构变量（ESLint no-unused-vars） | `apps/web/test/canada.test.tsx` |
 | 2164 | 任务 158 事项 2：魁省法语证明选"认可的全法语中学文凭"时按 MIFI 程序指南（SRC-660 §6.5.6）视为听说读写 Échelle 9 级，不再要求分数；递交日（未递交时为模拟日）早于 2025-08-14 的为 UNKNOWN（PD-530）；问卷在该证明类型下隐藏四项分数（不评估、不进分享，旧草稿里的分数回读时剔除），选项题面列出三种文凭；对比页在该证明类型下不给分数输入框，改为说明 | `packages/engine/src/canada-full/quebec.ts`、`packages/engine/test/canada-quebec-full.test.ts`、`apps/web/lib/canada-fields.ts`、`apps/web/i18n/countries/canada-form.ts`、`apps/web/i18n/countries/canada.ts`、`apps/web/app/canada/whatif/controls.tsx`、`apps/web/test/canada.test.tsx` |
 | 2165 | 任务 158：CA-R64 的待定细节总是列出 PD-530（与 PD-253 一样），政策页因此列出 PD-530；网页测试断言政策页 CA-R64 列有 PD-530 与 SRC-660 | `packages/engine/src/canada-full/quebec.ts`、`apps/web/test/canada.test.tsx` |
+
+## 2026-12-01 任务 158 审核修正
+
+| # | 改动描述 | 涉及文件 |
+|---|---|---|
+| 2167 | review158-1 问题 1 与风险：CA-R73 题面及法规链接按 IRPR 修正，CA-R73／CA-R74 共用说明补齐法定例外限制与 SRC-570 的两项情形，增加双语与链接回归断言 | `packages/engine/src/canada-full/family.ts`、`packages/engine/test/canada-family-full.test.ts`、`packages/policy-data/src/parameters/canada-2026-11.ts`、`apps/web/i18n/countries/canada-form.ts`、`apps/web/test/canada.test.tsx`、`docs/SOURCES.md` |
+| 2168 | review158-1 问题 2–5 与建议：按 SRC-661／SRC-660 回溯魁省法语文凭等级，统一收件日与对比页，说明两种证明同交时考试优先，按个案显示 PD-530，增加边界、题面和旧链接回归 | `packages/engine/src/canada-full/quebec.ts`、`packages/engine/src/index.ts`、`packages/engine/test/canada-quebec-full.test.ts`、`packages/policy-data/src/parameters/canada-2026-11.ts`、`apps/web/app/canada/whatif/controls.tsx`、`apps/web/i18n/countries/canada-form.ts`、`apps/web/i18n/countries/canada.ts`、`apps/web/lib/canada-policy.ts`、`apps/web/lib/sources.ts`、`apps/web/test/canada.test.tsx`、`docs/SOURCES.md`、`docs/pending-details.md` |
+| 2169 | review158-1 验收、来源快照归档状态与提交分组写入任务报告 | `docs/tasks/reports/158-ca-followups.md` |

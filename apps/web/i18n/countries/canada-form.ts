@@ -453,7 +453,8 @@ export const caFormZh = {
   'ca.field.refused': '已被最终拒绝',
   'ca.field.qcFrench': '本人的法语证明',
   'ca.field.partnerFrench': '伴侣的法语证明',
-  'ca.field.qcFrenchEvidence': '证明类型',
+  'ca.field.qcFrenchEvidence':
+    '证明类型（同时递交认可的中学文凭和标准化考试成绩时，请选「认可的考试」，并填写考试成绩）',
   'ca.field.qcOrderDocument': '职业公会文件（仅受规管职业的主申请人）',
   'ca.field.qcOrderDocumentDate': '执照到期日或 OQLF 证明日期',
   'ca.field.qcLicenceIssued': '执照签发日期',
@@ -565,7 +566,7 @@ export const caFormZh = {
   'ca.field.partnershipSince': '伴侣关系开始的日期',
   'ca.field.legalOrPracticalBarriersConfirmed': '无法同居或结婚的障碍已确认',
   'ca.field.partnerPriorExamOrExceptionConfirmed':
-    '担保人从未申请过永久居民身份（例如出生即为加拿大公民）；或担保人当年申请永久居民时，该配偶或伴侣随行、已作为不随行家庭成员接受检查或当时还不是其家庭成员；或例外已确认',
+    '符合下列任一情形即可答「是」。担保人没有通过以往的永久居民申请取得该身份。在担保人当年的申请中，该配偶或伴侣随行、已作为不随行家庭成员接受检查，或当时不属于 IRPR s.1(3) 所称家庭成员（例如当时仅为婚姻性伴侣）。适用的例外已确认。',
   'ca.field.sponsoredChild': '被担保子女（或伴侣唯一的随行子女）',
   'ca.field.priorDisclosureExamOrExceptionConfirmed':
     '担保人从未申请过永久居民身份（例如出生即为加拿大公民）；或担保人当年申请永久居民时，该子女随行、已作为不随行家庭成员接受检查或当时还不是其家庭成员；或例外已确认',
@@ -1339,7 +1340,8 @@ export const caFormEn: Record<keyof typeof caFormZh, string> = {
   'ca.field.refused': 'Finally refused',
   'ca.field.qcFrench': 'Your French evidence',
   'ca.field.partnerFrench': "Partner's French evidence",
-  'ca.field.qcFrenchEvidence': 'Type of evidence',
+  'ca.field.qcFrenchEvidence':
+    'Type of evidence (if submitting both an accepted secondary diploma and standardized test results, choose “Approved test” and enter the test results)',
   'ca.field.qcOrderDocument':
     'Professional order document (regulated-occupation principal only)',
   'ca.field.qcOrderDocumentDate':
@@ -1473,7 +1475,7 @@ export const caFormEn: Record<keyof typeof caFormZh, string> = {
   'ca.field.legalOrPracticalBarriersConfirmed':
     'Barriers to living together or marrying confirmed',
   'ca.field.partnerPriorExamOrExceptionConfirmed':
-    'The sponsor never applied for permanent residence (for example, a Canadian citizen by birth); or, when the sponsor applied for permanent residence, the spouse or partner accompanied them, was examined as a non-accompanying family member or was not yet their family member; or an exception is confirmed',
+    'The sponsor has no prior application through which they became a permanent resident. Alternatively, in that application the spouse or partner accompanied them, was examined as a non-accompanying family member, or was outside the IRPR s.1(3) definition of family member at the time (for example, they were only a conjugal partner). Answer yes also if an applicable exception is confirmed.',
   'ca.field.sponsoredChild':
     "Sponsored child (or the partner's only accompanying child)",
   'ca.field.priorDisclosureExamOrExceptionConfirmed':

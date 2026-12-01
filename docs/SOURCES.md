@@ -462,6 +462,7 @@
 | SRC-575 | GUIDANCE | 新西兰：INZ Australian Resident Visa（澳大利亚公民与永久居民到埠获发的居民签证） | https://www.immigration.govt.nz/visas/australian-resident-visa/ | 页面无版本日 | 2026-11-29 | `policy-sources/2026-11-29-nz-inz-australian-resident-visa.html`（sha256 `cf8c604979359d767aafa6d11eed52cc0705df7193bdb13a35b35aba71a96f3f`） | archived |
 | SRC-590 | PARLIAMENT | Dáil Éireann 书面答复（司法、内政与移民部国务部长）：2026-02-10 PQ 782 [9192/26]（"It is existing policy that temporary immigration permissions do not count towards reckonable residence"，拟修法明确排除临时保护）；2026-10-01 PQ 385 [69667/26]（"Existing policy is that … time spent in the State on the basis of temporary protection … is not reckonable for naturalisation purposes. The legislation will be clarified to reflect this position."）。经 Oireachtas 官方开放数据 API 取得 XML | https://data.oireachtas.ie/akn/ie/debateRecord/dail/2026-02-10/writtens/mul@/dbsect_557.xml ；https://data.oireachtas.ie/akn/ie/debateRecord/dail/2026-10-01/writtens/mul@/dbsect_322.xml | 2026-02-10；2026-10-01 | 2026-11-29 | `policy-sources/2026-02-10-ie-pq-782-temporary-protection-citizenship.xml`（sha256 `4414e03b74322d3491a6f24dd86d342314fb7fd21ba735bb711581b58b844a52`）；`policy-sources/2026-10-01-ie-pq-385-temporary-protection-reckonable.xml`（sha256 `68aec8b50101278853f363476861d98ff2e6beee3a704fb5070398aeeb00bd04`） | archived |
 | SRC-660 | GUIDANCE | MIFI《Guide des procédures d’immigration》第 3 章 3.10 节 Programme de sélection des travailleurs qualifiés（2026-10-21 版，PDF 48 页）：§6.5.6 认可的全法语中学文凭视为听说读写 Échelle 9 级 | https://cdn-contenu.quebec.ca/cdn-contenu/adm/min/immigration/publications-adm/gpi/02_GPI_ch3_sect1_PSTQ.pdf | 2026-10-21 | 2026-11-29 | `policy-sources/2026-11-29-ca-quebec-gpi-pstq.pdf`（sha256 `45efb0cca5e949088e2bde6dd1e3d3b9321bd292306ca0d5e65a7eef0d7f0dd2`） | archived |
+| SRC-661 | GUIDANCE | MIFI 信息公开答复 29342 与 PSTQ 问答，PDF 第 1、3、19 页 | https://cdn-contenu.quebec.ca/cdn-contenu/adm/min/immigration/publications-adm/acces-information/demandes-acces/2025/29342.pdf | 2025-07-29 | 2026-12-01 | 原件已下载并核对，待存入私有快照库 `policy-sources/2026-12-01-ca-quebec-mifi-pstq-disclosure-29342.pdf`（sha256 `4839acc723ce80b6b72c9a3d34441be0ece544ed3be923f5df5c966937c61267`） | todo |
 
 ## 登记备注（按 SRC）
 
@@ -3457,12 +3458,12 @@ PDF 为对开页，物理 p12 含印刷页 22–23（健康保险，60 岁及以
 
 ### SRC-570 IRCC 免除 IRPR s.117(9)(d)／s.125(1)(d) 排除的公共政策
 
-页面 Date modified 2026-11-26，由 SRC-274e 目录链接进入。首段：外国人移民时须申报并（多数情况下）让全部家庭成员接受检查，包括不随行的；按 R117(9)(d)（家庭类）或 R125(1)(d)（SCLPC 类），担保人曾申请并取得 PR，而被担保人在那次申请时是其不随行家庭成员且未接受检查的，终身不能被担保（是否申报不是条文要件；R117(10)、R125(2)：官员认定当时依法无须检查的除外，R117(11)、R125(3) 另有限制）；2019-05-31 宣布试点，先后延长，最后一期 2023-09-10 至 2026-09-10，"As of September 11, 2026, the public policy is expired"。
+页面 Date modified 2026-11-26，由 SRC-274e 目录链接进入。首段：外国人移民时须申报并（多数情况下）让全部家庭成员接受检查，包括不随行的；按 R117(9)(d)（家庭类）或 R125(1)(d)（SCLPC 类），担保人曾申请并取得 PR，而被担保人在那次申请时是其不随行家庭成员且未接受检查的，终身不能被担保（是否申报不是条文要件；R117(10)、R125(2)：官员认定当时依法无须检查的除外，R117(11)、R125(3)：官员认定担保人当时获告知可以安排检查且有能力安排，却未安排或被担保人未到场，或认定其当时是担保人的配偶、分居且未受检，则恢复排除）；2019-05-31 宣布试点，先后延长，最后一期 2023-09-10 至 2026-09-10，"As of September 11, 2026, the public policy is expired"。
 
 - "Applications received after September 10, 2026"：2026-09-11 起收件的按 R117(9)(d)／R125(1)(d) 审，除非适用 H&C（IRPA ss.25、25.1）或例外：家庭类 R117(10)、SCLPC 类 R125(2)。
-- "Applications received on or before September 10, 2026" 与 "Transitional cases"：2019-05-31 前收件、且在该日前尚无最终决定的申请，符合时间条件。2019-05-31 至 2026-09-10 收件的申请，符合时间条件，包括在 2026-09-10 后发回重审的申请。该期间内待重新考虑，或经上诉或司法复核发回 IRCC 作新决定的申请，也符合时间条件。
+- "Applications received on or before September 10, 2026" 与 "Transitional cases"：2019-05-31 前收件、且在该日前尚无最终决定的申请，符合时间条件。2019-05-31 至 2026-09-10 收件的申请，符合时间条件，包括在 2026-09-10 后发回重审的申请。该期间内待重新考虑，或经上诉或司法复核发回 IRCC 作新决定的申请，也符合时间条件。2019-05-31 起至 2019-09-06 试点指引发布前，仅因 R117(9)(d) 或 R125(1)(d) 被拒且遭拒申请人已要求重新评估的，官员应重审。
 - "Eligibility"（须同时满足）：被担保人以 SCLPC 类配偶或同居伴侣，或家庭类配偶、同居伴侣、婚姻性伴侣或受抚养子女身份申请；担保人以重新安置难民、受保护人、家庭类被担保的配偶、同居伴侣、婚姻性伴侣或受抚养子女，或 SCLPC 类被担保的配偶或同居伴侣身份取得 PR；该家庭成员若在担保人移民时申报并受检，不会使担保人在其申请类别中失去资格。受抚养子女按 IRPR s.2 定义，家庭类按 IRPR s.25.1 收件日锁龄。
-- "Cases where the public policy does not apply"：已因 R117(10)／R125(2) 免除的不适用；担保人以经济类等其他类别取得 PR 的不适用。
+- "Cases where the public policy does not apply"：已因 R117(10)／R125(2) 免除的不适用；担保人以经济类等其他类别取得 PR 的不适用。担保人以私人担保难民身份赴加时，不能仅因原担保方在申报该家庭成员后须满足更高财务要求，就排除该成员适用公共政策。
 
 - `policy-sources/2026-11-29-ca-family-r117-public-policy.html` → <https://www.canada.ca/en/immigration-refugees-citizenship/corporate/publications-manuals/operational-bulletins-manuals/permanent-residence/non-economic-classes/family-class-spouse/pilot-exempt-r117-r125.html>
 
@@ -3471,8 +3472,12 @@ PDF 为对开页，物理 p12 含印刷页 22–23（健康保险，60 岁及以
 PDF 共 48 页（`pdfinfo`），物理页 = 页脚印刷页码。指南序言写明它是供 MIFI 人员使用的解释性指引，与《Loi sur l’immigration au Québec》或其条例冲突时以法律、条例为准。
 
 - §6.5.6 "Documents exigés pour la connaissance du français" p40–41：Stream 1、2、3 须证明法语理解与表达；可交 MIFI 认可、递交时不超过两年的考试成绩证明或法语评估文凭（等级按对照表），或 MIFI 认可、全部以法语完成的中学文凭之一，"Ces diplômes correspondent à un niveau 9 à l’oral et à l’écrit"；具体文凭清单见 MIFI 网站（SRC-273j、SRC-278h：法国教育部颁发的普通、职业与技术 baccalauréat，比利时法语区政府颁发的 CESS，瑞士法语区学校的 certificat de maturité）。中学文凭一条没有写年限。Stream 3 另接受职业公会文件（视为口语 7 级、书面 5 级）。同时交考试成绩与中学文凭的，以考试成绩为准；交了多份的，以最近的为准。
-- "Mise à jour de la section" p5–6：更新记录最早一条为 2025-08-14，其后各条（2025-10-24 至 2026-10-21）没有改动中学文凭这一句。
+- "Mise à jour de la section" p5–6：2025-08-14 的首条更新只涉及 §7 决定程序。此后各条（2025-10-24 至 2026-10-21）没有改动中学文凭的等级说明。
 - 对照表 PDF（`TAB_PSTQ_Correspondance_niveaux_francais.pdf`，Version du 29 novembre 2024）只列考试与 DELF／DALF 的分数换算，没有列中学文凭，未另存快照。
+
+### SRC-661 MIFI 信息公开答复 29342：PSTQ 问答
+
+PDF 共 52 页。物理页 p1 的答复签署于 2025-07-29，p3 附件指向当时的官方 PSTQ 程序指南。物理页 p19（问答印刷页 14，Q45）列出甄选阶段接受的法国、比利时法语区和瑞士法语区中学文凭。Q45 没有列文凭对应等级，随后 Q46 的等级举例属邀请排序。模拟器结合 SRC-660 §6.5.6 的等级和 p5–6 的修订记录，把 2025-07-29 作为目前能从已公开官方材料回溯的分界。答复日期不是规则生效日。更早期间的等级没有在已取得的官方 PSTQ 材料中得到证实，见 PD-530。
 
 ### SRC-540 马来西亚 · 移民局外籍服务司（ESD）《Revised Expatriate Salary Policy》常见问题
 

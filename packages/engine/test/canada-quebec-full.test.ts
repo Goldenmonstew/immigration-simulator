@@ -680,14 +680,11 @@ describe('Québec PSTQ selection and federal filing', () => {
   });
 });
 
-// Task 158 #2 (SRC-660 §6.5.6 pp.40–41): an accepted French-language
-// secondary diploma counts as level 9 in every skill, so no Québec-scale
-// score is needed; before the guide's first listed update (2025-08-14) the
-// level is not stated (PD-530).
+// SRC-660 §6.5.6 gives the four-skill level; SRC-661 anchors the
+// earliest verified use of these diplomas as selection evidence.
+const diploma = { evidence: 'accepted-education' } as const;
 test('task 158: an accepted French secondary diploma counts as level 9 without scores', () => {
-  const diploma = { evidence: 'accepted-education' } as const;
   expect(check(64, { french: diploma }).status).toBe('MET');
-  // Scores entered for a diploma do not lower it.
   expect(check(64, { french: { ...diploma, writing: 1 } }).status).toBe('MET');
   expect(check(64, { french: { ...diploma, revoked: true } }).status).toBe(
     'NOT_MET',
@@ -695,29 +692,85 @@ test('task 158: an accepted French secondary diploma counts as level 9 without s
   expect(
     check(64, {
       accompanyingPartner: true,
-      partnerFrench: { evidence: 'accepted-education', speaking: 3 },
-    }).status,
-  ).toBe('MET');
-  const early = check(64, {
-    eoi: '2025-03-01',
-    invited: '2025-05-01',
-    accepted: '2025-05-30',
-    filed: '2025-08-13',
-    french: diploma,
-  });
-  expect(early.status).toBe('UNKNOWN');
-  expect(early.pendingDetails).toContain('PD-530');
-  expect(
-    check(64, {
-      eoi: '2025-03-01',
-      invited: '2025-05-01',
-      accepted: '2025-05-30',
-      filed: '2025-08-14',
-      french: diploma,
+      partnerFrench: { ...diploma, speaking: 3 },
     }).status,
   ).toBe('MET');
   const r64 = check(64, { french: diploma });
   expect(r64.explanation).toContain('baccalauréat');
   expect(r64.explanation).toContain('Échelle 9 级');
-  expect(r64.sources.map((s) => s.srcId)).toContain('SRC-660');
+  expect(r64.sources.map((s) => s.srcId)).toEqual(
+    expect.arrayContaining(['SRC-660', 'SRC-661']),
+  );
+});
+
+test.each([
+  ['2025-07-28', 'UNKNOWN'],
+  ['2025-07-29', 'MET'],
+  ['2025-08-13', 'MET'],
+] as const)(
+  'review158-1: selection filing on %s gives %s for a diploma',
+  (filed, status) => {
+    const result = check(64, { filed, french: diploma });
+    expect(result.status).toBe(status);
+    expect((result.pendingDetails ?? []).includes('PD-530')).toBe(
+      status === 'UNKNOWN',
+    );
+  },
+);
+
+test('review158-1: a received complete application anchors diploma and test evidence', () => {
+  const sim = '2025-07-28';
+  const future = '2025-07-29';
+  const futureFiling = { filed: future, french: diploma };
+  expect(check(64, futureFiling, undefined, sim).status).toBe('UNKNOWN');
+  expect(check(64, futureFiling, undefined, future).status).toBe('MET');
+
+  const earlyReceipt = { completeSelectionApplicationReceived: sim };
+  expect(check(64, { ...futureFiling, ...earlyReceipt }).status).toBe(
+    'UNKNOWN',
+  );
+  expect(
+    check(64, { filed: undefined, french: diploma, ...earlyReceipt }).status,
+  ).toBe('UNKNOWN');
+  expect(
+    check(64, {
+      ...futureFiling,
+      ...earlyReceipt,
+      french: { ...base.french, testDate: '2023-07-28' },
+    }).status,
+  ).toBe('MET');
+  expect(
+    check(64, { filed: undefined, french: diploma }, undefined, future).status,
+  ).toBe('MET');
+});
+
+test('review158-1: PD-530 appears only when the historical diploma can change CA-R64', () => {
+  const filed = '2025-07-28';
+  const goodTest = { ...base.french, testDate: '2025-07-01' };
+  const cases = [
+    [{ french: { ...goodTest, testDate: undefined } }, 'UNKNOWN', false],
+    [{ french: { ...diploma, revoked: true } }, 'NOT_MET', false],
+    [{ stream: 'talent', french: diploma }, 'MET', false],
+    [{ french: goodTest, partnerFrench: diploma }, 'MET', false],
+    [
+      { french: goodTest, partnerFrench: diploma, accompanyingPartner: true },
+      'UNKNOWN',
+      true,
+    ],
+    [
+      {
+        french: diploma,
+        partnerFrench: { ...goodTest, speaking: 3 },
+        accompanyingPartner: true,
+      },
+      'NOT_MET',
+      false,
+    ],
+    [{ french: diploma, accompanyingPartner: true }, 'UNKNOWN', false],
+  ] satisfies [Partial<QuebecAnswers>, string, boolean][];
+  for (const [patch, expected, pending] of cases) {
+    const result = check(64, { filed, ...patch });
+    expect(result.status, JSON.stringify(patch)).toBe(expected);
+    expect((result.pendingDetails ?? []).includes('PD-530')).toBe(pending);
+  }
 });

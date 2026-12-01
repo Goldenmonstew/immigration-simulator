@@ -160,6 +160,7 @@ export type {
   UsTrip,
 } from './united-states';
 export { evaluateCanadaFull } from './canada-full';
+export { quebecFrenchDiplomaLevel } from './canada-full/quebec';
 export type {
   CaFullCheck,
   CaFullPathwayId,
