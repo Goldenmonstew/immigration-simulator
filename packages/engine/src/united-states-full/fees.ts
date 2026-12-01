@@ -1,6 +1,7 @@
 import { addDays } from '../dates';
 import { afterYears } from '../pilot';
 import type { IsoDate } from '../types';
+import { nextUsBusinessDay } from '../united-states';
 import { all, any, atMost, checksFor, poverty, reviewed, s, v } from './check';
 import type { Answer } from './check';
 import { supportExemption } from './immigration';
@@ -22,10 +23,6 @@ export function feeChecks(
   const law = v.fees.value;
   const consular = v.consularFees.value;
   const eb5 = v.eb5Fees.value;
-  const eb5CrossesSwitch =
-    !a?.filingOn &&
-    request.simulationDate < eb5.effective &&
-    receipt >= eb5.effective;
   const immigrantApplication =
     request.pathway === 'US-FAMILY' ||
     request.pathway === 'US-EMPLOYMENT' ||
@@ -33,6 +30,18 @@ export function feeChecks(
   const immigration = immigrantApplication
     ? request.admission?.process
     : undefined;
+  // In an EB-5 adjustment case the general date belongs to the I-485.
+  const eb5Postmark =
+    immigration === 'adjustment' ? a?.eb5FilingOn : a?.filingOn;
+  const eb5Receipt =
+    request.pathway === 'US-EMPLOYMENT' &&
+    request.employment?.category === 'eb5'
+      ? nextUsBusinessDay(request.simulationDate)
+      : receipt;
+  const eb5CrossesSwitch =
+    !eb5Postmark &&
+    (request.simulationDate >= eb5.effective || eb5Receipt >= eb5.effective);
+  const eb5BeforeSwitch = (eb5Postmark ?? eb5Receipt) < eb5.effective;
   const military = request.pathway === 'US-MILITARY';
   const refugee =
     request.pathway === 'US-HUMANITARIAN' &&
@@ -71,26 +80,29 @@ export function feeChecks(
     current: number,
     sources = eb5Sources,
   ) => {
-    const amount = date < eb5.effective ? old : current;
+    if (channel === 'online')
+      return fee(id, form, undefined, sources, 'PD-265');
+
+    const amount = eb5BeforeSwitch ? old : current;
     const detail: [string, string] | undefined =
-      old !== undefined && eb5CrossesSwitch
+      old !== undefined && old !== current && eb5CrossesSwitch
         ? [
             `金额待确认，取决于邮戳日。邮戳早于 ${eb5.effective} 为 USD ${old}，自该日起为 USD ${current}。`,
             `Confirm the postmark date to determine the fee. A postmark before ${eb5.effective} costs USD ${old} and a postmark on or after that date costs USD ${current}.`,
           ]
         : old === undefined && (eb5CrossesSwitch || amount === undefined)
           ? [
-              `请确认邮戳日。I-527 自 ${eb5.effective} 起适用 USD ${current}，此前无该表费率。`,
-              `Confirm the postmark date. The I-527 fee of USD ${current} applies from ${eb5.effective}; this form has no earlier fee rate.`,
+              `请确认邮戳日。${form} 自 ${eb5.effective} 起适用 USD ${current}，此前无该表费率。`,
+              `Confirm the postmark date. The ${form} fee of USD ${current} applies from ${eb5.effective}; this form has no earlier fee rate.`,
             ]
           : undefined;
     return fee(
       id,
       form,
-      detail || amount === undefined ? undefined : paperOnly(amount),
+      detail ? undefined : amount,
       sources,
       'PD-265',
-      channel === 'online' ? undefined : detail,
+      detail,
     );
   };
   const lookup = (amounts: { online: number; paper: number }) =>
@@ -289,7 +301,7 @@ export function feeChecks(
             );
           } else if (
             form === 'i526e' ||
-            (!eb5CrossesSwitch && date < eb5.effective)
+            (!eb5CrossesSwitch && eb5BeforeSwitch)
           ) {
             checks.push(
               eb5Fee(id, 'I-526E', eb5.old.amendment, eb5.current.amendment),

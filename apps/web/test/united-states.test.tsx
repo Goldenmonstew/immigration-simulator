@@ -1723,18 +1723,29 @@ test('task 166: the EB-5 policy note distinguishes postmarks and annual regional
 });
 
 // Links and expected findings were generated from origin/main at f118aa57.
+const review166FeeRanges: Record<string, [string, string]> = {
+  'I-829 separate on the effective date': ['3,750', '5,000'],
+  'I-829 separate without a principal date': ['3,750', '5,000'],
+  'I-829 paper receipt crosses the switch': ['3,750', '5,000'],
+  'I-829 same-side receipt after the switch': ['3,750', '5,000'],
+  'I-526E initial after the rule': ['4,675', '8,950'],
+  'I-526 standalone after the rule': ['3,675', '7,615'],
+};
 test.each(review166Main)(
-  'review166-1 preserves main’s checks for $name except for the reviewed change',
+  'task 166 preserves main’s checks for $name except for the reviewed changes',
   (baseline) => {
     const expectedChecks = Object.fromEntries(
       baseline.checks.split(' ').map((check) => check.split('=')),
     );
     const separate = baseline.name === 'I-829 separate on the effective date';
-    const crosses = baseline.name === 'I-829 paper receipt crosses the switch';
+    const range = review166FeeRanges[baseline.name];
     const ambiguous =
       baseline.name === 'EB-5 legacy amendment answer after the rule';
     if (separate) expectedChecks['US-TIME-CONDITIONS-FILING'] = 'MET';
-    if (crosses) expectedChecks['US-C44-I829'] = 'UNKNOWN';
+    if (range) {
+      const id = baseline.name.startsWith('I-829') ? 'I829' : 'EB5-PETITION';
+      expectedChecks[`US-C44-${id}`] = 'UNKNOWN';
+    }
     if (ambiguous) expectedChecks['US-C44-EB5-PETITION'] = 'UNKNOWN';
 
     const { result } = readPageResult(us, 'en', baseline.link);
@@ -1756,10 +1767,14 @@ test.each(review166Main)(
     const fee = pathway!.checks.find(
       ({ id }) => id === 'US-C44-I829' || id === 'US-C44-EB5-PETITION',
     );
-    if (crosses) {
-      expect(fee?.explanation).toMatch(/postmark.*USD 3,750.*USD 5,000/);
+    if (range) {
+      const [old, current] = range;
+      expect(fee?.explanation).toMatch(
+        new RegExp(`postmark.*USD ${old}.*USD ${current}`),
+      );
     } else if (ambiguous) {
       expect(fee?.explanation).toMatch(/I-526E.*USD 7,775.*I-527.*USD 10,330/);
+      expect(fee?.explanation).toContain('USD 3,675');
     } else {
       expect(fee?.explanation).toBe(baseline.fee);
     }
@@ -1773,7 +1788,7 @@ test('review166-1: the regional center amendment questions and share distinguish
   const legacy = decodeDraft(us, baseline.link)!;
   const draft: UsDraft = {
     ...legacy,
-    fees: { ...legacy.fees, eb5AmendmentForm: 'i527' },
+    fees: { ...legacy.fees, eb5AmendmentForm: 'i527', filingOn: '2026-11-30' },
   };
   const fields = feeFields.filter(({ name }) =>
     name.startsWith('eb5Amendment'),
@@ -1807,6 +1822,70 @@ test('review166-1: the regional center amendment questions and share distinguish
   ).toMatchObject({
     status: 'MET',
     title: 'I-527 fee',
+    explanation: 'Scheduled form fee: USD 10,330.',
+  });
+});
+
+test('review166-2: shared EB-5 results use the petition’s own postmark', () => {
+  const baseline = review166Main.find(
+    ({ name }) => name === 'EB-5 legacy amendment answer after the rule',
+  )!;
+  const legacy = decodeDraft(us, baseline.link)!;
+  const draft: UsDraft = {
+    ...legacy,
+    simulationDate: '2026-12-01',
+    admission: { ...legacy.admission, process: 'adjustment' },
+    fees: { ...legacy.fees, eb5AmendmentForm: 'i527' },
+  };
+  const fields = feeFields.filter(({ name }) => name.endsWith('ilingOn'));
+  for (const [locale, i485, eb5] of [
+    ['en', 'I-485 filing or postmark date', 'Postmark date for this EB-5 form'],
+    ['zh-CN', 'I-485 递交或邮戳日期', '本次 EB-5 表格的邮戳日期'],
+  ] as const) {
+    const html = render(
+      <UsFields
+        fields={fields}
+        values={{ ...draft.fees }}
+        draft={draft}
+        prefix="us-fees"
+        errors={{}}
+        change={() => {}}
+      />,
+      locale,
+    );
+    expect(html).toContain(i485);
+    expect(html).toContain(eb5);
+  }
+  const fee = (input: UsDraft) =>
+    readPageResult(
+      us,
+      'en',
+      encodeDraft(us, input),
+    ).result?.columns[0].pathways[0].checks.find(
+      ({ id }) => id === 'US-C44-EB5-PETITION',
+    );
+  const withI485Receipt: UsDraft = {
+    ...draft,
+    admission: {
+      ...draft.admission,
+      process: 'adjustment',
+      i485FiledOn: '2025-02-01',
+    },
+    fees: { ...draft.fees, filingOn: '2025-01-30' },
+  };
+  expect(fee(draft)).toMatchObject({
+    status: 'UNKNOWN',
+    title: 'I-527 fee',
+    explanation: expect.stringMatching(/postmark.*USD 10,330.*no earlier fee/),
+  });
+  expect(fee(withI485Receipt)).toEqual(fee(draft));
+  expect(
+    fee({
+      ...withI485Receipt,
+      fees: { ...withI485Receipt.fees, eb5FilingOn: '2026-11-30' },
+    }),
+  ).toMatchObject({
+    status: 'MET',
     explanation: 'Scheduled form fee: USD 10,330.',
   });
 });

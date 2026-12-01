@@ -1480,7 +1480,7 @@ describe('admission, fees and pathway results', () => {
       },
       fees: {
         channel: 'paper' as const,
-        filingOn: '2026-11-30',
+        eb5FilingOn: '2026-11-30',
         eb5Amendment: false,
       },
     };
@@ -1600,7 +1600,7 @@ describe('admission, fees and pathway results', () => {
         ...eb5.employment,
         investment: { ...eb5.employment!.investment, regionalCenter: true },
       },
-      fees: { channel: 'paper', eb5Amendment: true },
+      fees: { channel: 'paper', eb5Amendment: true, eb5FilingOn: '2026-11-30' },
     };
     const fee = (fees?: UsFullRequest['fees']) =>
       condition(
@@ -1628,11 +1628,147 @@ describe('admission, fees and pathway results', () => {
       ]),
     });
     expect(
-      fee({ eb5AmendmentForm: 'i527', filingOn: '2026-11-29' }),
+      fee({ eb5AmendmentForm: 'i527', eb5FilingOn: '2026-11-29' }),
     ).toMatchObject({
       status: 'UNKNOWN',
       explanation: expect.stringContaining('this form has no earlier fee rate'),
     });
+  });
+
+  describe.each([
+    { form: 'I-526', old: 3675, current: 7615, regional: false },
+    { form: 'I-526E initial', old: 4675, current: 8950, regional: true },
+    {
+      form: 'I-526E amendment',
+      old: 3675,
+      current: 7775,
+      regional: true,
+      amendment: 'i526e',
+    },
+    {
+      form: 'I-527',
+      old: undefined,
+      current: 10330,
+      regional: true,
+      amendment: 'i527',
+    },
+    { form: 'I-829', old: 3750, current: 5000 },
+  ] as const)('review166-2: $form fee schedule', (entry) => {
+    const before = '2026-11-27';
+    const effective = '2026-11-30';
+    const after = '2026-12-01';
+    const isI829 = entry.form === 'I-829';
+    const amendment = 'amendment' in entry ? entry.amendment : undefined;
+    const base = isI829
+      ? { ...i829, permanentResident: '2024-12-05' }
+      : {
+          ...eb5,
+          employment: {
+            ...eb5.employment,
+            investment: {
+              ...eb5.employment!.investment,
+              regionalCenter: entry.regional,
+            },
+          },
+        };
+
+    test.each(
+      [before, effective, after].flatMap((simulationDate) =>
+        [undefined, before, effective, after].flatMap((postmark) =>
+          [false, true].map((otherReceipt) => ({
+            simulationDate,
+            postmark,
+            otherReceipt,
+          })),
+        ),
+      ),
+    )(
+      'assessment $simulationDate, postmark $postmark, other receipt $otherReceipt',
+      ({ simulationDate, postmark, otherReceipt }) => {
+        const fee = condition(
+          {
+            ...base,
+            simulationDate,
+            ...(isI829
+              ? {
+                  conditions: {
+                    investor: {
+                      ...investor,
+                      originalPetitionFiledOn: otherReceipt
+                        ? investor.originalPetitionFiledOn
+                        : undefined,
+                    },
+                  },
+                }
+              : {
+                  admission: {
+                    ...eb5.admission,
+                    i485FiledOn: otherReceipt ? '2025-02-01' : undefined,
+                  },
+                }),
+            fees: {
+              channel: 'paper',
+              filingOn: isI829 ? postmark : undefined,
+              eb5FilingOn: isI829 ? undefined : postmark,
+              eb5Amendment: amendment !== undefined,
+              eb5AmendmentForm: amendment,
+            },
+          },
+          isI829 ? 'C44-I829' : 'C44-EB5-PETITION',
+        );
+        if (!postmark && simulationDate !== before && entry.old !== undefined) {
+          expect(fee).toMatchObject({
+            status: 'UNKNOWN',
+            pendingDetails: ['PD-265'],
+            explanation: `Confirm the postmark date to determine the fee. A postmark before ${effective} costs USD ${entry.old} and a postmark on or after that date costs USD ${entry.current}.`,
+          });
+        } else {
+          const current = postmark === effective || postmark === after;
+          const amount = current ? entry.current : entry.old;
+          expect(fee).toMatchObject(
+            amount === undefined
+              ? {
+                  status: 'UNKNOWN',
+                  pendingDetails: ['PD-265'],
+                  explanation: expect.stringContaining(
+                    `USD ${entry.current} applies from ${effective}; this form has no earlier fee rate.`,
+                  ),
+                }
+              : {
+                  status: 'MET',
+                  explanation: `Scheduled form fee: USD ${amount}.`,
+                },
+          );
+        }
+        expect(fee.sources).toEqual(
+          expect.arrayContaining([
+            expect.objectContaining({
+              srcId: 'SRC-318',
+              locator: expect.stringContaining('61940 (DATES)'),
+            }),
+          ]),
+        );
+      },
+    );
+  });
+
+  test('review166-2: I-485 plans and postmarks do not set a petition fee', () => {
+    const request: UsFullRequest = {
+      ...eb5,
+      simulationDate: '2026-11-27',
+      trips: [{ departed: '2026-11-25', returned: '2026-12-03' }],
+      fees: { channel: 'paper', filingOn: '2026-12-03' },
+    };
+    expect(condition(request, 'C44-EB5-PETITION')).toMatchObject({
+      status: 'MET',
+      explanation: 'Scheduled form fee: USD 3675.',
+    });
+    expect(
+      condition(
+        { ...request, fees: { ...request.fees, channel: 'online' } },
+        'C44-EB5-PETITION',
+      ).status,
+    ).toBe('UNKNOWN');
   });
 
   test('N-400 waiver at 150%, reduced at 400%, and available channels', () => {

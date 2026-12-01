@@ -147,14 +147,37 @@ I-829 家属单独递交自规则生效日起复用投资人的纸件递交窗�
 - `pnpm --filter web build` 退出码 0，生成 84 个静态页面，回读美国政策页的 I-829 生效参数、I-527 金额和双语邮戳说明。改动文件及新增内容通过敏感信息检查，`git diff --check` 通过。
 - 从 `origin/main` 的 `f118aa57` 导出源码，用原编码和结果入口生成 12 条旧链接及基线。回归比较两阶段状态及日期、每项检查的状态和费用说明，差异限于生效后的家属窗口、无邮戳跨档及旧链接的修订表格待确认。
 - 定向 Vitest 回归通过 4 项美国引擎测试及 13 项网页测试。覆盖窗口未开始、法定最后一日的纸件顺延、迟交理由、缺投资人日期、费率边界、I-527、I-526E、新旧链接和双语文案。来源登记另有 p6 定位断言。
-- `pdftotext`、`pdftoppm` 回读 I-829 p6、G-1055 p19 及最终规则 Table 1、Table 21。用 `pdfinfo` 与 `shasum -a 256` 核对官方全文 PDF 的页数和登记哈希。
+- `pdftotext`、`pdftoppm` 回读 I-829 p6、G-1055 p19 及最终规则 Table 1、Table 21。用 `pdfinfo` 与 `shasum -a 256` 核对官方全文 PDF 的页数和登记哈希。官方全文 PDF `2026-09-30-us-fr-2026-20016-eb5-fee-rule.pdf` 与原 TXT 已归档至私有快照库。
 
 ### 3. 没做或没验证的
 
 - e2e 和浏览器验收由统筹执行。Git 暂存、提交和推送由统筹办理。
-- 私有快照库拒绝写入。新增官方全文 PDF `2026-09-30-us-fr-2026-20016-eb5-fee-rule.pdf` 存于 `<scratchpad>/task-166-sources/`，待统筹归档。TXT 原快照继续留存。
 
 ### 4. 发现与建议
 
 - 英国 Student 资金证明与预算尚未建模。若后续纳入，需按递交日区分伦敦与伦敦外生活费，并同步处理住宿订金可抵扣额度及旧案过渡。定位 SRC-048 `#implementation`、HC 584 APP ST8–ST10。[Home Office 手册变更记录](https://www.gov.uk/guidance/immigration-rules/updates)
 - BOE 的 SRC-326 文字一致，链接目标变化已补记到第 53 项。
+
+## 审核修正（review166-2）
+
+### 1. 做了什么
+
+- `Fix: 按各表邮戳判定 EB-5 费用（review166-2）`（PROGRESS 2442）。文件为 `packages/engine/src/united-states-full/{fees,types}.ts`、`packages/engine/test/united-states-full.test.ts`、`apps/web/{i18n/countries/united-states-form.ts,lib/united-states-fields.ts,test/united-states.test.tsx}`、`docs/pending-details.md`、`PROGRESS.md`。I-526、I-526E 首次与修订、I-527、I-829 共用费用择档逻辑。有该表邮戳则直接择档。未填邮戳时，评估日或该表预计收件日在生效日及之后，且两档不同，费用为 `UNKNOWN` 并列出两档。I-527 列明生效前无该表费率。EB-5 与 I-485 同时评估时，旧问卷的通用日期继续用于 I-485，新日期字段专用于 EB-5 表格。另表的实际收件日和计划递交日均不参与 EB-5 择档。依据 SRC-318，91 FR 61940 DATES、61942–61943 Table 1、61984 8 CFR 106.2(d)(2)–(4)，以及 SRC-316 G-1055 pp18–19、27。[联邦公报 PDF](https://www.govinfo.gov/content/pkg/FR-2026-09-30/pdf/2026-20016.pdf)
+- `Docs: 补登记 SRC-318 官方 PDF 快照（review166-2）`（PROGRESS 2443）。文件为 `docs/SOURCES.md`、`packages/policy-data/test/check-sources.test.mjs`、`docs/tasks/reports/166-source-refresh-dec.md`、`PROGRESS.md`。一级来源表补齐已归档 PDF 的文件名和 SHA-256，来源备注和首轮报告更新归档状态。
+
+### 2. 怎么验证的
+
+- `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 退出码 0。error-report 3 项、policy-data 69 项、engine 6,957 项、game 1,632 项、web 2,668 项及仓库脚本 34 项通过。engine 另有 1 项既有跳过。
+- `pnpm --filter web build` 退出码 0，生成 84 个静态页面，包含美国问卷与结果页。`git diff --check` 和 `node scripts/check-sensitive.mjs --all` 均通过。
+- 费用回归覆盖 5 种表格或递交情形 × 4 种邮戳输入 × 3 种评估日 × 有无另表收件日，共 120 组。另验证 I-485 的延期计划和独立邮戳、I-527 双语题目和分享回读，以及 12 条来自 `origin/main`（`f118aa57`）的旧链接。旧链接的两阶段状态、日期及费用对照只放行已审核的差异。
+- `pdfinfo` 确认归档 PDF 为 46 页。通过 `parseRegister` 回读两条 SRC-318 条目，并重算 TXT 和 PDF 的 SHA-256，两者均与一级来源表一致。
+
+### 3. 没做或没验证的
+
+- 浏览器验收、e2e、Git 暂存与提交由统筹执行。
+- 同时评估 EB-5 与 I-485 的旧答卷若曾将 EB-5 邮戳填在通用日期栏，需在单独的 EB-5 日期栏填写该邮戳。
+
+### 4. 发现与建议
+
+- 英国 Student 资金证明风险仍在模型范围外。HC 584 改动伦敦和伦敦外生活费及住宿订金抵扣上限，生效日前已递交的申请适用旧标准，现有模型未计算这三项。见 SRC-048 实施条款及 APP ST8–ST10、SRC-051 ST 12.3–12.4。[HC 584 实施条款](https://www.gov.uk/government/publications/statement-of-changes-to-the-immigration-rules-hc-584-3-september-2026/statement-of-changes-to-the-immigration-rules-hc-584-3-september-2026-accessible#implementation)
+- I-527 可另补适用场景提示，包括区域中心被终止指定或 NCE／JCE 被取消资格后符合条件的旧版 I-526 申请人。见 SRC-318，91 FR 61984，8 CFR 106.2(d)(3)。

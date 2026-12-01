@@ -642,6 +642,8 @@ export interface UsFeeAnswers {
   channel?: 'online' | 'paper';
   /** Filing or postmark date for fees and for I-485 public-charge policy applicability. */
   filingOn?: IsoDate;
+  /** Date of the EB-5 petition when the case also includes an I-485. */
+  eb5FilingOn?: IsoDate;
   relief?: 'none' | 'waiver' | 'reduced';
   household?: UsHousehold;
   receivesMeansTestedBenefit?: boolean;

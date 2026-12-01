@@ -1052,15 +1052,34 @@ export const admissibilityFields: UsField[] = [
 
 // Step 13. Fees and filing method.
 const relief = (...values: string[]) => inRecord('relief', values);
+const eb5Petition = (draft: UsAnswers) =>
+  draft.pathway === 'US-EMPLOYMENT' && category(draft) === 'eb5';
+const eb5Adjustment = (draft: UsAnswers) => eb5Petition(draft) && isI485(draft);
+const eb5Only = (draft: UsAnswers) =>
+  (eb5Petition(draft) && !isI485(draft)) ||
+  (draft.pathway === 'US-CONDITIONS' && draft.conditional === 'investor');
 const regionalInvestor = inDraft(
   (draft) =>
-    draft.pathway === 'US-EMPLOYMENT' &&
-    category(draft) === 'eb5' &&
+    eb5Petition(draft) &&
     get(draft, ['employment', 'investment', 'regionalCenter']) === true,
 );
 export const feeFields: UsField[] = [
   choice('channel', ['online', 'paper'], { hint: 'channel' }),
-  date('filingOn', { hint: 'filingOn' }),
+  date('filingOn', {
+    hint: 'filingOn',
+    when: inDraft((draft) => !eb5Adjustment(draft) && !eb5Only(draft)),
+  }),
+  date('filingOn', {
+    label: 'i485FeeFilingOn',
+    hint: 'filingOn',
+    when: inDraft(eb5Adjustment),
+  }),
+  date('filingOn', {
+    label: 'eb5FilingOn',
+    hint: 'eb5FilingOn',
+    when: inDraft(eb5Only),
+  }),
+  date('eb5FilingOn', { hint: 'eb5FilingOn', when: inDraft(eb5Adjustment) }),
   review('onlineCategoryAvailable'),
   choice('relief', ['none', 'waiver', 'reduced']),
   group('household', householdFields, {

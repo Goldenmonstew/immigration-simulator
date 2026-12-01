@@ -1118,6 +1118,14 @@ const messages = {
   ],
   'us.field.channel': ['递交渠道', 'Filing channel'],
   'us.field.filingOn': ['递交或邮戳日期', 'Filing or postmark date'],
+  'us.field.i485FeeFilingOn': [
+    'I-485 递交或邮戳日期',
+    'I-485 filing or postmark date',
+  ],
+  'us.field.eb5FilingOn': [
+    '本次 EB-5 表格的邮戳日期',
+    'Postmark date for this EB-5 form',
+  ],
   'us.field.onlineCategoryAvailable': [
     '该表格和类别可以网申',
     'Online filing available for the form and category',
@@ -1376,6 +1384,10 @@ const messages = {
   'us.hint.filingOn': [
     '用于费用生效日和 I-485 公共负担政策的适用。',
     'Used for fee effective dates and for I-485 public charge policy.',
+  ],
+  'us.hint.eb5FilingOn': [
+    '用这张表的实际邮戳或计划邮寄日期。若缺少邮戳且新旧费用都可能适用，结果会提示确认日期。',
+    'Use the actual postmark or planned mailing date for this form. If either fee could apply, the result will ask you to confirm the date.',
   ],
 
   'us.option.US-NATURALIZATION': ['一般入籍', 'General naturalization'],

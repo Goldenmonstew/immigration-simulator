@@ -2,6 +2,7 @@
 // snapshot repository.
 
 import { Buffer } from 'node:buffer';
+import { readFileSync } from 'node:fs';
 import { URL } from 'node:url';
 import { expect, test } from 'vitest';
 import {
@@ -843,6 +844,31 @@ test('review120-3: an AWS WAF marker inside a comment does not make a challenge 
   expect(
     blockedResponse('policy-sources/a.html', local, Buffer.from(challenge)),
   ).toBe('人机验证页');
+});
+
+test('review166-2: SRC-318 registers both the TXT and the official PDF', () => {
+  const register = readFileSync(
+    new URL('../../../docs/SOURCES.md', import.meta.url),
+    'utf8',
+  );
+  expect(
+    parseRegister(register).filter(({ id }) => id === 'SRC-318'),
+  ).toMatchObject([
+    {
+      id: 'SRC-318',
+      snapshot: 'policy-sources/2026-09-30-us-fr-2026-20016-eb5-fee-rule.txt',
+      expected:
+        '73ff337ef7f191dd493189a2e10cbc8f616944a43cac6fe1c154cd5de79b823c',
+      url: 'https://www.federalregister.gov/documents/full_text/text/2026/09/30/2026-20016.txt',
+    },
+    {
+      id: 'SRC-318',
+      snapshot: 'policy-sources/2026-09-30-us-fr-2026-20016-eb5-fee-rule.pdf',
+      expected:
+        '1c781b86544ba568733eb878c7e85d5b50dc615c8f7c272a63572e31bf6766ca',
+      url: 'https://www.govinfo.gov/content/pkg/FR-2026-09-30/pdf/2026-20016.pdf',
+    },
+  ]);
 });
 
 test('review120-3: a malformed registered hash is a register mismatch, not a skipped snapshot', async () => {
