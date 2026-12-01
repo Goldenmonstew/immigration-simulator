@@ -214,7 +214,17 @@ export function assessment(day: IsoDate, locale: Locale | undefined) {
     };
   }
 
-  return { L, day, add, time, finish };
+  /** The residence or employment timing recorded by `time`. */
+  function timing() {
+    return (
+      timeResult && {
+        status: timeResult.status,
+        earliestDate: timeResult.earliestDate,
+      }
+    );
+  }
+
+  return { L, day, add, time, finish, timing };
 }
 
 export type IrelandAssessment = ReturnType<typeof assessment>;

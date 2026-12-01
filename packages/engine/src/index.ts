@@ -266,7 +266,9 @@ export type { DeFullRequest, DeFullRoute } from './germany-full';
 export { historicalResponsibilityApplies } from './germany-citizenship';
 export {
   IRELAND_CONDITION_IDS,
+  IRELAND_DRAFT_BILL_PATHWAYS,
   IRELAND_FULL_PATHWAY_TITLES,
+  evaluateIrelandDraftBill,
   evaluateIrelandFull,
   irelandCondition,
 } from './ireland-full';

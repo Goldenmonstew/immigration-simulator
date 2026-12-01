@@ -606,6 +606,42 @@ const conditions = {
       ['SRC-384', 'Withdrawal Agreement Beneficiary Registrations and Renewals: Renewals'],
     ],
   ],
+  // The 2026 draft bill column only (General Scheme, SRC-098).
+  'DRAFT-INCOME': [
+    '最低收入',
+    'Minimum income',
+    [['SRC-098', 'Head 5 subhead 3: new s15(3)(a) (p8); Head 7: new s15F(1)–(2) (p13)']],
+  ],
+  'DRAFT-WELFARE': [
+    '不领取规定的福利或住房支持',
+    'No prescribed welfare payment or housing support',
+    [['SRC-098', 'Head 5 subhead 3: new s15(3)(b), (4) (p8); Head 7: new s15F(3)–(5) (p13–p14)']],
+  ],
+  'DRAFT-DEBTS': [
+    '不欠国家债务或法院罚款',
+    'No State debts or unpaid court fines',
+    [['SRC-098', 'Head 5 subhead 3: new s15(3)(c) (p8)']],
+  ],
+  'DRAFT-OFFENCES': [
+    '未犯附表 1 所列罪行',
+    'No offence listed in Schedule 1',
+    [['SRC-098', 'Head 5 subhead 1(c): new s15(1)(g) (p7); Head 6 subhead 5: new s15A(1)(i) (p11); Schedule 1 (p22)']],
+  ],
+  'DRAFT-LANGUAGE': [
+    '语言能力',
+    'Language proficiency',
+    [['SRC-098', 'Head 5 subhead 1(c): new s15(1)(h) (p7); Head 6 subhead 5: new s15A(1)(j) (p11); Head 8: new s16(1A) (p17)']],
+  ],
+  'DRAFT-CIVICS': [
+    '公民知识',
+    'Knowledge of Irish civics',
+    [['SRC-098', 'Head 5 subhead 1(c): new s15(1)(i) (p7); Head 6 subhead 5: new s15A(1)(k) (p11); Head 8: new s16(1A) (p17)']],
+  ],
+  'DRAFT-COMMENCEMENT': [
+    '草案生效日与过渡安排',
+    'Commencement and transition of the draft',
+    [['SRC-098', 'Head 2(2) (p4); Head 5 (p7–p10); Head 6 (p11); Head 9 subhead 2 (p19); Explanatory Note (p20)']],
+  ],
 } as const satisfies Record<string, Condition>;
 
 export type IrelandConditionId = keyof typeof conditions;
