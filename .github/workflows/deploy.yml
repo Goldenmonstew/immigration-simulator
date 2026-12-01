@@ -9,50 +9,121 @@ on:
     types: [completed]
     branches: [main]
 
-concurrency: deploy
+# Runs wait in order instead of replacing each other, so an older run that
+# finishes CI later cannot cancel the pending run of a newer commit.
+concurrency:
+  group: deploy
+  queue: max
 
 jobs:
   deploy:
     if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
     runs-on: ubuntu-latest
     permissions:
-      contents: write
+      contents: read
+    outputs:
+      released: ${{ steps.production.outcome == 'success' }}
+    # The Cloudflare secrets are only given to the two uploads and the token to
+    # the checks; building and smoke-testing see neither.
     env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       CF_PAGES_PROJECT: ${{ vars.CF_PAGES_PROJECT }}
       SHA: ${{ github.event.workflow_run.head_sha }}
-      GH_TOKEN: ${{ github.token }}
+    # Only a commit that is still the tip of main is published: it is checked
+    # before building and again right before each upload. Every step runs on
+    # the result of the check before it.
+    steps:
+      # The check comes from this workflow's own version (the default branch),
+      # not from the commit to publish, which may predate it. It is kept in
+      # RUNNER_TEMP for the later checks.
+      - uses: actions/checkout@v7
+        with:
+          path: release-gate
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+      - id: latest
+        run: |
+          cp release-gate/.github/scripts/latest-main.sh "$RUNNER_TEMP/latest-main.sh"
+          sh "$RUNNER_TEMP/latest-main.sh" "$SHA"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - if: steps.latest.outputs.current == 'true'
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+      - if: steps.latest.outputs.current == 'true'
+        uses: pnpm/action-setup@v6
+      - if: steps.latest.outputs.current == 'true'
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - if: steps.latest.outputs.current == 'true'
+        run: pnpm install --frozen-lockfile
+      - if: steps.latest.outputs.current == 'true'
+        run: pnpm build
+        env:
+          BUILD_SHA: ${{ github.event.workflow_run.head_sha }}
+
+      - id: before-staging
+        if: steps.latest.outputs.current == 'true'
+        run: sh "$RUNNER_TEMP/latest-main.sh" "$SHA"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Deploy to staging
+        if: steps.before-staging.outputs.current == 'true'
+        run: pnpm dlx wrangler@4.157.0 pages deploy apps/web/out --project-name "$CF_PAGES_PROJECT" --branch staging --commit-hash "$SHA"
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - if: steps.before-staging.outputs.current == 'true'
+        run: pnpm --filter e2e exec playwright install --with-deps chromium
+      - name: Smoke-test staging
+        if: steps.before-staging.outputs.current == 'true'
+        run: pnpm e2e --grep @smoke
+        env:
+          E2E_BASE_URL: https://staging.${{ vars.CF_PAGES_PROJECT }}.pages.dev
+
+      - id: before-production
+        if: steps.before-staging.outputs.current == 'true'
+        run: sh "$RUNNER_TEMP/latest-main.sh" "$SHA"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Deploy to production
+        id: production
+        if: steps.before-production.outputs.current == 'true'
+        run: pnpm dlx wrangler@4.157.0 pages deploy apps/web/out --project-name "$CF_PAGES_PROJECT" --branch main --commit-hash "$SHA"
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+  # The only job with write access, and only after production went live.
+  release:
+    needs: deploy
+    if: needs.deploy.outputs.released == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      SHA: ${{ github.event.workflow_run.head_sha }}
     steps:
       - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.workflow_run.head_sha }}
           fetch-depth: 0
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm build
-        env:
-          BUILD_SHA: ${{ github.event.workflow_run.head_sha }}
-
-      - name: Deploy to staging
-        run: pnpm dlx wrangler@4.157.0 pages deploy apps/web/out --project-name "$CF_PAGES_PROJECT" --branch staging --commit-hash "$SHA"
-      - run: pnpm --filter e2e exec playwright install --with-deps chromium
-      - name: Smoke-test staging
-        run: pnpm e2e --grep @smoke
-        env:
-          E2E_BASE_URL: https://staging.${{ vars.CF_PAGES_PROJECT }}.pages.dev
-
-      - name: Deploy to production
-        run: pnpm dlx wrangler@4.157.0 pages deploy apps/web/out --project-name "$CF_PAGES_PROJECT" --branch main --commit-hash "$SHA"
-
+          persist-credentials: false
+      # The site is already live: a failure (e.g. a GitHub outage) shows as a
+      # failed step and an annotation but leaves the run green.
       - name: Record release
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           previous=$(gh release list --limit 1 --json tagName -q '.[0].tagName' || true)
           tag="deploy-$(date -u +%Y%m%d-%H%M)-${SHA:0:7}"
-          if [ -n "$previous" ]; then range="$previous..$SHA"; else range="$SHA~20..$SHA"; fi
-          git log --no-merges --format='- %s (%h)' "$range" > notes.md
+          if [ -n "$previous" ]; then
+            git log --no-merges --format='- %s (%h)' "$previous..$SHA" > notes.md
+          else
+            git log -20 --no-merges --format='- %s (%h)' "$SHA" > notes.md
+          fi
           gh release create "$tag" --target "$SHA" --title "$tag" --notes-file notes.md

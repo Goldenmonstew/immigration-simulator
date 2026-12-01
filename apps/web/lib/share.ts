@@ -14,6 +14,31 @@ type ShareModule<D extends CountryDraft> = Pick<
   | 'scenarioLinks'
 >;
 
+// Size limits for answers read from links and local storage, far above any
+// real questionnaire: the largest game character's link is about 4,300
+// characters, nests 7 levels and holds a few hundred values. Input over a
+// limit is an invalid draft, so a crafted link cannot tie up the page.
+export const MAX_LINK_LENGTH = 100_000;
+export const MAX_LIST_ROWS = 1000;
+const MAX_DEPTH = 32;
+const MAX_VALUES = 20_000;
+
+export function withinSizeLimits(value: unknown): boolean {
+  let values = 0;
+  const fits = (item: unknown, depth: number): boolean => {
+    if (++values > MAX_VALUES) return false;
+    if (!item || typeof item !== 'object') return true;
+    if (depth >= MAX_DEPTH) return false;
+    if (Array.isArray(item))
+      return (
+        item.length <= MAX_LIST_ROWS &&
+        item.every((child) => fits(child, depth + 1))
+      );
+    return Object.values(item).every((child) => fits(child, depth + 1));
+  };
+  return fits(value, 0);
+}
+
 export function encodeDraft<D extends CountryDraft>(
   country: ShareModule<D>,
   draft: D,
@@ -40,7 +65,8 @@ export function decodeDraft<D extends CountryDraft>(
   mode: DraftReadMode = false,
 ): D | undefined {
   try {
-    if (!/^[A-Za-z0-9_-]+$/.test(encoded)) return undefined;
+    if (encoded.length > MAX_LINK_LENGTH || !/^[A-Za-z0-9_-]+$/.test(encoded))
+      return undefined;
     const binary = atob(encoded.replaceAll('-', '+').replaceAll('_', '/'));
     const bytes = Uint8Array.from(binary, (character) =>
       character.charCodeAt(0),
@@ -48,7 +74,8 @@ export function decodeDraft<D extends CountryDraft>(
     const value = JSON.parse(
       new TextDecoder('utf-8', { fatal: true }).decode(bytes),
     ) as Record<string, unknown> | null;
-    if (!value || typeof value !== 'object') return undefined;
+    if (!value || typeof value !== 'object' || !withinSizeLimits(value))
+      return undefined;
     if ('country' in value || 'v' in value) {
       if (value.country !== country.id || value.v !== country.version)
         return undefined;

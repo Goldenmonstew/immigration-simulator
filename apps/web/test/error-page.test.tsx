@@ -61,7 +61,9 @@ test('the pre-filled issue names the error type, never the error text', () => {
   const href = /href="(https:\/\/github\.com[^"]+)"/.exec(html)?.[1] ?? '';
   const params = new URL(href.replaceAll('&amp;', '&')).searchParams;
   expect(params.get('title')).toBe('[error] /uk/game: TypeError react#418');
-  expect(params.get('body')).toContain('error: TypeError react#418');
+  expect(params.get('body')).toBe(
+    'page: /uk/game\nerror: TypeError react#418\nversion: dev',
+  );
   expect(href).not.toMatch(/Alice|alice|Minified/);
   expect(t('error.privacy')).not.toContain('错误信息');
   expect(t('error.privacy', 'en')).not.toContain('error message');
