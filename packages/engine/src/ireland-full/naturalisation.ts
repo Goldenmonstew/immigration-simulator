@@ -11,7 +11,7 @@ import {
   permissionValidity,
   RECKONABLE,
 } from '../ireland';
-import type { IeRequest, IeResidenceDays, IeResult, IeTrip } from '../ireland';
+import type { IeRequest, IeResidenceDays, IeResult, IeSpouseWaiverCondition, IeTrip } from '../ireland';
 import { Days } from '../pilot';
 import type { IsoDate } from '../types';
 import { ageAtLeast, all, covers, mergePeriods } from './common';
@@ -106,7 +106,7 @@ export interface IrelandCitizenship {
     postingPeriods?: IrelandResidencePeriod[];
     postingUnconfirmed?: boolean;
     waiver?: 'none' | 'pending' | 'denied' | 'granted';
-    waivedConditions?: ('marriage' | 'continuous' | 'prior' | 'intent')[];
+    waivedConditions?: IeSpouseWaiverCondition[];
   };
   minor?: {
     authorisedRepresentative?: boolean;
@@ -429,6 +429,7 @@ function spouseClock(
   s: NonNullable<IrelandCitizenship['spouse']>,
   evidence: Parameters<typeof evaluateIrelandTimeline>[1],
   counted: Parameters<typeof evaluateIrelandTimeline>[2],
+  timingWaivers: readonly IeSpouseWaiverCondition[],
 ) {
   const postings = mergePeriods(s.postingPeriods ?? [], req.simulationDate);
   const trips = req.trips.flatMap((trip) => {
@@ -455,7 +456,7 @@ function spouseClock(
         kind: 'ni-residence' as const,
       })),
     ],
-  }, evidence, counted).pathways[1];
+  }, evidence, counted, timingWaivers).pathways[1];
 }
 
 /**
@@ -630,8 +631,8 @@ function draftConditions(
             )
           : welfare === 'over-limit'
             ? L(
-                `递交前 ${years} 年内领取合计超过 ${months} 个月，或现在仍在领取：属于规定的福利或住房支持时不符合，清单尚未公布（PD-493）。`,
-                `Received for more than ${months} months in the ${years} years before filing, or still received: this fails if it is a prescribed payment or support, and the list is not yet published (PD-493).`,
+                `递交前 ${years} 年内领取合计超过 ${months} 个月，或现在仍在领取。若属于规定的福利或住房支持，s15(3)(b) 的通常条件要求递交时及审理期间都不领取。若递交前累计不超过 ${months} 个月但仍在领取，s15(4) 是否允许部长酌情批准仍待确认。规定的清单也待公布（PD-493）。`,
+                `You received payments or support for more than ${months} months in the ${years} years before filing, or you still receive them. For prescribed payments or support, s15(3)(b) ordinarily requires no receipt at filing or during the application. If the pre-filing total is within ${months} months, whether s15(4) allows the Minister to grant while payments continue is unclear. The prescribed list is still pending (PD-493).`,
               )
             : L(
                 `缺少递交前 ${years} 年内是否领取社会福利或住房支持的回答；规定的清单尚未公布（PD-493）。`,
@@ -680,8 +681,8 @@ function draftConditions(
     'DRAFT-COMMENCEMENT',
     undefined,
     L(
-      '草案由部长令生效、日期未定；年限变化没有过渡条款，生效前已递交的申请按哪套条件审未写明（PD-490）。本栏假设递交时草案已按现文本生效。',
-      'The draft comes into force by ministerial order on a date not yet set; it has no transitional rule for the new periods, and does not say which conditions apply to applications made before then (PD-490). This column assumes the draft is in force as written on the filing date.',
+      '草案由部长令生效，各条款可以分批生效，日期待定（Head 2）。对于生效前已递交的申请，Heads 5、6 未写明适用哪套年限。Head 9 则写明，s16A 的可计居住变更不适用于这些申请（PD-490）。本栏假设递交时草案已按现文本生效。',
+      'Commencement is by ministerial order, and different provisions may start on different dates (Head 2). The dates are still pending. Heads 5 and 6 do not say which periods apply to applications already filed when the changes commence. Head 9 says its s16A changes do not apply to applications already filed before those changes commence (PD-490). This column assumes the draft is in force as written on the filing date.',
     ),
     ['PD-490'],
     false,
@@ -805,6 +806,9 @@ export function naturalisation(
       : [];
   let claim: EvidenceClaim | undefined;
   if (route === 'IE-NATURALISATION' || isSpouse) {
+    const periods = req.naturalisationClock ?? IE_CURRENT_CLOCK;
+    const draftBill = periods.draftBill === true;
+    const timingWaivers = draftBill ? waiver : [];
     const spouseWithoutDate = isSpouse && !req.marriedOn;
     const clockRequest = spouseWithoutDate ? { ...req, marriedOn: day } : req;
     const evidence = exemptRegistration && (residence !== undefined || !req.permissions.length)
@@ -824,9 +828,9 @@ export function naturalisation(
     const counted: NonNullable<Parameters<typeof evaluateIrelandTimeline>[2]> = {};
     let original;
     if (isSpouse && spouse?.postingPeriods?.length)
-      original = spouseClock(clockRequest, spouse, evidence, counted);
-    else if (evidence || spouseWithoutDate)
-      original = evaluateIrelandTimeline(clockRequest, evidence, counted).pathways[isSpouse ? 1 : 0];
+      original = spouseClock(clockRequest, spouse, evidence, counted, timingWaivers);
+    else if (evidence || spouseWithoutDate || timingWaivers.length)
+      original = evaluateIrelandTimeline(clockRequest, evidence, counted, timingWaivers).pathways[isSpouse ? 1 : 0];
     else {
       original = legacy!.result.pathways[isSpouse ? 1 : 0];
       Object.assign(counted, legacy!.counted);
@@ -868,11 +872,19 @@ export function naturalisation(
                 ? { ...check, met: undefined }
                 : check,
       );
-      clock.status = clock.checks.some((check) => check.met === false)
-        ? 'NOT_MET'
-        : clock.checks.some((check) => check.met === undefined)
-          ? 'UNKNOWN'
-          : 'MET';
+      if (
+        !draftBill ||
+        (spouseWithoutDate && !waiver.includes('marriage')) ||
+        spouse?.waiver === 'pending' ||
+        spouse?.postingUnconfirmed
+      ) {
+        clock.status = clock.checks.some((check) => check.met === false)
+          ? 'NOT_MET'
+          : clock.checks.some((check) => check.met === undefined)
+            ? 'UNKNOWN'
+            : 'MET';
+        if (draftBill) clock.earliestDate = clock.status === 'MET' ? day : undefined;
+      }
       clock.summary = L(
         '配偶入籍计时已按录入的外派或豁免资料核对。',
         'Spouse residence timing reflects the posting or waiver information entered.',
@@ -883,7 +895,6 @@ export function naturalisation(
     const filing =
       clock.status === 'FUTURE' && clock.earliestDate ? clock.earliestDate : day;
     const kind = isSpouse ? 'spouse' : 'general';
-    const periods = req.naturalisationClock ?? IE_CURRENT_CLOCK;
     const from = addYears(filing, -periods.continuousYears.value);
     const priorFrom = addYears(from, -periods.priorWindowYears.value[kind]);
     // As for the prior residence period, each 29 February adds a day.
@@ -905,7 +916,6 @@ export function naturalisation(
         : counted[kind],
     };
     const ids = ['NAT-CONTINUOUS', 'NAT-ABSENCES', 'NAT-PRIOR'];
-    const draftBill = periods.draftBill === true;
     const clockDetails = [
       ...(req.permissions.some(({ kind }) => kind === 'temporary-protection')
         ? [draftBill ? 'PD-496' : 'PD-460']

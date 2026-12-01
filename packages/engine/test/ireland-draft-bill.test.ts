@@ -66,7 +66,7 @@ describe('ordinary naturalisation under the draft bill', () => {
     );
   });
 
-  test('absences: none needed for the strict reading, more than 100 in either year fails', () => {
+  test('absences: more than 100 days in either year exceeds both modelled readings', () => {
     const short = [{ departed: '2025-07-01', returned: '2025-07-12' }];
     const long = [{ departed: '2025-01-01', returned: '2025-04-15' }];
     const old = {
@@ -93,12 +93,16 @@ describe('ordinary naturalisation under the draft bill', () => {
         'IE-NAT-ABSENCES',
       ),
     ).toBe('MET');
-    expect(
-      status(
-        draft('IE-NATURALISATION', { ...old, trips: long }),
-        'IE-NAT-ABSENCES',
-      ),
-    ).toBe('NOT_MET');
+    const over = check(
+      draft('IE-NATURALISATION', { ...old, trips: long }),
+      'IE-NAT-ABSENCES',
+    );
+    expect(over).toMatchObject({
+      status: 'NOT_MET',
+      explanation: expect.stringContaining('exceeds both modelled allowances'),
+    });
+    expect(over?.explanation).toContain('the legal allowance is still to be confirmed');
+    expect(over?.explanation).toContain('the Minister to accept exceptional circumstances');
     expect(status(draft('IE-NATURALISATION', old), 'IE-NAT-ABSENCES')).toBe(
       'MET',
     );
@@ -123,6 +127,52 @@ describe('ordinary naturalisation under the draft bill', () => {
     expect(pathway.pendingDetails).toContain('PD-496');
     expect(pathway.pendingDetails).not.toContain('PD-460');
     expect(pathway.assumptions.join(' ')).toContain('Head 9');
+  });
+
+  test('registration exemption evidence does not make temporary protection reckonable', () => {
+    const from = '2018-01-01';
+    const permissions = [{ kind: 'temporary-protection' as const, from }];
+    const evidence: Partial<IrelandFullRequest> = {
+      registration: { basis: 'exempt' },
+      citizenship: {
+        residence: [{ from, basis: 'reckonable' }],
+        unregisteredResidenceEvidence: [{ from, to: day }],
+      },
+    };
+    for (const id of ['IE-NATURALISATION', 'IE-SPOUSE'] as const) {
+      const withoutEvidence = { permissions, marriedOn: from };
+      const withEvidence = { ...withoutEvidence, ...evidence };
+      const original = draft(id, withoutEvidence);
+      const withOverlap = draft(id, withEvidence);
+      const law = current(id, withEvidence);
+      const independent = draft(id, {
+        ...withEvidence,
+        permissions: [...permissions, { kind: 'stamp4', from }],
+      });
+      for (const checkId of ['IE-NAT-CONTINUOUS', 'IE-NAT-PRIOR']) {
+        expect(status(original, checkId)).toBe('NOT_MET');
+        expect(status(withOverlap, checkId)).toBe('NOT_MET');
+        expect(status(law, checkId)).toBe('MET');
+        // An independently reckonable permission still covers the same days.
+        expect(status(independent, checkId)).toBe('MET');
+      }
+    }
+  });
+
+  test('the transition information distinguishes the new periods from the s16A saving', () => {
+    for (const id of ['IE-NATURALISATION', 'IE-SPOUSE'] as const) {
+      const transition = check(draft(id), 'IE-DRAFT-COMMENCEMENT');
+      expect(transition).toMatchObject({
+        status: 'UNKNOWN',
+        kind: 'information',
+        pendingDetails: ['PD-490'],
+        sources: [{ srcId: 'SRC-098', locator: expect.stringContaining('Head 5') }],
+      });
+      const explanation = transition?.explanation;
+      expect(explanation).toContain('different provisions may start on different dates');
+      expect(explanation).toContain('do not say which periods apply');
+      expect(explanation).toContain('s16A changes do not apply to applications already filed');
+    }
   });
 
   test('self-sufficiency, offences, language and civics', () => {
@@ -159,6 +209,11 @@ describe('ordinary naturalisation under the draft bill', () => {
           'IE-DRAFT-WELFARE',
         ),
       ).toBe('UNKNOWN');
+    const stillReceiving = check(
+      draft('IE-NATURALISATION', { citizenship: { draftWelfare: 'over-limit' } }),
+      'IE-DRAFT-WELFARE',
+    );
+    expect(stillReceiving?.explanation).toContain('whether s15(4) allows the Minister to grant while payments continue is unclear');
     const debt = draft('IE-NATURALISATION', {
       citizenship: { ...answered, draftStateDebt: true },
     });
@@ -196,6 +251,28 @@ describe('spouse naturalisation under the draft bill', () => {
     expect(status(pathway, 'IE-DRAFT-OFFENCES')).toBe('MET');
     expect(status(pathway, 'IE-DRAFT-LANGUAGE')).toBe('UNKNOWN');
     expect(status(pathway, 'IE-DRAFT-CIVICS')).toBe('UNKNOWN');
+  });
+
+  test('a marriage waiver projects only the remaining residence conditions', () => {
+    const request: Partial<IrelandFullRequest> = {
+      marriedOn: '2026-11-23',
+      permissions: [{ kind: 'stamp4', from: '2025-11-29' }],
+      citizenship: {
+        spouse: { waiver: 'granted', waivedConditions: ['marriage'] },
+      },
+    };
+    expect(draft('IE-SPOUSE', request)).toMatchObject({
+      timeStatus: 'FUTURE',
+      timeEarliestDate: '2030-11-30',
+    });
+    const uncertain = draft('IE-SPOUSE', {
+      ...request,
+      citizenship: {
+        spouse: { ...request.citizenship?.spouse, postingUnconfirmed: true },
+      },
+    });
+    expect(uncertain.timeStatus).toBe('UNKNOWN');
+    expect(uncertain.timeEarliestDate).toBeUndefined();
   });
 });
 

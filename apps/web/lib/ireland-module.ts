@@ -6,6 +6,7 @@ import {
   type IrelandFullPathwayId,
   type Locale,
 } from '@uk-immigration/engine';
+import { irelandGeneralScheme2026 } from '@uk-immigration/policy-data';
 import { t } from '../i18n';
 import type { CountryModule } from './country-module';
 import {
@@ -63,6 +64,7 @@ function run(draft: IrelandDraft, locale: Locale) {
     ...bill.pathways,
   ];
   result.columns.push(bill);
+  result.policyAsOf = [result.policyAsOf, irelandGeneralScheme2026.asOf].sort()[1];
   return presentIrelandResult(result, draft, locale);
 }
 

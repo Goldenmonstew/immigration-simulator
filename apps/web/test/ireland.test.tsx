@@ -17,6 +17,7 @@ import Home from '../app/page';
 import sitemap from '../app/sitemap';
 import { ResultView } from '../components/result-view';
 import { SiteShell } from '../components/site-shell';
+import { WhatIfView } from '../components/whatif-lab';
 import { gapRules } from '../lib/gap-summary';
 import { t, type TranslationKey } from '../i18n';
 import { LocaleContext } from '../i18n/locale';
@@ -2454,6 +2455,8 @@ test('task 151: the result has a current law column and a draft bill column, eac
   expect(html).toContain(t('policy.CURRENT_LAW'));
   expect(html).toContain(t('ie.result.draftBillNotice'));
   expect(html).toContain(t('ie.policy.rule.draftAbsences'));
+  expect(result.policyAsOf).toBe('2026-11-29');
+  expect(html).toContain('2026-11-29');
   expect(html).toContain('id="ie.general-scheme-2026-09-heading"');
   const en = render(
     <ResultView country={ie} result={ie.run(spouse, 'en')} draft={spouse} />,
@@ -2550,6 +2553,26 @@ test('task 151: an old link without the new answers keeps its current law result
   );
 });
 
+test('review151-1: an old leap-day link includes all 101 days absent in both columns', () => {
+  const draft: IrelandDraft = {
+    ...naturalisationDraft,
+    simulationDate: '2028-02-29',
+    permissions: [{ kind: 'stamp4', from: '2016-01-01', to: '2028-02-29' }],
+    trips: [{ departed: '2027-11-19', returned: '2028-02-29' }],
+  };
+  const { result } = readPageResult(ie, 'en', encodeDraft(ie, draft));
+  const [law, bill] = result!.columns.map(({ pathways }) => pathways[0]);
+  // Current-law verdict and check observed on origin/main for this link.
+  expect(law.status).toBe('NOT_MET');
+  expect(law.earliestDate).toBeUndefined();
+  expect(draftCheck(law, 'IE-NAT-ABSENCES')).toBe('NOT_MET');
+  expect(bill.timeStatus).toBe('NOT_MET');
+  expect(draftCheck(bill, 'IE-NAT-ABSENCES')).toBe('NOT_MET');
+  for (const pathway of [law, bill])
+    expect(pathway.checks.find(({ id }) => id === 'IE-NAT-ABSENCES')?.explanation)
+      .toContain('101 days absent');
+});
+
 test('task 151: hidden answers stay out of the draft column too', () => {
   const differences: string[] = [];
   for (const [seed, draft] of samples.entries()) {
@@ -2577,6 +2600,9 @@ test('task 151: the comparison updates both columns', () => {
   const later = ie.whatif.apply(draft, { ...knobs, simulationDate: '2028-11-23' });
   const before = ie.run(draft, 'zh-CN');
   const after = ie.run(later, 'zh-CN');
+  expect(before.policyAsOf).toBe('2026-11-29');
+  expect(after.policyAsOf).toBe(before.policyAsOf);
+  expect(render(<WhatIfView country={ie} draft={draft} />)).toContain('2026-11-29');
   expect(after.columns.map(({ id }) => id)).toEqual(
     before.columns.map(({ id }) => id),
   );

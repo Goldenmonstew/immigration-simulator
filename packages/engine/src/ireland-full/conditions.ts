@@ -640,7 +640,7 @@ const conditions = {
   'DRAFT-COMMENCEMENT': [
     '草案生效日与过渡安排',
     'Commencement and transition of the draft',
-    [['SRC-098', 'Head 2(2) (p4); Head 9 subhead 2 (p19); Explanatory Note (p20)']],
+    [['SRC-098', 'Head 2(2) (p4); Head 5 (p7–p10); Head 6 (p11); Head 9 subhead 2 (p19); Explanatory Note (p20)']],
   ],
 } as const satisfies Record<string, Condition>;
 
