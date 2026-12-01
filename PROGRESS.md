@@ -1590,6 +1590,10 @@
 | 1636 | 任务 140 报告追加审核修正（review140-3）一节（含边界表），初版实现描述标注已被替代 | `docs/tasks/reports/140-de-reform.md` |
 | 1637 | 任务 140 审核建议（review140-4）：离境当天输出 UNKNOWN 时，完整结果的 DE-C28 带出"离境之前递交"的条件日期与中断后的预测日期 | `packages/engine/src/germany-full.ts`、`packages/engine/test/germany-full.test.ts` |
 | 1638 | 任务 140 报告收尾（review140-4）：初版描述标注已被替代，追加第四轮一节 | `docs/tasks/reports/140-de-reform.md` |
+| 1820 | 任务 150 澳大利亚 F2026L01607：2026-11-28 起境内递交的 820/801 合并申请每位申请人另付 onshore application charge（太平洋地区护照主申免收），参数带生效日、先写测试；政策页更新记录；登记 SRC-600（F2026L01607）与 SRC-601（F2026L01609，Working Holiday 抽签，未建模、不影响规则） | `packages/policy-data/src/parameters/australia-2026-11.ts`、`packages/engine/src/australia-fees.ts`、`packages/engine/test/australia-common.test.ts`、`apps/web/lib/australia-policy.ts`、`apps/web/lib/sources.ts`、`apps/web/i18n/countries/australia-module.ts`、`docs/SOURCES.md` |
+| 1821 | 任务 150 一次性页面外壳变化的快照刷新：uscode.house.gov 28 个条文页（面包屑导航，版本行 Public Law 119-142 → 119-149）、jpn.gov.my 5 个（页脚 ISO 证书）、mjusticia.gob.es 3 个（改版）、inclusion.gob.es 3 个与 bverwg.de 2 个（导航）、legislation.gov.uk s 3C、bmas.de、BOE Ley 31/2022；逐段确认正文未变，登记新快照与 SHA-256、注明此前版本 | `docs/SOURCES.md` |
+| 1822 | 任务 150 官方内容确有变化的来源：SRC-054 Appendix FM adequate maintenance 指引 v13.0 → v14.0（只扩适用范围与措辞，金额与方法未变；URL 改为新附件）、SRC-340 Estatuto de los Trabajadores（RDL 42/2026 改 arts. 34、37、48，arts. 6–7 未变）、SRC-368 mitos Β.5（元数据新增最近立法变动日期，所列依据与要件未变）、SRC-455 日本在线申请 FAQ、SRC-397 爱尔兰 permit 公告、SRC-010 Content API 文档；登记新快照；SRC-109 Einbürgerung 页的考试评分进度每周变化，该快照标 dynamic | `docs/SOURCES.md`、`apps/web/lib/sources.ts` |
+| 1823 | 任务 150 地址失效或迁移的来源：USCIS 4 个 policy alert／Policy Manual 更新 PDF（SRC-293、310、313）与 mjusticia.gob.es 2 个 PDF（SRC-323、343）找到官方新地址，文件与原快照逐字节相同，只改登记 URL（含 `sources.ts` 与美国参数里的链接）；Instituto Cervantes CCSE 指南、条款、价格页与 DELE 2026 价目（SRC-335、336）官方已撤下，保留 2026-11-23 快照并标 dynamic，未找到 2027 年度官方价目，参数维持原值，CCSE 报名费增列仍在线的布鲁塞尔中心页定位 | `docs/SOURCES.md`、`apps/web/lib/sources.ts`、`packages/policy-data/src/parameters/united-states-2026-11.ts`、`packages/policy-data/src/parameters/spain-2026-11.ts` |
 | 1940 | 任务 154 发布链路：Cloudflare 密钥与写权限令牌只给用到的步骤，检出不留令牌；两个发布工作流先查被发布的提交是否仍是 main 最新提交，不是就跳过；"Record release" 失败不阻断；回滚说明改为撤销 PR | `.github/workflows/deploy.yml`、`.github/workflows/github-pages.yml`、`docs/deploy.md` |
 | 1941 | 任务 154 预发冒烟加日本再入国问卷到结果的用例（CI e2e 同样运行） | `apps/e2e/tests/japan.spec.ts` |
 | 1942 | 任务 154 离线缓存名改为构建时由提交哈希生成（`sw.js` 占位符 + `scripts/stamp-sw.ts`，没有 `BUILD_SHA` 时为 `dev`），测试改为断言生成机制 | `apps/web/public/sw.js`、`apps/web/scripts/stamp-sw.ts`、`apps/web/package.json`、`apps/web/test/about-page.test.tsx`、`docs/deploy.md` |
@@ -1630,6 +1634,7 @@
 | 1695 | 任务 143 审核修正（review143-4）：递件日晚于模拟日时 GV-10 判不满足并说明日期矛盾（GV-04 随之不享豁免），同日完成同日递件仍可通过；GV-03 的续期窗口只用许可记录里的投资者卡，并按递件日选卡，通用的当前卡到期日不再用于这项判断；表驱动测试覆盖投资者卡记录 × 失去续期资格答项 × 公证人证明 × 递件日（54 格） | `packages/engine/src/greece-property-family.ts`、`packages/engine/test/greece-property-family.test.ts` |
 | 1696 | 任务 143 审核修正（review143-4）：政策页 GV-03 补登 PD-446 | `apps/web/lib/greece-policy.ts`、`apps/web/test/greece.test.tsx` |
 | 1697 | 任务 143 报告补"审核修正（review143-4）"一节与 GV-03 输入组合 54 格表 | `docs/tasks/reports/143-gr-reform.md` |
+| 1824 | 任务 150 报告 | `docs/tasks/reports/150-source-refresh.md` |
 | 1801 | 任务 148 审核修正（review148-5）：CA-R74 过渡说明以"2019-05-31 之前是否已作出最终决定"为界，删去原文不支持的"之后再发回重审不影响"；中英文结果说明与 SRC-570 登记备注统一为同一段写法（2019-05-31 前收件且该日前尚无最终决定的、2019-05-31 至 2026-09-10 收件的含之后发回重审的、该期间待重新考虑或经上诉、司法复核发回的，符合时间条件）；断言锁定新边界；判定不变 | `packages/engine/src/canada-full/family.ts`、`packages/engine/test/canada-family-full.test.ts`、`docs/SOURCES.md` |
 | 1802 | 任务 148 报告补审核修正一节（review148-5）；对照表过渡两行按 SRC-570 原句重写 | `docs/tasks/reports/148-ca-source-changes.md` |
 | 1803 | 任务 148 报告收尾（review148-6 通过）：事项 5 摘要的过渡条件改为引用 review148-5 修正后的对照表，标明该段为 review148-3 时的摘要；文末记第六轮通过 | `docs/tasks/reports/148-ca-source-changes.md` |
@@ -1648,10 +1653,18 @@
 | 1924 | 任务 156 审核修正（review156-2 风险）：摘要跳转单测改为渲染真实的英国对比页（展开 `WhatIfView`→`WhatIfLab`→`MobileSummary`），点击摘要按钮后断言焦点落在页面里真实的栏标题上（按 ID 取自渲染树，带 `tabIndex={-1}`，HTML 里同为 `tabindex="-1"`）；已用两种变异确认会失败：去掉标题的 `tabIndex`、按钮指向错误的 ID | `apps/web/test/whatif-summary.test.tsx` |
 | 1925 | 任务 156 报告补"代码审核修正（review156-2）"一节（徽章短写改前改后、十二国短写与完整标签对照表、真实结构单测与变异核对、验收结果） | `docs/tasks/reports/156-design-review-fixes.md` |
 | 1926 | 任务 156（Fable）：英国首页的视觉基线换成 CI 基线工作流在本分支上生成的新图（标题带国名；其余四张基线逐字节未变）。 | apps/e2e/tests/__screenshots__/site.spec.ts/home.png |
+| 1825 | 任务 150 审核修正（review150-1）：护照题未答时 onshore application charge 不显示确定金额（第一期待确认，说明写明取决于主申请人护照）；说明写明按全体申请人同时递交估算、事后合并的副申按其本人申请日与所在地判断；中英文改为"第一期的组成部分"；补真实递交日与模拟日跨越生效日的测试 | `packages/engine/src/australia-fees.ts`、`packages/engine/test/australia-common.test.ts`、`apps/web/i18n/countries/australia-module.ts` |
+| 1826 | 任务 150 审核建议（review150-1）：reg 1.03 所列 13 个太平洋地区签发国进参数 `auCharges.pacificRegionalCountries`（SRC-200 reg 1.03），问卷护照题加提示引用该清单并说明按主申请人持有的有效护照判断 | `packages/policy-data/src/parameters/australia-2026-11.ts`、`apps/web/lib/australia-fields.ts`、`apps/web/i18n/countries/australia-form.ts`、`apps/web/test/australia-questionnaire.test.tsx` |
+| 1827 | 任务 150 审核修正（review150-1）：登记更正——SRC-397 补 ISD 旅行确认通知的资格条件；SRC-054 区分 v14.0 版本日与 GOV.UK 更新日、改正 Part 8 句子的说法；SRC-340 RDL 42/2026 签署、刊登、生效日；SRC-600 的 $570 → $580 限于 Subclass 202，补表项 4 的 Class BS 范围与太平洋护照判断；SRC-601 过渡条款只延后 Schedule 1；SRC-567 快照单元格的说明移出 sha256 括号 | `docs/SOURCES.md` |
+| 1828 | 任务 150 报告补审核修正（review150-1）一节 | `docs/tasks/reports/150-source-refresh.md` |
 
 ## 2026-12-01
 
 | # | 改动描述 | 涉及文件 |
+|---|---|---|
+| 1829 | 任务 150 审核修正（review150-2）：SRC-600 与任务报告同步定位至 Attachment C，Schedule 1，Item [7]；按 reg 2.12C(10) 补全中英文后补副申请的合并状态、签证类别、第一期分项及递交时地点条件，加入境外家庭预算的中英文回归 | `docs/SOURCES.md`、`docs/tasks/reports/150-source-refresh.md`、`packages/engine/src/australia-fees.ts`、`packages/engine/test/australia-common.test.ts` |
+| 1830 | 任务 150 审核建议（review150-2）：渲染实际问卷，核对护照题关联的提示在中英文均完整列出 SRC-200 reg 1.03 的 13 个签发国 | `apps/web/test/australia-questionnaire.test.tsx` |
+| 1831 | 任务 150 审核修正（review150-3）：限定 SRC-600 护照优惠的第一期费用分项与 Class BS 合并判断，补中英文费用说明的有效递交地点及回归，收紧 SRC-601 抽签与过渡条款摘要，更正 SRC-054 报告页码方向 | `docs/SOURCES.md`、`docs/tasks/reports/150-source-refresh.md`、`packages/engine/src/australia-fees.ts`、`packages/engine/test/australia-common.test.ts`、`PROGRESS.md` |
 | --- | --- | --- |
 | 1956 | 任务 154 审核修正（review154-3）：读取把超限及无效情景标为占位，保存、删除及分享前新建或覆盖备份时保留其余情景的 JSON 原文；回归覆盖 1001 条英国出境记录及 10,000 层嵌套 | `apps/web/lib/storage.ts`、`apps/web/test/share.test.ts` |
 | 1957 | 任务 154 审核建议（review154-3）：补 GitHub Pages 的 deploy job 与 Cloudflare 的 release job 的依赖和启动条件断言 | `scripts/release-gate.test.mjs` |
