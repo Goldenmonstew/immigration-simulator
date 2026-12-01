@@ -1,4 +1,7 @@
-import { NZ_RESIDENT_CATEGORIES } from '@uk-immigration/engine';
+import {
+  NZ_RESIDENT_CATEGORIES,
+  nzAustralianPrvDatesApply,
+} from '@uk-immigration/engine';
 // Questions mirror the request read by evaluateNewZealandFull. Each name is the
 // request key at its position; the label key nz.f.<label> defaults to that name.
 type Label = string;
@@ -227,6 +230,18 @@ export const prvFields: NzField[] = [
   date('homePurchasedOn'),
   bool('stillOwnAndOccupyFamilyHome'),
   num('qualifyingEmploymentMonthsInTwoYears'),
+];
+
+export const australianPrvFields: NzField[] = [
+  choice('australianPrvBasis', ['on-arrival', 'other'], {
+    set: 'australianPrvBasis',
+  }),
+  ...[
+    'australianPrvGrantedOn',
+    'australianPrvVerifiedOn',
+    'australianPrvLapsedOn',
+    'firstAustralianPrvVisaOn',
+  ].map((name) => ({ ...date(name), when: nzAustralianPrvDatesApply })),
 ];
 
 export const citizenshipFields: NzField[] = [

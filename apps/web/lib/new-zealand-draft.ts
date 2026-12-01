@@ -1,8 +1,13 @@
-import type { Locale, NzFullRequest } from '@uk-immigration/engine';
+import {
+  nzAustralianPrvApplies,
+  type Locale,
+  type NzFullRequest,
+} from '@uk-immigration/engine';
 import type { TranslationKey } from '../i18n';
 import type { CountryDraft } from './country-module';
 import { today, validDate } from './questionnaire';
 import {
+  australianPrvFields,
   citizenshipFields,
   dependantFields,
   englishFields,
@@ -62,6 +67,7 @@ export interface NzSection {
   /** Shown only for these goals; omitted for every selection. */
   goals?: readonly NzGoal[];
   fields: NzField[];
+  when?: (draft: Pick<NzDraft, 'answers' | 'simulationDate'>) => boolean;
 }
 
 const residenceGoals: NzGoal[] = [
@@ -110,7 +116,20 @@ export const nzStepDefinitions: {
   {
     key: 'prv',
     goals: nzGoalGroups.resident,
-    sections: [{ path: ['resident', 'prv'], fields: prvFields }],
+    sections: [
+      { path: ['resident', 'prv'], fields: prvFields },
+      {
+        path: ['resident', 'prv'],
+        fields: australianPrvFields,
+        goals: ['prv'],
+        when: ({ answers, simulationDate }) =>
+          nzAustralianPrvApplies(
+            answers,
+            answers.resident?.prv ?? {},
+            simulationDate,
+          ),
+      },
+    ],
   },
   {
     key: 'citizenship',
@@ -203,9 +222,11 @@ export const nzStepDefinitions: {
 ];
 
 export const nzSectionShown = (
-  { goals }: NzSection,
-  draft: Pick<NzDraft, 'goals'>,
-) => !goals || goals.some((goal) => draft.goals.includes(goal));
+  { goals, when }: NzSection,
+  draft: Pick<NzDraft, 'goals' | 'answers' | 'simulationDate'>,
+) =>
+  (!goals || goals.some((goal) => draft.goals.includes(goal))) &&
+  (!when || when(draft));
 
 export function nzSteps(draft: Pick<NzDraft, 'goals'>) {
   return nzStepDefinitions
@@ -542,6 +563,36 @@ function checkStep(draft: NzDraft, step: number, validate: boolean) {
 
 export function validateNzStep(draft: NzDraft) {
   return checkStep(draft, draft.step, true);
+}
+
+export function nzLocationWarning(draft: NzDraft): TranslationKey | undefined {
+  const { simulationDate: on, answers } = draft;
+  const inNz = answers.resident?.travel?.currentlyInNz;
+  if (inNz === undefined || !validDate(on)) return undefined;
+  const trips = answers.trips ?? [];
+  const abroad = trips.some(
+    ({ departed, returned }) =>
+      validDate(departed) &&
+      validDate(returned) &&
+      departed < on &&
+      on < returned,
+  );
+  const returnedToday = trips.some(
+    ({ departed, returned }) =>
+      validDate(departed) && departed <= on && returned === on,
+  );
+  // An unfinished row can warn while it is being edited. The trip's return
+  // date remains required by the existing questionnaire.
+  const open = trips.some(
+    ({ departed, returned }) =>
+      validDate(departed) &&
+      departed < on &&
+      !returned &&
+      !trips.some((trip) => trip.returned > departed && trip.returned <= on),
+  );
+  if (inNz && (abroad || open)) return 'nz.warning.inNzDuringTrip';
+  if (!inNz && !abroad && returnedToday) return 'nz.warning.abroadOnReturn';
+  return undefined;
 }
 
 // Older drafts asked whether the sponsor had provided police certificates.

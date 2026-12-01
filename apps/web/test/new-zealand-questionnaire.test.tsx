@@ -1004,3 +1004,115 @@ test('occupation codes are saved without surrounding spaces', () => {
   job.change('nz-skilled-job-occupationCode', ' 261313 ');
   expect(job.updates[0].answers?.skilled?.job?.occupationCode).toBe('261313');
 });
+
+test('task 161 Australian PRV questions share their scope with engine input and links', () => {
+  const original = residentDraft(['prv']);
+  const prefix = 'nz-resident-prv-';
+  expect(
+    form(original, 'prv').byId(prefix + 'australianPrvBasis'),
+  ).toBeDefined();
+  expect(
+    form(original, 'prv').byId(prefix + 'australianPrvGrantedOn'),
+  ).toBeUndefined();
+  const draft: NzDraft = {
+    ...original,
+    answers: {
+      ...original.answers,
+      resident: {
+        ...original.answers.resident,
+        prv: {
+          ...prv,
+          australianPrvBasis: 'on-arrival',
+          australianPrvGrantedOn: '2024-11-23',
+          australianPrvVerifiedOn: '2026-11-23',
+          firstAustralianPrvVisaOn: '2020-01-01',
+        },
+      },
+    },
+  };
+  expect(
+    form(draft, 'prv').byId(prefix + 'australianPrvGrantedOn'),
+  ).toBeDefined();
+  expect(
+    decodeDraft(nz, encodeDraft(nz, draft))?.answers.resident?.prv,
+  ).toEqual(draft.answers.resident?.prv);
+  const changedDate = nz.whatif.apply(draft, {
+    ...nz.whatif.initial(draft),
+    date: '2026-11-24',
+  });
+  expect(changedDate.answers.resident?.prv).toEqual(
+    draft.answers.resident?.prv,
+  );
+  expect(
+    nz
+      .run(changedDate, 'en')
+      .columns[0].pathways[0].checks.find(({ id }) => id === 'NZ-P2-1')?.status,
+  ).toBe('UNKNOWN');
+
+  for (const inactive of [
+    { ...draft, goals: ['citizenship'] as NzDraft['goals'] },
+    {
+      ...draft,
+      answers: { ...draft.answers, permanentResidentVisa: '2025-01-01' },
+    },
+    {
+      ...draft,
+      answers: {
+        ...draft.answers,
+        resident: {
+          ...draft.answers.resident,
+          prv: { ...draft.answers.resident!.prv!, role: 'linked' as const },
+        },
+      },
+    },
+  ]) {
+    expect(
+      form(inactive, 'prv').byId(prefix + 'australianPrvBasis'),
+    ).toBeUndefined();
+    expect(
+      decodeDraft(nz, encodeDraft(nz, inactive))?.answers.resident?.prv,
+    ).not.toHaveProperty('australianPrvBasis');
+  }
+  for (const invalid of ['', 'unknown']) {
+    const malformed = structuredClone(draft);
+    Object.assign(malformed.answers.resident!.prv!, {
+      australianPrvBasis: invalid,
+    });
+    expect(nz.decodeDraft(malformed)).toBeUndefined();
+    expect(decodeDraft(nz, encodeDraft(nz, malformed))).toBeUndefined();
+  }
+});
+
+test('task 161 history warns about an unfinished or conflicting trip without blocking a complete trip', () => {
+  const draft = residentDraft(['prv']);
+  const record = (trips: NzDraft['answers']['trips'], inNz = true) => ({
+    ...draft,
+    step: stepIndex('history'),
+    answers: {
+      ...draft.answers,
+      trips,
+      resident: { ...draft.answers.resident, travel: { currentlyInNz: inNz } },
+    },
+  });
+  const warning = (input: NzDraft) =>
+    form(input, 'history').nodes.find(({ props }) => props.role === 'status')
+      ?.text;
+  const departed = '2026-11-03';
+  const current = record([{ departed, returned: '2026-12-02' }]);
+  expect(warning(current)).toContain(t('nz.warning.inNzDuringTrip'));
+  expect(warning(current)).toContain(t('nz.warning.locationPriority'));
+  expect(nz.validateStep(current)).toEqual({});
+  expect(decodeDraft(nz, encodeDraft(nz, current))?.completed).toBe(true);
+  expect(warning(record([{ departed, returned: '' }]))).toContain(
+    t('nz.warning.inNzDuringTrip'),
+  );
+  expect(
+    warning(record([{ departed, returned: '2026-11-23' }], false)),
+  ).toContain(t('nz.warning.abroadOnReturn'));
+  expect(
+    warning(record([{ departed, returned: '2026-11-22' }], false)),
+  ).toBeUndefined();
+  expect(
+    warning(record([{ departed, returned: '2026-12-02' }], false)),
+  ).toBeUndefined();
+});

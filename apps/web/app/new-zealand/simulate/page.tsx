@@ -7,6 +7,7 @@ import { useTranslation } from '../../../i18n/locale';
 import {
   nzGoalGroups,
   nzGoals,
+  nzLocationWarning,
   nzSectionShown,
   nzStepDefinitions,
   nzSteps,
@@ -96,6 +97,10 @@ function Basics({ draft, errors, update }: StepProps) {
 function NzStep(props: StepProps) {
   const { draft, errors, update } = props;
   const { t } = useTranslation();
+  const warning =
+    nzStepDefinitions[draft.step].key === 'history'
+      ? nzLocationWarning(draft)
+      : undefined;
   return (
     <>
       {draft.step === 0 && <Basics {...props} />}
@@ -118,6 +123,11 @@ function NzStep(props: StepProps) {
                 })
               }
             />
+            {warning && section.path.join('.') === 'resident.travel' && (
+              <p className={form.hint} role="status">
+                {t(warning)} {t('nz.warning.locationPriority')}
+              </p>
+            )}
           </Fragment>
         ) : null,
       )}

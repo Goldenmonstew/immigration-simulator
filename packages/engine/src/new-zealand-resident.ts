@@ -83,6 +83,11 @@ interface PrvEvidence {
   /** For a former holder, the day their resident visa ceased to be valid. */
   expiredOn?: string;
   role?: 'principal' | 'linked' | 'independent' | 'independent-review';
+  australianPrvBasis?: 'on-arrival' | 'other';
+  australianPrvGrantedOn?: string;
+  australianPrvVerifiedOn?: string;
+  australianPrvLapsedOn?: string;
+  firstAustralianPrvVisaOn?: string;
   principalHoldsPrv?: boolean;
   /** Completion confirmed by INZ, or no such conditions. */
   conditions?:
@@ -159,6 +164,32 @@ export interface NzResidentAnswers {
   travel?: TravelEvidence;
   prv?: PrvEvidence;
   citizenship?: CitizenshipEvidence;
+}
+
+export function nzAustralianPrvApplies(
+  record: {
+    nonPrincipal?: unknown;
+    residentVisa?: { category?: unknown };
+    permanentResidentVisa?: string;
+  },
+  evidence: { role?: unknown; category?: unknown },
+  on: string,
+) {
+  return (
+    !hasDate(record.permanentResidentVisa, on) &&
+    (evidence.category === undefined || evidence.category === 'ordinary') &&
+    (record.residentVisa?.category === undefined ||
+      record.residentVisa.category === 'general') &&
+    (evidence.role === 'principal' ||
+      evidence.role === 'independent' ||
+      (evidence.role === undefined && record.nonPrincipal !== true))
+  );
+}
+
+export function nzAustralianPrvDatesApply(evidence: {
+  australianPrvBasis?: unknown;
+}) {
+  return evidence.australianPrvBasis === 'on-arrival';
 }
 
 const hasDate = (d: string | undefined, by: string) =>
@@ -812,7 +843,7 @@ function travelPath(
 
 function commitmentMet(
   pr: PrvEvidence,
-  r: ResidentRecord,
+  first: string | undefined,
   on: string,
   counts: [number, number] | undefined,
   legacyDaysMet?: boolean,
@@ -850,10 +881,10 @@ function commitmentMet(
         );
       case 'base': {
         const home =
-          pr.homePurchasedOn && r.first
-            ? pr.homePurchasedOn >= r.first &&
+          pr.homePurchasedOn && first
+            ? pr.homePurchasedOn >= first &&
               pr.homePurchasedOn <=
-                addMonths(r.first, commitment.homePurchaseMonths) &&
+                addMonths(first, commitment.homePurchaseMonths) &&
               pr.homePurchasedOn <= on
             : undefined;
         return all(
@@ -894,11 +925,99 @@ function attachedConditions(
         : undefined;
 }
 
+function australianPrvTimeline(
+  ctx: NzContext,
+  pr: PrvEvidence,
+  r: ResidentRecord,
+) {
+  const { date } = ctx;
+  const { trips } = ctx.time;
+  const granted = pr.australianPrvGrantedOn;
+  const verified = pr.australianPrvVerifiedOn;
+  const lapse = pr.australianPrvLapsedOn;
+  const abroadAt = (on: string) =>
+    trips?.some(({ departed, returned }) => departed < on && on < returned);
+  const recordKnown =
+    granted !== undefined &&
+    verified !== undefined &&
+    granted <= verified &&
+    !abroadAt(granted) &&
+    (!lapse || (granted <= lapse && lapse <= verified));
+  const latestKnown = recordKnown && granted <= date && date <= verified;
+  const expired = latestKnown ? (hasDate(lapse, date) ?? false) : undefined;
+  const first = pr.firstAustralianPrvVisaOn;
+  const firstKnown =
+    first !== undefined && (!granted || first <= granted) && !abroadAt(first);
+  const confirmedFirst = firstKnown ? first : recordKnown ? granted : undefined;
+  const sameVisaHolding = latestKnown
+    ? all(
+        daysBetween(granted, expired && lapse ? lapse : date) >=
+          time.prvHeldDays.value,
+        !expired ||
+          (lapse !== undefined &&
+            daysBetween(lapse, date) <=
+              p.formerResident.value.ordinaryGraceDays),
+        daysBetween(confirmedFirst ?? granted, date) >=
+          time.prvFirstDayDays.value,
+      )
+    : undefined;
+  // RV2.5(a)(ii) describes a recently expired qualifying visa. The manual
+  // does not say how it applies when the person has since been issued a new
+  // visa. A previous grant cannot qualify if its latest possible expiry is
+  // outside the grace period or its earliest possible start is too recent.
+  const priorVisaUnresolved =
+    latestKnown &&
+    sameVisaHolding === false &&
+    daysBetween(granted, date) <= p.formerResident.value.ordinaryGraceDays &&
+    (!firstKnown || daysBetween(first, granted) >= time.prvHeldDays.value);
+  const hasEarlierResidence =
+    firstKnown &&
+    (first === granted || trips?.some((trip) => trip.returned === granted));
+  // RV1.15.5 counts verified periods as a resident, including travel days.
+  const residentDays = (from: string, until: string) => {
+    if (
+      !trips ||
+      !recordKnown ||
+      addDays(until, -1) > verified ||
+      (!hasEarlierResidence && from < granted)
+    )
+      return undefined;
+    let count = 0;
+    for (let on = from; on < until; on = addDays(on, 1)) {
+      if (
+        on < (confirmedFirst ?? granted) ||
+        (lapse && on > lapse) ||
+        (on === lapse && !trips.some((trip) => trip.departed === on))
+      )
+        continue;
+      const inNz = nzLocationOn(trips, date, r.answeredInNz, on);
+      if (inNz === undefined) return undefined;
+      if (inNz) count++;
+    }
+    return count;
+  };
+  const split = addDays(date, -time.prvPeriodDays.value);
+  const recent = residentDays(split, date);
+  const earlier = residentDays(addDays(date, -time.prvHeldDays.value), split);
+  return {
+    expired,
+    confirmedFirst,
+    first: firstKnown ? first : undefined,
+    holding: priorVisaUnresolved ? undefined : sameVisaHolding,
+    holdingPending: priorVisaUnresolved ? 'PD-547' : 'PD-545',
+    counts:
+      recent === undefined || earlier === undefined
+        ? undefined
+        : ([recent, earlier] as [number, number]),
+  };
+}
+
 function prvPath(
   ctx: NzContext,
   a: NzResidentAnswers,
   r: ResidentRecord,
   old?: NzPathway,
+  australian?: ReturnType<typeof australianPrvTimeline> | null,
 ): CountryPathway {
   const pr = a.prv ?? {};
   const checks: CountryCheck[] = [];
@@ -960,7 +1079,12 @@ function prvPath(
       'NZ-P2-6',
       '原申请身份与首次居民入境',
       'Original application role and first resident entry',
-      all(r.entered, roleEligible),
+      all(
+        australian?.confirmedFirst
+          ? hasDate(australian.confirmedFirst, ctx.date)
+          : r.entered,
+        roleEligible,
+      ),
       ref('SRC-072', 'RV1.5(d), RV1.20(b), RV1.20.1–.20; R5.66.5(b)'),
       '随同者通常随原主申获永居，无需自行满足在境天数。离异、保护令、主申定罪、死亡或入籍时，核对独立评估或子女的监护及居住证明。',
       'Linked applicants normally qualify through their original principal. For separation, protection orders, convictions, death or citizenship, verify independent assessment or the child’s custody and household.',
@@ -986,17 +1110,36 @@ function prvPath(
           'NZ-P2-1',
           '连续持签与首次居民入境期',
           'Continuous residence visa and first resident day',
-          all(
-            held,
-            grace,
-            fromPilot('RV2.5(b)') ??
-              (r.first
-                ? daysBetween(r.first, ctx.date) >= time.prvFirstDayDays.value
-                : undefined),
-          ),
-          [...time.prvHeldDays.sources, ...p.formerResident.sources],
-          `持签和首次居民入境分别满 ${time.prvHeldDays.value} 天。曾持有人须在签证失效前满足持签期；${p.formerResident.value.ordinaryGraceDays} 天宽限从实际失效日起算，缺该日期时待确认。`,
-          `Check ${time.prvHeldDays.value} days on the visa and since first resident entry. A former holder must meet the holding period before expiry. The ${p.formerResident.value.ordinaryGraceDays}-day grace period needs the actual lapse date.`,
+          australian === undefined
+            ? all(
+                held,
+                grace,
+                fromPilot('RV2.5(b)') ??
+                  (r.first
+                    ? daysBetween(r.first, ctx.date) >=
+                      time.prvFirstDayDays.value
+                    : undefined),
+              )
+            : australian?.holding,
+          australian === undefined
+            ? [...time.prvHeldDays.sources, ...p.formerResident.sources]
+            : [
+                ...ref('SRC-676', 'RV2.5(a)–(b)'),
+                ...ref('SRC-677', 'RV3.20.1(a)–(b)'),
+                ...ref('SRC-678', 'R5.30.1'),
+                ...ref('SRC-575', 'While you are in New Zealand → Travel'),
+                ...time.prvHeldDays.sources,
+                ...p.formerResident.sources,
+              ],
+          australian === undefined
+            ? `持签和首次居民入境分别满 ${time.prvHeldDays.value} 天。曾持有人须在签证失效前满足持签期；${p.formerResident.value.ordinaryGraceDays} 天宽限从实际失效日起算，缺该日期时待确认。`
+            : `须连续持有同一张到埠居民签证满 ${time.prvHeldDays.value} 天；离境失效后重新获签，从新签证获批日起算。曾持有人按实际失效日核对持签期及 ${p.formerResident.value.ordinaryGraceDays} 天宽限。`,
+          australian === undefined
+            ? `Check ${time.prvHeldDays.value} days on the visa and since first resident entry. A former holder must meet the holding period before expiry. The ${p.formerResident.value.ordinaryGraceDays}-day grace period needs the actual lapse date.`
+            : `You must have held the same resident visa issued on arrival for ${time.prvHeldDays.value} days continuously. If it lapsed and you received a new visa, count from the new grant. For former holders, the actual lapse date determines the holding period and the ${p.formerResident.value.ordinaryGraceDays}-day grace period.`,
+          australian === undefined
+            ? undefined
+            : (australian?.holdingPending ?? 'PD-545'),
         ),
       );
       const oldPortions = standardTimeChecks?.filter((check) =>
@@ -1011,23 +1154,36 @@ function prvPath(
           pr.otherCommitments?.some(
             (method) => method === 'tax' || method === 'base',
           ));
-      const counts = needsCounts ? r.portions(ctx.date) : undefined;
+      const counts =
+        australian === undefined
+          ? needsCounts
+            ? r.portions(ctx.date)
+            : undefined
+          : australian?.counts;
       const details =
-        oldPortions?.map((check) => check.text).join(' / ') ??
-        counts?.join(', ');
+        (australian === undefined
+          ? oldPortions?.map((check) => check.text).join(' / ')
+          : undefined) ?? counts?.join(', ');
       checks.push(
         ctx.check(
           'NZ-P2-2',
           '对新西兰的五种承诺证明',
           'Five ways to show commitment',
-          commitmentMet(pr, r, ctx.date, counts, legacyDaysMet),
+          commitmentMet(
+            pr,
+            australian === undefined ? r.first : australian?.first,
+            ctx.date,
+            counts,
+            australian === undefined ? legacyDaysMet : undefined,
+          ),
           [
             ...ref('SRC-072', 'RV2.5.1–RV2.5.20; RV1.15.5, RV1.15.10'),
             ...ref('SRC-247', 'Becoming a New Zealand tax resident'),
+            ...(australian === undefined ? [] : ref('SRC-679', 'RV1.15.5')),
           ],
-          `两个区间各需 ${time.prvPortionDays.value} 天（${details ?? '待填写'}）。未达时可选择税务居民、投资、经营或安家，以 IRD 证明、合规投资、认证账目或家庭及工作证据核对。`,
-          `Each portion needs ${time.prvPortionDays.value} resident days (${details ?? 'unknown'}). Alternative evidence is confirmed tax residence, qualifying investment, certified business accounts, or family and work/home records.`,
-          'PD-222',
+          `两个区间各需 ${time.prvPortionDays.value} 天（${details ?? '待填写'}）。${australian === undefined ? '' : '可合计各张居民签证下已核实的实际在境日。'}未达时可选择税务居民、投资、经营或安家，以 IRD 证明、合规投资、认证账目或家庭及工作证据核对。`,
+          `Each portion needs ${time.prvPortionDays.value} resident days (${details ?? 'unknown'}). ${australian === undefined ? '' : 'Verified days physically in New Zealand as a resident can count across visas. '}Alternative evidence is confirmed tax residence, qualifying investment, certified business accounts, or family and work/home records.`,
+          australian !== undefined && !counts ? 'PD-546' : 'PD-222',
         ),
       );
     }
@@ -1070,7 +1226,8 @@ function prvPath(
       'An entry ban, deportation liability or its suspension bars ordinary application. No fresh medical examination or English test is required.',
     ),
   );
-  if (r.expired) checks.push(formerReview(ctx, pr));
+  if (australian ? australian.expired : r.expired)
+    checks.push(formerReview(ctx, pr));
   checks.push(
     ctx.check(
       'NZ-P2-7',
@@ -1089,6 +1246,7 @@ function prvPath(
     .filter((c) => !['NZ-P2-1', 'NZ-P2-2', 'NZ-P2-7'].includes(c.id))
     .every((c) => c.status === 'MET');
   if (
+    australian === undefined &&
     !investor &&
     !linked &&
     onlyTime &&
@@ -1109,7 +1267,11 @@ function prvPath(
   };
 }
 
-function assessPrv(ctx: NzContext, answers: NzResidentAnswers) {
+function assessPrv(
+  ctx: NzContext,
+  answers: NzResidentAnswers,
+  mainApplicant = false,
+) {
   const record = residentRecord(ctx, answers);
   const projection = standardProjection(ctx, record);
   return prvPath(
@@ -1117,7 +1279,29 @@ function assessPrv(ctx: NzContext, answers: NzResidentAnswers) {
     answers,
     record,
     projection?.pathways.find((p) => p.id === 'NZ-PRV'),
+    mainApplicant ? australianPrvEvidence(ctx, answers, record) : undefined,
   );
+}
+
+function australianPrvEvidence(
+  ctx: NzContext,
+  answers: NzResidentAnswers,
+  record: ResidentRecord,
+) {
+  const pr = answers.prv ?? {};
+  if (!nzAustralianPrvApplies(ctx.time, pr, ctx.date)) return undefined;
+  if (nzAustralianPrvDatesApply(pr))
+    return australianPrvTimeline(ctx, pr, record);
+  // A previous answer can identify a potential Australian case, but cannot
+  // establish which resident visa the person is relying on for this application.
+  if (
+    pr.australianPrvBasis === undefined &&
+    (answers.travel?.variationBasis === 'australian' ||
+      answers.citizenship?.australianBasis === 'australian-citizen' ||
+      answers.citizenship?.australianBasis === 'australian-permanent-resident')
+  )
+    return null;
+  return undefined;
 }
 
 function includedPrv(ctx: NzContext, member: NzDependantAnswers, date: string) {
@@ -1231,7 +1415,7 @@ function jointPrvPath(
     ctx.answers,
   );
   const projected = [
-    assessPrv(later, resident),
+    assessPrv(later, resident, true),
     ...members.map((member) => includedPrv(ctx, member, date)),
   ];
   if (!allDatesKnown || projected.some((result) => result?.status !== 'MET')) {
@@ -1803,9 +1987,16 @@ export function residentPathways(
   const find = (id: NzPathway['id']) =>
     pilot?.pathways.find((item) => item.id === id);
   const permanent = prvPath(ctx, answers, record, find('NZ-PRV'));
+  const australian = australianPrvEvidence(ctx, answers, record);
   return [
     travelPath(ctx, answers, record, permanent, find('NZ-TRAVEL')),
-    jointPrvPath(ctx, answers, permanent),
+    jointPrvPath(
+      ctx,
+      answers,
+      australian === undefined
+        ? permanent
+        : prvPath(ctx, answers, record, undefined, australian),
+    ),
     citizenshipPath(ctx, answers, record, find('NZ-CITIZENSHIP')),
   ];
 }
