@@ -37,6 +37,7 @@ const reformSet: PolicyRuleSet = {
   kind: 'LAW',
   status: 'IN_FORCE_FUTURE_VERSION',
   effectiveFrom: revocation.values.effectiveFrom.value,
+  effectiveFromStatus: title('jp.policy.enactedFrom'),
   sources: [
     {
       srcId: 'SRC-441',
@@ -57,6 +58,7 @@ const statusSummary = (locale: 'zh-CN' | 'en') =>
 export const japanPolicy = withPolicySources({
   ruleSets: [set, reformSet],
   displayedRuleSets: [set, reformSet],
+  useResultRuleSets: true,
   pathways: [
     { id: 'jp.pr.retention', title: title('jp.pr.retention') },
     ...Object.keys(prRouteFields).map((name) => ({

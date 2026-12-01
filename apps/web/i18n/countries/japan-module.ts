@@ -14,6 +14,10 @@ export const zhCN = {
   'jp.policy.statusSummary':
     '企業内転勤第2号的在留期间由法务大臣个别指定，最长 {transfer2} 个月；育成就労最长 {ikusei} 个月。施行时仍持有企業内転勤资格的人视为第1号，沿用原到期日。新版永住指南不把企業内転勤（两号）与育成就労算作就労资格。',
   'jp.whatif.date': '拟递交日期',
+  'jp.whatif.retentionDate': '永住维持评估日',
+  'jp.whatif.filingAndRetentionDate': '拟递交日期／永住维持评估日',
+  'jp.whatif.retentionDateEvidence':
+    '调整此日可比较新增取消事由在施行前后的适用情况。',
   'jp.whatif.dateEvidence':
     '改动递交日后，需要重新确认与原日期绑定的证据，例如当天是否在日本、在留是否有效、高度人材积分。要补录，请在问卷中先设定新递交日，再填写相应证据。',
   'jp.whatif.prJapanese': '入管已认可永住所需的日语能力',
@@ -37,11 +41,12 @@ export const zhCN = {
   'jp.result.confirmDeparture':
     '请在问卷中确认，您于 {date} 实际出境时是否向入国审查官表明了返日意图。',
   'jp.policy.revocationTitle': '永住取消与职权变更（修正入管法）',
+  'jp.policy.enactedFrom': '已立法，{date} 起生效',
   'jp.policy.revocationChange': '永住者新增取消事由与职权变更',
   'jp.policy.revocationSummary':
-    '修正后的入管法第22条の4第1項第8・9号：永住者不遵守入管法规定的义务、故意不缴公租公課，或因所列罪名被判拘禁刑，可以取消；第22条の6：此时除不宜继续在留外，依职权变更为其他在留资格，多数为定住者。永住许可要件本身不变。',
+    '修正后的入管法第22条の4第1項第8・9号增加义务违反、故意不缴公租公課和所列罪名的拘禁刑三项取消事由。法务大臣拟据此取消永住时，依第22条の6原则上变更为其他在留资格，多数为定住者。认定不宜继续在留时例外。永住许可要件本身不变。',
   'jp.result.reformNotice':
-    '第二栏是已经立法、尚未施行的规则（徽章标出施行日）：在施行日之前不适用，不是现行法律。',
+    '第二栏显示已经立法的永住取消新规则。施行日见徽章，各路径标明评估日期和适用时间。',
 };
 
 export const en: Record<keyof typeof zhCN, string> = {
@@ -63,6 +68,11 @@ export const en: Record<keyof typeof zhCN, string> = {
   'jp.policy.statusSummary':
     'Intra-company Transferee (ii) is granted for a period the Minister of Justice sets individually, up to {transfer2} months; Employment for Skill Development for up to {ikusei} months. Anyone who still held an Intra-company Transferee status when the amendment took effect is treated as holding category (i) until the original expiry date. The revised permanent residence guidelines do not count either Intra-company Transferee category or Employment for Skill Development as a work status.',
   'jp.whatif.date': 'Proposed filing date',
+  'jp.whatif.retentionDate': 'Permanent residence retention assessment date',
+  'jp.whatif.filingAndRetentionDate':
+    'Proposed filing or retention assessment date',
+  'jp.whatif.retentionDateEvidence':
+    'Change this date to compare how the new grounds apply before and after commencement.',
   'jp.whatif.dateEvidence':
     'Changing the filing date clears evidence tied to the previous date, such as presence in Japan, lawful status and highly skilled points. Set the new filing date in the questionnaire before entering the evidence for your route.',
   'jp.whatif.prJapanese':
@@ -94,12 +104,13 @@ export const en: Record<keyof typeof zhCN, string> = {
     'Please confirm in the questionnaire whether you declared your intention to return to the immigration officer when you departed on {date}.',
   'jp.policy.revocationTitle':
     'Revoking or converting permanent residence (amended Immigration Control Act)',
+  'jp.policy.enactedFrom': 'Enacted, in force from {date}',
   'jp.policy.revocationChange':
     'New revocation grounds for permanent residents and conversion by the minister',
   'jp.policy.revocationSummary':
-    'Amended Article 22-4(1) items 8 and 9: permanent residence can be revoked for failing to comply with duties under the Act, intentional non-payment of taxes and social insurance, or a custodial sentence for a listed offence. Article 22-6: the minister then converts the status to another one, usually Long-Term Resident, unless continued stay is inappropriate. The requirements for permanent residence are unchanged.',
+    'Amended Article 22-4(1) items 8 and 9 add three grounds: breach of duties under the Act, intentional non-payment of public charges, and a custodial sentence for a listed offence. If the Minister proposes revocation on these grounds, Article 22-6 calls for conversion to another status, usually Long-Term Resident, unless continued stay is deemed inappropriate. The existing requirements for permanent residence stay in place.',
   'jp.result.reformNotice':
-    'The second column shows rules that are enacted but not yet in force (the badge gives the start date). They do not apply before then and are not current law.',
+    'The second column shows the enacted rules on revoking permanent residence. The badge gives the commencement date, and each pathway shows its assessment date and when the rules apply.',
 };
 
 export const japanConditionTitles = {

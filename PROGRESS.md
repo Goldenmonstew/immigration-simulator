@@ -1638,3 +1638,9 @@
 | 2043 | 任务 152 日本页面加第二栏：结果页与对比页显示"2027-04-01 起：永住取消与职权变更"一栏（徽章"已立法，2027-04-01 起生效"，结果页与对比页顶部说明它不是现行法律）；问卷第 4 步加两问（拘禁刑罪名与时间只在"拘禁刑等"时问，未缴原因只在有迟缴或未缴时问），隐藏时不进分享与评估；政策页加规则集卡片、规则目录、变更记录与 SRC-630、SRC-631 链接；日本模块对两栏都补递交日说明与金额格式；游戏仍只按现行一栏评估；`policyAsOf` 取两栏的较晚者；新增单测与 e2e | `apps/web/lib/japan-fields.ts`、`apps/web/lib/japan-draft.ts`、`apps/web/lib/japan-module.ts`、`apps/web/lib/japan-policy.ts`、`apps/web/lib/japan-policy-rules.ts`、`apps/web/app/japan/simulate/evidence-fields.tsx`、`apps/web/i18n/countries/japan-form.ts`、`apps/web/i18n/countries/japan-module.ts`、`apps/web/test/japan-reform-column.test.tsx`、`apps/web/test/japan-game.test.tsx`、`apps/e2e/tests/japan.spec.ts`、`packages/game/src/packs/jp/rules.ts`、`packages/engine/src/japan-full.ts`、`packages/engine/test/japan-full.test.ts` |
 | 2044 | 任务 152 日本第二栏 e2e：问卷第 4 步先展开两个折叠的证据分组再作答 | `apps/e2e/tests/japan.spec.ts` |
 | 2045 | 任务 152 报告 | `docs/tasks/reports/152-jp-reform-column.md` |
+
+## 2026-12-01
+
+| # | 改动描述 | 涉及文件 |
+|---|---|---|
+| 2046 | 任务 152 审核修正（review152-1）：按持永住期间和个案证据核对第8号，区分第22条の6的适用与处分，登记 PD-502–PD-506；日期跟随递交、返日或维持评估；除外对象过滤改革答案；还原单栏全宽及游戏核对日，更新双语说明、来源及回归用例 | `packages/engine/src/{index,japan,japan-full,japan-full-pr,japan-full-revocation}.ts`、`packages/engine/test/japan-revocation.test.ts`、`packages/policy-data/src/parameters/japan-revocation-2027-04.ts`、`packages/game/src/packs/jp/rules.ts`、`apps/web` 的日本问卷、对比页、政策模块、共用结果组件及测试、`apps/e2e/tests/japan.spec.ts`、`docs/{SOURCES,pending-details}.md`、`docs/tasks/reports/152-jp-reform-column.md` |

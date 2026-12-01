@@ -15,7 +15,7 @@ import {
   pathwayTitle,
 } from '../lib/country-module';
 import { readPageResult } from '../lib/page-result';
-import { displayedColumns } from '../lib/policy';
+import { displayedColumns, resultRuleSets } from '../lib/policy';
 import { countryPath } from '../lib/site-countries';
 import { draftStorage } from '../lib/storage';
 import { linkedResultDraft, watchScenarioHash } from '../lib/share';
@@ -355,7 +355,7 @@ function WhatIfLab<D extends CountryDraft, K>({
           draft={{ ...compared.draft, completed: true }}
         />
       )}
-      {country.resultNotes?.().notices.map((key) => (
+      {country.resultNotes?.(undefined, after ?? before).notices.map((key) => (
         <p key={key} className={`${site.notice} ${site.warning}`}>
           {t(key)}
         </p>
@@ -391,7 +391,7 @@ function WhatIfLab<D extends CountryDraft, K>({
         <div
           className={styles.comparisons}
           style={
-            country.policy.displayedRuleSets.length === 1
+            resultRuleSets(country.policy, after ?? before).length === 1
               ? { gridTemplateColumns: 'minmax(0, 1fr)' }
               : undefined
           }
@@ -487,7 +487,11 @@ export function WhatIfView<D extends CountryDraft, K>({
     );
   return (
     <>
-      <PolicyStatus country={country} asOf={before.policyAsOf} />
+      <PolicyStatus
+        country={country}
+        asOf={before.policyAsOf}
+        result={before}
+      />
       <h1>{t('whatif.title')}</h1>
       {before.shortCircuit ? (
         <div className={site.narrow}>

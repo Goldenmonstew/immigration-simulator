@@ -4,7 +4,10 @@ import {
   japanTripOccurrences,
   type Locale,
 } from '@uk-immigration/engine';
-import { japanFull2026_11 } from '@uk-immigration/policy-data';
+import {
+  japanFull2026_11,
+  japanRevocation2027_04,
+} from '@uk-immigration/policy-data';
 import { t } from '../i18n';
 import type { CountryModule } from './country-module';
 import {
@@ -139,12 +142,12 @@ export const japanModule: CountryModule<JapanDraft, JapanWhatIf> = {
     );
   },
   run,
-  // Shown whenever the reform column can appear (comparisons pass no draft).
-  resultNotes: (draft) => ({
-    notices:
-      !draft || draft.permanentResidence.routes.length
-        ? ['jp.result.reformNotice']
-        : [],
+  resultNotes: (_draft, result) => ({
+    notices: result?.columns.some(
+      ({ id }) => id === japanRevocation2027_04.ruleSetId,
+    )
+      ? ['jp.result.reformNotice']
+      : [],
   }),
   whatif: japanWhatIf,
   policy: japanPolicy,

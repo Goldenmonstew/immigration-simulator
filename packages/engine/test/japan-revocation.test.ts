@@ -1,11 +1,20 @@
 import { expect, test } from 'vitest';
-import { japanRevocation2027_04 } from '@uk-immigration/policy-data';
+import {
+  japanFull2026_11,
+  japanRevocation2027_04,
+} from '@uk-immigration/policy-data';
 import { prEvidence } from './japan-pr-fixture';
 import { evaluateJapanFull } from '../src';
 import type { JpFullRequest, JpPrCommonEvidence } from '../src';
 
 const reformId = japanRevocation2027_04.ruleSetId;
 const from = japanRevocation2027_04.values.effectiveFrom.value;
+const holder = {
+  ...prEvidence,
+  status: { kind: 'permanent' },
+  revocationDuties: 'no-applicable-breach',
+  otherPublicChargeIssues: 'none',
+} satisfies JpPrCommonEvidence;
 
 const base = {
   simulationDate: '2027-04-01',
@@ -15,24 +24,30 @@ const base = {
   locale: 'en',
 } satisfies JpFullRequest;
 
-function run(evidence: JpPrCommonEvidence, extra: Partial<JpFullRequest> = {}) {
-  return evaluateJapanFull({
+function request(
+  evidence: JpPrCommonEvidence,
+  extra: Partial<JpFullRequest> = {},
+) {
+  return {
     ...base,
     permanentResidence: {
       routes: [{ route: 'general', statusStart: '2022-04-01' }],
       evidence,
     },
     ...extra,
-  });
+  } satisfies JpFullRequest;
 }
+
+const run = (evidence: JpPrCommonEvidence, extra?: Partial<JpFullRequest>) =>
+  evaluateJapanFull(request(evidence, extra));
 
 function reform(evidence: JpPrCommonEvidence, extra?: Partial<JpFullRequest>) {
   const column = run(evidence, extra).columns.find((c) => c.id === reformId);
   return column!.pathways[0];
 }
 
-const status = (pathway: ReturnType<typeof reform>, id: string) =>
-  pathway.checks.find((c) => c.id === id)?.status;
+const condition = (pathway: ReturnType<typeof reform>, id: string) =>
+  pathway.checks.find((c) => c.id === `jp.pr.${id}`)!;
 
 test('the reform column repeats the filing assessment and adds the after-approval grounds (SRC-441 第22条の4第1項第8・9号)', () => {
   const result = run(prEvidence);
@@ -49,22 +64,26 @@ test('the reform column repeats the filing assessment and adds the after-approva
   const added = next.checks.slice(current.checks.length);
   expect(added.map((c) => [c.id, c.kind, c.status])).toEqual([
     ['jp.pr.reform-requirements', 'information', 'MET'],
-    ['jp.pr.revocation-duties', 'afterApproval', 'MET'],
-    ['jp.pr.revocation-public-charges', 'afterApproval', 'MET'],
+    ['jp.pr.revocation-duties', 'afterApproval', 'UNKNOWN'],
+    ['jp.pr.revocation-public-charges', 'afterApproval', 'UNKNOWN'],
     ['jp.pr.revocation-conviction', 'afterApproval', 'MET'],
-    ['jp.pr.revocation-outcome', 'afterApproval', 'MET'],
+    ['jp.pr.revocation-outcome', 'afterApproval', 'UNKNOWN'],
   ]);
   expect(next.summary).toContain(`apply from ${from}`);
+  expect(next.summary).toContain(
+    'The filing date does not establish the grant date.',
+  );
+  expect(next.pendingDetails).toContain('PD-505');
 });
 
 test('the current-law column is identical with or without the reform-only answers', () => {
   const plain = run({
-    ...prEvidence,
+    ...holder,
     tax: 'unpaid',
     criminalHistory: 'custody',
   });
   const answered = run({
-    ...prEvidence,
+    ...holder,
     tax: 'unpaid',
     criminalHistory: 'custody',
     unpaidReason: 'no-intent-to-pay',
@@ -85,20 +104,99 @@ test('no reform column without a permanent residence route', () => {
   expect(result.columns.map((c) => c.id)).toEqual(['jp.current-law-2026-11']);
 });
 
+test('the current-law-only evaluation keeps the current policy check date and full column', () => {
+  const req = request(prEvidence);
+  expect(evaluateJapanFull(req, undefined, { currentLawOnly: true })).toEqual({
+    policyAsOf: japanFull2026_11.asOf,
+    columns: [evaluateJapanFull(req).columns[0]],
+  });
+});
+
 test.each([
   [{ tax: 'unpaid' }, undefined, 'UNKNOWN'],
   [{ tax: 'late-paid' }, undefined, 'UNKNOWN'],
   [{ pension: 'unpaid' }, 'unavoidable', 'MET'],
   [{ publicHealthInsurance: 'unpaid' }, 'instalments-kept', 'MET'],
+  [{ tax: 'unpaid' }, 'livelihood-protection-equivalent', 'MET'],
   [{ tax: 'unpaid' }, 'employer-withheld', 'MET'],
-  [{ tax: 'unpaid' }, 'no-intent-to-pay', 'NOT_MET'],
+  [{ tax: 'unpaid' }, 'no-intent-to-pay', 'UNKNOWN'],
+  [{ tax: 'late-paid' }, 'resolved-before-permanent', 'MET'],
+  [{ tax: undefined, pension: 'unpaid' }, 'instalments-kept', 'UNKNOWN'],
   [{ tax: undefined }, undefined, 'UNKNOWN'],
 ] as const)(
   'item 8 public charges with %o and reason %s is %s (SRC-630 第2の2 p5–p7)',
   (payments, unpaidReason, expected) => {
-    const pathway = reform({ ...prEvidence, ...payments, unpaidReason });
-    expect(status(pathway, 'jp.pr.revocation-public-charges')).toBe(expected);
-    expect(pathway.status).toBe(reform({ ...prEvidence, ...payments }).status);
+    const item = condition(
+      reform({ ...holder, ...payments, unpaidReason }),
+      'revocation-public-charges',
+    );
+    expect(item.status).toBe(expected);
+    if (expected === 'UNKNOWN') expect(item.pendingDetails).toEqual(['PD-504']);
+  },
+);
+
+test.each([undefined, 'reported'] as const)(
+  'on-time personal payments do not settle item 8 when other obligations are %s (SRC-630 第2の2(1))',
+  (otherPublicChargeIssues) => {
+    const item = condition(
+      reform({ ...holder, otherPublicChargeIssues }),
+      'revocation-public-charges',
+    );
+    expect(item).toMatchObject({
+      status: 'UNKNOWN',
+      pendingDetails: ['PD-504'],
+    });
+    expect(item.explanation).toContain(
+      'knowingly failing to make a required filing',
+    );
+    expect(item.explanation).toContain(
+      'a company the person effectively runs or manages',
+    );
+  },
+);
+
+test('pre-grant arrears or duty failures do not establish an after-grant ground (SRC-630 第2の1、第2の2 注2)', () => {
+  const pathway = reform({
+    ...prEvidence,
+    residenceCardDutiesCompliant: false,
+    tax: 'unpaid',
+    unpaidReason: 'no-intent-to-pay',
+  });
+  for (const id of ['revocation-duties', 'revocation-public-charges'])
+    expect(condition(pathway, id)).toMatchObject({
+      kind: 'afterApproval',
+      status: 'UNKNOWN',
+      pendingDetails: ['PD-505'],
+    });
+});
+
+test.each([
+  [false, undefined, 'UNKNOWN', ['PD-503']],
+  [true, undefined, 'UNKNOWN', ['PD-503']],
+  [false, 'no-applicable-breach', 'MET', undefined],
+  [false, 'ended-before-reform', 'UNKNOWN', ['PD-502']],
+  [false, 'confirmed-from-reform', 'NOT_MET', undefined],
+] as const)(
+  'item 8 duties with old answer %s and scoped finding %s (SRC-441 第23条; SRC-630 第2の1)',
+  (
+    residenceCardDutiesCompliant,
+    revocationDuties,
+    expected,
+    pendingDetails,
+  ) => {
+    const item = condition(
+      reform({ ...holder, residenceCardDutiesCompliant, revocationDuties }),
+      'revocation-duties',
+    );
+    expect(item.status).toBe(expected);
+    expect(item.pendingDetails).toEqual(pendingDetails);
+    expect(item.explanation).toContain('A justified reason such as illness');
+    expect(item.explanation).toContain(
+      'carrying a residence card can replace carrying a passport',
+    );
+    expect(item.explanation).toContain(
+      `under ${japanRevocation2027_04.values.residenceCardCarryAge.value} are exempt from carrying either`,
+    );
   },
 );
 
@@ -116,7 +214,7 @@ test.each([
   'item 9 with history %s and sentence %s is %s (SRC-441 第9号, SRC-631 Q11)',
   (criminalHistory, listedOffenceSentence, expected) => {
     const check = reform({
-      ...prEvidence,
+      ...holder,
       criminalHistory,
       listedOffenceSentence,
     }).checks.find((c) => c.id === 'jp.pr.revocation-conviction')!;
@@ -127,12 +225,12 @@ test.each([
 );
 
 test('a permanent resident gets a retention pathway whose unmet ground leaves conversion or revocation undetermined (SRC-441 第22条の6)', () => {
-  const holder = { ...prEvidence, status: { kind: 'permanent' as const } };
   const kept = reform(holder);
   expect(kept.id).toBe('jp.pr.retention');
   expect(kept.status).toBe('MET');
   expect(kept.travelDate).toBeNull();
   expect(kept.earliestDate).toBeUndefined();
+  expect(condition(kept, 'revocation-outcome').applicable).toBe(false);
 
   const converted = reform({
     ...holder,
@@ -146,11 +244,30 @@ test('a permanent resident gets a retention pathway whose unmet ground leaves co
   expect(outcome.kind).toBe('information');
   expect(outcome.status).toBe('UNKNOWN');
   expect(outcome.pendingDetails).toEqual(['PD-501']);
+  expect(outcome.explanation).toContain('If the Minister proposes revocation');
+  expect(outcome.explanation).toContain('For either limb of item 8');
   expect(outcome.explanation).toContain('Long-Term Resident');
+  expect(outcome.explanation).toContain('as a spouse must change');
+  expect(outcome.explanation).toContain(
+    'A child holding that status is unaffected.',
+  );
 
   expect(
-    reform({ ...holder, residenceCardDutiesCompliant: false }).status,
+    reform({ ...holder, revocationDuties: 'confirmed-from-reform' }).status,
   ).toBe('NOT_MET');
+});
+
+test('Article 22-6 is undetermined when an old record leaves both grounds unresolved', () => {
+  const item = condition(
+    reform({ ...holder, criminalHistory: 'custody', tax: 'unpaid' }),
+    'revocation-outcome',
+  );
+  expect(item.applicable).toBeUndefined();
+  expect(item).toMatchObject({
+    status: 'UNKNOWN',
+    pendingDetails: ['PD-504', 'PD-506'],
+  });
+  expect(item.explanation).toContain('At least one ground is undetermined');
 });
 
 test.each(['refugee', 'complementary-protection'] as const)(
@@ -162,11 +279,12 @@ test.each(['refugee', 'complementary-protection'] as const)(
       protectionRecognition,
       residenceCardDutiesCompliant: false,
     });
-    expect(pathway.status).toBe('MET');
+    expect(pathway.status).toBe('NOT_APPLICABLE');
     for (const id of [
       'jp.pr.revocation-duties',
       'jp.pr.revocation-public-charges',
       'jp.pr.revocation-conviction',
+      'jp.pr.revocation-outcome',
     ])
       expect(pathway.checks.find((c) => c.id === id)?.applicable).toBe(false);
   },
@@ -182,6 +300,7 @@ test('special permanent residents are outside the scheme (SRC-631 Q1)', () => {
     (c) => c.id === 'jp.pr.revocation-duties',
   )!;
   expect(duties.applicable).toBe(false);
+  expect(condition(pathway, 'revocation-outcome').applicable).toBe(false);
   expect(duties.explanation).toContain('Special permanent residents');
 });
 
@@ -190,7 +309,50 @@ test('before the effective date the column says the rules do not apply yet', () 
     simulationDate: '2026-12-01',
     applicationDate: '2026-12-01',
   });
-  expect(before.summary).toContain('they do not apply before then');
+  expect(before.summary).toContain('do not apply before then');
   const zh = reform(prEvidence, { locale: 'zh-CN' });
   expect(zh.summary).toContain(`${from} 起本栏的规则已经施行`);
 });
+
+test('the reform note uses the return day for residence timing without moving filing-date checks', () => {
+  const result = reform(prEvidence, {
+    simulationDate: '2027-03-31',
+    trips: [
+      { departed: '2027-03-28', returned: '2027-04-05', departure: 'deemed' },
+    ],
+  });
+  expect(result.summary).toContain(
+    'checks use your planned return on 2027-04-05',
+  );
+  expect(result.summary).toContain('Filing-date checks use 2027-03-31.');
+  expect(result.summary).toContain(
+    'Residence timing uses the return date, 2027-04-05.',
+  );
+  expect(result.summary).toContain(`The new rules apply from ${from}`);
+});
+
+test.each([false, true])(
+  'SRC-114 section 6 preserves the same income and public-burden rules on both columns for a pre-commencement filing, pending = %s',
+  (pendingOnIncomeReviewDate) => {
+    const { filingsFrom, pendingOn } =
+      japanFull2026_11.values.incomeReview.value;
+    const [current, next] = run(
+      {
+        ...prEvidence,
+        pendingOnIncomeReviewDate,
+        householdIncomeConfirmed: true,
+        publicBurdenConfirmedAcceptable: true,
+      },
+      { simulationDate: '2026-09-30' },
+    ).columns.map((column) => column.pathways[0]);
+    for (const id of ['household-income', 'public-burden']) {
+      expect(condition(next, id)).toEqual(condition(current, id));
+      expect(condition(next, id).applicable === false).toBe(
+        !pendingOnIncomeReviewDate,
+      );
+    }
+    expect(condition(next, 'reform-requirements').explanation).toContain(
+      `from ${filingsFrom} that were still pending on ${pendingOn}`,
+    );
+  },
+);

@@ -556,17 +556,26 @@ export const japanRevocationRules = [
     ref('SRC-631', 'Q7'),
     ref('SRC-114', '第6 (p13)'),
   ]),
-  reformRule('jp.pr.revocation-duties', [
-    ref('SRC-441', '第22条の4第1項第8号'),
-    ref('SRC-630', '第2の1 (p3–p5)'),
-    ref('SRC-631', 'Q8'),
-  ]),
-  reformRule('jp.pr.revocation-public-charges', [
-    ref('SRC-441', '第22条の4第1項第8号、附則第25条'),
-    ref('SRC-630', '第2の2 (p5–p7)'),
-    ref('SRC-631', 'Q9、Q10'),
-    ...revocation.notIntentionalReasons.sources,
-  ]),
+  reformRule(
+    'jp.pr.revocation-duties',
+    [
+      ref('SRC-441', '第22条の4第1項第8号、附則第25条'),
+      ref('SRC-441', '第23条第1–3項、第5項'),
+      ref('SRC-630', '第2の1 (p3–p5)'),
+      ref('SRC-631', 'Q8、Q17'),
+    ],
+    ['PD-502', 'PD-503', 'PD-505'],
+  ),
+  reformRule(
+    'jp.pr.revocation-public-charges',
+    [
+      ref('SRC-441', '第22条の4第1項第8号、附則第25条'),
+      ref('SRC-630', '第2の2 (p5–p7)，注2 (p6)'),
+      ref('SRC-631', 'Q9、Q10、Q17'),
+      ...revocation.notIntentionalReasons.sources,
+    ],
+    ['PD-504', 'PD-505'],
+  ),
   reformRule(
     'jp.pr.revocation-conviction',
     [
@@ -574,14 +583,15 @@ export const japanRevocationRules = [
       ref('SRC-630', '第4の2(3) (p11)'),
       ref('SRC-631', 'Q11'),
     ],
-    ['PD-500'],
+    ['PD-500', 'PD-506'],
   ),
   reformRule(
     'jp.pr.revocation-outcome',
     [
       ...revocation.usualConversionStatus.sources,
+      ref('SRC-441', '附則第25条'),
       ref('SRC-630', '第4の2–3 (p10–p11)'),
-      ref('SRC-631', 'Q14'),
+      ref('SRC-631', 'Q14、Q17'),
     ],
     ['PD-501'],
   ),

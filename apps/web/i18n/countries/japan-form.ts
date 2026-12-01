@@ -4,12 +4,20 @@ const messages = {
     'You are editing this result. Choose “View results” to save your changes as the draft on this device.',
   ],
   'jp.form.listedOffenceHint': [
-    '只用于"{revocationFrom} 起"一栏。第9号所列罪名包括住居侵入、伪造、赌博、杀人、伤害、盗窃、诈欺、恐喝、危险驾驶致死伤等故意犯；缓刑也算。',
-    'Used only in the column for the rules from {revocationFrom}. Item 9 lists intentional offences such as trespass, forgery, gambling, homicide, injury, theft, fraud, extortion and dangerous driving causing death or injury; a suspended sentence also counts.',
+    '只用于「{revocationFrom} 起」一栏。第9号所列罪名包括住居侵入、伪造、赌博、杀人、伤害、盗窃、诈欺、恐喝、危险驾驶致死伤等故意犯，缓刑也算。有多笔判刑时，按最不利的一笔作答。',
+    'Used only in the column for the rules from {revocationFrom}. Item 9 lists intentional offences such as trespass, forgery, gambling, homicide, injury, theft, fraud, extortion and dangerous driving causing death or injury. Suspended sentences also count. If you have more than one sentence, answer for the one most likely to count as a ground.',
   ],
   'jp.form.unpaidReasonHint': [
-    '只用于"{revocationFrom} 起"一栏，判断是否属于故意不缴。',
-    'Used only in the column for the rules from {revocationFrom}, to judge whether non-payment was intentional.',
+    '只用于「{revocationFrom} 起」一栏。有多笔迟缴或欠缴时，按最不利的一笔作答。若无法确认原因或持永住期间的情况，请留空。',
+    'Used only in the column for the rules from {revocationFrom}. If you have more than one late or unpaid amount, answer for the one most likely to count as a ground. Leave blank if the cause or the circumstances during permanent residence are unclear.',
+  ],
+  'jp.form.revocationDutiesHint': [
+    '只核对持永住期间第8号涵盖的义务，包括在留卡更新、再交付、证件携带与提示，以及在留卡伪变造或藏匿不法入国者等行为的未遂。按第23条，携带在留卡可替代护照，未满 {residenceCardCarryAge} 岁免予携带。病气、灾害等可能属于正当理由。无法确认时请留空。',
+    'Review the duties covered by item 8 during permanent residence, including card renewal and replacement, carrying and presenting documents, and attempted card forgery or concealment of an unlawful entrant. Under Article 23, carrying a residence card can replace carrying a passport, and under-{residenceCardCarryAge}s are exempt from carrying either. Illness or disaster may be a justified reason. Leave blank if unsure.',
+  ],
+  'jp.form.otherPublicChargeIssuesHint': [
+    '只核对持永住期间。包括明知应申报却未申报而未缴、本人实际掌管的法人未缴，以及未在上面三项缴费题覆盖的公租公課。',
+    'Consider only the period of permanent residence. Include non-payment through known required filings that were missed, unpaid charges of a company you effectively run or manage, and public charges outside the three payment answers above.',
   ],
   'jp.form.optionalGroup': [
     '本组可留空。如果填写了组内资料，请同时完成标星号的项目。',
@@ -611,6 +619,14 @@ const messages = {
   'jp.field.unpaidReason': [
     '迟缴或未缴的原因',
     'Reason for late or unpaid amounts',
+  ],
+  'jp.field.revocationDuties': [
+    '持永住期间，第8号涵盖的义务履行情况',
+    'Compliance with duties covered by item 8 while a permanent resident',
+  ],
+  'jp.field.otherPublicChargeIssues': [
+    '持永住期间是否还有其他公租公課问题？',
+    'Were there any other public-charge issues while you held permanent residence?',
   ],
   'jp.field.nationalInterestConfirmed': [
     '是否已获认定符合日本国益？',
@@ -1348,6 +1364,15 @@ const messages = {
     '已获分期或缓缴，并按约定缴纳',
     'An instalment or deferral plan that is being kept',
   ],
+  'jp.option.livelihood-protection-equivalent': [
+    '接受准生活保护措施',
+    'Receiving measures equivalent to livelihood protection',
+  ],
+  'jp.option.resolved-before-permanent': [
+    '只在获批永住前迟缴或欠缴，且已在获批前结清',
+    'Late or unpaid only before permanent residence, and settled before the grant',
+  ],
+  'jp.option.reported': ['有', 'Yes'],
   'jp.option.employer-withheld': [
     '工资中已扣缴，但雇主未缴',
     'Deducted from pay but not paid over by the employer',
@@ -1355,6 +1380,18 @@ const messages = {
   'jp.option.no-intent-to-pay': [
     '有能力缴纳但未缴，或未回应督促',
     'Able to pay but not paid, or no response to reminders',
+  ],
+  'jp.option.no-applicable-breach': [
+    '未违反任何适用义务，或仅有已确认具正当理由的情形',
+    'No breach of any applicable duty, or only failures with a confirmed justified reason',
+  ],
+  'jp.option.ended-before-reform': [
+    '持永住期间有违反义务，且仅发生并结束于 {revocationFrom} 前',
+    'A breach during permanent residence that occurred and ended before {revocationFrom}',
+  ],
+  'jp.option.confirmed-from-reform': [
+    '主管机关已确认：持永住期间在 {revocationFrom} 起有违反适用义务，且无正当理由',
+    'The authority confirmed a breach of an applicable duty without a justified reason while a permanent resident, on or after {revocationFrom}',
   ],
   'jp.option.not-listed': [
     '不是第9号所列罪名',

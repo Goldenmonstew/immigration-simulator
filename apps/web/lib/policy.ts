@@ -13,7 +13,10 @@ import type {
 import { t } from '../i18n';
 import { sourceUrls } from './sources';
 
-export type PolicyRuleSet = RuleSet & { title?: DisplayName };
+export type PolicyRuleSet = RuleSet & {
+  title?: DisplayName;
+  effectiveFromStatus?: DisplayName;
+};
 
 // Country parameter tables can contain nested schedules and points tables.
 export type PolicyParameterValue =
@@ -24,6 +27,8 @@ export type PolicyParameterValue =
 export interface CountryPolicy {
   ruleSets: PolicyRuleSet[];
   displayedRuleSets: PolicyRuleSet[];
+  /** Result layouts and badges follow the rulesets assessed for the selected routes. */
+  useResultRuleSets?: true;
   parameters: Record<
     string,
     {
@@ -82,6 +87,14 @@ export function displayedColumns(
       (set) => set.id === column.id,
     ),
   }));
+}
+
+export function resultRuleSets(policy: CountryPolicy, result?: CountryResult) {
+  if (!result || !policy.useResultRuleSets) return policy.displayedRuleSets;
+  if (!result.columns.length) return policy.displayedRuleSets.slice(0, 1);
+  return policy.displayedRuleSets.filter((set) =>
+    result.columns.some((column) => column.id === set.id),
+  );
 }
 
 // Existing UK questionnaire, about and game consumers.

@@ -29,7 +29,7 @@ import type {
 } from './japan-full-shared';
 import { hspAssessment, jSkipAssessment } from './japan-full-talent';
 import type { JpHspSnapshot, JpJSkipSnapshot } from './japan-full-talent';
-import type { JpPrRequest } from './japan';
+import { japanTripInProgress, type JpPrRequest } from './japan';
 import { afterYears } from './pilot';
 import type { IsoDate } from './types';
 
@@ -127,14 +127,21 @@ export interface JpPrCommonEvidence {
   contributionEvidence?: boolean;
   statusActivitiesCompliant?: boolean;
   residenceCardDutiesCompliant?: boolean;
+  /** A review of the duties covered by item 8 during permanent residence. */
+  revocationDuties?:
+    'no-applicable-breach' | 'ended-before-reform' | 'confirmed-from-reform';
   affiliationNotices?: JpPrNotice[];
   tax?: JpPayment;
   pension?: JpPayment;
   publicHealthInsurance?: JpPayment;
-  /** Why a tax or contribution was paid late or not at all (Article 22-4(1)(viii)). */
+  /** Other public-charge issues, including required filings and managed companies. */
+  otherPublicChargeIssues?: 'none' | 'reported';
+  /** Why the most adverse reported late or unpaid amount arose (item 8). */
   unpaidReason?:
+    | 'resolved-before-permanent'
     | 'unavoidable'
     | 'instalments-kept'
+    | 'livelihood-protection-equivalent'
     | 'employer-withheld'
     | 'no-intent-to-pay';
   addressNotices?: JpPrNotice[];
@@ -513,9 +520,10 @@ export function assessJapanPr(
   req: JpFullContext,
   route: JpFullPrRoute,
   e: JpPrCommonEvidence,
-): JpFullPathway {
+) {
   const { date, L } = filingContext(req);
   const evidenceOn = req.residenceEvidenceOn ?? date;
+  let filingDate = date;
   const assess = (applicationDate: IsoDate) =>
     assessJapanPrOnDate(
       { ...req, applicationDate },
@@ -550,10 +558,11 @@ export function assessJapanPr(
       : result.status === 'UNKNOWN' && result.timeStatus === 'MET'
         ? result.timeEarliestDate
         : result.earliestDate;
-  return scheduleFiling(
+  const pathway = scheduleFiling(
     result,
     L,
     (applicationDate) => {
+      filingDate = applicationDate;
       const filing = assess(applicationDate);
       if (
         result.timeStatus === 'MET' &&
@@ -587,6 +596,12 @@ export function assessJapanPr(
     },
     candidateDate,
   );
+  return {
+    pathway,
+    filingDate,
+    timingDate:
+      japanTripInProgress(req.trips, filingDate)?.returned ?? filingDate,
+  };
 }
 
 function assessJapanPrOnDate(
@@ -773,8 +788,8 @@ function assessJapanPrOnDate(
   if (!birth) {
     // The pilot shows the absence checks before the optional check for a day spent abroad.
     const isNewTime =
-      (req.trips.find((t) => t.departed < date && date < t.returned)
-        ?.returned ?? date) >= old.newGuidelineFrom.value;
+      (japanTripInProgress(req.trips, date)?.returned ?? date) >=
+      old.newGuidelineFrom.value;
     if (isNewTime && timeProxy.route === 'general')
       timeChecks[1].sources.push(guideline('第2の4(2) 注2 (p5)'));
     const ids = isNewTime

@@ -2,6 +2,8 @@
 
 实现者：Claude Opus 5.5（子 agent）。分支 `fable/152-jp-reform-column`。原文于 2026-11-29 从官方渠道取得，快照在私有快照库（`policy-sources/`），不进公开仓库。
 
+下方第 1–4 节记录初版交付，当前规则和验证见文末「审核修正（review152-1）」。
+
 ## 1. 做了什么（按 commit）
 
 | PROGRESS | commit | 内容 |
@@ -122,4 +124,42 @@
 - 共用徽章英文 `policy.IN_FORCE_FUTURE_VERSION.effectiveFrom` 为 "Laid, in force from {date}"，"Laid" 是英国议会的说法。日本这部法律已公布（promulgated），用 "Enacted, in force from {date}" 更准确；英国的 `rule-set-columns.test.tsx` 断言了现有文案，属共用改动，未改。中文"已立法"准确。
 - 现行一栏标题"日本现行及已公布规则"在有了第二栏后容易混淆，可考虑改为"日本现行规则"。这会改动现行一栏的显示，本任务没有改。
 - 第22条の4第1項第7号（配偶者活动 6 个月未行）、第10–12号（住居地申报）的现行取消事由，日本问卷没有作为取消风险评估。
-- SRC-631 Q14 提到，持「永住者の配偶者等」的家人在永住者被变更后须改为「定住者」等；家族路径没有建模这一连带影响。
+- SRC-631 Q14 提到，若永住被取消或变更，以配偶身份持「永住者の配偶者等」的配偶须改为「定住者」等。持该资格的子女不受影响。家族路径没有建模配偶的资格变更。
+
+## 审核修正（review152-1）
+
+### 1. 做了什么
+
+建议的 commit **`Fix: 修正日本永住改革评估、问卷与展示（review152-1）`**（PROGRESS 2046）。
+
+1. 欠缴原因不足以确认故意时输出 `UNKNOWN`。个人三项按期缴费仍须核对持永住期间的其他公租公課，包括未申报和实际掌管的法人。补上「准生活保护措施」选项。依据 SRC-630 第2の2（p5–p7）、SRC-631 Q9–Q10，见 PD-504。
+2. 第8号义务检查使用持永住期间的适用义务、正当理由和时间。旧在留卡答案单独为 `UNKNOWN`。说明第23条在留卡可替代护照、未满法定年龄免于携带，以及提示义务另行核对。施行前已结束的义务违反，以及申请阶段无法确定的获批后事实均为 `UNKNOWN`。依据 SRC-441 第22条の4第1項第8号、第23条第1–3項、第5項，SRC-630 第2の1、第2の2 注2，见 PD-502、PD-503、PD-505。
+3. 第22条の6 区分没有事由或明确除外、事由待确认和法务大臣的处分待确认。说明法务大臣拟按第8或第9号取消时原则上依职权变更，以及附則第25条对第8号两种事由的考量。按 SRC-631 Q14 将家属说明收窄为以配偶身份持「永住者の配偶者等」者。依据 SRC-441 第22条の6、附則第25条，SRC-630 第4（p9–p11），SRC-631 Q12–Q14、Q17，见 PD-501。第9号证据缺失另见 PD-506。
+4. 改革栏使用实际递交评估日期。仍在旅途中时分别说明拟递交日与用于在留时间检查的返日。持永住者的维持栏按所选评估日跨施行日重算。许可说明补 SRC-114 第6节（p13）对施行前部分在审案件的收入和公共负担保留条款。取消事由适用于获批后持永住期间的事实。
+5. 难民认定、补完的保护认定和特別永住者共用引擎的除外判断。问卷隐藏改革专用题，分享原始载荷过滤这些答案。依据 SRC-441 第22条の4第1項本文和 SRC-631 Q1。
+6. 日本归化单路径结果和对比页恢复现行徽章和全宽单栏，改革提示只随实际改革栏出现。游戏评估使用现行核对日，结局内恢复全宽单栏。日本英文徽章为 “Enacted, in force from {date}”。SRC-631 备案锚点改为 `#q01`–`#q17`。
+
+**提交文件**
+
+- 引擎及规则测试 `packages/engine/src/{index,japan,japan-full,japan-full-pr,japan-full-revocation}.ts`、`packages/engine/test/japan-revocation.test.ts`。
+- 参数与游戏 `packages/policy-data/src/parameters/japan-revocation-2027-04.ts`、`packages/game/src/packs/jp/rules.ts`。
+- 网页 `apps/web/app/japan/whatif/controls.tsx`、`apps/web/components/{policy-status,result-view,whatif-lab}.tsx`、`apps/web/i18n/countries/{japan-form,japan-module}.ts`、`apps/web/lib/{country-module,japan-fields,japan-module,japan-policy-rules,japan-policy,policy}.ts`。
+- 页面测试 `apps/web/test/{japan-game,japan-reform-column}.test.tsx`、`apps/e2e/tests/japan.spec.ts`。
+- 项目记录 `PROGRESS.md`、`docs/SOURCES.md`、`docs/pending-details.md`、`docs/tasks/reports/152-jp-reform-column.md`。
+
+### 2. 怎么验证的
+
+- `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 通过。共 9,992 项通过，1 项按测试配置跳过。
+- `pnpm build` 通过，静态导出 84 页。
+- `pnpm --filter @uk-immigration/engine exec vitest run test/japan-revocation.test.ts` 通过 40 项。`pnpm --filter web exec vitest run test/japan-reform-column.test.tsx test/japan-game.test.tsx test/rule-set-columns.test.tsx` 通过 35 项。
+- 将 `git show origin/main:<文件>` 取得的实现用于临时 Vitest 对照，6 项通过。中英文的代表性日本现行栏完整输出、归化单路径结果和对比页的静态 HTML、两名游戏角色的完整结果及结局栏静态 HTML 均相同。英国结果和对比页的双语静态 HTML 也相同。
+- `node scripts/check-sensitive.mjs --all` 与 `git diff --check` 通过。已从官方快照核对 SRC-631 的 `#q01`–`#q17`。
+
+### 3. 没做或没验证的
+
+- 多笔欠缴和多笔判刑仍各用一个答案。中英文题面提示多笔时按最不利的一笔作答。
+- 浏览器 E2E 和截图验收由统筹执行。Git 提交由统筹代办。
+
+### 4. 发现与建议
+
+- 本轮沿用已登记的官方快照。配偶的资格变更作为说明展示，家族路径仍需单独核对。

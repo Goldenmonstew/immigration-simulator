@@ -1,4 +1,7 @@
-import { japanDepartureByRoute } from '@uk-immigration/engine';
+import {
+  japanDepartureByRoute,
+  japanRevocationExclusion,
+} from '@uk-immigration/engine';
 import {
   japanFull2026_11,
   japanRevocation2027_04,
@@ -7,6 +10,7 @@ import type {
   JpFullNaturalisationRoute,
   JpFullPrRoute,
   JpFullReentryRequest,
+  JpPrCommonEvidence,
 } from '@uk-immigration/engine';
 import type { jpFormZh } from '../i18n/countries/japan-form';
 
@@ -507,16 +511,30 @@ export const prStatusSections = {
       'statusActivitiesCompliant',
       'residenceCardDutiesCompliant',
     ),
+    {
+      ...choice('revocationDuties', [
+        'no-applicable-breach',
+        'ended-before-reform',
+        'confirmed-from-reform',
+      ]),
+      hint: 'revocationDutiesHint',
+    } satisfies JapanField,
     list('affiliationNotices', notice),
     ...payments,
     {
       ...choice('unpaidReason', [
+        'resolved-before-permanent',
         'unavoidable',
         'instalments-kept',
+        'livelihood-protection-equivalent',
         'employer-withheld',
         'no-intent-to-pay',
       ]),
       hint: 'unpaidReasonHint',
+    } satisfies JapanField,
+    {
+      ...choice('otherPublicChargeIssues', ['none', 'reported']),
+      hint: 'otherPublicChargeIssuesHint',
     } satisfies JapanField,
     list('addressNotices', notice),
     ...flags(
@@ -679,15 +697,32 @@ export const japanOptionLabel = (text: string) =>
     .replaceAll(
       '{revocationFrom}',
       japanRevocation2027_04.values.effectiveFrom.value,
+    )
+    .replaceAll(
+      '{residenceCardCarryAge}',
+      String(japanRevocation2027_04.values.residenceCardCarryAge.value),
     );
 
 const arrears = (value: unknown) => value === 'unpaid' || value === 'late-paid';
 
 /** Questions asked only where the reform column uses them. */
 export function hiddenJapanPrAnswer(name: string, evidence: object) {
-  const e = evidence as Record<string, unknown>;
-  if (name === 'listedOffenceSentence') return e.criminalHistory !== 'custody';
-  if (name === 'unpaidReason')
-    return ![e.tax, e.pension, e.publicHealthInsurance].some(arrears);
-  return false;
+  switch (name) {
+    case 'listedOffenceSentence':
+    case 'unpaidReason':
+    case 'otherPublicChargeIssues':
+    case 'revocationDuties': {
+      const e: JpPrCommonEvidence = evidence;
+      if (japanRevocationExclusion(e)) return true;
+      if (name === 'listedOffenceSentence')
+        return e.criminalHistory !== 'custody';
+      return (
+        e.status?.kind !== 'permanent' ||
+        (name === 'unpaidReason' &&
+          ![e.tax, e.pension, e.publicHealthInsurance].some(arrears))
+      );
+    }
+    default:
+      return false;
+  }
 }

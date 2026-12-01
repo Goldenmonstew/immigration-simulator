@@ -19,6 +19,12 @@ import { decodeDraft, encodeDraft } from '../lib/share';
 
 const reformId = japanRevocation2027_04.ruleSetId;
 const from = japanRevocation2027_04.values.effectiveFrom.value;
+const holder = {
+  ...prEvidence,
+  status: { kind: 'permanent' },
+  revocationDuties: 'no-applicable-breach',
+  otherPublicChargeIssues: 'none',
+} satisfies JapanDraft['permanentResidence']['evidence'];
 
 function draft(evidence: JapanDraft['permanentResidence']['evidence']) {
   return {
@@ -47,6 +53,16 @@ const withLocale = (locale: 'zh-CN' | 'en', node: React.ReactNode) =>
     </LocaleContext>,
   );
 
+const questionnaire = (d: JapanDraft) =>
+  withLocale(
+    'en',
+    JapanSimulatePage().props.children({
+      draft: { ...d, step: 3 },
+      errors: {},
+      update: () => {},
+    }),
+  );
+
 const reformCheck = (d: JapanDraft, id: string) =>
   jp
     .run(d, 'en')
@@ -69,58 +85,77 @@ test.each(['zh-CN', 'en'] as const)(
     expect(html).toContain(`id="${reformId}-heading"`);
     expect(html).toContain(result.columns[1].title);
     expect(html).toContain(
-      t('policy.IN_FORCE_FUTURE_VERSION.effectiveFrom', locale).replace(
-        '{date}',
-        from,
-      ),
+      t('jp.policy.enactedFrom', locale).replace('{date}', from),
     );
     expect(html).toContain(t('jp.result.reformNotice', locale));
     expect(html).toContain(t('country.check.afterApproval', locale));
   },
 );
 
-test('naturalisation alone shows only the current-law column and no reform notice', () => {
-  const d: JapanDraft = {
-    ...jp.createDraft(),
-    simulationDate: '2027-04-01',
-    completed: true,
-    stayStart: '2012-04-01',
-    dateOfBirth: '1990-05-01',
-    naturalisation: {
-      routes: [{ route: 'general', homeMajorityAge: 18 }],
-      evidence: {},
-    },
-  };
-  expect(jp.run(d, 'en').columns.map((c) => c.id)).toEqual([
-    japanFull2026_11.ruleSetId,
-  ]);
-  expect(jp.resultNotes!(d).notices).toEqual([]);
-});
+test.each(['zh-CN', 'en'] as const)(
+  'naturalisation alone has only the full-width current-law column, badges and date in %s',
+  (locale) => {
+    const d: JapanDraft = {
+      ...jp.createDraft(),
+      simulationDate: '2027-04-01',
+      completed: true,
+      stayStart: '2012-04-01',
+      dateOfBirth: '1990-05-01',
+      naturalisation: {
+        routes: [{ route: 'general', homeMajorityAge: 18 }],
+        evidence: {},
+      },
+    };
+    const result = jp.run(d, locale);
+    expect(result.columns.map((c) => c.id)).toEqual([
+      japanFull2026_11.ruleSetId,
+    ]);
+    for (const html of [
+      withLocale(locale, <ResultView country={jp} result={result} draft={d} />),
+      withLocale(locale, <WhatIfView country={jp} draft={d} />),
+    ]) {
+      expect(html).toContain(`id="${japanFull2026_11.ruleSetId}-heading"`);
+      expect(html).toContain('style="grid-template-columns:minmax(0, 1fr)"');
+      expect(html).toContain(`dateTime="${japanFull2026_11.asOf}"`);
+      expect(html).not.toContain(t('jp.result.reformNotice', locale));
+      expect(html).not.toContain(
+        t('jp.policy.enactedFrom', locale).replace('{date}', from),
+      );
+      expect(html).not.toContain(`id="${reformId}-heading"`);
+    }
+  },
+);
 
 test('the reform questions appear only on the paths that use them, and hidden answers stay out of shares and assessment', () => {
-  const page = (d: JapanDraft) =>
-    withLocale(
-      'en',
-      JapanSimulatePage().props.children({
-        draft: { ...d, step: 3 },
-        errors: {},
-        update: () => {},
-      }),
-    );
-  const plain = draft(prEvidence);
-  expect(page(plain)).not.toContain(t('jp.field.listedOffenceSentence', 'en'));
-  expect(page(plain)).not.toContain(t('jp.field.unpaidReason', 'en'));
+  const plain = draft({ ...prEvidence, tax: 'unpaid' });
+  expect(questionnaire(plain)).not.toContain(
+    t('jp.field.listedOffenceSentence', 'en'),
+  );
+  expect(questionnaire(plain)).not.toContain(t('jp.field.unpaidReason', 'en'));
+  expect(questionnaire(plain)).not.toContain(
+    t('jp.field.otherPublicChargeIssues', 'en'),
+  );
+  expect(questionnaire(plain)).not.toContain(
+    t('jp.field.revocationDuties', 'en'),
+  );
 
   const answered = draft({
-    ...prEvidence,
+    ...holder,
     criminalHistory: 'custody',
     tax: 'unpaid',
     listedOffenceSentence: 'while-permanent-before-reform',
-    unpaidReason: 'unavoidable',
+    unpaidReason: 'livelihood-protection-equivalent',
   });
-  const html = page(answered);
+  const html = questionnaire(answered);
   expect(html).toContain(t('jp.field.listedOffenceSentence', 'en'));
   expect(html).toContain(t('jp.field.unpaidReason', 'en'));
+  expect(html).toContain(t('jp.field.otherPublicChargeIssues', 'en'));
+  expect(html).toContain(t('jp.field.revocationDuties', 'en'));
+  for (const hint of [
+    'jp.form.unpaidReasonHint',
+    'jp.form.listedOffenceHint',
+  ] as const)
+    expect(html).toContain(japanOptionLabel(t(hint, 'en')));
   expect(html).toContain(
     `>${japanOptionLabel(t('jp.option.while-permanent-before-reform', 'en'))}</option>`,
   );
@@ -128,7 +163,9 @@ test('the reform questions appear only on the paths that use them, and hidden an
   const shared = decodeDraft(jp, encodeDraft(jp, answered))!;
   expect(shared.permanentResidence.evidence).toMatchObject({
     listedOffenceSentence: 'while-permanent-before-reform',
-    unpaidReason: 'unavoidable',
+    unpaidReason: 'livelihood-protection-equivalent',
+    revocationDuties: holder.revocationDuties,
+    otherPublicChargeIssues: holder.otherPublicChargeIssues,
   });
   expect(reformCheck(shared, 'jp.pr.revocation-conviction')?.status).toBe(
     'UNKNOWN',
@@ -145,7 +182,9 @@ test('the reform questions appear only on the paths that use them, and hidden an
     unpaidReason: 'no-intent-to-pay',
     listedOffenceSentence: 'while-permanent-from-reform',
   });
-  expect(page(changed)).not.toContain(t('jp.field.unpaidReason', 'en'));
+  expect(questionnaire(changed)).not.toContain(
+    t('jp.field.unpaidReason', 'en'),
+  );
   const sharedChanged = decodeDraft(jp, encodeDraft(jp, changed))!;
   expect(sharedChanged.permanentResidence.evidence).not.toHaveProperty(
     'unpaidReason',
@@ -161,9 +200,54 @@ test('the reform questions appear only on the paths that use them, and hidden an
   );
 });
 
+test.each([
+  { protectionRecognition: 'refugee' },
+  { protectionRecognition: 'complementary-protection' },
+  { status: { kind: 'special-permanent' } },
+] satisfies JapanDraft['permanentResidence']['evidence'][])(
+  'excluded respondents %o are neither asked for reform answers nor included in the shared payload',
+  (excluded) => {
+    const answers = draft({
+      ...holder,
+      criminalHistory: 'custody',
+      tax: 'unpaid',
+      listedOffenceSentence: 'while-permanent-from-reform',
+      unpaidReason: 'no-intent-to-pay',
+      ...excluded,
+    });
+    const html = questionnaire(answers);
+    const encoded = encodeDraft(jp, answers);
+    const envelope = JSON.parse(
+      atob(encoded.replaceAll('-', '+').replaceAll('_', '/')),
+    );
+    const shared = decodeDraft(jp, encoded);
+    expect(shared).toBeDefined();
+    for (const key of [
+      'listedOffenceSentence',
+      'unpaidReason',
+      'revocationDuties',
+      'otherPublicChargeIssues',
+    ] as const) {
+      expect(html).not.toContain(t(`jp.field.${key}`, 'en'));
+      expect(envelope.draft.permanentResidence.evidence).not.toHaveProperty(
+        key,
+      );
+      expect(shared!.permanentResidence.evidence).not.toHaveProperty(key);
+      expect(answers.permanentResidence.evidence[key]).toBeDefined();
+    }
+    expect(shared!.permanentResidence.evidence).toMatchObject({
+      criminalHistory: 'custody',
+      tax: 'unpaid',
+    });
+    expect(reformCheck(answers, 'jp.pr.revocation-outcome')?.applicable).toBe(
+      false,
+    );
+  },
+);
+
 test('an old share without the reform answers keeps its current-law result and leaves the new conditions undetermined', () => {
   const old = draft({
-    ...prEvidence,
+    ...holder,
     criminalHistory: 'custody',
     tax: 'unpaid',
   });
@@ -178,6 +262,7 @@ test('an old share without the reform answers keeps its current-law result and l
   for (const id of [
     'jp.pr.revocation-public-charges',
     'jp.pr.revocation-conviction',
+    'jp.pr.revocation-outcome',
   ])
     expect(reform.find((c) => c.id === id)?.status).toBe('UNKNOWN');
 });
@@ -185,11 +270,13 @@ test('an old share without the reform answers keeps its current-law result and l
 test.each([
   ['not-a-choice', 'listedOffenceSentence'],
   ['later', 'unpaidReason'],
+  ['later', 'revocationDuties'],
+  ['later', 'otherPublicChargeIssues'],
 ] as const)(
   'an invalid value %s for %s is rejected on readback',
   (value, name) => {
     const bad = draft({
-      ...prEvidence,
+      ...holder,
       criminalHistory: 'custody',
       tax: 'unpaid',
       [name]: value,
@@ -211,6 +298,26 @@ test('a permanent resident sees a retention pathway with no filing date', () => 
     <ResultView country={jp} result={result} draft={d} />,
   );
   expect(html).toContain(t('jp.pr.retention', 'en'));
+});
+
+test('the retention comparison actually changes the date used for the new grounds', () => {
+  const d = {
+    ...draft({ ...holder, revocationDuties: 'confirmed-from-reform' }),
+    simulationDate: '2027-03-31',
+  };
+  const knobs = jp.whatif.initial(d);
+  const after = jp.whatif.apply(d, { ...knobs, applicationDate: '2027-04-02' });
+  expect(jp.run(d, 'en').columns[1].pathways[0]).toMatchObject({
+    id: 'jp.pr.retention',
+    status: 'NOT_APPLICABLE',
+    summary: expect.stringContaining('retention assessment is for 2027-03-31'),
+  });
+  expect(jp.run(after, 'en').columns[1].pathways[0]).toMatchObject({
+    status: 'NOT_MET',
+    summary: expect.stringContaining('retention assessment is for 2027-04-02'),
+  });
+  const html = withLocale('en', <WhatIfView country={jp} draft={d} />);
+  expect(html).toContain(t('jp.whatif.retentionDate', 'en'));
 });
 
 test('the comparison page recalculates both columns', () => {

@@ -113,6 +113,7 @@ function tripConflicts(trip: JpTrip, routes: JpFullReentryRequest[]) {
 export function evaluateJapanFull(
   req: JpFullRequest,
   itineraries = japanTripOccurrences(req),
+  { currentLawOnly = false }: { currentLawOnly?: boolean } = {},
 ): JpFullResult {
   const { L } = filingContext(req);
   const travel = new Map<
@@ -190,11 +191,13 @@ export function evaluateJapanFull(
   });
   const history = { ...req, trips: req.tripsForReentryOnly ? [] : trips };
   const prEvidence = req.permanentResidence?.evidence ?? {};
-  const prPathways =
+  const prAssessments =
     req.permanentResidence?.routes.map((route) =>
       assessJapanPr(history, route, prEvidence),
     ) ?? [];
-  const reform = japanRevocationColumns(history, prPathways, prEvidence);
+  const reform = currentLawOnly
+    ? []
+    : japanRevocationColumns(history, prAssessments, prEvidence);
   return {
     // The later of the displayed columns' check dates (docs/versioning.md §5).
     policyAsOf: reform.length
@@ -205,7 +208,7 @@ export function evaluateJapanFull(
         id: japanFull2026_11.ruleSetId,
         title: L('日本现行及已公布规则', 'Japan’s current and published rules'),
         pathways: [
-          ...prPathways,
+          ...prAssessments.map(({ pathway }) => pathway),
           ...(req.naturalisation?.routes.map((route) => {
             const assessment = assessJapanNaturalisation(
               history,

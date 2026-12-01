@@ -193,6 +193,7 @@ export type {
   JpTrip,
 } from './japan';
 export { evaluateJapanFull } from './japan-full';
+export { japanRevocationExclusion } from './japan-full-revocation';
 export {
   editJapanTripAnswer,
   isJapanReturnComparison,

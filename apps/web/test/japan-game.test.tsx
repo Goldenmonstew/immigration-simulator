@@ -98,9 +98,20 @@ test.each(['engineer', 'spouse'])(
       expect(page.draft!.simulationDate).toBe(state.date);
       expect(view(page.result!)).toEqual(view(state.result));
       // The game itself stays on current law; the result page adds the
-      // reform column. Game drafts report no record and on-time payments,
-      // so the reform-only questions are not needed and nothing is missing.
+      // reform column. Its answers describe life before the grant.
       expect(state.result.columns).toHaveLength(1);
+      expect(state.result.policyAsOf).toBe(japanFull2026_11.asOf);
+      const ending = render(
+        <CountryAssessmentColumns
+          country={japanModule}
+          result={state.result}
+        />,
+      );
+      expect(ending).toContain('style="grid-template-columns:minmax(0, 1fr)"');
+      expect(ending).toContain(`${japanFull2026_11.ruleSetId}-heading`);
+      expect(ending).not.toContain(
+        `${japanRevocation2027_04.ruleSetId}-heading`,
+      );
       expect(page.result!.columns.map((column) => column.id)).toEqual([
         japanFull2026_11.ruleSetId,
         japanRevocation2027_04.ruleSetId,
@@ -109,9 +120,9 @@ test.each(['engineer', 'spouse'])(
       for (const id of [
         'jp.pr.revocation-duties',
         'jp.pr.revocation-public-charges',
-        'jp.pr.revocation-conviction',
+        'jp.pr.revocation-outcome',
       ])
-        expect(reform.find((check) => check.id === id)?.status).toBe('MET');
+        expect(reform.find((check) => check.id === id)?.status).toBe('UNKNOWN');
     }
     expect(gameDraft(opening).step).toBe(5);
   },

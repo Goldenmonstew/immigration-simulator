@@ -911,7 +911,8 @@ test('the reform column appears beside current law from the questionnaire, and b
   await expect(page.locator('#jp-pr-unpaidReason')).toHaveCount(0);
   await page.locator('#jp-pr-criminalHistory').selectOption('none');
   await page.locator('#jp-pr-tax').selectOption('unpaid');
-  await expect(page.locator('#jp-pr-unpaidReason')).toBeVisible();
+  // Filing evidence predates the grant and is not asked again for revocation.
+  await expect(page.locator('#jp-pr-unpaidReason')).toHaveCount(0);
   await next.click();
   await questionnaire(page)
     .getByRole('button', { name: zhCN['form.results'], exact: true })

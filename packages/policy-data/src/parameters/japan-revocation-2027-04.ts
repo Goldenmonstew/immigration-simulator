@@ -31,12 +31,21 @@ export const japanRevocation2027_04 = {
       value: ['special-permanent'],
       sources: [{ srcId: 'SRC-631', locator: 'Q1' }],
     },
+    residenceCardCarryAge: {
+      value: 16,
+      sources: [law('第23条第5項')],
+    },
     // Reasons for non-payment the guideline does not expect to count as
     // intentional: unavoidable hardship, an instalment or deferral plan
-    // being kept, and deductions withheld but not paid over by an employer.
+    // being kept, equivalent livelihood protection, and employer withholding.
     notIntentionalReasons: {
-      value: ['unavoidable', 'instalments-kept', 'employer-withheld'],
-      sources: [revocationGuideline('第2の2(2)、(3)② ア・イ・エ (p5–p7)')],
+      value: [
+        'unavoidable',
+        'instalments-kept',
+        'livelihood-protection-equivalent',
+        'employer-withheld',
+      ],
+      sources: [revocationGuideline('第2の2(2)、(3)② ア–エ (p5–p7)')],
     },
     listedOffences: {
       value: [
@@ -65,5 +74,5 @@ export const japanRevocation2027_04 = {
   asOf: string;
   ruleSetId: string;
   basedOn: string;
-  values: Record<string, Parameter<string | readonly string[]>>;
+  values: Record<string, Parameter<number | string | readonly string[]>>;
 };
