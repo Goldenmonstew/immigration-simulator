@@ -1629,6 +1629,7 @@
 | 2012 | 任务 151 审核修正（review151-2 问题 2、3）：附表 1 双语问卷和草案结果提示认定标准待确认；按 Head 9 原文修正复核结果并补事后发现无权行使权利的期间；补双语回归与来源定位 | `apps/web/i18n/countries/ireland-form.ts`、`apps/web/test/ireland.test.tsx`、`packages/engine/src/ireland-full/{index,naturalisation}.ts`、`packages/engine/test/ireland-draft-bill.test.ts`、`docs/{SOURCES,pending-details}.md` |
 | 2013 | 任务 151 审核修正（review151-2 风险）：草案配偶入籍结果与对比页的时间预测提示已获豁免的适用假设，登记 PD-498 并补双语回归 | `packages/engine/src/ireland-full/naturalisation.ts`、`apps/web/test/ireland.test.tsx`、`docs/pending-details.md` |
 | 2014 | 任务 151 报告追加「审核修正（review151-2）」 | `docs/tasks/reports/151-ie-reform-column.md` |
+| 2015 | 任务 151 审核修正（review151-3）：问卷、对比页与草稿及分享回读共用递交日校验；福利与欠款仅沿用对应原递交日的答案，附表 1 罪行答项保留；补改期、重新作答及旧数据回读回归，核对现行法律整栏 | `apps/web/app/ireland/simulate/page.tsx`、`apps/web/lib/{ireland-draft,ireland-whatif}.ts`、`apps/web/test/ireland.test.tsx`、`docs/tasks/reports/151-ie-reform-column.md` |
 | 1801 | 任务 148 审核修正（review148-5）：CA-R74 过渡说明以"2019-05-31 之前是否已作出最终决定"为界，删去原文不支持的"之后再发回重审不影响"；中英文结果说明与 SRC-570 登记备注统一为同一段写法（2019-05-31 前收件且该日前尚无最终决定的、2019-05-31 至 2026-09-10 收件的含之后发回重审的、该期间待重新考虑或经上诉、司法复核发回的，符合时间条件）；断言锁定新边界；判定不变 | `packages/engine/src/canada-full/family.ts`、`packages/engine/test/canada-family-full.test.ts`、`docs/SOURCES.md` |
 | 1802 | 任务 148 报告补审核修正一节（review148-5）；对照表过渡两行按 SRC-570 原句重写 | `docs/tasks/reports/148-ca-source-changes.md` |
 | 1803 | 任务 148 报告收尾（review148-6 通过）：事项 5 摘要的过渡条件改为引用 review148-5 修正后的对照表，标明该段为 review148-3 时的摘要；文末记第六轮通过 | `docs/tasks/reports/148-ca-source-changes.md` |

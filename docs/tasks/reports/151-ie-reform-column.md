@@ -172,3 +172,26 @@
 ### 4. 发现与建议
 
 - PD-495 的认定标准、PD-498 的既有豁免适用范围，可在最终法案、过渡条款或 ISD 指南明确后复核。
+
+## 审核修正（review151-3）
+
+### 1. 做了什么
+
+- 建议提交 `Fix: 统一爱尔兰草案答项的递交日校验（review151-3）`。文件为 `apps/web/app/ireland/simulate/page.tsx`、`apps/web/lib/ireland-draft.ts`、`apps/web/lib/ireland-whatif.ts`、`apps/web/test/ireland.test.tsx`、本报告及 `PROGRESS.md` 第 2015 条。
+- 问卷首步改期、对比页改期、草稿与分享回读共用递交日校验。福利、欠款只沿用对应递交日的答案。改期后两项回到 `UNKNOWN`，可按新日期重新作答。旧草稿和分享若缺少作答时对应的递交日，两项也回到 `UNKNOWN`。依据为 SRC-098 Head 5 subhead 3（p8），拟议 s15(3)(b)–(c)。
+- 逐项核对草案栏。附表 1 题覆盖递交前后任何时点，改期时保留既有回答（SRC-098 Head 5 subhead 1(c)，p7，及 Head 6 subhead 5，p11）。最低收入、语言、公民知识和生效安排没有专用输入。婚姻、居住、缺席及许可按记录重算。
+
+### 2. 怎么验证的
+
+- 新增回归在修正前复现问卷改期、回读日期不符和旧数据无日期记录时沿用福利答案。修正后，`VITEST_MAX_WORKERS=4 pnpm --filter web test test/ireland.test.tsx -t 'review151-[23]|draft bill questions'` 通过 10 项。用例通过实际问卷字段回调改期及重新作答，对照本机草稿与分享结果，并逐项比较现行法律整栏。原对比页用例继续验证只改出境和切回原日期时沿用答案。
+- `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 退出 0。error-report 3 项、policy-data 67 项、引擎 6,559 项通过且 1 项跳过、游戏 1,632 项、网页 1,679 项、仓库脚本 28 项通过。
+- `pnpm --filter web build` 退出 0，静态产物包含爱尔兰问卷、结果和对比页。`git diff --check` 与 `node scripts/check-sensitive.mjs --all` 通过。
+- 已核对 SRC-098 本地 PDF 的相关条款，SHA-256 与 `docs/SOURCES.md` 登记一致。
+
+### 3. 没做或没验证的
+
+- 浏览器画面与 e2e 由统筹验收。暂存和提交由统筹执行。
+
+### 4. 发现与建议
+
+- 配偶入籍豁免的适用疑问已记录在 PD-498。本轮未发现其他需要登记的政策细节。

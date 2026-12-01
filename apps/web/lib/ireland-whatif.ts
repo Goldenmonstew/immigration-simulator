@@ -4,6 +4,7 @@ import {
   activeIrelandAnswers,
   irelandSteps,
   validateIrelandStep,
+  withIrelandFilingDate,
   type IrelandDraft,
 } from './ireland-draft';
 import { validDate } from './questionnaire';
@@ -69,8 +70,7 @@ export const irelandWhatIf: CountryWhatIf<IrelandDraft, IrelandWhatIf> = {
   apply(stored, knobs) {
     const draft = activeIrelandAnswers(stored);
     const next: IrelandDraft = {
-      ...draft,
-      simulationDate: knobs.simulationDate,
+      ...withIrelandFilingDate(draft, knobs.simulationDate),
       trips: knobs.noTrips && draft.trips ? [] : draft.trips,
       registration: withAnswer(
         draft.registration,
@@ -78,12 +78,6 @@ export const irelandWhatIf: CountryWhatIf<IrelandDraft, IrelandWhatIf> = {
         knobs.irpExpiresOn || undefined,
       ),
     };
-    // SRC-098 Head 5(3), p8 ties these self-sufficiency answers to filing.
-    if (knobs.simulationDate !== draft.simulationDate && draft.citizenship) {
-      next.citizenship = { ...draft.citizenship };
-      delete next.citizenship.draftWelfare;
-      delete next.citizenship.draftStateDebt;
-    }
     if (draft.employmentStart !== knobs.employmentStart)
       next.employmentStart = knobs.employmentStart || undefined;
     const application = draft.family?.application;

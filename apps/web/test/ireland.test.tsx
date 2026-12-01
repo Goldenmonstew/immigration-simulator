@@ -1,3 +1,4 @@
+import { Children, isValidElement, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test, vi } from 'vitest';
 import { storedReadbackCases } from './readback-cases';
@@ -2534,6 +2535,7 @@ test('task 151: the draft bill questions are asked only on the pathways that rea
   } as const;
   const draft: IrelandDraft = {
     ...naturalisationDraft,
+    draftSelfSufficiencyDate: day,
     citizenship: { ...naturalisationDraft.citizenship, ...answers },
   };
   // Shared only while they are assessed.
@@ -2542,6 +2544,7 @@ test('task 151: the draft bill questions are asked only on the pathways that rea
   expect(spouseOnly.citizenship?.draftScheduleOffence).toBe(false);
   expect(spouseOnly.citizenship?.draftWelfare).toBeUndefined();
   expect(spouseOnly.citizenship?.draftStateDebt).toBeUndefined();
+  expect(spouseOnly.draftSelfSufficiencyDate).toBeUndefined();
   const other = activeIrelandAnswers({ ...draft, pathways: ['IE-STAMP5'] });
   expect(other.citizenship).toBeUndefined();
   // They reach the draft column only.
@@ -2654,9 +2657,140 @@ test('task 151: the comparison updates both columns', () => {
   expect(after.columns[1].pathways[0].timeStatus).toBe('MET');
 });
 
+function changeIrelandQuestion(draft: IrelandDraft, id: string, value: string) {
+  type Props = {
+    id?: string;
+    children?: ReactNode;
+    onChange?: (event: { target: { value: string } }) => void;
+  };
+  let onChange: Props['onChange'];
+  let next = draft;
+  function find(node: ReactNode) {
+    Children.forEach(node, (child) => {
+      if (onChange || !isValidElement<Props>(child)) return;
+      const { type, props } = child;
+      if (props.id === id && props.onChange) onChange = props.onChange;
+      else if (typeof type === 'function')
+        find((type as (props: Props) => ReactNode)(props));
+      else find(props.children);
+    });
+  }
+  function Probe() {
+    find(
+      IrelandSimulatePage().props.children({
+        draft,
+        errors: {},
+        update: (patch: Partial<IrelandDraft>) => {
+          next = { ...draft, ...patch, completed: false };
+        },
+      }),
+    );
+    return null;
+  }
+  render(<Probe />);
+  expect(onChange, id).toBeDefined();
+  onChange!({ target: { value } });
+  return next;
+}
+
+test('review151-3: changing the filing date on the first questionnaire step clears dated answers from the saved result and share', () => {
+  const storage = new Map<string, string>();
+  vi.stubGlobal('localStorage', {
+    getItem: (key: string) => storage.get(key) ?? null,
+    setItem: (key: string, json: string) => storage.set(key, json),
+  });
+  try {
+    const assess = (draft: IrelandDraft, welfare: string, debt: string) => {
+      draftStorage(ie, { ...draft, completed: true });
+      const local = readPageResult(ie, 'en');
+      const shared = readPageResult(ie, 'en', encodeDraft(ie, local.draft!));
+      expect(shared.shared).toBe(true);
+      expect(shared.result).toEqual(local.result);
+      expect(local.draft?.simulationDate).toBe(draft.simulationDate);
+      const [law, bill] = local.result!.columns;
+      expect(law).toEqual(
+        ie.run(
+          { ...naturalisationDraft, simulationDate: draft.simulationDate },
+          'en',
+        ).columns[0],
+      );
+      expect(draftCheck(bill.pathways[0], 'IE-DRAFT-WELFARE')).toBe(welfare);
+      expect(draftCheck(bill.pathways[0], 'IE-DRAFT-DEBTS')).toBe(debt);
+      expect(draftCheck(bill.pathways[0], 'IE-DRAFT-OFFENCES')).toBe('MET');
+    };
+    const answer = (draft: IrelandDraft, name: string, value: string) =>
+      changeIrelandQuestion(
+        { ...draft, step: 2 },
+        `ie-citizenship-${name}`,
+        value,
+      );
+    let draft = answer(naturalisationDraft, 'draftScheduleOffence', 'no');
+    draft = answer(draft, 'draftWelfare', 'none');
+    draft = answer(draft, 'draftStateDebt', 'yes');
+    assess(draft, 'MET', 'NOT_MET');
+
+    draft = changeIrelandQuestion(
+      { ...draft, step: 0 },
+      'ie-simulationDate',
+      '2024-11-23',
+    );
+    expect(draft.citizenship?.draftWelfare).toBeUndefined();
+    expect(draft.citizenship?.draftStateDebt).toBeUndefined();
+    assess(draft, 'UNKNOWN', 'UNKNOWN');
+
+    draft = answer(draft, 'draftStateDebt', 'no');
+    assess(draft, 'UNKNOWN', 'MET');
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
+
+test.each([
+  ['matching', day, 'MET', 'NOT_MET'],
+  ['mismatched', '2024-11-23', 'UNKNOWN', 'UNKNOWN'],
+  ['legacy', undefined, 'UNKNOWN', 'UNKNOWN'],
+] as const)('review151-3: draft and share readback with %s answer dates', (_case, answerDate, welfare, debt) => {
+  const draft = {
+    ...naturalisationDraft,
+    draftSelfSufficiencyDate: answerDate,
+    citizenship: {
+      ...naturalisationDraft.citizenship,
+      draftScheduleOffence: true,
+      draftWelfare: 'none',
+      draftStateDebt: true,
+    },
+  };
+  const storage = new Map([['ie-immigration-draft-v1', JSON.stringify(draft)]]);
+  vi.stubGlobal('localStorage', {
+    getItem: (key: string) => storage.get(key) ?? null,
+    setItem: (key: string, json: string) => storage.set(key, json),
+  });
+  try {
+    // Build the stored payload directly to exercise readback of existing data.
+    const link = Buffer.from(
+      JSON.stringify({ country: 'ie', v: 1, draft }),
+    ).toString('base64url');
+    const local = readPageResult(ie, 'en');
+    const shared = readPageResult(ie, 'en', link);
+    expect(shared.shared).toBe(true);
+    expect(shared.result).toEqual(local.result);
+    expect(local.draft?.draftSelfSufficiencyDate).toBe(
+      answerDate === day ? day : undefined,
+    );
+    const [law, bill] = local.result!.columns;
+    expect(law).toEqual(ie.run(naturalisationDraft, 'en').columns[0]);
+    expect(draftCheck(bill.pathways[0], 'IE-DRAFT-WELFARE')).toBe(welfare);
+    expect(draftCheck(bill.pathways[0], 'IE-DRAFT-DEBTS')).toBe(debt);
+    expect(draftCheck(bill.pathways[0], 'IE-DRAFT-OFFENCES')).toBe('NOT_MET');
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
+
 test('review151-2: an ordinary naturalisation comparison only shares welfare and debt answers for their original filing date', () => {
   const draft: IrelandDraft = {
     ...naturalisationDraft,
+    draftSelfSufficiencyDate: day,
     trips: [{ departed: '2023-07-01', returned: '2023-07-12' }],
     citizenship: {
       ...naturalisationDraft.citizenship,

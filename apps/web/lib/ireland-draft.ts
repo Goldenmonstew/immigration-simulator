@@ -34,6 +34,44 @@ export interface IrelandDraft
   /** Undefined until answered; an empty list confirms there are none. */
   permissions?: IePermission[];
   trips?: IeTrip[];
+  /** Filing date used when answering the draft bill's welfare and debt questions. */
+  draftSelfSufficiencyDate?: string;
+}
+
+export const filingDateAnswerFields = ['draftWelfare', 'draftStateDebt'] as const;
+
+function hasFilingDateAnswers(citizenship: IrelandDraft['citizenship']) {
+  return filingDateAnswerFields.some(
+    (field) => citizenship?.[field] !== undefined,
+  );
+}
+
+export function withIrelandFilingDate(
+  draft: IrelandDraft,
+  simulationDate = draft.simulationDate,
+): IrelandDraft {
+  const sameDate = simulationDate === draft.simulationDate;
+  const hasAnswers = hasFilingDateAnswers(draft.citizenship);
+  if (
+    sameDate &&
+    (hasAnswers
+      ? simulationDate !== '' && draft.draftSelfSufficiencyDate === simulationDate
+      : draft.draftSelfSufficiencyDate === undefined)
+  ) {
+    return draft;
+  }
+
+  // SRC-098 Head 5 subhead 3 (p8): welfare and debt depend on the filing date.
+  // Older drafts cannot establish which filing date those answers refer to.
+  const next = { ...draft, simulationDate };
+  delete next.draftSelfSufficiencyDate;
+  if (hasAnswers) {
+    const citizenship = { ...draft.citizenship };
+    for (const field of filingDateAnswerFields) delete citizenship[field];
+    if (Object.keys(citizenship).length) next.citizenship = citizenship;
+    else delete next.citizenship;
+  }
+  return next;
 }
 
 export const IRELAND_PATHWAYS = Object.keys(
@@ -161,6 +199,8 @@ export function activeIrelandAnswers(draft: IrelandDraft): IrelandDraft {
     delete eu.wa;
     active.eu = eu;
   }
+  if (draft.draftSelfSufficiencyDate && hasFilingDateAnswers(active.citizenship))
+    active.draftSelfSufficiencyDate = draft.draftSelfSufficiencyDate;
   return {
     version: draft.version,
     step: draft.step,
@@ -185,6 +225,7 @@ export function irelandRequest(
     'version',
     'step',
     'completed',
+    'draftSelfSufficiencyDate',
     'workStage',
     'familyStage',
     'stamp5Stage',
@@ -435,15 +476,16 @@ export function restoreStoredIrelandDraft(
   draft: IrelandDraft,
   forResult = false,
 ): IrelandDraft {
-  if (!forResult && !draft.completed) return draft;
-  const invalid = irelandSteps(draft).find(
-    ({ step }) => Object.keys(checkStep(draft, step, true)).length,
+  const restored = withIrelandFilingDate(draft);
+  if (!forResult && !restored.completed) return restored;
+  const invalid = irelandSteps(restored).find(
+    ({ step }) => Object.keys(checkStep(restored, step, true)).length,
   );
   const completed = !invalid;
-  const step = invalid?.step ?? draft.step;
-  return draft.completed === completed && draft.step === step
-    ? draft
-    : { ...draft, completed, step };
+  const step = invalid?.step ?? restored.step;
+  return restored.completed === completed && restored.step === step
+    ? restored
+    : { ...restored, completed, step };
 }
 
 export function decodeIrelandDraft(
