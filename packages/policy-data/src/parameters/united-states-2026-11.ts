@@ -260,7 +260,7 @@ export const unitedStatesFullSources = {
     source(
       'SRC-293',
       'PM-602-0188 pp3–5',
-      'https://www.uscis.gov/sites/default/files/document/policy-alerts/08.15.2025-Restoring_a_Rigorous_Holistic_and_Comprehensive_Good_Moral_Character_Evaluation_Standard-PM-602-0188.pdf',
+      'https://www.uscis.gov/sites/default/files/document/policy-alerts/08.15.2025-Restoring_a_Good_Moral_Character_Evaluation_Standard_for_Aliens_Applying_for_Naturalization-Policy_Memorandum_FINAL.pdf',
     ),
   ],
   gmcPermanent: [
@@ -273,7 +273,7 @@ export const unitedStatesFullSources = {
     source(
       'SRC-293',
       'PM-602-0201 pp2–5',
-      'https://www.uscis.gov/sites/default/files/document/policy-alerts/11.04.2026-GMC_PublicBenefits_PM-602-0201.pdf',
+      'https://www.uscis.gov/sites/default/files/document/policy-alerts/PM-602-201-GMCPublicBenefits-20261104.pdf',
     ),
   ],
   attachment: [

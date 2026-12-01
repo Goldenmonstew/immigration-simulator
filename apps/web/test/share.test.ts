@@ -14,8 +14,22 @@ import {
 } from '../lib/questionnaire';
 import { readPageResult } from '../lib/page-result';
 import { activeUkAnswers, type Draft } from '../lib/questionnaire';
+import {
+  MAX_LINK_LENGTH,
+  MAX_LIST_ROWS,
+  decodeDraft as decodeCountryDraft,
+} from '../lib/share';
+import { japanModule } from '../lib/japan-module';
+import { BEFORE_SHARE_ID, saveBeforeShare } from '../lib/storage';
 import { ukModule } from '../lib/uk-module';
-import { decodeDraft, draftStorage, encodeDraft } from './uk-scenarios';
+import {
+  decodeDraft,
+  deleteScenario,
+  draftStorage,
+  encodeDraft,
+  readScenarios,
+  saveScenario,
+} from './uk-scenarios';
 import { applyWhatIf, initialWhatIf } from '../lib/uk-whatif';
 
 // A link keeps the answers the questionnaire shows; the decoder accepts every
@@ -152,6 +166,225 @@ test('share input rejects malformed ISL and settlement fields', () => {
       decode({ ...draft.timeline, episodes: [{ immigrationSalaryList }] }),
     ).toBeUndefined();
 });
+
+// A crafted link or stored draft over a size limit reads as an invalid draft:
+// never an exception, which would report storage as unavailable.
+test('a link or stored draft over the size limits is an invalid draft', () => {
+  const draft = createDraft();
+  const absence = { from: '2025-07-01', to: '2025-07-20' };
+  const withTimeline = (extra: object) =>
+    ({ ...draft, timeline: { ...draft.timeline, ...extra } }) as Draft;
+  const absences = (count: number) =>
+    withTimeline({ absences: Array(count).fill(absence) });
+  let deep: unknown = [];
+  for (let i = 0; i < 5000; i++) deep = [deep];
+  // Every list within its row limit, but too many values in all.
+  const crowded = withTimeline(
+    Object.fromEntries(
+      Array.from({ length: 25 }, (_, i) => [`extra${i}`, Array(900).fill(0)]),
+    ),
+  );
+  const oversized = [
+    absences(MAX_LIST_ROWS + 1),
+    withTimeline({ deep }),
+    crowded,
+  ];
+  // Only the size limits reject these: each fits in a link and passes the
+  // UK checks.
+  for (const value of oversized) {
+    expect(JSON.stringify(value).length).toBeLessThan(MAX_LINK_LENGTH);
+    expect(ukModule.decodeDraft(value)).toBeDefined();
+  }
+  expect(decodeDraft(encodeDraft(absences(MAX_LIST_ROWS)))).toBeDefined();
+  for (const value of oversized)
+    expect(
+      decodeDraft(Buffer.from(JSON.stringify(value)).toString('base64url')),
+    ).toBeUndefined();
+  expect(decodeDraft('A'.repeat(MAX_LINK_LENGTH + 1))).toBeUndefined();
+
+  const storage = new Map<string, string>();
+  vi.stubGlobal('localStorage', {
+    getItem: (key: string) => storage.get(key) ?? null,
+    setItem: (key: string, value: string) => storage.set(key, value),
+  });
+  try {
+    for (const value of oversized) {
+      storage.set('uk-immigration-draft-v1', JSON.stringify(value));
+      expect(draftStorage()).toEqual({
+        draft: undefined,
+        available: true,
+        rejected: true,
+      });
+    }
+    // One bad saved scenario is marked; the others still show.
+    const saved = (id: string, value: unknown) => ({
+      id,
+      name: id,
+      savedAt: '2026-11-29T00:00:00.000Z',
+      draft: value,
+    });
+    storage.set(
+      'uk-immigration-scenarios-v1',
+      JSON.stringify([
+        saved('good', draft),
+        ...oversized.map((value, i) => saved(`bad${i}`, value)),
+      ]),
+    );
+    const { scenarios, available } = readScenarios();
+    expect(available).toBe(true);
+    expect(scenarios.map(({ id, invalid }) => [id, !!invalid])).toEqual([
+      ['good', false],
+      ['bad0', true],
+      ['bad1', true],
+      ['bad2', true],
+    ]);
+  } finally {
+    vi.unstubAllGlobals();
+  }
+
+  // Too deep even to serialise again: the bad scenario is marked from its
+  // stored text and the good one still shows (review154-2).
+  const entry = (id: string, value: string) =>
+    `{"id":"${id}","name":"${id}","savedAt":"2026-11-29T00:00:00.000Z","draft":${value}}`;
+  const stored = `[${entry('good', JSON.stringify(draft))},${entry(
+    'deep',
+    '['.repeat(10_000) + ']'.repeat(10_000),
+  )}]`;
+  const writes: string[] = [];
+  vi.stubGlobal('localStorage', {
+    getItem: (key: string) =>
+      key === 'uk-immigration-scenarios-v1' ? stored : null,
+    setItem: (_: string, value: string) => writes.push(value),
+  });
+  try {
+    const { scenarios, available } = readScenarios();
+    expect(available).toBe(true);
+    expect(scenarios.map(({ id, invalid }) => [id, !!invalid])).toEqual([
+      ['good', false],
+      ['deep', true],
+    ]);
+    // Shown from a placeholder; the stored text is left as it was.
+    expect(scenarios[1].draft).toEqual({});
+    expect(writes).toEqual([]);
+  } finally {
+    vi.unstubAllGlobals();
+  }
+
+  // Other countries' links share the same limits.
+  const japan = japanModule.createDraft();
+  const reopen = (count: number) =>
+    decodeCountryDraft(
+      japanModule,
+      Buffer.from(
+        JSON.stringify({
+          country: 'jp',
+          v: japanModule.version,
+          draft: { ...japan, trips: Array(count).fill(absence) },
+        }),
+      ).toString('base64url'),
+    );
+  expect(reopen(MAX_LIST_ROWS)).toBeDefined();
+  expect(reopen(MAX_LIST_ROWS + 1)).toBeUndefined();
+});
+
+test.each([
+  {
+    action: 'saving another scenario',
+    write: () => saveScenario('new', createDraft()).available,
+    expected: ['keep', 'other', 'oversized', 'invalid', 'deep', 'new'],
+  },
+  {
+    action: 'deleting another scenario',
+    write: () => deleteScenario('other').available,
+    expected: ['keep', 'oversized', 'invalid', 'deep'],
+  },
+  {
+    action: 'creating the backup before opening a link',
+    write: () => saveBeforeShare(ukModule, 'backup', createDraft()),
+    expected: ['keep', 'other', 'oversized', 'invalid', 'deep', 'backup'],
+  },
+  {
+    action: 'replacing the backup before opening a link',
+    write: () => saveBeforeShare(ukModule, 'backup', createDraft()),
+    replaceBackup: true,
+    expected: ['keep', 'other', 'oversized', 'invalid', 'deep', 'backup'],
+  },
+])(
+  '$action preserves untouched stored scenario records',
+  ({ write, replaceBackup, expected }) => {
+    const draft = createDraft();
+    const oversized = {
+      ...draft,
+      timeline: {
+        ...draft.timeline,
+        absences: Array(MAX_LIST_ROWS + 1).fill({
+          from: '2025-07-01',
+          to: '2025-07-20',
+        }),
+      },
+    };
+    expect(ukModule.decodeDraft(oversized)).toBeDefined();
+    const entry = (id: string, value: string) =>
+      `{ "id": ${JSON.stringify(id)}, "name": ${JSON.stringify(id)}, "savedAt": "2026-11-29", "draft": ${value} }`;
+    const untouched = [
+      entry('keep', JSON.stringify(draft)),
+      entry('oversized', JSON.stringify(oversized)),
+      entry('invalid', JSON.stringify({ version: 2, extra: '"\\},[]' })),
+      entry('deep', '['.repeat(10_000) + ']'.repeat(10_000)),
+    ];
+    let stored = `[${[
+      untouched[0],
+      entry('other', JSON.stringify(draft)),
+      ...untouched.slice(1),
+      ...(replaceBackup ? [entry(BEFORE_SHARE_ID, '{}')] : []),
+    ].join(',')}]`;
+    const key = 'uk-immigration-scenarios-v1';
+    vi.stubGlobal('localStorage', {
+      getItem: (name: string) => (name === key ? stored : null),
+      setItem: (name: string, value: string) => {
+        if (name === key) stored = value;
+      },
+    });
+    try {
+      const before = readScenarios();
+      expect(before.available).toBe(true);
+      expect(
+        before.scenarios.filter(({ invalid }) => invalid).map(({ id }) => id),
+      ).toEqual([
+        'oversized',
+        'invalid',
+        'deep',
+        ...(replaceBackup ? [BEFORE_SHARE_ID] : []),
+      ]);
+      expect(write()).toBe(true);
+      const records = JSON.parse(stored);
+      expect(records.map(({ name }: { name: string }) => name)).toEqual(
+        expected,
+      );
+      expect(
+        records.find(({ id }: { id: string }) => id === 'oversized').draft
+          .timeline.absences,
+      ).toHaveLength(MAX_LIST_ROWS + 1);
+      for (const record of untouched) {
+        const { id } = JSON.parse(record);
+        expect(stored.includes(record), `stored record ${id} changed`).toBe(
+          true,
+        );
+      }
+      const after = readScenarios();
+      expect(
+        after.scenarios.filter(({ invalid }) => invalid).map(({ id }) => id),
+      ).toEqual(['oversized', 'invalid', 'deep']);
+      expect(
+        after.scenarios
+          .filter(({ invalid }) => invalid)
+          .map(({ draft }) => draft),
+      ).toEqual([{}, {}, {}]);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  },
+);
 
 test('sharing accepts optional protection fields on both timelines without changing draft version', () => {
   const draft = createDraft();

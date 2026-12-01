@@ -411,6 +411,129 @@ describe('AUD budget at the research date', () => {
       }).explanation,
     ).toContain('Family total AUD 11,710.');
   });
+  // SRC-600: reg 2.12C(10)–(11) and Sch 13 cl 16901 (applications made on or
+  // after 2026-11-28); Pacific-regional subparagraphs of item 1124B(2)(a) are not listed.
+  test('onshore partner lodgement from 2026-11-28 adds the onshore application charge per applicant', () => {
+    const lodge = (
+      lodged: string,
+      stream: 'onshore' | 'offshore' | undefined,
+      extra: Partial<AuFullRequest['fees']> = {},
+    ) =>
+      cost('AU-PARTNER', {
+        simulationDate: lodged,
+        partner: stream ? { stream } : undefined,
+        fees: { ...fees, partnerCategory: 'ordinary', ...extra },
+      }).explanation;
+    expect(lodge('2026-11-27', 'onshore')).toContain(
+      'Family total AUD 20,505.',
+    );
+    // 11,710 + 5,860 + 2,935 + 3 × 1,500
+    expect(lodge('2026-11-28', 'onshore')).toContain(
+      'Family total AUD 25,005.',
+    );
+    expect(lodge('2026-11-28', 'onshore')).toContain(
+      'onshore application charge AUD 4,500.',
+    );
+    expect(
+      lodge('2026-11-28', 'onshore', { pacificRegionalPassport: true }),
+    ).toContain('Family total AUD 16,810.');
+    expect(lodge('2026-11-28', 'offshore')).toContain(
+      'Family total AUD 20,505.',
+    );
+    expect(lodge('2026-11-28', undefined)).toContain('Total awaits');
+    expect(
+      lodge('2026-11-28', 'onshore', {
+        additionalAdults: 0,
+        additionalMinors: 0,
+        partnerCategory: 'qualifying-current-300',
+      }),
+    ).toContain('Family total AUD 3,455.');
+  });
+  test('an unanswered passport question leaves the onshore charge pending (review150-1)', () => {
+    const rest = { ...fees, pacificRegionalPassport: undefined };
+    const r = cost('AU-PARTNER', {
+      simulationDate: '2026-11-28',
+      partner: { stream: 'onshore' },
+      fees: { ...rest, partnerCategory: 'ordinary' },
+    });
+    expect(r.status).toBe('UNKNOWN');
+    expect(r.explanation).toContain('First instalment pending');
+    expect(r.explanation).not.toContain('onshore application charge AUD 4,500');
+    expect(r.explanation).toContain(
+      "Whether the onshore application charge applies depends on the primary applicant's passport.",
+    );
+    const zh = cost('AU-PARTNER', {
+      simulationDate: '2026-11-28',
+      partner: { stream: 'onshore' },
+      fees: { ...rest, partnerCategory: 'ordinary' },
+      locale: 'zh-CN',
+    });
+    expect(zh.explanation).toContain(
+      '是否加收 onshore application charge 取决于主申请人的护照',
+    );
+  });
+  test('the actual combined lodgement date, not the simulation date, decides the onshore charge', () => {
+    const at = (lodged: string, simulationDate: string) =>
+      cost('AU-PARTNER', {
+        simulationDate,
+        partnerApplication: {
+          lodged,
+          stream: 'onshore',
+          longTermRelationship: false,
+        },
+        fees: { ...fees, partnerCategory: 'ordinary' },
+      }).explanation;
+    expect(at('2026-11-27', '2026-12-15')).toContain(
+      'Family total AUD 20,505.',
+    );
+    expect(at('2026-11-28', '2026-11-27')).toContain(
+      'Family total AUD 25,005.',
+    );
+    expect(at('2026-11-28', '2026-11-27')).toContain(
+      'assumes every applicant lodges at the same time',
+    );
+  });
+  // SRC-600 Sch 1 item 7, reg 2.12C(10)(a)(ii), (b)–(c) and table item 4.
+  // SRC-200 Sch 1 item 1124B(3)(b) sets the valid lodgement location.
+  test.each([
+    {
+      locale: 'en',
+      total: 'Family total AUD 20,505.',
+      conditions:
+        'the visa class is listed, the first instalment includes the corresponding component, and either the additional or the primary applicant is in Australia when the additional application is lodged',
+      combination:
+        'combined or sought to be combined with the primary application',
+      validLodgement:
+        'For a valid Class BS (subclass 801) application, each applicant must be in Australia and outside immigration clearance when they lodge their application.',
+    },
+    {
+      locale: 'zh-CN',
+      total: '家庭合计 AUD 20,505。',
+      conditions:
+        '签证类别在表中、第一期含对应分项，且副申请人或主申请人在副申请递交时位于澳大利亚',
+      combination: '已与主申请合并或拟合并',
+      validLodgement:
+        '有效递交 Class BS（801）申请时，每位申请人均须在澳大利亚境内且不处于入境检查中。',
+    },
+  ] as const)(
+    'the partner budget explains the charge and valid Class BS lodgement in $locale (review150-3)',
+    ({ locale, total, conditions, combination, validLodgement }) => {
+      const result = cost('AU-PARTNER', {
+        simulationDate: '2026-11-28',
+        partner: { stream: 'offshore' },
+        fees: { ...fees, partnerCategory: 'ordinary' },
+        locale,
+      });
+      expect(result.explanation).toContain(total);
+      expect(result.explanation).toContain(combination);
+      expect(result.explanation).toContain(conditions);
+      expect(result.explanation).toContain(validLodgement);
+      expect(result.sources).toContainEqual({
+        srcId: 'SRC-200',
+        locator: 'Sch 1 item 1124B(3)(b)',
+      });
+    },
+  );
   test('each RRV application has its own charge and optional paper surcharge', () => {
     expect(cost('AU-RRV', {}).status).toBe('UNKNOWN');
     expect(
