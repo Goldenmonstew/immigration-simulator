@@ -1,7 +1,8 @@
 import {
   PT_NATIONALITY_ROUTES,
   PT_PERMIT_KINDS,
-  ptFamilyRefugeeAssessmentDate,
+  ptFamilyRenewalEvidenceUse,
+  ptInvestmentProcedure,
   type PtFreeMovementEvidence,
   type PtFullRequest,
   type PtInvestment,
@@ -60,6 +61,7 @@ export type PortugalField = {
   required?: boolean;
   // Shown only while a sibling answer in the same record has one of these values.
   when?: When;
+  show?: (draft: PtSectionDraft) => boolean;
   // A filing that has happened: on or before the simulation date.
   filed?: boolean;
 } & (
@@ -81,6 +83,7 @@ interface Extra {
   hint?: PtHint;
   required?: boolean;
   when?: When;
+  show?: PortugalField['show'];
   filed?: boolean;
 }
 
@@ -286,6 +289,30 @@ const investmentOption = group(
 
 const grant = on('operation', 'grant');
 const protectionBasis = on('basis', 'international-protection');
+
+function familyRenewalFields(procedure: 'investment' | 'renewal') {
+  const use = (draft: PtSectionDraft) =>
+    ptFamilyRenewalEvidenceUse(draft, procedure);
+  const showHousingAndMeans = (draft: PtSectionDraft) =>
+    use(draft).requiresHousingAndMeans;
+  const showIntegration = (draft: PtSectionDraft) =>
+    use(draft).requiresIntegration;
+  return [
+    bool('familyNotAttributable', {
+      hint: 'familyNotAttributable',
+      show: (draft) => use(draft).applies === true,
+    }),
+    choice('familyHousing', ['meets', 'not-met', 'unclear'], {
+      hint: 'familyHousing',
+      show: showHousingAndMeans,
+    }),
+    choice('familyMeasures', ['completed', 'exempted', 'not-completed'], {
+      show: showIntegration,
+    }),
+    bool('familyKnowledgeAccepted', { show: showIntegration }),
+    bool('familyMeansWithoutSupport', { show: showHousingAndMeans }),
+  ];
+}
 
 /** A path from the draft root to the record a section edits. */
 export type PtPath = readonly string[];
@@ -629,7 +656,7 @@ export const portugalSteps: PortugalStep[] = [
         show: (draft) =>
           draft.investment.holder === 'family' &&
           (draft.investment.operation === 'grant' ||
-            draft.investment.operation === 'renew'),
+            ptInvestmentProcedure(draft).operation === 'renew'),
         fields: [
           choice('sponsorAriStatus', ['approved', 'pending', 'refused'], {
             when: grant,
@@ -639,21 +666,10 @@ export const portugalSteps: PortugalStep[] = [
           bool('familyEvidenceAccepted'),
           bool('filedBeforeFamilyRule', {
             hint: 'filedBeforeFamilyRule',
-            when: on('operation', 'renew'),
+            show: (draft) =>
+              ptFamilyRenewalEvidenceUse(draft, 'investment').usesFilingVersion,
           }),
-          bool('familyNotAttributable', {
-            hint: 'familyNotAttributable',
-            when: on('operation', 'renew'),
-          }),
-          choice('familyHousing', ['meets', 'not-met', 'unclear'], {
-            hint: 'familyHousing',
-            when: on('operation', 'renew'),
-          }),
-          choice('familyMeasures', ['completed', 'exempted', 'not-completed'], {
-            when: on('operation', 'renew'),
-          }),
-          bool('familyKnowledgeAccepted', { when: on('operation', 'renew') }),
-          bool('familyMeansWithoutSupport', { when: on('operation', 'renew') }),
+          ...familyRenewalFields('investment'),
           choice('familyApplicationChannel', ['abroad', 'in-portugal'], {
             when: grant,
           }),
@@ -663,7 +679,7 @@ export const portugalSteps: PortugalStep[] = [
         id: 'invRefugeeSponsor',
         path: ['investment'],
         evidenceDate: (draft) =>
-          ptFamilyRefugeeAssessmentDate(draft, 'investment'),
+          ptFamilyRenewalEvidenceUse(draft, 'investment').assessmentDate,
         fields: [familyRefugeeSponsor],
       },
       {
@@ -788,23 +804,7 @@ export const portugalSteps: PortugalStep[] = [
             'other',
           ] satisfies NonNullable<PtRenewalEvidence['purpose']>[]),
           bool('purposeEvidence'),
-          bool('familyNotAttributable', {
-            hint: 'familyNotAttributable',
-            when: on('purpose', 'family-reunification'),
-          }),
-          choice('familyHousing', ['meets', 'not-met', 'unclear'], {
-            hint: 'familyHousing',
-            when: on('purpose', 'family-reunification'),
-          }),
-          choice('familyMeasures', ['completed', 'exempted', 'not-completed'], {
-            when: on('purpose', 'family-reunification'),
-          }),
-          bool('familyKnowledgeAccepted', {
-            when: on('purpose', 'family-reunification'),
-          }),
-          bool('familyMeansWithoutSupport', {
-            when: on('purpose', 'family-reunification'),
-          }),
+          ...familyRenewalFields('renewal'),
           bool('studyInterruptionAccepted', { when: on('purpose', 'study') }),
           bool('studyEnrolled', { when: on('purpose', 'study') }),
           bool('studyProgress', { when: on('purpose', 'study') }),
@@ -816,7 +816,7 @@ export const portugalSteps: PortugalStep[] = [
         path: ['renewal'],
         show: has('renewal'),
         evidenceDate: (draft) =>
-          ptFamilyRefugeeAssessmentDate(draft, 'renewal'),
+          ptFamilyRenewalEvidenceUse(draft, 'renewal').assessmentDate,
         fields: [familyRefugeeSponsor],
       },
       {

@@ -6,7 +6,7 @@ import {
   any,
   compare,
   p,
-  ptFamilyRefugeeAssessmentDate,
+  ptFamilyRenewalEvidenceUse,
   reviewed,
   src,
   time,
@@ -954,31 +954,32 @@ export function familyRenewal(
   ctx: PtFullContext,
   id: string,
   e: PtFamilyRenewalEvidence | undefined,
-  applies: Verdict,
-  assessmentDate: IsoDate | undefined,
+  use: ReturnType<typeof ptFamilyRenewalEvidenceUse>,
 ) {
+  const {
+    applies,
+    assessmentDate,
+    refugee,
+    requiresIntegration,
+    requiresHousingAndMeans,
+  } = use;
   if (applies === false) return [];
-  const excused = e?.familyNotAttributable === true;
   // The standard presupposes proof of own or rented housing, recorded in the
   // general accommodation answer.
   const proof = ctx.req.residence?.accommodation;
-  const housing = excused
+  const housing = !requiresHousingAndMeans
     ? true
     : proof === 'none' || e?.familyHousing === 'not-met'
       ? false
       : proof === 'documented' && e?.familyHousing === 'meets'
         ? true
         : undefined;
-  const sponsor =
-    assessmentDate === undefined ? undefined : e?.familyRefugeeSponsor;
-  const refugee =
-    sponsor?.assessedOn === assessmentDate ? sponsor?.recognised : undefined;
-  const means = e?.familyMeansWithoutSupport;
+  const means = requiresHousingAndMeans ? e?.familyMeansWithoutSupport : true;
   const housingResult =
     assessmentDate === undefined ? housing : any(housing, refugee);
   const meansResult =
     assessmentDate === undefined ? means : any(means, refugee);
-  const met = excused
+  const met = !requiresIntegration
     ? true
     : all(
         e?.familyMeasures === undefined
@@ -995,15 +996,14 @@ export function familyRenewal(
           portugalFamilyRefugeeSource,
         ];
   const pendingSponsor = ctx.L(
-    ' 须确认在适用的评估日是否属于葡萄牙认可的难民的家庭团聚，才能判断豁免。',
-    ' Confirm whether the case concerns reunification with a refugee recognised by Portugal on the relevant assessment date to determine whether the exemption applies.',
+    ` 须按模拟采用的参考日期（${assessmentDate}）确认是否属于葡萄牙认可的难民的家庭团聚，才能判断豁免。`,
+    ` Confirm whether the case concerns reunification with a refugee recognised by Portugal on the reference date used by this simulation (${assessmentDate}) to determine whether the exemption applies.`,
   );
   const housingDependsOnSponsor =
     assessmentDate !== undefined && refugee === undefined && housing !== true;
   const meansDependsOnSponsor =
     assessmentDate !== undefined &&
     refugee === undefined &&
-    !excused &&
     means !== true &&
     met === undefined;
   const version =
@@ -1113,9 +1113,7 @@ export function ordinaryRenewal(ctx: PtFullContext) {
         ? e.purposeEvidence
         : undefined;
   const fees = e?.purpose === 'blue-card' ? p.aimaBlueFees : p.aimaOrdinaryFees;
-  const familyRule =
-    e?.purpose === 'family-reunification' &&
-    date >= p.familyRenewalIntegrationFrom.value;
+  const familyRule = ptFamilyRenewalEvidenceUse(req, 'renewal');
   // DL 85-B/2025 art. 2: a card that ended in its range is accepted until
   // acceptedUntil (inclusive), then with AIMA's payment proof for proofDays.
   // A proof for any other card has no stated validity (PD-442).
@@ -1233,7 +1231,7 @@ export function ordinaryRenewal(ctx: PtFullContext) {
       ),
       // A family reunification renewal under Lei 61/2025 checks the
       // art. 101(1)(a) housing standard instead.
-      ...(familyRule
+      ...(familyRule.applies
         ? []
         : [
             housing(ctx, 'E03', [
@@ -1265,15 +1263,7 @@ export function ordinaryRenewal(ctx: PtFullContext) {
         ],
         ['PD-395'],
       ),
-      ...(e?.purpose === 'family-reunification'
-        ? familyRenewal(
-            ctx,
-            'E06-FAMILY',
-            e,
-            familyRule,
-            ptFamilyRefugeeAssessmentDate(req, 'renewal'),
-          )
-        : []),
+      ...familyRenewal(ctx, 'E06-FAMILY', e, familyRule),
       ...(e?.purpose === 'study'
         ? [
             health(ctx, 'E06-STUDY-HEALTH', [

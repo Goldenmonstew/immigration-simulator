@@ -56,7 +56,7 @@ function compareMain(
 // art. 101 check statuses for old cases with no refugee answer.
 test.each(baseline.cases)(
   'task 164 keeps every unaffected Portuguese check from origin/main: $name',
-  ({ draft: captured, link, changed, main }) => {
+  ({ name, draft: captured, link, changed, main }) => {
     const draft = captured as PortugalDraft;
     vi.stubGlobal('localStorage', {
       getItem: (key: string) =>
@@ -65,7 +65,32 @@ test.each(baseline.cases)(
     });
     const stored = draftStorage(pt).draft;
     expect(stored).toEqual(draft);
-    expect(encodeDraft(pt, stored!)).toBe(link);
+    const inactiveRenewal = [
+      'historical-ordinary',
+      'ordinary-art-101-4',
+    ].includes(name);
+    const inactiveAri = [
+      'ari-family-renewal-pre-reform',
+      'ari-family-renewal-version-unknown',
+    ].includes(name);
+    if (inactiveRenewal || inactiveAri) {
+      const old = JSON.parse(Buffer.from(link, 'base64url').toString('utf8'));
+      const evidence = inactiveRenewal
+        ? old.draft.renewal
+        : old.draft.investment;
+      for (const key of [
+        'familyHousing',
+        'familyMeasures',
+        'familyKnowledgeAccepted',
+        'familyMeansWithoutSupport',
+      ])
+        delete evidence[key];
+      expect(encodeDraft(pt, stored!)).toBe(
+        Buffer.from(JSON.stringify(old), 'utf8').toString('base64url'),
+      );
+    } else {
+      expect(encodeDraft(pt, stored!)).toBe(link);
+    }
     const shared = ['#s=', '#draft='].map(
       (prefix) => linkedResultDraft(pt, prefix + link)?.draft,
     );

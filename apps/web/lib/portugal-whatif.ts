@@ -105,6 +105,7 @@ export const portugalWhatIf: CountryWhatIf<PortugalDraft, PortugalWhatIf> = {
   focusForRule: (id) => focusByCondition[id],
   // Family reunification renewal conditions drop out before Lei 61/2025.
   listRemoved: true,
+  keepMatchingLocalDraft: true,
   initial,
   // Each control replaces its answers only after it is changed, so an
   // untouched comparison keeps the questionnaire's own evidence.
@@ -114,15 +115,10 @@ export const portugalWhatIf: CountryWhatIf<PortugalDraft, PortugalWhatIf> = {
     const next: PortugalDraft = {
       ...draft,
       simulationDate: knobs.simulationDate,
-      // The comparison date can bring retained refugee evidence back in scope.
-      renewal: {
-        ...draft.renewal,
-        familyRefugeeSponsor: stored.renewal.familyRefugeeSponsor,
-      },
-      investment: {
-        ...draft.investment,
-        familyRefugeeSponsor: stored.investment.familyRefugeeSponsor,
-      },
+      // Refilter renewal answers at the comparison date, including any
+      // evidence that was outside the original assessment.
+      renewal: stored.renewal,
+      investment: stored.investment,
     };
     if (knobs.noTrips) {
       if (draft.trips) next.trips = [];

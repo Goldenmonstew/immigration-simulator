@@ -1,6 +1,9 @@
 'use client';
 
-import type { PtFamilyRenewalEvidence } from '@uk-immigration/engine';
+import {
+  ptRefugeeSponsorOnDate,
+  type PtFamilyRenewalEvidence,
+} from '@uk-immigration/engine';
 import {
   portugal2026_11,
   portugalFull2026_11,
@@ -226,13 +229,11 @@ function Question({
     field.type === 'choice'
   ) {
     const dated = field.type === 'dated-boolean';
-    const stored = dated
-      ? (value as PtFamilyRenewalEvidence['familyRefugeeSponsor'])
-      : undefined;
     const answer = dated
-      ? evidenceDate !== undefined && stored?.assessedOn === evidenceDate
-        ? stored?.recognised
-        : undefined
+      ? ptRefugeeSponsorOnDate(
+          value as PtFamilyRenewalEvidence['familyRefugeeSponsor'],
+          evidenceDate,
+        )
       : value;
     const selected =
       answer === true ? 'yes' : answer === false ? 'no' : String(answer ?? '');

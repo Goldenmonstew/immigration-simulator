@@ -1780,4 +1780,5 @@
 | # | 改动描述 | 涉及文件 |
 | --- | --- | --- |
 | 2400 | 葡萄牙家庭团聚续期按 art. 101(2) 核对难民担保人及住房、生计豁免，附官方来源与主分支旧数据回归 | `packages/{engine,policy-data}`、`apps/web`、`docs/{SOURCES,pending-details}.md`、`docs/tasks/reports/164-pt-refugee-reunification.md` |
+| 2401 | 任务 164 审核修正（review164-1）：问卷、分享与引擎共用续期证据条件，过滤错期答项与豁免项并保留本机原答；ARI 卡推断续期同样核对难民豁免。补参考日期说明、SRC-690 归档定位与回归 | `packages/engine`、`apps/web`、`docs/{SOURCES,pending-details}.md`、`docs/tasks/reports/164-pt-refugee-reunification.md` |
 | 2301 | 依赖安全告警：锁文件里的 cross-spawn 7.0.6 升到 7.1.2（eslint 的传递依赖，仅开发工具链）；只改这一项 | `pnpm-lock.yaml` |

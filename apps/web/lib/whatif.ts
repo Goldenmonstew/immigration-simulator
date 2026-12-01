@@ -1,6 +1,9 @@
 import type { ComponentType } from 'react';
 import type { CountryCheck, CountryPathway } from '@uk-immigration/engine';
 import type { TranslationKey } from '../i18n';
+import type { CountryDraft, CountryModule } from './country-module';
+import { encodeDraft, linkedResultDraft } from './share';
+import { draftStorage } from './storage';
 
 export interface WhatIfTarget {
   focus: string;
@@ -27,6 +30,26 @@ export interface CountryWhatIf<D, K> {
   // Also list conditions the engine leaves out after the change as no longer
   // applicable.
   listRemoved?: boolean;
+  // A new comparison date can reactivate answers kept only in the local draft.
+  keepMatchingLocalDraft?: true;
+}
+
+export function readWhatIfScenario<D extends CountryDraft, K>(
+  country: CountryModule<D, K>,
+  hash: string,
+) {
+  const linked = linkedResultDraft(country, hash);
+  if (!linked) return { draft: draftStorage(country).draft, resultHash: '' };
+  if (
+    country.whatif.keepMatchingLocalDraft &&
+    linked.draft &&
+    !linked.resultHash
+  ) {
+    const local = draftStorage(country).draft;
+    if (local && hash === `#draft=${encodeDraft(country, local)}`)
+      return { ...linked, draft: local };
+  }
+  return linked;
 }
 
 export function parseWhatIfFocus(

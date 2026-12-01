@@ -2998,11 +2998,30 @@ describe('G · partner nationality', () => {
 });
 
 test.each([
-  { kind: 'renewal', path: E, rule: 'E06-FAMILY', generalMeans: 'E02' },
-  { kind: 'investment', path: D, rule: 'D08-FAMILY', generalMeans: 'D02' },
+  {
+    kind: 'renewal',
+    path: E,
+    rule: 'E06-FAMILY',
+    generalMeans: 'E02',
+    inferred: false,
+  },
+  {
+    kind: 'investment',
+    path: D,
+    rule: 'D08-FAMILY',
+    generalMeans: 'D02',
+    inferred: false,
+  },
+  {
+    kind: 'investment',
+    path: D,
+    rule: 'D08-FAMILY',
+    generalMeans: 'D02',
+    inferred: true,
+  },
 ] as const)(
-  'art. 101(2) exempts housing and means alone in $kind family renewals',
-  ({ kind, path, rule, generalMeans }) => {
+  'art. 101(2) exempts housing and means alone in $kind family renewals (inferred ARI: $inferred)',
+  ({ kind, path, rule, generalMeans, inferred }) => {
     const evidence = {
       familyHousing: 'not-met',
       familyMeansWithoutSupport: false,
@@ -3027,10 +3046,13 @@ test.each([
             },
           }
         : {
+            ...(inferred && {
+              permits: [{ kind: 'golden-visa' as const, from: '2024-01-23' }],
+            }),
             investment: {
               ...investment,
               ...evidence,
-              operation: 'renew',
+              operation: inferred ? undefined : 'renew',
               holder: 'family',
               filedBeforeFamilyRule: false,
               ...answers,
@@ -3049,6 +3071,9 @@ test.each([
         status: 'UNKNOWN',
         pendingDetails: ['PD-441', 'PD-560'],
       });
+      const pending = condition(path, id, old).explanation;
+      expect(pending).toContain('reference date used by this simulation');
+      expect(pending).toContain(adult.simulationDate);
       expect(condition(path, id, no).status).toBe('NOT_MET');
       expect(condition(path, id, yes)).toMatchObject({
         status: 'MET',
@@ -3082,12 +3107,12 @@ test.each([
         request({ ...onDate(true), familyKnowledgeAccepted: false }),
       ).status,
     ).toBe('NOT_MET');
-    expect(
-      condition(
-        path,
-        rule,
-        request({ familyRefugeeSponsor: { recognised: true } }),
-      ).status,
-    ).toBe('UNKNOWN');
+    for (const assessedOn of [undefined, '2026-11-22', '2026-11-24'])
+      for (const recognised of [true, false])
+        statuses(
+          path,
+          request({ familyRefugeeSponsor: { recognised, assessedOn } }),
+          { [rule]: 'UNKNOWN', [rule + '-HOUSING']: 'UNKNOWN' },
+        );
   },
 );

@@ -14,7 +14,7 @@
 | --- | --- | --- |
 | SRC-688 | Lei 18/2022 附件重新公布的 Lei 23/2007 art. 98(3)（p79）、art. 101(1)–(2)（pp80–81） | 第 101(2) 款免除难民家庭团聚的第 1 款住房与生计条件。旧第 98(3) 款指依庇护法获认可的难民。 |
 | SRC-689 | Lei 61/2025 art. 2（pp4–5）、arts. 8–9（p9） | 原 art. 98(3) 移为第 5 款。修法保留 art. 101(2)。第 4 款以符合前几款的条件和措施为续期条件，因此住房与不计救助的生计随第 2 款豁免，融入及语言、宪法价值认识仍须评估。沿用原改革起点参数。 |
-| SRC-690 | Lei 26/2014 art. 2 所修订的 Lei 27/2008 arts. 2(1)(b)、(i)–(j)（pp1–2）、68(1)（p10） | 难民及辅助保护均有依外国人法条件团聚的权利，两类资格独立。仅有辅助保护不足以触发第 101(2) 款。 |
+| SRC-690 | Lei 26/2014 art. 2 所修订的 Lei 27/2008 arts. 2(1)(b)、(i)–(j)（pp1–2）、68(1)（p10）；附录 art. 2(1)(j)（p14） | 难民及辅助保护均有依外国人法条件团聚的权利，两类资格独立。附录载难民身份完整定义。仅有辅助保护不足以触发第 101(2) 款。 |
 | SRC-691 | Lei 62/2026 arts. 4、6、9，art. 6 所修订的 Lei 27/2008 art. 2(1)(i)–(j)（p21） | 继续区分辅助保护和获认可难民。修改或废止范围未涉及本案的第 101(2) 款。 |
 
 ### 与 origin/main 的差异
@@ -35,8 +35,39 @@
 ## 3. 没做或没验证的
 
 - 浏览器视觉检查与 e2e 由统筹在端口 4535 执行。Git 暂存、提交及推送由统筹处理。本分支与采样时的 `origin/main` 已有 `pnpm-lock.yaml` 和 `PROGRESS.md` 差异，建议的提交只包含任务 164 的工作区改动。
-- 私有快照库写入被沙箱拒绝。SRC-690 的 `2014-05-05-pt-lei-26-2014-dr85.pdf` 已保存在 `<scratchpad>`。
+- SRC-690 初次实现时存于 `<scratchpad>`。复审已从私有快照库回读并核对归档文件。
 
 ## 4. 发现与建议
 
 - 条文未指定续期时核查难民身份的凭证或取证日期。PD-560 记录模拟器沿用的日期口径。实际程序以 AIMA 的证件与评估要求为准。
+
+## 审核修正（review164-1）
+
+### 1. 做了什么
+
+建议的 commit 为 `Fix: 统一葡萄牙家庭团聚续期证据的适用判断（review164-1）`，对应 PROGRESS 2401。
+
+- 引擎及测试 · `packages/engine/src/{index,portugal-full-common,portugal-full-investment,portugal-full-residence}.ts`、`packages/engine/test/portugal-full.test.ts`。
+- 问卷、分享、情景对比和回归 · `apps/web/app/portugal/simulate/{page,evidence-fields}.tsx`、`apps/web/components/whatif-lab.tsx`、`apps/web/lib/{portugal-draft,portugal-fields,portugal-whatif,whatif}.ts`、`apps/web/test/{portugal.test.tsx,portugal-task164-compat.test.ts}`。
+- 记录与来源 · `PROGRESS.md`、`docs/{SOURCES,pending-details}.md`、`docs/tasks/reports/164-pt-refugee-reunification.md`。
+
+普通续期和 ARI 家属续期共用证据适用条件。日期不匹配或缺证据日期的难民答项留在本机，评估和分享只使用参考日期匹配的答项。缺少该日证据且豁免会改变结论时，检查为 `UNKNOWN`。同日明确答否按原条件评估。难民豁免生效时隐藏并过滤 art. 101(1) 的住房和生计答项，继续核对适用的融入条件。旧版、版本未定和 AIMA 已认可不可归责时，也只分享对应结果所用的答项。ARI 显式续期与从卡片推断的续期走同一判断。本机结果进入情景对比时，内部链接须与本机草稿编码完全匹配，才在新日期重新使用原有证据。
+
+规则依据为 SRC-688 art. 98(3)（p79）、art. 101(2)（p81）和 SRC-689 art. 2（pp4–5）、arts. 8–9（p9）。中英文结果显示模拟采用的参考日期，核查材料及时点仍登记在 PD-560。SRC-690 补附录物理 p14 和已核对的归档路径。
+
+### 2. 怎么验证的
+
+- 导出 `VITEST_MAX_WORKERS=4` 并执行 `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test`，退出码 0。11,248 项通过，1 项既有测试跳过。
+- 对最终改动重跑 `pnpm lint && pnpm typecheck`，通过。`pnpm --filter @uk-immigration/engine exec vitest run test/portugal-full.test.ts` 通过 116 项。`pnpm --filter web test test/portugal.test.tsx test/portugal-task164-compat.test.ts` 按仓库配置的超时通过 66 项。
+- `pnpm --filter web... --workspace-concurrency=1 build` 通过，葡萄牙问卷、结果和情景对比的静态页面均已生成。
+- 使用 `origin/main` 原始生成的 15 组旧草稿与两种链接做 120 次输出对照，并回读原游戏存档和结局链接。当前 `origin/main` 相对夹具来源仅有文档变动。四组新编码按当前评估范围省略闲置答项，其余旧案例的链接编码逐字节一致。
+- 重新计算 SRC-688 至 SRC-691 的 SHA-256，均匹配登记。用 `pdftotext` 核对 SRC-690 的附录物理 p14。
+- `git diff --check` 与 `node scripts/check-sensitive.mjs --all` 通过。
+
+### 3. 没做或没验证的
+
+浏览器视觉检查、e2e 和 Git 暂存与提交由统筹执行。
+
+### 4. 发现与建议
+
+PD-560 仍待 AIMA 明确续期核查难民身份的材料与时点。
