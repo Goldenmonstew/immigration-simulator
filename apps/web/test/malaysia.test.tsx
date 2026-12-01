@@ -2501,7 +2501,11 @@ test('a registration filed at 19 stays met in the comparison at 21', () => {
     citizenship: { ...draft.citizenship, pendingChildOn: undefined },
   };
   expect(
-    check(my.run(unfiled, 'zh-CN').columns[1].pathways[0], 'my.cit.age').status,
+    check(
+      my.run({ ...unfiled, simulationDate: changed.simulationDate }, 'zh-CN')
+        .columns[1].pathways[0],
+      'my.cit.age',
+    ).status,
   ).toBe('UNKNOWN');
 });
 
@@ -2579,6 +2583,75 @@ test('a child registration link made on origin/main at age 21 leaves the A1752 a
 });
 
 test.each(['zh-CN', 'en'] as const)(
+  'a legacy naturalisation link at age 17 fails the age under all three readings (%s)',
+  (locale) => {
+    // Encoded by the origin/main (372df7be) share encoder, with no pending answer.
+    const legacy =
+      'eyJjb3VudHJ5IjoibXkiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUsInNp' +
+      'bXVsYXRpb25EYXRlIjoiMjAyNi0xMi0wMSIsInRhcmdldHMiOlsiY2l0LW5hdHVyYWxpc2F0aW9uIl0sImZhbWlseSI6e30s' +
+      'ImV2aWRlbmNlIjp7fSwibGFuZ3VhZ2UiOnt9LCJ3YXMiOnt9LCJyZXAiOnt9LCJjaXRpemVuc2hpcCI6eyJyZW5vdW5jZU90' +
+      'aGVyTmF0aW9uYWxpdHkiOiJ5ZXMifSwibW0yaCI6e30sIndvcmsiOnt9LCJycHQiOnt9LCJkZVJhbnRhdSI6e30sImRhdGVP' +
+      'ZkJpcnRoIjoiMjAwOS0wNi0wMSIsInBhc3NlcyI6W10sInRyaXBzIjpbXX19';
+    const shared = readPageResult(my, locale, legacy);
+    expect(shared.correction).toBeUndefined();
+    const draft = shared.draft!;
+    expect(draft.citizenship.pendingNaturalisation).toBeUndefined();
+    const [currentColumn, amendmentColumn] = shared.result!.columns;
+    const assertAgeAndPath = (p: CountryPathway) => {
+      expect(check(p, 'my.cit.age').status).toBe('NOT_MET');
+      expect(p.status).toBe('NOT_MET');
+    };
+    assertAgeAndPath(amendmentColumn.pathways[0]);
+    for (const answer of [false, true]) {
+      const [current, amendment] = my.run(
+        {
+          ...draft,
+          citizenship: {
+            ...draft.citizenship,
+            pendingNaturalisation: answer,
+            ...(answer && { pendingNaturalisationOn: '2026-05-01' }),
+          },
+        },
+        locale,
+      ).columns;
+      expect(current).toEqual(currentColumn);
+      assertAgeAndPath(amendment.pathways[0]);
+    }
+  },
+);
+
+test.each(['zh-CN', 'en'] as const)(
+  'a pending wife registration shows the original shortfall in results and comparison (%s)',
+  (locale) => {
+    const draft = {
+      ...wifeDraft(['cit-wife']),
+      simulationDate: '2026-12-01',
+      passes: [],
+      trips: [],
+      citizenship: {
+        prHeld: true,
+        permanentResidentSince: '2024-01-01',
+        pendingWife: true,
+        pendingWifeOn: '2025-03-01',
+      },
+    } satisfies MalaysiaDraft;
+    const result = my.run(draft, locale);
+    const [current, after] = result.columns.map((c) => c.pathways[0]);
+    expect(check(current, 'my.cit.residence').status).toBe('MET');
+    expect(check(after, 'my.cit.residence').status).toBe('NOT_MET');
+    expect(after.timeStatus).toBe('NOT_MET');
+    expect(after.timeEarliestDate).toBeUndefined();
+    for (const html of [
+      render(<ResultView country={my} result={result} draft={draft} />, locale),
+      render(<WhatIfView country={my} draft={draft} />, locale),
+    ]) {
+      expect(html).toContain('2025-03-01');
+      expect(html).not.toContain('2026-01-01');
+    }
+  },
+);
+
+test.each(['zh-CN', 'en'] as const)(
   'the wife registration question presents the Malay rating as a simulator input (%s)',
   (locale) => {
     const base = wifeDraft(['cit-wife']);
@@ -2618,6 +2691,11 @@ test.each(['zh-CN', 'en'] as const)(
         : '在本工具评估的路径中',
     );
     expect(notice).toContain(locale === 'en' ? 'same day' : '同日生效');
+    expect(t('my.result.notice', locale)).toContain(
+      locale === 'en'
+        ? 'the second column uses the original filing date'
+        : '第二栏对在审申请以原递交日核对申请日条件',
+    );
     for (const key of [
       'my.policy.change.amendment.summary',
       'my.policy.change.amendmentColumn.summary',

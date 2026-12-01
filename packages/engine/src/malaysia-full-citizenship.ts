@@ -183,6 +183,56 @@ const residenceRules = (ctx: MyContext) =>
     ` Absences under ${v.shortAbsenceMonths.value} months and those for health or federal or state service count. Time on a pass counts only with the Minister’s consent, and longer absences for education or any other reason only if the Minister approves or prescribes them, so permanent residence is used and the result needs confirmation when only those periods would meet it.`,
   );
 
+function naturalisationResidence(
+  spans: Span[],
+  date: IsoDate,
+  { windowYears, residenceYears, recentMonths } = v.naturalisation.value,
+) {
+  return (
+    daysIn(spans, addYears(date, -windowYears), date) >=
+      daysBetween(addYears(date, -residenceYears), date) &&
+    fullyCovered(spans, addMonths(date, -recentMonths), date)
+  );
+}
+
+function wifeResidence(
+  spans: Span[],
+  date: IsoDate,
+  years = v.wifeRegistration.value.residenceYears,
+) {
+  return fullyCovered(spans, addYears(date, -years), date);
+}
+
+/** Could the recorded residence cover any filing date up to the simulation date? */
+export function couldMeetResidenceAtFiling(
+  ctx: MyContext,
+  naturalisation: boolean,
+  adult?: IsoDate,
+): boolean {
+  const { dateOfBirth: born, simulationDate: last } = ctx.req;
+  const years = naturalisation
+    ? v.naturalisation.value.residenceYears
+    : v.wifeRegistration.value.residenceYears;
+  if ((adult && adult > last) || (born && addYears(last, -years) < born))
+    return false;
+  const r = residence(ctx, last);
+  if (!r.prKnown || !r.passesKnown) return true;
+  const spans = born
+    ? r.withConsent
+        .map((s) => ({ ...s, start: s.start < born ? born : s.start }))
+        .filter((s) => s.start < s.end)
+    : r.withConsent;
+  const first = spans[0]?.start;
+  if (!first) return false;
+  const from = latest(addYears(first, years), adult ?? first)!;
+  const ok = (date: IsoDate) =>
+    naturalisation
+      ? naturalisationResidence(spans, date, v.naturalisation.value)
+      : wifeResidence(spans, date);
+  // A rolling residence window can have been met before a long absence.
+  return firstDay(from, last, ok) !== undefined;
+}
+
 /** First Schedule oath: Article 19(9) for naturalisation, 18(1) for registration. */
 function oath(
   ctx: MyContext,
@@ -247,16 +297,14 @@ function oath(
     : c;
 }
 
-/** A pending application can only be registered on or after it was filed. */
-export function pendingRegistrationOath(
-  ctx: MyContext,
-  filedOn: IsoDate | undefined,
-) {
-  const yearsAtFiling = filedOn ? age(ctx.req.dateOfBirth, filedOn) : undefined;
+/** An application still pending on the simulation date can only be registered then or later. */
+export function pendingRegistrationOath(ctx: MyContext) {
+  const registration = { ...ctx, date: ctx.req.simulationDate };
+  const years = age(ctx.req.dateOfBirth, registration.date);
   return oath(
-    ctx,
+    registration,
     true,
-    yearsAtFiling === undefined || yearsAtFiling < v.registrationOathAge.value,
+    years === undefined || years < v.registrationOathAge.value,
   );
 }
 
@@ -350,10 +398,7 @@ export function assessNaturalisation(
   const start = adult && adult > date ? adult : date;
   const until = horizon(ctx, start, n.windowYears);
   const r = residence(ctx, addDays(until, 1));
-  const ok = (s: Span[], d: IsoDate) =>
-    daysIn(s, addYears(d, -n.windowYears), d) >=
-      daysBetween(addYears(d, -n.residenceYears), d) &&
-    fullyCovered(s, addMonths(d, -n.recentMonths), d);
+  const ok = (s: Span[], d: IsoDate) => naturalisationResidence(s, d, n);
   const met = verdict(r, (s) => ok(s, date));
   const first = earliestResidence(r, start, until, n.residenceYears, ok);
   const residenceCheck = check(
@@ -595,8 +640,7 @@ export function assessWifeRegistration(
   );
   const until = horizon(ctx, date, w.residenceYears);
   const r = residence(ctx, addDays(until, 1));
-  const ok = (s: Span[], d: IsoDate) =>
-    fullyCovered(s, addYears(d, -w.residenceYears), d);
+  const ok = (s: Span[], d: IsoDate) => wifeResidence(s, d, w.residenceYears);
   const met = verdict(r, (s) => ok(s, date));
   const first = earliestResidence(r, date, until, w.residenceYears, ok);
   const residenceCheck = check(

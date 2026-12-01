@@ -173,3 +173,31 @@
 ### 4. 发现与建议
 
 - 附表二第二部分 s.3(3) 的派生子女情形，仅修正来源登记与报告中的范围说明。
+
+## 审核修正（review153-3）
+
+### 1. 做了什么（建议的 commit）
+
+**2090 · `Fix: 按原递交日核对在审申请并保留一致结论（review153-3）`**
+
+文件包括 `packages/engine/src/malaysia-full-amendment.ts`、`packages/engine/src/malaysia-full-citizenship.ts`、`packages/engine/src/malaysia-full-shared.ts`、`packages/engine/test/malaysia-amendment.test.ts`、`apps/web/i18n/countries/malaysia.ts`、`apps/web/lib/malaysia-module.ts`、`apps/web/test/malaysia.test.tsx`、`docs/pending-details.md`、`docs/tasks/reports/153-my-reform-column.md`、`PROGRESS.md`。
+
+1. 公民子女与公民之妻在模拟日仍待登记时，以模拟日作为登记年龄的下界。未成年时递交、模拟日已到宣誓年龄且不愿宣誓的，两条路径均为 `NOT_MET`。若仍可能在门槛前登记，则保留条件式说明。也按登记年龄核对新 Art. 18(1a) 的获批后提示。依据 SRC-500 Art. 18(1) p42、SRC-501 s.5 p4。
+2. 缺答是否在审时，核对修正条文、未修正条文和旧法下的在审申请三种情形。保留 21 岁子女旧链接缺答为 `UNKNOWN` 的用例，新增 17 岁归化旧链接，其年龄和整条路径在三种情形均为 `NOT_MET`。答在审但缺原递交日时，检查到模拟日为止的可能递交日。子女尚低于旧法年龄上限时，年龄条件仍可判 `MET`。居住检查允许较早时满足、后来因离境而不再满足。归化须能在同一日满足年龄和居住年限。时间状态一致时可给出状态，具体日期也一致时才显示日期。更新 PD-510。依据 SRC-501 s.12(1)–(2) p8、s.2(b) p4、s.6(a) p5，SRC-500 Art. 15(2) p39、Art. 19(1) p44、Art. 19(3) p46、附表二第三部分 s.20 pp.372–373。
+3. 在审申请的年龄与居住条件显示原递交日。原递交日居住期不足的公民之妻，时间条件为 `NOT_MET`，省略新申请的未来达标日期及预测假设。结果页和对比页的中英文总说明补明原递交日的用法。依据 SRC-500 Art. 15(1)(a) p39、Art. 19(1) p44、Art. 19(3) p46，SRC-501 s.12(2) p8。
+
+### 2. 怎么验证的
+
+- 先在旧实现运行 `VITEST_MAX_WORKERS=4 pnpm --filter @uk-immigration/engine test test/malaysia-amendment.test.ts`，七条新预期失败并复现审核问题。
+- `pdftotext` 核对 SRC-500 的 Art. 15、18、19、SRC-501 的 s.12，`shasum -a 256` 核对两份快照与来源登记一致。
+- 用 `git archive HEAD` 取改动前的引擎，逐字段比较 288 组中英文现行法律输出，全部一致。中英文旧链接用例也逐字段核对补答前后的现行栏。
+- `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 退出 0。仓库合计 9,988 项测试通过，1 项跳过。
+- `pnpm build` 退出 0，生成 84 个静态页面。 `git diff --check` 与 `node scripts/check-sensitive.mjs --all` 通过。
+
+### 3. 没做或没验证的
+
+- 浏览器验收与 E2E 由统筹运行，Git 提交由统筹代办。
+
+### 4. 发现与建议
+
+- SRC-501 s.11(a)(iii) p7 的境外出生派生子女登记仍在评估范围外。

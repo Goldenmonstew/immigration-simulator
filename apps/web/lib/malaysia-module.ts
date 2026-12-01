@@ -96,9 +96,10 @@ function run(draft: MalaysiaDraft, locale: Locale): CountryResult {
     // Categories 3 and 4 and RP-T, which can be before the application date.
     // An REP participant's child, a former citizen's Residence Pass
     // (Category 5) and the citizenship routes give the application date
-    // itself, so they get no sentence.
+    // itself (the original filing date for pending citizenship cases).
     if (
       pathway.timeStatus === 'MET' &&
+      !pathway.id.startsWith('my.cit.') &&
       pathway.timeEarliestDate &&
       pathway.timeEarliestDate < draft.simulationDate
     )

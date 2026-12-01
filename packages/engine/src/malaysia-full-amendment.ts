@@ -4,14 +4,19 @@ import {
   assessChildRegistration,
   assessNaturalisation,
   assessWifeRegistration,
+  couldMeetResidenceAtFiling,
   pendingRegistrationOath,
 } from './malaysia-full-citizenship';
 import { MY_FULL_PATHWAYS, myAssessors } from './malaysia-full';
 import {
   assemble,
+  age,
+  birthday,
   context,
   info,
   ref,
+  timing,
+  v,
   type MyCheck,
   type MyContext,
   type MyFullRequest,
@@ -206,17 +211,17 @@ function saving(
           ) +
           (filedOn
             ? L(
-                `按所填递交日 ${filedOn} 评估，不随模拟日期变化。`,
-                ` assessed on the filing date entered, ${filedOn}, whatever the simulation date.`,
+                `以申请日为准的条件按原递交日 ${filedOn} 核对。`,
+                ` requirements tied to the application date are checked on the original filing date, ${filedOn}.`,
               )
             : L(
-                '未填递交日，以申请日为准的条件待确认。',
-                ' No filing date is entered, so conditions checked on the application date are open.',
+                '未填递交日。只有在所有可能的原递交日结论都相同时，才给出确定的申请日条件结论。',
+                ' No filing date is entered. A requirement tied to the application date gets a definite result only if it is the same on every possible filing date.',
               ))
         : (pending === undefined
             ? L(
-                '未填是否已有该路径的在审申请。生效前已递交、生效时仍在审理的申请按未修正的条文，以原递交日评估（s.12(2)）。以申请日为准的条件和年限待确认。',
-                ' Whether an application on this route is pending is not entered. One made before the Act comes into operation and still pending then is assessed under the unamended text on its filing date (s.12(2)). Conditions and timing that depend on the application date are open.',
+                '未填是否已有该路径的在审申请。生效前已递交、生效时仍在审理的申请按未修正的条文，以原递交日核对申请日条件（s.12(2)）。只有在各种情形下结论相同时，才给出确定结果。',
+                ' Whether an application on this route is pending is not entered. One made before the Act comes into operation and still pending then is assessed under the unamended text, using its original filing date for requirements tied to that date (s.12(2)). A result is definite only when it agrees across the possible cases.',
               )
             : L(
                 '所填没有该路径的在审申请，按修正后的条文评估。',
@@ -241,11 +246,25 @@ function saving(
 const kept = (pathway: MyPathway) =>
   pathway.checks.filter((c) => c.id !== 'my.cit.constitution-amendment');
 
-function openApplicationDate(check: MyCheck, explanation: string): MyCheck {
+function checkWithoutFilingDate(
+  ctx: MyContext,
+  check: MyCheck,
+  status: MyCheck['status'],
+): MyCheck {
   return {
     ...check,
-    status: 'UNKNOWN',
-    explanation: check.explanation + explanation,
+    status,
+    explanation:
+      check.explanation +
+      (status === 'UNKNOWN'
+        ? ctx.L(
+            '未填在审申请的递交日，无法确认原递交日是否满足。',
+            ' The pending application’s filing date is not entered, so the result on that date needs confirmation.',
+          )
+        : ctx.L(
+            `未填在审申请的递交日。按截至模拟日的所有可能递交日核对，此项均${statusText(ctx, status)}。`,
+            ` The pending application’s filing date is not entered. This requirement is ${statusText(ctx, status)} on every possible filing date up to the simulation date.`,
+          )),
   };
 }
 
@@ -260,29 +279,64 @@ function assessPending(
   filedOn: IsoDate | undefined,
 ): MyPathway {
   const route = amendedRoutes[id];
-  const filed = filedOn
-    ? context({ ...ctx.req, applicationDate: filedOn })
-    : ctx;
+  const latestFiling = { ...ctx, date: ctx.req.simulationDate };
+  const filed = filedOn ? { ...ctx, date: filedOn } : latestFiling;
   const old = route.assess(filed);
-  const amended = route.assess(filed, true);
+  const amended = route.assess(latestFiling, true);
+  const naturalisation = id === 'my.cit.naturalisation';
+  const child = id === 'my.cit.child-registration';
+  const born = ctx.req.dateOfBirth;
+  const yearsAtSimulation = age(born, latestFiling.date);
   const after = (p: MyPathway) =>
     p.checks.find((c) => c.id === 'my.cit.after-grant');
-  const afterGrant = after(amended);
+  const afterGrant =
+    child && yearsAtSimulation !== undefined && yearsAtSimulation >= a.newMinAge
+      ? undefined
+      : after(amended);
   const checks = kept(old)
     .filter((c) => c.id !== 'my.cit.after-grant')
     .map((c) => {
-      if (c.id === registrationOath && id !== 'my.cit.naturalisation')
-        return pendingRegistrationOath(filed, filedOn);
-      if (!filedOn && counts(c) && onApplicationDate.includes(c.id))
-        return openApplicationDate(
+      if (c.id === registrationOath && !naturalisation)
+        return pendingRegistrationOath(ctx);
+      if (filedOn && onApplicationDate.includes(c.id))
+        return {
+          ...c,
+          explanation:
+            ctx.L(
+              `按原递交日 ${filedOn} 核对。`,
+              `Checked on the original filing date, ${filedOn}. `,
+            ) + c.explanation,
+        };
+      if (!filedOn && c.id === 'my.cit.age') {
+        // Age increases with time. A child still under the ceiling will have
+        // been under it earlier; a naturalisation applicant still too young
+        // cannot have met the minimum sooner (SRC-500 Arts. 15(2), 19(1)).
+        const definite = c.status === (child ? 'MET' : 'NOT_MET');
+        return checkWithoutFilingDate(ctx, c, definite ? c.status : 'UNKNOWN');
+      }
+      if (!filedOn && c.id === 'my.cit.residence')
+        return checkWithoutFilingDate(
+          ctx,
           c,
-          ctx.L(
-            '未填在审申请的递交日，无法按递交日核对。',
-            ' The pending application’s filing date is not entered, so this cannot be checked on that date.',
-          ),
+          couldMeetResidenceAtFiling(ctx, naturalisation)
+            ? 'UNKNOWN'
+            : 'NOT_MET',
         );
       return c;
     });
+  const timedChecks = checks.filter((c) => onApplicationDate.includes(c.id));
+  const adult = born && birthday(born, v.naturalisation.value.minAge);
+  const missedTime =
+    timedChecks.some((c) => c.status === 'NOT_MET') ||
+    (!filedOn &&
+      naturalisation &&
+      adult !== undefined &&
+      !couldMeetResidenceAtFiling(ctx, true, adult));
+  const time = missedTime
+    ? timing(null, filed.date)
+    : timedChecks.every((c) => c.status === 'MET')
+      ? { timeStatus: 'MET' as const, timeEarliestDate: filedOn }
+      : timing(undefined, filed.date);
   return assemble(
     filed,
     id,
@@ -294,15 +348,8 @@ function assessPending(
     ],
     {
       discretionary: route.discretionary,
-      time: !old.timeStatus
-        ? undefined
-        : filedOn
-          ? {
-              timeStatus: old.timeStatus,
-              timeEarliestDate: old.timeEarliestDate,
-            }
-          : { timeStatus: 'UNKNOWN' },
-      assumptions: filedOn ? old.assumptions : [],
+      requirementsUnmet: missedTime,
+      time,
     },
   );
 }
@@ -314,28 +361,42 @@ function assessAmended(ctx: MyContext, id: AmendedRoute): MyPathway {
   if (pending) return assessPending(ctx, id, answers?.[route.filedOn]);
   const old = route.assess(ctx);
   const amended = route.assess(ctx, true);
+  const existing =
+    pending === undefined ? assessPending(ctx, id, undefined) : undefined;
   const byId = new Map(old.checks.map((c) => [c.id, c]));
-  const sameTime =
-    amended.timeStatus === old.timeStatus &&
-    amended.timeEarliestDate === old.timeEarliestDate;
-  const showTime = pending === false && sameTime;
+  const sameTimeStatus = amended.timeStatus === old.timeStatus;
+  const sameTimeDate = amended.timeEarliestDate === old.timeEarliestDate;
+  const sameTime = sameTimeStatus && sameTimeDate;
+  const agreedTimeStatus = existing
+    ? sameTimeStatus && amended.timeStatus === existing.timeStatus
+    : sameTime;
+  const timeStatus = agreedTimeStatus ? amended.timeStatus : 'UNKNOWN';
+  const timeEarliestDate =
+    sameTime &&
+    (!existing || amended.timeEarliestDate === existing.timeEarliestDate)
+      ? amended.timeEarliestDate
+      : undefined;
   const checks = kept(amended).map((c) => {
     const merged = mergeCheck(ctx, c, byId.get(c.id));
-    // A pending application could instead be assessed on an earlier filing
-    // date under the unamended text (SRC-501 s.12(2) p8).
     if (
-      pending === undefined &&
-      counts(merged) &&
-      onApplicationDate.includes(c.id)
+      !existing ||
+      !(onApplicationDate.includes(c.id) || c.id === registrationOath)
     )
-      return openApplicationDate(
-        merged,
+      return merged;
+    const filed = existing.checks.find((item) => item.id === c.id)!;
+    if (merged.status === filed.status && merged.kind === filed.kind)
+      return merged;
+    const base = counts(merged) ? merged : filed;
+    return {
+      ...base,
+      status: merged.status === filed.status ? merged.status : 'UNKNOWN',
+      explanation:
+        merged.explanation +
         ctx.L(
-          '未填是否已有在审申请。以上按模拟日期核对。若适用 s.12(2)，须按原递交日重新核对，此项待确认。',
-          ' Whether an application is pending is not entered. The explanation above uses the simulation date. If s.12(2) applies, the filing date must be used instead, so this condition is open.',
+          `若已有在审申请，按保留条款 s.12(2) 核对：${filed.explanation}此情形${statusText(ctx, filed.status)}。`,
+          ` If an application is pending, under saving clause s.12(2): ${filed.explanation} In that case this is ${statusText(ctx, filed.status)}.`,
         ),
-      );
-    return merged;
+    };
   });
   return assemble(
     ctx,
@@ -347,15 +408,15 @@ function assessAmended(ctx: MyContext, id: AmendedRoute): MyPathway {
     ],
     {
       discretionary: route.discretionary,
-      time: !amended.timeStatus
-        ? undefined
-        : showTime
-          ? {
-              timeStatus: amended.timeStatus,
-              timeEarliestDate: amended.timeEarliestDate,
-            }
-          : { timeStatus: 'UNKNOWN' },
-      assumptions: showTime ? amended.assumptions : [],
+      requirementsUnmet:
+        amended.status === 'NOT_MET' &&
+        old.status === 'NOT_MET' &&
+        (!existing || existing.status === 'NOT_MET'),
+      time: timeStatus && {
+        timeStatus,
+        ...(timeEarliestDate && { timeEarliestDate }),
+      },
+      assumptions: timeEarliestDate ? amended.assumptions : [],
     },
   );
 }

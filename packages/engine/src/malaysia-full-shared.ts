@@ -565,6 +565,7 @@ export function assemble(
   checks: MyCheck[],
   options: {
     discretionary?: boolean;
+    requirementsUnmet?: boolean;
     time?: { timeStatus: PilotStatus; timeEarliestDate?: IsoDate };
     assumptions?: string[];
   } = {},
@@ -575,7 +576,7 @@ export function assemble(
     (c) => c.id.endsWith('.category') && c.status === 'NOT_MET',
   )
     ? 'NOT_APPLICABLE'
-    : required.some((c) => c.status === 'NOT_MET')
+    : options.requirementsUnmet || required.some((c) => c.status === 'NOT_MET')
       ? 'NOT_MET'
       : required.some((c) => c.status === 'UNKNOWN')
         ? 'UNKNOWN'
