@@ -96,3 +96,45 @@
 - 每周来源核对对 SRC-502 的加密响应只能报"变"或失败；本次用 `length=300` 一次取到全部记录，比旧快照（start=100，只有最后 20 条）更便于人工复核，可考虑写进核对脚本的说明。
 - 已刊宪、生效日未定的法律目前只能用 `ANNOUNCED_NOT_IN_FORCE`；若以后多个国家都有这类文件，可以考虑给 `RuleSet.status` 加"已立法、生效日未定"一类（本任务不做）。
 - 离线缓存版本：main 上批次合并后有过"更新离线缓存版本"的提交；本任务改了马来西亚页面的内容，合并时是否要升版本由协调员按惯例处理。
+
+## 审核修正（review153-1）
+
+第一轮 Codex 审核：4 个问题、1 条风险、1 条建议。分支由协调员合入 main 后从 `821941c0` 继续。每项先写测试并确认在旧代码上失败，再改实现。
+
+### 1. 做了什么
+
+| PROGRESS | Commit | 要点 |
+|---|---|---|
+| 2085 | `Fix: 马来西亚修正案一栏的在审申请按原递交日、两种读法贯穿获批后说明与日期（review153-1）` | 引擎：在审申请按原递交日评估；获批后说明、15A 年龄与日期分歧都写明两种读法并附 PD-510；公民之妻"登记的性质"含马来语；未满 18 岁公民之妻的宣誓提示 |
+| 2086 | `Fix: 马来西亚修正案一栏的问卷与说明按审核修正（review153-1）` | 问卷与分享、结果页与对比页说明、变更记录 |
+| 2087 | `Docs: 任务 153 审核修正（review153-1）的待定事项与报告` | PD-417、PD-510 与本节 |
+
+- **问题 1（在审申请按模拟日重算）**：原来的单选题改为三条路径各问一题（"已递交归化申请、仍在审理中"等，只在该路径被评估时显示），答"是"才问"递交日"。引擎请求相应改为 `pendingNaturalisation`／`pendingNaturalisationOn`、`pendingWife`／`pendingWifeOn`、`pendingChild`／`pendingChildOn`（只有第二栏读）。第二栏对在审的路径按未修正条文、以所填递交日为申请日评估年龄、年限与登记宣誓的年龄条件，不随模拟日或对比页日期变化；没填递交日时，这些以申请日为准的条件与年限为 `UNKNOWN`。保留条款说明、问卷提示、变更记录和 PD-417 都改为"生效前已递交、生效时仍在审理"。审核复现（19 岁时已递交子女登记申请，对比页调到 21 岁）现在第二栏年龄仍为满足。
+  - 测试：E: a registration filed at 19 stays met when the simulation date moves to 21；E: without the filing date, conditions on the application date are open；W: a registration filed at 19 stays met in the comparison at 21；W: the notice limits the change…（变更记录的限定）。
+- **问题 2（PD-510 没有贯穿）**：
+  - 信息项（获批后说明、Art. 15A 的特殊情形）两种条文说法不同或只有一种条文有时，并列"按修正后的条文：…按未修正的条文：…"，写明 s.12 没有规定获批后发生的事实适用哪种条文（15A 则写 s.12(1) 的适用范围未写明），状态为待确认并附 PD-510。在审申请的路径同样如此，不再只展示旧法说明。
+  - 两种读法年限日期不同时，保留条款说明列出两个日期（审核例子：2028-06-01 与 2031-06-01）并附 PD-510，路径的待定细节因此含 PD-510。
+  - 状态相同但说明不同的条件，不再写"结论相同"，改为"按未修正的条文（较宽读法，PD-510）：<未修正条文的说明>此项同样<状态>"。
+  - 测试：E: a minor’s earliest date under the two readings is open with PD-510；E: what follows the grant is given under both texts with PD-510；E: the new Malay requirement is open, and the route with it；E: a pending registration has no Malay requirement。
+- **问题 3（两处说明与原文不符）**：第二栏公民之妻"登记的性质"改为"政府认可居住、品格与足够的马来语知识后……有权登记"，来源加 SRC-501 s.2(a)；结果页与对比页说明改为"在本工具评估的路径中，修正案只改变归化与登记为公民的条件"。测试：E: the new Malay requirement…（entitlement 断言）；W: the notice limits the change to the routes assessed…。
+- **问题 4（分享携带两栏都不用的答案）**：马来语自评对公民之妻登记只在该路径不在审时询问（字段表的 `reads` 加 `unlessPending`，显隐范围 `MyScope` 加所选且在审的路径）；只选公民之妻且已在审时，"语言"一节整节不显示，分享信封里没有 `language.malay`。在审题按路径拆开后，分享只保留所选路径的答案。测试：W: a share carries only the pending answers and Malay rating some column reads（审核的两个复现）；W: each pending application question shows for its own route only…；回读用例 "a pending answer is not a yes or no"。
+- **风险**：申请人可能未满 18 岁（生日未填或未满 18）时，第二栏公民之妻的获批后说明也给出新 Art. 18(1a) 的宣誓提示（来源加 s.5）。测试：E: a wife who may be under 18 is told about the new oath (review153-1 risk)。
+- **建议**：结果页与对比页说明、保留条款说明都写明"本栏假设各条同日生效（修正案允许各条分别指定生效日）"。
+
+### 2. 怎么验证的
+
+- 新测试先在旧实现上运行：引擎 10 项失败；web 把五个页面文件临时换回上一提交后运行，9 项失败；恢复后全部通过。
+- 现行规则一栏：同一临时脚本对 3000 组随机请求、中英两种语言跑 `evaluateMalaysiaFull`，输出的 SHA-256 与任务开始时相同（`127c4edc…`）；web 用例"the result shows the current rules and the Act A1752 column…"仍逐条比较第一栏与引擎输出。
+- 完整验收（`<scratchpad>/gate-153-review1.log`）：GATE_REVIEW1_PLACEHOLDER
+- e2e（端口 4524，`<scratchpad>/e2e-153-review1.log`）：E2E_REVIEW1_PLACEHOLDER。新增 e2e 里改为回答"已递交归化申请"：答"是"出现递交日，改回"否"递交日消失。跑完删除 `apps/e2e/test-results`，端口无监听。
+
+### 3. 没做或没验证的（评估边界）
+
+- s.5 的宣誓义务按登记时的年龄适用：子女登记一律提示；公民之妻只在可能未满 18 岁时提示；归化不涉及（Art. 19 的申请人至少 18 岁）。
+- s.9（Art. 26A：父母放弃或被褫夺国籍时，未成年登记子女可被褫夺的年龄范围由 21 改为 18）与 s.11（附表二第二部分依法取得公民身份的修改，含新第 3 条：境外出生、父母一方为不在联邦居住的依法公民者，其子女须登记）未建模；这些不属于本工具评估的三条申请路径。
+- 递交日只核对不晚于模拟日期；没有核对它是否早于修正案生效日（生效日未定），按"现在仍在审理"的问法视为生效前已递交。
+- 截图没有重拍（页面结构未变，只改了文案与问卷题目）。
+
+### 4. 发现与建议
+
+- 无新增。
