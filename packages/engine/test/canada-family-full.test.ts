@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { evaluateCanadaFull } from '../src';
 import type { FamilyAnswers } from '../src/canada-full/family';
@@ -682,3 +683,130 @@ test.each([
       expect(result.status).toBe('MET');
   },
 );
+
+test('task 148: R74 notes the expired R117(9)(d) public policy (SRC-570)', () => {
+  const check = filedFamily({}).checks.find((c) => c.id === 'CA-R74')!;
+  expect(check.explanation).toContain('2026-09-10');
+  expect(check.explanation).toContain('117(9)(d)');
+  expect(check.sources.map((s) => s.srcId)).toContain('SRC-570');
+  // review148-1 #3: both statutory exceptions, the class-specific sponsor
+  // scope and the "would not have made the sponsor ineligible" condition.
+  expect(check.explanation).toContain('s.117(10)');
+  expect(check.explanation).toContain('s.125(2)');
+  expect(check.explanation).toContain('不会使担保人');
+  const en = evaluateCanadaFull({
+    simulationDate: '2026-11-23',
+    dateOfBirth: '1990-01-01',
+    locale: 'en',
+    family: { ...base, filingDate: undefined },
+    federal,
+  })
+    .columns[0].pathways.find((p) => p.id === 'CA-FAMILY')!
+    .checks.find((c) => c.id === 'CA-R74')!;
+  expect(en.explanation).toContain(
+    'family class: a spouse, common-law partner, conjugal partner or dependent child; SCLPC class: a spouse or common-law partner',
+  );
+  expect(en.explanation).toContain(
+    'would not have made the sponsor ineligible',
+  );
+  // review148-2 risk: applications received before 2019-05-31 qualify only
+  // if still in process then or later reconsidered or sent back.
+  expect(check.explanation).toContain('2019-05-31');
+  expect(check.explanation).toContain('发回重审');
+  expect(en.explanation).toContain('sent back for redetermination');
+  // review148-3: the statutory wording — a non-accompanying family member at
+  // the sponsor's own PR application who was not examined; declaring alone
+  // does not avoid it.
+  expect(check.explanation).not.toContain('未经申报');
+  expect(check.explanation).toContain('不随行家庭成员且未接受检查');
+  expect(check.explanation).toContain('已申报但未受检');
+  expect(en.explanation).toContain(
+    'at the time of that application, the person was a non-accompanying family member of the sponsor and was not examined',
+  );
+  expect(en.explanation).toContain('declared but not examined');
+  // review148-5: the boundary is a final decision made before 2019-05-31,
+  // and the after-deadline send-back clause covers only receipts in the
+  // policy period (SRC-570).
+  expect(check.explanation).toContain(
+    '2019-05-31 前收件、且在该日前尚无最终决定的申请，符合时间条件',
+  );
+  expect(check.explanation).toContain(
+    '2019-05-31 至 2026-09-10 收件的申请，符合时间条件，包括在 2026-09-10 后发回重审的申请',
+  );
+  expect(check.explanation).toContain(
+    '该期间内待重新考虑，或经上诉或司法复核发回 IRCC 作新决定的申请，也符合时间条件',
+  );
+  expect(en.explanation).toContain(
+    'received before 2019-05-31 with no final decision made before that date',
+  );
+  expect(en.explanation).toContain(
+    'received from 2019-05-31 to 2026-09-10 meets it, including one sent back for redetermination after 2026-09-10',
+  );
+  for (const text of [check.explanation, en.explanation]) {
+    expect(text).not.toContain('当日已结案');
+    expect(text).not.toContain('当日仍在审');
+    expect(text).not.toContain('不影响');
+    expect(text).not.toContain('closed by that date');
+    expect(text).not.toContain('does not change that');
+  }
+});
+
+// review148-4 #2: a sponsor who never applied for permanent residence (for
+// example a Canadian citizen by birth) has no non-accompanying family member
+// from such an application; the question's "yes" covers that case.
+test.each([
+  [true, 'MET'],
+  [false, 'NOT_MET'],
+  [undefined, 'UNKNOWN'],
+] as const)(
+  'task 148: citizen-by-birth sponsor of a partner and accompanying child, prior-application answer %s → %s',
+  (answer, expected) => {
+    const result = filedFamily(
+      {
+        child: {
+          ...base.child,
+          custodyAndConsentReady: true,
+          priorDisclosureExamOrExceptionConfirmed: answer,
+        },
+      },
+      undefined,
+      undefined,
+      undefined,
+      [accompanyingMinor],
+    );
+    expect(result.checks.find((c) => c.id === 'CA-R74')?.status).toBe(expected);
+  },
+);
+
+// review148-4 #1: the result text, the question and the register note follow
+// the same statutory wording.
+test('task 148: R117(9)(d) wording matches in the result, question and register', () => {
+  const register = readFileSync(
+    new URL('../../../docs/SOURCES.md', import.meta.url),
+    'utf8',
+  );
+  const note = register.slice(register.indexOf('### SRC-570 '));
+  const section = note.slice(0, note.indexOf('\n### ', 1));
+  expect(section).not.toContain('未申报或未接受检查');
+  expect(section).toContain('不随行家庭成员且未接受检查');
+  const form = readFileSync(
+    new URL('../../../apps/web/i18n/countries/canada-form.ts', import.meta.url),
+    'utf8',
+  );
+  expect(form).toContain(
+    '担保人从未申请过永久居民身份（例如出生即为加拿大公民）',
+  );
+  expect(form).toContain(
+    'The sponsor never applied for permanent residence (for example, a Canadian citizen by birth)',
+  );
+  const zh = filedFamily({}).checks.find((c) => c.id === 'CA-R74')!.explanation;
+  expect(zh).toContain('不随行家庭成员且未接受检查');
+  expect(zh).toContain('且在该日前尚无最终决定');
+  const transition = section.slice(
+    section.indexOf('"Applications received on or before September 10, 2026"'),
+  );
+  expect(transition).toContain(
+    '2019-05-31 前收件、且在该日前尚无最终决定的申请，符合时间条件',
+  );
+  expect(transition).not.toContain('当日已结案');
+});

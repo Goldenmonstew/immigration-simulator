@@ -573,3 +573,14 @@ test('IRPR s.62 counts the report date and excludes only later days, unless late
       .status,
   ).toBe('MET');
 });
+
+test('task 148: a child accompanying a parent abroad is under 22 and not a spouse (IRPR s.61(6))', () => {
+  const c = check(pr(), '03');
+  expect(c.explanation).toContain('under 22');
+  expect(c.explanation).toContain('s.61(6)');
+  expect(c.sources).toContainEqual({
+    srcId: 'SRC-261',
+    locator: 'IRPR s.61(6)',
+    url: 'https://laws-lois.justice.gc.ca/eng/XML/SOR-2002-227.xml',
+  });
+});
