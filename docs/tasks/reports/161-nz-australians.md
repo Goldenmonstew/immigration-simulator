@@ -47,3 +47,37 @@ INZ 面向澳大利亚旅客的官方网页另确认，保住连续居民身份�
 ## 4. 发现与建议
 
 - 若需处理近期重新获签、希望引用前一张签证宽限的个案，向 INZ 核对 PD-547。当前资料还无法确认两次签证的衔接依据，相关检查保持 `UNKNOWN`。
+
+## 审核修正（review161-1）
+
+### 1. 做了什么
+
+建议的 commit 为 `Fix: 修正新西兰永居证据、行程与改期核对（review161-1）`，对应 PROGRESS 2342。
+
+- 未返境的行程可以留空返境日并完成问卷，在旧版 v1 格式和新分享中都能回读。到埠居民签证按实际离境日、核实日期和签证失效日期计算，在境日计入有居民身份的离境日。持签期和宽限仍由原政策参数核对。见 SRC-676 RV2.5(a)–(b)、RV2.5.1 和 SRC-679 RV1.15.5。
+- 安家方式分别核对主申最近 12 个月的居民在境日和原居民签证申请中每位随同家属的两年在境总数。两段主申记录中有一段待确认时，另一段可供适用的承诺方式使用。见 SRC-676 RV2.5.20(a)(i)–(ii)、(d)。
+- 缺永居签证依据时，依据旧有获批、首入与行程记录判断能否排除到埠获签。仍有可能时，持签期及依赖这份记录的在境评估为 `UNKNOWN`。独立成立的其他承诺方式仍可给结论。明确选择其他签证按原方式评估。旅行条件与入籍的选择各用于本身的路径。见 SRC-678 R5.30.1(a) 和 PD-545、PD-546。
+- 居住记录和递交步骤都会提示只填写递交地点时的行程冲突，普通居民签证的所在地仍优先取递交地点。永久居民签证的税务确认和协定答案分别保存作答时的窗口截止日。改期后缺新窗口证据时，该方式待确认，返回原日期可用原答项。问卷及分享按适用范围过滤，暂不适用的答项留在本机草稿。见 SRC-676 RV2.5.5(b)、SRC-679 RV1.15.10(a)–(d) 和 PD-222。
+
+文件归组
+
+- 引擎和游戏类型涉及 `packages/engine/src/{index,new-zealand,new-zealand-checks,new-zealand-full,new-zealand-resident}.ts`、`packages/game/src/packs/nz/rules.ts`。
+- 网页涉及 `apps/web/app/new-zealand/simulate/{nz-fields,page}.tsx`、`apps/web/i18n/countries/new-zealand-form.ts`、`apps/web/lib/new-zealand-{draft,fields,module,policy,whatif}.ts`。
+- 回归涉及 `packages/engine/test/new-zealand-resident.test.ts`、`apps/web/test/{new-zealand,new-zealand-questionnaire}.test.tsx`、`apps/web/test/new-zealand-task161-compat.test.ts`、`apps/web/test/fixtures/new-zealand-task161-main.json`。
+- 记录涉及 `docs/{SOURCES,pending-details}.md`、`docs/tasks/reports/161-nz-australians.md`、`PROGRESS.md`。
+
+### 2. 怎么验证的
+
+- `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 退出码 0，共 **11,266 项通过，1 项跳过**。引擎 6,852 项、游戏 1,632 项、网页 2,678 项，其余 104 项来自 error-report、policy-data 和脚本。网页定向 ESLint、网页类型检查、引擎与游戏包的独立构建也通过。
+- `git diff --check`、`node scripts/check-sensitive.mjs --all` 与建议提交信息的敏感检查均通过。
+- 用 `git archive origin/main` 从 `f118aa57` 生成 3 组只选永居的输入、完成草稿与旧分享。连同已有 11 组案例和两个游戏角色存档、结局链接回归。逐项比对检查指纹，依据仍不明的案例允许相关永居检查和路径汇总变化。
+- 表驱动用例覆盖未返境的离境日和宽限边界、主申与多名家属的天数、签证依据缺答和答否、两种所在地答项与行程冲突、改期分享时签证证据最后覆盖日及次日、四项签证日期回读，以及两个税务答项独立更新。
+- 用 `shasum -a 256` 复核 SRC-676 至 SRC-679 的四份现有快照，与登记一致。
+
+### 3. 没做或没验证的
+
+- Git 暂存、提交、浏览器视觉验收及 e2e 由统筹执行。本轮复用了已归档的官网快照。
+
+### 4. 发现与建议
+
+- 重新获签后能否在宽限内援引前一张签证仍按 PD-547 待确认，应以 INZ 的前签与新签记录核实。

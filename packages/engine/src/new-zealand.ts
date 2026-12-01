@@ -19,10 +19,14 @@ export const NZ_RESIDENT_CATEGORIES = [
 
 export type NzResidentCategory = (typeof NZ_RESIDENT_CATEGORIES)[number];
 
-/** Left New Zealand on `departed`, came back on `returned`. */
+/** Left New Zealand on `departed`; an absent return date records an ongoing trip. */
 export interface NzTrip {
   departed: IsoDate;
-  returned: IsoDate;
+  returned?: IsoDate;
+}
+
+export function nzTripAwayOn({ departed, returned }: NzTrip, on: IsoDate) {
+  return departed < on && (returned === undefined || on < returned);
 }
 
 export interface NzRequest {
@@ -43,7 +47,7 @@ export interface NzRequest {
   conditions?: 'none' | 'met' | 'outstanding';
   /** Included as a partner or child in someone else's resident visa. */
   nonPrincipal?: boolean;
-  trips: NzTrip[];
+  trips: (NzTrip & { returned: IsoDate })[];
   locale?: Locale;
 }
 

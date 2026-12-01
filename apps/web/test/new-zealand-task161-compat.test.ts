@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import {
   evaluateNewZealandFull,
-  type CountryResult,
+  type CountryPathway,
 } from '@uk-immigration/engine';
 import { loadCharacter } from '@uk-immigration/game/nz';
 import { afterEach, expect, test, vi } from 'vitest';
@@ -18,17 +18,20 @@ const digest = (value: unknown) =>
   createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 16);
 
 function expectMain(
-  result: CountryResult,
-  expected: (typeof baseline.cases)[number]['direct'],
+  pathways: CountryPathway[],
+  expected: {
+    id: string;
+    path: string;
+    checks: Partial<Record<string, string>>;
+  }[],
   changes: boolean,
+  pathStatus = 'UNKNOWN',
 ) {
-  expect(result.columns[0].pathways.map(({ id }) => id)).toEqual(
-    expected.map(({ id }) => id),
-  );
-  result.columns[0].pathways.forEach(({ id, checks, ...path }, index) => {
+  expect(pathways.map(({ id }) => id)).toEqual(expected.map(({ id }) => id));
+  pathways.forEach(({ id, checks, ...path }, index) => {
     const main = expected[index];
     const changed = changes && id === 'NZ-PRV';
-    if (changed) expect(path.status).toBe('UNKNOWN');
+    if (changed) expect(path.status).toBe(pathStatus);
     else expect(digest(path), id).toBe(main.path);
     expect(
       checks.map(({ id }) => id),
@@ -41,27 +44,45 @@ function expectMain(
           check.id === 'NZ-P2-1' ? 'PD-545' : 'PD-546',
         ]);
       } else {
-        expect(digest(check), `${id}/${check.id}`).toBe(
-          (main.checks as Record<string, string>)[check.id],
-        );
+        expect(digest(check), `${id}/${check.id}`).toBe(main.checks[check.id]);
       }
     }
   });
 }
 
-test.each(baseline.cases)(
+const casesWithUnconfirmedBasis = [
+  'all paths with missing evidence',
+  'resident with no trips',
+  'answered onshore during a listed trip',
+  'answered overseas on arrival day',
+  'resident visa expires overseas',
+  'legacy Australian citizenship basis',
+  'legacy Australian travel variation basis',
+  'other visas with filled evidence',
+];
+
+test.each([
+  ...baseline.cases.map((sample) => ({
+    ...sample,
+    changed: casesWithUnconfirmedBasis.includes(sample.name),
+  })),
+  ...baseline.reviewCases,
+])(
   'task 161 matches origin/main per check, old draft and old link: $name',
-  ({ name, draft: stored, link, direct, web }) => {
+  ({ name, draft: stored, link, direct, web, changed }) => {
     const draft = stored as NzDraft;
-    const changed = name.startsWith('legacy Australian');
+    const results = evaluateNewZealandFull({
+      ...draft.answers,
+      simulationDate: draft.simulationDate,
+      locale: 'en',
+    }).columns[0].pathways;
     expectMain(
-      evaluateNewZealandFull({
-        ...draft.answers,
-        simulationDate: draft.simulationDate,
-        locale: 'en',
-      }),
+      direct.length === 1
+        ? results.filter(({ id }) => id === 'NZ-PRV')
+        : results,
       direct,
       changed,
+      name === 'other visas with filled evidence' ? 'NOT_MET' : undefined,
     );
     vi.stubGlobal('localStorage', {
       getItem: (key: string) =>
@@ -69,11 +90,11 @@ test.each(baseline.cases)(
     });
     const saved = draftStorage(nz).draft;
     expect(saved?.completed).toBe(true);
-    expectMain(nz.run(saved!, 'en'), web, changed);
+    expectMain(nz.run(saved!, 'en').columns[0].pathways, web, changed);
     for (const prefix of ['#s=', '#draft=']) {
       const shared = linkedResultDraft(nz, prefix + link)?.draft;
       expect(shared?.completed).toBe(true);
-      expectMain(nz.run(shared!, 'en'), web, changed);
+      expectMain(nz.run(shared!, 'en').columns[0].pathways, web, changed);
     }
   },
 );
@@ -89,10 +110,6 @@ test.each(baseline.games)(
     expect(digest(nzShell.previewGameSave(character).state)).toBe(state);
     const draft = linkedResultDraft(nz, '#s=' + link)?.draft;
     expect(draft?.completed).toBe(true);
-    expectMain(
-      nz.run(draft!, 'en'),
-      web as (typeof baseline.cases)[number]['web'],
-      false,
-    );
+    expectMain(nz.run(draft!, 'en').columns[0].pathways, web, false);
   },
 );

@@ -1,5 +1,8 @@
 import {
   nzAustralianPrvApplies,
+  nzPrvCommitmentsApply,
+  nzTripAwayOn,
+  nzTravelUsesPrvCommitments,
   type Locale,
   type NzFullRequest,
 } from '@uk-immigration/engine';
@@ -24,6 +27,7 @@ import {
   lodgementFields,
   parentFields,
   partnerFields,
+  prvCommitmentFields,
   prvFields,
   religiousFields,
   residentRecordFields,
@@ -67,7 +71,9 @@ export interface NzSection {
   /** Shown only for these goals; omitted for every selection. */
   goals?: readonly NzGoal[];
   fields: NzField[];
-  when?: (draft: Pick<NzDraft, 'answers' | 'simulationDate'>) => boolean;
+  when?: (
+    draft: Pick<NzDraft, 'answers' | 'simulationDate' | 'goals'>,
+  ) => boolean;
 }
 
 const residenceGoals: NzGoal[] = [
@@ -118,6 +124,23 @@ export const nzStepDefinitions: {
     goals: nzGoalGroups.resident,
     sections: [
       { path: ['resident', 'prv'], fields: prvFields },
+      {
+        path: ['resident', 'prv'],
+        fields: prvCommitmentFields,
+        goals: ['travel', 'prv'],
+        when: ({ answers, simulationDate, goals }) => {
+          const evidence = answers.resident?.prv ?? {};
+          return (
+            nzPrvCommitmentsApply(answers, evidence, simulationDate) &&
+            (goals.includes('prv') ||
+              nzTravelUsesPrvCommitments(
+                answers.resident?.travel ?? {},
+                answers,
+                evidence,
+              ))
+          );
+        },
+      },
       {
         path: ['resident', 'prv'],
         fields: australianPrvFields,
@@ -303,24 +326,41 @@ const visible = (field: NzField, record: Record_) =>
 export function withoutHidden(fields: NzField[], record: Record_): Record_ {
   const kept = { ...record };
   for (const field of fields)
-    if (!visible(field, kept)) delete kept[field.name];
+    if (!field.retainWhenHidden && !visible(field, kept))
+      delete kept[field.name];
   return kept;
 }
 
 // Keep only the questions shown for the current answers; drop empty groups.
-function prune(fields: NzField[], record: Record_): Record_ {
+function prune(
+  fields: NzField[],
+  record: Record_,
+  keepHidden = false,
+): Record_ {
   const kept: Record_ = {};
   for (const field of fields) {
     const value = record[field.name];
-    if (value === undefined || !visible(field, record)) continue;
+    if (
+      value === undefined ||
+      (!visible(field, record) && !(keepHidden && field.retainWhenHidden))
+    )
+      continue;
     if (field.type === 'group') {
-      const inner = prune(field.fields, value as Record_);
+      const inner = prune(field.fields, value as Record_, keepHidden);
       if (Object.keys(inner).length) kept[field.name] = inner;
     } else if (field.type === 'list') {
       kept[field.name] = (value as Record_[]).map((row) =>
-        prune(field.fields, row),
+        prune(field.fields, row, keepHidden),
       );
-    } else kept[field.name] = value;
+    } else {
+      kept[field.name] = value;
+      if (
+        field.type === 'boolean' &&
+        field.windowEnd &&
+        record[field.windowEnd] !== undefined
+      )
+        kept[field.windowEnd] = record[field.windowEnd];
+    }
   }
   return kept;
 }
@@ -334,7 +374,11 @@ export function activeNzAnswers(draft: NzDraft): NzDraft {
       if (shown.has(step) && nzSectionShown(section, draft)) continue;
       const { path, fields } = section;
       const record = { ...recordAt(answers, path) };
-      for (const field of fields) delete record[field.name];
+      for (const field of fields) {
+        delete record[field.name];
+        if (field.type === 'boolean' && field.windowEnd)
+          delete record[field.windowEnd];
+      }
       answers = withRecordAt(answers, path, record);
     }
   });
@@ -414,6 +458,11 @@ function checkFields(
         break;
       case 'boolean':
         if (typeof value !== 'boolean') invalid();
+        if (field.windowEnd) {
+          const end = record[field.windowEnd];
+          if (end !== undefined && (typeof end !== 'string' || !validDate(end)))
+            errors[`${prefix}-${field.windowEnd}`] = 'nz.error.date';
+        }
         break;
       case 'text':
         if (typeof value !== 'string') invalid();
@@ -566,32 +615,27 @@ export function validateNzStep(draft: NzDraft) {
 }
 
 export function nzLocationWarning(draft: NzDraft): TranslationKey | undefined {
-  const { simulationDate: on, answers } = draft;
-  const inNz = answers.resident?.travel?.currentlyInNz;
-  if (inNz === undefined || !validDate(on)) return undefined;
-  const trips = answers.trips ?? [];
-  const abroad = trips.some(
+  const { simulationDate: on } = draft;
+  if (!validDate(on)) return undefined;
+  const { answers } = activeNzAnswers(draft);
+  const filing = answers.common?.residenceFiling?.filingFromOverseas;
+  const locations = [
+    answers.resident?.travel?.currentlyInNz,
+    filing === undefined ? undefined : !filing,
+  ];
+  const trips = (answers.trips ?? []).filter(
     ({ departed, returned }) =>
       validDate(departed) &&
-      validDate(returned) &&
-      departed < on &&
-      on < returned,
+      (returned === undefined || (validDate(returned) && departed <= returned)),
   );
-  const returnedToday = trips.some(
-    ({ departed, returned }) =>
-      validDate(departed) && departed <= on && returned === on,
-  );
-  // An unfinished row can warn while it is being edited. The trip's return
-  // date remains required by the existing questionnaire.
-  const open = trips.some(
-    ({ departed, returned }) =>
-      validDate(departed) &&
-      departed < on &&
-      !returned &&
-      !trips.some((trip) => trip.returned > departed && trip.returned <= on),
-  );
-  if (inNz && (abroad || open)) return 'nz.warning.inNzDuringTrip';
-  if (!inNz && !abroad && returnedToday) return 'nz.warning.abroadOnReturn';
+  const abroad = trips.some((trip) => nzTripAwayOn(trip, on));
+  if (abroad && locations.includes(true)) return 'nz.warning.inNzDuringTrip';
+  if (
+    !abroad &&
+    locations.includes(false) &&
+    trips.some(({ returned }) => returned === on)
+  )
+    return 'nz.warning.abroadOnReturn';
   return undefined;
 }
 
@@ -630,13 +674,49 @@ function upgradeCitizenshipCharacter(answers: Record_): Record_ {
 
 // Local drafts and saved scenarios are read without the share decoder.
 export function restoreStoredNzDraft(draft: NzDraft): NzDraft {
-  const answers = upgradeAnswers(draft.answers as Record_);
+  let answers = upgradeAnswers(draft.answers as Record_);
+  // Old drafts only had the simulation date to identify the answered window.
+  const stamp = (prv: Record_) => {
+    let stamped = prv;
+    for (const field of prvCommitmentFields)
+      if (
+        field.type === 'boolean' &&
+        field.windowEnd &&
+        typeof prv[field.name] === 'boolean' &&
+        prv[field.windowEnd] === undefined &&
+        validDate(draft.simulationDate)
+      )
+        stamped = { ...stamped, [field.windowEnd]: draft.simulationDate };
+    return stamped;
+  };
+  const path = ['resident', 'prv'];
+  const prv = recordAt(answers, path);
+  const stamped = stamp(prv);
+  if (prv !== stamped) answers = withRecordAt(answers, path, stamped);
+  const common = recordAt(answers, ['common']);
+  if (Array.isArray(common.dependants)) {
+    let changed = false;
+    const dependants = common.dependants.map((member) => {
+      if (!isRecord(member)) return member;
+      const path = ['prvApplication', 'prv'];
+      const prv = recordAt(member, path);
+      const stamped = stamp(prv);
+      if (stamped === prv) return member;
+      changed = true;
+      return withRecordAt(member, path, stamped);
+    });
+    if (changed)
+      answers = withRecordAt(answers, ['common'], { ...common, dependants });
+  }
   return answers === draft.answers
     ? draft
     : { ...draft, answers: answers as NzAnswers };
 }
 
-export function decodeNzDraft(value: unknown): NzDraft | undefined {
+function decodeNzDraftValue(
+  value: unknown,
+  keepHidden: boolean,
+): NzDraft | undefined {
   if (
     !isRecord(value) ||
     value.version !== 1 ||
@@ -660,7 +740,7 @@ export function decodeNzDraft(value: unknown): NzDraft | undefined {
     completed: value.completed,
     simulationDate: value.simulationDate,
     goals: nzGoals.filter((goal) => (value.goals as unknown[]).includes(goal)),
-    answers: prune(tree, answers) as NzAnswers,
+    answers: prune(tree, answers, keepHidden) as NzAnswers,
   };
   // A finished draft must pass every step it shows.
   if (
@@ -670,5 +750,10 @@ export function decodeNzDraft(value: unknown): NzDraft | undefined {
     )
   )
     return undefined;
-  return draft;
+  return restoreStoredNzDraft(draft);
 }
+
+export const decodeNzDraft = (value: unknown) =>
+  decodeNzDraftValue(value, false);
+export const decodeStoredNzDraft = (value: unknown) =>
+  decodeNzDraftValue(value, true);

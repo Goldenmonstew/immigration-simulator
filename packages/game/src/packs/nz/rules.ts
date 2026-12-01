@@ -12,7 +12,10 @@ import type { GameState, IsoDate, Locale, Progress } from '../../model';
 import { nzBalance as b } from './balance';
 
 /** The assessed answers, as the New Zealand questionnaire stores them. */
-export type NzTimeline = Omit<NzFullRequest, 'simulationDate' | 'locale'> &
+export type NzTimeline = Omit<
+  NzFullRequest,
+  'simulationDate' | 'locale' | 'trips'
+> &
   Pick<NzRequest, 'dateOfBirth' | 'firstArrival' | 'residentVisa' | 'trips'> & {
     /** The last travel day printed on the resident visa. */
     travelConditionsEnd: IsoDate;

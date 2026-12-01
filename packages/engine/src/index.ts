@@ -312,8 +312,11 @@ export type {
 export {
   nzAustralianPrvApplies,
   nzAustralianPrvDatesApply,
+  nzPrvCommitmentsApply,
+  nzTravelUsesPrvCommitments,
   nzLocationOn,
 } from './new-zealand-resident';
+export { nzTripAwayOn } from './new-zealand';
 export type { NzResidentAnswers } from './new-zealand-resident';
 export type { NzSkilledAnswers } from './new-zealand-skilled';
 export type { NzFamilyAnswers } from './new-zealand-family';

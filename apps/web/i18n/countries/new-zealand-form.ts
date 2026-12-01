@@ -70,7 +70,7 @@ export const nzFormZh = {
     '你回答模拟日人在新西兰，但这天落在一段离境行程内。',
   'nz.warning.abroadOnReturn': '你回答模拟日人在境外，但行程把这天记为返境日。',
   'nz.warning.locationPriority':
-    '请核对位置答案与行程。到埠居民签证的实际在境天数、按澳大利亚身份评估入籍的行程判断，以及改期对比能确定位置时，按已填完整行程。普通居民签证的当前状态先看已填的递交地点，再看目前所在地；在境天数仍按已填行程。',
+    '请核对递交地点、目前所在地和行程。到埠居民签证的在境天数、按澳大利亚身份评估入籍，以及改期对比能确定位置时，按已填行程。普通居民签证的当前状态先看递交地点，再看目前所在地。在境天数仍按行程计算。',
   'nz.error.inNzConflict':
     '与「居民签证与出入境」一步中「目前在新西兰境内」的回答不一致，请修改其中一项。',
   'nz.error.overseasConflict':
@@ -84,6 +84,7 @@ export const nzFormZh = {
   'nz.f.dateOfBirth': '出生日期',
   'nz.f.departed': '离开新西兰的日期',
   'nz.f.returned': '回到新西兰的日期',
+  'nz.h.returned': '已离境但尚未返境时留空。',
   'nz.f.firstArrival': '首次入境新西兰的日期（持任何签证）',
   'nz.f.residentVisa': '居民签证（Resident Visa）',
   'nz.f.residentGranted': '获批日期',
@@ -132,8 +133,14 @@ export const nzFormZh = {
   'nz.f.furtherPoliceEvidence': 'INZ 要求补交的警方证明',
   'nz.f.formerResidentIssue': '作为前居民的不利记录',
   'nz.f.otherCommitments': '在境天数以外主张的承诺途径',
-  'nz.f.taxResidenceConfirmedForWholePeriod': '整段期间的税务居民身份已确认',
-  'nz.f.treatyResidentElsewhere': '按税收协定属于其他国家的税务居民',
+  'nz.f.taxResidenceConfirmedForWholePeriod':
+    'IRD 已确认模拟日前整个两年窗口的税务居民身份',
+  'nz.h.taxResidenceConfirmedForWholePeriod':
+    '改期后请按新的两年窗口核对证据，再回答此题。',
+  'nz.f.treatyResidentElsewhere':
+    '在该两年窗口内按税收协定属于其他国家的税务居民',
+  'nz.form.previousWindow': '原答案针对截至 {date} 的窗口。',
+  'nz.form.confirmWindow': '确认此答案适用于新窗口',
   'nz.f.qualifyingNzInvestmentNzd': '在新西兰的合格投资额（NZ$）',
   'nz.f.investmentMonthsAfterGrant': '获签后保持该投资的月数',
   'nz.f.oldBusinessInvestorConditionsMet': '已满足旧版商业投资类别的条件',
@@ -774,7 +781,7 @@ export const nzFormEn: Record<keyof typeof nzFormZh, string> = {
   'nz.warning.abroadOnReturn':
     'You answered that you are overseas on the simulation date, but a trip lists that day as your return.',
   'nz.warning.locationPriority':
-    'Check your location answer and trips. Completed trips take precedence for days of presence on the visa issued on arrival, travel-based citizenship checks on the Australian basis, and date comparisons where the trips establish your location. For current status on an ordinary resident visa, the filing location takes precedence if supplied, followed by your current location answer. Days of presence still use the trips you entered.',
+    'Check your filing location, current location and trips. Recorded trips determine days of presence on visas issued on arrival, travel-based citizenship checks on the Australian basis, and date comparisons where the trips establish your location. For current status on an ordinary resident visa, the filing location takes precedence if supplied, followed by your current location. Days of presence still use the trips you entered.',
   'nz.error.inNzConflict':
     'This does not match your answer to “Currently in New Zealand” in the resident visa and travel step. Change one of them.',
   'nz.error.overseasConflict':
@@ -788,6 +795,7 @@ export const nzFormEn: Record<keyof typeof nzFormZh, string> = {
   'nz.f.dateOfBirth': 'Date of birth',
   'nz.f.departed': 'Date you left New Zealand',
   'nz.f.returned': 'Date you came back to New Zealand',
+  'nz.h.returned': 'Leave blank if you have left and have yet to return.',
   'nz.f.firstArrival': 'Date you first arrived in New Zealand (on any visa)',
   'nz.f.residentVisa': 'Resident visa',
   'nz.f.residentGranted': 'Date granted',
@@ -852,8 +860,13 @@ export const nzFormEn: Record<keyof typeof nzFormZh, string> = {
   'nz.f.otherCommitments':
     'Commitment routes claimed besides days in New Zealand',
   'nz.f.taxResidenceConfirmedForWholePeriod':
-    'Tax residence confirmed for the whole period',
-  'nz.f.treatyResidentElsewhere': 'Tax resident elsewhere under a tax treaty',
+    'IRD confirmed tax residence for the full two years before the simulation date',
+  'nz.h.taxResidenceConfirmedForWholePeriod':
+    'If you change the date, check that your evidence covers the new two-year period and answer again.',
+  'nz.f.treatyResidentElsewhere':
+    'Tax resident elsewhere under a tax treaty during that two-year period',
+  'nz.form.previousWindow': 'This answer covers the window ending {date}.',
+  'nz.form.confirmWindow': 'Confirm this answer for the new window',
   'nz.f.qualifyingNzInvestmentNzd':
     'Qualifying investment in New Zealand (NZ$)',
   'nz.f.investmentMonthsAfterGrant':

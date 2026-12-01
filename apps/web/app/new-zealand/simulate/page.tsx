@@ -12,6 +12,7 @@ import {
   nzStepDefinitions,
   nzSteps,
   recordAt,
+  restoreStoredNzDraft,
   withRecordAt,
   type NzDraft,
 } from '../../../lib/new-zealand-draft';
@@ -45,7 +46,10 @@ function Basics({ draft, errors, update }: StepProps) {
           aria-describedby={
             errors['nz-simulationDate'] ? 'nz-simulationDate-error' : undefined
           }
-          onChange={(event) => update({ simulationDate: event.target.value })}
+          onChange={(event) => {
+            const { answers } = restoreStoredNzDraft(draft);
+            update({ answers, simulationDate: event.target.value });
+          }}
         />
       </Field>
       <fieldset
@@ -97,10 +101,13 @@ function Basics({ draft, errors, update }: StepProps) {
 function NzStep(props: StepProps) {
   const { draft, errors, update } = props;
   const { t } = useTranslation();
+  const step = nzStepDefinitions[draft.step];
   const warning =
-    nzStepDefinitions[draft.step].key === 'history'
+    step.key === 'history' || step.key === 'filing'
       ? nzLocationWarning(draft)
       : undefined;
+  const warningPath =
+    step.key === 'history' ? 'resident.travel' : 'common.residenceFiling';
   return (
     <>
       {draft.step === 0 && <Basics {...props} />}
@@ -116,6 +123,7 @@ function NzStep(props: StepProps) {
               fields={section.fields}
               values={recordAt(draft.answers, section.path)}
               prefix={['nz', ...section.path].join('-')}
+              simulationDate={draft.simulationDate}
               errors={errors}
               change={(record) =>
                 update({
@@ -123,7 +131,7 @@ function NzStep(props: StepProps) {
                 })
               }
             />
-            {warning && section.path.join('.') === 'resident.travel' && (
+            {warning && section.path.join('.') === warningPath && (
               <p className={form.hint} role="status">
                 {t(warning)} {t('nz.warning.locationPriority')}
               </p>

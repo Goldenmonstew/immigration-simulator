@@ -21,6 +21,8 @@ import { newZealandModule as nz } from '../lib/new-zealand-module';
 import { newZealandPolicy } from '../lib/new-zealand-policy';
 import { gapRules } from '../lib/gap-summary';
 import { decodeDraft, encodeDraft } from '../lib/share';
+import { readStoredDraft } from '../lib/storage';
+import task161Main from './fixtures/new-zealand-task161-main.json';
 
 // Components read the locale through useTranslation; a plain function lets the
 // tests call them outside React and invoke their handlers.
@@ -111,6 +113,7 @@ const citizenship = {
   feeCategory: 'standard',
 } as const;
 const prv = {
+  australianPrvBasis: 'other',
   role: 'principal',
   conditions: 'none',
   deportationLiability: 'none',
@@ -272,12 +275,19 @@ test('removing the last row of a list leaves it unanswered, so the outcome stays
   const checked: string[] = [];
   for (const { key, keys, field } of lists) {
     const row = field.type === 'list' ? {} : null;
+    // Reach the branches that contain these lists before testing their removal.
+    const answersWithRow = setIn(
+      { family: { investment: { route: 'business' } } },
+      keys,
+      [row],
+    ) as NzDraft['answers'];
+    if (field.name === 'includedFamilyDaysInTwoYears')
+      Object.assign(getIn(answersWithRow, keys.slice(0, -1)) as object, {
+        otherCommitments: ['base'],
+      });
     const draft: NzDraft = {
       ...createBlank(),
-      // The business investor questions show once that route is chosen.
-      answers: setIn({ family: { investment: { route: 'business' } } }, keys, [
-        row,
-      ]) as NzDraft['answers'],
+      answers: answersWithRow,
     };
     const page = form(draft, key);
     const id = ['nz', ...keys].join('-');
@@ -477,7 +487,7 @@ test('comparison controls follow the pay conditions, model IELTS for an OET resu
     const changed = { ...knobs, lastReturn: value };
     return nz.whatif.validate(nz.whatif.apply(trips, changed), changed);
   };
-  expect(lastReturn(undefined)).toEqual({ lastReturn: 'nz.error.date' });
+  expect(lastReturn(undefined)).toEqual({});
   expect(lastReturn('2026-02-30')).toEqual({ lastReturn: 'nz.error.date' });
   expect(lastReturn('2026-04-01')).toEqual({ lastReturn: 'nz.error.order' });
   expect(lastReturn('2026-10-01')).toEqual({});
@@ -1023,8 +1033,9 @@ test('task 161 Australian PRV questions share their scope with engine input and 
         prv: {
           ...prv,
           australianPrvBasis: 'on-arrival',
-          australianPrvGrantedOn: '2024-11-23',
+          australianPrvGrantedOn: '2024-10-01',
           australianPrvVerifiedOn: '2026-11-23',
+          australianPrvLapsedOn: '2026-11-03',
           firstAustralianPrvVisaOn: '2020-01-01',
         },
       },
@@ -1036,18 +1047,36 @@ test('task 161 Australian PRV questions share their scope with engine input and 
   expect(
     decodeDraft(nz, encodeDraft(nz, draft))?.answers.resident?.prv,
   ).toEqual(draft.answers.resident?.prv);
-  const changedDate = nz.whatif.apply(draft, {
-    ...nz.whatif.initial(draft),
-    date: '2026-11-24',
+  const dateProbe = withAnswers(draft, {
+    trips: [{ departed: '2026-11-03' }],
   });
-  expect(changedDate.answers.resident?.prv).toEqual(
-    draft.answers.resident?.prv,
-  );
+  for (const [date, holding] of [
+    ['2026-11-22', 'MET'],
+    ['2026-11-23', 'MET'],
+    ['2026-11-24', 'UNKNOWN'],
+  ]) {
+    const changedDate = nz.whatif.apply(dateProbe, {
+      ...nz.whatif.initial(dateProbe),
+      date,
+    });
+    const shared = decodeDraft(nz, encodeDraft(nz, changedDate))!;
+    expect(shared.simulationDate).toBe(date);
+    expect(shared.answers.resident?.prv).toEqual(draft.answers.resident?.prv);
+    expect(
+      pathways(shared)[0].checks.find(({ id }) => id === 'NZ-P2-1')?.status,
+    ).toBe(holding);
+  }
+
+  const edited = form(draft, 'prv');
+  edited.change(prefix + 'australianPrvBasis', 'other');
+  const hidden = { ...draft, ...edited.updates[0] };
   expect(
-    nz
-      .run(changedDate, 'en')
-      .columns[0].pathways[0].checks.find(({ id }) => id === 'NZ-P2-1')?.status,
-  ).toBe('UNKNOWN');
+    form(hidden, 'prv').byId(prefix + 'australianPrvGrantedOn'),
+  ).toBeUndefined();
+  expect(readStoredDraft(nz, hidden)?.answers).toEqual(hidden.answers);
+  expect(
+    decodeDraft(nz, encodeDraft(nz, hidden))?.answers.resident?.prv,
+  ).toEqual(prv);
 
   for (const inactive of [
     { ...draft, goals: ['citizenship'] as NzDraft['goals'] },
@@ -1083,36 +1112,188 @@ test('task 161 Australian PRV questions share their scope with engine input and 
   }
 });
 
-test('task 161 history warns about an unfinished or conflicting trip without blocking a complete trip', () => {
+test('task 161 accepts a recorded open trip in a completed draft and in a v1 link', () => {
   const draft = residentDraft(['prv']);
-  const record = (trips: NzDraft['answers']['trips'], inNz = true) => ({
+  const history = form(
+    withAnswers(draft, {
+      trips: [{ departed: '2026-10-03', returned: '2026-11-24' }],
+    }),
+    'history',
+  );
+  history.change('nz-trips-0-returned', '');
+  const changed = {
     ...draft,
+    ...history.updates[0],
     step: stepIndex('history'),
-    answers: {
-      ...draft.answers,
-      trips,
-      resident: { ...draft.answers.resident, travel: { currentlyInNz: inNz } },
-    },
+  };
+  const draftV1 = Buffer.from(
+    JSON.stringify({ country: 'nz', v: 1, draft: changed }),
+  ).toString('base64url');
+  expect(nz.validateStep(changed)).toEqual({});
+  expect(changed.answers.trips).toEqual([{ departed: '2026-10-03' }]);
+  for (const read of [
+    readStoredDraft(nz, changed),
+    decodeDraft(nz, draftV1),
+    decodeDraft(nz, encodeDraft(nz, changed)),
+  ]) {
+    expect(read?.completed).toBe(true);
+    expect(read?.answers.trips).toEqual(changed.answers.trips);
+  }
+  const knobs = nz.whatif.initial(changed);
+  expect(knobs.lastReturn).toBeUndefined();
+  expect(nz.whatif.validate(changed, knobs)).toEqual({});
+  const returned = nz.whatif.apply(changed, {
+    ...knobs,
+    lastReturn: '2026-11-24',
   });
-  const warning = (input: NzDraft) =>
-    form(input, 'history').nodes.find(({ props }) => props.role === 'status')
-      ?.text;
-  const departed = '2026-11-03';
-  const current = record([{ departed, returned: '2026-12-02' }]);
-  expect(warning(current)).toContain(t('nz.warning.inNzDuringTrip'));
-  expect(warning(current)).toContain(t('nz.warning.locationPriority'));
-  expect(nz.validateStep(current)).toEqual({});
-  expect(decodeDraft(nz, encodeDraft(nz, current))?.completed).toBe(true);
-  expect(warning(record([{ departed, returned: '' }]))).toContain(
-    t('nz.warning.inNzDuringTrip'),
+  expect(returned.answers.trips?.[0].returned).toBe('2026-11-24');
+  expect(
+    nz.whatif.apply(returned, knobs).answers.trips?.[0].returned,
+  ).toBeUndefined();
+});
+
+test.each([
+  ['during a completed trip', '2026-12-02', true, 'nz.warning.inNzDuringTrip'],
+  ['during an ongoing trip', undefined, true, 'nz.warning.inNzDuringTrip'],
+  ['on return day', '2026-11-23', false, 'nz.warning.abroadOnReturn'],
+  ['after return day', '2026-11-22', false, undefined],
+  ['on a compatible trip', '2026-12-02', false, undefined],
+] as const)(
+  'task 161 checks each location answer %s',
+  (_name, returned, inNz, message) => {
+    const draft = residentDraft(['prv']);
+    for (const source of ['current', 'filing'] as const) {
+      const input = withAnswers(draft, {
+        trips: [{ departed: '2026-11-03', returned }],
+        resident: {
+          ...draft.answers.resident,
+          travel: { currentlyInNz: source === 'current' ? inNz : undefined },
+        },
+        common: {
+          ...draft.answers.common,
+          residenceFiling: {
+            ...draft.answers.common?.residenceFiling,
+            filingFromOverseas: source === 'filing' ? !inNz : undefined,
+          },
+        },
+      });
+      for (const step of ['history', 'filing']) {
+        const warning = form(input, step).nodes.find(
+          ({ props }) => props.role === 'status',
+        )?.text;
+        if (message) {
+          expect(warning).toContain(t(message));
+          expect(warning).toContain(t('nz.warning.locationPriority'));
+        } else expect(warning).toBeUndefined();
+        expect(nz.validateStep({ ...input, step: stepIndex(step) })).toEqual(
+          {},
+        );
+      }
+    }
+  },
+);
+
+test('task 161 reports the filing conflict while the ordinary variation still reads the filing location', () => {
+  const draft = residentDraft(['travel']);
+  const result = (filingFromOverseas: boolean) => {
+    const input = withAnswers(draft, {
+      trips: [{ departed: '2026-11-03', returned: '2026-12-02' }],
+      travelConditionsEnd: '2027-01-01',
+      resident: {
+        ...draft.answers.resident,
+        travel: {
+          action: 'variation',
+          variationBasis: 'ordinary',
+          grantLocation: 'onshore',
+          restrictedEntry: true,
+        },
+      },
+      common: {
+        ...draft.answers.common,
+        residenceFiling: { filingFromOverseas },
+      },
+    });
+    const text = form(input, 'filing').nodes.find(
+      ({ props }) => props.role === 'status',
+    )?.text;
+    const status = pathways(input)[0].checks.find(
+      ({ id }) => id === 'NZ-P1-2',
+    )?.status;
+    return { text, status };
+  };
+  expect(result(false)).toMatchObject({
+    text: expect.stringContaining(t('nz.warning.inNzDuringTrip')),
+    status: 'MET',
+  });
+  expect(result(true)).toEqual({ text: undefined, status: 'NOT_MET' });
+});
+
+test('task 161 dates each tax answer independently through edits and legacy shares (RV2.5.5)', () => {
+  const sample = task161Main.reviewCases.find(({ name }) =>
+    name.includes('IRD evidence'),
+  )!;
+  const original = sample.draft as NzDraft;
+  const check = (draft: NzDraft) =>
+    pathways(draft)[0].checks.find(({ id }) => id === 'NZ-P2-2')?.status;
+  const shared = (draft: NzDraft) => decodeDraft(nz, encodeDraft(nz, draft))!;
+  const legacy = decodeDraft(nz, sample.link)!;
+  const prefix = 'nz-resident-prv-';
+  expect(check(legacy)).toBe('MET');
+  for (const input of [original, legacy, readStoredDraft(nz, original)!]) {
+    for (const date of ['2026-10-23', '2026-12-23']) {
+      const beforeStep = form(input, 'basics');
+      beforeStep.change('nz-simulationDate', date);
+      const fromBasics = { ...input, ...beforeStep.updates[0] };
+      const fromWhatIf = nz.whatif.apply(input, {
+        ...nz.whatif.initial(input),
+        date,
+      });
+      for (const adjusted of [fromBasics, fromWhatIf]) {
+        const roundTrip = shared(adjusted);
+        expect(roundTrip.answers.resident?.prv).toMatchObject({
+          taxResidenceConfirmedForWholePeriod: true,
+          taxResidencePeriodEnd: original.simulationDate,
+          treatyResidentElsewhere: false,
+          treatyResidencePeriodEnd: original.simulationDate,
+        });
+        expect(check(roundTrip)).toBe('UNKNOWN');
+        expect(
+          check({ ...roundTrip, simulationDate: original.simulationDate }),
+        ).toBe('MET');
+      }
+    }
+  }
+
+  const changed = { ...legacy, simulationDate: '2026-10-23' };
+  const evidence = form(changed, 'prv');
+  expect(
+    evidence.byId(prefix + 'taxResidenceConfirmedForWholePeriod')?.props.value,
+  ).toBe('yes');
+  evidence.change(prefix + 'taxResidenceConfirmedForWholePeriod', 'yes');
+  const taxConfirmed = { ...changed, ...evidence.updates[0] };
+  expect(check(shared(taxConfirmed))).toBe('UNKNOWN');
+  const treaty = form(taxConfirmed, 'prv');
+  treaty.click(t('nz.form.confirmWindow'));
+  const bothConfirmed = { ...taxConfirmed, ...treaty.updates[0] };
+  expect(check(shared(bothConfirmed))).toBe('MET');
+  const rejected = form(bothConfirmed, 'prv');
+  rejected.change(prefix + 'taxResidenceConfirmedForWholePeriod', 'no');
+  expect(check(shared({ ...bothConfirmed, ...rejected.updates[0] }))).toBe(
+    'NOT_MET',
+  );
+
+  const hidden = structuredClone(legacy);
+  hidden.answers.resident!.prv!.otherCommitments = [];
+  expect(readStoredDraft(nz, hidden)?.answers.resident?.prv).toEqual(
+    hidden.answers.resident?.prv,
   );
   expect(
-    warning(record([{ departed, returned: '2026-11-23' }], false)),
-  ).toContain(t('nz.warning.abroadOnReturn'));
-  expect(
-    warning(record([{ departed, returned: '2026-11-22' }], false)),
+    form(hidden, 'prv').byId(prefix + 'taxResidenceConfirmedForWholePeriod'),
   ).toBeUndefined();
-  expect(
-    warning(record([{ departed, returned: '2026-12-02' }], false)),
-  ).toBeUndefined();
+  expect(shared(hidden).answers.resident?.prv).not.toHaveProperty(
+    'taxResidenceConfirmedForWholePeriod',
+  );
+  expect(shared(hidden).answers.resident?.prv).not.toHaveProperty(
+    'taxResidencePeriodEnd',
+  );
 });

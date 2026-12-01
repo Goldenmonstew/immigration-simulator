@@ -13,8 +13,10 @@ export type NzField = {
   required?: boolean;
   /** Questions for one member of a union; hidden answers are not sent. */
   when?: (record: Record<string, unknown>) => boolean;
+  retainWhenHidden?: boolean;
 } & (
-  | { type: 'boolean' | 'date' | 'number' | 'text' }
+  | { type: 'boolean'; windowEnd?: string }
+  | { type: 'date' | 'number' | 'text' }
   /** none: an empty list is a meaningful answer the user can confirm. */
   | { type: 'numbers'; none?: boolean }
   | { type: 'choice' | 'multi'; options: readonly NzOption[]; set?: string }
@@ -92,7 +94,7 @@ export const oetGrades = ['A', 'B', 'C+', 'C', 'D', 'E'] as const;
 
 export const tripFields = [
   date('departed', { required: true }),
-  date('returned', { required: true }),
+  date('returned'),
 ];
 
 const residentVisa = group('residentVisa', [
@@ -210,6 +212,17 @@ export const prvFields: NzField[] = [
     'deportation-notice',
     'other-adverse',
   ]),
+];
+
+const commitmentFields = (method: string, fields: NzField[]): NzField[] =>
+  fields.map((field) => ({
+    ...field,
+    when: ({ otherCommitments }) =>
+      Array.isArray(otherCommitments) && otherCommitments.includes(method),
+    retainWhenHidden: true,
+  }));
+
+export const prvCommitmentFields: NzField[] = [
   {
     name: 'otherCommitments',
     label: 'otherCommitments',
@@ -217,19 +230,43 @@ export const prvFields: NzField[] = [
     options: ['tax', 'investment', 'legacy-investment', 'business', 'base'],
     set: 'commitment',
   },
-  ...flags('taxResidenceConfirmedForWholePeriod', 'treatyResidentElsewhere'),
-  ...counts('qualifyingNzInvestmentNzd', 'investmentMonthsAfterGrant'),
-  ...flags('oldBusinessInvestorConditionsMet', 'businessFoundedOrPurchased'),
-  ...counts(
-    'businessSharePercent',
-    'successfulBusinessMonthsImmediatelyBeforeApplication',
+  ...commitmentFields('tax', [
+    {
+      name: 'taxResidenceConfirmedForWholePeriod',
+      label: 'taxResidenceConfirmedForWholePeriod',
+      type: 'boolean',
+      windowEnd: 'taxResidencePeriodEnd',
+    },
+    {
+      name: 'treatyResidentElsewhere',
+      label: 'treatyResidentElsewhere',
+      type: 'boolean',
+      windowEnd: 'treatyResidencePeriodEnd',
+    },
+  ]),
+  ...commitmentFields(
+    'investment',
+    counts('qualifyingNzInvestmentNzd', 'investmentMonthsAfterGrant'),
   ),
-  bool('goingConcernAccountsCertified'),
-  // No included family members is an answer: [] meets the base commitment.
-  numbers('includedFamilyDaysInTwoYears', { none: true }),
-  date('homePurchasedOn'),
-  bool('stillOwnAndOccupyFamilyHome'),
-  num('qualifyingEmploymentMonthsInTwoYears'),
+  ...commitmentFields(
+    'legacy-investment',
+    flags('oldBusinessInvestorConditionsMet'),
+  ),
+  ...commitmentFields('business', [
+    bool('businessFoundedOrPurchased'),
+    ...counts(
+      'businessSharePercent',
+      'successfulBusinessMonthsImmediatelyBeforeApplication',
+    ),
+    bool('goingConcernAccountsCertified'),
+  ]),
+  ...commitmentFields('base', [
+    // No included family members is an answer: [] meets the family requirement.
+    numbers('includedFamilyDaysInTwoYears', { none: true }),
+    date('homePurchasedOn'),
+    bool('stillOwnAndOccupyFamilyHome'),
+    num('qualifyingEmploymentMonthsInTwoYears'),
+  ]),
 ];
 
 export const australianPrvFields: NzField[] = [
@@ -241,7 +278,11 @@ export const australianPrvFields: NzField[] = [
     'australianPrvVerifiedOn',
     'australianPrvLapsedOn',
     'firstAustralianPrvVisaOn',
-  ].map((name) => ({ ...date(name), when: nzAustralianPrvDatesApply })),
+  ].map((name) => ({
+    ...date(name),
+    when: nzAustralianPrvDatesApply,
+    retainWhenHidden: true,
+  })),
 ];
 
 export const citizenshipFields: NzField[] = [
@@ -802,7 +843,9 @@ export const dependantFields: NzField[] = [
     group('travel', [...residentRecordFields, ...travelFields], {
       label: 'travelEvidence',
     }),
-    group('prv', prvFields, { label: 'prvEvidence' }),
+    group('prv', [...prvFields, ...prvCommitmentFields], {
+      label: 'prvEvidence',
+    }),
     bool('linkedToJointPrincipal'),
   ]),
 ];

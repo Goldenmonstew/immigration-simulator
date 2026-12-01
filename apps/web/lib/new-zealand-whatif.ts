@@ -3,6 +3,7 @@ import { NzWhatIfControls } from '../app/new-zealand/whatif/controls';
 import type { TranslationKey } from '../i18n';
 import {
   nzSteps,
+  restoreStoredNzDraft,
   validateNzStep,
   type NzDraft,
   type NzGoal,
@@ -99,12 +100,20 @@ export const nzWhatIf: CountryWhatIf<NzDraft, NzWhatIf> = {
   focusForRule: (id) => focusByCondition[id],
   initial,
   apply(draft, knobs) {
-    const answers = structuredClone(draft.answers);
+    const answers = structuredClone(
+      (knobs.date === draft.simulationDate
+        ? draft
+        : restoreStoredNzDraft(draft)
+      ).answers,
+    );
     const start = initial(draft);
     const last = lastTripIndex(draft);
     if (knobs.noTrips) answers.trips = [];
-    else if (last >= 0 && knobs.lastReturn)
-      answers.trips![last].returned = knobs.lastReturn;
+    else if (last >= 0) {
+      const trip = answers.trips![last];
+      if (knobs.lastReturn === undefined) delete trip.returned;
+      else trip.returned = knobs.lastReturn;
+    }
     if (knobs.englishScore !== start.englishScore) {
       // Without a scored test, assume an in-person IELTS on the simulation date.
       const test: NzEnglishEvidence = scoredTest(draft) ?? {
@@ -211,9 +220,8 @@ export const nzWhatIf: CountryWhatIf<NzDraft, NzWhatIf> = {
     const errors: Record<string, TranslationKey> = {};
     if (!validDate(knobs.date)) errors.date = 'nz.error.date';
     const trip = draft.answers.trips?.[lastTripIndex(draft)];
-    if (!knobs.noTrips && trip) {
-      if (!knobs.lastReturn || !validDate(knobs.lastReturn))
-        errors.lastReturn = 'nz.error.date';
+    if (!knobs.noTrips && trip && knobs.lastReturn !== undefined) {
+      if (!validDate(knobs.lastReturn)) errors.lastReturn = 'nz.error.date';
       else if (knobs.lastReturn < trip.departed)
         errors.lastReturn = 'nz.error.order';
     }

@@ -14,6 +14,7 @@ interface FieldsProps {
   fields: NzField[];
   values: Answers;
   prefix: string;
+  simulationDate: string;
   errors: Record<string, TranslationKey>;
   change: (record: Answers) => void;
 }
@@ -38,6 +39,7 @@ function Question({
   field,
   values,
   prefix,
+  simulationDate,
   errors,
   change,
 }: FieldsProps & { field: NzField }) {
@@ -51,6 +53,10 @@ function Question({
   const set = (next: unknown) => {
     const record = { ...values, [field.name]: next };
     if (next === undefined) delete record[field.name];
+    if (field.type === 'boolean' && field.windowEnd) {
+      if (next === undefined) delete record[field.windowEnd];
+      else record[field.windowEnd] = simulationDate;
+    }
     change(record);
   };
   const described =
@@ -87,6 +93,7 @@ function Question({
           fields={field.fields}
           values={record}
           prefix={id}
+          simulationDate={simulationDate}
           errors={errors}
           change={(next) => set(Object.keys(next).length ? next : undefined)}
         />
@@ -107,6 +114,7 @@ function Question({
               fields={field.fields}
               values={row}
               prefix={`${id}-${i}`}
+              simulationDate={simulationDate}
               errors={errors}
               change={(next) =>
                 set(rows.map((old, index) => (index === i ? next : old)))
@@ -327,6 +335,10 @@ function Question({
             { value: 'no', answer: false, text: t('nz.form.no') },
           ];
     const selected = options.find((option) => option.answer === value);
+    const previousWindow =
+      field.type === 'boolean' && field.windowEnd
+        ? values[field.windowEnd]
+        : undefined;
     return (
       <Field id={id} label={marked} hint={hint} error={error}>
         <select
@@ -348,6 +360,18 @@ function Question({
             </option>
           ))}
         </select>
+        {selected &&
+          typeof previousWindow === 'string' &&
+          previousWindow !== simulationDate && (
+            <>
+              <p className={form.hint}>
+                {t('nz.form.previousWindow').replace('{date}', previousWindow)}
+              </p>
+              <button type="button" onClick={() => set(value)}>
+                {t('nz.form.confirmWindow')}
+              </button>
+            </>
+          )}
       </Field>
     );
   }
