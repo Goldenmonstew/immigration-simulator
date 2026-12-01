@@ -1,5 +1,6 @@
 'use client';
 
+import { quebecFrenchDiplomaLevel } from '@uk-immigration/engine';
 import type { TranslationKey } from '../../../i18n';
 import { useTranslation } from '../../../i18n/locale';
 import type { CanadaDraft } from '../../../lib/canada-draft';
@@ -29,6 +30,10 @@ export function CanadaWhatIfControls({
 }: WhatIfControlsProps<CanadaDraft, CanadaWhatIf>) {
   const { t } = useTranslation();
   const goals = afterDraft.goals;
+  const diplomaLevel = quebecFrenchDiplomaLevel(
+    afterDraft.answers.quebec,
+    afterDraft.simulationDate,
+  );
   const express = canadaSteps
     .find(({ title }) => title === 'express')!
     .when(afterDraft);
@@ -43,11 +48,11 @@ export function CanadaWhatIfControls({
     );
   // A control whose answers are missing explains what to add first, and
   // still receives focus from a condition link.
-  const missing = (id: string, label: TranslationKey, note: TranslationKey) => (
+  const missing = (id: string, label: TranslationKey, note: string) => (
     <div className={styles.field}>
       <strong>{t(label)}</strong>
       <p id={id} tabIndex={-1} className={styles.hint}>
-        {t(note)}
+        {note}
       </p>
     </div>
   );
@@ -93,7 +98,7 @@ export function CanadaWhatIfControls({
       </div>
       {(goals.includes('CA-RESIDENCY') || goals.includes('CA-CITIZENSHIP')) &&
         (!afterDraft.answers.trips ? (
-          missing(ids.trip, 'ca.whatif.trip', 'ca.whatif.tripNeedsRecord')
+          missing(ids.trip, 'ca.whatif.trip', t('ca.whatif.tripNeedsRecord'))
         ) : (
           <fieldset className={styles.income}>
             <legend>{t('ca.whatif.trip')}</legend>
@@ -155,7 +160,7 @@ export function CanadaWhatIfControls({
           {amount('eeLanguage', 'ca.whatif.eeLanguage')}
           {afterDraft.answers.express?.round
             ? amount('crs', 'ca.whatif.crs')
-            : missing(ids.crs, 'ca.whatif.crs', 'ca.whatif.crsNeedsRound')}
+            : missing(ids.crs, 'ca.whatif.crs', t('ca.whatif.crsNeedsRound'))}
           {amount('eeFunds', 'ca.whatif.eeFunds')}
         </>
       )}
@@ -167,9 +172,21 @@ export function CanadaWhatIfControls({
             ? missing(
                 ids.qcFrench,
                 'ca.whatif.qcFrench',
-                'ca.whatif.qcFrenchOrderDocument',
+                t('ca.whatif.qcFrenchOrderDocument'),
               )
-            : amount('qcFrench', 'ca.whatif.qcFrench')}
+            : afterDraft.answers.quebec?.french?.evidence ===
+                'accepted-education'
+              ? missing(
+                  ids.qcFrench,
+                  'ca.whatif.qcFrench',
+                  diplomaLevel === undefined
+                    ? t('ca.whatif.qcFrenchDiplomaPending')
+                    : t('ca.whatif.qcFrenchDiploma').replace(
+                        '{level}',
+                        String(diplomaLevel),
+                      ),
+                )
+              : amount('qcFrench', 'ca.whatif.qcFrench')}
         </>
       )}
       {goals.includes('CA-FAMILY') && amount('income', 'ca.whatif.income')}

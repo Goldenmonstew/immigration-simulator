@@ -44,11 +44,16 @@ function cond(id: MyPathwayId, key: string, req: MyFullRequest) {
 }
 
 describe('result shape', () => {
-  test('one registered column with every pathway in both languages', () => {
+  test('one current-rules column with every pathway in both languages', () => {
     const run = (locale: 'en' | 'zh-CN') =>
       evaluateMalaysiaFull({ ...wife, locale });
     const [zh, en] = [run('zh-CN'), run('en')];
-    expect(RULE_SET_IDS_BY_COUNTRY.my).toEqual([en.columns[0].id]);
+    // The Act A1752 rule set has its own evaluator (malaysia-amendment.test).
+    expect(en.columns).toHaveLength(1);
+    expect(RULE_SET_IDS_BY_COUNTRY.my).toEqual([
+      en.columns[0].id,
+      'my.constitution-amendment-2025',
+    ]);
     expect(en.policyAsOf).toBe(
       PARAMETERS_BY_COUNTRY.my['my.current-law-2026-11'].asOf,
     );

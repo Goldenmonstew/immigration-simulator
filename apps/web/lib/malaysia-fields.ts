@@ -1,9 +1,11 @@
-import type {
-  MyFamilyTie,
-  MyMm2hCategory,
-  MyPassKind,
-  MyPathwayId,
-  MyTrip,
+import {
+  isMalaysiaFilingOnOrAfterSimulation,
+  type MyFamilyTie,
+  type MyFullRequest,
+  type MyMm2hCategory,
+  type MyPassKind,
+  type MyPathwayId,
+  type MyTrip,
 } from '@uk-immigration/engine';
 import type { myFormZh } from '../i18n/countries/malaysia-form';
 import { COUNTRY_ALPHA2 } from './countries';
@@ -85,7 +87,9 @@ interface When {
 /** A route that reads the answer, and the sibling answer it reads it under. */
 interface Read {
   for: readonly MyTarget[];
-  when: When;
+  when?: When;
+  // Not read when the Act A1752 column treats the application as saved.
+  unlessPending?: true;
 }
 
 export type MalaysiaField = {
@@ -419,10 +423,16 @@ export const malaysiaSteps: MalaysiaStep[] = [
         id: 'language',
         path: ['language'],
         fields: [
+          // Registration as a citizen's wife reads it only in the Act A1752
+          // column (new Article 15(1)(c)), except for applications it treats
+          // as saved under s.12(2).
           choice('malay', levels, {
             set: 'level',
             hint: 'selfRating',
-            for: [...PR, 'cit-naturalisation'],
+            reads: [
+              { for: [...PR, 'cit-naturalisation'] },
+              { for: ['cit-wife'], unlessPending: true },
+            ],
           }),
           choice('english', levels, {
             set: 'level',
@@ -496,6 +506,22 @@ export const malaysiaSteps: MalaysiaStep[] = [
           choice('renounceOtherNationality', ['yes', 'no', 'unsure'], {
             for: ['cit-naturalisation', 'cit-wife', 'cit-child'],
           }),
+          // Read only by the Act A1752 column (s.12(2)): an application on
+          // the route already pending, and the date it was filed.
+          ...(
+            [
+              ['pendingNaturalisation', 'cit-naturalisation'],
+              ['pendingWife', 'cit-wife'],
+              ['pendingChild', 'cit-child'],
+            ] as const
+          ).flatMap(([label, target]) => [
+            bool(label, { hint: 'pendingApplication', for: [target] }),
+            date(`${label}On`, {
+              hint: 'pendingFiledOn',
+              when: on(label, true),
+              for: [target],
+            }),
+          ]),
           ...(
             [
               'completeTravelRecords',
@@ -567,11 +593,34 @@ export const malaysiaSteps: MalaysiaStep[] = [
 export interface MyScope {
   targets: readonly MyTarget[];
   repRelation?: unknown;
+  // Routes whose reported pending application can be saved under s.12(2).
+  pending?: readonly MyTarget[];
 }
-export const scopeOf = (draft: {
-  targets: readonly MyTarget[];
-  rep?: { relation?: unknown };
-}): MyScope => ({ targets: draft.targets, repRelation: draft.rep?.relation });
+const pendingAnswers = {
+  'cit-naturalisation': 'pendingNaturalisation',
+  'cit-wife': 'pendingWife',
+  'cit-child': 'pendingChild',
+} as const;
+export const scopeOf = (
+  draft: Pick<MyFullRequest, 'simulationDate' | 'citizenship'> & {
+    targets: readonly MyTarget[];
+    rep?: { relation?: unknown };
+  },
+): MyScope => ({
+  targets: draft.targets,
+  repRelation: draft.rep?.relation,
+  pending: (
+    Object.keys(pendingAnswers) as (keyof typeof pendingAnswers)[]
+  ).filter(
+    (target) =>
+      draft.targets.includes(target) &&
+      draft.citizenship?.[pendingAnswers[target]] === true &&
+      !isMalaysiaFilingOnOrAfterSimulation(
+        draft.citizenship[`${pendingAnswers[target]}On`],
+        draft.simulationDate,
+      ),
+  ),
+});
 
 const chosen = (
   targets: readonly MyTarget[] | undefined,
@@ -579,31 +628,37 @@ const chosen = (
 ) => !targets || targets.some((target) => assessedTargets.includes(target));
 const holds = (when: When | undefined, record: object) =>
   !when || when.values.includes((record as Record<string, unknown>)[when.name]);
+// A route marked `unlessPending` reads the answer unless its application is saved.
+const reading = (read: Read, { targets, pending = [] }: MyScope) =>
+  read.unlessPending
+    ? read.for.some(
+        (target) => targets.includes(target) && !pending.includes(target),
+      )
+    : chosen(read.for, targets);
 
-const assessed = (field: MalaysiaField, targets: readonly MyTarget[]) =>
+const assessed = (field: MalaysiaField, scope: MyScope) =>
   (field.reads
-    ? field.reads.some((read) => chosen(read.for, targets))
-    : chosen(field.for, targets)) ||
-  (!!field.rep && targets.includes('pr-rep'));
+    ? field.reads.some((read) => reading(read, scope))
+    : chosen(field.for, scope.targets)) ||
+  (!!field.rep && scope.targets.includes('pr-rep'));
 
 export function fieldShown(
   field: MalaysiaField,
   record: object,
-  { targets, repRelation }: MyScope,
+  scope: MyScope,
 ) {
+  const { targets, repRelation } = scope;
   const byRep =
     !!field.rep &&
     targets.includes('pr-rep') &&
     field.rep.includes(repRelation as string);
   const byAnswers = field.reads
     ? field.reads.some(
-        (read) => chosen(read.for, targets) && holds(read.when, record),
+        (read) => reading(read, scope) && holds(read.when, record),
       )
     : chosen(field.for, targets) && holds(field.when, record);
   return byRep || byAnswers;
 }
 
-export const sectionShown = (
-  section: MalaysiaSection,
-  targets: readonly MyTarget[],
-) => section.fields.some((field) => assessed(field, targets));
+export const sectionShown = (section: MalaysiaSection, scope: MyScope) =>
+  section.fields.some((field) => assessed(field, scope));

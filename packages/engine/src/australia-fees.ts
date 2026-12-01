@@ -224,14 +224,32 @@ function primarySecondInstalment(
   return undefined;
 }
 
-function currentBudget(id: AuFullPathId, r: AuFullRequest): CountryCheck[] {
+function currentBudget(
+  id: AuFullPathId,
+  r: AuFullRequest,
+  date: IsoDate,
+): CountryCheck[] {
   if (id === 'AU-CITIZENSHIP') return [citizenshipBudget(r)];
   if (id === 'AU-RRV') return [returnBudget(r)];
   const f = r.fees;
   const employer = id === 'AU-186-TRT' || id === 'AU-186-DE';
   const partner = id === 'AU-PARTNER';
-  const offshore =
-    (r.partnerApplication?.stream ?? r.partner?.stream) === 'offshore';
+  const stream = r.partnerApplication?.stream ?? r.partner?.stream;
+  const offshore = stream === 'offshore';
+  // The family estimate assumes a single combined lodgement (SRC-600,
+  // reg 2.12C(10) table item 4 and reg 2.12C(11)).
+  const onshoreRate = charges.onshoreApplication.value;
+  const onshoreApplies = partner && date >= onshoreRate.from && !offshore;
+  const onshoreCharge = onshoreApplies
+    ? f?.pacificRegionalPassport
+      ? 0
+      : f?.pacificRegionalPassport === undefined ||
+          stream === undefined ||
+          f.additionalAdults === undefined ||
+          f.additionalMinors === undefined
+        ? undefined
+        : onshoreRate.amount * (1 + f.additionalAdults + f.additionalMinors)
+    : 0;
   let tariff = tariffs[id];
   if (partner && !offshore) {
     if (f?.partnerCategory === 'qualifying-current-300')
@@ -245,10 +263,12 @@ function currentBudget(id: AuFullPathId, r: AuFullRequest): CountryCheck[] {
     f?.pacificRegionalPassport !== undefined &&
     f.additionalAdults !== undefined &&
     f.additionalMinors !== undefined &&
-    (!partner || offshore || f.partnerCategory !== undefined)
+    (!partner || offshore || f.partnerCategory !== undefined) &&
+    onshoreCharge !== undefined
       ? chosen[0] +
         chosen[1] * f.additionalAdults +
-        chosen[2] * f.additionalMinors
+        chosen[2] * f.additionalMinors +
+        onshoreCharge
       : undefined;
 
   const primarySecond = primarySecondInstalment(id, r);
@@ -274,11 +294,25 @@ function currentBudget(id: AuFullPathId, r: AuFullRequest): CountryCheck[] {
   const secondRatesEn = employer
     ? `For applicants assessed as chargeable, ${money(charges.employerPrimarySecond.value)} for the primary applicant and ${money(rate.second)} for each additional adult.`
     : `${money(rate.second)} per chargeable person.`;
+  const passportOpen =
+    onshoreApplies && f?.pacificRegionalPassport === undefined;
+  const onshoreZh = passportOpen
+    ? '是否加收 onshore application charge 取决于主申请人的护照。'
+    : onshoreCharge
+      ? `第一期含 onshore application charge ${money(onshoreCharge)}。`
+      : '';
+  const onshoreEn = passportOpen
+    ? " Whether the onshore application charge applies depends on the primary applicant's passport."
+    : onshoreCharge
+      ? ` First instalment includes onshore application charge ${money(onshoreCharge)}.`
+      : '';
+  // SRC-600 reg 2.12C(10)(a)(ii), (b)–(c) and Sch 13 cl 16901 govern
+  // the charge. SRC-200 Sch 1 item 1124B(3)(b) governs valid lodgement.
   const extraPartnerZh = partner
-    ? '费用在合并申请时缴纳，已合并递交的永久阶段另收 AUD 0。符合条件的现持或曾持 300 签证者适用不同的境内费率。'
+    ? `费用在合并申请时缴纳，已合并递交的永久阶段另收 AUD 0。符合条件的现持或曾持 300 签证者适用不同的境内费率。${onshoreRate.from} 起在澳境内递交，每位申请人的第一期含 onshore application charge ${money(onshoreRate.amount)}，主申请人持太平洋地区护照的除外。${onshoreZh}家庭预算按所有申请人同时递交估算。自上述生效日起另行递交的副申请，若已与主申请合并或拟合并，签证类别在表中、第一期含对应分项，且副申请人或主申请人在副申请递交时位于澳大利亚，则该副申请人须在第一期缴纳这笔附加费。有效递交 Class BS（801）申请时，每位申请人均须在澳大利亚境内且不处于入境检查中。`
     : '';
   const extraPartnerEn = partner
-    ? ' Pay once at combined lodgement. Additional permanent-stage charge AUD 0. Different onshore tariffs apply to qualifying current and former 300 holders.'
+    ? ` Pay once at combined lodgement. Additional permanent-stage charge AUD 0. Different onshore tariffs apply to qualifying current and former 300 holders. From ${onshoreRate.from}, the first instalment of each applicant in an application lodged in Australia includes an onshore application charge of ${money(onshoreRate.amount)}, unless the primary applicant holds a Pacific-regional passport.${onshoreEn} This estimate assumes every applicant lodges at the same time. If an additional applicant lodges on or after that date and their application is combined or sought to be combined with the primary application, they must pay the charge in the first instalment if the visa class is listed, the first instalment includes the corresponding component, and either the additional or the primary applicant is in Australia when the additional application is lodged. For a valid Class BS (subclass 801) application, each applicant must be in Australia and outside immigration clearance when they lodge their application.`
     : '';
   const result = checker(r.locale)(
     budgetId,
@@ -290,6 +324,12 @@ function currentBudget(id: AuFullPathId, r: AuFullRequest): CountryCheck[] {
     'SRC-200',
     tariff.sources[0].locator,
   );
+  if (partner) {
+    result.sources.push(...charges.onshoreApplication.sources, {
+      srcId: 'SRC-200',
+      locator: 'Sch 1 item 1124B(3)(b)',
+    });
+  }
   return employer ? [result, employerBudget(id, r)] : [result];
 }
 
@@ -357,7 +397,7 @@ export function feeChecks(id: AuFullPathId, r: AuFullRequest): CountryCheck[] {
   const asOf = australiaFull2026_11.asOf;
   const historical = date < from;
   const projected = date > asOf;
-  return currentBudget(id, r).map((check) => {
+  return currentBudget(id, r, date).map((check) => {
     const en = r.locale === 'en';
     const timing = historical
       ? en

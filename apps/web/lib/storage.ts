@@ -2,6 +2,7 @@ import type { CountryResult, Locale } from '@uk-immigration/engine';
 import type { CountryDraft, CountryModule } from './country-module';
 
 import { today } from './questionnaire';
+import { withinSizeLimits } from './share';
 
 type DraftModule<D extends CountryDraft> = Pick<
   CountryModule<D, never>,
@@ -41,14 +42,15 @@ export function hasDraft(country: StorageCountry) {
   }
 }
 
-// Saved drafts are external data: they pass the country's share checks
-// before anything reads them. A finished draft that no longer passes reopens
+// Saved drafts are external data: they pass the size limits of a link and
+// the country's share checks before anything reads them. A finished draft that no longer passes reopens
 // at the step to correct where the country supports it, otherwise it is
 // rejected. Stored answers are read in the format a share link carries.
 export function readStoredDraft<D extends CountryDraft>(
   country: Pick<DraftModule<D>, 'decodeDraft' | 'decodeStoredDraft'>,
   value: unknown,
 ): D | undefined {
+  if (!withinSizeLimits(value)) return undefined;
   const decode = country.decodeStoredDraft ?? country.decodeDraft;
   const finished =
     !!value &&
@@ -174,16 +176,53 @@ export interface SavedScenario<D extends CountryDraft> {
   invalid?: true;
 }
 
-export function readScenarios<D extends CountryDraft>(
+interface ScenarioEntry<D extends CountryDraft> {
+  scenario: SavedScenario<D>;
+  json?: string;
+}
+
+// The array has already passed JSON.parse and each item is an object.
+// Take each record from the original text, skipping brackets inside strings.
+function scenarioTexts(text: string) {
+  const records: string[] = [];
+  let depth = 0;
+  let start = 0;
+  for (const { 0: token, index } of text.matchAll(
+    /"(?:[^"\\]|\\.)*"|[[\]{}]/g,
+  )) {
+    if (token === '[' || token === '{') {
+      if (depth++ === 1) start = index;
+    } else if (token === ']' || token === '}') {
+      if (--depth === 1) records.push(text.slice(start, index + 1));
+    }
+  }
+  return records;
+}
+
+function restoreScenarioDraft<D extends CountryDraft>(
   country: DraftModule<D>,
-): {
-  scenarios: SavedScenario<D>[];
-  available: boolean;
-} {
+  { id, draft: stored }: SavedScenario<D>,
+): D | undefined {
+  try {
+    const answers = readStoredDraft(country, stored);
+    if (!answers) return undefined;
+    // The backup made before opening a link keeps its progress as saved.
+    const draft =
+      country.restoreStoredDraft?.(answers, id !== BEFORE_SHARE_ID) ?? answers;
+    return needsCorrection(country, stored, draft) ? undefined : draft;
+  } catch {
+    return undefined;
+  }
+}
+
+function readScenarioEntries<D extends CountryDraft>(
+  country: DraftModule<D>,
+  migrate = false,
+): ScenarioEntry<D>[] | undefined {
   try {
     const key = storageKey(country, 'scenarios');
-    const saved = localStorage.getItem(key);
-    const scenarios = saved ? JSON.parse(saved) : [];
+    const saved = localStorage.getItem(key) || '[]';
+    const scenarios = JSON.parse(saved);
     if (
       !Array.isArray(scenarios) ||
       scenarios.some(
@@ -194,50 +233,81 @@ export function readScenarios<D extends CountryDraft>(
           typeof item.savedAt !== 'string',
       )
     )
-      return { scenarios: [], available: false };
-    // Each scenario is read on its own; one that fails is marked, not dropped.
-    for (const scenario of scenarios as SavedScenario<D>[]) {
-      const answers = readStoredDraft(country, scenario.draft);
-      // The backup made before opening a link keeps its progress as saved.
-      const asSaved = scenario.id === BEFORE_SHARE_ID;
-      const draft =
-        answers && (country.restoreStoredDraft?.(answers, !asSaved) ?? answers);
-      if (!draft || needsCorrection(country, scenario.draft, draft))
-        scenario.invalid = true;
-      else scenario.draft = draft;
-    }
-    const read = scenarioJSON(country, scenarios);
-    if (saved && read !== saved) localStorage.setItem(key, read);
-    return { scenarios, available: true };
+      return undefined;
+    const texts = scenarioTexts(saved);
+    let changed = false;
+    const entries = (scenarios as SavedScenario<D>[]).map((stored, index) => {
+      const { id, name, savedAt } = stored;
+      const draft = restoreScenarioDraft(country, stored);
+      if (!draft)
+        return {
+          scenario: {
+            id,
+            name,
+            savedAt,
+            draft: {} as D,
+            invalid: true as const,
+          },
+          json: texts[index],
+        };
+      const scenario = { id, name, savedAt, draft };
+      // A standalone read persists corrections to the drafts it restored.
+      // Save, delete and backup carry forward each untouched record as stored.
+      if (migrate) {
+        const encoded = country.storedAnswers?.encode(draft) ?? draft;
+        if (JSON.stringify(encoded) !== JSON.stringify(stored.draft)) {
+          changed = true;
+          return {
+            scenario,
+            json: JSON.stringify({ ...stored, draft: encoded }),
+          };
+        }
+      }
+      return { scenario, json: texts[index] };
+    });
+    if (changed) localStorage.setItem(key, scenarioListJSON(country, entries));
+    return entries;
   } catch {
-    return { scenarios: [], available: false };
+    return undefined;
   }
 }
 
-function scenarioJSON<D extends CountryDraft>(
+export function readScenarios<D extends CountryDraft>(country: DraftModule<D>) {
+  return scenarioState(readScenarioEntries(country, true));
+}
+
+function scenarioState<D extends CountryDraft>(entries?: ScenarioEntry<D>[]) {
+  return {
+    scenarios: entries?.map(({ scenario }) => scenario) ?? [],
+    available: entries !== undefined,
+  };
+}
+
+function scenarioListJSON<D extends CountryDraft>(
   country: DraftModule<D>,
-  scenarios: SavedScenario<D>[],
+  entries: ScenarioEntry<D>[],
 ) {
-  const codec = country.storedAnswers;
-  return JSON.stringify(
-    scenarios.map(({ invalid, ...item }) =>
-      codec && !invalid ? { ...item, draft: codec.encode(item.draft) } : item,
-    ),
-  );
+  const records = entries.map(({ scenario, json }) => {
+    if (json !== undefined) return json;
+    const draft =
+      country.storedAnswers?.encode(scenario.draft) ?? scenario.draft;
+    return JSON.stringify({ ...scenario, draft });
+  });
+  return '[' + records.join(',') + ']';
 }
 
 function writeScenarios<D extends CountryDraft>(
   country: DraftModule<D>,
-  scenarios: SavedScenario<D>[],
+  entries: ScenarioEntry<D>[],
 ) {
   try {
     localStorage.setItem(
       storageKey(country, 'scenarios'),
-      scenarioJSON(country, scenarios),
+      scenarioListJSON(country, entries),
     );
-    return { scenarios, available: true };
+    return scenarioState(entries);
   } catch {
-    return { ...readScenarios(country), available: false };
+    return { ...scenarioState(readScenarioEntries(country)), available: false };
   }
 }
 
@@ -246,15 +316,17 @@ export function saveScenario<D extends CountryDraft>(
   name: string,
   draft: D,
 ) {
-  const stored = readScenarios(country);
-  if (!stored.available) return stored;
+  const stored = readScenarioEntries(country);
+  if (!stored) return { scenarios: [], available: false };
   return writeScenarios(country, [
-    ...stored.scenarios,
+    ...stored,
     {
-      id: crypto.randomUUID(),
-      name,
-      savedAt: new Date().toISOString(),
-      draft,
+      scenario: {
+        id: crypto.randomUUID(),
+        name,
+        savedAt: new Date().toISOString(),
+        draft,
+      },
     },
   ]);
 }
@@ -268,22 +340,26 @@ export function saveBeforeShare<D extends CountryDraft>(
   name: string,
   draft: D,
 ) {
-  const stored = readScenarios(country);
-  if (!stored.available) return false;
+  const stored = readScenarioEntries(country);
+  if (!stored) return false;
   const backup = {
-    id: BEFORE_SHARE_ID,
-    name,
-    savedAt: new Date().toISOString(),
-    draft,
+    scenario: {
+      id: BEFORE_SHARE_ID,
+      name,
+      savedAt: new Date().toISOString(),
+      draft,
+    },
   };
-  const replaced = stored.scenarios.some(({ id }) => id === BEFORE_SHARE_ID);
+  const replaced = stored.some(
+    ({ scenario }) => scenario.id === BEFORE_SHARE_ID,
+  );
   return writeScenarios(
     country,
     replaced
-      ? stored.scenarios.map((item) =>
-          item.id === BEFORE_SHARE_ID ? backup : item,
+      ? stored.map((item) =>
+          item.scenario.id === BEFORE_SHARE_ID ? backup : item,
         )
-      : [...stored.scenarios, backup],
+      : [...stored, backup],
   ).available;
 }
 
@@ -291,11 +367,11 @@ export function deleteScenario<D extends CountryDraft>(
   country: DraftModule<D>,
   id: string,
 ) {
-  const stored = readScenarios(country);
-  if (!stored.available) return stored;
+  const stored = readScenarioEntries(country);
+  if (!stored) return { scenarios: [], available: false };
   return writeScenarios(
     country,
-    stored.scenarios.filter((scenario) => scenario.id !== id),
+    stored.filter(({ scenario }) => scenario.id !== id),
   );
 }
 

@@ -243,9 +243,22 @@ function orderDocumentValid(f: QuebecFrench, date: IsoDate | undefined) {
   );
 }
 
+export function quebecFrenchDiplomaLevel(
+  a: QuebecAnswers | undefined,
+  sim: IsoDate,
+) {
+  // A future filing does not bring the evidence cutoff forward in a simulation.
+  const receipt =
+    receivedBy(a?.completeSelectionApplicationReceived, sim) ??
+    receivedBy(a?.filed, sim) ??
+    sim;
+  return receipt >= q.diplomaLevelFrom ? q.diplomaFrenchLevel : undefined;
+}
+
 function french(
   f: QuebecFrench | undefined,
   date: IsoDate | undefined,
+  diplomaLevel: number | undefined,
   oral: number,
   written: number | undefined,
   /** Whether professional-order documents count: Stream 3 principal only. */
@@ -256,14 +269,22 @@ function french(
     // A document the pages exclude stays excluded whoever uses it.
     return all(!f.revoked, orderDocuments, orderDocumentValid(f, date));
   }
+  if (f.evidence === 'accepted-education') {
+    return all(
+      !f.revoked,
+      diplomaLevel === undefined
+        ? undefined
+        : diplomaLevel >= oral &&
+            (written === undefined || diplomaLevel >= written),
+    );
+  }
   const valid =
     f.evidence === undefined
       ? undefined
-      : f.evidence === 'accepted-education' ||
-        (f.evidence === 'approved-test' &&
-          (f.testDate === undefined || !date
-            ? undefined
-            : inWindow(f.testDate, addYears(date, -q.languageYears), date)));
+      : f.evidence === 'approved-test' &&
+        (f.testDate === undefined || !date
+          ? undefined
+          : inWindow(f.testDate, addYears(date, -q.languageYears), date));
   return all(
     !f.revoked,
     valid,
@@ -438,31 +459,41 @@ export function quebecChecks({ req, L, check }: Context): Item[] {
       a.feer <= q.highFeerMax);
   const frenchKnown =
     !!a.stream && (a.stream !== 'regulated' || a.feer !== undefined);
-  const frenchMet = !frenchKnown
-    ? undefined
-    : a.stream === 'talent' ||
-      all(
-        french(
-          a.french,
-          provincialReceipt,
-          high ? q.highOral : q.lowerOral,
-          high ? q.highWritten : undefined,
-          a.stream === 'regulated',
-        ),
-        any(
-          a.accompanyingPartner === undefined
-            ? undefined
-            : !a.accompanyingPartner,
+  const diplomaLevel = quebecFrenchDiplomaLevel(a, sim);
+  const meetsFrench = (level: number | undefined) =>
+    !frenchKnown
+      ? undefined
+      : a.stream === 'talent' ||
+        all(
           french(
-            a.partnerFrench,
+            a.french,
             provincialReceipt,
-            q.partnerOral,
-            undefined,
-            // Not stated whether a partner may use them (PD-466).
-            a.stream === 'regulated' ? undefined : false,
+            level,
+            high ? q.highOral : q.lowerOral,
+            high ? q.highWritten : undefined,
+            a.stream === 'regulated',
           ),
-        ),
-      );
+          any(
+            a.accompanyingPartner === undefined
+              ? undefined
+              : !a.accompanyingPartner,
+            french(
+              a.partnerFrench,
+              provincialReceipt,
+              level,
+              q.partnerOral,
+              undefined,
+              // Not stated whether a partner may use them (PD-466).
+              a.stream === 'regulated' ? undefined : false,
+            ),
+          ),
+        );
+  const frenchMet = meetsFrench(diplomaLevel);
+  // Show the historical gap only if resolving it can settle this condition.
+  const pendingDiplomaLevel =
+    diplomaLevel === undefined &&
+    frenchMet === undefined &&
+    meetsFrench(q.diplomaFrenchLevel) !== undefined;
   const checks = [
     check(
       'CA-R60',
@@ -551,8 +582,8 @@ export function quebecChecks({ req, L, check }: Context): Item[] {
             'Exceptional talent has no common French minimum. Check any language condition in the invitation.',
           )
         : L(
-            `核对魁省 Échelle 四项及认可证明。高技能听说各 ${q.highOral}、读写各 ${q.highWritten}；中级听说各 ${q.lowerOral}，受规管职业按 FEER 档。随行伴侣听说各 ${q.partnerOral}，考试成绩递交时不超过 ${q.languageYears} 年。受规管职业的主申请人也可用魁省职业公会颁发、递交时已签发的正式执照（有效或过期不超过 ${q.orderDocumentYears} 年；AMF、CCQ 不是职业公会，其他执照不接受）或通过职业公会、OACIQ 规定的 OQLF 考试的证明（${q.orderDocumentYears} 年内）。`,
-            `Verify recognised Québec-scale scores. Highly skilled: ${q.highOral} in each oral and ${q.highWritten} in each written skill; intermediate: ${q.lowerOral} in each oral skill. Regulated occupations follow their FEER band. Accompanying partners need ${q.partnerOral} in each oral skill. Test results may be at most ${q.languageYears} years old at filing. A regulated-occupation principal may instead use a regular licence from a Québec professional order, issued by filing (valid or expired for at most ${q.orderDocumentYears} years; AMF and CCQ are not professional orders and no other licence counts), or a certificate of passing an OQLF test prescribed by a professional order or OACIQ, dated within ${q.orderDocumentYears} years.`,
+            `核对魁省 Échelle 四项及认可证明。高技能听说各 ${q.highOral}、读写各 ${q.highWritten}；中级听说各 ${q.lowerOral}，受规管职业按 FEER 档。随行伴侣听说各 ${q.partnerOral}，考试成绩递交时不超过 ${q.languageYears} 年。也可用 MIFI 认可、全部以法语完成的中学文凭（法国教育部颁发的 baccalauréat、比利时法语区政府颁发的 CESS、瑞士法语区学校的 certificat de maturité），自 ${q.diplomaLevelFrom} 起，按官方材料与 MIFI 程序指南视为听说读写均为 Échelle ${q.diplomaFrenchLevel} 级；更早的等级待官方档案确认。同时递交中学文凭和标准化考试成绩时，以考试成绩为准。受规管职业的主申请人也可用魁省职业公会颁发、递交时已签发的正式执照（有效或过期不超过 ${q.orderDocumentYears} 年；AMF、CCQ 不是职业公会，其他执照不接受）或通过职业公会、OACIQ 规定的 OQLF 考试的证明（${q.orderDocumentYears} 年内）。`,
+            `Verify recognised Québec-scale scores. Highly skilled: ${q.highOral} in each oral and ${q.highWritten} in each written skill; intermediate: ${q.lowerOral} in each oral skill. Regulated occupations follow their FEER band. Accompanying partners need ${q.partnerOral} in each oral skill. Test results may be at most ${q.languageYears} years old at filing. An accepted secondary diploma completed entirely in French (a baccalauréat from the French education ministry, a CESS from the French Community of Belgium or a certificat de maturité from a school in a French-speaking Swiss canton) counts as level ${q.diplomaFrenchLevel} in every skill from ${q.diplomaLevelFrom}, based on MIFI’s disclosure and procedures guide. For earlier dates, the level awaits confirmation from official records. If both a secondary diploma and standardized test results are submitted, the test results take precedence. A regulated-occupation principal may instead use a regular licence from a Québec professional order, issued by filing (valid or expired for at most ${q.orderDocumentYears} years; AMF and CCQ are not professional orders and no other licence counts), or a certificate of passing an OQLF test prescribed by a professional order or OACIQ, dated within ${q.orderDocumentYears} years.`,
           ),
       [
         guide(
@@ -568,9 +599,18 @@ export function quebecChecks({ req, L, check }: Context): Item[] {
           'Connaissance du français (278h) : Documents d’un ordre professionnel',
           pages.quebecFrenchFr,
         ),
+        ref(
+          'SRC-660',
+          'GPI 3.10 §6.5.6: Documents exigés pour la connaissance du français (pp.40–41)',
+        ),
+        ref('SRC-661', 'MIFI 2025-07-29 disclosure, PDF pp.1, 3, 19 (Q45)'),
         gazette('arts.32.3, 32.6, 32.11'),
       ],
-      a.stream === 'regulated' ? ['PD-253', 'PD-466'] : ['PD-253'],
+      [
+        'PD-253',
+        ...(a.stream === 'regulated' ? ['PD-466'] : []),
+        ...(pendingDiplomaLevel ? ['PD-530'] : []),
+      ],
     ),
   ];
   const unregulated =

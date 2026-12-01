@@ -8,6 +8,7 @@ import {
 import { usePathname } from 'next/navigation';
 import { unitedStatesFull2026_11 } from '@uk-immigration/policy-data';
 import { afterEach, expect, test, vi } from 'vitest';
+import legacyImmigrantLinks from './fixtures/united-states-legacy-links.json';
 import { storedReadbackCases } from './readback-cases';
 import UnitedStatesPage from '../app/united-states/page';
 import UnitedStatesPolicyPage from '../app/united-states/policy/page';
@@ -30,6 +31,7 @@ import {
 import {
   employmentFields,
   familyFields,
+  processFields,
   usStepDefinitions,
   type UsField,
 } from '../lib/united-states-fields';
@@ -540,8 +542,11 @@ test('the policy page lists every condition, United States sources only, under a
   const ids = rules.map((rule) => rule.id);
   expect(new Set(ids).size).toBe(ids.length);
   // Including the pending-I-485 condition (review96-1 #7).
-  expect(ids).toHaveLength(106);
+  expect(ids).toHaveLength(109);
   expect(ids).toContain('US-ENTRY-SUSPENSION');
+  expect(ids).toContain('US-HOME-RESIDENCE-212E');
+  expect(ids).toContain('US-HOME-RESIDENCE-212E-APPLICATION');
+  expect(ids).toContain('US-HOME-RESIDENCE-212E-RECEIPT');
   expect(ids).toContain('US-I485-PENDING-ELIGIBILITY');
   for (const rule of rules) {
     expect(rule.titleEn, rule.id).toBeTruthy();
@@ -555,8 +560,15 @@ test('the policy page lists every condition, United States sources only, under a
   expect(
     sources.every((id) => {
       const n = Number(id.slice(4));
-      // SRC-280 is Proclamation 10998 (task 147).
-      return (n >= 79 && n <= 82) || n === 280 || (n >= 290 && n <= 319);
+      // SRC-280 is Proclamation 10998 (task 147); SRC-650–654 and SRC-659 cover INA 212(e)
+      // (task 155).
+      return (
+        (n >= 79 && n <= 82) ||
+        n === 280 ||
+        (n >= 290 && n <= 319) ||
+        (n >= 650 && n <= 654) ||
+        n === 659
+      );
     }),
   ).toBe(true);
   expect(t('us.policy.pageTitle')).toBe('美国政策依据');
@@ -985,6 +997,7 @@ const spouseAdjustment = (admission: UsDraft['admission'] = {}): UsDraft => ({
     i485FiledOn: '2026-10-01',
     legalEntry: 'admitted',
     otherAdjustmentBar: 'none',
+    exchangeVisitor: false,
     qualifyingViolationsDays: 0,
     discretion: 'cleared',
     visaAtFilingByMonth: [{ month: '2026-10', availability: 'available' }],
@@ -2112,4 +2125,441 @@ test('an NVC opening on the assessment date still asks about the suspension (rev
       (item) => item.id === 'US-ENTRY-SUSPENSION',
     )?.status,
   ).toBe('NOT_MET');
+});
+
+// INA 212(e) (SRC-311, SRC-309, SRC-650): adjustment and consular immigrant
+// visas ask whether the applicant held J-1 or J-2 status and, if so, about
+// the two-year home residence requirement (task 155).
+test('the INA 212(e) questions are asked only where the check applies and old drafts read them as unanswered (task 155)', () => {
+  const processNames = usStepDefinitions
+    .find((definition) => definition.title === 'process')!
+    .sections.flatMap((section) => section.fields.map((field) => field.name));
+  expect(processNames).toEqual(
+    expect.arrayContaining([
+      'exchangeVisitor',
+      'homeResidence',
+      'homeResidenceAtFiling',
+      'homeResidenceAtApplication',
+    ]),
+  );
+  const home = (draft: UsDraft) =>
+    pathwayOf(draft, 'en').checks.find(
+      (check) => check.id === 'US-HOME-RESIDENCE-212E',
+    );
+  // Completed drafts and links saved before the questions existed still
+  // open; the requirement stays to be confirmed.
+  for (const process of ['adjustment', 'consular'] as const) {
+    const saved = immigrantDraft(
+      'US-FAMILY',
+      {
+        process,
+        decisionOn: '2026-12-10',
+        ...(process === 'consular' ? { interviewOn: '2026-12-05' } : {}),
+      },
+      {
+        completed: true,
+        family: { petitioner: 'citizen', relationship: 'spouse' },
+      },
+    );
+    expect(us.decodeDraft(saved, true)).toEqual(saved);
+    expect(decodeDraft(us, encodeDraft(us, saved))).toEqual(saved);
+    expect(home(saved)?.status, process).toBe('UNKNOWN');
+
+    const answered = (
+      admission: Partial<NonNullable<UsDraft['admission']>>,
+    ): UsDraft => ({
+      ...saved,
+      admission: { ...saved.admission, ...admission },
+    });
+    // The second question is kept and assessed only for a former J visitor.
+    const never = answered({ exchangeVisitor: false, homeResidence: 'unmet' });
+    expect(us.activeAnswers!(never).admission).not.toHaveProperty(
+      'homeResidence',
+    );
+    expect(
+      decodeDraft(us, encodeDraft(us, never))?.admission,
+    ).not.toHaveProperty('homeResidence');
+    expect(home(never)?.status).toBe('MET');
+    const unmet = answered({ exchangeVisitor: true, homeResidence: 'unmet' });
+    expect(decodeDraft(us, encodeDraft(us, unmet))).toEqual(unmet);
+    expect(home(unmet)?.status).toBe('NOT_MET');
+    const at = (draft: UsDraft, stage: 'RECEIPT' | 'APPLICATION') =>
+      pathwayOf(draft, 'en').checks.find(
+        ({ id }) => id === `US-HOME-RESIDENCE-212E-${stage}`,
+      );
+    const historical = answered({
+      exchangeVisitor: true,
+      homeResidence: 'waiver-effective',
+      homeResidenceAtApplication: 'waiver-service-incomplete',
+      homeResidenceAtFiling: 'unmet',
+      i485FiledOn: '2026-11-01',
+    });
+    const reopened = decodeDraft(us, encodeDraft(us, historical))!;
+    if (process === 'adjustment') {
+      expect(reopened.admission?.homeResidenceAtFiling).toBe('unmet');
+      expect(reopened.admission).not.toHaveProperty(
+        'homeResidenceAtApplication',
+      );
+      expect(home(reopened)?.status).toBe('MET');
+      expect(at(reopened, 'RECEIPT')?.status).toBe('NOT_MET');
+    } else {
+      expect(reopened.admission).not.toHaveProperty('homeResidenceAtFiling');
+      expect(reopened.admission?.homeResidenceAtApplication).toBe(
+        'waiver-service-incomplete',
+      );
+      expect(home(reopened)?.status).toBe('MET');
+      expect(at(reopened, 'APPLICATION')?.status).toBe('NOT_MET');
+      expect(at(saved, 'APPLICATION')?.status).toBe('UNKNOWN');
+      expect(
+        at(
+          answered({ exchangeVisitor: true, homeResidence: 'waived' }),
+          'APPLICATION',
+        )?.status,
+      ).toBe('UNKNOWN');
+    }
+    expect(
+      home(
+        answered({ exchangeVisitor: true, homeResidence: 'waiver-effective' }),
+      )?.status,
+    ).toBe('MET');
+    expect(
+      home(answered({ exchangeVisitor: true, homeResidence: 'unsure' }))
+        ?.status,
+    ).toBe('UNKNOWN');
+    expect(home(answered({ exchangeVisitor: true }))?.status).toBe('UNKNOWN');
+    const legacyWaiver = answered({
+      exchangeVisitor: true,
+      homeResidence: 'waived',
+    });
+    expect(home(decodeDraft(us, encodeDraft(us, legacyWaiver))!)?.status).toBe(
+      'UNKNOWN',
+    );
+    expect(
+      decodeDraft(
+        us,
+        encodeDraft(
+          us,
+          answered({
+            exchangeVisitor: false,
+            homeResidenceAtApplication: 'fulfilled',
+          }),
+        ),
+      )?.admission,
+    ).not.toHaveProperty('homeResidenceAtApplication');
+    // Unrecognised values are refused, as for every questionnaire field.
+    expect(
+      us.decodeDraft(
+        answered({ exchangeVisitor: true, homeResidence: 'j2' as never }),
+      ),
+    ).toBeUndefined();
+  }
+  // Refugee and asylee adjustment under INA 209 is exempt and not asked.
+  const humanitarian: UsDraft = {
+    ...us.createDraft(),
+    pathway: 'US-HUMANITARIAN',
+    admission: { exchangeVisitor: true, homeResidence: 'unmet' },
+  };
+  expect(us.activeAnswers!(humanitarian).admission ?? {}).not.toHaveProperty(
+    'exchangeVisitor',
+  );
+  // The hints name the subject categories, J-2 dependants and waivers.
+  expect(usFormEn['us.hint.homeResidence']).toMatch(/J-2/);
+  expect(usFormEn['us.hint.homeResidence']).toMatch(/graduate medical/);
+  expect(usFormEn['us.hint.homeResidence']).toMatch(
+    /removal from the Skills List/,
+  );
+  expect(usFormZh['us.hint.homeResidence']).toContain('豁免');
+  // SRC-650 9 FAM 302.13-2(B)(1)(c) and SRC-659, review155-1 #5.
+  expect(usFormEn['us.hint.homeResidence']).toMatch(
+    /differs from your last legal permanent residence when admitted in or acquiring J status, use the latter/,
+  );
+  expect(usFormEn['us.hint.homeResidence']).toContain(
+    'subject to individual State Department confirmation',
+  );
+  expect(usFormZh['us.hint.homeResidence']).toContain(
+    '最后合法永久居住国不同时，以后者为准',
+  );
+  expect(usFormEn['us.hint.homeResidence']).toContain(
+    'cannot apply for permanent residence or an immigrant visa',
+  );
+});
+
+test('the policy page lists the INA 212(e) rule with its sources (task 155)', () => {
+  const html = render(<UnitedStatesPolicyPage />, 'en');
+  expect(html).toContain('US-HOME-RESIDENCE-212E');
+  expect(html).toContain('SRC-650');
+  expect(html).toContain('SRC-651');
+  expect(html).toContain('SRC-652');
+});
+
+type ResidenceQuestion =
+  | 'exchangeVisitor'
+  | 'homeResidence'
+  | 'homeResidenceAtFiling'
+  | 'homeResidenceAtApplication';
+
+const residenceQuestions: ResidenceQuestion[] = [
+  'exchangeVisitor',
+  'homeResidence',
+  'homeResidenceAtFiling',
+  'homeResidenceAtApplication',
+];
+const exchangeEvidence = {
+  exchangeVisitor: true,
+  homeResidence: 'waiver-effective',
+  homeResidenceAtFiling: 'unmet',
+  homeResidenceAtApplication: 'unmet',
+} as const;
+
+// Encoded and evaluated by origin/main (415e581a), before the INA 212(e) checks.
+test.each(legacyImmigrantLinks)(
+  'legacy US checks retain their original statuses for $name (review155-3)',
+  ({ link, checks: expected }) => {
+    const { draft } = JSON.parse(
+      Buffer.from(link, 'base64url').toString('utf8'),
+    ) as { draft: UsDraft };
+    const results = {
+      input: us.run(draft, 'en'),
+      saved: readPageResult(us, 'en', draft).result,
+      shared: readPageResult(us, 'en', link).result,
+    };
+    for (const [source, result] of Object.entries(results)) {
+      const checks = result?.columns[0].pathways[0].checks.filter(
+        ({ id }) => !id.startsWith('US-HOME-RESIDENCE-212E'),
+      );
+      expect(checks, source).toHaveLength(Object.keys(expected).length);
+      expect(
+        Object.fromEntries(checks!.map(({ id, status }) => [id, status])),
+        source,
+      ).toEqual(expected);
+    }
+  },
+);
+
+test.each<{
+  name: string;
+  dates?: UsDraft['admission'];
+  extra?: Partial<UsDraft>;
+  visible: ResidenceQuestion[];
+  stages: [PilotStatus?, PilotStatus?];
+}>([
+  {
+    name: 'no dates',
+    visible: ['exchangeVisitor'],
+    stages: ['UNKNOWN', 'UNKNOWN'],
+  },
+  {
+    name: 'interview only',
+    dates: { interviewOn: '2026-11-25' },
+    visible: ['exchangeVisitor', 'homeResidenceAtApplication'],
+    stages: ['NOT_MET', 'UNKNOWN'],
+  },
+  {
+    name: 'past interview and past decision',
+    dates: { interviewOn: '2026-11-17', decisionOn: '2026-11-20' },
+    visible: ['exchangeVisitor', 'homeResidenceAtApplication'],
+    stages: ['NOT_MET', 'UNKNOWN'],
+  },
+  {
+    name: 'decision only',
+    dates: { decisionOn: '2026-11-25' },
+    visible: ['exchangeVisitor', 'homeResidence'],
+    stages: ['UNKNOWN', 'MET'],
+  },
+  {
+    name: 'dates preceding a confirmed NVC opening',
+    dates: {
+      visaAtFiling: 'unavailable',
+      nvcFilingOpensOn: '2026-11-27',
+      interviewOn: '2026-11-25',
+      decisionOn: '2026-11-26',
+    },
+    visible: ['exchangeVisitor'],
+    stages: ['UNKNOWN', 'UNKNOWN'],
+  },
+  {
+    name: 'interview before an NVC opening on the simulation date',
+    dates: {
+      visaAtFiling: 'unavailable',
+      nvcFilingOpensOn: '2026-11-21',
+      interviewOn: '2026-11-20',
+      decisionOn: '2026-11-26',
+    },
+    visible: ['exchangeVisitor'],
+    stages: ['UNKNOWN', 'UNKNOWN'],
+  },
+  {
+    name: 'issuance on an NVC opening on the simulation date',
+    dates: {
+      visaAtFiling: 'unavailable',
+      nvcFilingOpensOn: '2026-11-21',
+      decisionOn: '2026-11-21',
+    },
+    visible: ['exchangeVisitor'],
+    stages: ['UNKNOWN', 'UNKNOWN'],
+  },
+  {
+    name: 'application and issuance after an NVC opening on the simulation date',
+    dates: {
+      visaAtFiling: 'unavailable',
+      nvcFilingOpensOn: '2026-11-21',
+      interviewOn: '2026-11-23',
+      decisionOn: '2026-11-26',
+    },
+    visible: ['exchangeVisitor', 'homeResidence', 'homeResidenceAtApplication'],
+    stages: ['NOT_MET', 'MET'],
+  },
+  {
+    name: 'NVC already authorized submission despite a retained opening date',
+    dates: {
+      visaAtFiling: 'available',
+      nvcFilingOpensOn: '2026-11-21',
+      interviewOn: '2026-11-20',
+      decisionOn: '2026-11-26',
+    },
+    visible: ['exchangeVisitor', 'homeResidence', 'homeResidenceAtApplication'],
+    stages: ['NOT_MET', 'MET'],
+  },
+  {
+    name: 'interview after the decision',
+    dates: { decisionOn: '2026-11-25', interviewOn: '2026-11-26' },
+    visible: ['exchangeVisitor'],
+    stages: ['UNKNOWN', 'UNKNOWN'],
+  },
+  {
+    name: 'interview before the supported text',
+    dates: { interviewOn: '2006-06-14', decisionOn: '2006-06-15' },
+    extra: { simulationDate: '2006-06-14' },
+    visible: ['exchangeVisitor', 'homeResidence'],
+    stages: ['UNKNOWN', 'MET'],
+  },
+  {
+    name: 'before the statutory effective date',
+    extra: { simulationDate: '1961-09-20' },
+    visible: [],
+    stages: [],
+  },
+  {
+    name: 'no J status',
+    dates: { exchangeVisitor: false, decisionOn: '2026-11-25' },
+    visible: ['exchangeVisitor'],
+    stages: ['MET', 'MET'],
+  },
+  {
+    name: 'planned adjustment without a separate decision',
+    dates: { process: 'adjustment' },
+    visible: ['exchangeVisitor', 'homeResidence'],
+    stages: ['MET', 'MET'],
+  },
+  {
+    name: 'paper adjustment after returning from abroad',
+    dates: { process: 'adjustment', decisionOn: '2006-06-18' },
+    extra: {
+      simulationDate: '2006-06-14',
+      fees: { channel: 'paper' },
+      trips: [{ departed: '2006-06-13', returned: '2006-06-17' }],
+    },
+    visible: ['exchangeVisitor', 'homeResidenceAtFiling'],
+    stages: ['NOT_MET', 'UNKNOWN'],
+  },
+  {
+    name: 'adjustment received before the supported text',
+    dates: {
+      process: 'adjustment',
+      i485FiledOn: '2006-06-14',
+      decisionOn: '2006-06-15',
+    },
+    extra: { simulationDate: '2006-06-15' },
+    visible: ['exchangeVisitor', 'homeResidence'],
+    stages: ['UNKNOWN', 'MET'],
+  },
+  {
+    name: 'employment adjustment with a recorded portability receipt',
+    dates: { process: 'adjustment' },
+    extra: {
+      pathway: 'US-EMPLOYMENT',
+      employment: {
+        category: 'eb1b',
+        jobPortability: { i485PendingSince: '2026-11-13' },
+      },
+    },
+    visible: ['exchangeVisitor', 'homeResidence', 'homeResidenceAtFiling'],
+    stages: ['NOT_MET', 'MET'],
+  },
+  {
+    name: 'employment adjustment with a hidden portability receipt',
+    dates: { process: 'adjustment' },
+    extra: {
+      pathway: 'US-EMPLOYMENT',
+      employment: {
+        category: 'eb1a',
+        jobPortability: { i485PendingSince: '2026-11-13' },
+      },
+    },
+    visible: ['exchangeVisitor', 'homeResidence'],
+    stages: ['MET', 'MET'],
+  },
+])(
+  'INA 212(e) questionnaire, share and stage results agree for $name',
+  ({ dates, extra, visible, stages }) => {
+    const admission = {
+      process: 'consular' as const,
+      ...exchangeEvidence,
+      ...dates,
+    };
+    const draft = immigrantDraft('US-FAMILY', admission, extra);
+    const questions = processFields.filter(({ name }) =>
+      residenceQuestions.some((question) => question === name),
+    );
+    const html = render(
+      <UsFields
+        fields={questions}
+        values={admission}
+        draft={draft}
+        prefix="us-j"
+        errors={{}}
+        change={() => {}}
+      />,
+      'en',
+    );
+    const linked = decodeDraft(us, encodeDraft(us, draft))!;
+    for (const question of residenceQuestions) {
+      expect(html.includes(`id="us-j-${question}"`), question).toBe(
+        visible.includes(question),
+      );
+      expect(linked.admission?.[question], question).toBe(
+        visible.includes(question) ? admission[question] : undefined,
+      );
+    }
+    const first =
+      admission.process === 'adjustment' ? 'RECEIPT' : 'APPLICATION';
+    for (const scenario of [draft, linked]) {
+      const { checks } = pathwayOf(scenario, 'en');
+      expect(
+        [`US-HOME-RESIDENCE-212E-${first}`, 'US-HOME-RESIDENCE-212E'].map(
+          (id) => checks.find((check) => check.id === id)?.status,
+        ),
+      ).toEqual([stages[0], stages[1]]);
+    }
+  },
+);
+
+test('INA 212(e) results link directly to the corresponding 8 CFR paragraphs (review155-2)', () => {
+  const draft = immigrantDraft('US-FAMILY', {
+    process: 'adjustment',
+    ...exchangeEvidence,
+  });
+  const html = render(
+    <ResultView country={us} result={us.run(draft, 'en')} draft={draft} />,
+    'en',
+  );
+  for (const [section, paragraph] of [
+    ['103.2', '(b)(1)'],
+    ['245.1', '(c)(2)'],
+    ['212.7', '(c)(9)(iv)'],
+  ]) {
+    expect(html).toContain(
+      `href="https://www.ecfr.gov/current/title-8/section-${section}#p-${section}${paragraph}"`,
+    );
+  }
 });

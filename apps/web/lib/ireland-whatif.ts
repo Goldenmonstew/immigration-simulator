@@ -4,6 +4,7 @@ import {
   activeIrelandAnswers,
   irelandSteps,
   validateIrelandStep,
+  withIrelandFilingDate,
   type IrelandDraft,
 } from './ireland-draft';
 import { validDate } from './questionnaire';
@@ -69,8 +70,7 @@ export const irelandWhatIf: CountryWhatIf<IrelandDraft, IrelandWhatIf> = {
   apply(stored, knobs) {
     const draft = activeIrelandAnswers(stored);
     const next: IrelandDraft = {
-      ...draft,
-      simulationDate: knobs.simulationDate,
+      ...withIrelandFilingDate(draft, knobs.simulationDate),
       trips: knobs.noTrips && draft.trips ? [] : draft.trips,
       registration: withAnswer(
         draft.registration,

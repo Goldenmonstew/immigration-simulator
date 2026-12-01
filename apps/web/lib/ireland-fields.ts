@@ -281,6 +281,21 @@ export const citizenshipSections = {
       { paths: ['IE-SPOUSE'] },
     ),
   },
+  // Read only by the 2026 draft bill column (SRC-098 Heads 5–6).
+  natDraftBill: {
+    draftScheduleOffence: bool({
+      hint: 'draftScheduleOffence',
+      paths: ['IE-NATURALISATION', 'IE-SPOUSE'],
+    }),
+    draftWelfare: choice(['none', 'within-limit', 'over-limit'], {
+      hint: 'draftWelfare',
+      paths: ['IE-NATURALISATION'],
+    }),
+    draftStateDebt: bool({
+      hint: 'draftStateDebt',
+      paths: ['IE-NATURALISATION'],
+    }),
+  },
   natMinor: {
     minor: group<Minor>(
       {
@@ -395,6 +410,7 @@ export const citizenshipFields: Fields<IrelandCitizenship> = {
   ...citizenshipSections.natDocuments,
   ...citizenshipSections.natProcess,
   ...citizenshipSections.natSpouse,
+  ...citizenshipSections.natDraftBill,
   ...citizenshipSections.natMinor,
   ...citizenshipSections.natAssociation,
   ...citizenshipSections.natProtection,

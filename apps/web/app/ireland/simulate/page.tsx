@@ -5,9 +5,11 @@ import { QuestionnaireShell } from '../../../components/questionnaire-shell';
 import type { TranslationKey } from '../../../i18n';
 import { useTranslation } from '../../../i18n/locale';
 import {
+  filingDateAnswerFields,
   irelandSteps,
   shownField,
   stepFields,
+  withIrelandFilingDate,
   type IrelandDraft,
 } from '../../../lib/ireland-draft';
 import {
@@ -132,11 +134,13 @@ function IrelandStep({ draft, errors, update }: StepProps) {
         prefix="ie"
         errors={errors}
         draft={draft}
-        change={(name, value) =>
-          update({
-            [name]: value ?? (name === 'simulationDate' ? '' : undefined),
-          })
-        }
+        change={(name, value) => {
+          if (name === 'simulationDate') {
+            const { simulationDate, citizenship, draftSelfSufficiencyDate } =
+              withIrelandFilingDate(draft, (value as string | undefined) ?? '');
+            update({ simulationDate, citizenship, draftSelfSufficiencyDate });
+          } else update({ [name]: value ?? undefined });
+        }}
       />
       {step === 0 && (
         <fieldset
@@ -189,16 +193,27 @@ function IrelandStep({ draft, errors, update }: StepProps) {
         const record = (child ? parent?.[child] : parent) as
           Answers | undefined;
         const prefix = ['ie', ...section.path].join('-');
-        const save = (next: Answers) => {
+        const save = (next: Answers, name: string) => {
           const value = Object.keys(next).length ? next : undefined;
-          update({
+          const patch: Partial<IrelandDraft> = {
             [group]: child
               ? (() => {
                   const outer = setAnswer(parent, child, value);
                   return Object.keys(outer).length ? outer : undefined;
                 })()
               : value,
-          });
+          };
+          if (
+            group === 'citizenship' &&
+            filingDateAnswerFields.some((field) => field === name)
+          ) {
+            patch.draftSelfSufficiencyDate = filingDateAnswerFields.some(
+              (field) => next[field] !== undefined,
+            )
+              ? draft.simulationDate
+              : undefined;
+          }
+          update(patch);
         };
         const open = Object.keys(errors).some((id) =>
           Object.keys(section.fields).some(
@@ -224,7 +239,7 @@ function IrelandStep({ draft, errors, update }: StepProps) {
               prefix={prefix}
               errors={errors}
               draft={draft}
-              change={(name, value) => save(setAnswer(record, name, value))}
+              change={(name, value) => save(setAnswer(record, name, value), name)}
             />
           </details>
         );

@@ -39,7 +39,8 @@ export type {
   MyTrip,
 } from './malaysia-full-shared';
 
-const assessors: Record<MyPathwayId, (ctx: MyContext) => MyPathway> = {
+/** Each pathway's assessor under the current rules. */
+export const myAssessors: Record<MyPathwayId, (ctx: MyContext) => MyPathway> = {
   'my.pr.wife': (ctx) => assessPrSpouse(ctx, 'wife'),
   'my.pr.husband': (ctx) => assessPrSpouse(ctx, 'husband'),
   'my.pr.child': assessPrChild,
@@ -58,7 +59,7 @@ const assessors: Record<MyPathwayId, (ctx: MyContext) => MyPathway> = {
 };
 
 /** Every pathway in display order. */
-export const MY_FULL_PATHWAYS = Object.keys(assessors) as MyPathwayId[];
+export const MY_FULL_PATHWAYS = Object.keys(myAssessors) as MyPathwayId[];
 
 /**
  * Malaysia under the current, unamended Constitution and the 2025 Permit
@@ -74,7 +75,7 @@ export function evaluateMalaysiaFull(req: MyFullRequest): CountryResult {
         id: malaysiaFull2026_11.ruleSetId,
         title: ctx.L('马来西亚现行规则', 'Current Malaysian rules'),
         pathways: MY_FULL_PATHWAYS.filter((id) => ids.includes(id)).map((id) =>
-          assessors[id](ctx),
+          myAssessors[id](ctx),
         ),
       },
     ],

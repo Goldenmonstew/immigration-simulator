@@ -70,10 +70,16 @@ function Question({
   const value = (values as Record<string, unknown>)[field.name];
   const set = (next: unknown) => change(field.name, next);
   const label = t(`my.field.${field.label}`);
+  const hintKey =
+    field.label === 'malay' &&
+    scope.targets.includes('cit-wife') &&
+    !scope.pending?.includes('cit-wife')
+      ? 'wifeRegistrationMalay'
+      : field.hint;
   // The Residence Pass sponsor's minimum age comes from the parameters.
   const hint =
-    field.hint &&
-    t(`my.hint.${field.hint}`).replace(
+    hintKey &&
+    t(`my.hint.${hintKey}`).replace(
       '{sponsorAge}',
       String(malaysiaFull2026_11.values.residencePass.value.sponsorMinAge),
     );

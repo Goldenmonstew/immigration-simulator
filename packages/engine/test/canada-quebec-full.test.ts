@@ -414,7 +414,8 @@ describe('Québec PSTQ selection and federal filing', () => {
       check(64, {
         accompanyingPartner: true,
         partnerFrench: {
-          evidence: 'accepted-education',
+          evidence: 'approved-test',
+          testDate: '2025-01-01',
           speaking: 4,
           listening: 3,
         },
@@ -424,7 +425,8 @@ describe('Québec PSTQ selection and federal filing', () => {
       check(64, {
         accompanyingPartner: true,
         partnerFrench: {
-          evidence: 'accepted-education',
+          evidence: 'approved-test',
+          testDate: '2025-01-01',
           speaking: 4,
           listening: 4,
         },
@@ -494,7 +496,12 @@ describe('Québec PSTQ selection and federal filing', () => {
     expect(
       check(64, {
         ...lower,
-        french: { evidence: 'accepted-education', speaking: 5, listening: 5 },
+        french: {
+          evidence: 'approved-test',
+          testDate: '2025-01-01',
+          speaking: 5,
+          listening: 5,
+        },
       }).status,
     ).toBe('MET');
   });
@@ -671,4 +678,122 @@ describe('Québec PSTQ selection and federal filing', () => {
       }).status,
     ).toBe('NOT_MET');
   });
+});
+
+// SRC-660 §6.5.6 gives the four-skill level; SRC-661 anchors the
+// earliest verified use of these diplomas as selection evidence.
+const diploma = { evidence: 'accepted-education' } as const;
+test('task 158: an accepted French secondary diploma counts as level 9 without scores', () => {
+  expect(check(64, { french: diploma }).status).toBe('MET');
+  expect(check(64, { french: { ...diploma, writing: 1 } }).status).toBe('MET');
+  expect(check(64, { french: { ...diploma, revoked: true } }).status).toBe(
+    'NOT_MET',
+  );
+  expect(
+    check(64, {
+      accompanyingPartner: true,
+      partnerFrench: { ...diploma, speaking: 3 },
+    }).status,
+  ).toBe('MET');
+  const r64 = check(64, { french: diploma });
+  expect(r64.explanation).toContain('baccalauréat');
+  expect(r64.explanation).toContain('Échelle 9 级');
+  expect(r64.sources.map((s) => s.srcId)).toEqual(
+    expect.arrayContaining(['SRC-660', 'SRC-661']),
+  );
+});
+
+test.each([
+  ['2025-07-28', 'UNKNOWN'],
+  ['2025-07-29', 'MET'],
+  ['2025-08-13', 'MET'],
+] as const)(
+  'review158-1: selection filing on %s gives %s for a diploma',
+  (filed, status) => {
+    const result = check(64, { filed, french: diploma });
+    expect(result.status).toBe(status);
+    expect((result.pendingDetails ?? []).includes('PD-530')).toBe(
+      status === 'UNKNOWN',
+    );
+  },
+);
+
+test('review158-1: a received complete application anchors diploma evidence', () => {
+  const sim = '2025-07-28';
+  const future = '2025-07-29';
+  const futureFiling = { filed: future, french: diploma };
+  expect(check(64, futureFiling, undefined, sim).status).toBe('UNKNOWN');
+  expect(check(64, futureFiling, undefined, future).status).toBe('MET');
+
+  const earlyReceipt = { completeSelectionApplicationReceived: sim };
+  expect(check(64, { ...futureFiling, ...earlyReceipt }).status).toBe(
+    'UNKNOWN',
+  );
+  expect(
+    check(64, { filed: undefined, french: diploma, ...earlyReceipt }).status,
+  ).toBe('UNKNOWN');
+  expect(
+    check(64, { filed: undefined, french: diploma }, undefined, future).status,
+  ).toBe('MET');
+});
+
+// SRC-660 §6.5.6 dates test results at filing. Keep origin/main's filing-date
+// check for tests and professional-order documents (SRC-273j, SRC-278h).
+test.each([
+  ['test', { french: base.french }, 'MET'],
+  [
+    'licence',
+    {
+      stream: 'regulated',
+      french: {
+        evidence: 'professional-order',
+        orderDocument: 'regular-licence',
+        licenceIssued: '2026-11-02',
+        documentDate: '2027-05-01',
+      },
+    },
+    'NOT_MET',
+  ],
+] as const)(
+  'review158-2: %s keeps its filing-date result with a later complete receipt',
+  (_evidence, patch, expected) => {
+    expect(
+      check(64, {
+        ...patch,
+        filed: '2026-10-30',
+        completeSelectionApplicationReceived: '2026-11-05',
+      }).status,
+    ).toBe(expected);
+  },
+);
+
+test('review158-1: PD-530 appears only when the historical diploma can change CA-R64', () => {
+  const filed = '2025-07-28';
+  const goodTest = { ...base.french, testDate: '2025-07-01' };
+  const cases = [
+    [{ french: { ...goodTest, testDate: undefined } }, 'UNKNOWN', false],
+    [{ french: { ...diploma, revoked: true } }, 'NOT_MET', false],
+    [{ stream: 'talent', french: diploma }, 'MET', false],
+    [{ french: goodTest, partnerFrench: diploma }, 'MET', false],
+    [
+      { french: goodTest, partnerFrench: diploma, accompanyingPartner: true },
+      'UNKNOWN',
+      true,
+    ],
+    [
+      {
+        french: diploma,
+        partnerFrench: { ...goodTest, speaking: 3 },
+        accompanyingPartner: true,
+      },
+      'NOT_MET',
+      false,
+    ],
+    [{ french: diploma, accompanyingPartner: true }, 'UNKNOWN', false],
+  ] satisfies [Partial<QuebecAnswers>, string, boolean][];
+  for (const [patch, expected, pending] of cases) {
+    const result = check(64, { filed, ...patch });
+    expect(result.status, JSON.stringify(patch)).toBe(expected);
+    expect((result.pendingDetails ?? []).includes('PD-530')).toBe(pending);
+  }
 });

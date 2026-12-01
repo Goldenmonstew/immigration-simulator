@@ -1,8 +1,12 @@
 import {
+  IRELAND_DRAFT_BILL_PATHWAYS,
+  evaluateIrelandDraftBill,
   evaluateIrelandFull,
   type CountryResult,
+  type IrelandFullPathwayId,
   type Locale,
 } from '@uk-immigration/engine';
+import { irelandGeneralScheme2026 } from '@uk-immigration/policy-data';
 import { t } from '../i18n';
 import type { CountryModule } from './country-module';
 import {
@@ -16,25 +20,51 @@ import {
   type IrelandDraft,
 } from './ireland-draft';
 import { WORK_PATHS } from './ireland-fields';
-import { irelandPolicy, irelandTimeRuleTitles } from './ireland-policy';
+import {
+  irelandDraftTimeRuleTitles,
+  irelandPolicy,
+  irelandTimeRuleTitles,
+} from './ireland-policy';
 import { irelandWhatIf, type IrelandWhatIf } from './ireland-whatif';
 
+const draftBillPaths: readonly IrelandFullPathwayId[] =
+  IRELAND_DRAFT_BILL_PATHWAYS;
+
 function run(draft: IrelandDraft, locale: Locale) {
-  const result = evaluateIrelandFull({
+  const empty = {
     simulationDate: draft.simulationDate,
     permissions: [],
     trips: [],
-    pathways: [],
     locale,
-  });
+  };
+  const result = evaluateIrelandFull({ ...empty, pathways: [] });
   // Each pathway is assessed on its own answers, in the fixed pathway order.
-  result.columns[0].pathways = IRELAND_PATHWAYS.filter((id) =>
+  const selected = IRELAND_PATHWAYS.filter((id) =>
     draft.pathways.includes(id),
-  ).flatMap(
+  );
+  result.columns[0].pathways = selected.flatMap(
     (id) =>
       evaluateIrelandFull({ ...irelandRequest(draft, id), locale }).columns[0]
         .pathways,
   );
+  // The draft bill column assesses its two pathways the same way and lists
+  // the other selected pathways as not assessed there.
+  const bill = evaluateIrelandDraftBill({
+    ...empty,
+    pathways: selected.filter((id) => !draftBillPaths.includes(id)),
+  }).columns[0];
+  bill.pathways = [
+    ...selected
+      .filter((id) => draftBillPaths.includes(id))
+      .flatMap(
+        (id) =>
+          evaluateIrelandDraftBill({ ...irelandRequest(draft, id), locale })
+            .columns[0].pathways,
+      ),
+    ...bill.pathways,
+  ];
+  result.columns.push(bill);
+  result.policyAsOf = [result.policyAsOf, irelandGeneralScheme2026.asOf].sort()[1];
   return presentIrelandResult(result, draft, locale);
 }
 
@@ -47,7 +77,8 @@ export function presentIrelandResult(
   draft: Pick<IrelandDraft, 'workStage'>,
   locale: Locale,
 ) {
-  for (const pathway of result.columns[0].pathways) {
+  for (const column of result.columns)
+  for (const pathway of column.pathways) {
     // A projected date assumes the documents are still valid on that day.
     if (pathway.status === 'FUTURE')
       pathway.summary = [
@@ -68,7 +99,11 @@ export function presentIrelandResult(
     for (const check of pathway.checks) {
       const short = irelandTimeRuleTitles[check.id];
       if (check.explanation === check.title) {
-        if (short) check.title = t(short, locale);
+        const title =
+          column.id === 'ie.general-scheme-2026-09'
+            ? (irelandDraftTimeRuleTitles[check.id] ?? short)
+            : short;
+        if (title) check.title = t(title, locale);
         else
           check.explanation = t(
             check.status === 'MET'
@@ -96,6 +131,7 @@ export const irelandModule: CountryModule<IrelandDraft, IrelandWhatIf> = {
   restoreStoredDraft: restoreStoredIrelandDraft,
   validateStep: validateIrelandStep,
   decodeDraft: decodeIrelandDraft,
+  resultNotes: () => ({ notices: ['ie.result.draftBillNotice'] }),
   incompleteResultMessage(_draft, locale) {
     return t('ie.result.finishQuestionnaire', locale);
   },

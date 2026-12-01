@@ -549,6 +549,31 @@ test(
   },
 );
 
+// The shortest questionnaire on the site: one route and its own step.
+test(
+  'a Japanese re-entry questionnaire reaches its result',
+  { tag: '@smoke' },
+  async ({ page }) => {
+    await page.goto(path('simulate'));
+    const form = questionnaire(page);
+    await page.locator('#jp-simulationDate').fill('2027-04-03');
+    await page.locator('#jp-route-travel-ordinary').check();
+    await form
+      .getByRole('button', { name: zhCN['form.continue'], exact: true })
+      .click();
+    await form
+      .getByRole('button', { name: zhCN['form.results'], exact: true })
+      .click();
+    await expect(page).toHaveURL(path('result'));
+    await expect(
+      assessment(page, zhCN).getByRole('heading', {
+        name: '普通再入国許可',
+        exact: true,
+      }),
+    ).toBeVisible();
+  },
+);
+
 test('switching Japanese scenario links in one tab restores the selected route, dates and edit history', async ({
   page,
 }) => {

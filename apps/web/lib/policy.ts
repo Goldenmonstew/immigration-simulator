@@ -44,10 +44,12 @@ export interface CountryPolicy {
   rules: Record<string, RuleMeta[]>;
   changelog: PolicyChange[];
   sourceUrls: Record<string, string>;
-  // A parameter shown with labelled rows and columns instead of raw values.
+  // A parameter shown with labelled rows and columns instead of raw values,
+  // as the rule set `ruleSetId` gives it.
   displayParameter?(
     name: string,
     locale: Locale,
+    ruleSetId?: string,
   ): PolicyParameterValue | undefined;
 }
 
