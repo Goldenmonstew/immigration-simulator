@@ -81,3 +81,49 @@ INZ 面向澳大利亚旅客的官方网页另确认，保住连续居民身份�
 ### 4. 发现与建议
 
 - 重新获签后能否在宽限内援引前一张签证仍按 PD-547 待确认，应以 INZ 的前签与新签记录核实。
+
+## 审核修正（review161-2）
+
+### 1. 做了什么
+
+建议提交 `Fix: 修正新西兰到埠签证核对与滚动窗口证据（review161-2）`，对应 PROGRESS 2343。
+
+- 旧档缺答时，只在已有获批与入境事实能排除到埠获签时沿用普通签证的判定。首次持临时签证入境，后来境内获批且旧行程缺获批日的返境记录，仍需核实签证依据。明确使用其他签证时沿用普通规则。 [SRC-678 · R5.30.1(a)–(b)](https://opmanual.immigration.govt.nz/content/en/30996.html)
+- INZ 核实了同一张签证的持有期间与实际失效日，且行程显示在拟递交日前尚未返境时，按实际失效日核对持签期和宽限，并计入已核实的居民在境日。主申与同表家属的行程表均会标出早于另一笔出行的未返境记录。 [SRC-676 · RV2.5(a)(ii)、RV2.5.1](https://opmanual.immigration.govt.nz/content/en/30505.html) · [SRC-679 · RV1.15.5](https://opmanual.immigration.govt.nz/content/en/45649.html)
+- 各窗口答项分别记录作答窗口。本机保留原答，改回原日期即可再用。改期后问卷可重新核对或作答，分享和网页评估通过同一判断过滤旧窗口。家属在境天数、工期表等多项证据须确认整份记录，修改一行后其余旧值仍待核对。普通在境等其他承诺方式可独立满足。 [SRC-676 · RV2.5.5(a)–(b)、RV2.5.15(a)–(c)、RV2.5.20(a)(i)–(ii)、(d)](https://opmanual.immigration.govt.nz/content/en/30505.html) · [SRC-679 · RV1.15.10](https://opmanual.immigration.govt.nz/content/en/45649.html)
+- 旧游戏存档按故事中已知的普通居民签证继续评估，新生成的结局链接携带该依据。旧结局链接采用普通 v1 问卷格式，回读时缺依据的永居检查为 `UNKNOWN`。
+
+滚动窗口答项由问卷字段定义枚举，包含主申及适用的同表家属。
+
+| 路径 | 答项 | 官方定位 |
+| --- | --- | --- |
+| 永居 | IRD 确认、税收协定居住地、经营月数、认证账目、每名随同家属在境天数、合格就业月数 | SRC-676 RV2.5.5、RV2.5.15、RV2.5.20 和 SRC-679 RV1.15.10 |
+| 旅行条件与入籍 | 年度旅行变更的税务确认、入籍例外在境天数、两个海外居住回溯期的月数 | SRC-230 RV3.5、SRC-231 pp7–11、SRC-232 Character requirements → Police clearances |
+| 技术居留 | SMC 滚动期的积分月数、直接相关与境内月数、额外境内月数、该段最低时薪、经历及技工列表核实，Green List／行业类别的窗口内工期表和不重复月数及收入确认 | SRC-236 SR3.10(f)–(i)、SR3.10.5、SR3.25.1–SR3.25.25、SR3.35.1–SR3.35.10、SR3.40.1–SR3.40.15 与附录 21–23，SRC-237 SR5.15，SRC-238 SR6.15／SR7.15 |
+| 家庭与投资 | 公民伴侣逐年在境月数、担保伴侣的海外警方证明、父母类担保人合资格身份年数及逐年在境天数、商业投资者工签破产回溯期 | SRC-242 F2.5、R5.95.1、SRC-243 R4.5(b)(ii)–(iii)、SRC-245 BD2.1 |
+| 通用递交 | 警方证明覆盖范围及各国回溯期居住月数 | SRC-240 A5.5 |
+
+公民伴侣在境内时按已填的返新日结束回溯，商业投资者按已填的工签申请日结束回溯。投资期内在境日、经营期内逐年在境日、以及各段有明确起止日期的证据沿用各自的事件日期。
+
+建议提交包含以下文件。
+
+- 引擎 `packages/engine/src/{index,new-zealand-resident}.ts`、`packages/engine/test/new-zealand-resident.test.ts`
+- 网页 `apps/web/app/new-zealand/simulate/nz-fields.tsx`、`apps/web/i18n/countries/new-zealand-form.ts`、`apps/web/lib/new-zealand-{draft,fields,whatif}.ts`
+- 游戏 `packages/game/src/packs/nz/{index,rules}.ts`、`packages/game/test/nz-pack.test.ts`、`apps/web/app/new-zealand/game/shell.tsx`
+- 回归 `apps/web/test/new-zealand-questionnaire.test.tsx`、`apps/web/test/new-zealand-task161-compat.test.ts`、`apps/web/test/new-zealand.test.tsx`、`apps/web/test/fixtures/new-zealand-task161-main.json`
+- 记录 `PROGRESS.md`、`docs/{SOURCES,pending-details}.md`、`docs/tasks/reports/161-nz-australians.md`
+
+### 2. 怎么验证的
+
+- `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 退出码 0，11,321 项通过、1 项跳过。
+- 在独立的 `origin/main`（`f118aa57`）快照运行旧问卷和引擎，生成缺返境记录的旧草稿与链接。用新分支按检查项对照 15 组旧输入、草稿和链接，以及两种角色的旧游戏存档和结局链接。
+- 回归覆盖失效核实早于拟递交日、已知返境、宽限边界、仅改期与重填后的永居承诺检查、行程顺序，以及每个窗口字段的本机保留、原始链接过滤、回读和重新确认。
+- 引擎、游戏包及网页的 `pnpm --filter … build` 依次通过。新西兰问卷、结果及对比页静态文件已生成。`git diff --check`、`node scripts/check-sensitive.mjs --all` 及四份归档快照的 SHA-256 核对均通过。
+
+### 3. 没做或没验证的
+
+Git 暂存、提交、浏览器视觉验收和 e2e 由统筹执行。条文以现有官方归档快照核对，本轮复用已有来源。
+
+### 4. 发现与建议
+
+PD-547 仍需 INZ 确认，即重新获签后能否援引前一张在宽限内失效的签证。旧游戏链接本身无法提供故事中的签证依据，可从旧存档重新生成结局链接。

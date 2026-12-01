@@ -1048,7 +1048,12 @@ test.each(locationReaders)(
     expect(nz.whatif.validate(linked, knobs)).toEqual({});
     const after = outcome(nz.whatif.apply(linked, knobs), id);
     expect(after.status).toBe(before.status);
-    expect(after.checks).toEqual(before.checks);
+    expect(after.checks).toEqual({
+      ...before.checks,
+      ...(draft.answers.common?.evidence?.policeCountriesComplete && {
+        'NZ-C2-POLICE': 'UNKNOWN',
+      }),
+    });
   },
 );
 

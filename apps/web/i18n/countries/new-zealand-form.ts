@@ -64,6 +64,8 @@ export const nzFormZh = {
     '模拟日期是判断条件的日期，相当于假设在这一天递交申请。不确定的项目选「不确定」或留空，结果会列为待确认。',
   'nz.error.date': '请填写有效日期。',
   'nz.error.order': '这个日期不能早于开始的日期。',
+  'nz.error.unreturnedTrip':
+    '还有日期更晚的出行。请填写这次出行的返境日，或更正后续行程。',
   'nz.error.beforeBirth': '首次入境日不能早于出生日期。',
   'nz.error.prvOrder': '永久居民签证获批日不能早于居民签证获批日。',
   'nz.warning.inNzDuringTrip':
@@ -161,6 +163,8 @@ export const nzFormZh = {
   'nz.f.entitlementConfirmed': '无限期居留权已确认',
   'nz.f.australianPrvBasis':
     '你申请永居所依据的居民签证，是凭澳大利亚公民或永久居民身份到埠获发的吗？',
+  'nz.h.australianPrvBasis':
+    '请核对 INZ 的获签记录。即使首次入境持临时签证，也可能在后来返境时凭澳大利亚身份获发居民签证。',
   'nz.o.australianPrvBasis.on-arrival': '是，凭澳大利亚身份到埠获发',
   'nz.o.australianPrvBasis.other': '否，依据其他居民签证',
   'nz.f.australianPrvGrantedOn': '当前或最近一张到埠居民签证的获批日',
@@ -168,7 +172,7 @@ export const nzFormZh = {
     '按签证记录填写。离境失效后另获一张签证时，填新签证的获批日。旅行条件获批变更后若同一张签证保持有效，填该签证原获批日。',
   'nz.f.australianPrvVerifiedOn': '这张签证的记录已核实到哪一天？',
   'nz.h.australianPrvVerifiedOn':
-    '填写能确认这张签证从获批起一直有效至该日、或已于所填日期失效的最后一天。超过已核实日期的持签期有待确认。',
+    '填写能确认这张签证从获批起一直有效至该日、或已于所填日期失效的最后一天。若已核实实际失效日且记录显示此后一直未返境，可按该失效日核对宽限。',
   'nz.f.australianPrvLapsedOn': '这张签证的实际失效日（若已失效）',
   'nz.h.australianPrvLapsedOn':
     '填 INZ 记录中的实际失效日。若截至核实日签证仍有效，留空。若无法确认是否失效或失效日期，暂不填核实日。',
@@ -772,6 +776,8 @@ export const nzFormEn: Record<keyof typeof nzFormZh, string> = {
     'Requirements are checked on the simulation date, as if you applied that day. Choose “Not sure” or leave an item blank if you do not know; the result lists it as to be confirmed.',
   'nz.error.date': 'Enter a valid date.',
   'nz.error.order': 'This date cannot be before the start date.',
+  'nz.error.unreturnedTrip':
+    'A later trip is listed. Enter the return date for this trip or correct the later record.',
   'nz.error.beforeBirth':
     'Your first arrival cannot be before your date of birth.',
   'nz.error.prvOrder':
@@ -893,6 +899,8 @@ export const nzFormEn: Record<keyof typeof nzFormZh, string> = {
   'nz.f.entitlementConfirmed': 'Entitlement to stay indefinitely confirmed',
   'nz.f.australianPrvBasis':
     'Was the resident visa you are relying on issued on arrival as an Australian citizen or permanent resident?',
+  'nz.h.australianPrvBasis':
+    'Check your INZ grant record. You may have received a resident visa on a later arrival on an Australian basis even if you first entered on a temporary visa.',
   'nz.o.australianPrvBasis.on-arrival':
     'Yes, it was issued on arrival on that basis',
   'nz.o.australianPrvBasis.other': 'No, I am relying on another resident visa',
@@ -903,7 +911,7 @@ export const nzFormEn: Record<keyof typeof nzFormZh, string> = {
   'nz.f.australianPrvVerifiedOn':
     'Latest date covered by your verified record for that visa',
   'nz.h.australianPrvVerifiedOn':
-    'Enter the last date for which you can verify that this visa remained valid from grant, or that it had lapsed on the date you enter below. Later dates need further evidence.',
+    'Enter the last date for which you can verify that this visa remained valid from grant, or that it had lapsed on the date you enter below. If the lapse date is verified and the travel record shows you have not returned since, the grace period can be checked from that lapse date.',
   'nz.f.australianPrvLapsedOn':
     'Actual lapse date of that visa, if it has lapsed',
   'nz.h.australianPrvLapsedOn':

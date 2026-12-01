@@ -314,6 +314,8 @@ export {
   nzAustralianPrvDatesApply,
   nzPrvCommitmentsApply,
   nzTravelUsesPrvCommitments,
+  nzPrvWindowEnds,
+  nzWindowMatches,
   nzLocationOn,
 } from './new-zealand-resident';
 export { nzTripAwayOn } from './new-zealand';

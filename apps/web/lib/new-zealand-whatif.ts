@@ -159,17 +159,6 @@ export const nzWhatIf: CountryWhatIf<NzDraft, NzWhatIf> = {
           },
         },
       };
-    // Work months and their verification were answered for the lookback
-    // window before the original date (SR5.15, SR6.15, SR7.15); another date
-    // has another window, so both are open again.
-    if (knobs.date !== draft.simulationDate && answers.skilled)
-      for (const route of ['green', 'sector'] as const)
-        if (answers.skilled[route])
-          answers.skilled[route] = {
-            ...answers.skilled[route],
-            periods: undefined,
-            distinctMonthsAndEarningsVerified: undefined,
-          };
     // Where the applicant is was answered for the original date, in the
     // filing location, "in New Zealand now" and the religious worker's own
     // question; the engine reads them in that order (new-zealand-full). On

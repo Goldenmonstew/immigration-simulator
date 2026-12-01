@@ -1,10 +1,15 @@
 'use client';
 
+import { nzWindowMatches } from '@uk-immigration/engine';
 import type { TranslationKey } from '../../../i18n';
 import { nzFormZh } from '../../../i18n/countries/new-zealand-form';
 import { useTranslation } from '../../../i18n/locale';
 import { withoutHidden } from '../../../lib/new-zealand-draft';
-import type { NzField, NzOption } from '../../../lib/new-zealand-fields';
+import {
+  nzFieldWindowDate,
+  type NzField,
+  type NzOption,
+} from '../../../lib/new-zealand-fields';
 import { Field } from '../../simulate/field';
 import form from '../../simulate/form.module.css';
 import site from '../../site.module.css';
@@ -50,15 +55,36 @@ function Question({
   const hintKey = hintFor(field.label);
   const hint = hintKey && t(hintKey);
   const error = errors[id];
-  const set = (next: unknown) => {
+  const windowDate = nzFieldWindowDate(field, values, simulationDate);
+  const previousWindow = field.windowEnd && values[field.windowEnd];
+  const stale =
+    typeof previousWindow === 'string' &&
+    !nzWindowMatches(previousWindow, windowDate);
+  const aggregate = field.type === 'numbers' || field.type === 'list';
+  const set = (next: unknown, confirm = false) => {
     const record = { ...values, [field.name]: next };
     if (next === undefined) delete record[field.name];
-    if (field.type === 'boolean' && field.windowEnd) {
+    if (field.windowEnd) {
       if (next === undefined) delete record[field.windowEnd];
-      else record[field.windowEnd] = simulationDate;
+      else if (!aggregate || !stale || confirm)
+        record[field.windowEnd] = windowDate;
     }
     change(record);
   };
+  const windowNotice = value !== undefined && stale && (
+    <>
+      <p className={form.hint}>
+        {t('nz.form.previousWindow').replace('{date}', previousWindow)}
+      </p>
+      <button
+        id={`${id}-confirmWindow`}
+        type="button"
+        onClick={() => set(value, true)}
+      >
+        {t('nz.form.confirmWindow')}
+      </button>
+    </>
+  );
   const described =
     [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(' ') ||
     undefined;
@@ -140,6 +166,7 @@ function Question({
         {Array.isArray(value) && !rows.length && (
           <p>{t('nz.form.emptyConfirmed')}</p>
         )}
+        {windowNotice}
         <div className={site.actions}>
           <button
             type="button"
@@ -287,6 +314,7 @@ function Question({
           field.none &&
           Array.isArray(value) &&
           !items.length && <p>{t('nz.form.emptyConfirmed')}</p>}
+        {windowNotice}
         {field.type === 'numbers' && (
           <div className={site.actions}>
             <button
@@ -335,10 +363,6 @@ function Question({
             { value: 'no', answer: false, text: t('nz.form.no') },
           ];
     const selected = options.find((option) => option.answer === value);
-    const previousWindow =
-      field.type === 'boolean' && field.windowEnd
-        ? values[field.windowEnd]
-        : undefined;
     return (
       <Field id={id} label={marked} hint={hint} error={error}>
         <select
@@ -360,18 +384,7 @@ function Question({
             </option>
           ))}
         </select>
-        {selected &&
-          typeof previousWindow === 'string' &&
-          previousWindow !== simulationDate && (
-            <>
-              <p className={form.hint}>
-                {t('nz.form.previousWindow').replace('{date}', previousWindow)}
-              </p>
-              <button type="button" onClick={() => set(value)}>
-                {t('nz.form.confirmWindow')}
-              </button>
-            </>
-          )}
+        {windowNotice}
       </Field>
     );
   }
@@ -411,6 +424,7 @@ function Question({
             );
           }}
         />
+        {windowNotice}
       </Field>
       {alternative !== undefined && (
         <div className={form.checkboxes}>

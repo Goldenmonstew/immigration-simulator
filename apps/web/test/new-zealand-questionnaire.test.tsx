@@ -1053,7 +1053,7 @@ test('task 161 Australian PRV questions share their scope with engine input and 
   for (const [date, holding] of [
     ['2026-11-22', 'MET'],
     ['2026-11-23', 'MET'],
-    ['2026-11-24', 'UNKNOWN'],
+    ['2026-11-24', 'MET'],
   ]) {
     const changedDate = nz.whatif.apply(dateProbe, {
       ...nz.whatif.initial(dateProbe),
@@ -1250,15 +1250,22 @@ test('task 161 dates each tax answer independently through edits and legacy shar
       });
       for (const adjusted of [fromBasics, fromWhatIf]) {
         const roundTrip = shared(adjusted);
-        expect(roundTrip.answers.resident?.prv).toMatchObject({
+        expect(adjusted.answers.resident?.prv).toMatchObject({
           taxResidenceConfirmedForWholePeriod: true,
           taxResidencePeriodEnd: original.simulationDate,
           treatyResidentElsewhere: false,
           treatyResidencePeriodEnd: original.simulationDate,
         });
+        for (const field of [
+          'taxResidenceConfirmedForWholePeriod',
+          'taxResidencePeriodEnd',
+          'treatyResidentElsewhere',
+          'treatyResidencePeriodEnd',
+        ])
+          expect(roundTrip.answers.resident?.prv).not.toHaveProperty(field);
         expect(check(roundTrip)).toBe('UNKNOWN');
         expect(
-          check({ ...roundTrip, simulationDate: original.simulationDate }),
+          check({ ...adjusted, simulationDate: original.simulationDate }),
         ).toBe('MET');
       }
     }
@@ -1296,4 +1303,314 @@ test('task 161 dates each tax answer independently through edits and legacy shar
   expect(shared(hidden).answers.resident?.prv).not.toHaveProperty(
     'taxResidencePeriodEnd',
   );
+});
+
+test.each([false, true])(
+  'task 161 rejects an earlier open trip regardless of row order (dependant: %s)',
+  (dependant) => {
+    const draft = residentDraft(['prv']);
+    const open = { departed: '2026-05-01' };
+    const later = { departed: '2026-09-01', returned: '2026-09-07' };
+    const withTrips = (trips: NzFullRequest['trips']) =>
+      dependant
+        ? withAnswers(draft, {
+            common: {
+              ...draft.answers.common,
+              dependants: [{ relation: 'partner', prvApplication: { trips } }],
+            },
+          })
+        : withAnswers(draft, { trips });
+    const step = dependant ? 'family' : 'history';
+    const prefix = dependant
+      ? 'nz-common-dependants-0-prvApplication-trips'
+      : 'nz-trips';
+    for (const [trips, index] of [
+      [[open, later], 0],
+      [[later, open], 1],
+    ] as const) {
+      const conflicting = withTrips([...trips]);
+      const errors = nz.validateStep({ ...conflicting, step: stepIndex(step) });
+      expect(errors).toMatchObject({
+        [`${prefix}-${index}-returned`]: 'nz.error.unreturnedTrip',
+      });
+      expect(
+        form(conflicting, step, errors).nodes.some(
+          ({ text }) => text === t('nz.error.unreturnedTrip'),
+        ),
+      ).toBe(true);
+      expect(decodeDraft(nz, encodeDraft(nz, conflicting))).toBeUndefined();
+    }
+    expect(
+      nz.validateStep({
+        ...withTrips([{ ...open, returned: later.departed }, later]),
+        step: stepIndex(step),
+      }),
+    ).toEqual({});
+  },
+);
+
+test('task 161 rechecks family days and employment separately on a new RV2.5.20 window', () => {
+  const sample = task161Main.reviewCases.find(({ name }) =>
+    name.includes('IRD evidence'),
+  )!.draft as NzDraft;
+  const original = withAnswers(sample, {
+    resident: {
+      ...sample.answers.resident,
+      prv: {
+        ...sample.answers.resident?.prv,
+        otherCommitments: ['base'],
+        includedFamilyDaysInTwoYears: [184, 184],
+        qualifyingEmploymentMonthsInTwoYears: 9,
+        stillOwnAndOccupyFamilyHome: false,
+      },
+    },
+  });
+  const status = (draft: NzDraft) =>
+    pathways(draft)[0].checks.find(({ id }) => id === 'NZ-P2-2')?.status;
+  const share = (draft: NzDraft) => decodeDraft(nz, encodeDraft(nz, draft))!;
+  const prefix = 'nz-resident-prv-';
+  expect(status(original)).toBe('MET');
+
+  const moved = nz.whatif.apply(original, {
+    ...nz.whatif.initial(original),
+    date: '2026-12-23',
+  });
+  expect(status(moved)).toBe('UNKNOWN');
+  expect(status(share(moved))).toBe('UNKNOWN');
+
+  const family = form(moved, 'prv');
+  family.change(prefix + 'includedFamilyDaysInTwoYears-0', '160');
+  const edited = { ...moved, ...family.updates[0] };
+  expect(status(share(edited))).toBe('UNKNOWN');
+  const reviewed = form(edited, 'prv');
+  reviewed.click(
+    t('nz.form.confirmWindow'),
+    prefix + 'includedFamilyDaysInTwoYears',
+  );
+  expect(status(share({ ...edited, ...reviewed.updates[0] }))).toBe('NOT_MET');
+
+  const qualifying = form(moved, 'prv');
+  qualifying.click(
+    t('nz.form.confirmWindow'),
+    prefix + 'includedFamilyDaysInTwoYears',
+  );
+  const withFamily = { ...moved, ...qualifying.updates[0] };
+  expect(status(share(withFamily))).toBe('UNKNOWN');
+  const employment = form(withFamily, 'prv');
+  employment.change(prefix + 'qualifyingEmploymentMonthsInTwoYears', '10');
+  const reanswered = share({ ...withFamily, ...employment.updates[0] });
+  expect(reanswered.answers.resident?.prv).toMatchObject({
+    includedFamilyDaysInTwoYears: [184, 184],
+    includedFamilyDaysPeriodEnd: moved.simulationDate,
+    qualifyingEmploymentMonthsInTwoYears: 10,
+    qualifyingEmploymentPeriodEnd: moved.simulationDate,
+  });
+  expect(status(reanswered)).toBe('MET');
+});
+
+type TestRecord = Record<string, unknown>;
+
+function windowFields(fields: NzField[], path: (string | number)[]) {
+  const windows: {
+    field: NzField & { windowEnd: string };
+    path: (string | number)[];
+  }[] = [];
+  for (const field of fields) {
+    if (field.windowEnd)
+      windows.push({ field: { ...field, windowEnd: field.windowEnd }, path });
+    if (field.type === 'group' || field.type === 'list')
+      windows.push(
+        ...windowFields(
+          field.fields,
+          field.type === 'list'
+            ? [...path, field.name, 0]
+            : [...path, field.name],
+        ),
+      );
+  }
+  return windows;
+}
+
+const datedFields = nzStepDefinitions.flatMap(({ key, sections }) =>
+  sections.flatMap(({ fields, path }) =>
+    windowFields(fields, path).map((entry) => ({ ...entry, step: key })),
+  ),
+);
+
+const recordFor = (answers: NzDraft['answers'], path: (string | number)[]) =>
+  path.reduce<TestRecord>(
+    (record, segment) => (record[segment] ?? {}) as TestRecord,
+    answers as TestRecord,
+  );
+
+function rollingWindowDraft(): NzDraft {
+  const commitments = {
+    otherCommitments: ['tax', 'business', 'base'],
+    taxResidenceConfirmedForWholePeriod: true,
+    treatyResidentElsewhere: false,
+    successfulBusinessMonthsImmediatelyBeforeApplication: 12,
+    goingConcernAccountsCertified: false,
+    includedFamilyDaysInTwoYears: [],
+    qualifyingEmploymentMonthsInTwoYears: 9,
+  };
+  const evidence = {
+    policeCountriesComplete: false,
+    police: [
+      { monthsInCountryDuringLookback: 12, isCitizenshipCountry: false },
+    ],
+  };
+  const original = residentDraft([...nzGoals]);
+  return {
+    ...withAnswers(original, {
+      resident: {
+        prv: { ...commitments, role: 'principal' },
+        travel: { action: 'variation', taxConfirmedForAnnualVariation: false },
+        citizenship: {
+          presenceException: 'exceptional',
+          exceptionalResidentDaysInWindow: 450,
+          overseasMonthsRecent: 0,
+          overseasMonthsLong: 12,
+        },
+      },
+      skilled: {
+        smc: {
+          pointsMonthsInLast24: 0,
+          pointsMonthsInLast36: 24,
+          pointsMonthsInLast48: 36,
+          directMonthsInLast10Years: 60,
+          directNzMonthsInLast10Years: 24,
+          additionalNzMonthsInWindow: 12,
+          minimumAdditionalHourlyPay: 37,
+          workEvidenceVerified: false,
+          tradeListedAtAccrual: true,
+        },
+        green: {
+          tier: 'work',
+          periods: [{ kind: 'tier2', monthsInWindow: 24 }],
+          distinctMonthsAndEarningsVerified: true,
+        },
+        sector: {
+          category: 'care',
+          periods: [],
+          distinctMonthsAndEarningsVerified: false,
+        },
+      },
+      family: {
+        partner: {
+          goal: 'direct-prv',
+          sponsorPoliceCertificates: 'not-required',
+          citizenOffshore: true,
+          citizenNzMonthsPerYear: [0, 0],
+        },
+        parent: {
+          sponsors: [
+            { yearsAsCitizenOrResident: 3, nzDaysInEachPriorYear: [185, 185] },
+          ],
+        },
+        investment: {
+          route: 'business',
+          business: { stage: 'work', cleanBankruptcyYears: 4 },
+        },
+      },
+      common: {
+        ...original.answers.common,
+        evidence,
+        dependants: [
+          {
+            relation: 'child',
+            evidence,
+            prvApplication: {
+              prv: { ...commitments, role: 'independent' },
+              travel: {
+                action: 'variation',
+                taxConfirmedForAnnualVariation: true,
+              },
+            },
+          },
+        ],
+      },
+    }),
+    completed: false,
+  };
+}
+
+test.each(
+  datedFields.map((entry) => ({
+    ...entry,
+    name: [...entry.path, entry.field.name].join('.'),
+  })),
+)(
+  'task 161 binds $name to its own window in the questionnaire, engine input and share',
+  ({ field, path, step }) => {
+    const original = rollingWindowDraft();
+    const local = readStoredDraft(nz, original)!;
+    const currentLink = decodeDraft(nz, encodeDraft(nz, original))!;
+    const movedDate = '2026-12-23';
+    const basics = form(local, 'basics');
+    basics.change('nz-simulationDate', movedDate);
+    const id = ['nz', ...path, field.name].join('-') + '-confirmWindow';
+    for (const moved of [
+      { ...local, ...basics.updates[0] },
+      nz.whatif.apply(original, {
+        ...nz.whatif.initial(original),
+        date: movedDate,
+      }),
+    ]) {
+      const encoded = encodeDraft(nz, moved);
+      const payload = JSON.parse(Buffer.from(encoded, 'base64url').toString())
+        .draft as NzDraft;
+      const stale = recordFor(moved.answers, path);
+      expect(stale[field.name]).toBeDefined();
+      expect(stale[field.windowEnd]).toBe(original.simulationDate);
+      for (const draft of [
+        payload,
+        decodeDraft(nz, encoded)!,
+        nz.activeAnswers!(moved),
+      ]) {
+        const active = recordFor(draft.answers, path);
+        expect(active).not.toHaveProperty(field.name);
+        expect(active).not.toHaveProperty(field.windowEnd);
+      }
+      const reanswer = form(moved, step);
+      const confirm = reanswer.byId(id);
+      expect(confirm).toBeDefined();
+      (confirm!.props.onClick as Handler)({});
+      const current = { ...moved, ...reanswer.updates[0] };
+      expect(recordFor(current.answers, path)[field.windowEnd]).toBe(movedDate);
+      expect(
+        recordFor(nz.activeAnswers!(current).answers, path)[field.name],
+      ).toEqual(stale[field.name]);
+      const restored = nz.whatif.apply(moved, {
+        ...nz.whatif.initial(moved),
+        date: original.simulationDate,
+      });
+      expect(
+        recordFor(nz.activeAnswers!(restored).answers, path)[field.name],
+      ).toEqual(stale[field.name]);
+    }
+    expect(recordFor(currentLink.answers, path)[field.windowEnd]).toBe(
+      original.simulationDate,
+    );
+  },
+);
+
+test('task 161 keeps windows anchored to a recorded event when only the simulation date changes', () => {
+  const draft = rollingWindowDraft();
+  draft.answers.family!.partner!.citizenOffshore = false;
+  draft.answers.family!.partner!.citizenLastReturn = '2026-10-31';
+  draft.answers.family!.investment!.business!.workApplicationDate =
+    '2026-01-10';
+  const moved = nz.whatif.apply(draft, {
+    ...nz.whatif.initial(draft),
+    date: '2026-12-23',
+  });
+  const shared = decodeDraft(nz, encodeDraft(nz, moved))!;
+  expect(shared.answers.family?.partner).toMatchObject({
+    citizenNzMonthsPerYear: [0, 0],
+    citizenNzMonthsPerYearPeriodEnd: '2026-10-31',
+  });
+  expect(shared.answers.family?.investment?.business).toMatchObject({
+    cleanBankruptcyYears: 4,
+    cleanBankruptcyYearsPeriodEnd: '2026-01-10',
+  });
 });

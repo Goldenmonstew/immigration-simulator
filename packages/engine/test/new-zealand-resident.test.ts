@@ -4,7 +4,10 @@ import {
   evaluateNewZealandFull,
   type NzFullRequest,
 } from '../src/new-zealand-full';
-import type { NzResidentAnswers } from '../src/new-zealand-resident';
+import {
+  nzPrvWindowEnds,
+  type NzResidentAnswers,
+} from '../src/new-zealand-resident';
 
 type Travel = NonNullable<NzResidentAnswers['travel']>;
 type Prv = NonNullable<NzResidentAnswers['prv']>;
@@ -1254,6 +1257,34 @@ describe('permanent residence', () => {
     ])
       expect(check(prv(v, limited), 'NZ-P2-2').status).toBe('NOT_MET');
   });
+  it.each(Object.entries(nzPrvWindowEnds))(
+    'checks the window of %s independently (SRC-676 RV2.5.5, RV2.5.15 and RV2.5.20)',
+    (name, windowEnd) => {
+      const method =
+        name.startsWith('tax') || name.startsWith('treaty')
+          ? 'tax'
+          : name.startsWith('successful') || name.startsWith('going')
+            ? 'business'
+            : 'base';
+      const proof: Prv = {
+        otherCommitments: [method],
+        taxResidenceConfirmedForWholePeriod: true,
+        treatyResidentElsewhere: false,
+        businessFoundedOrPurchased: true,
+        successfulBusinessMonthsImmediatelyBeforeApplication: 12,
+        goingConcernAccountsCertified: true,
+        includedFamilyDaysInTwoYears: [184],
+        stillOwnAndOccupyFamilyHome: false,
+        qualifyingEmploymentMonthsInTwoYears: 9,
+      };
+      const status = (pr: Prv) => check(prv(pr, limited), 'NZ-P2-2').status;
+      expect(status(proof)).toBe('MET');
+      expect(status({ ...proof, [windowEnd]: '2026-11-22' })).toBe('UNKNOWN');
+      expect(status({ ...proof, [windowEnd]: base.simulationDate })).toBe(
+        'MET',
+      );
+    },
+  );
   it('linked partners do not need their own 730 days, while uncertain independent evidence needs review', () => {
     const req = {
       nonPrincipal: true,
@@ -1808,6 +1839,31 @@ describe('task 161 Australian resident visas issued on arrival (RV2.5, RV3.20.1)
   );
 
   it.each([
+    ['2026-11-23', undefined, 'MET', 'MET', '346, 365'],
+    ['2026-11-23', '2026-12-01', 'MET', 'MET', '346, 365'],
+    ['2026-11-23', '2026-11-18', 'UNKNOWN', 'UNKNOWN', undefined],
+    ['2027-02-02', undefined, 'MET', 'MET', '275, 365'],
+    ['2027-02-03', undefined, 'NOT_MET', 'MET', '274, 365'],
+  ] as const)(
+    'uses an actual lapse verified before %s with return %s (SRC-676 RV2.5(a)(ii); SRC-679 RV1.15.5)',
+    (simulationDate, returned, holding, commitment, counts) => {
+      const result = prv(
+        {
+          ...verified,
+          australianPrvGrantedOn: '2024-08-01',
+          australianPrvLapsedOn: '2026-11-04',
+          australianPrvVerifiedOn: '2026-11-04',
+        },
+        { simulationDate, trips: [{ departed: '2026-11-03', returned }] },
+      );
+      expect(check(result, 'NZ-P2-1').status).toBe(holding);
+      expect(check(result, 'NZ-P2-2').status).toBe(commitment);
+      if (counts)
+        expect(check(result, 'NZ-P2-2').explanation).toContain(counts);
+    },
+  );
+
+  it.each([
     [[], 9, [], 'MET'],
     [[184, 184], 9, [], 'MET'],
     [[184, 183], 9, [], 'UNKNOWN'],
@@ -1917,11 +1973,11 @@ describe('task 161 Australian resident visas issued on arrival (RV2.5, RV3.20.1)
       'UNKNOWN',
     ],
     [
-      'independent inland grant',
+      'onshore grant after temporary entry without a recorded return',
       { grantLocation: 'onshore' },
       '2019-01-01',
       [],
-      'MET',
+      'UNKNOWN',
     ],
     ['unanswered grant', {}, undefined, undefined, 'UNKNOWN'],
   ] as const)(

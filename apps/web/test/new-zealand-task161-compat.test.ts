@@ -5,10 +5,10 @@ import {
 } from '@uk-immigration/engine';
 import { loadCharacter } from '@uk-immigration/game/nz';
 import { afterEach, expect, test, vi } from 'vitest';
-import { nzShell } from '../app/new-zealand/game/shell';
+import { gameDraft, nzShell } from '../app/new-zealand/game/shell';
 import type { NzDraft } from '../lib/new-zealand-draft';
 import { newZealandModule as nz } from '../lib/new-zealand-module';
-import { linkedResultDraft } from '../lib/share';
+import { encodeDraft, linkedResultDraft } from '../lib/share';
 import { draftStorage } from '../lib/storage';
 import baseline from './fixtures/new-zealand-task161-main.json';
 
@@ -100,16 +100,22 @@ test.each([
 );
 
 test.each(baseline.games)(
-  'task 161 reads the origin/main $id game save and ending link',
+  'task 161 reads the origin/main $id game save and preserves the known basis in its next ending link',
   async ({ id, key, save, state, link, web }) => {
     const character = id as 'nurse' | 'partner';
     await loadCharacter(character);
     vi.stubGlobal('localStorage', {
       getItem: (name: string) => (name === key ? JSON.stringify(save) : null),
     });
-    expect(digest(nzShell.previewGameSave(character).state)).toBe(state);
+    const restored = nzShell.previewGameSave(character).state!;
+    expect(digest(restored)).toBe(state);
     const draft = linkedResultDraft(nz, '#s=' + link)?.draft;
     expect(draft?.completed).toBe(true);
-    expectMain(nz.run(draft!, 'en').columns[0].pathways, web, false);
+    // Old game links used the same envelope and fields as ordinary drafts.
+    expectMain(nz.run(draft!, 'en').columns[0].pathways, web, true, 'NOT_MET');
+    const nextLink = encodeDraft(nz, gameDraft(restored));
+    const next = linkedResultDraft(nz, '#s=' + nextLink)?.draft;
+    expect(next?.answers.resident?.prv?.australianPrvBasis).toBe('other');
+    expectMain(nz.run(next!, 'en').columns[0].pathways, web, false);
   },
 );

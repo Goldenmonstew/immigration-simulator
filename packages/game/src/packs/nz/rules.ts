@@ -78,11 +78,17 @@ export const assessedOn = (state: {
   state.timeline.filedOn ??
   (state.day && state.day.date > state.date ? state.day.date : state.date);
 
-/** The questionnaire's answers: the timeline without the game's own field. */
-function answersOf(timeline: NzTimeline): NzTimeline {
+/** Both characters hold ordinary resident visas granted through their story. */
+export function gameAnswers(timeline: NzTimeline): Omit<NzTimeline, 'filedOn'> {
   const answers = { ...timeline };
   delete answers.filedOn;
-  return answers;
+  return {
+    ...answers,
+    resident: {
+      ...answers.resident,
+      prv: { ...answers.resident?.prv, australianPrvBasis: 'other' },
+    },
+  };
 }
 
 /** The answers as an application reads them: its fee paid with it. */
@@ -99,7 +105,7 @@ export const timeProjection = (
   state: Pick<NzState, 'timeline' | 'date' | 'day'>,
 ) =>
   evaluateNewZealand({
-    ...answersOf(state.timeline),
+    ...gameAnswers(state.timeline),
     simulationDate: assessedOn(state),
   }).pathways;
 
@@ -169,7 +175,7 @@ export const nzRules: EvaluationAdapter<
   // The shared game asks on the quarter's first day (see currentResult).
   evaluate({ date, timeline, locale }) {
     const result = evaluateNewZealandFull({
-      ...answersOf(timeline),
+      ...gameAnswers(timeline),
       simulationDate: timeline.filedOn ?? date,
       locale,
     });

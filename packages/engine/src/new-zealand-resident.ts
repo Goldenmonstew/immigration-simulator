@@ -114,11 +114,33 @@ interface PrvEvidence {
   businessFoundedOrPurchased?: boolean;
   businessSharePercent?: number;
   successfulBusinessMonthsImmediatelyBeforeApplication?: number;
+  successfulBusinessPeriodEnd?: string;
   goingConcernAccountsCertified?: boolean;
+  goingConcernAccountsPeriodEnd?: string;
   includedFamilyDaysInTwoYears?: number[];
+  includedFamilyDaysPeriodEnd?: string;
   homePurchasedOn?: string;
   stillOwnAndOccupyFamilyHome?: boolean;
   qualifyingEmploymentMonthsInTwoYears?: number;
+  qualifyingEmploymentPeriodEnd?: string;
+}
+
+export const nzPrvWindowEnds = {
+  taxResidenceConfirmedForWholePeriod: 'taxResidencePeriodEnd',
+  treatyResidentElsewhere: 'treatyResidencePeriodEnd',
+  successfulBusinessMonthsImmediatelyBeforeApplication:
+    'successfulBusinessPeriodEnd',
+  goingConcernAccountsCertified: 'goingConcernAccountsPeriodEnd',
+  includedFamilyDaysInTwoYears: 'includedFamilyDaysPeriodEnd',
+  qualifyingEmploymentMonthsInTwoYears: 'qualifyingEmploymentPeriodEnd',
+} as const;
+
+export function nzWindowMatches(
+  windowEnd: unknown,
+  on: string,
+  answeredOn = on,
+) {
+  return (windowEnd ?? answeredOn) === on;
 }
 
 interface CitizenshipEvidence {
@@ -916,6 +938,10 @@ function commitmentMet(
   legacyDaysMet?: boolean,
   answeredOn = on,
 ) {
+  const inWindow = <K extends keyof typeof nzPrvWindowEnds>(key: K) =>
+    nzWindowMatches(pr[nzPrvWindowEnds[key]], on, answeredOn)
+      ? pr[key]
+      : undefined;
   const ordinary =
     legacyDaysMet ??
     all(
@@ -928,12 +954,8 @@ function commitmentMet(
         return all(
           atLeast(counts?.[0], time.prvTaxPortionDays.value),
           atLeast(counts?.[1], time.prvTaxPortionDays.value),
-          (pr.taxResidencePeriodEnd ?? answeredOn) === on
-            ? pr.taxResidenceConfirmedForWholePeriod
-            : undefined,
-          (pr.treatyResidencePeriodEnd ?? answeredOn) === on
-            ? not(pr.treatyResidentElsewhere)
-            : undefined,
+          inWindow('taxResidenceConfirmedForWholePeriod'),
+          not(inWindow('treatyResidentElsewhere')),
         );
       case 'legacy-investment':
         return pr.oldBusinessInvestorConditionsMet;
@@ -949,10 +971,10 @@ function commitmentMet(
             atLeast(pr.businessSharePercent, commitment.businessSharePercent),
           ),
           atLeast(
-            pr.successfulBusinessMonthsImmediatelyBeforeApplication,
+            inWindow('successfulBusinessMonthsImmediatelyBeforeApplication'),
             commitment.businessMonths,
           ),
-          pr.goingConcernAccountsCertified,
+          inWindow('goingConcernAccountsCertified'),
         );
       case 'base': {
         const home =
@@ -963,14 +985,14 @@ function commitmentMet(
               pr.homePurchasedOn <= on
             : undefined;
         return all(
-          pr.includedFamilyDaysInTwoYears?.every(
+          inWindow('includedFamilyDaysInTwoYears')?.every(
             (days) => days >= time.prvPortionDays.value,
           ),
           atLeast(counts?.[0], time.prvTaxPortionDays.value),
           any(
             all(home, pr.stillOwnAndOccupyFamilyHome),
             atLeast(
-              pr.qualifyingEmploymentMonthsInTwoYears,
+              inWindow('qualifyingEmploymentMonthsInTwoYears'),
               commitment.employmentMonths,
             ),
           ),
@@ -1018,7 +1040,14 @@ function australianPrvTimeline(
     granted <= verified &&
     !abroadAt(granted) &&
     (!lapse || (granted <= lapse && lapse <= verified));
-  const latestKnown = recordKnown && granted <= date && date <= verified;
+  // A verified lapse ends the holding period. A recorded absence spanning
+  // that lapse and the assessment date rules out re-entry in the meantime.
+  const stillAwayAfterLapse =
+    lapse !== undefined &&
+    lapse <= date &&
+    trips?.some((trip) => trip.departed <= lapse && nzTripAwayOn(trip, date));
+  const latestKnown =
+    recordKnown && granted <= date && (date <= verified || stillAwayAfterLapse);
   const expired = latestKnown ? (hasDate(lapse, date) ?? false) : undefined;
   const first = pr.firstAustralianPrvVisaOn;
   const firstKnown =
@@ -1053,7 +1082,7 @@ function australianPrvTimeline(
     if (
       !trips ||
       !recordKnown ||
-      addDays(until, -1) > verified ||
+      (addDays(until, -1) > verified && !stillAwayAfterLapse) ||
       (!hasEarlierResidence && from < granted)
     )
       return undefined;
@@ -1375,7 +1404,7 @@ function australianPrvEvidence(
   if (pr.australianPrvBasis === 'other') return undefined;
   // R5.30.1 grants this visa at arrival. Use only the historical grant and
   // entry record to exclude that basis, independently of other pathways.
-  const { residentVisa, firstArrival, trips } = ctx.time;
+  const { residentVisa, firstArrival } = ctx.time;
   const { grantLocation, firstResidentEntry } = answers.travel ?? {};
   const granted = residentVisa?.granted;
   const otherVisa =
@@ -1383,14 +1412,7 @@ function australianPrvEvidence(
     (granted !== undefined &&
       ((firstArrival !== undefined && granted < firstArrival) ||
         firstResidentEntry === null ||
-        (firstResidentEntry !== undefined && granted < firstResidentEntry) ||
-        (grantLocation === 'onshore' &&
-          firstArrival !== undefined &&
-          firstArrival < granted &&
-          trips !== undefined &&
-          !trips.some(
-            (trip) => trip.returned === granted || nzTripAwayOn(trip, granted),
-          ))));
+        (firstResidentEntry !== undefined && granted < firstResidentEntry)));
   return otherVisa ? undefined : null;
 }
 
