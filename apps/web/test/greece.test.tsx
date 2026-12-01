@@ -1,4 +1,5 @@
 import { evaluateGreeceFull } from '@uk-immigration/engine';
+import { greeceFull2026_11 } from '@uk-immigration/policy-data';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, test, vi } from 'vitest';
 import { storedReadbackCases } from './readback-cases';
@@ -1620,17 +1621,28 @@ const rawGreekShare = (draft: unknown) =>
     .replaceAll('/', '_')
     .replace(/=+$/, '');
 
-test.each([
-  ['third-country', ['GR-GOLDEN-VISA'], true],
-  ['stateless', ['GR-GOLDEN-VISA'], true],
-  [undefined, ['GR-GOLDEN-VISA'], true],
-  ['eu', ['GR-GOLDEN-VISA'], false],
-  ['eea-swiss', ['GR-GOLDEN-VISA'], false],
-  ['greek', ['GR-GOLDEN-VISA'], false],
-  ['third-country', ['GR-LONG-TERM'], false],
-] as const)(
-  'review159-3 scopes every new investor field for %s with routes %j',
-  (citizenship, pathways, applies) => {
+test.each(
+  (
+    [
+      'third-country',
+      'stateless',
+      undefined,
+      'eu',
+      'eea-swiss',
+      'greek',
+    ] as const
+  ).flatMap((citizenship) =>
+    GR_PATHWAYS.flatMap((pathway) =>
+      ([undefined, 'initial', 'renewal'] as const).map((stage) => ({
+        citizenship,
+        pathway,
+        stage,
+      })),
+    ),
+  ),
+)(
+  'review159-4 scopes every new investor field for $citizenship × $pathway × $stage',
+  ({ citizenship, pathway, stage }) => {
     const newAnswers = {
       investorNationality: 'other-nationality',
       protectionStatus: 'no-protection',
@@ -1639,9 +1651,9 @@ test.each([
     const draft = routeDraft({
       simulationDate: '2026-11-23',
       citizenship,
-      pathways: [...pathways],
+      pathways: [pathway],
       goldenVisa: {
-        stage: 'initial',
+        stage,
         regime: 'transition',
         legacyZone: 'legacy-high',
         replacementProperty: true,
@@ -1655,19 +1667,124 @@ test.each([
         update: () => {},
       }),
     );
+    const encoded = encodeDraft(gr, draft);
     const shared = JSON.parse(
-      atob(encodeDraft(gr, draft).replaceAll('-', '+').replaceAll('_', '/')),
+      atob(encoded.replaceAll('-', '+').replaceAll('_', '/')),
     ).draft.goldenVisa;
+    const decoded = linkedResultDraft(gr, '#s=' + encoded)?.draft;
+    expect(decoded?.completed).toBe(true);
     const request = greeceRequest(draft).goldenVisa;
+    const applicantApplies =
+      pathway === 'GR-GOLDEN-VISA' &&
+      (citizenship === undefined ||
+        citizenship === 'third-country' ||
+        citizenship === 'stateless');
+    const rawAnswers = { ...draft.goldenVisa };
+    const reads = new Map<string, ReturnType<typeof vi.fn>>();
     for (const [name, value] of Object.entries(newAnswers)) {
-      expect(html.includes(`id="gr-goldenVisa-${name}"`)).toBe(applies);
+      const read = vi.fn(() => value);
+      reads.set(name, read);
+      Object.defineProperty(rawAnswers, name, { get: read });
+    }
+    evaluateGreeceFull({ ...draft, goldenVisa: rawAnswers });
+    for (const [name, value] of Object.entries(newAnswers)) {
+      const applies =
+        applicantApplies &&
+        (stage === 'initial' ||
+          (stage === 'renewal' && name === 'originalPropertyCount'));
+      expect(reads.get(name)!.mock.calls.length > 0, name).toBe(applies);
+      expect(html.includes(`id="gr-goldenVisa-${name}"`), name).toBe(applies);
       if (applies) {
         expect(request).toHaveProperty(name, value);
         expect(shared).toHaveProperty(name, value);
+        expect(decoded?.goldenVisa).toHaveProperty(name, value);
       } else {
         expect(request ?? {}).not.toHaveProperty(name);
         expect(shared ?? {}).not.toHaveProperty(name);
+        expect(decoded?.goldenVisa ?? {}).not.toHaveProperty(name);
       }
+    }
+  },
+);
+
+const transitionPolicy = greeceFull2026_11.values;
+test.each([
+  ['different regime', { regime: 'current' }, {}],
+  ['other zone', { legacyZone: 'legacy-other' }, {}],
+  ['zone unanswered', { legacyZone: undefined }, {}],
+  ['same property', { replacementProperty: false }, {}],
+  ['replacement unanswered', { replacementProperty: undefined }, {}],
+  ['before the reform', {}, { simulationDate: '2024-04-04' }],
+  [
+    'before the reform with a projected renewal',
+    {
+      stage: 'renewal',
+      originalConditionsStillMet: true,
+      depositDate: transitionPolicy.gvLegacyDepositBy.value,
+      depositPercent: transitionPolicy.gvLegacyDepositPercent.value,
+      preliminaryContractByCutoff: true,
+      closingDate: transitionPolicy.gvLegacyReplacementBy.value,
+      qualifyingValueEur:
+        transitionPolicy.gvTransitionalValues.value.legacyHigh,
+      propertyCount: transitionPolicy.gvTransitionHighPropertyLimit.value,
+    },
+    { simulationDate: '2024-04-04', currentCardExpiresOn: '2025-10-01' },
+  ],
+] satisfies [
+  string,
+  NonNullable<GreeceDraft['goldenVisa']>,
+  Partial<GreeceDraft>,
+][])(
+  'review159-4 keeps original property count inactive for %s',
+  (_, overrides, context) => {
+    const draft = routeDraft({
+      step: 5,
+      pathways: ['GR-GOLDEN-VISA'],
+      goldenVisa: {
+        stage: 'initial',
+        regime: 'transition',
+        legacyZone: 'legacy-high',
+        replacementProperty: true,
+        originalPropertyCount: 0,
+        ...overrides,
+      },
+      ...context,
+    });
+    const html = render(
+      GreeceSimulatePage().props.children({
+        draft,
+        errors: {},
+        update: () => {},
+      }),
+    );
+    expect(html).not.toContain('id="gr-goldenVisa-originalPropertyCount"');
+    expect(greeceRequest(draft).goldenVisa).not.toHaveProperty(
+      'originalPropertyCount',
+    );
+    const decoded = linkedResultDraft(
+      gr,
+      '#s=' + encodeDraft(gr, draft),
+    )?.draft;
+    expect(decoded?.completed).toBe(true);
+    expect(decoded?.goldenVisa).not.toHaveProperty('originalPropertyCount');
+
+    const read = vi.fn(() => 0);
+    const result = evaluateGreeceFull({
+      ...draft,
+      goldenVisa: {
+        ...draft.goldenVisa,
+        get originalPropertyCount() {
+          return read();
+        },
+      },
+    });
+    expect(read).not.toHaveBeenCalled();
+    if ('currentCardExpiresOn' in context) {
+      const pathway = result.columns[0].pathways[0];
+      expect(pathway.summary).toContain('候选递件日');
+      expect(pathway.checks.find(({ id }) => id === 'GV-10')?.status).toBe(
+        'UNKNOWN',
+      );
     }
   },
 );

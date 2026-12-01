@@ -668,8 +668,9 @@ function evaluateFilingOnDate(
   req: GrFullRequest,
   scope: CountryCheck,
   times?: GrPathway[],
+  reviewDate = req.simulationDate,
 ) {
-  const c = grContext(req.locale);
+  const c = grContext(req.locale, reviewDate);
   const rules = [
     scope,
     ...commonChecks(id, req, c),
@@ -759,7 +760,13 @@ function filingUnderApplicableLaw(
       .sort()[0];
     for (const [checkId, due] of filing.filingDates)
       waitsFromReview.set(checkId, due < on ? due : on);
-    filing = evaluateFilingOnDate(id, { ...req, simulationDate: on }, scope);
+    filing = evaluateFilingOnDate(
+      id,
+      { ...req, simulationDate: on },
+      scope,
+      undefined,
+      req.simulationDate,
+    );
     if (filing.candidate && filing.candidate > horizon)
       horizon = filing.candidate;
   }

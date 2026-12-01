@@ -44,6 +44,7 @@ export {
 export { evaluateGreeceFull } from './greece-full';
 export {
   greeceInvestorInitialChecks,
+  greeceInvestorOriginalPropertyCountApplies,
   greeceInvestorPathApplies,
 } from './greece-property-family';
 export type { GrFullRequest, GrFullPathwayId } from './greece-full';

@@ -1,5 +1,5 @@
 import {
-  greeceInvestorPathApplies,
+  greeceInvestorOriginalPropertyCountApplies,
   type GrFullPathwayId,
   type GrFullRequest,
 } from '@uk-immigration/engine';
@@ -522,11 +522,8 @@ function checkStep(draft: GreeceDraft, step: number, submitting: boolean) {
         errors['gr-goldenVisa-propertyCount'] ??= 'gr.error.propertyCount';
       const a = draft.goldenVisa;
       if (
-        greeceInvestorPathApplies(draft) &&
-        a?.regime === 'transition' &&
-        a.legacyZone === 'legacy-high' &&
-        a.replacementProperty &&
-        a.originalPropertyCount === 0
+        greeceInvestorOriginalPropertyCountApplies(draft, a) &&
+        a?.originalPropertyCount === 0
       )
         errors['gr-goldenVisa-originalPropertyCount'] ??=
           'gr.error.propertyCount';

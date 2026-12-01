@@ -221,7 +221,7 @@ export function insuranceMet(
   );
 }
 
-export function grContext(locale?: Locale) {
+export function grContext(locale?: Locale, reviewDate?: IsoDate) {
   const L = textFor({ locale });
   const calendarChanges = new Set<IsoDate>();
   // A rule keyed to the filing year changes at New Year unless the relevant date is already fixed.
@@ -281,6 +281,7 @@ export function grContext(locale?: Locale) {
   return {
     check,
     L,
+    reviewDate,
     whenDue,
     filingDates,
     filingYear,

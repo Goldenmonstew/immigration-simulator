@@ -1655,3 +1655,5 @@
 | 2215 | 任务 159 审核修正（review159-3）：历史窗口内仅有登记申请凭证时将 GV-03 判为待确认并挂 PD-536；核对窗口边界、已完成登记和未审结递件 | `packages/engine/{src,test}/greece-property-family.*`、`apps/web/test/fixtures/greece-task159-main.json`、`docs/pending-details.md` |
 | 2216 | 任务 159 审核修正（review159-3）：三个新增投资者字段共用路径适用条件，逐项核对问卷、请求和分享；未完成草稿回读拒收已填的非法枚举 | `packages/engine/src/{greece-property-family,index}.ts`、`apps/web/{lib/greece-draft.ts,lib/greece-fields.ts,test/greece.test.tsx}` |
 | 2217 | 任务 159 审核修正（review159-3）：旧输入对照补验补证截止日和结构化待定项，报告记录换购旧草稿的证据缺口 | `apps/web/test/{greece-task159-compat.test.ts,fixtures/greece-task159-main.json}`、`docs/tasks/reports/159-gr-followups.md` |
+| 2218 | 任务 159 审核修正（review159-4 问题 1）：GV-04 仅对短租豁免核对新版过渡条件，其他用途恢复与主分支一致；用主分支生成的旧链接覆盖全部用途 | `packages/engine/src/greece-property-family.ts`、`apps/web/test/{greece-task159-compat.test.ts,fixtures/greece-gv04-main.json}` |
+| 2219 | 任务 159 审核修正（review159-4 问题 2）：用引擎的字段读取条件驱动原房产处数的题面、校验、请求和分享；遍历申请人、路径和阶段并同步报告 | `packages/engine/src/{greece-full,greece-property-family,greece-rules,index}.ts`、`apps/web/{lib/greece-draft.ts,lib/greece-fields.ts,test/greece.test.tsx}`、`docs/tasks/reports/159-gr-followups.md` |

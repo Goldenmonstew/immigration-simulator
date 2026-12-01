@@ -1006,11 +1006,37 @@ function legacyTerms(
   if (a.regime === 'earlier-completed') return earlierTerms(a, filed, sim);
 }
 
+// Preserve the legacy GV-04 outcome for uses outside the short-let exemption.
+function legacyTransitionUseTerms(a: GoldenVisaAnswers, sim: IsoDate): Answer {
+  const threshold =
+    a.legacyZone === 'legacy-high'
+      ? p.gvTransitionalValues.value.legacyHigh
+      : p.gvTransitionalValues.value.legacyOther;
+  return all(
+    a.originalConditionsStillMet,
+    a.legacyZone === undefined
+      ? undefined
+      : minimum(a.qualifyingValueEur, threshold),
+    minimum(a.depositPercent, p.gvLegacyDepositPercent.value),
+    beforeOrOn(a.depositDate, p.gvLegacyDepositBy.value),
+    beforeOrOn(a.closingDate, sim),
+    a.depositDate && a.closingDate ? a.depositDate <= a.closingDate : undefined,
+    any(
+      beforeOrOn(a.closingDate, p.gvLegacyCompleteBy.value),
+      all(
+        a.replacementProperty,
+        beforeOrOn(a.closingDate, p.gvLegacyReplacementBy.value),
+      ),
+    ),
+  );
+}
+
 function transitionTerms(
   a: GoldenVisaAnswers,
   sim: IsoDate,
   renewal: boolean,
   filed: IsoDate,
+  originalPropertyCount: number | undefined,
 ) {
   const highZone = a.legacyZone === 'legacy-high';
   const limit = p.gvTransitionHighPropertyLimit.value;
@@ -1036,9 +1062,9 @@ function transitionTerms(
   const replacement = all(
     replacementCutoff,
     !highZone ||
-      (a.originalPropertyCount === undefined
+      (originalPropertyCount === undefined
         ? undefined
-        : a.originalPropertyCount === limit),
+        : originalPropertyCount === limit),
   );
   const lockIn = any(
     all(deposit, a.preliminaryContractByCutoff),
@@ -1129,6 +1155,25 @@ export function greeceInvestorPathApplies({
   return (
     (pathways === undefined || pathways.includes('GR-GOLDEN-VISA')) &&
     greeceResidenceApplicant(citizenship) !== false
+  );
+}
+
+export function greeceInvestorOriginalPropertyCountApplies(
+  context: Pick<GrFullRequest, 'simulationDate' | 'citizenship' | 'pathways'>,
+  answers?: {
+    stage?: unknown;
+    regime?: unknown;
+    legacyZone?: unknown;
+    replacementProperty?: unknown;
+  },
+): boolean {
+  return (
+    (answers?.stage === 'initial' || answers?.stage === 'renewal') &&
+    answers.regime === 'transition' &&
+    answers.legacyZone === 'legacy-high' &&
+    answers.replacementProperty === true &&
+    context.simulationDate >= p.gvReformEffective.value &&
+    greeceInvestorPathApplies(context)
   );
 }
 
@@ -1295,9 +1340,22 @@ function goldenChecks(req: GrFullRequest, c: GrContext): CountryCheck[] {
   );
   // Before the reform the conditions then in force apply, but an earlier-threshold
   // investment must still be complete by the filing.
+  const { citizenship, pathways } = req;
   const transition =
     !historical && a.regime === 'transition'
-      ? transitionTerms(a, sim, renewal, filingDate)
+      ? transitionTerms(
+          a,
+          sim,
+          renewal,
+          filingDate,
+          // Candidate filings can move forward without adding answers to the original draft.
+          greeceInvestorOriginalPropertyCountApplies(
+            { citizenship, pathways, simulationDate: c.reviewDate ?? sim },
+            a,
+          )
+            ? a.originalPropertyCount
+            : undefined,
+        )
       : undefined;
   const oldTerms = historical
     ? all(
@@ -1313,7 +1371,6 @@ function goldenChecks(req: GrFullRequest, c: GrContext): CountryCheck[] {
     : transition
       ? transition.filing
       : legacyTerms(a, sim, renewal, filingDate);
-  const useTerms = transition ? transition.acquisition : oldTerms;
   // The earlier tiers apart from the PD-445 property-count doubt.
   // Only an answered count above one is the PD-445 doubt; a missing count stays open.
   const earlierTierApartFromCount =
@@ -1330,6 +1387,8 @@ function goldenChecks(req: GrFullRequest, c: GrContext): CountryCheck[] {
     a.use === 'short-let-or-short-sublet' ||
     a.use === 'sharing-economy-short-let' ||
     a.use === 'short-sublet';
+  const useTerms =
+    transition && !shortLet ? legacyTransitionUseTerms(a, sim) : oldTerms;
   let use: Answer;
   if (a.use !== undefined) {
     if (historical) use = true;
@@ -1344,7 +1403,9 @@ function goldenChecks(req: GrFullRequest, c: GrContext): CountryCheck[] {
             : oldTerms === true || earlierTierApartFromCount === true
               ? beforeOrOn(a.closingDate, p.gvEarlierCompleteBy.value)
               : undefined
-          : useTerms;
+          : transition
+            ? transition.acquisition
+            : oldTerms;
     else if (a.use === 'sublet-terms-unknown')
       use = legacy && useTerms === true ? true : undefined;
     else if (
@@ -1596,10 +1657,10 @@ function goldenChecks(req: GrFullRequest, c: GrContext): CountryCheck[] {
         grSource('F23', 'art. 64(1),(3), art. 100(7),(7Α)'),
         grSource('F53', 'Circular 9/2024, I(Δ)(α)–(β), p4'),
         grSource('F59', 'art. 2, §3(ζ), renewal of permits granted under §2.6'),
-        ...(earlierFiling || (a.regime === 'transition' && !historical)
+        ...(earlierFiling || (shortLet && transition)
           ? [grSource('F65', 'Circular 1/2026, Clarification 7(β), p. 12')]
           : []),
-        ...(transition
+        ...(shortLet && transition
           ? [
               ...p.gvLegacyDepositBy.sources,
               ...p.gvTransitionHighPropertyLimit.sources,

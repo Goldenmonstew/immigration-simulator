@@ -1,10 +1,12 @@
 import { evaluateGreeceFull } from '@uk-immigration/engine';
 import { afterEach, expect, test, vi } from 'vitest';
 import type { GreeceDraft } from '../lib/greece-draft';
+import { goldenVisaSections } from '../lib/greece-fields';
 import { greeceModule as gr } from '../lib/greece-module';
 import { linkedResultDraft } from '../lib/share';
 import { draftStorage } from '../lib/storage';
 import baseline from './fixtures/greece-task159-main.json';
+import gv04Baseline from './fixtures/greece-gv04-main.json';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -101,6 +103,88 @@ test.each(baseline.cases)(
       const sharedResult = gr.run(shared!, 'en');
       expect(statuses(sharedResult)).toEqual(webChecks);
       expectInvestorDetails(sharedResult, investorDetails);
+    }
+  },
+);
+
+const shortLet = [
+  'short-let-or-short-sublet',
+  'sharing-economy-short-let',
+  'short-sublet',
+];
+const shortLetStatus = {
+  'other-zone-two-properties': 'UNKNOWN',
+  'fully-paid-by-lock-in-cutoff': 'MET',
+  'high-zone-replacement': 'UNKNOWN',
+  'late-replacement': 'NOT_MET',
+  'missing-deposit-date': 'UNKNOWN',
+  'initial-filing-before-completion': 'UNKNOWN',
+};
+
+const investorCheck = (
+  draft: GreeceDraft,
+  locale: 'en' | 'zh-CN',
+  id: string,
+) =>
+  gr
+    .run(draft, locale)
+    .columns[0].pathways[0].checks.find((check) => check.id === id);
+
+test('review159-4 old links cover every property use choice and a blank answer', () => {
+  const field = goldenVisaSections({
+    simulationDate: '2026-11-23',
+  }).gvUse?.find(({ name }) => name === 'use');
+  expect(field?.type === 'choice' && [null, ...field.options]).toEqual(
+    gv04Baseline.uses,
+  );
+});
+
+test.each(
+  gv04Baseline.rows.flatMap(({ name, cells }) =>
+    cells.map((cell, i) => ({ name, use: gv04Baseline.uses[i], ...cell })),
+  ),
+)(
+  'review159-4 GV-04 from origin/main link: $name × $use',
+  ({ name, use, link, status, pendingDetails }) => {
+    const draft = linkedResultDraft(gr, '#s=' + link)?.draft;
+    expect(draft?.completed).toBe(true);
+    expect(draft?.goldenVisa?.use).toBe(use ?? undefined);
+    for (const locale of ['en', 'zh-CN'] as const) {
+      const check = investorCheck(draft!, locale, 'GV-04');
+      if (use && shortLet.includes(use))
+        expect(check?.status).toBe(
+          shortLetStatus[name as keyof typeof shortLetStatus],
+        );
+      else
+        expect(check).toEqual({
+          ...gv04Baseline.checks[locale],
+          status,
+          ...(pendingDetails && { pendingDetails }),
+        });
+    }
+  },
+);
+
+test.each([
+  [false, 'NOT_MET'],
+  [true, 'MET'],
+] as const)(
+  'review159-4 completing lock-in evidence (%s) changes GV-10 and only the short-let use',
+  (preliminaryContractByCutoff, expectedStatus) => {
+    for (const [i, { link }] of gv04Baseline.rows[0].cells.entries()) {
+      const draft = linkedResultDraft(gr, '#s=' + link)!.draft!;
+      const updated = {
+        ...draft,
+        goldenVisa: { ...draft.goldenVisa, preliminaryContractByCutoff },
+      };
+      expect(investorCheck(updated, 'en', 'GV-10')?.status).toBe(
+        expectedStatus,
+      );
+      const use = gv04Baseline.uses[i];
+      const check = investorCheck(updated, 'en', 'GV-04');
+      if (use && shortLet.includes(use))
+        expect(check?.status).toBe(expectedStatus);
+      else expect(check).toEqual(investorCheck(draft, 'en', 'GV-04'));
     }
   },
 );
