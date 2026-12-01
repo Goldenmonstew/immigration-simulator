@@ -1,0 +1,1776 @@
+{
+  "main": "5cd64678294a1b8b050d2a499bd53a2de67c3e5b",
+  "cases": [
+    {
+      "name": "general before commencement",
+      "input": {
+        "version": 1,
+        "answerFormat": "explicit",
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2027-03-31",
+        "stayStart": "2012-04-01",
+        "trips": [],
+        "permanentResidence": {
+          "routes": [
+            {
+              "route": "general",
+              "statusStart": "2020-04-01",
+              "newStatusStart": "2020-04-01"
+            }
+          ],
+          "evidence": {
+            "japaneseCitizen": false,
+            "inJapan": true,
+            "status": {
+              "kind": "engineer",
+              "expiresOn": "2028-04-01",
+              "grantedPeriodMonths": 60,
+              "fitsCurrentCriteria": true
+            },
+            "family": {
+              "relativeStatus": "other",
+              "relation": "other"
+            },
+            "protectionRecognition": "none",
+            "internationalProtectionConfirmed": false,
+            "goodConductConfirmed": true,
+            "criminalHistory": "none",
+            "nationalInterestConfirmed": true,
+            "statusActivitiesCompliant": true,
+            "residenceCardDutiesCompliant": true,
+            "affiliationNotices": [],
+            "tax": "on-time",
+            "pension": "lawful-exemption",
+            "publicHealthInsurance": "on-time",
+            "addressNotices": [],
+            "actualAddressAndRegister": true,
+            "livelihoodConfirmed": true,
+            "householdIncomeConfirmed": true,
+            "pensionComparisonConfirmed": true,
+            "publicBurdenConfirmedAcceptable": true,
+            "publicHealthCleared": true,
+            "otherLandingGroundsCleared": true,
+            "guarantor": "japanese-resident",
+            "guarantorDocumentsReady": true,
+            "japaneseB1Confirmed": true,
+            "integrationKnowledgeConfirmed": true,
+            "schoolChildren": [
+              {
+                "bornOn": "2015-04-02",
+                "attendance": "primary-or-junior-high"
+              }
+            ],
+            "filer": "self",
+            "documentsReady": true,
+            "photoReady": true,
+            "specialPermission": {
+              "kind": "none"
+            },
+            "feeReduction": "not-requested",
+            "integratedCard": {
+              "requested": true,
+              "immigrationChargeApplies": true,
+              "jLisChargeApplies": true,
+              "electronicCertificate": true
+            }
+          }
+        },
+        "naturalisation": {
+          "routes": [],
+          "evidence": {}
+        },
+        "reentry": []
+      },
+      "stored": {
+        "version": 1,
+        "answerFormat": "explicit",
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2027-03-31",
+        "stayStart": "2012-04-01",
+        "trips": [],
+        "permanentResidence": {
+          "routes": [
+            {
+              "route": "general",
+              "statusStart": "2020-04-01",
+              "newStatusStart": "2020-04-01"
+            }
+          ],
+          "evidence": {
+            "japaneseCitizen": false,
+            "inJapan": true,
+            "status": {
+              "kind": "engineer",
+              "expiresOn": "2028-04-01",
+              "grantedPeriodMonths": 60,
+              "fitsCurrentCriteria": true,
+              "valid": null,
+              "timelyRenewalPending": null,
+              "heldThreeYearPeriodOnTransitionDay": null,
+              "firstApplicationAfterTransition": null,
+              "authorityConfirmedLongest": null
+            },
+            "family": {
+              "relativeStatus": "other",
+              "relation": "other",
+              "genuineMarriage": null,
+              "confirmedStatutoryFamily": null
+            },
+            "protectionRecognition": "none",
+            "internationalProtectionConfirmed": false,
+            "goodConductConfirmed": true,
+            "criminalHistory": "none",
+            "nationalInterestConfirmed": true,
+            "statusActivitiesCompliant": true,
+            "residenceCardDutiesCompliant": true,
+            "affiliationNotices": [],
+            "tax": "on-time",
+            "pension": "lawful-exemption",
+            "publicHealthInsurance": "on-time",
+            "addressNotices": [],
+            "actualAddressAndRegister": true,
+            "livelihoodConfirmed": true,
+            "householdIncomeConfirmed": true,
+            "pensionComparisonConfirmed": true,
+            "publicBurdenConfirmedAcceptable": true,
+            "publicHealthCleared": true,
+            "otherLandingGroundsCleared": true,
+            "guarantor": "japanese-resident",
+            "guarantorDocumentsReady": true,
+            "japaneseB1Confirmed": true,
+            "integrationKnowledgeConfirmed": true,
+            "schoolChildren": [
+              {
+                "bornOn": "2015-04-02",
+                "attendance": "primary-or-junior-high",
+                "authorityAccepted": null
+              }
+            ],
+            "filer": "self",
+            "documentsReady": true,
+            "photoReady": true,
+            "specialPermission": {
+              "kind": "none"
+            },
+            "feeReduction": "not-requested",
+            "integratedCard": {
+              "requested": true,
+              "immigrationChargeApplies": true,
+              "jLisChargeApplies": true,
+              "electronicCertificate": true
+            },
+            "absenceReasonsConfirmedReasonable": null,
+            "japanMainHomeIntended": null,
+            "contributionEvidence": null,
+            "pendingOnIncomeReviewDate": null,
+            "humanitarianCircumstances": null,
+            "qualifyingHspApplicantOrFamily": null,
+            "otherLanguageExemptionConfirmed": null,
+            "raisingParentB1Confirmed": null,
+            "guarantorAcceptedOrWaived": null,
+            "photoRequiredByAuthority": null
+          }
+        },
+        "naturalisation": {
+          "routes": [],
+          "evidence": {}
+        },
+        "reentry": []
+      },
+      "link": "eyJjb3VudHJ5IjoianAiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJhbnN3ZXJGb3JtYXQiOiJleHBsaWNpdCIsInN0ZXAiOjAsImNvbXBsZXRlZCI6dHJ1ZSwic2ltdWxhdGlvbkRhdGUiOiIyMDI3LTAzLTMxIiwic3RheVN0YXJ0IjoiMjAxMi0wNC0wMSIsInRyaXBzIjpbXSwicGVybWFuZW50UmVzaWRlbmNlIjp7InJvdXRlcyI6W3sicm91dGUiOiJnZW5lcmFsIiwic3RhdHVzU3RhcnQiOiIyMDIwLTA0LTAxIiwibmV3U3RhdHVzU3RhcnQiOiIyMDIwLTA0LTAxIn1dLCJldmlkZW5jZSI6eyJqYXBhbmVzZUNpdGl6ZW4iOmZhbHNlLCJpbkphcGFuIjp0cnVlLCJzdGF0dXMiOnsia2luZCI6ImVuZ2luZWVyIiwiZXhwaXJlc09uIjoiMjAyOC0wNC0wMSIsImdyYW50ZWRQZXJpb2RNb250aHMiOjYwLCJmaXRzQ3VycmVudENyaXRlcmlhIjp0cnVlLCJ2YWxpZCI6bnVsbCwidGltZWx5UmVuZXdhbFBlbmRpbmciOm51bGwsImhlbGRUaHJlZVllYXJQZXJpb2RPblRyYW5zaXRpb25EYXkiOm51bGwsImZpcnN0QXBwbGljYXRpb25BZnRlclRyYW5zaXRpb24iOm51bGwsImF1dGhvcml0eUNvbmZpcm1lZExvbmdlc3QiOm51bGx9LCJmYW1pbHkiOnsicmVsYXRpdmVTdGF0dXMiOiJvdGhlciIsInJlbGF0aW9uIjoib3RoZXIiLCJnZW51aW5lTWFycmlhZ2UiOm51bGwsImNvbmZpcm1lZFN0YXR1dG9yeUZhbWlseSI6bnVsbH0sInByb3RlY3Rpb25SZWNvZ25pdGlvbiI6Im5vbmUiLCJpbnRlcm5hdGlvbmFsUHJvdGVjdGlvbkNvbmZpcm1lZCI6ZmFsc2UsImdvb2RDb25kdWN0Q29uZmlybWVkIjp0cnVlLCJjcmltaW5hbEhpc3RvcnkiOiJub25lIiwibmF0aW9uYWxJbnRlcmVzdENvbmZpcm1lZCI6dHJ1ZSwic3RhdHVzQWN0aXZpdGllc0NvbXBsaWFudCI6dHJ1ZSwicmVzaWRlbmNlQ2FyZER1dGllc0NvbXBsaWFudCI6dHJ1ZSwiYWZmaWxpYXRpb25Ob3RpY2VzIjpbXSwidGF4Ijoib24tdGltZSIsInBlbnNpb24iOiJsYXdmdWwtZXhlbXB0aW9uIiwicHVibGljSGVhbHRoSW5zdXJhbmNlIjoib24tdGltZSIsImFkZHJlc3NOb3RpY2VzIjpbXSwiYWN0dWFsQWRkcmVzc0FuZFJlZ2lzdGVyIjp0cnVlLCJsaXZlbGlob29kQ29uZmlybWVkIjp0cnVlLCJob3VzZWhvbGRJbmNvbWVDb25maXJtZWQiOnRydWUsInBlbnNpb25Db21wYXJpc29uQ29uZmlybWVkIjp0cnVlLCJwdWJsaWNCdXJkZW5Db25maXJtZWRBY2NlcHRhYmxlIjp0cnVlLCJwdWJsaWNIZWFsdGhDbGVhcmVkIjp0cnVlLCJvdGhlckxhbmRpbmdHcm91bmRzQ2xlYXJlZCI6dHJ1ZSwiZ3VhcmFudG9yIjoiamFwYW5lc2UtcmVzaWRlbnQiLCJndWFyYW50b3JEb2N1bWVudHNSZWFkeSI6dHJ1ZSwiamFwYW5lc2VCMUNvbmZpcm1lZCI6dHJ1ZSwiaW50ZWdyYXRpb25Lbm93bGVkZ2VDb25maXJtZWQiOnRydWUsInNjaG9vbENoaWxkcmVuIjpbeyJib3JuT24iOiIyMDE1LTA0LTAyIiwiYXR0ZW5kYW5jZSI6InByaW1hcnktb3ItanVuaW9yLWhpZ2giLCJhdXRob3JpdHlBY2NlcHRlZCI6bnVsbH1dLCJmaWxlciI6InNlbGYiLCJkb2N1bWVudHNSZWFkeSI6dHJ1ZSwicGhvdG9SZWFkeSI6dHJ1ZSwic3BlY2lhbFBlcm1pc3Npb24iOnsia2luZCI6Im5vbmUifSwiZmVlUmVkdWN0aW9uIjoibm90LXJlcXVlc3RlZCIsImludGVncmF0ZWRDYXJkIjp7InJlcXVlc3RlZCI6dHJ1ZSwiaW1taWdyYXRpb25DaGFyZ2VBcHBsaWVzIjp0cnVlLCJqTGlzQ2hhcmdlQXBwbGllcyI6dHJ1ZSwiZWxlY3Ryb25pY0NlcnRpZmljYXRlIjp0cnVlfSwiYWJzZW5jZVJlYXNvbnNDb25maXJtZWRSZWFzb25hYmxlIjpudWxsLCJqYXBhbk1haW5Ib21lSW50ZW5kZWQiOm51bGwsImNvbnRyaWJ1dGlvbkV2aWRlbmNlIjpudWxsLCJwZW5kaW5nT25JbmNvbWVSZXZpZXdEYXRlIjpudWxsLCJodW1hbml0YXJpYW5DaXJjdW1zdGFuY2VzIjpudWxsLCJxdWFsaWZ5aW5nSHNwQXBwbGljYW50T3JGYW1pbHkiOm51bGwsIm90aGVyTGFuZ3VhZ2VFeGVtcHRpb25Db25maXJtZWQiOm51bGwsInJhaXNpbmdQYXJlbnRCMUNvbmZpcm1lZCI6bnVsbCwiZ3VhcmFudG9yQWNjZXB0ZWRPcldhaXZlZCI6bnVsbCwicGhvdG9SZXF1aXJlZEJ5QXV0aG9yaXR5IjpudWxsfX0sIm5hdHVyYWxpc2F0aW9uIjp7InJvdXRlcyI6W10sImV2aWRlbmNlIjp7fX0sInJlZW50cnkiOltdfX0",
+      "expected": {
+        "en": {
+          "result": "307ba821eb4ef5bd4f47ba13adac80b83cc832dbe22fe51db1f2ec9576d09f8a",
+          "engine": "8efed18450ec1005c3d1f6ecffa34894769935435588f905f61ce6f67e7b616d"
+        },
+        "zh-CN": {
+          "result": "f9e9b418b20170c3a1f3efdd7e447bc369b6b5818f4b1a3be6d7e3258abbfed2",
+          "engine": "0405e21c47de36249d847f8db7afe694c97fc2d6d170c5487cf01352078337ef"
+        }
+      },
+      "checks": {
+        "jp.current-law-2026-11/jp.pr.general": "jp.pr.continuous-stay=MET jp.pr.qualifying-status-stay=MET jp.pr.old-guideline-absences=MET jp.pr.filing-in-japan=MET jp.pr.lawful-filing-status=MET jp.pr.longest-period=MET jp.pr.good-conduct=MET jp.pr.criminal-record=MET jp.pr.national-interest=MET jp.pr.immigration-duties=MET jp.pr.tax=MET jp.pr.pension-payments=MET jp.pr.public-health-insurance=MET jp.pr.address-registration=MET jp.pr.independent-livelihood=MET jp.pr.household-income=MET jp.pr.projected-pension=MET jp.pr.public-burden=MET jp.pr.public-health=MET jp.pr.landing-and-security=MET jp.pr.status-criteria=MET jp.pr.guarantor=MET jp.pr.japanese-language=MET jp.pr.life-rules=MET jp.pr.school-attendance=MET jp.pr.filing-documents=MET jp.pr.approval-fee=MET jp.pr.fee-reduction=MET jp.pr.integrated-card-fee=MET jp.pr.special-permission=MET",
+        "jp.pr-revocation-2027-04/jp.pr.general": "jp.pr.continuous-stay=MET jp.pr.qualifying-status-stay=MET jp.pr.old-guideline-absences=MET jp.pr.filing-in-japan=MET jp.pr.lawful-filing-status=MET jp.pr.longest-period=MET jp.pr.good-conduct=MET jp.pr.criminal-record=MET jp.pr.national-interest=MET jp.pr.immigration-duties=MET jp.pr.tax=MET jp.pr.pension-payments=MET jp.pr.public-health-insurance=MET jp.pr.address-registration=MET jp.pr.independent-livelihood=MET jp.pr.household-income=MET jp.pr.projected-pension=MET jp.pr.public-burden=MET jp.pr.public-health=MET jp.pr.landing-and-security=MET jp.pr.status-criteria=MET jp.pr.guarantor=MET jp.pr.japanese-language=MET jp.pr.life-rules=MET jp.pr.school-attendance=MET jp.pr.filing-documents=MET jp.pr.approval-fee=MET jp.pr.fee-reduction=MET jp.pr.integrated-card-fee=MET jp.pr.special-permission=MET jp.pr.reform-requirements=MET jp.pr.revocation-duties=UNKNOWN jp.pr.revocation-public-charges=UNKNOWN jp.pr.revocation-conviction=MET jp.pr.revocation-outcome=UNKNOWN"
+      }
+    },
+    {
+      "name": "general at commencement",
+      "input": {
+        "version": 1,
+        "answerFormat": "explicit",
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2027-04-01",
+        "stayStart": "2012-04-01",
+        "trips": [],
+        "permanentResidence": {
+          "routes": [
+            {
+              "route": "general",
+              "statusStart": "2020-04-01",
+              "newStatusStart": "2020-04-01"
+            }
+          ],
+          "evidence": {
+            "japaneseCitizen": false,
+            "inJapan": true,
+            "status": {
+              "kind": "engineer",
+              "expiresOn": "2028-04-01",
+              "grantedPeriodMonths": 60,
+              "fitsCurrentCriteria": true
+            },
+            "family": {
+              "relativeStatus": "other",
+              "relation": "other"
+            },
+            "protectionRecognition": "none",
+            "internationalProtectionConfirmed": false,
+            "goodConductConfirmed": true,
+            "criminalHistory": "none",
+            "nationalInterestConfirmed": true,
+            "statusActivitiesCompliant": true,
+            "residenceCardDutiesCompliant": true,
+            "affiliationNotices": [],
+            "tax": "on-time",
+            "pension": "lawful-exemption",
+            "publicHealthInsurance": "on-time",
+            "addressNotices": [],
+            "actualAddressAndRegister": true,
+            "livelihoodConfirmed": true,
+            "householdIncomeConfirmed": true,
+            "pensionComparisonConfirmed": true,
+            "publicBurdenConfirmedAcceptable": true,
+            "publicHealthCleared": true,
+            "otherLandingGroundsCleared": true,
+            "guarantor": "japanese-resident",
+            "guarantorDocumentsReady": true,
+            "japaneseB1Confirmed": true,
+            "integrationKnowledgeConfirmed": true,
+            "schoolChildren": [
+              {
+                "bornOn": "2015-04-02",
+                "attendance": "primary-or-junior-high"
+              }
+            ],
+            "filer": "self",
+            "documentsReady": true,
+            "photoReady": true,
+            "specialPermission": {
+              "kind": "none"
+            },
+            "feeReduction": "not-requested",
+            "integratedCard": {
+              "requested": true,
+              "immigrationChargeApplies": true,
+              "jLisChargeApplies": true,
+              "electronicCertificate": true
+            }
+          }
+        },
+        "naturalisation": {
+          "routes": [],
+          "evidence": {}
+        },
+        "reentry": []
+      },
+      "stored": {
+        "version": 1,
+        "answerFormat": "explicit",
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2027-04-01",
+        "stayStart": "2012-04-01",
+        "trips": [],
+        "permanentResidence": {
+          "routes": [
+            {
+              "route": "general",
+              "statusStart": "2020-04-01",
+              "newStatusStart": "2020-04-01"
+            }
+          ],
+          "evidence": {
+            "japaneseCitizen": false,
+            "inJapan": true,
+            "status": {
+              "kind": "engineer",
+              "expiresOn": "2028-04-01",
+              "grantedPeriodMonths": 60,
+              "fitsCurrentCriteria": true,
+              "valid": null,
+              "timelyRenewalPending": null,
+              "heldThreeYearPeriodOnTransitionDay": null,
+              "firstApplicationAfterTransition": null,
+              "authorityConfirmedLongest": null
+            },
+            "family": {
+              "relativeStatus": "other",
+              "relation": "other",
+              "genuineMarriage": null,
+              "confirmedStatutoryFamily": null
+            },
+            "protectionRecognition": "none",
+            "internationalProtectionConfirmed": false,
+            "goodConductConfirmed": true,
+            "criminalHistory": "none",
+            "nationalInterestConfirmed": true,
+            "statusActivitiesCompliant": true,
+            "residenceCardDutiesCompliant": true,
+            "affiliationNotices": [],
+            "tax": "on-time",
+            "pension": "lawful-exemption",
+            "publicHealthInsurance": "on-time",
+            "addressNotices": [],
+            "actualAddressAndRegister": true,
+            "livelihoodConfirmed": true,
+            "householdIncomeConfirmed": true,
+            "pensionComparisonConfirmed": true,
+            "publicBurdenConfirmedAcceptable": true,
+            "publicHealthCleared": true,
+            "otherLandingGroundsCleared": true,
+            "guarantor": "japanese-resident",
+            "guarantorDocumentsReady": true,
+            "japaneseB1Confirmed": true,
+            "integrationKnowledgeConfirmed": true,
+            "schoolChildren": [
+              {
+                "bornOn": "2015-04-02",
+                "attendance": "primary-or-junior-high",
+                "authorityAccepted": null
+              }
+            ],
+            "filer": "self",
+            "documentsReady": true,
+            "photoReady": true,
+            "specialPermission": {
+              "kind": "none"
+            },
+            "feeReduction": "not-requested",
+            "integratedCard": {
+              "requested": true,
+              "immigrationChargeApplies": true,
+              "jLisChargeApplies": true,
+              "electronicCertificate": true
+            },
+            "absenceReasonsConfirmedReasonable": null,
+            "japanMainHomeIntended": null,
+            "contributionEvidence": null,
+            "pendingOnIncomeReviewDate": null,
+            "humanitarianCircumstances": null,
+            "qualifyingHspApplicantOrFamily": null,
+            "otherLanguageExemptionConfirmed": null,
+            "raisingParentB1Confirmed": null,
+            "guarantorAcceptedOrWaived": null,
+            "photoRequiredByAuthority": null
+          }
+        },
+        "naturalisation": {
+          "routes": [],
+          "evidence": {}
+        },
+        "reentry": []
+      },
+      "link": "eyJjb3VudHJ5IjoianAiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJhbnN3ZXJGb3JtYXQiOiJleHBsaWNpdCIsInN0ZXAiOjAsImNvbXBsZXRlZCI6dHJ1ZSwic2ltdWxhdGlvbkRhdGUiOiIyMDI3LTA0LTAxIiwic3RheVN0YXJ0IjoiMjAxMi0wNC0wMSIsInRyaXBzIjpbXSwicGVybWFuZW50UmVzaWRlbmNlIjp7InJvdXRlcyI6W3sicm91dGUiOiJnZW5lcmFsIiwic3RhdHVzU3RhcnQiOiIyMDIwLTA0LTAxIiwibmV3U3RhdHVzU3RhcnQiOiIyMDIwLTA0LTAxIn1dLCJldmlkZW5jZSI6eyJqYXBhbmVzZUNpdGl6ZW4iOmZhbHNlLCJpbkphcGFuIjp0cnVlLCJzdGF0dXMiOnsia2luZCI6ImVuZ2luZWVyIiwiZXhwaXJlc09uIjoiMjAyOC0wNC0wMSIsImdyYW50ZWRQZXJpb2RNb250aHMiOjYwLCJmaXRzQ3VycmVudENyaXRlcmlhIjp0cnVlLCJ2YWxpZCI6bnVsbCwidGltZWx5UmVuZXdhbFBlbmRpbmciOm51bGwsImhlbGRUaHJlZVllYXJQZXJpb2RPblRyYW5zaXRpb25EYXkiOm51bGwsImZpcnN0QXBwbGljYXRpb25BZnRlclRyYW5zaXRpb24iOm51bGwsImF1dGhvcml0eUNvbmZpcm1lZExvbmdlc3QiOm51bGx9LCJmYW1pbHkiOnsicmVsYXRpdmVTdGF0dXMiOiJvdGhlciIsInJlbGF0aW9uIjoib3RoZXIiLCJnZW51aW5lTWFycmlhZ2UiOm51bGwsImNvbmZpcm1lZFN0YXR1dG9yeUZhbWlseSI6bnVsbH0sInByb3RlY3Rpb25SZWNvZ25pdGlvbiI6Im5vbmUiLCJpbnRlcm5hdGlvbmFsUHJvdGVjdGlvbkNvbmZpcm1lZCI6ZmFsc2UsImdvb2RDb25kdWN0Q29uZmlybWVkIjp0cnVlLCJjcmltaW5hbEhpc3RvcnkiOiJub25lIiwibmF0aW9uYWxJbnRlcmVzdENvbmZpcm1lZCI6dHJ1ZSwic3RhdHVzQWN0aXZpdGllc0NvbXBsaWFudCI6dHJ1ZSwicmVzaWRlbmNlQ2FyZER1dGllc0NvbXBsaWFudCI6dHJ1ZSwiYWZmaWxpYXRpb25Ob3RpY2VzIjpbXSwidGF4Ijoib24tdGltZSIsInBlbnNpb24iOiJsYXdmdWwtZXhlbXB0aW9uIiwicHVibGljSGVhbHRoSW5zdXJhbmNlIjoib24tdGltZSIsImFkZHJlc3NOb3RpY2VzIjpbXSwiYWN0dWFsQWRkcmVzc0FuZFJlZ2lzdGVyIjp0cnVlLCJsaXZlbGlob29kQ29uZmlybWVkIjp0cnVlLCJob3VzZWhvbGRJbmNvbWVDb25maXJtZWQiOnRydWUsInBlbnNpb25Db21wYXJpc29uQ29uZmlybWVkIjp0cnVlLCJwdWJsaWNCdXJkZW5Db25maXJtZWRBY2NlcHRhYmxlIjp0cnVlLCJwdWJsaWNIZWFsdGhDbGVhcmVkIjp0cnVlLCJvdGhlckxhbmRpbmdHcm91bmRzQ2xlYXJlZCI6dHJ1ZSwiZ3VhcmFudG9yIjoiamFwYW5lc2UtcmVzaWRlbnQiLCJndWFyYW50b3JEb2N1bWVudHNSZWFkeSI6dHJ1ZSwiamFwYW5lc2VCMUNvbmZpcm1lZCI6dHJ1ZSwiaW50ZWdyYXRpb25Lbm93bGVkZ2VDb25maXJtZWQiOnRydWUsInNjaG9vbENoaWxkcmVuIjpbeyJib3JuT24iOiIyMDE1LTA0LTAyIiwiYXR0ZW5kYW5jZSI6InByaW1hcnktb3ItanVuaW9yLWhpZ2giLCJhdXRob3JpdHlBY2NlcHRlZCI6bnVsbH1dLCJmaWxlciI6InNlbGYiLCJkb2N1bWVudHNSZWFkeSI6dHJ1ZSwicGhvdG9SZWFkeSI6dHJ1ZSwic3BlY2lhbFBlcm1pc3Npb24iOnsia2luZCI6Im5vbmUifSwiZmVlUmVkdWN0aW9uIjoibm90LXJlcXVlc3RlZCIsImludGVncmF0ZWRDYXJkIjp7InJlcXVlc3RlZCI6dHJ1ZSwiaW1taWdyYXRpb25DaGFyZ2VBcHBsaWVzIjp0cnVlLCJqTGlzQ2hhcmdlQXBwbGllcyI6dHJ1ZSwiZWxlY3Ryb25pY0NlcnRpZmljYXRlIjp0cnVlfSwiYWJzZW5jZVJlYXNvbnNDb25maXJtZWRSZWFzb25hYmxlIjpudWxsLCJqYXBhbk1haW5Ib21lSW50ZW5kZWQiOm51bGwsImNvbnRyaWJ1dGlvbkV2aWRlbmNlIjpudWxsLCJwZW5kaW5nT25JbmNvbWVSZXZpZXdEYXRlIjpudWxsLCJodW1hbml0YXJpYW5DaXJjdW1zdGFuY2VzIjpudWxsLCJxdWFsaWZ5aW5nSHNwQXBwbGljYW50T3JGYW1pbHkiOm51bGwsIm90aGVyTGFuZ3VhZ2VFeGVtcHRpb25Db25maXJtZWQiOm51bGwsInJhaXNpbmdQYXJlbnRCMUNvbmZpcm1lZCI6bnVsbCwiZ3VhcmFudG9yQWNjZXB0ZWRPcldhaXZlZCI6bnVsbCwicGhvdG9SZXF1aXJlZEJ5QXV0aG9yaXR5IjpudWxsfX0sIm5hdHVyYWxpc2F0aW9uIjp7InJvdXRlcyI6W10sImV2aWRlbmNlIjp7fX0sInJlZW50cnkiOltdfX0",
+      "expected": {
+        "en": {
+          "result": "a07e6350a5264cde3aecd2a677ad6317eee32adb10e81bd7c6bc7e7c5f50f449",
+          "engine": "44a2dd4e1ba304bd0ef57d4760213f09dc801c4aaeb923d8460ef08753a6271f"
+        },
+        "zh-CN": {
+          "result": "30bc441b9a5e59bb1fe8d238faf1e10b6413c9f036eca8fed2d6f2881cad4723",
+          "engine": "0dcc198d0d70fc956831e8cfa2da58d2b24018d08aab27bb80896509b24b7f73"
+        }
+      },
+      "checks": {
+        "jp.current-law-2026-11/jp.pr.general": "jp.pr.continuous-stay=MET jp.pr.qualifying-status-stay=MET jp.pr.single-absence=MET jp.pr.total-absence=MET jp.pr.filing-in-japan=MET jp.pr.lawful-filing-status=MET jp.pr.longest-period=MET jp.pr.good-conduct=MET jp.pr.criminal-record=MET jp.pr.national-interest=MET jp.pr.immigration-duties=MET jp.pr.tax=MET jp.pr.pension-payments=MET jp.pr.public-health-insurance=MET jp.pr.address-registration=MET jp.pr.independent-livelihood=MET jp.pr.household-income=MET jp.pr.projected-pension=MET jp.pr.public-burden=MET jp.pr.public-health=MET jp.pr.landing-and-security=MET jp.pr.status-criteria=MET jp.pr.guarantor=MET jp.pr.japanese-language=MET jp.pr.life-rules=MET jp.pr.school-attendance=MET jp.pr.filing-documents=MET jp.pr.approval-fee=MET jp.pr.fee-reduction=MET jp.pr.integrated-card-fee=MET jp.pr.special-permission=MET",
+        "jp.pr-revocation-2027-04/jp.pr.general": "jp.pr.continuous-stay=MET jp.pr.qualifying-status-stay=MET jp.pr.single-absence=MET jp.pr.total-absence=MET jp.pr.filing-in-japan=MET jp.pr.lawful-filing-status=MET jp.pr.longest-period=MET jp.pr.good-conduct=MET jp.pr.criminal-record=MET jp.pr.national-interest=MET jp.pr.immigration-duties=MET jp.pr.tax=MET jp.pr.pension-payments=MET jp.pr.public-health-insurance=MET jp.pr.address-registration=MET jp.pr.independent-livelihood=MET jp.pr.household-income=MET jp.pr.projected-pension=MET jp.pr.public-burden=MET jp.pr.public-health=MET jp.pr.landing-and-security=MET jp.pr.status-criteria=MET jp.pr.guarantor=MET jp.pr.japanese-language=MET jp.pr.life-rules=MET jp.pr.school-attendance=MET jp.pr.filing-documents=MET jp.pr.approval-fee=MET jp.pr.fee-reduction=MET jp.pr.integrated-card-fee=MET jp.pr.special-permission=MET jp.pr.reform-requirements=MET jp.pr.revocation-duties=UNKNOWN jp.pr.revocation-public-charges=UNKNOWN jp.pr.revocation-conviction=MET jp.pr.revocation-outcome=UNKNOWN"
+      }
+    },
+    {
+      "name": "permanent resident",
+      "input": {
+        "version": 1,
+        "answerFormat": "explicit",
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2027-04-01",
+        "stayStart": "2012-04-01",
+        "trips": [],
+        "permanentResidence": {
+          "routes": [
+            {
+              "route": "general",
+              "statusStart": "2020-04-01",
+              "newStatusStart": "2020-04-01"
+            }
+          ],
+          "evidence": {
+            "japaneseCitizen": false,
+            "inJapan": true,
+            "status": {
+              "kind": "permanent"
+            },
+            "family": {
+              "relativeStatus": "other",
+              "relation": "other"
+            },
+            "protectionRecognition": "none",
+            "internationalProtectionConfirmed": false,
+            "goodConductConfirmed": true,
+            "criminalHistory": "none",
+            "nationalInterestConfirmed": true,
+            "statusActivitiesCompliant": true,
+            "residenceCardDutiesCompliant": true,
+            "affiliationNotices": [],
+            "tax": "on-time",
+            "pension": "lawful-exemption",
+            "publicHealthInsurance": "on-time",
+            "addressNotices": [],
+            "actualAddressAndRegister": true,
+            "livelihoodConfirmed": true,
+            "householdIncomeConfirmed": true,
+            "pensionComparisonConfirmed": true,
+            "publicBurdenConfirmedAcceptable": true,
+            "publicHealthCleared": true,
+            "otherLandingGroundsCleared": true,
+            "guarantor": "japanese-resident",
+            "guarantorDocumentsReady": true,
+            "japaneseB1Confirmed": true,
+            "integrationKnowledgeConfirmed": true,
+            "schoolChildren": [
+              {
+                "bornOn": "2015-04-02",
+                "attendance": "primary-or-junior-high"
+              }
+            ],
+            "filer": "self",
+            "documentsReady": true,
+            "photoReady": true,
+            "specialPermission": {
+              "kind": "none"
+            },
+            "feeReduction": "not-requested",
+            "integratedCard": {
+              "requested": true,
+              "immigrationChargeApplies": true,
+              "jLisChargeApplies": true,
+              "electronicCertificate": true
+            },
+            "otherPublicChargeIssues": "none"
+          }
+        },
+        "naturalisation": {
+          "routes": [],
+          "evidence": {}
+        },
+        "reentry": []
+      },
+      "stored": {
+        "version": 1,
+        "answerFormat": "explicit",
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2027-04-01",
+        "stayStart": "2012-04-01",
+        "trips": [],
+        "permanentResidence": {
+          "routes": [
+            {
+              "route": "general",
+              "statusStart": "2020-04-01",
+              "newStatusStart": "2020-04-01"
+            }
+          ],
+          "evidence": {
+            "japaneseCitizen": false,
+            "inJapan": true,
+            "status": {
+              "kind": "permanent",
+              "valid": null,
+              "timelyRenewalPending": null,
+              "heldThreeYearPeriodOnTransitionDay": null,
+              "firstApplicationAfterTransition": null,
+              "authorityConfirmedLongest": null,
+              "fitsCurrentCriteria": null
+            },
+            "family": {
+              "relativeStatus": "other",
+              "relation": "other",
+              "genuineMarriage": null,
+              "confirmedStatutoryFamily": null
+            },
+            "protectionRecognition": "none",
+            "internationalProtectionConfirmed": false,
+            "goodConductConfirmed": true,
+            "criminalHistory": "none",
+            "nationalInterestConfirmed": true,
+            "statusActivitiesCompliant": true,
+            "residenceCardDutiesCompliant": true,
+            "affiliationNotices": [],
+            "tax": "on-time",
+            "pension": "lawful-exemption",
+            "publicHealthInsurance": "on-time",
+            "addressNotices": [],
+            "actualAddressAndRegister": true,
+            "livelihoodConfirmed": true,
+            "householdIncomeConfirmed": true,
+            "pensionComparisonConfirmed": true,
+            "publicBurdenConfirmedAcceptable": true,
+            "publicHealthCleared": true,
+            "otherLandingGroundsCleared": true,
+            "guarantor": "japanese-resident",
+            "guarantorDocumentsReady": true,
+            "japaneseB1Confirmed": true,
+            "integrationKnowledgeConfirmed": true,
+            "schoolChildren": [
+              {
+                "bornOn": "2015-04-02",
+                "attendance": "primary-or-junior-high",
+                "authorityAccepted": null
+              }
+            ],
+            "filer": "self",
+            "documentsReady": true,
+            "photoReady": true,
+            "specialPermission": {
+              "kind": "none"
+            },
+            "feeReduction": "not-requested",
+            "integratedCard": {
+              "requested": true,
+              "immigrationChargeApplies": true,
+              "jLisChargeApplies": true,
+              "electronicCertificate": true
+            },
+            "otherPublicChargeIssues": "none",
+            "absenceReasonsConfirmedReasonable": null,
+            "japanMainHomeIntended": null,
+            "contributionEvidence": null,
+            "pendingOnIncomeReviewDate": null,
+            "humanitarianCircumstances": null,
+            "qualifyingHspApplicantOrFamily": null,
+            "otherLanguageExemptionConfirmed": null,
+            "raisingParentB1Confirmed": null,
+            "guarantorAcceptedOrWaived": null,
+            "photoRequiredByAuthority": null
+          }
+        },
+        "naturalisation": {
+          "routes": [],
+          "evidence": {}
+        },
+        "reentry": []
+      },
+      "link": "eyJjb3VudHJ5IjoianAiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJhbnN3ZXJGb3JtYXQiOiJleHBsaWNpdCIsInN0ZXAiOjAsImNvbXBsZXRlZCI6dHJ1ZSwic2ltdWxhdGlvbkRhdGUiOiIyMDI3LTA0LTAxIiwic3RheVN0YXJ0IjoiMjAxMi0wNC0wMSIsInRyaXBzIjpbXSwicGVybWFuZW50UmVzaWRlbmNlIjp7InJvdXRlcyI6W3sicm91dGUiOiJnZW5lcmFsIiwic3RhdHVzU3RhcnQiOiIyMDIwLTA0LTAxIiwibmV3U3RhdHVzU3RhcnQiOiIyMDIwLTA0LTAxIn1dLCJldmlkZW5jZSI6eyJqYXBhbmVzZUNpdGl6ZW4iOmZhbHNlLCJpbkphcGFuIjp0cnVlLCJzdGF0dXMiOnsia2luZCI6InBlcm1hbmVudCIsInZhbGlkIjpudWxsLCJ0aW1lbHlSZW5ld2FsUGVuZGluZyI6bnVsbCwiaGVsZFRocmVlWWVhclBlcmlvZE9uVHJhbnNpdGlvbkRheSI6bnVsbCwiZmlyc3RBcHBsaWNhdGlvbkFmdGVyVHJhbnNpdGlvbiI6bnVsbCwiYXV0aG9yaXR5Q29uZmlybWVkTG9uZ2VzdCI6bnVsbCwiZml0c0N1cnJlbnRDcml0ZXJpYSI6bnVsbH0sImZhbWlseSI6eyJyZWxhdGl2ZVN0YXR1cyI6Im90aGVyIiwicmVsYXRpb24iOiJvdGhlciIsImdlbnVpbmVNYXJyaWFnZSI6bnVsbCwiY29uZmlybWVkU3RhdHV0b3J5RmFtaWx5IjpudWxsfSwicHJvdGVjdGlvblJlY29nbml0aW9uIjoibm9uZSIsImludGVybmF0aW9uYWxQcm90ZWN0aW9uQ29uZmlybWVkIjpmYWxzZSwiZ29vZENvbmR1Y3RDb25maXJtZWQiOnRydWUsImNyaW1pbmFsSGlzdG9yeSI6Im5vbmUiLCJuYXRpb25hbEludGVyZXN0Q29uZmlybWVkIjp0cnVlLCJzdGF0dXNBY3Rpdml0aWVzQ29tcGxpYW50Ijp0cnVlLCJyZXNpZGVuY2VDYXJkRHV0aWVzQ29tcGxpYW50Ijp0cnVlLCJhZmZpbGlhdGlvbk5vdGljZXMiOltdLCJ0YXgiOiJvbi10aW1lIiwicGVuc2lvbiI6Imxhd2Z1bC1leGVtcHRpb24iLCJwdWJsaWNIZWFsdGhJbnN1cmFuY2UiOiJvbi10aW1lIiwiYWRkcmVzc05vdGljZXMiOltdLCJhY3R1YWxBZGRyZXNzQW5kUmVnaXN0ZXIiOnRydWUsImxpdmVsaWhvb2RDb25maXJtZWQiOnRydWUsImhvdXNlaG9sZEluY29tZUNvbmZpcm1lZCI6dHJ1ZSwicGVuc2lvbkNvbXBhcmlzb25Db25maXJtZWQiOnRydWUsInB1YmxpY0J1cmRlbkNvbmZpcm1lZEFjY2VwdGFibGUiOnRydWUsInB1YmxpY0hlYWx0aENsZWFyZWQiOnRydWUsIm90aGVyTGFuZGluZ0dyb3VuZHNDbGVhcmVkIjp0cnVlLCJndWFyYW50b3IiOiJqYXBhbmVzZS1yZXNpZGVudCIsImd1YXJhbnRvckRvY3VtZW50c1JlYWR5Ijp0cnVlLCJqYXBhbmVzZUIxQ29uZmlybWVkIjp0cnVlLCJpbnRlZ3JhdGlvbktub3dsZWRnZUNvbmZpcm1lZCI6dHJ1ZSwic2Nob29sQ2hpbGRyZW4iOlt7ImJvcm5PbiI6IjIwMTUtMDQtMDIiLCJhdHRlbmRhbmNlIjoicHJpbWFyeS1vci1qdW5pb3ItaGlnaCIsImF1dGhvcml0eUFjY2VwdGVkIjpudWxsfV0sImZpbGVyIjoic2VsZiIsImRvY3VtZW50c1JlYWR5Ijp0cnVlLCJwaG90b1JlYWR5Ijp0cnVlLCJzcGVjaWFsUGVybWlzc2lvbiI6eyJraW5kIjoibm9uZSJ9LCJmZWVSZWR1Y3Rpb24iOiJub3QtcmVxdWVzdGVkIiwiaW50ZWdyYXRlZENhcmQiOnsicmVxdWVzdGVkIjp0cnVlLCJpbW1pZ3JhdGlvbkNoYXJnZUFwcGxpZXMiOnRydWUsImpMaXNDaGFyZ2VBcHBsaWVzIjp0cnVlLCJlbGVjdHJvbmljQ2VydGlmaWNhdGUiOnRydWV9LCJvdGhlclB1YmxpY0NoYXJnZUlzc3VlcyI6Im5vbmUiLCJhYnNlbmNlUmVhc29uc0NvbmZpcm1lZFJlYXNvbmFibGUiOm51bGwsImphcGFuTWFpbkhvbWVJbnRlbmRlZCI6bnVsbCwiY29udHJpYnV0aW9uRXZpZGVuY2UiOm51bGwsInBlbmRpbmdPbkluY29tZVJldmlld0RhdGUiOm51bGwsImh1bWFuaXRhcmlhbkNpcmN1bXN0YW5jZXMiOm51bGwsInF1YWxpZnlpbmdIc3BBcHBsaWNhbnRPckZhbWlseSI6bnVsbCwib3RoZXJMYW5ndWFnZUV4ZW1wdGlvbkNvbmZpcm1lZCI6bnVsbCwicmFpc2luZ1BhcmVudEIxQ29uZmlybWVkIjpudWxsLCJndWFyYW50b3JBY2NlcHRlZE9yV2FpdmVkIjpudWxsLCJwaG90b1JlcXVpcmVkQnlBdXRob3JpdHkiOm51bGx9fSwibmF0dXJhbGlzYXRpb24iOnsicm91dGVzIjpbXSwiZXZpZGVuY2UiOnt9fSwicmVlbnRyeSI6W119fQ",
+      "expected": {
+        "en": {
+          "result": "0a2f03ab382059df6c975793d4138f0ec1a21795ab0186106c9fc7f5f7a496b3",
+          "engine": "ad47acb9aea430adb07a21ac228cd1b5ed5cece1d56445426e7d1f5a613e9cd6"
+        },
+        "zh-CN": {
+          "result": "128ff4e906405fda509f7ed61f879abb272492c8be6aa435e5747954ff3ba62a",
+          "engine": "c055a783cbbc0c17e987533df301762ae9e19c5daefa08c21d565e4f032f691d"
+        }
+      },
+      "checks": {
+        "jp.current-law-2026-11/jp.pr.general": "jp.pr.continuous-stay=MET jp.pr.qualifying-status-stay=MET jp.pr.single-absence=MET jp.pr.total-absence=MET jp.pr.filing-in-japan=MET jp.pr.lawful-filing-status=UNKNOWN jp.pr.longest-period=UNKNOWN jp.pr.good-conduct=MET jp.pr.criminal-record=MET jp.pr.national-interest=MET jp.pr.immigration-duties=MET jp.pr.tax=MET jp.pr.pension-payments=MET jp.pr.public-health-insurance=MET jp.pr.address-registration=MET jp.pr.independent-livelihood=MET jp.pr.household-income=MET jp.pr.projected-pension=MET jp.pr.public-burden=MET jp.pr.public-health=MET jp.pr.landing-and-security=MET jp.pr.status-criteria=UNKNOWN jp.pr.guarantor=MET jp.pr.japanese-language=MET jp.pr.life-rules=MET jp.pr.school-attendance=MET jp.pr.filing-documents=MET jp.pr.approval-fee=MET jp.pr.fee-reduction=MET jp.pr.integrated-card-fee=MET jp.pr.special-permission=MET",
+        "jp.pr-revocation-2027-04/jp.pr.retention": "jp.pr.revocation-duties=UNKNOWN jp.pr.revocation-public-charges=MET jp.pr.revocation-conviction=MET jp.pr.revocation-outcome=UNKNOWN"
+      }
+    },
+    {
+      "name": "permanent residence via family",
+      "input": {
+        "version": 1,
+        "answerFormat": "explicit",
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2027-04-01",
+        "stayStart": "2012-04-01",
+        "trips": [],
+        "permanentResidence": {
+          "routes": [
+            {
+              "route": "spouse",
+              "marriedLifeFrom": "2021-06-01"
+            },
+            {
+              "route": "child",
+              "bornInJapan": true
+            },
+            {
+              "route": "child-birth",
+              "bornOn": "2027-02-20",
+              "bornInJapan": true
+            }
+          ],
+          "evidence": {
+            "japaneseCitizen": false,
+            "inJapan": true,
+            "status": {
+              "kind": "dependent",
+              "valid": true
+            },
+            "family": {
+              "relativeStatus": "permanent",
+              "relationship": "child"
+            },
+            "protectionRecognition": "none",
+            "internationalProtectionConfirmed": false,
+            "goodConductConfirmed": true,
+            "criminalHistory": "none",
+            "nationalInterestConfirmed": true,
+            "statusActivitiesCompliant": true,
+            "residenceCardDutiesCompliant": true,
+            "affiliationNotices": [],
+            "tax": "on-time",
+            "pension": "lawful-exemption",
+            "publicHealthInsurance": "on-time",
+            "addressNotices": [],
+            "actualAddressAndRegister": true,
+            "livelihoodConfirmed": true,
+            "householdIncomeConfirmed": true,
+            "pensionComparisonConfirmed": true,
+            "publicBurdenConfirmedAcceptable": true,
+            "publicHealthCleared": true,
+            "otherLandingGroundsCleared": true,
+            "guarantor": "japanese-resident",
+            "guarantorDocumentsReady": true,
+            "japaneseB1Confirmed": true,
+            "integrationKnowledgeConfirmed": true,
+            "schoolChildren": [
+              {
+                "bornOn": "2015-04-02",
+                "attendance": "primary-or-junior-high"
+              }
+            ],
+            "filer": "self",
+            "documentsReady": true,
+            "photoReady": true,
+            "specialPermission": {
+              "kind": "none"
+            },
+            "feeReduction": "not-requested",
+            "integratedCard": {
+              "requested": true,
+              "immigrationChargeApplies": true,
+              "jLisChargeApplies": true,
+              "electronicCertificate": true
+            }
+          }
+        },
+        "naturalisation": {
+          "routes": [],
+          "evidence": {}
+        },
+        "reentry": []
+      },
+      "stored": {
+        "version": 1,
+        "answerFormat": "explicit",
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2027-04-01",
+        "stayStart": "2012-04-01",
+        "trips": [],
+        "permanentResidence": {
+          "routes": [
+            {
+              "route": "spouse",
+              "marriedLifeFrom": "2021-06-01"
+            },
+            {
+              "route": "child",
+              "bornInJapan": true
+            },
+            {
+              "route": "child-birth",
+              "bornOn": "2027-02-20",
+              "bornInJapan": true,
+              "withoutLanding": null,
+              "acquisitionAccepted": null,
+              "plansToStayPastPermitlessPeriod": null,
+              "heldAnotherStatus": null
+            }
+          ],
+          "evidence": {
+            "japaneseCitizen": false,
+            "inJapan": true,
+            "status": {
+              "kind": "dependent",
+              "valid": true,
+              "timelyRenewalPending": null,
+              "heldThreeYearPeriodOnTransitionDay": null,
+              "firstApplicationAfterTransition": null,
+              "authorityConfirmedLongest": null,
+              "fitsCurrentCriteria": null
+            },
+            "family": {
+              "relativeStatus": "permanent",
+              "relationship": "child",
+              "genuineMarriage": null,
+              "confirmedStatutoryFamily": null
+            },
+            "protectionRecognition": "none",
+            "internationalProtectionConfirmed": false,
+            "goodConductConfirmed": true,
+            "criminalHistory": "none",
+            "nationalInterestConfirmed": true,
+            "statusActivitiesCompliant": true,
+            "residenceCardDutiesCompliant": true,
+            "affiliationNotices": [],
+            "tax": "on-time",
+            "pension": "lawful-exemption",
+            "publicHealthInsurance": "on-time",
+            "addressNotices": [],
+            "actualAddressAndRegister": true,
+            "livelihoodConfirmed": true,
+            "householdIncomeConfirmed": true,
+            "pensionComparisonConfirmed": true,
+            "publicBurdenConfirmedAcceptable": true,
+            "publicHealthCleared": true,
+            "otherLandingGroundsCleared": true,
+            "guarantor": "japanese-resident",
+            "guarantorDocumentsReady": true,
+            "japaneseB1Confirmed": true,
+            "integrationKnowledgeConfirmed": true,
+            "schoolChildren": [
+              {
+                "bornOn": "2015-04-02",
+                "attendance": "primary-or-junior-high",
+                "authorityAccepted": null
+              }
+            ],
+            "filer": "self",
+            "documentsReady": true,
+            "photoReady": true,
+            "specialPermission": {
+              "kind": "none"
+            },
+            "feeReduction": "not-requested",
+            "integratedCard": {
+              "requested": true,
+              "immigrationChargeApplies": true,
+              "jLisChargeApplies": true,
+              "electronicCertificate": true
+            },
+            "absenceReasonsConfirmedReasonable": null,
+            "japanMainHomeIntended": null,
+            "contributionEvidence": null,
+            "pendingOnIncomeReviewDate": null,
+            "humanitarianCircumstances": null,
+            "qualifyingHspApplicantOrFamily": null,
+            "otherLanguageExemptionConfirmed": null,
+            "raisingParentB1Confirmed": null,
+            "guarantorAcceptedOrWaived": null,
+            "photoRequiredByAuthority": null
+          }
+        },
+        "naturalisation": {
+          "routes": [],
+          "evidence": {}
+        },
+        "reentry": []
+      },
+      "link": "eyJjb3VudHJ5IjoianAiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJhbnN3ZXJGb3JtYXQiOiJleHBsaWNpdCIsInN0ZXAiOjAsImNvbXBsZXRlZCI6dHJ1ZSwic2ltdWxhdGlvbkRhdGUiOiIyMDI3LTA0LTAxIiwic3RheVN0YXJ0IjoiMjAxMi0wNC0wMSIsInRyaXBzIjpbXSwicGVybWFuZW50UmVzaWRlbmNlIjp7InJvdXRlcyI6W3sicm91dGUiOiJzcG91c2UiLCJtYXJyaWVkTGlmZUZyb20iOiIyMDIxLTA2LTAxIn0seyJyb3V0ZSI6ImNoaWxkIiwiYm9ybkluSmFwYW4iOnRydWV9LHsicm91dGUiOiJjaGlsZC1iaXJ0aCIsImJvcm5PbiI6IjIwMjctMDItMjAiLCJib3JuSW5KYXBhbiI6dHJ1ZSwid2l0aG91dExhbmRpbmciOm51bGwsImFjcXVpc2l0aW9uQWNjZXB0ZWQiOm51bGwsInBsYW5zVG9TdGF5UGFzdFBlcm1pdGxlc3NQZXJpb2QiOm51bGwsImhlbGRBbm90aGVyU3RhdHVzIjpudWxsfV0sImV2aWRlbmNlIjp7ImphcGFuZXNlQ2l0aXplbiI6ZmFsc2UsImluSmFwYW4iOnRydWUsInN0YXR1cyI6eyJraW5kIjoiZGVwZW5kZW50IiwidmFsaWQiOnRydWUsInRpbWVseVJlbmV3YWxQZW5kaW5nIjpudWxsLCJoZWxkVGhyZWVZZWFyUGVyaW9kT25UcmFuc2l0aW9uRGF5IjpudWxsLCJmaXJzdEFwcGxpY2F0aW9uQWZ0ZXJUcmFuc2l0aW9uIjpudWxsLCJhdXRob3JpdHlDb25maXJtZWRMb25nZXN0IjpudWxsLCJmaXRzQ3VycmVudENyaXRlcmlhIjpudWxsfSwiZmFtaWx5Ijp7InJlbGF0aXZlU3RhdHVzIjoicGVybWFuZW50IiwicmVsYXRpb25zaGlwIjoiY2hpbGQiLCJnZW51aW5lTWFycmlhZ2UiOm51bGwsImNvbmZpcm1lZFN0YXR1dG9yeUZhbWlseSI6bnVsbH0sInByb3RlY3Rpb25SZWNvZ25pdGlvbiI6Im5vbmUiLCJpbnRlcm5hdGlvbmFsUHJvdGVjdGlvbkNvbmZpcm1lZCI6ZmFsc2UsImdvb2RDb25kdWN0Q29uZmlybWVkIjp0cnVlLCJjcmltaW5hbEhpc3RvcnkiOiJub25lIiwibmF0aW9uYWxJbnRlcmVzdENvbmZpcm1lZCI6dHJ1ZSwic3RhdHVzQWN0aXZpdGllc0NvbXBsaWFudCI6dHJ1ZSwicmVzaWRlbmNlQ2FyZER1dGllc0NvbXBsaWFudCI6dHJ1ZSwiYWZmaWxpYXRpb25Ob3RpY2VzIjpbXSwidGF4Ijoib24tdGltZSIsInBlbnNpb24iOiJsYXdmdWwtZXhlbXB0aW9uIiwicHVibGljSGVhbHRoSW5zdXJhbmNlIjoib24tdGltZSIsImFkZHJlc3NOb3RpY2VzIjpbXSwiYWN0dWFsQWRkcmVzc0FuZFJlZ2lzdGVyIjp0cnVlLCJsaXZlbGlob29kQ29uZmlybWVkIjp0cnVlLCJob3VzZWhvbGRJbmNvbWVDb25maXJtZWQiOnRydWUsInBlbnNpb25Db21wYXJpc29uQ29uZmlybWVkIjp0cnVlLCJwdWJsaWNCdXJkZW5Db25maXJtZWRBY2NlcHRhYmxlIjp0cnVlLCJwdWJsaWNIZWFsdGhDbGVhcmVkIjp0cnVlLCJvdGhlckxhbmRpbmdHcm91bmRzQ2xlYXJlZCI6dHJ1ZSwiZ3VhcmFudG9yIjoiamFwYW5lc2UtcmVzaWRlbnQiLCJndWFyYW50b3JEb2N1bWVudHNSZWFkeSI6dHJ1ZSwiamFwYW5lc2VCMUNvbmZpcm1lZCI6dHJ1ZSwiaW50ZWdyYXRpb25Lbm93bGVkZ2VDb25maXJtZWQiOnRydWUsInNjaG9vbENoaWxkcmVuIjpbeyJib3JuT24iOiIyMDE1LTA0LTAyIiwiYXR0ZW5kYW5jZSI6InByaW1hcnktb3ItanVuaW9yLWhpZ2giLCJhdXRob3JpdHlBY2NlcHRlZCI6bnVsbH1dLCJmaWxlciI6InNlbGYiLCJkb2N1bWVudHNSZWFkeSI6dHJ1ZSwicGhvdG9SZWFkeSI6dHJ1ZSwic3BlY2lhbFBlcm1pc3Npb24iOnsia2luZCI6Im5vbmUifSwiZmVlUmVkdWN0aW9uIjoibm90LXJlcXVlc3RlZCIsImludGVncmF0ZWRDYXJkIjp7InJlcXVlc3RlZCI6dHJ1ZSwiaW1taWdyYXRpb25DaGFyZ2VBcHBsaWVzIjp0cnVlLCJqTGlzQ2hhcmdlQXBwbGllcyI6dHJ1ZSwiZWxlY3Ryb25pY0NlcnRpZmljYXRlIjp0cnVlfSwiYWJzZW5jZVJlYXNvbnNDb25maXJtZWRSZWFzb25hYmxlIjpudWxsLCJqYXBhbk1haW5Ib21lSW50ZW5kZWQiOm51bGwsImNvbnRyaWJ1dGlvbkV2aWRlbmNlIjpudWxsLCJwZW5kaW5nT25JbmNvbWVSZXZpZXdEYXRlIjpudWxsLCJodW1hbml0YXJpYW5DaXJjdW1zdGFuY2VzIjpudWxsLCJxdWFsaWZ5aW5nSHNwQXBwbGljYW50T3JGYW1pbHkiOm51bGwsIm90aGVyTGFuZ3VhZ2VFeGVtcHRpb25Db25maXJtZWQiOm51bGwsInJhaXNpbmdQYXJlbnRCMUNvbmZpcm1lZCI6bnVsbCwiZ3VhcmFudG9yQWNjZXB0ZWRPcldhaXZlZCI6bnVsbCwicGhvdG9SZXF1aXJlZEJ5QXV0aG9yaXR5IjpudWxsfX0sIm5hdHVyYWxpc2F0aW9uIjp7InJvdXRlcyI6W10sImV2aWRlbmNlIjp7fX0sInJlZW50cnkiOltdfX0",
+      "expected": {
+        "en": {
+          "result": "a73020cdf501289197a800fe69c1eba4e4cfe4b8350af0b68d349d4c603a692d",
+          "engine": "db9d3e689d641013bda1a560dfaad0383020eca39bf88c001bd9310f0c2a93f3"
+        },
+        "zh-CN": {
+          "result": "6c10ccf8087689a7839f72c4e9774f051d071a6ab78df60917997b062d858518",
+          "engine": "a1226573cb52ed979c939fb1e906f8c8d49ce48f6abe6381f005327ff64f139e"
+        }
+      },
+      "checks": {
+        "jp.current-law-2026-11/jp.pr.spouse": "jp.pr.married-life=MET jp.pr.continuous-stay=MET jp.pr.single-absence=MET jp.pr.total-absence=MET jp.pr.filing-in-japan=MET jp.pr.lawful-filing-status=MET jp.pr.longest-period=UNKNOWN jp.pr.good-conduct=MET jp.pr.criminal-record=MET jp.pr.national-interest=MET jp.pr.immigration-duties=MET jp.pr.tax=MET jp.pr.pension-payments=MET jp.pr.public-health-insurance=MET jp.pr.address-registration=MET jp.pr.independent-livelihood=MET jp.pr.household-income=MET jp.pr.projected-pension=MET jp.pr.public-burden=MET jp.pr.public-health=MET jp.pr.landing-and-security=MET jp.pr.status-criteria=UNKNOWN jp.pr.guarantor=MET jp.pr.japanese-language=MET jp.pr.life-rules=MET jp.pr.school-attendance=MET jp.pr.filing-documents=MET jp.pr.approval-fee=MET jp.pr.fee-reduction=MET jp.pr.integrated-card-fee=MET jp.pr.qualifying-family=UNKNOWN jp.pr.special-permission=MET",
+        "jp.current-law-2026-11/jp.pr.child": "jp.pr.continuous-stay=MET jp.pr.single-absence=MET jp.pr.total-absence=MET jp.pr.filing-in-japan=MET jp.pr.lawful-filing-status=MET jp.pr.longest-period=UNKNOWN jp.pr.good-conduct=MET jp.pr.criminal-record=MET jp.pr.national-interest=MET jp.pr.immigration-duties=MET jp.pr.tax=MET jp.pr.pension-payments=MET jp.pr.public-health-insurance=MET jp.pr.address-registration=MET jp.pr.independent-livelihood=MET jp.pr.household-income=MET jp.pr.projected-pension=MET jp.pr.public-burden=MET jp.pr.public-health=MET jp.pr.landing-and-security=MET jp.pr.status-criteria=UNKNOWN jp.pr.guarantor=MET jp.pr.japanese-language=MET jp.pr.life-rules=MET jp.pr.school-attendance=MET jp.pr.filing-documents=MET jp.pr.approval-fee=MET jp.pr.fee-reduction=MET jp.pr.integrated-card-fee=MET jp.pr.qualifying-family=UNKNOWN jp.pr.special-permission=MET",
+        "jp.current-law-2026-11/jp.pr.child-birth": "jp.pr.birth-filing-window=NOT_MET jp.pr.lawful-filing-status=MET jp.pr.longest-period=MET jp.pr.good-conduct=MET jp.pr.criminal-record=MET jp.pr.national-interest=MET jp.pr.immigration-duties=MET jp.pr.tax=MET jp.pr.pension-payments=MET jp.pr.public-health-insurance=MET jp.pr.address-registration=MET jp.pr.independent-livelihood=MET jp.pr.household-income=MET jp.pr.projected-pension=MET jp.pr.public-burden=MET jp.pr.public-health=MET jp.pr.landing-and-security=MET jp.pr.status-criteria=MET jp.pr.guarantor=MET jp.pr.japanese-language=MET jp.pr.life-rules=MET jp.pr.school-attendance=MET jp.pr.filing-documents=MET jp.pr.approval-fee=MET jp.pr.fee-reduction=MET jp.pr.integrated-card-fee=MET jp.pr.birth-acquisition=UNKNOWN jp.pr.birth-registration=UNKNOWN jp.pr.special-permission=MET",
+        "jp.pr-revocation-2027-04/jp.pr.spouse": "jp.pr.married-life=MET jp.pr.continuous-stay=MET jp.pr.single-absence=MET jp.pr.total-absence=MET jp.pr.filing-in-japan=MET jp.pr.lawful-filing-status=MET jp.pr.longest-period=UNKNOWN jp.pr.good-conduct=MET jp.pr.criminal-record=MET jp.pr.national-interest=MET jp.pr.immigration-duties=MET jp.pr.tax=MET jp.pr.pension-payments=MET jp.pr.public-health-insurance=MET jp.pr.address-registration=MET jp.pr.independent-livelihood=MET jp.pr.household-income=MET jp.pr.projected-pension=MET jp.pr.public-burden=MET jp.pr.public-health=MET jp.pr.landing-and-security=MET jp.pr.status-criteria=UNKNOWN jp.pr.guarantor=MET jp.pr.japanese-language=MET jp.pr.life-rules=MET jp.pr.school-attendance=MET jp.pr.filing-documents=MET jp.pr.approval-fee=MET jp.pr.fee-reduction=MET jp.pr.integrated-card-fee=MET jp.pr.qualifying-family=UNKNOWN jp.pr.special-permission=MET jp.pr.reform-requirements=MET jp.pr.revocation-duties=UNKNOWN jp.pr.revocation-public-charges=UNKNOWN jp.pr.revocation-conviction=MET jp.pr.revocation-outcome=UNKNOWN",
+        "jp.pr-revocation-2027-04/jp.pr.child": "jp.pr.continuous-stay=MET jp.pr.single-absence=MET jp.pr.total-absence=MET jp.pr.filing-in-japan=MET jp.pr.lawful-filing-status=MET jp.pr.longest-period=UNKNOWN jp.pr.good-conduct=MET jp.pr.criminal-record=MET jp.pr.national-interest=MET jp.pr.immigration-duties=MET jp.pr.tax=MET jp.pr.pension-payments=MET jp.pr.public-health-insurance=MET jp.pr.address-registration=MET jp.pr.independent-livelihood=MET jp.pr.household-income=MET jp.pr.projected-pension=MET jp.pr.public-burden=MET jp.pr.public-health=MET jp.pr.landing-and-security=MET jp.pr.status-criteria=UNKNOWN jp.pr.guarantor=MET jp.pr.japanese-language=MET jp.pr.life-rules=MET jp.pr.school-attendance=MET jp.pr.filing-documents=MET jp.pr.approval-fee=MET jp.pr.fee-reduction=MET jp.pr.integrated-card-fee=MET jp.pr.qualifying-family=UNKNOWN jp.pr.special-permission=MET jp.pr.reform-requirements=MET jp.pr.revocation-duties=UNKNOWN jp.pr.revocation-public-charges=UNKNOWN jp.pr.revocation-conviction=MET jp.pr.revocation-outcome=UNKNOWN",
+        "jp.pr-revocation-2027-04/jp.pr.child-birth": "jp.pr.birth-filing-window=NOT_MET jp.pr.lawful-filing-status=MET jp.pr.longest-period=MET jp.pr.good-conduct=MET jp.pr.criminal-record=MET jp.pr.national-interest=MET jp.pr.immigration-duties=MET jp.pr.tax=MET jp.pr.pension-payments=MET jp.pr.public-health-insurance=MET jp.pr.address-registration=MET jp.pr.independent-livelihood=MET jp.pr.household-income=MET jp.pr.projected-pension=MET jp.pr.public-burden=MET jp.pr.public-health=MET jp.pr.landing-and-security=MET jp.pr.status-criteria=MET jp.pr.guarantor=MET jp.pr.japanese-language=MET jp.pr.life-rules=MET jp.pr.school-attendance=MET jp.pr.filing-documents=MET jp.pr.approval-fee=MET jp.pr.fee-reduction=MET jp.pr.integrated-card-fee=MET jp.pr.birth-acquisition=UNKNOWN jp.pr.birth-registration=UNKNOWN jp.pr.special-permission=MET jp.pr.reform-requirements=MET jp.pr.revocation-duties=UNKNOWN jp.pr.revocation-public-charges=UNKNOWN jp.pr.revocation-conviction=MET jp.pr.revocation-outcome=UNKNOWN"
+      }
+    },
+    {
+      "name": "legacy naturalisation",
+      "input": {
+        "version": 1,
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2027-04-01",
+        "stayStart": "2012-04-01",
+        "trips": [],
+        "permanentResidence": {
+          "routes": [],
+          "evidence": {}
+        },
+        "naturalisation": {
+          "routes": [
+            {
+              "route": "general",
+              "homeMajorityAge": 18
+            },
+            {
+              "route": "spouse",
+              "marriedOn": "2021-06-01",
+              "stillJapaneseSpouse": false
+            }
+          ],
+          "evidence": {
+            "lawfulDomicile": true,
+            "inJapan": true
+          }
+        },
+        "reentry": []
+      },
+      "stored": {
+        "version": 1,
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2027-04-01",
+        "stayStart": "2012-04-01",
+        "trips": [],
+        "permanentResidence": {
+          "routes": [],
+          "evidence": {}
+        },
+        "naturalisation": {
+          "routes": [
+            {
+              "route": "general",
+              "homeMajorityAge": 18
+            },
+            {
+              "route": "spouse",
+              "marriedOn": "2021-06-01",
+              "stillJapaneseSpouse": false
+            }
+          ],
+          "evidence": {
+            "lawfulDomicile": true,
+            "inJapan": true
+          }
+        },
+        "reentry": []
+      },
+      "link": "eyJjb3VudHJ5IjoianAiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNy0wNC0wMSIsInN0YXlTdGFydCI6IjIwMTItMDQtMDEiLCJ0cmlwcyI6W10sInBlcm1hbmVudFJlc2lkZW5jZSI6eyJyb3V0ZXMiOltdLCJldmlkZW5jZSI6e319LCJuYXR1cmFsaXNhdGlvbiI6eyJyb3V0ZXMiOlt7InJvdXRlIjoiZ2VuZXJhbCIsImhvbWVNYWpvcml0eUFnZSI6MTh9LHsicm91dGUiOiJzcG91c2UiLCJtYXJyaWVkT24iOiIyMDIxLTA2LTAxIiwic3RpbGxKYXBhbmVzZVNwb3VzZSI6ZmFsc2V9XSwiZXZpZGVuY2UiOnsibGF3ZnVsRG9taWNpbGUiOnRydWUsImluSmFwYW4iOnRydWV9fSwicmVlbnRyeSI6W119fQ",
+      "expected": {
+        "en": {
+          "result": "cb1afd4322fd83fbbb5eceb0718d240e5b7138cd3abde232bf3f4e732a439397",
+          "engine": "cb1afd4322fd83fbbb5eceb0718d240e5b7138cd3abde232bf3f4e732a439397"
+        },
+        "zh-CN": {
+          "result": "c6867e116bacbca82845b23d7f0a3cf2c1baf2c146480d9bbd177e20bbd17c7b",
+          "engine": "c6867e116bacbca82845b23d7f0a3cf2c1baf2c146480d9bbd177e20bbd17c7b"
+        }
+      },
+      "checks": {
+        "jp.current-law-2026-11/jp.nat.general": "jp.nat.foreign-national=UNKNOWN jp.nat.lawful-domicile=MET jp.nat.domicile-years=MET jp.nat.age-and-capacity=UNKNOWN jp.nat.good-conduct=UNKNOWN jp.nat.livelihood=UNKNOWN jp.nat.nationality-loss=UNKNOWN jp.nat.nationality-loss-exception=UNKNOWN jp.nat.constitutional-condition=UNKNOWN jp.nat.residence-practice=MET jp.nat.integration=UNKNOWN jp.nat.japanese-language=UNKNOWN jp.nat.interview-and-assessment=UNKNOWN jp.nat.tax=UNKNOWN jp.nat.pension-payments=UNKNOWN jp.nat.public-health-insurance=UNKNOWN jp.nat.housing-and-health-evidence=UNKNOWN jp.nat.motivation-and-oath=UNKNOWN jp.nat.filing-and-documents=UNKNOWN jp.nat.application-fee=MET jp.nat.gazette-and-family-registration=UNKNOWN jp.nat.filing-in-japan=MET",
+        "jp.current-law-2026-11/jp.nat.spouse": "jp.nat.foreign-national=UNKNOWN jp.nat.lawful-domicile=MET jp.nat.age-and-capacity=MET jp.nat.good-conduct=UNKNOWN jp.nat.livelihood=UNKNOWN jp.nat.nationality-loss=UNKNOWN jp.nat.nationality-loss-exception=UNKNOWN jp.nat.constitutional-condition=UNKNOWN jp.nat.residence-practice=MET jp.nat.integration=UNKNOWN jp.nat.japanese-language=UNKNOWN jp.nat.interview-and-assessment=UNKNOWN jp.nat.tax=UNKNOWN jp.nat.pension-payments=UNKNOWN jp.nat.public-health-insurance=UNKNOWN jp.nat.housing-and-health-evidence=UNKNOWN jp.nat.motivation-and-oath=UNKNOWN jp.nat.filing-and-documents=UNKNOWN jp.nat.application-fee=MET jp.nat.gazette-and-family-registration=UNKNOWN jp.nat.spouse-article-7=NOT_MET jp.nat.filing-in-japan=MET"
+      }
+    },
+    {
+      "name": "travel only",
+      "input": {
+        "version": 1,
+        "answerFormat": "explicit",
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2027-04-01",
+        "stayStart": "",
+        "trips": [],
+        "permanentResidence": {
+          "routes": [],
+          "evidence": {}
+        },
+        "naturalisation": {
+          "routes": [],
+          "evidence": {}
+        },
+        "reentry": [
+          {
+            "route": "deemed",
+            "departureOn": "2027-05-05",
+            "returnOn": "2027-06-01",
+            "alreadyDeparted": false
+          },
+          {
+            "route": "ordinary",
+            "departureOn": "2027-05-09",
+            "lawfulStatus": true
+          },
+          {
+            "route": "refugee-travel-document",
+            "recognisedRefugee": false
+          }
+        ]
+      },
+      "stored": {
+        "version": 1,
+        "answerFormat": "explicit",
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2027-04-01",
+        "stayStart": "",
+        "trips": [],
+        "permanentResidence": {
+          "routes": [],
+          "evidence": {}
+        },
+        "naturalisation": {
+          "routes": [],
+          "evidence": {}
+        },
+        "reentry": [
+          {
+            "route": "deemed",
+            "departureOn": "2027-05-05",
+            "returnOn": "2027-06-01",
+            "alreadyDeparted": false,
+            "stayIndefinite": null,
+            "timelyRenewalPending": null,
+            "specialPermanentResident": null,
+            "lawfulStatus": null,
+            "permitVoided": null,
+            "travelDocumentLost": null,
+            "expiryCertificateObtained": null,
+            "temporaryVisitor": null,
+            "passportValid": null,
+            "residentCardOrCertificate": null,
+            "formalPermitRequired": null,
+            "declaredIntentAtDeparture": null
+          },
+          {
+            "route": "ordinary",
+            "departureOn": "2027-05-09",
+            "lawfulStatus": true,
+            "stayIndefinite": null,
+            "timelyRenewalPending": null,
+            "specialPermanentResident": null,
+            "permitVoided": null,
+            "travelDocumentLost": null,
+            "expiryCertificateObtained": null,
+            "excludedStatusOrDetention": null,
+            "inJapanWhenApplying": null,
+            "intendsReturn": null,
+            "passportOrApprovedAlternative": null,
+            "residentCardOrCertificate": null,
+            "permit": {
+              "extensionApproved": null
+            },
+            "onlineConcurrentEligibleApplication": null,
+            "previouslyUsedSingleEntry": null,
+            "consularExtension": null
+          },
+          {
+            "route": "refugee-travel-document",
+            "recognisedRefugee": false,
+            "stayIndefinite": null,
+            "timelyRenewalPending": null,
+            "specialPermanentResident": null,
+            "lawfulStatus": null,
+            "permitVoided": null,
+            "travelDocumentLost": null,
+            "expiryCertificateObtained": null,
+            "refugeeRecognition": null,
+            "hasJapaneseTravelDocument": null,
+            "permit": {
+              "extensionApproved": null,
+              "entryDeadlineNotSpecified": null
+            },
+            "consularExtension": null
+          }
+        ]
+      },
+      "link": "eyJjb3VudHJ5IjoianAiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJhbnN3ZXJGb3JtYXQiOiJleHBsaWNpdCIsInN0ZXAiOjAsImNvbXBsZXRlZCI6dHJ1ZSwic2ltdWxhdGlvbkRhdGUiOiIyMDI3LTA0LTAxIiwic3RheVN0YXJ0IjoiIiwidHJpcHMiOltdLCJwZXJtYW5lbnRSZXNpZGVuY2UiOnsicm91dGVzIjpbXSwiZXZpZGVuY2UiOnt9fSwibmF0dXJhbGlzYXRpb24iOnsicm91dGVzIjpbXSwiZXZpZGVuY2UiOnt9fSwicmVlbnRyeSI6W3sicm91dGUiOiJkZWVtZWQiLCJkZXBhcnR1cmVPbiI6IjIwMjctMDUtMDUiLCJyZXR1cm5PbiI6IjIwMjctMDYtMDEiLCJhbHJlYWR5RGVwYXJ0ZWQiOmZhbHNlLCJzdGF5SW5kZWZpbml0ZSI6bnVsbCwidGltZWx5UmVuZXdhbFBlbmRpbmciOm51bGwsInNwZWNpYWxQZXJtYW5lbnRSZXNpZGVudCI6bnVsbCwibGF3ZnVsU3RhdHVzIjpudWxsLCJwZXJtaXRWb2lkZWQiOm51bGwsInRyYXZlbERvY3VtZW50TG9zdCI6bnVsbCwiZXhwaXJ5Q2VydGlmaWNhdGVPYnRhaW5lZCI6bnVsbCwidGVtcG9yYXJ5VmlzaXRvciI6bnVsbCwicGFzc3BvcnRWYWxpZCI6bnVsbCwicmVzaWRlbnRDYXJkT3JDZXJ0aWZpY2F0ZSI6bnVsbCwiZm9ybWFsUGVybWl0UmVxdWlyZWQiOm51bGwsImRlY2xhcmVkSW50ZW50QXREZXBhcnR1cmUiOm51bGx9LHsicm91dGUiOiJvcmRpbmFyeSIsImRlcGFydHVyZU9uIjoiMjAyNy0wNS0wOSIsImxhd2Z1bFN0YXR1cyI6dHJ1ZSwic3RheUluZGVmaW5pdGUiOm51bGwsInRpbWVseVJlbmV3YWxQZW5kaW5nIjpudWxsLCJzcGVjaWFsUGVybWFuZW50UmVzaWRlbnQiOm51bGwsInBlcm1pdFZvaWRlZCI6bnVsbCwidHJhdmVsRG9jdW1lbnRMb3N0IjpudWxsLCJleHBpcnlDZXJ0aWZpY2F0ZU9idGFpbmVkIjpudWxsLCJleGNsdWRlZFN0YXR1c09yRGV0ZW50aW9uIjpudWxsLCJpbkphcGFuV2hlbkFwcGx5aW5nIjpudWxsLCJpbnRlbmRzUmV0dXJuIjpudWxsLCJwYXNzcG9ydE9yQXBwcm92ZWRBbHRlcm5hdGl2ZSI6bnVsbCwicmVzaWRlbnRDYXJkT3JDZXJ0aWZpY2F0ZSI6bnVsbCwicGVybWl0Ijp7ImV4dGVuc2lvbkFwcHJvdmVkIjpudWxsfSwib25saW5lQ29uY3VycmVudEVsaWdpYmxlQXBwbGljYXRpb24iOm51bGwsInByZXZpb3VzbHlVc2VkU2luZ2xlRW50cnkiOm51bGwsImNvbnN1bGFyRXh0ZW5zaW9uIjpudWxsfSx7InJvdXRlIjoicmVmdWdlZS10cmF2ZWwtZG9jdW1lbnQiLCJyZWNvZ25pc2VkUmVmdWdlZSI6ZmFsc2UsInN0YXlJbmRlZmluaXRlIjpudWxsLCJ0aW1lbHlSZW5ld2FsUGVuZGluZyI6bnVsbCwic3BlY2lhbFBlcm1hbmVudFJlc2lkZW50IjpudWxsLCJsYXdmdWxTdGF0dXMiOm51bGwsInBlcm1pdFZvaWRlZCI6bnVsbCwidHJhdmVsRG9jdW1lbnRMb3N0IjpudWxsLCJleHBpcnlDZXJ0aWZpY2F0ZU9idGFpbmVkIjpudWxsLCJyZWZ1Z2VlUmVjb2duaXRpb24iOm51bGwsImhhc0phcGFuZXNlVHJhdmVsRG9jdW1lbnQiOm51bGwsInBlcm1pdCI6eyJleHRlbnNpb25BcHByb3ZlZCI6bnVsbCwiZW50cnlEZWFkbGluZU5vdFNwZWNpZmllZCI6bnVsbH0sImNvbnN1bGFyRXh0ZW5zaW9uIjpudWxsfV19fQ",
+      "expected": {
+        "en": {
+          "result": "8d88e4b2e3d20a0f77596f9fad6f84b5a53d169cf1900734257069f86cab4f0a",
+          "engine": "1e08bcfe4254ed2b3c8acf1a4dc8bac41d76630814b1c27d74ab1a76158557af"
+        },
+        "zh-CN": {
+          "result": "4faf1daab83b9edc03f739c397e980f469a74db7d7a91969e65d85fa63578e0f",
+          "engine": "c2bcd7ef219b405d0f55d592cfa89e799f957137ea90d5eb2efcd60c038b3e89"
+        }
+      },
+      "checks": {
+        "jp.current-law-2026-11/jp.reentry.deemed": "jp.reentry.deemed-eligibility=UNKNOWN jp.reentry.deemed-validity=UNKNOWN jp.reentry.return-continuity=UNKNOWN jp.reentry.travel-fee=MET",
+        "jp.current-law-2026-11/jp.reentry.ordinary": "jp.reentry.ordinary-eligibility=UNKNOWN jp.reentry.ordinary-validity=UNKNOWN jp.reentry.online-application=UNKNOWN jp.reentry.return-continuity=UNKNOWN jp.reentry.travel-fee=UNKNOWN",
+        "jp.current-law-2026-11/jp.reentry.refugee-travel-document": "jp.reentry.refugee-document=UNKNOWN jp.reentry.refugee-document-validity=UNKNOWN jp.reentry.return-continuity=UNKNOWN jp.reentry.travel-fee=MET"
+      }
+    },
+    {
+      "name": "combined with deemed re-entry",
+      "input": {
+        "version": 1,
+        "answerFormat": "explicit",
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2027-04-01",
+        "stayStart": "2012-04-01",
+        "trips": [],
+        "permanentResidence": {
+          "routes": [
+            {
+              "route": "spouse",
+              "marriedLifeFrom": "2021-06-01"
+            },
+            {
+              "route": "child",
+              "bornInJapan": true
+            },
+            {
+              "route": "child-birth",
+              "bornOn": "2027-02-20",
+              "bornInJapan": true
+            }
+          ],
+          "evidence": {
+            "japaneseCitizen": false,
+            "inJapan": true,
+            "status": {
+              "kind": "dependent",
+              "valid": true
+            },
+            "family": {
+              "relativeStatus": "permanent",
+              "relationship": "child"
+            },
+            "protectionRecognition": "none",
+            "internationalProtectionConfirmed": false,
+            "goodConductConfirmed": true,
+            "criminalHistory": "none",
+            "nationalInterestConfirmed": true,
+            "statusActivitiesCompliant": true,
+            "residenceCardDutiesCompliant": true,
+            "affiliationNotices": [],
+            "tax": "on-time",
+            "pension": "lawful-exemption",
+            "publicHealthInsurance": "on-time",
+            "addressNotices": [],
+            "actualAddressAndRegister": true,
+            "livelihoodConfirmed": true,
+            "householdIncomeConfirmed": true,
+            "pensionComparisonConfirmed": true,
+            "publicBurdenConfirmedAcceptable": true,
+            "publicHealthCleared": true,
+            "otherLandingGroundsCleared": true,
+            "guarantor": "japanese-resident",
+            "guarantorDocumentsReady": true,
+            "japaneseB1Confirmed": true,
+            "integrationKnowledgeConfirmed": true,
+            "schoolChildren": [
+              {
+                "bornOn": "2015-04-02",
+                "attendance": "primary-or-junior-high"
+              }
+            ],
+            "filer": "self",
+            "documentsReady": true,
+            "photoReady": true,
+            "specialPermission": {
+              "kind": "none"
+            },
+            "feeReduction": "not-requested",
+            "integratedCard": {
+              "requested": true,
+              "immigrationChargeApplies": true,
+              "jLisChargeApplies": true,
+              "electronicCertificate": true
+            }
+          }
+        },
+        "naturalisation": {
+          "routes": [],
+          "evidence": {}
+        },
+        "reentry": [
+          {
+            "route": "deemed",
+            "departureOn": "2027-05-05",
+            "returnOn": "2027-06-01",
+            "alreadyDeparted": false
+          }
+        ]
+      },
+      "stored": {
+        "version": 1,
+        "answerFormat": "explicit",
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2027-04-01",
+        "stayStart": "2012-04-01",
+        "trips": [],
+        "permanentResidence": {
+          "routes": [
+            {
+              "route": "spouse",
+              "marriedLifeFrom": "2021-06-01"
+            },
+            {
+              "route": "child",
+              "bornInJapan": true
+            },
+            {
+              "route": "child-birth",
+              "bornOn": "2027-02-20",
+              "bornInJapan": true,
+              "withoutLanding": null,
+              "acquisitionAccepted": null,
+              "plansToStayPastPermitlessPeriod": null,
+              "heldAnotherStatus": null
+            }
+          ],
+          "evidence": {
+            "japaneseCitizen": false,
+            "inJapan": true,
+            "status": {
+              "kind": "dependent",
+              "valid": true,
+              "timelyRenewalPending": null,
+              "heldThreeYearPeriodOnTransitionDay": null,
+              "firstApplicationAfterTransition": null,
+              "authorityConfirmedLongest": null,
+              "fitsCurrentCriteria": null
+            },
+            "family": {
+              "relativeStatus": "permanent",
+              "relationship": "child",
+              "genuineMarriage": null,
+              "confirmedStatutoryFamily": null
+            },
+            "protectionRecognition": "none",
+            "internationalProtectionConfirmed": false,
+            "goodConductConfirmed": true,
+            "criminalHistory": "none",
+            "nationalInterestConfirmed": true,
+            "statusActivitiesCompliant": true,
+            "residenceCardDutiesCompliant": true,
+            "affiliationNotices": [],
+            "tax": "on-time",
+            "pension": "lawful-exemption",
+            "publicHealthInsurance": "on-time",
+            "addressNotices": [],
+            "actualAddressAndRegister": true,
+            "livelihoodConfirmed": true,
+            "householdIncomeConfirmed": true,
+            "pensionComparisonConfirmed": true,
+            "publicBurdenConfirmedAcceptable": true,
+            "publicHealthCleared": true,
+            "otherLandingGroundsCleared": true,
+            "guarantor": "japanese-resident",
+            "guarantorDocumentsReady": true,
+            "japaneseB1Confirmed": true,
+            "integrationKnowledgeConfirmed": true,
+            "schoolChildren": [
+              {
+                "bornOn": "2015-04-02",
+                "attendance": "primary-or-junior-high",
+                "authorityAccepted": null
+              }
+            ],
+            "filer": "self",
+            "documentsReady": true,
+            "photoReady": true,
+            "specialPermission": {
+              "kind": "none"
+            },
+            "feeReduction": "not-requested",
+            "integratedCard": {
+              "requested": true,
+              "immigrationChargeApplies": true,
+              "jLisChargeApplies": true,
+              "electronicCertificate": true
+            },
+            "absenceReasonsConfirmedReasonable": null,
+            "japanMainHomeIntended": null,
+            "contributionEvidence": null,
+            "pendingOnIncomeReviewDate": null,
+            "humanitarianCircumstances": null,
+            "qualifyingHspApplicantOrFamily": null,
+            "otherLanguageExemptionConfirmed": null,
+            "raisingParentB1Confirmed": null,
+            "guarantorAcceptedOrWaived": null,
+            "photoRequiredByAuthority": null
+          }
+        },
+        "naturalisation": {
+          "routes": [],
+          "evidence": {}
+        },
+        "reentry": [
+          {
+            "route": "deemed",
+            "departureOn": "2027-05-05",
+            "returnOn": "2027-06-01",
+            "alreadyDeparted": false,
+            "stayIndefinite": null,
+            "timelyRenewalPending": null,
+            "specialPermanentResident": null,
+            "lawfulStatus": null,
+            "permitVoided": null,
+            "travelDocumentLost": null,
+            "expiryCertificateObtained": null,
+            "temporaryVisitor": null,
+            "passportValid": null,
+            "residentCardOrCertificate": null,
+            "formalPermitRequired": null,
+            "declaredIntentAtDeparture": null
+          }
+        ]
+      },
+      "link": "eyJjb3VudHJ5IjoianAiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJhbnN3ZXJGb3JtYXQiOiJleHBsaWNpdCIsInN0ZXAiOjAsImNvbXBsZXRlZCI6dHJ1ZSwic2ltdWxhdGlvbkRhdGUiOiIyMDI3LTA0LTAxIiwic3RheVN0YXJ0IjoiMjAxMi0wNC0wMSIsInRyaXBzIjpbXSwicGVybWFuZW50UmVzaWRlbmNlIjp7InJvdXRlcyI6W3sicm91dGUiOiJzcG91c2UiLCJtYXJyaWVkTGlmZUZyb20iOiIyMDIxLTA2LTAxIn0seyJyb3V0ZSI6ImNoaWxkIiwiYm9ybkluSmFwYW4iOnRydWV9LHsicm91dGUiOiJjaGlsZC1iaXJ0aCIsImJvcm5PbiI6IjIwMjctMDItMjAiLCJib3JuSW5KYXBhbiI6dHJ1ZSwid2l0aG91dExhbmRpbmciOm51bGwsImFjcXVpc2l0aW9uQWNjZXB0ZWQiOm51bGwsInBsYW5zVG9TdGF5UGFzdFBlcm1pdGxlc3NQZXJpb2QiOm51bGwsImhlbGRBbm90aGVyU3RhdHVzIjpudWxsfV0sImV2aWRlbmNlIjp7ImphcGFuZXNlQ2l0aXplbiI6ZmFsc2UsImluSmFwYW4iOnRydWUsInN0YXR1cyI6eyJraW5kIjoiZGVwZW5kZW50IiwidmFsaWQiOnRydWUsInRpbWVseVJlbmV3YWxQZW5kaW5nIjpudWxsLCJoZWxkVGhyZWVZZWFyUGVyaW9kT25UcmFuc2l0aW9uRGF5IjpudWxsLCJmaXJzdEFwcGxpY2F0aW9uQWZ0ZXJUcmFuc2l0aW9uIjpudWxsLCJhdXRob3JpdHlDb25maXJtZWRMb25nZXN0IjpudWxsLCJmaXRzQ3VycmVudENyaXRlcmlhIjpudWxsfSwiZmFtaWx5Ijp7InJlbGF0aXZlU3RhdHVzIjoicGVybWFuZW50IiwicmVsYXRpb25zaGlwIjoiY2hpbGQiLCJnZW51aW5lTWFycmlhZ2UiOm51bGwsImNvbmZpcm1lZFN0YXR1dG9yeUZhbWlseSI6bnVsbH0sInByb3RlY3Rpb25SZWNvZ25pdGlvbiI6Im5vbmUiLCJpbnRlcm5hdGlvbmFsUHJvdGVjdGlvbkNvbmZpcm1lZCI6ZmFsc2UsImdvb2RDb25kdWN0Q29uZmlybWVkIjp0cnVlLCJjcmltaW5hbEhpc3RvcnkiOiJub25lIiwibmF0aW9uYWxJbnRlcmVzdENvbmZpcm1lZCI6dHJ1ZSwic3RhdHVzQWN0aXZpdGllc0NvbXBsaWFudCI6dHJ1ZSwicmVzaWRlbmNlQ2FyZER1dGllc0NvbXBsaWFudCI6dHJ1ZSwiYWZmaWxpYXRpb25Ob3RpY2VzIjpbXSwidGF4Ijoib24tdGltZSIsInBlbnNpb24iOiJsYXdmdWwtZXhlbXB0aW9uIiwicHVibGljSGVhbHRoSW5zdXJhbmNlIjoib24tdGltZSIsImFkZHJlc3NOb3RpY2VzIjpbXSwiYWN0dWFsQWRkcmVzc0FuZFJlZ2lzdGVyIjp0cnVlLCJsaXZlbGlob29kQ29uZmlybWVkIjp0cnVlLCJob3VzZWhvbGRJbmNvbWVDb25maXJtZWQiOnRydWUsInBlbnNpb25Db21wYXJpc29uQ29uZmlybWVkIjp0cnVlLCJwdWJsaWNCdXJkZW5Db25maXJtZWRBY2NlcHRhYmxlIjp0cnVlLCJwdWJsaWNIZWFsdGhDbGVhcmVkIjp0cnVlLCJvdGhlckxhbmRpbmdHcm91bmRzQ2xlYXJlZCI6dHJ1ZSwiZ3VhcmFudG9yIjoiamFwYW5lc2UtcmVzaWRlbnQiLCJndWFyYW50b3JEb2N1bWVudHNSZWFkeSI6dHJ1ZSwiamFwYW5lc2VCMUNvbmZpcm1lZCI6dHJ1ZSwiaW50ZWdyYXRpb25Lbm93bGVkZ2VDb25maXJtZWQiOnRydWUsInNjaG9vbENoaWxkcmVuIjpbeyJib3JuT24iOiIyMDE1LTA0LTAyIiwiYXR0ZW5kYW5jZSI6InByaW1hcnktb3ItanVuaW9yLWhpZ2giLCJhdXRob3JpdHlBY2NlcHRlZCI6bnVsbH1dLCJmaWxlciI6InNlbGYiLCJkb2N1bWVudHNSZWFkeSI6dHJ1ZSwicGhvdG9SZWFkeSI6dHJ1ZSwic3BlY2lhbFBlcm1pc3Npb24iOnsia2luZCI6Im5vbmUifSwiZmVlUmVkdWN0aW9uIjoibm90LXJlcXVlc3RlZCIsImludGVncmF0ZWRDYXJkIjp7InJlcXVlc3RlZCI6dHJ1ZSwiaW1taWdyYXRpb25DaGFyZ2VBcHBsaWVzIjp0cnVlLCJqTGlzQ2hhcmdlQXBwbGllcyI6dHJ1ZSwiZWxlY3Ryb25pY0NlcnRpZmljYXRlIjp0cnVlfSwiYWJzZW5jZVJlYXNvbnNDb25maXJtZWRSZWFzb25hYmxlIjpudWxsLCJqYXBhbk1haW5Ib21lSW50ZW5kZWQiOm51bGwsImNvbnRyaWJ1dGlvbkV2aWRlbmNlIjpudWxsLCJwZW5kaW5nT25JbmNvbWVSZXZpZXdEYXRlIjpudWxsLCJodW1hbml0YXJpYW5DaXJjdW1zdGFuY2VzIjpudWxsLCJxdWFsaWZ5aW5nSHNwQXBwbGljYW50T3JGYW1pbHkiOm51bGwsIm90aGVyTGFuZ3VhZ2VFeGVtcHRpb25Db25maXJtZWQiOm51bGwsInJhaXNpbmdQYXJlbnRCMUNvbmZpcm1lZCI6bnVsbCwiZ3VhcmFudG9yQWNjZXB0ZWRPcldhaXZlZCI6bnVsbCwicGhvdG9SZXF1aXJlZEJ5QXV0aG9yaXR5IjpudWxsfX0sIm5hdHVyYWxpc2F0aW9uIjp7InJvdXRlcyI6W10sImV2aWRlbmNlIjp7fX0sInJlZW50cnkiOlt7InJvdXRlIjoiZGVlbWVkIiwiZGVwYXJ0dXJlT24iOiIyMDI3LTA1LTA1IiwicmV0dXJuT24iOiIyMDI3LTA2LTAxIiwiYWxyZWFkeURlcGFydGVkIjpmYWxzZSwic3RheUluZGVmaW5pdGUiOm51bGwsInRpbWVseVJlbmV3YWxQZW5kaW5nIjpudWxsLCJzcGVjaWFsUGVybWFuZW50UmVzaWRlbnQiOm51bGwsImxhd2Z1bFN0YXR1cyI6bnVsbCwicGVybWl0Vm9pZGVkIjpudWxsLCJ0cmF2ZWxEb2N1bWVudExvc3QiOm51bGwsImV4cGlyeUNlcnRpZmljYXRlT2J0YWluZWQiOm51bGwsInRlbXBvcmFyeVZpc2l0b3IiOm51bGwsInBhc3Nwb3J0VmFsaWQiOm51bGwsInJlc2lkZW50Q2FyZE9yQ2VydGlmaWNhdGUiOm51bGwsImZvcm1hbFBlcm1pdFJlcXVpcmVkIjpudWxsLCJkZWNsYXJlZEludGVudEF0RGVwYXJ0dXJlIjpudWxsfV19fQ",
+      "expected": {
+        "en": {
+          "result": "7982e175e5d626f7e08a30bd2e21148fe438addb378c32f8b5e260ed0bd4e376",
+          "engine": "257bfde663337e99baf70838e752e8b111dbd0c31bef6e08a2d60c8a4080f97e"
+        },
+        "zh-CN": {
+          "result": "68caf927a2896549a034935f72a2821bd52866c64c1b603c919d07d7b033d3fe",
+          "engine": "137d13aa4af418362dbe739131fae0f4a6fe035ac4b518e597ae4e1f140bac25"
+        }
+      },
+      "checks": {
+        "jp.current-law-2026-11/jp.pr.spouse": "jp.pr.married-life=MET jp.pr.continuous-stay=MET jp.pr.single-absence=MET jp.pr.total-absence=MET jp.pr.filing-in-japan=MET jp.pr.lawful-filing-status=MET jp.pr.longest-period=UNKNOWN jp.pr.good-conduct=MET jp.pr.criminal-record=MET jp.pr.national-interest=MET jp.pr.immigration-duties=MET jp.pr.tax=MET jp.pr.pension-payments=MET jp.pr.public-health-insurance=MET jp.pr.address-registration=MET jp.pr.independent-livelihood=MET jp.pr.household-income=MET jp.pr.projected-pension=MET jp.pr.public-burden=MET jp.pr.public-health=MET jp.pr.landing-and-security=MET jp.pr.status-criteria=UNKNOWN jp.pr.guarantor=MET jp.pr.japanese-language=MET jp.pr.life-rules=MET jp.pr.school-attendance=MET jp.pr.filing-documents=MET jp.pr.approval-fee=MET jp.pr.fee-reduction=MET jp.pr.integrated-card-fee=MET jp.pr.qualifying-family=UNKNOWN jp.pr.special-permission=MET",
+        "jp.current-law-2026-11/jp.pr.child": "jp.pr.continuous-stay=MET jp.pr.single-absence=MET jp.pr.total-absence=MET jp.pr.filing-in-japan=MET jp.pr.lawful-filing-status=MET jp.pr.longest-period=UNKNOWN jp.pr.good-conduct=MET jp.pr.criminal-record=MET jp.pr.national-interest=MET jp.pr.immigration-duties=MET jp.pr.tax=MET jp.pr.pension-payments=MET jp.pr.public-health-insurance=MET jp.pr.address-registration=MET jp.pr.independent-livelihood=MET jp.pr.household-income=MET jp.pr.projected-pension=MET jp.pr.public-burden=MET jp.pr.public-health=MET jp.pr.landing-and-security=MET jp.pr.status-criteria=UNKNOWN jp.pr.guarantor=MET jp.pr.japanese-language=MET jp.pr.life-rules=MET jp.pr.school-attendance=MET jp.pr.filing-documents=MET jp.pr.approval-fee=MET jp.pr.fee-reduction=MET jp.pr.integrated-card-fee=MET jp.pr.qualifying-family=UNKNOWN jp.pr.special-permission=MET",
+        "jp.current-law-2026-11/jp.pr.child-birth": "jp.pr.birth-filing-window=NOT_MET jp.pr.lawful-filing-status=MET jp.pr.longest-period=MET jp.pr.good-conduct=MET jp.pr.criminal-record=MET jp.pr.national-interest=MET jp.pr.immigration-duties=MET jp.pr.tax=MET jp.pr.pension-payments=MET jp.pr.public-health-insurance=MET jp.pr.address-registration=MET jp.pr.independent-livelihood=MET jp.pr.household-income=MET jp.pr.projected-pension=MET jp.pr.public-burden=MET jp.pr.public-health=MET jp.pr.landing-and-security=MET jp.pr.status-criteria=MET jp.pr.guarantor=MET jp.pr.japanese-language=MET jp.pr.life-rules=MET jp.pr.school-attendance=MET jp.pr.filing-documents=MET jp.pr.approval-fee=MET jp.pr.fee-reduction=MET jp.pr.integrated-card-fee=MET jp.pr.birth-acquisition=UNKNOWN jp.pr.birth-registration=UNKNOWN jp.pr.special-permission=MET",
+        "jp.current-law-2026-11/jp.reentry.deemed": "jp.reentry.deemed-eligibility=UNKNOWN jp.reentry.deemed-validity=UNKNOWN jp.reentry.return-continuity=UNKNOWN jp.reentry.travel-fee=MET",
+        "jp.pr-revocation-2027-04/jp.pr.spouse": "jp.pr.married-life=MET jp.pr.continuous-stay=MET jp.pr.single-absence=MET jp.pr.total-absence=MET jp.pr.filing-in-japan=MET jp.pr.lawful-filing-status=MET jp.pr.longest-period=UNKNOWN jp.pr.good-conduct=MET jp.pr.criminal-record=MET jp.pr.national-interest=MET jp.pr.immigration-duties=MET jp.pr.tax=MET jp.pr.pension-payments=MET jp.pr.public-health-insurance=MET jp.pr.address-registration=MET jp.pr.independent-livelihood=MET jp.pr.household-income=MET jp.pr.projected-pension=MET jp.pr.public-burden=MET jp.pr.public-health=MET jp.pr.landing-and-security=MET jp.pr.status-criteria=UNKNOWN jp.pr.guarantor=MET jp.pr.japanese-language=MET jp.pr.life-rules=MET jp.pr.school-attendance=MET jp.pr.filing-documents=MET jp.pr.approval-fee=MET jp.pr.fee-reduction=MET jp.pr.integrated-card-fee=MET jp.pr.qualifying-family=UNKNOWN jp.pr.special-permission=MET jp.pr.reform-requirements=MET jp.pr.revocation-duties=UNKNOWN jp.pr.revocation-public-charges=UNKNOWN jp.pr.revocation-conviction=MET jp.pr.revocation-outcome=UNKNOWN",
+        "jp.pr-revocation-2027-04/jp.pr.child": "jp.pr.continuous-stay=MET jp.pr.single-absence=MET jp.pr.total-absence=MET jp.pr.filing-in-japan=MET jp.pr.lawful-filing-status=MET jp.pr.longest-period=UNKNOWN jp.pr.good-conduct=MET jp.pr.criminal-record=MET jp.pr.national-interest=MET jp.pr.immigration-duties=MET jp.pr.tax=MET jp.pr.pension-payments=MET jp.pr.public-health-insurance=MET jp.pr.address-registration=MET jp.pr.independent-livelihood=MET jp.pr.household-income=MET jp.pr.projected-pension=MET jp.pr.public-burden=MET jp.pr.public-health=MET jp.pr.landing-and-security=MET jp.pr.status-criteria=UNKNOWN jp.pr.guarantor=MET jp.pr.japanese-language=MET jp.pr.life-rules=MET jp.pr.school-attendance=MET jp.pr.filing-documents=MET jp.pr.approval-fee=MET jp.pr.fee-reduction=MET jp.pr.integrated-card-fee=MET jp.pr.qualifying-family=UNKNOWN jp.pr.special-permission=MET jp.pr.reform-requirements=MET jp.pr.revocation-duties=UNKNOWN jp.pr.revocation-public-charges=UNKNOWN jp.pr.revocation-conviction=MET jp.pr.revocation-outcome=UNKNOWN",
+        "jp.pr-revocation-2027-04/jp.pr.child-birth": "jp.pr.birth-filing-window=NOT_MET jp.pr.lawful-filing-status=MET jp.pr.longest-period=MET jp.pr.good-conduct=MET jp.pr.criminal-record=MET jp.pr.national-interest=MET jp.pr.immigration-duties=MET jp.pr.tax=MET jp.pr.pension-payments=MET jp.pr.public-health-insurance=MET jp.pr.address-registration=MET jp.pr.independent-livelihood=MET jp.pr.household-income=MET jp.pr.projected-pension=MET jp.pr.public-burden=MET jp.pr.public-health=MET jp.pr.landing-and-security=MET jp.pr.status-criteria=MET jp.pr.guarantor=MET jp.pr.japanese-language=MET jp.pr.life-rules=MET jp.pr.school-attendance=MET jp.pr.filing-documents=MET jp.pr.approval-fee=MET jp.pr.fee-reduction=MET jp.pr.integrated-card-fee=MET jp.pr.birth-acquisition=UNKNOWN jp.pr.birth-registration=UNKNOWN jp.pr.special-permission=MET jp.pr.reform-requirements=MET jp.pr.revocation-duties=UNKNOWN jp.pr.revocation-public-charges=UNKNOWN jp.pr.revocation-conviction=MET jp.pr.revocation-outcome=UNKNOWN"
+      }
+    },
+    {
+      "name": "game ending: engineer",
+      "input": {
+        "version": 1,
+        "answerFormat": "explicit",
+        "step": 5,
+        "completed": true,
+        "simulationDate": "2026-03-01",
+        "stayStart": "2024-04-01",
+        "trips": [],
+        "permanentResidence": {
+          "routes": [
+            {
+              "route": "general",
+              "statusStart": "2024-04-01",
+              "newStatusStart": "2024-04-01"
+            }
+          ],
+          "evidence": {
+            "inJapan": true,
+            "goodConductConfirmed": true,
+            "criminalHistory": "none",
+            "nationalInterestConfirmed": true,
+            "japanMainHomeIntended": true,
+            "statusActivitiesCompliant": true,
+            "residenceCardDutiesCompliant": true,
+            "affiliationNotices": [],
+            "addressNotices": [],
+            "tax": "on-time",
+            "pension": "on-time",
+            "publicHealthInsurance": "on-time",
+            "actualAddressAndRegister": true,
+            "livelihoodConfirmed": true,
+            "householdIncomeConfirmed": true,
+            "pensionComparisonConfirmed": true,
+            "publicAssistance": "none",
+            "publicBurdenConfirmedAcceptable": true,
+            "publicHealthCleared": true,
+            "otherLandingGroundsCleared": true,
+            "guarantor": "japanese-resident",
+            "guarantorDocumentsReady": true,
+            "guarantorAcceptedOrWaived": true,
+            "integrationKnowledgeConfirmed": true,
+            "schoolChildren": [],
+            "filer": "self",
+            "documentsReady": true,
+            "photoReady": true,
+            "specialPermission": {
+              "kind": "none"
+            },
+            "feeReduction": "not-requested",
+            "integratedCard": {
+              "requested": false
+            },
+            "status": {
+              "kind": "engineer",
+              "valid": true,
+              "grantedPeriodMonths": 36,
+              "expiresOn": "2027-03-31",
+              "fitsCurrentCriteria": true
+            },
+            "applicantAnnualIncomeYen": 5200000,
+            "household": []
+          }
+        },
+        "naturalisation": {
+          "routes": [
+            {
+              "route": "general",
+              "homeMajorityAge": 18
+            }
+          ],
+          "evidence": {
+            "japaneseCitizen": false,
+            "inJapan": true,
+            "lawfulDomicile": true,
+            "domicileFrom": "2024-04-01",
+            "residenceFrom": "2024-04-01",
+            "capacityUnderHomeLaw": true,
+            "goodConductConfirmed": true,
+            "criminalOrTrafficHistory": "none",
+            "livelihoodConfirmed": true,
+            "nationality": "all-nationalities-lost-on-naturalisation",
+            "constitutionalConditionConfirmed": true,
+            "integratedIntoJapanConfirmed": true,
+            "japaneseLanguage": {
+              "speaking": "needs-help",
+              "reading": "needs-help",
+              "writing": "needs-help"
+            },
+            "tax": "on-time",
+            "pension": "on-time",
+            "publicHealthInsurance": "on-time",
+            "residenceEvidenceReady": true,
+            "healthInsuranceEvidenceReady": true,
+            "motivationReady": true,
+            "oathReady": true,
+            "plansToLiveInJapan": true,
+            "filer": "self",
+            "filedAtJurisdictionalBureau": true,
+            "writtenDocumentsAndTranslationsReady": true
+          }
+        },
+        "reentry": [],
+        "dateOfBirth": "1995-08-12",
+        "residenceEvidenceOn": "2026-03-02"
+      },
+      "stored": {
+        "version": 1,
+        "answerFormat": "explicit",
+        "step": 5,
+        "completed": true,
+        "simulationDate": "2026-03-01",
+        "stayStart": "2024-04-01",
+        "trips": [],
+        "permanentResidence": {
+          "routes": [
+            {
+              "route": "general",
+              "statusStart": "2024-04-01",
+              "newStatusStart": "2024-04-01"
+            }
+          ],
+          "evidence": {
+            "inJapan": true,
+            "goodConductConfirmed": true,
+            "criminalHistory": "none",
+            "nationalInterestConfirmed": true,
+            "japanMainHomeIntended": true,
+            "statusActivitiesCompliant": true,
+            "residenceCardDutiesCompliant": true,
+            "affiliationNotices": [],
+            "addressNotices": [],
+            "tax": "on-time",
+            "pension": "on-time",
+            "publicHealthInsurance": "on-time",
+            "actualAddressAndRegister": true,
+            "livelihoodConfirmed": true,
+            "householdIncomeConfirmed": true,
+            "pensionComparisonConfirmed": true,
+            "publicAssistance": "none",
+            "publicBurdenConfirmedAcceptable": true,
+            "publicHealthCleared": true,
+            "otherLandingGroundsCleared": true,
+            "guarantor": "japanese-resident",
+            "guarantorDocumentsReady": true,
+            "guarantorAcceptedOrWaived": true,
+            "integrationKnowledgeConfirmed": true,
+            "schoolChildren": [],
+            "filer": "self",
+            "documentsReady": true,
+            "photoReady": true,
+            "specialPermission": {
+              "kind": "none"
+            },
+            "feeReduction": "not-requested",
+            "integratedCard": {
+              "requested": false,
+              "immigrationChargeApplies": null,
+              "jLisChargeApplies": null,
+              "electronicCertificate": null
+            },
+            "status": {
+              "kind": "engineer",
+              "valid": true,
+              "grantedPeriodMonths": 36,
+              "expiresOn": "2027-03-31",
+              "fitsCurrentCriteria": true,
+              "timelyRenewalPending": null,
+              "heldThreeYearPeriodOnTransitionDay": null,
+              "firstApplicationAfterTransition": null,
+              "authorityConfirmedLongest": null
+            },
+            "applicantAnnualIncomeYen": 5200000,
+            "household": [],
+            "japaneseCitizen": null,
+            "family": {
+              "genuineMarriage": null,
+              "confirmedStatutoryFamily": null
+            },
+            "internationalProtectionConfirmed": null,
+            "absenceReasonsConfirmedReasonable": null,
+            "contributionEvidence": null,
+            "pendingOnIncomeReviewDate": null,
+            "humanitarianCircumstances": null,
+            "qualifyingHspApplicantOrFamily": null,
+            "otherLanguageExemptionConfirmed": null,
+            "raisingParentB1Confirmed": null,
+            "japaneseB1Confirmed": null,
+            "photoRequiredByAuthority": null
+          }
+        },
+        "naturalisation": {
+          "routes": [
+            {
+              "route": "general",
+              "homeMajorityAge": 18
+            }
+          ],
+          "evidence": {
+            "japaneseCitizen": false,
+            "inJapan": true,
+            "lawfulDomicile": true,
+            "domicileFrom": "2024-04-01",
+            "residenceFrom": "2024-04-01",
+            "capacityUnderHomeLaw": true,
+            "goodConductConfirmed": true,
+            "criminalOrTrafficHistory": "none",
+            "livelihoodConfirmed": true,
+            "nationality": "all-nationalities-lost-on-naturalisation",
+            "constitutionalConditionConfirmed": true,
+            "integratedIntoJapanConfirmed": true,
+            "japaneseLanguage": {
+              "speaking": "needs-help",
+              "reading": "needs-help",
+              "writing": "needs-help",
+              "authorityConfirmed": null
+            },
+            "tax": "on-time",
+            "pension": "on-time",
+            "publicHealthInsurance": "on-time",
+            "residenceEvidenceReady": true,
+            "healthInsuranceEvidenceReady": true,
+            "motivationReady": true,
+            "oathReady": true,
+            "plansToLiveInJapan": true,
+            "filer": "self",
+            "filedAtJurisdictionalBureau": true,
+            "writtenDocumentsAndTranslationsReady": true,
+            "cannotLoseNationalityByOwnChoice": null,
+            "ministerialExceptionConfirmed": null,
+            "requiredInterviewAndAssessmentComplete": null
+          }
+        },
+        "reentry": [],
+        "dateOfBirth": "1995-08-12",
+        "residenceEvidenceOn": "2026-03-02"
+      },
+      "link": "eyJjb3VudHJ5IjoianAiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJhbnN3ZXJGb3JtYXQiOiJleHBsaWNpdCIsInN0ZXAiOjUsImNvbXBsZXRlZCI6dHJ1ZSwic2ltdWxhdGlvbkRhdGUiOiIyMDI2LTAzLTAxIiwic3RheVN0YXJ0IjoiMjAyNC0wNC0wMSIsInRyaXBzIjpbXSwicGVybWFuZW50UmVzaWRlbmNlIjp7InJvdXRlcyI6W3sicm91dGUiOiJnZW5lcmFsIiwic3RhdHVzU3RhcnQiOiIyMDI0LTA0LTAxIiwibmV3U3RhdHVzU3RhcnQiOiIyMDI0LTA0LTAxIn1dLCJldmlkZW5jZSI6eyJpbkphcGFuIjp0cnVlLCJnb29kQ29uZHVjdENvbmZpcm1lZCI6dHJ1ZSwiY3JpbWluYWxIaXN0b3J5Ijoibm9uZSIsIm5hdGlvbmFsSW50ZXJlc3RDb25maXJtZWQiOnRydWUsImphcGFuTWFpbkhvbWVJbnRlbmRlZCI6dHJ1ZSwic3RhdHVzQWN0aXZpdGllc0NvbXBsaWFudCI6dHJ1ZSwicmVzaWRlbmNlQ2FyZER1dGllc0NvbXBsaWFudCI6dHJ1ZSwiYWZmaWxpYXRpb25Ob3RpY2VzIjpbXSwiYWRkcmVzc05vdGljZXMiOltdLCJ0YXgiOiJvbi10aW1lIiwicGVuc2lvbiI6Im9uLXRpbWUiLCJwdWJsaWNIZWFsdGhJbnN1cmFuY2UiOiJvbi10aW1lIiwiYWN0dWFsQWRkcmVzc0FuZFJlZ2lzdGVyIjp0cnVlLCJsaXZlbGlob29kQ29uZmlybWVkIjp0cnVlLCJob3VzZWhvbGRJbmNvbWVDb25maXJtZWQiOnRydWUsInBlbnNpb25Db21wYXJpc29uQ29uZmlybWVkIjp0cnVlLCJwdWJsaWNBc3Npc3RhbmNlIjoibm9uZSIsInB1YmxpY0J1cmRlbkNvbmZpcm1lZEFjY2VwdGFibGUiOnRydWUsInB1YmxpY0hlYWx0aENsZWFyZWQiOnRydWUsIm90aGVyTGFuZGluZ0dyb3VuZHNDbGVhcmVkIjp0cnVlLCJndWFyYW50b3IiOiJqYXBhbmVzZS1yZXNpZGVudCIsImd1YXJhbnRvckRvY3VtZW50c1JlYWR5Ijp0cnVlLCJndWFyYW50b3JBY2NlcHRlZE9yV2FpdmVkIjp0cnVlLCJpbnRlZ3JhdGlvbktub3dsZWRnZUNvbmZpcm1lZCI6dHJ1ZSwic2Nob29sQ2hpbGRyZW4iOltdLCJmaWxlciI6InNlbGYiLCJkb2N1bWVudHNSZWFkeSI6dHJ1ZSwicGhvdG9SZWFkeSI6dHJ1ZSwic3BlY2lhbFBlcm1pc3Npb24iOnsia2luZCI6Im5vbmUifSwiZmVlUmVkdWN0aW9uIjoibm90LXJlcXVlc3RlZCIsImludGVncmF0ZWRDYXJkIjp7InJlcXVlc3RlZCI6ZmFsc2UsImltbWlncmF0aW9uQ2hhcmdlQXBwbGllcyI6bnVsbCwiakxpc0NoYXJnZUFwcGxpZXMiOm51bGwsImVsZWN0cm9uaWNDZXJ0aWZpY2F0ZSI6bnVsbH0sInN0YXR1cyI6eyJraW5kIjoiZW5naW5lZXIiLCJ2YWxpZCI6dHJ1ZSwiZ3JhbnRlZFBlcmlvZE1vbnRocyI6MzYsImV4cGlyZXNPbiI6IjIwMjctMDMtMzEiLCJmaXRzQ3VycmVudENyaXRlcmlhIjp0cnVlLCJ0aW1lbHlSZW5ld2FsUGVuZGluZyI6bnVsbCwiaGVsZFRocmVlWWVhclBlcmlvZE9uVHJhbnNpdGlvbkRheSI6bnVsbCwiZmlyc3RBcHBsaWNhdGlvbkFmdGVyVHJhbnNpdGlvbiI6bnVsbCwiYXV0aG9yaXR5Q29uZmlybWVkTG9uZ2VzdCI6bnVsbH0sImFwcGxpY2FudEFubnVhbEluY29tZVllbiI6NTIwMDAwMCwiaG91c2Vob2xkIjpbXSwiamFwYW5lc2VDaXRpemVuIjpudWxsLCJmYW1pbHkiOnsiZ2VudWluZU1hcnJpYWdlIjpudWxsLCJjb25maXJtZWRTdGF0dXRvcnlGYW1pbHkiOm51bGx9LCJpbnRlcm5hdGlvbmFsUHJvdGVjdGlvbkNvbmZpcm1lZCI6bnVsbCwiYWJzZW5jZVJlYXNvbnNDb25maXJtZWRSZWFzb25hYmxlIjpudWxsLCJjb250cmlidXRpb25FdmlkZW5jZSI6bnVsbCwicGVuZGluZ09uSW5jb21lUmV2aWV3RGF0ZSI6bnVsbCwiaHVtYW5pdGFyaWFuQ2lyY3Vtc3RhbmNlcyI6bnVsbCwicXVhbGlmeWluZ0hzcEFwcGxpY2FudE9yRmFtaWx5IjpudWxsLCJvdGhlckxhbmd1YWdlRXhlbXB0aW9uQ29uZmlybWVkIjpudWxsLCJyYWlzaW5nUGFyZW50QjFDb25maXJtZWQiOm51bGwsImphcGFuZXNlQjFDb25maXJtZWQiOm51bGwsInBob3RvUmVxdWlyZWRCeUF1dGhvcml0eSI6bnVsbH19LCJuYXR1cmFsaXNhdGlvbiI6eyJyb3V0ZXMiOlt7InJvdXRlIjoiZ2VuZXJhbCIsImhvbWVNYWpvcml0eUFnZSI6MTh9XSwiZXZpZGVuY2UiOnsiamFwYW5lc2VDaXRpemVuIjpmYWxzZSwiaW5KYXBhbiI6dHJ1ZSwibGF3ZnVsRG9taWNpbGUiOnRydWUsImRvbWljaWxlRnJvbSI6IjIwMjQtMDQtMDEiLCJyZXNpZGVuY2VGcm9tIjoiMjAyNC0wNC0wMSIsImNhcGFjaXR5VW5kZXJIb21lTGF3Ijp0cnVlLCJnb29kQ29uZHVjdENvbmZpcm1lZCI6dHJ1ZSwiY3JpbWluYWxPclRyYWZmaWNIaXN0b3J5Ijoibm9uZSIsImxpdmVsaWhvb2RDb25maXJtZWQiOnRydWUsIm5hdGlvbmFsaXR5IjoiYWxsLW5hdGlvbmFsaXRpZXMtbG9zdC1vbi1uYXR1cmFsaXNhdGlvbiIsImNvbnN0aXR1dGlvbmFsQ29uZGl0aW9uQ29uZmlybWVkIjp0cnVlLCJpbnRlZ3JhdGVkSW50b0phcGFuQ29uZmlybWVkIjp0cnVlLCJqYXBhbmVzZUxhbmd1YWdlIjp7InNwZWFraW5nIjoibmVlZHMtaGVscCIsInJlYWRpbmciOiJuZWVkcy1oZWxwIiwid3JpdGluZyI6Im5lZWRzLWhlbHAiLCJhdXRob3JpdHlDb25maXJtZWQiOm51bGx9LCJ0YXgiOiJvbi10aW1lIiwicGVuc2lvbiI6Im9uLXRpbWUiLCJwdWJsaWNIZWFsdGhJbnN1cmFuY2UiOiJvbi10aW1lIiwicmVzaWRlbmNlRXZpZGVuY2VSZWFkeSI6dHJ1ZSwiaGVhbHRoSW5zdXJhbmNlRXZpZGVuY2VSZWFkeSI6dHJ1ZSwibW90aXZhdGlvblJlYWR5Ijp0cnVlLCJvYXRoUmVhZHkiOnRydWUsInBsYW5zVG9MaXZlSW5KYXBhbiI6dHJ1ZSwiZmlsZXIiOiJzZWxmIiwiZmlsZWRBdEp1cmlzZGljdGlvbmFsQnVyZWF1Ijp0cnVlLCJ3cml0dGVuRG9jdW1lbnRzQW5kVHJhbnNsYXRpb25zUmVhZHkiOnRydWUsImNhbm5vdExvc2VOYXRpb25hbGl0eUJ5T3duQ2hvaWNlIjpudWxsLCJtaW5pc3RlcmlhbEV4Y2VwdGlvbkNvbmZpcm1lZCI6bnVsbCwicmVxdWlyZWRJbnRlcnZpZXdBbmRBc3Nlc3NtZW50Q29tcGxldGUiOm51bGx9fSwicmVlbnRyeSI6W10sImRhdGVPZkJpcnRoIjoiMTk5NS0wOC0xMiIsInJlc2lkZW5jZUV2aWRlbmNlT24iOiIyMDI2LTAzLTAyIn19",
+      "expected": {
+        "en": {
+          "result": "67a31101043dc9527288bdcd96efae83d55214a0f0f8d082252fb331ae282852",
+          "engine": "f27954bf55a6de5dd8b6dc637f815400b36d7f1983b86bd3d7f27a838e525401"
+        },
+        "zh-CN": {
+          "result": "cf5f4b741ee735047acea8cfa4d7623403b6a2251d024fa42b14e9aab0e78012",
+          "engine": "3b4bbcdf31d29d1fd8c67bfe3122d400d77bd45f229779c942e1962bdd622671"
+        }
+      },
+      "checks": {
+        "jp.current-law-2026-11/jp.pr.general": "jp.pr.continuous-stay=NOT_MET jp.pr.qualifying-status-stay=NOT_MET jp.pr.old-guideline-absences=MET jp.pr.filing-in-japan=MET jp.pr.lawful-filing-status=MET jp.pr.longest-period=MET jp.pr.good-conduct=MET jp.pr.criminal-record=MET jp.pr.national-interest=MET jp.pr.immigration-duties=MET jp.pr.tax=MET jp.pr.pension-payments=MET jp.pr.public-health-insurance=MET jp.pr.address-registration=MET jp.pr.independent-livelihood=MET jp.pr.household-income=MET jp.pr.projected-pension=MET jp.pr.public-burden=MET jp.pr.public-health=MET jp.pr.landing-and-security=MET jp.pr.status-criteria=MET jp.pr.guarantor=MET jp.pr.japanese-language=MET jp.pr.life-rules=MET jp.pr.school-attendance=MET jp.pr.filing-documents=MET jp.pr.approval-fee=MET jp.pr.fee-reduction=MET jp.pr.integrated-card-fee=MET jp.pr.special-permission=MET",
+        "jp.current-law-2026-11/jp.nat.general": "jp.nat.foreign-national=MET jp.nat.lawful-domicile=MET jp.nat.domicile-years=NOT_MET jp.nat.age-and-capacity=MET jp.nat.good-conduct=MET jp.nat.livelihood=MET jp.nat.nationality-loss=MET jp.nat.nationality-loss-exception=MET jp.nat.constitutional-condition=MET jp.nat.residence-practice=UNKNOWN jp.nat.integration=MET jp.nat.japanese-language=UNKNOWN jp.nat.interview-and-assessment=UNKNOWN jp.nat.tax=MET jp.nat.pension-payments=MET jp.nat.public-health-insurance=MET jp.nat.housing-and-health-evidence=MET jp.nat.motivation-and-oath=MET jp.nat.filing-and-documents=MET jp.nat.application-fee=MET jp.nat.gazette-and-family-registration=UNKNOWN jp.nat.filing-in-japan=MET",
+        "jp.pr-revocation-2027-04/jp.pr.general": "jp.pr.continuous-stay=NOT_MET jp.pr.qualifying-status-stay=NOT_MET jp.pr.old-guideline-absences=MET jp.pr.filing-in-japan=MET jp.pr.lawful-filing-status=MET jp.pr.longest-period=MET jp.pr.good-conduct=MET jp.pr.criminal-record=MET jp.pr.national-interest=MET jp.pr.immigration-duties=MET jp.pr.tax=MET jp.pr.pension-payments=MET jp.pr.public-health-insurance=MET jp.pr.address-registration=MET jp.pr.independent-livelihood=MET jp.pr.household-income=MET jp.pr.projected-pension=MET jp.pr.public-burden=MET jp.pr.public-health=MET jp.pr.landing-and-security=MET jp.pr.status-criteria=MET jp.pr.guarantor=MET jp.pr.japanese-language=MET jp.pr.life-rules=MET jp.pr.school-attendance=MET jp.pr.filing-documents=MET jp.pr.approval-fee=MET jp.pr.fee-reduction=MET jp.pr.integrated-card-fee=MET jp.pr.special-permission=MET jp.pr.reform-requirements=MET jp.pr.revocation-duties=UNKNOWN jp.pr.revocation-public-charges=UNKNOWN jp.pr.revocation-conviction=MET jp.pr.revocation-outcome=UNKNOWN"
+      }
+    },
+    {
+      "name": "game ending: spouse",
+      "input": {
+        "version": 1,
+        "answerFormat": "explicit",
+        "step": 5,
+        "completed": true,
+        "simulationDate": "2026-03-01",
+        "stayStart": "2025-10-01",
+        "trips": [],
+        "permanentResidence": {
+          "routes": [
+            {
+              "route": "spouse",
+              "marriedLifeFrom": "2024-06-15"
+            }
+          ],
+          "evidence": {
+            "inJapan": true,
+            "goodConductConfirmed": true,
+            "criminalHistory": "none",
+            "nationalInterestConfirmed": true,
+            "japanMainHomeIntended": true,
+            "statusActivitiesCompliant": true,
+            "residenceCardDutiesCompliant": true,
+            "affiliationNotices": [],
+            "addressNotices": [],
+            "tax": "on-time",
+            "pension": "on-time",
+            "publicHealthInsurance": "on-time",
+            "actualAddressAndRegister": true,
+            "livelihoodConfirmed": true,
+            "householdIncomeConfirmed": true,
+            "pensionComparisonConfirmed": true,
+            "publicAssistance": "none",
+            "publicBurdenConfirmedAcceptable": true,
+            "publicHealthCleared": true,
+            "otherLandingGroundsCleared": true,
+            "guarantor": "japanese-resident",
+            "guarantorDocumentsReady": true,
+            "guarantorAcceptedOrWaived": true,
+            "integrationKnowledgeConfirmed": true,
+            "schoolChildren": [],
+            "filer": "self",
+            "documentsReady": true,
+            "photoReady": true,
+            "specialPermission": {
+              "kind": "none"
+            },
+            "feeReduction": "not-requested",
+            "integratedCard": {
+              "requested": false
+            },
+            "status": {
+              "kind": "japaneseFamily",
+              "valid": true,
+              "grantedPeriodMonths": 36,
+              "expiresOn": "2028-09-30",
+              "fitsCurrentCriteria": true
+            },
+            "family": {
+              "relativeStatus": "japanese",
+              "relation": "spouse",
+              "genuineMarriage": true
+            },
+            "applicantAnnualIncomeYen": 1800000,
+            "household": [
+              {
+                "relationship": "shared-home-and-budget",
+                "incomeTreatment": "eligible",
+                "annualIncomeYen": 4600000
+              }
+            ]
+          }
+        },
+        "naturalisation": {
+          "routes": [
+            {
+              "route": "spouse",
+              "marriedOn": "2024-06-15",
+              "stillJapaneseSpouse": true
+            }
+          ],
+          "evidence": {
+            "japaneseCitizen": false,
+            "inJapan": true,
+            "lawfulDomicile": true,
+            "domicileFrom": "2025-10-01",
+            "residenceFrom": "2025-10-01",
+            "capacityUnderHomeLaw": true,
+            "goodConductConfirmed": true,
+            "criminalOrTrafficHistory": "none",
+            "livelihoodConfirmed": true,
+            "nationality": "all-nationalities-lost-on-naturalisation",
+            "constitutionalConditionConfirmed": true,
+            "integratedIntoJapanConfirmed": true,
+            "japaneseLanguage": {
+              "speaking": "needs-help",
+              "reading": "needs-help",
+              "writing": "needs-help"
+            },
+            "tax": "on-time",
+            "pension": "on-time",
+            "publicHealthInsurance": "on-time",
+            "residenceEvidenceReady": true,
+            "healthInsuranceEvidenceReady": true,
+            "motivationReady": true,
+            "oathReady": true,
+            "plansToLiveInJapan": true,
+            "filer": "self",
+            "filedAtJurisdictionalBureau": true,
+            "writtenDocumentsAndTranslationsReady": true
+          }
+        },
+        "reentry": [],
+        "dateOfBirth": "1996-03-02",
+        "residenceEvidenceOn": "2026-03-02"
+      },
+      "stored": {
+        "version": 1,
+        "answerFormat": "explicit",
+        "step": 5,
+        "completed": true,
+        "simulationDate": "2026-03-01",
+        "stayStart": "2025-10-01",
+        "trips": [],
+        "permanentResidence": {
+          "routes": [
+            {
+              "route": "spouse",
+              "marriedLifeFrom": "2024-06-15"
+            }
+          ],
+          "evidence": {
+            "inJapan": true,
+            "goodConductConfirmed": true,
+            "criminalHistory": "none",
+            "nationalInterestConfirmed": true,
+            "japanMainHomeIntended": true,
+            "statusActivitiesCompliant": true,
+            "residenceCardDutiesCompliant": true,
+            "affiliationNotices": [],
+            "addressNotices": [],
+            "tax": "on-time",
+            "pension": "on-time",
+            "publicHealthInsurance": "on-time",
+            "actualAddressAndRegister": true,
+            "livelihoodConfirmed": true,
+            "householdIncomeConfirmed": true,
+            "pensionComparisonConfirmed": true,
+            "publicAssistance": "none",
+            "publicBurdenConfirmedAcceptable": true,
+            "publicHealthCleared": true,
+            "otherLandingGroundsCleared": true,
+            "guarantor": "japanese-resident",
+            "guarantorDocumentsReady": true,
+            "guarantorAcceptedOrWaived": true,
+            "integrationKnowledgeConfirmed": true,
+            "schoolChildren": [],
+            "filer": "self",
+            "documentsReady": true,
+            "photoReady": true,
+            "specialPermission": {
+              "kind": "none"
+            },
+            "feeReduction": "not-requested",
+            "integratedCard": {
+              "requested": false,
+              "immigrationChargeApplies": null,
+              "jLisChargeApplies": null,
+              "electronicCertificate": null
+            },
+            "status": {
+              "kind": "japaneseFamily",
+              "valid": true,
+              "grantedPeriodMonths": 36,
+              "expiresOn": "2028-09-30",
+              "fitsCurrentCriteria": true,
+              "timelyRenewalPending": null,
+              "heldThreeYearPeriodOnTransitionDay": null,
+              "firstApplicationAfterTransition": null,
+              "authorityConfirmedLongest": null
+            },
+            "family": {
+              "relativeStatus": "japanese",
+              "relation": "spouse",
+              "genuineMarriage": true,
+              "confirmedStatutoryFamily": null
+            },
+            "applicantAnnualIncomeYen": 1800000,
+            "household": [
+              {
+                "relationship": "shared-home-and-budget",
+                "incomeTreatment": "eligible",
+                "annualIncomeYen": 4600000
+              }
+            ],
+            "japaneseCitizen": null,
+            "internationalProtectionConfirmed": null,
+            "absenceReasonsConfirmedReasonable": null,
+            "contributionEvidence": null,
+            "pendingOnIncomeReviewDate": null,
+            "humanitarianCircumstances": null,
+            "qualifyingHspApplicantOrFamily": null,
+            "otherLanguageExemptionConfirmed": null,
+            "raisingParentB1Confirmed": null,
+            "japaneseB1Confirmed": null,
+            "photoRequiredByAuthority": null
+          }
+        },
+        "naturalisation": {
+          "routes": [
+            {
+              "route": "spouse",
+              "marriedOn": "2024-06-15",
+              "stillJapaneseSpouse": true
+            }
+          ],
+          "evidence": {
+            "japaneseCitizen": false,
+            "inJapan": true,
+            "lawfulDomicile": true,
+            "domicileFrom": "2025-10-01",
+            "residenceFrom": "2025-10-01",
+            "capacityUnderHomeLaw": true,
+            "goodConductConfirmed": true,
+            "criminalOrTrafficHistory": "none",
+            "livelihoodConfirmed": true,
+            "nationality": "all-nationalities-lost-on-naturalisation",
+            "constitutionalConditionConfirmed": true,
+            "integratedIntoJapanConfirmed": true,
+            "japaneseLanguage": {
+              "speaking": "needs-help",
+              "reading": "needs-help",
+              "writing": "needs-help",
+              "authorityConfirmed": null
+            },
+            "tax": "on-time",
+            "pension": "on-time",
+            "publicHealthInsurance": "on-time",
+            "residenceEvidenceReady": true,
+            "healthInsuranceEvidenceReady": true,
+            "motivationReady": true,
+            "oathReady": true,
+            "plansToLiveInJapan": true,
+            "filer": "self",
+            "filedAtJurisdictionalBureau": true,
+            "writtenDocumentsAndTranslationsReady": true,
+            "cannotLoseNationalityByOwnChoice": null,
+            "ministerialExceptionConfirmed": null,
+            "requiredInterviewAndAssessmentComplete": null
+          }
+        },
+        "reentry": [],
+        "dateOfBirth": "1996-03-02",
+        "residenceEvidenceOn": "2026-03-02"
+      },
+      "link": "eyJjb3VudHJ5IjoianAiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJhbnN3ZXJGb3JtYXQiOiJleHBsaWNpdCIsInN0ZXAiOjUsImNvbXBsZXRlZCI6dHJ1ZSwic2ltdWxhdGlvbkRhdGUiOiIyMDI2LTAzLTAxIiwic3RheVN0YXJ0IjoiMjAyNS0xMC0wMSIsInRyaXBzIjpbXSwicGVybWFuZW50UmVzaWRlbmNlIjp7InJvdXRlcyI6W3sicm91dGUiOiJzcG91c2UiLCJtYXJyaWVkTGlmZUZyb20iOiIyMDI0LTA2LTE1In1dLCJldmlkZW5jZSI6eyJpbkphcGFuIjp0cnVlLCJnb29kQ29uZHVjdENvbmZpcm1lZCI6dHJ1ZSwiY3JpbWluYWxIaXN0b3J5Ijoibm9uZSIsIm5hdGlvbmFsSW50ZXJlc3RDb25maXJtZWQiOnRydWUsImphcGFuTWFpbkhvbWVJbnRlbmRlZCI6dHJ1ZSwic3RhdHVzQWN0aXZpdGllc0NvbXBsaWFudCI6dHJ1ZSwicmVzaWRlbmNlQ2FyZER1dGllc0NvbXBsaWFudCI6dHJ1ZSwiYWZmaWxpYXRpb25Ob3RpY2VzIjpbXSwiYWRkcmVzc05vdGljZXMiOltdLCJ0YXgiOiJvbi10aW1lIiwicGVuc2lvbiI6Im9uLXRpbWUiLCJwdWJsaWNIZWFsdGhJbnN1cmFuY2UiOiJvbi10aW1lIiwiYWN0dWFsQWRkcmVzc0FuZFJlZ2lzdGVyIjp0cnVlLCJsaXZlbGlob29kQ29uZmlybWVkIjp0cnVlLCJob3VzZWhvbGRJbmNvbWVDb25maXJtZWQiOnRydWUsInBlbnNpb25Db21wYXJpc29uQ29uZmlybWVkIjp0cnVlLCJwdWJsaWNBc3Npc3RhbmNlIjoibm9uZSIsInB1YmxpY0J1cmRlbkNvbmZpcm1lZEFjY2VwdGFibGUiOnRydWUsInB1YmxpY0hlYWx0aENsZWFyZWQiOnRydWUsIm90aGVyTGFuZGluZ0dyb3VuZHNDbGVhcmVkIjp0cnVlLCJndWFyYW50b3IiOiJqYXBhbmVzZS1yZXNpZGVudCIsImd1YXJhbnRvckRvY3VtZW50c1JlYWR5Ijp0cnVlLCJndWFyYW50b3JBY2NlcHRlZE9yV2FpdmVkIjp0cnVlLCJpbnRlZ3JhdGlvbktub3dsZWRnZUNvbmZpcm1lZCI6dHJ1ZSwic2Nob29sQ2hpbGRyZW4iOltdLCJmaWxlciI6InNlbGYiLCJkb2N1bWVudHNSZWFkeSI6dHJ1ZSwicGhvdG9SZWFkeSI6dHJ1ZSwic3BlY2lhbFBlcm1pc3Npb24iOnsia2luZCI6Im5vbmUifSwiZmVlUmVkdWN0aW9uIjoibm90LXJlcXVlc3RlZCIsImludGVncmF0ZWRDYXJkIjp7InJlcXVlc3RlZCI6ZmFsc2UsImltbWlncmF0aW9uQ2hhcmdlQXBwbGllcyI6bnVsbCwiakxpc0NoYXJnZUFwcGxpZXMiOm51bGwsImVsZWN0cm9uaWNDZXJ0aWZpY2F0ZSI6bnVsbH0sInN0YXR1cyI6eyJraW5kIjoiamFwYW5lc2VGYW1pbHkiLCJ2YWxpZCI6dHJ1ZSwiZ3JhbnRlZFBlcmlvZE1vbnRocyI6MzYsImV4cGlyZXNPbiI6IjIwMjgtMDktMzAiLCJmaXRzQ3VycmVudENyaXRlcmlhIjp0cnVlLCJ0aW1lbHlSZW5ld2FsUGVuZGluZyI6bnVsbCwiaGVsZFRocmVlWWVhclBlcmlvZE9uVHJhbnNpdGlvbkRheSI6bnVsbCwiZmlyc3RBcHBsaWNhdGlvbkFmdGVyVHJhbnNpdGlvbiI6bnVsbCwiYXV0aG9yaXR5Q29uZmlybWVkTG9uZ2VzdCI6bnVsbH0sImZhbWlseSI6eyJyZWxhdGl2ZVN0YXR1cyI6ImphcGFuZXNlIiwicmVsYXRpb24iOiJzcG91c2UiLCJnZW51aW5lTWFycmlhZ2UiOnRydWUsImNvbmZpcm1lZFN0YXR1dG9yeUZhbWlseSI6bnVsbH0sImFwcGxpY2FudEFubnVhbEluY29tZVllbiI6MTgwMDAwMCwiaG91c2Vob2xkIjpbeyJyZWxhdGlvbnNoaXAiOiJzaGFyZWQtaG9tZS1hbmQtYnVkZ2V0IiwiaW5jb21lVHJlYXRtZW50IjoiZWxpZ2libGUiLCJhbm51YWxJbmNvbWVZZW4iOjQ2MDAwMDB9XSwiamFwYW5lc2VDaXRpemVuIjpudWxsLCJpbnRlcm5hdGlvbmFsUHJvdGVjdGlvbkNvbmZpcm1lZCI6bnVsbCwiYWJzZW5jZVJlYXNvbnNDb25maXJtZWRSZWFzb25hYmxlIjpudWxsLCJjb250cmlidXRpb25FdmlkZW5jZSI6bnVsbCwicGVuZGluZ09uSW5jb21lUmV2aWV3RGF0ZSI6bnVsbCwiaHVtYW5pdGFyaWFuQ2lyY3Vtc3RhbmNlcyI6bnVsbCwicXVhbGlmeWluZ0hzcEFwcGxpY2FudE9yRmFtaWx5IjpudWxsLCJvdGhlckxhbmd1YWdlRXhlbXB0aW9uQ29uZmlybWVkIjpudWxsLCJyYWlzaW5nUGFyZW50QjFDb25maXJtZWQiOm51bGwsImphcGFuZXNlQjFDb25maXJtZWQiOm51bGwsInBob3RvUmVxdWlyZWRCeUF1dGhvcml0eSI6bnVsbH19LCJuYXR1cmFsaXNhdGlvbiI6eyJyb3V0ZXMiOlt7InJvdXRlIjoic3BvdXNlIiwibWFycmllZE9uIjoiMjAyNC0wNi0xNSIsInN0aWxsSmFwYW5lc2VTcG91c2UiOnRydWV9XSwiZXZpZGVuY2UiOnsiamFwYW5lc2VDaXRpemVuIjpmYWxzZSwiaW5KYXBhbiI6dHJ1ZSwibGF3ZnVsRG9taWNpbGUiOnRydWUsImRvbWljaWxlRnJvbSI6IjIwMjUtMTAtMDEiLCJyZXNpZGVuY2VGcm9tIjoiMjAyNS0xMC0wMSIsImNhcGFjaXR5VW5kZXJIb21lTGF3Ijp0cnVlLCJnb29kQ29uZHVjdENvbmZpcm1lZCI6dHJ1ZSwiY3JpbWluYWxPclRyYWZmaWNIaXN0b3J5Ijoibm9uZSIsImxpdmVsaWhvb2RDb25maXJtZWQiOnRydWUsIm5hdGlvbmFsaXR5IjoiYWxsLW5hdGlvbmFsaXRpZXMtbG9zdC1vbi1uYXR1cmFsaXNhdGlvbiIsImNvbnN0aXR1dGlvbmFsQ29uZGl0aW9uQ29uZmlybWVkIjp0cnVlLCJpbnRlZ3JhdGVkSW50b0phcGFuQ29uZmlybWVkIjp0cnVlLCJqYXBhbmVzZUxhbmd1YWdlIjp7InNwZWFraW5nIjoibmVlZHMtaGVscCIsInJlYWRpbmciOiJuZWVkcy1oZWxwIiwid3JpdGluZyI6Im5lZWRzLWhlbHAiLCJhdXRob3JpdHlDb25maXJtZWQiOm51bGx9LCJ0YXgiOiJvbi10aW1lIiwicGVuc2lvbiI6Im9uLXRpbWUiLCJwdWJsaWNIZWFsdGhJbnN1cmFuY2UiOiJvbi10aW1lIiwicmVzaWRlbmNlRXZpZGVuY2VSZWFkeSI6dHJ1ZSwiaGVhbHRoSW5zdXJhbmNlRXZpZGVuY2VSZWFkeSI6dHJ1ZSwibW90aXZhdGlvblJlYWR5Ijp0cnVlLCJvYXRoUmVhZHkiOnRydWUsInBsYW5zVG9MaXZlSW5KYXBhbiI6dHJ1ZSwiZmlsZXIiOiJzZWxmIiwiZmlsZWRBdEp1cmlzZGljdGlvbmFsQnVyZWF1Ijp0cnVlLCJ3cml0dGVuRG9jdW1lbnRzQW5kVHJhbnNsYXRpb25zUmVhZHkiOnRydWUsImNhbm5vdExvc2VOYXRpb25hbGl0eUJ5T3duQ2hvaWNlIjpudWxsLCJtaW5pc3RlcmlhbEV4Y2VwdGlvbkNvbmZpcm1lZCI6bnVsbCwicmVxdWlyZWRJbnRlcnZpZXdBbmRBc3Nlc3NtZW50Q29tcGxldGUiOm51bGx9fSwicmVlbnRyeSI6W10sImRhdGVPZkJpcnRoIjoiMTk5Ni0wMy0wMiIsInJlc2lkZW5jZUV2aWRlbmNlT24iOiIyMDI2LTAzLTAyIn19",
+      "expected": {
+        "en": {
+          "result": "bef2c13cf21562fa0eb1b648a1ecf5180433fc21d1804fd812249aa89aa5daac",
+          "engine": "89404cd13e6f682585a9ebe1f90ed36753a21f84c2992bceb5b7391e255ad2c9"
+        },
+        "zh-CN": {
+          "result": "0fc08a7ff0b37f88a5e1aaf61dbe553171997cd21070a16e3a72b60e7b76c07c",
+          "engine": "27d85e3f72649a41d4eb706b80da07026ee71ff117bc973942fbcf7915351137"
+        }
+      },
+      "checks": {
+        "jp.current-law-2026-11/jp.pr.spouse": "jp.pr.married-life=NOT_MET jp.pr.continuous-stay=NOT_MET jp.pr.old-guideline-absences=MET jp.pr.filing-in-japan=MET jp.pr.lawful-filing-status=MET jp.pr.longest-period=MET jp.pr.good-conduct=MET jp.pr.criminal-record=MET jp.pr.national-interest=MET jp.pr.immigration-duties=MET jp.pr.tax=MET jp.pr.pension-payments=MET jp.pr.public-health-insurance=MET jp.pr.address-registration=MET jp.pr.independent-livelihood=MET jp.pr.household-income=MET jp.pr.projected-pension=MET jp.pr.public-burden=MET jp.pr.public-health=MET jp.pr.landing-and-security=MET jp.pr.status-criteria=MET jp.pr.guarantor=MET jp.pr.japanese-language=MET jp.pr.life-rules=MET jp.pr.school-attendance=MET jp.pr.filing-documents=MET jp.pr.approval-fee=MET jp.pr.fee-reduction=MET jp.pr.integrated-card-fee=MET jp.pr.qualifying-family=MET jp.pr.special-permission=MET",
+        "jp.current-law-2026-11/jp.nat.spouse": "jp.nat.foreign-national=MET jp.nat.lawful-domicile=MET jp.nat.age-and-capacity=MET jp.nat.good-conduct=MET jp.nat.livelihood=MET jp.nat.nationality-loss=MET jp.nat.nationality-loss-exception=MET jp.nat.constitutional-condition=MET jp.nat.residence-practice=UNKNOWN jp.nat.integration=MET jp.nat.japanese-language=UNKNOWN jp.nat.interview-and-assessment=UNKNOWN jp.nat.tax=MET jp.nat.pension-payments=MET jp.nat.public-health-insurance=MET jp.nat.housing-and-health-evidence=MET jp.nat.motivation-and-oath=MET jp.nat.filing-and-documents=MET jp.nat.application-fee=MET jp.nat.gazette-and-family-registration=UNKNOWN jp.nat.spouse-article-7=NOT_MET jp.nat.filing-in-japan=MET",
+        "jp.pr-revocation-2027-04/jp.pr.spouse": "jp.pr.married-life=NOT_MET jp.pr.continuous-stay=NOT_MET jp.pr.old-guideline-absences=MET jp.pr.filing-in-japan=MET jp.pr.lawful-filing-status=MET jp.pr.longest-period=MET jp.pr.good-conduct=MET jp.pr.criminal-record=MET jp.pr.national-interest=MET jp.pr.immigration-duties=MET jp.pr.tax=MET jp.pr.pension-payments=MET jp.pr.public-health-insurance=MET jp.pr.address-registration=MET jp.pr.independent-livelihood=MET jp.pr.household-income=MET jp.pr.projected-pension=MET jp.pr.public-burden=MET jp.pr.public-health=MET jp.pr.landing-and-security=MET jp.pr.status-criteria=MET jp.pr.guarantor=MET jp.pr.japanese-language=MET jp.pr.life-rules=MET jp.pr.school-attendance=MET jp.pr.filing-documents=MET jp.pr.approval-fee=MET jp.pr.fee-reduction=MET jp.pr.integrated-card-fee=MET jp.pr.qualifying-family=MET jp.pr.special-permission=MET jp.pr.reform-requirements=MET jp.pr.revocation-duties=UNKNOWN jp.pr.revocation-public-charges=UNKNOWN jp.pr.revocation-conviction=MET jp.pr.revocation-outcome=UNKNOWN"
+      }
+    }
+  ]
+}

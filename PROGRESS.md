@@ -1774,3 +1774,9 @@
 | 1957 | 任务 154 审核建议（review154-3）：补 GitHub Pages 的 deploy job 与 Cloudflare 的 release job 的依赖和启动条件断言 | `scripts/release-gate.test.mjs` |
 | 1958 | 任务 154 报告补审核修正（review154-3）一节，修正稀疏检出验收描述并登记实际发布待核对项 | `docs/tasks/reports/154-low-audit-items.md` |
 | 2300 | 爱尔兰网页测试的慢用例超时由 30 秒放宽到 120 秒：CI 机器上"政策页列出全部待定细节"用例实际约 32 秒，main 的 check 因此失败、发布被跳过 | `apps/web/test/ireland.test.tsx` |
+
+## 2026-12-01 任务 160
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 2320 | 按施行日期核对日本家族滞在担保资格，接入改革栏、问卷、分享与对比，固定主分支旧结果并登记官方来源及待确认事项。 | 日本政策参数、引擎、Web 问卷及结果、回归测试、`docs/SOURCES.md`、`docs/pending-details.md`、`docs/tasks/reports/160-jp-family-stay.md` |

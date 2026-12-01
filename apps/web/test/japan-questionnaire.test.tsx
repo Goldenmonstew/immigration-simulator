@@ -3392,3 +3392,122 @@ test.each(['transfer2', 'ikuseiShuro'] as const)(
     expect(longest(earlier)).toBe('NOT_MET');
   },
 );
+
+test('family stay sponsor question, assessment and sharing use the same route selection', () => {
+  const familyStay = {
+    selected: false,
+    sponsorStatus: 'familyStayNoQualifyingStatus',
+    sponsorStatusOn: '2027-04-01',
+  } as const;
+  const draft: JapanDraft = {
+    ...jp.createDraft(),
+    simulationDate: '2027-04-01',
+    completed: true,
+    permanentResidence: { routes: [{ route: 'child' }], evidence: {} },
+    stayStart: '2015-01-01',
+    familyStay,
+  };
+  const readLocal = readStoredDraft(jp, jp.storedAnswers!.encode(draft));
+  expect(readLocal?.familyStay).toEqual(familyStay);
+  expect(form(draft)).not.toContain('id="jp-family-stay-sponsorStatus"');
+  expect(jp.run(draft, 'en')).toEqual(
+    jp.run({ ...draft, familyStay: undefined }, 'en'),
+  );
+  const shared = decodeDraft(jp, encodeDraft(jp, draft), true);
+  expect(shared?.completed).toBe(true);
+  expect(shared?.familyStay).toBeUndefined();
+
+  const selected = { ...draft, familyStay: { ...familyStay, selected: true } };
+  expect(form(selected)).toContain('id="jp-family-stay-sponsorStatus"');
+  const recovered = decodeDraft(jp, encodeDraft(jp, selected), true);
+  expect(recovered?.familyStay).toEqual(selected.familyStay);
+  expect(
+    jp
+      .run(recovered!, 'en')
+      .columns.flatMap(({ pathways }) => pathways)
+      .find(({ id }) => id === 'jp.family-stay')?.checks[0].status,
+  ).toBe('NOT_MET');
+});
+
+test('family stay keeps evidence when editing dates and only uses it on the recorded day', () => {
+  let draft: JapanDraft = {
+    ...jp.createDraft(),
+    simulationDate: '2027-04-01',
+    completed: true,
+    familyStay: { selected: true },
+  };
+  const save = (patch: Partial<JapanDraft>) => {
+    draft = { ...draft, ...patch };
+  };
+  const checkStatus = (input: JapanDraft) =>
+    jp.run(input, 'en').columns[0].pathways[0].checks[0].status;
+  expect(jp.validateStep(draft)).toEqual({});
+  expect(checkStatus(draft)).toBe('UNKNOWN');
+  form(draft, save);
+  fields.get('jp-family-stay-sponsorStatus')!({
+    target: { value: 'transfer2' },
+  });
+  expect(draft.familyStay).toEqual({
+    selected: true,
+    sponsorStatus: 'transfer2',
+    sponsorStatusOn: '2027-04-01',
+  });
+  expect(checkStatus(draft)).toBe('NOT_MET');
+  const original = structuredClone(draft);
+
+  form(draft, save);
+  fields.get('jp-applicationDate')!({ target: { value: '2027-03-31' } });
+  expect(draft.familyStay).toEqual(original.familyStay);
+  expect(checkStatus(draft)).toBe('UNKNOWN');
+  expect(form(draft, save)).toContain('Your answer for 2027-04-01 is saved.');
+  fields.get('jp-family-stay-sponsorStatus')!({
+    target: { value: 'transfer' },
+  });
+  expect(draft.familyStay).toMatchObject({
+    sponsorStatus: 'transfer',
+    sponsorStatusOn: '2027-03-31',
+  });
+  expect(checkStatus(draft)).toBe('MET');
+
+  const knobs = jp.whatif!.initial(original);
+  const compared = jp.whatif!.apply(original, {
+    ...knobs,
+    applicationDate: '2027-04-02',
+  });
+  for (const variant of [
+    compared,
+    readStoredDraft(jp, jp.storedAnswers!.encode(compared))!,
+    decodeDraft(jp, encodeDraft(jp, compared), true)!,
+  ]) {
+    expect(variant.familyStay).toEqual(original.familyStay);
+    expect(jp.run(variant, 'en').columns[0].pathways[0].summary).toContain(
+      '2027-04-02',
+    );
+    expect(checkStatus(variant)).toBe('UNKNOWN');
+    expect(checkStatus(jp.whatif!.apply(variant, knobs))).toBe('NOT_MET');
+  }
+});
+
+test.each(['', 'unknown', 'not-a-status', null])(
+  'family stay rejects malformed sponsor enum %j in old-style and explicit drafts and shares',
+  (sponsorStatus) => {
+    for (const answerFormat of [undefined, 'explicit'] as const) {
+      const invalid = {
+        ...jp.createDraft(),
+        answerFormat,
+        simulationDate: '2027-04-01',
+        completed: true,
+        familyStay: {
+          selected: true,
+          sponsorStatus,
+          sponsorStatusOn: '2027-04-01',
+        },
+      };
+      expect(readStoredDraft(jp, invalid)).toBeUndefined();
+      const link = Buffer.from(
+        JSON.stringify({ country: 'jp', v: 1, draft: invalid }),
+      ).toString('base64url');
+      expect(decodeDraft(jp, link)).toBeUndefined();
+    }
+  },
+);

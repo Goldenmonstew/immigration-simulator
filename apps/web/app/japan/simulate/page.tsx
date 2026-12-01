@@ -2,6 +2,8 @@
 
 import {
   editJapanTripAnswer,
+  japanFamilyStaySelected,
+  japanFamilyStaySponsorOn,
   japanRevocationAnswersAsOf,
   japanRevocationEvidenceDay,
   japanRevocationEvidenceKeys,
@@ -27,6 +29,7 @@ import {
 } from '../../../lib/japan-draft';
 import {
   basicFields,
+  familyStaySponsorField,
   natRouteFields,
   natSections,
   prFilingSections,
@@ -37,7 +40,7 @@ import {
   type JapanField,
 } from '../../../lib/japan-fields';
 import { japanModule } from '../../../lib/japan-module';
-import { today } from '../../../lib/questionnaire';
+import { today, validDate } from '../../../lib/questionnaire';
 import form from '../../simulate/form.module.css';
 import styles from './questionnaire.module.css';
 import { EvidenceFields, updateAnswer } from './evidence-fields';
@@ -174,7 +177,11 @@ function JapanStep({ draft: stored, errors, update: save }: StepProps) {
     active.reentry,
   );
   const routes = { pr: pr.routes, nat: nat.routes, travel: active.reentry };
-  const routeError = !residence && !draft.reentry.length && errors['jp-routes'];
+  const familyStay = japanFamilyStaySelected(draft);
+  const familyStayDay = draft.applicationDate ?? draft.simulationDate;
+  const familyStaySponsor = japanFamilyStaySponsorOn(draft, draft.familyStay);
+  const routeError =
+    !residence && !draft.reentry.length && !familyStay && errors['jp-routes'];
   // Required answers remain blank while a route is being edited. The shell
   // validates each selected route before any request is sent to the engine.
   const saveTravel = (records: Pick<JapanDraft, 'trips' | 'reentry'>) => {
@@ -446,7 +453,69 @@ function JapanStep({ draft: stored, errors, update: save }: StepProps) {
                 </div>
               </fieldset>
             ))}
+            <fieldset className={form.subFieldset}>
+              <legend className={form.subLegend}>
+                {t('jp.form.familyStay')}
+              </legend>
+              <div className={form.checkboxes}>
+                <label>
+                  <input
+                    id="jp-route-family-stay"
+                    type="checkbox"
+                    checked={familyStay}
+                    onChange={(event) =>
+                      update({
+                        familyStay: {
+                          ...draft.familyStay,
+                          selected: event.target.checked,
+                        },
+                      })
+                    }
+                  />
+                  {t('jp.field.familyStaySelected')}
+                </label>
+              </div>
+            </fieldset>
           </fieldset>
+          {familyStay && (
+            <section className={styles.section}>
+              <p>
+                {t('jp.form.familyStaySponsorDate').replace(
+                  '{date}',
+                  familyStayDay || t('jp.form.unknown'),
+                )}
+              </p>
+              {draft.familyStay?.sponsorStatusOn &&
+                draft.familyStay.sponsorStatusOn !== familyStayDay && (
+                  <p>
+                    {t('jp.form.familyStaySponsorRecheck').replace(
+                      '{date}',
+                      draft.familyStay.sponsorStatusOn,
+                    )}
+                  </p>
+                )}
+              <EvidenceFields
+                fields={[familyStaySponsorField]}
+                prefix="jp-family-stay"
+                values={{ sponsorStatus: familyStaySponsor }}
+                errors={errors}
+                change={(_, value) =>
+                  update({
+                    familyStay: {
+                      selected: true,
+                      sponsorStatus: value as NonNullable<
+                        JapanDraft['familyStay']
+                      >['sponsorStatus'],
+                      sponsorStatusOn:
+                        value !== undefined && validDate(familyStayDay)
+                          ? familyStayDay
+                          : undefined,
+                    },
+                  })
+                }
+              />
+            </section>
+          )}
         </>
       )}
       {draft.step === 1 && (

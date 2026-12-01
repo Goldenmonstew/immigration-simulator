@@ -199,6 +199,11 @@ export type {
 } from './japan';
 export { evaluateJapanFull } from './japan-full';
 export {
+  japanFamilyStaySelected,
+  japanFamilyStaySponsorOn,
+  type JpFamilyStayEvidence,
+} from './japan-full-family-stay';
+export {
   japanRevocationAnswersAsOf,
   japanRevocationEvidenceDay,
   japanRevocationExclusion,

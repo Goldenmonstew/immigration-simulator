@@ -544,3 +544,39 @@ test('the policy page lists the reform rule set, its rules and changelog entry w
   expect(html).toContain(t('jp.policy.revocationTitle'));
   expect(html).toContain(t('jp.policy.revocationChange'));
 });
+
+test.each(['zh-CN', 'en'] as const)(
+  'family stay appears in the reform result, comparison and policy page in %s',
+  (locale) => {
+    const d = {
+      ...jp.createDraft(),
+      simulationDate: from,
+      completed: true,
+      familyStay: {
+        selected: true,
+        sponsorStatus: 'ikuseiShuro',
+        sponsorStatusOn: from,
+      },
+    } satisfies JapanDraft;
+    const { result } = readPageResult(
+      jp,
+      locale,
+      encodeDraft(jp, d),
+      'refresh',
+    );
+    expect(result?.columns.map(({ id }) => id)).toEqual([reformId]);
+    const html = withLocale(
+      locale,
+      <ResultView country={jp} result={result!} draft={d} />,
+    );
+    expect(html).toContain(t('jp.family-stay', locale));
+    expect(html).toContain(t('jp.result.familyStayReformNotice', locale));
+    expect(html).not.toContain(japanFull2026_11.ruleSetId + '-heading');
+    expect(withLocale(locale, <WhatIfView country={jp} draft={d} />)).toContain(
+      t('jp.whatif.familyStayDateEvidence', locale),
+    );
+    const policy = withLocale(locale, <JapanPolicyPage />);
+    expect(policy).toContain(t('jp.policy.familyStayChange', locale));
+    expect(policy).toContain(jp.policy.sourceUrls['SRC-672']);
+  },
+);

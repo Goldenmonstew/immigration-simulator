@@ -1,4 +1,5 @@
 import {
+  japanFamilyStay2027_04,
   japanFull2026_11,
   japanRevocation2027_04,
 } from '@uk-immigration/policy-data';
@@ -8,6 +9,11 @@ import type { JpFullNaturalisationRequest } from './japan-full-naturalisation';
 import { assessJapanPr } from './japan-full-pr';
 import type { JpFullPrRequest } from './japan-full-pr';
 import { assessJapanReentry } from './japan-full-reentry';
+import {
+  assessJapanFamilyStay,
+  japanFamilyStaySelected,
+  type JpFamilyStayEvidence,
+} from './japan-full-family-stay';
 import { japanRevocationColumns } from './japan-full-revocation';
 import type {
   JpFullReentryRequest,
@@ -25,6 +31,7 @@ import {
 export interface JpFullRequest extends JpFullContext {
   /** A no-trips comparison can retain matched history as evidence for re-entry. */
   tripsForReentryOnly?: boolean;
+  familyStay?: JpFamilyStayEvidence;
   permanentResidence?: JpFullPrRequest;
   naturalisation?: JpFullNaturalisationRequest;
   reentry?: JpFullReentryRequest[];
@@ -195,14 +202,20 @@ export function evaluateJapanFull(
     req.permanentResidence?.routes.map((route) =>
       assessJapanPr(history, route, prEvidence),
     ) ?? [];
+  const familyStay =
+    !currentLawOnly && japanFamilyStaySelected(req)
+      ? assessJapanFamilyStay(req, req.familyStay)
+      : undefined;
   const reform = currentLawOnly
     ? []
-    : japanRevocationColumns(history, prAssessments, prEvidence);
+    : japanRevocationColumns(history, prAssessments, prEvidence, familyStay);
   return {
     // The later of the displayed columns' check dates (docs/versioning.md §5).
-    policyAsOf: reform.length
-      ? japanRevocation2027_04.asOf
-      : japanFull2026_11.asOf,
+    policyAsOf: familyStay
+      ? japanFamilyStay2027_04.asOf
+      : reform.length
+        ? japanRevocation2027_04.asOf
+        : japanFull2026_11.asOf,
     columns: [
       {
         id: japanFull2026_11.ruleSetId,
@@ -229,6 +242,6 @@ export function evaluateJapanFull(
         ],
       },
       ...reform,
-    ],
+    ].filter((column) => !familyStay || column.pathways.length > 0),
   };
 }

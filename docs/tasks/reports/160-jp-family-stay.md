@@ -1,0 +1,48 @@
+# 任务 160 · 日本家族滞在的担保人在留资格
+
+## 1. 做了什么
+
+建议的 commit（PROGRESS 2320）为 `Feat: 按施行日期核对日本家族滞在担保资格（任务 160）`。
+
+| 文件 | 内容 |
+| --- | --- |
+| `packages/policy-data/src/{index.ts,parameters/japan-family-stay-2027-04.ts}` | 复用施行日参数，登记适用的担保人在留资格与条文定位。 |
+| `packages/engine/src/{index,japan-full,japan-full-family-stay,japan-full-revocation}.ts` | 仅在选择家族滞在时向任务 152 的改革栏加入担保资格检查。用拟递交日核对该日生效的条文，空白时用模拟日。 |
+| `apps/web/app/japan/{simulate/page,whatif/controls}.tsx`、`apps/web/i18n/countries/{japan-form,japan-module}.ts`、`apps/web/lib/{japan-draft,japan-fields,japan-module,japan-policy-rules,japan-policy,japan-whatif,sources}.ts` | 问卷、分享和引擎共用路径选择判断。改日期保留原答项和日期，在新日期证据不足时显示待确认。政策页列该检查、修法与来源。 |
+| `packages/engine/test/japan-family-stay.test.ts`、`apps/web/test/{japan-questionnaire.test.tsx,japan-reform-column.test.tsx,japan-task160-compat.test.ts,fixtures/japan-task160-main.json}` | 检查法定范围、施行边界、未答和改期、分享和草稿回读，以及既有行为与主分支的一致性。 |
+| `docs/{SOURCES,pending-details}.md`、`docs/tasks/reports/160-jp-family-stay.md`、`PROGRESS.md` | 登记 SRC-672、PD-540 与交付记录。 |
+
+### 原文定位
+
+| 来源 | 定位 | 核对结果 |
+| --- | --- | --- |
+| SRC-110 | 現行入管法 別表第一の四「家族滞在」下欄 | 扶养者须以表列资格在日居留。特定技能1号和技能実習已排除。原企業内転勤在范围内。 |
+| SRC-441 | 2027-04-01 施行版 別表第一の四「家族滞在」下欄 | 新增企業内転勤第2号排除，用育成就労替换技能実習。特定技能1号继续排除。 |
+| SRC-672 | 令和6年法律第60号第1条末段、附則第1条、第3条、第7条、第8条 | 第1条修改担保范围，附則第1条的提前施行例外不涉及这项修正。第3条允许提前签发用于施行后上陆的第2号在留资格认定证明书。第7条将施行时仍持旧企業内転勤者视为第1号，原期限不变。第8条保留过渡技能実習的资格与期间。 |
+| SRC-555 | 政令第340号 p1 | 指定 2027-04-01 为施行日。 |
+
+[衆議院制定法律全文](https://www.shugiin.go.jp/internet/itdb_housei.nsf/html/housei/21320240621060.htm) · [e-Gov 施行版](https://laws.e-gov.go.jp/api/2/law_data/326CO0000000319_20270401_506AC0000000060?response_format=xml&law_full_text_format=xml) · [施行期日政令](https://www.moj.go.jp/isa/content/001447680.pdf)
+
+### 与 origin/main 的差异
+
+- 主分支已有永住家属路径和「家族滞在」现持资格选项。本次新增独立的担保范围检查，单独选择时显示改革栏，也可与现有路径合用。现行法律栏继续输出原路径和检查。
+- 明确没有合资格担保资格为 `NOT_MET`。缺答、缺与答项对应的日期、改到别日且无事实覆盖均为 `UNKNOWN`（PD-540）。改回原日重新使用原答案。
+
+## 2. 怎么验证的
+
+- `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 全部通过，退出码 0。测试共 11,251 通过，1 跳过。
+- `pnpm build` 通过，静态导出包含日本问卷、结果、对比与政策页。
+- 从 `origin/main` 的 `5cd64678294a1b8b050d2a499bd53a2de67c3e5b` 实际生成九组输入、草稿和分享链接。回归逐项核对两种语言的检查 ID 与状态，并用 SHA-256 比对引擎和 Web 的完整输出。覆盖一般永住施行日前后、永住维持、家属永住、帰化、再入国、组合路径和两个游戏角色的结局链接。
+- `SRC-110/SRC-441: %s uses the family stay sponsor scope in force on the assessment day` 覆盖各答项在施行前一日、施行日与施行后一日。另验证 `PD-540: missing or differently dated sponsor evidence stays unknown` 和 `inactive sponsor evidence is ignored in both engine columns`。
+- Web 回归包括 `task 160 matches origin/main for every old Japan check`、`family stay sponsor question, assessment and sharing use the same route selection`、`family stay keeps evidence when editing dates and only uses it on the recorded day`、`family stay rejects malformed sponsor enum`、`family stay appears in the reform result, comparison and policy page`。
+- 用 `shasum -a 256` 核对快照。重新下载的 e-Gov XML 与 SRC-441 归档字节一致。
+
+## 3. 没做或没验证的
+
+- 浏览器、视觉验收及 e2e 由统筹在端口 4531 执行。
+- 快照库符号链接指向沙箱只读目录。下载的 `2024-06-21-jp-shugiin-r6-60.html` 与核对用的 `2026-12-01-jp-egov-family-stay-2027.xml` 均在 `<scratchpad>`。XML 已有同哈希归档。
+- Git 暂存和提交由统筹执行。
+
+## 4. 发现与建议
+
+- 本次结果只判定受扶养配偶或子女所依赖的担保人在留资格。跨施行日在审申请的个案处分、转换资格或其他家属在留路径均需另查适用依据，见 PD-540。

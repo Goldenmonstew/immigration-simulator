@@ -3,6 +3,7 @@ import {
   japanRevocationExclusion,
 } from '@uk-immigration/engine';
 import {
+  japanFamilyStaySponsorOptions,
   japanFull2026_11,
   japanRevocation2027_04,
 } from '@uk-immigration/policy-data';
@@ -95,6 +96,16 @@ export const basicFields = (hasResidenceRoute: boolean) => [
   date('applicationDate', false, 'applicationDate', 'baseline'),
   actualDate('dateOfBirth'),
 ];
+export const familyStaySponsorField = {
+  ...choice('familyStaySponsor', japanFamilyStaySponsorOptions),
+  name: 'sponsorStatus',
+};
+export const familyStayFields = [
+  { ...bool('familyStaySelected'), name: 'selected' },
+  familyStaySponsorField,
+  { ...date('familyStaySponsor'), name: 'sponsorStatusOn' },
+];
+
 export const tripFields = [
   date('departed', true),
   date('returned', true),

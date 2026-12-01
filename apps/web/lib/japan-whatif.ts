@@ -42,6 +42,7 @@ export const japanFocusControls = {
 };
 
 const focusByCondition: Record<string, keyof typeof japanFocusControls> = {
+  'jp.family-stay.sponsor-status': 'date',
   'jp.pr.continuous-stay': 'date',
   'jp.pr.qualifying-status-stay': 'date',
   'jp.pr.married-life': 'date',

@@ -142,13 +142,20 @@ export const japanModule: CountryModule<JapanDraft, JapanWhatIf> = {
     );
   },
   run,
-  resultNotes: (_draft, result) => ({
-    notices: result?.columns.some(
+  resultNotes: (_draft, result) => {
+    const reform = result?.columns.find(
       ({ id }) => id === japanRevocation2027_04.ruleSetId,
-    )
-      ? ['jp.result.reformNotice']
-      : [],
-  }),
+    );
+    return {
+      notices: reform
+        ? [
+            reform.pathways.some(({ id }) => id === 'jp.family-stay')
+              ? 'jp.result.familyStayReformNotice'
+              : 'jp.result.reformNotice',
+          ]
+        : [],
+    };
+  },
   whatif: japanWhatIf,
   policy: japanPolicy,
 };

@@ -40,11 +40,19 @@ export const zhCN = {
     '原计划于 {date} 出境。请在问卷中确认当天是否已经出境。',
   'jp.result.confirmDeparture':
     '请在问卷中确认，您于 {date} 实际出境时是否向入国审查官表明了返日意图。',
-  'jp.policy.revocationTitle': '永住取消与职权变更（修正入管法）',
+  'jp.policy.revocationTitle': '修正入管法：永住取消、职权变更与家族滞在',
   'jp.policy.enactedFrom': '已立法，{date} 起生效',
   'jp.policy.revocationChange': '永住者新增取消事由与职权变更',
   'jp.policy.revocationSummary':
     '修正后的入管法第22条の4第1項第8・9号增加义务违反、故意不缴公租公課和所列罪名的拘禁刑三项取消事由。法务大臣拟据此取消永住时，依第22条の6原则上变更为其他在留资格，多数为定住者。认定不宜继续在留时例外。永住许可要件本身不变。',
+  'jp.policy.familyStayChange': '家族滞在的担保资格范围调整',
+  'jp.policy.familyStaySummary':
+    '企業内転勤第2号与育成就労不在担保范围内。特定技能1号继续排除。施行时仍持旧企業内転勤者在原期限内视为第1号。',
+  'jp.family-stay': '家族滞在 · 担保人在留资格',
+  'jp.whatif.familyStayDateEvidence':
+    '家族滞在的担保人答案保留在原评估日。请到问卷确认新日期的资格。',
+  'jp.result.familyStayReformNotice':
+    '改革栏的家族滞在检查按评估当天生效的条文核对担保人在留资格。修法施行日见徽章。',
   'jp.result.reformNotice':
     '第二栏显示已经立法的永住取消新规则。施行日见徽章，各路径标明评估日期和适用时间。',
 };
@@ -103,17 +111,29 @@ export const en: Record<keyof typeof zhCN, string> = {
   'jp.result.confirmDeparture':
     'Please confirm in the questionnaire whether you declared your intention to return to the immigration officer when you departed on {date}.',
   'jp.policy.revocationTitle':
-    'Revoking or converting permanent residence (amended Immigration Control Act)',
+    'Amended Immigration Control Act: permanent residence revocation and conversion, and Dependent status',
   'jp.policy.enactedFrom': 'Enacted, in force from {date}',
   'jp.policy.revocationChange':
     'New revocation grounds for permanent residents and conversion by the minister',
   'jp.policy.revocationSummary':
     'Amended Article 22-4(1) items 8 and 9 add three grounds: breach of duties under the Act, intentional non-payment of public charges, and a custodial sentence for a listed offence. If the Minister proposes revocation on these grounds, Article 22-6 calls for conversion to another status, usually Long-Term Resident, unless continued stay is deemed inappropriate. The existing requirements for permanent residence stay in place.',
+  'jp.policy.familyStayChange': 'Sponsor scope for Dependent (家族滞在) status',
+  'jp.policy.familyStaySummary':
+    'The sponsor scope excludes Intra-company Transferee (ii) and Employment for Skill Development. Specified Skilled Worker (i) remains excluded. Existing Intra-company Transferees at commencement are treated as holding category (i) until their original period expires.',
+  'jp.family-stay': 'Dependent (家族滞在) · sponsor’s status',
+  'jp.whatif.familyStayDateEvidence':
+    'The Dependent status answer stays attached to its original assessment date. Confirm the sponsor’s status on the new date in the questionnaire.',
+  'jp.result.familyStayReformNotice':
+    'The Dependent status check in the reform column uses the provision in force on the assessment date. The badge gives the amendment’s commencement date.',
   'jp.result.reformNotice':
     'The second column shows the enacted rules on revoking permanent residence. The badge gives the commencement date, and each pathway shows its assessment date and when the rules apply.',
 };
 
 export const japanConditionTitles = {
+  'jp.family-stay.sponsor-status': [
+    '担保资格属于法定范围',
+    'Sponsor’s status falls within the statutory scope',
+  ],
   'jp.pr.continuous-stay': ['连续在留', 'Continuous stay'],
   'jp.pr.qualifying-status-stay': [
     '合资格在留年限',

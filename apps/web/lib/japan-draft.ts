@@ -2,6 +2,7 @@ import {
   clearJapanPrFilingEvidence,
   clearJapanTalentMaintenance,
   isJapanReturnComparison,
+  japanFamilyStaySelected,
   japanOrdinaryFiling,
   japanRevocationAnswerKeys,
   japanRevocationEvidenceKeys,
@@ -25,6 +26,7 @@ import type { CountryDraft, DraftReadMode } from './country-module';
 import { today, validDate } from './questionnaire';
 import {
   basicFields,
+  familyStayFields,
   tripList,
   prRouteFields,
   natRouteFields,
@@ -416,6 +418,10 @@ function activeJapanPrEvidence({
 // Only evidence from currently visible steps can leave that editing context.
 export function activeJapanAnswers(draft: JapanDraft): JapanDraft {
   draft = datedJapanAnswers(draft);
+  if (draft.familyStay && !japanFamilyStaySelected(draft)) {
+    draft = { ...draft };
+    delete draft.familyStay;
+  }
   const visible = japanSteps(draft).map(({ step }) => step);
   const history = visible.includes(1);
   const trips = history ? draft.trips : [];
@@ -668,11 +674,14 @@ function checkStep(
   switch (step) {
     case 0:
       fields(basicFields(hasJapanResidenceRoute(draft)), draft, 'jp');
+      if (draft.familyStay)
+        fields(familyStayFields, draft.familyStay, 'jp-family-stay');
       if (
         submitting &&
         !pr.routes.length &&
         !nat.routes.length &&
-        !reentry.length
+        !reentry.length &&
+        !japanFamilyStaySelected(draft)
       )
         errors['jp-routes'] = 'jp.form.routeError';
       break;
@@ -947,6 +956,7 @@ function readJapanDraft(
     typeof value.stayStart !== 'string' ||
     (value.tripsForReentryOnly !== undefined &&
       typeof value.tripsForReentryOnly !== 'boolean') ||
+    (value.familyStay !== undefined && !isRecord(value.familyStay)) ||
     !Array.isArray(value.trips) ||
     !value.trips.every(isRecord) ||
     !isRecord(value.permanentResidence) ||
