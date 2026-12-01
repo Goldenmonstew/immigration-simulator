@@ -2,6 +2,7 @@ import {
   AU_FULL_PATHWAYS,
   AU_PERMANENT_SUBCLASSES,
   AU_TEMPORARY_SUBCLASSES,
+  australiaVisitorVisaFields,
   type AuFullPathId,
 } from '@uk-immigration/engine';
 import {
@@ -10,6 +11,7 @@ import {
   australia2026_11,
 } from '@uk-immigration/policy-data';
 import type { auFormZh } from '../i18n/countries/australia-form';
+import type { AustraliaDraft } from './australia-draft';
 
 type Suffix<P extends string> =
   Extract<
@@ -50,7 +52,12 @@ export type AustraliaField = {
       /** Option labels that differ from the shared option text. */
       labels?: Partial<Record<AuOption, AuOption>>;
     }
-  | { type: 'group' | 'list'; fields: AustraliaField[] }
+  | { type: 'group'; fields: AustraliaField[] }
+  | {
+      type: 'list';
+      fields: AustraliaField[];
+      rowFields?: (row: object) => AustraliaField[];
+    }
   | {
       type: 'union-group';
       literals: readonly AuOption[];
@@ -165,6 +172,21 @@ const section48Options = [
 ] as const;
 const complianceOptions = ['complied', 'minor-breach', 'not-complied'] as const;
 const findingOptions = ['confirmed', 'refused', 'pending'] as const;
+const visitorFields = [
+  date(
+    'visitorApplicationDate',
+    false,
+    'visitorApplicationDate',
+    'visitorApplicationDateHint',
+  ),
+  choice('visitorWaiver', ['not-waived', 'waived-general', 'waived-skilled']),
+  date(
+    'visitorWaiverDate',
+    false,
+    'visitorWaiverDate',
+    'visitorWaiverDateHint',
+  ),
+];
 
 export const step0Fields: AustraliaField[] = [
   date('simulationDate', true, 'simulationDate', 'simulationDateHint'),
@@ -190,6 +212,7 @@ export const step0Fields: AustraliaField[] = [
       choice('subclass', subclasses, 'subclass', true),
       date('from', true),
       date('to'),
+      ...visitorFields,
     ],
   },
   {
@@ -200,6 +223,27 @@ export const step0Fields: AustraliaField[] = [
     fields: [date('departed', true), date('returned', true)],
   },
 ];
+
+export function australiaStep0Fields(draft: AustraliaDraft): AustraliaField[] {
+  return step0Fields.map((field) => {
+    if (field.type !== 'list' || field.name !== 'visas') return field;
+    return {
+      ...field,
+      rowFields(row) {
+        const { application, waiver, waiverDate } = australiaVisitorVisaFields(
+          draft,
+          row,
+        );
+        return field.fields.filter(({ name }) => {
+          if (name === 'visitorApplicationDate') return application;
+          if (name === 'visitorWaiver') return waiver;
+          if (name === 'visitorWaiverDate') return waiverDate;
+          return true;
+        });
+      },
+    };
+  });
+}
 
 export const englishFields: AustraliaField[] = [
   choice('passport', ['CA', 'NZ', 'IE', 'GB', 'US', 'other']),

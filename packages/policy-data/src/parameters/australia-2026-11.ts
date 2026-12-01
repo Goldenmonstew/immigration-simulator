@@ -553,7 +553,10 @@ export const auPublicCriteria = {
   },
   // Visitor visas applied for from this date always carry condition 8503.
   visitorNoFurtherStay: {
-    value: { appliedFrom: '2026-11-28', subclasses: ['600', '601', '651'] },
+    value: {
+      appliedFrom: '2026-11-28',
+      subclasses: ['600', '601', '651'] as const,
+    },
     sources: [
       {
         srcId: 'SRC-560',
@@ -579,6 +582,20 @@ function australianVisaTariff(
 // First instalments are ordered primary / additional adult / additional minor.
 // The second instalment is per chargeable adult, subject to each item's exemptions.
 export const auCharges = {
+  verifiedThrough: {
+    value: '2026-12-01',
+    sources: [
+      {
+        srcId: 'SRC-680',
+        locator:
+          'All versions; Compilation 293 vol 1, regs 2.12C, 5.37 and Sch 1',
+      },
+      { srcId: 'SRC-600', locator: 'Sch 1 items 7, 11, 17–18' },
+      { srcId: 'SRC-601', locator: 'Schs 1–3 (417 and 462)' },
+      { srcId: 'SRC-682', locator: 'Current compilation, s 6(2)' },
+      { srcId: 'SRC-683', locator: 'Current compilation, Sch 3 items 5–18' },
+    ],
+  },
   effectiveFrom: {
     value: '2026-07-01',
     sources: [

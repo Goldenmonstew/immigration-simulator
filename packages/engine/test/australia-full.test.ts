@@ -1267,3 +1267,172 @@ test('an unfinished partner questionnaire does not force a negative long-term re
     }).status,
   ).toBe('MET');
 });
+
+const visitorRow = {
+  subclass: '600',
+  from: '2026-11-29',
+  to: '2026-11-30',
+  visitorApplicationDate: '2026-11-28',
+  visitorWaiver: 'not-waived',
+  visitorWaiverDate: '2026-12-01',
+} as const;
+const visitorLodgement = {
+  simulationDate: '2026-12-01',
+  firstArrival: '2022-01-01',
+  trips: [],
+  locationAtApplication: 'onshore',
+  locationAtDecision: 'onshore',
+  permissibleOnshoreVisa: true,
+  noFurtherStay: 'clear',
+} satisfies AuFullRequest;
+const visitorCheck = (r: Partial<AuFullRequest> = {}) =>
+  get('AU-186-DE', 'AU-lodgement-location', {
+    ...visitorLodgement,
+    visas: [visitorRow],
+    ...r,
+  });
+
+test.each(['600', '601', '651'] as const)(
+  'uses the original %s application date at the SRC-560 cutoff, even after the visa expires',
+  (subclass) => {
+    expect(
+      visitorCheck({ visas: [{ ...visitorRow, subclass }] }),
+    ).toMatchObject({
+      status: 'NOT_MET',
+      sources: expect.arrayContaining([
+        { srcId: 'SRC-560', locator: 'Sch 1 item 6 (Sch 13 item 17101)' },
+      ]),
+    });
+    expect(
+      visitorCheck({
+        visas: [
+          { ...visitorRow, subclass, visitorApplicationDate: '2026-11-27' },
+        ],
+      }).status,
+    ).toBe('MET');
+  },
+);
+
+test('distinguishes no visitor application date, absent waiver evidence and confirmed no waiver', () => {
+  for (const row of [
+    { ...visitorRow, visitorApplicationDate: undefined },
+    { ...visitorRow, visitorApplicationDate: '2026-12-01' },
+    { ...visitorRow, visitorWaiver: undefined },
+    { ...visitorRow, visitorWaiverDate: undefined },
+  ]) {
+    expect(visitorCheck({ visas: [row] })).toMatchObject({
+      status: 'UNKNOWN',
+      pendingDetails: ['PD-550'],
+    });
+  }
+  expect(visitorCheck().status).toBe('NOT_MET');
+  expect(visitorCheck({ trips: undefined })).toMatchObject({
+    status: 'UNKNOWN',
+    pendingDetails: ['PD-550'],
+  });
+  expect(
+    visitorCheck({
+      visas: [{ ...visitorRow, visitorApplicationDate: '2026-11-27' }],
+      noFurtherStay: 'barred',
+    }).status,
+  ).toBe('NOT_MET');
+  expect(
+    visitorCheck({
+      visas: [{ ...visitorRow, visitorApplicationDate: '2026-11-27' }],
+      noFurtherStay: undefined,
+    }).status,
+  ).toBe('UNKNOWN');
+});
+
+test('rechecks dates without clearing a visitor waiver or applying it before it is effective', () => {
+  for (const [simulationDate, expected] of [
+    ['2026-11-28', 'MET'],
+    ['2026-11-29', 'UNKNOWN'],
+    ['2026-11-30', 'NOT_MET'],
+    ['2026-12-01', 'UNKNOWN'],
+    ['2026-12-02', 'MET'],
+  ]) {
+    expect(
+      visitorCheck({
+        simulationDate,
+        visas: [
+          {
+            ...visitorRow,
+            visitorWaiver: 'waived-general',
+          },
+        ],
+      }).status,
+      simulationDate,
+    ).toBe(expected);
+  }
+  expect(visitorCheck({ simulationDate: '2026-12-02' })).toMatchObject({
+    status: 'UNKNOWN',
+    pendingDetails: ['PD-550'],
+  });
+  expect(
+    visitorCheck({ permissibleOnshoreVisa: false, trips: undefined }).status,
+  ).toBe('NOT_MET');
+});
+
+test('holds the 8503 check to the last entry and accounts for replacement by another substantive visa', () => {
+  const current = { ...visitorRow, to: undefined };
+  const entry = { departed: '2026-11-29', returned: '2026-12-02' };
+  const r: Partial<AuFullRequest> = {
+    simulationDate: '2026-12-03',
+    trips: [entry],
+  };
+  const checked = { ...current, visitorWaiverDate: '2026-12-03' };
+  expect(visitorCheck({ ...r, visas: [checked] }).status).toBe('NOT_MET');
+  expect(
+    visitorCheck({
+      ...r,
+      visas: [checked, { subclass: 'bridging', from: '2026-11-30' }],
+    }).status,
+  ).toBe('NOT_MET');
+  expect(
+    visitorCheck({
+      ...r,
+      visas: [checked, { subclass: '482', from: '2026-11-30' }],
+    }).status,
+  ).toBe('MET');
+  expect(visitorCheck({ ...r, visas: [visitorRow] }).status).toBe('MET');
+});
+
+test('checks the original onshore partner date and the scope of a skilled waiver', () => {
+  const r: AuFullRequest = {
+    ...visitorLodgement,
+    simulationDate: '2026-12-03',
+    locationAtApplication: 'offshore',
+    partnerApplication: { lodged: '2026-11-30', stream: 'onshore' },
+    partner: { onshoreStatus: 'substantive', noFurtherStay: 'clear' },
+    visas: [{ ...visitorRow, visitorWaiver: 'waived-general' }],
+  };
+  const partnerCheck = (request: AuFullRequest) =>
+    get('AU-PARTNER', 'AU-PARTNER-onshore-status', request).status;
+  expect(partnerCheck(r)).toBe('NOT_MET');
+  expect(
+    partnerCheck({
+      ...r,
+      partnerApplication: {
+        lodged: '2026-11-27',
+        stream: 'onshore',
+      },
+    }),
+  ).toBe('MET');
+  const narrow = [{ ...visitorRow, visitorWaiver: 'waived-skilled' }] as const;
+  const withNarrowWaiver = {
+    ...visitorLodgement,
+    simulationDate: '2026-12-03',
+    visas: [...narrow],
+  };
+  expect(visitorCheck(withNarrowWaiver).status).toBe('MET');
+  expect(get('AU-RRV', 'AU-RRV-clearance', withNarrowWaiver).status).toBe(
+    'NOT_MET',
+  );
+  expect(get('AU-858', 'AU-lodgement-location', withNarrowWaiver).status).toBe(
+    'NOT_MET',
+  );
+  expect(visitorCheck({ locationAtApplication: 'offshore' }).status).toBe(
+    'MET',
+  );
+});

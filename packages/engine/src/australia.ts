@@ -1,4 +1,7 @@
-import { australia2026_11 as au } from '@uk-immigration/policy-data';
+import {
+  auPublicCriteria,
+  australia2026_11 as au,
+} from '@uk-immigration/policy-data';
 import { addDays, addMonths, addYears, daysBetween } from './dates';
 import { Days, HORIZON_YEARS, afterYears } from './pilot';
 import type {
@@ -33,6 +36,7 @@ export const AU_TEMPORARY_SUBCLASSES = [
   '309',
   'bridging-trt',
   'bridging',
+  ...auPublicCriteria.visitorNoFurtherStay.value.subclasses,
   'other-temporary',
 ] as const;
 
@@ -46,6 +50,11 @@ export interface AuVisa {
   from: IsoDate;
   /** Last day in effect; absent = still in effect. */
   to?: IsoDate;
+  /** Date this visitor visa application was made, rather than when it was granted. */
+  visitorApplicationDate?: IsoDate;
+  visitorWaiver?: 'not-waived' | 'waived-general' | 'waived-skilled';
+  /** Date checked for no waiver, or date the waiver was granted. */
+  visitorWaiverDate?: IsoDate;
 }
 
 /** Left Australia on `departed`, came back on `returned`. */

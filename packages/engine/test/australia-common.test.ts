@@ -638,3 +638,25 @@ test('fees distinguish a historical combined lodgement, current tariff and futur
     'may still request police certificates',
   );
 });
+
+test('verified fees distinguish the old cutoff, surcharge commencement, and first unverified day', () => {
+  const app = (lodged: string) =>
+    cost('AU-PARTNER', {
+      simulationDate: '2026-12-15',
+      fees: { ...fees, partnerCategory: 'ordinary' },
+      partnerApplication: { lodged, stream: 'onshore' },
+    });
+  for (const [lodged, status, amount] of [
+    ['2026-11-23', 'MET', '20,505'],
+    ['2026-11-24', 'MET', '20,505'],
+    ['2026-11-27', 'MET', '20,505'],
+    ['2026-11-28', 'MET', '25,005'],
+    ['2026-12-01', 'MET', '25,005'],
+    ['2026-12-02', 'UNKNOWN', '25,005'],
+  ]) {
+    expect(app(lodged), lodged).toMatchObject({
+      status,
+      explanation: expect.stringContaining('Family total AUD ' + amount),
+    });
+  }
+});

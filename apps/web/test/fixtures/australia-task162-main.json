@@ -1,0 +1,2356 @@
+{
+  "commit": "f118aa570eab9b0e2319ed90e877a905da025362",
+  "cases": [
+    {
+      "name": "old cutoff across all pathways",
+      "raw": {
+        "version": 1,
+        "completed": true,
+        "step": 6,
+        "simulationDate": "2026-11-23",
+        "dateOfBirth": "1990-07-12",
+        "firstArrival": "2020-09-05",
+        "visas": [
+          {
+            "subclass": "other-temporary",
+            "from": "2020-08-28",
+            "to": "2023-06-30"
+          },
+          {
+            "subclass": "491",
+            "from": "2023-07-01"
+          }
+        ],
+        "trips": [
+          {
+            "departed": "2023-02-01",
+            "returned": "2023-02-12"
+          }
+        ],
+        "locationAtApplication": "onshore",
+        "locationAtDecision": "onshore",
+        "permissibleOnshoreVisa": true,
+        "noFurtherStay": "clear",
+        "section48History": "none",
+        "regional": {
+          "assessmentYears": [2024, 2025, 2026]
+        },
+        "partner": {
+          "stream": "onshore",
+          "onshoreStatus": "substantive"
+        },
+        "citizenship": {
+          "medicalBranch": "none"
+        },
+        "fees": {
+          "pacificRegionalPassport": false,
+          "additionalAdults": 1,
+          "additionalMinors": 1,
+          "chargeablePrimaryApplicant": false,
+          "chargeableAdditionalAdults": 0,
+          "partnerCategory": "ordinary",
+          "paperReturnApplication": false,
+          "regionalPosition": false,
+          "employerAnnualTurnover": 10000000,
+          "citizenship": {
+            "concessionCard": "none",
+            "otherExemption": false,
+            "qualifyingPermanentForcesDays": 0,
+            "previousApplicationWithTest": "none"
+          }
+        },
+        "english": {
+          "passport": "GB"
+        }
+      },
+      "locale": "en",
+      "link": "eyJjb3VudHJ5IjoiYXUiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJjb21wbGV0ZWQiOnRydWUsInN0ZXAiOjYsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsImRhdGVPZkJpcnRoIjoiMTk5MC0wNy0xMiIsImZpcnN0QXJyaXZhbCI6IjIwMjAtMDktMDUiLCJ2aXNhcyI6W3sic3ViY2xhc3MiOiJvdGhlci10ZW1wb3JhcnkiLCJmcm9tIjoiMjAyMC0wOC0yOCIsInRvIjoiMjAyMy0wNi0zMCJ9LHsic3ViY2xhc3MiOiI0OTEiLCJmcm9tIjoiMjAyMy0wNy0wMSJ9XSwidHJpcHMiOlt7ImRlcGFydGVkIjoiMjAyMy0wMi0wMSIsInJldHVybmVkIjoiMjAyMy0wMi0xMiJ9XSwibG9jYXRpb25BdEFwcGxpY2F0aW9uIjoib25zaG9yZSIsImxvY2F0aW9uQXREZWNpc2lvbiI6Im9uc2hvcmUiLCJwZXJtaXNzaWJsZU9uc2hvcmVWaXNhIjp0cnVlLCJub0Z1cnRoZXJTdGF5IjoiY2xlYXIiLCJzZWN0aW9uNDhIaXN0b3J5Ijoibm9uZSIsInJlZ2lvbmFsIjp7ImFzc2Vzc21lbnRZZWFycyI6WzIwMjQsMjAyNSwyMDI2XX0sInBhcnRuZXIiOnsic3RyZWFtIjoib25zaG9yZSIsIm9uc2hvcmVTdGF0dXMiOiJzdWJzdGFudGl2ZSJ9LCJjaXRpemVuc2hpcCI6eyJtZWRpY2FsQnJhbmNoIjoibm9uZSJ9LCJmZWVzIjp7InBhY2lmaWNSZWdpb25hbFBhc3Nwb3J0IjpmYWxzZSwiYWRkaXRpb25hbEFkdWx0cyI6MSwiYWRkaXRpb25hbE1pbm9ycyI6MSwiY2hhcmdlYWJsZVByaW1hcnlBcHBsaWNhbnQiOmZhbHNlLCJjaGFyZ2VhYmxlQWRkaXRpb25hbEFkdWx0cyI6MCwicGFydG5lckNhdGVnb3J5Ijoib3JkaW5hcnkiLCJwYXBlclJldHVybkFwcGxpY2F0aW9uIjpmYWxzZSwicmVnaW9uYWxQb3NpdGlvbiI6ZmFsc2UsImVtcGxveWVyQW5udWFsVHVybm92ZXIiOjEwMDAwMDAwLCJjaXRpemVuc2hpcCI6eyJjb25jZXNzaW9uQ2FyZCI6Im5vbmUiLCJvdGhlckV4ZW1wdGlvbiI6ZmFsc2UsInF1YWxpZnlpbmdQZXJtYW5lbnRGb3JjZXNEYXlzIjowLCJwcmV2aW91c0FwcGxpY2F0aW9uV2l0aFRlc3QiOiJub25lIn19LCJlbmdsaXNoIjp7InBhc3Nwb3J0IjoiR0IifX19",
+      "direct": {
+        "header": "zTL6u2TnPM7yLG_mZr-5CWShddOVjg2pfBwAjLPwGPM",
+        "pathways": {
+          "AU-186-TRT": {
+            "checks": "pjV3i5nzGObuuR_wv2IhqkXG9RYIRc1i5etJ5mbrRqY",
+            "summary": "jBwaeLNCyOh3GMEUh0v_O9kQBm3wCAo1rGVlWLO5tUI",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "5JjcZ04OM4V6sp-1sHKzOzKYrEPnJLH4mNpEE0i-VBk"
+              },
+              "AU-FEES-EMPLOYER": {
+                "main": "q_4C2u3h3yvaVTrrgKlX5m1Qg-sDsfBF20WXxK51l2c"
+              }
+            }
+          },
+          "AU-186-DE": {
+            "checks": "nww15m4J5DZdT_58UEuyCvKcvhp1nxtxM943WysiIpY",
+            "summary": "0TkqkdGvl_jokfJfG24-9RHe6VnR0ADufHgOXJxkODc",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "5JjcZ04OM4V6sp-1sHKzOzKYrEPnJLH4mNpEE0i-VBk"
+              },
+              "AU-FEES-EMPLOYER": {
+                "main": "q_4C2u3h3yvaVTrrgKlX5m1Qg-sDsfBF20WXxK51l2c"
+              }
+            }
+          },
+          "AU-189-PT": {
+            "checks": "cHnXWGoZLaeqC_1q56TKHS-CmWU-eC3Bu8gX7Dd8JUo",
+            "summary": "4Hra1Ng0vftaOCHNosc9uxvE3DqmYEw9k8HQnFVSrJE",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "ve8pC_Xso3ErLUqbXekMTGJIJCnq0t6_oVGY15QwAps"
+              }
+            }
+          },
+          "AU-190": {
+            "checks": "eIFaH6-nryDbDaEXZFoO_FuOvy5f-MtAoN98OUnbJ7A",
+            "summary": "9oFmXtEhJIZm9ByHImmAmu0MfEtHTaGLbMoglRUj97k",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "JRsnG8u1UscUDpDtAC4MGq5m1gf3oxCJ0pu3XqGC9Bs"
+              }
+            }
+          },
+          "AU-191": {
+            "checks": "NOWcFChE-iZCSEagSO88Y-nK1YWxovi-FIEL6Wrb_Ww",
+            "summary": "pOgt1z1JcfDqgTtLKByfC-7vewPkD5Cnf95lYkPTsG4",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "H98RqanWQDR6A0Ph4Yvvt7keu-i5uKTMrH7pjvjolI8"
+              }
+            }
+          },
+          "AU-189-HK": {
+            "checks": "uhKwbu3Ujjq0HxfKhu0puij8HT16oWNb-XXWh-doImk",
+            "summary": "aCd0Xcz8HaoyMpPRdNiUJUKU40wzfCtb5noMYSAUANE",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "ve8pC_Xso3ErLUqbXekMTGJIJCnq0t6_oVGY15QwAps"
+              }
+            }
+          },
+          "AU-191-HK": {
+            "checks": "Ut4zvaS7SmvpV6y26A9iercDt-svvfjv4vKbzgKa-Vc",
+            "summary": "aGnWy7gUEPPEyp-b_cWG7PVBeQ8ikitDy4LgLiRPL1s",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "V__gSRyaJg2rOjGFJOCP30Wia_IcH9_JHWSmCNyne_g"
+              }
+            }
+          },
+          "AU-PARTNER": {
+            "checks": "3-bB0ECr169MLQr6fP9GNtZqOmzKnynZvKNphPxfzzk",
+            "summary": "RQOON7_tfHE7lCuc8FQMDV0CdWYC_ikexnEG5vkEoTw",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "XI4CImJB1HnVimIf0jzTkRSP8299X_9k5pk5h-6ooq8"
+              }
+            }
+          },
+          "AU-858": {
+            "checks": "rjQdwXo7AOlxtDJdNM7hRTFlg2vAzww14FfGZdA1eVU",
+            "summary": "x-BlQNsVfTXcWGa2eUqiKnjDgFLEPKKF3NPOlYHVWwg",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "a_sV70UIBiHD_pQbN8JuSU6hpmcezBUHHRZaGWccZ0w"
+              }
+            }
+          },
+          "AU-RRV": {
+            "checks": "h9fHmyNaESJ3N73uerQqVBNmB3npif5c77HqdrVoS4I",
+            "summary": "et8fzqR5JWKzhLS9RsIjSRedTsHTrKxc68tccoXD59k",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "01-SOwwVZ7ZXQbO_p2-XqIBHaCNDNOOTtMl7CIVs1ks"
+              }
+            }
+          },
+          "AU-CITIZENSHIP": {
+            "checks": "hYZui3aNd7C-_iks-GxIiCIjjkpIyVQkXy0a9V1pNe0",
+            "summary": "WHJKNr1wDi0MroC3oXaC7sUXXO213SH6GBCPp6F5q0Y",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "FrdUvaNcegoYD6r4pAxrFkJRRLOCsDh4uw35ZNJtnH4"
+              }
+            }
+          }
+        }
+      },
+      "web": {
+        "header": "zTL6u2TnPM7yLG_mZr-5CWShddOVjg2pfBwAjLPwGPM",
+        "pathways": {
+          "AU-186-TRT": {
+            "checks": "jJvo3fbEI31vqzfhdBcFHwNZIlEwG4D8Ar9dIQ6US-0",
+            "summary": "jBwaeLNCyOh3GMEUh0v_O9kQBm3wCAo1rGVlWLO5tUI",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "cfCTaiPIWV2e76E7NCgwf3clXM3lYROCh8S9bM5Z2tU"
+              },
+              "AU-FEES-EMPLOYER": {
+                "main": "nx3EBSeastnVOZK9U85HW0FAOs_8-vz8U4hqJ7ZuBwk"
+              }
+            }
+          },
+          "AU-186-DE": {
+            "checks": "QJqhdSL7WICKJmMHeWo4pmTNaDWlNqYSsNV3lTZffjM",
+            "summary": "0TkqkdGvl_jokfJfG24-9RHe6VnR0ADufHgOXJxkODc",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "cfCTaiPIWV2e76E7NCgwf3clXM3lYROCh8S9bM5Z2tU"
+              },
+              "AU-FEES-EMPLOYER": {
+                "main": "nx3EBSeastnVOZK9U85HW0FAOs_8-vz8U4hqJ7ZuBwk"
+              }
+            }
+          },
+          "AU-189-PT": {
+            "checks": "wBYOvZ1pT7MxI-wr5lOpOMhvZwY0TZ7nyjPz6Oz6E2k",
+            "summary": "4Hra1Ng0vftaOCHNosc9uxvE3DqmYEw9k8HQnFVSrJE",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "X7D1LlN67QMXn8C2QtufYo1h8GlBEkyJyXLkjPirZIs"
+              }
+            }
+          },
+          "AU-190": {
+            "checks": "-Dtkz2P918mANDxO10Ez4Cn_zxgszurKKMu_gwHz0ks",
+            "summary": "9oFmXtEhJIZm9ByHImmAmu0MfEtHTaGLbMoglRUj97k",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "J04ygVZ6c99-KnNmcsIVPkcnfYg5RCeGtTJb10azAYc"
+              }
+            }
+          },
+          "AU-191": {
+            "checks": "TTg-jtkC6XM4R4QUkvo1HynZN57y8wMi3mXoQbLdyww",
+            "summary": "pOgt1z1JcfDqgTtLKByfC-7vewPkD5Cnf95lYkPTsG4",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "-I_KxcYiZzXYSGzMSwlYyAGg-H5HclA7A0wXfUoA26c"
+              }
+            }
+          },
+          "AU-189-HK": {
+            "checks": "IcYXyhLBSX-kwT9BBzNLMJ3S0JkL5OIrkA1qMtzBqao",
+            "summary": "aCd0Xcz8HaoyMpPRdNiUJUKU40wzfCtb5noMYSAUANE",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "X7D1LlN67QMXn8C2QtufYo1h8GlBEkyJyXLkjPirZIs"
+              }
+            }
+          },
+          "AU-191-HK": {
+            "checks": "_e03Hj4W1K7KRPUjWOQ0F9lQRKRE1dBYUY_nwaequUg",
+            "summary": "aGnWy7gUEPPEyp-b_cWG7PVBeQ8ikitDy4LgLiRPL1s",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "i7FSyELanGsufe7NP8wTmNnspZp4E-vcZKgW_-LCBmM"
+              }
+            }
+          },
+          "AU-PARTNER": {
+            "checks": "Ite1sEGEHRZv1-uWzvR4Tw4BLC6ChLsFshhZqJp6yA8",
+            "summary": "RQOON7_tfHE7lCuc8FQMDV0CdWYC_ikexnEG5vkEoTw",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "O9uwIgRFJ3G8sKBzyOd4ks53lJawBGwG0f1T0C7BntU"
+              }
+            }
+          },
+          "AU-858": {
+            "checks": "HtRta-kfXJ07sl2F4_WB-hFo3-EvR0nKm3kRrWmfD6A",
+            "summary": "x-BlQNsVfTXcWGa2eUqiKnjDgFLEPKKF3NPOlYHVWwg",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "I77e0fMoEvt9G-JmfLF-YRVgr3ShZBFWTOWmGgo2HFo"
+              }
+            }
+          },
+          "AU-RRV": {
+            "checks": "K4Y27TfsedRy4YuYi7B3V0JN4OHHjn16Sfs7SQmyoTs",
+            "summary": "et8fzqR5JWKzhLS9RsIjSRedTsHTrKxc68tccoXD59k",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "chGBoqNKarQKf-6hrPANV0e-AT8PPeRPqZyXa6j2Fgg"
+              }
+            }
+          },
+          "AU-CITIZENSHIP": {
+            "checks": "uocrEIwLoKNKYKEyTSVXgLEHTzI9OGO7KZ-HE3TUHLc",
+            "summary": "WHJKNr1wDi0MroC3oXaC7sUXXO213SH6GBCPp6F5q0Y",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "KSzWpHTFE22Fe4BrA9f445KStnJfRSk8gnsdMgQh6fw"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "day after old cutoff across all pathways",
+      "raw": {
+        "version": 1,
+        "completed": true,
+        "step": 6,
+        "simulationDate": "2026-11-24",
+        "dateOfBirth": "1990-07-12",
+        "firstArrival": "2020-09-05",
+        "visas": [
+          {
+            "subclass": "other-temporary",
+            "from": "2020-08-28",
+            "to": "2023-06-30"
+          },
+          {
+            "subclass": "491",
+            "from": "2023-07-01"
+          }
+        ],
+        "trips": [
+          {
+            "departed": "2023-02-01",
+            "returned": "2023-02-12"
+          }
+        ],
+        "locationAtApplication": "onshore",
+        "locationAtDecision": "onshore",
+        "permissibleOnshoreVisa": true,
+        "noFurtherStay": "clear",
+        "section48History": "none",
+        "regional": {
+          "assessmentYears": [2024, 2025, 2026]
+        },
+        "partner": {
+          "stream": "onshore",
+          "onshoreStatus": "substantive"
+        },
+        "citizenship": {
+          "medicalBranch": "none"
+        },
+        "fees": {
+          "pacificRegionalPassport": false,
+          "additionalAdults": 1,
+          "additionalMinors": 1,
+          "chargeablePrimaryApplicant": false,
+          "chargeableAdditionalAdults": 0,
+          "partnerCategory": "ordinary",
+          "paperReturnApplication": false,
+          "regionalPosition": false,
+          "employerAnnualTurnover": 10000000,
+          "citizenship": {
+            "concessionCard": "none",
+            "otherExemption": false,
+            "qualifyingPermanentForcesDays": 0,
+            "previousApplicationWithTest": "none"
+          }
+        },
+        "english": {
+          "passport": "GB"
+        }
+      },
+      "locale": "en",
+      "link": "eyJjb3VudHJ5IjoiYXUiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJjb21wbGV0ZWQiOnRydWUsInN0ZXAiOjYsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yNCIsImRhdGVPZkJpcnRoIjoiMTk5MC0wNy0xMiIsImZpcnN0QXJyaXZhbCI6IjIwMjAtMDktMDUiLCJ2aXNhcyI6W3sic3ViY2xhc3MiOiJvdGhlci10ZW1wb3JhcnkiLCJmcm9tIjoiMjAyMC0wOC0yOCIsInRvIjoiMjAyMy0wNi0zMCJ9LHsic3ViY2xhc3MiOiI0OTEiLCJmcm9tIjoiMjAyMy0wNy0wMSJ9XSwidHJpcHMiOlt7ImRlcGFydGVkIjoiMjAyMy0wMi0wMSIsInJldHVybmVkIjoiMjAyMy0wMi0xMiJ9XSwibG9jYXRpb25BdEFwcGxpY2F0aW9uIjoib25zaG9yZSIsImxvY2F0aW9uQXREZWNpc2lvbiI6Im9uc2hvcmUiLCJwZXJtaXNzaWJsZU9uc2hvcmVWaXNhIjp0cnVlLCJub0Z1cnRoZXJTdGF5IjoiY2xlYXIiLCJzZWN0aW9uNDhIaXN0b3J5Ijoibm9uZSIsInJlZ2lvbmFsIjp7ImFzc2Vzc21lbnRZZWFycyI6WzIwMjQsMjAyNSwyMDI2XX0sInBhcnRuZXIiOnsic3RyZWFtIjoib25zaG9yZSIsIm9uc2hvcmVTdGF0dXMiOiJzdWJzdGFudGl2ZSJ9LCJjaXRpemVuc2hpcCI6eyJtZWRpY2FsQnJhbmNoIjoibm9uZSJ9LCJmZWVzIjp7InBhY2lmaWNSZWdpb25hbFBhc3Nwb3J0IjpmYWxzZSwiYWRkaXRpb25hbEFkdWx0cyI6MSwiYWRkaXRpb25hbE1pbm9ycyI6MSwiY2hhcmdlYWJsZVByaW1hcnlBcHBsaWNhbnQiOmZhbHNlLCJjaGFyZ2VhYmxlQWRkaXRpb25hbEFkdWx0cyI6MCwicGFydG5lckNhdGVnb3J5Ijoib3JkaW5hcnkiLCJwYXBlclJldHVybkFwcGxpY2F0aW9uIjpmYWxzZSwicmVnaW9uYWxQb3NpdGlvbiI6ZmFsc2UsImVtcGxveWVyQW5udWFsVHVybm92ZXIiOjEwMDAwMDAwLCJjaXRpemVuc2hpcCI6eyJjb25jZXNzaW9uQ2FyZCI6Im5vbmUiLCJvdGhlckV4ZW1wdGlvbiI6ZmFsc2UsInF1YWxpZnlpbmdQZXJtYW5lbnRGb3JjZXNEYXlzIjowLCJwcmV2aW91c0FwcGxpY2F0aW9uV2l0aFRlc3QiOiJub25lIn19LCJlbmdsaXNoIjp7InBhc3Nwb3J0IjoiR0IifX19",
+      "direct": {
+        "header": "zTL6u2TnPM7yLG_mZr-5CWShddOVjg2pfBwAjLPwGPM",
+        "pathways": {
+          "AU-186-TRT": {
+            "checks": "pjV3i5nzGObuuR_wv2IhqkXG9RYIRc1i5etJ5mbrRqY",
+            "summary": "jBwaeLNCyOh3GMEUh0v_O9kQBm3wCAo1rGVlWLO5tUI",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "RCo_0FrmBc6Csq7gLDA-MbhGlW6dIYEnOQW2fu5nKug",
+                "expected": "5JjcZ04OM4V6sp-1sHKzOzKYrEPnJLH4mNpEE0i-VBk",
+                "status": ["UNKNOWN", "MET"]
+              },
+              "AU-FEES-EMPLOYER": {
+                "main": "8h5GBgZen_e2RqBJVZdNDVbXdLw25Wc0UTLPZn5IcZY",
+                "expected": "q_4C2u3h3yvaVTrrgKlX5m1Qg-sDsfBF20WXxK51l2c",
+                "status": ["UNKNOWN", "MET"]
+              }
+            }
+          },
+          "AU-186-DE": {
+            "checks": "nww15m4J5DZdT_58UEuyCvKcvhp1nxtxM943WysiIpY",
+            "summary": "0TkqkdGvl_jokfJfG24-9RHe6VnR0ADufHgOXJxkODc",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "RCo_0FrmBc6Csq7gLDA-MbhGlW6dIYEnOQW2fu5nKug",
+                "expected": "5JjcZ04OM4V6sp-1sHKzOzKYrEPnJLH4mNpEE0i-VBk",
+                "status": ["UNKNOWN", "MET"]
+              },
+              "AU-FEES-EMPLOYER": {
+                "main": "8h5GBgZen_e2RqBJVZdNDVbXdLw25Wc0UTLPZn5IcZY",
+                "expected": "q_4C2u3h3yvaVTrrgKlX5m1Qg-sDsfBF20WXxK51l2c",
+                "status": ["UNKNOWN", "MET"]
+              }
+            }
+          },
+          "AU-189-PT": {
+            "checks": "cHnXWGoZLaeqC_1q56TKHS-CmWU-eC3Bu8gX7Dd8JUo",
+            "summary": "4Hra1Ng0vftaOCHNosc9uxvE3DqmYEw9k8HQnFVSrJE",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "Cn-HMzzlaqThxtQp_r3a846Ymxxq6h43YnqpBPOEJlI",
+                "expected": "ve8pC_Xso3ErLUqbXekMTGJIJCnq0t6_oVGY15QwAps",
+                "status": ["UNKNOWN", "MET"]
+              }
+            }
+          },
+          "AU-190": {
+            "checks": "eIFaH6-nryDbDaEXZFoO_FuOvy5f-MtAoN98OUnbJ7A",
+            "summary": "9oFmXtEhJIZm9ByHImmAmu0MfEtHTaGLbMoglRUj97k",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "cEE02xGkOJyplYyKXvQMwfEAX0eDRu1rfUhV9RdU944",
+                "expected": "JRsnG8u1UscUDpDtAC4MGq5m1gf3oxCJ0pu3XqGC9Bs",
+                "status": ["UNKNOWN", "MET"]
+              }
+            }
+          },
+          "AU-191": {
+            "checks": "NOWcFChE-iZCSEagSO88Y-nK1YWxovi-FIEL6Wrb_Ww",
+            "summary": "pOgt1z1JcfDqgTtLKByfC-7vewPkD5Cnf95lYkPTsG4",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "edQH8iu1eMROVWv-plt0w8CkVONtOh7ZEp-3aHHp-jo",
+                "expected": "H98RqanWQDR6A0Ph4Yvvt7keu-i5uKTMrH7pjvjolI8",
+                "status": ["UNKNOWN", "MET"]
+              }
+            }
+          },
+          "AU-189-HK": {
+            "checks": "uhKwbu3Ujjq0HxfKhu0puij8HT16oWNb-XXWh-doImk",
+            "summary": "aCd0Xcz8HaoyMpPRdNiUJUKU40wzfCtb5noMYSAUANE",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "Cn-HMzzlaqThxtQp_r3a846Ymxxq6h43YnqpBPOEJlI",
+                "expected": "ve8pC_Xso3ErLUqbXekMTGJIJCnq0t6_oVGY15QwAps",
+                "status": ["UNKNOWN", "MET"]
+              }
+            }
+          },
+          "AU-191-HK": {
+            "checks": "Ut4zvaS7SmvpV6y26A9iercDt-svvfjv4vKbzgKa-Vc",
+            "summary": "aGnWy7gUEPPEyp-b_cWG7PVBeQ8ikitDy4LgLiRPL1s",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "s1bclRYMgpHzbSIfpMaEc7B6s6sUYaInlXuOyy8eHgE",
+                "expected": "V__gSRyaJg2rOjGFJOCP30Wia_IcH9_JHWSmCNyne_g",
+                "status": ["UNKNOWN", "MET"]
+              }
+            }
+          },
+          "AU-PARTNER": {
+            "checks": "3-bB0ECr169MLQr6fP9GNtZqOmzKnynZvKNphPxfzzk",
+            "summary": "RQOON7_tfHE7lCuc8FQMDV0CdWYC_ikexnEG5vkEoTw",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "yCgxYi0aLA_tgyQxm6_S4ewvHSaXDqNchIBCCzF-38g",
+                "expected": "XI4CImJB1HnVimIf0jzTkRSP8299X_9k5pk5h-6ooq8",
+                "status": ["UNKNOWN", "MET"]
+              }
+            }
+          },
+          "AU-858": {
+            "checks": "rjQdwXo7AOlxtDJdNM7hRTFlg2vAzww14FfGZdA1eVU",
+            "summary": "x-BlQNsVfTXcWGa2eUqiKnjDgFLEPKKF3NPOlYHVWwg",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "brAQlBUZfSFU-myFFpQyCPOSkDehxCQranl_9Cq_rXA",
+                "expected": "a_sV70UIBiHD_pQbN8JuSU6hpmcezBUHHRZaGWccZ0w",
+                "status": ["UNKNOWN", "MET"]
+              }
+            }
+          },
+          "AU-RRV": {
+            "checks": "h9fHmyNaESJ3N73uerQqVBNmB3npif5c77HqdrVoS4I",
+            "summary": "et8fzqR5JWKzhLS9RsIjSRedTsHTrKxc68tccoXD59k",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "5oF5ncj93yaSssq4S0M0Br6jWAT_ts7KHQWyMpD3DtI",
+                "expected": "01-SOwwVZ7ZXQbO_p2-XqIBHaCNDNOOTtMl7CIVs1ks",
+                "status": ["UNKNOWN", "MET"]
+              }
+            }
+          },
+          "AU-CITIZENSHIP": {
+            "checks": "hYZui3aNd7C-_iks-GxIiCIjjkpIyVQkXy0a9V1pNe0",
+            "summary": "WHJKNr1wDi0MroC3oXaC7sUXXO213SH6GBCPp6F5q0Y",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "UMPISBOKl8ye-77uj-76Hk3o8JcCD1q5bA5r18Fp_K8",
+                "expected": "FrdUvaNcegoYD6r4pAxrFkJRRLOCsDh4uw35ZNJtnH4",
+                "status": ["UNKNOWN", "MET"]
+              }
+            }
+          }
+        }
+      },
+      "web": {
+        "header": "zTL6u2TnPM7yLG_mZr-5CWShddOVjg2pfBwAjLPwGPM",
+        "pathways": {
+          "AU-186-TRT": {
+            "checks": "jJvo3fbEI31vqzfhdBcFHwNZIlEwG4D8Ar9dIQ6US-0",
+            "summary": "jBwaeLNCyOh3GMEUh0v_O9kQBm3wCAo1rGVlWLO5tUI",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "oDdC_HB8foBpFAoYsXb8svVpcve7P71QG-Qx7bVGg40",
+                "expected": "cfCTaiPIWV2e76E7NCgwf3clXM3lYROCh8S9bM5Z2tU",
+                "status": ["UNKNOWN", "MET"]
+              },
+              "AU-FEES-EMPLOYER": {
+                "main": "-7BVjeI8ZrtIIDtQ874vvojoXAytTeXQ4Cta3ZjNU9g",
+                "expected": "nx3EBSeastnVOZK9U85HW0FAOs_8-vz8U4hqJ7ZuBwk",
+                "status": ["UNKNOWN", "MET"]
+              }
+            }
+          },
+          "AU-186-DE": {
+            "checks": "QJqhdSL7WICKJmMHeWo4pmTNaDWlNqYSsNV3lTZffjM",
+            "summary": "0TkqkdGvl_jokfJfG24-9RHe6VnR0ADufHgOXJxkODc",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "oDdC_HB8foBpFAoYsXb8svVpcve7P71QG-Qx7bVGg40",
+                "expected": "cfCTaiPIWV2e76E7NCgwf3clXM3lYROCh8S9bM5Z2tU",
+                "status": ["UNKNOWN", "MET"]
+              },
+              "AU-FEES-EMPLOYER": {
+                "main": "-7BVjeI8ZrtIIDtQ874vvojoXAytTeXQ4Cta3ZjNU9g",
+                "expected": "nx3EBSeastnVOZK9U85HW0FAOs_8-vz8U4hqJ7ZuBwk",
+                "status": ["UNKNOWN", "MET"]
+              }
+            }
+          },
+          "AU-189-PT": {
+            "checks": "wBYOvZ1pT7MxI-wr5lOpOMhvZwY0TZ7nyjPz6Oz6E2k",
+            "summary": "4Hra1Ng0vftaOCHNosc9uxvE3DqmYEw9k8HQnFVSrJE",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "xbZYuDpB0gelptuSHb9D34LxvkIyxzBqUNRQUHaafYU",
+                "expected": "X7D1LlN67QMXn8C2QtufYo1h8GlBEkyJyXLkjPirZIs",
+                "status": ["UNKNOWN", "MET"]
+              }
+            }
+          },
+          "AU-190": {
+            "checks": "-Dtkz2P918mANDxO10Ez4Cn_zxgszurKKMu_gwHz0ks",
+            "summary": "9oFmXtEhJIZm9ByHImmAmu0MfEtHTaGLbMoglRUj97k",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "xCq9tl033Zp35ejOFj4MeZQDhN9LaUsqiRZrobuQhWY",
+                "expected": "J04ygVZ6c99-KnNmcsIVPkcnfYg5RCeGtTJb10azAYc",
+                "status": ["UNKNOWN", "MET"]
+              }
+            }
+          },
+          "AU-191": {
+            "checks": "TTg-jtkC6XM4R4QUkvo1HynZN57y8wMi3mXoQbLdyww",
+            "summary": "pOgt1z1JcfDqgTtLKByfC-7vewPkD5Cnf95lYkPTsG4",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "pV4DulLPaRr7H9kf5moaNodY_NayN_ySgZfSgwAF0Uc",
+                "expected": "-I_KxcYiZzXYSGzMSwlYyAGg-H5HclA7A0wXfUoA26c",
+                "status": ["UNKNOWN", "MET"]
+              }
+            }
+          },
+          "AU-189-HK": {
+            "checks": "IcYXyhLBSX-kwT9BBzNLMJ3S0JkL5OIrkA1qMtzBqao",
+            "summary": "aCd0Xcz8HaoyMpPRdNiUJUKU40wzfCtb5noMYSAUANE",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "xbZYuDpB0gelptuSHb9D34LxvkIyxzBqUNRQUHaafYU",
+                "expected": "X7D1LlN67QMXn8C2QtufYo1h8GlBEkyJyXLkjPirZIs",
+                "status": ["UNKNOWN", "MET"]
+              }
+            }
+          },
+          "AU-191-HK": {
+            "checks": "_e03Hj4W1K7KRPUjWOQ0F9lQRKRE1dBYUY_nwaequUg",
+            "summary": "aGnWy7gUEPPEyp-b_cWG7PVBeQ8ikitDy4LgLiRPL1s",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "smHw3k6_bHri1i43Zok1TcXrS-dI80z0MPR-cCSFAAo",
+                "expected": "i7FSyELanGsufe7NP8wTmNnspZp4E-vcZKgW_-LCBmM",
+                "status": ["UNKNOWN", "MET"]
+              }
+            }
+          },
+          "AU-PARTNER": {
+            "checks": "Ite1sEGEHRZv1-uWzvR4Tw4BLC6ChLsFshhZqJp6yA8",
+            "summary": "RQOON7_tfHE7lCuc8FQMDV0CdWYC_ikexnEG5vkEoTw",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "Okz0uBWv4g7STABCNc3O3CpvGu1-ok8tNKydnynoWNs",
+                "expected": "O9uwIgRFJ3G8sKBzyOd4ks53lJawBGwG0f1T0C7BntU",
+                "status": ["UNKNOWN", "MET"]
+              }
+            }
+          },
+          "AU-858": {
+            "checks": "HtRta-kfXJ07sl2F4_WB-hFo3-EvR0nKm3kRrWmfD6A",
+            "summary": "x-BlQNsVfTXcWGa2eUqiKnjDgFLEPKKF3NPOlYHVWwg",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "eT6gKYaSZ0b8CD7Tc1FbMNICXvbppxMCZbT1lr0ifjI",
+                "expected": "I77e0fMoEvt9G-JmfLF-YRVgr3ShZBFWTOWmGgo2HFo",
+                "status": ["UNKNOWN", "MET"]
+              }
+            }
+          },
+          "AU-RRV": {
+            "checks": "K4Y27TfsedRy4YuYi7B3V0JN4OHHjn16Sfs7SQmyoTs",
+            "summary": "et8fzqR5JWKzhLS9RsIjSRedTsHTrKxc68tccoXD59k",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "BWoumUe6RuKP76rmprB9-ED2TP8raPMXDV60pEGcEEo",
+                "expected": "chGBoqNKarQKf-6hrPANV0e-AT8PPeRPqZyXa6j2Fgg",
+                "status": ["UNKNOWN", "MET"]
+              }
+            }
+          },
+          "AU-CITIZENSHIP": {
+            "checks": "uocrEIwLoKNKYKEyTSVXgLEHTzI9OGO7KZ-HE3TUHLc",
+            "summary": "WHJKNr1wDi0MroC3oXaC7sUXXO213SH6GBCPp6F5q0Y",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "YIEgwtG1-56xNMY0nlfL3fpCzvpGeKPs6A-O8sDzaY4",
+                "expected": "KSzWpHTFE22Fe4BrA9f445KStnJfRSk8gnsdMgQh6fw",
+                "status": ["UNKNOWN", "MET"]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "ordinary onshore at surcharge commencement",
+      "raw": {
+        "version": 1,
+        "completed": true,
+        "step": 6,
+        "simulationDate": "2026-11-28",
+        "dateOfBirth": "1990-07-12",
+        "firstArrival": "2020-09-05",
+        "visas": [
+          {
+            "subclass": "other-temporary",
+            "from": "2020-08-28",
+            "to": "2023-06-30"
+          },
+          {
+            "subclass": "491",
+            "from": "2023-07-01"
+          }
+        ],
+        "trips": [
+          {
+            "departed": "2023-02-01",
+            "returned": "2023-02-12"
+          }
+        ],
+        "locationAtApplication": "onshore",
+        "locationAtDecision": "onshore",
+        "permissibleOnshoreVisa": true,
+        "noFurtherStay": "clear",
+        "section48History": "none",
+        "regional": {
+          "assessmentYears": [2024, 2025, 2026]
+        },
+        "partner": {
+          "stream": "onshore",
+          "onshoreStatus": "substantive"
+        },
+        "citizenship": {
+          "medicalBranch": "none"
+        },
+        "fees": {
+          "pacificRegionalPassport": false,
+          "additionalAdults": 1,
+          "additionalMinors": 1,
+          "chargeablePrimaryApplicant": false,
+          "chargeableAdditionalAdults": 0,
+          "partnerCategory": "ordinary",
+          "paperReturnApplication": false,
+          "regionalPosition": false,
+          "employerAnnualTurnover": 10000000,
+          "citizenship": {
+            "concessionCard": "none",
+            "otherExemption": false,
+            "qualifyingPermanentForcesDays": 0,
+            "previousApplicationWithTest": "none"
+          }
+        },
+        "english": {
+          "passport": "GB"
+        },
+        "pathway": "AU-PARTNER"
+      },
+      "locale": "en",
+      "link": "eyJjb3VudHJ5IjoiYXUiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJjb21wbGV0ZWQiOnRydWUsInN0ZXAiOjYsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yOCIsImRhdGVPZkJpcnRoIjoiMTk5MC0wNy0xMiIsImZpcnN0QXJyaXZhbCI6IjIwMjAtMDktMDUiLCJ2aXNhcyI6W3sic3ViY2xhc3MiOiJvdGhlci10ZW1wb3JhcnkiLCJmcm9tIjoiMjAyMC0wOC0yOCIsInRvIjoiMjAyMy0wNi0zMCJ9LHsic3ViY2xhc3MiOiI0OTEiLCJmcm9tIjoiMjAyMy0wNy0wMSJ9XSwidHJpcHMiOlt7ImRlcGFydGVkIjoiMjAyMy0wMi0wMSIsInJldHVybmVkIjoiMjAyMy0wMi0xMiJ9XSwibG9jYXRpb25BdEFwcGxpY2F0aW9uIjoib25zaG9yZSIsImxvY2F0aW9uQXREZWNpc2lvbiI6Im9uc2hvcmUiLCJwZXJtaXNzaWJsZU9uc2hvcmVWaXNhIjp0cnVlLCJub0Z1cnRoZXJTdGF5IjoiY2xlYXIiLCJzZWN0aW9uNDhIaXN0b3J5Ijoibm9uZSIsInBhcnRuZXIiOnsic3RyZWFtIjoib25zaG9yZSIsIm9uc2hvcmVTdGF0dXMiOiJzdWJzdGFudGl2ZSJ9LCJjaXRpemVuc2hpcCI6eyJtZWRpY2FsQnJhbmNoIjoibm9uZSJ9LCJmZWVzIjp7InBhY2lmaWNSZWdpb25hbFBhc3Nwb3J0IjpmYWxzZSwiYWRkaXRpb25hbEFkdWx0cyI6MSwiYWRkaXRpb25hbE1pbm9ycyI6MSwiY2hhcmdlYWJsZVByaW1hcnlBcHBsaWNhbnQiOmZhbHNlLCJjaGFyZ2VhYmxlQWRkaXRpb25hbEFkdWx0cyI6MCwicGFydG5lckNhdGVnb3J5Ijoib3JkaW5hcnkiLCJwYXBlclJldHVybkFwcGxpY2F0aW9uIjpmYWxzZSwicmVnaW9uYWxQb3NpdGlvbiI6ZmFsc2UsImVtcGxveWVyQW5udWFsVHVybm92ZXIiOjEwMDAwMDAwLCJjaXRpemVuc2hpcCI6eyJjb25jZXNzaW9uQ2FyZCI6Im5vbmUiLCJvdGhlckV4ZW1wdGlvbiI6ZmFsc2UsInF1YWxpZnlpbmdQZXJtYW5lbnRGb3JjZXNEYXlzIjowLCJwcmV2aW91c0FwcGxpY2F0aW9uV2l0aFRlc3QiOiJub25lIn19LCJlbmdsaXNoIjp7InBhc3Nwb3J0IjoiR0IifSwicGF0aHdheSI6IkFVLVBBUlRORVIifX0",
+      "direct": {
+        "header": "zTL6u2TnPM7yLG_mZr-5CWShddOVjg2pfBwAjLPwGPM",
+        "pathways": {
+          "AU-PARTNER": {
+            "checks": "3-bB0ECr169MLQr6fP9GNtZqOmzKnynZvKNphPxfzzk",
+            "summary": "RQOON7_tfHE7lCuc8FQMDV0CdWYC_ikexnEG5vkEoTw",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "JZzUUXFR8T2EcZ27RfnYCpnISOwx4a22pkLi4bsMFe0",
+                "expected": "x7ziaCDg0kQN4M0RuwbMfFMSI3dzgk6veTmOuR8EXeo",
+                "status": ["UNKNOWN", "MET"]
+              }
+            }
+          }
+        }
+      },
+      "web": {
+        "header": "zTL6u2TnPM7yLG_mZr-5CWShddOVjg2pfBwAjLPwGPM",
+        "pathways": {
+          "AU-PARTNER": {
+            "checks": "Ite1sEGEHRZv1-uWzvR4Tw4BLC6ChLsFshhZqJp6yA8",
+            "summary": "RQOON7_tfHE7lCuc8FQMDV0CdWYC_ikexnEG5vkEoTw",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "oOBUB--4S_P-U68S5MGwqZ1v3i7Rh3cdwwq35a3MA1A",
+                "expected": "SHFisMdv6GCJGb5nh-RkyOxLt0zmHTeFGEkiOnx9e68",
+                "status": ["UNKNOWN", "MET"]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "offshore lodging before surcharge, simulated later",
+      "raw": {
+        "version": 1,
+        "completed": true,
+        "step": 6,
+        "simulationDate": "2026-12-02",
+        "dateOfBirth": "1990-07-12",
+        "firstArrival": "2020-09-05",
+        "visas": [
+          {
+            "subclass": "other-temporary",
+            "from": "2020-08-28",
+            "to": "2023-06-30"
+          },
+          {
+            "subclass": "491",
+            "from": "2023-07-01"
+          }
+        ],
+        "trips": [
+          {
+            "departed": "2023-02-01",
+            "returned": "2023-02-12"
+          }
+        ],
+        "locationAtApplication": "offshore",
+        "locationAtDecision": "onshore",
+        "permissibleOnshoreVisa": true,
+        "noFurtherStay": "waived-skilled",
+        "section48History": "none",
+        "regional": {
+          "assessmentYears": [2024, 2025, 2026]
+        },
+        "partner": {
+          "stream": "offshore",
+          "noFurtherStay": "waived-skilled"
+        },
+        "citizenship": {
+          "medicalBranch": "none"
+        },
+        "fees": {
+          "pacificRegionalPassport": false,
+          "additionalAdults": 1,
+          "additionalMinors": 1,
+          "chargeablePrimaryApplicant": false,
+          "chargeableAdditionalAdults": 0,
+          "partnerCategory": "ordinary",
+          "paperReturnApplication": false,
+          "regionalPosition": false,
+          "employerAnnualTurnover": 10000000,
+          "citizenship": {
+            "concessionCard": "none",
+            "otherExemption": false,
+            "qualifyingPermanentForcesDays": 0,
+            "previousApplicationWithTest": "none"
+          }
+        },
+        "english": {
+          "passport": "GB"
+        },
+        "pathway": "AU-PARTNER",
+        "partnerApplication": {
+          "stream": "offshore",
+          "lodged": "2026-11-27"
+        }
+      },
+      "locale": "en",
+      "link": "eyJjb3VudHJ5IjoiYXUiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJjb21wbGV0ZWQiOnRydWUsInN0ZXAiOjYsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMi0wMiIsImRhdGVPZkJpcnRoIjoiMTk5MC0wNy0xMiIsImZpcnN0QXJyaXZhbCI6IjIwMjAtMDktMDUiLCJ2aXNhcyI6W3sic3ViY2xhc3MiOiJvdGhlci10ZW1wb3JhcnkiLCJmcm9tIjoiMjAyMC0wOC0yOCIsInRvIjoiMjAyMy0wNi0zMCJ9LHsic3ViY2xhc3MiOiI0OTEiLCJmcm9tIjoiMjAyMy0wNy0wMSJ9XSwidHJpcHMiOlt7ImRlcGFydGVkIjoiMjAyMy0wMi0wMSIsInJldHVybmVkIjoiMjAyMy0wMi0xMiJ9XSwibG9jYXRpb25BdEFwcGxpY2F0aW9uIjoib2Zmc2hvcmUiLCJsb2NhdGlvbkF0RGVjaXNpb24iOiJvbnNob3JlIiwicGVybWlzc2libGVPbnNob3JlVmlzYSI6dHJ1ZSwibm9GdXJ0aGVyU3RheSI6IndhaXZlZC1za2lsbGVkIiwic2VjdGlvbjQ4SGlzdG9yeSI6Im5vbmUiLCJwYXJ0bmVyIjp7InN0cmVhbSI6Im9mZnNob3JlIiwibm9GdXJ0aGVyU3RheSI6IndhaXZlZC1za2lsbGVkIn0sImNpdGl6ZW5zaGlwIjp7Im1lZGljYWxCcmFuY2giOiJub25lIn0sImZlZXMiOnsicGFjaWZpY1JlZ2lvbmFsUGFzc3BvcnQiOmZhbHNlLCJhZGRpdGlvbmFsQWR1bHRzIjoxLCJhZGRpdGlvbmFsTWlub3JzIjoxLCJjaGFyZ2VhYmxlUHJpbWFyeUFwcGxpY2FudCI6ZmFsc2UsImNoYXJnZWFibGVBZGRpdGlvbmFsQWR1bHRzIjowLCJwYXJ0bmVyQ2F0ZWdvcnkiOiJvcmRpbmFyeSIsInBhcGVyUmV0dXJuQXBwbGljYXRpb24iOmZhbHNlLCJyZWdpb25hbFBvc2l0aW9uIjpmYWxzZSwiZW1wbG95ZXJBbm51YWxUdXJub3ZlciI6MTAwMDAwMDAsImNpdGl6ZW5zaGlwIjp7ImNvbmNlc3Npb25DYXJkIjoibm9uZSIsIm90aGVyRXhlbXB0aW9uIjpmYWxzZSwicXVhbGlmeWluZ1Blcm1hbmVudEZvcmNlc0RheXMiOjAsInByZXZpb3VzQXBwbGljYXRpb25XaXRoVGVzdCI6Im5vbmUifX0sImVuZ2xpc2giOnsicGFzc3BvcnQiOiJHQiJ9LCJwYXRod2F5IjoiQVUtUEFSVE5FUiIsInBhcnRuZXJBcHBsaWNhdGlvbiI6eyJzdHJlYW0iOiJvZmZzaG9yZSIsImxvZGdlZCI6IjIwMjYtMTEtMjcifX19",
+      "direct": {
+        "header": "zTL6u2TnPM7yLG_mZr-5CWShddOVjg2pfBwAjLPwGPM",
+        "pathways": {
+          "AU-PARTNER": {
+            "checks": "j9_-SkK-LbDnWHDCK_ycy6xqVRz1HoyrVqwnxBOOizc",
+            "summary": "uOzmL02p7e7PrLcueP_JMuubRPM_SBxaaWg6eBFxe6k",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "39y8Pn-RmDrrojUpX2gmcdj8Ijre3PsAIh_qLSLdV7U",
+                "expected": "XI4CImJB1HnVimIf0jzTkRSP8299X_9k5pk5h-6ooq8",
+                "status": ["UNKNOWN", "MET"]
+              }
+            }
+          }
+        }
+      },
+      "web": {
+        "header": "zTL6u2TnPM7yLG_mZr-5CWShddOVjg2pfBwAjLPwGPM",
+        "pathways": {
+          "AU-PARTNER": {
+            "checks": "3WgHuw-aEHsKgmDlX4pZe1LgikGivOxI7XZiBfw6fZ0",
+            "summary": "uOzmL02p7e7PrLcueP_JMuubRPM_SBxaaWg6eBFxe6k",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "Bn0fAcBokckZyqVm98lOLBWeeOVhazEuNZWMA1t2SjE",
+                "expected": "O9uwIgRFJ3G8sKBzyOd4ks53lJawBGwG0f1T0C7BntU",
+                "status": ["UNKNOWN", "MET"]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Pacific combined lodgement on verification day",
+      "raw": {
+        "version": 1,
+        "completed": true,
+        "step": 6,
+        "simulationDate": "2026-12-05",
+        "dateOfBirth": "1990-07-12",
+        "firstArrival": "2020-09-05",
+        "visas": [
+          {
+            "subclass": "other-temporary",
+            "from": "2020-08-28",
+            "to": "2023-06-30"
+          },
+          {
+            "subclass": "491",
+            "from": "2023-07-01"
+          }
+        ],
+        "trips": [
+          {
+            "departed": "2023-02-01",
+            "returned": "2023-02-12"
+          }
+        ],
+        "locationAtApplication": "onshore",
+        "locationAtDecision": "onshore",
+        "permissibleOnshoreVisa": true,
+        "noFurtherStay": "clear",
+        "section48History": "none",
+        "regional": {
+          "assessmentYears": [2024, 2025, 2026]
+        },
+        "partner": {
+          "stream": "onshore",
+          "onshoreStatus": "substantive"
+        },
+        "citizenship": {
+          "medicalBranch": "none"
+        },
+        "fees": {
+          "pacificRegionalPassport": true,
+          "additionalAdults": 1,
+          "additionalMinors": 1,
+          "chargeablePrimaryApplicant": false,
+          "chargeableAdditionalAdults": 0,
+          "partnerCategory": "ordinary",
+          "paperReturnApplication": false,
+          "regionalPosition": false,
+          "employerAnnualTurnover": 10000000,
+          "citizenship": {
+            "concessionCard": "none",
+            "otherExemption": false,
+            "qualifyingPermanentForcesDays": 0,
+            "previousApplicationWithTest": "none"
+          }
+        },
+        "english": {
+          "passport": "GB"
+        },
+        "pathway": "AU-PARTNER",
+        "partnerApplication": {
+          "stream": "onshore",
+          "lodged": "2026-12-01"
+        }
+      },
+      "locale": "zh-CN",
+      "link": "eyJjb3VudHJ5IjoiYXUiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJjb21wbGV0ZWQiOnRydWUsInN0ZXAiOjYsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMi0wNSIsImRhdGVPZkJpcnRoIjoiMTk5MC0wNy0xMiIsImZpcnN0QXJyaXZhbCI6IjIwMjAtMDktMDUiLCJ2aXNhcyI6W3sic3ViY2xhc3MiOiJvdGhlci10ZW1wb3JhcnkiLCJmcm9tIjoiMjAyMC0wOC0yOCIsInRvIjoiMjAyMy0wNi0zMCJ9LHsic3ViY2xhc3MiOiI0OTEiLCJmcm9tIjoiMjAyMy0wNy0wMSJ9XSwidHJpcHMiOlt7ImRlcGFydGVkIjoiMjAyMy0wMi0wMSIsInJldHVybmVkIjoiMjAyMy0wMi0xMiJ9XSwibG9jYXRpb25BdEFwcGxpY2F0aW9uIjoib25zaG9yZSIsImxvY2F0aW9uQXREZWNpc2lvbiI6Im9uc2hvcmUiLCJwZXJtaXNzaWJsZU9uc2hvcmVWaXNhIjp0cnVlLCJub0Z1cnRoZXJTdGF5IjoiY2xlYXIiLCJzZWN0aW9uNDhIaXN0b3J5Ijoibm9uZSIsInBhcnRuZXIiOnsic3RyZWFtIjoib25zaG9yZSIsIm9uc2hvcmVTdGF0dXMiOiJzdWJzdGFudGl2ZSJ9LCJjaXRpemVuc2hpcCI6eyJtZWRpY2FsQnJhbmNoIjoibm9uZSJ9LCJmZWVzIjp7InBhY2lmaWNSZWdpb25hbFBhc3Nwb3J0Ijp0cnVlLCJhZGRpdGlvbmFsQWR1bHRzIjoxLCJhZGRpdGlvbmFsTWlub3JzIjoxLCJjaGFyZ2VhYmxlUHJpbWFyeUFwcGxpY2FudCI6ZmFsc2UsImNoYXJnZWFibGVBZGRpdGlvbmFsQWR1bHRzIjowLCJwYXJ0bmVyQ2F0ZWdvcnkiOiJvcmRpbmFyeSIsInBhcGVyUmV0dXJuQXBwbGljYXRpb24iOmZhbHNlLCJyZWdpb25hbFBvc2l0aW9uIjpmYWxzZSwiZW1wbG95ZXJBbm51YWxUdXJub3ZlciI6MTAwMDAwMDAsImNpdGl6ZW5zaGlwIjp7ImNvbmNlc3Npb25DYXJkIjoibm9uZSIsIm90aGVyRXhlbXB0aW9uIjpmYWxzZSwicXVhbGlmeWluZ1Blcm1hbmVudEZvcmNlc0RheXMiOjAsInByZXZpb3VzQXBwbGljYXRpb25XaXRoVGVzdCI6Im5vbmUifX0sImVuZ2xpc2giOnsicGFzc3BvcnQiOiJHQiJ9LCJwYXRod2F5IjoiQVUtUEFSVE5FUiIsInBhcnRuZXJBcHBsaWNhdGlvbiI6eyJzdHJlYW0iOiJvbnNob3JlIiwibG9kZ2VkIjoiMjAyNi0xMi0wMSJ9fX0",
+      "direct": {
+        "header": "mggySbtoBoUCp7LBA9yyT0J-Ji1DvglcUdcU2htDn0E",
+        "pathways": {
+          "AU-PARTNER": {
+            "checks": "cwQrP1MOOb9fpUZjHvO-nLg4uXh73BccMrfI8NtpZAk",
+            "summary": "1436lkiOoEIMV0Z6BnA5gS9_vMiEe8N-ptLqOKdyrfE",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "3IPYy5qmL2PNpbircv3pXyw-BXQSfV6yRfnWmxrvpIo",
+                "expected": "zh8dO0_5vzjMhDEhrwN7zaV9XJ_d-dn_DhMSiKuCJi0",
+                "status": ["UNKNOWN", "MET"]
+              }
+            }
+          }
+        }
+      },
+      "web": {
+        "header": "mggySbtoBoUCp7LBA9yyT0J-Ji1DvglcUdcU2htDn0E",
+        "pathways": {
+          "AU-PARTNER": {
+            "checks": "JM355ZLSYMm9xHIR0IRfNXIhpyuJOBH7EJvDNstoQUo",
+            "summary": "1436lkiOoEIMV0Z6BnA5gS9_vMiEe8N-ptLqOKdyrfE",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "8eDd3ZjUxK1NKt8l--zn-3rQ6UcTXdMbJ_pFxUM2bz4",
+                "expected": "-UoV2YK_krmMgicEWSd7amJBH57zvMP_zfK0YmxwghE",
+                "status": ["UNKNOWN", "MET"]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "missing fee answers on verification day",
+      "raw": {
+        "version": 1,
+        "completed": true,
+        "step": 6,
+        "simulationDate": "2026-12-01",
+        "dateOfBirth": "1990-07-12",
+        "firstArrival": "2020-09-05",
+        "visas": [
+          {
+            "subclass": "other-temporary",
+            "from": "2020-08-28",
+            "to": "2023-06-30"
+          },
+          {
+            "subclass": "491",
+            "from": "2023-07-01"
+          }
+        ],
+        "trips": [
+          {
+            "departed": "2023-02-01",
+            "returned": "2023-02-12"
+          }
+        ],
+        "locationAtApplication": "onshore",
+        "locationAtDecision": "onshore",
+        "permissibleOnshoreVisa": true,
+        "noFurtherStay": "clear",
+        "section48History": "none",
+        "regional": {
+          "assessmentYears": [2024, 2025, 2026]
+        },
+        "partner": {
+          "stream": "onshore",
+          "onshoreStatus": "substantive"
+        },
+        "citizenship": {
+          "medicalBranch": "none"
+        },
+        "english": {
+          "passport": "GB"
+        }
+      },
+      "locale": "zh-CN",
+      "link": "eyJjb3VudHJ5IjoiYXUiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJjb21wbGV0ZWQiOnRydWUsInN0ZXAiOjYsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMi0wMSIsImRhdGVPZkJpcnRoIjoiMTk5MC0wNy0xMiIsImZpcnN0QXJyaXZhbCI6IjIwMjAtMDktMDUiLCJ2aXNhcyI6W3sic3ViY2xhc3MiOiJvdGhlci10ZW1wb3JhcnkiLCJmcm9tIjoiMjAyMC0wOC0yOCIsInRvIjoiMjAyMy0wNi0zMCJ9LHsic3ViY2xhc3MiOiI0OTEiLCJmcm9tIjoiMjAyMy0wNy0wMSJ9XSwidHJpcHMiOlt7ImRlcGFydGVkIjoiMjAyMy0wMi0wMSIsInJldHVybmVkIjoiMjAyMy0wMi0xMiJ9XSwibG9jYXRpb25BdEFwcGxpY2F0aW9uIjoib25zaG9yZSIsImxvY2F0aW9uQXREZWNpc2lvbiI6Im9uc2hvcmUiLCJwZXJtaXNzaWJsZU9uc2hvcmVWaXNhIjp0cnVlLCJub0Z1cnRoZXJTdGF5IjoiY2xlYXIiLCJzZWN0aW9uNDhIaXN0b3J5Ijoibm9uZSIsInJlZ2lvbmFsIjp7ImFzc2Vzc21lbnRZZWFycyI6WzIwMjQsMjAyNSwyMDI2XX0sInBhcnRuZXIiOnsic3RyZWFtIjoib25zaG9yZSIsIm9uc2hvcmVTdGF0dXMiOiJzdWJzdGFudGl2ZSJ9LCJjaXRpemVuc2hpcCI6eyJtZWRpY2FsQnJhbmNoIjoibm9uZSJ9LCJlbmdsaXNoIjp7InBhc3Nwb3J0IjoiR0IifX19",
+      "direct": {
+        "header": "mggySbtoBoUCp7LBA9yyT0J-Ji1DvglcUdcU2htDn0E",
+        "pathways": {
+          "AU-186-TRT": {
+            "checks": "9-poPgKJcBlu4u7WC1a2Zj-6orloVej9rcgyQp1fDQE",
+            "summary": "vrpI6Udamv5NKQuqlC67kRuwXojFslXJvj5NyB-eaG0",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "JZp21dbf-NZNhV9wfjoQFp861SkAY2-hlVwGT5zKfic",
+                "expected": "gaUivBwWm9zJ0jJ5pyOETlTUmkqIIHcwD8ovVT4RIws",
+                "status": ["UNKNOWN", "UNKNOWN"]
+              },
+              "AU-FEES-EMPLOYER": {
+                "main": "gyTlYdIgAjx9okugXCsvBMp1QVpWmxYP5y_dD2iR_fE",
+                "expected": "u258l4bLv5_ci3AZuiib-_kjRxTasJ8lIKxBnfJK8z4",
+                "status": ["UNKNOWN", "UNKNOWN"]
+              }
+            }
+          },
+          "AU-186-DE": {
+            "checks": "EvpYgdvvYeszVkn5Xsm1xIvTjKp-ORfNI2TV56Or_s4",
+            "summary": "9bS5yPWw6MqNx09666EApK1MQod-h5412FXVi5nE1VQ",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "JZp21dbf-NZNhV9wfjoQFp861SkAY2-hlVwGT5zKfic",
+                "expected": "gaUivBwWm9zJ0jJ5pyOETlTUmkqIIHcwD8ovVT4RIws",
+                "status": ["UNKNOWN", "UNKNOWN"]
+              },
+              "AU-FEES-EMPLOYER": {
+                "main": "pJBQbccfX8IVVi335s4U4d3kHIitRuqdLvNNqG-spv8",
+                "expected": "QHdxMzBK4D1q_vsUiMId3MGUVXRiI8mGkZS1Wj_23WU",
+                "status": ["UNKNOWN", "UNKNOWN"]
+              }
+            }
+          },
+          "AU-189-PT": {
+            "checks": "UDylid2L_Bx3fYbzyQpTKAnlAFCNExAWT1r87rxDvlk",
+            "summary": "zbA11aRVXMaj94oeFXEpIwnilE6qJP29ZklCkmgXsms",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "EWAuW3beOuhDd-VP4DZWi9Wyn9DLFZRK1Kb7Bjh6RBM",
+                "expected": "WPov9hsgqPNIk9JsV0Kb5dD8kGeZ9SHitPgobAde6N0",
+                "status": ["UNKNOWN", "UNKNOWN"]
+              }
+            }
+          },
+          "AU-190": {
+            "checks": "hUPhS5kswPZDHXH1W5UWgF1XeYq4Dc7SsUBt6cLtEQ8",
+            "summary": "bW-Ernpsi3RxlYlsDcGYHfLCzwc0wCmrtNKkWMpDUc0",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "hNbMl7bWQhXk_vySKwq6oSNJTg6zrGCAHrGCFzhu4T8",
+                "expected": "UAcL8PxQNFBNc3xGVs3oIxOlZI9X2WNe80nUBhF9h5w",
+                "status": ["UNKNOWN", "UNKNOWN"]
+              }
+            }
+          },
+          "AU-191": {
+            "checks": "g6al2ErAbmvWLu7jXvyXuiMt9TaNLTSHmZXcL9N3GSg",
+            "summary": "g6N8I9zjyFRUUZt2-YoiYF5l7mAOz8i6Xq997FBOWnc",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "X9ByEQwwM_E97rm1UpUYoCi9l5j2NKawzb6YAKw8ebo",
+                "expected": "gwnrFZ6c-E2OT-GMqO4tre8FO-8ZxND4A_VPXT-gV-4",
+                "status": ["UNKNOWN", "UNKNOWN"]
+              }
+            }
+          },
+          "AU-189-HK": {
+            "checks": "9zVBkPLYpK0LiuCqvzZb1e2O21rUXPY0A4o6kOHAkhM",
+            "summary": "K0mB2052JXh3PlCGK3_MgtBlc6rTatNYFM7cVX0yUME",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "EWAuW3beOuhDd-VP4DZWi9Wyn9DLFZRK1Kb7Bjh6RBM",
+                "expected": "WPov9hsgqPNIk9JsV0Kb5dD8kGeZ9SHitPgobAde6N0",
+                "status": ["UNKNOWN", "UNKNOWN"]
+              }
+            }
+          },
+          "AU-191-HK": {
+            "checks": "oopZaCDyfvlreSEvL7GCTy2dSOsYo4Cx7VkZEKpNqek",
+            "summary": "5ovqRAII--EiuF8iFiNtDYkay_4qBOl0KgHV2mmSlAY",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "BAFTYfN8V5_CRuGfFxNYkBFuYXfZ8DJdOEmQ8zclLbQ",
+                "expected": "-QNuls4_abV_t26-j9oXRniHCNsEgBSuTfa_HvgAOzE",
+                "status": ["UNKNOWN", "UNKNOWN"]
+              }
+            }
+          },
+          "AU-PARTNER": {
+            "checks": "eBj9A4RTpTzaA9XA9YeqHLuWry8r2u_nZ_7m9XLlo_c",
+            "summary": "1436lkiOoEIMV0Z6BnA5gS9_vMiEe8N-ptLqOKdyrfE",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "na0auWxjgBjv4VMoHJCaB89ZSr7ypIh3Nc0KKkSi0Q8",
+                "expected": "WOujRHHyFQHMlIAOWPPU0FYOgKnU7R0ghddbDhM7gyU",
+                "status": ["UNKNOWN", "UNKNOWN"]
+              }
+            }
+          },
+          "AU-858": {
+            "checks": "PZ6RZbHh_QLW0uo9ytuuBkWq2xqTlhjMmTP9Dn4kmM8",
+            "summary": "5A_wQqZBM5NyBjxH2AcBlE3pYvclBbdFSD4rWRZVcGU",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "W0Fui4ZrXfdEa7UyZhq_9RGmQToCUNhom7VKp2Fgfj8",
+                "expected": "65dLTKgg__Y9bvmYPTl8FFk_gGuI6Cf_Aw-22sZk0jk",
+                "status": ["UNKNOWN", "UNKNOWN"]
+              }
+            }
+          },
+          "AU-RRV": {
+            "checks": "WwR8fltvKMECwI5TlUOSM9KpNOAafFfJX7bzoDl18VU",
+            "summary": "GqaOWw8BU_yDbYS1XGMMR1Y-pVi-NscVv9PLhuK3y_4",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "OdfZFQ4bOMzdNZKwtc9W4GcJhYdibpQo3k_1DDTimjA",
+                "expected": "19cdyBw4Yu7Sns_a04mj65Id2v15hcTayHEK0byiWJA",
+                "status": ["UNKNOWN", "UNKNOWN"]
+              }
+            }
+          },
+          "AU-CITIZENSHIP": {
+            "checks": "gXqjb3DQbvHAchr7kMSpclhbG7fa6zD-VbjpxFR41-0",
+            "summary": "GsVJ1yfq3OtIWpOyJlJ3QmZYmewAfDBLf9pfwZWa9vw",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "WgQV3HYcatVr69u1gK5laQ_gg_UGaxGRTnJE7MAQP30",
+                "expected": "cCO6_7FBtKObFtUyPBtuZ6W9bQTyoH0IhB14RWrJzJ4",
+                "status": ["UNKNOWN", "UNKNOWN"]
+              }
+            }
+          }
+        }
+      },
+      "web": {
+        "header": "mggySbtoBoUCp7LBA9yyT0J-Ji1DvglcUdcU2htDn0E",
+        "pathways": {
+          "AU-186-TRT": {
+            "checks": "eTYhDDu4HN3T-kEYzDLnZaWI4BfaNS81lpehQGRWrEo",
+            "summary": "vrpI6Udamv5NKQuqlC67kRuwXojFslXJvj5NyB-eaG0",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "jJncq1cdl2j56ysNSlGGI8UeYk-zj-NsYAZOOAbz8eQ",
+                "expected": "7ZslXPKKCyJTc_DMYI_bKbSc_ik_m7C50lfYVkahjV8",
+                "status": ["UNKNOWN", "UNKNOWN"]
+              },
+              "AU-FEES-EMPLOYER": {
+                "main": "2t7FDleYESRz8Z1NK9rGxK3SItIbOeu_sDoPPZhaCFQ",
+                "expected": "B5O_Djd60HlVKE3mPdWTTayesbnrBUnZ4-lTer6zud0",
+                "status": ["UNKNOWN", "UNKNOWN"]
+              }
+            }
+          },
+          "AU-186-DE": {
+            "checks": "PSRJaQW_j4cR966RjlQ7ApJeLjfA9sw90V6Gzdq9Z50",
+            "summary": "9bS5yPWw6MqNx09666EApK1MQod-h5412FXVi5nE1VQ",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "jJncq1cdl2j56ysNSlGGI8UeYk-zj-NsYAZOOAbz8eQ",
+                "expected": "7ZslXPKKCyJTc_DMYI_bKbSc_ik_m7C50lfYVkahjV8",
+                "status": ["UNKNOWN", "UNKNOWN"]
+              },
+              "AU-FEES-EMPLOYER": {
+                "main": "0GwgTttTPiOk16uraQjJUKrE-jiC8H0gQ96wM03dV3E",
+                "expected": "SNVv98wH7cAMzmm1PbDvv8pjaxBFKLBcbIgpQ4oreJE",
+                "status": ["UNKNOWN", "UNKNOWN"]
+              }
+            }
+          },
+          "AU-189-PT": {
+            "checks": "oQMatqUkZq4f2n6c7i6sgx7EVKK54TvSSgEQ8QxPpTo",
+            "summary": "zbA11aRVXMaj94oeFXEpIwnilE6qJP29ZklCkmgXsms",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "gGddqcP8jGDwEPIIuy7OPmkMhsAnQEfkPOEWmph590U",
+                "expected": "5LuiP1bjtxXL_OPK1xWCIV-jKgANUEv1-BoQ38hN9Dg",
+                "status": ["UNKNOWN", "UNKNOWN"]
+              }
+            }
+          },
+          "AU-190": {
+            "checks": "5U22XqLO-hcO5P5Y04Sz7CjAQbdLYnXf9nrJ4q_XwRU",
+            "summary": "bW-Ernpsi3RxlYlsDcGYHfLCzwc0wCmrtNKkWMpDUc0",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "HyZrN0j08GNNWjTJWlBmfbT-znW5XqCxmSPlUTU3eSk",
+                "expected": "CHEbKvYsoXBEjfB_wD7X8vb4J3KexQDVclL56o_FdtM",
+                "status": ["UNKNOWN", "UNKNOWN"]
+              }
+            }
+          },
+          "AU-191": {
+            "checks": "Zzr6gK4vcw9RBHmwyEvAJoZ3f0lSHxw-mcV3PistmBY",
+            "summary": "g6N8I9zjyFRUUZt2-YoiYF5l7mAOz8i6Xq997FBOWnc",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "hqs-61weW9la2CY4fl2jzxC4nFbaQzx4hyFR_OdTK8c",
+                "expected": "MFitNHd4c32hExPd6ISL_X5jFswc9TayJ4sp51sUyVU",
+                "status": ["UNKNOWN", "UNKNOWN"]
+              }
+            }
+          },
+          "AU-189-HK": {
+            "checks": "a_66MyrBF8B-KQSx6XFfiN_aDbm7950_W4Eb1O6IVYw",
+            "summary": "K0mB2052JXh3PlCGK3_MgtBlc6rTatNYFM7cVX0yUME",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "gGddqcP8jGDwEPIIuy7OPmkMhsAnQEfkPOEWmph590U",
+                "expected": "5LuiP1bjtxXL_OPK1xWCIV-jKgANUEv1-BoQ38hN9Dg",
+                "status": ["UNKNOWN", "UNKNOWN"]
+              }
+            }
+          },
+          "AU-191-HK": {
+            "checks": "7ypIbj67gDMr3vQ7KIoBxWMYeF1_1OT1D14lF0AZC9I",
+            "summary": "5ovqRAII--EiuF8iFiNtDYkay_4qBOl0KgHV2mmSlAY",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "ge_MJi03lYTD0Gt0Lv4jkIx81jpZbDW7mieyHjZQOsU",
+                "expected": "v5OfrK-amym-Oj_U-h-hJ5Cq_J0X5joNlgyxzXb28Ws",
+                "status": ["UNKNOWN", "UNKNOWN"]
+              }
+            }
+          },
+          "AU-PARTNER": {
+            "checks": "A-FCtMhMkUxNe6WHmGG5NW6pd5qMctBzvSbjN1xHD30",
+            "summary": "1436lkiOoEIMV0Z6BnA5gS9_vMiEe8N-ptLqOKdyrfE",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "0dc4d29kQ-yxVKVZC0bdK5FnUxC4SUfm7mYEQF9LPl0",
+                "expected": "0V83m5GuS23dYadCFSFAOsWI7roqtNqTlYIbBsGYXtQ",
+                "status": ["UNKNOWN", "UNKNOWN"]
+              }
+            }
+          },
+          "AU-858": {
+            "checks": "5kNhf4lxDAXwq77q-4W2PufiKV2hw0AQlCOQDEjI9bc",
+            "summary": "5A_wQqZBM5NyBjxH2AcBlE3pYvclBbdFSD4rWRZVcGU",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "ZxjFNTyGLWMLBe4bOY-1CdLSE_6R9HcnnbbRSwQT2zE",
+                "expected": "eZBZlBqjEH38586TpQZRiefQksswenEQxon9NVxyL0I",
+                "status": ["UNKNOWN", "UNKNOWN"]
+              }
+            }
+          },
+          "AU-RRV": {
+            "checks": "Gi2Rf6NYbT3spGAXAM900pI7gmbUUp9Aznr7v6D7RPs",
+            "summary": "GqaOWw8BU_yDbYS1XGMMR1Y-pVi-NscVv9PLhuK3y_4",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "g8lNNOf-RmYCI8G2DpamtEUl0YV_dtMkak10SixW4y8",
+                "expected": "oHIKOeuJYtducGtcmaDhX48I---PJfL9zUh_H2sdAps",
+                "status": ["UNKNOWN", "UNKNOWN"]
+              }
+            }
+          },
+          "AU-CITIZENSHIP": {
+            "checks": "0Yug8SSJfwEH2S0jDfUeV6hrf-xpRpefgmT9blJaNI4",
+            "summary": "GsVJ1yfq3OtIWpOyJlJ3QmZYmewAfDBLf9pfwZWa9vw",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "7OUhmzMGZvoipJR0jg3zVnH4E9d6zBV2D6DBVCwJ_2w",
+                "expected": "FKOR4lINN62KnrUu6qompj-6ga0nWw5OlNL9-HP3680",
+                "status": ["UNKNOWN", "UNKNOWN"]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "after verification day",
+      "raw": {
+        "version": 1,
+        "completed": true,
+        "step": 6,
+        "simulationDate": "2026-12-02",
+        "dateOfBirth": "1990-07-12",
+        "firstArrival": "2020-09-05",
+        "visas": [
+          {
+            "subclass": "other-temporary",
+            "from": "2020-08-28",
+            "to": "2023-06-30"
+          },
+          {
+            "subclass": "491",
+            "from": "2023-07-01"
+          }
+        ],
+        "trips": [
+          {
+            "departed": "2023-02-01",
+            "returned": "2023-02-12"
+          }
+        ],
+        "locationAtApplication": "onshore",
+        "locationAtDecision": "onshore",
+        "permissibleOnshoreVisa": true,
+        "noFurtherStay": "clear",
+        "section48History": "none",
+        "regional": {
+          "assessmentYears": [2024, 2025, 2026]
+        },
+        "partner": {
+          "stream": "onshore",
+          "onshoreStatus": "substantive"
+        },
+        "citizenship": {
+          "medicalBranch": "none"
+        },
+        "fees": {
+          "pacificRegionalPassport": false,
+          "additionalAdults": 1,
+          "additionalMinors": 1,
+          "chargeablePrimaryApplicant": false,
+          "chargeableAdditionalAdults": 0,
+          "partnerCategory": "ordinary",
+          "paperReturnApplication": false,
+          "regionalPosition": false,
+          "employerAnnualTurnover": 10000000,
+          "citizenship": {
+            "concessionCard": "none",
+            "otherExemption": false,
+            "qualifyingPermanentForcesDays": 0,
+            "previousApplicationWithTest": "none"
+          }
+        },
+        "english": {
+          "passport": "GB"
+        },
+        "pathway": "AU-191"
+      },
+      "locale": "en",
+      "link": "eyJjb3VudHJ5IjoiYXUiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJjb21wbGV0ZWQiOnRydWUsInN0ZXAiOjYsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMi0wMiIsImRhdGVPZkJpcnRoIjoiMTk5MC0wNy0xMiIsImZpcnN0QXJyaXZhbCI6IjIwMjAtMDktMDUiLCJ2aXNhcyI6W3sic3ViY2xhc3MiOiJvdGhlci10ZW1wb3JhcnkiLCJmcm9tIjoiMjAyMC0wOC0yOCIsInRvIjoiMjAyMy0wNi0zMCJ9LHsic3ViY2xhc3MiOiI0OTEiLCJmcm9tIjoiMjAyMy0wNy0wMSJ9XSwidHJpcHMiOlt7ImRlcGFydGVkIjoiMjAyMy0wMi0wMSIsInJldHVybmVkIjoiMjAyMy0wMi0xMiJ9XSwibG9jYXRpb25BdEFwcGxpY2F0aW9uIjoib25zaG9yZSIsImxvY2F0aW9uQXREZWNpc2lvbiI6Im9uc2hvcmUiLCJwZXJtaXNzaWJsZU9uc2hvcmVWaXNhIjp0cnVlLCJub0Z1cnRoZXJTdGF5IjoiY2xlYXIiLCJzZWN0aW9uNDhIaXN0b3J5Ijoibm9uZSIsInJlZ2lvbmFsIjp7ImFzc2Vzc21lbnRZZWFycyI6WzIwMjQsMjAyNSwyMDI2XX0sImNpdGl6ZW5zaGlwIjp7Im1lZGljYWxCcmFuY2giOiJub25lIn0sImZlZXMiOnsicGFjaWZpY1JlZ2lvbmFsUGFzc3BvcnQiOmZhbHNlLCJhZGRpdGlvbmFsQWR1bHRzIjoxLCJhZGRpdGlvbmFsTWlub3JzIjoxLCJjaGFyZ2VhYmxlUHJpbWFyeUFwcGxpY2FudCI6ZmFsc2UsImNoYXJnZWFibGVBZGRpdGlvbmFsQWR1bHRzIjowLCJwYXJ0bmVyQ2F0ZWdvcnkiOiJvcmRpbmFyeSIsInBhcGVyUmV0dXJuQXBwbGljYXRpb24iOmZhbHNlLCJyZWdpb25hbFBvc2l0aW9uIjpmYWxzZSwiZW1wbG95ZXJBbm51YWxUdXJub3ZlciI6MTAwMDAwMDAsImNpdGl6ZW5zaGlwIjp7ImNvbmNlc3Npb25DYXJkIjoibm9uZSIsIm90aGVyRXhlbXB0aW9uIjpmYWxzZSwicXVhbGlmeWluZ1Blcm1hbmVudEZvcmNlc0RheXMiOjAsInByZXZpb3VzQXBwbGljYXRpb25XaXRoVGVzdCI6Im5vbmUifX0sImVuZ2xpc2giOnsicGFzc3BvcnQiOiJHQiJ9LCJwYXRod2F5IjoiQVUtMTkxIn19",
+      "direct": {
+        "header": "zTL6u2TnPM7yLG_mZr-5CWShddOVjg2pfBwAjLPwGPM",
+        "pathways": {
+          "AU-191": {
+            "checks": "NOWcFChE-iZCSEagSO88Y-nK1YWxovi-FIEL6Wrb_Ww",
+            "summary": "pOgt1z1JcfDqgTtLKByfC-7vewPkD5Cnf95lYkPTsG4",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "A6cWfwgnvmhXwI2ifAzFgTyOG7ZejvGiiUjpMjHuhr0",
+                "expected": "Cqe3HSrGRfE3l_EycxPZLCSqKnxyjJfKJKHliDAss0s",
+                "status": ["UNKNOWN", "UNKNOWN"]
+              }
+            }
+          }
+        }
+      },
+      "web": {
+        "header": "zTL6u2TnPM7yLG_mZr-5CWShddOVjg2pfBwAjLPwGPM",
+        "pathways": {
+          "AU-191": {
+            "checks": "TTg-jtkC6XM4R4QUkvo1HynZN57y8wMi3mXoQbLdyww",
+            "summary": "pOgt1z1JcfDqgTtLKByfC-7vewPkD5Cnf95lYkPTsG4",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "T6yGMkf2MBnvM_iD2KfnAFWrtPz-WYZcV6mCWfbbGD8",
+                "expected": "O6iY5ybu3UXePeAnRJ8lzGrL6Lo0nH6kEteTBR6PuUU",
+                "status": ["UNKNOWN", "UNKNOWN"]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "historical combined application",
+      "raw": {
+        "version": 1,
+        "completed": true,
+        "step": 6,
+        "simulationDate": "2026-11-23",
+        "dateOfBirth": "1990-07-12",
+        "firstArrival": "2020-09-05",
+        "visas": [
+          {
+            "subclass": "other-temporary",
+            "from": "2020-08-28",
+            "to": "2023-06-30"
+          },
+          {
+            "subclass": "491",
+            "from": "2023-07-01"
+          }
+        ],
+        "trips": [
+          {
+            "departed": "2023-02-01",
+            "returned": "2023-02-12"
+          }
+        ],
+        "locationAtApplication": "onshore",
+        "locationAtDecision": "onshore",
+        "permissibleOnshoreVisa": true,
+        "noFurtherStay": "clear",
+        "section48History": "none",
+        "regional": {
+          "assessmentYears": [2024, 2025, 2026]
+        },
+        "partner": {
+          "stream": "onshore",
+          "onshoreStatus": "substantive"
+        },
+        "citizenship": {
+          "medicalBranch": "none"
+        },
+        "fees": {
+          "pacificRegionalPassport": false,
+          "additionalAdults": 1,
+          "additionalMinors": 1,
+          "chargeablePrimaryApplicant": false,
+          "chargeableAdditionalAdults": 0,
+          "partnerCategory": "ordinary",
+          "paperReturnApplication": false,
+          "regionalPosition": false,
+          "employerAnnualTurnover": 10000000,
+          "citizenship": {
+            "concessionCard": "none",
+            "otherExemption": false,
+            "qualifyingPermanentForcesDays": 0,
+            "previousApplicationWithTest": "none"
+          }
+        },
+        "english": {
+          "passport": "GB"
+        },
+        "pathway": "AU-PARTNER",
+        "partnerApplication": {
+          "stream": "onshore",
+          "lodged": "2026-06-30"
+        }
+      },
+      "locale": "en",
+      "link": "eyJjb3VudHJ5IjoiYXUiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJjb21wbGV0ZWQiOnRydWUsInN0ZXAiOjYsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsImRhdGVPZkJpcnRoIjoiMTk5MC0wNy0xMiIsImZpcnN0QXJyaXZhbCI6IjIwMjAtMDktMDUiLCJ2aXNhcyI6W3sic3ViY2xhc3MiOiJvdGhlci10ZW1wb3JhcnkiLCJmcm9tIjoiMjAyMC0wOC0yOCIsInRvIjoiMjAyMy0wNi0zMCJ9LHsic3ViY2xhc3MiOiI0OTEiLCJmcm9tIjoiMjAyMy0wNy0wMSJ9XSwidHJpcHMiOlt7ImRlcGFydGVkIjoiMjAyMy0wMi0wMSIsInJldHVybmVkIjoiMjAyMy0wMi0xMiJ9XSwibG9jYXRpb25BdEFwcGxpY2F0aW9uIjoib25zaG9yZSIsImxvY2F0aW9uQXREZWNpc2lvbiI6Im9uc2hvcmUiLCJwZXJtaXNzaWJsZU9uc2hvcmVWaXNhIjp0cnVlLCJub0Z1cnRoZXJTdGF5IjoiY2xlYXIiLCJzZWN0aW9uNDhIaXN0b3J5Ijoibm9uZSIsInBhcnRuZXIiOnsic3RyZWFtIjoib25zaG9yZSIsIm9uc2hvcmVTdGF0dXMiOiJzdWJzdGFudGl2ZSJ9LCJjaXRpemVuc2hpcCI6eyJtZWRpY2FsQnJhbmNoIjoibm9uZSJ9LCJmZWVzIjp7InBhY2lmaWNSZWdpb25hbFBhc3Nwb3J0IjpmYWxzZSwiYWRkaXRpb25hbEFkdWx0cyI6MSwiYWRkaXRpb25hbE1pbm9ycyI6MSwiY2hhcmdlYWJsZVByaW1hcnlBcHBsaWNhbnQiOmZhbHNlLCJjaGFyZ2VhYmxlQWRkaXRpb25hbEFkdWx0cyI6MCwicGFydG5lckNhdGVnb3J5Ijoib3JkaW5hcnkiLCJwYXBlclJldHVybkFwcGxpY2F0aW9uIjpmYWxzZSwicmVnaW9uYWxQb3NpdGlvbiI6ZmFsc2UsImVtcGxveWVyQW5udWFsVHVybm92ZXIiOjEwMDAwMDAwLCJjaXRpemVuc2hpcCI6eyJjb25jZXNzaW9uQ2FyZCI6Im5vbmUiLCJvdGhlckV4ZW1wdGlvbiI6ZmFsc2UsInF1YWxpZnlpbmdQZXJtYW5lbnRGb3JjZXNEYXlzIjowLCJwcmV2aW91c0FwcGxpY2F0aW9uV2l0aFRlc3QiOiJub25lIn19LCJlbmdsaXNoIjp7InBhc3Nwb3J0IjoiR0IifSwicGF0aHdheSI6IkFVLVBBUlRORVIiLCJwYXJ0bmVyQXBwbGljYXRpb24iOnsic3RyZWFtIjoib25zaG9yZSIsImxvZGdlZCI6IjIwMjYtMDYtMzAifX19",
+      "direct": {
+        "header": "zTL6u2TnPM7yLG_mZr-5CWShddOVjg2pfBwAjLPwGPM",
+        "pathways": {
+          "AU-PARTNER": {
+            "checks": "1vTxMESZ7xFdrF0SlQnd0tYHNK9xShfa-p_7j0uwwDQ",
+            "summary": "prycWy_iqknmGaoFLo_pGSFigY1aF2us3AojQMkU68U",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "ksZR_T2NuoFzLVcicmvbJj3iHhtVQHRr0ZBhqXhW_mo"
+              }
+            }
+          }
+        }
+      },
+      "web": {
+        "header": "zTL6u2TnPM7yLG_mZr-5CWShddOVjg2pfBwAjLPwGPM",
+        "pathways": {
+          "AU-PARTNER": {
+            "checks": "pQsWUsk5ozOaGQYhLDq9o1sXkU3QWNNXeQjvsU4gyNo",
+            "summary": "prycWy_iqknmGaoFLo_pGSFigY1aF2us3AojQMkU68U",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "YlQRTHimW4pXVsapYa4iDMIeN3Tp6CcK71RYOy7MlfQ"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "legacy unversioned Australia form",
+      "raw": {
+        "simulationDate": "2026-11-25",
+        "dateOfBirth": "1990-07-12",
+        "firstArrival": "2024-02-02",
+        "visas": [
+          {
+            "subclass": "485",
+            "from": "2024-01-05",
+            "to": ""
+          }
+        ],
+        "trips": [],
+        "partner": false,
+        "hongKong": true
+      },
+      "locale": "en",
+      "link": "eyJzaW11bGF0aW9uRGF0ZSI6IjIwMjYtMTEtMjUiLCJkYXRlT2ZCaXJ0aCI6IjE5OTAtMDctMTIiLCJmaXJzdEFycml2YWwiOiIyMDI0LTAyLTAyIiwidmlzYXMiOlt7InN1YmNsYXNzIjoiNDg1IiwiZnJvbSI6IjIwMjQtMDEtMDUiLCJ0byI6IiJ9XSwidHJpcHMiOltdLCJwYXJ0bmVyIjpmYWxzZSwiaG9uZ0tvbmciOnRydWV9",
+      "draft": {
+        "version": 1,
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2026-11-25",
+        "dateOfBirth": "1990-07-12",
+        "firstArrival": "2024-02-02",
+        "visas": [
+          {
+            "subclass": "485",
+            "from": "2024-01-05"
+          }
+        ],
+        "trips": [],
+        "hongKongPassport": true,
+        "hongKongPrimaryVisaTerms": true
+      },
+      "direct": {
+        "header": "zTL6u2TnPM7yLG_mZr-5CWShddOVjg2pfBwAjLPwGPM",
+        "pathways": {
+          "AU-186-TRT": {
+            "checks": "EbmsXA7bPkr1PiD9uzOm13MFeB5V9q2MmTvWFNYTQ_A",
+            "summary": "jBwaeLNCyOh3GMEUh0v_O9kQBm3wCAo1rGVlWLO5tUI",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "uMWYf5_VecqnRQKRVlfZIbCdZ6iewLxr6QuyYyeg8xw",
+                "expected": "pMheB-sMQorlOX8WyD2dYOnDE6hhGHuriq1gl3dY7dQ",
+                "status": ["UNKNOWN", "UNKNOWN"]
+              },
+              "AU-FEES-EMPLOYER": {
+                "main": "X0b7hkkw5Bo2CEnJSgoAm2KrBYpbiq3WUou-FTTzYHA",
+                "expected": "DwmT7rqTtjMgBIDW0Op-HjvVrcN2Ge97YHdt6N2HdUo",
+                "status": ["UNKNOWN", "UNKNOWN"]
+              }
+            }
+          },
+          "AU-186-DE": {
+            "checks": "gYy5rZNZknT4Yu1Ic5nky5Ad3cz0jtCRJH73tdSdqhs",
+            "summary": "0TkqkdGvl_jokfJfG24-9RHe6VnR0ADufHgOXJxkODc",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "uMWYf5_VecqnRQKRVlfZIbCdZ6iewLxr6QuyYyeg8xw",
+                "expected": "pMheB-sMQorlOX8WyD2dYOnDE6hhGHuriq1gl3dY7dQ",
+                "status": ["UNKNOWN", "UNKNOWN"]
+              },
+              "AU-FEES-EMPLOYER": {
+                "main": "y0JbOfoPp09aobSqFR9VpiMKtml51C_oCiWQ2Kn7SXQ",
+                "expected": "buAWJReT4cnBUvYoYIq3dpAGXB4H0vAX-1SoT_OCYik",
+                "status": ["UNKNOWN", "UNKNOWN"]
+              }
+            }
+          },
+          "AU-189-PT": {
+            "checks": "txpEl55ucdw8bqoW-bUZHZ0yL-x-gN5CG0tNSGRyLwM",
+            "summary": "4Hra1Ng0vftaOCHNosc9uxvE3DqmYEw9k8HQnFVSrJE",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "IeYIC6bcn9f-v9s-wD9-ErhGqtTGgdU2DtpCClPZzm4",
+                "expected": "Se1GupoOr7m-NpfX3Q_6uP06kEW3nwSQaN8O0etlWqE",
+                "status": ["UNKNOWN", "UNKNOWN"]
+              }
+            }
+          },
+          "AU-190": {
+            "checks": "m8nFxR0EfjAzZiapkwPHNf92pCeEWhNuWckpR98PD6k",
+            "summary": "9oFmXtEhJIZm9ByHImmAmu0MfEtHTaGLbMoglRUj97k",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "Z74ER5yLhV_Lka5-E6Gs_xLIDTR0tHn-pbZQGkog19M",
+                "expected": "A2qsIjg9siLTK1ynSAJZXQkhwvZ9KKDs-vYXW6U9UD0",
+                "status": ["UNKNOWN", "UNKNOWN"]
+              }
+            }
+          },
+          "AU-191": {
+            "checks": "-vqY8w3WWD30V5kQJkDKg6G-N48CvclNYOUvzqKuxGU",
+            "summary": "d68N6kLl-7BtJFeMDbeXdV3NVfC1Mn-TW-BTNRL0IYo",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "Nb6qd0GgAWn3nGHcdaZxgZfXdDNg-c-ZbIHM3acKkmc",
+                "expected": "2wTPrOYp5_zQeQdhV9JGxCICwzYZwlaln_OP4AbK5eE",
+                "status": ["UNKNOWN", "UNKNOWN"]
+              }
+            }
+          },
+          "AU-189-HK": {
+            "checks": "EwtN5HOvJlrz6BtzPnJrzgHNYSlHQCGGO8UDWylwvB0",
+            "summary": "npXqUrRcDeuLj-oHeqoc4dKtS1i_Pu7fTvvb5ylZAwo",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "IeYIC6bcn9f-v9s-wD9-ErhGqtTGgdU2DtpCClPZzm4",
+                "expected": "Se1GupoOr7m-NpfX3Q_6uP06kEW3nwSQaN8O0etlWqE",
+                "status": ["UNKNOWN", "UNKNOWN"]
+              }
+            }
+          },
+          "AU-191-HK": {
+            "checks": "TtIFCZNvx0aywKyj0c1lp63zkryV2ZPfuubbOyUGcCQ",
+            "summary": "aGnWy7gUEPPEyp-b_cWG7PVBeQ8ikitDy4LgLiRPL1s",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "mGJZq9IL71DOpD6LJUDXdF6Jps1eHLBv-vFzb4CCIkA",
+                "expected": "mgaDbI9DO0NV6DorufalHbwosfBCmQbOTkJ9SJ-n7l8",
+                "status": ["UNKNOWN", "UNKNOWN"]
+              }
+            }
+          },
+          "AU-PARTNER": {
+            "checks": "Dz83j7VTsBRmSdM7JjbEPRgrKcolGAlUG7OVhv89IF0",
+            "summary": "1c5WXcn7GDkK9Cf8Jx4XiBkfmtcLaKIKPqhkkBLafxU",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "7OyqmkgU8nkEF363v430ABmkX8iZbQ06dhJq5orSbqk",
+                "expected": "JOjpJzOEDi8jhNkBmaJiBbmlYTsL2AtBoe_ERzIo0Ds",
+                "status": ["UNKNOWN", "UNKNOWN"]
+              }
+            }
+          },
+          "AU-858": {
+            "checks": "ZW04cxLqZpZSdTh68G4dbzHwS1TwjfksuU-T8qbneRc",
+            "summary": "x-BlQNsVfTXcWGa2eUqiKnjDgFLEPKKF3NPOlYHVWwg",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "27T1WhQTjDmQLn_zTB4pIh4qP_wp0nFb5ouYnkl_f2E",
+                "expected": "V0_uny9ktDGqixOVyXR1-obPMK0PWaJlkuaDx3x-oCM",
+                "status": ["UNKNOWN", "UNKNOWN"]
+              }
+            }
+          },
+          "AU-RRV": {
+            "checks": "1qoWub56ppUgQ07JJwqE91Qg4xBgvNakgw4Q4MAtCNc",
+            "summary": "et8fzqR5JWKzhLS9RsIjSRedTsHTrKxc68tccoXD59k",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "eWqO7KwY88wDH22wFIK2eoS96hq5Xnz1CYLl57k0yfk",
+                "expected": "f14RT6b7wCy_LokFOvBsfWlsmLyOqcS35mNaTlTLqXQ",
+                "status": ["UNKNOWN", "UNKNOWN"]
+              }
+            }
+          },
+          "AU-CITIZENSHIP": {
+            "checks": "l5lmDHPCo6TrUcV0nVQpze5bIhGA14RAcaU-6j3ory4",
+            "summary": "WHJKNr1wDi0MroC3oXaC7sUXXO213SH6GBCPp6F5q0Y",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "_l66NXJZ78uPqtJ1tjhxJdFsw6voYpaKnCQd-Kn8AbU",
+                "expected": "3T4TsxSQb2rY9q2NNubx1rhSuQXFBDCHZfB2WNMIWTQ",
+                "status": ["UNKNOWN", "UNKNOWN"]
+              }
+            }
+          }
+        }
+      },
+      "web": {
+        "header": "zTL6u2TnPM7yLG_mZr-5CWShddOVjg2pfBwAjLPwGPM",
+        "pathways": {
+          "AU-186-TRT": {
+            "checks": "HMl1_4h2kSGBZ5jAB8bLwRkvuRVdm250IPboTIjyCzM",
+            "summary": "jBwaeLNCyOh3GMEUh0v_O9kQBm3wCAo1rGVlWLO5tUI",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "wZzYJW8wqeX8tdNaMPoizbFUwzblwJlzpayrlkR8V94",
+                "expected": "uAQ3FsC4ksKFYL-vQhLelcWwKD_lyMnRaLyUQDxDGwE",
+                "status": ["UNKNOWN", "UNKNOWN"]
+              },
+              "AU-FEES-EMPLOYER": {
+                "main": "Tp0gezUzA6j4C8uIPyX9IzZ3a9FBWM0O_utwkuJohN8",
+                "expected": "hAspdCr-T3lQDRBZPMvECjq5ZPxW_x-JbwhIEx1Syog",
+                "status": ["UNKNOWN", "UNKNOWN"]
+              }
+            }
+          },
+          "AU-186-DE": {
+            "checks": "LWh0L_lFTCMhkRiqX5qHFH5kFFJ_JA5fIKxg0M3LFkA",
+            "summary": "0TkqkdGvl_jokfJfG24-9RHe6VnR0ADufHgOXJxkODc",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "wZzYJW8wqeX8tdNaMPoizbFUwzblwJlzpayrlkR8V94",
+                "expected": "uAQ3FsC4ksKFYL-vQhLelcWwKD_lyMnRaLyUQDxDGwE",
+                "status": ["UNKNOWN", "UNKNOWN"]
+              },
+              "AU-FEES-EMPLOYER": {
+                "main": "Hi1nlDQnCejjF_18b5KwCPkvGPeZR2w4_4IJ8vurz5k",
+                "expected": "Der16MX0H9B-cZabCRkbOAULiYfiTWmaiABZttLrHWY",
+                "status": ["UNKNOWN", "UNKNOWN"]
+              }
+            }
+          },
+          "AU-189-PT": {
+            "checks": "h5DWZ8NWJ9boNHdxFeuBJSI0_1fVfrgc-RhwT7N0olQ",
+            "summary": "4Hra1Ng0vftaOCHNosc9uxvE3DqmYEw9k8HQnFVSrJE",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "oUwWbBDAE2NINgXwbsAN7n00V01P6EpxmQQEbdwPRHM",
+                "expected": "qPfBwuB0MAZ6w2ZHkrcAHHQS9lqIDPXvmlh74HdZEBE",
+                "status": ["UNKNOWN", "UNKNOWN"]
+              }
+            }
+          },
+          "AU-190": {
+            "checks": "VqBIz_GormEtKSg0XyGU5CTT0gs7-CQXfzGvrJqntQs",
+            "summary": "9oFmXtEhJIZm9ByHImmAmu0MfEtHTaGLbMoglRUj97k",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "FeXq5xP-T3vzx14v4GUS75d0IUYS44Sg8QxSJKM7i6M",
+                "expected": "1uCDVpn7PhGZEtCwJBRcnMyaEpLNlxpM8IWnY40Ns9E",
+                "status": ["UNKNOWN", "UNKNOWN"]
+              }
+            }
+          },
+          "AU-191": {
+            "checks": "_uCjufCh3yJe8uDCFAUVYS5EGIVY3xGhu-8Wv3VjnRQ",
+            "summary": "d68N6kLl-7BtJFeMDbeXdV3NVfC1Mn-TW-BTNRL0IYo",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "tb0d7m2F4YT2oD2R5GTA8HbOe-IKE0jVh5KwezOZU-g",
+                "expected": "R-ejPxw7g-hMphXIub8YWcM5m7bppeBU0h3Ydtk5STg",
+                "status": ["UNKNOWN", "UNKNOWN"]
+              }
+            }
+          },
+          "AU-189-HK": {
+            "checks": "RaYVBjFBERdSwbowO8JU7QiATm1z27rKK2UlV5w-3YI",
+            "summary": "npXqUrRcDeuLj-oHeqoc4dKtS1i_Pu7fTvvb5ylZAwo",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "oUwWbBDAE2NINgXwbsAN7n00V01P6EpxmQQEbdwPRHM",
+                "expected": "qPfBwuB0MAZ6w2ZHkrcAHHQS9lqIDPXvmlh74HdZEBE",
+                "status": ["UNKNOWN", "UNKNOWN"]
+              }
+            }
+          },
+          "AU-191-HK": {
+            "checks": "1_5TyB30UnbU-uo5x-rFQhHvK1yo7_1KQgECaCn7MN8",
+            "summary": "aGnWy7gUEPPEyp-b_cWG7PVBeQ8ikitDy4LgLiRPL1s",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "WZAEo4_6RmS2GAC7J_V1ZSDRI_SFJDOJVxi0daBlydc",
+                "expected": "OrJTTz2i0BYeFbQF_V_yZOR5gGSDbkoDIcoPIe57LPw",
+                "status": ["UNKNOWN", "UNKNOWN"]
+              }
+            }
+          },
+          "AU-PARTNER": {
+            "checks": "3FmD0WlQHeK-_TTWDyQIz96KX2Mgk9CuR6N_ODWym_0",
+            "summary": "1c5WXcn7GDkK9Cf8Jx4XiBkfmtcLaKIKPqhkkBLafxU",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "RXj6NHi5t0NZqrKDnsN3ZDcZicAUVooKfi_AIrmTjNk",
+                "expected": "uzrDHQsUUlxHFxtjH11TM1qqn3pWmm8Txj3ipCLu_jc",
+                "status": ["UNKNOWN", "UNKNOWN"]
+              }
+            }
+          },
+          "AU-858": {
+            "checks": "EcAHNcJtRDy87ZFhhnturfDr8L7-ub2AsoTafVb_lEY",
+            "summary": "x-BlQNsVfTXcWGa2eUqiKnjDgFLEPKKF3NPOlYHVWwg",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "TyyUcCR_Cou-OK-Z8LJxtzxloooXYH0LD35KRwHVG7M",
+                "expected": "QL03VPFfdwPWVSH8UUARL5aLb0LPIlxVCMhGjaEI26I",
+                "status": ["UNKNOWN", "UNKNOWN"]
+              }
+            }
+          },
+          "AU-RRV": {
+            "checks": "hRaRskjxM1iNMiEx27AUuT7AbG6mbxZ9oQgESLzmrGs",
+            "summary": "et8fzqR5JWKzhLS9RsIjSRedTsHTrKxc68tccoXD59k",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "3Z38WpoLuEgudU6_6MLIZbGyogp3UvefTI1TKISQQTA",
+                "expected": "55QGJGeKQB7PwFF_8OpTX3tRad8YL-fkZmvEjaYZTg8",
+                "status": ["UNKNOWN", "UNKNOWN"]
+              }
+            }
+          },
+          "AU-CITIZENSHIP": {
+            "checks": "8_zVOnDJfPKynl7wscGxNDPl3fNZq4E0OrkVA3I6mYA",
+            "summary": "WHJKNr1wDi0MroC3oXaC7sUXXO213SH6GBCPp6F5q0Y",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "M_uSXo-Dfk-QZ8lnSIzNEnDavX8-KjexyGREPy22N-o",
+                "expected": "nZvK_coQ-tjmn3sjY_GdElgR_hwLYbrVLKanU3S85ic",
+                "status": ["UNKNOWN", "UNKNOWN"]
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "game": {
+    "saveKey": "au-immigration-life-r2-v3:nurse",
+    "save": {
+      "version": 3,
+      "characterId": "nurse",
+      "seed": 7,
+      "locale": "en",
+      "year": 1,
+      "quarter": 2,
+      "date": "2026-03-01",
+      "timeline": {
+        "pathway": "AU-191",
+        "dateOfBirth": "1992-05-20",
+        "firstArrival": "2024-11-04",
+        "visas": [
+          {
+            "subclass": "491",
+            "from": "2024-11-04",
+            "to": "2029-11-03"
+          }
+        ],
+        "trips": [],
+        "locationAtApplication": "onshore",
+        "locationAtDecision": "onshore",
+        "noFurtherStay": "clear",
+        "visaCompliance": "complied",
+        "fees": {
+          "additionalAdults": 0,
+          "additionalMinors": 0,
+          "pacificRegionalPassport": false
+        },
+        "regional": {
+          "assessmentYears": [2025],
+          "regionalCondition": "complied",
+          "changeNotice": "complied",
+          "evidenceAndInterview": "complied"
+        },
+        "publicInterest": {
+          "officialPassport": true,
+          "character": "clear-history",
+          "health": "no-known-condition",
+          "policeDocuments": "outstanding",
+          "securityAndForeignPolicy": "cleared",
+          "criticalTechnology": "cleared",
+          "commonwealthDebt": "none",
+          "valuesSigned": true,
+          "integrity": {
+            "identityEstablished": true,
+            "accurateDocuments": true,
+            "lastIdentityRefusal": null,
+            "lastDocumentRefusal": null
+          },
+          "returnBan5001": false,
+          "removedOn": null,
+          "sponsoredStudy": {
+            "applies": false
+          },
+          "settlementWithoutUndueDifficulty": true,
+          "childInterestsSatisfied": true
+        },
+        "records": {
+          "notices": [],
+          "addresses": []
+        }
+      },
+      "stats": {
+        "money": 15000,
+        "mood": 70,
+        "health": 72,
+        "english": 40,
+        "career": 34
+      },
+      "dayNumber": 0,
+      "day": {
+        "index": 0,
+        "kind": "workday",
+        "date": "2026-03-10",
+        "minute": 1000,
+        "weather": "cloudy",
+        "place": "station",
+        "done": ["leave"],
+        "talked": [],
+        "gifted": [],
+        "deliveries": []
+      },
+      "inventory": {},
+      "lifeRecords": {
+        "fish": [],
+        "dishes": [],
+        "harvests": []
+      },
+      "friendship": {},
+      "plots": [],
+      "heard": [],
+      "flags": ["quarter-board-conversation", "quarter-board-working-bee"],
+      "firedEvents": ["opening-nurse"],
+      "eventQueue": [],
+      "randomState": -63941190,
+      "log": [
+        {
+          "year": 1,
+          "quarter": 2,
+          "kind": "event",
+          "id": "opening-nurse",
+          "choiceId": "beach",
+          "text": {
+            "zhCN": "金合欢湾的早晨：上班前去海边走一圈",
+            "en": "Morning in Wattle Bay: Walk the beach before work"
+          },
+          "statDeltas": {
+            "mood": 4
+          }
+        },
+        {
+          "year": 1,
+          "quarter": 2,
+          "kind": "action",
+          "id": "leave",
+          "text": {
+            "zhCN": "离开澳大利亚",
+            "en": "Leave Australia"
+          },
+          "statDeltas": {}
+        },
+        {
+          "year": 1,
+          "quarter": 2,
+          "kind": "ending",
+          "id": "left",
+          "text": {
+            "zhCN": "行李箱合上，火车驶离金合欢湾，窗外的海一点点变小。你选择离开澳大利亚，这局生活到这里收好。",
+            "en": "The suitcase closes and the train pulls out of Wattle Bay, the sea shrinking in the window. You chose to leave Australia, ending this game."
+          }
+        }
+      ],
+      "result": {
+        "policyAsOf": "2026-11-23",
+        "columns": [
+          {
+            "id": "au.current-law-2026-11",
+            "title": "Current Australian law",
+            "pathways": [
+              {
+                "id": "AU-191",
+                "title": "Permanent Residence (191 Regional Provisional Visas)",
+                "status": "NOT_MET",
+                "checks": [
+                  {
+                    "id": "AU-191-time-held",
+                    "title": "Regional visa and holding period",
+                    "status": "NOT_MET",
+                    "explanation": "Held the current subclass 491 visa for 3 years (on 2027-11-04)",
+                    "sources": [
+                      {
+                        "srcId": "SRC-200",
+                        "locator": "Sch 1 item 1139(3)(c)"
+                      },
+                      {
+                        "srcId": "SRC-062",
+                        "locator": "Sch 1 item 1139(3)(c)(ii)"
+                      },
+                      {
+                        "srcId": "SRC-063",
+                        "locator": "Eligibility → Have an eligible visa"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "AU-lodgement-location",
+                    "title": "Place and status at lodgement",
+                    "status": "MET",
+                    "explanation": "Lodge in or outside Australia, outside immigration clearance. Check visas held since the last entry. A condition such as 8503 that bars this application must have been waived before lodgement. Visitor visas (subclasses 600, 601 and 651) applied for on or after 2026-11-28 always carry 8503. Anyone who has held a visa subject to 8503 since last entering Australia, including one granted in Australia, needs a waiver under reg 2.05 (compelling and compassionate circumstances under (4), or for some skilled visas a genuine intention to apply under (4AA)) before applying in Australia for any substantive visa other than a protection visa (such as a subclass 820 partner visa); bridging visas are not substantive visas.",
+                    "sources": [
+                      {
+                        "srcId": "SRC-200",
+                        "locator": "Sch 1 item 1139(3)"
+                      },
+                      {
+                        "srcId": "SRC-560",
+                        "locator": "s 2; Sch 1 items 1–6 (600.611, 600.613, 601.611, 651.611)"
+                      },
+                      {
+                        "srcId": "SRC-560",
+                        "locator": "Sch 1 item 6 (Sch 13 item 17101)"
+                      },
+                      {
+                        "srcId": "SRC-200",
+                        "locator": "reg 1.03 (General Skilled Migration visa)"
+                      },
+                      {
+                        "srcId": "SRC-200",
+                        "locator": "reg 2.05(4AA), (5A); reg 2.07AG(1)–(2)"
+                      },
+                      {
+                        "srcId": "SRC-069",
+                        "locator": "ss 41(2)(a), (2A), 46(1A)(a)–(d)"
+                      },
+                      {
+                        "srcId": "SRC-200",
+                        "locator": "reg 2.05(4), (4AA), (5A); Sch 8 conditions 8503, 8534, 8535, 8540"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "AU-grant-location",
+                    "title": "Place of grant",
+                    "status": "MET",
+                    "explanation": "Confirm that the applicant will be outside immigration clearance at grant.",
+                    "sources": [
+                      {
+                        "srcId": "SRC-200",
+                        "locator": "191.411"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "AU-lodgement-s48",
+                    "title": "Section 48 restriction on lodgement in Australia",
+                    "status": "MET",
+                    "explanation": "When lodging in Australia without a substantive visa after a relevant refusal or cancellation since last entry, only classes prescribed by reg 2.12 are available. Class PR is not listed.",
+                    "sources": [
+                      {
+                        "srcId": "SRC-069",
+                        "locator": "ss 5(1) substantive visa, 46(1)(d)(i), 48(1)–(4)"
+                      },
+                      {
+                        "srcId": "SRC-200",
+                        "locator": "reg 2.12"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "AU-prior-visa-compliance",
+                    "title": "Compliance with prior and subsequent bridging visas",
+                    "status": "MET",
+                    "explanation": "Check remaining visa conditions, including applicable employment and insurance conditions. A minor breach requires assessment of substantial compliance.",
+                    "sources": [
+                      {
+                        "srcId": "SRC-200",
+                        "locator": "191.221(1)"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "AU-stream-open",
+                    "title": "Stream opening date",
+                    "status": "MET",
+                    "explanation": "Applications open on 2022-11-16.",
+                    "sources": [
+                      {
+                        "srcId": "SRC-200",
+                        "locator": "Sch 1 item 1139(3)(ba)"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "AU-191-regional-activity",
+                    "title": "Residence, work and study in a designated area",
+                    "status": "MET",
+                    "explanation": "Check the postcodes and periods applicable to the prior visa under condition 8579. An exemption requires a specified class.",
+                    "sources": [
+                      {
+                        "srcId": "SRC-200",
+                        "locator": "191.221(2)–(3); Sch 8 condition 8579"
+                      },
+                      {
+                        "srcId": "SRC-202",
+                        "locator": "Schedules 1–2"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "AU-191-change-notice",
+                    "title": "Change notifications",
+                    "status": "MET",
+                    "explanation": "Check applicable address, contact, passport and workplace changes were notified within 14 days, or confirm no changes.",
+                    "sources": [
+                      {
+                        "srcId": "SRC-200",
+                        "locator": "191.221(1); Sch 8 condition 8578"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "AU-191-evidence",
+                    "title": "Evidence requests and interviews",
+                    "status": "MET",
+                    "explanation": "If requested, provide the specified evidence within 28 days and attend the interview as directed. Confirm if there was no request.",
+                    "sources": [
+                      {
+                        "srcId": "SRC-200",
+                        "locator": "191.221(1); Sch 8 conditions 8580–8581"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "AU-191-tax-notices",
+                    "title": "ATO notices of assessment",
+                    "status": "NOT_MET",
+                    "explanation": "Count only income years that ended before lodgement and during which you held a qualifying regional visa. Before decision, provide original and amended ATO assessments for 3 qualifying years. Complete years supplied: 1. There is currently no minimum taxable income.",
+                    "sources": [
+                      {
+                        "srcId": "SRC-200",
+                        "locator": "191.111, 191.222"
+                      },
+                      {
+                        "srcId": "SRC-063",
+                        "locator": "Satisfy the income requirement"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "AU-PIC-PASSPORT",
+                    "title": "Official passport",
+                    "status": "MET",
+                    "explanation": "A valid official passport or an accepted exemption is required.",
+                    "sources": [
+                      {
+                        "srcId": "SRC-200",
+                        "locator": "Sch 2 191.211–212; Sch 4 PIC 4021"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "AU-PIC-CHARACTER",
+                    "title": "Visa character test",
+                    "status": "MET",
+                    "explanation": "Disclose convictions, pending charges and other character concerns. Aggregate sentences of 12 months, including concurrent terms, fail the character test. Other adverse records require assessment. A favourable ministerial decision can be recorded.",
+                    "sources": [
+                      {
+                        "srcId": "SRC-211",
+                        "locator": "s 501(1), (6)–(7A)"
+                      },
+                      {
+                        "srcId": "SRC-200",
+                        "locator": "Sch 2 191.211–212; Sch 4 PIC 4001"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "AU-RETURN-5001",
+                    "title": "Deportation and character return bar",
+                    "status": "MET",
+                    "explanation": "Confirm any deportation, character cancellation or refusal covered by clause 5001. For a Resident Return visa it applies outside Australia.",
+                    "sources": [
+                      {
+                        "srcId": "SRC-200",
+                        "locator": "Sch 2 191.211–212; Sch 5 cl 5001"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "AU-RETURN-5002",
+                    "title": "Time since removal",
+                    "status": "MET",
+                    "explanation": "After statutory removal, more than 12 months must have elapsed at application unless a waiver has been granted.",
+                    "sources": [
+                      {
+                        "srcId": "SRC-200",
+                        "locator": "Sch 2 191.211–212; Sch 5 cl 5002"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "AU-PIC-HEALTH",
+                    "title": "Immigration health assessment (PIC 4007)",
+                    "status": "UNKNOWN",
+                    "explanation": "Confirm medical assessments for the applicant and all relevant accompanying and non-migrating relatives. A self-reported clear history still needs assessment. Cost threshold AUD 86,000. Only the cost and access provisions can be waived.",
+                    "sources": [
+                      {
+                        "srcId": "SRC-200",
+                        "locator": "Sch 2 191.211–212; Sch 4 PIC 4007"
+                      },
+                      {
+                        "srcId": "SRC-218",
+                        "locator": "Significant cost threshold"
+                      },
+                      {
+                        "srcId": "SRC-219",
+                        "locator": "Health waiver → When a health waiver is available"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "AU-PIC-POLICE",
+                    "title": "Police certificates and Form 80",
+                    "status": "NOT_MET",
+                    "explanation": "Supply all documents requested. Police certificates are usually requested for people over 17 who spent at least 12 months in a country in the past 10 years. A certificate can be waived if it is unreasonable to provide it.",
+                    "sources": [
+                      {
+                        "srcId": "SRC-200",
+                        "locator": "reg 2.03AA(1)–(3)"
+                      },
+                      {
+                        "srcId": "SRC-220",
+                        "locator": "Police certificates, para 1"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "AU-PIC-SECURITY",
+                    "title": "Security, foreign policy and sanctions",
+                    "status": "MET",
+                    "explanation": "Confirm the ASIO, foreign-policy and sanctions assessment. Self-reported absence of risks still requires official checks.",
+                    "sources": [
+                      {
+                        "srcId": "SRC-200",
+                        "locator": "Sch 2 191.211–212; Sch 4 PIC 4002–4003"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "AU-PIC-DEBT",
+                    "title": "Commonwealth debts",
+                    "status": "MET",
+                    "explanation": "Confirm there are no outstanding debts, or that repayment arrangements were accepted.",
+                    "sources": [
+                      {
+                        "srcId": "SRC-200",
+                        "locator": "Sch 2 191.211–212; Sch 4 PIC 4004"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "AU-PIC-TECHNOLOGY",
+                    "title": "Critical technology transfer",
+                    "status": "MET",
+                    "explanation": "Confirm the ministerial determination. Authorities assess risks associated with sensitive fields.",
+                    "sources": [
+                      {
+                        "srcId": "SRC-200",
+                        "locator": "Sch 2 191.211–212; Sch 4 PIC 4003B"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "AU-PIC-VALUES",
+                    "title": "Australian Values Statement",
+                    "status": "MET",
+                    "explanation": "Confirm that every relevant applicant aged 16 or older at lodgement has signed the statement or received an exemption.",
+                    "sources": [
+                      {
+                        "srcId": "SRC-200",
+                        "locator": "Sch 2 191.211–212; Sch 4 PIC 4019"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "AU-PIC-INTEGRITY",
+                    "title": "Identity and document integrity",
+                    "status": "MET",
+                    "explanation": "Check current identity and documents and relevant family refusals within 3 years for false information or 10 years for identity. Apply the under-age exceptions. Document issues can be waived.",
+                    "sources": [
+                      {
+                        "srcId": "SRC-200",
+                        "locator": "Sch 2 191.211–212; Sch 4 PIC 4020(1)–(4)"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "AU-PIC-ESTABLISHMENT",
+                    "title": "Ability to establish in Australia",
+                    "status": "MET",
+                    "explanation": "Relevant applicants must be able to establish themselves without undue personal or community difficulty or costs. For the 189 Hong Kong stream this applies to relevant secondary applicants.",
+                    "sources": [
+                      {
+                        "srcId": "SRC-200",
+                        "locator": "Sch 2 191.211–212; Sch 4 PIC 4010"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "AU-PIC-CHILDREN",
+                    "title": "Child custody and best interests",
+                    "status": "MET",
+                    "explanation": "For each relevant minor confirm lawful relocation or consent and no compelling reason to believe the grant would be against the child’s best interests.",
+                    "sources": [
+                      {
+                        "srcId": "SRC-200",
+                        "locator": "Sch 2 191.211–212; Sch 4 PIC 4015–4018"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "AU-RETURN-5010",
+                    "title": "Government-sponsored student return criteria",
+                    "status": "MET",
+                    "explanation": "For affected students, confirm a course under 12 months, 2 years outside Australia after ceasing it, government support or a waiver.",
+                    "sources": [
+                      {
+                        "srcId": "SRC-200",
+                        "locator": "Sch 2 191.211–212; Sch 5 cl 5010(1)–(5)"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "AU-FEES-APPLICATION",
+                    "title": "Applicant family visa budget",
+                    "status": "UNKNOWN",
+                    "explanation": "The fee at lodgement on 2026-03-01 requires the historical tariff or receipt. Illustrative budget for a new application at the 2026-07-01 rates. Family total AUD 630. First instalment AUD 630. Primary / additional adult / additional minor rates: standard AUD 630 / AUD 315 / AUD 160; Pacific-regional passport AUD 515 / AUD 260 / AUD 135. Second instalment AUD 0. AUD 0 per chargeable person.",
+                    "sources": [
+                      {
+                        "srcId": "SRC-200",
+                        "locator": "Sch 1 item 1139(2)(a)(i)–(ii), (b)"
+                      }
+                    ]
+                  }
+                ],
+                "assumptions": [
+                  "Notify Home Affairs promptly in writing of relevant changes to application answers, including address. There is no general housing-size or municipal registration test (SRC-069 s 104).",
+                  "Check condition 8501 on the current temporary visa. Medicare eligibility depends on residence, visa and family or work circumstances (SRC-200 Sch 8 cl 8501; SRC-213 s 3(1))."
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "achievements": [],
+      "ending": "left",
+      "outcome": {
+        "kind": "activity",
+        "actionId": "leave",
+        "text": {
+          "zhCN": "离开澳大利亚",
+          "en": "Leave Australia"
+        },
+        "statDeltas": {}
+      },
+      "clientVersion": 1,
+      "diary": []
+    },
+    "link": "eyJjb3VudHJ5IjoiYXUiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo2LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0wMy0wMSIsInBhdGh3YXkiOiJBVS0xOTEiLCJkYXRlT2ZCaXJ0aCI6IjE5OTItMDUtMjAiLCJmaXJzdEFycml2YWwiOiIyMDI0LTExLTA0IiwidmlzYXMiOlt7InN1YmNsYXNzIjoiNDkxIiwiZnJvbSI6IjIwMjQtMTEtMDQiLCJ0byI6IjIwMjktMTEtMDMifV0sInRyaXBzIjpbXSwibG9jYXRpb25BdEFwcGxpY2F0aW9uIjoib25zaG9yZSIsImxvY2F0aW9uQXREZWNpc2lvbiI6Im9uc2hvcmUiLCJub0Z1cnRoZXJTdGF5IjoiY2xlYXIiLCJ2aXNhQ29tcGxpYW5jZSI6ImNvbXBsaWVkIiwiZmVlcyI6eyJhZGRpdGlvbmFsQWR1bHRzIjowLCJhZGRpdGlvbmFsTWlub3JzIjowLCJwYWNpZmljUmVnaW9uYWxQYXNzcG9ydCI6ZmFsc2V9LCJyZWdpb25hbCI6eyJhc3Nlc3NtZW50WWVhcnMiOlsyMDI1XSwicmVnaW9uYWxDb25kaXRpb24iOiJjb21wbGllZCIsImNoYW5nZU5vdGljZSI6ImNvbXBsaWVkIiwiZXZpZGVuY2VBbmRJbnRlcnZpZXciOiJjb21wbGllZCJ9LCJwdWJsaWNJbnRlcmVzdCI6eyJvZmZpY2lhbFBhc3Nwb3J0Ijp0cnVlLCJjaGFyYWN0ZXIiOiJjbGVhci1oaXN0b3J5IiwiaGVhbHRoIjoibm8ta25vd24tY29uZGl0aW9uIiwicG9saWNlRG9jdW1lbnRzIjoib3V0c3RhbmRpbmciLCJzZWN1cml0eUFuZEZvcmVpZ25Qb2xpY3kiOiJjbGVhcmVkIiwiY3JpdGljYWxUZWNobm9sb2d5IjoiY2xlYXJlZCIsImNvbW1vbndlYWx0aERlYnQiOiJub25lIiwidmFsdWVzU2lnbmVkIjp0cnVlLCJpbnRlZ3JpdHkiOnsiaWRlbnRpdHlFc3RhYmxpc2hlZCI6dHJ1ZSwiYWNjdXJhdGVEb2N1bWVudHMiOnRydWUsImxhc3RJZGVudGl0eVJlZnVzYWwiOm51bGwsImxhc3REb2N1bWVudFJlZnVzYWwiOm51bGx9LCJyZXR1cm5CYW41MDAxIjpmYWxzZSwicmVtb3ZlZE9uIjpudWxsLCJzcG9uc29yZWRTdHVkeSI6eyJhcHBsaWVzIjpmYWxzZX0sInNldHRsZW1lbnRXaXRob3V0VW5kdWVEaWZmaWN1bHR5Ijp0cnVlLCJjaGlsZEludGVyZXN0c1NhdGlzZmllZCI6dHJ1ZX19fQ",
+    "draft": {
+      "version": 1,
+      "step": 6,
+      "completed": true,
+      "simulationDate": "2026-03-01",
+      "pathway": "AU-191",
+      "dateOfBirth": "1992-05-20",
+      "firstArrival": "2024-11-04",
+      "visas": [
+        {
+          "subclass": "491",
+          "from": "2024-11-04",
+          "to": "2029-11-03"
+        }
+      ],
+      "trips": [],
+      "locationAtApplication": "onshore",
+      "locationAtDecision": "onshore",
+      "noFurtherStay": "clear",
+      "visaCompliance": "complied",
+      "fees": {
+        "additionalAdults": 0,
+        "additionalMinors": 0,
+        "pacificRegionalPassport": false
+      },
+      "regional": {
+        "assessmentYears": [2025],
+        "regionalCondition": "complied",
+        "changeNotice": "complied",
+        "evidenceAndInterview": "complied"
+      },
+      "publicInterest": {
+        "officialPassport": true,
+        "character": "clear-history",
+        "health": "no-known-condition",
+        "policeDocuments": "outstanding",
+        "securityAndForeignPolicy": "cleared",
+        "criticalTechnology": "cleared",
+        "commonwealthDebt": "none",
+        "valuesSigned": true,
+        "integrity": {
+          "identityEstablished": true,
+          "accurateDocuments": true,
+          "lastIdentityRefusal": null,
+          "lastDocumentRefusal": null
+        },
+        "returnBan5001": false,
+        "removedOn": null,
+        "sponsoredStudy": {
+          "applies": false
+        },
+        "settlementWithoutUndueDifficulty": true,
+        "childInterestsSatisfied": true
+      }
+    },
+    "web": {
+      "header": "zTL6u2TnPM7yLG_mZr-5CWShddOVjg2pfBwAjLPwGPM",
+      "pathways": {
+        "AU-191": {
+          "checks": "PS6qA7s8hU1KIKkiy5tsZ8yE4sazy8p5i19-BLp2VZU",
+          "summary": "d68N6kLl-7BtJFeMDbeXdV3NVfC1Mn-TW-BTNRL0IYo",
+          "budgets": {
+            "AU-FEES-APPLICATION": {
+              "main": "3Y0FFtGlg76Xyvnh8WelluJsiEYqs7uw5fonHCltSFg"
+            }
+          }
+        }
+      }
+    }
+  }
+}

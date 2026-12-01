@@ -234,7 +234,7 @@ function locationChecks(id: AuFullPathId, r: AuFullRequest): CountryCheck[] {
             : true;
     result.push(
       withNoFurtherStay(
-        r,
+        { ...r, pathway: id },
         check(
           'AU-lodgement-location',
           valid,

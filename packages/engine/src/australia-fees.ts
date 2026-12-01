@@ -1,7 +1,6 @@
 import {
   auCharges as charges,
   auPublicCriteria,
-  australiaFull2026_11,
 } from '@uk-immigration/policy-data';
 import { checker } from './australia-check';
 import type { AuFullPathId, AuFullRequest } from './australia-full';
@@ -394,7 +393,7 @@ export function feeChecks(id: AuFullPathId, r: AuFullRequest): CountryCheck[] {
       ? (r.partnerApplication?.lodged ?? r.simulationDate)
       : r.simulationDate;
   const from = charges.effectiveFrom.value;
-  const asOf = australiaFull2026_11.asOf;
+  const asOf = charges.verifiedThrough.value;
   const historical = date < from;
   const projected = date > asOf;
   return currentBudget(id, r, date).map((check) => {

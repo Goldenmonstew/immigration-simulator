@@ -161,7 +161,7 @@ function Question({
               {label} {i + 1}
             </legend>
             <EvidenceFields
-              fields={field.fields}
+              fields={field.rowFields?.(row) ?? field.fields}
               values={row}
               prefix={`${id}-${i}`}
               errors={errors}

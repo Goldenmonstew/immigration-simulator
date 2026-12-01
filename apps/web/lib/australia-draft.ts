@@ -1,5 +1,6 @@
 import {
   AU_FULL_PATHWAYS,
+  australiaVisitorVisaFields,
   type AuFullRequest,
   type AuSubclass,
 } from '@uk-immigration/engine';
@@ -93,6 +94,19 @@ export function activeAustraliaAnswers(draft: AustraliaDraft): AustraliaDraft {
     delete citizenship[citizenshipExemptionField];
     next.citizenship = citizenship;
   }
+  if (Array.isArray(next.visas)) {
+    next.visas = next.visas.map((visa) => {
+      const { application, waiver, waiverDate } = australiaVisitorVisaFields(
+        draft,
+        visa,
+      );
+      const row = { ...visa };
+      if (!application) delete row.visitorApplicationDate;
+      if (!waiver) delete row.visitorWaiver;
+      if (!waiverDate) delete row.visitorWaiverDate;
+      return row;
+    });
+  }
   return next;
 }
 
@@ -111,7 +125,10 @@ function checkFields(
   for (const field of fields) {
     const id = `${prefix}-${field.name}`;
     const value = answers[field.name];
-    if (value === undefined || value === '') {
+    if (
+      value === undefined ||
+      (value === '' && field.name !== 'visitorWaiver')
+    ) {
       if (required && field.required) errors[id] = 'au.form.required';
       continue;
     }

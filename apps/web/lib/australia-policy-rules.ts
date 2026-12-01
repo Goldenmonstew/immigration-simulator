@@ -14,6 +14,22 @@ import { t, type TranslationKey } from '../i18n';
 const probes: AuFullRequest[] = [
   { simulationDate: '2026-11-23' },
   {
+    simulationDate: australiaFull2026_11.values.verifiedThrough.value,
+    locationAtApplication: 'onshore',
+    locationAtDecision: 'onshore',
+    permissibleOnshoreVisa: true,
+    noFurtherStay: 'clear',
+    partner: { stream: 'onshore', onshoreStatus: 'substantive' },
+    visas: [
+      {
+        subclass:
+          australiaFull2026_11.values.visitorNoFurtherStay.value.subclasses[0],
+        from: australiaFull2026_11.values.visitorNoFurtherStay.value
+          .appliedFrom,
+      },
+    ],
+  },
+  {
     simulationDate: '2026-11-23',
     dateOfBirth: '1988-01-01',
     firstArrival: '2020-01-01',

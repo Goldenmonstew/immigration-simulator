@@ -775,4 +775,10 @@ export const sourceUrls: Record<string, string> = {
     'https://cdn-contenu.quebec.ca/cdn-contenu/adm/min/immigration/publications-adm/acces-information/demandes-acces/2025/29342.pdf',
   'SRC-662':
     'https://irb-cisr.gc.ca/en/legal-policy/legal-concepts/Documents/SpoPar07_e.pdf#page=5',
+  'SRC-680':
+    'https://www.legislation.gov.au/F1996B03551/2026-11-13/2026-11-13/text/original/epub/OEBPS/document_1/document_1.html',
+  'SRC-681':
+    'https://immi.homeaffairs.gov.au/visas/already-have-a-visa/check-visa-details-and-conditions/waivers-and-permissions/no-further-stay-waiver',
+  'SRC-682': 'https://www.legislation.gov.au/F2018L01092/latest/details',
+  'SRC-683': 'https://www.legislation.gov.au/F2016L01916/latest/details',
 };

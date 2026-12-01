@@ -694,3 +694,123 @@ test.each(['zh-CN', 'en'] as const)(
     );
   },
 );
+
+test('visitor fields use the same scope for the questionnaire, share and evaluation', () => {
+  const original: AustraliaDraft = {
+    version: 1,
+    step: 0,
+    completed: true,
+    simulationDate: '2026-12-01',
+    firstArrival: '2026-11-30',
+    trips: [],
+    pathway: 'AU-186-DE',
+    locationAtApplication: 'onshore',
+    permissibleOnshoreVisa: true,
+    noFurtherStay: 'clear',
+    visas: [
+      {
+        subclass: '601',
+        from: '2026-11-29',
+        visitorApplicationDate: '2026-11-28',
+        visitorWaiver: 'not-waived',
+        visitorWaiverDate: '2026-12-01',
+      },
+    ],
+  };
+  const dateId = 'au-visas-0-visitorApplicationDate';
+  const waiverId = 'au-visas-0-visitorWaiver';
+  const evidenceId = 'au-visas-0-visitorWaiverDate';
+  const check = (draft: AustraliaDraft) =>
+    status(draft, 'AU-186-DE', 'AU-lodgement-location');
+  expect(form(original)).toContain('这份访客签证的原申请日');
+  expect(form(original, undefined, {}, 'en')).toContain(
+    'Electronic Travel Authority',
+  );
+  for (const id of [dateId, waiverId, evidenceId])
+    expect(fields.has(id)).toBe(true);
+  expect(decodeDraft(au, encodeDraft(au, original))?.visas).toEqual(
+    original.visas,
+  );
+  expect(check(original)).toBe('NOT_MET');
+
+  const previous = editField(original, dateId, '2026-11-27');
+  expect(form(previous)).toContain(dateId);
+  expect(fields.has(waiverId)).toBe(false);
+  expect(fields.has(evidenceId)).toBe(false);
+  expect(previous.visas?.[0].visitorWaiver).toBe('not-waived');
+  expect(decodeDraft(au, encodeDraft(au, previous))?.visas).toEqual([
+    {
+      subclass: '601',
+      from: '2026-11-29',
+      visitorApplicationDate: '2026-11-27',
+    },
+  ]);
+  expect(check(previous)).toBe('MET');
+  expect(check(editField(previous, dateId, '2026-11-28'))).toBe('NOT_MET');
+
+  const future = editField(original, 'au-simulationDate', '2026-12-02');
+  expect(future.visas).toEqual(original.visas);
+  expect(check(future)).toBe('UNKNOWN');
+  expect(check(editField(future, 'au-simulationDate', '2026-12-01'))).toBe(
+    'NOT_MET',
+  );
+
+  for (const hidden of [
+    { ...original, locationAtApplication: 'offshore' },
+    { ...original, pathway: 'AU-CITIZENSHIP' },
+    { ...original, visas: [{ ...original.visas![0], subclass: '482' }] },
+  ] satisfies AustraliaDraft[]) {
+    form(hidden);
+    expect(fields.has(dateId)).toBe(false);
+    expect(fields.has(waiverId)).toBe(false);
+    expect(fields.has(evidenceId)).toBe(false);
+    expect(decodeDraft(au, encodeDraft(au, hidden))?.visas).toEqual([
+      { subclass: hidden.visas![0].subclass, from: '2026-11-29' },
+    ]);
+  }
+  const combined: AustraliaDraft = {
+    ...original,
+    pathway: 'AU-PARTNER',
+    locationAtApplication: 'offshore',
+    partnerApplication: { stream: 'onshore', lodged: '2026-12-01' },
+    partner: { onshoreStatus: 'substantive', noFurtherStay: 'clear' },
+  };
+  expect(form(combined)).toContain(dateId);
+  expect(status(combined, 'AU-PARTNER', 'AU-PARTNER-onshore-status')).toBe(
+    'NOT_MET',
+  );
+  expect(
+    form({
+      ...combined,
+      partnerApplication: {
+        ...combined.partnerApplication!,
+        stream: 'offshore',
+      },
+    }),
+  ).not.toContain(dateId);
+});
+
+test('visitor waiver readback rejects empty and unknown enum values on both draft and share boundaries', () => {
+  for (const visitorWaiver of ['', 'unknown-value']) {
+    const invalid = {
+      version: 1,
+      step: 0,
+      completed: false,
+      simulationDate: '2026-12-01',
+      locationAtApplication: 'offshore',
+      visas: [
+        {
+          subclass: '600',
+          from: '2026-11-29',
+          visitorApplicationDate: '2026-11-28',
+          visitorWaiver,
+        },
+      ],
+    };
+    expect(au.decodeDraft(invalid)).toBeUndefined();
+    const link = Buffer.from(
+      JSON.stringify({ country: 'au', v: 1, draft: invalid }),
+    ).toString('base64url');
+    expect(decodeDraft(au, link)).toBeUndefined();
+  }
+});

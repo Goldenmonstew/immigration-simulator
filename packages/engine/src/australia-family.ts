@@ -467,7 +467,8 @@ function partnerChecks(r: AuFullRequest): CountryCheck[] {
     ),
     withNoFurtherStay(
       {
-        locale: r.locale,
+        ...r,
+        pathway: 'AU-PARTNER',
         locationAtApplication: stream ?? r.locationAtApplication,
         noFurtherStay: p.noFurtherStay,
       },
@@ -483,6 +484,7 @@ function partnerChecks(r: AuFullRequest): CountryCheck[] {
         'PD-214',
       ),
       (stream ?? r.locationAtApplication) === 'offshore' ? '309' : '820',
+      r.partnerApplication?.lodged ?? r.simulationDate,
     ),
     q(
       'AU-PARTNER-temporary-stage',
@@ -613,7 +615,7 @@ function rrvChecks(r: AuFullRequest, pilot?: PilotPathway): CountryCheck[] {
       'Sch 1 item 1128(3)(c)–(e)',
     ),
     withNoFurtherStay(
-      r,
+      { ...r, pathway: 'AU-RRV' },
       q(
         'AU-RRV-clearance',
         every(

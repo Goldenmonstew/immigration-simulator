@@ -9,6 +9,7 @@ import {
 } from '../../../lib/australia-draft';
 import {
   assessesCitizenship,
+  australiaStep0Fields,
   citizenshipExemptionFields,
   citizenshipFields,
   employerCommonFields,
@@ -100,7 +101,7 @@ function AustraliaStep({ draft, errors, update }: StepProps) {
             />
           )}
           <EvidenceFields
-            fields={step0Fields.slice(firstArrivalEnd)}
+            fields={australiaStep0Fields(draft).slice(firstArrivalEnd)}
             values={draft}
             prefix="au"
             errors={errors}

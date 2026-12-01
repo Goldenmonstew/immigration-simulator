@@ -56,7 +56,11 @@ export const auFormZh = {
   'au.form.bornInAustraliaOrFormerCitizenHint':
     '只须满足最后 {permanentMonths} 个月以永久居民身份在澳。曾是公民但在境外出生的，请填写首次入境日，否则最后 {permanentMonths} 个月无法判断。',
   'au.form.visasHint':
-    '按时间顺序填写每一份澳洲签证（含过桥签；不填 ETA、特殊目的签或船员签）。新的实质签证生效即终止前一份签证；仍有效或已被新签终止的签证到期日可留空。',
+    '按时间顺序填写澳洲签证，含过桥签和访客签证。特殊目的签及船员签无需填写。新的实质签证生效即终止前一份签证；仍有效或已被新签终止的签证到期日可留空。',
+  'au.form.visitorApplicationDateHint':
+    '填这份访客签证的原申请递交日。申请日从 {visitorFrom} 起且最近一次入境后持有过这份签证，境内递交其他实质签证前须有适用的豁免。请同时填写出入境记录，确认没有出境也可明确勾选。',
+  'au.form.visitorWaiverDateHint':
+    '已获豁免，填决定日期。明确未获豁免，填最后核实仍未获豁免的日期。只提交豁免申请时选“未获豁免”。',
   'au.form.tripsHint': '每次离开澳大利亚填一行，计划中的出行也可填入。',
   'au.form.pacificRegionalPassportHint':
     '按 Migration Regulations reg 1.03 所列签发国判断：{pacificCountries}。以主申请人（居民返程签证为申请人本人）递交时持有的有效护照为准。',
@@ -104,6 +108,9 @@ export const auFormZh = {
   'au.field.subclass': '签证类别',
   'au.field.from': '生效日期',
   'au.field.to': '到期日期（仍有效可留空）',
+  'au.field.visitorApplicationDate': '这份访客签证的原申请日',
+  'au.field.visitorWaiver': '这份访客签证的 8503 豁免情况',
+  'au.field.visitorWaiverDate': '豁免获准日或确认仍未获豁免的日期',
   'au.field.trips': '离开澳大利亚的出境记录',
   'au.field.departed': '离境日期',
   'au.field.returned': '返澳日期',
@@ -409,6 +416,9 @@ export const auFormZh = {
   'au.option.bridging-trt': 'Bridging visa（因申请 457、482、186 或 187 获发）',
   'au.option.bridging': 'Bridging visa（其他申请）',
   'au.option.485': '485 临时毕业生',
+  'au.option.600': '600 访客签证',
+  'au.option.601': '601 电子旅行许可（ETA）',
+  'au.option.651': '651 eVisitor',
   'au.option.other-temporary': '其他临时签证（学生、访客等）',
   'au.option.189': '189 独立技术移民（永久）',
   'au.option.190': '190 州担保技术移民（永久）',
@@ -429,6 +439,7 @@ export const auFormZh = {
   'au.option.waived-skilled':
     '已获豁免：按 reg 2.05(4AA) 或 (5A)（只可递交技术类签证）',
   'au.option.waiver-pending': '已申请豁免，等待决定',
+  'au.option.not-waived': '已确认未获豁免',
   'au.option.barred': '受限制且未获豁免',
   'au.option.none': '无 / 不适用',
   'au.option.qualifying-refusal': '有触发 s 48 的签证拒签（含复审中）',
@@ -637,7 +648,11 @@ export const auFormEn: Record<keyof typeof auFormZh, string> = {
   'au.form.bornInAustraliaOrFormerCitizenHint':
     'Only the final {permanentMonths} months as a permanent resident in Australia then apply. A former citizen born abroad should enter the first arrival date, or the final {permanentMonths} months cannot be assessed.',
   'au.form.visasHint':
-    'Enter each Australian visa in date order, including bridging visas (exclude ETAs, special purpose visas and maritime crew visas). A new substantive visa ends an earlier one; leave the end date blank if the visa is still in effect or was ended by a later grant.',
+    'Enter Australian visas in date order, including bridging and visitor visas. Exclude special purpose and maritime crew visas. A new substantive visa ends an earlier one. Leave the end date blank if the visa is still in effect or was ended by a later grant.',
+  'au.form.visitorApplicationDateHint':
+    'Enter the date you applied for this visitor visa. If you applied on or after {visitorFrom} and held this visa since your last entry, you need an applicable waiver before applying in Australia for another substantive visa. Record your travel history or confirm you made no trips.',
+  'au.form.visitorWaiverDateHint':
+    'For an approved waiver, enter the decision date. If you confirmed no waiver was granted, enter the date you last checked. Select “Confirmed no waiver granted” if your request is still pending.',
   'au.form.tripsHint':
     'Add a row for each trip outside Australia, including planned trips.',
   'au.form.pacificRegionalPassportHint':
@@ -693,6 +708,11 @@ export const auFormEn: Record<keyof typeof auFormZh, string> = {
   'au.field.subclass': 'Visa subclass',
   'au.field.from': 'Start date',
   'au.field.to': 'End date (leave blank if still in effect)',
+  'au.field.visitorApplicationDate':
+    'Original application date for this visitor visa',
+  'au.field.visitorWaiver': 'Condition 8503 waiver for this visitor visa',
+  'au.field.visitorWaiverDate':
+    'Waiver decision date or date you confirmed no waiver',
   'au.field.trips': 'Trips outside Australia',
   'au.field.departed': 'Departure date',
   'au.field.returned': 'Return date',
@@ -1075,6 +1095,9 @@ export const auFormEn: Record<keyof typeof auFormZh, string> = {
     'Bridging visa (for a 457, 482, 186 or 187 application)',
   'au.option.bridging': 'Bridging visa (for another application)',
   'au.option.485': '485 Temporary Graduate',
+  'au.option.600': '600 Visitor',
+  'au.option.601': '601 Electronic Travel Authority (ETA)',
+  'au.option.651': '651 eVisitor',
   'au.option.other-temporary': 'Other temporary visa (student, visitor, etc.)',
   'au.option.189': '189 Skilled Independent (permanent)',
   'au.option.190': '190 Skilled Nominated (permanent)',
@@ -1096,6 +1119,7 @@ export const auFormEn: Record<keyof typeof auFormZh, string> = {
   'au.option.waived-skilled':
     'Waiver granted under reg 2.05(4AA) or (5A) (skilled visas only)',
   'au.option.waiver-pending': 'Waiver requested and pending decision',
+  'au.option.not-waived': 'Confirmed no waiver granted',
   'au.option.barred': 'Barred and not waived',
   'au.option.none': 'None / not applicable',
   'au.option.qualifying-refusal':
