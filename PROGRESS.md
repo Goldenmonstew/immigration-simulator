@@ -1651,3 +1651,6 @@
 | 2131 | 任务 155 审核修正（review155-2）：美国 § 212(e) 四个字段复用引擎的阶段日期与适用判断，已知面谈独立于签发判断，结果补三个 CFR 直达链接并覆盖问卷与分享回归。 | 美国引擎、问卷、参数与回归测试 |
 | 2132 | 任务 155 审核修正（review155-2）：德国历史责任声明按行为能力统一显隐、分享和评估。勃兰登堡州提示按议会记录从 2025 年 6 月显示，PD-525 保留实施日待核。 | 德国引擎、问卷、参数、政策来源、回归测试与 `docs/pending-details.md` |
 | 2133 | 任务 155 审核修正（review155-2）：更新 SRC-654 及任务报告的归档状态，回读六份已归档文件并核对 SHA-256。 | `docs/SOURCES.md`、`docs/tasks/reports/155-us-de-guide-checks.md` |
+| 2134 | 任务 155 审核修正（review155-3）：§ 212(e) 单独核对领事面谈与签发，处理 NVC 同日开放冲突，按 `origin/main` 逐项回归美国旧链接和草稿的既有检查。 | 美国引擎、回归测试、旧链接夹具、`docs/pending-details.md` |
+| 2135 | 任务 155 审核修正（review155-3）：德国勃兰登堡提示从同一政策参数取年和月。 | `packages/engine/src/germany-citizenship.ts`、`apps/web/i18n/countries/germany-module.ts` |
+| 2136 | 任务 155 审核修正（review155-3）：记录规则来源、旧链接对照与验收结果。 | `docs/tasks/reports/155-us-de-guide-checks.md` |

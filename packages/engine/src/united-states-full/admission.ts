@@ -742,6 +742,14 @@ export function futureNvcOpening({
     : undefined;
 }
 
+function pendingNvcOpening({ simulationDate, admission: a }: NvcDates) {
+  return a?.visaAtFiling !== 'available' &&
+    a?.nvcFilingOpensOn &&
+    a.nvcFilingOpensOn >= simulationDate
+    ? a.nvcFilingOpensOn
+    : undefined;
+}
+
 // Without a decision date the visa cannot be approved before the simulation
 // date or the interview, nor on or before a confirmed future NVC opening.
 // The opening, even on the simulation date, bounds the decision unless
@@ -751,12 +759,7 @@ export function futureNvcOpening({
 // questionnaire uses the same date to decide whether to ask.
 export function entrySuspensionDate(request: NvcDates): IsoDate {
   const a = request.admission;
-  const opening =
-    a?.visaAtFiling !== 'available' &&
-    a?.nvcFilingOpensOn &&
-    a.nvcFilingOpensOn >= request.simulationDate
-      ? a.nvcFilingOpensOn
-      : undefined;
+  const opening = pendingNvcOpening(request);
   return [
     a?.decisionOn,
     a?.interviewOn,
@@ -844,18 +847,30 @@ function entrySuspensionCheck(request: UsFullRequest) {
 export function homeResidenceStages(
   request: UsFullRequest,
   consular: boolean,
-  { receipt, filedI485On, decision, formalApplicationOn }: AdmissionTiming,
+  { receipt, filedI485On, decision }: AdmissionTiming,
 ) {
   const a = request.admission;
   const { effective, currentTextFrom } = v.homeResidence.value;
   const independentReceipt =
     filedI485On !== undefined || a?.decisionOn !== undefined;
+  // SRC-652, 9 FAM 504.11-2(A): the interview establishes formal application.
+  // SRC-312, DOS Applicant Interview: NVC processing precedes the interview.
+  const opening = consular ? pendingNvcOpening(request) : undefined;
+  const interview = a?.interviewOn;
+  const invalidInterview =
+    interview &&
+    ((a?.decisionOn && interview > a.decisionOn) ||
+      (opening && interview <= opening));
+  const issuance =
+    invalidInterview || (decision && opening && decision <= opening)
+      ? undefined
+      : decision;
   const stages = [
     consular
       ? {
           id: 'HOME-RESIDENCE-212E-APPLICATION',
           title: ['领事正式申请时', 'at formal consular application'],
-          on: formalApplicationOn,
+          on: invalidInterview ? undefined : interview,
           field: 'homeResidenceAtApplication' as const,
         }
       : {
@@ -871,7 +886,7 @@ export function homeResidenceStages(
       title: consular
         ? ['移民签证签发时', 'at visa issuance']
         : ['I-485 核准时', 'at I-485 approval'],
-      on: decision,
+      on: consular ? issuance : decision,
       field: 'homeResidence' as const,
     },
   ];
@@ -947,7 +962,11 @@ function homeResidenceChecks(
         `${zh}的 INA 212(e) 本国居住要求`,
         `INA 212(e) home residence requirement ${en}`,
         answer,
-        historical ? s.historicalHomeResidence : s.homeResidence,
+        historical
+          ? s.historicalHomeResidence
+          : consular
+            ? [...s.homeResidence, ...s.consularInterview]
+            : s.homeResidence,
         historical ? 'PD-526' : 'PD-520',
         detail,
         id === 'HOME-RESIDENCE-212E-RECEIPT' ? undefined : 'NOT_APPLICABLE',

@@ -9191,6 +9191,39 @@ describe('task 155 INA 212(e) two-year home residence requirement', () => {
   });
 
   test.each([
+    {
+      name: 'missing interview',
+      dates: { interviewOn: undefined },
+      issuance: 'MET',
+    },
+    {
+      name: 'interview before a same-day NVC opening',
+      dates: {
+        visaAtFiling: 'unavailable',
+        nvcFilingOpensOn: time.simulationDate,
+        interviewOn: '2026-11-21',
+        decisionOn: '2026-11-24',
+      },
+      issuance: 'UNKNOWN',
+    },
+  ] as const)(
+    'the formal application stays unknown with $name despite retained evidence (review155-3)',
+    ({ dates, issuance }) => {
+      const request = exchange(consular, 'waiver-effective');
+      request.admission = {
+        ...request.admission,
+        ...dates,
+        homeResidenceAtApplication: 'unmet',
+      };
+      expect(atApplication(request)).toMatchObject({
+        status: 'UNKNOWN',
+        pendingDetails: ['PD-520'],
+      });
+      expect(homeCheck(request)?.status).toBe(issuance);
+    },
+  );
+
+  test.each([
     ['waiver-service-incomplete', 'NOT_MET'],
     ['waived', 'UNKNOWN'],
     ['waiver-effective', 'MET'],

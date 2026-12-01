@@ -8,6 +8,7 @@ import {
 import { usePathname } from 'next/navigation';
 import { unitedStatesFull2026_11 } from '@uk-immigration/policy-data';
 import { afterEach, expect, test, vi } from 'vitest';
+import legacyImmigrantLinks from './fixtures/united-states-legacy-links.json';
 import { storedReadbackCases } from './readback-cases';
 import UnitedStatesPage from '../app/united-states/page';
 import UnitedStatesPolicyPage from '../app/united-states/policy/page';
@@ -2310,6 +2311,31 @@ const exchangeEvidence = {
   homeResidenceAtApplication: 'unmet',
 } as const;
 
+// Encoded and evaluated by origin/main (415e581a), before the INA 212(e) checks.
+test.each(legacyImmigrantLinks)(
+  'legacy US checks retain their original statuses for $name (review155-3)',
+  ({ link, checks: expected }) => {
+    const { draft } = JSON.parse(
+      Buffer.from(link, 'base64url').toString('utf8'),
+    ) as { draft: UsDraft };
+    const results = {
+      input: us.run(draft, 'en'),
+      saved: readPageResult(us, 'en', draft).result,
+      shared: readPageResult(us, 'en', link).result,
+    };
+    for (const [source, result] of Object.entries(results)) {
+      const checks = result?.columns[0].pathways[0].checks.filter(
+        ({ id }) => !id.startsWith('US-HOME-RESIDENCE-212E'),
+      );
+      expect(checks, source).toHaveLength(Object.keys(expected).length);
+      expect(
+        Object.fromEntries(checks!.map(({ id, status }) => [id, status])),
+        source,
+      ).toEqual(expected);
+    }
+  },
+);
+
 test.each<{
   name: string;
   dates?: UsDraft['admission'];
@@ -2337,8 +2363,8 @@ test.each<{
   {
     name: 'decision only',
     dates: { decisionOn: '2026-11-25' },
-    visible: ['exchangeVisitor', 'homeResidence', 'homeResidenceAtApplication'],
-    stages: ['NOT_MET', 'MET'],
+    visible: ['exchangeVisitor', 'homeResidence'],
+    stages: ['UNKNOWN', 'MET'],
   },
   {
     name: 'dates preceding a confirmed NVC opening',
@@ -2350,6 +2376,49 @@ test.each<{
     },
     visible: ['exchangeVisitor'],
     stages: ['UNKNOWN', 'UNKNOWN'],
+  },
+  {
+    name: 'interview before an NVC opening on the simulation date',
+    dates: {
+      visaAtFiling: 'unavailable',
+      nvcFilingOpensOn: '2026-11-21',
+      interviewOn: '2026-11-20',
+      decisionOn: '2026-11-26',
+    },
+    visible: ['exchangeVisitor'],
+    stages: ['UNKNOWN', 'UNKNOWN'],
+  },
+  {
+    name: 'issuance on an NVC opening on the simulation date',
+    dates: {
+      visaAtFiling: 'unavailable',
+      nvcFilingOpensOn: '2026-11-21',
+      decisionOn: '2026-11-21',
+    },
+    visible: ['exchangeVisitor'],
+    stages: ['UNKNOWN', 'UNKNOWN'],
+  },
+  {
+    name: 'application and issuance after an NVC opening on the simulation date',
+    dates: {
+      visaAtFiling: 'unavailable',
+      nvcFilingOpensOn: '2026-11-21',
+      interviewOn: '2026-11-23',
+      decisionOn: '2026-11-26',
+    },
+    visible: ['exchangeVisitor', 'homeResidence', 'homeResidenceAtApplication'],
+    stages: ['NOT_MET', 'MET'],
+  },
+  {
+    name: 'NVC already authorized submission despite a retained opening date',
+    dates: {
+      visaAtFiling: 'available',
+      nvcFilingOpensOn: '2026-11-21',
+      interviewOn: '2026-11-20',
+      decisionOn: '2026-11-26',
+    },
+    visible: ['exchangeVisitor', 'homeResidence', 'homeResidenceAtApplication'],
+    stages: ['NOT_MET', 'MET'],
   },
   {
     name: 'interview after the decision',
@@ -2431,7 +2500,7 @@ test.each<{
     stages: ['MET', 'MET'],
   },
 ])(
-  'INA 212(e) questionnaire, share and stage results agree for $name (review155-2)',
+  'INA 212(e) questionnaire, share and stage results agree for $name',
   ({ dates, extra, visible, stages }) => {
     const admission = {
       process: 'consular' as const,

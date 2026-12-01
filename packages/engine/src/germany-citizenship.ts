@@ -13,6 +13,14 @@ import type { IsoDate } from './types';
 
 const p = germanyFull2026_11.values;
 const time = germany2026_11.values;
+const brandenburgDeclaration = p.citizenshipBrandenburgDeclarationFromMonth;
+const [brandenburgYear, brandenburgMonth] =
+  brandenburgDeclaration.value.split('-');
+const brandenburgMonthAndYear = new Intl.DateTimeFormat('en-GB', {
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+}).format(new Date(`${brandenburgDeclaration.value}-01T00:00:00Z`));
 type Answer = boolean | undefined;
 type Decision = 'accepted' | 'refused' | 'pending';
 // Exact printed AufenthG sections on the exclusion list in § 10(1) no. 2 StAG.
@@ -839,13 +847,11 @@ export function citizenshipChecks(
   );
   const federalDeclaration = p.citizenshipHistoricalResponsibilityFrom;
   const saxonyAnhaltDeclaration = p.citizenshipSaxonyAnhaltDeclarationFrom;
-  const brandenburgDeclaration = p.citizenshipBrandenburgDeclarationFromMonth;
   const federalDeclarationApplies = sim >= federalDeclaration.value;
   const saxonyAnhaltPractice = sim >= saxonyAnhaltDeclaration.value;
   // The record gives a month, so display the advisory at month precision.
   const brandenburgPracticeConfirmed =
     sim.slice(0, 7) >= brandenburgDeclaration.value;
-  const brandenburgYear = brandenburgDeclaration.value.slice(0, 4);
   add(
     'C48',
     '宪制、忠诚及历史责任声明',
@@ -882,7 +888,7 @@ export function citizenshipChecks(
           ? ' 萨克森-安哈尔特在交付入籍证书前要求书面承认以色列生存权。州驻联邦代表处说明，拒签时不交付证书。'
           : '') +
         (brandenburgPracticeConfirmed
-          ? ` 勃兰登堡州政府确认自 ${brandenburgYear} 年 6 月初起要求承认以色列生存权。确切日期、书面形式及拒签处理待确认（PD-525）。`
+          ? ` 勃兰登堡州政府确认自 ${brandenburgYear} 年 ${Number(brandenburgMonth)} 月初起要求承认以色列生存权。确切日期、书面形式及拒签处理待确认（PD-525）。`
           : ''),
       'Check the applicant’s capacity to make the constitutional and loyalty declarations and whether those declarations are genuine.' +
         (federalDeclarationApplies
@@ -892,7 +898,7 @@ export function citizenshipChecks(
           ? ' Saxony-Anhalt requires written recognition of Israel’s right to exist before handing over the naturalisation certificate. The state’s federal delegation says the certificate is withheld if the applicant refuses to sign.'
           : '') +
         (brandenburgPracticeConfirmed
-          ? ` Brandenburg confirmed that it has required recognition of Israel’s right to exist since early June ${brandenburgYear}. The exact date, written form and treatment of refusals remain unconfirmed (PD-525).`
+          ? ` Brandenburg confirmed that it has required recognition of Israel’s right to exist since early ${brandenburgMonthAndYear}. The exact date, written form and treatment of refusals remain unconfirmed (PD-525).`
           : ''),
     ],
   );

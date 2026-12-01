@@ -468,12 +468,14 @@ function applicationTiming(
   } else if (i485 && decisionOn) {
     decision = decisionOn >= filingReceipt ? decisionOn : undefined;
   }
-  // A known interview can establish application even if issuance is outside
-  // the simulation's decision window (SRC-652, 9 FAM 504.11-2(A)).
+  // Preserve the existing timing used by I-864 and other admission checks.
+  // The INA 212(e) checks resolve their own stages in homeResidenceStages.
+  const beforeNvcOpening =
+    nvcFilingDate && interviewOn && interviewOn <= nvcFilingDate;
   const formalApplicationOn = consularApplication
-    ? invalidInterview
-      ? undefined
-      : (interviewOn ?? decision)
+    ? !decisionOn && !beforeNvcOpening && interviewOn
+      ? interviewOn
+      : decision && (interviewOn ?? decision)
     : filingReceipt;
   const filingOn = request.fees?.filingOn;
   const postmark =

@@ -505,7 +505,7 @@ export interface UsAdmissionAnswers {
   homeResidenceAtApplication?: UsAdmissionAnswers['homeResidence'];
   /** Formal immigrant visa application at interview, when distinct from the decision date. */
   interviewOn?: IsoDate;
-  /** Adjudication date to assess. For consular cases without interviewOn, both stages share this date. */
+  /** Adjudication date to assess. INA 212(e) formal consular application requires interviewOn. */
   decisionOn?: IsoDate;
   /** Current eligibility under the basis, including any material changes since petition approval. */
   qualifyingBasis?: UsReview;

@@ -117,3 +117,40 @@
 ### 4. 发现与建议
 
 - 勃兰登堡提示采用月精度。确切实施日、书面形式和拒签处理仍按 PD-525 待核。
+
+## 审核修正（review155-3）
+
+### 1. 做了什么（建议的 commit）
+
+- **Fix: 隔离美国 § 212(e) 领事阶段日期并恢复旧链接兼容（review155-3）**
+
+  曾持 J 身份的申请人缺少面谈日时，正式申请为 `UNKNOWN`，有效裁决日可独立用于签发评估。问卷隐藏缺少日期依据的答项，分享时剔除对应旧答案。NVC 授权尚未确认且确认开放日不早于模拟日时，面谈或签发日期与开放日冲突的阶段为 `UNKNOWN`，涵盖开放日等于模拟日的情况。I-864、可入境性及其他既有检查沿用 `origin/main` 的日期传递逻辑。新增回归固定 12 条基线旧链接及全部既有检查状态。依据为 SRC-652 9 FAM 504.11-2(A)、504.11-4(B)–(C)，以及 SRC-312 DOS Applicant Interview（Step 11）。个案日期缺失及冲突的处理已记入 PD-520。 [SRC-652 领事正式申请和重新审查](https://fam.state.gov/FAM/09FAM/09FAM050411.html#M504_11_2_A) · [SRC-312 NVC 与面谈顺序](https://travel.state.gov/content/travel/en/us-visas/immigrate/the-immigrant-visa-process/step-10-prepare-for-the-interview/step-11-applicant-interview.html)
+
+  文件为 `packages/engine/src/united-states-full/index.ts`、`packages/engine/src/united-states-full/admission.ts`、`packages/engine/src/united-states-full/types.ts`、`packages/engine/test/united-states-full.test.ts`、`apps/web/test/united-states.test.tsx`、`apps/web/test/fixtures/united-states-legacy-links.json`、`docs/pending-details.md`、`PROGRESS.md` 2134。
+
+- **Fix: 从政策参数生成勃兰登堡提示的年月（review155-3）**
+
+  DE-C48 结果与德国政策页的中英文年月均从 `citizenshipBrandenburgDeclarationFromMonth` 生成。依据为 SRC-656 PlPr 8/18 p60。 [SRC-656 勃兰登堡州议会记录](https://www.parlamentsdokumentation.brandenburg.de/parladoku/w8/plpr/18.pdf#page=60)
+
+  文件为 `packages/engine/src/germany-citizenship.ts`、`apps/web/i18n/countries/germany-module.ts`、`PROGRESS.md` 2135。
+
+- **Docs: 记录第三轮审核修正与验收（review155-3）**
+
+  文件为 `docs/tasks/reports/155-us-de-guide-checks.md`、`PROGRESS.md` 2136。
+
+### 2. 怎么验证的
+
+- 用 `git archive origin/main`（`415e581a`）在 `<scratchpad>` 生成 12 条合成旧链接，覆盖亲属和职业移民各 3 个领事、3 个境内情景。回归逐项比对 230 个既有检查状态，覆盖输入、旧草稿与旧分享。另用中英文逐字段比对 1,380 个完整检查对象，包括 I-864 收入检查，全部一致。
+- 修复前运行 `VITEST_MAX_WORKERS=4 pnpm --filter web test test/united-states.test.tsx -t 'legacy US checks|questionnaire, share and stage'`，两条历史面谈旧链接和三条 § 212(e) 日期用例按预期失败。
+- 导出 `VITEST_MAX_WORKERS=4` 后运行 `pnpm lint && pnpm typecheck && pnpm test`，退出码 0。error-report 3 项、policy-data 67 项、engine 6,583 项（跳过 1 项）、game 1,632 项、Web 1,703 项、scripts 28 项通过。
+- `pnpm --filter web build` 退出码 0，导出 84 个静态页面。确认美国和德国的问卷、结果、政策页面均已生成，政策页分别包含 § 212(e) 正式申请检查和 DE-C48。
+- 核对 SRC-652 及 SRC-656 已登记快照的 SHA-256，与登记一致。
+- `git diff --check`、变更代码与夹具的 Prettier 检查和 `node scripts/check-sensitive.mjs --all` 通过。新夹具原文和解码后的内容也通过敏感信息检查。
+
+### 3. 没做或没验证的
+
+- Git 提交、浏览器视觉验收和 Playwright e2e 由统筹负责。
+
+### 4. 发现与建议
+
+- 勃兰登堡的确切实施日、书面形式和拒签处理仍按 PD-525 待核。
