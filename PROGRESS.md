@@ -1653,6 +1653,14 @@
 | 1924 | 任务 156 审核修正（review156-2 风险）：摘要跳转单测改为渲染真实的英国对比页（展开 `WhatIfView`→`WhatIfLab`→`MobileSummary`），点击摘要按钮后断言焦点落在页面里真实的栏标题上（按 ID 取自渲染树，带 `tabIndex={-1}`，HTML 里同为 `tabindex="-1"`）；已用两种变异确认会失败：去掉标题的 `tabIndex`、按钮指向错误的 ID | `apps/web/test/whatif-summary.test.tsx` |
 | 1925 | 任务 156 报告补"代码审核修正（review156-2）"一节（徽章短写改前改后、十二国短写与完整标签对照表、真实结构单测与变异核对、验收结果） | `docs/tasks/reports/156-design-review-fixes.md` |
 | 1926 | 任务 156（Fable）：英国首页的视觉基线换成 CI 基线工作流在本分支上生成的新图（标题带国名；其余四张基线逐字节未变）。 | apps/e2e/tests/__screenshots__/site.spec.ts/home.png |
+| 2120 | 任务 155：登记美国 INA § 212(e) 两年本国居住要求的国务院法规与 FAM（SRC-650：22 CFR 40.202、41.63，9 FAM 302.13），并列出已在其他 SRC 存档的 8 CFR 212.7(c)、245.1(c)(2)、209.2(b) 与 7 USCIS-PM L.2 定位 | `docs/SOURCES.md`、`apps/web/lib/sources.ts` |
+| 2121 | 任务 155：美国参数加 INA § 212(e) 两年本国居住要求（`homeResidence`，`years: 2`），来源为 8 U.S.C. 1182(e)、8 CFR 212.7(c)、245.1(c)(2)、22 CFR 40.202、41.63、9 FAM 302.13-2 与 8 CFR 209.2(b) | `packages/policy-data/src/parameters/united-states-2026-11.ts` |
+| 2122 | 任务 155：美国引擎加 `US-HOME-RESIDENCE-212E`（INA § 212(e)）：境内调整身份（INA 245）与领馆移民签证都检查；未曾持 J 类身份、不受约束、已满足或已获豁免为满足，受约束且未满足为不满足（领馆案只影响签证核准，NVC 递件照常），未答或"不确定"为 `UNKNOWN`；难民与庇护者按 INA 209 调整不检查 | `packages/engine/src/united-states-full/admission.ts`、`packages/engine/src/united-states-full/types.ts`、`packages/engine/test/united-states-full.test.ts` |
+| 2123 | 任务 155：美国问卷"调整身份或领馆程序"一步加两问：是否曾持 J-1／J-2 身份（境内调整与领馆移民签证时显示）、答"是"时再问 INA 212(e) 状态（不受约束／已满足／已获豁免／尚未满足也未获豁免／不确定）；字段进字段表、走共用回读校验，旧草稿与旧分享缺答为 `UNKNOWN`；政策页规则目录随引擎多出 `US-HOME-RESIDENCE-212E`（106 → 107 条）；顺带按 prettier 格式化上一提交的引擎测试 | `apps/web/lib/united-states-fields.ts`、`apps/web/i18n/countries/united-states-form.ts`、`apps/web/test/united-states.test.tsx`、`packages/engine/test/united-states-full.test.ts` |
+| 2124 | 任务 155：登记德国两州入籍时承认以色列生存权的议会记录（SRC-655 萨克森-安哈尔特 Drs. 8/3609、StenBer 8/58；SRC-656 勃兰登堡 PlPr 8/18–8/20），PD-525 记两州内部指示原文未公开、不按州区分 | `docs/SOURCES.md`、`docs/pending-details.md`、`apps/web/lib/sources.ts` |
+| 2125 | 任务 155：按 StARModG 生效日核对德国历史责任声明，现有问卷解释以色列生存权并仅在适用路径显示。补州驻联邦代表处与诺伊斯市证据（SRC-657–658），修正 PD-525 对勃兰登堡书面形式的判断，补引擎与页面回读测试。 | `packages/policy-data/src/parameters/germany-2026-11.ts`、`packages/engine/src/germany-citizenship.ts`、德国问卷与政策页、`packages/engine/test/germany-citizenship.test.ts`、`apps/web/test/germany.test.tsx`、`docs/SOURCES.md`、`docs/pending-details.md` |
+| 2126 | 任务 155：美国 § 212(e) 分开核对历史 I-485 收件与裁决，说明领馆正式申请、NVC 预处理、H/L/K 范围及技能清单更新；补 SRC-651–653、PD-520、分享与美国游戏结局回读检验。 | `packages/policy-data/src/parameters/united-states-2026-11.ts`、`packages/engine/src/united-states-full/`、美国问卷与单测、`apps/web/test/united-states-game.test.tsx`、`docs/SOURCES.md`、`docs/pending-details.md` |
+| 2127 | 任务 155：记录官方原文、分组交付、验收结果与待归档的新增快照。 | `docs/tasks/reports/155-us-de-guide-checks.md` |
 | 2160 | 任务 158：登记 SRC-660（MIFI 程序指南 PSTQ 3.10 节，2026-10-21 版：认可的全法语中学文凭视为听说读写 Échelle 9 级）与 PD-530（2025-08-14 之前的指南版本未取得）；`sources.ts` 加地址 | `docs/SOURCES.md`、`docs/pending-details.md`、`apps/web/lib/sources.ts` |
 | 2161 | 任务 158：参数 `quebecSelection.diplomaFrenchLevel` 9、`diplomaLevelFrom` 2025-08-14（SRC-660 §6.5.6 p40–41、更新记录 p5–6） | `packages/policy-data/src/parameters/canada-2026-11.ts` |
 | 2162 | 任务 158 事项 1：CA-R73 对配偶、同居伴侣、婚姻性伴侣也检查 IRPR s.117(9)(d)／s.125(1)(d)——新问卷字段 `family.partnerPriorExamOrExceptionConfirmed`（只在关系为伴侣类时显示、评估与分享），题面与 CA-R74 同一写法（"该配偶或伴侣"）；排除条件、例外与 SRC-570 过渡说明抽成 CA-R73、CA-R74 共用的一段（沿用任务 148 对照表原句），R73 引用 SRC-570；旧草稿没有该答项，回读后 R73 为 UNKNOWN | `packages/engine/src/canada-full/family.ts`、`packages/engine/test/canada-family-full.test.ts`、`apps/web/lib/canada-fields.ts`、`apps/web/i18n/countries/canada-form.ts`、`apps/web/test/canada.test.tsx` |
@@ -1679,6 +1687,15 @@
 
 | # | 改动描述 | 涉及文件 |
 |---|---|---|
+| 2128 | 任务 155 审核修正：恢复 R07、R08、R16 旧草稿和分享的 DE-C48 输出，补全联邦声明和勃兰登堡州说明。 | 德国引擎、问卷字段与中英文文案、引擎与 Web 回归测试 |
+| 2129 | 任务 155 审核修正：分别评估 I-485 收件和核准、领事正式申请和签发，补齐服务条件及历史版本 UNKNOWN。 | 美国参数、引擎、问卷、来源链接与回归测试 |
+| 2130 | 任务 155 审核修正：更新 SRC 与 PD、核对已归档的五份快照，记录修正和验收结果。 | `docs/SOURCES.md`、`docs/pending-details.md`、`docs/tasks/reports/155-us-de-guide-checks.md` |
+| 2131 | 任务 155 审核修正（review155-2）：美国 § 212(e) 四个字段复用引擎的阶段日期与适用判断，已知面谈独立于签发判断，结果补三个 CFR 直达链接并覆盖问卷与分享回归。 | 美国引擎、问卷、参数与回归测试 |
+| 2132 | 任务 155 审核修正（review155-2）：德国历史责任声明按行为能力统一显隐、分享和评估。勃兰登堡州提示按议会记录从 2025 年 6 月显示，PD-525 保留实施日待核。 | 德国引擎、问卷、参数、政策来源、回归测试与 `docs/pending-details.md` |
+| 2133 | 任务 155 审核修正（review155-2）：更新 SRC-654 及任务报告的归档状态，回读六份已归档文件并核对 SHA-256。 | `docs/SOURCES.md`、`docs/tasks/reports/155-us-de-guide-checks.md` |
+| 2134 | 任务 155 审核修正（review155-3）：§ 212(e) 单独核对领事面谈与签发，处理 NVC 同日开放冲突，按 `origin/main` 逐项回归美国旧链接和草稿的既有检查。 | 美国引擎、回归测试、旧链接夹具、`docs/pending-details.md` |
+| 2135 | 任务 155 审核修正（review155-3）：德国勃兰登堡提示从同一政策参数取年和月。 | `packages/engine/src/germany-citizenship.ts`、`apps/web/i18n/countries/germany-module.ts` |
+| 2136 | 任务 155 审核修正（review155-3）：记录规则来源、旧链接对照与验收结果。 | `docs/tasks/reports/155-us-de-guide-checks.md` |
 | 1829 | 任务 150 审核修正（review150-2）：SRC-600 与任务报告同步定位至 Attachment C，Schedule 1，Item [7]；按 reg 2.12C(10) 补全中英文后补副申请的合并状态、签证类别、第一期分项及递交时地点条件，加入境外家庭预算的中英文回归 | `docs/SOURCES.md`、`docs/tasks/reports/150-source-refresh.md`、`packages/engine/src/australia-fees.ts`、`packages/engine/test/australia-common.test.ts` |
 | 1830 | 任务 150 审核建议（review150-2）：渲染实际问卷，核对护照题关联的提示在中英文均完整列出 SRC-200 reg 1.03 的 13 个签发国 | `apps/web/test/australia-questionnaire.test.tsx` |
 | 1831 | 任务 150 审核修正（review150-3）：限定 SRC-600 护照优惠的第一期费用分项与 Class BS 合并判断，补中英文费用说明的有效递交地点及回归，收紧 SRC-601 抽签与过渡条款摘要，更正 SRC-054 报告页码方向 | `docs/SOURCES.md`、`docs/tasks/reports/150-source-refresh.md`、`packages/engine/src/australia-fees.ts`、`packages/engine/test/australia-common.test.ts`、`PROGRESS.md` |

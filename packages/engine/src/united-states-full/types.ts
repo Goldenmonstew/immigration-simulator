@@ -488,9 +488,24 @@ export interface UsAdmissionAnswers {
   /** Whether any Proclamation 10998 exception applies to a covered applicant, or the effective-date scope of PD-235 when none does. */
   entrySuspensionException?:
     'exception-applies' | 'no-exception' | 'in-us-or-visa-at-effective-date';
+  /** Ever admitted in, or acquired, J-1 or J-2 exchange visitor status. */
+  exchangeVisitor?: boolean;
+  /** Status at I-485 approval or immigrant visa issuance; "waived" leaves conditions unverified. */
+  homeResidence?:
+    | 'not-subject'
+    | 'fulfilled'
+    | 'waived'
+    | 'waiver-effective'
+    | 'waiver-service-incomplete'
+    | 'unmet'
+    | 'unsure';
+  /** INA 212(e) status at I-485 receipt when assessed separately from approval. */
+  homeResidenceAtFiling?: UsAdmissionAnswers['homeResidence'];
+  /** INA 212(e) status when the formal application is executed before a consular officer. */
+  homeResidenceAtApplication?: UsAdmissionAnswers['homeResidence'];
   /** Formal immigrant visa application at interview, when distinct from the decision date. */
   interviewOn?: IsoDate;
-  /** Adjudication date to assess. For consular cases without interviewOn, both stages share this date. */
+  /** Adjudication date to assess. INA 212(e) formal consular application requires interviewOn. */
   decisionOn?: IsoDate;
   /** Current eligibility under the basis, including any material changes since petition approval. */
   qualifyingBasis?: UsReview;

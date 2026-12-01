@@ -153,6 +153,112 @@ describe('StAG common entitlement conditions', () => {
     expect(citizenshipAdvisoryIds.has('DE-C54')).toBe(true);
   });
 
+  test('the historical-responsibility declaration distinguishes federal and local practice (task 155)', () => {
+    const check = find('C48', {});
+    expect(check.status).toBe('MET');
+    expect(check.explanation).toContain('以色列');
+    expect(check.explanation).toContain('萨克森-安哈尔特');
+    expect(check.explanation).toContain('勃兰登堡');
+    expect(check.sources.map((s) => s.srcId)).toEqual(
+      expect.arrayContaining([
+        'SRC-101',
+        'SRC-105',
+        'SRC-106',
+        'SRC-655',
+        'SRC-656',
+        'SRC-657',
+      ]),
+    );
+    expect(check.sources.find((s) => s.srcId === 'SRC-106')?.locator).toContain(
+      'Nr. 10.1.1a Rdn. 39–44',
+    );
+    expect(check.explanation).toContain('2025 年 6 月初');
+    expect(check.explanation).toContain(
+      '确切日期、书面形式及拒签处理待确认（PD-525）',
+    );
+    expect(
+      find('C48', { historicalResponsibilityDeclaration: undefined }).status,
+    ).toBe('UNKNOWN');
+    expect(
+      find('C48', { historicalResponsibilityDeclaration: false }).status,
+    ).toBe('NOT_MET');
+  });
+
+  test.each([
+    ['2025-05-31', false],
+    ['2025-06-01', true],
+    ['2025-06-30', true],
+    ['2025-07-17', true],
+  ] as const)(
+    'Brandenburg advisory uses the documented month without deciding the exact day (%s, review155-2)',
+    (simulationDate, visible) => {
+      const check = find('C48', {}, 'R16', { simulationDate });
+      expect(check.status).toBe('MET');
+      expect(check.sources.some(({ srcId }) => srcId === 'SRC-656')).toBe(
+        visible,
+      );
+      if (visible) {
+        expect(check.explanation).toContain('2025 年 6 月初');
+        expect(check.explanation).toContain(
+          '确切日期、书面形式及拒签处理待确认（PD-525）',
+        );
+      } else {
+        expect(check.explanation).not.toContain('勃兰登堡');
+      }
+    },
+  );
+
+  test('an R16 applicant without capacity is exempt from DE-C48 (review155-2)', () => {
+    expect(
+      find(
+        'C48',
+        { representedByLaw: true, historicalResponsibilityDeclaration: false },
+        'R16',
+        { birthDate: '2011-01-01' },
+      ).status,
+    ).toBe('MET');
+  });
+
+  test.each(['R07', 'R08', 'R16'])(
+    'DE-C48 preserves the previous %s answer semantics before and after the StARModG date (review155-1 #1)',
+    (route) => {
+      for (const simulationDate of ['2024-06-26', '2024-06-27', '2026-11-23']) {
+        const dates = { simulationDate };
+        expect(
+          find(
+            'C48',
+            { historicalResponsibilityDeclaration: true },
+            route,
+            dates,
+          ).status,
+        ).toBe('MET');
+        expect(
+          find(
+            'C48',
+            { historicalResponsibilityDeclaration: false },
+            route,
+            dates,
+          ).status,
+        ).toBe('NOT_MET');
+        expect(
+          find(
+            'C48',
+            { historicalResponsibilityDeclaration: undefined },
+            route,
+            dates,
+          ).status,
+        ).toBe('UNKNOWN');
+      }
+      const before = find('C48', {}, route, { simulationDate: '2024-06-26' });
+      expect(before.sources.map(({ srcId }) => srcId)).not.toContain('SRC-105');
+      expect(before.explanation).not.toContain('勃兰登堡');
+      const effective = find('C48', {}, route, {
+        simulationDate: '2024-06-27',
+      });
+      expect(effective.sources.map(({ srcId }) => srcId)).toContain('SRC-105');
+    },
+  );
+
   test('full time now and 20 of the last 24 months; partner must also live with a minor child', () => {
     const worker: DeCitizenshipAnswers = {
       withoutSgbIIorXII: false,

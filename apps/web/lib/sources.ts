@@ -736,6 +736,24 @@ export const sourceUrls: Record<string, string> = {
     'https://www.legislation.gov.au/F2026L01607/asmade/2026-11-27/text/original/epub/OEBPS/document_1/document_1.html',
   'SRC-601':
     'https://www.legislation.gov.au/F2026L01609/asmade/2026-11-27/text/original/epub/OEBPS/document_1/document_1.html',
+  'SRC-650': 'https://fam.state.gov/FAM/09FAM/09FAM030213.html',
+  'SRC-651':
+    'https://www.govinfo.gov/content/pkg/FR-2024-12-09/pdf/2024-28718.pdf',
+  'SRC-652': 'https://fam.state.gov/FAM/09FAM/09FAM050411.html',
+  'SRC-653':
+    'https://www.govinfo.gov/content/pkg/STATUTE-75/pdf/STATUTE-75-Pg527.pdf',
+  'SRC-654':
+    'https://www.govinfo.gov/content/pkg/FR-2006-06-15/pdf/E6-8165.pdf',
+  'SRC-655':
+    'https://www.landtag.sachsen-anhalt.de/fileadmin/files/plenum/wp8/058stzg.pdf',
+  'SRC-656':
+    'https://www.parlamentsdokumentation.brandenburg.de/parladoku/w8/plpr/18.pdf',
+  'SRC-657':
+    'https://lv.sachsen-anhalt.de/fileadmin/Bibliothek/Politik_und_Verwaltung/Landesvertretung/LV/Bundesrat_Erlaeuterungen_Ergebnisse/2024/Erlaeuterungen_der_Vertretung_des_Landes_Sachsen-Anhalt_beim_Bund_zum_1041._BR.pdf',
+  'SRC-658':
+    'https://serviceportal-neuss.de/suche/-/egov-bis-detail/dokument/1562161/download?_9_WAR_vrportlet_priv_r_p_action=bisview-dienstleistung-show',
+  'SRC-659':
+    'https://travel.state.gov/content/travel/en/us-visas/study/exchange/waiver-of-the-exchange-visitor/exchange-waiver-faqs.html',
   'SRC-660':
     'https://cdn-contenu.quebec.ca/cdn-contenu/adm/min/immigration/publications-adm/gpi/02_GPI_ch3_sect1_PSTQ.pdf',
   'SRC-661':
