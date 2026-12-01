@@ -22,6 +22,9 @@ import type { assessJapanPr, JpPrCommonEvidence } from './japan-full-pr';
 import { japanRevocationAnswerKeys } from './japan-full-pr';
 import { textFor } from './rule';
 
+type ReformDates = Pick<JpFullContext, 'simulationDate' | 'applicationDate'>;
+type ReformAnswerKey = (typeof japanRevocationAnswerKeys)[number];
+
 // Act No. 60 of 2024, Immigration Control Act art. 22-4(1)(viii) and (ix)
 // and art. 22-6 (SRC-441, SRC-555). Operation follows SRC-630 and SRC-631.
 const rv = japanRevocation2027_04.values;
@@ -87,68 +90,115 @@ export function japanRevocationExclusion(
     };
 }
 
-function reformAnswerKnown(
-  e: JpPrCommonEvidence,
-  key: (typeof japanRevocationAnswerKeys)[number],
-  assessedOn: string,
-  evidenceOn: string,
-) {
-  const beforeReform = assessedOn < from || evidenceOn < from;
-  if (assessedOn >= evidenceOn) {
-    // A choice naming a post-commencement fact has a known lower date bound.
-    return (
-      !beforeReform ||
-      !(
-        (key === 'revocationDuties' &&
-          e.revocationDuties === 'confirmed-from-reform') ||
-        (key === 'listedOffenceSentence' &&
-          e.listedOffenceSentence === 'while-permanent-from-reform')
-      )
-    );
+export function japanRevocationEvidenceDay({
+  simulationDate,
+  applicationDate,
+}: ReformDates): string {
+  return applicationDate && applicationDate < simulationDate
+    ? applicationDate
+    : simulationDate;
+}
+
+function isNoGroundAnswer(e: JpPrCommonEvidence, key: ReformAnswerKey) {
+  switch (key) {
+    case 'revocationDuties':
+      return e.revocationDuties === 'no-applicable-breach';
+    case 'otherPublicChargeIssues':
+      return e.otherPublicChargeIssues === 'none';
+    case 'unpaidReason':
+      return e.unpaidReason !== 'no-intent-to-pay';
+    case 'listedOffenceSentence':
+      return e.listedOffenceSentence === 'not-listed';
   }
-  // Only choices with an independent upper bound can establish a historical fact.
+}
+
+function legacyHistoricalEvidenceDay(
+  e: JpPrCommonEvidence,
+  key: ReformAnswerKey,
+  assessedOn: string,
+  observedOn: string,
+) {
+  // Older answers can sometimes be dated by the commencement or the grant.
   const holder = e.status?.kind === 'permanent';
   switch (key) {
     case 'revocationDuties':
-      return !beforeReform && e.revocationDuties === 'ended-before-reform';
+      return observedOn >= from && e.revocationDuties === 'ended-before-reform'
+        ? from
+        : undefined;
     case 'listedOffenceSentence':
-      return (
-        (holder && e.listedOffenceSentence === 'before-permanent') ||
-        (!beforeReform &&
-          e.listedOffenceSentence === 'while-permanent-before-reform')
-      );
+      if (holder && e.listedOffenceSentence === 'before-permanent')
+        return observedOn;
+      return observedOn >= from &&
+        e.listedOffenceSentence === 'while-permanent-before-reform'
+        ? from
+        : undefined;
     case 'unpaidReason':
-      return holder && e.unpaidReason === 'resolved-before-permanent';
-    case 'otherPublicChargeIssues':
-      return false;
+      return holder &&
+        e.unpaidReason === 'resolved-before-permanent' &&
+        assessedOn === observedOn
+        ? observedOn
+        : undefined;
   }
 }
 
 export function japanRevocationAnswersAsOf(
   e: JpPrCommonEvidence,
-  {
-    simulationDate,
-    applicationDate,
-  }: Pick<JpFullContext, 'simulationDate' | 'applicationDate'>,
-  legacyEvidenceOn = simulationDate,
+  datesAtAssessment: ReformDates,
+  legacyEvidenceOn = datesAtAssessment.simulationDate,
+  keepCurrentAnswers = false,
 ): JpPrCommonEvidence {
+  const { simulationDate, applicationDate } = datesAtAssessment;
   const assessedOn = applicationDate ?? simulationDate;
-  if (!assessedOn) return e;
+  const observedOn = japanRevocationEvidenceDay(datesAtAssessment);
+  if (!assessedOn || !observedOn) return e;
   const dates = { ...e.revocationEvidenceOn };
   const answers = { ...e };
   let changed = false;
   for (const key of japanRevocationAnswerKeys) {
-    const evidenceOn = dates[key] ?? legacyEvidenceOn;
-    const known =
-      e[key] !== undefined && reformAnswerKnown(e, key, assessedOn, evidenceOn);
-    const date = known && evidenceOn ? evidenceOn : undefined;
-    if (!known && e[key] !== undefined) {
+    const noGround = isNoGroundAnswer(e, key);
+    let date = dates[key];
+    if (e[key] === undefined) date = undefined;
+    else if (date === undefined && legacyEvidenceOn) {
+      // Without a recorded cutoff, do not infer negative coverage for a
+      // different assessment day unless the answer has a historical anchor.
+      if (
+        noGround
+          ? assessedOn === legacyEvidenceOn
+          : legacyEvidenceOn <= observedOn
+      )
+        date = legacyEvidenceOn;
+      else if (assessedOn < legacyEvidenceOn)
+        date = legacyHistoricalEvidenceDay(e, key, assessedOn, observedOn);
+    }
+    if (date !== undefined) {
+      const postCommencement =
+        (key === 'revocationDuties' &&
+          e.revocationDuties === 'confirmed-from-reform') ||
+        (key === 'listedOffenceSentence' &&
+          e.listedOffenceSentence === 'while-permanent-from-reform');
+      // A draft can keep evidence through the simulation date for later reassessment.
+      const coversAssessment =
+        assessedOn <= date || (keepCurrentAnswers && date === simulationDate);
+      if (
+        noGround
+          ? !coversAssessment
+          : date > observedOn || (postCommencement && date < from)
+      )
+        date = undefined;
+    }
+    if (date === undefined && e[key] !== undefined) {
       answers[key] = undefined;
       changed = true;
     }
-    if (dates[key] !== date) {
-      if (date === undefined) delete dates[key];
-      else dates[key] = date;
+    // Keep undated records on the legacy path until their original simulation
+    // date would be lost by changing it.
+    const savedDate =
+      dates[key] === undefined && legacyEvidenceOn === simulationDate
+        ? undefined
+        : date;
+    if (dates[key] !== savedDate) {
+      if (savedDate === undefined) delete dates[key];
+      else dates[key] = savedDate;
       changed = true;
     }
   }

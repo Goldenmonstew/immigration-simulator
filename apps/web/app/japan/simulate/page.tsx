@@ -4,6 +4,7 @@ import {
   editJapanTripAnswer,
   japanRevocationAnswerKeys,
   japanRevocationAnswersAsOf,
+  japanRevocationEvidenceDay,
   japanTalentHistoricalDate,
   shareJapanTripAnswers,
 } from '@uk-immigration/engine';
@@ -320,18 +321,22 @@ function JapanStep({ draft: stored, errors, update: save }: StepProps) {
                 const reformKey = japanRevocationAnswerKeys.find(
                   (field) => field === key,
                 );
-                const assessedOn =
-                  draft.applicationDate ?? draft.simulationDate;
-                if (reformKey && value !== undefined && assessedOn)
+                const evidenceOn = japanRevocationEvidenceDay(draft);
+                if (reformKey && value !== undefined && evidenceOn)
                   next.revocationEvidenceOn = {
                     ...next.revocationEvidenceOn,
-                    [reformKey]: assessedOn,
+                    [reformKey]: evidenceOn,
                   };
                 update({
                   permanentResidence: {
                     ...pr,
                     evidence: reformKey
-                      ? japanRevocationAnswersAsOf(next, draft)
+                      ? japanRevocationAnswersAsOf(
+                          next,
+                          draft,
+                          draft.simulationDate,
+                          true,
+                        )
                       : next,
                   },
                 });

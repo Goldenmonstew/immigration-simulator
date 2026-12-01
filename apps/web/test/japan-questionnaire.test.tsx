@@ -10,9 +10,13 @@ import { t } from '../i18n';
 import { LocaleContext } from '../i18n/locale';
 import { japanSteps, type JapanDraft } from '../lib/japan-draft';
 import { japanOptionLabel } from '../lib/japan-fields';
+import {
+  evaluateJapanFull,
+  japanRevocationAnswerKeys,
+} from '@uk-immigration/engine';
 import { japanFull2026_11 } from '@uk-immigration/policy-data';
 import { japanModule as jp } from '../lib/japan-module';
-import { decodeDraft, encodeDraft } from '../lib/share';
+import { decodeDraft, encodeDraft, linkedResultDraft } from '../lib/share';
 import {
   draftStorage,
   loadScenario,
@@ -2788,21 +2792,26 @@ test.each(['ordinary', 'deemed', 'refugee-travel-document'] as const)(
   },
 );
 
-test.each([
-  [
-    'new answers for an earlier assessment survive a questionnaire re-render',
-    '2027-04-10',
-  ],
-  [
-    'existing answers survive a later simulation date with the assessment date fixed',
-    '2027-04-02',
-  ],
-])('%s', (_case, simulationDate) => {
-  const assessmentDate = '2027-04-02';
-  const initial: JapanDraft = {
+const reformChoices = {
+  absent: {
+    revocationDuties: 'no-applicable-breach',
+    otherPublicChargeIssues: 'none',
+    listedOffenceSentence: 'not-listed',
+    unpaidReason: 'instalments-kept',
+  },
+  present: {
+    revocationDuties: 'confirmed-from-reform',
+    otherPublicChargeIssues: 'reported',
+    listedOffenceSentence: 'while-permanent-from-reform',
+    unpaidReason: 'no-intent-to-pay',
+  },
+} as const;
+
+function reformQuestionnaire(simulationDate: string, applicationDate?: string) {
+  return {
     ...jp.createDraft(),
     simulationDate,
-    applicationDate: assessmentDate,
+    applicationDate,
     step: 3,
     stayStart: '2012-04-01',
     permanentResidence: {
@@ -2813,67 +2822,253 @@ test.each([
           newStatusStart: '2020-04-01',
         },
       ],
-      evidence: { ...prEvidence, status: { kind: 'permanent' } },
+      evidence: {
+        ...prEvidence,
+        status: { kind: 'permanent' },
+        criminalHistory: 'custody',
+        tax: 'unpaid',
+      },
     },
-  };
-  const entered = editField(
-    editField(initial, 'jp-pr-revocationDuties', 'no-applicable-breach'),
-    'jp-pr-otherPublicChargeIssues',
-    'none',
-  );
-  const assertAnswers = (draft: JapanDraft) => {
-    const html = form({ ...draft, step: 3 });
-    expect(html).toContain('<option value="no-applicable-breach" selected="">');
-    expect(
-      html.match(
-        /<select id="jp-pr-otherPublicChargeIssues"[^>]*>(.*?)<\/select>/,
-      )?.[1],
-    ).toContain('<option value="none" selected="">');
-    expect(draft.permanentResidence.evidence.revocationEvidenceOn).toEqual({
-      revocationDuties: assessmentDate,
-      otherPublicChargeIssues: assessmentDate,
+  } satisfies JapanDraft;
+}
+
+function answerReformQuestions(
+  draft: JapanDraft,
+  kind: keyof typeof reformChoices,
+) {
+  for (const [key, value] of Object.entries(reformChoices[kind]))
+    draft = editField({ ...draft, step: 3 }, 'jp-pr-' + key, value);
+  return draft;
+}
+
+const beforeReform = '2027-03-31';
+const earlierReformDay = '2027-04-02';
+const laterReformDay = '2027-04-10';
+
+test.each([
+  {
+    name: 'earlier assessment at the same simulation date',
+    startS: laterReformDay,
+    startA: laterReformDay,
+    endS: laterReformDay,
+    endA: earlierReformDay,
+    absent: true,
+    present: false,
+  },
+  {
+    name: 'later assessment at the same simulation date (review152-5)',
+    startS: laterReformDay,
+    startA: earlierReformDay,
+    endS: laterReformDay,
+    endA: laterReformDay,
+    absent: false,
+    present: true,
+  },
+  {
+    name: 'earlier simulation date at the same assessment (review152-5)',
+    startS: laterReformDay,
+    startA: laterReformDay,
+    endS: beforeReform,
+    endA: laterReformDay,
+    absent: true,
+    present: false,
+  },
+  {
+    name: 'later simulation date at the same assessment (review152-4)',
+    startS: earlierReformDay,
+    startA: earlierReformDay,
+    endS: laterReformDay,
+    endA: earlierReformDay,
+    absent: true,
+    present: true,
+  },
+  {
+    name: 'both dates move earlier',
+    startS: laterReformDay,
+    startA: laterReformDay,
+    endS: earlierReformDay,
+    endA: earlierReformDay,
+    absent: true,
+    present: false,
+  },
+  {
+    name: 'both dates move later',
+    startS: earlierReformDay,
+    startA: earlierReformDay,
+    endS: laterReformDay,
+    endA: laterReformDay,
+    absent: false,
+    present: true,
+  },
+  {
+    name: 'simulation rewound before commencement then compared after it (review152-3)',
+    startS: laterReformDay,
+    startA: undefined,
+    endS: beforeReform,
+    endA: earlierReformDay,
+    absent: true,
+    present: false,
+  },
+  {
+    name: 'new answers on an earlier assessment date (review152-4)',
+    startS: laterReformDay,
+    startA: earlierReformDay,
+    endS: laterReformDay,
+    endA: earlierReformDay,
+    absent: true,
+    present: true,
+  },
+])('$name in the questionnaire, comparison, readback and engine', (row) => {
+  for (const kind of ['absent', 'present'] as const) {
+    const entered = answerReformQuestions(
+      reformQuestionnaire(row.startS, row.startA),
+      kind,
+    );
+    const valid = row[kind];
+    const entries = Object.entries(reformChoices[kind]);
+    const enteredDates = Object.fromEntries(
+      entries.map(([key]) => [key, row.startA ?? row.startS]),
+    );
+    expect(entered.permanentResidence.evidence).toMatchObject({
+      ...reformChoices[kind],
+      revocationEvidenceOn: enteredDates,
     });
-    const checks = jp.run(draft, 'en').columns[1].pathways[0].checks;
-    for (const id of ['duties', 'public-charges'])
+
+    const simulated =
+      row.endS === row.startS
+        ? entered
+        : editField({ ...entered, step: 0 }, 'jp-simulationDate', row.endS);
+    const changed =
+      row.endA === row.startA
+        ? simulated
+        : editField({ ...simulated, step: 0 }, 'jp-applicationDate', row.endA);
+    const completed = { ...simulated, completed: true, step: 4 };
+    const knobs = {
+      ...jp.whatif.initial(completed),
+      applicationDate: row.endA,
+    };
+    const compared = jp.whatif.apply(completed, knobs);
+    expect(jp.whatif.validate(compared, knobs)).toEqual({});
+
+    const rawDraft = {
+      ...entered,
+      completed: true,
+      step: 4,
+      simulationDate: row.endS,
+      applicationDate: row.endA,
+    };
+    const raw = jp.storedAnswers!.encode(rawDraft);
+    const oldLink = Buffer.from(
+      JSON.stringify({ country: 'jp', v: jp.version, draft: raw }),
+    ).toString('base64url');
+    const currentLink = encodeDraft(jp, compared);
+    const selected = form({ ...changed, step: 3 });
+    for (const [key, choice] of entries) {
+      const field = selected.match(
+        new RegExp(`<select id="jp-pr-${key}"[^>]*>(.*?)</select>`),
+      )?.[1];
+      expect(field).toBeDefined();
+      expect(field!.includes(`<option value="${choice}" selected="">`)).toBe(
+        valid,
+      );
+    }
+    const expected = kind === 'absent' ? 'MET' : 'NOT_MET';
+    const assertChecks = (result: ReturnType<typeof jp.run>) => {
+      const { checks, status } = result.columns[1].pathways[0];
+      expect(status).toBe(valid ? expected : 'UNKNOWN');
+      for (const suffix of ['duties', 'conviction'])
+        expect(
+          checks.find((check) => check.id === 'jp.pr.revocation-' + suffix)
+            ?.status,
+        ).toBe(valid ? expected : 'UNKNOWN');
       expect(
-        checks.find((c) => c.id === `jp.pr.revocation-${id}`)?.status,
-      ).toBe('MET');
-  };
-  assertAnswers(entered);
-
-  const updated =
-    simulationDate === assessmentDate
-      ? editField({ ...entered, step: 0 }, 'jp-simulationDate', '2027-04-10')
-      : entered;
-  expect(updated.simulationDate).toBe('2027-04-10');
-  expect(updated.applicationDate).toBe(assessmentDate);
-  assertAnswers(updated);
-  for (const { step } of japanSteps(updated))
-    expect(jp.validateStep({ ...updated, step })).toEqual({});
-
-  const completed = { ...updated, completed: true, step: 4 };
-  const compared = jp.whatif.apply(completed, jp.whatif.initial(completed));
-  const share = encodeDraft(jp, compared);
-  for (const restored of [
-    readStoredDraft(jp, jp.storedAnswers!.encode(completed)),
-    decodeDraft(jp, share),
-  ]) {
-    expect(restored?.completed).toBe(true);
-    assertAnswers(restored!);
-  }
-  expect(readPageResult(jp, 'en', share).result).toEqual(
-    jp.run(completed, 'en'),
-  );
-  const earlier = jp.whatif.apply(completed, {
-    ...jp.whatif.initial(completed),
-    applicationDate: '2027-04-01',
-  });
-  const earlierChecks = jp.run(earlier, 'en').columns[1].pathways[0].checks;
-  for (const id of ['duties', 'public-charges'])
+        checks.find((check) => check.id === 'jp.pr.revocation-public-charges')
+          ?.status,
+      ).toBe(valid && kind === 'absent' ? 'MET' : 'UNKNOWN');
+      expect(
+        checks
+          .find((check) => check.id === 'jp.pr.revocation-outcome')
+          ?.explanation.includes('A ground has been identified'),
+      ).toBe(valid && kind === 'present');
+    };
+    for (const restored of [
+      changed,
+      compared,
+      readStoredDraft(jp, raw),
+      decodeDraft(jp, oldLink),
+      decodeDraft(jp, currentLink),
+    ]) {
+      expect(restored).toBeDefined();
+      expect(
+        restored!.permanentResidence.evidence.revocationEvidenceOn,
+      ).toEqual(valid ? enteredDates : undefined);
+      for (const key of japanRevocationAnswerKeys)
+        expect(restored!.permanentResidence.evidence[key]).toBe(
+          valid ? reformChoices[kind][key] : undefined,
+        );
+      assertChecks(jp.run(restored!, 'en'));
+    }
+    assertChecks(readPageResult(jp, 'en', currentLink).result!);
+    const engine = evaluateJapanFull({ ...rawDraft, locale: 'en' });
+    assertChecks(engine);
     expect(
-      earlierChecks.find((c) => c.id === `jp.pr.revocation-${id}`)?.status,
-    ).toBe('UNKNOWN');
+      evaluateJapanFull({ ...rawDraft, locale: 'en' }, undefined, {
+        currentLawOnly: true,
+      }).columns[0],
+    ).toEqual(engine.columns[0]);
+
+    if (!valid && row.endA <= row.endS) {
+      const renewed = answerReformQuestions(changed, kind);
+      expect(renewed.permanentResidence.evidence).toMatchObject({
+        ...reformChoices[kind],
+        revocationEvidenceOn: Object.fromEntries(
+          entries.map(([key]) => [key, row.endA]),
+        ),
+      });
+      expect(jp.run(renewed, 'en').columns[1].pathways[0].status).toBe(
+        expected,
+      );
+    }
+  }
 });
+
+test.each(['absent', 'present'] as const)(
+  'new %s answers for a future assessment record evidence through the simulation date',
+  (kind) => {
+    const draft = answerReformQuestions(
+      reformQuestionnaire(earlierReformDay, laterReformDay),
+      kind,
+    );
+    const enteredDates = Object.fromEntries(
+      Object.keys(reformChoices[kind]).map((key) => [key, earlierReformDay]),
+    );
+    const reopened = readStoredDraft(jp, jp.storedAnswers!.encode(draft))!;
+    expect(reopened.permanentResidence.evidence).toMatchObject({
+      ...reformChoices[kind],
+      revocationEvidenceOn: enteredDates,
+    });
+    expect(form(reopened)).toContain(
+      `<option value="${reformChoices[kind].revocationDuties}" selected="">`,
+    );
+    const expected = kind === 'absent' ? 'UNKNOWN' : 'NOT_MET';
+    expect(jp.run(reopened, 'en').columns[1].pathways[0].status).toBe(expected);
+    const completed = { ...reopened, completed: true, step: 4 };
+    const encoded = encodeDraft(jp, completed);
+    const { draft: shared, result } = readPageResult(jp, 'en', encoded);
+    expect(result!.columns[1].pathways[0].status).toBe(expected);
+    expect(shared!.permanentResidence.evidence.revocationEvidenceOn).toEqual(
+      enteredDates,
+    );
+    const fromResult = linkedResultDraft(jp, '#draft=' + encoded)!.draft!;
+    const earlier = jp.whatif.apply(fromResult, {
+      ...jp.whatif.initial(fromResult),
+      applicationDate: earlierReformDay,
+    });
+    expect(jp.run(earlier, 'en').columns[1].pathways[0].status).toBe(
+      kind === 'absent' ? 'MET' : 'NOT_MET',
+    );
+  },
+);
 
 test('rewinding the simulation date clears later reform evidence in the questionnaire', () => {
   const draft: JapanDraft = {
@@ -2931,12 +3126,20 @@ test('rewinding the simulation date clears later reform evidence in the question
     applicationDate: '2027-04-02',
   };
   const compared = jp.whatif.apply(earlier, knobs);
-  expect(checks(compared)).toEqual({
+  const expected = {
     'jp.pr.revocation-duties': 'UNKNOWN',
     'jp.pr.revocation-public-charges': 'UNKNOWN',
     'jp.pr.revocation-conviction': 'UNKNOWN',
     'jp.pr.revocation-outcome': 'UNKNOWN',
-  });
+  };
+  expect(checks(compared)).toEqual(expected);
+  const share = encodeDraft(jp, compared);
+  expect(checks(decodeDraft(jp, share)!)).toEqual(expected);
+  expect(
+    readPageResult(jp, 'en', share).result!.columns[1].pathways[0].checks.find(
+      (check) => check.id === 'jp.pr.revocation-outcome',
+    )?.explanation,
+  ).toContain('At least one ground is undetermined');
 });
 
 test('filing evidence binds to the first available date and undated talent answers survive a filing date edit', () => {

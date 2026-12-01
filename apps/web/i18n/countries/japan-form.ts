@@ -4,20 +4,20 @@ const messages = {
     'You are editing this result. Choose “View results” to save your changes as the draft on this device.',
   ],
   'jp.form.listedOffenceHint': [
-    '只用于「{revocationFrom} 起」一栏。填写截至评估日已宣判的记录。第9号所列罪名包括住居侵入、伪造、赌博、杀人、伤害、盗窃、诈欺、恐喝、危险驾驶致死伤等故意犯，缓刑也算。有多笔判刑时，按最不利的一笔作答。',
-    'Used only in the column for the rules from {revocationFrom}. Use sentences already imposed by the assessment date. Item 9 lists intentional offences such as trespass, forgery, gambling, homicide, injury, theft, fraud, extortion and dangerous driving causing death or injury. Suspended sentences also count. If you have more than one sentence, answer for the one most likely to count as a ground.',
+    '只用于「{revocationFrom} 起」一栏。填写截至评估日和模拟日中较早一天已宣判的记录。第9号所列罪名包括住居侵入、伪造、赌博、杀人、伤害、盗窃、诈欺、恐喝、危险驾驶致死伤等故意犯，缓刑也算。有多笔判刑时，按最不利的一笔作答。',
+    'Used only in the column for the rules from {revocationFrom}. Use sentences already imposed by the earlier of the assessment date and the simulation date. Item 9 lists intentional offences such as trespass, forgery, gambling, homicide, injury, theft, fraud, extortion and dangerous driving causing death or injury. Suspended sentences also count. If you have more than one sentence, answer for the one most likely to count as a ground.',
   ],
   'jp.form.unpaidReasonHint': [
-    '只用于「{revocationFrom} 起」一栏。按截至评估日已知的情况作答。有多笔迟缴或欠缴时，按最不利的一笔作答。若无法确认原因或持永住期间的情况，请留空。',
-    'Used only in the column for the rules from {revocationFrom}. Use the facts known by the assessment date. If you have more than one late or unpaid amount, answer for the one most likely to count as a ground. Leave blank if the cause or the circumstances during permanent residence are unclear.',
+    '只用于「{revocationFrom} 起」一栏。按截至评估日和模拟日中较早一天已知的情况作答。有多笔迟缴或欠缴时，按最不利的一笔作答。若无法确认原因或持永住期间的情况，请留空。',
+    'Used only in the column for the rules from {revocationFrom}. Use the facts known by the earlier of the assessment date and the simulation date. If you have more than one late or unpaid amount, answer for the one most likely to count as a ground. Leave blank if the cause or the circumstances during permanent residence are unclear.',
   ],
   'jp.form.revocationDutiesHint': [
-    '核对截至评估日已知的、持永住期间第8号涵盖的义务，包括在留卡更新、再交付、证件携带与提示，以及在留卡伪变造或藏匿不法入国者等行为的未遂。按第23条，携带在留卡可替代护照，未满 {residenceCardCarryAge} 岁免予携带。病气、灾害等可能属于正当理由。无法确认时请留空。',
-    'Use the facts known by the assessment date to review duties covered by item 8 during permanent residence, including card renewal and replacement, carrying and presenting documents, and attempted card forgery or concealment of an unlawful entrant. Under Article 23, carrying a residence card can replace carrying a passport, and under-{residenceCardCarryAge}s are exempt from carrying either. Illness or disaster may be a justified reason. Leave blank if unsure.',
+    '按截至评估日和模拟日中较早一天已知的情况，核对持永住期间第8号涵盖的义务，包括在留卡更新、再交付、证件携带与提示，以及在留卡伪变造或藏匿不法入国者等行为的未遂。按第23条，携带在留卡可替代护照，未满 {residenceCardCarryAge} 岁免予携带。病气、灾害等可能属于正当理由。无法确认时请留空。',
+    'Use the facts known by the earlier of the assessment date and the simulation date to review duties covered by item 8 during permanent residence, including card renewal and replacement, carrying and presenting documents, and attempted card forgery or concealment of an unlawful entrant. Under Article 23, carrying a residence card can replace carrying a passport, and under-{residenceCardCarryAge}s are exempt from carrying either. Illness or disaster may be a justified reason. Leave blank if unsure.',
   ],
   'jp.form.otherPublicChargeIssuesHint': [
-    '核对截至评估日已知的、持永住期间的情况。包括明知应申报却未申报而未缴、本人实际掌管的法人未缴，以及未在上面三项缴费题覆盖的公租公課。',
-    'Use the facts known by the assessment date during your period of permanent residence. Include non-payment through known required filings that were missed, unpaid charges of a company you effectively run or manage, and public charges outside the three payment answers above.',
+    '核对截至评估日和模拟日中较早一天已知的、持永住期间的情况。包括明知应申报却未申报而未缴、本人实际掌管的法人未缴，以及未在上面三项缴费题覆盖的公租公課。',
+    'Use the facts known by the earlier of the assessment date and the simulation date during your period of permanent residence. Include non-payment through known required filings that were missed, unpaid charges of a company you effectively run or manage, and public charges outside the three payment answers above.',
   ],
   'jp.form.optionalGroup': [
     '本组可留空。如果填写了组内资料，请同时完成标星号的项目。',

@@ -138,7 +138,7 @@ export interface JpPrCommonEvidence {
   /** A review of the duties covered by item 8 during permanent residence. */
   revocationDuties?:
     'no-applicable-breach' | 'ended-before-reform' | 'confirmed-from-reform';
-  /** Assessment date at which each reform answer was confirmed. */
+  /** Earlier of the assessment and simulation dates when each answer was given. */
   revocationEvidenceOn?: Partial<Record<JpRevocationAnswer, IsoDate>>;
   affiliationNotices?: JpPrNotice[];
   tax?: JpPayment;

@@ -397,11 +397,6 @@ test('earlier assessment keeps answers known to precede commencement or the gran
   expect(answers).toEqual({
     ...evidence,
     otherPublicChargeIssues: undefined,
-    revocationEvidenceOn: {
-      revocationDuties: simulationDate,
-      listedOffenceSentence: simulationDate,
-      unpaidReason: simulationDate,
-    },
   });
   const earlier = reform(evidence, { simulationDate, applicationDate: from });
   expect(condition(earlier, 'revocation-duties').pendingDetails).toEqual([
@@ -420,22 +415,22 @@ test('earlier assessment keeps answers known to precede commencement or the gran
   expect(condition(beforeGrant, 'revocation-conviction').status).toBe('MET');
 });
 
-test('a sentence outside the list and a review finding no applicable breach still need timing evidence when rewound', () => {
+test('an older record without a cutoff establishes no ground only at its simulation date', () => {
   const evidence = {
     ...holder,
     criminalHistory: 'custody',
     listedOffenceSentence: 'not-listed',
   } satisfies JpPrCommonEvidence;
   const simulationDate = '2027-04-10';
-  for (const applicationDate of [simulationDate, '2027-04-11']) {
+  for (const [applicationDate, expected] of [
+    [simulationDate, 'MET'],
+    [from, 'UNKNOWN'],
+    ['2027-04-11', 'UNKNOWN'],
+  ]) {
     const original = reform(evidence, { simulationDate, applicationDate });
-    expect(condition(original, 'revocation-duties').status).toBe('MET');
-    expect(condition(original, 'revocation-conviction').status).toBe('MET');
+    expect(condition(original, 'revocation-duties').status).toBe(expected);
+    expect(condition(original, 'revocation-conviction').status).toBe(expected);
   }
-  const earlier = reform(evidence, { simulationDate, applicationDate: from });
-  expect(condition(earlier, 'revocation-duties').status).toBe('UNKNOWN');
-  expect(condition(earlier, 'revocation-conviction').status).toBe('UNKNOWN');
-  expect(condition(earlier, 'revocation-outcome').status).toBe('UNKNOWN');
 });
 
 test('retention checks each answer against its own evidence date (SRC-630 第2の1–3)', () => {
@@ -458,17 +453,16 @@ test('retention checks each answer against its own evidence date (SRC-630 第2�
   const earlier = reform(evidence, { simulationDate: later, applicationDate });
   expect(condition(earlier, 'revocation-duties').status).toBe('MET');
   expect(condition(earlier, 'revocation-public-charges').status).toBe(
-    'UNKNOWN',
+    'MET',
   );
   expect(condition(earlier, 'revocation-conviction').status).toBe('UNKNOWN');
   expect(condition(earlier, 'revocation-outcome').pendingDetails).toEqual([
-    'PD-504',
     'PD-506',
   ]);
 
   const current = reform(evidence, { simulationDate: later });
-  expect(condition(current, 'revocation-duties').status).toBe('MET');
-  expect(condition(current, 'revocation-public-charges').status).toBe('MET');
+  expect(condition(current, 'revocation-duties').status).toBe('UNKNOWN');
+  expect(condition(current, 'revocation-public-charges').status).toBe('UNKNOWN');
   expect(condition(current, 'revocation-conviction').status).toBe('NOT_MET');
 });
 

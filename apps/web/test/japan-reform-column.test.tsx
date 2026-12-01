@@ -152,6 +152,12 @@ test('the reform questions appear only on the paths that use them, and hidden an
     tax: 'unpaid',
     listedOffenceSentence: 'while-permanent-before-reform',
     unpaidReason: 'livelihood-protection-equivalent',
+    revocationEvidenceOn: {
+      revocationDuties: from,
+      otherPublicChargeIssues: from,
+      listedOffenceSentence: from,
+      unpaidReason: from,
+    },
   });
   const html = questionnaire(answered);
   expect(html).toContain(t('jp.field.listedOffenceSentence', 'en'));
@@ -314,6 +320,33 @@ test.each([
   },
 );
 
+test.each([
+  ['an impossible calendar date', { revocationDuties: '2027-04-31' }],
+  ['a non-string date', { revocationDuties: 20270402 }],
+  ['an unknown field', { criminalHistory: '2027-04-02' }],
+  ['an array', []],
+])(
+  'rejects evidence dates with %s from local drafts and shares',
+  (_name, dates) => {
+    const d = draft(holder);
+    const raw = {
+      ...d,
+      permanentResidence: {
+        ...d.permanentResidence,
+        evidence: {
+          ...d.permanentResidence.evidence,
+          revocationEvidenceOn: dates,
+        },
+      },
+    };
+    const link = Buffer.from(
+      JSON.stringify({ country: 'jp', v: jp.version, draft: raw }),
+    ).toString('base64url');
+    expect(readStoredDraft(jp, raw)).toBeUndefined();
+    expect(decodeDraft(jp, link)).toBeUndefined();
+  },
+);
+
 test('a permanent resident sees a retention pathway with no filing date', () => {
   const d = draft({ ...prEvidence, status: { kind: 'permanent' } });
   const result = jp.run(d, 'en');
@@ -395,12 +428,9 @@ test('retention comparison after commencement discards reform answers without ev
   expect(jp.run(reopened, 'en')).toEqual(jp.run(compared, 'en'));
 });
 
-test.each([
-  ['2027-03-31', ['revocationDuties', 'listedOffenceSentence']],
-  ['2027-04-10', reformAnswers],
-] as const)(
+test.each(['2027-03-31', '2027-04-10'])(
   'older drafts and shares with simulation date %s recheck evidence on readback',
-  (simulationDate, dropped) => {
+  (simulationDate) => {
     const legacy = {
       ...draft({
         ...holder,
@@ -425,7 +455,8 @@ test.each([
         evidence: { ...legacy.permanentResidence.evidence },
       },
     };
-    for (const key of dropped) delete expected.permanentResidence.evidence[key];
+    for (const key of reformAnswers)
+      delete expected.permanentResidence.evidence[key];
     for (const restored of [
       readStoredDraft(jp, raw),
       decodeDraft(jp, encoded),

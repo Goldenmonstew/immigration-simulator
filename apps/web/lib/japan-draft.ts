@@ -146,6 +146,7 @@ export function datedJapanAnswers(
     prEvidence,
     draft,
     previous.simulationDate,
+    true,
   );
   if (reformEvidence !== prEvidence)
     draft = {

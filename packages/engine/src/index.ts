@@ -195,6 +195,7 @@ export type {
 export { evaluateJapanFull } from './japan-full';
 export {
   japanRevocationAnswersAsOf,
+  japanRevocationEvidenceDay,
   japanRevocationExclusion,
 } from './japan-full-revocation';
 export { japanRevocationAnswerKeys } from './japan-full-pr';
