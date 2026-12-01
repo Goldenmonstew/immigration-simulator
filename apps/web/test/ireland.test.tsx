@@ -751,7 +751,7 @@ function filled(seed: number, sparse: boolean): IrelandDraft {
 }
 const samples = [0, 1, 2, 3, 4, 5].map((seed) => filled(seed, seed >= 3));
 // Each sample runs all 16 pathways; CI runners are about three times slower.
-const slow = 30_000;
+const slow = 120_000;
 
 test(
   'each pathway sees every answer the engine reads for it, whatever else is selected',
