@@ -147,6 +147,14 @@ const messages = {
     '担保人在留资格',
     'Sponsor’s status of residence',
   ],
+  'jp.form.familyStayPendingDates': [
+    '针对 {filing} 递交的家族滞在申请，请按模拟日 {simulation} 的审理状态作答。',
+    'For the Dependent status application filed on {filing}, answer as of the simulation date {simulation}.',
+  ],
+  'jp.field.familyStayPending': [
+    '这份申请在模拟日仍在审吗？',
+    'Was this application still pending on the simulation date?',
+  ],
   'jp.option.familyStayOtherQualified': [
     '其他已确认属于法定担保范围的在留资格',
     'Another status confirmed to be within the statutory sponsor scope',

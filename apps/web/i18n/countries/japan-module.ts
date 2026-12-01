@@ -50,7 +50,7 @@ export const zhCN = {
     '企業内転勤第2号与育成就労不在担保范围内。特定技能1号继续排除。施行时仍持旧企業内転勤者在原期限内视为第1号。',
   'jp.family-stay': '家族滞在 · 担保人在留资格',
   'jp.whatif.familyStayDateEvidence':
-    '家族滞在的担保人答案保留在原评估日。请到问卷确认新日期的资格。',
+    '家族滞在的担保人答案保留在原评估日。请到问卷确认新日期的资格和适用时的在审状态。',
   'jp.result.familyStayReformNotice':
     '改革栏的家族滞在检查按评估当天生效的条文核对担保人在留资格。修法施行日见徽章。',
   'jp.result.reformNotice':
@@ -122,7 +122,7 @@ export const en: Record<keyof typeof zhCN, string> = {
     'The sponsor scope excludes Intra-company Transferee (ii) and Employment for Skill Development. Specified Skilled Worker (i) remains excluded. Existing Intra-company Transferees at commencement are treated as holding category (i) until their original period expires.',
   'jp.family-stay': 'Dependent (家族滞在) · sponsor’s status',
   'jp.whatif.familyStayDateEvidence':
-    'The Dependent status answer stays attached to its original assessment date. Confirm the sponsor’s status on the new date in the questionnaire.',
+    'The Dependent status sponsor answer stays attached to its original assessment date. Use the questionnaire to confirm the sponsor’s status on the new date and, where applicable, whether the application is still pending.',
   'jp.result.familyStayReformNotice':
     'The Dependent status check in the reform column uses the provision in force on the assessment date. The badge gives the amendment’s commencement date.',
   'jp.result.reformNotice':
@@ -133,6 +133,10 @@ export const japanConditionTitles = {
   'jp.family-stay.sponsor-status': [
     '担保资格属于法定范围',
     'Sponsor’s status falls within the statutory scope',
+  ],
+  'jp.family-stay.pending-transition': [
+    '跨施行日在审申请适用规则',
+    'Rules for an application still pending after commencement',
   ],
   'jp.pr.continuous-stay': ['连续在留', 'Continuous stay'],
   'jp.pr.qualifying-status-stay': [

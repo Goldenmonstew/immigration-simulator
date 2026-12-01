@@ -2,7 +2,9 @@ import {
   clearJapanPrFilingEvidence,
   clearJapanTalentMaintenance,
   isJapanReturnComparison,
+  japanFamilyStayPendingOn,
   japanFamilyStaySelected,
+  japanFamilyStaySponsorOn,
   japanOrdinaryFiling,
   japanRevocationAnswerKeys,
   japanRevocationEvidenceKeys,
@@ -414,8 +416,7 @@ function activeJapanPrEvidence({
   return evidence;
 }
 
-// The local questionnaire may keep answers for a route the user deselected.
-// Only evidence from currently visible steps can leave that editing context.
+// Keep dated family stay answers here so a local comparison can change dates back.
 export function activeJapanAnswers(draft: JapanDraft): JapanDraft {
   draft = datedJapanAnswers(draft);
   if (draft.familyStay && !japanFamilyStaySelected(draft)) {
@@ -470,6 +471,29 @@ export function activeJapanAnswers(draft: JapanDraft): JapanDraft {
       if (active.route === 'deemed') delete active.historyStayExpiry;
       return active;
     }),
+  };
+}
+
+export function shareJapanAnswers(draft: JapanDraft): JapanDraft {
+  const active = activeJapanAnswers(draft);
+  const evidence = active.familyStay;
+  if (!evidence) return active;
+  const sponsorStatus = japanFamilyStaySponsorOn(active);
+  const pending = japanFamilyStayPendingOn(active);
+  return {
+    ...active,
+    familyStay: {
+      selected: true,
+      ...(sponsorStatus !== undefined && {
+        sponsorStatus,
+        sponsorStatusOn: evidence.sponsorStatusOn,
+      }),
+      ...(pending !== undefined && {
+        pending,
+        pendingOn: evidence.pendingOn,
+        pendingForFilingOn: evidence.pendingForFilingOn,
+      }),
+    },
   };
 }
 

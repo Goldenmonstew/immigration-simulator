@@ -100,10 +100,17 @@ export const familyStaySponsorField = {
   ...choice('familyStaySponsor', japanFamilyStaySponsorOptions),
   name: 'sponsorStatus',
 };
+export const familyStayPendingField = {
+  ...bool('familyStayPending'),
+  name: 'pending',
+};
 export const familyStayFields = [
   { ...bool('familyStaySelected'), name: 'selected' },
   familyStaySponsorField,
   { ...date('familyStaySponsor'), name: 'sponsorStatusOn' },
+  familyStayPendingField,
+  { ...date('familyStayPending'), name: 'pendingOn' },
+  { ...date('familyStayPending'), name: 'pendingForFilingOn' },
 ];
 
 export const tripFields = [

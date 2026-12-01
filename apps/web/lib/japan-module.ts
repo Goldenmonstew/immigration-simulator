@@ -20,6 +20,7 @@ import {
   japanDepartureStatus,
   ordinaryFilingDays,
   restoreStoredJapanDraft,
+  shareJapanAnswers,
   validateJapanStep,
   type JapanDraft,
 } from './japan-draft';
@@ -130,7 +131,7 @@ export const japanModule: CountryModule<JapanDraft, JapanWhatIf> = {
   scenarioLinks: true,
   createDraft: createJapanDraft,
   storedAnswers: { encode: storeJapanAnswers, decode: readJapanAnswers },
-  activeAnswers: activeJapanAnswers,
+  activeAnswers: shareJapanAnswers,
   restoreStoredDraft: restoreStoredJapanDraft,
   validateStep: validateJapanStep,
   decodeDraft: decodeJapanDraft,
@@ -149,9 +150,12 @@ export const japanModule: CountryModule<JapanDraft, JapanWhatIf> = {
     return {
       notices: reform
         ? [
-            reform.pathways.some(({ id }) => id === 'jp.family-stay')
-              ? 'jp.result.familyStayReformNotice'
-              : 'jp.result.reformNotice',
+            ...(reform.pathways.some(({ id }) => id.startsWith('jp.pr.'))
+              ? ['jp.result.reformNotice' as const]
+              : []),
+            ...(reform.pathways.some(({ id }) => id === 'jp.family-stay')
+              ? ['jp.result.familyStayReformNotice' as const]
+              : []),
           ]
         : [],
     };

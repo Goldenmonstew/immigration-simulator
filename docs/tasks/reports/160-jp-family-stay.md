@@ -46,3 +46,35 @@
 ## 4. 发现与建议
 
 - 本次结果只判定受扶养配偶或子女所依赖的担保人在留资格。跨施行日在审申请的个案处分、转换资格或其他家属在留路径均需另查适用依据，见 PD-540。
+
+## 审核修正（review160-1）
+
+### 1. 做了什么
+
+建议的 commit（PROGRESS 2321）为 `Fix: 修复家族滞在跨施行日评估与分享（review160-1）`。
+
+- 改革栏分别显示递交日的担保资格和 PD-540。施行日前递交且模拟日已到施行日时，仍在审或审理状态缺答均将过渡适用标为 `UNKNOWN`。递交日担保资格为 `MET` 时，路径汇总也显示待确认。只有与两日期均匹配的明确否答才关闭这项检查。现行法律栏的输出与原有路径一致。
+- 家族滞在的担保资格和在审状态各自保存。问卷、引擎和分享共用日期有效性判断，改期保留本机答案，分享只传参与当前评估的答案。合选永住时，两条改革提示按各自路径并列。结果也说明仍持过渡技能実習资格的担保人沿用旧法排除。
+- 担保范围定位为 SRC-110、SRC-441 別表第一の四「家族滞在」下欄。跨日判断依据 SRC-672 附則第1、3、7、8条及 SRC-555 政令第340号 p1。附則第8条第2項列举了沿用旧例的技能実習申请，家族滞在在审申请的处分口径登记为 PD-540。
+
+| 文件 | 内容 |
+| --- | --- |
+| `packages/engine/src/{index,japan-full,japan-full-family-stay}.ts` | 在审窗口、证据日期、改革栏结论。 |
+| `apps/web/app/japan/simulate/page.tsx`、`apps/web/i18n/countries/{japan-form,japan-module}.ts`、`apps/web/lib/{japan-draft,japan-fields,japan-module,japan-policy-rules,japan-whatif}.ts` | 问卷、分享、结果提示及政策页。 |
+| `packages/engine/test/japan-family-stay.test.ts`、`apps/web/test/{japan-questionnaire,japan-reform-column}.test.tsx` | 日期边界、缺答与否答、分享载荷、草稿回读及双语回归。 |
+| `docs/{SOURCES,pending-details}.md`、`docs/tasks/reports/160-jp-family-stay.md`、`PROGRESS.md` | 来源、待定事项与交付记录。 |
+
+### 2. 怎么验证的
+
+- `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 通过，退出码 0。11,274 项通过，1 项跳过。
+- `pnpm build`、`git diff --check` 和 `node scripts/check-sensitive.mjs --all` 均通过。静态导出包含日本问卷、结果、对比和政策页。
+- 用 `git diff --exit-code 5cd64678..origin/main -- apps packages` 确认生成旧草稿和分享链接的基线与当前 `origin/main` 的应用和引擎文件一致。沿用九组基线样本，逐项对照中英文完整结果与旧链接回读。
+- 用 `shasum -a 256` 核对 SRC-110、SRC-441、SRC-555、SRC-672 的五份已归档快照，均与登记一致。
+
+### 3. 没做或没验证的
+
+- 浏览器、视觉验收和 e2e 由统筹完成。Git 暂存与提交由统筹执行。本轮复用已归档快照。
+
+### 4. 发现与建议
+
+- PD-540 仍需主管机关明确跨施行日在审的家族滞在申请适用哪套规则。

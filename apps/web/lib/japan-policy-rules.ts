@@ -560,6 +560,14 @@ export const japanRevocationRules = [
     ],
     ['PD-540'],
   ),
+  reformRule(
+    'jp.family-stay.pending-transition',
+    [
+      japanFamilyStay2027_04.sponsorScope.sources[2],
+      ...japanFamilyStay2027_04.effectiveFrom.sources,
+    ],
+    ['PD-540'],
+  ),
   reformRule('jp.pr.reform-requirements', [
     ref('SRC-441', '第22条第2項'),
     ref('SRC-631', 'Q7'),

@@ -204,7 +204,7 @@ export function evaluateJapanFull(
     ) ?? [];
   const familyStay =
     !currentLawOnly && japanFamilyStaySelected(req)
-      ? assessJapanFamilyStay(req, req.familyStay)
+      ? assessJapanFamilyStay(req)
       : undefined;
   const reform = currentLawOnly
     ? []

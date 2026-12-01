@@ -36,6 +36,7 @@ test.each([
     ] as const) {
       const result = evaluateJapanFull({
         ...base,
+        simulationDate: date,
         applicationDate: date,
         familyStay: { selected: true, sponsorStatus, sponsorStatusOn: date },
       });
@@ -52,6 +53,78 @@ test.each([
         date < from &&
           (sponsorStatus === 'transfer2' || sponsorStatus === 'ikuseiShuro'),
       );
+      expect(
+        condition.explanation.includes(
+          'transitional Technical Intern Training',
+        ),
+      ).toBe(
+        date >= from &&
+          (sponsorStatus === 'technicalIntern1' ||
+            sponsorStatus === 'technicalIntern2or3'),
+      );
+    }
+  },
+);
+
+test.each([
+  [before, before, false],
+  [before, from, true],
+  [before, after, true],
+  [from, from, false],
+  [from, after, false],
+  [after, after, false],
+  [undefined, from, false],
+  [undefined, after, false],
+] as const)(
+  'SRC-672 Supplementary Arts. 3, 7 and 8: PD-540 for filing %s and simulation %s',
+  (applicationDate, simulationDate, crossesCommencement) => {
+    for (const pending of [undefined, true, false]) {
+      for (const dateMatches of [true, false]) {
+        const [column] = evaluateJapanFull({
+          ...base,
+          applicationDate,
+          simulationDate,
+          familyStay: {
+            selected: true,
+            sponsorStatus: 'transfer',
+            sponsorStatusOn: applicationDate ?? simulationDate,
+            pending,
+            pendingOn: dateMatches ? simulationDate : undefined,
+            pendingForFilingOn: applicationDate,
+          },
+        }).columns;
+        const [path] = column.pathways;
+        const [sponsor, transition] = path.checks;
+        expect(sponsor.status).toBe('MET');
+        const needsConfirmation =
+          crossesCommencement && !(dateMatches && pending === false);
+        if (needsConfirmation) {
+          expect(sponsor.title).toContain('filing date');
+          expect(transition).toMatchObject({
+            id: 'jp.family-stay.pending-transition',
+            status: 'UNKNOWN',
+            sources: expect.arrayContaining([
+              expect.objectContaining({
+                srcId: 'SRC-672',
+                locator:
+                  expect.stringContaining('附則第1条、第3条、第7条、第8条'),
+              }),
+              expect.objectContaining({ srcId: 'SRC-555' }),
+            ]),
+            pendingDetails: ['PD-540'],
+          });
+          expect(
+            transition.explanation.startsWith('The application was filed'),
+          ).toBe(dateMatches && pending === true);
+          expect(transition.explanation).toContain(simulationDate);
+          expect(path.summary).toContain('confirmation');
+          expect(path.pendingDetails).toEqual(['PD-540']);
+        } else {
+          expect(transition).toBeUndefined();
+          expect(path.pendingDetails).toEqual([]);
+        }
+        expect(path.status).toBe(needsConfirmation ? 'UNKNOWN' : 'MET');
+      }
     }
   },
 );

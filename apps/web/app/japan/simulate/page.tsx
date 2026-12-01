@@ -2,6 +2,8 @@
 
 import {
   editJapanTripAnswer,
+  japanFamilyStayPendingOn,
+  japanFamilyStayPendingWindow,
   japanFamilyStaySelected,
   japanFamilyStaySponsorOn,
   japanRevocationAnswersAsOf,
@@ -29,6 +31,7 @@ import {
 } from '../../../lib/japan-draft';
 import {
   basicFields,
+  familyStayPendingField,
   familyStaySponsorField,
   natRouteFields,
   natSections,
@@ -179,7 +182,9 @@ function JapanStep({ draft: stored, errors, update: save }: StepProps) {
   const routes = { pr: pr.routes, nat: nat.routes, travel: active.reentry };
   const familyStay = japanFamilyStaySelected(draft);
   const familyStayDay = draft.applicationDate ?? draft.simulationDate;
-  const familyStaySponsor = japanFamilyStaySponsorOn(draft, draft.familyStay);
+  const familyStaySponsor = japanFamilyStaySponsorOn(draft);
+  const familyStayWindow = japanFamilyStayPendingWindow(draft);
+  const familyStayPending = japanFamilyStayPendingOn(draft);
   const routeError =
     !residence && !draft.reentry.length && !familyStay && errors['jp-routes'];
   // Required answers remain blank while a route is being edited. The shell
@@ -485,8 +490,9 @@ function JapanStep({ draft: stored, errors, update: save }: StepProps) {
                   familyStayDay || t('jp.form.unknown'),
                 )}
               </p>
-              {draft.familyStay?.sponsorStatusOn &&
-                draft.familyStay.sponsorStatusOn !== familyStayDay && (
+              {draft.familyStay?.sponsorStatus !== undefined &&
+                draft.familyStay.sponsorStatusOn &&
+                familyStaySponsor === undefined && (
                   <p>
                     {t('jp.form.familyStaySponsorRecheck').replace(
                       '{date}',
@@ -502,7 +508,7 @@ function JapanStep({ draft: stored, errors, update: save }: StepProps) {
                 change={(_, value) =>
                   update({
                     familyStay: {
-                      selected: true,
+                      ...draft.familyStay,
                       sponsorStatus: value as NonNullable<
                         JapanDraft['familyStay']
                       >['sponsorStatus'],
@@ -514,6 +520,37 @@ function JapanStep({ draft: stored, errors, update: save }: StepProps) {
                   })
                 }
               />
+              {familyStayWindow && (
+                <>
+                  <p>
+                    {t('jp.form.familyStayPendingDates')
+                      .replace('{filing}', familyStayWindow.applicationDate)
+                      .replace('{simulation}', familyStayWindow.simulationDate)}
+                  </p>
+                  <EvidenceFields
+                    fields={[familyStayPendingField]}
+                    prefix="jp-family-stay"
+                    values={{ pending: familyStayPending }}
+                    errors={errors}
+                    change={(_, value) =>
+                      update({
+                        familyStay: {
+                          ...draft.familyStay,
+                          pending: value as boolean | undefined,
+                          pendingOn:
+                            value === undefined
+                              ? undefined
+                              : familyStayWindow.simulationDate,
+                          pendingForFilingOn:
+                            value === undefined
+                              ? undefined
+                              : familyStayWindow.applicationDate,
+                        },
+                      })
+                    }
+                  />
+                </>
+              )}
             </section>
           )}
         </>

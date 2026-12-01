@@ -199,6 +199,8 @@ export type {
 } from './japan';
 export { evaluateJapanFull } from './japan-full';
 export {
+  japanFamilyStayPendingOn,
+  japanFamilyStayPendingWindow,
   japanFamilyStaySelected,
   japanFamilyStaySponsorOn,
   type JpFamilyStayEvidence,

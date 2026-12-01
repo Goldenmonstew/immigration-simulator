@@ -571,6 +571,7 @@ test.each(['zh-CN', 'en'] as const)(
     );
     expect(html).toContain(t('jp.family-stay', locale));
     expect(html).toContain(t('jp.result.familyStayReformNotice', locale));
+    expect(html).not.toContain(t('jp.result.reformNotice', locale));
     expect(html).not.toContain(japanFull2026_11.ruleSetId + '-heading');
     expect(withLocale(locale, <WhatIfView country={jp} draft={d} />)).toContain(
       t('jp.whatif.familyStayDateEvidence', locale),
@@ -578,5 +579,60 @@ test.each(['zh-CN', 'en'] as const)(
     const policy = withLocale(locale, <JapanPolicyPage />);
     expect(policy).toContain(t('jp.policy.familyStayChange', locale));
     expect(policy).toContain(jp.policy.sourceUrls['SRC-672']);
+  },
+);
+
+test.each(['zh-CN', 'en'] as const)(
+  'family stay PD-540 and the permanent residence reform notice coexist in %s',
+  (locale) => {
+    const applicationDate = '2027-03-31';
+    const simulationDate = '2027-04-02';
+    const pr = { ...draft(holder), applicationDate, simulationDate };
+    const combined: JapanDraft = {
+      ...pr,
+      familyStay: {
+        selected: true,
+        sponsorStatus: 'transfer',
+        sponsorStatusOn: applicationDate,
+        pending: true,
+        pendingForFilingOn: applicationDate,
+        pendingOn: simulationDate,
+      },
+    };
+    const { result } = readPageResult(
+      jp,
+      locale,
+      encodeDraft(jp, combined),
+      'refresh',
+    );
+    const prResult = jp.run(pr, locale);
+    expect(result?.columns[0]).toEqual(prResult.columns[0]);
+    expect(result?.columns[1].pathways.slice(0, -1)).toEqual(
+      prResult.columns[1].pathways,
+    );
+    const family = result?.columns[1].pathways.at(-1);
+    expect(family).toMatchObject({
+      id: 'jp.family-stay',
+      status: 'UNKNOWN',
+      pendingDetails: ['PD-540'],
+    });
+    expect(family?.checks.map(({ status }) => status)).toEqual([
+      'MET',
+      'UNKNOWN',
+    ]);
+    const html = withLocale(
+      locale,
+      <ResultView country={jp} result={result!} draft={combined} />,
+    );
+    for (const key of [
+      'jp.result.reformNotice',
+      'jp.result.familyStayReformNotice',
+    ] as const)
+      expect(html).toContain(t(key, locale));
+    const transitionTitle = family!.checks[1].title;
+    expect(html).toContain(transitionTitle);
+    expect(html).toContain('PD-540');
+    const policy = withLocale(locale, <JapanPolicyPage />);
+    expect(policy).toContain(transitionTitle);
   },
 );
