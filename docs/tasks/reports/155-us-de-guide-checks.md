@@ -22,7 +22,7 @@
 ## 2. 怎么验证的
 
 - 修改规则前运行两个引擎测试文件。德国声明生效日、德国州别说明、美国领事说明和历史 I-485 收件的四项新增断言按预期失败。
-- 核对 SRC-650 至 SRC-658 已登记的 13 份快照，SHA-256 均与登记一致，包括五份待转入私有库的文件。
+- 核对 SRC-650 至 SRC-658 已登记的 13 份快照，SHA-256 均与登记一致，包括已存入私有快照库的五份新增文件。
 - 测试覆盖 `the historical-responsibility declaration distinguishes federal and local practice`、`the federal historical-responsibility declaration starts on the StARModG effective date`、`the policy page cites the Israel recognition sources for DE-C48`、`the existing German declaration question explains Israel and still reads old answers`、`a later waiver cannot establish INA 245 eligibility at an earlier I-485 receipt`、`the INA 212(e) check starts on its statutory effective date`、美国新旧问卷回读、政策页来源及两名角色的结局链接。
 - 设置 `VITEST_MAX_WORKERS=4` 后运行 `pnpm lint && pnpm typecheck && pnpm test && pnpm build`。修正德国参数类型后，lint、typecheck 和前四个测试包通过。error-report 3 项、policy-data 67 项、engine 6,558 项（跳过 1 项）、game 1,632 项。Web 的来源白名单断言仍只接受 SRC-650，导致链路退出 1。
 - 补齐白名单后运行 `pnpm --filter web lint && pnpm --filter web typecheck && pnpm --filter web test && node --test scripts/ && pnpm build`，退出码 0。Web 1,664 项、scripts 28 项通过，构建导出 84 个静态页面，确认美德问卷、结果、对比、政策和游戏路由的产物存在。日志见 `<scratchpad>/gate-155.log` 和 `<scratchpad>/gate-155-web-recheck.log`。
@@ -31,7 +31,7 @@
 ## 3. 没做或没验证的
 
 - Fable 负责 Git 提交和浏览器、Playwright e2e 验收。美国 H、L、K 签证范围已说明，现有模拟器没有这三类非移民签证申请入口。8 CFR § 245.1(c)(2) 提及的 IMMACT 1990 § 133 特别立法申请也在现有入口之外。
-- 新下载快照已校验，私有快照库链接在本沙箱中只读。五个文件保存在 `<scratchpad>/task-155-sources.cWFDU1/`，待 Fable 转入 `policy-sources/` 后更新 SRC 状态并推送私有库。
+- 五份新增来源已校验并存入私有快照库，文件名如下。
   - `1961-09-21-us-pl87-256-exchange-visitor.pdf`
   - `2024-12-09-us-exchange-visitor-skills-list.pdf`
   - `2026-12-01-us-9fam504.11.html`
@@ -75,8 +75,45 @@
 ### 3. 没做或没验证的
 
 - Git 提交、浏览器视觉验收和 Playwright e2e 由 Fable 负责。
-- 新增 SRC-654 的原始 PDF 已下载并校验。私有快照库在沙箱中只读，文件留在 `<scratchpad>/review155-sources.f3CYmd/2006-06-15-us-fr-22cfr40.202-dhs.pdf`，待 Fable 转入。SRC-659 已核对在线官方原文，命令行下载返回 HTTP 403，登记为动态来源。 [SRC-654 Federal Register](https://www.govinfo.gov/content/pkg/FR-2006-06-15/pdf/E6-8165.pdf) · [SRC-659 国务院 FAQ](https://travel.state.gov/content/travel/en/us-visas/study/exchange/waiver-of-the-exchange-visitor/exchange-waiver-faqs.html)
+- SRC-654 的原始 PDF `2006-06-15-us-fr-22cfr40.202-dhs.pdf` 已校验并存入私有快照库。SRC-659 已核对在线官方原文，命令行下载返回 HTTP 403，登记为动态来源。 [SRC-654 Federal Register](https://www.govinfo.gov/content/pkg/FR-2006-06-15/pdf/E6-8165.pdf) · [SRC-659 国务院 FAQ](https://travel.state.gov/content/travel/en/us-visas/study/exchange/waiver-of-the-exchange-visitor/exchange-waiver-faqs.html)
 
 ### 4. 发现与建议
 
 - PD-525 保留勃兰登堡州指示的确切日期、书面形式和拒签处理待确认。PD-526 记录尚未建模的 INA § 212(e) 历史版本。
+
+
+## 审核修正（review155-2）
+
+### 1. 做了什么（建议的 commit）
+
+- **Fix: 统一美国 § 212(e) 阶段问题的适用判断（review155-2）**
+
+  问卷、分享和引擎共用阶段日期与适用判断。核对了任务 155 新增的四个字段：`exchangeVisitor`、`homeResidence`、`homeResidenceAtFiling`、`homeResidenceAtApplication`。顺序有效的面谈日可单独用于领事正式申请评估。签发日期无效或缺失时，对曾持 J 身份者的签发状态仍为 `UNKNOWN`。I-485 收件问卷复用引擎对纸件、返美和既有收件记录的判断。结果页加入 8 CFR §§ 103.2(b)(1)、245.1(c)(2)、212.7(c)(9)(iv) 的直达链接。依据为 SRC-652 9 FAM 504.11-2(A)、504.11-4(B)–(C)，SRC-309 8 CFR §§ 103.2(b)(1)、245.1(c)(2)，以及 SRC-311 8 CFR § 212.7(c)(9)(iv)。 [SRC-652 领事程序](https://fam.state.gov/FAM/09FAM/09FAM050411.html) · [递件与裁决](https://www.ecfr.gov/current/title-8/section-103.2#p-103.2(b)(1)) · [调整身份](https://www.ecfr.gov/current/title-8/section-245.1#p-245.1(c)(2)) · [州卫生部门豁免](https://www.ecfr.gov/current/title-8/section-212.7#p-212.7(c)(9)(iv))
+
+  文件为 `packages/engine/src/united-states-full/index.ts`、`packages/engine/src/united-states-full/admission.ts`、`packages/engine/src/index.ts`（美国导出）、`apps/web/lib/united-states-fields.ts`、`packages/policy-data/src/parameters/united-states-2026-11.ts`、`packages/engine/test/united-states-full.test.ts`、`apps/web/test/united-states.test.tsx`、`PROGRESS.md` 2131。
+
+- **Fix: 对齐德国历史责任声明的行为能力判断及州提示（review155-2）**
+
+  R07、R08、R16 的历史责任声明共用引擎的行为能力判断。确认豁免时，问卷隐藏声明，分享剔除答案，DE-C48 为 `MET`。行为能力待确认时保留问卷与原判定。勃兰登堡提示按议会记录从 2025 年 6 月显示，精度取到月。PD-525 继续记录确切实施日、书面形式和拒签处理待核。依据为 SRC-101 StAG § 10 Abs. 1 Satz 2、Abs. 2、§ 34，SRC-106 Rdn. 14、137，以及 SRC-656 PlPr 8/18 p60。 [StAG § 10](https://www.gesetze-im-internet.de/stag/__10.html) · [BMI 适用指引](https://www.bmi.bund.de/SharedDocs/downloads/DE/veroeffentlichungen/themen/verfassung/anwendungshinweise-staatsangehoerigkeitsgesetz.html) · [勃兰登堡州议会记录](https://www.parlamentsdokumentation.brandenburg.de/parladoku/w8/plpr/18.pdf#page=60)
+
+  文件为 `packages/engine/src/germany-citizenship.ts`、`packages/engine/src/index.ts`（德国导出）、`packages/policy-data/src/parameters/germany-2026-11.ts`、`apps/web/app/germany/simulate/page.tsx`、`apps/web/lib/germany-fields.ts`、`apps/web/lib/germany-draft.ts`、`apps/web/lib/germany-policy-rules.ts`、`apps/web/i18n/countries/germany-module.ts`、`packages/engine/test/germany-citizenship.test.ts`、`apps/web/test/germany.test.tsx`、`docs/pending-details.md`、`PROGRESS.md` 2132。
+
+- **Docs: 更新来源归档状态并记录二轮审核修正（review155-2）**
+
+  SRC-654 标记为已归档，文件名与 SHA-256 保持原值。任务报告更新此前已归档的来源。文件为 `docs/SOURCES.md`、`docs/tasks/reports/155-us-de-guide-checks.md`、`PROGRESS.md` 2133。
+
+### 2. 怎么验证的
+
+- 导出 `VITEST_MAX_WORKERS=4` 后，`pnpm lint && pnpm typecheck && pnpm test` 退出码 0。error-report 3 项、policy-data 67 项、engine 6,581 项（跳过 1 项）、game 1,632 项、Web 1,687 项、scripts 28 项通过。
+- `VITEST_MAX_WORKERS=4 pnpm --filter web test test/germany.test.tsx test/united-states.test.tsx` 定向测试 156 项通过。完整验收还覆盖后补的面谈日晚于裁决日用例。美国新增回归覆盖领事缺日期、仅有面谈、历史面谈、NVC 日期冲突、适用版本边界、纸件收件和职业移民已有收件记录，核对问卷显隐、分享回读及相应检查状态。德国覆盖 R16 生日边界、无行为能力和行为能力待确认。结果页渲染验证三个 CFR 直达链接。
+- 回读私有快照库 `HEAD` 和工作树的六份归档，SRC-651–654、SRC-657–658 的 SHA-256 均与登记一致。核对 SRC-656 PlPr 8/18 p60 的“seit Anfang Juni”及 SRC-106 Rdn. 14、137 的声明豁免。
+- `pnpm build` 退出码 0，生成 84 个静态页面。回读美德问卷、结果及政策页产物，确认对应页面和政策检查存在。
+- `git diff --check` 和 `node scripts/check-sensitive.mjs --all` 通过。
+
+### 3. 没做或没验证的
+
+- Git 提交、浏览器视觉验收和 Playwright e2e 由统筹负责。
+
+### 4. 发现与建议
+
+- 勃兰登堡提示采用月精度。确切实施日、书面形式和拒签处理仍按 PD-525 待核。

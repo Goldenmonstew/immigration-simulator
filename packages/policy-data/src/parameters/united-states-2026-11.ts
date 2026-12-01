@@ -579,8 +579,21 @@ export const unitedStatesFullSources = {
   // under INA 245 until it is met or waived. INA 209 adjustment is exempt.
   homeResidence: [
     usc('SRC-311', '1182', '(e)'),
-    source('SRC-311', '8 CFR 212.7(c)(1)–(4), (9)(iv)'),
-    source('SRC-309', '8 CFR 245.1(c)(2); 8 CFR 103.2(b)(1)'),
+    source(
+      'SRC-311',
+      '8 CFR 212.7(c)(1)–(4), (9)(iv)',
+      'https://www.ecfr.gov/current/title-8/section-212.7#p-212.7(c)(9)(iv)',
+    ),
+    source(
+      'SRC-309',
+      '8 CFR 245.1(c)(2)',
+      'https://www.ecfr.gov/current/title-8/section-245.1#p-245.1(c)(2)',
+    ),
+    source(
+      'SRC-309',
+      '8 CFR 103.2(b)(1)',
+      'https://www.ecfr.gov/current/title-8/section-103.2#p-103.2(b)(1)',
+    ),
     source(
       'SRC-650',
       '22 CFR 40.202',

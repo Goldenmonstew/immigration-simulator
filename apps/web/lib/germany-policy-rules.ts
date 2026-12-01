@@ -35,7 +35,7 @@ function rule(
 export const germanyDeclarationSources = [
   ...full.citizenshipHistoricalResponsibilityFrom.sources,
   ...full.citizenshipSaxonyAnhaltDeclarationFrom.sources,
-  ...full.citizenshipBrandenburgDeclarationConfirmedOn.sources,
+  ...full.citizenshipBrandenburgDeclarationFromMonth.sources,
   ref('SRC-658', 'Stadt Neuss, declaration form, p1'),
 ];
 

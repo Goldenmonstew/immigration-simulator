@@ -2439,7 +2439,7 @@ test('the policy page cites the Israel recognition sources for DE-C48 (task 155)
 test('the existing German declaration question explains Israel and still reads old answers (task 155)', () => {
   const fields = citizenshipSectionsFor(
     ['R07'],
-    '2026-11-23',
+    sampleDraft(),
   ).natIdentity.filter(
     ({ name }) => name === 'historicalResponsibilityDeclaration',
   );
@@ -2478,7 +2478,7 @@ test.each(['R07', 'R08', 'R16'] as const)(
         },
       };
       expect(
-        citizenshipSectionsFor(old.routes, simulationDate).natIdentity,
+        citizenshipSectionsFor(old.routes, old).natIdentity,
       ).toContainEqual(
         expect.objectContaining({
           name: 'historicalResponsibilityDeclaration',
@@ -2521,7 +2521,7 @@ test('filters DE-C48 answers when only a non-assessing route is selected (review
     citizenship: { historicalResponsibilityDeclaration: true },
   };
   expect(
-    citizenshipSectionsFor(draft.routes, draft.simulationDate).natIdentity,
+    citizenshipSectionsFor(draft.routes, draft).natIdentity,
   ).not.toContainEqual(
     expect.objectContaining({ name: 'historicalResponsibilityDeclaration' }),
   );
@@ -2535,3 +2535,42 @@ test('filters DE-C48 answers when only a non-assessing route is selected (review
     de.run(draft, 'en').columns[0].pathways[0].checks.map(({ id }) => id),
   ).not.toContain('DE-C48');
 });
+
+test.each([
+  ['2010-11-24', true, false, 'MET'],
+  ['2010-11-23', true, true, 'NOT_MET'],
+  ['1990-06-20', false, false, 'MET'],
+  [undefined, undefined, true, 'UNKNOWN'],
+] as const)(
+  'R16 asks and shares the declaration only when capacity is possible (%s, review155-2)',
+  (birthDate, canActWithoutGuardian, visible, status) => {
+    const draft: GermanyDraft = {
+      ...sampleDraft(),
+      routes: ['R16'],
+      birthDate,
+      citizenship: {
+        canActWithoutGuardian,
+        representedByLaw: true,
+        constitutionalAndLoyaltyDeclaration: true,
+        historicalResponsibilityDeclaration: false,
+      },
+    };
+    expect(
+      citizenshipSectionsFor(draft.routes, draft).natIdentity.some(
+        ({ name }) => name === 'historicalResponsibilityDeclaration',
+      ),
+    ).toBe(visible);
+    const linked = decodeDraft(de, encodeDraft(de, draft))!;
+    expect(linked.citizenship?.historicalResponsibilityDeclaration).toBe(
+      visible ? false : undefined,
+    );
+    for (const scenario of [draft, linked]) {
+      expect(
+        de
+          .run(scenario, 'en')
+          .columns[0].pathways[0].checks.find(({ id }) => id === 'DE-C48')
+          ?.status,
+      ).toBe(status);
+    }
+  },
+);

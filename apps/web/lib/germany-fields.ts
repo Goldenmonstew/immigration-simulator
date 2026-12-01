@@ -1,6 +1,8 @@
 import {
   DE_PERMIT_KINDS,
   DE_UNLIMITED_KINDS,
+  historicalResponsibilityApplies,
+  type DeFullRequest,
   type DeFullRoute,
   type DePermitKind,
 } from '@uk-immigration/engine';
@@ -1068,14 +1070,14 @@ const ended = (r: Record<string, unknown>) =>
 
 export function citizenshipSectionsFor(
   routes: readonly DeFullRoute[],
-  simulationDate: string,
+  request: Pick<DeFullRequest, 'simulationDate' | 'birthDate' | 'citizenship'>,
 ) {
   const federalFrom =
     germanyFull2026_11.values.citizenshipHistoricalResponsibilityFrom.value;
-  const assessesDeclaration = routes.some(
-    (route) => route === 'R07' || route === 'R08' || route === 'R16',
+  const assessesDeclaration = routes.some((route) =>
+    historicalResponsibilityApplies(route, request),
   );
-  if (assessesDeclaration && simulationDate >= federalFrom)
+  if (assessesDeclaration && request.simulationDate >= federalFrom)
     return citizenshipSections;
   return {
     ...citizenshipSections,

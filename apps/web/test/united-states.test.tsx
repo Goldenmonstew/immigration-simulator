@@ -30,6 +30,7 @@ import {
 import {
   employmentFields,
   familyFields,
+  processFields,
   usStepDefinitions,
   type UsField,
 } from '../lib/united-states-fields';
@@ -2288,4 +2289,208 @@ test('the policy page lists the INA 212(e) rule with its sources (task 155)', ()
   expect(html).toContain('SRC-650');
   expect(html).toContain('SRC-651');
   expect(html).toContain('SRC-652');
+});
+
+type ResidenceQuestion =
+  | 'exchangeVisitor'
+  | 'homeResidence'
+  | 'homeResidenceAtFiling'
+  | 'homeResidenceAtApplication';
+
+const residenceQuestions: ResidenceQuestion[] = [
+  'exchangeVisitor',
+  'homeResidence',
+  'homeResidenceAtFiling',
+  'homeResidenceAtApplication',
+];
+const exchangeEvidence = {
+  exchangeVisitor: true,
+  homeResidence: 'waiver-effective',
+  homeResidenceAtFiling: 'unmet',
+  homeResidenceAtApplication: 'unmet',
+} as const;
+
+test.each<{
+  name: string;
+  dates?: UsDraft['admission'];
+  extra?: Partial<UsDraft>;
+  visible: ResidenceQuestion[];
+  stages: [PilotStatus?, PilotStatus?];
+}>([
+  {
+    name: 'no dates',
+    visible: ['exchangeVisitor'],
+    stages: ['UNKNOWN', 'UNKNOWN'],
+  },
+  {
+    name: 'interview only',
+    dates: { interviewOn: '2026-11-25' },
+    visible: ['exchangeVisitor', 'homeResidenceAtApplication'],
+    stages: ['NOT_MET', 'UNKNOWN'],
+  },
+  {
+    name: 'past interview and past decision',
+    dates: { interviewOn: '2026-11-17', decisionOn: '2026-11-20' },
+    visible: ['exchangeVisitor', 'homeResidenceAtApplication'],
+    stages: ['NOT_MET', 'UNKNOWN'],
+  },
+  {
+    name: 'decision only',
+    dates: { decisionOn: '2026-11-25' },
+    visible: ['exchangeVisitor', 'homeResidence', 'homeResidenceAtApplication'],
+    stages: ['NOT_MET', 'MET'],
+  },
+  {
+    name: 'dates preceding a confirmed NVC opening',
+    dates: {
+      visaAtFiling: 'unavailable',
+      nvcFilingOpensOn: '2026-11-27',
+      interviewOn: '2026-11-25',
+      decisionOn: '2026-11-26',
+    },
+    visible: ['exchangeVisitor'],
+    stages: ['UNKNOWN', 'UNKNOWN'],
+  },
+  {
+    name: 'interview after the decision',
+    dates: { decisionOn: '2026-11-25', interviewOn: '2026-11-26' },
+    visible: ['exchangeVisitor'],
+    stages: ['UNKNOWN', 'UNKNOWN'],
+  },
+  {
+    name: 'interview before the supported text',
+    dates: { interviewOn: '2006-06-14', decisionOn: '2006-06-15' },
+    extra: { simulationDate: '2006-06-14' },
+    visible: ['exchangeVisitor', 'homeResidence'],
+    stages: ['UNKNOWN', 'MET'],
+  },
+  {
+    name: 'before the statutory effective date',
+    extra: { simulationDate: '1961-09-20' },
+    visible: [],
+    stages: [],
+  },
+  {
+    name: 'no J status',
+    dates: { exchangeVisitor: false, decisionOn: '2026-11-25' },
+    visible: ['exchangeVisitor'],
+    stages: ['MET', 'MET'],
+  },
+  {
+    name: 'planned adjustment without a separate decision',
+    dates: { process: 'adjustment' },
+    visible: ['exchangeVisitor', 'homeResidence'],
+    stages: ['MET', 'MET'],
+  },
+  {
+    name: 'paper adjustment after returning from abroad',
+    dates: { process: 'adjustment', decisionOn: '2006-06-18' },
+    extra: {
+      simulationDate: '2006-06-14',
+      fees: { channel: 'paper' },
+      trips: [{ departed: '2006-06-13', returned: '2006-06-17' }],
+    },
+    visible: ['exchangeVisitor', 'homeResidenceAtFiling'],
+    stages: ['NOT_MET', 'UNKNOWN'],
+  },
+  {
+    name: 'adjustment received before the supported text',
+    dates: {
+      process: 'adjustment',
+      i485FiledOn: '2006-06-14',
+      decisionOn: '2006-06-15',
+    },
+    extra: { simulationDate: '2006-06-15' },
+    visible: ['exchangeVisitor', 'homeResidence'],
+    stages: ['UNKNOWN', 'MET'],
+  },
+  {
+    name: 'employment adjustment with a recorded portability receipt',
+    dates: { process: 'adjustment' },
+    extra: {
+      pathway: 'US-EMPLOYMENT',
+      employment: {
+        category: 'eb1b',
+        jobPortability: { i485PendingSince: '2026-11-13' },
+      },
+    },
+    visible: ['exchangeVisitor', 'homeResidence', 'homeResidenceAtFiling'],
+    stages: ['NOT_MET', 'MET'],
+  },
+  {
+    name: 'employment adjustment with a hidden portability receipt',
+    dates: { process: 'adjustment' },
+    extra: {
+      pathway: 'US-EMPLOYMENT',
+      employment: {
+        category: 'eb1a',
+        jobPortability: { i485PendingSince: '2026-11-13' },
+      },
+    },
+    visible: ['exchangeVisitor', 'homeResidence'],
+    stages: ['MET', 'MET'],
+  },
+])(
+  'INA 212(e) questionnaire, share and stage results agree for $name (review155-2)',
+  ({ dates, extra, visible, stages }) => {
+    const admission = {
+      process: 'consular' as const,
+      ...exchangeEvidence,
+      ...dates,
+    };
+    const draft = immigrantDraft('US-FAMILY', admission, extra);
+    const questions = processFields.filter(({ name }) =>
+      residenceQuestions.some((question) => question === name),
+    );
+    const html = render(
+      <UsFields
+        fields={questions}
+        values={admission}
+        draft={draft}
+        prefix="us-j"
+        errors={{}}
+        change={() => {}}
+      />,
+      'en',
+    );
+    const linked = decodeDraft(us, encodeDraft(us, draft))!;
+    for (const question of residenceQuestions) {
+      expect(html.includes(`id="us-j-${question}"`), question).toBe(
+        visible.includes(question),
+      );
+      expect(linked.admission?.[question], question).toBe(
+        visible.includes(question) ? admission[question] : undefined,
+      );
+    }
+    const first =
+      admission.process === 'adjustment' ? 'RECEIPT' : 'APPLICATION';
+    for (const scenario of [draft, linked]) {
+      const { checks } = pathwayOf(scenario, 'en');
+      expect(
+        [`US-HOME-RESIDENCE-212E-${first}`, 'US-HOME-RESIDENCE-212E'].map(
+          (id) => checks.find((check) => check.id === id)?.status,
+        ),
+      ).toEqual([stages[0], stages[1]]);
+    }
+  },
+);
+
+test('INA 212(e) results link directly to the corresponding 8 CFR paragraphs (review155-2)', () => {
+  const draft = immigrantDraft('US-FAMILY', {
+    process: 'adjustment',
+    ...exchangeEvidence,
+  });
+  const html = render(
+    <ResultView country={us} result={us.run(draft, 'en')} draft={draft} />,
+    'en',
+  );
+  for (const [section, paragraph] of [
+    ['103.2', '(b)(1)'],
+    ['245.1', '(c)(2)'],
+    ['212.7', '(c)(9)(iv)'],
+  ]) {
+    expect(html).toContain(
+      `href="https://www.ecfr.gov/current/title-8/section-${section}#p-${section}${paragraph}"`,
+    );
+  }
 });

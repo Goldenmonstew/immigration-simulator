@@ -1,7 +1,7 @@
 import { germanyFull2026_11 } from '@uk-immigration/policy-data';
 
 const brandenburgYear =
-  germanyFull2026_11.values.citizenshipBrandenburgDeclarationConfirmedOn.value.slice(
+  germanyFull2026_11.values.citizenshipBrandenburgDeclarationFromMonth.value.slice(
     0,
     4,
   );

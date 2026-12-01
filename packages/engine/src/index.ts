@@ -262,6 +262,7 @@ export {
   germanyDocumentPermits,
 } from './germany-full';
 export type { DeFullRequest, DeFullRoute } from './germany-full';
+export { historicalResponsibilityApplies } from './germany-citizenship';
 export {
   IRELAND_CONDITION_IDS,
   IRELAND_FULL_PATHWAY_TITLES,
@@ -300,6 +301,7 @@ export type { NzFamilyAnswers } from './new-zealand-family';
 export {
   entrySuspensionDate,
   evaluateUnitedStatesFull,
+  usHomeResidenceFields,
 } from './united-states-full';
 export type * from './united-states-full';
 export { MY_FULL_PATHWAYS, evaluateMalaysiaFull } from './malaysia-full';

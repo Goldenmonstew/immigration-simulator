@@ -9072,7 +9072,8 @@ describe('task 155 INA 212(e) two-year home residence requirement', () => {
     expect(atReceipt(request).status).toBe('NOT_MET');
     expect(check.sources.map((s) => s.locator)).toEqual(
       expect.arrayContaining([
-        '8 CFR 245.1(c)(2); 8 CFR 103.2(b)(1)',
+        '8 CFR 245.1(c)(2)',
+        '8 CFR 103.2(b)(1)',
         '8 U.S.C. § 1182(e)',
       ]),
     );
@@ -9175,6 +9176,18 @@ describe('task 155 INA 212(e) two-year home residence requirement', () => {
       status: 'MET',
       approvalStatus: 'UNKNOWN',
     });
+  });
+
+  test('a past interview still establishes the formal application stage (review155-2)', () => {
+    const request = exchange(consular, 'waiver-effective');
+    request.admission = {
+      ...request.admission,
+      interviewOn: '2026-11-17',
+      decisionOn: '2026-11-22',
+      homeResidenceAtApplication: 'unmet',
+    };
+    expect(atApplication(request).status).toBe('NOT_MET');
+    expect(homeCheck(request)?.status).toBe('UNKNOWN');
   });
 
   test.each([

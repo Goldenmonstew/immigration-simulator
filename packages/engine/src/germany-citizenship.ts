@@ -606,6 +606,30 @@ export const citizenshipAdvisoryIds = new Set<string>([
   'DE-C61-guidance',
 ]);
 
+const citizenshipCapacity = (
+  on: IsoDate,
+  birthDate: IsoDate | undefined,
+  canActWithoutGuardian: Answer,
+) =>
+  all(
+    atLeast(ageAt(birthDate, on), p.citizenshipProcedureAge.value),
+    canActWithoutGuardian,
+  );
+
+export function historicalResponsibilityApplies(
+  route: string,
+  request: Pick<DeFullRequest, 'simulationDate' | 'birthDate' | 'citizenship'>,
+) {
+  return (
+    (route === 'R07' || route === 'R08' || route === 'R16') &&
+    citizenshipCapacity(
+      request.simulationDate,
+      request.birthDate,
+      request.citizenship?.canActWithoutGuardian,
+    ) !== false
+  );
+}
+
 export function citizenshipChecks(
   route: string,
   req: DeFullRequest,
@@ -615,10 +639,7 @@ export function citizenshipChecks(
   const age = ageAt(req.birthDate, sim);
   const adultProcedure = p.citizenshipProcedureAge.value;
   const capacity = (on: IsoDate) =>
-    all(
-      atLeast(ageAt(req.birthDate, on), adultProcedure),
-      a.canActWithoutGuardian,
-    );
+    citizenshipCapacity(on, req.birthDate, a.canActWithoutGuardian);
   const capable = capacity(sim);
   const statutoryCapacity = any(
     capacity(a.applicationOn ?? sim),
@@ -818,23 +839,27 @@ export function citizenshipChecks(
   );
   const federalDeclaration = p.citizenshipHistoricalResponsibilityFrom;
   const saxonyAnhaltDeclaration = p.citizenshipSaxonyAnhaltDeclarationFrom;
-  const brandenburgDeclaration = p.citizenshipBrandenburgDeclarationConfirmedOn;
+  const brandenburgDeclaration = p.citizenshipBrandenburgDeclarationFromMonth;
   const federalDeclarationApplies = sim >= federalDeclaration.value;
   const saxonyAnhaltPractice = sim >= saxonyAnhaltDeclaration.value;
-  const brandenburgPracticeConfirmed = sim >= brandenburgDeclaration.value;
+  // The record gives a month, so display the advisory at month precision.
+  const brandenburgPracticeConfirmed =
+    sim.slice(0, 7) >= brandenburgDeclaration.value;
   const brandenburgYear = brandenburgDeclaration.value.slice(0, 4);
   add(
     'C48',
     '宪制、忠诚及历史责任声明',
     'Constitutional, loyalty and historical-responsibility declarations',
-    any(
-      exemptFromDeclaration,
-      all(
-        a.constitutionalAndLoyaltyDeclaration,
-        // Preserve the existing simulator result for older drafts and links.
-        a.historicalResponsibilityDeclaration,
-      ),
-    ),
+    historicalResponsibilityApplies(route, req)
+      ? any(
+          exemptFromDeclaration,
+          all(
+            a.constitutionalAndLoyaltyDeclaration,
+            // Preserve the existing simulator result for older drafts and links.
+            a.historicalResponsibilityDeclaration,
+          ),
+        )
+      : true,
     [
       src(
         101,

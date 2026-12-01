@@ -184,6 +184,41 @@ describe('StAG common entitlement conditions', () => {
     ).toBe('NOT_MET');
   });
 
+  test.each([
+    ['2025-05-31', false],
+    ['2025-06-01', true],
+    ['2025-06-30', true],
+    ['2025-07-17', true],
+  ] as const)(
+    'Brandenburg advisory uses the documented month without deciding the exact day (%s, review155-2)',
+    (simulationDate, visible) => {
+      const check = find('C48', {}, 'R16', { simulationDate });
+      expect(check.status).toBe('MET');
+      expect(check.sources.some(({ srcId }) => srcId === 'SRC-656')).toBe(
+        visible,
+      );
+      if (visible) {
+        expect(check.explanation).toContain('2025 年 6 月初');
+        expect(check.explanation).toContain(
+          '确切日期、书面形式及拒签处理待确认（PD-525）',
+        );
+      } else {
+        expect(check.explanation).not.toContain('勃兰登堡');
+      }
+    },
+  );
+
+  test('an R16 applicant without capacity is exempt from DE-C48 (review155-2)', () => {
+    expect(
+      find(
+        'C48',
+        { representedByLaw: true, historicalResponsibilityDeclaration: false },
+        'R16',
+        { birthDate: '2011-01-01' },
+      ).status,
+    ).toBe('MET');
+  });
+
   test.each(['R07', 'R08', 'R16'])(
     'DE-C48 preserves the previous %s answer semantics before and after the StARModG date (review155-1 #1)',
     (route) => {

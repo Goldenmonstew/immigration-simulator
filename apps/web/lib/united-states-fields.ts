@@ -1,7 +1,9 @@
 import {
   entrySuspensionDate,
+  usHomeResidenceFields,
   type UsAdmissionAnswers,
   type UsFullPathwayId,
+  type UsFullRequest,
 } from '@uk-immigration/engine';
 import { unitedStatesFull2026_11 } from '@uk-immigration/policy-data';
 import type { usFormZh } from '../i18n/countries/united-states-form';
@@ -19,7 +21,12 @@ type Hint = Suffix<'hint'>;
 
 // The questionnaire stores answers in the shape of UsFullRequest, apart from
 // the month and ground tables, which are lists here and records in the request.
-export interface UsAnswers {
+export interface UsAnswers extends Partial<
+  Pick<
+    UsFullRequest,
+    'simulationDate' | 'family' | 'employment' | 'trips' | 'fees'
+  >
+> {
   pathway?: UsFullPathwayId;
   conditional?: string;
 }
@@ -183,19 +190,36 @@ const onlyAdjustment = inDraft(
   (draft) => isImmigrant(draft) && process(draft) === 'adjustment',
 );
 const onlyConsular = inDraft(isConsular);
-const adjustmentOrConsular = inDraft(
-  (draft) =>
-    isImmigrant(draft) &&
-    (process(draft) === 'adjustment' || process(draft) === 'consular'),
-);
-const homeResidenceDates = unitedStatesFull2026_11.values.homeResidence.value;
-const exchangeResidenceApplies = (context: FieldContext) =>
-  adjustmentOrConsular(context) &&
-  [
-    context.record.decisionOn,
-    context.record.interviewOn,
-    get(context.draft, ['simulationDate']),
-  ].some((on) => typeof on === 'string' && on >= homeResidenceDates.effective);
+const hasJobPortability = (context: FieldContext) =>
+  forCategories(...employerCategories)(context) && onlyAdjustment(context);
+const hasI140Category = forCategories(...i140Categories);
+const asksHomeResidence =
+  (field: keyof ReturnType<typeof usHomeResidenceFields>) =>
+  (context: FieldContext) => {
+    const { draft, record } = context;
+    const { pathway, simulationDate, trips, fees, employment } = draft;
+    if (!pathway || !simulationDate) return false;
+    return usHomeResidenceFields({
+      pathway,
+      simulationDate,
+      trips,
+      fees,
+      admission: record as UsAdmissionAnswers,
+      family: hasFamilyPetition(draft) ? draft.family : undefined,
+      employment:
+        hasEmploymentPetition(draft) && employment
+          ? {
+              ...employment,
+              i140FiledOn: hasI140Category(context)
+                ? employment.i140FiledOn
+                : undefined,
+              jobPortability: hasJobPortability(context)
+                ? employment.jobPortability
+                : undefined,
+            }
+          : undefined,
+    })[field];
+  };
 const homeResidenceOptions = [
   'not-subject',
   'fulfilled',
@@ -589,14 +613,14 @@ export const employmentFields: UsField[] = [
   bool('priorMarriageFraud'),
   date('i140FiledOn', {
     hint: 'i140FiledOn',
-    when: forCategories(...i140Categories),
+    when: hasI140Category,
   }),
   date('priorityDate', {
     hint: 'priorityDate',
-    when: forCategories(...i140Categories),
+    when: hasI140Category,
   }),
   bool('i140SelfPetition', {
-    when: forCategories(...i140Categories),
+    when: hasI140Category,
   }),
   bool('relativePetitioner', { hint: 'relativePetitioner' }),
   number('relativeOwnershipPct'),
@@ -619,7 +643,7 @@ export const employmentFields: UsField[] = [
     ],
     {
       hint: 'jobPortability',
-      when: (context) => employer(context) && onlyAdjustment(context),
+      when: hasJobPortability,
     },
   ),
   choice('perm', ['certified', 'schedule-a', 'pending', 'none'], {
@@ -854,50 +878,19 @@ export const processFields: UsField[] = [
   // (SRC-311, SRC-309 8 CFR 245.1(c)(2), SRC-650).
   bool('exchangeVisitor', {
     hint: 'exchangeVisitor',
-    when: exchangeResidenceApplies,
+    when: asksHomeResidence('exchangeVisitor'),
   }),
   choice('homeResidence', homeResidenceOptions, {
     hint: 'homeResidence',
-    when: (context) =>
-      adjustmentOrConsular(context) &&
-      context.record.exchangeVisitor === true &&
-      String(
-        context.record.decisionOn ?? get(context.draft, ['simulationDate']),
-      ) >= homeResidenceDates.currentTextFrom,
+    when: asksHomeResidence('homeResidence'),
   }),
   choice('homeResidenceAtFiling', homeResidenceOptions, {
     hint: 'homeResidenceAtFiling',
-    when: (context) => {
-      const { draft, record } = context;
-      if (!onlyAdjustment(context) || record.exchangeVisitor !== true)
-        return false;
-      const simulationDate = String(get(draft, ['simulationDate']));
-      const filed =
-        record.i485FiledOn ??
-        (hasEmploymentPetition(draft) && !record.i485BasisTransfer
-          ? get(draft, ['employment', 'jobPortability', 'i485PendingSince'])
-          : undefined);
-      const recordedReceipt =
-        typeof filed === 'string' && filed <= simulationDate
-          ? filed
-          : undefined;
-      const receipt = recordedReceipt ?? simulationDate;
-      return (
-        receipt >= homeResidenceDates.currentTextFrom &&
-        (recordedReceipt !== undefined || typeof record.decisionOn === 'string')
-      );
-    },
+    when: asksHomeResidence('homeResidenceAtFiling'),
   }),
   choice('homeResidenceAtApplication', homeResidenceOptions, {
     hint: 'homeResidenceAtApplication',
-    when: (context) =>
-      onlyConsular(context) &&
-      context.record.exchangeVisitor === true &&
-      String(
-        context.record.interviewOn ??
-          context.record.decisionOn ??
-          get(context.draft, ['simulationDate']),
-      ) >= homeResidenceDates.currentTextFrom,
+    when: asksHomeResidence('homeResidenceAtApplication'),
   }),
   // Consular filing uses current availability; every decision uses the
   // decision month's chart.

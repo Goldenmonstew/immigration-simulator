@@ -488,8 +488,8 @@ export const germanyFull2026_11 = {
         { srcId: 'SRC-657', locator: 'Erläuterungen zum 1041. BR, TOP 2, p22' },
       ],
     },
-    citizenshipBrandenburgDeclarationConfirmedOn: {
-      value: '2025-07-17',
+    citizenshipBrandenburgDeclarationFromMonth: {
+      value: '2025-06',
       sources: [
         {
           srcId: 'SRC-656',

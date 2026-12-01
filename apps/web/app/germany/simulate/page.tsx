@@ -258,7 +258,7 @@ function GermanyStep({ draft, errors, update }: StepProps) {
       {draft.step === 4 && (
         <>
           {renderCollapsibleSections(
-            citizenshipSectionsFor(draft.routes, draft.simulationDate),
+            citizenshipSectionsFor(draft.routes, draft),
             draft.citizenship ?? {},
             'de-nat',
             (key, value) =>

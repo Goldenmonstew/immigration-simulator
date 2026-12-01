@@ -841,14 +841,13 @@ function entrySuspensionCheck(request: UsFullRequest) {
 // SRC-309 requires I-485 eligibility at receipt and through adjudication.
 // SRC-650 and SRC-652 treat formal consular application and issuance as
 // separate from NVC pre-processing.
-function homeResidenceChecks(
+export function homeResidenceStages(
   request: UsFullRequest,
   consular: boolean,
   { receipt, filedI485On, decision, formalApplicationOn }: AdmissionTiming,
 ) {
-  const check = checksFor(request);
   const a = request.admission;
-  const { effective, currentTextFrom, years } = v.homeResidence.value;
+  const { effective, currentTextFrom } = v.homeResidence.value;
   const independentReceipt =
     filedI485On !== undefined || a?.decisionOn !== undefined;
   const stages = [
@@ -857,15 +856,15 @@ function homeResidenceChecks(
           id: 'HOME-RESIDENCE-212E-APPLICATION',
           title: ['领事正式申请时', 'at formal consular application'],
           on: formalApplicationOn,
-          status: a?.homeResidenceAtApplication,
+          field: 'homeResidenceAtApplication' as const,
         }
       : {
           id: 'HOME-RESIDENCE-212E-RECEIPT',
           title: ['I-485 收件时', 'at I-485 receipt'],
           on: receipt,
-          status: independentReceipt
-            ? a?.homeResidenceAtFiling
-            : a?.homeResidence,
+          field: independentReceipt
+            ? ('homeResidenceAtFiling' as const)
+            : ('homeResidence' as const),
         },
     {
       id: 'HOME-RESIDENCE-212E',
@@ -873,17 +872,39 @@ function homeResidenceChecks(
         ? ['移民签证签发时', 'at visa issuance']
         : ['I-485 核准时', 'at I-485 approval'],
       on: decision,
-      status: a?.homeResidence,
+      field: 'homeResidence' as const,
     },
   ];
-  return stages.flatMap(({ id, title: [zh, en], on, status }) => {
+  return stages.flatMap(({ on, field, ...stage }) => {
     const stageDate = on ?? request.simulationDate;
     if (stageDate < effective) return [];
     const historical = stageDate < currentTextFrom;
+    return [
+      {
+        ...stage,
+        historical,
+        answerField:
+          a?.exchangeVisitor === true && on && !historical ? field : undefined,
+      },
+    ];
+  });
+}
+
+function homeResidenceChecks(
+  request: UsFullRequest,
+  consular: boolean,
+  timing: AdmissionTiming,
+) {
+  const check = checksFor(request);
+  const a = request.admission;
+  const { years } = v.homeResidence.value;
+  const stages = homeResidenceStages(request, consular, timing);
+  return stages.map(({ id, title: [zh, en], historical, answerField }) => {
+    const status = answerField && a?.[answerField];
     const answer: Answer =
       a?.exchangeVisitor === false
         ? true
-        : a?.exchangeVisitor !== true || historical || !on
+        : !answerField
           ? undefined
           : status === 'unmet' || status === 'waiver-service-incomplete'
             ? false
@@ -920,23 +941,21 @@ function homeResidenceChecks(
         `A subject J-1 exchange visitor and their J-2 spouse or child must complete ${years} years of residence and physical presence in the applicable home country in aggregate after the program ends and they leave the United States, or have an effective waiver, to adjust status under INA 245 or apply for or receive an immigrant visa or H, L or K visas. A state health department waiver requires completion of the prescribed service before applying for permanent residence or an immigrant visa. Government-directed service abroad or in the U.S. needs individual confirmation.`,
       ];
     }
-    return [
-      {
-        ...check(
-          id,
-          `${zh}的 INA 212(e) 本国居住要求`,
-          `INA 212(e) home residence requirement ${en}`,
-          answer,
-          historical ? s.historicalHomeResidence : s.homeResidence,
-          historical ? 'PD-526' : 'PD-520',
-          detail,
-          id === 'HOME-RESIDENCE-212E-RECEIPT' ? undefined : 'NOT_APPLICABLE',
-        ),
-        // A consular refusal can be reconsidered on new evidence. The
-        // separate issuance result reflects eligibility at that later stage.
-        ...(formalApplication ? { informational: true as const } : {}),
-      },
-    ];
+    return {
+      ...check(
+        id,
+        `${zh}的 INA 212(e) 本国居住要求`,
+        `INA 212(e) home residence requirement ${en}`,
+        answer,
+        historical ? s.historicalHomeResidence : s.homeResidence,
+        historical ? 'PD-526' : 'PD-520',
+        detail,
+        id === 'HOME-RESIDENCE-212E-RECEIPT' ? undefined : 'NOT_APPLICABLE',
+      ),
+      // A consular refusal can be reconsidered on new evidence. The
+      // separate issuance result reflects eligibility at that later stage.
+      ...(formalApplication ? { informational: true as const } : {}),
+    };
   });
 }
 

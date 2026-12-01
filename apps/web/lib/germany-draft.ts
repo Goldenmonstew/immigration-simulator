@@ -161,12 +161,12 @@ const allSettlementFields = settlementFields(
 );
 const citizenshipFields = (
   routes: readonly DeFullRoute[],
-  simulationDate?: string,
+  draft?: GermanyDraft,
 ) => [
   ...Object.values(
-    simulationDate === undefined
+    draft === undefined
       ? citizenshipSections
-      : citizenshipSectionsFor(routes, simulationDate),
+      : citizenshipSectionsFor(routes, draft),
   ).flat(),
   ...(['R08', 'R16', 'R17'] as const)
     .filter((route) => routes.includes(route))
@@ -251,10 +251,7 @@ export function activeGermanyAnswers(draft: GermanyDraft): GermanyDraft {
         : {}),
     },
     citizenship: visible.has(4)
-      ? keep(
-          draft.citizenship,
-          citizenshipFields(draft.routes, draft.simulationDate),
-        )
+      ? keep(draft.citizenship, citizenshipFields(draft.routes, draft))
       : {},
     fees: visible.has(5) ? keep(draft.fees, feeFields) : {},
   };
@@ -569,7 +566,7 @@ function checkStep(draft: GermanyDraft, step: number, submitting: boolean) {
       break;
     case 4:
       for (const section of Object.values(
-        citizenshipSectionsFor(draft.routes, draft.simulationDate),
+        citizenshipSectionsFor(draft.routes, draft),
       ))
         fields(section, draft.citizenship ?? {}, 'de-nat');
       if (
@@ -810,7 +807,7 @@ export function storeGermanyAnswers(draft: GermanyDraft): object {
     mobility: mapMobility(draft.mobility, true),
     citizenship: write(
       draft.citizenship,
-      citizenshipFields(draft.routes, draft.simulationDate),
+      citizenshipFields(draft.routes, draft),
     ),
     fees: write(draft.fees, feeFields),
   };
