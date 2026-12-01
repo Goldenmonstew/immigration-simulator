@@ -4,7 +4,7 @@ import {
   japanRevocation2027_04,
 } from '@uk-immigration/policy-data';
 import { prEvidence } from './japan-pr-fixture';
-import { evaluateJapanFull } from '../src';
+import { evaluateJapanFull, japanRevocationAnswersAsOf } from '../src';
 import type { JpFullRequest, JpPrCommonEvidence } from '../src';
 
 const reformId = japanRevocation2027_04.ruleSetId;
@@ -92,6 +92,27 @@ test('the current-law column is identical with or without the reform-only answer
   expect(answered.columns[0]).toEqual(plain.columns[0]);
   expect(answered.columns[1]).not.toEqual(plain.columns[1]);
 });
+
+test.each([
+  [
+    'en',
+    'The currently known record shows no item 9 ground. After a grant, the assessment depends on the facts during permanent residence at that time.',
+  ],
+  ['zh-CN', '当前已知记录未显示第9号事由。获批后按届时持永住期间的事实判断。'],
+] as const)(
+  'item 9 for an applicant with no criminal record is limited to what is known in %s (SRC-630 第2の3, SRC-631 Q11)',
+  (locale, explanation) => {
+    const check = condition(
+      reform({ ...prEvidence, criminalHistory: 'none' }, { locale }),
+      'revocation-conviction',
+    );
+    expect(check).toMatchObject({
+      kind: 'afterApproval',
+      status: 'MET',
+      explanation: expect.stringContaining(explanation),
+    });
+  },
+);
 
 test('no reform column without a permanent residence route', () => {
   const result = evaluateJapanFull({
@@ -335,12 +356,9 @@ test.each([prEvidence.status, holder.status])(
   },
 );
 
-test.each([
-  ['instalments-kept', 'UNKNOWN', ['PD-504']],
-  ['resolved-before-permanent', 'MET', undefined],
-] as const)(
-  'arrears with reason %s at the simulation date are %s when assessed earlier (SRC-630 第2の2)',
-  (unpaidReason, status, pendingDetails) => {
+test.each(['instalments-kept', 'resolved-before-permanent'] as const)(
+  'earlier assessment needs its own other public-charge evidence even with arrears reason %s (SRC-630 第2の2)',
+  (unpaidReason) => {
     const evidence = {
       ...holder,
       tax: 'late-paid',
@@ -352,12 +370,64 @@ test.each([
       'MET',
     );
     const earlier = reform(evidence, { simulationDate, applicationDate: from });
-    expect(condition(earlier, id).status).toBe(status);
-    expect(condition(earlier, id).pendingDetails).toEqual(pendingDetails);
-    expect(condition(earlier, 'revocation-duties').status).toBe('MET');
+    expect(condition(earlier, id)).toMatchObject({
+      status: 'UNKNOWN',
+      pendingDetails: ['PD-504'],
+    });
+    expect(condition(earlier, 'revocation-duties').status).toBe('UNKNOWN');
     expect(condition(earlier, 'revocation-conviction').status).toBe('MET');
   },
 );
+
+test('earlier assessment keeps answers known to precede commencement or the grant (SRC-441 第22条の4第1項第8・9号)', () => {
+  const evidence = {
+    ...holder,
+    revocationDuties: 'ended-before-reform',
+    criminalHistory: 'custody',
+    listedOffenceSentence: 'while-permanent-before-reform',
+    tax: 'late-paid',
+    unpaidReason: 'resolved-before-permanent',
+  } satisfies JpPrCommonEvidence;
+  const simulationDate = '2027-04-10';
+  const answers = japanRevocationAnswersAsOf(evidence, {
+    simulationDate,
+    applicationDate: from,
+  });
+  expect(answers).toEqual({ ...evidence, otherPublicChargeIssues: undefined });
+  const earlier = reform(evidence, { simulationDate, applicationDate: from });
+  expect(condition(earlier, 'revocation-duties').pendingDetails).toEqual([
+    'PD-502',
+  ]);
+  expect(condition(earlier, 'revocation-conviction').pendingDetails).toEqual([
+    'PD-500',
+  ]);
+  const beforeGrant = reform(
+    {
+      ...evidence,
+      listedOffenceSentence: 'before-permanent',
+    },
+    { simulationDate, applicationDate: from },
+  );
+  expect(condition(beforeGrant, 'revocation-conviction').status).toBe('MET');
+});
+
+test('a sentence outside the list and a review finding no applicable breach still need timing evidence when rewound', () => {
+  const evidence = {
+    ...holder,
+    criminalHistory: 'custody',
+    listedOffenceSentence: 'not-listed',
+  } satisfies JpPrCommonEvidence;
+  const simulationDate = '2027-04-10';
+  for (const applicationDate of [simulationDate, '2027-04-11']) {
+    const original = reform(evidence, { simulationDate, applicationDate });
+    expect(condition(original, 'revocation-duties').status).toBe('MET');
+    expect(condition(original, 'revocation-conviction').status).toBe('MET');
+  }
+  const earlier = reform(evidence, { simulationDate, applicationDate: from });
+  expect(condition(earlier, 'revocation-duties').status).toBe('UNKNOWN');
+  expect(condition(earlier, 'revocation-conviction').status).toBe('UNKNOWN');
+  expect(condition(earlier, 'revocation-outcome').status).toBe('UNKNOWN');
+});
 
 test('before the effective date the column says the rules do not apply yet', () => {
   const before = reform(prEvidence, {

@@ -198,3 +198,35 @@
 ### 4. 发现与建议
 
 - 多笔欠缴或判刑各用一个答案。中英文题面已提示按最不利的一笔作答，结果依赖填答者正确选出这笔记录。
+
+## 审核修正（review152-3）
+
+### 1. 做了什么
+
+建议的 commit **`Fix: 修正日本永住改革证据的模拟日判断（review152-3）`**（PROGRESS 2051）。
+
+- 问卷改模拟日、对比页改期、草稿和分享回读共用 `japanRevocationAnswersAsOf`，引擎直接调用时也使用这一判断。两个「施行后」答项要求原模拟日和证据截止日均已到施行日。日期回溯时，四项改革专用答项里无法确认截至该日的事实回到待确认，第22条の6随之按可用证据重算。既有时间锚点能确认的施行前、获批前记录仍可用于评估。即使已确认某笔欠缴在获批前结清，回溯仍须核对其他公租公課。依据 SRC-441 第22条の4第1項第8、9号及第22条の6、SRC-630 第2の1–3（p3–p7）、SRC-631 Q8–Q11，已更新 PD-503、PD-504、PD-506。
+- 双语问卷提示按截至模拟日的记录填答。第9号批准后检查为 `MET` 时，申请人会看到说明，明确该结果只描述当前已知记录，获批后按届时持永住期间的事实判断。依据 SRC-630 第2の3（p7）、SRC-631 Q11。
+- 回归覆盖问卷回退后再改到施行后、施行后两个日期之间回溯、旧草稿及旧分享回读、历史记录锚点、现行栏结果和双语说明。旧测试的跨施行日断言改为 `UNKNOWN`。
+
+**提交文件**
+
+- `packages/engine/src/index.ts`、`packages/engine/src/japan-full-revocation.ts`、`packages/engine/test/japan-revocation.test.ts`
+- `apps/web/lib/japan-draft.ts`、`apps/web/i18n/countries/japan-form.ts`、`apps/web/test/japan-questionnaire.test.tsx`、`apps/web/test/japan-reform-column.test.tsx`
+- `docs/pending-details.md`、`PROGRESS.md`、`docs/tasks/reports/152-jp-reform-column.md`
+
+### 2. 怎么验证的
+
+- `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 通过。共 10,007 项测试通过，1 项按配置跳过，其中现行栏和游戏回归通过。
+- `pnpm build` 通过，静态生成 84 页。
+- `shasum -a 256` 核对 SRC-441、SRC-630 PDF、SRC-631 的既有快照，三项与 `docs/SOURCES.md` 登记一致。
+- `git diff --check` 与 `node scripts/check-sensitive.mjs --all` 通过。
+
+### 3. 没做或没验证的
+
+- 浏览器 E2E 和截图验收由统筹执行。Git 提交由统筹代办。
+
+### 4. 发现与建议
+
+- 多笔欠缴、判刑仍各用一个答案。题面提示填最可能构成事由的一笔，结论依赖填答者正确选出该记录。
+- 旧记录仅有时间区间和保存的模拟日。若旧档的原模拟日已被覆盖，且保存日与答案表面相容，回读无法判断未记录的事实日期。

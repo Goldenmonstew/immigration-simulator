@@ -3,6 +3,7 @@ import {
   clearJapanTalentMaintenance,
   isJapanReturnComparison,
   japanOrdinaryFiling,
+  japanRevocationAnswersAsOf,
   japanTalentHistoricalDate,
   nextCounterFilingDay,
   japanTripReturnOn,
@@ -139,6 +140,20 @@ export function datedJapanAnswers(
   draft: JapanDraft,
   previous = draft,
 ): JapanDraft {
+  const prEvidence = draft.permanentResidence.evidence;
+  const reformEvidence = japanRevocationAnswersAsOf(
+    prEvidence,
+    draft,
+    previous.simulationDate,
+  );
+  if (reformEvidence !== prEvidence)
+    draft = {
+      ...draft,
+      permanentResidence: {
+        ...draft.permanentResidence,
+        evidence: reformEvidence,
+      },
+    };
   const reentry = draft.reentry.map((route) => {
     // Older comparisons sometimes kept only the independently recorded return.
     if (

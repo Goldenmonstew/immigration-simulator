@@ -2787,6 +2787,70 @@ test.each(['ordinary', 'deemed', 'refugee-travel-document'] as const)(
   },
 );
 
+test('rewinding the simulation date clears later reform evidence in the questionnaire', () => {
+  const draft: JapanDraft = {
+    ...jp.createDraft(),
+    step: 0,
+    completed: true,
+    simulationDate: '2027-04-10',
+    stayStart: '2012-04-01',
+    permanentResidence: {
+      routes: [
+        {
+          route: 'general',
+          statusStart: '2020-04-01',
+          newStatusStart: '2020-04-01',
+        },
+      ],
+      evidence: {
+        ...prEvidence,
+        status: { kind: 'permanent' },
+        revocationDuties: 'confirmed-from-reform',
+        criminalHistory: 'custody',
+        listedOffenceSentence: 'while-permanent-from-reform',
+        tax: 'unpaid',
+        unpaidReason: 'instalments-kept',
+        otherPublicChargeIssues: 'none',
+      },
+    },
+  };
+  const checks = (value: JapanDraft) =>
+    Object.fromEntries(
+      jp
+        .run(value, 'en')
+        .columns[1].pathways[0].checks.map((c) => [c.id, c.status]),
+    );
+  expect(checks(draft)).toMatchObject({
+    'jp.pr.revocation-duties': 'NOT_MET',
+    'jp.pr.revocation-conviction': 'NOT_MET',
+    'jp.pr.revocation-public-charges': 'MET',
+  });
+
+  const earlier = editField(draft, 'jp-simulationDate', '2027-03-31');
+  expect(earlier.permanentResidence.evidence).toMatchObject({
+    revocationDuties: undefined,
+    listedOffenceSentence: undefined,
+    unpaidReason: undefined,
+    otherPublicChargeIssues: undefined,
+    criminalHistory: 'custody',
+    tax: 'unpaid',
+  });
+  for (const { step } of japanSteps(earlier))
+    expect(jp.validateStep({ ...earlier, step })).toEqual({});
+
+  const knobs = {
+    ...jp.whatif.initial(earlier),
+    applicationDate: '2027-04-02',
+  };
+  const compared = jp.whatif.apply(earlier, knobs);
+  expect(checks(compared)).toEqual({
+    'jp.pr.revocation-duties': 'UNKNOWN',
+    'jp.pr.revocation-public-charges': 'UNKNOWN',
+    'jp.pr.revocation-conviction': 'UNKNOWN',
+    'jp.pr.revocation-outcome': 'UNKNOWN',
+  });
+});
+
 test('filing evidence binds to the first available date and undated talent answers survive a filing date edit', () => {
   let draft: JapanDraft = {
     ...jp.createDraft(),

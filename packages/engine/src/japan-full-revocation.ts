@@ -86,30 +86,70 @@ export function japanRevocationExclusion(
     };
 }
 
-function grounds(
+// The answers have no event dates beyond the periods named in each choice.
+export function japanRevocationAnswersAsOf(
   e: JpPrCommonEvidence,
-  L: JpText,
-  kind: Kind,
-  earlierRetention: boolean,
-) {
+  {
+    simulationDate,
+    applicationDate,
+  }: Pick<JpFullContext, 'simulationDate' | 'applicationDate'>,
+  evidenceOn = simulationDate,
+): JpPrCommonEvidence {
   const holder = e.status?.kind === 'permanent';
-  const dutiesTimingUnknown =
-    earlierRetention && e.revocationDuties === 'confirmed-from-reform';
-  const duties =
-    !holder || dutiesTimingUnknown
+  const assessedOn =
+    holder && applicationDate && applicationDate < simulationDate
+      ? applicationDate
+      : simulationDate;
+  const earlier = assessedOn < evidenceOn;
+  const beforeReform = assessedOn < from || evidenceOn < from;
+  const dutiesKnown = earlier
+    ? !beforeReform && e.revocationDuties === 'ended-before-reform'
+    : !beforeReform || e.revocationDuties !== 'confirmed-from-reform';
+  const sentenceKnown = earlier
+    ? (holder && e.listedOffenceSentence === 'before-permanent') ||
+      (!beforeReform &&
+        e.listedOffenceSentence === 'while-permanent-before-reform')
+    : !beforeReform ||
+      e.listedOffenceSentence !== 'while-permanent-from-reform';
+  const duties = dutiesKnown ? e.revocationDuties : undefined;
+  const sentence = sentenceKnown ? e.listedOffenceSentence : undefined;
+  const reason =
+    earlier && !(holder && e.unpaidReason === 'resolved-before-permanent')
       ? undefined
-      : e.revocationDuties === 'no-applicable-breach'
-        ? true
-        : e.revocationDuties === 'confirmed-from-reform'
-          ? false
-          : undefined;
+      : e.unpaidReason;
+  const otherCharges = earlier ? undefined : e.otherPublicChargeIssues;
+  if (
+    duties === e.revocationDuties &&
+    sentence === e.listedOffenceSentence &&
+    reason === e.unpaidReason &&
+    otherCharges === e.otherPublicChargeIssues
+  )
+    return e;
+  return {
+    ...e,
+    revocationDuties: duties,
+    listedOffenceSentence: sentence,
+    unpaidReason: reason,
+    otherPublicChargeIssues: otherCharges,
+  };
+}
+
+function grounds(e: JpPrCommonEvidence, L: JpText, kind: Kind) {
+  const holder = e.status?.kind === 'permanent';
+  const duties = !holder
+    ? undefined
+    : e.revocationDuties === 'no-applicable-breach'
+      ? true
+      : e.revocationDuties === 'confirmed-from-reform'
+        ? false
+        : undefined;
   const pastDuties = holder && e.revocationDuties === 'ended-before-reform';
   const payments = [e.tax, e.pension, e.publicHealthInsurance];
   const arrears = payments.some(
     (answer) => answer === 'unpaid' || answer === 'late-paid',
   );
   const reason = e.unpaidReason;
-  const chargesCleared =
+  const charges =
     holder &&
     e.otherPublicChargeIssues === 'none' &&
     payments.every((answer) => answer !== undefined) &&
@@ -117,19 +157,13 @@ function grounds(
       reason === 'resolved-before-permanent' ||
       (rv.notIntentionalReasons.value as readonly string[]).includes(
         reason ?? '',
-      ));
-  const chargesTimingUnknown =
-    earlierRetention &&
-    arrears &&
-    chargesCleared &&
-    reason !== 'resolved-before-permanent';
-  const charges = chargesCleared && !chargesTimingUnknown ? true : undefined;
+      ))
+      ? true
+      : undefined;
 
   const history = e.criminalHistory;
   const sentence = e.listedOffenceSentence;
   const sentenceFromReform = sentence === 'while-permanent-from-reform';
-  const sentenceTimingUnknown =
-    earlierRetention && history === 'custody' && sentenceFromReform;
   const conviction =
     history === undefined || history === 'other'
       ? undefined
@@ -137,7 +171,7 @@ function grounds(
         ? true
         : sentence === undefined ||
             sentence === 'while-permanent-before-reform' ||
-            (sentenceFromReform && (!holder || sentenceTimingUnknown))
+            (sentenceFromReform && !holder)
           ? undefined
           : !sentenceFromReform;
 
@@ -172,17 +206,12 @@ function grounds(
                 '施行前已经结束的义务违反如何处理，原文未说明（PD-502）。',
                 'The sources do not specify how to treat a breach that ended before commencement (PD-502).',
               )
-            : dutiesTimingUnknown
+            : duties === undefined
               ? L(
-                  '答案只表明违反发生在施行日或之后，无法确认在较早的评估日是否已经发生（PD-503）。',
-                  'The answer places the breach on or after commencement. Its occurrence by the earlier assessment date is unconfirmed (PD-503).',
+                  '需核对截至评估日、持永住期间的适用义务、正当理由和发生时间（PD-503）。旧问卷的在留卡答案不足以作此判断。',
+                  'Confirm the applicable duties, any justified reason and the timing during permanent residence as of the assessment date (PD-503). The original residence card answer does not establish these facts.',
                 )
-              : duties === undefined
-                ? L(
-                    '需核对持永住期间的适用义务、正当理由和发生时间（PD-503）。旧问卷的在留卡答案不足以作此判断。',
-                    'Confirm the applicable duties, any justified reason and the timing during permanent residence (PD-503). The original residence card answer does not establish these facts.',
-                  )
-                : ''),
+              : ''),
       [!holder ? 'PD-505' : pastDuties ? 'PD-502' : 'PD-503'],
       kind,
     ),
@@ -205,17 +234,12 @@ function grounds(
         ' ' +
         (!holder
           ? prospective
-          : chargesTimingUnknown
+          : charges === undefined
             ? L(
-                '较早评估日的欠缴情况和相关原因是否成立仍待核对（PD-504）。',
-                'The arrears and the circumstances that may excuse them need to be confirmed as of the earlier assessment date (PD-504).',
+                '现有答案不足以排除或认定持永住期间的故意不缴，请核对截至评估日的缴费范围、欠缴经过或主管机关的认定（PD-504）。',
+                'The answers cannot rule out or establish intentional non-payment during permanent residence. Confirm the obligations covered, the circumstances of any arrears or the authority’s finding as of the assessment date (PD-504).',
               )
-            : charges === undefined
-              ? L(
-                  '现有答案不足以排除或认定持永住期间的故意不缴，请核对缴费范围、欠缴经过或主管机关的认定（PD-504）。',
-                  'The answers cannot rule out or establish intentional non-payment during permanent residence. Confirm the obligations covered, the circumstances of any arrears or the authority’s finding (PD-504).',
-                )
-              : ''),
+            : ''),
       [holder ? 'PD-504' : 'PD-505'],
       kind,
     ),
@@ -236,22 +260,22 @@ function grounds(
         `The listed offences are all intentional, such as trespass, forgery, gambling, homicide, bodily injury, unlawful confinement, abduction, theft and robbery, fraud and extortion, stolen goods and dangerous driving causing death or injury. Any custodial sentence counts, including a suspended one and the former penal servitude or imprisonment. Fines, negligent traffic accidents and Road Traffic Act offences do not count. Sentences before permanent residence are weighed under good conduct in the application.`,
       ) +
         (conviction !== undefined
-          ? ''
+          ? holder
+            ? ''
+            : L(
+                ' 当前已知记录未显示第9号事由。获批后按届时持永住期间的事实判断。',
+                ' The currently known record shows no item 9 ground. After a grant, the assessment depends on the facts during permanent residence at that time.',
+              )
           : sentence === 'while-permanent-before-reform' &&
               history === 'custody'
             ? L(
                 ` ${from} 前已判处的拘禁刑是否该当未写明（PD-500）。`,
                 ` Whether a sentence imposed before ${from} counts is not stated (PD-500).`,
               )
-            : sentenceTimingUnknown
-              ? L(
-                  ' 答案只表明在施行日或之后被判，无法确认在较早的评估日是否已被判刑（PD-506）。',
-                  ' The answer places the sentence on or after commencement. Whether it had been imposed by the earlier assessment date is unconfirmed (PD-506).',
-                )
-              : L(
-                  ' 需确认刑罚种类、罪名、判处日期与当时是否持永住（PD-506）。',
-                  ' Confirm the sentence, offence, date and permanent residence status at the time (PD-506).',
-                )),
+            : L(
+                ' 需确认截至评估日的刑罚种类、罪名、判处日期与当时是否持永住（PD-506）。',
+                ' Confirm the sentence, offence, date and permanent residence status at the time, as of the assessment date (PD-506).',
+              )),
       [
         history === 'custody' && sentence === 'while-permanent-before-reform'
           ? 'PD-500'
@@ -267,9 +291,8 @@ function revocationChecks(
   L: JpText,
   kind: Kind,
   exclusion: RevocationExclusion | undefined,
-  retention?: { date: string; evidenceOn: string },
+  retentionDate?: string,
 ): JpFullCheck[] {
-  const retentionDate = retention?.date;
   const outside = exclusion
     ? L(...exclusion.reason)
     : retentionDate && retentionDate < from
@@ -279,12 +302,7 @@ function revocationChecks(
         )
       : undefined;
 
-  const checks = grounds(
-    e,
-    L,
-    kind,
-    !!retention && retention.date < retention.evidenceOn,
-  );
+  const checks = grounds(e, L, kind);
   const found = checks.some((c) => c.status === 'NOT_MET');
   const pending = checks.flatMap((c) => c.pendingDetails ?? []);
   const [zh, en] = conversionStatus[rv.usualConversionStatus.value];
@@ -353,11 +371,7 @@ function assessJapanPrRetention(
   exclusion: RevocationExclusion | undefined,
 ) {
   const { date, L } = filingContext(req);
-  const checks = revocationChecks(e, L, 'requirement', exclusion, {
-    date,
-    // The retention answers describe facts known on the simulation date.
-    evidenceOn: req.simulationDate,
-  });
+  const checks = revocationChecks(e, L, 'requirement', exclusion, date);
   const pathway = assemblePathway(
     'jp.pr.retention',
     L('永住者在留资格的维持', 'Keeping permanent resident status'),
@@ -463,6 +477,8 @@ export function japanRevocationColumns(
   if (!prAssessments.length) return [];
   const L = textFor(req);
   const exclusion = japanRevocationExclusion(e);
+  const holder = e.status?.kind === 'permanent';
+  const answers = japanRevocationAnswersAsOf(e, req);
   return [
     {
       id: japanRevocation2027_04.ruleSetId,
@@ -470,12 +486,11 @@ export function japanRevocationColumns(
         `${from} 起：永住取消与职权变更`,
         `From ${from}: revoking or converting permanent residence`,
       ),
-      pathways:
-        e.status?.kind === 'permanent'
-          ? [assessJapanPrRetention(req, e, exclusion)]
-          : prAssessments.map((assessment) =>
-              withJapanRevocation(assessment, e, L, exclusion),
-            ),
+      pathways: holder
+        ? [assessJapanPrRetention(req, answers, exclusion)]
+        : prAssessments.map((assessment) =>
+            withJapanRevocation(assessment, answers, L, exclusion),
+          ),
     },
   ];
 }
