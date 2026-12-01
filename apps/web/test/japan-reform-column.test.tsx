@@ -199,6 +199,12 @@ test('the reform questions appear only on the paths that use them, and hidden an
   expect(sharedChanged.permanentResidence.evidence).not.toHaveProperty(
     'listedOffenceSentence',
   );
+  expect(
+    sharedChanged.permanentResidence.evidence.revocationEvidenceOn,
+  ).toEqual({
+    revocationDuties: from,
+    otherPublicChargeIssues: from,
+  });
   expect(reformCheck(changed, 'jp.pr.revocation-public-charges')?.status).toBe(
     'MET',
   );

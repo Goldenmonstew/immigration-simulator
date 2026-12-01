@@ -88,6 +88,7 @@ test('the current-law column is identical with or without the reform-only answer
     criminalHistory: 'custody',
     unpaidReason: 'no-intent-to-pay',
     listedOffenceSentence: 'while-permanent-from-reform',
+    revocationEvidenceOn: { listedOffenceSentence: from },
   });
   expect(answered.columns[0]).toEqual(plain.columns[0]);
   expect(answered.columns[1]).not.toEqual(plain.columns[1]);
@@ -393,7 +394,15 @@ test('earlier assessment keeps answers known to precede commencement or the gran
     simulationDate,
     applicationDate: from,
   });
-  expect(answers).toEqual({ ...evidence, otherPublicChargeIssues: undefined });
+  expect(answers).toEqual({
+    ...evidence,
+    otherPublicChargeIssues: undefined,
+    revocationEvidenceOn: {
+      revocationDuties: simulationDate,
+      listedOffenceSentence: simulationDate,
+      unpaidReason: simulationDate,
+    },
+  });
   const earlier = reform(evidence, { simulationDate, applicationDate: from });
   expect(condition(earlier, 'revocation-duties').pendingDetails).toEqual([
     'PD-502',
@@ -427,6 +436,63 @@ test('a sentence outside the list and a review finding no applicable breach stil
   expect(condition(earlier, 'revocation-duties').status).toBe('UNKNOWN');
   expect(condition(earlier, 'revocation-conviction').status).toBe('UNKNOWN');
   expect(condition(earlier, 'revocation-outcome').status).toBe('UNKNOWN');
+});
+
+test('retention checks each answer against its own evidence date (SRC-630 第2の1–3)', () => {
+  const applicationDate = '2027-04-02';
+  const later = '2027-04-10';
+  const evidence = {
+    ...holder,
+    criminalHistory: 'custody',
+    listedOffenceSentence: 'while-permanent-from-reform',
+    tax: 'unpaid',
+    unpaidReason: 'instalments-kept',
+    revocationEvidenceOn: {
+      revocationDuties: applicationDate,
+      otherPublicChargeIssues: applicationDate,
+      unpaidReason: later,
+      listedOffenceSentence: later,
+    },
+  } satisfies JpPrCommonEvidence;
+
+  const earlier = reform(evidence, { simulationDate: later, applicationDate });
+  expect(condition(earlier, 'revocation-duties').status).toBe('MET');
+  expect(condition(earlier, 'revocation-public-charges').status).toBe(
+    'UNKNOWN',
+  );
+  expect(condition(earlier, 'revocation-conviction').status).toBe('UNKNOWN');
+  expect(condition(earlier, 'revocation-outcome').pendingDetails).toEqual([
+    'PD-504',
+    'PD-506',
+  ]);
+
+  const current = reform(evidence, { simulationDate: later });
+  expect(condition(current, 'revocation-duties').status).toBe('MET');
+  expect(condition(current, 'revocation-public-charges').status).toBe('MET');
+  expect(condition(current, 'revocation-conviction').status).toBe('NOT_MET');
+});
+
+test('a post-commencement fact cannot be confirmed at a pre-commencement assessment (SRC-441 第22条の4第1項第8・9号)', () => {
+  const assessmentDate = '2027-03-31';
+  const evidence = {
+    ...holder,
+    revocationDuties: 'confirmed-from-reform',
+    criminalHistory: 'custody',
+    listedOffenceSentence: 'while-permanent-from-reform',
+    revocationEvidenceOn: {
+      revocationDuties: assessmentDate,
+      listedOffenceSentence: assessmentDate,
+    },
+  } satisfies JpPrCommonEvidence;
+  const filtered = japanRevocationAnswersAsOf(evidence, {
+    simulationDate: '2027-04-10',
+    applicationDate: assessmentDate,
+  });
+  expect(filtered.revocationDuties).toBeUndefined();
+  expect(filtered.listedOffenceSentence).toBeUndefined();
+  const after = reform(evidence, { simulationDate: from });
+  expect(condition(after, 'revocation-duties').status).toBe('UNKNOWN');
+  expect(condition(after, 'revocation-conviction').status).toBe('UNKNOWN');
 });
 
 test('before the effective date the column says the rules do not apply yet', () => {

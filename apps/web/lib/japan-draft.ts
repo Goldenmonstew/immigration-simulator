@@ -3,6 +3,7 @@ import {
   clearJapanTalentMaintenance,
   isJapanReturnComparison,
   japanOrdinaryFiling,
+  japanRevocationAnswerKeys,
   japanRevocationAnswersAsOf,
   japanTalentHistoricalDate,
   nextCounterFilingDay,
@@ -373,6 +374,21 @@ export function japanSteps(draft: JapanDraft) {
   });
 }
 
+function activeJapanPrEvidence({
+  revocationEvidenceOn,
+  ...evidence
+}: JpPrCommonEvidence): JpPrCommonEvidence {
+  const dates = { ...revocationEvidenceOn };
+  for (const key of japanRevocationAnswerKeys) {
+    if (!hiddenJapanPrAnswer(key, evidence)) continue;
+    delete evidence[key];
+    delete dates[key];
+  }
+  return Object.keys(dates).length
+    ? { ...evidence, revocationEvidenceOn: dates }
+    : evidence;
+}
+
 // The local questionnaire may keep answers for a route the user deselected.
 // Only evidence from currently visible steps can leave that editing context.
 export function activeJapanAnswers(draft: JapanDraft): JapanDraft {
@@ -397,12 +413,7 @@ export function activeJapanAnswers(draft: JapanDraft): JapanDraft {
     permanentResidence: visible.includes(2)
       ? {
           ...draft.permanentResidence,
-          evidence: Object.fromEntries(
-            Object.entries(draft.permanentResidence.evidence).filter(
-              ([name]) =>
-                !hiddenJapanPrAnswer(name, draft.permanentResidence.evidence),
-            ),
-          ),
+          evidence: activeJapanPrEvidence(draft.permanentResidence.evidence),
         }
       : { routes: [], evidence: {} },
     naturalisation: visible.includes(5)
@@ -922,6 +933,18 @@ function readJapanDraft(
     !isRecord(value.naturalisation.evidence) ||
     !validRoutes(value.naturalisation.routes, natRouteFields) ||
     !validRoutes(value.reentry, travelRouteFields)
+  )
+    return undefined;
+  const dates = value.permanentResidence.evidence.revocationEvidenceOn;
+  if (
+    dates !== undefined &&
+    (!isRecord(dates) ||
+      !Object.entries(dates).every(
+        ([key, day]) =>
+          japanRevocationAnswerKeys.some((field) => field === key) &&
+          typeof day === 'string' &&
+          validDate(day),
+      ))
   )
     return undefined;
   let draft = readJapanAnswers(value as unknown as JapanDraft);

@@ -197,6 +197,7 @@ export {
   japanRevocationAnswersAsOf,
   japanRevocationExclusion,
 } from './japan-full-revocation';
+export { japanRevocationAnswerKeys } from './japan-full-pr';
 export {
   editJapanTripAnswer,
   isJapanReturnComparison,

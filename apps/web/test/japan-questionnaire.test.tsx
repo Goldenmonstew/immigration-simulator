@@ -17,6 +17,7 @@ import {
   draftStorage,
   loadScenario,
   readScenarios,
+  readStoredDraft,
   saveScenario,
 } from '../lib/storage';
 
@@ -2786,6 +2787,93 @@ test.each(['ordinary', 'deemed', 'refugee-travel-document'] as const)(
     else expect(draft.reentry[0].lawfulStatus).toBeUndefined();
   },
 );
+
+test.each([
+  [
+    'new answers for an earlier assessment survive a questionnaire re-render',
+    '2027-04-10',
+  ],
+  [
+    'existing answers survive a later simulation date with the assessment date fixed',
+    '2027-04-02',
+  ],
+])('%s', (_case, simulationDate) => {
+  const assessmentDate = '2027-04-02';
+  const initial: JapanDraft = {
+    ...jp.createDraft(),
+    simulationDate,
+    applicationDate: assessmentDate,
+    step: 3,
+    stayStart: '2012-04-01',
+    permanentResidence: {
+      routes: [
+        {
+          route: 'general',
+          statusStart: '2020-04-01',
+          newStatusStart: '2020-04-01',
+        },
+      ],
+      evidence: { ...prEvidence, status: { kind: 'permanent' } },
+    },
+  };
+  const entered = editField(
+    editField(initial, 'jp-pr-revocationDuties', 'no-applicable-breach'),
+    'jp-pr-otherPublicChargeIssues',
+    'none',
+  );
+  const assertAnswers = (draft: JapanDraft) => {
+    const html = form({ ...draft, step: 3 });
+    expect(html).toContain('<option value="no-applicable-breach" selected="">');
+    expect(
+      html.match(
+        /<select id="jp-pr-otherPublicChargeIssues"[^>]*>(.*?)<\/select>/,
+      )?.[1],
+    ).toContain('<option value="none" selected="">');
+    expect(draft.permanentResidence.evidence.revocationEvidenceOn).toEqual({
+      revocationDuties: assessmentDate,
+      otherPublicChargeIssues: assessmentDate,
+    });
+    const checks = jp.run(draft, 'en').columns[1].pathways[0].checks;
+    for (const id of ['duties', 'public-charges'])
+      expect(
+        checks.find((c) => c.id === `jp.pr.revocation-${id}`)?.status,
+      ).toBe('MET');
+  };
+  assertAnswers(entered);
+
+  const updated =
+    simulationDate === assessmentDate
+      ? editField({ ...entered, step: 0 }, 'jp-simulationDate', '2027-04-10')
+      : entered;
+  expect(updated.simulationDate).toBe('2027-04-10');
+  expect(updated.applicationDate).toBe(assessmentDate);
+  assertAnswers(updated);
+  for (const { step } of japanSteps(updated))
+    expect(jp.validateStep({ ...updated, step })).toEqual({});
+
+  const completed = { ...updated, completed: true, step: 4 };
+  const compared = jp.whatif.apply(completed, jp.whatif.initial(completed));
+  const share = encodeDraft(jp, compared);
+  for (const restored of [
+    readStoredDraft(jp, jp.storedAnswers!.encode(completed)),
+    decodeDraft(jp, share),
+  ]) {
+    expect(restored?.completed).toBe(true);
+    assertAnswers(restored!);
+  }
+  expect(readPageResult(jp, 'en', share).result).toEqual(
+    jp.run(completed, 'en'),
+  );
+  const earlier = jp.whatif.apply(completed, {
+    ...jp.whatif.initial(completed),
+    applicationDate: '2027-04-01',
+  });
+  const earlierChecks = jp.run(earlier, 'en').columns[1].pathways[0].checks;
+  for (const id of ['duties', 'public-charges'])
+    expect(
+      earlierChecks.find((c) => c.id === `jp.pr.revocation-${id}`)?.status,
+    ).toBe('UNKNOWN');
+});
 
 test('rewinding the simulation date clears later reform evidence in the questionnaire', () => {
   const draft: JapanDraft = {

@@ -98,6 +98,14 @@ interface JpPrIncomeMember {
   annualIncomeYen?: number;
 }
 
+export const japanRevocationAnswerKeys = [
+  'revocationDuties',
+  'otherPublicChargeIssues',
+  'unpaidReason',
+  'listedOffenceSentence',
+] as const;
+type JpRevocationAnswer = (typeof japanRevocationAnswerKeys)[number];
+
 export interface JpPrCommonEvidence {
   japaneseCitizen?: boolean;
   inJapan?: boolean;
@@ -130,6 +138,8 @@ export interface JpPrCommonEvidence {
   /** A review of the duties covered by item 8 during permanent residence. */
   revocationDuties?:
     'no-applicable-breach' | 'ended-before-reform' | 'confirmed-from-reform';
+  /** Assessment date at which each reform answer was confirmed. */
+  revocationEvidenceOn?: Partial<Record<JpRevocationAnswer, IsoDate>>;
   affiliationNotices?: JpPrNotice[];
   tax?: JpPayment;
   pension?: JpPayment;

@@ -2,7 +2,7 @@
 
 实现者：Claude Opus 5.5（子 agent）。分支 `fable/152-jp-reform-column`。原文于 2026-11-29 从官方渠道取得，快照在私有快照库（`policy-sources/`），不进公开仓库。
 
-下方第 1–4 节记录初版交付，当前规则和验证见文末「审核修正（review152-1）」。
+下方第 1–4 节记录初版交付，初版表格中的判断口径供追溯。现行实现的修订见文末历次审核修正，第 8 号使用专用答项，证据日期与最新回归见[审核修正（review152-4）](#审核修正review152-4)。
 
 ## 1. 做了什么（按 commit）
 
@@ -230,3 +230,35 @@
 
 - 多笔欠缴、判刑仍各用一个答案。题面提示填最可能构成事由的一笔，结论依赖填答者正确选出该记录。
 - 旧记录仅有时间区间和保存的模拟日。若旧档的原模拟日已被覆盖，且保存日与答案表面相容，回读无法判断未记录的事实日期。
+
+## 审核修正（review152-4）
+
+### 1. 做了什么
+
+建议的 commit **`Fix: 按作答时的评估日保存日本永住改革证据（review152-4）`**（PROGRESS 2052）。
+
+- 第 8、9 号的四个改革专用答项各自保存作答时的维持评估日或拟递交日。未选拟递交日时用当时的模拟日。问卷、对比页、草稿和分享回读共用 `japanRevocationAnswersAsOf`。评估日不变时，推进模拟日仍保留已确认的答项。回溯到证据日之前且缺少独立时间锚点，或答项所述事实与评估时间不符时，相关事实回到待确认。施行后事实还须能在答项的证据日成立。旧草稿和旧分享缺证据日时用原模拟日保守判断。
+- 四题中英文提示改为按截至评估日已知的事实作答。报告开头指向本轮及历次审核修正。依据 SRC-441 第22条の4第1項第8、9号及第22条の6、SRC-630 第2の1–3（p3–p7）、SRC-631 Q8–Q11，更新 PD-503、PD-504、PD-506。
+
+**提交文件**
+
+- 引擎及测试 `packages/engine/src/{index,japan-full-pr,japan-full-revocation}.ts`、`packages/engine/test/japan-revocation.test.ts`。
+- 问卷、草稿及网页测试 `apps/web/app/japan/simulate/page.tsx`、`apps/web/i18n/countries/japan-form.ts`、`apps/web/lib/japan-draft.ts`、`apps/web/test/{japan-questionnaire,japan-reform-column}.test.tsx`。
+- 项目记录 `PROGRESS.md`、`docs/pending-details.md`、`docs/tasks/reports/152-jp-reform-column.md`。
+
+### 2. 怎么验证的
+
+- `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 通过。共 10,011 项测试通过，1 项按配置跳过。
+- `pnpm build` 通过，静态生成 84 页。`git diff --check` 与 `node scripts/check-sensitive.mjs --all` 通过。
+- 两个审核实测在修正前均失败。修正后验证较早评估日新作答和仅推进模拟日两种场景，两项第 8 号结果均为 `MET`。回归覆盖问卷重渲染、对比、草稿和分享回读，以及评估日提前后回到 `UNKNOWN`。
+- 引擎用例覆盖四个答项证据日不同及施行前不能确认施行后事实。现行法律栏和游戏沿用原评估，纳入回归。
+- 已核对 SRC-441、SRC-630 PDF 和 SRC-631 现有快照，三个 SHA-256 均与登记一致。
+
+### 3. 没做或没验证的
+
+- 浏览器 E2E 和截图验收由统筹执行。Git 暂存与提交由统筹代办。
+
+### 4. 发现与建议
+
+- 多笔欠缴或多笔判刑仍各录一笔，结果依赖填答者选出最可能构成事由的一笔。例如一笔欠缴按约分期、另一笔经反复催缴仍未付时，选填分期的记录可能漏掉后一笔风险。
+- 如果旧档的原模拟日已被覆盖，现有数据无法还原真正的作答证据日。
