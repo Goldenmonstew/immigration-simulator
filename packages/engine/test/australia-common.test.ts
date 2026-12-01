@@ -494,6 +494,7 @@ describe('AUD budget at the research date', () => {
     );
   });
   // SRC-600 Sch 1 item 7, reg 2.12C(10)(a)(ii), (b)–(c) and table item 4.
+  // SRC-200 Sch 1 item 1124B(3)(b) sets the valid lodgement location.
   test.each([
     {
       locale: 'en',
@@ -502,6 +503,8 @@ describe('AUD budget at the research date', () => {
         'the visa class is listed, the first instalment includes the corresponding component, and either the additional or the primary applicant is in Australia when the additional application is lodged',
       combination:
         'combined or sought to be combined with the primary application',
+      validLodgement:
+        'For a valid Class BS (subclass 801) application, each applicant must be in Australia and outside immigration clearance when they lodge their application.',
     },
     {
       locale: 'zh-CN',
@@ -509,10 +512,12 @@ describe('AUD budget at the research date', () => {
       conditions:
         '签证类别在表中、第一期含对应分项，且副申请人或主申请人在副申请递交时位于澳大利亚',
       combination: '已与主申请合并或拟合并',
+      validLodgement:
+        '有效递交 Class BS（801）申请时，每位申请人均须在澳大利亚境内且不处于入境检查中。',
     },
   ] as const)(
-    'the partner budget explains later combined lodgements in $locale (review150-2)',
-    ({ locale, total, conditions, combination }) => {
+    'the partner budget explains the charge and valid Class BS lodgement in $locale (review150-3)',
+    ({ locale, total, conditions, combination, validLodgement }) => {
       const result = cost('AU-PARTNER', {
         simulationDate: '2026-11-28',
         partner: { stream: 'offshore' },
@@ -522,6 +527,11 @@ describe('AUD budget at the research date', () => {
       expect(result.explanation).toContain(total);
       expect(result.explanation).toContain(combination);
       expect(result.explanation).toContain(conditions);
+      expect(result.explanation).toContain(validLodgement);
+      expect(result.sources).toContainEqual({
+        srcId: 'SRC-200',
+        locator: 'Sch 1 item 1124B(3)(b)',
+      });
     },
   );
   test('each RRV application has its own charge and optional paper surcharge', () => {

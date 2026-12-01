@@ -1648,3 +1648,4 @@
 |---|---|---|
 | 1829 | 任务 150 审核修正（review150-2）：SRC-600 与任务报告同步定位至 Attachment C，Schedule 1，Item [7]；按 reg 2.12C(10) 补全中英文后补副申请的合并状态、签证类别、第一期分项及递交时地点条件，加入境外家庭预算的中英文回归 | `docs/SOURCES.md`、`docs/tasks/reports/150-source-refresh.md`、`packages/engine/src/australia-fees.ts`、`packages/engine/test/australia-common.test.ts` |
 | 1830 | 任务 150 审核建议（review150-2）：渲染实际问卷，核对护照题关联的提示在中英文均完整列出 SRC-200 reg 1.03 的 13 个签发国 | `apps/web/test/australia-questionnaire.test.tsx` |
+| 1831 | 任务 150 审核修正（review150-3）：限定 SRC-600 护照优惠的第一期费用分项与 Class BS 合并判断，补中英文费用说明的有效递交地点及回归，收紧 SRC-601 抽签与过渡条款摘要，更正 SRC-054 报告页码方向 | `docs/SOURCES.md`、`docs/tasks/reports/150-source-refresh.md`、`packages/engine/src/australia-fees.ts`、`packages/engine/test/australia-common.test.ts`、`PROGRESS.md` |

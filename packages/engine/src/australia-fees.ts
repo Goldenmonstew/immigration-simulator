@@ -306,12 +306,13 @@ function currentBudget(
     : onshoreCharge
       ? ` First instalment includes onshore application charge ${money(onshoreCharge)}.`
       : '';
-  // SRC-600 reg 2.12C(10)(a)(ii), (b)–(c) and Sch 13 cl 16901.
+  // SRC-600 reg 2.12C(10)(a)(ii), (b)–(c) and Sch 13 cl 16901 govern
+  // the charge. SRC-200 Sch 1 item 1124B(3)(b) governs valid lodgement.
   const extraPartnerZh = partner
-    ? `费用在合并申请时缴纳，已合并递交的永久阶段另收 AUD 0。符合条件的现持或曾持 300 签证者适用不同的境内费率。${onshoreRate.from} 起在澳境内递交，每位申请人的第一期含 onshore application charge ${money(onshoreRate.amount)}，主申请人持太平洋地区护照的除外。${onshoreZh}家庭预算按所有申请人同时递交估算。自上述生效日起另行递交的副申请，若已与主申请合并或拟合并，签证类别在表中、第一期含对应分项，且副申请人或主申请人在副申请递交时位于澳大利亚，则该副申请人须在第一期缴纳这笔附加费。`
+    ? `费用在合并申请时缴纳，已合并递交的永久阶段另收 AUD 0。符合条件的现持或曾持 300 签证者适用不同的境内费率。${onshoreRate.from} 起在澳境内递交，每位申请人的第一期含 onshore application charge ${money(onshoreRate.amount)}，主申请人持太平洋地区护照的除外。${onshoreZh}家庭预算按所有申请人同时递交估算。自上述生效日起另行递交的副申请，若已与主申请合并或拟合并，签证类别在表中、第一期含对应分项，且副申请人或主申请人在副申请递交时位于澳大利亚，则该副申请人须在第一期缴纳这笔附加费。有效递交 Class BS（801）申请时，每位申请人均须在澳大利亚境内且不处于入境检查中。`
     : '';
   const extraPartnerEn = partner
-    ? ` Pay once at combined lodgement. Additional permanent-stage charge AUD 0. Different onshore tariffs apply to qualifying current and former 300 holders. From ${onshoreRate.from}, the first instalment of each applicant in an application lodged in Australia includes an onshore application charge of ${money(onshoreRate.amount)}, unless the primary applicant holds a Pacific-regional passport.${onshoreEn} This estimate assumes every applicant lodges at the same time. If an additional applicant lodges on or after that date and their application is combined or sought to be combined with the primary application, they must pay the charge in the first instalment if the visa class is listed, the first instalment includes the corresponding component, and either the additional or the primary applicant is in Australia when the additional application is lodged.`
+    ? ` Pay once at combined lodgement. Additional permanent-stage charge AUD 0. Different onshore tariffs apply to qualifying current and former 300 holders. From ${onshoreRate.from}, the first instalment of each applicant in an application lodged in Australia includes an onshore application charge of ${money(onshoreRate.amount)}, unless the primary applicant holds a Pacific-regional passport.${onshoreEn} This estimate assumes every applicant lodges at the same time. If an additional applicant lodges on or after that date and their application is combined or sought to be combined with the primary application, they must pay the charge in the first instalment if the visa class is listed, the first instalment includes the corresponding component, and either the additional or the primary applicant is in Australia when the additional application is lodged. For a valid Class BS (subclass 801) application, each applicant must be in Australia and outside immigration clearance when they lodge their application.`
     : '';
   const result = checker(r.locale)(
     budgetId,
@@ -323,7 +324,12 @@ function currentBudget(
     'SRC-200',
     tariff.sources[0].locator,
   );
-  if (partner) result.sources.push(...charges.onshoreApplication.sources);
+  if (partner) {
+    result.sources.push(...charges.onshoreApplication.sources, {
+      srcId: 'SRC-200',
+      locator: 'Sch 1 item 1124B(3)(b)',
+    });
+  }
   return employer ? [result, employerBudget(id, r)] : [result];
 }
 
