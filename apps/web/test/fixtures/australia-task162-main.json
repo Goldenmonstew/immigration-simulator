@@ -1,5 +1,5 @@
 {
-  "commit": "f118aa570eab9b0e2319ed90e877a905da025362",
+  "commit": "e2874c3cd2e59b66185233d0b2e1bdd2924c2de2",
   "cases": [
     {
       "name": "old cutoff across all pathways",
@@ -33,7 +33,11 @@
         "noFurtherStay": "clear",
         "section48History": "none",
         "regional": {
-          "assessmentYears": [2024, 2025, 2026]
+          "assessmentYears": [
+            2024,
+            2025,
+            2026
+          ]
         },
         "partner": {
           "stream": "onshore",
@@ -318,7 +322,11 @@
         "noFurtherStay": "clear",
         "section48History": "none",
         "regional": {
-          "assessmentYears": [2024, 2025, 2026]
+          "assessmentYears": [
+            2024,
+            2025,
+            2026
+          ]
         },
         "partner": {
           "stream": "onshore",
@@ -359,13 +367,19 @@
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "RCo_0FrmBc6Csq7gLDA-MbhGlW6dIYEnOQW2fu5nKug",
-                "expected": "5JjcZ04OM4V6sp-1sHKzOzKYrEPnJLH4mNpEE0i-VBk",
-                "status": ["UNKNOWN", "MET"]
+                "expected": "3lBRb7rvhDQr1OdG50w75TunrRtna4VmPkXqC3uLr3o",
+                "status": [
+                  "UNKNOWN",
+                  "MET"
+                ]
               },
               "AU-FEES-EMPLOYER": {
                 "main": "8h5GBgZen_e2RqBJVZdNDVbXdLw25Wc0UTLPZn5IcZY",
-                "expected": "q_4C2u3h3yvaVTrrgKlX5m1Qg-sDsfBF20WXxK51l2c",
-                "status": ["UNKNOWN", "MET"]
+                "expected": "pdJH89RW4Ftiyhrph4gRK05VVFixK-E9tTZR1cu0fto",
+                "status": [
+                  "UNKNOWN",
+                  "MET"
+                ]
               }
             }
           },
@@ -375,13 +389,19 @@
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "RCo_0FrmBc6Csq7gLDA-MbhGlW6dIYEnOQW2fu5nKug",
-                "expected": "5JjcZ04OM4V6sp-1sHKzOzKYrEPnJLH4mNpEE0i-VBk",
-                "status": ["UNKNOWN", "MET"]
+                "expected": "3lBRb7rvhDQr1OdG50w75TunrRtna4VmPkXqC3uLr3o",
+                "status": [
+                  "UNKNOWN",
+                  "MET"
+                ]
               },
               "AU-FEES-EMPLOYER": {
                 "main": "8h5GBgZen_e2RqBJVZdNDVbXdLw25Wc0UTLPZn5IcZY",
-                "expected": "q_4C2u3h3yvaVTrrgKlX5m1Qg-sDsfBF20WXxK51l2c",
-                "status": ["UNKNOWN", "MET"]
+                "expected": "pdJH89RW4Ftiyhrph4gRK05VVFixK-E9tTZR1cu0fto",
+                "status": [
+                  "UNKNOWN",
+                  "MET"
+                ]
               }
             }
           },
@@ -391,8 +411,11 @@
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "Cn-HMzzlaqThxtQp_r3a846Ymxxq6h43YnqpBPOEJlI",
-                "expected": "ve8pC_Xso3ErLUqbXekMTGJIJCnq0t6_oVGY15QwAps",
-                "status": ["UNKNOWN", "MET"]
+                "expected": "AMBXgrhKXkrHF0FbBCkfveHZUdKVA1tkBWQatlEkUqk",
+                "status": [
+                  "UNKNOWN",
+                  "MET"
+                ]
               }
             }
           },
@@ -402,8 +425,11 @@
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "cEE02xGkOJyplYyKXvQMwfEAX0eDRu1rfUhV9RdU944",
-                "expected": "JRsnG8u1UscUDpDtAC4MGq5m1gf3oxCJ0pu3XqGC9Bs",
-                "status": ["UNKNOWN", "MET"]
+                "expected": "AuLzspQoVGxpK8meaqn_k11E-3GOEzQrTie78ylVyNE",
+                "status": [
+                  "UNKNOWN",
+                  "MET"
+                ]
               }
             }
           },
@@ -413,8 +439,11 @@
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "edQH8iu1eMROVWv-plt0w8CkVONtOh7ZEp-3aHHp-jo",
-                "expected": "H98RqanWQDR6A0Ph4Yvvt7keu-i5uKTMrH7pjvjolI8",
-                "status": ["UNKNOWN", "MET"]
+                "expected": "KX8PK6wqZeD07S-qWfdFOE6KC_l9icpDi9qp0nSXEh8",
+                "status": [
+                  "UNKNOWN",
+                  "MET"
+                ]
               }
             }
           },
@@ -424,8 +453,11 @@
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "Cn-HMzzlaqThxtQp_r3a846Ymxxq6h43YnqpBPOEJlI",
-                "expected": "ve8pC_Xso3ErLUqbXekMTGJIJCnq0t6_oVGY15QwAps",
-                "status": ["UNKNOWN", "MET"]
+                "expected": "AMBXgrhKXkrHF0FbBCkfveHZUdKVA1tkBWQatlEkUqk",
+                "status": [
+                  "UNKNOWN",
+                  "MET"
+                ]
               }
             }
           },
@@ -435,8 +467,11 @@
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "s1bclRYMgpHzbSIfpMaEc7B6s6sUYaInlXuOyy8eHgE",
-                "expected": "V__gSRyaJg2rOjGFJOCP30Wia_IcH9_JHWSmCNyne_g",
-                "status": ["UNKNOWN", "MET"]
+                "expected": "IJgBWOc_CoIRIHOMNpuyNRSsJPVw4jWty1c9OqaPLVg",
+                "status": [
+                  "UNKNOWN",
+                  "MET"
+                ]
               }
             }
           },
@@ -446,8 +481,11 @@
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "yCgxYi0aLA_tgyQxm6_S4ewvHSaXDqNchIBCCzF-38g",
-                "expected": "XI4CImJB1HnVimIf0jzTkRSP8299X_9k5pk5h-6ooq8",
-                "status": ["UNKNOWN", "MET"]
+                "expected": "bJGMLG1BUOVKbW_lZYC11x08pAL2lUAPgwyzZF2oDDU",
+                "status": [
+                  "UNKNOWN",
+                  "MET"
+                ]
               }
             }
           },
@@ -457,8 +495,11 @@
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "brAQlBUZfSFU-myFFpQyCPOSkDehxCQranl_9Cq_rXA",
-                "expected": "a_sV70UIBiHD_pQbN8JuSU6hpmcezBUHHRZaGWccZ0w",
-                "status": ["UNKNOWN", "MET"]
+                "expected": "QyB_FaLo2TFYiTkuhXs3RXZAJknBN2H5MiE89Epqwv4",
+                "status": [
+                  "UNKNOWN",
+                  "MET"
+                ]
               }
             }
           },
@@ -468,8 +509,11 @@
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "5oF5ncj93yaSssq4S0M0Br6jWAT_ts7KHQWyMpD3DtI",
-                "expected": "01-SOwwVZ7ZXQbO_p2-XqIBHaCNDNOOTtMl7CIVs1ks",
-                "status": ["UNKNOWN", "MET"]
+                "expected": "7ES7UAyDyvTc5HdszATSdMDdW1p2ew6VQSUSMyF1aZ8",
+                "status": [
+                  "UNKNOWN",
+                  "MET"
+                ]
               }
             }
           },
@@ -479,8 +523,11 @@
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "UMPISBOKl8ye-77uj-76Hk3o8JcCD1q5bA5r18Fp_K8",
-                "expected": "FrdUvaNcegoYD6r4pAxrFkJRRLOCsDh4uw35ZNJtnH4",
-                "status": ["UNKNOWN", "MET"]
+                "expected": "08YfrxfBRtIQBg8OmYXlhgFoAvh89V-gEC-P-dn_3Ys",
+                "status": [
+                  "UNKNOWN",
+                  "UNKNOWN"
+                ]
               }
             }
           }
@@ -495,13 +542,19 @@
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "oDdC_HB8foBpFAoYsXb8svVpcve7P71QG-Qx7bVGg40",
-                "expected": "cfCTaiPIWV2e76E7NCgwf3clXM3lYROCh8S9bM5Z2tU",
-                "status": ["UNKNOWN", "MET"]
+                "expected": "RMCaWhXAOLuDLw6FC69V97hjIn86aqeOcPybzjboEyw",
+                "status": [
+                  "UNKNOWN",
+                  "MET"
+                ]
               },
               "AU-FEES-EMPLOYER": {
                 "main": "-7BVjeI8ZrtIIDtQ874vvojoXAytTeXQ4Cta3ZjNU9g",
-                "expected": "nx3EBSeastnVOZK9U85HW0FAOs_8-vz8U4hqJ7ZuBwk",
-                "status": ["UNKNOWN", "MET"]
+                "expected": "VsQVIVU7Gn7zqlWCiGHoSl4ODPAHiXCu76IYXE-JgLg",
+                "status": [
+                  "UNKNOWN",
+                  "MET"
+                ]
               }
             }
           },
@@ -511,13 +564,19 @@
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "oDdC_HB8foBpFAoYsXb8svVpcve7P71QG-Qx7bVGg40",
-                "expected": "cfCTaiPIWV2e76E7NCgwf3clXM3lYROCh8S9bM5Z2tU",
-                "status": ["UNKNOWN", "MET"]
+                "expected": "RMCaWhXAOLuDLw6FC69V97hjIn86aqeOcPybzjboEyw",
+                "status": [
+                  "UNKNOWN",
+                  "MET"
+                ]
               },
               "AU-FEES-EMPLOYER": {
                 "main": "-7BVjeI8ZrtIIDtQ874vvojoXAytTeXQ4Cta3ZjNU9g",
-                "expected": "nx3EBSeastnVOZK9U85HW0FAOs_8-vz8U4hqJ7ZuBwk",
-                "status": ["UNKNOWN", "MET"]
+                "expected": "VsQVIVU7Gn7zqlWCiGHoSl4ODPAHiXCu76IYXE-JgLg",
+                "status": [
+                  "UNKNOWN",
+                  "MET"
+                ]
               }
             }
           },
@@ -527,8 +586,11 @@
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "xbZYuDpB0gelptuSHb9D34LxvkIyxzBqUNRQUHaafYU",
-                "expected": "X7D1LlN67QMXn8C2QtufYo1h8GlBEkyJyXLkjPirZIs",
-                "status": ["UNKNOWN", "MET"]
+                "expected": "Er2CxNn3Igy5n2dWTz9HhU81CIgpJIN5_LT9-bncyuw",
+                "status": [
+                  "UNKNOWN",
+                  "MET"
+                ]
               }
             }
           },
@@ -538,8 +600,11 @@
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "xCq9tl033Zp35ejOFj4MeZQDhN9LaUsqiRZrobuQhWY",
-                "expected": "J04ygVZ6c99-KnNmcsIVPkcnfYg5RCeGtTJb10azAYc",
-                "status": ["UNKNOWN", "MET"]
+                "expected": "QoRGEjE_MrmSjfJhr97RSiSB6D4TqaV_W0PqknRyBI0",
+                "status": [
+                  "UNKNOWN",
+                  "MET"
+                ]
               }
             }
           },
@@ -549,8 +614,11 @@
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "pV4DulLPaRr7H9kf5moaNodY_NayN_ySgZfSgwAF0Uc",
-                "expected": "-I_KxcYiZzXYSGzMSwlYyAGg-H5HclA7A0wXfUoA26c",
-                "status": ["UNKNOWN", "MET"]
+                "expected": "ecqXnPb1QYDwyAtjHZivEcXpYUEOaAYxwA5bTzgHT-I",
+                "status": [
+                  "UNKNOWN",
+                  "MET"
+                ]
               }
             }
           },
@@ -560,8 +628,11 @@
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "xbZYuDpB0gelptuSHb9D34LxvkIyxzBqUNRQUHaafYU",
-                "expected": "X7D1LlN67QMXn8C2QtufYo1h8GlBEkyJyXLkjPirZIs",
-                "status": ["UNKNOWN", "MET"]
+                "expected": "Er2CxNn3Igy5n2dWTz9HhU81CIgpJIN5_LT9-bncyuw",
+                "status": [
+                  "UNKNOWN",
+                  "MET"
+                ]
               }
             }
           },
@@ -571,8 +642,11 @@
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "smHw3k6_bHri1i43Zok1TcXrS-dI80z0MPR-cCSFAAo",
-                "expected": "i7FSyELanGsufe7NP8wTmNnspZp4E-vcZKgW_-LCBmM",
-                "status": ["UNKNOWN", "MET"]
+                "expected": "1XhTLrlfcf4tHeAQo5-Hcd3PfUiAgSbEMpGjWslk3K4",
+                "status": [
+                  "UNKNOWN",
+                  "MET"
+                ]
               }
             }
           },
@@ -582,8 +656,11 @@
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "Okz0uBWv4g7STABCNc3O3CpvGu1-ok8tNKydnynoWNs",
-                "expected": "O9uwIgRFJ3G8sKBzyOd4ks53lJawBGwG0f1T0C7BntU",
-                "status": ["UNKNOWN", "MET"]
+                "expected": "qlNEmB9DWBMyQxvYJxZIe4zzZFtNaxXt5LS4Rdp-dS8",
+                "status": [
+                  "UNKNOWN",
+                  "MET"
+                ]
               }
             }
           },
@@ -593,8 +670,11 @@
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "eT6gKYaSZ0b8CD7Tc1FbMNICXvbppxMCZbT1lr0ifjI",
-                "expected": "I77e0fMoEvt9G-JmfLF-YRVgr3ShZBFWTOWmGgo2HFo",
-                "status": ["UNKNOWN", "MET"]
+                "expected": "dJnJT4h_Xy26Vv4ya4cGW95izlKAbAXjM74pXr2iPaE",
+                "status": [
+                  "UNKNOWN",
+                  "MET"
+                ]
               }
             }
           },
@@ -604,8 +684,11 @@
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "BWoumUe6RuKP76rmprB9-ED2TP8raPMXDV60pEGcEEo",
-                "expected": "chGBoqNKarQKf-6hrPANV0e-AT8PPeRPqZyXa6j2Fgg",
-                "status": ["UNKNOWN", "MET"]
+                "expected": "EbJI8temkBFGWsXkvMZAkoW6Dlg4ZQed1xklUBfpP9w",
+                "status": [
+                  "UNKNOWN",
+                  "MET"
+                ]
               }
             }
           },
@@ -615,8 +698,11 @@
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "YIEgwtG1-56xNMY0nlfL3fpCzvpGeKPs6A-O8sDzaY4",
-                "expected": "KSzWpHTFE22Fe4BrA9f445KStnJfRSk8gnsdMgQh6fw",
-                "status": ["UNKNOWN", "MET"]
+                "expected": "Vw81hKPDdtLP1mWt0W_fbppNQOG1r-20IBWUwv8SUSc",
+                "status": [
+                  "UNKNOWN",
+                  "UNKNOWN"
+                ]
               }
             }
           }
@@ -655,7 +741,11 @@
         "noFurtherStay": "clear",
         "section48History": "none",
         "regional": {
-          "assessmentYears": [2024, 2025, 2026]
+          "assessmentYears": [
+            2024,
+            2025,
+            2026
+          ]
         },
         "partner": {
           "stream": "onshore",
@@ -697,8 +787,11 @@
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "JZzUUXFR8T2EcZ27RfnYCpnISOwx4a22pkLi4bsMFe0",
-                "expected": "x7ziaCDg0kQN4M0RuwbMfFMSI3dzgk6veTmOuR8EXeo",
-                "status": ["UNKNOWN", "MET"]
+                "expected": "YDzb6Cr4Nn174sJ0FUlNSp4qqIXA3ITKc6sXaLTz85E",
+                "status": [
+                  "UNKNOWN",
+                  "MET"
+                ]
               }
             }
           }
@@ -713,8 +806,11 @@
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "oOBUB--4S_P-U68S5MGwqZ1v3i7Rh3cdwwq35a3MA1A",
-                "expected": "SHFisMdv6GCJGb5nh-RkyOxLt0zmHTeFGEkiOnx9e68",
-                "status": ["UNKNOWN", "MET"]
+                "expected": "njHJSIMPO85eUj_NrMP03gzZ1ogk39LlxF0-v2X5owU",
+                "status": [
+                  "UNKNOWN",
+                  "MET"
+                ]
               }
             }
           }
@@ -753,7 +849,11 @@
         "noFurtherStay": "waived-skilled",
         "section48History": "none",
         "regional": {
-          "assessmentYears": [2024, 2025, 2026]
+          "assessmentYears": [
+            2024,
+            2025,
+            2026
+          ]
         },
         "partner": {
           "stream": "offshore",
@@ -799,8 +899,11 @@
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "39y8Pn-RmDrrojUpX2gmcdj8Ijre3PsAIh_qLSLdV7U",
-                "expected": "XI4CImJB1HnVimIf0jzTkRSP8299X_9k5pk5h-6ooq8",
-                "status": ["UNKNOWN", "MET"]
+                "expected": "bJGMLG1BUOVKbW_lZYC11x08pAL2lUAPgwyzZF2oDDU",
+                "status": [
+                  "UNKNOWN",
+                  "MET"
+                ]
               }
             }
           }
@@ -815,8 +918,11 @@
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "Bn0fAcBokckZyqVm98lOLBWeeOVhazEuNZWMA1t2SjE",
-                "expected": "O9uwIgRFJ3G8sKBzyOd4ks53lJawBGwG0f1T0C7BntU",
-                "status": ["UNKNOWN", "MET"]
+                "expected": "qlNEmB9DWBMyQxvYJxZIe4zzZFtNaxXt5LS4Rdp-dS8",
+                "status": [
+                  "UNKNOWN",
+                  "MET"
+                ]
               }
             }
           }
@@ -855,7 +961,11 @@
         "noFurtherStay": "clear",
         "section48History": "none",
         "regional": {
-          "assessmentYears": [2024, 2025, 2026]
+          "assessmentYears": [
+            2024,
+            2025,
+            2026
+          ]
         },
         "partner": {
           "stream": "onshore",
@@ -901,8 +1011,11 @@
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "3IPYy5qmL2PNpbircv3pXyw-BXQSfV6yRfnWmxrvpIo",
-                "expected": "zh8dO0_5vzjMhDEhrwN7zaV9XJ_d-dn_DhMSiKuCJi0",
-                "status": ["UNKNOWN", "MET"]
+                "expected": "4JXckjy0WlWeKtq4am5Us-frw6IJDyorBx3uBRCpL54",
+                "status": [
+                  "UNKNOWN",
+                  "MET"
+                ]
               }
             }
           }
@@ -917,8 +1030,11 @@
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "8eDd3ZjUxK1NKt8l--zn-3rQ6UcTXdMbJ_pFxUM2bz4",
-                "expected": "-UoV2YK_krmMgicEWSd7amJBH57zvMP_zfK0YmxwghE",
-                "status": ["UNKNOWN", "MET"]
+                "expected": "F799Jw4tkl6jA9l1EpB3Byc_FgjTqqeCGtpAoEBwoiI",
+                "status": [
+                  "UNKNOWN",
+                  "MET"
+                ]
               }
             }
           }
@@ -957,7 +1073,11 @@
         "noFurtherStay": "clear",
         "section48History": "none",
         "regional": {
-          "assessmentYears": [2024, 2025, 2026]
+          "assessmentYears": [
+            2024,
+            2025,
+            2026
+          ]
         },
         "partner": {
           "stream": "onshore",
@@ -981,13 +1101,19 @@
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "JZp21dbf-NZNhV9wfjoQFp861SkAY2-hlVwGT5zKfic",
-                "expected": "gaUivBwWm9zJ0jJ5pyOETlTUmkqIIHcwD8ovVT4RIws",
-                "status": ["UNKNOWN", "UNKNOWN"]
+                "expected": "bzaj4ZBTbYMtyrGEFcNSS-hCxsLyk1U064LyewxaE6Q",
+                "status": [
+                  "UNKNOWN",
+                  "UNKNOWN"
+                ]
               },
               "AU-FEES-EMPLOYER": {
                 "main": "gyTlYdIgAjx9okugXCsvBMp1QVpWmxYP5y_dD2iR_fE",
-                "expected": "u258l4bLv5_ci3AZuiib-_kjRxTasJ8lIKxBnfJK8z4",
-                "status": ["UNKNOWN", "UNKNOWN"]
+                "expected": "WnxhAU-xH_pShZPRjTT_eRAGnMMmP-_TJ_yi41Fx6F0",
+                "status": [
+                  "UNKNOWN",
+                  "UNKNOWN"
+                ]
               }
             }
           },
@@ -997,13 +1123,19 @@
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "JZp21dbf-NZNhV9wfjoQFp861SkAY2-hlVwGT5zKfic",
-                "expected": "gaUivBwWm9zJ0jJ5pyOETlTUmkqIIHcwD8ovVT4RIws",
-                "status": ["UNKNOWN", "UNKNOWN"]
+                "expected": "bzaj4ZBTbYMtyrGEFcNSS-hCxsLyk1U064LyewxaE6Q",
+                "status": [
+                  "UNKNOWN",
+                  "UNKNOWN"
+                ]
               },
               "AU-FEES-EMPLOYER": {
                 "main": "pJBQbccfX8IVVi335s4U4d3kHIitRuqdLvNNqG-spv8",
-                "expected": "QHdxMzBK4D1q_vsUiMId3MGUVXRiI8mGkZS1Wj_23WU",
-                "status": ["UNKNOWN", "UNKNOWN"]
+                "expected": "sTDg5t9YFgGxq_sgqTClCYzPoYlcteYIaVh98WP7KgI",
+                "status": [
+                  "UNKNOWN",
+                  "UNKNOWN"
+                ]
               }
             }
           },
@@ -1013,8 +1145,11 @@
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "EWAuW3beOuhDd-VP4DZWi9Wyn9DLFZRK1Kb7Bjh6RBM",
-                "expected": "WPov9hsgqPNIk9JsV0Kb5dD8kGeZ9SHitPgobAde6N0",
-                "status": ["UNKNOWN", "UNKNOWN"]
+                "expected": "iI3ax884c88Ln9xrOnyHD5uCeZxEcZHAXWzEFcPj77U",
+                "status": [
+                  "UNKNOWN",
+                  "UNKNOWN"
+                ]
               }
             }
           },
@@ -1024,8 +1159,11 @@
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "hNbMl7bWQhXk_vySKwq6oSNJTg6zrGCAHrGCFzhu4T8",
-                "expected": "UAcL8PxQNFBNc3xGVs3oIxOlZI9X2WNe80nUBhF9h5w",
-                "status": ["UNKNOWN", "UNKNOWN"]
+                "expected": "xaD5TPeGJI8sgvzFIOYh77N7NJCsNrLmz_Ha0UxRs0U",
+                "status": [
+                  "UNKNOWN",
+                  "UNKNOWN"
+                ]
               }
             }
           },
@@ -1035,8 +1173,11 @@
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "X9ByEQwwM_E97rm1UpUYoCi9l5j2NKawzb6YAKw8ebo",
-                "expected": "gwnrFZ6c-E2OT-GMqO4tre8FO-8ZxND4A_VPXT-gV-4",
-                "status": ["UNKNOWN", "UNKNOWN"]
+                "expected": "yRw9kW9l10RFrVjqCGO9XgG8eqSJNv53nKd-9-YGiaQ",
+                "status": [
+                  "UNKNOWN",
+                  "UNKNOWN"
+                ]
               }
             }
           },
@@ -1046,8 +1187,11 @@
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "EWAuW3beOuhDd-VP4DZWi9Wyn9DLFZRK1Kb7Bjh6RBM",
-                "expected": "WPov9hsgqPNIk9JsV0Kb5dD8kGeZ9SHitPgobAde6N0",
-                "status": ["UNKNOWN", "UNKNOWN"]
+                "expected": "iI3ax884c88Ln9xrOnyHD5uCeZxEcZHAXWzEFcPj77U",
+                "status": [
+                  "UNKNOWN",
+                  "UNKNOWN"
+                ]
               }
             }
           },
@@ -1057,8 +1201,11 @@
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "BAFTYfN8V5_CRuGfFxNYkBFuYXfZ8DJdOEmQ8zclLbQ",
-                "expected": "-QNuls4_abV_t26-j9oXRniHCNsEgBSuTfa_HvgAOzE",
-                "status": ["UNKNOWN", "UNKNOWN"]
+                "expected": "AUcAJ1JWs4CMy5fZDOlhBefRHP09a8imcOXY3oUuCcY",
+                "status": [
+                  "UNKNOWN",
+                  "UNKNOWN"
+                ]
               }
             }
           },
@@ -1068,8 +1215,11 @@
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "na0auWxjgBjv4VMoHJCaB89ZSr7ypIh3Nc0KKkSi0Q8",
-                "expected": "WOujRHHyFQHMlIAOWPPU0FYOgKnU7R0ghddbDhM7gyU",
-                "status": ["UNKNOWN", "UNKNOWN"]
+                "expected": "s_mcZ33-LIWDzN30t7KLmkli9gw2rsjklRgAnO3XrgA",
+                "status": [
+                  "UNKNOWN",
+                  "UNKNOWN"
+                ]
               }
             }
           },
@@ -1079,8 +1229,11 @@
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "W0Fui4ZrXfdEa7UyZhq_9RGmQToCUNhom7VKp2Fgfj8",
-                "expected": "65dLTKgg__Y9bvmYPTl8FFk_gGuI6Cf_Aw-22sZk0jk",
-                "status": ["UNKNOWN", "UNKNOWN"]
+                "expected": "rITkYtSwM7D8vODLsyuX3DVLzrpySsFcouGH03fx1nE",
+                "status": [
+                  "UNKNOWN",
+                  "UNKNOWN"
+                ]
               }
             }
           },
@@ -1090,8 +1243,11 @@
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "OdfZFQ4bOMzdNZKwtc9W4GcJhYdibpQo3k_1DDTimjA",
-                "expected": "19cdyBw4Yu7Sns_a04mj65Id2v15hcTayHEK0byiWJA",
-                "status": ["UNKNOWN", "UNKNOWN"]
+                "expected": "rOnlc7_2E6WW5FZprcKTwo0TBuRxpBZvd8SByzIau-w",
+                "status": [
+                  "UNKNOWN",
+                  "UNKNOWN"
+                ]
               }
             }
           },
@@ -1101,8 +1257,11 @@
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "WgQV3HYcatVr69u1gK5laQ_gg_UGaxGRTnJE7MAQP30",
-                "expected": "cCO6_7FBtKObFtUyPBtuZ6W9bQTyoH0IhB14RWrJzJ4",
-                "status": ["UNKNOWN", "UNKNOWN"]
+                "expected": "l04SKOBJRcuU0Eub8cgixfJu1xYPACwgOIqW2znvsOA",
+                "status": [
+                  "UNKNOWN",
+                  "UNKNOWN"
+                ]
               }
             }
           }
@@ -1117,13 +1276,19 @@
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "jJncq1cdl2j56ysNSlGGI8UeYk-zj-NsYAZOOAbz8eQ",
-                "expected": "7ZslXPKKCyJTc_DMYI_bKbSc_ik_m7C50lfYVkahjV8",
-                "status": ["UNKNOWN", "UNKNOWN"]
+                "expected": "5i8ZUOkTQl09jPA8DmPXGoIpveDQWgEyMKoHpaLtgDQ",
+                "status": [
+                  "UNKNOWN",
+                  "UNKNOWN"
+                ]
               },
               "AU-FEES-EMPLOYER": {
                 "main": "2t7FDleYESRz8Z1NK9rGxK3SItIbOeu_sDoPPZhaCFQ",
-                "expected": "B5O_Djd60HlVKE3mPdWTTayesbnrBUnZ4-lTer6zud0",
-                "status": ["UNKNOWN", "UNKNOWN"]
+                "expected": "OjN926EtcYYXI87i7dUXqlyCIGDUaI_HMcJusGjCYHc",
+                "status": [
+                  "UNKNOWN",
+                  "UNKNOWN"
+                ]
               }
             }
           },
@@ -1133,13 +1298,19 @@
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "jJncq1cdl2j56ysNSlGGI8UeYk-zj-NsYAZOOAbz8eQ",
-                "expected": "7ZslXPKKCyJTc_DMYI_bKbSc_ik_m7C50lfYVkahjV8",
-                "status": ["UNKNOWN", "UNKNOWN"]
+                "expected": "5i8ZUOkTQl09jPA8DmPXGoIpveDQWgEyMKoHpaLtgDQ",
+                "status": [
+                  "UNKNOWN",
+                  "UNKNOWN"
+                ]
               },
               "AU-FEES-EMPLOYER": {
                 "main": "0GwgTttTPiOk16uraQjJUKrE-jiC8H0gQ96wM03dV3E",
-                "expected": "SNVv98wH7cAMzmm1PbDvv8pjaxBFKLBcbIgpQ4oreJE",
-                "status": ["UNKNOWN", "UNKNOWN"]
+                "expected": "98JI8-AnObRt6FGwa7MBc20MmtIlLceVUfBDX1kT61Y",
+                "status": [
+                  "UNKNOWN",
+                  "UNKNOWN"
+                ]
               }
             }
           },
@@ -1149,8 +1320,11 @@
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "gGddqcP8jGDwEPIIuy7OPmkMhsAnQEfkPOEWmph590U",
-                "expected": "5LuiP1bjtxXL_OPK1xWCIV-jKgANUEv1-BoQ38hN9Dg",
-                "status": ["UNKNOWN", "UNKNOWN"]
+                "expected": "lGPePKOC7C7omU1-RNlyCmI5jY1l-XbjDuz3eIyk94U",
+                "status": [
+                  "UNKNOWN",
+                  "UNKNOWN"
+                ]
               }
             }
           },
@@ -1160,8 +1334,11 @@
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "HyZrN0j08GNNWjTJWlBmfbT-znW5XqCxmSPlUTU3eSk",
-                "expected": "CHEbKvYsoXBEjfB_wD7X8vb4J3KexQDVclL56o_FdtM",
-                "status": ["UNKNOWN", "UNKNOWN"]
+                "expected": "boI3kWJhscGhFqT3k5Xi8rTU96sBx3sd2lnRkZ9hQlc",
+                "status": [
+                  "UNKNOWN",
+                  "UNKNOWN"
+                ]
               }
             }
           },
@@ -1171,8 +1348,11 @@
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "hqs-61weW9la2CY4fl2jzxC4nFbaQzx4hyFR_OdTK8c",
-                "expected": "MFitNHd4c32hExPd6ISL_X5jFswc9TayJ4sp51sUyVU",
-                "status": ["UNKNOWN", "UNKNOWN"]
+                "expected": "oXY_jvTlFB__UKNqD8dXF_2nDsMDKJDplrNQwhOkbVs",
+                "status": [
+                  "UNKNOWN",
+                  "UNKNOWN"
+                ]
               }
             }
           },
@@ -1182,8 +1362,11 @@
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "gGddqcP8jGDwEPIIuy7OPmkMhsAnQEfkPOEWmph590U",
-                "expected": "5LuiP1bjtxXL_OPK1xWCIV-jKgANUEv1-BoQ38hN9Dg",
-                "status": ["UNKNOWN", "UNKNOWN"]
+                "expected": "lGPePKOC7C7omU1-RNlyCmI5jY1l-XbjDuz3eIyk94U",
+                "status": [
+                  "UNKNOWN",
+                  "UNKNOWN"
+                ]
               }
             }
           },
@@ -1193,8 +1376,11 @@
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "ge_MJi03lYTD0Gt0Lv4jkIx81jpZbDW7mieyHjZQOsU",
-                "expected": "v5OfrK-amym-Oj_U-h-hJ5Cq_J0X5joNlgyxzXb28Ws",
-                "status": ["UNKNOWN", "UNKNOWN"]
+                "expected": "HYTAZPvYx45n18lnGaY6XtEIdLMCASzfbye9JZx716w",
+                "status": [
+                  "UNKNOWN",
+                  "UNKNOWN"
+                ]
               }
             }
           },
@@ -1204,8 +1390,11 @@
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "0dc4d29kQ-yxVKVZC0bdK5FnUxC4SUfm7mYEQF9LPl0",
-                "expected": "0V83m5GuS23dYadCFSFAOsWI7roqtNqTlYIbBsGYXtQ",
-                "status": ["UNKNOWN", "UNKNOWN"]
+                "expected": "ejrdtLlYfuB-NfXE6WA-d9vdkB-Z2Un2EZSDt2PYXCg",
+                "status": [
+                  "UNKNOWN",
+                  "UNKNOWN"
+                ]
               }
             }
           },
@@ -1215,8 +1404,11 @@
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "ZxjFNTyGLWMLBe4bOY-1CdLSE_6R9HcnnbbRSwQT2zE",
-                "expected": "eZBZlBqjEH38586TpQZRiefQksswenEQxon9NVxyL0I",
-                "status": ["UNKNOWN", "UNKNOWN"]
+                "expected": "9iBqOxtivyvxJQoXvXkXaDfoy1-coqnG28xRc3xf68o",
+                "status": [
+                  "UNKNOWN",
+                  "UNKNOWN"
+                ]
               }
             }
           },
@@ -1226,8 +1418,11 @@
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "g8lNNOf-RmYCI8G2DpamtEUl0YV_dtMkak10SixW4y8",
-                "expected": "oHIKOeuJYtducGtcmaDhX48I---PJfL9zUh_H2sdAps",
-                "status": ["UNKNOWN", "UNKNOWN"]
+                "expected": "RBWM4yji9UhsAi3DdGbgd5Di4qeghvmL03nxVtLZEFg",
+                "status": [
+                  "UNKNOWN",
+                  "UNKNOWN"
+                ]
               }
             }
           },
@@ -1237,8 +1432,11 @@
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "7OUhmzMGZvoipJR0jg3zVnH4E9d6zBV2D6DBVCwJ_2w",
-                "expected": "FKOR4lINN62KnrUu6qompj-6ga0nWw5OlNL9-HP3680",
-                "status": ["UNKNOWN", "UNKNOWN"]
+                "expected": "tq0h2LUoYA299bbdfdV2uP8WYrs9jo3Ad0ZUj7U0SQg",
+                "status": [
+                  "UNKNOWN",
+                  "UNKNOWN"
+                ]
               }
             }
           }
@@ -1277,7 +1475,11 @@
         "noFurtherStay": "clear",
         "section48History": "none",
         "regional": {
-          "assessmentYears": [2024, 2025, 2026]
+          "assessmentYears": [
+            2024,
+            2025,
+            2026
+          ]
         },
         "partner": {
           "stream": "onshore",
@@ -1319,8 +1521,11 @@
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "A6cWfwgnvmhXwI2ifAzFgTyOG7ZejvGiiUjpMjHuhr0",
-                "expected": "Cqe3HSrGRfE3l_EycxPZLCSqKnxyjJfKJKHliDAss0s",
-                "status": ["UNKNOWN", "UNKNOWN"]
+                "expected": "UDXCKYGe6ih6hNDovhmAcMYtRADgNMpgLy4AmUnvhb4",
+                "status": [
+                  "UNKNOWN",
+                  "UNKNOWN"
+                ]
               }
             }
           }
@@ -1335,8 +1540,11 @@
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "T6yGMkf2MBnvM_iD2KfnAFWrtPz-WYZcV6mCWfbbGD8",
-                "expected": "O6iY5ybu3UXePeAnRJ8lzGrL6Lo0nH6kEteTBR6PuUU",
-                "status": ["UNKNOWN", "UNKNOWN"]
+                "expected": "Ku44Qf08Nuj2esiLsEEgEBZ0l1gz74sao_TcNQsA_fc",
+                "status": [
+                  "UNKNOWN",
+                  "UNKNOWN"
+                ]
               }
             }
           }
@@ -1375,7 +1583,11 @@
         "noFurtherStay": "clear",
         "section48History": "none",
         "regional": {
-          "assessmentYears": [2024, 2025, 2026]
+          "assessmentYears": [
+            2024,
+            2025,
+            2026
+          ]
         },
         "partner": {
           "stream": "onshore",
@@ -1458,8 +1670,6 @@
         "partner": false,
         "hongKong": true
       },
-      "locale": "en",
-      "link": "eyJzaW11bGF0aW9uRGF0ZSI6IjIwMjYtMTEtMjUiLCJkYXRlT2ZCaXJ0aCI6IjE5OTAtMDctMTIiLCJmaXJzdEFycml2YWwiOiIyMDI0LTAyLTAyIiwidmlzYXMiOlt7InN1YmNsYXNzIjoiNDg1IiwiZnJvbSI6IjIwMjQtMDEtMDUiLCJ0byI6IiJ9XSwidHJpcHMiOltdLCJwYXJ0bmVyIjpmYWxzZSwiaG9uZ0tvbmciOnRydWV9",
       "draft": {
         "version": 1,
         "step": 0,
@@ -1477,6 +1687,8 @@
         "hongKongPassport": true,
         "hongKongPrimaryVisaTerms": true
       },
+      "locale": "en",
+      "link": "eyJzaW11bGF0aW9uRGF0ZSI6IjIwMjYtMTEtMjUiLCJkYXRlT2ZCaXJ0aCI6IjE5OTAtMDctMTIiLCJmaXJzdEFycml2YWwiOiIyMDI0LTAyLTAyIiwidmlzYXMiOlt7InN1YmNsYXNzIjoiNDg1IiwiZnJvbSI6IjIwMjQtMDEtMDUiLCJ0byI6IiJ9XSwidHJpcHMiOltdLCJwYXJ0bmVyIjpmYWxzZSwiaG9uZ0tvbmciOnRydWV9",
       "direct": {
         "header": "zTL6u2TnPM7yLG_mZr-5CWShddOVjg2pfBwAjLPwGPM",
         "pathways": {
@@ -1486,13 +1698,19 @@
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "uMWYf5_VecqnRQKRVlfZIbCdZ6iewLxr6QuyYyeg8xw",
-                "expected": "pMheB-sMQorlOX8WyD2dYOnDE6hhGHuriq1gl3dY7dQ",
-                "status": ["UNKNOWN", "UNKNOWN"]
+                "expected": "TYBR0vzp9ti9gt1QZIT137gSbJg7B_iFy6AKEr0yke8",
+                "status": [
+                  "UNKNOWN",
+                  "UNKNOWN"
+                ]
               },
               "AU-FEES-EMPLOYER": {
                 "main": "X0b7hkkw5Bo2CEnJSgoAm2KrBYpbiq3WUou-FTTzYHA",
-                "expected": "DwmT7rqTtjMgBIDW0Op-HjvVrcN2Ge97YHdt6N2HdUo",
-                "status": ["UNKNOWN", "UNKNOWN"]
+                "expected": "Nu42_7hL1vm9FZOCFRM-mdpCEo1Yi1GknykTc01gvdI",
+                "status": [
+                  "UNKNOWN",
+                  "UNKNOWN"
+                ]
               }
             }
           },
@@ -1502,13 +1720,19 @@
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "uMWYf5_VecqnRQKRVlfZIbCdZ6iewLxr6QuyYyeg8xw",
-                "expected": "pMheB-sMQorlOX8WyD2dYOnDE6hhGHuriq1gl3dY7dQ",
-                "status": ["UNKNOWN", "UNKNOWN"]
+                "expected": "TYBR0vzp9ti9gt1QZIT137gSbJg7B_iFy6AKEr0yke8",
+                "status": [
+                  "UNKNOWN",
+                  "UNKNOWN"
+                ]
               },
               "AU-FEES-EMPLOYER": {
                 "main": "y0JbOfoPp09aobSqFR9VpiMKtml51C_oCiWQ2Kn7SXQ",
-                "expected": "buAWJReT4cnBUvYoYIq3dpAGXB4H0vAX-1SoT_OCYik",
-                "status": ["UNKNOWN", "UNKNOWN"]
+                "expected": "pjDJ-qr5HHIQpOlU24IbcUtAQCCvfkW404_bw6tk9wA",
+                "status": [
+                  "UNKNOWN",
+                  "UNKNOWN"
+                ]
               }
             }
           },
@@ -1518,8 +1742,11 @@
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "IeYIC6bcn9f-v9s-wD9-ErhGqtTGgdU2DtpCClPZzm4",
-                "expected": "Se1GupoOr7m-NpfX3Q_6uP06kEW3nwSQaN8O0etlWqE",
-                "status": ["UNKNOWN", "UNKNOWN"]
+                "expected": "3Jt-R2QSSgXRTYI4sAMDSD3ZjhkyAK83JditHb7d2Hs",
+                "status": [
+                  "UNKNOWN",
+                  "UNKNOWN"
+                ]
               }
             }
           },
@@ -1529,8 +1756,11 @@
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "Z74ER5yLhV_Lka5-E6Gs_xLIDTR0tHn-pbZQGkog19M",
-                "expected": "A2qsIjg9siLTK1ynSAJZXQkhwvZ9KKDs-vYXW6U9UD0",
-                "status": ["UNKNOWN", "UNKNOWN"]
+                "expected": "nMcV_-h6vjEWC52Z9xitBegUtopq9UEpMM-v_k_aNkQ",
+                "status": [
+                  "UNKNOWN",
+                  "UNKNOWN"
+                ]
               }
             }
           },
@@ -1540,8 +1770,11 @@
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "Nb6qd0GgAWn3nGHcdaZxgZfXdDNg-c-ZbIHM3acKkmc",
-                "expected": "2wTPrOYp5_zQeQdhV9JGxCICwzYZwlaln_OP4AbK5eE",
-                "status": ["UNKNOWN", "UNKNOWN"]
+                "expected": "Mv7uz2c9itvpKEZsRa6XHbp9Za_tS6MO34u4Anj8j9I",
+                "status": [
+                  "UNKNOWN",
+                  "UNKNOWN"
+                ]
               }
             }
           },
@@ -1551,8 +1784,11 @@
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "IeYIC6bcn9f-v9s-wD9-ErhGqtTGgdU2DtpCClPZzm4",
-                "expected": "Se1GupoOr7m-NpfX3Q_6uP06kEW3nwSQaN8O0etlWqE",
-                "status": ["UNKNOWN", "UNKNOWN"]
+                "expected": "3Jt-R2QSSgXRTYI4sAMDSD3ZjhkyAK83JditHb7d2Hs",
+                "status": [
+                  "UNKNOWN",
+                  "UNKNOWN"
+                ]
               }
             }
           },
@@ -1562,8 +1798,11 @@
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "mGJZq9IL71DOpD6LJUDXdF6Jps1eHLBv-vFzb4CCIkA",
-                "expected": "mgaDbI9DO0NV6DorufalHbwosfBCmQbOTkJ9SJ-n7l8",
-                "status": ["UNKNOWN", "UNKNOWN"]
+                "expected": "gYiXITAtIMICDbe42k5nbuFUxr2CMBM8iqOjOr1ZOEs",
+                "status": [
+                  "UNKNOWN",
+                  "UNKNOWN"
+                ]
               }
             }
           },
@@ -1573,8 +1812,11 @@
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "7OyqmkgU8nkEF363v430ABmkX8iZbQ06dhJq5orSbqk",
-                "expected": "JOjpJzOEDi8jhNkBmaJiBbmlYTsL2AtBoe_ERzIo0Ds",
-                "status": ["UNKNOWN", "UNKNOWN"]
+                "expected": "WaqLL1etKaRyveJw9RJ9PUcfUL4fz1rbTC5OlksYAbU",
+                "status": [
+                  "UNKNOWN",
+                  "UNKNOWN"
+                ]
               }
             }
           },
@@ -1584,8 +1826,11 @@
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "27T1WhQTjDmQLn_zTB4pIh4qP_wp0nFb5ouYnkl_f2E",
-                "expected": "V0_uny9ktDGqixOVyXR1-obPMK0PWaJlkuaDx3x-oCM",
-                "status": ["UNKNOWN", "UNKNOWN"]
+                "expected": "_OSVzXf9Xn_I1vH2QfagCl9ysDUThS3Tc81VNqZu1jE",
+                "status": [
+                  "UNKNOWN",
+                  "UNKNOWN"
+                ]
               }
             }
           },
@@ -1595,8 +1840,11 @@
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "eWqO7KwY88wDH22wFIK2eoS96hq5Xnz1CYLl57k0yfk",
-                "expected": "f14RT6b7wCy_LokFOvBsfWlsmLyOqcS35mNaTlTLqXQ",
-                "status": ["UNKNOWN", "UNKNOWN"]
+                "expected": "qetgSwxvG0qIY96Wr0RI3WNY2J1vozj_FgzSZm5BZEM",
+                "status": [
+                  "UNKNOWN",
+                  "UNKNOWN"
+                ]
               }
             }
           },
@@ -1606,8 +1854,11 @@
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "_l66NXJZ78uPqtJ1tjhxJdFsw6voYpaKnCQd-Kn8AbU",
-                "expected": "3T4TsxSQb2rY9q2NNubx1rhSuQXFBDCHZfB2WNMIWTQ",
-                "status": ["UNKNOWN", "UNKNOWN"]
+                "expected": "eplEq7VnhLVAs4jMx7JdJavo60zsacjXXsnDjIzhOHc",
+                "status": [
+                  "UNKNOWN",
+                  "UNKNOWN"
+                ]
               }
             }
           }
@@ -1622,13 +1873,19 @@
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "wZzYJW8wqeX8tdNaMPoizbFUwzblwJlzpayrlkR8V94",
-                "expected": "uAQ3FsC4ksKFYL-vQhLelcWwKD_lyMnRaLyUQDxDGwE",
-                "status": ["UNKNOWN", "UNKNOWN"]
+                "expected": "viuP-X63snrwVe1ukQPBleKRL64g9ClQ0jC6hmo-xFs",
+                "status": [
+                  "UNKNOWN",
+                  "UNKNOWN"
+                ]
               },
               "AU-FEES-EMPLOYER": {
                 "main": "Tp0gezUzA6j4C8uIPyX9IzZ3a9FBWM0O_utwkuJohN8",
-                "expected": "hAspdCr-T3lQDRBZPMvECjq5ZPxW_x-JbwhIEx1Syog",
-                "status": ["UNKNOWN", "UNKNOWN"]
+                "expected": "mfEJjAWNh10NkVPA0LOgLVI4ZO8xB2iJywCQOR_H1bI",
+                "status": [
+                  "UNKNOWN",
+                  "UNKNOWN"
+                ]
               }
             }
           },
@@ -1638,13 +1895,19 @@
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "wZzYJW8wqeX8tdNaMPoizbFUwzblwJlzpayrlkR8V94",
-                "expected": "uAQ3FsC4ksKFYL-vQhLelcWwKD_lyMnRaLyUQDxDGwE",
-                "status": ["UNKNOWN", "UNKNOWN"]
+                "expected": "viuP-X63snrwVe1ukQPBleKRL64g9ClQ0jC6hmo-xFs",
+                "status": [
+                  "UNKNOWN",
+                  "UNKNOWN"
+                ]
               },
               "AU-FEES-EMPLOYER": {
                 "main": "Hi1nlDQnCejjF_18b5KwCPkvGPeZR2w4_4IJ8vurz5k",
-                "expected": "Der16MX0H9B-cZabCRkbOAULiYfiTWmaiABZttLrHWY",
-                "status": ["UNKNOWN", "UNKNOWN"]
+                "expected": "c2s9GbtyoigOEVXvYUqOv2Sxp0DufuRK4K9fI-h1ANk",
+                "status": [
+                  "UNKNOWN",
+                  "UNKNOWN"
+                ]
               }
             }
           },
@@ -1654,8 +1917,11 @@
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "oUwWbBDAE2NINgXwbsAN7n00V01P6EpxmQQEbdwPRHM",
-                "expected": "qPfBwuB0MAZ6w2ZHkrcAHHQS9lqIDPXvmlh74HdZEBE",
-                "status": ["UNKNOWN", "UNKNOWN"]
+                "expected": "BuRGKm34DXw5Wr-_Ndr3-IUax_gn18ngPRCNsTRclZ4",
+                "status": [
+                  "UNKNOWN",
+                  "UNKNOWN"
+                ]
               }
             }
           },
@@ -1665,8 +1931,11 @@
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "FeXq5xP-T3vzx14v4GUS75d0IUYS44Sg8QxSJKM7i6M",
-                "expected": "1uCDVpn7PhGZEtCwJBRcnMyaEpLNlxpM8IWnY40Ns9E",
-                "status": ["UNKNOWN", "UNKNOWN"]
+                "expected": "ALeWa1BMg1XBBlS5_2tNXyzedbtkVXLlnBggKYYvUtM",
+                "status": [
+                  "UNKNOWN",
+                  "UNKNOWN"
+                ]
               }
             }
           },
@@ -1676,8 +1945,11 @@
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "tb0d7m2F4YT2oD2R5GTA8HbOe-IKE0jVh5KwezOZU-g",
-                "expected": "R-ejPxw7g-hMphXIub8YWcM5m7bppeBU0h3Ydtk5STg",
-                "status": ["UNKNOWN", "UNKNOWN"]
+                "expected": "3-xe3QYXKthbLKjG-8ZoHEw7VE-uObDY_wHBZfJZNOM",
+                "status": [
+                  "UNKNOWN",
+                  "UNKNOWN"
+                ]
               }
             }
           },
@@ -1687,8 +1959,11 @@
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "oUwWbBDAE2NINgXwbsAN7n00V01P6EpxmQQEbdwPRHM",
-                "expected": "qPfBwuB0MAZ6w2ZHkrcAHHQS9lqIDPXvmlh74HdZEBE",
-                "status": ["UNKNOWN", "UNKNOWN"]
+                "expected": "BuRGKm34DXw5Wr-_Ndr3-IUax_gn18ngPRCNsTRclZ4",
+                "status": [
+                  "UNKNOWN",
+                  "UNKNOWN"
+                ]
               }
             }
           },
@@ -1698,8 +1973,11 @@
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "WZAEo4_6RmS2GAC7J_V1ZSDRI_SFJDOJVxi0daBlydc",
-                "expected": "OrJTTz2i0BYeFbQF_V_yZOR5gGSDbkoDIcoPIe57LPw",
-                "status": ["UNKNOWN", "UNKNOWN"]
+                "expected": "83qi7-cfcv2qPYBK_9MgvC1jpSAJjqMgQdI3igi3Wd4",
+                "status": [
+                  "UNKNOWN",
+                  "UNKNOWN"
+                ]
               }
             }
           },
@@ -1709,8 +1987,11 @@
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "RXj6NHi5t0NZqrKDnsN3ZDcZicAUVooKfi_AIrmTjNk",
-                "expected": "uzrDHQsUUlxHFxtjH11TM1qqn3pWmm8Txj3ipCLu_jc",
-                "status": ["UNKNOWN", "UNKNOWN"]
+                "expected": "jjIR7Bx3Ci4u5pCcMT6NzmNwAeTZe5xR06FL1_PWIEY",
+                "status": [
+                  "UNKNOWN",
+                  "UNKNOWN"
+                ]
               }
             }
           },
@@ -1720,8 +2001,11 @@
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "TyyUcCR_Cou-OK-Z8LJxtzxloooXYH0LD35KRwHVG7M",
-                "expected": "QL03VPFfdwPWVSH8UUARL5aLb0LPIlxVCMhGjaEI26I",
-                "status": ["UNKNOWN", "UNKNOWN"]
+                "expected": "a3FFY7svbq-nX9tMRN2VXkPvGWSL-1AVgO8L15VAcYQ",
+                "status": [
+                  "UNKNOWN",
+                  "UNKNOWN"
+                ]
               }
             }
           },
@@ -1731,8 +2015,11 @@
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "3Z38WpoLuEgudU6_6MLIZbGyogp3UvefTI1TKISQQTA",
-                "expected": "55QGJGeKQB7PwFF_8OpTX3tRad8YL-fkZmvEjaYZTg8",
-                "status": ["UNKNOWN", "UNKNOWN"]
+                "expected": "_sq4Vdo_83uWkqfqjVdTAN3z99sL6R-F-oHoAN0vCGQ",
+                "status": [
+                  "UNKNOWN",
+                  "UNKNOWN"
+                ]
               }
             }
           },
@@ -1742,8 +2029,439 @@
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "M_uSXo-Dfk-QZ8lnSIzNEnDavX8-KjexyGREPy22N-o",
-                "expected": "nZvK_coQ-tjmn3sjY_GdElgR_hwLYbrVLKanU3S85ic",
-                "status": ["UNKNOWN", "UNKNOWN"]
+                "expected": "xG3V8X8aw8VdT8ZEUhjqrR4sLezSdbCkTanw76_iZX0",
+                "status": [
+                  "UNKNOWN",
+                  "UNKNOWN"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "citizenship with no recorded prior test",
+      "raw": {
+        "version": 1,
+        "completed": true,
+        "step": 6,
+        "simulationDate": "2026-11-30",
+        "dateOfBirth": "1990-07-12",
+        "firstArrival": "2020-09-05",
+        "visas": [
+          {
+            "subclass": "other-temporary",
+            "from": "2020-08-28",
+            "to": "2023-06-30"
+          },
+          {
+            "subclass": "491",
+            "from": "2023-07-01"
+          }
+        ],
+        "trips": [
+          {
+            "departed": "2023-02-01",
+            "returned": "2023-02-12"
+          }
+        ],
+        "locationAtApplication": "onshore",
+        "locationAtDecision": "onshore",
+        "permissibleOnshoreVisa": true,
+        "noFurtherStay": "clear",
+        "section48History": "none",
+        "regional": {
+          "assessmentYears": [
+            2024,
+            2025,
+            2026
+          ]
+        },
+        "partner": {
+          "stream": "onshore",
+          "onshoreStatus": "substantive"
+        },
+        "citizenship": {
+          "medicalBranch": "none"
+        },
+        "fees": {
+          "pacificRegionalPassport": false,
+          "additionalAdults": 1,
+          "additionalMinors": 1,
+          "chargeablePrimaryApplicant": false,
+          "chargeableAdditionalAdults": 0,
+          "partnerCategory": "ordinary",
+          "paperReturnApplication": false,
+          "regionalPosition": false,
+          "employerAnnualTurnover": 10000000,
+          "citizenship": {
+            "concessionCard": "none",
+            "otherExemption": false,
+            "qualifyingPermanentForcesDays": 0,
+            "previousApplicationWithTest": "none"
+          }
+        },
+        "english": {
+          "passport": "GB"
+        },
+        "pathway": "AU-CITIZENSHIP"
+      },
+      "locale": "en",
+      "link": "eyJjb3VudHJ5IjoiYXUiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJjb21wbGV0ZWQiOnRydWUsInN0ZXAiOjYsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0zMCIsImRhdGVPZkJpcnRoIjoiMTk5MC0wNy0xMiIsImZpcnN0QXJyaXZhbCI6IjIwMjAtMDktMDUiLCJ2aXNhcyI6W3sic3ViY2xhc3MiOiJvdGhlci10ZW1wb3JhcnkiLCJmcm9tIjoiMjAyMC0wOC0yOCIsInRvIjoiMjAyMy0wNi0zMCJ9LHsic3ViY2xhc3MiOiI0OTEiLCJmcm9tIjoiMjAyMy0wNy0wMSJ9XSwidHJpcHMiOlt7ImRlcGFydGVkIjoiMjAyMy0wMi0wMSIsInJldHVybmVkIjoiMjAyMy0wMi0xMiJ9XSwibG9jYXRpb25BdEFwcGxpY2F0aW9uIjoib25zaG9yZSIsImxvY2F0aW9uQXREZWNpc2lvbiI6Im9uc2hvcmUiLCJwZXJtaXNzaWJsZU9uc2hvcmVWaXNhIjp0cnVlLCJub0Z1cnRoZXJTdGF5IjoiY2xlYXIiLCJzZWN0aW9uNDhIaXN0b3J5Ijoibm9uZSIsImNpdGl6ZW5zaGlwIjp7Im1lZGljYWxCcmFuY2giOiJub25lIn0sImZlZXMiOnsicGFjaWZpY1JlZ2lvbmFsUGFzc3BvcnQiOmZhbHNlLCJhZGRpdGlvbmFsQWR1bHRzIjoxLCJhZGRpdGlvbmFsTWlub3JzIjoxLCJjaGFyZ2VhYmxlUHJpbWFyeUFwcGxpY2FudCI6ZmFsc2UsImNoYXJnZWFibGVBZGRpdGlvbmFsQWR1bHRzIjowLCJwYXJ0bmVyQ2F0ZWdvcnkiOiJvcmRpbmFyeSIsInBhcGVyUmV0dXJuQXBwbGljYXRpb24iOmZhbHNlLCJyZWdpb25hbFBvc2l0aW9uIjpmYWxzZSwiZW1wbG95ZXJBbm51YWxUdXJub3ZlciI6MTAwMDAwMDAsImNpdGl6ZW5zaGlwIjp7ImNvbmNlc3Npb25DYXJkIjoibm9uZSIsIm90aGVyRXhlbXB0aW9uIjpmYWxzZSwicXVhbGlmeWluZ1Blcm1hbmVudEZvcmNlc0RheXMiOjAsInByZXZpb3VzQXBwbGljYXRpb25XaXRoVGVzdCI6Im5vbmUifX0sImVuZ2xpc2giOnsicGFzc3BvcnQiOiJHQiJ9LCJwYXRod2F5IjoiQVUtQ0lUSVpFTlNISVAifX0",
+      "direct": {
+        "header": "zTL6u2TnPM7yLG_mZr-5CWShddOVjg2pfBwAjLPwGPM",
+        "pathways": {
+          "AU-CITIZENSHIP": {
+            "checks": "hYZui3aNd7C-_iks-GxIiCIjjkpIyVQkXy0a9V1pNe0",
+            "summary": "WHJKNr1wDi0MroC3oXaC7sUXXO213SH6GBCPp6F5q0Y",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "QfNVPPaYpQXE3mo89p3rSzsonaqxID6Hvt3xY1kVByo",
+                "expected": "08YfrxfBRtIQBg8OmYXlhgFoAvh89V-gEC-P-dn_3Ys",
+                "status": [
+                  "UNKNOWN",
+                  "UNKNOWN"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "web": {
+        "header": "zTL6u2TnPM7yLG_mZr-5CWShddOVjg2pfBwAjLPwGPM",
+        "pathways": {
+          "AU-CITIZENSHIP": {
+            "checks": "uocrEIwLoKNKYKEyTSVXgLEHTzI9OGO7KZ-HE3TUHLc",
+            "summary": "WHJKNr1wDi0MroC3oXaC7sUXXO213SH6GBCPp6F5q0Y",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "qHtk-z5jCN5qywTRfMObFdZZ0MkfIB4q7QYZ19qsYg0",
+                "expected": "Vw81hKPDdtLP1mWt0W_fbppNQOG1r-20IBWUwv8SUSc",
+                "status": [
+                  "UNKNOWN",
+                  "UNKNOWN"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "citizenship reapplication after a recorded test",
+      "raw": {
+        "version": 1,
+        "completed": true,
+        "step": 6,
+        "simulationDate": "2026-11-30",
+        "dateOfBirth": "1990-07-12",
+        "firstArrival": "2020-09-05",
+        "visas": [
+          {
+            "subclass": "other-temporary",
+            "from": "2020-08-28",
+            "to": "2023-06-30"
+          },
+          {
+            "subclass": "491",
+            "from": "2023-07-01"
+          }
+        ],
+        "trips": [
+          {
+            "departed": "2023-02-01",
+            "returned": "2023-02-12"
+          }
+        ],
+        "locationAtApplication": "onshore",
+        "locationAtDecision": "onshore",
+        "permissibleOnshoreVisa": true,
+        "noFurtherStay": "clear",
+        "section48History": "none",
+        "regional": {
+          "assessmentYears": [
+            2024,
+            2025,
+            2026
+          ]
+        },
+        "partner": {
+          "stream": "onshore",
+          "onshoreStatus": "substantive"
+        },
+        "citizenship": {
+          "medicalBranch": "none"
+        },
+        "fees": {
+          "pacificRegionalPassport": false,
+          "additionalAdults": 1,
+          "additionalMinors": 1,
+          "chargeablePrimaryApplicant": false,
+          "chargeableAdditionalAdults": 0,
+          "partnerCategory": "ordinary",
+          "paperReturnApplication": false,
+          "regionalPosition": false,
+          "employerAnnualTurnover": 10000000,
+          "citizenship": {
+            "concessionCard": "none",
+            "otherExemption": false,
+            "qualifyingPermanentForcesDays": 0,
+            "previousApplicationWithTest": "2025-01-01"
+          }
+        },
+        "english": {
+          "passport": "GB"
+        },
+        "pathway": "AU-CITIZENSHIP"
+      },
+      "locale": "en",
+      "link": "eyJjb3VudHJ5IjoiYXUiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJjb21wbGV0ZWQiOnRydWUsInN0ZXAiOjYsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0zMCIsImRhdGVPZkJpcnRoIjoiMTk5MC0wNy0xMiIsImZpcnN0QXJyaXZhbCI6IjIwMjAtMDktMDUiLCJ2aXNhcyI6W3sic3ViY2xhc3MiOiJvdGhlci10ZW1wb3JhcnkiLCJmcm9tIjoiMjAyMC0wOC0yOCIsInRvIjoiMjAyMy0wNi0zMCJ9LHsic3ViY2xhc3MiOiI0OTEiLCJmcm9tIjoiMjAyMy0wNy0wMSJ9XSwidHJpcHMiOlt7ImRlcGFydGVkIjoiMjAyMy0wMi0wMSIsInJldHVybmVkIjoiMjAyMy0wMi0xMiJ9XSwibG9jYXRpb25BdEFwcGxpY2F0aW9uIjoib25zaG9yZSIsImxvY2F0aW9uQXREZWNpc2lvbiI6Im9uc2hvcmUiLCJwZXJtaXNzaWJsZU9uc2hvcmVWaXNhIjp0cnVlLCJub0Z1cnRoZXJTdGF5IjoiY2xlYXIiLCJzZWN0aW9uNDhIaXN0b3J5Ijoibm9uZSIsImNpdGl6ZW5zaGlwIjp7Im1lZGljYWxCcmFuY2giOiJub25lIn0sImZlZXMiOnsicGFjaWZpY1JlZ2lvbmFsUGFzc3BvcnQiOmZhbHNlLCJhZGRpdGlvbmFsQWR1bHRzIjoxLCJhZGRpdGlvbmFsTWlub3JzIjoxLCJjaGFyZ2VhYmxlUHJpbWFyeUFwcGxpY2FudCI6ZmFsc2UsImNoYXJnZWFibGVBZGRpdGlvbmFsQWR1bHRzIjowLCJwYXJ0bmVyQ2F0ZWdvcnkiOiJvcmRpbmFyeSIsInBhcGVyUmV0dXJuQXBwbGljYXRpb24iOmZhbHNlLCJyZWdpb25hbFBvc2l0aW9uIjpmYWxzZSwiZW1wbG95ZXJBbm51YWxUdXJub3ZlciI6MTAwMDAwMDAsImNpdGl6ZW5zaGlwIjp7ImNvbmNlc3Npb25DYXJkIjoibm9uZSIsIm90aGVyRXhlbXB0aW9uIjpmYWxzZSwicXVhbGlmeWluZ1Blcm1hbmVudEZvcmNlc0RheXMiOjAsInByZXZpb3VzQXBwbGljYXRpb25XaXRoVGVzdCI6IjIwMjUtMDEtMDEifX0sImVuZ2xpc2giOnsicGFzc3BvcnQiOiJHQiJ9LCJwYXRod2F5IjoiQVUtQ0lUSVpFTlNISVAifX0",
+      "direct": {
+        "header": "zTL6u2TnPM7yLG_mZr-5CWShddOVjg2pfBwAjLPwGPM",
+        "pathways": {
+          "AU-CITIZENSHIP": {
+            "checks": "hYZui3aNd7C-_iks-GxIiCIjjkpIyVQkXy0a9V1pNe0",
+            "summary": "WHJKNr1wDi0MroC3oXaC7sUXXO213SH6GBCPp6F5q0Y",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "sexqFU1lltBPP81gyYBstkbg8QtwQ-9c6sN-wKPURkE",
+                "expected": "chx2TzRZHj4p2p1G5tQkkRKLy5uE6rvccffnQeJSqmQ",
+                "status": [
+                  "UNKNOWN",
+                  "UNKNOWN"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "web": {
+        "header": "zTL6u2TnPM7yLG_mZr-5CWShddOVjg2pfBwAjLPwGPM",
+        "pathways": {
+          "AU-CITIZENSHIP": {
+            "checks": "uocrEIwLoKNKYKEyTSVXgLEHTzI9OGO7KZ-HE3TUHLc",
+            "summary": "WHJKNr1wDi0MroC3oXaC7sUXXO213SH6GBCPp6F5q0Y",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "m4j_g8bbnWZmYZWqwwhFYnN0fFencqGk6yyBwHMzqBU",
+                "expected": "h_B_ke_Lk36lpdg1Vv4eT93MtdBlCfpZQFsg-woHHJQ",
+                "status": [
+                  "UNKNOWN",
+                  "UNKNOWN"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "older visitor with only a general pending waiver answer",
+      "raw": {
+        "version": 1,
+        "completed": true,
+        "step": 6,
+        "simulationDate": "2026-11-30",
+        "dateOfBirth": "1990-07-12",
+        "firstArrival": "2020-09-05",
+        "visas": [
+          {
+            "subclass": "other-temporary",
+            "from": "2026-11-20"
+          }
+        ],
+        "trips": [],
+        "locationAtApplication": "onshore",
+        "locationAtDecision": "onshore",
+        "permissibleOnshoreVisa": true,
+        "noFurtherStay": "waiver-pending",
+        "section48History": "none",
+        "regional": {
+          "assessmentYears": [
+            2024,
+            2025,
+            2026
+          ]
+        },
+        "partner": {
+          "stream": "onshore",
+          "onshoreStatus": "substantive"
+        },
+        "citizenship": {
+          "medicalBranch": "none"
+        },
+        "fees": {
+          "pacificRegionalPassport": false,
+          "additionalAdults": 1,
+          "additionalMinors": 1,
+          "chargeablePrimaryApplicant": false,
+          "chargeableAdditionalAdults": 0,
+          "partnerCategory": "ordinary",
+          "paperReturnApplication": false,
+          "regionalPosition": false,
+          "employerAnnualTurnover": 10000000,
+          "citizenship": {
+            "concessionCard": "none",
+            "otherExemption": false,
+            "qualifyingPermanentForcesDays": 0,
+            "previousApplicationWithTest": "none"
+          }
+        },
+        "english": {
+          "passport": "GB"
+        },
+        "pathway": "AU-186-DE"
+      },
+      "locale": "en",
+      "link": "eyJjb3VudHJ5IjoiYXUiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJjb21wbGV0ZWQiOnRydWUsInN0ZXAiOjYsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0zMCIsImRhdGVPZkJpcnRoIjoiMTk5MC0wNy0xMiIsImZpcnN0QXJyaXZhbCI6IjIwMjAtMDktMDUiLCJ2aXNhcyI6W3sic3ViY2xhc3MiOiJvdGhlci10ZW1wb3JhcnkiLCJmcm9tIjoiMjAyNi0xMS0yMCJ9XSwidHJpcHMiOltdLCJsb2NhdGlvbkF0QXBwbGljYXRpb24iOiJvbnNob3JlIiwibG9jYXRpb25BdERlY2lzaW9uIjoib25zaG9yZSIsInBlcm1pc3NpYmxlT25zaG9yZVZpc2EiOnRydWUsIm5vRnVydGhlclN0YXkiOiJ3YWl2ZXItcGVuZGluZyIsInNlY3Rpb240OEhpc3RvcnkiOiJub25lIiwiY2l0aXplbnNoaXAiOnsibWVkaWNhbEJyYW5jaCI6Im5vbmUifSwiZmVlcyI6eyJwYWNpZmljUmVnaW9uYWxQYXNzcG9ydCI6ZmFsc2UsImFkZGl0aW9uYWxBZHVsdHMiOjEsImFkZGl0aW9uYWxNaW5vcnMiOjEsImNoYXJnZWFibGVQcmltYXJ5QXBwbGljYW50IjpmYWxzZSwiY2hhcmdlYWJsZUFkZGl0aW9uYWxBZHVsdHMiOjAsInBhcnRuZXJDYXRlZ29yeSI6Im9yZGluYXJ5IiwicGFwZXJSZXR1cm5BcHBsaWNhdGlvbiI6ZmFsc2UsInJlZ2lvbmFsUG9zaXRpb24iOmZhbHNlLCJlbXBsb3llckFubnVhbFR1cm5vdmVyIjoxMDAwMDAwMCwiY2l0aXplbnNoaXAiOnsiY29uY2Vzc2lvbkNhcmQiOiJub25lIiwib3RoZXJFeGVtcHRpb24iOmZhbHNlLCJxdWFsaWZ5aW5nUGVybWFuZW50Rm9yY2VzRGF5cyI6MCwicHJldmlvdXNBcHBsaWNhdGlvbldpdGhUZXN0Ijoibm9uZSJ9fSwiZW5nbGlzaCI6eyJwYXNzcG9ydCI6IkdCIn0sInBhdGh3YXkiOiJBVS0xODYtREUifX0",
+      "direct": {
+        "header": "zTL6u2TnPM7yLG_mZr-5CWShddOVjg2pfBwAjLPwGPM",
+        "pathways": {
+          "AU-186-DE": {
+            "checks": "oEQ4FHDTgNvuAKxNwG-XvvDJna4joPATgdysGhqK-00",
+            "summary": "AONeETM8biyAT_NAsDY_Qf3nf81YTMv1dlsY0cY3sxM",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "IHlMppaoGWJ8B8cpqdnzLZtdlqvQbQVncRJM77lPc5A",
+                "expected": "3lBRb7rvhDQr1OdG50w75TunrRtna4VmPkXqC3uLr3o",
+                "status": [
+                  "UNKNOWN",
+                  "MET"
+                ]
+              },
+              "AU-FEES-EMPLOYER": {
+                "main": "JGFKgA1Y4MVZQEeDKYvDgGmZ5GsZXaAakLGeJS7YNOE",
+                "expected": "pdJH89RW4Ftiyhrph4gRK05VVFixK-E9tTZR1cu0fto",
+                "status": [
+                  "UNKNOWN",
+                  "MET"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "web": {
+        "header": "zTL6u2TnPM7yLG_mZr-5CWShddOVjg2pfBwAjLPwGPM",
+        "pathways": {
+          "AU-186-DE": {
+            "checks": "lqFpL_YgyImdctszXNvzSx4NFz11nJSxijc-tz9IIeU",
+            "summary": "AONeETM8biyAT_NAsDY_Qf3nf81YTMv1dlsY0cY3sxM",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "x71k-dSjEwLJFy1aoBKbWr_Kta8x41L_eaaVt6FO3vU",
+                "expected": "RMCaWhXAOLuDLw6FC69V97hjIn86aqeOcPybzjboEyw",
+                "status": [
+                  "UNKNOWN",
+                  "MET"
+                ]
+              },
+              "AU-FEES-EMPLOYER": {
+                "main": "1IWT0PH_ZmF2tew7B43339fZ53P9sGzd21muKjrXFcg",
+                "expected": "VsQVIVU7Gn7zqlWCiGHoSl4ODPAHiXCu76IYXE-JgLg",
+                "status": [
+                  "UNKNOWN",
+                  "MET"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "older visitor with only a general skilled waiver answer offshore",
+      "raw": {
+        "version": 1,
+        "completed": true,
+        "step": 6,
+        "simulationDate": "2026-11-30",
+        "dateOfBirth": "1990-07-12",
+        "firstArrival": "2020-09-05",
+        "visas": [
+          {
+            "subclass": "other-temporary",
+            "from": "2026-11-20"
+          }
+        ],
+        "trips": [],
+        "locationAtApplication": "offshore",
+        "locationAtDecision": "onshore",
+        "permissibleOnshoreVisa": true,
+        "noFurtherStay": "waived-skilled",
+        "section48History": "none",
+        "regional": {
+          "assessmentYears": [
+            2024,
+            2025,
+            2026
+          ]
+        },
+        "partner": {
+          "stream": "onshore",
+          "onshoreStatus": "substantive"
+        },
+        "citizenship": {
+          "medicalBranch": "none"
+        },
+        "fees": {
+          "pacificRegionalPassport": false,
+          "additionalAdults": 1,
+          "additionalMinors": 1,
+          "chargeablePrimaryApplicant": false,
+          "chargeableAdditionalAdults": 0,
+          "partnerCategory": "ordinary",
+          "paperReturnApplication": false,
+          "regionalPosition": false,
+          "employerAnnualTurnover": 10000000,
+          "citizenship": {
+            "concessionCard": "none",
+            "otherExemption": false,
+            "qualifyingPermanentForcesDays": 0,
+            "previousApplicationWithTest": "none"
+          }
+        },
+        "english": {
+          "passport": "GB"
+        },
+        "pathway": "AU-858"
+      },
+      "locale": "zh-CN",
+      "link": "eyJjb3VudHJ5IjoiYXUiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJjb21wbGV0ZWQiOnRydWUsInN0ZXAiOjYsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0zMCIsImRhdGVPZkJpcnRoIjoiMTk5MC0wNy0xMiIsImZpcnN0QXJyaXZhbCI6IjIwMjAtMDktMDUiLCJ2aXNhcyI6W3sic3ViY2xhc3MiOiJvdGhlci10ZW1wb3JhcnkiLCJmcm9tIjoiMjAyNi0xMS0yMCJ9XSwidHJpcHMiOltdLCJsb2NhdGlvbkF0QXBwbGljYXRpb24iOiJvZmZzaG9yZSIsImxvY2F0aW9uQXREZWNpc2lvbiI6Im9uc2hvcmUiLCJwZXJtaXNzaWJsZU9uc2hvcmVWaXNhIjp0cnVlLCJub0Z1cnRoZXJTdGF5Ijoid2FpdmVkLXNraWxsZWQiLCJzZWN0aW9uNDhIaXN0b3J5Ijoibm9uZSIsImNpdGl6ZW5zaGlwIjp7Im1lZGljYWxCcmFuY2giOiJub25lIn0sImZlZXMiOnsicGFjaWZpY1JlZ2lvbmFsUGFzc3BvcnQiOmZhbHNlLCJhZGRpdGlvbmFsQWR1bHRzIjoxLCJhZGRpdGlvbmFsTWlub3JzIjoxLCJjaGFyZ2VhYmxlUHJpbWFyeUFwcGxpY2FudCI6ZmFsc2UsImNoYXJnZWFibGVBZGRpdGlvbmFsQWR1bHRzIjowLCJwYXJ0bmVyQ2F0ZWdvcnkiOiJvcmRpbmFyeSIsInBhcGVyUmV0dXJuQXBwbGljYXRpb24iOmZhbHNlLCJyZWdpb25hbFBvc2l0aW9uIjpmYWxzZSwiZW1wbG95ZXJBbm51YWxUdXJub3ZlciI6MTAwMDAwMDAsImNpdGl6ZW5zaGlwIjp7ImNvbmNlc3Npb25DYXJkIjoibm9uZSIsIm90aGVyRXhlbXB0aW9uIjpmYWxzZSwicXVhbGlmeWluZ1Blcm1hbmVudEZvcmNlc0RheXMiOjAsInByZXZpb3VzQXBwbGljYXRpb25XaXRoVGVzdCI6Im5vbmUifX0sImVuZ2xpc2giOnsicGFzc3BvcnQiOiJHQiJ9LCJwYXRod2F5IjoiQVUtODU4In19",
+      "direct": {
+        "header": "mggySbtoBoUCp7LBA9yyT0J-Ji1DvglcUdcU2htDn0E",
+        "pathways": {
+          "AU-858": {
+            "checks": "TXaHNNq-_tZ0RcmvNdDzKGlfNdbToUemHT4-zXvNYx8",
+            "summary": "UUoCzZsoRx7DqmGOiU0pqNK-x8gbuNebgkWvponhWjI",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "sjAT1NlaVN6mK_7blaqLhX8ZPeppW64kuGFJRcPlhQ0",
+                "expected": "mzV_ODaX9YyAKBCdppi16uD1dZxoi5nAKWxpZwvODCI",
+                "status": [
+                  "UNKNOWN",
+                  "MET"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "web": {
+        "header": "mggySbtoBoUCp7LBA9yyT0J-Ji1DvglcUdcU2htDn0E",
+        "pathways": {
+          "AU-858": {
+            "checks": "unYq6iMbQwcaR-07K2R7osl7rO00ez58PHML_0Vhn3Y",
+            "summary": "UUoCzZsoRx7DqmGOiU0pqNK-x8gbuNebgkWvponhWjI",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "z8aafXvprJ_myKcIZG3huvlv6PK0fsQSc7_LUPvEYqo",
+                "expected": "fu-WxmtS91ibuggBC4qK9oQ1ekQ6jfWS9WdbTZac2pw",
+                "status": [
+                  "UNKNOWN",
+                  "MET"
+                ]
               }
             }
           }
@@ -1783,7 +2501,9 @@
           "pacificRegionalPassport": false
         },
         "regional": {
-          "assessmentYears": [2025],
+          "assessmentYears": [
+            2025
+          ],
           "regionalCondition": "complied",
           "changeNotice": "complied",
           "evidenceAndInterview": "complied"
@@ -1831,7 +2551,9 @@
         "minute": 1000,
         "weather": "cloudy",
         "place": "station",
-        "done": ["leave"],
+        "done": [
+          "leave"
+        ],
         "talked": [],
         "gifted": [],
         "deliveries": []
@@ -1845,8 +2567,13 @@
       "friendship": {},
       "plots": [],
       "heard": [],
-      "flags": ["quarter-board-conversation", "quarter-board-working-bee"],
-      "firedEvents": ["opening-nurse"],
+      "flags": [
+        "quarter-board-conversation",
+        "quarter-board-working-bee"
+      ],
+      "firedEvents": [
+        "opening-nurse"
+      ],
       "eventQueue": [],
       "randomState": -63941190,
       "log": [
@@ -2309,7 +3036,9 @@
         "pacificRegionalPassport": false
       },
       "regional": {
-        "assessmentYears": [2025],
+        "assessmentYears": [
+          2025
+        ],
         "regionalCondition": "complied",
         "changeNotice": "complied",
         "evidenceAndInterview": "complied"

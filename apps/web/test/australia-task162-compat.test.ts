@@ -46,7 +46,21 @@ function expectResult(result: CountryResult, expected: Baseline) {
   expect(pathways.map(({ id }) => id)).toEqual(Object.keys(expected.pathways));
   for (const { id, checks, ...summary } of pathways) {
     const prior = expected.pathways[id]!;
-    expect(digest(summary), id).toBe(prior.summary);
+    const comparable = { ...summary };
+    const feePending = checks.some(
+      (check) =>
+        check.id === 'AU-FEES-APPLICATION' &&
+        check.pendingDetails?.includes('PD-551'),
+    );
+    expect(summary.pendingDetails?.includes('PD-551') ?? false, id).toBe(
+      feePending,
+    );
+    if (feePending) {
+      const unchanged = summary.pendingDetails!.filter((pd) => pd !== 'PD-551');
+      if (unchanged.length) comparable.pendingDetails = unchanged;
+      else delete comparable.pendingDetails;
+    }
+    expect(digest(comparable), id).toBe(prior.summary);
     const other = {};
     const budgetIds = [];
     for (const { id: checkId, ...output } of checks) {

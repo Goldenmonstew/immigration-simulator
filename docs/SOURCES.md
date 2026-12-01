@@ -3768,6 +3768,9 @@ HTML 页，按问题号定位（页内锚点 `#q01`–`#q17`）。Q1：特別永
 
 卷 1 逐项核对 regs 1.03、2.05、2.07AG、2.12C、5.37 及 Sch 1 items 1113、1114B、1124B、1128、1129、1137、1138、1139、1214C、1220A，与 SRC-200 卷 1 对应段落逐字一致。卷 2 核对改革前的 600.611–600.615、601.611、651.611。卷 3 Sch 8 cl 8503 记录条件原文。官方 All versions 列明 2026-11-28 起另适用 SRC-560、SRC-600、SRC-601，目录与已经合并的卷册一起核对。
 
+- Reg 2.05(4) 为一般豁免依据，(4AA) 为 8503 的技术类别豁免，(4AB) 为符合 reg 2.06AAB(2) 的 Safe Haven Enterprise visa 现持有人或符合法定条件的前持有人的 8503 豁免。(5A) 仅对 8534。
+- Reg 2.07AG(1) 对按 (4AA) 获 8503 豁免的人限制可有效递交的实质签证类别，条文没有 s 46(1A)(b) 的最近入境条件。(2) 单列按 (5A) 获 8534 豁免的人。境外效力按 PD-455 处理。
+
 - `policy-sources/2026-12-01-au-migration-regulations-c293-vol1.html` → <https://www.legislation.gov.au/F1996B03551/2026-11-13/2026-11-13/text/original/epub/OEBPS/document_1/document_1.html>
 - `policy-sources/2026-12-01-au-migration-regulations-c293-vol2.html` → <https://www.legislation.gov.au/F1996B03551/2026-11-13/2026-11-13/text/original/epub/OEBPS/document_2/document_2.html>
 - `policy-sources/2026-12-01-au-migration-regulations-c293-vol3.html` → <https://www.legislation.gov.au/F1996B03551/2026-11-13/2026-11-13/text/original/epub/OEBPS/document_3/document_3.html>
@@ -3789,6 +3792,6 @@ Details 列 C02（F2024C01233）。同日复取正文，SHA-256 与 SRC-204 快�
 
 ### SRC-683 澳大利亚 · Australian Citizenship Regulation 2016，现行版本登记
 
-Details 列 C23（F2026C00596）。同日复取正文，SHA-256 与 SRC-209 快照一致。Sch 3 items 5–18 核对 conferral 的普通、优惠、其他类别、免缴及重新申请口径。
+Details 列 C23（F2026C00596）。同日复取正文，SHA-256 与 SRC-209 快照一致。Sch 3 items 5–18 核对 conferral 的普通、优惠、其他类别、免缴及重新申请口径。 Items 7–8 的重申免缴要核对类别、拒绝原因与重申期限。Item 8 不以参加前次入籍考试为前提。Items 17–18 另列曾参加考试的重申费率，须先核对 item 8 等除外条款（PD-551）。
 
 - `policy-sources/2026-12-01-au-citizenship-regulation-register.html` → <https://www.legislation.gov.au/F2016L01916/latest/details>

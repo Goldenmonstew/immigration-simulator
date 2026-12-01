@@ -59,6 +59,8 @@ export const auFormZh = {
     '按时间顺序填写澳洲签证，含过桥签和访客签证。特殊目的签及船员签无需填写。新的实质签证生效即终止前一份签证；仍有效或已被新签终止的签证到期日可留空。',
   'au.form.visitorApplicationDateHint':
     '填这份访客签证的原申请递交日。申请日从 {visitorFrom} 起且最近一次入境后持有过这份签证，境内递交其他实质签证前须有适用的豁免。请同时填写出入境记录，确认没有出境也可明确勾选。',
+  'au.form.visitorWaiverHint':
+    '按这份签证的正式 8503 豁免决定作答。技术类豁免可能在再次入境或改为境外递交后仍限制签证类别。旧题的待批答案只有能对应同一份签证时才以这里的获准日期更新。',
   'au.form.visitorWaiverDateHint':
     '已获豁免，填决定日期。明确未获豁免，填最后核实仍未获豁免的日期。只提交豁免申请时选“未获豁免”。',
   'au.form.tripsHint': '每次离开澳大利亚填一行，计划中的出行也可填入。',
@@ -438,6 +440,8 @@ export const auFormZh = {
   'au.option.waived-general': '已获豁免：按 reg 2.05(4) 等不限签证类别的依据',
   'au.option.waived-skilled':
     '已获豁免：按 reg 2.05(4AA) 或 (5A)（只可递交技术类签证）',
+  'au.option.visitor-waived-general': '已获 8503 豁免：reg 2.05(4) 或 (4AB)',
+  'au.option.visitor-waived-skilled': '已获 8503 技术类豁免：reg 2.05(4AA)',
   'au.option.waiver-pending': '已申请豁免，等待决定',
   'au.option.not-waived': '已确认未获豁免',
   'au.option.barred': '受限制且未获豁免',
@@ -651,6 +655,8 @@ export const auFormEn: Record<keyof typeof auFormZh, string> = {
     'Enter Australian visas in date order, including bridging and visitor visas. Exclude special purpose and maritime crew visas. A new substantive visa ends an earlier one. Leave the end date blank if the visa is still in effect or was ended by a later grant.',
   'au.form.visitorApplicationDateHint':
     'Enter the date you applied for this visitor visa. If you applied on or after {visitorFrom} and held this visa since your last entry, you need an applicable waiver before applying in Australia for another substantive visa. Record your travel history or confirm you made no trips.',
+  'au.form.visitorWaiverHint':
+    'Use the formal 8503 waiver decision for this visa. A skilled waiver can still restrict the visa class after re-entry or when lodging offshore. The decision date updates a pending answer in the general question only when both answers refer to the same visa.',
   'au.form.visitorWaiverDateHint':
     'For an approved waiver, enter the decision date. If you confirmed no waiver was granted, enter the date you last checked. Select “Confirmed no waiver granted” if your request is still pending.',
   'au.form.tripsHint':
@@ -1118,6 +1124,10 @@ export const auFormEn: Record<keyof typeof auFormZh, string> = {
     'Waiver granted under reg 2.05(4) or another ground not limited to certain visas',
   'au.option.waived-skilled':
     'Waiver granted under reg 2.05(4AA) or (5A) (skilled visas only)',
+  'au.option.visitor-waived-general':
+    '8503 waiver granted under reg 2.05(4) or (4AB)',
+  'au.option.visitor-waived-skilled':
+    '8503 skilled waiver granted under reg 2.05(4AA)',
   'au.option.waiver-pending': 'Waiver requested and pending decision',
   'au.option.not-waived': 'Confirmed no waiver granted',
   'au.option.barred': 'Barred and not waived',

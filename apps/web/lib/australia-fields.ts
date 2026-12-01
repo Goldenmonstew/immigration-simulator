@@ -122,7 +122,7 @@ const choice = (
   options: readonly AuOption[],
   label: AuFieldName = name as AuFieldName,
   required = false,
-): AustraliaField => ({
+): Extract<AustraliaField, { type: 'choice' }> => ({
   name,
   label,
   type: 'choice',
@@ -172,14 +172,25 @@ const section48Options = [
 ] as const;
 const complianceOptions = ['complied', 'minor-breach', 'not-complied'] as const;
 const findingOptions = ['confirmed', 'refused', 'pending'] as const;
-const visitorFields = [
+const visitorFields: AustraliaField[] = [
   date(
     'visitorApplicationDate',
     false,
     'visitorApplicationDate',
     'visitorApplicationDateHint',
   ),
-  choice('visitorWaiver', ['not-waived', 'waived-general', 'waived-skilled']),
+  {
+    ...choice('visitorWaiver', [
+      'not-waived',
+      'waived-general',
+      'waived-skilled',
+    ]),
+    hint: 'visitorWaiverHint',
+    labels: {
+      'waived-general': 'visitor-waived-general',
+      'waived-skilled': 'visitor-waived-skilled',
+    },
+  },
   date(
     'visitorWaiverDate',
     false,

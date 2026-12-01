@@ -791,7 +791,7 @@ test('visitor fields use the same scope for the questionnaire, share and evaluat
 });
 
 test('visitor waiver readback rejects empty and unknown enum values on both draft and share boundaries', () => {
-  for (const visitorWaiver of ['', 'unknown-value']) {
+  for (const visitorWaiver of ['', 'unknown-value', 'waived-5A', '8534']) {
     const invalid = {
       version: 1,
       step: 0,
@@ -814,3 +814,209 @@ test('visitor waiver readback rejects empty and unknown enum values on both draf
     expect(decodeDraft(au, link)).toBeUndefined();
   }
 });
+
+const datedVisitorDraft: AustraliaDraft = {
+  version: 1,
+  step: 0,
+  completed: true,
+  simulationDate: '2026-12-01',
+  pathway: 'AU-186-DE',
+  firstArrival: '2020-01-01',
+  trips: [],
+  locationAtApplication: 'onshore',
+  permissibleOnshoreVisa: true,
+  noFurtherStay: 'waiver-pending',
+  visas: [
+    {
+      subclass: '600',
+      from: '2026-11-29',
+      to: '2026-11-30',
+      visitorApplicationDate: '2026-11-28',
+      visitorWaiver: 'waived-general',
+      visitorWaiverDate: '2026-12-02',
+    },
+  ],
+};
+
+test('date changes preserve the earlier answer and the dated approval through draft and link readback', () => {
+  for (const [date, expectation] of [
+    ['2026-12-01', 'NOT_MET'],
+    ['2026-12-02', 'UNKNOWN'],
+    ['2026-12-03', 'MET'],
+  ] as const) {
+    const draft = editField(datedVisitorDraft, 'au-simulationDate', date);
+    expect(draft.visas).toEqual(datedVisitorDraft.visas);
+    expect(draft.noFurtherStay).toBe('waiver-pending');
+    for (const readback of [
+      au.decodeDraft(JSON.parse(JSON.stringify(draft))),
+      decodeDraft(au, encodeDraft(au, draft)),
+    ]) {
+      expect(readback?.visas).toEqual(datedVisitorDraft.visas);
+      expect(readback?.noFurtherStay).toBe('waiver-pending');
+      expect(status(readback!, 'AU-186-DE', 'AU-lodgement-location')).toBe(
+        expectation,
+      );
+    }
+  }
+  const moved = editField(datedVisitorDraft, 'au-simulationDate', '2026-11-28');
+  expect(moved.visas).toEqual(datedVisitorDraft.visas);
+  const knobs = au.whatif!.initial(moved);
+  const restored = au.whatif!.apply(moved, {
+    ...knobs,
+    simulationDate: '2026-12-03',
+  });
+  expect(restored.visas).toEqual(datedVisitorDraft.visas);
+  expect(status(restored, 'AU-186-DE', 'AU-lodgement-location')).toBe('MET');
+});
+
+test.each(['zh-CN', 'en'] as const)(
+  'the %s visitor waiver choices are specific to condition 8503',
+  (locale) => {
+    const markup = form(datedVisitorDraft, undefined, {}, locale);
+    const select = markup.match(
+      /<select[^>]+id="au-visas-0-visitorWaiver"[^>]*>(.*?)<\/select>/,
+    )?.[1];
+    expect(select).toContain(t('au.option.visitor-waived-skilled', locale));
+    expect(select).toContain(t('au.option.visitor-waived-general', locale));
+    expect(select).not.toContain('(5A)');
+  },
+);
+
+test.each([
+  [
+    'future visa',
+    [
+      'AU-186-DE',
+      'AU-858',
+      'AU-PARTNER',
+      'AU-RRV',
+      'AU-CITIZENSHIP',
+      undefined,
+    ],
+    [],
+    '2026-12-04',
+    'onshore',
+  ],
+  [
+    'old visa after last entry',
+    [
+      'AU-186-DE',
+      'AU-858',
+      'AU-PARTNER',
+      'AU-RRV',
+      'AU-CITIZENSHIP',
+      undefined,
+    ],
+    [],
+    '2026-11-29',
+    'onshore',
+  ],
+  [
+    'offshore',
+    [
+      'AU-186-DE',
+      'AU-858',
+      'AU-PARTNER',
+      'AU-RRV',
+      'AU-CITIZENSHIP',
+      undefined,
+    ],
+    [],
+    '2026-11-29',
+    'offshore',
+  ],
+  [
+    'same-day round trip',
+    [
+      'AU-186-DE',
+      'AU-858',
+      'AU-PARTNER',
+      'AU-RRV',
+      'AU-CITIZENSHIP',
+      undefined,
+    ],
+    ['visitorApplicationDate'],
+    '2026-11-29',
+    'onshore',
+  ],
+] as const)(
+  '%s shares only visitor answers read by the selected lodgement rule',
+  (scenario, pathways, mandatoryFields, from, locationAtApplication) => {
+    const keys = [
+      'visitorApplicationDate',
+      'visitorWaiver',
+      'visitorWaiverDate',
+    ] as const;
+    for (const pathway of pathways) {
+      for (const visitorWaiver of [
+        'not-waived',
+        'waived-general',
+        'waived-skilled',
+        undefined,
+      ] as const) {
+        const simulationDate = '2026-12-03';
+        const trips =
+          scenario === 'same-day round trip'
+            ? [{ departed: simulationDate, returned: simulationDate }]
+            : [{ departed: '2026-11-30', returned: '2026-12-02' }];
+        const draft: AustraliaDraft = {
+          ...datedVisitorDraft,
+          noFurtherStay: 'clear',
+          pathway,
+          simulationDate,
+          locationAtApplication,
+          locationAtDecision: locationAtApplication,
+          partner: {
+            stream: locationAtApplication,
+            onshoreStatus: 'substantive',
+          },
+          trips,
+          visas: [
+            {
+              ...datedVisitorDraft.visas![0],
+              from,
+              to: from > simulationDate ? undefined : '2026-11-30',
+              visitorWaiver,
+            },
+          ],
+        };
+        const validForRoute =
+          pathway !== 'AU-CITIZENSHIP' && scenario !== 'future visa';
+        const lastEntryCheck = validForRoute && mandatoryFields.length > 0;
+        const classCheck = validForRoute && pathway !== 'AU-186-DE';
+        const expectedKeys = keys.filter((key) => {
+          if (key === 'visitorApplicationDate') return lastEntryCheck;
+          if (key === 'visitorWaiver') return lastEntryCheck || classCheck;
+          return (
+            (lastEntryCheck && !!visitorWaiver) ||
+            (classCheck && visitorWaiver === 'waived-skilled')
+          );
+        });
+        form(draft);
+        const visible = keys.filter((key) => fields.has('au-visas-0-' + key));
+        expect(visible, String(pathway)).toEqual(expectedKeys);
+        const shared = decodeDraft(au, encodeDraft(au, draft))!;
+        expect(shared.visas).toBeDefined();
+        expect(
+          keys.filter((key) => shared.visas?.[0][key] !== undefined),
+        ).toEqual(
+          expectedKeys.filter((key) => draft.visas?.[0][key] !== undefined),
+        );
+        expect(draft.visas?.[0].visitorWaiverDate).toBe('2026-12-02');
+        expect(au.run(shared, 'en')).toEqual(au.run(draft, 'en'));
+        if (classCheck && visitorWaiver === 'waived-skilled') {
+          const path = pathway ?? 'AU-858';
+          const id =
+            path === 'AU-PARTNER'
+              ? 'AU-PARTNER-onshore-status'
+              : path === 'AU-RRV'
+                ? 'AU-RRV-clearance'
+                : 'AU-lodgement-location';
+          expect(status(shared, path, id)).toBe(
+            locationAtApplication === 'offshore' ? 'UNKNOWN' : 'NOT_MET',
+          );
+        }
+      }
+    }
+  },
+);

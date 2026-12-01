@@ -1,3 +1,4 @@
+import { auCharges } from '@uk-immigration/policy-data';
 import { describe, expect, test } from 'vitest';
 import { commonChecks, auNotes } from '../src/australia-common';
 import type { AuFullPathId, AuFullRequest } from '../src/australia-full';
@@ -660,3 +661,60 @@ test('verified fees distinguish the old cutoff, surcharge commencement, and firs
     });
   }
 });
+
+test.each([
+  ['none', 0, false, 'UNKNOWN', '595'],
+  ['2015-10-01', 0, false, 'UNKNOWN', '365'],
+  [undefined, 0, false, 'UNKNOWN', undefined],
+  ['none', 0, true, 'MET', '0'],
+  ['2015-10-01', 90, false, 'MET', '0'],
+] as const)(
+  'citizenship budget keeps possible reapplication exemptions open (prior test %s, service %s, exemption %s)',
+  (
+    previousApplicationWithTest,
+    qualifyingPermanentForcesDays,
+    otherExemption,
+    status,
+    amount,
+  ) => {
+    const check = cost('AU-CITIZENSHIP', {
+      simulationDate: '2026-11-30',
+      citizenship: { medicalBranch: 'none' },
+      fees: {
+        citizenship: {
+          concessionCard: 'none',
+          otherExemption,
+          qualifyingPermanentForcesDays,
+          previousApplicationWithTest,
+        },
+      },
+    });
+    expect(check.status).toBe(status);
+    if (amount !== undefined) {
+      expect(check.explanation).toContain('AUD ' + amount + '.');
+      if (status === 'UNKNOWN') {
+        expect(check.pendingDetails).toContain('PD-551');
+        expect(check.explanation).toContain('Sch 3 items 7–8');
+      }
+    }
+    expect(check.sources).toEqual(
+      expect.arrayContaining(auCharges.verifiedThrough.sources),
+    );
+  },
+);
+
+test.each([false, true])(
+  'an unstated combined partner stream cannot confirm the tariff (Pacific passport %s)',
+  (pacificRegionalPassport) => {
+    expect(
+      cost('AU-PARTNER', {
+        simulationDate: '2026-11-27',
+        fees: {
+          ...fees,
+          pacificRegionalPassport,
+          partnerCategory: 'qualifying-current-300',
+        },
+      }).status,
+    ).toBe('UNKNOWN');
+  },
+);

@@ -204,6 +204,8 @@ export const australiaWhatIf: CountryWhatIf<AustraliaDraft, AustraliaWhatIf> = {
       : draft.simulationDate;
     const next: AustraliaDraft = {
       ...draft,
+      // Reassess the saved dates after moving lodgement or changing trips.
+      visas: stored.visas,
       simulationDate,
       noTrips: knobs.noTrips || undefined,
     };

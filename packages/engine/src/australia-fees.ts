@@ -1,12 +1,14 @@
 import {
   auCharges as charges,
   auPublicCriteria,
+  australiaFull2026_11,
 } from '@uk-immigration/policy-data';
 import { checker } from './australia-check';
 import type { AuFullPathId, AuFullRequest } from './australia-full';
 import { functionalEnglish } from './australia-skilled';
 import type { CountryCheck } from './country-result';
 import { fullYears } from './dates';
+import { textFor } from './rule';
 import type { IsoDate } from './types';
 
 export interface AuFeeAnswers {
@@ -91,23 +93,40 @@ function citizenshipBudget(r: AuFullRequest) {
       total = concession ? params.otherConcession : params.other;
     else total = concession ? params.generalConcession : params.general;
   }
+  // Items 7–8 can apply even without a prior test. The questionnaire does
+  // not establish the refusal ground or either of the reapplication deadlines.
+  const possibleFreeReapplication =
+    r.simulationDate > australiaFull2026_11.asOf &&
+    total !== undefined &&
+    total !== 0;
+  const adviceZh = possibleFreeReapplication
+    ? ' 此前仅因居住要求被拒且在法定期限内重申时可能免缴（Sch 3 items 7–8，PD-551）。'
+    : '';
+  const adviceEn = possibleFreeReapplication
+    ? ' A timely reapplication after a refusal solely on residence grounds may be free (Sch 3 items 7–8, PD-551).'
+    : '';
   const amountZh =
     total === undefined
       ? '请补充年龄、申请类别、优惠卡、免收费及重申情况。'
-      : `本次申请 ${money(total)}。`;
+      : possibleFreeReapplication
+        ? `未适用重申免缴时，暂估 ${money(total)}。`
+        : `本次申请 ${money(total)}。`;
   const amountEn =
     total === undefined
       ? 'Confirm age, eligibility category, concession, exemption and prior application.'
-      : `This application costs ${money(total)}.`;
+      : possibleFreeReapplication
+        ? `Estimated fee before any reapplication exemption: ${money(total)}.`
+        : `This application costs ${money(total)}.`;
   const result = checker(r.locale)(
     budgetId,
-    total === undefined ? undefined : true,
+    total === undefined || possibleFreeReapplication ? undefined : true,
     '入籍申请费用',
     'Citizenship application fee',
-    `${amountZh} 普通申请 ${money(params.general)}，优惠 ${money(params.generalConcession)}；其他类别 ${money(params.other)}，优惠 ${money(params.otherConcession)}。符合条件且随家长同表的未满 ${params.childWithParentAge} 岁子女免费，入籍考试及重考免费。`,
-    `${amountEn} General eligibility ${money(params.general)} (concession ${money(params.generalConcession)}); other situations ${money(params.other)} (concession ${money(params.otherConcession)}). Eligible children under ${params.childWithParentAge} on their parent's form and citizenship tests or resits are free.`,
+    `${amountZh} 普通申请 ${money(params.general)}，优惠 ${money(params.generalConcession)}；其他类别 ${money(params.other)}，优惠 ${money(params.otherConcession)}。符合条件且随家长同表的未满 ${params.childWithParentAge} 岁子女免费，入籍考试及重考免费。${adviceZh}`,
+    `${amountEn} General eligibility ${money(params.general)} (concession ${money(params.generalConcession)}); other situations ${money(params.other)} (concession ${money(params.otherConcession)}). Eligible children under ${params.childWithParentAge} on their parent's form and citizenship tests or resits are free.${adviceEn}`,
     'SRC-209',
     'Sch 3 items 5–18',
+    possibleFreeReapplication ? 'PD-551' : undefined,
   );
   result.sources.push(
     ...charges.citizenship.sources.filter((s) => s.srcId !== 'SRC-209'),
@@ -396,6 +415,7 @@ export function feeChecks(id: AuFullPathId, r: AuFullRequest): CountryCheck[] {
   const asOf = charges.verifiedThrough.value;
   const historical = date < from;
   const projected = date > asOf;
+  const afterOriginalCutoff = date > australiaFull2026_11.asOf;
   return currentBudget(id, r, date).map((check) => {
     const en = r.locale === 'en';
     const timing = historical
@@ -409,10 +429,37 @@ export function feeChecks(id: AuFullPathId, r: AuFullRequest): CountryCheck[] {
         : en
           ? `Rates effective ${from}.`
           : `采用 ${from} 生效的费率。`;
+    const missingPartnerStream =
+      afterOriginalCutoff &&
+      id === 'AU-PARTNER' &&
+      !r.partnerApplication?.stream &&
+      !r.partner?.stream;
+    const qualification =
+      missingPartnerStream && check.status === 'MET'
+        ? textFor(r)(
+            ' 请确认合并申请是境内还是境外递交，以选定适用费率。',
+            ' Confirm the onshore or offshore stream at combined lodgement to identify the applicable tariff.',
+          )
+        : '';
     return {
       ...check,
-      status: historical || projected ? 'UNKNOWN' : check.status,
-      explanation: timing + ' ' + check.explanation,
+      status:
+        historical || projected || missingPartnerStream
+          ? 'UNKNOWN'
+          : check.status,
+      explanation: timing + ' ' + check.explanation + qualification,
+      sources: afterOriginalCutoff
+        ? [
+            ...check.sources,
+            ...charges.verifiedThrough.sources.filter(
+              (source) =>
+                !check.sources.some(
+                  ({ srcId, locator }) =>
+                    srcId === source.srcId && locator === source.locator,
+                ),
+            ),
+          ]
+        : check.sources,
     };
   });
 }

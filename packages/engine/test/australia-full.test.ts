@@ -1436,3 +1436,121 @@ test('checks the original onshore partner date and the scope of a skilled waiver
     'MET',
   );
 });
+
+test.each([
+  ['2026-12-01', '2026-12-02', 'NOT_MET'],
+  ['2026-12-02', '2026-12-02', 'UNKNOWN'],
+  ['2026-12-03', '2026-12-02', 'MET'],
+  ['2026-12-03', undefined, 'UNKNOWN'],
+  ['2026-12-03', '2026-11-28', 'UNKNOWN'],
+] as const)(
+  'a pending waiver on %s uses the matching approval dated %s',
+  (simulationDate, visitorWaiverDate, status) => {
+    const check = visitorCheck({
+      simulationDate,
+      noFurtherStay: 'waiver-pending',
+      visas: [
+        { ...visitorRow, visitorWaiver: 'waived-general', visitorWaiverDate },
+      ],
+    });
+    expect(check.status).toBe(status);
+    if (status === 'UNKNOWN') expect(check.pendingDetails).toContain('PD-550');
+    if (status === 'NOT_MET')
+      expect(check.explanation).not.toContain('已在本次递交前取得');
+  },
+);
+
+test.each(['600', '482', 'bridging', 'bridging-trt'] as const)(
+  'a pending waiver is unresolved when another eligible visa can account for it (%s)',
+  (subclass) => {
+    const check = visitorCheck({
+      simulationDate: '2026-12-03',
+      noFurtherStay: 'waiver-pending',
+      visas: [
+        { ...visitorRow, visitorWaiver: 'waived-general' },
+        { subclass, from: '2026-12-02' },
+      ],
+    });
+    if (subclass === '600' || subclass === '482') {
+      expect(check).toMatchObject({
+        status: 'UNKNOWN',
+        pendingDetails: ['PD-550'],
+      });
+      expect(check.explanation).not.toContain('本次递交前已取得');
+    } else expect(check.status).toBe('MET');
+  },
+);
+
+test.each([
+  ['AU-186-TRT', 'AU-lodgement-location', true],
+  ['AU-186-DE', 'AU-lodgement-location', true],
+  ['AU-189-PT', 'AU-lodgement-location', true],
+  ['AU-189-HK', 'AU-lodgement-location', true],
+  ['AU-190', 'AU-lodgement-location', true],
+  ['AU-191', 'AU-lodgement-location', true],
+  ['AU-191-HK', 'AU-lodgement-location', true],
+  ['AU-858', 'AU-lodgement-location', false],
+  ['AU-RRV', 'AU-RRV-clearance', false],
+  ['AU-PARTNER', 'AU-PARTNER-onshore-status', false],
+] as const)(
+  'reg 2.07AG(1) still applies to %s after re-entry or a location change',
+  (pathway, id, allowed) => {
+    for (const location of ['onshore', 'offshore'] as const) {
+      for (const [visitorWaiverDate, expected, pd] of [
+        [
+          '2026-12-01',
+          allowed ? 'MET' : location === 'onshore' ? 'NOT_MET' : 'UNKNOWN',
+          !allowed && location === 'offshore' ? 'PD-455' : undefined,
+        ],
+        [
+          '2026-12-03',
+          allowed ? 'MET' : 'UNKNOWN',
+          allowed ? undefined : 'PD-550',
+        ],
+        ['2026-12-04', 'MET', undefined],
+        [
+          undefined,
+          allowed ? 'MET' : 'UNKNOWN',
+          allowed ? undefined : 'PD-550',
+        ],
+      ] as const) {
+        const check = get(pathway, id, {
+          ...visitorLodgement,
+          simulationDate: '2026-12-03',
+          locationAtApplication: location,
+          partner: { stream: location, onshoreStatus: 'substantive' },
+          trips: [{ departed: '2026-11-29', returned: '2026-12-02' }],
+          visas: [
+            {
+              ...visitorRow,
+              visitorWaiver: 'waived-skilled',
+              visitorWaiverDate,
+            },
+          ],
+        });
+        expect(check.status, [location, visitorWaiverDate].join(' ')).toBe(
+          expected,
+        );
+        if (pd) expect(check.pendingDetails).toContain(pd);
+      }
+    }
+  },
+);
+
+test.each([
+  ['2026-11-30', 'NOT_MET'],
+  ['2026-12-01', 'UNKNOWN'],
+  ['2026-12-02', 'MET'],
+] as const)(
+  'a same-day round trip makes the last entry uncertain only at lodgement on %s',
+  (simulationDate, expected) => {
+    const check = visitorCheck({
+      simulationDate,
+      trips: [{ departed: '2026-12-01', returned: '2026-12-01' }],
+      visas: [{ ...visitorRow, visitorWaiverDate: '2026-12-03' }],
+    });
+    expect(check.status).toBe(expected);
+    if (expected === 'UNKNOWN')
+      expect(check.pendingDetails).toContain('PD-550');
+  },
+);

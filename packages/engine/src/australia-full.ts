@@ -9,7 +9,11 @@ import {
   type AuVisa,
 } from './australia';
 import { instalmentChecks } from './australia-fees';
-import { checker, withNoFurtherStay } from './australia-check';
+import {
+  australiaActiveVisitorVisas,
+  checker,
+  withNoFurtherStay,
+} from './australia-check';
 import {
   auNotes,
   commonChecks,
@@ -234,7 +238,7 @@ function locationChecks(id: AuFullPathId, r: AuFullRequest): CountryCheck[] {
             : true;
     result.push(
       withNoFurtherStay(
-        { ...r, pathway: id },
+        r,
         check(
           'AU-lodgement-location',
           valid,
@@ -249,7 +253,7 @@ function locationChecks(id: AuFullPathId, r: AuFullRequest): CountryCheck[] {
           'SRC-200',
           'Sch 1 item ' + item,
         ),
-        id.split('-')[1],
+        id,
       ),
     );
   }
@@ -806,8 +810,11 @@ function assess(r: AuFullRequest, project: boolean): CountryResult {
     if (project && due && due > r.simulationDate) {
       // A current nomination or test may expire before the projected residence date.
       // Recheck that one date; it is an eligibility date only if all requirements pass.
-      const then = assess({ ...r, pathway: id, simulationDate: due }, false)
-        .columns[0].pathways[0].status;
+      const visas = australiaActiveVisitorVisas({ ...r, pathway: id });
+      const then = assess(
+        { ...r, pathway: id, simulationDate: due, visas },
+        false,
+      ).columns[0].pathways[0].status;
       status = then === 'MET' ? 'FUTURE' : then;
     }
     const generalResidence =

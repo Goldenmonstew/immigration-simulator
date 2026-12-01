@@ -68,3 +68,49 @@
 
 - 这次核对也确认 Compilation 293 的 F2026L01500 调整 485 的首次递交及家属要求，SRC-601 调整 417／462。问卷目前从已持有的前置签证开始计算，申请这些前置签证本身属另项范围。
 - 早期 600 的不同类别可能强制或酌情附加 8503。继续以批签信、VEVO 与原有问卷自报核对。需自动还原早期 600 条件时，可另行核对类别、旧条文及特殊个案。
+
+## 审核修正（review162-1）
+
+### 1. 做了什么
+
+建议的 commit 分三组。
+
+- `Fix: 仅确认可判定的澳大利亚预算费档（review162-1）`，涉及 `packages/engine/src/australia-fees.ts`、`packages/engine/test/australia-common.test.ts`。入籍重申可能免缴时保留 `UNKNOWN`（PD-551）。合并配偶申请缺递交类别时同样待确认。新核对区间的预算附 `verifiedThrough.sources`。
+- `Fix: 分开核对访客签证持有期和豁免范围（review162-1）`，涉及 `packages/engine/src/{australia,australia-check,australia-family,australia-full,index}.ts`、`packages/engine/test/australia-full.test.ts`、`apps/web/i18n/countries/australia-form.ts`、`apps/web/lib/{australia-draft,australia-fields,australia-whatif}.ts`、`apps/web/test/australia-questionnaire.test.tsx`。旧「等待豁免」能唯一对应逐签证决定时按获准日评估，无法对应或同日先后会改变结论时按 PD-550 输出 `UNKNOWN`。SRC-069 s 46(1A) 单独核对境内递交的最近入境范围。SRC-680 vol 1 reg 2.07AG(1) 的类别限制在再次入境后仍适用，境外清单外递交按 PD-455 待确认。逐签证选项只列 reg 2.05(4)、(4AA)、(4AB)。引擎、题面和分享共用逐路径、逐递交日的判断。改日期保留本机证据。
+- `Test: 补澳大利亚旧草稿和分享回归（review162-1）`，涉及 `apps/web/test/{australia-task162-compat.test.ts,fixtures/australia-task162-main.json}`、`docs/{SOURCES,pending-details}.md`、`docs/tasks/reports/162-au-asof.md`、`PROGRESS.md`（2362–2364）。补入籍重申和旧豁免答案的主分支夹具，登记法条定位。
+
+2026-11-24 至 2026-12-01 核对区间逐项确认如下。表中的「可确定」以该费档的答项具备为前提，缺少对金额有影响的答项时保留 `UNKNOWN`。主分支先前已覆盖的费率日期沿用其输出。
+
+| 预算项 | 可确定／仍待确认 | 依据 |
+|---|---|---|
+| 186 TRT／Direct Entry 第一期 | 可确定，按主申护照与合并申请人数及年龄档 | SRC-680 vol 1 Sch 1 item 1114B(2)(a)，reg 1.03 |
+| 186 TRT／Direct Entry 第二期 | 可确定，按内政部对主申及成年副申的应缴评定和适用免缴情形 | SRC-680 vol 1 Sch 1 item 1114B(2)(b) rows 1–4 |
+| 189 打分类第一、二期 | 可确定，按第一期护照与家属档，以及成年副申的第二期应缴人数 | SRC-680 vol 1 Sch 1 item 1137(3)–(4) |
+| 189 香港类第一、二期 | 可确定，按第一期护照与家属档，以及主申与成年副申的第二期应缴情况 | SRC-680 vol 1 Sch 1 item 1137(4J)–(4K) |
+| 190 第一、二期 | 可确定，按第一期护照与家属档，以及成年副申的第二期应缴人数 | SRC-680 vol 1 Sch 1 item 1138(2) |
+| 191 偏远地区类第一、二期 | 可确定，按第一期护照与家属档，第二期为零 | SRC-680 vol 1 Sch 1 item 1139(2)(a)(i)–(ii)、(b) |
+| 191 香港类第一、二期 | 可确定，按第一期护照与家属档，以及主申与成年副申的第二期应缴情况 | SRC-680 vol 1 Sch 1 item 1139(2)(a)(iii)–(iv)、(b) |
+| 858 第一、二期 | 可确定，按第一期护照与家属档，以及主申与成年副申的第二期应缴情况 | SRC-680 vol 1 Sch 1 item 1113(2) |
+| 820／801 普通、符合条件的现持 300 或曾持 300，及 309／100 普通合并递交 | 可确定，按递交类别、护照及家属档。境内合并递交还按生效日与护照档计附加费。缺递交类别或另行递交的副申缺个案条件时仍待确认 | SRC-680 vol 1 Sch 1 items 1124B(2)、1129(2)、1214C(2)、1220A(2)，SRC-600 Sch 1 items 7、11、17–18 |
+| 155／157 返程费及纸质附加费 | 可确定，按护照档与获准递交方式逐人计算 | SRC-680 vol 1 Sch 1 item 1128(2)，reg 2.12C(7)–(9)，SRC-066 Apply on paper |
+| 186 TRT／Direct Entry 雇主提名费 | 可确定，TRT 按岗位地区，186 Direct Entry 按 ENS 档 | SRC-680 vol 1 regs 5.19(10)、5.37(2)–(3) |
+| 186 TRT／Direct Entry SAF 培训税 | 可确定，按雇主营业额档 | SRC-204 s 6(2)，现行版本登记 SRC-682 |
+| 入籍已确认的服役、合格历史儿童移民、无国籍或子女随同免缴 | 可确定，费用为零 | SRC-209 Sch 3 items 5、6、9、15，现行版本登记 SRC-683 |
+| 入籍普通、优惠、其他类别及前次参加考试的重申 | 仍待确认。现有答项无法排除前次仅因居住要求被拒且及时重申的免缴。前次考试日期只用于估算费档 | SRC-209 Sch 3 items 7–8、10、13–18，PD-551 |
+
+### 2. 怎么验证的
+
+- 在隔离目录从 `origin/main`（`e2874c3c`）生成 13 组旧输入及编码链接，覆盖 11 条路径。对照直接评估、本地草稿、两种链接入口和旧游戏存档及结局。结果逐项比对检查、说明、来源、最早日期与待定项，限定差异为费率核对及其待定项。
+- 表驱动与枚举用例覆盖旧待批与逐签证证据的对应关系、日期前后及同日、再次入境、全部签证路径的类别限制、逐签证 8503 双语选项、未来及已失效签证的题面与分享过滤、改期和对比后回读，以及入籍免缴和配偶费档缺答。
+- 重新计算 22 份已有官方快照的 SHA-256，均与 `docs/SOURCES.md` 一致。
+- `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 通过。Vitest 通过 11,246 项，跳过 1 项。脚本测试另通过 34 项。
+- `pnpm --filter web build` 通过，确认澳大利亚问卷、结果和对比页的静态产物已生成。
+- `git diff --check`、`node scripts/check-sensitive.mjs --all` 通过。
+
+### 3. 没做或没验证的
+
+- Git 提交、浏览器视觉验收及 e2e 由统筹执行。本轮复用已归档的官方快照。
+
+### 4. 发现与建议
+
+- 逐签证题可登记已经获准的 reg 2.05(4AB) 8503 豁免。Safe Haven Enterprise visa 持有人是否符合 reg 2.06AAB(2) 的资格仍属个案核对范围。
