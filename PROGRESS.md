@@ -1775,3 +1775,5 @@
 | 1958 | 任务 154 报告补审核修正（review154-3）一节，修正稀疏检出验收描述并登记实际发布待核对项 | `docs/tasks/reports/154-low-audit-items.md` |
 | 2300 | 爱尔兰网页测试的慢用例超时由 30 秒放宽到 120 秒：CI 机器上"政策页列出全部待定细节"用例实际约 32 秒，main 的 check 因此失败、发布被跳过 | `apps/web/test/ireland.test.tsx` |
 | 2301 | 依赖安全告警：锁文件里的 cross-spawn 7.0.6 升到 7.1.2（eslint 的传递依赖，仅开发工具链）；只改这一项 | `pnpm-lock.yaml` |
+| 2460 | 任务 167 登记德国蓝卡、希腊通函及新西兰两部法令的四份官方原件，保留旧快照并记录页码、参数复核结果与待复核差异 | `docs/SOURCES.md`、`docs/tasks/reports/167-register-originals.md` |
+| 2461 | 任务 167 审核修正（review167-1）：逐句复核四份官方原件的摘要，补正德国蓝卡资格等级、希腊终局拒绝决定和新西兰条文定位，登记 PD-088 失效日口径差异 | `docs/SOURCES.md`、`docs/pending-details.md`、`docs/tasks/reports/167-register-originals.md` |
