@@ -1,4 +1,7 @@
-import { canadaFull2026_11 as ca } from '@uk-immigration/policy-data';
+import {
+  canadaFull2026_11 as ca,
+  canadaSourcePages as pages,
+} from '@uk-immigration/policy-data';
 import { addDays, addYears } from '../dates';
 import type { IsoDate } from '../types';
 import {
@@ -467,11 +470,22 @@ export function pnpChecks({ req, L, check }: Context): Item[] {
             driving === undefined ? undefined : driving ? sameJob : experience,
           ),
           L(
-            `同岗连续 ${on.sameJobMonths} 个月，近期合资格安省毕业生为 ${on.graduateJobMonths} 个月；或近五年相关 NOC 等值 ${on.relatedJobMonths} 个月。必需的执照须有效，驾驶岗位仍须连续同岗经历。`,
-            `Verify ${on.sameJobMonths} consecutive months in the job, ${on.graduateJobMonths} for recent eligible Ontario graduates, or ${on.relatedJobMonths} equivalent months in eligible NOCs in the last five years. A mandatory valid licence may exempt experience, except for drivers.`,
+            `递交前 ${on.experienceWindowMonths} 个月内同岗带薪全职连续 ${on.sameJobMonths} 个月（近期合资格安省毕业生为连续 ${on.graduateJobMonths} 个月），只计在安省合法居留并工作期间；或近五年相关 NOC 等值 ${on.relatedJobMonths} 个月。必需的执照须有效，驾驶岗位仍须连续同岗经历。指南写全职为每周至少 ${on.experienceHoursPerWeek} 小时有偿工作；条例对全职岗位的定义为每年不少于 ${on.hoursPerYear} 小时且每周不少于 ${on.hoursPerWeek} 小时有偿工作。同岗指同一雇主、NOC 代码与工作地点。`,
+            `Verify ${on.sameJobMonths} consecutive paid full-time months in the job within the ${on.experienceWindowMonths} months before filing (${on.graduateJobMonths} for recent eligible Ontario graduates), counting only time lawfully staying and working in Ontario, or ${on.relatedJobMonths} equivalent months in eligible NOCs in the last five years. A mandatory valid licence may exempt experience, except for drivers. The guidance defines full time as at least ${on.experienceHoursPerWeek} paid hours a week; the regulation defines a full-time position as at least ${on.hoursPerYear} paid hours a year and at least ${on.hoursPerWeek} a week. The same job means the same employer, NOC code and location.`,
           ),
-          [ref('SRC-272', 'O. Reg. 422/17 ss1, 5(1) paras 4–8, 5(2)–(4), 16')],
-          ['PD-251'],
+          [
+            ref('SRC-272', 'O. Reg. 422/17 ss1, 5(1) paras 4–8, 5(2)–(4), 16'),
+            ref(
+              'SRC-272',
+              'Workforce Priority (272b): Work experience, job offer under TEER 0–3',
+              pages.ontarioWorkforce,
+            ),
+            ref(
+              'SRC-571',
+              'O. Reg. 422/17 s.1 (full-time), s.5(1) paras 4–8 (consecutive months in the 12 months before applying, lawful Ontario stay and work)',
+            ),
+          ],
+          ['PD-251', 'PD-465'],
         ),
       );
       const trade =
@@ -542,16 +556,22 @@ export function pnpChecks({ req, L, check }: Context): Item[] {
             education(a, provincialReceipt, true),
           ),
           L(
-            `两年内安省合法同岗累计 ${on.lowerTeerMonths} 个月，持所需执照、中学或等值学历，四项均达 CLB/NCLC ${on.lowerLanguage}。`,
-            `Within the past two years accumulate ${on.lowerTeerMonths} lawful months in the offered Ontario job. Check any mandatory licence, secondary or equivalent education and CLB/NCLC ${on.lowerLanguage} in all four skills.`,
+            `递交前两年内同岗带薪全职累计 ${on.lowerTeerMonths} 个月，只计在安省合法居留并工作期间；持所需执照、中学或等值学历，四项均达 CLB/NCLC ${on.lowerLanguage}。指南写全职为每周至少 ${on.experienceHoursPerWeek} 小时有偿工作；条例对全职岗位的定义为每年不少于 ${on.hoursPerYear} 小时且每周不少于 ${on.hoursPerWeek} 小时有偿工作。同岗指同一雇主、NOC 代码与工作地点。`,
+            `Within the two years before filing accumulate ${on.lowerTeerMonths} paid full-time months in the offered job, counting only time lawfully staying and working in Ontario. Check any mandatory licence, secondary or equivalent education and CLB/NCLC ${on.lowerLanguage} in all four skills. The guidance defines full time as at least ${on.experienceHoursPerWeek} paid hours a week; the regulation defines a full-time position as at least ${on.hoursPerYear} paid hours a year and at least ${on.hoursPerWeek} a week. The same job means the same employer, NOC code and location.`,
           ),
           [
+            ref('SRC-272', 'O. Reg. 422/17 ss6, 15'),
             ref(
               'SRC-272',
-              'O. Reg. 422/17 ss6, 15; Workforce Priority: Applicant requirements',
+              'Workforce Priority (272b): Applicant requirements; Work experience, job offer under TEER 4 or 5',
+              pages.ontarioWorkforce,
+            ),
+            ref(
+              'SRC-571',
+              'O. Reg. 422/17 s.1 (full-time), s.6 (9 months in the two years before applying, lawful Ontario stay and work)',
             ),
           ],
-          ['PD-251'],
+          ['PD-251', 'PD-465'],
         ),
       );
     }

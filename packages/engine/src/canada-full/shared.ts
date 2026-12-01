@@ -292,6 +292,6 @@ export function any(...values: Answer[]): Answer {
       : false;
 }
 
-export function ref(srcId: string, locator: string): SourceRef {
-  return { srcId, locator };
+export function ref(srcId: string, locator: string, url?: string): SourceRef {
+  return url ? { srcId, locator, url } : { srcId, locator };
 }

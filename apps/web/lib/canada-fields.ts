@@ -24,6 +24,8 @@ export type CanadaField = {
   name: string;
   label: CanadaFieldLabel;
   required?: boolean;
+  /** Asked, assessed and shared only while true for the enclosing record. */
+  shownWhen?: (record: Record<string, unknown>) => boolean;
 } & (
   | { type: 'date' | 'text' | 'dates' | 'taxYears' }
   // notRequired: a third answer recording that the condition does not apply.
@@ -71,6 +73,17 @@ export const canadaGoals: CaFullPathwayId[] = [
 ];
 
 const v = canadaFull2026_11.values;
+
+// Question texts name some limits; they come from the parameters.
+const labelValues: Record<string, number> = {
+  experienceHoursPerWeek: v.ontarioWorkforce.value.experienceHoursPerWeek,
+  experienceWindowMonths: v.ontarioWorkforce.value.experienceWindowMonths,
+  prAccompanyingChildAge: v.prAccompanyingChildAge.value,
+};
+export const fieldText = (text: string) =>
+  text.replace(/\{(\w+)\}/g, (match, key: string) =>
+    key in labelValues ? String(labelValues[key]) : match,
+  );
 export const maxLevel = 12;
 // A percentage cannot state the one-third share in IRPR s87(5)–(6)
 // (SRC-261) exactly; this is the smallest two-decimal entry that reaches it.
@@ -144,20 +157,24 @@ const has = (draft: CanadaDraftShape, ...goals: CaFullPathwayId[]) =>
   goals.some((goal) => draft.goals.includes(goal));
 
 // Citizenship and the residency obligation share the travel record.
-const adjustments = (name: string) =>
+const adjustments = (name: string, credits: Label = 'credits') =>
   group(name, [
-    list('credits', [
-      required(date('from')),
-      required(date('to')),
-      required(
-        choice(
-          'evidence',
-          'adjustment',
-          ['accepted', 'pending'],
-          'adjustmentEvidence',
+    list(
+      'credits',
+      [
+        required(date('from')),
+        required(date('to')),
+        required(
+          choice(
+            'evidence',
+            'adjustment',
+            ['accepted', 'pending'],
+            'adjustmentEvidence',
+          ),
         ),
-      ),
-    ]),
+      ],
+      credits,
+    ),
     list('exclusions', [
       required(date('from')),
       required(date('to')),
@@ -404,10 +421,29 @@ const quebecFrench = (name: string, label = name as Label) =>
       choice(
         'evidence',
         'qcFrenchEvidence',
-        ['approved-test', 'accepted-education', 'unrecognised'],
+        [
+          'approved-test',
+          'accepted-education',
+          'professional-order',
+          'unrecognised',
+        ],
         'qcFrenchEvidence',
       ),
       date('testDate'),
+      choice(
+        'orderDocument',
+        'qcOrderDocument',
+        ['regular-licence', 'oqlf-order', 'oqlf-oaciq', 'other'],
+        'qcOrderDocument',
+      ),
+      date('documentDate', 'qcOrderDocumentDate'),
+      date('licenceIssued', 'qcLicenceIssued'),
+      {
+        ...bool('licenceNoExpiry', 'qcLicenceNoExpiry'),
+        // An entered expiry date replaces it (review148-3).
+        shownWhen: (record) =>
+          record.orderDocument === 'regular-licence' && !record.documentDate,
+      },
       bool('revoked'),
       ...levelSkills.map(level),
     ],
@@ -481,7 +517,7 @@ export const canadaSteps: CanadaStep[] = [
         path: ['residence'],
         when: (d) => has(d, 'CA-RESIDENCY'),
         fields: [
-          adjustments('prDays'),
+          adjustments('prDays', 'prCredits'),
           group('enforcement', [
             required(date('decisionDate')),
             bool('laterFoundCompliant'),

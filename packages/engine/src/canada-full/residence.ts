@@ -326,12 +326,13 @@ function prChecks({ req, L, check }: Context, a: ResidenceAnswers): Item[] {
         )
       : '') +
       L(
-        '核对同住或派驻境外的日期、执法认定后排除的日期，以及人道裁量决定。',
-        'Check accompanying or posting dates, days excluded after an enforcement decision, and the humanitarian decision.',
+        `核对同住或派驻境外的日期、执法认定后排除的日期，以及人道裁量决定。以子女身份陪同父母的日子，只计未满 ${v.prAccompanyingChildAge.value} 岁且不是配偶或同居伴侣的期间（IRPR s.61(6)，没有身心状况的例外）。`,
+        `Check accompanying or posting dates, days excluded after an enforcement decision, and the humanitarian decision. Days accompanying a parent count only while the child is under ${v.prAccompanyingChildAge.value} and not a spouse or common-law partner (IRPR s.61(6); there is no exception for a physical or mental condition).`,
       ),
     [
       ref('SRC-075', 'IRPA s.28(2)(a)(ii)–(iv), (c)'),
       ref('SRC-261', 'IRPR ss.61–62'),
+      ...v.prAccompanyingChildAge.sources,
     ],
     ['PD-240'],
   );
