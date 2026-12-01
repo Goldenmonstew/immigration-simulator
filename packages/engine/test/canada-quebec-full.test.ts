@@ -567,4 +567,108 @@ describe('Québec PSTQ selection and federal filing', () => {
       'UNKNOWN',
     );
   });
+  test('task 148: Stream 3 professional-order French documents (SRC-273j, SRC-278h)', () => {
+    const regulated: Partial<QuebecAnswers> = { stream: 'regulated', feer: 3 };
+    type French = NonNullable<QuebecAnswers['french']>;
+    const order = (
+      orderDocument: French['orderDocument'],
+      documentDate?: string,
+      licenceIssued?: string,
+    ): French => ({
+      evidence: 'professional-order',
+      orderDocument,
+      documentDate,
+      licenceIssued,
+    });
+    const licence = (
+      expiry?: string,
+      issued: string | undefined = '2024-01-01',
+    ) => order('regular-licence', expiry, issued);
+    // Filed 2026-10-30: two years back is 2024-10-30.
+    for (const [french, expected] of [
+      [licence('2024-10-30'), 'MET'],
+      [licence('2027-05-01'), 'MET'],
+      [licence('2024-10-29'), 'NOT_MET'],
+      [order('oqlf-order', '2024-10-30'), 'MET'],
+      [order('oqlf-order', '2024-10-29'), 'NOT_MET'],
+      [order('oqlf-order', '2026-10-31'), 'NOT_MET'],
+      [order('other', '2026-01-01'), 'NOT_MET'],
+      [order(undefined, '2026-01-01'), 'UNKNOWN'],
+      [licence(undefined), 'UNKNOWN'],
+      [{ ...licence('2027-01-01'), revoked: true }, 'NOT_MET'],
+      // review148-1 #1: the licence must already be issued at filing.
+      [licence('2027-11-15', '2026-11-15'), 'NOT_MET'],
+      [licence('2027-11-15', '2026-10-30'), 'MET'],
+      [order('regular-licence', '2027-11-15'), 'UNKNOWN'],
+      // review148-1 #2: both pages accept OACIQ without a date; filings
+      // before the earlier page update (French, 2026-11-25) are not stated.
+      [order('oqlf-oaciq', '2026-01-01'), 'UNKNOWN'],
+    ] as const) {
+      const c = check(64, { ...regulated, french });
+      expect(c.status, JSON.stringify(french)).toBe(expected);
+      if (expected === 'UNKNOWN') expect(c.pendingDetails).toContain('PD-466');
+    }
+    // review148-2 #1: a regular licence with no expiry date counts as valid
+    // once issued; a blank expiry without that answer stays UNKNOWN.
+    const lifelong = (licenceIssued: string): French => ({
+      ...order('regular-licence', undefined, licenceIssued),
+      licenceNoExpiry: true,
+    });
+    for (const [french, expected] of [
+      [lifelong('2026-04-01'), 'MET'],
+      [lifelong('2026-11-27'), 'NOT_MET'],
+      // review148-3 risk 2: an entered expiry date decides, even if an old
+      // "no expiry date" answer is still stored.
+      [{ ...lifelong('2026-04-01'), documentDate: '2024-11-25' }, 'NOT_MET'],
+      [order('regular-licence', undefined, '2026-04-01'), 'UNKNOWN'],
+    ] as const)
+      expect(
+        check(
+          64,
+          { ...regulated, filed: '2026-11-26', french },
+          undefined,
+          '2026-11-30',
+        ).status,
+        JSON.stringify(french),
+      ).toBe(expected);
+    for (const [filed, expected] of [
+      ['2026-11-24', 'UNKNOWN'],
+      ['2026-11-25', 'MET'],
+      ['2026-11-27', 'MET'],
+    ] as const)
+      expect(
+        check(
+          64,
+          {
+            ...regulated,
+            filed,
+            french: order('oqlf-oaciq', '2026-01-01'),
+          },
+          undefined,
+          '2026-11-30',
+        ).status,
+        filed,
+      ).toBe(expected);
+    // Only Stream 3 accepts them.
+    expect(check(64, { french: licence('2027-01-01') }).status).toBe('NOT_MET');
+    // A partner's use is not stated, but documents the pages exclude stay
+    // excluded (review148-1 risk 1).
+    for (const [partnerFrench, expected] of [
+      [licence('2027-01-01'), 'UNKNOWN'],
+      [order('other', '2026-01-01'), 'NOT_MET'],
+      [licence('2024-10-29'), 'NOT_MET'],
+      [licence('2027-11-15', '2026-11-15'), 'NOT_MET'],
+    ] as const)
+      expect(
+        check(64, { ...regulated, accompanyingPartner: true, partnerFrench })
+          .status,
+        JSON.stringify(partnerFrench),
+      ).toBe(expected);
+    expect(
+      check(64, {
+        accompanyingPartner: true,
+        partnerFrench: licence('2027-01-01'),
+      }).status,
+    ).toBe('NOT_MET');
+  });
 });

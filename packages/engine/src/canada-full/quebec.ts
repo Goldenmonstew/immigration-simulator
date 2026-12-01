@@ -1,4 +1,7 @@
-import { canadaFull2026_11 as ca } from '@uk-immigration/policy-data';
+import {
+  canadaFull2026_11 as ca,
+  canadaSourcePages as pages,
+} from '@uk-immigration/policy-data';
 import { addDays, addYears, fullYears } from '../dates';
 import type { IsoDate } from '../types';
 import {
@@ -17,8 +20,24 @@ const q = ca.values.quebecSelection.value;
 const rates = ca.values.quebecSelection2026.value;
 
 interface QuebecFrench {
-  evidence?: 'approved-test' | 'accepted-education' | 'unrecognised';
+  evidence?:
+    | 'approved-test'
+    | 'accepted-education'
+    | 'professional-order'
+    | 'unrecognised';
   testDate?: IsoDate;
+  /**
+   * Stream 3 only: a regular licence from a Québec professional order (not
+   * AMF or CCQ), or an OQLF test certificate prescribed by a Québec
+   * professional order or by OACIQ (SRC-273j, SRC-278h).
+   */
+  orderDocument?: 'regular-licence' | 'oqlf-order' | 'oqlf-oaciq' | 'other';
+  /** Licence expiry date (future while valid) or OQLF certificate date. */
+  documentDate?: IsoDate;
+  /** Licence issue date. */
+  licenceIssued?: IsoDate;
+  /** The licence has no expiry date. */
+  licenceNoExpiry?: boolean;
   revoked?: boolean;
   listening?: number;
   speaking?: number;
@@ -195,13 +214,48 @@ function attested(
   );
 }
 
+// Neither page dates its OACIQ wording: filings before the earlier of the
+// two page updates are not stated (PD-466).
+const orderPagesUpdated = [
+  q.orderPageUpdatedEn,
+  q.orderPageUpdatedFr,
+].sort()[0];
+
+// SRC-273j, SRC-278h: a regular licence issued by filing and valid or expired
+// for at most two years, or an OQLF certificate dated within two years.
+function orderDocumentValid(f: QuebecFrench, date: IsoDate | undefined) {
+  const doc = f.orderDocument;
+  if (doc === undefined) return undefined;
+  if (doc === 'other') return false;
+  if (!date) return undefined;
+  const since = addYears(date, -q.orderDocumentYears);
+  if (doc === 'regular-licence')
+    return all(
+      f.licenceIssued === undefined ? undefined : f.licenceIssued <= date,
+      // An entered expiry date decides; a licence with no expiry date stays
+      // valid (review148-2, review148-3).
+      f.documentDate ? f.documentDate >= since : f.licenceNoExpiry || undefined,
+    );
+  if (!f.documentDate) return undefined;
+  return all(
+    inWindow(f.documentDate, since, date),
+    doc === 'oqlf-oaciq' && date < orderPagesUpdated ? undefined : true,
+  );
+}
+
 function french(
   f: QuebecFrench | undefined,
   date: IsoDate | undefined,
   oral: number,
-  written?: number,
+  written: number | undefined,
+  /** Whether professional-order documents count: Stream 3 principal only. */
+  orderDocuments: boolean | undefined,
 ) {
   if (!f) return undefined;
+  if (f.evidence === 'professional-order') {
+    // A document the pages exclude stays excluded whoever uses it.
+    return all(!f.revoked, orderDocuments, orderDocumentValid(f, date));
+  }
   const valid =
     f.evidence === undefined
       ? undefined
@@ -393,12 +447,20 @@ export function quebecChecks({ req, L, check }: Context): Item[] {
           provincialReceipt,
           high ? q.highOral : q.lowerOral,
           high ? q.highWritten : undefined,
+          a.stream === 'regulated',
         ),
         any(
           a.accompanyingPartner === undefined
             ? undefined
             : !a.accompanyingPartner,
-          french(a.partnerFrench, provincialReceipt, q.partnerOral),
+          french(
+            a.partnerFrench,
+            provincialReceipt,
+            q.partnerOral,
+            undefined,
+            // Not stated whether a partner may use them (PD-466).
+            a.stream === 'regulated' ? undefined : false,
+          ),
         ),
       );
   const checks = [
@@ -489,16 +551,26 @@ export function quebecChecks({ req, L, check }: Context): Item[] {
             'Exceptional talent has no common French minimum. Check any language condition in the invitation.',
           )
         : L(
-            `核对魁省 Échelle 四项及认可证明。高技能听说各 ${q.highOral}、读写各 ${q.highWritten}；中级听说各 ${q.lowerOral}，受规管职业按 FEER 档。随行伴侣听说各 ${q.partnerOral}，考试成绩递交时不超过 ${q.languageYears} 年。`,
-            `Verify recognised Québec-scale scores. Highly skilled: ${q.highOral} in each oral and ${q.highWritten} in each written skill; intermediate: ${q.lowerOral} in each oral skill. Regulated occupations follow their FEER band. Accompanying partners need ${q.partnerOral} in each oral skill. Test results may be at most ${q.languageYears} years old at filing.`,
+            `核对魁省 Échelle 四项及认可证明。高技能听说各 ${q.highOral}、读写各 ${q.highWritten}；中级听说各 ${q.lowerOral}，受规管职业按 FEER 档。随行伴侣听说各 ${q.partnerOral}，考试成绩递交时不超过 ${q.languageYears} 年。受规管职业的主申请人也可用魁省职业公会颁发、递交时已签发的正式执照（有效或过期不超过 ${q.orderDocumentYears} 年；AMF、CCQ 不是职业公会，其他执照不接受）或通过职业公会、OACIQ 规定的 OQLF 考试的证明（${q.orderDocumentYears} 年内）。`,
+            `Verify recognised Québec-scale scores. Highly skilled: ${q.highOral} in each oral and ${q.highWritten} in each written skill; intermediate: ${q.lowerOral} in each oral skill. Regulated occupations follow their FEER band. Accompanying partners need ${q.partnerOral} in each oral skill. Test results may be at most ${q.languageYears} years old at filing. A regulated-occupation principal may instead use a regular licence from a Québec professional order, issued by filing (valid or expired for at most ${q.orderDocumentYears} years; AMF and CCQ are not professional orders and no other licence counts), or a certificate of passing an OQLF test prescribed by a professional order or OACIQ, dated within ${q.orderDocumentYears} years.`,
           ),
       [
         guide(
           'PSTQ Requirements: Streams 1–4; Demonstrate your knowledge of French',
         ),
+        ref(
+          'SRC-273',
+          'Knowledge of French (273j): Documents from a professional order',
+          pages.quebecFrenchEn,
+        ),
+        ref(
+          'SRC-278',
+          'Connaissance du français (278h) : Documents d’un ordre professionnel',
+          pages.quebecFrenchFr,
+        ),
         gazette('arts.32.3, 32.6, 32.11'),
       ],
-      ['PD-253'],
+      a.stream === 'regulated' ? ['PD-253', 'PD-466'] : ['PD-253'],
     ),
   ];
   const unregulated =

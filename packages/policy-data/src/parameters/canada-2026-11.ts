@@ -1,5 +1,16 @@
 import type { Parameter } from '../types';
 
+// Pages of multi-page sources, for citations of one page (docs/SOURCES.md).
+export const canadaSourcePages = {
+  irpr: 'https://laws-lois.justice.gc.ca/eng/XML/SOR-2002-227.xml',
+  ontarioWorkforce:
+    'https://www.ontario.ca/page/ontario-workforce-priority-stream',
+  quebecFrenchEn:
+    'https://www.quebec.ca/en/immigration/permanent/skilled-workers/skilled-worker-selection-program/requirements/knowledge-french',
+  quebecFrenchFr:
+    'https://www.quebec.ca/immigration/permanente/travailleurs-qualifies/programme-selection-travailleurs-qualifies/exigences/connaissance-francais',
+} as const;
+
 // Canada pilot (phase 18, task 61): Immigration and Refugee Protection Act
 // s28 (SRC-075) and Citizenship Act s5 (SRC-074), current to 2026-10-29.
 export const canada2026_11 = {
@@ -290,6 +301,36 @@ export const canadaFull2026_11 = {
     familyChildAge: {
       value: 22,
       sources: [{ srcId: 'SRC-261', locator: 'IRPR s.2: dependent child' }],
+    },
+    undeclaredMemberPolicyFrom: {
+      value: '2019-05-31',
+      sources: [
+        {
+          srcId: 'SRC-570',
+          locator:
+            'Applications received on or before September 10, 2026, bullet 1; Transitional cases',
+        },
+      ],
+    },
+    undeclaredMemberPolicyLastReceipt: {
+      value: '2026-09-10',
+      sources: [
+        {
+          srcId: 'SRC-570',
+          locator:
+            'Applications received on or before September 10, 2026; Applications received after September 10, 2026; Eligibility',
+        },
+      ],
+    },
+    prAccompanyingChildAge: {
+      value: 22,
+      sources: [
+        {
+          srcId: 'SRC-261',
+          locator: 'IRPR s.61(6)',
+          url: canadaSourcePages.irpr,
+        },
+      ],
     },
     childConsentAgeLimit: {
       value: 18,
@@ -736,6 +777,8 @@ export const canadaFull2026_11 = {
         graduateJobMonths: 3,
         relatedJobMonths: 24,
         lowerTeerMonths: 9,
+        experienceHoursPerWeek: 30,
+        experienceWindowMonths: 12,
         highLanguage: 6,
         tradeLanguage: 5,
         lowerLanguage: 4,
@@ -750,6 +793,17 @@ export const canadaFull2026_11 = {
           srcId: 'SRC-272',
           locator:
             'O. Reg. 422/17 ss1, 4–7, 15–16; Workforce Priority: Steps to apply; 2026 program updates, August 4; OINP application process: Cost to apply',
+        },
+        {
+          srcId: 'SRC-272',
+          locator:
+            'Workforce Priority (272b, Updated 2026-11-18): Work experience, Full-time work experience and Work experience in the employment position',
+          url: canadaSourcePages.ontarioWorkforce,
+        },
+        {
+          srcId: 'SRC-571',
+          locator:
+            'O. Reg. 422/17 (e-Laws, consolidation from 2026-06-25, checked 2026-11-29) s.1 full-time: 1,560 hours in 12 months and 30 hours a week (hoursPerYear, hoursPerWeek); s.5(1) paras 4–8 and s.6: 12-month and two-year look-back (experienceWindowMonths)',
         },
         {
           srcId: 'SRC-279',
@@ -787,12 +841,27 @@ export const canadaFull2026_11 = {
         lowerSecondaryHours: 600,
         universityCredits: 30,
         equivalenceYears: 5,
+        orderDocumentYears: 2,
+        orderPageUpdatedEn: '2026-11-27',
+        orderPageUpdatedFr: '2026-11-25',
       },
       sources: [
         {
           srcId: 'SRC-273',
           locator:
             'PSTQ Requirements: General requirements, Streams 1–4; Applying: Actions to be taken; Values and Online assessment; Demonstrate your knowledge of French',
+        },
+        {
+          srcId: 'SRC-273',
+          locator:
+            'Knowledge of French (273j, Last update 2026-11-27): Documents from a professional order',
+          url: canadaSourcePages.quebecFrenchEn,
+        },
+        {
+          srcId: 'SRC-278',
+          locator:
+            'Connaissance du français (278h, Dernière mise à jour 2026-11-25) : Documents d’un ordre professionnel',
+          url: canadaSourcePages.quebecFrenchFr,
         },
         {
           srcId: 'SRC-278',

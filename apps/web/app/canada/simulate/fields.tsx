@@ -4,6 +4,7 @@ import type { TranslationKey } from '../../../i18n';
 import { useTranslation } from '../../../i18n/locale';
 import type { CanadaDraft } from '../../../lib/canada-draft';
 import {
+  fieldText,
   initialPrGoals,
   taxYearRange,
   type CanadaField,
@@ -33,7 +34,10 @@ function withAnswer(record: Answers, name: string, value: unknown) {
 
 export function CanadaFields(props: FieldsProps) {
   const record = props.values ?? {};
-  return props.fields.map((field) => (
+  const shown = props.fields.filter(
+    (field) => !field.shownWhen || field.shownWhen(record),
+  );
+  return shown.map((field) => (
     <Question
       key={field.name}
       field={field}
@@ -117,7 +121,7 @@ function Question({
 }: QuestionProps) {
   const { t } = useTranslation();
   const label =
-    (shownLabel ?? t(`ca.field.${field.label}` as TranslationKey)) +
+    (shownLabel ?? fieldText(t(`ca.field.${field.label}` as TranslationKey))) +
     (field.required ? ' *' : '');
   // An emptied record falls back to `empty`, e.g. {} keeps "applies".
   const nested = (
@@ -462,7 +466,7 @@ function Question({
             label={
               field.field.type === 'group'
                 ? routeLabel
-                : `${t(`ca.field.${field.label}` as TranslationKey)} · ${routeLabel}`
+                : `${fieldText(t(`ca.field.${field.label}` as TranslationKey))} · ${routeLabel}`
             }
             set={(answer) => set(withAnswer(answers, route, answer))}
           />
