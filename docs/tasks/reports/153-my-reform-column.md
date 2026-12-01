@@ -228,3 +228,31 @@
 
 - 官方资料未给出最晚登记日。以现有输入，即使递交时离 18 岁还远，也无法确定届时仍未满 18 岁。此情形已登记到 PD-416。
 - SRC-501 s.11(a)(iii) p7 的境外出生派生子女登记仍在评估范围外。
+
+## 审核修正（review153-5）
+
+### 1. 做了什么
+
+建议的 commit 为 `Fix: 修正马来西亚在审申请的保留条款日期边界（review153-5）`，对应 `PROGRESS.md` 第 2092 项。
+
+- 引擎与回归测试包括 `packages/engine/src/index.ts`、`packages/engine/src/malaysia-full-amendment.ts`、`packages/engine/src/malaysia-full-citizenship.ts`、`packages/engine/src/malaysia-full-shared.ts`、`packages/engine/test/malaysia-amendment.test.ts`。
+- 网页与记录包括 `apps/web/lib/malaysia-fields.ts`、`apps/web/i18n/countries/malaysia-form.ts`、`apps/web/i18n/countries/malaysia.ts`、`apps/web/test/malaysia.test.tsx`、`docs/pending-details.md`、`docs/tasks/reports/153-my-reform-column.md`、`PROGRESS.md`。
+
+依据 SRC-501 s.1(2) p3、s.12(2) p8，修正案栏假设模拟日已生效，原递交日严格早于模拟日且仍在审的申请按原递交日评估。模拟日当天或之后递交的按新申请评估，双语说明写明原因。问卷的马来语题、草稿与分享回读、对比页共用日期判断。缺原递交日时，保留条款的候选日期也截止于模拟日前。实际生效日仍为 `UNKNOWN`（PD-417），新申请继续比较 s.12(1) 的两种读法（PD-510）。
+
+九格在审样本改为模拟日前递交。新增子女登记与公民之妻同日递交单测（SRC-501 s.2(a)(iii)–(b) p4），以及双语网页回归。子女在满 18 岁前一周递交新申请且不愿宣誓时，申请年龄为 `MET`，登记前宣誓为 `UNKNOWN`，结果列出 PD-416（SRC-500 Art. 18(1) p42）。
+
+### 2. 怎么验证的
+
+- 用 `pdftotext` 核对 SRC-501 s.1(2)、s.2、s.12 和 SRC-500 Art. 18(1)，两份快照的 SHA-256 均与 `docs/SOURCES.md` 一致。
+- 旧实现复现两个引擎和两个双语网页日期边界失败。回归用例逐字段核对现行法律栏，并验证同日及更晚递交的公民之妻登记显示马来语条件，模拟日前递交仍适用保留条款。
+- `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 退出 0，共 10,004 项测试通过，1 项跳过。
+- `pnpm --filter @uk-immigration/engine build && pnpm --filter web build` 退出 0，Web 生成 84 个静态页面。`git diff --check` 与 `node scripts/check-sensitive.mjs --all` 通过。
+
+### 3. 没做或没验证的
+
+- 浏览器验收、E2E 和 Git 提交由统筹执行。
+
+### 4. 发现与建议
+
+- SRC-501 s.11(a)(iii) p7 的境外出生派生子女登记仍在评估范围外。

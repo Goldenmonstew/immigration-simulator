@@ -12,6 +12,7 @@ import {
 import type { MyFullRequest, MyPathwayId } from '../src';
 
 const day = '2026-11-24';
+const earlierFiling = '2026-11-23';
 
 // A permanent resident since childhood, aged 19 on `day`: 18 or over under
 // the amended Article 19(1), under 21 under the unamended text.
@@ -223,7 +224,7 @@ describe('naturalisation, Article 19 as amended by s.6', () => {
   });
 
   test('a pending application is decided under the unamended text (s.12(2))', () => {
-    const req = pending(young, 'naturalisation', day);
+    const req = pending(young, 'naturalisation', earlierFiling);
     const now = current('my.cit.naturalisation', req);
     const p = amended('my.cit.naturalisation', req);
     expect([p.status, p.timeStatus, p.timeEarliestDate]).toEqual([
@@ -231,9 +232,16 @@ describe('naturalisation, Article 19 as amended by s.6', () => {
       'NOT_MET',
       undefined,
     ]);
+    const ageAtFiling = cond(
+      current('my.cit.naturalisation', {
+        ...req,
+        applicationDate: earlierFiling,
+      }),
+      'my.cit.age',
+    );
     expect(cond(p, 'my.cit.age')).toEqual({
-      ...cond(now, 'my.cit.age'),
-      explanation: `按原递交日 ${day} 核对。${cond(now, 'my.cit.age').explanation}`,
+      ...ageAtFiling,
+      explanation: `按原递交日 ${earlierFiling} 核对。${ageAtFiling.explanation}`,
     });
     const saving = cond(p, 'my.cit.amendment-saving');
     expect(saving.explanation).toContain('s.12(2)');
@@ -348,10 +356,27 @@ describe('registration of a citizen’s child, Articles 15(2) and 15A as amended
   test('a pending registration keeps the under-21 limit', () => {
     const p = amended(
       'my.cit.child-registration',
-      pending(young, 'child', day),
+      pending(young, 'child', earlierFiling),
     );
     expect(cond(p, 'my.cit.age').status).toBe('MET');
     expect(p.timeStatus).toBe('MET');
+  });
+
+  // SRC-501 s.12(2) p8 saves only applications pending before commencement.
+  test('a child registration filed on the simulation date is assessed as a new application', () => {
+    const id = 'my.cit.child-registration';
+    const child = { ...young, locale: 'en' } satisfies MyFullRequest;
+    const req = pending(child, 'child', day);
+    const p = amended(id, req);
+    expect(cond(p, 'my.cit.age').status).toBe('UNKNOWN');
+    expect(p.timeStatus).toBe('UNKNOWN');
+    const saving = cond(p, 'my.cit.amendment-saving');
+    expect(saving.explanation).toContain('on or after the simulation date');
+    expect(saving.sources).toContainEqual({
+      srcId: 'SRC-501',
+      locator: 's.12 p8',
+    });
+    expect(current(id, req)).toEqual(current(id, child));
   });
 
   // review153-1 #1: s.12(2) keeps the application as filed; a later
@@ -384,7 +409,7 @@ describe('registration of a citizen’s child, Articles 15(2) and 15A as amended
     ['unanswered', 'one week short of the threshold', '2008-12-08', 'UNKNOWN'],
     ['unanswered', 'at the threshold', '2008-12-01', 'NOT_MET'],
   ] as const)(
-    'child registration (%s), filed %s, uses the age at registration for the prior oath',
+    'child registration (%s), %s on the simulation date, uses the age at registration for the prior oath',
     (scenario, _, dateOfBirth, status) => {
       const id = 'my.cit.child-registration';
       const child = {
@@ -396,7 +421,7 @@ describe('registration of a citizen’s child, Articles 15(2) and 15A as amended
       } satisfies MyFullRequest;
       const req =
         scenario === 'pending'
-          ? pending(child, 'child', child.simulationDate)
+          ? pending(child, 'child', '2026-11-30')
           : scenario === 'new'
             ? pending(child, 'none')
             : child;
@@ -515,7 +540,7 @@ describe('registration of a citizen’s child, Articles 15(2) and 15A as amended
   // review153-1 #2: what follows the grant is not covered by s.12.
   test('what follows the grant is given under both texts with PD-510', () => {
     const child = { ...young, dateOfBirth: '2016-01-01' };
-    for (const req of [child, pending(child, 'child', day)]) {
+    for (const req of [child, pending(child, 'child', earlierFiling)]) {
       const after = cond(
         amended('my.cit.child-registration', req),
         'my.cit.after-grant',
@@ -581,7 +606,7 @@ describe('registration as a citizen’s wife, Article 15(1) as amended by s.2', 
   });
 
   test('a pending registration has no Malay requirement', () => {
-    const req = pending(wife, 'wife', day);
+    const req = pending(wife, 'wife', earlierFiling);
     const now = current('my.cit.wife-registration', req);
     const p = amended('my.cit.wife-registration', req);
     expect(p.checks.map((c) => c.id)).not.toContain('my.cit.malay-language');
@@ -590,6 +615,33 @@ describe('registration as a citizen’s wife, Article 15(1) as amended by s.2', 
     expect(after.explanation).toContain('自结婚日起');
     expect(after.explanation).toContain('以登记取得公民身份之日');
     expect(after.pendingDetails).toEqual(['PD-510']);
+  });
+
+  test('a wife registration filed on the simulation date checks Malay as a new application', () => {
+    const id = 'my.cit.wife-registration';
+    const req = pending(wife, 'wife', day);
+    const p = amended(id, req);
+    expect(cond(p, 'my.cit.malay-language').status).toBe('UNKNOWN');
+    const saving = cond(p, 'my.cit.amendment-saving');
+    expect(saving.explanation).toContain('模拟日当天或之后');
+    expect(saving.pendingDetails).toContain('PD-417');
+    expect(current(id, req)).toEqual(current(id, wife));
+  });
+
+  test('a pending wife registration without a date excludes first meeting residence on the simulation date', () => {
+    const id = 'my.cit.wife-registration';
+    const req = pending(
+      {
+        ...wife,
+        citizenship: {
+          ...wife.citizenship,
+          permanentResidentSince: '2024-11-24',
+        },
+      },
+      'wife',
+    );
+    expect(cond(current(id, req), 'my.cit.residence').status).toBe('MET');
+    expect(cond(amended(id, req), 'my.cit.residence').status).toBe('NOT_MET');
   });
 
   test('a pending wife registration keeps the residence shortfall on the filing date', () => {

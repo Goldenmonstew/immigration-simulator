@@ -203,13 +203,14 @@ function wifeResidence(
   return fullyCovered(spans, addYears(date, -years), date);
 }
 
-/** Could the recorded residence cover any filing date up to the simulation date? */
+/** Could the recorded residence cover any filing date up to ctx.date? */
 export function couldMeetResidenceAtFiling(
   ctx: MyContext,
   naturalisation: boolean,
   adult?: IsoDate,
 ): boolean {
-  const { dateOfBirth: born, simulationDate: last } = ctx.req;
+  const { dateOfBirth: born } = ctx.req;
+  const last = ctx.date;
   const years = naturalisation
     ? v.naturalisation.value.residenceYears
     : v.wifeRegistration.value.residenceYears;

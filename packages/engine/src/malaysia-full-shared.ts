@@ -158,8 +158,8 @@ export interface MyFullRequest {
     /**
      * A citizenship application on that route already made and still
      * pending, and the date it was filed. Read only by the Act A1752 column:
-     * an application pending when the Act comes into operation is decided
-     * under the unamended text (SRC-501 s.12(2)), as filed.
+     * an application filed before commencement and still pending then is
+     * decided under the unamended text (SRC-501 s.12(2)), as filed.
      */
     pendingNaturalisation?: boolean;
     pendingNaturalisationOn?: IsoDate;

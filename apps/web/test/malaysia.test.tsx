@@ -48,7 +48,7 @@ import { malaysiaModule as my } from '../lib/malaysia-module';
 import type { MalaysiaWhatIf } from '../lib/malaysia-whatif';
 import { readPageResult } from '../lib/page-result';
 import { decodeDraft, encodeDraft, linkedResultDraft } from '../lib/share';
-import { draftStorage } from '../lib/storage';
+import { draftStorage, readStoredDraft } from '../lib/storage';
 import { diffPathways } from '../lib/whatif';
 import { ukModule } from '../lib/uk-module';
 import { portugalModule } from '../lib/portugal-module';
@@ -2509,6 +2509,120 @@ test('a registration filed at 19 stays met in the comparison at 21', () => {
   ).toBe('UNKNOWN');
 });
 
+test.each(['zh-CN', 'en'] as const)(
+  'the questionnaire, stored draft, share and comparison apply the same filing boundary (%s)',
+  (locale) => {
+    const base = wifeDraft(['cit-wife']);
+    const filedOn = '2026-12-01';
+    const draft: MalaysiaDraft = {
+      ...base,
+      simulationDate: filedOn,
+      trips: [],
+      citizenship: { pendingWife: true, pendingWifeOn: filedOn },
+    };
+    const at = (title: string) => ({
+      ...draft,
+      step: malaysiaSteps.findIndex((item) => item.title === title),
+    });
+    expect(my.validateStep(at('my.form.step5'))).toEqual({});
+    expect(step(at('my.form.step3'))).toContain('id="my-language-malay"');
+    const shared = readPageResult(my, locale, encodeDraft(my, draft));
+    expect(shared.correction).toBeUndefined();
+    expect(shared.draft?.citizenship.pendingWifeOn).toBe(filedOn);
+    expect(shared.draft?.language.malay).toBe(base.language.malay);
+    const stored = readStoredDraft(my, JSON.parse(JSON.stringify(draft)));
+    expect(stored?.completed).toBe(true);
+    expect(readPageResult(my, locale, stored).result).toEqual(shared.result);
+    const unchangedCurrent = (input: MalaysiaDraft) =>
+      my.run(
+        { ...input, citizenship: { ...input.citizenship, pendingWife: false } },
+        locale,
+      ).columns[0];
+    expect(shared.result!.columns[0]).toEqual(unchangedCurrent(draft));
+    const amend = shared.result!.columns[1].pathways[0];
+    expect(check(amend, 'my.cit.malay-language').status).toBe('UNKNOWN');
+    const reason =
+      locale === 'en' ? 'on or after the simulation date' : '模拟日当天或之后';
+    expect(check(amend, 'my.cit.amendment-saving').explanation).toContain(
+      reason,
+    );
+    expect(
+      render(<WhatIfView country={my} draft={shared.draft!} />, locale),
+    ).toContain(reason);
+
+    const { whatif } = my;
+    const compare = (input: MalaysiaDraft, simulationDate: string) => {
+      const knobs = { ...whatif.initial(input), simulationDate };
+      const changed = whatif.apply(input, knobs);
+      expect(whatif.validate(changed, knobs)).toEqual({});
+      expect(my.run(changed, locale).columns[0]).toEqual(
+        unchangedCurrent(changed),
+      );
+      return changed;
+    };
+    const beforeFiling = compare(shared.draft!, '2026-11-30');
+    expect(beforeFiling.citizenship.pendingWifeOn).toBe(filedOn);
+    expect(
+      check(
+        column(beforeFiling, AMENDMENT, locale).pathways[0],
+        'my.cit.malay-language',
+      ).status,
+    ).toBe('UNKNOWN');
+    expect(readPageResult(my, locale, beforeFiling).result).toEqual(
+      readPageResult(my, locale, encodeDraft(my, beforeFiling)).result,
+    );
+    const afterFiling = compare(shared.draft!, '2026-12-02');
+    expect(
+      check(
+        column(afterFiling, AMENDMENT, locale).pathways[0],
+        'my.cit.malay-language',
+      ),
+    ).toBeUndefined();
+  },
+);
+
+test.each(['zh-CN', 'en'] as const)(
+  'a new child registration one week before age 18 leaves the prior oath open (%s)',
+  (locale) => {
+    const base = youngDraft(['cit-child']);
+    const draft: MalaysiaDraft = {
+      ...base,
+      simulationDate: '2026-12-01',
+      dateOfBirth: '2008-12-08',
+      citizenship: { pendingChild: false, renounceOtherNationality: 'no' },
+    };
+    const shared = readPageResult(my, locale, encodeDraft(my, draft));
+    expect(shared.correction).toBeUndefined();
+    const [current, amendment] = shared.result!.columns;
+    expect(current).toEqual(
+      my.run(
+        {
+          ...draft,
+          citizenship: { renounceOtherNationality: 'no' },
+        },
+        locale,
+      ).columns[0],
+    );
+    const assessed = amendment.pathways[0];
+    expect(check(assessed, 'my.cit.age').status).toBe('MET');
+    const oath = check(assessed, 'my.cit.renunciation-oath');
+    expect(oath).toMatchObject({
+      status: 'UNKNOWN',
+      pendingDetails: ['PD-416'],
+    });
+    const html = render(
+      <ResultView country={my} result={shared.result!} draft={shared.draft} />,
+      locale,
+    );
+    expect(html).toContain(oath.title);
+    expect(html).toContain('PD-416');
+    const knobs = my.whatif.initial(shared.draft!);
+    const comparison = my.whatif.apply(shared.draft!, knobs);
+    expect(my.whatif.validate(comparison, knobs)).toEqual({});
+    expect(my.run(comparison, locale).columns).toEqual([current, amendment]);
+  },
+);
+
 test('old drafts and links without the new answers keep the current column and leave the new condition open', () => {
   const old = youngDraft();
   expect(old.citizenship.pendingNaturalisation).toBeUndefined();
@@ -2521,7 +2635,7 @@ test('old drafts and links without the new answers keep the current column and l
     citizenship: {
       ...old.citizenship,
       pendingNaturalisation: true,
-      pendingNaturalisationOn: '2026-11-25',
+      pendingNaturalisationOn: '2026-11-24',
     },
   };
   expect(shapeOf(result.columns[0].pathways)).toEqual(
@@ -2694,7 +2808,7 @@ test.each(['zh-CN', 'en'] as const)(
     expect(t('my.result.notice', locale)).toContain(
       locale === 'en'
         ? 'the second column uses the original filing date'
-        : '第二栏对在审申请以原递交日核对申请日条件',
+        : '第二栏对适用 s.12(2) 的在审申请以原递交日核对申请日条件',
     );
     for (const key of [
       'my.policy.change.amendment.summary',

@@ -24,10 +24,10 @@ export const myZh = {
   'my.result.finishQuestionnaire':
     '请返回问卷，完成所选路径的必填项目后再查看结果。',
   'my.result.notice':
-    '一般按模拟日期（视为递交日）核对。第二栏对在审申请以原递交日核对申请日条件，已递交的申请不显示未来达标日期。其余情况下，年限条件已满足时，永久居留之妻、之夫、子女与完全外国人类、REP 配偶、Residence Pass 第 3、4 类与 RP-T 的“仅按时间条件推算的日期”是当前连续满足的起点；REP 子女、Residence Pass 第 5 类（前公民）、归化、公民之妻登记与公民子女登记显示的是模拟日期本身。尚未满足时，这个日期是最早满足的日期。永久居留与公民身份即使门槛全部满足，仍由主管机关裁量批准。',
+    '一般按模拟日期（视为递交日）核对。第二栏对适用 s.12(2) 的在审申请以原递交日核对申请日条件，并省略未来达标日期。其余情况下，年限条件已满足时，永久居留之妻、之夫、子女与完全外国人类、REP 配偶、Residence Pass 第 3、4 类与 RP-T 的“仅按时间条件推算的日期”是当前连续满足的起点；REP 子女、Residence Pass 第 5 类（前公民）、归化、公民之妻登记与公民子女登记显示的是模拟日期本身。尚未满足时，这个日期是最早满足的日期。永久居留与公民身份即使门槛全部满足，仍由主管机关裁量批准。',
 
   'my.result.amendmentNotice':
-    '第二栏不是现行法律：它按 Constitution (Amendment) Act 2025 [Act A1752] 修正后的条文评估。这部宪法修正案已经刊宪，但尚未生效，生效日未定；本栏假设它在模拟日期已生效，且各条同日生效（修正案允许各条分别指定生效日）。在本工具评估的路径中，修正案只改变归化与登记为公民的条件，其他路径与现行规则一栏相同。保留条款是否适用于生效前出生者此后提出的申请，原文未写明，两种读法结论不同的条件显示为待确认。',
+    '第二栏不是现行法律：它按 Constitution (Amendment) Act 2025 [Act A1752] 修正后的条文评估。这部宪法修正案已经刊宪，但尚未生效，生效日未定；本栏假设它在模拟日期已生效，且各条同日生效（修正案允许各条分别指定生效日）。在本工具评估的路径中，修正案只改变归化与登记为公民的条件，其他路径与现行规则一栏相同。s.12(2) 仅保留生效日前已递交且届时仍在审理的申请，因此模拟日当天或之后递交的按新申请评估。s.12(1) 是否适用于生效前出生者此后提出的申请，原文未写明，两种读法结论不同的条件显示为待确认。',
 
   'my.whatif.date': '模拟日期（递交日）',
   'my.whatif.dateHint':
@@ -192,10 +192,10 @@ export const myEn: Record<keyof typeof myZh, string> = {
   'my.result.finishQuestionnaire':
     'Go back to the questionnaire and complete the required answers for the routes you chose.',
   'my.result.notice':
-    'Requirements are usually checked on the simulation date, taken as the application date. For a pending application, the second column uses the original filing date for requirements tied to that date and gives no projected eligibility date for the filed application. In other cases, when the time requirements are met, the “date based on time requirements alone” is when the current unbroken period of meeting them began for permanent residence as a wife, husband, child or fully foreign national, an REP participant’s spouse, the Residence Pass in Categories 3 and 4 and RP-T, and the simulation date itself for an REP participant’s child, a former citizen’s Residence Pass (Category 5), naturalisation and registration as a citizen’s wife or child. When they are not yet met, it is the first date they are. Permanent residence and citizenship remain at the authorities’ discretion even when every threshold is met.',
+    'Requirements are usually checked on the simulation date, taken as the application date. For a pending application covered by s.12(2), the second column uses the original filing date for requirements tied to that date and gives no projected eligibility date for the filed application. In other cases, when the time requirements are met, the “date based on time requirements alone” is when the current unbroken period of meeting them began for permanent residence as a wife, husband, child or fully foreign national, an REP participant’s spouse, the Residence Pass in Categories 3 and 4 and RP-T, and the simulation date itself for an REP participant’s child, a former citizen’s Residence Pass (Category 5), naturalisation and registration as a citizen’s wife or child. When they are not yet met, it is the first date they are. Permanent residence and citizenship remain at the authorities’ discretion even when every threshold is met.',
 
   'my.result.amendmentNotice':
-    'The second column is not current law: it assesses the text as amended by the Constitution (Amendment) Act 2025 [Act A1752]. This constitutional amendment has been gazetted but is not yet in force, and no commencement date has been set; the column assumes it is in force on the simulation date, every section on the same day (the amendment allows different dates). Among the routes this tool assesses, the amendment only changes the conditions for naturalisation and registration as a citizen, so every other route is as in the current rules column. Whether its saving clause covers later applications by people born before it comes into force is not stated, so conditions the two readings decide differently show as needing confirmation.',
+    'The second column is not current law: it assesses the text as amended by the Constitution (Amendment) Act 2025 [Act A1752]. This constitutional amendment has been gazetted but is not yet in force, and no commencement date has been set; the column assumes it is in force on the simulation date, every section on the same day (the amendment allows different dates). Among the routes this tool assesses, the amendment only changes the conditions for naturalisation and registration as a citizen, so every other route is as in the current rules column. Section 12(2) only saves applications filed before commencement and still pending then, so applications filed on or after the simulation date are assessed as new. Whether s.12(1) covers later applications by people born before it comes into force is not stated, so conditions the two readings decide differently show as needing confirmation.',
 
   'my.whatif.date': 'Simulation date (application date)',
   'my.whatif.dateHint':

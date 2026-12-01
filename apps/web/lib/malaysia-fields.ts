@@ -1,9 +1,11 @@
-import type {
-  MyFamilyTie,
-  MyMm2hCategory,
-  MyPassKind,
-  MyPathwayId,
-  MyTrip,
+import {
+  isMalaysiaFilingOnOrAfterSimulation,
+  type MyFamilyTie,
+  type MyFullRequest,
+  type MyMm2hCategory,
+  type MyPassKind,
+  type MyPathwayId,
+  type MyTrip,
 } from '@uk-immigration/engine';
 import type { myFormZh } from '../i18n/countries/malaysia-form';
 import { COUNTRY_ALPHA2 } from './countries';
@@ -86,8 +88,7 @@ interface When {
 interface Read {
   for: readonly MyTarget[];
   when?: When;
-  // Not read while that route's application is reported as already pending:
-  // the Act A1752 column then assesses it under the unamended text.
+  // Not read when the Act A1752 column treats the application as saved.
   unlessPending?: true;
 }
 
@@ -423,8 +424,8 @@ export const malaysiaSteps: MalaysiaStep[] = [
         path: ['language'],
         fields: [
           // Registration as a citizen's wife reads it only in the Act A1752
-          // column (new Article 15(1)(c)), and not for an application already
-          // pending, which that column assesses under the unamended text.
+          // column (new Article 15(1)(c)), except for applications it treats
+          // as saved under s.12(2).
           choice('malay', levels, {
             set: 'level',
             hint: 'selfRating',
@@ -519,7 +520,6 @@ export const malaysiaSteps: MalaysiaStep[] = [
               hint: 'pendingFiledOn',
               when: on(label, true),
               for: [target],
-              past: true,
             }),
           ]),
           ...(
@@ -593,7 +593,7 @@ export const malaysiaSteps: MalaysiaStep[] = [
 export interface MyScope {
   targets: readonly MyTarget[];
   repRelation?: unknown;
-  // Routes whose application is reported as already pending.
+  // Routes whose reported pending application can be saved under s.12(2).
   pending?: readonly MyTarget[];
 }
 const pendingAnswers = {
@@ -601,11 +601,12 @@ const pendingAnswers = {
   'cit-wife': 'pendingWife',
   'cit-child': 'pendingChild',
 } as const;
-export const scopeOf = (draft: {
-  targets: readonly MyTarget[];
-  rep?: { relation?: unknown };
-  citizenship?: Partial<Record<string, unknown>>;
-}): MyScope => ({
+export const scopeOf = (
+  draft: Pick<MyFullRequest, 'simulationDate' | 'citizenship'> & {
+    targets: readonly MyTarget[];
+    rep?: { relation?: unknown };
+  },
+): MyScope => ({
   targets: draft.targets,
   repRelation: draft.rep?.relation,
   pending: (
@@ -613,7 +614,11 @@ export const scopeOf = (draft: {
   ).filter(
     (target) =>
       draft.targets.includes(target) &&
-      draft.citizenship?.[pendingAnswers[target]] === true,
+      draft.citizenship?.[pendingAnswers[target]] === true &&
+      !isMalaysiaFilingOnOrAfterSimulation(
+        draft.citizenship[`${pendingAnswers[target]}On`],
+        draft.simulationDate,
+      ),
   ),
 });
 
@@ -623,8 +628,7 @@ const chosen = (
 ) => !targets || targets.some((target) => assessedTargets.includes(target));
 const holds = (when: When | undefined, record: object) =>
   !when || when.values.includes((record as Record<string, unknown>)[when.name]);
-// A route marked `unlessPending` reads the answer unless its application is
-// already pending.
+// A route marked `unlessPending` reads the answer unless its application is saved.
 const reading = (read: Read, { targets, pending = [] }: MyScope) =>
   read.unlessPending
     ? read.for.some(

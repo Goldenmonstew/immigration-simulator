@@ -167,7 +167,7 @@ export const myFormZh = {
   'my.hint.pendingApplication':
     '只用于“宪法修正案生效后”一栏：修正案生效前已递交、生效时仍在审理的申请按未修正的宪法处理。现行规则一栏不读这一项。',
   'my.hint.pendingFiledOn':
-    '该栏以原递交日核对申请年龄与居住年限。留空时，只有截至模拟日的所有可能递交日结论一致，才给出确定结果。',
+    '原递交日早于模拟日时，按原递交日核对申请年龄与居住年限。本栏假设修正案在模拟日已生效，当天或之后递交的按新申请评估。留空时，只有模拟日以前的所有可能递交日结论一致，才给出确定结果。',
   'my.hint.propertyValueRm': '已购或拟购住宅的价值。',
   'my.hint.contractStart':
     '远程雇员填雇佣合同开始日；自由职业者填最近一份客户合同的开始日。',
@@ -426,7 +426,7 @@ export const myFormEn: Record<keyof typeof myFormZh, string> = {
   'my.hint.pendingApplication':
     'Used only by the “once the constitutional amendment is in force” column: an application made before the amendment comes into force and still pending when it does is decided under the unamended Constitution. The current rules column does not read this answer.',
   'my.hint.pendingFiledOn':
-    'The amendment column checks the application age and residence requirements on the original filing date. If you leave this blank, a requirement gets a definite result only if it is the same on every possible filing date up to the simulation date.',
+    'If you filed before the simulation date, the amendment column checks age and residence on the original filing date. It assumes the amendment is already in force on the simulation date, so a filing on or after the simulation date is assessed as a new application. If you leave this blank, a requirement gets a definite result only if it is the same on every possible filing date before the simulation date.',
   'my.hint.propertyValueRm':
     'The value of the residence bought or to be bought.',
   'my.hint.contractStart':
