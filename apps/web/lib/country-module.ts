@@ -48,7 +48,13 @@ export interface CountryModule<D extends CountryDraft, K> {
   whatif: CountryWhatIf<D, K>;
   policy: CountryPolicy;
   principal?(draft: D, locale: Locale): CountryResult | undefined;
-  resultNotes?(draft?: D): { notices: TranslationKey[]; dependant?: boolean };
+  resultNotes?(
+    draft?: D,
+    result?: CountryResult,
+  ): {
+    notices: TranslationKey[];
+    dependant?: boolean;
+  };
   // Label for a pathway's earliestDate where it is not an application date.
   earliestLabel?: EarliestLabel;
   advice?: {

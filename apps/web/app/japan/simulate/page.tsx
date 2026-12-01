@@ -2,6 +2,10 @@
 
 import {
   editJapanTripAnswer,
+  japanRevocationAnswersAsOf,
+  japanRevocationEvidenceDay,
+  japanRevocationEvidenceKeys,
+  japanRevocationExclusion,
   japanTalentHistoricalDate,
   shareJapanTripAnswers,
 } from '@uk-immigration/engine';
@@ -160,6 +164,11 @@ function JapanStep({ draft: stored, errors, update: save }: StepProps) {
   const routeLabel = (group: RouteGroup, route: string) =>
     t(`jp.${group}.${route}` as TranslationKey);
   const active = activeJapanAnswers(draft);
+  const activePrEvidence = active.permanentResidence.evidence;
+  const assessedReformAnswers =
+    draft.step === 3 && !japanRevocationExclusion(activePrEvidence)
+      ? japanRevocationAnswersAsOf(activePrEvidence, draft)
+      : activePrEvidence;
   const { trips, reentry } = shareJapanTripAnswers(
     active.trips,
     active.reentry,
@@ -300,6 +309,13 @@ function JapanStep({ draft: stored, errors, update: save }: StepProps) {
           (key) => key === id || key.startsWith(id + '-'),
         );
       });
+      const hasUncoveredAnswer =
+        group === 'pr' &&
+        japanRevocationEvidenceKeys.some(
+          (key) =>
+            activePrEvidence[key] !== assessedReformAnswers[key] &&
+            fields.some((field) => field.name === key),
+        );
       return (
         <details
           key={section}
@@ -313,14 +329,25 @@ function JapanStep({ draft: stored, errors, update: save }: StepProps) {
             prefix={'jp-' + group}
             errors={errors}
             change={(key, value) => {
-              if (group === 'pr')
+              if (group === 'pr') {
+                const next = updateAnswer(pr.evidence, key, value);
+                const reformKey = japanRevocationEvidenceKeys.find(
+                  (field) => field === key,
+                );
+                if (reformKey) {
+                  const dates = { ...next.revocationEvidenceOn };
+                  const evidenceOn = japanRevocationEvidenceDay(draft);
+                  if (evidenceOn && value !== undefined)
+                    dates[reformKey] = evidenceOn;
+                  else delete dates[reformKey];
+                  if (Object.keys(dates).length)
+                    next.revocationEvidenceOn = dates;
+                  else delete next.revocationEvidenceOn;
+                }
                 update({
-                  permanentResidence: {
-                    ...pr,
-                    evidence: updateAnswer(pr.evidence, key, value),
-                  },
+                  permanentResidence: { ...pr, evidence: next },
                 });
-              else
+              } else
                 update({
                   naturalisation: {
                     ...nat,
@@ -329,6 +356,11 @@ function JapanStep({ draft: stored, errors, update: save }: StepProps) {
                 });
             }}
           />
+          {hasUncoveredAnswer && (
+            <p className={form.hint}>
+              {t('jp.form.revocationEvidenceUncovered')}
+            </p>
+          )}
         </details>
       );
     });

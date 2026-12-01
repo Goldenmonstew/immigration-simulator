@@ -736,6 +736,8 @@ export const sourceUrls: Record<string, string> = {
     'https://www.legislation.gov.au/F2026L01607/asmade/2026-11-27/text/original/epub/OEBPS/document_1/document_1.html',
   'SRC-601':
     'https://www.legislation.gov.au/F2026L01609/asmade/2026-11-27/text/original/epub/OEBPS/document_1/document_1.html',
+  'SRC-630': 'https://www.moj.go.jp/isa/content/001416944.pdf',
+  'SRC-631': 'https://www.moj.go.jp/isa/immigration/faq/kanri_qa_00003.html',
   'SRC-650': 'https://fam.state.gov/FAM/09FAM/09FAM030213.html',
   'SRC-651':
     'https://www.govinfo.gov/content/pkg/FR-2024-12-09/pdf/2024-28718.pdf',

@@ -3,6 +3,7 @@ import {
   japan2026_11,
   japanFull2026_11,
   japanImmigrationGuidance,
+  japanRevocation2027_04,
   type SourceRef,
 } from '@uk-immigration/policy-data';
 import { japanConditionTitles } from '../i18n/countries/japan-module';
@@ -21,6 +22,7 @@ function rule(
   id: keyof typeof japanConditionTitles,
   sources: readonly SourceRef[],
   pendingDetails: string[] = [],
+  ruleSetId: RuleMeta['ruleSetId'] = japanFull2026_11.ruleSetId,
 ): RuleMeta {
   const [title, titleEn] = japanConditionTitles[id];
   return {
@@ -29,7 +31,7 @@ function rule(
     titleEn,
     sources: [...sources],
     pendingDetails,
-    ruleSetId: japanFull2026_11.ruleSetId,
+    ruleSetId,
   };
 }
 
@@ -538,4 +540,59 @@ export const japanRules = [
   rule('jp.reentry.refugee-document-validity', reentryRefugeeDocumentSources, [
     'PD-379',
   ]),
+];
+
+const revocation = japanRevocation2027_04.values;
+const reformRule = (
+  id: keyof typeof japanConditionTitles,
+  sources: readonly SourceRef[],
+  pendingDetails: string[] = [],
+) => rule(id, sources, pendingDetails, japanRevocation2027_04.ruleSetId);
+
+// The reform column repeats the filing checks and adds these.
+export const japanRevocationRules = [
+  reformRule('jp.pr.reform-requirements', [
+    ref('SRC-441', '第22条第2項'),
+    ref('SRC-631', 'Q7'),
+    ref('SRC-114', '第6 (p13)'),
+  ]),
+  reformRule(
+    'jp.pr.revocation-duties',
+    [
+      ref('SRC-441', '第22条の4第1項第8号、附則第25条'),
+      ref('SRC-441', '第23条第1–3項、第5項'),
+      ref('SRC-630', '第2の1 (p3–p5)'),
+      ref('SRC-631', 'Q8、Q17'),
+    ],
+    ['PD-502', 'PD-503', 'PD-505'],
+  ),
+  reformRule(
+    'jp.pr.revocation-public-charges',
+    [
+      ref('SRC-441', '第22条の4第1項第8号、附則第25条'),
+      ref('SRC-630', '第2の2 (p5–p7)，注2 (p6)'),
+      ref('SRC-631', 'Q9、Q10、Q17'),
+      ...revocation.notIntentionalReasons.sources,
+    ],
+    ['PD-504', 'PD-505'],
+  ),
+  reformRule(
+    'jp.pr.revocation-conviction',
+    [
+      ...revocation.listedOffences.sources,
+      ref('SRC-630', '第4の2(3) (p11)'),
+      ref('SRC-631', 'Q11'),
+    ],
+    ['PD-500', 'PD-506'],
+  ),
+  reformRule(
+    'jp.pr.revocation-outcome',
+    [
+      ...revocation.usualConversionStatus.sources,
+      ref('SRC-441', '附則第25条'),
+      ref('SRC-630', '第4の2–3 (p10–p11)'),
+      ref('SRC-631', 'Q14、Q17'),
+    ],
+    ['PD-501'],
+  ),
 ];

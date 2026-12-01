@@ -3,6 +3,26 @@ const messages = {
     '正在编辑这份结果。点击「查看结果」后，修改会保存为本机草稿。',
     'You are editing this result. Choose “View results” to save your changes as the draft on this device.',
   ],
+  'jp.form.revocationEvidenceUncovered': [
+    '本组有已填答案不足以确认第二栏在当前日期的结果。可按当前日期重新作答。',
+    'A saved answer in this section does not establish the result in the second column for the selected dates. You can answer again for these dates.',
+  ],
+  'jp.form.listedOffenceHint': [
+    '只用于「{revocationFrom} 起」一栏。填写截至评估日和模拟日中较早一天已宣判的记录。第9号所列罪名包括住居侵入、伪造、赌博、杀人、伤害、盗窃、诈欺、恐喝、危险驾驶致死伤等故意犯，缓刑也算。有多笔判刑时，按最不利的一笔作答。',
+    'Used only in the column for the rules from {revocationFrom}. Use sentences already imposed by the earlier of the assessment date and the simulation date. Item 9 lists intentional offences such as trespass, forgery, gambling, homicide, injury, theft, fraud, extortion and dangerous driving causing death or injury. Suspended sentences also count. If you have more than one sentence, answer for the one most likely to count as a ground.',
+  ],
+  'jp.form.unpaidReasonHint': [
+    '只用于「{revocationFrom} 起」一栏。按截至评估日和模拟日中较早一天已知的情况作答。有多笔迟缴或欠缴时，按最不利的一笔作答。若无法确认原因或持永住期间的情况，请留空。',
+    'Used only in the column for the rules from {revocationFrom}. Use the facts known by the earlier of the assessment date and the simulation date. If you have more than one late or unpaid amount, answer for the one most likely to count as a ground. Leave blank if the cause or the circumstances during permanent residence are unclear.',
+  ],
+  'jp.form.revocationDutiesHint': [
+    '按截至评估日和模拟日中较早一天已知的情况，核对持永住期间第8号涵盖的义务，包括在留卡更新、再交付、证件携带与提示，以及在留卡伪变造或藏匿不法入国者等行为的未遂。按第23条，携带在留卡可替代护照，未满 {residenceCardCarryAge} 岁免予携带。病气、灾害等可能属于正当理由。无法确认时请留空。',
+    'Use the facts known by the earlier of the assessment date and the simulation date to review duties covered by item 8 during permanent residence, including card renewal and replacement, carrying and presenting documents, and attempted card forgery or concealment of an unlawful entrant. Under Article 23, carrying a residence card can replace carrying a passport, and under-{residenceCardCarryAge}s are exempt from carrying either. Illness or disaster may be a justified reason. Leave blank if unsure.',
+  ],
+  'jp.form.otherPublicChargeIssuesHint': [
+    '核对截至评估日和模拟日中较早一天已知的、持永住期间的情况。包括明知应申报却未申报而未缴、本人实际掌管的法人未缴，以及未在上面三项缴费题覆盖的公租公課。',
+    'Use the facts known by the earlier of the assessment date and the simulation date during your period of permanent residence. Include non-payment through known required filings that were missed, unpaid charges of a company you effectively run or manage, and public charges outside the three payment answers above.',
+  ],
   'jp.form.optionalGroup': [
     '本组可留空。如果填写了组内资料，请同时完成标星号的项目。',
     'You can leave this group blank. If you enter details, also complete the fields marked with an asterisk.',
@@ -152,6 +172,10 @@ const messages = {
     'If you leave this date blank, the start of your stay from the first step is used.',
   ],
   'jp.pr.general': ['一般永住', 'General permanent residence'],
+  'jp.pr.retention': [
+    '永住者在留资格的维持',
+    'Keeping permanent resident status',
+  ],
   'jp.pr.spouse': [
     '日本人、永住者或特別永住者的配偶者',
     'Spouse of a Japanese national, permanent resident or special permanent resident',
@@ -592,6 +616,22 @@ const messages = {
     'Has the authority confirmed good conduct?',
   ],
   'jp.field.criminalHistory': ['刑事或交通记录', 'Criminal or traffic history'],
+  'jp.field.listedOffenceSentence': [
+    '拘禁刑的罪名与判处时间（入管法第22条の4第1項第9号）',
+    'Offence and timing of the custodial sentence (Immigration Control Act art. 22-4(1)(ix))',
+  ],
+  'jp.field.unpaidReason': [
+    '迟缴或未缴的原因',
+    'Reason for late or unpaid amounts',
+  ],
+  'jp.field.revocationDuties': [
+    '持永住期间，第8号涵盖的义务履行情况',
+    'Compliance with duties covered by item 8 while a permanent resident',
+  ],
+  'jp.field.otherPublicChargeIssues': [
+    '持永住期间是否还有其他公租公課问题？',
+    'Were there any other public-charge issues while you held permanent residence?',
+  ],
   'jp.field.nationalInterestConfirmed': [
     '是否已获认定符合日本国益？',
     'Has the authority confirmed the national interest requirement?',
@@ -1320,6 +1360,59 @@ const messages = {
   'jp.option.counter': ['窗口', 'Counter'],
   'jp.option.online': ['线上', 'Online'],
   'jp.option.china-mainland': ['中国大陆领区', 'Mainland China'],
+  'jp.option.unavoidable': [
+    '病气、灾害、失业等不得已的情况',
+    'Unavoidable hardship such as illness, disaster or unemployment',
+  ],
+  'jp.option.instalments-kept': [
+    '已获分期或缓缴，并按约定缴纳',
+    'An instalment or deferral plan that is being kept',
+  ],
+  'jp.option.livelihood-protection-equivalent': [
+    '接受准生活保护措施',
+    'Receiving measures equivalent to livelihood protection',
+  ],
+  'jp.option.resolved-before-permanent': [
+    '只在获批永住前迟缴或欠缴，且已在获批前结清',
+    'Late or unpaid only before permanent residence, and settled before the grant',
+  ],
+  'jp.option.reported': ['有', 'Yes'],
+  'jp.option.employer-withheld': [
+    '工资中已扣缴，但雇主未缴',
+    'Deducted from pay but not paid over by the employer',
+  ],
+  'jp.option.no-intent-to-pay': [
+    '有能力缴纳但未缴，或未回应督促',
+    'Able to pay but not paid, or no response to reminders',
+  ],
+  'jp.option.no-applicable-breach': [
+    '未违反任何适用义务，或仅有已确认具正当理由的情形',
+    'No breach of any applicable duty, or only failures with a confirmed justified reason',
+  ],
+  'jp.option.ended-before-reform': [
+    '持永住期间有违反义务，且仅发生并结束于 {revocationFrom} 前',
+    'A breach during permanent residence that occurred and ended before {revocationFrom}',
+  ],
+  'jp.option.confirmed-from-reform': [
+    '主管机关已确认：持永住期间在 {revocationFrom} 起有违反适用义务，且无正当理由',
+    'The authority confirmed a breach of an applicable duty without a justified reason while a permanent resident, on or after {revocationFrom}',
+  ],
+  'jp.option.not-listed': [
+    '不是第9号所列罪名',
+    'Not an offence listed in item 9',
+  ],
+  'jp.option.before-permanent': [
+    '所列罪名，取得永住之前被判',
+    'A listed offence, sentenced before permanent residence',
+  ],
+  'jp.option.while-permanent-before-reform': [
+    '所列罪名，持永住期间、{revocationFrom} 之前被判',
+    'A listed offence, sentenced as a permanent resident before {revocationFrom}',
+  ],
+  'jp.option.while-permanent-from-reform': [
+    '所列罪名，持永住期间、{revocationFrom} 及以后被判',
+    'A listed offence, sentenced as a permanent resident on or after {revocationFrom}',
+  ],
 } as const;
 
 type JapanFormMessages = Record<keyof typeof messages, string>;

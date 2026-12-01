@@ -195,6 +195,15 @@ export type {
 } from './japan';
 export { evaluateJapanFull } from './japan-full';
 export {
+  japanRevocationAnswersAsOf,
+  japanRevocationEvidenceDay,
+  japanRevocationExclusion,
+} from './japan-full-revocation';
+export {
+  japanRevocationAnswerKeys,
+  japanRevocationEvidenceKeys,
+} from './japan-full-pr';
+export {
   editJapanTripAnswer,
   isJapanReturnComparison,
   japanDepartureByRoute,

@@ -463,6 +463,8 @@
 | SRC-590 | PARLIAMENT | Dáil Éireann 书面答复（司法、内政与移民部国务部长）：2026-02-10 PQ 782 [9192/26]（"It is existing policy that temporary immigration permissions do not count towards reckonable residence"，拟修法明确排除临时保护）；2026-10-01 PQ 385 [69667/26]（"Existing policy is that … time spent in the State on the basis of temporary protection … is not reckonable for naturalisation purposes. The legislation will be clarified to reflect this position."）。经 Oireachtas 官方开放数据 API 取得 XML | https://data.oireachtas.ie/akn/ie/debateRecord/dail/2026-02-10/writtens/mul@/dbsect_557.xml ；https://data.oireachtas.ie/akn/ie/debateRecord/dail/2026-10-01/writtens/mul@/dbsect_322.xml | 2026-02-10；2026-10-01 | 2026-11-29 | `policy-sources/2026-02-10-ie-pq-782-temporary-protection-citizenship.xml`（sha256 `4414e03b74322d3491a6f24dd86d342314fb7fd21ba735bb711581b58b844a52`）；`policy-sources/2026-10-01-ie-pq-385-temporary-protection-reckonable.xml`（sha256 `68aec8b50101278853f363476861d98ff2e6beee3a704fb5070398aeeb00bd04`） | archived |
 | SRC-600 | LAW | 澳大利亚 · Migration Amendment (Onshore Application Charge and Other Measures) Regulations 2026（F2026L01607，2026-11-28 生效）及其 Explanatory Statement：reg 1.03 新增 onshore application charge 定义，reg 2.12C(10)–(11) 按递交时所在地、签证类别和第一期费用分项加收 $1,500 | https://www.legislation.gov.au/F2026L01607/asmade/2026-11-27/text/original/epub/OEBPS/document_1/document_1.html ；https://www.legislation.gov.au/F2026L01607/asmade/2026-11-27/es/original/epub/OEBPS/document_1/document_1.html | 2026-11-26（签署）；登记 2026-11-27 | 2026-11-29 | `policy-sources/2026-11-29-au-f2026l01607-onshore-application-charge.html`（sha256 `b3cb88d22961fbe9ab517be3111a34d4f5ca7962ecf8422a0da1f871fc829e9d`）；`policy-sources/2026-11-29-au-f2026l01607-explanatory-statement.html`（sha256 `570b96285832b34e95db9f32c8497f58c70201c173a5ee840419ec4e14d8c89e`） | archived |
 | SRC-601 | LAW | 澳大利亚 · Migration Amendment (Ballots for Second and Third Working Holiday Maker Applications and Other Measures) Regulations 2026（F2026L01609，2026-11-28 生效）及其 Explanatory Statement：修订第二、三次 417／462 签证的抽签要求及第二次申请的指定工作最低期限，废止已失效的 COVID-19 条款 | https://www.legislation.gov.au/F2026L01609/asmade/2026-11-27/text/original/epub/OEBPS/document_1/document_1.html ；https://www.legislation.gov.au/F2026L01609/asmade/2026-11-27/es/original/epub/OEBPS/document_1/document_1.html | 2026-11-26（签署）；登记 2026-11-27 | 2026-11-29 | `policy-sources/2026-11-29-au-f2026l01609-whm-ballots.html`（sha256 `13d059f119c508195efd65f36c9439f440dae0710648d9fa703907a4ed9628ec`）；`policy-sources/2026-11-29-au-f2026l01609-explanatory-statement.html`（sha256 `e348cb2a83aa84cb4e27285d13489b024d5c313f4ab8be131e580f591ad2c8c0`） | archived |
+| SRC-630 | GUIDANCE | 日本 · 出入国在留管理庁「永住者の在留資格の取消しに関するガイドライン」（令和８年１０月１日策定，PDF 11 页，与 HTML 页同文）：入管法第22条の4第1項第8号（入管法上の義務、故意に公租公課の支払をしないこと）、第9号（特定の刑罰法令違反による拘禁刑）的解释与事例，第22条の6 职权变更与取消的判断 | https://www.moj.go.jp/isa/content/001416944.pdf ；https://www.moj.go.jp/isa/11_00118.html | 2026-10-01 | 2026-11-29 | `policy-sources/2026-11-29-jp-isa-pr-revocation-guideline.pdf`（sha256 `017f5f61a1af516eeb832e59c8b0313e0f1a795f88882ecfd225fa7fcc49ede2`）；`policy-sources/2026-11-29-jp-isa-pr-revocation-guideline.html`（sha256 `eb6139af971a231bb4f72ffaea87ca84da950f6739e59ad58d68e0dc9b5d79b8`） | archived |
+| SRC-631 | GUIDANCE | 日本 · 出入国在留管理庁「永住許可制度の適正化Q＆A」（Q1–Q17：永住許可要件の明確化、取消事由の追加、職権による在留資格の変更、取消しの手続） | https://www.moj.go.jp/isa/immigration/faq/kanri_qa_00003.html | 页面无日期 | 2026-11-29 | `policy-sources/2026-11-29-jp-isa-pr-reform-qa.html`（sha256 `3240a7ee2a40fe229142803bb74918c378b538aeedd550f5822ebf54af356fe5`） | archived |
 | SRC-650 | LAW | 美国 J-1／J-2 交流访问者两年本国居住要求（INA § 212(e)）的国务院法规与 FAM：22 CFR 40.202（受约束者不得申请或取得移民签证及 H、K、L 非移民签证，除非已满足或获豁免）、22 CFR 41.63（两年要求与豁免程序）；9 FAM 302.13-2（适用范围、J-2 家属、豁免途径；CT:VISA-3008，2024-12-09） | https://www.ecfr.gov/api/versioner/v1/full/2026-11-19/title-22.xml?section=40.202 ；https://www.ecfr.gov/api/versioner/v1/full/2026-11-19/title-22.xml?section=41.63 ；https://fam.state.gov/FAM/09FAM/09FAM030213.html | eCFR 2026-11-19；9 FAM 302.13 2024-12-09 | 2026-11-29 | `policy-sources/2026-11-19-us-ecfr-22cfr40.202.xml`（sha256 `33f1ad63c750a036b80b157fa76672fa6bb5d022f3af7dfe136f75975c7d49c5`）；`policy-sources/2026-11-19-us-ecfr-22cfr41.63.xml`（sha256 `9317b524b46a223f6fd351c310203ae7a99700ce8788977677d0b6fe2b095df0`）；`policy-sources/2026-11-29-us-9fam302.13.html`（sha256 `7a94238bbb2fba0750a72f629ef39da300d3d21157519a884f6fbd4890afc129`） | archived |
 | SRC-651 | LAW | 国务院新版 Exchange Visitor Skills List，89 FR 97693–97694（PDF pp1–2 为日期及旧清单过渡口径） | https://www.govinfo.gov/content/pkg/FR-2024-12-09/pdf/2024-28718.pdf | 2024-12-09 | 2026-12-01 | `policy-sources/2024-12-09-us-exchange-visitor-skills-list.pdf`（sha256 `c5437bcacf8c85fe7b1b4c4b0520fafb27e77c340730070f31231c1008a26bd7`） | archived |
 | SRC-652 | GUIDANCE | 国务院 9 FAM 504.11-2(A)、504.11-4(B)–(C)：移民签证正式申请、INA § 212(e) 拒签及重新审查（参见 22 CFR § 42.81(e)） | https://fam.state.gov/FAM/09FAM/09FAM050411.html | 各段更新日期见快照 | 2026-12-01 | `policy-sources/2026-12-01-us-9fam504.11.html`（sha256 `184e6a964267a4e3f887bdfa21f3a8d971e5dc454b4b0d018dad2bc35972a3f1`） | archived |
@@ -2221,7 +2223,7 @@ SRC-349 BOE · RDL 3/2004，IPREM 制定机制。
 
 ## SRC-441 入管法 2027-04-01 施行版
 
-- 第22条第2項，永住义务；第22条の4、第22条の6，许可后的取消及变更。
+- 第22条第2項，永住义务；第22条の4、第22条の6，许可后的取消及变更。第22条の4第1項本文把难民认定与补完的保护对象者认定者除外；第8号（永住者不遵守本法规定的义务〔第11、12号的住居地申报除外〕或故意不支付公租公課）、第9号（永住者因所列刑法章节与特别法罪名被判拘禁刑）为令和6年法律第60号新增，原第8–10号顺延为第10–12号；第22条の6第1項：因第8、9号取消时，除认定不宜继续在留外，依职权许可变更为永住者以外的在留资格。附則第25条：适用第8号时充分考虑以往缴纳情况与现在的生活状况；附則没有关于第8、9号适用于施行前事实的经过措置（e-Gov 合并文本只收录附則第1–3、6–8、22–26条）。
 - 別表第一の二 企業内転勤 第1号（技術・人文知識・国際業務的活动）与第2号（技能等修得的讲习与业务）、育成就労；附則第7条：施行时持企業内転勤者视为持第1号，在留期间到原期满日；附則第8条：技能実習在留者的资格与期间なお従前の例。
 - `policy-sources/2027-04-01-jp-egov-nyukanho-unenforced-r6-60.xml` → <https://laws.e-gov.go.jp/api/2/law_data/326CO0000000319_20270401_506AC0000000060?response_format=xml&law_full_text_format=xml>
 
@@ -3686,6 +3688,26 @@ PDF 31 页，页码为物理页。p5 关于许可的说明："Dependent children
 - `policy-sources/2026-02-10-ie-pq-782-temporary-protection-citizenship.xml` → <https://data.oireachtas.ie/akn/ie/debateRecord/dail/2026-02-10/writtens/mul@/dbsect_557.xml>
 - `policy-sources/2026-10-01-ie-pq-385-temporary-protection-reckonable.xml` → <https://data.oireachtas.ie/akn/ie/debateRecord/dail/2026-10-01/writtens/mul@/dbsect_322.xml>
 
+### SRC-630 永住者の在留資格の取消しに関するガイドライン
+
+PDF 11 页，页码为物理页（p1 目录，正文 p2 起，页脚印刷页码 = 物理页 − 1）。HTML 页与 PDF 同文。
+
+- 第1の1（p2）：改正法把入管法上の義務违反、故意に公租公課の支払をしないこと、特定刑罚法令违反的拘禁刑追加为永住者的取消事由（第22条の4第1項第8・9号）；该当时除不宜继续在留外，由法务大臣依职权变更为永住者以外的在留资格（第22条の6）。
+- 第2の1（p3–p5）：8号前段的"義務"指入管法上由第9章罚则担保、且不属于退去强制事由的义务（在留卡有效期更新与再交付申请、在留卡与护照的携带与提示，在留卡伪变造等与藏匿不法入国者的未遂）；有正当理由时不在此限，过失也该当；因失念或不注意的一次不履行不设想据此取消。
+- 第2の2（p5–p7）：公租为租税全般，公課为公的医療保険、公的年金保険料等；手续费、罚金、反则金不含；"故意"指明知有支付义务而敢不支付，以支付意思明显缺失为准，综合收入资产、滞纳次数额度期间、经过等判断；病气、灾害、失业等不得已事情无归责性时不该当。注2（p6）：取得永住后至施行前故意不缴、于施行后判明的，也该当8号，但不只凭施行前某一时点的情况取消。该当事例（p6）ア–カ，不该当事例（p6–p7）ア 病气灾害失业等、イ 表示支付意思并受分納或猶予、ウ 受准生活保护措施、エ 工资已扣缴而雇主未缴；(4)（p7）不设统一的滞纳额基准。
+- 第2の3（p7）：9号所列罪名均为故意犯，"拘禁刑に処せられた"不问刑期长短，含缓刑；注3 列出刑法章节与特别法条文；注6（p11）拘禁刑含令和4年刑法改正前的懲役、禁錮。
+- 第4の1（p9–p10）：职权变更多数情况下变更为「定住者」；变更后满足要件可再次取得永住。第4の2（p10–p11）：各事由取消相当的事例；9号：永住许可后（含施行前）已有拘禁刑前科、再因9号罪名被判拘禁刑的取消；初犯即使缓刑也设想职权变更。第4の3（p11）：家族关系、人道上的考虑可改为职权变更。
+- 全文没有写明：施行前已判处的拘禁刑是否该当9号（只在第4の2(3)作为取消与变更判断中的前科考虑）、施行前的8号前段义务违反如何处理、职权变更后的在留期间。
+
+- `policy-sources/2026-11-29-jp-isa-pr-revocation-guideline.pdf` → <https://www.moj.go.jp/isa/content/001416944.pdf>
+- `policy-sources/2026-11-29-jp-isa-pr-revocation-guideline.html` → <https://www.moj.go.jp/isa/11_00118.html>
+
+### SRC-631 永住許可制度の適正化Q＆A
+
+HTML 页，按问题号定位（页内锚点 `#q01`–`#q17`）。Q1：特別永住者不是本次改正的对象。外国人帰化取得日本国籍后，脱离入管法的在留管理。Q7：第22条第2項写明"この法律に規定する義務の遵守、公租公課の支払等"只是把指南中"公的義務を適正に履行していること"写入法律，不新增也不加严永住许可要件。Q8–Q11：8号、9号的范围（过失交通事故、道路交通法违反、罚金刑不在9号之内）。Q12：职权变更多为「定住者」。Q13：变更后满足要件可再次申请永住。Q14：仅以配偶身份持「永住者の配偶者等」的配偶须改为「定住者」等。持永住资格的配偶，以及持永住或「永住者の配偶者等」资格的子女，原资格不受影响。Q17：附則第25条对8号的配慮。
+
+- `policy-sources/2026-11-29-jp-isa-pr-reform-qa.html` → <https://www.moj.go.jp/isa/immigration/faq/kanri_qa_00003.html>
+
 ### SRC-650 美国 · INA § 212(e) 两年本国居住要求
 
 - `policy-sources/2026-11-19-us-ecfr-22cfr40.202.xml` → <https://www.ecfr.gov/api/versioner/v1/full/2026-11-19/title-22.xml?section=40.202>
@@ -3720,3 +3742,4 @@ PDF 31 页，页码为物理页。p5 关于许可的说明："Dependent children
 - Plenarprotokoll 8/20 p76：反对党议员称经多次询问，这项变更的落实情况仍未澄清。
 - 州内政部网站、BRAVORS 州法规数据库与州议会文件库未找到指示全文。部长确认从 2025 年 6 月初开始要求承认，但该批官方记录没有确认具体日期、是否必须另作书面声明或拒签如何处理。
 - 其他州：SRC-658 p1 确认北莱茵-威斯特法伦州诺伊斯市公布有签字栏的独立表格，明列联邦法 Nr. 1a。单一市级表格不能推定该州所有国籍机关采用同一形式。
+

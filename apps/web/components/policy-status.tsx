@@ -1,21 +1,25 @@
 'use client';
 
-import type { Locale, RuleSet } from '@uk-immigration/engine';
+import type { CountryResult, Locale } from '@uk-immigration/engine';
 import { t as translate } from '../i18n';
 import { useTranslation } from '../i18n/locale';
-import type { CountryPolicy } from '../lib/policy';
+import {
+  resultRuleSets,
+  type CountryPolicy,
+  type PolicyRuleSet,
+} from '../lib/policy';
 import styles from '../app/site.module.css';
 
-export function ruleSetStatusText(ruleSet: RuleSet, locale: Locale) {
+export function ruleSetStatusText(ruleSet: PolicyRuleSet, locale: Locale) {
   return ruleSet.status === 'IN_FORCE_FUTURE_VERSION'
-    ? translate('policy.IN_FORCE_FUTURE_VERSION.effectiveFrom', locale).replace(
-        '{date}',
-        ruleSet.effectiveFrom,
-      )
+    ? (
+        ruleSet.effectiveFromStatus?.[locale] ??
+        translate('policy.IN_FORCE_FUTURE_VERSION.effectiveFrom', locale)
+      ).replace('{date}', ruleSet.effectiveFrom)
     : translate(`policy.${ruleSet.status}`, locale);
 }
 
-export function RuleSetStatus({ ruleSet }: { ruleSet: RuleSet }) {
+export function RuleSetStatus({ ruleSet }: { ruleSet: PolicyRuleSet }) {
   const { locale } = useTranslation();
   return ruleSetStatusText(ruleSet, locale);
 }
@@ -23,9 +27,11 @@ export function RuleSetStatus({ ruleSet }: { ruleSet: RuleSet }) {
 export function PolicyStatus({
   country,
   asOf,
+  result,
 }: {
   country: { policy: CountryPolicy };
   asOf: string;
+  result?: CountryResult;
 }) {
   const { t } = useTranslation();
   return (
@@ -34,7 +40,7 @@ export function PolicyStatus({
         {t('policy.asOf')} <time dateTime={asOf}>{asOf}</time>
       </p>
       <div className={styles.badges}>
-        {country.policy.displayedRuleSets.map((ruleSet) => (
+        {resultRuleSets(country.policy, result).map((ruleSet) => (
           <span
             key={ruleSet.id}
             className={`${styles.badge} ${ruleSet.kind === 'ANNOUNCED' ? styles.announced : ''}`}

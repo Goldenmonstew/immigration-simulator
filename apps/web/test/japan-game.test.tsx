@@ -4,6 +4,10 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeAll, expect, test, vi } from 'vitest';
 import type { CountryResult, Locale } from '@uk-immigration/engine';
 import * as jp from '@uk-immigration/game/jp';
+import {
+  japanFull2026_11,
+  japanRevocation2027_04,
+} from '@uk-immigration/policy-data';
 import { jpGameArt } from '@uk-immigration/game/jp/presentation';
 import { CountryAssessmentColumns } from '../components/result-view';
 import { LocaleContext } from '../i18n/locale';
@@ -93,6 +97,32 @@ test.each(['engineer', 'spouse'])(
       expect(page.draft).toEqual(gameDraft(state));
       expect(page.draft!.simulationDate).toBe(state.date);
       expect(view(page.result!)).toEqual(view(state.result));
+      // The game itself stays on current law; the result page adds the
+      // reform column. Its answers describe life before the grant.
+      expect(state.result.columns).toHaveLength(1);
+      expect(state.result.policyAsOf).toBe(japanFull2026_11.asOf);
+      const ending = render(
+        <CountryAssessmentColumns
+          country={japanModule}
+          result={state.result}
+        />,
+      );
+      expect(ending).toContain('style="grid-template-columns:minmax(0, 1fr)"');
+      expect(ending).toContain(`${japanFull2026_11.ruleSetId}-heading`);
+      expect(ending).not.toContain(
+        `${japanRevocation2027_04.ruleSetId}-heading`,
+      );
+      expect(page.result!.columns.map((column) => column.id)).toEqual([
+        japanFull2026_11.ruleSetId,
+        japanRevocation2027_04.ruleSetId,
+      ]);
+      const reform = page.result!.columns[1].pathways[0].checks;
+      for (const id of [
+        'jp.pr.revocation-duties',
+        'jp.pr.revocation-public-charges',
+        'jp.pr.revocation-outcome',
+      ])
+        expect(reform.find((check) => check.id === id)?.status).toBe('UNKNOWN');
     }
     expect(gameDraft(opening).step).toBe(5);
   },

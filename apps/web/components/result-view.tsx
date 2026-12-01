@@ -11,7 +11,7 @@ import type {
 } from '@uk-immigration/engine';
 import type { TranslationKey } from '../i18n';
 import { useTranslation } from '../i18n/locale';
-import { displayedColumns } from '../lib/policy';
+import { displayedColumns, resultRuleSets } from '../lib/policy';
 import { countryPath, sitePagePaths } from '../lib/site-countries';
 import { sourceUrls as registeredSources } from '../lib/sources';
 import { punct } from '../i18n/punctuation';
@@ -84,11 +84,15 @@ export function ResultView<D extends CountryDraft, K>({
   share?: ReactNode;
 }) {
   const { t } = useTranslation();
-  const notes = country.resultNotes?.(draft);
+  const notes = country.resultNotes?.(draft, result);
   const columns = displayedColumns(country, result);
   return (
     <>
-      <PolicyStatus country={country} asOf={result.policyAsOf} />
+      <PolicyStatus
+        country={country}
+        asOf={result.policyAsOf}
+        result={result}
+      />
       {mock && (
         <p className={`${site.notice} ${site.warning}`}>{t('result.mock')}</p>
       )}
@@ -174,7 +178,7 @@ export function CountryAssessmentColumns<D extends CountryDraft, K>({
     <div
       className={styles.columns}
       style={
-        country.policy.displayedRuleSets.length === 1
+        resultRuleSets(country.policy, result).length === 1
           ? { gridTemplateColumns: 'minmax(0, 1fr)' }
           : undefined
       }

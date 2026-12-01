@@ -361,6 +361,10 @@ export function evaluateJapan(req: JpRequest): JpResult {
   return evaluateJapanTimeline(req, true);
 }
 
+export function japanTripInProgress<T extends JpTrip>(trips: T[], date: IsoDate) {
+  return trips.find((trip) => trip.departed < date && date < trip.returned);
+}
+
 export function evaluateJapanTimeline(
   req: JpRequest,
   legacyTimeOnly = false,
@@ -408,7 +412,7 @@ export function evaluateJapanTimeline(
     journeys.some((t) => t.departed < d && d < t.returned);
   // On a trip under way on the simulation date, the checks describe the
   // planned return, as the projected dates do.
-  const ongoing = journeys.find((t) => t.departed < sim && sim < t.returned);
+  const ongoing = japanTripInProgress(journeys, sim);
   const at = ongoing ? ongoing.returned : sim;
   const expectedAbroad = planned(sim) || !ongoing?.occurrence.departed;
   const forecast = ongoing
