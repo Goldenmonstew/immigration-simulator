@@ -35,6 +35,7 @@ import {
 } from './greece-property-family';
 import {
   absencePeriods,
+  greeceResidenceApplicant,
   grContext,
   type GrContext,
   type GrEntry,
@@ -828,13 +829,11 @@ export function evaluateGreeceFull(req: GrFullRequest): CountryResult {
   const times = pilotTimes(req, required, c);
   const pathways: CountryPathway[] = ids.map((id) => {
     const nationality = id === 'GR-NATIONALITY';
-    const inScope =
-      req.citizenship === undefined
+    const inScope = nationality
+      ? req.citizenship === undefined
         ? undefined
-        : nationality
-          ? req.citizenship !== 'greek'
-          : req.citizenship === 'third-country' ||
-            req.citizenship === 'stateless';
+        : req.citizenship !== 'greek'
+      : greeceResidenceApplicant(req.citizenship);
     const scope = c.check(
       'GR-APPLICANT',
       '申请人国籍类别',

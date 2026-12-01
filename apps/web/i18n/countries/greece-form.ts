@@ -193,6 +193,8 @@ export const grFormZh = {
   'gr.field.coversFamily': '覆盖全部受扶养家属',
   'gr.field.insurer': '保险公司所在地',
   'gr.field.explicitlyCoversGreece': '保单明确承保在希腊居住期间的风险与给付',
+  'gr.hint.explicitlyCoversGreece':
+    '保单明示全球保障且实际涵盖在希腊居住期间所需的风险与给付，也可以选“是”。',
   'gr.field.disabilityEur': '残疾给付保额（€）',
   'gr.field.medicalEur': '门诊医疗保额（€）',
   'gr.field.hospitalEur': '住院保额（€）',
@@ -340,6 +342,8 @@ export const grFormZh = {
   'gr.field.preliminaryContractByCutoff': '已在适用截止日前备妥锁定材料',
   'gr.field.closingDate': '交割日',
   'gr.field.replacementProperty': '替换房产',
+  'gr.hint.replacementProperty':
+    '仅在原先锁定的房产交易未在原交割期限内完成、随后改购另一处房产时选“是”。',
   'gr.field.investmentKind': '投资类型',
   'gr.field.zone': '区位',
   'gr.field.censusPopulation': '所在岛屿的普查人口',
@@ -991,6 +995,8 @@ export const grFormEn: Record<keyof typeof grFormZh, string> = {
   'gr.field.insurer': 'Insurer based in',
   'gr.field.explicitlyCoversGreece':
     'Policy expressly covers residence in Greece for the required risks and benefits',
+  'gr.hint.explicitlyCoversGreece':
+    'Select Yes if a policy expressly provides worldwide cover and includes the required risks and benefits while you live in Greece.',
   'gr.field.disabilityEur': 'Disability benefit (€)',
   'gr.field.medicalEur': 'Medical cover (€)',
   'gr.field.hospitalEur': 'Hospital cover (€)',
@@ -1163,6 +1169,8 @@ export const grFormEn: Record<keyof typeof grFormZh, string> = {
     'Lock-in documents ready by the applicable deadline',
   'gr.field.closingDate': 'Completion date',
   'gr.field.replacementProperty': 'Replacement property',
+  'gr.hint.replacementProperty':
+    'Select Yes if the originally secured purchase did not complete by the original closing deadline and you switched to another property.',
   'gr.field.investmentKind': 'Investment type',
   'gr.field.zone': 'Location',
   'gr.field.censusPopulation': 'Island census population',

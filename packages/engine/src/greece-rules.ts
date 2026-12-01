@@ -3,6 +3,7 @@ import type { SourceRef } from '@uk-immigration/policy-data';
 import type { CountryCheck } from './country-result';
 import { addDays, addMonths, daysBetween, fullYears } from './dates';
 import type { GrTrip } from './greece';
+import type { GrFullRequest } from './greece-full';
 import { monthSpan } from './pilot';
 import { textFor } from './rule';
 import type { IsoDate, Locale } from './types';
@@ -137,6 +138,13 @@ export function any(...answers: Answer[]): Answer {
     : answers.includes(undefined)
       ? undefined
       : false;
+}
+export function greeceResidenceApplicant(
+  citizenship: GrFullRequest['citizenship'],
+): Answer {
+  return citizenship === undefined
+    ? undefined
+    : citizenship === 'third-country' || citizenship === 'stateless';
 }
 export function ageOn(
   birthDate: IsoDate | undefined,

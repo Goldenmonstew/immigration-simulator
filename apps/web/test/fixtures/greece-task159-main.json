@@ -1,0 +1,2167 @@
+{
+  "originMain": "86b91fd6fa722f9754e820ec8d3dedcc30b75719",
+  "cases": [
+    {
+      "name": "all-pathways",
+      "draft": {
+        "version": 1,
+        "step": 5,
+        "completed": true,
+        "simulationDate": "2026-11-23",
+        "pathways": [
+          "GR-LONG-TERM",
+          "GR-GOLDEN-VISA",
+          "GR-NATIONALITY",
+          "GR-TEN-YEAR",
+          "GR-GREEK-FAMILY-PR",
+          "GR-EU-FAMILY-PR",
+          "GR-WORK",
+          "GR-FAMILY-TCN"
+        ],
+        "birthDate": "1985-01-01",
+        "citizenship": "third-country",
+        "entry": "short-stay",
+        "goldenVisa": {
+          "stage": "initial",
+          "regime": "current",
+          "kind": "standard",
+          "zone": "other-mainland",
+          "propertyCount": 1,
+          "qualifyingValueEur": 400000,
+          "mainAreaSqm": 120,
+          "builtOrBuildingPermit": true,
+          "acquisition": "purchase",
+          "title": "sole",
+          "notarialEvidence": true,
+          "registeredTransferEvidence": true,
+          "fullyPaidAndConditionsReleased": true,
+          "payment": "bank-transfer",
+          "payer": "applicant",
+          "use": "residential-or-long-let",
+          "worksInGreeceUnderThisPermit": false,
+          "family": [],
+          "nationalVisas": 0
+        },
+        "insurance": {
+          "kind": "private",
+          "issuer": "greek",
+          "disabilityEur": 15000,
+          "medicalEur": 1500,
+          "hospitalEur": 10000,
+          "maxCopayPercent": 20,
+          "hasDeductibleOrExclusions": false,
+          "policyMonths": 12,
+          "coversFamily": true
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoiZ3IiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo1LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsInBhdGh3YXlzIjpbIkdSLUxPTkctVEVSTSIsIkdSLUdPTERFTi1WSVNBIiwiR1ItTkFUSU9OQUxJVFkiLCJHUi1URU4tWUVBUiIsIkdSLUdSRUVLLUZBTUlMWS1QUiIsIkdSLUVVLUZBTUlMWS1QUiIsIkdSLVdPUksiLCJHUi1GQU1JTFktVENOIl0sImJpcnRoRGF0ZSI6IjE5ODUtMDEtMDEiLCJjaXRpemVuc2hpcCI6InRoaXJkLWNvdW50cnkiLCJlbnRyeSI6InNob3J0LXN0YXkiLCJnb2xkZW5WaXNhIjp7InN0YWdlIjoiaW5pdGlhbCIsInJlZ2ltZSI6ImN1cnJlbnQiLCJraW5kIjoic3RhbmRhcmQiLCJ6b25lIjoib3RoZXItbWFpbmxhbmQiLCJwcm9wZXJ0eUNvdW50IjoxLCJxdWFsaWZ5aW5nVmFsdWVFdXIiOjQwMDAwMCwibWFpbkFyZWFTcW0iOjEyMCwiYnVpbHRPckJ1aWxkaW5nUGVybWl0Ijp0cnVlLCJhY3F1aXNpdGlvbiI6InB1cmNoYXNlIiwidGl0bGUiOiJzb2xlIiwibm90YXJpYWxFdmlkZW5jZSI6dHJ1ZSwicmVnaXN0ZXJlZFRyYW5zZmVyRXZpZGVuY2UiOnRydWUsImZ1bGx5UGFpZEFuZENvbmRpdGlvbnNSZWxlYXNlZCI6dHJ1ZSwicGF5bWVudCI6ImJhbmstdHJhbnNmZXIiLCJwYXllciI6ImFwcGxpY2FudCIsInVzZSI6InJlc2lkZW50aWFsLW9yLWxvbmctbGV0Iiwid29ya3NJbkdyZWVjZVVuZGVyVGhpc1Blcm1pdCI6ZmFsc2UsImZhbWlseSI6W10sIm5hdGlvbmFsVmlzYXMiOjB9LCJpbnN1cmFuY2UiOnsia2luZCI6InByaXZhdGUiLCJpc3N1ZXIiOiJncmVlayIsImRpc2FiaWxpdHlFdXIiOjE1MDAwLCJtZWRpY2FsRXVyIjoxNTAwLCJob3NwaXRhbEV1ciI6MTAwMDAsIm1heENvcGF5UGVyY2VudCI6MjAsImhhc0RlZHVjdGlibGVPckV4Y2x1c2lvbnMiOmZhbHNlLCJwb2xpY3lNb250aHMiOjEyLCJjb3ZlcnNGYW1pbHkiOnRydWV9fX0",
+      "checks": {
+        "GR-LONG-TERM": "GR-APPLICANT=MET LT-STAGE=UNKNOWN",
+        "GR-GOLDEN-VISA": "GR-APPLICANT=MET C-01=UNKNOWN C-FILING=UNKNOWN C-02=MET C-03=UNKNOWN C-04=UNKNOWN C-05=MET C-06=UNKNOWN C-07=UNKNOWN GV-01=MET GV-02=MET GV-03=UNKNOWN GV-04=MET GV-05=MET GV-06=MET GV-07=MET GV-09=MET GV-10=MET",
+        "GR-NATIONALITY": "GR-APPLICANT=MET NAT-STAGE=UNKNOWN",
+        "GR-TEN-YEAR": "GR-APPLICANT=MET TY-STAGE=UNKNOWN",
+        "GR-GREEK-FAMILY-PR": "GR-APPLICANT=MET C-01=UNKNOWN C-FILING=UNKNOWN C-06=UNKNOWN C-07=UNKNOWN GF-01=UNKNOWN",
+        "GR-EU-FAMILY-PR": "GR-APPLICANT=MET C-01=UNKNOWN C-FILING=UNKNOWN C-07=UNKNOWN EF-01=UNKNOWN",
+        "GR-WORK": "GR-APPLICANT=MET C-01=UNKNOWN C-FILING=UNKNOWN C-02=UNKNOWN C-03=UNKNOWN C-06=UNKNOWN C-07=UNKNOWN WK-TYPE=UNKNOWN",
+        "GR-FAMILY-TCN": "GR-APPLICANT=MET C-01=UNKNOWN C-FILING=UNKNOWN C-03=UNKNOWN C-06=UNKNOWN C-07=UNKNOWN FT-STAGE=UNKNOWN"
+      },
+      "changes": {
+        "GV-11": "UNKNOWN",
+        "GV-12": "UNKNOWN"
+      }
+    },
+    {
+      "name": "all-pathways-stateless",
+      "draft": {
+        "version": 1,
+        "step": 5,
+        "completed": true,
+        "simulationDate": "2026-11-23",
+        "pathways": [
+          "GR-LONG-TERM",
+          "GR-GOLDEN-VISA",
+          "GR-NATIONALITY",
+          "GR-TEN-YEAR",
+          "GR-GREEK-FAMILY-PR",
+          "GR-EU-FAMILY-PR",
+          "GR-WORK",
+          "GR-FAMILY-TCN"
+        ],
+        "birthDate": "1985-01-01",
+        "citizenship": "stateless",
+        "entry": "short-stay",
+        "goldenVisa": {
+          "stage": "initial",
+          "regime": "current",
+          "kind": "standard",
+          "zone": "other-mainland",
+          "propertyCount": 1,
+          "qualifyingValueEur": 400000,
+          "mainAreaSqm": 120,
+          "builtOrBuildingPermit": true,
+          "acquisition": "purchase",
+          "title": "sole",
+          "notarialEvidence": true,
+          "registeredTransferEvidence": true,
+          "fullyPaidAndConditionsReleased": true,
+          "payment": "bank-transfer",
+          "payer": "applicant",
+          "use": "residential-or-long-let",
+          "worksInGreeceUnderThisPermit": false,
+          "family": [],
+          "nationalVisas": 0
+        },
+        "insurance": {
+          "kind": "private",
+          "issuer": "greek",
+          "disabilityEur": 15000,
+          "medicalEur": 1500,
+          "hospitalEur": 10000,
+          "maxCopayPercent": 20,
+          "hasDeductibleOrExclusions": false,
+          "policyMonths": 12,
+          "coversFamily": true
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoiZ3IiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo1LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsInBhdGh3YXlzIjpbIkdSLUxPTkctVEVSTSIsIkdSLUdPTERFTi1WSVNBIiwiR1ItTkFUSU9OQUxJVFkiLCJHUi1URU4tWUVBUiIsIkdSLUdSRUVLLUZBTUlMWS1QUiIsIkdSLUVVLUZBTUlMWS1QUiIsIkdSLVdPUksiLCJHUi1GQU1JTFktVENOIl0sImJpcnRoRGF0ZSI6IjE5ODUtMDEtMDEiLCJjaXRpemVuc2hpcCI6InN0YXRlbGVzcyIsImVudHJ5Ijoic2hvcnQtc3RheSIsImdvbGRlblZpc2EiOnsic3RhZ2UiOiJpbml0aWFsIiwicmVnaW1lIjoiY3VycmVudCIsImtpbmQiOiJzdGFuZGFyZCIsInpvbmUiOiJvdGhlci1tYWlubGFuZCIsInByb3BlcnR5Q291bnQiOjEsInF1YWxpZnlpbmdWYWx1ZUV1ciI6NDAwMDAwLCJtYWluQXJlYVNxbSI6MTIwLCJidWlsdE9yQnVpbGRpbmdQZXJtaXQiOnRydWUsImFjcXVpc2l0aW9uIjoicHVyY2hhc2UiLCJ0aXRsZSI6InNvbGUiLCJub3RhcmlhbEV2aWRlbmNlIjp0cnVlLCJyZWdpc3RlcmVkVHJhbnNmZXJFdmlkZW5jZSI6dHJ1ZSwiZnVsbHlQYWlkQW5kQ29uZGl0aW9uc1JlbGVhc2VkIjp0cnVlLCJwYXltZW50IjoiYmFuay10cmFuc2ZlciIsInBheWVyIjoiYXBwbGljYW50IiwidXNlIjoicmVzaWRlbnRpYWwtb3ItbG9uZy1sZXQiLCJ3b3Jrc0luR3JlZWNlVW5kZXJUaGlzUGVybWl0IjpmYWxzZSwiZmFtaWx5IjpbXSwibmF0aW9uYWxWaXNhcyI6MH0sImluc3VyYW5jZSI6eyJraW5kIjoicHJpdmF0ZSIsImlzc3VlciI6ImdyZWVrIiwiZGlzYWJpbGl0eUV1ciI6MTUwMDAsIm1lZGljYWxFdXIiOjE1MDAsImhvc3BpdGFsRXVyIjoxMDAwMCwibWF4Q29wYXlQZXJjZW50IjoyMCwiaGFzRGVkdWN0aWJsZU9yRXhjbHVzaW9ucyI6ZmFsc2UsInBvbGljeU1vbnRocyI6MTIsImNvdmVyc0ZhbWlseSI6dHJ1ZX19fQ",
+      "checks": {
+        "GR-LONG-TERM": "GR-APPLICANT=MET LT-STAGE=UNKNOWN",
+        "GR-GOLDEN-VISA": "GR-APPLICANT=MET C-01=UNKNOWN C-FILING=UNKNOWN C-02=MET C-03=UNKNOWN C-04=UNKNOWN C-05=MET C-06=UNKNOWN C-07=UNKNOWN GV-01=MET GV-02=MET GV-03=UNKNOWN GV-04=MET GV-05=MET GV-06=MET GV-07=MET GV-09=MET GV-10=MET",
+        "GR-NATIONALITY": "GR-APPLICANT=MET NAT-STAGE=UNKNOWN",
+        "GR-TEN-YEAR": "GR-APPLICANT=MET TY-STAGE=UNKNOWN",
+        "GR-GREEK-FAMILY-PR": "GR-APPLICANT=MET C-01=UNKNOWN C-FILING=UNKNOWN C-06=UNKNOWN C-07=UNKNOWN GF-01=UNKNOWN",
+        "GR-EU-FAMILY-PR": "GR-APPLICANT=MET C-01=UNKNOWN C-FILING=UNKNOWN C-07=UNKNOWN EF-01=UNKNOWN",
+        "GR-WORK": "GR-APPLICANT=MET C-01=UNKNOWN C-FILING=UNKNOWN C-02=UNKNOWN C-03=UNKNOWN C-06=UNKNOWN C-07=UNKNOWN WK-TYPE=UNKNOWN",
+        "GR-FAMILY-TCN": "GR-APPLICANT=MET C-01=UNKNOWN C-FILING=UNKNOWN C-03=UNKNOWN C-06=UNKNOWN C-07=UNKNOWN FT-STAGE=UNKNOWN"
+      },
+      "changes": {
+        "GV-11": "UNKNOWN",
+        "GV-12": "UNKNOWN"
+      }
+    },
+    {
+      "name": "all-pathways-eu",
+      "draft": {
+        "version": 1,
+        "step": 5,
+        "completed": true,
+        "simulationDate": "2026-11-23",
+        "pathways": [
+          "GR-LONG-TERM",
+          "GR-GOLDEN-VISA",
+          "GR-NATIONALITY",
+          "GR-TEN-YEAR",
+          "GR-GREEK-FAMILY-PR",
+          "GR-EU-FAMILY-PR",
+          "GR-WORK",
+          "GR-FAMILY-TCN"
+        ],
+        "birthDate": "1985-01-01",
+        "citizenship": "eu",
+        "entry": "short-stay",
+        "goldenVisa": {
+          "stage": "initial",
+          "regime": "current",
+          "kind": "standard",
+          "zone": "other-mainland",
+          "propertyCount": 1,
+          "qualifyingValueEur": 400000,
+          "mainAreaSqm": 120,
+          "builtOrBuildingPermit": true,
+          "acquisition": "purchase",
+          "title": "sole",
+          "notarialEvidence": true,
+          "registeredTransferEvidence": true,
+          "fullyPaidAndConditionsReleased": true,
+          "payment": "bank-transfer",
+          "payer": "applicant",
+          "use": "residential-or-long-let",
+          "worksInGreeceUnderThisPermit": false,
+          "family": [],
+          "nationalVisas": 0
+        },
+        "insurance": {
+          "kind": "private",
+          "issuer": "greek",
+          "disabilityEur": 15000,
+          "medicalEur": 1500,
+          "hospitalEur": 10000,
+          "maxCopayPercent": 20,
+          "hasDeductibleOrExclusions": false,
+          "policyMonths": 12,
+          "coversFamily": true
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoiZ3IiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo1LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsInBhdGh3YXlzIjpbIkdSLUxPTkctVEVSTSIsIkdSLUdPTERFTi1WSVNBIiwiR1ItTkFUSU9OQUxJVFkiLCJHUi1URU4tWUVBUiIsIkdSLUdSRUVLLUZBTUlMWS1QUiIsIkdSLUVVLUZBTUlMWS1QUiIsIkdSLVdPUksiLCJHUi1GQU1JTFktVENOIl0sImJpcnRoRGF0ZSI6IjE5ODUtMDEtMDEiLCJjaXRpemVuc2hpcCI6ImV1IiwiZW50cnkiOiJzaG9ydC1zdGF5IiwiZ29sZGVuVmlzYSI6eyJzdGFnZSI6ImluaXRpYWwiLCJyZWdpbWUiOiJjdXJyZW50Iiwia2luZCI6InN0YW5kYXJkIiwiem9uZSI6Im90aGVyLW1haW5sYW5kIiwicHJvcGVydHlDb3VudCI6MSwicXVhbGlmeWluZ1ZhbHVlRXVyIjo0MDAwMDAsIm1haW5BcmVhU3FtIjoxMjAsImJ1aWx0T3JCdWlsZGluZ1Blcm1pdCI6dHJ1ZSwiYWNxdWlzaXRpb24iOiJwdXJjaGFzZSIsInRpdGxlIjoic29sZSIsIm5vdGFyaWFsRXZpZGVuY2UiOnRydWUsInJlZ2lzdGVyZWRUcmFuc2ZlckV2aWRlbmNlIjp0cnVlLCJmdWxseVBhaWRBbmRDb25kaXRpb25zUmVsZWFzZWQiOnRydWUsInBheW1lbnQiOiJiYW5rLXRyYW5zZmVyIiwicGF5ZXIiOiJhcHBsaWNhbnQiLCJ1c2UiOiJyZXNpZGVudGlhbC1vci1sb25nLWxldCIsIndvcmtzSW5HcmVlY2VVbmRlclRoaXNQZXJtaXQiOmZhbHNlLCJmYW1pbHkiOltdLCJuYXRpb25hbFZpc2FzIjowfSwiaW5zdXJhbmNlIjp7ImtpbmQiOiJwcml2YXRlIiwiaXNzdWVyIjoiZ3JlZWsiLCJkaXNhYmlsaXR5RXVyIjoxNTAwMCwibWVkaWNhbEV1ciI6MTUwMCwiaG9zcGl0YWxFdXIiOjEwMDAwLCJtYXhDb3BheVBlcmNlbnQiOjIwLCJoYXNEZWR1Y3RpYmxlT3JFeGNsdXNpb25zIjpmYWxzZSwicG9saWN5TW9udGhzIjoxMiwiY292ZXJzRmFtaWx5Ijp0cnVlfX19",
+      "checks": {
+        "GR-LONG-TERM": "GR-APPLICANT=NOT_MET",
+        "GR-GOLDEN-VISA": "GR-APPLICANT=NOT_MET",
+        "GR-NATIONALITY": "GR-APPLICANT=MET NAT-STAGE=UNKNOWN",
+        "GR-TEN-YEAR": "GR-APPLICANT=NOT_MET",
+        "GR-GREEK-FAMILY-PR": "GR-APPLICANT=NOT_MET",
+        "GR-EU-FAMILY-PR": "GR-APPLICANT=NOT_MET",
+        "GR-WORK": "GR-APPLICANT=NOT_MET",
+        "GR-FAMILY-TCN": "GR-APPLICANT=NOT_MET"
+      }
+    },
+    {
+      "name": "all-pathways-eea-swiss",
+      "draft": {
+        "version": 1,
+        "step": 5,
+        "completed": true,
+        "simulationDate": "2026-11-23",
+        "pathways": [
+          "GR-LONG-TERM",
+          "GR-GOLDEN-VISA",
+          "GR-NATIONALITY",
+          "GR-TEN-YEAR",
+          "GR-GREEK-FAMILY-PR",
+          "GR-EU-FAMILY-PR",
+          "GR-WORK",
+          "GR-FAMILY-TCN"
+        ],
+        "birthDate": "1985-01-01",
+        "citizenship": "eea-swiss",
+        "entry": "short-stay",
+        "goldenVisa": {
+          "stage": "initial",
+          "regime": "current",
+          "kind": "standard",
+          "zone": "other-mainland",
+          "propertyCount": 1,
+          "qualifyingValueEur": 400000,
+          "mainAreaSqm": 120,
+          "builtOrBuildingPermit": true,
+          "acquisition": "purchase",
+          "title": "sole",
+          "notarialEvidence": true,
+          "registeredTransferEvidence": true,
+          "fullyPaidAndConditionsReleased": true,
+          "payment": "bank-transfer",
+          "payer": "applicant",
+          "use": "residential-or-long-let",
+          "worksInGreeceUnderThisPermit": false,
+          "family": [],
+          "nationalVisas": 0
+        },
+        "insurance": {
+          "kind": "private",
+          "issuer": "greek",
+          "disabilityEur": 15000,
+          "medicalEur": 1500,
+          "hospitalEur": 10000,
+          "maxCopayPercent": 20,
+          "hasDeductibleOrExclusions": false,
+          "policyMonths": 12,
+          "coversFamily": true
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoiZ3IiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo1LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsInBhdGh3YXlzIjpbIkdSLUxPTkctVEVSTSIsIkdSLUdPTERFTi1WSVNBIiwiR1ItTkFUSU9OQUxJVFkiLCJHUi1URU4tWUVBUiIsIkdSLUdSRUVLLUZBTUlMWS1QUiIsIkdSLUVVLUZBTUlMWS1QUiIsIkdSLVdPUksiLCJHUi1GQU1JTFktVENOIl0sImJpcnRoRGF0ZSI6IjE5ODUtMDEtMDEiLCJjaXRpemVuc2hpcCI6ImVlYS1zd2lzcyIsImVudHJ5Ijoic2hvcnQtc3RheSIsImdvbGRlblZpc2EiOnsic3RhZ2UiOiJpbml0aWFsIiwicmVnaW1lIjoiY3VycmVudCIsImtpbmQiOiJzdGFuZGFyZCIsInpvbmUiOiJvdGhlci1tYWlubGFuZCIsInByb3BlcnR5Q291bnQiOjEsInF1YWxpZnlpbmdWYWx1ZUV1ciI6NDAwMDAwLCJtYWluQXJlYVNxbSI6MTIwLCJidWlsdE9yQnVpbGRpbmdQZXJtaXQiOnRydWUsImFjcXVpc2l0aW9uIjoicHVyY2hhc2UiLCJ0aXRsZSI6InNvbGUiLCJub3RhcmlhbEV2aWRlbmNlIjp0cnVlLCJyZWdpc3RlcmVkVHJhbnNmZXJFdmlkZW5jZSI6dHJ1ZSwiZnVsbHlQYWlkQW5kQ29uZGl0aW9uc1JlbGVhc2VkIjp0cnVlLCJwYXltZW50IjoiYmFuay10cmFuc2ZlciIsInBheWVyIjoiYXBwbGljYW50IiwidXNlIjoicmVzaWRlbnRpYWwtb3ItbG9uZy1sZXQiLCJ3b3Jrc0luR3JlZWNlVW5kZXJUaGlzUGVybWl0IjpmYWxzZSwiZmFtaWx5IjpbXSwibmF0aW9uYWxWaXNhcyI6MH0sImluc3VyYW5jZSI6eyJraW5kIjoicHJpdmF0ZSIsImlzc3VlciI6ImdyZWVrIiwiZGlzYWJpbGl0eUV1ciI6MTUwMDAsIm1lZGljYWxFdXIiOjE1MDAsImhvc3BpdGFsRXVyIjoxMDAwMCwibWF4Q29wYXlQZXJjZW50IjoyMCwiaGFzRGVkdWN0aWJsZU9yRXhjbHVzaW9ucyI6ZmFsc2UsInBvbGljeU1vbnRocyI6MTIsImNvdmVyc0ZhbWlseSI6dHJ1ZX19fQ",
+      "checks": {
+        "GR-LONG-TERM": "GR-APPLICANT=NOT_MET",
+        "GR-GOLDEN-VISA": "GR-APPLICANT=NOT_MET",
+        "GR-NATIONALITY": "GR-APPLICANT=MET NAT-STAGE=UNKNOWN",
+        "GR-TEN-YEAR": "GR-APPLICANT=NOT_MET",
+        "GR-GREEK-FAMILY-PR": "GR-APPLICANT=NOT_MET",
+        "GR-EU-FAMILY-PR": "GR-APPLICANT=NOT_MET",
+        "GR-WORK": "GR-APPLICANT=NOT_MET",
+        "GR-FAMILY-TCN": "GR-APPLICANT=NOT_MET"
+      }
+    },
+    {
+      "name": "all-pathways-greek",
+      "draft": {
+        "version": 1,
+        "step": 5,
+        "completed": true,
+        "simulationDate": "2026-11-23",
+        "pathways": [
+          "GR-LONG-TERM",
+          "GR-GOLDEN-VISA",
+          "GR-NATIONALITY",
+          "GR-TEN-YEAR",
+          "GR-GREEK-FAMILY-PR",
+          "GR-EU-FAMILY-PR",
+          "GR-WORK",
+          "GR-FAMILY-TCN"
+        ],
+        "birthDate": "1985-01-01",
+        "citizenship": "greek",
+        "entry": "short-stay",
+        "goldenVisa": {
+          "stage": "initial",
+          "regime": "current",
+          "kind": "standard",
+          "zone": "other-mainland",
+          "propertyCount": 1,
+          "qualifyingValueEur": 400000,
+          "mainAreaSqm": 120,
+          "builtOrBuildingPermit": true,
+          "acquisition": "purchase",
+          "title": "sole",
+          "notarialEvidence": true,
+          "registeredTransferEvidence": true,
+          "fullyPaidAndConditionsReleased": true,
+          "payment": "bank-transfer",
+          "payer": "applicant",
+          "use": "residential-or-long-let",
+          "worksInGreeceUnderThisPermit": false,
+          "family": [],
+          "nationalVisas": 0
+        },
+        "insurance": {
+          "kind": "private",
+          "issuer": "greek",
+          "disabilityEur": 15000,
+          "medicalEur": 1500,
+          "hospitalEur": 10000,
+          "maxCopayPercent": 20,
+          "hasDeductibleOrExclusions": false,
+          "policyMonths": 12,
+          "coversFamily": true
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoiZ3IiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo1LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsInBhdGh3YXlzIjpbIkdSLUxPTkctVEVSTSIsIkdSLUdPTERFTi1WSVNBIiwiR1ItTkFUSU9OQUxJVFkiLCJHUi1URU4tWUVBUiIsIkdSLUdSRUVLLUZBTUlMWS1QUiIsIkdSLUVVLUZBTUlMWS1QUiIsIkdSLVdPUksiLCJHUi1GQU1JTFktVENOIl0sImJpcnRoRGF0ZSI6IjE5ODUtMDEtMDEiLCJjaXRpemVuc2hpcCI6ImdyZWVrIiwiZW50cnkiOiJzaG9ydC1zdGF5IiwiZ29sZGVuVmlzYSI6eyJzdGFnZSI6ImluaXRpYWwiLCJyZWdpbWUiOiJjdXJyZW50Iiwia2luZCI6InN0YW5kYXJkIiwiem9uZSI6Im90aGVyLW1haW5sYW5kIiwicHJvcGVydHlDb3VudCI6MSwicXVhbGlmeWluZ1ZhbHVlRXVyIjo0MDAwMDAsIm1haW5BcmVhU3FtIjoxMjAsImJ1aWx0T3JCdWlsZGluZ1Blcm1pdCI6dHJ1ZSwiYWNxdWlzaXRpb24iOiJwdXJjaGFzZSIsInRpdGxlIjoic29sZSIsIm5vdGFyaWFsRXZpZGVuY2UiOnRydWUsInJlZ2lzdGVyZWRUcmFuc2ZlckV2aWRlbmNlIjp0cnVlLCJmdWxseVBhaWRBbmRDb25kaXRpb25zUmVsZWFzZWQiOnRydWUsInBheW1lbnQiOiJiYW5rLXRyYW5zZmVyIiwicGF5ZXIiOiJhcHBsaWNhbnQiLCJ1c2UiOiJyZXNpZGVudGlhbC1vci1sb25nLWxldCIsIndvcmtzSW5HcmVlY2VVbmRlclRoaXNQZXJtaXQiOmZhbHNlLCJmYW1pbHkiOltdLCJuYXRpb25hbFZpc2FzIjowfSwiaW5zdXJhbmNlIjp7ImtpbmQiOiJwcml2YXRlIiwiaXNzdWVyIjoiZ3JlZWsiLCJkaXNhYmlsaXR5RXVyIjoxNTAwMCwibWVkaWNhbEV1ciI6MTUwMCwiaG9zcGl0YWxFdXIiOjEwMDAwLCJtYXhDb3BheVBlcmNlbnQiOjIwLCJoYXNEZWR1Y3RpYmxlT3JFeGNsdXNpb25zIjpmYWxzZSwicG9saWN5TW9udGhzIjoxMiwiY292ZXJzRmFtaWx5Ijp0cnVlfX19",
+      "checks": {
+        "GR-LONG-TERM": "GR-APPLICANT=NOT_MET",
+        "GR-GOLDEN-VISA": "GR-APPLICANT=NOT_MET",
+        "GR-NATIONALITY": "GR-APPLICANT=NOT_MET",
+        "GR-TEN-YEAR": "GR-APPLICANT=NOT_MET",
+        "GR-GREEK-FAMILY-PR": "GR-APPLICANT=NOT_MET",
+        "GR-EU-FAMILY-PR": "GR-APPLICANT=NOT_MET",
+        "GR-WORK": "GR-APPLICANT=NOT_MET",
+        "GR-FAMILY-TCN": "GR-APPLICANT=NOT_MET"
+      }
+    },
+    {
+      "name": "all-pathways-before-code",
+      "draft": {
+        "version": 1,
+        "step": 5,
+        "completed": true,
+        "simulationDate": "2022-03-31",
+        "pathways": [
+          "GR-LONG-TERM",
+          "GR-GOLDEN-VISA",
+          "GR-NATIONALITY",
+          "GR-TEN-YEAR",
+          "GR-GREEK-FAMILY-PR",
+          "GR-EU-FAMILY-PR",
+          "GR-WORK",
+          "GR-FAMILY-TCN"
+        ],
+        "birthDate": "1985-01-01",
+        "citizenship": "third-country",
+        "entry": "short-stay",
+        "goldenVisa": {
+          "stage": "initial",
+          "regime": "current",
+          "kind": "standard",
+          "zone": "other-mainland",
+          "propertyCount": 1,
+          "qualifyingValueEur": 400000,
+          "mainAreaSqm": 120,
+          "builtOrBuildingPermit": true,
+          "acquisition": "purchase",
+          "title": "sole",
+          "notarialEvidence": true,
+          "registeredTransferEvidence": true,
+          "fullyPaidAndConditionsReleased": true,
+          "payment": "bank-transfer",
+          "payer": "applicant",
+          "use": "residential-or-long-let",
+          "worksInGreeceUnderThisPermit": false,
+          "family": [],
+          "nationalVisas": 0
+        },
+        "insurance": {
+          "kind": "private",
+          "issuer": "greek",
+          "disabilityEur": 15000,
+          "medicalEur": 1500,
+          "hospitalEur": 10000,
+          "maxCopayPercent": 20,
+          "hasDeductibleOrExclusions": false,
+          "policyMonths": 12,
+          "coversFamily": true
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoiZ3IiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo1LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyMi0wMy0zMSIsInBhdGh3YXlzIjpbIkdSLUxPTkctVEVSTSIsIkdSLUdPTERFTi1WSVNBIiwiR1ItTkFUSU9OQUxJVFkiLCJHUi1URU4tWUVBUiIsIkdSLUdSRUVLLUZBTUlMWS1QUiIsIkdSLUVVLUZBTUlMWS1QUiIsIkdSLVdPUksiLCJHUi1GQU1JTFktVENOIl0sImJpcnRoRGF0ZSI6IjE5ODUtMDEtMDEiLCJjaXRpemVuc2hpcCI6InRoaXJkLWNvdW50cnkiLCJlbnRyeSI6InNob3J0LXN0YXkiLCJnb2xkZW5WaXNhIjp7InN0YWdlIjoiaW5pdGlhbCIsInJlZ2ltZSI6ImN1cnJlbnQiLCJraW5kIjoic3RhbmRhcmQiLCJ6b25lIjoib3RoZXItbWFpbmxhbmQiLCJwcm9wZXJ0eUNvdW50IjoxLCJxdWFsaWZ5aW5nVmFsdWVFdXIiOjQwMDAwMCwibWFpbkFyZWFTcW0iOjEyMCwiYnVpbHRPckJ1aWxkaW5nUGVybWl0Ijp0cnVlLCJhY3F1aXNpdGlvbiI6InB1cmNoYXNlIiwidGl0bGUiOiJzb2xlIiwibm90YXJpYWxFdmlkZW5jZSI6dHJ1ZSwicmVnaXN0ZXJlZFRyYW5zZmVyRXZpZGVuY2UiOnRydWUsImZ1bGx5UGFpZEFuZENvbmRpdGlvbnNSZWxlYXNlZCI6dHJ1ZSwicGF5bWVudCI6ImJhbmstdHJhbnNmZXIiLCJwYXllciI6ImFwcGxpY2FudCIsInVzZSI6InJlc2lkZW50aWFsLW9yLWxvbmctbGV0Iiwid29ya3NJbkdyZWVjZVVuZGVyVGhpc1Blcm1pdCI6ZmFsc2UsImZhbWlseSI6W10sIm5hdGlvbmFsVmlzYXMiOjB9LCJpbnN1cmFuY2UiOnsia2luZCI6InByaXZhdGUiLCJpc3N1ZXIiOiJncmVlayIsImRpc2FiaWxpdHlFdXIiOjE1MDAwLCJtZWRpY2FsRXVyIjoxNTAwLCJob3NwaXRhbEV1ciI6MTAwMDAsIm1heENvcGF5UGVyY2VudCI6MjAsImhhc0RlZHVjdGlibGVPckV4Y2x1c2lvbnMiOmZhbHNlLCJwb2xpY3lNb250aHMiOjEyLCJjb3ZlcnNGYW1pbHkiOnRydWV9fX0",
+      "checks": {
+        "GR-LONG-TERM": "GR-APPLICANT=MET GR-LAW-DATE=UNKNOWN",
+        "GR-GOLDEN-VISA": "GR-APPLICANT=MET GR-LAW-DATE=UNKNOWN",
+        "GR-NATIONALITY": "GR-APPLICANT=MET NAT-STAGE=UNKNOWN",
+        "GR-TEN-YEAR": "GR-APPLICANT=MET GR-LAW-DATE=UNKNOWN",
+        "GR-GREEK-FAMILY-PR": "GR-APPLICANT=MET GR-LAW-DATE=UNKNOWN",
+        "GR-EU-FAMILY-PR": "GR-APPLICANT=MET C-01=UNKNOWN C-FILING=UNKNOWN C-07=UNKNOWN EF-01=UNKNOWN",
+        "GR-WORK": "GR-APPLICANT=MET GR-LAW-DATE=UNKNOWN",
+        "GR-FAMILY-TCN": "GR-APPLICANT=MET GR-LAW-DATE=UNKNOWN"
+      },
+      "changes": {
+        "GV-11": "UNKNOWN"
+      }
+    },
+    {
+      "name": "all-pathways-before-reform",
+      "draft": {
+        "version": 1,
+        "step": 5,
+        "completed": true,
+        "simulationDate": "2024-04-04",
+        "pathways": [
+          "GR-LONG-TERM",
+          "GR-GOLDEN-VISA",
+          "GR-NATIONALITY",
+          "GR-TEN-YEAR",
+          "GR-GREEK-FAMILY-PR",
+          "GR-EU-FAMILY-PR",
+          "GR-WORK",
+          "GR-FAMILY-TCN"
+        ],
+        "birthDate": "1985-01-01",
+        "citizenship": "third-country",
+        "entry": "short-stay",
+        "goldenVisa": {
+          "stage": "initial",
+          "regime": "current",
+          "kind": "standard",
+          "zone": "other-mainland",
+          "propertyCount": 1,
+          "qualifyingValueEur": 400000,
+          "mainAreaSqm": 120,
+          "builtOrBuildingPermit": true,
+          "acquisition": "purchase",
+          "title": "sole",
+          "notarialEvidence": true,
+          "registeredTransferEvidence": true,
+          "fullyPaidAndConditionsReleased": true,
+          "payment": "bank-transfer",
+          "payer": "applicant",
+          "use": "residential-or-long-let",
+          "worksInGreeceUnderThisPermit": false,
+          "family": [],
+          "nationalVisas": 0
+        },
+        "insurance": {
+          "kind": "private",
+          "issuer": "greek",
+          "disabilityEur": 15000,
+          "medicalEur": 1500,
+          "hospitalEur": 10000,
+          "maxCopayPercent": 20,
+          "hasDeductibleOrExclusions": false,
+          "policyMonths": 12,
+          "coversFamily": true
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoiZ3IiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo1LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNC0wNC0wNCIsInBhdGh3YXlzIjpbIkdSLUxPTkctVEVSTSIsIkdSLUdPTERFTi1WSVNBIiwiR1ItTkFUSU9OQUxJVFkiLCJHUi1URU4tWUVBUiIsIkdSLUdSRUVLLUZBTUlMWS1QUiIsIkdSLUVVLUZBTUlMWS1QUiIsIkdSLVdPUksiLCJHUi1GQU1JTFktVENOIl0sImJpcnRoRGF0ZSI6IjE5ODUtMDEtMDEiLCJjaXRpemVuc2hpcCI6InRoaXJkLWNvdW50cnkiLCJlbnRyeSI6InNob3J0LXN0YXkiLCJnb2xkZW5WaXNhIjp7InN0YWdlIjoiaW5pdGlhbCIsInJlZ2ltZSI6ImN1cnJlbnQiLCJraW5kIjoic3RhbmRhcmQiLCJ6b25lIjoib3RoZXItbWFpbmxhbmQiLCJwcm9wZXJ0eUNvdW50IjoxLCJxdWFsaWZ5aW5nVmFsdWVFdXIiOjQwMDAwMCwibWFpbkFyZWFTcW0iOjEyMCwiYnVpbHRPckJ1aWxkaW5nUGVybWl0Ijp0cnVlLCJhY3F1aXNpdGlvbiI6InB1cmNoYXNlIiwidGl0bGUiOiJzb2xlIiwibm90YXJpYWxFdmlkZW5jZSI6dHJ1ZSwicmVnaXN0ZXJlZFRyYW5zZmVyRXZpZGVuY2UiOnRydWUsImZ1bGx5UGFpZEFuZENvbmRpdGlvbnNSZWxlYXNlZCI6dHJ1ZSwicGF5bWVudCI6ImJhbmstdHJhbnNmZXIiLCJwYXllciI6ImFwcGxpY2FudCIsInVzZSI6InJlc2lkZW50aWFsLW9yLWxvbmctbGV0Iiwid29ya3NJbkdyZWVjZVVuZGVyVGhpc1Blcm1pdCI6ZmFsc2UsImZhbWlseSI6W10sIm5hdGlvbmFsVmlzYXMiOjB9LCJpbnN1cmFuY2UiOnsia2luZCI6InByaXZhdGUiLCJpc3N1ZXIiOiJncmVlayIsImRpc2FiaWxpdHlFdXIiOjE1MDAwLCJtZWRpY2FsRXVyIjoxNTAwLCJob3NwaXRhbEV1ciI6MTAwMDAsIm1heENvcGF5UGVyY2VudCI6MjAsImhhc0RlZHVjdGlibGVPckV4Y2x1c2lvbnMiOmZhbHNlLCJwb2xpY3lNb250aHMiOjEyLCJjb3ZlcnNGYW1pbHkiOnRydWV9fX0",
+      "checks": {
+        "GR-LONG-TERM": "GR-APPLICANT=MET LT-STAGE=UNKNOWN",
+        "GR-GOLDEN-VISA": "GR-APPLICANT=MET C-01=UNKNOWN C-FILING=UNKNOWN C-02=MET C-03=UNKNOWN C-04=UNKNOWN C-05=MET C-06=UNKNOWN C-07=UNKNOWN GV-03=MET GV-04=MET GV-05=MET GV-06=MET GV-07=MET GV-09=MET GV-10=UNKNOWN",
+        "GR-NATIONALITY": "GR-APPLICANT=MET NAT-STAGE=UNKNOWN",
+        "GR-TEN-YEAR": "GR-APPLICANT=MET TY-STAGE=UNKNOWN",
+        "GR-GREEK-FAMILY-PR": "GR-APPLICANT=MET C-01=UNKNOWN C-FILING=UNKNOWN C-06=UNKNOWN C-07=UNKNOWN GF-01=UNKNOWN",
+        "GR-EU-FAMILY-PR": "GR-APPLICANT=MET C-01=UNKNOWN C-FILING=UNKNOWN C-07=UNKNOWN EF-01=UNKNOWN",
+        "GR-WORK": "GR-APPLICANT=MET C-01=UNKNOWN C-FILING=UNKNOWN C-02=UNKNOWN C-03=UNKNOWN C-06=UNKNOWN C-07=UNKNOWN WK-TYPE=UNKNOWN",
+        "GR-FAMILY-TCN": "GR-APPLICANT=MET C-01=UNKNOWN C-FILING=UNKNOWN C-03=UNKNOWN C-06=UNKNOWN C-07=UNKNOWN FT-STAGE=UNKNOWN"
+      },
+      "changes": {
+        "GV-11": "UNKNOWN",
+        "GV-12": "UNKNOWN"
+      }
+    },
+    {
+      "name": "no-investor-stage",
+      "draft": {
+        "version": 1,
+        "step": 5,
+        "completed": true,
+        "simulationDate": "2026-11-23",
+        "pathways": [
+          "GR-GOLDEN-VISA"
+        ],
+        "birthDate": "1985-01-01",
+        "citizenship": "third-country",
+        "entry": "short-stay",
+        "goldenVisa": {
+          "regime": "current",
+          "kind": "standard",
+          "zone": "other-mainland",
+          "propertyCount": 1,
+          "qualifyingValueEur": 400000,
+          "mainAreaSqm": 120,
+          "builtOrBuildingPermit": true,
+          "acquisition": "purchase",
+          "title": "sole",
+          "notarialEvidence": true,
+          "registeredTransferEvidence": true,
+          "fullyPaidAndConditionsReleased": true,
+          "payment": "bank-transfer",
+          "payer": "applicant",
+          "use": "residential-or-long-let",
+          "worksInGreeceUnderThisPermit": false,
+          "family": [],
+          "nationalVisas": 0
+        },
+        "insurance": {
+          "kind": "private",
+          "issuer": "greek",
+          "disabilityEur": 15000,
+          "medicalEur": 1500,
+          "hospitalEur": 10000,
+          "maxCopayPercent": 20,
+          "hasDeductibleOrExclusions": false,
+          "policyMonths": 12,
+          "coversFamily": true
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoiZ3IiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo1LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsInBhdGh3YXlzIjpbIkdSLUdPTERFTi1WSVNBIl0sImJpcnRoRGF0ZSI6IjE5ODUtMDEtMDEiLCJjaXRpemVuc2hpcCI6InRoaXJkLWNvdW50cnkiLCJlbnRyeSI6InNob3J0LXN0YXkiLCJnb2xkZW5WaXNhIjp7InJlZ2ltZSI6ImN1cnJlbnQiLCJraW5kIjoic3RhbmRhcmQiLCJ6b25lIjoib3RoZXItbWFpbmxhbmQiLCJwcm9wZXJ0eUNvdW50IjoxLCJxdWFsaWZ5aW5nVmFsdWVFdXIiOjQwMDAwMCwibWFpbkFyZWFTcW0iOjEyMCwiYnVpbHRPckJ1aWxkaW5nUGVybWl0Ijp0cnVlLCJhY3F1aXNpdGlvbiI6InB1cmNoYXNlIiwidGl0bGUiOiJzb2xlIiwibm90YXJpYWxFdmlkZW5jZSI6dHJ1ZSwicmVnaXN0ZXJlZFRyYW5zZmVyRXZpZGVuY2UiOnRydWUsImZ1bGx5UGFpZEFuZENvbmRpdGlvbnNSZWxlYXNlZCI6dHJ1ZSwicGF5bWVudCI6ImJhbmstdHJhbnNmZXIiLCJwYXllciI6ImFwcGxpY2FudCIsInVzZSI6InJlc2lkZW50aWFsLW9yLWxvbmctbGV0Iiwid29ya3NJbkdyZWVjZVVuZGVyVGhpc1Blcm1pdCI6ZmFsc2UsImZhbWlseSI6W10sIm5hdGlvbmFsVmlzYXMiOjB9LCJpbnN1cmFuY2UiOnsia2luZCI6InByaXZhdGUiLCJpc3N1ZXIiOiJncmVlayIsImRpc2FiaWxpdHlFdXIiOjE1MDAwLCJtZWRpY2FsRXVyIjoxNTAwLCJob3NwaXRhbEV1ciI6MTAwMDAsIm1heENvcGF5UGVyY2VudCI6MjAsImhhc0RlZHVjdGlibGVPckV4Y2x1c2lvbnMiOmZhbHNlLCJwb2xpY3lNb250aHMiOjEyLCJjb3ZlcnNGYW1pbHkiOnRydWV9fX0",
+      "checks": {
+        "GR-GOLDEN-VISA": "GR-APPLICANT=MET GV-STAGE=UNKNOWN"
+      }
+    },
+    {
+      "name": "initial",
+      "draft": {
+        "version": 1,
+        "step": 5,
+        "completed": true,
+        "simulationDate": "2026-11-23",
+        "pathways": [
+          "GR-GOLDEN-VISA"
+        ],
+        "birthDate": "1985-01-01",
+        "citizenship": "third-country",
+        "entry": "short-stay",
+        "goldenVisa": {
+          "stage": "initial",
+          "regime": "current",
+          "kind": "standard",
+          "zone": "other-mainland",
+          "propertyCount": 1,
+          "qualifyingValueEur": 400000,
+          "mainAreaSqm": 120,
+          "builtOrBuildingPermit": true,
+          "acquisition": "purchase",
+          "title": "sole",
+          "notarialEvidence": true,
+          "registeredTransferEvidence": true,
+          "fullyPaidAndConditionsReleased": true,
+          "payment": "bank-transfer",
+          "payer": "applicant",
+          "use": "residential-or-long-let",
+          "worksInGreeceUnderThisPermit": false,
+          "family": [],
+          "nationalVisas": 0
+        },
+        "insurance": {
+          "kind": "private",
+          "issuer": "greek",
+          "disabilityEur": 15000,
+          "medicalEur": 1500,
+          "hospitalEur": 10000,
+          "maxCopayPercent": 20,
+          "hasDeductibleOrExclusions": false,
+          "policyMonths": 12,
+          "coversFamily": true
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoiZ3IiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo1LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsInBhdGh3YXlzIjpbIkdSLUdPTERFTi1WSVNBIl0sImJpcnRoRGF0ZSI6IjE5ODUtMDEtMDEiLCJjaXRpemVuc2hpcCI6InRoaXJkLWNvdW50cnkiLCJlbnRyeSI6InNob3J0LXN0YXkiLCJnb2xkZW5WaXNhIjp7InN0YWdlIjoiaW5pdGlhbCIsInJlZ2ltZSI6ImN1cnJlbnQiLCJraW5kIjoic3RhbmRhcmQiLCJ6b25lIjoib3RoZXItbWFpbmxhbmQiLCJwcm9wZXJ0eUNvdW50IjoxLCJxdWFsaWZ5aW5nVmFsdWVFdXIiOjQwMDAwMCwibWFpbkFyZWFTcW0iOjEyMCwiYnVpbHRPckJ1aWxkaW5nUGVybWl0Ijp0cnVlLCJhY3F1aXNpdGlvbiI6InB1cmNoYXNlIiwidGl0bGUiOiJzb2xlIiwibm90YXJpYWxFdmlkZW5jZSI6dHJ1ZSwicmVnaXN0ZXJlZFRyYW5zZmVyRXZpZGVuY2UiOnRydWUsImZ1bGx5UGFpZEFuZENvbmRpdGlvbnNSZWxlYXNlZCI6dHJ1ZSwicGF5bWVudCI6ImJhbmstdHJhbnNmZXIiLCJwYXllciI6ImFwcGxpY2FudCIsInVzZSI6InJlc2lkZW50aWFsLW9yLWxvbmctbGV0Iiwid29ya3NJbkdyZWVjZVVuZGVyVGhpc1Blcm1pdCI6ZmFsc2UsImZhbWlseSI6W10sIm5hdGlvbmFsVmlzYXMiOjB9LCJpbnN1cmFuY2UiOnsia2luZCI6InByaXZhdGUiLCJpc3N1ZXIiOiJncmVlayIsImRpc2FiaWxpdHlFdXIiOjE1MDAwLCJtZWRpY2FsRXVyIjoxNTAwLCJob3NwaXRhbEV1ciI6MTAwMDAsIm1heENvcGF5UGVyY2VudCI6MjAsImhhc0RlZHVjdGlibGVPckV4Y2x1c2lvbnMiOmZhbHNlLCJwb2xpY3lNb250aHMiOjEyLCJjb3ZlcnNGYW1pbHkiOnRydWV9fX0",
+      "checks": {
+        "GR-GOLDEN-VISA": "GR-APPLICANT=MET C-01=UNKNOWN C-FILING=UNKNOWN C-02=MET C-03=UNKNOWN C-04=UNKNOWN C-05=MET C-06=UNKNOWN C-07=UNKNOWN GV-01=MET GV-02=MET GV-03=UNKNOWN GV-04=MET GV-05=MET GV-06=MET GV-07=MET GV-09=MET GV-10=MET"
+      },
+      "changes": {
+        "GV-11": "UNKNOWN",
+        "GV-12": "UNKNOWN"
+      }
+    },
+    {
+      "name": "initial-no-insurance",
+      "draft": {
+        "version": 1,
+        "step": 5,
+        "completed": true,
+        "simulationDate": "2026-11-23",
+        "pathways": [
+          "GR-GOLDEN-VISA"
+        ],
+        "birthDate": "1985-01-01",
+        "citizenship": "third-country",
+        "entry": "short-stay",
+        "goldenVisa": {
+          "stage": "initial",
+          "regime": "current",
+          "kind": "standard",
+          "zone": "other-mainland",
+          "propertyCount": 1,
+          "qualifyingValueEur": 400000,
+          "mainAreaSqm": 120,
+          "builtOrBuildingPermit": true,
+          "acquisition": "purchase",
+          "title": "sole",
+          "notarialEvidence": true,
+          "registeredTransferEvidence": true,
+          "fullyPaidAndConditionsReleased": true,
+          "payment": "bank-transfer",
+          "payer": "applicant",
+          "use": "residential-or-long-let",
+          "worksInGreeceUnderThisPermit": false,
+          "family": [],
+          "nationalVisas": 0
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoiZ3IiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo1LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsInBhdGh3YXlzIjpbIkdSLUdPTERFTi1WSVNBIl0sImJpcnRoRGF0ZSI6IjE5ODUtMDEtMDEiLCJjaXRpemVuc2hpcCI6InRoaXJkLWNvdW50cnkiLCJlbnRyeSI6InNob3J0LXN0YXkiLCJnb2xkZW5WaXNhIjp7InN0YWdlIjoiaW5pdGlhbCIsInJlZ2ltZSI6ImN1cnJlbnQiLCJraW5kIjoic3RhbmRhcmQiLCJ6b25lIjoib3RoZXItbWFpbmxhbmQiLCJwcm9wZXJ0eUNvdW50IjoxLCJxdWFsaWZ5aW5nVmFsdWVFdXIiOjQwMDAwMCwibWFpbkFyZWFTcW0iOjEyMCwiYnVpbHRPckJ1aWxkaW5nUGVybWl0Ijp0cnVlLCJhY3F1aXNpdGlvbiI6InB1cmNoYXNlIiwidGl0bGUiOiJzb2xlIiwibm90YXJpYWxFdmlkZW5jZSI6dHJ1ZSwicmVnaXN0ZXJlZFRyYW5zZmVyRXZpZGVuY2UiOnRydWUsImZ1bGx5UGFpZEFuZENvbmRpdGlvbnNSZWxlYXNlZCI6dHJ1ZSwicGF5bWVudCI6ImJhbmstdHJhbnNmZXIiLCJwYXllciI6ImFwcGxpY2FudCIsInVzZSI6InJlc2lkZW50aWFsLW9yLWxvbmctbGV0Iiwid29ya3NJbkdyZWVjZVVuZGVyVGhpc1Blcm1pdCI6ZmFsc2UsImZhbWlseSI6W10sIm5hdGlvbmFsVmlzYXMiOjB9fX0",
+      "checks": {
+        "GR-GOLDEN-VISA": "GR-APPLICANT=MET C-01=UNKNOWN C-FILING=UNKNOWN C-02=MET C-03=UNKNOWN C-04=UNKNOWN C-05=UNKNOWN C-06=UNKNOWN C-07=UNKNOWN GV-01=MET GV-02=MET GV-03=UNKNOWN GV-04=MET GV-05=MET GV-06=UNKNOWN GV-07=MET GV-09=MET GV-10=MET"
+      },
+      "changes": {
+        "GV-11": "UNKNOWN",
+        "GV-12": "UNKNOWN"
+      }
+    },
+    {
+      "name": "initial-foreign-express-cover",
+      "draft": {
+        "version": 1,
+        "step": 5,
+        "completed": true,
+        "simulationDate": "2026-11-23",
+        "pathways": [
+          "GR-GOLDEN-VISA"
+        ],
+        "birthDate": "1985-01-01",
+        "citizenship": "third-country",
+        "entry": "short-stay",
+        "goldenVisa": {
+          "stage": "initial",
+          "regime": "current",
+          "kind": "standard",
+          "zone": "other-mainland",
+          "propertyCount": 1,
+          "qualifyingValueEur": 400000,
+          "mainAreaSqm": 120,
+          "builtOrBuildingPermit": true,
+          "acquisition": "purchase",
+          "title": "sole",
+          "notarialEvidence": true,
+          "registeredTransferEvidence": true,
+          "fullyPaidAndConditionsReleased": true,
+          "payment": "bank-transfer",
+          "payer": "applicant",
+          "use": "residential-or-long-let",
+          "worksInGreeceUnderThisPermit": false,
+          "family": [],
+          "nationalVisas": 0
+        },
+        "insurance": {
+          "kind": "private",
+          "issuer": "foreign",
+          "disabilityEur": 15000,
+          "medicalEur": 1500,
+          "hospitalEur": 10000,
+          "maxCopayPercent": 20,
+          "hasDeductibleOrExclusions": false,
+          "policyMonths": 12,
+          "coversFamily": true,
+          "explicitlyCoversGreece": true
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoiZ3IiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo1LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsInBhdGh3YXlzIjpbIkdSLUdPTERFTi1WSVNBIl0sImJpcnRoRGF0ZSI6IjE5ODUtMDEtMDEiLCJjaXRpemVuc2hpcCI6InRoaXJkLWNvdW50cnkiLCJlbnRyeSI6InNob3J0LXN0YXkiLCJnb2xkZW5WaXNhIjp7InN0YWdlIjoiaW5pdGlhbCIsInJlZ2ltZSI6ImN1cnJlbnQiLCJraW5kIjoic3RhbmRhcmQiLCJ6b25lIjoib3RoZXItbWFpbmxhbmQiLCJwcm9wZXJ0eUNvdW50IjoxLCJxdWFsaWZ5aW5nVmFsdWVFdXIiOjQwMDAwMCwibWFpbkFyZWFTcW0iOjEyMCwiYnVpbHRPckJ1aWxkaW5nUGVybWl0Ijp0cnVlLCJhY3F1aXNpdGlvbiI6InB1cmNoYXNlIiwidGl0bGUiOiJzb2xlIiwibm90YXJpYWxFdmlkZW5jZSI6dHJ1ZSwicmVnaXN0ZXJlZFRyYW5zZmVyRXZpZGVuY2UiOnRydWUsImZ1bGx5UGFpZEFuZENvbmRpdGlvbnNSZWxlYXNlZCI6dHJ1ZSwicGF5bWVudCI6ImJhbmstdHJhbnNmZXIiLCJwYXllciI6ImFwcGxpY2FudCIsInVzZSI6InJlc2lkZW50aWFsLW9yLWxvbmctbGV0Iiwid29ya3NJbkdyZWVjZVVuZGVyVGhpc1Blcm1pdCI6ZmFsc2UsImZhbWlseSI6W10sIm5hdGlvbmFsVmlzYXMiOjB9LCJpbnN1cmFuY2UiOnsia2luZCI6InByaXZhdGUiLCJpc3N1ZXIiOiJmb3JlaWduIiwiZGlzYWJpbGl0eUV1ciI6MTUwMDAsIm1lZGljYWxFdXIiOjE1MDAsImhvc3BpdGFsRXVyIjoxMDAwMCwibWF4Q29wYXlQZXJjZW50IjoyMCwiaGFzRGVkdWN0aWJsZU9yRXhjbHVzaW9ucyI6ZmFsc2UsInBvbGljeU1vbnRocyI6MTIsImNvdmVyc0ZhbWlseSI6dHJ1ZSwiZXhwbGljaXRseUNvdmVyc0dyZWVjZSI6dHJ1ZX19fQ",
+      "checks": {
+        "GR-GOLDEN-VISA": "GR-APPLICANT=MET C-01=UNKNOWN C-FILING=UNKNOWN C-02=MET C-03=UNKNOWN C-04=UNKNOWN C-05=MET C-06=UNKNOWN C-07=UNKNOWN GV-01=MET GV-02=MET GV-03=UNKNOWN GV-04=MET GV-05=MET GV-06=MET GV-07=MET GV-09=MET GV-10=MET"
+      },
+      "changes": {
+        "GV-11": "UNKNOWN",
+        "GV-12": "UNKNOWN"
+      }
+    },
+    {
+      "name": "initial-foreign-cover-unspecified",
+      "draft": {
+        "version": 1,
+        "step": 5,
+        "completed": true,
+        "simulationDate": "2026-11-23",
+        "pathways": [
+          "GR-GOLDEN-VISA"
+        ],
+        "birthDate": "1985-01-01",
+        "citizenship": "third-country",
+        "entry": "short-stay",
+        "goldenVisa": {
+          "stage": "initial",
+          "regime": "current",
+          "kind": "standard",
+          "zone": "other-mainland",
+          "propertyCount": 1,
+          "qualifyingValueEur": 400000,
+          "mainAreaSqm": 120,
+          "builtOrBuildingPermit": true,
+          "acquisition": "purchase",
+          "title": "sole",
+          "notarialEvidence": true,
+          "registeredTransferEvidence": true,
+          "fullyPaidAndConditionsReleased": true,
+          "payment": "bank-transfer",
+          "payer": "applicant",
+          "use": "residential-or-long-let",
+          "worksInGreeceUnderThisPermit": false,
+          "family": [],
+          "nationalVisas": 0
+        },
+        "insurance": {
+          "kind": "private",
+          "issuer": "foreign",
+          "disabilityEur": 15000,
+          "medicalEur": 1500,
+          "hospitalEur": 10000,
+          "maxCopayPercent": 20,
+          "hasDeductibleOrExclusions": false,
+          "policyMonths": 12,
+          "coversFamily": true
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoiZ3IiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo1LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsInBhdGh3YXlzIjpbIkdSLUdPTERFTi1WSVNBIl0sImJpcnRoRGF0ZSI6IjE5ODUtMDEtMDEiLCJjaXRpemVuc2hpcCI6InRoaXJkLWNvdW50cnkiLCJlbnRyeSI6InNob3J0LXN0YXkiLCJnb2xkZW5WaXNhIjp7InN0YWdlIjoiaW5pdGlhbCIsInJlZ2ltZSI6ImN1cnJlbnQiLCJraW5kIjoic3RhbmRhcmQiLCJ6b25lIjoib3RoZXItbWFpbmxhbmQiLCJwcm9wZXJ0eUNvdW50IjoxLCJxdWFsaWZ5aW5nVmFsdWVFdXIiOjQwMDAwMCwibWFpbkFyZWFTcW0iOjEyMCwiYnVpbHRPckJ1aWxkaW5nUGVybWl0Ijp0cnVlLCJhY3F1aXNpdGlvbiI6InB1cmNoYXNlIiwidGl0bGUiOiJzb2xlIiwibm90YXJpYWxFdmlkZW5jZSI6dHJ1ZSwicmVnaXN0ZXJlZFRyYW5zZmVyRXZpZGVuY2UiOnRydWUsImZ1bGx5UGFpZEFuZENvbmRpdGlvbnNSZWxlYXNlZCI6dHJ1ZSwicGF5bWVudCI6ImJhbmstdHJhbnNmZXIiLCJwYXllciI6ImFwcGxpY2FudCIsInVzZSI6InJlc2lkZW50aWFsLW9yLWxvbmctbGV0Iiwid29ya3NJbkdyZWVjZVVuZGVyVGhpc1Blcm1pdCI6ZmFsc2UsImZhbWlseSI6W10sIm5hdGlvbmFsVmlzYXMiOjB9LCJpbnN1cmFuY2UiOnsia2luZCI6InByaXZhdGUiLCJpc3N1ZXIiOiJmb3JlaWduIiwiZGlzYWJpbGl0eUV1ciI6MTUwMDAsIm1lZGljYWxFdXIiOjE1MDAsImhvc3BpdGFsRXVyIjoxMDAwMCwibWF4Q29wYXlQZXJjZW50IjoyMCwiaGFzRGVkdWN0aWJsZU9yRXhjbHVzaW9ucyI6ZmFsc2UsInBvbGljeU1vbnRocyI6MTIsImNvdmVyc0ZhbWlseSI6dHJ1ZX19fQ",
+      "checks": {
+        "GR-GOLDEN-VISA": "GR-APPLICANT=MET C-01=UNKNOWN C-FILING=UNKNOWN C-02=MET C-03=UNKNOWN C-04=UNKNOWN C-05=UNKNOWN C-06=UNKNOWN C-07=UNKNOWN GV-01=MET GV-02=MET GV-03=UNKNOWN GV-04=MET GV-05=MET GV-06=UNKNOWN GV-07=MET GV-09=MET GV-10=MET"
+      },
+      "changes": {
+        "GV-11": "UNKNOWN",
+        "GV-12": "UNKNOWN"
+      }
+    },
+    {
+      "name": "renewal",
+      "draft": {
+        "version": 1,
+        "step": 5,
+        "completed": true,
+        "simulationDate": "2026-11-23",
+        "pathways": [
+          "GR-GOLDEN-VISA"
+        ],
+        "birthDate": "1985-01-01",
+        "citizenship": "third-country",
+        "entry": "short-stay",
+        "goldenVisa": {
+          "stage": "renewal",
+          "regime": "current",
+          "kind": "standard",
+          "zone": "other-mainland",
+          "propertyCount": 1,
+          "qualifyingValueEur": 400000,
+          "mainAreaSqm": 120,
+          "builtOrBuildingPermit": true,
+          "acquisition": "purchase",
+          "title": "sole",
+          "notarialEvidence": true,
+          "registeredTransferEvidence": true,
+          "fullyPaidAndConditionsReleased": true,
+          "payment": "bank-transfer",
+          "payer": "applicant",
+          "use": "residential-or-long-let",
+          "worksInGreeceUnderThisPermit": false,
+          "family": [],
+          "nationalVisas": 0,
+          "retainsInvestment": true
+        },
+        "insurance": {
+          "kind": "private",
+          "issuer": "greek",
+          "disabilityEur": 15000,
+          "medicalEur": 1500,
+          "hospitalEur": 10000,
+          "maxCopayPercent": 20,
+          "hasDeductibleOrExclusions": false,
+          "policyMonths": 12,
+          "coversFamily": true
+        },
+        "currentCardExpiresOn": "2026-12-01"
+      },
+      "link": "eyJjb3VudHJ5IjoiZ3IiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo1LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsInBhdGh3YXlzIjpbIkdSLUdPTERFTi1WSVNBIl0sImJpcnRoRGF0ZSI6IjE5ODUtMDEtMDEiLCJjaXRpemVuc2hpcCI6InRoaXJkLWNvdW50cnkiLCJlbnRyeSI6InNob3J0LXN0YXkiLCJnb2xkZW5WaXNhIjp7InN0YWdlIjoicmVuZXdhbCIsInJlZ2ltZSI6ImN1cnJlbnQiLCJraW5kIjoic3RhbmRhcmQiLCJ6b25lIjoib3RoZXItbWFpbmxhbmQiLCJwcm9wZXJ0eUNvdW50IjoxLCJxdWFsaWZ5aW5nVmFsdWVFdXIiOjQwMDAwMCwibWFpbkFyZWFTcW0iOjEyMCwiYnVpbHRPckJ1aWxkaW5nUGVybWl0Ijp0cnVlLCJhY3F1aXNpdGlvbiI6InB1cmNoYXNlIiwidGl0bGUiOiJzb2xlIiwibm90YXJpYWxFdmlkZW5jZSI6dHJ1ZSwicmVnaXN0ZXJlZFRyYW5zZmVyRXZpZGVuY2UiOnRydWUsImZ1bGx5UGFpZEFuZENvbmRpdGlvbnNSZWxlYXNlZCI6dHJ1ZSwicGF5bWVudCI6ImJhbmstdHJhbnNmZXIiLCJwYXllciI6ImFwcGxpY2FudCIsInVzZSI6InJlc2lkZW50aWFsLW9yLWxvbmctbGV0Iiwid29ya3NJbkdyZWVjZVVuZGVyVGhpc1Blcm1pdCI6ZmFsc2UsImZhbWlseSI6W10sIm5hdGlvbmFsVmlzYXMiOjAsInJldGFpbnNJbnZlc3RtZW50Ijp0cnVlfSwiaW5zdXJhbmNlIjp7ImtpbmQiOiJwcml2YXRlIiwiaXNzdWVyIjoiZ3JlZWsiLCJkaXNhYmlsaXR5RXVyIjoxNTAwMCwibWVkaWNhbEV1ciI6MTUwMCwiaG9zcGl0YWxFdXIiOjEwMDAwLCJtYXhDb3BheVBlcmNlbnQiOjIwLCJoYXNEZWR1Y3RpYmxlT3JFeGNsdXNpb25zIjpmYWxzZSwicG9saWN5TW9udGhzIjoxMiwiY292ZXJzRmFtaWx5Ijp0cnVlfSwiY3VycmVudENhcmRFeHBpcmVzT24iOiIyMDI2LTEyLTAxIn19",
+      "checks": {
+        "GR-GOLDEN-VISA": "GV-TIME-RENEWAL=MET GR-GOLDEN-VISA-TIME=MET GR-APPLICANT=MET C-01=UNKNOWN C-FILING=UNKNOWN C-03=UNKNOWN C-05=MET C-06=UNKNOWN C-07=UNKNOWN GV-04=MET GV-05=MET GV-06=MET GV-07=MET GV-08=UNKNOWN GV-09=MET GV-10=MET"
+      }
+    },
+    {
+      "name": "renewal-before-insurance-decision",
+      "draft": {
+        "version": 1,
+        "step": 5,
+        "completed": true,
+        "simulationDate": "2024-05-09",
+        "pathways": [
+          "GR-GOLDEN-VISA"
+        ],
+        "birthDate": "1985-01-01",
+        "citizenship": "third-country",
+        "entry": "short-stay",
+        "goldenVisa": {
+          "stage": "renewal",
+          "regime": "current",
+          "kind": "standard",
+          "zone": "other-mainland",
+          "propertyCount": 1,
+          "qualifyingValueEur": 400000,
+          "mainAreaSqm": 120,
+          "builtOrBuildingPermit": true,
+          "acquisition": "purchase",
+          "title": "sole",
+          "notarialEvidence": true,
+          "registeredTransferEvidence": true,
+          "fullyPaidAndConditionsReleased": true,
+          "payment": "bank-transfer",
+          "payer": "applicant",
+          "use": "residential-or-long-let",
+          "worksInGreeceUnderThisPermit": false,
+          "family": [],
+          "nationalVisas": 0
+        },
+        "insurance": {
+          "kind": "private",
+          "issuer": "greek",
+          "disabilityEur": 15000,
+          "medicalEur": 1500,
+          "hospitalEur": 10000,
+          "maxCopayPercent": 20,
+          "hasDeductibleOrExclusions": false,
+          "policyMonths": 6,
+          "coversFamily": true,
+          "gapEvidence": "none"
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoiZ3IiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo1LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNC0wNS0wOSIsInBhdGh3YXlzIjpbIkdSLUdPTERFTi1WSVNBIl0sImJpcnRoRGF0ZSI6IjE5ODUtMDEtMDEiLCJjaXRpemVuc2hpcCI6InRoaXJkLWNvdW50cnkiLCJlbnRyeSI6InNob3J0LXN0YXkiLCJnb2xkZW5WaXNhIjp7InN0YWdlIjoicmVuZXdhbCIsInJlZ2ltZSI6ImN1cnJlbnQiLCJraW5kIjoic3RhbmRhcmQiLCJ6b25lIjoib3RoZXItbWFpbmxhbmQiLCJwcm9wZXJ0eUNvdW50IjoxLCJxdWFsaWZ5aW5nVmFsdWVFdXIiOjQwMDAwMCwibWFpbkFyZWFTcW0iOjEyMCwiYnVpbHRPckJ1aWxkaW5nUGVybWl0Ijp0cnVlLCJhY3F1aXNpdGlvbiI6InB1cmNoYXNlIiwidGl0bGUiOiJzb2xlIiwibm90YXJpYWxFdmlkZW5jZSI6dHJ1ZSwicmVnaXN0ZXJlZFRyYW5zZmVyRXZpZGVuY2UiOnRydWUsImZ1bGx5UGFpZEFuZENvbmRpdGlvbnNSZWxlYXNlZCI6dHJ1ZSwicGF5bWVudCI6ImJhbmstdHJhbnNmZXIiLCJwYXllciI6ImFwcGxpY2FudCIsInVzZSI6InJlc2lkZW50aWFsLW9yLWxvbmctbGV0Iiwid29ya3NJbkdyZWVjZVVuZGVyVGhpc1Blcm1pdCI6ZmFsc2UsImZhbWlseSI6W10sIm5hdGlvbmFsVmlzYXMiOjB9LCJpbnN1cmFuY2UiOnsia2luZCI6InByaXZhdGUiLCJpc3N1ZXIiOiJncmVlayIsImRpc2FiaWxpdHlFdXIiOjE1MDAwLCJtZWRpY2FsRXVyIjoxNTAwLCJob3NwaXRhbEV1ciI6MTAwMDAsIm1heENvcGF5UGVyY2VudCI6MjAsImhhc0RlZHVjdGlibGVPckV4Y2x1c2lvbnMiOmZhbHNlLCJwb2xpY3lNb250aHMiOjYsImNvdmVyc0ZhbWlseSI6dHJ1ZX19fQ",
+      "checks": {
+        "GR-GOLDEN-VISA": "GR-GOLDEN-VISA-TIME=UNKNOWN GR-APPLICANT=MET C-01=UNKNOWN C-FILING=UNKNOWN C-03=UNKNOWN C-05=NOT_MET C-06=UNKNOWN C-07=UNKNOWN GV-04=MET GV-05=MET GV-06=NOT_MET GV-07=MET GV-08=UNKNOWN GV-09=MET GV-10=MET"
+      }
+    },
+    {
+      "name": "renewal-on-insurance-decision",
+      "draft": {
+        "version": 1,
+        "step": 5,
+        "completed": true,
+        "simulationDate": "2024-05-10",
+        "pathways": [
+          "GR-GOLDEN-VISA"
+        ],
+        "birthDate": "1985-01-01",
+        "citizenship": "third-country",
+        "entry": "short-stay",
+        "goldenVisa": {
+          "stage": "renewal",
+          "regime": "current",
+          "kind": "standard",
+          "zone": "other-mainland",
+          "propertyCount": 1,
+          "qualifyingValueEur": 400000,
+          "mainAreaSqm": 120,
+          "builtOrBuildingPermit": true,
+          "acquisition": "purchase",
+          "title": "sole",
+          "notarialEvidence": true,
+          "registeredTransferEvidence": true,
+          "fullyPaidAndConditionsReleased": true,
+          "payment": "bank-transfer",
+          "payer": "applicant",
+          "use": "residential-or-long-let",
+          "worksInGreeceUnderThisPermit": false,
+          "family": [],
+          "nationalVisas": 0
+        },
+        "insurance": {
+          "kind": "private",
+          "issuer": "greek",
+          "disabilityEur": 15000,
+          "medicalEur": 1500,
+          "hospitalEur": 10000,
+          "maxCopayPercent": 20,
+          "hasDeductibleOrExclusions": false,
+          "policyMonths": 6,
+          "coversFamily": true,
+          "gapEvidence": "none"
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoiZ3IiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo1LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNC0wNS0xMCIsInBhdGh3YXlzIjpbIkdSLUdPTERFTi1WSVNBIl0sImJpcnRoRGF0ZSI6IjE5ODUtMDEtMDEiLCJjaXRpemVuc2hpcCI6InRoaXJkLWNvdW50cnkiLCJlbnRyeSI6InNob3J0LXN0YXkiLCJnb2xkZW5WaXNhIjp7InN0YWdlIjoicmVuZXdhbCIsInJlZ2ltZSI6ImN1cnJlbnQiLCJraW5kIjoic3RhbmRhcmQiLCJ6b25lIjoib3RoZXItbWFpbmxhbmQiLCJwcm9wZXJ0eUNvdW50IjoxLCJxdWFsaWZ5aW5nVmFsdWVFdXIiOjQwMDAwMCwibWFpbkFyZWFTcW0iOjEyMCwiYnVpbHRPckJ1aWxkaW5nUGVybWl0Ijp0cnVlLCJhY3F1aXNpdGlvbiI6InB1cmNoYXNlIiwidGl0bGUiOiJzb2xlIiwibm90YXJpYWxFdmlkZW5jZSI6dHJ1ZSwicmVnaXN0ZXJlZFRyYW5zZmVyRXZpZGVuY2UiOnRydWUsImZ1bGx5UGFpZEFuZENvbmRpdGlvbnNSZWxlYXNlZCI6dHJ1ZSwicGF5bWVudCI6ImJhbmstdHJhbnNmZXIiLCJwYXllciI6ImFwcGxpY2FudCIsInVzZSI6InJlc2lkZW50aWFsLW9yLWxvbmctbGV0Iiwid29ya3NJbkdyZWVjZVVuZGVyVGhpc1Blcm1pdCI6ZmFsc2UsImZhbWlseSI6W10sIm5hdGlvbmFsVmlzYXMiOjB9LCJpbnN1cmFuY2UiOnsia2luZCI6InByaXZhdGUiLCJpc3N1ZXIiOiJncmVlayIsImRpc2FiaWxpdHlFdXIiOjE1MDAwLCJtZWRpY2FsRXVyIjoxNTAwLCJob3NwaXRhbEV1ciI6MTAwMDAsIm1heENvcGF5UGVyY2VudCI6MjAsImhhc0RlZHVjdGlibGVPckV4Y2x1c2lvbnMiOmZhbHNlLCJwb2xpY3lNb250aHMiOjYsImNvdmVyc0ZhbWlseSI6dHJ1ZX19fQ",
+      "checks": {
+        "GR-GOLDEN-VISA": "GR-GOLDEN-VISA-TIME=UNKNOWN GR-APPLICANT=MET C-01=UNKNOWN C-FILING=UNKNOWN C-03=UNKNOWN C-05=NOT_MET C-06=UNKNOWN C-07=UNKNOWN GV-04=MET GV-05=MET GV-06=NOT_MET GV-07=MET GV-08=UNKNOWN GV-09=MET GV-10=MET"
+      },
+      "changes": {
+        "C-05": "MET",
+        "GV-06": "MET"
+      }
+    },
+    {
+      "name": "renewal-gap-standard-term",
+      "draft": {
+        "version": 1,
+        "step": 5,
+        "completed": true,
+        "simulationDate": "2025-12-01",
+        "pathways": [
+          "GR-GOLDEN-VISA"
+        ],
+        "birthDate": "1985-01-01",
+        "citizenship": "third-country",
+        "entry": "short-stay",
+        "goldenVisa": {
+          "stage": "renewal",
+          "regime": "current",
+          "kind": "standard",
+          "zone": "other-mainland",
+          "propertyCount": 1,
+          "qualifyingValueEur": 400000,
+          "mainAreaSqm": 120,
+          "builtOrBuildingPermit": true,
+          "acquisition": "purchase",
+          "title": "sole",
+          "notarialEvidence": true,
+          "registeredTransferEvidence": true,
+          "fullyPaidAndConditionsReleased": true,
+          "payment": "bank-transfer",
+          "payer": "applicant",
+          "use": "residential-or-long-let",
+          "worksInGreeceUnderThisPermit": false,
+          "family": [],
+          "nationalVisas": 0
+        },
+        "insurance": {
+          "kind": "private",
+          "issuer": "greek",
+          "disabilityEur": 15000,
+          "medicalEur": 1500,
+          "hospitalEur": 10000,
+          "maxCopayPercent": 20,
+          "hasDeductibleOrExclusions": false,
+          "policyMonths": 12,
+          "coversFamily": true,
+          "gapEvidence": "none"
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoiZ3IiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo1LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNS0xMi0wMSIsInBhdGh3YXlzIjpbIkdSLUdPTERFTi1WSVNBIl0sImJpcnRoRGF0ZSI6IjE5ODUtMDEtMDEiLCJjaXRpemVuc2hpcCI6InRoaXJkLWNvdW50cnkiLCJlbnRyeSI6InNob3J0LXN0YXkiLCJnb2xkZW5WaXNhIjp7InN0YWdlIjoicmVuZXdhbCIsInJlZ2ltZSI6ImN1cnJlbnQiLCJraW5kIjoic3RhbmRhcmQiLCJ6b25lIjoib3RoZXItbWFpbmxhbmQiLCJwcm9wZXJ0eUNvdW50IjoxLCJxdWFsaWZ5aW5nVmFsdWVFdXIiOjQwMDAwMCwibWFpbkFyZWFTcW0iOjEyMCwiYnVpbHRPckJ1aWxkaW5nUGVybWl0Ijp0cnVlLCJhY3F1aXNpdGlvbiI6InB1cmNoYXNlIiwidGl0bGUiOiJzb2xlIiwibm90YXJpYWxFdmlkZW5jZSI6dHJ1ZSwicmVnaXN0ZXJlZFRyYW5zZmVyRXZpZGVuY2UiOnRydWUsImZ1bGx5UGFpZEFuZENvbmRpdGlvbnNSZWxlYXNlZCI6dHJ1ZSwicGF5bWVudCI6ImJhbmstdHJhbnNmZXIiLCJwYXllciI6ImFwcGxpY2FudCIsInVzZSI6InJlc2lkZW50aWFsLW9yLWxvbmctbGV0Iiwid29ya3NJbkdyZWVjZVVuZGVyVGhpc1Blcm1pdCI6ZmFsc2UsImZhbWlseSI6W10sIm5hdGlvbmFsVmlzYXMiOjB9LCJpbnN1cmFuY2UiOnsia2luZCI6InByaXZhdGUiLCJpc3N1ZXIiOiJncmVlayIsImRpc2FiaWxpdHlFdXIiOjE1MDAwLCJtZWRpY2FsRXVyIjoxNTAwLCJob3NwaXRhbEV1ciI6MTAwMDAsIm1heENvcGF5UGVyY2VudCI6MjAsImhhc0RlZHVjdGlibGVPckV4Y2x1c2lvbnMiOmZhbHNlLCJwb2xpY3lNb250aHMiOjEyLCJjb3ZlcnNGYW1pbHkiOnRydWV9fX0",
+      "checks": {
+        "GR-GOLDEN-VISA": "GR-GOLDEN-VISA-TIME=UNKNOWN GR-APPLICANT=MET C-01=UNKNOWN C-FILING=UNKNOWN C-03=UNKNOWN C-05=MET C-06=UNKNOWN C-07=UNKNOWN GV-04=MET GV-05=MET GV-06=MET GV-07=MET GV-08=UNKNOWN GV-09=MET GV-10=MET"
+      },
+      "engineChecks": {
+        "GR-GOLDEN-VISA": "GR-GOLDEN-VISA-TIME=UNKNOWN GR-APPLICANT=MET C-01=UNKNOWN C-FILING=UNKNOWN C-03=UNKNOWN C-05=NOT_MET C-06=UNKNOWN C-07=UNKNOWN GV-04=MET GV-05=MET GV-06=NOT_MET GV-07=MET GV-08=UNKNOWN GV-09=MET GV-10=MET"
+      },
+      "engineChanges": {
+        "C-05": "MET",
+        "GV-06": "MET"
+      }
+    },
+    {
+      "name": "receipt-before-guidance",
+      "draft": {
+        "version": 1,
+        "step": 5,
+        "completed": true,
+        "simulationDate": "2024-10-24",
+        "pathways": [
+          "GR-GOLDEN-VISA"
+        ],
+        "birthDate": "1985-01-01",
+        "citizenship": "third-country",
+        "entry": "short-stay",
+        "goldenVisa": {
+          "stage": "initial",
+          "regime": "current",
+          "kind": "standard",
+          "zone": "other-mainland",
+          "propertyCount": 1,
+          "qualifyingValueEur": 400000,
+          "mainAreaSqm": 120,
+          "builtOrBuildingPermit": true,
+          "acquisition": "purchase",
+          "title": "sole",
+          "notarialEvidence": true,
+          "registeredTransferEvidence": "application-receipt",
+          "fullyPaidAndConditionsReleased": true,
+          "payment": "bank-transfer",
+          "payer": "applicant",
+          "use": "residential-or-long-let",
+          "worksInGreeceUnderThisPermit": false,
+          "family": [],
+          "nationalVisas": 0
+        },
+        "insurance": {
+          "kind": "private",
+          "issuer": "greek",
+          "disabilityEur": 15000,
+          "medicalEur": 1500,
+          "hospitalEur": 10000,
+          "maxCopayPercent": 20,
+          "hasDeductibleOrExclusions": false,
+          "policyMonths": 12,
+          "coversFamily": true
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoiZ3IiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo1LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNC0xMC0yNCIsInBhdGh3YXlzIjpbIkdSLUdPTERFTi1WSVNBIl0sImJpcnRoRGF0ZSI6IjE5ODUtMDEtMDEiLCJjaXRpemVuc2hpcCI6InRoaXJkLWNvdW50cnkiLCJlbnRyeSI6InNob3J0LXN0YXkiLCJnb2xkZW5WaXNhIjp7InN0YWdlIjoiaW5pdGlhbCIsInJlZ2ltZSI6ImN1cnJlbnQiLCJraW5kIjoic3RhbmRhcmQiLCJ6b25lIjoib3RoZXItbWFpbmxhbmQiLCJwcm9wZXJ0eUNvdW50IjoxLCJxdWFsaWZ5aW5nVmFsdWVFdXIiOjQwMDAwMCwibWFpbkFyZWFTcW0iOjEyMCwiYnVpbHRPckJ1aWxkaW5nUGVybWl0Ijp0cnVlLCJhY3F1aXNpdGlvbiI6InB1cmNoYXNlIiwidGl0bGUiOiJzb2xlIiwibm90YXJpYWxFdmlkZW5jZSI6dHJ1ZSwicmVnaXN0ZXJlZFRyYW5zZmVyRXZpZGVuY2UiOiJhcHBsaWNhdGlvbi1yZWNlaXB0IiwiZnVsbHlQYWlkQW5kQ29uZGl0aW9uc1JlbGVhc2VkIjp0cnVlLCJwYXltZW50IjoiYmFuay10cmFuc2ZlciIsInBheWVyIjoiYXBwbGljYW50IiwidXNlIjoicmVzaWRlbnRpYWwtb3ItbG9uZy1sZXQiLCJ3b3Jrc0luR3JlZWNlVW5kZXJUaGlzUGVybWl0IjpmYWxzZSwiZmFtaWx5IjpbXSwibmF0aW9uYWxWaXNhcyI6MH0sImluc3VyYW5jZSI6eyJraW5kIjoicHJpdmF0ZSIsImlzc3VlciI6ImdyZWVrIiwiZGlzYWJpbGl0eUV1ciI6MTUwMDAsIm1lZGljYWxFdXIiOjE1MDAsImhvc3BpdGFsRXVyIjoxMDAwMCwibWF4Q29wYXlQZXJjZW50IjoyMCwiaGFzRGVkdWN0aWJsZU9yRXhjbHVzaW9ucyI6ZmFsc2UsInBvbGljeU1vbnRocyI6MTIsImNvdmVyc0ZhbWlseSI6dHJ1ZX19fQ",
+      "checks": {
+        "GR-GOLDEN-VISA": "GR-APPLICANT=MET C-01=UNKNOWN C-FILING=UNKNOWN C-02=MET C-03=UNKNOWN C-04=UNKNOWN C-05=MET C-06=UNKNOWN C-07=UNKNOWN GV-01=MET GV-02=MET GV-03=NOT_MET GV-04=MET GV-05=MET GV-06=MET GV-07=MET GV-09=MET GV-10=MET"
+      },
+      "changes": {
+        "GV-11": "UNKNOWN",
+        "GV-12": "UNKNOWN"
+      }
+    },
+    {
+      "name": "receipt-on-guidance",
+      "draft": {
+        "version": 1,
+        "step": 5,
+        "completed": true,
+        "simulationDate": "2024-10-25",
+        "pathways": [
+          "GR-GOLDEN-VISA"
+        ],
+        "birthDate": "1985-01-01",
+        "citizenship": "third-country",
+        "entry": "short-stay",
+        "goldenVisa": {
+          "stage": "initial",
+          "regime": "current",
+          "kind": "standard",
+          "zone": "other-mainland",
+          "propertyCount": 1,
+          "qualifyingValueEur": 400000,
+          "mainAreaSqm": 120,
+          "builtOrBuildingPermit": true,
+          "acquisition": "purchase",
+          "title": "sole",
+          "notarialEvidence": true,
+          "registeredTransferEvidence": "application-receipt",
+          "fullyPaidAndConditionsReleased": true,
+          "payment": "bank-transfer",
+          "payer": "applicant",
+          "use": "residential-or-long-let",
+          "worksInGreeceUnderThisPermit": false,
+          "family": [],
+          "nationalVisas": 0
+        },
+        "insurance": {
+          "kind": "private",
+          "issuer": "greek",
+          "disabilityEur": 15000,
+          "medicalEur": 1500,
+          "hospitalEur": 10000,
+          "maxCopayPercent": 20,
+          "hasDeductibleOrExclusions": false,
+          "policyMonths": 12,
+          "coversFamily": true
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoiZ3IiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo1LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNC0xMC0yNSIsInBhdGh3YXlzIjpbIkdSLUdPTERFTi1WSVNBIl0sImJpcnRoRGF0ZSI6IjE5ODUtMDEtMDEiLCJjaXRpemVuc2hpcCI6InRoaXJkLWNvdW50cnkiLCJlbnRyeSI6InNob3J0LXN0YXkiLCJnb2xkZW5WaXNhIjp7InN0YWdlIjoiaW5pdGlhbCIsInJlZ2ltZSI6ImN1cnJlbnQiLCJraW5kIjoic3RhbmRhcmQiLCJ6b25lIjoib3RoZXItbWFpbmxhbmQiLCJwcm9wZXJ0eUNvdW50IjoxLCJxdWFsaWZ5aW5nVmFsdWVFdXIiOjQwMDAwMCwibWFpbkFyZWFTcW0iOjEyMCwiYnVpbHRPckJ1aWxkaW5nUGVybWl0Ijp0cnVlLCJhY3F1aXNpdGlvbiI6InB1cmNoYXNlIiwidGl0bGUiOiJzb2xlIiwibm90YXJpYWxFdmlkZW5jZSI6dHJ1ZSwicmVnaXN0ZXJlZFRyYW5zZmVyRXZpZGVuY2UiOiJhcHBsaWNhdGlvbi1yZWNlaXB0IiwiZnVsbHlQYWlkQW5kQ29uZGl0aW9uc1JlbGVhc2VkIjp0cnVlLCJwYXltZW50IjoiYmFuay10cmFuc2ZlciIsInBheWVyIjoiYXBwbGljYW50IiwidXNlIjoicmVzaWRlbnRpYWwtb3ItbG9uZy1sZXQiLCJ3b3Jrc0luR3JlZWNlVW5kZXJUaGlzUGVybWl0IjpmYWxzZSwiZmFtaWx5IjpbXSwibmF0aW9uYWxWaXNhcyI6MH0sImluc3VyYW5jZSI6eyJraW5kIjoicHJpdmF0ZSIsImlzc3VlciI6ImdyZWVrIiwiZGlzYWJpbGl0eUV1ciI6MTUwMDAsIm1lZGljYWxFdXIiOjE1MDAsImhvc3BpdGFsRXVyIjoxMDAwMCwibWF4Q29wYXlQZXJjZW50IjoyMCwiaGFzRGVkdWN0aWJsZU9yRXhjbHVzaW9ucyI6ZmFsc2UsInBvbGljeU1vbnRocyI6MTIsImNvdmVyc0ZhbWlseSI6dHJ1ZX19fQ",
+      "checks": {
+        "GR-GOLDEN-VISA": "GR-APPLICANT=MET C-01=UNKNOWN C-FILING=UNKNOWN C-02=MET C-03=UNKNOWN C-04=UNKNOWN C-05=MET C-06=UNKNOWN C-07=UNKNOWN GV-01=MET GV-02=MET GV-03=NOT_MET GV-04=MET GV-05=MET GV-06=MET GV-07=MET GV-09=MET GV-10=MET"
+      },
+      "changes": {
+        "GV-11": "UNKNOWN",
+        "GV-12": "UNKNOWN"
+      }
+    },
+    {
+      "name": "lawyer-before-decision",
+      "draft": {
+        "version": 1,
+        "step": 5,
+        "completed": true,
+        "simulationDate": "2025-11-10",
+        "pathways": [
+          "GR-GOLDEN-VISA"
+        ],
+        "birthDate": "1985-01-01",
+        "citizenship": "third-country",
+        "entry": "short-stay",
+        "goldenVisa": {
+          "stage": "initial",
+          "regime": "current",
+          "kind": "standard",
+          "zone": "other-mainland",
+          "propertyCount": 1,
+          "qualifyingValueEur": 400000,
+          "mainAreaSqm": 120,
+          "builtOrBuildingPermit": true,
+          "acquisition": "purchase",
+          "title": "sole",
+          "notarialEvidence": true,
+          "registeredTransferEvidence": "lawyer-application-certificate",
+          "fullyPaidAndConditionsReleased": true,
+          "payment": "bank-transfer",
+          "payer": "applicant",
+          "use": "residential-or-long-let",
+          "worksInGreeceUnderThisPermit": false,
+          "family": [],
+          "nationalVisas": 0
+        },
+        "insurance": {
+          "kind": "private",
+          "issuer": "greek",
+          "disabilityEur": 15000,
+          "medicalEur": 1500,
+          "hospitalEur": 10000,
+          "maxCopayPercent": 20,
+          "hasDeductibleOrExclusions": false,
+          "policyMonths": 12,
+          "coversFamily": true
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoiZ3IiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo1LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNS0xMS0xMCIsInBhdGh3YXlzIjpbIkdSLUdPTERFTi1WSVNBIl0sImJpcnRoRGF0ZSI6IjE5ODUtMDEtMDEiLCJjaXRpemVuc2hpcCI6InRoaXJkLWNvdW50cnkiLCJlbnRyeSI6InNob3J0LXN0YXkiLCJnb2xkZW5WaXNhIjp7InN0YWdlIjoiaW5pdGlhbCIsInJlZ2ltZSI6ImN1cnJlbnQiLCJraW5kIjoic3RhbmRhcmQiLCJ6b25lIjoib3RoZXItbWFpbmxhbmQiLCJwcm9wZXJ0eUNvdW50IjoxLCJxdWFsaWZ5aW5nVmFsdWVFdXIiOjQwMDAwMCwibWFpbkFyZWFTcW0iOjEyMCwiYnVpbHRPckJ1aWxkaW5nUGVybWl0Ijp0cnVlLCJhY3F1aXNpdGlvbiI6InB1cmNoYXNlIiwidGl0bGUiOiJzb2xlIiwibm90YXJpYWxFdmlkZW5jZSI6dHJ1ZSwicmVnaXN0ZXJlZFRyYW5zZmVyRXZpZGVuY2UiOiJsYXd5ZXItYXBwbGljYXRpb24tY2VydGlmaWNhdGUiLCJmdWxseVBhaWRBbmRDb25kaXRpb25zUmVsZWFzZWQiOnRydWUsInBheW1lbnQiOiJiYW5rLXRyYW5zZmVyIiwicGF5ZXIiOiJhcHBsaWNhbnQiLCJ1c2UiOiJyZXNpZGVudGlhbC1vci1sb25nLWxldCIsIndvcmtzSW5HcmVlY2VVbmRlclRoaXNQZXJtaXQiOmZhbHNlLCJmYW1pbHkiOltdLCJuYXRpb25hbFZpc2FzIjowfSwiaW5zdXJhbmNlIjp7ImtpbmQiOiJwcml2YXRlIiwiaXNzdWVyIjoiZ3JlZWsiLCJkaXNhYmlsaXR5RXVyIjoxNTAwMCwibWVkaWNhbEV1ciI6MTUwMCwiaG9zcGl0YWxFdXIiOjEwMDAwLCJtYXhDb3BheVBlcmNlbnQiOjIwLCJoYXNEZWR1Y3RpYmxlT3JFeGNsdXNpb25zIjpmYWxzZSwicG9saWN5TW9udGhzIjoxMiwiY292ZXJzRmFtaWx5Ijp0cnVlfX19",
+      "checks": {
+        "GR-GOLDEN-VISA": "GR-APPLICANT=MET C-01=UNKNOWN C-FILING=UNKNOWN C-02=MET C-03=UNKNOWN C-04=UNKNOWN C-05=MET C-06=UNKNOWN C-07=UNKNOWN GV-01=MET GV-02=MET GV-03=NOT_MET GV-04=MET GV-05=MET GV-06=MET GV-07=MET GV-09=MET GV-10=MET"
+      },
+      "changes": {
+        "GV-11": "UNKNOWN",
+        "GV-12": "UNKNOWN"
+      }
+    },
+    {
+      "name": "receipt-on-decision",
+      "draft": {
+        "version": 1,
+        "step": 5,
+        "completed": true,
+        "simulationDate": "2025-11-11",
+        "pathways": [
+          "GR-GOLDEN-VISA"
+        ],
+        "birthDate": "1985-01-01",
+        "citizenship": "third-country",
+        "entry": "short-stay",
+        "goldenVisa": {
+          "stage": "initial",
+          "regime": "current",
+          "kind": "standard",
+          "zone": "other-mainland",
+          "propertyCount": 1,
+          "qualifyingValueEur": 400000,
+          "mainAreaSqm": 120,
+          "builtOrBuildingPermit": true,
+          "acquisition": "purchase",
+          "title": "sole",
+          "notarialEvidence": true,
+          "registeredTransferEvidence": "application-receipt",
+          "fullyPaidAndConditionsReleased": true,
+          "payment": "bank-transfer",
+          "payer": "applicant",
+          "use": "residential-or-long-let",
+          "worksInGreeceUnderThisPermit": false,
+          "family": [],
+          "nationalVisas": 0
+        },
+        "insurance": {
+          "kind": "private",
+          "issuer": "greek",
+          "disabilityEur": 15000,
+          "medicalEur": 1500,
+          "hospitalEur": 10000,
+          "maxCopayPercent": 20,
+          "hasDeductibleOrExclusions": false,
+          "policyMonths": 12,
+          "coversFamily": true
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoiZ3IiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo1LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNS0xMS0xMSIsInBhdGh3YXlzIjpbIkdSLUdPTERFTi1WSVNBIl0sImJpcnRoRGF0ZSI6IjE5ODUtMDEtMDEiLCJjaXRpemVuc2hpcCI6InRoaXJkLWNvdW50cnkiLCJlbnRyeSI6InNob3J0LXN0YXkiLCJnb2xkZW5WaXNhIjp7InN0YWdlIjoiaW5pdGlhbCIsInJlZ2ltZSI6ImN1cnJlbnQiLCJraW5kIjoic3RhbmRhcmQiLCJ6b25lIjoib3RoZXItbWFpbmxhbmQiLCJwcm9wZXJ0eUNvdW50IjoxLCJxdWFsaWZ5aW5nVmFsdWVFdXIiOjQwMDAwMCwibWFpbkFyZWFTcW0iOjEyMCwiYnVpbHRPckJ1aWxkaW5nUGVybWl0Ijp0cnVlLCJhY3F1aXNpdGlvbiI6InB1cmNoYXNlIiwidGl0bGUiOiJzb2xlIiwibm90YXJpYWxFdmlkZW5jZSI6dHJ1ZSwicmVnaXN0ZXJlZFRyYW5zZmVyRXZpZGVuY2UiOiJhcHBsaWNhdGlvbi1yZWNlaXB0IiwiZnVsbHlQYWlkQW5kQ29uZGl0aW9uc1JlbGVhc2VkIjp0cnVlLCJwYXltZW50IjoiYmFuay10cmFuc2ZlciIsInBheWVyIjoiYXBwbGljYW50IiwidXNlIjoicmVzaWRlbnRpYWwtb3ItbG9uZy1sZXQiLCJ3b3Jrc0luR3JlZWNlVW5kZXJUaGlzUGVybWl0IjpmYWxzZSwiZmFtaWx5IjpbXSwibmF0aW9uYWxWaXNhcyI6MH0sImluc3VyYW5jZSI6eyJraW5kIjoicHJpdmF0ZSIsImlzc3VlciI6ImdyZWVrIiwiZGlzYWJpbGl0eUV1ciI6MTUwMDAsIm1lZGljYWxFdXIiOjE1MDAsImhvc3BpdGFsRXVyIjoxMDAwMCwibWF4Q29wYXlQZXJjZW50IjoyMCwiaGFzRGVkdWN0aWJsZU9yRXhjbHVzaW9ucyI6ZmFsc2UsInBvbGljeU1vbnRocyI6MTIsImNvdmVyc0ZhbWlseSI6dHJ1ZX19fQ",
+      "checks": {
+        "GR-GOLDEN-VISA": "GR-APPLICANT=MET C-01=UNKNOWN C-FILING=UNKNOWN C-02=MET C-03=UNKNOWN C-04=UNKNOWN C-05=MET C-06=UNKNOWN C-07=UNKNOWN GV-01=MET GV-02=MET GV-03=UNKNOWN GV-04=MET GV-05=MET GV-06=MET GV-07=MET GV-09=MET GV-10=MET"
+      },
+      "changes": {
+        "GV-11": "UNKNOWN",
+        "GV-12": "UNKNOWN"
+      }
+    },
+    {
+      "name": "file-abroad-before-circular",
+      "draft": {
+        "version": 1,
+        "step": 5,
+        "completed": true,
+        "simulationDate": "2026-04-20",
+        "pathways": [
+          "GR-GOLDEN-VISA"
+        ],
+        "birthDate": "1985-01-01",
+        "citizenship": "third-country",
+        "entry": "outside",
+        "goldenVisa": {
+          "stage": "initial",
+          "regime": "current",
+          "kind": "standard",
+          "zone": "other-mainland",
+          "propertyCount": 1,
+          "qualifyingValueEur": 400000,
+          "mainAreaSqm": 120,
+          "builtOrBuildingPermit": true,
+          "acquisition": "purchase",
+          "title": "sole",
+          "notarialEvidence": true,
+          "registeredTransferEvidence": true,
+          "fullyPaidAndConditionsReleased": true,
+          "payment": "bank-transfer",
+          "payer": "applicant",
+          "use": "residential-or-long-let",
+          "worksInGreeceUnderThisPermit": false,
+          "family": [],
+          "nationalVisas": 0
+        },
+        "insurance": {
+          "kind": "uninsured"
+        },
+        "overseasInvestorMandate": true
+      },
+      "link": "eyJjb3VudHJ5IjoiZ3IiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo1LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0wNC0yMCIsInBhdGh3YXlzIjpbIkdSLUdPTERFTi1WSVNBIl0sImJpcnRoRGF0ZSI6IjE5ODUtMDEtMDEiLCJjaXRpemVuc2hpcCI6InRoaXJkLWNvdW50cnkiLCJlbnRyeSI6Im91dHNpZGUiLCJnb2xkZW5WaXNhIjp7InN0YWdlIjoiaW5pdGlhbCIsInJlZ2ltZSI6ImN1cnJlbnQiLCJraW5kIjoic3RhbmRhcmQiLCJ6b25lIjoib3RoZXItbWFpbmxhbmQiLCJwcm9wZXJ0eUNvdW50IjoxLCJxdWFsaWZ5aW5nVmFsdWVFdXIiOjQwMDAwMCwibWFpbkFyZWFTcW0iOjEyMCwiYnVpbHRPckJ1aWxkaW5nUGVybWl0Ijp0cnVlLCJhY3F1aXNpdGlvbiI6InB1cmNoYXNlIiwidGl0bGUiOiJzb2xlIiwibm90YXJpYWxFdmlkZW5jZSI6dHJ1ZSwicmVnaXN0ZXJlZFRyYW5zZmVyRXZpZGVuY2UiOnRydWUsImZ1bGx5UGFpZEFuZENvbmRpdGlvbnNSZWxlYXNlZCI6dHJ1ZSwicGF5bWVudCI6ImJhbmstdHJhbnNmZXIiLCJwYXllciI6ImFwcGxpY2FudCIsInVzZSI6InJlc2lkZW50aWFsLW9yLWxvbmctbGV0Iiwid29ya3NJbkdyZWVjZVVuZGVyVGhpc1Blcm1pdCI6ZmFsc2UsImZhbWlseSI6W10sIm5hdGlvbmFsVmlzYXMiOjB9LCJpbnN1cmFuY2UiOnsia2luZCI6InVuaW5zdXJlZCJ9LCJvdmVyc2Vhc0ludmVzdG9yTWFuZGF0ZSI6dHJ1ZX19",
+      "checks": {
+        "GR-GOLDEN-VISA": "GR-APPLICANT=MET C-01=UNKNOWN C-FILING=UNKNOWN C-02=MET C-03=UNKNOWN C-04=UNKNOWN C-05=MET C-06=UNKNOWN C-07=MET GV-01=MET GV-02=MET GV-03=UNKNOWN GV-04=MET GV-05=MET GV-06=MET GV-07=MET GV-09=MET GV-10=MET"
+      },
+      "changes": {
+        "GV-11": "UNKNOWN",
+        "GV-12": "UNKNOWN"
+      }
+    },
+    {
+      "name": "file-abroad-on-circular",
+      "draft": {
+        "version": 1,
+        "step": 5,
+        "completed": true,
+        "simulationDate": "2026-04-21",
+        "pathways": [
+          "GR-GOLDEN-VISA"
+        ],
+        "birthDate": "1985-01-01",
+        "citizenship": "third-country",
+        "entry": "outside",
+        "goldenVisa": {
+          "stage": "initial",
+          "regime": "current",
+          "kind": "standard",
+          "zone": "other-mainland",
+          "propertyCount": 1,
+          "qualifyingValueEur": 400000,
+          "mainAreaSqm": 120,
+          "builtOrBuildingPermit": true,
+          "acquisition": "purchase",
+          "title": "sole",
+          "notarialEvidence": true,
+          "registeredTransferEvidence": true,
+          "fullyPaidAndConditionsReleased": true,
+          "payment": "bank-transfer",
+          "payer": "applicant",
+          "use": "residential-or-long-let",
+          "worksInGreeceUnderThisPermit": false,
+          "family": [],
+          "nationalVisas": 0
+        },
+        "insurance": {
+          "kind": "uninsured"
+        },
+        "overseasInvestorMandate": true
+      },
+      "link": "eyJjb3VudHJ5IjoiZ3IiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo1LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0wNC0yMSIsInBhdGh3YXlzIjpbIkdSLUdPTERFTi1WSVNBIl0sImJpcnRoRGF0ZSI6IjE5ODUtMDEtMDEiLCJjaXRpemVuc2hpcCI6InRoaXJkLWNvdW50cnkiLCJlbnRyeSI6Im91dHNpZGUiLCJnb2xkZW5WaXNhIjp7InN0YWdlIjoiaW5pdGlhbCIsInJlZ2ltZSI6ImN1cnJlbnQiLCJraW5kIjoic3RhbmRhcmQiLCJ6b25lIjoib3RoZXItbWFpbmxhbmQiLCJwcm9wZXJ0eUNvdW50IjoxLCJxdWFsaWZ5aW5nVmFsdWVFdXIiOjQwMDAwMCwibWFpbkFyZWFTcW0iOjEyMCwiYnVpbHRPckJ1aWxkaW5nUGVybWl0Ijp0cnVlLCJhY3F1aXNpdGlvbiI6InB1cmNoYXNlIiwidGl0bGUiOiJzb2xlIiwibm90YXJpYWxFdmlkZW5jZSI6dHJ1ZSwicmVnaXN0ZXJlZFRyYW5zZmVyRXZpZGVuY2UiOnRydWUsImZ1bGx5UGFpZEFuZENvbmRpdGlvbnNSZWxlYXNlZCI6dHJ1ZSwicGF5bWVudCI6ImJhbmstdHJhbnNmZXIiLCJwYXllciI6ImFwcGxpY2FudCIsInVzZSI6InJlc2lkZW50aWFsLW9yLWxvbmctbGV0Iiwid29ya3NJbkdyZWVjZVVuZGVyVGhpc1Blcm1pdCI6ZmFsc2UsImZhbWlseSI6W10sIm5hdGlvbmFsVmlzYXMiOjB9LCJpbnN1cmFuY2UiOnsia2luZCI6InVuaW5zdXJlZCJ9LCJvdmVyc2Vhc0ludmVzdG9yTWFuZGF0ZSI6dHJ1ZX19",
+      "checks": {
+        "GR-GOLDEN-VISA": "GR-APPLICANT=MET C-01=UNKNOWN C-FILING=UNKNOWN C-02=MET C-03=UNKNOWN C-04=UNKNOWN C-05=MET C-06=UNKNOWN C-07=MET GV-01=MET GV-02=MET GV-03=UNKNOWN GV-04=MET GV-05=MET GV-06=MET GV-07=MET GV-09=MET GV-10=MET"
+      },
+      "changes": {
+        "GV-06": "UNKNOWN",
+        "GV-11": "UNKNOWN",
+        "GV-12": "UNKNOWN"
+      }
+    },
+    {
+      "name": "filed-abroad-missing-cover",
+      "draft": {
+        "version": 1,
+        "step": 5,
+        "completed": true,
+        "simulationDate": "2026-11-23",
+        "pathways": [
+          "GR-GOLDEN-VISA"
+        ],
+        "birthDate": "1985-01-01",
+        "citizenship": "third-country",
+        "entry": "receipt",
+        "goldenVisa": {
+          "stage": "initial",
+          "regime": "current",
+          "kind": "standard",
+          "zone": "other-mainland",
+          "propertyCount": 1,
+          "qualifyingValueEur": 400000,
+          "mainAreaSqm": 120,
+          "builtOrBuildingPermit": true,
+          "acquisition": "purchase",
+          "title": "sole",
+          "notarialEvidence": true,
+          "registeredTransferEvidence": true,
+          "fullyPaidAndConditionsReleased": true,
+          "payment": "bank-transfer",
+          "payer": "applicant",
+          "use": "residential-or-long-let",
+          "worksInGreeceUnderThisPermit": false,
+          "family": [],
+          "nationalVisas": 0,
+          "overseasFilingDate": "2026-05-01"
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoiZ3IiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo1LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsInBhdGh3YXlzIjpbIkdSLUdPTERFTi1WSVNBIl0sImJpcnRoRGF0ZSI6IjE5ODUtMDEtMDEiLCJjaXRpemVuc2hpcCI6InRoaXJkLWNvdW50cnkiLCJlbnRyeSI6InJlY2VpcHQiLCJnb2xkZW5WaXNhIjp7InN0YWdlIjoiaW5pdGlhbCIsInJlZ2ltZSI6ImN1cnJlbnQiLCJraW5kIjoic3RhbmRhcmQiLCJ6b25lIjoib3RoZXItbWFpbmxhbmQiLCJwcm9wZXJ0eUNvdW50IjoxLCJxdWFsaWZ5aW5nVmFsdWVFdXIiOjQwMDAwMCwibWFpbkFyZWFTcW0iOjEyMCwiYnVpbHRPckJ1aWxkaW5nUGVybWl0Ijp0cnVlLCJhY3F1aXNpdGlvbiI6InB1cmNoYXNlIiwidGl0bGUiOiJzb2xlIiwibm90YXJpYWxFdmlkZW5jZSI6dHJ1ZSwicmVnaXN0ZXJlZFRyYW5zZmVyRXZpZGVuY2UiOnRydWUsImZ1bGx5UGFpZEFuZENvbmRpdGlvbnNSZWxlYXNlZCI6dHJ1ZSwicGF5bWVudCI6ImJhbmstdHJhbnNmZXIiLCJwYXllciI6ImFwcGxpY2FudCIsInVzZSI6InJlc2lkZW50aWFsLW9yLWxvbmctbGV0Iiwid29ya3NJbkdyZWVjZVVuZGVyVGhpc1Blcm1pdCI6ZmFsc2UsImZhbWlseSI6W10sIm5hdGlvbmFsVmlzYXMiOjAsIm92ZXJzZWFzRmlsaW5nRGF0ZSI6IjIwMjYtMDUtMDEifX19",
+      "checks": {
+        "GR-GOLDEN-VISA": "GR-APPLICANT=MET C-01=UNKNOWN C-FILING=UNKNOWN C-02=MET C-03=UNKNOWN C-04=UNKNOWN C-05=UNKNOWN C-06=UNKNOWN C-07=UNKNOWN GV-01=MET GV-02=MET GV-03=UNKNOWN GV-04=MET GV-05=MET GV-06=UNKNOWN GV-07=MET GV-09=MET GV-10=MET"
+      },
+      "changes": {
+        "GV-11": "UNKNOWN",
+        "GV-12": "UNKNOWN"
+      }
+    },
+    {
+      "name": "filed-abroad-deadline-no-completion",
+      "draft": {
+        "version": 1,
+        "step": 5,
+        "completed": true,
+        "simulationDate": "2027-05-01",
+        "pathways": [
+          "GR-GOLDEN-VISA"
+        ],
+        "birthDate": "1985-01-01",
+        "citizenship": "third-country",
+        "entry": "receipt",
+        "goldenVisa": {
+          "stage": "initial",
+          "regime": "current",
+          "kind": "standard",
+          "zone": "other-mainland",
+          "propertyCount": 1,
+          "qualifyingValueEur": 400000,
+          "mainAreaSqm": 120,
+          "builtOrBuildingPermit": true,
+          "acquisition": "purchase",
+          "title": "sole",
+          "notarialEvidence": true,
+          "registeredTransferEvidence": true,
+          "fullyPaidAndConditionsReleased": true,
+          "payment": "bank-transfer",
+          "payer": "applicant",
+          "use": "residential-or-long-let",
+          "worksInGreeceUnderThisPermit": false,
+          "family": [],
+          "nationalVisas": 0,
+          "overseasFilingDate": "2026-05-01"
+        },
+        "insurance": {
+          "kind": "uninsured"
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoiZ3IiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo1LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNy0wNS0wMSIsInBhdGh3YXlzIjpbIkdSLUdPTERFTi1WSVNBIl0sImJpcnRoRGF0ZSI6IjE5ODUtMDEtMDEiLCJjaXRpemVuc2hpcCI6InRoaXJkLWNvdW50cnkiLCJlbnRyeSI6InJlY2VpcHQiLCJnb2xkZW5WaXNhIjp7InN0YWdlIjoiaW5pdGlhbCIsInJlZ2ltZSI6ImN1cnJlbnQiLCJraW5kIjoic3RhbmRhcmQiLCJ6b25lIjoib3RoZXItbWFpbmxhbmQiLCJwcm9wZXJ0eUNvdW50IjoxLCJxdWFsaWZ5aW5nVmFsdWVFdXIiOjQwMDAwMCwibWFpbkFyZWFTcW0iOjEyMCwiYnVpbHRPckJ1aWxkaW5nUGVybWl0Ijp0cnVlLCJhY3F1aXNpdGlvbiI6InB1cmNoYXNlIiwidGl0bGUiOiJzb2xlIiwibm90YXJpYWxFdmlkZW5jZSI6dHJ1ZSwicmVnaXN0ZXJlZFRyYW5zZmVyRXZpZGVuY2UiOnRydWUsImZ1bGx5UGFpZEFuZENvbmRpdGlvbnNSZWxlYXNlZCI6dHJ1ZSwicGF5bWVudCI6ImJhbmstdHJhbnNmZXIiLCJwYXllciI6ImFwcGxpY2FudCIsInVzZSI6InJlc2lkZW50aWFsLW9yLWxvbmctbGV0Iiwid29ya3NJbkdyZWVjZVVuZGVyVGhpc1Blcm1pdCI6ZmFsc2UsImZhbWlseSI6W10sIm5hdGlvbmFsVmlzYXMiOjAsIm92ZXJzZWFzRmlsaW5nRGF0ZSI6IjIwMjYtMDUtMDEifSwiaW5zdXJhbmNlIjp7ImtpbmQiOiJ1bmluc3VyZWQifX19",
+      "checks": {
+        "GR-GOLDEN-VISA": "GR-APPLICANT=MET C-01=UNKNOWN C-FILING=UNKNOWN C-02=MET C-03=UNKNOWN C-04=UNKNOWN C-05=NOT_MET C-06=UNKNOWN C-07=UNKNOWN GV-01=MET GV-02=MET GV-03=UNKNOWN GV-04=MET GV-05=MET GV-06=NOT_MET GV-07=MET GV-09=MET GV-10=MET"
+      },
+      "changes": {
+        "C-05": "UNKNOWN",
+        "GV-06": "UNKNOWN",
+        "GV-11": "UNKNOWN",
+        "GV-12": "UNKNOWN"
+      }
+    },
+    {
+      "name": "filed-abroad-overdue-no-completion",
+      "draft": {
+        "version": 1,
+        "step": 5,
+        "completed": true,
+        "simulationDate": "2027-05-02",
+        "pathways": [
+          "GR-GOLDEN-VISA"
+        ],
+        "birthDate": "1985-01-01",
+        "citizenship": "third-country",
+        "entry": "receipt",
+        "goldenVisa": {
+          "stage": "initial",
+          "regime": "current",
+          "kind": "standard",
+          "zone": "other-mainland",
+          "propertyCount": 1,
+          "qualifyingValueEur": 400000,
+          "mainAreaSqm": 120,
+          "builtOrBuildingPermit": true,
+          "acquisition": "purchase",
+          "title": "sole",
+          "notarialEvidence": true,
+          "registeredTransferEvidence": true,
+          "fullyPaidAndConditionsReleased": true,
+          "payment": "bank-transfer",
+          "payer": "applicant",
+          "use": "residential-or-long-let",
+          "worksInGreeceUnderThisPermit": false,
+          "family": [],
+          "nationalVisas": 0,
+          "overseasFilingDate": "2026-05-01"
+        },
+        "insurance": {
+          "kind": "uninsured"
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoiZ3IiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo1LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNy0wNS0wMiIsInBhdGh3YXlzIjpbIkdSLUdPTERFTi1WSVNBIl0sImJpcnRoRGF0ZSI6IjE5ODUtMDEtMDEiLCJjaXRpemVuc2hpcCI6InRoaXJkLWNvdW50cnkiLCJlbnRyeSI6InJlY2VpcHQiLCJnb2xkZW5WaXNhIjp7InN0YWdlIjoiaW5pdGlhbCIsInJlZ2ltZSI6ImN1cnJlbnQiLCJraW5kIjoic3RhbmRhcmQiLCJ6b25lIjoib3RoZXItbWFpbmxhbmQiLCJwcm9wZXJ0eUNvdW50IjoxLCJxdWFsaWZ5aW5nVmFsdWVFdXIiOjQwMDAwMCwibWFpbkFyZWFTcW0iOjEyMCwiYnVpbHRPckJ1aWxkaW5nUGVybWl0Ijp0cnVlLCJhY3F1aXNpdGlvbiI6InB1cmNoYXNlIiwidGl0bGUiOiJzb2xlIiwibm90YXJpYWxFdmlkZW5jZSI6dHJ1ZSwicmVnaXN0ZXJlZFRyYW5zZmVyRXZpZGVuY2UiOnRydWUsImZ1bGx5UGFpZEFuZENvbmRpdGlvbnNSZWxlYXNlZCI6dHJ1ZSwicGF5bWVudCI6ImJhbmstdHJhbnNmZXIiLCJwYXllciI6ImFwcGxpY2FudCIsInVzZSI6InJlc2lkZW50aWFsLW9yLWxvbmctbGV0Iiwid29ya3NJbkdyZWVjZVVuZGVyVGhpc1Blcm1pdCI6ZmFsc2UsImZhbWlseSI6W10sIm5hdGlvbmFsVmlzYXMiOjAsIm92ZXJzZWFzRmlsaW5nRGF0ZSI6IjIwMjYtMDUtMDEifSwiaW5zdXJhbmNlIjp7ImtpbmQiOiJ1bmluc3VyZWQifX19",
+      "checks": {
+        "GR-GOLDEN-VISA": "GR-APPLICANT=MET C-01=UNKNOWN C-FILING=UNKNOWN C-02=MET C-03=UNKNOWN C-04=UNKNOWN C-05=NOT_MET C-06=UNKNOWN C-07=UNKNOWN GV-01=MET GV-02=MET GV-03=UNKNOWN GV-04=MET GV-05=MET GV-06=NOT_MET GV-07=MET GV-09=MET GV-10=MET"
+      },
+      "changes": {
+        "GV-11": "UNKNOWN",
+        "GV-12": "UNKNOWN"
+      }
+    },
+    {
+      "name": "filed-abroad-future-completion",
+      "draft": {
+        "version": 1,
+        "step": 5,
+        "completed": true,
+        "simulationDate": "2026-05-21",
+        "pathways": [
+          "GR-GOLDEN-VISA"
+        ],
+        "birthDate": "1985-01-01",
+        "citizenship": "third-country",
+        "entry": "receipt",
+        "goldenVisa": {
+          "stage": "initial",
+          "regime": "current",
+          "kind": "standard",
+          "zone": "other-mainland",
+          "propertyCount": 1,
+          "qualifyingValueEur": 400000,
+          "mainAreaSqm": 120,
+          "builtOrBuildingPermit": true,
+          "acquisition": "purchase",
+          "title": "sole",
+          "notarialEvidence": true,
+          "registeredTransferEvidence": true,
+          "fullyPaidAndConditionsReleased": true,
+          "payment": "bank-transfer",
+          "payer": "applicant",
+          "use": "residential-or-long-let",
+          "worksInGreeceUnderThisPermit": false,
+          "family": [],
+          "nationalVisas": 0,
+          "overseasFilingDate": "2026-05-01",
+          "overseasEvidenceCompletedOn": "2026-06-01"
+        },
+        "insurance": {
+          "kind": "private",
+          "issuer": "greek",
+          "disabilityEur": 15000,
+          "medicalEur": 1500,
+          "hospitalEur": 10000,
+          "maxCopayPercent": 20,
+          "hasDeductibleOrExclusions": false,
+          "policyMonths": 12,
+          "coversFamily": true
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoiZ3IiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo1LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0wNS0yMSIsInBhdGh3YXlzIjpbIkdSLUdPTERFTi1WSVNBIl0sImJpcnRoRGF0ZSI6IjE5ODUtMDEtMDEiLCJjaXRpemVuc2hpcCI6InRoaXJkLWNvdW50cnkiLCJlbnRyeSI6InJlY2VpcHQiLCJnb2xkZW5WaXNhIjp7InN0YWdlIjoiaW5pdGlhbCIsInJlZ2ltZSI6ImN1cnJlbnQiLCJraW5kIjoic3RhbmRhcmQiLCJ6b25lIjoib3RoZXItbWFpbmxhbmQiLCJwcm9wZXJ0eUNvdW50IjoxLCJxdWFsaWZ5aW5nVmFsdWVFdXIiOjQwMDAwMCwibWFpbkFyZWFTcW0iOjEyMCwiYnVpbHRPckJ1aWxkaW5nUGVybWl0Ijp0cnVlLCJhY3F1aXNpdGlvbiI6InB1cmNoYXNlIiwidGl0bGUiOiJzb2xlIiwibm90YXJpYWxFdmlkZW5jZSI6dHJ1ZSwicmVnaXN0ZXJlZFRyYW5zZmVyRXZpZGVuY2UiOnRydWUsImZ1bGx5UGFpZEFuZENvbmRpdGlvbnNSZWxlYXNlZCI6dHJ1ZSwicGF5bWVudCI6ImJhbmstdHJhbnNmZXIiLCJwYXllciI6ImFwcGxpY2FudCIsInVzZSI6InJlc2lkZW50aWFsLW9yLWxvbmctbGV0Iiwid29ya3NJbkdyZWVjZVVuZGVyVGhpc1Blcm1pdCI6ZmFsc2UsImZhbWlseSI6W10sIm5hdGlvbmFsVmlzYXMiOjAsIm92ZXJzZWFzRmlsaW5nRGF0ZSI6IjIwMjYtMDUtMDEiLCJvdmVyc2Vhc0V2aWRlbmNlQ29tcGxldGVkT24iOiIyMDI2LTA2LTAxIn0sImluc3VyYW5jZSI6eyJraW5kIjoicHJpdmF0ZSIsImlzc3VlciI6ImdyZWVrIiwiZGlzYWJpbGl0eUV1ciI6MTUwMDAsIm1lZGljYWxFdXIiOjE1MDAsImhvc3BpdGFsRXVyIjoxMDAwMCwibWF4Q29wYXlQZXJjZW50IjoyMCwiaGFzRGVkdWN0aWJsZU9yRXhjbHVzaW9ucyI6ZmFsc2UsInBvbGljeU1vbnRocyI6MTIsImNvdmVyc0ZhbWlseSI6dHJ1ZX19fQ",
+      "checks": {
+        "GR-GOLDEN-VISA": "GR-APPLICANT=MET C-01=UNKNOWN C-FILING=UNKNOWN C-02=MET C-03=UNKNOWN C-04=UNKNOWN C-05=MET C-06=UNKNOWN C-07=NOT_MET GV-01=MET GV-02=MET GV-03=UNKNOWN GV-04=MET GV-05=MET GV-06=MET GV-07=MET GV-09=MET GV-10=MET"
+      },
+      "changes": {
+        "GV-11": "UNKNOWN",
+        "GV-12": "UNKNOWN"
+      }
+    },
+    {
+      "name": "completed-abroad-no-answer",
+      "draft": {
+        "version": 1,
+        "step": 5,
+        "completed": true,
+        "simulationDate": "2026-11-23",
+        "pathways": [
+          "GR-GOLDEN-VISA"
+        ],
+        "birthDate": "1985-01-01",
+        "citizenship": "third-country",
+        "entry": "receipt",
+        "goldenVisa": {
+          "stage": "initial",
+          "regime": "current",
+          "kind": "standard",
+          "zone": "other-mainland",
+          "propertyCount": 1,
+          "qualifyingValueEur": 400000,
+          "mainAreaSqm": 120,
+          "builtOrBuildingPermit": true,
+          "acquisition": "purchase",
+          "title": "sole",
+          "notarialEvidence": true,
+          "registeredTransferEvidence": true,
+          "fullyPaidAndConditionsReleased": true,
+          "payment": "bank-transfer",
+          "payer": "applicant",
+          "use": "residential-or-long-let",
+          "worksInGreeceUnderThisPermit": false,
+          "family": [],
+          "nationalVisas": 0,
+          "overseasFilingDate": "2026-05-01",
+          "overseasEvidenceCompletedOn": "2026-06-01"
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoiZ3IiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo1LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsInBhdGh3YXlzIjpbIkdSLUdPTERFTi1WSVNBIl0sImJpcnRoRGF0ZSI6IjE5ODUtMDEtMDEiLCJjaXRpemVuc2hpcCI6InRoaXJkLWNvdW50cnkiLCJlbnRyeSI6InJlY2VpcHQiLCJnb2xkZW5WaXNhIjp7InN0YWdlIjoiaW5pdGlhbCIsInJlZ2ltZSI6ImN1cnJlbnQiLCJraW5kIjoic3RhbmRhcmQiLCJ6b25lIjoib3RoZXItbWFpbmxhbmQiLCJwcm9wZXJ0eUNvdW50IjoxLCJxdWFsaWZ5aW5nVmFsdWVFdXIiOjQwMDAwMCwibWFpbkFyZWFTcW0iOjEyMCwiYnVpbHRPckJ1aWxkaW5nUGVybWl0Ijp0cnVlLCJhY3F1aXNpdGlvbiI6InB1cmNoYXNlIiwidGl0bGUiOiJzb2xlIiwibm90YXJpYWxFdmlkZW5jZSI6dHJ1ZSwicmVnaXN0ZXJlZFRyYW5zZmVyRXZpZGVuY2UiOnRydWUsImZ1bGx5UGFpZEFuZENvbmRpdGlvbnNSZWxlYXNlZCI6dHJ1ZSwicGF5bWVudCI6ImJhbmstdHJhbnNmZXIiLCJwYXllciI6ImFwcGxpY2FudCIsInVzZSI6InJlc2lkZW50aWFsLW9yLWxvbmctbGV0Iiwid29ya3NJbkdyZWVjZVVuZGVyVGhpc1Blcm1pdCI6ZmFsc2UsImZhbWlseSI6W10sIm5hdGlvbmFsVmlzYXMiOjAsIm92ZXJzZWFzRmlsaW5nRGF0ZSI6IjIwMjYtMDUtMDEiLCJvdmVyc2Vhc0V2aWRlbmNlQ29tcGxldGVkT24iOiIyMDI2LTA2LTAxIn19fQ",
+      "checks": {
+        "GR-GOLDEN-VISA": "GR-APPLICANT=MET C-01=UNKNOWN C-FILING=UNKNOWN C-02=MET C-03=UNKNOWN C-04=UNKNOWN C-05=UNKNOWN C-06=UNKNOWN C-07=MET GV-01=MET GV-02=MET GV-03=UNKNOWN GV-04=MET GV-05=MET GV-06=UNKNOWN GV-07=MET GV-09=MET GV-10=MET"
+      },
+      "changes": {
+        "GV-11": "UNKNOWN",
+        "GV-12": "UNKNOWN"
+      }
+    },
+    {
+      "name": "completed-abroad-incomplete-cover",
+      "draft": {
+        "version": 1,
+        "step": 5,
+        "completed": true,
+        "simulationDate": "2026-11-23",
+        "pathways": [
+          "GR-GOLDEN-VISA"
+        ],
+        "birthDate": "1985-01-01",
+        "citizenship": "third-country",
+        "entry": "receipt",
+        "goldenVisa": {
+          "stage": "initial",
+          "regime": "current",
+          "kind": "standard",
+          "zone": "other-mainland",
+          "propertyCount": 1,
+          "qualifyingValueEur": 400000,
+          "mainAreaSqm": 120,
+          "builtOrBuildingPermit": true,
+          "acquisition": "purchase",
+          "title": "sole",
+          "notarialEvidence": true,
+          "registeredTransferEvidence": true,
+          "fullyPaidAndConditionsReleased": true,
+          "payment": "bank-transfer",
+          "payer": "applicant",
+          "use": "residential-or-long-let",
+          "worksInGreeceUnderThisPermit": false,
+          "family": [],
+          "nationalVisas": 0,
+          "overseasFilingDate": "2026-05-01",
+          "overseasEvidenceCompletedOn": "2026-06-01"
+        },
+        "insurance": {
+          "kind": "private",
+          "issuer": "foreign"
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoiZ3IiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo1LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsInBhdGh3YXlzIjpbIkdSLUdPTERFTi1WSVNBIl0sImJpcnRoRGF0ZSI6IjE5ODUtMDEtMDEiLCJjaXRpemVuc2hpcCI6InRoaXJkLWNvdW50cnkiLCJlbnRyeSI6InJlY2VpcHQiLCJnb2xkZW5WaXNhIjp7InN0YWdlIjoiaW5pdGlhbCIsInJlZ2ltZSI6ImN1cnJlbnQiLCJraW5kIjoic3RhbmRhcmQiLCJ6b25lIjoib3RoZXItbWFpbmxhbmQiLCJwcm9wZXJ0eUNvdW50IjoxLCJxdWFsaWZ5aW5nVmFsdWVFdXIiOjQwMDAwMCwibWFpbkFyZWFTcW0iOjEyMCwiYnVpbHRPckJ1aWxkaW5nUGVybWl0Ijp0cnVlLCJhY3F1aXNpdGlvbiI6InB1cmNoYXNlIiwidGl0bGUiOiJzb2xlIiwibm90YXJpYWxFdmlkZW5jZSI6dHJ1ZSwicmVnaXN0ZXJlZFRyYW5zZmVyRXZpZGVuY2UiOnRydWUsImZ1bGx5UGFpZEFuZENvbmRpdGlvbnNSZWxlYXNlZCI6dHJ1ZSwicGF5bWVudCI6ImJhbmstdHJhbnNmZXIiLCJwYXllciI6ImFwcGxpY2FudCIsInVzZSI6InJlc2lkZW50aWFsLW9yLWxvbmctbGV0Iiwid29ya3NJbkdyZWVjZVVuZGVyVGhpc1Blcm1pdCI6ZmFsc2UsImZhbWlseSI6W10sIm5hdGlvbmFsVmlzYXMiOjAsIm92ZXJzZWFzRmlsaW5nRGF0ZSI6IjIwMjYtMDUtMDEiLCJvdmVyc2Vhc0V2aWRlbmNlQ29tcGxldGVkT24iOiIyMDI2LTA2LTAxIn0sImluc3VyYW5jZSI6eyJraW5kIjoicHJpdmF0ZSIsImlzc3VlciI6ImZvcmVpZ24ifX19",
+      "checks": {
+        "GR-GOLDEN-VISA": "GR-APPLICANT=MET C-01=UNKNOWN C-FILING=UNKNOWN C-02=MET C-03=UNKNOWN C-04=UNKNOWN C-05=UNKNOWN C-06=UNKNOWN C-07=MET GV-01=MET GV-02=MET GV-03=UNKNOWN GV-04=MET GV-05=MET GV-06=UNKNOWN GV-07=MET GV-09=MET GV-10=MET"
+      },
+      "changes": {
+        "GV-11": "UNKNOWN",
+        "GV-12": "UNKNOWN"
+      }
+    },
+    {
+      "name": "completed-abroad-uninsured",
+      "draft": {
+        "version": 1,
+        "step": 5,
+        "completed": true,
+        "simulationDate": "2026-11-23",
+        "pathways": [
+          "GR-GOLDEN-VISA"
+        ],
+        "birthDate": "1985-01-01",
+        "citizenship": "third-country",
+        "entry": "receipt",
+        "goldenVisa": {
+          "stage": "initial",
+          "regime": "current",
+          "kind": "standard",
+          "zone": "other-mainland",
+          "propertyCount": 1,
+          "qualifyingValueEur": 400000,
+          "mainAreaSqm": 120,
+          "builtOrBuildingPermit": true,
+          "acquisition": "purchase",
+          "title": "sole",
+          "notarialEvidence": true,
+          "registeredTransferEvidence": true,
+          "fullyPaidAndConditionsReleased": true,
+          "payment": "bank-transfer",
+          "payer": "applicant",
+          "use": "residential-or-long-let",
+          "worksInGreeceUnderThisPermit": false,
+          "family": [],
+          "nationalVisas": 0,
+          "overseasFilingDate": "2026-05-01",
+          "overseasEvidenceCompletedOn": "2026-06-01"
+        },
+        "insurance": {
+          "kind": "uninsured"
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoiZ3IiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo1LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsInBhdGh3YXlzIjpbIkdSLUdPTERFTi1WSVNBIl0sImJpcnRoRGF0ZSI6IjE5ODUtMDEtMDEiLCJjaXRpemVuc2hpcCI6InRoaXJkLWNvdW50cnkiLCJlbnRyeSI6InJlY2VpcHQiLCJnb2xkZW5WaXNhIjp7InN0YWdlIjoiaW5pdGlhbCIsInJlZ2ltZSI6ImN1cnJlbnQiLCJraW5kIjoic3RhbmRhcmQiLCJ6b25lIjoib3RoZXItbWFpbmxhbmQiLCJwcm9wZXJ0eUNvdW50IjoxLCJxdWFsaWZ5aW5nVmFsdWVFdXIiOjQwMDAwMCwibWFpbkFyZWFTcW0iOjEyMCwiYnVpbHRPckJ1aWxkaW5nUGVybWl0Ijp0cnVlLCJhY3F1aXNpdGlvbiI6InB1cmNoYXNlIiwidGl0bGUiOiJzb2xlIiwibm90YXJpYWxFdmlkZW5jZSI6dHJ1ZSwicmVnaXN0ZXJlZFRyYW5zZmVyRXZpZGVuY2UiOnRydWUsImZ1bGx5UGFpZEFuZENvbmRpdGlvbnNSZWxlYXNlZCI6dHJ1ZSwicGF5bWVudCI6ImJhbmstdHJhbnNmZXIiLCJwYXllciI6ImFwcGxpY2FudCIsInVzZSI6InJlc2lkZW50aWFsLW9yLWxvbmctbGV0Iiwid29ya3NJbkdyZWVjZVVuZGVyVGhpc1Blcm1pdCI6ZmFsc2UsImZhbWlseSI6W10sIm5hdGlvbmFsVmlzYXMiOjAsIm92ZXJzZWFzRmlsaW5nRGF0ZSI6IjIwMjYtMDUtMDEiLCJvdmVyc2Vhc0V2aWRlbmNlQ29tcGxldGVkT24iOiIyMDI2LTA2LTAxIn0sImluc3VyYW5jZSI6eyJraW5kIjoidW5pbnN1cmVkIn19fQ",
+      "checks": {
+        "GR-GOLDEN-VISA": "GR-APPLICANT=MET C-01=UNKNOWN C-FILING=UNKNOWN C-02=MET C-03=UNKNOWN C-04=UNKNOWN C-05=NOT_MET C-06=UNKNOWN C-07=MET GV-01=MET GV-02=MET GV-03=UNKNOWN GV-04=MET GV-05=MET GV-06=NOT_MET GV-07=MET GV-09=MET GV-10=MET"
+      },
+      "changes": {
+        "GV-11": "UNKNOWN",
+        "GV-12": "UNKNOWN"
+      }
+    },
+    {
+      "name": "completed-abroad-insured",
+      "draft": {
+        "version": 1,
+        "step": 5,
+        "completed": true,
+        "simulationDate": "2026-11-23",
+        "pathways": [
+          "GR-GOLDEN-VISA"
+        ],
+        "birthDate": "1985-01-01",
+        "citizenship": "third-country",
+        "entry": "receipt",
+        "goldenVisa": {
+          "stage": "initial",
+          "regime": "current",
+          "kind": "standard",
+          "zone": "other-mainland",
+          "propertyCount": 1,
+          "qualifyingValueEur": 400000,
+          "mainAreaSqm": 120,
+          "builtOrBuildingPermit": true,
+          "acquisition": "purchase",
+          "title": "sole",
+          "notarialEvidence": true,
+          "registeredTransferEvidence": true,
+          "fullyPaidAndConditionsReleased": true,
+          "payment": "bank-transfer",
+          "payer": "applicant",
+          "use": "residential-or-long-let",
+          "worksInGreeceUnderThisPermit": false,
+          "family": [],
+          "nationalVisas": 0,
+          "overseasFilingDate": "2026-05-01",
+          "overseasEvidenceCompletedOn": "2026-06-01"
+        },
+        "insurance": {
+          "kind": "private",
+          "issuer": "greek",
+          "disabilityEur": 15000,
+          "medicalEur": 1500,
+          "hospitalEur": 10000,
+          "maxCopayPercent": 20,
+          "hasDeductibleOrExclusions": false,
+          "policyMonths": 12,
+          "coversFamily": true
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoiZ3IiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo1LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsInBhdGh3YXlzIjpbIkdSLUdPTERFTi1WSVNBIl0sImJpcnRoRGF0ZSI6IjE5ODUtMDEtMDEiLCJjaXRpemVuc2hpcCI6InRoaXJkLWNvdW50cnkiLCJlbnRyeSI6InJlY2VpcHQiLCJnb2xkZW5WaXNhIjp7InN0YWdlIjoiaW5pdGlhbCIsInJlZ2ltZSI6ImN1cnJlbnQiLCJraW5kIjoic3RhbmRhcmQiLCJ6b25lIjoib3RoZXItbWFpbmxhbmQiLCJwcm9wZXJ0eUNvdW50IjoxLCJxdWFsaWZ5aW5nVmFsdWVFdXIiOjQwMDAwMCwibWFpbkFyZWFTcW0iOjEyMCwiYnVpbHRPckJ1aWxkaW5nUGVybWl0Ijp0cnVlLCJhY3F1aXNpdGlvbiI6InB1cmNoYXNlIiwidGl0bGUiOiJzb2xlIiwibm90YXJpYWxFdmlkZW5jZSI6dHJ1ZSwicmVnaXN0ZXJlZFRyYW5zZmVyRXZpZGVuY2UiOnRydWUsImZ1bGx5UGFpZEFuZENvbmRpdGlvbnNSZWxlYXNlZCI6dHJ1ZSwicGF5bWVudCI6ImJhbmstdHJhbnNmZXIiLCJwYXllciI6ImFwcGxpY2FudCIsInVzZSI6InJlc2lkZW50aWFsLW9yLWxvbmctbGV0Iiwid29ya3NJbkdyZWVjZVVuZGVyVGhpc1Blcm1pdCI6ZmFsc2UsImZhbWlseSI6W10sIm5hdGlvbmFsVmlzYXMiOjAsIm92ZXJzZWFzRmlsaW5nRGF0ZSI6IjIwMjYtMDUtMDEiLCJvdmVyc2Vhc0V2aWRlbmNlQ29tcGxldGVkT24iOiIyMDI2LTA2LTAxIn0sImluc3VyYW5jZSI6eyJraW5kIjoicHJpdmF0ZSIsImlzc3VlciI6ImdyZWVrIiwiZGlzYWJpbGl0eUV1ciI6MTUwMDAsIm1lZGljYWxFdXIiOjE1MDAsImhvc3BpdGFsRXVyIjoxMDAwMCwibWF4Q29wYXlQZXJjZW50IjoyMCwiaGFzRGVkdWN0aWJsZU9yRXhjbHVzaW9ucyI6ZmFsc2UsInBvbGljeU1vbnRocyI6MTIsImNvdmVyc0ZhbWlseSI6dHJ1ZX19fQ",
+      "checks": {
+        "GR-GOLDEN-VISA": "GR-APPLICANT=MET C-01=UNKNOWN C-FILING=UNKNOWN C-02=MET C-03=UNKNOWN C-04=UNKNOWN C-05=MET C-06=UNKNOWN C-07=MET GV-01=MET GV-02=MET GV-03=UNKNOWN GV-04=MET GV-05=MET GV-06=MET GV-07=MET GV-09=MET GV-10=MET"
+      },
+      "changes": {
+        "GV-11": "UNKNOWN",
+        "GV-12": "UNKNOWN"
+      }
+    },
+    {
+      "name": "transition-ordinary",
+      "draft": {
+        "version": 1,
+        "step": 5,
+        "completed": true,
+        "simulationDate": "2026-11-23",
+        "pathways": [
+          "GR-GOLDEN-VISA"
+        ],
+        "birthDate": "1985-01-01",
+        "citizenship": "third-country",
+        "entry": "short-stay",
+        "goldenVisa": {
+          "stage": "initial",
+          "regime": "transition",
+          "kind": "standard",
+          "zone": "other-mainland",
+          "propertyCount": 2,
+          "qualifyingValueEur": 250000,
+          "mainAreaSqm": 120,
+          "builtOrBuildingPermit": true,
+          "acquisition": "purchase",
+          "title": "sole",
+          "notarialEvidence": true,
+          "registeredTransferEvidence": true,
+          "fullyPaidAndConditionsReleased": true,
+          "payment": "bank-transfer",
+          "payer": "applicant",
+          "use": "short-sublet",
+          "worksInGreeceUnderThisPermit": false,
+          "family": [],
+          "nationalVisas": 0,
+          "legacyZone": "legacy-other",
+          "originalConditionsStillMet": true,
+          "depositPercent": 10,
+          "depositDate": "2024-08-31",
+          "replacementProperty": false,
+          "closingDate": "2025-02-28"
+        },
+        "insurance": {
+          "kind": "private",
+          "issuer": "greek",
+          "disabilityEur": 15000,
+          "medicalEur": 1500,
+          "hospitalEur": 10000,
+          "maxCopayPercent": 20,
+          "hasDeductibleOrExclusions": false,
+          "policyMonths": 12,
+          "coversFamily": true
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoiZ3IiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo1LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsInBhdGh3YXlzIjpbIkdSLUdPTERFTi1WSVNBIl0sImJpcnRoRGF0ZSI6IjE5ODUtMDEtMDEiLCJjaXRpemVuc2hpcCI6InRoaXJkLWNvdW50cnkiLCJlbnRyeSI6InNob3J0LXN0YXkiLCJnb2xkZW5WaXNhIjp7InN0YWdlIjoiaW5pdGlhbCIsInJlZ2ltZSI6InRyYW5zaXRpb24iLCJraW5kIjoic3RhbmRhcmQiLCJ6b25lIjoib3RoZXItbWFpbmxhbmQiLCJwcm9wZXJ0eUNvdW50IjoyLCJxdWFsaWZ5aW5nVmFsdWVFdXIiOjI1MDAwMCwibWFpbkFyZWFTcW0iOjEyMCwiYnVpbHRPckJ1aWxkaW5nUGVybWl0Ijp0cnVlLCJhY3F1aXNpdGlvbiI6InB1cmNoYXNlIiwidGl0bGUiOiJzb2xlIiwibm90YXJpYWxFdmlkZW5jZSI6dHJ1ZSwicmVnaXN0ZXJlZFRyYW5zZmVyRXZpZGVuY2UiOnRydWUsImZ1bGx5UGFpZEFuZENvbmRpdGlvbnNSZWxlYXNlZCI6dHJ1ZSwicGF5bWVudCI6ImJhbmstdHJhbnNmZXIiLCJwYXllciI6ImFwcGxpY2FudCIsInVzZSI6InNob3J0LXN1YmxldCIsIndvcmtzSW5HcmVlY2VVbmRlclRoaXNQZXJtaXQiOmZhbHNlLCJmYW1pbHkiOltdLCJuYXRpb25hbFZpc2FzIjowLCJsZWdhY3lab25lIjoibGVnYWN5LW90aGVyIiwib3JpZ2luYWxDb25kaXRpb25zU3RpbGxNZXQiOnRydWUsImRlcG9zaXRQZXJjZW50IjoxMCwiZGVwb3NpdERhdGUiOiIyMDI0LTA4LTMxIiwicmVwbGFjZW1lbnRQcm9wZXJ0eSI6ZmFsc2UsImNsb3NpbmdEYXRlIjoiMjAyNS0wMi0yOCJ9LCJpbnN1cmFuY2UiOnsia2luZCI6InByaXZhdGUiLCJpc3N1ZXIiOiJncmVlayIsImRpc2FiaWxpdHlFdXIiOjE1MDAwLCJtZWRpY2FsRXVyIjoxNTAwLCJob3NwaXRhbEV1ciI6MTAwMDAsIm1heENvcGF5UGVyY2VudCI6MjAsImhhc0RlZHVjdGlibGVPckV4Y2x1c2lvbnMiOmZhbHNlLCJwb2xpY3lNb250aHMiOjEyLCJjb3ZlcnNGYW1pbHkiOnRydWV9fX0",
+      "checks": {
+        "GR-GOLDEN-VISA": "GR-APPLICANT=MET C-01=UNKNOWN C-FILING=UNKNOWN C-02=MET C-03=UNKNOWN C-04=UNKNOWN C-05=MET C-06=UNKNOWN C-07=UNKNOWN GV-03=UNKNOWN GV-04=MET GV-05=MET GV-06=MET GV-07=MET GV-09=MET GV-10=MET"
+      },
+      "changes": {
+        "GV-10": "UNKNOWN",
+        "GV-11": "UNKNOWN",
+        "GV-12": "UNKNOWN"
+      }
+    },
+    {
+      "name": "transition-early-filing",
+      "draft": {
+        "version": 1,
+        "step": 5,
+        "completed": true,
+        "simulationDate": "2026-11-23",
+        "pathways": [
+          "GR-GOLDEN-VISA"
+        ],
+        "birthDate": "1985-01-01",
+        "citizenship": "third-country",
+        "entry": "short-stay",
+        "goldenVisa": {
+          "stage": "initial",
+          "regime": "transition",
+          "kind": "standard",
+          "zone": "other-mainland",
+          "propertyCount": 2,
+          "qualifyingValueEur": 250000,
+          "mainAreaSqm": 120,
+          "builtOrBuildingPermit": true,
+          "acquisition": "purchase",
+          "title": "sole",
+          "notarialEvidence": true,
+          "registeredTransferEvidence": true,
+          "fullyPaidAndConditionsReleased": true,
+          "payment": "bank-transfer",
+          "payer": "applicant",
+          "use": "short-sublet",
+          "worksInGreeceUnderThisPermit": false,
+          "family": [],
+          "nationalVisas": 0,
+          "legacyZone": "legacy-other",
+          "originalConditionsStillMet": true,
+          "depositPercent": 10,
+          "depositDate": "2024-08-31",
+          "replacementProperty": false,
+          "closingDate": "2025-02-28",
+          "overseasFilingDate": "2025-01-10"
+        },
+        "insurance": {
+          "kind": "private",
+          "issuer": "greek",
+          "disabilityEur": 15000,
+          "medicalEur": 1500,
+          "hospitalEur": 10000,
+          "maxCopayPercent": 20,
+          "hasDeductibleOrExclusions": false,
+          "policyMonths": 12,
+          "coversFamily": true
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoiZ3IiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo1LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsInBhdGh3YXlzIjpbIkdSLUdPTERFTi1WSVNBIl0sImJpcnRoRGF0ZSI6IjE5ODUtMDEtMDEiLCJjaXRpemVuc2hpcCI6InRoaXJkLWNvdW50cnkiLCJlbnRyeSI6InNob3J0LXN0YXkiLCJnb2xkZW5WaXNhIjp7InN0YWdlIjoiaW5pdGlhbCIsInJlZ2ltZSI6InRyYW5zaXRpb24iLCJraW5kIjoic3RhbmRhcmQiLCJ6b25lIjoib3RoZXItbWFpbmxhbmQiLCJwcm9wZXJ0eUNvdW50IjoyLCJxdWFsaWZ5aW5nVmFsdWVFdXIiOjI1MDAwMCwibWFpbkFyZWFTcW0iOjEyMCwiYnVpbHRPckJ1aWxkaW5nUGVybWl0Ijp0cnVlLCJhY3F1aXNpdGlvbiI6InB1cmNoYXNlIiwidGl0bGUiOiJzb2xlIiwibm90YXJpYWxFdmlkZW5jZSI6dHJ1ZSwicmVnaXN0ZXJlZFRyYW5zZmVyRXZpZGVuY2UiOnRydWUsImZ1bGx5UGFpZEFuZENvbmRpdGlvbnNSZWxlYXNlZCI6dHJ1ZSwicGF5bWVudCI6ImJhbmstdHJhbnNmZXIiLCJwYXllciI6ImFwcGxpY2FudCIsInVzZSI6InNob3J0LXN1YmxldCIsIndvcmtzSW5HcmVlY2VVbmRlclRoaXNQZXJtaXQiOmZhbHNlLCJmYW1pbHkiOltdLCJuYXRpb25hbFZpc2FzIjowLCJsZWdhY3lab25lIjoibGVnYWN5LW90aGVyIiwib3JpZ2luYWxDb25kaXRpb25zU3RpbGxNZXQiOnRydWUsImRlcG9zaXRQZXJjZW50IjoxMCwiZGVwb3NpdERhdGUiOiIyMDI0LTA4LTMxIiwicmVwbGFjZW1lbnRQcm9wZXJ0eSI6ZmFsc2UsImNsb3NpbmdEYXRlIjoiMjAyNS0wMi0yOCIsIm92ZXJzZWFzRmlsaW5nRGF0ZSI6IjIwMjUtMDEtMTAifSwiaW5zdXJhbmNlIjp7ImtpbmQiOiJwcml2YXRlIiwiaXNzdWVyIjoiZ3JlZWsiLCJkaXNhYmlsaXR5RXVyIjoxNTAwMCwibWVkaWNhbEV1ciI6MTUwMCwiaG9zcGl0YWxFdXIiOjEwMDAwLCJtYXhDb3BheVBlcmNlbnQiOjIwLCJoYXNEZWR1Y3RpYmxlT3JFeGNsdXNpb25zIjpmYWxzZSwicG9saWN5TW9udGhzIjoxMiwiY292ZXJzRmFtaWx5Ijp0cnVlfX19",
+      "checks": {
+        "GR-GOLDEN-VISA": "GR-APPLICANT=MET C-01=UNKNOWN C-FILING=UNKNOWN C-02=MET C-03=UNKNOWN C-04=UNKNOWN C-05=MET C-06=UNKNOWN C-07=UNKNOWN GV-03=UNKNOWN GV-04=MET GV-05=MET GV-06=MET GV-07=MET GV-09=MET GV-10=MET"
+      },
+      "changes": {
+        "GV-10": "NOT_MET",
+        "GV-11": "UNKNOWN",
+        "GV-12": "UNKNOWN"
+      }
+    },
+    {
+      "name": "transition-other-replacement",
+      "draft": {
+        "version": 1,
+        "step": 5,
+        "completed": true,
+        "simulationDate": "2026-11-23",
+        "pathways": [
+          "GR-GOLDEN-VISA"
+        ],
+        "birthDate": "1985-01-01",
+        "citizenship": "third-country",
+        "entry": "short-stay",
+        "goldenVisa": {
+          "stage": "initial",
+          "regime": "transition",
+          "kind": "standard",
+          "zone": "other-mainland",
+          "propertyCount": 2,
+          "qualifyingValueEur": 250000,
+          "mainAreaSqm": 120,
+          "builtOrBuildingPermit": true,
+          "acquisition": "purchase",
+          "title": "sole",
+          "notarialEvidence": true,
+          "registeredTransferEvidence": true,
+          "fullyPaidAndConditionsReleased": true,
+          "payment": "bank-transfer",
+          "payer": "applicant",
+          "use": "short-sublet",
+          "worksInGreeceUnderThisPermit": false,
+          "family": [],
+          "nationalVisas": 0,
+          "legacyZone": "legacy-other",
+          "originalConditionsStillMet": true,
+          "depositPercent": 10,
+          "depositDate": "2024-08-31",
+          "replacementProperty": true,
+          "closingDate": "2025-04-30"
+        },
+        "insurance": {
+          "kind": "private",
+          "issuer": "greek",
+          "disabilityEur": 15000,
+          "medicalEur": 1500,
+          "hospitalEur": 10000,
+          "maxCopayPercent": 20,
+          "hasDeductibleOrExclusions": false,
+          "policyMonths": 12,
+          "coversFamily": true
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoiZ3IiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo1LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsInBhdGh3YXlzIjpbIkdSLUdPTERFTi1WSVNBIl0sImJpcnRoRGF0ZSI6IjE5ODUtMDEtMDEiLCJjaXRpemVuc2hpcCI6InRoaXJkLWNvdW50cnkiLCJlbnRyeSI6InNob3J0LXN0YXkiLCJnb2xkZW5WaXNhIjp7InN0YWdlIjoiaW5pdGlhbCIsInJlZ2ltZSI6InRyYW5zaXRpb24iLCJraW5kIjoic3RhbmRhcmQiLCJ6b25lIjoib3RoZXItbWFpbmxhbmQiLCJwcm9wZXJ0eUNvdW50IjoyLCJxdWFsaWZ5aW5nVmFsdWVFdXIiOjI1MDAwMCwibWFpbkFyZWFTcW0iOjEyMCwiYnVpbHRPckJ1aWxkaW5nUGVybWl0Ijp0cnVlLCJhY3F1aXNpdGlvbiI6InB1cmNoYXNlIiwidGl0bGUiOiJzb2xlIiwibm90YXJpYWxFdmlkZW5jZSI6dHJ1ZSwicmVnaXN0ZXJlZFRyYW5zZmVyRXZpZGVuY2UiOnRydWUsImZ1bGx5UGFpZEFuZENvbmRpdGlvbnNSZWxlYXNlZCI6dHJ1ZSwicGF5bWVudCI6ImJhbmstdHJhbnNmZXIiLCJwYXllciI6ImFwcGxpY2FudCIsInVzZSI6InNob3J0LXN1YmxldCIsIndvcmtzSW5HcmVlY2VVbmRlclRoaXNQZXJtaXQiOmZhbHNlLCJmYW1pbHkiOltdLCJuYXRpb25hbFZpc2FzIjowLCJsZWdhY3lab25lIjoibGVnYWN5LW90aGVyIiwib3JpZ2luYWxDb25kaXRpb25zU3RpbGxNZXQiOnRydWUsImRlcG9zaXRQZXJjZW50IjoxMCwiZGVwb3NpdERhdGUiOiIyMDI0LTA4LTMxIiwicmVwbGFjZW1lbnRQcm9wZXJ0eSI6dHJ1ZSwiY2xvc2luZ0RhdGUiOiIyMDI1LTA0LTMwIn0sImluc3VyYW5jZSI6eyJraW5kIjoicHJpdmF0ZSIsImlzc3VlciI6ImdyZWVrIiwiZGlzYWJpbGl0eUV1ciI6MTUwMDAsIm1lZGljYWxFdXIiOjE1MDAsImhvc3BpdGFsRXVyIjoxMDAwMCwibWF4Q29wYXlQZXJjZW50IjoyMCwiaGFzRGVkdWN0aWJsZU9yRXhjbHVzaW9ucyI6ZmFsc2UsInBvbGljeU1vbnRocyI6MTIsImNvdmVyc0ZhbWlseSI6dHJ1ZX19fQ",
+      "checks": {
+        "GR-GOLDEN-VISA": "GR-APPLICANT=MET C-01=UNKNOWN C-FILING=UNKNOWN C-02=MET C-03=UNKNOWN C-04=UNKNOWN C-05=MET C-06=UNKNOWN C-07=UNKNOWN GV-03=UNKNOWN GV-04=MET GV-05=MET GV-06=MET GV-07=MET GV-09=MET GV-10=MET"
+      },
+      "changes": {
+        "GV-10": "UNKNOWN",
+        "GV-11": "UNKNOWN",
+        "GV-12": "UNKNOWN"
+      }
+    },
+    {
+      "name": "transition-high-replacement",
+      "draft": {
+        "version": 1,
+        "step": 5,
+        "completed": true,
+        "simulationDate": "2026-11-23",
+        "pathways": [
+          "GR-GOLDEN-VISA"
+        ],
+        "birthDate": "1985-01-01",
+        "citizenship": "third-country",
+        "entry": "short-stay",
+        "goldenVisa": {
+          "stage": "initial",
+          "regime": "transition",
+          "kind": "standard",
+          "zone": "other-mainland",
+          "propertyCount": 1,
+          "qualifyingValueEur": 500000,
+          "mainAreaSqm": 120,
+          "builtOrBuildingPermit": true,
+          "acquisition": "purchase",
+          "title": "sole",
+          "notarialEvidence": true,
+          "registeredTransferEvidence": true,
+          "fullyPaidAndConditionsReleased": true,
+          "payment": "bank-transfer",
+          "payer": "applicant",
+          "use": "short-sublet",
+          "worksInGreeceUnderThisPermit": false,
+          "family": [],
+          "nationalVisas": 0,
+          "legacyZone": "legacy-high",
+          "originalConditionsStillMet": true,
+          "depositPercent": 10,
+          "depositDate": "2024-08-31",
+          "replacementProperty": true,
+          "closingDate": "2025-04-30"
+        },
+        "insurance": {
+          "kind": "private",
+          "issuer": "greek",
+          "disabilityEur": 15000,
+          "medicalEur": 1500,
+          "hospitalEur": 10000,
+          "maxCopayPercent": 20,
+          "hasDeductibleOrExclusions": false,
+          "policyMonths": 12,
+          "coversFamily": true
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoiZ3IiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo1LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsInBhdGh3YXlzIjpbIkdSLUdPTERFTi1WSVNBIl0sImJpcnRoRGF0ZSI6IjE5ODUtMDEtMDEiLCJjaXRpemVuc2hpcCI6InRoaXJkLWNvdW50cnkiLCJlbnRyeSI6InNob3J0LXN0YXkiLCJnb2xkZW5WaXNhIjp7InN0YWdlIjoiaW5pdGlhbCIsInJlZ2ltZSI6InRyYW5zaXRpb24iLCJraW5kIjoic3RhbmRhcmQiLCJ6b25lIjoib3RoZXItbWFpbmxhbmQiLCJwcm9wZXJ0eUNvdW50IjoxLCJxdWFsaWZ5aW5nVmFsdWVFdXIiOjUwMDAwMCwibWFpbkFyZWFTcW0iOjEyMCwiYnVpbHRPckJ1aWxkaW5nUGVybWl0Ijp0cnVlLCJhY3F1aXNpdGlvbiI6InB1cmNoYXNlIiwidGl0bGUiOiJzb2xlIiwibm90YXJpYWxFdmlkZW5jZSI6dHJ1ZSwicmVnaXN0ZXJlZFRyYW5zZmVyRXZpZGVuY2UiOnRydWUsImZ1bGx5UGFpZEFuZENvbmRpdGlvbnNSZWxlYXNlZCI6dHJ1ZSwicGF5bWVudCI6ImJhbmstdHJhbnNmZXIiLCJwYXllciI6ImFwcGxpY2FudCIsInVzZSI6InNob3J0LXN1YmxldCIsIndvcmtzSW5HcmVlY2VVbmRlclRoaXNQZXJtaXQiOmZhbHNlLCJmYW1pbHkiOltdLCJuYXRpb25hbFZpc2FzIjowLCJsZWdhY3lab25lIjoibGVnYWN5LWhpZ2giLCJvcmlnaW5hbENvbmRpdGlvbnNTdGlsbE1ldCI6dHJ1ZSwiZGVwb3NpdFBlcmNlbnQiOjEwLCJkZXBvc2l0RGF0ZSI6IjIwMjQtMDgtMzEiLCJyZXBsYWNlbWVudFByb3BlcnR5Ijp0cnVlLCJjbG9zaW5nRGF0ZSI6IjIwMjUtMDQtMzAifSwiaW5zdXJhbmNlIjp7ImtpbmQiOiJwcml2YXRlIiwiaXNzdWVyIjoiZ3JlZWsiLCJkaXNhYmlsaXR5RXVyIjoxNTAwMCwibWVkaWNhbEV1ciI6MTUwMCwiaG9zcGl0YWxFdXIiOjEwMDAwLCJtYXhDb3BheVBlcmNlbnQiOjIwLCJoYXNEZWR1Y3RpYmxlT3JFeGNsdXNpb25zIjpmYWxzZSwicG9saWN5TW9udGhzIjoxMiwiY292ZXJzRmFtaWx5Ijp0cnVlfX19",
+      "checks": {
+        "GR-GOLDEN-VISA": "GR-APPLICANT=MET C-01=UNKNOWN C-FILING=UNKNOWN C-02=MET C-03=UNKNOWN C-04=UNKNOWN C-05=MET C-06=UNKNOWN C-07=UNKNOWN GV-03=UNKNOWN GV-04=MET GV-05=MET GV-06=MET GV-07=MET GV-09=MET GV-10=MET"
+      },
+      "changes": {
+        "GV-10": "UNKNOWN",
+        "GV-11": "UNKNOWN",
+        "GV-12": "UNKNOWN"
+      }
+    },
+    {
+      "name": "transition-high-two-properties",
+      "draft": {
+        "version": 1,
+        "step": 5,
+        "completed": true,
+        "simulationDate": "2026-11-23",
+        "pathways": [
+          "GR-GOLDEN-VISA"
+        ],
+        "birthDate": "1985-01-01",
+        "citizenship": "third-country",
+        "entry": "short-stay",
+        "goldenVisa": {
+          "stage": "initial",
+          "regime": "transition",
+          "kind": "standard",
+          "zone": "other-mainland",
+          "propertyCount": 2,
+          "qualifyingValueEur": 500000,
+          "mainAreaSqm": 120,
+          "builtOrBuildingPermit": true,
+          "acquisition": "purchase",
+          "title": "sole",
+          "notarialEvidence": true,
+          "registeredTransferEvidence": true,
+          "fullyPaidAndConditionsReleased": true,
+          "payment": "bank-transfer",
+          "payer": "applicant",
+          "use": "short-sublet",
+          "worksInGreeceUnderThisPermit": false,
+          "family": [],
+          "nationalVisas": 0,
+          "legacyZone": "legacy-high",
+          "originalConditionsStillMet": true,
+          "depositPercent": 10,
+          "depositDate": "2024-08-31",
+          "replacementProperty": false,
+          "closingDate": "2025-02-28"
+        },
+        "insurance": {
+          "kind": "private",
+          "issuer": "greek",
+          "disabilityEur": 15000,
+          "medicalEur": 1500,
+          "hospitalEur": 10000,
+          "maxCopayPercent": 20,
+          "hasDeductibleOrExclusions": false,
+          "policyMonths": 12,
+          "coversFamily": true
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoiZ3IiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo1LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsInBhdGh3YXlzIjpbIkdSLUdPTERFTi1WSVNBIl0sImJpcnRoRGF0ZSI6IjE5ODUtMDEtMDEiLCJjaXRpemVuc2hpcCI6InRoaXJkLWNvdW50cnkiLCJlbnRyeSI6InNob3J0LXN0YXkiLCJnb2xkZW5WaXNhIjp7InN0YWdlIjoiaW5pdGlhbCIsInJlZ2ltZSI6InRyYW5zaXRpb24iLCJraW5kIjoic3RhbmRhcmQiLCJ6b25lIjoib3RoZXItbWFpbmxhbmQiLCJwcm9wZXJ0eUNvdW50IjoyLCJxdWFsaWZ5aW5nVmFsdWVFdXIiOjUwMDAwMCwibWFpbkFyZWFTcW0iOjEyMCwiYnVpbHRPckJ1aWxkaW5nUGVybWl0Ijp0cnVlLCJhY3F1aXNpdGlvbiI6InB1cmNoYXNlIiwidGl0bGUiOiJzb2xlIiwibm90YXJpYWxFdmlkZW5jZSI6dHJ1ZSwicmVnaXN0ZXJlZFRyYW5zZmVyRXZpZGVuY2UiOnRydWUsImZ1bGx5UGFpZEFuZENvbmRpdGlvbnNSZWxlYXNlZCI6dHJ1ZSwicGF5bWVudCI6ImJhbmstdHJhbnNmZXIiLCJwYXllciI6ImFwcGxpY2FudCIsInVzZSI6InNob3J0LXN1YmxldCIsIndvcmtzSW5HcmVlY2VVbmRlclRoaXNQZXJtaXQiOmZhbHNlLCJmYW1pbHkiOltdLCJuYXRpb25hbFZpc2FzIjowLCJsZWdhY3lab25lIjoibGVnYWN5LWhpZ2giLCJvcmlnaW5hbENvbmRpdGlvbnNTdGlsbE1ldCI6dHJ1ZSwiZGVwb3NpdFBlcmNlbnQiOjEwLCJkZXBvc2l0RGF0ZSI6IjIwMjQtMDgtMzEiLCJyZXBsYWNlbWVudFByb3BlcnR5IjpmYWxzZSwiY2xvc2luZ0RhdGUiOiIyMDI1LTAyLTI4In0sImluc3VyYW5jZSI6eyJraW5kIjoicHJpdmF0ZSIsImlzc3VlciI6ImdyZWVrIiwiZGlzYWJpbGl0eUV1ciI6MTUwMDAsIm1lZGljYWxFdXIiOjE1MDAsImhvc3BpdGFsRXVyIjoxMDAwMCwibWF4Q29wYXlQZXJjZW50IjoyMCwiaGFzRGVkdWN0aWJsZU9yRXhjbHVzaW9ucyI6ZmFsc2UsInBvbGljeU1vbnRocyI6MTIsImNvdmVyc0ZhbWlseSI6dHJ1ZX19fQ",
+      "checks": {
+        "GR-GOLDEN-VISA": "GR-APPLICANT=MET C-01=UNKNOWN C-FILING=UNKNOWN C-02=MET C-03=UNKNOWN C-04=UNKNOWN C-05=MET C-06=UNKNOWN C-07=UNKNOWN GV-03=UNKNOWN GV-04=MET GV-05=MET GV-06=MET GV-07=MET GV-09=MET GV-10=MET"
+      },
+      "changes": {
+        "GV-10": "NOT_MET",
+        "GV-11": "UNKNOWN",
+        "GV-12": "UNKNOWN"
+      }
+    },
+    {
+      "name": "transition-unknown-property-count",
+      "draft": {
+        "version": 1,
+        "step": 5,
+        "completed": true,
+        "simulationDate": "2026-11-23",
+        "pathways": [
+          "GR-GOLDEN-VISA"
+        ],
+        "birthDate": "1985-01-01",
+        "citizenship": "third-country",
+        "entry": "short-stay",
+        "goldenVisa": {
+          "stage": "initial",
+          "regime": "transition",
+          "kind": "standard",
+          "zone": "other-mainland",
+          "qualifyingValueEur": 250000,
+          "mainAreaSqm": 120,
+          "builtOrBuildingPermit": true,
+          "acquisition": "purchase",
+          "title": "sole",
+          "notarialEvidence": true,
+          "registeredTransferEvidence": true,
+          "fullyPaidAndConditionsReleased": true,
+          "payment": "bank-transfer",
+          "payer": "applicant",
+          "use": "short-sublet",
+          "worksInGreeceUnderThisPermit": false,
+          "family": [],
+          "nationalVisas": 0,
+          "legacyZone": "legacy-other",
+          "originalConditionsStillMet": true,
+          "depositPercent": 10,
+          "depositDate": "2024-08-31",
+          "replacementProperty": false,
+          "closingDate": "2025-02-28"
+        },
+        "insurance": {
+          "kind": "private",
+          "issuer": "greek",
+          "disabilityEur": 15000,
+          "medicalEur": 1500,
+          "hospitalEur": 10000,
+          "maxCopayPercent": 20,
+          "hasDeductibleOrExclusions": false,
+          "policyMonths": 12,
+          "coversFamily": true
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoiZ3IiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo1LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsInBhdGh3YXlzIjpbIkdSLUdPTERFTi1WSVNBIl0sImJpcnRoRGF0ZSI6IjE5ODUtMDEtMDEiLCJjaXRpemVuc2hpcCI6InRoaXJkLWNvdW50cnkiLCJlbnRyeSI6InNob3J0LXN0YXkiLCJnb2xkZW5WaXNhIjp7InN0YWdlIjoiaW5pdGlhbCIsInJlZ2ltZSI6InRyYW5zaXRpb24iLCJraW5kIjoic3RhbmRhcmQiLCJ6b25lIjoib3RoZXItbWFpbmxhbmQiLCJxdWFsaWZ5aW5nVmFsdWVFdXIiOjI1MDAwMCwibWFpbkFyZWFTcW0iOjEyMCwiYnVpbHRPckJ1aWxkaW5nUGVybWl0Ijp0cnVlLCJhY3F1aXNpdGlvbiI6InB1cmNoYXNlIiwidGl0bGUiOiJzb2xlIiwibm90YXJpYWxFdmlkZW5jZSI6dHJ1ZSwicmVnaXN0ZXJlZFRyYW5zZmVyRXZpZGVuY2UiOnRydWUsImZ1bGx5UGFpZEFuZENvbmRpdGlvbnNSZWxlYXNlZCI6dHJ1ZSwicGF5bWVudCI6ImJhbmstdHJhbnNmZXIiLCJwYXllciI6ImFwcGxpY2FudCIsInVzZSI6InNob3J0LXN1YmxldCIsIndvcmtzSW5HcmVlY2VVbmRlclRoaXNQZXJtaXQiOmZhbHNlLCJmYW1pbHkiOltdLCJuYXRpb25hbFZpc2FzIjowLCJsZWdhY3lab25lIjoibGVnYWN5LW90aGVyIiwib3JpZ2luYWxDb25kaXRpb25zU3RpbGxNZXQiOnRydWUsImRlcG9zaXRQZXJjZW50IjoxMCwiZGVwb3NpdERhdGUiOiIyMDI0LTA4LTMxIiwicmVwbGFjZW1lbnRQcm9wZXJ0eSI6ZmFsc2UsImNsb3NpbmdEYXRlIjoiMjAyNS0wMi0yOCJ9LCJpbnN1cmFuY2UiOnsia2luZCI6InByaXZhdGUiLCJpc3N1ZXIiOiJncmVlayIsImRpc2FiaWxpdHlFdXIiOjE1MDAwLCJtZWRpY2FsRXVyIjoxNTAwLCJob3NwaXRhbEV1ciI6MTAwMDAsIm1heENvcGF5UGVyY2VudCI6MjAsImhhc0RlZHVjdGlibGVPckV4Y2x1c2lvbnMiOmZhbHNlLCJwb2xpY3lNb250aHMiOjEyLCJjb3ZlcnNGYW1pbHkiOnRydWV9fX0",
+      "checks": {
+        "GR-GOLDEN-VISA": "GR-APPLICANT=MET C-01=UNKNOWN C-FILING=UNKNOWN C-02=MET C-03=UNKNOWN C-04=UNKNOWN C-05=MET C-06=UNKNOWN C-07=UNKNOWN GV-03=UNKNOWN GV-04=MET GV-05=MET GV-06=MET GV-07=MET GV-09=MET GV-10=MET"
+      },
+      "changes": {
+        "GV-10": "UNKNOWN",
+        "GV-11": "UNKNOWN",
+        "GV-12": "UNKNOWN"
+      }
+    },
+    {
+      "name": "transition-late-closing",
+      "draft": {
+        "version": 1,
+        "step": 5,
+        "completed": true,
+        "simulationDate": "2026-11-23",
+        "pathways": [
+          "GR-GOLDEN-VISA"
+        ],
+        "birthDate": "1985-01-01",
+        "citizenship": "third-country",
+        "entry": "short-stay",
+        "goldenVisa": {
+          "stage": "initial",
+          "regime": "transition",
+          "kind": "standard",
+          "zone": "other-mainland",
+          "propertyCount": 2,
+          "qualifyingValueEur": 250000,
+          "mainAreaSqm": 120,
+          "builtOrBuildingPermit": true,
+          "acquisition": "purchase",
+          "title": "sole",
+          "notarialEvidence": true,
+          "registeredTransferEvidence": true,
+          "fullyPaidAndConditionsReleased": true,
+          "payment": "bank-transfer",
+          "payer": "applicant",
+          "use": "short-sublet",
+          "worksInGreeceUnderThisPermit": false,
+          "family": [],
+          "nationalVisas": 0,
+          "legacyZone": "legacy-other",
+          "originalConditionsStillMet": true,
+          "depositPercent": 10,
+          "depositDate": "2024-08-31",
+          "replacementProperty": false,
+          "closingDate": "2025-05-01"
+        },
+        "insurance": {
+          "kind": "private",
+          "issuer": "greek",
+          "disabilityEur": 15000,
+          "medicalEur": 1500,
+          "hospitalEur": 10000,
+          "maxCopayPercent": 20,
+          "hasDeductibleOrExclusions": false,
+          "policyMonths": 12,
+          "coversFamily": true
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoiZ3IiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo1LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsInBhdGh3YXlzIjpbIkdSLUdPTERFTi1WSVNBIl0sImJpcnRoRGF0ZSI6IjE5ODUtMDEtMDEiLCJjaXRpemVuc2hpcCI6InRoaXJkLWNvdW50cnkiLCJlbnRyeSI6InNob3J0LXN0YXkiLCJnb2xkZW5WaXNhIjp7InN0YWdlIjoiaW5pdGlhbCIsInJlZ2ltZSI6InRyYW5zaXRpb24iLCJraW5kIjoic3RhbmRhcmQiLCJ6b25lIjoib3RoZXItbWFpbmxhbmQiLCJwcm9wZXJ0eUNvdW50IjoyLCJxdWFsaWZ5aW5nVmFsdWVFdXIiOjI1MDAwMCwibWFpbkFyZWFTcW0iOjEyMCwiYnVpbHRPckJ1aWxkaW5nUGVybWl0Ijp0cnVlLCJhY3F1aXNpdGlvbiI6InB1cmNoYXNlIiwidGl0bGUiOiJzb2xlIiwibm90YXJpYWxFdmlkZW5jZSI6dHJ1ZSwicmVnaXN0ZXJlZFRyYW5zZmVyRXZpZGVuY2UiOnRydWUsImZ1bGx5UGFpZEFuZENvbmRpdGlvbnNSZWxlYXNlZCI6dHJ1ZSwicGF5bWVudCI6ImJhbmstdHJhbnNmZXIiLCJwYXllciI6ImFwcGxpY2FudCIsInVzZSI6InNob3J0LXN1YmxldCIsIndvcmtzSW5HcmVlY2VVbmRlclRoaXNQZXJtaXQiOmZhbHNlLCJmYW1pbHkiOltdLCJuYXRpb25hbFZpc2FzIjowLCJsZWdhY3lab25lIjoibGVnYWN5LW90aGVyIiwib3JpZ2luYWxDb25kaXRpb25zU3RpbGxNZXQiOnRydWUsImRlcG9zaXRQZXJjZW50IjoxMCwiZGVwb3NpdERhdGUiOiIyMDI0LTA4LTMxIiwicmVwbGFjZW1lbnRQcm9wZXJ0eSI6ZmFsc2UsImNsb3NpbmdEYXRlIjoiMjAyNS0wNS0wMSJ9LCJpbnN1cmFuY2UiOnsia2luZCI6InByaXZhdGUiLCJpc3N1ZXIiOiJncmVlayIsImRpc2FiaWxpdHlFdXIiOjE1MDAwLCJtZWRpY2FsRXVyIjoxNTAwLCJob3NwaXRhbEV1ciI6MTAwMDAsIm1heENvcGF5UGVyY2VudCI6MjAsImhhc0RlZHVjdGlibGVPckV4Y2x1c2lvbnMiOmZhbHNlLCJwb2xpY3lNb250aHMiOjEyLCJjb3ZlcnNGYW1pbHkiOnRydWV9fX0",
+      "checks": {
+        "GR-GOLDEN-VISA": "GR-APPLICANT=MET C-01=UNKNOWN C-FILING=UNKNOWN C-02=MET C-03=UNKNOWN C-04=UNKNOWN C-05=MET C-06=UNKNOWN C-07=UNKNOWN GV-03=UNKNOWN GV-04=NOT_MET GV-05=MET GV-06=MET GV-07=MET GV-09=MET GV-10=NOT_MET"
+      },
+      "changes": {
+        "GV-11": "UNKNOWN",
+        "GV-12": "UNKNOWN"
+      }
+    },
+    {
+      "name": "earlier-completed-unknown-count",
+      "draft": {
+        "version": 1,
+        "step": 5,
+        "completed": true,
+        "simulationDate": "2026-11-23",
+        "pathways": [
+          "GR-GOLDEN-VISA"
+        ],
+        "birthDate": "1985-01-01",
+        "citizenship": "third-country",
+        "entry": "short-stay",
+        "goldenVisa": {
+          "stage": "initial",
+          "regime": "earlier-completed",
+          "kind": "standard",
+          "zone": "other-mainland",
+          "qualifyingValueEur": 250000,
+          "mainAreaSqm": 120,
+          "builtOrBuildingPermit": true,
+          "acquisition": "purchase",
+          "title": "sole",
+          "notarialEvidence": true,
+          "registeredTransferEvidence": true,
+          "fullyPaidAndConditionsReleased": true,
+          "payment": "bank-transfer",
+          "payer": "applicant",
+          "use": "short-sublet",
+          "worksInGreeceUnderThisPermit": false,
+          "family": [],
+          "nationalVisas": 0,
+          "legacyZone": "legacy-other",
+          "originalConditionsStillMet": true,
+          "depositPercent": 10,
+          "depositDate": "2024-08-31",
+          "replacementProperty": false,
+          "closingDate": "2023-07-31"
+        },
+        "insurance": {
+          "kind": "private",
+          "issuer": "greek",
+          "disabilityEur": 15000,
+          "medicalEur": 1500,
+          "hospitalEur": 10000,
+          "maxCopayPercent": 20,
+          "hasDeductibleOrExclusions": false,
+          "policyMonths": 12,
+          "coversFamily": true
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoiZ3IiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo1LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsInBhdGh3YXlzIjpbIkdSLUdPTERFTi1WSVNBIl0sImJpcnRoRGF0ZSI6IjE5ODUtMDEtMDEiLCJjaXRpemVuc2hpcCI6InRoaXJkLWNvdW50cnkiLCJlbnRyeSI6InNob3J0LXN0YXkiLCJnb2xkZW5WaXNhIjp7InN0YWdlIjoiaW5pdGlhbCIsInJlZ2ltZSI6ImVhcmxpZXItY29tcGxldGVkIiwia2luZCI6InN0YW5kYXJkIiwiem9uZSI6Im90aGVyLW1haW5sYW5kIiwicXVhbGlmeWluZ1ZhbHVlRXVyIjoyNTAwMDAsIm1haW5BcmVhU3FtIjoxMjAsImJ1aWx0T3JCdWlsZGluZ1Blcm1pdCI6dHJ1ZSwiYWNxdWlzaXRpb24iOiJwdXJjaGFzZSIsInRpdGxlIjoic29sZSIsIm5vdGFyaWFsRXZpZGVuY2UiOnRydWUsInJlZ2lzdGVyZWRUcmFuc2ZlckV2aWRlbmNlIjp0cnVlLCJmdWxseVBhaWRBbmRDb25kaXRpb25zUmVsZWFzZWQiOnRydWUsInBheW1lbnQiOiJiYW5rLXRyYW5zZmVyIiwicGF5ZXIiOiJhcHBsaWNhbnQiLCJ1c2UiOiJzaG9ydC1zdWJsZXQiLCJ3b3Jrc0luR3JlZWNlVW5kZXJUaGlzUGVybWl0IjpmYWxzZSwiZmFtaWx5IjpbXSwibmF0aW9uYWxWaXNhcyI6MCwibGVnYWN5Wm9uZSI6ImxlZ2FjeS1vdGhlciIsIm9yaWdpbmFsQ29uZGl0aW9uc1N0aWxsTWV0Ijp0cnVlLCJkZXBvc2l0UGVyY2VudCI6MTAsImRlcG9zaXREYXRlIjoiMjAyNC0wOC0zMSIsInJlcGxhY2VtZW50UHJvcGVydHkiOmZhbHNlLCJjbG9zaW5nRGF0ZSI6IjIwMjMtMDctMzEifSwiaW5zdXJhbmNlIjp7ImtpbmQiOiJwcml2YXRlIiwiaXNzdWVyIjoiZ3JlZWsiLCJkaXNhYmlsaXR5RXVyIjoxNTAwMCwibWVkaWNhbEV1ciI6MTUwMCwiaG9zcGl0YWxFdXIiOjEwMDAwLCJtYXhDb3BheVBlcmNlbnQiOjIwLCJoYXNEZWR1Y3RpYmxlT3JFeGNsdXNpb25zIjpmYWxzZSwicG9saWN5TW9udGhzIjoxMiwiY292ZXJzRmFtaWx5Ijp0cnVlfX19",
+      "checks": {
+        "GR-GOLDEN-VISA": "GR-APPLICANT=MET C-01=UNKNOWN C-FILING=UNKNOWN C-02=MET C-03=UNKNOWN C-04=UNKNOWN C-05=MET C-06=UNKNOWN C-07=UNKNOWN GV-03=UNKNOWN GV-04=UNKNOWN GV-05=MET GV-06=MET GV-07=MET GV-09=MET GV-10=UNKNOWN"
+      },
+      "changes": {
+        "GV-11": "UNKNOWN",
+        "GV-12": "UNKNOWN"
+      }
+    }
+  ]
+}

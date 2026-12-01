@@ -1149,20 +1149,20 @@ describe('Β.5 transition property count (task 159)', () => {
   const U = 'UNKNOWN';
   const byCount: Record<Z, Record<C, [string, string, boolean]>> = {
     high: {
-      missing: [U, U, false],
-      zero: [N, N, false],
+      missing: [U, M, false],
+      zero: [N, M, false],
       one: [M, M, false],
-      two: [N, N, false],
+      two: [N, M, false],
     },
     other: {
-      missing: [U, U, false],
-      zero: [N, N, false],
+      missing: [U, M, false],
+      zero: [N, M, false],
       one: [M, M, false],
       two: [M, M, false],
     },
     unanswered: {
       missing: [U, U, false],
-      zero: [N, N, false],
+      zero: [N, U, false],
       one: [U, U, false],
       two: [U, U, false],
     },
@@ -1230,17 +1230,24 @@ describe('Β.5 transition property count (task 159)', () => {
     ['2025-02-28', 'MET'],
     ['2025-03-01', 'MET'],
   ] as const)(
-    'GV-10 requires final contract and full payment by first filing %s',
+    'GV-10 requires completion by first filing %s, GV-04 follows acquisition',
     (overseasFilingDate, expected) => {
-      expect(
-        gv('GV-10', {
-          ...base,
-          ...zones.other,
-          ...paths.same,
-          propertyCount: 2,
-          overseasFilingDate,
-        }).status,
-      ).toBe(expected);
+      const answers = {
+        ...base,
+        ...zones.other,
+        ...paths.same,
+        propertyCount: 2,
+        overseasFilingDate,
+      };
+      expect(gv('GV-10', answers).status).toBe(expected);
+      const use = gv('GV-04', answers);
+      expect(use.status).toBe('MET');
+      expect(use.sources).toContainEqual(
+        expect.objectContaining({
+          srcId: 'SRC-550',
+          locator: 'Circular 1/2026, Clarification 7(β), p. 12',
+        }),
+      );
     },
   );
 
@@ -1301,12 +1308,12 @@ describe('Β.5 transition property count (task 159)', () => {
 describe('Β.5 Circular 1/2026 follow-ups (task 159)', () => {
   test.each([
     ['2024-10-24', 'NOT_MET', false],
-    ['2024-10-25', 'UNKNOWN', true],
-    ['2025-11-10', 'UNKNOWN', true],
+    ['2024-10-25', 'NOT_MET', true],
+    ['2025-11-10', 'NOT_MET', true],
     ['2025-11-11', 'MET', false],
   ] as const)(
-    'GV-03 only a registration application on %s is %s (PD-536 %s)',
-    (simulationDate, status, pending) => {
+    'GV-03 registration receipt on %s is %s (historical PD-536 note %s)',
+    (simulationDate, status, historicalNote) => {
       for (const registeredTransferEvidence of [
         'application-receipt',
         'lawyer-application-certificate',
@@ -1317,7 +1324,7 @@ describe('Β.5 Circular 1/2026 follow-ups (task 159)', () => {
           { simulationDate },
         );
         expect(check.status).toBe(status);
-        expect((check.pendingDetails ?? []).includes('PD-536')).toBe(pending);
+        expect(check.explanation.includes('PD-536')).toBe(historicalNote);
       }
     },
   );
@@ -3658,7 +3665,7 @@ describe('property and family reviews through evaluateGreeceFull', () => {
     verify(
       full('GR-GOLDEN-VISA', { simulationDate: '2025-11-10', goldenVisa }),
       'GV-03',
-      'UNKNOWN',
+      'NOT_MET',
     );
     for (const e9DeclarationCopy of [true, false]) {
       verify(
@@ -4109,7 +4116,7 @@ describe('property and family reviews through evaluateGreeceFull', () => {
   test.each([
     ['2026-05-02', undefined, false, 'UNKNOWN', 'UNKNOWN', true],
     ['2027-05-01', undefined, false, 'UNKNOWN', 'UNKNOWN', true],
-    ['2027-05-02', undefined, false, 'NOT_MET', 'NOT_MET', false],
+    ['2027-05-02', undefined, false, 'NOT_MET', 'UNKNOWN', false],
     ['2026-05-02', '2026-05-02', false, 'NOT_MET', 'MET', false],
     ['2026-05-02', '2026-05-02', true, 'MET', 'MET', false],
   ] as const)(
@@ -4147,6 +4154,66 @@ describe('property and family reviews through evaluateGreeceFull', () => {
             .find((check) => check.id === id)
             ?.pendingDetails?.includes('PD-535') ?? false,
         ).toBe(pending);
+      }
+    },
+  );
+
+  test.each([
+    [undefined, 'UNKNOWN'],
+    [{ kind: 'private', issuer: 'foreign' }, 'UNKNOWN'],
+    [{ kind: 'uninsured' }, 'NOT_MET'],
+    [insurance, 'MET'],
+  ] as const)(
+    'Β.5 completed overseas evidence keeps insurance answers distinct (%j)',
+    (cover, expected) => {
+      const result = full('GR-GOLDEN-VISA', {
+        simulationDate: '2026-06-01',
+        entry: 'receipt',
+        goldenVisa: {
+          ...investor,
+          overseasFilingDate: '2026-05-01',
+          overseasEvidenceCompletedOn: '2026-06-01',
+        },
+        insurance: cover,
+      });
+      expect(result.checks.find(({ id }) => id === 'C-07')?.status).toBe('MET');
+      for (const id of ['C-05', 'GV-06'])
+        expect(result.checks.find((check) => check.id === id)?.status).toBe(
+          expected,
+        );
+    },
+  );
+
+  test.each(['en', 'zh-CN'] as const)(
+    'Β.5 overseas insurance leaves notice and refiling open in %s',
+    (locale) => {
+      const result = full('GR-GOLDEN-VISA', {
+        locale,
+        simulationDate: '2026-05-02',
+        entry: 'receipt',
+        goldenVisa: { ...investor, overseasFilingDate: '2026-05-01' },
+        insurance: { kind: 'uninsured' },
+      });
+      const domestic = full('GR-GOLDEN-VISA', {
+        locale,
+        simulationDate: '2026-05-02',
+        insurance: { kind: 'uninsured' },
+      });
+      const refiling =
+        locale === 'en'
+          ? 'A policy issued after filing requires a fresh application.'
+          : '递件后才签发的须重新申请';
+      for (const id of ['C-05', 'GV-06']) {
+        const check = result.checks.find((check) => check.id === id);
+        expect(check).toMatchObject({
+          status: 'UNKNOWN',
+          pendingDetails: ['PD-535'],
+        });
+        expect(check?.explanation).toContain('PD-535');
+        expect(check?.explanation).not.toContain(refiling);
+        expect(
+          domestic.checks.find((check) => check.id === id)?.explanation,
+        ).toContain(refiling);
       }
     },
   );

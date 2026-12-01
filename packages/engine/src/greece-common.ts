@@ -197,19 +197,22 @@ function overseasInvestorEvidence(req: GrFullRequest) {
   const filed = a.overseasFilingDate;
   if (!filed) {
     if (req.entry === 'outside' && req.overseasInvestorMandate === true)
-      return { planned: true, met: true };
+      return { planned: true, met: true, canStillSupplement: true };
     return;
   }
   const deadline = addMonths(filed, p.investorEntryMonths.value);
   const completed = a.overseasEvidenceCompletedOn;
   const sim = req.simulationDate;
-  const met =
-    filed > sim || (sim > deadline && (!completed || completed > sim))
-      ? false
-      : completed && completed <= sim
-        ? completed >= filed && completed <= deadline
-        : undefined;
-  return { planned: false, met, deadline };
+  const met = completed
+    ? completed >= filed && completed <= deadline && completed <= sim
+    : undefined;
+  return {
+    planned: false,
+    met,
+    deadline,
+    canStillSupplement:
+      filed <= sim && sim <= deadline && (!completed || completed > sim),
+  };
 }
 
 export function investorInsuranceCheck(
@@ -226,18 +229,13 @@ export function investorInsuranceCheck(
     insuranceMet(req.insurance, 'private', false, filed),
     id === 'C-05' || a?.family?.length === 0 || req.insurance?.coversFamily,
   );
-  const pending =
-    overseas &&
-    cover !== true &&
-    (overseas.planned || overseas.met === undefined);
+  const pending = overseas?.canStillSupplement && cover !== true;
   const uncertainDeferral = pending && circular;
   const met = pending
     ? overseas.planned && (id === 'C-05' || !circular)
       ? true
       : undefined
-    : overseas && cover !== true
-      ? false
-      : cover;
+    : cover;
   const months = p.investorEntryMonths.value;
   const days = p.gvInsuranceSupplementDays.value;
   const statutoryZh = overseas
@@ -247,20 +245,20 @@ export function investorInsuranceCheck(
     ? `A representative can file abroad and obtain a receipt under Article 10(11). Enter within ${months} months of filing to supply private insurance and biometrics before grant.`
     : 'Supply qualifying private cover in force at initial or renewal filing. For renewal, show active cover at filing even if there was a past gap. Check annual benefit limits, copay and exclusions. A foreign policy must expressly cover residence in Greece.';
   const statusZh = overseas?.deadline
-    ? overseas.met === false
-      ? `未能证明在法定期限 ${overseas.deadline} 内补齐材料。`
-      : pending
-        ? `已递件，仍待补交合格保险凭证。法定截止日为 ${overseas.deadline}。`
-        : cover !== true
+    ? pending
+      ? `已递件，仍待补交合格保险凭证。法定截止日为 ${overseas.deadline}。`
+      : overseas.met === false || (sim > overseas.deadline && !overseas.met)
+        ? `未能证明在法定期限 ${overseas.deadline} 内补齐材料。`
+        : overseas.met === true && cover !== true
           ? '已记录补齐材料日期，核发仍须有合格保险凭证。'
           : ''
     : '';
   const statusEn = overseas?.deadline
-    ? overseas.met === false
-      ? `Completion within the statutory deadline of ${overseas.deadline} has not been shown.`
-      : pending
-        ? `The application is filed and qualifying insurance evidence is still due. The statutory deadline is ${overseas.deadline}.`
-        : cover !== true
+    ? pending
+      ? `The application is filed and qualifying insurance evidence is still due. The statutory deadline is ${overseas.deadline}.`
+      : overseas.met === false || (sim > overseas.deadline && !overseas.met)
+        ? `Completion within the statutory deadline of ${overseas.deadline} has not been shown.`
+        : overseas.met === true && cover !== true
           ? 'A completion date was recorded. Grant still requires qualifying insurance evidence.'
           : ''
     : '';
@@ -283,19 +281,17 @@ export function investorInsuranceCheck(
     statutoryZh +
       statusZh +
       (circular
-        ? `通函说明 19 要求缺保险凭证时，在通知所限的 ${days} 个自然日内补交，逾期驳回。及时签发但未提交的可申请复议，递件后才签发的须重新申请。`
-        : '') +
-      (uncertainDeferral
-        ? '该通知期限与境外递件例外如何衔接待确认（PD-535）。'
+        ? overseas
+          ? `通函说明 19 的 ${days} 个自然日补件期限及复议、重新递件规定如何适用于境外递件例外，仍待确认（PD-535）。`
+          : `通函说明 19 要求缺保险凭证时，在通知所限的 ${days} 个自然日内补交，逾期驳回。及时签发但未提交的可申请复议，递件后才签发的须重新申请。`
         : ''),
     [
       statutoryEn,
       statusEn,
       circular
-        ? `Clarification 19 requires missing insurance evidence within ${days} calendar days under the request for evidence, or the application is refused. Seek reconsideration if insurance was issued in time but omitted. A policy issued after filing requires a fresh application.`
-        : '',
-      uncertainDeferral
-        ? 'How the supplement deadline interacts with overseas filing is unconfirmed (PD-535).'
+        ? overseas
+          ? `How Clarification 19's ${days}-calendar-day deadline, reconsideration and refiling provisions apply to the overseas filing exception is unconfirmed (PD-535).`
+          : `Clarification 19 requires missing insurance evidence within ${days} calendar days under the request for evidence, or the application is refused. Seek reconsideration if insurance was issued in time but omitted. A policy issued after filing requires a fresh application.`
         : '',
     ]
       .filter(Boolean)

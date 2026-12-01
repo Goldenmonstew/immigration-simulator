@@ -11,6 +11,7 @@ import {
   ageOn,
   all,
   any,
+  greeceResidenceApplicant,
   insuranceMet,
   underAgeOn,
 } from './greece-rules';
@@ -1003,52 +1004,76 @@ function legacyTerms(
   )
     return all(renewal, a.originalConditionsStillMet);
   if (a.regime === 'earlier-completed') return earlierTerms(a, filed, sim);
-  if (a.regime !== 'transition') return;
+}
+
+function transitionTerms(
+  a: GoldenVisaAnswers,
+  sim: IsoDate,
+  renewal: boolean,
+  filed: IsoDate,
+) {
   const highZone = a.legacyZone === 'legacy-high';
   const limit = p.gvTransitionHighPropertyLimit.value;
+  const depositCutoff = p.gvLegacyDepositBy.value;
+  const ordinaryCutoff = beforeOrOn(a.closingDate, p.gvLegacyCompleteBy.value);
+  const replacementCutoff = all(
+    a.replacementProperty,
+    beforeOrOn(a.closingDate, p.gvLegacyReplacementBy.value),
+  );
+  const deposit = all(
+    minimum(a.depositPercent, p.gvLegacyDepositPercent.value),
+    beforeOrOn(a.depositDate, depositCutoff),
+    a.depositDate && a.closingDate ? a.depositDate <= a.closingDate : undefined,
+  );
+  const threshold = highZone
+    ? p.gvTransitionalValues.value.legacyHigh
+    : p.gvTransitionalValues.value.legacyOther;
+  const investment = all(
+    a.originalConditionsStillMet,
+    a.legacyZone === undefined
+      ? undefined
+      : minimum(a.qualifyingValueEur, threshold),
+    beforeOrOn(a.closingDate, sim),
+  );
   const sameProperty = all(
     a.replacementProperty !== true,
-    beforeOrOn(a.closingDate, p.gvLegacyCompleteBy.value),
+    ordinaryCutoff,
     highZone && a.replacementProperty === undefined ? undefined : true,
   );
   const replacement = all(
-    a.replacementProperty,
-    beforeOrOn(a.closingDate, p.gvLegacyReplacementBy.value),
+    replacementCutoff,
     !highZone ||
       (a.originalPropertyCount === undefined
         ? undefined
         : a.originalPropertyCount === limit),
   );
-  const threshold = highZone
-    ? p.gvTransitionalValues.value.legacyHigh
-    : p.gvTransitionalValues.value.legacyOther;
-  const cutoff = p.gvLegacyDepositBy.value;
   const lockIn = any(
+    all(deposit, a.preliminaryContractByCutoff),
     all(
-      minimum(a.depositPercent, p.gvLegacyDepositPercent.value),
-      beforeOrOn(a.depositDate, cutoff),
-      a.depositDate && a.closingDate
-        ? a.depositDate <= a.closingDate
-        : undefined,
-      a.preliminaryContractByCutoff,
+      a.replacementProperty === false,
+      beforeOrOn(a.closingDate, depositCutoff),
     ),
-    all(a.replacementProperty === false, beforeOrOn(a.closingDate, cutoff)),
   );
-  return all(
-    a.originalConditionsStillMet,
-    a.propertyCount === undefined
-      ? undefined
-      : highZone
-        ? a.propertyCount === limit
-        : a.propertyCount >= limit,
-    a.legacyZone === undefined
-      ? undefined
-      : minimum(a.qualifyingValueEur, threshold),
-    lockIn,
-    beforeOrOn(a.closingDate, sim),
-    renewal || all(filed <= sim, beforeOrOn(a.closingDate, filed)),
-    any(sameProperty, replacement),
-  );
+  return {
+    // Clarification 7(β) assesses the acquisition for the use of the property.
+    // Keep the historical acquisition test for existing inputs to GV-04.
+    acquisition: all(
+      investment,
+      deposit,
+      any(ordinaryCutoff, replacementCutoff),
+    ),
+    filing: all(
+      investment,
+      a.propertyCount === undefined
+        ? undefined
+        : highZone
+          ? a.propertyCount === limit
+          : a.propertyCount >= limit,
+      lockIn,
+      renewal || all(filed <= sim, beforeOrOn(a.closingDate, filed)),
+      any(sameProperty, replacement),
+    ),
+  };
 }
 
 function investorMember(m: InvestorFamilyMember, on: IsoDate): Answer {
@@ -1102,14 +1127,39 @@ function investorFees(a: GoldenVisaAnswers, on: IsoDate): number | undefined {
   return total;
 }
 
+export function greeceInvestorInitialChecks(
+  context: Pick<GrFullRequest, 'simulationDate' | 'citizenship' | 'pathways'>,
+  answers?: { stage?: unknown; overseasFilingDate?: unknown },
+) {
+  const { simulationDate, citizenship, pathways } = context;
+  const filingDate =
+    typeof answers?.overseasFilingDate === 'string' &&
+    answers.overseasFilingDate
+      ? answers.overseasFilingDate
+      : simulationDate;
+  const initial =
+    answers?.stage === 'initial' &&
+    (pathways === undefined || pathways.includes('GR-GOLDEN-VISA')) &&
+    greeceResidenceApplicant(citizenship) !== false;
+  return {
+    filingDate,
+    nationality: initial && filingDate >= p.gvRussianSuspensionFrom.value,
+    protection:
+      initial &&
+      simulationDate >= p.migrationCodeFrom.value &&
+      filingDate >= p.migrationCodeFrom.value,
+  };
+}
+
 export function investorSuspensionCheck(req: GrFullRequest, c: GrContext) {
-  const a = req.goldenVisa;
-  if (a?.stage !== 'initial') return;
-  const filingDate = a.overseasFilingDate ?? req.simulationDate;
+  const { nationality: applies, filingDate } = greeceInvestorInitialChecks(
+    req,
+    req.goldenVisa,
+  );
+  if (!applies) return;
   const russiaFrom = p.gvRussianSuspensionFrom.value;
   const belarusConfirmedFrom = p.gvNationalitySuspensionConfirmedFrom.value;
-  if (filingDate < russiaFrom) return;
-  const nationality = a.investorNationality;
+  const nationality = req.goldenVisa?.investorNationality;
   const belarusConfirmed = filingDate >= belarusConfirmedFrom;
   const belarusOrLegacyAnswer =
     nationality === 'belarusian' || nationality === 'russian-belarusian';
@@ -1242,6 +1292,10 @@ function goldenChecks(req: GrFullRequest, c: GrContext): CountryCheck[] {
   );
   // Before the reform the conditions then in force apply, but an earlier-threshold
   // investment must still be complete by the filing.
+  const transition =
+    !historical && a.regime === 'transition'
+      ? transitionTerms(a, sim, renewal, filingDate)
+      : undefined;
   const oldTerms = historical
     ? all(
         a.originalConditionsStillMet,
@@ -1253,7 +1307,10 @@ function goldenChecks(req: GrFullRequest, c: GrContext): CountryCheck[] {
             )
           : true,
       )
-    : legacyTerms(a, sim, renewal, filingDate);
+    : transition
+      ? transition.filing
+      : legacyTerms(a, sim, renewal, filingDate);
+  const useTerms = transition ? transition.acquisition : oldTerms;
   // The earlier tiers apart from the PD-445 property-count doubt.
   // Only an answered count above one is the PD-445 doubt; a missing count stays open.
   const earlierTierApartFromCount =
@@ -1284,14 +1341,14 @@ function goldenChecks(req: GrFullRequest, c: GrContext): CountryCheck[] {
             : oldTerms === true || earlierTierApartFromCount === true
               ? beforeOrOn(a.closingDate, p.gvEarlierCompleteBy.value)
               : undefined
-          : oldTerms;
+          : useTerms;
     else if (a.use === 'sublet-terms-unknown')
-      use = legacy && oldTerms === true ? true : undefined;
+      use = legacy && useTerms === true ? true : undefined;
     else if (
       a.use === 'business-office' ||
       a.use === 'long-tourist-sublet-with-services'
     ) {
-      if (legacy) use = oldTerms;
+      if (legacy) use = useTerms;
       else if (renewal)
         use =
           a.originalGrantTier === undefined
@@ -1410,25 +1467,21 @@ function goldenChecks(req: GrFullRequest, c: GrContext): CountryCheck[] {
       !(companyLease || a.title === 'wholly-owned-eu-company') ||
         a.companyOwnershipDocumentsReady,
       constructionEvidence,
-      receiptOnly
-        ? uncertainReceipt
-          ? undefined
-          : acceptsReceipt
-        : registration,
+      receiptOnly ? acceptsReceipt : registration,
       e9,
       !lease || (uncertainLeaseEvidence ? undefined : a.eotLeaseAcknowledgment),
     );
     const registrationZh = acceptsReceipt
       ? '须提供登记凭证、登记申请回执或律师对登记或登记申请的证明。只有申请凭证时，须在首卡有效期内或续期时补交已完成登记的证明。'
       : uncertainReceipt
-        ? '已完成登记的凭证或律师证明可用；只有登记申请凭证能否发证待确认（PD-536）。'
+        ? '这里按当时已有明文的登记证明要求核对。主管机关当时是否仅凭申请凭证发证，仍待确认（PD-536）。'
         : lease
           ? '须提供已完成租约登记的凭证。'
           : '须提供已完成登记的凭证或律师对该登记的证明。';
     const registrationEn = acceptsReceipt
       ? ' Provide proof of registration, the registration application receipt, or a lawyer’s certificate confirming either. If only an application is documented, submit proof of completed registration during the first permit or at renewal.'
       : uncertainReceipt
-        ? ' Completed registration or a lawyer’s certificate of completion is accepted. Acceptance of an application receipt alone is unconfirmed (PD-536).'
+        ? ' This check applies the documented registration evidence requirements for that date. Whether the authority then granted permits on an application receipt alone is unconfirmed (PD-536).'
         : lease
           ? ' Provide proof of completed lease registration.'
           : ' Provide proof of completed registration or a lawyer’s certificate confirming registration.';
@@ -1512,7 +1565,6 @@ function goldenChecks(req: GrFullRequest, c: GrContext): CountryCheck[] {
             ? ' Supply the building permit and the construction, payment or valuation evidence required for this filing.'
             : ''),
         [
-          ...(receiptOnly && uncertainReceipt ? ['PD-536'] : []),
           ...(uncertainLeaseEvidence || (!transfer && a.payer === undefined)
             ? ['PD-307']
             : []),
@@ -1730,7 +1782,7 @@ function goldenChecks(req: GrFullRequest, c: GrContext): CountryCheck[] {
   );
   const suspension = investorSuspensionCheck(req, c);
   if (suspension) checks.push(suspension);
-  if (!renewal && filingDate >= p.migrationCodeFrom.value) {
+  if (greeceInvestorInitialChecks(req, a).protection) {
     const protection = a.protectionStatus;
     checks.push(
       c.check(

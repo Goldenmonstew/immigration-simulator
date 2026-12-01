@@ -1,4 +1,7 @@
-import { greeceFull2026_11 } from '@uk-immigration/policy-data';
+import {
+  greeceInvestorInitialChecks,
+  type GrFullRequest,
+} from '@uk-immigration/engine';
 import type { grFormZh } from '../i18n/countries/greece-form';
 
 type Suffix<P extends string> =
@@ -261,7 +264,10 @@ export const commonSections = (
         label: 'insurer',
         when: isPrivate,
       }),
-      bool('explicitlyCoversGreece', { when: isPrivate }),
+      bool('explicitlyCoversGreece', {
+        hint: 'explicitlyCoversGreece',
+        when: isPrivate,
+      }),
       num('disabilityEur', { when: isPrivate }),
       num('medicalEur', { when: isPrivate }),
       num('hospitalEur', { when: isPrivate }),
@@ -536,16 +542,13 @@ const familyKinds = [
   'child',
   'other',
 ] as const;
-const p = greeceFull2026_11.values;
 export const goldenVisaSections = (
-  simulationDate: string,
+  context: Pick<GrFullRequest, 'simulationDate' | 'citizenship' | 'pathways'>,
   legacyNationality = false,
 ): Partial<Record<GreeceSection, GreeceField[]>> => {
-  const filingDate = (answers: Answers) =>
-    typeof answers.overseasFilingDate === 'string' && answers.overseasFilingDate
-      ? answers.overseasFilingDate
-      : simulationDate;
   const transition = is('regime', 'transition');
+  const initialChecks = ({ stage, overseasFilingDate }: Answers) =>
+    greeceInvestorInitialChecks(context, { stage, overseasFilingDate });
   return {
     gvApplication: [
       choice('stage', ['initial', 'renewal']),
@@ -559,19 +562,14 @@ export const goldenVisaSections = (
           ...(legacyNationality ? ['russian-belarusian' as const] : []),
         ],
         {
-          when: (a) =>
-            a.stage === 'initial' &&
-            filingDate(a) >= p.gvRussianSuspensionFrom.value,
+          when: (a) => initialChecks(a).nationality,
         },
       ),
       choice(
         'protectionStatus',
         ['greece-protection', 'foreign-protection', 'no-protection'],
         {
-          when: (a) =>
-            a.stage === 'initial' &&
-            simulationDate >= p.migrationCodeFrom.value &&
-            filingDate(a) >= p.migrationCodeFrom.value,
+          when: (a) => initialChecks(a).protection,
         },
       ),
       date('overseasFilingDate'),
@@ -595,7 +593,7 @@ export const goldenVisaSections = (
         when: (a) => transition(a) || earlierFirstFiling(a),
       }),
       date('closingDate', { hint: 'closingDate' }),
-      bool('replacementProperty'),
+      bool('replacementProperty', { hint: 'replacementProperty' }),
       int('originalPropertyCount', {
         when: (a) =>
           transition(a) &&

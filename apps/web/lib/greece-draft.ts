@@ -150,7 +150,7 @@ const groupSections = {
 
 export function goldenVisaDraftSections(draft: GreeceDraft) {
   return goldenVisaSections(
-    draft.simulationDate,
+    draft,
     draft.goldenVisa?.investorNationality === 'russian-belarusian',
   );
 }
@@ -227,6 +227,32 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
+function isEmptyEnum(field: GreeceField, value: unknown) {
+  return (
+    (value === '' &&
+      (field.type === 'choice' ||
+        field.type === 'choice-set' ||
+        field.type === 'date-or' ||
+        (field.type === 'boolean' && field.extra !== undefined))) ||
+    (field.type === 'choice-set' && Array.isArray(value) && value.includes(''))
+  );
+}
+
+// Check raw saved answers, including fields currently hidden by the questionnaire.
+function hasEmptyEnum(fields: GreeceField[], record: unknown): boolean {
+  if (!isRecord(record)) return false;
+  return fields.some((field) => {
+    const value = record[field.name];
+    if (field.type === 'group') return hasEmptyEnum(field.fields, value);
+    if (field.type === 'list')
+      return (
+        Array.isArray(value) &&
+        value.some((row) => hasEmptyEnum(field.fields, row))
+      );
+    return isEmptyEnum(field, value);
+  });
+}
+
 function checkFields(
   fields: GreeceField[],
   record: unknown,
@@ -239,10 +265,7 @@ function checkFields(
     if (field.when && !field.when(answers)) continue;
     const id = `${prefix}-${field.name}`;
     const value = answers[field.name];
-    if (
-      value === undefined ||
-      (value === '' && field.name !== 'protectionStatus')
-    ) {
+    if (value === undefined || (value === '' && !isEmptyEnum(field, value))) {
       if (required && field.required) errors[id] = 'gr.error.required';
       continue;
     }
@@ -532,10 +555,7 @@ const groupKeys = [
 ] as const;
 const listKeys = ['permits', 'trips', 'backlogRenewals', 'changes'] as const;
 
-export function decodeGreeceDraft(
-  value: unknown,
-  mode: DraftReadMode = false,
-): GreeceDraft | undefined {
+function parseGreeceDraft(value: unknown): GreeceDraft | undefined {
   if (
     !isRecord(value) ||
     value.version !== 1 ||
@@ -551,18 +571,41 @@ export function decodeGreeceDraft(
     )
   )
     return undefined;
-  const draft = value as unknown as GreeceDraft;
+  return value as unknown as GreeceDraft;
+}
+
+export function decodeGreeceDraft(
+  value: unknown,
+  mode: DraftReadMode = false,
+): GreeceDraft | undefined {
+  const draft = parseGreeceDraft(value);
+  if (!draft) return undefined;
   const steps = greeceSteps(draft);
   if (!steps.some(({ step }) => step === draft.step)) return undefined;
   // A draft in progress is checked step by step when the user continues.
-  if (mode !== true && !draft.completed) return draft;
-  for (const { step } of steps) {
-    if (!Object.keys(checkStep(draft, step, true)).length) continue;
-    // A result link with a missing or invalid answer reopens the questionnaire there.
-    return mode === 'show-correction'
-      ? { ...draft, completed: false, step }
-      : undefined;
-  }
+  if (mode === true || draft.completed)
+    for (const { step } of steps) {
+      if (!Object.keys(checkStep(draft, step, true)).length) continue;
+      // A result link with a missing or invalid answer reopens the questionnaire there.
+      return mode === 'show-correction'
+        ? { ...draft, completed: false, step }
+        : undefined;
+    }
+  if (
+    (draft.pathways as string[]).includes('') ||
+    hasEmptyEnum(draftFields, draft) ||
+    hasEmptyEnum(
+      Object.values(goldenVisaDraftSections(draft)).flat(),
+      draft.goldenVisa,
+    ) ||
+    Object.entries(groupSections).some(([key, sections]) =>
+      hasEmptyEnum(
+        Object.values(sections).flatMap((fields) => fields ?? []),
+        draft[key as keyof typeof groupSections],
+      ),
+    )
+  )
+    return undefined;
   return draft;
 }
 
@@ -571,7 +614,7 @@ export function restoreStoredGreeceDraft(
   draft: GreeceDraft,
   forResult = false,
 ): GreeceDraft {
-  if (!decodeGreeceDraft({ ...draft, completed: false, step: 0 }))
+  if (!parseGreeceDraft({ ...draft, completed: false, step: 0 }))
     return createGreeceDraft();
   for (const { step } of greeceSteps(draft))
     if (
