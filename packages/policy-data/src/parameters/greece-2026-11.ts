@@ -280,6 +280,18 @@ const official = {
     'SRC-550',
     'https://diavgeia.gov.gr/doc/%CE%A8%CE%A3%CE%99746%CE%9C%CE%94%CE%A8%CE%9F-%CE%94%CE%A7%CE%9C',
   ],
+  F66: [
+    'SRC-665',
+    'https://diavgeia.gov.gr/doc/%CE%A1%CE%A11%CE%9946%CE%9C%CE%94%CE%A8%CE%9F-%CE%93%CE%A3%CE%98',
+  ],
+  F67: [
+    'SRC-666',
+    'https://migration.gov.gr/wp-content/uploads/2025/03/2024.10.25_%CE%91%CE%9B%CE%9B%CE%91%CE%93%CE%95%CE%A3-%CE%93%CE%93_%CE%95%CE%B9%CE%B4%CE%B9%CE%BA%CF%8C%CF%84%CE%B5%CF%81%CE%B1-%CE%98%CE%AD%CE%BC%CE%B1%CF%84%CE%B1-%CE%95%CF%80%CE%B5%CE%BD%CE%B4%CF%85%CF%84%CE%B9%CE%BA%CF%8E%CE%BD-%CE%91%CE%B4%CE%B5%CE%B9%CF%8E%CE%BD-%CE%94%CE%B9%CE%B1%CE%BC%CE%BF%CE%BD%CE%AE%CF%82.pdf',
+  ],
+  F68: [
+    'SRC-667',
+    'https://migration.gov.gr/wp-content/uploads/2025/03/%CE%88%CE%B3%CE%B3%CF%81%CE%B1%CF%86%CE%BF_%CF%85%CF%80%CE%B1%CE%B3%CF%89%CE%B3%CE%AE-%CF%83%CF%84%CE%BF%CE%BD-%CE%9A%CF%8E%CE%B4%CE%B9%CE%BA%CE%B1-%CE%B4%CE%B9%CE%BA%CE%B1%CE%B9%CE%BF%CF%8D%CF%87%CF%89%CE%BD-%CE%B4%CE%B9%CE%B5%CE%B8%CE%BD%CE%BF%CF%8D%CF%82-%CF%80%CF%81%CE%BF%CF%83%CF%84%CE%B1%CF%83%CE%AF%CE%B1%CF%82_FINAL-1.pdf',
+  ],
 } as const;
 
 export function grSource(
@@ -757,6 +769,12 @@ export const greeceFull2026_11 = {
       value: 1,
       sources: [grSource('F65', 'Circular 1/2026, Annex row 3, p. 24')],
     },
+    // Annex row 8: the article 64(4) transition in the former high-value zones covers one property;
+    // row 9 elsewhere admits several (PD-445).
+    gvTransitionHighPropertyLimit: {
+      value: 1,
+      sources: [grSource('F65', 'Circular 1/2026, Annex rows 8–9, p. 25')],
+    },
     // Former high-value zones of the €500,000 tier (ν. 5007/2022 art. 91), as listed in the annex.
     gvLegacyHighZones: {
       value:
@@ -769,6 +787,31 @@ export const greeceFull2026_11 = {
     gvEarlierCircularFrom: {
       value: '2026-04-21',
       sources: [grSource('F65', 'Circular 1/2026, p. 1 (date and ΑΔΑ)')],
+    },
+    gvRegistrationGuidanceFrom: {
+      value: '2024-10-25',
+      sources: [
+        grSource('F67', 'document 265272, p. 2, section II'),
+        grSource('F65', 'Circular 1/2026, Clarification 4, p. 6'),
+      ],
+    },
+    gvInsuranceSupplementDays: {
+      value: 30,
+      sources: [grSource('F65', 'Circular 1/2026, Clarification 19, p. 21')],
+    },
+    gvNationalitySuspensionPossibleFrom: {
+      value: '2022-02-28',
+      sources: [grSource('F66', 'document 186958, p. 1, cited decisions')],
+    },
+    gvNationalitySuspensionConfirmedFrom: {
+      value: '2022-04-01',
+      sources: [
+        grSource('F66', 'document 186958, pp. 1–2, point δ'),
+        grSource(
+          'F65',
+          'Circular 1/2026, Clarifications 12 and 22, pp. 17–18, 22–23',
+        ),
+      ],
     },
     // Completion (final contract and full payment) for the all-areas tier.
     gvEarlierAllAreasBy: {

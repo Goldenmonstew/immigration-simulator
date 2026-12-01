@@ -1634,3 +1634,8 @@
 | 1926 | 任务 156（Fable）：英国首页的视觉基线换成 CI 基线工作流在本分支上生成的新图（标题带国名；其余四张基线逐字节未变）。 | apps/e2e/tests/__screenshots__/site.spec.ts/home.png |
 | 2200 | 任务 159：登记 SRC-665（移民部 186958/1.4.2022，俄罗斯与白俄罗斯公民申请暂停），SRC-368 追加 27/03/2026 立法变动的补查结论；PD-445 扩到过渡投资（附件第 8–9 行），新增 PD-535（说明 19 与第 10(11) 条保险补交）、PD-536（登记申请凭证的起始日）、PD-537（俄白双重国籍）、PD-538（暂停起始日） | `docs/SOURCES.md`、`docs/pending-details.md` |
 | 2201 | 任务 159：过渡投资（`transition`）边界表测试，区位 × 房产数 × 完成路径 36 格，先固定现有行为（房产数不影响 GV-10、GV-04） | `packages/engine/test/greece-property-family.test.ts` |
+| 2202 | 任务 159：从移民部官网核对并登记文件 265272、19522，补记第 6/2024 号通函及 309573 年底指引；更新 SRC-368 的补查记录，按原文厘清 PD-535 至 PD-538 | `docs/SOURCES.md`、`docs/pending-details.md` |
+| 2203 | 任务 159：实现过渡房产数、登记申请凭证历史窗口、保险补件与境外递件的适用判断、俄白首签暂停和保护状态检查；补投资者及家属的递件、续期说明与边界测试 | `packages/policy-data/src/parameters/greece-2026-11.ts`、`packages/engine/src/greece-common.ts`、`packages/engine/src/greece-full.ts`、`packages/engine/src/greece-property-family.ts`、`packages/engine/test/greece-property-family.test.ts`、`packages/engine/test/greece-projection.test.ts` |
+| 2204 | 任务 159：同步希腊问卷、结果、对比和政策页；验证新增首签答案回读、旧草稿待答、隐藏答案移除及模拟日比较 | `apps/web/i18n/countries/greece-form.ts`、`apps/web/i18n/countries/greece.ts`、`apps/web/lib/greece-fields.ts`、`apps/web/lib/greece-policy.ts`、`apps/web/lib/greece-whatif.ts`、`apps/web/lib/sources.ts`、`apps/web/test/greece.test.tsx` |
+| 2205 | 任务 159：核对希腊游戏已有角色从结局链接回读时的判断一致性，覆盖与 Β.5 无关的存档和草稿 | `apps/web/test/greece-game.test.tsx` |
+| 2206 | 任务 159：整理通函说明 1–23 对照表、快照归档交接及本地验收结果 | `docs/tasks/reports/159-gr-followups.md` |

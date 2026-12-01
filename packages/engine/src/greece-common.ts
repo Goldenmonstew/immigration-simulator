@@ -431,7 +431,10 @@ export function commonChecks(
   const reunion = id === 'GR-FAMILY-TCN';
   const entry = req.entry;
   const kind = work ? req.work?.permit : undefined;
-  const initialGold = id === 'GR-GOLDEN-VISA' && procedure.entry;
+  const investor = id === 'GR-GOLDEN-VISA';
+  const initialGold = investor && procedure.entry;
+  const investorCircular =
+    investor && req.simulationDate >= p.gvEarlierCircularFrom.value;
   const overseas = initialGold && overseasInvestorFiling(req);
   if (procedure.card) {
     const docs = req.filingDocuments;
@@ -472,9 +475,29 @@ export function commonChecks(
         [
           grSource('F21', 'arts. 1, 2(α, ε, στ), p. 2'),
           grSource('F16', 'art. 171(1)–(2), pp. 103–104'),
+          ...(investorCircular
+            ? [
+                grSource(
+                  'F65',
+                  'Circular 1/2026, point 6 and Clarification 21, pp. 9–11, 22',
+                ),
+              ]
+            : []),
         ],
-        '备妥本手续的申请表、身份证件副本及适用的授权、住址和联系资料。首签时若已有文件未载出生地，须补拉丁字母声明。依法应付申请费时须有缴费凭证。',
-        'Prepare the procedure form, identity document copy and applicable mandate, address and contact details. At initial grant declare the place of birth in Latin characters if absent from other documents. Provide the payment receipt where an application fee is due.',
+        '备妥本手续的申请表、身份证件副本及适用的授权、住址和联系资料。首签时若已有文件未载出生地，须补拉丁字母声明。依法应付申请费时须有缴费凭证。' +
+          (investorCircular
+            ? '除已获准无护照例外者外，须提交有效护照或认可旅行证件的全部页面，经公共机关或授权律师认证，并附适用的入境签证。本人递件时须在希腊境内；代理律师须经 Ολομέλεια 门户递件。在希腊签署可用公证授权或经 ΚΕΠ 认证的授权；用 gov.gr 电子授权的须证明签署时人在希腊。' +
+              (initialGold
+                ? '尚未入境的首签可用希腊领事授权，或由境外有权机关或公证人出具并附 Apostille 或希腊领事认证的授权。'
+                : '境外续期可用首签已使用或远早于续期签署的希腊授权，由代理律师声明授权未撤销；更换律师时可用希腊领事或经 Apostille 或领事认证的境外授权。')
+            : ''),
+        'Prepare the procedure form, identity document copy and applicable mandate, address and contact details. At initial grant declare the place of birth in Latin characters if absent from other documents. Provide the payment receipt where an application fee is due.' +
+          (investorCircular
+            ? ' Supply a certified copy of the entire valid passport or recognised travel document and any required visa, unless you have an approved passport exemption. A public authority or authorised lawyer can certify the copy. File in person while in Greece or through a lawyer via Ολομέλεια. In Greece use a notarial or ΚΕΠ-certified mandate, or a gov.gr mandate with proof the signer was in Greece.' +
+              (initialGold
+                ? ' Before first entry, use a Greek consular mandate or one from a competent foreign authority or notary with an apostille or Greek consular legalisation.'
+                : ' For renewal from abroad, reuse the Greek mandate from the initial grant or one signed well before renewal, with a lawyer’s declaration that it has not been revoked. A new lawyer may use a Greek consular or duly apostilled or legalised foreign mandate.')
+            : ''),
       ),
     );
   }
@@ -618,17 +641,24 @@ export function commonChecks(
           insuranceMet(
             req.insurance,
             procedure.insurance,
-            id === 'GR-GOLDEN-VISA' && !initialGold,
+            investor && !initialGold && !investorCircular,
           ),
         overseas
           ? [...p.privateInsurance.sources, ...p.investorEntryMonths.sources]
-          : p.privateInsurance.sources,
+          : [
+              ...p.privateInsurance.sources,
+              ...(investorCircular ? p.gvInsuranceSupplementDays.sources : []),
+            ],
         overseas
           ? `可由代理人递件，须在递件后 ${p.investorEntryMonths.value} 个月内入境并补交合格医保凭证。`
-          : '私保须核对全年三项保额、最高自付比例及免赔和除外条款。境外保险须明示保障在希停留期间的相应风险及给付。核对递件日保障；续期有既往断保时另核同期失业给付或获认可的不可抗力。',
+          : investorCircular
+            ? '私保须核对递件日保障、三项保额、自付比例及免赔和除外条款。境外保单须明确覆盖希腊。'
+            : '私保须核对全年三项保额、最高自付比例及免赔和除外条款。境外保险须明示保障在希停留期间的相应风险及给付。核对递件日保障；续期有既往断保时另核同期失业给付或获认可的不可抗力。',
         overseas
           ? `Filing by mandate is permitted. Enter and provide qualifying insurance within ${p.investorEntryMonths.value} months of filing.`
-          : 'Check the three annual limits, maximum copay, deductibles, exclusions and policy term. A foreign insurer must expressly cover the required risks and benefits during residence in Greece. Check coverage at filing and, on renewal, evidence of unemployment benefits or accepted force majeure for past gaps.',
+          : investorCircular
+            ? 'Check the private policy in force at filing, including the three annual limits, copay, deductibles and exclusions. A foreign policy must expressly cover Greece.'
+            : 'Check the three annual limits, maximum copay, deductibles, exclusions and policy term. A foreign insurer must expressly cover the required risks and benefits during residence in Greece. Check coverage at filing and, on renewal, evidence of unemployment benefits or accepted force majeure for past gaps.',
       ),
     );
   }

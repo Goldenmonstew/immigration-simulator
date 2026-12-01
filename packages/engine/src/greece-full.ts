@@ -29,6 +29,7 @@ import {
   type GrCommonAnswers,
 } from './greece-common';
 import {
+  investorSuspensionCheck,
   propertyFamilyChecks,
   type GrPropertyFamilyAnswers,
 } from './greece-property-family';
@@ -872,13 +873,16 @@ export function evaluateGreeceFull(req: GrFullRequest): CountryResult {
         'This date predates the Migration Code covered here. Verify the provisions in force at that time.',
         ['PD-300'],
       );
+      // The suspension was already in force under the preceding Migration Code.
+      const suspension =
+        id === 'GR-GOLDEN-VISA' ? investorSuspensionCheck(req, c) : undefined;
       return {
         id,
         title: c.L(titles[id][0], titles[id][1]),
-        status: 'UNKNOWN',
-        checks: [scope, version],
+        status: suspension?.status === 'NOT_MET' ? 'NOT_MET' : 'UNKNOWN',
+        checks: [scope, version, ...(suspension ? [suspension] : [])],
         assumptions: [],
-        pendingDetails: ['PD-300'],
+        pendingDetails: ['PD-300', ...(suspension?.pendingDetails ?? [])],
       };
     }
     const { filing, on, waitsFromReview } = filingUnderApplicableLaw(

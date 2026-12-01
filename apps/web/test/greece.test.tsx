@@ -1110,7 +1110,7 @@ test('the policy catalogue lists every condition a result shows (review98-1 item
   expect(rules.get('GR-NATIONALITY-TIME')).toMatchObject({
     pendingDetails: ['PD-106', 'PD-109'],
   });
-  expect(rules.size).toBe(103);
+  expect(rules.size).toBe(105);
   // The engine attaches PD-314 to GF-03, PD-315 to EF-03 and PD-319 to C-02
   // and FT-01, never to GF-08, EF-02 or WK-09.
   for (const id of ['GF-08', 'EF-02', 'WK-09'])
@@ -1477,6 +1477,101 @@ test('fees, the oath, reporting duties and the two renewal windows are labelled 
     expect(html).toContain(`· ${t(`country.check.${kind}`)}`);
 });
 
+test('task 159 investor answers read back, reject unknown values and leave old links open', () => {
+  const old = routeDraft({
+    simulationDate: '2026-11-23',
+    pathways: ['GR-GOLDEN-VISA'],
+    goldenVisa: { stage: 'initial', regime: 'current' },
+  });
+  const decoded = decodeDraft(gr, encodeDraft(gr, old));
+  expect(decoded).toEqual(old);
+  expect(checkOf(decoded!, 'GV-11')?.status).toBe('UNKNOWN');
+  expect(checkOf(decoded!, 'GV-12')?.status).toBe('UNKNOWN');
+
+  const newAnswers = {
+    investorNationality: 'russian-belarusian-dual',
+    protectionStatus: 'foreign-protection',
+  } as const;
+  const answered: GreeceDraft = {
+    ...old,
+    goldenVisa: { ...old.goldenVisa, ...newAnswers },
+  };
+  expect(decodeDraft(gr, encodeDraft(gr, answered))).toEqual(answered);
+  expect(checkOf(answered, 'GV-11')).toMatchObject({
+    status: 'UNKNOWN',
+    pendingDetails: ['PD-537'],
+  });
+  expect(checkOf(answered, 'GV-12')?.status).toBe('MET');
+  for (const name of Object.keys(newAnswers))
+    expect(
+      decodeGreeceDraft({
+        ...answered,
+        goldenVisa: { ...answered.goldenVisa, [name]: 'unrecognised-answer' },
+      }),
+    ).toBeUndefined();
+
+  const renewal: GreeceDraft = {
+    ...answered,
+    goldenVisa: { ...answered.goldenVisa, stage: 'renewal' },
+  };
+  const renderedFields = (draft: GreeceDraft) =>
+    render(
+      GreeceSimulatePage().props.children({
+        draft: { ...draft, step: 5 },
+        errors: {},
+        update: () => {},
+      }),
+    );
+  for (const name of Object.keys(newAnswers)) {
+    expect(renderedFields(answered)).toContain(`id="gr-goldenVisa-${name}"`);
+    expect(renderedFields(renewal)).not.toContain(`id="gr-goldenVisa-${name}"`);
+    expect(greeceRequest(renewal).goldenVisa).not.toHaveProperty(name);
+    expect(
+      decodeDraft(gr, encodeDraft(gr, renewal))?.goldenVisa,
+    ).not.toHaveProperty(name);
+  }
+});
+
+test('task 159 compares the suspension across filing dates and links its policy sources', () => {
+  const before = routeDraft({
+    simulationDate: '2022-03-31',
+    citizenship: 'third-country',
+    pathways: ['GR-GOLDEN-VISA'],
+    goldenVisa: {
+      stage: 'initial',
+      regime: 'current',
+      investorNationality: 'russian-belarusian',
+    },
+  });
+  const after = gr.whatif.apply(before, {
+    ...gr.whatif.initial(before),
+    simulationDate: '2022-04-01',
+  });
+  expect(gr.whatif.focusForRule('GV-11', 'GR-GOLDEN-VISA')).toBe('date');
+  expect(checkOf(before, 'GV-11')).toMatchObject({
+    status: 'UNKNOWN',
+    pendingDetails: ['PD-538'],
+  });
+  expect(checkOf(after, 'GV-11')?.status).toBe('NOT_MET');
+  const assessed = (draft: GreeceDraft) =>
+    gr.run(draft, 'en').columns[0].pathways[0];
+  expect(assessed(before)).toMatchObject({
+    status: 'UNKNOWN',
+    pendingDetails: ['PD-300', 'PD-538'],
+  });
+  expect(assessed(after).status).toBe('NOT_MET');
+  const rules = gr.policy.rules[gr.policy.displayedRuleSets[0].id];
+  expect(rules.find(({ id }) => id === 'GV-11')).toMatchObject({
+    pendingDetails: ['PD-537', 'PD-538'],
+    sources: expect.arrayContaining([
+      expect.objectContaining({ srcId: 'SRC-665' }),
+    ]),
+  });
+  expect(rules.find(({ id }) => id === 'GV-12')?.sources).toContainEqual(
+    expect.objectContaining({ srcId: 'SRC-667' }),
+  );
+});
+
 test('investor regime: old drafts keep their meaning and an earlier-threshold first filing reads back', () => {
   type Regime = NonNullable<GreeceDraft['goldenVisa']>['regime'];
   const investor = (regime: Regime) =>
@@ -1504,7 +1599,7 @@ test('investor regime: old drafts keep their meaning and an earlier-threshold fi
 test('review143-1: drafts saved before the new investor answers read back with those checks open', () => {
   const golden = (goldenVisa: NonNullable<GreeceDraft['goldenVisa']>) =>
     routeDraft({ pathways: ['GR-GOLDEN-VISA'], goldenVisa });
-  // The three earlier regimes keep their conclusions without the new answers.
+  // Old drafts read back even if they lack a property count for a transition.
   const transition = golden({
     stage: 'initial',
     regime: 'transition',
@@ -1517,7 +1612,7 @@ test('review143-1: drafts saved before the new investor answers read back with t
     replacementProperty: false,
   });
   expect(decodeGreeceDraft(transition)).toEqual(transition);
-  expect(checkOf(transition, 'GV-10')?.status).toBe('MET');
+  expect(checkOf(transition, 'GV-10')?.status).toBe('UNKNOWN');
   expect(
     checkOf(
       golden({

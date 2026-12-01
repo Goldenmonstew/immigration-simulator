@@ -86,6 +86,10 @@ const focusByCondition: Record<string, Focus> = {
   'WK-04': 'pay',
   'FT-02': 'sponsor',
   'GV-01': 'investment',
+  'GV-03': 'date',
+  'GV-06': 'date',
+  'GV-11': 'date',
+  'GV-12': 'date',
 };
 
 // The engine compares the annual Blue Card salary only in the year of the

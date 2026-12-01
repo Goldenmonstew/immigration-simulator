@@ -161,6 +161,10 @@ export const grFormZh = {
   'gr.field.blankPages': '空白页数',
   'gr.field.expectedDeparture': '预计离开希腊的日期',
   'gr.field.euFamilyEntryEvidenceAccepted': '有其他获认可的自由流动入境证明',
+  'gr.hint.overseasInvestorMandate':
+    '未入境首签可用希腊领事授权，或境外有权机关出具并加附 Apostille 或希腊领事认证的授权。',
+  'gr.hint.investorFormReady':
+    'Β.5 申请须附有效护照或认可旅行证件的全部页面认证副本和适用签证，获准无护照例外的除外。代理律师须核对授权材料，并通过 Ολομέλεια 门户递件。',
   'gr.field.overseasInvestorMandate':
     '已办理领事认证或公证的境外投资递件授权书',
   'gr.field.publicOrder': '公共秩序与安全审查结果',
@@ -304,6 +308,23 @@ export const grFormZh = {
   'gr.field.feeClass': '申请费档',
   'gr.field.publicationDate': '入籍决定刊登公报的日期',
   'gr.field.oathDate': '宣誓日期',
+  'gr.field.investorNationality': '投资者国籍（首签）',
+  'gr.option.russian-belarusian': '以俄罗斯或白俄罗斯国籍办理',
+  'gr.option.russian-belarusian-dual': '持俄白国籍之一，同时以其他国籍办理',
+  'gr.option.other-nationality': '不持俄罗斯或白俄罗斯国籍',
+  'gr.field.protectionStatus': '国际或辅助保护状态',
+  'gr.option.greece-protection':
+    '在希腊申请国际保护中，或已获希腊国际或辅助保护',
+  'gr.option.foreign-protection': '仅由其他国家授予保护',
+  'gr.option.no-protection': '无上述保护或待决申请',
+  'gr.hint.propertyCount':
+    '过渡投资在原高价区限单处。原其他地区的多处投资按通函附件与正文的冲突列为待确认。现行档的同楼、同一契约、辅助用途车位和储藏室可随主房产计算。',
+  'gr.hint.retainsInvestment':
+    '如更换投资房产，核实是否先完成合格的新投资、通知主管机构，再售旧房。近期 Ε9 或地籍摘录可证明持续持有产权。',
+  'gr.hint.worksInGreeceUnderThisPermit':
+    '包括为自己的公司实际工作、担任法定代表人或执行董事。可在不为公司工作的情况下行使股东或非执行董事权利。',
+  'gr.hint.investorFamilyDocuments':
+    '双方子女与尊亲属可直接依附投资者，即使另一方未办卡；境外登记的民事伴侣关系也可提交。',
   'gr.field.overseasFilingDate': '境外授权递件日',
   'gr.field.overseasEvidenceCompletedOn': '入境后补齐保险与生物信息的日期',
   'gr.field.regime': '适用制度',
@@ -340,7 +361,7 @@ export const grFormZh = {
     '曾持投资者许可，已失效且已过逾期续期期限，失去续期资格',
   'gr.field.notaryUnavailableSubstituteReady':
     '无法取得公证人证明，且买卖合同与付清价款的公证书两份替代文件已齐备',
-  'gr.field.registeredTransferEvidence': '已完成产权登记',
+  'gr.field.registeredTransferEvidence': '产权或租约登记的证明',
   'gr.field.registrationProofSubmittedAtGrant': '首签时已提交登记完成证明',
   'gr.field.e9DeclarationCopy': 'Ε9 申报副本',
   'gr.field.companyOwnershipDocumentsReady': '持有公司全部股权的证明',
@@ -932,6 +953,10 @@ export const grFormEn: Record<keyof typeof grFormZh, string> = {
   'gr.field.expectedDeparture': 'Expected date of leaving Greece',
   'gr.field.euFamilyEntryEvidenceAccepted':
     'Other accepted evidence of entry under EU free movement',
+  'gr.hint.overseasInvestorMandate':
+    'Before entering Greece, use a Greek consular mandate or a competent foreign authority’s mandate with an apostille or Greek consular legalisation.',
+  'gr.hint.investorFormReady':
+    'For Β.5, include a certified copy of the entire valid passport or recognised travel document and any required visa, unless the passport exemption applies. A lawyer checks the mandate and files via Ολομέλεια.',
   'gr.field.overseasInvestorMandate':
     'Consular or notarised mandate to file the investment application before entry',
   'gr.field.publicOrder': 'Public order and security assessment',
@@ -1096,6 +1121,25 @@ export const grFormEn: Record<keyof typeof grFormZh, string> = {
   'gr.field.feeClass': 'Fee class',
   'gr.field.publicationDate': 'Gazette publication date',
   'gr.field.oathDate': 'Oath date',
+  'gr.field.investorNationality': 'Investor nationality for initial filing',
+  'gr.option.russian-belarusian': 'Applying as a Russian or Belarusian citizen',
+  'gr.option.russian-belarusian-dual':
+    'Also a Russian or Belarusian citizen, applying under another nationality',
+  'gr.option.other-nationality':
+    'Holds neither Russian nor Belarusian citizenship',
+  'gr.field.protectionStatus': 'International or subsidiary protection status',
+  'gr.option.greece-protection':
+    'Greek international protection claim pending, or protection granted by Greece',
+  'gr.option.foreign-protection': 'Protection granted only by another country',
+  'gr.option.no-protection': 'None of the above',
+  'gr.hint.propertyCount':
+    'A transitional investment in a former high-value zone is limited to one property. For multiple properties elsewhere, the annex and circular give different instructions. For current tiers, ancillary parking and storage in the same building bought under the same deed can count with the main property.',
+  'gr.hint.retainsInvestment':
+    'If you replace the property, check that the qualifying new investment was completed and reported to the authority before selling the original. A recent Ε9 or cadastral extract can document continued ownership.',
+  'gr.hint.worksInGreeceUnderThisPermit':
+    'Include work for your own company and acting as a legal representative or executive director. You may exercise shareholder or non-executive director rights without working for the company.',
+  'gr.hint.investorFamilyDocuments':
+    'Either partner’s children and ascendants can qualify through the investor even if the other partner does not apply. A civil partnership registered abroad may be documented.',
   'gr.field.overseasFilingDate': 'Filed from abroad on',
   'gr.field.overseasEvidenceCompletedOn':
     'Insurance and biometrics completed after entry on',
@@ -1136,7 +1180,8 @@ export const grFormEn: Record<keyof typeof grFormZh, string> = {
     'Earlier investor permit lapsed and the late-renewal period has passed, so it can no longer be renewed',
   'gr.field.notaryUnavailableSubstituteReady':
     'The notary’s certificate cannot be obtained, and both substitutes (purchase contract and settlement deed) are available',
-  'gr.field.registeredTransferEvidence': 'Registration completed',
+  'gr.field.registeredTransferEvidence':
+    'Evidence of property or lease registration',
   'gr.field.registrationProofSubmittedAtGrant':
     'Registration proof submitted at the initial grant',
   'gr.field.e9DeclarationCopy': 'Copy of the Ε9 declaration',

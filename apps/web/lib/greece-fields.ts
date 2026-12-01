@@ -204,7 +204,9 @@ export const commonSections = (
       date('expectedDeparture', { hint: 'expectedDeparture' }),
     ]),
     ...(euFamily ? [bool('euFamilyEntryEvidenceAccepted')] : []),
-    ...(goldenVisa ? [bool('overseasInvestorMandate')] : []),
+    ...(goldenVisa
+      ? [bool('overseasInvestorMandate', { hint: 'overseasInvestorMandate' })]
+      : []),
   ],
   conduct: [
     choice('publicOrder', ['clear', 'review', 'adverse']),
@@ -218,7 +220,8 @@ export const commonSections = (
   ],
   filing: [
     group('filingDocuments', [
-      ...flags('formReady', 'feeReceiptReady', 'feeExemptionDocumented'),
+      bool('formReady', goldenVisa ? { hint: 'investorFormReady' } : {}),
+      ...flags('feeReceiptReady', 'feeExemptionDocumented'),
     ]),
     choice('biometrics', [
       'provided',
@@ -535,6 +538,16 @@ export const goldenVisaSections: Partial<Record<GreeceSection, GreeceField[]>> =
   {
     gvApplication: [
       choice('stage', ['initial', 'renewal']),
+      choice(
+        'investorNationality',
+        ['russian-belarusian', 'russian-belarusian-dual', 'other-nationality'],
+        { when: is('stage', 'initial') },
+      ),
+      choice(
+        'protectionStatus',
+        ['greece-protection', 'foreign-protection', 'no-protection'],
+        { when: is('stage', 'initial') },
+      ),
       date('overseasFilingDate'),
       date('overseasEvidenceCompletedOn'),
       choice(
@@ -572,7 +585,7 @@ export const goldenVisaSections: Partial<Record<GreeceSection, GreeceField[]>> =
       ),
       choice('zone', ['named-high-cost', 'other-mainland', 'other-island']),
       int('censusPopulation'),
-      int('propertyCount'),
+      int('propertyCount', { hint: 'propertyCount' }),
       num('qualifyingValueEur', { hint: 'qualifyingValueEur' }),
       choice('acquisition', ['purchase', 'inheritance', 'parental-gift']),
       num('assessedValueEur'),
@@ -638,15 +651,17 @@ export const goldenVisaSections: Partial<Record<GreeceSection, GreeceField[]>> =
         'long-tourist-sublet-with-services',
         'business-office',
       ]),
-      bool('worksInGreeceUnderThisPermit'),
-      bool('retainsInvestment'),
+      bool('worksInGreeceUnderThisPermit', {
+        hint: 'worksInGreeceUnderThisPermit',
+      }),
+      bool('retainsInvestment', { hint: 'retainsInvestment' }),
       bool('listedRestorationComplete'),
     ],
     gvFamily: [
       list('family', [
         choice('kind', familyKinds, { ...req, label: 'memberKind' }),
         date('birthDate'),
-        bool('filingDocumentsReady'),
+        bool('filingDocumentsReady', { hint: 'investorFamilyDocuments' }),
         bool('unmarriedWithRequiredCustody'),
         bool('incapacityDocumentedAndLivingAsDependant'),
         bool('convertingPreviousFamilyCard'),
