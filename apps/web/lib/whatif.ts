@@ -1,6 +1,9 @@
 import type { ComponentType } from 'react';
 import type { CountryCheck, CountryPathway } from '@uk-immigration/engine';
 import type { TranslationKey } from '../i18n';
+import type { CountryDraft, CountryModule } from './country-module';
+import { encodeDraft, linkedResultDraft } from './share';
+import { draftStorage } from './storage';
 
 export interface WhatIfTarget {
   focus: string;
@@ -34,6 +37,37 @@ export function parseWhatIfFocus(
   value: string | null,
 ): string | undefined {
   return value && Object.hasOwn(controls, value) ? value : undefined;
+}
+
+// Keep the displayed local draft in the tab, including answers omitted by its URL.
+let pendingDraft:
+  { countryId: string; hash: string; draft: CountryDraft } | undefined;
+
+export function rememberWhatIfDraft(
+  countryId: string,
+  hash: string,
+  draft: CountryDraft,
+) {
+  pendingDraft = { countryId, hash, draft };
+}
+
+export function readWhatIfDraft<D extends CountryDraft, K>(
+  country: CountryModule<D, K>,
+  hash: string,
+) {
+  const pending = pendingDraft;
+  pendingDraft = undefined;
+  const linked = linkedResultDraft(country, hash);
+  if (!linked) return { draft: draftStorage(country).draft, resultHash: '' };
+  if (linked.resultHash) return linked;
+  if (pending?.countryId === country.id && pending.hash === hash)
+    return { ...linked, draft: pending.draft as D };
+  // A reload or new tab can use the local draft if it matches this result.
+  const local = draftStorage(country).draft;
+  const encoded = new URLSearchParams(hash.slice(1)).get('draft');
+  return local && encodeDraft(country, local) === encoded
+    ? { ...linked, draft: local }
+    : linked;
 }
 
 // Keep the clicked path in its own country and tab, outside the URL.

@@ -1,14 +1,28 @@
 import { isValidElement, type ReactElement, type ReactNode } from 'react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import type { CountryResult } from '@uk-immigration/engine';
+import { earnedSettlement2026_11 } from '@uk-immigration/policy-data';
 import { ResultPage } from '../components/result-page';
+import { ResultView } from '../components/result-view';
 import { SavedScenarios } from '../components/saved-scenarios';
+import { WhatIfPageContent, WhatIfView } from '../components/whatif-lab';
 import { t } from '../i18n';
+import type { CountryDraft, CountryModule } from '../lib/country-module';
+import { japanModule as jp } from '../lib/japan-module';
+import { newZealandModule as nz } from '../lib/new-zealand-module';
 import { readPageResult } from '../lib/page-result';
-import { createDraft, draftReducer, type Draft } from '../lib/questionnaire';
-import { encodeDraft } from '../lib/share';
+import {
+  createDraft,
+  draftReducer,
+  visibleIncomeYears,
+  type Draft,
+} from '../lib/questionnaire';
+import { decodeDraft, encodeDraft } from '../lib/share';
 import { draftStorage, readScenarios } from '../lib/storage';
 import { ukModule as uk } from '../lib/uk-module';
 import { countryPath } from '../lib/site-countries';
+import { unitedStatesModule as us } from '../lib/united-states-module';
+import { readWhatIfDraft, rememberWhatIfDraft } from '../lib/whatif';
 
 // Components run outside React: hooks are answered by the mounted instance
 // being rendered, and effects run when the test settles it.
@@ -114,9 +128,12 @@ function mount(render: () => ReactNode) {
 
 const handlers: Record<string, () => void> = {};
 const storage = new Map<string, string>();
-const location = { hash: '', search: '' };
+const location = new URL('https://example.test/uk/result');
 beforeEach(() => {
   storage.clear();
+  location.pathname = '/uk/result';
+  location.hash = '';
+  location.search = '';
   vi.stubGlobal('localStorage', {
     getItem: (key: string) => storage.get(key) ?? null,
     setItem: (key: string, value: string) => storage.set(key, value),
@@ -125,6 +142,11 @@ beforeEach(() => {
     location,
     addEventListener: (type: string, fn: () => void) => (handlers[type] = fn),
     removeEventListener: () => {},
+  });
+  vi.stubGlobal('document', {
+    visibilityState: 'hidden',
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
   });
 });
 afterEach(() => {
@@ -346,4 +368,218 @@ test('a broken local draft is not replaced by a valid link (review129-5 risk 2)'
   );
   expect(storage.get('uk-immigration-draft-v1')).toBe('{broken');
   expect(readScenarios(uk).scenarios).toEqual([]);
+});
+
+test('comparison uses the displayed local draft, then matches storage on later opens', () => {
+  const shown = otherDraft();
+  shown.timeline.incomeYears.push({ taxYear: '2010-11', earnings: 123 });
+  const encoded = encodeDraft(uk, shown);
+  const hash = `#draft=${encoded}`;
+  const other = structuredClone(shown);
+  other.timeline.incomeYears.at(-1)!.earnings = 456;
+  draftStorage(uk, other);
+  expect(encodeDraft(uk, other)).toBe(encoded);
+
+  rememberWhatIfDraft(uk.id, hash, shown);
+  expect(readWhatIfDraft(uk, hash).draft).toBe(shown);
+  expect(readWhatIfDraft(uk, hash).draft).toEqual(other);
+
+  const sharedHash = `#s=${encoded}`;
+  expect(readWhatIfDraft(uk, sharedHash)).toEqual({
+    draft: decodeDraft(uk, encoded),
+    resultHash: sharedHash,
+  });
+  draftStorage(uk, otherDraft('1970-01-02'));
+  expect(readWhatIfDraft(uk, hash).draft).toEqual(decodeDraft(uk, encoded));
+  expect(readWhatIfDraft(uk, '#draft=invalid').draft).toBeUndefined();
+  expect(readWhatIfDraft(uk, '').draft?.timeline.dateOfBirth).toBe(
+    '1970-01-02',
+  );
+});
+
+function verifyComparison<D extends CountryDraft, K>(
+  country: CountryModule<D, K>,
+  original: D,
+  submitted: D,
+  restoreDate: Partial<K>,
+  checkId: string,
+  hidden: (draft: D) => unknown,
+) {
+  const status = (result?: CountryResult) =>
+    result?.columns
+      .flatMap(({ pathways }) => pathways)
+      .flatMap(({ checks }) => checks)
+      .find(({ id }) => id === checkId)?.status;
+  draftStorage(country, original);
+  const before = status(readPageResult(country, 'en').result);
+  expect(['MET', 'NOT_MET']).toContain(before);
+
+  // The questionnaire submits the completed edited draft to this storage slot.
+  draftStorage(country, submitted);
+  location.pathname = countryPath(country.id, 'result');
+  const resultPage = mount(() => ResultPage({ country }));
+  resultPage.settle();
+  const [result] = resultPage.find((element) => element.type === ResultView);
+  expect(status(result.props.result as CountryResult)).not.toBe(before);
+  const [link] = resultPage.find(
+    (element) => element.props.children === t('whatif.title', 'en'),
+  );
+  expect(link).toBeDefined();
+  const encoded = new URL(link.props.href as string, location).hash;
+  expect(
+    hidden(decodeDraft(country, encoded.slice('#draft='.length))!),
+  ).toBeUndefined();
+  (link.props.onNavigate as () => void)();
+  location.href = new URL(link.props.href as string, location).href;
+
+  const route = WhatIfPageContent({ country });
+  const comparisonPage = mount(() =>
+    (route.type as (props: typeof route.props) => ReactNode)(route.props),
+  );
+  comparisonPage.settle();
+  const [comparison] = comparisonPage.find(
+    (element) => element.type === WhatIfView,
+  );
+  expect(hidden(comparison.props.draft as D)).not.toBeUndefined();
+  const view = mount(() =>
+    WhatIfView({ country, draft: comparison.props.draft as D }),
+  );
+  view.settle();
+  const [lab] = view.find((element) => element.props.before !== undefined);
+  const labPage = mount(() =>
+    (lab.type as (props: typeof lab.props) => ReactNode)(lab.props),
+  );
+  const controls = () =>
+    labPage.find((element) => element.type === country.whatif.Controls)[0]
+      .props;
+  labPage.settle();
+  (controls().update as (patch: Partial<K>) => void)(restoreDate);
+  labPage.settle();
+  expect(controls().errors).toEqual({});
+  expect(
+    status(
+      readPageResult(country, 'en', controls().afterDraft as D, 'preview')
+        .result,
+    ),
+  ).toBe(before);
+  expect(draftStorage(country).draft?.simulationDate).toBe(
+    submitted.simulationDate,
+  );
+}
+
+test('UK comparison restores the earnings check after returning to the original date', () => {
+  const original = { ...otherDraft(), simulationDate: '2026-04-06' };
+  const parameters = earnedSettlement2026_11.values;
+  original.timeline.incomeYears = visibleIncomeYears(original).map(
+    (row, i) => ({
+      ...row,
+      earnings:
+        i < parameters.bestYears3Year.value.required
+          ? parameters.earningsThreshold3Year.value
+          : 0,
+    }),
+  );
+  const year = original.timeline.incomeYears[0].taxYear;
+  const submitted = {
+    ...draftReducer(original, { type: 'date', date: '2026-04-05' }),
+    completed: true,
+  };
+  verifyComparison(
+    uk,
+    original,
+    submitted,
+    { simulationDate: original.simulationDate },
+    'ES-EARNINGS-3Y',
+    (draft) =>
+      draft.timeline.incomeYears.find(({ taxYear }) => taxYear === year)
+        ?.earnings,
+  );
+});
+
+test('Japan comparison restores the continuous-stay check after returning to the original filing date', () => {
+  const original = {
+    ...jp.createDraft(),
+    completed: true,
+    simulationDate: '2026-11-21',
+    applicationDate: '2026-11-20',
+    stayStart: '2016-11-20',
+    permanentResidence: {
+      routes: [
+        {
+          route: 'general' as const,
+          statusStart: '2018-11-01',
+          newStatusStart: '2018-11-01',
+        },
+      ],
+      evidence: {},
+    },
+    naturalisation: { routes: [], evidence: { livelihoodConfirmed: true } },
+  };
+  verifyComparison(
+    jp,
+    original,
+    { ...original, applicationDate: '2026-11-19' },
+    { applicationDate: original.applicationDate },
+    'jp.pr.continuous-stay',
+    (draft) => draft.naturalisation.evidence.livelihoodConfirmed,
+  );
+});
+
+test('US comparison restores the issuance check after returning to the original decision date', () => {
+  const original = {
+    ...us.createDraft(),
+    completed: true,
+    simulationDate: '2026-11-21',
+    step: 10,
+    pathway: 'US-FAMILY' as const,
+    family: { petitioner: 'lpr' as const, relationship: 'spouse' as const },
+    admission: {
+      process: 'consular' as const,
+      decisionOn: '2026-11-23',
+      petitionStatus: 'approved' as const,
+      qualifyingBasis: 'cleared' as const,
+      visaAtFiling: 'available' as const,
+      visaAtDecision: 'available' as const,
+      visaAtDecisionByMonth: [
+        { month: '2026-12', availability: 'unavailable' as const },
+      ],
+      homeResidenceAtFiling: 'unmet' as const,
+    },
+  };
+  verifyComparison(
+    us,
+    original,
+    {
+      ...original,
+      admission: { ...original.admission, decisionOn: '2026-12-01' },
+    },
+    { decisionOn: original.admission.decisionOn },
+    'US-C33-VISA-AND-ENTRY',
+    (draft) => draft.admission?.homeResidenceAtFiling,
+  );
+});
+
+test('New Zealand comparison restores the presence check after returning to the original date', () => {
+  const original = {
+    ...nz.createDraft(),
+    completed: true,
+    simulationDate: '2026-11-23',
+    goals: ['citizenship' as const],
+    answers: {
+      dateOfBirth: '1990-01-01',
+      firstArrival: '2021-11-22',
+      residentVisa: { granted: '2021-11-22', category: 'general' as const },
+      trips: [],
+      resident: { travel: { currentlyInNz: true } },
+      family: { partner: { monthsTogetherAfterBothAdult: 24 } },
+    },
+  };
+  verifyComparison(
+    nz,
+    original,
+    { ...original, simulationDate: '2025-11-21' },
+    { date: original.simulationDate },
+    'NZ-P3-1-PRESENCE',
+    (draft) => draft.answers.family?.partner?.monthsTogetherAfterBothAdult,
+  );
 });

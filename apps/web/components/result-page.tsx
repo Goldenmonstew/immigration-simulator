@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import type { CountryResult, Locale } from '@uk-immigration/engine';
 import { PrincipalAssessment, ResultView } from './result-view';
-import { ResultScenarioHash } from './gap-summary';
+import { ResultComparison } from './gap-summary';
 import { ShareLink } from './share-link';
 import { SavedScenarios } from './saved-scenarios';
 import { useTranslation } from '../i18n/locale';
@@ -17,6 +17,7 @@ import {
   rememberResultEdit,
   watchScenarioHash,
 } from '../lib/share';
+import { rememberWhatIfDraft } from '../lib/whatif';
 import styles from '../app/site.module.css';
 
 export { readPageResult };
@@ -102,16 +103,18 @@ export function ResultPage<D extends CountryDraft, K>({
   const { draft, result, shared, backedUp, kept, mock, correction } =
     page ?? {};
   const principalResult = draft && country.principal?.(draft, locale);
-  const scenarioHash =
-    country.scenarioLinks && draft
-      ? `#${shared ? 's' : 'draft'}=${encodeDraft(country, draft)}`
-      : '';
-  const compareHref = countryPath(country.id, 'whatif') + scenarioHash;
-  const editHref = countryPath(country.id, 'simulate') + scenarioHash;
-  const startEdit =
-    scenarioHash && draft
-      ? () => rememberResultEdit(scenarioHash, draft)
+  const compareHash = draft
+    ? `#${shared ? 's' : 'draft'}=${encodeDraft(country, draft)}`
+    : '';
+  const editHash = country.scenarioLinks ? compareHash : '';
+  const compareHref = countryPath(country.id, 'whatif') + compareHash;
+  const editHref = countryPath(country.id, 'simulate') + editHash;
+  const startComparison =
+    draft && !shared
+      ? () => rememberWhatIfDraft(country.id, compareHash, draft)
       : undefined;
+  const startEdit =
+    editHash && draft ? () => rememberResultEdit(editHash, draft) : undefined;
 
   return (
     <main id="main" className={styles.main}>
@@ -133,7 +136,9 @@ export function ResultPage<D extends CountryDraft, K>({
               {backedUp && ` ${t('share.backedUp')}`}
             </p>
           )}
-          <ResultScenarioHash value={scenarioHash}>
+          <ResultComparison
+            value={{ hash: compareHash, onNavigate: startComparison }}
+          >
             <ResultView
               country={country}
               result={result}
@@ -145,7 +150,11 @@ export function ResultPage<D extends CountryDraft, K>({
                   className={`${styles.actions} ${styles.topActions} ${styles.noPrint}`}
                 >
                   {!result.shortCircuit && (
-                    <Link className={styles.secondary} href={compareHref}>
+                    <Link
+                      className={styles.secondary}
+                      href={compareHref}
+                      onNavigate={startComparison}
+                    >
                       {t('whatif.title')}
                     </Link>
                   )}
@@ -159,7 +168,7 @@ export function ResultPage<D extends CountryDraft, K>({
                 </div>
               }
             />
-          </ResultScenarioHash>
+          </ResultComparison>
           {principalResult && (
             <PrincipalAssessment
               country={country}
@@ -176,7 +185,11 @@ export function ResultPage<D extends CountryDraft, K>({
               {t('result.print')}
             </button>
             {!result.shortCircuit && (
-              <Link className={styles.secondary} href={compareHref}>
+              <Link
+                className={styles.secondary}
+                href={compareHref}
+                onNavigate={startComparison}
+              >
                 {t('whatif.title')}
               </Link>
             )}

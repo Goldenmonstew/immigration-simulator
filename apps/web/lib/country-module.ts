@@ -26,8 +26,8 @@ export type EarliestLabel =
 export interface CountryModule<D extends CountryDraft, K> {
   id: CountryId;
   version: number;
-  // Result, edit and comparison links carry the scenario in the URL fragment,
-  // and opening a shared link never replaces an existing local draft.
+  // Result and edit links keep their scenario in the URL fragment, and
+  // opening a shared link never replaces an existing local draft.
   scenarioLinks?: true;
   createDraft(): D;
   storedAnswers?: {

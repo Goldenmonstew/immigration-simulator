@@ -17,7 +17,10 @@ import { rememberWhatIfTarget } from '../lib/whatif';
 import site from '../app/site.module.css';
 import styles from '../app/uk/result/result.module.css';
 
-export const ResultScenarioHash = createContext('');
+export const ResultComparison = createContext<{
+  hash: string;
+  onNavigate?: () => void;
+}>({ hash: '' });
 
 export function GapSummary<D extends CountryDraft, K>({
   country,
@@ -34,7 +37,7 @@ export function GapSummary<D extends CountryDraft, K>({
   dependant?: boolean;
 }) {
   const { t, locale } = useTranslation();
-  const scenarioHash = useContext(ResultScenarioHash);
+  const comparison = useContext(ResultComparison);
   const p = punct(locale);
   const id = useId();
   const [expanded, setExpanded] = useState(false);
@@ -128,8 +131,9 @@ export function GapSummary<D extends CountryDraft, K>({
                   {focus && (
                     <Link
                       className={`${styles.gapAction} ${site.noPrint}`}
-                      href={`${countryPath(country.id, 'whatif')}?focus=${focus}${scenarioHash}`}
+                      href={`${countryPath(country.id, 'whatif')}?focus=${focus}${comparison.hash}`}
                       scroll={false}
+                      onNavigate={comparison.onNavigate}
                       onClick={() =>
                         rememberWhatIfTarget(country.id, {
                           focus,
