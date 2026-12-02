@@ -3,6 +3,7 @@ import {
   ltrCovidCoverage,
   ltrDependentResidenceStart,
   ltrEvidenceScopes,
+  ltrRenewalGapEvidence,
   type IePermission,
   type IeTrip,
   type IrelandFullPathwayId,
@@ -176,9 +177,11 @@ export function shownField(
   if (field.when && record?.[field.when.name] !== field.when.is) return false;
   if (field.ltrEvidence) {
     const scope = record && ltrScopes?.[field.ltrEvidence.timeline].get(record);
-    return field.ltrEvidence.answer === 'automatic'
-      ? !!scope?.readsAutomatic
-      : !!scope?.dependentResidence;
+    switch (field.ltrEvidence.answer) {
+      case 'automatic': return !!scope?.readsAutomatic;
+      case 'dependentResidence': return !!scope?.dependentResidence;
+      case 'renewalGap': return !!scope?.pending;
+    }
   }
   // The family stage decides what the family pathways assess. Without one,
   // independent Stamp 4 assesses the change alone and only the Irish
@@ -213,6 +216,10 @@ function prune(
       const starts = ltrDependentResidenceStart(record);
       if (starts !== undefined)
         next[name] = { from: record.from, to: record.to || undefined, starts };
+    } else if (field.ltrEvidence?.answer === 'renewalGap') {
+      const scope = ltrScopes?.[field.ltrEvidence.timeline].get(record);
+      const evidence = ltrRenewalGapEvidence(record, scope);
+      if (evidence) next[name] = evidence;
     } else if (field.type === 'group' && isRecord(value)) {
       const answers = prune(field.fields, value, draft, ltrScopes);
       if (Object.keys(answers).length) next[name] = answers;
@@ -395,7 +402,18 @@ function checkFields(
         } else if (typeof value !== 'boolean') errors[id] = 'ie.error.required';
         break;
       case 'choice':
-        if (!field.options.includes(value as string))
+        if (field.ltrEvidence?.answer === 'renewalGap') {
+          if (!isRecord(value) || !field.options.includes(value.answer as string))
+            errors[id] = 'ie.error.required';
+          else if (
+            ![value.registrationFrom, value.registrationTo, value.from, value.to]
+              .every((day) => typeof day === 'string' && validDate(day)) ||
+            (value.registrationFrom as string) > (value.registrationTo as string) ||
+            (value.registrationTo as string) >= (value.from as string) ||
+            (value.from as string) > (value.to as string)
+          )
+            errors[id] = 'ie.error.date';
+        } else if (!field.options.includes(value as string))
           errors[id] = 'ie.error.required';
         break;
       case 'multi':

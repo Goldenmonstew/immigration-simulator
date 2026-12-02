@@ -1,6 +1,7 @@
 import {
   irelandFull2026_11 as full,
   irelandLtrTimelineSources,
+  irelandLtrRenewalGapSource,
   irelandLtrPendingRenewalSource,
 } from '@uk-immigration/policy-data';
 import { addDays } from '../dates';
@@ -42,7 +43,19 @@ interface LtrRegistration extends IrelandResidencePeriod {
     /** Last assessed extension day. Older answers did not record this. */
     through?: IsoDate;
   };
+  renewalGapEvidence?: RegistrationWindow & {
+    registrationFrom: IsoDate;
+    registrationTo: IsoDate;
+    answer: (typeof LTR_RENEWAL_GAP_ANSWERS)[number];
+  };
 }
+
+export const LTR_RENEWAL_GAP_ANSWERS = [
+  'returned-on-new-permission',
+  'in-state-without-permission',
+  'in-state-unregistered-permission',
+  'in-state-awaiting-renewal',
+] as const;
 
 interface LtrPrincipalRegistration extends LtrRegistration {
   basis: LtrBasis;
@@ -101,6 +114,29 @@ interface LtrEvidenceScope {
   pending?: RegistrationWindow;
   dependentResidence?: boolean;
   readsAutomatic?: boolean;
+}
+
+export function ltrRenewalGapEvidence(
+  period: Partial<LtrRegistration>,
+  scope: LtrEvidenceScope | undefined,
+) {
+  if (!scope?.pending) return undefined;
+  const evidence = period.renewalGapEvidence;
+  if (
+    evidence &&
+    evidence.registrationFrom === period.from &&
+    evidence.registrationTo === period.to &&
+    evidence.from === scope.pending.from &&
+    evidence.to === scope.pending.to
+  )
+    return {
+      registrationFrom: evidence.registrationFrom,
+      registrationTo: evidence.registrationTo,
+      from: evidence.from,
+      to: evidence.to,
+      answer: evidence.answer,
+    };
+  return undefined;
 }
 
 export function ltrCovidCoverage(
@@ -178,8 +214,8 @@ function registrationWindows(
   const to = end < lastDay ? end : lastDay;
   return {
     automatic: to >= from ? { from, to } : undefined,
-    // SRC-567: the receipt may establish lawful presence after the final
-    // automatic extension. Its LTR treatment remains open (PD-555).
+    // SRC-398 and SRC-567: registration and lawful presence on a renewal
+    // receipt are distinct. The latter's LTR treatment is open (PD-555).
     pending: end === covidExpiryCap && lastDay > covidExpiryCap
       ? { from: addDays(covidExpiryCap, 1), to: lastDay }
       : undefined,
@@ -316,19 +352,48 @@ function covidDetail(a: IrelandAssessment, considered: boolean) {
     : '';
 }
 
-function pendingRenewalDetail(a: IrelandAssessment, relevant: boolean) {
-  return relevant
-    ? a.L(
+type RenewalGapFacts = { possible: RegistrationWindow[]; excluded: boolean; receipt: boolean };
+
+function addRenewalGap(
+  facts: RenewalGapFacts,
+  period: LtrRegistration,
+  scope: LtrEvidenceScope | undefined,
+) {
+  if (!scope?.pending) return;
+  const answer = ltrRenewalGapEvidence(period, scope)?.answer;
+  if (answer === undefined || answer === 'in-state-awaiting-renewal') {
+    facts.possible.push(scope.pending);
+    facts.receipt ||= answer === 'in-state-awaiting-renewal';
+  } else {
+    facts.excluded = true;
+  }
+}
+
+function pendingRenewalDetail(
+  a: IrelandAssessment,
+  relevant: boolean,
+  excluded: boolean,
+  receipt: boolean,
+) {
+  const exclusion = excluded ? a.L(
+    ' 已确认整段离境后持新许可返爱，或留境但无有效合格 IRP／护照章且未凭续签回执等候的登记空档，不计入 LTR。',
+    ' A confirmed gap spent abroad before returning with a new permission, or in Ireland without a valid qualifying IRP or passport stamp and without a pending renewal receipt, is excluded from LTR.',
+  ) : '';
+  if (relevant && receipt) return exclusion + a.L(
+    ' 最后一次自动延期后的登记空档可能决定门槛。符合司法部声明条件的雇员可凭续签回执合法留境等候，但 ISD 未说明这段时间能否计入 LTR（PD-555）。',
+    ' A registration gap after the final automatic extension may determine the outcome. Employees covered by the Department of Justice statement can stay lawfully while awaiting renewal with a receipt. ISD has not specified whether that wait counts for LTR (PD-555).',
+  );
+  if (!relevant) return exclusion;
+  return exclusion + a.L(
         ' 门槛可能取决于最后一次自动延期结束后的登记空档。现有资料无法区分凭及时递交的 IRP 续签回执留境等候处理，或离境后持新许可返回。等候期间能否计入 LTR 也待确认（PD-555）。',
         ' The threshold may depend on a registration gap after the final automatic extension. The answers cannot distinguish staying in Ireland while awaiting a timely IRP renewal with a receipt from leaving and returning with a new permission. Whether time spent awaiting renewal counts for LTR is also unknown (PD-555).',
-      )
-    : '';
+      );
 }
 
 function principalResidence(a: IrelandAssessment, data: IrelandLtr) {
   const certain: IrelandResidencePeriod[] = [];
   const possible: IrelandResidencePeriod[] = [];
-  const pending: IrelandResidencePeriod[] = [];
+  const gap: RenewalGapFacts = { possible: [], excluded: false, receipt: false };
   const scopes = ltrEvidenceScopes(data, a.day, { principal: true }).registeredPeriods;
   let specialStatus: boolean | undefined;
   let special = false;
@@ -360,20 +425,21 @@ function principalResidence(a: IrelandAssessment, data: IrelandLtr) {
     const scope = scopes.get(period);
     if (addExtension(period, scope, evidence === true, certain, possible))
       consideredExtensions = true;
-    if (scope?.pending) pending.push(scope.pending);
+    addRenewalGap(gap, period, scope);
   }
   const met = data.registeredPeriods === undefined
     ? undefined
     : reckonableMonths(certain, possible, a.day);
-  const pendingRenewal = met === false && pending.length > 0 &&
-    registeredMonths([...possible, ...pending], a.day, p.months) !== false;
+  const pendingRenewal = met === false && gap.possible.length > 0 &&
+    registeredMonths([...possible, ...gap.possible], a.day, p.months) !== false;
   const residenceCheck = a.add(
     'C01',
     pendingRenewal ? undefined : met,
     a.L(
       `须累计 ${p.months} 个月合格 Stamp 1／4 登记；按 IRP 或护照章有效期去重，空档不计。ICT、家庭等基础不可替代合格就业许可（PD-335）。`,
       `Accumulate ${p.months} months of qualifying Stamp 1 or 4 registration, deduplicating IRP or stamp periods and excluding gaps. ICT, family and other excluded bases do not substitute for employment permission (PD-335).`,
-    ) + covidDetail(a, consideredExtensions) + pendingRenewalDetail(a, pendingRenewal),
+    ) + covidDetail(a, consideredExtensions) +
+    pendingRenewalDetail(a, pendingRenewal, gap.excluded, gap.receipt),
     ['PD-335', ...(consideredExtensions || pendingRenewal ? ['PD-555'] : [])],
   );
   if (consideredExtensions)
@@ -382,6 +448,7 @@ function principalResidence(a: IrelandAssessment, data: IrelandLtr) {
       ...irelandLtrTimelineSources,
     ];
   if (pendingRenewal) residenceCheck.sources.push(irelandLtrPendingRenewalSource);
+  if (gap.excluded) residenceCheck.sources.push(irelandLtrRenewalGapSource);
   if (special)
     a.add(
       'C02',
@@ -402,7 +469,7 @@ function familyTimeline(
 ) {
   const certain: IrelandResidencePeriod[] = [];
   const possible: IrelandResidencePeriod[] = [];
-  const pending: IrelandResidencePeriod[] = [];
+  const gap: RenewalGapFacts = { possible: [], excluded: false, receipt: false };
   let consideredExtensions = false;
   let hasDependantEvidence = false;
   for (const period of timeline) {
@@ -416,9 +483,9 @@ function familyTimeline(
     possible.push({ from, to: period.to });
     if (addExtension(period, scope, qualified, certain, possible))
       consideredExtensions = true;
-    if (scope?.pending) pending.push(scope.pending);
+    addRenewalGap(gap, period, scope);
   }
-  return { certain, possible, pending, consideredExtensions, hasDependantEvidence };
+  return { certain, possible, gap, consideredExtensions, hasDependantEvidence };
 }
 
 function overlappingRegistrations(
@@ -512,6 +579,8 @@ export function longTermResidence(
     let qualifyingHistory: boolean | undefined = renewal ? true : undefined;
     let consideredExtensions = false;
     let pendingRenewal = false;
+    let excludedGap = false;
+    let receipt = false;
     let showDependantEvidence = false;
     if (
       !renewal &&
@@ -523,17 +592,19 @@ export function longTermResidence(
       const principal = familyTimeline(f.principalQualifyingPeriods, scopes.principalQualifyingPeriods, false);
       consideredExtensions =
         dependent.consideredExtensions || principal.consideredExtensions;
+      excludedGap = dependent.gap.excluded || principal.gap.excluded;
+      receipt = dependent.gap.receipt || principal.gap.receipt;
       qualifyingHistory = reckonableMonths(
         overlappingRegistrations(dependent.certain, principal.certain, day),
         overlappingRegistrations(dependent.possible, principal.possible, day),
         day,
       );
       pendingRenewal = qualifyingHistory === false &&
-        (dependent.pending.length > 0 || principal.pending.length > 0) &&
+        (dependent.gap.possible.length > 0 || principal.gap.possible.length > 0) &&
         registeredMonths(
           overlappingRegistrations(
-            [...dependent.possible, ...dependent.pending],
-            [...principal.possible, ...principal.pending],
+            [...dependent.possible, ...dependent.gap.possible],
+            [...principal.possible, ...principal.gap.possible],
             day,
           ),
           day,
@@ -561,7 +632,8 @@ export function longTermResidence(
       ) + (showDependantEvidence ? L(
         ' 只计算家属以该主申请人的配偶或受抚养家属身份在爱尔兰合法居住的时段。缺少该身份的时段证明且会影响门槛时，结果为待确认。',
         ' Only lawful residence in Ireland as this principal’s spouse or dependant counts. If missing evidence of that status could affect the threshold, the result is unknown.',
-      ) : '') + covidDetail(a, consideredExtensions) + pendingRenewalDetail(a, pendingRenewal),
+      ) : '') + covidDetail(a, consideredExtensions) +
+      pendingRenewalDetail(a, pendingRenewal, excludedGap, receipt),
       ['PD-335', ...(consideredExtensions || pendingRenewal ? ['PD-555'] : [])],
     );
     if (showDependantEvidence)
@@ -572,6 +644,7 @@ export function longTermResidence(
     if (consideredExtensions)
       familyCheck.sources = [...familyCheck.sources, ...irelandLtrTimelineSources];
     if (pendingRenewal) familyCheck.sources.push(irelandLtrPendingRenewalSource);
+    if (excludedGap) familyCheck.sources.push(irelandLtrRenewalGapSource);
   }
   const m = data.maintenance;
   if (m || renewal) {

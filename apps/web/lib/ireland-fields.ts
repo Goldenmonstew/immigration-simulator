@@ -1,4 +1,4 @@
-import { IE_PERMISSION_KINDS } from '@uk-immigration/engine';
+import { IE_PERMISSION_KINDS, LTR_RENEWAL_GAP_ANSWERS } from '@uk-immigration/engine';
 import type {
   IePermission,
   IeTrip,
@@ -38,7 +38,7 @@ export type IrelandField = {
   /** Dated evidence on a first LTR application. */
   ltrEvidence?: {
     timeline: keyof ReturnType<typeof ltrEvidenceScopes>;
-    answer: 'automatic' | 'dependentResidence';
+    answer: 'automatic' | 'dependentResidence' | 'renewalGap';
   };
 } & (
   | {
@@ -692,13 +692,20 @@ export const stamp5Fields = {
 } satisfies Fields<IrelandWcatt>;
 
 type LtrFamily = NonNullable<IrelandLtr['family']>;
-const ltrCovidEvidence = (timeline: NonNullable<IrelandField['ltrEvidence']>['timeline']) => {
+const ltrDatedAnswers = (timeline: NonNullable<IrelandField['ltrEvidence']>['timeline']) => {
   const dependant = timeline === 'dependentRegisteredPeriods';
-  return bool({
-    label: dependant ? 'dependentCovidExtensionEvidence' : 'covidExtensionEvidence',
-    hint: dependant ? 'dependentCovidExtensionEvidence' : 'covidExtensionEvidence',
-    ltrEvidence: { timeline, answer: 'automatic' },
-  });
+  return {
+    covidExtensionEvidence: bool({
+      label: dependant ? 'dependentCovidExtensionEvidence' : 'covidExtensionEvidence',
+      hint: dependant ? 'dependentCovidExtensionEvidence' : 'covidExtensionEvidence',
+      ltrEvidence: { timeline, answer: 'automatic' },
+    }),
+    renewalGapEvidence: choice(LTR_RENEWAL_GAP_ANSWERS, {
+      label: 'renewalGap',
+      hint: 'renewalGap',
+      ltrEvidence: { timeline, answer: 'renewalGap' },
+    }),
+  };
 };
 const ltrRegistrationDates = { from: date(required), to: date({ hint: 'to' }) };
 export const ltrFields = {
@@ -722,7 +729,7 @@ export const ltrFields = {
         { label: 'ltrBasis', ...required },
       ),
       evidence: bool({ label: 'grantEvidence' }),
-      covidExtensionEvidence: ltrCovidEvidence('registeredPeriods'),
+      ...ltrDatedAnswers('registeredPeriods'),
     },
     { hint: 'registeredPeriods' },
   ),
@@ -744,7 +751,7 @@ export const ltrFields = {
       principalHoldsLtr: bool(),
       principalQualifyingPeriods: list<NonNullable<LtrFamily['principalQualifyingPeriods']>[number]>({
         ...ltrRegistrationDates,
-        covidExtensionEvidence: ltrCovidEvidence('principalQualifyingPeriods'),
+        ...ltrDatedAnswers('principalQualifyingPeriods'),
       }),
       dependentRegisteredPeriods: list<NonNullable<LtrFamily['dependentRegisteredPeriods']>[number]>({
         ...ltrRegistrationDates,
@@ -753,7 +760,7 @@ export const ltrFields = {
           hint: 'dependentResidenceFrom',
           ltrEvidence: { timeline: 'dependentRegisteredPeriods', answer: 'dependentResidence' },
         }),
-        covidExtensionEvidence: ltrCovidEvidence('dependentRegisteredPeriods'),
+        ...ltrDatedAnswers('dependentRegisteredPeriods'),
       }, { hint: 'dependentRegisteredPeriods' }),
     },
     { label: 'ltrFamily', paths: ['IE-LTR-FAMILY'] },
