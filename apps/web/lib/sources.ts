@@ -811,3 +811,5 @@ export const sourceUrls: Record<string, string> = {
   'SRC-700':
     'https://www.legislation.gov.au/F2016L01779/asmade/2016-11-18/text/original/pdf',
 };
+
+export { sourcePages } from './source-pages';

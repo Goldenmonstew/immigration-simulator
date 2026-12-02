@@ -1828,3 +1828,9 @@
 | 2368 | 任务 162 审核修正（review162-3）：登记 8503 判断表、已知限制、验证结果和快照归档状态 | `docs/tasks/reports/162-au-asof.md` |
 | 2322 | 任务 160 审核修正（review160-3）：按入管庁指引评估担保人与家属同时申请 COE 时拟取得的资格，独立保存两种答项，补结果页对比及公开分享回归，并记录 PD-540 已知限制。 | 日本家族滞在政策参数、引擎、Web 问卷与分享、回归测试、`docs/SOURCES.md`、`docs/pending-details.md`、`docs/tasks/reports/160-jp-family-stay.md` |
 | 2402 | 任务 164 合并冲突：采用任务 168 的本机草稿快照交接，移除葡萄牙专用的普通草稿链接匹配。回归覆盖改期复用证据及旧链接、公开分享和快照缺失时的答项隔离。 | `apps/web/components/whatif-lab.tsx`、`apps/web/lib/{whatif,portugal-whatif}.ts`、`apps/web/test/portugal.test.tsx`、`docs/tasks/reports/164-pt-refugee-reunification.md`、`PROGRESS.md` |
+
+## 2026-12-02 任务 165
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 2420 | 十二国结果页与政策页按 SRC 定位选择已登记子页及 PDF 页码，保留爱尔兰存档回退，补主分支输出对照与通用链接测试。 | `apps/web/components/{policy-page,result-view}.tsx`、`apps/web/lib/{sources,source-pages,source-link}.ts`、`apps/web/test`、`docs/tasks/reports/165-source-page-links.md` |
