@@ -1,0 +1,184 @@
+{
+  "main": "55a80968",
+  "draft": {
+    "version": 1,
+    "step": 0,
+    "completed": true,
+    "simulationDate": "2026-11-23",
+    "goals": ["prv"],
+    "answers": {
+      "dateOfBirth": "1990-01-01",
+      "firstArrival": "2020-01-01",
+      "residentVisa": {
+        "granted": "2019-12-31",
+        "category": "general"
+      },
+      "travelConditionsEnd": "2027-05-05",
+      "trips": [
+        {
+          "departed": "2024-12-10",
+          "returned": "2025-09-15"
+        },
+        {
+          "departed": "2025-12-10",
+          "returned": "2026-09-15"
+        }
+      ],
+      "resident": {
+        "travel": {
+          "currentlyInNz": true,
+          "restrictedEntry": false,
+          "grantLocation": "offshore",
+          "firstEntryClass": "standard",
+          "firstResidentEntry": "2020-01-01"
+        },
+        "prv": {
+          "role": "principal",
+          "conditions": "none",
+          "deportationLiability": "none",
+          "furtherPoliceEvidence": "not-requested",
+          "otherCommitments": ["base"],
+          "includedFamilyDaysInTwoYears": [],
+          "homePurchasedOn": "2020-06-01",
+          "stillOwnAndOccupyFamilyHome": true
+        }
+      },
+      "common": {
+        "identityDocuments": true,
+        "character": "clear",
+        "requiredFeePaid": true,
+        "dependants": [],
+        "residenceFiling": {
+          "statutoryBar": "none",
+          "currentVisa": "other-eligible-temporary-or-resident"
+        }
+      }
+    }
+  },
+  "link": "eyJjb3VudHJ5IjoibnoiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsImdvYWxzIjpbInBydiJdLCJhbnN3ZXJzIjp7ImRhdGVPZkJpcnRoIjoiMTk5MC0wMS0wMSIsImZpcnN0QXJyaXZhbCI6IjIwMjAtMDEtMDEiLCJyZXNpZGVudFZpc2EiOnsiZ3JhbnRlZCI6IjIwMTktMTItMzEiLCJjYXRlZ29yeSI6ImdlbmVyYWwifSwidHJhdmVsQ29uZGl0aW9uc0VuZCI6IjIwMjctMDUtMDUiLCJ0cmlwcyI6W3siZGVwYXJ0ZWQiOiIyMDI0LTEyLTEwIiwicmV0dXJuZWQiOiIyMDI1LTA5LTE1In0seyJkZXBhcnRlZCI6IjIwMjUtMTItMTAiLCJyZXR1cm5lZCI6IjIwMjYtMDktMTUifV0sInJlc2lkZW50Ijp7InRyYXZlbCI6eyJncmFudExvY2F0aW9uIjoib2Zmc2hvcmUiLCJmaXJzdFJlc2lkZW50RW50cnkiOiIyMDIwLTAxLTAxIiwiY3VycmVudGx5SW5OeiI6dHJ1ZSwiZmlyc3RFbnRyeUNsYXNzIjoic3RhbmRhcmQiLCJyZXN0cmljdGVkRW50cnkiOmZhbHNlfSwicHJ2Ijp7InJvbGUiOiJwcmluY2lwYWwiLCJjb25kaXRpb25zIjoibm9uZSIsImRlcG9ydGF0aW9uTGlhYmlsaXR5Ijoibm9uZSIsImZ1cnRoZXJQb2xpY2VFdmlkZW5jZSI6Im5vdC1yZXF1ZXN0ZWQiLCJvdGhlckNvbW1pdG1lbnRzIjpbImJhc2UiXSwiaW5jbHVkZWRGYW1pbHlEYXlzSW5Ud29ZZWFycyI6W10sImhvbWVQdXJjaGFzZWRPbiI6IjIwMjAtMDYtMDEiLCJzdGlsbE93bkFuZE9jY3VweUZhbWlseUhvbWUiOnRydWV9fSwiY29tbW9uIjp7InJlc2lkZW5jZUZpbGluZyI6eyJjdXJyZW50VmlzYSI6Im90aGVyLWVsaWdpYmxlLXRlbXBvcmFyeS1vci1yZXNpZGVudCIsInN0YXR1dG9yeUJhciI6Im5vbmUifSwiaWRlbnRpdHlEb2N1bWVudHMiOnRydWUsInJlcXVpcmVkRmVlUGFpZCI6dHJ1ZSwiY2hhcmFjdGVyIjoiY2xlYXIiLCJkZXBlbmRhbnRzIjpbXX19fX0",
+  "dates": [
+    {
+      "date": "2026-11-23",
+      "direct": {
+        "id": "NZ-PRV",
+        "path": "4e534d1969ad9319",
+        "checks": {
+          "NZ-P2-6": "0bb643b1a82831b3",
+          "NZ-P2-1": "aa6498aeeeda4e33",
+          "NZ-P2-2": "8ab549d4b9792cb4",
+          "NZ-P2-4": "025ad4d9dac07ebc",
+          "NZ-IDENTITY": "1ba1601ebb538db3",
+          "NZ-DEPENDANTS": "74bd4fd2db553c9d",
+          "NZ-FILING-FEE": "30cb9c551c749d37",
+          "NZ-C2": "48533c0d769e5d28",
+          "NZ-RV-POLICE": "5d43eaca3d305465",
+          "NZ-P2-5": "790d1000f063a965",
+          "NZ-P2-7": "24d047730dd3c950",
+          "NZ-RESIDENCE-FILING": "0c2c8d0df2dcdc1a",
+          "NZ-FAMILY-FILING": "f9d7109581224d17"
+        }
+      },
+      "web": {
+        "id": "NZ-PRV",
+        "path": "9f978868fa7e6baa",
+        "checks": {
+          "NZ-P2-6": "2fcd1f56cc227fcf",
+          "NZ-P2-1": "b52e87c258ee589f",
+          "NZ-P2-2": "e5d8f458fdf5ae5b",
+          "NZ-P2-4": "5eb67d60c1a26bed",
+          "NZ-IDENTITY": "ce4ae453eee75e17",
+          "NZ-DEPENDANTS": "9dd8b27c0b283e01",
+          "NZ-FILING-FEE": "0a51dea61952be0f",
+          "NZ-C2": "099017babce32763",
+          "NZ-RV-POLICE": "04c2998797477010",
+          "NZ-P2-5": "53a4ce15622ba0c9",
+          "NZ-P2-7": "19ddd8c069c8973c",
+          "NZ-RESIDENCE-FILING": "67186e999188b28d",
+          "NZ-FAMILY-FILING": "d7d9cf94670ca71a"
+        }
+      }
+    },
+    {
+      "date": "2026-10-23",
+      "direct": {
+        "id": "NZ-PRV",
+        "path": "4e534d1969ad9319",
+        "checks": {
+          "NZ-P2-6": "0bb643b1a82831b3",
+          "NZ-P2-1": "aa6498aeeeda4e33",
+          "NZ-P2-2": "8ab549d4b9792cb4",
+          "NZ-P2-4": "025ad4d9dac07ebc",
+          "NZ-IDENTITY": "1ba1601ebb538db3",
+          "NZ-DEPENDANTS": "74bd4fd2db553c9d",
+          "NZ-FILING-FEE": "30cb9c551c749d37",
+          "NZ-C2": "48533c0d769e5d28",
+          "NZ-RV-POLICE": "5d43eaca3d305465",
+          "NZ-P2-5": "790d1000f063a965",
+          "NZ-P2-7": "24d047730dd3c950",
+          "NZ-RESIDENCE-FILING": "0c2c8d0df2dcdc1a",
+          "NZ-FAMILY-FILING": "f9d7109581224d17"
+        }
+      },
+      "web": {
+        "id": "NZ-PRV",
+        "path": "9f978868fa7e6baa",
+        "checks": {
+          "NZ-P2-6": "2fcd1f56cc227fcf",
+          "NZ-P2-1": "b52e87c258ee589f",
+          "NZ-P2-2": "e5d8f458fdf5ae5b",
+          "NZ-P2-4": "5eb67d60c1a26bed",
+          "NZ-IDENTITY": "ce4ae453eee75e17",
+          "NZ-DEPENDANTS": "9dd8b27c0b283e01",
+          "NZ-FILING-FEE": "0a51dea61952be0f",
+          "NZ-C2": "099017babce32763",
+          "NZ-RV-POLICE": "04c2998797477010",
+          "NZ-P2-5": "53a4ce15622ba0c9",
+          "NZ-P2-7": "19ddd8c069c8973c",
+          "NZ-RESIDENCE-FILING": "67186e999188b28d",
+          "NZ-FAMILY-FILING": "d7d9cf94670ca71a"
+        }
+      }
+    },
+    {
+      "date": "2026-12-23",
+      "direct": {
+        "id": "NZ-PRV",
+        "path": "4e534d1969ad9319",
+        "checks": {
+          "NZ-P2-6": "0bb643b1a82831b3",
+          "NZ-P2-1": "aa6498aeeeda4e33",
+          "NZ-P2-2": "bee19a57007c6183",
+          "NZ-P2-4": "025ad4d9dac07ebc",
+          "NZ-IDENTITY": "1ba1601ebb538db3",
+          "NZ-DEPENDANTS": "74bd4fd2db553c9d",
+          "NZ-FILING-FEE": "30cb9c551c749d37",
+          "NZ-C2": "48533c0d769e5d28",
+          "NZ-RV-POLICE": "5d43eaca3d305465",
+          "NZ-P2-5": "790d1000f063a965",
+          "NZ-P2-7": "24d047730dd3c950",
+          "NZ-RESIDENCE-FILING": "0c2c8d0df2dcdc1a",
+          "NZ-FAMILY-FILING": "f9d7109581224d17"
+        }
+      },
+      "web": {
+        "id": "NZ-PRV",
+        "path": "9f978868fa7e6baa",
+        "checks": {
+          "NZ-P2-6": "2fcd1f56cc227fcf",
+          "NZ-P2-1": "b52e87c258ee589f",
+          "NZ-P2-2": "ac6ba6d19f62ad39",
+          "NZ-P2-4": "5eb67d60c1a26bed",
+          "NZ-IDENTITY": "ce4ae453eee75e17",
+          "NZ-DEPENDANTS": "9dd8b27c0b283e01",
+          "NZ-FILING-FEE": "0a51dea61952be0f",
+          "NZ-C2": "099017babce32763",
+          "NZ-RV-POLICE": "04c2998797477010",
+          "NZ-P2-5": "53a4ce15622ba0c9",
+          "NZ-P2-7": "19ddd8c069c8973c",
+          "NZ-RESIDENCE-FILING": "67186e999188b28d",
+          "NZ-FAMILY-FILING": "d7d9cf94670ca71a"
+        }
+      }
+    }
+  ]
+}

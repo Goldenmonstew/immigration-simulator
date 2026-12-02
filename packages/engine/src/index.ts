@@ -315,7 +315,17 @@ export type {
   NzPersonAnswers,
   NzEnglishEvidence,
 } from './new-zealand-checks';
-export { nzLocationOn } from './new-zealand-resident';
+export {
+  nzAustralianPrvApplies,
+  nzAustralianPrvDatesApply,
+  nzPrvCommitmentsApply,
+  nzPrvFamilyDaysAreWindowed,
+  nzTravelUsesPrvCommitments,
+  nzPrvWindowEnds,
+  nzWindowMatches,
+  nzLocationOn,
+} from './new-zealand-resident';
+export { nzTripAwayOn } from './new-zealand';
 export type { NzResidentAnswers } from './new-zealand-resident';
 export type { NzSkilledAnswers } from './new-zealand-skilled';
 export type { NzFamilyAnswers } from './new-zealand-family';

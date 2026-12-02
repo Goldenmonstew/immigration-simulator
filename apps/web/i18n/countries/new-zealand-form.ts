@@ -64,8 +64,15 @@ export const nzFormZh = {
     '模拟日期是判断条件的日期，相当于假设在这一天递交申请。不确定的项目选「不确定」或留空，结果会列为待确认。',
   'nz.error.date': '请填写有效日期。',
   'nz.error.order': '这个日期不能早于开始的日期。',
+  'nz.error.unreturnedTrip':
+    '还有日期更晚的出行。请填写这次出行的返境日，或更正后续行程。',
   'nz.error.beforeBirth': '首次入境日不能早于出生日期。',
   'nz.error.prvOrder': '永久居民签证获批日不能早于居民签证获批日。',
+  'nz.warning.inNzDuringTrip':
+    '你回答模拟日人在新西兰，但这天落在一段离境行程内。',
+  'nz.warning.abroadOnReturn': '你回答模拟日人在境外，但行程把这天记为返境日。',
+  'nz.warning.locationPriority':
+    '请核对递交地点、目前所在地和行程。到埠居民签证的在境天数、按澳大利亚身份评估入籍，以及改期对比能确定位置时，按已填行程。普通居民签证的当前状态先看递交地点，再看目前所在地。在境天数仍按行程计算。',
   'nz.error.inNzConflict':
     '与「居民签证与出入境」一步中「目前在新西兰境内」的回答不一致，请修改其中一项。',
   'nz.error.overseasConflict':
@@ -79,6 +86,7 @@ export const nzFormZh = {
   'nz.f.dateOfBirth': '出生日期',
   'nz.f.departed': '离开新西兰的日期',
   'nz.f.returned': '回到新西兰的日期',
+  'nz.h.returned': '已离境但尚未返境时留空。',
   'nz.f.firstArrival': '首次入境新西兰的日期（持任何签证）',
   'nz.f.residentVisa': '居民签证（Resident Visa）',
   'nz.f.residentGranted': '获批日期',
@@ -127,8 +135,14 @@ export const nzFormZh = {
   'nz.f.furtherPoliceEvidence': 'INZ 要求补交的警方证明',
   'nz.f.formerResidentIssue': '作为前居民的不利记录',
   'nz.f.otherCommitments': '在境天数以外主张的承诺途径',
-  'nz.f.taxResidenceConfirmedForWholePeriod': '整段期间的税务居民身份已确认',
-  'nz.f.treatyResidentElsewhere': '按税收协定属于其他国家的税务居民',
+  'nz.f.taxResidenceConfirmedForWholePeriod':
+    'IRD 已确认模拟日前整个两年窗口的税务居民身份',
+  'nz.h.taxResidenceConfirmedForWholePeriod':
+    '改期后请按新的两年窗口核对证据，再回答此题。',
+  'nz.f.treatyResidentElsewhere':
+    '在该两年窗口内按税收协定属于其他国家的税务居民',
+  'nz.form.previousWindow': '原答案针对截至 {date} 的窗口。',
+  'nz.form.confirmWindow': '确认此答案适用于新窗口',
   'nz.f.qualifyingNzInvestmentNzd': '在新西兰的合格投资额（NZ$）',
   'nz.f.investmentMonthsAfterGrant': '获签后保持该投资的月数',
   'nz.f.oldBusinessInvestorConditionsMet': '已满足旧版商业投资类别的条件',
@@ -147,6 +161,24 @@ export const nzFormZh = {
   'nz.f.fullCapacity': '具备完全行为能力',
   'nz.f.capacityException': '行为能力的例外',
   'nz.f.entitlementConfirmed': '无限期居留权已确认',
+  'nz.f.australianPrvBasis':
+    '你申请永居所依据的居民签证，是凭澳大利亚公民或永久居民身份到埠获发的吗？',
+  'nz.h.australianPrvBasis':
+    '请核对 INZ 的获签记录。即使首次入境持临时签证，也可能在后来返境时凭澳大利亚身份获发居民签证。',
+  'nz.o.australianPrvBasis.on-arrival': '是，凭澳大利亚身份到埠获发',
+  'nz.o.australianPrvBasis.other': '否，依据其他居民签证',
+  'nz.f.australianPrvGrantedOn': '当前或最近一张到埠居民签证的获批日',
+  'nz.h.australianPrvGrantedOn':
+    '按签证记录填写。离境失效后另获一张签证时，填新签证的获批日。旅行条件获批变更后若同一张签证保持有效，填该签证原获批日。',
+  'nz.f.australianPrvVerifiedOn': '这张签证的记录已核实到哪一天？',
+  'nz.h.australianPrvVerifiedOn':
+    '填写能确认这张签证从获批起一直有效至该日、或已于所填日期失效的最后一天。若已核实实际失效日且记录显示此后一直未返境，可按该失效日核对宽限。',
+  'nz.f.australianPrvLapsedOn': '这张签证的实际失效日（若已失效）',
+  'nz.h.australianPrvLapsedOn':
+    '填 INZ 记录中的实际失效日。若截至核实日签证仍有效，留空。若无法确认是否失效或失效日期，暂不填核实日。',
+  'nz.f.firstAustralianPrvVisaOn': '首次以居民身份在新西兰的日期',
+  'nz.h.firstAustralianPrvVisaOn':
+    '如能确认从这一天到核实日期，这张签证失效前的每段在境停留都持居民签证，请填首次以居民身份在新西兰的日期，并在居住记录填写完整行程。期间若曾持临时签证入境或身份不确定，可留空。',
   'nz.f.australianBasis': '是否凭澳大利亚身份在入境时获发居民签证',
   'nz.f.firstAustralianResidentVisaOn':
     '首次凭澳大利亚身份到埠获发居民签证的日期',
@@ -744,10 +776,18 @@ export const nzFormEn: Record<keyof typeof nzFormZh, string> = {
     'Requirements are checked on the simulation date, as if you applied that day. Choose “Not sure” or leave an item blank if you do not know; the result lists it as to be confirmed.',
   'nz.error.date': 'Enter a valid date.',
   'nz.error.order': 'This date cannot be before the start date.',
+  'nz.error.unreturnedTrip':
+    'A later trip is listed. Enter the return date for this trip or correct the later record.',
   'nz.error.beforeBirth':
     'Your first arrival cannot be before your date of birth.',
   'nz.error.prvOrder':
     'The permanent resident visa cannot be granted before the resident visa.',
+  'nz.warning.inNzDuringTrip':
+    'You answered that you are in New Zealand on the simulation date, but a trip lists you as away then.',
+  'nz.warning.abroadOnReturn':
+    'You answered that you are overseas on the simulation date, but a trip lists that day as your return.',
+  'nz.warning.locationPriority':
+    'Check your filing location, current location and trips. Recorded trips determine days of presence on visas issued on arrival, travel-based citizenship checks on the Australian basis, and date comparisons where the trips establish your location. For current status on an ordinary resident visa, the filing location takes precedence if supplied, followed by your current location. Days of presence still use the trips you entered.',
   'nz.error.inNzConflict':
     'This does not match your answer to “Currently in New Zealand” in the resident visa and travel step. Change one of them.',
   'nz.error.overseasConflict':
@@ -761,6 +801,7 @@ export const nzFormEn: Record<keyof typeof nzFormZh, string> = {
   'nz.f.dateOfBirth': 'Date of birth',
   'nz.f.departed': 'Date you left New Zealand',
   'nz.f.returned': 'Date you came back to New Zealand',
+  'nz.h.returned': 'Leave blank if you have left and have yet to return.',
   'nz.f.firstArrival': 'Date you first arrived in New Zealand (on any visa)',
   'nz.f.residentVisa': 'Resident visa',
   'nz.f.residentGranted': 'Date granted',
@@ -825,8 +866,13 @@ export const nzFormEn: Record<keyof typeof nzFormZh, string> = {
   'nz.f.otherCommitments':
     'Commitment routes claimed besides days in New Zealand',
   'nz.f.taxResidenceConfirmedForWholePeriod':
-    'Tax residence confirmed for the whole period',
-  'nz.f.treatyResidentElsewhere': 'Tax resident elsewhere under a tax treaty',
+    'IRD confirmed tax residence for the full two years before the simulation date',
+  'nz.h.taxResidenceConfirmedForWholePeriod':
+    'If you change the date, check that your evidence covers the new two-year period and answer again.',
+  'nz.f.treatyResidentElsewhere':
+    'Tax resident elsewhere under a tax treaty during that two-year period',
+  'nz.form.previousWindow': 'This answer covers the window ending {date}.',
+  'nz.form.confirmWindow': 'Confirm this answer for the new window',
   'nz.f.qualifyingNzInvestmentNzd':
     'Qualifying investment in New Zealand (NZ$)',
   'nz.f.investmentMonthsAfterGrant':
@@ -851,6 +897,28 @@ export const nzFormEn: Record<keyof typeof nzFormZh, string> = {
   'nz.f.fullCapacity': 'Full capacity',
   'nz.f.capacityException': 'Capacity exception',
   'nz.f.entitlementConfirmed': 'Entitlement to stay indefinitely confirmed',
+  'nz.f.australianPrvBasis':
+    'Was the resident visa you are relying on issued on arrival as an Australian citizen or permanent resident?',
+  'nz.h.australianPrvBasis':
+    'Check your INZ grant record. You may have received a resident visa on a later arrival on an Australian basis even if you first entered on a temporary visa.',
+  'nz.o.australianPrvBasis.on-arrival':
+    'Yes, it was issued on arrival on that basis',
+  'nz.o.australianPrvBasis.other': 'No, I am relying on another resident visa',
+  'nz.f.australianPrvGrantedOn':
+    'Grant date of your current or most recent resident visa issued on arrival',
+  'nz.h.australianPrvGrantedOn':
+    'Use the date on your visa record. If the visa lapsed on departure and you received a new one, enter the new grant date. If a variation of travel conditions kept the same visa valid, enter its original grant date.',
+  'nz.f.australianPrvVerifiedOn':
+    'Latest date covered by your verified record for that visa',
+  'nz.h.australianPrvVerifiedOn':
+    'Enter the last date for which you can verify that this visa remained valid from grant, or that it had lapsed on the date you enter below. If the lapse date is verified and the travel record shows you have not returned since, the grace period can be checked from that lapse date.',
+  'nz.f.australianPrvLapsedOn':
+    'Actual lapse date of that visa, if it has lapsed',
+  'nz.h.australianPrvLapsedOn':
+    'Use the actual lapse date recorded by INZ. Leave this blank if the visa was still valid on the verified date. If you cannot confirm whether or when it lapsed, leave the verified date blank.',
+  'nz.f.firstAustralianPrvVisaOn': 'First day in New Zealand as a resident',
+  'nz.h.firstAustralianPrvVisaOn':
+    'Enter this date if you can verify that you held a resident visa during every stay in New Zealand from that day through the verified date or visa lapse, whichever came first. Record all trips in your residence history. Leave this blank if you re-entered on a temporary visa during that time or are unsure of your status.',
   'nz.f.australianBasis':
     'Resident visa granted on arrival as an Australian citizen or permanent resident',
   'nz.f.firstAustralianResidentVisaOn':
