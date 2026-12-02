@@ -7,6 +7,8 @@ import {
   compare,
   p,
   ptFamilyRenewalEvidenceUse,
+  ptLongTermProcedure,
+  ptPermanentProcedure,
   reviewed,
   src,
   time,
@@ -377,15 +379,7 @@ export function permanentResidence(ctx: PtFullContext, pilot: PtPathway) {
   const { req, L, check, pathway, pilotChecks } = ctx;
   const e = req.residence;
   const converting = req.investment?.operation === 'convert';
-  const currentPermit = req.permits.some(
-    (card) => card.kind === 'permanent' && card.from <= ctx.at,
-  );
-  const currentAri = req.permits.some(
-    (card) => card.kind === 'ari-permanent' && card.from <= ctx.at,
-  );
-  const hasPermanent = currentPermit || currentAri;
-  const operation =
-    req.permanentOperation ?? (hasPermanent ? 'retain' : 'grant');
+  const { operation, hasPermanent, currentAri } = ptPermanentProcedure(req);
   const ari =
     currentAri ||
     converting ||
@@ -660,10 +654,7 @@ export function longTermResidence(ctx: PtFullContext, pilot: PtPathway) {
   const { req, at, L, check, pathway, pilotChecks } = ctx;
   const e = req.longTerm;
   const r = req.residence;
-  const hasStatus = req.permits.some(
-    (card) => card.kind === 'eu-long-term' && card.from <= at,
-  );
-  const operation = e?.operation ?? (hasStatus ? 'retain' : 'grant');
+  const { operation, hasStatus } = ptLongTermProcedure(req);
   const protectedStatus =
     e?.qualifyingProtectionGranted === true
       ? true
@@ -966,7 +957,7 @@ export function familyRenewal(
   if (applies === false) return [];
   // The standard presupposes proof of own or rented housing, recorded in the
   // general accommodation answer.
-  const proof = ctx.req.residence?.accommodation;
+  const proof = requiresHousingAndMeans ? ctx.req.residence?.accommodation : undefined;
   const housing = !requiresHousingAndMeans
     ? true
     : proof === 'none' || e?.familyHousing === 'not-met'
@@ -1231,14 +1222,14 @@ export function ordinaryRenewal(ctx: PtFullContext) {
       ),
       // A family reunification renewal under Lei 61/2025 checks the
       // art. 101(1)(a) housing standard instead.
-      ...(familyRule.applies
-        ? []
-        : [
+      ...(familyRule.usesGeneralHousing
+        ? [
             housing(ctx, 'E03', [
               foreignLaw('art. 78(2)(b), p66'),
               residenceReg('DR 84/2007 art. 63(1)(c)'),
             ]),
-          ]),
+          ]
+        : []),
       check(
         'E04',
         all(compliance(r?.tax), compliance(r?.socialSecurity)),

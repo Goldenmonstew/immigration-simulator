@@ -5,6 +5,7 @@ import {
   type Locale,
   type PtNationalityRoute,
 } from '@uk-immigration/engine';
+import { portugalFamilyRefugeeSource } from '@uk-immigration/policy-data';
 import { t } from '../i18n';
 import type { CountryModule } from './country-module';
 import {
@@ -12,6 +13,7 @@ import {
   createPortugalDraft,
   decodePortugalDraft,
   restoreStoredPortugalDraft,
+  sharePortugalAnswers,
   validatePortugalStep,
   type PortugalDraft,
 } from './portugal-draft';
@@ -137,9 +139,21 @@ export const portugalModule: CountryModule<PortugalDraft, PortugalWhatIf> = {
   scenarioLinks: true,
   createDraft: createPortugalDraft,
   activeAnswers: activePortugalAnswers,
+  shareAnswers: sharePortugalAnswers,
   restoreStoredDraft: restoreStoredPortugalDraft,
   validateStep: validatePortugalStep,
   decodeDraft: decodePortugalDraft,
+  resultNotes(_draft, result) {
+    const assessesRefugeeExemption = result?.columns.some(({ pathways }) =>
+      pathways.some(({ checks }) => checks.some(({ sources }) =>
+        sources.some(({ srcId, locator }) =>
+          srcId === portugalFamilyRefugeeSource.srcId &&
+          locator === portugalFamilyRefugeeSource.locator,
+        ),
+      )),
+    );
+    return { notices: assessesRefugeeExemption ? ['pt.result.refugeeSponsorTiming'] : [] };
+  },
   incompleteResultMessage(_draft, locale) {
     return t('pt.result.finishQuestionnaire', locale);
   },

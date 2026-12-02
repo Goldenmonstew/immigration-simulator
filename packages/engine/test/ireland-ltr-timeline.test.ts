@@ -387,3 +387,58 @@ test.each([true, false])(
     );
   },
 );
+
+test.each([
+  ['returned-on-new-permission', 'NOT_MET'],
+  ['in-state-without-permission', 'NOT_MET'],
+  ['in-state-unregistered-permission', 'NOT_MET'],
+  ['in-state-awaiting-renewal', 'UNKNOWN'],
+  [undefined, 'UNKNOWN'],
+] as const)(
+  'a threshold-determining post-extension gap with %s gives %s for principal and family',
+  (answer, expected) => {
+    const period = withCoverage({ ...qualifying, from: '2017-02-01' }, false);
+    const next = { ...renewed, from: '2023-03-01' };
+    const day = '2023-03-02';
+    const gap = {
+      ...period,
+      renewalGapEvidence: answer === undefined ? undefined : {
+        registrationFrom: period.from,
+        registrationTo: period.to,
+        from: '2022-06-01',
+        to: '2023-02-28',
+        answer,
+      },
+    };
+    const continuous = { from: period.from };
+    const results = [
+      residence({ registeredPeriods: [gap, next] }, day),
+      ...[true, false].map((sponsorHasGap) =>
+        residence({
+          validPermission: true,
+          family: {
+            principalHoldsLtr: true,
+            eligibleDependentRelationship: true,
+            principalQualifyingPeriods: sponsorHasGap ? [gap, next] : [continuous],
+            dependentRegisteredPeriods: sponsorHasGap
+              ? [asDependant(continuous, continuous.from)]
+              : [asDependant(gap, gap.from), asDependant(next, next.from)],
+          },
+        }, day, dependant),
+      ),
+    ];
+    for (const check of results) {
+      expect(check?.status).toBe(expected);
+      if (expected === 'NOT_MET') {
+        expect(check?.explanation).toContain('excluded from LTR');
+        expect(check?.sources).toContainEqual(expect.objectContaining({
+          srcId: 'SRC-398',
+          locator: expect.stringContaining('qualifying passport stamp or valid IRP'),
+        }));
+      } else {
+        expect(check?.pendingDetails).toContain('PD-555');
+        if (answer) expect(check?.explanation).toContain('ISD has not specified');
+      }
+    }
+  },
+);

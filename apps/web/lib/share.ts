@@ -6,7 +6,7 @@ import type {
 
 type ShareModule<D extends CountryDraft> = Pick<
   CountryModule<D, never>,
-  'id' | 'version' | 'decodeDraft' | 'activeAnswers' | 'storedAnswers'
+  'id' | 'version' | 'decodeDraft' | 'activeAnswers' | 'shareAnswers' | 'storedAnswers'
 >;
 
 // Size limits for answers read from links and local storage, far above any
@@ -38,7 +38,7 @@ export function encodeDraft<D extends CountryDraft>(
   country: ShareModule<D>,
   draft: D,
 ): string {
-  const active = country.activeAnswers?.(draft) ?? draft;
+  const active = country.shareAnswers?.(draft) ?? country.activeAnswers?.(draft) ?? draft;
   const envelope = {
     country: country.id,
     v: country.version,

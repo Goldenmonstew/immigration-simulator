@@ -50,7 +50,7 @@ export const auFormZh = {
   'au.form.simulationDateHint':
     '按这一天评估并作为拟递交日（配偶签若填写了原合并递交日则按原递交日核对首阶段）。',
   'au.form.noFurtherStayHint':
-    '{visitorFrom} 起申请的访客签证（{visitorSubclasses} 类）一律附 8503。自最近一次入境以来持有过附 8503 签证的人（包括入境后在境内获批的），在境内申请保护签证以外的实质签证（substantive visa）前须先获部长豁免（reg 2.05）。访客签证持有人常见的两项依据：一是获签后发生、本人无法控制并使情况发生重大变化的 compelling and compassionate circumstances（reg 2.05(4)），按此获准的豁免可用于包括 820 配偶签证在内的签证；二是确有意申请 {skilledWaiverVisas}（reg 2.05(4AA)），按此获准的豁免只能用于递交这些签证（reg 2.07AG(1)），不能用于 820、858、155 等。另有 reg 2.05(4AB)（Safe Haven Enterprise visa 现持有人或前持有人）等依据，不在本模拟范围。过桥签证不属于实质签证。',
+    '{visitorFrom} 起申请的访客签证（{visitorSubclasses} 类）一律附 8503。自最近一次入境以来持有过附 8503 签证的人（包括入境后在境内获批的），在境内申请保护签证以外的实质签证（substantive visa）前须先获部长豁免（reg 2.05）。过桥签证不属于实质签证。按所评估的递交时点作答。确认没有适用的限制时选“无限制”。已有正式决定时按依据选择：一般豁免包括获签后发生、本人无法控制并使情况发生重大变化的 compelling and compassionate circumstances（reg 2.05(4)），也包括按 reg 2.05(4AB) 获准的 8503 豁免。后者适用于Safe Haven Enterprise visa 现持有人，或曾持有该签证且仍有合法身份的非公民。两者均须满足 reg 2.06AAB(2)。本模拟可记录已有的正式决定，申请豁免的资格须由内政部核定。8503 的技术类豁免适用于确有意申请 {skilledWaiverVisas}（reg 2.05(4AA)）。按此获准后只可递交所列类别（reg 2.07AG(1)）。8534 的技术类豁免另见 reg 2.05(5A) 和 reg 2.07AG(2)。确认已获准但不知道依据时选“已获豁免，依据不明”。已提交请求且仍待决定时选“已申请豁免，等待决定”。确认受限制且从未申请或申请已被拒、递交时仍无豁免时，选“受限制且未获豁免”。状态未确认时请留空。',
   'au.form.firstArrivalHint':
     '在澳大利亚出生、没有首次入境记录的，可留空，并在下一问选择“在澳大利亚出生”。境外出生者（包括曾是澳大利亚公民的）请填写首次入境日。',
   'au.form.bornInAustraliaOrFormerCitizenHint':
@@ -60,7 +60,7 @@ export const auFormZh = {
   'au.form.visitorApplicationDateHint':
     '填这份访客签证的原申请递交日。申请日从 {visitorFrom} 起且最近一次入境后持有过这份签证，境内递交其他实质签证前须有适用的豁免。请同时填写出入境记录，确认没有出境也可明确勾选。',
   'au.form.visitorWaiverHint':
-    '按这份签证在所评估递交时的正式 8503 豁免状态作答。只有提交了请求且仍待批时，可选“已确认未获豁免”。技术类豁免可能在再次入境或改为境外递交后仍限制签证类别。',
+    '按这份签证在所评估递交时的状态作答。已有正式决定获准豁免时，按决定选择 reg 2.05(4) 或 reg 2.05(4AB) 的一般豁免，或 reg 2.05(4AA) 的技术类豁免。若确认递交时未获豁免，例如从未申请、申请被拒或仍在等候决定，可选“已确认未获豁免”（如题目提供此选项）。豁免状态或获准依据未确认时请留空。技术类豁免可能在再次入境或改为境外递交后仍限制签证类别。',
   'au.form.visitorWaiverDateHint':
     '填写正式豁免决定的日期，用于核对是否在递交前获准。',
   'au.form.tripsHint': '每次离开澳大利亚填一行，计划中的出行也可填入。',
@@ -112,7 +112,7 @@ export const auFormZh = {
   'au.field.to': '到期日期（仍有效可留空）',
   'au.field.visitorApplicationDate': '这份访客签证的原申请日',
   'au.field.visitorWaiver': '这份访客签证的 8503 豁免情况',
-  'au.field.visitorWaiverDate': '豁免获准日或确认仍未获豁免的日期',
+  'au.field.visitorWaiverDate': '正式豁免决定的获准日',
   'au.field.trips': '离开澳大利亚的出境记录',
   'au.field.departed': '离境日期',
   'au.field.returned': '返澳日期',
@@ -450,10 +450,12 @@ export const auFormZh = {
   'au.option.clear': '无限制 / 无不良记录',
   'au.option.waived': '已获正式豁免',
   'au.option.waived-unspecified': '已获豁免，依据不明',
-  'au.option.waived-general': '已获豁免：按 reg 2.05(4) 等不限签证类别的依据',
+  'au.option.waived-general':
+    '已获一般豁免（如 reg 2.05(4) 或 8503 的 reg 2.05(4AB)）',
   'au.option.waived-skilled':
     '已获豁免：按 reg 2.05(4AA) 或 (5A)（只可递交技术类签证）',
-  'au.option.visitor-waived-general': '已获 8503 豁免：reg 2.05(4) 或 (4AB)',
+  'au.option.visitor-waived-general':
+    '已获 8503 一般豁免（reg 2.05(4) 或 (4AB)）',
   'au.option.visitor-waived-skilled': '已获 8503 技术类豁免：reg 2.05(4AA)',
   'au.option.waiver-pending': '已申请豁免，等待决定',
   'au.option.not-waived': '已确认未获豁免',
@@ -660,7 +662,7 @@ export const auFormEn: Record<keyof typeof auFormZh, string> = {
   'au.form.simulationDateHint':
     'Assess as of this date and use it as the proposed lodgement date (unless an earlier combined partner lodgement date is entered).',
   'au.form.noFurtherStayHint':
-    'Visitor visas (subclasses {visitorSubclasses}) applied for on or after {visitorFrom} always carry condition 8503. Anyone who has held a visa subject to 8503 since last entering Australia, including one granted in Australia, needs a ministerial waiver (reg 2.05) before applying in Australia for any substantive visa other than a protection visa. These are the two grounds most visitors rely on: compelling and compassionate circumstances that arose after the visa was granted, beyond your control, and that changed your circumstances significantly (reg 2.05(4)), which supports any visa including a subclass 820 partner visa; or a genuine intention to apply for a {skilledWaiverVisas} (reg 2.05(4AA)), which supports an application only for those visas (reg 2.07AG(1)), not for a subclass 820, 858 or 155 visa. Other grounds such as reg 2.05(4AB), for current or former Safe Haven Enterprise visa holders, are outside this simulator. Bridging visas are not substantive visas.',
+    'Visitor visas (subclasses {visitorSubclasses}) applied for on or after {visitorFrom} always carry condition 8503. Anyone who has held a visa subject to 8503 since last entering Australia, including one granted in Australia, needs a ministerial waiver (reg 2.05) before applying in Australia for any substantive visa other than a protection visa. Bridging visas are outside the substantive visa category. Answer for the lodgement being assessed. Select “No restriction” if you have confirmed that no restriction applies. For a formal decision, select the ground shown. A general waiver includes compelling and compassionate circumstances that arose after the visa was granted, beyond your control, and that changed your circumstances significantly (reg 2.05(4)). It also includes a formal 8503 waiver under reg 2.05(4AB) for current Safe Haven Enterprise visa holders or lawful non-citizens who previously held that visa. Both must meet reg 2.06AAB(2). The simulator records an existing formal decision. Home Affairs determines eligibility for a waiver. For condition 8503, a skilled waiver is based on a genuine intention to apply for a {skilledWaiverVisas} (reg 2.05(4AA)) and limits lodgement to those classes (reg 2.07AG(1)). The separate skilled waiver for 8534 is covered by reg 2.05(5A) and reg 2.07AG(2). If a waiver was granted and you do not know the ground, select “Waiver granted, basis unknown”. Select “Waiver requested and pending decision” if the request is still pending. Select “Barred and not waived” if a restriction applies and no waiver was granted by lodgement because you never requested one or your request was refused. If the status is uncertain, leave it blank.',
   'au.form.firstArrivalHint':
     'If you were born in Australia and have no first arrival, leave this blank and choose “Born in Australia” in the next question. If you were born abroad, including as a former Australian citizen, enter your first arrival date.',
   'au.form.bornInAustraliaOrFormerCitizenHint':
@@ -670,7 +672,7 @@ export const auFormEn: Record<keyof typeof auFormZh, string> = {
   'au.form.visitorApplicationDateHint':
     'Enter the date you applied for this visitor visa. If you applied on or after {visitorFrom} and held this visa since your last entry, you need an applicable waiver before applying in Australia for another substantive visa. Record your travel history or confirm you made no trips.',
   'au.form.visitorWaiverHint':
-    'Report the formal 8503 waiver status for this visa at the lodgement being assessed. If you have only requested a waiver and are awaiting a decision, you can select “Confirmed no waiver granted”. A skilled waiver can still restrict the visa class after re-entry or when lodging offshore.',
+    'Answer for this visa at the lodgement being assessed. If a formal decision granted a waiver, select the general waiver under reg 2.05(4) or reg 2.05(4AB), or the skilled waiver under reg 2.05(4AA), as stated in the decision. When “Confirmed no waiver granted” is offered, choose it if you never requested a waiver, your request was refused, or you are still waiting for a decision, and you know no waiver had been granted at lodgement. If you are unsure of the status or the ground for a grant, leave it blank. A skilled waiver can still restrict the visa class after re-entry or when lodging offshore.',
   'au.form.visitorWaiverDateHint':
     'Enter the date of the formal waiver decision to check whether it was granted before lodgement.',
   'au.form.tripsHint':
@@ -731,8 +733,7 @@ export const auFormEn: Record<keyof typeof auFormZh, string> = {
   'au.field.visitorApplicationDate':
     'Original application date for this visitor visa',
   'au.field.visitorWaiver': 'Condition 8503 waiver for this visitor visa',
-  'au.field.visitorWaiverDate':
-    'Waiver decision date or date you confirmed no waiver',
+  'au.field.visitorWaiverDate': 'Date the waiver was formally granted',
   'au.field.trips': 'Trips outside Australia',
   'au.field.departed': 'Departure date',
   'au.field.returned': 'Return date',
@@ -1149,11 +1150,11 @@ export const auFormEn: Record<keyof typeof auFormZh, string> = {
   'au.option.waived': 'Waiver granted',
   'au.option.waived-unspecified': 'Waiver granted, basis unknown',
   'au.option.waived-general':
-    'Waiver granted under reg 2.05(4) or another ground not limited to certain visas',
+    'General waiver granted (e.g. reg 2.05(4), or reg 2.05(4AB) for 8503)',
   'au.option.waived-skilled':
     'Waiver granted under reg 2.05(4AA) or (5A) (skilled visas only)',
   'au.option.visitor-waived-general':
-    '8503 waiver granted under reg 2.05(4) or (4AB)',
+    '8503 general waiver granted under reg 2.05(4) or (4AB)',
   'au.option.visitor-waived-skilled':
     '8503 skilled waiver granted under reg 2.05(4AA)',
   'au.option.waiver-pending': 'Waiver requested and pending decision',
