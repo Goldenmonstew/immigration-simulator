@@ -375,11 +375,23 @@ test('English mobile questionnaire compares filing dates and shows Japanese poli
     violations.filter((v) => v.impact === 'serious' || v.impact === 'critical'),
   ).toEqual([]);
 
-  await page
+  const compareLink = page
     .getByRole('main')
     .getByRole('link', { name: en['whatif.title'], exact: true })
-    .first()
-    .click();
+    .first();
+  await expect(compareLink).toHaveAttribute('href', /&compare=[a-f0-9-]{36}$/);
+  const href = (await compareLink.getAttribute('href'))!;
+  const snapshotKeys = () => page.evaluate(() =>
+    Object.keys(localStorage).filter((key) =>
+      key.startsWith('jp-immigration-comparison-v1-'),
+    ),
+  );
+  const snapshots = await snapshotKeys();
+  expect(snapshots).toHaveLength(1);
+  await page.reload();
+  await expect(compareLink).toHaveAttribute('href', href);
+  expect(await snapshotKeys()).toEqual(snapshots);
+  await compareLink.click();
   const comparison = assessment(page, en)
     .getByText(en['result.earliest'], { exact: true })
     .locator('xpath=following-sibling::dd[1]');

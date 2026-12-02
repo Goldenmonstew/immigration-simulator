@@ -54,6 +54,14 @@ vi.mock('react', async (original) => {
     useRef: (initial: unknown) => hooks.current!.ref(initial),
     useEffect: (fn: () => void, deps?: unknown[]) =>
       hooks.current!.effect(fn, deps),
+    useCallback: (fn: unknown, deps: unknown[]) => {
+      const ref = hooks.current!.ref({ fn, deps }) as {
+        current: { fn: unknown; deps: unknown[] };
+      };
+      if (deps.some((value, i) => !Object.is(ref.current.deps[i], value)))
+        ref.current = { fn, deps };
+      return ref.current.fn;
+    },
     useMemo: (fn: () => unknown) => fn(),
   };
 });
@@ -144,6 +152,20 @@ function mount(render: () => ReactNode) {
 }
 
 const storage = new Map<string, string>();
+const comparisonPrefix = 'uk-immigration-comparison-v1-';
+const comparisonKeys = () =>
+  [...storage.keys()].filter((key) => key.startsWith(comparisonPrefix));
+const comparisonId = (hash: string) =>
+  new URLSearchParams(hash.slice(1)).get('compare');
+const storageAPI = {
+  get length() {
+    return storage.size;
+  },
+  key: (index: number) => [...storage.keys()][index] ?? null,
+  getItem: (key: string) => storage.get(key) ?? null,
+  setItem: (key: string, value: string) => storage.set(key, value),
+  removeItem: (key: string) => storage.delete(key),
+};
 const location = new URL('https://example.test/uk/result');
 let windowEvents: EventTarget;
 let documentEvents: EventTarget;
@@ -155,10 +177,7 @@ beforeEach(() => {
   location.pathname = '/uk/result';
   location.hash = '';
   location.search = '';
-  vi.stubGlobal('localStorage', {
-    getItem: (key: string) => storage.get(key) ?? null,
-    setItem: (key: string, value: string) => storage.set(key, value),
-  });
+  vi.stubGlobal('localStorage', storageAPI);
   windowEvents = new EventTarget();
   documentEvents = new EventTarget();
   vi.stubGlobal('window', {
@@ -433,6 +452,7 @@ function sameVisibleEarningsDrafts() {
 }
 
 test('the same local comparison link reopens its original draft after another draft with the same visible answers is saved', () => {
+  vi.useFakeTimers({ now: new Date('2026-12-02T12:00:00Z'), toFake: ['Date'] });
   const { shown, other, beforeDate } = sameVisibleEarningsDrafts();
   draftStorage(uk, shown);
   const { page } = openResultPage('');
@@ -556,6 +576,212 @@ function openComparison<D extends CountryDraft, K>(
     lab.find((element) => element.type === country.whatif.Controls)[0].props;
   return { page, comparison, lab, controls };
 }
+
+test('reloading the same local result refreshes and reuses its full snapshot', () => {
+  vi.useFakeTimers({ now: new Date('2026-12-02T12:00:00Z'), toFake: ['Date'] });
+  const { shown } = sameVisibleEarningsDrafts();
+  draftStorage(uk, shown);
+  const reload = () => {
+    const { page } = openResultPage('');
+    const [link] = page.find(
+      (element) => element.props.children === t('whatif.title', 'en'),
+    );
+    page.unmount();
+    return new URL(link.props.href as string, location).hash;
+  };
+  const hash = reload();
+  const writes = vi.spyOn(localStorage, 'setItem');
+  vi.setSystemTime(new Date('2026-12-02T12:15:00Z'));
+  expect(reload()).toBe(hash);
+  expect(comparisonKeys()).toEqual([comparisonPrefix + comparisonId(hash)]);
+  expect(writes).toHaveBeenCalledTimes(1);
+  expect(JSON.parse(storage.get(comparisonKeys()[0])!).savedAt).toBe(
+    Date.now(),
+  );
+  expect(reload()).toBe(hash);
+  expect(writes).toHaveBeenCalledTimes(1);
+  expect(readWhatIfDraft(uk, hash).draft).toEqual(shown);
+});
+
+test('comparison quota rejection evicts the oldest eligible snapshot and retries once', () => {
+  vi.useFakeTimers({ now: new Date('2026-12-02T12:00:00Z'), toFake: ['Date'] });
+  const old = whatIfDraftHash(uk, otherDraft('1970-01-02'));
+  const recent = whatIfDraftHash(uk, otherDraft('1980-01-02'));
+  const { shown } = sameVisibleEarningsDrafts();
+  vi.setSystemTime(new Date('2026-12-02T12:15:00Z'));
+  const writes = vi
+    .spyOn(localStorage, 'setItem')
+    .mockImplementation((key, value) => {
+      if (comparisonKeys().length === 2)
+        throw new DOMException('Full', 'QuotaExceededError');
+      storage.set(key, value);
+    });
+  const hash = whatIfDraftHash(uk, shown);
+  expect(writes).toHaveBeenCalledTimes(2);
+  expect(comparisonKeys()).toEqual([
+    comparisonPrefix + comparisonId(recent),
+    comparisonPrefix + comparisonId(hash),
+  ]);
+  expect(storage.has(comparisonPrefix + comparisonId(old))).toBe(false);
+  expect(readWhatIfDraft(uk, hash).draft).toEqual(shown);
+});
+
+test.each([false, true])(
+  'snapshot cleanup keeps the result page’s displayed link (quota rejection: %s)',
+  (quotaRejection) => {
+    vi.useFakeTimers({
+      now: new Date('2026-12-02T12:00:00Z'),
+      toFake: ['Date'],
+    });
+    const { shown } = sameVisibleEarningsDrafts();
+    draftStorage(uk, shown);
+    const { page } = openResultPage('');
+    const displayedLink = () => {
+      const [link] = page.find(
+        (element) => element.props.children === t('whatif.title', 'en'),
+      );
+      return new URL(link.props.href as string, location).hash;
+    };
+    const displayed = displayedLink();
+    const key = (hash: string) => comparisonPrefix + comparisonId(hash);
+    const otherKeys = Array.from({ length: 5 }, (_, i) =>
+      key(whatIfDraftHash(uk, otherDraft(`1980-01-0${i + 1}`))),
+    );
+    expect(comparisonKeys()).toEqual([key(displayed), ...otherKeys]);
+    const unrelatedKey =
+      'jp-immigration-comparison-v1-' + comparisonId(displayed);
+    storage.set(unrelatedKey, storage.get(key(displayed))!);
+    vi.setSystemTime(new Date('2026-12-02T12:15:00Z'));
+    if (quotaRejection) {
+      vi.spyOn(localStorage, 'setItem').mockImplementation((entry, value) => {
+        if (entry.startsWith(comparisonPrefix) && comparisonKeys().length === 6)
+          throw new DOMException('Full', 'QuotaExceededError');
+        storage.set(entry, value);
+      });
+    }
+    const next = otherDraft('1990-01-02');
+    draftStorage(uk, next);
+    const [saved] = page.find((element) => element.type === SavedScenarios);
+    (saved.props.onLoad as (draft: Draft) => void)(next);
+    page.settle();
+    expect(comparisonKeys()).toEqual([
+      key(displayed),
+      ...otherKeys.slice(1),
+      key(displayedLink()),
+    ]);
+    expect(readWhatIfDraft(uk, displayed).draft).toEqual(shown);
+    expect(readWhatIfDraft(uk, displayedLink()).draft).toEqual(next);
+    expect(storage.has(unrelatedKey)).toBe(true);
+    page.unmount();
+  },
+);
+
+test.each([false, true])(
+  'another tab protects a snapshot it reopened (quota rejection: %s)',
+  (quotaRejection) => {
+    vi.useFakeTimers({
+      now: new Date('2026-12-02T12:00:00Z'),
+      toFake: ['Date'],
+    });
+    const { shown, beforeDate } = sameVisibleEarningsDrafts();
+    const hash = whatIfDraftHash(uk, shown);
+    const key = comparisonPrefix + comparisonId(hash);
+    const stale = Array.from(
+      { length: 5 },
+      (_, i) =>
+        comparisonPrefix +
+        comparisonId(whatIfDraftHash(uk, otherDraft(`1980-01-0${i + 1}`))),
+    );
+    const before = JSON.parse(storage.get(key)!);
+    vi.setSystemTime(new Date('2026-12-02T12:15:00Z'));
+    expect(readWhatIfDraft(uk, hash).draft).toEqual(shown);
+    expect(JSON.parse(storage.get(key)!)).toEqual({
+      ...before,
+      savedAt: Date.now(),
+    });
+
+    const writes = vi
+      .spyOn(localStorage, 'setItem')
+      .mockImplementation((entry, value) => {
+        if (quotaRejection && comparisonKeys().length === 6)
+          throw new DOMException('Full', 'QuotaExceededError');
+        storage.set(entry, value);
+      });
+    const recent = whatIfDraftHash(uk, otherDraft('1990-01-02'));
+    expect(writes).toHaveBeenCalledTimes(quotaRejection ? 2 : 1);
+    expect(comparisonKeys()).toEqual([
+      key,
+      ...stale.slice(1),
+      comparisonPrefix + comparisonId(recent),
+    ]);
+    const status = () =>
+      checkStatus(
+        uk.run(
+          { ...readWhatIfDraft(uk, hash).draft!, simulationDate: beforeDate },
+          'en',
+        ),
+        earningsId,
+      );
+    expect(status()).toBe('MET');
+
+    writes.mockRestore();
+    vi.setSystemTime(new Date('2026-12-02T12:30:00Z'));
+    for (let i = 1; i <= 5; i++)
+      whatIfDraftHash(uk, otherDraft(`1991-01-0${i}`));
+    expect(comparisonKeys()).toHaveLength(6);
+    expect(storage.has(key)).toBe(false);
+    expect(status()).toBe('UNKNOWN');
+  },
+);
+
+test.each([false, true])(
+  'new snapshots can exceed the count limit only while protected (quota rejection: %s)',
+  (quotaRejection) => {
+    vi.useFakeTimers({
+      now: new Date('2026-12-02T12:00:00Z'),
+      toFake: ['Date'],
+    });
+    const hashes = Array.from({ length: 6 }, (_, i) =>
+      whatIfDraftHash(uk, otherDraft(`1980-01-0${i + 1}`)),
+    );
+    const keys = hashes.map((hash) => comparisonPrefix + comparisonId(hash));
+    const writes = vi
+      .spyOn(localStorage, 'setItem')
+      .mockImplementation((key, value) => {
+        if (quotaRejection)
+          throw new DOMException('Full', 'QuotaExceededError');
+        storage.set(key, value);
+      });
+    const extra = whatIfDraftHash(uk, otherDraft('1990-01-02'));
+    expect(writes).toHaveBeenCalledTimes(1);
+    expect(comparisonKeys()).toEqual(
+      quotaRejection ? keys : [...keys, comparisonPrefix + comparisonId(extra)],
+    );
+    expect(!!comparisonId(extra)).toBe(!quotaRejection);
+    writes.mockRestore();
+
+    vi.setSystemTime(new Date('2026-12-02T12:15:00Z'));
+    whatIfDraftHash(uk, otherDraft('1991-01-02'));
+    expect(comparisonKeys()).toHaveLength(6);
+    expect(storage.has(keys[0])).toBe(false);
+  },
+);
+
+test('a second quota rejection leaves the link usable with only its active answers', () => {
+  vi.useFakeTimers({ now: new Date('2026-12-02T12:00:00Z'), toFake: ['Date'] });
+  whatIfDraftHash(uk, otherDraft('1970-01-02'));
+  const recent = whatIfDraftHash(uk, otherDraft('1980-01-02'));
+  const { shown, encoded } = sameVisibleEarningsDrafts();
+  vi.setSystemTime(new Date('2026-12-02T12:15:00Z'));
+  const writes = vi.spyOn(localStorage, 'setItem').mockImplementation(() => {
+    throw new DOMException('Full', 'QuotaExceededError');
+  });
+  const hash = whatIfDraftHash(uk, shown);
+  expect(writes).toHaveBeenCalledTimes(2);
+  expect(hash).toBe(`#draft=${encoded}`);
+  expect(comparisonKeys()).toEqual([comparisonPrefix + comparisonId(recent)]);
+  expect(readWhatIfDraft(uk, hash).draft).toEqual(decodeDraft(uk, encoded));
+});
 
 function verifyComparison<D extends CountryDraft, K>(
   country: CountryModule<D, K>,
