@@ -503,6 +503,7 @@
 | SRC-685 | GUIDANCE | 爱尔兰企业部旧就业许可公告汇编：2021-12-17 司法部延期公告及 2021-12-24 给雇主的通知 | https://enterprise.gov.ie/en/what-we-do/workplace-and-skills/employment-permits/latest-updates/archived-employment-permits-notices.html | 各条日期见正文 | 2026-12-01 | `policy-sources/2026-12-01-ie-dete-archived-employment-notices.html`（sha256 `f21c2f63a7821aa7820037bffb3fa47777a86ccda3649d14c6fa8af18bfcec44`） | todo |
 | SRC-686 | POLICY | European Migration Network 爱尔兰联络点 2020 年移民与庇护年度报告，§3.3（PDF p77、印刷 p48）：确认第四次公告发布日期及自动延期沿用原条件 | https://emn.ie/wp-content/uploads/2022/07/ARM-2020-Ireland.pdf | 2022-07-20 | 2026-12-01 | `policy-sources/2022-07-20-ie-emn-migration-report-2020.pdf`（sha256 `63a673d787b9fcfdfc41c037b7d11a6c0d5a41deef728f874a5791471ba66354`） | todo |
 | SRC-700 | LAW | 澳大利亚 · Visas Attracting a Non-Internet Application Charge 2016/099（IMMI 16/099，F2016L01779）及现行登记 | https://www.legislation.gov.au/F2016L01779/asmade/2016-11-18/text/original/pdf ；https://www.legislation.gov.au/F2016L01779/latest/details | 2016-11-18（登记及生效） | 2026-12-02 | `policy-sources/2026-12-02-au-immi-16-099-non-internet-charge.pdf`（sha256 `dd1802e9412dd5b55adc2d71fc86a677ca58907b978bf953cc990f201655fb05`）、`policy-sources/2026-12-02-au-immi-16-099-register.html`（sha256 `9491b762d75bb3e058f26ca442e90ebbe7902da86df21c953bce42b0fc790d18`） | dynamic（`policy-sources/2026-12-02-au-immi-16-099-register.html`：现行版本登记页） |
+| SRC-705 | GUIDANCE | Immigration New Zealand · Request my information，Tell us what you need → I would like to request，个人出入境记录查询 | https://www.immigration.govt.nz/formshelp/request-personal-information-about-me | 页面无版本日 | 2026-12-02 | `policy-sources/2026-12-02-nz-inz-request-my-information.html`（sha256 `32f2256960a9535db968093f0e688c56256d179c14a41ed7fc75becb25b90454`） | archived |
 
 ## 登记备注（按 SRC）
 
@@ -3857,3 +3858,6 @@ Details 列 C23（F2026C00596）。同日复取正文，SHA-256 与 SRC-209 快�
 - `policy-sources/2026-12-02-au-immi-16-099-non-internet-charge.pdf` → <https://www.legislation.gov.au/F2016L01779/asmade/2016-11-18/text/original/pdf>
 - `policy-sources/2026-12-02-au-immi-16-099-register.html` → <https://www.legislation.gov.au/F2016L01779/latest/details>
 
+### SRC-705 新西兰 · INZ Request my information
+
+- 在 **Tell us what you need → I would like to request** 可向 INZ 查询本人的出入境记录。此表格提供核对事实的渠道。永居宽限按 SRC-676 RV2.5(a)(ii) 核对；曾以居民身份在境的期间及出入境日按 SRC-679 RV1.15.5 核对。见 PD-563。

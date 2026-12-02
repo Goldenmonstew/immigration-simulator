@@ -12,7 +12,7 @@ import {
   nzStepDefinitions,
   nzSteps,
   recordAt,
-  restoreStoredNzDraft,
+  withNzSimulationDate,
   withRecordAt,
   type NzDraft,
 } from '../../../lib/new-zealand-draft';
@@ -47,8 +47,11 @@ function Basics({ draft, errors, update }: StepProps) {
             errors['nz-simulationDate'] ? 'nz-simulationDate-error' : undefined
           }
           onChange={(event) => {
-            const { answers } = restoreStoredNzDraft(draft);
-            update({ answers, simulationDate: event.target.value });
+            const { answers, simulationDate } = withNzSimulationDate(
+              draft,
+              event.target.value,
+            );
+            update({ answers, simulationDate });
           }}
         />
       </Field>

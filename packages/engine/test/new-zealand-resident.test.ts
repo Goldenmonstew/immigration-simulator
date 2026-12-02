@@ -1904,6 +1904,47 @@ describe('task 161 Australian resident visas issued on arrival (RV2.5, RV3.20.1)
     ).toBe('NOT_MET');
   });
 
+  it('task 170 leaves grace and presence unknown for conflicting returns in either order (PD-563)', () => {
+    const former = {
+      ...verified,
+      australianPrvGrantedOn: '2024-08-01',
+      australianPrvLapsedOn: '2026-11-04',
+      australianPrvVerifiedOn: '2026-11-04',
+    };
+    const open = { departed: '2026-11-03' };
+    const closed = { ...open, returned: '2026-11-18' };
+    const ids = ['NZ-P2-1', 'NZ-P2-2'];
+    const statuses = (result: ReturnType<typeof prv>) =>
+      ids.map((id) => check(result, id).status);
+    expect(statuses(prv(former, { trips: [open] }))).toEqual(['MET', 'MET']);
+    expect(statuses(prv(former, { trips: [closed] }))).toEqual([
+      'UNKNOWN',
+      'UNKNOWN',
+    ]);
+    for (const trips of [
+      [open, closed],
+      [closed, open],
+    ]) {
+      const result = prv(former, { trips });
+      expect(statuses(result)).toEqual(['UNKNOWN', 'UNKNOWN']);
+      for (const id of ids) {
+        expect(check(result, id).pendingDetails).toContain('PD-563');
+        expect(check(result, id).explanation).toContain('2026-11-03');
+      }
+    }
+    const independentlyVerified = prv(
+      {
+        ...former,
+        australianPrvVerifiedOn: base.simulationDate,
+        otherCommitments: ['investment'],
+        qualifyingNzInvestmentNzd: 1_000_000,
+        investmentMonthsAfterGrant: 24,
+      },
+      { trips: [open, closed] },
+    );
+    expect(statuses(independentlyVerified)).toEqual(['MET', 'MET']);
+  });
+
   it('requires evidence of the visa and the resident days, not merely a travel record (PD-545 and PD-546)', () => {
     const noVerification = prv(
       { ...verified, australianPrvVerifiedOn: undefined },

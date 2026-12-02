@@ -1834,3 +1834,11 @@
 | # | 改动描述 | 涉及文件 |
 | --- | --- | --- |
 | 2420 | 十二国结果页与政策页按 SRC 定位选择已登记子页及 PDF 页码，保留爱尔兰存档回退，补主分支输出对照与通用链接测试。 | `apps/web/components/{policy-page,result-view}.tsx`、`apps/web/lib/{sources,source-pages,source-link}.ts`、`apps/web/test`、`docs/tasks/reports/165-source-page-links.md` |
+
+## 2026-12-02 任务 170
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 2500 | 新西兰问卷重开时恢复本机税务证据，按各自窗口保留 IRD 确认及税收协定答项，分享只含当前窗口适用答案 | 新西兰问卷、草稿、对比及回归，`docs/pending-details.md` |
+| 2501 | 新西兰问卷提示同一离境日的矛盾返境记录，引擎将依赖矛盾行程的判断标为待确认，登记官方记录查询来源 | 新西兰问卷、引擎、来源及回归，`docs/{SOURCES,pending-details}.md` |
+| 2502 | 对照主分支生成的旧草稿、旧链接、逐检查项及旧游戏结果，更新任务 161 的任务 168 合入说明 | `apps/web/test/new-zealand-task170-compat.test.ts`、`apps/web/test/fixtures/new-zealand-task170-main.json`、`docs/tasks/reports/{161-nz-australians,170-nz-draft-evidence}.md` |
