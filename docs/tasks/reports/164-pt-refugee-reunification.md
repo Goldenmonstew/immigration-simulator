@@ -71,3 +71,28 @@
 ### 4. 发现与建议
 
 PD-560 仍待 AIMA 明确续期核查难民身份的材料与时点。
+
+## 合入 main 的冲突处理
+
+### 1. 做了什么
+
+建议的 commit 为 `Fix: 解决任务 164 与本机草稿交接的合并冲突`，对应 PROGRESS 2402。
+
+- `apps/web/components/whatif-lab.tsx` 采用 `main` 的 `readWhatIfDraft` 和片段监听，统一从任务 168 的入口读取对比草稿。
+- `apps/web/lib/whatif.ts` 采用 `main` 的不透明标识查找完整本机草稿快照，移除任务 164 按普通 `#draft` 内容匹配当前草稿的重复逻辑。
+- `apps/web/lib/portugal-whatif.ts` 删除重复逻辑的启用开关。`apps/web/test/portugal.test.tsx` 改用快照机制，验证改期后本机证据使续期住房及家庭团聚条件为 `MET`，公开分享改期后对应条件为 `UNKNOWN`，并核对旧链接及快照缺失时的回退。
+- `PROGRESS.md` 与本报告记录冲突取舍及验证结果。
+
+### 2. 怎么验证的
+
+- `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 退出码 0。11,262 项通过（含 34 项脚本测试），1 项引擎测试跳过。核对本轮运行记录，任务 168 的 `share-backup.test.tsx` 和任务 164 的 `portugal.test.tsx`、`portugal-task164-compat.test.ts`、`portugal-full.test.ts` 均通过。
+- `pnpm --filter web build` 通过，葡萄牙结果页和对比页的静态文件均已生成。
+- `git diff --check` 通过。两个冲突文件与 `main` 逐字节一致，已核对冲突标记与旧逻辑的引用均已移除。
+
+### 3. 没做或没验证的
+
+Git 索引仍标记两个文件待合并，暂存、合并提交及浏览器 E2E 由统筹执行。
+
+### 4. 发现与建议
+
+多个草稿即使有相同的公开答项，也可持有不同的本机证据。任务 168 的标识绑定生成链接时的草稿，旧链接按随附答项打开。

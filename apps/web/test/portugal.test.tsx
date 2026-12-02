@@ -35,7 +35,7 @@ import {
 } from '../lib/portugal-fields';
 import { portugalModule as pt } from '../lib/portugal-module';
 import { decodeDraft, encodeDraft, linkedResultDraft } from '../lib/share';
-import { diffPathways, readWhatIfScenario } from '../lib/whatif';
+import { diffPathways, readWhatIfDraft, whatIfDraftHash } from '../lib/whatif';
 import { sourceUrls } from '../lib/sources';
 import { draftStorage } from '../lib/storage';
 import { ukModule } from '../lib/uk-module';
@@ -1944,21 +1944,22 @@ test('local result comparisons can reuse retained family answers after changing 
       familyRefugeeSponsor: { recognised: true, assessedOn: '2026-11-23' },
     },
   };
+  const storage = new Map([['pt-immigration-draft-v1', JSON.stringify(draft)]]);
   vi.stubGlobal('localStorage', {
-    getItem: (key: string) =>
-      key === 'pt-immigration-draft-v1' ? JSON.stringify(draft) : null,
-    setItem: vi.fn(),
+    getItem: (key: string) => storage.get(key) ?? null,
+    setItem: (key: string, value: string) => storage.set(key, value),
   });
-  const link = encodeDraft(pt, draft);
-  const local = readWhatIfScenario(pt, '#draft=' + link).draft!;
+  const encoded = encodeDraft(pt, draft);
+  const hash = whatIfDraftHash(pt, draft);
+  const local = readWhatIfDraft(pt, hash).draft!;
   expect(local).toEqual(draft);
-  const shared = readWhatIfScenario(pt, '#s=' + link).draft!;
+  const shared = readWhatIfDraft(pt, `#s=${encoded}`).draft!;
+  const legacy = readWhatIfDraft(pt, `#draft=${encoded}`).draft!;
+  storage.clear();
+  const withoutSnapshot = readWhatIfDraft(pt, hash).draft!;
   expect(shared.renewal.familyHousing).toBeUndefined();
-  const other = { ...draft, simulationDate: '2026-11-25' };
-  expect(
-    readWhatIfScenario(pt, '#draft=' + encodeDraft(pt, other)).draft
-      ?.simulationDate,
-  ).toBe(other.simulationDate);
+  expect(legacy).toEqual(shared);
+  expect(withoutSnapshot).toEqual(shared);
   for (const [input, expected] of [
     [local, 'MET'],
     [shared, 'UNKNOWN'],

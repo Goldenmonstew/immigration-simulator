@@ -21,7 +21,7 @@ import { watchScenarioHash } from '../lib/share';
 import {
   diffPathways,
   parseWhatIfFocus,
-  readWhatIfScenario,
+  readWhatIfDraft,
   takeWhatIfTarget,
   type WhatIfTarget,
 } from '../lib/whatif';
@@ -539,11 +539,9 @@ function StoredWhatIfPage<D extends CountryDraft, K>({
   useEffect(() => {
     const open = (hash: string) => {
       const url = new URL(window.location.href);
-      const { draft, resultHash } = readWhatIfScenario(country, hash);
       setPage({
         hash,
-        draft,
-        resultHash,
+        ...readWhatIfDraft(country, hash),
         target: takeWhatIfTarget(
           country.id,
           parseWhatIfFocus(
@@ -565,7 +563,7 @@ function StoredWhatIfPage<D extends CountryDraft, K>({
       loaded.current = country;
       open(window.location.hash);
     }
-    if (country.scenarioLinks) return watchScenarioHash(open);
+    return watchScenarioHash(open);
   }, [country]);
   return (
     <main id="main" className={site.main}>

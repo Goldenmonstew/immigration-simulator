@@ -105,7 +105,6 @@ export const portugalWhatIf: CountryWhatIf<PortugalDraft, PortugalWhatIf> = {
   focusForRule: (id) => focusByCondition[id],
   // Family reunification renewal conditions drop out before Lei 61/2025.
   listRemoved: true,
-  keepMatchingLocalDraft: true,
   initial,
   // Each control replaces its answers only after it is changed, so an
   // untouched comparison keeps the questionnaire's own evidence.
