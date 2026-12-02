@@ -36,6 +36,8 @@ export interface CountryModule<D extends CountryDraft, K> {
   };
   // Project an editable draft onto the answers used for assessment and sharing.
   activeAnswers?(draft: D): D;
+  // Further limit the answers in newly encoded links.
+  shareAnswers?(draft: D): D;
   // Return a new draft when a local correction needs to be persisted.
   restoreStoredDraft?(draft: D, forResult?: boolean): D;
   validateStep(draft: D): Record<string, TranslationKey>;

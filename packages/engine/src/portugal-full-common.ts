@@ -23,6 +23,34 @@ type InvestmentProcedureInput = Pick<
 > &
   Partial<Pick<PtFullRequest, 'permits'>>;
 
+type ResidenceOperationInput = Pick<PtFullRequest, 'simulationDate'> &
+  Partial<Pick<PtFullRequest, 'permits'>>;
+
+export function ptPermanentProcedure({
+  simulationDate,
+  permits = [],
+  permanentOperation,
+}: ResidenceOperationInput & Pick<PtFullRequest, 'permanentOperation'>) {
+  const currentAri = permits.some(
+    (card) => card.kind === 'ari-permanent' && card.from <= simulationDate,
+  );
+  const hasPermanent = currentAri || permits.some(
+    (card) => card.kind === 'permanent' && card.from <= simulationDate,
+  );
+  return { operation: permanentOperation ?? (hasPermanent ? 'retain' : 'grant'), hasPermanent, currentAri };
+}
+
+export function ptLongTermProcedure({
+  simulationDate,
+  permits = [],
+  longTerm,
+}: ResidenceOperationInput & Pick<PtFullRequest, 'longTerm'>) {
+  const hasStatus = permits.some(
+    (card) => card.kind === 'eu-long-term' && card.from <= simulationDate,
+  );
+  return { operation: longTerm?.operation ?? (hasStatus ? 'retain' : 'grant'), hasStatus };
+}
+
 export function ptInvestmentProcedure(req: InvestmentProcedureInput) {
   const { permits = [], simulationDate: at, investment } = req;
   const card = permits.some(
@@ -88,6 +116,7 @@ export function ptFamilyRenewalEvidenceUse(
   return {
     applies,
     usesFilingVersion,
+    usesGeneralHousing: applies !== true,
     assessmentDate,
     refugee,
     requiresIntegration,

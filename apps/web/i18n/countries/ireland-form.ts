@@ -327,6 +327,10 @@ const messages = {
     '先前的回答（{answer}）适用至 {to}，后续日期仍待确认。',
     'Your earlier answer ({answer}) applies through {to}. The later dates still need confirmation.',
   ],
+  'ie.hint.renewalGap': [
+    '选择符合整段情况的选项。如果另有涵盖其中日期的 Stamp／IRP，请另加登记记录。情况混合或证据不足时留空。',
+    'Choose the option that applies throughout these dates. Add a separate registration row for any dates covered by another stamp or IRP. Leave blank if circumstances changed during the gap or if you are unsure.',
+  ],
   'ie.hint.dependentRegisteredPeriods': [
     '每段登记填一行，并标明何时起以该主申请人的配偶或受抚养家属身份在爱尔兰合法居住。身份中断时分段填写。',
     'Add one row per registration and indicate when lawful residence in Ireland as this principal’s spouse or dependant began. Use separate rows if that status was interrupted.',
@@ -1130,6 +1134,26 @@ const messages = {
   'ie.field.covidExtensionEvidence': [
     '能确认该许可的新冠自动延期符合原条件',
     'Can you confirm that the COVID automatic extension applied on the original terms?',
+  ],
+  'ie.field.renewalGap': [
+    '最后一次自动延期后的登记空档',
+    'Registration gap after the final automatic extension',
+  ],
+  'ie.option.renewalGap.returned-on-new-permission': [
+    '整段在境外，随后持新许可返回',
+    'Abroad throughout the gap, then returned with a new permission',
+  ],
+  'ie.option.renewalGap.in-state-without-permission': [
+    '留在爱尔兰共和国，无有效许可，也未凭及时递交的续签回执等候',
+    'Stayed in Ireland without a valid permission or a timely renewal receipt',
+  ],
+  'ie.option.renewalGap.in-state-unregistered-permission': [
+    '持有效许可留境，但无相应有效护照章／IRP，也未凭及时递交的续签回执等候',
+    'Stayed in Ireland with permission but without a valid stamp, IRP or timely renewal receipt',
+  ],
+  'ie.option.renewalGap.in-state-awaiting-renewal': [
+    '留在爱尔兰共和国，凭及时递交的 IRP 续签回执等候处理',
+    'Stayed in Ireland while awaiting a timely IRP renewal with a receipt',
   ],
   'ie.field.dependentResidenceFrom': [
     '该段登记中以配偶或受抚养家属身份合法居住的开始日期',

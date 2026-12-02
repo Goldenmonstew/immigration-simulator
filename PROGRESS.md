@@ -1835,6 +1835,14 @@
 | --- | --- | --- |
 | 2420 | 十二国结果页与政策页按 SRC 定位选择已登记子页及 PDF 页码，保留爱尔兰存档回退，补主分支输出对照与通用链接测试。 | `apps/web/components/{policy-page,result-view}.tsx`、`apps/web/lib/{sources,source-pages,source-link}.ts`、`apps/web/test`、`docs/tasks/reports/165-source-page-links.md` |
 
+## 2026-12-02 任务 174
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 2530 | 爱尔兰 LTR 首次申请区分最后一次自动延期后的登记空档，按日期核对并过滤分享证据，更新 PD-555。 | `packages/engine/{src/index.ts,src/ireland-full/ltr.ts,test/ireland-ltr-timeline.test.ts}`、`packages/policy-data/src/{index.ts,parameters/ireland-2026-11.ts}`、`apps/web/{app/ireland/simulate/fields.tsx,i18n/countries/ireland-form.ts,lib/ireland-draft.ts,lib/ireland-fields.ts,test/ireland-ltr-compat.test.tsx}`、`docs/pending-details.md` |
+| 2531 | 葡萄牙家庭团聚续期按所选路径过滤闲置住房答项，本机草稿保留。结果页提示 PD-560，配套核对法条定位。 | `packages/engine/src/{index,portugal-full-common,portugal-full-investment,portugal-full-residence}.ts`、`apps/web/{i18n/countries/portugal-module.ts,lib/{country-module,portugal-draft,portugal-fields,portugal-module,share}.ts,test/portugal.test.tsx}`、`docs/{SOURCES,pending-details}.md` |
+| 2532 | 登记 SRC-567 第四次 INIS 自动延期通知的存档副本，给既有参数补原文定位。 | `docs/SOURCES.md`、`packages/policy-data/src/parameters/ireland-2026-11.ts`、`apps/web/lib/source-pages.ts` |
+| 2533 | 保存任务 174 的主分支兼容回归与交付报告。 | `apps/web/test/{ie-pt-task174-compat.test.ts,fixtures/ie-pt-task174-main.json}`、`docs/tasks/reports/174-ie-pt-limits.md` |
 ## 2026-12-02 任务 173
 
 | # | 改动描述 | 涉及文件 |

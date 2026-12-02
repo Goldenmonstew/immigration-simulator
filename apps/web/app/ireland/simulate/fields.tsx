@@ -3,6 +3,7 @@
 import {
   ltrCovidCoverage,
   ltrDependentResidenceStart,
+  ltrRenewalGapEvidence,
 } from '@uk-immigration/engine';
 import type { TranslationKey } from '../../../i18n';
 import { useTranslation } from '../../../i18n/locale';
@@ -120,28 +121,37 @@ function Question({
   const labelName = field.label ?? name;
   const evidence = field.ltrEvidence;
   const dependentResidence = evidence?.answer === 'dependentResidence';
-  const scope = evidence?.answer === 'automatic'
+  const scope = evidence
     ? ltrScopes?.[evidence.timeline].get(values)
     : undefined;
-  const extension = scope?.automatic;
+  const extension = evidence?.answer === 'automatic' ? scope?.automatic : undefined;
+  const gap = evidence?.answer === 'renewalGap' ? scope?.pending : undefined;
   const coverage = ltrCovidCoverage(values, scope);
   const fullCoverage = coverage?.through === extension?.to ? coverage?.covered : undefined;
   const value = extension
     ? fullCoverage
-    : dependentResidence
-      ? ltrDependentResidenceStart(values)
-      : values[name];
+    : gap
+      ? ltrRenewalGapEvidence(values, scope)?.answer
+      : dependentResidence
+        ? ltrDependentResidenceStart(values)
+        : values[name];
   const set = (next: unknown) =>
     change(
       name,
       extension && typeof next === 'boolean'
         ? { from: values.from, to: values.to, covered: next, through: extension.to }
-        : dependentResidence && next !== undefined
-          ? { from: values.from, to: values.to || undefined, starts: next }
-          : next,
+        : gap && next !== undefined
+          ? { ...gap, registrationFrom: values.from, registrationTo: values.to, answer: next }
+          : dependentResidence && next !== undefined
+            ? { from: values.from, to: values.to || undefined, starts: next }
+            : next,
     );
   const label = t(key('field', labelName)) + (field.required ? ' *' : '');
   let hint = field.hint ? t(key('hint', field.hint)) : undefined;
+  if (gap)
+    hint = t('ie.hint.covidExtensionDates')
+      .replace('{from}', gap.from)
+      .replace('{to}', gap.to) + ' ' + hint;
   if (extension) {
     const dates = t('ie.hint.covidExtensionDates')
       .replace('{from}', extension.from)
