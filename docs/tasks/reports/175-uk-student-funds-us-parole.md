@@ -114,3 +114,29 @@
 ### 4. 发现与建议
 
 - 美国其他法定假释例外及实际应缴金额仍依主管机关认定和通知，详见 PD-276。
+
+## 合并 main 后更新基线
+
+### 1. 做了什么
+
+建议提交 **`Test: 合入主分支后更新英美来源链接基线（任务 175）`**。
+
+- `apps/web/test/fixtures/source-links-task169-main.json` 更新 `untouchedLinks.uk` 和 `untouchedLinks.us`。
+- `PROGRESS.md` 第 2546 项和本节记录差异归因及验收结果。
+
+### 2. 怎么验证的
+
+- 首轮 `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 的 lint 和类型检查通过。Web 3,284 项中，只有 `source-page-links.test.ts` 的英美链接指纹两项失败。单独补跑被中断的 `node --test scripts/`，34 项通过。
+- 用 `git archive` 分别导出合并后的 `origin/main`（`53f75e0b`）和任务分支（`96b7c5f9`），在 `<scratchpad>` 用任务 169 的同一采样方式导出十二国的引用与实际链接。main 的十二国指纹均匹配旧夹具。任务分支的去重引用由 3,014 条增至 3,021 条。两边共有引用的链接与顺序相同，其余十国的引用清单逐项相同。
+- 英国新增六条引用，来自任务 175 的 Student 资金政策变更记录。对应 SRC-048 Implementation、APP ST8–ST10，SRC-716 Implementation、APP ST3–ST5，SRC-051 ST 12.3–12.5 和 ST 12.6，SRC-052 Partially paid course and accommodation fees，以及 SRC-715 FIN 1–5、7.1–7.3、8.1–8.3。
+- 美国细化 SRC-316 G-1055 Appendix B pp49–50 第 (7) 项与 SRC-319 90 FR 48318 III 第 (7) 项及 IV 的引用定位，两条链接各自的落点均与 main 一致。新增 SRC-319 90 FR 48317 DATES 及 48318 III 的生效日引用，链接定位到 `#p-4`。三处均对应任务 175 已审核的假释费改动。
+- 任务 169 的 72 组评估快照和 16 个旧档场景、任务 170、172、173、174、175 的旧档兼容测试，以及任务 176 的对比页兼容测试均通过。夹具沿用旧档基线提交、输入及评估指纹。
+- 导出 `VITEST_MAX_WORKERS=4` 后重跑完整验收，退出码为 0，共 12,369 项通过，1 项既有引擎测试跳过。Web 3,284 项全部通过，包含首轮失败的两项。`git diff --check` 和 `node scripts/check-sensitive.mjs --all` 均通过。
+
+### 3. 没做或没验证的
+
+- 本次文件差异限于两条链接指纹和记录。e2e、远端 CI 和 Git 暂存、提交、推送由统筹处理。
+
+### 4. 发现与建议
+
+- 逐条核对的差异均来自任务 175 已审核的引用改动。

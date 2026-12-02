@@ -1845,6 +1845,7 @@
 | 2543 | 修正 Student 订金和寄宿收费、区分账户证明日期与余额截止日，统一问卷、分享及评估，并补跨地点、举证和换汇提示。 | 英国资金引擎、参数、双语问卷、分享与测试、`docs/{SOURCES,pending-details}.md` |
 | 2544 | 按 INA §245 与本次假释获准事件核对 H.R. 1 例外，保留本机答项并过滤与当前日期不符的分享数据。 | 美国费用引擎、参数、双语问卷、草稿与测试、`docs/{SOURCES,pending-details}.md`、任务 175 报告 |
 | 2545 | 按实际获准日核对 H.R. 1 假释费生效日，生效日前标明费用不适用并省略例外题，补生效边界与分享回归。 | 美国费用引擎、参数、双语问卷与测试、`docs/SOURCES.md`、任务 175 报告 |
+| 2546 | 合并 main 后逐条核对来源与链接，更新任务 169 的英国 Student 资金和美国 H.R. 1 假释费链接指纹。 | `apps/web/test/fixtures/source-links-task169-main.json`、`docs/tasks/reports/175-uk-student-funds-us-parole.md` |
 
 ## 2026-12-02 任务 176
 
