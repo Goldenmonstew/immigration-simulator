@@ -23,6 +23,7 @@ import { gapRules } from '../lib/gap-summary';
 import { decodeDraft, encodeDraft } from '../lib/share';
 import { readStoredDraft } from '../lib/storage';
 import task161Main from './fixtures/new-zealand-task161-main.json';
+import noFamilyBaseline from './fixtures/new-zealand-task161-no-family-main.json';
 
 // Components read the locale through useTranslation; a plain function lets the
 // tests call them outside React and invoke their handlers.
@@ -1349,6 +1350,119 @@ test.each([false, true])(
   },
 );
 
+test.each([
+  {
+    name: 'no included family with a home',
+    days: [],
+    home: true,
+    before: 'MET',
+    after: 'MET',
+  },
+  {
+    name: 'family unanswered with a home',
+    days: undefined,
+    home: true,
+    before: 'UNKNOWN',
+    after: 'UNKNOWN',
+  },
+  {
+    name: 'all family days meet the original window',
+    days: [184, 184],
+    home: true,
+    before: 'MET',
+    after: 'UNKNOWN',
+  },
+  {
+    name: 'one family member has too few days',
+    days: [184, 160],
+    home: true,
+    before: 'NOT_MET',
+    after: 'UNKNOWN',
+  },
+  {
+    name: 'no included family with employment evidence',
+    days: [],
+    home: false,
+    before: 'MET',
+    after: 'UNKNOWN',
+  },
+])(
+  'task 161 treats only actual family days as window evidence: $name',
+  ({ days, home, before, after }) => {
+    const sample = noFamilyBaseline.draft as NzDraft;
+    const original = withAnswers(sample, {
+      resident: {
+        ...sample.answers.resident,
+        prv: {
+          ...sample.answers.resident?.prv,
+          includedFamilyDaysInTwoYears: days,
+          ...(days !== undefined && {
+            includedFamilyDaysPeriodEnd: sample.simulationDate,
+          }),
+          stillOwnAndOccupyFamilyHome: home,
+          ...(!home && { qualifyingEmploymentMonthsInTwoYears: 9 }),
+        },
+      },
+    });
+    const status = (draft: NzDraft) =>
+      pathways(draft)[0].checks.find(({ id }) => id === 'NZ-P2-2')?.status;
+    expect(status(original)).toBe(before);
+
+    const basics = form(original, 'basics');
+    basics.change('nz-simulationDate', '2026-12-23');
+    const moved = { ...original, ...basics.updates[0] };
+    const edited = form(moved, 'prv');
+    const field = 'nz-resident-prv-includedFamilyDaysInTwoYears';
+    expect(edited.byId(field)).toBeDefined();
+    expect(!!edited.byId(field + '-confirmWindow')).toBe(!!days?.length);
+    expect(moved.answers.resident?.prv?.includedFamilyDaysInTwoYears).toEqual(
+      days,
+    );
+    expect(status(moved)).toBe(after);
+
+    const encoded = encodeDraft(nz, moved);
+    const payload = JSON.parse(Buffer.from(encoded, 'base64url').toString())
+      .draft as NzDraft;
+    const shared = decodeDraft(nz, encoded)!;
+    for (const { answers } of [payload, shared]) {
+      expect(answers.resident?.prv?.includedFamilyDaysInTwoYears).toEqual(
+        days?.length === 0 ? [] : undefined,
+      );
+      expect(answers.resident?.prv).not.toHaveProperty(
+        'includedFamilyDaysPeriodEnd',
+      );
+      expect(answers.resident?.prv).not.toHaveProperty(
+        'qualifyingEmploymentMonthsInTwoYears',
+      );
+    }
+    expect(status(shared)).toBe(after);
+
+    if (days?.length === 0 && home) {
+      edited.click(
+        t('nz.form.addValue') + ' · ' + t('nz.f.includedFamilyDaysInTwoYears'),
+        field,
+      );
+      const withRow = { ...moved, ...edited.updates[0] };
+      const family = form(withRow, 'prv');
+      family.change(field + '-0', '184');
+      expect(family.updates[0].answers?.resident?.prv).toMatchObject({
+        includedFamilyDaysInTwoYears: [184],
+        includedFamilyDaysPeriodEnd: moved.simulationDate,
+      });
+      const hidden = structuredClone(moved);
+      hidden.answers.resident!.prv!.otherCommitments = [];
+      expect(form(hidden, 'prv').byId(field)).toBeUndefined();
+      expect(
+        readStoredDraft(nz, hidden)?.answers.resident?.prv
+          ?.includedFamilyDaysInTwoYears,
+      ).toEqual([]);
+      expect(
+        decodeDraft(nz, encodeDraft(nz, hidden))?.answers.resident?.prv,
+      ).not.toHaveProperty('includedFamilyDaysInTwoYears');
+    }
+  },
+);
+
 test('task 161 rechecks family days and employment separately on a new RV2.5.20 window', () => {
   const sample = task161Main.reviewCases.find(({ name }) =>
     name.includes('IRD evidence'),
@@ -1450,7 +1564,7 @@ function rollingWindowDraft(): NzDraft {
     treatyResidentElsewhere: false,
     successfulBusinessMonthsImmediatelyBeforeApplication: 12,
     goingConcernAccountsCertified: false,
-    includedFamilyDaysInTwoYears: [],
+    includedFamilyDaysInTwoYears: [184],
     qualifyingEmploymentMonthsInTwoYears: 9,
   };
   const evidence = {

@@ -1,6 +1,7 @@
 import {
   NZ_RESIDENT_CATEGORIES,
   nzAustralianPrvDatesApply,
+  nzPrvFamilyDaysAreWindowed,
   nzPrvWindowEnds,
 } from '@uk-immigration/engine';
 // Questions mirror the request read by evaluateNewZealandFull. Each name is the
@@ -16,6 +17,7 @@ export type NzField = {
   when?: (record: Record<string, unknown>) => boolean;
   retainWhenHidden?: boolean;
   windowEnd?: string;
+  windowApplies?: (value: unknown) => boolean;
   /** A fixed event can end the lookback instead of the simulation date. */
   windowDate?: (record: Record<string, unknown>) => unknown;
 } & (
@@ -89,6 +91,12 @@ const windowed = (
   windowEnd = `${field.name}PeriodEnd`,
   windowDate?: NzField['windowDate'],
 ): NzField => ({ ...field, windowEnd, windowDate });
+
+export function nzFieldWindowEnd(field: NzField, value: unknown) {
+  return !field.windowApplies || field.windowApplies(value)
+    ? field.windowEnd
+    : undefined;
+}
 
 export function nzFieldWindowDate(
   field: NzField,
@@ -270,10 +278,12 @@ export const prvCommitmentFields: NzField[] = [
     prvWindow('goingConcernAccountsCertified', bool),
   ]),
   ...commitmentFields('base', [
-    // No included family members is an answer: [] meets the family requirement.
-    prvWindow('includedFamilyDaysInTwoYears', (name) =>
-      numbers(name, { none: true }),
-    ),
+    {
+      ...prvWindow('includedFamilyDaysInTwoYears', (name) =>
+        numbers(name, { none: true }),
+      ),
+      windowApplies: nzPrvFamilyDaysAreWindowed,
+    },
     date('homePurchasedOn'),
     bool('stillOwnAndOccupyFamilyHome'),
     prvWindow('qualifyingEmploymentMonthsInTwoYears', num),

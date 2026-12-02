@@ -27,6 +27,7 @@ import {
   jobFields,
   lodgementFields,
   nzFieldWindowDate,
+  nzFieldWindowEnd,
   parentFields,
   partnerFields,
   prvCommitmentFields,
@@ -345,13 +346,14 @@ function prune(
   const kept: Record_ = {};
   for (const field of fields) {
     const value = record[field.name];
+    const windowEnd = nzFieldWindowEnd(field, value);
     if (
       value === undefined ||
       (!visible(field, record) && !(keepHidden && field.retainWhenHidden)) ||
       (simulationDate !== undefined &&
-        field.windowEnd &&
+        windowEnd &&
         !nzWindowMatches(
-          record[field.windowEnd],
+          record[windowEnd],
           nzFieldWindowDate(field, record, simulationDate),
         ))
     )
@@ -373,10 +375,10 @@ function prune(
     }
     if (
       kept[field.name] !== undefined &&
-      field.windowEnd &&
-      record[field.windowEnd] !== undefined
+      windowEnd &&
+      record[windowEnd] !== undefined
     )
-      kept[field.windowEnd] = record[field.windowEnd];
+      kept[windowEnd] = record[windowEnd];
   }
   return kept;
 }
@@ -441,10 +443,11 @@ function checkFields(
         errors[id] = 'nz.form.required';
       continue;
     }
-    if (field.windowEnd) {
-      const end = record[field.windowEnd];
+    const windowEnd = nzFieldWindowEnd(field, value);
+    if (windowEnd) {
+      const end = record[windowEnd];
       if (end !== undefined && (typeof end !== 'string' || !validDate(end)))
-        errors[`${prefix}-${field.windowEnd}`] = 'nz.error.date';
+        errors[`${prefix}-${windowEnd}`] = 'nz.error.date';
     }
     const invalid = (key: TranslationKey = 'nz.form.required') => {
       errors[id] = key;
@@ -719,13 +722,10 @@ export function restoreStoredNzDraft(draft: NzDraft): NzDraft {
     let stamped = record;
     for (const field of fields) {
       const value = record[field.name];
-      if (
-        field.windowEnd &&
-        value !== undefined &&
-        record[field.windowEnd] === undefined
-      ) {
+      const windowEnd = nzFieldWindowEnd(field, value);
+      if (windowEnd && value !== undefined && record[windowEnd] === undefined) {
         const end = nzFieldWindowDate(field, record, draft.simulationDate);
-        if (validDate(end)) stamped = { ...stamped, [field.windowEnd]: end };
+        if (validDate(end)) stamped = { ...stamped, [windowEnd]: end };
       }
       if (field.type === 'group' && isRecord(value)) {
         const inner = stamp(field.fields, value);

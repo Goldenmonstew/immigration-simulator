@@ -117,6 +117,7 @@ interface PrvEvidence {
   successfulBusinessPeriodEnd?: string;
   goingConcernAccountsCertified?: boolean;
   goingConcernAccountsPeriodEnd?: string;
+  /** An empty list confirms the original resident visa included no family. */
   includedFamilyDaysInTwoYears?: number[];
   includedFamilyDaysPeriodEnd?: string;
   homePurchasedOn?: string;
@@ -134,6 +135,11 @@ export const nzPrvWindowEnds = {
   includedFamilyDaysInTwoYears: 'includedFamilyDaysPeriodEnd',
   qualifyingEmploymentMonthsInTwoYears: 'qualifyingEmploymentPeriodEnd',
 } as const;
+
+// SRC-676 RV2.5.20(a)(i): the window applies to each included person's days.
+export function nzPrvFamilyDaysAreWindowed(value: unknown): boolean {
+  return Array.isArray(value) && value.length > 0;
+}
 
 export function nzWindowMatches(
   windowEnd: unknown,
@@ -977,6 +983,11 @@ function commitmentMet(
           inWindow('goingConcernAccountsCertified'),
         );
       case 'base': {
+        const familyDays = nzPrvFamilyDaysAreWindowed(
+          pr.includedFamilyDaysInTwoYears,
+        )
+          ? inWindow('includedFamilyDaysInTwoYears')
+          : pr.includedFamilyDaysInTwoYears;
         const home =
           pr.homePurchasedOn && first
             ? pr.homePurchasedOn >= first &&
@@ -985,9 +996,7 @@ function commitmentMet(
               pr.homePurchasedOn <= on
             : undefined;
         return all(
-          inWindow('includedFamilyDaysInTwoYears')?.every(
-            (days) => days >= time.prvPortionDays.value,
-          ),
+          familyDays?.every((days) => days >= time.prvPortionDays.value),
           atLeast(counts?.[0], time.prvTaxPortionDays.value),
           any(
             all(home, pr.stillOwnAndOccupyFamilyHome),

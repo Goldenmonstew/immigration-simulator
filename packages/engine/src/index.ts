@@ -313,6 +313,7 @@ export {
   nzAustralianPrvApplies,
   nzAustralianPrvDatesApply,
   nzPrvCommitmentsApply,
+  nzPrvFamilyDaysAreWindowed,
   nzTravelUsesPrvCommitments,
   nzPrvWindowEnds,
   nzWindowMatches,

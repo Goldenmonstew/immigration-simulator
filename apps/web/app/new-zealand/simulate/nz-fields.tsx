@@ -7,6 +7,7 @@ import { useTranslation } from '../../../i18n/locale';
 import { withoutHidden } from '../../../lib/new-zealand-draft';
 import {
   nzFieldWindowDate,
+  nzFieldWindowEnd,
   type NzField,
   type NzOption,
 } from '../../../lib/new-zealand-fields';
@@ -56,7 +57,8 @@ function Question({
   const hint = hintKey && t(hintKey);
   const error = errors[id];
   const windowDate = nzFieldWindowDate(field, values, simulationDate);
-  const previousWindow = field.windowEnd && values[field.windowEnd];
+  const windowEnd = nzFieldWindowEnd(field, value);
+  const previousWindow = windowEnd && values[windowEnd];
   const stale =
     typeof previousWindow === 'string' &&
     !nzWindowMatches(previousWindow, windowDate);
@@ -65,9 +67,10 @@ function Question({
     const record = { ...values, [field.name]: next };
     if (next === undefined) delete record[field.name];
     if (field.windowEnd) {
-      if (next === undefined) delete record[field.windowEnd];
+      const nextWindowEnd = nzFieldWindowEnd(field, next);
+      if (next === undefined || !nextWindowEnd) delete record[field.windowEnd];
       else if (!aggregate || !stale || confirm)
-        record[field.windowEnd] = windowDate;
+        record[nextWindowEnd] = windowDate;
     }
     change(record);
   };

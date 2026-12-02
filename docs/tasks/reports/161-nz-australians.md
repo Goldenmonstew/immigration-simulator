@@ -127,3 +127,33 @@ Git 暂存、提交、浏览器视觉验收和 e2e 由统筹执行。条文以�
 ### 4. 发现与建议
 
 PD-547 仍需 INZ 确认，即重新获签后能否援引前一张在宽限内失效的签证。旧游戏链接本身无法提供故事中的签证依据，可从旧存档重新生成结局链接。
+
+## 审核修正（review161-3）
+
+### 1. 做了什么
+
+建议提交 `Fix: 改期时保留新西兰原居民签证无随同家属的确认（review161-3）`，对应 PROGRESS 2344。
+
+- 明确确认原居民签证无随同家属后，问卷、草稿、分享与引擎都将其视为原签证的固定事实。家庭住宅及主申请人的在境证据仍适用时，改期及分享回读后 `NZ-P2-2` 保持 `MET`。未回答家属问题仍待确认。家属在境天数、合格就业月数及税务确认按各自窗口核对，所需证据未补齐时仍可返回 `UNKNOWN`。沿用现有政策参数和来源快照。 [SRC-676 · RV2.5.5(a)–(b)、RV2.5.20(a)(i)–(ii)、(d)](https://opmanual.immigration.govt.nz/content/en/30505.html)
+- 引擎 `packages/engine/src/{index,new-zealand-resident}.ts`。
+- 问卷与草稿 `apps/web/app/new-zealand/simulate/nz-fields.tsx`、`apps/web/lib/new-zealand-{draft,fields}.ts`。
+- 回归 `apps/web/test/new-zealand-questionnaire.test.tsx`、`apps/web/test/new-zealand-task161-compat.test.ts`、`apps/web/test/fixtures/new-zealand-task161-no-family-main.json`。
+- 记录 `PROGRESS.md`、`docs/tasks/reports/161-nz-australians.md`。
+
+### 2. 怎么验证的
+
+- `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 退出码 0，11,343 项通过、1 项跳过。
+- `pnpm --filter @uk-immigration/engine build` 与 `pnpm --filter web build` 串行通过。已确认生成新西兰问卷、结果与对比页的静态文件。
+- 用 `origin/main`（`55a80968`）生成旧草稿、旧链接和结果指纹。以原日期及前后两个申请日，对照引擎、读回本机草稿、旧链接和新分享的永居检查及路径汇总。定向回归 92 项通过，覆盖缺答、家属天数、就业证据和税务证据随窗口变化的处理。
+- `git diff --check`、仓库敏感信息检查、新增夹具及解码链接检查通过。按 `docs/SOURCES.md` 核对 SRC-676 官方归档正文与 SHA-256，登记一致。
+
+### 3. 没做或没验证的
+
+当前任务分支尚未包含 `origin/main` 的任务 168 合并提交，联合验证在含两边变更的 `<scratchpad>` 副本执行。分支合并、暂存、提交、浏览器验收和 e2e 由统筹执行。
+
+### 4. 发现与建议
+
+**已知限制**（按统筹口径保留）
+
+- 审核问题 1。改期后重开本机问卷会经分享解码过滤旧窗口的税务证据并写回，再改回原日期时证据无法恢复。
+- 同一离境日若同时录入一条未返境记录和一条已返境记录，未返境记录可能掩盖已知返境，影响旧签证宽限及在境核对。

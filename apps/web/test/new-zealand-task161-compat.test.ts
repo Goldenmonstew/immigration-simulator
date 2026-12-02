@@ -11,6 +11,7 @@ import { newZealandModule as nz } from '../lib/new-zealand-module';
 import { encodeDraft, linkedResultDraft } from '../lib/share';
 import { draftStorage } from '../lib/storage';
 import baseline from './fixtures/new-zealand-task161-main.json';
+import noFamilyBaseline from './fixtures/new-zealand-task161-no-family-main.json';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -95,6 +96,58 @@ test.each([
       const shared = linkedResultDraft(nz, prefix + link)?.draft;
       expect(shared?.completed).toBe(true);
       expectMain(nz.run(shared!, 'en').columns[0].pathways, web, changed);
+    }
+  },
+);
+
+test.each(noFamilyBaseline.dates)(
+  'task 161 keeps the origin/main family home result with no included family after changing the application date to $date',
+  ({ date, direct, web }) => {
+    const original = noFamilyBaseline.draft as NzDraft;
+    const results = evaluateNewZealandFull({
+      ...original.answers,
+      resident: {
+        ...original.answers.resident,
+        prv: {
+          ...original.answers.resident?.prv,
+          includedFamilyDaysPeriodEnd: original.simulationDate,
+        },
+      },
+      simulationDate: date,
+      locale: 'en',
+    }).columns[0].pathways;
+    expectMain(
+      results.filter(({ id }) => id === 'NZ-PRV'),
+      [direct],
+      false,
+    );
+
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) =>
+        key === 'nz-immigration-draft-v1' ? JSON.stringify(original) : null,
+    });
+    const restored = [
+      draftStorage(nz).draft,
+      ...['#s=', '#draft='].map(
+        (prefix) =>
+          linkedResultDraft(nz, prefix + noFamilyBaseline.link)?.draft,
+      ),
+    ];
+    for (const draft of restored) {
+      expect(draft?.completed).toBe(true);
+      const moved = nz.whatif.apply(draft!, {
+        ...nz.whatif.initial(draft!),
+        date,
+      });
+      expectMain(nz.run(moved, 'en').columns[0].pathways, [web], false);
+      const shared = linkedResultDraft(
+        nz,
+        '#s=' + encodeDraft(nz, moved),
+      )?.draft;
+      expect(
+        shared?.answers.resident?.prv?.includedFamilyDaysInTwoYears,
+      ).toEqual([]);
+      expectMain(nz.run(shared!, 'en').columns[0].pathways, [web], false);
     }
   },
 );
