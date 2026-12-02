@@ -47,3 +47,27 @@
 ## 4. 发现与建议
 
 - 德国 SRC-107 的 `Nr. 18c.1.1.5, Druckseite 117` 跳到第 117 页。官方快照的印刷页与物理页相同，该小节从第 116 页开始，第 117 页已进入后续小节，第 118 页还有对它的引用。建议另开德国来源定位修正。本次回归锁定了德国现有链接。
+
+## 合并 main 后更新基线
+
+### 1. 做了什么
+
+建议提交 **`Test: 合并主分支后更新来源链接基线（任务 169）`**。在独立的主分支源码上重新生成对照，将 `apps/web/test/fixtures/source-links-task169-main.json` 的基线提交更新为 `0d1e14dba35d8de5eea791ef7a70ed52f7011eb1`，并更新 `untouchedLinks.ie`。同组包含 `PROGRESS.md` 第 2494 行与本报告。
+
+### 2. 怎么验证的
+
+- 改动前运行 `VITEST_MAX_WORKERS=4 pnpm --filter web test source-page-links.test.ts`，79 项中仅爱尔兰链接指纹失败。
+- 用 `git ls-remote --exit-code origin refs/heads/main` 核实远端主分支，以 `git archive` 导出旧基线 `f1757bcb`、任务 173、174、170 依次合入后的 `e49cec78`、`8e193884`、`0d1e14db`，以及任务 169 工作分支 `e5628e3e`。以相同输入逐条比较引用与实际链接，并重算 72 组评估输出，以及 16 个旧档场景经本机草稿、`#s=`、`#draft=` 重开的双语结果。
+- 任务 173（#39）在这些场景中无差异。任务 174（#40、`55e6214a`）只新增一条爱尔兰引用，`covidExtensions` 所引 SRC-567「INIS Updates and Announcements 2020, 18 August notice (4)」及其存档，十二国去重引用由 3,010 增至 3,011 条。爱尔兰 LTR 空档改动和葡萄牙闲置住房答项过滤均未触发这些对照场景的输出变化，72 组评估指纹与 16 个旧档场景的指纹均与原基线一致。
+- 任务 170（#42）的新西兰改期税务证据与矛盾返境记录改动未触发这些对照场景的变化。两次主分支取样的评估结果、旧档结果与链接逐项相同。
+- 排除任务 169 已审核的七条修正后，3,004 条引用及其链接与最新主分支逐项一致。七条差异分别是魁省 SRC-278 五条页码、西班牙 SRC-336 一条存档和日本 SRC-115 第 69 号页码。日本旧档双语结果仅有第 69 号引用从 `p8` 到 `p7` 的预期变化，现有测试的历史定位映射后完整结果一致。
+- 在工作分支导出 `VITEST_MAX_WORKERS=4` 后串行执行 `pnpm lint && pnpm typecheck && pnpm test`，退出码 0，共 12,134 项通过，1 项既有引擎测试跳过。
+- 在 `<scratchpad>` 将任务 169 的改动应用到 `0d1e14db`，以最终夹具运行 `VITEST_MAX_WORKERS=4 pnpm --filter web test source-page-links.test.ts new-zealand-task170-compat.test.ts`，100 项全部通过。`git diff --check` 与 `node scripts/check-sensitive.mjs --all` 通过。
+
+### 3. 没做或没验证的
+
+- 浏览器与 e2e 由统筹验收。Git 合并、暂存、提交与推送由统筹处理，本次只更新测试基线与文档。
+
+### 4. 发现与建议
+
+- 逐项对照未发现任务 169 的额外回归。

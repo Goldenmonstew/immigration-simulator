@@ -1843,6 +1843,8 @@
 | 2491 | 魁省 PSTQ 公报从首引条文所在页打开，覆盖 CA-R60、R62、R64–R68。 | `apps/web/lib/source-link.ts`、`apps/web/test/source-page-links.test.ts`、`docs/SOURCES.md` |
 | 2492 | 西班牙 2026 DELE 价目表使用经 SHA-256 核对的官方原件存档。 | `apps/web/lib/sources.ts`、`apps/web/test/spain.test.tsx`、`docs/SOURCES.md` |
 | 2493 | 补登记美国旧引用，按所属 SRC 验证每个地址，并记录主分支草稿、分享和链接回归。 | `docs/SOURCES.md`、`apps/web/test/source-page-links.test.ts`、`apps/web/test/fixtures/source-links-task169-main.json`、`docs/tasks/reports/169-source-link-fixes.md` |
+| 2494 | 合入主分支后重建来源链接对照，核实爱尔兰指纹变化来自任务 174 的 SRC-567 原件登记。 | `apps/web/test/fixtures/source-links-task169-main.json`、`docs/tasks/reports/169-source-link-fixes.md` |
+
 ## 2026-12-02 任务 174
 
 | # | 改动描述 | 涉及文件 |
