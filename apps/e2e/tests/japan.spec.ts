@@ -684,6 +684,7 @@ test('a shared result keeps its scenario for comparison and editing after anothe
     other.evaluate((key) => localStorage.getItem(key), draftKey);
   const edited = await stored();
   expect(JSON.parse(edited!).reentry).toEqual([{ route: 'ordinary' }]);
+  await page.bringToFront();
   const skipToMain = async () => {
     const url = page.url();
     const skip = page.getByRole('button', { name: zhCN['site.skip'] });

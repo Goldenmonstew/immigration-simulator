@@ -49,7 +49,7 @@ export function QuestionnaireShell<D extends CountryDraft, K>({
 
   useEffect(() => {
     const open = (hash: string) => {
-      const linked = linkedResultDraft(country, hash);
+      const linked = country.scenarioLinks && linkedResultDraft(country, hash);
       const savedEdit = linked && window.history.state?.resultEdit;
       const resumed =
         savedEdit?.hash === hash && country.decodeDraft(savedEdit.draft);
