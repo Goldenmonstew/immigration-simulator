@@ -1844,6 +1844,7 @@
 | 2492 | 西班牙 2026 DELE 价目表使用经 SHA-256 核对的官方原件存档。 | `apps/web/lib/sources.ts`、`apps/web/test/spain.test.tsx`、`docs/SOURCES.md` |
 | 2493 | 补登记美国旧引用，按所属 SRC 验证每个地址，并记录主分支草稿、分享和链接回归。 | `docs/SOURCES.md`、`apps/web/test/source-page-links.test.ts`、`apps/web/test/fixtures/source-links-task169-main.json`、`docs/tasks/reports/169-source-link-fixes.md` |
 | 2494 | 合入主分支后重建来源链接对照，核实爱尔兰指纹变化来自任务 174 的 SRC-567 原件登记。 | `apps/web/test/fixtures/source-links-task169-main.json`、`docs/tasks/reports/169-source-link-fixes.md` |
+| 2495 | 第二次合入 main 后按任务 172 的三条日本来源更新链接对照，按任务 169 的 SRC-115 页码修正重算任务 172 旧档及游戏指纹。 | `apps/web/test/fixtures/{source-links-task169,japan-task172}-main.json`、`apps/web/test/japan-task172-compat.test.ts`、`docs/tasks/reports/169-source-link-fixes.md` |
 
 ## 2026-12-02 任务 172
 

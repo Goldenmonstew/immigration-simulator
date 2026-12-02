@@ -41,8 +41,8 @@ function stableResult(result: CountryResult) {
   };
 }
 
-// Captured by running the engine, draft and link readers in an origin/main
-// archive at baseline.main. Only the family transition and its roll-up may differ.
+// Captured in an origin/main archive at baseline.main with task 169's
+// SRC-115 page correction applied. Only the family transition and its roll-up may differ.
 test.each(baseline.cases)(
   'task 172 matches origin/main for unchanged Japan checks: $name',
   ({ name, input, stored, link, expected }) => {
