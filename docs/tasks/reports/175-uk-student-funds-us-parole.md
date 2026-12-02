@@ -72,5 +72,21 @@
 
 - **建议的 commit · `Fix: 修正英国 Student 资金计算与分享（review175-1）`**。普通住宿订金只冲减生活费，寄宿制私校直接按一个学年的未付学费和寄宿费核算。按最新证明的文件日期核对 31 天窗口，按同一文件的余额截止日倒算连续持有 28 天。缺少会影响结论的材料时为 `UNKNOWN`。问卷、分享和引擎共用字段分支，本机保留已填答案。补上跨地点择档、ST 22.1 差异化举证，以及递交日改动后的外币重算提示。依据 SRC-051 ST 12.3–12.6、ST 22.1，SRC-052 的 `Partially paid course and accommodation fees` 与 `Location of study`，以及 SRC-715 FIN 1、7.1–7.3。
   - 文件为 `apps/web/app/uk/simulate/steps/student-funds.tsx`、`apps/web/i18n/{en,zh-CN}.ts`、`apps/web/lib/questionnaire.ts`、`apps/web/test/uk-student-funds.test.tsx`、`packages/engine/src/types.ts`、`packages/engine/src/rules/current-law/student-funds.ts`、`packages/engine/test/uk-student-funds.test.ts`、`packages/policy-data/src/parameters/uk-student-funds.ts`、`docs/SOURCES.md` 英国段、`docs/pending-details.md` PD-574 和 `PROGRESS.md` 2543。
-- **建议的 commit · `Fix: 将美国假释费例外绑定到本次获准假释（review175-1）`**。按本次实际获准假释日期绑定确认，核对该次是否因临时旅行返美而获准假释，以及当时是否为依据 INA §245 合法提出调整身份申请的人。旧题的答是、答否及与当前日期不符的答案均须重新确认。明确答否则排除此项例外，其他例外及金额仍待核实。只更改日期后再切回原值，可恢复本机的原确认。明确无条件居留、因此取消条件路径不评估费用时，本机假释资料也会从分享省略。依据 SRC-319，90 FR 48318，III 第 7 项（`#p-34`）和 IV，以及 SRC-316 G-1055 Appendix B 第 7 项（物理 pp49–50）。
+- **建议的 commit · `Fix: 将美国假释费例外绑定到本次获准假释（review175-1）`**。按本次实际获准假释日期绑定确认，核对该次是否因临时旅行返美而获准假释，以及当时是否为依据 INA §245 合法提出调整身份申请的人。旧题的答是、答否及与当前日期不符的答案均须重新确认。明确答否则排除此项例外，其他例外及金额仍待核实。只更改日期后再切回原值，可恢复本机的原确认。确认没有条件绿卡、因此取消条件路径不评估费用时，本机假释资料也会从分享省略。依据 SRC-319，90 FR 48318，III 第 7 项（`#p-34`）和 IV，以及 SRC-316 G-1055 Appendix B 第 7 项（物理 pp49–50）。
   - 文件为 `apps/web/app/united-states/simulate/fields.tsx`、`apps/web/i18n/countries/united-states-form.ts`、`apps/web/lib/united-states-{draft,fields}.ts`、`apps/web/test/{task175-compat.test.ts,united-states.test.tsx}`、`packages/engine/src/index.ts`、`packages/engine/src/united-states-full/{fees,index,types}.ts`、`packages/engine/test/united-states-full.test.ts`、`packages/policy-data/src/parameters/united-states-2026-11.ts`、`docs/SOURCES.md` 美国段、`docs/pending-details.md` PD-276、`PROGRESS.md` 2544 和本报告。
+
+### 2. 怎么验证的
+
+- `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 通过，共 12,157 项通过、1 项既有跳过。`pnpm --filter web build` 生成 84 个静态页面。`git diff --check` 与 `node scripts/check-sensitive.mjs --all` 通过。
+- 用当前 `origin/main`（`8e193884`）重新生成 8 组英国和 24 组美国旧链接，逐字节匹配原夹具。也核对了美国旧结局链接。修正分支仍从原输入、本机草稿和两种旧链接入口逐项对照结果。英国定居检查保持一致，美国有意差异限于假释费例外。
+- 定向 Web 测试通过 224 项，覆盖被隐藏字段的分享过滤、境内居住豁免、订金和账户证明、假释日期匹配与切换、取消条件路径明确不适用、两代旧美国答项及新题缺答和答否。
+- 从 `policy-sources/` 复算 SRC-715、SRC-716 快照的 SHA-256，均与登记一致。
+
+### 3. 没做或没验证的
+
+- 浏览器截图和 e2e 验收由统筹完成。复核时，分支已将两组代码合为提交 `dd281ad2`，本节后续补入的验收结果仍在工作树，交统筹纳入。
+- 外币金额仍须按实际递交日人工核对（PD-574）。美国其他假释例外和实缴金额依主管机关认定及通知（PD-276）。
+
+### 4. 发现与建议
+
+- 仅凭分享链接改日期或改变分支时，若新情景需要先前省略的证据，应补填对应答项。本机草稿保留这些材料。旧英国资金答卷如果只填过余额截止日，依赖该笔账户资金时须补填证明文件日期。
