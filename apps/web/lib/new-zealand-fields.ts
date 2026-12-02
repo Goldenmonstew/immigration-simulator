@@ -8,6 +8,7 @@ import {
 // request key at its position; the label key nz.f.<label> defaults to that name.
 type Label = string;
 export type NzOption = string | number;
+type Answers = Record<string, unknown>;
 
 export type NzField = {
   name: string;
@@ -105,6 +106,32 @@ export function nzFieldWindowDate(
 ) {
   const date = field.windowDate?.(record);
   return typeof date === 'string' ? date : simulationDate;
+}
+
+export function nzTaxWindowHistoryKey(field: NzField) {
+  return field.windowEnd &&
+    (field.name === 'taxResidenceConfirmedForWholePeriod' ||
+      field.name === 'treatyResidentElsewhere')
+    ? `${field.name}ByWindow`
+    : undefined;
+}
+
+// Move the current answer into local history before changing its window.
+export function keepNzTaxWindow(
+  record: Answers,
+  field: NzField,
+  nextWindow: string,
+) {
+  const key = nzTaxWindowHistoryKey(field);
+  if (!key || !field.windowEnd) return;
+  const history = { ...(record[key] as Record<string, boolean> | undefined) };
+  const previousWindow = record[field.windowEnd];
+  const previousAnswer = record[field.name];
+  if (typeof previousWindow === 'string' && typeof previousAnswer === 'boolean')
+    history[previousWindow] = previousAnswer;
+  delete history[nextWindow];
+  if (Object.keys(history).length) record[key] = history;
+  else delete record[key];
 }
 
 const prvWindow = (

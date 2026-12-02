@@ -29,6 +29,22 @@ export function nzTripAwayOn({ departed, returned }: NzTrip, on: IsoDate) {
   return departed < on && (returned === undefined || on < returned);
 }
 
+export function nzMixedReturnDepartures(trips: readonly NzTrip[] = []) {
+  const returnedDepartures = new Set(
+    trips
+      .filter(({ returned }) => returned !== undefined)
+      .map(({ departed }) => departed),
+  );
+  return new Set(
+    trips
+      .filter(
+        ({ departed, returned }) =>
+          returned === undefined && returnedDepartures.has(departed),
+      )
+      .map(({ departed }) => departed),
+  );
+}
+
 export interface NzRequest {
   simulationDate: IsoDate;
   dateOfBirth: IsoDate;

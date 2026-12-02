@@ -6,6 +6,7 @@ import { nzFormZh } from '../../../i18n/countries/new-zealand-form';
 import { useTranslation } from '../../../i18n/locale';
 import { withoutHidden } from '../../../lib/new-zealand-draft';
 import {
+  keepNzTaxWindow,
   nzFieldWindowDate,
   nzFieldWindowEnd,
   type NzField,
@@ -64,7 +65,9 @@ function Question({
     !nzWindowMatches(previousWindow, windowDate);
   const aggregate = field.type === 'numbers' || field.type === 'list';
   const set = (next: unknown, confirm = false) => {
-    const record = { ...values, [field.name]: next };
+    const record = { ...values };
+    keepNzTaxWindow(record, field, windowDate);
+    record[field.name] = next;
     if (next === undefined) delete record[field.name];
     if (field.windowEnd) {
       const nextWindowEnd = nzFieldWindowEnd(field, next);

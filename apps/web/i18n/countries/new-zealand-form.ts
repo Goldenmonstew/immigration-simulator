@@ -66,6 +66,8 @@ export const nzFormZh = {
   'nz.error.order': '这个日期不能早于开始的日期。',
   'nz.error.unreturnedTrip':
     '还有日期更晚的出行。请填写这次出行的返境日，或更正后续行程。',
+  'nz.error.mixedTripReturn':
+    '同一离境日不能既记录为未返境，又记录为已返境。请核对后更正行程。',
   'nz.error.beforeBirth': '首次入境日不能早于出生日期。',
   'nz.error.prvOrder': '永久居民签证获批日不能早于居民签证获批日。',
   'nz.warning.inNzDuringTrip':
@@ -778,6 +780,8 @@ export const nzFormEn: Record<keyof typeof nzFormZh, string> = {
   'nz.error.order': 'This date cannot be before the start date.',
   'nz.error.unreturnedTrip':
     'A later trip is listed. Enter the return date for this trip or correct the later record.',
+  'nz.error.mixedTripReturn':
+    'The same departure date is listed both with and without a return. Check and correct these trips.',
   'nz.error.beforeBirth':
     'Your first arrival cannot be before your date of birth.',
   'nz.error.prvOrder':
