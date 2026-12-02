@@ -1,4 +1,3 @@
-import { createHash } from 'node:crypto';
 import { evaluateJapanFull } from '@uk-immigration/engine';
 import { expect, test } from 'vitest';
 import type { JapanDraft } from '../lib/japan-draft';
@@ -6,13 +5,12 @@ import { japanModule as jp } from '../lib/japan-module';
 import { encodeDraft, linkedResultDraft } from '../lib/share';
 import { readStoredDraft } from '../lib/storage';
 import baseline from './fixtures/japan-task160-main.json';
-
-const hash = (value: unknown) =>
-  createHash('sha256').update(JSON.stringify(value)).digest('hex');
+import { assessmentHashBeforeTask169 as hash } from './source-link-baseline';
 
 // Captured before implementing family stay, when HEAD and origin/main both
 // pointed to baseline.main. Also compare complete results, including all text
-// and source references, in both languages.
+// and source references, in both languages, accounting for the corrected
+// SRC-115 locator in task 169.
 test.each(baseline.cases)(
   'task 160 matches origin/main for every old Japan check: $name',
   ({ input, stored, link, expected, checks }) => {
