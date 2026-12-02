@@ -10,6 +10,7 @@ import {
   ireland2026_11,
   irelandFull2026_11,
   irelandGeneralScheme2026,
+  irelandLtrTimelineSources,
   type SourceRef,
 } from '@uk-immigration/policy-data';
 import { t, type TranslationKey } from '../i18n';
@@ -112,6 +113,7 @@ const pendingByDetail: Record<string, string[]> = {
   'PD-333': ['B26', 'B28', 'C05'],
   'PD-334': ['B27', 'B28', 'C08'],
   'PD-335': ['C01', 'C02', 'C04', 'C07', 'C08', 'C09'],
+  'PD-555': ['C01', 'C07'],
   'PD-336': ['D01', 'D02', 'D04', 'D05'],
   'PD-337': ['D02', 'D03', 'D08', 'E02'],
   'PD-338': ['D04', 'D05', 'D06', 'D08', 'E01', 'E02', 'E03'],
@@ -271,7 +273,10 @@ function conditionRule(id: (typeof IRELAND_CONDITION_IDS)[number], set: RuleSetI
     ruleSetId: set,
     title: condition.zh,
     titleEn: condition.en,
-    sources: condition.sources,
+    sources:
+      id === 'C01' || id === 'C07'
+        ? [...condition.sources, ...irelandLtrTimelineSources]
+        : condition.sources,
     pendingDetails: set === ruleSetId ? pending(id) : draftPending[id],
   };
 }

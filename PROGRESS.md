@@ -1774,6 +1774,10 @@
 | 1957 | 任务 154 审核建议（review154-3）：补 GitHub Pages 的 deploy job 与 Cloudflare 的 release job 的依赖和启动条件断言 | `scripts/release-gate.test.mjs` |
 | 1958 | 任务 154 报告补审核修正（review154-3）一节，修正稀疏检出验收描述并登记实际发布待核对项 | `docs/tasks/reports/154-low-audit-items.md` |
 | 2300 | 爱尔兰网页测试的慢用例超时由 30 秒放宽到 120 秒：CI 机器上"政策页列出全部待定细节"用例实际约 32 秒，main 的 check 因此失败、发布被跳过 | `apps/web/test/ireland.test.tsx` |
+| 2380 | 任务 163：按 LTR 主申请人与家属的合格登记时间线核对 COVID 自动延期，复用公告参数，补来源、证据问卷、旧档和分享回归及任务报告 | 爱尔兰引擎、政策参数、问卷与测试，`docs/SOURCES.md`、`docs/pending-details.md`、`docs/tasks/reports/163-ie-ltr-timeline.md` |
+| 2381 | 任务 163 审核修正（review163-1）：按 ISD FAQ Q114 计第四次自动延期；C07 只计合格身份的同期登记；统一日期证据的问卷、请求和分享，重叠凭证去重及续签空档按 PD-555 待确认；补主分支旧草稿、旧链接与回归 | 爱尔兰引擎、政策参数、问卷和测试，`docs/{SOURCES,pending-details}.md`、`docs/tasks/reports/163-ie-ltr-timeline.md` |
+| 2382 | 任务 163 审核修正（review163-2）：延期答案仅覆盖作答时核对的日期；扩展评估范围时新日期待确认，问卷、本地草稿、请求与分享覆盖改期回归；说明 PD-555 空档的两种情形 | 爱尔兰 LTR 引擎、问卷、草稿与测试，`docs/pending-details.md` |
+| 2383 | 任务 163 审核修正（review163-2）：在结果页与政策页显示 SRC-567 FAQ 的定位和经核对的 Internet Archive 副本，补双语渲染回归及报告 | 政策参数、来源登记、网页来源组件与测试，`docs/SOURCES.md`、`docs/tasks/reports/163-ie-ltr-timeline.md` |
 | 2301 | 依赖安全告警：锁文件里的 cross-spawn 7.0.6 升到 7.1.2（eslint 的传递依赖，仅开发工具链）；只改这一项 | `pnpm-lock.yaml` |
 | 2460 | 任务 167 登记德国蓝卡、希腊通函及新西兰两部法令的四份官方原件，保留旧快照并记录页码、参数复核结果与待复核差异 | `docs/SOURCES.md`、`docs/tasks/reports/167-register-originals.md` |
 | 2461 | 任务 167 审核修正（review167-1）：逐句复核四份官方原件的摘要，补正德国蓝卡资格等级、希腊终局拒绝决定和新西兰条文定位，登记 PD-088 失效日口径差异 | `docs/SOURCES.md`、`docs/pending-details.md`、`docs/tasks/reports/167-register-originals.md` |
