@@ -9,6 +9,37 @@ export const japanFamilyStay2027_04 = {
     srcId: 'SRC-673',
     locator: '第2節「家族滞在（扶養者の在留カード番号等）」、印刷p2（PDF p3）',
   },
+  oldInternChangeSource: {
+    srcId: 'SRC-672',
+    locator: '附則第8条第2項第1号（旧入管法第20条第2項の在留資格変更）',
+  },
+  studentSponsor: {
+    // SRC-452, 令和6年法務省令第33号附則第1条.
+    firstSupportedOn: '2024-04-26',
+    value: {
+      status: 'familyStayStudent',
+      institutions: [
+        'japaneseLanguageInstitution',
+        'otherEducationInstitution',
+        'otherExcludedEducationInstitution',
+      ],
+      excludedForEntry: [
+        'japaneseLanguageInstitution',
+        'otherExcludedEducationInstitution',
+      ],
+    },
+    sources: [
+      {
+        srcId: 'SRC-706',
+        locator: 'Q41（日本語教育機関の留学生による家族の呼び寄せ）',
+      },
+      {
+        srcId: 'SRC-452',
+        locator:
+          '本則の表「家族滞在」、「留学」第1号イ・ロ・ハ、令和6年法務省令第33号附則第1条・第3条・第4条',
+      },
+    ],
+  },
   sponsorScope: {
     value: {
       qualifyingOptions: [
@@ -50,6 +81,7 @@ const sponsorCategories = [
   'technicalIntern1',
   'technicalIntern2or3',
   'ikuseiShuro',
+  japanFamilyStay2027_04.studentSponsor.value.status,
   'familyStayOtherQualified',
 ] as const;
 

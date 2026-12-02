@@ -2,10 +2,14 @@ import {
   clearJapanPrFilingEvidence,
   clearJapanTalentMaintenance,
   isJapanReturnComparison,
+  japanFamilyStayInstitution,
+  japanFamilyStayJoining,
+  japanFamilyStayOldIntern,
   japanFamilyStayPendingOn,
   japanFamilyStaySelected,
   japanFamilyStaySponsorFields,
   japanFamilyStaySponsorOn,
+  japanFamilyStayValidDecision,
   japanOrdinaryFiling,
   japanRevocationAnswerKeys,
   japanRevocationEvidenceKeys,
@@ -482,6 +486,10 @@ export function shareJapanAnswers(draft: JapanDraft): JapanDraft {
   if (!evidence || !fields) return active;
   const sponsorStatus = japanFamilyStaySponsorOn(active);
   const pending = japanFamilyStayPendingOn(active);
+  const decisionOn = japanFamilyStayValidDecision(active);
+  const oldInternChange = japanFamilyStayOldIntern(active);
+  const studentInstitution = japanFamilyStayInstitution(active);
+  const joiningFromAbroad = japanFamilyStayJoining(active);
   return {
     ...active,
     familyStay: {
@@ -497,6 +505,23 @@ export function shareJapanAnswers(draft: JapanDraft): JapanDraft {
         pending,
         pendingOn: evidence.pendingOn,
         pendingForFilingOn: evidence.pendingForFilingOn,
+      }),
+      ...(decisionOn !== undefined && {
+        decisionOn,
+        decisionForFilingOn: evidence.decisionForFilingOn,
+      }),
+      ...(oldInternChange !== undefined && {
+        oldInternChange,
+        oldInternForFilingOn: evidence.oldInternForFilingOn,
+      }),
+      ...(studentInstitution !== undefined && {
+        studentInstitution,
+        studentInstitutionOn: evidence.studentInstitutionOn,
+        studentInstitutionForIntended: evidence.studentInstitutionForIntended,
+      }),
+      ...(joiningFromAbroad !== undefined && {
+        joiningFromAbroad,
+        joiningForFilingOn: evidence.joiningForFilingOn,
       }),
     },
   };

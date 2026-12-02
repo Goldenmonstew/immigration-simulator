@@ -556,18 +556,20 @@ export const japanRevocationRules = [
     'jp.family-stay.sponsor-status',
     [
       japanFamilyStay2027_04.simultaneousCoeSource,
+      ...japanFamilyStay2027_04.studentSponsor.sources,
       ...japanFamilyStay2027_04.sponsorScope.sources,
       ...japanFamilyStay2027_04.effectiveFrom.sources,
     ],
-    ['PD-540'],
+    ['PD-540', 'PD-567'],
   ),
   reformRule(
     'jp.family-stay.pending-transition',
     [
       japanFamilyStay2027_04.sponsorScope.sources[2],
+      japanFamilyStay2027_04.oldInternChangeSource,
       ...japanFamilyStay2027_04.effectiveFrom.sources,
     ],
-    ['PD-540'],
+    ['PD-540', 'PD-565', 'PD-566'],
   ),
   reformRule('jp.pr.reform-requirements', [
     ref('SRC-441', '第22条第2項'),

@@ -504,6 +504,7 @@
 | SRC-686 | POLICY | European Migration Network 爱尔兰联络点 2020 年移民与庇护年度报告，§3.3（PDF p77、印刷 p48）：确认第四次公告发布日期及自动延期沿用原条件 | https://emn.ie/wp-content/uploads/2022/07/ARM-2020-Ireland.pdf | 2022-07-20 | 2026-12-01 | `policy-sources/2022-07-20-ie-emn-migration-report-2020.pdf`（sha256 `63a673d787b9fcfdfc41c037b7d11a6c0d5a41deef728f874a5791471ba66354`） | todo |
 | SRC-700 | LAW | 澳大利亚 · Visas Attracting a Non-Internet Application Charge 2016/099（IMMI 16/099，F2016L01779）及现行登记 | https://www.legislation.gov.au/F2016L01779/asmade/2016-11-18/text/original/pdf ；https://www.legislation.gov.au/F2016L01779/latest/details | 2016-11-18（登记及生效） | 2026-12-02 | `policy-sources/2026-12-02-au-immi-16-099-non-internet-charge.pdf`（sha256 `dd1802e9412dd5b55adc2d71fc86a677ca58907b978bf953cc990f201655fb05`）、`policy-sources/2026-12-02-au-immi-16-099-register.html`（sha256 `9491b762d75bb3e058f26ca442e90ebbe7902da86df21c953bce42b0fc790d18`） | dynamic（`policy-sources/2026-12-02-au-immi-16-099-register.html`：现行版本登记页） |
 | SRC-705 | GUIDANCE | Immigration New Zealand · Request my information，Tell us what you need → I would like to request，个人出入境记录查询 | https://www.immigration.govt.nz/formshelp/request-personal-information-about-me | 页面无版本日 | 2026-12-02 | `policy-sources/2026-12-02-nz-inz-request-my-information.html`（sha256 `32f2256960a9535db968093f0e688c56256d179c14a41ed7fc75becb25b90454`） | archived |
+| SRC-706 | GUIDANCE | 日本 · 出入国審査・在留審査Q&A Q41：日本語教育機関留学生的家族滞在赴日限制 | https://www.moj.go.jp/isa/immigration/faq/kanri_qa.html#q42 | 原页无日期 | 2026-11-23（2026-12-02 复核） | `policy-sources/2026-11-23-jp-isa-immigration-qa.html`（sha256 `d6691467c7467fe4c477dcec15e38fbd74706011a2f95c92120436c6030b9810`） | archived |
 
 ## 登记备注（按 SRC）
 
@@ -3839,11 +3840,12 @@ Details 列 C23（F2026C00596）。同日复取正文，SHA-256 与 SRC-209 快�
 - 第1条末段，別表第一の四「家族滞在」：加入企業内転勤第2号的排除，并将技能実習替换为育成就労。施行前后条文均已排除特定技能1号，分别见 SRC-110、SRC-441 的別表第一の四「家族滞在」下欄。
 - 附則第1条的提前施行例外不涉及此处修正。政令第340号 p1（SRC-555）定于 2027-04-01 施行。
 - 附則第3条容许为施行后上陆者预先交付企業内転勤第2号的在留資格認定証明書。附則第7条将施行时在日持旧企業内転勤者视为第1号，并沿用原到期日。附則第8条保留符合过渡条件的技能実習在留资格及期间，参照 SRC-110 的家族滞在排除。
-- 附則第8条第2項明确列举沿用旧例的技能実習申请。施行日前递交、施行后仍在审的家族滞在申请的处分口径待确认（PD-540）。
+- 附則第8条第2項第1号保留旧技能実習持有人施行前申请在留资格变更、且施行时尚未处分的个案。适用对象是申请变更的家属本人。附則第1、3、7、8、23条未明确其余施行日前递交且施行时尚未处分的家族滞在申请适用哪套规则（PD-540）。
 
 ### SRC-673 日本 · 家族滞在与担保人同时申请 COE
 
 - 第2节「家族滞在（扶養者の在留カード番号等）」，印刷 p2（PDF p3）。担保人与家属同时申请时，担保人尚未入境，线上表格的担保人在留资格填写其拟取得的类别。法定担保范围参见 SRC-110、SRC-441 的別表第一の四「家族滞在」下欄。
+- 对同一组同时申请的 COE，处分日用于判断是否跨过施行日及能否确定适用条文（PD-540），担保证据仍取递交时申报的拟取得资格。
 - 原件取自 [Internet Archive 对官方 PDF 的存档](https://web.archive.org/web/20251205150217id_/https://www.moj.go.jp/isa/content/001356541.pdf)。
 
 ### SRC-684 至 SRC-686 爱尔兰 · Long Term Residency 与 COVID 自动延期（任务 163）
@@ -3862,3 +3864,9 @@ Details 列 C23（F2026C00596）。同日复取正文，SHA-256 与 SRC-209 快�
 ### SRC-705 新西兰 · INZ Request my information
 
 - 在 **Tell us what you need → I would like to request** 可向 INZ 查询本人的出入境记录。此表格提供核对事实的渠道。永居宽限按 SRC-676 RV2.5(a)(ii) 核对；曾以居民身份在境的期间及出入境日按 SRC-679 RV1.15.5 核对。见 PD-563。
+
+### SRC-706 日本 · 入管庁出入国審査・在留審査Q&A Q41
+
+- Q41 的原页锚点是 `#q42`。答复针对家属赴日，明确日本語教育機関的留学生无论学校种类，均不能通过家族滞在招家属赴日。复用 SRC-116 同一份官方 HTML 快照，按 Q41 独立定位。
+- SRC-452 本則的表「家族滞在」对入境担保人的「留学」类别限于同表「留学」第1号イ・ロ。第1号ハ还列出専修学校一般課程等其他课程，包括其中的非日语教育课程。令和6年法務省令第33号附則第1条记载省令改定施行日为 2024-04-26，第3条与第4条是特定留学申请的过渡。上陆基准和 Q41 未逐一界定历史情形或境内家族滞在申请的处理（PD-567）。
+
