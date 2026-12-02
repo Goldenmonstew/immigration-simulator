@@ -1,6 +1,6 @@
 import type { CountryResult, Locale } from '@uk-immigration/engine';
 import type { CountryDraft, CountryModule } from './country-module';
-import { decodeDraft } from './share';
+import { decodeDraft, encodeDraft } from './share';
 import {
   draftStorage,
   getRememberedResult,
@@ -8,6 +8,7 @@ import {
   rememberResult,
   resultDeviceDay,
   saveBeforeShare,
+  savedDraftRevision,
 } from './storage';
 import { t } from '../i18n';
 
@@ -20,6 +21,16 @@ export interface ResultPageState<D> {
   backedUp?: true;
   // The link is shown beside a local draft it did not replace.
   kept?: true;
+  // The page reopened a link whose imported draft has since been changed.
+  resumedLocal?: true;
+}
+
+function importedShareRevision(key: string) {
+  try {
+    return sessionStorage.getItem(key);
+  } catch {
+    return null;
+  }
 }
 
 export function readPageResult<D extends CountryDraft, K>(
@@ -102,7 +113,31 @@ export function readPageResult<D extends CountryDraft, K>(
   if (source === null) return assess(draftStorage(country).draft);
   if (!shared) return assess(country.restoreStoredDraft?.(source) ?? source);
   try {
-    return assess(decodeDraft(country, source, 'show-correction'));
+    const draft = decodeDraft(country, source, 'show-correction');
+    // Scenario-link countries already protect their local draft. For UK,
+    // use the same encoding as the comparison link, including for legacy URLs.
+    const key =
+      mode === 'result' && !country.scenarioLinks && draft?.completed
+        ? `${country.id}-immigration-import-v${country.version}-${encodeDraft(country, draft)}`
+        : undefined;
+    const previous = key ? importedShareRevision(key) : null;
+    if (previous !== null) {
+      const revision = savedDraftRevision(country);
+      if (revision !== undefined && revision !== previous)
+        return { ...readPageResult(country, locale), resumedLocal: true };
+    }
+    const page = assess(draft);
+    if (key && previous === null && page.result && !page.kept) {
+      const revision = savedDraftRevision(country);
+      if (typeof revision === 'string') {
+        try {
+          sessionStorage.setItem(key, revision);
+        } catch {
+          // The share still works when tab storage is unavailable.
+        }
+      }
+    }
+    return page;
   } catch {
     // A malformed external scenario must not replace the saved draft.
     return {};

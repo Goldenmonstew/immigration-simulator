@@ -110,68 +110,106 @@ test('questionnaire by clicks: 5-year Skilled Worker on the day (G-SW-5Y-ON-DAY)
   });
 });
 
-test('UK comparison returns to the newer draft saved in another tab', async ({
-  page,
-  context,
-}) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-  await page.goto('/uk');
-  await runQuestionnaire(page, zhCN, {
-    date: '2026-06-01',
-    outcome: 'outcome.LIKELY_ELIGIBLE',
-    earliest: {
-      'policy.CURRENT_LAW': '2026-06-01',
-      'policy.ANNOUNCED': '2026-06-01',
-    },
-  });
-  await page
-    .getByRole('button', { name: zhCN['share.copy'], exact: true })
-    .click();
-  await expect(
-    page.getByText(zhCN['share.copied'], { exact: true }),
-  ).toBeVisible();
-  const shared = await page.evaluate(() => navigator.clipboard.readText());
-  await page.goto(shared);
-  await expect(
-    page.getByText(zhCN['share.loaded'], { exact: true }),
-  ).toBeVisible();
-  await page
-    .getByRole('link', { name: zhCN['whatif.title'], exact: true })
-    .first()
-    .click();
-  await expect(page).toHaveURL(/\/uk\/whatif#s=/);
-  const back = page.getByRole('link', {
-    name: zhCN['whatif.back'],
-    exact: true,
-  });
-  await expect(back).toBeVisible();
-
-  const second = await context.newPage();
-  await second.goto('/uk/simulate');
-  await expect(second.getByLabel(zhCN['date.label'])).toHaveValue('2026-06-01');
-  await second.getByLabel(zhCN['date.label']).fill('2026-05-31');
-  await second.getByRole('button', { name: zhCN['form.results'] }).click();
-  await expect(second).toHaveURL('/uk/result');
-  const ineligible = (tab: Page) =>
-    tab
-      .getByRole('region', { name: zhCN['policy.CURRENT_LAW'], exact: true })
-      .getByRole('heading', {
-        level: 3,
-        name: zhCN['outcome.LIKELY_NOT_ELIGIBLE'],
+for (const timing of ['before comparison', 'during comparison'] as const) {
+  for (const navigation of ['return link', 'browser back'] as const) {
+    test(`UK comparison uses the draft saved ${timing} on ${navigation}`, async ({
+      page,
+      context,
+    }) => {
+      await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+      await page.goto('/uk');
+      await runQuestionnaire(page, zhCN, {
+        date: '2026-06-01',
+        outcome: 'outcome.LIKELY_ELIGIBLE',
+        earliest: {
+          'policy.CURRENT_LAW': '2026-06-01',
+          'policy.ANNOUNCED': '2026-06-01',
+        },
       });
-  await expect(ineligible(second)).toBeVisible();
-  const savedDraft = (tab: Page) =>
-    tab.evaluate(() => localStorage.getItem('uk-immigration-draft-v1'));
-  const newer = await savedDraft(second);
-  await page.bringToFront();
-  await back.click();
-  await expect(page).toHaveURL('/uk/result');
-  await expect(ineligible(page)).toBeVisible();
-  expect(await savedDraft(page)).toBe(newer);
-  await expect(
-    page.getByText(zhCN['scenarios.beforeShare'], { exact: true }),
-  ).toHaveCount(0);
-});
+      await page
+        .getByRole('button', { name: zhCN['share.copy'], exact: true })
+        .click();
+      await expect(
+        page.getByText(zhCN['share.copied'], { exact: true }),
+      ).toBeVisible();
+      const shared = await page.evaluate(() => navigator.clipboard.readText());
+
+      const second = await context.newPage();
+      async function saveDate(before: string, date: string) {
+        await second.goto('/uk/simulate');
+        const field = second.getByLabel(zhCN['date.label']);
+        await expect(field).toHaveValue(before);
+        await field.fill(date);
+        await second
+          .getByRole('button', { name: zhCN['form.results'] })
+          .click();
+        await expect(second).toHaveURL('/uk/result');
+        await expect(
+          second.getByRole('heading', { name: zhCN['result.title'], level: 1 }),
+        ).toBeVisible();
+      }
+      const stored = (tab: Page) =>
+        tab.evaluate(() => ({
+          draft: localStorage.getItem('uk-immigration-draft-v1'),
+          scenarios: localStorage.getItem('uk-immigration-scenarios-v1'),
+        }));
+      await saveDate('2026-06-01', '2026-06-02');
+      await page.bringToFront();
+      await page.goto(shared);
+      await expect(page.getByText(zhCN['share.backedUp'])).toBeVisible();
+      const imported = await stored(page);
+      expect(JSON.parse(imported.draft!)).toMatchObject({
+        simulationDate: '2026-06-01',
+      });
+      expect(JSON.parse(imported.scenarios!)).toMatchObject([
+        { id: 'before-share', draft: { simulationDate: '2026-06-02' } },
+      ]);
+      const saveNewerDraft = () => saveDate('2026-06-01', '2026-05-31');
+      if (timing === 'before comparison') await saveNewerDraft();
+      await page.bringToFront();
+      await page
+        .getByRole('link', { name: zhCN['whatif.title'], exact: true })
+        .first()
+        .click();
+      await expect(page).toHaveURL(/\/uk\/whatif#s=/);
+      const back = page
+        .getByRole('region', { name: zhCN['whatif.controls'], exact: true })
+        .getByRole('link', { name: zhCN['whatif.back'], exact: true });
+      await expect(back).toBeVisible();
+
+      if (timing === 'during comparison') await saveNewerDraft();
+      const expectNewerResult = async (tab: Page) => {
+        const region = (name: string) =>
+          tab.getByRole('region', { name, exact: true });
+        await expect(
+          region(zhCN['policy.ANNOUNCED']).getByRole('heading', {
+            level: 3,
+            name: zhCN['outcome.LIKELY_NOT_ELIGIBLE'],
+            exact: true,
+          }),
+        ).toBeVisible();
+        await expect(
+          region(zhCN['policy.CURRENT_LAW'])
+            .locator('dt', { hasText: zhCN['result.earliest'] })
+            .locator('xpath=following-sibling::dd[1]'),
+        ).toHaveText('2026-05-31');
+      };
+      await expectNewerResult(second);
+      const newer = await stored(second);
+      expect(JSON.parse(newer.draft!)).toMatchObject({
+        completed: true,
+        simulationDate: '2026-05-31',
+      });
+      expect(newer.scenarios).toBe(imported.scenarios);
+      await page.bringToFront();
+      if (navigation === 'return link') await back.click();
+      else await page.goBack();
+      await expect(page).toHaveURL('/uk/result');
+      await expectNewerResult(page);
+      expect(await stored(page)).toEqual(newer);
+    });
+  }
+}
 
 test('questionnaire by clicks in English: 200 days abroad (G-SW-ABSENCE-200-DAYS)', async ({
   page,

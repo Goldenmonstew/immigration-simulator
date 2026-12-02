@@ -23,7 +23,6 @@ import {
   parseWhatIfFocus,
   readWhatIfDraft,
   takeWhatIfTarget,
-  whatIfReturnHandler,
   type WhatIfTarget,
 } from '../lib/whatif';
 import { PolicyStatus, ruleSetStatusText } from './policy-status';
@@ -297,14 +296,12 @@ function WhatIfLab<D extends CountryDraft, K>({
   before,
   target,
   backHref,
-  onBack,
 }: {
   country: CountryModule<D, K>;
   draft: D;
   before: CountryResult;
   target?: WhatIfTarget;
   backHref: string;
-  onBack?: () => void;
 }) {
   const { t, locale } = useTranslation();
   const controls = country.whatif;
@@ -382,9 +379,7 @@ function WhatIfLab<D extends CountryDraft, K>({
             >
               {t('whatif.reset')}
             </button>
-            <Link href={backHref} onNavigate={onBack}>
-              {t('whatif.back')}
-            </Link>
+            <Link href={backHref}>{t('whatif.back')}</Link>
           </div>
         </section>
         {after && !(after.shortCircuit && !after.columns.length) && (
@@ -467,13 +462,11 @@ export function WhatIfView<D extends CountryDraft, K>({
   draft,
   target,
   resultHash = '',
-  onBack,
 }: {
   country: CountryModule<D, K>;
   draft?: D;
   target?: WhatIfTarget;
   resultHash?: string;
-  onBack?: () => void;
 }) {
   const { t, locale } = useTranslation();
   const page = draft && readPageResult(country, locale, draft);
@@ -505,7 +498,7 @@ export function WhatIfView<D extends CountryDraft, K>({
           <p className={site.notice}>{t('whatif.unsupported')}</p>
           <p>{before.shortCircuit.message}</p>
           <ShareLink country={country} draft={page.draft} />
-          <Link className={site.secondary} href={backHref} onNavigate={onBack}>
+          <Link className={site.secondary} href={backHref}>
             {t('whatif.back')}
           </Link>
         </div>
@@ -516,7 +509,6 @@ export function WhatIfView<D extends CountryDraft, K>({
           before={before}
           target={target}
           backHref={backHref}
-          onBack={onBack}
         />
       )}
     </>
@@ -542,7 +534,6 @@ function StoredWhatIfPage<D extends CountryDraft, K>({
     draft?: D;
     target?: WhatIfTarget;
     resultHash: string;
-    onBack?: () => void;
   }>();
   const loaded = useRef<CountryModule<D, K> | undefined>(undefined);
   useEffect(() => {
@@ -552,7 +543,6 @@ function StoredWhatIfPage<D extends CountryDraft, K>({
       setPage({
         hash,
         ...linked,
-        onBack: whatIfReturnHandler(country, linked.resultHash),
         target: takeWhatIfTarget(
           country.id,
           parseWhatIfFocus(
@@ -585,7 +575,6 @@ function StoredWhatIfPage<D extends CountryDraft, K>({
           draft={page.draft}
           target={page.target}
           resultHash={page.resultHash}
-          onBack={page.onBack}
         />
       ) : (
         <p role="status">{t('result.loading')}</p>

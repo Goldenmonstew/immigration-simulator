@@ -16,11 +16,7 @@ import { encodeDraft } from '../lib/share';
 import { spainModule } from '../lib/spain-module';
 import { ukModule } from '../lib/uk-module';
 import { unitedStatesModule } from '../lib/united-states-module';
-import {
-  readWhatIfDraft,
-  shouldReturnToLocalDraft,
-  whatIfReturnHandler,
-} from '../lib/whatif';
+import { readWhatIfDraft } from '../lib/whatif';
 import baseline from './fixtures/compare-snapshot-main.json';
 
 type SampleModule = CountryModule<CountryDraft, never>;
@@ -40,12 +36,18 @@ const countries = {
 } as unknown as Record<string, SampleModule>;
 
 const storage = new Map<string, string>();
+const tabStorage = new Map<string, string>();
 beforeEach(() => {
   vi.useFakeTimers({ now: new Date('2026-12-02T12:00:00Z'), toFake: ['Date'] });
   storage.clear();
+  tabStorage.clear();
   vi.stubGlobal('localStorage', {
     getItem: (key: string) => storage.get(key) ?? null,
     setItem: (key: string, value: string) => storage.set(key, value),
+  });
+  vi.stubGlobal('sessionStorage', {
+    getItem: (key: string) => tabStorage.get(key) ?? null,
+    setItem: (key: string, value: string) => tabStorage.set(key, value),
   });
 });
 afterEach(() => {
@@ -141,21 +143,16 @@ test.each(baseline.cases)(
   ({ id, draft, encoded }) => {
     const country = countries[id];
     const key = `${id}-immigration-draft-v${country.version}`;
-    const hash = '#s=' + encoded;
     storage.set(key, JSON.stringify(draft));
-    const onBack = whatIfReturnHandler(country, hash);
+    expect(readPageResult(country, 'en', encoded).shared).toBe(true);
     const updated = JSON.stringify({ ...draft, simulationDate: '2026-12-10' });
     storage.set(key, updated);
-    expect(shouldReturnToLocalDraft(country, hash)).toBe(false);
-    onBack?.();
-    const useLocal = shouldReturnToLocalDraft(country, hash);
-    expect(useLocal).toBe(id === 'uk');
-    const page = readPageResult(country, 'en', useLocal ? null : encoded);
-    expect(page.shared).toBe(id !== 'uk');
+    const page = readPageResult(country, 'en', encoded);
+    expect(page.resumedLocal).toBe(id === 'uk' ? true : undefined);
+    expect(page.shared).toBe(id === 'uk' ? false : true);
     expect(page.draft?.simulationDate).toBe(
       id === 'uk' ? '2026-12-10' : '2026-11-30',
     );
     expect(storage.get(key)).toBe(updated);
-    expect(shouldReturnToLocalDraft(country, hash)).toBe(false);
   },
 );

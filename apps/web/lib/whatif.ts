@@ -3,7 +3,7 @@ import type { CountryCheck, CountryPathway } from '@uk-immigration/engine';
 import type { TranslationKey } from '../i18n';
 import type { CountryDraft, CountryModule } from './country-module';
 import { encodeDraft, linkedResultDraft } from './share';
-import { draftStorage, readStoredDraft, savedDraftRevision } from './storage';
+import { draftStorage, readStoredDraft } from './storage';
 
 export interface WhatIfTarget {
   focus: string;
@@ -58,6 +58,7 @@ function comparisonId(hash: string) {
 interface ComparisonSnapshot {
   encoded: string;
   draft: unknown;
+  // Refreshed when a result displays the link or a comparison reads it.
   savedAt?: number;
 }
 
@@ -71,9 +72,24 @@ function readSnapshot(key: string): ComparisonSnapshot | undefined {
   }
 }
 
-// A few recent distinct drafts keep useful local links while bounding storage
-// for the full answers of each country. Reloads do not refresh snapshot age.
+function snapshotTime(snapshot: ComparisonSnapshot | undefined) {
+  const savedAt = snapshot?.savedAt ?? 0;
+  return Number.isFinite(savedAt) ? savedAt : 0;
+}
+
+function touchSnapshot(key: string, snapshot: ComparisonSnapshot, now: number) {
+  if (snapshotTime(snapshot) >= now) return;
+  try {
+    localStorage.setItem(key, JSON.stringify({ ...snapshot, savedAt: now }));
+  } catch {
+    // A failed timestamp write does not invalidate an otherwise readable draft.
+  }
+}
+
 const maxComparisonSnapshots = 6;
+// Allow time to switch tabs and open a displayed link. Expiry lets a closed
+// tab's snapshots be collected without waiting for an unload event.
+const comparisonReadGraceMs = 10 * 60 * 1000;
 
 // The URL carries only active answers and an opaque reference to this exact
 // local snapshot. A later questionnaire submission uses a different slot.
@@ -85,6 +101,8 @@ export function whatIfDraftHash<D extends CountryDraft, K>(
   const encoded = encodeDraft(country, draft);
   const hash = `#draft=${encoded}`;
   try {
+    const now = Date.now();
+    const cutoff = now - comparisonReadGraceMs;
     const prefix = comparisonKey(country);
     const displayedId = comparisonId(displayedHash);
     const displayedKey = displayedId && comparisonKey(country, displayedId);
@@ -100,46 +118,59 @@ export function whatIfDraftHash<D extends CountryDraft, K>(
       )
       .map((key) => {
         const saved = readSnapshot(key);
-        const savedAt = saved?.savedAt ?? 0;
         return {
           key,
-          matches:
+          match:
             saved?.encoded === encoded &&
-            JSON.stringify(saved.draft) === draftJSON,
-          // Older versions did not write a timestamp.
-          savedAt: Number.isFinite(savedAt) ? savedAt : 0,
+            JSON.stringify(saved.draft) === draftJSON
+              ? saved
+              : undefined,
+          savedAt: snapshotTime(saved),
         };
       })
       .sort((a, b) => a.savedAt - b.savedAt);
-    const existing = snapshots.filter(({ matches }) => matches).at(-1);
+    const existing = snapshots.filter(({ match }) => match).at(-1);
     const id = existing?.key.slice(prefix.length) ?? crypto.randomUUID();
     const key = comparisonKey(country, id);
     const evictable = snapshots.filter(
-      (entry) => entry.key !== key && entry.key !== displayedKey,
+      (entry) =>
+        entry.key !== key &&
+        entry.key !== displayedKey &&
+        entry.savedAt <= cutoff,
     );
     let count = snapshots.length;
-    if (!existing) {
-      const savedAt = Math.max(Date.now(), (snapshots.at(-1)?.savedAt ?? 0) + 1);
+    let candidate = 0;
+    const evictOldest = () => {
+      while (candidate < evictable.length) {
+        const { key } = evictable[candidate++];
+        // A different tab may have read the snapshot since the scan above.
+        if (snapshotTime(readSnapshot(key)) > cutoff) continue;
+        localStorage.removeItem(key);
+        return true;
+      }
+      return false;
+    };
+    if (existing?.match) {
+      touchSnapshot(key, existing.match, now);
+    } else {
+      const savedAt = Math.max(now, (snapshots.at(-1)?.savedAt ?? 0) + 1);
       const value = JSON.stringify({ encoded, draft: storedDraft, savedAt });
       try {
         localStorage.setItem(key, value);
       } catch (error) {
-        const oldest = evictable.shift();
         if (
           !(error instanceof DOMException) ||
           error.name !== 'QuotaExceededError' ||
-          !oldest
+          !evictOldest()
         )
           throw error;
-        localStorage.removeItem(oldest.key);
         count--;
         localStorage.setItem(key, value);
       }
       count++;
     }
-    const excess = Math.max(0, count - maxComparisonSnapshots);
-    for (const oldest of evictable.slice(0, excess))
-      localStorage.removeItem(oldest.key);
+    // Recently read snapshots may temporarily take the count above the limit.
+    while (count > maxComparisonSnapshots && evictOldest()) count--;
     return `${hash}&compare=${id}`;
   } catch {
     return hash;
@@ -157,48 +188,19 @@ export function readWhatIfDraft<D extends CountryDraft, K>(
   const id = comparisonId(hash);
   if (!id) return linked;
   try {
-    const saved = readSnapshot(comparisonKey(country, id));
+    const key = comparisonKey(country, id);
+    const saved = readSnapshot(key);
     if (saved && saved.encoded === params.get('draft')) {
       const local = readStoredDraft(country, saved.draft);
-      if (local) return { ...linked, draft: local };
+      if (local) {
+        touchSnapshot(key, saved, Date.now());
+        return { ...linked, draft: local };
+      }
     }
   } catch {
     // A missing or unreadable snapshot leaves only the answers in the link.
   }
   return linked;
-}
-
-// A same-tab return carries the opening revision until the result page reads
-// it, so saves during navigation also win. Direct share links keep their flow.
-let pendingReturn: {
-  country: string;
-  hash: string;
-  revision: ReturnType<typeof savedDraftRevision>;
-} | undefined;
-
-export function whatIfReturnHandler(
-  country: ComparisonCountry & { scenarioLinks?: boolean },
-  hash: string,
-) {
-  // Countries with scenario links already keep the local draft on return.
-  if (!hash || country.scenarioLinks) return undefined;
-  const revision = savedDraftRevision(country);
-  return () => {
-    pendingReturn = { country: country.id, hash, revision };
-  };
-}
-
-export function shouldReturnToLocalDraft(
-  country: ComparisonCountry,
-  hash: string,
-) {
-  const previous = pendingReturn;
-  pendingReturn = undefined;
-  return (
-    previous?.country === country.id &&
-    previous.hash === hash &&
-    previous.revision !== savedDraftRevision(country)
-  );
 }
 
 // Keep the clicked path in its own country and tab, outside the URL.

@@ -36,3 +36,32 @@
 ## 4. 发现与建议
 
 较早的本机对比链接所指快照在被回收后，仍可按随链接携带的过滤答项打开。
+
+## 审核修正（review176-1）
+
+### 1. 做了什么
+
+建议的 commit `Fix: 保护英国分享返回的草稿与跨标签页对比快照（review176-1）`。
+
+- `apps/web/components/{result-page,whatif-lab}.tsx`、`apps/web/lib/{page-result,whatif}.ts`
+- `apps/web/test/{compare-snapshot-compat.test.ts,share-backup.test.tsx}`、`apps/e2e/tests/questionnaire.spec.ts`
+- `PROGRESS.md`（2552、2553）、`docs/tasks/reports/176-compare-snapshot-limits.md`
+
+英国结果页首次载入分享时，把本机草稿版本按分享内容记在当前标签页。页内链接、浏览器后退或重载打开同一地址时，结果页显示后来保存的草稿，保留原 `before-share` 备份。E2E 改用「已公布改革」栏核对「可能不符合条件」，并在「现行法律」栏核对显示日期。用例覆盖打开对比前和打开后保存，以及两种返回方式。
+
+十二国共用的快照在创建、重用或由对比页读取时获得十分钟保护。常规回收与配额重试都跳过仍在保护期内的快照。快照可暂时超过六份，下次创建或重用时会回收已过保护期的旧项。
+
+### 2. 怎么验证的
+
+- `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 通过，共 12,069 项通过，1 项跳过。
+- 定向 Web 回归通过 67 项，覆盖旧分享地址、同页历史事件、跨标签页返回、快照保护、过期、配额拒绝和回退。
+- 在当前 `origin/main`（`e49cec78`）的临时副本中重跑兼容性对照。十二国的 144 项双语旧草稿、分享与对比输出一致。用英国模块及结果页使用的标题、日期取值函数核对了新 E2E 断言。
+- `pnpm --filter web build` 完成，核对了十二国的 24 个结果与对比静态页面。`git diff --check` 及九个变更文件和建议提交标题的敏感信息检查通过。
+
+### 3. 没做或没验证的
+
+浏览器 E2E 和 Git 提交由统筹执行。本次涉及本机存储，政策参数与 SRC 核对不适用。
+
+### 4. 发现与建议
+
+保护期从上次读取起算。超过十分钟的旧快照可能被回收，原链接仍可用随附的过滤答项打开。

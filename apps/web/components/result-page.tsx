@@ -17,7 +17,7 @@ import {
   rememberResultEdit,
   watchScenarioHash,
 } from '../lib/share';
-import { shouldReturnToLocalDraft, whatIfDraftHash } from '../lib/whatif';
+import { whatIfDraftHash } from '../lib/whatif';
 import styles from '../app/site.module.css';
 
 export { readPageResult };
@@ -63,15 +63,7 @@ export function ResultPage<D extends CountryDraft, K>({
     const hashTracked = !!country.scenarioLinks;
     const read = (linkHash?: string) => {
       const { pathname, search, hash: currentHash } = window.location;
-      const returnToLocal =
-        linkHash === undefined && shouldReturnToLocalDraft(country, currentHash);
-      if (returnToLocal)
-        window.history.replaceState(
-          window.history.state,
-          '',
-          pathname + search,
-        );
-      const hash = returnToLocal ? '' : (linkHash ?? currentHash);
+      const hash = linkHash ?? currentHash;
       const current = displayedScenario.current;
       // Repeated history events for the current URL do not refresh its result.
       if (linkHash !== undefined && current?.hash === hash) return;
@@ -94,6 +86,12 @@ export function ResultPage<D extends CountryDraft, K>({
           source,
           refresh ? 'refresh' : 'result',
         );
+        if (next.resumedLocal)
+          window.history.replaceState(
+            window.history.state,
+            '',
+            pathname + search,
+          );
         if (!refresh)
           displayedScenario.current = hashTracked
             ? { hash, source: source ?? next.draft }
@@ -110,13 +108,19 @@ export function ResultPage<D extends CountryDraft, K>({
       }
     };
     read();
+    const stopWatching = watchScenarioHash(read);
     if (!hashTracked) {
-      const openLocation = () => read(window.location.hash);
-      window.addEventListener('hashchange', openLocation);
-      return () => window.removeEventListener('hashchange', openLocation);
+      // The browser can restore this page without remounting its React tree.
+      const restore = (event: PageTransitionEvent) => {
+        if (event.persisted) read();
+      };
+      window.addEventListener('pageshow', restore);
+      return () => {
+        stopWatching();
+        window.removeEventListener('pageshow', restore);
+      };
     }
 
-    const stopWatching = watchScenarioHash(read);
     let timer: number;
     const scheduleMidnight = () => {
       const now = new Date();

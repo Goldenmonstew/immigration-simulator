@@ -1841,3 +1841,5 @@
 | --- | --- | --- |
 | 2550 | 英国从共享对比返回时，结果页按进入对比时的保存内容识别跨标签页更新，优先显示新草稿并保留原 before-share 备份。补十二国旧草稿、旧链接、返回流程对照及英国 E2E。 | `apps/web/components/{result-page,whatif-lab}.tsx`、`apps/web/lib/{storage,whatif}.ts`、`apps/web/test/{share-backup.test.tsx,compare-snapshot-compat.test.ts,fixtures/compare-snapshot-main.json}`、`apps/e2e/tests/questionnaire.spec.ts` |
 | 2551 | 十二国结果页复用相同完整草稿的对比快照，每国每版本保留至多六份，回收时保护当前页引用，配额拒绝时清最旧可回收项后重试一次。补回收、配额回归和日本 E2E 重载断言。 | `apps/web/components/result-page.tsx`、`apps/web/lib/whatif.ts`、`apps/web/test/share-backup.test.tsx`、`apps/e2e/tests/japan.spec.ts`、`docs/tasks/reports/176-compare-snapshot-limits.md` |
+| 2552 | 任务 176 审核修正（review176-1）。英国结果页首次导入分享时记录本标签页的草稿版本，重开分享地址时统一保护另一标签页保存的新草稿及原备份。补两种保存时序、两种返回方式和旧链接回归，修正 E2E 断言栏位。 | `apps/web/components/{result-page,whatif-lab}.tsx`、`apps/web/lib/{page-result,whatif}.ts`、`apps/web/test/{compare-snapshot-compat.test.ts,share-backup.test.tsx}`、`apps/e2e/tests/questionnaire.spec.ts` |
+| 2553 | 任务 176 审核修正（review176-1）。对比快照读取后续期十分钟，容量回收和配额重试均保护近期被任意标签页读取的快照，补保护过期及全数受保护时的回归。 | `apps/web/lib/whatif.ts`、`apps/web/test/share-backup.test.tsx`、`docs/tasks/reports/176-compare-snapshot-limits.md` |
