@@ -45,7 +45,9 @@ export type * from './types';
 export { entrySuspensionDate, usesUsNvcFilingOpening } from './admission';
 export {
   isUsEb5Petition,
-  usesUsAdvanceParoleReturn,
+  usParoleAdjustmentReturnAnswer,
+  usesUsParoleAdjustmentReturn,
+  usesUsParoleFee,
   usesUsEb5Postmark,
   usesUsHr1FilingOn,
 } from './fees';

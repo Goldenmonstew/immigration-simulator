@@ -670,7 +670,12 @@ export interface UsFeeAnswers {
     | 'sij'
     | 'parole'
     | 'i94';
-  returnedOnAdvanceParoleWithPendingI485?: boolean;
+  /** Date of the actual parole grant being assessed. */
+  paroleGrantedOn?: IsoDate;
+  /** Whether the selected grant was on return from temporary travel as a lawful INA 245 applicant. */
+  paroleAdjustmentReturn?: boolean;
+  /** Grant date to which the saved answer applies. */
+  paroleAdjustmentReturnOn?: IsoDate;
 }
 
 export interface UsFullRequest extends Partial<

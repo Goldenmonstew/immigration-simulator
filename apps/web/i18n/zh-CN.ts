@@ -617,6 +617,8 @@ export const zhCN = {
   'episodes.add': '添加签证片段',
   'studentFunds.intro': '可选填本段 Student 居留记录对应的申请资金证明。',
   'studentFunds.appliedOn': 'Student 申请递交日',
+  'studentFunds.filingDateHint':
+    '更改递交日后，请按新的递交日（{date}）适用的汇率重新换算外币金额。已填金额会保留，请核对后更新。',
   'studentFunds.applicationKind': '本段 Student 许可通过哪种方式申请？',
   'studentFunds.entry-clearance': '从英国境外递交（entry clearance）',
   'studentFunds.permission-to-stay': '从英国境内递交（permission to stay）',
@@ -625,6 +627,10 @@ export const zhCN = {
   'studentFunds.residenceHint':
     '填写截至递交日这段持有效许可在英国居住的起始日。曾长期离境或许可有空档时，请核对 Home Office 指引。',
   'studentFunds.studyType': '就读地点或类型',
+  'studentFunds.studyTypeHint':
+    '课程跨多个地点时，只有超过一半的课程在 City of London 或 Home Office 指引所列的 Greater London 行政区内进行，才选择伦敦。以实际就读地点为准。',
+  'studentFunds.differentialEvidenceHint':
+    '若适用 Appendix Student ST 22.1 的差异化举证，仍须满足资金要求。递交时通常可免附证明，Home Office 之后仍可要求提供。',
   'studentFunds.london': '在伦敦就读',
   'studentFunds.outside-london': '在伦敦以外就读',
   'studentFunds.boarding': '寄宿制私立学校，生活费已含在寄宿费内',
@@ -634,15 +640,20 @@ export const zhCN = {
   'studentFunds.monthsError': '请输入大于零的课程长度。',
   'studentFunds.outstandingFees': '未付费用（英镑）',
   'studentFunds.feesHint':
-    '按 CAS 与担保人收据填写第一学年的未付学费，较短课程填全程未付学费。寄宿制私立学校另计未付寄宿费。',
+    '按 CAS 与担保人收据填写第一学年的未付学费，较短课程填全程未付学费。',
+  'studentFunds.boardingFeesHint':
+    '按 CAS 与担保人收据填写一个学年尚未支付的学费及寄宿费，先扣除已冲抵这些费用的付款。',
   'studentFunds.accommodationDeposit': '合资格住宿订金（英镑）',
   'studentFunds.depositHint':
-    '填写 CAS 所列向学生担保人支付的、由担保人安排的住宿订金。已从未付费用扣除的款项不重复填报。没有填 0。',
+    '按 CAS 或担保人收据填写直接付给学生担保人的住宿订金，住宿须由担保人安排。订金只冲减生活费。没有填 0。',
   'studentFunds.cash': '证据期间的最低可用余额（英镑）',
   'studentFunds.cashHint':
     '填写符合 Appendix Finance、可立即支取的资金。外币按申请递交日适用的汇率换算。不使用账户资金填 0。',
   'studentFunds.cashFrom': '证据覆盖的首日，期间余额均达到所填金额',
   'studentFunds.cashThrough': '最新账户证明的截止余额日',
+  'studentFunds.cashEvidenceOn': '最新账户证明的文件日期',
+  'studentFunds.cashEvidenceHint':
+    '填写对账单或证明信上标明的文件日期。上一项的截止余额日须取自同一份文件。',
   'studentFunds.officialSponsorship': '官方资助覆盖的金额（英镑）',
   'studentFunds.sponsorshipHint':
     '填写 CAS 或资助函确认、用于覆盖此处费用与生活费的合资格金额。没有填 0。',

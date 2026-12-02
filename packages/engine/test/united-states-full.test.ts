@@ -1469,23 +1469,21 @@ describe('admission, fees and pathway results', () => {
           }),
         );
 
-        for (const returnedOnAdvanceParoleWithPendingI485 of [
-          undefined,
-          false,
-          true,
-        ]) {
+        for (const paroleAdjustmentReturn of [undefined, false, true]) {
           const parole = condition(
             {
               ...request,
               fees: {
                 ...dates,
                 hr1: 'parole',
-                returnedOnAdvanceParoleWithPendingI485,
+                paroleGrantedOn: '2026-10-12',
+                paroleAdjustmentReturnOn: '2026-10-12',
+                paroleAdjustmentReturn,
               },
             },
             'C44-HR1',
           );
-          if (returnedOnAdvanceParoleWithPendingI485 === true) {
+          if (paroleAdjustmentReturn === true) {
             expect(parole).toMatchObject({
               status: 'MET',
               explanation: 'Scheduled form fee: USD 0.',
@@ -1497,7 +1495,7 @@ describe('admission, fees and pathway results', () => {
               pendingDetails: ['PD-276'],
             });
             expect(parole.explanation).toContain(
-              returnedOnAdvanceParoleWithPendingI485 === false
+              paroleAdjustmentReturn === false
                 ? 'other exceptions'
                 : 'confirm whether',
             );
@@ -1510,6 +1508,45 @@ describe('admission, fees and pathway results', () => {
           );
         }
       }
+    },
+  );
+
+  test.each([
+    ['2026-11-10', '2026-11-10', true, 'MET'],
+    ['2026-11-10', '2026-11-10', false, 'UNKNOWN'],
+    ['2026-11-10', '2026-11-10', undefined, 'UNKNOWN'],
+    ['2026-12-01', '2026-11-10', true, 'UNKNOWN'],
+    ['2026-12-01', '2026-11-10', false, 'UNKNOWN'],
+    ['2026-11-10', undefined, true, 'UNKNOWN'],
+    [undefined, '2026-11-10', true, 'UNKNOWN'],
+  ] as const)(
+    'H.R. 1 parole grant %s uses only its own dated return answer (%s, %s)',
+    (
+      paroleGrantedOn,
+      paroleAdjustmentReturnOn,
+      paroleAdjustmentReturn,
+      status,
+    ) => {
+      const result = condition(
+        {
+          ...e,
+          fees: {
+            hr1: 'parole',
+            paroleGrantedOn,
+            paroleAdjustmentReturnOn,
+            paroleAdjustmentReturn,
+          },
+        },
+        'C44-HR1',
+      );
+      expect(result.status).toBe(status);
+      if (
+        paroleAdjustmentReturn === false &&
+        paroleGrantedOn === paroleAdjustmentReturnOn
+      )
+        expect(result.explanation).toContain('does not apply to this grant');
+      else if (status === 'UNKNOWN')
+        expect(result.explanation).toContain('confirm whether');
     },
   );
 

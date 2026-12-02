@@ -38,12 +38,13 @@ export function StudentFundsFields({
   function choice<K extends 'applicationKind' | 'studyType'>(
     key: K,
     options: readonly NonNullable<UkStudentFundsAnswers[K]>[],
+    hint?: string,
   ) {
     const id = idFor(key);
     return (
-      <Field id={id} label={label(key)} error={errors[id]}>
+      <Field id={id} label={label(key)} hint={hint} error={errors[id]}>
         <select
-          {...fieldProps(id)}
+          {...fieldProps(id, !!hint)}
           value={answers[key] ?? ''}
           onChange={(event) =>
             change(
@@ -69,6 +70,7 @@ export function StudentFundsFields({
       | 'residenceFrom'
       | 'cashFrom'
       | 'cashThrough'
+      | 'cashEvidenceOn'
       | 'loanLetterOn',
     hint?: string,
   ) {
@@ -113,20 +115,47 @@ export function StudentFundsFields({
   return (
     <>
       <p>{t('studentFunds.intro')}</p>
-      {date('appliedOn')}
-      {choice('applicationKind', ukStudentFunds.exemptions.applicationKinds)}
+      {date(
+        'appliedOn',
+        answers.appliedOn &&
+          t('studentFunds.filingDateHint').replace('{date}', answers.appliedOn),
+      )}
+      {fields.applicationKind &&
+        choice('applicationKind', ukStudentFunds.exemptions.applicationKinds)}
       {fields.residence &&
         date('residenceFrom', t('studentFunds.residenceHint'))}
-      {fields.evidence && (
+      {fields.study && (
         <>
-          {choice('studyType', ukStudentFunds.course.types)}
-          {fields.course &&
-            number('courseMonths', t('studentFunds.courseHint'))}
-          {number('outstandingFees', t('studentFunds.feesHint'))}
+          <p>{t('studentFunds.differentialEvidenceHint')}</p>
+          {choice(
+            'studyType',
+            ukStudentFunds.course.types,
+            t('studentFunds.studyTypeHint'),
+          )}
+        </>
+      )}
+      {fields.fees &&
+        number(
+          'outstandingFees',
+          t(
+            fields.course
+              ? 'studentFunds.feesHint'
+              : 'studentFunds.boardingFeesHint',
+          ),
+        )}
+      {fields.course && (
+        <>
+          {number('courseMonths', t('studentFunds.courseHint'))}
           {number('accommodationDeposit', t('studentFunds.depositHint'))}
+        </>
+      )}
+      {fields.funds && (
+        <>
           {number('cash', t('studentFunds.cashHint'))}
           {fields.cashDates && date('cashFrom')}
           {fields.cashDates && date('cashThrough')}
+          {fields.cashDates &&
+            date('cashEvidenceOn', t('studentFunds.cashEvidenceHint'))}
           {number('officialSponsorship', t('studentFunds.sponsorshipHint'))}
           {number('studentLoan', t('studentFunds.loanHint'))}
           {fields.loanDate && date('loanLetterOn')}

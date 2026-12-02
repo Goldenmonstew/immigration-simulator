@@ -33,7 +33,14 @@ export const ukStudentFunds = {
   course: {
     maxMonths: 9,
     types: ['london', 'outside-london', 'boarding'],
-    sources: [student('ST 12.3–12.5')],
+    sources: [
+      student('ST 12.3–12.5'),
+      {
+        srcId: 'SRC-052',
+        locator: 'Partially paid course and accommodation fees',
+        url: 'https://www.gov.uk/government/publications/student-route-caseworker-guidance/student-and-child-student#partially-paid-course-and-accommodation-fees',
+      },
+    ],
   },
   cash: {
     holdingDays: 28,

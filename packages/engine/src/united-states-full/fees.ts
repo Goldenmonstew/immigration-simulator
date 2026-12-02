@@ -50,10 +50,33 @@ export function usesUsHr1FilingOn(
   );
 }
 
-export function usesUsAdvanceParoleReturn(
-  item: UsFeeAnswers['hr1'],
-): item is 'parole' {
-  return item === 'parole';
+type ParoleFeeRequest = Pick<
+  Partial<UsFullRequest>,
+  'pathway' | 'conditional' | 'fees'
+>;
+
+export function usesUsParoleFee({
+  pathway,
+  conditional,
+  fees,
+}: ParoleFeeRequest) {
+  return (
+    !!pathway &&
+    !(pathway === 'US-CONDITIONS' && conditional === 'none') &&
+    fees?.hr1 === 'parole'
+  );
+}
+
+export const usesUsParoleAdjustmentReturn = (request: ParoleFeeRequest) =>
+  usesUsParoleFee(request) && !!request.fees?.paroleGrantedOn;
+
+export function usParoleAdjustmentReturnAnswer(request: ParoleFeeRequest) {
+  const { fees } = request;
+  if (
+    usesUsParoleAdjustmentReturn(request) &&
+    fees?.paroleAdjustmentReturnOn === fees?.paroleGrantedOn
+  )
+    return fees?.paroleAdjustmentReturn;
 }
 
 export function feeChecks(
@@ -548,17 +571,17 @@ export function feeChecks(
         'Wait for the individual USCIS notice, which gives the amount and due date for the annual asylum fee.',
       ]),
     );
-  } else if (usesUsAdvanceParoleReturn(hr1Item)) {
-    const exception = a?.returnedOnAdvanceParoleWithPendingI485;
+  } else if (hr1Item === 'parole') {
+    const exception = usParoleAdjustmentReturnAnswer(request);
     const detail: [string, string] =
       exception === false
         ? [
-            '假释费取决于实际获准假释的时间及是否适用其他法定例外。收到有条件批准或缴费通知后，请按主管机关指示核对金额。',
-            'The amount depends on the actual grant of parole and any other exceptions. Follow the agency’s instructions if it notifies you of conditional approval or requests payment.',
+            '按所填答案，本次假释不适用 INA §245 调整身份申请人临时旅行返美例外。假释费取决于实际获准假释的时间和其他法定例外。收到有条件批准或缴费通知后，请按主管机关指示核对金额。',
+            'On your answer, the temporary-return exception for an INA §245 adjustment applicant does not apply to this grant. The amount depends on the actual grant of parole and any other exceptions. Follow the agency’s instructions if it notifies you of conditional approval or requests payment.',
           ]
         : [
-            '假释费在实际获准假释时触发。请确认是否持待决 I-485 临时出境后实际凭 advance parole 返美，或是否适用其他法定例外。若先前只回答了是否申领旅行文件，请按新问题重新确认。收到有条件批准或缴费通知后，请按主管机关指示核对金额。',
-            'The fee is triggered by the actual grant of parole. Please confirm whether you actually returned on advance parole after temporary travel with a pending I-485 or qualify for another exception. If you answered the earlier question about applying for the travel document, please answer the new question. Follow the agency’s instructions if it notifies you of conditional approval or requests payment.',
+            '假释费在实际获准假释时触发。请按本次获准假释的日期重新确认：你是否在临时旅行后返美时获准此次假释，并在当时是依据 INA §245 合法提出调整身份申请的人？其他法定例外及金额以主管机关认定和通知为准。',
+            'The fee is triggered by the actual grant of parole. For the grant date being assessed, confirm whether you were granted parole on return from temporary travel abroad and were a lawful applicant for adjustment of status under INA §245 at the time. The agency determines any other exceptions and gives payment instructions.',
           ];
     checks.push(
       fee(

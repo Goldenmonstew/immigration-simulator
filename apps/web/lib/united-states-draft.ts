@@ -1,4 +1,5 @@
 import {
+  usParoleAdjustmentReturnAnswer,
   usesUsHr1FilingOn,
   type Locale,
   type UsAdmissionAnswers,
@@ -144,6 +145,11 @@ export function activeUnitedStatesAnswers(input: UsDraft): UsDraft {
     const record = valueAt(draft, section.path);
     if (!isRecord(record)) continue;
     const values = pruneRecord(section.fields, record, draft);
+    if (section.path[0] === 'fees') {
+      const answer = usParoleAdjustmentReturnAnswer(draft);
+      if (answer === undefined) delete values.paroleAdjustmentReturn;
+      else values.paroleAdjustmentReturnOn = draft.fees?.paroleGrantedOn;
+    }
     if (Object.keys(values).length) mergeAt(active, section.path, values);
   }
   return active as unknown as UsDraft;
@@ -571,11 +577,20 @@ export function decodeUnitedStatesDraft(
       !usPathways.includes(value.pathway as never))
   )
     return undefined;
-  // The legacy answer described applying for a travel document. It is not
-  // mapped to the new question, for either a yes or a no.
+  // Older answers lack a confirmation tied to this grant.
   if (isRecord(value.fees)) {
-    const answer = value.fees.returnedOnAdvanceParoleWithPendingI485;
+    const {
+      paroleGrantedOn,
+      paroleAdjustmentReturnOn,
+      paroleAdjustmentReturn: answer,
+    } = value.fees;
     if (answer !== undefined && typeof answer !== 'boolean') return undefined;
+    for (const eventDate of [paroleGrantedOn, paroleAdjustmentReturnOn])
+      if (
+        eventDate !== undefined &&
+        (typeof eventDate !== 'string' || !validDate(eventDate))
+      )
+        return undefined;
   }
   const draft = migrateUnitedStatesDates(value as unknown as UsDraft);
   // Stored answers must have the types the questions write.

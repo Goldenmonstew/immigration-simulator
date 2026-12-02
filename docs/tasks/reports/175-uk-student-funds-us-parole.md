@@ -58,10 +58,19 @@
 ## 3. 没做或没验证的
 
 - e2e（端口 4546）及浏览器验收由统筹执行。Git 暂存、提交和推送由统筹办理。
-- 两份英国新快照的目标目录为只读。已在 `docs/SOURCES.md` 登记，待从 `<scratchpad>/task175.bhhLrG/` 归档 `2026-12-02-uk-immigration-rules-appendix-finance.html` 与 `2026-12-02-uk-hc1333-statement-of-changes.html`。
+- `2026-12-02-uk-immigration-rules-appendix-finance.html` 与 `2026-12-02-uk-hc1333-statement-of-changes.html` 已归档。审核修正时从 `policy-sources/` 回算两份 SHA-256，均与 SRC-715、SRC-716 登记一致。
 - 更早的 Student 历史费档需核对当时规则与过渡，早于所建档位时为 `UNKNOWN`（PD-573）。ST 12.7 对递交后资金大幅下降的程度没有量化标准，保留个案核实（PD-574）。已填英镑金额须是按递交日适用汇率核对的金额。美国其他假释例外和实际缴款通知仍依个案核对（PD-276）。
 
 ## 4. 发现与建议
 
 - SRC-421 的德国毕业档把合格许可列为 §§ 18a、18b、18d，§ 18c Abs. 1 Satz 2 缩短第 1 句第 1 项的期限，该项另含 § 18g。Fachkräfte 与蓝卡小节的简述也省略了法条允许的同等养老保障，蓝卡就业须按 § 18g 核对并匹配同期缴费。保持现有法条口径，具体证据按主管机关认定。
 - Student 资金检查使用已有主申请人居留记录。Student dependant、Child Student 和完整签证资格核对属于单独路径。
+
+## 审核修正（review175-1）
+
+### 1. 做了什么
+
+- **建议的 commit · `Fix: 修正英国 Student 资金计算与分享（review175-1）`**。普通住宿订金只冲减生活费，寄宿制私校直接按一个学年的未付学费和寄宿费核算。按最新证明的文件日期核对 31 天窗口，按同一文件的余额截止日倒算连续持有 28 天。缺少会影响结论的材料时为 `UNKNOWN`。问卷、分享和引擎共用字段分支，本机保留已填答案。补上跨地点择档、ST 22.1 差异化举证，以及递交日改动后的外币重算提示。依据 SRC-051 ST 12.3–12.6、ST 22.1，SRC-052 的 `Partially paid course and accommodation fees` 与 `Location of study`，以及 SRC-715 FIN 1、7.1–7.3。
+  - 文件为 `apps/web/app/uk/simulate/steps/student-funds.tsx`、`apps/web/i18n/{en,zh-CN}.ts`、`apps/web/lib/questionnaire.ts`、`apps/web/test/uk-student-funds.test.tsx`、`packages/engine/src/types.ts`、`packages/engine/src/rules/current-law/student-funds.ts`、`packages/engine/test/uk-student-funds.test.ts`、`packages/policy-data/src/parameters/uk-student-funds.ts`、`docs/SOURCES.md` 英国段、`docs/pending-details.md` PD-574 和 `PROGRESS.md` 2543。
+- **建议的 commit · `Fix: 将美国假释费例外绑定到本次获准假释（review175-1）`**。按本次实际获准假释日期绑定确认，核对该次是否因临时旅行返美而获准假释，以及当时是否为依据 INA §245 合法提出调整身份申请的人。旧题的答是、答否及与当前日期不符的答案均须重新确认。明确答否则排除此项例外，其他例外及金额仍待核实。只更改日期后再切回原值，可恢复本机的原确认。明确无条件居留、因此取消条件路径不评估费用时，本机假释资料也会从分享省略。依据 SRC-319，90 FR 48318，III 第 7 项（`#p-34`）和 IV，以及 SRC-316 G-1055 Appendix B 第 7 项（物理 pp49–50）。
+  - 文件为 `apps/web/app/united-states/simulate/fields.tsx`、`apps/web/i18n/countries/united-states-form.ts`、`apps/web/lib/united-states-{draft,fields}.ts`、`apps/web/test/{task175-compat.test.ts,united-states.test.tsx}`、`packages/engine/src/index.ts`、`packages/engine/src/united-states-full/{fees,index,types}.ts`、`packages/engine/test/united-states-full.test.ts`、`packages/policy-data/src/parameters/united-states-2026-11.ts`、`docs/SOURCES.md` 美国段、`docs/pending-details.md` PD-276、`PROGRESS.md` 2544 和本报告。

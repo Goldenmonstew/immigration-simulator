@@ -80,34 +80,65 @@ test.each([
   },
 );
 
-test('Student course length rounds up and boarding uses fees rather than monthly costs', () => {
+test('Student course length rounds up', () => {
   expect(
     check({ ...base, courseMonths: 1.1, accommodationDeposit: 0 }).explanation,
   ).toContain('Funds to show: £3640');
-  const boarding = {
-    ...base,
-    studyType: 'boarding',
-    courseMonths: undefined,
-    outstandingFees: 6000,
-    accommodationDeposit: 0,
-    officialSponsorship: 6000,
-  } as const;
-  expect(check(boarding)).toMatchObject({
-    status: 'PASS',
-    explanation: expect.stringContaining('Funds to show: £6000'),
-  });
 });
 
 test.each([
-  ['2026-10-03', '2026-10-30', 'PASS'],
-  ['2026-10-04', '2026-10-30', 'FAIL'],
-  ['2026-10-02', '2026-10-29', 'FAIL'],
-  ['2026-11-04', '2026-12-01', 'FAIL'],
-  [undefined, '2026-10-30', 'UNKNOWN'],
+  ['london', 1570, 'PASS'],
+  ['outside-london', 1570, 'PASS'],
+  ['outside-london', 1570, 'FAIL'],
+  ['boarding', 1570, 'PASS'],
+  ['boarding', 1570, 'FAIL'],
+  ['boarding', undefined, 'PASS'],
 ] as const)(
-  'Student account evidence from %s through %s is %s at filing',
-  (cashFrom, cashThrough, status) => {
-    const evidence = { ...base, cash: 13060, cashFrom, cashThrough };
+  'Student deposits never reduce course or boarding fees (%s, deposit %s, %s)',
+  (studyType, accommodationDeposit, status) => {
+    const assessment = check({
+      ...base,
+      studyType,
+      courseMonths: 1,
+      outstandingFees: 5000,
+      accommodationDeposit,
+      cash: status === 'PASS' ? 5000 : 4633,
+      cashFrom: '2026-10-04',
+      cashThrough: '2026-10-31',
+      cashEvidenceOn: '2026-11-02',
+    });
+    expect(assessment.status).toBe(status);
+    expect(assessment.explanation).toContain('Funds to show: £5000');
+    if (studyType === 'boarding')
+      expect(assessment.explanation).toContain(
+        'unpaid course and boarding fees',
+      );
+    expect(assessment.sources.map(({ srcId }) => srcId)).toContain('SRC-052');
+  },
+);
+
+test.each([
+  ['2026-10-03', '2026-10-30', '2026-10-30', 'PASS'],
+  ['2026-10-02', '2026-10-29', '2026-10-30', 'PASS'],
+  ['2026-10-02', '2026-10-29', '2026-10-29', 'FAIL'],
+  ['2026-10-04', '2026-10-30', '2026-10-30', 'FAIL'],
+  ['2026-10-04', '2026-10-31', '2026-11-30', 'PASS'],
+  ['2026-10-04', '2026-10-31', '2026-12-02', 'FAIL'],
+  ['2026-10-05', '2026-11-01', '2026-10-31', 'FAIL'],
+  ['2026-11-04', '2026-12-01', '2026-12-01', 'FAIL'],
+  [undefined, '2026-10-30', '2026-10-30', 'UNKNOWN'],
+  ['2026-10-03', undefined, '2026-10-30', 'UNKNOWN'],
+  ['2026-10-03', '2026-10-30', undefined, 'UNKNOWN'],
+] as const)(
+  'Student account evidence from %s through %s dated %s is %s at filing',
+  (cashFrom, cashThrough, cashEvidenceOn, status) => {
+    const evidence = {
+      ...base,
+      cash: 13060,
+      cashFrom,
+      cashThrough,
+      cashEvidenceOn,
+    };
     expect(check(evidence).status).toBe(status);
   },
 );
@@ -118,6 +149,7 @@ test('Student proof combines dated account funds, eligible sponsorship, and a va
     cash: 3060,
     cashFrom: '2026-10-03',
     cashThrough: '2026-10-30',
+    cashEvidenceOn: '2026-10-30',
     officialSponsorship: 4000,
     studentLoan: 6000,
     loanLetterOn: '2026-05-30',

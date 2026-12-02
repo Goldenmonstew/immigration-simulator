@@ -11,6 +11,11 @@ import type {
 export const usesUkStudentFunds = (episode: ImmigrationEpisode) =>
   episode.route === 'STUDENT' && episode.role === 'MAIN';
 
+function studentRates(appliedOn: UkStudentFundsAnswers['appliedOn']) {
+  if (appliedOn && appliedOn >= law.previous.from)
+    return appliedOn < law.current.from ? law.previous : law.current;
+}
+
 function exemption(answers: UkStudentFundsAnswers) {
   const { appliedOn, applicationKind, residenceFrom } = answers;
   if (applicationKind === 'sabbatical') return true;
@@ -26,17 +31,46 @@ function exemption(answers: UkStudentFundsAnswers) {
     );
 }
 
+function studentCosts(
+  answers: UkStudentFundsAnswers,
+  rates: NonNullable<ReturnType<typeof studentRates>>,
+) {
+  const { studyType, outstandingFees, courseMonths, accommodationDeposit } =
+    answers;
+  if (!studyType || outstandingFees === undefined) return;
+  if (studyType === 'boarding') {
+    return { required: Math.round(outstandingFees * 100) / 100 };
+  }
+  if (!courseMonths || accommodationDeposit === undefined) return;
+  const months = Math.min(law.course.maxMonths, Math.ceil(courseMonths));
+  const livingCosts =
+    months * (studyType === 'london' ? rates.london : rates.outsideLondon);
+  // SRC-052, Partially paid course and accommodation fees.
+  const depositCredit = Math.min(
+    accommodationDeposit,
+    rates.depositCap,
+    livingCosts,
+  );
+  const required =
+    Math.round((outstandingFees + livingCosts - depositCredit) * 100) / 100;
+  return { livingCosts, depositCredit, required };
+}
+
 export function ukStudentFundsFields(answers: UkStudentFundsAnswers) {
-  const evidence = exemption(answers) !== true;
+  const rates = studentRates(answers.appliedOn);
+  const study = !!rates && exemption(answers) === false;
+  const fees = study && answers.studyType !== undefined;
+  const costs = study ? studentCosts(answers, rates) : undefined;
+  const funds = (costs?.required ?? 0) > 0;
   return {
-    residence: answers.applicationKind === 'permission-to-stay',
-    evidence,
-    course:
-      evidence &&
-      (answers.studyType === 'london' ||
-        answers.studyType === 'outside-london'),
-    cashDates: evidence && (answers.cash ?? 0) > 0,
-    loanDate: evidence && (answers.studentLoan ?? 0) > 0,
+    applicationKind: !!rates,
+    residence: !!rates && answers.applicationKind === 'permission-to-stay',
+    study,
+    fees,
+    course: fees && answers.studyType !== 'boarding',
+    funds,
+    cashDates: funds && (answers.cash ?? 0) > 0,
+    loanDate: funds && (answers.studentLoan ?? 0) > 0,
   };
 }
 
@@ -55,6 +89,7 @@ export function activeUkStudentFunds(
     cash,
     cashFrom,
     cashThrough,
+    cashEvidenceOn,
     officialSponsorship,
     studentLoan,
     loanLetterOn,
@@ -62,18 +97,13 @@ export function activeUkStudentFunds(
   const fields = ukStudentFundsFields(episode.studentFunds);
   return {
     appliedOn,
-    applicationKind,
+    ...(fields.applicationKind && { applicationKind }),
     ...(fields.residence && { residenceFrom }),
-    ...(fields.evidence && {
-      studyType,
-      outstandingFees,
-      accommodationDeposit,
-      cash,
-      officialSponsorship,
-      studentLoan,
-    }),
-    ...(fields.course && { courseMonths }),
-    ...(fields.cashDates && { cashFrom, cashThrough }),
+    ...(fields.study && { studyType }),
+    ...(fields.fees && { outstandingFees }),
+    ...(fields.course && { courseMonths, accommodationDeposit }),
+    ...(fields.funds && { cash, officialSponsorship, studentLoan }),
+    ...(fields.cashDates && { cashFrom, cashThrough, cashEvidenceOn }),
     ...(fields.loanDate && { loanLetterOn }),
   };
 }
@@ -97,8 +127,7 @@ function studentFundsCheck(
   const L = textFor({ locale });
   const a = activeUkStudentFunds(episode) ?? {};
   const { appliedOn } = a;
-  const old = appliedOn !== undefined && appliedOn < law.current.from;
-  const rates = old ? law.previous : law.current;
+  const rates = studentRates(appliedOn);
   const base = {
     id: 'UK-STUDENT-FUNDS-' + (index + 1),
     title: L(
@@ -106,7 +135,7 @@ function studentFundsCheck(
       `Student application funds (permission record ${index + 1})`,
     ),
     sources: [
-      ...rates.sources,
+      ...(rates ?? (appliedOn ? law.previous : law.current)).sources,
       ...law.exemptions.sources,
       ...law.course.sources,
       ...law.cash.sources,
@@ -131,7 +160,7 @@ function studentFundsCheck(
         'Enter the filing date of this Student application to check the applicable amounts and evidence.',
       ),
     );
-  if (appliedOn < law.previous.from)
+  if (!rates)
     return result(
       'UNKNOWN',
       L(
@@ -160,24 +189,25 @@ function studentFundsCheck(
     );
 
   const {
-    studyType,
-    courseMonths,
     outstandingFees,
-    accommodationDeposit,
     cash,
     cashFrom,
     cashThrough,
+    cashEvidenceOn,
     officialSponsorship,
     studentLoan,
     loanLetterOn,
   } = a;
-  const months = Math.min(law.course.maxMonths, Math.ceil(courseMonths ?? 0));
-  if (
-    !studyType ||
-    outstandingFees === undefined ||
-    accommodationDeposit === undefined ||
-    (studyType !== 'boarding' && !months)
-  )
+  const costs = studentCosts(a, rates);
+  if (!costs) {
+    if (a.studyType === 'boarding')
+      return result(
+        'UNKNOWN',
+        L(
+          '请填写尚未支付的学费及寄宿费。',
+          'Enter the unpaid course and boarding fees.',
+        ),
+      );
     return result(
       'UNKNOWN',
       L(
@@ -185,32 +215,33 @@ function studentFundsCheck(
         `The filing-date rates are £${rates.london} a month in London and £${rates.outsideLondon} outside London, with a qualifying deposit deduction of up to £${rates.depositCap}. Enter the study type, outstanding fees, deposit and, where applicable, course length.`,
       ),
     );
+  }
 
-  const livingCosts =
-    studyType === 'boarding'
-      ? 0
-      : months * (studyType === 'london' ? rates.london : rates.outsideLondon);
-  const depositCredit = Math.min(
-    accommodationDeposit,
-    rates.depositCap,
-    outstandingFees + livingCosts,
-  );
-  const required =
-    Math.round((outstandingFees + livingCosts - depositCredit) * 100) / 100;
+  const { required, livingCosts, depositCredit } = costs;
+  const depositAndRequired =
+    depositCredit === undefined
+      ? L(
+          `应证明 £${required}（尚未支付的学费及寄宿费）。`,
+          `Funds to show: £${required} (unpaid course and boarding fees).`,
+        )
+      : L(
+          `住宿订金抵扣 £${depositCredit}（上限 £${rates.depositCap}），应证明 £${required}（未付费用 £${outstandingFees}、生活费 £${livingCosts}，扣除合资格订金）。`,
+          `The accommodation deposit deduction is £${depositCredit} (cap £${rates.depositCap}). Funds to show: £${required} (£${outstandingFees} outstanding fees and £${livingCosts} living costs, less the qualifying deposit).`,
+        );
+  if (required === 0) return result('PASS', depositAndRequired);
+
+  // FIN 7.1 uses the document date. FIN 7.2–7.3 use its closing balance.
   const validCashDates =
-    cashFrom && cashThrough
+    cashFrom && cashThrough && cashEvidenceOn
       ? daysBetween(cashFrom, cashThrough) + 1 >= law.cash.holdingDays &&
-        cashThrough <= appliedOn &&
-        daysBetween(cashThrough, appliedOn) <= law.cash.evidenceDays
+        cashThrough <= cashEvidenceOn &&
+        cashEvidenceOn <= appliedOn &&
+        daysBetween(cashEvidenceOn, appliedOn) <= law.cash.evidenceDays
       : undefined;
   const validLoanDate = loanLetterOn
     ? loanLetterOn <= appliedOn &&
       loanLetterOn >= addMonths(appliedOn, -law.loan.letterMonths)
     : undefined;
-  const depositAndRequired = L(
-    `住宿订金抵扣 £${depositCredit}（上限 £${rates.depositCap}），应证明 £${required}（未付费用 £${outstandingFees}、生活费 £${livingCosts}，扣除合资格订金）。`,
-    `The accommodation deposit deduction is £${depositCredit} (cap £${rates.depositCap}). Funds to show: £${required} (£${outstandingFees} outstanding fees and £${livingCosts} living costs, less the qualifying deposit).`,
-  );
   const datedCash =
     cash === 0
       ? 0
@@ -247,8 +278,8 @@ function studentFundsCheck(
     datedLoan === undefined ||
     officialSponsorship === undefined;
   const evidence = L(
-    `账户资金须连续持有至少 ${law.cash.holdingDays} 天，截止余额日应在递交前 ${law.cash.evidenceDays} 天内；贷款信的日期须在递交前 ${law.loan.letterMonths} 个月内。`,
-    `Cash must cover at least ${law.cash.holdingDays} consecutive days ending within ${law.cash.evidenceDays} days of filing. A loan letter must be dated within ${law.loan.letterMonths} months before filing.`,
+    `最新账户证明的文件日期须在递交前 ${law.cash.evidenceDays} 天内，证明须覆盖截至余额截止日连续至少 ${law.cash.holdingDays} 天。贷款信的日期须在递交前 ${law.loan.letterMonths} 个月内。`,
+    `The latest account document must be dated within ${law.cash.evidenceDays} days before filing. It must cover at least ${law.cash.holdingDays} consecutive days through the closing balance date. A loan letter must be dated within ${law.loan.letterMonths} months before filing.`,
   );
   return result(
     missing ? 'UNKNOWN' : 'FAIL',

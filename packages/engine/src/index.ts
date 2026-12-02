@@ -361,7 +361,9 @@ export {
   usApplicationMethod,
   usHomeResidenceFields,
   usesUsEb5Postmark,
-  usesUsAdvanceParoleReturn,
+  usParoleAdjustmentReturnAnswer,
+  usesUsParoleAdjustmentReturn,
+  usesUsParoleFee,
   usesUsHr1FilingOn,
   usesUsNvcFilingOpening,
 } from './united-states-full';

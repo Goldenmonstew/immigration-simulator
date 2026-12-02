@@ -764,10 +764,13 @@ export const unitedStatesFullSources = {
     source('SRC-319', '91 FR 22957–22959, section IV.C (Annual Asylum Fee)'),
   ],
   hr1ParoleFee: [
-    source('SRC-316', 'Form G-1055 edition 11/30/26, Appendix B, pp49–50'),
+    source(
+      'SRC-316',
+      'Form G-1055 edition 11/30/26, Appendix B, pp49–50, exception (7)',
+    ),
     source(
       'SRC-319',
-      '90 FR 48318–48319, sections III–IV (parole trigger, exceptions and collection)',
+      '90 FR 48318, section III exception (7) and section IV (collection)',
       'https://www.federalregister.gov/documents/full_text/html/2025/10/16/2025-19564.html',
     ),
   ],

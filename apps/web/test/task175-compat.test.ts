@@ -83,7 +83,7 @@ test.each(usMain.usCases)(
       expectMain(assessed, result, isParole ? hr1Check : undefined);
       expect(
         unitedStatesRequest(draft!, locale as Locale).fees
-          ?.returnedOnAdvanceParoleWithPendingI485,
+          ?.paroleAdjustmentReturn,
       ).toBeUndefined();
       if (isParole) {
         expect(findChecks(assessed, hr1Check)).toMatchObject([
@@ -91,8 +91,8 @@ test.each(usMain.usCases)(
             status: 'UNKNOWN',
             explanation: expect.stringMatching(
               locale === 'en'
-                ? /actually returned.*answer the new question/
-                : /实际凭 advance parole 返美.*重新确认/,
+                ? /grant date being assessed.*lawful applicant/
+                : /本次获准假释的日期重新确认.*合法提出调整身份申请/,
             ),
           },
         ]);
@@ -103,20 +103,61 @@ test.each(usMain.usCases)(
   },
 );
 
-test.each(['', 'yes', 'unexpected'])(
-  'task 175 rejects malformed US parole confirmation %j at the draft boundary',
-  (answer) => {
+test.each([
+  ['paroleAdjustmentReturn', 'yes'],
+  ['paroleAdjustmentReturn', ''],
+  ['paroleGrantedOn', '2026-04-31'],
+  ['paroleAdjustmentReturnOn', '2026-13-01'],
+])(
+  'task 175 rejects malformed US parole input %s = %j at the draft boundary',
+  (field, answer) => {
     const draft = usMain.usCases.find(
       ({ raw }) => raw.fees.hr1 === 'parole',
     )!.raw;
     const malformed = {
       ...draft,
-      fees: { ...draft.fees, returnedOnAdvanceParoleWithPendingI485: answer },
+      fees: { ...draft.fees, [field]: answer },
     };
     expect(decodeUnitedStatesDraft(malformed, true)).toBeUndefined();
     expect(
       decodeUnitedStatesDraft({ ...malformed, completed: false }),
     ).toBeUndefined();
+  },
+);
+
+test.each([true, false])(
+  'task 175 requires a new confirmation for a pre-review parole answer of %s',
+  (answer) => {
+    const old = usMain.usCases.find(
+      ({ raw }) => raw.fees.hr1 === 'parole',
+    )!.raw;
+    const raw = {
+      ...old,
+      fees: {
+        ...old.fees,
+        paroleGrantedOn: '2026-10-15',
+        returnedOnAdvanceParoleWithPendingI485: answer,
+      },
+    };
+    loadStorage('us-immigration-draft-v1', raw);
+    const local = draftStorage(us).draft!;
+    const shared = decodeDraft(us, encodeDraft(us, local), true)!;
+    const fragment = Buffer.from(
+      JSON.stringify({ country: 'us', v: 1, draft: raw }),
+    ).toString('base64url');
+    const oldLink = linkedResultDraft(us, '#s=' + fragment)?.draft;
+    expect(oldLink?.completed).toBe(true);
+    for (const value of [local, shared, oldLink!]) {
+      expect(findChecks(us.run(value, 'en'), hr1Check)[0].status).toBe(
+        'UNKNOWN',
+      );
+      expect(
+        unitedStatesRequest(value, 'en').fees?.paroleAdjustmentReturn,
+      ).toBeUndefined();
+    }
+    expect(shared.fees).not.toHaveProperty(
+      'returnedOnAdvanceParoleWithPendingI485',
+    );
   },
 );
 

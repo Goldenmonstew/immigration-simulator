@@ -96,6 +96,7 @@ export interface UkStudentFundsAnswers {
   cash?: number;
   cashFrom?: IsoDate;
   cashThrough?: IsoDate;
+  cashEvidenceOn?: IsoDate;
   officialSponsorship?: number;
   studentLoan?: number;
   loanLetterOn?: IsoDate;
