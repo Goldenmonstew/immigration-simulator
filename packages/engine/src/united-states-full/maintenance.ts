@@ -48,6 +48,7 @@ export function conditionChecks(request: UsFullRequest, decision: IsoDate) {
   if (request.conditional === 'investor') {
     const a = request.conditions?.investor;
     const law = v.eb5.value;
+    const edition = v.i829FormEdition.value;
     const residentSince =
       request.principalConditional ?? request.permanentResident;
     const originalReceipt = a?.originalPetitionFiledOn;
@@ -99,9 +100,12 @@ export function conditionChecks(request: UsFullRequest, decision: IsoDate) {
         'I-829 纸质递交',
         'Paper filing for I-829',
         request.fees?.channel !== 'online',
-        s.i829,
+        [...s.i829, ...v.i829FormEdition.sources],
         'PD-094',
-        ['I-829 适用纸质递交。', 'I-829 is filed on paper.'],
+        [
+          `I-829 须纸质递交。USCIS 自 ${edition.requiredFrom} 起只接受新版 ${edition.current}；过渡期间也可使用 ${edition.previous} 版。`,
+          `File Form I-829 on paper. From ${edition.requiredFrom}, USCIS accepts only the new ${edition.current} edition. The ${edition.previous} edition is also accepted during the transition.`,
+        ],
       ),
       check(
         'C17-JOBS',

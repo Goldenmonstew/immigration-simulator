@@ -4,8 +4,10 @@ import type { IsoDate } from './types';
 
 export type PtOfficialReview = 'clear' | 'barred' | 'pending';
 
-/** Lei 23/2007 art. 101(1), (3)–(5) answers for a family reunification renewal. */
+/** Lei 23/2007 art. 101 answers for a family reunification renewal. */
 export interface PtFamilyRenewalEvidence {
+  /** Whether the case concerns reunification with a refugee recognised by Portugal, on the evidence date (n.º 2). */
+  familyRefugeeSponsor?: { recognised: boolean; assessedOn?: IsoDate };
   /** Own or rented housing, normal for a comparable family in the region and meeting safety and health rules (n.º 1(a)). */
   familyHousing?: 'meets' | 'not-met' | 'unclear';
   /** AIMA accepted that the shortfall has a cause not attributable to the family (n.º 4). */

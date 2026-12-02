@@ -312,8 +312,36 @@ const messages = {
     `Add each tax year’s gross income (€), earliest first, so the last row is the latest year. For a Category A (Irish citizen) sponsor, enter exactly the ${taxYearsA} tax years before applying, or the result stays to be confirmed; Category C uses the last row. For the Spouse Unit, exclude State welfare benefits.`,
   ],
   'ie.hint.registeredPeriods': [
-    'IRP 上每段登记许可填一行，并选择其所依据的许可。',
-    'Add one row for each registered permission on your IRP and choose the grant it was based on.',
+    '每段护照盖章或 IRP 登记许可填一行，填写原登记起止日并选择许可依据。新冠自动延期由系统按公告核对。',
+    'Add one row per passport stamp or IRP registration, with its original dates and underlying permission. The simulator checks COVID automatic extensions against the notices.',
+  ],
+  'ie.hint.covidExtensionEvidence': [
+    '如能确认持证人在整段自动延期期间居住在爱尔兰共和国，且原许可按相同条件继续有效，选「是」。如确认没有符合条件的自动延期，选「否」。只能确认部分期间或资料不足时留空。家属路线请分别按主申请人和家属的许可记录填写。',
+    'Choose Yes if you can confirm that the permit holder lived in the Republic of Ireland and remained covered on the original terms throughout the automatic extension. Choose No if there was no qualifying extension. Leave blank if only part of the period can be confirmed or if you are unsure. For a dependant application, answer separately for the principal and dependant.',
+  ],
+  'ie.hint.covidExtensionDates': [
+    '请核对 {from} 至 {to}（含首尾两日）。答案仅适用于该日期范围。',
+    'Check {from} to {to}, inclusive. Your answer applies only to these dates.',
+  ],
+  'ie.hint.covidExtensionEarlierAnswer': [
+    '先前的回答（{answer}）适用至 {to}，后续日期仍待确认。',
+    'Your earlier answer ({answer}) applies through {to}. The later dates still need confirmation.',
+  ],
+  'ie.hint.dependentRegisteredPeriods': [
+    '每段登记填一行，并标明何时起以该主申请人的配偶或受抚养家属身份在爱尔兰合法居住。身份中断时分段填写。',
+    'Add one row per registration and indicate when lawful residence in Ireland as this principal’s spouse or dependant began. Use separate rows if that status was interrupted.',
+  ],
+  'ie.form.noDependentResidence': [
+    '这段登记没有以该身份合法居住的日期',
+    'No lawful residence in that capacity during this registration',
+  ],
+  'ie.hint.dependentResidenceFrom': [
+    '若整段登记都符合，填登记开始日。较晚才符合则填实际开始日。整段都不符合时勾选下方选项，无法确认时留空。若在登记到期前停止以该身份居住，按实际结束日填写，只有原许可到期确实触发延期才确认自动延期。',
+    'Enter the registration start if you qualified throughout, or the actual date that residence began. Tick the box below if none of the registration qualifies, or leave blank if unsure. If you stopped living in that capacity before expiry, record the actual end of that residence. Confirm an extension only if the original permission expired and was automatically extended.',
+  ],
+  'ie.hint.dependentCovidExtensionEvidence': [
+    '只有家属在整段自动延期期间仍以该主申请人的配偶或受抚养家属身份在爱尔兰共和国合法居住、且原许可按相同条件继续有效时才选「是」。确认没有符合条件的延期时选「否」，资料不足时留空。',
+    'Choose Yes only if the dependant continued to live lawfully in the Republic of Ireland as this principal’s spouse or dependant throughout the automatic extension, with the original permission continuing on the same terms. Choose No if there was no qualifying extension. Leave blank if unsure.',
   ],
   'ie.hint.maintenance': [
     '已持有 LTR 时，填写获批后的条件与续期材料。',
@@ -1098,6 +1126,18 @@ const messages = {
   'ie.field.grantEvidence': [
     '有该许可及对应 Stamp／IRP 的证明',
     'Evidence of the grant and matching stamp or IRP',
+  ],
+  'ie.field.covidExtensionEvidence': [
+    '能确认该许可的新冠自动延期符合原条件',
+    'Can you confirm that the COVID automatic extension applied on the original terms?',
+  ],
+  'ie.field.dependentResidenceFrom': [
+    '该段登记中以配偶或受抚养家属身份合法居住的开始日期',
+    'Start of lawful residence as a spouse or dependant for this registration',
+  ],
+  'ie.field.dependentCovidExtensionEvidence': [
+    '能确认家属在原条件自动延期期间以该身份合法居住',
+    'Can you confirm lawful residence as a spouse or dependant during the automatic extension?',
   ],
   'ie.field.councilRegisteredOn': [
     '在医学委员会注册的日期',

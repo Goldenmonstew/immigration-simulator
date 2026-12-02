@@ -2875,8 +2875,8 @@ describe('Ireland Long Term Residency', () => {
       eligibleDependentRelationship: true,
       principalHoldsLtr: true,
       dependentRegisteredPeriods: [
-        { from: '2021-11-23' },
-        { from: '2022-01-01' },
+        { from: '2021-11-23', dependentResidenceEvidence: { from: '2021-11-23', starts: '2021-11-23' } },
+        { from: '2022-01-01', dependentResidenceEvidence: { from: '2022-01-01', starts: '2022-01-01' } },
       ],
       principalQualifyingPeriods: [{ from: '2020-01-01' }],
     };
@@ -3595,7 +3595,7 @@ test('each of the 16 paths withholds a filing date for a failed or unknown appli
       eligibleDependentRelationship: true,
       principalHoldsLtr: true,
       principalQualifyingPeriods: [{ from: '2020-01-01' }],
-      dependentRegisteredPeriods: [{ from: '2021-11-23' }],
+      dependentRegisteredPeriods: [{ from: '2021-11-23', dependentResidenceEvidence: { from: '2021-11-23', starts: '2021-11-23' } }],
     },
   };
   const cardRenewal = { ...registration, stage: 'renewal' as const, irpExpiresOn: undefined };

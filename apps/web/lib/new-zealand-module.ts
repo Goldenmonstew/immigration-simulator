@@ -9,6 +9,7 @@ import {
   activeNzAnswers,
   createNzDraft,
   decodeNzDraft,
+  decodeStoredNzDraft,
   restoreStoredNzDraft,
   nzGoalPathways,
   nzRequest,
@@ -108,6 +109,7 @@ export const newZealandModule: CountryModule<NzDraft, NzWhatIf> = {
   activeAnswers: activeNzAnswers,
   validateStep: validateNzStep,
   decodeDraft: decodeNzDraft,
+  decodeStoredDraft: decodeStoredNzDraft,
   restoreStoredDraft: restoreStoredNzDraft,
   run,
   // The travel conditions date is the first resident entry, not a filing date;

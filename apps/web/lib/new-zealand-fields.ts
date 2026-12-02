@@ -1,4 +1,9 @@
-import { NZ_RESIDENT_CATEGORIES } from '@uk-immigration/engine';
+import {
+  NZ_RESIDENT_CATEGORIES,
+  nzAustralianPrvDatesApply,
+  nzPrvFamilyDaysAreWindowed,
+  nzPrvWindowEnds,
+} from '@uk-immigration/engine';
 // Questions mirror the request read by evaluateNewZealandFull. Each name is the
 // request key at its position; the label key nz.f.<label> defaults to that name.
 type Label = string;
@@ -10,8 +15,14 @@ export type NzField = {
   required?: boolean;
   /** Questions for one member of a union; hidden answers are not sent. */
   when?: (record: Record<string, unknown>) => boolean;
+  retainWhenHidden?: boolean;
+  windowEnd?: string;
+  windowApplies?: (value: unknown) => boolean;
+  /** A fixed event can end the lookback instead of the simulation date. */
+  windowDate?: (record: Record<string, unknown>) => unknown;
 } & (
-  | { type: 'boolean' | 'date' | 'number' | 'text' }
+  | { type: 'boolean' }
+  | { type: 'date' | 'number' | 'text' }
   /** none: an empty list is a meaningful answer the user can confirm. */
   | { type: 'numbers'; none?: boolean }
   | { type: 'choice' | 'multi'; options: readonly NzOption[]; set?: string }
@@ -75,6 +86,32 @@ const list = (name: string, fields: NzField[], label = name): NzField => ({
   type: 'list',
   fields,
 });
+const windowed = (
+  field: NzField,
+  windowEnd = `${field.name}PeriodEnd`,
+  windowDate?: NzField['windowDate'],
+): NzField => ({ ...field, windowEnd, windowDate });
+
+export function nzFieldWindowEnd(field: NzField, value: unknown) {
+  return !field.windowApplies || field.windowApplies(value)
+    ? field.windowEnd
+    : undefined;
+}
+
+export function nzFieldWindowDate(
+  field: NzField,
+  record: Record<string, unknown>,
+  simulationDate: string,
+) {
+  const date = field.windowDate?.(record);
+  return typeof date === 'string' ? date : simulationDate;
+}
+
+const prvWindow = (
+  name: keyof typeof nzPrvWindowEnds,
+  makeField: (name: string) => NzField,
+) => windowed(makeField(name), nzPrvWindowEnds[name]);
+
 const when =
   (key: string, ...values: unknown[]) =>
   (field: NzField): NzField => ({
@@ -89,7 +126,7 @@ export const oetGrades = ['A', 'B', 'C+', 'C', 'D', 'E'] as const;
 
 export const tripFields = [
   date('departed', { required: true }),
-  date('returned', { required: true }),
+  date('returned'),
 ];
 
 const residentVisa = group('residentVisa', [
@@ -156,11 +193,8 @@ export const travelFields: NzField[] = [
   num('genuineCohabitationMonths'),
   bool('employerConfirmsSecondmentAndResidence'),
   num('totalSecondmentYears'),
-  ...flags(
-    'taxConfirmedForAnnualVariation',
-    'conditionsCompliedWithToDate',
-    'principalQualifiesForTravel',
-  ),
+  windowed(bool('taxConfirmedForAnnualVariation')),
+  ...flags('conditionsCompliedWithToDate', 'principalQualifiesForTravel'),
   group('atExpiry', [
     bool('eligibleForPrv'),
     choice('variation', ['none', '14-days', '12-months', '24-months']),
@@ -207,6 +241,17 @@ export const prvFields: NzField[] = [
     'deportation-notice',
     'other-adverse',
   ]),
+];
+
+const commitmentFields = (method: string, fields: NzField[]): NzField[] =>
+  fields.map((field) => ({
+    ...field,
+    when: ({ otherCommitments }) =>
+      Array.isArray(otherCommitments) && otherCommitments.includes(method),
+    retainWhenHidden: true,
+  }));
+
+export const prvCommitmentFields: NzField[] = [
   {
     name: 'otherCommitments',
     label: 'otherCommitments',
@@ -214,19 +259,51 @@ export const prvFields: NzField[] = [
     options: ['tax', 'investment', 'legacy-investment', 'business', 'base'],
     set: 'commitment',
   },
-  ...flags('taxResidenceConfirmedForWholePeriod', 'treatyResidentElsewhere'),
-  ...counts('qualifyingNzInvestmentNzd', 'investmentMonthsAfterGrant'),
-  ...flags('oldBusinessInvestorConditionsMet', 'businessFoundedOrPurchased'),
-  ...counts(
-    'businessSharePercent',
-    'successfulBusinessMonthsImmediatelyBeforeApplication',
+  ...commitmentFields('tax', [
+    prvWindow('taxResidenceConfirmedForWholePeriod', bool),
+    prvWindow('treatyResidentElsewhere', bool),
+  ]),
+  ...commitmentFields(
+    'investment',
+    counts('qualifyingNzInvestmentNzd', 'investmentMonthsAfterGrant'),
   ),
-  bool('goingConcernAccountsCertified'),
-  // No included family members is an answer: [] meets the base commitment.
-  numbers('includedFamilyDaysInTwoYears', { none: true }),
-  date('homePurchasedOn'),
-  bool('stillOwnAndOccupyFamilyHome'),
-  num('qualifyingEmploymentMonthsInTwoYears'),
+  ...commitmentFields(
+    'legacy-investment',
+    flags('oldBusinessInvestorConditionsMet'),
+  ),
+  ...commitmentFields('business', [
+    bool('businessFoundedOrPurchased'),
+    num('businessSharePercent'),
+    prvWindow('successfulBusinessMonthsImmediatelyBeforeApplication', num),
+    prvWindow('goingConcernAccountsCertified', bool),
+  ]),
+  ...commitmentFields('base', [
+    {
+      ...prvWindow('includedFamilyDaysInTwoYears', (name) =>
+        numbers(name, { none: true }),
+      ),
+      windowApplies: nzPrvFamilyDaysAreWindowed,
+    },
+    date('homePurchasedOn'),
+    bool('stillOwnAndOccupyFamilyHome'),
+    prvWindow('qualifyingEmploymentMonthsInTwoYears', num),
+  ]),
+];
+
+export const australianPrvFields: NzField[] = [
+  choice('australianPrvBasis', ['on-arrival', 'other'], {
+    set: 'australianPrvBasis',
+  }),
+  ...[
+    'australianPrvGrantedOn',
+    'australianPrvVerifiedOn',
+    'australianPrvLapsedOn',
+    'firstAustralianPrvVisaOn',
+  ].map((name) => ({
+    ...date(name),
+    when: nzAustralianPrvDatesApply,
+    retainWhenHidden: true,
+  })),
 ];
 
 export const citizenshipFields: NzField[] = [
@@ -250,7 +327,15 @@ export const citizenshipFields: NzField[] = [
     'realm',
     'crown-service',
   ]),
-  num('exceptionalResidentDaysInWindow'),
+  windowed(
+    when(
+      'presenceException',
+      'exceptional',
+    )({
+      ...num('exceptionalResidentDaysInWindow'),
+      retainWhenHidden: true,
+    }),
+  ),
   bool('specialPresenceAcceptedByDia'),
   choice(
     'character',
@@ -269,7 +354,9 @@ export const citizenshipFields: NzField[] = [
   date('lastNonCustodialConvictionOn'),
   num('demeritPoints'),
   choice('ministerialConvictionException', ['requested', 'granted']),
-  ...counts('overseasMonthsRecent', 'overseasMonthsLong'),
+  ...counts('overseasMonthsRecent', 'overseasMonthsLong').map((field) =>
+    windowed(field),
+  ),
   choice('foreignPoliceEvidence', [
     'provided',
     'not-requested',
@@ -342,8 +429,8 @@ export const smcFields: NzField[] = [
     'other',
   ]),
   ...flags('qualificationRecognised', 'holdsBachelor'),
+  num('nzMastersFullTimeWeeks'),
   ...counts(
-    'nzMastersFullTimeWeeks',
     'pointsMonthsInLast24',
     'pointsMonthsInLast36',
     'pointsMonthsInLast48',
@@ -351,8 +438,10 @@ export const smcFields: NzField[] = [
     'directNzMonthsInLast10Years',
     'additionalNzMonthsInWindow',
     'minimumAdditionalHourlyPay',
+  ).map((field) => windowed(field)),
+  ...flags('workEvidenceVerified', 'tradeListedAtAccrual').map((field) =>
+    windowed(field),
   ),
-  ...flags('workEvidenceVerified', 'tradeListedAtAccrual'),
   num('tradeQualificationLevel'),
   bool('tradeQualificationRelevant'),
   choice('tradeQualificationOrigin', ['nz', 'overseas']),
@@ -403,8 +492,9 @@ export const workPeriodFields: NzField[] = [
 // asks for them once under common.residenceFiling.
 const workResidence: NzField[] = [
   ...wageLock,
-  list('periods', workPeriodFields),
-  ...flags('distinctMonthsAndEarningsVerified', 'maintainedRemovedOccupation'),
+  windowed(list('periods', workPeriodFields)),
+  windowed(bool('distinctMonthsAndEarningsVerified')),
+  bool('maintainedRemovedOccupation'),
   num('archivedHourlyFloor'),
 ];
 
@@ -471,16 +561,18 @@ export const partnerFields: NzField[] = [
   date('lastActedAsPartner'),
   bool('sponsorFreeOfDeportationLiabilityAndS4Bar'),
   choice('sponsorCharacter', assessment),
-  choice(
-    'sponsorPoliceCertificates',
-    ['provided', 'provided-unconfirmed', 'outstanding', 'not-required'],
-    {
-      set: 'sponsorPolice',
-    },
+  windowed(
+    choice(
+      'sponsorPoliceCertificates',
+      ['provided', 'provided-unconfirmed', 'outstanding', 'not-required'],
+      { set: 'sponsorPolice' },
+    ),
   ),
   bool('earlierCategoryRequiredEnglish'),
   choice('earlierCategoryEnglish', assessment),
-  numbers('citizenNzMonthsPerYear'),
+  windowed(numbers('citizenNzMonthsPerYear'), undefined, (record) =>
+    record.citizenOffshore === false ? record.citizenLastReturn : undefined,
+  ),
   bool('citizenOffshore'),
   date('citizenLastReturn'),
 ];
@@ -512,9 +604,9 @@ export const parentFields: NzField[] = [
   list('sponsors', [
     num('age', { label: 'sponsorAge' }),
     ...flags('notDependentChild', 'currentUnconditionalCitizenOrResident'),
-    num('yearsAsCitizenOrResident'),
+    windowed(num('yearsAsCitizenOrResident')),
     bool('normallyResidentInNz'),
-    numbers('nzDaysInEachPriorYear'),
+    windowed(numbers('nzDaysInEachPriorYear')),
     ...flags('meetsOtherR4Conditions', 'acceptsSupportUndertaking'),
   ]),
   num('jointPartnerCohabitationMonths'),
@@ -569,7 +661,11 @@ export const investorFields: NzField[] = [
       num('workApplicationAge'),
       date('workApplicationDate'),
       familyEnglish('principalEnglish', true),
-      num('cleanBankruptcyYears'),
+      windowed(
+        num('cleanBankruptcyYears'),
+        undefined,
+        (record) => record.workApplicationDate,
+      ),
       choice('fitAndProper', assessment),
       num('reserveFunds'),
       list('experience', [
@@ -680,15 +776,12 @@ export const evidenceFields: NzField[] = [
   group('xray', certificate),
   bool('pregnant'),
   num('consecutiveMonthsInTbRiskCountries'),
-  ...flags(
-    'freshMedicalRequested',
-    'freshXrayRequested',
-    'policeCountriesComplete',
-  ),
+  ...flags('freshMedicalRequested', 'freshXrayRequested'),
+  windowed(bool('policeCountriesComplete')),
   list('police', [
     ...certificate,
     bool('isCitizenshipCountry'),
-    num('monthsInCountryDuringLookback'),
+    windowed(num('monthsInCountryDuringLookback')),
     bool('provided'),
   ]),
   bool('policeWaiverGranted'),
@@ -787,7 +880,9 @@ export const dependantFields: NzField[] = [
     group('travel', [...residentRecordFields, ...travelFields], {
       label: 'travelEvidence',
     }),
-    group('prv', prvFields, { label: 'prvEvidence' }),
+    group('prv', [...prvFields, ...prvCommitmentFields], {
+      label: 'prvEvidence',
+    }),
     bool('linkedToJointPrincipal'),
   ]),
 ];

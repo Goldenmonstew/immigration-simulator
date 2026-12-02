@@ -268,9 +268,9 @@ export const irelandFull2026_11 = {
     // COVID-19 automatic renewals, each from the day its notice was
     // published: permissions due to expire in the window were renewed on
     // the same basis for `months` or to `extendedTo`; `previous` notices
-    // also renewed permissions extended before (SRC-567). The fourth
-    // notice is known from ISD's FAQ, its window and length from the notices
-    // either side (PD-461). They count for naturalisation where the
+    // also renewed permissions extended before (SRC-567). ISD FAQ Q9–10
+    // (p7) dates the fourth notice and Q114 (pp29–30) gives its window
+    // and duration. They count for naturalisation where the
     // permission did (SRC-568 PQs 688 and 488; ISD FAQ Q103).
     covidExtensions: {
       value: [
@@ -698,4 +698,30 @@ export const irelandFull2026_11 = {
       },
     ],
   },
+} as const;
+
+/** Sources specific to reckoning residence across COVID automatic extensions. */
+export const irelandLtrTimelineSources = [
+  { srcId: 'SRC-398', locator: 'Conditions; Which stamps count; overlapping stamps example; application form §2.2 (p5)' },
+  {
+    srcId: 'SRC-567',
+    locator: 'Each automatic extension notice: due-to-expire window, duration and existing permission conditions',
+    url: 'https://www.gov.ie/en/department-of-justice-home-affairs-and-migration/press-releases/minister-mcentee-announces-further-temporary-extension-of-immigration-permissions-17-december-2021/',
+  },
+  {
+    srcId: 'SRC-567',
+    locator: 'ISD — Impact of COVID-19 on Immigration and International Protection: Frequently Asked Questions, December 2021, Q114 (pp29–30)',
+    url: 'https://www.irishimmigration.ie/wp-content/uploads/2021/12/Impact-of-COVID-19-on-Immigration-and-International-Protection-FAQs-Dec-21.pdf#page=29',
+  },
+  {
+    srcId: 'SRC-684',
+    locator: 'Dáil written answer PQ 455 [12988/22], paras 5326–5329',
+    url: 'https://data.oireachtas.ie/akn/ie/debateRecord/dail/2022-03-08/writtens/mul@/dbsect_422.xml',
+  },
+] as const;
+
+export const irelandLtrPendingRenewalSource = {
+  srcId: 'SRC-567',
+  locator: 'Department of Justice statement, 27 May 2022: employees awaiting IRP renewals',
+  url: 'https://www.gov.ie/en/department-of-justice-home-affairs-and-migration/press-releases/statement-from-the-minister-for-justice-on-the-arrangements-for-the-renewal-and-registration-of-immigration-permissions-post-31-may-2022/',
 } as const;

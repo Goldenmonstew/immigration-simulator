@@ -23,6 +23,7 @@ const values = full.values;
 // read from the engine so the policy page shares its titles and sources.
 const date = full.asOf;
 const ready = {
+  australianPrvBasis: 'other',
   role: 'principal',
   conditions: 'none',
   deportationLiability: 'none',

@@ -9,6 +9,8 @@ import { usePathname } from 'next/navigation';
 import { unitedStatesFull2026_11 } from '@uk-immigration/policy-data';
 import { afterEach, expect, test, vi } from 'vitest';
 import legacyImmigrantLinks from './fixtures/united-states-legacy-links.json';
+import review166Main from './fixtures/united-states-review166-main.json';
+import review1663Main from './fixtures/united-states-review166-3-main.json';
 import { storedReadbackCases } from './readback-cases';
 import UnitedStatesPage from '../app/united-states/page';
 import UnitedStatesPolicyPage from '../app/united-states/policy/page';
@@ -29,8 +31,10 @@ import {
   unitedStatesSteps,
 } from '../lib/united-states-draft';
 import {
+  admissibilityFields,
   employmentFields,
   familyFields,
+  feeFields,
   processFields,
   usStepDefinitions,
   type UsField,
@@ -1267,7 +1271,7 @@ test('results show the approval stage and keep procedural notes out of the gaps 
 });
 
 test('an expected decision before the I-485 receipt is flagged (review96-2 suggestion 3)', () => {
-  const error = { 'us-admission-decisionOn': 'us.error.decisionBeforeI485' };
+  const error = { 'us-admission-i485DecisionOn': 'us.error.decisionBeforeI485' };
   // The I-485 receipt is 2026-10-01.
   const process = (decisionOn: string, extra: UsDraft['admission'] = {}) =>
     us.validateStep({
@@ -1278,7 +1282,7 @@ test('an expected decision before the I-485 receipt is flagged (review96-2 sugge
   expect(process('2026-10-01')).toEqual({});
   // A consular case has no I-485 receipt, whatever an earlier answer left.
   expect(process('2026-09-30', { process: 'consular' })).not.toHaveProperty(
-    'us-admission-decisionOn',
+    'us-admission-i485DecisionOn',
   );
   const refugee = (decisionOn: string): UsDraft => ({
     ...us.createDraft(),
@@ -1289,7 +1293,7 @@ test('an expected decision before the I-485 receipt is flagged (review96-2 sugge
   });
   expect(us.validateStep(refugee('2026-09-30'))).toMatchObject(error);
   expect(us.validateStep(refugee('2026-10-01'))).not.toHaveProperty(
-    'us-admission-decisionOn',
+    'us-admission-i485DecisionOn',
   );
   // The comparison shows the conflict on the decision date control.
   const draft = spouseAdjustment({ decisionOn: '2027-02-01' });
@@ -1711,6 +1715,602 @@ test('the policy page shows nested parameters by meaning and keeps years ungroup
   }
 });
 
+test('task 166: the EB-5 policy note distinguishes postmarks and annual regional center fees', () => {
+  const en = render(<UnitedStatesPolicyPage />, 'en');
+  const zh = render(<UnitedStatesPolicyPage />, 'zh-CN');
+  expect(en).toContain('apply by postmark date');
+  expect(en).toContain('separate annual fee by fiscal year');
+  expect(zh).toContain('按邮戳日期适用新费率');
+  expect(zh).toContain('区域中心另有按财政年度缴交的年费');
+});
+
+// Links and expected findings were generated from origin/main at f118aa57.
+const review166FeeRanges: Record<string, [string, string]> = {
+  'I-829 separate on the effective date': ['3,750', '5,000'],
+  'I-829 separate without a principal date': ['3,750', '5,000'],
+  'I-829 paper receipt crosses the switch': ['3,750', '5,000'],
+  'I-829 same-side receipt after the switch': ['3,750', '5,000'],
+  'I-526E initial after the rule': ['4,675', '8,950'],
+  'I-526 standalone after the rule': ['3,675', '7,615'],
+};
+test.each(review166Main)(
+  'task 166 preserves main’s checks for $name except for the reviewed changes',
+  (baseline) => {
+    const expectedChecks = Object.fromEntries(
+      baseline.checks.split(' ').map((check) => check.split('=')),
+    );
+    const separate = baseline.name === 'I-829 separate on the effective date';
+    const range = review166FeeRanges[baseline.name];
+    const ambiguous =
+      baseline.name === 'EB-5 legacy amendment answer after the rule';
+    if (separate) expectedChecks['US-TIME-CONDITIONS-FILING'] = 'MET';
+    if (range) {
+      const id = baseline.name.startsWith('I-829') ? 'I829' : 'EB5-PETITION';
+      expectedChecks[`US-C44-${id}`] = 'UNKNOWN';
+    }
+    if (ambiguous) expectedChecks['US-C44-EB5-PETITION'] = 'UNKNOWN';
+
+    const { result } = readPageResult(us, 'en', baseline.link);
+    const pathway = result?.columns[0].pathways[0] as UsFullPathway | undefined;
+    expect(pathway).toBeDefined();
+    expect(pathway!.status).toBe(separate ? 'MET' : baseline.status);
+    expect(pathway!.approvalStatus).toBe(
+      separate ? 'MET' : baseline.approvalStatus,
+    );
+    expect(pathway!.earliestDate).toBe(
+      separate ? '2026-11-30' : baseline.earliestDate,
+    );
+    expect(pathway!.approvalEarliestDate).toBe(
+      separate ? '2026-11-30' : baseline.approvalEarliestDate,
+    );
+    expect(
+      Object.fromEntries(pathway!.checks.map(({ id, status }) => [id, status])),
+    ).toEqual(expectedChecks);
+    const fee = pathway!.checks.find(
+      ({ id }) => id === 'US-C44-I829' || id === 'US-C44-EB5-PETITION',
+    );
+    if (range) {
+      const [old, current] = range;
+      expect(fee?.explanation).toMatch(
+        new RegExp(`postmark.*USD ${old}.*USD ${current}`),
+      );
+    } else if (ambiguous) {
+      expect(fee?.explanation).toMatch(/I-526E.*USD 7,775.*I-527.*USD 10,330/);
+      expect(fee?.explanation).toContain('USD 3,675');
+    } else {
+      expect(fee?.explanation).toBe(baseline.fee);
+    }
+  },
+);
+
+test('review166-1: the regional center amendment questions and share distinguish I-527', () => {
+  const baseline = review166Main.find(
+    ({ name }) => name === 'EB-5 legacy amendment answer after the rule',
+  )!;
+  const legacy = decodeDraft(us, baseline.link)!;
+  const draft: UsDraft = {
+    ...legacy,
+    fees: { ...legacy.fees, eb5AmendmentForm: 'i527', eb5FilingOn: '2026-11-30' },
+  };
+  const fields = feeFields.filter(({ name }) =>
+    name.startsWith('eb5Amendment'),
+  );
+  const html = (draft: UsDraft, locale: 'zh-CN' | 'en') =>
+    render(
+      <UsFields
+        fields={fields}
+        values={{ ...draft.fees }}
+        draft={draft}
+        prefix="us-fees"
+        errors={{}}
+        change={() => {}}
+      />,
+      locale,
+    );
+  expect(html(draft, 'en')).toContain(
+    'I-527 (amendment to a qualifying legacy I-526)',
+  );
+  expect(html(draft, 'zh-CN')).toContain('I-527（特定旧版 I-526 修订）');
+  expect(html(draft, 'en')).toContain(
+    'their regional center is terminated or their new commercial enterprise (NCE) or job-creating entity (JCE) is debarred',
+  );
+  expect(html(draft, 'zh-CN')).toContain(
+    '区域中心被终止指定，或新商业企业（NCE）或创造就业实体（JCE）被取消资格',
+  );
+  const standalone: UsDraft = {
+    ...draft,
+    employment: { category: 'eb5', investment: { regionalCenter: false } },
+  };
+  expect(html(standalone, 'en')).not.toContain('us-fees-eb5Amendment');
+  const { result } = readPageResult(us, 'en', encodeDraft(us, draft));
+  expect(
+    result?.columns[0].pathways[0].checks.find(
+      ({ id }) => id === 'US-C44-EB5-PETITION',
+    ),
+  ).toMatchObject({
+    status: 'MET',
+    title: 'I-527 fee',
+    explanation: 'Scheduled form fee: USD 10,330.',
+  });
+});
+
+test('review166-2: shared EB-5 results use the petition’s own postmark', () => {
+  const baseline = review166Main.find(
+    ({ name }) => name === 'EB-5 legacy amendment answer after the rule',
+  )!;
+  const legacy = decodeDraft(us, baseline.link)!;
+  const draft: UsDraft = {
+    ...legacy,
+    simulationDate: '2026-12-01',
+    admission: { ...legacy.admission, process: 'adjustment' },
+    fees: { ...legacy.fees, eb5AmendmentForm: 'i527' },
+  };
+  const fields = feeFields.filter(({ name }) => name.endsWith('ilingOn'));
+  for (const [locale, i485, eb5] of [
+    ['en', 'I-485 filing or postmark date', 'Postmark date for this EB-5 form'],
+    ['zh-CN', 'I-485 递交或邮戳日期', '本次 EB-5 表格的邮戳日期'],
+  ] as const) {
+    const html = render(
+      <UsFields
+        fields={fields}
+        values={{ ...draft.fees }}
+        draft={draft}
+        prefix="us-fees"
+        errors={{}}
+        change={() => {}}
+      />,
+      locale,
+    );
+    expect(html).toContain(i485);
+    expect(html).toContain(eb5);
+  }
+  const fee = (input: UsDraft) =>
+    readPageResult(
+      us,
+      'en',
+      encodeDraft(us, input),
+    ).result?.columns[0].pathways[0].checks.find(
+      ({ id }) => id === 'US-C44-EB5-PETITION',
+    );
+  const withI485Receipt: UsDraft = {
+    ...draft,
+    admission: {
+      ...draft.admission,
+      process: 'adjustment',
+      i485FiledOn: '2025-02-01',
+    },
+    fees: { ...draft.fees, i485FeeFilingOn: '2025-01-30' },
+  };
+  expect(fee(draft)).toMatchObject({
+    status: 'UNKNOWN',
+    title: 'I-527 fee',
+    explanation: expect.stringMatching(/postmark.*USD 10,330.*no earlier fee/),
+  });
+  expect(fee(withI485Receipt)).toEqual(fee(draft));
+  expect(
+    fee({
+      ...withI485Receipt,
+      fees: { ...withI485Receipt.fees, eb5FilingOn: '2026-11-30' },
+    }),
+  ).toMatchObject({
+    status: 'MET',
+    explanation: 'Scheduled form fee: USD 10,330.',
+  });
+});
+
+test.each(review1663Main)(
+  'review166-3: origin/main stored draft and link for $name',
+  ({
+    name,
+    draft,
+    link,
+    status,
+    approvalStatus,
+    checks,
+    fee,
+    hr1Fee,
+  }) => {
+    const storage = new Map([
+      ['us-immigration-draft-v1', JSON.stringify(draft)],
+    ]);
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => storage.get(key) ?? null,
+      setItem: (key: string, json: string) => storage.set(key, json),
+    });
+    for (const result of [
+      readPageResult(us, 'en').result,
+      readPageResult(us, 'en', link).result,
+    ]) {
+      const mixed = name === 'mixed EB-5 and I-485 date';
+      const pathway = result?.columns[0].pathways[0] as UsFullPathway;
+      expect(pathway).toBeDefined();
+      expect(pathway.status).toBe(status);
+      expect(pathway.earliestDate).toBeUndefined();
+      expect(pathway.approvalStatus).toBe(approvalStatus);
+      expect(pathway.approvalEarliestDate).toBeUndefined();
+      const annualAsylum = draft.fees?.hr1 === 'asylum-annual';
+      expect(
+        pathway.checks.map(({ id, status }) => `${id}=${status}`).join(' '),
+      ).toBe(
+        mixed
+          ? checks.replace(
+              'US-C44-EB5-PETITION=MET',
+              'US-C44-EB5-PETITION=UNKNOWN',
+            )
+          : annualAsylum
+            ? checks.replace('US-C44-HR1=MET', 'US-C44-HR1=UNKNOWN')
+            : checks,
+      );
+      const petitionFee = pathway.checks.find(
+        ({ id }) => id === 'US-C44-EB5-PETITION',
+      );
+      expect(petitionFee?.explanation).toEqual(
+        mixed ? expect.stringMatching(/postmark.*USD 4,675.*USD 8,950/) : fee,
+      );
+      expect(
+        pathway.checks.find(({ id }) => id === 'US-C44-HR1')?.explanation,
+      ).toEqual(
+        annualAsylum
+          ? expect.stringMatching(/USCIS notice.*amount and due date/)
+          : hr1Fee,
+      );
+    }
+  },
+);
+
+test.each([
+  {
+    regional: false,
+    amendment: undefined,
+    form: undefined,
+    postmark: '2026-11-27',
+    amount: '3,675',
+  },
+  {
+    regional: true,
+    amendment: false,
+    form: undefined,
+    postmark: '2026-11-27',
+    amount: '4,675',
+  },
+  {
+    regional: true,
+    amendment: true,
+    form: 'i526e',
+    postmark: '2026-11-27',
+    amount: '3,675',
+  },
+  {
+    regional: true,
+    amendment: true,
+    form: 'i527',
+    postmark: '2026-12-01',
+    amount: '10,330',
+  },
+] as const)(
+  'review166-3: EB-5 postmark survives both method switches ($amount)',
+  (entry) => {
+    const storage = new Map<string, string>();
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => storage.get(key) ?? null,
+      setItem: (key: string, json: string) => storage.set(key, json),
+    });
+    const initial = immigrantDraft(
+      'US-EMPLOYMENT',
+      {
+        process: 'adjustment',
+        petitionStatus: 'approved',
+        petitionFiledOn: '2026-11-25',
+        i485FiledOn: '2026-12-01',
+        i485DecisionOn: '2027-02-01',
+        i693SignedOn: '2026-11-29',
+      },
+      {
+        completed: true,
+        simulationDate: '2026-12-01',
+        employment: {
+          category: 'eb5',
+          investment: { regionalCenter: entry.regional },
+        },
+        fees: {
+          channel: 'paper',
+          relief: 'none',
+          i485FeeFilingOn: '2026-12-01',
+          eb5FilingOn: entry.postmark,
+          eb5Amendment: entry.amendment,
+          eb5AmendmentForm: entry.form,
+          hr1: 'work-initial',
+          hr1FilingOn: '2026-10-15',
+        },
+      },
+    );
+    const saveAndRead = (draft: UsDraft) => {
+      draftStorage(us, draft);
+      return draftStorage(us).draft!;
+    };
+    const check = (draft: UsDraft) => {
+      const { fees, admission } = draft;
+      const adjustment = admission?.process === 'adjustment';
+      for (const [prefix, fields, values] of [
+        ['us-fees', feeFields, fees],
+        ['us-admission', [...processFields, ...admissibilityFields], admission],
+      ] as const) {
+        const html = render(
+          <UsFields
+            fields={[...fields]}
+            values={{ ...values }}
+            draft={draft}
+            prefix={prefix}
+            errors={{}}
+            change={() => {}}
+          />,
+          'en',
+        );
+        const visible = (name: string) =>
+          html.includes(`id="${prefix}-${name}"`);
+        const names =
+          prefix === 'us-fees'
+            ? [
+                ['eb5FilingOn', true],
+                ['i485FeeFilingOn', adjustment],
+                ['hr1FilingOn', true],
+              ]
+            : [
+                ['petitionFiledOn', true],
+                ['i485FiledOn', adjustment],
+                ['i485DecisionOn', adjustment],
+                ['i693SignedOn', adjustment],
+                ['interviewOn', !adjustment],
+                ['nvcFilingOpensOn', !adjustment],
+                ['visaDecisionOn', !adjustment],
+              ];
+        for (const [name, shown] of names)
+          expect(visible(String(name)), String(name)).toBe(shown);
+      }
+      const linked = decodeDraft(us, encodeDraft(us, draft), true)!;
+      expect(linked.fees?.eb5FilingOn).toBe(entry.postmark);
+      expect(linked.fees?.hr1FilingOn).toBe('2026-10-15');
+      expect(linked.fees?.i485FeeFilingOn).toBe(
+        adjustment ? '2026-12-01' : undefined,
+      );
+      const request = unitedStatesRequest(linked, 'en');
+      expect(request.fees?.eb5FilingOn).toBe(entry.postmark);
+      expect(request.fees?.filingOn).toBe(
+        adjustment ? '2026-12-01' : undefined,
+      );
+      expect(request.admission?.petitionFiledOn).toBe('2026-11-25');
+      expect(request.admission?.i485FiledOn).toBe(
+        adjustment ? '2026-12-01' : undefined,
+      );
+      expect(request.admission?.i693SignedOn).toBe(
+        adjustment ? '2026-11-29' : undefined,
+      );
+      expect(request.admission?.decisionOn).toBe(
+        adjustment ? '2027-02-01' : admission?.visaDecisionOn,
+      );
+      expect(request.admission?.interviewOn).toBe(
+        adjustment ? undefined : admission?.interviewOn,
+      );
+      expect(request.admission?.nvcFilingOpensOn).toBe(
+        adjustment ? undefined : admission?.nvcFilingOpensOn,
+      );
+      const fee = (value: UsDraft) =>
+        pathwayOf(value, 'en').checks.find(
+          ({ id }) => id === 'US-C44-EB5-PETITION',
+        );
+      expect(fee(linked)).toMatchObject({
+        status: 'MET',
+        explanation: `Scheduled form fee: USD ${entry.amount}.`,
+      });
+      expect(fee(linked)).toEqual(fee(draft));
+      expect(
+        pathwayOf(linked, 'en').checks.find(({ id }) => id === 'US-C44-HR1')
+          ?.explanation,
+      ).toBe('Scheduled form fee: USD 560.');
+    };
+    check(initial);
+    const consular = saveAndRead({
+      ...initial,
+      admission: { ...initial.admission, process: 'consular' },
+    });
+    expect(
+      unitedStatesRequest(consular, 'en').admission?.decisionOn,
+    ).toBeUndefined();
+    check(consular);
+    const entered = saveAndRead({
+      ...consular,
+      admission: {
+        ...consular.admission,
+        visaDecisionOn: '2027-04-01',
+        interviewOn: '2027-03-15',
+        nvcFilingOpensOn: '2027-01-15',
+      },
+    });
+    check(entered);
+    const returned = saveAndRead({
+      ...entered,
+      admission: { ...entered.admission, process: 'adjustment' },
+    });
+    check(returned);
+    expect(returned.admission?.visaDecisionOn).toBe('2027-04-01');
+    expect(returned.fees?.i485FeeFilingOn).toBe('2026-12-01');
+  },
+);
+
+test.each([
+  { hr1: 'asylum-initial', amount: 100 },
+  { hr1: 'asylum-annual', detail: /USCIS notice.*amount and due date/ },
+  { hr1: 'work-initial', amount: 560, current: 570 },
+  { hr1: 'work-renewal-asylum', amount: 275 },
+  { hr1: 'work-renewal-other', amount: 280 },
+  { hr1: 'tps', amount: 510, current: 520 },
+  { hr1: 'sij', amount: 250 },
+  { hr1: 'parole', detail: /actual grant of parole.*confirm whether/ },
+  {
+    hr1: 'parole',
+    exception: false,
+    detail: /actual grant of parole.*other exceptions/,
+  },
+  { hr1: 'parole', exception: true, amount: 0 },
+  { hr1: 'i94', amount: 24 },
+] as const)(
+  'review166-4: H.R. 1 date applicability for $hr1 ($exception)',
+  (entry) => {
+    const storage = new Map<string, string>();
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => storage.get(key) ?? null,
+      setItem: (key: string, value: string) => storage.set(key, value),
+    });
+    const takesDate = 'current' in entry;
+    const exception = 'exception' in entry ? entry.exception : undefined;
+    const date = '2026-10-15';
+    for (const process of ['adjustment', 'consular'] as const) {
+      const draft = immigrantDraft(
+        'US-FAMILY',
+        { process },
+        {
+          completed: true,
+          simulationDate: '2026-12-01',
+          dateOfBirth: '1990-05-01',
+          family: { petitioner: 'citizen', relationship: 'spouse' },
+          fees: {
+            channel: 'paper',
+            hr1: entry.hr1,
+            hr1FilingOn: date,
+            pendingI485AdvanceParole: entry.hr1 === 'parole' ? exception : true,
+          },
+        },
+      );
+      const html = render(
+        <UsFields
+          fields={feeFields}
+          values={{ ...draft.fees }}
+          draft={draft}
+          prefix="us-fees"
+          errors={{}}
+          change={() => {}}
+        />,
+        'en',
+      );
+      expect(html.includes('id="us-fees-hr1FilingOn"')).toBe(takesDate);
+      expect(html.includes('id="us-fees-pendingI485AdvanceParole"')).toBe(
+        entry.hr1 === 'parole',
+      );
+
+      draftStorage(us, draft);
+      const local = draftStorage(us).draft!;
+      expect(local.completed).toBe(true);
+      expect(local.fees?.hr1FilingOn).toBe(date);
+      const linked = decodeDraft(us, encodeDraft(us, local), true)!;
+      expect(linked.fees?.hr1FilingOn).toBe(takesDate ? date : undefined);
+      expect(linked.fees?.pendingI485AdvanceParole).toBe(exception);
+      expect(unitedStatesRequest(local, 'en').fees?.hr1FilingOn).toBe(
+        takesDate ? date : undefined,
+      );
+
+      const fee = (value: UsDraft, locale: 'en' | 'zh-CN' = 'en') =>
+        pathwayOf(value, locale).checks.find(({ id }) => id === 'US-C44-HR1');
+      expect(fee(linked)).toEqual(fee(local));
+      expect(fee(local)).toMatchObject(
+        entry.detail
+          ? {
+              status: 'UNKNOWN',
+              explanation: expect.stringMatching(entry.detail),
+            }
+          : {
+              status: 'MET',
+              explanation: `Scheduled form fee: USD ${entry.amount}.`,
+            },
+      );
+      if (entry.detail)
+        expect(fee(local, 'zh-CN')?.explanation).toMatch(
+          /个别缴费通知|实际获准假释/,
+        );
+      if (takesDate) {
+        expect(
+          fee({ ...local, fees: { ...local.fees, hr1FilingOn: undefined } })
+            ?.explanation,
+        ).toBe(`Scheduled form fee: USD ${entry.current}.`);
+      } else {
+        draftStorage(us, {
+          ...local,
+          fees: { ...local.fees, hr1: 'work-initial' },
+        });
+        const switched = draftStorage(us).draft!;
+        expect(unitedStatesRequest(switched, 'en').fees?.hr1FilingOn).toBe(
+          date,
+        );
+        expect(fee(switched)?.explanation).toBe('Scheduled form fee: USD 560.');
+        draftStorage(us, {
+          ...switched,
+          fees: { ...switched.fees, hr1: entry.hr1 },
+        });
+        const returned = draftStorage(us).draft!;
+        expect(returned.fees?.hr1FilingOn).toBe(date);
+        expect(fee(returned)).toEqual(fee(local));
+      }
+    }
+  },
+);
+
+test.each([
+  {
+    regionalCenter: undefined,
+    eb5Amendment: undefined,
+    channel: 'paper',
+    active: false,
+  },
+  {
+    regionalCenter: true,
+    eb5Amendment: undefined,
+    channel: 'paper',
+    active: false,
+  },
+  {
+    regionalCenter: true,
+    eb5Amendment: false,
+    channel: 'online',
+    active: false,
+  },
+  { regionalCenter: true, eb5Amendment: false, channel: 'paper', active: true },
+  {
+    regionalCenter: false,
+    eb5Amendment: undefined,
+    channel: undefined,
+    active: true,
+  },
+] as const)(
+  'review166-3: EB-5 postmark applies with $regionalCenter, $eb5Amendment, $channel',
+  (entry) => {
+    for (const process of ['adjustment', 'consular'] as const) {
+      const draft = immigrantDraft(
+        'US-EMPLOYMENT',
+        { process, petitionStatus: 'approved' },
+        {
+          employment: {
+            category: 'eb5',
+            investment: { regionalCenter: entry.regionalCenter },
+          },
+          fees: {
+            channel: entry.channel,
+            eb5Amendment: entry.eb5Amendment,
+            eb5FilingOn: '2026-11-27',
+          },
+        },
+      );
+      const linked = decodeDraft(us, encodeDraft(us, draft))!;
+      expect(linked.fees?.eb5FilingOn).toBe(
+        entry.active ? '2026-11-27' : undefined,
+      );
+      expect(us.decodeDraft(draft)?.fees?.eb5FilingOn).toBe('2026-11-27');
+      expect(
+        pathwayOf(linked).checks.find(({ id }) => id === 'US-C44-EB5-PETITION')
+          ?.status,
+      ).toBe(entry.active ? 'MET' : 'UNKNOWN');
+    }
+  },
+);
+
 test('amounts in result explanations are grouped (review96-1 suggestion 3)', () => {
   const draft = immigrantDraft(
     'US-FAMILY',
@@ -1771,8 +2371,12 @@ test('the entry suspension question asks only about the list and old drafts read
       family: { petitioner: 'citizen', relationship: 'spouse' },
     },
   );
-  expect(us.decodeDraft(saved, true)).toEqual(saved);
-  expect(decodeDraft(us, encodeDraft(us, saved))).toEqual(saved);
+  const migrated: UsDraft = {
+    ...saved,
+    admission: { process: 'consular', visaDecisionOn: '2026-12-10' },
+  };
+  expect(us.decodeDraft(saved, true)).toEqual(migrated);
+  expect(decodeDraft(us, encodeDraft(us, saved))).toEqual(migrated);
   const suspension = (draft: UsDraft) =>
     pathwayOf(draft, 'en').checks.find(
       (check) => check.id === 'US-ENTRY-SUSPENSION',
@@ -1783,8 +2387,8 @@ test('the entry suspension question asks only about the list and old drafts read
   const answered = (
     admission: Partial<NonNullable<UsDraft['admission']>>,
   ): UsDraft => ({
-    ...saved,
-    admission: { ...saved.admission, ...admission },
+    ...migrated,
+    admission: { ...migrated.admission, ...admission },
   });
   const notListed = answered({
     entrySuspensionCovered: false,
@@ -1943,7 +2547,7 @@ test('an unrecognised exception value reads the same way from local storage, the
   ).toBe('MET');
 });
 
-test('answers hidden by an earlier decision are dropped from the local draft (review147-2 risk)', () => {
+test('answers hidden by an earlier decision stay in the local draft (review166-3)', () => {
   const storage = new Map<string, string>();
   vi.stubGlobal('localStorage', {
     getItem: (key: string) => storage.get(key) ?? null,
@@ -1960,12 +2564,32 @@ test('answers hidden by an earlier decision are dropped from the local draft (re
     { simulationDate: '2025-12-01' },
   );
   storage.set('us-immigration-draft-v1', JSON.stringify(early));
-  expect(draftStorage(us).draft?.admission).not.toHaveProperty(
-    'entrySuspensionCovered',
-  );
+  const saved = draftStorage(us).draft!;
+  expect(saved.admission?.entrySuspensionCovered).toBe(true);
   expect(
     JSON.parse(storage.get('us-immigration-draft-v1')!).admission,
-  ).not.toHaveProperty('entrySuspensionException');
+  ).toHaveProperty('entrySuspensionException', 'no-exception');
+  expect(decodeDraft(us, encodeDraft(us, saved))?.admission).not.toHaveProperty(
+    'entrySuspensionException',
+  );
+  const later: UsDraft = {
+    ...saved,
+    admission: { ...saved.admission, visaDecisionOn: '2026-01-10' },
+  };
+  expect(decodeDraft(us, encodeDraft(us, later))?.admission).toHaveProperty(
+    'entrySuspensionException',
+    'no-exception',
+  );
+  const suspension = (draft: UsDraft) =>
+    pathwayOf(draft).checks.find(({ id }) => id === 'US-ENTRY-SUSPENSION');
+  expect(suspension(saved)).toMatchObject({ applicable: false });
+  expect(suspension(later)?.status).toBe('NOT_MET');
+  const compare = us.whatif.apply(saved, {
+    ...us.whatif.initial(saved),
+    decisionOn: '2026-01-10',
+  });
+  expect(suspension(compare)).toEqual(suspension(later));
+  expect(saved.admission?.visaDecisionOn).toBe('2025-12-20');
 });
 
 test('an NVC opening on the day before the effective date still asks about the suspension (review147-2 #2)', () => {
@@ -1990,6 +2614,22 @@ test('an NVC opening on the day before the effective date still asks about the s
     )?.status,
   ).toBe('NOT_MET');
 });
+
+test.each([undefined, 'unavailable', 'future-bulletin', 'available'] as const)(
+  'review166-3: NVC opening applicability with filing authorization %s',
+  (visaAtFiling) => {
+    const draft = immigrantDraft('US-FAMILY', {
+      process: 'consular',
+      visaAtFiling,
+      nvcFilingOpensOn: '2027-01-15',
+    });
+    expect(us.decodeDraft(draft)?.admission?.nvcFilingOpensOn).toBe('2027-01-15');
+    const active = decodeDraft(us, encodeDraft(us, draft))!;
+    expect(unitedStatesRequest(active, 'en').admission?.nvcFilingOpensOn).toBe(
+      visaAtFiling === 'available' ? undefined : '2027-01-15',
+    );
+  },
+);
 
 test('a visa held on the effective date is not an exception for a later immigrant visa (review147-2 #3)', () => {
   const hint = usFormEn['us.hint.entrySuspensionException'];
@@ -2161,15 +2801,21 @@ test('the INA 212(e) questions are asked only where the check applies and old dr
         family: { petitioner: 'citizen', relationship: 'spouse' },
       },
     );
-    expect(us.decodeDraft(saved, true)).toEqual(saved);
-    expect(decodeDraft(us, encodeDraft(us, saved))).toEqual(saved);
+    const field = process === 'adjustment' ? 'i485DecisionOn' : 'visaDecisionOn';
+    const { decisionOn, ...admission } = saved.admission!;
+    const migrated: UsDraft = {
+      ...saved,
+      admission: { ...admission, [field]: decisionOn },
+    };
+    expect(us.decodeDraft(saved, true)).toEqual(migrated);
+    expect(decodeDraft(us, encodeDraft(us, saved))).toEqual(migrated);
     expect(home(saved)?.status, process).toBe('UNKNOWN');
 
     const answered = (
       admission: Partial<NonNullable<UsDraft['admission']>>,
     ): UsDraft => ({
-      ...saved,
-      admission: { ...saved.admission, ...admission },
+      ...migrated,
+      admission: { ...migrated.admission, ...admission },
     });
     // The second question is kept and assessed only for a former J visitor.
     const never = answered({ exchangeVisitor: false, homeResidence: 'unmet' });

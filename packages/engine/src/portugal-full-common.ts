@@ -5,13 +5,95 @@ import {
 import type { SourceRef } from '@uk-immigration/policy-data';
 import type { CountryCheck, CountryPathway } from './country-result';
 import type { PtPathway } from './portugal';
-import type { PtFullRequest, PtOfficialReview } from './portugal-full-types';
+import type {
+  PtFamilyRenewalEvidence,
+  PtFullRequest,
+  PtOfficialReview,
+} from './portugal-full-types';
 import { textFor } from './rule';
 import type { IsoDate } from './types';
 
 export const time = portugal2026_11.values;
 export const p = portugalFull2026_11.values;
 export type Verdict = boolean | undefined;
+
+type InvestmentProcedureInput = Pick<
+  PtFullRequest,
+  'simulationDate' | 'investment'
+> &
+  Partial<Pick<PtFullRequest, 'permits'>>;
+
+export function ptInvestmentProcedure(req: InvestmentProcedureInput) {
+  const { permits = [], simulationDate: at, investment } = req;
+  const card = permits.some(
+    (permit) => permit.kind === 'golden-visa' && permit.from <= at,
+  );
+  const permanentCard = permits.some(
+    (permit) => permit.kind === 'ari-permanent' && permit.from <= at,
+  );
+  const operation =
+    investment?.operation ??
+    (permanentCard ? 'replace-permanent' : card ? 'renew' : 'grant');
+  return { operation, card, permanentCard };
+}
+
+export function ptRefugeeSponsorOnDate(
+  answer: PtFamilyRenewalEvidence['familyRefugeeSponsor'],
+  date: IsoDate | undefined,
+): Verdict {
+  return date !== undefined && answer?.assessedOn === date
+    ? answer.recognised
+    : undefined;
+}
+
+/** The art. 101 answers used by a family reunification renewal. */
+export function ptFamilyRenewalEvidenceUse(
+  req: InvestmentProcedureInput &
+    Pick<PtFullRequest, 'renewal'> &
+    Partial<Pick<PtFullRequest, 'route'>>,
+  procedure: 'investment' | 'renewal',
+) {
+  const { simulationDate: at, investment, renewal, route } = req;
+  const from = p.familyRenewalIntegrationFrom.value;
+  const ari = procedure === 'investment';
+  const evidence = ari ? investment : renewal;
+  const date = ari ? at : (renewal?.filedOn ?? at);
+  const usesFilingVersion =
+    ari &&
+    at >= from &&
+    investment?.holder === 'family' &&
+    ptInvestmentProcedure(req).operation === 'renew';
+  const applies = ari
+    ? usesFilingVersion
+      ? compare(
+          investment?.filedBeforeFamilyRule,
+          (filedBefore) => !filedBefore,
+        )
+      : false
+    : renewal?.purpose === 'family-reunification' && date >= from;
+  const assessmentDate =
+    applies === true &&
+    route !== undefined &&
+    route !== 'eu' &&
+    route !== 'eea' &&
+    date <= at
+      ? date
+      : undefined;
+  const refugee = ptRefugeeSponsorOnDate(
+    evidence?.familyRefugeeSponsor,
+    assessmentDate,
+  );
+  const requiresIntegration =
+    applies === true && evidence?.familyNotAttributable !== true;
+  return {
+    applies,
+    usesFilingVersion,
+    assessmentDate,
+    refugee,
+    requiresIntegration,
+    requiresHousingAndMeans: requiresIntegration && refugee !== true,
+  };
+}
 
 export function all(...facts: Verdict[]): Verdict {
   return facts.includes(false)

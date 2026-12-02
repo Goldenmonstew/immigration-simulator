@@ -133,6 +133,7 @@ export function assessment(day: IsoDate, locale: Locale | undefined) {
         typeof requirement === 'object' ? requirement.availableOn : undefined,
       );
     }
+    return check;
   }
 
   function time(

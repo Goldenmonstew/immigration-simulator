@@ -134,6 +134,22 @@ export function adjustmentCategory(request: UsFullRequest): AdjustmentCategory {
   return undefined;
 }
 
+export function isUsImmigrantPathway(pathway?: UsFullRequest['pathway']) {
+  return (
+    pathway === 'US-FAMILY' ||
+    pathway === 'US-EMPLOYMENT' ||
+    pathway === 'US-ADJUSTMENT'
+  );
+}
+
+export function usApplicationMethod(
+  pathway?: UsFullRequest['pathway'],
+  process?: UsAdmissionAnswers['process'],
+) {
+  if (pathway === 'US-HUMANITARIAN') return 'adjustment';
+  return isUsImmigrantPathway(pathway) ? process : undefined;
+}
+
 export function isFamilyCategory(category: AdjustmentCategory): boolean {
   return (
     category === 'family' ||
