@@ -107,7 +107,7 @@ test.each([undefined, false, true] as const)(
         exempt !== undefined,
         exempt === false ? '1,555' : exempt ? '1,475' : undefined,
       ],
-      [{ simulationDate: '2026-12-01' }, true, false, undefined],
+      [{ simulationDate: '2026-12-01' }, true, exempt !== undefined, undefined],
       [{ rrv: { status: 'former-citizen' } }, false, false, '1,475'],
       [
         { fees: { ...draft.fees, paperReturnApplication: false } },
@@ -158,6 +158,9 @@ test.each(['onshore', 'offshore'] as const)(
     const field = onshore
       ? 'partnerOnshoreStandardFeeConfirmedOn'
       : 'partnerOffshoreStandardFeeConfirmedOn';
+    const otherField = onshore
+      ? 'partnerOffshoreStandardFeeConfirmedOn'
+      : 'partnerOnshoreStandardFeeConfirmedOn';
     const id = 'au-fees-' + field;
     const draft: AustraliaDraft = {
       ...au.createDraft(),
@@ -175,10 +178,10 @@ test.each(['onshore', 'offshore'] as const)(
     };
     const edited = editField(draft, id, date);
     expect(edited.fees?.[field]).toBe(date);
-    for (const [lodged, selectedStream, active] of [
-      [date, stream, true],
-      ['2026-11-30', stream, false],
-      [date, onshore ? 'offshore' : 'onshore', false],
+    for (const [lodged, selectedStream, show, active] of [
+      [date, stream, true, true],
+      ['2026-11-30', stream, true, false],
+      [date, onshore ? 'offshore' : 'onshore', false, false],
     ] as const) {
       const current: AustraliaDraft = {
         ...edited,
@@ -186,14 +189,38 @@ test.each(['onshore', 'offshore'] as const)(
         partnerApplication: { lodged, stream: selectedStream },
       };
       form(current);
-      expect(fields.has(id)).toBe(selectedStream === stream);
+      expect(fields.has(id)).toBe(show);
       const shared = decodeDraft(au, encodeDraft(au, current))!;
-      expect(shared.fees?.[field]).toBe(active ? date : undefined);
+      expect(shared.fees?.[field]).toBe(show ? date : undefined);
       expect(au.run(shared, 'en')).toEqual(au.run(current, 'en'));
       expect(status(shared, 'AU-PARTNER', 'AU-FEES-APPLICATION')).toBe(
         active ? 'MET' : 'UNKNOWN',
       );
       expect(current.fees?.[field]).toBe(date);
+    }
+    const withOtherStream = {
+      ...edited,
+      fees: { ...edited.fees, [otherField]: date },
+    };
+    expect(decodeDraft(au, encodeDraft(au, withOtherStream))?.fees).toEqual(
+      edited.fees,
+    );
+    for (const current of [
+      { ...withOtherStream, pathway: 'AU-RRV' as const },
+      { ...edited, fees: { ...edited.fees, [field]: '2026-12-02' } },
+      {
+        ...edited,
+        partnerApplication: { lodged: date, stream: 'onshore' as const },
+        fees: {
+          ...edited.fees,
+          partnerCategory: 'qualifying-current-300' as const,
+        },
+      },
+    ]) {
+      const shared = decodeDraft(au, encodeDraft(au, current))!;
+      expect(shared.fees?.[field]).toBeUndefined();
+      expect(shared.fees?.[otherField]).toBeUndefined();
+      expect(au.run(shared, 'en')).toEqual(au.run(current, 'en'));
     }
   },
 );
@@ -649,7 +676,7 @@ test.each(['zh-CN', 'en'] as const)(
 );
 
 test.each(['zh-CN', 'en'] as const)(
-  'the 8503 hint lists the (4AA) visas from the parameters, is not exhaustive and limits a (4AA) waiver in %s (review144-3)',
+  'the 8503 hint lists the (4AA) visas from the parameters and limits a (4AA) waiver in %s (review144-3)',
   (locale) => {
     const raw = t('au.form.noFurtherStayHint', locale);
     expect(raw).toContain('{skilledWaiverVisas}');
@@ -662,8 +689,8 @@ test.each(['zh-CN', 'en'] as const)(
     );
     expect(hint).toContain(
       locale === 'en'
-        ? 'the two grounds most visitors rely on'
-        : '访客签证持有人常见的两项依据',
+        ? 'limits lodgement to those classes'
+        : '按此获准后只可递交所列类别',
     );
     expect(hint).toContain('reg 2.05(4AB)');
     expect(hint).toContain('reg 2.07AG(1)');
@@ -1016,6 +1043,36 @@ test.each(['zh-CN', 'en'] as const)(
     expect(select).toContain(t('au.option.visitor-waived-skilled', locale));
     expect(select).toContain(t('au.option.visitor-waived-general', locale));
     expect(select).not.toContain('(5A)');
+  },
+);
+
+test.each(['zh-CN', 'en'] as const)(
+  'the %s 8503 questions distinguish formal waivers, known non-grants and unknown status',
+  (locale) => {
+    const markup = form(datedVisitorDraft, undefined, {}, locale);
+    const summaryHint = withAustraliaPolicy(
+      t('au.form.noFurtherStayHint', locale),
+      locale,
+    );
+    const visitorHint = t('au.form.visitorWaiverHint', locale);
+    expect(markup).toContain(summaryHint);
+    expect(markup).toContain(visitorHint);
+    for (const hint of [summaryHint, visitorHint]) {
+      expect(hint).toContain('2.05(4AB)');
+      expect(hint).toContain(locale === 'en' ? 'formal decision' : '正式决定');
+      expect(hint).toContain(locale === 'en' ? 'leave it blank' : '请留空');
+    }
+    expect(visitorHint).toContain(
+      locale === 'en'
+        ? 'never requested a waiver, your request was refused, or you are still waiting for a decision'
+        : '从未申请、申请被拒或仍在等候决定',
+    );
+    expect(summaryHint).toContain('reg 2.06AAB(2)');
+    expect(summaryHint).toContain(
+      locale === 'en'
+        ? 'The simulator records an existing formal decision'
+        : '本模拟可记录已有的正式决定',
+    );
   },
 );
 

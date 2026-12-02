@@ -1,0 +1,1087 @@
+{
+  "main": "f1757bcb",
+  "evidenceDate": "2026-12-01",
+  "cases": [
+    {
+      "name": "old cutoff across all pathways",
+      "link": "eyJjb3VudHJ5IjoiYXUiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJjb21wbGV0ZWQiOnRydWUsInN0ZXAiOjYsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsImRhdGVPZkJpcnRoIjoiMTk5MC0wNy0xMiIsImZpcnN0QXJyaXZhbCI6IjIwMjAtMDktMDUiLCJ2aXNhcyI6W3sic3ViY2xhc3MiOiJvdGhlci10ZW1wb3JhcnkiLCJmcm9tIjoiMjAyMC0wOC0yOCIsInRvIjoiMjAyMy0wNi0zMCJ9LHsic3ViY2xhc3MiOiI0OTEiLCJmcm9tIjoiMjAyMy0wNy0wMSJ9XSwidHJpcHMiOlt7ImRlcGFydGVkIjoiMjAyMy0wMi0wMSIsInJldHVybmVkIjoiMjAyMy0wMi0xMiJ9XSwibG9jYXRpb25BdEFwcGxpY2F0aW9uIjoib25zaG9yZSIsImxvY2F0aW9uQXREZWNpc2lvbiI6Im9uc2hvcmUiLCJwZXJtaXNzaWJsZU9uc2hvcmVWaXNhIjp0cnVlLCJub0Z1cnRoZXJTdGF5IjoiY2xlYXIiLCJzZWN0aW9uNDhIaXN0b3J5Ijoibm9uZSIsInJlZ2lvbmFsIjp7ImFzc2Vzc21lbnRZZWFycyI6WzIwMjQsMjAyNSwyMDI2XX0sInBhcnRuZXIiOnsic3RyZWFtIjoib25zaG9yZSIsIm9uc2hvcmVTdGF0dXMiOiJzdWJzdGFudGl2ZSJ9LCJjaXRpemVuc2hpcCI6eyJtZWRpY2FsQnJhbmNoIjoibm9uZSJ9LCJmZWVzIjp7InBhY2lmaWNSZWdpb25hbFBhc3Nwb3J0IjpmYWxzZSwiYWRkaXRpb25hbEFkdWx0cyI6MSwiYWRkaXRpb25hbE1pbm9ycyI6MSwiY2hhcmdlYWJsZVByaW1hcnlBcHBsaWNhbnQiOmZhbHNlLCJjaGFyZ2VhYmxlQWRkaXRpb25hbEFkdWx0cyI6MCwicGFydG5lckNhdGVnb3J5Ijoib3JkaW5hcnkiLCJwYXBlclJldHVybkFwcGxpY2F0aW9uIjpmYWxzZSwicmVnaW9uYWxQb3NpdGlvbiI6ZmFsc2UsImVtcGxveWVyQW5udWFsVHVybm92ZXIiOjEwMDAwMDAwLCJjaXRpemVuc2hpcCI6eyJjb25jZXNzaW9uQ2FyZCI6Im5vbmUiLCJvdGhlckV4ZW1wdGlvbiI6ZmFsc2UsInF1YWxpZnlpbmdQZXJtYW5lbnRGb3JjZXNEYXlzIjowLCJwcmV2aW91c0FwcGxpY2F0aW9uV2l0aFRlc3QiOiJub25lIn19LCJlbmdsaXNoIjp7InBhc3Nwb3J0IjoiR0IifX19",
+      "outputs": {
+        "en": {
+          "direct": {
+            "result": "M6T_T2vvbKbJVczATh_OtavUBP6j8cy8zAgTCLx5eIE",
+            "pathways": {
+              "au.current-law-2026-11/AU-186-TRT": "H2WC9cwfiV-QFS9HXYSEjT2q4KD8iTYV-vknWmxkwHY",
+              "au.current-law-2026-11/AU-186-DE": "q7gXFfhT7QVd6z15Mwx_W0xK-38re-GaraG0c8NT3BQ",
+              "au.current-law-2026-11/AU-189-PT": "MHJLNEmkd0HWMXCvrT_LQpBA6WVS3uJzlYQoxmeGqY8",
+              "au.current-law-2026-11/AU-190": "2gL-H9jCj3KVYB76-Jzn-edbMWAFrttsI9v5pdJ5va4",
+              "au.current-law-2026-11/AU-191": "1MHHKtKdiannwjnn-bnniuUyfURvVk_m0xulnDep4fs",
+              "au.current-law-2026-11/AU-189-HK": "6rfyarb6UIHfRhsU8oFpVnzT-AlY0v2OGelSx7_z0b4",
+              "au.current-law-2026-11/AU-191-HK": "KNoB3ku5BsVduBDlIpz6lFtvBid8FCULZfgS5HxTWr8",
+              "au.current-law-2026-11/AU-PARTNER": "HlZOYO74baER8oD2gtqblJB95mNVsruaUgNWUSeglM4",
+              "au.current-law-2026-11/AU-858": "hFiQMVCqSBHKUSaG_6iCHh5NqEA9wiUuckfRPczgn2E",
+              "au.current-law-2026-11/AU-RRV": "Qba1OxuWEUgOY6JKx65F6O3WDwNS5cnpQRffHWipBVU",
+              "au.current-law-2026-11/AU-CITIZENSHIP": "TAaaAUvW5RhOgH1W-DeiACtCbIyOktpEbj6FBF9a4Oo"
+            }
+          },
+          "web": {
+            "result": "M6T_T2vvbKbJVczATh_OtavUBP6j8cy8zAgTCLx5eIE",
+            "pathways": {
+              "au.current-law-2026-11/AU-186-TRT": "pMBMGRH8B6vyXAXvtLEI-ySIPqjsQ_EvHlbWvrP_rlo",
+              "au.current-law-2026-11/AU-186-DE": "jclQldsUpZW5yiv5YdajrtD6tsLnhJOB-5INti4jDDE",
+              "au.current-law-2026-11/AU-189-PT": "9nNcUJFWJT_VtFlIycJL6iz45yw6WSDnQqYKSVQBG9M",
+              "au.current-law-2026-11/AU-190": "Tb-CXJSvijiV7zlkggzdxeQFM8k8GlYkAa-T4X1b4Gw",
+              "au.current-law-2026-11/AU-191": "G4b7_KSYWMoEjVImI0jqawdNbVrYXJGaxQet2AHwI1c",
+              "au.current-law-2026-11/AU-189-HK": "PiN7sLGb9e_KseDkyFHGhb1YYju0ubbG1uNqGF7OTOI",
+              "au.current-law-2026-11/AU-191-HK": "z9txnJgZZK3PxBZAUPxQe3N55wEIJ0H8CkpW9Tc-2Co",
+              "au.current-law-2026-11/AU-PARTNER": "inxVdotcI8aiFDrzsdhOAH25WOLzflQQSnqcE7-x-0Q",
+              "au.current-law-2026-11/AU-858": "BQCwTV2k8OgzEW9tws1mflir25mufKrx0Pcn5TBnOB4",
+              "au.current-law-2026-11/AU-RRV": "0BHPQX4jZk4J3BfQJBN_V0cc9uTRNyya9O0zG95PryA",
+              "au.current-law-2026-11/AU-CITIZENSHIP": "JCGEP1xuxwDJrRpzmllbh-nOXGF8qYjL8eujOTspZ0A"
+            }
+          }
+        },
+        "zh-CN": {
+          "direct": {
+            "result": "P_sGbkiUO-OBhANP7dM9tCq03FGPuVzOqDkNbIeSWew",
+            "pathways": {
+              "au.current-law-2026-11/AU-186-TRT": "GhRB1TFeGh0Hu03HLLT9JWzX-0NAntDrroFmBPg5-fM",
+              "au.current-law-2026-11/AU-186-DE": "fFkq6RcNiR4vN_e1m5hrhF3K7aqEwla8XWPrEpf8_0o",
+              "au.current-law-2026-11/AU-189-PT": "5zeneK2JCMf6IOzHQIZWEoKu3O941YzUougGZxcaGcQ",
+              "au.current-law-2026-11/AU-190": "fuoSE31Qvoehfagi2bIqpG956CitaLa5CNfb_9Gzj0A",
+              "au.current-law-2026-11/AU-191": "M6HaAAklN5vIzjMB-4wN2DC6VXiCGLjP8x8E54HKV-s",
+              "au.current-law-2026-11/AU-189-HK": "3R-1ZfTbB6hsh6HkG-9gtV4LcwaQN2D9cpXoqdH_R38",
+              "au.current-law-2026-11/AU-191-HK": "XUCzglldDGUhzLfgGKxOLNBgyDTiy2NI1rk-wwipQGc",
+              "au.current-law-2026-11/AU-PARTNER": "EsS-OXSzsgM2Sc_j8s00b7lxlGrB9O72qFZwBOeiXZw",
+              "au.current-law-2026-11/AU-858": "WWp-YgZ9JScqTSWgEMgE_g_JW1Mbf0kKY-ZxxyDvQgc",
+              "au.current-law-2026-11/AU-RRV": "bVRzgK8tHqHuvK713RbHTx1NmgX8VoiRN1wV6KC_dZc",
+              "au.current-law-2026-11/AU-CITIZENSHIP": "h_OyHdTmsj_95MkzLSU1-1ogM67ZCO7oI0-0UFrfves"
+            }
+          },
+          "web": {
+            "result": "P_sGbkiUO-OBhANP7dM9tCq03FGPuVzOqDkNbIeSWew",
+            "pathways": {
+              "au.current-law-2026-11/AU-186-TRT": "GapQH6GzWUelCnTDpilGhFyEfNpxylSsJPJNRPqnuDY",
+              "au.current-law-2026-11/AU-186-DE": "1wnsfaiAaObQ45Gpc7xbekd7VbN0-Dkpyihag0AesFQ",
+              "au.current-law-2026-11/AU-189-PT": "LFiwkciyLz32S8tJZtKu32qHf8KHolKCoqR8fi3FQ_Q",
+              "au.current-law-2026-11/AU-190": "I5uncKvWd6y9LiKUn0_mu6F9UQ_uPgafMUpLiDKhmaI",
+              "au.current-law-2026-11/AU-191": "lJ8WGEMDkCCusMCJLvREUnorkqSuuHUTTn7Dwr5Jvbk",
+              "au.current-law-2026-11/AU-189-HK": "YKMxUmy-Km62lZz3Dini-4pVxHDzBriR4HiVRcUo9_I",
+              "au.current-law-2026-11/AU-191-HK": "zHmcR-Ac2I29G6_tWeGynmAS5-DDmyUKEOli-OGfBmo",
+              "au.current-law-2026-11/AU-PARTNER": "hPWaMoT7i55qcnp7IaKUF6Tbr3S-mq1mdslOcb3vVDw",
+              "au.current-law-2026-11/AU-858": "_CU3DkTGtAJn7-Bd1eUOwHTI3DE73hnohy9eKapDRIs",
+              "au.current-law-2026-11/AU-RRV": "cPQ0sKkuc_ylk0djeq_Tu0AO3gGthQ3TIIOOXuiVRdo",
+              "au.current-law-2026-11/AU-CITIZENSHIP": "SgaOVhoDk72KsnrF6VIHhaMvB5r5nVOBWX2n6MhMqiI"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "day after old cutoff across all pathways",
+      "link": "eyJjb3VudHJ5IjoiYXUiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJjb21wbGV0ZWQiOnRydWUsInN0ZXAiOjYsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yNCIsImRhdGVPZkJpcnRoIjoiMTk5MC0wNy0xMiIsImZpcnN0QXJyaXZhbCI6IjIwMjAtMDktMDUiLCJ2aXNhcyI6W3sic3ViY2xhc3MiOiJvdGhlci10ZW1wb3JhcnkiLCJmcm9tIjoiMjAyMC0wOC0yOCIsInRvIjoiMjAyMy0wNi0zMCJ9LHsic3ViY2xhc3MiOiI0OTEiLCJmcm9tIjoiMjAyMy0wNy0wMSJ9XSwidHJpcHMiOlt7ImRlcGFydGVkIjoiMjAyMy0wMi0wMSIsInJldHVybmVkIjoiMjAyMy0wMi0xMiJ9XSwibG9jYXRpb25BdEFwcGxpY2F0aW9uIjoib25zaG9yZSIsImxvY2F0aW9uQXREZWNpc2lvbiI6Im9uc2hvcmUiLCJwZXJtaXNzaWJsZU9uc2hvcmVWaXNhIjp0cnVlLCJub0Z1cnRoZXJTdGF5IjoiY2xlYXIiLCJzZWN0aW9uNDhIaXN0b3J5Ijoibm9uZSIsInJlZ2lvbmFsIjp7ImFzc2Vzc21lbnRZZWFycyI6WzIwMjQsMjAyNSwyMDI2XX0sInBhcnRuZXIiOnsic3RyZWFtIjoib25zaG9yZSIsIm9uc2hvcmVTdGF0dXMiOiJzdWJzdGFudGl2ZSJ9LCJjaXRpemVuc2hpcCI6eyJtZWRpY2FsQnJhbmNoIjoibm9uZSJ9LCJmZWVzIjp7InBhY2lmaWNSZWdpb25hbFBhc3Nwb3J0IjpmYWxzZSwiYWRkaXRpb25hbEFkdWx0cyI6MSwiYWRkaXRpb25hbE1pbm9ycyI6MSwiY2hhcmdlYWJsZVByaW1hcnlBcHBsaWNhbnQiOmZhbHNlLCJjaGFyZ2VhYmxlQWRkaXRpb25hbEFkdWx0cyI6MCwicGFydG5lckNhdGVnb3J5Ijoib3JkaW5hcnkiLCJwYXBlclJldHVybkFwcGxpY2F0aW9uIjpmYWxzZSwicmVnaW9uYWxQb3NpdGlvbiI6ZmFsc2UsImVtcGxveWVyQW5udWFsVHVybm92ZXIiOjEwMDAwMDAwLCJjaXRpemVuc2hpcCI6eyJjb25jZXNzaW9uQ2FyZCI6Im5vbmUiLCJvdGhlckV4ZW1wdGlvbiI6ZmFsc2UsInF1YWxpZnlpbmdQZXJtYW5lbnRGb3JjZXNEYXlzIjowLCJwcmV2aW91c0FwcGxpY2F0aW9uV2l0aFRlc3QiOiJub25lIn19LCJlbmdsaXNoIjp7InBhc3Nwb3J0IjoiR0IifX19",
+      "outputs": {
+        "en": {
+          "direct": {
+            "result": "fjyw8MP8EEPjchn_LNrG_9MUgBxfQ0MMUWLyn0llpH4",
+            "pathways": {
+              "au.current-law-2026-11/AU-186-TRT": "h3x7WBIraYE6A-VObPKaIQQomzfzJ_Y4hz7jiRKWL-0",
+              "au.current-law-2026-11/AU-186-DE": "-FHlCfPzVxg54se6NEdRglmSOsheIRzG9HRW2_NMWyw",
+              "au.current-law-2026-11/AU-189-PT": "ol8QF1MrLYcAVUgws4lheIo2xvsiiSg483CCi8CzAF8",
+              "au.current-law-2026-11/AU-190": "HTZ_ngi-yZRrkuXLkj8DQKUJ9dFucsqOHiNJL6vgYHQ",
+              "au.current-law-2026-11/AU-191": "b4iedKeeSyJ2Fd5r_721b3n8qUSdRHNK95L00bvrcVQ",
+              "au.current-law-2026-11/AU-189-HK": "0X_HZqfwlO7sD250IqcjxmyYUjV47iJmTQK2ED_JO0M",
+              "au.current-law-2026-11/AU-191-HK": "sJXItb6uQDjDnv5-TfELdWKER0jO6bEwG_DqCy6sO3k",
+              "au.current-law-2026-11/AU-PARTNER": "3XnamHjlS7smaG3WyVch6iBdVLCLNX_ZPawDhWPS9Vo",
+              "au.current-law-2026-11/AU-858": "4yIOsEMv6TMeRl0IV6HTY2MLigcLOyDfs9crvNxqJbQ",
+              "au.current-law-2026-11/AU-RRV": "e5C1hcxfDM5NHo09L4JTpYIr26K19QjTVF0o6h1VJ5E",
+              "au.current-law-2026-11/AU-CITIZENSHIP": "ngOOb1RtCI-EV01r7Kuoygzx9Agzn8b99VQxGY3jToI"
+            }
+          },
+          "web": {
+            "result": "fjyw8MP8EEPjchn_LNrG_9MUgBxfQ0MMUWLyn0llpH4",
+            "pathways": {
+              "au.current-law-2026-11/AU-186-TRT": "mJ7_569QP0-lR8p8_hc65XtlUs64R0b4eqLei9Mrh0U",
+              "au.current-law-2026-11/AU-186-DE": "xovrF3CKFfFKuAeIJSpzXDx_RYCl7wzGgF5Rjuk2rQc",
+              "au.current-law-2026-11/AU-189-PT": "sfvm0FT_ycyoXGBHv3wBAYAAVCnoblYW-o5EhE3zklg",
+              "au.current-law-2026-11/AU-190": "TSVncxQL43pLyGlLWrvGOSwRFjfQVtJS-3_hUmXbcbE",
+              "au.current-law-2026-11/AU-191": "xBq3NdtGKy1c87hLLzxZQjzvU9k-ui4LTwqtdFm7Nsw",
+              "au.current-law-2026-11/AU-189-HK": "3sCqjAyD6EAyK4g59jnudnjTfOZzk-9GcjmTaa75IJ0",
+              "au.current-law-2026-11/AU-191-HK": "VXL8l8OVeZNCbl8mxJfA9vDYoOVGPTNECG9CA8VjJek",
+              "au.current-law-2026-11/AU-PARTNER": "lDjUkSFQ9PWQjGr0oTq3xQ5x4FC_CQobAnHMgIVUoKw",
+              "au.current-law-2026-11/AU-858": "67teo86smAB_KIEUqZb1GBpWzYtQfBgeDJOTyhc1lwA",
+              "au.current-law-2026-11/AU-RRV": "r3wEV2IA4d5nmVOaiFQZKzMDV1vqNVsY2tRUPf82Z30",
+              "au.current-law-2026-11/AU-CITIZENSHIP": "u4uYnr0D7QnD4PK2bjejtNiVoL9QKPonrzFvKgsq_oo"
+            }
+          }
+        },
+        "zh-CN": {
+          "direct": {
+            "result": "XHi2eKvXuUSqLc8jKqCFloUAuRaUR1PF0SKInLawyOk",
+            "pathways": {
+              "au.current-law-2026-11/AU-186-TRT": "-iR5s5M5qycxqz4qwuAkg9nAvqpx7pw2m7ZV5ih9Js4",
+              "au.current-law-2026-11/AU-186-DE": "wWBzziju-RYE8K8TVfjVZe34DfkZu5gNSw9vOp0X32s",
+              "au.current-law-2026-11/AU-189-PT": "p-6NxiawVmuW7JdPmpafJ1t5xCD5SllDbmbNOC7xdjI",
+              "au.current-law-2026-11/AU-190": "HoANAaoGsSMawQtjpOGP2xX1HyGSFPwUnf1RJO9fbFY",
+              "au.current-law-2026-11/AU-191": "D9HI7OldjA99DXOFIDMR2am4jC0yXUOv4ZIvIA4ZP0Y",
+              "au.current-law-2026-11/AU-189-HK": "Xhy8RbRwN8KAiNV7ABN7Q9hi1WxqIL7TP9wMT8xvwu4",
+              "au.current-law-2026-11/AU-191-HK": "q_f5eO8DrvuwyjAgn593EN0-Xk42Pbc1IJVfrTL95So",
+              "au.current-law-2026-11/AU-PARTNER": "jf2yJMpPAbJA5FfCyWIh3a3lpOzYtZ0kvtnHtr6u6gQ",
+              "au.current-law-2026-11/AU-858": "MDFVOzmRnLXYk1K_pL_EgBW6G9lhAfpdUBqhruMG78s",
+              "au.current-law-2026-11/AU-RRV": "ASjPhVRn-yH-GQrB2wHe47VLrwuKHb99m_jgEAm-qZo",
+              "au.current-law-2026-11/AU-CITIZENSHIP": "X7exhRqNw9UICROSH7PdbITGbSC8wSWHasMw9-el8BM"
+            }
+          },
+          "web": {
+            "result": "XHi2eKvXuUSqLc8jKqCFloUAuRaUR1PF0SKInLawyOk",
+            "pathways": {
+              "au.current-law-2026-11/AU-186-TRT": "PVMuPEVHdrK22odrKrz-zH3ccmAjVNqX2YXV-yxzwFs",
+              "au.current-law-2026-11/AU-186-DE": "RiEKvklRe1O5aOXJEE1uo6V0WzXZDwbB5cDv7__qAFQ",
+              "au.current-law-2026-11/AU-189-PT": "QRXx0iR6QRCJJGkFYdD1Q2gZEvfGi0u2CTqy4PQWqTQ",
+              "au.current-law-2026-11/AU-190": "__FfqbR8LK9O-WOH_rc6a2WTBUedfLtgfe20PsAWtn4",
+              "au.current-law-2026-11/AU-191": "gUu6sxGeDZA3WNM66d3zs9wP7zramvb9m7uzTgkTha8",
+              "au.current-law-2026-11/AU-189-HK": "h-BzGABnb_rVqLnPPgwoA8Bw0a9iCJgYCjmUxplKKtQ",
+              "au.current-law-2026-11/AU-191-HK": "la8meR0Vy41T2gm0t0MdqG-Ff1-uDUeQV50NeCsKe0Y",
+              "au.current-law-2026-11/AU-PARTNER": "zNXs8DgWdQKV8TTmymyB1__HGAqY9aqKvWzJ2bf-Zk4",
+              "au.current-law-2026-11/AU-858": "M3TOaCQNBEKW8lC5HKdGSuFa3QKAceadYyy88fRPSYQ",
+              "au.current-law-2026-11/AU-RRV": "QxptS2E_nqHoQvDmsePfzYDQqFukjW9xCN5E3jeqJVI",
+              "au.current-law-2026-11/AU-CITIZENSHIP": "l2xr1Rq0IN66VAJw8l4nnrfSYkO-0srQdet0qvAR2t0"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "ordinary onshore at surcharge commencement",
+      "link": "eyJjb3VudHJ5IjoiYXUiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJjb21wbGV0ZWQiOnRydWUsInN0ZXAiOjYsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yOCIsImRhdGVPZkJpcnRoIjoiMTk5MC0wNy0xMiIsImZpcnN0QXJyaXZhbCI6IjIwMjAtMDktMDUiLCJ2aXNhcyI6W3sic3ViY2xhc3MiOiJvdGhlci10ZW1wb3JhcnkiLCJmcm9tIjoiMjAyMC0wOC0yOCIsInRvIjoiMjAyMy0wNi0zMCJ9LHsic3ViY2xhc3MiOiI0OTEiLCJmcm9tIjoiMjAyMy0wNy0wMSJ9XSwidHJpcHMiOlt7ImRlcGFydGVkIjoiMjAyMy0wMi0wMSIsInJldHVybmVkIjoiMjAyMy0wMi0xMiJ9XSwibG9jYXRpb25BdEFwcGxpY2F0aW9uIjoib25zaG9yZSIsImxvY2F0aW9uQXREZWNpc2lvbiI6Im9uc2hvcmUiLCJwZXJtaXNzaWJsZU9uc2hvcmVWaXNhIjp0cnVlLCJub0Z1cnRoZXJTdGF5IjoiY2xlYXIiLCJzZWN0aW9uNDhIaXN0b3J5Ijoibm9uZSIsInBhcnRuZXIiOnsic3RyZWFtIjoib25zaG9yZSIsIm9uc2hvcmVTdGF0dXMiOiJzdWJzdGFudGl2ZSJ9LCJjaXRpemVuc2hpcCI6eyJtZWRpY2FsQnJhbmNoIjoibm9uZSJ9LCJmZWVzIjp7InBhY2lmaWNSZWdpb25hbFBhc3Nwb3J0IjpmYWxzZSwiYWRkaXRpb25hbEFkdWx0cyI6MSwiYWRkaXRpb25hbE1pbm9ycyI6MSwiY2hhcmdlYWJsZVByaW1hcnlBcHBsaWNhbnQiOmZhbHNlLCJjaGFyZ2VhYmxlQWRkaXRpb25hbEFkdWx0cyI6MCwicGFydG5lckNhdGVnb3J5Ijoib3JkaW5hcnkiLCJyZWdpb25hbFBvc2l0aW9uIjpmYWxzZSwiZW1wbG95ZXJBbm51YWxUdXJub3ZlciI6MTAwMDAwMDAsImNpdGl6ZW5zaGlwIjp7ImNvbmNlc3Npb25DYXJkIjoibm9uZSIsIm90aGVyRXhlbXB0aW9uIjpmYWxzZSwicXVhbGlmeWluZ1Blcm1hbmVudEZvcmNlc0RheXMiOjAsInByZXZpb3VzQXBwbGljYXRpb25XaXRoVGVzdCI6Im5vbmUifX0sImVuZ2xpc2giOnsicGFzc3BvcnQiOiJHQiJ9LCJwYXRod2F5IjoiQVUtUEFSVE5FUiJ9fQ",
+      "outputs": {
+        "en": {
+          "direct": {
+            "result": "B-_Fm9meuzcEwtFgqM0t7pzAGGcNKf_oYlJipaLmPug",
+            "pathways": {
+              "au.current-law-2026-11/AU-PARTNER": "5R-PxCCwOsB0wUweOW3iEn7thpHq9dOqwJA2yOTCRMI"
+            }
+          },
+          "web": {
+            "result": "B-_Fm9meuzcEwtFgqM0t7pzAGGcNKf_oYlJipaLmPug",
+            "pathways": {
+              "au.current-law-2026-11/AU-PARTNER": "qpswbXcgVsmhf6_0n391GCL8jitiWUeEb4OHOzQMgho"
+            }
+          }
+        },
+        "zh-CN": {
+          "direct": {
+            "result": "8VyOrur84eg_5xFBItfa6Yz1Lp5NEvQ2ot-aX9bpM0o",
+            "pathways": {
+              "au.current-law-2026-11/AU-PARTNER": "Whnu3LBa6BdF9kkw0h2U59oU-C6CUhvzGBe60YrsDXs"
+            }
+          },
+          "web": {
+            "result": "8VyOrur84eg_5xFBItfa6Yz1Lp5NEvQ2ot-aX9bpM0o",
+            "pathways": {
+              "au.current-law-2026-11/AU-PARTNER": "lxCrcE5Ohq5-wQEaoSacl6dRycC5EughEn9goEI6FyY"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "offshore lodging before surcharge, simulated later",
+      "link": "eyJjb3VudHJ5IjoiYXUiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJjb21wbGV0ZWQiOnRydWUsInN0ZXAiOjYsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMi0wMiIsImRhdGVPZkJpcnRoIjoiMTk5MC0wNy0xMiIsImZpcnN0QXJyaXZhbCI6IjIwMjAtMDktMDUiLCJ2aXNhcyI6W3sic3ViY2xhc3MiOiJvdGhlci10ZW1wb3JhcnkiLCJmcm9tIjoiMjAyMC0wOC0yOCIsInRvIjoiMjAyMy0wNi0zMCJ9LHsic3ViY2xhc3MiOiI0OTEiLCJmcm9tIjoiMjAyMy0wNy0wMSJ9XSwidHJpcHMiOlt7ImRlcGFydGVkIjoiMjAyMy0wMi0wMSIsInJldHVybmVkIjoiMjAyMy0wMi0xMiJ9XSwibG9jYXRpb25BdEFwcGxpY2F0aW9uIjoib2Zmc2hvcmUiLCJsb2NhdGlvbkF0RGVjaXNpb24iOiJvbnNob3JlIiwicGVybWlzc2libGVPbnNob3JlVmlzYSI6dHJ1ZSwic2VjdGlvbjQ4SGlzdG9yeSI6Im5vbmUiLCJwYXJ0bmVyIjp7InN0cmVhbSI6Im9mZnNob3JlIiwibm9GdXJ0aGVyU3RheSI6IndhaXZlZC1za2lsbGVkIn0sImNpdGl6ZW5zaGlwIjp7Im1lZGljYWxCcmFuY2giOiJub25lIn0sImZlZXMiOnsicGFjaWZpY1JlZ2lvbmFsUGFzc3BvcnQiOmZhbHNlLCJhZGRpdGlvbmFsQWR1bHRzIjoxLCJhZGRpdGlvbmFsTWlub3JzIjoxLCJjaGFyZ2VhYmxlUHJpbWFyeUFwcGxpY2FudCI6ZmFsc2UsImNoYXJnZWFibGVBZGRpdGlvbmFsQWR1bHRzIjowLCJwYXJ0bmVyQ2F0ZWdvcnkiOiJvcmRpbmFyeSIsInJlZ2lvbmFsUG9zaXRpb24iOmZhbHNlLCJlbXBsb3llckFubnVhbFR1cm5vdmVyIjoxMDAwMDAwMCwiY2l0aXplbnNoaXAiOnsiY29uY2Vzc2lvbkNhcmQiOiJub25lIiwib3RoZXJFeGVtcHRpb24iOmZhbHNlLCJxdWFsaWZ5aW5nUGVybWFuZW50Rm9yY2VzRGF5cyI6MCwicHJldmlvdXNBcHBsaWNhdGlvbldpdGhUZXN0Ijoibm9uZSJ9fSwiZW5nbGlzaCI6eyJwYXNzcG9ydCI6IkdCIn0sInBhdGh3YXkiOiJBVS1QQVJUTkVSIiwicGFydG5lckFwcGxpY2F0aW9uIjp7InN0cmVhbSI6Im9mZnNob3JlIiwibG9kZ2VkIjoiMjAyNi0xMS0yNyJ9fX0",
+      "outputs": {
+        "en": {
+          "direct": {
+            "result": "IRIQXjZWTt8ie-rtluVuc2GsiskEfSFpLB2Jja-xJuw",
+            "pathways": {
+              "au.current-law-2026-11/AU-PARTNER": "dVusfAD5nNS4nIh2Yu7qBE4qZrb4b_2p3x5TVfdZDTA"
+            }
+          },
+          "web": {
+            "result": "IRIQXjZWTt8ie-rtluVuc2GsiskEfSFpLB2Jja-xJuw",
+            "pathways": {
+              "au.current-law-2026-11/AU-PARTNER": "McCG6mfcb2W3zD8FSMcK_KG2_59nvVPFPY00skL0U7E"
+            }
+          }
+        },
+        "zh-CN": {
+          "direct": {
+            "result": "-EYInwRBjYMwAUllDDgm77RJMS3CaUhc44-kxSBEREc",
+            "pathways": {
+              "au.current-law-2026-11/AU-PARTNER": "wMQqpgl34XRcPsAMniVIt-UqUUfFxFB-uzSo3J3pxOg"
+            }
+          },
+          "web": {
+            "result": "-EYInwRBjYMwAUllDDgm77RJMS3CaUhc44-kxSBEREc",
+            "pathways": {
+              "au.current-law-2026-11/AU-PARTNER": "nvw8QG12iTDYVKSJJQy4eEsiw3tJDMPP4-wdCvpNTQI"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Pacific combined lodgement on verification day",
+      "link": "eyJjb3VudHJ5IjoiYXUiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJjb21wbGV0ZWQiOnRydWUsInN0ZXAiOjYsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMi0wNSIsImRhdGVPZkJpcnRoIjoiMTk5MC0wNy0xMiIsImZpcnN0QXJyaXZhbCI6IjIwMjAtMDktMDUiLCJ2aXNhcyI6W3sic3ViY2xhc3MiOiJvdGhlci10ZW1wb3JhcnkiLCJmcm9tIjoiMjAyMC0wOC0yOCIsInRvIjoiMjAyMy0wNi0zMCJ9LHsic3ViY2xhc3MiOiI0OTEiLCJmcm9tIjoiMjAyMy0wNy0wMSJ9XSwidHJpcHMiOlt7ImRlcGFydGVkIjoiMjAyMy0wMi0wMSIsInJldHVybmVkIjoiMjAyMy0wMi0xMiJ9XSwibG9jYXRpb25BdEFwcGxpY2F0aW9uIjoib25zaG9yZSIsImxvY2F0aW9uQXREZWNpc2lvbiI6Im9uc2hvcmUiLCJwZXJtaXNzaWJsZU9uc2hvcmVWaXNhIjp0cnVlLCJzZWN0aW9uNDhIaXN0b3J5Ijoibm9uZSIsInBhcnRuZXIiOnsic3RyZWFtIjoib25zaG9yZSIsIm9uc2hvcmVTdGF0dXMiOiJzdWJzdGFudGl2ZSJ9LCJjaXRpemVuc2hpcCI6eyJtZWRpY2FsQnJhbmNoIjoibm9uZSJ9LCJmZWVzIjp7InBhY2lmaWNSZWdpb25hbFBhc3Nwb3J0Ijp0cnVlLCJhZGRpdGlvbmFsQWR1bHRzIjoxLCJhZGRpdGlvbmFsTWlub3JzIjoxLCJjaGFyZ2VhYmxlUHJpbWFyeUFwcGxpY2FudCI6ZmFsc2UsImNoYXJnZWFibGVBZGRpdGlvbmFsQWR1bHRzIjowLCJwYXJ0bmVyQ2F0ZWdvcnkiOiJvcmRpbmFyeSIsInJlZ2lvbmFsUG9zaXRpb24iOmZhbHNlLCJlbXBsb3llckFubnVhbFR1cm5vdmVyIjoxMDAwMDAwMCwiY2l0aXplbnNoaXAiOnsiY29uY2Vzc2lvbkNhcmQiOiJub25lIiwib3RoZXJFeGVtcHRpb24iOmZhbHNlLCJxdWFsaWZ5aW5nUGVybWFuZW50Rm9yY2VzRGF5cyI6MCwicHJldmlvdXNBcHBsaWNhdGlvbldpdGhUZXN0Ijoibm9uZSJ9fSwiZW5nbGlzaCI6eyJwYXNzcG9ydCI6IkdCIn0sInBhdGh3YXkiOiJBVS1QQVJUTkVSIiwicGFydG5lckFwcGxpY2F0aW9uIjp7InN0cmVhbSI6Im9uc2hvcmUiLCJsb2RnZWQiOiIyMDI2LTEyLTAxIn19fQ",
+      "outputs": {
+        "en": {
+          "direct": {
+            "result": "B-_Fm9meuzcEwtFgqM0t7pzAGGcNKf_oYlJipaLmPug",
+            "pathways": {
+              "au.current-law-2026-11/AU-PARTNER": "AQCy0xJRo_-b6FXwBMX_ZQcwEmyhnDSPODiTH4OX_p4"
+            }
+          },
+          "web": {
+            "result": "B-_Fm9meuzcEwtFgqM0t7pzAGGcNKf_oYlJipaLmPug",
+            "pathways": {
+              "au.current-law-2026-11/AU-PARTNER": "OqxCaIHYTJUNSg-b3-PgmHeG_41EGZ2tUl2H7qArYXg"
+            }
+          }
+        },
+        "zh-CN": {
+          "direct": {
+            "result": "8VyOrur84eg_5xFBItfa6Yz1Lp5NEvQ2ot-aX9bpM0o",
+            "pathways": {
+              "au.current-law-2026-11/AU-PARTNER": "c_Fe0nWzOKICqPj61kLNL9XktfiGlwgKczCzn1w7uMQ"
+            }
+          },
+          "web": {
+            "result": "8VyOrur84eg_5xFBItfa6Yz1Lp5NEvQ2ot-aX9bpM0o",
+            "pathways": {
+              "au.current-law-2026-11/AU-PARTNER": "1rG-UU-FO0i66OMd-7j4cnu-JILYQuQuVaZgkBxfxjs"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "missing fee answers on verification day",
+      "link": "eyJjb3VudHJ5IjoiYXUiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJjb21wbGV0ZWQiOnRydWUsInN0ZXAiOjYsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMi0wMSIsImRhdGVPZkJpcnRoIjoiMTk5MC0wNy0xMiIsImZpcnN0QXJyaXZhbCI6IjIwMjAtMDktMDUiLCJ2aXNhcyI6W3sic3ViY2xhc3MiOiJvdGhlci10ZW1wb3JhcnkiLCJmcm9tIjoiMjAyMC0wOC0yOCIsInRvIjoiMjAyMy0wNi0zMCJ9LHsic3ViY2xhc3MiOiI0OTEiLCJmcm9tIjoiMjAyMy0wNy0wMSJ9XSwidHJpcHMiOlt7ImRlcGFydGVkIjoiMjAyMy0wMi0wMSIsInJldHVybmVkIjoiMjAyMy0wMi0xMiJ9XSwibG9jYXRpb25BdEFwcGxpY2F0aW9uIjoib25zaG9yZSIsImxvY2F0aW9uQXREZWNpc2lvbiI6Im9uc2hvcmUiLCJwZXJtaXNzaWJsZU9uc2hvcmVWaXNhIjp0cnVlLCJub0Z1cnRoZXJTdGF5IjoiY2xlYXIiLCJzZWN0aW9uNDhIaXN0b3J5Ijoibm9uZSIsInJlZ2lvbmFsIjp7ImFzc2Vzc21lbnRZZWFycyI6WzIwMjQsMjAyNSwyMDI2XX0sInBhcnRuZXIiOnsic3RyZWFtIjoib25zaG9yZSIsIm9uc2hvcmVTdGF0dXMiOiJzdWJzdGFudGl2ZSJ9LCJjaXRpemVuc2hpcCI6eyJtZWRpY2FsQnJhbmNoIjoibm9uZSJ9LCJlbmdsaXNoIjp7InBhc3Nwb3J0IjoiR0IifX19",
+      "outputs": {
+        "en": {
+          "direct": {
+            "result": "M6T_T2vvbKbJVczATh_OtavUBP6j8cy8zAgTCLx5eIE",
+            "pathways": {
+              "au.current-law-2026-11/AU-186-TRT": "r7jxFMwS7nY3lagTp1Wr5DmA0_BiY-hYyPW0Y8_8R6A",
+              "au.current-law-2026-11/AU-186-DE": "slokChZsuJg68LUS1iXvXTP5KSBHmcfiYHo7QCepaZo",
+              "au.current-law-2026-11/AU-189-PT": "UQtwLkNQJx4_zE2vzmwoxVakZB0jcjldK2-prA1HrCQ",
+              "au.current-law-2026-11/AU-190": "RjZ8iHlaF08YmR0g61kI3jTEwI1n1guPIFL69T6lmfw",
+              "au.current-law-2026-11/AU-191": "5sZqEt9XIGVC1PilIOzsrnesT7rrXDKjf9aqUwOEYlI",
+              "au.current-law-2026-11/AU-189-HK": "m5cS-W8xCh6A-IzwWCuy9Hgt6OyO3zFi7EMdA7HN9Is",
+              "au.current-law-2026-11/AU-191-HK": "T3ZJN-3RuHatadFJxEsHXl1s9Dg4JkqutxWCRNlETIk",
+              "au.current-law-2026-11/AU-PARTNER": "V6wJN1vzxsEHR1xFg0kXcy1my48ailHkcGpgRc2epT0",
+              "au.current-law-2026-11/AU-858": "f3pxo28MrAGUGDyK5jYd1xrppDud6-WwCG6TZeEkzW0",
+              "au.current-law-2026-11/AU-RRV": "JNCqVMtnT17pHaG0zaosO5phHmw_CYMZMB0wpCSL1Q8",
+              "au.current-law-2026-11/AU-CITIZENSHIP": "I7sRU0C7CxvTwc6A3P9u3WXYNpzimRcujgdbZiI1Gf0"
+            }
+          },
+          "web": {
+            "result": "M6T_T2vvbKbJVczATh_OtavUBP6j8cy8zAgTCLx5eIE",
+            "pathways": {
+              "au.current-law-2026-11/AU-186-TRT": "L_BAY34rLSiWDxHwX6W2EDsImaV9yZ41_0OSsx6110c",
+              "au.current-law-2026-11/AU-186-DE": "lKOocH9aKF9Xmp2Qz2SdEmk508RsPXYP74pJTBFQ0FM",
+              "au.current-law-2026-11/AU-189-PT": "gX-XgY8adYLyKyy72jRs9SZQ7Jj_6KfVTrHcKNAmj-w",
+              "au.current-law-2026-11/AU-190": "JCe6slfeTGhF1QnC3D69BPBDBuTeh2GNxG6IR788w0o",
+              "au.current-law-2026-11/AU-191": "F5BxvNgP2V2MCLMh6MeG2ijE_0O9bDTUAGjhMZnB7V4",
+              "au.current-law-2026-11/AU-189-HK": "-IFeJY-T0bg9cvxa-792yNgxcctIENC8fKlNISI-ejE",
+              "au.current-law-2026-11/AU-191-HK": "3yAYKiiQbLq4rwEIcWgUGPGBL1SCpLew62fa5DvC2dU",
+              "au.current-law-2026-11/AU-PARTNER": "ER9JWjPz_aZxd6Cl_Uom8fOktujxDrX5Oq10tCyfYXo",
+              "au.current-law-2026-11/AU-858": "SvtogGBjXSHL6Smj7rYMyFU5p1OU-7uv2lEk62-mqx8",
+              "au.current-law-2026-11/AU-RRV": "6_YG4ycDCG2C0d1iwSCrWvXTZUDCIXPrikLkVe7TwYo",
+              "au.current-law-2026-11/AU-CITIZENSHIP": "MkNFZ4hfRJkGwB_kLBoJ5TimWubKGA8RDrtfAG9tSKI"
+            }
+          }
+        },
+        "zh-CN": {
+          "direct": {
+            "result": "P_sGbkiUO-OBhANP7dM9tCq03FGPuVzOqDkNbIeSWew",
+            "pathways": {
+              "au.current-law-2026-11/AU-186-TRT": "Iwjo7mDk0bjhHK5RBwEZPoZOprX2rXUIiek9zhCfnhM",
+              "au.current-law-2026-11/AU-186-DE": "WwlBodaHoujRH5YidoATva03S7PdpAwKYFbqNhLwnhY",
+              "au.current-law-2026-11/AU-189-PT": "TOtScxZZrQ8WVwCHG4CE3LimiJD7g_12l4g84F4nre0",
+              "au.current-law-2026-11/AU-190": "trco2vkEdFamUGOO7m-_eCbYAlkCMB1Mfd7vmGoNOq8",
+              "au.current-law-2026-11/AU-191": "fhA5N1j4FwxczHVo78ErZ38mnkMnRjjp3EP7vgQRO94",
+              "au.current-law-2026-11/AU-189-HK": "DHoTxx7Uo_hRZ1kD7txWMtRVXWDKVFLa6KpBs0SPxO0",
+              "au.current-law-2026-11/AU-191-HK": "FxobUrsk5v3QSfvtPJKI_9fnph5fC9WPfEKAhHIjedQ",
+              "au.current-law-2026-11/AU-PARTNER": "WhoQQLEZwiP39mcRKSrjsTNuXrAxMVLTa8sIgIIZ_2U",
+              "au.current-law-2026-11/AU-858": "FEcFjlt-wptqJGIyzCXQ-ZVGXtLWw5CbNspC58gpl8w",
+              "au.current-law-2026-11/AU-RRV": "-No6YwgpsBFrap4B6k3Cyo-ZTvRwFIzhqKJrrW3VQV0",
+              "au.current-law-2026-11/AU-CITIZENSHIP": "P8GrcaCjLbZo2TLzpciu88-LDgA-MMjDxsuPZ1Epb6o"
+            }
+          },
+          "web": {
+            "result": "P_sGbkiUO-OBhANP7dM9tCq03FGPuVzOqDkNbIeSWew",
+            "pathways": {
+              "au.current-law-2026-11/AU-186-TRT": "NMKTD3PSdUm0qKNr3ThE8muJbj-VXe2AQJ5mBFk8CFE",
+              "au.current-law-2026-11/AU-186-DE": "78Ljm303vZewvejmZTYfT-5GX1uwu51OMfdPPKKOnhc",
+              "au.current-law-2026-11/AU-189-PT": "L2k_9KG9EUpe338x6xB1mrgovVXcVw5Bl1U3FPNjUos",
+              "au.current-law-2026-11/AU-190": "reIN0HyzXcAcVNEhtUUSOSQftsQigClNJ2Mae_MMx-k",
+              "au.current-law-2026-11/AU-191": "eQEjogX-OPvE-ODBibNoGeZfI2vc737Ft56NpyHPdiI",
+              "au.current-law-2026-11/AU-189-HK": "z6PZRJAGJDhVYI17nDIEH1d74j9zoOPe5rTYz7KhDc8",
+              "au.current-law-2026-11/AU-191-HK": "P6B3G1hiyy-6DTctxtlK2gT54Zt4mpT17M6lYeGlo3U",
+              "au.current-law-2026-11/AU-PARTNER": "BWaSPHRnLrZ7IiBbRcucy5rico7oIgPTYc6SkdkdIoI",
+              "au.current-law-2026-11/AU-858": "XIuYDSSmKsfyf_B5XtAsppxXCS9-NKOk7b_BZaPwDKg",
+              "au.current-law-2026-11/AU-RRV": "j-rzeV5I2cjvdj6dwxBT9AHq5AIL5fzhOMwHGcjjxaw",
+              "au.current-law-2026-11/AU-CITIZENSHIP": "fJjEaZpQls3k2gjgQdwfhMOHN0zbcg7bZERcMX6xUjM"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "after verification day",
+      "link": "eyJjb3VudHJ5IjoiYXUiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJjb21wbGV0ZWQiOnRydWUsInN0ZXAiOjYsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMi0wMiIsImRhdGVPZkJpcnRoIjoiMTk5MC0wNy0xMiIsImZpcnN0QXJyaXZhbCI6IjIwMjAtMDktMDUiLCJ2aXNhcyI6W3sic3ViY2xhc3MiOiJvdGhlci10ZW1wb3JhcnkiLCJmcm9tIjoiMjAyMC0wOC0yOCIsInRvIjoiMjAyMy0wNi0zMCJ9LHsic3ViY2xhc3MiOiI0OTEiLCJmcm9tIjoiMjAyMy0wNy0wMSJ9XSwidHJpcHMiOlt7ImRlcGFydGVkIjoiMjAyMy0wMi0wMSIsInJldHVybmVkIjoiMjAyMy0wMi0xMiJ9XSwibG9jYXRpb25BdEFwcGxpY2F0aW9uIjoib25zaG9yZSIsImxvY2F0aW9uQXREZWNpc2lvbiI6Im9uc2hvcmUiLCJwZXJtaXNzaWJsZU9uc2hvcmVWaXNhIjp0cnVlLCJub0Z1cnRoZXJTdGF5IjoiY2xlYXIiLCJzZWN0aW9uNDhIaXN0b3J5Ijoibm9uZSIsInJlZ2lvbmFsIjp7ImFzc2Vzc21lbnRZZWFycyI6WzIwMjQsMjAyNSwyMDI2XX0sImNpdGl6ZW5zaGlwIjp7Im1lZGljYWxCcmFuY2giOiJub25lIn0sImZlZXMiOnsicGFjaWZpY1JlZ2lvbmFsUGFzc3BvcnQiOmZhbHNlLCJhZGRpdGlvbmFsQWR1bHRzIjoxLCJhZGRpdGlvbmFsTWlub3JzIjoxLCJjaGFyZ2VhYmxlUHJpbWFyeUFwcGxpY2FudCI6ZmFsc2UsImNoYXJnZWFibGVBZGRpdGlvbmFsQWR1bHRzIjowLCJwYXJ0bmVyQ2F0ZWdvcnkiOiJvcmRpbmFyeSIsInJlZ2lvbmFsUG9zaXRpb24iOmZhbHNlLCJlbXBsb3llckFubnVhbFR1cm5vdmVyIjoxMDAwMDAwMCwiY2l0aXplbnNoaXAiOnsiY29uY2Vzc2lvbkNhcmQiOiJub25lIiwib3RoZXJFeGVtcHRpb24iOmZhbHNlLCJxdWFsaWZ5aW5nUGVybWFuZW50Rm9yY2VzRGF5cyI6MCwicHJldmlvdXNBcHBsaWNhdGlvbldpdGhUZXN0Ijoibm9uZSJ9fSwiZW5nbGlzaCI6eyJwYXNzcG9ydCI6IkdCIn0sInBhdGh3YXkiOiJBVS0xOTEifX0",
+      "outputs": {
+        "en": {
+          "direct": {
+            "result": "yDkrlgFRhdL2x6MKsuBCx4W_fNm__TUcuZJYIZ_MJp0",
+            "pathways": {
+              "au.current-law-2026-11/AU-191": "mudn1GsCzVHYGkihRGnZlPhy8rBq7EVq_iregJdJjrM"
+            }
+          },
+          "web": {
+            "result": "yDkrlgFRhdL2x6MKsuBCx4W_fNm__TUcuZJYIZ_MJp0",
+            "pathways": {
+              "au.current-law-2026-11/AU-191": "_G_YKma4KNufmfA4UKIhGUI4Gl135EduupkQOvFiLTk"
+            }
+          }
+        },
+        "zh-CN": {
+          "direct": {
+            "result": "pEJi8z-YVRLLSnjXVqgBZ5nOiIW7qkQpKjzn8nvJBI0",
+            "pathways": {
+              "au.current-law-2026-11/AU-191": "VUgUw91vp34UXaTwEsAd7t-zU1hEo5Wo8DYHMv5jJdo"
+            }
+          },
+          "web": {
+            "result": "pEJi8z-YVRLLSnjXVqgBZ5nOiIW7qkQpKjzn8nvJBI0",
+            "pathways": {
+              "au.current-law-2026-11/AU-191": "Urq8EqXbO1PGTQBdDzTkqLaU_UbSKkZXy3R80yYhnTc"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "historical combined application",
+      "link": "eyJjb3VudHJ5IjoiYXUiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJjb21wbGV0ZWQiOnRydWUsInN0ZXAiOjYsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsImRhdGVPZkJpcnRoIjoiMTk5MC0wNy0xMiIsImZpcnN0QXJyaXZhbCI6IjIwMjAtMDktMDUiLCJ2aXNhcyI6W3sic3ViY2xhc3MiOiJvdGhlci10ZW1wb3JhcnkiLCJmcm9tIjoiMjAyMC0wOC0yOCIsInRvIjoiMjAyMy0wNi0zMCJ9LHsic3ViY2xhc3MiOiI0OTEiLCJmcm9tIjoiMjAyMy0wNy0wMSJ9XSwidHJpcHMiOlt7ImRlcGFydGVkIjoiMjAyMy0wMi0wMSIsInJldHVybmVkIjoiMjAyMy0wMi0xMiJ9XSwibG9jYXRpb25BdEFwcGxpY2F0aW9uIjoib25zaG9yZSIsImxvY2F0aW9uQXREZWNpc2lvbiI6Im9uc2hvcmUiLCJwZXJtaXNzaWJsZU9uc2hvcmVWaXNhIjp0cnVlLCJzZWN0aW9uNDhIaXN0b3J5Ijoibm9uZSIsInBhcnRuZXIiOnsic3RyZWFtIjoib25zaG9yZSIsIm9uc2hvcmVTdGF0dXMiOiJzdWJzdGFudGl2ZSJ9LCJjaXRpemVuc2hpcCI6eyJtZWRpY2FsQnJhbmNoIjoibm9uZSJ9LCJmZWVzIjp7InBhY2lmaWNSZWdpb25hbFBhc3Nwb3J0IjpmYWxzZSwiYWRkaXRpb25hbEFkdWx0cyI6MSwiYWRkaXRpb25hbE1pbm9ycyI6MSwiY2hhcmdlYWJsZVByaW1hcnlBcHBsaWNhbnQiOmZhbHNlLCJjaGFyZ2VhYmxlQWRkaXRpb25hbEFkdWx0cyI6MCwicGFydG5lckNhdGVnb3J5Ijoib3JkaW5hcnkiLCJyZWdpb25hbFBvc2l0aW9uIjpmYWxzZSwiZW1wbG95ZXJBbm51YWxUdXJub3ZlciI6MTAwMDAwMDAsImNpdGl6ZW5zaGlwIjp7ImNvbmNlc3Npb25DYXJkIjoibm9uZSIsIm90aGVyRXhlbXB0aW9uIjpmYWxzZSwicXVhbGlmeWluZ1Blcm1hbmVudEZvcmNlc0RheXMiOjAsInByZXZpb3VzQXBwbGljYXRpb25XaXRoVGVzdCI6Im5vbmUifX0sImVuZ2xpc2giOnsicGFzc3BvcnQiOiJHQiJ9LCJwYXRod2F5IjoiQVUtUEFSVE5FUiIsInBhcnRuZXJBcHBsaWNhdGlvbiI6eyJzdHJlYW0iOiJvbnNob3JlIiwibG9kZ2VkIjoiMjAyNi0wNi0zMCJ9fX0",
+      "outputs": {
+        "en": {
+          "direct": {
+            "result": "EwFqXnGolS4U5hfBo0yK8J1159-4MAsQlOkdoDGszA4",
+            "pathways": {
+              "au.current-law-2026-11/AU-PARTNER": "5dXt53icTWqmroqCXY_Vhi97zQSk2l2QDbp_nyKhS0E"
+            }
+          },
+          "web": {
+            "result": "EwFqXnGolS4U5hfBo0yK8J1159-4MAsQlOkdoDGszA4",
+            "pathways": {
+              "au.current-law-2026-11/AU-PARTNER": "S3KsbgJQg5Xz_Ev33ee2HN4WnV24AILiAjr_XfZmjyY"
+            }
+          }
+        },
+        "zh-CN": {
+          "direct": {
+            "result": "LaTvQoFqQzHNuFUMqVqUto1Ugowk3113KIGtQay_ruY",
+            "pathways": {
+              "au.current-law-2026-11/AU-PARTNER": "2T6uHFJR9HAKrOjIMNNYnY5e4LcbUlw360muzCMsZY0"
+            }
+          },
+          "web": {
+            "result": "LaTvQoFqQzHNuFUMqVqUto1Ugowk3113KIGtQay_ruY",
+            "pathways": {
+              "au.current-law-2026-11/AU-PARTNER": "XQ2dRCxi-A7VmdJraPdYQlqQRaHF2LBURSCkBM8Kit8"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "legacy unversioned Australia form",
+      "link": "eyJjb3VudHJ5IjoiYXUiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yNSIsImRhdGVPZkJpcnRoIjoiMTk5MC0wNy0xMiIsImZpcnN0QXJyaXZhbCI6IjIwMjQtMDItMDIiLCJ2aXNhcyI6W3sic3ViY2xhc3MiOiI0ODUiLCJmcm9tIjoiMjAyNC0wMS0wNSJ9XSwidHJpcHMiOltdLCJob25nS29uZ1Bhc3Nwb3J0Ijp0cnVlLCJob25nS29uZ1ByaW1hcnlWaXNhVGVybXMiOnRydWV9fQ",
+      "outputs": {
+        "en": {
+          "direct": {
+            "result": "ZPOTcQCy_icbWPPjhbRbIgLWW7GQdfnTVOeCI79kAVY",
+            "pathways": {
+              "au.current-law-2026-11/AU-186-TRT": "60GTo6SvFQe-gJuhu6gy1wHuYqx_F1v1GJLpv5q5_bY",
+              "au.current-law-2026-11/AU-186-DE": "deC4F1Iv2iBeCMYNMLHJXPZAs7i5UxapSEvnUbujH_s",
+              "au.current-law-2026-11/AU-189-PT": "ynds5fQf9wHLrUA8lFoR6G1kM18DO7E2b9E-YzLvzHY",
+              "au.current-law-2026-11/AU-190": "eQHB5KMTKT6XX7togb71On0khxInDktTki9z6CTFFz8",
+              "au.current-law-2026-11/AU-191": "ZcXfVhtK88JJ8TZ3WjF2s18sIwmuAakdC0d13UvGG-s",
+              "au.current-law-2026-11/AU-189-HK": "Clbc8Ubv6JhcHmdaLJSpWQzgyBA06n3OViGcTmM8Nn4",
+              "au.current-law-2026-11/AU-191-HK": "FFvXd9H5nkriEEgPMoybpW_QdghWn2BQx_vybSS32Yk",
+              "au.current-law-2026-11/AU-PARTNER": "9KAxDEJGRW1GpcfsdPwp5nqQoAQtiXIdpXJDtaraIZA",
+              "au.current-law-2026-11/AU-858": "8kiLHLPbN8HtetbAw5yHbtD8GcL1a3vuwwFHJegJNMo",
+              "au.current-law-2026-11/AU-RRV": "bPzXZ-wPJBaGHY50mDAzbwCa5UD2bF0SFn0MVeiO51U",
+              "au.current-law-2026-11/AU-CITIZENSHIP": "yM4pg9B52G4OdEdlH2mWmCNrhe7PgBBxmT1SrVeI9M0"
+            }
+          },
+          "web": {
+            "result": "ZPOTcQCy_icbWPPjhbRbIgLWW7GQdfnTVOeCI79kAVY",
+            "pathways": {
+              "au.current-law-2026-11/AU-186-TRT": "CSkdgAURVVOH_ilnXDFtvaIqHE3w5bPDhhIm3zUMzmk",
+              "au.current-law-2026-11/AU-186-DE": "KPCRRWt_LVqFojTKRxHsWNSbXkN1ymcMtvnilRAqsGg",
+              "au.current-law-2026-11/AU-189-PT": "PzX2Pc5KAr8ANkBvlVmBVkf49Wm3kpajnfMLEcIZChA",
+              "au.current-law-2026-11/AU-190": "3ie3kVmX-l1POTFcVwOwOkwvuI74tYZVxrT4xcZg73c",
+              "au.current-law-2026-11/AU-191": "m7jjZVCZNuS75ELm9sfOb6sJOtUSa3uTuPcTpb-SOn8",
+              "au.current-law-2026-11/AU-189-HK": "vOTNRu1BKX2fSe4MDO7M8zPhMH8XaDo0TeyE4DXHW3M",
+              "au.current-law-2026-11/AU-191-HK": "AaK-9H0BhnyA9t5xMnzgGFNGmAknRp9f3JMxbwJBHjY",
+              "au.current-law-2026-11/AU-PARTNER": "bVIZGtu-x6BMAkIqEVI4tLIi47Ov0QuuKPHV3Vy11eM",
+              "au.current-law-2026-11/AU-858": "XKo0Byvj9BFTv6_RVdjI2jT9j5N7uuBKXoQ0hekZdU8",
+              "au.current-law-2026-11/AU-RRV": "oz1DSQgY03ILt4bG0AUNPplHGVIqpmcL8l2fnCYqfrU",
+              "au.current-law-2026-11/AU-CITIZENSHIP": "MtMjk33UOdnpkzVEvalYjyff4-ZHYuSdDuTkLO2tebs"
+            }
+          }
+        },
+        "zh-CN": {
+          "direct": {
+            "result": "ZOAmEzLjBjUMpu786xXsSk9cm4ffpx-bEaRHjXXdjOs",
+            "pathways": {
+              "au.current-law-2026-11/AU-186-TRT": "89iYlXA0InDZJsHL_mMGlmxbO93C0_XS8K2ciJcR_58",
+              "au.current-law-2026-11/AU-186-DE": "SdtRzhH19gs3c5myp2HHrVjGK74XpBhEsEKvrunZrIQ",
+              "au.current-law-2026-11/AU-189-PT": "rXvNHnE9UGSeV-2_lU6HtXnXRWszb2iDnkQtcpm_8KU",
+              "au.current-law-2026-11/AU-190": "8djwQYGnUgrwJ-9yOCQjJwqYD2HSs1GKzItSBYWQd3I",
+              "au.current-law-2026-11/AU-191": "c_dfl2U0EvQITyshZWCaEzDzGREpTwg9zdAUA3rhLBs",
+              "au.current-law-2026-11/AU-189-HK": "Tv76YV0wNFvS1Epq7Fh8AHZ_IZ9Ud-qNHpKWZrr7Esk",
+              "au.current-law-2026-11/AU-191-HK": "J-UPTiy7nIjXpxVVCa1osu7u9MI_DzyzSF1UcC90Mhw",
+              "au.current-law-2026-11/AU-PARTNER": "Cdw6dKcRMKgl91i2Igr2XJW2haXdmKqNudlaN7zqpE0",
+              "au.current-law-2026-11/AU-858": "qKBPRQecLxZc5gienOauBJ5pia1hUsSgTZfwr45ILOI",
+              "au.current-law-2026-11/AU-RRV": "SLlaYKoD0Ajq3SZLBELe2IjEwnyxWX_EDIUjsC4IfeI",
+              "au.current-law-2026-11/AU-CITIZENSHIP": "V3qYPTTM1CJkL-JlH8wuFoY86fpkoMzKTojuM0ioSv0"
+            }
+          },
+          "web": {
+            "result": "ZOAmEzLjBjUMpu786xXsSk9cm4ffpx-bEaRHjXXdjOs",
+            "pathways": {
+              "au.current-law-2026-11/AU-186-TRT": "mAEtj_puhuJMdP6VCZUaeHHgNJWuOHwbl2v6lhT9TBA",
+              "au.current-law-2026-11/AU-186-DE": "4RduoMiRVCkkkCDjbdn1wxBEs3sEFesfKA7env-hIHc",
+              "au.current-law-2026-11/AU-189-PT": "GmwKLVdzQNv2neIXX3-rn3q531Jx9EdlCr3dpUGTiyA",
+              "au.current-law-2026-11/AU-190": "lidSPeWym3pLS0JTjvHreInGOYhXWhLLFT0Hbd-eXyU",
+              "au.current-law-2026-11/AU-191": "5s58aAIqWOlNU4sHatlh_USZtCk7nwswYvm08GTgmN8",
+              "au.current-law-2026-11/AU-189-HK": "cyfj-Khq-tGRm56Eo3CGwd5TC94Cev-GtEpGQnhZ5s0",
+              "au.current-law-2026-11/AU-191-HK": "BbicrVkG31w8-4mpee6txqkwl6sW6RwGGDks3WUcHGs",
+              "au.current-law-2026-11/AU-PARTNER": "VXdr9atBUrc5N4Gpj9FfmGQq6vEHpjeszKHxBs4Ri5s",
+              "au.current-law-2026-11/AU-858": "7FPsl8NhlL9lvDu_Lo7yvWmyCJBaBSIJIf67s8ZbWPY",
+              "au.current-law-2026-11/AU-RRV": "I9G3aOLIvZdKtBrob5L2Ix2MTqwblkYwLnRq2rNnzCM",
+              "au.current-law-2026-11/AU-CITIZENSHIP": "dhKfB5SzCAnFlJksRyfffVoUA5dcZ4WqXqqdmKi3488"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "citizenship with no recorded prior test",
+      "link": "eyJjb3VudHJ5IjoiYXUiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJjb21wbGV0ZWQiOnRydWUsInN0ZXAiOjYsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0zMCIsImRhdGVPZkJpcnRoIjoiMTk5MC0wNy0xMiIsImZpcnN0QXJyaXZhbCI6IjIwMjAtMDktMDUiLCJ2aXNhcyI6W3sic3ViY2xhc3MiOiJvdGhlci10ZW1wb3JhcnkiLCJmcm9tIjoiMjAyMC0wOC0yOCIsInRvIjoiMjAyMy0wNi0zMCJ9LHsic3ViY2xhc3MiOiI0OTEiLCJmcm9tIjoiMjAyMy0wNy0wMSJ9XSwidHJpcHMiOlt7ImRlcGFydGVkIjoiMjAyMy0wMi0wMSIsInJldHVybmVkIjoiMjAyMy0wMi0xMiJ9XSwibG9jYXRpb25BdEFwcGxpY2F0aW9uIjoib25zaG9yZSIsImxvY2F0aW9uQXREZWNpc2lvbiI6Im9uc2hvcmUiLCJwZXJtaXNzaWJsZU9uc2hvcmVWaXNhIjp0cnVlLCJzZWN0aW9uNDhIaXN0b3J5Ijoibm9uZSIsImNpdGl6ZW5zaGlwIjp7Im1lZGljYWxCcmFuY2giOiJub25lIn0sImZlZXMiOnsicGFjaWZpY1JlZ2lvbmFsUGFzc3BvcnQiOmZhbHNlLCJhZGRpdGlvbmFsQWR1bHRzIjoxLCJhZGRpdGlvbmFsTWlub3JzIjoxLCJjaGFyZ2VhYmxlUHJpbWFyeUFwcGxpY2FudCI6ZmFsc2UsImNoYXJnZWFibGVBZGRpdGlvbmFsQWR1bHRzIjowLCJwYXJ0bmVyQ2F0ZWdvcnkiOiJvcmRpbmFyeSIsInJlZ2lvbmFsUG9zaXRpb24iOmZhbHNlLCJlbXBsb3llckFubnVhbFR1cm5vdmVyIjoxMDAwMDAwMCwiY2l0aXplbnNoaXAiOnsiY29uY2Vzc2lvbkNhcmQiOiJub25lIiwib3RoZXJFeGVtcHRpb24iOmZhbHNlLCJxdWFsaWZ5aW5nUGVybWFuZW50Rm9yY2VzRGF5cyI6MCwicHJldmlvdXNBcHBsaWNhdGlvbldpdGhUZXN0Ijoibm9uZSJ9fSwiZW5nbGlzaCI6eyJwYXNzcG9ydCI6IkdCIn0sInBhdGh3YXkiOiJBVS1DSVRJWkVOU0hJUCJ9fQ",
+      "outputs": {
+        "en": {
+          "direct": {
+            "result": "F4YSBlO7TWJ461Ybc9lP75-DIdjNaRj7GeithNemI40",
+            "pathways": {
+              "au.current-law-2026-11/AU-CITIZENSHIP": "ngOOb1RtCI-EV01r7Kuoygzx9Agzn8b99VQxGY3jToI"
+            }
+          },
+          "web": {
+            "result": "F4YSBlO7TWJ461Ybc9lP75-DIdjNaRj7GeithNemI40",
+            "pathways": {
+              "au.current-law-2026-11/AU-CITIZENSHIP": "u4uYnr0D7QnD4PK2bjejtNiVoL9QKPonrzFvKgsq_oo"
+            }
+          }
+        },
+        "zh-CN": {
+          "direct": {
+            "result": "WnrfgBbo-swEUCaiTV0fAKsM2F7mzeCGdmGbaCGE7LY",
+            "pathways": {
+              "au.current-law-2026-11/AU-CITIZENSHIP": "X7exhRqNw9UICROSH7PdbITGbSC8wSWHasMw9-el8BM"
+            }
+          },
+          "web": {
+            "result": "WnrfgBbo-swEUCaiTV0fAKsM2F7mzeCGdmGbaCGE7LY",
+            "pathways": {
+              "au.current-law-2026-11/AU-CITIZENSHIP": "l2xr1Rq0IN66VAJw8l4nnrfSYkO-0srQdet0qvAR2t0"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "citizenship reapplication after a recorded test",
+      "link": "eyJjb3VudHJ5IjoiYXUiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJjb21wbGV0ZWQiOnRydWUsInN0ZXAiOjYsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0zMCIsImRhdGVPZkJpcnRoIjoiMTk5MC0wNy0xMiIsImZpcnN0QXJyaXZhbCI6IjIwMjAtMDktMDUiLCJ2aXNhcyI6W3sic3ViY2xhc3MiOiJvdGhlci10ZW1wb3JhcnkiLCJmcm9tIjoiMjAyMC0wOC0yOCIsInRvIjoiMjAyMy0wNi0zMCJ9LHsic3ViY2xhc3MiOiI0OTEiLCJmcm9tIjoiMjAyMy0wNy0wMSJ9XSwidHJpcHMiOlt7ImRlcGFydGVkIjoiMjAyMy0wMi0wMSIsInJldHVybmVkIjoiMjAyMy0wMi0xMiJ9XSwibG9jYXRpb25BdEFwcGxpY2F0aW9uIjoib25zaG9yZSIsImxvY2F0aW9uQXREZWNpc2lvbiI6Im9uc2hvcmUiLCJwZXJtaXNzaWJsZU9uc2hvcmVWaXNhIjp0cnVlLCJzZWN0aW9uNDhIaXN0b3J5Ijoibm9uZSIsImNpdGl6ZW5zaGlwIjp7Im1lZGljYWxCcmFuY2giOiJub25lIn0sImZlZXMiOnsicGFjaWZpY1JlZ2lvbmFsUGFzc3BvcnQiOmZhbHNlLCJhZGRpdGlvbmFsQWR1bHRzIjoxLCJhZGRpdGlvbmFsTWlub3JzIjoxLCJjaGFyZ2VhYmxlUHJpbWFyeUFwcGxpY2FudCI6ZmFsc2UsImNoYXJnZWFibGVBZGRpdGlvbmFsQWR1bHRzIjowLCJwYXJ0bmVyQ2F0ZWdvcnkiOiJvcmRpbmFyeSIsInJlZ2lvbmFsUG9zaXRpb24iOmZhbHNlLCJlbXBsb3llckFubnVhbFR1cm5vdmVyIjoxMDAwMDAwMCwiY2l0aXplbnNoaXAiOnsiY29uY2Vzc2lvbkNhcmQiOiJub25lIiwib3RoZXJFeGVtcHRpb24iOmZhbHNlLCJxdWFsaWZ5aW5nUGVybWFuZW50Rm9yY2VzRGF5cyI6MCwicHJldmlvdXNBcHBsaWNhdGlvbldpdGhUZXN0IjoiMjAyNS0wMS0wMSJ9fSwiZW5nbGlzaCI6eyJwYXNzcG9ydCI6IkdCIn0sInBhdGh3YXkiOiJBVS1DSVRJWkVOU0hJUCJ9fQ",
+      "outputs": {
+        "en": {
+          "direct": {
+            "result": "F4YSBlO7TWJ461Ybc9lP75-DIdjNaRj7GeithNemI40",
+            "pathways": {
+              "au.current-law-2026-11/AU-CITIZENSHIP": "STQE6jd7L1W6IZyPfR0OnkrGnnZSxPASK-QUM6qJ9yE"
+            }
+          },
+          "web": {
+            "result": "F4YSBlO7TWJ461Ybc9lP75-DIdjNaRj7GeithNemI40",
+            "pathways": {
+              "au.current-law-2026-11/AU-CITIZENSHIP": "_fEjpOztqNQvJR8q0VW4PlSD9KG2mWT4UtrdXv3CQ2E"
+            }
+          }
+        },
+        "zh-CN": {
+          "direct": {
+            "result": "WnrfgBbo-swEUCaiTV0fAKsM2F7mzeCGdmGbaCGE7LY",
+            "pathways": {
+              "au.current-law-2026-11/AU-CITIZENSHIP": "4lhtLS_XBVNc-J5h27MQgYTWITLEcpInDwjsLl2izPY"
+            }
+          },
+          "web": {
+            "result": "WnrfgBbo-swEUCaiTV0fAKsM2F7mzeCGdmGbaCGE7LY",
+            "pathways": {
+              "au.current-law-2026-11/AU-CITIZENSHIP": "lLXurDDOW8CfV3Jns4fNzAr51-BghIQntjZtB2Fwh5Y"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "older visitor with only a general pending waiver answer",
+      "link": "eyJjb3VudHJ5IjoiYXUiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJjb21wbGV0ZWQiOnRydWUsInN0ZXAiOjYsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0zMCIsImRhdGVPZkJpcnRoIjoiMTk5MC0wNy0xMiIsImZpcnN0QXJyaXZhbCI6IjIwMjAtMDktMDUiLCJ2aXNhcyI6W3sic3ViY2xhc3MiOiJvdGhlci10ZW1wb3JhcnkiLCJmcm9tIjoiMjAyNi0xMS0yMCJ9XSwidHJpcHMiOltdLCJsb2NhdGlvbkF0QXBwbGljYXRpb24iOiJvbnNob3JlIiwibG9jYXRpb25BdERlY2lzaW9uIjoib25zaG9yZSIsInBlcm1pc3NpYmxlT25zaG9yZVZpc2EiOnRydWUsIm5vRnVydGhlclN0YXkiOiJ3YWl2ZXItcGVuZGluZyIsInNlY3Rpb240OEhpc3RvcnkiOiJub25lIiwiY2l0aXplbnNoaXAiOnsibWVkaWNhbEJyYW5jaCI6Im5vbmUifSwiZmVlcyI6eyJwYWNpZmljUmVnaW9uYWxQYXNzcG9ydCI6ZmFsc2UsImFkZGl0aW9uYWxBZHVsdHMiOjEsImFkZGl0aW9uYWxNaW5vcnMiOjEsImNoYXJnZWFibGVQcmltYXJ5QXBwbGljYW50IjpmYWxzZSwiY2hhcmdlYWJsZUFkZGl0aW9uYWxBZHVsdHMiOjAsInBhcnRuZXJDYXRlZ29yeSI6Im9yZGluYXJ5IiwicmVnaW9uYWxQb3NpdGlvbiI6ZmFsc2UsImVtcGxveWVyQW5udWFsVHVybm92ZXIiOjEwMDAwMDAwLCJjaXRpemVuc2hpcCI6eyJjb25jZXNzaW9uQ2FyZCI6Im5vbmUiLCJvdGhlckV4ZW1wdGlvbiI6ZmFsc2UsInF1YWxpZnlpbmdQZXJtYW5lbnRGb3JjZXNEYXlzIjowLCJwcmV2aW91c0FwcGxpY2F0aW9uV2l0aFRlc3QiOiJub25lIn19LCJlbmdsaXNoIjp7InBhc3Nwb3J0IjoiR0IifSwicGF0aHdheSI6IkFVLTE4Ni1ERSJ9fQ",
+      "outputs": {
+        "en": {
+          "direct": {
+            "result": "KY0-rwDBLywwUp8zn09bq8NxTaHqRHbYGR1EoPlwEYY",
+            "pathways": {
+              "au.current-law-2026-11/AU-186-DE": "qYD-i3BlpqX_YSMnvrPJGa27S3dzVVNwrl7hLpVb4Po"
+            }
+          },
+          "web": {
+            "result": "KY0-rwDBLywwUp8zn09bq8NxTaHqRHbYGR1EoPlwEYY",
+            "pathways": {
+              "au.current-law-2026-11/AU-186-DE": "dwwOmRfkZLMzBVu3DYF3t4qm_u350ceIj54cFtHkZ4M"
+            }
+          }
+        },
+        "zh-CN": {
+          "direct": {
+            "result": "dTBgvrN2vCCTXye-edlnkGpy35IUYN06w9ZpLFb5zfg",
+            "pathways": {
+              "au.current-law-2026-11/AU-186-DE": "243kaVv9688pOvii8seqRNgv1Y3-NHM8xAs0YYIdSL4"
+            }
+          },
+          "web": {
+            "result": "dTBgvrN2vCCTXye-edlnkGpy35IUYN06w9ZpLFb5zfg",
+            "pathways": {
+              "au.current-law-2026-11/AU-186-DE": "OidQG_oUkdZz_3aVSC9exD9uFrTe8eWGQ-c01k8f4u8"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "older visitor with only a general skilled waiver answer offshore",
+      "link": "eyJjb3VudHJ5IjoiYXUiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJjb21wbGV0ZWQiOnRydWUsInN0ZXAiOjYsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0zMCIsImRhdGVPZkJpcnRoIjoiMTk5MC0wNy0xMiIsImZpcnN0QXJyaXZhbCI6IjIwMjAtMDktMDUiLCJ2aXNhcyI6W3sic3ViY2xhc3MiOiJvdGhlci10ZW1wb3JhcnkiLCJmcm9tIjoiMjAyNi0xMS0yMCJ9XSwidHJpcHMiOltdLCJsb2NhdGlvbkF0QXBwbGljYXRpb24iOiJvZmZzaG9yZSIsImxvY2F0aW9uQXREZWNpc2lvbiI6Im9uc2hvcmUiLCJwZXJtaXNzaWJsZU9uc2hvcmVWaXNhIjp0cnVlLCJub0Z1cnRoZXJTdGF5Ijoid2FpdmVkLXNraWxsZWQiLCJzZWN0aW9uNDhIaXN0b3J5Ijoibm9uZSIsImNpdGl6ZW5zaGlwIjp7Im1lZGljYWxCcmFuY2giOiJub25lIn0sImZlZXMiOnsicGFjaWZpY1JlZ2lvbmFsUGFzc3BvcnQiOmZhbHNlLCJhZGRpdGlvbmFsQWR1bHRzIjoxLCJhZGRpdGlvbmFsTWlub3JzIjoxLCJjaGFyZ2VhYmxlUHJpbWFyeUFwcGxpY2FudCI6ZmFsc2UsImNoYXJnZWFibGVBZGRpdGlvbmFsQWR1bHRzIjowLCJwYXJ0bmVyQ2F0ZWdvcnkiOiJvcmRpbmFyeSIsInJlZ2lvbmFsUG9zaXRpb24iOmZhbHNlLCJlbXBsb3llckFubnVhbFR1cm5vdmVyIjoxMDAwMDAwMCwiY2l0aXplbnNoaXAiOnsiY29uY2Vzc2lvbkNhcmQiOiJub25lIiwib3RoZXJFeGVtcHRpb24iOmZhbHNlLCJxdWFsaWZ5aW5nUGVybWFuZW50Rm9yY2VzRGF5cyI6MCwicHJldmlvdXNBcHBsaWNhdGlvbldpdGhUZXN0Ijoibm9uZSJ9fSwiZW5nbGlzaCI6eyJwYXNzcG9ydCI6IkdCIn0sInBhdGh3YXkiOiJBVS04NTgifX0",
+      "outputs": {
+        "en": {
+          "direct": {
+            "result": "8oKbppXHaKGyhl97iR87mwuCFVlJuOUucCx8pNHIdnY",
+            "pathways": {
+              "au.current-law-2026-11/AU-858": "xOsmwAy-iWi0fjN0Yh5L-L0o1qBOEK4Z0DYUkqtG20o"
+            }
+          },
+          "web": {
+            "result": "8oKbppXHaKGyhl97iR87mwuCFVlJuOUucCx8pNHIdnY",
+            "pathways": {
+              "au.current-law-2026-11/AU-858": "-8UFh3rWKh7Gi0H9uGChIzql94iEvG7CWy5_PI70KOc"
+            }
+          }
+        },
+        "zh-CN": {
+          "direct": {
+            "result": "u7uQ5chpNddBGKDNyQdYEi66oHqpS45sZqCEH7eIuDE",
+            "pathways": {
+              "au.current-law-2026-11/AU-858": "eNqNHaxjyeKdhHeJfBO8Ua_bhg9HLNdhk4O3FGIyo3g"
+            }
+          },
+          "web": {
+            "result": "u7uQ5chpNddBGKDNyQdYEi66oHqpS45sZqCEH7eIuDE",
+            "pathways": {
+              "au.current-law-2026-11/AU-858": "EsXAu9WBm7mUOCf0xBH0vGOFW8ctr1-i5Ec8q8-t0kA"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "old authorised paper RRV for former-citizen",
+      "link": "eyJjb3VudHJ5IjoiYXUiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJjb21wbGV0ZWQiOnRydWUsInN0ZXAiOjYsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMi0wMSIsImRhdGVPZkJpcnRoIjoiMTk5MC0wNy0xMiIsImZpcnN0QXJyaXZhbCI6IjIwMjAtMDktMDUiLCJ2aXNhcyI6W3sic3ViY2xhc3MiOiJvdGhlci10ZW1wb3JhcnkiLCJmcm9tIjoiMjAyMC0wOC0yOCIsInRvIjoiMjAyMy0wNi0zMCJ9LHsic3ViY2xhc3MiOiI0OTEiLCJmcm9tIjoiMjAyMy0wNy0wMSJ9XSwidHJpcHMiOlt7ImRlcGFydGVkIjoiMjAyMy0wMi0wMSIsInJldHVybmVkIjoiMjAyMy0wMi0xMiJ9XSwibG9jYXRpb25BdEFwcGxpY2F0aW9uIjoib25zaG9yZSIsImxvY2F0aW9uQXREZWNpc2lvbiI6Im9uc2hvcmUiLCJwZXJtaXNzaWJsZU9uc2hvcmVWaXNhIjp0cnVlLCJub0Z1cnRoZXJTdGF5IjoiY2xlYXIiLCJzZWN0aW9uNDhIaXN0b3J5Ijoibm9uZSIsInBhcnRuZXIiOnsic3RyZWFtIjoib25zaG9yZSIsIm9uc2hvcmVTdGF0dXMiOiJzdWJzdGFudGl2ZSJ9LCJjaXRpemVuc2hpcCI6eyJtZWRpY2FsQnJhbmNoIjoibm9uZSJ9LCJmZWVzIjp7InBhY2lmaWNSZWdpb25hbFBhc3Nwb3J0IjpmYWxzZSwiYWRkaXRpb25hbEFkdWx0cyI6MSwiYWRkaXRpb25hbE1pbm9ycyI6MSwiY2hhcmdlYWJsZVByaW1hcnlBcHBsaWNhbnQiOmZhbHNlLCJjaGFyZ2VhYmxlQWRkaXRpb25hbEFkdWx0cyI6MCwicGFydG5lckNhdGVnb3J5Ijoib3JkaW5hcnkiLCJyZWdpb25hbFBvc2l0aW9uIjpmYWxzZSwiZW1wbG95ZXJBbm51YWxUdXJub3ZlciI6MTAwMDAwMDAsImNpdGl6ZW5zaGlwIjp7ImNvbmNlc3Npb25DYXJkIjoibm9uZSIsIm90aGVyRXhlbXB0aW9uIjpmYWxzZSwicXVhbGlmeWluZ1Blcm1hbmVudEZvcmNlc0RheXMiOjAsInByZXZpb3VzQXBwbGljYXRpb25XaXRoVGVzdCI6Im5vbmUifX0sImVuZ2xpc2giOnsicGFzc3BvcnQiOiJHQiJ9LCJwYXRod2F5IjoiQVUtUlJWIiwicnJ2Ijp7InN0YXR1cyI6ImZvcm1lci1jaXRpemVuIn19fQ",
+      "outputs": {
+        "en": {
+          "direct": {
+            "result": "5HmI7jKuaoZKjG5gA1bK0EakEFV_ZJNXm1aWIe5v-YI",
+            "pathways": {
+              "au.current-law-2026-11/AU-RRV": "HjJnwQCIgs6Az788ayWHvJDxG3witmPFpJXB8KblEK4"
+            }
+          },
+          "web": {
+            "result": "5HmI7jKuaoZKjG5gA1bK0EakEFV_ZJNXm1aWIe5v-YI",
+            "pathways": {
+              "au.current-law-2026-11/AU-RRV": "DB2aN1YZmG9wt1pGc6OiLRYMipF1q6rxgsG1ZpGKoHc"
+            }
+          }
+        },
+        "zh-CN": {
+          "direct": {
+            "result": "x88lMSqDTphRqyH-sjOWno3Ak5QyMEGtCxtWBEYkSLQ",
+            "pathways": {
+              "au.current-law-2026-11/AU-RRV": "_ajjbLCecNVUCeT_ZQ2RsdAuTtSJMJP2YjrDwN0Q-nQ"
+            }
+          },
+          "web": {
+            "result": "x88lMSqDTphRqyH-sjOWno3Ak5QyMEGtCxtWBEYkSLQ",
+            "pathways": {
+              "au.current-law-2026-11/AU-RRV": "kTBKhdI4aucwHsk9Vx_TFb_Gca-7BYiVBVWOg_MdJQ4"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "old authorised paper RRV for former-pr",
+      "link": "eyJjb3VudHJ5IjoiYXUiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJjb21wbGV0ZWQiOnRydWUsInN0ZXAiOjYsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMi0wMSIsImRhdGVPZkJpcnRoIjoiMTk5MC0wNy0xMiIsImZpcnN0QXJyaXZhbCI6IjIwMjAtMDktMDUiLCJ2aXNhcyI6W3sic3ViY2xhc3MiOiJvdGhlci10ZW1wb3JhcnkiLCJmcm9tIjoiMjAyMC0wOC0yOCIsInRvIjoiMjAyMy0wNi0zMCJ9LHsic3ViY2xhc3MiOiI0OTEiLCJmcm9tIjoiMjAyMy0wNy0wMSJ9XSwidHJpcHMiOlt7ImRlcGFydGVkIjoiMjAyMy0wMi0wMSIsInJldHVybmVkIjoiMjAyMy0wMi0xMiJ9XSwibG9jYXRpb25BdEFwcGxpY2F0aW9uIjoib25zaG9yZSIsImxvY2F0aW9uQXREZWNpc2lvbiI6Im9uc2hvcmUiLCJwZXJtaXNzaWJsZU9uc2hvcmVWaXNhIjp0cnVlLCJub0Z1cnRoZXJTdGF5IjoiY2xlYXIiLCJzZWN0aW9uNDhIaXN0b3J5Ijoibm9uZSIsInBhcnRuZXIiOnsic3RyZWFtIjoib25zaG9yZSIsIm9uc2hvcmVTdGF0dXMiOiJzdWJzdGFudGl2ZSJ9LCJjaXRpemVuc2hpcCI6eyJtZWRpY2FsQnJhbmNoIjoibm9uZSJ9LCJmZWVzIjp7InBhY2lmaWNSZWdpb25hbFBhc3Nwb3J0IjpmYWxzZSwiYWRkaXRpb25hbEFkdWx0cyI6MSwiYWRkaXRpb25hbE1pbm9ycyI6MSwiY2hhcmdlYWJsZVByaW1hcnlBcHBsaWNhbnQiOmZhbHNlLCJjaGFyZ2VhYmxlQWRkaXRpb25hbEFkdWx0cyI6MCwicGFydG5lckNhdGVnb3J5Ijoib3JkaW5hcnkiLCJwYXBlclJldHVybkFwcGxpY2F0aW9uIjp0cnVlLCJyZWdpb25hbFBvc2l0aW9uIjpmYWxzZSwiZW1wbG95ZXJBbm51YWxUdXJub3ZlciI6MTAwMDAwMDAsImNpdGl6ZW5zaGlwIjp7ImNvbmNlc3Npb25DYXJkIjoibm9uZSIsIm90aGVyRXhlbXB0aW9uIjpmYWxzZSwicXVhbGlmeWluZ1Blcm1hbmVudEZvcmNlc0RheXMiOjAsInByZXZpb3VzQXBwbGljYXRpb25XaXRoVGVzdCI6Im5vbmUifX0sImVuZ2xpc2giOnsicGFzc3BvcnQiOiJHQiJ9LCJwYXRod2F5IjoiQVUtUlJWIiwicnJ2Ijp7InN0YXR1cyI6ImZvcm1lci1wciJ9fX0",
+      "outputs": {
+        "en": {
+          "direct": {
+            "result": "T4T8bJB2Ih8Jxou4quKSYVb3Jv318uoFP6zoBwVl-LE",
+            "pathways": {
+              "au.current-law-2026-11/AU-RRV": "kHuwYlH0vILmpIWsCSrYoap93ZEhYriONhy5RircjbI"
+            }
+          },
+          "web": {
+            "result": "T4T8bJB2Ih8Jxou4quKSYVb3Jv318uoFP6zoBwVl-LE",
+            "pathways": {
+              "au.current-law-2026-11/AU-RRV": "YzxA65oVA_5OtFPkmv5GA6PKT9ZzrLflyawUiDNxyA8"
+            }
+          }
+        },
+        "zh-CN": {
+          "direct": {
+            "result": "MfPQyNCEiZROT-Cx3pJOGnboeDXNVsSc7lzqfv4G54o",
+            "pathways": {
+              "au.current-law-2026-11/AU-RRV": "Js-AYqDcWM87MVbF-zhSJJLc6nO1VsidBQmyBKTUyTI"
+            }
+          },
+          "web": {
+            "result": "MfPQyNCEiZROT-Cx3pJOGnboeDXNVsSc7lzqfv4G54o",
+            "pathways": {
+              "au.current-law-2026-11/AU-RRV": "JgIhTdUUJBM0YFmLXRtn6ora5CGttjeG4uZkpn6HT-U"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "legacy proposed 820 overlapping summary answers",
+      "link": "eyJjb3VudHJ5IjoiYXUiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo1LCJjb21wbGV0ZWQiOnRydWUsInBhdGh3YXkiOiJBVS1QQVJUTkVSIiwic2ltdWxhdGlvbkRhdGUiOiIyMDI2LTExLTIzIiwiZmlyc3RBcnJpdmFsIjoiMjAyNi0xMS0wNSIsImxvY2F0aW9uQXRBcHBsaWNhdGlvbiI6Im9uc2hvcmUiLCJ0cmlwcyI6W10sInZpc2FzIjpbeyJzdWJjbGFzcyI6Im90aGVyLXRlbXBvcmFyeSIsImZyb20iOiIyMDI2LTExLTAxIn1dLCJub0Z1cnRoZXJTdGF5Ijoid2FpdmVyLXBlbmRpbmciLCJwYXJ0bmVyIjp7InN0cmVhbSI6Im9uc2hvcmUiLCJvbnNob3JlU3RhdHVzIjoic3Vic3RhbnRpdmUiLCJub0Z1cnRoZXJTdGF5Ijoid2FpdmVkLWdlbmVyYWwifX19",
+      "outputs": {
+        "en": {
+          "direct": {
+            "result": "EwFqXnGolS4U5hfBo0yK8J1159-4MAsQlOkdoDGszA4",
+            "pathways": {
+              "au.current-law-2026-11/AU-PARTNER": "PKBy2fO764THjssIAFthb_naHfEIrgUzHrIU6uACcao"
+            }
+          },
+          "web": {
+            "result": "EwFqXnGolS4U5hfBo0yK8J1159-4MAsQlOkdoDGszA4",
+            "pathways": {
+              "au.current-law-2026-11/AU-PARTNER": "-1SpcgFz950LSjiJZZ2ZFhK8pq-rUX8Zvw_Gr2ul5_4"
+            }
+          }
+        },
+        "zh-CN": {
+          "direct": {
+            "result": "LaTvQoFqQzHNuFUMqVqUto1Ugowk3113KIGtQay_ruY",
+            "pathways": {
+              "au.current-law-2026-11/AU-PARTNER": "Bvq4YYYgjTEBes90mFEnNPQsX8s0bEG0wWITMVi15gw"
+            }
+          },
+          "web": {
+            "result": "LaTvQoFqQzHNuFUMqVqUto1Ugowk3113KIGtQay_ruY",
+            "pathways": {
+              "au.current-law-2026-11/AU-PARTNER": "wmGzk28TjNDUVftpZxOe9_VVixNmivOxrh0dJ1moozw"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "legacy 820 same-day historical summaries",
+      "link": "eyJjb3VudHJ5IjoiYXUiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo1LCJjb21wbGV0ZWQiOnRydWUsInBhdGh3YXkiOiJBVS1QQVJUTkVSIiwic2ltdWxhdGlvbkRhdGUiOiIyMDI2LTExLTIzIiwiZmlyc3RBcnJpdmFsIjoiMjAyNi0xMS0wNSIsImxvY2F0aW9uQXRBcHBsaWNhdGlvbiI6Im9uc2hvcmUiLCJ0cmlwcyI6W10sInZpc2FzIjpbeyJzdWJjbGFzcyI6Im90aGVyLXRlbXBvcmFyeSIsImZyb20iOiIyMDI2LTExLTAxIn1dLCJub0Z1cnRoZXJTdGF5Ijoid2FpdmVyLXBlbmRpbmciLCJwYXJ0bmVyIjp7InN0cmVhbSI6Im9uc2hvcmUiLCJvbnNob3JlU3RhdHVzIjoic3Vic3RhbnRpdmUiLCJub0Z1cnRoZXJTdGF5Ijoid2FpdmVkLWdlbmVyYWwifSwicGFydG5lckFwcGxpY2F0aW9uIjp7InN0cmVhbSI6Im9uc2hvcmUiLCJsb2RnZWQiOiIyMDI2LTExLTIzIn19fQ",
+      "outputs": {
+        "en": {
+          "direct": {
+            "result": "EwFqXnGolS4U5hfBo0yK8J1159-4MAsQlOkdoDGszA4",
+            "pathways": {
+              "au.current-law-2026-11/AU-PARTNER": "PKBy2fO764THjssIAFthb_naHfEIrgUzHrIU6uACcao"
+            }
+          },
+          "web": {
+            "result": "EwFqXnGolS4U5hfBo0yK8J1159-4MAsQlOkdoDGszA4",
+            "pathways": {
+              "au.current-law-2026-11/AU-PARTNER": "-1SpcgFz950LSjiJZZ2ZFhK8pq-rUX8Zvw_Gr2ul5_4"
+            }
+          }
+        },
+        "zh-CN": {
+          "direct": {
+            "result": "LaTvQoFqQzHNuFUMqVqUto1Ugowk3113KIGtQay_ruY",
+            "pathways": {
+              "au.current-law-2026-11/AU-PARTNER": "Bvq4YYYgjTEBes90mFEnNPQsX8s0bEG0wWITMVi15gw"
+            }
+          },
+          "web": {
+            "result": "LaTvQoFqQzHNuFUMqVqUto1Ugowk3113KIGtQay_ruY",
+            "pathways": {
+              "au.current-law-2026-11/AU-PARTNER": "wmGzk28TjNDUVftpZxOe9_VVixNmivOxrh0dJ1moozw"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "legacy 820 earlier historical summary",
+      "link": "eyJjb3VudHJ5IjoiYXUiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo1LCJjb21wbGV0ZWQiOnRydWUsInBhdGh3YXkiOiJBVS1QQVJUTkVSIiwic2ltdWxhdGlvbkRhdGUiOiIyMDI2LTExLTIzIiwiZmlyc3RBcnJpdmFsIjoiMjAyNi0xMS0wNSIsImxvY2F0aW9uQXRBcHBsaWNhdGlvbiI6Im9uc2hvcmUiLCJ0cmlwcyI6W10sInZpc2FzIjpbeyJzdWJjbGFzcyI6Im90aGVyLXRlbXBvcmFyeSIsImZyb20iOiIyMDI2LTExLTAxIn1dLCJwYXJ0bmVyIjp7InN0cmVhbSI6Im9uc2hvcmUiLCJvbnNob3JlU3RhdHVzIjoic3Vic3RhbnRpdmUiLCJub0Z1cnRoZXJTdGF5Ijoid2FpdmVkLWdlbmVyYWwifSwicGFydG5lckFwcGxpY2F0aW9uIjp7InN0cmVhbSI6Im9uc2hvcmUiLCJsb2RnZWQiOiIyMDI2LTExLTIyIn19fQ",
+      "outputs": {
+        "en": {
+          "direct": {
+            "result": "mnsDYzMDtG8jeI4D0M4CDpV2QIY1mVetSUV5qzcpYwo",
+            "pathways": {
+              "au.current-law-2026-11/AU-PARTNER": "stHfWRJ3iuYzM6fXOFyrDqL9_PJXXsHbLRDHNLOYsAE"
+            }
+          },
+          "web": {
+            "result": "mnsDYzMDtG8jeI4D0M4CDpV2QIY1mVetSUV5qzcpYwo",
+            "pathways": {
+              "au.current-law-2026-11/AU-PARTNER": "cT7tinugkYZt8CGFEJRS7rgK-USF5maYwXj7MmRgp48"
+            }
+          }
+        },
+        "zh-CN": {
+          "direct": {
+            "result": "GuyDGWr5zrVfS7oLxXLgEHTSj4yvqxRkBY3cvngJXkE",
+            "pathways": {
+              "au.current-law-2026-11/AU-PARTNER": "MIzxEUGqLsQpan-TK-7fH0nPUIZkwBME3FaArxSkP70"
+            }
+          },
+          "web": {
+            "result": "GuyDGWr5zrVfS7oLxXLgEHTSj4yvqxRkBY3cvngJXkE",
+            "pathways": {
+              "au.current-law-2026-11/AU-PARTNER": "8aMseQcEO2wYla6ZtE5IfXyWrJx5ShrKL8_fISrvlkI"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "dated paper answer true",
+      "raw": {
+        "version": 1,
+        "completed": true,
+        "step": 1,
+        "simulationDate": "2026-12-02",
+        "pathway": "AU-RRV",
+        "rrv": {
+          "status": "current-pr"
+        },
+        "fees": {
+          "pacificRegionalPassport": false,
+          "paperReturnApplication": true,
+          "paperReturnChargeExemption": {
+            "paperReturnChargeExempt": true,
+            "paperReturnChargeEvidenceDate": "2026-12-01"
+          }
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoiYXUiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJjb21wbGV0ZWQiOnRydWUsInN0ZXAiOjEsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMi0wMiIsInBhdGh3YXkiOiJBVS1SUlYiLCJycnYiOnsic3RhdHVzIjoiY3VycmVudC1wciJ9LCJmZWVzIjp7InBhY2lmaWNSZWdpb25hbFBhc3Nwb3J0IjpmYWxzZSwicGFwZXJSZXR1cm5BcHBsaWNhdGlvbiI6dHJ1ZX19fQ",
+      "outputs": {
+        "en": {
+          "direct": {
+            "result": "T4T8bJB2Ih8Jxou4quKSYVb3Jv318uoFP6zoBwVl-LE",
+            "pathways": {
+              "au.current-law-2026-11/AU-RRV": "0_EB1w4MwnDfhm-8-_3ULqawMXXLaeNPU_tp16vCpIU"
+            }
+          },
+          "web": {
+            "result": "T4T8bJB2Ih8Jxou4quKSYVb3Jv318uoFP6zoBwVl-LE",
+            "pathways": {
+              "au.current-law-2026-11/AU-RRV": "VJSCj0Is8kYf348HXT5qIbnNf6qX2hzgDPg9y3I-ajg"
+            }
+          },
+          "restored": {
+            "result": "5HmI7jKuaoZKjG5gA1bK0EakEFV_ZJNXm1aWIe5v-YI",
+            "pathways": {
+              "au.current-law-2026-11/AU-RRV": "NVY1iE0V3PAor_Q0CPvaDw1In6kbMkVa9OEhN5EjkOo"
+            }
+          },
+          "oldComparison": {
+            "result": "T4T8bJB2Ih8Jxou4quKSYVb3Jv318uoFP6zoBwVl-LE",
+            "pathways": {
+              "au.current-law-2026-11/AU-RRV": "Ymx_s4oA5CSSg-UvbKzXUAlZesVM7GcMGInpC6fB-MM"
+            }
+          }
+        },
+        "zh-CN": {
+          "direct": {
+            "result": "MfPQyNCEiZROT-Cx3pJOGnboeDXNVsSc7lzqfv4G54o",
+            "pathways": {
+              "au.current-law-2026-11/AU-RRV": "7LSey7NWrxxWWHlYRuwAppdiu7Hvtwrrer_-rjd2Afw"
+            }
+          },
+          "web": {
+            "result": "MfPQyNCEiZROT-Cx3pJOGnboeDXNVsSc7lzqfv4G54o",
+            "pathways": {
+              "au.current-law-2026-11/AU-RRV": "J-mKbj-FwtaSbgl3dwJEkaSbyOZBsCkg-xEvyyyPoMY"
+            }
+          },
+          "restored": {
+            "result": "x88lMSqDTphRqyH-sjOWno3Ak5QyMEGtCxtWBEYkSLQ",
+            "pathways": {
+              "au.current-law-2026-11/AU-RRV": "xO0VPGiAtvFWBeEKdLJ-AZJ1X0lrBA_Tpw5Z7D97naU"
+            }
+          },
+          "oldComparison": {
+            "result": "MfPQyNCEiZROT-Cx3pJOGnboeDXNVsSc7lzqfv4G54o",
+            "pathways": {
+              "au.current-law-2026-11/AU-RRV": "mOHBi28IeDe7-huwR-ekhQW56L38_vKxeK5qS1ZgeI4"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "dated paper answer false",
+      "raw": {
+        "version": 1,
+        "completed": true,
+        "step": 1,
+        "simulationDate": "2026-12-02",
+        "pathway": "AU-RRV",
+        "rrv": {
+          "status": "current-pr"
+        },
+        "fees": {
+          "pacificRegionalPassport": false,
+          "paperReturnApplication": true,
+          "paperReturnChargeExemption": {
+            "paperReturnChargeExempt": false,
+            "paperReturnChargeEvidenceDate": "2026-12-01"
+          }
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoiYXUiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJjb21wbGV0ZWQiOnRydWUsInN0ZXAiOjEsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMi0wMiIsInBhdGh3YXkiOiJBVS1SUlYiLCJycnYiOnsic3RhdHVzIjoiY3VycmVudC1wciJ9LCJmZWVzIjp7InBhY2lmaWNSZWdpb25hbFBhc3Nwb3J0IjpmYWxzZSwicGFwZXJSZXR1cm5BcHBsaWNhdGlvbiI6dHJ1ZX19fQ",
+      "outputs": {
+        "en": {
+          "direct": {
+            "result": "T4T8bJB2Ih8Jxou4quKSYVb3Jv318uoFP6zoBwVl-LE",
+            "pathways": {
+              "au.current-law-2026-11/AU-RRV": "0_EB1w4MwnDfhm-8-_3ULqawMXXLaeNPU_tp16vCpIU"
+            }
+          },
+          "web": {
+            "result": "T4T8bJB2Ih8Jxou4quKSYVb3Jv318uoFP6zoBwVl-LE",
+            "pathways": {
+              "au.current-law-2026-11/AU-RRV": "VJSCj0Is8kYf348HXT5qIbnNf6qX2hzgDPg9y3I-ajg"
+            }
+          },
+          "restored": {
+            "result": "5HmI7jKuaoZKjG5gA1bK0EakEFV_ZJNXm1aWIe5v-YI",
+            "pathways": {
+              "au.current-law-2026-11/AU-RRV": "QBNsTN2ONAnPMXh_oHOAxL0_qKaJps4rZDIcc6Fy4d8"
+            }
+          },
+          "oldComparison": {
+            "result": "T4T8bJB2Ih8Jxou4quKSYVb3Jv318uoFP6zoBwVl-LE",
+            "pathways": {
+              "au.current-law-2026-11/AU-RRV": "Ymx_s4oA5CSSg-UvbKzXUAlZesVM7GcMGInpC6fB-MM"
+            }
+          }
+        },
+        "zh-CN": {
+          "direct": {
+            "result": "MfPQyNCEiZROT-Cx3pJOGnboeDXNVsSc7lzqfv4G54o",
+            "pathways": {
+              "au.current-law-2026-11/AU-RRV": "7LSey7NWrxxWWHlYRuwAppdiu7Hvtwrrer_-rjd2Afw"
+            }
+          },
+          "web": {
+            "result": "MfPQyNCEiZROT-Cx3pJOGnboeDXNVsSc7lzqfv4G54o",
+            "pathways": {
+              "au.current-law-2026-11/AU-RRV": "J-mKbj-FwtaSbgl3dwJEkaSbyOZBsCkg-xEvyyyPoMY"
+            }
+          },
+          "restored": {
+            "result": "x88lMSqDTphRqyH-sjOWno3Ak5QyMEGtCxtWBEYkSLQ",
+            "pathways": {
+              "au.current-law-2026-11/AU-RRV": "rlvZVqVMxzCTJKxTJGoxjXBdX93DGePEXn97TT60fQo"
+            }
+          },
+          "oldComparison": {
+            "result": "MfPQyNCEiZROT-Cx3pJOGnboeDXNVsSc7lzqfv4G54o",
+            "pathways": {
+              "au.current-law-2026-11/AU-RRV": "mOHBi28IeDe7-huwR-ekhQW56L38_vKxeK5qS1ZgeI4"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "dated onshore standard partner answer",
+      "raw": {
+        "version": 1,
+        "completed": true,
+        "step": 5,
+        "simulationDate": "2026-12-02",
+        "pathway": "AU-PARTNER",
+        "partner": {
+          "stream": "onshore"
+        },
+        "fees": {
+          "pacificRegionalPassport": false,
+          "additionalAdults": 0,
+          "additionalMinors": 0,
+          "partnerCategory": "ordinary",
+          "partnerOnshoreStandardFeeConfirmedOn": "2026-12-01"
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoiYXUiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJjb21wbGV0ZWQiOnRydWUsInN0ZXAiOjUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMi0wMiIsInBhdGh3YXkiOiJBVS1QQVJUTkVSIiwicGFydG5lciI6eyJzdHJlYW0iOiJvbnNob3JlIn0sImZlZXMiOnsicGFjaWZpY1JlZ2lvbmFsUGFzc3BvcnQiOmZhbHNlLCJhZGRpdGlvbmFsQWR1bHRzIjowLCJhZGRpdGlvbmFsTWlub3JzIjowLCJwYXJ0bmVyQ2F0ZWdvcnkiOiJvcmRpbmFyeSJ9fX0",
+      "outputs": {
+        "en": {
+          "direct": {
+            "result": "RmQxXVHdOQ2wr_RVMhdVOj4VBjNwNSZUDCDiSo9deAw",
+            "pathways": {
+              "au.current-law-2026-11/AU-PARTNER": "qVPqar7HBDoQ8YRqkx72VOaqzqoVnV4gv6poRN9C8Yw"
+            }
+          },
+          "web": {
+            "result": "RmQxXVHdOQ2wr_RVMhdVOj4VBjNwNSZUDCDiSo9deAw",
+            "pathways": {
+              "au.current-law-2026-11/AU-PARTNER": "biIJIf1_mGvBqMS2s8eYwWjPx-IUR0AlRyWrfxZkJOI"
+            }
+          },
+          "restored": {
+            "result": "RmQxXVHdOQ2wr_RVMhdVOj4VBjNwNSZUDCDiSo9deAw",
+            "pathways": {
+              "au.current-law-2026-11/AU-PARTNER": "0t6z6JSvJdYFzf5X7ncNLPe44_THFfFDNV35N_J_ARk"
+            }
+          },
+          "oldComparison": {
+            "result": "EQPjGRennBeXzF2z4Fy8Pb7UDuM_5LPrEbfXOJyNsvQ",
+            "pathways": {
+              "au.current-law-2026-11/AU-PARTNER": "BoFiXOhc7MxW5l6mpI-kasekK8w8uv2LaTVwoHaZRXU"
+            }
+          }
+        },
+        "zh-CN": {
+          "direct": {
+            "result": "hRi6CE4KMFKj2n_kaKukTFGdCLi2O4vRtlA52Ab8G3U",
+            "pathways": {
+              "au.current-law-2026-11/AU-PARTNER": "EJJrxbDQC-SJOhBrVlLI5uaQj_yerT1Vy6ybFR2puAc"
+            }
+          },
+          "web": {
+            "result": "hRi6CE4KMFKj2n_kaKukTFGdCLi2O4vRtlA52Ab8G3U",
+            "pathways": {
+              "au.current-law-2026-11/AU-PARTNER": "I5YoondAVNv5qB5slGCdv2CMxNbGKZOCB9vTXaYBVJg"
+            }
+          },
+          "restored": {
+            "result": "hRi6CE4KMFKj2n_kaKukTFGdCLi2O4vRtlA52Ab8G3U",
+            "pathways": {
+              "au.current-law-2026-11/AU-PARTNER": "AaBaToqYnyZ9NR3BXCqPW44gb_EofKQ6b5AvxEPBmDs"
+            }
+          },
+          "oldComparison": {
+            "result": "NNjlGZADMQCxUuVUIAJBYCT4D8ugY3NuwMOor2SVfQo",
+            "pathways": {
+              "au.current-law-2026-11/AU-PARTNER": "X8wiW6HCBdLDdgujiGhCDelnqIdBvod0QB8CC_tLmLw"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "dated offshore standard partner answer",
+      "raw": {
+        "version": 1,
+        "completed": true,
+        "step": 5,
+        "simulationDate": "2026-12-02",
+        "pathway": "AU-PARTNER",
+        "partner": {
+          "stream": "offshore"
+        },
+        "fees": {
+          "pacificRegionalPassport": false,
+          "additionalAdults": 0,
+          "additionalMinors": 0,
+          "partnerCategory": "ordinary",
+          "partnerOffshoreStandardFeeConfirmedOn": "2026-12-01"
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoiYXUiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJjb21wbGV0ZWQiOnRydWUsInN0ZXAiOjUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMi0wMiIsInBhdGh3YXkiOiJBVS1QQVJUTkVSIiwicGFydG5lciI6eyJzdHJlYW0iOiJvZmZzaG9yZSJ9LCJmZWVzIjp7InBhY2lmaWNSZWdpb25hbFBhc3Nwb3J0IjpmYWxzZSwiYWRkaXRpb25hbEFkdWx0cyI6MCwiYWRkaXRpb25hbE1pbm9ycyI6MCwicGFydG5lckNhdGVnb3J5Ijoib3JkaW5hcnkifX19",
+      "outputs": {
+        "en": {
+          "direct": {
+            "result": "mnsDYzMDtG8jeI4D0M4CDpV2QIY1mVetSUV5qzcpYwo",
+            "pathways": {
+              "au.current-law-2026-11/AU-PARTNER": "Sz_vvIbFSK0eFz9RCdLCSNIA7lNFtd64I47VVdAOYQA"
+            }
+          },
+          "web": {
+            "result": "mnsDYzMDtG8jeI4D0M4CDpV2QIY1mVetSUV5qzcpYwo",
+            "pathways": {
+              "au.current-law-2026-11/AU-PARTNER": "TIGcSGlhhDitFRvOxNoniefHDGEO-tme3kcwqj4N3BI"
+            }
+          },
+          "restored": {
+            "result": "mnsDYzMDtG8jeI4D0M4CDpV2QIY1mVetSUV5qzcpYwo",
+            "pathways": {
+              "au.current-law-2026-11/AU-PARTNER": "5scBpoxl2gW0serTv5D2yjID9CbvH_O-9-1HPNzzrBE"
+            }
+          },
+          "oldComparison": {
+            "result": "B-_Fm9meuzcEwtFgqM0t7pzAGGcNKf_oYlJipaLmPug",
+            "pathways": {
+              "au.current-law-2026-11/AU-PARTNER": "LTHm8FRv4Y4_LX1SoaxQLYRJDKBqMs99d2VOO_gOGWs"
+            }
+          }
+        },
+        "zh-CN": {
+          "direct": {
+            "result": "GuyDGWr5zrVfS7oLxXLgEHTSj4yvqxRkBY3cvngJXkE",
+            "pathways": {
+              "au.current-law-2026-11/AU-PARTNER": "6OgsZCi3Hi-gKdPOHbv0_QFuulp63HpzZ51xnf9vktk"
+            }
+          },
+          "web": {
+            "result": "GuyDGWr5zrVfS7oLxXLgEHTSj4yvqxRkBY3cvngJXkE",
+            "pathways": {
+              "au.current-law-2026-11/AU-PARTNER": "I--Jms1shdNJpUSUElBBtZJ-gE3_GD5825551COMGgI"
+            }
+          },
+          "restored": {
+            "result": "GuyDGWr5zrVfS7oLxXLgEHTSj4yvqxRkBY3cvngJXkE",
+            "pathways": {
+              "au.current-law-2026-11/AU-PARTNER": "nAIg0UajxxwadNNaDiDBZ-osB0bSbyvuhZ929O95V1I"
+            }
+          },
+          "oldComparison": {
+            "result": "8VyOrur84eg_5xFBItfa6Yz1Lp5NEvQ2ot-aX9bpM0o",
+            "pathways": {
+              "au.current-law-2026-11/AU-PARTNER": "LGRb9UTNwrtc5-7E4snOKTcgVAqGPOepnqBdocjXf1s"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "endingLink": "eyJjb3VudHJ5IjoiYXUiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo2LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0wMy0wMSIsInBhdGh3YXkiOiJBVS0xOTEiLCJkYXRlT2ZCaXJ0aCI6IjE5OTItMDUtMjAiLCJmaXJzdEFycml2YWwiOiIyMDI0LTExLTA0IiwidmlzYXMiOlt7InN1YmNsYXNzIjoiNDkxIiwiZnJvbSI6IjIwMjQtMTEtMDQiLCJ0byI6IjIwMjktMTEtMDMifV0sInRyaXBzIjpbXSwibG9jYXRpb25BdEFwcGxpY2F0aW9uIjoib25zaG9yZSIsImxvY2F0aW9uQXREZWNpc2lvbiI6Im9uc2hvcmUiLCJub0Z1cnRoZXJTdGF5IjoiY2xlYXIiLCJ2aXNhQ29tcGxpYW5jZSI6ImNvbXBsaWVkIiwiZmVlcyI6eyJhZGRpdGlvbmFsQWR1bHRzIjowLCJhZGRpdGlvbmFsTWlub3JzIjowLCJwYWNpZmljUmVnaW9uYWxQYXNzcG9ydCI6ZmFsc2V9LCJyZWdpb25hbCI6eyJhc3Nlc3NtZW50WWVhcnMiOlsyMDI1XSwicmVnaW9uYWxDb25kaXRpb24iOiJjb21wbGllZCIsImNoYW5nZU5vdGljZSI6ImNvbXBsaWVkIiwiZXZpZGVuY2VBbmRJbnRlcnZpZXciOiJjb21wbGllZCJ9LCJwdWJsaWNJbnRlcmVzdCI6eyJvZmZpY2lhbFBhc3Nwb3J0Ijp0cnVlLCJjaGFyYWN0ZXIiOiJjbGVhci1oaXN0b3J5IiwiaGVhbHRoIjoibm8ta25vd24tY29uZGl0aW9uIiwicG9saWNlRG9jdW1lbnRzIjoib3V0c3RhbmRpbmciLCJzZWN1cml0eUFuZEZvcmVpZ25Qb2xpY3kiOiJjbGVhcmVkIiwiY3JpdGljYWxUZWNobm9sb2d5IjoiY2xlYXJlZCIsImNvbW1vbndlYWx0aERlYnQiOiJub25lIiwidmFsdWVzU2lnbmVkIjp0cnVlLCJpbnRlZ3JpdHkiOnsiaWRlbnRpdHlFc3RhYmxpc2hlZCI6dHJ1ZSwiYWNjdXJhdGVEb2N1bWVudHMiOnRydWUsImxhc3RJZGVudGl0eVJlZnVzYWwiOm51bGwsImxhc3REb2N1bWVudFJlZnVzYWwiOm51bGx9LCJyZXR1cm5CYW41MDAxIjpmYWxzZSwicmVtb3ZlZE9uIjpudWxsLCJzcG9uc29yZWRTdHVkeSI6eyJhcHBsaWVzIjpmYWxzZX0sInNldHRsZW1lbnRXaXRob3V0VW5kdWVEaWZmaWN1bHR5Ijp0cnVlLCJjaGlsZEludGVyZXN0c1NhdGlzZmllZCI6dHJ1ZX19fQ",
+  "game": {
+    "result": "azKmhV7vMVdC0UEvj7ZC4tYDcqz3gz2jSwxwHPPza30",
+    "pathways": {
+      "au.current-law-2026-11/AU-191": "shgYybpi4iJdU7jdSU-P1rWkJte9KUUw5Jv1cVz28VU"
+    }
+  }
+}
