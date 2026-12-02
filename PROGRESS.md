@@ -1774,6 +1774,13 @@
 | 1957 | 任务 154 审核建议（review154-3）：补 GitHub Pages 的 deploy job 与 Cloudflare 的 release job 的依赖和启动条件断言 | `scripts/release-gate.test.mjs` |
 | 1958 | 任务 154 报告补审核修正（review154-3）一节，修正稀疏检出验收描述并登记实际发布待核对项 | `docs/tasks/reports/154-low-audit-items.md` |
 | 2300 | 爱尔兰网页测试的慢用例超时由 30 秒放宽到 120 秒：CI 机器上"政策页列出全部待定细节"用例实际约 32 秒，main 的 check 因此失败、发布被跳过 | `apps/web/test/ireland.test.tsx` |
+
+## 2026-12-01 任务 164
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 2400 | 葡萄牙家庭团聚续期按 art. 101(2) 核对难民担保人及住房、生计豁免，附官方来源与主分支旧数据回归 | `packages/{engine,policy-data}`、`apps/web`、`docs/{SOURCES,pending-details}.md`、`docs/tasks/reports/164-pt-refugee-reunification.md` |
+| 2401 | 任务 164 审核修正（review164-1）：问卷、分享与引擎共用续期证据条件，过滤错期答项与豁免项并保留本机原答；ARI 卡推断续期同样核对难民豁免。补参考日期说明、SRC-690 归档定位与回归 | `packages/engine`、`apps/web`、`docs/{SOURCES,pending-details}.md`、`docs/tasks/reports/164-pt-refugee-reunification.md` |
 | 2380 | 任务 163：按 LTR 主申请人与家属的合格登记时间线核对 COVID 自动延期，复用公告参数，补来源、证据问卷、旧档和分享回归及任务报告 | 爱尔兰引擎、政策参数、问卷与测试，`docs/SOURCES.md`、`docs/pending-details.md`、`docs/tasks/reports/163-ie-ltr-timeline.md` |
 | 2381 | 任务 163 审核修正（review163-1）：按 ISD FAQ Q114 计第四次自动延期；C07 只计合格身份的同期登记；统一日期证据的问卷、请求和分享，重叠凭证去重及续签空档按 PD-555 待确认；补主分支旧草稿、旧链接与回归 | 爱尔兰引擎、政策参数、问卷和测试，`docs/{SOURCES,pending-details}.md`、`docs/tasks/reports/163-ie-ltr-timeline.md` |
 | 2382 | 任务 163 审核修正（review163-2）：延期答案仅覆盖作答时核对的日期；扩展评估范围时新日期待确认，问卷、本地草稿、请求与分享覆盖改期回归；说明 PD-555 空档的两种情形 | 爱尔兰 LTR 引擎、问卷、草稿与测试，`docs/pending-details.md` |
@@ -1788,3 +1795,4 @@
 | # | 改动描述 | 涉及文件 |
 | --- | --- | --- |
 | 2481 | 任务 168 审核修正（review168-1）：对比入口绑定完整本机草稿快照，旧链接和其他浏览器只读取随链接携带的答项。补重开、再分享、西班牙旧草稿与日本跨标签页和午夜回归 | `apps/web/components/{gap-summary,result-page,site-shell}.tsx`、`apps/web/lib/whatif.ts`、`apps/web/test/share-backup.test.tsx`、`apps/e2e/tests/japan.spec.ts`、`docs/tasks/reports/168-compare-local-draft.md` |
+| 2402 | 任务 164 合并冲突：采用任务 168 的本机草稿快照交接，移除葡萄牙专用的普通草稿链接匹配。回归覆盖改期复用证据及旧链接、公开分享和快照缺失时的答项隔离。 | `apps/web/components/whatif-lab.tsx`、`apps/web/lib/{whatif,portugal-whatif}.ts`、`apps/web/test/portugal.test.tsx`、`docs/tasks/reports/164-pt-refugee-reunification.md`、`PROGRESS.md` |

@@ -94,6 +94,11 @@ export type {
   PtTrip,
 } from './portugal';
 export { evaluatePortugalFull } from './portugal-full';
+export {
+  ptFamilyRenewalEvidenceUse,
+  ptInvestmentProcedure,
+  ptRefugeeSponsorOnDate,
+} from './portugal-full-common';
 export type {
   PtFamilyRenewalEvidence,
   PtFreeMovementEvidence,
