@@ -4,11 +4,16 @@ import type { CountryResult } from '@uk-immigration/engine';
 import { earnedSettlement2026_11 } from '@uk-immigration/policy-data';
 import { ResultPage } from '../components/result-page';
 import { ResultView } from '../components/result-view';
+import { QuestionnaireShell } from '../components/questionnaire-shell';
 import { SavedScenarios } from '../components/saved-scenarios';
+import { ShareLink } from '../components/share-link';
+import { SiteShell } from '../components/site-shell';
 import { WhatIfPageContent, WhatIfView } from '../components/whatif-lab';
 import { t } from '../i18n';
 import type { CountryDraft, CountryModule } from '../lib/country-module';
+import { japanSteps, type JapanDraft } from '../lib/japan-draft';
 import { japanModule as jp } from '../lib/japan-module';
+import type { JapanWhatIf } from '../lib/japan-whatif';
 import { newZealandModule as nz } from '../lib/new-zealand-module';
 import { readPageResult } from '../lib/page-result';
 import {
@@ -18,11 +23,12 @@ import {
   type Draft,
 } from '../lib/questionnaire';
 import { decodeDraft, encodeDraft } from '../lib/share';
+import { spainModule as es } from '../lib/spain-module';
 import { draftStorage, readScenarios } from '../lib/storage';
 import { ukModule as uk } from '../lib/uk-module';
 import { countryPath } from '../lib/site-countries';
 import { unitedStatesModule as us } from '../lib/united-states-module';
-import { readWhatIfDraft, rememberWhatIfDraft } from '../lib/whatif';
+import { readWhatIfDraft, whatIfDraftHash } from '../lib/whatif';
 
 // Components run outside React: hooks are answered by the mounted instance
 // being rendered, and effects run when the test settles it.
@@ -32,6 +38,11 @@ interface Instance {
   effect(fn: () => void | (() => void), deps?: readonly unknown[]): void;
 }
 const hooks: { current?: Instance } = {};
+const push = vi.fn();
+vi.mock('next/navigation', () => ({
+  usePathname: () => location.pathname,
+  useRouter: () => ({ push }),
+}));
 vi.mock('react', async (original) => {
   const actual = await original<typeof import('react')>();
   return {
@@ -99,6 +110,9 @@ function mount(render: () => ReactNode) {
     hooks.current = undefined;
   };
   return {
+    unmount() {
+      effects.forEach(({ cleanup }) => cleanup?.());
+    },
     // Render and run effects until nothing changes.
     settle() {
       for (let round = 0; round < 5; round++) {
@@ -126,10 +140,14 @@ function mount(render: () => ReactNode) {
   };
 }
 
-const handlers: Record<string, () => void> = {};
 const storage = new Map<string, string>();
 const location = new URL('https://example.test/uk/result');
+let windowEvents: EventTarget;
+let documentEvents: EventTarget;
+const focusMain = vi.fn();
 beforeEach(() => {
+  push.mockClear();
+  focusMain.mockClear();
   storage.clear();
   location.pathname = '/uk/result';
   location.hash = '';
@@ -138,18 +156,31 @@ beforeEach(() => {
     getItem: (key: string) => storage.get(key) ?? null,
     setItem: (key: string, value: string) => storage.set(key, value),
   });
+  windowEvents = new EventTarget();
+  documentEvents = new EventTarget();
   vi.stubGlobal('window', {
     location,
-    addEventListener: (type: string, fn: () => void) => (handlers[type] = fn),
-    removeEventListener: () => {},
+    addEventListener: windowEvents.addEventListener.bind(windowEvents),
+    removeEventListener: windowEvents.removeEventListener.bind(windowEvents),
+    setTimeout,
+    clearTimeout,
+    history: {
+      state: undefined as unknown,
+      replaceState(state: unknown) {
+        this.state = state;
+      },
+    },
   });
   vi.stubGlobal('document', {
     visibilityState: 'hidden',
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
+    getElementById: () => ({ focus: focusMain, scrollIntoView: vi.fn() }),
+    addEventListener: documentEvents.addEventListener.bind(documentEvents),
+    removeEventListener:
+      documentEvents.removeEventListener.bind(documentEvents),
   });
 });
 afterEach(() => {
+  vi.useRealTimers();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
@@ -276,7 +307,7 @@ test('a second link opened on the same result page lists and loads the newest ba
     `#s=${encodeDraft(uk, first)}`,
   );
   location.hash = `#s=${encodeDraft(uk, otherDraft('1979-12-30'))}`;
-  handlers.hashchange();
+  windowEvents.dispatchEvent(new Event('hashchange'));
   page.settle();
   scenarios.settle();
   expect(backupLink()).toHaveLength(1);
@@ -370,32 +401,158 @@ test('a broken local draft is not replaced by a valid link (review129-5 risk 2)'
   expect(readScenarios(uk).scenarios).toEqual([]);
 });
 
-test('comparison uses the displayed local draft, then matches storage on later opens', () => {
-  const shown = otherDraft();
-  shown.timeline.incomeYears.push({ taxYear: '2010-11', earnings: 123 });
-  const encoded = encodeDraft(uk, shown);
-  const hash = `#draft=${encoded}`;
+const earningsId = 'ES-EARNINGS-3Y';
+function checkStatus(result: CountryResult | undefined, id: string) {
+  return result?.columns
+    .flatMap(({ pathways }) => pathways)
+    .flatMap(({ checks }) => checks)
+    .find((check) => check.id === id)?.status;
+}
+
+function sameVisibleEarningsDrafts() {
+  const beforeDate = '2026-04-06';
+  const draft = { ...otherDraft(), simulationDate: beforeDate };
+  const parameters = earnedSettlement2026_11.values;
+  draft.timeline.incomeYears = visibleIncomeYears(draft).map((row, index) => ({
+    ...row,
+    earnings:
+      index < parameters.bestYears3Year.value.required
+        ? parameters.earningsThreshold3Year.value
+        : 0,
+  }));
+  const hiddenYear = draft.timeline.incomeYears[0].taxYear;
+  const shown = { ...draft, simulationDate: '2026-04-05' };
   const other = structuredClone(shown);
-  other.timeline.incomeYears.at(-1)!.earnings = 456;
-  draftStorage(uk, other);
+  other.timeline.incomeYears[0].earnings = 0;
+  const encoded = encodeDraft(uk, shown);
   expect(encodeDraft(uk, other)).toBe(encoded);
+  return { shown, other, encoded, beforeDate, hiddenYear };
+}
 
-  rememberWhatIfDraft(uk.id, hash, shown);
-  expect(readWhatIfDraft(uk, hash).draft).toBe(shown);
-  expect(readWhatIfDraft(uk, hash).draft).toEqual(other);
+test('the same local comparison link reopens its original draft after another draft with the same visible answers is saved', () => {
+  const { shown, other, beforeDate } = sameVisibleEarningsDrafts();
+  draftStorage(uk, shown);
+  const { page } = openResultPage('');
+  const [compare] = page.find(
+    (element) => element.props.children === t('whatif.title', 'en'),
+  );
+  const hash = new URL(compare.props.href as string, location).hash;
+  const status = (draft: Draft) =>
+    checkStatus(
+      uk.run({ ...draft, simulationDate: beforeDate }, 'en'),
+      earningsId,
+    );
 
-  const sharedHash = `#s=${encoded}`;
-  expect(readWhatIfDraft(uk, sharedHash)).toEqual({
-    draft: decodeDraft(uk, encoded),
-    resultHash: sharedHash,
-  });
-  draftStorage(uk, otherDraft('1970-01-02'));
-  expect(readWhatIfDraft(uk, hash).draft).toEqual(decodeDraft(uk, encoded));
+  expect(status(readWhatIfDraft(uk, hash).draft!)).toBe('MET');
+  draftStorage(uk, other);
+  const otherHash = whatIfDraftHash(uk, other);
+  expect(otherHash).not.toBe(hash);
+  const saved = [...storage];
+  expect(status(readWhatIfDraft(uk, hash).draft!)).toBe('MET');
+  expect(status(readWhatIfDraft(uk, otherHash).draft!)).toBe('NOT_MET');
+  expect(status(readWhatIfDraft(uk, hash).draft!)).toBe('MET');
+  expect([...storage]).toEqual(saved);
+});
+
+test.each([
+  'another browser',
+  'legacy draft link',
+  'public share link',
+] as const)(
+  'a comparison from %s uses only its link and cannot reshare a local hidden answer',
+  async (source) => {
+    const { shown, other, encoded, beforeDate, hiddenYear } =
+      sameVisibleEarningsDrafts();
+    const hash =
+      source === 'another browser'
+        ? whatIfDraftHash(uk, shown)
+        : source === 'legacy draft link'
+          ? `#draft=${encoded}`
+          : `#s=${encoded}`;
+    storage.clear();
+    draftStorage(uk, other);
+    const saved = [...storage];
+    location.href = new URL(countryPath('uk', 'whatif') + hash, location).href;
+    const { comparison, lab, controls } = openComparison(uk);
+    expect(comparison.props.draft).toEqual(decodeDraft(uk, encoded));
+    (controls().update as (patch: { simulationDate: string }) => void)({
+      simulationDate: beforeDate,
+    });
+    lab.settle();
+    const [share] = lab.find((element) => element.type === ShareLink);
+    const draft = share.props.draft as Draft;
+    expect(checkStatus(uk.run(draft, 'en'), earningsId)).toBe('UNKNOWN');
+    const writeText = vi.fn<(url: string) => Promise<void>>(async () => {});
+    vi.stubGlobal('navigator', { clipboard: { writeText } });
+    const sharing = mount(() => ShareLink({ country: uk, draft }));
+    sharing.settle();
+    const [copy] = sharing.find(
+      (element) => element.props.children === t('share.copy', 'en'),
+    );
+    await (copy.props.onClick as () => Promise<void>)();
+    const shared = new URL(writeText.mock.calls[0][0]);
+    expect(shared.hash).toMatch(/^#s=[\w-]+$/);
+    const sharedDraft = decodeDraft(uk, shared.hash.slice('#s='.length))!;
+    expect(
+      sharedDraft.timeline.incomeYears.find((row) => row.taxYear === hiddenYear)
+        ?.earnings,
+    ).toBeUndefined();
+    expect([...storage]).toEqual(saved);
+  },
+);
+
+test.each(['#draft=', '#s='])(
+  'opening an unrelated Spanish link (%s) never reads or migrates the old local draft',
+  (prefix) => {
+    const old = { ...es.createDraft(), simulationDate: '2026-11-23' };
+    const legacy: Partial<typeof old> = { ...old };
+    delete legacy.longTermCard;
+    const key = 'es-immigration-draft-v1';
+    storage.set(key, JSON.stringify(legacy));
+    const saved = [...storage];
+    const shown = { ...old, simulationDate: '2026-11-24' };
+    const encoded = encodeDraft(es, shown);
+    const getItem = vi.spyOn(localStorage, 'getItem');
+    expect(readWhatIfDraft(es, prefix + encoded).draft?.simulationDate).toBe(
+      shown.simulationDate,
+    );
+    expect(getItem).not.toHaveBeenCalledWith(key);
+    expect([...storage]).toEqual(saved);
+    expect(draftStorage(es).draft?.longTermCard).toEqual({});
+    expect([...storage]).not.toEqual(saved);
+  },
+);
+
+test('invalid comparison links stay empty while a direct visit reads the local draft', () => {
+  draftStorage(uk, otherDraft());
   expect(readWhatIfDraft(uk, '#draft=invalid').draft).toBeUndefined();
   expect(readWhatIfDraft(uk, '').draft?.timeline.dateOfBirth).toBe(
-    '1970-01-02',
+    '1985-03-04',
   );
 });
+
+function openComparison<D extends CountryDraft, K>(
+  country: CountryModule<D, K>,
+) {
+  const route = WhatIfPageContent({ country });
+  const page = mount(() =>
+    (route.type as (props: typeof route.props) => ReactNode)(route.props),
+  );
+  page.settle();
+  const [comparison] = page.find((element) => element.type === WhatIfView);
+  const view = mount(() =>
+    WhatIfView(comparison.props as Parameters<typeof WhatIfView<D, K>>[0]),
+  );
+  view.settle();
+  const [content] = view.find((element) => element.props.before !== undefined);
+  const lab = mount(() =>
+    (content.type as (props: typeof content.props) => ReactNode)(content.props),
+  );
+  lab.settle();
+  const controls = () =>
+    lab.find((element) => element.type === country.whatif.Controls)[0].props;
+  return { page, comparison, lab, controls };
+}
 
 function verifyComparison<D extends CountryDraft, K>(
   country: CountryModule<D, K>,
@@ -405,11 +562,7 @@ function verifyComparison<D extends CountryDraft, K>(
   checkId: string,
   hidden: (draft: D) => unknown,
 ) {
-  const status = (result?: CountryResult) =>
-    result?.columns
-      .flatMap(({ pathways }) => pathways)
-      .flatMap(({ checks }) => checks)
-      .find(({ id }) => id === checkId)?.status;
+  const status = (result?: CountryResult) => checkStatus(result, checkId);
   draftStorage(country, original);
   const before = status(readPageResult(country, 'en').result);
   expect(['MET', 'NOT_MET']).toContain(before);
@@ -425,36 +578,14 @@ function verifyComparison<D extends CountryDraft, K>(
     (element) => element.props.children === t('whatif.title', 'en'),
   );
   expect(link).toBeDefined();
-  const encoded = new URL(link.props.href as string, location).hash;
-  expect(
-    hidden(decodeDraft(country, encoded.slice('#draft='.length))!),
-  ).toBeUndefined();
-  (link.props.onNavigate as () => void)();
-  location.href = new URL(link.props.href as string, location).href;
-
-  const route = WhatIfPageContent({ country });
-  const comparisonPage = mount(() =>
-    (route.type as (props: typeof route.props) => ReactNode)(route.props),
-  );
-  comparisonPage.settle();
-  const [comparison] = comparisonPage.find(
-    (element) => element.type === WhatIfView,
-  );
+  const url = new URL(link.props.href as string, location);
+  const encoded = new URLSearchParams(url.hash.slice(1)).get('draft')!;
+  expect(hidden(decodeDraft(country, encoded)!)).toBeUndefined();
+  location.href = url.href;
+  const { comparison, lab, controls } = openComparison(country);
   expect(hidden(comparison.props.draft as D)).not.toBeUndefined();
-  const view = mount(() =>
-    WhatIfView({ country, draft: comparison.props.draft as D }),
-  );
-  view.settle();
-  const [lab] = view.find((element) => element.props.before !== undefined);
-  const labPage = mount(() =>
-    (lab.type as (props: typeof lab.props) => ReactNode)(lab.props),
-  );
-  const controls = () =>
-    labPage.find((element) => element.type === country.whatif.Controls)[0]
-      .props;
-  labPage.settle();
   (controls().update as (patch: Partial<K>) => void)(restoreDate);
-  labPage.settle();
+  lab.settle();
   expect(controls().errors).toEqual({});
   expect(
     status(
@@ -583,3 +714,191 @@ test('New Zealand comparison restores the presence check after returning to the 
     (draft) => draft.answers.family?.partner?.monthsTogetherAfterBothAdult,
   );
 });
+
+test.each(['none', 'popstate', 'hashchange'])(
+  'Japanese shared comparison and editing keep their own scenario across another tab save and midnight (extra event: %s)',
+  (historyEvent) => {
+    const departure = '2026-11-23';
+    const returnOn = '2026-11-27';
+    vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
+    vi.setSystemTime(new Date('2026-11-23T23:59:00'));
+    window.setTimeout = setTimeout;
+    window.clearTimeout = clearTimeout;
+    const setVisibility = (state: DocumentVisibilityState) => {
+      Object.defineProperty(document, 'visibilityState', {
+        configurable: true,
+        value: state,
+      });
+      documentEvents.dispatchEvent(new Event('visibilitychange'));
+    };
+    setVisibility('visible');
+    // The old share fixture in japan.spec.ts has dates but no departure answer.
+    const draft: JapanDraft = {
+      version: 1,
+      step: 0,
+      completed: true,
+      simulationDate: '2026-11-26',
+      stayStart: '',
+      trips: [],
+      permanentResidence: { routes: [], evidence: {} },
+      naturalisation: { routes: [], evidence: {} },
+      reentry: [{ route: 'deemed', departureOn: departure, returnOn }],
+    };
+    const hash =
+      '#s=' +
+      Buffer.from(
+        JSON.stringify({
+          country: 'jp',
+          v: 1,
+          draft,
+        }),
+      ).toString('base64url');
+    const navigate = (href: string) => {
+      location.href = new URL(href, location).href;
+    };
+    const jpPath = (part: string) => countryPath('jp', part);
+    const first = mount(() => ResultPage({ country: jp }));
+    navigate(jpPath('result') + hash);
+    first.settle();
+    const result = (page: ReturnType<typeof mount>) =>
+      page.find((element) => element.type === ResultView)[0]?.props
+        .result as CountryResult;
+    const summaries = (page: ReturnType<typeof mount>) =>
+      result(page)
+        .columns.flatMap((column) => column.pathways)
+        .map((pathway) => pathway.summary)
+        .join(' ');
+    const links = (
+      page: ReturnType<typeof mount>,
+      key: Parameters<typeof t>[0],
+    ) => page.find((element) => element.props.children === t(key, 'en'));
+    const planned = t('jp.result.plannedDeparture', 'en').replace(
+      '{date}',
+      departure,
+    );
+    const actual = t('jp.result.confirmDeparture', 'en').replace(
+      '{date}',
+      departure,
+    );
+    expect(summaries(first)).toContain(planned);
+
+    const questionnaire = () => {
+      const render = vi.fn<
+        Parameters<
+          typeof QuestionnaireShell<JapanDraft, JapanWhatIf>
+        >[0]['children']
+      >(() => null);
+      const page = mount(() =>
+        QuestionnaireShell({
+          country: jp,
+          steps: japanSteps,
+          children: render,
+        }),
+      );
+      page.settle();
+      const fields = () => render.mock.lastCall![0];
+      const submit = () => {
+        const [form] = page.find((element) => element.type === 'form');
+        (
+          form.props.onSubmit as (event: { preventDefault: () => void }) => void
+        )({ preventDefault: () => {} });
+        page.settle();
+      };
+      return { page, fields, submit };
+    };
+    const firstUrl = location.href;
+    navigate(jpPath('simulate'));
+    const other = questionnaire();
+    expect(other.fields().draft.reentry).toEqual(draft.reentry);
+    other.fields().update({ reentry: [{ route: 'ordinary' }] });
+    other.page.settle();
+    other.submit();
+    other.submit();
+    expect(push).toHaveBeenLastCalledWith(jpPath('result'));
+    other.page.unmount();
+    const stored = () => storage.get('jp-immigration-draft-v1');
+    const saved = stored();
+    expect(JSON.parse(saved!).reentry).toEqual([{ route: 'ordinary' }]);
+    navigate(firstUrl);
+    const skipToMain = () => {
+      const url = location.href;
+      const shell = mount(() => SiteShell({ children: null }));
+      shell.settle();
+      const [skip] = links(shell, 'site.skip');
+      (skip.props.onClick as () => void)();
+      expect(focusMain).toHaveBeenCalled();
+      expect(location.href).toBe(url);
+      shell.unmount();
+    };
+    skipToMain();
+    expect(summaries(first)).toContain(planned);
+
+    const [compare] = links(first, 'whatif.title');
+    first.unmount();
+    navigate(compare.props.href as string);
+    const comparison = openComparison(jp);
+    const returns = () =>
+      (
+        comparison.controls().knobs as {
+          returns: { deemed?: string; ordinary?: string };
+        }
+      ).returns;
+    expect(returns()).toMatchObject({ deemed: returnOn });
+    const patchReturns = { deemed: '2026-11-29' };
+    (
+      comparison.controls().update as (patch: {
+        returns: typeof patchReturns;
+      }) => void
+    )({ returns: patchReturns });
+    comparison.lab.settle();
+    skipToMain();
+    expect(returns()).toEqual(patchReturns);
+    expect(stored()).toBe(saved);
+    const [back] = links(comparison.lab, 'whatif.back');
+    comparison.page.unmount();
+    navigate(back.props.href as string);
+    const returned = mount(() => ResultPage({ country: jp }));
+    returned.settle();
+    expect(summaries(returned)).toContain(planned);
+    expect(stored()).toBe(saved);
+
+    setVisibility('hidden');
+    vi.setSystemTime(new Date('2026-11-24T00:01:00'));
+    vi.advanceTimersByTime(60_000);
+    if (historyEvent !== 'none')
+      windowEvents.dispatchEvent(new Event(historyEvent));
+    returned.settle();
+    expect(summaries(returned)).toContain(planned);
+    setVisibility('visible');
+    returned.settle();
+    expect(summaries(returned)).toContain(actual);
+    expect(summaries(returned)).not.toContain(planned);
+    expect(stored()).toBe(saved);
+
+    const edit = links(returned, 'result.edit').at(-1)!;
+    (edit.props.onNavigate as () => void)();
+    returned.unmount();
+    navigate(edit.props.href as string);
+    window.history.replaceState(undefined, '');
+    const editing = questionnaire();
+    expect(editing.fields().draft.reentry).toEqual(draft.reentry);
+    editing.submit();
+    const changed = [{ ...draft.reentry[0], returnOn: '2026-11-28' }];
+    editing.fields().update({ reentry: changed });
+    editing.page.settle();
+    skipToMain();
+    editing.page.unmount();
+    const reloaded = questionnaire();
+    expect(reloaded.fields().draft.reentry).toEqual(changed);
+    expect(stored()).toBe(saved);
+    reloaded.submit();
+    expect(push).toHaveBeenLastCalledWith(jpPath('result'));
+    expect(JSON.parse(stored()!).reentry).toEqual(changed);
+    navigate(jpPath('result'));
+    const final = mount(() => ResultPage({ country: jp }));
+    final.settle();
+    expect(result(final).columns[0].pathways.map(({ id }) => id)).toEqual([
+      'jp.reentry.deemed',
+    ]);
+  },
+);

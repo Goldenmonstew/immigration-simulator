@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import type { CountryResult, Locale } from '@uk-immigration/engine';
 import { PrincipalAssessment, ResultView } from './result-view';
-import { ResultComparison } from './gap-summary';
+import { ResultScenarioHash } from './gap-summary';
 import { ShareLink } from './share-link';
 import { SavedScenarios } from './saved-scenarios';
 import { useTranslation } from '../i18n/locale';
@@ -17,10 +17,19 @@ import {
   rememberResultEdit,
   watchScenarioHash,
 } from '../lib/share';
-import { rememberWhatIfDraft } from '../lib/whatif';
+import { whatIfDraftHash } from '../lib/whatif';
 import styles from '../app/site.module.css';
 
 export { readPageResult };
+
+function localComparison<D extends CountryDraft, K>(
+  country: CountryModule<D, K>,
+  page: ResultPageState<D>,
+) {
+  return page.draft && !page.shared && page.result && !page.result.shortCircuit
+    ? whatIfDraftHash(country, page.draft)
+    : undefined;
+}
 
 export function ResultPage<D extends CountryDraft, K>({
   country,
@@ -31,7 +40,9 @@ export function ResultPage<D extends CountryDraft, K>({
 }) {
   const { t, locale } = useTranslation();
   const p = punct(locale);
-  const [page, setPage] = useState<ResultPageState<D> & { mock?: boolean }>();
+  const [page, setPage] = useState<
+    ResultPageState<D> & { mock?: boolean; localCompareHash?: string }
+  >();
   const displayedScenario = useRef<{ hash: string; source?: D | string }>(
     undefined,
   );
@@ -40,10 +51,9 @@ export function ResultPage<D extends CountryDraft, K>({
     const read = (linkHash?: string) => {
       const hash = linkHash ?? window.location.hash;
       const current = displayedScenario.current;
-      const refresh =
-        hashTracked &&
-        current &&
-        (linkHash === undefined || linkHash === current.hash);
+      // Repeated history events for the current URL do not refresh its result.
+      if (linkHash !== undefined && current?.hash === hash) return;
+      const refresh = hashTracked && current && linkHash === undefined;
       const source = refresh
         ? current.source
         : new URLSearchParams(hash.slice(1)).get('s');
@@ -65,9 +75,18 @@ export function ResultPage<D extends CountryDraft, K>({
           displayedScenario.current = hashTracked
             ? { hash, source: source ?? next.draft }
             : undefined;
-        setPage((shown) =>
-          refresh && shown?.kept ? { ...next, kept: shown.kept } : next,
-        );
+        if (refresh) {
+          setPage((shown) => ({
+            ...next,
+            kept: shown?.kept,
+            localCompareHash: shown?.localCompareHash,
+          }));
+        } else {
+          setPage({
+            ...next,
+            localCompareHash: localComparison(country, next),
+          });
+        }
       }
     };
     read();
@@ -103,16 +122,13 @@ export function ResultPage<D extends CountryDraft, K>({
   const { draft, result, shared, backedUp, kept, mock, correction } =
     page ?? {};
   const principalResult = draft && country.principal?.(draft, locale);
-  const compareHash = draft
+  const scenarioHash = draft
     ? `#${shared ? 's' : 'draft'}=${encodeDraft(country, draft)}`
     : '';
-  const editHash = country.scenarioLinks ? compareHash : '';
+  const compareHash = page?.localCompareHash ?? scenarioHash;
+  const editHash = country.scenarioLinks ? scenarioHash : '';
   const compareHref = countryPath(country.id, 'whatif') + compareHash;
   const editHref = countryPath(country.id, 'simulate') + editHash;
-  const startComparison =
-    draft && !shared
-      ? () => rememberWhatIfDraft(country.id, compareHash, draft)
-      : undefined;
   const startEdit =
     editHash && draft ? () => rememberResultEdit(editHash, draft) : undefined;
 
@@ -136,9 +152,7 @@ export function ResultPage<D extends CountryDraft, K>({
               {backedUp && ` ${t('share.backedUp')}`}
             </p>
           )}
-          <ResultComparison
-            value={{ hash: compareHash, onNavigate: startComparison }}
-          >
+          <ResultScenarioHash value={compareHash}>
             <ResultView
               country={country}
               result={result}
@@ -150,11 +164,7 @@ export function ResultPage<D extends CountryDraft, K>({
                   className={`${styles.actions} ${styles.topActions} ${styles.noPrint}`}
                 >
                   {!result.shortCircuit && (
-                    <Link
-                      className={styles.secondary}
-                      href={compareHref}
-                      onNavigate={startComparison}
-                    >
+                    <Link className={styles.secondary} href={compareHref}>
                       {t('whatif.title')}
                     </Link>
                   )}
@@ -168,7 +178,7 @@ export function ResultPage<D extends CountryDraft, K>({
                 </div>
               }
             />
-          </ResultComparison>
+          </ResultScenarioHash>
           {principalResult && (
             <PrincipalAssessment
               country={country}
@@ -185,11 +195,7 @@ export function ResultPage<D extends CountryDraft, K>({
               {t('result.print')}
             </button>
             {!result.shortCircuit && (
-              <Link
-                className={styles.secondary}
-                href={compareHref}
-                onNavigate={startComparison}
-              >
+              <Link className={styles.secondary} href={compareHref}>
                 {t('whatif.title')}
               </Link>
             )}
@@ -223,7 +229,11 @@ export function ResultPage<D extends CountryDraft, K>({
           onLoad={(next) => {
             if (country.scenarioLinks)
               displayedScenario.current = next && { hash: '', source: next };
-            setPage(next ? readPageResult(country, locale, next) : {});
+            const loaded = next ? readPageResult(country, locale, next) : {};
+            setPage({
+              ...loaded,
+              localCompareHash: localComparison(country, loaded),
+            });
           }}
         />
       )}
