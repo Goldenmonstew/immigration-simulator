@@ -1782,3 +1782,12 @@
 | 2320 | 按施行日期核对日本家族滞在担保资格，接入改革栏、问卷、分享与对比，固定主分支旧结果并登记官方来源及待确认事项。 | 日本政策参数、引擎、Web 问卷及结果、回归测试、`docs/SOURCES.md`、`docs/pending-details.md`、`docs/tasks/reports/160-jp-family-stay.md` |
 | 2321 | 任务 160 审核修正（review160-1）：按递交日和模拟日核对跨施行日在审状态，分开显示递交日担保资格与 PD-540；分享仅保留适用日期的答项，本机保留原答；双语结果并列两条路径提示并说明过渡技能実習。 | 日本家族滞在引擎、问卷、分享、政策与结果、回归测试、`docs/SOURCES.md`、`docs/pending-details.md`、`docs/tasks/reports/160-jp-family-stay.md` |
 | 2301 | 依赖安全告警：锁文件里的 cross-spawn 7.0.6 升到 7.1.2（eslint 的传递依赖，仅开发工具链）；只改这一项 | `pnpm-lock.yaml` |
+| 2460 | 任务 167 登记德国蓝卡、希腊通函及新西兰两部法令的四份官方原件，保留旧快照并记录页码、参数复核结果与待复核差异 | `docs/SOURCES.md`、`docs/tasks/reports/167-register-originals.md` |
+| 2461 | 任务 167 审核修正（review167-1）：逐句复核四份官方原件的摘要，补正德国蓝卡资格等级、希腊终局拒绝决定和新西兰条文定位，登记 PD-088 失效日口径差异 | `docs/SOURCES.md`、`docs/pending-details.md`、`docs/tasks/reports/167-register-originals.md` |
+| 2480 | 任务 168 从本机结果进入对比时保留完整草稿，重开时按链接匹配本机草稿，分享仍过滤答项。补英国、日本、美国和新西兰改期回归 | `apps/web/components/{gap-summary,questionnaire-shell,result-page,whatif-lab}.tsx`、`apps/web/lib/{country-module,share,whatif}.ts`、`apps/web/test/share-backup.test.tsx`、`docs/tasks/reports/168-compare-local-draft.md` |
+
+## 2026-12-02
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 2481 | 任务 168 审核修正（review168-1）：对比入口绑定完整本机草稿快照，旧链接和其他浏览器只读取随链接携带的答项。补重开、再分享、西班牙旧草稿与日本跨标签页和午夜回归 | `apps/web/components/{gap-summary,result-page,site-shell}.tsx`、`apps/web/lib/whatif.ts`、`apps/web/test/share-backup.test.tsx`、`apps/e2e/tests/japan.spec.ts`、`docs/tasks/reports/168-compare-local-draft.md` |

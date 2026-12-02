@@ -17,9 +17,19 @@ import {
   rememberResultEdit,
   watchScenarioHash,
 } from '../lib/share';
+import { whatIfDraftHash } from '../lib/whatif';
 import styles from '../app/site.module.css';
 
 export { readPageResult };
+
+function localComparison<D extends CountryDraft, K>(
+  country: CountryModule<D, K>,
+  page: ResultPageState<D>,
+) {
+  return page.draft && !page.shared && page.result && !page.result.shortCircuit
+    ? whatIfDraftHash(country, page.draft)
+    : undefined;
+}
 
 export function ResultPage<D extends CountryDraft, K>({
   country,
@@ -30,7 +40,9 @@ export function ResultPage<D extends CountryDraft, K>({
 }) {
   const { t, locale } = useTranslation();
   const p = punct(locale);
-  const [page, setPage] = useState<ResultPageState<D> & { mock?: boolean }>();
+  const [page, setPage] = useState<
+    ResultPageState<D> & { mock?: boolean; localCompareHash?: string }
+  >();
   const displayedScenario = useRef<{ hash: string; source?: D | string }>(
     undefined,
   );
@@ -39,10 +51,9 @@ export function ResultPage<D extends CountryDraft, K>({
     const read = (linkHash?: string) => {
       const hash = linkHash ?? window.location.hash;
       const current = displayedScenario.current;
-      const refresh =
-        hashTracked &&
-        current &&
-        (linkHash === undefined || linkHash === current.hash);
+      // Repeated history events for the current URL do not refresh its result.
+      if (linkHash !== undefined && current?.hash === hash) return;
+      const refresh = hashTracked && current && linkHash === undefined;
       const source = refresh
         ? current.source
         : new URLSearchParams(hash.slice(1)).get('s');
@@ -64,9 +75,18 @@ export function ResultPage<D extends CountryDraft, K>({
           displayedScenario.current = hashTracked
             ? { hash, source: source ?? next.draft }
             : undefined;
-        setPage((shown) =>
-          refresh && shown?.kept ? { ...next, kept: shown.kept } : next,
-        );
+        if (refresh) {
+          setPage((shown) => ({
+            ...next,
+            kept: shown?.kept,
+            localCompareHash: shown?.localCompareHash,
+          }));
+        } else {
+          setPage({
+            ...next,
+            localCompareHash: localComparison(country, next),
+          });
+        }
       }
     };
     read();
@@ -102,16 +122,15 @@ export function ResultPage<D extends CountryDraft, K>({
   const { draft, result, shared, backedUp, kept, mock, correction } =
     page ?? {};
   const principalResult = draft && country.principal?.(draft, locale);
-  const scenarioHash =
-    country.scenarioLinks && draft
-      ? `#${shared ? 's' : 'draft'}=${encodeDraft(country, draft)}`
-      : '';
-  const compareHref = countryPath(country.id, 'whatif') + scenarioHash;
-  const editHref = countryPath(country.id, 'simulate') + scenarioHash;
+  const scenarioHash = draft
+    ? `#${shared ? 's' : 'draft'}=${encodeDraft(country, draft)}`
+    : '';
+  const compareHash = page?.localCompareHash ?? scenarioHash;
+  const editHash = country.scenarioLinks ? scenarioHash : '';
+  const compareHref = countryPath(country.id, 'whatif') + compareHash;
+  const editHref = countryPath(country.id, 'simulate') + editHash;
   const startEdit =
-    scenarioHash && draft
-      ? () => rememberResultEdit(scenarioHash, draft)
-      : undefined;
+    editHash && draft ? () => rememberResultEdit(editHash, draft) : undefined;
 
   return (
     <main id="main" className={styles.main}>
@@ -133,7 +152,7 @@ export function ResultPage<D extends CountryDraft, K>({
               {backedUp && ` ${t('share.backedUp')}`}
             </p>
           )}
-          <ResultScenarioHash value={scenarioHash}>
+          <ResultScenarioHash value={compareHash}>
             <ResultView
               country={country}
               result={result}
@@ -210,7 +229,11 @@ export function ResultPage<D extends CountryDraft, K>({
           onLoad={(next) => {
             if (country.scenarioLinks)
               displayedScenario.current = next && { hash: '', source: next };
-            setPage(next ? readPageResult(country, locale, next) : {});
+            const loaded = next ? readPageResult(country, locale, next) : {};
+            setPage({
+              ...loaded,
+              localCompareHash: localComparison(country, loaded),
+            });
           }}
         />
       )}
