@@ -74,8 +74,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
-// Answers on steps hidden by the selected pathway stay in the local draft,
-// but they are neither assessed nor shared.
+// Answers on steps hidden by the selected pathway stay in the local draft.
 const stepAnswers: Record<number, (keyof AustraliaDraft)[]> = {
   2: ['employer'],
   3: ['skills', 'innovation'],
@@ -102,23 +101,20 @@ export function activeAustraliaAnswers(draft: AustraliaDraft): AustraliaDraft {
     next.visas = australiaActiveVisitorVisas(draft);
   if (next.fees) {
     const paper = australiaPaperReturnFeeFields(draft);
-    const partnerFee = australiaPartnerStandardFeeField(draft);
+    const { evidenceField } = australiaPartnerStandardFeeField(draft);
     const fees = { ...next.fees };
+    const paperEvidence = fees.paperReturnChargeExemption;
+    // Keep evidence for this pathway so a shared comparison can return to its date.
     if (!paper.method) delete fees.paperReturnApplication;
     if (
-      !paper.evidenceAtLodgement ||
-      fees.paperReturnChargeExemption?.paperReturnChargeExempt === undefined
+      !paper.exemption ||
+      paperEvidence?.paperReturnChargeExempt === undefined ||
+      !paperEvidence.paperReturnChargeEvidenceDate
     )
       delete fees.paperReturnChargeExemption;
-    if (
-      !partnerFee.confirmed ||
-      partnerFee.field !== 'partnerOnshoreStandardFeeConfirmedOn'
-    )
+    if (evidenceField !== 'partnerOnshoreStandardFeeConfirmedOn')
       delete fees.partnerOnshoreStandardFeeConfirmedOn;
-    if (
-      !partnerFee.confirmed ||
-      partnerFee.field !== 'partnerOffshoreStandardFeeConfirmedOn'
-    )
+    if (evidenceField !== 'partnerOffshoreStandardFeeConfirmedOn')
       delete fees.partnerOffshoreStandardFeeConfirmedOn;
     next.fees = Object.keys(fees).length ? fees : undefined;
   }
