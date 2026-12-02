@@ -14,6 +14,7 @@ import { useTranslation } from '../i18n/locale';
 import { displayedColumns, resultRuleSets } from '../lib/policy';
 import { countryPath, sitePagePaths } from '../lib/site-countries';
 import { sourceUrls as registeredSources } from '../lib/sources';
+import { sourceLink } from '../lib/source-link';
 import { SourceCitation } from './source-citation';
 import { punct } from '../i18n/punctuation';
 import { routeGroupNames, routeLabel } from '../i18n/routes';
@@ -578,17 +579,14 @@ function RuleGroups({
                     {p.closeParen}
                   </summary>
                   <div className={styles.sources}>
-                    {rule.sources.map((source, index) => {
-                      const url =
-                        source.url ??
-                        sourceUrls[source.srcId] ??
-                        registeredSources[source.srcId];
-                      return (
-                        <SourceCitation key={index} url={url}>
-                          {source.srcId} {source.locator}
-                        </SourceCitation>
-                      );
-                    })}
+                    {rule.sources.map((source, index) => (
+                      <SourceCitation
+                        key={index}
+                        url={sourceLink(source, sourceUrls)}
+                      >
+                        {source.srcId} {source.locator}
+                      </SourceCitation>
+                    ))}
                     <a
                       href={issueUrl(`[${rule.id}] ${rule.title}`, [
                         `rule set: ${ruleSetId}`,

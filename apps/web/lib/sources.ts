@@ -800,3 +800,5 @@ export const sourceUrls: Record<string, string> = {
   'SRC-686':
     'https://emn.ie/wp-content/uploads/2022/07/ARM-2020-Ireland.pdf',
 };
+
+export { sourcePages } from './source-pages';

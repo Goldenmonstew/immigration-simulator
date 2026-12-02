@@ -1763,7 +1763,7 @@ test('Japan policy links every SRC-116 locator to its official document', () => 
     再入国許可: isa + '/immigration/procedures/sainyukoku_00002.html',
     みなし再入国許可:
       isa + '/immigration/procedures/minashisainyukoku_00001.html',
-    '永住者の在留資格について p5': isa + '/content/930003741.pdf',
+    '永住者の在留資格について p5': isa + '/content/930003741.pdf#page=5',
   };
   expect(new Set(links.map(([locator]) => locator))).toEqual(
     new Set(Object.keys(expected)),

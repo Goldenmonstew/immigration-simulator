@@ -1,0 +1,421 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`au keeps the origin/main assessment output 1`] = `
+[
+  {
+    "locale": "en",
+    "sha256": "3cd5d4058b1255951c51bfa52bdc792191619cdf6283f46d0fc4f1eb64938cde",
+    "simulationDate": "2025-11-21",
+  },
+  {
+    "locale": "zh-CN",
+    "sha256": "038e054158aa1085586da1dc35e6e92299873797876895be5651310c047d6767",
+    "simulationDate": "2025-11-21",
+  },
+  {
+    "locale": "en",
+    "sha256": "56eb370cc911b93f79f0e8faeb2437f602b156cb2e9cf46a4d2dea8c1064a69e",
+    "simulationDate": "2026-12-02",
+  },
+  {
+    "locale": "zh-CN",
+    "sha256": "f433c1a642a5845c5b142ff0abc93d3e0f20e3851cdaf7fc558b9cbeda3868c1",
+    "simulationDate": "2026-12-02",
+  },
+  {
+    "locale": "en",
+    "sha256": "0558e5d3044d6fca073f1d5cfc9f1c6d5de172d8f430ce15335aefe4a0870765",
+    "simulationDate": "2027-07-01",
+  },
+  {
+    "locale": "zh-CN",
+    "sha256": "257e6fde7a7983bc2f2dc39b81356ea097c7e45560ac6f1b183bac657bfcd13d",
+    "simulationDate": "2027-07-01",
+  },
+]
+`;
+
+exports[`ca keeps the origin/main assessment output 1`] = `
+[
+  {
+    "locale": "en",
+    "sha256": "0ee5844e62bf0376e0d1def74dd1da7e8bf463e907fd5d2edb4cfb39dae3d6f0",
+    "simulationDate": "2025-11-21",
+  },
+  {
+    "locale": "zh-CN",
+    "sha256": "2b9779405d2d8663380ab3f434da394c9e352c432f1f7a316a8970c155411ee7",
+    "simulationDate": "2025-11-21",
+  },
+  {
+    "locale": "en",
+    "sha256": "82959941aa1ca9a1744134a40a5a5906092d41d88411b7d32094c4360f7d757a",
+    "simulationDate": "2026-12-02",
+  },
+  {
+    "locale": "zh-CN",
+    "sha256": "138a708409edcc2070aab37d197eaee0fef15f994c34cfbca652a2b2a3336318",
+    "simulationDate": "2026-12-02",
+  },
+  {
+    "locale": "en",
+    "sha256": "e42b00cd0375f3338066792852186d3ee5c0123141296b14dca8198c8d3a72da",
+    "simulationDate": "2027-07-01",
+  },
+  {
+    "locale": "zh-CN",
+    "sha256": "2f7fb0aabf5036e9b8310bb1b7c34c2af730a7ba935c56331cb273cb6d2a4371",
+    "simulationDate": "2027-07-01",
+  },
+]
+`;
+
+exports[`de keeps the origin/main assessment output 1`] = `
+[
+  {
+    "locale": "en",
+    "sha256": "9d1a9d6d877ca93a7dc747fba0fb7286f5f175eb7474e10e8d45c23b3e279ba2",
+    "simulationDate": "2025-11-21",
+  },
+  {
+    "locale": "zh-CN",
+    "sha256": "3e0cc6719e881eda9211f6ff03fd37083bf7d0deb8275f80a4ebe972dad80d90",
+    "simulationDate": "2025-11-21",
+  },
+  {
+    "locale": "en",
+    "sha256": "7959934191c751df52c1b4f29003b011b97c48dcc645e54aa9b31623c1447df2",
+    "simulationDate": "2026-12-02",
+  },
+  {
+    "locale": "zh-CN",
+    "sha256": "13dda276afbb8ee258d87ee2d3375319256cd44c5d7c651f63b56d1bf8ec2522",
+    "simulationDate": "2026-12-02",
+  },
+  {
+    "locale": "en",
+    "sha256": "7959934191c751df52c1b4f29003b011b97c48dcc645e54aa9b31623c1447df2",
+    "simulationDate": "2027-07-01",
+  },
+  {
+    "locale": "zh-CN",
+    "sha256": "13dda276afbb8ee258d87ee2d3375319256cd44c5d7c651f63b56d1bf8ec2522",
+    "simulationDate": "2027-07-01",
+  },
+]
+`;
+
+exports[`es keeps the origin/main assessment output 1`] = `
+[
+  {
+    "locale": "en",
+    "sha256": "edd8c2f028ccbcb623ecd9797692545907af184e9b0ee385ca6a0a1f99b7b9e6",
+    "simulationDate": "2025-11-21",
+  },
+  {
+    "locale": "zh-CN",
+    "sha256": "30684a76d98f03a139d54e358b01ae0fcb9e8e89dae815776d4d66edf177cbb5",
+    "simulationDate": "2025-11-21",
+  },
+  {
+    "locale": "en",
+    "sha256": "edd8c2f028ccbcb623ecd9797692545907af184e9b0ee385ca6a0a1f99b7b9e6",
+    "simulationDate": "2026-12-02",
+  },
+  {
+    "locale": "zh-CN",
+    "sha256": "30684a76d98f03a139d54e358b01ae0fcb9e8e89dae815776d4d66edf177cbb5",
+    "simulationDate": "2026-12-02",
+  },
+  {
+    "locale": "en",
+    "sha256": "edd8c2f028ccbcb623ecd9797692545907af184e9b0ee385ca6a0a1f99b7b9e6",
+    "simulationDate": "2027-07-01",
+  },
+  {
+    "locale": "zh-CN",
+    "sha256": "30684a76d98f03a139d54e358b01ae0fcb9e8e89dae815776d4d66edf177cbb5",
+    "simulationDate": "2027-07-01",
+  },
+]
+`;
+
+exports[`gr keeps the origin/main assessment output 1`] = `
+[
+  {
+    "locale": "en",
+    "sha256": "fcc33592d323f7b1f2a1a2df7111c6a2ed65e2a96f09259b31e472f4dfefcdba",
+    "simulationDate": "2025-11-21",
+  },
+  {
+    "locale": "zh-CN",
+    "sha256": "a9e241b6d099af95a7ab1d60612e88876aeb4d14f5ed7bf80e63815b1a4e705b",
+    "simulationDate": "2025-11-21",
+  },
+  {
+    "locale": "en",
+    "sha256": "fcc33592d323f7b1f2a1a2df7111c6a2ed65e2a96f09259b31e472f4dfefcdba",
+    "simulationDate": "2026-12-02",
+  },
+  {
+    "locale": "zh-CN",
+    "sha256": "a9e241b6d099af95a7ab1d60612e88876aeb4d14f5ed7bf80e63815b1a4e705b",
+    "simulationDate": "2026-12-02",
+  },
+  {
+    "locale": "en",
+    "sha256": "fcc33592d323f7b1f2a1a2df7111c6a2ed65e2a96f09259b31e472f4dfefcdba",
+    "simulationDate": "2027-07-01",
+  },
+  {
+    "locale": "zh-CN",
+    "sha256": "a9e241b6d099af95a7ab1d60612e88876aeb4d14f5ed7bf80e63815b1a4e705b",
+    "simulationDate": "2027-07-01",
+  },
+]
+`;
+
+exports[`ie keeps the origin/main assessment output 1`] = `
+[
+  {
+    "locale": "en",
+    "sha256": "c98d671f83ecd81d0d1bb35780f19e4b11429471e759b579a212b2cd05964143",
+    "simulationDate": "2025-11-21",
+  },
+  {
+    "locale": "zh-CN",
+    "sha256": "28d2a8916b340b4fb6bbdc8d0dea6ba08118f4184d06973d009f51884221e841",
+    "simulationDate": "2025-11-21",
+  },
+  {
+    "locale": "en",
+    "sha256": "bf888375c6ab1a889aa62c24b5211d5506dc30560d929457ba185300758c9adc",
+    "simulationDate": "2026-12-02",
+  },
+  {
+    "locale": "zh-CN",
+    "sha256": "489d1ae702bb3430a6a9d7001238cf75b8befedc8293e713f3d2654249dc893f",
+    "simulationDate": "2026-12-02",
+  },
+  {
+    "locale": "en",
+    "sha256": "44f9f2b9997c2fc515c9880b383e4afd7617757a96a0086fb3033abfb7254694",
+    "simulationDate": "2027-07-01",
+  },
+  {
+    "locale": "zh-CN",
+    "sha256": "e21c67866580e67487c84fdb2b0baa2f794292ff89562d473a831108333c0009",
+    "simulationDate": "2027-07-01",
+  },
+]
+`;
+
+exports[`jp keeps the origin/main assessment output 1`] = `
+[
+  {
+    "locale": "en",
+    "sha256": "e5c04e42180913aa631ead8f2f7774a6106dceab6583043a8103963a5280b178",
+    "simulationDate": "2025-11-21",
+  },
+  {
+    "locale": "zh-CN",
+    "sha256": "a242a5e7bd8719d8f90913992b3ba69f0b6ffab6298c1bd21d47a74d6de78159",
+    "simulationDate": "2025-11-21",
+  },
+  {
+    "locale": "en",
+    "sha256": "e5c04e42180913aa631ead8f2f7774a6106dceab6583043a8103963a5280b178",
+    "simulationDate": "2026-12-02",
+  },
+  {
+    "locale": "zh-CN",
+    "sha256": "a242a5e7bd8719d8f90913992b3ba69f0b6ffab6298c1bd21d47a74d6de78159",
+    "simulationDate": "2026-12-02",
+  },
+  {
+    "locale": "en",
+    "sha256": "e5c04e42180913aa631ead8f2f7774a6106dceab6583043a8103963a5280b178",
+    "simulationDate": "2027-07-01",
+  },
+  {
+    "locale": "zh-CN",
+    "sha256": "a242a5e7bd8719d8f90913992b3ba69f0b6ffab6298c1bd21d47a74d6de78159",
+    "simulationDate": "2027-07-01",
+  },
+]
+`;
+
+exports[`my keeps the origin/main assessment output 1`] = `
+[
+  {
+    "locale": "en",
+    "sha256": "d869e9507f401baf21a1e386d7c5e818fffc33858f36ba9044d6d9b17c8bf8b3",
+    "simulationDate": "2025-11-21",
+  },
+  {
+    "locale": "zh-CN",
+    "sha256": "2f73c5bee2e0d234482b51b9f35eaab6301132b8b1eba3e662f05d7a32f132a2",
+    "simulationDate": "2025-11-21",
+  },
+  {
+    "locale": "en",
+    "sha256": "2069d4c94b7f683820abe92921a882992349cfabea3be0f3963216042d9828a8",
+    "simulationDate": "2026-12-02",
+  },
+  {
+    "locale": "zh-CN",
+    "sha256": "27f3b7accb05177ce2ee7f190f6a065a40014d9d7455efef58a983aae7194f71",
+    "simulationDate": "2026-12-02",
+  },
+  {
+    "locale": "en",
+    "sha256": "2069d4c94b7f683820abe92921a882992349cfabea3be0f3963216042d9828a8",
+    "simulationDate": "2027-07-01",
+  },
+  {
+    "locale": "zh-CN",
+    "sha256": "27f3b7accb05177ce2ee7f190f6a065a40014d9d7455efef58a983aae7194f71",
+    "simulationDate": "2027-07-01",
+  },
+]
+`;
+
+exports[`nz keeps the origin/main assessment output 1`] = `
+[
+  {
+    "locale": "en",
+    "sha256": "aa2b71c56ac3366c65a6717b21eee05ec60c53c2fe412fc8d458ccf293050e70",
+    "simulationDate": "2025-11-21",
+  },
+  {
+    "locale": "zh-CN",
+    "sha256": "1f68298e9b99e99097a8921503086fa4fe3fa9a90c168974735cc5d2beb6d56c",
+    "simulationDate": "2025-11-21",
+  },
+  {
+    "locale": "en",
+    "sha256": "aa2b71c56ac3366c65a6717b21eee05ec60c53c2fe412fc8d458ccf293050e70",
+    "simulationDate": "2026-12-02",
+  },
+  {
+    "locale": "zh-CN",
+    "sha256": "1f68298e9b99e99097a8921503086fa4fe3fa9a90c168974735cc5d2beb6d56c",
+    "simulationDate": "2026-12-02",
+  },
+  {
+    "locale": "en",
+    "sha256": "aa2b71c56ac3366c65a6717b21eee05ec60c53c2fe412fc8d458ccf293050e70",
+    "simulationDate": "2027-07-01",
+  },
+  {
+    "locale": "zh-CN",
+    "sha256": "1f68298e9b99e99097a8921503086fa4fe3fa9a90c168974735cc5d2beb6d56c",
+    "simulationDate": "2027-07-01",
+  },
+]
+`;
+
+exports[`pt keeps the origin/main assessment output 1`] = `
+[
+  {
+    "locale": "en",
+    "sha256": "29d85e3e8db326b997a4d07695cf043b51497d5e48ad8db848894a9d0ffece67",
+    "simulationDate": "2025-11-21",
+  },
+  {
+    "locale": "zh-CN",
+    "sha256": "ff012bc239a46ea37fb672b810ccfbab27bb173e1f875c358315ca66ffe1b17f",
+    "simulationDate": "2025-11-21",
+  },
+  {
+    "locale": "en",
+    "sha256": "ac4e3ac3e4aad4c45e1fccc7487f76d5ee9049fb54bf37de1465a0f31b38774a",
+    "simulationDate": "2026-12-02",
+  },
+  {
+    "locale": "zh-CN",
+    "sha256": "b049f69456f1d61c99d8c66f788d55f2fada2490c8eae698dade308308faa8ed",
+    "simulationDate": "2026-12-02",
+  },
+  {
+    "locale": "en",
+    "sha256": "1e42e4517b271490e529eaa194199f3885d56f419caf4c60ad664046a5061f79",
+    "simulationDate": "2027-07-01",
+  },
+  {
+    "locale": "zh-CN",
+    "sha256": "b0087fc4b07df60c7053cbf8949587370ee98651dc7bf52f9526fdf2e58a5524",
+    "simulationDate": "2027-07-01",
+  },
+]
+`;
+
+exports[`uk keeps the origin/main assessment output 1`] = `
+[
+  {
+    "locale": "en",
+    "sha256": "82f5c0c88d69bd8bc346ce06ca1877b939b25a87b1b31e8ca84b384af4955ec6",
+    "simulationDate": "2025-11-21",
+  },
+  {
+    "locale": "zh-CN",
+    "sha256": "61ba2526d983130bc0b65e1c5a853f30a0638bab9c389d0cce90828c8e3fcfbd",
+    "simulationDate": "2025-11-21",
+  },
+  {
+    "locale": "en",
+    "sha256": "113714078b4393563e4787bffd3e3b36d0345665996b815a2300ab9e292e93d9",
+    "simulationDate": "2026-12-02",
+  },
+  {
+    "locale": "zh-CN",
+    "sha256": "5632e9ab870e088af5becbc2efd7bb9c5b2a3a7436805d0c6da645f24c1447dd",
+    "simulationDate": "2026-12-02",
+  },
+  {
+    "locale": "en",
+    "sha256": "29690c17995c323a9b67d53b1bfb673e576854c8a8d6c35d041d252d4c9d664a",
+    "simulationDate": "2027-07-01",
+  },
+  {
+    "locale": "zh-CN",
+    "sha256": "d80e68e6b855c197b6e2f454e9bd01b3d13b8a9578d87bd200ac15fb0fcd38f6",
+    "simulationDate": "2027-07-01",
+  },
+]
+`;
+
+exports[`us keeps the origin/main assessment output 1`] = `
+[
+  {
+    "locale": "en",
+    "sha256": "ec2b436b4f5cb81d4449c5a0a904d56d989c76411f269db05082035fd76c2964",
+    "simulationDate": "2025-11-21",
+  },
+  {
+    "locale": "zh-CN",
+    "sha256": "3a9fa3585ce01b8a8479441557220d5d38937fc91a54888f91249d93f3622c60",
+    "simulationDate": "2025-11-21",
+  },
+  {
+    "locale": "en",
+    "sha256": "20a9a121a0a5f360f97cac09971dc6fab6f88487afb533021f372fa4e44991e5",
+    "simulationDate": "2026-12-02",
+  },
+  {
+    "locale": "zh-CN",
+    "sha256": "69c5629f959d33782838a848ed93e148743c2db46e696a89989e2613fcab87b1",
+    "simulationDate": "2026-12-02",
+  },
+  {
+    "locale": "en",
+    "sha256": "4a6187b19408d91df620c26186b875b7097485e367e9f216a2c0bb0b667278f2",
+    "simulationDate": "2027-07-01",
+  },
+  {
+    "locale": "zh-CN",
+    "sha256": "a8730d55c0897050d9be69edf9edefc0e53410fd730696707274aae1d27d2e11",
+    "simulationDate": "2027-07-01",
+  },
+]
+`;
