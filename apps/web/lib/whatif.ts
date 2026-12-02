@@ -1,6 +1,9 @@
 import type { ComponentType } from 'react';
 import type { CountryCheck, CountryPathway } from '@uk-immigration/engine';
 import type { TranslationKey } from '../i18n';
+import type { CountryDraft, CountryModule } from './country-module';
+import { encodeDraft, linkedResultDraft } from './share';
+import { draftStorage, readStoredDraft } from './storage';
 
 export interface WhatIfTarget {
   focus: string;
@@ -34,6 +37,61 @@ export function parseWhatIfFocus(
   value: string | null,
 ): string | undefined {
   return value && Object.hasOwn(controls, value) ? value : undefined;
+}
+
+function comparisonKey(
+  country: Pick<CountryModule<CountryDraft, never>, 'id' | 'version'>,
+  id: string,
+) {
+  return `${country.id}-immigration-comparison-v${country.version}-${id}`;
+}
+
+// The URL carries only active answers and an opaque reference to this exact
+// local snapshot. A later questionnaire submission uses a different slot.
+export function whatIfDraftHash<D extends CountryDraft, K>(
+  country: CountryModule<D, K>,
+  draft: D,
+) {
+  const encoded = encodeDraft(country, draft);
+  const hash = `#draft=${encoded}`;
+  try {
+    const id = crypto.randomUUID();
+    localStorage.setItem(
+      comparisonKey(country, id),
+      JSON.stringify({
+        encoded,
+        draft: country.storedAnswers?.encode(draft) ?? draft,
+      }),
+    );
+    return `${hash}&compare=${id}`;
+  } catch {
+    return hash;
+  }
+}
+
+export function readWhatIfDraft<D extends CountryDraft, K>(
+  country: CountryModule<D, K>,
+  hash: string,
+) {
+  const linked = linkedResultDraft(country, hash);
+  if (!linked) return { draft: draftStorage(country).draft, resultHash: '' };
+  if (linked.resultHash) return linked;
+  const params = new URLSearchParams(hash.slice(1));
+  const id = params.get('compare');
+  if (!id || !/^[a-f0-9-]{36}$/.test(id)) return linked;
+  try {
+    const saved = localStorage.getItem(comparisonKey(country, id));
+    if (saved !== null) {
+      const { encoded, draft } = JSON.parse(saved);
+      if (encoded === params.get('draft')) {
+        const local = readStoredDraft(country, draft);
+        if (local) return { ...linked, draft: local };
+      }
+    }
+  } catch {
+    // A missing or unreadable snapshot leaves only the answers in the link.
+  }
+  return linked;
 }
 
 // Keep the clicked path in its own country and tab, outside the URL.

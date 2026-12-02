@@ -29,10 +29,11 @@ export function SiteShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const cleanPath = (pathname ?? '/').replace(/\/+$/, '') || '/';
   const isGame = cleanPath === '/game' || cleanPath.endsWith('/game');
-  // Every country but the UK keeps its scenario in the URL fragment
-  // (CountryModule.scenarioLinks), so the skip link must not set a hash there.
+  // Result and comparison URLs can carry a scenario. Non-UK edit links can too.
   const isScenarioPage = ['result', 'simulate', 'whatif'].some((page) =>
-    nonUkCountries.some(({ id }) => cleanPath === countryPath(id, page)),
+    (page === 'simulate' ? nonUkCountries : siteCountries).some(
+      ({ id }) => cleanPath === countryPath(id, page),
+    ),
   );
   const firstSegment = cleanPath.split('/')[1] ?? '';
   const currentCountry = siteCountries.find(
