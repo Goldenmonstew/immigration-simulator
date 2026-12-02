@@ -232,7 +232,7 @@ export function citizenshipTimeRequest(
   };
 }
 
-function partnerChecks(r: AuFullRequest): CountryCheck[] {
+function partnerChecks(r: AuFullRequest, answerDate: IsoDate): CountryCheck[] {
   const p = r.partner ?? {};
   const q = checker(r.locale);
   const application = r.partnerApplication;
@@ -466,11 +466,7 @@ function partnerChecks(r: AuFullRequest): CountryCheck[] {
       'Sch 1 items 1214C(3), 1220A(3)',
     ),
     withNoFurtherStay(
-      {
-        locale: r.locale,
-        locationAtApplication: stream ?? r.locationAtApplication,
-        noFurtherStay: p.noFurtherStay,
-      },
+      r,
       q(
         'AU-PARTNER-onshore-status',
         onshoreVisa,
@@ -482,7 +478,8 @@ function partnerChecks(r: AuFullRequest): CountryCheck[] {
         '820.211(1), (2)(d); Sch 3',
         'PD-214',
       ),
-      (stream ?? r.locationAtApplication) === 'offshore' ? '309' : '820',
+      'AU-PARTNER',
+      answerDate,
     ),
     q(
       'AU-PARTNER-temporary-stage',
@@ -529,7 +526,11 @@ function partnerChecks(r: AuFullRequest): CountryCheck[] {
   ];
 }
 
-function rrvChecks(r: AuFullRequest, pilot?: PilotPathway): CountryCheck[] {
+function rrvChecks(
+  r: AuFullRequest,
+  answerDate: IsoDate,
+  pilot?: PilotPathway,
+): CountryCheck[] {
   const a = r.rrv ?? {};
   const q = checker(r.locale);
   const priorVisa = pilot?.checks[0];
@@ -631,7 +632,8 @@ function rrvChecks(r: AuFullRequest, pilot?: PilotPathway): CountryCheck[] {
         'SRC-200',
         'Sch 1 item 1128(3)(b); 155.411; 157.411',
       ),
-      '155',
+      'AU-RRV',
+      answerDate,
     ),
     q(
       'AU-RRV-option-residence',
@@ -1112,12 +1114,13 @@ export function familyChecks(
   r: AuFullRequest,
   pilot?: PilotPathway,
   citizenshipResidence?: AuCitizenshipResidence,
+  answerDate = r.simulationDate,
 ): CountryCheck[] {
   switch (id) {
     case 'AU-PARTNER':
-      return partnerChecks(r);
+      return partnerChecks(r, answerDate);
     case 'AU-RRV':
-      return rrvChecks(r, pilot);
+      return rrvChecks(r, answerDate, pilot);
     case 'AU-CITIZENSHIP':
       return citizenshipChecks(r, pilot, citizenshipResidence);
     default:

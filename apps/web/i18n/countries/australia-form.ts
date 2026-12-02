@@ -56,7 +56,13 @@ export const auFormZh = {
   'au.form.bornInAustraliaOrFormerCitizenHint':
     '只须满足最后 {permanentMonths} 个月以永久居民身份在澳。曾是公民但在境外出生的，请填写首次入境日，否则最后 {permanentMonths} 个月无法判断。',
   'au.form.visasHint':
-    '按时间顺序填写每一份澳洲签证（含过桥签；不填 ETA、特殊目的签或船员签）。新的实质签证生效即终止前一份签证；仍有效或已被新签终止的签证到期日可留空。',
+    '按时间顺序填写澳洲签证，含过桥签和访客签证。特殊目的签及船员签无需填写。新的实质签证生效即终止前一份签证；仍有效或已被新签终止的签证到期日可留空。',
+  'au.form.visitorApplicationDateHint':
+    '填这份访客签证的原申请递交日。申请日从 {visitorFrom} 起且最近一次入境后持有过这份签证，境内递交其他实质签证前须有适用的豁免。请同时填写出入境记录，确认没有出境也可明确勾选。',
+  'au.form.visitorWaiverHint':
+    '按这份签证在所评估递交时的正式 8503 豁免状态作答。只有提交了请求且仍待批时，可选“已确认未获豁免”。技术类豁免可能在再次入境或改为境外递交后仍限制签证类别。',
+  'au.form.visitorWaiverDateHint':
+    '填写正式豁免决定的日期，用于核对是否在递交前获准。',
   'au.form.tripsHint': '每次离开澳大利亚填一行，计划中的出行也可填入。',
   'au.form.pacificRegionalPassportHint':
     '按 Migration Regulations reg 1.03 所列签发国判断：{pacificCountries}。以主申请人（居民返程签证为申请人本人）递交时持有的有效护照为准。',
@@ -104,6 +110,9 @@ export const auFormZh = {
   'au.field.subclass': '签证类别',
   'au.field.from': '生效日期',
   'au.field.to': '到期日期（仍有效可留空）',
+  'au.field.visitorApplicationDate': '这份访客签证的原申请日',
+  'au.field.visitorWaiver': '这份访客签证的 8503 豁免情况',
+  'au.field.visitorWaiverDate': '豁免获准日或确认仍未获豁免的日期',
   'au.field.trips': '离开澳大利亚的出境记录',
   'au.field.departed': '离境日期',
   'au.field.returned': '返澳日期',
@@ -141,15 +150,28 @@ export const auFormZh = {
   'au.field.chargeablePrimaryApplicant':
     '内政部是否已正式评定 186 成年主申请人须缴纳第二期签证费',
   'au.field.chargeableAdditionalAdults':
-    '经评定缺乏 Functional English 须缴纳第二期签证费的成年副申请人人数',
+    '经评定缺乏 Functional English 且不符合任何第二期签证费豁免的成年副申请人人数',
   'au.field.additionalInstalmentsPaid':
     '所有应缴第二期签证费的成年副申请人是否已在批签前缴清',
   'au.field.religiousNominationExemption':
-    '186 是否属于宗教工作者提名免缴第二期签证费类别',
-  'au.field.employerAnnualTurnover': '186 担保雇主年度营业额（AUD，算 SAF 税）',
+    '186 主申请人是否由宗教机构提名担任 Minister of Religion（主申及家庭成员免第二期）',
+  'au.field.employerAnnualTurnover':
+    '186 雇主提名前最近已结束年度的营业额（AUD，按 SAF 规定）',
   'au.field.regionalPosition': '186 TRT 提名岗位是否位于指定偏远地区',
-  'au.field.paperReturnApplication': '155 / 157 返程签证是否获准以纸质方式递交',
+  'au.field.paperReturnApplication':
+    '155 / 157 返程签证是否按许可纸质递交（否即网上递交）',
+  'au.field.paperReturnChargeExemption': '返程签证纸质递交附加费豁免',
+  'au.field.paperReturnChargeExempt': '拟递交时是否符合下列任一豁免',
+  'au.field.paperReturnChargeEvidenceDate': '豁免资格所对应的拟递交日',
+  'au.form.paperReturnChargeExemptionHint':
+    '核对 IMMI 16/099 Schedule items 1、2、5、7–10。以下任一情形免附加费：官方出入境数据库自 {returnMovementRecordFrom} 起无本人记录；最近一次入境在该日或之后，当时持临时签证且此后未获永居签证；已依 reg 2.05 获 8503、8534 或 8535 条件豁免；曾是澳大利亚公民；不持网上递交要求的旅行证件；受 Migration Act s 48 限制；或从未持有网上递交要求的签证类别。只有确认均不符合时才选否，尚未核实可留空。',
   'au.field.partnerCategory': '配偶签合并递交时的 Schedule 1 费率类别',
+  'au.field.partnerOnshoreStandardFeeConfirmedOn':
+    '确认适用一般费档的合并递交日',
+  'au.field.partnerOffshoreStandardFeeConfirmedOn':
+    '确认适用一般费档的境外合并递交日',
+  'au.form.partnerStandardFeeConfirmedOnHint':
+    '确认该次申请适用一般费档时填合并递交日。请先排除 subclass 445 免缴、境内历史过渡费档及其他特殊递交类别（SRC-680 Schedule 1 items 1124B、1129）。已合并递交后进入永久阶段无需再次缴纳同一申请费。',
   'au.field.concessionCard': '入籍申请人的优惠卡资格',
   'au.field.includedWithResponsibleParent':
     '未满 16 岁子女是否随父母同表递交入籍',
@@ -409,6 +431,9 @@ export const auFormZh = {
   'au.option.bridging-trt': 'Bridging visa（因申请 457、482、186 或 187 获发）',
   'au.option.bridging': 'Bridging visa（其他申请）',
   'au.option.485': '485 临时毕业生',
+  'au.option.600': '600 访客签证',
+  'au.option.601': '601 电子旅行许可（ETA）',
+  'au.option.651': '651 eVisitor',
   'au.option.other-temporary': '其他临时签证（学生、访客等）',
   'au.option.189': '189 独立技术移民（永久）',
   'au.option.190': '190 州担保技术移民（永久）',
@@ -428,7 +453,10 @@ export const auFormZh = {
   'au.option.waived-general': '已获豁免：按 reg 2.05(4) 等不限签证类别的依据',
   'au.option.waived-skilled':
     '已获豁免：按 reg 2.05(4AA) 或 (5A)（只可递交技术类签证）',
+  'au.option.visitor-waived-general': '已获 8503 豁免：reg 2.05(4) 或 (4AB)',
+  'au.option.visitor-waived-skilled': '已获 8503 技术类豁免：reg 2.05(4AA)',
   'au.option.waiver-pending': '已申请豁免，等待决定',
+  'au.option.not-waived': '已确认未获豁免',
   'au.option.barred': '受限制且未获豁免',
   'au.option.none': '无 / 不适用',
   'au.option.qualifying-refusal': '有触发 s 48 的签证拒签（含复审中）',
@@ -466,8 +494,9 @@ export const auFormZh = {
 
   'au.option.ordinary': '普通标准类别',
   'au.option.qualifying-current-300':
-    '现持有效 300（未婚夫妻）签证转境内 820/801',
-  'au.option.qualifying-former-300': '曾持 300 签证按规定转境内 820/801',
+    '现持 300 签证并符合境内配偶优惠费档（与原拟婚对象结婚，或按 801.221(6AA) 申请）',
+  'au.option.qualifying-former-300':
+    '曾持 300 签证入境、已无实质签证，并符合境内配偶优惠费档（与原拟婚对象婚后失去 300 签证，或按 801.221(6AB) 申请）',
   'au.option.holder': '本人持有合资格优惠卡',
   'au.option.listed-dependant': '作为优惠卡上列明的受抚养人（仅未成年适用）',
 
@@ -637,7 +666,13 @@ export const auFormEn: Record<keyof typeof auFormZh, string> = {
   'au.form.bornInAustraliaOrFormerCitizenHint':
     'Only the final {permanentMonths} months as a permanent resident in Australia then apply. A former citizen born abroad should enter the first arrival date, or the final {permanentMonths} months cannot be assessed.',
   'au.form.visasHint':
-    'Enter each Australian visa in date order, including bridging visas (exclude ETAs, special purpose visas and maritime crew visas). A new substantive visa ends an earlier one; leave the end date blank if the visa is still in effect or was ended by a later grant.',
+    'Enter Australian visas in date order, including bridging and visitor visas. Exclude special purpose and maritime crew visas. A new substantive visa ends an earlier one. Leave the end date blank if the visa is still in effect or was ended by a later grant.',
+  'au.form.visitorApplicationDateHint':
+    'Enter the date you applied for this visitor visa. If you applied on or after {visitorFrom} and held this visa since your last entry, you need an applicable waiver before applying in Australia for another substantive visa. Record your travel history or confirm you made no trips.',
+  'au.form.visitorWaiverHint':
+    'Report the formal 8503 waiver status for this visa at the lodgement being assessed. If you have only requested a waiver and are awaiting a decision, you can select “Confirmed no waiver granted”. A skilled waiver can still restrict the visa class after re-entry or when lodging offshore.',
+  'au.form.visitorWaiverDateHint':
+    'Enter the date of the formal waiver decision to check whether it was granted before lodgement.',
   'au.form.tripsHint':
     'Add a row for each trip outside Australia, including planned trips.',
   'au.form.pacificRegionalPassportHint':
@@ -693,6 +728,11 @@ export const auFormEn: Record<keyof typeof auFormZh, string> = {
   'au.field.subclass': 'Visa subclass',
   'au.field.from': 'Start date',
   'au.field.to': 'End date (leave blank if still in effect)',
+  'au.field.visitorApplicationDate':
+    'Original application date for this visitor visa',
+  'au.field.visitorWaiver': 'Condition 8503 waiver for this visitor visa',
+  'au.field.visitorWaiverDate':
+    'Waiver decision date or date you confirmed no waiver',
   'au.field.trips': 'Trips outside Australia',
   'au.field.departed': 'Departure date',
   'au.field.returned': 'Return date',
@@ -738,19 +778,33 @@ export const auFormEn: Record<keyof typeof auFormZh, string> = {
   'au.field.chargeablePrimaryApplicant':
     'Home Affairs assessed the adult 186 primary applicant as owing the second instalment',
   'au.field.chargeableAdditionalAdults':
-    'Number of adult secondary applicants assessed as lacking Functional English',
+    'Number of adult secondary applicants assessed as lacking Functional English who are not exempt from the second instalment',
   'au.field.additionalInstalmentsPaid':
     'Required second instalments paid before grant for all chargeable secondary applicants',
   'au.field.religiousNominationExemption':
-    '186 religious worker nomination exemption from the second instalment',
+    '186 primary applicant nominated as a Minister of Religion by a religious institution (exempts the applicant and their family unit from the second instalment)',
   'au.field.employerAnnualTurnover':
-    '186 sponsoring employer annual turnover (AUD, for SAF levy)',
+    '186 employer’s turnover in the most recent year ending before nomination (AUD, under the SAF rules)',
   'au.field.regionalPosition':
     '186 TRT nominated position is in regional Australia',
   'au.field.paperReturnApplication':
-    '155 / 157 Resident Return application authorised for paper lodgement',
+    'Lodge the 155 / 157 Resident Return application on paper with authorisation (No means online)',
+  'au.field.paperReturnChargeExemption':
+    'Resident Return paper surcharge exemption',
+  'au.field.paperReturnChargeExempt':
+    'Any of the listed exemptions applies at lodgement',
+  'au.field.paperReturnChargeEvidenceDate':
+    'Proposed lodgement date covered by the exemption answer',
+  'au.form.paperReturnChargeExemptionHint':
+    'IMMI 16/099 Schedule items 1, 2, 5 and 7–10 exempt you if the official movement database has no record for you since {returnMovementRecordFrom}, your last entry was on or after that date on a temporary visa and you have not been granted a permanent visa since, you have received a waiver of condition 8503, 8534 or 8535 under reg 2.05, you are a former Australian citizen, you do not hold the travel document required to apply online, s 48 of the Migration Act bars your application, or you have never held a visa class required to apply online. Answer No only if all are ruled out. Leave blank if unconfirmed.',
   'au.field.partnerCategory':
     'Schedule 1 fee category at combined partner visa lodgement',
+  'au.field.partnerOnshoreStandardFeeConfirmedOn':
+    'Combined lodgement date for which the standard tariff is confirmed',
+  'au.field.partnerOffshoreStandardFeeConfirmedOn':
+    'Offshore combined lodgement date for which the standard tariff is confirmed',
+  'au.form.partnerStandardFeeConfirmedOnHint':
+    'Enter the combined lodgement date if the standard tariff applies. First rule out the subclass 445 exemption, historical onshore tariffs and other special lodgement categories (SRC-680 Schedule 1 items 1124B and 1129). An already combined application does not incur the same application charge again at the permanent stage.',
   'au.field.concessionCard': 'Citizenship fee concession card eligibility',
   'au.field.includedWithResponsibleParent':
     'Child under 16 included on a responsible parent’s citizenship form',
@@ -1075,6 +1129,9 @@ export const auFormEn: Record<keyof typeof auFormZh, string> = {
     'Bridging visa (for a 457, 482, 186 or 187 application)',
   'au.option.bridging': 'Bridging visa (for another application)',
   'au.option.485': '485 Temporary Graduate',
+  'au.option.600': '600 Visitor',
+  'au.option.601': '601 Electronic Travel Authority (ETA)',
+  'au.option.651': '651 eVisitor',
   'au.option.other-temporary': 'Other temporary visa (student, visitor, etc.)',
   'au.option.189': '189 Skilled Independent (permanent)',
   'au.option.190': '190 Skilled Nominated (permanent)',
@@ -1095,7 +1152,12 @@ export const auFormEn: Record<keyof typeof auFormZh, string> = {
     'Waiver granted under reg 2.05(4) or another ground not limited to certain visas',
   'au.option.waived-skilled':
     'Waiver granted under reg 2.05(4AA) or (5A) (skilled visas only)',
+  'au.option.visitor-waived-general':
+    '8503 waiver granted under reg 2.05(4) or (4AB)',
+  'au.option.visitor-waived-skilled':
+    '8503 skilled waiver granted under reg 2.05(4AA)',
   'au.option.waiver-pending': 'Waiver requested and pending decision',
+  'au.option.not-waived': 'Confirmed no waiver granted',
   'au.option.barred': 'Barred and not waived',
   'au.option.none': 'None / not applicable',
   'au.option.qualifying-refusal':
@@ -1137,9 +1199,9 @@ export const auFormEn: Record<keyof typeof auFormZh, string> = {
 
   'au.option.ordinary': 'Ordinary standard category',
   'au.option.qualifying-current-300':
-    'Current subclass 300 (Prospective Marriage) holder applying onshore',
+    'Current subclass 300 holder who qualifies for the onshore tariff through marriage to the intended spouse or under 801.221(6AA)',
   'au.option.qualifying-former-300':
-    'Qualifying former subclass 300 holder applying onshore',
+    'Entered on a subclass 300 and now holds no substantive visa, with the onshore tariff applying through loss of the 300 after marriage to the intended spouse or under 801.221(6AB)',
   'au.option.holder': 'Holds an eligible concession card',
   'au.option.listed-dependant':
     'Listed dependant on an eligible concession card (minors only)',

@@ -35,7 +35,16 @@ export {
   onProtection,
 } from './rules/current-law';
 export { AU_FULL_PATHWAYS, evaluateAustraliaFull } from './australia-full';
+export {
+  australiaActiveVisitorVisas,
+  australiaGeneralNoFurtherStayField,
+  australiaVisitorVisaFields,
+} from './australia-check';
 export type { AuFullPathId, AuFullRequest } from './australia-full';
+export {
+  australiaPaperReturnFeeFields,
+  australiaPartnerStandardFeeField,
+} from './australia-fees';
 export {
   AU_PERMANENT_SUBCLASSES,
   AU_TEMPORARY_SUBCLASSES,

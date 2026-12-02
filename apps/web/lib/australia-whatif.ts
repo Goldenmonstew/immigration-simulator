@@ -197,8 +197,7 @@ export const australiaWhatIf: CountryWhatIf<AustraliaDraft, AustraliaWhatIf> = {
       health: draft.publicInterest?.health,
     };
   },
-  apply(stored, knobs) {
-    const draft = activeAustraliaAnswers(stored);
+  apply(draft, knobs) {
     const simulationDate = validDate(knobs.simulationDate)
       ? knobs.simulationDate
       : draft.simulationDate;
@@ -288,6 +287,7 @@ export const australiaWhatIf: CountryWhatIf<AustraliaDraft, AustraliaWhatIf> = {
       };
     }
 
+    // Reassess dated evidence after applying the assumptions to the local draft.
     return activeAustraliaAnswers(next);
   },
   validate(afterDraft, knobs) {

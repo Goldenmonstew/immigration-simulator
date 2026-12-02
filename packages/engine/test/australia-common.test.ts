@@ -1,3 +1,4 @@
+import { auCharges } from '@uk-immigration/policy-data';
 import { describe, expect, test } from 'vitest';
 import { commonChecks, auNotes } from '../src/australia-common';
 import type { AuFullPathId, AuFullRequest } from '../src/australia-full';
@@ -543,7 +544,14 @@ describe('AUD budget at the research date', () => {
     ).toContain('Each application costs AUD 1,475.');
     expect(
       cost('AU-RRV', {
-        fees: { pacificRegionalPassport: true, paperReturnApplication: true },
+        fees: {
+          pacificRegionalPassport: true,
+          paperReturnApplication: true,
+          paperReturnChargeExemption: {
+            paperReturnChargeExempt: false,
+            paperReturnChargeEvidenceDate: base.simulationDate,
+          },
+        },
       }).explanation,
     ).toContain('Each application costs AUD 585.');
   });
@@ -636,5 +644,356 @@ test('fees distinguish a historical combined lodgement, current tariff and futur
   });
   expect(auNotes('AU-RRV', base).join(' ')).toContain(
     'may still request police certificates',
+  );
+});
+
+test('verified fees distinguish the old cutoff, surcharge commencement, and first unverified day', () => {
+  const app = (lodged: string) =>
+    cost('AU-PARTNER', {
+      simulationDate: '2026-12-15',
+      fees: {
+        ...fees,
+        partnerCategory: 'ordinary',
+        partnerOnshoreStandardFeeConfirmedOn: lodged,
+      },
+      partnerApplication: { lodged, stream: 'onshore' },
+    });
+  for (const [lodged, status, amount] of [
+    ['2026-11-23', 'MET', '20,505'],
+    ['2026-11-24', 'MET', '20,505'],
+    ['2026-11-27', 'MET', '20,505'],
+    ['2026-11-28', 'MET', '25,005'],
+    ['2026-12-01', 'MET', '25,005'],
+    ['2026-12-02', 'UNKNOWN', '25,005'],
+  ]) {
+    expect(app(lodged), lodged).toMatchObject({
+      status,
+      explanation: expect.stringContaining('Family total AUD ' + amount),
+    });
+  }
+});
+
+test.each([
+  ['none', 0, false, 'UNKNOWN', '595'],
+  ['2015-10-01', 0, false, 'UNKNOWN', '365'],
+  [undefined, 0, false, 'UNKNOWN', undefined],
+  ['none', 0, true, 'MET', '0'],
+  ['2015-10-01', 90, false, 'MET', '0'],
+] as const)(
+  'citizenship budget keeps possible reapplication exemptions open (prior test %s, service %s, exemption %s)',
+  (
+    previousApplicationWithTest,
+    qualifyingPermanentForcesDays,
+    otherExemption,
+    status,
+    amount,
+  ) => {
+    const check = cost('AU-CITIZENSHIP', {
+      simulationDate: '2026-11-30',
+      citizenship: { medicalBranch: 'none' },
+      fees: {
+        citizenship: {
+          concessionCard: 'none',
+          otherExemption,
+          qualifyingPermanentForcesDays,
+          previousApplicationWithTest,
+        },
+      },
+    });
+    expect(check.status).toBe(status);
+    if (amount !== undefined) {
+      expect(check.explanation).toContain('AUD ' + amount + '.');
+      if (status === 'UNKNOWN') {
+        expect(check.pendingDetails).toContain('PD-551');
+        expect(check.explanation).toContain('Sch 3 items 7–8');
+      }
+    }
+    expect(check.sources).toEqual(
+      expect.arrayContaining(auCharges.verifiedThrough.sources),
+    );
+  },
+);
+
+test.each([false, true])(
+  'an unstated combined partner stream cannot confirm the tariff (Pacific passport %s)',
+  (pacificRegionalPassport) => {
+    expect(
+      cost('AU-PARTNER', {
+        simulationDate: '2026-11-27',
+        fees: {
+          ...fees,
+          pacificRegionalPassport,
+          partnerCategory: 'qualifying-current-300',
+        },
+      }).status,
+    ).toBe('UNKNOWN');
+  },
+);
+
+describe('task 162 fee outputs in the newly verified interval', () => {
+  const date = auCharges.verifiedThrough.value;
+  const family = { ...fees, chargeableAdditionalAdults: 0 };
+  const english = { passport: 'GB' } as const;
+  const turnover = { employerAnnualTurnover: 10000000 };
+  const paper = {
+    paperReturnApplication: true,
+    pacificRegionalPassport: false,
+  };
+  const citizenship = {
+    concessionCard: 'none',
+    otherExemption: false,
+    qualifyingPermanentForcesDays: 0,
+    previousApplicationWithTest: 'none',
+  } as const;
+  const rrvExemption = (
+    paperReturnChargeExempt: boolean,
+    paperReturnChargeEvidenceDate = date as string,
+  ) => ({
+    ...paper,
+    paperReturnChargeExemption: {
+      paperReturnChargeExempt,
+      paperReturnChargeEvidenceDate,
+    },
+  });
+  const rows: {
+    path: AuFullPathId;
+    label: string;
+    check?: 'employer';
+    answers: Partial<AuFullRequest>;
+    amount?: string;
+    pending?: string;
+  }[] = [
+    ...(
+      [
+        ['AU-186-TRT', '10,745'],
+        ['AU-186-DE', '10,745'],
+        ['AU-189-PT', '10,745'],
+        ['AU-189-HK', '10,745'],
+        ['AU-190', '10,745'],
+        ['AU-191-HK', '10,735'],
+        ['AU-858', '10,915'],
+      ] as const
+    ).flatMap(([path, amount]) => [
+      {
+        path,
+        label: 'functional English and all dependant exemptions accounted for',
+        answers: { fees: family, english },
+        amount,
+      },
+      {
+        path,
+        label: 'no evidence of the primary fee tier',
+        answers: { fees: { ...family, chargeablePrimaryApplicant: false } },
+        pending: 'PD-554',
+      },
+      {
+        path,
+        label: 'missing number of chargeable adults',
+        answers: {
+          fees: { ...family, chargeableAdditionalAdults: undefined },
+          english,
+        },
+      },
+      {
+        path,
+        label: 'more chargeable adults than declared adult applicants',
+        answers: {
+          fees: { ...family, chargeableAdditionalAdults: 2 },
+          english,
+        },
+      },
+    ]),
+    {
+      path: 'AU-186-DE',
+      label: 'formal primary charge',
+      answers: { fees: { ...family, chargeablePrimaryApplicant: true } },
+      amount: '20,545',
+    },
+    {
+      path: 'AU-186-TRT',
+      label: 'religious nomination exemption',
+      answers: {
+        fees: {
+          ...family,
+          religiousNominationExemption: true,
+          chargeableAdditionalAdults: undefined,
+        },
+      },
+      amount: '10,745',
+    },
+    {
+      path: 'AU-191',
+      label: 'no second instalment',
+      answers: { fees: family },
+      amount: '1,105',
+    },
+    {
+      path: 'AU-191',
+      label: 'missing first instalment tier',
+      answers: { fees: { ...family, pacificRegionalPassport: undefined } },
+    },
+    ...(['onshore', 'offshore'] as const).flatMap((stream) => {
+      const onshore = stream === 'onshore';
+      const partner = { stream };
+      const fee = { ...family, partnerCategory: 'ordinary' } as const;
+      const confirmation = onshore
+        ? 'partnerOnshoreStandardFeeConfirmedOn'
+        : 'partnerOffshoreStandardFeeConfirmedOn';
+      return [
+        {
+          path: 'AU-PARTNER' as const,
+          label: stream + ' standard fee confirmed',
+          answers: { partner, fees: { ...fee, [confirmation]: date } },
+          amount: onshore ? '25,005' : '20,505',
+        },
+        {
+          path: 'AU-PARTNER' as const,
+          label: stream + ' special rates not ruled out',
+          answers: { partner, fees: fee },
+          pending: 'PD-553',
+        },
+      ];
+    }),
+    {
+      path: 'AU-PARTNER',
+      label: 'qualifying current 300 category',
+      answers: {
+        partner: { stream: 'onshore' },
+        fees: { ...family, partnerCategory: 'qualifying-current-300' },
+      },
+      amount: '7,920',
+    },
+    {
+      path: 'AU-PARTNER',
+      label: 'qualifying former 300 category',
+      answers: {
+        partner: { stream: 'onshore' },
+        fees: { ...family, partnerCategory: 'qualifying-former-300' },
+      },
+      amount: '8,835',
+    },
+    {
+      path: 'AU-PARTNER',
+      label: 'missing stream',
+      answers: { fees: { ...family, partnerCategory: 'ordinary' } },
+    },
+    {
+      path: 'AU-RRV',
+      label: 'online, no paper exemption needed',
+      answers: { fees: { ...paper, paperReturnApplication: false } },
+      amount: '1,475',
+    },
+    {
+      path: 'AU-RRV',
+      label: 'paper permission only',
+      answers: { fees: paper },
+      pending: 'PD-552',
+    },
+    {
+      path: 'AU-RRV',
+      label: 'paper for a former citizen',
+      answers: { fees: paper, rrv: { status: 'former-citizen' } },
+      amount: '1,475',
+    },
+    {
+      path: 'AU-RRV',
+      label: 'former citizen without a lodgement method answer',
+      answers: {
+        fees: { pacificRegionalPassport: true },
+        rrv: { status: 'former-citizen' },
+      },
+      amount: '505',
+    },
+    {
+      path: 'AU-RRV',
+      label: 'paper with recorded Schedule exemption',
+      answers: { fees: rrvExemption(true) },
+      amount: '1,475',
+    },
+    {
+      path: 'AU-RRV',
+      label: 'paper with every exemption ruled out',
+      answers: { fees: rrvExemption(false) },
+      amount: '1,555',
+    },
+    {
+      path: 'AU-RRV',
+      label: 'paper with stale negative evidence',
+      answers: { fees: rrvExemption(false, '2026-11-30') },
+      pending: 'PD-552',
+    },
+    {
+      path: 'AU-RRV',
+      label: 'paper with future positive evidence',
+      answers: { fees: rrvExemption(true, '2026-12-02') },
+      pending: 'PD-552',
+    },
+    {
+      path: 'AU-RRV',
+      label: 'paper with an unrelated waiver answer',
+      answers: { fees: paper, noFurtherStay: 'waived-general' },
+      pending: 'PD-552',
+    },
+    {
+      path: 'AU-CITIZENSHIP',
+      label: 'possible reapplication exemption',
+      answers: {
+        fees: { citizenship },
+        citizenship: { medicalBranch: 'none' },
+      },
+      pending: 'PD-551',
+    },
+    {
+      path: 'AU-CITIZENSHIP',
+      label: 'confirmed service exemption',
+      answers: {
+        fees: {
+          citizenship: { ...citizenship, qualifyingPermanentForcesDays: 90 },
+        },
+      },
+      amount: '0',
+    },
+    ...(
+      [
+        [
+          'AU-186-TRT',
+          'urban position',
+          { ...turnover, regionalPosition: false },
+          '5,540',
+        ],
+        [
+          'AU-186-TRT',
+          'regional position',
+          { ...turnover, regionalPosition: true },
+          '5,000',
+        ],
+        ['AU-186-DE', 'nomination and SAF', turnover, '5,540'],
+        ['AU-186-TRT', 'missing regional status', turnover, undefined],
+        ['AU-186-DE', 'missing turnover', {}, undefined],
+      ] as const
+    ).map(([path, label, answers, amount]) => ({
+      path,
+      label,
+      check: 'employer' as const,
+      answers: { fees: answers },
+      amount,
+    })),
+  ];
+  test.each(rows)(
+    '$path $label',
+    ({ path, answers, check, amount, pending }) => {
+      const id =
+        check === 'employer' ? 'AU-FEES-EMPLOYER' : 'AU-FEES-APPLICATION';
+      const budget = feeChecks(path, {
+        ...base,
+        ...answers,
+        pathway: path,
+        simulationDate: date,
+      }).find((entry) => entry.id === id)!;
+      expect(budget.status).toBe(amount === undefined ? 'UNKNOWN' : 'MET');
+      if (amount !== undefined)
+        expect(budget.explanation).toContain('AUD ' + amount + '.');
+      if (pending) expect(budget.pendingDetails).toContain(pending);
+    },
   );
 });

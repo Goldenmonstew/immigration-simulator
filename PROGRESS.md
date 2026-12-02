@@ -1774,6 +1774,11 @@
 | 1957 | 任务 154 审核建议（review154-3）：补 GitHub Pages 的 deploy job 与 Cloudflare 的 release job 的依赖和启动条件断言 | `scripts/release-gate.test.mjs` |
 | 1958 | 任务 154 报告补审核修正（review154-3）一节，修正稀疏检出验收描述并登记实际发布待核对项 | `docs/tasks/reports/154-low-audit-items.md` |
 | 2300 | 爱尔兰网页测试的慢用例超时由 30 秒放宽到 120 秒：CI 机器上"政策页列出全部待定细节"用例实际约 32 秒，main 的 check 因此失败、发布被跳过 | `apps/web/test/ireland.test.tsx` |
+| 2360 | 任务 162：按现行法规逐项核对澳大利亚预算费率，将预算核对日推进到 2026-12-01，保存 origin/main 的 11 条路径、旧草稿、旧链接与游戏兼容回归 | `packages/policy-data/src/parameters/australia-2026-11.ts`、`packages/engine/{src/australia-fees.ts,test/australia-common.test.ts}`、`apps/web/test/{australia-task162-compat.test.ts,fixtures/australia-task162-main.json}`、`apps/web/lib/sources.ts`、`docs/SOURCES.md` |
+| 2361 | 任务 162：根据 600、601、651 原申请日、最近入境后的持有记录及 8503 豁免证据评估境内递交，统一问卷显隐、分享过滤和引擎读取，登记 PD-550 并记录验收 | `packages/policy-data/src/parameters/australia-2026-11.ts`、`packages/engine/src/{australia,australia-check,australia-family,australia-full,index}.ts`、`packages/engine/test/australia-full.test.ts`、`apps/web/{app/australia/simulate,i18n/countries/australia-form.ts,lib,test/australia-questionnaire.test.tsx}`、`docs/{SOURCES,pending-details}.md`、`docs/tasks/reports/162-au-asof.md` |
+| 2362 | 任务 162 审核修正（review162-1）：预算核对日只覆盖可确定的费档，入籍重申可能免缴及配偶递交类别缺答保持待确认，结果列出费率核对来源 | `packages/engine/{src/australia-fees.ts,test/australia-common.test.ts}` |
+| 2363 | 任务 162 审核修正（review162-1）：分别核对 8503 最近入境与技术类豁免限制，按有日期的逐签证证据处理旧待批冲突、同日往返和共享字段 | `packages/engine/{src/australia*.ts,src/index.ts,test/australia-full.test.ts}`、`apps/web/{i18n/countries/australia-form.ts,lib/australia-*.ts,test/australia-questionnaire.test.tsx}` |
+| 2364 | 任务 162 审核修正（review162-1）：重新生成主分支旧档及链接回归，逐项登记预算费档、规则依据及验收 | `apps/web/test/{australia-task162-compat.test.ts,fixtures/australia-task162-main.json}`、`docs/{SOURCES,pending-details}.md`、`docs/tasks/reports/162-au-asof.md` |
 
 ## 2026-12-01 任务 160
 
@@ -1817,6 +1822,10 @@
 | # | 改动描述 | 涉及文件 |
 | --- | --- | --- |
 | 2481 | 任务 168 审核修正（review168-1）：对比入口绑定完整本机草稿快照，旧链接和其他浏览器只读取随链接携带的答项。补重开、再分享、西班牙旧草稿与日本跨标签页和午夜回归 | `apps/web/components/{gap-summary,result-page,site-shell}.tsx`、`apps/web/lib/whatif.ts`、`apps/web/test/share-backup.test.tsx`、`apps/e2e/tests/japan.spec.ts`、`docs/tasks/reports/168-compare-local-draft.md` |
+| 2365 | 任务 162 审核修正（review162-2）：按 IMMI 16/099 区分返程签纸质许可与附加费豁免，逐项复核 13 个预算输出，补确认条件、旧草稿与旧链接回归，登记 SRC-700 及 PD-552 至 PD-554 | `packages/engine/{src,test}`、`packages/policy-data/src/parameters/australia-2026-11.ts`、`apps/web/{app/australia/simulate,i18n/countries,lib,test}`、`docs/{SOURCES,pending-details}.md`、`docs/tasks/reports/162-au-asof.md` |
+| 2366 | 任务 162 审核修正（review162-3）：区分逐签证明示未获豁免与缺答，批准日期仅用于已获豁免；同步问卷与分享、就地补历史 820 证据并更新主分支旧档回归和 SRC-681 | `packages/engine/src/{australia,australia-check,australia-family,australia-full,index}.ts`、`packages/engine/test/australia-{8503,full}.test.ts`、`apps/web/{app/australia/simulate,i18n/countries/australia-form.ts,lib/australia-draft.ts,lib/australia-fields.ts,test/australia-questionnaire.test.tsx,test/fixtures/australia-task162-main.json}`、`docs/{SOURCES,pending-details}.md` |
+| 2367 | 任务 162 审核修正（review162-3）：从完整本机草稿改期后再过滤比较情景，恢复纸质返程签与配偶费档的日期证据 | `apps/web/lib/australia-whatif.ts`、`apps/web/test/australia-whatif.test.ts`、`packages/engine/src/australia-fees.ts` |
+| 2368 | 任务 162 审核修正（review162-3）：登记 8503 判断表、已知限制、验证结果和快照归档状态 | `docs/tasks/reports/162-au-asof.md` |
 | 2322 | 任务 160 审核修正（review160-3）：按入管庁指引评估担保人与家属同时申请 COE 时拟取得的资格，独立保存两种答项，补结果页对比及公开分享回归，并记录 PD-540 已知限制。 | 日本家族滞在政策参数、引擎、Web 问卷与分享、回归测试、`docs/SOURCES.md`、`docs/pending-details.md`、`docs/tasks/reports/160-jp-family-stay.md` |
 | 2402 | 任务 164 合并冲突：采用任务 168 的本机草稿快照交接，移除葡萄牙专用的普通草稿链接匹配。回归覆盖改期复用证据及旧链接、公开分享和快照缺失时的答项隔离。 | `apps/web/components/whatif-lab.tsx`、`apps/web/lib/{whatif,portugal-whatif}.ts`、`apps/web/test/portugal.test.tsx`、`docs/tasks/reports/164-pt-refugee-reunification.md`、`PROGRESS.md` |
 

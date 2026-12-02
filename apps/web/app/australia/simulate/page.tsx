@@ -9,11 +9,14 @@ import {
 } from '../../../lib/australia-draft';
 import {
   assessesCitizenship,
+  australiaHistoricalPartnerVisaFields,
+  australiaPartnerFeeFields,
+  australiaStep0Fields,
+  australiaVisibleFeeFields,
   citizenshipExemptionFields,
   citizenshipFields,
   employerCommonFields,
   englishFields,
-  feeFields,
   innovationFields,
   nominationFields,
   partnerApplicationField,
@@ -100,7 +103,7 @@ function AustraliaStep({ draft, errors, update }: StepProps) {
             />
           )}
           <EvidenceFields
-            fields={step0Fields.slice(firstArrivalEnd)}
+            fields={australiaStep0Fields(draft).slice(firstArrivalEnd)}
             values={draft}
             prefix="au"
             errors={errors}
@@ -153,7 +156,7 @@ function AustraliaStep({ draft, errors, update }: StepProps) {
           <section className={styles.section}>
             <h2>{t('au.section.fees')}</h2>
             <EvidenceFields
-              fields={feeFields}
+              fields={australiaVisibleFeeFields(draft)}
               values={draft.fees ?? {}}
               prefix="au-fees"
               errors={errors}
@@ -278,11 +281,25 @@ function AustraliaStep({ draft, errors, update }: StepProps) {
               }
             />
             <EvidenceFields
+              fields={australiaHistoricalPartnerVisaFields(draft)}
+              values={draft}
+              prefix="au"
+              errors={errors}
+              change={changeStep0}
+            />
+            <EvidenceFields
               fields={partnerFields}
               values={draft.partner ?? {}}
               prefix="au-partner"
               errors={errors}
               change={(key, value) => updateGroup('partner', key, value)}
+            />
+            <EvidenceFields
+              fields={australiaPartnerFeeFields(draft)}
+              values={draft.fees ?? {}}
+              prefix="au-fees"
+              errors={errors}
+              change={(key, value) => updateGroup('fees', key, value)}
             />
           </section>
           <section className={styles.section}>

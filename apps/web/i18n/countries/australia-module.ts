@@ -39,7 +39,7 @@ export const auModuleZh = {
   'au.policy.additionalMinor': '未成年副申请人（每人）',
   'au.policy.firstInstalment': '第一期',
   'au.policy.secondInstalment': '第二期（每名须缴的申请人，186 另见分项）',
-  'au.policy.paperSurcharge': '获准纸质递交附加费',
+  'au.policy.paperSurcharge': '纸质递交附加费（适用法定豁免时免收）',
   'au.policy.healthRule': '移民体检（PIC 4005 / 4007）',
   'au.policy.feesRule': '申请费用预算（签证、居民返程签证或入籍）',
   'au.whatif.date': '模拟 / 拟递交日期',
@@ -118,7 +118,7 @@ export const auModuleEn: Record<keyof typeof auModuleZh, string> = {
   'au.policy.firstInstalment': 'First instalment',
   'au.policy.secondInstalment':
     'Second instalment (each chargeable applicant; 186 itemised)',
-  'au.policy.paperSurcharge': 'Authorised paper application surcharge',
+  'au.policy.paperSurcharge': 'Paper lodgement surcharge unless exempt',
   'au.policy.healthRule': 'Immigration health assessment (PIC 4005 / 4007)',
   'au.policy.feesRule':
     'Application charges budget (visa, Resident Return visa or citizenship)',

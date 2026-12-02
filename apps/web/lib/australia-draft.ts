@@ -1,5 +1,9 @@
 import {
   AU_FULL_PATHWAYS,
+  australiaActiveVisitorVisas,
+  australiaGeneralNoFurtherStayField,
+  australiaPaperReturnFeeFields,
+  australiaPartnerStandardFeeField,
   type AuFullRequest,
   type AuSubclass,
 } from '@uk-immigration/engine';
@@ -84,6 +88,7 @@ export function activeAustraliaAnswers(draft: AustraliaDraft): AustraliaDraft {
   const next = { ...draft };
   for (const [step, keys] of Object.entries(stepAnswers))
     if (!visible.has(Number(step))) for (const key of keys) delete next[key];
+  if (!australiaGeneralNoFurtherStayField(draft)) delete next.noFurtherStay;
   if (
     !assessesCitizenship(draft.pathway) &&
     isRecord(next.citizenship) &&
@@ -92,6 +97,30 @@ export function activeAustraliaAnswers(draft: AustraliaDraft): AustraliaDraft {
     const citizenship = { ...next.citizenship };
     delete citizenship[citizenshipExemptionField];
     next.citizenship = citizenship;
+  }
+  if (Array.isArray(next.visas))
+    next.visas = australiaActiveVisitorVisas(draft);
+  if (next.fees) {
+    const paper = australiaPaperReturnFeeFields(draft);
+    const partnerFee = australiaPartnerStandardFeeField(draft);
+    const fees = { ...next.fees };
+    if (!paper.method) delete fees.paperReturnApplication;
+    if (
+      !paper.evidenceAtLodgement ||
+      fees.paperReturnChargeExemption?.paperReturnChargeExempt === undefined
+    )
+      delete fees.paperReturnChargeExemption;
+    if (
+      !partnerFee.confirmed ||
+      partnerFee.field !== 'partnerOnshoreStandardFeeConfirmedOn'
+    )
+      delete fees.partnerOnshoreStandardFeeConfirmedOn;
+    if (
+      !partnerFee.confirmed ||
+      partnerFee.field !== 'partnerOffshoreStandardFeeConfirmedOn'
+    )
+      delete fees.partnerOffshoreStandardFeeConfirmedOn;
+    next.fees = Object.keys(fees).length ? fees : undefined;
   }
   return next;
 }
@@ -111,7 +140,10 @@ function checkFields(
   for (const field of fields) {
     const id = `${prefix}-${field.name}`;
     const value = answers[field.name];
-    if (value === undefined || value === '') {
+    if (
+      value === undefined ||
+      (value === '' && field.name !== 'visitorWaiver')
+    ) {
       if (required && field.required) errors[id] = 'au.form.required';
       continue;
     }

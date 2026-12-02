@@ -2,6 +2,10 @@ import {
   AU_FULL_PATHWAYS,
   AU_PERMANENT_SUBCLASSES,
   AU_TEMPORARY_SUBCLASSES,
+  australiaGeneralNoFurtherStayField,
+  australiaPaperReturnFeeFields,
+  australiaPartnerStandardFeeField,
+  australiaVisitorVisaFields,
   type AuFullPathId,
 } from '@uk-immigration/engine';
 import {
@@ -10,6 +14,7 @@ import {
   australia2026_11,
 } from '@uk-immigration/policy-data';
 import type { auFormZh } from '../i18n/countries/australia-form';
+import type { AustraliaDraft } from './australia-draft';
 
 type Suffix<P extends string> =
   Extract<
@@ -50,7 +55,12 @@ export type AustraliaField = {
       /** Option labels that differ from the shared option text. */
       labels?: Partial<Record<AuOption, AuOption>>;
     }
-  | { type: 'group' | 'list'; fields: AustraliaField[] }
+  | { type: 'group'; fields: AustraliaField[] }
+  | {
+      type: 'list';
+      fields: AustraliaField[];
+      rowFields?: (row: object) => AustraliaField[];
+    }
   | {
       type: 'union-group';
       literals: readonly AuOption[];
@@ -115,7 +125,7 @@ const choice = (
   options: readonly AuOption[],
   label: AuFieldName = name as AuFieldName,
   required = false,
-): AustraliaField => ({
+): Extract<AustraliaField, { type: 'choice' }> => ({
   name,
   label,
   type: 'choice',
@@ -165,6 +175,32 @@ const section48Options = [
 ] as const;
 const complianceOptions = ['complied', 'minor-breach', 'not-complied'] as const;
 const findingOptions = ['confirmed', 'refused', 'pending'] as const;
+const visitorFields: AustraliaField[] = [
+  date(
+    'visitorApplicationDate',
+    false,
+    'visitorApplicationDate',
+    'visitorApplicationDateHint',
+  ),
+  {
+    ...choice('visitorWaiver', [
+      'not-waived',
+      'waived-general',
+      'waived-skilled',
+    ]),
+    hint: 'visitorWaiverHint',
+    labels: {
+      'waived-general': 'visitor-waived-general',
+      'waived-skilled': 'visitor-waived-skilled',
+    },
+  },
+  date(
+    'visitorWaiverDate',
+    false,
+    'visitorWaiverDate',
+    'visitorWaiverDateHint',
+  ),
+];
 
 export const step0Fields: AustraliaField[] = [
   date('simulationDate', true, 'simulationDate', 'simulationDateHint'),
@@ -190,6 +226,7 @@ export const step0Fields: AustraliaField[] = [
       choice('subclass', subclasses, 'subclass', true),
       date('from', true),
       date('to'),
+      ...visitorFields,
     ],
   },
   {
@@ -200,6 +237,62 @@ export const step0Fields: AustraliaField[] = [
     fields: [date('departed', true), date('returned', true)],
   },
 ];
+
+export function australiaStep0Fields(draft: AustraliaDraft): AustraliaField[] {
+  const showNoFurtherStay = australiaGeneralNoFurtherStayField(draft);
+  return step0Fields
+    .filter(({ name }) => name !== 'noFurtherStay' || showNoFurtherStay)
+    .map((field) => {
+      if (field.type !== 'list' || field.name !== 'visas') return field;
+      return {
+        ...field,
+        rowFields(row) {
+          const { application, waiver, waiverDate, skilledOnly, askNotWaived } =
+            australiaVisitorVisaFields(draft, row);
+          return field.fields.flatMap((entry) => {
+            if (entry.name === 'visitorApplicationDate')
+              return application ? [entry] : [];
+            if (entry.name === 'visitorWaiverDate')
+              return waiverDate ? [entry] : [];
+            if (entry.name !== 'visitorWaiver' || entry.type !== 'choice')
+              return [entry];
+            if (!waiver) return [];
+            return [
+              {
+                ...entry,
+                options: entry.options.filter((option) =>
+                  skilledOnly
+                    ? option === 'waived-skilled'
+                    : askNotWaived || option !== 'not-waived',
+                ),
+              },
+            ];
+          });
+        },
+      };
+    });
+}
+
+export function australiaHistoricalPartnerVisaFields(draft: AustraliaDraft) {
+  const application = draft.partnerApplication;
+  if (
+    (draft.pathway && draft.pathway !== 'AU-PARTNER') ||
+    application?.stream !== 'onshore' ||
+    application.lodged >= draft.simulationDate
+  )
+    return [];
+  const partnerDraft = { ...draft, pathway: 'AU-PARTNER' as const };
+  if (
+    !(draft.visas ?? []).some((row) => {
+      const fields = australiaVisitorVisaFields(partnerDraft, row);
+      return fields.application || (fields.waiver && !fields.skilledOnly);
+    })
+  )
+    return [];
+  return australiaStep0Fields(partnerDraft).filter(
+    ({ name }) => name === 'visas',
+  );
+}
 
 export const englishFields: AustraliaField[] = [
   choice('passport', ['CA', 'NZ', 'IE', 'GB', 'US', 'other']),
@@ -258,11 +351,30 @@ export const feeFields: AustraliaField[] = [
   number('employerAnnualTurnover'),
   bool('regionalPosition'),
   bool('paperReturnApplication'),
+  {
+    ...group('paperReturnChargeExemption', [
+      bool('paperReturnChargeExempt'),
+      date('paperReturnChargeEvidenceDate'),
+    ]),
+    hint: 'paperReturnChargeExemptionHint',
+  },
   choice('partnerCategory', [
     'ordinary',
     'qualifying-current-300',
     'qualifying-former-300',
   ]),
+  date(
+    'partnerOnshoreStandardFeeConfirmedOn',
+    false,
+    'partnerOnshoreStandardFeeConfirmedOn',
+    'partnerStandardFeeConfirmedOnHint',
+  ),
+  date(
+    'partnerOffshoreStandardFeeConfirmedOn',
+    false,
+    'partnerOffshoreStandardFeeConfirmedOn',
+    'partnerStandardFeeConfirmedOnHint',
+  ),
   group('citizenship', [
     choice('concessionCard', ['none', 'holder', 'listed-dependant']),
     bool('includedWithResponsibleParent'),
@@ -271,6 +383,25 @@ export const feeFields: AustraliaField[] = [
     statusDate('previousApplicationWithTest', ['none']),
   ]),
 ];
+
+export function australiaVisibleFeeFields(draft: AustraliaDraft) {
+  const paper = australiaPaperReturnFeeFields(draft);
+  return feeFields.filter(({ name }) => {
+    if (name === 'paperReturnApplication') return paper.method;
+    if (name === 'paperReturnChargeExemption') return paper.exemption;
+    if (
+      name === 'partnerOnshoreStandardFeeConfirmedOn' ||
+      name === 'partnerOffshoreStandardFeeConfirmedOn'
+    )
+      return false;
+    return true;
+  });
+}
+
+export function australiaPartnerFeeFields(draft: AustraliaDraft) {
+  const { field } = australiaPartnerStandardFeeField(draft);
+  return feeFields.filter(({ name }) => name === field);
+}
 
 const assessmentGroup = group('assessment', [
   choice('kind', ['positive', 'negative', '485', 'awaiting'], 'kind', true),
@@ -603,6 +734,10 @@ export function withAustraliaPolicy(text: string, locale: 'zh-CN' | 'en') {
   const skilled = auPublicCriteria.skilledWaiverVisas.value;
   const others = skilled.subclasses;
   return text
+    .replaceAll(
+      '{returnMovementRecordFrom}',
+      auCharges.returnVisa.value.movementRecordFrom,
+    )
     .replaceAll('{visitorFrom}', appliedFrom)
     .replaceAll('{visitorSubclasses}', list(subclasses, locale))
     .replaceAll(

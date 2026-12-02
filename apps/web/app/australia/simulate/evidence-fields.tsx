@@ -88,8 +88,16 @@ function Question({
   if (field.type === 'group') {
     const record = (isRecord(value) ? value : {}) as object;
     return (
-      <fieldset className={form.entry}>
+      <fieldset
+        className={form.entry}
+        aria-describedby={hint ? `${id}-hint` : undefined}
+      >
         <legend>{label}</legend>
+        {hint && (
+          <p id={`${id}-hint`} className={form.hint}>
+            {hint}
+          </p>
+        )}
         {field.fields.some((child) => child.required) && (
           <p className={form.hint}>{t('au.form.optionalGroup')}</p>
         )}
@@ -161,13 +169,22 @@ function Question({
               {label} {i + 1}
             </legend>
             <EvidenceFields
-              fields={field.fields}
+              fields={field.rowFields?.(row) ?? field.fields}
               values={row}
               prefix={`${id}-${i}`}
               errors={errors}
               change={(name, answer) => {
                 const nextRow = updateAnswer(row, name, answer);
-                set(rows.map((old, idx) => (idx === i ? nextRow : old)));
+                // Older drafts could date a negative answer. A subsequent
+                // approval needs its own decision date.
+                const updated =
+                  name === 'visitorWaiver' &&
+                  'visitorWaiver' in row &&
+                  row.visitorWaiver === 'not-waived' &&
+                  answer !== 'not-waived'
+                    ? updateAnswer(nextRow, 'visitorWaiverDate', undefined)
+                    : nextRow;
+                set(rows.map((old, idx) => (idx === i ? updated : old)));
               }}
             />
             <button
