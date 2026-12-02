@@ -7,6 +7,12 @@ import type { Parameter, SourceRef } from '../types';
 const LEI_62_2026 =
   'https://files.diariodarepublica.pt/1s/2026/09/17600/0006000111.pdf';
 
+export const portugalFamilyRefugeeSource: SourceRef = {
+  srcId: 'SRC-688',
+  locator: 'Lei 18/2022, annex: Lei 23/2007 art. 98(3), p79; art. 101(2), p81',
+  url: 'https://files.diariodarepublica.pt/1s/2022/08/16400/0000200137.pdf',
+};
+
 export const portugal2026_11 = {
   asOf: '2026-11-22',
   values: {

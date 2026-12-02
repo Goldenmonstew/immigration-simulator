@@ -1779,6 +1779,17 @@
 | 2342 | 任务 161 审核修正（review161-1）：支持未返境行程，独立核对主申与随同家属，补签证依据缺答、递交地点矛盾和税务证明窗口的回归 | 新西兰引擎、问卷、分享、改期对比、主分支回归夹具、待定事项与任务报告 |
 | 2343 | 任务 161 审核修正（review161-2）：按旧档证据核对到埠签证依据，使用已核实的失效与未返境记录，统一按窗口核对和分享新西兰证据，提示矛盾行程并保留游戏情景的签证依据。 | 新西兰引擎、问卷与分享、游戏适配、回归测试、来源和任务报告 |
 | 2344 | 任务 161 审核修正（review161-3）：申请日变化保留已确认无随同家属的事实，实际家属天数仍按窗口核对；补旧草稿、旧链接和改期回归。 | 新西兰永居引擎、问卷字段与草稿、回归夹具和任务报告 |
+
+## 2026-12-01 任务 164
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 2400 | 葡萄牙家庭团聚续期按 art. 101(2) 核对难民担保人及住房、生计豁免，附官方来源与主分支旧数据回归 | `packages/{engine,policy-data}`、`apps/web`、`docs/{SOURCES,pending-details}.md`、`docs/tasks/reports/164-pt-refugee-reunification.md` |
+| 2401 | 任务 164 审核修正（review164-1）：问卷、分享与引擎共用续期证据条件，过滤错期答项与豁免项并保留本机原答；ARI 卡推断续期同样核对难民豁免。补参考日期说明、SRC-690 归档定位与回归 | `packages/engine`、`apps/web`、`docs/{SOURCES,pending-details}.md`、`docs/tasks/reports/164-pt-refugee-reunification.md` |
+| 2380 | 任务 163：按 LTR 主申请人与家属的合格登记时间线核对 COVID 自动延期，复用公告参数，补来源、证据问卷、旧档和分享回归及任务报告 | 爱尔兰引擎、政策参数、问卷与测试，`docs/SOURCES.md`、`docs/pending-details.md`、`docs/tasks/reports/163-ie-ltr-timeline.md` |
+| 2381 | 任务 163 审核修正（review163-1）：按 ISD FAQ Q114 计第四次自动延期；C07 只计合格身份的同期登记；统一日期证据的问卷、请求和分享，重叠凭证去重及续签空档按 PD-555 待确认；补主分支旧草稿、旧链接与回归 | 爱尔兰引擎、政策参数、问卷和测试，`docs/{SOURCES,pending-details}.md`、`docs/tasks/reports/163-ie-ltr-timeline.md` |
+| 2382 | 任务 163 审核修正（review163-2）：延期答案仅覆盖作答时核对的日期；扩展评估范围时新日期待确认，问卷、本地草稿、请求与分享覆盖改期回归；说明 PD-555 空档的两种情形 | 爱尔兰 LTR 引擎、问卷、草稿与测试，`docs/pending-details.md` |
+| 2383 | 任务 163 审核修正（review163-2）：在结果页与政策页显示 SRC-567 FAQ 的定位和经核对的 Internet Archive 副本，补双语渲染回归及报告 | 政策参数、来源登记、网页来源组件与测试，`docs/SOURCES.md`、`docs/tasks/reports/163-ie-ltr-timeline.md` |
 | 2301 | 依赖安全告警：锁文件里的 cross-spawn 7.0.6 升到 7.1.2（eslint 的传递依赖，仅开发工具链）；只改这一项 | `pnpm-lock.yaml` |
 | 2460 | 任务 167 登记德国蓝卡、希腊通函及新西兰两部法令的四份官方原件，保留旧快照并记录页码、参数复核结果与待复核差异 | `docs/SOURCES.md`、`docs/tasks/reports/167-register-originals.md` |
 | 2461 | 任务 167 审核修正（review167-1）：逐句复核四份官方原件的摘要，补正德国蓝卡资格等级、希腊终局拒绝决定和新西兰条文定位，登记 PD-088 失效日口径差异 | `docs/SOURCES.md`、`docs/pending-details.md`、`docs/tasks/reports/167-register-originals.md` |
@@ -1789,3 +1800,4 @@
 | # | 改动描述 | 涉及文件 |
 | --- | --- | --- |
 | 2481 | 任务 168 审核修正（review168-1）：对比入口绑定完整本机草稿快照，旧链接和其他浏览器只读取随链接携带的答项。补重开、再分享、西班牙旧草稿与日本跨标签页和午夜回归 | `apps/web/components/{gap-summary,result-page,site-shell}.tsx`、`apps/web/lib/whatif.ts`、`apps/web/test/share-backup.test.tsx`、`apps/e2e/tests/japan.spec.ts`、`docs/tasks/reports/168-compare-local-draft.md` |
+| 2402 | 任务 164 合并冲突：采用任务 168 的本机草稿快照交接，移除葡萄牙专用的普通草稿链接匹配。回归覆盖改期复用证据及旧链接、公开分享和快照缺失时的答项隔离。 | `apps/web/components/whatif-lab.tsx`、`apps/web/lib/{whatif,portugal-whatif}.ts`、`apps/web/test/portugal.test.tsx`、`docs/tasks/reports/164-pt-refugee-reunification.md`、`PROGRESS.md` |

@@ -1,0 +1,2944 @@
+{
+  "commit": "f118aa570eab9b0e2319ed90e877a905da025362",
+  "cases": [
+    {
+      "name": "all-targets",
+      "draft": {
+        "version": 1,
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2026-11-23",
+        "targets": [
+          "naturalisation",
+          "permanent",
+          "long-term",
+          "investment",
+          "renewal",
+          "free-movement",
+          "partner"
+        ],
+        "nationality": {},
+        "residence": {
+          "accommodation": "documented",
+          "healthCoverage": "sns-proof",
+          "tax": "compliant",
+          "socialSecurity": "compliant",
+          "means": {
+            "region": "mainland",
+            "monthlyEligibleEur": 2800,
+            "otherAdults": 1,
+            "dependantChildren": 1,
+            "stable": true,
+            "solidarityReliance": false
+          },
+          "travelDocumentValid": true,
+          "criminalRecordAvailable": true
+        },
+        "longTerm": {},
+        "investment": {
+          "operation": "grant",
+          "holder": "investor"
+        },
+        "renewal": {
+          "purpose": "employment",
+          "purposeEvidence": true
+        },
+        "freeMovement": {},
+        "partner": {},
+        "route": "other",
+        "permits": [
+          {
+            "kind": "temporary",
+            "from": "2020-10-01",
+            "to": "2026-12-22"
+          }
+        ],
+        "trips": [
+          {
+            "departed": "2024-03-01",
+            "returned": "2024-03-21"
+          }
+        ]
+      },
+      "link": "eyJjb3VudHJ5IjoicHQiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsInRhcmdldHMiOlsibmF0dXJhbGlzYXRpb24iLCJwZXJtYW5lbnQiLCJsb25nLXRlcm0iLCJpbnZlc3RtZW50IiwicmVuZXdhbCIsImZyZWUtbW92ZW1lbnQiLCJwYXJ0bmVyIl0sIm5hdGlvbmFsaXR5Ijp7fSwicmVzaWRlbmNlIjp7Im1lYW5zIjp7InJlZ2lvbiI6Im1haW5sYW5kIiwib3RoZXJBZHVsdHMiOjEsImRlcGVuZGFudENoaWxkcmVuIjoxLCJtb250aGx5RWxpZ2libGVFdXIiOjI4MDAsInN0YWJsZSI6dHJ1ZSwic29saWRhcml0eVJlbGlhbmNlIjpmYWxzZX0sImFjY29tbW9kYXRpb24iOiJkb2N1bWVudGVkIiwiaGVhbHRoQ292ZXJhZ2UiOiJzbnMtcHJvb2YiLCJ0YXgiOiJjb21wbGlhbnQiLCJzb2NpYWxTZWN1cml0eSI6ImNvbXBsaWFudCIsInRyYXZlbERvY3VtZW50VmFsaWQiOnRydWUsImNyaW1pbmFsUmVjb3JkQXZhaWxhYmxlIjp0cnVlfSwibG9uZ1Rlcm0iOnt9LCJpbnZlc3RtZW50Ijp7Im9wZXJhdGlvbiI6ImdyYW50IiwiaG9sZGVyIjoiaW52ZXN0b3IifSwicmVuZXdhbCI6eyJwdXJwb3NlIjoiZW1wbG95bWVudCIsInB1cnBvc2VFdmlkZW5jZSI6dHJ1ZX0sImZyZWVNb3ZlbWVudCI6e30sInBhcnRuZXIiOnt9LCJyb3V0ZSI6Im90aGVyIiwicGVybWl0cyI6W3sia2luZCI6InRlbXBvcmFyeSIsImZyb20iOiIyMDIwLTEwLTAxIiwidG8iOiIyMDI2LTEyLTIyIn1dLCJ0cmlwcyI6W3siZGVwYXJ0ZWQiOiIyMDI0LTAzLTAxIiwicmV0dXJuZWQiOiIyMDI0LTAzLTIxIn1dfX0",
+      "changed": {},
+      "main": [
+        {
+          "locale": "en",
+          "direct": [
+            {
+              "id": "PT-NATURALISATION",
+              "unchanged": "8d7c1408759a7905aec839e011ba8f8d863da40659d33da44afec367d5c10c33"
+            },
+            {
+              "id": "PT-PERMANENT",
+              "unchanged": "bbf965ad24291b9047b7ba33f2d373c4aeb784816baccca1315e2d686d358aa0"
+            },
+            {
+              "id": "PT-EU-LONG-TERM",
+              "unchanged": "71b399f658ebb73a49450784028634d5844031218b6e156301c32b9cb097db04"
+            },
+            {
+              "id": "PT-GOLDEN-VISA",
+              "unchanged": "c67ed36c21333b38f8b2a3d0dfdb9267b6595e665608efe5395f675ead0cfa93"
+            },
+            {
+              "id": "PT-TEMPORARY-RENEWAL",
+              "unchanged": "c58d5240b85aff8358f7ae8a5d155ebcafbaf3bfdb5ca614536ffe46a3252698"
+            },
+            {
+              "id": "PT-FREE-MOVEMENT-PERMANENT",
+              "unchanged": "4aa1e45fbb83bd81576c9e5be08f48b1a13d94dd4a190f442aae37014667f17b"
+            },
+            {
+              "id": "PT-PARTNER-NATIONALITY",
+              "unchanged": "afcb4baa8cc7b801b8b20c9a2b1819e256c50858cb17a6c38600519ba01e3dd0"
+            }
+          ],
+          "local": [
+            {
+              "id": "PT-NATURALISATION",
+              "unchanged": "c488c29059c62644768a5599860453f054ca13431532bc11120f93bd29ca5bf9"
+            },
+            {
+              "id": "PT-PERMANENT",
+              "unchanged": "1b77ee813c046840cbf24cb1c3012781f98438dbd9c5c46590dda6cebb51abb7"
+            },
+            {
+              "id": "PT-EU-LONG-TERM",
+              "unchanged": "b729e0d0d1eb169e19603f67896f150e0447a12aeed63003771e4b43847e7712"
+            },
+            {
+              "id": "PT-GOLDEN-VISA",
+              "unchanged": "8a8f7e5d6becc104bb7280cc74c9367bd8c253ca483792982ecd9a6231e554ff"
+            },
+            {
+              "id": "PT-TEMPORARY-RENEWAL",
+              "unchanged": "de55f1f2db8c37f71f0ccdeb4330d5ea805cc3ff93bdada54e7d2c4d4223d7c4"
+            },
+            {
+              "id": "PT-FREE-MOVEMENT-PERMANENT",
+              "unchanged": "84231bcf547d2fdd183c882b136003468a58ffe35756dbeda3ecfe32e1e936a6"
+            },
+            {
+              "id": "PT-PARTNER-NATIONALITY",
+              "unchanged": "75ea31726a9cd808f45c31044b18c5d7767cab8350764c84c0b1ed13015ec4d5"
+            }
+          ]
+        },
+        {
+          "locale": "zh-CN",
+          "direct": [
+            {
+              "id": "PT-NATURALISATION",
+              "unchanged": "4f749bd21cd8900e2243ab9ef55f513951ce453c7293b72552187bba5689f916"
+            },
+            {
+              "id": "PT-PERMANENT",
+              "unchanged": "3ac5e9814125445fa4bd4c2cfd53ee387db79e42bc0ddf77248ed0fd5bdf44cc"
+            },
+            {
+              "id": "PT-EU-LONG-TERM",
+              "unchanged": "38315fd4246a438ed5e19f18aa83db28a44b93136a548e0664604b053c960a7d"
+            },
+            {
+              "id": "PT-GOLDEN-VISA",
+              "unchanged": "e5444ee6cc8279f09ecb4b244702b85a46f77c3bc99b86682f3877aad65cc6c8"
+            },
+            {
+              "id": "PT-TEMPORARY-RENEWAL",
+              "unchanged": "4cf57af7334d7e4875d8e7a7b51993f7291074507c8e7f2b204bad07f281af8f"
+            },
+            {
+              "id": "PT-FREE-MOVEMENT-PERMANENT",
+              "unchanged": "5157b1987af44ba817dd6c9fd3c3c1f914d795b3a13d6812e324a1b4a71ccb15"
+            },
+            {
+              "id": "PT-PARTNER-NATIONALITY",
+              "unchanged": "bad1d7ea22b9d2f5b4cb90542a79fa1678fea5958607d2c6e21b3cc73f0f2033"
+            }
+          ],
+          "local": [
+            {
+              "id": "PT-NATURALISATION",
+              "unchanged": "e45aea7617da615541bd6cb87d155f8bd03be3bad5dfc38cd9b95bd3e502258e"
+            },
+            {
+              "id": "PT-PERMANENT",
+              "unchanged": "028ed18cd555c8ce92cd7baf820832bd28c528202b66a34000aa79c6c25aabd6"
+            },
+            {
+              "id": "PT-EU-LONG-TERM",
+              "unchanged": "642c8b22277fc6b810576e731dab20a18376e2388d11220ceb93813aa2eae683"
+            },
+            {
+              "id": "PT-GOLDEN-VISA",
+              "unchanged": "8493cfc84d5d5eea6947684be0cbfd35312f33d804a08d356816b7e16152acdb"
+            },
+            {
+              "id": "PT-TEMPORARY-RENEWAL",
+              "unchanged": "760bd3ddaa99b07a09f349ce564b703a16e7158fd3044204ad8f1726a86836d7"
+            },
+            {
+              "id": "PT-FREE-MOVEMENT-PERMANENT",
+              "unchanged": "3fb174472a2f94bf6a23ef5f0fa2205937bac497ebf218b41b4123f8a5595fc1"
+            },
+            {
+              "id": "PT-PARTNER-NATIONALITY",
+              "unchanged": "aee1500fab4eefb90f8d11e4450fbb63eba428a6a304f7103bb0b56ebe08eca4"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "historical-ordinary",
+      "draft": {
+        "version": 1,
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2026-11-23",
+        "targets": [
+          "naturalisation",
+          "permanent",
+          "long-term",
+          "investment",
+          "renewal",
+          "free-movement",
+          "partner"
+        ],
+        "nationality": {},
+        "residence": {
+          "accommodation": "documented",
+          "healthCoverage": "sns-proof",
+          "tax": "compliant",
+          "socialSecurity": "compliant",
+          "means": {
+            "region": "mainland",
+            "monthlyEligibleEur": 2800,
+            "otherAdults": 1,
+            "dependantChildren": 1,
+            "stable": true,
+            "solidarityReliance": false
+          },
+          "travelDocumentValid": true,
+          "criminalRecordAvailable": true
+        },
+        "longTerm": {},
+        "investment": {
+          "operation": "grant",
+          "holder": "investor"
+        },
+        "renewal": {
+          "purpose": "family-reunification",
+          "purposeEvidence": true,
+          "familyHousing": "not-met",
+          "familyMeasures": "completed",
+          "familyKnowledgeAccepted": true,
+          "familyMeansWithoutSupport": false,
+          "filedOn": "2025-10-22"
+        },
+        "freeMovement": {},
+        "partner": {},
+        "route": "other",
+        "permits": [
+          {
+            "kind": "temporary",
+            "from": "2020-10-01",
+            "to": "2026-12-22"
+          }
+        ],
+        "trips": [
+          {
+            "departed": "2024-03-01",
+            "returned": "2024-03-21"
+          }
+        ]
+      },
+      "link": "eyJjb3VudHJ5IjoicHQiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsInRhcmdldHMiOlsibmF0dXJhbGlzYXRpb24iLCJwZXJtYW5lbnQiLCJsb25nLXRlcm0iLCJpbnZlc3RtZW50IiwicmVuZXdhbCIsImZyZWUtbW92ZW1lbnQiLCJwYXJ0bmVyIl0sIm5hdGlvbmFsaXR5Ijp7fSwicmVzaWRlbmNlIjp7Im1lYW5zIjp7InJlZ2lvbiI6Im1haW5sYW5kIiwib3RoZXJBZHVsdHMiOjEsImRlcGVuZGFudENoaWxkcmVuIjoxLCJtb250aGx5RWxpZ2libGVFdXIiOjI4MDAsInN0YWJsZSI6dHJ1ZSwic29saWRhcml0eVJlbGlhbmNlIjpmYWxzZX0sImFjY29tbW9kYXRpb24iOiJkb2N1bWVudGVkIiwiaGVhbHRoQ292ZXJhZ2UiOiJzbnMtcHJvb2YiLCJ0YXgiOiJjb21wbGlhbnQiLCJzb2NpYWxTZWN1cml0eSI6ImNvbXBsaWFudCIsInRyYXZlbERvY3VtZW50VmFsaWQiOnRydWUsImNyaW1pbmFsUmVjb3JkQXZhaWxhYmxlIjp0cnVlfSwibG9uZ1Rlcm0iOnt9LCJpbnZlc3RtZW50Ijp7Im9wZXJhdGlvbiI6ImdyYW50IiwiaG9sZGVyIjoiaW52ZXN0b3IifSwicmVuZXdhbCI6eyJmaWxlZE9uIjoiMjAyNS0xMC0yMiIsInB1cnBvc2UiOiJmYW1pbHktcmV1bmlmaWNhdGlvbiIsInB1cnBvc2VFdmlkZW5jZSI6dHJ1ZSwiZmFtaWx5SG91c2luZyI6Im5vdC1tZXQiLCJmYW1pbHlNZWFzdXJlcyI6ImNvbXBsZXRlZCIsImZhbWlseUtub3dsZWRnZUFjY2VwdGVkIjp0cnVlLCJmYW1pbHlNZWFuc1dpdGhvdXRTdXBwb3J0IjpmYWxzZX0sImZyZWVNb3ZlbWVudCI6e30sInBhcnRuZXIiOnt9LCJyb3V0ZSI6Im90aGVyIiwicGVybWl0cyI6W3sia2luZCI6InRlbXBvcmFyeSIsImZyb20iOiIyMDIwLTEwLTAxIiwidG8iOiIyMDI2LTEyLTIyIn1dLCJ0cmlwcyI6W3siZGVwYXJ0ZWQiOiIyMDI0LTAzLTAxIiwicmV0dXJuZWQiOiIyMDI0LTAzLTIxIn1dfX0",
+      "changed": {},
+      "main": [
+        {
+          "locale": "en",
+          "direct": [
+            {
+              "id": "PT-NATURALISATION",
+              "unchanged": "8d7c1408759a7905aec839e011ba8f8d863da40659d33da44afec367d5c10c33"
+            },
+            {
+              "id": "PT-PERMANENT",
+              "unchanged": "bbf965ad24291b9047b7ba33f2d373c4aeb784816baccca1315e2d686d358aa0"
+            },
+            {
+              "id": "PT-EU-LONG-TERM",
+              "unchanged": "71b399f658ebb73a49450784028634d5844031218b6e156301c32b9cb097db04"
+            },
+            {
+              "id": "PT-GOLDEN-VISA",
+              "unchanged": "c67ed36c21333b38f8b2a3d0dfdb9267b6595e665608efe5395f675ead0cfa93"
+            },
+            {
+              "id": "PT-TEMPORARY-RENEWAL",
+              "unchanged": "1b57f2aec6c90b531fc42c2da3a61d479ca54e9ba83e13f3648b2d87fe460d7c"
+            },
+            {
+              "id": "PT-FREE-MOVEMENT-PERMANENT",
+              "unchanged": "4aa1e45fbb83bd81576c9e5be08f48b1a13d94dd4a190f442aae37014667f17b"
+            },
+            {
+              "id": "PT-PARTNER-NATIONALITY",
+              "unchanged": "afcb4baa8cc7b801b8b20c9a2b1819e256c50858cb17a6c38600519ba01e3dd0"
+            }
+          ],
+          "local": [
+            {
+              "id": "PT-NATURALISATION",
+              "unchanged": "c488c29059c62644768a5599860453f054ca13431532bc11120f93bd29ca5bf9"
+            },
+            {
+              "id": "PT-PERMANENT",
+              "unchanged": "1b77ee813c046840cbf24cb1c3012781f98438dbd9c5c46590dda6cebb51abb7"
+            },
+            {
+              "id": "PT-EU-LONG-TERM",
+              "unchanged": "b729e0d0d1eb169e19603f67896f150e0447a12aeed63003771e4b43847e7712"
+            },
+            {
+              "id": "PT-GOLDEN-VISA",
+              "unchanged": "8a8f7e5d6becc104bb7280cc74c9367bd8c253ca483792982ecd9a6231e554ff"
+            },
+            {
+              "id": "PT-TEMPORARY-RENEWAL",
+              "unchanged": "9046cf2bd648c66191d16da3735eebd0aabc9d44238d855b37f51e4d5ffa5e6f"
+            },
+            {
+              "id": "PT-FREE-MOVEMENT-PERMANENT",
+              "unchanged": "84231bcf547d2fdd183c882b136003468a58ffe35756dbeda3ecfe32e1e936a6"
+            },
+            {
+              "id": "PT-PARTNER-NATIONALITY",
+              "unchanged": "75ea31726a9cd808f45c31044b18c5d7767cab8350764c84c0b1ed13015ec4d5"
+            }
+          ]
+        },
+        {
+          "locale": "zh-CN",
+          "direct": [
+            {
+              "id": "PT-NATURALISATION",
+              "unchanged": "4f749bd21cd8900e2243ab9ef55f513951ce453c7293b72552187bba5689f916"
+            },
+            {
+              "id": "PT-PERMANENT",
+              "unchanged": "3ac5e9814125445fa4bd4c2cfd53ee387db79e42bc0ddf77248ed0fd5bdf44cc"
+            },
+            {
+              "id": "PT-EU-LONG-TERM",
+              "unchanged": "38315fd4246a438ed5e19f18aa83db28a44b93136a548e0664604b053c960a7d"
+            },
+            {
+              "id": "PT-GOLDEN-VISA",
+              "unchanged": "e5444ee6cc8279f09ecb4b244702b85a46f77c3bc99b86682f3877aad65cc6c8"
+            },
+            {
+              "id": "PT-TEMPORARY-RENEWAL",
+              "unchanged": "d63d500582eb45f2dc27f5f1f9aaf3c832b500bf053968dbf8be49c123f1d38b"
+            },
+            {
+              "id": "PT-FREE-MOVEMENT-PERMANENT",
+              "unchanged": "5157b1987af44ba817dd6c9fd3c3c1f914d795b3a13d6812e324a1b4a71ccb15"
+            },
+            {
+              "id": "PT-PARTNER-NATIONALITY",
+              "unchanged": "bad1d7ea22b9d2f5b4cb90542a79fa1678fea5958607d2c6e21b3cc73f0f2033"
+            }
+          ],
+          "local": [
+            {
+              "id": "PT-NATURALISATION",
+              "unchanged": "e45aea7617da615541bd6cb87d155f8bd03be3bad5dfc38cd9b95bd3e502258e"
+            },
+            {
+              "id": "PT-PERMANENT",
+              "unchanged": "028ed18cd555c8ce92cd7baf820832bd28c528202b66a34000aa79c6c25aabd6"
+            },
+            {
+              "id": "PT-EU-LONG-TERM",
+              "unchanged": "642c8b22277fc6b810576e731dab20a18376e2388d11220ceb93813aa2eae683"
+            },
+            {
+              "id": "PT-GOLDEN-VISA",
+              "unchanged": "8493cfc84d5d5eea6947684be0cbfd35312f33d804a08d356816b7e16152acdb"
+            },
+            {
+              "id": "PT-TEMPORARY-RENEWAL",
+              "unchanged": "595cdf13235e343341661b85458d4afa6dc4d9fc26f11f97672e14229e3b2e9e"
+            },
+            {
+              "id": "PT-FREE-MOVEMENT-PERMANENT",
+              "unchanged": "3fb174472a2f94bf6a23ef5f0fa2205937bac497ebf218b41b4123f8a5595fc1"
+            },
+            {
+              "id": "PT-PARTNER-NATIONALITY",
+              "unchanged": "aee1500fab4eefb90f8d11e4450fbb63eba428a6a304f7103bb0b56ebe08eca4"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "boundary-ordinary-with-old-negative-evidence",
+      "draft": {
+        "version": 1,
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2026-11-23",
+        "targets": [
+          "naturalisation",
+          "permanent",
+          "long-term",
+          "investment",
+          "renewal",
+          "free-movement",
+          "partner"
+        ],
+        "nationality": {},
+        "residence": {
+          "accommodation": "documented",
+          "healthCoverage": "sns-proof",
+          "tax": "compliant",
+          "socialSecurity": "compliant",
+          "means": {
+            "region": "mainland",
+            "monthlyEligibleEur": 2800,
+            "otherAdults": 1,
+            "dependantChildren": 1,
+            "stable": true,
+            "solidarityReliance": false
+          },
+          "travelDocumentValid": true,
+          "criminalRecordAvailable": true
+        },
+        "longTerm": {},
+        "investment": {
+          "operation": "grant",
+          "holder": "investor"
+        },
+        "renewal": {
+          "purpose": "family-reunification",
+          "purposeEvidence": true,
+          "familyHousing": "not-met",
+          "familyMeasures": "completed",
+          "familyKnowledgeAccepted": true,
+          "familyMeansWithoutSupport": false,
+          "filedOn": "2025-10-23"
+        },
+        "freeMovement": {},
+        "partner": {},
+        "route": "other",
+        "permits": [
+          {
+            "kind": "temporary",
+            "from": "2020-10-01",
+            "to": "2026-12-22"
+          }
+        ],
+        "trips": [
+          {
+            "departed": "2024-03-01",
+            "returned": "2024-03-21"
+          }
+        ]
+      },
+      "link": "eyJjb3VudHJ5IjoicHQiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsInRhcmdldHMiOlsibmF0dXJhbGlzYXRpb24iLCJwZXJtYW5lbnQiLCJsb25nLXRlcm0iLCJpbnZlc3RtZW50IiwicmVuZXdhbCIsImZyZWUtbW92ZW1lbnQiLCJwYXJ0bmVyIl0sIm5hdGlvbmFsaXR5Ijp7fSwicmVzaWRlbmNlIjp7Im1lYW5zIjp7InJlZ2lvbiI6Im1haW5sYW5kIiwib3RoZXJBZHVsdHMiOjEsImRlcGVuZGFudENoaWxkcmVuIjoxLCJtb250aGx5RWxpZ2libGVFdXIiOjI4MDAsInN0YWJsZSI6dHJ1ZSwic29saWRhcml0eVJlbGlhbmNlIjpmYWxzZX0sImFjY29tbW9kYXRpb24iOiJkb2N1bWVudGVkIiwiaGVhbHRoQ292ZXJhZ2UiOiJzbnMtcHJvb2YiLCJ0YXgiOiJjb21wbGlhbnQiLCJzb2NpYWxTZWN1cml0eSI6ImNvbXBsaWFudCIsInRyYXZlbERvY3VtZW50VmFsaWQiOnRydWUsImNyaW1pbmFsUmVjb3JkQXZhaWxhYmxlIjp0cnVlfSwibG9uZ1Rlcm0iOnt9LCJpbnZlc3RtZW50Ijp7Im9wZXJhdGlvbiI6ImdyYW50IiwiaG9sZGVyIjoiaW52ZXN0b3IifSwicmVuZXdhbCI6eyJmaWxlZE9uIjoiMjAyNS0xMC0yMyIsInB1cnBvc2UiOiJmYW1pbHktcmV1bmlmaWNhdGlvbiIsInB1cnBvc2VFdmlkZW5jZSI6dHJ1ZSwiZmFtaWx5SG91c2luZyI6Im5vdC1tZXQiLCJmYW1pbHlNZWFzdXJlcyI6ImNvbXBsZXRlZCIsImZhbWlseUtub3dsZWRnZUFjY2VwdGVkIjp0cnVlLCJmYW1pbHlNZWFuc1dpdGhvdXRTdXBwb3J0IjpmYWxzZX0sImZyZWVNb3ZlbWVudCI6e30sInBhcnRuZXIiOnt9LCJyb3V0ZSI6Im90aGVyIiwicGVybWl0cyI6W3sia2luZCI6InRlbXBvcmFyeSIsImZyb20iOiIyMDIwLTEwLTAxIiwidG8iOiIyMDI2LTEyLTIyIn1dLCJ0cmlwcyI6W3siZGVwYXJ0ZWQiOiIyMDI0LTAzLTAxIiwicmV0dXJuZWQiOiIyMDI0LTAzLTIxIn1dfX0",
+      "changed": {
+        "PT-E06-FAMILY-HOUSING": "UNKNOWN",
+        "PT-E06-FAMILY": "UNKNOWN"
+      },
+      "main": [
+        {
+          "locale": "en",
+          "direct": [
+            {
+              "id": "PT-NATURALISATION",
+              "unchanged": "8d7c1408759a7905aec839e011ba8f8d863da40659d33da44afec367d5c10c33"
+            },
+            {
+              "id": "PT-PERMANENT",
+              "unchanged": "bbf965ad24291b9047b7ba33f2d373c4aeb784816baccca1315e2d686d358aa0"
+            },
+            {
+              "id": "PT-EU-LONG-TERM",
+              "unchanged": "71b399f658ebb73a49450784028634d5844031218b6e156301c32b9cb097db04"
+            },
+            {
+              "id": "PT-GOLDEN-VISA",
+              "unchanged": "c67ed36c21333b38f8b2a3d0dfdb9267b6595e665608efe5395f675ead0cfa93"
+            },
+            {
+              "id": "PT-TEMPORARY-RENEWAL",
+              "unchanged": "a5c49d48b7194658b1082b331a7671a7bb48d0c7ff942ff6b2f743866fe012c1"
+            },
+            {
+              "id": "PT-FREE-MOVEMENT-PERMANENT",
+              "unchanged": "4aa1e45fbb83bd81576c9e5be08f48b1a13d94dd4a190f442aae37014667f17b"
+            },
+            {
+              "id": "PT-PARTNER-NATIONALITY",
+              "unchanged": "afcb4baa8cc7b801b8b20c9a2b1819e256c50858cb17a6c38600519ba01e3dd0"
+            }
+          ],
+          "local": [
+            {
+              "id": "PT-NATURALISATION",
+              "unchanged": "c488c29059c62644768a5599860453f054ca13431532bc11120f93bd29ca5bf9"
+            },
+            {
+              "id": "PT-PERMANENT",
+              "unchanged": "1b77ee813c046840cbf24cb1c3012781f98438dbd9c5c46590dda6cebb51abb7"
+            },
+            {
+              "id": "PT-EU-LONG-TERM",
+              "unchanged": "b729e0d0d1eb169e19603f67896f150e0447a12aeed63003771e4b43847e7712"
+            },
+            {
+              "id": "PT-GOLDEN-VISA",
+              "unchanged": "8a8f7e5d6becc104bb7280cc74c9367bd8c253ca483792982ecd9a6231e554ff"
+            },
+            {
+              "id": "PT-TEMPORARY-RENEWAL",
+              "unchanged": "acb644d4be23bc7cfd239c74a54c68f408bab7f366d67f7e789050306d090baa"
+            },
+            {
+              "id": "PT-FREE-MOVEMENT-PERMANENT",
+              "unchanged": "84231bcf547d2fdd183c882b136003468a58ffe35756dbeda3ecfe32e1e936a6"
+            },
+            {
+              "id": "PT-PARTNER-NATIONALITY",
+              "unchanged": "75ea31726a9cd808f45c31044b18c5d7767cab8350764c84c0b1ed13015ec4d5"
+            }
+          ]
+        },
+        {
+          "locale": "zh-CN",
+          "direct": [
+            {
+              "id": "PT-NATURALISATION",
+              "unchanged": "4f749bd21cd8900e2243ab9ef55f513951ce453c7293b72552187bba5689f916"
+            },
+            {
+              "id": "PT-PERMANENT",
+              "unchanged": "3ac5e9814125445fa4bd4c2cfd53ee387db79e42bc0ddf77248ed0fd5bdf44cc"
+            },
+            {
+              "id": "PT-EU-LONG-TERM",
+              "unchanged": "38315fd4246a438ed5e19f18aa83db28a44b93136a548e0664604b053c960a7d"
+            },
+            {
+              "id": "PT-GOLDEN-VISA",
+              "unchanged": "e5444ee6cc8279f09ecb4b244702b85a46f77c3bc99b86682f3877aad65cc6c8"
+            },
+            {
+              "id": "PT-TEMPORARY-RENEWAL",
+              "unchanged": "c7266598a4b16f4c9fe8ce7d68b116e25361571fdb6e5cd3a0057ae262328833"
+            },
+            {
+              "id": "PT-FREE-MOVEMENT-PERMANENT",
+              "unchanged": "5157b1987af44ba817dd6c9fd3c3c1f914d795b3a13d6812e324a1b4a71ccb15"
+            },
+            {
+              "id": "PT-PARTNER-NATIONALITY",
+              "unchanged": "bad1d7ea22b9d2f5b4cb90542a79fa1678fea5958607d2c6e21b3cc73f0f2033"
+            }
+          ],
+          "local": [
+            {
+              "id": "PT-NATURALISATION",
+              "unchanged": "e45aea7617da615541bd6cb87d155f8bd03be3bad5dfc38cd9b95bd3e502258e"
+            },
+            {
+              "id": "PT-PERMANENT",
+              "unchanged": "028ed18cd555c8ce92cd7baf820832bd28c528202b66a34000aa79c6c25aabd6"
+            },
+            {
+              "id": "PT-EU-LONG-TERM",
+              "unchanged": "642c8b22277fc6b810576e731dab20a18376e2388d11220ceb93813aa2eae683"
+            },
+            {
+              "id": "PT-GOLDEN-VISA",
+              "unchanged": "8493cfc84d5d5eea6947684be0cbfd35312f33d804a08d356816b7e16152acdb"
+            },
+            {
+              "id": "PT-TEMPORARY-RENEWAL",
+              "unchanged": "e5f1beb7ca55357a1d5b9c78df42279c8ed9e7d09dc167f890af1f8501bd1c6d"
+            },
+            {
+              "id": "PT-FREE-MOVEMENT-PERMANENT",
+              "unchanged": "3fb174472a2f94bf6a23ef5f0fa2205937bac497ebf218b41b4123f8a5595fc1"
+            },
+            {
+              "id": "PT-PARTNER-NATIONALITY",
+              "unchanged": "aee1500fab4eefb90f8d11e4450fbb63eba428a6a304f7103bb0b56ebe08eca4"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ordinary-positive-under-either-answer",
+      "draft": {
+        "version": 1,
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2026-11-23",
+        "targets": [
+          "naturalisation",
+          "permanent",
+          "long-term",
+          "investment",
+          "renewal",
+          "free-movement",
+          "partner"
+        ],
+        "nationality": {},
+        "residence": {
+          "accommodation": "documented",
+          "healthCoverage": "sns-proof",
+          "tax": "compliant",
+          "socialSecurity": "compliant",
+          "means": {
+            "region": "mainland",
+            "monthlyEligibleEur": 2800,
+            "otherAdults": 1,
+            "dependantChildren": 1,
+            "stable": true,
+            "solidarityReliance": false
+          },
+          "travelDocumentValid": true,
+          "criminalRecordAvailable": true
+        },
+        "longTerm": {},
+        "investment": {
+          "operation": "grant",
+          "holder": "investor"
+        },
+        "renewal": {
+          "purpose": "family-reunification",
+          "purposeEvidence": true,
+          "familyHousing": "meets",
+          "familyMeasures": "completed",
+          "familyKnowledgeAccepted": true,
+          "familyMeansWithoutSupport": true
+        },
+        "freeMovement": {},
+        "partner": {},
+        "route": "other",
+        "permits": [
+          {
+            "kind": "temporary",
+            "from": "2020-10-01",
+            "to": "2026-12-22"
+          }
+        ],
+        "trips": [
+          {
+            "departed": "2024-03-01",
+            "returned": "2024-03-21"
+          }
+        ]
+      },
+      "link": "eyJjb3VudHJ5IjoicHQiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsInRhcmdldHMiOlsibmF0dXJhbGlzYXRpb24iLCJwZXJtYW5lbnQiLCJsb25nLXRlcm0iLCJpbnZlc3RtZW50IiwicmVuZXdhbCIsImZyZWUtbW92ZW1lbnQiLCJwYXJ0bmVyIl0sIm5hdGlvbmFsaXR5Ijp7fSwicmVzaWRlbmNlIjp7Im1lYW5zIjp7InJlZ2lvbiI6Im1haW5sYW5kIiwib3RoZXJBZHVsdHMiOjEsImRlcGVuZGFudENoaWxkcmVuIjoxLCJtb250aGx5RWxpZ2libGVFdXIiOjI4MDAsInN0YWJsZSI6dHJ1ZSwic29saWRhcml0eVJlbGlhbmNlIjpmYWxzZX0sImFjY29tbW9kYXRpb24iOiJkb2N1bWVudGVkIiwiaGVhbHRoQ292ZXJhZ2UiOiJzbnMtcHJvb2YiLCJ0YXgiOiJjb21wbGlhbnQiLCJzb2NpYWxTZWN1cml0eSI6ImNvbXBsaWFudCIsInRyYXZlbERvY3VtZW50VmFsaWQiOnRydWUsImNyaW1pbmFsUmVjb3JkQXZhaWxhYmxlIjp0cnVlfSwibG9uZ1Rlcm0iOnt9LCJpbnZlc3RtZW50Ijp7Im9wZXJhdGlvbiI6ImdyYW50IiwiaG9sZGVyIjoiaW52ZXN0b3IifSwicmVuZXdhbCI6eyJwdXJwb3NlIjoiZmFtaWx5LXJldW5pZmljYXRpb24iLCJwdXJwb3NlRXZpZGVuY2UiOnRydWUsImZhbWlseUhvdXNpbmciOiJtZWV0cyIsImZhbWlseU1lYXN1cmVzIjoiY29tcGxldGVkIiwiZmFtaWx5S25vd2xlZGdlQWNjZXB0ZWQiOnRydWUsImZhbWlseU1lYW5zV2l0aG91dFN1cHBvcnQiOnRydWV9LCJmcmVlTW92ZW1lbnQiOnt9LCJwYXJ0bmVyIjp7fSwicm91dGUiOiJvdGhlciIsInBlcm1pdHMiOlt7ImtpbmQiOiJ0ZW1wb3JhcnkiLCJmcm9tIjoiMjAyMC0xMC0wMSIsInRvIjoiMjAyNi0xMi0yMiJ9XSwidHJpcHMiOlt7ImRlcGFydGVkIjoiMjAyNC0wMy0wMSIsInJldHVybmVkIjoiMjAyNC0wMy0yMSJ9XX19",
+      "changed": {
+        "PT-E06-FAMILY-HOUSING": "MET",
+        "PT-E06-FAMILY": "MET"
+      },
+      "main": [
+        {
+          "locale": "en",
+          "direct": [
+            {
+              "id": "PT-NATURALISATION",
+              "unchanged": "8d7c1408759a7905aec839e011ba8f8d863da40659d33da44afec367d5c10c33"
+            },
+            {
+              "id": "PT-PERMANENT",
+              "unchanged": "bbf965ad24291b9047b7ba33f2d373c4aeb784816baccca1315e2d686d358aa0"
+            },
+            {
+              "id": "PT-EU-LONG-TERM",
+              "unchanged": "71b399f658ebb73a49450784028634d5844031218b6e156301c32b9cb097db04"
+            },
+            {
+              "id": "PT-GOLDEN-VISA",
+              "unchanged": "c67ed36c21333b38f8b2a3d0dfdb9267b6595e665608efe5395f675ead0cfa93"
+            },
+            {
+              "id": "PT-TEMPORARY-RENEWAL",
+              "unchanged": "be0e2a93b333a747866106b670f275ae5c213a122eba99a7df89f733b84311fd"
+            },
+            {
+              "id": "PT-FREE-MOVEMENT-PERMANENT",
+              "unchanged": "4aa1e45fbb83bd81576c9e5be08f48b1a13d94dd4a190f442aae37014667f17b"
+            },
+            {
+              "id": "PT-PARTNER-NATIONALITY",
+              "unchanged": "afcb4baa8cc7b801b8b20c9a2b1819e256c50858cb17a6c38600519ba01e3dd0"
+            }
+          ],
+          "local": [
+            {
+              "id": "PT-NATURALISATION",
+              "unchanged": "c488c29059c62644768a5599860453f054ca13431532bc11120f93bd29ca5bf9"
+            },
+            {
+              "id": "PT-PERMANENT",
+              "unchanged": "1b77ee813c046840cbf24cb1c3012781f98438dbd9c5c46590dda6cebb51abb7"
+            },
+            {
+              "id": "PT-EU-LONG-TERM",
+              "unchanged": "b729e0d0d1eb169e19603f67896f150e0447a12aeed63003771e4b43847e7712"
+            },
+            {
+              "id": "PT-GOLDEN-VISA",
+              "unchanged": "8a8f7e5d6becc104bb7280cc74c9367bd8c253ca483792982ecd9a6231e554ff"
+            },
+            {
+              "id": "PT-TEMPORARY-RENEWAL",
+              "unchanged": "6962c629b7c4f64add8452879fcd04ece7574439b8b51c3a4b2e64318095c046"
+            },
+            {
+              "id": "PT-FREE-MOVEMENT-PERMANENT",
+              "unchanged": "84231bcf547d2fdd183c882b136003468a58ffe35756dbeda3ecfe32e1e936a6"
+            },
+            {
+              "id": "PT-PARTNER-NATIONALITY",
+              "unchanged": "75ea31726a9cd808f45c31044b18c5d7767cab8350764c84c0b1ed13015ec4d5"
+            }
+          ]
+        },
+        {
+          "locale": "zh-CN",
+          "direct": [
+            {
+              "id": "PT-NATURALISATION",
+              "unchanged": "4f749bd21cd8900e2243ab9ef55f513951ce453c7293b72552187bba5689f916"
+            },
+            {
+              "id": "PT-PERMANENT",
+              "unchanged": "3ac5e9814125445fa4bd4c2cfd53ee387db79e42bc0ddf77248ed0fd5bdf44cc"
+            },
+            {
+              "id": "PT-EU-LONG-TERM",
+              "unchanged": "38315fd4246a438ed5e19f18aa83db28a44b93136a548e0664604b053c960a7d"
+            },
+            {
+              "id": "PT-GOLDEN-VISA",
+              "unchanged": "e5444ee6cc8279f09ecb4b244702b85a46f77c3bc99b86682f3877aad65cc6c8"
+            },
+            {
+              "id": "PT-TEMPORARY-RENEWAL",
+              "unchanged": "ba89b5c51fc3d90648ba2eb21dbf9a279a67a7fbe2c34a17c4505abf953f0030"
+            },
+            {
+              "id": "PT-FREE-MOVEMENT-PERMANENT",
+              "unchanged": "5157b1987af44ba817dd6c9fd3c3c1f914d795b3a13d6812e324a1b4a71ccb15"
+            },
+            {
+              "id": "PT-PARTNER-NATIONALITY",
+              "unchanged": "bad1d7ea22b9d2f5b4cb90542a79fa1678fea5958607d2c6e21b3cc73f0f2033"
+            }
+          ],
+          "local": [
+            {
+              "id": "PT-NATURALISATION",
+              "unchanged": "e45aea7617da615541bd6cb87d155f8bd03be3bad5dfc38cd9b95bd3e502258e"
+            },
+            {
+              "id": "PT-PERMANENT",
+              "unchanged": "028ed18cd555c8ce92cd7baf820832bd28c528202b66a34000aa79c6c25aabd6"
+            },
+            {
+              "id": "PT-EU-LONG-TERM",
+              "unchanged": "642c8b22277fc6b810576e731dab20a18376e2388d11220ceb93813aa2eae683"
+            },
+            {
+              "id": "PT-GOLDEN-VISA",
+              "unchanged": "8493cfc84d5d5eea6947684be0cbfd35312f33d804a08d356816b7e16152acdb"
+            },
+            {
+              "id": "PT-TEMPORARY-RENEWAL",
+              "unchanged": "eb00d26a3056b957a39e2ee979bf0459bbabd1ab36c8039c0d48aa1ea762a3b4"
+            },
+            {
+              "id": "PT-FREE-MOVEMENT-PERMANENT",
+              "unchanged": "3fb174472a2f94bf6a23ef5f0fa2205937bac497ebf218b41b4123f8a5595fc1"
+            },
+            {
+              "id": "PT-PARTNER-NATIONALITY",
+              "unchanged": "aee1500fab4eefb90f8d11e4450fbb63eba428a6a304f7103bb0b56ebe08eca4"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ordinary-integration-failure",
+      "draft": {
+        "version": 1,
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2026-11-23",
+        "targets": [
+          "naturalisation",
+          "permanent",
+          "long-term",
+          "investment",
+          "renewal",
+          "free-movement",
+          "partner"
+        ],
+        "nationality": {},
+        "residence": {
+          "accommodation": "documented",
+          "healthCoverage": "sns-proof",
+          "tax": "compliant",
+          "socialSecurity": "compliant",
+          "means": {
+            "region": "mainland",
+            "monthlyEligibleEur": 2800,
+            "otherAdults": 1,
+            "dependantChildren": 1,
+            "stable": true,
+            "solidarityReliance": false
+          },
+          "travelDocumentValid": true,
+          "criminalRecordAvailable": true
+        },
+        "longTerm": {},
+        "investment": {
+          "operation": "grant",
+          "holder": "investor"
+        },
+        "renewal": {
+          "purpose": "family-reunification",
+          "purposeEvidence": true,
+          "familyHousing": "not-met",
+          "familyMeasures": "not-completed",
+          "familyKnowledgeAccepted": true,
+          "familyMeansWithoutSupport": false
+        },
+        "freeMovement": {},
+        "partner": {},
+        "route": "other",
+        "permits": [
+          {
+            "kind": "temporary",
+            "from": "2020-10-01",
+            "to": "2026-12-22"
+          }
+        ],
+        "trips": [
+          {
+            "departed": "2024-03-01",
+            "returned": "2024-03-21"
+          }
+        ]
+      },
+      "link": "eyJjb3VudHJ5IjoicHQiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsInRhcmdldHMiOlsibmF0dXJhbGlzYXRpb24iLCJwZXJtYW5lbnQiLCJsb25nLXRlcm0iLCJpbnZlc3RtZW50IiwicmVuZXdhbCIsImZyZWUtbW92ZW1lbnQiLCJwYXJ0bmVyIl0sIm5hdGlvbmFsaXR5Ijp7fSwicmVzaWRlbmNlIjp7Im1lYW5zIjp7InJlZ2lvbiI6Im1haW5sYW5kIiwib3RoZXJBZHVsdHMiOjEsImRlcGVuZGFudENoaWxkcmVuIjoxLCJtb250aGx5RWxpZ2libGVFdXIiOjI4MDAsInN0YWJsZSI6dHJ1ZSwic29saWRhcml0eVJlbGlhbmNlIjpmYWxzZX0sImFjY29tbW9kYXRpb24iOiJkb2N1bWVudGVkIiwiaGVhbHRoQ292ZXJhZ2UiOiJzbnMtcHJvb2YiLCJ0YXgiOiJjb21wbGlhbnQiLCJzb2NpYWxTZWN1cml0eSI6ImNvbXBsaWFudCIsInRyYXZlbERvY3VtZW50VmFsaWQiOnRydWUsImNyaW1pbmFsUmVjb3JkQXZhaWxhYmxlIjp0cnVlfSwibG9uZ1Rlcm0iOnt9LCJpbnZlc3RtZW50Ijp7Im9wZXJhdGlvbiI6ImdyYW50IiwiaG9sZGVyIjoiaW52ZXN0b3IifSwicmVuZXdhbCI6eyJwdXJwb3NlIjoiZmFtaWx5LXJldW5pZmljYXRpb24iLCJwdXJwb3NlRXZpZGVuY2UiOnRydWUsImZhbWlseUhvdXNpbmciOiJub3QtbWV0IiwiZmFtaWx5TWVhc3VyZXMiOiJub3QtY29tcGxldGVkIiwiZmFtaWx5S25vd2xlZGdlQWNjZXB0ZWQiOnRydWUsImZhbWlseU1lYW5zV2l0aG91dFN1cHBvcnQiOmZhbHNlfSwiZnJlZU1vdmVtZW50Ijp7fSwicGFydG5lciI6e30sInJvdXRlIjoib3RoZXIiLCJwZXJtaXRzIjpbeyJraW5kIjoidGVtcG9yYXJ5IiwiZnJvbSI6IjIwMjAtMTAtMDEiLCJ0byI6IjIwMjYtMTItMjIifV0sInRyaXBzIjpbeyJkZXBhcnRlZCI6IjIwMjQtMDMtMDEiLCJyZXR1cm5lZCI6IjIwMjQtMDMtMjEifV19fQ",
+      "changed": {
+        "PT-E06-FAMILY-HOUSING": "UNKNOWN",
+        "PT-E06-FAMILY": "NOT_MET"
+      },
+      "main": [
+        {
+          "locale": "en",
+          "direct": [
+            {
+              "id": "PT-NATURALISATION",
+              "unchanged": "8d7c1408759a7905aec839e011ba8f8d863da40659d33da44afec367d5c10c33"
+            },
+            {
+              "id": "PT-PERMANENT",
+              "unchanged": "bbf965ad24291b9047b7ba33f2d373c4aeb784816baccca1315e2d686d358aa0"
+            },
+            {
+              "id": "PT-EU-LONG-TERM",
+              "unchanged": "71b399f658ebb73a49450784028634d5844031218b6e156301c32b9cb097db04"
+            },
+            {
+              "id": "PT-GOLDEN-VISA",
+              "unchanged": "c67ed36c21333b38f8b2a3d0dfdb9267b6595e665608efe5395f675ead0cfa93"
+            },
+            {
+              "id": "PT-TEMPORARY-RENEWAL",
+              "unchanged": "be0e2a93b333a747866106b670f275ae5c213a122eba99a7df89f733b84311fd"
+            },
+            {
+              "id": "PT-FREE-MOVEMENT-PERMANENT",
+              "unchanged": "4aa1e45fbb83bd81576c9e5be08f48b1a13d94dd4a190f442aae37014667f17b"
+            },
+            {
+              "id": "PT-PARTNER-NATIONALITY",
+              "unchanged": "afcb4baa8cc7b801b8b20c9a2b1819e256c50858cb17a6c38600519ba01e3dd0"
+            }
+          ],
+          "local": [
+            {
+              "id": "PT-NATURALISATION",
+              "unchanged": "c488c29059c62644768a5599860453f054ca13431532bc11120f93bd29ca5bf9"
+            },
+            {
+              "id": "PT-PERMANENT",
+              "unchanged": "1b77ee813c046840cbf24cb1c3012781f98438dbd9c5c46590dda6cebb51abb7"
+            },
+            {
+              "id": "PT-EU-LONG-TERM",
+              "unchanged": "b729e0d0d1eb169e19603f67896f150e0447a12aeed63003771e4b43847e7712"
+            },
+            {
+              "id": "PT-GOLDEN-VISA",
+              "unchanged": "8a8f7e5d6becc104bb7280cc74c9367bd8c253ca483792982ecd9a6231e554ff"
+            },
+            {
+              "id": "PT-TEMPORARY-RENEWAL",
+              "unchanged": "6962c629b7c4f64add8452879fcd04ece7574439b8b51c3a4b2e64318095c046"
+            },
+            {
+              "id": "PT-FREE-MOVEMENT-PERMANENT",
+              "unchanged": "84231bcf547d2fdd183c882b136003468a58ffe35756dbeda3ecfe32e1e936a6"
+            },
+            {
+              "id": "PT-PARTNER-NATIONALITY",
+              "unchanged": "75ea31726a9cd808f45c31044b18c5d7767cab8350764c84c0b1ed13015ec4d5"
+            }
+          ]
+        },
+        {
+          "locale": "zh-CN",
+          "direct": [
+            {
+              "id": "PT-NATURALISATION",
+              "unchanged": "4f749bd21cd8900e2243ab9ef55f513951ce453c7293b72552187bba5689f916"
+            },
+            {
+              "id": "PT-PERMANENT",
+              "unchanged": "3ac5e9814125445fa4bd4c2cfd53ee387db79e42bc0ddf77248ed0fd5bdf44cc"
+            },
+            {
+              "id": "PT-EU-LONG-TERM",
+              "unchanged": "38315fd4246a438ed5e19f18aa83db28a44b93136a548e0664604b053c960a7d"
+            },
+            {
+              "id": "PT-GOLDEN-VISA",
+              "unchanged": "e5444ee6cc8279f09ecb4b244702b85a46f77c3bc99b86682f3877aad65cc6c8"
+            },
+            {
+              "id": "PT-TEMPORARY-RENEWAL",
+              "unchanged": "ba89b5c51fc3d90648ba2eb21dbf9a279a67a7fbe2c34a17c4505abf953f0030"
+            },
+            {
+              "id": "PT-FREE-MOVEMENT-PERMANENT",
+              "unchanged": "5157b1987af44ba817dd6c9fd3c3c1f914d795b3a13d6812e324a1b4a71ccb15"
+            },
+            {
+              "id": "PT-PARTNER-NATIONALITY",
+              "unchanged": "bad1d7ea22b9d2f5b4cb90542a79fa1678fea5958607d2c6e21b3cc73f0f2033"
+            }
+          ],
+          "local": [
+            {
+              "id": "PT-NATURALISATION",
+              "unchanged": "e45aea7617da615541bd6cb87d155f8bd03be3bad5dfc38cd9b95bd3e502258e"
+            },
+            {
+              "id": "PT-PERMANENT",
+              "unchanged": "028ed18cd555c8ce92cd7baf820832bd28c528202b66a34000aa79c6c25aabd6"
+            },
+            {
+              "id": "PT-EU-LONG-TERM",
+              "unchanged": "642c8b22277fc6b810576e731dab20a18376e2388d11220ceb93813aa2eae683"
+            },
+            {
+              "id": "PT-GOLDEN-VISA",
+              "unchanged": "8493cfc84d5d5eea6947684be0cbfd35312f33d804a08d356816b7e16152acdb"
+            },
+            {
+              "id": "PT-TEMPORARY-RENEWAL",
+              "unchanged": "eb00d26a3056b957a39e2ee979bf0459bbabd1ab36c8039c0d48aa1ea762a3b4"
+            },
+            {
+              "id": "PT-FREE-MOVEMENT-PERMANENT",
+              "unchanged": "3fb174472a2f94bf6a23ef5f0fa2205937bac497ebf218b41b4123f8a5595fc1"
+            },
+            {
+              "id": "PT-PARTNER-NATIONALITY",
+              "unchanged": "aee1500fab4eefb90f8d11e4450fbb63eba428a6a304f7103bb0b56ebe08eca4"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ordinary-art-101-4",
+      "draft": {
+        "version": 1,
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2026-11-23",
+        "targets": [
+          "naturalisation",
+          "permanent",
+          "long-term",
+          "investment",
+          "renewal",
+          "free-movement",
+          "partner"
+        ],
+        "nationality": {},
+        "residence": {
+          "accommodation": "documented",
+          "healthCoverage": "sns-proof",
+          "tax": "compliant",
+          "socialSecurity": "compliant",
+          "means": {
+            "region": "mainland",
+            "monthlyEligibleEur": 2800,
+            "otherAdults": 1,
+            "dependantChildren": 1,
+            "stable": true,
+            "solidarityReliance": false
+          },
+          "travelDocumentValid": true,
+          "criminalRecordAvailable": true
+        },
+        "longTerm": {},
+        "investment": {
+          "operation": "grant",
+          "holder": "investor"
+        },
+        "renewal": {
+          "purpose": "family-reunification",
+          "purposeEvidence": true,
+          "familyHousing": "not-met",
+          "familyMeasures": "completed",
+          "familyKnowledgeAccepted": true,
+          "familyMeansWithoutSupport": false,
+          "familyNotAttributable": true
+        },
+        "freeMovement": {},
+        "partner": {},
+        "route": "other",
+        "permits": [
+          {
+            "kind": "temporary",
+            "from": "2020-10-01",
+            "to": "2026-12-22"
+          }
+        ],
+        "trips": [
+          {
+            "departed": "2024-03-01",
+            "returned": "2024-03-21"
+          }
+        ]
+      },
+      "link": "eyJjb3VudHJ5IjoicHQiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsInRhcmdldHMiOlsibmF0dXJhbGlzYXRpb24iLCJwZXJtYW5lbnQiLCJsb25nLXRlcm0iLCJpbnZlc3RtZW50IiwicmVuZXdhbCIsImZyZWUtbW92ZW1lbnQiLCJwYXJ0bmVyIl0sIm5hdGlvbmFsaXR5Ijp7fSwicmVzaWRlbmNlIjp7Im1lYW5zIjp7InJlZ2lvbiI6Im1haW5sYW5kIiwib3RoZXJBZHVsdHMiOjEsImRlcGVuZGFudENoaWxkcmVuIjoxLCJtb250aGx5RWxpZ2libGVFdXIiOjI4MDAsInN0YWJsZSI6dHJ1ZSwic29saWRhcml0eVJlbGlhbmNlIjpmYWxzZX0sImFjY29tbW9kYXRpb24iOiJkb2N1bWVudGVkIiwiaGVhbHRoQ292ZXJhZ2UiOiJzbnMtcHJvb2YiLCJ0YXgiOiJjb21wbGlhbnQiLCJzb2NpYWxTZWN1cml0eSI6ImNvbXBsaWFudCIsInRyYXZlbERvY3VtZW50VmFsaWQiOnRydWUsImNyaW1pbmFsUmVjb3JkQXZhaWxhYmxlIjp0cnVlfSwibG9uZ1Rlcm0iOnt9LCJpbnZlc3RtZW50Ijp7Im9wZXJhdGlvbiI6ImdyYW50IiwiaG9sZGVyIjoiaW52ZXN0b3IifSwicmVuZXdhbCI6eyJwdXJwb3NlIjoiZmFtaWx5LXJldW5pZmljYXRpb24iLCJwdXJwb3NlRXZpZGVuY2UiOnRydWUsImZhbWlseU5vdEF0dHJpYnV0YWJsZSI6dHJ1ZSwiZmFtaWx5SG91c2luZyI6Im5vdC1tZXQiLCJmYW1pbHlNZWFzdXJlcyI6ImNvbXBsZXRlZCIsImZhbWlseUtub3dsZWRnZUFjY2VwdGVkIjp0cnVlLCJmYW1pbHlNZWFuc1dpdGhvdXRTdXBwb3J0IjpmYWxzZX0sImZyZWVNb3ZlbWVudCI6e30sInBhcnRuZXIiOnt9LCJyb3V0ZSI6Im90aGVyIiwicGVybWl0cyI6W3sia2luZCI6InRlbXBvcmFyeSIsImZyb20iOiIyMDIwLTEwLTAxIiwidG8iOiIyMDI2LTEyLTIyIn1dLCJ0cmlwcyI6W3siZGVwYXJ0ZWQiOiIyMDI0LTAzLTAxIiwicmV0dXJuZWQiOiIyMDI0LTAzLTIxIn1dfX0",
+      "changed": {
+        "PT-E06-FAMILY-HOUSING": "MET",
+        "PT-E06-FAMILY": "MET"
+      },
+      "main": [
+        {
+          "locale": "en",
+          "direct": [
+            {
+              "id": "PT-NATURALISATION",
+              "unchanged": "8d7c1408759a7905aec839e011ba8f8d863da40659d33da44afec367d5c10c33"
+            },
+            {
+              "id": "PT-PERMANENT",
+              "unchanged": "bbf965ad24291b9047b7ba33f2d373c4aeb784816baccca1315e2d686d358aa0"
+            },
+            {
+              "id": "PT-EU-LONG-TERM",
+              "unchanged": "71b399f658ebb73a49450784028634d5844031218b6e156301c32b9cb097db04"
+            },
+            {
+              "id": "PT-GOLDEN-VISA",
+              "unchanged": "c67ed36c21333b38f8b2a3d0dfdb9267b6595e665608efe5395f675ead0cfa93"
+            },
+            {
+              "id": "PT-TEMPORARY-RENEWAL",
+              "unchanged": "be0e2a93b333a747866106b670f275ae5c213a122eba99a7df89f733b84311fd"
+            },
+            {
+              "id": "PT-FREE-MOVEMENT-PERMANENT",
+              "unchanged": "4aa1e45fbb83bd81576c9e5be08f48b1a13d94dd4a190f442aae37014667f17b"
+            },
+            {
+              "id": "PT-PARTNER-NATIONALITY",
+              "unchanged": "afcb4baa8cc7b801b8b20c9a2b1819e256c50858cb17a6c38600519ba01e3dd0"
+            }
+          ],
+          "local": [
+            {
+              "id": "PT-NATURALISATION",
+              "unchanged": "c488c29059c62644768a5599860453f054ca13431532bc11120f93bd29ca5bf9"
+            },
+            {
+              "id": "PT-PERMANENT",
+              "unchanged": "1b77ee813c046840cbf24cb1c3012781f98438dbd9c5c46590dda6cebb51abb7"
+            },
+            {
+              "id": "PT-EU-LONG-TERM",
+              "unchanged": "b729e0d0d1eb169e19603f67896f150e0447a12aeed63003771e4b43847e7712"
+            },
+            {
+              "id": "PT-GOLDEN-VISA",
+              "unchanged": "8a8f7e5d6becc104bb7280cc74c9367bd8c253ca483792982ecd9a6231e554ff"
+            },
+            {
+              "id": "PT-TEMPORARY-RENEWAL",
+              "unchanged": "6962c629b7c4f64add8452879fcd04ece7574439b8b51c3a4b2e64318095c046"
+            },
+            {
+              "id": "PT-FREE-MOVEMENT-PERMANENT",
+              "unchanged": "84231bcf547d2fdd183c882b136003468a58ffe35756dbeda3ecfe32e1e936a6"
+            },
+            {
+              "id": "PT-PARTNER-NATIONALITY",
+              "unchanged": "75ea31726a9cd808f45c31044b18c5d7767cab8350764c84c0b1ed13015ec4d5"
+            }
+          ]
+        },
+        {
+          "locale": "zh-CN",
+          "direct": [
+            {
+              "id": "PT-NATURALISATION",
+              "unchanged": "4f749bd21cd8900e2243ab9ef55f513951ce453c7293b72552187bba5689f916"
+            },
+            {
+              "id": "PT-PERMANENT",
+              "unchanged": "3ac5e9814125445fa4bd4c2cfd53ee387db79e42bc0ddf77248ed0fd5bdf44cc"
+            },
+            {
+              "id": "PT-EU-LONG-TERM",
+              "unchanged": "38315fd4246a438ed5e19f18aa83db28a44b93136a548e0664604b053c960a7d"
+            },
+            {
+              "id": "PT-GOLDEN-VISA",
+              "unchanged": "e5444ee6cc8279f09ecb4b244702b85a46f77c3bc99b86682f3877aad65cc6c8"
+            },
+            {
+              "id": "PT-TEMPORARY-RENEWAL",
+              "unchanged": "ba89b5c51fc3d90648ba2eb21dbf9a279a67a7fbe2c34a17c4505abf953f0030"
+            },
+            {
+              "id": "PT-FREE-MOVEMENT-PERMANENT",
+              "unchanged": "5157b1987af44ba817dd6c9fd3c3c1f914d795b3a13d6812e324a1b4a71ccb15"
+            },
+            {
+              "id": "PT-PARTNER-NATIONALITY",
+              "unchanged": "bad1d7ea22b9d2f5b4cb90542a79fa1678fea5958607d2c6e21b3cc73f0f2033"
+            }
+          ],
+          "local": [
+            {
+              "id": "PT-NATURALISATION",
+              "unchanged": "e45aea7617da615541bd6cb87d155f8bd03be3bad5dfc38cd9b95bd3e502258e"
+            },
+            {
+              "id": "PT-PERMANENT",
+              "unchanged": "028ed18cd555c8ce92cd7baf820832bd28c528202b66a34000aa79c6c25aabd6"
+            },
+            {
+              "id": "PT-EU-LONG-TERM",
+              "unchanged": "642c8b22277fc6b810576e731dab20a18376e2388d11220ceb93813aa2eae683"
+            },
+            {
+              "id": "PT-GOLDEN-VISA",
+              "unchanged": "8493cfc84d5d5eea6947684be0cbfd35312f33d804a08d356816b7e16152acdb"
+            },
+            {
+              "id": "PT-TEMPORARY-RENEWAL",
+              "unchanged": "eb00d26a3056b957a39e2ee979bf0459bbabd1ab36c8039c0d48aa1ea762a3b4"
+            },
+            {
+              "id": "PT-FREE-MOVEMENT-PERMANENT",
+              "unchanged": "3fb174472a2f94bf6a23ef5f0fa2205937bac497ebf218b41b4123f8a5595fc1"
+            },
+            {
+              "id": "PT-PARTNER-NATIONALITY",
+              "unchanged": "aee1500fab4eefb90f8d11e4450fbb63eba428a6a304f7103bb0b56ebe08eca4"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ari-family-first-grant",
+      "draft": {
+        "version": 1,
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2026-11-23",
+        "targets": [
+          "naturalisation",
+          "permanent",
+          "long-term",
+          "investment",
+          "renewal",
+          "free-movement",
+          "partner"
+        ],
+        "nationality": {},
+        "residence": {
+          "accommodation": "documented",
+          "healthCoverage": "sns-proof",
+          "tax": "compliant",
+          "socialSecurity": "compliant",
+          "means": {
+            "region": "mainland",
+            "monthlyEligibleEur": 2800,
+            "otherAdults": 1,
+            "dependantChildren": 1,
+            "stable": true,
+            "solidarityReliance": false
+          },
+          "travelDocumentValid": true,
+          "criminalRecordAvailable": true
+        },
+        "longTerm": {},
+        "investment": {
+          "operation": "grant",
+          "holder": "family",
+          "filedBeforeFamilyRule": false,
+          "relationshipContinues": true,
+          "familyEvidenceAccepted": true,
+          "maintenance": "maintained",
+          "sponsorAriStatus": "approved"
+        },
+        "renewal": {
+          "purpose": "employment",
+          "purposeEvidence": true
+        },
+        "freeMovement": {},
+        "partner": {},
+        "route": "other",
+        "permits": [
+          {
+            "kind": "temporary",
+            "from": "2020-10-01",
+            "to": "2026-12-22"
+          }
+        ],
+        "trips": [
+          {
+            "departed": "2024-03-01",
+            "returned": "2024-03-21"
+          }
+        ]
+      },
+      "link": "eyJjb3VudHJ5IjoicHQiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsInRhcmdldHMiOlsibmF0dXJhbGlzYXRpb24iLCJwZXJtYW5lbnQiLCJsb25nLXRlcm0iLCJpbnZlc3RtZW50IiwicmVuZXdhbCIsImZyZWUtbW92ZW1lbnQiLCJwYXJ0bmVyIl0sIm5hdGlvbmFsaXR5Ijp7fSwicmVzaWRlbmNlIjp7Im1lYW5zIjp7InJlZ2lvbiI6Im1haW5sYW5kIiwib3RoZXJBZHVsdHMiOjEsImRlcGVuZGFudENoaWxkcmVuIjoxLCJtb250aGx5RWxpZ2libGVFdXIiOjI4MDAsInN0YWJsZSI6dHJ1ZSwic29saWRhcml0eVJlbGlhbmNlIjpmYWxzZX0sImFjY29tbW9kYXRpb24iOiJkb2N1bWVudGVkIiwiaGVhbHRoQ292ZXJhZ2UiOiJzbnMtcHJvb2YiLCJ0YXgiOiJjb21wbGlhbnQiLCJzb2NpYWxTZWN1cml0eSI6ImNvbXBsaWFudCIsInRyYXZlbERvY3VtZW50VmFsaWQiOnRydWUsImNyaW1pbmFsUmVjb3JkQXZhaWxhYmxlIjp0cnVlfSwibG9uZ1Rlcm0iOnt9LCJpbnZlc3RtZW50Ijp7Im9wZXJhdGlvbiI6ImdyYW50IiwiaG9sZGVyIjoiZmFtaWx5Iiwic3BvbnNvckFyaVN0YXR1cyI6ImFwcHJvdmVkIiwicmVsYXRpb25zaGlwQ29udGludWVzIjp0cnVlLCJmYW1pbHlFdmlkZW5jZUFjY2VwdGVkIjp0cnVlfSwicmVuZXdhbCI6eyJwdXJwb3NlIjoiZW1wbG95bWVudCIsInB1cnBvc2VFdmlkZW5jZSI6dHJ1ZX0sImZyZWVNb3ZlbWVudCI6e30sInBhcnRuZXIiOnt9LCJyb3V0ZSI6Im90aGVyIiwicGVybWl0cyI6W3sia2luZCI6InRlbXBvcmFyeSIsImZyb20iOiIyMDIwLTEwLTAxIiwidG8iOiIyMDI2LTEyLTIyIn1dLCJ0cmlwcyI6W3siZGVwYXJ0ZWQiOiIyMDI0LTAzLTAxIiwicmV0dXJuZWQiOiIyMDI0LTAzLTIxIn1dfX0",
+      "changed": {},
+      "main": [
+        {
+          "locale": "en",
+          "direct": [
+            {
+              "id": "PT-NATURALISATION",
+              "unchanged": "8d7c1408759a7905aec839e011ba8f8d863da40659d33da44afec367d5c10c33"
+            },
+            {
+              "id": "PT-PERMANENT",
+              "unchanged": "bbf965ad24291b9047b7ba33f2d373c4aeb784816baccca1315e2d686d358aa0"
+            },
+            {
+              "id": "PT-EU-LONG-TERM",
+              "unchanged": "71b399f658ebb73a49450784028634d5844031218b6e156301c32b9cb097db04"
+            },
+            {
+              "id": "PT-GOLDEN-VISA",
+              "unchanged": "a2df0fc586379b26162898aae6bb129f2ba29f1cc6b69f8ab5e77243a4f1aca1"
+            },
+            {
+              "id": "PT-TEMPORARY-RENEWAL",
+              "unchanged": "c58d5240b85aff8358f7ae8a5d155ebcafbaf3bfdb5ca614536ffe46a3252698"
+            },
+            {
+              "id": "PT-FREE-MOVEMENT-PERMANENT",
+              "unchanged": "4aa1e45fbb83bd81576c9e5be08f48b1a13d94dd4a190f442aae37014667f17b"
+            },
+            {
+              "id": "PT-PARTNER-NATIONALITY",
+              "unchanged": "afcb4baa8cc7b801b8b20c9a2b1819e256c50858cb17a6c38600519ba01e3dd0"
+            }
+          ],
+          "local": [
+            {
+              "id": "PT-NATURALISATION",
+              "unchanged": "c488c29059c62644768a5599860453f054ca13431532bc11120f93bd29ca5bf9"
+            },
+            {
+              "id": "PT-PERMANENT",
+              "unchanged": "1b77ee813c046840cbf24cb1c3012781f98438dbd9c5c46590dda6cebb51abb7"
+            },
+            {
+              "id": "PT-EU-LONG-TERM",
+              "unchanged": "b729e0d0d1eb169e19603f67896f150e0447a12aeed63003771e4b43847e7712"
+            },
+            {
+              "id": "PT-GOLDEN-VISA",
+              "unchanged": "781675cb7b0ae7dd51bd6f10a09d550d7a75d3f9afba8d1d28d5457003888b6c"
+            },
+            {
+              "id": "PT-TEMPORARY-RENEWAL",
+              "unchanged": "de55f1f2db8c37f71f0ccdeb4330d5ea805cc3ff93bdada54e7d2c4d4223d7c4"
+            },
+            {
+              "id": "PT-FREE-MOVEMENT-PERMANENT",
+              "unchanged": "84231bcf547d2fdd183c882b136003468a58ffe35756dbeda3ecfe32e1e936a6"
+            },
+            {
+              "id": "PT-PARTNER-NATIONALITY",
+              "unchanged": "75ea31726a9cd808f45c31044b18c5d7767cab8350764c84c0b1ed13015ec4d5"
+            }
+          ]
+        },
+        {
+          "locale": "zh-CN",
+          "direct": [
+            {
+              "id": "PT-NATURALISATION",
+              "unchanged": "4f749bd21cd8900e2243ab9ef55f513951ce453c7293b72552187bba5689f916"
+            },
+            {
+              "id": "PT-PERMANENT",
+              "unchanged": "3ac5e9814125445fa4bd4c2cfd53ee387db79e42bc0ddf77248ed0fd5bdf44cc"
+            },
+            {
+              "id": "PT-EU-LONG-TERM",
+              "unchanged": "38315fd4246a438ed5e19f18aa83db28a44b93136a548e0664604b053c960a7d"
+            },
+            {
+              "id": "PT-GOLDEN-VISA",
+              "unchanged": "2eb0f3c7214d6e9782b9e15738b3bc9c050f6e0a0c68d55835b1159d2d7a9ae4"
+            },
+            {
+              "id": "PT-TEMPORARY-RENEWAL",
+              "unchanged": "4cf57af7334d7e4875d8e7a7b51993f7291074507c8e7f2b204bad07f281af8f"
+            },
+            {
+              "id": "PT-FREE-MOVEMENT-PERMANENT",
+              "unchanged": "5157b1987af44ba817dd6c9fd3c3c1f914d795b3a13d6812e324a1b4a71ccb15"
+            },
+            {
+              "id": "PT-PARTNER-NATIONALITY",
+              "unchanged": "bad1d7ea22b9d2f5b4cb90542a79fa1678fea5958607d2c6e21b3cc73f0f2033"
+            }
+          ],
+          "local": [
+            {
+              "id": "PT-NATURALISATION",
+              "unchanged": "e45aea7617da615541bd6cb87d155f8bd03be3bad5dfc38cd9b95bd3e502258e"
+            },
+            {
+              "id": "PT-PERMANENT",
+              "unchanged": "028ed18cd555c8ce92cd7baf820832bd28c528202b66a34000aa79c6c25aabd6"
+            },
+            {
+              "id": "PT-EU-LONG-TERM",
+              "unchanged": "642c8b22277fc6b810576e731dab20a18376e2388d11220ceb93813aa2eae683"
+            },
+            {
+              "id": "PT-GOLDEN-VISA",
+              "unchanged": "005bb4794f4f0b7c2d9fa603799c6d6034090bef2c5662da69227a7c20cf6a53"
+            },
+            {
+              "id": "PT-TEMPORARY-RENEWAL",
+              "unchanged": "760bd3ddaa99b07a09f349ce564b703a16e7158fd3044204ad8f1726a86836d7"
+            },
+            {
+              "id": "PT-FREE-MOVEMENT-PERMANENT",
+              "unchanged": "3fb174472a2f94bf6a23ef5f0fa2205937bac497ebf218b41b4123f8a5595fc1"
+            },
+            {
+              "id": "PT-PARTNER-NATIONALITY",
+              "unchanged": "aee1500fab4eefb90f8d11e4450fbb63eba428a6a304f7103bb0b56ebe08eca4"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ari-family-renewal-pre-reform",
+      "draft": {
+        "version": 1,
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2026-11-23",
+        "targets": [
+          "naturalisation",
+          "permanent",
+          "long-term",
+          "investment",
+          "renewal",
+          "free-movement",
+          "partner"
+        ],
+        "nationality": {},
+        "residence": {
+          "accommodation": "documented",
+          "healthCoverage": "sns-proof",
+          "tax": "compliant",
+          "socialSecurity": "compliant",
+          "means": {
+            "region": "mainland",
+            "monthlyEligibleEur": 2800,
+            "otherAdults": 1,
+            "dependantChildren": 1,
+            "stable": true,
+            "solidarityReliance": false
+          },
+          "travelDocumentValid": true,
+          "criminalRecordAvailable": true
+        },
+        "longTerm": {},
+        "investment": {
+          "operation": "renew",
+          "holder": "family",
+          "filedBeforeFamilyRule": true,
+          "relationshipContinues": true,
+          "familyEvidenceAccepted": true,
+          "maintenance": "maintained",
+          "familyHousing": "not-met",
+          "familyMeansWithoutSupport": false,
+          "familyMeasures": "completed",
+          "familyKnowledgeAccepted": true
+        },
+        "renewal": {
+          "purpose": "employment",
+          "purposeEvidence": true
+        },
+        "freeMovement": {},
+        "partner": {},
+        "route": "other",
+        "permits": [
+          {
+            "kind": "temporary",
+            "from": "2020-10-01",
+            "to": "2026-12-22"
+          }
+        ],
+        "trips": [
+          {
+            "departed": "2024-03-01",
+            "returned": "2024-03-21"
+          }
+        ]
+      },
+      "link": "eyJjb3VudHJ5IjoicHQiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsInRhcmdldHMiOlsibmF0dXJhbGlzYXRpb24iLCJwZXJtYW5lbnQiLCJsb25nLXRlcm0iLCJpbnZlc3RtZW50IiwicmVuZXdhbCIsImZyZWUtbW92ZW1lbnQiLCJwYXJ0bmVyIl0sIm5hdGlvbmFsaXR5Ijp7fSwicmVzaWRlbmNlIjp7Im1lYW5zIjp7InJlZ2lvbiI6Im1haW5sYW5kIiwib3RoZXJBZHVsdHMiOjEsImRlcGVuZGFudENoaWxkcmVuIjoxLCJtb250aGx5RWxpZ2libGVFdXIiOjI4MDAsInN0YWJsZSI6dHJ1ZSwic29saWRhcml0eVJlbGlhbmNlIjpmYWxzZX0sImFjY29tbW9kYXRpb24iOiJkb2N1bWVudGVkIiwiaGVhbHRoQ292ZXJhZ2UiOiJzbnMtcHJvb2YiLCJ0YXgiOiJjb21wbGlhbnQiLCJzb2NpYWxTZWN1cml0eSI6ImNvbXBsaWFudCIsInRyYXZlbERvY3VtZW50VmFsaWQiOnRydWUsImNyaW1pbmFsUmVjb3JkQXZhaWxhYmxlIjp0cnVlfSwibG9uZ1Rlcm0iOnt9LCJpbnZlc3RtZW50Ijp7Im9wZXJhdGlvbiI6InJlbmV3IiwiaG9sZGVyIjoiZmFtaWx5IiwicmVsYXRpb25zaGlwQ29udGludWVzIjp0cnVlLCJmYW1pbHlFdmlkZW5jZUFjY2VwdGVkIjp0cnVlLCJmaWxlZEJlZm9yZUZhbWlseVJ1bGUiOnRydWUsImZhbWlseUhvdXNpbmciOiJub3QtbWV0IiwiZmFtaWx5TWVhc3VyZXMiOiJjb21wbGV0ZWQiLCJmYW1pbHlLbm93bGVkZ2VBY2NlcHRlZCI6dHJ1ZSwiZmFtaWx5TWVhbnNXaXRob3V0U3VwcG9ydCI6ZmFsc2UsIm1haW50ZW5hbmNlIjoibWFpbnRhaW5lZCJ9LCJyZW5ld2FsIjp7InB1cnBvc2UiOiJlbXBsb3ltZW50IiwicHVycG9zZUV2aWRlbmNlIjp0cnVlfSwiZnJlZU1vdmVtZW50Ijp7fSwicGFydG5lciI6e30sInJvdXRlIjoib3RoZXIiLCJwZXJtaXRzIjpbeyJraW5kIjoidGVtcG9yYXJ5IiwiZnJvbSI6IjIwMjAtMTAtMDEiLCJ0byI6IjIwMjYtMTItMjIifV0sInRyaXBzIjpbeyJkZXBhcnRlZCI6IjIwMjQtMDMtMDEiLCJyZXR1cm5lZCI6IjIwMjQtMDMtMjEifV19fQ",
+      "changed": {},
+      "main": [
+        {
+          "locale": "en",
+          "direct": [
+            {
+              "id": "PT-NATURALISATION",
+              "unchanged": "8d7c1408759a7905aec839e011ba8f8d863da40659d33da44afec367d5c10c33"
+            },
+            {
+              "id": "PT-PERMANENT",
+              "unchanged": "bbf965ad24291b9047b7ba33f2d373c4aeb784816baccca1315e2d686d358aa0"
+            },
+            {
+              "id": "PT-EU-LONG-TERM",
+              "unchanged": "71b399f658ebb73a49450784028634d5844031218b6e156301c32b9cb097db04"
+            },
+            {
+              "id": "PT-GOLDEN-VISA",
+              "unchanged": "40c761a26949521ffe2ee70bd24f58562e88b1d19886a463f04e93c7deac89d0"
+            },
+            {
+              "id": "PT-TEMPORARY-RENEWAL",
+              "unchanged": "c58d5240b85aff8358f7ae8a5d155ebcafbaf3bfdb5ca614536ffe46a3252698"
+            },
+            {
+              "id": "PT-FREE-MOVEMENT-PERMANENT",
+              "unchanged": "4aa1e45fbb83bd81576c9e5be08f48b1a13d94dd4a190f442aae37014667f17b"
+            },
+            {
+              "id": "PT-PARTNER-NATIONALITY",
+              "unchanged": "afcb4baa8cc7b801b8b20c9a2b1819e256c50858cb17a6c38600519ba01e3dd0"
+            }
+          ],
+          "local": [
+            {
+              "id": "PT-NATURALISATION",
+              "unchanged": "c488c29059c62644768a5599860453f054ca13431532bc11120f93bd29ca5bf9"
+            },
+            {
+              "id": "PT-PERMANENT",
+              "unchanged": "1b77ee813c046840cbf24cb1c3012781f98438dbd9c5c46590dda6cebb51abb7"
+            },
+            {
+              "id": "PT-EU-LONG-TERM",
+              "unchanged": "b729e0d0d1eb169e19603f67896f150e0447a12aeed63003771e4b43847e7712"
+            },
+            {
+              "id": "PT-GOLDEN-VISA",
+              "unchanged": "5d6f8e4c0e87bb350483b1a299825bf5a08d73b559e2f70a0b73f7e9ec1c1cc8"
+            },
+            {
+              "id": "PT-TEMPORARY-RENEWAL",
+              "unchanged": "de55f1f2db8c37f71f0ccdeb4330d5ea805cc3ff93bdada54e7d2c4d4223d7c4"
+            },
+            {
+              "id": "PT-FREE-MOVEMENT-PERMANENT",
+              "unchanged": "84231bcf547d2fdd183c882b136003468a58ffe35756dbeda3ecfe32e1e936a6"
+            },
+            {
+              "id": "PT-PARTNER-NATIONALITY",
+              "unchanged": "75ea31726a9cd808f45c31044b18c5d7767cab8350764c84c0b1ed13015ec4d5"
+            }
+          ]
+        },
+        {
+          "locale": "zh-CN",
+          "direct": [
+            {
+              "id": "PT-NATURALISATION",
+              "unchanged": "4f749bd21cd8900e2243ab9ef55f513951ce453c7293b72552187bba5689f916"
+            },
+            {
+              "id": "PT-PERMANENT",
+              "unchanged": "3ac5e9814125445fa4bd4c2cfd53ee387db79e42bc0ddf77248ed0fd5bdf44cc"
+            },
+            {
+              "id": "PT-EU-LONG-TERM",
+              "unchanged": "38315fd4246a438ed5e19f18aa83db28a44b93136a548e0664604b053c960a7d"
+            },
+            {
+              "id": "PT-GOLDEN-VISA",
+              "unchanged": "e4081476d2ca8a73b7d7262faac7f663cae6bd0ece51c8f8a2dd3b7d018fca66"
+            },
+            {
+              "id": "PT-TEMPORARY-RENEWAL",
+              "unchanged": "4cf57af7334d7e4875d8e7a7b51993f7291074507c8e7f2b204bad07f281af8f"
+            },
+            {
+              "id": "PT-FREE-MOVEMENT-PERMANENT",
+              "unchanged": "5157b1987af44ba817dd6c9fd3c3c1f914d795b3a13d6812e324a1b4a71ccb15"
+            },
+            {
+              "id": "PT-PARTNER-NATIONALITY",
+              "unchanged": "bad1d7ea22b9d2f5b4cb90542a79fa1678fea5958607d2c6e21b3cc73f0f2033"
+            }
+          ],
+          "local": [
+            {
+              "id": "PT-NATURALISATION",
+              "unchanged": "e45aea7617da615541bd6cb87d155f8bd03be3bad5dfc38cd9b95bd3e502258e"
+            },
+            {
+              "id": "PT-PERMANENT",
+              "unchanged": "028ed18cd555c8ce92cd7baf820832bd28c528202b66a34000aa79c6c25aabd6"
+            },
+            {
+              "id": "PT-EU-LONG-TERM",
+              "unchanged": "642c8b22277fc6b810576e731dab20a18376e2388d11220ceb93813aa2eae683"
+            },
+            {
+              "id": "PT-GOLDEN-VISA",
+              "unchanged": "301cbc98ca910270584e4427b59f09166ad9553a83f3df0f45e13559ef761484"
+            },
+            {
+              "id": "PT-TEMPORARY-RENEWAL",
+              "unchanged": "760bd3ddaa99b07a09f349ce564b703a16e7158fd3044204ad8f1726a86836d7"
+            },
+            {
+              "id": "PT-FREE-MOVEMENT-PERMANENT",
+              "unchanged": "3fb174472a2f94bf6a23ef5f0fa2205937bac497ebf218b41b4123f8a5595fc1"
+            },
+            {
+              "id": "PT-PARTNER-NATIONALITY",
+              "unchanged": "aee1500fab4eefb90f8d11e4450fbb63eba428a6a304f7103bb0b56ebe08eca4"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ari-family-renewal-version-unknown",
+      "draft": {
+        "version": 1,
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2026-11-23",
+        "targets": [
+          "naturalisation",
+          "permanent",
+          "long-term",
+          "investment",
+          "renewal",
+          "free-movement",
+          "partner"
+        ],
+        "nationality": {},
+        "residence": {
+          "accommodation": "documented",
+          "healthCoverage": "sns-proof",
+          "tax": "compliant",
+          "socialSecurity": "compliant",
+          "means": {
+            "region": "mainland",
+            "monthlyEligibleEur": 2800,
+            "otherAdults": 1,
+            "dependantChildren": 1,
+            "stable": true,
+            "solidarityReliance": false
+          },
+          "travelDocumentValid": true,
+          "criminalRecordAvailable": true
+        },
+        "longTerm": {},
+        "investment": {
+          "operation": "renew",
+          "holder": "family",
+          "relationshipContinues": true,
+          "familyEvidenceAccepted": true,
+          "maintenance": "maintained",
+          "familyHousing": "not-met",
+          "familyMeansWithoutSupport": false,
+          "familyMeasures": "completed",
+          "familyKnowledgeAccepted": true
+        },
+        "renewal": {
+          "purpose": "employment",
+          "purposeEvidence": true
+        },
+        "freeMovement": {},
+        "partner": {},
+        "route": "other",
+        "permits": [
+          {
+            "kind": "temporary",
+            "from": "2020-10-01",
+            "to": "2026-12-22"
+          }
+        ],
+        "trips": [
+          {
+            "departed": "2024-03-01",
+            "returned": "2024-03-21"
+          }
+        ]
+      },
+      "link": "eyJjb3VudHJ5IjoicHQiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsInRhcmdldHMiOlsibmF0dXJhbGlzYXRpb24iLCJwZXJtYW5lbnQiLCJsb25nLXRlcm0iLCJpbnZlc3RtZW50IiwicmVuZXdhbCIsImZyZWUtbW92ZW1lbnQiLCJwYXJ0bmVyIl0sIm5hdGlvbmFsaXR5Ijp7fSwicmVzaWRlbmNlIjp7Im1lYW5zIjp7InJlZ2lvbiI6Im1haW5sYW5kIiwib3RoZXJBZHVsdHMiOjEsImRlcGVuZGFudENoaWxkcmVuIjoxLCJtb250aGx5RWxpZ2libGVFdXIiOjI4MDAsInN0YWJsZSI6dHJ1ZSwic29saWRhcml0eVJlbGlhbmNlIjpmYWxzZX0sImFjY29tbW9kYXRpb24iOiJkb2N1bWVudGVkIiwiaGVhbHRoQ292ZXJhZ2UiOiJzbnMtcHJvb2YiLCJ0YXgiOiJjb21wbGlhbnQiLCJzb2NpYWxTZWN1cml0eSI6ImNvbXBsaWFudCIsInRyYXZlbERvY3VtZW50VmFsaWQiOnRydWUsImNyaW1pbmFsUmVjb3JkQXZhaWxhYmxlIjp0cnVlfSwibG9uZ1Rlcm0iOnt9LCJpbnZlc3RtZW50Ijp7Im9wZXJhdGlvbiI6InJlbmV3IiwiaG9sZGVyIjoiZmFtaWx5IiwicmVsYXRpb25zaGlwQ29udGludWVzIjp0cnVlLCJmYW1pbHlFdmlkZW5jZUFjY2VwdGVkIjp0cnVlLCJmYW1pbHlIb3VzaW5nIjoibm90LW1ldCIsImZhbWlseU1lYXN1cmVzIjoiY29tcGxldGVkIiwiZmFtaWx5S25vd2xlZGdlQWNjZXB0ZWQiOnRydWUsImZhbWlseU1lYW5zV2l0aG91dFN1cHBvcnQiOmZhbHNlLCJtYWludGVuYW5jZSI6Im1haW50YWluZWQifSwicmVuZXdhbCI6eyJwdXJwb3NlIjoiZW1wbG95bWVudCIsInB1cnBvc2VFdmlkZW5jZSI6dHJ1ZX0sImZyZWVNb3ZlbWVudCI6e30sInBhcnRuZXIiOnt9LCJyb3V0ZSI6Im90aGVyIiwicGVybWl0cyI6W3sia2luZCI6InRlbXBvcmFyeSIsImZyb20iOiIyMDIwLTEwLTAxIiwidG8iOiIyMDI2LTEyLTIyIn1dLCJ0cmlwcyI6W3siZGVwYXJ0ZWQiOiIyMDI0LTAzLTAxIiwicmV0dXJuZWQiOiIyMDI0LTAzLTIxIn1dfX0",
+      "changed": {},
+      "main": [
+        {
+          "locale": "en",
+          "direct": [
+            {
+              "id": "PT-NATURALISATION",
+              "unchanged": "8d7c1408759a7905aec839e011ba8f8d863da40659d33da44afec367d5c10c33"
+            },
+            {
+              "id": "PT-PERMANENT",
+              "unchanged": "bbf965ad24291b9047b7ba33f2d373c4aeb784816baccca1315e2d686d358aa0"
+            },
+            {
+              "id": "PT-EU-LONG-TERM",
+              "unchanged": "71b399f658ebb73a49450784028634d5844031218b6e156301c32b9cb097db04"
+            },
+            {
+              "id": "PT-GOLDEN-VISA",
+              "unchanged": "4d311e8762dd3c067c4440ac8e7b71bff12937938c92a365c4c1ea51edfc0716"
+            },
+            {
+              "id": "PT-TEMPORARY-RENEWAL",
+              "unchanged": "c58d5240b85aff8358f7ae8a5d155ebcafbaf3bfdb5ca614536ffe46a3252698"
+            },
+            {
+              "id": "PT-FREE-MOVEMENT-PERMANENT",
+              "unchanged": "4aa1e45fbb83bd81576c9e5be08f48b1a13d94dd4a190f442aae37014667f17b"
+            },
+            {
+              "id": "PT-PARTNER-NATIONALITY",
+              "unchanged": "afcb4baa8cc7b801b8b20c9a2b1819e256c50858cb17a6c38600519ba01e3dd0"
+            }
+          ],
+          "local": [
+            {
+              "id": "PT-NATURALISATION",
+              "unchanged": "c488c29059c62644768a5599860453f054ca13431532bc11120f93bd29ca5bf9"
+            },
+            {
+              "id": "PT-PERMANENT",
+              "unchanged": "1b77ee813c046840cbf24cb1c3012781f98438dbd9c5c46590dda6cebb51abb7"
+            },
+            {
+              "id": "PT-EU-LONG-TERM",
+              "unchanged": "b729e0d0d1eb169e19603f67896f150e0447a12aeed63003771e4b43847e7712"
+            },
+            {
+              "id": "PT-GOLDEN-VISA",
+              "unchanged": "a83cd336f4e9b941d99c389d5aade8c736059ad71a70011e59c43dd97eb9a1b9"
+            },
+            {
+              "id": "PT-TEMPORARY-RENEWAL",
+              "unchanged": "de55f1f2db8c37f71f0ccdeb4330d5ea805cc3ff93bdada54e7d2c4d4223d7c4"
+            },
+            {
+              "id": "PT-FREE-MOVEMENT-PERMANENT",
+              "unchanged": "84231bcf547d2fdd183c882b136003468a58ffe35756dbeda3ecfe32e1e936a6"
+            },
+            {
+              "id": "PT-PARTNER-NATIONALITY",
+              "unchanged": "75ea31726a9cd808f45c31044b18c5d7767cab8350764c84c0b1ed13015ec4d5"
+            }
+          ]
+        },
+        {
+          "locale": "zh-CN",
+          "direct": [
+            {
+              "id": "PT-NATURALISATION",
+              "unchanged": "4f749bd21cd8900e2243ab9ef55f513951ce453c7293b72552187bba5689f916"
+            },
+            {
+              "id": "PT-PERMANENT",
+              "unchanged": "3ac5e9814125445fa4bd4c2cfd53ee387db79e42bc0ddf77248ed0fd5bdf44cc"
+            },
+            {
+              "id": "PT-EU-LONG-TERM",
+              "unchanged": "38315fd4246a438ed5e19f18aa83db28a44b93136a548e0664604b053c960a7d"
+            },
+            {
+              "id": "PT-GOLDEN-VISA",
+              "unchanged": "e5f0c983c2a3eaf4f5e767a0a573835220403e48f8b8859038592d39aa684dc6"
+            },
+            {
+              "id": "PT-TEMPORARY-RENEWAL",
+              "unchanged": "4cf57af7334d7e4875d8e7a7b51993f7291074507c8e7f2b204bad07f281af8f"
+            },
+            {
+              "id": "PT-FREE-MOVEMENT-PERMANENT",
+              "unchanged": "5157b1987af44ba817dd6c9fd3c3c1f914d795b3a13d6812e324a1b4a71ccb15"
+            },
+            {
+              "id": "PT-PARTNER-NATIONALITY",
+              "unchanged": "bad1d7ea22b9d2f5b4cb90542a79fa1678fea5958607d2c6e21b3cc73f0f2033"
+            }
+          ],
+          "local": [
+            {
+              "id": "PT-NATURALISATION",
+              "unchanged": "e45aea7617da615541bd6cb87d155f8bd03be3bad5dfc38cd9b95bd3e502258e"
+            },
+            {
+              "id": "PT-PERMANENT",
+              "unchanged": "028ed18cd555c8ce92cd7baf820832bd28c528202b66a34000aa79c6c25aabd6"
+            },
+            {
+              "id": "PT-EU-LONG-TERM",
+              "unchanged": "642c8b22277fc6b810576e731dab20a18376e2388d11220ceb93813aa2eae683"
+            },
+            {
+              "id": "PT-GOLDEN-VISA",
+              "unchanged": "33ee941702b10d97ee489e90e303e8a184da7646abca0433273c830d2f80a0d3"
+            },
+            {
+              "id": "PT-TEMPORARY-RENEWAL",
+              "unchanged": "760bd3ddaa99b07a09f349ce564b703a16e7158fd3044204ad8f1726a86836d7"
+            },
+            {
+              "id": "PT-FREE-MOVEMENT-PERMANENT",
+              "unchanged": "3fb174472a2f94bf6a23ef5f0fa2205937bac497ebf218b41b4123f8a5595fc1"
+            },
+            {
+              "id": "PT-PARTNER-NATIONALITY",
+              "unchanged": "aee1500fab4eefb90f8d11e4450fbb63eba428a6a304f7103bb0b56ebe08eca4"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ari-family-renewal-post-reform",
+      "draft": {
+        "version": 1,
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2026-11-23",
+        "targets": [
+          "naturalisation",
+          "permanent",
+          "long-term",
+          "investment",
+          "renewal",
+          "free-movement",
+          "partner"
+        ],
+        "nationality": {},
+        "residence": {
+          "accommodation": "documented",
+          "healthCoverage": "sns-proof",
+          "tax": "compliant",
+          "socialSecurity": "compliant",
+          "means": {
+            "region": "mainland",
+            "monthlyEligibleEur": 2800,
+            "otherAdults": 1,
+            "dependantChildren": 1,
+            "stable": true,
+            "solidarityReliance": false
+          },
+          "travelDocumentValid": true,
+          "criminalRecordAvailable": true
+        },
+        "longTerm": {},
+        "investment": {
+          "operation": "renew",
+          "holder": "family",
+          "filedBeforeFamilyRule": false,
+          "relationshipContinues": true,
+          "familyEvidenceAccepted": true,
+          "maintenance": "maintained",
+          "familyHousing": "not-met",
+          "familyMeansWithoutSupport": false,
+          "familyMeasures": "completed",
+          "familyKnowledgeAccepted": true
+        },
+        "renewal": {
+          "purpose": "employment",
+          "purposeEvidence": true
+        },
+        "freeMovement": {},
+        "partner": {},
+        "route": "other",
+        "permits": [
+          {
+            "kind": "temporary",
+            "from": "2020-10-01",
+            "to": "2026-12-22"
+          }
+        ],
+        "trips": [
+          {
+            "departed": "2024-03-01",
+            "returned": "2024-03-21"
+          }
+        ]
+      },
+      "link": "eyJjb3VudHJ5IjoicHQiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsInRhcmdldHMiOlsibmF0dXJhbGlzYXRpb24iLCJwZXJtYW5lbnQiLCJsb25nLXRlcm0iLCJpbnZlc3RtZW50IiwicmVuZXdhbCIsImZyZWUtbW92ZW1lbnQiLCJwYXJ0bmVyIl0sIm5hdGlvbmFsaXR5Ijp7fSwicmVzaWRlbmNlIjp7Im1lYW5zIjp7InJlZ2lvbiI6Im1haW5sYW5kIiwib3RoZXJBZHVsdHMiOjEsImRlcGVuZGFudENoaWxkcmVuIjoxLCJtb250aGx5RWxpZ2libGVFdXIiOjI4MDAsInN0YWJsZSI6dHJ1ZSwic29saWRhcml0eVJlbGlhbmNlIjpmYWxzZX0sImFjY29tbW9kYXRpb24iOiJkb2N1bWVudGVkIiwiaGVhbHRoQ292ZXJhZ2UiOiJzbnMtcHJvb2YiLCJ0YXgiOiJjb21wbGlhbnQiLCJzb2NpYWxTZWN1cml0eSI6ImNvbXBsaWFudCIsInRyYXZlbERvY3VtZW50VmFsaWQiOnRydWUsImNyaW1pbmFsUmVjb3JkQXZhaWxhYmxlIjp0cnVlfSwibG9uZ1Rlcm0iOnt9LCJpbnZlc3RtZW50Ijp7Im9wZXJhdGlvbiI6InJlbmV3IiwiaG9sZGVyIjoiZmFtaWx5IiwicmVsYXRpb25zaGlwQ29udGludWVzIjp0cnVlLCJmYW1pbHlFdmlkZW5jZUFjY2VwdGVkIjp0cnVlLCJmaWxlZEJlZm9yZUZhbWlseVJ1bGUiOmZhbHNlLCJmYW1pbHlIb3VzaW5nIjoibm90LW1ldCIsImZhbWlseU1lYXN1cmVzIjoiY29tcGxldGVkIiwiZmFtaWx5S25vd2xlZGdlQWNjZXB0ZWQiOnRydWUsImZhbWlseU1lYW5zV2l0aG91dFN1cHBvcnQiOmZhbHNlLCJtYWludGVuYW5jZSI6Im1haW50YWluZWQifSwicmVuZXdhbCI6eyJwdXJwb3NlIjoiZW1wbG95bWVudCIsInB1cnBvc2VFdmlkZW5jZSI6dHJ1ZX0sImZyZWVNb3ZlbWVudCI6e30sInBhcnRuZXIiOnt9LCJyb3V0ZSI6Im90aGVyIiwicGVybWl0cyI6W3sia2luZCI6InRlbXBvcmFyeSIsImZyb20iOiIyMDIwLTEwLTAxIiwidG8iOiIyMDI2LTEyLTIyIn1dLCJ0cmlwcyI6W3siZGVwYXJ0ZWQiOiIyMDI0LTAzLTAxIiwicmV0dXJuZWQiOiIyMDI0LTAzLTIxIn1dfX0",
+      "changed": {
+        "PT-D08-FAMILY-HOUSING": "UNKNOWN",
+        "PT-D08-FAMILY": "UNKNOWN"
+      },
+      "main": [
+        {
+          "locale": "en",
+          "direct": [
+            {
+              "id": "PT-NATURALISATION",
+              "unchanged": "8d7c1408759a7905aec839e011ba8f8d863da40659d33da44afec367d5c10c33"
+            },
+            {
+              "id": "PT-PERMANENT",
+              "unchanged": "bbf965ad24291b9047b7ba33f2d373c4aeb784816baccca1315e2d686d358aa0"
+            },
+            {
+              "id": "PT-EU-LONG-TERM",
+              "unchanged": "71b399f658ebb73a49450784028634d5844031218b6e156301c32b9cb097db04"
+            },
+            {
+              "id": "PT-GOLDEN-VISA",
+              "unchanged": "0e5bc36ed470ddaf85ba1e339fb2704df9985854ae4f1d308397f4d60817b7cc"
+            },
+            {
+              "id": "PT-TEMPORARY-RENEWAL",
+              "unchanged": "c58d5240b85aff8358f7ae8a5d155ebcafbaf3bfdb5ca614536ffe46a3252698"
+            },
+            {
+              "id": "PT-FREE-MOVEMENT-PERMANENT",
+              "unchanged": "4aa1e45fbb83bd81576c9e5be08f48b1a13d94dd4a190f442aae37014667f17b"
+            },
+            {
+              "id": "PT-PARTNER-NATIONALITY",
+              "unchanged": "afcb4baa8cc7b801b8b20c9a2b1819e256c50858cb17a6c38600519ba01e3dd0"
+            }
+          ],
+          "local": [
+            {
+              "id": "PT-NATURALISATION",
+              "unchanged": "c488c29059c62644768a5599860453f054ca13431532bc11120f93bd29ca5bf9"
+            },
+            {
+              "id": "PT-PERMANENT",
+              "unchanged": "1b77ee813c046840cbf24cb1c3012781f98438dbd9c5c46590dda6cebb51abb7"
+            },
+            {
+              "id": "PT-EU-LONG-TERM",
+              "unchanged": "b729e0d0d1eb169e19603f67896f150e0447a12aeed63003771e4b43847e7712"
+            },
+            {
+              "id": "PT-GOLDEN-VISA",
+              "unchanged": "0e9485d479a765dbdf6e2c8c028137c70aebede155f3d1dd7fd524101678f7fe"
+            },
+            {
+              "id": "PT-TEMPORARY-RENEWAL",
+              "unchanged": "de55f1f2db8c37f71f0ccdeb4330d5ea805cc3ff93bdada54e7d2c4d4223d7c4"
+            },
+            {
+              "id": "PT-FREE-MOVEMENT-PERMANENT",
+              "unchanged": "84231bcf547d2fdd183c882b136003468a58ffe35756dbeda3ecfe32e1e936a6"
+            },
+            {
+              "id": "PT-PARTNER-NATIONALITY",
+              "unchanged": "75ea31726a9cd808f45c31044b18c5d7767cab8350764c84c0b1ed13015ec4d5"
+            }
+          ]
+        },
+        {
+          "locale": "zh-CN",
+          "direct": [
+            {
+              "id": "PT-NATURALISATION",
+              "unchanged": "4f749bd21cd8900e2243ab9ef55f513951ce453c7293b72552187bba5689f916"
+            },
+            {
+              "id": "PT-PERMANENT",
+              "unchanged": "3ac5e9814125445fa4bd4c2cfd53ee387db79e42bc0ddf77248ed0fd5bdf44cc"
+            },
+            {
+              "id": "PT-EU-LONG-TERM",
+              "unchanged": "38315fd4246a438ed5e19f18aa83db28a44b93136a548e0664604b053c960a7d"
+            },
+            {
+              "id": "PT-GOLDEN-VISA",
+              "unchanged": "bbc0f8cffda5b2ce87f212b1864348d159a8993883aa9e8871ed186632eacdcb"
+            },
+            {
+              "id": "PT-TEMPORARY-RENEWAL",
+              "unchanged": "4cf57af7334d7e4875d8e7a7b51993f7291074507c8e7f2b204bad07f281af8f"
+            },
+            {
+              "id": "PT-FREE-MOVEMENT-PERMANENT",
+              "unchanged": "5157b1987af44ba817dd6c9fd3c3c1f914d795b3a13d6812e324a1b4a71ccb15"
+            },
+            {
+              "id": "PT-PARTNER-NATIONALITY",
+              "unchanged": "bad1d7ea22b9d2f5b4cb90542a79fa1678fea5958607d2c6e21b3cc73f0f2033"
+            }
+          ],
+          "local": [
+            {
+              "id": "PT-NATURALISATION",
+              "unchanged": "e45aea7617da615541bd6cb87d155f8bd03be3bad5dfc38cd9b95bd3e502258e"
+            },
+            {
+              "id": "PT-PERMANENT",
+              "unchanged": "028ed18cd555c8ce92cd7baf820832bd28c528202b66a34000aa79c6c25aabd6"
+            },
+            {
+              "id": "PT-EU-LONG-TERM",
+              "unchanged": "642c8b22277fc6b810576e731dab20a18376e2388d11220ceb93813aa2eae683"
+            },
+            {
+              "id": "PT-GOLDEN-VISA",
+              "unchanged": "0555e4b77c707072e90b09fe8161b2eab2efe6fc3e174ce8fb1835e103bda0c0"
+            },
+            {
+              "id": "PT-TEMPORARY-RENEWAL",
+              "unchanged": "760bd3ddaa99b07a09f349ce564b703a16e7158fd3044204ad8f1726a86836d7"
+            },
+            {
+              "id": "PT-FREE-MOVEMENT-PERMANENT",
+              "unchanged": "3fb174472a2f94bf6a23ef5f0fa2205937bac497ebf218b41b4123f8a5595fc1"
+            },
+            {
+              "id": "PT-PARTNER-NATIONALITY",
+              "unchanged": "aee1500fab4eefb90f8d11e4450fbb63eba428a6a304f7103bb0b56ebe08eca4"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ari-investor-renewal",
+      "draft": {
+        "version": 1,
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2026-11-23",
+        "targets": [
+          "naturalisation",
+          "permanent",
+          "long-term",
+          "investment",
+          "renewal",
+          "free-movement",
+          "partner"
+        ],
+        "nationality": {},
+        "residence": {
+          "accommodation": "documented",
+          "healthCoverage": "sns-proof",
+          "tax": "compliant",
+          "socialSecurity": "compliant",
+          "means": {
+            "region": "mainland",
+            "monthlyEligibleEur": 2800,
+            "otherAdults": 1,
+            "dependantChildren": 1,
+            "stable": true,
+            "solidarityReliance": false
+          },
+          "travelDocumentValid": true,
+          "criminalRecordAvailable": true
+        },
+        "longTerm": {},
+        "investment": {
+          "operation": "renew",
+          "holder": "investor",
+          "filedBeforeFamilyRule": false,
+          "relationshipContinues": true,
+          "familyEvidenceAccepted": true,
+          "maintenance": "maintained",
+          "familyHousing": "not-met",
+          "familyMeansWithoutSupport": false,
+          "familyMeasures": "completed",
+          "familyKnowledgeAccepted": true
+        },
+        "renewal": {
+          "purpose": "employment",
+          "purposeEvidence": true
+        },
+        "freeMovement": {},
+        "partner": {},
+        "route": "other",
+        "permits": [
+          {
+            "kind": "temporary",
+            "from": "2020-10-01",
+            "to": "2026-12-22"
+          }
+        ],
+        "trips": [
+          {
+            "departed": "2024-03-01",
+            "returned": "2024-03-21"
+          }
+        ]
+      },
+      "link": "eyJjb3VudHJ5IjoicHQiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsInRhcmdldHMiOlsibmF0dXJhbGlzYXRpb24iLCJwZXJtYW5lbnQiLCJsb25nLXRlcm0iLCJpbnZlc3RtZW50IiwicmVuZXdhbCIsImZyZWUtbW92ZW1lbnQiLCJwYXJ0bmVyIl0sIm5hdGlvbmFsaXR5Ijp7fSwicmVzaWRlbmNlIjp7Im1lYW5zIjp7InJlZ2lvbiI6Im1haW5sYW5kIiwib3RoZXJBZHVsdHMiOjEsImRlcGVuZGFudENoaWxkcmVuIjoxLCJtb250aGx5RWxpZ2libGVFdXIiOjI4MDAsInN0YWJsZSI6dHJ1ZSwic29saWRhcml0eVJlbGlhbmNlIjpmYWxzZX0sImFjY29tbW9kYXRpb24iOiJkb2N1bWVudGVkIiwiaGVhbHRoQ292ZXJhZ2UiOiJzbnMtcHJvb2YiLCJ0YXgiOiJjb21wbGlhbnQiLCJzb2NpYWxTZWN1cml0eSI6ImNvbXBsaWFudCIsInRyYXZlbERvY3VtZW50VmFsaWQiOnRydWUsImNyaW1pbmFsUmVjb3JkQXZhaWxhYmxlIjp0cnVlfSwibG9uZ1Rlcm0iOnt9LCJpbnZlc3RtZW50Ijp7Im9wZXJhdGlvbiI6InJlbmV3IiwiaG9sZGVyIjoiaW52ZXN0b3IiLCJtYWludGVuYW5jZSI6Im1haW50YWluZWQifSwicmVuZXdhbCI6eyJwdXJwb3NlIjoiZW1wbG95bWVudCIsInB1cnBvc2VFdmlkZW5jZSI6dHJ1ZX0sImZyZWVNb3ZlbWVudCI6e30sInBhcnRuZXIiOnt9LCJyb3V0ZSI6Im90aGVyIiwicGVybWl0cyI6W3sia2luZCI6InRlbXBvcmFyeSIsImZyb20iOiIyMDIwLTEwLTAxIiwidG8iOiIyMDI2LTEyLTIyIn1dLCJ0cmlwcyI6W3siZGVwYXJ0ZWQiOiIyMDI0LTAzLTAxIiwicmV0dXJuZWQiOiIyMDI0LTAzLTIxIn1dfX0",
+      "changed": {},
+      "main": [
+        {
+          "locale": "en",
+          "direct": [
+            {
+              "id": "PT-NATURALISATION",
+              "unchanged": "8d7c1408759a7905aec839e011ba8f8d863da40659d33da44afec367d5c10c33"
+            },
+            {
+              "id": "PT-PERMANENT",
+              "unchanged": "bbf965ad24291b9047b7ba33f2d373c4aeb784816baccca1315e2d686d358aa0"
+            },
+            {
+              "id": "PT-EU-LONG-TERM",
+              "unchanged": "71b399f658ebb73a49450784028634d5844031218b6e156301c32b9cb097db04"
+            },
+            {
+              "id": "PT-GOLDEN-VISA",
+              "unchanged": "40c761a26949521ffe2ee70bd24f58562e88b1d19886a463f04e93c7deac89d0"
+            },
+            {
+              "id": "PT-TEMPORARY-RENEWAL",
+              "unchanged": "c58d5240b85aff8358f7ae8a5d155ebcafbaf3bfdb5ca614536ffe46a3252698"
+            },
+            {
+              "id": "PT-FREE-MOVEMENT-PERMANENT",
+              "unchanged": "4aa1e45fbb83bd81576c9e5be08f48b1a13d94dd4a190f442aae37014667f17b"
+            },
+            {
+              "id": "PT-PARTNER-NATIONALITY",
+              "unchanged": "afcb4baa8cc7b801b8b20c9a2b1819e256c50858cb17a6c38600519ba01e3dd0"
+            }
+          ],
+          "local": [
+            {
+              "id": "PT-NATURALISATION",
+              "unchanged": "c488c29059c62644768a5599860453f054ca13431532bc11120f93bd29ca5bf9"
+            },
+            {
+              "id": "PT-PERMANENT",
+              "unchanged": "1b77ee813c046840cbf24cb1c3012781f98438dbd9c5c46590dda6cebb51abb7"
+            },
+            {
+              "id": "PT-EU-LONG-TERM",
+              "unchanged": "b729e0d0d1eb169e19603f67896f150e0447a12aeed63003771e4b43847e7712"
+            },
+            {
+              "id": "PT-GOLDEN-VISA",
+              "unchanged": "5d6f8e4c0e87bb350483b1a299825bf5a08d73b559e2f70a0b73f7e9ec1c1cc8"
+            },
+            {
+              "id": "PT-TEMPORARY-RENEWAL",
+              "unchanged": "de55f1f2db8c37f71f0ccdeb4330d5ea805cc3ff93bdada54e7d2c4d4223d7c4"
+            },
+            {
+              "id": "PT-FREE-MOVEMENT-PERMANENT",
+              "unchanged": "84231bcf547d2fdd183c882b136003468a58ffe35756dbeda3ecfe32e1e936a6"
+            },
+            {
+              "id": "PT-PARTNER-NATIONALITY",
+              "unchanged": "75ea31726a9cd808f45c31044b18c5d7767cab8350764c84c0b1ed13015ec4d5"
+            }
+          ]
+        },
+        {
+          "locale": "zh-CN",
+          "direct": [
+            {
+              "id": "PT-NATURALISATION",
+              "unchanged": "4f749bd21cd8900e2243ab9ef55f513951ce453c7293b72552187bba5689f916"
+            },
+            {
+              "id": "PT-PERMANENT",
+              "unchanged": "3ac5e9814125445fa4bd4c2cfd53ee387db79e42bc0ddf77248ed0fd5bdf44cc"
+            },
+            {
+              "id": "PT-EU-LONG-TERM",
+              "unchanged": "38315fd4246a438ed5e19f18aa83db28a44b93136a548e0664604b053c960a7d"
+            },
+            {
+              "id": "PT-GOLDEN-VISA",
+              "unchanged": "e4081476d2ca8a73b7d7262faac7f663cae6bd0ece51c8f8a2dd3b7d018fca66"
+            },
+            {
+              "id": "PT-TEMPORARY-RENEWAL",
+              "unchanged": "4cf57af7334d7e4875d8e7a7b51993f7291074507c8e7f2b204bad07f281af8f"
+            },
+            {
+              "id": "PT-FREE-MOVEMENT-PERMANENT",
+              "unchanged": "5157b1987af44ba817dd6c9fd3c3c1f914d795b3a13d6812e324a1b4a71ccb15"
+            },
+            {
+              "id": "PT-PARTNER-NATIONALITY",
+              "unchanged": "bad1d7ea22b9d2f5b4cb90542a79fa1678fea5958607d2c6e21b3cc73f0f2033"
+            }
+          ],
+          "local": [
+            {
+              "id": "PT-NATURALISATION",
+              "unchanged": "e45aea7617da615541bd6cb87d155f8bd03be3bad5dfc38cd9b95bd3e502258e"
+            },
+            {
+              "id": "PT-PERMANENT",
+              "unchanged": "028ed18cd555c8ce92cd7baf820832bd28c528202b66a34000aa79c6c25aabd6"
+            },
+            {
+              "id": "PT-EU-LONG-TERM",
+              "unchanged": "642c8b22277fc6b810576e731dab20a18376e2388d11220ceb93813aa2eae683"
+            },
+            {
+              "id": "PT-GOLDEN-VISA",
+              "unchanged": "301cbc98ca910270584e4427b59f09166ad9553a83f3df0f45e13559ef761484"
+            },
+            {
+              "id": "PT-TEMPORARY-RENEWAL",
+              "unchanged": "760bd3ddaa99b07a09f349ce564b703a16e7158fd3044204ad8f1726a86836d7"
+            },
+            {
+              "id": "PT-FREE-MOVEMENT-PERMANENT",
+              "unchanged": "3fb174472a2f94bf6a23ef5f0fa2205937bac497ebf218b41b4123f8a5595fc1"
+            },
+            {
+              "id": "PT-PARTNER-NATIONALITY",
+              "unchanged": "aee1500fab4eefb90f8d11e4450fbb63eba428a6a304f7103bb0b56ebe08eca4"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ari-conversion",
+      "draft": {
+        "version": 1,
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2026-11-23",
+        "targets": [
+          "naturalisation",
+          "permanent",
+          "long-term",
+          "investment",
+          "renewal",
+          "free-movement",
+          "partner"
+        ],
+        "nationality": {},
+        "residence": {
+          "accommodation": "documented",
+          "healthCoverage": "sns-proof",
+          "tax": "compliant",
+          "socialSecurity": "compliant",
+          "means": {
+            "region": "mainland",
+            "monthlyEligibleEur": 2800,
+            "otherAdults": 1,
+            "dependantChildren": 1,
+            "stable": true,
+            "solidarityReliance": false
+          },
+          "travelDocumentValid": true,
+          "criminalRecordAvailable": true
+        },
+        "longTerm": {},
+        "investment": {
+          "operation": "convert",
+          "holder": "family",
+          "filedBeforeFamilyRule": false,
+          "relationshipContinues": true,
+          "familyEvidenceAccepted": true,
+          "maintenance": "maintained"
+        },
+        "renewal": {
+          "purpose": "employment",
+          "purposeEvidence": true
+        },
+        "freeMovement": {},
+        "partner": {},
+        "route": "other",
+        "permits": [
+          {
+            "kind": "temporary",
+            "from": "2020-10-01",
+            "to": "2026-12-22"
+          }
+        ],
+        "trips": [
+          {
+            "departed": "2024-03-01",
+            "returned": "2024-03-21"
+          }
+        ]
+      },
+      "link": "eyJjb3VudHJ5IjoicHQiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsInRhcmdldHMiOlsibmF0dXJhbGlzYXRpb24iLCJwZXJtYW5lbnQiLCJsb25nLXRlcm0iLCJpbnZlc3RtZW50IiwicmVuZXdhbCIsImZyZWUtbW92ZW1lbnQiLCJwYXJ0bmVyIl0sIm5hdGlvbmFsaXR5Ijp7fSwicmVzaWRlbmNlIjp7Im1lYW5zIjp7InJlZ2lvbiI6Im1haW5sYW5kIiwib3RoZXJBZHVsdHMiOjEsImRlcGVuZGFudENoaWxkcmVuIjoxLCJtb250aGx5RWxpZ2libGVFdXIiOjI4MDAsInN0YWJsZSI6dHJ1ZSwic29saWRhcml0eVJlbGlhbmNlIjpmYWxzZX0sImFjY29tbW9kYXRpb24iOiJkb2N1bWVudGVkIiwiaGVhbHRoQ292ZXJhZ2UiOiJzbnMtcHJvb2YiLCJ0YXgiOiJjb21wbGlhbnQiLCJzb2NpYWxTZWN1cml0eSI6ImNvbXBsaWFudCIsInRyYXZlbERvY3VtZW50VmFsaWQiOnRydWUsImNyaW1pbmFsUmVjb3JkQXZhaWxhYmxlIjp0cnVlfSwibG9uZ1Rlcm0iOnt9LCJpbnZlc3RtZW50Ijp7Im9wZXJhdGlvbiI6ImNvbnZlcnQiLCJob2xkZXIiOiJmYW1pbHkifSwicmVuZXdhbCI6eyJwdXJwb3NlIjoiZW1wbG95bWVudCIsInB1cnBvc2VFdmlkZW5jZSI6dHJ1ZX0sImZyZWVNb3ZlbWVudCI6e30sInBhcnRuZXIiOnt9LCJyb3V0ZSI6Im90aGVyIiwicGVybWl0cyI6W3sia2luZCI6InRlbXBvcmFyeSIsImZyb20iOiIyMDIwLTEwLTAxIiwidG8iOiIyMDI2LTEyLTIyIn1dLCJ0cmlwcyI6W3siZGVwYXJ0ZWQiOiIyMDI0LTAzLTAxIiwicmV0dXJuZWQiOiIyMDI0LTAzLTIxIn1dfX0",
+      "changed": {},
+      "main": [
+        {
+          "locale": "en",
+          "direct": [
+            {
+              "id": "PT-NATURALISATION",
+              "unchanged": "8d7c1408759a7905aec839e011ba8f8d863da40659d33da44afec367d5c10c33"
+            },
+            {
+              "id": "PT-PERMANENT",
+              "unchanged": "d916a2d9f5c6270a11eaadd975d6d0ed9103bd9dfa9cd0e10f211b0f98c7fa03"
+            },
+            {
+              "id": "PT-EU-LONG-TERM",
+              "unchanged": "71b399f658ebb73a49450784028634d5844031218b6e156301c32b9cb097db04"
+            },
+            {
+              "id": "PT-GOLDEN-VISA",
+              "unchanged": "bd6fdd619ca3272d77e0d3884ff7cb897dd57f7258191fd275df0e19011ff277"
+            },
+            {
+              "id": "PT-TEMPORARY-RENEWAL",
+              "unchanged": "c58d5240b85aff8358f7ae8a5d155ebcafbaf3bfdb5ca614536ffe46a3252698"
+            },
+            {
+              "id": "PT-FREE-MOVEMENT-PERMANENT",
+              "unchanged": "4aa1e45fbb83bd81576c9e5be08f48b1a13d94dd4a190f442aae37014667f17b"
+            },
+            {
+              "id": "PT-PARTNER-NATIONALITY",
+              "unchanged": "afcb4baa8cc7b801b8b20c9a2b1819e256c50858cb17a6c38600519ba01e3dd0"
+            }
+          ],
+          "local": [
+            {
+              "id": "PT-NATURALISATION",
+              "unchanged": "c488c29059c62644768a5599860453f054ca13431532bc11120f93bd29ca5bf9"
+            },
+            {
+              "id": "PT-PERMANENT",
+              "unchanged": "5dbed9566099499090f944357d520c6a0a276327f64e6f8852f504d560cb9460"
+            },
+            {
+              "id": "PT-EU-LONG-TERM",
+              "unchanged": "b729e0d0d1eb169e19603f67896f150e0447a12aeed63003771e4b43847e7712"
+            },
+            {
+              "id": "PT-GOLDEN-VISA",
+              "unchanged": "bc06de2c866bd15784cf21169fcd111376d5cda0105c616092ac50e9eeb6c2b6"
+            },
+            {
+              "id": "PT-TEMPORARY-RENEWAL",
+              "unchanged": "de55f1f2db8c37f71f0ccdeb4330d5ea805cc3ff93bdada54e7d2c4d4223d7c4"
+            },
+            {
+              "id": "PT-FREE-MOVEMENT-PERMANENT",
+              "unchanged": "84231bcf547d2fdd183c882b136003468a58ffe35756dbeda3ecfe32e1e936a6"
+            },
+            {
+              "id": "PT-PARTNER-NATIONALITY",
+              "unchanged": "75ea31726a9cd808f45c31044b18c5d7767cab8350764c84c0b1ed13015ec4d5"
+            }
+          ]
+        },
+        {
+          "locale": "zh-CN",
+          "direct": [
+            {
+              "id": "PT-NATURALISATION",
+              "unchanged": "4f749bd21cd8900e2243ab9ef55f513951ce453c7293b72552187bba5689f916"
+            },
+            {
+              "id": "PT-PERMANENT",
+              "unchanged": "cd9aabe8ab422d319a5820858a696664fc5d02f023b6f2019b644016c7d29e40"
+            },
+            {
+              "id": "PT-EU-LONG-TERM",
+              "unchanged": "38315fd4246a438ed5e19f18aa83db28a44b93136a548e0664604b053c960a7d"
+            },
+            {
+              "id": "PT-GOLDEN-VISA",
+              "unchanged": "1b2e80f0b9967fe23463d2ba2c140930bcb6aa9e8c4be0a2570e27be9c488487"
+            },
+            {
+              "id": "PT-TEMPORARY-RENEWAL",
+              "unchanged": "4cf57af7334d7e4875d8e7a7b51993f7291074507c8e7f2b204bad07f281af8f"
+            },
+            {
+              "id": "PT-FREE-MOVEMENT-PERMANENT",
+              "unchanged": "5157b1987af44ba817dd6c9fd3c3c1f914d795b3a13d6812e324a1b4a71ccb15"
+            },
+            {
+              "id": "PT-PARTNER-NATIONALITY",
+              "unchanged": "bad1d7ea22b9d2f5b4cb90542a79fa1678fea5958607d2c6e21b3cc73f0f2033"
+            }
+          ],
+          "local": [
+            {
+              "id": "PT-NATURALISATION",
+              "unchanged": "e45aea7617da615541bd6cb87d155f8bd03be3bad5dfc38cd9b95bd3e502258e"
+            },
+            {
+              "id": "PT-PERMANENT",
+              "unchanged": "ebef02305bbc98a686f3a7cdd638420e87979c282dce601291504ba1c835651a"
+            },
+            {
+              "id": "PT-EU-LONG-TERM",
+              "unchanged": "642c8b22277fc6b810576e731dab20a18376e2388d11220ceb93813aa2eae683"
+            },
+            {
+              "id": "PT-GOLDEN-VISA",
+              "unchanged": "6e38d8a92391f76782d93ae26073f8e964e6d686e189f906de55087479b2439b"
+            },
+            {
+              "id": "PT-TEMPORARY-RENEWAL",
+              "unchanged": "760bd3ddaa99b07a09f349ce564b703a16e7158fd3044204ad8f1726a86836d7"
+            },
+            {
+              "id": "PT-FREE-MOVEMENT-PERMANENT",
+              "unchanged": "3fb174472a2f94bf6a23ef5f0fa2205937bac497ebf218b41b4123f8a5595fc1"
+            },
+            {
+              "id": "PT-PARTNER-NATIONALITY",
+              "unchanged": "aee1500fab4eefb90f8d11e4450fbb63eba428a6a304f7103bb0b56ebe08eca4"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "both-renewals",
+      "draft": {
+        "version": 1,
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2026-11-23",
+        "targets": [
+          "naturalisation",
+          "permanent",
+          "long-term",
+          "investment",
+          "renewal",
+          "free-movement",
+          "partner"
+        ],
+        "nationality": {},
+        "residence": {
+          "accommodation": "documented",
+          "healthCoverage": "sns-proof",
+          "tax": "compliant",
+          "socialSecurity": "compliant",
+          "means": {
+            "region": "mainland",
+            "monthlyEligibleEur": 2800,
+            "otherAdults": 1,
+            "dependantChildren": 1,
+            "stable": true,
+            "solidarityReliance": false
+          },
+          "travelDocumentValid": true,
+          "criminalRecordAvailable": true
+        },
+        "longTerm": {},
+        "investment": {
+          "operation": "renew",
+          "holder": "family",
+          "filedBeforeFamilyRule": false,
+          "relationshipContinues": true,
+          "familyEvidenceAccepted": true,
+          "maintenance": "maintained",
+          "familyHousing": "not-met",
+          "familyMeansWithoutSupport": false,
+          "familyMeasures": "completed",
+          "familyKnowledgeAccepted": true
+        },
+        "renewal": {
+          "purpose": "family-reunification",
+          "purposeEvidence": true,
+          "familyHousing": "not-met",
+          "familyMeasures": "completed",
+          "familyKnowledgeAccepted": true,
+          "familyMeansWithoutSupport": false,
+          "filedOn": "2025-10-23"
+        },
+        "freeMovement": {},
+        "partner": {},
+        "route": "other",
+        "permits": [
+          {
+            "kind": "temporary",
+            "from": "2020-10-01",
+            "to": "2026-12-22"
+          }
+        ],
+        "trips": [
+          {
+            "departed": "2024-03-01",
+            "returned": "2024-03-21"
+          }
+        ]
+      },
+      "link": "eyJjb3VudHJ5IjoicHQiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsInRhcmdldHMiOlsibmF0dXJhbGlzYXRpb24iLCJwZXJtYW5lbnQiLCJsb25nLXRlcm0iLCJpbnZlc3RtZW50IiwicmVuZXdhbCIsImZyZWUtbW92ZW1lbnQiLCJwYXJ0bmVyIl0sIm5hdGlvbmFsaXR5Ijp7fSwicmVzaWRlbmNlIjp7Im1lYW5zIjp7InJlZ2lvbiI6Im1haW5sYW5kIiwib3RoZXJBZHVsdHMiOjEsImRlcGVuZGFudENoaWxkcmVuIjoxLCJtb250aGx5RWxpZ2libGVFdXIiOjI4MDAsInN0YWJsZSI6dHJ1ZSwic29saWRhcml0eVJlbGlhbmNlIjpmYWxzZX0sImFjY29tbW9kYXRpb24iOiJkb2N1bWVudGVkIiwiaGVhbHRoQ292ZXJhZ2UiOiJzbnMtcHJvb2YiLCJ0YXgiOiJjb21wbGlhbnQiLCJzb2NpYWxTZWN1cml0eSI6ImNvbXBsaWFudCIsInRyYXZlbERvY3VtZW50VmFsaWQiOnRydWUsImNyaW1pbmFsUmVjb3JkQXZhaWxhYmxlIjp0cnVlfSwibG9uZ1Rlcm0iOnt9LCJpbnZlc3RtZW50Ijp7Im9wZXJhdGlvbiI6InJlbmV3IiwiaG9sZGVyIjoiZmFtaWx5IiwicmVsYXRpb25zaGlwQ29udGludWVzIjp0cnVlLCJmYW1pbHlFdmlkZW5jZUFjY2VwdGVkIjp0cnVlLCJmaWxlZEJlZm9yZUZhbWlseVJ1bGUiOmZhbHNlLCJmYW1pbHlIb3VzaW5nIjoibm90LW1ldCIsImZhbWlseU1lYXN1cmVzIjoiY29tcGxldGVkIiwiZmFtaWx5S25vd2xlZGdlQWNjZXB0ZWQiOnRydWUsImZhbWlseU1lYW5zV2l0aG91dFN1cHBvcnQiOmZhbHNlLCJtYWludGVuYW5jZSI6Im1haW50YWluZWQifSwicmVuZXdhbCI6eyJmaWxlZE9uIjoiMjAyNS0xMC0yMyIsInB1cnBvc2UiOiJmYW1pbHktcmV1bmlmaWNhdGlvbiIsInB1cnBvc2VFdmlkZW5jZSI6dHJ1ZSwiZmFtaWx5SG91c2luZyI6Im5vdC1tZXQiLCJmYW1pbHlNZWFzdXJlcyI6ImNvbXBsZXRlZCIsImZhbWlseUtub3dsZWRnZUFjY2VwdGVkIjp0cnVlLCJmYW1pbHlNZWFuc1dpdGhvdXRTdXBwb3J0IjpmYWxzZX0sImZyZWVNb3ZlbWVudCI6e30sInBhcnRuZXIiOnt9LCJyb3V0ZSI6Im90aGVyIiwicGVybWl0cyI6W3sia2luZCI6InRlbXBvcmFyeSIsImZyb20iOiIyMDIwLTEwLTAxIiwidG8iOiIyMDI2LTEyLTIyIn1dLCJ0cmlwcyI6W3siZGVwYXJ0ZWQiOiIyMDI0LTAzLTAxIiwicmV0dXJuZWQiOiIyMDI0LTAzLTIxIn1dfX0",
+      "changed": {
+        "PT-E06-FAMILY-HOUSING": "UNKNOWN",
+        "PT-E06-FAMILY": "UNKNOWN",
+        "PT-D08-FAMILY-HOUSING": "UNKNOWN",
+        "PT-D08-FAMILY": "UNKNOWN"
+      },
+      "main": [
+        {
+          "locale": "en",
+          "direct": [
+            {
+              "id": "PT-NATURALISATION",
+              "unchanged": "8d7c1408759a7905aec839e011ba8f8d863da40659d33da44afec367d5c10c33"
+            },
+            {
+              "id": "PT-PERMANENT",
+              "unchanged": "bbf965ad24291b9047b7ba33f2d373c4aeb784816baccca1315e2d686d358aa0"
+            },
+            {
+              "id": "PT-EU-LONG-TERM",
+              "unchanged": "71b399f658ebb73a49450784028634d5844031218b6e156301c32b9cb097db04"
+            },
+            {
+              "id": "PT-GOLDEN-VISA",
+              "unchanged": "0e5bc36ed470ddaf85ba1e339fb2704df9985854ae4f1d308397f4d60817b7cc"
+            },
+            {
+              "id": "PT-TEMPORARY-RENEWAL",
+              "unchanged": "a5c49d48b7194658b1082b331a7671a7bb48d0c7ff942ff6b2f743866fe012c1"
+            },
+            {
+              "id": "PT-FREE-MOVEMENT-PERMANENT",
+              "unchanged": "4aa1e45fbb83bd81576c9e5be08f48b1a13d94dd4a190f442aae37014667f17b"
+            },
+            {
+              "id": "PT-PARTNER-NATIONALITY",
+              "unchanged": "afcb4baa8cc7b801b8b20c9a2b1819e256c50858cb17a6c38600519ba01e3dd0"
+            }
+          ],
+          "local": [
+            {
+              "id": "PT-NATURALISATION",
+              "unchanged": "c488c29059c62644768a5599860453f054ca13431532bc11120f93bd29ca5bf9"
+            },
+            {
+              "id": "PT-PERMANENT",
+              "unchanged": "1b77ee813c046840cbf24cb1c3012781f98438dbd9c5c46590dda6cebb51abb7"
+            },
+            {
+              "id": "PT-EU-LONG-TERM",
+              "unchanged": "b729e0d0d1eb169e19603f67896f150e0447a12aeed63003771e4b43847e7712"
+            },
+            {
+              "id": "PT-GOLDEN-VISA",
+              "unchanged": "0e9485d479a765dbdf6e2c8c028137c70aebede155f3d1dd7fd524101678f7fe"
+            },
+            {
+              "id": "PT-TEMPORARY-RENEWAL",
+              "unchanged": "acb644d4be23bc7cfd239c74a54c68f408bab7f366d67f7e789050306d090baa"
+            },
+            {
+              "id": "PT-FREE-MOVEMENT-PERMANENT",
+              "unchanged": "84231bcf547d2fdd183c882b136003468a58ffe35756dbeda3ecfe32e1e936a6"
+            },
+            {
+              "id": "PT-PARTNER-NATIONALITY",
+              "unchanged": "75ea31726a9cd808f45c31044b18c5d7767cab8350764c84c0b1ed13015ec4d5"
+            }
+          ]
+        },
+        {
+          "locale": "zh-CN",
+          "direct": [
+            {
+              "id": "PT-NATURALISATION",
+              "unchanged": "4f749bd21cd8900e2243ab9ef55f513951ce453c7293b72552187bba5689f916"
+            },
+            {
+              "id": "PT-PERMANENT",
+              "unchanged": "3ac5e9814125445fa4bd4c2cfd53ee387db79e42bc0ddf77248ed0fd5bdf44cc"
+            },
+            {
+              "id": "PT-EU-LONG-TERM",
+              "unchanged": "38315fd4246a438ed5e19f18aa83db28a44b93136a548e0664604b053c960a7d"
+            },
+            {
+              "id": "PT-GOLDEN-VISA",
+              "unchanged": "bbc0f8cffda5b2ce87f212b1864348d159a8993883aa9e8871ed186632eacdcb"
+            },
+            {
+              "id": "PT-TEMPORARY-RENEWAL",
+              "unchanged": "c7266598a4b16f4c9fe8ce7d68b116e25361571fdb6e5cd3a0057ae262328833"
+            },
+            {
+              "id": "PT-FREE-MOVEMENT-PERMANENT",
+              "unchanged": "5157b1987af44ba817dd6c9fd3c3c1f914d795b3a13d6812e324a1b4a71ccb15"
+            },
+            {
+              "id": "PT-PARTNER-NATIONALITY",
+              "unchanged": "bad1d7ea22b9d2f5b4cb90542a79fa1678fea5958607d2c6e21b3cc73f0f2033"
+            }
+          ],
+          "local": [
+            {
+              "id": "PT-NATURALISATION",
+              "unchanged": "e45aea7617da615541bd6cb87d155f8bd03be3bad5dfc38cd9b95bd3e502258e"
+            },
+            {
+              "id": "PT-PERMANENT",
+              "unchanged": "028ed18cd555c8ce92cd7baf820832bd28c528202b66a34000aa79c6c25aabd6"
+            },
+            {
+              "id": "PT-EU-LONG-TERM",
+              "unchanged": "642c8b22277fc6b810576e731dab20a18376e2388d11220ceb93813aa2eae683"
+            },
+            {
+              "id": "PT-GOLDEN-VISA",
+              "unchanged": "0555e4b77c707072e90b09fe8161b2eab2efe6fc3e174ce8fb1835e103bda0c0"
+            },
+            {
+              "id": "PT-TEMPORARY-RENEWAL",
+              "unchanged": "e5f1beb7ca55357a1d5b9c78df42279c8ed9e7d09dc167f890af1f8501bd1c6d"
+            },
+            {
+              "id": "PT-FREE-MOVEMENT-PERMANENT",
+              "unchanged": "3fb174472a2f94bf6a23ef5f0fa2205937bac497ebf218b41b4123f8a5595fc1"
+            },
+            {
+              "id": "PT-PARTNER-NATIONALITY",
+              "unchanged": "aee1500fab4eefb90f8d11e4450fbb63eba428a6a304f7103bb0b56ebe08eca4"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "free-movement",
+      "draft": {
+        "version": 1,
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2026-11-23",
+        "targets": [
+          "naturalisation",
+          "permanent",
+          "long-term",
+          "investment",
+          "renewal",
+          "free-movement",
+          "partner"
+        ],
+        "nationality": {},
+        "residence": {
+          "accommodation": "documented",
+          "healthCoverage": "sns-proof",
+          "tax": "compliant",
+          "socialSecurity": "compliant",
+          "means": {
+            "region": "mainland",
+            "monthlyEligibleEur": 2800,
+            "otherAdults": 1,
+            "dependantChildren": 1,
+            "stable": true,
+            "solidarityReliance": false
+          },
+          "travelDocumentValid": true,
+          "criminalRecordAvailable": true
+        },
+        "longTerm": {},
+        "investment": {
+          "operation": "renew",
+          "holder": "family",
+          "filedBeforeFamilyRule": false,
+          "relationshipContinues": true,
+          "familyEvidenceAccepted": true,
+          "maintenance": "maintained",
+          "familyHousing": "not-met",
+          "familyMeansWithoutSupport": false,
+          "familyMeasures": "completed",
+          "familyKnowledgeAccepted": true
+        },
+        "renewal": {
+          "purpose": "family-reunification",
+          "purposeEvidence": true,
+          "familyHousing": "not-met",
+          "familyMeasures": "completed",
+          "familyKnowledgeAccepted": true,
+          "familyMeansWithoutSupport": false,
+          "filedOn": "2025-10-23"
+        },
+        "freeMovement": {},
+        "partner": {},
+        "route": "eu",
+        "permits": [
+          {
+            "kind": "temporary",
+            "from": "2020-10-01",
+            "to": "2026-12-22"
+          }
+        ],
+        "trips": [
+          {
+            "departed": "2024-03-01",
+            "returned": "2024-03-21"
+          }
+        ]
+      },
+      "link": "eyJjb3VudHJ5IjoicHQiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsInRhcmdldHMiOlsibmF0dXJhbGlzYXRpb24iLCJwZXJtYW5lbnQiLCJsb25nLXRlcm0iLCJpbnZlc3RtZW50IiwicmVuZXdhbCIsImZyZWUtbW92ZW1lbnQiLCJwYXJ0bmVyIl0sIm5hdGlvbmFsaXR5Ijp7fSwicmVzaWRlbmNlIjp7Im1lYW5zIjp7InJlZ2lvbiI6Im1haW5sYW5kIiwib3RoZXJBZHVsdHMiOjEsImRlcGVuZGFudENoaWxkcmVuIjoxLCJtb250aGx5RWxpZ2libGVFdXIiOjI4MDAsInN0YWJsZSI6dHJ1ZSwic29saWRhcml0eVJlbGlhbmNlIjpmYWxzZX0sImFjY29tbW9kYXRpb24iOiJkb2N1bWVudGVkIiwiaGVhbHRoQ292ZXJhZ2UiOiJzbnMtcHJvb2YiLCJ0YXgiOiJjb21wbGlhbnQiLCJzb2NpYWxTZWN1cml0eSI6ImNvbXBsaWFudCIsInRyYXZlbERvY3VtZW50VmFsaWQiOnRydWUsImNyaW1pbmFsUmVjb3JkQXZhaWxhYmxlIjp0cnVlfSwibG9uZ1Rlcm0iOnt9LCJpbnZlc3RtZW50Ijp7Im9wZXJhdGlvbiI6InJlbmV3IiwiaG9sZGVyIjoiZmFtaWx5IiwicmVsYXRpb25zaGlwQ29udGludWVzIjp0cnVlLCJmYW1pbHlFdmlkZW5jZUFjY2VwdGVkIjp0cnVlLCJmaWxlZEJlZm9yZUZhbWlseVJ1bGUiOmZhbHNlLCJmYW1pbHlIb3VzaW5nIjoibm90LW1ldCIsImZhbWlseU1lYXN1cmVzIjoiY29tcGxldGVkIiwiZmFtaWx5S25vd2xlZGdlQWNjZXB0ZWQiOnRydWUsImZhbWlseU1lYW5zV2l0aG91dFN1cHBvcnQiOmZhbHNlLCJtYWludGVuYW5jZSI6Im1haW50YWluZWQifSwicmVuZXdhbCI6eyJmaWxlZE9uIjoiMjAyNS0xMC0yMyIsInB1cnBvc2UiOiJmYW1pbHktcmV1bmlmaWNhdGlvbiIsInB1cnBvc2VFdmlkZW5jZSI6dHJ1ZSwiZmFtaWx5SG91c2luZyI6Im5vdC1tZXQiLCJmYW1pbHlNZWFzdXJlcyI6ImNvbXBsZXRlZCIsImZhbWlseUtub3dsZWRnZUFjY2VwdGVkIjp0cnVlLCJmYW1pbHlNZWFuc1dpdGhvdXRTdXBwb3J0IjpmYWxzZX0sImZyZWVNb3ZlbWVudCI6e30sInBhcnRuZXIiOnt9LCJyb3V0ZSI6ImV1IiwicGVybWl0cyI6W3sia2luZCI6InRlbXBvcmFyeSIsImZyb20iOiIyMDIwLTEwLTAxIiwidG8iOiIyMDI2LTEyLTIyIn1dLCJ0cmlwcyI6W3siZGVwYXJ0ZWQiOiIyMDI0LTAzLTAxIiwicmV0dXJuZWQiOiIyMDI0LTAzLTIxIn1dfX0",
+      "changed": {},
+      "main": [
+        {
+          "locale": "en",
+          "direct": [
+            {
+              "id": "PT-NATURALISATION",
+              "unchanged": "1fcea0e31ec7eb303f5133b297205b52324833b047a90361dd33ef1f3724c695"
+            },
+            {
+              "id": "PT-PERMANENT",
+              "unchanged": "5f430c338b20b872ec0b8c33222ceaccafd1545906295e15c2abd47b8e6eb50f"
+            },
+            {
+              "id": "PT-EU-LONG-TERM",
+              "unchanged": "ff4c0788c68116636578cf5be478b8f888d4478ad833edfbeb254a8a0004982c"
+            },
+            {
+              "id": "PT-GOLDEN-VISA",
+              "unchanged": "0ef57977def1bd5d04d6b4167cab54b306376a3d56a359ebc9af57ea4d6c6d50"
+            },
+            {
+              "id": "PT-TEMPORARY-RENEWAL",
+              "unchanged": "65aed6b440bebdf72491c359208d0af080329cb849107fff7f72f75cd0e85a29"
+            },
+            {
+              "id": "PT-FREE-MOVEMENT-PERMANENT",
+              "unchanged": "50322484f6d75b2496dda8a1724b1a4b8d5d072bf9c3c6be8c3c16afe76649c4"
+            },
+            {
+              "id": "PT-PARTNER-NATIONALITY",
+              "unchanged": "afcb4baa8cc7b801b8b20c9a2b1819e256c50858cb17a6c38600519ba01e3dd0"
+            }
+          ],
+          "local": [
+            {
+              "id": "PT-NATURALISATION",
+              "unchanged": "60bab05dede0784e6f564dff47bb6c0f813921e2e45d50fdc79e090b0c1a1430"
+            },
+            {
+              "id": "PT-PERMANENT",
+              "unchanged": "f23233ff7cd797fda70cd8826b7e53413a951152bf2ad46fa770c11fdb4738a1"
+            },
+            {
+              "id": "PT-EU-LONG-TERM",
+              "unchanged": "8c939730e40f92e2063880e8b6a10a1d6646982e65471fa8e880e67644ea76c7"
+            },
+            {
+              "id": "PT-GOLDEN-VISA",
+              "unchanged": "8830a3d3f8af96943100437ad3e039b395977d86a8b8a3f9c78abb8723dd9da6"
+            },
+            {
+              "id": "PT-TEMPORARY-RENEWAL",
+              "unchanged": "5c1899d10fbcf94af2f343506ae6bce6a2178b4778bab999a6a331a6b7bbfeae"
+            },
+            {
+              "id": "PT-FREE-MOVEMENT-PERMANENT",
+              "unchanged": "cdbf76b52aa9224b49ebd79be4b27eed6c4cbdd9941fadb4c64a0ef648674a1d"
+            },
+            {
+              "id": "PT-PARTNER-NATIONALITY",
+              "unchanged": "75ea31726a9cd808f45c31044b18c5d7767cab8350764c84c0b1ed13015ec4d5"
+            }
+          ]
+        },
+        {
+          "locale": "zh-CN",
+          "direct": [
+            {
+              "id": "PT-NATURALISATION",
+              "unchanged": "e64220400a4a4f123a0801df137678baef2af97998b3f3bf6f3cc0c55f421873"
+            },
+            {
+              "id": "PT-PERMANENT",
+              "unchanged": "62d3376af7333cbfe4b20deaaad2867abf8f36b78e44bb1c7eda0d7e1ee13ef0"
+            },
+            {
+              "id": "PT-EU-LONG-TERM",
+              "unchanged": "610960326b62dba6f3c38270516d5b6ffac21a67d781291d1205932520eda2a4"
+            },
+            {
+              "id": "PT-GOLDEN-VISA",
+              "unchanged": "f8c8c2a2a4ac39f16ab3e3a8271a647d0db511bd7fc4cb59b55d644a03e9dfc5"
+            },
+            {
+              "id": "PT-TEMPORARY-RENEWAL",
+              "unchanged": "52e690a3a9e6f9298224a1d7bac996a42d758330aa4a3c4eb709ada93efb34b5"
+            },
+            {
+              "id": "PT-FREE-MOVEMENT-PERMANENT",
+              "unchanged": "f22bb439ee8257b8d2c62ac47c058e7ec2fcefeff9f6bff865664bdad40b20ac"
+            },
+            {
+              "id": "PT-PARTNER-NATIONALITY",
+              "unchanged": "bad1d7ea22b9d2f5b4cb90542a79fa1678fea5958607d2c6e21b3cc73f0f2033"
+            }
+          ],
+          "local": [
+            {
+              "id": "PT-NATURALISATION",
+              "unchanged": "9857a07abf013b24cc37e3be6b71667931a7e9938e638c9a92b070afb96eed8a"
+            },
+            {
+              "id": "PT-PERMANENT",
+              "unchanged": "928861e1e58f17e5244413767eff9c94590a563e1d7b23c1bbc010260ec8c726"
+            },
+            {
+              "id": "PT-EU-LONG-TERM",
+              "unchanged": "4e33c0fa5ca3e5213bc7ba292717ffa4064efe91c419a8c55f2d0aa21e244b81"
+            },
+            {
+              "id": "PT-GOLDEN-VISA",
+              "unchanged": "c0f59372486d150c1354eedf70a1eff64fb579adf037ec839cb7f407143b12f6"
+            },
+            {
+              "id": "PT-TEMPORARY-RENEWAL",
+              "unchanged": "64d1f4668a947c9a4cd751ab650ed19c76b6eedc98f060efcb42ba88ea0bfd16"
+            },
+            {
+              "id": "PT-FREE-MOVEMENT-PERMANENT",
+              "unchanged": "b28ff54808ef18c4661c7c83c331df4bfb490027b2be3e112c49db0ed11f5815"
+            },
+            {
+              "id": "PT-PARTNER-NATIONALITY",
+              "unchanged": "aee1500fab4eefb90f8d11e4450fbb63eba428a6a304f7103bb0b56ebe08eca4"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "unsubmitted-renewal",
+      "draft": {
+        "version": 1,
+        "step": 6,
+        "completed": false,
+        "simulationDate": "2026-11-23",
+        "targets": ["renewal"],
+        "nationality": {},
+        "residence": {
+          "accommodation": "documented",
+          "healthCoverage": "sns-proof",
+          "tax": "compliant",
+          "socialSecurity": "compliant",
+          "means": {
+            "region": "mainland",
+            "monthlyEligibleEur": 2800,
+            "otherAdults": 1,
+            "dependantChildren": 1,
+            "stable": true,
+            "solidarityReliance": false
+          },
+          "travelDocumentValid": true,
+          "criminalRecordAvailable": true
+        },
+        "longTerm": {},
+        "investment": {
+          "operation": "grant",
+          "holder": "investor"
+        },
+        "renewal": {
+          "purpose": "family-reunification"
+        },
+        "freeMovement": {},
+        "partner": {},
+        "route": "other",
+        "permits": [
+          {
+            "kind": "temporary",
+            "from": "2020-10-01",
+            "to": "2026-12-22"
+          }
+        ],
+        "trips": [
+          {
+            "departed": "2024-03-01",
+            "returned": "2024-03-21"
+          }
+        ]
+      },
+      "link": "eyJjb3VudHJ5IjoicHQiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo2LCJjb21wbGV0ZWQiOmZhbHNlLCJzaW11bGF0aW9uRGF0ZSI6IjIwMjYtMTEtMjMiLCJ0YXJnZXRzIjpbInJlbmV3YWwiXSwibmF0aW9uYWxpdHkiOnt9LCJyZXNpZGVuY2UiOnsibWVhbnMiOnsicmVnaW9uIjoibWFpbmxhbmQiLCJvdGhlckFkdWx0cyI6MSwiZGVwZW5kYW50Q2hpbGRyZW4iOjEsIm1vbnRobHlFbGlnaWJsZUV1ciI6MjgwMCwic3RhYmxlIjp0cnVlLCJzb2xpZGFyaXR5UmVsaWFuY2UiOmZhbHNlfSwiYWNjb21tb2RhdGlvbiI6ImRvY3VtZW50ZWQiLCJoZWFsdGhDb3ZlcmFnZSI6InNucy1wcm9vZiIsInRheCI6ImNvbXBsaWFudCIsInNvY2lhbFNlY3VyaXR5IjoiY29tcGxpYW50IiwidHJhdmVsRG9jdW1lbnRWYWxpZCI6dHJ1ZSwiY3JpbWluYWxSZWNvcmRBdmFpbGFibGUiOnRydWV9LCJsb25nVGVybSI6e30sImludmVzdG1lbnQiOnt9LCJyZW5ld2FsIjp7InB1cnBvc2UiOiJmYW1pbHktcmV1bmlmaWNhdGlvbiJ9LCJmcmVlTW92ZW1lbnQiOnt9LCJwYXJ0bmVyIjp7fSwicm91dGUiOiJvdGhlciIsInBlcm1pdHMiOlt7ImtpbmQiOiJ0ZW1wb3JhcnkiLCJmcm9tIjoiMjAyMC0xMC0wMSIsInRvIjoiMjAyNi0xMi0yMiJ9XSwidHJpcHMiOlt7ImRlcGFydGVkIjoiMjAyNC0wMy0wMSIsInJldHVybmVkIjoiMjAyNC0wMy0yMSJ9XX19",
+      "changed": {
+        "PT-E06-FAMILY-HOUSING": "UNKNOWN",
+        "PT-E06-FAMILY": "UNKNOWN"
+      },
+      "main": [
+        {
+          "locale": "en",
+          "direct": [
+            {
+              "id": "PT-NATURALISATION",
+              "unchanged": "8d7c1408759a7905aec839e011ba8f8d863da40659d33da44afec367d5c10c33"
+            },
+            {
+              "id": "PT-PERMANENT",
+              "unchanged": "bbf965ad24291b9047b7ba33f2d373c4aeb784816baccca1315e2d686d358aa0"
+            },
+            {
+              "id": "PT-EU-LONG-TERM",
+              "unchanged": "71b399f658ebb73a49450784028634d5844031218b6e156301c32b9cb097db04"
+            },
+            {
+              "id": "PT-GOLDEN-VISA",
+              "unchanged": "c67ed36c21333b38f8b2a3d0dfdb9267b6595e665608efe5395f675ead0cfa93"
+            },
+            {
+              "id": "PT-TEMPORARY-RENEWAL",
+              "unchanged": "7ddea16ea0c27c0ed2b63e99479cd031078e4a061699edff25c46d200ec7d949"
+            },
+            {
+              "id": "PT-FREE-MOVEMENT-PERMANENT",
+              "unchanged": "4aa1e45fbb83bd81576c9e5be08f48b1a13d94dd4a190f442aae37014667f17b"
+            },
+            {
+              "id": "PT-PARTNER-NATIONALITY",
+              "unchanged": "afcb4baa8cc7b801b8b20c9a2b1819e256c50858cb17a6c38600519ba01e3dd0"
+            }
+          ],
+          "local": [
+            {
+              "id": "PT-TEMPORARY-RENEWAL",
+              "unchanged": "760c6a7526ccb5552850c6f5dc50a2be63b9b605641dd308a10ff8708df449a6"
+            }
+          ]
+        },
+        {
+          "locale": "zh-CN",
+          "direct": [
+            {
+              "id": "PT-NATURALISATION",
+              "unchanged": "4f749bd21cd8900e2243ab9ef55f513951ce453c7293b72552187bba5689f916"
+            },
+            {
+              "id": "PT-PERMANENT",
+              "unchanged": "3ac5e9814125445fa4bd4c2cfd53ee387db79e42bc0ddf77248ed0fd5bdf44cc"
+            },
+            {
+              "id": "PT-EU-LONG-TERM",
+              "unchanged": "38315fd4246a438ed5e19f18aa83db28a44b93136a548e0664604b053c960a7d"
+            },
+            {
+              "id": "PT-GOLDEN-VISA",
+              "unchanged": "e5444ee6cc8279f09ecb4b244702b85a46f77c3bc99b86682f3877aad65cc6c8"
+            },
+            {
+              "id": "PT-TEMPORARY-RENEWAL",
+              "unchanged": "f4c4f9440a8933a649cb6ecca54cc2c61ad7e23e37c3f4856efd9dba66e5221a"
+            },
+            {
+              "id": "PT-FREE-MOVEMENT-PERMANENT",
+              "unchanged": "5157b1987af44ba817dd6c9fd3c3c1f914d795b3a13d6812e324a1b4a71ccb15"
+            },
+            {
+              "id": "PT-PARTNER-NATIONALITY",
+              "unchanged": "bad1d7ea22b9d2f5b4cb90542a79fa1678fea5958607d2c6e21b3cc73f0f2033"
+            }
+          ],
+          "local": [
+            {
+              "id": "PT-TEMPORARY-RENEWAL",
+              "unchanged": "becd20ac4679f6c645adbe49826888625997474525c810baf7ae281a66059d9b"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "game": {
+    "storage": {
+      "pt-immigration-life-v3:worker": "{\"version\":3,\"characterId\":\"worker\",\"seed\":4,\"locale\":\"en\",\"year\":1,\"quarter\":2,\"date\":\"2026-03-01\",\"timeline\":{\"targets\":[\"naturalisation\",\"permanent\"],\"steps\":{},\"route\":\"other\",\"birthDate\":\"1996-04-08\",\"permits\":[{\"kind\":\"study\",\"from\":\"2021-09-01\",\"to\":\"2022-08-31\"},{\"kind\":\"study\",\"from\":\"2022-09-01\",\"to\":\"2023-08-31\"},{\"kind\":\"temporary\",\"from\":\"2023-09-01\",\"to\":\"2025-08-31\"},{\"kind\":\"temporary\",\"from\":\"2025-09-01\",\"to\":\"2028-08-31\"}],\"trips\":[],\"nationality\":{\"statelessRecognized\":false,\"officialPortugueseCountryNational\":false,\"bornInOfficialPortugueseCountry\":false,\"language\":{\"kind\":\"none\"},\"declaration\":\"willing\",\"crime\":{\"review\":\"clear\",\"record\":\"none\"},\"security\":\"clear\",\"sanctions\":\"clear\",\"meansSources\":[\"employment\"],\"meansEvidenceAvailable\":true,\"documentsReady\":false},\"residence\":{\"means\":{\"region\":\"mainland\",\"otherAdults\":0,\"dependantChildren\":0,\"monthlyEligibleEur\":1850,\"supportedMonths\":12,\"stable\":true,\"solidarityReliance\":false},\"accommodation\":\"documented\",\"healthCoverage\":\"sns-proof\",\"language\":{\"kind\":\"none\"},\"tax\":\"compliant\",\"socialSecurity\":\"compliant\",\"travelDocumentValid\":true,\"criminalRecordAvailable\":false,\"statusCancellation\":\"clear\",\"criminalSentence\":{\"scope\":\"complete\",\"totalYears\":0,\"permanentWindowVerified\":true,\"convictions\":[]},\"generalRefusal\":{\"review\":\"clear\",\"sisAlert\":false,\"ucfeExclusion\":false},\"fees\":{\"column\":\"left\",\"exemption\":\"none\",\"paid\":false}},\"permanentOperation\":\"grant\"},\"stats\":{\"money\":9000,\"mood\":64,\"health\":72,\"portuguese\":36,\"career\":32},\"dayNumber\":0,\"day\":{\"index\":0,\"kind\":\"workday\",\"date\":\"2026-03-10\",\"minute\":420,\"weather\":\"sunny\",\"place\":\"home\",\"done\":[],\"talked\":[],\"gifted\":[],\"deliveries\":[]},\"inventory\":{},\"lifeRecords\":{\"fish\":[],\"dishes\":[],\"harvests\":[]},\"friendship\":{},\"plots\":[],\"heard\":[],\"flags\":[\"quarter-board-ecoponto\",\"quarter-board-cleanup\"],\"firedEvents\":[\"opening-worker\"],\"eventQueue\":[\"pt-wet-calcada\",\"pt-captain-cat\"],\"randomState\":1767624620,\"log\":[],\"result\":{\"policyAsOf\":\"2026-11-23\",\"columns\":[{\"id\":\"pt.current-law\",\"title\":\"Applicable Portuguese law\",\"pathways\":[{\"id\":\"PT-NATURALISATION\",\"title\":\"Naturalisation (naturalização)\",\"status\":\"NOT_MET\",\"summary\":\"At least one substantive requirement is not met.\",\"checks\":[{\"id\":\"PT-A02\",\"title\":\"Legal residence on the application date (2026-03-01), and 5 years of it within the 15 years before (earlier text; an approved temporary residence permit counts from its application)\",\"status\":\"UNKNOWN\",\"explanation\":\"The application was made on 2026-03-01 and was pending on 2026-05-19, so the earlier text applies: counting from the permit start alone, you had less than 5 years when you applied; the earlier text counts from the application for your first temporary residence permit, so enter that date and try again. (PD-140, PD-141, PD-142)\",\"sources\":[{\"srcId\":\"SRC-121\",\"locator\":\"art. 6 n.º 1 b) (p8)\"},{\"srcId\":\"SRC-121\",\"locator\":\"art. 15 n.º 3–4 (p13)\"},{\"srcId\":\"SRC-121\",\"locator\":\"art. 15 n.º 1 (p12)\"},{\"srcId\":\"SRC-120\",\"locator\":\"LO 1/2026 art. 7 n.º 2, art. 8 (p7)\"},{\"srcId\":\"SRC-127\",\"locator\":\"Regulamentação complementar\"}],\"pendingDetails\":[\"PD-140\",\"PD-141\",\"PD-142\"]},{\"id\":\"PT-A12\",\"title\":\"Adult or valid emancipation at filing\",\"status\":\"MET\",\"explanation\":\"The evidence satisfies “Adult or valid emancipation at filing”.\",\"sources\":[{\"srcId\":\"SRC-121\",\"locator\":\"art. 6(1)(a), p7\"},{\"srcId\":\"SRC-487\",\"locator\":\"DL 496/1977 art. 1 (Código Civil art. 130)\",\"url\":\"https://files.diariodarepublica.pt/1s/1977/11/27301/00010050.pdf\"},{\"srcId\":\"SRC-487\",\"locator\":\"Lei 39/2025 arts. 6–8\"}]},{\"id\":\"PT-A13\",\"title\":\"Portuguese evidence under the earlier law\",\"status\":\"NOT_MET\",\"explanation\":\"The evidence does not satisfy “Portuguese evidence under the earlier law”.\",\"sources\":[{\"srcId\":\"SRC-121\",\"locator\":\"art. 6(1)(c), p8\"},{\"srcId\":\"SRC-470\",\"locator\":\"RNP art. 25(2), (5)–(9)\"},{\"srcId\":\"SRC-480\",\"locator\":\"Portaria 183/2020 art. 9, as amended by Portaria 184/2022\"},{\"srcId\":\"SRC-470\",\"locator\":\"art. 25(9), p42\"}]},{\"id\":\"PT-A14\",\"title\":\"Final convictions under the earlier law\",\"status\":\"MET\",\"explanation\":\"The evidence satisfies “Final convictions under the earlier law”.\",\"sources\":[{\"srcId\":\"SRC-121\",\"locator\":\"Lei 37/81 arts. 6(1)(d), 9(1)(b), pp8–9\"}]},{\"id\":\"PT-A15\",\"title\":\"National security and defence review\",\"status\":\"MET\",\"explanation\":\"The evidence satisfies “National security and defence review”.\",\"sources\":[{\"srcId\":\"SRC-121\",\"locator\":\"art. 6(1)(e), p8\"}]},{\"id\":\"PT-A15-SUSPENSION\",\"title\":\"Suspension of the earlier procedure for restrictive measures\",\"status\":\"MET\",\"explanation\":\"The evidence satisfies “Suspension of the earlier procedure for restrictive measures”.\",\"sources\":[{\"srcId\":\"SRC-121\",\"locator\":\"art. 13(2)–(4), p10\"}]},{\"id\":\"PT-A11\",\"title\":\"Birth, identity, residence and criminal-record documents\",\"status\":\"NOT_MET\",\"explanation\":\"The evidence does not satisfy “Birth, identity, residence and criminal-record documents”.\",\"sources\":[{\"srcId\":\"SRC-470\",\"locator\":\"arts. 18–19, 25, 27, 37, 44\"},{\"srcId\":\"SRC-485\",\"locator\":\"art. 26\"},{\"srcId\":\"SRC-120\",\"locator\":\"art. 6(11)–(12)\"}]},{\"id\":\"PT-A11-FEE\",\"title\":\"Nationality procedure fee\",\"status\":\"MET\",\"explanation\":\"Nationality procedure fee: EUR 250. Exams, translations and other external evidence may cost extra.\",\"sources\":[{\"srcId\":\"SRC-488\",\"locator\":\"arts. 2, 19 (RERN art. 18(2.2.1))\"}]}],\"assumptions\":[\"The earlier text counts from the application for the first temporary residence permit, once granted; if you entered that date, the time from it to the day before the permit started counts. The start day does not count (Código Civil art. 279, PD-142); with gaps, the days of each period within 15 years are added up (PD-141).\"],\"pendingDetails\":[\"PD-140\",\"PD-141\",\"PD-142\"]},{\"id\":\"PT-PERMANENT\",\"title\":\"Portuguese permanent residence\",\"status\":\"NOT_MET\",\"summary\":\"The time checks below provide a residence projection. Full eligibility also depends on the other requirements.\",\"checks\":[{\"id\":\"PT-B01\",\"title\":\"Temporary residence (golden visa and study included) throughout the 5 years before applying and on the application day\",\"status\":\"NOT_MET\",\"explanation\":\"The earliest application date after 5 years of temporary residence is 2026-09-02.\",\"sources\":[{\"srcId\":\"SRC-123\",\"locator\":\"art. 80 n.º 1 a) (p67)\"},{\"srcId\":\"SRC-123\",\"locator\":\"art. 74 n.º 1 (p65)\"},{\"srcId\":\"SRC-126\",\"locator\":\"Autorização de Residência Permanente (art. 80.º)\",\"url\":\"https://aima.gov.pt/pt/viver/autorizacao-de-residencia-permanente-art-80-o\"},{\"srcId\":\"SRC-126\",\"locator\":\"Esclarecimento: Direito de Residência\",\"url\":\"https://aima.gov.pt/pt/noticias/direito-de-residencia\"},{\"srcId\":\"SRC-125\",\"locator\":\"Decreto Regulamentar 84/2007 art. 63.º n.º 14\"}]},{\"id\":\"PT-B01-TITLE\",\"title\":\"Validity and cancellation of the title\",\"status\":\"MET\",\"explanation\":\"The evidence satisfies “Validity and cancellation of the title”.\",\"sources\":[{\"srcId\":\"SRC-123\",\"locator\":\"arts. 80(1)(a), 85(1)–(2)\"}]},{\"id\":\"PT-B02\",\"title\":\"Cumulative sentence in the Portuguese residence window\",\"status\":\"MET\",\"explanation\":\"Check qualifying sentences during the last 5 years of residence in Portugal. The threshold is more than 1 year in a single sentence or cumulatively.\",\"sources\":[{\"srcId\":\"SRC-123\",\"locator\":\"Lei 23/2007 art. 80(1)(b), p67\"},{\"srcId\":\"SRC-123\",\"locator\":\"Lei 23/2007 art. 80(1)(b), p67\"}]},{\"id\":\"PT-B03\",\"title\":\"Stable means and countable resources\",\"status\":\"UNKNOWN\",\"explanation\":\"Resources must cover at least 12 months. Confirm countable income, net amounts and stability for this case. Nominal monthly household reference: EUR 920.00. Ordinary employee example after social security: EUR 818.80. (PD-385)\",\"sources\":[{\"srcId\":\"SRC-123\",\"locator\":\"art. 80(1)(c), p67\"},{\"srcId\":\"SRC-473\",\"locator\":\"Portaria 1563/2007 art. 2\"},{\"srcId\":\"SRC-473\",\"locator\":\"Portaria 1563/2007 arts. 8, 11\"},{\"srcId\":\"SRC-475\",\"locator\":\"Montante / Forma de comprovar\"},{\"srcId\":\"SRC-474\",\"locator\":\"DL 139/2025 arts. 2–3, 7\"},{\"srcId\":\"SRC-474\",\"locator\":\"Lei 110/2009 annex art. 53, gazette PDF p12\",\"url\":\"https://files.diariodarepublica.pt/gratuitos/1s/2009/09/18000.pdf\"}],\"pendingDetails\":[\"PD-385\"]},{\"id\":\"PT-B04\",\"title\":\"Portuguese accommodation and evidence of lawful occupancy\",\"status\":\"MET\",\"explanation\":\"The evidence satisfies “Portuguese accommodation and evidence of lawful occupancy”.\",\"sources\":[{\"srcId\":\"SRC-123\",\"locator\":\"art. 80(1)(d), p67\"},{\"srcId\":\"SRC-471\",\"locator\":\"DR 84/2007 art. 64(1)(c)\"}]},{\"id\":\"PT-B05\",\"title\":\"Evidence of basic Portuguese\",\"status\":\"NOT_MET\",\"explanation\":\"The evidence does not satisfy “Evidence of basic Portuguese”.\",\"sources\":[{\"srcId\":\"SRC-123\",\"locator\":\"art. 80(1)(e), p67\"},{\"srcId\":\"SRC-471\",\"locator\":\"DR 84/2007 art. 64(1)(e)\"},{\"srcId\":\"SRC-126\",\"locator\":\"Documentos necessários · português básico\",\"url\":\"https://aima.gov.pt/pt/viver/autorizacao-de-residencia-permanente-art-80-o\"},{\"srcId\":\"SRC-480\",\"locator\":\"Portaria 183/2020 art. 9, as amended by Portaria 184/2022\"}]},{\"id\":\"PT-B02-GENERAL\",\"title\":\"SIS, Portuguese convictions and UCFE grounds for refusal\",\"status\":\"MET\",\"explanation\":\"The evidence satisfies “SIS, Portuguese convictions and UCFE grounds for refusal”.\",\"sources\":[{\"srcId\":\"SRC-491\",\"locator\":\"Lei 53/2023 art. 2 (Lei 23/2007 art. 81(3), p10)\"},{\"srcId\":\"SRC-123\",\"locator\":\"Lei 62/2026 art. 2 (Lei 23/2007 arts. 81–82)\"}]},{\"id\":\"PT-B01-CANCELLATION-RISK\",\"title\":\"No absence of 6 months in a row or 8 months in all during any temporary permit (beyond that the permit may be cancelled)\",\"status\":\"MET\",\"explanation\":\"The earliest application date after 5 years of temporary residence is 2026-09-02.\",\"sources\":[{\"srcId\":\"SRC-123\",\"locator\":\"art. 85 n.º 2 a) (p69)\"},{\"srcId\":\"SRC-123\",\"locator\":\"Lei 62/2026 art. 4 (art. 85, p8)\",\"url\":\"https://files.diariodarepublica.pt/1s/2026/09/17600/0006000111.pdf\"},{\"srcId\":\"SRC-123\",\"locator\":\"art. 85 n.º 2 a) (p69)\"}]},{\"id\":\"PT-B06\",\"title\":\"Travel document, criminal record, tax and social security evidence\",\"status\":\"NOT_MET\",\"explanation\":\"The evidence does not satisfy “Travel document, criminal record, tax and social security evidence”.\",\"sources\":[{\"srcId\":\"SRC-471\",\"locator\":\"DR 84/2007 art. 64(1)(a), (d), (4)\"},{\"srcId\":\"SRC-126\",\"locator\":\"Documentos para o atendimento\",\"url\":\"https://aima.gov.pt/pt/viver/autorizacao-de-residencia-permanente-art-80-o\"}]},{\"id\":\"PT-B07-FEE\",\"title\":\"Charges and payment status\",\"status\":\"NOT_MET\",\"explanation\":\"Analysis EUR 133.00 · First permanent card EUR 351.10. Confirm the applicable items, channel and combinations against the DUC payment notice.\",\"sources\":[{\"srcId\":\"SRC-476\",\"locator\":\"III.1(a), (c), (e), (f), p2\"},{\"srcId\":\"SRC-477\",\"locator\":\"Portaria 307/2023 art. 3 and SRC-476 effective-date notice\"}]}],\"assumptions\":[\"Study and golden visa permits are temporary residence permits (art. 74 n.º 1); time on a residence visa does not count. The start day does not count, so you can apply from the day after the same date 5 years on (Código Civil art. 279, PD-142); a gap between permits starts the count again, and the 6 months of residence right after a card expires are not relied on (PD-145).\",\"Absences are only a cancellation risk (the permit \\\"may\\\" be cancelled, art. 85 n.º 2), counted separately for each permit: months have no day count in the law, so totals between the fewest and most days are uncertain; departure and return days count as days in Portugal; whether this applies to the golden visa is unclear (PD-146).\",\"Projected dates assume you stay in Portugal after the simulation date (apart from trips you entered) and that permits without an end date are renewed on time.\"],\"pendingDetails\":[\"PD-142\",\"PD-145\",\"PD-146\",\"PD-385\"]}]}]},\"achievements\":[],\"pendingEvent\":\"opening-worker\",\"clientVersion\":1,\"diary\":[]}"
+    },
+    "href": "/portugal/result#s=eyJjb3VudHJ5IjoicHQiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjozLCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyOS0wMy0wMSIsInRhcmdldHMiOlsibmF0dXJhbGlzYXRpb24iLCJwZXJtYW5lbnQiXSwibmF0aW9uYWxpdHkiOnsic3RhdGVsZXNzUmVjb2duaXplZCI6ZmFsc2UsIm9mZmljaWFsUG9ydHVndWVzZUNvdW50cnlOYXRpb25hbCI6ZmFsc2UsImJvcm5Jbk9mZmljaWFsUG9ydHVndWVzZUNvdW50cnkiOmZhbHNlLCJsYW5ndWFnZSI6eyJraW5kIjoibm9uZSJ9LCJkZWNsYXJhdGlvbiI6IndpbGxpbmciLCJtZWFuc1NvdXJjZXMiOlsiZW1wbG95bWVudCJdLCJtZWFuc0V2aWRlbmNlQXZhaWxhYmxlIjp0cnVlLCJkb2N1bWVudHNSZWFkeSI6ZmFsc2UsImNyaW1lIjp7InJldmlldyI6ImNsZWFyIiwicmVjb3JkIjoibm9uZSJ9LCJzZWN1cml0eSI6ImNsZWFyIiwic2FuY3Rpb25zIjoiY2xlYXIifSwicmVzaWRlbmNlIjp7Im1lYW5zIjp7InJlZ2lvbiI6Im1haW5sYW5kIiwib3RoZXJBZHVsdHMiOjAsImRlcGVuZGFudENoaWxkcmVuIjowLCJtb250aGx5RWxpZ2libGVFdXIiOjE5MjQsInN1cHBvcnRlZE1vbnRocyI6MTIsInN0YWJsZSI6dHJ1ZSwic29saWRhcml0eVJlbGlhbmNlIjpmYWxzZX0sImFjY29tbW9kYXRpb24iOiJkb2N1bWVudGVkIiwiaGVhbHRoQ292ZXJhZ2UiOiJzbnMtcHJvb2YiLCJsYW5ndWFnZSI6eyJraW5kIjoibm9uZSJ9LCJ0YXgiOiJjb21wbGlhbnQiLCJzb2NpYWxTZWN1cml0eSI6ImNvbXBsaWFudCIsInRyYXZlbERvY3VtZW50VmFsaWQiOnRydWUsImNyaW1pbmFsUmVjb3JkQXZhaWxhYmxlIjpmYWxzZSwic3RhdHVzQ2FuY2VsbGF0aW9uIjoiY2xlYXIiLCJjcmltaW5hbFNlbnRlbmNlIjp7InNjb3BlIjoiY29tcGxldGUiLCJ0b3RhbFllYXJzIjowLCJwZXJtYW5lbnRXaW5kb3dWZXJpZmllZCI6dHJ1ZSwiY29udmljdGlvbnMiOltdfSwiZ2VuZXJhbFJlZnVzYWwiOnsicmV2aWV3IjoiY2xlYXIiLCJzaXNBbGVydCI6ZmFsc2UsInVjZmVFeGNsdXNpb24iOmZhbHNlfSwiZmVlcyI6eyJjb2x1bW4iOiJsZWZ0IiwiZXhlbXB0aW9uIjoibm9uZSIsInBhaWQiOmZhbHNlfX0sImxvbmdUZXJtIjp7fSwiaW52ZXN0bWVudCI6e30sInJlbmV3YWwiOnt9LCJmcmVlTW92ZW1lbnQiOnt9LCJwYXJ0bmVyIjp7fSwicm91dGUiOiJvdGhlciIsImJpcnRoRGF0ZSI6IjE5OTYtMDQtMDgiLCJwZXJtaXRzIjpbeyJraW5kIjoic3R1ZHkiLCJmcm9tIjoiMjAyMS0wOS0wMSIsInRvIjoiMjAyMi0wOC0zMSJ9LHsia2luZCI6InN0dWR5IiwiZnJvbSI6IjIwMjItMDktMDEiLCJ0byI6IjIwMjMtMDgtMzEifSx7ImtpbmQiOiJ0ZW1wb3JhcnkiLCJmcm9tIjoiMjAyMy0wOS0wMSIsInRvIjoiMjAyNS0wOC0zMSJ9LHsia2luZCI6InRlbXBvcmFyeSIsImZyb20iOiIyMDI1LTA5LTAxIiwidG8iOiIyMDI4LTA4LTMxIn1dLCJ0cmlwcyI6W10sInBlcm1hbmVudE9wZXJhdGlvbiI6ImdyYW50In19",
+    "main": [
+      {
+        "locale": "en",
+        "result": [
+          {
+            "id": "PT-NATURALISATION",
+            "unchanged": "eb3eab5573af1da8be4891d9c0866fb4f59675192607ef603337efeae8b48b12"
+          },
+          {
+            "id": "PT-PERMANENT",
+            "unchanged": "79f7cf5c9a1bcd42b21d68443665a296f97a56522e44f908b198514844cf87e0"
+          }
+        ]
+      },
+      {
+        "locale": "zh-CN",
+        "result": [
+          {
+            "id": "PT-NATURALISATION",
+            "unchanged": "e7a74899f68f6a690a55b66a37d620c61300b6075bb2c961fb6afef36d2d1f66"
+          },
+          {
+            "id": "PT-PERMANENT",
+            "unchanged": "73592331e0b26621c3bafe21431501c5830bff0c96bf2b274c6a1afd3d52528b"
+          }
+        ]
+      }
+    ]
+  }
+}

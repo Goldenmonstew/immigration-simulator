@@ -5,6 +5,8 @@ import {
   any,
   compare,
   p,
+  ptFamilyRenewalEvidenceUse,
+  ptInvestmentProcedure,
   reviewed,
   src,
   time,
@@ -198,15 +200,7 @@ export function investmentResidence(
   const { req, at, L, check, pathway, pilotChecks } = ctx;
   const r = req.residence;
   const e = req.investment;
-  const card = req.permits.some(
-    (c) => c.kind === 'golden-visa' && c.from <= at,
-  );
-  const permanentCard = req.permits.some(
-    (c) => c.kind === 'ari-permanent' && c.from <= at,
-  );
-  const operation =
-    e?.operation ??
-    (permanentCard ? 'replace-permanent' : card ? 'renew' : 'grant');
+  const { operation, card, permanentCard } = ptInvestmentProcedure(req);
   const converting =
     operation === 'convert' || operation === 'replace-permanent';
   const renewing = operation === 'renew';
@@ -369,12 +363,7 @@ export function investmentResidence(
           pilot.summary,
         ),
       );
-    const familyRule =
-      !family || ctx.at < p.familyRenewalIntegrationFrom.value
-        ? false
-        : e.filedBeforeFamilyRule === undefined
-          ? undefined
-          : !e.filedBeforeFamilyRule;
+    const familyRule = ptFamilyRenewalEvidenceUse(req, 'investment');
     return pathway(
       id,
       title,
@@ -382,7 +371,7 @@ export function investmentResidence(
         resource,
         // The art. 101(1)(a) housing standard replaces the general check for
         // a family renewal under Lei 61/2025.
-        ...(familyRule === true ? [] : [accommodation]),
+        ...(familyRule.applies === true ? [] : [accommodation]),
         coverage,
         check(
           'D07',
@@ -422,7 +411,7 @@ export function investmentResidence(
           ],
           ['PD-392', 'PD-395'],
         ),
-        ...(family ? familyRenewal(ctx, 'D08-FAMILY', e, familyRule) : []),
+        ...familyRenewal(ctx, 'D08-FAMILY', e, familyRule),
         ...(legacy ? [legacy] : []),
       ],
       { applicable, pilot, timing, timeChecks, notes: [documents, fee] },
@@ -517,7 +506,8 @@ export function investmentResidence(
             ) +
               (e.sponsorAriStatus === 'pending' && sponsorGrant === undefined
                 ? L(' 主案待批。', ' The principal application is pending.')
-                : e.sponsorAriStatus === 'approved' && sponsorGrant === undefined
+                : e.sponsorAriStatus === 'approved' &&
+                    sponsorGrant === undefined
                   ? L(
                       ' 请核实主案当前许可是否有效。',
                       ' Verify whether the sponsor’s current permit is valid.',
