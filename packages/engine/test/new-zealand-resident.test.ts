@@ -4,7 +4,10 @@ import {
   evaluateNewZealandFull,
   type NzFullRequest,
 } from '../src/new-zealand-full';
-import type { NzResidentAnswers } from '../src/new-zealand-resident';
+import {
+  nzPrvWindowEnds,
+  type NzResidentAnswers,
+} from '../src/new-zealand-resident';
 
 type Travel = NonNullable<NzResidentAnswers['travel']>;
 type Prv = NonNullable<NzResidentAnswers['prv']>;
@@ -30,6 +33,7 @@ const base: NzFullRequest = {
   },
 };
 const prvReady: Prv = {
+  australianPrvBasis: 'other',
   role: 'principal',
   conditions: 'none',
   deportationLiability: 'none',
@@ -1253,6 +1257,34 @@ describe('permanent residence', () => {
     ])
       expect(check(prv(v, limited), 'NZ-P2-2').status).toBe('NOT_MET');
   });
+  it.each(Object.entries(nzPrvWindowEnds))(
+    'checks the window of %s independently (SRC-676 RV2.5.5, RV2.5.15 and RV2.5.20)',
+    (name, windowEnd) => {
+      const method =
+        name.startsWith('tax') || name.startsWith('treaty')
+          ? 'tax'
+          : name.startsWith('successful') || name.startsWith('going')
+            ? 'business'
+            : 'base';
+      const proof: Prv = {
+        otherCommitments: [method],
+        taxResidenceConfirmedForWholePeriod: true,
+        treatyResidentElsewhere: false,
+        businessFoundedOrPurchased: true,
+        successfulBusinessMonthsImmediatelyBeforeApplication: 12,
+        goingConcernAccountsCertified: true,
+        includedFamilyDaysInTwoYears: [184],
+        stillOwnAndOccupyFamilyHome: false,
+        qualifyingEmploymentMonthsInTwoYears: 9,
+      };
+      const status = (pr: Prv) => check(prv(pr, limited), 'NZ-P2-2').status;
+      expect(status(proof)).toBe('MET');
+      expect(status({ ...proof, [windowEnd]: '2026-11-22' })).toBe('UNKNOWN');
+      expect(status({ ...proof, [windowEnd]: base.simulationDate })).toBe(
+        'MET',
+      );
+    },
+  );
   it('linked partners do not need their own 730 days, while uncertain independent evidence needs review', () => {
     const req = {
       nonPrincipal: true,
@@ -1719,4 +1751,251 @@ describe('travel without a chosen action', () => {
     expect(path.status).toBe('NOT_MET');
     expect(check(path, 'NZ-P1-2').status).toBe('NOT_MET');
   });
+});
+
+describe('task 161 Australian resident visas issued on arrival (RV2.5, RV3.20.1)', () => {
+  const verified: Prv = {
+    australianPrvBasis: 'on-arrival',
+    australianPrvGrantedOn: '2024-11-23',
+    australianPrvVerifiedOn: '2026-11-23',
+    firstAustralianPrvVisaOn: '2020-01-01',
+  };
+  const trips = [{ departed: '2025-06-01', returned: '2025-07-01' }];
+
+  it('separates a new grant from accumulated verified resident days (SRC-676 and SRC-679)', () => {
+    const result = prv(
+      { ...verified, australianPrvGrantedOn: '2025-07-01' },
+      { trips },
+    );
+    expect(check(result, 'NZ-P2-1').status).toBe('NOT_MET');
+    expect(check(result, 'NZ-P2-2').status).toBe('MET');
+    expect(check(result, 'NZ-P2-2').explanation).toContain('365, 336');
+    expect(result.earliestDate).toBeUndefined();
+  });
+
+  it('preserves continuity through travel when the original visa stayed valid (SRC-677)', () => {
+    expectOutcome(prv(verified, { trips }), 'NZ-P2-1', 'MET');
+    const dayBefore = prv(verified, { simulationDate: '2026-11-22', trips });
+    expect(check(dayBefore, 'NZ-P2-1').status).toBe('NOT_MET');
+    expect(
+      check(prv(verified, { simulationDate: '2026-11-24', trips }), 'NZ-P2-1'),
+    ).toMatchObject({
+      status: 'UNKNOWN',
+      pendingDetails: ['PD-545'],
+    });
+  });
+
+  it('checks the former holder grace from the verified lapse date (SRC-676 RV2.5(a)(ii))', () => {
+    const expired: Prv = {
+      ...verified,
+      australianPrvGrantedOn: '2024-08-25',
+      australianPrvLapsedOn: '2026-08-25',
+    };
+    expect(check(prv(expired), 'NZ-P2-1').status).toBe('MET');
+    expect(
+      check(
+        prv(
+          { ...expired, australianPrvVerifiedOn: '2026-11-24' },
+          {
+            simulationDate: '2026-11-24',
+          },
+        ),
+        'NZ-P2-1',
+      ).status,
+    ).toBe('NOT_MET');
+    expect(
+      check(
+        prv({ ...expired, australianPrvGrantedOn: '2024-08-27' }),
+        'NZ-P2-1',
+      ).status,
+    ).toBe('NOT_MET');
+  });
+
+  it.each([
+    [undefined, '2026-11-23', 'MET', '315, 365'],
+    ['2026-11-23', '2026-11-23', 'MET', '315, 365'],
+    [undefined, '2027-01-02', 'NOT_MET', '275, 365'],
+  ] as const)(
+    'counts the recorded departure with return %s on %s (SRC-676 RV2.5 and SRC-679 RV1.15.5)',
+    (returned, simulationDate, holding, days) => {
+      const result = prv(
+        {
+          ...verified,
+          australianPrvGrantedOn: '2024-08-01',
+          australianPrvLapsedOn: '2026-10-03',
+          australianPrvVerifiedOn: simulationDate,
+        },
+        {
+          simulationDate,
+          trips: [{ departed: '2026-10-03', returned }],
+        },
+      );
+      expect(check(result, 'NZ-P2-1').status).toBe(holding);
+      expect(check(result, 'NZ-P2-2')).toMatchObject({
+        status: 'MET',
+        explanation: expect.stringContaining(days),
+      });
+    },
+  );
+
+  it.each([
+    ['2026-11-23', undefined, 'MET', 'MET', '346, 365'],
+    ['2026-11-23', '2026-12-01', 'MET', 'MET', '346, 365'],
+    ['2026-11-23', '2026-11-18', 'UNKNOWN', 'UNKNOWN', undefined],
+    ['2027-02-02', undefined, 'MET', 'MET', '275, 365'],
+    ['2027-02-03', undefined, 'NOT_MET', 'MET', '274, 365'],
+  ] as const)(
+    'uses an actual lapse verified before %s with return %s (SRC-676 RV2.5(a)(ii); SRC-679 RV1.15.5)',
+    (simulationDate, returned, holding, commitment, counts) => {
+      const result = prv(
+        {
+          ...verified,
+          australianPrvGrantedOn: '2024-08-01',
+          australianPrvLapsedOn: '2026-11-04',
+          australianPrvVerifiedOn: '2026-11-04',
+        },
+        { simulationDate, trips: [{ departed: '2026-11-03', returned }] },
+      );
+      expect(check(result, 'NZ-P2-1').status).toBe(holding);
+      expect(check(result, 'NZ-P2-2').status).toBe(commitment);
+      if (counts)
+        expect(check(result, 'NZ-P2-2').explanation).toContain(counts);
+    },
+  );
+
+  it.each([
+    [[], 9, [], 'MET'],
+    [[184, 184], 9, [], 'MET'],
+    [[184, 183], 9, [], 'UNKNOWN'],
+    [undefined, 9, [], 'UNKNOWN'],
+    [[], 8, [], 'UNKNOWN'],
+    [[], 9, [{ departed: '2025-11-23', returned: '2026-10-20' }], 'NOT_MET'],
+  ] as const)(
+    'checks the recent principal days and each family member independently for RV2.5.20(a) (%j, %s, %j)',
+    (familyDays, employment, trips, status) => {
+      const result = prv(
+        {
+          ...verified,
+          australianPrvGrantedOn: '2025-07-01',
+          firstAustralianPrvVisaOn: undefined,
+          otherCommitments: ['base'],
+          includedFamilyDaysInTwoYears: familyDays && [...familyDays],
+          qualifyingEmploymentMonthsInTwoYears: employment,
+          stillOwnAndOccupyFamilyHome: false,
+        },
+        { trips: [...trips] },
+      );
+      expect(check(result, 'NZ-P2-2').status).toBe(status);
+      expect(check(result, 'NZ-P2-2').explanation).toContain('待确认');
+    },
+  );
+
+  it('flags a possibly qualifying prior visa after a recent regrant (PD-547)', () => {
+    const newlyGranted = { ...verified, australianPrvGrantedOn: '2026-09-01' };
+    expect(check(prv(newlyGranted), 'NZ-P2-1')).toMatchObject({
+      status: 'UNKNOWN',
+      pendingDetails: ['PD-547'],
+    });
+    expect(
+      check(
+        prv({ ...newlyGranted, firstAustralianPrvVisaOn: '2026-09-01' }),
+        'NZ-P2-1',
+      ).status,
+    ).toBe('NOT_MET');
+  });
+
+  it('requires evidence of the visa and the resident days, not merely a travel record (PD-545 and PD-546)', () => {
+    const noVerification = prv(
+      { ...verified, australianPrvVerifiedOn: undefined },
+      { trips },
+    );
+    expect(check(noVerification, 'NZ-P2-1').pendingDetails).toEqual(['PD-545']);
+    expect(check(noVerification, 'NZ-P2-2').pendingDetails).toEqual(['PD-546']);
+    const earlierUnverified = prv(
+      {
+        ...verified,
+        australianPrvGrantedOn: '2025-07-01',
+        firstAustralianPrvVisaOn: undefined,
+      },
+      { trips },
+    );
+    expect(check(earlierUnverified, 'NZ-P2-1').status).toBe('NOT_MET');
+    expect(check(earlierUnverified, 'NZ-P2-2').status).toBe('UNKNOWN');
+    const missingReturn = prv({
+      ...verified,
+      australianPrvGrantedOn: '2025-07-01',
+    });
+    expect(check(missingReturn, 'NZ-P2-2').status).toBe('UNKNOWN');
+    const tripsUnverified = prv(verified, { trips: undefined });
+    expect(check(tripsUnverified, 'NZ-P2-1').status).toBe('MET');
+    expect(check(tripsUnverified, 'NZ-P2-2').status).toBe('UNKNOWN');
+  });
+
+  it('distinguishes an unconfirmed basis from a confirmed other visa and isolates other pathways', () => {
+    const resident = {
+      travel: { variationBasis: 'australian', currentlyInNz: true },
+    } as const;
+    const request = { ...base, travelConditionsEnd: '2027-07-01' };
+    const run = (evidence: Prv) =>
+      evaluateNewZealandFull({
+        ...request,
+        resident: { ...resident, prv: { ...prvReady, ...evidence } },
+      }).columns[0].pathways;
+    const other = run({ australianPrvBasis: 'other' });
+    const missing = run({ australianPrvBasis: undefined });
+    const explicit = run({ ...verified, australianPrvGrantedOn: '2025-07-01' });
+    expect(check(other[1], 'NZ-P2-1').status).toBe('MET');
+    expect(check(missing[1], 'NZ-P2-1').status).toBe('UNKNOWN');
+    expect(check(explicit[1], 'NZ-P2-1').status).toBe('NOT_MET');
+    expect(missing.filter(({ id }) => id !== 'NZ-PRV')).toEqual(
+      other.filter(({ id }) => id !== 'NZ-PRV'),
+    );
+    expect(explicit.filter(({ id }) => id !== 'NZ-PRV')).toEqual(
+      other.filter(({ id }) => id !== 'NZ-PRV'),
+    );
+  });
+
+  it.each([
+    ['offshore grant', { grantLocation: 'offshore' }, '2020-01-02', [], 'MET'],
+    [
+      'first entry after grant',
+      { firstResidentEntry: '2020-01-02' },
+      undefined,
+      [],
+      'MET',
+    ],
+    ['first arrival on grant day', {}, '2020-01-01', [], 'UNKNOWN'],
+    [
+      'return on grant day',
+      { grantLocation: 'onshore' },
+      '2019-01-01',
+      [{ departed: '2019-12-01', returned: '2020-01-01' }],
+      'UNKNOWN',
+    ],
+    [
+      'onshore grant after temporary entry without a recorded return',
+      { grantLocation: 'onshore' },
+      '2019-01-01',
+      [],
+      'UNKNOWN',
+    ],
+    ['unanswered grant', {}, undefined, undefined, 'UNKNOWN'],
+  ] as const)(
+    'uses dates and grant evidence for a missing basis (%s)',
+    (_name, travel, firstArrival, trips, status) => {
+      const result = pathway(
+        'NZ-PRV',
+        {
+          prv: { ...prvReady, australianPrvBasis: undefined },
+          travel,
+          citizenship: { australianBasis: 'none' },
+        },
+        {
+          firstArrival: firstArrival ?? '2019-01-01',
+          trips: trips && [...trips],
+        },
+      );
+      expect(check(result, 'NZ-P2-1').status).toBe(status);
+    },
+  );
 });

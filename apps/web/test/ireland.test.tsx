@@ -16,7 +16,7 @@ import { IrelandWhatIfControls } from '../app/ireland/whatif/controls';
 import { GET as offlinePages } from '../app/offline-pages.json/route';
 import Home from '../app/page';
 import sitemap from '../app/sitemap';
-import { ResultView } from '../components/result-view';
+import { CountryAssessmentColumns, ResultView } from '../components/result-view';
 import { SiteShell } from '../components/site-shell';
 import { WhatIfView } from '../components/whatif-lab';
 import { gapRules } from '../lib/gap-summary';
@@ -2253,6 +2253,37 @@ test('review146-1: each written answer links to its own record, and PQ 455 is no
   // The register lists PQ 455 under its own record.
   expect(ie.policy.sourceUrls['SRC-568']).toBeDefined();
 });
+
+test.each(['en', 'zh-CN'] as const)(
+  'Ireland result and policy cite the December FAQ with a labelled archive link (%s)',
+  (locale) => {
+    const result = ie.run({
+      ...naturalisationDraft,
+      pathways: ['IE-LTR-PRINCIPAL', 'IE-NATURALISATION'],
+      simulationDate: '2020-09-11',
+      ltr: { registeredPeriods: [
+        { from: '2015-09-10', to: '2020-09-01', basis: 'gep', evidence: true },
+      ] },
+    }, locale);
+    const resultHtml = render(<CountryAssessmentColumns country={ie} result={result} />, locale);
+    const policyHtml = render(<IrelandPolicyPage />, locale);
+    const original = 'https://www.irishimmigration.ie/wp-content/uploads/2021/12/Impact-of-COVID-19-on-Immigration-and-International-Protection-FAQs-Dec-21.pdf';
+    const archive = `https://web.archive.org/web/20241107083812id_/${original}`;
+    const label = locale === 'en' ? 'Official URL unavailable, archived copy' : '官方地址已失效，存档副本';
+    for (const [page, html] of [['result', resultHtml], ['policy', policyHtml]]) {
+      expect(html.includes(`href="${original}`), page).toBe(false);
+      expect(html.includes(
+        'Impact of COVID-19 on Immigration and International Protection: Frequently Asked Questions, December 2021, Q114 (pp29–30) ' +
+        `<a href="${archive}#page=29" target="_blank" rel="noreferrer">${label}</a>`,
+      ), page).toBe(true);
+    }
+    // These citations currently appear in the naturalisation policy.
+    for (const location of ['Q9–10 (p7): notice of 18 August 2020 (4)', 'Q103 (p27)'])
+      expect(policyHtml.includes(
+        `${location} <a href="${archive}" target="_blank" rel="noreferrer">${label}</a>`,
+      ), location).toBe(true);
+  },
+);
 
 test('review146-1: the continuous residence detail says when COVID-19 extensions count', () => {
   const draft: IrelandDraft = {

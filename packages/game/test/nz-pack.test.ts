@@ -241,7 +241,7 @@ test('a permanent resident visa application uses the engine assessment and the r
   expect(nz.progress(state).prv.outcome).toBe('READY_TO_FILE');
   expect(
     evaluateNewZealandFull({
-      ...state.timeline,
+      ...nz.gameAnswers(state.timeline),
       common: { ...state.timeline.common, requiredFeePaid: true },
       simulationDate: state.day.date,
       locale: 'en',

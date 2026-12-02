@@ -1,3 +1,9 @@
+/** Archived copies of documents with inactive official URLs, from docs/SOURCES.md. */
+export const sourceArchiveUrls: Record<string, string> = {
+  'https://www.irishimmigration.ie/wp-content/uploads/2021/12/Impact-of-COVID-19-on-Immigration-and-International-Protection-FAQs-Dec-21.pdf':
+    'https://web.archive.org/web/20241107083812id_/https://www.irishimmigration.ie/wp-content/uploads/2021/12/Impact-of-COVID-19-on-Immigration-and-International-Protection-FAQs-Dec-21.pdf',
+};
+
 // URLs transcribed from docs/SOURCES.md, including UK advice and background sources.
 export const ukSourceUrls: Record<string, string> = {
   'SRC-001':
@@ -726,6 +732,18 @@ export const sourceUrls: Record<string, string> = {
   'SRC-670':
     'https://migration.gov.gr/en/anastoli-ekdosis-i-ananeosis-adeion-diamonis-ependytikoy-skopoy-gia-polites-tis-rosikis-omospondias-mechri-neoteras/',
   'SRC-671': 'https://api.et.gr/apiFEK/2/2024/2724/pdf',
+  'SRC-676': 'https://opmanual.immigration.govt.nz/#/showid/30505',
+  'SRC-677': 'https://opmanual.immigration.govt.nz/#/showid/30498',
+  'SRC-678': 'https://opmanual.immigration.govt.nz/#/showid/30996',
+  'SRC-679': 'https://opmanual.immigration.govt.nz/#/showid/45649',
+  'SRC-688':
+    'https://files.diariodarepublica.pt/1s/2022/08/16400/0000200137.pdf',
+  'SRC-689':
+    'https://files.diariodarepublica.pt/1s/2025/10/20400/0000900017.pdf',
+  'SRC-690':
+    'https://files.diariodarepublica.pt/1s/2014/05/08500/0260602637.pdf',
+  'SRC-691':
+    'https://files.diariodarepublica.pt/1s/2026/09/17600/0006000111.pdf',
   'SRC-555': 'https://www.moj.go.jp/isa/03_00163.html',
   'SRC-556':
     'https://laws.e-gov.go.jp/api/2/law_data/356M50000010054_20270401_507M60000010045?response_format=xml&law_full_text_format=xml',
@@ -775,4 +793,10 @@ export const sourceUrls: Record<string, string> = {
     'https://cdn-contenu.quebec.ca/cdn-contenu/adm/min/immigration/publications-adm/acces-information/demandes-acces/2025/29342.pdf',
   'SRC-662':
     'https://irb-cisr.gc.ca/en/legal-policy/legal-concepts/Documents/SpoPar07_e.pdf#page=5',
+  'SRC-684':
+    'https://data.oireachtas.ie/akn/ie/debateRecord/dail/2022-03-08/writtens/mul@/dbsect_422.xml',
+  'SRC-685':
+    'https://enterprise.gov.ie/en/what-we-do/workplace-and-skills/employment-permits/latest-updates/archived-employment-permits-notices.html',
+  'SRC-686':
+    'https://emn.ie/wp-content/uploads/2022/07/ARM-2020-Ireland.pdf',
 };

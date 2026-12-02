@@ -94,6 +94,11 @@ export type {
   PtTrip,
 } from './portugal';
 export { evaluatePortugalFull } from './portugal-full';
+export {
+  ptFamilyRenewalEvidenceUse,
+  ptInvestmentProcedure,
+  ptRefugeeSponsorOnDate,
+} from './portugal-full-common';
 export type {
   PtFamilyRenewalEvidence,
   PtFreeMovementEvidence,
@@ -277,6 +282,7 @@ export {
 } from './germany-full';
 export type { DeFullRequest, DeFullRoute } from './germany-full';
 export { historicalResponsibilityApplies } from './germany-citizenship';
+export { ltrCovidCoverage, ltrDependentResidenceStart, ltrEvidenceScopes } from './ireland-full/ltr';
 export {
   IRELAND_CONDITION_IDS,
   IRELAND_DRAFT_BILL_PATHWAYS,
@@ -309,7 +315,17 @@ export type {
   NzPersonAnswers,
   NzEnglishEvidence,
 } from './new-zealand-checks';
-export { nzLocationOn } from './new-zealand-resident';
+export {
+  nzAustralianPrvApplies,
+  nzAustralianPrvDatesApply,
+  nzPrvCommitmentsApply,
+  nzPrvFamilyDaysAreWindowed,
+  nzTravelUsesPrvCommitments,
+  nzPrvWindowEnds,
+  nzWindowMatches,
+  nzLocationOn,
+} from './new-zealand-resident';
+export { nzTripAwayOn } from './new-zealand';
 export type { NzResidentAnswers } from './new-zealand-resident';
 export type { NzSkilledAnswers } from './new-zealand-skilled';
 export type { NzFamilyAnswers } from './new-zealand-family';

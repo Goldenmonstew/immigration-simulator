@@ -6,7 +6,7 @@ import {
 import type { SourceRef } from '@uk-immigration/policy-data';
 import type { CountryCheck, CountryPathway } from './country-result';
 import { addMonths, addYears, fullYears } from './dates';
-import type { NzRequest } from './new-zealand';
+import type { NzRequest, NzTrip } from './new-zealand';
 import type { NzResidentAnswers } from './new-zealand-resident';
 import { textFor, type Lang } from './rule';
 import type { IsoDate, Locale } from './types';
@@ -130,14 +130,11 @@ export interface NzDependantAnswers extends NzPersonAnswers {
   prvApplication?: Partial<
     Pick<
       NzRequest,
-      | 'firstArrival'
-      | 'residentVisa'
-      | 'travelConditionsEnd'
-      | 'trips'
-      | 'conditions'
+      'firstArrival' | 'residentVisa' | 'travelConditionsEnd' | 'conditions'
     >
   > &
     Pick<NzResidentAnswers, 'travel' | 'prv'> & {
+      trips?: NzTrip[];
       /** The joint principal is this member's original principal, including a confirmed RV1.20(a)(ii) investor child. */
       linkedToJointPrincipal?: boolean;
     };
@@ -211,12 +208,15 @@ export interface NzCommonAnswers extends Omit<NzPersonAnswers, 'dateOfBirth'> {
     | 'under-review';
 }
 
-type TimeAnswers = Partial<NzRequest> & Pick<NzRequest, 'simulationDate'>;
+export type NzTimeAnswers = Partial<Omit<NzRequest, 'trips'>> & {
+  simulationDate: IsoDate;
+  trips?: NzTrip[];
+};
 export interface NzContext {
   date: IsoDate;
   age?: number;
   locale: Locale;
-  time: TimeAnswers;
+  time: NzTimeAnswers;
   history?: NzRequest;
   policyAsOf: string;
   familyOmission?: boolean;
@@ -518,7 +518,7 @@ export function esolCharge(
 }
 
 export function createNzContext(
-  time: TimeAnswers,
+  time: NzTimeAnswers,
   answers: NzCommonAnswers,
 ): NzContext {
   const date = time.simulationDate;
@@ -530,7 +530,12 @@ export function createNzContext(
   const L = textFor({ locale });
   const { dateOfBirth, residentVisa, firstArrival, trips } = time;
   const history =
-    dateOfBirth && residentVisa && firstArrival && trips
+    dateOfBirth &&
+    residentVisa &&
+    firstArrival &&
+    trips?.every(
+      (trip): trip is NzRequest['trips'][number] => trip.returned !== undefined,
+    )
       ? { ...time, dateOfBirth, residentVisa, firstArrival, trips }
       : undefined;
   function check(
