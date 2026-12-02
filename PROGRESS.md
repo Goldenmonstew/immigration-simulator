@@ -1846,6 +1846,16 @@
 | 2544 | 按 INA §245 与本次假释获准事件核对 H.R. 1 例外，保留本机答项并过滤与当前日期不符的分享数据。 | 美国费用引擎、参数、双语问卷、草稿与测试、`docs/{SOURCES,pending-details}.md`、任务 175 报告 |
 | 2545 | 按实际获准日核对 H.R. 1 假释费生效日，生效日前标明费用不适用并省略例外题，补生效边界与分享回归。 | 美国费用引擎、参数、双语问卷与测试、`docs/SOURCES.md`、任务 175 报告 |
 
+## 2026-12-02 任务 176
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 2550 | 英国从共享对比返回时，结果页按进入对比时的保存内容识别跨标签页更新，优先显示新草稿并保留原 before-share 备份。补十二国旧草稿、旧链接、返回流程对照及英国 E2E。 | `apps/web/components/{result-page,whatif-lab}.tsx`、`apps/web/lib/{storage,whatif}.ts`、`apps/web/test/{share-backup.test.tsx,compare-snapshot-compat.test.ts,fixtures/compare-snapshot-main.json}`、`apps/e2e/tests/questionnaire.spec.ts` |
+| 2551 | 十二国结果页复用相同完整草稿的对比快照，每国每版本保留至多六份，回收时保护当前页引用，配额拒绝时清最旧可回收项后重试一次。补回收、配额回归和日本 E2E 重载断言。 | `apps/web/components/result-page.tsx`、`apps/web/lib/whatif.ts`、`apps/web/test/share-backup.test.tsx`、`apps/e2e/tests/japan.spec.ts`、`docs/tasks/reports/176-compare-snapshot-limits.md` |
+| 2552 | 任务 176 审核修正（review176-1）。英国结果页首次导入分享时记录本标签页的草稿版本，重开分享地址时统一保护另一标签页保存的新草稿及原备份。补两种保存时序、两种返回方式和旧链接回归，修正 E2E 断言栏位。 | `apps/web/components/{result-page,whatif-lab}.tsx`、`apps/web/lib/{page-result,whatif}.ts`、`apps/web/test/{compare-snapshot-compat.test.ts,share-backup.test.tsx}`、`apps/e2e/tests/questionnaire.spec.ts` |
+| 2553 | 任务 176 审核修正（review176-1）。对比快照读取后续期十分钟，容量回收和配额重试均保护近期被任意标签页读取的快照，补保护过期及全数受保护时的回归。 | `apps/web/lib/whatif.ts`、`apps/web/test/share-backup.test.tsx`、`docs/tasks/reports/176-compare-snapshot-limits.md` |
+| 2554 | 任务 176 审核修正（review176-2）。英国在本机存储里按分享记录导入版本，各标签页返回时保留新草稿及原备份，保留进入结果页的分享地址。日本结果在隐藏标签页重新挂接时延续已显示的出境提示，恢复可见后按设备日期刷新。补保存时序、新标签页和午夜回归。 | `apps/web/components/result-page.tsx`、`apps/web/lib/{page-result,storage}.ts`、`apps/web/test/{compare-snapshot-compat.test.ts,share-backup.test.tsx}`、`apps/e2e/tests/questionnaire.spec.ts`、`docs/tasks/reports/176-compare-snapshot-limits.md` |
+| 2555 | 任务 176 审核修正（review176-3）：撤回英国分享返回的草稿保护及相关回归，恢复主分支的分享导入、结果载入和对比返回。保留快照去重、限量、配额回收、读取续期及对应测试，登记已知限制。 | `apps/web/components/{result-page,whatif-lab}.tsx`、`apps/web/lib/{page-result,storage}.ts`、`apps/web/test/{compare-snapshot-compat.test.ts,share-backup.test.tsx}`、`apps/e2e/tests/questionnaire.spec.ts`、`docs/tasks/reports/176-compare-snapshot-limits.md` |
 ## 2026-12-02 任务 169
 
 | # | 改动描述 | 涉及文件 |
