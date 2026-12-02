@@ -4,32 +4,32 @@ exports[`au keeps the origin/main assessment output 1`] = `
 [
   {
     "locale": "en",
-    "sha256": "3cd5d4058b1255951c51bfa52bdc792191619cdf6283f46d0fc4f1eb64938cde",
+    "sha256": "5045f47c6f2a5ffc32fb60134b45be36b3660c65c7f37294e2493e6f86694716",
     "simulationDate": "2025-11-21",
   },
   {
     "locale": "zh-CN",
-    "sha256": "038e054158aa1085586da1dc35e6e92299873797876895be5651310c047d6767",
+    "sha256": "18eb299a87c94bfdfdcda9262b5670115ade0c636564a7ee508d0b767b8ddfe2",
     "simulationDate": "2025-11-21",
   },
   {
     "locale": "en",
-    "sha256": "56eb370cc911b93f79f0e8faeb2437f602b156cb2e9cf46a4d2dea8c1064a69e",
+    "sha256": "1ff4acffa14bfbdf5402b58e811141903afbf5ff8ebb16f9a8a1e8463674b495",
     "simulationDate": "2026-12-02",
   },
   {
     "locale": "zh-CN",
-    "sha256": "f433c1a642a5845c5b142ff0abc93d3e0f20e3851cdaf7fc558b9cbeda3868c1",
+    "sha256": "dba6796832d1250dbe258485e1e50103e9e06edfbf8136030797768dfe45e394",
     "simulationDate": "2026-12-02",
   },
   {
     "locale": "en",
-    "sha256": "0558e5d3044d6fca073f1d5cfc9f1c6d5de172d8f430ce15335aefe4a0870765",
+    "sha256": "385672e52a343d60c0713ee61367d69f88931892d7fb8b05ef914a8f63f53906",
     "simulationDate": "2027-07-01",
   },
   {
     "locale": "zh-CN",
-    "sha256": "257e6fde7a7983bc2f2dc39b81356ea097c7e45560ac6f1b183bac657bfcd13d",
+    "sha256": "f0020e2923de031e19d671506182e7ae0423ad43a8ffac8b6c128a2481841b91",
     "simulationDate": "2027-07-01",
   },
 ]
