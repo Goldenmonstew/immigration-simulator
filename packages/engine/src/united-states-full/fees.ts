@@ -67,8 +67,13 @@ export function usesUsParoleFee({
   );
 }
 
+function usParoleFeeAppliesOn(grantedOn?: IsoDate) {
+  return grantedOn ? grantedOn >= v.hr1ParoleEffective.value : undefined;
+}
+
 export const usesUsParoleAdjustmentReturn = (request: ParoleFeeRequest) =>
-  usesUsParoleFee(request) && !!request.fees?.paroleGrantedOn;
+  usesUsParoleFee(request) &&
+  usParoleFeeAppliesOn(request.fees?.paroleGrantedOn) === true;
 
 export function usParoleAdjustmentReturnAnswer(request: ParoleFeeRequest) {
   const { fees } = request;
@@ -571,6 +576,18 @@ export function feeChecks(
         'Wait for the individual USCIS notice, which gives the amount and due date for the annual asylum fee.',
       ]),
     );
+  } else if (
+    hr1Item === 'parole' &&
+    usParoleFeeAppliesOn(a?.paroleGrantedOn) === false
+  ) {
+    const { value: effective, sources } = v.hr1ParoleEffective;
+    checks.push({
+      ...fee('HR1', 'H.R. 1', law.none, sources, 'PD-276', [
+        `本次假释在 ${effective} 前已实际获准，H.R. 1 假释费不适用。`,
+        `This parole was granted before ${effective}. The H.R. 1 parole fee does not apply.`,
+      ]),
+      applicable: false,
+    });
   } else if (hr1Item === 'parole') {
     const exception = usParoleAdjustmentReturnAnswer(request);
     const detail: [string, string] =

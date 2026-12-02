@@ -1215,5 +1215,12 @@ export const unitedStatesFull2026_11 = {
       },
       s.hr1Fee,
     ),
+    hr1ParoleEffective: parameter('2025-10-16', [
+      source(
+        'SRC-319',
+        '90 FR 48317 DATES and 48318 section III (actual grant and effectuation)',
+        'https://www.federalregister.gov/documents/full_text/html/2025/10/16/2025-19564.html#p-4',
+      ),
+    ]),
   },
 } satisfies { asOf: string; values: Record<string, Parameter<unknown>> };

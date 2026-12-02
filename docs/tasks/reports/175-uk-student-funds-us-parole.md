@@ -84,9 +84,33 @@
 
 ### 3. 没做或没验证的
 
-- 浏览器截图和 e2e 验收由统筹完成。复核时，分支已将两组代码合为提交 `dd281ad2`，本节后续补入的验收结果仍在工作树，交统筹纳入。
+- 浏览器截图和 e2e 验收由统筹完成。两组代码合为提交 `dd281ad2`，本节补记的验收结果已进入 `f01e6095`。
 - 外币金额仍须按实际递交日人工核对（PD-574）。美国其他假释例外和实缴金额依主管机关认定及通知（PD-276）。
 
 ### 4. 发现与建议
 
 - 仅凭分享链接改日期或改变分支时，若新情景需要先前省略的证据，应补填对应答项。本机草稿保留这些材料。旧英国资金答卷如果只填过余额截止日，依赖该笔账户资金时须补填证明文件日期。
+
+## 审核修正（review175-2）
+
+### 1. 做了什么
+
+- **建议的 commit · `Fix: 按实际获准日核对美国假释费生效日（review175-2）`**。H.R. 1 假释费自 2025-10-16 起适用于实际获准的假释。更早获准时，结果显示费用不适用，问卷隐藏 INA §245 例外题，分享保留获准日期并省略例外答案及其绑定日期。本机草稿保留已填答案，切回原日期时恢复使用。获准日缺失仍为 `UNKNOWN`。依据 SRC-319，90 FR 48317 DATES（`#p-4`）、48318 III（`#p-26`）。[DHS 公告](https://www.govinfo.gov/content/pkg/FR-2025-10-16/pdf/2025-19564.pdf)
+  - 文件为 `packages/policy-data/src/parameters/united-states-2026-11.ts`、`packages/engine/src/united-states-full/fees.ts`、`packages/engine/test/united-states-full.test.ts`、`apps/web/i18n/countries/united-states-form.ts`、`apps/web/test/united-states.test.tsx`、`docs/SOURCES.md`、`docs/pending-details.md`、`PROGRESS.md` 第 2545 项和本报告。
+
+### 2. 怎么验证的
+
+- 表驱动测试覆盖生效日前一天及当天，分别验证例外缺答、答否和答是。修正前生效日前三组均能复现错误。Web 回归验证改期后的题目显隐、分享、本机草稿及切回原日期。
+- 从 `origin/main`（`0d1e14db`）的独立源码副本复核 8 组英国和 24 组美国旧链接及原结果指纹、美国旧结局链接，共 34 项通过。
+- 首轮全仓验收发现新增参数的 PDF 链接未列入站内来源登记。改用 SRC-319 登记公告的 DATES 锚点后，266 项定向 Web 测试全部通过。
+- 设置 `VITEST_MAX_WORKERS=4` 后重跑 `pnpm lint && pnpm typecheck && pnpm test`，12,163 项通过，1 项既有跳过。
+- `pnpm --filter web build` 导出 84 个静态页面。`git diff --check` 和 `node scripts/check-sensitive.mjs --all` 通过。
+
+### 3. 没做或没验证的
+
+- 浏览器验收、e2e 和 Git 提交由统筹办理。SRC-319 已有归档快照，本轮复用并核对 SHA-256。
+- 英国 Student 账户证据仍按 SRC-715 FIN 7.1–7.3，以证明文件日期核对 31 天窗口，以余额截止日倒算持有期。SRC-052 个案指引用持有期结束日描述 31 天窗口。若文件日期在窗口内、余额截止日在窗口外，实际材料仍需个案确认。这一差异作为已知限制保留。[Appendix Finance](https://www.gov.uk/guidance/immigration-rules/immigration-rules-appendix-finance#dates-of-financial-evidence) · [Home Office 个案指引](https://www.gov.uk/government/publications/student-route-caseworker-guidance/student-and-child-student#student-financial-requirement)
+
+### 4. 发现与建议
+
+- 美国其他法定假释例外及实际应缴金额仍依主管机关认定和通知，详见 PD-276。

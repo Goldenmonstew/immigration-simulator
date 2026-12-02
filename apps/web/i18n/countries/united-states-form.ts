@@ -1178,8 +1178,8 @@ const messages = {
     'Date of the actual parole grant being assessed',
   ],
   'us.hint.paroleGrantedOn': [
-    '填本次获准假释的日期。若尚未获准或日期不确定，请留空。更换日期后，请为该次假释单独确认例外。',
-    'Enter the date of this grant of parole. Leave it blank if parole has yet to be granted or you are unsure of the date. If you change the date, confirm the exception for that grant separately.',
+    '填本次获准假释的日期。若尚未获准或日期不确定，请留空。',
+    'Enter the date of this grant of parole. Leave it blank if parole has yet to be granted or you are unsure of the date.',
   ],
   'us.field.paroleAdjustmentReturn': [
     '本次是否在临时旅行后返美时获准假释，且你在当时是依据 INA §245 合法提出调整身份申请的人？',

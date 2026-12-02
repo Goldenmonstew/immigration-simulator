@@ -1550,6 +1550,51 @@ describe('admission, fees and pathway results', () => {
     },
   );
 
+  test.each(
+    ['2025-10-15', '2025-10-16'].flatMap((paroleGrantedOn) =>
+      [undefined, false, true].map((answer) => ({ paroleGrantedOn, answer })),
+    ),
+  )(
+    'H.R. 1 parole fee uses the actual grant date at the effective date boundary ($paroleGrantedOn, $answer)',
+    ({ paroleGrantedOn, answer }) => {
+      const result = condition(
+        {
+          ...e,
+          fees: {
+            hr1: 'parole',
+            paroleGrantedOn,
+            paroleAdjustmentReturnOn: paroleGrantedOn,
+            paroleAdjustmentReturn: answer,
+          },
+        },
+        'C44-HR1',
+      );
+      if (paroleGrantedOn === '2025-10-15') {
+        expect(result).toMatchObject({
+          applicable: false,
+          explanation: expect.stringContaining('before 2025-10-16'),
+          sources: expect.arrayContaining([
+            expect.objectContaining({
+              srcId: 'SRC-319',
+              locator: expect.stringMatching(/48317.*DATES.*48318.*III/),
+            }),
+          ]),
+        });
+        expect(result.pendingDetails).toBeUndefined();
+      } else {
+        expect(result.applicable).toBeUndefined();
+        expect(result.status).toBe(answer === true ? 'MET' : 'UNKNOWN');
+        expect(result.explanation).toContain(
+          answer === true
+            ? 'USD 0'
+            : answer === false
+              ? 'does not apply to this grant'
+              : 'confirm whether',
+        );
+      }
+    },
+  );
+
   test('EB-5 fee switch uses filing date; new regional initial fee is $7,850 + $1,100', () => {
     expect(
       condition(

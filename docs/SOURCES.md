@@ -1961,6 +1961,7 @@ Form I-485 Part 9 Item 56 列出的境内调整公共负担豁免类别如下。
 - `policy-sources/2026-10-01-us-fr-2026-20187-hr1-fees-fy2027.html` → <https://www.federalregister.gov/documents/full_text/html/2026/10/01/2026-20187.html>
 - `policy-sources/2026-12-01-us-fr-2025-19564-parole-fee.html` → <https://www.federalregister.gov/documents/full_text/html/2025/10/16/2025-19564.html>
 - 91 FR 62540 DATES、62541–62542 费率表及 III 区分随表缴纳的收费与费率调整。庇护待决年费见 SRC-316 11/30/26 版物理 p19 及 91 FR 22957–22959 IV.C，按 USCIS 个别通知缴纳。假释费见 SRC-316 Appendix B 物理 pp49–50 与 90 FR 48318 III–IV，实际获准假释时触发。III 第 7 项（`#p-34`）及 Appendix B 第 7 项核对本次临时旅行后返美获准假释时是否为依据 INA §245 合法提出调整身份申请的人。USCIS 审理的境内假释或重新假释可先通知有条件批准，缴费后才最终获准。
+- 90 FR 48317 DATES（`#p-4`）和 48318 III（`#p-26`）：H.R. 1 假释费自 2025-10-16 生效，以本次假释实际获准并生效的日期为准。生效日前递交或待审的申请，如实际在生效日当天或之后获准，仍按公告核对费用及法定例外。
 
 ### 任务 86 交叉核对
 

@@ -2267,7 +2267,7 @@ test.each([
 test.each([true, false])(
   'parole confirmation %s follows the grant date through editing and sharing',
   (answer) => {
-    const first = '2026-10-21';
+    const first = '2025-10-16';
     const second = '2026-11-18';
     const storage = new Map<string, string>();
     vi.stubGlobal('localStorage', {
@@ -2319,6 +2319,28 @@ test.each([true, false])(
         `id="us-fees-paroleAdjustmentReturn"[^>]*>.*?<option value="${value}" selected=""`,
       );
     expect(questions(confirmed)).toMatch(selected(answer ? 'yes' : 'no'));
+
+    const before = '2025-10-15';
+    draftStorage(us, change(confirmed, 'paroleGrantedOn', before));
+    const historical = draftStorage(us).draft!;
+    expect(historical.fees).toMatchObject({
+      paroleGrantedOn: before,
+      paroleAdjustmentReturnOn: first,
+      paroleAdjustmentReturn: answer,
+    });
+    expect(questions(historical)).toContain('id="us-fees-paroleGrantedOn"');
+    expect(questions(historical)).not.toContain(
+      'id="us-fees-paroleAdjustmentReturn"',
+    );
+    const historicalLink = decodeDraft(us, encodeDraft(us, historical), true)!;
+    expect(historicalLink.fees).toHaveProperty('paroleGrantedOn', before);
+    expect(historicalLink.fees).not.toHaveProperty('paroleAdjustmentReturn');
+    expect(historicalLink.fees).not.toHaveProperty('paroleAdjustmentReturnOn');
+    expect(fee(historical)).toMatchObject({ applicable: false });
+    expect(fee(historicalLink)).toEqual(fee(historical));
+    expect(fee(change(historical, 'paroleGrantedOn', first))).toEqual(
+      fee(confirmed),
+    );
 
     draftStorage(us, change(confirmed, 'paroleGrantedOn', second));
     const local = draftStorage(us).draft!;
