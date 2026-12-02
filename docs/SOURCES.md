@@ -456,6 +456,8 @@
 | SRC-669 | GUIDANCE | 希腊移民与庇护部文件 309573/30.12.2024，第 I 节（p1）过渡交割及换购，第 III 节（pp3–4）境外首签回执、保险和生物信息 | https://migration.gov.gr/wp-content/uploads/2025/03/DEC2024_%CE%94%CE%B9%CE%B5%CF%85%CE%BA%CF%81%CE%B9%CE%BD%CE%B9%CF%83%CF%84%CE%B9%CE%BA%CF%8C-%CE%AD%CE%B3%CE%B3%CF%81%CE%B1%CF%86%CE%BF-%CF%83%CF%87%CE%B5%CF%84%CE%B9%CE%BA%CE%AC-%CE%BC%CF%8C%CE%BD%CE%B9%CE%BC%CE%B7-%CE%B1%CE%B4%CE%B5%CE%B9%CE%B1-%CE%B4%CE%B9%CE%B1%CE%BC%CE%BF%CE%BD%CE%B7%CF%82-%CE%B5%CF%80%CE%B5%CE%BD%CE%B4%CF%85%CF%84%CE%AE_FINAL4.pdf | 2024-12-30 | 2026-12-01 | `policy-sources/2024-12-30-gr-migration-investor-transition-309573.pdf`（sha256 `704af35e4e2445c394c24a9044e8f10dffdf3273d8642210f68fca89df30e2fc`） | archived |
 | SRC-670 | GUIDANCE | 希腊移民与庇护部 2022-02-28 公告，首段。暂停俄罗斯公民正在审理的投资居留签发及续期，并停止受理新的投资居留申请 | https://migration.gov.gr/en/anastoli-ekdosis-i-ananeosis-adeion-diamonis-ependytikoy-skopoy-gia-polites-tis-rosikis-omospondias-mechri-neoteras/ | 2022-02-28 | 2026-12-01 | `policy-sources/2022-02-28-gr-migration-russian-investor-suspension.html`（sha256 `4739700581e55a75fa280dc7955ff259d85fbbeda7893136fadca0f24034eb40`） | archived |
 | SRC-671 | LAW | ΚΥΑ 133692/2024，ΦΕΚ Β΄ 2724/10.05.2024，pp1–2。第 1 条规定递件时的私保、境外保险覆盖、年度最低保额、自付比例上限和保单限制，第 2 条规定公布即施行 | https://api.et.gr/apiFEK/2/2024/2724/pdf | 2024-05-10 | 2026-12-01 | `policy-sources/2024-05-10-gr-fek-b2724-2024-kya133692.pdf`（sha256 `81d47023c35f35f96c6c2179c00bc7ca9344d00984ac10d3e85cf06f22730b42`） | archived |
+| SRC-672 | LAW | 日本 · 令和6年法律第60号，衆議院制定法律全文。第1条修改入管法別表第一の四「家族滞在」；附則第1条、第3条、第7条、第8条规定施行及过渡 | https://www.shugiin.go.jp/internet/itdb_housei.nsf/html/housei/21320240621060.htm | 2024-06-21 公布；家族滞在修正于 2027-04-01 施行 | 2026-12-01 | `policy-sources/2024-06-21-jp-shugiin-r6-60.html`（sha256 `485cdce46bc56fe2f9f9919fd066a2f553873fa622672ef90fef1f912e1b196c`） | archived |
+| SRC-673 | GUIDANCE | 日本 · 出入国在留管理庁「在留申請オンラインシステムの申請項目入力時の注意事項について」，第2节「家族滞在」，印刷 p2（PDF p3）。担保人与家属同时申请在留資格認定証明書时填写拟取得的在留资格 | https://www.moj.go.jp/isa/content/001356541.pdf#page=3 | 2023-06（封面） | 2026-12-02 | `policy-sources/2026-12-02-jp-isa-online-application-entry.pdf`（sha256 `a814d26b8a328ed00a7400b538feabdb5e20308d1846a8020a5a4d0a5813e04c`） | archived；官方 URL 直取返回 403，原件取自 Internet Archive 的官方 URL 存档，页文与在线索引一致 |
 | SRC-676 | LAW | Immigration New Zealand Operational Manual，RV2.5(a)–(b) 的同一签证连续持有、失效宽限与首次居民在境日，RV2.5.1 的分段居民在境日，RV2.5.5(a)–(b) 的在境日与税务证明窗口，RV2.5.15(a)–(c) 的经营期间与会计证明，RV2.5.20(a)(i)–(ii)、(d) 的主申请人与随同家属在境及合格就业窗口 | https://opmanual.immigration.govt.nz/content/en/30505.html ；网页版：https://opmanual.immigration.govt.nz/#/showid/30505 | 2024-06-23 | 2026-12-01 | `2026-12-01-nz-ops-rv2-5.html`（sha256 `4586acccca8ca94cbecb2c80685e7f052459755699a8a65edf25d0bc4054fb51`） | captured |
 | SRC-677 | LAW | Immigration New Zealand Operational Manual，RV3.20.1(a)–(b) 澳大利亚公民和永久居民的旅行条件变更，自当前居民签证获批日起算；可按 RV2 申请永居 | https://opmanual.immigration.govt.nz/content/en/30498.html ；网页版：https://opmanual.immigration.govt.nz/#/showid/30498 | 2016-08-22 | 2026-12-01 | `2026-12-01-nz-ops-rv3-20.html`（sha256 `135532cd1e85da41631d76a3b6b8d929439b7ecc4b0f087b4e2f62917069f770`） | captured |
 | SRC-678 | LAW | Immigration New Zealand Operational Manual，R5.30.1 澳大利亚有效护照、澳大利亚永久居民签证或居民返程签证持有人到埠获发居民签证 | https://opmanual.immigration.govt.nz/content/en/30996.html ；网页版：https://opmanual.immigration.govt.nz/#/showid/30996 | 2025-12-14 | 2026-12-01 | `2026-12-01-nz-ops-r5-30.html`（sha256 `44d7cb1b2f0e0938f245907d4048b4c65e3b95644f20c1374dd0b6915d5e5ec4`） | captured |
@@ -3789,8 +3791,21 @@ HTML 页，按问题号定位（页内锚点 `#q01`–`#q17`）。Q1：特別永
 - 其他州：SRC-658 p1 确认北莱茵-威斯特法伦州诺伊斯市公布有签字栏的独立表格，明列联邦法 Nr. 1a。单一市级表格不能推定该州所有国籍机关采用同一形式。
 
 
+### SRC-672 日本 · 令和6年法律第60号（家族滞在）
+
+- 第1条末段，別表第一の四「家族滞在」：加入企業内転勤第2号的排除，并将技能実習替换为育成就労。施行前后条文均已排除特定技能1号，分别见 SRC-110、SRC-441 的別表第一の四「家族滞在」下欄。
+- 附則第1条的提前施行例外不涉及此处修正。政令第340号 p1（SRC-555）定于 2027-04-01 施行。
+- 附則第3条容许为施行后上陆者预先交付企業内転勤第2号的在留資格認定証明書。附則第7条将施行时在日持旧企業内転勤者视为第1号，并沿用原到期日。附則第8条保留符合过渡条件的技能実習在留资格及期间，参照 SRC-110 的家族滞在排除。
+- 附則第8条第2項明确列举沿用旧例的技能実習申请。施行日前递交、施行后仍在审的家族滞在申请的处分口径待确认（PD-540）。
+
+### SRC-673 日本 · 家族滞在与担保人同时申请 COE
+
+- 第2节「家族滞在（扶養者の在留カード番号等）」，印刷 p2（PDF p3）。担保人与家属同时申请时，担保人尚未入境，线上表格的担保人在留资格填写其拟取得的类别。法定担保范围参见 SRC-110、SRC-441 的別表第一の四「家族滞在」下欄。
+- 原件取自 [Internet Archive 对官方 PDF 的存档](https://web.archive.org/web/20251205150217id_/https://www.moj.go.jp/isa/content/001356541.pdf)。
+
 ### SRC-684 至 SRC-686 爱尔兰 · Long Term Residency 与 COVID 自动延期（任务 163）
 
 - SRC-684 PQ 455 [12988/22]，paras 5326–5329 确认九次自动延期及原许可条件沿用，符合 LTR 的延期期间可以累计，60 个月可来自不连续的合格登记期间。para 5330 另提到 CSEP 的两年条件，未改变上一段及 SRC-398 明列的 LTR 60 个月门槛；SRC-398 的 CSEP FAQ 在两年处说明 Stamp 4 转换。XML 与 SRC-568 快照逐字节一致。
 - SRC-398 Conditions、Which stamps count、重叠示例与家属 FAQ 对照申请表 §2.2（p5）：按护照盖章或 IRP 的登记起止日，按原许可类别核验，合格日期去重，家属 FAQ “Can my spouse/dependent apply for Long Term Residence?” 第 2 项要求以配偶或受抚养家属身份合法居住，与 Introduction 所述主申请人的同期居住要求一并核对。在线核对 ISD 指引及申请表的索引原文，并复核原有快照。
 - SRC-685 的 2021-12-17 公告和 2021-12-24 通知分别确认第九次延期纳入此前已延期许可及原条件沿用，和 SRC-567 一致。SRC-686 §3.3 确认第四次公告日期与延续原条件，第四次的窗口与长度由 SRC-567 ISD FAQ Q114（pp29–30）确认。SRC-567 司法部 2022-05-27 声明中以 “If an employee’s Irish Residence Permit” 开头的段落说明符合条件的雇员出示续签回执后的合法留境，未说明该段能否计入 LTR，见 PD-555。
+

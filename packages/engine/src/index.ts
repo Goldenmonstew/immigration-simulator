@@ -204,6 +204,14 @@ export type {
 } from './japan';
 export { evaluateJapanFull } from './japan-full';
 export {
+  japanFamilyStayPendingOn,
+  japanFamilyStayPendingWindow,
+  japanFamilyStaySelected,
+  japanFamilyStaySponsorFields,
+  japanFamilyStaySponsorOn,
+  type JpFamilyStayEvidence,
+} from './japan-full-family-stay';
+export {
   japanRevocationAnswersAsOf,
   japanRevocationEvidenceDay,
   japanRevocationExclusion,

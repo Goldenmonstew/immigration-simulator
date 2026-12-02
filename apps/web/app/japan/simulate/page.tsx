@@ -2,6 +2,11 @@
 
 import {
   editJapanTripAnswer,
+  japanFamilyStayPendingOn,
+  japanFamilyStayPendingWindow,
+  japanFamilyStaySelected,
+  japanFamilyStaySponsorFields,
+  japanFamilyStaySponsorOn,
   japanRevocationAnswersAsOf,
   japanRevocationEvidenceDay,
   japanRevocationEvidenceKeys,
@@ -27,6 +32,10 @@ import {
 } from '../../../lib/japan-draft';
 import {
   basicFields,
+  familyStayIntendedField,
+  familyStayPendingField,
+  familyStaySimultaneousCoeField,
+  familyStaySponsorField,
   natRouteFields,
   natSections,
   prFilingSections,
@@ -37,7 +46,7 @@ import {
   type JapanField,
 } from '../../../lib/japan-fields';
 import { japanModule } from '../../../lib/japan-module';
-import { today } from '../../../lib/questionnaire';
+import { today, validDate } from '../../../lib/questionnaire';
 import form from '../../simulate/form.module.css';
 import styles from './questionnaire.module.css';
 import { EvidenceFields, updateAnswer } from './evidence-fields';
@@ -174,7 +183,17 @@ function JapanStep({ draft: stored, errors, update: save }: StepProps) {
     active.reentry,
   );
   const routes = { pr: pr.routes, nat: nat.routes, travel: active.reentry };
-  const routeError = !residence && !draft.reentry.length && errors['jp-routes'];
+  const familyStay = japanFamilyStaySelected(draft);
+  const familyStayDay = draft.applicationDate ?? draft.simulationDate;
+  const sponsorFields = japanFamilyStaySponsorFields(draft);
+  const familyStaySponsor = japanFamilyStaySponsorOn(draft);
+  const recordedSponsorDay =
+    sponsorFields && draft.familyStay?.[sponsorFields.on];
+  const simultaneousCoe = sponsorFields?.status === 'intendedStatus';
+  const familyStayWindow = japanFamilyStayPendingWindow(draft);
+  const familyStayPending = japanFamilyStayPendingOn(draft);
+  const routeError =
+    !residence && !draft.reentry.length && !familyStay && errors['jp-routes'];
   // Required answers remain blank while a route is being edited. The shell
   // validates each selected route before any request is sent to the engine.
   const saveTravel = (records: Pick<JapanDraft, 'trips' | 'reentry'>) => {
@@ -446,7 +465,120 @@ function JapanStep({ draft: stored, errors, update: save }: StepProps) {
                 </div>
               </fieldset>
             ))}
+            <fieldset className={form.subFieldset}>
+              <legend className={form.subLegend}>
+                {t('jp.form.familyStay')}
+              </legend>
+              <div className={form.checkboxes}>
+                <label>
+                  <input
+                    id="jp-route-family-stay"
+                    type="checkbox"
+                    checked={familyStay}
+                    onChange={(event) =>
+                      update({
+                        familyStay: {
+                          ...draft.familyStay,
+                          selected: event.target.checked,
+                        },
+                      })
+                    }
+                  />
+                  {t('jp.field.familyStaySelected')}
+                </label>
+              </div>
+            </fieldset>
           </fieldset>
+          {sponsorFields && (
+            <section className={styles.section}>
+              <EvidenceFields
+                fields={[familyStaySimultaneousCoeField]}
+                prefix="jp-family-stay"
+                values={{ simultaneousCoe: draft.familyStay?.simultaneousCoe }}
+                errors={errors}
+                change={(_, value) =>
+                  update({
+                    familyStay: {
+                      ...draft.familyStay,
+                      simultaneousCoe: value as boolean | undefined,
+                    },
+                  })
+                }
+              />
+              <p>
+                {t(
+                  simultaneousCoe
+                    ? 'jp.form.familyStayIntendedDate'
+                    : 'jp.form.familyStaySponsorDate',
+                ).replace('{date}', familyStayDay || t('jp.form.unknown'))}
+              </p>
+              {draft.familyStay?.[sponsorFields.status] !== undefined &&
+                recordedSponsorDay &&
+                familyStaySponsor === undefined && (
+                  <p>
+                    {t('jp.form.familyStaySponsorRecheck').replace(
+                      '{date}',
+                      recordedSponsorDay,
+                    )}
+                  </p>
+                )}
+              <EvidenceFields
+                fields={[
+                  simultaneousCoe
+                    ? familyStayIntendedField
+                    : familyStaySponsorField,
+                ]}
+                prefix="jp-family-stay"
+                values={{ [sponsorFields.status]: familyStaySponsor }}
+                errors={errors}
+                change={(_, value) =>
+                  update({
+                    familyStay: {
+                      ...draft.familyStay,
+                      [sponsorFields.status]: value as NonNullable<
+                        JapanDraft['familyStay']
+                      >[typeof sponsorFields.status],
+                      [sponsorFields.on]:
+                        value !== undefined && validDate(familyStayDay)
+                          ? familyStayDay
+                          : undefined,
+                    },
+                  })
+                }
+              />
+              {familyStayWindow && (
+                <>
+                  <p>
+                    {t('jp.form.familyStayPendingDates')
+                      .replace('{filing}', familyStayWindow.applicationDate)
+                      .replace('{simulation}', familyStayWindow.simulationDate)}
+                  </p>
+                  <EvidenceFields
+                    fields={[familyStayPendingField]}
+                    prefix="jp-family-stay"
+                    values={{ pending: familyStayPending }}
+                    errors={errors}
+                    change={(_, value) =>
+                      update({
+                        familyStay: {
+                          ...draft.familyStay,
+                          pending: value as boolean | undefined,
+                          pendingOn:
+                            value === undefined
+                              ? undefined
+                              : familyStayWindow.simulationDate,
+                          pendingForFilingOn:
+                            value === undefined
+                              ? undefined
+                              : familyStayWindow.applicationDate,
+                        },
+                      })
+                    }
+                  />
+                </>
+              )}
+            </section>
+          )}
         </>
       )}
       {draft.step === 1 && (

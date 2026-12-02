@@ -1,5 +1,6 @@
 import {
   japan2026_11,
+  japanFamilyStay2027_04,
   japanFull2026_11,
   japanRevocation2027_04,
 } from '@uk-immigration/policy-data';
@@ -61,6 +62,7 @@ export const japanPolicy = withPolicySources({
   useResultRuleSets: true,
   pathways: [
     { id: 'jp.pr.retention', title: title('jp.pr.retention') },
+    { id: 'jp.family-stay', title: title('jp.family-stay') },
     ...Object.keys(prRouteFields).map((name) => ({
       id: `jp.pr.${name}`,
       title: title(`jp.pr.${name}` as TranslationKey),
@@ -76,7 +78,7 @@ export const japanPolicy = withPolicySources({
   ],
   parameters: {
     [set.id]: { ...full, values: { ...time, ...full.values } },
-    [reformSet.id]: revocation,
+    [reformSet.id]: { ...revocation, asOf: japanFamilyStay2027_04.asOf },
   },
   rules: { [set.id]: japanRules, [reformSet.id]: japanRevocationRules },
   changelog: [
@@ -111,6 +113,17 @@ export const japanPolicy = withPolicySources({
       summary: statusSummary('zh-CN'),
       summaryEn: statusSummary('en'),
       sources: [...longest.sources],
+    },
+    {
+      date: japanFamilyStay2027_04.effectiveFrom.value,
+      title: t('jp.policy.familyStayChange'),
+      titleEn: t('jp.policy.familyStayChange', 'en'),
+      summary: t('jp.policy.familyStaySummary'),
+      summaryEn: t('jp.policy.familyStaySummary', 'en'),
+      sources: [
+        ...japanFamilyStay2027_04.sponsorScope.sources,
+        ...japanFamilyStay2027_04.effectiveFrom.sources,
+      ],
     },
     {
       date: revocation.values.effectiveFrom.value,

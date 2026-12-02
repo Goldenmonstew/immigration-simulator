@@ -2,6 +2,10 @@ import {
   clearJapanPrFilingEvidence,
   clearJapanTalentMaintenance,
   isJapanReturnComparison,
+  japanFamilyStayPendingOn,
+  japanFamilyStaySelected,
+  japanFamilyStaySponsorFields,
+  japanFamilyStaySponsorOn,
   japanOrdinaryFiling,
   japanRevocationAnswerKeys,
   japanRevocationEvidenceKeys,
@@ -25,6 +29,7 @@ import type { CountryDraft, DraftReadMode } from './country-module';
 import { today, validDate } from './questionnaire';
 import {
   basicFields,
+  familyStayFields,
   tripList,
   prRouteFields,
   natRouteFields,
@@ -412,10 +417,13 @@ function activeJapanPrEvidence({
   return evidence;
 }
 
-// The local questionnaire may keep answers for a route the user deselected.
-// Only evidence from currently visible steps can leave that editing context.
+// Keep dated family stay answers here so a local comparison can change dates back.
 export function activeJapanAnswers(draft: JapanDraft): JapanDraft {
   draft = datedJapanAnswers(draft);
+  if (draft.familyStay && !japanFamilyStaySelected(draft)) {
+    draft = { ...draft };
+    delete draft.familyStay;
+  }
   const visible = japanSteps(draft).map(({ step }) => step);
   const history = visible.includes(1);
   const trips = history ? draft.trips : [];
@@ -464,6 +472,33 @@ export function activeJapanAnswers(draft: JapanDraft): JapanDraft {
       if (active.route === 'deemed') delete active.historyStayExpiry;
       return active;
     }),
+  };
+}
+
+export function shareJapanAnswers(draft: JapanDraft): JapanDraft {
+  const active = activeJapanAnswers(draft);
+  const evidence = active.familyStay;
+  const fields = japanFamilyStaySponsorFields(active);
+  if (!evidence || !fields) return active;
+  const sponsorStatus = japanFamilyStaySponsorOn(active);
+  const pending = japanFamilyStayPendingOn(active);
+  return {
+    ...active,
+    familyStay: {
+      selected: true,
+      ...(evidence.simultaneousCoe !== undefined && {
+        simultaneousCoe: evidence.simultaneousCoe,
+      }),
+      ...(sponsorStatus !== undefined && {
+        [fields.status]: sponsorStatus,
+        [fields.on]: evidence[fields.on],
+      }),
+      ...(pending !== undefined && {
+        pending,
+        pendingOn: evidence.pendingOn,
+        pendingForFilingOn: evidence.pendingForFilingOn,
+      }),
+    },
   };
 }
 
@@ -668,11 +703,14 @@ function checkStep(
   switch (step) {
     case 0:
       fields(basicFields(hasJapanResidenceRoute(draft)), draft, 'jp');
+      if (draft.familyStay)
+        fields(familyStayFields, draft.familyStay, 'jp-family-stay');
       if (
         submitting &&
         !pr.routes.length &&
         !nat.routes.length &&
-        !reentry.length
+        !reentry.length &&
+        !japanFamilyStaySelected(draft)
       )
         errors['jp-routes'] = 'jp.form.routeError';
       break;
@@ -947,6 +985,7 @@ function readJapanDraft(
     typeof value.stayStart !== 'string' ||
     (value.tripsForReentryOnly !== undefined &&
       typeof value.tripsForReentryOnly !== 'boolean') ||
+    (value.familyStay !== undefined && !isRecord(value.familyStay)) ||
     !Array.isArray(value.trips) ||
     !value.trips.every(isRecord) ||
     !isRecord(value.permanentResidence) ||

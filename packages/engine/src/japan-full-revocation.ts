@@ -530,24 +530,34 @@ export function japanRevocationColumns(
   req: JpFullContext,
   prAssessments: ReturnType<typeof assessJapanPr>[],
   e: JpPrCommonEvidence,
+  familyStay?: JpFullPathway,
 ) {
-  if (!prAssessments.length) return [];
+  if (!prAssessments.length && !familyStay) return [];
   const L = textFor(req);
-  const exclusion = japanRevocationExclusion(e);
-  const holder = e.status?.kind === 'permanent';
-  const answers = japanRevocationAnswersAsOf(e, req);
+  const pathways: JpFullPathway[] = [];
+  if (prAssessments.length) {
+    const exclusion = japanRevocationExclusion(e);
+    const answers = japanRevocationAnswersAsOf(e, req);
+    if (e.status?.kind === 'permanent')
+      pathways.push(assessJapanPrRetention(req, answers, exclusion));
+    else
+      for (const assessment of prAssessments)
+        pathways.push(withJapanRevocation(assessment, answers, L, exclusion));
+  }
+  if (familyStay) pathways.push(familyStay);
   return [
     {
       id: japanRevocation2027_04.ruleSetId,
-      title: L(
-        `${from} 起：永住取消与职权变更`,
-        `From ${from}: revoking or converting permanent residence`,
-      ),
-      pathways: holder
-        ? [assessJapanPrRetention(req, answers, exclusion)]
-        : prAssessments.map((assessment) =>
-            withJapanRevocation(assessment, answers, L, exclusion),
+      title: familyStay
+        ? L(
+            `${from} 起：修正入管法`,
+            `From ${from}: amended Immigration Control Act`,
+          )
+        : L(
+            `${from} 起：永住取消与职权变更`,
+            `From ${from}: revoking or converting permanent residence`,
           ),
+      pathways,
     },
   ];
 }
