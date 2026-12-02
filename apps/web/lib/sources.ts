@@ -1,3 +1,9 @@
+/** Archived copies of documents with inactive official URLs, from docs/SOURCES.md. */
+export const sourceArchiveUrls: Record<string, string> = {
+  'https://www.irishimmigration.ie/wp-content/uploads/2021/12/Impact-of-COVID-19-on-Immigration-and-International-Protection-FAQs-Dec-21.pdf':
+    'https://web.archive.org/web/20241107083812id_/https://www.irishimmigration.ie/wp-content/uploads/2021/12/Impact-of-COVID-19-on-Immigration-and-International-Protection-FAQs-Dec-21.pdf',
+};
+
 // URLs transcribed from docs/SOURCES.md, including UK advice and background sources.
 export const ukSourceUrls: Record<string, string> = {
   'SRC-001':
@@ -783,4 +789,10 @@ export const sourceUrls: Record<string, string> = {
     'https://cdn-contenu.quebec.ca/cdn-contenu/adm/min/immigration/publications-adm/acces-information/demandes-acces/2025/29342.pdf',
   'SRC-662':
     'https://irb-cisr.gc.ca/en/legal-policy/legal-concepts/Documents/SpoPar07_e.pdf#page=5',
+  'SRC-684':
+    'https://data.oireachtas.ie/akn/ie/debateRecord/dail/2022-03-08/writtens/mul@/dbsect_422.xml',
+  'SRC-685':
+    'https://enterprise.gov.ie/en/what-we-do/workplace-and-skills/employment-permits/latest-updates/archived-employment-permits-notices.html',
+  'SRC-686':
+    'https://emn.ie/wp-content/uploads/2022/07/ARM-2020-Ireland.pdf',
 };

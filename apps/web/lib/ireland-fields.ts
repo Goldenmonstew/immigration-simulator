@@ -9,6 +9,7 @@ import type {
   IrelandFullPathwayId,
   IrelandFullRequest,
   IrelandLtr,
+  ltrEvidenceScopes,
   IrelandRegistration,
   IrelandResidencePeriod,
   IrelandTreatyActivity,
@@ -34,6 +35,11 @@ export type IrelandField = {
   paths?: readonly IrelandFullPathwayId[];
   /** Shown only when the answer to this sibling question is this value. */
   when?: { name: string; is: string };
+  /** Dated evidence on a first LTR application. */
+  ltrEvidence?: {
+    timeline: keyof ReturnType<typeof ltrEvidenceScopes>;
+    answer: 'automatic' | 'dependentResidence';
+  };
 } & (
   | {
       type:
@@ -53,7 +59,14 @@ export type IrelandFields = Record<string, IrelandField>;
 type Fields<T> = { [K in keyof T]-?: IrelandField };
 type Extra = Pick<
   IrelandField,
-  'label' | 'hint' | 'required' | 'blank' | 'max' | 'paths' | 'when'
+  | 'label'
+  | 'hint'
+  | 'required'
+  | 'blank'
+  | 'max'
+  | 'paths'
+  | 'when'
+  | 'ltrEvidence'
 >;
 
 const bool = (extra?: Extra): IrelandField => ({ type: 'boolean', ...extra });
@@ -679,11 +692,19 @@ export const stamp5Fields = {
 } satisfies Fields<IrelandWcatt>;
 
 type LtrFamily = NonNullable<IrelandLtr['family']>;
+const ltrCovidEvidence = (timeline: NonNullable<IrelandField['ltrEvidence']>['timeline']) => {
+  const dependant = timeline === 'dependentRegisteredPeriods';
+  return bool({
+    label: dependant ? 'dependentCovidExtensionEvidence' : 'covidExtensionEvidence',
+    hint: dependant ? 'dependentCovidExtensionEvidence' : 'covidExtensionEvidence',
+    ltrEvidence: { timeline, answer: 'automatic' },
+  });
+};
+const ltrRegistrationDates = { from: date(required), to: date({ hint: 'to' }) };
 export const ltrFields = {
   registeredPeriods: list<NonNullable<IrelandLtr['registeredPeriods']>[number]>(
     {
-      from: date(required),
-      to: date({ hint: 'to' }),
+      ...ltrRegistrationDates,
       basis: choice(
         [
           'gep',
@@ -701,6 +722,7 @@ export const ltrFields = {
         { label: 'ltrBasis', ...required },
       ),
       evidence: bool({ label: 'grantEvidence' }),
+      covidExtensionEvidence: ltrCovidEvidence('registeredPeriods'),
     },
     { hint: 'registeredPeriods' },
   ),
@@ -720,12 +742,19 @@ export const ltrFields = {
     {
       eligibleDependentRelationship: bool(),
       principalHoldsLtr: bool(),
-      principalQualifyingPeriods: periods({
-        label: 'principalQualifyingPeriods',
+      principalQualifyingPeriods: list<NonNullable<LtrFamily['principalQualifyingPeriods']>[number]>({
+        ...ltrRegistrationDates,
+        covidExtensionEvidence: ltrCovidEvidence('principalQualifyingPeriods'),
       }),
-      dependentRegisteredPeriods: periods({
-        label: 'dependentRegisteredPeriods',
-      }),
+      dependentRegisteredPeriods: list<NonNullable<LtrFamily['dependentRegisteredPeriods']>[number]>({
+        ...ltrRegistrationDates,
+        dependentResidenceEvidence: date({
+          label: 'dependentResidenceFrom',
+          hint: 'dependentResidenceFrom',
+          ltrEvidence: { timeline: 'dependentRegisteredPeriods', answer: 'dependentResidence' },
+        }),
+        covidExtensionEvidence: ltrCovidEvidence('dependentRegisteredPeriods'),
+      }, { hint: 'dependentRegisteredPeriods' }),
     },
     { label: 'ltrFamily', paths: ['IE-LTR-FAMILY'] },
   ),

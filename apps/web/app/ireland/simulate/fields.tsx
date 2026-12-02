@@ -1,8 +1,16 @@
 'use client';
 
+import {
+  ltrCovidCoverage,
+  ltrDependentResidenceStart,
+} from '@uk-immigration/engine';
 import type { TranslationKey } from '../../../i18n';
 import { useTranslation } from '../../../i18n/locale';
-import { shownField, type IrelandDraft } from '../../../lib/ireland-draft';
+import {
+  irelandLtrEvidenceScopes,
+  shownField,
+  type IrelandDraft,
+} from '../../../lib/ireland-draft';
 import type { IrelandField, IrelandFields } from '../../../lib/ireland-fields';
 import { Field } from '../../simulate/field';
 import form from '../../simulate/form.module.css';
@@ -15,6 +23,7 @@ interface FieldsProps {
   prefix: string;
   errors: Record<string, TranslationKey>;
   draft: IrelandDraft;
+  ltrScopes?: ReturnType<typeof irelandLtrEvidenceScopes> | null;
   change: (name: string, value: unknown) => void;
 }
 
@@ -40,9 +49,19 @@ export function toggleOption(
 }
 
 export function IrelandFieldsView(props: FieldsProps) {
+  const scopes =
+    props.ltrScopes === undefined
+      ? (irelandLtrEvidenceScopes(props.draft) ?? null)
+      : props.ltrScopes;
   return Object.entries(props.fields).map(([name, field]) =>
-    shownField(field, props.draft, props.values) ? (
-      <Question key={name} {...props} name={name} field={field} />
+    shownField(field, props.draft, props.values, scopes ?? undefined) ? (
+      <Question
+        key={name}
+        {...props}
+        ltrScopes={scopes}
+        name={name}
+        field={field}
+      />
     ) : null,
   );
 }
@@ -93,15 +112,47 @@ function Question({
   prefix,
   errors,
   draft,
+  ltrScopes,
   change,
 }: FieldsProps & { name: string; field: IrelandField }) {
   const { t } = useTranslation();
   const id = `${prefix}-${name}`;
   const labelName = field.label ?? name;
-  const value = values[name];
-  const set = (next: unknown) => change(name, next);
+  const evidence = field.ltrEvidence;
+  const dependentResidence = evidence?.answer === 'dependentResidence';
+  const scope = evidence?.answer === 'automatic'
+    ? ltrScopes?.[evidence.timeline].get(values)
+    : undefined;
+  const extension = scope?.automatic;
+  const coverage = ltrCovidCoverage(values, scope);
+  const fullCoverage = coverage?.through === extension?.to ? coverage?.covered : undefined;
+  const value = extension
+    ? fullCoverage
+    : dependentResidence
+      ? ltrDependentResidenceStart(values)
+      : values[name];
+  const set = (next: unknown) =>
+    change(
+      name,
+      extension && typeof next === 'boolean'
+        ? { from: values.from, to: values.to, covered: next, through: extension.to }
+        : dependentResidence && next !== undefined
+          ? { from: values.from, to: values.to || undefined, starts: next }
+          : next,
+    );
   const label = t(key('field', labelName)) + (field.required ? ' *' : '');
-  const hint = field.hint ? t(key('hint', field.hint)) : undefined;
+  let hint = field.hint ? t(key('hint', field.hint)) : undefined;
+  if (extension) {
+    const dates = t('ie.hint.covidExtensionDates')
+      .replace('{from}', extension.from)
+      .replace('{to}', extension.to);
+    const earlier = coverage && coverage.through < extension.to
+      ? t('ie.hint.covidExtensionEarlierAnswer')
+          .replace('{answer}', t(coverage.covered ? 'ie.form.yes' : 'ie.form.no'))
+          .replace('{to}', coverage.through)
+      : undefined;
+    hint = [dates, hint, earlier].filter(Boolean).join(' ');
+  }
   const nested = (
     fields: IrelandFields,
     record: Answers,
@@ -114,6 +165,7 @@ function Question({
       prefix={at}
       errors={errors}
       draft={draft}
+      ltrScopes={ltrScopes}
       change={(child, answer) => save(setAnswer(record, child, answer))}
     />
   );
@@ -316,39 +368,56 @@ function Question({
   }
   const isNumber = field.type === 'number' || field.type === 'integer';
   const text =
-    value === undefined
+    value === undefined || (dependentResidence && value === false)
       ? ''
       : field.type === 'datetime'
         ? String(value).replace(/Z$/, '')
         : String(value);
   return (
-    <Field id={id} label={label} hint={hint} error={errors[id]}>
-      <input
-        {...inputProps}
-        type={
-          isNumber
-            ? 'number'
-            : field.type === 'datetime'
-              ? 'datetime-local'
-              : 'date'
-        }
-        min={isNumber ? 0 : undefined}
-        max={field.max}
-        step={isNumber ? (field.type === 'integer' ? 1 : 'any') : undefined}
-        value={text}
-        onChange={(event) => {
-          const input = event.target.value;
-          set(
-            input === ''
-              ? undefined
-              : isNumber
-                ? Number(input)
-                : field.type === 'datetime'
-                  ? `${input.slice(0, 16)}Z`
-                  : input,
-          );
-        }}
-      />
-    </Field>
+    <>
+      <Field id={id} label={label} hint={hint} error={errors[id]}>
+        <input
+          {...inputProps}
+          disabled={dependentResidence && value === false}
+          type={
+            isNumber
+              ? 'number'
+              : field.type === 'datetime'
+                ? 'datetime-local'
+                : 'date'
+          }
+          min={isNumber ? 0 : undefined}
+          max={field.max}
+          step={isNumber ? (field.type === 'integer' ? 1 : 'any') : undefined}
+          value={text}
+          onChange={(event) => {
+            const input = event.target.value;
+            set(
+              input === ''
+                ? undefined
+                : isNumber
+                  ? Number(input)
+                  : field.type === 'datetime'
+                    ? `${input.slice(0, 16)}Z`
+                    : input,
+            );
+          }}
+        />
+      </Field>
+      {dependentResidence && (
+        <div className={form.checkboxes}>
+          <label>
+            <input
+              type="checkbox"
+              checked={value === false}
+              onChange={(event) =>
+                set(event.target.checked ? false : undefined)
+              }
+            />
+            {t('ie.form.noDependentResidence')}
+          </label>
+        </div>
+      )}
+    </>
   );
 }
