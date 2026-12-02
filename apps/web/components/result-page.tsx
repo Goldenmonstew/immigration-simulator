@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { CountryResult, Locale } from '@uk-immigration/engine';
 import { PrincipalAssessment, ResultView } from './result-view';
 import { ResultScenarioHash } from './gap-summary';
@@ -17,7 +17,7 @@ import {
   rememberResultEdit,
   watchScenarioHash,
 } from '../lib/share';
-import { whatIfDraftHash } from '../lib/whatif';
+import { shouldReturnToLocalDraft, whatIfDraftHash } from '../lib/whatif';
 import styles from '../app/site.module.css';
 
 export { readPageResult };
@@ -25,9 +25,10 @@ export { readPageResult };
 function localComparison<D extends CountryDraft, K>(
   country: CountryModule<D, K>,
   page: ResultPageState<D>,
+  displayedHash?: string,
 ) {
   return page.draft && !page.shared && page.result && !page.result.shortCircuit
-    ? whatIfDraftHash(country, page.draft)
+    ? whatIfDraftHash(country, page.draft, displayedHash)
     : undefined;
 }
 
@@ -46,10 +47,31 @@ export function ResultPage<D extends CountryDraft, K>({
   const displayedScenario = useRef<{ hash: string; source?: D | string }>(
     undefined,
   );
+  const displayedComparison = useRef<string>(undefined);
+  const updateComparison = useCallback(
+    (next: ResultPageState<D>) => {
+      displayedComparison.current = localComparison(
+        country,
+        next,
+        displayedComparison.current,
+      );
+      setPage({ ...next, localCompareHash: displayedComparison.current });
+    },
+    [country],
+  );
   useEffect(() => {
     const hashTracked = !!country.scenarioLinks;
     const read = (linkHash?: string) => {
-      const hash = linkHash ?? window.location.hash;
+      const { pathname, search, hash: currentHash } = window.location;
+      const returnToLocal =
+        linkHash === undefined && shouldReturnToLocalDraft(country, currentHash);
+      if (returnToLocal)
+        window.history.replaceState(
+          window.history.state,
+          '',
+          pathname + search,
+        );
+      const hash = returnToLocal ? '' : (linkHash ?? currentHash);
       const current = displayedScenario.current;
       // Repeated history events for the current URL do not refresh its result.
       if (linkHash !== undefined && current?.hash === hash) return;
@@ -63,6 +85,7 @@ export function ResultPage<D extends CountryDraft, K>({
         source === null && previewId && preview?.(previewId, locale);
       if (example) {
         displayedScenario.current = undefined;
+        displayedComparison.current = undefined;
         setPage({ result: example, mock: true });
       } else {
         const next = readPageResult(
@@ -82,10 +105,7 @@ export function ResultPage<D extends CountryDraft, K>({
             localCompareHash: shown?.localCompareHash,
           }));
         } else {
-          setPage({
-            ...next,
-            localCompareHash: localComparison(country, next),
-          });
+          updateComparison(next);
         }
       }
     };
@@ -117,7 +137,7 @@ export function ResultPage<D extends CountryDraft, K>({
       stopWatching();
       document.removeEventListener('visibilitychange', refresh);
     };
-  }, [country, locale, preview]);
+  }, [country, locale, preview, updateComparison]);
 
   const { draft, result, shared, backedUp, kept, mock, correction } =
     page ?? {};
@@ -230,10 +250,7 @@ export function ResultPage<D extends CountryDraft, K>({
             if (country.scenarioLinks)
               displayedScenario.current = next && { hash: '', source: next };
             const loaded = next ? readPageResult(country, locale, next) : {};
-            setPage({
-              ...loaded,
-              localCompareHash: localComparison(country, loaded),
-            });
+            updateComparison(loaded);
           }}
         />
       )}

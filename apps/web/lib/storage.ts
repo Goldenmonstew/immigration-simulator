@@ -42,6 +42,15 @@ export function hasDraft(country: StorageCountry) {
   }
 }
 
+// Compare the exact saved value without restoring, migrating, or importing it.
+export function savedDraftRevision(country: StorageCountry) {
+  try {
+    return localStorage.getItem(storageKey(country, 'draft'));
+  } catch {
+    return undefined;
+  }
+}
+
 // Saved drafts are external data: they pass the size limits of a link and
 // the country's share checks before anything reads them. A finished draft that no longer passes reopens
 // at the step to correct where the country supports it, otherwise it is

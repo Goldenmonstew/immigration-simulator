@@ -51,6 +51,14 @@ vi.mock('react', async (original) => {
     useRef: (initial: unknown) => hooks.current!.ref(initial),
     useEffect: (fn: () => void, deps?: unknown[]) =>
       hooks.current!.effect(fn, deps),
+    useCallback: (fn: unknown, deps: unknown[]) => {
+      const ref = hooks.current!.ref({ fn, deps }) as {
+        current: { fn: unknown; deps: unknown[] };
+      };
+      if (deps.some((value, i) => !Object.is(ref.current.deps[i], value)))
+        ref.current = { fn, deps };
+      return ref.current.fn;
+    },
     useMemo: (fn: () => unknown) => fn(),
   };
 });
@@ -141,6 +149,20 @@ function mount(render: () => ReactNode) {
 }
 
 const storage = new Map<string, string>();
+const comparisonPrefix = 'uk-immigration-comparison-v1-';
+const comparisonKeys = () =>
+  [...storage.keys()].filter((key) => key.startsWith(comparisonPrefix));
+const comparisonId = (hash: string) =>
+  new URLSearchParams(hash.slice(1)).get('compare');
+const storageAPI = {
+  get length() {
+    return storage.size;
+  },
+  key: (index: number) => [...storage.keys()][index] ?? null,
+  getItem: (key: string) => storage.get(key) ?? null,
+  setItem: (key: string, value: string) => storage.set(key, value),
+  removeItem: (key: string) => storage.delete(key),
+};
 const location = new URL('https://example.test/uk/result');
 let windowEvents: EventTarget;
 let documentEvents: EventTarget;
@@ -152,10 +174,7 @@ beforeEach(() => {
   location.pathname = '/uk/result';
   location.hash = '';
   location.search = '';
-  vi.stubGlobal('localStorage', {
-    getItem: (key: string) => storage.get(key) ?? null,
-    setItem: (key: string, value: string) => storage.set(key, value),
-  });
+  vi.stubGlobal('localStorage', storageAPI);
   windowEvents = new EventTarget();
   documentEvents = new EventTarget();
   vi.stubGlobal('window', {
@@ -166,8 +185,9 @@ beforeEach(() => {
     clearTimeout,
     history: {
       state: undefined as unknown,
-      replaceState(state: unknown) {
+      replaceState(state: unknown, _unused: string, url?: string) {
         this.state = state;
+        if (url) location.href = new URL(url, location).href;
       },
     },
   });
@@ -553,6 +573,141 @@ function openComparison<D extends CountryDraft, K>(
     lab.find((element) => element.type === country.whatif.Controls)[0].props;
   return { page, comparison, lab, controls };
 }
+
+test.each(['while comparing', 'while navigating', 'no intervening save'])(
+  'UK return to result handles a save %s',
+  (when) => {
+    const earlier = otherDraft('1970-01-02');
+    const shared = otherDraft();
+    const local = otherDraft('1979-12-30');
+    draftStorage(uk, earlier);
+    const hash = `#s=${encodeDraft(uk, shared)}`;
+    const original = openResultPage(hash);
+    expect(draftStorage(uk).draft).toEqual(shared);
+    const beforeShare = readScenarios(uk).scenarios;
+    expect(beforeShare).toHaveLength(1);
+    expect(beforeShare[0]).toMatchObject({ id: 'before-share', draft: earlier });
+    original.page.unmount();
+
+    location.pathname = countryPath('uk', 'whatif');
+    const { page, lab } = openComparison(uk);
+    const [back] = lab.find(
+      (element) => element.props.children === t('whatif.back', 'en'),
+    );
+    expect(back.props.href).toBe(countryPath('uk', 'result') + hash);
+    if (when === 'while comparing') draftStorage(uk, local);
+    (back.props.onNavigate as (() => void) | undefined)?.();
+    if (when === 'while navigating') draftStorage(uk, local);
+    page.unmount();
+    location.pathname = countryPath('uk', 'result');
+    const returned = openResultPage(hash);
+    const [view] = returned.page.find((element) => element.type === ResultView);
+    const expected = when === 'no intervening save' ? shared : local;
+    expect(view.props.draft).toEqual(expected);
+    expect(draftStorage(uk).draft).toEqual(expected);
+    expect(readScenarios(uk).scenarios).toEqual(beforeShare);
+    expect(location.hash).toBe(when === 'no intervening save' ? hash : '');
+    returned.page.unmount();
+  },
+);
+
+test('reloading the same local result reuses its full snapshot without a write', () => {
+  const { shown } = sameVisibleEarningsDrafts();
+  draftStorage(uk, shown);
+  const reload = () => {
+    const { page } = openResultPage('');
+    const [link] = page.find(
+      (element) => element.props.children === t('whatif.title', 'en'),
+    );
+    page.unmount();
+    return new URL(link.props.href as string, location).hash;
+  };
+  const hash = reload();
+  const writes = vi.spyOn(localStorage, 'setItem');
+  expect(reload()).toBe(hash);
+  expect(comparisonKeys()).toEqual([comparisonPrefix + comparisonId(hash)]);
+  expect(writes).not.toHaveBeenCalled();
+  expect(readWhatIfDraft(uk, hash).draft).toEqual(shown);
+});
+
+test('comparison quota rejection evicts the oldest eligible snapshot and retries once', () => {
+  const old = whatIfDraftHash(uk, otherDraft('1970-01-02'));
+  const recent = whatIfDraftHash(uk, otherDraft('1980-01-02'));
+  const { shown } = sameVisibleEarningsDrafts();
+  const writes = vi.spyOn(localStorage, 'setItem').mockImplementation(
+    (key, value) => {
+      if (comparisonKeys().length === 2)
+        throw new DOMException('Full', 'QuotaExceededError');
+      storage.set(key, value);
+    },
+  );
+  const hash = whatIfDraftHash(uk, shown);
+  expect(writes).toHaveBeenCalledTimes(2);
+  expect(comparisonKeys()).toEqual([
+    comparisonPrefix + comparisonId(recent),
+    comparisonPrefix + comparisonId(hash),
+  ]);
+  expect(storage.has(comparisonPrefix + comparisonId(old))).toBe(false);
+  expect(readWhatIfDraft(uk, hash).draft).toEqual(shown);
+});
+
+test.each([false, true])(
+  'snapshot cleanup keeps the result page’s displayed link (quota rejection: %s)',
+  (quotaRejection) => {
+    const { shown } = sameVisibleEarningsDrafts();
+    draftStorage(uk, shown);
+    const { page } = openResultPage('');
+    const displayedLink = () => {
+      const [link] = page.find(
+        (element) => element.props.children === t('whatif.title', 'en'),
+      );
+      return new URL(link.props.href as string, location).hash;
+    };
+    const displayed = displayedLink();
+    const key = (hash: string) => comparisonPrefix + comparisonId(hash);
+    const otherKeys = Array.from({ length: 5 }, (_, i) =>
+      key(whatIfDraftHash(uk, otherDraft(`1980-01-0${i + 1}`))),
+    );
+    expect(comparisonKeys()).toEqual([key(displayed), ...otherKeys]);
+    const unrelatedKey = 'jp-immigration-comparison-v1-' + comparisonId(displayed);
+    storage.set(unrelatedKey, storage.get(key(displayed))!);
+    if (quotaRejection) {
+      vi.spyOn(localStorage, 'setItem').mockImplementation((entry, value) => {
+        if (entry.startsWith(comparisonPrefix) && comparisonKeys().length === 6)
+          throw new DOMException('Full', 'QuotaExceededError');
+        storage.set(entry, value);
+      });
+    }
+    const next = otherDraft('1990-01-02');
+    draftStorage(uk, next);
+    const [saved] = page.find((element) => element.type === SavedScenarios);
+    (saved.props.onLoad as (draft: Draft) => void)(next);
+    page.settle();
+    expect(comparisonKeys()).toEqual([
+      key(displayed),
+      ...otherKeys.slice(1),
+      key(displayedLink()),
+    ]);
+    expect(readWhatIfDraft(uk, displayed).draft).toEqual(shown);
+    expect(readWhatIfDraft(uk, displayedLink()).draft).toEqual(next);
+    expect(storage.has(unrelatedKey)).toBe(true);
+    page.unmount();
+  },
+);
+
+test('a second quota rejection leaves the link usable with only its active answers', () => {
+  whatIfDraftHash(uk, otherDraft('1970-01-02'));
+  const recent = whatIfDraftHash(uk, otherDraft('1980-01-02'));
+  const { shown, encoded } = sameVisibleEarningsDrafts();
+  const writes = vi.spyOn(localStorage, 'setItem').mockImplementation(() => {
+    throw new DOMException('Full', 'QuotaExceededError');
+  });
+  const hash = whatIfDraftHash(uk, shown);
+  expect(writes).toHaveBeenCalledTimes(2);
+  expect(hash).toBe(`#draft=${encoded}`);
+  expect(comparisonKeys()).toEqual([comparisonPrefix + comparisonId(recent)]);
+  expect(readWhatIfDraft(uk, hash).draft).toEqual(decodeDraft(uk, encoded));
+});
 
 function verifyComparison<D extends CountryDraft, K>(
   country: CountryModule<D, K>,

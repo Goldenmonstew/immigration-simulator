@@ -1834,3 +1834,10 @@
 | # | 改动描述 | 涉及文件 |
 | --- | --- | --- |
 | 2420 | 十二国结果页与政策页按 SRC 定位选择已登记子页及 PDF 页码，保留爱尔兰存档回退，补主分支输出对照与通用链接测试。 | `apps/web/components/{policy-page,result-view}.tsx`、`apps/web/lib/{sources,source-pages,source-link}.ts`、`apps/web/test`、`docs/tasks/reports/165-source-page-links.md` |
+
+## 2026-12-02 任务 176
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 2550 | 英国从共享对比返回时，结果页按进入对比时的保存内容识别跨标签页更新，优先显示新草稿并保留原 before-share 备份。补十二国旧草稿、旧链接、返回流程对照及英国 E2E。 | `apps/web/components/{result-page,whatif-lab}.tsx`、`apps/web/lib/{storage,whatif}.ts`、`apps/web/test/{share-backup.test.tsx,compare-snapshot-compat.test.ts,fixtures/compare-snapshot-main.json}`、`apps/e2e/tests/questionnaire.spec.ts` |
+| 2551 | 十二国结果页复用相同完整草稿的对比快照，每国每版本保留至多六份，回收时保护当前页引用，配额拒绝时清最旧可回收项后重试一次。补回收、配额回归和日本 E2E 重载断言。 | `apps/web/components/result-page.tsx`、`apps/web/lib/whatif.ts`、`apps/web/test/share-backup.test.tsx`、`apps/e2e/tests/japan.spec.ts`、`docs/tasks/reports/176-compare-snapshot-limits.md` |
