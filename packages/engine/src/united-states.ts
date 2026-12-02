@@ -27,9 +27,8 @@ export interface UsRequest {
   permanentResident: IsoDate;
   conditional: UsConditional;
   /**
-   * Included in a parent's or the investor's petition to remove conditions:
-   * the date that person became a conditional resident. The filing period
-   * follows it (8 CFR 216.4(a)(2), 216.6(a)(1)(ii)).
+   * The date the parent or investor became a conditional resident.
+   * Also used for the separate I-829 filing period under 8 CFR 216.6(a)(1)(ii).
    */
   principalConditional?: IsoDate;
   /**
@@ -483,6 +482,10 @@ export function evaluateUnitedStatesTiming(
       '取消绿卡条件（I-751／I-829）',
       'Removing conditions on residence (I-751 or I-829)',
     );
+    const separateInvestor =
+      req.conditional === 'investor' && req.separatePetition;
+    const separateRule = v.i829SeparateFilingFrom;
+    const currentSeparateRule = sim >= separateRule.value;
     if (req.conditional === 'none') {
       pathways.push({
         id: 'US-CONDITIONS',
@@ -493,15 +496,23 @@ export function evaluateUnitedStatesTiming(
         notChecked: [],
         assumptions: [],
       });
-    } else if (req.conditional === 'investor' && req.separatePetition) {
+    } else if (
+      separateInvestor &&
+      (!currentSeparateRule || !req.principalConditional)
+    ) {
       pathways.push({
         id: 'US-CONDITIONS',
         title,
         status: 'UNKNOWN',
-        summary: L(
-          '你单独递交 I-829（未纳入投资人的申请）：现行条文没有写单独递交的家属何时递交，本计算不判断；请按投资人的递交期准备，并以 USCIS 说明为准（8 CFR 216.6(a)(1)(ii)）。',
-          'You file your own I-829 rather than being included in the investor’s: the current rule does not say when a family member filing separately must file, so this calculator does not work it out; plan around the investor’s filing period and check USCIS guidance (8 CFR 216.6(a)(1)(ii)).',
-        ),
+        summary: currentSeparateRule
+          ? L(
+              '单独递交 I-829 的家属沿用投资人的递交期。请补填投资人取得条件居留的日期。',
+              'A dependent filing a separate I-829 uses the investor’s filing period. Enter the date the investor became a conditional resident.',
+            )
+          : L(
+              '你单独递交 I-829（未纳入投资人的申请）：现行条文没有写单独递交的家属何时递交，本计算不判断；请按投资人的递交期准备，并以 USCIS 说明为准（8 CFR 216.6(a)(1)(ii)）。',
+              'You file your own I-829 rather than being included in the investor’s: the current rule does not say when a family member filing separately must file, so this calculator does not work it out; plan around the investor’s filing period and check USCIS guidance (8 CFR 216.6(a)(1)(ii)).',
+            ),
         checks: [],
         notChecked: [],
         assumptions: [],
@@ -600,6 +611,12 @@ export function evaluateUnitedStatesTiming(
         earliestDate:
           status === 'MET' || status === 'FUTURE' ? earliest : undefined,
         summary:
+          (separateInvestor
+            ? L(
+                '家属单独递交 I-829 时，按投资人取得条件居留的日期计算。 ',
+                'A dependent filing a separate I-829 uses the date the investor became a conditional resident. ',
+              )
+            : '') +
           (status === 'UNKNOWN'
             ? L(
                 `${form} 的递交期最后一天 ${closes} 是周末或联邦假日：纸质递交在 ${paperUntil} 前送达仍算按时，网上递交不顺延（PD-094）。`,
@@ -630,6 +647,7 @@ export function evaluateUnitedStatesTiming(
             sources: [
               ...v.conditionalYears.sources,
               ...v.conditionsWindowDays.sources,
+              ...(separateInvestor ? separateRule.sources : []),
               {
                 srcId: 'SRC-081',
                 locator: 'Vol 1 Part B Ch 6(E)',

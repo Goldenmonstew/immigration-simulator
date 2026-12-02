@@ -333,7 +333,13 @@ export type { NzFamilyAnswers } from './new-zealand-family';
 export {
   entrySuspensionDate,
   evaluateUnitedStatesFull,
+  isUsEb5Petition,
+  isUsImmigrantPathway,
+  usApplicationMethod,
   usHomeResidenceFields,
+  usesUsEb5Postmark,
+  usesUsHr1FilingOn,
+  usesUsNvcFilingOpening,
 } from './united-states-full';
 export type * from './united-states-full';
 export { MY_FULL_PATHWAYS, evaluateMalaysiaFull } from './malaysia-full';

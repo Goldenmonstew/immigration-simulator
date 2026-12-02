@@ -42,3 +42,14 @@ test('exported policy data and fixtures reference registered primary sources', (
     expect(ref.locator.trim(), `Empty locator for ${ref.srcId}`).not.toBe('');
   }
 });
+
+test('review166-1: the I-829 child mailing address is indexed under Part 4 of the instructions', () => {
+  const register = readFileSync(
+    new URL('../../../docs/SOURCES.md', import.meta.url),
+    'utf8',
+  );
+  const i829 = register
+    .split('\n')
+    .find((line) => line.includes('将子女邮寄地址限制'));
+  expect(i829).toContain('物理 p6 `Part 4, Items 7.a–7.h`');
+});

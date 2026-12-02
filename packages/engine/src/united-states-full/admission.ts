@@ -729,13 +729,19 @@ type NvcDates = {
   >;
 };
 
+export function usesUsNvcFilingOpening(
+  availability?: UsAdmissionAnswers['visaAtFiling'],
+) {
+  return availability !== 'available';
+}
+
 /** A confirmed NVC opening after the simulation date, when submission is not yet authorized. */
 export function futureNvcOpening({
   simulationDate,
   admission: a,
 }: NvcDates): IsoDate | undefined {
-  return (a?.visaAtFiling === 'unavailable' ||
-    a?.visaAtFiling === 'future-bulletin') &&
+  return a?.visaAtFiling !== undefined &&
+    usesUsNvcFilingOpening(a.visaAtFiling) &&
     a.nvcFilingOpensOn &&
     a.nvcFilingOpensOn > simulationDate
     ? a.nvcFilingOpensOn
@@ -743,7 +749,7 @@ export function futureNvcOpening({
 }
 
 function pendingNvcOpening({ simulationDate, admission: a }: NvcDates) {
-  return a?.visaAtFiling !== 'available' &&
+  return usesUsNvcFilingOpening(a?.visaAtFiling) &&
     a?.nvcFilingOpensOn &&
     a.nvcFilingOpensOn >= simulationDate
     ? a.nvcFilingOpensOn

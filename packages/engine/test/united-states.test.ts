@@ -330,7 +330,7 @@ describe('removing conditions, INA 216', () => {
       'US-CONDITIONS',
     );
     expect(leftOut.status).toBe('MET');
-    // A separate I-829 has no stated period: unknown.
+    // A separate I-829 needs the principal investor's date.
     expect(
       pathway(
         {
@@ -342,6 +342,25 @@ describe('removing conditions, INA 216', () => {
         'US-CONDITIONS',
       ).status,
     ).toBe('UNKNOWN');
+  });
+
+  test('review166-1: the timing-only I-829 uses the principal’s date from the rule’s effective day', () => {
+    const separate = {
+      conditional: 'investor',
+      permanentResident: '2025-06-01',
+      principalConditional: '2025-04-01',
+      separatePetition: true,
+    } as const;
+    expect(
+      pathway({ ...separate, simulationDate: '2026-11-29' }, 'US-CONDITIONS')
+        .status,
+    ).toBe('UNKNOWN');
+    expect(
+      pathway({ ...separate, simulationDate: '2026-11-30' }, 'US-CONDITIONS'),
+    ).toMatchObject({
+      status: 'FUTURE',
+      earliestDate: '2027-01-04',
+    });
   });
 
   test('after the anniversary', () => {

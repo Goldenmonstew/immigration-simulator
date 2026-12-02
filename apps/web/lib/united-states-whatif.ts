@@ -8,10 +8,12 @@ import { validDate } from './questionnaire';
 import {
   activeUnitedStatesAnswers,
   invalidUnitedStatesStep,
+  migrateUnitedStatesDates,
   validateUnitedStatesStep,
   type UsAdmissionDraft,
   type UsDraft,
 } from './united-states-draft';
+import { decisionDateField } from './united-states-fields';
 import type { CountryWhatIf } from './whatif';
 
 export interface UnitedStatesWhatIf {
@@ -79,8 +81,12 @@ function assign<T extends object>(record: T | undefined, values: Partial<T>) {
 
 type Availability = UsAdmissionAnswers['visaAtDecision'];
 const monthOf = (date: string) => date.slice(0, 7);
+const decisionDate = (draft: UsDraft) => {
+  const field = decisionDateField(draft);
+  return field ? draft.admission?.[field] : undefined;
+};
 const decisionMonth = (draft: UsDraft) =>
-  monthOf(draft.admission?.decisionOn ?? draft.simulationDate);
+  monthOf(decisionDate(draft) ?? draft.simulationDate);
 
 // The engine reads the decision month's chart, or the single answer when the
 // decision falls in the assessment month.
@@ -162,12 +168,12 @@ export const unitedStatesWhatIf: CountryWhatIf<UsDraft, UnitedStatesWhatIf> = {
       english: draft.naturalization?.english,
       civics: draft.naturalization?.civics,
       income: draft.support?.household?.incomeUsd,
-      decisionOn: draft.admission?.decisionOn,
+      decisionOn: decisionDate(draft),
       visaAtDecision: decisionAvailability(draft),
     };
   },
   apply(stored, knobs) {
-    const draft = structuredClone(activeUnitedStatesAnswers(stored));
+    const draft = structuredClone(migrateUnitedStatesDates(stored));
     const original = draft.simulationDate;
     draft.simulationDate = knobs.simulationDate;
     keepAssessmentDate(draft, original);
@@ -182,9 +188,11 @@ export const unitedStatesWhatIf: CountryWhatIf<UsDraft, UnitedStatesWhatIf> = {
     draft.support = assign(draft.support, {
       household: assign(draft.support?.household, { incomeUsd: knobs.income }),
     });
-    draft.admission = assign<UsAdmissionDraft>(draft.admission, {
-      decisionOn: knobs.decisionOn || undefined,
-    });
+    const field = decisionDateField(draft);
+    if (field)
+      draft.admission = assign<UsAdmissionDraft>(draft.admission, {
+        [field]: knobs.decisionOn || undefined,
+      });
     if (knobs.visaChanged) setDecisionAvailability(draft, knobs.visaAtDecision);
     return activeUnitedStatesAnswers(draft);
   },
@@ -214,8 +222,8 @@ export const unitedStatesWhatIf: CountryWhatIf<UsDraft, UnitedStatesWhatIf> = {
         id.startsWith('us-trips-'),
       );
       if (returnControl && trip) errors.returnOn = trip[1];
-      else if (stepErrors['us-admission-decisionOn'])
-        errors.decision = stepErrors['us-admission-decisionOn'];
+      else if (stepErrors['us-admission-i485DecisionOn'])
+        errors.decision = stepErrors['us-admission-i485DecisionOn'];
       else errors.date = 'us.whatif.invalid';
     }
     return errors;

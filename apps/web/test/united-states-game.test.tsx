@@ -16,7 +16,11 @@ import { pathwayDate } from '../lib/country-module';
 import { readPageResult } from '../lib/page-result';
 import { encodeDraft } from '../lib/share';
 import { sitePagePaths, siteCountries } from '../lib/site-countries';
-import { unitedStatesSteps, type UsDraft } from '../lib/united-states-draft';
+import {
+  unitedStatesRequest,
+  unitedStatesSteps,
+  type UsDraft,
+} from '../lib/united-states-draft';
 import {
   pathwayOutcome,
   unitedStatesModule,
@@ -225,7 +229,7 @@ test.each(['engineer', 'spouse'])(
       expect(draft.step).toBe(unitedStatesSteps(draft).at(-1)!.step);
       // The N-400 and the interview enter on their own day, never earlier.
       const { filed } = state.timeline;
-      expect(draft.fees?.filingOn).toBe(
+      expect(unitedStatesRequest(draft, 'en').fees?.filingOn).toBe(
         filed.n400 && filed.n400 <= draft.simulationDate
           ? filed.n400
           : undefined,
