@@ -106,6 +106,8 @@ export { evaluatePortugalFull } from './portugal-full';
 export {
   ptFamilyRenewalEvidenceUse,
   ptInvestmentProcedure,
+  ptLongTermProcedure,
+  ptPermanentProcedure,
   ptRefugeeSponsorOnDate,
 } from './portugal-full-common';
 export type {
@@ -299,7 +301,13 @@ export {
 } from './germany-full';
 export type { DeFullRequest, DeFullRoute } from './germany-full';
 export { historicalResponsibilityApplies } from './germany-citizenship';
-export { ltrCovidCoverage, ltrDependentResidenceStart, ltrEvidenceScopes } from './ireland-full/ltr';
+export {
+  LTR_RENEWAL_GAP_ANSWERS,
+  ltrCovidCoverage,
+  ltrDependentResidenceStart,
+  ltrEvidenceScopes,
+  ltrRenewalGapEvidence,
+} from './ireland-full/ltr';
 export {
   IRELAND_CONDITION_IDS,
   IRELAND_DRAFT_BILL_PATHWAYS,

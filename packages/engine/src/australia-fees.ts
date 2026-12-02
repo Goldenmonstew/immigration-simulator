@@ -306,19 +306,28 @@ export function australiaPartnerStandardFeeField(
   const date = r.partnerApplication?.lodged ?? r.simulationDate;
   const stream = r.partnerApplication?.stream ?? r.partner?.stream;
   const field =
-    (!r.pathway || r.pathway === 'AU-PARTNER') &&
-    date > australiaFull2026_11.asOf &&
-    date <= charges.verifiedThrough.value
+    !r.pathway || r.pathway === 'AU-PARTNER'
       ? stream === 'offshore'
         ? 'partnerOffshoreStandardFeeConfirmedOn'
         : stream === 'onshore' && r.fees?.partnerCategory === 'ordinary'
           ? 'partnerOnshoreStandardFeeConfirmedOn'
           : undefined
       : undefined;
+  const evidenceDate = field && r.fees?.[field];
   return {
-    field,
-    confirmed: field !== undefined && r.fees?.[field] === date,
+    field: inFeeVerificationExtension(date) ? field : undefined,
+    evidenceField:
+      evidenceDate && inFeeVerificationExtension(evidenceDate)
+        ? field
+        : undefined,
+    confirmed: inFeeVerificationExtension(date) && evidenceDate === date,
   };
+}
+
+function inFeeVerificationExtension(date: IsoDate) {
+  return (
+    date > australiaFull2026_11.asOf && date <= charges.verifiedThrough.value
+  );
 }
 
 function currentBudget(
@@ -368,8 +377,7 @@ function currentBudget(
         onshoreCharge
       : undefined;
 
-  const confirmBudget =
-    date > australiaFull2026_11.asOf && date <= charges.verifiedThrough.value;
+  const confirmBudget = inFeeVerificationExtension(date);
   const primarySecond = primarySecondInstalment(id, r, confirmBudget);
   const additional =
     f?.additionalAdults === 0 || (employer && f?.religiousNominationExemption)
