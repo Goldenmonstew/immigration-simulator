@@ -324,6 +324,54 @@ test.each([
 );
 
 test.each([
+  [undefined, false],
+  ['2027-03-29', false],
+  [filing, true],
+  [before, true],
+  [from, false],
+  [after, false],
+  ['2027-04-03', false],
+] as const)(
+  'SRC-673 keeps the proposed status for a simultaneous COE with decision date %s',
+  (decisionOn, resolved) => {
+    for (const [intendedStatus, intendedStatusOn, expected] of [
+      ['transfer', filing, 'MET'],
+      ['specifiedSkilled1', filing, 'NOT_MET'],
+      ['transfer', before, 'UNKNOWN'],
+      [undefined, undefined, 'UNKNOWN'],
+    ] as const) {
+      const path = familyPath({
+        ...crossing,
+        familyStay: {
+          ...crossing.familyStay,
+          simultaneousCoe: true,
+          pending: false,
+          decisionOn,
+          decisionForFilingOn: filing,
+          sponsorStatusOn: decisionOn,
+          intendedStatus,
+          intendedStatusOn,
+        },
+      });
+      const [sponsor, transition] = path.checks;
+      expect(sponsor.status).toBe(expected);
+      expect(sponsor.sources).toContainEqual(
+        japanFamilyStay2027_04.simultaneousCoeSource,
+      );
+      expect(sponsor.sources).toContainEqual(
+        japanFamilyStay2027_04.sponsorScope.sources[0],
+      );
+      expect(transition.status).toBe(resolved ? 'MET' : 'UNKNOWN');
+      expect(path.status).toBe(resolved ? expected : 'UNKNOWN');
+      if (resolved) {
+        expect(path.summary).toContain(`provision in force on ${decisionOn}`);
+        expect(path.summary).toContain('proposed sponsor status');
+      }
+    }
+  },
+);
+
+test.each([
   [true, undefined, false, false, 'MET', 'MET'],
   [true, undefined, true, false, 'UNKNOWN', 'UNKNOWN'],
   [true, undefined, false, true, 'UNKNOWN', 'UNKNOWN'],

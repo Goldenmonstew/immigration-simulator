@@ -65,3 +65,31 @@
 ### 4. 发现与建议
 
 - 审核列出的 `pendingOn` 冗余分享和更早历史课程的分类边界仍属范围外。PD-567 记录需要进一步确认的历史和境内情形。
+
+## 审核修正（review172-2）
+
+### 1. 做了什么
+
+建议的 commit（PROGRESS 2512）为 `Fix: 按拟取得资格评估已处分的同时申请 COE（review172-2）`。
+
+| 文件 | 改动 |
+| --- | --- |
+| `packages/engine/src/japan-full-family-stay.ts` | 同时申请 COE 时，问卷、引擎和分享共用递交日的拟取得资格及其留学机构答项。施行前已处分时按处分日适用的条文核对，结果注明评估依据。跨施行日的适用规则证据不足时，过渡检查和路径汇总继续为 `UNKNOWN`。 |
+| `packages/engine/test/japan-family-stay.test.ts`、`apps/web/test/japan-questionnaire.test.tsx` | 表驱动覆盖处分日期边界、拟取得资格符合或排除、缺答与日期不符、留学机构分类、改期、本机草稿及分享回读。复现中担保人拟取得企業内転勤且尚未入境，施行前已处分时的担保资格检查由 `NOT_MET` 改为 `MET`。 |
+| `docs/SOURCES.md`、`docs/pending-details.md`、`docs/tasks/reports/172-jp-family-stay-limits.md`、`PROGRESS.md` | 补 SRC-673 与 PD-540 对应的评估口径及交付记录。 |
+
+### 2. 怎么验证的
+
+- 用 `pdftotext -f 3 -l 3 -layout` 核对 SRC-673 第2节印刷 p2（PDF p3），并用 `shasum -a 256` 核对归档摘要。原文要求同时申请时填写拟取得的资格。处分择法与未明的过渡规则见 SRC-672 附則及 SRC-555 政令第340号 p1。
+- 用 `git archive origin/main` 导出 `8e193884`，实际重新生成 17 组旧输入、草稿和链接及旧游戏存档、结局链接，核对登记的中英文输出指纹。既有基线逐项一致。
+- `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 退出码 0，共 12,106 项通过、1 项跳过，包含本轮新增的 13 项回归及旧草稿、旧链接和游戏回读。
+- `pnpm --filter web build` 退出码 0。核对了日本问卷、结果与对比静态产物，以及构建脚本产物中的新结果文案。`git diff --check` 和 `node scripts/check-sensitive.mjs --all` 通过。
+
+### 3. 没做或没验证的
+
+- Git 暂存、提交、浏览器视觉检查和 e2e 由统筹执行。沿用已归档的 SRC-673 快照。
+
+### 4. 发现与建议
+
+- 已知限制一。同一申请有有效处分日期时，模拟日移到处分之后、原状态确认日之前，分享可能随带冗余的 `pendingOn`。评估仍按有效处分日期处理。
+- 已知限制二。PD-567 以 2024-04-26 为留学机构历史分类的支持起点。更早个案即使按当时省令可确定分类，仍可能得到 `UNKNOWN`。

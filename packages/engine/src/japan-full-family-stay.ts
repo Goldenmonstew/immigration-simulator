@@ -51,7 +51,7 @@ export function japanFamilyStaySelected(
 
 export function japanFamilyStaySponsorFields(req: FamilyStayRequest) {
   if (!japanFamilyStaySelected(req)) return undefined;
-  return req.familyStay?.simultaneousCoe === true && !assessmentDecision(req)
+  return req.familyStay?.simultaneousCoe === true
     ? ({ status: 'intendedStatus', on: 'intendedStatusOn' } as const)
     : ({ status: 'sponsorStatus', on: 'sponsorStatusOn' } as const);
 }
@@ -143,7 +143,11 @@ function assessmentDecision(req: FamilyStayRequest) {
 }
 
 export function japanFamilyStaySponsorDate(req: FamilyStayRequest) {
-  return assessmentDecision(req) ?? req.applicationDate ?? req.simulationDate;
+  const filingDate = req.applicationDate ?? req.simulationDate;
+  // SRC-673 §2 (PDF p3): the proposed status belongs to the joint filing.
+  return japanFamilyStaySponsorFields(req)?.status === 'intendedStatus'
+    ? filingDate
+    : (assessmentDecision(req) ?? filingDate);
 }
 
 export function japanFamilyStayAsksInstitution(req: FamilyStayRequest) {
@@ -187,9 +191,10 @@ export function japanFamilyStayJoining(req: FamilyStayRequest) {
 }
 
 export function assessJapanFamilyStay(req: JpFullContext & FamilyStayRequest) {
-  const { L } = filingContext(req);
-  const date = japanFamilyStaySponsorDate(req);
+  const { date: filingDate, L } = filingContext(req);
+  const sponsorDate = japanFamilyStaySponsorDate(req);
   const decision = assessmentDecision(req);
+  const ruleDate = decision ?? filingDate;
   const oldIntern = japanFamilyStayOldIntern(req) === true;
   const {
     effectiveFrom,
@@ -199,7 +204,7 @@ export function assessJapanFamilyStay(req: JpFullContext & FamilyStayRequest) {
   } = japanFamilyStay2027_04;
   const { qualifyingOptions, excludedBefore, excludedFrom, introducedFrom } =
     sponsorScope.value;
-  const amended = !oldIntern && date >= effectiveFrom.value;
+  const amended = !oldIntern && ruleDate >= effectiveFrom.value;
   const simultaneous =
     japanFamilyStaySponsorFields(req)?.status === 'intendedStatus';
   const sponsor = japanFamilyStaySponsorOn(req);
@@ -208,15 +213,14 @@ export function assessJapanFamilyStay(req: JpFullContext & FamilyStayRequest) {
   const excludedInstitution = studentInstitutionExcludedForEntry(institution);
   const outsideLandingCriteria =
     institution === 'otherExcludedEducationInstitution';
-  const historicalInstitution = date < studentSponsor.firstSupportedOn;
-  const joining =
-    req.familyStay?.simultaneousCoe === true
-      ? true
-      : oldIntern
-        ? false
-        : japanFamilyStayJoining(req);
+  const historicalInstitution = ruleDate < studentSponsor.firstSupportedOn;
+  const joining = simultaneous
+    ? true
+    : oldIntern
+      ? false
+      : japanFamilyStayJoining(req);
   const newStatus = introducedFrom.some((status) => status === sponsor);
-  const notYetAvailable = newStatus && date < effectiveFrom.value;
+  const notYetAvailable = newStatus && ruleDate < effectiveFrom.value;
   const newStatusUnderFormerRules = oldIntern && newStatus && !notYetAvailable;
   const excluded =
     notYetAvailable ||
@@ -302,13 +306,13 @@ export function assessJapanFamilyStay(req: JpFullContext & FamilyStayRequest) {
     );
   else if (simultaneous && allowed === undefined)
     evidenceNote = L(
-      `请确认本次同时申请中担保人在 ${date} 拟申请的在留资格。`,
-      `Confirm the status of residence the sponsor is applying for in the simultaneous COE application on ${date}.`,
+      `请确认本次同时申请中担保人在 ${sponsorDate} 拟申请的在留资格。`,
+      `Confirm the status of residence the sponsor is applying for in the simultaneous COE application on ${sponsorDate}.`,
     );
   else if (allowed === undefined)
     evidenceNote = L(
-      `请确认担保人在 ${date} 当天实际持有的在留资格。`,
-      `Confirm the status of residence held by the sponsor on ${date}.`,
+      `请确认担保人在 ${sponsorDate} 当天实际持有的在留资格。`,
+      `Confirm the status of residence held by the sponsor on ${sponsorDate}.`,
     );
   else if (!simultaneous && notYetAvailable)
     evidenceNote = L(
@@ -438,22 +442,27 @@ export function assessJapanFamilyStay(req: JpFullContext & FamilyStayRequest) {
     ' ' +
     (oldIntern
       ? L(
-          `此路径按施行前规则核对 ${date} 的担保资格。`,
-          `This pathway checks the sponsor’s status on ${date} under the former rules.`,
+          `此路径按施行前规则核对 ${sponsorDate} 的担保资格。`,
+          `This pathway checks the sponsor’s status on ${sponsorDate} under the former rules.`,
         )
       : decision
-        ? L(
-            `此路径按处分日 ${decision} 的条文与担保资格核对。`,
-            `This pathway checks the sponsor’s status and provision in force on the decision date, ${decision}.`,
-          )
-        : simultaneous
+        ? simultaneous
           ? L(
-              `担保人与家属同时申请 COE 时，按 ${date} 生效的条文核对拟取得的担保资格。`,
-              `For simultaneous COE applications, the proposed sponsor status is checked under the provision in force on ${date}.`,
+              `此路径按处分日 ${decision} 生效的条文核对同时申请 COE 时拟取得的担保资格。`,
+              `This pathway checks the proposed sponsor status for the simultaneous COE applications under the provision in force on ${decision}.`,
             )
           : L(
-              `受扶养配偶或子女的担保人在留资格按 ${date} 当天生效的条文核对。`,
-              `The sponsor’s status for a dependent spouse or child is checked under the provision in force on ${date}.`,
+              `此路径按处分日 ${decision} 的条文与担保资格核对。`,
+              `This pathway checks the sponsor’s status and provision in force on the decision date, ${decision}.`,
+            )
+        : simultaneous
+          ? L(
+              `担保人与家属同时申请 COE 时，按 ${ruleDate} 生效的条文核对拟取得的担保资格。`,
+              `For simultaneous COE applications, the proposed sponsor status is checked under the provision in force on ${ruleDate}.`,
+            )
+          : L(
+              `受扶养配偶或子女的担保人在留资格按 ${ruleDate} 当天生效的条文核对。`,
+              `The sponsor’s status for a dependent spouse or child is checked under the provision in force on ${ruleDate}.`,
             ));
   return pathway;
 }

@@ -1,6 +1,6 @@
 import { Children, isValidElement, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { afterEach, expect, test, vi } from 'vitest';
+import { afterEach, assert, expect, test, vi } from 'vitest';
 import {
   evidenceDateOrders,
   prEvidence,
@@ -3922,6 +3922,115 @@ test('family stay disposition and former Technical Intern evidence follow the ap
   edit('family-stay-decisionOn', '2027-04-01');
   expect(path().status).toBe('MET');
 });
+
+test.each([
+  ['transfer', undefined, 'MET'],
+  ['specifiedSkilled1', undefined, 'NOT_MET'],
+  ['familyStayStudent', undefined, 'UNKNOWN'],
+  ['familyStayStudent', 'otherEducationInstitution', 'MET'],
+  ['familyStayStudent', 'japaneseLanguageInstitution', 'NOT_MET'],
+  ['familyStayStudent', 'otherExcludedEducationInstitution', 'NOT_MET'],
+] as const)(
+  'family stay uses and shares the proposed status after simultaneous COE disposition: %s / %s',
+  (intendedStatus, institution, expected) => {
+    const filing = '2027-03-10';
+    const simulation = '2027-04-02';
+    const decision = '2027-03-30';
+    let draft: JapanDraft = {
+      ...jp.createDraft(),
+      completed: true,
+      familyStay: {
+        selected: true,
+        sponsorStatus: 'familyStayNoQualifyingStatus',
+        sponsorStatusOn: decision,
+      },
+    };
+    const edit = (key: string, value: string) => {
+      form(draft, (patch) => {
+        draft = { ...draft, ...patch };
+      });
+      fields.get(`jp-${key}`)!({ target: { value } });
+    };
+    const path = (answers = draft) =>
+      jp.run(answers, 'en').columns[0].pathways[0];
+    const rawFamilyStay = (link: string) =>
+      JSON.parse(Buffer.from(link, 'base64url').toString()).draft.familyStay;
+
+    edit('simulationDate', simulation);
+    edit('applicationDate', filing);
+    edit('family-stay-simultaneousCoe', 'yes');
+    edit('family-stay-pending', 'no');
+    expect(path().checks[1].pendingDetails).toEqual(['PD-565']);
+    edit('family-stay-intendedStatus', intendedStatus);
+    form(draft);
+    expect(fields.has('jp-family-stay-studentInstitution')).toBe(
+      intendedStatus === 'familyStayStudent',
+    );
+    if (institution) edit('family-stay-studentInstitution', institution);
+    expect(path().checks.map(({ status }) => status)).toEqual([
+      expected,
+      'UNKNOWN',
+    ]);
+
+    edit('family-stay-decisionOn', decision);
+    expect(form(draft)).toContain(`simultaneous COE application on ${filing}`);
+    expect(fields.has('jp-family-stay-sponsorStatus')).toBe(false);
+    expect(fields.has('jp-family-stay-oldInternChange')).toBe(false);
+    expect(fields.has('jp-family-stay-joiningFromAbroad')).toBe(false);
+    expect(path().checks.map(({ status }) => status)).toEqual([expected, 'MET']);
+    expect(path().status).toBe(expected);
+    const recorded = structuredClone(draft.familyStay);
+    const link = encodeDraft(jp, draft);
+    const shared = {
+      selected: true,
+      simultaneousCoe: true,
+      intendedStatus,
+      intendedStatusOn: filing,
+      pending: false,
+      pendingOn: simulation,
+      pendingForFilingOn: filing,
+      decisionOn: decision,
+      decisionForFilingOn: filing,
+      ...(institution && {
+        studentInstitution: institution,
+        studentInstitutionOn: filing,
+        studentInstitutionForIntended: true,
+      }),
+    };
+    expect(rawFamilyStay(link)).toEqual(shared);
+    const recovered = linkedResultDraft(jp, '#s=' + link)?.draft;
+    assert(recovered);
+    expect(recovered.familyStay).toEqual(shared);
+    expect(path(recovered)).toEqual(path());
+    expect(jp.run(recovered, 'zh-CN').columns[0].pathways[0].summary).toContain(
+      `按处分日 ${decision} 生效的条文核对同时申请 COE 时拟取得的担保资格`,
+    );
+
+    edit('family-stay-decisionOn', '2027-04-01');
+    expect(path().checks.map(({ status }) => status)).toEqual([
+      expected,
+      'UNKNOWN',
+    ]);
+    expect(path().status).toBe('UNKNOWN');
+    expect(rawFamilyStay(encodeDraft(jp, draft))).toEqual({
+      ...shared,
+      decisionOn: '2027-04-01',
+    });
+    edit('family-stay-decisionOn', decision);
+    edit('applicationDate', '2027-03-11');
+    expect(path().checks[0].status).toBe('UNKNOWN');
+    expect(rawFamilyStay(encodeDraft(jp, draft))).toEqual({
+      selected: true,
+      simultaneousCoe: true,
+    });
+    expect(
+      readStoredDraft(jp, jp.storedAnswers!.encode(draft))?.familyStay,
+    ).toEqual(recorded);
+    edit('applicationDate', filing);
+    expect(encodeDraft(jp, draft)).toBe(link);
+    expect(path()).toEqual(path(recovered));
+  },
+);
 
 test('family stay Q41 institution answer is private while the Student path or its date is inactive', () => {
   let draft: JapanDraft = {
