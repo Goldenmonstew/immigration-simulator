@@ -670,7 +670,7 @@ export interface UsFeeAnswers {
     | 'sij'
     | 'parole'
     | 'i94';
-  pendingI485AdvanceParole?: boolean;
+  returnedOnAdvanceParoleWithPendingI485?: boolean;
 }
 
 export interface UsFullRequest extends Partial<

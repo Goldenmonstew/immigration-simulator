@@ -571,6 +571,12 @@ export function decodeUnitedStatesDraft(
       !usPathways.includes(value.pathway as never))
   )
     return undefined;
+  // The legacy answer described applying for a travel document. It is not
+  // mapped to the new question, for either a yes or a no.
+  if (isRecord(value.fees)) {
+    const answer = value.fees.returnedOnAdvanceParoleWithPendingI485;
+    if (answer !== undefined && typeof answer !== 'boolean') return undefined;
+  }
   const draft = migrateUnitedStatesDates(value as unknown as UsDraft);
   // Stored answers must have the types the questions write.
   if (

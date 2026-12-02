@@ -1173,11 +1173,15 @@ const messages = {
   ],
   'us.field.travelForm': ['出行证件申请', 'Travel document application'],
   'us.field.hr1': ['H.R. 1 附加费项目', 'H.R. 1 fee item'],
-  'us.field.pendingI485AdvanceParole': [
-    '持待决 I-485 临时出境后以 advance parole 返美',
-    'Returning on advance parole after temporary travel with a pending I-485',
+  'us.field.returnedOnAdvanceParoleWithPendingI485': [
+    '是否已在 I-485 待决期间临时出境，并实际凭 advance parole 返美？',
+    'Did you return on advance parole after temporary travel with a pending I-485?',
   ],
 
+  'us.hint.returnedOnAdvanceParoleWithPendingI485': [
+    '按实际返美情况作答。若此前回答的是是否申领过 advance parole 文件，请重新确认。',
+    'Answer based on your actual return. If you previously answered whether you applied for an advance parole document, please answer this question again.',
+  ],
   'us.hint.simulationDate': [
     '按这一天判断能否递交或返美，默认今天。',
     'Eligibility to file or return is tested on this date. It starts as today.',

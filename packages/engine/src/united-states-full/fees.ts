@@ -50,6 +50,12 @@ export function usesUsHr1FilingOn(
   );
 }
 
+export function usesUsAdvanceParoleReturn(
+  item: UsFeeAnswers['hr1'],
+): item is 'parole' {
+  return item === 'parole';
+}
+
 export function feeChecks(
   request: UsFullRequest,
   category: AdjustmentCategory,
@@ -534,15 +540,16 @@ export function feeChecks(
     sij: hr1.sij,
     i94: hr1.i94[period],
   };
-  if (a?.hr1 === 'asylum-annual') {
+  const hr1Item = a?.hr1;
+  if (hr1Item === 'asylum-annual') {
     checks.push(
       fee('HR1', 'H.R. 1', undefined, s.hr1AsylumAnnualFee, 'PD-276', [
         '庇护待决年费须在 USCIS 发出个别缴费通知后缴纳，金额和期限以该通知为准。',
         'Wait for the individual USCIS notice, which gives the amount and due date for the annual asylum fee.',
       ]),
     );
-  } else if (a?.hr1 === 'parole') {
-    const exception = a.pendingI485AdvanceParole;
+  } else if (usesUsAdvanceParoleReturn(hr1Item)) {
+    const exception = a?.returnedOnAdvanceParoleWithPendingI485;
     const detail: [string, string] =
       exception === false
         ? [
@@ -550,8 +557,8 @@ export function feeChecks(
             'The amount depends on the actual grant of parole and any other exceptions. Follow the agency’s instructions if it notifies you of conditional approval or requests payment.',
           ]
         : [
-            '假释费在实际获准假释时触发。请确认是否为持待决 I-485 临时出境后返美，或是否适用其他法定例外。收到有条件批准或缴费通知后，请按主管机关指示核对金额。',
-            'The fee is triggered by the actual grant of parole. Please confirm whether you are returning from temporary travel with a pending I-485 or qualify for another exception. Follow the agency’s instructions if it notifies you of conditional approval or requests payment.',
+            '假释费在实际获准假释时触发。请确认是否持待决 I-485 临时出境后实际凭 advance parole 返美，或是否适用其他法定例外。若先前只回答了是否申领旅行文件，请按新问题重新确认。收到有条件批准或缴费通知后，请按主管机关指示核对金额。',
+            'The fee is triggered by the actual grant of parole. Please confirm whether you actually returned on advance parole after temporary travel with a pending I-485 or qualify for another exception. If you answered the earlier question about applying for the travel document, please answer the new question. Follow the agency’s instructions if it notifies you of conditional approval or requests payment.',
           ];
     checks.push(
       fee(
@@ -563,8 +570,8 @@ export function feeChecks(
         exception === true ? undefined : detail,
       ),
     );
-  } else if (a?.hr1) {
-    checks.push(fee('HR1', 'H.R. 1', feesByType[a.hr1], s.hr1Fee));
+  } else if (hr1Item) {
+    checks.push(fee('HR1', 'H.R. 1', feesByType[hr1Item], s.hr1Fee));
   }
   if (!filedI485On)
     checks.push(

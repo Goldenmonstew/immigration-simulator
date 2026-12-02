@@ -156,7 +156,7 @@
 | SRC-418 | GUIDANCE | 柏林 LEA：子女定居 | https://service.berlin.de/dienstleistung/324863/ | 见法令版本或页面 | 2026-11-23 | `policy-sources/2026-11-23-de-berlin-kinder.html`（sha256 `2a6956a55229243868c941321fada34e143527282f3477876fc0548e17d987ed`） | archived |
 | SRC-419 | GUIDANCE | 柏林 LEA：一般定居 | https://service.berlin.de/dienstleistung/121864/ | 见法令版本或页面 | 2026-11-23 | `policy-sources/2026-11-23-de-berlin-allgemein.html`（sha256 `affbc74703ad239268048fa150557ac141b8402c7ec29f080599146561f87dc2`） | archived |
 | SRC-420 | LAW | 欧盟蓝卡年度公告与联邦政府蓝卡指南 | https://www.bundesanzeiger.de/pub/publication/6yuuiNCa7LgGKapMrQK/content/6yuuiNCa7LgGKapMrQK/BAnz%20AT%2004.12.2024%20B2.pdf ；https://www.bundesanzeiger.de/pub/publication/REViP4bN6jVdpGxPaiQ/content/REViP4bN6jVdpGxPaiQ/BAnz%20AT%2018.12.2025%20B3.pdf?inline= ；https://www.make-it-in-germany.com/en/visa-recognition/visa-types/eu-blue-card ；https://www.make-it-in-germany.com/fileadmin/1_Rebrush_2022/a_Fachkraefte/PDF-Dateien/3_Visum_u_Aufenthalt/Visagrafik_DE/Visum_Blaue_Karte_DE.pdf | 见法令版本或页面 | 2026-11-23；2026-12-01 补存正式网页 | `policy-sources/2026-11-23-de-banz-2025-b2-blaue-karte.pdf`（sha256 `94d6acc095c1552c24f312f46f08c39e20b08614cf760234dcf63b8962ac8035`）；`policy-sources/2026-11-23-de-banz-2026-b3-blaue-karte.pdf`（sha256 `8524b487983b3169780d7a6a43b0a252d2fc894f85873b79e461782788443359`）；`policy-sources/2026-11-23-de-mig-blue-card.html`（sha256 `5d3acfb4f47ca1398d1bf816fc529c3ee3dafad077141925dd1df93405e12db0`）；`policy-sources/2026-11-23-de-mig-blue-card.pdf`（sha256 `db66bcc9c89139a14aaf2df1784f24bff3bb6f12453118f5b5dad4a3e8e4c53e`）；`policy-sources/2026-12-01-de-mig-blue-card.html`（sha256 `47df3d63e5e7fc4ac575fbb9431f4a34df9b3e792c720299203571f474c6c28a`） | archived；dynamic（`policy-sources/2026-11-23-de-mig-blue-card.html`：旧人机验证页，仅留作抓取记录；使用 2026-12-01 存档的正式网页） |
-| SRC-421 | GUIDANCE | 联邦政府 Make it in Germany：Niederlassungserlaubnis | https://www.make-it-in-germany.com/de/ankommen-bleiben/dauerhaft-in-deutschland/niederlassungserlaubnis | 见法令版本或页面 | 2026-11-23 | `policy-sources/2026-11-23-de-mig-niederlassung.html`（sha256 `5911fc677405996f74d6c9a78781abf64041c0d853ac81d68b3d14cc10a1d32b`） | archived；dynamic（快照本身是人机验证页，需在浏览器中重抓） |
+| SRC-421 | GUIDANCE | 联邦政府 Make it in Germany：Niederlassungserlaubnis | https://www.make-it-in-germany.com/de/ankommen-bleiben/dauerhaft-in-deutschland/niederlassungserlaubnis | 见法令版本或页面 | 2026-12-02 | `policy-sources/2026-12-02-de-mig-niederlassung.html`（sha256 `94aa485d056dd68503a72035170ec79e65ef7406e9eb2568d9adce133326399a`） | archived（浏览器渲染后保存的 DOM 副本） |
 | SRC-422 | LAW | FreizügG/EU（自由流动及永久居住权） | https://www.gesetze-im-internet.de/freiz_gg_eu_2004/BJNR198600004.html | 见法令版本或页面 | 2026-11-23 | `policy-sources/2026-11-23-de-freizuegg.html`（sha256 `4010331cd271bc0fd567da66800308e3ada3bb44151364b48d7882e2f79fb95c`） | archived |
 | SRC-423 | LAW | SGB VI §§ 35、235（法定退休年龄） | https://www.gesetze-im-internet.de/sgb_6/__235.html ；https://www.gesetze-im-internet.de/sgb_6/__35.html | 见法令版本或页面 | 2026-11-23 | `policy-sources/2026-11-23-de-sgb-vi-235.html`（sha256 `7e28241d059e66b768e49e975d76c7eff5f653e651c7377d2fc1ea904434837d`）；`policy-sources/2026-11-23-de-sgb-vi-35.html`（sha256 `a052a5b5df1022621ea30ee4037a49df4aa1e5866b958f2d7bceb5222102b76b`） | archived |
 | SRC-424 | LAW | BZRG §§ 46、51、52（前科消除与使用限制） | https://www.gesetze-im-internet.de/bzrg/__46.html ；https://www.gesetze-im-internet.de/bzrg/__51.html ；https://www.gesetze-im-internet.de/bzrg/__52.html | 见法令版本或页面 | 2026-11-23 | `policy-sources/2026-11-23-de-bzrg-46.html`（sha256 `9d2a3ca683d8e74681292904a93aa51855b2d8b5876ce473369417f1c866581b`）；`policy-sources/2026-11-23-de-bzrg-51.html`（sha256 `a3b0a67578dcd312767f41a843782aa0324ba9e6cb8a8c30b65dedf71e81e1f7`）；`policy-sources/2026-11-23-de-bzrg-52.html`（sha256 `2bdc30d4afbc8f2a6ece95b8d569ce2713577cb529b46ea1b7f97d77f37c0d70`） | archived |
@@ -503,6 +503,8 @@
 | SRC-685 | GUIDANCE | 爱尔兰企业部旧就业许可公告汇编：2021-12-17 司法部延期公告及 2021-12-24 给雇主的通知 | https://enterprise.gov.ie/en/what-we-do/workplace-and-skills/employment-permits/latest-updates/archived-employment-permits-notices.html | 各条日期见正文 | 2026-12-01 | `policy-sources/2026-12-01-ie-dete-archived-employment-notices.html`（sha256 `f21c2f63a7821aa7820037bffb3fa47777a86ccda3649d14c6fa8af18bfcec44`） | todo |
 | SRC-686 | POLICY | European Migration Network 爱尔兰联络点 2020 年移民与庇护年度报告，§3.3（PDF p77、印刷 p48）：确认第四次公告发布日期及自动延期沿用原条件 | https://emn.ie/wp-content/uploads/2022/07/ARM-2020-Ireland.pdf | 2022-07-20 | 2026-12-01 | `policy-sources/2022-07-20-ie-emn-migration-report-2020.pdf`（sha256 `63a673d787b9fcfdfc41c037b7d11a6c0d5a41deef728f874a5791471ba66354`） | todo |
 | SRC-700 | LAW | 澳大利亚 · Visas Attracting a Non-Internet Application Charge 2016/099（IMMI 16/099，F2016L01779）及现行登记 | https://www.legislation.gov.au/F2016L01779/asmade/2016-11-18/text/original/pdf ；https://www.legislation.gov.au/F2016L01779/latest/details | 2016-11-18（登记及生效） | 2026-12-02 | `policy-sources/2026-12-02-au-immi-16-099-non-internet-charge.pdf`（sha256 `dd1802e9412dd5b55adc2d71fc86a677ca58907b978bf953cc990f201655fb05`）、`policy-sources/2026-12-02-au-immi-16-099-register.html`（sha256 `9491b762d75bb3e058f26ca442e90ebbe7902da86df21c953bce42b0fc790d18`） | dynamic（`policy-sources/2026-12-02-au-immi-16-099-register.html`：现行版本登记页） |
+| SRC-715 | LAW | Immigration Rules Appendix Finance（账户、连续持有证明、资助与贷款） | https://www.gov.uk/guidance/immigration-rules/immigration-rules-appendix-finance | 2025-04-09 | 2026-12-02 | `policy-sources/2026-12-02-uk-immigration-rules-appendix-finance.html`（sha256 `28082be5f4c8d1435ce1f706df8f3c0fd1f414133863c570494461dd11c35b77`） | archived |
+| SRC-716 | LAW | Statement of Changes to the Immigration Rules HC 1333，accessible HTML（Student 旧档，Implementation、APP ST3–ST5） | https://www.gov.uk/government/publications/statement-of-changes-to-the-immigration-rules-hc-1333-14-october-2025/statement-of-changes-to-the-immigration-rules-hc-1333-14-october-2025-accessible-version | 2025-10-14 | 2026-12-02 | `policy-sources/2026-12-02-uk-hc1333-statement-of-changes.html`（sha256 `783371d4347fd74b418e8fbe62b48d4c3d3f43bfef4afcd29dbc6b8934fc20f3`） | archived |
 
 ## 登记备注（按 SRC）
 
@@ -949,7 +951,7 @@ UKCISA 是英国国际学生事务委员会。下列页面抓取于 2026-11-19�
 ## SRC-051 Appendix Student
 
 - [单页 Content API](https://www.gov.uk/api/content/guidance/immigration-rules/immigration-rules-appendix-student)的 `public_updated_at` 为 `2026-11-30T07:36:53+00:00`，最近 `details.change_history` 为 HC 584，快照元数据同值。ST 12.3 生活费和 ST 12.4 住宿订金抵扣上限自 2026-11-30 按 SRC-048 `#implementation`、`#app-st8`–`#app-st10` 生效。
-- ST 12.3（生活费表）与 ST 12.4（住宿订金）见 `#financial-requirement-for-a-student`。SRC-048 的过渡条款保留生效前已递交申请的旧规则。模拟器未计算 Student 签证生活费证明额。
+- ST 12.3（生活费表）与 ST 12.4（住宿订金）见 `#financial-requirement-for-a-student`。SRC-048 的过渡条款保留生效前已递交申请的旧规则。资金核对按 Student 主申请人记录的实际递交日择档。境内持许可居住及 Student Union Sabbatical Officer 豁免见 ST 12.1–12.2。未付学费与寄宿费、课程月数向上取整、认可订金和缴费证明见 ST 12.3–12.5。账户连续持有、贷款及官方资助见 ST 12.6 与 SRC-715。ST 12.7 由决策人员评估递交后用途。
 - `#period-and-conditions-of-grant-for-a-student`：ST 25.1(b)（工作条件）、ST 25.2–25.3 及附表（按 CAS 课程期及课程类型计算许可收尾期）。
 - `#work-conditions-for-a-student`：ST 26.1（快照写作 `ST26.1.`）及表格（担保人及课程决定学期工时和非学期工作条件），ST 26.2–26.3（实习及特定选举职位）、ST 26.5–26.6、26.8（禁止工作及例外）。
 
@@ -2502,9 +2504,9 @@ BMG §§ 17、19、27 涵盖通常登记期限、住房提供者的证明及例�
 
 ### SRC-421 联邦政府 Make it in Germany：Niederlassungserlaubnis
 
-使用联邦政府定居指南各路径的小节交叉核对一般、技术人员和蓝卡定居。
-
-- `policy-sources/2026-11-23-de-mig-niederlassung.html` → <https://www.make-it-in-germany.com/de/ankommen-bleiben/dauerhaft-in-deutschland/niederlassungserlaubnis>
+- 2026-12-02 取得并保存浏览器渲染后的德文 DOM，正文用于交叉核对 Fachkräfte、Blaue Karte EU 和德国毕业者的定居条件。该页没有单列 AufenthG § 9 一般定居标准，页末的五年和 60 个月属于 § 9a Daueraufenthalt-EU 小节。一般定居以 SRC-100 §§ 2、9 为准。
+- `policy-sources/2026-12-02-de-mig-niederlassung.html` → <https://www.make-it-in-germany.com/de/ankommen-bleiben/dauerhaft-in-deutschland/niederlassungserlaubnis>
+- `policy-sources/2026-11-23-de-mig-niederlassung.html` 是人机验证页，仅保留作抓取记录，不作规则依据。
 
 ### SRC-422 FreizügG/EU（自由流动及永久居住权）
 
@@ -3857,3 +3859,11 @@ Details 列 C23（F2026C00596）。同日复取正文，SHA-256 与 SRC-209 快�
 - `policy-sources/2026-12-02-au-immi-16-099-non-internet-charge.pdf` → <https://www.legislation.gov.au/F2016L01779/asmade/2016-11-18/text/original/pdf>
 - `policy-sources/2026-12-02-au-immi-16-099-register.html` → <https://www.legislation.gov.au/F2016L01779/latest/details>
 
+### SRC-715 Appendix Finance
+
+- FIN 1–5 说明递交日外币换算、合资格机构和账户、资金可由谁合法控制。FIN 7.1–7.3 `#dates-of-financial-evidence` 规定最新账户证明须在递交前 31 天内，并以其截止余额日向前计算完整持有期间。FIN 8.1–8.3 规定立即可用的合资格账户、官方资助、合资格学生贷款可组合使用。
+- FIN 9.1–9.2 `#evidence-of-financial-sponsorship-or-student-loans-for-students` 规定 CAS 或资助函及贷款证明，贷款函最长可距递交 6 个月。资金资格需按原件核实，ST 12.6 的 28 天持有期用于依赖的账户资金。
+
+### SRC-716 HC 1333 accessible
+
+- `#implementation` 的 2025-11-11 批次包含 APP ST3–ST5，并保留此前申请使用 2025-11-10 规则。`#changes-to-appendix-student` APP ST3–ST5 将伦敦、伦敦外及住宿订金上限分别调整为 £1529、£1171、£1529。SRC-048 APP ST8–ST10 给出下一次切换。

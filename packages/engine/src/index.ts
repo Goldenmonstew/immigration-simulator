@@ -21,6 +21,12 @@ export type {
   SourceRef,
 } from '@uk-immigration/policy-data';
 export { evaluate, RULE_SETS } from './evaluate';
+export {
+  activeUkStudentFunds,
+  evaluateUkStudentFunds,
+  ukStudentFundsFields,
+  usesUkStudentFunds,
+} from './rules/current-law/student-funds';
 export { RULES } from './rules';
 export { withRuleSet } from './rule';
 export { hasSettledSkilledWorkerPartner } from './rules/current-law/shared';
@@ -355,6 +361,7 @@ export {
   usApplicationMethod,
   usHomeResidenceFields,
   usesUsEb5Postmark,
+  usesUsAdvanceParoleReturn,
   usesUsHr1FilingOn,
   usesUsNvcFilingOpening,
 } from './united-states-full';

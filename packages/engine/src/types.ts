@@ -5,6 +5,7 @@ import type {
   RuleSetId,
   RULE_SET_IDS,
   SourceRef,
+  ukStudentFunds,
 } from '@uk-immigration/policy-data';
 
 /** YYYY-MM-DD */
@@ -84,11 +85,29 @@ export interface PersonTimeline {
   partnerSpecifiedBenefit?: boolean;
 }
 
+export interface UkStudentFundsAnswers {
+  appliedOn?: IsoDate;
+  applicationKind?: (typeof ukStudentFunds.exemptions.applicationKinds)[number];
+  residenceFrom?: IsoDate;
+  studyType?: (typeof ukStudentFunds.course.types)[number];
+  courseMonths?: number;
+  outstandingFees?: number;
+  accommodationDeposit?: number;
+  cash?: number;
+  cashFrom?: IsoDate;
+  cashThrough?: IsoDate;
+  officialSponsorship?: number;
+  studentLoan?: number;
+  loanLetterOn?: IsoDate;
+}
+
 export interface ImmigrationEpisode {
   route: Route;
   role: 'MAIN' | 'DEPENDANT';
   validFrom: IsoDate;
   validTo: IsoDate;
+  /** Application evidence for a main Student grant, separate from settlement. */
+  studentFunds?: UkStudentFundsAnswers;
   /** SOC 2020 code of the sponsored job, e.g. '6135' care worker. */
   socCode?: string;
   /** Sponsored salary in GBP per year. */
@@ -374,6 +393,8 @@ type LegacyRuleSetId = (typeof RULE_SET_IDS)[number];
 
 export interface SimulationResult {
   policyAsOf: IsoDate;
+  /** Main Student application checks, independent of any settlement outcome. */
+  studentFundsChecks?: RuleOutcome[];
   /** Only evaluated rule sets have entries. */
   byRuleSet: Partial<Record<LegacyRuleSetId, SettlementAssessment>> &
     Record<Exclude<RuleSetId, LegacyRuleSetId>, SettlementAssessment>;

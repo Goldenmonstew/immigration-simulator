@@ -1469,15 +1469,23 @@ describe('admission, fees and pathway results', () => {
           }),
         );
 
-        for (const pendingI485AdvanceParole of [undefined, false, true]) {
+        for (const returnedOnAdvanceParoleWithPendingI485 of [
+          undefined,
+          false,
+          true,
+        ]) {
           const parole = condition(
             {
               ...request,
-              fees: { ...dates, hr1: 'parole', pendingI485AdvanceParole },
+              fees: {
+                ...dates,
+                hr1: 'parole',
+                returnedOnAdvanceParoleWithPendingI485,
+              },
             },
             'C44-HR1',
           );
-          if (pendingI485AdvanceParole === true) {
+          if (returnedOnAdvanceParoleWithPendingI485 === true) {
             expect(parole).toMatchObject({
               status: 'MET',
               explanation: 'Scheduled form fee: USD 0.',
@@ -1489,7 +1497,7 @@ describe('admission, fees and pathway results', () => {
               pendingDetails: ['PD-276'],
             });
             expect(parole.explanation).toContain(
-              pendingI485AdvanceParole === false
+              returnedOnAdvanceParoleWithPendingI485 === false
                 ? 'other exceptions'
                 : 'confirm whether',
             );

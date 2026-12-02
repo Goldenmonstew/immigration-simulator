@@ -1,0 +1,175 @@
+import { expect, test } from 'vitest';
+import {
+  evaluate,
+  evaluateUkStudentFunds,
+  type ImmigrationEpisode,
+  type PersonTimeline,
+  type UkStudentFundsAnswers,
+} from '../src';
+
+const student: ImmigrationEpisode = {
+  route: 'STUDENT',
+  role: 'MAIN',
+  validFrom: '2027-01-01',
+  validTo: '2028-01-01',
+};
+const timeline: PersonTimeline = {
+  dateOfBirth: '2001-01-01',
+  nationality: 'IND',
+  episodes: [],
+  absences: [],
+  benefits: [],
+  incomeYears: [],
+  relationships: [],
+  criminalRecord: [],
+  immigrationBreaches: [],
+};
+const base: UkStudentFundsAnswers = {
+  appliedOn: '2026-11-30',
+  applicationKind: 'entry-clearance',
+  studyType: 'london',
+  courseMonths: 9,
+  outstandingFees: 500,
+  accommodationDeposit: 2000,
+  cash: 0,
+  officialSponsorship: 0,
+  studentLoan: 0,
+};
+
+function assess(answers: UkStudentFundsAnswers, episode = student) {
+  return evaluate({
+    simulationDate: '2027-02-01',
+    locale: 'en',
+    timeline: {
+      ...timeline,
+      episodes: [{ ...episode, studentFunds: answers }],
+    },
+  });
+}
+
+const check = (answers: UkStudentFundsAnswers) =>
+  evaluateUkStudentFunds([{ ...student, studentFunds: answers }], 'en')[0];
+
+test.each([
+  ['2026-11-29', 'london', 12732, 1529],
+  ['2026-11-30', 'london', 13060, 1570],
+  ['2026-11-29', 'outside-london', 9510, 1529],
+  ['2026-11-30', 'outside-london', 9757, 1570],
+] as const)(
+  'Student rates and deposit caps for filing on %s in %s',
+  (appliedOn, studyType, amount, cap) => {
+    const answers = {
+      ...base,
+      appliedOn,
+      studyType,
+      courseMonths: 10.25,
+      officialSponsorship: amount,
+    };
+    const meets = check(answers);
+    expect(meets).toMatchObject({
+      status: 'PASS',
+      explanation: expect.stringContaining(`cap £${cap}`),
+    });
+    expect(meets.explanation).toContain(`Funds to show: £${amount} `);
+    expect(
+      check({ ...answers, officialSponsorship: amount - 0.01 }).status,
+    ).toBe('FAIL');
+    expect(meets.sources.map(({ srcId }) => srcId)).toContain(
+      appliedOn === '2026-11-29' ? 'SRC-716' : 'SRC-048',
+    );
+  },
+);
+
+test('Student course length rounds up and boarding uses fees rather than monthly costs', () => {
+  expect(
+    check({ ...base, courseMonths: 1.1, accommodationDeposit: 0 }).explanation,
+  ).toContain('Funds to show: £3640');
+  const boarding = {
+    ...base,
+    studyType: 'boarding',
+    courseMonths: undefined,
+    outstandingFees: 6000,
+    accommodationDeposit: 0,
+    officialSponsorship: 6000,
+  } as const;
+  expect(check(boarding)).toMatchObject({
+    status: 'PASS',
+    explanation: expect.stringContaining('Funds to show: £6000'),
+  });
+});
+
+test.each([
+  ['2026-10-03', '2026-10-30', 'PASS'],
+  ['2026-10-04', '2026-10-30', 'FAIL'],
+  ['2026-10-02', '2026-10-29', 'FAIL'],
+  ['2026-11-04', '2026-12-01', 'FAIL'],
+  [undefined, '2026-10-30', 'UNKNOWN'],
+] as const)(
+  'Student account evidence from %s through %s is %s at filing',
+  (cashFrom, cashThrough, status) => {
+    const evidence = { ...base, cash: 13060, cashFrom, cashThrough };
+    expect(check(evidence).status).toBe(status);
+  },
+);
+
+test('Student proof combines dated account funds, eligible sponsorship, and a valid loan', () => {
+  const mixed = {
+    ...base,
+    cash: 3060,
+    cashFrom: '2026-10-03',
+    cashThrough: '2026-10-30',
+    officialSponsorship: 4000,
+    studentLoan: 6000,
+    loanLetterOn: '2026-05-30',
+  };
+  expect(check(mixed).status).toBe('PASS');
+  expect(check({ ...mixed, loanLetterOn: '2026-05-29' }).status).toBe('FAIL');
+  expect(check({ ...mixed, loanLetterOn: undefined }).status).toBe('UNKNOWN');
+  expect(
+    check({
+      ...base,
+      cash: undefined,
+      studentLoan: undefined,
+      officialSponsorship: 13060,
+    }).status,
+  ).toBe('PASS');
+  expect(check({ ...base, cash: undefined }).status).toBe('UNKNOWN');
+  expect(check(base).status).toBe('FAIL');
+});
+
+test('Student exemptions, missing answers and out-of-range historical applications stay distinct', () => {
+  expect(
+    check({ appliedOn: base.appliedOn, applicationKind: 'sabbatical' }).status,
+  ).toBe('PASS');
+  const stay = {
+    ...base,
+    applicationKind: 'permission-to-stay',
+    residenceFrom: '2025-11-30',
+  } as const;
+  expect(check(stay).status).toBe('PASS');
+  expect(check({ ...stay, appliedOn: '2026-11-29' }).status).toBe('FAIL');
+  expect(check({ ...stay, residenceFrom: undefined }).status).toBe('UNKNOWN');
+  expect(check({ ...base, appliedOn: '2025-11-10' })).toMatchObject({
+    status: 'UNKNOWN',
+    pendingDetails: ['PD-573'],
+  });
+  expect(check({ ...base, appliedOn: '2025-11-11' }).explanation).toContain(
+    'cap £1529',
+  );
+  expect(check({}).status).toBe('UNKNOWN');
+});
+
+test('Student funds are assessed independently of settlement and only for Student main applicants', () => {
+  expect(assess(base)).toEqual(assess({ ...base, officialSponsorship: 13060 }));
+  expect(assess(base).studentFundsChecks).toBeUndefined();
+  expect(
+    evaluateUkStudentFunds([
+      { ...student, route: 'GRADUATE', studentFunds: base },
+    ]),
+  ).toEqual([]);
+  expect(
+    evaluateUkStudentFunds([
+      { ...student, role: 'DEPENDANT', studentFunds: base },
+    ]),
+  ).toEqual([]);
+});

@@ -1,0 +1,137 @@
+import {
+  ukStudentFundsFields,
+  usesUkStudentFunds,
+  type ImmigrationEpisode,
+  type UkStudentFundsAnswers,
+} from '@uk-immigration/engine';
+import { ukStudentFunds } from '@uk-immigration/policy-data';
+import type { TranslationKey } from '../../../../i18n';
+import { Field } from '../../../simulate/field';
+import type { FormKit } from '../form-kit';
+
+export function StudentFundsFields({
+  form,
+  episode,
+  index,
+}: {
+  form: Pick<
+    FormKit,
+    't' | 'errors' | 'fieldProps' | 'amount' | 'updateEpisode'
+  >;
+  episode: ImmigrationEpisode;
+  index: number;
+}) {
+  if (!usesUkStudentFunds(episode)) return null;
+  const { t, errors, fieldProps, amount, updateEpisode } = form;
+  const answers = episode.studentFunds ?? {};
+  const fields = ukStudentFundsFields(answers);
+  function change<K extends keyof UkStudentFundsAnswers>(
+    key: K,
+    value: UkStudentFundsAnswers[K],
+  ) {
+    updateEpisode(index, { studentFunds: { ...answers, [key]: value } });
+  }
+  const idFor = (key: keyof UkStudentFundsAnswers) =>
+    `episode-${index}-student-${key}`;
+  const label = (key: keyof UkStudentFundsAnswers) => t(`studentFunds.${key}`);
+
+  function choice<K extends 'applicationKind' | 'studyType'>(
+    key: K,
+    options: readonly NonNullable<UkStudentFundsAnswers[K]>[],
+  ) {
+    const id = idFor(key);
+    return (
+      <Field id={id} label={label(key)} error={errors[id]}>
+        <select
+          {...fieldProps(id)}
+          value={answers[key] ?? ''}
+          onChange={(event) =>
+            change(
+              key,
+              options.find((option) => option === event.target.value),
+            )
+          }
+        >
+          <option value="">{t('form.choose')}</option>
+          {options.map((option) => (
+            <option key={option} value={option}>
+              {t(`studentFunds.${option}` as TranslationKey)}
+            </option>
+          ))}
+        </select>
+      </Field>
+    );
+  }
+
+  function date(
+    key:
+      | 'appliedOn'
+      | 'residenceFrom'
+      | 'cashFrom'
+      | 'cashThrough'
+      | 'loanLetterOn',
+    hint?: string,
+  ) {
+    const id = idFor(key);
+    return (
+      <Field id={id} label={label(key)} hint={hint} error={errors[id]}>
+        <input
+          {...fieldProps(id, !!hint)}
+          type="date"
+          value={answers[key] ?? ''}
+          onChange={(event) => change(key, event.target.value || undefined)}
+        />
+      </Field>
+    );
+  }
+
+  function number(
+    key:
+      | 'courseMonths'
+      | 'outstandingFees'
+      | 'accommodationDeposit'
+      | 'cash'
+      | 'officialSponsorship'
+      | 'studentLoan',
+    hint: string,
+  ) {
+    const id = idFor(key);
+    return (
+      <Field id={id} label={label(key)} hint={hint} error={errors[id]}>
+        <input
+          {...fieldProps(id, true)}
+          type="number"
+          min={0}
+          step={key === 'courseMonths' ? 'any' : '0.01'}
+          value={answers[key] ?? ''}
+          onChange={(event) => change(key, amount(event.target.value))}
+        />
+      </Field>
+    );
+  }
+
+  return (
+    <>
+      <p>{t('studentFunds.intro')}</p>
+      {date('appliedOn')}
+      {choice('applicationKind', ukStudentFunds.exemptions.applicationKinds)}
+      {fields.residence &&
+        date('residenceFrom', t('studentFunds.residenceHint'))}
+      {fields.evidence && (
+        <>
+          {choice('studyType', ukStudentFunds.course.types)}
+          {fields.course &&
+            number('courseMonths', t('studentFunds.courseHint'))}
+          {number('outstandingFees', t('studentFunds.feesHint'))}
+          {number('accommodationDeposit', t('studentFunds.depositHint'))}
+          {number('cash', t('studentFunds.cashHint'))}
+          {fields.cashDates && date('cashFrom')}
+          {fields.cashDates && date('cashThrough')}
+          {number('officialSponsorship', t('studentFunds.sponsorshipHint'))}
+          {number('studentLoan', t('studentFunds.loanHint'))}
+          {fields.loanDate && date('loanLetterOn')}
+        </>
+      )}
+    </>
+  );
+}

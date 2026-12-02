@@ -2177,7 +2177,8 @@ test.each([
             channel: 'paper',
             hr1: entry.hr1,
             hr1FilingOn: date,
-            pendingI485AdvanceParole: entry.hr1 === 'parole' ? exception : true,
+            returnedOnAdvanceParoleWithPendingI485:
+              entry.hr1 === 'parole' ? exception : true,
           },
         },
       );
@@ -2193,9 +2194,9 @@ test.each([
         'en',
       );
       expect(html.includes('id="us-fees-hr1FilingOn"')).toBe(takesDate);
-      expect(html.includes('id="us-fees-pendingI485AdvanceParole"')).toBe(
-        entry.hr1 === 'parole',
-      );
+      expect(
+        html.includes('id="us-fees-returnedOnAdvanceParoleWithPendingI485"'),
+      ).toBe(entry.hr1 === 'parole');
 
       draftStorage(us, draft);
       const local = draftStorage(us).draft!;
@@ -2203,7 +2204,9 @@ test.each([
       expect(local.fees?.hr1FilingOn).toBe(date);
       const linked = decodeDraft(us, encodeDraft(us, local), true)!;
       expect(linked.fees?.hr1FilingOn).toBe(takesDate ? date : undefined);
-      expect(linked.fees?.pendingI485AdvanceParole).toBe(exception);
+      expect(linked.fees?.returnedOnAdvanceParoleWithPendingI485).toBe(
+        exception,
+      );
       expect(unitedStatesRequest(local, 'en').fees?.hr1FilingOn).toBe(
         takesDate ? date : undefined,
       );

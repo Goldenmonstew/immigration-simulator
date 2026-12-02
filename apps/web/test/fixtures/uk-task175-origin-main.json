@@ -1,0 +1,1307 @@
+{
+  "revision": "f1757bcb0e04a67d8c0670c49316b04237dab14f",
+  "ukCases": [
+    {
+      "name": "en / SKILLED_WORKER MAIN",
+      "locale": "en",
+      "raw": {
+        "version": 1,
+        "step": 8,
+        "completed": true,
+        "simulationDate": "2026-12-02",
+        "screening": {
+          "criminality": "no",
+          "breach": "no",
+          "debt": "no"
+        },
+        "timeline": {
+          "dateOfBirth": "1990-05-01",
+          "nationality": "CN",
+          "episodes": [
+            {
+              "route": "SKILLED_WORKER",
+              "role": "MAIN",
+              "validFrom": "2023-10-02",
+              "validTo": "2028-10-01",
+              "socCode": "2134",
+              "salary": 45000
+            }
+          ],
+          "absences": [],
+          "incomeYears": [
+            {
+              "taxYear": "2025-26"
+            },
+            {
+              "taxYear": "2024-25"
+            },
+            {
+              "taxYear": "2023-24"
+            },
+            {
+              "taxYear": "2022-23"
+            },
+            {
+              "taxYear": "2021-22"
+            },
+            {
+              "taxYear": "2020-21"
+            },
+            {
+              "taxYear": "2019-20"
+            }
+          ],
+          "benefits": [],
+          "relationships": [],
+          "criminalRecord": [],
+          "immigrationBreaches": []
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoidWsiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo4LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMi0wMiIsInNjcmVlbmluZyI6eyJjcmltaW5hbGl0eSI6Im5vIiwiYnJlYWNoIjoibm8iLCJkZWJ0Ijoibm8ifSwidGltZWxpbmUiOnsiZGF0ZU9mQmlydGgiOiIxOTkwLTA1LTAxIiwibmF0aW9uYWxpdHkiOiJDTiIsImVwaXNvZGVzIjpbeyJyb3V0ZSI6IlNLSUxMRURfV09SS0VSIiwicm9sZSI6Ik1BSU4iLCJ2YWxpZEZyb20iOiIyMDIzLTEwLTAyIiwidmFsaWRUbyI6IjIwMjgtMTAtMDEiLCJzb2NDb2RlIjoiMjEzNCIsInNhbGFyeSI6NDUwMDB9XSwiYWJzZW5jZXMiOltdLCJpbmNvbWVZZWFycyI6W3sidGF4WWVhciI6IjIwMjUtMjYifSx7InRheFllYXIiOiIyMDI0LTI1In0seyJ0YXhZZWFyIjoiMjAyMy0yNCJ9LHsidGF4WWVhciI6IjIwMjItMjMifSx7InRheFllYXIiOiIyMDIxLTIyIn0seyJ0YXhZZWFyIjoiMjAyMC0yMSJ9LHsidGF4WWVhciI6IjIwMTktMjAifV0sImJlbmVmaXRzIjpbXSwicmVsYXRpb25zaGlwcyI6W10sImNyaW1pbmFsUmVjb3JkIjpbXSwiaW1taWdyYXRpb25CcmVhY2hlcyI6W119fX0",
+      "result": {
+        "result": "x14EMfuOa79gun0nEAhxpkxjiPByZkWhFfh2M-tYQmk",
+        "columns": [
+          {
+            "header": "FLdbkMsdPwUG4St9SaNhzFRDQhuq1soYYi5S68N-tFA",
+            "pathways": [
+              {
+                "id": "current-law-2026-11",
+                "summary": "jqXmfCytL8cRobhbwL2Qa85ip_AVbinIMEe1KGOJ1mU",
+                "checks": [
+                  [
+                    "CL-SCOPE",
+                    "4QnapP6Z4L0oPUz5lxI7zENJDUFoEJt5LoGvl245ViY"
+                  ],
+                  [
+                    "CL-SW-RESIDENCE-5Y",
+                    "3VnZ_KSsF1e0bgULKll3dUobSYvfNq41DoOKvUKVOts"
+                  ],
+                  [
+                    "CL-SW-SALARY",
+                    "hd5_QKvknzCt8JkuBy-WSd4PkB-yMETAeJljM68YZVQ"
+                  ],
+                  [
+                    "CL-SW-GOING-RATE",
+                    "m6ov1sWmcRUPD9dgf7TlGp2_aCK9filYmC6UBBDfa6g"
+                  ],
+                  [
+                    "CL-ENGLISH",
+                    "rpvs3O4H_u_w3xwWLwkSWGvM8DfExMvzDSvWPusT7SY"
+                  ],
+                  [
+                    "CL-KOL",
+                    "JIP5bXBUwC2Ggj-lcLs78owVQcdEuQ7Dn1wEh2osJhU"
+                  ],
+                  [
+                    "CL-LR-RESIDENCE-10Y",
+                    "uKqEx3Wy1j_l64kxAtKmkdgvqqKYn4F5gcgYYg0FEZQ"
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "header": "_dWSfpiUvIw6DdLswP65DnGI4lLlUlcDtKohTm9t-Eg",
+            "pathways": [
+              {
+                "id": "earned-settlement-2026-11",
+                "summary": "ZeZ6o8lRu9ZGV0XjdSxfVQMpPGecZT9-DLLAGMWTtCw",
+                "checks": [
+                  [
+                    "ES-CRIMINALITY",
+                    "OgotBrx5jaDlfL9mRHkzeg_bnoDEN2ZMzXauTaZ_QY8"
+                  ],
+                  [
+                    "ES-DEBT",
+                    "fid_p283Q6baUmWzpckk5HDtt0EgREQRGT7es5Xi0z8"
+                  ],
+                  [
+                    "ES-ENGLISH-B2",
+                    "y9s4Bs9XJtP4q_aTTIFIfY0Qk983fPNbyMvZTFEesOg"
+                  ],
+                  [
+                    "ES-KOL",
+                    "guJcNFTgQx2SMHwSgFcbei93m-N0T6RO8dEhcyHunP0"
+                  ],
+                  [
+                    "ES-ROUTE-GROUP",
+                    "Iy1XS-nytjLe0ORX-Vigw2dzjk2ac1FusR4uTW4Dw08"
+                  ],
+                  [
+                    "ES-RESIDENCE",
+                    "_WPUvDSU4IMuILh075UtwWdRSX2fckbN9yVBPKAUsrY"
+                  ],
+                  [
+                    "ES-EARNINGS-3Y",
+                    "mAENUlVgu5_ha9eeg1m2UhP-D8u_7Xo13jAEPpiLdmQ"
+                  ],
+                  [
+                    "ES-EARNINGS-5Y",
+                    "DsRkDXtKBiC2NMqvNYNLOSBuV8bbf54GA49gqCSSACY"
+                  ],
+                  [
+                    "ES-EARNINGS-10Y",
+                    "NEqKhBnUSAaH-adrdHGwUU9h-cfy3bBTMJrNqXPChuk"
+                  ],
+                  [
+                    "ES-BRITISH-CONNECTION",
+                    "oPzJaQnC2y-anBxPCJGhowiCCURsVPwoe055BXU8zU4"
+                  ],
+                  [
+                    "ES-PUBLIC-FUNDS",
+                    "LHZqjRs5tXWkByUgfH3vMBCGjMOd5VBQp2ztVY646Rw"
+                  ],
+                  [
+                    "ES-BREACH",
+                    "TQcCsR7G5otali0rThMw-fjP5tnfmqHKI3rIpd4cjno"
+                  ],
+                  [
+                    "ES-ASYLUM-SUPPORT",
+                    "XohoNSWv0MJkcDX8pURdOhHIGK7K5nk24iaJwZGXoWk"
+                  ],
+                  [
+                    "ES-TRANSITIONAL-CARE-WORKER",
+                    "dQaTTmF_DMXgfZV4DmEP0S6ZVzH3jNRaVuluLxs-fs4"
+                  ],
+                  [
+                    "ES-TRANSITIONAL-HEALTH-EDUCATION",
+                    "529xbIrwvE10Wp27nNB2jst1Hdf0iBiKzjrrELCNqjs"
+                  ],
+                  [
+                    "ES-PUBLIC-SERVICE",
+                    "gxxBOKP6TtunHfMhZqeE6bgK2QcGBwuQg7zuVjzIcNM"
+                  ],
+                  [
+                    "ES-HIGHEST-TALENT",
+                    "X-N0Ln5guAI7Y9X1iZY1p0rvIEWPZ4XAypappmC-kos"
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "en / STUDENT MAIN",
+      "locale": "en",
+      "raw": {
+        "version": 1,
+        "step": 8,
+        "completed": true,
+        "simulationDate": "2023-01-01",
+        "screening": {
+          "criminality": "no",
+          "breach": "no",
+          "debt": "no"
+        },
+        "timeline": {
+          "dateOfBirth": "1990-05-01",
+          "nationality": "CN",
+          "episodes": [
+            {
+              "route": "STUDENT",
+              "role": "MAIN",
+              "validFrom": "2021-09-01",
+              "validTo": "2023-10-01"
+            }
+          ],
+          "absences": [],
+          "incomeYears": [
+            {
+              "taxYear": "2025-26"
+            },
+            {
+              "taxYear": "2024-25"
+            },
+            {
+              "taxYear": "2023-24"
+            },
+            {
+              "taxYear": "2022-23"
+            },
+            {
+              "taxYear": "2021-22"
+            },
+            {
+              "taxYear": "2020-21"
+            },
+            {
+              "taxYear": "2019-20"
+            }
+          ],
+          "benefits": [],
+          "relationships": [],
+          "criminalRecord": [],
+          "immigrationBreaches": []
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoidWsiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo4LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyMy0wMS0wMSIsInNjcmVlbmluZyI6eyJjcmltaW5hbGl0eSI6Im5vIiwiYnJlYWNoIjoibm8iLCJkZWJ0Ijoibm8ifSwidGltZWxpbmUiOnsiZGF0ZU9mQmlydGgiOiIxOTkwLTA1LTAxIiwibmF0aW9uYWxpdHkiOiJDTiIsImVwaXNvZGVzIjpbeyJyb3V0ZSI6IlNUVURFTlQiLCJyb2xlIjoiTUFJTiIsInZhbGlkRnJvbSI6IjIwMjEtMDktMDEiLCJ2YWxpZFRvIjoiMjAyMy0xMC0wMSJ9XSwiYWJzZW5jZXMiOltdLCJpbmNvbWVZZWFycyI6W3sidGF4WWVhciI6IjIwMjEtMjIifSx7InRheFllYXIiOiIyMDIwLTIxIn0seyJ0YXhZZWFyIjoiMjAxOS0yMCJ9XSwiYmVuZWZpdHMiOltdLCJyZWxhdGlvbnNoaXBzIjpbXSwiY3JpbWluYWxSZWNvcmQiOltdLCJpbW1pZ3JhdGlvbkJyZWFjaGVzIjpbXX19fQ",
+      "result": {
+        "result": "x14EMfuOa79gun0nEAhxpkxjiPByZkWhFfh2M-tYQmk",
+        "columns": [
+          {
+            "header": "FLdbkMsdPwUG4St9SaNhzFRDQhuq1soYYi5S68N-tFA",
+            "pathways": [
+              {
+                "id": "current-law-2026-11",
+                "summary": "E7mHr3YC8yMQ3ZkeuDxMQoKeP5_7Bu3OaVCBKDub3G8",
+                "checks": [
+                  [
+                    "CL-SCOPE",
+                    "glKyJdWqicZvYX0c4lDEMzGA3vvQLFyDPIjFNNwdUPk"
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "header": "_dWSfpiUvIw6DdLswP65DnGI4lLlUlcDtKohTm9t-Eg",
+            "pathways": [
+              {
+                "id": "earned-settlement-2026-11",
+                "summary": "UqBXzBFFOVRzJXf0b7TAmbjZ2WWBRTSzARk2A6iAbXk",
+                "checks": [
+                  [
+                    "ES-CRIMINALITY",
+                    "OgotBrx5jaDlfL9mRHkzeg_bnoDEN2ZMzXauTaZ_QY8"
+                  ],
+                  [
+                    "ES-DEBT",
+                    "fid_p283Q6baUmWzpckk5HDtt0EgREQRGT7es5Xi0z8"
+                  ],
+                  [
+                    "ES-ENGLISH-B2",
+                    "y9s4Bs9XJtP4q_aTTIFIfY0Qk983fPNbyMvZTFEesOg"
+                  ],
+                  [
+                    "ES-KOL",
+                    "guJcNFTgQx2SMHwSgFcbei93m-N0T6RO8dEhcyHunP0"
+                  ],
+                  [
+                    "ES-ROUTE-GROUP",
+                    "bIbh-MiFSlzsMTq9b_nxPqMArwWh646Ok4aHU9k2yiY"
+                  ],
+                  [
+                    "ES-RESIDENCE",
+                    "Zn1MQVMWPT85DXcwWc0f5c6aeWzgDg8gVKsyE_iXcGk"
+                  ],
+                  [
+                    "ES-EARNINGS-3Y",
+                    "K-FWl-FKQi8GbUExDF_-WQvoBLhn5y1ua_iGlrtmeeE"
+                  ],
+                  [
+                    "ES-EARNINGS-5Y",
+                    "_aFoiW6OC-H1vpWHYeg71i7opM0q-PK_YNRmibed348"
+                  ],
+                  [
+                    "ES-EARNINGS-10Y",
+                    "QFpf-HRe9KlTz1ezNPGnJrsVv5x_MkcsfuGQ5PyagF4"
+                  ],
+                  [
+                    "ES-BRITISH-CONNECTION",
+                    "oPzJaQnC2y-anBxPCJGhowiCCURsVPwoe055BXU8zU4"
+                  ],
+                  [
+                    "ES-PUBLIC-FUNDS",
+                    "LHZqjRs5tXWkByUgfH3vMBCGjMOd5VBQp2ztVY646Rw"
+                  ],
+                  [
+                    "ES-BREACH",
+                    "TQcCsR7G5otali0rThMw-fjP5tnfmqHKI3rIpd4cjno"
+                  ],
+                  [
+                    "ES-ASYLUM-SUPPORT",
+                    "XohoNSWv0MJkcDX8pURdOhHIGK7K5nk24iaJwZGXoWk"
+                  ],
+                  [
+                    "ES-TRANSITIONAL-CARE-WORKER",
+                    "dQaTTmF_DMXgfZV4DmEP0S6ZVzH3jNRaVuluLxs-fs4"
+                  ],
+                  [
+                    "ES-TRANSITIONAL-HEALTH-EDUCATION",
+                    "529xbIrwvE10Wp27nNB2jst1Hdf0iBiKzjrrELCNqjs"
+                  ],
+                  [
+                    "ES-PUBLIC-SERVICE",
+                    "gxxBOKP6TtunHfMhZqeE6bgK2QcGBwuQg7zuVjzIcNM"
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "en / STUDENT MAIN / SKILLED_WORKER MAIN",
+      "locale": "en",
+      "raw": {
+        "version": 1,
+        "step": 8,
+        "completed": true,
+        "simulationDate": "2026-12-02",
+        "screening": {
+          "criminality": "no",
+          "breach": "no",
+          "debt": "no"
+        },
+        "timeline": {
+          "dateOfBirth": "1990-05-01",
+          "nationality": "CN",
+          "episodes": [
+            {
+              "route": "STUDENT",
+              "role": "MAIN",
+              "validFrom": "2021-09-01",
+              "validTo": "2023-10-01"
+            },
+            {
+              "route": "SKILLED_WORKER",
+              "role": "MAIN",
+              "validFrom": "2023-10-02",
+              "validTo": "2028-10-01",
+              "socCode": "2134",
+              "salary": 45000
+            }
+          ],
+          "absences": [],
+          "incomeYears": [
+            {
+              "taxYear": "2025-26"
+            },
+            {
+              "taxYear": "2024-25"
+            },
+            {
+              "taxYear": "2023-24"
+            },
+            {
+              "taxYear": "2022-23"
+            },
+            {
+              "taxYear": "2021-22"
+            },
+            {
+              "taxYear": "2020-21"
+            },
+            {
+              "taxYear": "2019-20"
+            }
+          ],
+          "benefits": [],
+          "relationships": [],
+          "criminalRecord": [],
+          "immigrationBreaches": []
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoidWsiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo4LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMi0wMiIsInNjcmVlbmluZyI6eyJjcmltaW5hbGl0eSI6Im5vIiwiYnJlYWNoIjoibm8iLCJkZWJ0Ijoibm8ifSwidGltZWxpbmUiOnsiZGF0ZU9mQmlydGgiOiIxOTkwLTA1LTAxIiwibmF0aW9uYWxpdHkiOiJDTiIsImVwaXNvZGVzIjpbeyJyb3V0ZSI6IlNUVURFTlQiLCJyb2xlIjoiTUFJTiIsInZhbGlkRnJvbSI6IjIwMjEtMDktMDEiLCJ2YWxpZFRvIjoiMjAyMy0xMC0wMSJ9LHsicm91dGUiOiJTS0lMTEVEX1dPUktFUiIsInJvbGUiOiJNQUlOIiwidmFsaWRGcm9tIjoiMjAyMy0xMC0wMiIsInZhbGlkVG8iOiIyMDI4LTEwLTAxIiwic29jQ29kZSI6IjIxMzQiLCJzYWxhcnkiOjQ1MDAwfV0sImFic2VuY2VzIjpbXSwiaW5jb21lWWVhcnMiOlt7InRheFllYXIiOiIyMDI1LTI2In0seyJ0YXhZZWFyIjoiMjAyNC0yNSJ9LHsidGF4WWVhciI6IjIwMjMtMjQifSx7InRheFllYXIiOiIyMDIyLTIzIn0seyJ0YXhZZWFyIjoiMjAyMS0yMiJ9LHsidGF4WWVhciI6IjIwMjAtMjEifSx7InRheFllYXIiOiIyMDE5LTIwIn1dLCJiZW5lZml0cyI6W10sInJlbGF0aW9uc2hpcHMiOltdLCJjcmltaW5hbFJlY29yZCI6W10sImltbWlncmF0aW9uQnJlYWNoZXMiOltdfX19",
+      "result": {
+        "result": "x14EMfuOa79gun0nEAhxpkxjiPByZkWhFfh2M-tYQmk",
+        "columns": [
+          {
+            "header": "FLdbkMsdPwUG4St9SaNhzFRDQhuq1soYYi5S68N-tFA",
+            "pathways": [
+              {
+                "id": "current-law-2026-11",
+                "summary": "jqXmfCytL8cRobhbwL2Qa85ip_AVbinIMEe1KGOJ1mU",
+                "checks": [
+                  [
+                    "CL-SCOPE",
+                    "4QnapP6Z4L0oPUz5lxI7zENJDUFoEJt5LoGvl245ViY"
+                  ],
+                  [
+                    "CL-SW-RESIDENCE-5Y",
+                    "3VnZ_KSsF1e0bgULKll3dUobSYvfNq41DoOKvUKVOts"
+                  ],
+                  [
+                    "CL-SW-SALARY",
+                    "hd5_QKvknzCt8JkuBy-WSd4PkB-yMETAeJljM68YZVQ"
+                  ],
+                  [
+                    "CL-SW-GOING-RATE",
+                    "m6ov1sWmcRUPD9dgf7TlGp2_aCK9filYmC6UBBDfa6g"
+                  ],
+                  [
+                    "CL-ENGLISH",
+                    "rpvs3O4H_u_w3xwWLwkSWGvM8DfExMvzDSvWPusT7SY"
+                  ],
+                  [
+                    "CL-KOL",
+                    "JIP5bXBUwC2Ggj-lcLs78owVQcdEuQ7Dn1wEh2osJhU"
+                  ],
+                  [
+                    "CL-LR-RESIDENCE-10Y",
+                    "nTBnsGNtCwIpa5m2Lv2ohtNj5TP9LJtzDAkY--AuuHI"
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "header": "_dWSfpiUvIw6DdLswP65DnGI4lLlUlcDtKohTm9t-Eg",
+            "pathways": [
+              {
+                "id": "earned-settlement-2026-11",
+                "summary": "5FUL1PEGxB3B3Wy0EnFZi4nYpmmKLbHDW1vMY6uPnzA",
+                "checks": [
+                  [
+                    "ES-CRIMINALITY",
+                    "OgotBrx5jaDlfL9mRHkzeg_bnoDEN2ZMzXauTaZ_QY8"
+                  ],
+                  [
+                    "ES-DEBT",
+                    "fid_p283Q6baUmWzpckk5HDtt0EgREQRGT7es5Xi0z8"
+                  ],
+                  [
+                    "ES-ENGLISH-B2",
+                    "y9s4Bs9XJtP4q_aTTIFIfY0Qk983fPNbyMvZTFEesOg"
+                  ],
+                  [
+                    "ES-KOL",
+                    "guJcNFTgQx2SMHwSgFcbei93m-N0T6RO8dEhcyHunP0"
+                  ],
+                  [
+                    "ES-ROUTE-GROUP",
+                    "Iy1XS-nytjLe0ORX-Vigw2dzjk2ac1FusR4uTW4Dw08"
+                  ],
+                  [
+                    "ES-RESIDENCE",
+                    "fzPWuawZBZqTTzUaEnTbrOuHfoDySuFxVBhLj8f-YkI"
+                  ],
+                  [
+                    "ES-EARNINGS-3Y",
+                    "mAENUlVgu5_ha9eeg1m2UhP-D8u_7Xo13jAEPpiLdmQ"
+                  ],
+                  [
+                    "ES-EARNINGS-5Y",
+                    "DsRkDXtKBiC2NMqvNYNLOSBuV8bbf54GA49gqCSSACY"
+                  ],
+                  [
+                    "ES-EARNINGS-10Y",
+                    "NEqKhBnUSAaH-adrdHGwUU9h-cfy3bBTMJrNqXPChuk"
+                  ],
+                  [
+                    "ES-BRITISH-CONNECTION",
+                    "oPzJaQnC2y-anBxPCJGhowiCCURsVPwoe055BXU8zU4"
+                  ],
+                  [
+                    "ES-PUBLIC-FUNDS",
+                    "LHZqjRs5tXWkByUgfH3vMBCGjMOd5VBQp2ztVY646Rw"
+                  ],
+                  [
+                    "ES-BREACH",
+                    "TQcCsR7G5otali0rThMw-fjP5tnfmqHKI3rIpd4cjno"
+                  ],
+                  [
+                    "ES-ASYLUM-SUPPORT",
+                    "XohoNSWv0MJkcDX8pURdOhHIGK7K5nk24iaJwZGXoWk"
+                  ],
+                  [
+                    "ES-TRANSITIONAL-CARE-WORKER",
+                    "dQaTTmF_DMXgfZV4DmEP0S6ZVzH3jNRaVuluLxs-fs4"
+                  ],
+                  [
+                    "ES-TRANSITIONAL-HEALTH-EDUCATION",
+                    "529xbIrwvE10Wp27nNB2jst1Hdf0iBiKzjrrELCNqjs"
+                  ],
+                  [
+                    "ES-PUBLIC-SERVICE",
+                    "gxxBOKP6TtunHfMhZqeE6bgK2QcGBwuQg7zuVjzIcNM"
+                  ],
+                  [
+                    "ES-HIGHEST-TALENT",
+                    "X-N0Ln5guAI7Y9X1iZY1p0rvIEWPZ4XAypappmC-kos"
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "en / STUDENT DEPENDANT",
+      "locale": "en",
+      "raw": {
+        "version": 1,
+        "step": 8,
+        "completed": true,
+        "simulationDate": "2023-01-01",
+        "screening": {
+          "criminality": "no",
+          "breach": "no",
+          "debt": "no"
+        },
+        "timeline": {
+          "dateOfBirth": "1990-05-01",
+          "nationality": "CN",
+          "episodes": [
+            {
+              "route": "STUDENT",
+              "role": "DEPENDANT",
+              "validFrom": "2021-09-01",
+              "validTo": "2023-10-01",
+              "dependantOf": "PARTNER"
+            }
+          ],
+          "absences": [],
+          "incomeYears": [
+            {
+              "taxYear": "2025-26"
+            },
+            {
+              "taxYear": "2024-25"
+            },
+            {
+              "taxYear": "2023-24"
+            },
+            {
+              "taxYear": "2022-23"
+            },
+            {
+              "taxYear": "2021-22"
+            },
+            {
+              "taxYear": "2020-21"
+            },
+            {
+              "taxYear": "2019-20"
+            }
+          ],
+          "benefits": [],
+          "relationships": [],
+          "criminalRecord": [],
+          "immigrationBreaches": []
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoidWsiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo4LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyMy0wMS0wMSIsInNjcmVlbmluZyI6eyJjcmltaW5hbGl0eSI6Im5vIiwiYnJlYWNoIjoibm8iLCJkZWJ0Ijoibm8ifSwidGltZWxpbmUiOnsiZGF0ZU9mQmlydGgiOiIxOTkwLTA1LTAxIiwibmF0aW9uYWxpdHkiOiJDTiIsImVwaXNvZGVzIjpbeyJyb3V0ZSI6IlNUVURFTlQiLCJyb2xlIjoiREVQRU5EQU5UIiwidmFsaWRGcm9tIjoiMjAyMS0wOS0wMSIsInZhbGlkVG8iOiIyMDIzLTEwLTAxIiwiZGVwZW5kYW50T2YiOiJQQVJUTkVSIn1dLCJhYnNlbmNlcyI6W10sImluY29tZVllYXJzIjpbeyJ0YXhZZWFyIjoiMjAyMS0yMiJ9LHsidGF4WWVhciI6IjIwMjAtMjEifSx7InRheFllYXIiOiIyMDE5LTIwIn1dLCJiZW5lZml0cyI6W10sInJlbGF0aW9uc2hpcHMiOltdLCJjcmltaW5hbFJlY29yZCI6W10sImltbWlncmF0aW9uQnJlYWNoZXMiOltdfX19",
+      "result": {
+        "result": "x14EMfuOa79gun0nEAhxpkxjiPByZkWhFfh2M-tYQmk",
+        "columns": [
+          {
+            "header": "FLdbkMsdPwUG4St9SaNhzFRDQhuq1soYYi5S68N-tFA",
+            "pathways": [
+              {
+                "id": "current-law-2026-11",
+                "summary": "E7mHr3YC8yMQ3ZkeuDxMQoKeP5_7Bu3OaVCBKDub3G8",
+                "checks": [
+                  [
+                    "CL-SCOPE",
+                    "glKyJdWqicZvYX0c4lDEMzGA3vvQLFyDPIjFNNwdUPk"
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "header": "_dWSfpiUvIw6DdLswP65DnGI4lLlUlcDtKohTm9t-Eg",
+            "pathways": [
+              {
+                "id": "earned-settlement-2026-11",
+                "summary": "qeQuqUi3izkInbG0y7ZgKeBeckEK-6qZCw5q2SLhhLY",
+                "checks": [
+                  [
+                    "ES-CRIMINALITY",
+                    "OgotBrx5jaDlfL9mRHkzeg_bnoDEN2ZMzXauTaZ_QY8"
+                  ],
+                  [
+                    "ES-DEBT",
+                    "fid_p283Q6baUmWzpckk5HDtt0EgREQRGT7es5Xi0z8"
+                  ],
+                  [
+                    "ES-ENGLISH-B2",
+                    "y9s4Bs9XJtP4q_aTTIFIfY0Qk983fPNbyMvZTFEesOg"
+                  ],
+                  [
+                    "ES-KOL",
+                    "guJcNFTgQx2SMHwSgFcbei93m-N0T6RO8dEhcyHunP0"
+                  ],
+                  [
+                    "ES-ROUTE-GROUP",
+                    "bIbh-MiFSlzsMTq9b_nxPqMArwWh646Ok4aHU9k2yiY"
+                  ],
+                  [
+                    "ES-RESIDENCE",
+                    "Zn1MQVMWPT85DXcwWc0f5c6aeWzgDg8gVKsyE_iXcGk"
+                  ],
+                  [
+                    "ES-EARNINGS-10Y",
+                    "QFpf-HRe9KlTz1ezNPGnJrsVv5x_MkcsfuGQ5PyagF4"
+                  ],
+                  [
+                    "ES-PUBLIC-FUNDS",
+                    "LHZqjRs5tXWkByUgfH3vMBCGjMOd5VBQp2ztVY646Rw"
+                  ],
+                  [
+                    "ES-BREACH",
+                    "TQcCsR7G5otali0rThMw-fjP5tnfmqHKI3rIpd4cjno"
+                  ],
+                  [
+                    "ES-ASYLUM-SUPPORT",
+                    "XohoNSWv0MJkcDX8pURdOhHIGK7K5nk24iaJwZGXoWk"
+                  ],
+                  [
+                    "ES-DEPENDANT-PATHWAY",
+                    "QsxCbjYu8AR5rkGIupMEt5SnnUNusoXaTo2V_088a5U"
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "zh-CN / SKILLED_WORKER MAIN",
+      "locale": "zh-CN",
+      "raw": {
+        "version": 1,
+        "step": 8,
+        "completed": true,
+        "simulationDate": "2026-12-02",
+        "screening": {
+          "criminality": "no",
+          "breach": "no",
+          "debt": "no"
+        },
+        "timeline": {
+          "dateOfBirth": "1990-05-01",
+          "nationality": "CN",
+          "episodes": [
+            {
+              "route": "SKILLED_WORKER",
+              "role": "MAIN",
+              "validFrom": "2023-10-02",
+              "validTo": "2028-10-01",
+              "socCode": "2134",
+              "salary": 45000
+            }
+          ],
+          "absences": [],
+          "incomeYears": [
+            {
+              "taxYear": "2025-26"
+            },
+            {
+              "taxYear": "2024-25"
+            },
+            {
+              "taxYear": "2023-24"
+            },
+            {
+              "taxYear": "2022-23"
+            },
+            {
+              "taxYear": "2021-22"
+            },
+            {
+              "taxYear": "2020-21"
+            },
+            {
+              "taxYear": "2019-20"
+            }
+          ],
+          "benefits": [],
+          "relationships": [],
+          "criminalRecord": [],
+          "immigrationBreaches": []
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoidWsiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo4LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMi0wMiIsInNjcmVlbmluZyI6eyJjcmltaW5hbGl0eSI6Im5vIiwiYnJlYWNoIjoibm8iLCJkZWJ0Ijoibm8ifSwidGltZWxpbmUiOnsiZGF0ZU9mQmlydGgiOiIxOTkwLTA1LTAxIiwibmF0aW9uYWxpdHkiOiJDTiIsImVwaXNvZGVzIjpbeyJyb3V0ZSI6IlNLSUxMRURfV09SS0VSIiwicm9sZSI6Ik1BSU4iLCJ2YWxpZEZyb20iOiIyMDIzLTEwLTAyIiwidmFsaWRUbyI6IjIwMjgtMTAtMDEiLCJzb2NDb2RlIjoiMjEzNCIsInNhbGFyeSI6NDUwMDB9XSwiYWJzZW5jZXMiOltdLCJpbmNvbWVZZWFycyI6W3sidGF4WWVhciI6IjIwMjUtMjYifSx7InRheFllYXIiOiIyMDI0LTI1In0seyJ0YXhZZWFyIjoiMjAyMy0yNCJ9LHsidGF4WWVhciI6IjIwMjItMjMifSx7InRheFllYXIiOiIyMDIxLTIyIn0seyJ0YXhZZWFyIjoiMjAyMC0yMSJ9LHsidGF4WWVhciI6IjIwMTktMjAifV0sImJlbmVmaXRzIjpbXSwicmVsYXRpb25zaGlwcyI6W10sImNyaW1pbmFsUmVjb3JkIjpbXSwiaW1taWdyYXRpb25CcmVhY2hlcyI6W119fX0",
+      "result": {
+        "result": "x14EMfuOa79gun0nEAhxpkxjiPByZkWhFfh2M-tYQmk",
+        "columns": [
+          {
+            "header": "LBqWJcFcYcPlo37N2-9-BUNNk1fBTVjCLVW48FZ82vM",
+            "pathways": [
+              {
+                "id": "current-law-2026-11",
+                "summary": "FeglxDFQKdnqryuFlT8k_o7pPl4OI03XxfT4WBXMM5o",
+                "checks": [
+                  [
+                    "CL-SCOPE",
+                    "LanFZ2xEgmcqkGRnr7ryYCiTJveIElDPqZNGSrN0CKM"
+                  ],
+                  [
+                    "CL-SW-RESIDENCE-5Y",
+                    "55NWnfF_05qJkWTeoAmacXS-WAqGTtttCmObto2M0iU"
+                  ],
+                  [
+                    "CL-SW-SALARY",
+                    "FFmVdslSXaWWZXLU87b2sU9zZQEJj38G55qF2pPzNWY"
+                  ],
+                  [
+                    "CL-SW-GOING-RATE",
+                    "uOw9-0ugP_ov5sCkWg8Xb5LJenUQRjM10V_StFj1N_I"
+                  ],
+                  [
+                    "CL-ENGLISH",
+                    "WlPfITcJn8v9E3be-rOOtLJ3u3hSt9mG-YJHGLvrhUg"
+                  ],
+                  [
+                    "CL-KOL",
+                    "OiYxXuyT19pPgvpE1cHJjuwDaA5nPztSUI5X5mAHNSw"
+                  ],
+                  [
+                    "CL-LR-RESIDENCE-10Y",
+                    "hM6Wkr5w3rcRqyifZoMvOdBPWoNWodPcECS-E97LZls"
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "header": "-6Zg_71zBZxOlKSbX5NCcP6aXZO4CsKtwyM8IArVIhI",
+            "pathways": [
+              {
+                "id": "earned-settlement-2026-11",
+                "summary": "s0r--C15J5Hvqa2R6iqDeJVjp0c5YSXRGTWu9on91Bk",
+                "checks": [
+                  [
+                    "ES-CRIMINALITY",
+                    "ke5-iJd5bKxp5ptLEv7W0UbCXyV2ZtxFOse4HGE1sDE"
+                  ],
+                  [
+                    "ES-DEBT",
+                    "t1tTUJ1Hx8HcLx7tVfIX5U2HDERrFIDIN1vv8so-QEc"
+                  ],
+                  [
+                    "ES-ENGLISH-B2",
+                    "Jh51gM66AesjLnXkjanTa8TxUBK4TcB2zHCjnrj1n58"
+                  ],
+                  [
+                    "ES-KOL",
+                    "HV4RvU-ddJ-OB8gzpmTjr0CP0BGBTMrzS1RlSTmWqls"
+                  ],
+                  [
+                    "ES-ROUTE-GROUP",
+                    "x8joCriHcrdK-ZfrhLW69w4ZlOJw8fQAkh4eh7wbW0U"
+                  ],
+                  [
+                    "ES-RESIDENCE",
+                    "IeTxE3i0sChsPmHCnFvjgvCozx9oA2v1vy5nXiHA4ck"
+                  ],
+                  [
+                    "ES-EARNINGS-3Y",
+                    "xpLJaDnb6J1kjHn4Z3VkaH5QMKgGqHbbnFVgRH3-8KQ"
+                  ],
+                  [
+                    "ES-EARNINGS-5Y",
+                    "xcK9zFO8uV2rab_H2Pz1BQ-8MdXE_NLpS1WngjZPOkE"
+                  ],
+                  [
+                    "ES-EARNINGS-10Y",
+                    "QyxeIwr8I0oJqKa9aWiZMlMsTFiZxsd5NoLxzzxpm-Y"
+                  ],
+                  [
+                    "ES-BRITISH-CONNECTION",
+                    "5d2n2Bi8m2KKYialx83qckwJ4xeEQz_C4mWrihYuyW8"
+                  ],
+                  [
+                    "ES-PUBLIC-FUNDS",
+                    "lIGTl16sgD8cydcCIPrV1ojjMZU6VnkETMm5TWUtH5U"
+                  ],
+                  [
+                    "ES-BREACH",
+                    "paZwkl5Y6HSJ806LNud62wIW7SX79OckJs94WnbrpTg"
+                  ],
+                  [
+                    "ES-ASYLUM-SUPPORT",
+                    "wSa87aWYE88YwhbRXLrMdALzg8yfho2pL79bVzggKh8"
+                  ],
+                  [
+                    "ES-TRANSITIONAL-CARE-WORKER",
+                    "XQ19pbgoD8c0RxRqmXulkT4xO6Q6_uwRQKxRaTMDnDQ"
+                  ],
+                  [
+                    "ES-TRANSITIONAL-HEALTH-EDUCATION",
+                    "fXPOQMjafrj6MzaW8A7CUV178AU62SyGunNVib1xk1M"
+                  ],
+                  [
+                    "ES-PUBLIC-SERVICE",
+                    "j1Gqp-hJL0NjweY5vSxnYJNmzHaCpR508Cf6a-ate-w"
+                  ],
+                  [
+                    "ES-HIGHEST-TALENT",
+                    "1iy00s85NPNzxbUjOJ7qfRD5MkL481ddFiuBVBZb24Y"
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "zh-CN / STUDENT MAIN",
+      "locale": "zh-CN",
+      "raw": {
+        "version": 1,
+        "step": 8,
+        "completed": true,
+        "simulationDate": "2023-01-01",
+        "screening": {
+          "criminality": "no",
+          "breach": "no",
+          "debt": "no"
+        },
+        "timeline": {
+          "dateOfBirth": "1990-05-01",
+          "nationality": "CN",
+          "episodes": [
+            {
+              "route": "STUDENT",
+              "role": "MAIN",
+              "validFrom": "2021-09-01",
+              "validTo": "2023-10-01"
+            }
+          ],
+          "absences": [],
+          "incomeYears": [
+            {
+              "taxYear": "2025-26"
+            },
+            {
+              "taxYear": "2024-25"
+            },
+            {
+              "taxYear": "2023-24"
+            },
+            {
+              "taxYear": "2022-23"
+            },
+            {
+              "taxYear": "2021-22"
+            },
+            {
+              "taxYear": "2020-21"
+            },
+            {
+              "taxYear": "2019-20"
+            }
+          ],
+          "benefits": [],
+          "relationships": [],
+          "criminalRecord": [],
+          "immigrationBreaches": []
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoidWsiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo4LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyMy0wMS0wMSIsInNjcmVlbmluZyI6eyJjcmltaW5hbGl0eSI6Im5vIiwiYnJlYWNoIjoibm8iLCJkZWJ0Ijoibm8ifSwidGltZWxpbmUiOnsiZGF0ZU9mQmlydGgiOiIxOTkwLTA1LTAxIiwibmF0aW9uYWxpdHkiOiJDTiIsImVwaXNvZGVzIjpbeyJyb3V0ZSI6IlNUVURFTlQiLCJyb2xlIjoiTUFJTiIsInZhbGlkRnJvbSI6IjIwMjEtMDktMDEiLCJ2YWxpZFRvIjoiMjAyMy0xMC0wMSJ9XSwiYWJzZW5jZXMiOltdLCJpbmNvbWVZZWFycyI6W3sidGF4WWVhciI6IjIwMjEtMjIifSx7InRheFllYXIiOiIyMDIwLTIxIn0seyJ0YXhZZWFyIjoiMjAxOS0yMCJ9XSwiYmVuZWZpdHMiOltdLCJyZWxhdGlvbnNoaXBzIjpbXSwiY3JpbWluYWxSZWNvcmQiOltdLCJpbW1pZ3JhdGlvbkJyZWFjaGVzIjpbXX19fQ",
+      "result": {
+        "result": "x14EMfuOa79gun0nEAhxpkxjiPByZkWhFfh2M-tYQmk",
+        "columns": [
+          {
+            "header": "LBqWJcFcYcPlo37N2-9-BUNNk1fBTVjCLVW48FZ82vM",
+            "pathways": [
+              {
+                "id": "current-law-2026-11",
+                "summary": "ZTlZuaK1wv9sIQQtZamJ-sk8x46niJHmglqxFJC-TbA",
+                "checks": [
+                  [
+                    "CL-SCOPE",
+                    "yTrzbHo_Ey5TKvddX_PZCEV499EzAjJehBY_1XX6X6g"
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "header": "-6Zg_71zBZxOlKSbX5NCcP6aXZO4CsKtwyM8IArVIhI",
+            "pathways": [
+              {
+                "id": "earned-settlement-2026-11",
+                "summary": "Y_UtPexEEj3UjhJhFE0oHFS_23OCeZdeKSnTZfJrk-o",
+                "checks": [
+                  [
+                    "ES-CRIMINALITY",
+                    "ke5-iJd5bKxp5ptLEv7W0UbCXyV2ZtxFOse4HGE1sDE"
+                  ],
+                  [
+                    "ES-DEBT",
+                    "t1tTUJ1Hx8HcLx7tVfIX5U2HDERrFIDIN1vv8so-QEc"
+                  ],
+                  [
+                    "ES-ENGLISH-B2",
+                    "Jh51gM66AesjLnXkjanTa8TxUBK4TcB2zHCjnrj1n58"
+                  ],
+                  [
+                    "ES-KOL",
+                    "HV4RvU-ddJ-OB8gzpmTjr0CP0BGBTMrzS1RlSTmWqls"
+                  ],
+                  [
+                    "ES-ROUTE-GROUP",
+                    "Z75VnTR1-cUv-M47fGVkvsW8yVejnyecKAi0lmO3wTo"
+                  ],
+                  [
+                    "ES-RESIDENCE",
+                    "Jf9Gc-Kt74i-hoOOBcDqHkiFiogskBMG5pFB8lk-CJk"
+                  ],
+                  [
+                    "ES-EARNINGS-3Y",
+                    "xZw5wlbptqmoijx05j_cHTy2Nkz_0MuidOBxmKVBXwE"
+                  ],
+                  [
+                    "ES-EARNINGS-5Y",
+                    "GqNdRngydkS3HS45Vne4A2nqwExIZ9DVq4v40LqcoVo"
+                  ],
+                  [
+                    "ES-EARNINGS-10Y",
+                    "KzOQkHIgBlSWwxzVHrqOQHrjYpbyvz2M3-n0AgSS1PQ"
+                  ],
+                  [
+                    "ES-BRITISH-CONNECTION",
+                    "5d2n2Bi8m2KKYialx83qckwJ4xeEQz_C4mWrihYuyW8"
+                  ],
+                  [
+                    "ES-PUBLIC-FUNDS",
+                    "lIGTl16sgD8cydcCIPrV1ojjMZU6VnkETMm5TWUtH5U"
+                  ],
+                  [
+                    "ES-BREACH",
+                    "paZwkl5Y6HSJ806LNud62wIW7SX79OckJs94WnbrpTg"
+                  ],
+                  [
+                    "ES-ASYLUM-SUPPORT",
+                    "wSa87aWYE88YwhbRXLrMdALzg8yfho2pL79bVzggKh8"
+                  ],
+                  [
+                    "ES-TRANSITIONAL-CARE-WORKER",
+                    "XQ19pbgoD8c0RxRqmXulkT4xO6Q6_uwRQKxRaTMDnDQ"
+                  ],
+                  [
+                    "ES-TRANSITIONAL-HEALTH-EDUCATION",
+                    "fXPOQMjafrj6MzaW8A7CUV178AU62SyGunNVib1xk1M"
+                  ],
+                  [
+                    "ES-PUBLIC-SERVICE",
+                    "j1Gqp-hJL0NjweY5vSxnYJNmzHaCpR508Cf6a-ate-w"
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "zh-CN / STUDENT MAIN / SKILLED_WORKER MAIN",
+      "locale": "zh-CN",
+      "raw": {
+        "version": 1,
+        "step": 8,
+        "completed": true,
+        "simulationDate": "2026-12-02",
+        "screening": {
+          "criminality": "no",
+          "breach": "no",
+          "debt": "no"
+        },
+        "timeline": {
+          "dateOfBirth": "1990-05-01",
+          "nationality": "CN",
+          "episodes": [
+            {
+              "route": "STUDENT",
+              "role": "MAIN",
+              "validFrom": "2021-09-01",
+              "validTo": "2023-10-01"
+            },
+            {
+              "route": "SKILLED_WORKER",
+              "role": "MAIN",
+              "validFrom": "2023-10-02",
+              "validTo": "2028-10-01",
+              "socCode": "2134",
+              "salary": 45000
+            }
+          ],
+          "absences": [],
+          "incomeYears": [
+            {
+              "taxYear": "2025-26"
+            },
+            {
+              "taxYear": "2024-25"
+            },
+            {
+              "taxYear": "2023-24"
+            },
+            {
+              "taxYear": "2022-23"
+            },
+            {
+              "taxYear": "2021-22"
+            },
+            {
+              "taxYear": "2020-21"
+            },
+            {
+              "taxYear": "2019-20"
+            }
+          ],
+          "benefits": [],
+          "relationships": [],
+          "criminalRecord": [],
+          "immigrationBreaches": []
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoidWsiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo4LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMi0wMiIsInNjcmVlbmluZyI6eyJjcmltaW5hbGl0eSI6Im5vIiwiYnJlYWNoIjoibm8iLCJkZWJ0Ijoibm8ifSwidGltZWxpbmUiOnsiZGF0ZU9mQmlydGgiOiIxOTkwLTA1LTAxIiwibmF0aW9uYWxpdHkiOiJDTiIsImVwaXNvZGVzIjpbeyJyb3V0ZSI6IlNUVURFTlQiLCJyb2xlIjoiTUFJTiIsInZhbGlkRnJvbSI6IjIwMjEtMDktMDEiLCJ2YWxpZFRvIjoiMjAyMy0xMC0wMSJ9LHsicm91dGUiOiJTS0lMTEVEX1dPUktFUiIsInJvbGUiOiJNQUlOIiwidmFsaWRGcm9tIjoiMjAyMy0xMC0wMiIsInZhbGlkVG8iOiIyMDI4LTEwLTAxIiwic29jQ29kZSI6IjIxMzQiLCJzYWxhcnkiOjQ1MDAwfV0sImFic2VuY2VzIjpbXSwiaW5jb21lWWVhcnMiOlt7InRheFllYXIiOiIyMDI1LTI2In0seyJ0YXhZZWFyIjoiMjAyNC0yNSJ9LHsidGF4WWVhciI6IjIwMjMtMjQifSx7InRheFllYXIiOiIyMDIyLTIzIn0seyJ0YXhZZWFyIjoiMjAyMS0yMiJ9LHsidGF4WWVhciI6IjIwMjAtMjEifSx7InRheFllYXIiOiIyMDE5LTIwIn1dLCJiZW5lZml0cyI6W10sInJlbGF0aW9uc2hpcHMiOltdLCJjcmltaW5hbFJlY29yZCI6W10sImltbWlncmF0aW9uQnJlYWNoZXMiOltdfX19",
+      "result": {
+        "result": "x14EMfuOa79gun0nEAhxpkxjiPByZkWhFfh2M-tYQmk",
+        "columns": [
+          {
+            "header": "LBqWJcFcYcPlo37N2-9-BUNNk1fBTVjCLVW48FZ82vM",
+            "pathways": [
+              {
+                "id": "current-law-2026-11",
+                "summary": "FeglxDFQKdnqryuFlT8k_o7pPl4OI03XxfT4WBXMM5o",
+                "checks": [
+                  [
+                    "CL-SCOPE",
+                    "LanFZ2xEgmcqkGRnr7ryYCiTJveIElDPqZNGSrN0CKM"
+                  ],
+                  [
+                    "CL-SW-RESIDENCE-5Y",
+                    "55NWnfF_05qJkWTeoAmacXS-WAqGTtttCmObto2M0iU"
+                  ],
+                  [
+                    "CL-SW-SALARY",
+                    "FFmVdslSXaWWZXLU87b2sU9zZQEJj38G55qF2pPzNWY"
+                  ],
+                  [
+                    "CL-SW-GOING-RATE",
+                    "uOw9-0ugP_ov5sCkWg8Xb5LJenUQRjM10V_StFj1N_I"
+                  ],
+                  [
+                    "CL-ENGLISH",
+                    "WlPfITcJn8v9E3be-rOOtLJ3u3hSt9mG-YJHGLvrhUg"
+                  ],
+                  [
+                    "CL-KOL",
+                    "OiYxXuyT19pPgvpE1cHJjuwDaA5nPztSUI5X5mAHNSw"
+                  ],
+                  [
+                    "CL-LR-RESIDENCE-10Y",
+                    "N9gkwyP1Mgpl5raBnnQ4b_4vj2FFNlRccoSKcE8WQEI"
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "header": "-6Zg_71zBZxOlKSbX5NCcP6aXZO4CsKtwyM8IArVIhI",
+            "pathways": [
+              {
+                "id": "earned-settlement-2026-11",
+                "summary": "4SqAzOhujsiGz4X4AIDRLKORcoAWps8aYk9PDvnXepk",
+                "checks": [
+                  [
+                    "ES-CRIMINALITY",
+                    "ke5-iJd5bKxp5ptLEv7W0UbCXyV2ZtxFOse4HGE1sDE"
+                  ],
+                  [
+                    "ES-DEBT",
+                    "t1tTUJ1Hx8HcLx7tVfIX5U2HDERrFIDIN1vv8so-QEc"
+                  ],
+                  [
+                    "ES-ENGLISH-B2",
+                    "Jh51gM66AesjLnXkjanTa8TxUBK4TcB2zHCjnrj1n58"
+                  ],
+                  [
+                    "ES-KOL",
+                    "HV4RvU-ddJ-OB8gzpmTjr0CP0BGBTMrzS1RlSTmWqls"
+                  ],
+                  [
+                    "ES-ROUTE-GROUP",
+                    "x8joCriHcrdK-ZfrhLW69w4ZlOJw8fQAkh4eh7wbW0U"
+                  ],
+                  [
+                    "ES-RESIDENCE",
+                    "mO2vsoUUHOR7Gl1tZO7OhMKY7BCuoyTXKwRDlZERkHM"
+                  ],
+                  [
+                    "ES-EARNINGS-3Y",
+                    "xpLJaDnb6J1kjHn4Z3VkaH5QMKgGqHbbnFVgRH3-8KQ"
+                  ],
+                  [
+                    "ES-EARNINGS-5Y",
+                    "xcK9zFO8uV2rab_H2Pz1BQ-8MdXE_NLpS1WngjZPOkE"
+                  ],
+                  [
+                    "ES-EARNINGS-10Y",
+                    "QyxeIwr8I0oJqKa9aWiZMlMsTFiZxsd5NoLxzzxpm-Y"
+                  ],
+                  [
+                    "ES-BRITISH-CONNECTION",
+                    "5d2n2Bi8m2KKYialx83qckwJ4xeEQz_C4mWrihYuyW8"
+                  ],
+                  [
+                    "ES-PUBLIC-FUNDS",
+                    "lIGTl16sgD8cydcCIPrV1ojjMZU6VnkETMm5TWUtH5U"
+                  ],
+                  [
+                    "ES-BREACH",
+                    "paZwkl5Y6HSJ806LNud62wIW7SX79OckJs94WnbrpTg"
+                  ],
+                  [
+                    "ES-ASYLUM-SUPPORT",
+                    "wSa87aWYE88YwhbRXLrMdALzg8yfho2pL79bVzggKh8"
+                  ],
+                  [
+                    "ES-TRANSITIONAL-CARE-WORKER",
+                    "XQ19pbgoD8c0RxRqmXulkT4xO6Q6_uwRQKxRaTMDnDQ"
+                  ],
+                  [
+                    "ES-TRANSITIONAL-HEALTH-EDUCATION",
+                    "fXPOQMjafrj6MzaW8A7CUV178AU62SyGunNVib1xk1M"
+                  ],
+                  [
+                    "ES-PUBLIC-SERVICE",
+                    "j1Gqp-hJL0NjweY5vSxnYJNmzHaCpR508Cf6a-ate-w"
+                  ],
+                  [
+                    "ES-HIGHEST-TALENT",
+                    "1iy00s85NPNzxbUjOJ7qfRD5MkL481ddFiuBVBZb24Y"
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "zh-CN / STUDENT DEPENDANT",
+      "locale": "zh-CN",
+      "raw": {
+        "version": 1,
+        "step": 8,
+        "completed": true,
+        "simulationDate": "2023-01-01",
+        "screening": {
+          "criminality": "no",
+          "breach": "no",
+          "debt": "no"
+        },
+        "timeline": {
+          "dateOfBirth": "1990-05-01",
+          "nationality": "CN",
+          "episodes": [
+            {
+              "route": "STUDENT",
+              "role": "DEPENDANT",
+              "validFrom": "2021-09-01",
+              "validTo": "2023-10-01",
+              "dependantOf": "PARTNER"
+            }
+          ],
+          "absences": [],
+          "incomeYears": [
+            {
+              "taxYear": "2025-26"
+            },
+            {
+              "taxYear": "2024-25"
+            },
+            {
+              "taxYear": "2023-24"
+            },
+            {
+              "taxYear": "2022-23"
+            },
+            {
+              "taxYear": "2021-22"
+            },
+            {
+              "taxYear": "2020-21"
+            },
+            {
+              "taxYear": "2019-20"
+            }
+          ],
+          "benefits": [],
+          "relationships": [],
+          "criminalRecord": [],
+          "immigrationBreaches": []
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoidWsiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo4LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyMy0wMS0wMSIsInNjcmVlbmluZyI6eyJjcmltaW5hbGl0eSI6Im5vIiwiYnJlYWNoIjoibm8iLCJkZWJ0Ijoibm8ifSwidGltZWxpbmUiOnsiZGF0ZU9mQmlydGgiOiIxOTkwLTA1LTAxIiwibmF0aW9uYWxpdHkiOiJDTiIsImVwaXNvZGVzIjpbeyJyb3V0ZSI6IlNUVURFTlQiLCJyb2xlIjoiREVQRU5EQU5UIiwidmFsaWRGcm9tIjoiMjAyMS0wOS0wMSIsInZhbGlkVG8iOiIyMDIzLTEwLTAxIiwiZGVwZW5kYW50T2YiOiJQQVJUTkVSIn1dLCJhYnNlbmNlcyI6W10sImluY29tZVllYXJzIjpbeyJ0YXhZZWFyIjoiMjAyMS0yMiJ9LHsidGF4WWVhciI6IjIwMjAtMjEifSx7InRheFllYXIiOiIyMDE5LTIwIn1dLCJiZW5lZml0cyI6W10sInJlbGF0aW9uc2hpcHMiOltdLCJjcmltaW5hbFJlY29yZCI6W10sImltbWlncmF0aW9uQnJlYWNoZXMiOltdfX19",
+      "result": {
+        "result": "x14EMfuOa79gun0nEAhxpkxjiPByZkWhFfh2M-tYQmk",
+        "columns": [
+          {
+            "header": "LBqWJcFcYcPlo37N2-9-BUNNk1fBTVjCLVW48FZ82vM",
+            "pathways": [
+              {
+                "id": "current-law-2026-11",
+                "summary": "ZTlZuaK1wv9sIQQtZamJ-sk8x46niJHmglqxFJC-TbA",
+                "checks": [
+                  [
+                    "CL-SCOPE",
+                    "yTrzbHo_Ey5TKvddX_PZCEV499EzAjJehBY_1XX6X6g"
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "header": "-6Zg_71zBZxOlKSbX5NCcP6aXZO4CsKtwyM8IArVIhI",
+            "pathways": [
+              {
+                "id": "earned-settlement-2026-11",
+                "summary": "0hZ3BbFnlnVr3Fn7mwXMKWvg2FWmiwEqPsPRAFq7F1E",
+                "checks": [
+                  [
+                    "ES-CRIMINALITY",
+                    "ke5-iJd5bKxp5ptLEv7W0UbCXyV2ZtxFOse4HGE1sDE"
+                  ],
+                  [
+                    "ES-DEBT",
+                    "t1tTUJ1Hx8HcLx7tVfIX5U2HDERrFIDIN1vv8so-QEc"
+                  ],
+                  [
+                    "ES-ENGLISH-B2",
+                    "Jh51gM66AesjLnXkjanTa8TxUBK4TcB2zHCjnrj1n58"
+                  ],
+                  [
+                    "ES-KOL",
+                    "HV4RvU-ddJ-OB8gzpmTjr0CP0BGBTMrzS1RlSTmWqls"
+                  ],
+                  [
+                    "ES-ROUTE-GROUP",
+                    "Z75VnTR1-cUv-M47fGVkvsW8yVejnyecKAi0lmO3wTo"
+                  ],
+                  [
+                    "ES-RESIDENCE",
+                    "Jf9Gc-Kt74i-hoOOBcDqHkiFiogskBMG5pFB8lk-CJk"
+                  ],
+                  [
+                    "ES-EARNINGS-10Y",
+                    "KzOQkHIgBlSWwxzVHrqOQHrjYpbyvz2M3-n0AgSS1PQ"
+                  ],
+                  [
+                    "ES-PUBLIC-FUNDS",
+                    "lIGTl16sgD8cydcCIPrV1ojjMZU6VnkETMm5TWUtH5U"
+                  ],
+                  [
+                    "ES-BREACH",
+                    "paZwkl5Y6HSJ806LNud62wIW7SX79OckJs94WnbrpTg"
+                  ],
+                  [
+                    "ES-ASYLUM-SUPPORT",
+                    "wSa87aWYE88YwhbRXLrMdALzg8yfho2pL79bVzggKh8"
+                  ],
+                  [
+                    "ES-DEPENDANT-PATHWAY",
+                    "N-bKKJMvePVhsJlpm3eRswalYHvU_-uQgBumZ5JtK1o"
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -117,6 +117,10 @@ export const ukSourceUrls: Record<string, string> = {
     'https://www.gov.uk/government/publications/immigration-status-and-enforcement-action-caseworker-guidance/cancellation-and-curtailment-of-permission-accessible',
   'SRC-060':
     'https://www.gov.uk/government/publications/statement-of-changes-to-the-immigration-rules-hc-590-14-march-2024/statement-of-changes-to-the-immigration-rules-hc-590-14-march-2024-accessible-version',
+  'SRC-715':
+    'https://www.gov.uk/guidance/immigration-rules/immigration-rules-appendix-finance',
+  'SRC-716':
+    'https://www.gov.uk/government/publications/statement-of-changes-to-the-immigration-rules-hc-1333-14-october-2025/statement-of-changes-to-the-immigration-rules-hc-1333-14-october-2025-accessible-version',
 };
 
 export const sourceUrls: Record<string, string> = {

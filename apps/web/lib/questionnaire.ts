@@ -1,9 +1,11 @@
 import {
+  activeUkStudentFunds,
   evaluate,
+  evaluateUkStudentFunds,
   hasSettledSkilledWorkerPartner,
   onProtection,
 } from '@uk-immigration/engine';
-import { ROUTE_GROUPS } from '@uk-immigration/policy-data';
+import { ROUTE_GROUPS, ukStudentFunds } from '@uk-immigration/policy-data';
 import type {
   IncomeYear,
   ImmigrationEpisode,
@@ -319,6 +321,8 @@ function activeEpisode(episode: ImmigrationEpisode): ImmigrationEpisode {
     familyPermission,
     innovatorSettlementEndorser,
     innovatorSettlementCriteria,
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    studentFunds,
     privateLifeRoute,
     resettlementScheme,
     sustainedActivity,
@@ -334,6 +338,7 @@ function activeEpisode(episode: ImmigrationEpisode): ImmigrationEpisode {
   return {
     ...rest,
     ...answered({
+      studentFunds: activeUkStudentFunds(episode),
       dependantOf:
         !main && (dependantOf !== 'RELATIVE' || is('HONG_KONG_BNO'))
           ? dependantOf
@@ -521,7 +526,16 @@ export function runSimulation(
       message: t('screening.settledWorkerPartner', locale),
     };
   }
-  return { ...result, policyAsOf };
+  // The Student application check is separate from settlement and game saves.
+  const studentFundsChecks = evaluateUkStudentFunds(
+    draft.timeline.episodes,
+    locale,
+  );
+  return {
+    ...result,
+    policyAsOf,
+    ...(studentFundsChecks.length && { studentFundsChecks }),
+  };
 }
 
 export function runPrincipalSimulation(
@@ -555,6 +569,55 @@ export function validDate(value: string): boolean {
     Number.isFinite(Date.parse(value)) &&
     new Date(value).toISOString().slice(0, 10) === value
   );
+}
+
+export function ukStudentFundsInputErrors(value: object): Errors {
+  const errors: Errors = {};
+  for (const [key, answer] of Object.entries(value)) {
+    if (answer === undefined) continue;
+    switch (key) {
+      case 'applicationKind':
+        if (
+          !(
+            ukStudentFunds.exemptions.applicationKinds as readonly unknown[]
+          ).includes(answer)
+        )
+          errors[key] = 'error.required';
+        break;
+      case 'studyType':
+        if (
+          !(ukStudentFunds.course.types as readonly unknown[]).includes(answer)
+        )
+          errors[key] = 'error.required';
+        break;
+      case 'appliedOn':
+      case 'residenceFrom':
+      case 'cashFrom':
+      case 'cashThrough':
+      case 'loanLetterOn':
+        if (typeof answer !== 'string' || !validDate(answer))
+          errors[key] = 'error.date';
+        break;
+      case 'courseMonths':
+      case 'outstandingFees':
+      case 'accommodationDeposit':
+      case 'cash':
+      case 'officialSponsorship':
+      case 'studentLoan':
+        if (
+          typeof answer !== 'number' ||
+          !Number.isFinite(answer) ||
+          answer < 0 ||
+          (key === 'courseMonths' && answer === 0)
+        )
+          errors[key] =
+            key === 'courseMonths'
+              ? 'studentFunds.monthsError'
+              : 'error.number';
+        break;
+    }
+  }
+  return errors;
 }
 
 export function validateStep(draft: Draft): Errors {
@@ -607,6 +670,12 @@ export function validateStep(draft: Draft): Errors {
         range(`episode-${i}`, episode.validFrom, episode.validTo);
         if (episode.role === 'DEPENDANT' && !episode.dependantOf)
           errors[`episode-${i}-dependantOf`] = 'error.required';
+        const studentFunds = activeUkStudentFunds(episode);
+        if (studentFunds)
+          for (const [key, error] of Object.entries(
+            ukStudentFundsInputErrors(studentFunds),
+          ))
+            errors[`episode-${i}-student-${key}`] = error;
         if (episode.route === 'SKILLED_WORKER') {
           if (episode.socCode && !/^\d{4}$/.test(episode.socCode))
             errors[`episode-${i}-soc`] = 'error.soc';

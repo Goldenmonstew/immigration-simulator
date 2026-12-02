@@ -1834,3 +1834,11 @@
 | # | 改动描述 | 涉及文件 |
 | --- | --- | --- |
 | 2420 | 十二国结果页与政策页按 SRC 定位选择已登记子页及 PDF 页码，保留爱尔兰存档回退，补主分支输出对照与通用链接测试。 | `apps/web/components/{policy-page,result-view}.tsx`、`apps/web/lib/{sources,source-pages,source-link}.ts`、`apps/web/test`、`docs/tasks/reports/165-source-page-links.md` |
+
+## 2026-12-02 任务 175
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 2540 | 在英国 Student 主申请人居留记录上按递交日核对生活费、订金和资金证明，更新双语问卷、分享与政策页，保持既有定居判定并加旧答卷回归。 | 英国资金参数、引擎和问卷、Web 与引擎测试、`docs/SOURCES.md`、`docs/pending-details.md` |
+| 2541 | 美国假释费例外改用实际返美的新答项，历史答是和答否均重新确认，覆盖旧草稿、旧链接及游戏存档。 | 美国引擎、问卷和回归测试、`docs/pending-details.md` |
+| 2542 | 用正式正文替换 SRC-421 验证页快照登记，对照德国一般、Fachkräfte 和蓝卡定居条件与法条，提交任务报告。 | `docs/SOURCES.md`、`docs/tasks/reports/175-uk-student-funds-us-parole.md` |
