@@ -781,4 +781,6 @@ export const sourceUrls: Record<string, string> = {
     'https://immi.homeaffairs.gov.au/visas/already-have-a-visa/check-visa-details-and-conditions/waivers-and-permissions/no-further-stay-waiver',
   'SRC-682': 'https://www.legislation.gov.au/F2018L01092/latest/details',
   'SRC-683': 'https://www.legislation.gov.au/F2016L01916/latest/details',
+  'SRC-700':
+    'https://www.legislation.gov.au/F2016L01779/asmade/2016-11-18/text/original/pdf',
 };

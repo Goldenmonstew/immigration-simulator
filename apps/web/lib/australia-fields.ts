@@ -2,6 +2,8 @@ import {
   AU_FULL_PATHWAYS,
   AU_PERMANENT_SUBCLASSES,
   AU_TEMPORARY_SUBCLASSES,
+  australiaPaperReturnFeeFields,
+  australiaPartnerStandardFeeField,
   australiaVisitorVisaFields,
   type AuFullPathId,
 } from '@uk-immigration/engine';
@@ -313,11 +315,30 @@ export const feeFields: AustraliaField[] = [
   number('employerAnnualTurnover'),
   bool('regionalPosition'),
   bool('paperReturnApplication'),
+  {
+    ...group('paperReturnChargeExemption', [
+      bool('paperReturnChargeExempt'),
+      date('paperReturnChargeEvidenceDate'),
+    ]),
+    hint: 'paperReturnChargeExemptionHint',
+  },
   choice('partnerCategory', [
     'ordinary',
     'qualifying-current-300',
     'qualifying-former-300',
   ]),
+  date(
+    'partnerOnshoreStandardFeeConfirmedOn',
+    false,
+    'partnerOnshoreStandardFeeConfirmedOn',
+    'partnerStandardFeeConfirmedOnHint',
+  ),
+  date(
+    'partnerOffshoreStandardFeeConfirmedOn',
+    false,
+    'partnerOffshoreStandardFeeConfirmedOn',
+    'partnerStandardFeeConfirmedOnHint',
+  ),
   group('citizenship', [
     choice('concessionCard', ['none', 'holder', 'listed-dependant']),
     bool('includedWithResponsibleParent'),
@@ -326,6 +347,25 @@ export const feeFields: AustraliaField[] = [
     statusDate('previousApplicationWithTest', ['none']),
   ]),
 ];
+
+export function australiaVisibleFeeFields(draft: AustraliaDraft) {
+  const paper = australiaPaperReturnFeeFields(draft);
+  return feeFields.filter(({ name }) => {
+    if (name === 'paperReturnApplication') return paper.method;
+    if (name === 'paperReturnChargeExemption') return paper.exemption;
+    if (
+      name === 'partnerOnshoreStandardFeeConfirmedOn' ||
+      name === 'partnerOffshoreStandardFeeConfirmedOn'
+    )
+      return false;
+    return true;
+  });
+}
+
+export function australiaPartnerFeeFields(draft: AustraliaDraft) {
+  const { field } = australiaPartnerStandardFeeField(draft);
+  return feeFields.filter(({ name }) => name === field);
+}
 
 const assessmentGroup = group('assessment', [
   choice('kind', ['positive', 'negative', '485', 'awaiting'], 'kind', true),
@@ -658,6 +698,10 @@ export function withAustraliaPolicy(text: string, locale: 'zh-CN' | 'en') {
   const skilled = auPublicCriteria.skilledWaiverVisas.value;
   const others = skilled.subclasses;
   return text
+    .replaceAll(
+      '{returnMovementRecordFrom}',
+      auCharges.returnVisa.value.movementRecordFrom,
+    )
     .replaceAll('{visitorFrom}', appliedFrom)
     .replaceAll('{visitorSubclasses}', list(subclasses, locale))
     .replaceAll(

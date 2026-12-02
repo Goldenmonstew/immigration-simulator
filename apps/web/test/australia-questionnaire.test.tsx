@@ -65,6 +65,139 @@ const status = (draft: AustraliaDraft, pathway: string, id: string) =>
     .columns[0].pathways.find((p) => p.id === pathway)
     ?.checks.find((c) => c.id === id)?.status;
 
+test.each([undefined, false, true] as const)(
+  'RRV paper expiry, sharing and local retention for exemption answer %s',
+  (exempt) => {
+    const date = '2026-11-30';
+    const evidence = {
+      paperReturnChargeExempt: exempt,
+      paperReturnChargeEvidenceDate: date,
+    };
+    const start: AustraliaDraft = {
+      ...au.createDraft(),
+      completed: true,
+      step: 1,
+      pathway: 'AU-RRV',
+      simulationDate: date,
+      fees: { pacificRegionalPassport: false },
+    };
+    const exemptionField = 'au-fees-paperReturnChargeExemption';
+    const paper = editField(start, 'au-fees-paperReturnApplication', 'yes');
+    const answered = editField(
+      paper,
+      exemptionField + '-paperReturnChargeExempt',
+      exempt === undefined ? '' : exempt ? 'yes' : 'no',
+    );
+    const draft = editField(
+      answered,
+      exemptionField + '-paperReturnChargeEvidenceDate',
+      date,
+    );
+    expect(draft.fees?.paperReturnChargeExemption).toEqual(evidence);
+    const budget = (value: AustraliaDraft) =>
+      au
+        .run(value, 'en')
+        .columns[0].pathways[0].checks.find(
+          (check) => check.id === 'AU-FEES-APPLICATION',
+        )!;
+    for (const [changes, showPaper, sharedEvidence, expected] of [
+      [
+        {},
+        true,
+        exempt !== undefined,
+        exempt === false ? '1,555' : exempt ? '1,475' : undefined,
+      ],
+      [{ simulationDate: '2026-12-01' }, true, false, undefined],
+      [{ rrv: { status: 'former-citizen' } }, false, false, '1,475'],
+      [
+        { fees: { ...draft.fees, paperReturnApplication: false } },
+        false,
+        false,
+        '1,475',
+      ],
+      [{ pathway: 'AU-858' }, false, false, undefined],
+    ] as const) {
+      const current: AustraliaDraft = { ...draft, ...changes };
+      const field = exemptionField + '-paperReturnChargeExempt';
+      const html = form(current, undefined, {}, 'en');
+      expect(fields.has(field)).toBe(showPaper);
+      if (showPaper) {
+        expect(html).toContain('1994-09-01');
+        expect(html).toContain('8503, 8534 or 8535');
+      }
+      const shared = decodeDraft(au, encodeDraft(au, current))!;
+      expect(shared.fees?.paperReturnChargeExemption).toEqual(
+        sharedEvidence ? evidence : undefined,
+      );
+      if (
+        current.pathway === 'AU-858' ||
+        current.rrv?.status === 'former-citizen'
+      ) {
+        expect(fields.has('au-fees-paperReturnApplication')).toBe(false);
+        expect(shared.fees?.paperReturnApplication).toBeUndefined();
+      }
+      expect(budget(shared)).toEqual(budget(current));
+      expect(budget(shared).status).toBe(expected ? 'MET' : 'UNKNOWN');
+      if (expected)
+        expect(budget(shared).explanation).toContain(
+          'Each application costs AUD ' + expected,
+        );
+      expect(
+        au.decodeDraft(JSON.parse(JSON.stringify(current)))?.fees
+          ?.paperReturnChargeExemption?.paperReturnChargeEvidenceDate,
+      ).toBe(date);
+    }
+  },
+);
+
+test.each(['onshore', 'offshore'] as const)(
+  'the %s standard partner tariff confirmation follows the actual combined lodgement',
+  (stream) => {
+    const date = '2026-12-01';
+    const onshore = stream === 'onshore';
+    const field = onshore
+      ? 'partnerOnshoreStandardFeeConfirmedOn'
+      : 'partnerOffshoreStandardFeeConfirmedOn';
+    const id = 'au-fees-' + field;
+    const draft: AustraliaDraft = {
+      ...au.createDraft(),
+      completed: true,
+      step: 5,
+      pathway: 'AU-PARTNER',
+      simulationDate: date,
+      partnerApplication: { lodged: date, stream },
+      fees: {
+        pacificRegionalPassport: false,
+        additionalAdults: 0,
+        additionalMinors: 0,
+        partnerCategory: 'ordinary',
+      },
+    };
+    const edited = editField(draft, id, date);
+    expect(edited.fees?.[field]).toBe(date);
+    for (const [lodged, selectedStream, active] of [
+      [date, stream, true],
+      ['2026-11-30', stream, false],
+      [date, onshore ? 'offshore' : 'onshore', false],
+    ] as const) {
+      const current: AustraliaDraft = {
+        ...edited,
+        simulationDate: '2026-12-03',
+        partnerApplication: { lodged, stream: selectedStream },
+      };
+      form(current);
+      expect(fields.has(id)).toBe(selectedStream === stream);
+      const shared = decodeDraft(au, encodeDraft(au, current))!;
+      expect(shared.fees?.[field]).toBe(active ? date : undefined);
+      expect(au.run(shared, 'en')).toEqual(au.run(current, 'en'));
+      expect(status(shared, 'AU-PARTNER', 'AU-FEES-APPLICATION')).toBe(
+        active ? 'MET' : 'UNKNOWN',
+      );
+      expect(current.fees?.[field]).toBe(date);
+    }
+  },
+);
+
 test('a new draft leaves the travel history unanswered instead of confirming no trips', () => {
   const fresh = au.createDraft();
   expect(fresh.trips).toBeUndefined();

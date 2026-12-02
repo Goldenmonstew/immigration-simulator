@@ -16,6 +16,7 @@ afterEach(() => vi.unstubAllGlobals());
 const draftKey = 'au-immigration-draft-v1';
 const digest = (value: unknown) =>
   createHash('sha256').update(JSON.stringify(value)).digest('base64url');
+const feePendingIds = ['PD-551', 'PD-552', 'PD-553', 'PD-554'];
 
 type Baseline = {
   header: string;
@@ -47,16 +48,17 @@ function expectResult(result: CountryResult, expected: Baseline) {
   for (const { id, checks, ...summary } of pathways) {
     const prior = expected.pathways[id]!;
     const comparable = { ...summary };
-    const feePending = checks.some(
-      (check) =>
-        check.id === 'AU-FEES-APPLICATION' &&
-        check.pendingDetails?.includes('PD-551'),
-    );
-    expect(summary.pendingDetails?.includes('PD-551') ?? false, id).toBe(
-      feePending,
-    );
-    if (feePending) {
-      const unchanged = summary.pendingDetails!.filter((pd) => pd !== 'PD-551');
+    const feePending = checks
+      .filter(({ id }) => id.startsWith('AU-FEES-'))
+      .flatMap(({ pendingDetails }) => pendingDetails ?? []);
+    for (const pd of feePendingIds)
+      expect(summary.pendingDetails?.includes(pd) ?? false, id).toBe(
+        feePending.includes(pd),
+      );
+    if (feePending.length && summary.pendingDetails) {
+      const unchanged = summary.pendingDetails.filter(
+        (pd) => !feePendingIds.includes(pd),
+      );
       if (unchanged.length) comparable.pendingDetails = unchanged;
       else delete comparable.pendingDetails;
     }

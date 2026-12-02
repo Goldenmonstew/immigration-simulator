@@ -88,8 +88,16 @@ function Question({
   if (field.type === 'group') {
     const record = (isRecord(value) ? value : {}) as object;
     return (
-      <fieldset className={form.entry}>
+      <fieldset
+        className={form.entry}
+        aria-describedby={hint ? `${id}-hint` : undefined}
+      >
         <legend>{label}</legend>
+        {hint && (
+          <p id={`${id}-hint`} className={form.hint}>
+            {hint}
+          </p>
+        )}
         {field.fields.some((child) => child.required) && (
           <p className={form.hint}>{t('au.form.optionalGroup')}</p>
         )}

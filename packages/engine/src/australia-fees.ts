@@ -26,9 +26,17 @@ export interface AuFeeAnswers {
   employerAnnualTurnover?: number;
   regionalPosition?: boolean;
   paperReturnApplication?: boolean;
+  /** IMMI 16/099 Schedule exemption status at the proposed paper lodgement. */
+  paperReturnChargeExemption?: {
+    paperReturnChargeExempt?: boolean;
+    paperReturnChargeEvidenceDate?: IsoDate;
+  };
   /** Confirm the actual Schedule 1 fee category at combined lodgement. */
   partnerCategory?:
     'ordinary' | 'qualifying-current-300' | 'qualifying-former-300';
+  /** Confirmed standard Schedule 1 category at this combined lodgement. */
+  partnerOnshoreStandardFeeConfirmedOn?: IsoDate;
+  partnerOffshoreStandardFeeConfirmedOn?: IsoDate;
   citizenship?: {
     concessionCard?: 'none' | 'holder' | 'listed-dependant';
     includedWithResponsibleParent?: boolean;
@@ -135,29 +143,66 @@ function citizenshipBudget(r: AuFullRequest) {
   return result;
 }
 
+export function australiaPaperReturnFeeFields(
+  r: Pick<AuFullRequest, 'pathway' | 'fees' | 'rrv' | 'simulationDate'>,
+) {
+  const method =
+    (!r.pathway || r.pathway === 'AU-RRV') &&
+    r.rrv?.status !== 'former-citizen';
+  const exemption = method && r.fees?.paperReturnApplication === true;
+  return {
+    method,
+    exemption,
+    evidenceAtLodgement:
+      exemption &&
+      r.fees?.paperReturnChargeExemption?.paperReturnChargeEvidenceDate ===
+        r.simulationDate,
+  };
+}
+
 function returnBudget(r: AuFullRequest) {
   const rate = charges.returnVisa.value;
   const f = r.fees;
+  const paper = f?.paperReturnApplication;
+  const exempt =
+    r.rrv?.status === 'former-citizen'
+      ? true
+      : australiaPaperReturnFeeFields(r).evidenceAtLodgement
+        ? f?.paperReturnChargeExemption?.paperReturnChargeExempt
+        : undefined;
+  const surcharge =
+    paper === false || exempt === true
+      ? 0
+      : paper === true && exempt === false
+        ? rate.nonInternet
+        : undefined;
+  const base =
+    f?.pacificRegionalPassport === undefined
+      ? undefined
+      : f.pacificRegionalPassport
+        ? rate.pacific
+        : rate.standard;
   const total =
-    f?.pacificRegionalPassport !== undefined &&
-    f.paperReturnApplication !== undefined
-      ? (f.pacificRegionalPassport ? rate.pacific : rate.standard) +
-        (f.paperReturnApplication ? rate.nonInternet : 0)
-      : undefined;
+    base === undefined || surcharge === undefined
+      ? undefined
+      : base + surcharge;
+  const unresolvedExemption = paper === true && exempt === undefined;
   const result = checker(r.locale)(
     budgetId,
     total === undefined ? undefined : true,
     '返程签证申请费用',
     'Resident Return visa application fee',
-    `${total === undefined ? '请确认护照及递交方式。' : `每份申请 ${money(total)}。`} 每人单独申请，标准 ${money(rate.standard)}，太平洋地区护照 ${money(rate.pacific)}；获准纸质递交另加 ${money(rate.nonInternet)}。`,
-    `${total === undefined ? 'Confirm passport and lodgement method.' : `Each application costs ${money(total)}.`} Each person applies separately. Standard ${money(rate.standard)}, Pacific-regional passport ${money(rate.pacific)}. Add ${money(rate.nonInternet)} for an authorised paper application.`,
+    `${unresolvedExemption ? '请核对拟递交日的纸质附加费豁免资格（PD-552）。' : total === undefined ? (exempt === true ? '请确认护照。' : '请确认护照及递交方式。') : `每份申请 ${money(total)}。`} 每人单独申请，标准 ${money(rate.standard)}，太平洋地区护照 ${money(rate.pacific)}。纸质递交且不符合 IMMI 16/099 豁免时加收 ${money(rate.nonInternet)}。`,
+    `${unresolvedExemption ? 'Confirm the paper surcharge exemption at the proposed lodgement date (PD-552).' : total === undefined ? (exempt === true ? 'Confirm the passport.' : 'Confirm passport and lodgement method.') : `Each application costs ${money(total)}.`} Each person applies separately. Standard ${money(rate.standard)}, Pacific-regional passport ${money(rate.pacific)}. Paper lodgement adds ${money(rate.nonInternet)} when no IMMI 16/099 exemption applies.`,
     'SRC-200',
     charges.returnVisa.sources[0].locator,
+    unresolvedExemption ? 'PD-552' : undefined,
   );
   result.sources.push({
     srcId: 'SRC-066',
     locator: 'Step by step → Apply on paper',
   });
+  result.sources.push(...charges.returnVisa.sources.slice(1));
   return result;
 }
 
@@ -217,29 +262,62 @@ const tariffs = {
 function primarySecondInstalment(
   id: keyof typeof tariffs,
   r: AuFullRequest,
+  confirmBudget = false,
 ): number | undefined {
   const employer = id === 'AU-186-TRT' || id === 'AU-186-DE';
-  if (!employer && id !== 'AU-189-HK' && id !== 'AU-191-HK' && id !== 'AU-858')
+  if (
+    !employer &&
+    id !== 'AU-189-HK' &&
+    id !== 'AU-191-HK' &&
+    id !== 'AU-858' &&
+    (!confirmBudget || (id !== 'AU-189-PT' && id !== 'AU-190'))
+  )
     return 0;
-  const age = r.dateOfBirth
-    ? fullYears(
-        r.dateOfBirth,
-        r.english?.functionalApplicationDate ?? r.simulationDate,
-      )
-    : undefined;
+  const date = confirmBudget
+    ? r.simulationDate
+    : (r.english?.functionalApplicationDate ?? r.simulationDate);
+  const age = r.dateOfBirth ? fullYears(r.dateOfBirth, date) : undefined;
   if (age !== undefined && age < auPublicCriteria.adult.value) return 0;
   if (employer) {
     if (r.fees?.religiousNominationExemption) return 0;
-    if (r.fees?.chargeablePrimaryApplicant !== undefined)
-      return r.fees.chargeablePrimaryApplicant
-        ? charges.employerPrimarySecond.value
-        : 0;
+    if (r.fees?.chargeablePrimaryApplicant === true)
+      return charges.employerPrimarySecond.value;
+    if (!confirmBudget && r.fees?.chargeablePrimaryApplicant === false)
+      return 0;
   }
-  const functional = functionalEnglish(r);
+  const functional = functionalEnglish(
+    confirmBudget && r.english
+      ? { ...r, english: { ...r.english, functionalApplicationDate: date } }
+      : r,
+  );
   if (functional === true) return 0;
-  if (!employer && functional === false && age !== undefined)
+  if (!confirmBudget && !employer && functional === false && age !== undefined)
     return tariffs[id].value.second;
   return undefined;
+}
+
+export function australiaPartnerStandardFeeField(
+  r: Pick<
+    AuFullRequest,
+    'pathway' | 'fees' | 'partner' | 'partnerApplication' | 'simulationDate'
+  >,
+) {
+  const date = r.partnerApplication?.lodged ?? r.simulationDate;
+  const stream = r.partnerApplication?.stream ?? r.partner?.stream;
+  const field =
+    (!r.pathway || r.pathway === 'AU-PARTNER') &&
+    date > australiaFull2026_11.asOf &&
+    date <= charges.verifiedThrough.value
+      ? stream === 'offshore'
+        ? 'partnerOffshoreStandardFeeConfirmedOn'
+        : stream === 'onshore' && r.fees?.partnerCategory === 'ordinary'
+          ? 'partnerOnshoreStandardFeeConfirmedOn'
+          : undefined
+      : undefined;
+  return {
+    field,
+    confirmed: field !== undefined && r.fees?.[field] === date,
+  };
 }
 
 function currentBudget(
@@ -289,11 +367,18 @@ function currentBudget(
         onshoreCharge
       : undefined;
 
-  const primarySecond = primarySecondInstalment(id, r);
+  const confirmBudget =
+    date > australiaFull2026_11.asOf && date <= charges.verifiedThrough.value;
+  const primarySecond = primarySecondInstalment(id, r, confirmBudget);
   const additional =
     f?.additionalAdults === 0 || (employer && f?.religiousNominationExemption)
       ? 0
-      : f?.chargeableAdditionalAdults;
+      : confirmBudget &&
+          f?.additionalAdults !== undefined &&
+          f.chargeableAdditionalAdults !== undefined &&
+          f.chargeableAdditionalAdults > f.additionalAdults
+        ? undefined
+        : f?.chargeableAdditionalAdults;
   const second =
     rate.second === 0
       ? 0
@@ -302,6 +387,18 @@ function currentBudget(
         : primarySecond + additional * rate.second;
   const total =
     first !== undefined && second !== undefined ? first + second : undefined;
+  const standardPartner = australiaPartnerStandardFeeField(r);
+  const unconfirmedPartnerTariff =
+    partner &&
+    total !== undefined &&
+    standardPartner.field &&
+    !standardPartner.confirmed;
+  const unconfirmedPrimaryFee =
+    confirmBudget && first !== undefined && primarySecond === undefined;
+  const partnerTariffNote = textFor(r)(
+    ' 此金额按一般费档估算。请确认申请在合并递交日属于一般费档，某些类别可减免（PD-553）。',
+    ' This estimate assumes the standard tariff. Confirm that it applies at combined lodgement, as some categories qualify for a reduction or exemption (PD-553).',
+  );
   const firstText = first === undefined ? undefined : money(first);
   const std = rate.standard.map(money).join(' / ');
   const concession = rate.pacific.map(money).join(' / ');
@@ -334,14 +431,26 @@ function currentBudget(
     : '';
   const result = checker(r.locale)(
     budgetId,
-    total === undefined ? undefined : true,
+    total === undefined || unconfirmedPartnerTariff ? undefined : true,
     '申请人家庭签证费预算',
     'Applicant family visa budget',
     `${total === undefined ? '总额待确认。' : `家庭合计 ${money(total)}。`} 第一期${firstText ? '合计 ' + firstText : '待确认'}。主申／成年副申／未成年副申标准费率 ${std}；太平洋地区护照费率 ${concession}。第二期${secondText ?? '待确认'}。${secondRatesZh}${extraPartnerZh}`,
     `${total === undefined ? 'Total awaits your answers.' : `Family total ${money(total)}.`} First instalment ${firstText ?? 'pending'}. Primary / additional adult / additional minor rates: standard ${std}; Pacific-regional passport ${concession}. Second instalment ${secondText ?? 'pending'}. ${secondRatesEn}${extraPartnerEn}`,
     'SRC-200',
     tariff.sources[0].locator,
+    unconfirmedPartnerTariff
+      ? 'PD-553'
+      : unconfirmedPrimaryFee
+        ? 'PD-554'
+        : undefined,
   );
+  if (unconfirmedPartnerTariff) result.explanation += partnerTariffNote;
+  if (unconfirmedPrimaryFee) {
+    result.explanation += textFor(r)(
+      ' 请核对主申请人递交时的年龄、Functional English 及适用的收费评定（PD-554）。',
+      ' Confirm the primary applicant’s age at lodgement, functional English and any applicable fee assessment (PD-554).',
+    );
+  }
   if (partner) {
     result.sources.push(...charges.onshoreApplication.sources, {
       srcId: 'SRC-200',

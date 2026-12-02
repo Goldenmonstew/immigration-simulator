@@ -1,5 +1,5 @@
 {
-  "commit": "e2874c3cd2e59b66185233d0b2e1bdd2924c2de2",
+  "commit": "39baa082bd42768441bcfea3d62e71afabb22838",
   "cases": [
     {
       "name": "old cutoff across all pathways",
@@ -73,8 +73,8 @@
         "header": "zTL6u2TnPM7yLG_mZr-5CWShddOVjg2pfBwAjLPwGPM",
         "pathways": {
           "AU-186-TRT": {
-            "checks": "pjV3i5nzGObuuR_wv2IhqkXG9RYIRc1i5etJ5mbrRqY",
             "summary": "jBwaeLNCyOh3GMEUh0v_O9kQBm3wCAo1rGVlWLO5tUI",
+            "checks": "pjV3i5nzGObuuR_wv2IhqkXG9RYIRc1i5etJ5mbrRqY",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "5JjcZ04OM4V6sp-1sHKzOzKYrEPnJLH4mNpEE0i-VBk"
@@ -85,8 +85,8 @@
             }
           },
           "AU-186-DE": {
-            "checks": "nww15m4J5DZdT_58UEuyCvKcvhp1nxtxM943WysiIpY",
             "summary": "0TkqkdGvl_jokfJfG24-9RHe6VnR0ADufHgOXJxkODc",
+            "checks": "nww15m4J5DZdT_58UEuyCvKcvhp1nxtxM943WysiIpY",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "5JjcZ04OM4V6sp-1sHKzOzKYrEPnJLH4mNpEE0i-VBk"
@@ -97,8 +97,8 @@
             }
           },
           "AU-189-PT": {
-            "checks": "cHnXWGoZLaeqC_1q56TKHS-CmWU-eC3Bu8gX7Dd8JUo",
             "summary": "4Hra1Ng0vftaOCHNosc9uxvE3DqmYEw9k8HQnFVSrJE",
+            "checks": "cHnXWGoZLaeqC_1q56TKHS-CmWU-eC3Bu8gX7Dd8JUo",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "ve8pC_Xso3ErLUqbXekMTGJIJCnq0t6_oVGY15QwAps"
@@ -106,8 +106,8 @@
             }
           },
           "AU-190": {
-            "checks": "eIFaH6-nryDbDaEXZFoO_FuOvy5f-MtAoN98OUnbJ7A",
             "summary": "9oFmXtEhJIZm9ByHImmAmu0MfEtHTaGLbMoglRUj97k",
+            "checks": "eIFaH6-nryDbDaEXZFoO_FuOvy5f-MtAoN98OUnbJ7A",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "JRsnG8u1UscUDpDtAC4MGq5m1gf3oxCJ0pu3XqGC9Bs"
@@ -115,8 +115,8 @@
             }
           },
           "AU-191": {
-            "checks": "NOWcFChE-iZCSEagSO88Y-nK1YWxovi-FIEL6Wrb_Ww",
             "summary": "pOgt1z1JcfDqgTtLKByfC-7vewPkD5Cnf95lYkPTsG4",
+            "checks": "NOWcFChE-iZCSEagSO88Y-nK1YWxovi-FIEL6Wrb_Ww",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "H98RqanWQDR6A0Ph4Yvvt7keu-i5uKTMrH7pjvjolI8"
@@ -124,8 +124,8 @@
             }
           },
           "AU-189-HK": {
-            "checks": "uhKwbu3Ujjq0HxfKhu0puij8HT16oWNb-XXWh-doImk",
             "summary": "aCd0Xcz8HaoyMpPRdNiUJUKU40wzfCtb5noMYSAUANE",
+            "checks": "uhKwbu3Ujjq0HxfKhu0puij8HT16oWNb-XXWh-doImk",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "ve8pC_Xso3ErLUqbXekMTGJIJCnq0t6_oVGY15QwAps"
@@ -133,8 +133,8 @@
             }
           },
           "AU-191-HK": {
-            "checks": "Ut4zvaS7SmvpV6y26A9iercDt-svvfjv4vKbzgKa-Vc",
             "summary": "aGnWy7gUEPPEyp-b_cWG7PVBeQ8ikitDy4LgLiRPL1s",
+            "checks": "Ut4zvaS7SmvpV6y26A9iercDt-svvfjv4vKbzgKa-Vc",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "V__gSRyaJg2rOjGFJOCP30Wia_IcH9_JHWSmCNyne_g"
@@ -142,8 +142,8 @@
             }
           },
           "AU-PARTNER": {
-            "checks": "3-bB0ECr169MLQr6fP9GNtZqOmzKnynZvKNphPxfzzk",
             "summary": "RQOON7_tfHE7lCuc8FQMDV0CdWYC_ikexnEG5vkEoTw",
+            "checks": "3-bB0ECr169MLQr6fP9GNtZqOmzKnynZvKNphPxfzzk",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "XI4CImJB1HnVimIf0jzTkRSP8299X_9k5pk5h-6ooq8"
@@ -151,8 +151,8 @@
             }
           },
           "AU-858": {
-            "checks": "rjQdwXo7AOlxtDJdNM7hRTFlg2vAzww14FfGZdA1eVU",
             "summary": "x-BlQNsVfTXcWGa2eUqiKnjDgFLEPKKF3NPOlYHVWwg",
+            "checks": "rjQdwXo7AOlxtDJdNM7hRTFlg2vAzww14FfGZdA1eVU",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "a_sV70UIBiHD_pQbN8JuSU6hpmcezBUHHRZaGWccZ0w"
@@ -160,17 +160,22 @@
             }
           },
           "AU-RRV": {
-            "checks": "h9fHmyNaESJ3N73uerQqVBNmB3npif5c77HqdrVoS4I",
             "summary": "et8fzqR5JWKzhLS9RsIjSRedTsHTrKxc68tccoXD59k",
+            "checks": "h9fHmyNaESJ3N73uerQqVBNmB3npif5c77HqdrVoS4I",
             "budgets": {
               "AU-FEES-APPLICATION": {
-                "main": "01-SOwwVZ7ZXQbO_p2-XqIBHaCNDNOOTtMl7CIVs1ks"
+                "main": "01-SOwwVZ7ZXQbO_p2-XqIBHaCNDNOOTtMl7CIVs1ks",
+                "expected": "uirqgo2B6gbSMFJ4MLcK1-lEraQPgTChxyuQToyOBRs",
+                "status": [
+                  "MET",
+                  "MET"
+                ]
               }
             }
           },
           "AU-CITIZENSHIP": {
-            "checks": "hYZui3aNd7C-_iks-GxIiCIjjkpIyVQkXy0a9V1pNe0",
             "summary": "WHJKNr1wDi0MroC3oXaC7sUXXO213SH6GBCPp6F5q0Y",
+            "checks": "hYZui3aNd7C-_iks-GxIiCIjjkpIyVQkXy0a9V1pNe0",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "FrdUvaNcegoYD6r4pAxrFkJRRLOCsDh4uw35ZNJtnH4"
@@ -183,8 +188,8 @@
         "header": "zTL6u2TnPM7yLG_mZr-5CWShddOVjg2pfBwAjLPwGPM",
         "pathways": {
           "AU-186-TRT": {
-            "checks": "jJvo3fbEI31vqzfhdBcFHwNZIlEwG4D8Ar9dIQ6US-0",
             "summary": "jBwaeLNCyOh3GMEUh0v_O9kQBm3wCAo1rGVlWLO5tUI",
+            "checks": "jJvo3fbEI31vqzfhdBcFHwNZIlEwG4D8Ar9dIQ6US-0",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "cfCTaiPIWV2e76E7NCgwf3clXM3lYROCh8S9bM5Z2tU"
@@ -195,8 +200,8 @@
             }
           },
           "AU-186-DE": {
-            "checks": "QJqhdSL7WICKJmMHeWo4pmTNaDWlNqYSsNV3lTZffjM",
             "summary": "0TkqkdGvl_jokfJfG24-9RHe6VnR0ADufHgOXJxkODc",
+            "checks": "QJqhdSL7WICKJmMHeWo4pmTNaDWlNqYSsNV3lTZffjM",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "cfCTaiPIWV2e76E7NCgwf3clXM3lYROCh8S9bM5Z2tU"
@@ -207,8 +212,8 @@
             }
           },
           "AU-189-PT": {
-            "checks": "wBYOvZ1pT7MxI-wr5lOpOMhvZwY0TZ7nyjPz6Oz6E2k",
             "summary": "4Hra1Ng0vftaOCHNosc9uxvE3DqmYEw9k8HQnFVSrJE",
+            "checks": "wBYOvZ1pT7MxI-wr5lOpOMhvZwY0TZ7nyjPz6Oz6E2k",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "X7D1LlN67QMXn8C2QtufYo1h8GlBEkyJyXLkjPirZIs"
@@ -216,8 +221,8 @@
             }
           },
           "AU-190": {
-            "checks": "-Dtkz2P918mANDxO10Ez4Cn_zxgszurKKMu_gwHz0ks",
             "summary": "9oFmXtEhJIZm9ByHImmAmu0MfEtHTaGLbMoglRUj97k",
+            "checks": "-Dtkz2P918mANDxO10Ez4Cn_zxgszurKKMu_gwHz0ks",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "J04ygVZ6c99-KnNmcsIVPkcnfYg5RCeGtTJb10azAYc"
@@ -225,8 +230,8 @@
             }
           },
           "AU-191": {
-            "checks": "TTg-jtkC6XM4R4QUkvo1HynZN57y8wMi3mXoQbLdyww",
             "summary": "pOgt1z1JcfDqgTtLKByfC-7vewPkD5Cnf95lYkPTsG4",
+            "checks": "TTg-jtkC6XM4R4QUkvo1HynZN57y8wMi3mXoQbLdyww",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "-I_KxcYiZzXYSGzMSwlYyAGg-H5HclA7A0wXfUoA26c"
@@ -234,8 +239,8 @@
             }
           },
           "AU-189-HK": {
-            "checks": "IcYXyhLBSX-kwT9BBzNLMJ3S0JkL5OIrkA1qMtzBqao",
             "summary": "aCd0Xcz8HaoyMpPRdNiUJUKU40wzfCtb5noMYSAUANE",
+            "checks": "IcYXyhLBSX-kwT9BBzNLMJ3S0JkL5OIrkA1qMtzBqao",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "X7D1LlN67QMXn8C2QtufYo1h8GlBEkyJyXLkjPirZIs"
@@ -243,8 +248,8 @@
             }
           },
           "AU-191-HK": {
-            "checks": "_e03Hj4W1K7KRPUjWOQ0F9lQRKRE1dBYUY_nwaequUg",
             "summary": "aGnWy7gUEPPEyp-b_cWG7PVBeQ8ikitDy4LgLiRPL1s",
+            "checks": "_e03Hj4W1K7KRPUjWOQ0F9lQRKRE1dBYUY_nwaequUg",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "i7FSyELanGsufe7NP8wTmNnspZp4E-vcZKgW_-LCBmM"
@@ -252,8 +257,8 @@
             }
           },
           "AU-PARTNER": {
-            "checks": "Ite1sEGEHRZv1-uWzvR4Tw4BLC6ChLsFshhZqJp6yA8",
             "summary": "RQOON7_tfHE7lCuc8FQMDV0CdWYC_ikexnEG5vkEoTw",
+            "checks": "Ite1sEGEHRZv1-uWzvR4Tw4BLC6ChLsFshhZqJp6yA8",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "O9uwIgRFJ3G8sKBzyOd4ks53lJawBGwG0f1T0C7BntU"
@@ -261,8 +266,8 @@
             }
           },
           "AU-858": {
-            "checks": "HtRta-kfXJ07sl2F4_WB-hFo3-EvR0nKm3kRrWmfD6A",
             "summary": "x-BlQNsVfTXcWGa2eUqiKnjDgFLEPKKF3NPOlYHVWwg",
+            "checks": "HtRta-kfXJ07sl2F4_WB-hFo3-EvR0nKm3kRrWmfD6A",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "I77e0fMoEvt9G-JmfLF-YRVgr3ShZBFWTOWmGgo2HFo"
@@ -270,17 +275,22 @@
             }
           },
           "AU-RRV": {
-            "checks": "K4Y27TfsedRy4YuYi7B3V0JN4OHHjn16Sfs7SQmyoTs",
             "summary": "et8fzqR5JWKzhLS9RsIjSRedTsHTrKxc68tccoXD59k",
+            "checks": "K4Y27TfsedRy4YuYi7B3V0JN4OHHjn16Sfs7SQmyoTs",
             "budgets": {
               "AU-FEES-APPLICATION": {
-                "main": "chGBoqNKarQKf-6hrPANV0e-AT8PPeRPqZyXa6j2Fgg"
+                "main": "chGBoqNKarQKf-6hrPANV0e-AT8PPeRPqZyXa6j2Fgg",
+                "expected": "oXD0gjFH8Y_caTx97soaWXj-ugMEZH6B2xe4nVLWf6c",
+                "status": [
+                  "MET",
+                  "MET"
+                ]
               }
             }
           },
           "AU-CITIZENSHIP": {
-            "checks": "uocrEIwLoKNKYKEyTSVXgLEHTzI9OGO7KZ-HE3TUHLc",
             "summary": "WHJKNr1wDi0MroC3oXaC7sUXXO213SH6GBCPp6F5q0Y",
+            "checks": "uocrEIwLoKNKYKEyTSVXgLEHTzI9OGO7KZ-HE3TUHLc",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "KSzWpHTFE22Fe4BrA9f445KStnJfRSk8gnsdMgQh6fw"
@@ -362,8 +372,8 @@
         "header": "zTL6u2TnPM7yLG_mZr-5CWShddOVjg2pfBwAjLPwGPM",
         "pathways": {
           "AU-186-TRT": {
-            "checks": "pjV3i5nzGObuuR_wv2IhqkXG9RYIRc1i5etJ5mbrRqY",
             "summary": "jBwaeLNCyOh3GMEUh0v_O9kQBm3wCAo1rGVlWLO5tUI",
+            "checks": "pjV3i5nzGObuuR_wv2IhqkXG9RYIRc1i5etJ5mbrRqY",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "RCo_0FrmBc6Csq7gLDA-MbhGlW6dIYEnOQW2fu5nKug",
@@ -384,8 +394,8 @@
             }
           },
           "AU-186-DE": {
-            "checks": "nww15m4J5DZdT_58UEuyCvKcvhp1nxtxM943WysiIpY",
             "summary": "0TkqkdGvl_jokfJfG24-9RHe6VnR0ADufHgOXJxkODc",
+            "checks": "nww15m4J5DZdT_58UEuyCvKcvhp1nxtxM943WysiIpY",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "RCo_0FrmBc6Csq7gLDA-MbhGlW6dIYEnOQW2fu5nKug",
@@ -406,8 +416,8 @@
             }
           },
           "AU-189-PT": {
-            "checks": "cHnXWGoZLaeqC_1q56TKHS-CmWU-eC3Bu8gX7Dd8JUo",
             "summary": "4Hra1Ng0vftaOCHNosc9uxvE3DqmYEw9k8HQnFVSrJE",
+            "checks": "cHnXWGoZLaeqC_1q56TKHS-CmWU-eC3Bu8gX7Dd8JUo",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "Cn-HMzzlaqThxtQp_r3a846Ymxxq6h43YnqpBPOEJlI",
@@ -420,8 +430,8 @@
             }
           },
           "AU-190": {
-            "checks": "eIFaH6-nryDbDaEXZFoO_FuOvy5f-MtAoN98OUnbJ7A",
             "summary": "9oFmXtEhJIZm9ByHImmAmu0MfEtHTaGLbMoglRUj97k",
+            "checks": "eIFaH6-nryDbDaEXZFoO_FuOvy5f-MtAoN98OUnbJ7A",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "cEE02xGkOJyplYyKXvQMwfEAX0eDRu1rfUhV9RdU944",
@@ -434,8 +444,8 @@
             }
           },
           "AU-191": {
-            "checks": "NOWcFChE-iZCSEagSO88Y-nK1YWxovi-FIEL6Wrb_Ww",
             "summary": "pOgt1z1JcfDqgTtLKByfC-7vewPkD5Cnf95lYkPTsG4",
+            "checks": "NOWcFChE-iZCSEagSO88Y-nK1YWxovi-FIEL6Wrb_Ww",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "edQH8iu1eMROVWv-plt0w8CkVONtOh7ZEp-3aHHp-jo",
@@ -448,8 +458,8 @@
             }
           },
           "AU-189-HK": {
-            "checks": "uhKwbu3Ujjq0HxfKhu0puij8HT16oWNb-XXWh-doImk",
             "summary": "aCd0Xcz8HaoyMpPRdNiUJUKU40wzfCtb5noMYSAUANE",
+            "checks": "uhKwbu3Ujjq0HxfKhu0puij8HT16oWNb-XXWh-doImk",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "Cn-HMzzlaqThxtQp_r3a846Ymxxq6h43YnqpBPOEJlI",
@@ -462,8 +472,8 @@
             }
           },
           "AU-191-HK": {
-            "checks": "Ut4zvaS7SmvpV6y26A9iercDt-svvfjv4vKbzgKa-Vc",
             "summary": "aGnWy7gUEPPEyp-b_cWG7PVBeQ8ikitDy4LgLiRPL1s",
+            "checks": "Ut4zvaS7SmvpV6y26A9iercDt-svvfjv4vKbzgKa-Vc",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "s1bclRYMgpHzbSIfpMaEc7B6s6sUYaInlXuOyy8eHgE",
@@ -476,22 +486,22 @@
             }
           },
           "AU-PARTNER": {
-            "checks": "3-bB0ECr169MLQr6fP9GNtZqOmzKnynZvKNphPxfzzk",
             "summary": "RQOON7_tfHE7lCuc8FQMDV0CdWYC_ikexnEG5vkEoTw",
+            "checks": "3-bB0ECr169MLQr6fP9GNtZqOmzKnynZvKNphPxfzzk",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "yCgxYi0aLA_tgyQxm6_S4ewvHSaXDqNchIBCCzF-38g",
-                "expected": "bJGMLG1BUOVKbW_lZYC11x08pAL2lUAPgwyzZF2oDDU",
+                "expected": "85SiL3Iz15091riXAL7VXBRqkDxeq2pxeu194pSuAlY",
                 "status": [
                   "UNKNOWN",
-                  "MET"
+                  "UNKNOWN"
                 ]
               }
             }
           },
           "AU-858": {
-            "checks": "rjQdwXo7AOlxtDJdNM7hRTFlg2vAzww14FfGZdA1eVU",
             "summary": "x-BlQNsVfTXcWGa2eUqiKnjDgFLEPKKF3NPOlYHVWwg",
+            "checks": "rjQdwXo7AOlxtDJdNM7hRTFlg2vAzww14FfGZdA1eVU",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "brAQlBUZfSFU-myFFpQyCPOSkDehxCQranl_9Cq_rXA",
@@ -504,12 +514,12 @@
             }
           },
           "AU-RRV": {
-            "checks": "h9fHmyNaESJ3N73uerQqVBNmB3npif5c77HqdrVoS4I",
             "summary": "et8fzqR5JWKzhLS9RsIjSRedTsHTrKxc68tccoXD59k",
+            "checks": "h9fHmyNaESJ3N73uerQqVBNmB3npif5c77HqdrVoS4I",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "5oF5ncj93yaSssq4S0M0Br6jWAT_ts7KHQWyMpD3DtI",
-                "expected": "7ES7UAyDyvTc5HdszATSdMDdW1p2ew6VQSUSMyF1aZ8",
+                "expected": "IrmNHhu20V63cICZSDzNQn4XCBh6LxolytozQu9s4-s",
                 "status": [
                   "UNKNOWN",
                   "MET"
@@ -518,8 +528,8 @@
             }
           },
           "AU-CITIZENSHIP": {
-            "checks": "hYZui3aNd7C-_iks-GxIiCIjjkpIyVQkXy0a9V1pNe0",
             "summary": "WHJKNr1wDi0MroC3oXaC7sUXXO213SH6GBCPp6F5q0Y",
+            "checks": "hYZui3aNd7C-_iks-GxIiCIjjkpIyVQkXy0a9V1pNe0",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "UMPISBOKl8ye-77uj-76Hk3o8JcCD1q5bA5r18Fp_K8",
@@ -537,8 +547,8 @@
         "header": "zTL6u2TnPM7yLG_mZr-5CWShddOVjg2pfBwAjLPwGPM",
         "pathways": {
           "AU-186-TRT": {
-            "checks": "jJvo3fbEI31vqzfhdBcFHwNZIlEwG4D8Ar9dIQ6US-0",
             "summary": "jBwaeLNCyOh3GMEUh0v_O9kQBm3wCAo1rGVlWLO5tUI",
+            "checks": "jJvo3fbEI31vqzfhdBcFHwNZIlEwG4D8Ar9dIQ6US-0",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "oDdC_HB8foBpFAoYsXb8svVpcve7P71QG-Qx7bVGg40",
@@ -559,8 +569,8 @@
             }
           },
           "AU-186-DE": {
-            "checks": "QJqhdSL7WICKJmMHeWo4pmTNaDWlNqYSsNV3lTZffjM",
             "summary": "0TkqkdGvl_jokfJfG24-9RHe6VnR0ADufHgOXJxkODc",
+            "checks": "QJqhdSL7WICKJmMHeWo4pmTNaDWlNqYSsNV3lTZffjM",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "oDdC_HB8foBpFAoYsXb8svVpcve7P71QG-Qx7bVGg40",
@@ -581,8 +591,8 @@
             }
           },
           "AU-189-PT": {
-            "checks": "wBYOvZ1pT7MxI-wr5lOpOMhvZwY0TZ7nyjPz6Oz6E2k",
             "summary": "4Hra1Ng0vftaOCHNosc9uxvE3DqmYEw9k8HQnFVSrJE",
+            "checks": "wBYOvZ1pT7MxI-wr5lOpOMhvZwY0TZ7nyjPz6Oz6E2k",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "xbZYuDpB0gelptuSHb9D34LxvkIyxzBqUNRQUHaafYU",
@@ -595,8 +605,8 @@
             }
           },
           "AU-190": {
-            "checks": "-Dtkz2P918mANDxO10Ez4Cn_zxgszurKKMu_gwHz0ks",
             "summary": "9oFmXtEhJIZm9ByHImmAmu0MfEtHTaGLbMoglRUj97k",
+            "checks": "-Dtkz2P918mANDxO10Ez4Cn_zxgszurKKMu_gwHz0ks",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "xCq9tl033Zp35ejOFj4MeZQDhN9LaUsqiRZrobuQhWY",
@@ -609,8 +619,8 @@
             }
           },
           "AU-191": {
-            "checks": "TTg-jtkC6XM4R4QUkvo1HynZN57y8wMi3mXoQbLdyww",
             "summary": "pOgt1z1JcfDqgTtLKByfC-7vewPkD5Cnf95lYkPTsG4",
+            "checks": "TTg-jtkC6XM4R4QUkvo1HynZN57y8wMi3mXoQbLdyww",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "pV4DulLPaRr7H9kf5moaNodY_NayN_ySgZfSgwAF0Uc",
@@ -623,8 +633,8 @@
             }
           },
           "AU-189-HK": {
-            "checks": "IcYXyhLBSX-kwT9BBzNLMJ3S0JkL5OIrkA1qMtzBqao",
             "summary": "aCd0Xcz8HaoyMpPRdNiUJUKU40wzfCtb5noMYSAUANE",
+            "checks": "IcYXyhLBSX-kwT9BBzNLMJ3S0JkL5OIrkA1qMtzBqao",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "xbZYuDpB0gelptuSHb9D34LxvkIyxzBqUNRQUHaafYU",
@@ -637,8 +647,8 @@
             }
           },
           "AU-191-HK": {
-            "checks": "_e03Hj4W1K7KRPUjWOQ0F9lQRKRE1dBYUY_nwaequUg",
             "summary": "aGnWy7gUEPPEyp-b_cWG7PVBeQ8ikitDy4LgLiRPL1s",
+            "checks": "_e03Hj4W1K7KRPUjWOQ0F9lQRKRE1dBYUY_nwaequUg",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "smHw3k6_bHri1i43Zok1TcXrS-dI80z0MPR-cCSFAAo",
@@ -651,22 +661,22 @@
             }
           },
           "AU-PARTNER": {
-            "checks": "Ite1sEGEHRZv1-uWzvR4Tw4BLC6ChLsFshhZqJp6yA8",
             "summary": "RQOON7_tfHE7lCuc8FQMDV0CdWYC_ikexnEG5vkEoTw",
+            "checks": "Ite1sEGEHRZv1-uWzvR4Tw4BLC6ChLsFshhZqJp6yA8",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "Okz0uBWv4g7STABCNc3O3CpvGu1-ok8tNKydnynoWNs",
-                "expected": "qlNEmB9DWBMyQxvYJxZIe4zzZFtNaxXt5LS4Rdp-dS8",
+                "expected": "YS72oP9TQ5K2ZZMgB4pjLijAM26VssvQ-I3J38LmEBc",
                 "status": [
                   "UNKNOWN",
-                  "MET"
+                  "UNKNOWN"
                 ]
               }
             }
           },
           "AU-858": {
-            "checks": "HtRta-kfXJ07sl2F4_WB-hFo3-EvR0nKm3kRrWmfD6A",
             "summary": "x-BlQNsVfTXcWGa2eUqiKnjDgFLEPKKF3NPOlYHVWwg",
+            "checks": "HtRta-kfXJ07sl2F4_WB-hFo3-EvR0nKm3kRrWmfD6A",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "eT6gKYaSZ0b8CD7Tc1FbMNICXvbppxMCZbT1lr0ifjI",
@@ -679,12 +689,12 @@
             }
           },
           "AU-RRV": {
-            "checks": "K4Y27TfsedRy4YuYi7B3V0JN4OHHjn16Sfs7SQmyoTs",
             "summary": "et8fzqR5JWKzhLS9RsIjSRedTsHTrKxc68tccoXD59k",
+            "checks": "K4Y27TfsedRy4YuYi7B3V0JN4OHHjn16Sfs7SQmyoTs",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "BWoumUe6RuKP76rmprB9-ED2TP8raPMXDV60pEGcEEo",
-                "expected": "EbJI8temkBFGWsXkvMZAkoW6Dlg4ZQed1xklUBfpP9w",
+                "expected": "w12u9eJZh_JN_78V0bPlCJr-WNh-eAIRcFahXuV7SzM",
                 "status": [
                   "UNKNOWN",
                   "MET"
@@ -693,8 +703,8 @@
             }
           },
           "AU-CITIZENSHIP": {
-            "checks": "uocrEIwLoKNKYKEyTSVXgLEHTzI9OGO7KZ-HE3TUHLc",
             "summary": "WHJKNr1wDi0MroC3oXaC7sUXXO213SH6GBCPp6F5q0Y",
+            "checks": "uocrEIwLoKNKYKEyTSVXgLEHTzI9OGO7KZ-HE3TUHLc",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "YIEgwtG1-56xNMY0nlfL3fpCzvpGeKPs6A-O8sDzaY4",
@@ -782,15 +792,15 @@
         "header": "zTL6u2TnPM7yLG_mZr-5CWShddOVjg2pfBwAjLPwGPM",
         "pathways": {
           "AU-PARTNER": {
-            "checks": "3-bB0ECr169MLQr6fP9GNtZqOmzKnynZvKNphPxfzzk",
             "summary": "RQOON7_tfHE7lCuc8FQMDV0CdWYC_ikexnEG5vkEoTw",
+            "checks": "3-bB0ECr169MLQr6fP9GNtZqOmzKnynZvKNphPxfzzk",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "JZzUUXFR8T2EcZ27RfnYCpnISOwx4a22pkLi4bsMFe0",
-                "expected": "YDzb6Cr4Nn174sJ0FUlNSp4qqIXA3ITKc6sXaLTz85E",
+                "expected": "PpStWC_hIoQZYkcZrtBxmbCEVjIN8CHsVMJ8DMAOX1M",
                 "status": [
                   "UNKNOWN",
-                  "MET"
+                  "UNKNOWN"
                 ]
               }
             }
@@ -801,15 +811,15 @@
         "header": "zTL6u2TnPM7yLG_mZr-5CWShddOVjg2pfBwAjLPwGPM",
         "pathways": {
           "AU-PARTNER": {
-            "checks": "Ite1sEGEHRZv1-uWzvR4Tw4BLC6ChLsFshhZqJp6yA8",
             "summary": "RQOON7_tfHE7lCuc8FQMDV0CdWYC_ikexnEG5vkEoTw",
+            "checks": "Ite1sEGEHRZv1-uWzvR4Tw4BLC6ChLsFshhZqJp6yA8",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "oOBUB--4S_P-U68S5MGwqZ1v3i7Rh3cdwwq35a3MA1A",
-                "expected": "njHJSIMPO85eUj_NrMP03gzZ1ogk39LlxF0-v2X5owU",
+                "expected": "dEAksghAuyyseaRoHW-0wE8t_4JtzulcmLJ9vyjC3Ck",
                 "status": [
                   "UNKNOWN",
-                  "MET"
+                  "UNKNOWN"
                 ]
               }
             }
@@ -894,15 +904,15 @@
         "header": "zTL6u2TnPM7yLG_mZr-5CWShddOVjg2pfBwAjLPwGPM",
         "pathways": {
           "AU-PARTNER": {
-            "checks": "j9_-SkK-LbDnWHDCK_ycy6xqVRz1HoyrVqwnxBOOizc",
             "summary": "uOzmL02p7e7PrLcueP_JMuubRPM_SBxaaWg6eBFxe6k",
+            "checks": "j9_-SkK-LbDnWHDCK_ycy6xqVRz1HoyrVqwnxBOOizc",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "39y8Pn-RmDrrojUpX2gmcdj8Ijre3PsAIh_qLSLdV7U",
-                "expected": "bJGMLG1BUOVKbW_lZYC11x08pAL2lUAPgwyzZF2oDDU",
+                "expected": "85SiL3Iz15091riXAL7VXBRqkDxeq2pxeu194pSuAlY",
                 "status": [
                   "UNKNOWN",
-                  "MET"
+                  "UNKNOWN"
                 ]
               }
             }
@@ -913,15 +923,15 @@
         "header": "zTL6u2TnPM7yLG_mZr-5CWShddOVjg2pfBwAjLPwGPM",
         "pathways": {
           "AU-PARTNER": {
-            "checks": "3WgHuw-aEHsKgmDlX4pZe1LgikGivOxI7XZiBfw6fZ0",
             "summary": "uOzmL02p7e7PrLcueP_JMuubRPM_SBxaaWg6eBFxe6k",
+            "checks": "3WgHuw-aEHsKgmDlX4pZe1LgikGivOxI7XZiBfw6fZ0",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "Bn0fAcBokckZyqVm98lOLBWeeOVhazEuNZWMA1t2SjE",
-                "expected": "qlNEmB9DWBMyQxvYJxZIe4zzZFtNaxXt5LS4Rdp-dS8",
+                "expected": "YS72oP9TQ5K2ZZMgB4pjLijAM26VssvQ-I3J38LmEBc",
                 "status": [
                   "UNKNOWN",
-                  "MET"
+                  "UNKNOWN"
                 ]
               }
             }
@@ -1006,15 +1016,15 @@
         "header": "mggySbtoBoUCp7LBA9yyT0J-Ji1DvglcUdcU2htDn0E",
         "pathways": {
           "AU-PARTNER": {
-            "checks": "cwQrP1MOOb9fpUZjHvO-nLg4uXh73BccMrfI8NtpZAk",
             "summary": "1436lkiOoEIMV0Z6BnA5gS9_vMiEe8N-ptLqOKdyrfE",
+            "checks": "cwQrP1MOOb9fpUZjHvO-nLg4uXh73BccMrfI8NtpZAk",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "3IPYy5qmL2PNpbircv3pXyw-BXQSfV6yRfnWmxrvpIo",
-                "expected": "4JXckjy0WlWeKtq4am5Us-frw6IJDyorBx3uBRCpL54",
+                "expected": "zZTBPITkkJY5BNz8vKHGsqt5njKfj6vj33A_AyUmKuY",
                 "status": [
                   "UNKNOWN",
-                  "MET"
+                  "UNKNOWN"
                 ]
               }
             }
@@ -1025,15 +1035,15 @@
         "header": "mggySbtoBoUCp7LBA9yyT0J-Ji1DvglcUdcU2htDn0E",
         "pathways": {
           "AU-PARTNER": {
-            "checks": "JM355ZLSYMm9xHIR0IRfNXIhpyuJOBH7EJvDNstoQUo",
             "summary": "1436lkiOoEIMV0Z6BnA5gS9_vMiEe8N-ptLqOKdyrfE",
+            "checks": "JM355ZLSYMm9xHIR0IRfNXIhpyuJOBH7EJvDNstoQUo",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "8eDd3ZjUxK1NKt8l--zn-3rQ6UcTXdMbJ_pFxUM2bz4",
-                "expected": "F799Jw4tkl6jA9l1EpB3Byc_FgjTqqeCGtpAoEBwoiI",
+                "expected": "XFLR-c-8pzht3gl5oopWkIAzJdrjomGaiFy4Lkz6Baw",
                 "status": [
                   "UNKNOWN",
-                  "MET"
+                  "UNKNOWN"
                 ]
               }
             }
@@ -1096,8 +1106,8 @@
         "header": "mggySbtoBoUCp7LBA9yyT0J-Ji1DvglcUdcU2htDn0E",
         "pathways": {
           "AU-186-TRT": {
-            "checks": "9-poPgKJcBlu4u7WC1a2Zj-6orloVej9rcgyQp1fDQE",
             "summary": "vrpI6Udamv5NKQuqlC67kRuwXojFslXJvj5NyB-eaG0",
+            "checks": "9-poPgKJcBlu4u7WC1a2Zj-6orloVej9rcgyQp1fDQE",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "JZp21dbf-NZNhV9wfjoQFp861SkAY2-hlVwGT5zKfic",
@@ -1118,8 +1128,8 @@
             }
           },
           "AU-186-DE": {
-            "checks": "EvpYgdvvYeszVkn5Xsm1xIvTjKp-ORfNI2TV56Or_s4",
             "summary": "9bS5yPWw6MqNx09666EApK1MQod-h5412FXVi5nE1VQ",
+            "checks": "EvpYgdvvYeszVkn5Xsm1xIvTjKp-ORfNI2TV56Or_s4",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "JZp21dbf-NZNhV9wfjoQFp861SkAY2-hlVwGT5zKfic",
@@ -1140,8 +1150,8 @@
             }
           },
           "AU-189-PT": {
-            "checks": "UDylid2L_Bx3fYbzyQpTKAnlAFCNExAWT1r87rxDvlk",
             "summary": "zbA11aRVXMaj94oeFXEpIwnilE6qJP29ZklCkmgXsms",
+            "checks": "UDylid2L_Bx3fYbzyQpTKAnlAFCNExAWT1r87rxDvlk",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "EWAuW3beOuhDd-VP4DZWi9Wyn9DLFZRK1Kb7Bjh6RBM",
@@ -1154,8 +1164,8 @@
             }
           },
           "AU-190": {
-            "checks": "hUPhS5kswPZDHXH1W5UWgF1XeYq4Dc7SsUBt6cLtEQ8",
             "summary": "bW-Ernpsi3RxlYlsDcGYHfLCzwc0wCmrtNKkWMpDUc0",
+            "checks": "hUPhS5kswPZDHXH1W5UWgF1XeYq4Dc7SsUBt6cLtEQ8",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "hNbMl7bWQhXk_vySKwq6oSNJTg6zrGCAHrGCFzhu4T8",
@@ -1168,8 +1178,8 @@
             }
           },
           "AU-191": {
-            "checks": "g6al2ErAbmvWLu7jXvyXuiMt9TaNLTSHmZXcL9N3GSg",
             "summary": "g6N8I9zjyFRUUZt2-YoiYF5l7mAOz8i6Xq997FBOWnc",
+            "checks": "g6al2ErAbmvWLu7jXvyXuiMt9TaNLTSHmZXcL9N3GSg",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "X9ByEQwwM_E97rm1UpUYoCi9l5j2NKawzb6YAKw8ebo",
@@ -1182,8 +1192,8 @@
             }
           },
           "AU-189-HK": {
-            "checks": "9zVBkPLYpK0LiuCqvzZb1e2O21rUXPY0A4o6kOHAkhM",
             "summary": "K0mB2052JXh3PlCGK3_MgtBlc6rTatNYFM7cVX0yUME",
+            "checks": "9zVBkPLYpK0LiuCqvzZb1e2O21rUXPY0A4o6kOHAkhM",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "EWAuW3beOuhDd-VP4DZWi9Wyn9DLFZRK1Kb7Bjh6RBM",
@@ -1196,8 +1206,8 @@
             }
           },
           "AU-191-HK": {
-            "checks": "oopZaCDyfvlreSEvL7GCTy2dSOsYo4Cx7VkZEKpNqek",
             "summary": "5ovqRAII--EiuF8iFiNtDYkay_4qBOl0KgHV2mmSlAY",
+            "checks": "oopZaCDyfvlreSEvL7GCTy2dSOsYo4Cx7VkZEKpNqek",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "BAFTYfN8V5_CRuGfFxNYkBFuYXfZ8DJdOEmQ8zclLbQ",
@@ -1210,8 +1220,8 @@
             }
           },
           "AU-PARTNER": {
-            "checks": "eBj9A4RTpTzaA9XA9YeqHLuWry8r2u_nZ_7m9XLlo_c",
             "summary": "1436lkiOoEIMV0Z6BnA5gS9_vMiEe8N-ptLqOKdyrfE",
+            "checks": "eBj9A4RTpTzaA9XA9YeqHLuWry8r2u_nZ_7m9XLlo_c",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "na0auWxjgBjv4VMoHJCaB89ZSr7ypIh3Nc0KKkSi0Q8",
@@ -1224,8 +1234,8 @@
             }
           },
           "AU-858": {
-            "checks": "PZ6RZbHh_QLW0uo9ytuuBkWq2xqTlhjMmTP9Dn4kmM8",
             "summary": "5A_wQqZBM5NyBjxH2AcBlE3pYvclBbdFSD4rWRZVcGU",
+            "checks": "PZ6RZbHh_QLW0uo9ytuuBkWq2xqTlhjMmTP9Dn4kmM8",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "W0Fui4ZrXfdEa7UyZhq_9RGmQToCUNhom7VKp2Fgfj8",
@@ -1238,12 +1248,12 @@
             }
           },
           "AU-RRV": {
-            "checks": "WwR8fltvKMECwI5TlUOSM9KpNOAafFfJX7bzoDl18VU",
             "summary": "GqaOWw8BU_yDbYS1XGMMR1Y-pVi-NscVv9PLhuK3y_4",
+            "checks": "WwR8fltvKMECwI5TlUOSM9KpNOAafFfJX7bzoDl18VU",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "OdfZFQ4bOMzdNZKwtc9W4GcJhYdibpQo3k_1DDTimjA",
-                "expected": "rOnlc7_2E6WW5FZprcKTwo0TBuRxpBZvd8SByzIau-w",
+                "expected": "pJn1VXcR_wrzw70gwUZNzxMqcEurHMVWrsRBin0myXA",
                 "status": [
                   "UNKNOWN",
                   "UNKNOWN"
@@ -1252,8 +1262,8 @@
             }
           },
           "AU-CITIZENSHIP": {
-            "checks": "gXqjb3DQbvHAchr7kMSpclhbG7fa6zD-VbjpxFR41-0",
             "summary": "GsVJ1yfq3OtIWpOyJlJ3QmZYmewAfDBLf9pfwZWa9vw",
+            "checks": "gXqjb3DQbvHAchr7kMSpclhbG7fa6zD-VbjpxFR41-0",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "WgQV3HYcatVr69u1gK5laQ_gg_UGaxGRTnJE7MAQP30",
@@ -1271,8 +1281,8 @@
         "header": "mggySbtoBoUCp7LBA9yyT0J-Ji1DvglcUdcU2htDn0E",
         "pathways": {
           "AU-186-TRT": {
-            "checks": "eTYhDDu4HN3T-kEYzDLnZaWI4BfaNS81lpehQGRWrEo",
             "summary": "vrpI6Udamv5NKQuqlC67kRuwXojFslXJvj5NyB-eaG0",
+            "checks": "eTYhDDu4HN3T-kEYzDLnZaWI4BfaNS81lpehQGRWrEo",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "jJncq1cdl2j56ysNSlGGI8UeYk-zj-NsYAZOOAbz8eQ",
@@ -1293,8 +1303,8 @@
             }
           },
           "AU-186-DE": {
-            "checks": "PSRJaQW_j4cR966RjlQ7ApJeLjfA9sw90V6Gzdq9Z50",
             "summary": "9bS5yPWw6MqNx09666EApK1MQod-h5412FXVi5nE1VQ",
+            "checks": "PSRJaQW_j4cR966RjlQ7ApJeLjfA9sw90V6Gzdq9Z50",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "jJncq1cdl2j56ysNSlGGI8UeYk-zj-NsYAZOOAbz8eQ",
@@ -1315,8 +1325,8 @@
             }
           },
           "AU-189-PT": {
-            "checks": "oQMatqUkZq4f2n6c7i6sgx7EVKK54TvSSgEQ8QxPpTo",
             "summary": "zbA11aRVXMaj94oeFXEpIwnilE6qJP29ZklCkmgXsms",
+            "checks": "oQMatqUkZq4f2n6c7i6sgx7EVKK54TvSSgEQ8QxPpTo",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "gGddqcP8jGDwEPIIuy7OPmkMhsAnQEfkPOEWmph590U",
@@ -1329,8 +1339,8 @@
             }
           },
           "AU-190": {
-            "checks": "5U22XqLO-hcO5P5Y04Sz7CjAQbdLYnXf9nrJ4q_XwRU",
             "summary": "bW-Ernpsi3RxlYlsDcGYHfLCzwc0wCmrtNKkWMpDUc0",
+            "checks": "5U22XqLO-hcO5P5Y04Sz7CjAQbdLYnXf9nrJ4q_XwRU",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "HyZrN0j08GNNWjTJWlBmfbT-znW5XqCxmSPlUTU3eSk",
@@ -1343,8 +1353,8 @@
             }
           },
           "AU-191": {
-            "checks": "Zzr6gK4vcw9RBHmwyEvAJoZ3f0lSHxw-mcV3PistmBY",
             "summary": "g6N8I9zjyFRUUZt2-YoiYF5l7mAOz8i6Xq997FBOWnc",
+            "checks": "Zzr6gK4vcw9RBHmwyEvAJoZ3f0lSHxw-mcV3PistmBY",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "hqs-61weW9la2CY4fl2jzxC4nFbaQzx4hyFR_OdTK8c",
@@ -1357,8 +1367,8 @@
             }
           },
           "AU-189-HK": {
-            "checks": "a_66MyrBF8B-KQSx6XFfiN_aDbm7950_W4Eb1O6IVYw",
             "summary": "K0mB2052JXh3PlCGK3_MgtBlc6rTatNYFM7cVX0yUME",
+            "checks": "a_66MyrBF8B-KQSx6XFfiN_aDbm7950_W4Eb1O6IVYw",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "gGddqcP8jGDwEPIIuy7OPmkMhsAnQEfkPOEWmph590U",
@@ -1371,8 +1381,8 @@
             }
           },
           "AU-191-HK": {
-            "checks": "7ypIbj67gDMr3vQ7KIoBxWMYeF1_1OT1D14lF0AZC9I",
             "summary": "5ovqRAII--EiuF8iFiNtDYkay_4qBOl0KgHV2mmSlAY",
+            "checks": "7ypIbj67gDMr3vQ7KIoBxWMYeF1_1OT1D14lF0AZC9I",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "ge_MJi03lYTD0Gt0Lv4jkIx81jpZbDW7mieyHjZQOsU",
@@ -1385,8 +1395,8 @@
             }
           },
           "AU-PARTNER": {
-            "checks": "A-FCtMhMkUxNe6WHmGG5NW6pd5qMctBzvSbjN1xHD30",
             "summary": "1436lkiOoEIMV0Z6BnA5gS9_vMiEe8N-ptLqOKdyrfE",
+            "checks": "A-FCtMhMkUxNe6WHmGG5NW6pd5qMctBzvSbjN1xHD30",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "0dc4d29kQ-yxVKVZC0bdK5FnUxC4SUfm7mYEQF9LPl0",
@@ -1399,8 +1409,8 @@
             }
           },
           "AU-858": {
-            "checks": "5kNhf4lxDAXwq77q-4W2PufiKV2hw0AQlCOQDEjI9bc",
             "summary": "5A_wQqZBM5NyBjxH2AcBlE3pYvclBbdFSD4rWRZVcGU",
+            "checks": "5kNhf4lxDAXwq77q-4W2PufiKV2hw0AQlCOQDEjI9bc",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "ZxjFNTyGLWMLBe4bOY-1CdLSE_6R9HcnnbbRSwQT2zE",
@@ -1413,12 +1423,12 @@
             }
           },
           "AU-RRV": {
-            "checks": "Gi2Rf6NYbT3spGAXAM900pI7gmbUUp9Aznr7v6D7RPs",
             "summary": "GqaOWw8BU_yDbYS1XGMMR1Y-pVi-NscVv9PLhuK3y_4",
+            "checks": "Gi2Rf6NYbT3spGAXAM900pI7gmbUUp9Aznr7v6D7RPs",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "g8lNNOf-RmYCI8G2DpamtEUl0YV_dtMkak10SixW4y8",
-                "expected": "RBWM4yji9UhsAi3DdGbgd5Di4qeghvmL03nxVtLZEFg",
+                "expected": "Dk_t8BiLFGtI_rgher-g9m-8tSOenBZ7CKNb5pfadSo",
                 "status": [
                   "UNKNOWN",
                   "UNKNOWN"
@@ -1427,8 +1437,8 @@
             }
           },
           "AU-CITIZENSHIP": {
-            "checks": "0Yug8SSJfwEH2S0jDfUeV6hrf-xpRpefgmT9blJaNI4",
             "summary": "GsVJ1yfq3OtIWpOyJlJ3QmZYmewAfDBLf9pfwZWa9vw",
+            "checks": "0Yug8SSJfwEH2S0jDfUeV6hrf-xpRpefgmT9blJaNI4",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "7OUhmzMGZvoipJR0jg3zVnH4E9d6zBV2D6DBVCwJ_2w",
@@ -1516,8 +1526,8 @@
         "header": "zTL6u2TnPM7yLG_mZr-5CWShddOVjg2pfBwAjLPwGPM",
         "pathways": {
           "AU-191": {
-            "checks": "NOWcFChE-iZCSEagSO88Y-nK1YWxovi-FIEL6Wrb_Ww",
             "summary": "pOgt1z1JcfDqgTtLKByfC-7vewPkD5Cnf95lYkPTsG4",
+            "checks": "NOWcFChE-iZCSEagSO88Y-nK1YWxovi-FIEL6Wrb_Ww",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "A6cWfwgnvmhXwI2ifAzFgTyOG7ZejvGiiUjpMjHuhr0",
@@ -1535,8 +1545,8 @@
         "header": "zTL6u2TnPM7yLG_mZr-5CWShddOVjg2pfBwAjLPwGPM",
         "pathways": {
           "AU-191": {
-            "checks": "TTg-jtkC6XM4R4QUkvo1HynZN57y8wMi3mXoQbLdyww",
             "summary": "pOgt1z1JcfDqgTtLKByfC-7vewPkD5Cnf95lYkPTsG4",
+            "checks": "TTg-jtkC6XM4R4QUkvo1HynZN57y8wMi3mXoQbLdyww",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "T6yGMkf2MBnvM_iD2KfnAFWrtPz-WYZcV6mCWfbbGD8",
@@ -1628,8 +1638,8 @@
         "header": "zTL6u2TnPM7yLG_mZr-5CWShddOVjg2pfBwAjLPwGPM",
         "pathways": {
           "AU-PARTNER": {
-            "checks": "1vTxMESZ7xFdrF0SlQnd0tYHNK9xShfa-p_7j0uwwDQ",
             "summary": "prycWy_iqknmGaoFLo_pGSFigY1aF2us3AojQMkU68U",
+            "checks": "1vTxMESZ7xFdrF0SlQnd0tYHNK9xShfa-p_7j0uwwDQ",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "ksZR_T2NuoFzLVcicmvbJj3iHhtVQHRr0ZBhqXhW_mo"
@@ -1642,8 +1652,8 @@
         "header": "zTL6u2TnPM7yLG_mZr-5CWShddOVjg2pfBwAjLPwGPM",
         "pathways": {
           "AU-PARTNER": {
-            "checks": "pQsWUsk5ozOaGQYhLDq9o1sXkU3QWNNXeQjvsU4gyNo",
             "summary": "prycWy_iqknmGaoFLo_pGSFigY1aF2us3AojQMkU68U",
+            "checks": "pQsWUsk5ozOaGQYhLDq9o1sXkU3QWNNXeQjvsU4gyNo",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "YlQRTHimW4pXVsapYa4iDMIeN3Tp6CcK71RYOy7MlfQ"
@@ -1670,6 +1680,8 @@
         "partner": false,
         "hongKong": true
       },
+      "locale": "en",
+      "link": "eyJzaW11bGF0aW9uRGF0ZSI6IjIwMjYtMTEtMjUiLCJkYXRlT2ZCaXJ0aCI6IjE5OTAtMDctMTIiLCJmaXJzdEFycml2YWwiOiIyMDI0LTAyLTAyIiwidmlzYXMiOlt7InN1YmNsYXNzIjoiNDg1IiwiZnJvbSI6IjIwMjQtMDEtMDUiLCJ0byI6IiJ9XSwidHJpcHMiOltdLCJwYXJ0bmVyIjpmYWxzZSwiaG9uZ0tvbmciOnRydWV9",
       "draft": {
         "version": 1,
         "step": 0,
@@ -1687,14 +1699,12 @@
         "hongKongPassport": true,
         "hongKongPrimaryVisaTerms": true
       },
-      "locale": "en",
-      "link": "eyJzaW11bGF0aW9uRGF0ZSI6IjIwMjYtMTEtMjUiLCJkYXRlT2ZCaXJ0aCI6IjE5OTAtMDctMTIiLCJmaXJzdEFycml2YWwiOiIyMDI0LTAyLTAyIiwidmlzYXMiOlt7InN1YmNsYXNzIjoiNDg1IiwiZnJvbSI6IjIwMjQtMDEtMDUiLCJ0byI6IiJ9XSwidHJpcHMiOltdLCJwYXJ0bmVyIjpmYWxzZSwiaG9uZ0tvbmciOnRydWV9",
       "direct": {
         "header": "zTL6u2TnPM7yLG_mZr-5CWShddOVjg2pfBwAjLPwGPM",
         "pathways": {
           "AU-186-TRT": {
-            "checks": "EbmsXA7bPkr1PiD9uzOm13MFeB5V9q2MmTvWFNYTQ_A",
             "summary": "jBwaeLNCyOh3GMEUh0v_O9kQBm3wCAo1rGVlWLO5tUI",
+            "checks": "EbmsXA7bPkr1PiD9uzOm13MFeB5V9q2MmTvWFNYTQ_A",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "uMWYf5_VecqnRQKRVlfZIbCdZ6iewLxr6QuyYyeg8xw",
@@ -1715,8 +1725,8 @@
             }
           },
           "AU-186-DE": {
-            "checks": "gYy5rZNZknT4Yu1Ic5nky5Ad3cz0jtCRJH73tdSdqhs",
             "summary": "0TkqkdGvl_jokfJfG24-9RHe6VnR0ADufHgOXJxkODc",
+            "checks": "gYy5rZNZknT4Yu1Ic5nky5Ad3cz0jtCRJH73tdSdqhs",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "uMWYf5_VecqnRQKRVlfZIbCdZ6iewLxr6QuyYyeg8xw",
@@ -1737,8 +1747,8 @@
             }
           },
           "AU-189-PT": {
-            "checks": "txpEl55ucdw8bqoW-bUZHZ0yL-x-gN5CG0tNSGRyLwM",
             "summary": "4Hra1Ng0vftaOCHNosc9uxvE3DqmYEw9k8HQnFVSrJE",
+            "checks": "txpEl55ucdw8bqoW-bUZHZ0yL-x-gN5CG0tNSGRyLwM",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "IeYIC6bcn9f-v9s-wD9-ErhGqtTGgdU2DtpCClPZzm4",
@@ -1751,8 +1761,8 @@
             }
           },
           "AU-190": {
-            "checks": "m8nFxR0EfjAzZiapkwPHNf92pCeEWhNuWckpR98PD6k",
             "summary": "9oFmXtEhJIZm9ByHImmAmu0MfEtHTaGLbMoglRUj97k",
+            "checks": "m8nFxR0EfjAzZiapkwPHNf92pCeEWhNuWckpR98PD6k",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "Z74ER5yLhV_Lka5-E6Gs_xLIDTR0tHn-pbZQGkog19M",
@@ -1765,8 +1775,8 @@
             }
           },
           "AU-191": {
-            "checks": "-vqY8w3WWD30V5kQJkDKg6G-N48CvclNYOUvzqKuxGU",
             "summary": "d68N6kLl-7BtJFeMDbeXdV3NVfC1Mn-TW-BTNRL0IYo",
+            "checks": "-vqY8w3WWD30V5kQJkDKg6G-N48CvclNYOUvzqKuxGU",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "Nb6qd0GgAWn3nGHcdaZxgZfXdDNg-c-ZbIHM3acKkmc",
@@ -1779,8 +1789,8 @@
             }
           },
           "AU-189-HK": {
-            "checks": "EwtN5HOvJlrz6BtzPnJrzgHNYSlHQCGGO8UDWylwvB0",
             "summary": "npXqUrRcDeuLj-oHeqoc4dKtS1i_Pu7fTvvb5ylZAwo",
+            "checks": "EwtN5HOvJlrz6BtzPnJrzgHNYSlHQCGGO8UDWylwvB0",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "IeYIC6bcn9f-v9s-wD9-ErhGqtTGgdU2DtpCClPZzm4",
@@ -1793,8 +1803,8 @@
             }
           },
           "AU-191-HK": {
-            "checks": "TtIFCZNvx0aywKyj0c1lp63zkryV2ZPfuubbOyUGcCQ",
             "summary": "aGnWy7gUEPPEyp-b_cWG7PVBeQ8ikitDy4LgLiRPL1s",
+            "checks": "TtIFCZNvx0aywKyj0c1lp63zkryV2ZPfuubbOyUGcCQ",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "mGJZq9IL71DOpD6LJUDXdF6Jps1eHLBv-vFzb4CCIkA",
@@ -1807,8 +1817,8 @@
             }
           },
           "AU-PARTNER": {
-            "checks": "Dz83j7VTsBRmSdM7JjbEPRgrKcolGAlUG7OVhv89IF0",
             "summary": "1c5WXcn7GDkK9Cf8Jx4XiBkfmtcLaKIKPqhkkBLafxU",
+            "checks": "Dz83j7VTsBRmSdM7JjbEPRgrKcolGAlUG7OVhv89IF0",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "7OyqmkgU8nkEF363v430ABmkX8iZbQ06dhJq5orSbqk",
@@ -1821,8 +1831,8 @@
             }
           },
           "AU-858": {
-            "checks": "ZW04cxLqZpZSdTh68G4dbzHwS1TwjfksuU-T8qbneRc",
             "summary": "x-BlQNsVfTXcWGa2eUqiKnjDgFLEPKKF3NPOlYHVWwg",
+            "checks": "ZW04cxLqZpZSdTh68G4dbzHwS1TwjfksuU-T8qbneRc",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "27T1WhQTjDmQLn_zTB4pIh4qP_wp0nFb5ouYnkl_f2E",
@@ -1835,12 +1845,12 @@
             }
           },
           "AU-RRV": {
-            "checks": "1qoWub56ppUgQ07JJwqE91Qg4xBgvNakgw4Q4MAtCNc",
             "summary": "et8fzqR5JWKzhLS9RsIjSRedTsHTrKxc68tccoXD59k",
+            "checks": "1qoWub56ppUgQ07JJwqE91Qg4xBgvNakgw4Q4MAtCNc",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "eWqO7KwY88wDH22wFIK2eoS96hq5Xnz1CYLl57k0yfk",
-                "expected": "qetgSwxvG0qIY96Wr0RI3WNY2J1vozj_FgzSZm5BZEM",
+                "expected": "U8v_R9jpVAU2Ac6VMiauAHWSfP6wRTQsStdgcpsxP3Y",
                 "status": [
                   "UNKNOWN",
                   "UNKNOWN"
@@ -1849,8 +1859,8 @@
             }
           },
           "AU-CITIZENSHIP": {
-            "checks": "l5lmDHPCo6TrUcV0nVQpze5bIhGA14RAcaU-6j3ory4",
             "summary": "WHJKNr1wDi0MroC3oXaC7sUXXO213SH6GBCPp6F5q0Y",
+            "checks": "l5lmDHPCo6TrUcV0nVQpze5bIhGA14RAcaU-6j3ory4",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "_l66NXJZ78uPqtJ1tjhxJdFsw6voYpaKnCQd-Kn8AbU",
@@ -1868,8 +1878,8 @@
         "header": "zTL6u2TnPM7yLG_mZr-5CWShddOVjg2pfBwAjLPwGPM",
         "pathways": {
           "AU-186-TRT": {
-            "checks": "HMl1_4h2kSGBZ5jAB8bLwRkvuRVdm250IPboTIjyCzM",
             "summary": "jBwaeLNCyOh3GMEUh0v_O9kQBm3wCAo1rGVlWLO5tUI",
+            "checks": "HMl1_4h2kSGBZ5jAB8bLwRkvuRVdm250IPboTIjyCzM",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "wZzYJW8wqeX8tdNaMPoizbFUwzblwJlzpayrlkR8V94",
@@ -1890,8 +1900,8 @@
             }
           },
           "AU-186-DE": {
-            "checks": "LWh0L_lFTCMhkRiqX5qHFH5kFFJ_JA5fIKxg0M3LFkA",
             "summary": "0TkqkdGvl_jokfJfG24-9RHe6VnR0ADufHgOXJxkODc",
+            "checks": "LWh0L_lFTCMhkRiqX5qHFH5kFFJ_JA5fIKxg0M3LFkA",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "wZzYJW8wqeX8tdNaMPoizbFUwzblwJlzpayrlkR8V94",
@@ -1912,8 +1922,8 @@
             }
           },
           "AU-189-PT": {
-            "checks": "h5DWZ8NWJ9boNHdxFeuBJSI0_1fVfrgc-RhwT7N0olQ",
             "summary": "4Hra1Ng0vftaOCHNosc9uxvE3DqmYEw9k8HQnFVSrJE",
+            "checks": "h5DWZ8NWJ9boNHdxFeuBJSI0_1fVfrgc-RhwT7N0olQ",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "oUwWbBDAE2NINgXwbsAN7n00V01P6EpxmQQEbdwPRHM",
@@ -1926,8 +1936,8 @@
             }
           },
           "AU-190": {
-            "checks": "VqBIz_GormEtKSg0XyGU5CTT0gs7-CQXfzGvrJqntQs",
             "summary": "9oFmXtEhJIZm9ByHImmAmu0MfEtHTaGLbMoglRUj97k",
+            "checks": "VqBIz_GormEtKSg0XyGU5CTT0gs7-CQXfzGvrJqntQs",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "FeXq5xP-T3vzx14v4GUS75d0IUYS44Sg8QxSJKM7i6M",
@@ -1940,8 +1950,8 @@
             }
           },
           "AU-191": {
-            "checks": "_uCjufCh3yJe8uDCFAUVYS5EGIVY3xGhu-8Wv3VjnRQ",
             "summary": "d68N6kLl-7BtJFeMDbeXdV3NVfC1Mn-TW-BTNRL0IYo",
+            "checks": "_uCjufCh3yJe8uDCFAUVYS5EGIVY3xGhu-8Wv3VjnRQ",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "tb0d7m2F4YT2oD2R5GTA8HbOe-IKE0jVh5KwezOZU-g",
@@ -1954,8 +1964,8 @@
             }
           },
           "AU-189-HK": {
-            "checks": "RaYVBjFBERdSwbowO8JU7QiATm1z27rKK2UlV5w-3YI",
             "summary": "npXqUrRcDeuLj-oHeqoc4dKtS1i_Pu7fTvvb5ylZAwo",
+            "checks": "RaYVBjFBERdSwbowO8JU7QiATm1z27rKK2UlV5w-3YI",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "oUwWbBDAE2NINgXwbsAN7n00V01P6EpxmQQEbdwPRHM",
@@ -1968,8 +1978,8 @@
             }
           },
           "AU-191-HK": {
-            "checks": "1_5TyB30UnbU-uo5x-rFQhHvK1yo7_1KQgECaCn7MN8",
             "summary": "aGnWy7gUEPPEyp-b_cWG7PVBeQ8ikitDy4LgLiRPL1s",
+            "checks": "1_5TyB30UnbU-uo5x-rFQhHvK1yo7_1KQgECaCn7MN8",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "WZAEo4_6RmS2GAC7J_V1ZSDRI_SFJDOJVxi0daBlydc",
@@ -1982,8 +1992,8 @@
             }
           },
           "AU-PARTNER": {
-            "checks": "3FmD0WlQHeK-_TTWDyQIz96KX2Mgk9CuR6N_ODWym_0",
             "summary": "1c5WXcn7GDkK9Cf8Jx4XiBkfmtcLaKIKPqhkkBLafxU",
+            "checks": "3FmD0WlQHeK-_TTWDyQIz96KX2Mgk9CuR6N_ODWym_0",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "RXj6NHi5t0NZqrKDnsN3ZDcZicAUVooKfi_AIrmTjNk",
@@ -1996,8 +2006,8 @@
             }
           },
           "AU-858": {
-            "checks": "EcAHNcJtRDy87ZFhhnturfDr8L7-ub2AsoTafVb_lEY",
             "summary": "x-BlQNsVfTXcWGa2eUqiKnjDgFLEPKKF3NPOlYHVWwg",
+            "checks": "EcAHNcJtRDy87ZFhhnturfDr8L7-ub2AsoTafVb_lEY",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "TyyUcCR_Cou-OK-Z8LJxtzxloooXYH0LD35KRwHVG7M",
@@ -2010,12 +2020,12 @@
             }
           },
           "AU-RRV": {
-            "checks": "hRaRskjxM1iNMiEx27AUuT7AbG6mbxZ9oQgESLzmrGs",
             "summary": "et8fzqR5JWKzhLS9RsIjSRedTsHTrKxc68tccoXD59k",
+            "checks": "hRaRskjxM1iNMiEx27AUuT7AbG6mbxZ9oQgESLzmrGs",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "3Z38WpoLuEgudU6_6MLIZbGyogp3UvefTI1TKISQQTA",
-                "expected": "_sq4Vdo_83uWkqfqjVdTAN3z99sL6R-F-oHoAN0vCGQ",
+                "expected": "5MlmoMhx7-swt40Vc2CY3jypOPyNXn3oAv9RV9qPEiI",
                 "status": [
                   "UNKNOWN",
                   "UNKNOWN"
@@ -2024,8 +2034,8 @@
             }
           },
           "AU-CITIZENSHIP": {
-            "checks": "8_zVOnDJfPKynl7wscGxNDPl3fNZq4E0OrkVA3I6mYA",
             "summary": "WHJKNr1wDi0MroC3oXaC7sUXXO213SH6GBCPp6F5q0Y",
+            "checks": "8_zVOnDJfPKynl7wscGxNDPl3fNZq4E0OrkVA3I6mYA",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "M_uSXo-Dfk-QZ8lnSIzNEnDavX8-KjexyGREPy22N-o",
@@ -2113,8 +2123,8 @@
         "header": "zTL6u2TnPM7yLG_mZr-5CWShddOVjg2pfBwAjLPwGPM",
         "pathways": {
           "AU-CITIZENSHIP": {
-            "checks": "hYZui3aNd7C-_iks-GxIiCIjjkpIyVQkXy0a9V1pNe0",
             "summary": "WHJKNr1wDi0MroC3oXaC7sUXXO213SH6GBCPp6F5q0Y",
+            "checks": "hYZui3aNd7C-_iks-GxIiCIjjkpIyVQkXy0a9V1pNe0",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "QfNVPPaYpQXE3mo89p3rSzsonaqxID6Hvt3xY1kVByo",
@@ -2132,8 +2142,8 @@
         "header": "zTL6u2TnPM7yLG_mZr-5CWShddOVjg2pfBwAjLPwGPM",
         "pathways": {
           "AU-CITIZENSHIP": {
-            "checks": "uocrEIwLoKNKYKEyTSVXgLEHTzI9OGO7KZ-HE3TUHLc",
             "summary": "WHJKNr1wDi0MroC3oXaC7sUXXO213SH6GBCPp6F5q0Y",
+            "checks": "uocrEIwLoKNKYKEyTSVXgLEHTzI9OGO7KZ-HE3TUHLc",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "qHtk-z5jCN5qywTRfMObFdZZ0MkfIB4q7QYZ19qsYg0",
@@ -2221,8 +2231,8 @@
         "header": "zTL6u2TnPM7yLG_mZr-5CWShddOVjg2pfBwAjLPwGPM",
         "pathways": {
           "AU-CITIZENSHIP": {
-            "checks": "hYZui3aNd7C-_iks-GxIiCIjjkpIyVQkXy0a9V1pNe0",
             "summary": "WHJKNr1wDi0MroC3oXaC7sUXXO213SH6GBCPp6F5q0Y",
+            "checks": "hYZui3aNd7C-_iks-GxIiCIjjkpIyVQkXy0a9V1pNe0",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "sexqFU1lltBPP81gyYBstkbg8QtwQ-9c6sN-wKPURkE",
@@ -2240,8 +2250,8 @@
         "header": "zTL6u2TnPM7yLG_mZr-5CWShddOVjg2pfBwAjLPwGPM",
         "pathways": {
           "AU-CITIZENSHIP": {
-            "checks": "uocrEIwLoKNKYKEyTSVXgLEHTzI9OGO7KZ-HE3TUHLc",
             "summary": "WHJKNr1wDi0MroC3oXaC7sUXXO213SH6GBCPp6F5q0Y",
+            "checks": "uocrEIwLoKNKYKEyTSVXgLEHTzI9OGO7KZ-HE3TUHLc",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "m4j_g8bbnWZmYZWqwwhFYnN0fFencqGk6yyBwHMzqBU",
@@ -2319,8 +2329,8 @@
         "header": "zTL6u2TnPM7yLG_mZr-5CWShddOVjg2pfBwAjLPwGPM",
         "pathways": {
           "AU-186-DE": {
-            "checks": "oEQ4FHDTgNvuAKxNwG-XvvDJna4joPATgdysGhqK-00",
             "summary": "AONeETM8biyAT_NAsDY_Qf3nf81YTMv1dlsY0cY3sxM",
+            "checks": "oEQ4FHDTgNvuAKxNwG-XvvDJna4joPATgdysGhqK-00",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "IHlMppaoGWJ8B8cpqdnzLZtdlqvQbQVncRJM77lPc5A",
@@ -2346,8 +2356,8 @@
         "header": "zTL6u2TnPM7yLG_mZr-5CWShddOVjg2pfBwAjLPwGPM",
         "pathways": {
           "AU-186-DE": {
-            "checks": "lqFpL_YgyImdctszXNvzSx4NFz11nJSxijc-tz9IIeU",
             "summary": "AONeETM8biyAT_NAsDY_Qf3nf81YTMv1dlsY0cY3sxM",
+            "checks": "lqFpL_YgyImdctszXNvzSx4NFz11nJSxijc-tz9IIeU",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "x71k-dSjEwLJFy1aoBKbWr_Kta8x41L_eaaVt6FO3vU",
@@ -2433,8 +2443,8 @@
         "header": "mggySbtoBoUCp7LBA9yyT0J-Ji1DvglcUdcU2htDn0E",
         "pathways": {
           "AU-858": {
-            "checks": "TXaHNNq-_tZ0RcmvNdDzKGlfNdbToUemHT4-zXvNYx8",
             "summary": "UUoCzZsoRx7DqmGOiU0pqNK-x8gbuNebgkWvponhWjI",
+            "checks": "TXaHNNq-_tZ0RcmvNdDzKGlfNdbToUemHT4-zXvNYx8",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "sjAT1NlaVN6mK_7blaqLhX8ZPeppW64kuGFJRcPlhQ0",
@@ -2452,8 +2462,8 @@
         "header": "mggySbtoBoUCp7LBA9yyT0J-Ji1DvglcUdcU2htDn0E",
         "pathways": {
           "AU-858": {
-            "checks": "unYq6iMbQwcaR-07K2R7osl7rO00ez58PHML_0Vhn3Y",
             "summary": "UUoCzZsoRx7DqmGOiU0pqNK-x8gbuNebgkWvponhWjI",
+            "checks": "unYq6iMbQwcaR-07K2R7osl7rO00ez58PHML_0Vhn3Y",
             "budgets": {
               "AU-FEES-APPLICATION": {
                 "main": "z8aafXvprJ_myKcIZG3huvlv6PK0fsQSc7_LUPvEYqo",
@@ -2461,6 +2471,228 @@
                 "status": [
                   "UNKNOWN",
                   "MET"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "old authorised paper RRV for former-citizen",
+      "raw": {
+        "version": 1,
+        "completed": true,
+        "step": 6,
+        "simulationDate": "2026-12-01",
+        "dateOfBirth": "1990-07-12",
+        "firstArrival": "2020-09-05",
+        "visas": [
+          {
+            "subclass": "other-temporary",
+            "from": "2020-08-28",
+            "to": "2023-06-30"
+          },
+          {
+            "subclass": "491",
+            "from": "2023-07-01"
+          }
+        ],
+        "trips": [
+          {
+            "departed": "2023-02-01",
+            "returned": "2023-02-12"
+          }
+        ],
+        "locationAtApplication": "onshore",
+        "locationAtDecision": "onshore",
+        "permissibleOnshoreVisa": true,
+        "noFurtherStay": "clear",
+        "section48History": "none",
+        "regional": {
+          "assessmentYears": [
+            2024,
+            2025,
+            2026
+          ]
+        },
+        "partner": {
+          "stream": "onshore",
+          "onshoreStatus": "substantive"
+        },
+        "citizenship": {
+          "medicalBranch": "none"
+        },
+        "fees": {
+          "pacificRegionalPassport": false,
+          "additionalAdults": 1,
+          "additionalMinors": 1,
+          "chargeablePrimaryApplicant": false,
+          "chargeableAdditionalAdults": 0,
+          "partnerCategory": "ordinary",
+          "paperReturnApplication": true,
+          "regionalPosition": false,
+          "employerAnnualTurnover": 10000000,
+          "citizenship": {
+            "concessionCard": "none",
+            "otherExemption": false,
+            "qualifyingPermanentForcesDays": 0,
+            "previousApplicationWithTest": "none"
+          }
+        },
+        "english": {
+          "passport": "GB"
+        },
+        "pathway": "AU-RRV",
+        "rrv": {
+          "status": "former-citizen"
+        }
+      },
+      "locale": "en",
+      "link": "eyJjb3VudHJ5IjoiYXUiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJjb21wbGV0ZWQiOnRydWUsInN0ZXAiOjYsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMi0wMSIsImRhdGVPZkJpcnRoIjoiMTk5MC0wNy0xMiIsImZpcnN0QXJyaXZhbCI6IjIwMjAtMDktMDUiLCJ2aXNhcyI6W3sic3ViY2xhc3MiOiJvdGhlci10ZW1wb3JhcnkiLCJmcm9tIjoiMjAyMC0wOC0yOCIsInRvIjoiMjAyMy0wNi0zMCJ9LHsic3ViY2xhc3MiOiI0OTEiLCJmcm9tIjoiMjAyMy0wNy0wMSJ9XSwidHJpcHMiOlt7ImRlcGFydGVkIjoiMjAyMy0wMi0wMSIsInJldHVybmVkIjoiMjAyMy0wMi0xMiJ9XSwibG9jYXRpb25BdEFwcGxpY2F0aW9uIjoib25zaG9yZSIsImxvY2F0aW9uQXREZWNpc2lvbiI6Im9uc2hvcmUiLCJwZXJtaXNzaWJsZU9uc2hvcmVWaXNhIjp0cnVlLCJub0Z1cnRoZXJTdGF5IjoiY2xlYXIiLCJzZWN0aW9uNDhIaXN0b3J5Ijoibm9uZSIsInBhcnRuZXIiOnsic3RyZWFtIjoib25zaG9yZSIsIm9uc2hvcmVTdGF0dXMiOiJzdWJzdGFudGl2ZSJ9LCJjaXRpemVuc2hpcCI6eyJtZWRpY2FsQnJhbmNoIjoibm9uZSJ9LCJmZWVzIjp7InBhY2lmaWNSZWdpb25hbFBhc3Nwb3J0IjpmYWxzZSwiYWRkaXRpb25hbEFkdWx0cyI6MSwiYWRkaXRpb25hbE1pbm9ycyI6MSwiY2hhcmdlYWJsZVByaW1hcnlBcHBsaWNhbnQiOmZhbHNlLCJjaGFyZ2VhYmxlQWRkaXRpb25hbEFkdWx0cyI6MCwicGFydG5lckNhdGVnb3J5Ijoib3JkaW5hcnkiLCJwYXBlclJldHVybkFwcGxpY2F0aW9uIjp0cnVlLCJyZWdpb25hbFBvc2l0aW9uIjpmYWxzZSwiZW1wbG95ZXJBbm51YWxUdXJub3ZlciI6MTAwMDAwMDAsImNpdGl6ZW5zaGlwIjp7ImNvbmNlc3Npb25DYXJkIjoibm9uZSIsIm90aGVyRXhlbXB0aW9uIjpmYWxzZSwicXVhbGlmeWluZ1Blcm1hbmVudEZvcmNlc0RheXMiOjAsInByZXZpb3VzQXBwbGljYXRpb25XaXRoVGVzdCI6Im5vbmUifX0sImVuZ2xpc2giOnsicGFzc3BvcnQiOiJHQiJ9LCJwYXRod2F5IjoiQVUtUlJWIiwicnJ2Ijp7InN0YXR1cyI6ImZvcm1lci1jaXRpemVuIn19fQ",
+      "direct": {
+        "header": "zTL6u2TnPM7yLG_mZr-5CWShddOVjg2pfBwAjLPwGPM",
+        "pathways": {
+          "AU-RRV": {
+            "summary": "et8fzqR5JWKzhLS9RsIjSRedTsHTrKxc68tccoXD59k",
+            "checks": "t2c1pd3BDrR68GTsPre3_VTMffiSRR_stlQs54OJCE0",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "T_0Ie2AfwBThn17FX48dLAOn6xP00L-3DWmkYJQuk-s",
+                "expected": "IrmNHhu20V63cICZSDzNQn4XCBh6LxolytozQu9s4-s",
+                "status": [
+                  "UNKNOWN",
+                  "MET"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "web": {
+        "header": "zTL6u2TnPM7yLG_mZr-5CWShddOVjg2pfBwAjLPwGPM",
+        "pathways": {
+          "AU-RRV": {
+            "summary": "et8fzqR5JWKzhLS9RsIjSRedTsHTrKxc68tccoXD59k",
+            "checks": "q6d8tCsaHrHRtMUcBOkLbA5O6iqOaNUchHYiJ4rqiaY",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "XS6zAeFvjD3TYrTs_f9VLYmBnmmwKMfC4ZmllBdNfr0",
+                "expected": "w12u9eJZh_JN_78V0bPlCJr-WNh-eAIRcFahXuV7SzM",
+                "status": [
+                  "UNKNOWN",
+                  "MET"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "old authorised paper RRV for former-pr",
+      "raw": {
+        "version": 1,
+        "completed": true,
+        "step": 6,
+        "simulationDate": "2026-12-01",
+        "dateOfBirth": "1990-07-12",
+        "firstArrival": "2020-09-05",
+        "visas": [
+          {
+            "subclass": "other-temporary",
+            "from": "2020-08-28",
+            "to": "2023-06-30"
+          },
+          {
+            "subclass": "491",
+            "from": "2023-07-01"
+          }
+        ],
+        "trips": [
+          {
+            "departed": "2023-02-01",
+            "returned": "2023-02-12"
+          }
+        ],
+        "locationAtApplication": "onshore",
+        "locationAtDecision": "onshore",
+        "permissibleOnshoreVisa": true,
+        "noFurtherStay": "clear",
+        "section48History": "none",
+        "regional": {
+          "assessmentYears": [
+            2024,
+            2025,
+            2026
+          ]
+        },
+        "partner": {
+          "stream": "onshore",
+          "onshoreStatus": "substantive"
+        },
+        "citizenship": {
+          "medicalBranch": "none"
+        },
+        "fees": {
+          "pacificRegionalPassport": false,
+          "additionalAdults": 1,
+          "additionalMinors": 1,
+          "chargeablePrimaryApplicant": false,
+          "chargeableAdditionalAdults": 0,
+          "partnerCategory": "ordinary",
+          "paperReturnApplication": true,
+          "regionalPosition": false,
+          "employerAnnualTurnover": 10000000,
+          "citizenship": {
+            "concessionCard": "none",
+            "otherExemption": false,
+            "qualifyingPermanentForcesDays": 0,
+            "previousApplicationWithTest": "none"
+          }
+        },
+        "english": {
+          "passport": "GB"
+        },
+        "pathway": "AU-RRV",
+        "rrv": {
+          "status": "former-pr"
+        }
+      },
+      "locale": "en",
+      "link": "eyJjb3VudHJ5IjoiYXUiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJjb21wbGV0ZWQiOnRydWUsInN0ZXAiOjYsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMi0wMSIsImRhdGVPZkJpcnRoIjoiMTk5MC0wNy0xMiIsImZpcnN0QXJyaXZhbCI6IjIwMjAtMDktMDUiLCJ2aXNhcyI6W3sic3ViY2xhc3MiOiJvdGhlci10ZW1wb3JhcnkiLCJmcm9tIjoiMjAyMC0wOC0yOCIsInRvIjoiMjAyMy0wNi0zMCJ9LHsic3ViY2xhc3MiOiI0OTEiLCJmcm9tIjoiMjAyMy0wNy0wMSJ9XSwidHJpcHMiOlt7ImRlcGFydGVkIjoiMjAyMy0wMi0wMSIsInJldHVybmVkIjoiMjAyMy0wMi0xMiJ9XSwibG9jYXRpb25BdEFwcGxpY2F0aW9uIjoib25zaG9yZSIsImxvY2F0aW9uQXREZWNpc2lvbiI6Im9uc2hvcmUiLCJwZXJtaXNzaWJsZU9uc2hvcmVWaXNhIjp0cnVlLCJub0Z1cnRoZXJTdGF5IjoiY2xlYXIiLCJzZWN0aW9uNDhIaXN0b3J5Ijoibm9uZSIsInBhcnRuZXIiOnsic3RyZWFtIjoib25zaG9yZSIsIm9uc2hvcmVTdGF0dXMiOiJzdWJzdGFudGl2ZSJ9LCJjaXRpemVuc2hpcCI6eyJtZWRpY2FsQnJhbmNoIjoibm9uZSJ9LCJmZWVzIjp7InBhY2lmaWNSZWdpb25hbFBhc3Nwb3J0IjpmYWxzZSwiYWRkaXRpb25hbEFkdWx0cyI6MSwiYWRkaXRpb25hbE1pbm9ycyI6MSwiY2hhcmdlYWJsZVByaW1hcnlBcHBsaWNhbnQiOmZhbHNlLCJjaGFyZ2VhYmxlQWRkaXRpb25hbEFkdWx0cyI6MCwicGFydG5lckNhdGVnb3J5Ijoib3JkaW5hcnkiLCJwYXBlclJldHVybkFwcGxpY2F0aW9uIjp0cnVlLCJyZWdpb25hbFBvc2l0aW9uIjpmYWxzZSwiZW1wbG95ZXJBbm51YWxUdXJub3ZlciI6MTAwMDAwMDAsImNpdGl6ZW5zaGlwIjp7ImNvbmNlc3Npb25DYXJkIjoibm9uZSIsIm90aGVyRXhlbXB0aW9uIjpmYWxzZSwicXVhbGlmeWluZ1Blcm1hbmVudEZvcmNlc0RheXMiOjAsInByZXZpb3VzQXBwbGljYXRpb25XaXRoVGVzdCI6Im5vbmUifX0sImVuZ2xpc2giOnsicGFzc3BvcnQiOiJHQiJ9LCJwYXRod2F5IjoiQVUtUlJWIiwicnJ2Ijp7InN0YXR1cyI6ImZvcm1lci1wciJ9fX0",
+      "direct": {
+        "header": "zTL6u2TnPM7yLG_mZr-5CWShddOVjg2pfBwAjLPwGPM",
+        "pathways": {
+          "AU-RRV": {
+            "summary": "et8fzqR5JWKzhLS9RsIjSRedTsHTrKxc68tccoXD59k",
+            "checks": "t2c1pd3BDrR68GTsPre3_VTMffiSRR_stlQs54OJCE0",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "T_0Ie2AfwBThn17FX48dLAOn6xP00L-3DWmkYJQuk-s",
+                "expected": "pc4fQlcUVLDjnWyE5LJCP6CDepqRoc_WjsiV5LnjCJM",
+                "status": [
+                  "UNKNOWN",
+                  "UNKNOWN"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "web": {
+        "header": "zTL6u2TnPM7yLG_mZr-5CWShddOVjg2pfBwAjLPwGPM",
+        "pathways": {
+          "AU-RRV": {
+            "summary": "et8fzqR5JWKzhLS9RsIjSRedTsHTrKxc68tccoXD59k",
+            "checks": "q6d8tCsaHrHRtMUcBOkLbA5O6iqOaNUchHYiJ4rqiaY",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "XS6zAeFvjD3TYrTs_f9VLYmBnmmwKMfC4ZmllBdNfr0",
+                "expected": "VLif9b1RuGEnXbgOB46W_lcdwG1iN2atQUbRLJPN474",
+                "status": [
+                  "UNKNOWN",
+                  "UNKNOWN"
                 ]
               }
             }
@@ -3071,8 +3303,8 @@
       "header": "zTL6u2TnPM7yLG_mZr-5CWShddOVjg2pfBwAjLPwGPM",
       "pathways": {
         "AU-191": {
-          "checks": "PS6qA7s8hU1KIKkiy5tsZ8yE4sazy8p5i19-BLp2VZU",
           "summary": "d68N6kLl-7BtJFeMDbeXdV3NVfC1Mn-TW-BTNRL0IYo",
+          "checks": "PS6qA7s8hU1KIKkiy5tsZ8yE4sazy8p5i19-BLp2VZU",
           "budgets": {
             "AU-FEES-APPLICATION": {
               "main": "3Y0FFtGlg76Xyvnh8WelluJsiEYqs7uw5fonHCltSFg"

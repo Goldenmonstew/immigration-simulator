@@ -1789,3 +1789,4 @@
 | # | 改动描述 | 涉及文件 |
 | --- | --- | --- |
 | 2481 | 任务 168 审核修正（review168-1）：对比入口绑定完整本机草稿快照，旧链接和其他浏览器只读取随链接携带的答项。补重开、再分享、西班牙旧草稿与日本跨标签页和午夜回归 | `apps/web/components/{gap-summary,result-page,site-shell}.tsx`、`apps/web/lib/whatif.ts`、`apps/web/test/share-backup.test.tsx`、`apps/e2e/tests/japan.spec.ts`、`docs/tasks/reports/168-compare-local-draft.md` |
+| 2365 | 任务 162 审核修正（review162-2）：按 IMMI 16/099 区分返程签纸质许可与附加费豁免，逐项复核 13 个预算输出，补确认条件、旧草稿与旧链接回归，登记 SRC-700 及 PD-552 至 PD-554 | `packages/engine/{src,test}`、`packages/policy-data/src/parameters/australia-2026-11.ts`、`apps/web/{app/australia/simulate,i18n/countries,lib,test}`、`docs/{SOURCES,pending-details}.md`、`docs/tasks/reports/162-au-asof.md` |

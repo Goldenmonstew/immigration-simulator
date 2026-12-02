@@ -708,9 +708,18 @@ export const auCharges = {
     4890,
   ),
   returnVisa: {
-    value: { standard: 1475, pacific: 505, nonInternet: 80 },
+    value: {
+      standard: 1475,
+      pacific: 505,
+      nonInternet: 80,
+      movementRecordFrom: '1994-09-01',
+    },
     sources: [
       { srcId: 'SRC-200', locator: 'Sch 1 item 1128(2); reg 2.12C(7)–(9)' },
+      {
+        srcId: 'SRC-700',
+        locator: 'p 1 para 2(a)–(b); p 2 Schedule items 1–2, 5, 7–10',
+      },
     ],
   },
   nomination: {

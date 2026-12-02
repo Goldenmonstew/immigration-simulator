@@ -489,6 +489,7 @@
 | SRC-681 | GUIDANCE | 澳大利亚 · Department of Home Affairs 的 No further stay waiver 指引和表格 1447 | https://immi.homeaffairs.gov.au/visas/already-have-a-visa/check-visa-details-and-conditions/waivers-and-permissions/no-further-stay-waiver ；https://immi.homeaffairs.gov.au/form-listing/forms/1447.pdf | 指引无固定版号，表格设计日 2024-09 | 2026-12-01 | `policy-sources/2026-12-01-au-home-affairs-no-further-stay-waiver.html`（sha256 `f7ec18c37b466520b95479ac0aa6ef60796bf27c77799eb1e861d622b88304a7`）、`policy-sources/2026-12-01-au-no-further-stay-waiver-form.pdf`（sha256 `76481a647820df23efc2e26d0ed013e82c91841b7e14cf875241e71e0b79edd0`） | dynamic（`policy-sources/2026-12-01-au-home-affairs-no-further-stay-waiver.html`：动态发布的部门网页） |
 | SRC-682 | LAW | 澳大利亚 · Migration (Skilling Australians Fund) Charges Regulations 2018，现行版本登记 | https://www.legislation.gov.au/F2018L01092/latest/details | 2024-12-07（Compilation 2） | 2026-12-01 | `policy-sources/2026-12-01-au-saf-charges-register.html`（sha256 `124b6f161ce4edfd39953e4f03b7294b07a6d0d83c8d5b6e43858080b5dbd8a1`） | dynamic（`policy-sources/2026-12-01-au-saf-charges-register.html`：现行版本登记页） |
 | SRC-683 | LAW | 澳大利亚 · Australian Citizenship Regulation 2016，现行版本登记 | https://www.legislation.gov.au/F2016L01916/latest/details | 2026-07-01（Compilation 23） | 2026-12-01 | `policy-sources/2026-12-01-au-citizenship-regulation-register.html`（sha256 `7d3aad03a1e362900e96334353a508c6821f918ba5bebb33136aeac5e2609796`） | dynamic（`policy-sources/2026-12-01-au-citizenship-regulation-register.html`：现行版本登记页） |
+| SRC-700 | LAW | 澳大利亚 · Visas Attracting a Non-Internet Application Charge 2016/099（IMMI 16/099，F2016L01779）及现行登记 | https://www.legislation.gov.au/F2016L01779/asmade/2016-11-18/text/original/pdf ；https://www.legislation.gov.au/F2016L01779/latest/details | 2016-11-18（登记及生效） | 2026-12-02 | `policy-sources/2026-12-02-au-immi-16-099-non-internet-charge.pdf`（sha256 `dd1802e9412dd5b55adc2d71fc86a677ca58907b978bf953cc990f201655fb05`）、`policy-sources/2026-12-02-au-immi-16-099-register.html`（sha256 `9491b762d75bb3e058f26ca442e90ebbe7902da86df21c953bce42b0fc790d18`） | dynamic（`policy-sources/2026-12-02-au-immi-16-099-register.html`：现行版本登记页） |
 
 ## 登记备注（按 SRC）
 
@@ -3803,3 +3804,11 @@ Details 列 C02（F2024C01233）。同日复取正文，SHA-256 与 SRC-204 快�
 Details 列 C23（F2026C00596）。同日复取正文，SHA-256 与 SRC-209 快照一致。Sch 3 items 5–18 核对 conferral 的普通、优惠、其他类别、免缴及重新申请口径。 Items 7–8 的重申免缴要核对类别、拒绝原因与重申期限。Item 8 不以参加前次入籍考试为前提。Items 17–18 另列曾参加考试的重申费率，须先核对 item 8 等除外条款（PD-551）。
 
 - `policy-sources/2026-12-01-au-citizenship-regulation-register.html` → <https://www.legislation.gov.au/F2016L01916/latest/details>
+
+
+### SRC-700 澳大利亚 · Visas Attracting a Non-Internet Application Charge 2016/099
+
+现行登记列 F2016L01779 在效。PDF p 1 para 2(a)–(b) 将 155 和 157 列入 reg 2.12C(7)(a) 范围。p 2 Schedule items 1–2、5、7–10 为这两类申请列出七项附加费豁免。条款分别涉及官方出入境数据库、最近持临时签入境且此后未获永居、reg 2.05 指定条件的正式豁免、前澳大利亚公民、网上递交所需旅行证件、Migration Act s 48 和网上递交所需的既往签证类别。收费额见 SRC-680 vol 1 reg 2.12C(9)，签证基础费见 Sch 1 item 1128(2)。
+
+- `policy-sources/2026-12-02-au-immi-16-099-non-internet-charge.pdf` → <https://www.legislation.gov.au/F2016L01779/asmade/2016-11-18/text/original/pdf>
+- `policy-sources/2026-12-02-au-immi-16-099-register.html` → <https://www.legislation.gov.au/F2016L01779/latest/details>

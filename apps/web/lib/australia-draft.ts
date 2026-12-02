@@ -1,6 +1,8 @@
 import {
   AU_FULL_PATHWAYS,
   australiaActiveVisitorVisas,
+  australiaPaperReturnFeeFields,
+  australiaPartnerStandardFeeField,
   type AuFullRequest,
   type AuSubclass,
 } from '@uk-immigration/engine';
@@ -96,6 +98,28 @@ export function activeAustraliaAnswers(draft: AustraliaDraft): AustraliaDraft {
   }
   if (Array.isArray(next.visas))
     next.visas = australiaActiveVisitorVisas(draft);
+  if (next.fees) {
+    const paper = australiaPaperReturnFeeFields(draft);
+    const partnerFee = australiaPartnerStandardFeeField(draft);
+    const fees = { ...next.fees };
+    if (!paper.method) delete fees.paperReturnApplication;
+    if (
+      !paper.evidenceAtLodgement ||
+      fees.paperReturnChargeExemption?.paperReturnChargeExempt === undefined
+    )
+      delete fees.paperReturnChargeExemption;
+    if (
+      !partnerFee.confirmed ||
+      partnerFee.field !== 'partnerOnshoreStandardFeeConfirmedOn'
+    )
+      delete fees.partnerOnshoreStandardFeeConfirmedOn;
+    if (
+      !partnerFee.confirmed ||
+      partnerFee.field !== 'partnerOffshoreStandardFeeConfirmedOn'
+    )
+      delete fees.partnerOffshoreStandardFeeConfirmedOn;
+    next.fees = Object.keys(fees).length ? fees : undefined;
+  }
   return next;
 }
 
