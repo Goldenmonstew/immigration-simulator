@@ -99,6 +99,8 @@ export function draftStorage<D extends CountryDraft>(
 ): {
   draft: D | undefined;
   available: boolean;
+  // The saved JSON this operation used, even if another tab has since written.
+  savedValue?: string;
   // A saved draft exists but was not read: it stays until the user replaces it.
   rejected?: true;
 } {
@@ -112,11 +114,11 @@ export function draftStorage<D extends CountryDraft>(
   let available = true;
   try {
     if (next) {
-      localStorage.setItem(
-        key,
-        JSON.stringify(country.storedAnswers?.encode(next) ?? next),
+      const savedValue = JSON.stringify(
+        country.storedAnswers?.encode(next) ?? next,
       );
-      return { draft, available };
+      localStorage.setItem(key, savedValue);
+      return { draft, available, savedValue };
     }
     const saved = localStorage.getItem(key);
     if (saved !== null) {
@@ -131,7 +133,7 @@ export function draftStorage<D extends CountryDraft>(
         country.storedAnswers?.encode(draft) ?? draft,
       );
       if (read !== saved) localStorage.setItem(key, read);
-      return { draft, available };
+      return { draft, available, savedValue: read };
     }
   } catch {
     available = false;

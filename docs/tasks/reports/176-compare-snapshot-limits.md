@@ -65,3 +65,32 @@
 ### 4. 发现与建议
 
 保护期从上次读取起算。超过十分钟的旧快照可能被回收，原链接仍可用随附的过滤答项打开。
+
+## 审核修正（review176-2）
+
+### 1. 做了什么
+
+建议的 commit `Fix: 跨标签页保留英国草稿并修正日本隐藏页刷新（review176-2）`。
+
+- `apps/web/components/result-page.tsx`、`apps/web/lib/{page-result,storage}.ts`
+- `apps/web/test/{compare-snapshot-compat.test.ts,share-backup.test.tsx}`、`apps/e2e/tests/questionnaire.spec.ts`
+- `PROGRESS.md`（2554）、`docs/tasks/reports/176-compare-snapshot-limits.md`
+
+英国在 `localStorage` 保存分享内容与导入时草稿的两个指纹。重开同一分享时，如果本机草稿随后有改动，各标签页都会显示当前草稿，保留分享地址及原 `before-share` 备份。首次打开另一条分享仍按既有流程导入。英国 E2E 调整了浏览器后退的地址断言，并增加在新标签页打开原对比链接的用例。
+
+日本共享结果在标签页隐藏时保留已显示的出境提示，恢复可见后按设备日期刷新。测试覆盖结果组件重新挂接、随后编辑分享情景及其本机草稿隔离。既有日本 E2E 用例留作统筹验收。
+
+### 2. 怎么验证的
+
+- `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 退出码为 0，共 12,077 项通过，1 项跳过。
+- 伦敦时区下运行 `pnpm --filter web exec vitest run test/share-backup.test.tsx test/compare-snapshot-compat.test.ts`，75 项通过。覆盖对比前及期间保存、三种返回方式、仅修改隐藏答项、记录写入前发生另一次保存，以及日本跨午夜。
+- 在独立的 `origin/main`（`0d1e14db`）副本重跑兼容性对照，十二国的 144 项双语旧草稿、旧分享和旧对比输出一致。
+- `pnpm --filter web build` 通过，确认英国和日本结果页及对比页的四个静态文件已导出。`git diff --check`、本次差异及建议提交标题的敏感信息检查均通过。
+
+### 3. 没做或没验证的
+
+浏览器 E2E 和 Git 暂存、提交由统筹执行。本次仅涉及页面与存储流程，政策参数、SRC 和 PD 沿用既有记录。
+
+### 4. 发现与建议
+
+十分钟的快照保护机制沿用上一轮实现。过期快照被回收后，旧对比链接仍可按随附的过滤答项打开，改期结果可能因缺少完整草稿而出现 UNKNOWN。

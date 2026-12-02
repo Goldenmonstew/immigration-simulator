@@ -111,7 +111,11 @@ test('questionnaire by clicks: 5-year Skilled Worker on the day (G-SW-5Y-ON-DAY)
 });
 
 for (const timing of ['before comparison', 'during comparison'] as const) {
-  for (const navigation of ['return link', 'browser back'] as const) {
+  for (const navigation of [
+    'return link',
+    'browser back',
+    'return link in a new tab',
+  ] as const) {
     test(`UK comparison uses the draft saved ${timing} on ${navigation}`, async ({
       page,
       context,
@@ -157,6 +161,7 @@ for (const timing of ['before comparison', 'during comparison'] as const) {
       await page.bringToFront();
       await page.goto(shared);
       await expect(page.getByText(zhCN['share.backedUp'])).toBeVisible();
+      const originalResult = page.url();
       const imported = await stored(page);
       expect(JSON.parse(imported.draft!)).toMatchObject({
         simulationDate: '2026-06-01',
@@ -167,12 +172,20 @@ for (const timing of ['before comparison', 'during comparison'] as const) {
       const saveNewerDraft = () => saveDate('2026-06-01', '2026-05-31');
       if (timing === 'before comparison') await saveNewerDraft();
       await page.bringToFront();
-      await page
+      const compare = page
         .getByRole('link', { name: zhCN['whatif.title'], exact: true })
-        .first()
-        .click();
-      await expect(page).toHaveURL(/\/uk\/whatif#s=/);
-      const back = page
+        .first();
+      let comparison = page;
+      if (navigation === 'return link in a new tab') {
+        const href = await compare.getAttribute('href');
+        expect(href).toBeTruthy();
+        comparison = await context.newPage();
+        await comparison.goto(href!);
+      } else {
+        await compare.click();
+      }
+      await expect(comparison).toHaveURL(/\/uk\/whatif#s=/);
+      const back = comparison
         .getByRole('region', { name: zhCN['whatif.controls'], exact: true })
         .getByRole('link', { name: zhCN['whatif.back'], exact: true });
       await expect(back).toBeVisible();
@@ -201,12 +214,19 @@ for (const timing of ['before comparison', 'during comparison'] as const) {
         simulationDate: '2026-05-31',
       });
       expect(newer.scenarios).toBe(imported.scenarios);
-      await page.bringToFront();
-      if (navigation === 'return link') await back.click();
-      else await page.goBack();
-      await expect(page).toHaveURL('/uk/result');
-      await expectNewerResult(page);
-      expect(await stored(page)).toEqual(newer);
+      await comparison.bringToFront();
+      let resultUrl = originalResult;
+      if (navigation === 'browser back') {
+        await comparison.goBack();
+      } else {
+        const href = await back.getAttribute('href');
+        expect(href).toBeTruthy();
+        resultUrl = new URL(href!, comparison.url()).href;
+        await back.click();
+      }
+      await expect(comparison).toHaveURL(resultUrl);
+      await expectNewerResult(comparison);
+      expect(await stored(comparison)).toEqual(newer);
     });
   }
 }

@@ -10,7 +10,11 @@ import { ShareLink } from '../components/share-link';
 import { SiteShell } from '../components/site-shell';
 import { WhatIfPageContent, WhatIfView } from '../components/whatif-lab';
 import { t } from '../i18n';
-import type { CountryDraft, CountryModule } from '../lib/country-module';
+import {
+  pathwayDate,
+  type CountryDraft,
+  type CountryModule,
+} from '../lib/country-module';
 import { japanSteps, type JapanDraft } from '../lib/japan-draft';
 import { japanModule as jp } from '../lib/japan-module';
 import type { JapanWhatIf } from '../lib/japan-whatif';
@@ -120,6 +124,7 @@ function mount(render: () => ReactNode) {
   return {
     unmount() {
       effects.forEach(({ cleanup }) => cleanup?.());
+      effects.length = 0;
     },
     // Render and run effects until nothing changes.
     settle() {
@@ -582,7 +587,7 @@ function openComparison<D extends CountryDraft, K>(
 }
 
 test.each(
-  ['back link', 'browser back'].flatMap((navigation) =>
+  ['back link', 'browser back', 'new tab'].flatMap((navigation) =>
     ['before comparing', 'while comparing', 'no intervening save'].map(
       (when) => ({ navigation, when }),
     ),
@@ -590,27 +595,40 @@ test.each(
 )(
   'UK return via $navigation with a draft saved $when',
   ({ navigation, when }) => {
-    const earlier = otherDraft('1970-01-02');
-    const shared = otherDraft();
-    const local = otherDraft('1979-12-30');
+    const shared = { ...otherDraft(), simulationDate: '2026-06-01' };
+    shared.timeline.episodes[0] = {
+      route: 'SKILLED_WORKER',
+      role: 'MAIN',
+      validFrom: '2021-06-01',
+      validTo: '2027-05-31',
+      socCode: '2136',
+      salary: 52000,
+    };
+    shared.timeline.english = { cefrLevel: 'B2' };
+    shared.timeline.lifeInTheUk = { passed: true };
+    shared.timeline.incomeYears = visibleIncomeYears(shared).map(
+      (row, index) => (index < 5 ? { ...row, earnings: 52000 } : row),
+    );
+    const earlier = { ...shared, simulationDate: '2026-06-02' };
+    const local = { ...shared, simulationDate: '2026-05-31' };
     draftStorage(uk, earlier);
     // Legacy share URLs are re-encoded when opening a comparison.
     const hash = `#s=${Buffer.from(JSON.stringify(shared)).toString('base64url')}`;
     const original = openResultPage(hash);
     expect(draftStorage(uk).draft).toEqual(shared);
-    const beforeShare = readScenarios(uk).scenarios;
-    expect(beforeShare).toHaveLength(1);
-    expect(beforeShare[0]).toMatchObject({
-      id: 'before-share',
-      draft: earlier,
-    });
+    const backupKey = 'uk-immigration-scenarios-v1';
+    const beforeShare = storage.get(backupKey);
+    expect(JSON.parse(beforeShare!)).toMatchObject([
+      { id: 'before-share', draft: earlier },
+    ]);
+    const [compare] = original.page.find(
+      (element) => element.props.children === t('whatif.title', 'en'),
+    );
     original.page.unmount();
 
     if (when === 'before comparing') draftStorage(uk, local);
-    location.href = new URL(
-      countryPath('uk', 'whatif') + '#s=' + encodeDraft(uk, shared),
-      location,
-    ).href;
+    if (navigation === 'new tab') tabStorage.clear();
+    location.href = new URL(compare.props.href as string, location).href;
     const { page, lab } = openComparison(uk);
     const [back] = lab.find(
       (element) => element.props.children === t('whatif.back', 'en'),
@@ -621,24 +639,37 @@ test.each(
     expect(back.props.onNavigate).toBeUndefined();
     if (when === 'while comparing') draftStorage(uk, local);
     const saved = storage.get('uk-immigration-draft-v1');
+    const write = vi.spyOn(localStorage, 'setItem');
     page.unmount();
     location.pathname = countryPath('uk', 'result');
-    const requestedHash = navigation === 'back link' ? backURL.hash : hash;
+    const requestedHash = navigation === 'browser back' ? hash : backURL.hash;
     const returned = openResultPage(requestedHash);
     const [view] = returned.page.find((element) => element.type === ResultView);
     const expected = when === 'no intervening save' ? shared : local;
     expect(view.props.draft).toEqual(expected);
     expect(draftStorage(uk).draft).toEqual(expected);
     expect(storage.get('uk-immigration-draft-v1')).toBe(saved);
-    expect(readScenarios(uk).scenarios).toEqual(beforeShare);
-    expect(location.hash).toBe(
-      when === 'no intervening save' ? requestedHash : '',
-    );
+    expect(storage.get(backupKey)).toBe(beforeShare);
+    const writtenKeys = write.mock.calls.map(([key]) => key);
+    expect(writtenKeys).not.toContain(backupKey);
+    expect(writtenKeys).not.toContain('uk-immigration-draft-v1');
+    expect(location.hash).toBe(requestedHash);
+    if (expected === local) {
+      const result = view.props.result as CountryResult;
+      const [current, announced] = result.columns;
+      expect(current.title).toBe(t('policy.CURRENT_LAW', 'en'));
+      expect(announced.title).toBe(t('policy.ANNOUNCED', 'en'));
+      expect(announced.pathways[0].status).toBe('LIKELY_NOT_ELIGIBLE');
+      expect(pathwayDate(current.pathways[0])).toEqual({
+        label: 'result.earliest',
+        date: local.simulationDate,
+      });
+    }
     returned.page.unmount();
   },
 );
 
-test.each(['popstate', 'hashchange', 'pageshow'])(
+test.each(['popstate', 'hashchange', 'pageshow', 'effect reconnect'])(
   'UK result reads the newer draft on %s without a remount',
   (event) => {
     const shared = otherDraft();
@@ -648,30 +679,73 @@ test.each(['popstate', 'hashchange', 'pageshow'])(
     expect(draftStorage(uk).draft).toEqual(shared);
     const next = { ...shared, simulationDate: '2026-05-31' };
     draftStorage(uk, next);
-    windowEvents.dispatchEvent(
-      Object.assign(new Event(event), { persisted: true }),
-    );
+    if (event === 'effect reconnect') page.unmount();
+    else
+      windowEvents.dispatchEvent(
+        Object.assign(new Event(event), { persisted: true }),
+      );
     page.settle();
     expect(
       page.find((element) => element.type === ResultView)[0].props.draft,
     ).toEqual(next);
-    expect(location.hash).toBe('');
+    expect(location.hash).toBe(hash);
     page.unmount();
   },
 );
 
-test('a share opened in a fresh tab still imports over the local draft', () => {
+test.each(['same share', 'different share'])(
+  'a fresh tab opening the %s only imports if that share is new to the browser',
+  (entry) => {
+    const shared = otherDraft();
+    const encoded = encodeDraft(uk, shared);
+    draftStorage(uk, otherDraft('1980-01-02'));
+    expect(readPageResult(uk, 'en', encoded).shared).toBe(true);
+    const backup = storage.get('uk-immigration-scenarios-v1');
+    const newer = otherDraft('1970-01-02');
+    draftStorage(uk, newer);
+    tabStorage.clear();
+    const same = entry === 'same share';
+    const opened = same ? shared : otherDraft('1979-12-30');
+    const fresh = readPageResult(uk, 'en', encodeDraft(uk, opened));
+    const expected = same ? newer : opened;
+    expect(fresh.shared).toBe(!same);
+    expect(fresh.backedUp).toBe(same ? undefined : true);
+    expect(fresh.draft).toEqual(expected);
+    expect(draftStorage(uk).draft).toEqual(expected);
+    if (same) expect(storage.get('uk-immigration-scenarios-v1')).toBe(backup);
+    else expect(readScenarios(uk).scenarios[0].draft).toEqual(newer);
+  },
+);
+
+test('the UK import record detects a change to a hidden answer', () => {
+  const { shown, other, encoded } = sameVisibleEarningsDrafts();
+  draftStorage(uk, shown);
+  expect(readPageResult(uk, 'en', encoded).shared).toBe(true);
+  draftStorage(uk, other);
+  const result = readPageResult(uk, 'en', encoded);
+  expect(result.shared).toBe(false);
+  expect(result.draft).toEqual(other);
+  expect(readScenarios(uk).scenarios).toEqual([]);
+});
+
+test('the UK import record identifies the written draft if another tab saves before the record is written', () => {
+  const earlier = otherDraft('1980-01-02');
+  const newer = otherDraft('1970-01-02');
   const shared = otherDraft();
   const encoded = encodeDraft(uk, shared);
-  draftStorage(uk, otherDraft('1980-01-02'));
-  expect(readPageResult(uk, 'en', encoded).shared).toBe(true);
-  const newer = otherDraft('1970-01-02');
-  draftStorage(uk, newer);
-  tabStorage.clear();
-  const fresh = readPageResult(uk, 'en', encoded);
-  expect(fresh.backedUp).toBe(true);
-  expect(draftStorage(uk).draft).toEqual(shared);
-  expect(readScenarios(uk).scenarios[0].draft).toEqual(newer);
+  const draftKey = 'uk-immigration-draft-v1';
+  draftStorage(uk, earlier);
+  vi.spyOn(localStorage, 'setItem').mockImplementation((key, value) => {
+    storage.set(key, value);
+    if (key === draftKey) storage.set(key, JSON.stringify(newer));
+  });
+  expect(readPageResult(uk, 'en', encoded).backedUp).toBe(true);
+  const backupKey = 'uk-immigration-scenarios-v1';
+  const beforeShare = storage.get(backupKey);
+  expect(readPageResult(uk, 'en', encoded).draft).toEqual(newer);
+  expect(storage.get(draftKey)).toBe(JSON.stringify(newer));
+  expect(storage.get(backupKey)).toBe(beforeShare);
+  expect(readScenarios(uk).scenarios[0].draft).toEqual(earlier);
 });
 
 test('reloading the same local result refreshes and reuses its full snapshot', () => {
@@ -1115,7 +1189,7 @@ test('New Zealand comparison restores the presence check after returning to the 
   );
 });
 
-test.each(['none', 'popstate', 'hashchange'])(
+test.each(['none', 'popstate', 'hashchange', 'effect reconnect'])(
   'Japanese shared comparison and editing keep their own scenario across another tab save and midnight (extra event: %s)',
   (historyEvent) => {
     const departure = '2026-11-23';
@@ -1265,7 +1339,8 @@ test.each(['none', 'popstate', 'hashchange'])(
     setVisibility('hidden');
     vi.setSystemTime(new Date('2026-11-24T00:01:00'));
     vi.advanceTimersByTime(60_000);
-    if (historyEvent !== 'none')
+    if (historyEvent === 'effect reconnect') returned.unmount();
+    else if (historyEvent !== 'none')
       windowEvents.dispatchEvent(new Event(historyEvent));
     returned.settle();
     expect(summaries(returned)).toContain(planned);

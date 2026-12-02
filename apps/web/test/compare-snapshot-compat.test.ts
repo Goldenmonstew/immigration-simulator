@@ -36,18 +36,12 @@ const countries = {
 } as unknown as Record<string, SampleModule>;
 
 const storage = new Map<string, string>();
-const tabStorage = new Map<string, string>();
 beforeEach(() => {
   vi.useFakeTimers({ now: new Date('2026-12-02T12:00:00Z'), toFake: ['Date'] });
   storage.clear();
-  tabStorage.clear();
   vi.stubGlobal('localStorage', {
     getItem: (key: string) => storage.get(key) ?? null,
     setItem: (key: string, value: string) => storage.set(key, value),
-  });
-  vi.stubGlobal('sessionStorage', {
-    getItem: (key: string) => tabStorage.get(key) ?? null,
-    setItem: (key: string, value: string) => tabStorage.set(key, value),
   });
 });
 afterEach(() => {
@@ -148,7 +142,6 @@ test.each(baseline.cases)(
     const updated = JSON.stringify({ ...draft, simulationDate: '2026-12-10' });
     storage.set(key, updated);
     const page = readPageResult(country, 'en', encoded);
-    expect(page.resumedLocal).toBe(id === 'uk' ? true : undefined);
     expect(page.shared).toBe(id === 'uk' ? false : true);
     expect(page.draft?.simulationDate).toBe(
       id === 'uk' ? '2026-12-10' : '2026-11-30',

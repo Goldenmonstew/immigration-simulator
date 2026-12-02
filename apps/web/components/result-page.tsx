@@ -62,12 +62,19 @@ export function ResultPage<D extends CountryDraft, K>({
   useEffect(() => {
     const hashTracked = !!country.scenarioLinks;
     const read = (linkHash?: string) => {
-      const { pathname, search, hash: currentHash } = window.location;
-      const hash = linkHash ?? currentHash;
+      const hash = linkHash ?? window.location.hash;
       const current = displayedScenario.current;
       // Repeated history events for the current URL do not refresh its result.
       if (linkHash !== undefined && current?.hash === hash) return;
       const refresh = hashTracked && current && linkHash === undefined;
+      // A cached result can reconnect its effect while the tab is hidden.
+      // Keep Japan's displayed assessment until the device-day refresh runs.
+      if (
+        refresh &&
+        country.id === 'jp' &&
+        document.visibilityState !== 'visible'
+      )
+        return;
       const source = refresh
         ? current.source
         : new URLSearchParams(hash.slice(1)).get('s');
@@ -86,12 +93,6 @@ export function ResultPage<D extends CountryDraft, K>({
           source,
           refresh ? 'refresh' : 'result',
         );
-        if (next.resumedLocal)
-          window.history.replaceState(
-            window.history.state,
-            '',
-            pathname + search,
-          );
         if (!refresh)
           displayedScenario.current = hashTracked
             ? { hash, source: source ?? next.draft }
