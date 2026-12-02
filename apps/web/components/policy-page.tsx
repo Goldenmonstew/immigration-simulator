@@ -3,6 +3,7 @@
 import type { SourceRef } from '@uk-immigration/policy-data';
 import { ruleSetStatusText } from './policy-status';
 import { SourceCitation } from './source-citation';
+import { sourceLink } from '../lib/source-link';
 import type { TranslationKey } from '../i18n';
 import { useTranslation } from '../i18n/locale';
 import { punct } from '../i18n/punctuation';
@@ -25,11 +26,13 @@ function Sources({
   const { locale } = useTranslation();
   return (
     <ul className={styles.sources}>
-      {sources.map(({ srcId, locator, url }, index) => (
-        <li key={`${srcId}-${index}`}>
-          <SourceCitation url={url ?? urls[srcId]}>
-            {srcId}{' '}
-            {locale === 'en' ? locator.replace('版本', 'version') : locator}
+      {sources.map((source, index) => (
+        <li key={`${source.srcId}-${index}`}>
+          <SourceCitation url={sourceLink(source, urls)}>
+            {source.srcId}{' '}
+            {locale === 'en'
+              ? source.locator.replace('版本', 'version')
+              : source.locator}
           </SourceCitation>
         </li>
       ))}

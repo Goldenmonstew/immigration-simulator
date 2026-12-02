@@ -2278,9 +2278,12 @@ test.each(['en', 'zh-CN'] as const)(
       ), page).toBe(true);
     }
     // These citations currently appear in the naturalisation policy.
-    for (const location of ['Q9–10 (p7): notice of 18 August 2020 (4)', 'Q103 (p27)'])
+    for (const [location, page] of [
+      ['Q9–10 (p7): notice of 18 August 2020 (4)', 7],
+      ['Q103 (p27)', 27],
+    ] as const)
       expect(policyHtml.includes(
-        `${location} <a href="${archive}" target="_blank" rel="noreferrer">${label}</a>`,
+        `${location} <a href="${archive}#page=${page}" target="_blank" rel="noreferrer">${label}</a>`,
       ), location).toBe(true);
   },
 );

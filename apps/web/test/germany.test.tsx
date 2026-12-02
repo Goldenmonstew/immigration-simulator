@@ -2362,8 +2362,8 @@ test('the § 35a sources link the law, the correction and the committee report s
   const urls = {
     law: 'https://www.recht.bund.de/bgbl/1/2025/364/regelungstext.pdf?__blob=publicationFile',
     correction:
-      'https://www.recht.bund.de/bgbl/1/2026/49/regelungstext.pdf?__blob=publicationFile',
-    report: 'https://dserver.bundestag.de/btd/21/030/2103079.pdf',
+      'https://www.recht.bund.de/bgbl/1/2026/49/regelungstext.pdf?__blob=publicationFile#page=1',
+    report: 'https://dserver.bundestag.de/btd/21/030/2103079.pdf#page=11',
   };
   const link = (html: string, label: string) =>
     [...html.matchAll(/<a href="([^"]+)"[^>]*>([^<]*)<\/a>/g)]
@@ -2396,7 +2396,7 @@ test('the § 35a sources link the law, the correction and the committee report s
       new Set([urls.correction]),
     );
     expect(new Set(link(html, 'BGBl. 2025 I Nr. 364'))).toEqual(
-      new Set([urls.law]),
+      new Set([`${urls.law}#page=3`, `${urls.law}#page=4`]),
     );
   }
 });
@@ -2414,16 +2414,16 @@ test('the policy page cites the Israel recognition sources for DE-C48 (task 155)
     .split('data-rule="DE-C49"')[0];
   // Each parliamentary record links to its own document.
   expect(rule).toContain(
-    'href="https://www.landtag.sachsen-anhalt.de/fileadmin/files/drs/wp8/drs/d3609aan.pdf"',
+    'href="https://www.landtag.sachsen-anhalt.de/fileadmin/files/drs/wp8/drs/d3609aan.pdf#page=1"',
   );
   expect(rule).toContain(
-    'href="https://www.landtag.sachsen-anhalt.de/fileadmin/files/plenum/wp8/058stzg.pdf"',
+    'href="https://www.landtag.sachsen-anhalt.de/fileadmin/files/plenum/wp8/058stzg.pdf#page=28"',
   );
   expect(rule).toContain(
-    'href="https://www.parlamentsdokumentation.brandenburg.de/parladoku/w8/plpr/18.pdf"',
+    'href="https://www.parlamentsdokumentation.brandenburg.de/parladoku/w8/plpr/18.pdf#page=60"',
   );
   expect(rule).toContain(
-    'href="https://www.parlamentsdokumentation.brandenburg.de/parladoku/w8/plpr/19.pdf"',
+    'href="https://www.parlamentsdokumentation.brandenburg.de/parladoku/w8/plpr/19.pdf#page=33"',
   );
   expect(rule).toContain('Nr. 10.1.1a Rdn. 39–44');
   expect(rule).toContain('SRC-657');
