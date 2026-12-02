@@ -346,7 +346,7 @@ export const zhCN = {
     'Lei 47/2026 规定无国籍身份的认定程序（AIMA 主管，主管政府成员决定）。此后递交的无国籍入籍申请，以按该程序取得的认定为准；以其他方式取得的认定待确认。',
   'pt.policy.familyRenewalChange': '家庭团聚续期加融入条件',
   'pt.policy.familyRenewalSummary':
-    'Lei 61/2025 修订 art. 101：此后开始的家庭团聚续期须证明融入措施、对葡语与宪法价值的认识以及不计社会救助的生计，原因不可归责于家属的除外；人道豁免只免融入措施。融入措施的条例尚未找到。',
+    'Lei 61/2025 修订 art. 101：此后开始的家庭团聚续期须证明住房、融入措施、对葡语与宪法价值的认识及不计社会救助的生计。第 2 款豁免难民家庭团聚的住房与生计条件。原因不可归责于家属时可适用第 4 款例外，第 5 款的人道豁免限于融入措施。融入措施的条例尚未找到。',
   'pt.policy.expiredPermitsChange': '过期居留许可改凭续期缴费凭证',
   'pt.policy.expiredPermitsSummary':
     'DL 85-B/2025：在所列期间内到期的居留许可接受至过渡期末，此后凭 AIMA 续期缴费凭证接受，凭证自签发起计有效期（见参数表）。其他卡的缴费凭证效力待确认；续期回执仍按 art. 78(7)。',
@@ -471,7 +471,7 @@ export const en: Record<keyof typeof zhCN, string> = {
   'pt.policy.familyRenewalChange':
     'Integration conditions for family reunification renewals',
   'pt.policy.familyRenewalSummary':
-    'Lei 61/2025 amends art. 101: family reunification renewals started from then on must show the integration measures, knowledge of Portuguese and constitutional values and means without social support, unless the cause is not attributable to the family; a humanitarian exemption covers the measures only. The regulation on the measures has not been found.',
+    'Lei 61/2025 amends art. 101. Family reunification renewals started from then on must show housing, integration measures, knowledge of Portuguese and constitutional values, and means without social support. Paragraph 2 exempts refugee family reunification from the housing and means requirements. Paragraph 4 provides an exception for causes not attributable to the family. The humanitarian exemption in paragraph 5 covers the integration measures only. The regulation on the measures has not been found.',
   'pt.policy.expiredPermitsChange':
     'Expired permits rely on the renewal payment proof',
   'pt.policy.expiredPermitsSummary':

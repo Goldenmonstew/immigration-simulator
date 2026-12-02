@@ -1,12 +1,54 @@
 import { addDays } from '../dates';
 import { afterYears } from '../pilot';
 import type { IsoDate } from '../types';
+import { nextUsBusinessDay } from '../united-states';
 import { all, any, atMost, checksFor, poverty, reviewed, s, v } from './check';
 import type { Answer } from './check';
 import { supportExemption } from './immigration';
-import { isFamilyCategory } from './petition';
+import {
+  isFamilyCategory,
+  isUsImmigrantPathway,
+  usApplicationMethod,
+} from './petition';
 import type { AdjustmentCategory } from './petition';
-import type { UsFullRequest } from './types';
+import type { UsFeeAnswers, UsFullRequest } from './types';
+
+type Eb5FeeRequest = Pick<
+  Partial<UsFullRequest>,
+  'pathway' | 'conditional' | 'employment' | 'fees'
+> & {
+  admission?: Pick<NonNullable<UsFullRequest['admission']>, 'adjustmentBasis'>;
+};
+
+export function isUsEb5Petition(request: Eb5FeeRequest) {
+  return (
+    request.pathway === 'US-EMPLOYMENT' &&
+    request.admission?.adjustmentBasis !== 'sij' &&
+    request.employment?.category === 'eb5'
+  );
+}
+
+export function usesUsEb5Postmark(request: Eb5FeeRequest) {
+  if (request.fees?.channel === 'online') return false;
+  if (request.pathway === 'US-CONDITIONS')
+    return request.conditional === 'investor';
+  if (!isUsEb5Petition(request)) return false;
+  const regional = request.employment?.investment?.regionalCenter;
+  return (
+    regional === false ||
+    (regional === true && request.fees?.eb5Amendment !== undefined)
+  );
+}
+
+export function usesUsHr1FilingOn(
+  pathway?: UsFullRequest['pathway'],
+  fees?: UsFeeAnswers,
+) {
+  return (
+    isUsImmigrantPathway(pathway) &&
+    (fees?.hr1 === 'work-initial' || fees?.hr1 === 'tps')
+  );
+}
 
 export function feeChecks(
   request: UsFullRequest,
@@ -22,14 +64,23 @@ export function feeChecks(
   const law = v.fees.value;
   const consular = v.consularFees.value;
   const eb5 = v.eb5Fees.value;
-  const rates = date < eb5.effective ? eb5.old : eb5.current;
-  const immigrantApplication =
-    request.pathway === 'US-FAMILY' ||
-    request.pathway === 'US-EMPLOYMENT' ||
-    request.pathway === 'US-ADJUSTMENT';
-  const immigration = immigrantApplication
-    ? request.admission?.process
+  const immigration = usApplicationMethod(
+    request.pathway,
+    request.admission?.process,
+  );
+  const eb5Petition = isUsEb5Petition(request);
+  const eb5Postmark = usesUsEb5Postmark(request)
+    ? eb5Petition
+      ? a?.eb5FilingOn
+      : a?.filingOn
     : undefined;
+  const eb5Receipt = eb5Petition
+    ? nextUsBusinessDay(request.simulationDate)
+    : receipt;
+  const eb5CrossesSwitch =
+    !eb5Postmark &&
+    (request.simulationDate >= eb5.effective || eb5Receipt >= eb5.effective);
+  const eb5BeforeSwitch = (eb5Postmark ?? eb5Receipt) < eb5.effective;
   const military = request.pathway === 'US-MILITARY';
   const refugee =
     request.pathway === 'US-HUMANITARIAN' &&
@@ -60,6 +111,39 @@ export function feeChecks(
     );
   const paperOnly = (amount: number) =>
     channel === 'online' ? undefined : amount;
+  const eb5Sources = [...s.fee, ...s.eb5Fee];
+  const eb5Fee = (
+    id: string,
+    form: string,
+    old: number | undefined,
+    current: number,
+    sources = eb5Sources,
+  ) => {
+    if (channel === 'online')
+      return fee(id, form, undefined, sources, 'PD-265');
+
+    const amount = eb5BeforeSwitch ? old : current;
+    const detail: [string, string] | undefined =
+      old !== undefined && old !== current && eb5CrossesSwitch
+        ? [
+            `金额待确认，取决于邮戳日。邮戳早于 ${eb5.effective} 为 USD ${old}，自该日起为 USD ${current}。`,
+            `Confirm the postmark date to determine the fee. A postmark before ${eb5.effective} costs USD ${old} and a postmark on or after that date costs USD ${current}.`,
+          ]
+        : old === undefined && (eb5CrossesSwitch || amount === undefined)
+          ? [
+              `请确认邮戳日。${form} 自 ${eb5.effective} 起适用 USD ${current}，此前无该表费率。`,
+              `Confirm the postmark date. The ${form} fee of USD ${current} applies from ${eb5.effective}; this form has no earlier fee rate.`,
+            ]
+          : undefined;
+    return fee(
+      id,
+      form,
+      detail ? undefined : amount,
+      sources,
+      'PD-265',
+      detail,
+    );
+  };
   const lookup = (amounts: { online: number; paper: number }) =>
     channel
       ? amounts[channel]
@@ -138,15 +222,7 @@ export function feeChecks(
     case 'US-CONDITIONS':
       if (request.conditional === 'investor') {
         reliefStatus = relief(false);
-        checks.push(
-          fee(
-            'I829',
-            'I-829',
-            paperOnly(rates.i829),
-            [...s.fee, ...s.eb5Fee],
-            'PD-265',
-          ),
-        );
+        checks.push(eb5Fee('I829', 'I-829', eb5.old.i829, eb5.current.i829));
       } else if (request.conditional === 'marriage') {
         const abuse = request.conditions?.marriage?.filing === 'abuse';
         const exemption = reviewed(request.conditions?.marriage?.waiverBasis);
@@ -241,30 +317,65 @@ export function feeChecks(
       if (category !== 'employment') break;
       reliefStatus = relief(false);
       const e = request.employment;
-      if (e?.category === 'eb5') {
-        const regional = e.investment?.regionalCenter;
+      if (eb5Petition) {
+        const regional = e?.investment?.regionalCenter;
         const amendment = a?.eb5Amendment;
-        const amount =
-          regional === false
-            ? rates.i526
-            : regional === true && amendment === false
-              ? rates.i526e + rates.integrity
-              : regional === true && amendment === true
-                ? rates.amendment
-                : undefined;
-        checks.push(
-          fee(
-            'EB5-PETITION',
-            regional === false
-              ? 'I-526'
-              : regional
-                ? 'I-526E'
-                : 'I-526 / I-526E',
-            amount === undefined ? undefined : paperOnly(amount),
-            [...s.fee, ...s.eb5Fee],
-            'PD-265',
-          ),
-        );
+        const id = 'EB5-PETITION';
+        if (regional === false) {
+          checks.push(eb5Fee(id, 'I-526', eb5.old.i526, eb5.current.i526));
+        } else if (regional && amendment === false) {
+          checks.push(
+            eb5Fee(
+              id,
+              'I-526E',
+              eb5.old.i526e + eb5.old.integrity,
+              eb5.current.i526e + eb5.current.integrity,
+            ),
+          );
+        } else if (regional && amendment === true) {
+          const form = a?.eb5AmendmentForm;
+          if (form === 'i527') {
+            checks.push(
+              eb5Fee(id, 'I-527', undefined, eb5.current.i527, s.i527Fee),
+            );
+          } else if (
+            form === 'i526e' ||
+            (!eb5CrossesSwitch && eb5BeforeSwitch)
+          ) {
+            checks.push(
+              eb5Fee(id, 'I-526E', eb5.old.amendment, eb5.current.amendment),
+            );
+          } else {
+            const detail: [string, string] = [
+              `请确认所递交的表格。邮戳自 ${eb5.effective} 起，I-526E 修订为 USD ${eb5.current.amendment}，I-527 为 USD ${eb5.current.i527}。`,
+              `Confirm which form you are filing. For postmarks from ${eb5.effective}, an I-526E amendment costs USD ${eb5.current.amendment} and Form I-527 costs USD ${eb5.current.i527}.`,
+            ];
+            if (eb5CrossesSwitch) {
+              detail[0] += ` 邮戳早于该日的 I-526E 修订为 USD ${eb5.old.amendment}。`;
+              detail[1] += ` An I-526E amendment postmarked before that date costs USD ${eb5.old.amendment}.`;
+            }
+            checks.push(
+              fee(
+                id,
+                'I-526E / I-527',
+                undefined,
+                [...eb5Sources, ...s.i527Fee],
+                'PD-265',
+                detail,
+              ),
+            );
+          }
+        } else {
+          checks.push(
+            fee(
+              id,
+              regional ? 'I-526E' : 'I-526 / I-526E',
+              undefined,
+              eb5Sources,
+              'PD-265',
+            ),
+          );
+        }
       } else if (e?.category === 'gold-card') {
         const people = e.gold?.includedPeople;
         checks.push(
@@ -326,10 +437,7 @@ export function feeChecks(
         ),
       );
   }
-  if (
-    !filedI485On &&
-    (immigration === 'adjustment' || request.pathway === 'US-HUMANITARIAN')
-  ) {
+  if (!filedI485On && immigration === 'adjustment') {
     const child =
       request.dateOfBirth !== undefined &&
       receipt < afterYears(request.dateOfBirth, law.i485ChildAge);
@@ -410,24 +518,54 @@ export function feeChecks(
   }
 
   const hr1 = v.hr1Fees.value;
-  const period = date < hr1.effective ? 0 : 1;
+  const hr1FilingOn = usesUsHr1FilingOn(request.pathway, a)
+    ? a?.hr1FilingOn
+    : undefined;
+  const hr1Date = isUsImmigrantPathway(request.pathway)
+    ? (hr1FilingOn ?? request.simulationDate)
+    : date;
+  const period = hr1Date < hr1.effective ? 0 : 1;
   const feesByType = {
     'asylum-initial': hr1.asylumInitial,
-    'asylum-annual': hr1.asylumAnnual[period],
     'work-initial': hr1.workInitial[period],
     'work-renewal-asylum': hr1.asylumWorkRenewal,
     'work-renewal-other': hr1.otherWorkRenewal,
     tps: hr1.tps[period],
     sij: hr1.sij,
-    parole:
-      a?.pendingI485AdvanceParole === true
-        ? law.none
-        : a?.pendingI485AdvanceParole === false
-          ? hr1.parole[period]
-          : undefined,
     i94: hr1.i94[period],
   };
-  if (a?.hr1) checks.push(fee('HR1', 'H.R. 1', feesByType[a.hr1], s.hr1Fee));
+  if (a?.hr1 === 'asylum-annual') {
+    checks.push(
+      fee('HR1', 'H.R. 1', undefined, s.hr1AsylumAnnualFee, 'PD-276', [
+        '庇护待决年费须在 USCIS 发出个别缴费通知后缴纳，金额和期限以该通知为准。',
+        'Wait for the individual USCIS notice, which gives the amount and due date for the annual asylum fee.',
+      ]),
+    );
+  } else if (a?.hr1 === 'parole') {
+    const exception = a.pendingI485AdvanceParole;
+    const detail: [string, string] =
+      exception === false
+        ? [
+            '假释费取决于实际获准假释的时间及是否适用其他法定例外。收到有条件批准或缴费通知后，请按主管机关指示核对金额。',
+            'The amount depends on the actual grant of parole and any other exceptions. Follow the agency’s instructions if it notifies you of conditional approval or requests payment.',
+          ]
+        : [
+            '假释费在实际获准假释时触发。请确认是否为持待决 I-485 临时出境后返美，或是否适用其他法定例外。收到有条件批准或缴费通知后，请按主管机关指示核对金额。',
+            'The fee is triggered by the actual grant of parole. Please confirm whether you are returning from temporary travel with a pending I-485 or qualify for another exception. Follow the agency’s instructions if it notifies you of conditional approval or requests payment.',
+          ];
+    checks.push(
+      fee(
+        'HR1',
+        'H.R. 1',
+        exception === true ? law.none : undefined,
+        s.hr1ParoleFee,
+        'PD-276',
+        exception === true ? undefined : detail,
+      ),
+    );
+  } else if (a?.hr1) {
+    checks.push(fee('HR1', 'H.R. 1', feesByType[a.hr1], s.hr1Fee));
+  }
   if (!filedI485On)
     checks.push(
       check(

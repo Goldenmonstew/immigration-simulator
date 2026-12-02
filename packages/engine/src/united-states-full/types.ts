@@ -642,6 +642,8 @@ export interface UsFeeAnswers {
   channel?: 'online' | 'paper';
   /** Filing or postmark date for fees and for I-485 public-charge policy applicability. */
   filingOn?: IsoDate;
+  /** Postmark of the I-526, I-526E or I-527, independent of the admission method. */
+  eb5FilingOn?: IsoDate;
   relief?: 'none' | 'waiver' | 'reduced';
   household?: UsHousehold;
   receivesMeansTestedBenefit?: boolean;
@@ -651,11 +653,13 @@ export interface UsFeeAnswers {
   onlineCategoryAvailable?: UsReview;
   premiumProcessing?: boolean;
   eb5Amendment?: boolean;
+  eb5AmendmentForm?: 'i526e' | 'i527';
   specialFeeExemption?: boolean;
   adjustmentSupplementA?: boolean;
   consularFeeCategory?: 'family' | 'employment' | 'other' | 'diversity';
   travelForm?: 'advance-parole' | 'refugee-document';
-  /** Ancillary H.R. 1 fees, where separately relevant. */
+  /** Filing or postmark date for the separately dated H.R. 1 initial EAD or TPS fee. */
+  hr1FilingOn?: IsoDate;
   hr1?:
     | 'asylum-initial'
     | 'asylum-annual'

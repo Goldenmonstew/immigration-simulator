@@ -915,7 +915,8 @@ const messages = {
     '移民签证面谈日',
     'Immigrant visa interview date',
   ],
-  'us.field.decisionOn': ['预计裁决日', 'Expected decision date'],
+  'us.field.i485DecisionOn': ['预计 I-485 核准日', 'Expected I-485 approval date'],
+  'us.field.visaDecisionOn': ['预计领馆裁决日', 'Expected consular decision date'],
   'us.field.legalEntry': ['最近一次入境方式', 'Most recent entry'],
   'us.field.entryException': [
     '入境要求的例外已证明',
@@ -1118,6 +1119,19 @@ const messages = {
   ],
   'us.field.channel': ['递交渠道', 'Filing channel'],
   'us.field.filingOn': ['递交或邮戳日期', 'Filing or postmark date'],
+  'us.field.i485FeeFilingOn': [
+    'I-485 递交或邮戳日期',
+    'I-485 filing or postmark date',
+  ],
+  'us.field.eb5FilingOn': [
+    '本次 EB-5 表格的邮戳日期',
+    'Postmark date for this EB-5 form',
+  ],
+  'us.field.i829FilingOn': ['I-829 邮戳日期', 'I-829 postmark date'],
+  'us.field.hr1FilingOn': [
+    '这项 H.R. 1 费用的纸件邮戳日或网申提交日',
+    'Postmark or online submission date for this H.R. 1 fee',
+  ],
   'us.field.onlineCategoryAvailable': [
     '该表格和类别可以网申',
     'Online filing available for the form and category',
@@ -1140,7 +1154,11 @@ const messages = {
     '申请加急处理（I-907）',
     'Premium processing (I-907)',
   ],
-  'us.field.eb5Amendment': ['EB-5 修改申请', 'EB-5 amendment'],
+  'us.field.eb5Amendment': [
+    '递交的是 I-526E 修订或 I-527 吗？',
+    'Are you filing an I-526E amendment or Form I-527?',
+  ],
+  'us.field.eb5AmendmentForm': ['修订所用表格', 'Form used for the amendment'],
   'us.field.specialFeeExemption': [
     '属于法定免费类别',
     'In a statutory fee-exempt category',
@@ -1156,8 +1174,8 @@ const messages = {
   'us.field.travelForm': ['出行证件申请', 'Travel document application'],
   'us.field.hr1': ['H.R. 1 附加费项目', 'H.R. 1 fee item'],
   'us.field.pendingI485AdvanceParole': [
-    '为待决 I-485 申请 advance parole',
-    'Advance parole for a pending I-485',
+    '持待决 I-485 临时出境后以 advance parole 返美',
+    'Returning on advance parole after temporary travel with a pending I-485',
   ],
 
   'us.hint.simulationDate': [
@@ -1213,12 +1231,12 @@ const messages = {
     'Green cards through a recent marriage, or through EB-5, are conditional.',
   ],
   'us.hint.principalConditional': [
-    '随父母或投资人取得条件绿卡时填写。',
-    'Enter if you became a conditional resident with a parent or the investor.',
+    '如通过父母或投资人取得条件绿卡，请填其取得条件居留的日期。两人的日期可以不同。',
+    'If you obtained conditional status through a parent or investor, enter the date they obtained it. The two dates may differ.',
   ],
   'us.hint.separatePetition': [
-    '配偶或子女不包括在主申请人的申请中时选“是”。',
-    'Choose Yes if a spouse or child is not included in the principal’s petition.',
+    '家属未列入主申请人的申请时选“是”。I-829 也包括适用的前配偶。',
+    'Choose Yes if a family member is filing separately. For I-829, this includes qualifying former spouses.',
   ],
   'us.hint.spouseCitizenSince': [
     '出生即为公民可留空。',
@@ -1344,9 +1362,9 @@ const messages = {
     '按评估日所在月份的 Final Action Dates。',
     'Use Final Action Dates for the month of the assessment date.',
   ],
-  'us.hint.decisionOn': [
-    '核准条件按这一天评估。领馆案件为面谈后的裁决日。',
-    'Approval requirements are assessed on this date. For consular cases, use the decision date after the interview.',
+  'us.hint.visaDecisionOn': [
+    '填写领馆面谈后的预计裁决日。',
+    'Enter the expected decision date after the consular interview.',
   ],
   'us.hint.qualifyingViolationsDays': [
     '自相关合法入境起的失去身份、非法工作等违规天数，不重复计算。',
@@ -1370,8 +1388,20 @@ const messages = {
     'If blank, the available channels are assumed.',
   ],
   'us.hint.filingOn': [
+    '用于核对适用的费率。',
+    'Used to determine the applicable fee schedule.',
+  ],
+  'us.hint.i485FeeFilingOn': [
     '用于费用生效日和 I-485 公共负担政策的适用。',
     'Used for fee effective dates and for I-485 public charge policy.',
+  ],
+  'us.hint.eb5FilingOn': [
+    '用这张表的实际邮戳或计划邮寄日期。若缺少邮戳且新旧费用都可能适用，结果会提示确认日期。',
+    'Use the actual postmark or planned mailing date for this form. If either fee could apply, the result will ask you to confirm the date.',
+  ],
+  'us.hint.eb5AmendmentForm': [
+    'I-527 适用于符合条件的旧版 I-526 投资人，在区域中心被终止指定，或新商业企业（NCE）或创造就业实体（JCE）被取消资格后申请保留资格。',
+    'I-527 is for qualifying legacy I-526 investors seeking to retain eligibility after their regional center is terminated or their new commercial enterprise (NCE) or job-creating entity (JCE) is debarred.',
   ],
 
   'us.option.US-NATURALIZATION': ['一般入籍', 'General naturalization'],
@@ -1589,6 +1619,11 @@ const messages = {
   'us.option.reentry-permit': ['回美证', 'Reentry permit'],
   'us.option.sb1': ['SB-1 返美签证', 'SB-1 returning resident visa'],
   'us.option.continuous-journey': ['连续行程', 'Continuous journey'],
+  'us.option.i526e': ['I-526E 修订', 'I-526E amendment'],
+  'us.option.i527': [
+    'I-527（特定旧版 I-526 修订）',
+    'I-527 (amendment to a qualifying legacy I-526)',
+  ],
   'us.option.i90': ['I-90 换卡', 'I-90 card replacement'],
   'us.option.i131': ['I-131 回美证', 'I-131 reentry permit'],
   'us.option.ds117': ['DS-117 SB-1 资格申请', 'DS-117 SB-1 eligibility'],

@@ -1,6 +1,12 @@
 import {
   entrySuspensionDate,
+  isUsEb5Petition,
+  isUsImmigrantPathway,
+  usApplicationMethod,
   usHomeResidenceFields,
+  usesUsEb5Postmark,
+  usesUsHr1FilingOn,
+  usesUsNvcFilingOpening,
   type UsAdmissionAnswers,
   type UsFullPathwayId,
   type UsFullRequest,
@@ -24,11 +30,11 @@ type Hint = Suffix<'hint'>;
 export interface UsAnswers extends Partial<
   Pick<
     UsFullRequest,
-    'simulationDate' | 'family' | 'employment' | 'trips' | 'fees'
+    'simulationDate' | 'family' | 'employment' | 'trips' | 'fees' | 'conditional'
   >
 > {
   pathway?: UsFullPathwayId;
-  conditional?: string;
+  admission?: Pick<UsAdmissionAnswers, 'process' | 'adjustmentBasis'>;
 }
 export interface FieldContext {
   draft: UsAnswers;
@@ -121,11 +127,6 @@ const permanentResidentPaths: readonly string[] = [
   'US-CONDITIONS',
   'US-TRAVEL',
 ];
-const immigrantPaths: readonly string[] = [
-  'US-FAMILY',
-  'US-EMPLOYMENT',
-  'US-ADJUSTMENT',
-];
 const familyBases: readonly unknown[] = [
   'immediate-relative',
   'family-preference',
@@ -139,7 +140,6 @@ const get = (record: unknown, path: readonly string[]): unknown =>
         : undefined,
     record,
   );
-const process = (draft: UsAnswers) => get(draft, ['admission', 'process']);
 const basis = (draft: UsAnswers) =>
   get(draft, ['admission', 'adjustmentBasis']);
 const category = (draft: UsAnswers) => get(draft, ['employment', 'category']);
@@ -149,13 +149,28 @@ export const isNaturalization = (draft: UsAnswers) =>
 export const isPermanentResident = (draft: UsAnswers) =>
   permanentResidentPaths.includes(draft.pathway ?? '');
 export const isImmigrant = (draft: UsAnswers) =>
-  immigrantPaths.includes(draft.pathway ?? '');
+  isUsImmigrantPathway(draft.pathway);
 export const isConsular = (draft: UsAnswers) =>
-  isImmigrant(draft) && process(draft) === 'consular';
+  usApplicationMethod(draft.pathway, draft.admission?.process) === 'consular';
 // The engine assesses an I-485 for adjustment and for refugee or asylee status.
 export const isI485 = (draft: UsAnswers) =>
-  draft.pathway === 'US-HUMANITARIAN' ||
-  (isImmigrant(draft) && process(draft) === 'adjustment');
+  usApplicationMethod(draft.pathway, draft.admission?.process) === 'adjustment';
+export const decisionDateField = (draft: UsAnswers) =>
+  isI485(draft)
+    ? 'i485DecisionOn'
+    : isConsular(draft)
+      ? 'visaDecisionOn'
+      : undefined;
+const admissionWithDecision = (
+  draft: UsAnswers,
+  record: Record<string, unknown>,
+) => {
+  const field = decisionDateField(draft);
+  return {
+    ...record,
+    decisionOn: field && (record[field] ?? record.decisionOn),
+  } as UsAdmissionAnswers;
+};
 // A VAWA basis on the family path and an SIJ basis on the employment path
 // replace the I-130 or I-140 petition in the engine.
 export const hasFamilyPetition = (draft: UsAnswers) =>
@@ -167,9 +182,7 @@ export const hasEmploymentPetition = (draft: UsAnswers) =>
 // A blank petition status on an employment-based I-485 would date the
 // petition from the I-485 receipt.
 const isEmploymentAdjustment = (draft: UsAnswers) =>
-  isImmigrant(draft) &&
-  process(draft) === 'adjustment' &&
-  hasEmploymentPetition(draft);
+  isImmigrant(draft) && isI485(draft) && hasEmploymentPetition(draft);
 
 const inDraft =
   (test: (draft: UsAnswers) => boolean) =>
@@ -187,7 +200,7 @@ const employerCategories = ['eb1b', 'eb1c', 'eb2-perm', 'eb3'];
 const selfPetitionCategories = ['eb1a', 'eb2-niw'];
 const i140Categories = [...employerCategories, ...selfPetitionCategories];
 const onlyAdjustment = inDraft(
-  (draft) => isImmigrant(draft) && process(draft) === 'adjustment',
+  (draft) => isImmigrant(draft) && isI485(draft),
 );
 const onlyConsular = inDraft(isConsular);
 const hasJobPortability = (context: FieldContext) =>
@@ -204,7 +217,7 @@ const asksHomeResidence =
       simulationDate,
       trips,
       fees,
-      admission: record as UsAdmissionAnswers,
+      admission: admissionWithDecision(draft, record),
       family: hasFamilyPetition(draft) ? draft.family : undefined,
       employment:
         hasEmploymentPetition(draft) && employment
@@ -234,7 +247,10 @@ const suspensionMayApply = inDraft(
     isConsular(draft) &&
     entrySuspensionDate({
       simulationDate: String(get(draft, ['simulationDate'])),
-      admission: get(draft, ['admission']) as UsAdmissionAnswers | undefined,
+      admission: admissionWithDecision(
+        draft,
+        get(draft, ['admission']) as Record<string, unknown>,
+      ),
     }) >= unitedStatesFull2026_11.values.entrySuspension.value.effective,
 );
 const onlyPathway =
@@ -847,7 +863,13 @@ export const processFields: UsField[] = [
       onlyAdjustment(context) && hasEmploymentPetition(context.draft),
   }),
   choice('visaAtFiling', visaOptions, { hint: 'visaAtFiling' }),
-  date('nvcFilingOpensOn', { when: onlyConsular }),
+  date('nvcFilingOpensOn', {
+    when: (context) =>
+      onlyConsular(context) &&
+      usesUsNvcFilingOpening(
+        (context.record as UsAdmissionAnswers).visaAtFiling,
+      ),
+  }),
   choice('nvcDs260', ['submitted', 'not-submitted'], { when: onlyConsular }),
   choice(
     'nvcCivilDocuments',
@@ -898,7 +920,8 @@ export const processFields: UsField[] = [
   choice('visaAtDecision', visaOptions, { hint: 'visaAtDecision' }),
   monthTable('visaAtDecisionByMonth', inDraft(isImmigrant)),
   date('interviewOn', { label: 'visaInterviewOn', when: onlyConsular }),
-  date('decisionOn', { hint: 'decisionOn' }),
+  date('i485DecisionOn', { when: onlyAdjustment }),
+  date('visaDecisionOn', { when: onlyConsular, hint: 'visaDecisionOn' }),
   choice('legalEntry', ['admitted', 'paroled', 'without-inspection'], {
     when: onlyAdjustment,
   }),
@@ -956,7 +979,7 @@ export const processFields: UsField[] = [
 ];
 export const humanitarianProcessFields: UsField[] = [
   date('i485FiledOn', { hint: 'i485FiledOn' }),
-  date('decisionOn', { hint: 'decisionOn' }),
+  date('i485DecisionOn'),
   i485Events,
 ];
 
@@ -1001,16 +1024,20 @@ export const supportFields: UsField[] = [
 
 // Step 12. Inadmissibility grounds (INA 212), for immigrants and returns.
 const i693Fields = [
-  review('medicalEvidence'),
   date('i693SignedOn'),
   bool('i693LinkedToAnotherClosedCase'),
 ];
+const i693Evidence = [review('medicalEvidence'), ...i693Fields];
 export const admissibilityFields: UsField[] = [
   review('classAHealth'),
   review('vaccines'),
-  ...i693Fields,
-  group('i693AtFiling', i693Fields, { when: inDraft(isI485) }),
-  group('i693AtDecision', i693Fields, { when: inDraft(isI485) }),
+  review('medicalEvidence'),
+  ...i693Fields.map((field) => ({
+    ...field,
+    when: inDraft(isI485),
+  })),
+  group('i693AtFiling', i693Evidence, { when: inDraft(isI485) }),
+  group('i693AtDecision', i693Evidence, { when: inDraft(isI485) }),
   review('healthWaiver'),
   bool('publicChargeExempt'),
   review('publicCharge'),
@@ -1052,9 +1079,47 @@ export const admissibilityFields: UsField[] = [
 
 // Step 13. Fees and filing method.
 const relief = (...values: string[]) => inRecord('relief', values);
+const investorConditions = (draft: UsAnswers) =>
+  draft.pathway === 'US-CONDITIONS' && draft.conditional === 'investor';
+export const feeFilingDateField = (draft: UsAnswers) =>
+  isI485(draft)
+    ? 'i485FeeFilingOn'
+    : investorConditions(draft)
+      ? 'i829FilingOn'
+      : isUsEb5Petition(draft)
+        ? 'eb5FilingOn'
+        : 'feeFilingOn';
+const regionalInvestor = inDraft(
+  (draft) =>
+    isUsEb5Petition(draft) &&
+    get(draft, ['employment', 'investment', 'regionalCenter']) === true,
+);
 export const feeFields: UsField[] = [
   choice('channel', ['online', 'paper'], { hint: 'channel' }),
-  date('filingOn', { hint: 'filingOn' }),
+  date('feeFilingOn', {
+    label: 'filingOn',
+    hint: 'filingOn',
+    when: inDraft(
+      (draft) =>
+        !isImmigrant(draft) && feeFilingDateField(draft) === 'feeFilingOn',
+    ),
+  }),
+  date('i485FeeFilingOn', {
+    hint: 'i485FeeFilingOn',
+    when: inDraft(isI485),
+  }),
+  date('i829FilingOn', {
+    hint: 'eb5FilingOn',
+    when: inDraft(
+      (draft) => investorConditions(draft) && usesUsEb5Postmark(draft),
+    ),
+  }),
+  date('eb5FilingOn', {
+    hint: 'eb5FilingOn',
+    when: inDraft(
+      (draft) => isUsEb5Petition(draft) && usesUsEb5Postmark(draft),
+    ),
+  }),
   review('onlineCategoryAvailable'),
   choice('relief', ['none', 'waiver', 'reduced']),
   group('household', householdFields, {
@@ -1070,9 +1135,12 @@ export const feeFields: UsField[] = [
       forCategories(...i140Categories)(context),
   }),
   bool('eb5Amendment', {
+    when: regionalInvestor,
+  }),
+  choice('eb5AmendmentForm', ['i526e', 'i527'], {
+    hint: 'eb5AmendmentForm',
     when: (context) =>
-      context.draft.pathway === 'US-EMPLOYMENT' &&
-      forCategories('eb5')(context),
+      regionalInvestor(context) && context.record.eb5Amendment === true,
   }),
   bool('specialFeeExemption', {
     when: inDraft((draft) => isI485(draft) || isConsular(draft)),
@@ -1099,6 +1167,9 @@ export const feeFields: UsField[] = [
     'parole',
     'i94',
   ]),
+  date('hr1FilingOn', {
+    when: inDraft((draft) => usesUsHr1FilingOn(draft.pathway, draft.fees)),
+  }),
   bool('pendingI485AdvanceParole', { when: inRecord('hr1', ['parole']) }),
 ];
 

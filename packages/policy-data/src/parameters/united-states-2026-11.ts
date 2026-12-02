@@ -162,6 +162,15 @@ export const unitedStates2026_11 = {
         },
       ],
     },
+    i829SeparateFilingFrom: {
+      value: '2026-11-30',
+      sources: [
+        {
+          srcId: 'SRC-318',
+          locator: '91 FR 61940 (DATES), 61985 (8 CFR 216.6(a)(1)(ii))',
+        },
+      ],
+    },
     // A green card is an entry document after an absence of less than this.
     greenCardReturnYears: {
       value: 1,
@@ -185,7 +194,10 @@ export const unitedStates2026_11 = {
       ],
     },
   },
-} satisfies { asOf: string; values: Record<string, Parameter<number>> };
+} satisfies {
+  asOf: string;
+  values: Record<string, Parameter<number | string>>;
+};
 
 const source = (srcId: string, locator: string, url?: string) => ({
   srcId,
@@ -316,6 +328,13 @@ export const unitedStatesFullSources = {
   i829: [
     usc('SRC-079', '1186b', '(d)'),
     pm('SRC-298', 6, 'G', 7, '(A), fn. 4'),
+  ],
+  i829FormEdition: [
+    source(
+      'SRC-082',
+      'Form I-829, Edition Date',
+      'https://www.uscis.gov/i-829',
+    ),
   ],
   registration: [
     usc('SRC-299', '1304', '(e)'),
@@ -726,15 +745,31 @@ export const unitedStatesFullSources = {
   fee: [
     source(
       'SRC-316',
-      'Form G-1055 edition 11/19/26, form number rows and Appendix B',
+      'Form G-1055 edition 11/30/26, form number rows and Appendix B (prior rates: edition 11/19/26)',
     ),
   ],
   consularFee: [source('SRC-317', '22 CFR 22.1, items 32–34')],
   ds117Fee: [source('SRC-317', '22 CFR 22.1, item 35(a)')],
-  n336Fee: [source('SRC-316', 'Form G-1055 edition 11/19/26, p30, N-336')],
+  n336Fee: [source('SRC-316', 'Form G-1055 edition 11/30/26, p32, N-336')],
   eb5Fee: [source('SRC-318', '91 FR 61940 (DATES), 61984–61985 (8 CFR 106.2)')],
+  i527Fee: [
+    source('SRC-316', 'Form G-1055 edition 11/30/26, p19, I-527'),
+    source('SRC-318', '91 FR 61940 (DATES), 61984 (8 CFR 106.2(d)(3))'),
+  ],
   hr1Fee: [
     source('SRC-319', '91 FR 22952 and 91 FR 62541, DATES and fee tables'),
+  ],
+  hr1AsylumAnnualFee: [
+    source('SRC-316', 'Form G-1055 edition 11/30/26, p19, I-589 Annual Asylum Fee'),
+    source('SRC-319', '91 FR 22957–22959, section IV.C (Annual Asylum Fee)'),
+  ],
+  hr1ParoleFee: [
+    source('SRC-316', 'Form G-1055 edition 11/30/26, Appendix B, pp49–50'),
+    source(
+      'SRC-319',
+      '90 FR 48318–48319, sections III–IV (parole trigger, exceptions and collection)',
+      'https://www.federalregister.gov/documents/full_text/html/2025/10/16/2025-19564.html',
+    ),
   ],
   feeRelief: [
     source(
@@ -933,6 +968,14 @@ export const unitedStatesFull2026_11 = {
         reservedPct: { rural: 20, unemployment: 10, infrastructure: 2 },
       },
       [...s.eb5, ...s.i829],
+    ),
+    i829FormEdition: parameter(
+      {
+        current: '11/30/26',
+        previous: '01/20/25',
+        requiredFrom: '2027-01-04',
+      },
+      s.i829FormEdition,
     ),
     gold: parameter(
       {
@@ -1149,9 +1192,10 @@ export const unitedStatesFull2026_11 = {
           integrity: 1100,
           amendment: 7775,
           i829: 5000,
+          i527: 10330,
         },
       },
-      [...s.eb5Fee, ...s.fee],
+      [...s.eb5Fee, ...s.fee, ...s.i527Fee],
     ),
     hr1Fees: parameter(
       {

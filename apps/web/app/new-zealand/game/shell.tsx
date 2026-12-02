@@ -96,7 +96,7 @@ export function gameDraft(state: NzState): NzDraft {
   return activeNzAnswers({
     ...createNzDraft(),
     goals,
-    answers: structuredClone(state.timeline),
+    answers: structuredClone(nzGame.gameAnswers(state.timeline)),
     // The day an application went in, else the day being played.
     simulationDate: nzGame.assessedOn(state),
     step: nzSteps({ goals }).at(-1)!.step,

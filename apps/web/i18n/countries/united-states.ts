@@ -33,7 +33,7 @@ export const zhCN = {
     '庇护、工卡、TPS、假释和 I-94 等附加费按生效日适用新费率。',
   'us.policy.change.eb5': 'EB-5 申请费调整',
   'us.policy.change.eb5.summary':
-    'I-526、I-526E、I-829 及区域中心诚信费按收件日适用新费率。',
+    'I-526、I-526E、I-527 和 I-829 按邮戳日期适用新费率。首次递交 I-526E 的诚信基金费与申请费一并核对；区域中心另有按财政年度缴交的年费。',
   'us.policy.change.entrySuspension': 'Proclamation 10998 暂停入境',
   'us.policy.change.entrySuspension.summary':
     '{count} 国国民及本次使用巴勒斯坦权力机构签发或背书的旅行证件赴美者暂停以移民身份入境，亲属移民签证不再整体例外。领馆移民签证按裁决日核对，未填裁决日时按已知的最早可能核准日核对，境内调整身份不受影响。',
@@ -116,7 +116,7 @@ export const en: Record<keyof typeof zhCN, string> = {
     'New amounts apply from the effective date to asylum, work permit, TPS, parole and I-94 fees.',
   'us.policy.change.eb5': 'EB-5 fee adjustment',
   'us.policy.change.eb5.summary':
-    'New amounts apply by receipt date to Forms I-526, I-526E and I-829 and the regional center integrity fee.',
+    'New amounts apply by postmark date to Forms I-526, I-526E, I-527 and I-829. The initial I-526E Integrity Fund petition fee is assessed with the filing fee. Regional centers pay a separate annual fee by fiscal year.',
   'us.policy.change.entrySuspension': 'Proclamation 10998 entry suspension',
   'us.policy.change.entrySuspension.summary':
     'Entry as immigrants is suspended for nationals of {count} countries and for people using travel documents issued or endorsed by the Palestinian Authority for this trip to the United States, and family-based visas are no longer a general exception. Consular immigrant visas are checked by decision date, or by the earliest possible approval date when no decision date is given; adjustment of status in the United States is not affected.',

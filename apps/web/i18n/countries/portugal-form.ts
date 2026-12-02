@@ -55,6 +55,7 @@ export const ptFormZh = {
   'pt.section.ltLoss': '身份保持与恢复',
   'pt.section.invProcedure': '手续与申请人',
   'pt.section.invFamily': '家庭团聚',
+  'pt.section.invRefugeeSponsor': '难民家庭团聚豁免（ARI 家属续期）',
   'pt.section.invEntry': '入境与办理期限',
   'pt.section.invReview': '刑事、入境与安全审查',
   'pt.section.invDocuments': '材料',
@@ -63,6 +64,7 @@ export const ptFormZh = {
   'pt.section.invPermanent': '投资类永久居留',
   'pt.section.renFiling': '递交与回执',
   'pt.section.renPurpose': '原许可目的',
+  'pt.section.renRefugeeSponsor': '难民家庭团聚豁免',
   'pt.section.renReview': '许可状态、刑事与公序',
   'pt.section.fmStatus': '手续与身份',
   'pt.section.fmFamily': '家属关系',
@@ -95,6 +97,8 @@ export const ptFormZh = {
     '{statelessProcedureFrom} 起无国籍身份按 Lei 47/2026 程序认定：AIMA 主管程序，由主管移民事务的政府成员决定，可授权 AIMA 理事会（PD-440）。',
   'pt.hint.familyNotAttributable':
     '{familyRenewalFrom} 起开始的家庭团聚续期须证明 art. 101 的条件（Lei 61/2025 修订），除非未满足的原因不可归责于家属。这里问 AIMA 是否已认可这一例外（PD-441）。',
+  'pt.hint.familyRefugeeSponsor':
+    '请按 {assessmentDate} 的情况作答。第 101(2) 款适用于葡萄牙已认可的难民身份。辅助保护是单独的身份。日期变动后会保留原答案，请按新日期确认。',
   'pt.hint.familyHousing':
     '须先有自有或租赁住房的证明（前面“葡萄牙住房”一题），且住房按同地区可比家庭的通常标准并符合安全卫生规定（art. 101(1)(a)）。具体标准由部长令规定，尚未找到；无法判断时选“无法判断”（PD-441）。',
   'pt.hint.filedBeforeFamilyRule':
@@ -228,6 +232,8 @@ export const ptFormZh = {
   'pt.field.relationshipContinues': '家庭关系是否仍然存续',
   'pt.field.filedBeforeFamilyRule': '本次续期是否在 Lei 61/2025 施行前已递交',
   'pt.field.familyNotAttributable': 'AIMA 是否已认可未满足的原因不可归责于家属',
+  'pt.field.familyRefugeeSponsor':
+    '本次续期是否属于与葡萄牙认可的难民担保人团聚？',
   'pt.field.familyHousing':
     '以自有或租赁的住房为前提，住房是否符合家庭团聚的标准',
   'pt.field.familyMeasures':
@@ -638,6 +644,8 @@ export const ptFormEn: Record<keyof typeof ptFormZh, string> = {
   'pt.section.ltLoss': 'Retention and recovery of status',
   'pt.section.invProcedure': 'Procedure and applicant',
   'pt.section.invFamily': 'Family reunification',
+  'pt.section.invRefugeeSponsor':
+    'Refugee family reunification exemption (ARI family renewal)',
   'pt.section.invEntry': 'Entry and regularisation deadline',
   'pt.section.invReview': 'Criminal, entry and security checks',
   'pt.section.invDocuments': 'Documents',
@@ -646,6 +654,7 @@ export const ptFormEn: Record<keyof typeof ptFormZh, string> = {
   'pt.section.invPermanent': 'Permanent investment residence',
   'pt.section.renFiling': 'Filing and receipt',
   'pt.section.renPurpose': 'Original permit purpose',
+  'pt.section.renRefugeeSponsor': 'Refugee family reunification exemption',
   'pt.section.renReview': 'Permit status, criminal record and public order',
   'pt.section.fmStatus': 'Procedure and status',
   'pt.section.fmFamily': 'Family relationship',
@@ -683,6 +692,8 @@ export const ptFormEn: Record<keyof typeof ptFormZh, string> = {
     'From {statelessProcedureFrom} stateless status is recognised under the Lei 47/2026 procedure: AIMA runs it and the minister responsible for migration decides, possibly through AIMA’s board by delegation (PD-440).',
   'pt.hint.familyNotAttributable':
     'A family reunification renewal started from {familyRenewalFrom} must show the art. 101 conditions (as amended by Lei 61/2025), unless the shortfall has a cause not attributable to the family. This asks whether AIMA has accepted that exception (PD-441).',
+  'pt.hint.familyRefugeeSponsor':
+    'Answer as of {assessmentDate}. Art. 101(2) covers refugee status recognised by Portugal. Subsidiary protection is a separate status. If the date changes, your answer is kept. Confirm the facts for the new date.',
   'pt.hint.familyHousing':
     'This presupposes proof of own or rented housing (the earlier “Accommodation in Portugal” question), normal for a comparable family in the same region and meeting safety and health rules (art. 101(1)(a)). A portaria sets the standard and none has been found; choose “Cannot tell” if unsure (PD-441).',
   'pt.hint.filedBeforeFamilyRule':
@@ -844,6 +855,8 @@ export const ptFormEn: Record<keyof typeof ptFormZh, string> = {
     'Renewal filed before Lei 61/2025 came into force',
   'pt.field.familyNotAttributable':
     'AIMA accepted a cause not attributable to the family',
+  'pt.field.familyRefugeeSponsor':
+    'Is this renewal for reunification with a sponsor recognised as a refugee by Portugal?',
   'pt.field.familyHousing':
     'Own or rented housing that meets the family reunification standard',
   'pt.field.familyMeasures':

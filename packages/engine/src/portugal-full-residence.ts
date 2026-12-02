@@ -1,6 +1,16 @@
+import { portugalFamilyRefugeeSource } from '@uk-immigration/policy-data';
 import { addDays, addMonths, addYears, daysBetween } from './dates';
 import { monthSpan } from './pilot';
-import { all, compare, p, reviewed, src, time } from './portugal-full-common';
+import {
+  all,
+  any,
+  compare,
+  p,
+  ptFamilyRenewalEvidenceUse,
+  reviewed,
+  src,
+  time,
+} from './portugal-full-common';
 import type { PtFullContext, Verdict } from './portugal-full-common';
 import { basicPortugueseLevel } from './portugal-full-nationality';
 import type { PtPathway, PtTrip } from './portugal';
@@ -932,40 +942,70 @@ export function renewalCrime(ctx: PtFullContext, id: string) {
   );
 }
 
-// Lei 61/2025 art. 101(1), (3)–(5): a family reunification renewal in a
+// Lei 61/2025 art. 101: a family reunification renewal in a
 // procedure started from its entry into force (applies) must show the
 // art. 101(1)(a) housing, the integration measures, knowledge of Portuguese
 // and constitutional values and means without social support, unless AIMA
 // accepts a cause not attributable to the family (n.º 4). A humanitarian
 // exemption (n.º 5) covers the measures only. When the version is unknown
-// (applies undefined) both checks stay pending (PD-441).
+// (applies undefined) both checks stay pending (PD-441). Under n.º 2,
+// reunification with a refugee is exempt from the two n.º 1 conditions.
 export function familyRenewal(
   ctx: PtFullContext,
   id: string,
   e: PtFamilyRenewalEvidence | undefined,
-  applies: Verdict,
+  use: ReturnType<typeof ptFamilyRenewalEvidenceUse>,
 ) {
+  const {
+    applies,
+    assessmentDate,
+    refugee,
+    requiresIntegration,
+    requiresHousingAndMeans,
+  } = use;
   if (applies === false) return [];
-  const excused = e?.familyNotAttributable === true;
   // The standard presupposes proof of own or rented housing, recorded in the
   // general accommodation answer.
   const proof = ctx.req.residence?.accommodation;
-  const housing = excused
+  const housing = !requiresHousingAndMeans
     ? true
     : proof === 'none' || e?.familyHousing === 'not-met'
       ? false
       : proof === 'documented' && e?.familyHousing === 'meets'
         ? true
         : undefined;
-  const met = excused
+  const means = requiresHousingAndMeans ? e?.familyMeansWithoutSupport : true;
+  const housingResult =
+    assessmentDate === undefined ? housing : any(housing, refugee);
+  const meansResult =
+    assessmentDate === undefined ? means : any(means, refugee);
+  const met = !requiresIntegration
     ? true
     : all(
         e?.familyMeasures === undefined
           ? undefined
           : e.familyMeasures !== 'not-completed',
         e?.familyKnowledgeAccepted,
-        e?.familyMeansWithoutSupport,
+        meansResult,
       );
+  const sources =
+    assessmentDate === undefined
+      ? p.familyRenewalIntegrationFrom.sources
+      : [
+          ...p.familyRenewalIntegrationFrom.sources,
+          portugalFamilyRefugeeSource,
+        ];
+  const pendingSponsor = ctx.L(
+    ` 须按模拟采用的参考日期（${assessmentDate}）确认是否属于葡萄牙认可的难民的家庭团聚，才能判断豁免。`,
+    ` Confirm whether the case concerns reunification with a refugee recognised by Portugal on the reference date used by this simulation (${assessmentDate}) to determine whether the exemption applies.`,
+  );
+  const housingDependsOnSponsor =
+    assessmentDate !== undefined && refugee === undefined && housing !== true;
+  const meansDependsOnSponsor =
+    assessmentDate !== undefined &&
+    refugee === undefined &&
+    means !== true &&
+    met === undefined;
   const version =
     applies === undefined
       ? ctx.L(
@@ -974,29 +1014,52 @@ export function familyRenewal(
         )
       : '';
   return [
-    ctx.check(
-      `${id}-HOUSING`,
-      applies ? housing : undefined,
-      '家庭团聚续期的住房标准',
-      'Family reunification renewal: housing standard',
-      p.familyRenewalIntegrationFrom.sources,
-      ['PD-441'],
-      ctx.L(
-        '须有自有或租赁住房的证明，且住房按同地区可比家庭的通常标准、符合安全卫生的一般规定（art. 101(1)(a)）；具体标准由部长令（portaria）规定，尚未找到已公布的部长令，以 AIMA 的认定为准。',
-        'Proof of own or rented housing that is normal for a comparable family in the same region and meets the general safety and health rules (art. 101(1)(a)); a portaria sets the standard and none has been found published, so AIMA’s finding decides.',
-      ) + version,
-    ),
+    {
+      ...ctx.check(
+        `${id}-HOUSING`,
+        applies ? housingResult : undefined,
+        '家庭团聚续期的住房标准',
+        'Family reunification renewal: housing standard',
+        sources,
+        housingDependsOnSponsor ? ['PD-441', 'PD-560'] : ['PD-441'],
+        refugee === true
+          ? ctx.L(
+              '属于葡萄牙认可的难民的家庭团聚，按 art. 101(2) 免除第 1 款的住房标准。',
+              'Reunification with a refugee recognised by Portugal is exempt from the housing standard in paragraph 1 under art. 101(2).',
+            )
+          : ctx.L(
+              '须有自有或租赁住房的证明，且住房按同地区可比家庭的通常标准、符合安全卫生的一般规定（art. 101(1)(a)）；具体标准由部长令（portaria）规定，尚未找到已公布的部长令，以 AIMA 的认定为准。',
+              'Proof of own or rented housing that is normal for a comparable family in the same region and meets the general safety and health rules (art. 101(1)(a)); a portaria sets the standard and none has been found published, so AIMA’s finding decides.',
+            ) +
+              version +
+              (housingDependsOnSponsor ? pendingSponsor : ''),
+      ),
+      ...(refugee === true && { applicable: false }),
+    },
     ctx.check(
       id,
       applies ? met : undefined,
-      '家庭团聚续期的融入条件与不计社会救助的生计',
-      'Family reunification renewal: integration conditions and means without social support',
-      p.familyRenewalIntegrationFrom.sources,
-      ['PD-441'],
+      refugee === true
+        ? '家庭团聚续期的融入条件'
+        : '家庭团聚续期的融入条件与不计社会救助的生计',
+      refugee === true
+        ? 'Family reunification renewal: integration conditions'
+        : 'Family reunification renewal: integration conditions and means without social support',
+      sources,
+      meansDependsOnSponsor ? ['PD-441', 'PD-560'] : ['PD-441'],
       ctx.L(
         '融入措施由 decreto regulamentar 规定（art. 101(3)），尚未找到已公布的条例；对葡语与宪法原则价值的认识是第 4 款另列的要求，原文没有定出标准。以 AIMA 的认定为准；人道豁免（n.º 5）只免融入措施。',
         'A decreto regulamentar sets the integration measures (art. 101(3)) and none has been found published; knowledge of Portuguese and constitutional values is a separate requirement in n.º 4 with no stated standard. AIMA’s finding decides; a humanitarian exemption (n.º 5) covers the measures only.',
-      ) + version,
+      ) +
+        version +
+        (refugee === true
+          ? ctx.L(
+              ' 第 1 款的生计条件按 art. 101(2) 豁免。',
+              ' Art. 101(2) exempts this case from the means requirement in paragraph 1.',
+            )
+          : meansDependsOnSponsor
+            ? pendingSponsor
+            : ''),
     ),
   ];
 }
@@ -1050,9 +1113,7 @@ export function ordinaryRenewal(ctx: PtFullContext) {
         ? e.purposeEvidence
         : undefined;
   const fees = e?.purpose === 'blue-card' ? p.aimaBlueFees : p.aimaOrdinaryFees;
-  const familyRule =
-    e?.purpose === 'family-reunification' &&
-    date >= p.familyRenewalIntegrationFrom.value;
+  const familyRule = ptFamilyRenewalEvidenceUse(req, 'renewal');
   // DL 85-B/2025 art. 2: a card that ended in its range is accepted until
   // acceptedUntil (inclusive), then with AIMA's payment proof for proofDays.
   // A proof for any other card has no stated validity (PD-442).
@@ -1170,7 +1231,7 @@ export function ordinaryRenewal(ctx: PtFullContext) {
       ),
       // A family reunification renewal under Lei 61/2025 checks the
       // art. 101(1)(a) housing standard instead.
-      ...(familyRule
+      ...(familyRule.applies
         ? []
         : [
             housing(ctx, 'E03', [
@@ -1202,9 +1263,7 @@ export function ordinaryRenewal(ctx: PtFullContext) {
         ],
         ['PD-395'],
       ),
-      ...(e?.purpose === 'family-reunification'
-        ? familyRenewal(ctx, 'E06-FAMILY', e, familyRule)
-        : []),
+      ...familyRenewal(ctx, 'E06-FAMILY', e, familyRule),
       ...(e?.purpose === 'study'
         ? [
             health(ctx, 'E06-STUDY-HEALTH', [

@@ -1,4 +1,8 @@
-import type { PtFullRequest } from '@uk-immigration/engine';
+import {
+  ptRefugeeSponsorOnDate,
+  type PtFamilyRenewalEvidence,
+  type PtFullRequest,
+} from '@uk-immigration/engine';
 import type { TranslationKey } from '../i18n';
 import type { CountryDraft, DraftReadMode } from './country-module';
 import { today, validDate } from './questionnaire';
@@ -90,9 +94,20 @@ export function portugalStepList(draft: PortugalDraft) {
 }
 
 export function visibleSections(draft: PortugalDraft, step: number) {
-  return portugalSteps[step].sections.filter(
-    (section) => !section.show || section.show(draft),
-  );
+  return portugalSteps[step].sections.flatMap((section) => {
+    if (section.show && !section.show(draft)) return [];
+    const evidenceDate = section.evidenceDate?.(draft);
+    if (section.evidenceDate && evidenceDate === undefined) return [];
+    return [
+      {
+        ...section,
+        evidenceDate,
+        fields: section.fields.filter(
+          (field) => !field.show || field.show(draft),
+        ),
+      },
+    ];
+  });
 }
 
 export const sectionPrefix = (section: Pick<PortugalSection, 'path'>) =>
@@ -100,6 +115,16 @@ export const sectionPrefix = (section: Pick<PortugalSection, 'path'>) =>
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function validRefugeeAnswer(value: unknown): boolean {
+  return (
+    value === undefined ||
+    (isRecord(value) &&
+      typeof value.recognised === 'boolean' &&
+      (value.assessedOn === undefined ||
+        (typeof value.assessedOn === 'string' && validDate(value.assessedOn))))
+  );
 }
 
 export function readPath(
@@ -128,6 +153,7 @@ export function writePath<T extends object>(
 function shownAnswers(
   fields: PortugalField[],
   record: Record<string, unknown>,
+  evidenceDate?: string,
 ): Record<string, unknown> {
   const answers: Record<string, unknown> = {};
   for (const field of fields) {
@@ -137,6 +163,13 @@ function shownAnswers(
       // A group whose answers are all hidden was not answered.
       const nested = shownAnswers(field.fields, value);
       if (Object.keys(nested).length) answers[field.name] = nested;
+    } else if (field.type === 'dated-boolean') {
+      const recognised = ptRefugeeSponsorOnDate(
+        value as PtFamilyRenewalEvidence['familyRefugeeSponsor'],
+        evidenceDate,
+      );
+      if (recognised !== undefined)
+        answers[field.name] = { recognised, assessedOn: evidenceDate };
     } else
       answers[field.name] =
         field.type === 'list' && Array.isArray(value)
@@ -174,8 +207,8 @@ function withoutHidden(
   return next;
 }
 
-// Changing an answer clears the questions it hides in the same record. Answers
-// in steps or sections that are not shown are kept for when they return.
+// Clear sibling-dependent answers in the same record. Keep answers that the
+// current procedure, date or target leaves outside the assessment.
 export function clearHiddenPortugalAnswers(draft: PortugalDraft) {
   let next = draft;
   for (const { step } of portugalStepList(draft))
@@ -194,7 +227,8 @@ export function activePortugalAnswers(draft: PortugalDraft): PortugalDraft {
   for (const { step } of portugalStepList(draft)) {
     for (const section of visibleSections(draft, step)) {
       const source = readPath(draft, section.path);
-      const answers = source && shownAnswers(section.fields, source);
+      const answers =
+        source && shownAnswers(section.fields, source, section.evidenceDate);
       if (!answers || !Object.keys(answers).length) continue;
       active = writePath(active, section.path, {
         ...readPath(active, section.path),
@@ -282,6 +316,9 @@ function checkFields(
         break;
       case 'boolean':
         if (typeof value !== 'boolean') errors[id] = 'pt.form.required';
+        break;
+      case 'dated-boolean':
+        if (!validRefugeeAnswer(value)) errors[id] = 'pt.form.required';
         break;
       case 'date':
         if (typeof value !== 'string' || !validDate(value))
@@ -378,6 +415,8 @@ export function decodePortugalDraft(
     ...Object.fromEntries(evidenceKeys.map((key) => [key, value[key] ?? {}])),
   } as unknown as PortugalDraft;
   if (
+    !validRefugeeAnswer(draft.renewal.familyRefugeeSponsor) ||
+    !validRefugeeAnswer(draft.investment.familyRefugeeSponsor) ||
     portugalSteps.some(
       (_, step) => Object.keys(checkStep(draft, step, false)).length,
     )

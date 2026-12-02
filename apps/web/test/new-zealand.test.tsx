@@ -90,6 +90,7 @@ function residentDraft(granted = '2020-01-01'): NzDraft {
       resident: {
         travel: { currentlyInNz: true, restrictedEntry: false },
         prv: {
+          australianPrvBasis: 'other',
           role: 'principal',
           conditions: 'none',
           deportationLiability: 'none',
@@ -188,7 +189,7 @@ test('drafts round-trip in the New Zealand envelope and malformed drafts are rej
       },
     },
     // A finished draft must answer every required question it shows.
-    { ...draft, answers: { ...answers, trips: [{ departed: '2026-05-01' }] } },
+    { ...draft, answers: { ...answers, trips: [{ returned: '2026-05-01' }] } },
     { ...draft, goals: [] },
   ])
     expect(nz.decodeDraft(bad)).toBeUndefined();
@@ -238,7 +239,6 @@ test('steps follow the chosen pathways and validate required answers', () => {
   ).toEqual({ 'nz-trips-0-returned': 'nz.error.order' });
   expect(history({ trips: [{} as never] })).toEqual({
     'nz-trips-0-departed': 'nz.form.required',
-    'nz-trips-0-returned': 'nz.form.required',
   });
   // An optional group needs its required answers once any is given.
   expect(history({ residentVisa: { granted: '2020-01-01' } as never })).toEqual(
@@ -1048,7 +1048,12 @@ test.each(locationReaders)(
     expect(nz.whatif.validate(linked, knobs)).toEqual({});
     const after = outcome(nz.whatif.apply(linked, knobs), id);
     expect(after.status).toBe(before.status);
-    expect(after.checks).toEqual(before.checks);
+    expect(after.checks).toEqual({
+      ...before.checks,
+      ...(draft.answers.common?.evidence?.policeCountriesComplete && {
+        'NZ-C2-POLICE': 'UNKNOWN',
+      }),
+    });
   },
 );
 

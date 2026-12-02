@@ -1,10 +1,10 @@
 import { newZealandFull2026_11 } from '@uk-immigration/policy-data';
 import type { CountryResult } from './country-result';
-import type { NzRequest } from './new-zealand';
 import {
   createNzContext,
   not,
   type NzCommonAnswers,
+  type NzTimeAnswers,
 } from './new-zealand-checks';
 import { familyPathways, type NzFamilyAnswers } from './new-zealand-family';
 import {
@@ -13,8 +13,7 @@ import {
 } from './new-zealand-resident';
 import { skilledPathways, type NzSkilledAnswers } from './new-zealand-skilled';
 
-export interface NzFullRequest extends Partial<NzRequest> {
-  simulationDate: string;
+export interface NzFullRequest extends NzTimeAnswers {
   common?: NzCommonAnswers;
   resident?: NzResidentAnswers;
   skilled?: NzSkilledAnswers;
