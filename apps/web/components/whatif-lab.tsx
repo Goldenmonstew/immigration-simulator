@@ -17,11 +17,11 @@ import {
 import { readPageResult } from '../lib/page-result';
 import { displayedColumns, resultRuleSets } from '../lib/policy';
 import { countryPath } from '../lib/site-countries';
-import { draftStorage } from '../lib/storage';
-import { linkedResultDraft, watchScenarioHash } from '../lib/share';
+import { watchScenarioHash } from '../lib/share';
 import {
   diffPathways,
   parseWhatIfFocus,
+  readWhatIfDraft,
   takeWhatIfTarget,
   type WhatIfTarget,
 } from '../lib/whatif';
@@ -539,11 +539,9 @@ function StoredWhatIfPage<D extends CountryDraft, K>({
   useEffect(() => {
     const open = (hash: string) => {
       const url = new URL(window.location.href);
-      const linked = linkedResultDraft(country, hash);
       setPage({
         hash,
-        draft: linked ? linked.draft : draftStorage(country).draft,
-        resultHash: linked?.resultHash ?? '',
+        ...readWhatIfDraft(country, hash),
         target: takeWhatIfTarget(
           country.id,
           parseWhatIfFocus(
@@ -565,7 +563,7 @@ function StoredWhatIfPage<D extends CountryDraft, K>({
       loaded.current = country;
       open(window.location.hash);
     }
-    if (country.scenarioLinks) return watchScenarioHash(open);
+    return watchScenarioHash(open);
   }, [country]);
   return (
     <main id="main" className={site.main}>

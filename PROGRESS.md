@@ -1786,3 +1786,12 @@
 | 2443 | 任务 166 审核修正（review166-2）：登记归档的 SRC-318 官方 PDF 及 SHA-256，验证 TXT 与 PDF 均能解析并补审核报告。 | `docs/SOURCES.md`、`packages/policy-data/test/check-sources.test.mjs`、`docs/tasks/reports/166-source-refresh-dec.md` |
 | 2444 | 任务 166 审核修正（review166-3）：统一两种申请方式的 EB-5 邮戳字段，分别保留 I-485、领馆裁决及 H.R. 1 日期，补 I-527 双语提示、双向切换及主线旧草稿与旧链接回归。 | 美国引擎、问卷、比较页及回归测试、`docs/pending-details.md`、`docs/tasks/reports/166-source-refresh-dec.md` |
 | 2445 | 任务 166 审核修正（review166-4）：庇护待决年费按 USCIS 个别通知，假释费按实际获准假释与法定例外核对。同步问卷和分享过滤，补费用回归、主线旧答卷对照及来源定位。 | 美国引擎、问卷、政策来源与回归测试、`docs/SOURCES.md`、`docs/pending-details.md`、`docs/tasks/reports/166-source-refresh-dec.md` |
+| 2460 | 任务 167 登记德国蓝卡、希腊通函及新西兰两部法令的四份官方原件，保留旧快照并记录页码、参数复核结果与待复核差异 | `docs/SOURCES.md`、`docs/tasks/reports/167-register-originals.md` |
+| 2461 | 任务 167 审核修正（review167-1）：逐句复核四份官方原件的摘要，补正德国蓝卡资格等级、希腊终局拒绝决定和新西兰条文定位，登记 PD-088 失效日口径差异 | `docs/SOURCES.md`、`docs/pending-details.md`、`docs/tasks/reports/167-register-originals.md` |
+| 2480 | 任务 168 从本机结果进入对比时保留完整草稿，重开时按链接匹配本机草稿，分享仍过滤答项。补英国、日本、美国和新西兰改期回归 | `apps/web/components/{gap-summary,questionnaire-shell,result-page,whatif-lab}.tsx`、`apps/web/lib/{country-module,share,whatif}.ts`、`apps/web/test/share-backup.test.tsx`、`docs/tasks/reports/168-compare-local-draft.md` |
+
+## 2026-12-02
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 2481 | 任务 168 审核修正（review168-1）：对比入口绑定完整本机草稿快照，旧链接和其他浏览器只读取随链接携带的答项。补重开、再分享、西班牙旧草稿与日本跨标签页和午夜回归 | `apps/web/components/{gap-summary,result-page,site-shell}.tsx`、`apps/web/lib/whatif.ts`、`apps/web/test/share-backup.test.tsx`、`apps/e2e/tests/japan.spec.ts`、`docs/tasks/reports/168-compare-local-draft.md` |
