@@ -708,7 +708,7 @@ test.each([false, true])(
           : draft.familyStay?.sponsorStatus,
     );
     expect(checkStatus(restored, sponsor)).toBe('MET');
-    expect(checkStatus(restored, transition)).toBeUndefined();
+    expect(checkStatus(restored, transition)).toBe('UNKNOWN');
 
     assert(isValidElement<{ country: typeof jp; draft: JapanDraft }>(share));
     const writeText = vi.fn<(url: string) => Promise<void>>(async () => {});

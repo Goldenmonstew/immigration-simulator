@@ -173,8 +173,9 @@ test.each([
         const [path] = column.pathways;
         const [sponsor, transition] = path.checks;
         expect(sponsor.status).toBe('MET');
-        const needsConfirmation =
-          crossesCommencement && !(dateMatches && pending === false);
+        const needsConfirmation = crossesCommencement;
+        const pendingDetail =
+          dateMatches && pending === false ? 'PD-565' : 'PD-540';
         if (needsConfirmation) {
           expect(sponsor.title).toContain('filing date');
           expect(transition).toMatchObject({
@@ -188,14 +189,14 @@ test.each([
               }),
               expect.objectContaining({ srcId: 'SRC-555' }),
             ]),
-            pendingDetails: ['PD-540'],
+            pendingDetails: [pendingDetail],
           });
           expect(
             transition.explanation.startsWith('The application was filed'),
           ).toBe(dateMatches && pending === true);
           expect(transition.explanation).toContain(simulationDate);
           expect(path.summary).toContain('confirmation');
-          expect(path.pendingDetails).toEqual(['PD-540']);
+          expect(path.pendingDetails).toEqual([pendingDetail]);
         } else {
           expect(transition).toBeUndefined();
           expect(path.pendingDetails).toEqual([]);
@@ -250,3 +251,193 @@ test('inactive sponsor evidence is ignored in both engine columns', () => {
     evaluateJapanFull(optedIn, undefined, { currentLawOnly: true }).columns,
   ).toEqual([current.columns[0]]);
 });
+
+const filing = '2027-03-30';
+const crossing: JpFullRequest = {
+  ...base,
+  applicationDate: filing,
+  simulationDate: after,
+  familyStay: {
+    selected: true,
+    pending: true,
+    pendingOn: after,
+    pendingForFilingOn: filing,
+    sponsorStatus: 'familyStayNoQualifyingStatus',
+    sponsorStatusOn: filing,
+  },
+};
+
+function familyPath(request: JpFullRequest) {
+  return evaluateJapanFull(request).columns[0].pathways[0];
+}
+
+test('PD-540 does not let an excluded filing-day sponsor determine an unresolved disposition', () => {
+  const path = familyPath(crossing);
+  expect(path.status).toBe('UNKNOWN');
+  expect(path.summary).toContain('needs confirmation');
+  expect(path.checks.map(({ status }) => status)).toEqual([
+    'NOT_MET',
+    'UNKNOWN',
+  ]);
+});
+
+test.each([
+  [undefined, 'UNKNOWN', 'UNKNOWN', 'PD-565'],
+  ['2027-03-29', 'UNKNOWN', 'UNKNOWN', 'PD-565'],
+  ['2027-04-03', 'UNKNOWN', 'UNKNOWN', 'PD-565'],
+  [filing, 'NOT_MET', 'MET', undefined],
+  [before, 'UNKNOWN', 'MET', undefined],
+  [from, 'UNKNOWN', 'UNKNOWN', 'PD-540'],
+  [after, 'UNKNOWN', 'UNKNOWN', 'PD-540'],
+] as const)(
+  'PD-540/565: an already disposed application with decision date %s',
+  (decisionOn, status, transition, pendingDetail) => {
+    const request: JpFullRequest = {
+      ...crossing,
+      familyStay: {
+        ...crossing.familyStay,
+        pending: false,
+        decisionOn,
+        decisionForFilingOn: filing,
+      },
+    };
+    const path = familyPath(request);
+    expect(path.status).toBe(status);
+    expect(path.checks[1].status).toBe(transition);
+    expect(path.checks[1].pendingDetails).toEqual(
+      pendingDetail ? [pendingDetail] : undefined,
+    );
+    if (decisionOn === before) {
+      const decided = familyPath({
+        ...request,
+        familyStay: {
+          ...request.familyStay,
+          sponsorStatus: 'transfer',
+          sponsorStatusOn: before,
+        },
+      });
+      expect(decided.status).toBe('MET');
+      expect(decided.checks[0].title).toContain('decision date');
+      expect(decided.checks[0].sources[0].srcId).toBe('SRC-110');
+    }
+  },
+);
+
+test.each([
+  [true, undefined, false, false, 'MET', 'MET'],
+  [true, undefined, true, false, 'UNKNOWN', 'UNKNOWN'],
+  [true, undefined, false, true, 'UNKNOWN', 'UNKNOWN'],
+  [false, from, false, false, 'MET', 'MET'],
+  [false, after, false, false, 'MET', 'MET'],
+] as const)(
+  'SRC-672 Art. 8(2)(i) checks the dependent’s former Technical Intern change (%s %s %s %s)',
+  (pending, decisionOn, simultaneousCoe, staleAnswer, expected, transition) => {
+    for (const oldInternChange of [undefined, false, true]) {
+      const answers = {
+        selected: true,
+        pending,
+        pendingOn: after,
+        pendingForFilingOn: filing,
+        decisionOn,
+        decisionForFilingOn: filing,
+        simultaneousCoe,
+        oldInternChange,
+        oldInternForFilingOn: staleAnswer ? before : filing,
+        sponsorStatus: 'transfer',
+        sponsorStatusOn:
+          oldInternChange === true ? (decisionOn ?? filing) : filing,
+        intendedStatus: 'transfer',
+        intendedStatusOn: filing,
+      } as const;
+      const path = familyPath({ ...crossing, familyStay: answers });
+      expect(path.status).toBe(oldInternChange === true ? expected : 'UNKNOWN');
+      expect(path.checks[1].status).toBe(
+        oldInternChange === true ? transition : 'UNKNOWN',
+      );
+      if (path.checks[1].status === 'MET') {
+        expect(path.checks[1].sources).toContainEqual(
+          japanFamilyStay2027_04.oldInternChangeSource,
+        );
+        expect(path.checks[0].sources[0].srcId).toBe('SRC-110');
+        expect(
+          familyPath({
+            ...crossing,
+            familyStay: { ...answers, sponsorStatus: 'specifiedSkilled1' },
+          }).status,
+        ).toBe('NOT_MET');
+        if (decisionOn) {
+          const newerSponsor = familyPath({
+            ...crossing,
+            familyStay: { ...answers, sponsorStatus: 'transfer2' },
+          });
+          expect(newerSponsor.status).toBe('UNKNOWN');
+          expect(newerSponsor.checks[0].pendingDetails).toEqual(['PD-566']);
+        }
+      }
+    }
+  },
+);
+
+test.each([
+  [undefined, true, false, 'UNKNOWN'],
+  ['japaneseLanguageInstitution', undefined, false, 'UNKNOWN'],
+  ['japaneseLanguageInstitution', false, false, 'UNKNOWN'],
+  ['japaneseLanguageInstitution', true, false, 'NOT_MET'],
+  ['japaneseLanguageInstitution', false, true, 'NOT_MET'],
+  ['otherEducationInstitution', undefined, false, 'MET'],
+  ['otherEducationInstitution', undefined, true, 'MET'],
+] as const)(
+  'SRC-706 Q41 checks Student institution %s and entry evidence %s (simultaneous %s)',
+  (studentInstitution, joiningFromAbroad, simultaneousCoe, expected) => {
+    for (const day of [before, from, after]) {
+      const path = familyPath({
+        ...base,
+        simulationDate: day,
+        familyStay: {
+          selected: true,
+          simultaneousCoe,
+          sponsorStatus: 'familyStayStudent',
+          sponsorStatusOn: day,
+          intendedStatus: 'familyStayStudent',
+          intendedStatusOn: day,
+          studentInstitution,
+          studentInstitutionOn: day,
+          studentInstitutionForIntended: simultaneousCoe,
+          joiningFromAbroad,
+          joiningForFilingOn: day,
+        },
+      });
+      expect(path.status).toBe(expected);
+      expect(path.checks[0].sources).toContainEqual(
+        japanFamilyStay2027_04.studentSponsor.sources[0],
+      );
+      expect(path.checks[0].explanation).toContain('regardless of school type');
+      expect(path.checks[0].pendingDetails).toEqual(
+        expected === 'UNKNOWN' ? ['PD-567'] : undefined,
+      );
+    }
+  },
+);
+
+test.each([
+  ['2024-04-25', 'UNKNOWN'],
+  ['2024-04-26', 'NOT_MET'],
+] as const)(
+  'SRC-452 guards Q41 historical classification on %s',
+  (day, expected) => {
+    const path = familyPath({
+      ...base,
+      simulationDate: day,
+      familyStay: {
+        selected: true,
+        simultaneousCoe: true,
+        intendedStatus: 'familyStayStudent',
+        intendedStatusOn: day,
+        studentInstitution: 'japaneseLanguageInstitution',
+        studentInstitutionOn: day,
+        studentInstitutionForIntended: true,
+      },
+    });
+    expect(path.status).toBe(expected);
+  },
+);

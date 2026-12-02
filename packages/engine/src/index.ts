@@ -213,11 +213,21 @@ export type {
 } from './japan';
 export { evaluateJapanFull } from './japan-full';
 export {
+  japanFamilyStayAsksDecision,
+  japanFamilyStayAsksInstitution,
+  japanFamilyStayAsksJoining,
+  japanFamilyStayAsksOldIntern,
+  japanFamilyStayDecisionOn,
+  japanFamilyStayInstitution,
+  japanFamilyStayJoining,
+  japanFamilyStayOldIntern,
   japanFamilyStayPendingOn,
   japanFamilyStayPendingWindow,
   japanFamilyStaySelected,
+  japanFamilyStaySponsorDate,
   japanFamilyStaySponsorFields,
   japanFamilyStaySponsorOn,
+  japanFamilyStayValidDecision,
   type JpFamilyStayEvidence,
 } from './japan-full-family-stay';
 export {

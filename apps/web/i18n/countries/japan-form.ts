@@ -132,12 +132,12 @@ const messages = {
   'jp.form.travel': ['再入国与旅行证件', 'Re-entry and travel documents'],
   'jp.form.familyStay': ['家族滞在', 'Dependent (家族滞在)'],
   'jp.form.familyStaySponsorDate': [
-    '请按 {date} 当天担保人在日本实际持有的在留资格作答。评估未来日期时，请填写该情景下担保人届时持有的资格。其他合资格类别包括留学等，请先对照入管法別表第一の四确认。',
-    'Use the sponsor’s status of residence in Japan on {date}. For a future scenario, enter the status the sponsor would hold on that date. Other qualifying categories include Student. Check Appended Table I(4) of the Immigration Control Act first.',
+    '请按 {date} 当天担保人在日本实际持有的在留资格作答。评估未来日期时，请填写该情景下担保人届时持有的资格。持留学资格时请选择「留学」。其他类别请先对照入管法別表第一の四确认。',
+    'Use the sponsor’s status of residence in Japan on {date}. For a future scenario, use the status the sponsor would hold on that date. Select Student if applicable. For other categories, check Appended Table I(4) of the Immigration Control Act.',
   ],
   'jp.form.familyStayIntendedDate': [
-    '请填写本次同时申请中担保人在 {date} 拟申请的在留资格。其他合资格类别包括留学等，请先对照入管法別表第一の四确认。',
-    'Enter the status of residence the sponsor is applying for in the simultaneous COE application on {date}. Other qualifying categories include Student. Check Appended Table I(4) of the Immigration Control Act first.',
+    '请填写本次同时申请中担保人在 {date} 拟申请的在留资格。拟申请留学资格时请选择「留学」。其他类别请先对照入管法別表第一の四确认。',
+    'Enter the status of residence the sponsor is applying for in the simultaneous COE application on {date}. Select Student if applicable. For other categories, check Appended Table I(4) of the Immigration Control Act.',
   ],
   'jp.form.familyStaySponsorRecheck': [
     '已保留 {date} 的答案。请为新评估日重新确认担保资格。',
@@ -164,8 +164,41 @@ const messages = {
     'For the Dependent status application filed on {filing}, answer as of the simulation date {simulation}.',
   ],
   'jp.field.familyStayPending': [
-    '这份申请在模拟日仍在审吗？',
-    'Was this application still pending on the simulation date?',
+    '截至模拟日，申请是否仍在审？如已获准或被拒，请选「否」。',
+    'Was the application still pending on the simulation date? Select No if it had been granted or refused.',
+  ],
+  'jp.field.familyStayDecision': [
+    '作出准许或拒绝处分的日期',
+    'Date the decision to grant or refuse was made',
+  ],
+  'jp.form.familyStayDecisionHint': [
+    '请填写处分作出日。日期须介于递交日和模拟日之间，含当日。',
+    'Enter the date the decision was made. It must fall on or between the filing and simulation dates.',
+  ],
+  'jp.field.familyStayOldIntern': [
+    '家属申请人是以旧技能実習资格在日本居留，并以该资格申请境内变更为家族滞在吗？',
+    'Was the dependent residing in Japan under former Technical Intern Training status when they applied to change to Dependent status?',
+  ],
+  'jp.field.familyStayInstitution': [
+    '担保人就读或拟就读的教育机构类别',
+    'Type of institution the sponsor attends or plans to attend',
+  ],
+  'jp.form.familyStayInstitutionHint': [
+    '入管庁 Q41 说明，日本語教育機関的留学生，无论学校类别，均不能通过家族滞在办理家属赴日。请按所读课程确认机构类别。',
+    'ISA Q41 states that students at Japanese-language education institutions cannot bring family to Japan under Dependent status, regardless of school type. Check the classification of the sponsor’s course.',
+  ],
+  'jp.field.familyStayJoining': [
+    '家属是从境外申请赴日吗？',
+    'Is the dependent applying to come to Japan from abroad?',
+  ],
+  'jp.option.familyStayStudent': ['留学', 'Student (留学)'],
+  'jp.option.japaneseLanguageInstitution': [
+    '日本語教育機関',
+    'Japanese-language education institution',
+  ],
+  'jp.option.otherEducationInstitution': [
+    '已确认属于家族滞在担保范围的其他教育机构或课程',
+    'Other institution or course confirmed to be within the Dependent sponsor scope',
   ],
   'jp.option.familyStayOtherQualified': [
     '其他已确认属于法定担保范围的在留资格',
