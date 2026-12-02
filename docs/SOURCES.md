@@ -3805,7 +3805,7 @@ HTML 页，按问题号定位（页内锚点 `#q01`–`#q17`）。Q1：特別永
 
 卷 1 逐项核对 regs 1.03、2.05、2.07AG、2.12C、5.37 及 Sch 1 items 1113、1114B、1124B、1128、1129、1137、1138、1139、1214C、1220A，与 SRC-200 卷 1 对应段落逐字一致。卷 2 核对改革前的 600.611–600.615、601.611、651.611。卷 3 Sch 8 cl 8503 记录条件原文。官方 All versions 列明 2026-11-28 起另适用 SRC-560、SRC-600、SRC-601，目录与已经合并的卷册一起核对。
 
-- Reg 2.05(4) 为一般豁免依据，(4AA) 为 8503 的技术类别豁免，(4AB) 为符合 reg 2.06AAB(2) 的 Safe Haven Enterprise visa 现持有人或符合法定条件的前持有人的 8503 豁免。(5A) 仅对 8534。
+- Reg 2.05(4)(a)–(c) 为一般豁免依据。曾被拒时，须有实质不同的情况。如向部长提出请求，须使用书面形式。(4AA) 为 8503 的技术类别豁免。(4AB)(a)–(b) 适用于符合 reg 2.06AAB(2) 的 Safe Haven Enterprise visa 现持有人，或曾持有该签证且仍有合法身份的非公民。总题和逐签证题均可按相应依据记录正式获准的 8503 豁免。本卷 reg 2.05 正文没有 (5) 和 (5AB)，SRC-560、SRC-600、SRC-601 也未增设这两款。(5A) 仅对 8534。
 - Reg 2.07AG(1) 对按 (4AA) 获 8503 豁免的人限制可有效递交的实质签证类别，条文没有 s 46(1A)(b) 的最近入境条件。(2) 单列按 (5A) 获 8534 豁免的人。境外效力按 PD-455 处理。
 
 - `policy-sources/2026-12-01-au-migration-regulations-c293-vol1.html` → <https://www.legislation.gov.au/F1996B03551/2026-11-13/2026-11-13/text/original/epub/OEBPS/document_1/document_1.html>
@@ -3816,7 +3816,7 @@ HTML 页，按问题号定位（页内锚点 `#q01`–`#q17`）。Q1：特別永
 
 ### SRC-681 澳大利亚 · Department of Home Affairs 的 No further stay waiver 指引和表格 1447
 
-指引 Check your visa 要求查批签信或 VEVO。After you request a waiver 区分申请与批准。表格 1447 p1 同样给出证据渠道。适用时点以 SRC-069 s 46(1A) 与 SRC-560 Sch 13 cl 17101 为准。
+指引 Check your visa 要求查批签信或 VEVO。After you request a waiver 明确提出请求本身不会解除限制，并分别说明获准及未获准的情况。表格 1447 p 1 同样给出证据渠道，并说明请求待决期间不会自动取得合法居留。适用时点以 SRC-069 s 46(1A) 与 SRC-560 Sch 13 cl 17101 为准。
 
 - `policy-sources/2026-12-02-au-home-affairs-no-further-stay-waiver.html` → <https://immi.homeaffairs.gov.au/visas/already-have-a-visa/check-visa-details-and-conditions/waivers-and-permissions/no-further-stay-waiver>（原始 HTML 的内嵌内容含两节正文，可核对批签信、VEVO 及待批不构成获准）
 - `policy-sources/2026-12-01-au-home-affairs-no-further-stay-waiver.html` → <https://immi.homeaffairs.gov.au/visas/already-have-a-visa/check-visa-details-and-conditions/waivers-and-permissions/no-further-stay-waiver>

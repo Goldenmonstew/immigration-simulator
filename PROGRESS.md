@@ -1842,3 +1842,9 @@
 | 2540 | 在英国 Student 主申请人居留记录上按递交日核对生活费、订金和资金证明，更新双语问卷、分享与政策页，保持既有定居判定并加旧答卷回归。 | 英国资金参数、引擎和问卷、Web 与引擎测试、`docs/SOURCES.md`、`docs/pending-details.md` |
 | 2541 | 美国假释费例外改用实际返美的新答项，历史答是和答否均重新确认，覆盖旧草稿、旧链接及游戏存档。 | 美国引擎、问卷和回归测试、`docs/pending-details.md` |
 | 2542 | 用正式正文替换 SRC-421 验证页快照登记，对照德国一般、Fachkräfte 和蓝卡定居条件与法条，提交任务报告。 | `docs/SOURCES.md`、`docs/tasks/reports/175-uk-student-funds-us-parole.md` |
+## 2026-12-02 任务 173
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 2520 | 澳大利亚分享保留所选路径的日期费用证据，对比回到证据日恢复费用结论。补主分支旧输入、草稿、链接及游戏回归。 | `packages/engine/src/australia-fees.ts`、`apps/web/lib/australia-draft.ts`、`apps/web/test/{australia-questionnaire.test.tsx,australia-whatif.test.ts,australia-task173-compat.test.ts,fixtures/australia-task173-main.json}` |
+| 2521 | 统一澳大利亚双语豁免总题与逐签证题，说明正式决定、未获准及缺答，补来源定位与渲染回归。 | `apps/web/i18n/countries/australia-form.ts`、`apps/web/test/australia-questionnaire.test.tsx`、`docs/{SOURCES,pending-details}.md`、`docs/tasks/reports/173-au-share-waiver-wording.md` |
