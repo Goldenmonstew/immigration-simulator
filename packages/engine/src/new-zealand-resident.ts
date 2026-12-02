@@ -17,6 +17,7 @@ import {
 } from './new-zealand-checks';
 import {
   evaluateNewZealandTime,
+  nzMixedReturnDepartures,
   nzTripAwayOn,
   type NzPathway,
   type NzTrip,
@@ -325,7 +326,9 @@ function inferFirstResidentDay(
 }
 
 function residentRecord(ctx: NzContext, a: NzResidentAnswers) {
-  const req = ctx.time;
+  const mixedReturns = nzMixedReturnDepartures(ctx.time.trips);
+  // Conflicting movements cannot establish absence, re-entry or presence.
+  const req = mixedReturns.size ? { ...ctx.time, trips: undefined } : ctx.time;
   const t = a.travel ?? {};
   const granted = req.residentVisa?.granted;
   const trips = req.trips;
@@ -484,12 +487,66 @@ function residentRecord(ctx: NzContext, a: NzResidentAnswers) {
     entered,
     onshore,
     answeredInNz,
+    trips,
+    mixedReturns,
     portions,
     residentDays,
     standardTimeline,
   };
 }
 type ResidentRecord = ReturnType<typeof residentRecord>;
+
+const tripChecks = new Set([
+  'NZ-P1-1',
+  'NZ-P1-1-TRAVEL',
+  'NZ-P1-2',
+  'NZ-P1-3',
+  'NZ-P1-4',
+  'NZ-P2-1',
+  'NZ-P2-2',
+  'NZ-P2-3',
+  'NZ-P2-6',
+  'NZ-P3-1-STATUS',
+  'NZ-P3-1-PRESENCE',
+]);
+const tripConflictSource = ref(
+  'SRC-705',
+  'Tell us what you need → I would like to request',
+);
+function tripConflictExplanation(ctx: NzContext, dates: ReadonlySet<string>) {
+  const departures = [...dates].sort().join(', ');
+  return ctx.L(
+    `同一离境日同时记为未返境和已返境（${departures}）。请按 INZ 出入境记录核对返境日。`,
+    `The same departure has records both with and without a return (${departures}). Verify the return date against INZ arrival and departure records.`,
+  );
+}
+
+function explainTripConflict(
+  ctx: NzContext,
+  record: ResidentRecord,
+  path: CountryPathway,
+): CountryPathway {
+  if (!record.mixedReturns.size) return path;
+  const affected = path.checks.filter(
+    (check) => check.status === 'UNKNOWN' && tripChecks.has(check.id),
+  );
+  if (!affected.length) return path;
+  const explanation = tripConflictExplanation(ctx, record.mixedReturns);
+  return {
+    ...path,
+    checks: path.checks.map((check) =>
+      affected.includes(check)
+        ? {
+            ...check,
+            explanation: `${check.explanation} ${explanation}`,
+            sources: [...check.sources, ...tripConflictSource],
+            pendingDetails: [...(check.pendingDetails ?? []), 'PD-563'],
+          }
+        : check,
+    ),
+    pendingDetails: [...(path.pendingDetails ?? []), 'PD-563'],
+  };
+}
 
 function formerReview(ctx: NzContext, a: PrvEvidence) {
   const issue = a.formerResidentIssue;
@@ -1037,7 +1094,7 @@ function australianPrvTimeline(
   r: ResidentRecord,
 ) {
   const { date } = ctx;
-  const { trips } = ctx.time;
+  const { trips } = r;
   const granted = pr.australianPrvGrantedOn;
   const verified = pr.australianPrvVerifiedOn;
   const lapse = pr.australianPrvLapsedOn;
@@ -1391,7 +1448,7 @@ function assessPrv(
 ) {
   const record = residentRecord(ctx, answers);
   const projection = standardProjection(ctx, record);
-  return prvPath(
+  const path = prvPath(
     ctx,
     answers,
     record,
@@ -1399,6 +1456,7 @@ function assessPrv(
     mainApplicant ? australianPrvEvidence(ctx, answers, record) : undefined,
     answeredOn,
   );
+  return explainTripConflict(ctx, record, path);
 }
 
 function australianPrvEvidence(
@@ -1474,6 +1532,10 @@ function jointPrvPath(
   );
   const memberChecks = members.map((member, index) => {
     const own = individual[index];
+    const mixedReturns = own?.pendingDetails?.includes('PD-563')
+      ? nzMixedReturnDepartures(member.prvApplication?.trips)
+      : undefined;
+    const tripConflict = mixedReturns && own?.status === 'UNKNOWN';
     const partner = member.relation === 'partner';
     const id =
       partner && index === firstPartner
@@ -1486,7 +1548,7 @@ function jointPrvPath(
             .filter((c) => own.decidedBy?.includes(c.id) && c.status !== 'MET')
             .map((c) => c.title)
             .join(', ');
-    return ctx.check(
+    const check = ctx.check(
       id,
       partner
         ? '同表伴侣的永久居民资格'
@@ -1495,11 +1557,23 @@ function jointPrvPath(
         ? 'Permanent residence eligibility of the included partner'
         : `Permanent residence eligibility of child (family member ${index + 1})`,
       !own || own.status === 'UNKNOWN' ? undefined : own.status === 'MET',
-      ref('SRC-072', 'RV1.20(a)–(b), RV1.20.5 and examples; RV2.5, RV2.10'),
+      [
+        ...ref(
+          'SRC-072',
+          'RV1.20(a)–(b), RV1.20.5 and examples; RV2.5, RV2.10',
+        ),
+        ...(tripConflict ? tripConflictSource : []),
+      ],
       `核对本人原居民签的申请角色。独立获签者按自己的首入、持签、承诺和附加条件判断。原随同者按与原主申的关系核对。${detail ? '个人评估：' + detail + '。' : ''}`,
       `Check this member’s original residence role. Independently granted residents qualify on their own entry, residence, commitment and conditions. Linked members qualify through their original principal.${detail ? ' Individual assessment: ' + detail + '.' : ''}`,
-      'PD-222',
+      tripConflict ? 'PD-563' : 'PD-222',
     );
+    return tripConflict
+      ? {
+          ...check,
+          explanation: `${check.explanation} ${tripConflictExplanation(ctx, mixedReturns)}`,
+        }
+      : check;
   });
   const joint = ctx.path(
     principal.id,
@@ -1692,7 +1766,7 @@ function australianPresence(
   start: string | undefined,
   entitledOn: (on: string) => boolean | undefined,
 ) {
-  const { trips } = ctx.time;
+  const { trips } = r;
   if (!trips || !start) return undefined;
   const window = time.citizenshipWindowYears.value;
   const range = new Days(
@@ -1753,6 +1827,7 @@ function australianEntitlementAt(
   const first = c.firstAustralianResidentVisaOn;
   if (!first) return undefined;
   if (first > on) return false;
+  if (r.mixedReturns.size) return undefined;
   // Abroad, or not known to be in New Zealand: open (PD-470).
   return nzLocationOn(ctx.time.trips ?? [], ctx.date, r.answeredInNz, on)
     ? true
@@ -2125,15 +2200,19 @@ export function residentPathways(
     pilot?.pathways.find((item) => item.id === id);
   const permanent = prvPath(ctx, answers, record, find('NZ-PRV'));
   const australian = australianPrvEvidence(ctx, answers, record);
+  const explain = (path: CountryPathway) =>
+    explainTripConflict(ctx, record, path);
   return [
-    travelPath(ctx, answers, record, permanent, find('NZ-TRAVEL')),
+    explain(travelPath(ctx, answers, record, permanent, find('NZ-TRAVEL'))),
     jointPrvPath(
       ctx,
       answers,
-      australian === undefined
-        ? permanent
-        : prvPath(ctx, answers, record, undefined, australian),
+      explain(
+        australian === undefined
+          ? permanent
+          : prvPath(ctx, answers, record, undefined, australian),
+      ),
     ),
-    citizenshipPath(ctx, answers, record, find('NZ-CITIZENSHIP')),
+    explain(citizenshipPath(ctx, answers, record, find('NZ-CITIZENSHIP'))),
   ];
 }

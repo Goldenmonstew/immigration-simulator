@@ -1,4 +1,8 @@
 import {
+  ptFamilyRenewalEvidenceUse,
+  ptInvestmentProcedure,
+  ptLongTermProcedure,
+  ptPermanentProcedure,
   ptRefugeeSponsorOnDate,
   type PtFamilyRenewalEvidence,
   type PtFullRequest,
@@ -236,6 +240,43 @@ export function activePortugalAnswers(draft: PortugalDraft): PortugalDraft {
       });
     }
   }
+  return active;
+}
+
+function shareAccommodation(draft: PortugalDraft) {
+  const ordinary = draft.targets.includes('renewal')
+    ? ptFamilyRenewalEvidenceUse(draft, 'renewal')
+    : undefined;
+  const ari = draft.targets.includes('investment')
+    ? ptFamilyRenewalEvidenceUse(draft, 'investment')
+    : undefined;
+  // Preserve the existing payload outside confirmed refugee renewals.
+  if (ordinary?.refugee !== true && ari?.refugee !== true) return true;
+
+  const operation = ari && ptInvestmentProcedure(draft).operation;
+  const permanent = draft.targets.includes('permanent');
+  if (
+    (permanent || operation === 'convert') &&
+    ptPermanentProcedure({
+      ...draft,
+      permanentOperation: permanent ? draft.permanentOperation : undefined,
+    }).operation === 'grant'
+  ) return true;
+  if (draft.targets.includes('long-term')) {
+    const { operation } = ptLongTermProcedure(draft);
+    if (operation === 'grant' || operation === 'recover') return true;
+  }
+  return (
+    (!!ordinary && (ordinary.usesGeneralHousing || ordinary.requiresHousingAndMeans)) ||
+    operation === 'grant' ||
+    (!!ari && operation === 'renew' && (ari.usesGeneralHousing || ari.requiresHousingAndMeans))
+  );
+}
+
+export function sharePortugalAnswers(draft: PortugalDraft) {
+  const active = activePortugalAnswers(draft);
+  if (active.residence.accommodation === undefined || shareAccommodation(active)) return active;
+  delete active.residence.accommodation;
   return active;
 }
 

@@ -3,6 +3,7 @@ import {
   PT_PERMIT_KINDS,
   ptFamilyRenewalEvidenceUse,
   ptInvestmentProcedure,
+  ptLongTermProcedure,
   type PtFreeMovementEvidence,
   type PtFullRequest,
   type PtInvestment,
@@ -347,16 +348,6 @@ export interface PortugalStep {
   sections: PortugalSection[];
 }
 
-// As the engine: a long-term card already in force defaults to keeping it.
-const longTermOperation = (draft: PtSectionDraft) =>
-  draft.longTerm.operation ??
-  (draft.permits?.some(
-    (permit) =>
-      permit.kind === 'eu-long-term' && permit.from <= draft.simulationDate,
-  )
-    ? 'retain'
-    : 'grant');
-
 export const portugalSteps: PortugalStep[] = [
   {
     title: 'pt.form.step0',
@@ -614,7 +605,7 @@ export const portugalSteps: PortugalStep[] = [
       {
         id: 'ltLoss',
         path: ['longTerm'],
-        show: (draft) => longTermOperation(draft) !== 'grant',
+        show: (draft) => ptLongTermProcedure(draft).operation !== 'grant',
         fields: [
           choice('lossReason', [
             'none',

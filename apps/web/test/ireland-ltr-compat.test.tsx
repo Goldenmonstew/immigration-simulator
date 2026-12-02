@@ -728,3 +728,97 @@ test('an older payload with a registration total and no dated proof stays readab
       .columns[0].pathways[0].checks.find(({ id }) => id === 'IE-C01')?.status,
   ).toBe('UNKNOWN');
 });
+
+test.each(timelines)(
+  'renewal gap answers on %s share only the active dated evidence and survive local date edits',
+  (timeline) => {
+    const path = timeline === 'registeredPeriods' ? ltrPaths[0] : ltrPaths[1];
+    const first = {
+      ...rows(answered.ltr, timeline)![0],
+      from: '2017-02-01',
+      covidExtensionEvidence: { ...datedCoverage(false), from: '2017-02-01' },
+      ...(timeline === 'dependentRegisteredPeriods' && {
+        [dependentField]: {
+          ...dependentDates, from: '2017-02-01', starts: '2017-02-01',
+        },
+      }),
+    };
+    const next = {
+      ...rows(answered.ltr, timeline)![1],
+      from: '2023-03-01',
+      ...(timeline === 'dependentRegisteredPeriods' && {
+        [dependentField]: { from: '2023-03-01', starts: '2023-03-01' },
+      }),
+    };
+    const base = {
+      ...answered,
+      pathways: [path],
+      simulationDate: '2023-03-02',
+      ltr: {
+        ...answered.ltr,
+        family: {
+          ...answered.ltr?.family,
+          principalQualifyingPeriods: [{ from: first.from }],
+          dependentRegisteredPeriods: [{
+            from: first.from,
+            dependentResidenceEvidence: { from: first.from, starts: first.from },
+          }],
+        },
+      },
+    } satisfies IrelandDraft;
+    const evidence = {
+      registrationFrom: first.from,
+      registrationTo: expiredRegistration.to,
+      from: '2022-06-01',
+      to: '2023-02-28',
+      answer: 'returned-on-new-permission',
+    } as const;
+    const withAnswer = { ...first, renewalGapEvidence: evidence };
+    const filled = withTimeline(base, timeline, [withAnswer, next]);
+    const id = `ie-ltr-${timeline === 'registeredPeriods' ? '' : 'family-'}${timeline}-0-renewalGapEvidence`;
+    const payload = (draft: IrelandDraft) =>
+      JSON.parse(Buffer.from(encodeDraft(ie, draft), 'base64url').toString()).draft as IrelandDraft;
+    const kept = (draft: IrelandDraft) => rows(draft.ltr, timeline)?.[0].renewalGapEvidence;
+    const request = (draft: IrelandDraft) => rows(irelandRequest(draft, path).ltr, timeline)?.[0].renewalGapEvidence;
+
+    for (const locale of ['en', 'zh-CN'] as const) {
+      expect(markup(filled, locale)).toContain(id);
+      expect(markup(filled, locale)).toContain('2023-02-28');
+      expect(markup(filled, locale)).toContain('value="returned-on-new-permission" selected=""');
+    }
+    expect(statusFor(withTimeline(base, timeline, [first, next]), path)).toBe('UNKNOWN');
+    expect(statusFor(filled, path)).toBe('NOT_MET');
+    expect(kept(payload(filled))).toEqual(evidence);
+    expect(request(filled)).toEqual(evidence);
+    expect(kept(decodeDraft(ie, encodeDraft(ie, filled))!)).toEqual(evidence);
+
+    const changed = withTimeline(filled, timeline, [withAnswer, { ...next, from: '2023-03-02' }]);
+    const stored = storedDraft(changed);
+    expect(kept(stored)).toEqual(evidence);
+    expect(kept(payload(stored))).toBeUndefined();
+    expect(request(stored)).toBeUndefined();
+    expect(statusFor(stored, path)).toBe('UNKNOWN');
+    expect(markup(stored, 'en')).toContain('2023-03-01');
+    expect(markup(stored, 'en')).toContain('value="" selected=""');
+    expect(statusFor(withTimeline(stored, timeline, [rows(stored.ltr, timeline)![0], next]), path)).toBe('NOT_MET');
+
+    for (const hidden of [
+      { ...filled, pathways: ['IE-STAMP5' as const] },
+      { ...filled, ltrStage: 'renewal' as const },
+      withTimeline(filled, timeline, [withAnswer, { ...next, from: '2022-06-01' }]),
+    ]) {
+      expect(markup(hidden, 'en')).not.toContain(id);
+      expect(kept(payload(hidden))).toBeUndefined();
+    }
+
+    for (const invalid of ['', 'unsupported']) {
+      const corrupt = withTimeline(base, timeline, [
+        { ...first, renewalGapEvidence: { ...evidence, answer: invalid } }, next,
+      ]);
+      expect(ie.decodeDraft(corrupt)).toBeUndefined();
+      expect(decodeDraft(ie, Buffer.from(JSON.stringify({
+        country: 'ie', v: ie.version, draft: corrupt,
+      })).toString('base64url'))).toBeUndefined();
+    }
+  },
+);

@@ -1531,6 +1531,10 @@ export const sourcePages: Record<
       'https://www.gov.ie/en/department-of-justice-home-affairs-and-migration/press-releases/minister-mcentee-announces-further-temporary-extension-of-immigration-permissions/',
     ],
     [
+      /^INIS Updates and Announcements 2020, 18 August notice/,
+      'https://web.archive.org/web/20210923000821id_/http://www.inis.gov.ie/en/INIS/Pages/updates-announcements-2020',
+    ],
+    [
       undefined,
       'https://www.irishimmigration.ie/wp-content/uploads/2021/12/Impact-of-COVID-19-on-Immigration-and-International-Protection-FAQs-Dec-21.pdf',
     ],

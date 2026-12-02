@@ -269,9 +269,9 @@ export const irelandFull2026_11 = {
     // published: permissions due to expire in the window were renewed on
     // the same basis for `months` or to `extendedTo`; `previous` notices
     // also renewed permissions extended before (SRC-567). ISD FAQ Q9–10
-    // (p7) dates the fourth notice and Q114 (pp29–30) gives its window
-    // and duration. They count for naturalisation where the
-    // permission did (SRC-568 PQs 688 and 488; ISD FAQ Q103).
+    // (p7) and Q114 (pp29–30) corroborate the archived INIS fourth notice.
+    // They count for naturalisation where the permission did
+    // (SRC-568 PQs 688 and 488; ISD FAQ Q103).
     covidExtensions: {
       value: [
         { published: '2020-03-20', expiringFrom: '2020-03-20', expiringTo: '2020-05-20', months: 2, previous: false },
@@ -288,6 +288,11 @@ export const irelandFull2026_11 = {
         { srcId: 'SRC-567', locator: 'Press release 2020-03-20 (1)', url: 'https://www.gov.ie/en/department-of-justice-home-affairs-and-migration/press-releases/minister-flanagan-announces-temporary-extension-of-immigration-permissions/' },
         { srcId: 'SRC-567', locator: 'Press release 2020-05-13 (2)', url: 'https://www.gov.ie/en/department-of-justice-home-affairs-and-migration/press-releases/minister-flanagan-announces-further-temporary-extension-of-immigration-permissions/' },
         { srcId: 'SRC-567', locator: 'Press release 2020-07-16 (3)', url: 'https://www.gov.ie/en/department-of-justice-home-affairs-and-migration/press-releases/minister-mcentee-announces-further-temporary-extension-of-immigration-permissions/' },
+        {
+          srcId: 'SRC-567',
+          locator: 'INIS Updates and Announcements 2020, 18 August notice (4): one-month automatic extension (archived copy)',
+          url: 'https://web.archive.org/web/20210923000821id_/http://www.inis.gov.ie/en/INIS/Pages/updates-announcements-2020',
+        },
         {
           srcId: 'SRC-567',
           locator: 'ISD COVID-19 FAQ December 2021, Q9–10 (p7): notice of 18 August 2020 (4)',
@@ -724,4 +729,10 @@ export const irelandLtrPendingRenewalSource = {
   srcId: 'SRC-567',
   locator: 'Department of Justice statement, 27 May 2022: employees awaiting IRP renewals',
   url: 'https://www.gov.ie/en/department-of-justice-home-affairs-and-migration/press-releases/statement-from-the-minister-for-justice-on-the-arrangements-for-the-renewal-and-registration-of-immigration-permissions-post-31-may-2022/',
+} as const;
+
+export const irelandLtrRenewalGapSource = {
+  srcId: 'SRC-398',
+  locator: 'Conditions and Eligibility: legal residence recorded by a qualifying passport stamp or valid IRP',
+  url: 'https://www.irishimmigration.ie/my-situation-has-changed-since-i-arrived-in-ireland/long-term-residency/',
 } as const;

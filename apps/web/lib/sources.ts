@@ -2,6 +2,8 @@
 export const sourceArchiveUrls: Record<string, string> = {
   'https://www.irishimmigration.ie/wp-content/uploads/2021/12/Impact-of-COVID-19-on-Immigration-and-International-Protection-FAQs-Dec-21.pdf':
     'https://web.archive.org/web/20241107083812id_/https://www.irishimmigration.ie/wp-content/uploads/2021/12/Impact-of-COVID-19-on-Immigration-and-International-Protection-FAQs-Dec-21.pdf',
+  'https://examenes.cervantes.es/sites/default/files/ic-tabla-precios-dele-2026.pdf':
+    'https://web.archive.org/web/20260521205136id_/https://examenes.cervantes.es/sites/default/files/ic-tabla-precios-dele-2026.pdf',
 };
 
 // URLs transcribed from docs/SOURCES.md, including UK advice and background sources.
@@ -814,6 +816,9 @@ export const sourceUrls: Record<string, string> = {
     'https://emn.ie/wp-content/uploads/2022/07/ARM-2020-Ireland.pdf',
   'SRC-700':
     'https://www.legislation.gov.au/F2016L01779/asmade/2016-11-18/text/original/pdf',
+  'SRC-705':
+    'https://www.immigration.govt.nz/formshelp/request-personal-information-about-me',
+  'SRC-706': 'https://www.moj.go.jp/isa/immigration/faq/kanri_qa.html#q42',
 };
 
 export { sourcePages } from './source-pages';

@@ -112,6 +112,8 @@ export { evaluatePortugalFull } from './portugal-full';
 export {
   ptFamilyRenewalEvidenceUse,
   ptInvestmentProcedure,
+  ptLongTermProcedure,
+  ptPermanentProcedure,
   ptRefugeeSponsorOnDate,
 } from './portugal-full-common';
 export type {
@@ -219,11 +221,21 @@ export type {
 } from './japan';
 export { evaluateJapanFull } from './japan-full';
 export {
+  japanFamilyStayAsksDecision,
+  japanFamilyStayAsksInstitution,
+  japanFamilyStayAsksJoining,
+  japanFamilyStayAsksOldIntern,
+  japanFamilyStayDecisionOn,
+  japanFamilyStayInstitution,
+  japanFamilyStayJoining,
+  japanFamilyStayOldIntern,
   japanFamilyStayPendingOn,
   japanFamilyStayPendingWindow,
   japanFamilyStaySelected,
+  japanFamilyStaySponsorDate,
   japanFamilyStaySponsorFields,
   japanFamilyStaySponsorOn,
+  japanFamilyStayValidDecision,
   type JpFamilyStayEvidence,
 } from './japan-full-family-stay';
 export {
@@ -305,7 +317,13 @@ export {
 } from './germany-full';
 export type { DeFullRequest, DeFullRoute } from './germany-full';
 export { historicalResponsibilityApplies } from './germany-citizenship';
-export { ltrCovidCoverage, ltrDependentResidenceStart, ltrEvidenceScopes } from './ireland-full/ltr';
+export {
+  LTR_RENEWAL_GAP_ANSWERS,
+  ltrCovidCoverage,
+  ltrDependentResidenceStart,
+  ltrEvidenceScopes,
+  ltrRenewalGapEvidence,
+} from './ireland-full/ltr';
 export {
   IRELAND_CONDITION_IDS,
   IRELAND_DRAFT_BILL_PATHWAYS,
@@ -348,7 +366,7 @@ export {
   nzWindowMatches,
   nzLocationOn,
 } from './new-zealand-resident';
-export { nzTripAwayOn } from './new-zealand';
+export { nzMixedReturnDepartures, nzTripAwayOn } from './new-zealand';
 export type { NzResidentAnswers } from './new-zealand-resident';
 export type { NzSkilledAnswers } from './new-zealand-skilled';
 export type { NzFamilyAnswers } from './new-zealand-family';

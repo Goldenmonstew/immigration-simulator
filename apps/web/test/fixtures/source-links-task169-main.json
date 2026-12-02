@@ -1,0 +1,1347 @@
+{
+  "commit": "d4dd6254a74d78c5031ff3819bd43d35ae6c82bf",
+  "cases": [
+    {
+      "scenario": "au",
+      "country": "au",
+      "version": 1,
+      "stored": {
+        "version": 1,
+        "step": 6,
+        "completed": true,
+        "simulationDate": "2026-03-01",
+        "pathway": "AU-191",
+        "dateOfBirth": "1992-05-20",
+        "firstArrival": "2024-11-04",
+        "visas": [
+          {
+            "subclass": "491",
+            "from": "2024-11-04",
+            "to": "2029-11-03"
+          }
+        ],
+        "trips": [],
+        "locationAtApplication": "onshore",
+        "locationAtDecision": "onshore",
+        "noFurtherStay": "clear",
+        "visaCompliance": "complied",
+        "fees": {
+          "additionalAdults": 0,
+          "additionalMinors": 0,
+          "pacificRegionalPassport": false
+        },
+        "regional": {
+          "assessmentYears": [2025],
+          "regionalCondition": "complied",
+          "changeNotice": "complied",
+          "evidenceAndInterview": "complied"
+        },
+        "publicInterest": {
+          "officialPassport": true,
+          "character": "clear-history",
+          "health": "no-known-condition",
+          "policeDocuments": "outstanding",
+          "securityAndForeignPolicy": "cleared",
+          "criticalTechnology": "cleared",
+          "commonwealthDebt": "none",
+          "valuesSigned": true,
+          "integrity": {
+            "identityEstablished": true,
+            "accurateDocuments": true,
+            "lastIdentityRefusal": null,
+            "lastDocumentRefusal": null
+          },
+          "returnBan5001": false,
+          "removedOn": null,
+          "sponsoredStudy": {
+            "applies": false
+          },
+          "settlementWithoutUndueDifficulty": true,
+          "childInterestsSatisfied": true
+        }
+      },
+      "assessment": [
+        "29b8dcf3343a0f5888bcd70f2c9644ebaae0a2af4d23bea405076ef891b7f110",
+        "8442cd56ee6425d022331ebe2232e80ce54fbdd9092feae46e4782c2c422f419"
+      ]
+    },
+    {
+      "scenario": "ca",
+      "country": "ca",
+      "version": 1,
+      "stored": {
+        "version": 1,
+        "step": 3,
+        "completed": true,
+        "simulationDate": "2026-03-01",
+        "goals": ["CA-RESIDENCY", "CA-CITIZENSHIP"],
+        "answers": {
+          "citizenshipStatus": "not-citizen",
+          "dateOfBirth": "1997-04-18",
+          "permanentResident": "2025-06-02",
+          "residence": {
+            "prStatus": "valid",
+            "prConditionsFulfilled": true,
+            "prDays": {
+              "credits": [],
+              "exclusions": []
+            },
+            "humanitarianRelief": "none",
+            "citizenshipDays": {
+              "credits": [],
+              "exclusions": []
+            },
+            "adultSigned": true,
+            "taxYears": {
+              "2022": "filed",
+              "2023": "filed",
+              "2024": "filed"
+            },
+            "language": {
+              "evidence": "accepted-alternative"
+            },
+            "test": {
+              "outcome": "not-taken"
+            },
+            "noEffectiveRemovalOrder": true,
+            "noEffectiveSecurityDeclaration": true,
+            "returnAuthorizedIfRequired": true,
+            "noCurrentSentenceOrProbation": true,
+            "noProhibitedCanadianProceedings": true,
+            "noEquivalentForeignProceedings": true,
+            "noWarCrimesProceedingsOrConviction": true,
+            "history": {
+              "convictions": [],
+              "misrepresentationBars": [],
+              "revocations": [],
+              "noCurrentMisrepresentation": true,
+              "specialProhibitionCleared": true,
+              "classificationsConfirmed": true
+            },
+            "identityAndDeclarationsReady": true,
+            "fingerprintAndCourtRequestsSatisfied": true,
+            "policeStays": []
+          },
+          "trips": [
+            {
+              "departed": "2025-12-18",
+              "returned": "2026-01-08"
+            }
+          ],
+          "temporaryPeriods": [
+            {
+              "from": "2022-08-25",
+              "to": "2025-06-01"
+            }
+          ]
+        }
+      },
+      "assessment": [
+        "aeb30ca63fdd1c1f0b9446604f9025fb9de75431fceb827ebe9da3abd48bc995",
+        "b654653df310387a8f8bec5d27c805eab863ec20219bb6ff6e692536c35a0690"
+      ]
+    },
+    {
+      "scenario": "de",
+      "country": "de",
+      "version": 1,
+      "stored": {
+        "version": 1,
+        "answerFormat": "explicit",
+        "step": 5,
+        "completed": true,
+        "simulationDate": "2026-03-01",
+        "routes": ["R03", "R07"],
+        "common": {
+          "identityEstablished": true,
+          "nationalityEstablishedOrNotRequired": true,
+          "passport": "valid",
+          "capableOrRepresented": true,
+          "evidenceAndAttendance": true,
+          "entry": "required-visa-and-disclosed",
+          "security": "no-known-ground",
+          "address": "registered",
+          "transition": "ordinary",
+          "livelihoodAuthority": "pending",
+          "benefits": "none-or-permitted",
+          "insurance": ["statutory"],
+          "employmentAuthorisedOrNotRequired": true,
+          "permanentProfessionalPermissionOrNotRequired": true,
+          "provenGerman": "A2",
+          "housing": {
+            "usableM2": 48,
+            "qualityAndOccupancyConfirmed": true,
+            "authorityAccepted": null
+          },
+          "spouseInHousehold": null,
+          "recognisedEducation": null,
+          "spouseEmploymentAuthorised": null,
+          "spouseProfessionalPermission": null,
+          "integrationCoursePassed": null,
+          "simpleSpokenGerman": null,
+          "courseRightOrDutyException": null
+        },
+        "settlement": {},
+        "mobility": {
+          "blueCard": {
+            "cardHeldAtDecision": true,
+            "countableAnnualGross": 64000,
+            "contractMonths": 60,
+            "jobInGermanyMatchesQualification": true,
+            "requiredLicencesHeld": true,
+            "genuineEmployment": true,
+            "noExclusionUnder19f": true,
+            "qualification": "academic",
+            "recognisedQualification": true,
+            "fastTrack": null,
+            "languageWaiverAcceptedForTier": null,
+            "languageWaiverPendingForTier": null,
+            "creditBeforeInterruption": null,
+            "openEndedContract": null,
+            "renewal": null,
+            "employmentAgencyApproved": null,
+            "itExperienceNeededForJob": null,
+            "changeReported": null
+          },
+          "titles": [
+            {
+              "kind": "blue-card",
+              "from": "2025-01-15",
+              "validTo": "2029-01-14",
+              "noOtherLossEvent": true,
+              "trips": [],
+              "continuingUnder81": null,
+              "protectedResettlement": null,
+              "spouseHasQualifyingLongResidence": null,
+              "germanSpouseLivingTogether": null,
+              "livelihoodSecured": null,
+              "noDisqualifyingExpulsionInterest": null,
+              "priorBlueCardOrQualifyingFamilyTitle": null,
+              "multipleEntryVisa": null
+            }
+          ]
+        },
+        "citizenship": {
+          "foreignNationalOrStateless": true,
+          "identityAndNationalityEstablished": true,
+          "canActWithoutGuardian": true,
+          "lawfulHabitualResidence": true,
+          "currentTitle": "blue-card",
+          "constitutionalAndLoyaltyDeclaration": true,
+          "historicalResponsibilityDeclaration": true,
+          "sustainableHouseholdSupport": true,
+          "withoutSgbIIorXII": true,
+          "germanEvidence": "A2",
+          "languageException": "none",
+          "knowledge": {
+            "kind": "none"
+          },
+          "criminalRecord": {
+            "kind": "none"
+          },
+          "exclusionReview": "cleared",
+          "naturalisationBar": {
+            "kind": "none"
+          },
+          "historicAcceleratedApplicationPending": null,
+          "representedByLaw": null,
+          "solemnDeclaration": null,
+          "certificateHandedOver": null,
+          "benefitsNotAttributable": null,
+          "ageAppropriateGerman": null,
+          "oralEverydayGerman": null
+        },
+        "fees": {},
+        "birthDate": "1994-09-18",
+        "firstEntry": "2025-01-15",
+        "permits": [
+          {
+            "kind": "blue-card",
+            "from": "2025-01-15",
+            "to": "2029-01-14",
+            "renewing": null
+          }
+        ],
+        "trips": [],
+        "blueCardEmploymentMonths": 13
+      },
+      "shared": {
+        "version": 1,
+        "answerFormat": "explicit",
+        "step": 5,
+        "completed": true,
+        "simulationDate": "2026-03-01",
+        "routes": ["R03", "R07"],
+        "birthDate": "1994-09-18",
+        "firstEntry": "2025-01-15",
+        "permits": [
+          {
+            "kind": "blue-card",
+            "from": "2025-01-15",
+            "to": "2029-01-14",
+            "renewing": null
+          }
+        ],
+        "trips": [],
+        "blueCardEmploymentMonths": 13,
+        "common": {
+          "identityEstablished": true,
+          "nationalityEstablishedOrNotRequired": true,
+          "passport": "valid",
+          "capableOrRepresented": true,
+          "evidenceAndAttendance": true,
+          "entry": "required-visa-and-disclosed",
+          "security": "no-known-ground",
+          "address": "registered",
+          "transition": "ordinary",
+          "livelihoodAuthority": "pending",
+          "benefits": "none-or-permitted",
+          "insurance": ["statutory"],
+          "employmentAuthorisedOrNotRequired": true,
+          "permanentProfessionalPermissionOrNotRequired": true,
+          "provenGerman": "A2",
+          "housing": {
+            "usableM2": 48,
+            "qualityAndOccupancyConfirmed": true,
+            "authorityAccepted": null
+          },
+          "spouseInHousehold": null,
+          "recognisedEducation": null,
+          "spouseEmploymentAuthorised": null,
+          "spouseProfessionalPermission": null,
+          "integrationCoursePassed": null,
+          "simpleSpokenGerman": null,
+          "courseRightOrDutyException": null
+        },
+        "settlement": {},
+        "mobility": {
+          "titles": [
+            {
+              "kind": "blue-card",
+              "from": "2025-01-15",
+              "validTo": "2029-01-14",
+              "noOtherLossEvent": true,
+              "trips": [],
+              "continuingUnder81": null,
+              "protectedResettlement": null,
+              "spouseHasQualifyingLongResidence": null,
+              "germanSpouseLivingTogether": null,
+              "livelihoodSecured": null,
+              "noDisqualifyingExpulsionInterest": null,
+              "priorBlueCardOrQualifyingFamilyTitle": null,
+              "multipleEntryVisa": null
+            }
+          ],
+          "blueCard": {
+            "cardHeldAtDecision": true,
+            "countableAnnualGross": 64000,
+            "contractMonths": 60,
+            "jobInGermanyMatchesQualification": true,
+            "requiredLicencesHeld": true,
+            "genuineEmployment": true,
+            "noExclusionUnder19f": true,
+            "qualification": "academic",
+            "recognisedQualification": true,
+            "fastTrack": null,
+            "languageWaiverAcceptedForTier": null,
+            "languageWaiverPendingForTier": null,
+            "creditBeforeInterruption": null,
+            "openEndedContract": null,
+            "renewal": null,
+            "employmentAgencyApproved": null,
+            "itExperienceNeededForJob": null,
+            "changeReported": null
+          }
+        },
+        "citizenship": {
+          "foreignNationalOrStateless": true,
+          "identityAndNationalityEstablished": true,
+          "canActWithoutGuardian": true,
+          "lawfulHabitualResidence": true,
+          "currentTitle": "blue-card",
+          "constitutionalAndLoyaltyDeclaration": true,
+          "historicalResponsibilityDeclaration": true,
+          "sustainableHouseholdSupport": true,
+          "withoutSgbIIorXII": true,
+          "germanEvidence": "A2",
+          "languageException": "none",
+          "knowledge": {
+            "kind": "none"
+          },
+          "criminalRecord": {
+            "kind": "none"
+          },
+          "exclusionReview": "cleared",
+          "naturalisationBar": {
+            "kind": "none"
+          },
+          "historicAcceleratedApplicationPending": null,
+          "representedByLaw": null,
+          "solemnDeclaration": null,
+          "certificateHandedOver": null,
+          "benefitsNotAttributable": null,
+          "ageAppropriateGerman": null,
+          "oralEverydayGerman": null
+        },
+        "fees": {}
+      },
+      "assessment": [
+        "434c2718da492ff4a3bf31b47e50f32112f0cbeb89d4d8bf6d3e6df6620d00cb",
+        "488f79278e7d4a300fa80f37957fe304825dbe7bfbb774793249e435d6635445"
+      ]
+    },
+    {
+      "scenario": "gr",
+      "country": "gr",
+      "version": 1,
+      "stored": {
+        "version": 1,
+        "step": 4,
+        "completed": true,
+        "simulationDate": "2026-03-01",
+        "pathways": ["GR-LONG-TERM", "GR-NATIONALITY"],
+        "citizenship": "third-country",
+        "entry": "permit",
+        "publicOrder": "clear",
+        "publicHealth": "cleared",
+        "biometrics": "provided",
+        "insurance": {
+          "kind": "public",
+          "coversFamily": true
+        },
+        "filingDocuments": {
+          "formReady": true,
+          "feeReceiptReady": true
+        },
+        "permitHistoryComplete": true,
+        "route": "general",
+        "trips": [],
+        "changes": [],
+        "birthDate": "1993-04-18",
+        "passport": {
+          "kind": "recognised",
+          "issuedOn": "2026-03-01",
+          "expiresOn": "2039-02-28",
+          "blankPages": 6,
+          "expectedDeparture": "2026-09-14"
+        },
+        "permits": [
+          {
+            "kind": "regular",
+            "from": "2024-09-15",
+            "issuedOn": "2024-09-15",
+            "purpose": "other"
+          }
+        ],
+        "currentCardExpiresOn": "2026-09-14",
+        "longTerm": {
+          "stage": "initial",
+          "category": "ordinary",
+          "passportHistory": "complete"
+        },
+        "integration": {
+          "basis": "none"
+        },
+        "residenceIncome": {
+          "netEur": 38000,
+          "dependants": 0,
+          "regularAndDocumented": true
+        },
+        "nationality": {
+          "stage": "application",
+          "permit": "listed",
+          "shortRouteBasis": "none",
+          "convictions": [],
+          "removalOrStatusProceedings": false,
+          "exam": "not-passed",
+          "taxAndSocialInsuranceCurrent": true,
+          "economicActivity": "stable-declared-work",
+          "livingResources": "substantiated",
+          "integrationAssessment": "accepted",
+          "civilStatusProof": "legalised-translation",
+          "hasAmka": true,
+          "hasTaxAssessments": true,
+          "feeClass": "ordinary",
+          "lastRejection": "none",
+          "incomeYears": [
+            {
+              "year": 2024,
+              "taxableEur": 18700,
+              "dependants": 0
+            },
+            {
+              "year": 2025,
+              "taxableEur": 56000,
+              "dependants": 0
+            }
+          ]
+        },
+        "tripsComplete": true
+      },
+      "assessment": [
+        "6c35ccda0ff619e9b833d4e885b70b298d74b471506c485d887d7d35972cd6ef",
+        "34f439f23d7d02cdaa44a691cddc8d3fa1d93da6fe32a22dccbf0329c3468aba"
+      ]
+    },
+    {
+      "scenario": "ie",
+      "country": "ie",
+      "version": 1,
+      "stored": {
+        "version": 1,
+        "step": 3,
+        "completed": true,
+        "pathways": ["IE-STAMP4-57", "IE-NATURALISATION"],
+        "simulationDate": "2026-03-10",
+        "dateOfBirth": "1992-07-14",
+        "birthplace": "elsewhere",
+        "currentLocation": "state",
+        "permissions": [
+          {
+            "kind": "stamp1-gep",
+            "from": "2023-07-03"
+          }
+        ],
+        "trips": [],
+        "registration": {
+          "basis": "required",
+          "irpExpiresOn": "2028-07-02",
+          "addressCurrent": true,
+          "passportValid": true,
+          "validPermission": true
+        },
+        "citizenship": {
+          "entitlement": "none",
+          "character": {
+            "record": "none",
+            "disclosed": true
+          },
+          "intendToReside": "state",
+          "willingToDeclare": true,
+          "identityDocuments": ["validPassport", "irp"],
+          "birthCertificateOrAcceptedAlternative": true,
+          "residenceEvidence": {
+            "requiredYears": [],
+            "years": []
+          }
+        },
+        "employmentStart": "2023-07-03",
+        "work": {
+          "basis": "gep",
+          "validCorrespondingPermission": true,
+          "employedInState": true,
+          "passportIrpAndPermits": true,
+          "termsComplied": true,
+          "character": {
+            "record": "none",
+            "disclosed": true
+          },
+          "permissionRevoked": false
+        }
+      },
+      "assessment": [
+        "8bfe4c4e424f6bd7a0b292af9c6793b606eeb4cbdae31c3813487c5eabe9d5ab",
+        "314bf79ea76880db2b4fa924c9e0dd4da3f39ea19d259d9d0123a5f1a2051e15"
+      ]
+    },
+    {
+      "scenario": "jp",
+      "country": "jp",
+      "version": 1,
+      "stored": {
+        "version": 1,
+        "answerFormat": "explicit",
+        "step": 5,
+        "completed": true,
+        "simulationDate": "2026-03-01",
+        "stayStart": "2024-04-01",
+        "trips": [],
+        "permanentResidence": {
+          "routes": [
+            {
+              "route": "general",
+              "statusStart": "2024-04-01",
+              "newStatusStart": "2024-04-01"
+            }
+          ],
+          "evidence": {
+            "inJapan": true,
+            "goodConductConfirmed": true,
+            "criminalHistory": "none",
+            "nationalInterestConfirmed": true,
+            "japanMainHomeIntended": true,
+            "statusActivitiesCompliant": true,
+            "residenceCardDutiesCompliant": true,
+            "affiliationNotices": [],
+            "addressNotices": [],
+            "tax": "on-time",
+            "pension": "on-time",
+            "publicHealthInsurance": "on-time",
+            "actualAddressAndRegister": true,
+            "livelihoodConfirmed": true,
+            "householdIncomeConfirmed": true,
+            "pensionComparisonConfirmed": true,
+            "publicAssistance": "none",
+            "publicBurdenConfirmedAcceptable": true,
+            "publicHealthCleared": true,
+            "otherLandingGroundsCleared": true,
+            "guarantor": "japanese-resident",
+            "guarantorDocumentsReady": true,
+            "guarantorAcceptedOrWaived": true,
+            "integrationKnowledgeConfirmed": true,
+            "schoolChildren": [],
+            "filer": "self",
+            "documentsReady": true,
+            "photoReady": true,
+            "specialPermission": {
+              "kind": "none"
+            },
+            "feeReduction": "not-requested",
+            "integratedCard": {
+              "requested": false,
+              "immigrationChargeApplies": null,
+              "jLisChargeApplies": null,
+              "electronicCertificate": null
+            },
+            "status": {
+              "kind": "engineer",
+              "valid": true,
+              "grantedPeriodMonths": 36,
+              "expiresOn": "2027-03-31",
+              "fitsCurrentCriteria": true,
+              "timelyRenewalPending": null,
+              "heldThreeYearPeriodOnTransitionDay": null,
+              "firstApplicationAfterTransition": null,
+              "authorityConfirmedLongest": null
+            },
+            "applicantAnnualIncomeYen": 5200000,
+            "household": [],
+            "japaneseCitizen": null,
+            "family": {
+              "genuineMarriage": null,
+              "confirmedStatutoryFamily": null
+            },
+            "internationalProtectionConfirmed": null,
+            "absenceReasonsConfirmedReasonable": null,
+            "contributionEvidence": null,
+            "pendingOnIncomeReviewDate": null,
+            "humanitarianCircumstances": null,
+            "qualifyingHspApplicantOrFamily": null,
+            "otherLanguageExemptionConfirmed": null,
+            "raisingParentB1Confirmed": null,
+            "japaneseB1Confirmed": null,
+            "photoRequiredByAuthority": null
+          }
+        },
+        "naturalisation": {
+          "routes": [
+            {
+              "route": "general",
+              "homeMajorityAge": 18
+            }
+          ],
+          "evidence": {
+            "japaneseCitizen": false,
+            "inJapan": true,
+            "lawfulDomicile": true,
+            "domicileFrom": "2024-04-01",
+            "residenceFrom": "2024-04-01",
+            "capacityUnderHomeLaw": true,
+            "goodConductConfirmed": true,
+            "criminalOrTrafficHistory": "none",
+            "livelihoodConfirmed": true,
+            "nationality": "all-nationalities-lost-on-naturalisation",
+            "constitutionalConditionConfirmed": true,
+            "integratedIntoJapanConfirmed": true,
+            "japaneseLanguage": {
+              "speaking": "needs-help",
+              "reading": "needs-help",
+              "writing": "needs-help",
+              "authorityConfirmed": null
+            },
+            "tax": "on-time",
+            "pension": "on-time",
+            "publicHealthInsurance": "on-time",
+            "residenceEvidenceReady": true,
+            "healthInsuranceEvidenceReady": true,
+            "motivationReady": true,
+            "oathReady": true,
+            "plansToLiveInJapan": true,
+            "filer": "self",
+            "filedAtJurisdictionalBureau": true,
+            "writtenDocumentsAndTranslationsReady": true,
+            "cannotLoseNationalityByOwnChoice": null,
+            "ministerialExceptionConfirmed": null,
+            "requiredInterviewAndAssessmentComplete": null
+          }
+        },
+        "reentry": [],
+        "dateOfBirth": "1995-08-12",
+        "residenceEvidenceOn": "2026-03-02"
+      },
+      "assessment": [
+        "67a31101043dc9527288bdcd96efae83d55214a0f0f8d082252fb331ae282852",
+        "cf5f4b741ee735047acea8cfa4d7623403b6a2251d024fa42b14e9aab0e78012"
+      ]
+    },
+    {
+      "scenario": "my",
+      "country": "my",
+      "version": 1,
+      "stored": {
+        "version": 1,
+        "step": 6,
+        "completed": true,
+        "simulationDate": "2026-03-01",
+        "targets": ["pr-was", "pass-rpt"],
+        "family": {
+          "tie": "none"
+        },
+        "evidence": {
+          "applicantIncome": true,
+          "malaysianTaxReturns": true
+        },
+        "language": {
+          "malay": "weak",
+          "english": "very-good"
+        },
+        "was": {
+          "citizenSponsor": false
+        },
+        "rep": {},
+        "citizenship": {},
+        "mm2h": {},
+        "work": {
+          "basicMonthlySalaryRm": 12000
+        },
+        "rpt": {
+          "taxYearsPaid": 1,
+          "qualification": true,
+          "totalExperienceYears": 7
+        },
+        "deRantau": {},
+        "nationality": "IN",
+        "passportExpiry": "2033-03-31",
+        "passes": [
+          {
+            "kind": "student",
+            "from": "2022-09-01",
+            "to": "2024-02-29"
+          },
+          {
+            "kind": "employment",
+            "from": "2024-03-01",
+            "to": "2029-02-28"
+          }
+        ],
+        "immigrationRecord": "clear",
+        "criminalRecord": "none",
+        "prRefused": false,
+        "citizenReferees": 0
+      },
+      "assessment": [
+        "6ce8788cbe6bd98ef7462b8ef108a0d0f351962eacf52d6ec03e0a6632c11eb9",
+        "746bd3eb9a0570f5b2c7188d2327962fd0df4e84be6e8210ee9e118655b4edfd"
+      ]
+    },
+    {
+      "scenario": "nz",
+      "country": "nz",
+      "version": 1,
+      "stored": {
+        "version": 1,
+        "step": 16,
+        "completed": true,
+        "simulationDate": "2026-03-10",
+        "goals": ["prv", "citizenship"],
+        "answers": {
+          "dateOfBirth": "1994-07-19",
+          "firstArrival": "2023-04-11",
+          "residentVisa": {
+            "granted": "2025-08-18",
+            "category": "general"
+          },
+          "travelConditionsEnd": "2027-08-17",
+          "trips": [],
+          "resident": {
+            "travel": {
+              "grantLocation": "onshore",
+              "currentlyInNz": true,
+              "restrictedEntry": false
+            },
+            "prv": {
+              "role": "principal",
+              "conditions": "none",
+              "deportationLiability": "none",
+              "furtherPoliceEvidence": "not-requested",
+              "otherCommitments": [],
+              "australianPrvBasis": "other"
+            },
+            "citizenship": {
+              "fullCapacity": true,
+              "presenceException": "none",
+              "character": "clear",
+              "foreignPoliceEvidence": "not-requested",
+              "understandsResponsibilities": true,
+              "english": "evidenced",
+              "residenceIntent": "nz-or-realm",
+              "identityDocumentsAndWitness": true,
+              "oath": "willing",
+              "feeCategory": "standard"
+            }
+          },
+          "common": {
+            "residenceFiling": {
+              "currentVisa": "other-eligible-temporary-or-resident",
+              "statutoryBar": "none",
+              "atImmigrationControlArea": false,
+              "hasOmittedRelationshipVisaDependant": false
+            },
+            "identityDocuments": true,
+            "requiredFeePaid": false,
+            "character": "clear",
+            "dependants": []
+          }
+        }
+      },
+      "assessment": [
+        "9c602fa6c31b07ee8ac7edf0fccb11559f9d992ce044645045a11007c423385b",
+        "7b4f91c3fdf9e55b5fd85cbecf874eda04aafd4b265e5784eb03d8b840b3d65d"
+      ]
+    },
+    {
+      "scenario": "pt",
+      "country": "pt",
+      "version": 1,
+      "stored": {
+        "version": 1,
+        "step": 3,
+        "completed": true,
+        "simulationDate": "2026-03-01",
+        "targets": ["naturalisation", "permanent"],
+        "nationality": {
+          "statelessRecognized": false,
+          "officialPortugueseCountryNational": false,
+          "bornInOfficialPortugueseCountry": false,
+          "language": {
+            "kind": "none"
+          },
+          "declaration": "willing",
+          "crime": {
+            "review": "clear",
+            "record": "none"
+          },
+          "security": "clear",
+          "sanctions": "clear",
+          "meansSources": ["employment"],
+          "meansEvidenceAvailable": true,
+          "documentsReady": false
+        },
+        "residence": {
+          "means": {
+            "region": "mainland",
+            "otherAdults": 0,
+            "dependantChildren": 0,
+            "monthlyEligibleEur": 1850,
+            "supportedMonths": 12,
+            "stable": true,
+            "solidarityReliance": false
+          },
+          "accommodation": "documented",
+          "healthCoverage": "sns-proof",
+          "language": {
+            "kind": "none"
+          },
+          "tax": "compliant",
+          "socialSecurity": "compliant",
+          "travelDocumentValid": true,
+          "criminalRecordAvailable": false,
+          "statusCancellation": "clear",
+          "criminalSentence": {
+            "scope": "complete",
+            "totalYears": 0,
+            "permanentWindowVerified": true,
+            "convictions": []
+          },
+          "generalRefusal": {
+            "review": "clear",
+            "sisAlert": false,
+            "ucfeExclusion": false
+          },
+          "fees": {
+            "column": "left",
+            "exemption": "none",
+            "paid": false
+          }
+        },
+        "longTerm": {},
+        "investment": {},
+        "renewal": {},
+        "freeMovement": {},
+        "partner": {},
+        "route": "other",
+        "birthDate": "1996-04-08",
+        "permits": [
+          {
+            "kind": "study",
+            "from": "2021-09-01",
+            "to": "2022-08-31"
+          },
+          {
+            "kind": "study",
+            "from": "2022-09-01",
+            "to": "2023-08-31"
+          },
+          {
+            "kind": "temporary",
+            "from": "2023-09-01",
+            "to": "2025-08-31"
+          },
+          {
+            "kind": "temporary",
+            "from": "2025-09-01",
+            "to": "2028-08-31"
+          }
+        ],
+        "trips": [],
+        "permanentOperation": "grant"
+      },
+      "shared": {
+        "version": 1,
+        "step": 3,
+        "completed": true,
+        "simulationDate": "2026-03-01",
+        "targets": ["naturalisation", "permanent"],
+        "nationality": {
+          "statelessRecognized": false,
+          "officialPortugueseCountryNational": false,
+          "bornInOfficialPortugueseCountry": false,
+          "language": {
+            "kind": "none"
+          },
+          "declaration": "willing",
+          "meansSources": ["employment"],
+          "meansEvidenceAvailable": true,
+          "documentsReady": false,
+          "crime": {
+            "review": "clear",
+            "record": "none"
+          },
+          "security": "clear",
+          "sanctions": "clear"
+        },
+        "residence": {
+          "means": {
+            "region": "mainland",
+            "otherAdults": 0,
+            "dependantChildren": 0,
+            "monthlyEligibleEur": 1850,
+            "supportedMonths": 12,
+            "stable": true,
+            "solidarityReliance": false
+          },
+          "accommodation": "documented",
+          "healthCoverage": "sns-proof",
+          "language": {
+            "kind": "none"
+          },
+          "tax": "compliant",
+          "socialSecurity": "compliant",
+          "travelDocumentValid": true,
+          "criminalRecordAvailable": false,
+          "statusCancellation": "clear",
+          "criminalSentence": {
+            "scope": "complete",
+            "totalYears": 0,
+            "permanentWindowVerified": true,
+            "convictions": []
+          },
+          "generalRefusal": {
+            "review": "clear",
+            "sisAlert": false,
+            "ucfeExclusion": false
+          },
+          "fees": {
+            "column": "left",
+            "exemption": "none",
+            "paid": false
+          }
+        },
+        "longTerm": {},
+        "investment": {},
+        "renewal": {},
+        "freeMovement": {},
+        "partner": {},
+        "route": "other",
+        "birthDate": "1996-04-08",
+        "permits": [
+          {
+            "kind": "study",
+            "from": "2021-09-01",
+            "to": "2022-08-31"
+          },
+          {
+            "kind": "study",
+            "from": "2022-09-01",
+            "to": "2023-08-31"
+          },
+          {
+            "kind": "temporary",
+            "from": "2023-09-01",
+            "to": "2025-08-31"
+          },
+          {
+            "kind": "temporary",
+            "from": "2025-09-01",
+            "to": "2028-08-31"
+          }
+        ],
+        "trips": [],
+        "permanentOperation": "grant"
+      },
+      "assessment": [
+        "62d4611d8af107657223fd321b6d9ce17911ac46e46cb9b0a01e0488786fb79b",
+        "73b7ec03ee5bddf9111284205aa5efe08016e6336df6ff6acf776523523b473b"
+      ]
+    },
+    {
+      "scenario": "es",
+      "country": "es",
+      "version": 1,
+      "stored": {
+        "version": 1,
+        "step": 5,
+        "completed": true,
+        "simulationDate": "2026-03-01",
+        "targets": ["L", "N"],
+        "nationality": {
+          "applicantSignature": "self",
+          "necessarySupportProvided": true,
+          "criminalRecords": {
+            "spanishRecordOrQuery": true,
+            "originRecordOrLawfulAlternative": false,
+            "militaryProcedureIfApplicable": true
+          },
+          "conductAndSecurityDecision": true,
+          "deleEvidence": "none",
+          "examRelief": "none",
+          "ccse": {
+            "verifiedPass": false
+          },
+          "integrationDecision": true,
+          "birthDate": "1994-07-21",
+          "originalNationalityForPermit": "philippines",
+          "documentedNationalities": ["PH"],
+          "documents": {
+            "applicationForm": true,
+            "identity": true,
+            "birthRecord": false,
+            "residence": true,
+            "address": true,
+            "foreignDocumentFormalities": false,
+            "previousPassportsIfRequired": true
+          },
+          "feePaid": false
+        },
+        "residence": {
+          "thirdCountryRegime": true,
+          "entryRestrictionsClear": true,
+          "noReturnCommitmentClear": true,
+          "inSpain": true,
+          "residentInSpain": true,
+          "validIdentityDocument": true,
+          "competentOfficeAndApplication": true,
+          "criminalCertificateOriginOrResidence": true,
+          "securityDecision": "clear",
+          "nationalAlternatives": [],
+          "schooling": {
+            "children": []
+          }
+        },
+        "mobility": {},
+        "recovery": {},
+        "longTermCard": {},
+        "freeMovement": {},
+        "timeRecordsComplete": true,
+        "permits": [
+          {
+            "from": "2024-09-02",
+            "to": "2025-09-01",
+            "study": false
+          },
+          {
+            "from": "2025-09-02",
+            "to": "2027-08-31",
+            "study": false
+          }
+        ],
+        "trips": [],
+        "route": "ibero"
+      },
+      "assessment": [
+        "e980ff3b0f11cefdc886a15831df22f145997b8c9fd1662fe2f5455f822a650d",
+        "f4c8e215ef61506706b7ee2ec323ebe8bf790a664387230291ca7da93aee8206"
+      ]
+    },
+    {
+      "scenario": "uk",
+      "country": "uk",
+      "version": 1,
+      "stored": {
+        "version": 1,
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2025-01-15",
+        "screening": {
+          "criminality": "no",
+          "breach": "no",
+          "debt": "no"
+        },
+        "timeline": {
+          "dateOfBirth": "1995-08-12",
+          "nationality": "CHN",
+          "episodes": [
+            {
+              "route": "SKILLED_WORKER",
+              "role": "MAIN",
+              "validFrom": "2024-01-15",
+              "validTo": "2027-01-14",
+              "salary": 38000,
+              "socCode": "2134"
+            }
+          ],
+          "absences": [],
+          "incomeYears": [
+            {
+              "taxYear": "2023-24",
+              "earnings": 8500
+            },
+            {
+              "taxYear": "2024-25",
+              "earnings": 38000
+            }
+          ],
+          "benefits": [],
+          "relationships": [],
+          "english": {
+            "cefrLevel": "B1"
+          },
+          "criminalRecord": [],
+          "immigrationBreaches": [],
+          "governmentDebt": {
+            "outstanding": false
+          }
+        }
+      },
+      "shared": {
+        "version": 1,
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2025-01-15",
+        "screening": {
+          "criminality": "no",
+          "breach": "no",
+          "debt": "no"
+        },
+        "timeline": {
+          "dateOfBirth": "1995-08-12",
+          "nationality": "CHN",
+          "episodes": [
+            {
+              "route": "SKILLED_WORKER",
+              "role": "MAIN",
+              "validFrom": "2024-01-15",
+              "validTo": "2027-01-14",
+              "socCode": "2134",
+              "salary": 38000
+            }
+          ],
+          "absences": [],
+          "incomeYears": [
+            {
+              "taxYear": "2023-24",
+              "earnings": 8500
+            }
+          ],
+          "benefits": [],
+          "relationships": [],
+          "english": {
+            "cefrLevel": "B1"
+          },
+          "criminalRecord": [],
+          "immigrationBreaches": [],
+          "governmentDebt": {
+            "outstanding": false
+          }
+        }
+      },
+      "assessment": [
+        "f9d809676ff410d6d02b0874691876b1e20ae235b4d2587dcbb7990d9b950dc7",
+        "9c347c71b187b89aac04f4d2689ef2d07237fc5dfc53b261468c7dc3c54b081c"
+      ]
+    },
+    {
+      "scenario": "us",
+      "country": "us",
+      "version": 1,
+      "stored": {
+        "version": 1,
+        "step": 13,
+        "completed": true,
+        "simulationDate": "2026-03-02",
+        "pathway": "US-NATURALIZATION",
+        "dateOfBirth": "1993-04-18",
+        "permanentResident": "2023-06-15",
+        "conditional": "none",
+        "trips": [
+          {
+            "departed": "2024-12-20",
+            "returned": "2025-01-08"
+          }
+        ],
+        "stateResidenceFrom": "2017-08-20",
+        "naturalization": {
+          "lawfulAdmission": "cleared",
+          "removalProcess": "none",
+          "residenceThroughOath": true,
+          "english": "preparing",
+          "civics": "preparing",
+          "disability": {
+            "requested": false
+          },
+          "goodMoralCharacter": "cleared",
+          "murderConviction": false,
+          "aggravatedFelonyConvictedOn": "none",
+          "persecutionBar": false,
+          "statutoryPeriodCrime": {
+            "unclassifiedRecord": false,
+            "cimtCount": 0,
+            "convictionCount": 0,
+            "combinedSentenceMonths": 0,
+            "confinementDays": 0,
+            "controlledSubstance": "none",
+            "duiCount": 0
+          },
+          "otherGmcBar": "cleared",
+          "falseOralTestimony": false,
+          "benefitsAndSupport": "clear",
+          "constitutionalAttachment": true,
+          "party": {
+            "membership": "none"
+          },
+          "selectiveService": "not-required",
+          "warDesertionOrAlienageExemption": "cleared",
+          "oath": "willing",
+          "titlesRenounced": true,
+          "truthfulApplication": true
+        },
+        "fees": {
+          "channel": "paper",
+          "relief": "none"
+        }
+      },
+      "assessment": [
+        "e10ee4fae0a8385a1a4f05ff0666edb7b19402ea3ccc1ca393ee2c7ed5ce59ce",
+        "181569b06afa8e192f4e2379d811e109803fbc64902159a798fbd987f592f172"
+      ]
+    },
+    {
+      "scenario": "ca-high",
+      "country": "ca",
+      "version": 1,
+      "stored": {
+        "version": 1,
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2026-12-02",
+        "goals": ["CA-QC-PSTQ"],
+        "answers": {
+          "quebec": {
+            "stream": "high"
+          }
+        }
+      },
+      "assessment": [
+        "7ba3afa3577ead1335f0ebe453a9a5f43f4029a68cbc77d7982ab639f31c85f9",
+        "7aa5c0f637c6d89bf4d86e5ca47c3c7166c8a7136c6d83a221ee153f09e893b6"
+      ]
+    },
+    {
+      "scenario": "ca-intermediate",
+      "country": "ca",
+      "version": 1,
+      "stored": {
+        "version": 1,
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2026-12-02",
+        "goals": ["CA-QC-PSTQ"],
+        "answers": {
+          "quebec": {
+            "stream": "intermediate"
+          }
+        }
+      },
+      "assessment": [
+        "f6c7a4ea800abc839fd6c3b2a2b16b1c12f7ca9102437d2d9c4e88b8070e63c7",
+        "a250196792d1b71a0dd23118367507c3009a7e7093463b2fcd6e1f0b62f7923e"
+      ]
+    },
+    {
+      "scenario": "ca-regulated",
+      "country": "ca",
+      "version": 1,
+      "stored": {
+        "version": 1,
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2026-12-02",
+        "goals": ["CA-QC-PSTQ"],
+        "answers": {
+          "quebec": {
+            "stream": "regulated"
+          }
+        }
+      },
+      "assessment": [
+        "5333bd7ff2e8b3f39b700f6303fe67256df1ba53080ecde8b14e8b7c134c1939",
+        "dddf50fb60a571ba763a7c72b7da28d2f4bb688e6c070fbd1a2fa38ee3a6d222"
+      ]
+    },
+    {
+      "scenario": "ca-talent",
+      "country": "ca",
+      "version": 1,
+      "stored": {
+        "version": 1,
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2026-12-02",
+        "goals": ["CA-QC-PSTQ"],
+        "answers": {
+          "quebec": {
+            "stream": "talent"
+          }
+        }
+      },
+      "assessment": [
+        "981b1644c37c5f31e248dd43f6d118f43a4102ca8d24185b204c3701aa358de2",
+        "31f2d63ae72992cb2b6d00bc5fae0f5ae63c4fdbdda2b2c4110693aee00896b7"
+      ]
+    }
+  ],
+  "untouchedLinks": {
+    "uk": "644898095f294ccb4a644b0cfd5ef6239f8cd53f3d4805a4617c9c219f839763",
+    "au": "9fab78eaf7ff76921bcfafbf5b621cacfd333aa49d57779570751a8ad0f0dcf5",
+    "nz": "8be8188512881f3cae38ff07fd70a51bc37f1115124c7417e78322dcc3537b0f",
+    "ca": "2242d1d78a07a1f8c58c0b52bd2c06956aa10e4f2896765dd73069cf34853d95",
+    "us": "64f2842e30ce606d98bbda404c66dbb6d80b12a0141dbc2b1df65c92c8e86f28",
+    "es": "b612e03b298a3a1e09332d5e62a5f39736c286b95e6fff509318c9d277c44d03",
+    "gr": "22a11dbc17c3b1281b0d497039a487cd825b69cc0d2243192f2728518ca1d755",
+    "ie": "7ecb6b5c344be207eca902686e01b9853fb72f575022336d52833bc4aa012655",
+    "pt": "2e506776ce691d71768a071dfdc21d741c12b74828782feb2eb8be4e89b37796",
+    "jp": "02fdac7bf3388de80b68f4e7e675712ea3b35a0703554a1f92277ef3c7910938",
+    "de": "92049ba4f66cbf6c286aa42a0d940c36d9c206a591b062d9655270ef7ff96be6",
+    "my": "c4cd6236e1987f8fd6e18abb7b323b00eb73f1a2e3c830a37d058c884683fb22"
+  }
+}

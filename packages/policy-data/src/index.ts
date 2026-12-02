@@ -54,6 +54,7 @@ export {
   ireland2026_11,
   irelandFull2026_11,
   irelandLtrTimelineSources,
+  irelandLtrRenewalGapSource,
   irelandLtrPendingRenewalSource,
 } from './parameters/ireland-2026-11';
 export { irelandGeneralScheme2026 } from './parameters/ireland-general-scheme-2026';

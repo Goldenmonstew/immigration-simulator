@@ -9,7 +9,10 @@ import {
   sourceLink,
   sourceLocatorPage,
 } from '../lib/source-link';
-import { sourcePages, sourceUrls } from '../lib/sources';
+import { readPageResult } from '../lib/page-result';
+import { sourceArchiveUrls, sourcePages, sourceUrls } from '../lib/sources';
+import { linkedResultDraft } from '../lib/share';
+import { readStoredDraft } from '../lib/storage';
 import type { CountryDraft, CountryModule } from '../lib/country-module';
 import { australiaModule } from '../lib/australia-module';
 import { canadaModule } from '../lib/canada-module';
@@ -24,6 +27,8 @@ import { siteCountries, type CountryId } from '../lib/site-countries';
 import { spainModule } from '../lib/spain-module';
 import { ukModule } from '../lib/uk-module';
 import { unitedStatesModule } from '../lib/united-states-module';
+import main from './fixtures/source-links-task169-main.json';
+import { assessmentHashBeforeTask169 } from './source-link-baseline';
 
 type AssessmentModule = Pick<
   CountryModule<CountryDraft, never>,
@@ -172,6 +177,76 @@ function references(country: AssessmentModule) {
   return new Map(refs.map((ref) => [JSON.stringify(ref), ref])).values();
 }
 
+test.each(main.cases)(
+  '$scenario reopens completed origin/main drafts and links with the baseline assessment',
+  ({ country: id, version, stored, shared, assessment }) => {
+    const country = countries[id as CountryId] as unknown as CountryModule<
+      CountryDraft,
+      never
+    >;
+    // The envelope is the payload of a link written by origin/main.
+    const encoded = Buffer.from(
+      JSON.stringify({ country: id, v: version, draft: shared ?? stored }),
+    ).toString('base64url');
+    const saved = readStoredDraft(country, stored);
+    const comparison = linkedResultDraft(country, `#draft=${encoded}`)?.draft;
+    expect(saved?.completed).toBe(true);
+    expect(comparison?.completed).toBe(true);
+    expect(linkedResultDraft(country, `#s=${encoded}`)?.draft?.completed).toBe(
+      true,
+    );
+    for (const input of [saved!, encoded, comparison!]) {
+      expect(
+        locales.map((locale) => {
+          const { result } = readPageResult(country, locale, input, 'refresh');
+          expect(result).toBeDefined();
+          return assessmentHashBeforeTask169(result);
+        }),
+      ).toEqual(assessment);
+    }
+  },
+);
+
+// Gazette arts. 31 and 32.1 start on p3, arts. 32.3 and 32.6 on p4,
+// and arts. 32.11 and 32.13 on p5 (SRC-278e).
+const pstqArticlePages: Readonly<Record<string, number>> = {
+  'PSTQ Gazette, arts.31, 32.1': 3,
+  'PSTQ Gazette, art.32.1 para.3': 3,
+  'PSTQ Gazette, arts.32.3, 32.6, 32.11': 4,
+  'PSTQ Gazette, arts.32.3–32.5': 4,
+  'PSTQ Gazette, arts.32.6–32.10': 4,
+  'PSTQ Gazette, arts.32.11–32.12': 5,
+  'PSTQ Gazette, arts.32.13–32.14': 5,
+};
+
+function pstqArticlePage({ srcId, locator }: SourceRef) {
+  return srcId === 'SRC-278'
+    ? pstqArticlePages[locator.split(', printed', 1)[0]]
+    : undefined;
+}
+
+test.each(siteCountries)(
+  '$id keeps origin/main link targets outside the task 169 corrections',
+  ({ id }) => {
+    const country: AssessmentModule = countries[id];
+    const unchanged = [...references(country)]
+      .filter(
+        (ref) =>
+          ref.srcId !== 'SRC-336' &&
+          !(ref.srcId === 'SRC-115' && ref.locator.startsWith('第69号')) &&
+          (pstqArticlePage(ref) ?? 3) === 3,
+      )
+      .map((ref) => {
+        const url = sourceLink(ref, country.policy.sourceUrls);
+        const archive = url && sourceArchiveUrls[sourceDocumentUrl(url)];
+        return [ref, archive ? archive + new URL(url!).hash : url];
+      });
+    expect(
+      createHash('sha256').update(JSON.stringify(unchanged)).digest('hex'),
+    ).toBe(main.untouchedLinks[id]);
+  },
+);
+
 // The exceptions are physical PDF pages for locators citing printed gazette
 // pagination, and one IRCC disclosure where the question follows two cover pages.
 const physicalPageCases: Record<
@@ -230,7 +305,9 @@ test.each(siteCountries)(
         continue;
       const document = sourceDocumentUrl(url);
       const expected =
-        physicalPageCases[srcId]?.(page, document, locator) ?? page;
+        pstqArticlePage(reference) ??
+        physicalPageCases[srcId]?.(page, document, locator) ??
+        page;
       if (new URL(url).hash !== '#page=' + expected)
         failures.push(
           label + ' → ' + url + ' (expected page ' + expected + ')',
@@ -240,20 +317,79 @@ test.each(siteCountries)(
   },
 );
 
-test('selected subpages are grounded in the official register', () => {
+test('every address, including entries without a selector, is registered under its own SRC', () => {
   const register = readFileSync(
     new URL('../../../docs/SOURCES.md', import.meta.url),
     'utf8',
   );
-  const failures = Object.entries(sourcePages).flatMap(([id, entries]) =>
-    entries.flatMap(([selector, url]) =>
-      selector && !register.includes(sourceDocumentUrl(url))
-        ? [id + ' ' + url]
-        : [],
+  const registered = new Map<string, Set<string>>();
+  let sectionId: string | undefined;
+  for (const line of register.split('\n')) {
+    if (line.startsWith('#')) {
+      sectionId = /^#+ (SRC-\d{3}) (?![/／]|至 )/.exec(line)?.[1];
+      continue;
+    }
+    const id =
+      /^\| (SRC-\d{3}) \|/.exec(line)?.[1] ??
+      /^(?:- )?(?:\*\*)?(SRC-\d{3})[a-z]?(?=\*\*|[ ·：:（])/.exec(line)?.[1] ??
+      sectionId;
+    if (!id) continue;
+    const docs = registered.get(id) ?? new Set<string>();
+    // Keep balanced parentheses in addresses and stop at Markdown delimiters.
+    for (const [url] of line.matchAll(
+      /https:\/\/(?:[^\s<>`[\]()（）。，、；]|\([^()\s]*\))+/g,
+    )) {
+      docs.add(sourceDocumentUrl(url.replace(/[.,]+$/, '')));
+    }
+    registered.set(id, docs);
+  }
+  const addresses = [
+    ...Object.entries(sourceUrls),
+    ...Object.entries(sourcePages).flatMap(([id, entries]) =>
+      entries.map(([, url]) => [id, url] as const),
     ),
-  );
+  ];
+  const failures = addresses.flatMap(([id, url]) => {
+    const original = sourceDocumentUrl(url);
+    return [original, sourceArchiveUrls[original]]
+      .filter((target) => target && !registered.get(id)?.has(target))
+      .map((target) => id + ' ' + target);
+  });
   expect(failures).toEqual([]);
 });
+
+test.each([
+  ['regulated', 'CA-R60', 3],
+  ['regulated', 'CA-R62', 3],
+  ['regulated', 'CA-R64', 4],
+  ['high', 'CA-R65', 4],
+  ['intermediate', 'CA-R66', 4],
+  ['regulated', 'CA-R67', 5],
+  ['talent', 'CA-R68', 5],
+] as const)(
+  'PSTQ %s check %s opens the first cited article on page %i',
+  (stream, id, page) => {
+    const result = canadaModule.run(
+      {
+        ...canadaModule.createDraft(),
+        goals: ['CA-QC-PSTQ'],
+        answers: { quebec: { stream } },
+      },
+      'en',
+    );
+    const check = result.columns
+      .flatMap(({ pathways }) => pathways.flatMap(({ checks }) => checks))
+      .find((check) => check.id === id);
+    const citation = check?.sources.find(
+      ({ srcId, locator }) =>
+        srcId === 'SRC-278' && locator.startsWith('PSTQ Gazette, '),
+    );
+    expect(citation).toBeDefined();
+    expect(sourceLink(citation!, canadaModule.policy.sourceUrls)).toMatch(
+      new RegExp(`/80921\\.pdf#page=${page}$`),
+    );
+  },
+);
 
 test.each<[SourceRef, string]>([
   [
@@ -281,7 +417,19 @@ test.each<[SourceRef, string]>([
     '20240100049.pdf#page=50',
   ],
   [
+    { srcId: 'SRC-115', locator: '第48号 (p5)' },
+    'download?seqNo=0000321729#page=5',
+  ],
+  [
     { srcId: 'SRC-115', locator: '第63号 (p7)' },
+    'download?seqNo=0000321729#page=7',
+  ],
+  [
+    { srcId: 'SRC-115', locator: '第69号 (p7)' },
+    'download?seqNo=0000321729#page=7',
+  ],
+  [
+    { srcId: 'SRC-115', locator: '第69号 (p8)' },
     'download?seqNo=0000321729#page=7',
   ],
   [
@@ -294,14 +442,6 @@ test.each<[SourceRef, string]>([
   ],
   [{ srcId: 'SRC-236', locator: 'Appendix 23' }, '#/showid/89666'],
   [{ srcId: 'SRC-261', locator: 'IRPR ss.61–62' }, 'XML/SOR-2002-227.xml'],
-  [
-    {
-      srcId: 'SRC-278',
-      locator:
-        'PSTQ Gazette, arts.31, 32.1, printed pp.4959–4961 (PDF pp.3–5); MIFI exigences',
-    },
-    '80921.pdf#page=3',
-  ],
   [
     { srcId: 'SRC-380', locator: 'S.I. 498/2023 Form 11 §5' },
     '2023/si/498/made/en/print',
