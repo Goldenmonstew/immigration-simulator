@@ -66,6 +66,7 @@ export {
 export { japanRevocation2027_04 } from './parameters/japan-revocation-2027-04';
 export {
   japanFamilyStay2027_04,
+  japanFamilyStayIntendedOptions,
   japanFamilyStaySponsorOptions,
 } from './parameters/japan-family-stay-2027-04';
 export {

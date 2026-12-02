@@ -135,6 +135,10 @@ const messages = {
     '请按 {date} 当天担保人在日本实际持有的在留资格作答。评估未来日期时，请填写该情景下担保人届时持有的资格。其他合资格类别包括留学等，请先对照入管法別表第一の四确认。',
     'Use the sponsor’s status of residence in Japan on {date}. For a future scenario, enter the status the sponsor would hold on that date. Other qualifying categories include Student. Check Appended Table I(4) of the Immigration Control Act first.',
   ],
+  'jp.form.familyStayIntendedDate': [
+    '请填写本次同时申请中担保人在 {date} 拟申请的在留资格。其他合资格类别包括留学等，请先对照入管法別表第一の四确认。',
+    'Enter the status of residence the sponsor is applying for in the simultaneous COE application on {date}. Other qualifying categories include Student. Check Appended Table I(4) of the Immigration Control Act first.',
+  ],
   'jp.form.familyStaySponsorRecheck': [
     '已保留 {date} 的答案。请为新评估日重新确认担保资格。',
     'Your answer for {date} is saved. Confirm the sponsor’s status for the new assessment date.',
@@ -146,6 +150,14 @@ const messages = {
   'jp.field.familyStaySponsor': [
     '担保人在留资格',
     'Sponsor’s status of residence',
+  ],
+  'jp.field.familyStaySimultaneousCoe': [
+    '担保人与家属是否同时申请在留資格認定証明書（COE）？',
+    'Are the sponsor and dependent applying for Certificates of Eligibility (COEs) together?',
+  ],
+  'jp.field.familyStayIntended': [
+    '担保人拟取得的在留资格',
+    'Status of residence the sponsor is applying for',
   ],
   'jp.form.familyStayPendingDates': [
     '针对 {filing} 递交的家族滞在申请，请按模拟日 {simulation} 的审理状态作答。',
@@ -162,6 +174,10 @@ const messages = {
   'jp.option.familyStayNoQualifyingStatus': [
     '明确没有符合法定范围的在留资格',
     'Confirmed to have no status within the statutory sponsor scope',
+  ],
+  'jp.option.familyStayOtherExcluded': [
+    '其他已确认不属于法定担保范围的在留资格',
+    'Another status confirmed to be outside the statutory sponsor scope',
   ],
   'jp.form.prIdentity': ['身份与家庭', 'Identity and family'],
   'jp.form.prConduct': [

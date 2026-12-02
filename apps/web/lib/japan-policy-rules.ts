@@ -555,6 +555,7 @@ export const japanRevocationRules = [
   reformRule(
     'jp.family-stay.sponsor-status',
     [
+      japanFamilyStay2027_04.simultaneousCoeSource,
       ...japanFamilyStay2027_04.sponsorScope.sources,
       ...japanFamilyStay2027_04.effectiveFrom.sources,
     ],

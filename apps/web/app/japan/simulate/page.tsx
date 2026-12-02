@@ -5,6 +5,7 @@ import {
   japanFamilyStayPendingOn,
   japanFamilyStayPendingWindow,
   japanFamilyStaySelected,
+  japanFamilyStaySponsorFields,
   japanFamilyStaySponsorOn,
   japanRevocationAnswersAsOf,
   japanRevocationEvidenceDay,
@@ -31,7 +32,9 @@ import {
 } from '../../../lib/japan-draft';
 import {
   basicFields,
+  familyStayIntendedField,
   familyStayPendingField,
+  familyStaySimultaneousCoeField,
   familyStaySponsorField,
   natRouteFields,
   natSections,
@@ -182,7 +185,11 @@ function JapanStep({ draft: stored, errors, update: save }: StepProps) {
   const routes = { pr: pr.routes, nat: nat.routes, travel: active.reentry };
   const familyStay = japanFamilyStaySelected(draft);
   const familyStayDay = draft.applicationDate ?? draft.simulationDate;
+  const sponsorFields = japanFamilyStaySponsorFields(draft);
   const familyStaySponsor = japanFamilyStaySponsorOn(draft);
+  const recordedSponsorDay =
+    sponsorFields && draft.familyStay?.[sponsorFields.on];
+  const simultaneousCoe = sponsorFields?.status === 'intendedStatus';
   const familyStayWindow = japanFamilyStayPendingWindow(draft);
   const familyStayPending = japanFamilyStayPendingOn(draft);
   const routeError =
@@ -482,37 +489,56 @@ function JapanStep({ draft: stored, errors, update: save }: StepProps) {
               </div>
             </fieldset>
           </fieldset>
-          {familyStay && (
+          {sponsorFields && (
             <section className={styles.section}>
-              <p>
-                {t('jp.form.familyStaySponsorDate').replace(
-                  '{date}',
-                  familyStayDay || t('jp.form.unknown'),
-                )}
-              </p>
-              {draft.familyStay?.sponsorStatus !== undefined &&
-                draft.familyStay.sponsorStatusOn &&
-                familyStaySponsor === undefined && (
-                  <p>
-                    {t('jp.form.familyStaySponsorRecheck').replace(
-                      '{date}',
-                      draft.familyStay.sponsorStatusOn,
-                    )}
-                  </p>
-                )}
               <EvidenceFields
-                fields={[familyStaySponsorField]}
+                fields={[familyStaySimultaneousCoeField]}
                 prefix="jp-family-stay"
-                values={{ sponsorStatus: familyStaySponsor }}
+                values={{ simultaneousCoe: draft.familyStay?.simultaneousCoe }}
                 errors={errors}
                 change={(_, value) =>
                   update({
                     familyStay: {
                       ...draft.familyStay,
-                      sponsorStatus: value as NonNullable<
+                      simultaneousCoe: value as boolean | undefined,
+                    },
+                  })
+                }
+              />
+              <p>
+                {t(
+                  simultaneousCoe
+                    ? 'jp.form.familyStayIntendedDate'
+                    : 'jp.form.familyStaySponsorDate',
+                ).replace('{date}', familyStayDay || t('jp.form.unknown'))}
+              </p>
+              {draft.familyStay?.[sponsorFields.status] !== undefined &&
+                recordedSponsorDay &&
+                familyStaySponsor === undefined && (
+                  <p>
+                    {t('jp.form.familyStaySponsorRecheck').replace(
+                      '{date}',
+                      recordedSponsorDay,
+                    )}
+                  </p>
+                )}
+              <EvidenceFields
+                fields={[
+                  simultaneousCoe
+                    ? familyStayIntendedField
+                    : familyStaySponsorField,
+                ]}
+                prefix="jp-family-stay"
+                values={{ [sponsorFields.status]: familyStaySponsor }}
+                errors={errors}
+                change={(_, value) =>
+                  update({
+                    familyStay: {
+                      ...draft.familyStay,
+                      [sponsorFields.status]: value as NonNullable<
                         JapanDraft['familyStay']
-                      >['sponsorStatus'],
-                      sponsorStatusOn:
+                      >[typeof sponsorFields.status],
+                      [sponsorFields.on]:
                         value !== undefined && validDate(familyStayDay)
                           ? familyStayDay
                           : undefined,

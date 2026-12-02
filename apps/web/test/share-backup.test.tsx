@@ -1,5 +1,5 @@
 import { isValidElement, type ReactElement, type ReactNode } from 'react';
-import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { afterEach, assert, beforeEach, expect, test, vi } from 'vitest';
 import type { CountryResult } from '@uk-immigration/engine';
 import { earnedSettlement2026_11 } from '@uk-immigration/policy-data';
 import { ResultPage } from '../components/result-page';
@@ -587,15 +587,17 @@ function verifyComparison<D extends CountryDraft, K>(
   (controls().update as (patch: Partial<K>) => void)(restoreDate);
   lab.settle();
   expect(controls().errors).toEqual({});
-  expect(
-    status(
-      readPageResult(country, 'en', controls().afterDraft as D, 'preview')
-        .result,
-    ),
-  ).toBe(before);
+  const restored = readPageResult(
+    country,
+    'en',
+    controls().afterDraft as D,
+    'preview',
+  ).result;
+  expect(status(restored)).toBe(before);
   expect(draftStorage(country).draft?.simulationDate).toBe(
     submitted.simulationDate,
   );
+  return { restored, share: result.props.share };
 }
 
 test('UK comparison restores the earnings check after returning to the original date', () => {
@@ -655,6 +657,78 @@ test('Japan comparison restores the continuous-stay check after returning to the
     (draft) => draft.naturalisation.evidence.livelihoodConfirmed,
   );
 });
+
+test.each([false, true])(
+  'Japan result comparison restores dated family stay evidence (simultaneous COE: %s)',
+  async (simultaneousCoe) => {
+    const filing = '2027-03-31';
+    const simulation = '2027-04-02';
+    const original: JapanDraft = {
+      ...jp.createDraft(),
+      completed: true,
+      simulationDate: simulation,
+      applicationDate: filing,
+      familyStay: {
+        selected: true,
+        simultaneousCoe,
+        ...(simultaneousCoe
+          ? { intendedStatus: 'transfer', intendedStatusOn: filing }
+          : { sponsorStatus: 'transfer', sponsorStatusOn: filing }),
+        pending: false,
+        pendingOn: simulation,
+        pendingForFilingOn: filing,
+      },
+    };
+    const sponsor = 'jp.family-stay.sponsor-status';
+    const transition = 'jp.family-stay.pending-transition';
+    const submitted = { ...original, applicationDate: '2027-04-01' };
+    expect(checkStatus(jp.run(original, 'en'), sponsor)).toBe('MET');
+    expect(checkStatus(jp.run(submitted, 'en'), sponsor)).toBe('UNKNOWN');
+    expect(
+      checkStatus(
+        jp.run(
+          {
+            ...original,
+            familyStay: { ...original.familyStay, pending: undefined },
+          },
+          'en',
+        ),
+        transition,
+      ),
+    ).toBe('UNKNOWN');
+    const { restored, share } = verifyComparison(
+      jp,
+      original,
+      submitted,
+      { applicationDate: filing },
+      sponsor,
+      (draft) =>
+        simultaneousCoe
+          ? draft.familyStay?.intendedStatus
+          : draft.familyStay?.sponsorStatus,
+    );
+    expect(checkStatus(restored, sponsor)).toBe('MET');
+    expect(checkStatus(restored, transition)).toBeUndefined();
+
+    assert(isValidElement<{ country: typeof jp; draft: JapanDraft }>(share));
+    const writeText = vi.fn<(url: string) => Promise<void>>(async () => {});
+    vi.stubGlobal('navigator', { clipboard: { writeText } });
+    const sharing = mount(() => ShareLink(share.props));
+    sharing.settle();
+    const [copy] = sharing.find(
+      (element) => element.props.children === t('share.copy', 'en'),
+    );
+    await (copy.props.onClick as () => Promise<void>)();
+    const hash = new URL(writeText.mock.calls[0][0]).hash;
+    expect(hash).toMatch(/^#s=[\w-]+$/);
+    const encoded = hash.slice('#s='.length);
+    const expected = { selected: true, simultaneousCoe };
+    expect(
+      JSON.parse(Buffer.from(encoded, 'base64url').toString()).draft.familyStay,
+    ).toEqual(expected);
+    expect(decodeDraft(jp, encoded)?.familyStay).toEqual(expected);
+  },
+);
 
 test('US comparison restores the issuance check after returning to the original decision date', () => {
   const original = {

@@ -202,6 +202,7 @@ export {
   japanFamilyStayPendingOn,
   japanFamilyStayPendingWindow,
   japanFamilyStaySelected,
+  japanFamilyStaySponsorFields,
   japanFamilyStaySponsorOn,
   type JpFamilyStayEvidence,
 } from './japan-full-family-stay';

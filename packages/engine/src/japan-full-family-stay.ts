@@ -1,5 +1,6 @@
 import {
   japanFamilyStay2027_04,
+  japanFamilyStayIntendedOptions,
   japanFamilyStaySponsorOptions,
 } from '@uk-immigration/policy-data';
 import {
@@ -12,8 +13,11 @@ import type { IsoDate } from './types';
 
 export interface JpFamilyStayEvidence {
   selected?: boolean;
+  simultaneousCoe?: boolean;
   sponsorStatus?: (typeof japanFamilyStaySponsorOptions)[number];
   sponsorStatusOn?: IsoDate;
+  intendedStatus?: (typeof japanFamilyStayIntendedOptions)[number];
+  intendedStatusOn?: IsoDate;
   pending?: boolean;
   pendingOn?: IsoDate;
   pendingForFilingOn?: IsoDate;
@@ -32,11 +36,20 @@ export function japanFamilyStaySelected(
   return req.familyStay?.selected === true;
 }
 
+export function japanFamilyStaySponsorFields(
+  req: Pick<FamilyStayRequest, 'familyStay'>,
+) {
+  if (!japanFamilyStaySelected(req)) return undefined;
+  return req.familyStay?.simultaneousCoe === true
+    ? ({ status: 'intendedStatus', on: 'intendedStatusOn' } as const)
+    : ({ status: 'sponsorStatus', on: 'sponsorStatusOn' } as const);
+}
+
 export function japanFamilyStaySponsorOn(req: FamilyStayRequest) {
+  const fields = japanFamilyStaySponsorFields(req);
   const date = req.applicationDate ?? req.simulationDate;
-  return japanFamilyStaySelected(req) &&
-    req.familyStay?.sponsorStatusOn === date
-    ? req.familyStay.sponsorStatus
+  return fields && req.familyStay?.[fields.on] === date
+    ? req.familyStay?.[fields.status]
     : undefined;
 }
 
@@ -64,16 +77,20 @@ export function japanFamilyStayPendingOn(req: FamilyStayRequest) {
 
 export function assessJapanFamilyStay(req: JpFullContext & FamilyStayRequest) {
   const { date, L } = filingContext(req);
-  const { effectiveFrom, sponsorScope } = japanFamilyStay2027_04;
+  const { effectiveFrom, sponsorScope, simultaneousCoeSource } =
+    japanFamilyStay2027_04;
   const { qualifyingOptions, excludedBefore, excludedFrom, introducedFrom } =
     sponsorScope.value;
   const amended = date >= effectiveFrom.value;
+  const simultaneous =
+    japanFamilyStaySponsorFields(req)?.status === 'intendedStatus';
   const sponsor = japanFamilyStaySponsorOn(req);
   const notYetAvailable =
     !amended && introducedFrom.some((status) => status === sponsor);
   const allowed =
     notYetAvailable ||
     sponsor === 'familyStayNoQualifyingStatus' ||
+    sponsor === 'familyStayOtherExcluded' ||
     (amended ? excludedFrom : excludedBefore).some(
       (status) => status === sponsor,
     )
@@ -91,17 +108,23 @@ export function assessJapanFamilyStay(req: JpFullContext & FamilyStayRequest) {
         `Under the pre-amendment provision, Specified Skilled Worker (i) and Technical Intern Training are already excluded. Intra-company Transferee (ii) and Employment for Skill Development can only be held from ${effectiveFrom.value}.`,
       );
   let evidenceNote = '';
-  if (allowed === undefined)
+  if (simultaneous && allowed === undefined)
+    evidenceNote = L(
+      `请确认本次同时申请中担保人在 ${date} 拟申请的在留资格。`,
+      `Confirm the status of residence the sponsor is applying for in the simultaneous COE application on ${date}.`,
+    );
+  else if (allowed === undefined)
     evidenceNote = L(
       `请确认担保人在 ${date} 当天实际持有的在留资格。`,
       `Confirm the status of residence held by the sponsor on ${date}.`,
     );
-  else if (notYetAvailable)
+  else if (!simultaneous && notYetAvailable)
     evidenceNote = L(
       '所选资格在评估日尚未设立。',
       'The selected status did not yet exist on the assessment date.',
     );
   else if (
+    !simultaneous &&
     amended &&
     (sponsor === 'technicalIntern1' || sponsor === 'technicalIntern2or3')
   )
@@ -112,22 +135,38 @@ export function assessJapanFamilyStay(req: JpFullContext & FamilyStayRequest) {
   const checks = [
     check(
       'jp.family-stay.sponsor-status',
-      req.applicationDate
+      simultaneous
         ? L(
-            '递交日的担保资格属于法定范围',
-            'Sponsor’s status on the filing date falls within the statutory scope',
+            '同时申请 COE 时，担保人拟取得的资格属于法定范围',
+            'Proposed sponsor status for simultaneous COE applications falls within the statutory scope',
           )
-        : L(
-            '担保资格属于法定范围',
-            'Sponsor’s status falls within the statutory scope',
-          ),
+        : req.applicationDate
+          ? L(
+              '递交日的担保资格属于法定范围',
+              'Sponsor’s status on the filing date falls within the statutory scope',
+            )
+          : L(
+              '担保资格属于法定范围',
+              'Sponsor’s status falls within the statutory scope',
+            ),
       allowed,
       [
+        ...(simultaneous ? [simultaneousCoeSource] : []),
         sponsorScope.sources[amended ? 1 : 0],
         sponsorScope.sources[2],
         ...effectiveFrom.sources,
       ],
-      [scope, evidenceNote].filter(Boolean).join(' '),
+      [
+        simultaneous &&
+          L(
+            '入管庁指引要求同时申请时填写担保人拟取得的在留资格。此项评估以担保人最终获发所填资格为前提。',
+            'ISA guidance calls for the sponsor’s proposed status in simultaneous applications. This check assumes the sponsor is granted that status.',
+          ),
+        scope,
+        evidenceNote,
+      ]
+        .filter(Boolean)
+        .join(' '),
       ['PD-540'],
     ),
   ];
@@ -164,9 +203,14 @@ export function assessJapanFamilyStay(req: JpFullContext & FamilyStayRequest) {
   );
   pathway.summary +=
     ' ' +
-    L(
-      `受扶养配偶或子女的担保人在留资格按 ${date} 当天生效的条文核对。`,
-      `The sponsor’s status for a dependent spouse or child is checked under the provision in force on ${date}.`,
-    );
+    (simultaneous
+      ? L(
+          `担保人与家属同时申请 COE 时，按 ${date} 生效的条文核对拟取得的担保资格。`,
+          `For simultaneous COE applications, the proposed sponsor status is checked under the provision in force on ${date}.`,
+        )
+      : L(
+          `受扶养配偶或子女的担保人在留资格按 ${date} 当天生效的条文核对。`,
+          `The sponsor’s status for a dependent spouse or child is checked under the provision in force on ${date}.`,
+        ));
   return pathway;
 }

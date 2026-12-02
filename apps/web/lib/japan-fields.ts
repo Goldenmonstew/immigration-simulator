@@ -3,6 +3,7 @@ import {
   japanRevocationExclusion,
 } from '@uk-immigration/engine';
 import {
+  japanFamilyStayIntendedOptions,
   japanFamilyStaySponsorOptions,
   japanFull2026_11,
   japanRevocation2027_04,
@@ -100,14 +101,25 @@ export const familyStaySponsorField = {
   ...choice('familyStaySponsor', japanFamilyStaySponsorOptions),
   name: 'sponsorStatus',
 };
+export const familyStaySimultaneousCoeField = {
+  ...bool('familyStaySimultaneousCoe'),
+  name: 'simultaneousCoe',
+};
+export const familyStayIntendedField = {
+  ...choice('familyStayIntended', japanFamilyStayIntendedOptions),
+  name: 'intendedStatus',
+};
 export const familyStayPendingField = {
   ...bool('familyStayPending'),
   name: 'pending',
 };
 export const familyStayFields = [
   { ...bool('familyStaySelected'), name: 'selected' },
+  familyStaySimultaneousCoeField,
   familyStaySponsorField,
   { ...date('familyStaySponsor'), name: 'sponsorStatusOn' },
+  familyStayIntendedField,
+  { ...date('familyStayIntended'), name: 'intendedStatusOn' },
   familyStayPendingField,
   { ...date('familyStayPending'), name: 'pendingOn' },
   { ...date('familyStayPending'), name: 'pendingForFilingOn' },

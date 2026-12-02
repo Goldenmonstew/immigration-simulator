@@ -4,6 +4,7 @@ import {
   isJapanReturnComparison,
   japanFamilyStayPendingOn,
   japanFamilyStaySelected,
+  japanFamilyStaySponsorFields,
   japanFamilyStaySponsorOn,
   japanOrdinaryFiling,
   japanRevocationAnswerKeys,
@@ -477,16 +478,20 @@ export function activeJapanAnswers(draft: JapanDraft): JapanDraft {
 export function shareJapanAnswers(draft: JapanDraft): JapanDraft {
   const active = activeJapanAnswers(draft);
   const evidence = active.familyStay;
-  if (!evidence) return active;
+  const fields = japanFamilyStaySponsorFields(active);
+  if (!evidence || !fields) return active;
   const sponsorStatus = japanFamilyStaySponsorOn(active);
   const pending = japanFamilyStayPendingOn(active);
   return {
     ...active,
     familyStay: {
       selected: true,
+      ...(evidence.simultaneousCoe !== undefined && {
+        simultaneousCoe: evidence.simultaneousCoe,
+      }),
       ...(sponsorStatus !== undefined && {
-        sponsorStatus,
-        sponsorStatusOn: evidence.sponsorStatusOn,
+        [fields.status]: sponsorStatus,
+        [fields.on]: evidence[fields.on],
       }),
       ...(pending !== undefined && {
         pending,

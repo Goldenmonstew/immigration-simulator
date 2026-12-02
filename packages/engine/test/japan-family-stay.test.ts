@@ -67,6 +67,83 @@ test.each([
 );
 
 test.each([
+  ['transfer', 'MET'],
+  ['specifiedSkilled2', 'MET'],
+  ['familyStayOtherQualified', 'MET'],
+  ['specifiedSkilled1', 'NOT_MET'],
+  ['technicalIntern1', 'NOT_MET'],
+  ['technicalIntern2or3', 'NOT_MET'],
+  ['transfer2', 'NOT_MET'],
+  ['ikuseiShuro', 'NOT_MET'],
+  ['familyStayOtherExcluded', 'NOT_MET'],
+  [undefined, 'UNKNOWN'],
+] as const)(
+  'SRC-673: simultaneous COE evaluates proposed status %s',
+  (intendedStatus, expected) => {
+    for (const date of [before, from, after]) {
+      for (const intendedStatusOn of [date, undefined, '2027-03-30']) {
+        const result = evaluateJapanFull({
+          ...base,
+          simulationDate: date,
+          applicationDate: date,
+          familyStay: {
+            selected: true,
+            simultaneousCoe: true,
+            sponsorStatus: 'familyStayNoQualifyingStatus',
+            sponsorStatusOn: date,
+            intendedStatus,
+            intendedStatusOn,
+          },
+        });
+        const [condition] = result.columns[0].pathways[0].checks;
+        expect(condition.status).toBe(
+          intendedStatusOn === date ? expected : 'UNKNOWN',
+        );
+        expect(condition.sources).toEqual(
+          expect.arrayContaining([
+            japanFamilyStay2027_04.simultaneousCoeSource,
+            expect.objectContaining({
+              srcId: date < from ? 'SRC-110' : 'SRC-441',
+            }),
+          ]),
+        );
+        expect(condition.title).toContain('simultaneous COE');
+        expect(condition.explanation).toContain(
+          'assumes the sponsor is granted',
+        );
+        if (!intendedStatus || intendedStatusOn !== date)
+          expect(condition.pendingDetails).toEqual(['PD-540']);
+      }
+    }
+  },
+);
+
+test.each([undefined, false])(
+  'existing sponsor assessment ignores proposed status when simultaneous COE is %s',
+  (simultaneousCoe) => {
+    const existing: JpFullRequest = {
+      ...base,
+      familyStay: {
+        selected: true,
+        sponsorStatus: 'transfer',
+        sponsorStatusOn: from,
+      },
+    };
+    expect(
+      evaluateJapanFull({
+        ...existing,
+        familyStay: {
+          ...existing.familyStay,
+          simultaneousCoe,
+          intendedStatus: 'familyStayOtherExcluded',
+          intendedStatusOn: from,
+        },
+      }),
+    ).toEqual(evaluateJapanFull(existing));
+  },
+);
+
+test.each([
   [before, before, false],
   [before, from, true],
   [before, after, true],

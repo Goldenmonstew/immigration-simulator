@@ -78,3 +78,40 @@
 ### 4. 发现与建议
 
 - PD-540 仍需主管机关明确跨施行日在审的家族滞在申请适用哪套规则。
+
+## 审核修正（review160-3）
+
+### 1. 做了什么
+
+建议的 commit（PROGRESS 2322）为 `Fix: 按拟取得的资格评估家族滞在同时申请 COE（review160-3）`。
+
+- 担保人与家属同时申请 COE 时，填写担保人拟取得的在留资格。引擎按递交日生效的法定范围判定，缺答或答项日期不匹配时显示 `UNKNOWN`。合资格的结果以担保人获发所填资格为前提。已在日持有资格的路径沿用原有结果。
+- 问卷、引擎和分享共用答项读取条件。两种担保资格答案与在审答案各自保存，改期或切换填法时仍可在本机恢复。公开分享过滤当前未参与评估的答项。
+- SRC-673 为入管庁线上填表指引第 2 节，印刷 p2（PDF p3）。法定担保范围见 SRC-110、SRC-441 別表第一の四「家族滞在」下欄，施行日与过渡见 SRC-555、SRC-672。[入管庁填表说明](https://www.moj.go.jp/isa/content/001356541.pdf#page=3)
+
+| 文件 | 内容 |
+| --- | --- |
+| `packages/policy-data/src/{index.ts,parameters/japan-family-stay-2027-04.ts}` | 拟取得资格选项与 SRC-673 原文定位。 |
+| `packages/engine/src/{index,japan-full-family-stay}.ts` | 按申请情形与证据日期读取担保资格。 |
+| `apps/web/app/japan/simulate/page.tsx`、`apps/web/i18n/countries/japan-form.ts`、`apps/web/lib/{japan-draft,japan-fields,japan-policy-rules,sources}.ts` | 双语问卷、分享过滤与可点击来源。 |
+| `packages/engine/test/japan-family-stay.test.ts`、`apps/web/test/{japan-questionnaire,share-backup}.test.tsx` | 表驱动覆盖类别、日期、缺答与否答，并从结果页打开对比及复制公开链接。 |
+| `docs/{SOURCES,pending-details}.md`、`docs/tasks/reports/160-jp-family-stay.md`、`PROGRESS.md` | 记录官方来源、已知限制与改动。 |
+
+### 2. 怎么验证的
+
+- `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 退出码 0。11,311 项通过，1 项跳过。覆盖从结果页进入对比、改回原日期恢复 `MET`、恢复明确否答后关闭 PD-540，以及复制的公开链接过滤两项失效答项。
+- `pnpm build`、`git diff --check` 和 `node scripts/check-sensitive.mjs --all` 通过。核对了日本问卷、结果、对比与政策页的静态产物，政策页含 SRC-673 链接。
+- 用 `git archive origin/main` 导出 `31c77293`，重新生成九组旧草稿、旧分享链接和中英文预期结果，与仓库中的回归基线逐项一致。
+- 用 `pdftotext -f 3 -l 3` 核对官方 PDF 第 2 节，与线上索引一致。`shasum -a 256` 核对下载文件，与 SRC-673 登记一致。
+
+### 3. 没做或没验证的
+
+- 浏览器、视觉验收及 e2e 由统筹执行。Git 暂存与提交由统筹执行。
+- 原站直取 PDF 返回 403，按官方 URL 从 Internet Archive 取回原件。`policy-sources/` 指向沙箱只读目录，`2026-12-02-jp-isa-online-application-entry.pdf` 已保存至 `<scratchpad>`，待统筹移入快照库。[存档原件](https://web.archive.org/web/20251205150217id_/https://www.moj.go.jp/isa/content/001356541.pdf)
+
+### 4. 发现与建议
+
+#### 已知限制
+
+- 家属申请人本人持旧技能実習资格、在施行前申请变更为家族滞在且施行时尚未处分的个案，按附則第8条第2項第1号沿用旧例。当前问卷无法识别这组事实，仍显示 `UNKNOWN`，已在 PD-540 备注。[衆議院修正法全文](https://www.shugiin.go.jp/internet/itdb_housei.nsf/html/housei/21320240621060.htm)
+- 担保人递交时不合资格、在审期间转为合资格身份时，递交日检查和路径汇总仍可能显示 `NOT_MET`，施行后处分规则在 PD-540 检查单独显示 `UNKNOWN`。路径汇总可能被读成处分结论。

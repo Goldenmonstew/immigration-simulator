@@ -1791,3 +1791,4 @@
 | # | 改动描述 | 涉及文件 |
 | --- | --- | --- |
 | 2481 | 任务 168 审核修正（review168-1）：对比入口绑定完整本机草稿快照，旧链接和其他浏览器只读取随链接携带的答项。补重开、再分享、西班牙旧草稿与日本跨标签页和午夜回归 | `apps/web/components/{gap-summary,result-page,site-shell}.tsx`、`apps/web/lib/whatif.ts`、`apps/web/test/share-backup.test.tsx`、`apps/e2e/tests/japan.spec.ts`、`docs/tasks/reports/168-compare-local-draft.md` |
+| 2322 | 任务 160 审核修正（review160-3）：按入管庁指引评估担保人与家属同时申请 COE 时拟取得的资格，独立保存两种答项，补结果页对比及公开分享回归，并记录 PD-540 已知限制。 | 日本家族滞在政策参数、引擎、Web 问卷与分享、回归测试、`docs/SOURCES.md`、`docs/pending-details.md`、`docs/tasks/reports/160-jp-family-stay.md` |

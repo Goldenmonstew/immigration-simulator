@@ -728,6 +728,7 @@ export const sourceUrls: Record<string, string> = {
   'SRC-671': 'https://api.et.gr/apiFEK/2/2024/2724/pdf',
   'SRC-672':
     'https://www.shugiin.go.jp/internet/itdb_housei.nsf/html/housei/21320240621060.htm',
+  'SRC-673': 'https://www.moj.go.jp/isa/content/001356541.pdf#page=3',
   'SRC-555': 'https://www.moj.go.jp/isa/03_00163.html',
   'SRC-556':
     'https://laws.e-gov.go.jp/api/2/law_data/356M50000010054_20270401_507M60000010045?response_format=xml&law_full_text_format=xml',

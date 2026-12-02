@@ -5,6 +5,10 @@ const table = '別表第一の四「家族滞在」下欄';
 export const japanFamilyStay2027_04 = {
   asOf: '2026-12-01',
   effectiveFrom: japanRevocation2027_04.values.effectiveFrom,
+  simultaneousCoeSource: {
+    srcId: 'SRC-673',
+    locator: '第2節「家族滞在（扶養者の在留カード番号等）」、印刷p2（PDF p3）',
+  },
   sponsorScope: {
     value: {
       qualifyingOptions: [
@@ -38,7 +42,7 @@ export const japanFamilyStay2027_04 = {
   },
 } as const;
 
-export const japanFamilyStaySponsorOptions = [
+const sponsorCategories = [
   'transfer',
   'transfer2',
   'specifiedSkilled1',
@@ -47,5 +51,14 @@ export const japanFamilyStaySponsorOptions = [
   'technicalIntern2or3',
   'ikuseiShuro',
   'familyStayOtherQualified',
+] as const;
+
+export const japanFamilyStaySponsorOptions = [
+  ...sponsorCategories,
   'familyStayNoQualifyingStatus',
+] as const;
+
+export const japanFamilyStayIntendedOptions = [
+  ...sponsorCategories,
+  'familyStayOtherExcluded',
 ] as const;
