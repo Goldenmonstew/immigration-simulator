@@ -1775,6 +1775,12 @@
 | 1958 | 任务 154 报告补审核修正（review154-3）一节，修正稀疏检出验收描述并登记实际发布待核对项 | `docs/tasks/reports/154-low-audit-items.md` |
 | 2300 | 爱尔兰网页测试的慢用例超时由 30 秒放宽到 120 秒：CI 机器上"政策页列出全部待定细节"用例实际约 32 秒，main 的 check 因此失败、发布被跳过 | `apps/web/test/ireland.test.tsx` |
 
+## 2026-12-01 任务 160
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 2320 | 按施行日期核对日本家族滞在担保资格，接入改革栏、问卷、分享与对比，固定主分支旧结果并登记官方来源及待确认事项。 | 日本政策参数、引擎、Web 问卷及结果、回归测试、`docs/SOURCES.md`、`docs/pending-details.md`、`docs/tasks/reports/160-jp-family-stay.md` |
+| 2321 | 任务 160 审核修正（review160-1）：按递交日和模拟日核对跨施行日在审状态，分开显示递交日担保资格与 PD-540；分享仅保留适用日期的答项，本机保留原答；双语结果并列两条路径提示并说明过渡技能実習。 | 日本家族滞在引擎、问卷、分享、政策与结果、回归测试、`docs/SOURCES.md`、`docs/pending-details.md`、`docs/tasks/reports/160-jp-family-stay.md` |
 ## 2026-12-01 任务 166
 
 | # | 改动描述 | 涉及文件 |
@@ -1811,6 +1817,7 @@
 | # | 改动描述 | 涉及文件 |
 | --- | --- | --- |
 | 2481 | 任务 168 审核修正（review168-1）：对比入口绑定完整本机草稿快照，旧链接和其他浏览器只读取随链接携带的答项。补重开、再分享、西班牙旧草稿与日本跨标签页和午夜回归 | `apps/web/components/{gap-summary,result-page,site-shell}.tsx`、`apps/web/lib/whatif.ts`、`apps/web/test/share-backup.test.tsx`、`apps/e2e/tests/japan.spec.ts`、`docs/tasks/reports/168-compare-local-draft.md` |
+| 2322 | 任务 160 审核修正（review160-3）：按入管庁指引评估担保人与家属同时申请 COE 时拟取得的资格，独立保存两种答项，补结果页对比及公开分享回归，并记录 PD-540 已知限制。 | 日本家族滞在政策参数、引擎、Web 问卷与分享、回归测试、`docs/SOURCES.md`、`docs/pending-details.md`、`docs/tasks/reports/160-jp-family-stay.md` |
 | 2402 | 任务 164 合并冲突：采用任务 168 的本机草稿快照交接，移除葡萄牙专用的普通草稿链接匹配。回归覆盖改期复用证据及旧链接、公开分享和快照缺失时的答项隔离。 | `apps/web/components/whatif-lab.tsx`、`apps/web/lib/{whatif,portugal-whatif}.ts`、`apps/web/test/portugal.test.tsx`、`docs/tasks/reports/164-pt-refugee-reunification.md`、`PROGRESS.md` |
 
 ## 2026-12-02 任务 165

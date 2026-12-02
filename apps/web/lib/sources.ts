@@ -732,6 +732,9 @@ export const sourceUrls: Record<string, string> = {
   'SRC-670':
     'https://migration.gov.gr/en/anastoli-ekdosis-i-ananeosis-adeion-diamonis-ependytikoy-skopoy-gia-polites-tis-rosikis-omospondias-mechri-neoteras/',
   'SRC-671': 'https://api.et.gr/apiFEK/2/2024/2724/pdf',
+  'SRC-672':
+    'https://www.shugiin.go.jp/internet/itdb_housei.nsf/html/housei/21320240621060.htm',
+  'SRC-673': 'https://www.moj.go.jp/isa/content/001356541.pdf#page=3',
   'SRC-676': 'https://opmanual.immigration.govt.nz/#/showid/30505',
   'SRC-677': 'https://opmanual.immigration.govt.nz/#/showid/30498',
   'SRC-678': 'https://opmanual.immigration.govt.nz/#/showid/30996',

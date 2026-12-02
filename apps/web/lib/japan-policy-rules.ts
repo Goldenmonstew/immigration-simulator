@@ -1,6 +1,7 @@
 import type { RuleMeta } from '@uk-immigration/engine';
 import {
   japan2026_11,
+  japanFamilyStay2027_04,
   japanFull2026_11,
   japanImmigrationGuidance,
   japanRevocation2027_04,
@@ -551,6 +552,23 @@ const reformRule = (
 
 // The reform column repeats the filing checks and adds these.
 export const japanRevocationRules = [
+  reformRule(
+    'jp.family-stay.sponsor-status',
+    [
+      japanFamilyStay2027_04.simultaneousCoeSource,
+      ...japanFamilyStay2027_04.sponsorScope.sources,
+      ...japanFamilyStay2027_04.effectiveFrom.sources,
+    ],
+    ['PD-540'],
+  ),
+  reformRule(
+    'jp.family-stay.pending-transition',
+    [
+      japanFamilyStay2027_04.sponsorScope.sources[2],
+      ...japanFamilyStay2027_04.effectiveFrom.sources,
+    ],
+    ['PD-540'],
+  ),
   reformRule('jp.pr.reform-requirements', [
     ref('SRC-441', '第22条第2項'),
     ref('SRC-631', 'Q7'),

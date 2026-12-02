@@ -1,5 +1,6 @@
 'use client';
 
+import { japanFamilyStaySelected } from '@uk-immigration/engine';
 import { useTranslation } from '../../../i18n/locale';
 import type { TranslationKey } from '../../../i18n';
 import type { JapanDraft } from '../../../lib/japan-draft';
@@ -20,9 +21,15 @@ export function JapanWhatIfControls({
   const retention =
     afterDraft.permanentResidence.routes.length > 0 &&
     afterDraft.permanentResidence.evidence.status?.kind === 'permanent';
-  const otherRoutes =
+  const familyStay = japanFamilyStaySelected(afterDraft);
+  const filingRoutes =
     afterDraft.naturalisation.routes.length > 0 ||
     afterDraft.reentry.length > 0;
+  const otherRoutes = filingRoutes || familyStay;
+  const filingEvidence =
+    filingRoutes ||
+    (!retention &&
+      (!familyStay || afterDraft.permanentResidence.routes.length > 0));
   function choice(
     field:
       | 'prJapaneseB1'
@@ -88,9 +95,10 @@ export function JapanWhatIfControls({
           }
         />
         <p id="jp-whatif-date-hint">
-          {(!retention || otherRoutes) && t('jp.whatif.dateEvidence')}
+          {filingEvidence && t('jp.whatif.dateEvidence')}
           {retention &&
-            (otherRoutes ? ' ' : '') + t('jp.whatif.retentionDateEvidence')}
+            (filingRoutes ? ' ' : '') + t('jp.whatif.retentionDateEvidence')}
+          {familyStay && ' ' + t('jp.whatif.familyStayDateEvidence')}
         </p>
         {error('date')}
       </div>
