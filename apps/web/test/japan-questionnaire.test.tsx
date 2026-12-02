@@ -3392,3 +3392,461 @@ test.each(['transfer2', 'ikuseiShuro'] as const)(
     expect(longest(earlier)).toBe('NOT_MET');
   },
 );
+
+test('family stay sponsor question, assessment and sharing use the same route selection', () => {
+  const familyStay = {
+    selected: false,
+    sponsorStatus: 'familyStayNoQualifyingStatus',
+    sponsorStatusOn: '2027-04-01',
+  } as const;
+  const draft: JapanDraft = {
+    ...jp.createDraft(),
+    simulationDate: '2027-04-01',
+    completed: true,
+    permanentResidence: { routes: [{ route: 'child' }], evidence: {} },
+    stayStart: '2015-01-01',
+    familyStay,
+  };
+  const readLocal = readStoredDraft(jp, jp.storedAnswers!.encode(draft));
+  expect(readLocal?.familyStay).toEqual(familyStay);
+  expect(form(draft)).not.toContain('id="jp-family-stay-sponsorStatus"');
+  expect(jp.run(draft, 'en')).toEqual(
+    jp.run({ ...draft, familyStay: undefined }, 'en'),
+  );
+  const shared = decodeDraft(jp, encodeDraft(jp, draft), true);
+  expect(shared?.completed).toBe(true);
+  expect(shared?.familyStay).toBeUndefined();
+
+  const selected = { ...draft, familyStay: { ...familyStay, selected: true } };
+  expect(form(selected)).toContain('id="jp-family-stay-sponsorStatus"');
+  const recovered = decodeDraft(jp, encodeDraft(jp, selected), true);
+  expect(recovered?.familyStay).toEqual(selected.familyStay);
+  expect(
+    jp
+      .run(recovered!, 'en')
+      .columns.flatMap(({ pathways }) => pathways)
+      .find(({ id }) => id === 'jp.family-stay')?.checks[0].status,
+  ).toBe('NOT_MET');
+});
+
+test('family stay keeps evidence when editing dates and only uses it on the recorded day', () => {
+  let draft: JapanDraft = {
+    ...jp.createDraft(),
+    simulationDate: '2027-04-01',
+    completed: true,
+    familyStay: { selected: true },
+  };
+  const save = (patch: Partial<JapanDraft>) => {
+    draft = { ...draft, ...patch };
+  };
+  const checkStatus = (input: JapanDraft) =>
+    jp.run(input, 'en').columns[0].pathways[0].checks[0].status;
+  expect(jp.validateStep(draft)).toEqual({});
+  expect(checkStatus(draft)).toBe('UNKNOWN');
+  form(draft, save);
+  fields.get('jp-family-stay-sponsorStatus')!({
+    target: { value: 'transfer2' },
+  });
+  expect(draft.familyStay).toEqual({
+    selected: true,
+    sponsorStatus: 'transfer2',
+    sponsorStatusOn: '2027-04-01',
+  });
+  expect(checkStatus(draft)).toBe('NOT_MET');
+  const original = structuredClone(draft);
+
+  form(draft, save);
+  fields.get('jp-applicationDate')!({ target: { value: '2027-03-31' } });
+  expect(draft.familyStay).toEqual(original.familyStay);
+  expect(checkStatus(draft)).toBe('UNKNOWN');
+  expect(form(draft, save)).toContain('Your answer for 2027-04-01 is saved.');
+  fields.get('jp-family-stay-sponsorStatus')!({
+    target: { value: 'transfer' },
+  });
+  expect(draft.familyStay).toMatchObject({
+    sponsorStatus: 'transfer',
+    sponsorStatusOn: '2027-03-31',
+  });
+  expect(checkStatus(draft)).toBe('MET');
+
+  const knobs = jp.whatif!.initial(original);
+  const compared = jp.whatif!.apply(original, {
+    ...knobs,
+    applicationDate: '2027-04-02',
+  });
+  for (const variant of [
+    compared,
+    readStoredDraft(jp, jp.storedAnswers!.encode(compared))!,
+  ]) {
+    expect(variant.familyStay).toEqual(original.familyStay);
+    expect(jp.run(variant, 'en').columns[0].pathways[0].summary).toContain(
+      '2027-04-02',
+    );
+    expect(checkStatus(variant)).toBe('UNKNOWN');
+    expect(checkStatus(jp.whatif!.apply(variant, knobs))).toBe('NOT_MET');
+  }
+  const link = encodeDraft(jp, compared);
+  expect(
+    JSON.parse(Buffer.from(link, 'base64url').toString()).draft.familyStay,
+  ).toEqual({ selected: true });
+  const shared = decodeDraft(jp, link, true)!;
+  expect(shared.familyStay).toEqual({ selected: true });
+  expect(checkStatus(shared)).toBe('UNKNOWN');
+  expect(checkStatus(jp.whatif!.apply(shared, knobs))).toBe('UNKNOWN');
+  const older = encodeDraft({ ...jp, activeAnswers: undefined }, compared);
+  expect(decodeDraft(jp, older, true)).toEqual(shared);
+});
+
+test('simultaneous COE records a proposed status without changing the held status', () => {
+  let draft: JapanDraft = {
+    ...jp.createDraft(),
+    simulationDate: '2027-04-01',
+    completed: true,
+    familyStay: { selected: true },
+  };
+  const condition = () => jp.run(draft, 'en').columns[0].pathways[0].checks[0];
+  const edit = (key: string, value: string) => {
+    form(draft, (patch) => {
+      draft = { ...draft, ...patch };
+    });
+    fields.get(`jp-${key}`)!({ target: { value } });
+  };
+  expect(condition().status).toBe('UNKNOWN');
+  edit('family-stay-sponsorStatus', 'familyStayNoQualifyingStatus');
+  expect(condition().status).toBe('NOT_MET');
+  edit('family-stay-simultaneousCoe', 'yes');
+  expect(condition().status).toBe('UNKNOWN');
+  expect(form(draft)).toContain(
+    'Status of residence the sponsor is applying for',
+  );
+  expect(fields.has('jp-family-stay-sponsorStatus')).toBe(false);
+  edit('family-stay-intendedStatus', 'transfer');
+  expect(condition().status).toBe('MET');
+  expect(draft.familyStay).toMatchObject({
+    simultaneousCoe: true,
+    sponsorStatus: 'familyStayNoQualifyingStatus',
+    sponsorStatusOn: '2027-04-01',
+    intendedStatus: 'transfer',
+    intendedStatusOn: '2027-04-01',
+  });
+  const recorded = structuredClone(draft.familyStay);
+  edit('applicationDate', '2027-03-31');
+  expect(draft.familyStay).toEqual(recorded);
+  expect(condition().status).toBe('UNKNOWN');
+  expect(form(draft)).toContain('Your answer for 2027-04-01 is saved.');
+  edit('applicationDate', '');
+  expect(condition().status).toBe('MET');
+  edit('family-stay-simultaneousCoe', 'no');
+  expect(condition().status).toBe('NOT_MET');
+  expect(draft.familyStay?.simultaneousCoe).toBe(false);
+  edit('family-stay-simultaneousCoe', 'yes');
+  expect(draft.familyStay).toEqual(recorded);
+  expect(condition().status).toBe('MET');
+});
+
+test.each([
+  [true, undefined, '2027-04-01'],
+  [true, '2027-04-01', '2027-04-02'],
+  [true, '2027-03-31', '2027-04-01'],
+  [false, '2027-04-01', '2027-04-02'],
+] as const)(
+  'family stay uses only the selected mode and recorded date in the form, engine and share: %s / %s / %s',
+  (selected, applicationDate, simulationDate) => {
+    for (const simultaneousCoe of [undefined, false, true]) {
+      const evidence = {
+        selected,
+        simultaneousCoe,
+        sponsorStatus: 'familyStayNoQualifyingStatus',
+        sponsorStatusOn: '2027-04-01',
+        intendedStatus: 'transfer',
+        intendedStatusOn: '2027-04-01',
+      } as const;
+      const draft: JapanDraft = {
+        ...jp.createDraft(),
+        applicationDate,
+        simulationDate,
+        completed: true,
+        permanentResidence: { routes: [{ route: 'child' }], evidence: {} },
+        stayStart: '2015-01-01',
+        familyStay: evidence,
+      };
+      const intended = simultaneousCoe === true;
+      const dateMatches = (applicationDate ?? simulationDate) === '2027-04-01';
+      const html = form(draft);
+      expect(fields.has('jp-family-stay-simultaneousCoe')).toBe(selected);
+      expect(fields.has('jp-family-stay-intendedStatus')).toBe(
+        selected && intended,
+      );
+      expect(fields.has('jp-family-stay-sponsorStatus')).toBe(
+        selected && !intended,
+      );
+      const answer = intended
+        ? evidence.intendedStatus
+        : evidence.sponsorStatus;
+      if (selected) {
+        expect(html).toMatch(
+          new RegExp(
+            `id="jp-family-stay-${intended ? 'intendedStatus' : 'sponsorStatus'}"[^>]*>[^]*?<option value="${dateMatches ? answer : ''}" selected`,
+          ),
+        );
+      }
+      const expected = selected
+        ? {
+            selected,
+            ...(simultaneousCoe !== undefined && { simultaneousCoe }),
+            ...(dateMatches &&
+              (intended
+                ? {
+                    intendedStatus: evidence.intendedStatus,
+                    intendedStatusOn: evidence.intendedStatusOn,
+                  }
+                : {
+                    sponsorStatus: evidence.sponsorStatus,
+                    sponsorStatusOn: evidence.sponsorStatusOn,
+                  })),
+          }
+        : undefined;
+      const link = encodeDraft(jp, draft);
+      expect(
+        JSON.parse(Buffer.from(link, 'base64url').toString()).draft.familyStay,
+      ).toEqual(expected);
+      const shared = decodeDraft(jp, link, true)!;
+      const local = readStoredDraft(jp, jp.storedAnswers!.encode(draft))!;
+      expect(shared.familyStay).toEqual(expected);
+      expect(local.familyStay).toEqual(evidence);
+      const result = jp.run(local, 'en');
+      expect(jp.run(shared, 'en')).toEqual(result);
+      const path = result.columns
+        .flatMap(({ pathways }) => pathways)
+        .find(({ id }) => id === 'jp.family-stay');
+      expect(path?.checks[0].status).toBe(
+        selected
+          ? dateMatches
+            ? intended
+              ? 'MET'
+              : 'NOT_MET'
+            : 'UNKNOWN'
+          : undefined,
+      );
+    }
+  },
+);
+
+test.each([
+  ['recorded dates', true, '2027-03-31', '2027-04-02', true, true, true],
+  ['new simulation date', true, '2027-03-31', '2027-04-01', true, true, false],
+  ['new filing date', true, '2027-03-30', '2027-04-02', false, true, false],
+  ['before commencement', true, '2027-03-31', '2027-03-31', true, false, false],
+  [
+    'filing on commencement',
+    true,
+    '2027-04-01',
+    '2027-04-02',
+    false,
+    false,
+    false,
+  ],
+  ['simulation date used', true, undefined, '2027-03-31', true, false, false],
+  [
+    'no filing date at commencement',
+    true,
+    undefined,
+    '2027-04-01',
+    false,
+    false,
+    false,
+  ],
+  ['deselected', false, '2027-03-31', '2027-04-02', false, false, false],
+  [
+    'never selected',
+    undefined,
+    '2027-03-31',
+    '2027-04-02',
+    false,
+    false,
+    false,
+  ],
+] as const)(
+  'family stay evidence agrees between questionnaire, engine, and share: %s',
+  (
+    _,
+    selected,
+    applicationDate,
+    simulationDate,
+    useSponsor,
+    askPending,
+    usePending,
+  ) => {
+    for (const pending of [undefined, true, false]) {
+      const familyStay = {
+        selected,
+        sponsorStatus: 'transfer',
+        sponsorStatusOn: '2027-03-31',
+        pending,
+        pendingOn: '2027-04-02',
+        pendingForFilingOn: '2027-03-31',
+      } as const;
+      const draft: JapanDraft = {
+        ...jp.createDraft(),
+        applicationDate,
+        simulationDate,
+        completed: true,
+        stayStart: '2015-01-01',
+        permanentResidence: { routes: [{ route: 'child' }], evidence: {} },
+        familyStay,
+      };
+      const html = form(draft);
+      expect(html.includes('id="jp-family-stay-sponsorStatus"')).toBe(
+        selected === true,
+      );
+      expect(html.includes('id="jp-family-stay-pending"')).toBe(askPending);
+      if (selected)
+        expect(html).toMatch(
+          new RegExp(
+            `id="jp-family-stay-sponsorStatus"[^>]*>[^]*?<option value="${useSponsor ? 'transfer' : ''}" selected`,
+          ),
+        );
+      if (askPending)
+        expect(html).toMatch(
+          new RegExp(
+            `id="jp-family-stay-pending"[^>]*>[^]*?<option value="${!usePending || pending === undefined ? '' : pending ? 'yes' : 'no'}" selected`,
+          ),
+        );
+
+      const expected = selected
+        ? {
+            selected,
+            ...(useSponsor && {
+              sponsorStatus: familyStay.sponsorStatus,
+              sponsorStatusOn: familyStay.sponsorStatusOn,
+            }),
+            ...(usePending &&
+              pending !== undefined && {
+                pending,
+                pendingOn: familyStay.pendingOn,
+                pendingForFilingOn: familyStay.pendingForFilingOn,
+              }),
+          }
+        : undefined;
+      const link = encodeDraft(jp, draft);
+      const raw = JSON.parse(Buffer.from(link, 'base64url').toString());
+      expect(raw.draft.familyStay).toEqual(expected);
+      const shared = decodeDraft(jp, link, true)!;
+      expect(shared.familyStay).toEqual(expected);
+      const local = readStoredDraft(jp, jp.storedAnswers!.encode(draft))!;
+      expect(local.familyStay).toEqual(familyStay);
+      expect(jp.run(local, 'en')).toEqual(jp.run(shared, 'en'));
+      const path = jp
+        .run(draft, 'en')
+        .columns.flatMap((column) => column.pathways)
+        .find(({ id }) => id === 'jp.family-stay');
+      if (selected) {
+        expect(path!.checks[0].status).toBe(useSponsor ? 'MET' : 'UNKNOWN');
+        const transition = path!.checks[1];
+        if (askPending && !(usePending && pending === false)) {
+          expect(transition.status).toBe('UNKNOWN');
+          expect(
+            transition.explanation.startsWith('The application was filed'),
+          ).toBe(usePending && pending === true);
+        } else expect(transition).toBeUndefined();
+      } else expect(path).toBeUndefined();
+    }
+  },
+);
+
+test('family stay captures pending independently and restores it after dates are changed back', () => {
+  let draft: JapanDraft = {
+    ...jp.createDraft(),
+    applicationDate: '2027-03-31',
+    simulationDate: '2027-04-02',
+    completed: true,
+    familyStay: { selected: true },
+  };
+  const path = () => jp.run(draft, 'en').columns[0].pathways[0];
+  const edit = (key: string, value: string) => {
+    form(draft, (patch) => {
+      draft = { ...draft, ...patch };
+    });
+    fields.get(`jp-${key}`)!({ target: { value } });
+  };
+  expect(path().checks.map(({ status }) => status)).toEqual([
+    'UNKNOWN',
+    'UNKNOWN',
+  ]);
+  edit('family-stay-pending', 'no');
+  expect(path().checks.map(({ status }) => status)).toEqual(['UNKNOWN']);
+  expect(draft.familyStay).toEqual({
+    selected: true,
+    pending: false,
+    pendingOn: '2027-04-02',
+    pendingForFilingOn: '2027-03-31',
+  });
+  edit('family-stay-sponsorStatus', 'transfer');
+  expect(path().status).toBe('MET');
+  const recorded = structuredClone(draft.familyStay);
+  edit('simulationDate', '2027-04-01');
+  expect(draft.familyStay).toEqual(recorded);
+  expect(path().checks.map(({ status }) => status)).toEqual(['MET', 'UNKNOWN']);
+  edit('simulationDate', '2027-04-02');
+  expect(path().status).toBe('MET');
+  edit('applicationDate', '2027-03-30');
+  expect(draft.familyStay).toEqual(recorded);
+  expect(path().checks.map(({ status }) => status)).toEqual([
+    'UNKNOWN',
+    'UNKNOWN',
+  ]);
+  edit('applicationDate', '2027-03-31');
+  expect(path().status).toBe('MET');
+  edit('family-stay-pending', 'yes');
+  expect(path().checks.map(({ status }) => status)).toEqual(['MET', 'UNKNOWN']);
+  expect(draft.familyStay?.sponsorStatus).toBe('transfer');
+  edit('family-stay-pending', '');
+  expect(draft.familyStay?.pending).toBeUndefined();
+  expect(path().checks[1].explanation).toContain('Confirm whether');
+});
+
+test.each(['', 'unknown', 'not-a-status', null])(
+  'family stay rejects malformed sponsor enum %j in old-style and explicit drafts and shares',
+  (sponsorStatus) => {
+    for (const answerFormat of [undefined, 'explicit'] as const) {
+      const invalid = {
+        ...jp.createDraft(),
+        answerFormat,
+        simulationDate: '2027-04-01',
+        completed: true,
+        familyStay: {
+          selected: true,
+          sponsorStatus,
+          sponsorStatusOn: '2027-04-01',
+        },
+      };
+      expect(readStoredDraft(jp, invalid)).toBeUndefined();
+      const link = Buffer.from(
+        JSON.stringify({ country: 'jp', v: 1, draft: invalid }),
+      ).toString('base64url');
+      expect(decodeDraft(jp, link)).toBeUndefined();
+    }
+  },
+);
+
+test.each([
+  { simultaneousCoe: 'yes' },
+  { intendedStatus: 'familyStayNoQualifyingStatus' },
+  { intendedStatus: '' },
+  { intendedStatusOn: '2027-04-31' },
+  { pending: 'no' },
+  { pending: true, pendingOn: '2027-04-31' },
+  { pending: false, pendingForFilingOn: 20270331 },
+])('family stay rejects malformed COE or pending evidence %j', (evidence) => {
+  const invalid = {
+    ...jp.createDraft(),
+    applicationDate: '2027-03-31',
+    simulationDate: '2027-04-02',
+    familyStay: { selected: true, ...evidence },
+  };
+  expect(readStoredDraft(jp, invalid)).toBeUndefined();
+  const link = Buffer.from(
+    JSON.stringify({ country: 'jp', v: 1, draft: invalid }),
+  ).toString('base64url');
+  expect(decodeDraft(jp, link)).toBeUndefined();
+});

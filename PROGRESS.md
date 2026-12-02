@@ -1780,6 +1780,12 @@
 | 2363 | 任务 162 审核修正（review162-1）：分别核对 8503 最近入境与技术类豁免限制，按有日期的逐签证证据处理旧待批冲突、同日往返和共享字段 | `packages/engine/{src/australia*.ts,src/index.ts,test/australia-full.test.ts}`、`apps/web/{i18n/countries/australia-form.ts,lib/australia-*.ts,test/australia-questionnaire.test.tsx}` |
 | 2364 | 任务 162 审核修正（review162-1）：重新生成主分支旧档及链接回归，逐项登记预算费档、规则依据及验收 | `apps/web/test/{australia-task162-compat.test.ts,fixtures/australia-task162-main.json}`、`docs/{SOURCES,pending-details}.md`、`docs/tasks/reports/162-au-asof.md` |
 
+## 2026-12-01 任务 160
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 2320 | 按施行日期核对日本家族滞在担保资格，接入改革栏、问卷、分享与对比，固定主分支旧结果并登记官方来源及待确认事项。 | 日本政策参数、引擎、Web 问卷及结果、回归测试、`docs/SOURCES.md`、`docs/pending-details.md`、`docs/tasks/reports/160-jp-family-stay.md` |
+| 2321 | 任务 160 审核修正（review160-1）：按递交日和模拟日核对跨施行日在审状态，分开显示递交日担保资格与 PD-540；分享仅保留适用日期的答项，本机保留原答；双语结果并列两条路径提示并说明过渡技能実習。 | 日本家族滞在引擎、问卷、分享、政策与结果、回归测试、`docs/SOURCES.md`、`docs/pending-details.md`、`docs/tasks/reports/160-jp-family-stay.md` |
 ## 2026-12-01 任务 166
 
 | # | 改动描述 | 涉及文件 |
@@ -1820,4 +1826,5 @@
 | 2366 | 任务 162 审核修正（review162-3）：区分逐签证明示未获豁免与缺答，批准日期仅用于已获豁免；同步问卷与分享、就地补历史 820 证据并更新主分支旧档回归和 SRC-681 | `packages/engine/src/{australia,australia-check,australia-family,australia-full,index}.ts`、`packages/engine/test/australia-{8503,full}.test.ts`、`apps/web/{app/australia/simulate,i18n/countries/australia-form.ts,lib/australia-draft.ts,lib/australia-fields.ts,test/australia-questionnaire.test.tsx,test/fixtures/australia-task162-main.json}`、`docs/{SOURCES,pending-details}.md` |
 | 2367 | 任务 162 审核修正（review162-3）：从完整本机草稿改期后再过滤比较情景，恢复纸质返程签与配偶费档的日期证据 | `apps/web/lib/australia-whatif.ts`、`apps/web/test/australia-whatif.test.ts`、`packages/engine/src/australia-fees.ts` |
 | 2368 | 任务 162 审核修正（review162-3）：登记 8503 判断表、已知限制、验证结果和快照归档状态 | `docs/tasks/reports/162-au-asof.md` |
+| 2322 | 任务 160 审核修正（review160-3）：按入管庁指引评估担保人与家属同时申请 COE 时拟取得的资格，独立保存两种答项，补结果页对比及公开分享回归，并记录 PD-540 已知限制。 | 日本家族滞在政策参数、引擎、Web 问卷与分享、回归测试、`docs/SOURCES.md`、`docs/pending-details.md`、`docs/tasks/reports/160-jp-family-stay.md` |
 | 2402 | 任务 164 合并冲突：采用任务 168 的本机草稿快照交接，移除葡萄牙专用的普通草稿链接匹配。回归覆盖改期复用证据及旧链接、公开分享和快照缺失时的答项隔离。 | `apps/web/components/whatif-lab.tsx`、`apps/web/lib/{whatif,portugal-whatif}.ts`、`apps/web/test/portugal.test.tsx`、`docs/tasks/reports/164-pt-refugee-reunification.md`、`PROGRESS.md` |
