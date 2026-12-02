@@ -42,15 +42,6 @@ export function hasDraft(country: StorageCountry) {
   }
 }
 
-// Compare the exact saved value without restoring, migrating, or importing it.
-export function savedDraftRevision(country: StorageCountry) {
-  try {
-    return localStorage.getItem(storageKey(country, 'draft'));
-  } catch {
-    return undefined;
-  }
-}
-
 // Saved drafts are external data: they pass the size limits of a link and
 // the country's share checks before anything reads them. A finished draft that no longer passes reopens
 // at the step to correct where the country supports it, otherwise it is
@@ -99,8 +90,6 @@ export function draftStorage<D extends CountryDraft>(
 ): {
   draft: D | undefined;
   available: boolean;
-  // The saved JSON this operation used, even if another tab has since written.
-  savedValue?: string;
   // A saved draft exists but was not read: it stays until the user replaces it.
   rejected?: true;
 } {
@@ -114,11 +103,11 @@ export function draftStorage<D extends CountryDraft>(
   let available = true;
   try {
     if (next) {
-      const savedValue = JSON.stringify(
-        country.storedAnswers?.encode(next) ?? next,
+      localStorage.setItem(
+        key,
+        JSON.stringify(country.storedAnswers?.encode(next) ?? next),
       );
-      localStorage.setItem(key, savedValue);
-      return { draft, available, savedValue };
+      return { draft, available };
     }
     const saved = localStorage.getItem(key);
     if (saved !== null) {
@@ -133,7 +122,7 @@ export function draftStorage<D extends CountryDraft>(
         country.storedAnswers?.encode(draft) ?? draft,
       );
       if (read !== saved) localStorage.setItem(key, read);
-      return { draft, available, savedValue: read };
+      return { draft, available };
     }
   } catch {
     available = false;

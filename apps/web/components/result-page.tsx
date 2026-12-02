@@ -67,14 +67,6 @@ export function ResultPage<D extends CountryDraft, K>({
       // Repeated history events for the current URL do not refresh its result.
       if (linkHash !== undefined && current?.hash === hash) return;
       const refresh = hashTracked && current && linkHash === undefined;
-      // A cached result can reconnect its effect while the tab is hidden.
-      // Keep Japan's displayed assessment until the device-day refresh runs.
-      if (
-        refresh &&
-        country.id === 'jp' &&
-        document.visibilityState !== 'visible'
-      )
-        return;
       const source = refresh
         ? current.source
         : new URLSearchParams(hash.slice(1)).get('s');
@@ -109,19 +101,13 @@ export function ResultPage<D extends CountryDraft, K>({
       }
     };
     read();
-    const stopWatching = watchScenarioHash(read);
     if (!hashTracked) {
-      // The browser can restore this page without remounting its React tree.
-      const restore = (event: PageTransitionEvent) => {
-        if (event.persisted) read();
-      };
-      window.addEventListener('pageshow', restore);
-      return () => {
-        stopWatching();
-        window.removeEventListener('pageshow', restore);
-      };
+      const openLocation = () => read(window.location.hash);
+      window.addEventListener('hashchange', openLocation);
+      return () => window.removeEventListener('hashchange', openLocation);
     }
 
+    const stopWatching = watchScenarioHash(read);
     let timer: number;
     const scheduleMidnight = () => {
       const now = new Date();

@@ -131,21 +131,3 @@ test.each(baseline.cases)(
     }
   },
 );
-
-test.each(baseline.cases)(
-  '$id keeps the newer local draft on return from a shared comparison',
-  ({ id, draft, encoded }) => {
-    const country = countries[id];
-    const key = `${id}-immigration-draft-v${country.version}`;
-    storage.set(key, JSON.stringify(draft));
-    expect(readPageResult(country, 'en', encoded).shared).toBe(true);
-    const updated = JSON.stringify({ ...draft, simulationDate: '2026-12-10' });
-    storage.set(key, updated);
-    const page = readPageResult(country, 'en', encoded);
-    expect(page.shared).toBe(id === 'uk' ? false : true);
-    expect(page.draft?.simulationDate).toBe(
-      id === 'uk' ? '2026-12-10' : '2026-11-30',
-    );
-    expect(storage.get(key)).toBe(updated);
-  },
-);

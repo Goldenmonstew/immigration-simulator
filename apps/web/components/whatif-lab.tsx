@@ -539,10 +539,9 @@ function StoredWhatIfPage<D extends CountryDraft, K>({
   useEffect(() => {
     const open = (hash: string) => {
       const url = new URL(window.location.href);
-      const linked = readWhatIfDraft(country, hash);
       setPage({
         hash,
-        ...linked,
+        ...readWhatIfDraft(country, hash),
         target: takeWhatIfTarget(
           country.id,
           parseWhatIfFocus(
