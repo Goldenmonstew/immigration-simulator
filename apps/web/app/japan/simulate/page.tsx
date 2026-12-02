@@ -2,9 +2,18 @@
 
 import {
   editJapanTripAnswer,
+  japanFamilyStayAsksDecision,
+  japanFamilyStayAsksInstitution,
+  japanFamilyStayAsksJoining,
+  japanFamilyStayAsksOldIntern,
+  japanFamilyStayDecisionOn,
+  japanFamilyStayInstitution,
+  japanFamilyStayJoining,
+  japanFamilyStayOldIntern,
   japanFamilyStayPendingOn,
   japanFamilyStayPendingWindow,
   japanFamilyStaySelected,
+  japanFamilyStaySponsorDate,
   japanFamilyStaySponsorFields,
   japanFamilyStaySponsorOn,
   japanRevocationAnswersAsOf,
@@ -32,7 +41,11 @@ import {
 } from '../../../lib/japan-draft';
 import {
   basicFields,
+  familyStayDecisionField,
+  familyStayInstitutionField,
   familyStayIntendedField,
+  familyStayJoiningField,
+  familyStayOldInternField,
   familyStayPendingField,
   familyStaySimultaneousCoeField,
   familyStaySponsorField,
@@ -184,7 +197,8 @@ function JapanStep({ draft: stored, errors, update: save }: StepProps) {
   );
   const routes = { pr: pr.routes, nat: nat.routes, travel: active.reentry };
   const familyStay = japanFamilyStaySelected(draft);
-  const familyStayDay = draft.applicationDate ?? draft.simulationDate;
+  const familyStayFilingDay = draft.applicationDate ?? draft.simulationDate;
+  const familyStayDay = japanFamilyStaySponsorDate(draft);
   const sponsorFields = japanFamilyStaySponsorFields(draft);
   const familyStaySponsor = japanFamilyStaySponsorOn(draft);
   const recordedSponsorDay =
@@ -192,6 +206,9 @@ function JapanStep({ draft: stored, errors, update: save }: StepProps) {
   const simultaneousCoe = sponsorFields?.status === 'intendedStatus';
   const familyStayWindow = japanFamilyStayPendingWindow(draft);
   const familyStayPending = japanFamilyStayPendingOn(draft);
+  const familyStayInstitution = japanFamilyStayInstitution(draft);
+  const updateFamilyStay = (patch: NonNullable<JapanDraft['familyStay']>) =>
+    update({ familyStay: { ...draft.familyStay, ...patch } });
   const routeError =
     !residence && !draft.reentry.length && !familyStay && errors['jp-routes'];
   // Required answers remain blank while a route is being edited. The shell
@@ -505,6 +522,65 @@ function JapanStep({ draft: stored, errors, update: save }: StepProps) {
                   })
                 }
               />
+              {familyStayWindow && (
+                <>
+                  <p>
+                    {t('jp.form.familyStayPendingDates')
+                      .replace('{filing}', familyStayWindow.applicationDate)
+                      .replace('{simulation}', familyStayWindow.simulationDate)}
+                  </p>
+                  <EvidenceFields
+                    fields={[familyStayPendingField]}
+                    prefix="jp-family-stay"
+                    values={{ pending: familyStayPending }}
+                    errors={errors}
+                    change={(_, value) =>
+                      update({
+                        familyStay: {
+                          ...draft.familyStay,
+                          pending: value as boolean | undefined,
+                          pendingOn:
+                            value === undefined
+                              ? undefined
+                              : familyStayWindow.simulationDate,
+                          pendingForFilingOn:
+                            value === undefined
+                              ? undefined
+                              : familyStayWindow.applicationDate,
+                        },
+                      })
+                    }
+                  />
+                </>
+              )}
+              {japanFamilyStayAsksDecision(draft) && (
+                <EvidenceFields
+                  fields={[familyStayDecisionField]}
+                  prefix="jp-family-stay"
+                  values={{ decisionOn: japanFamilyStayDecisionOn(draft) }}
+                  errors={errors}
+                  change={(_, value) =>
+                    updateFamilyStay({
+                      decisionOn: value as string | undefined,
+                      decisionForFilingOn: familyStayFilingDay,
+                    })
+                  }
+                />
+              )}
+              {japanFamilyStayAsksOldIntern(draft) && (
+                <EvidenceFields
+                  fields={[familyStayOldInternField]}
+                  prefix="jp-family-stay"
+                  values={{ oldInternChange: japanFamilyStayOldIntern(draft) }}
+                  errors={errors}
+                  change={(_, value) =>
+                    updateFamilyStay({
+                      oldInternChange: value as boolean | undefined,
+                      oldInternForFilingOn: familyStayFilingDay,
+                    })
+                  }
+                />
+              )}
               <p>
                 {t(
                   simultaneousCoe
@@ -546,36 +622,36 @@ function JapanStep({ draft: stored, errors, update: save }: StepProps) {
                   })
                 }
               />
-              {familyStayWindow && (
-                <>
-                  <p>
-                    {t('jp.form.familyStayPendingDates')
-                      .replace('{filing}', familyStayWindow.applicationDate)
-                      .replace('{simulation}', familyStayWindow.simulationDate)}
-                  </p>
-                  <EvidenceFields
-                    fields={[familyStayPendingField]}
-                    prefix="jp-family-stay"
-                    values={{ pending: familyStayPending }}
-                    errors={errors}
-                    change={(_, value) =>
-                      update({
-                        familyStay: {
-                          ...draft.familyStay,
-                          pending: value as boolean | undefined,
-                          pendingOn:
-                            value === undefined
-                              ? undefined
-                              : familyStayWindow.simulationDate,
-                          pendingForFilingOn:
-                            value === undefined
-                              ? undefined
-                              : familyStayWindow.applicationDate,
-                        },
-                      })
-                    }
-                  />
-                </>
+              {japanFamilyStayAsksInstitution(draft) && (
+                <EvidenceFields
+                  fields={[familyStayInstitutionField]}
+                  prefix="jp-family-stay"
+                  values={{ studentInstitution: familyStayInstitution }}
+                  errors={errors}
+                  change={(_, value) =>
+                    updateFamilyStay({
+                      studentInstitution: value as NonNullable<
+                        JapanDraft['familyStay']
+                      >['studentInstitution'],
+                      studentInstitutionOn: familyStayDay,
+                      studentInstitutionForIntended: simultaneousCoe,
+                    })
+                  }
+                />
+              )}
+              {japanFamilyStayAsksJoining(draft) && (
+                <EvidenceFields
+                  fields={[familyStayJoiningField]}
+                  prefix="jp-family-stay"
+                  values={{ joiningFromAbroad: japanFamilyStayJoining(draft) }}
+                  errors={errors}
+                  change={(_, value) =>
+                    updateFamilyStay({
+                      joiningFromAbroad: value as boolean | undefined,
+                      joiningForFilingOn: familyStayFilingDay,
+                    })
+                  }
+                />
               )}
             </section>
           )}

@@ -41,7 +41,20 @@ export function isPdfSource(srcId: string, url: string) {
 /** Convert printed gazette pages to physical PDF pages using the registered copies. */
 function physicalPage(srcId: string, locator: string, url: string) {
   if (srcId === 'SRC-007' && /^EM\b/.test(locator)) return 13;
+  if (srcId === 'SRC-115' && /^第69号(?:\s|$)/.test(locator)) return 7;
   if (srcId === 'SRC-120' && locator === 'art. 6(11)–(12)') return 3;
+  // The Gazette locator can give the range for the whole PSTQ amendment.
+  // Open the page where the first cited article starts instead.
+  if (srcId === 'SRC-278' && url.endsWith('/2023F/80921.pdf')) {
+    const firstArticle =
+      /^(?:PSTQ Gazette, |Québec Gazette, PSTQ )arts?\.32\.(1[0-4]|[1-9])\b/.exec(
+        locator,
+      );
+    if (firstArticle) {
+      const article = Number(firstArticle[1]);
+      return article === 1 ? 3 : article <= 6 ? 4 : 5;
+    }
+  }
   if (srcId === 'SRC-661' && locator.includes('(Q45)')) return 19;
   const page = sourceLocatorPage(locator);
   if (page === undefined) return undefined;

@@ -1,10 +1,14 @@
-import { nzLocationOn, type NzEnglishEvidence } from '@uk-immigration/engine';
+import {
+  nzLocationOn,
+  nzMixedReturnDepartures,
+  type NzEnglishEvidence,
+} from '@uk-immigration/engine';
 import { NzWhatIfControls } from '../app/new-zealand/whatif/controls';
 import type { TranslationKey } from '../i18n';
 import {
   nzSteps,
-  restoreStoredNzDraft,
   validateNzStep,
+  withNzSimulationDate,
   type NzDraft,
   type NzGoal,
 } from './new-zealand-draft';
@@ -101,10 +105,7 @@ export const nzWhatIf: CountryWhatIf<NzDraft, NzWhatIf> = {
   initial,
   apply(draft, knobs) {
     const answers = structuredClone(
-      (knobs.date === draft.simulationDate
-        ? draft
-        : restoreStoredNzDraft(draft)
-      ).answers,
+      withNzSimulationDate(draft, knobs.date).answers,
     );
     const start = initial(draft);
     const last = lastTripIndex(draft);
@@ -165,7 +166,10 @@ export const nzWhatIf: CountryWhatIf<NzDraft, NzWhatIf> = {
     // another date the listed trips say where the applicant is, as the engine
     // reads them, and each answer given is rewritten to match. Where the
     // trips cannot tell, the answers stay as given.
-    if (knobs.date !== draft.simulationDate) {
+    if (
+      knobs.date !== draft.simulationDate &&
+      !nzMixedReturnDepartures(answers.trips).size
+    ) {
       const filing = answers.common?.residenceFiling;
       const travel = answers.resident?.travel;
       const religious = answers.family?.religious;

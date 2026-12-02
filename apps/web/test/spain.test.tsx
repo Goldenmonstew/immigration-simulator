@@ -8,7 +8,7 @@ import sitemap from '../app/sitemap';
 import SpainPage from '../app/spain/page';
 import SpainPolicyPage from '../app/spain/policy/page';
 import SpainSimulatePage from '../app/spain/simulate/page';
-import { ResultView } from '../components/result-view';
+import { CountryAssessmentColumns, ResultView } from '../components/result-view';
 import { WhatIfView } from '../components/whatif-lab';
 import { t } from '../i18n';
 import { LocaleContext } from '../i18n/locale';
@@ -364,6 +364,29 @@ test('the family rules on the policy page link to Hoja 52, as the engine does', 
     expect(rule, id).not.toContain(`href="${sourceUrls['SRC-345']}"`);
   }
 });
+
+test.each(['zh-CN', 'en'] as const)(
+  'the DELE fee citation opens the archived 2026 price list on page 4 (%s)',
+  (locale) => {
+    const original =
+      'https://examenes.cervantes.es/sites/default/files/ic-tabla-precios-dele-2026.pdf';
+    const archive = `https://web.archive.org/web/20260521205136id_/${original}`;
+    const label =
+      locale === 'en'
+        ? 'Official URL unavailable, archived copy'
+        : '官方地址已失效，存档副本';
+    const result = es.run(longTermMetDraft(), locale);
+    for (const html of [
+      render(<SpainPolicyPage />, locale),
+      render(<CountryAssessmentColumns country={es} result={result} />, locale),
+    ]) {
+      expect(html).toContain(
+        `DELE 2026 p4 España/A2 <a href="${archive}#page=4" target="_blank" rel="noreferrer">${label}</a>`,
+      );
+      expect(html).not.toContain(`href="${original}`);
+    }
+  },
+);
 
 test.each(['zh-CN', 'en'] as const)(
   'questionnaire, result view and policy page render in %s with only Spanish sources',

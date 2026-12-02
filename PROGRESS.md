@@ -1845,3 +1845,42 @@
 | 2553 | 任务 176 审核修正（review176-1）。对比快照读取后续期十分钟，容量回收和配额重试均保护近期被任意标签页读取的快照，补保护过期及全数受保护时的回归。 | `apps/web/lib/whatif.ts`、`apps/web/test/share-backup.test.tsx`、`docs/tasks/reports/176-compare-snapshot-limits.md` |
 | 2554 | 任务 176 审核修正（review176-2）。英国在本机存储里按分享记录导入版本，各标签页返回时保留新草稿及原备份，保留进入结果页的分享地址。日本结果在隐藏标签页重新挂接时延续已显示的出境提示，恢复可见后按设备日期刷新。补保存时序、新标签页和午夜回归。 | `apps/web/components/result-page.tsx`、`apps/web/lib/{page-result,storage}.ts`、`apps/web/test/{compare-snapshot-compat.test.ts,share-backup.test.tsx}`、`apps/e2e/tests/questionnaire.spec.ts`、`docs/tasks/reports/176-compare-snapshot-limits.md` |
 | 2555 | 任务 176 审核修正（review176-3）：撤回英国分享返回的草稿保护及相关回归，恢复主分支的分享导入、结果载入和对比返回。保留快照去重、限量、配额回收、读取续期及对应测试，登记已知限制。 | `apps/web/components/{result-page,whatif-lab}.tsx`、`apps/web/lib/{page-result,storage}.ts`、`apps/web/test/{compare-snapshot-compat.test.ts,share-backup.test.tsx}`、`apps/e2e/tests/questionnaire.spec.ts`、`docs/tasks/reports/176-compare-snapshot-limits.md` |
+## 2026-12-02 任务 169
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 2490 | 修正日本 SRC-115 第 69 号的物理页并核对十二国旧 PDF 定位。 | `apps/web/lib/source-link.ts`、`packages/policy-data/src/parameters/japan-2026-11.ts`、`apps/web/test/{japan.test.tsx,japan-task160-compat.test.ts,source-link-baseline.ts}`、`docs/SOURCES.md` |
+| 2491 | 魁省 PSTQ 公报从首引条文所在页打开，覆盖 CA-R60、R62、R64–R68。 | `apps/web/lib/source-link.ts`、`apps/web/test/source-page-links.test.ts`、`docs/SOURCES.md` |
+| 2492 | 西班牙 2026 DELE 价目表使用经 SHA-256 核对的官方原件存档。 | `apps/web/lib/sources.ts`、`apps/web/test/spain.test.tsx`、`docs/SOURCES.md` |
+| 2493 | 补登记美国旧引用，按所属 SRC 验证每个地址，并记录主分支草稿、分享和链接回归。 | `docs/SOURCES.md`、`apps/web/test/source-page-links.test.ts`、`apps/web/test/fixtures/source-links-task169-main.json`、`docs/tasks/reports/169-source-link-fixes.md` |
+| 2494 | 合入主分支后重建来源链接对照，核实爱尔兰指纹变化来自任务 174 的 SRC-567 原件登记。 | `apps/web/test/fixtures/source-links-task169-main.json`、`docs/tasks/reports/169-source-link-fixes.md` |
+| 2495 | 第二次合入 main 后按任务 172 的三条日本来源更新链接对照，按任务 169 的 SRC-115 页码修正重算任务 172 旧档及游戏指纹。 | `apps/web/test/fixtures/{source-links-task169,japan-task172}-main.json`、`apps/web/test/japan-task172-compat.test.ts`、`docs/tasks/reports/169-source-link-fixes.md` |
+
+## 2026-12-02 任务 172
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 2510 | 家族滞在核对处分日期与旧技能実習变更特例，路径汇总反映过渡适用。补留学担保人的 Q41 机构核对、日期证据分享过滤及主线旧输入回归。 | 日本家族滞在政策参数、引擎、Web 问卷、分享及测试，`docs/SOURCES.md`、`docs/pending-details.md`、`docs/tasks/reports/172-jp-family-stay-limits.md` |
+| 2511 | 审核修正（review172-1）：留学担保人可确认机构或课程不属于第1号イ或ロ，符合上陆基准适用情形时显示 `NOT_MET`。补问卷、引擎、日期与分享回读回归。 | 日本家族滞在政策参数、引擎与测试、Web 双语选项与问卷测试、`docs/SOURCES.md`、`docs/pending-details.md`、`docs/tasks/reports/172-jp-family-stay-limits.md` |
+| 2512 | 审核修正（review172-2）：同时申请 COE 按处分日确定适用规则，担保证据沿用该次递交时拟取得的资格。补处分日期、留学课程、改期、本机草稿及分享回读回归。 | `packages/engine/{src/japan-full-family-stay.ts,test/japan-family-stay.test.ts}`、`apps/web/test/japan-questionnaire.test.tsx`、`docs/{SOURCES,pending-details}.md`、`docs/tasks/reports/172-jp-family-stay-limits.md` |
+## 2026-12-02 任务 170
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 2500 | 新西兰问卷重开时恢复本机税务证据，按各自窗口保留 IRD 确认及税收协定答项，分享只含当前窗口适用答案 | 新西兰问卷、草稿、对比及回归，`docs/pending-details.md` |
+| 2501 | 新西兰问卷提示同一离境日的矛盾返境记录，引擎将依赖矛盾行程的判断标为待确认，登记官方记录查询来源 | 新西兰问卷、引擎、来源及回归，`docs/{SOURCES,pending-details}.md` |
+| 2502 | 对照主分支生成的旧草稿、旧链接、逐检查项及旧游戏结果，更新任务 161 的任务 168 合入说明 | `apps/web/test/new-zealand-task170-compat.test.ts`、`apps/web/test/fixtures/new-zealand-task170-main.json`、`docs/tasks/reports/{161-nz-australians,170-nz-draft-evidence}.md` |
+## 2026-12-02 任务 174
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 2530 | 爱尔兰 LTR 首次申请区分最后一次自动延期后的登记空档，按日期核对并过滤分享证据，更新 PD-555。 | `packages/engine/{src/index.ts,src/ireland-full/ltr.ts,test/ireland-ltr-timeline.test.ts}`、`packages/policy-data/src/{index.ts,parameters/ireland-2026-11.ts}`、`apps/web/{app/ireland/simulate/fields.tsx,i18n/countries/ireland-form.ts,lib/ireland-draft.ts,lib/ireland-fields.ts,test/ireland-ltr-compat.test.tsx}`、`docs/pending-details.md` |
+| 2531 | 葡萄牙家庭团聚续期按所选路径过滤闲置住房答项，本机草稿保留。结果页提示 PD-560，配套核对法条定位。 | `packages/engine/src/{index,portugal-full-common,portugal-full-investment,portugal-full-residence}.ts`、`apps/web/{i18n/countries/portugal-module.ts,lib/{country-module,portugal-draft,portugal-fields,portugal-module,share}.ts,test/portugal.test.tsx}`、`docs/{SOURCES,pending-details}.md` |
+| 2532 | 登记 SRC-567 第四次 INIS 自动延期通知的存档副本，给既有参数补原文定位。 | `docs/SOURCES.md`、`packages/policy-data/src/parameters/ireland-2026-11.ts`、`apps/web/lib/source-pages.ts` |
+| 2533 | 保存任务 174 的主分支兼容回归与交付报告。 | `apps/web/test/{ie-pt-task174-compat.test.ts,fixtures/ie-pt-task174-main.json}`、`docs/tasks/reports/174-ie-pt-limits.md` |
+## 2026-12-02 任务 173
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 2520 | 澳大利亚分享保留所选路径的日期费用证据，对比回到证据日恢复费用结论。补主分支旧输入、草稿、链接及游戏回归。 | `packages/engine/src/australia-fees.ts`、`apps/web/lib/australia-draft.ts`、`apps/web/test/{australia-questionnaire.test.tsx,australia-whatif.test.ts,australia-task173-compat.test.ts,fixtures/australia-task173-main.json}` |
+| 2521 | 统一澳大利亚双语豁免总题与逐签证题，说明正式决定、未获准及缺答，补来源定位与渲染回归。 | `apps/web/i18n/countries/australia-form.ts`、`apps/web/test/australia-questionnaire.test.tsx`、`docs/{SOURCES,pending-details}.md`、`docs/tasks/reports/173-au-share-waiver-wording.md` |

@@ -1994,3 +1994,72 @@ test.each(['', 'unknown', 'subsidiary-protection'])(
     expect(decodeDraft(pt, link)).toBeUndefined();
   },
 );
+
+test.each(['ordinary', 'ARI'] as const)(
+  'only a selected procedure that needs accommodation keeps the answer for %s refugee renewal',
+  (procedure) => {
+    const ari = procedure === 'ARI';
+    const draft: PortugalDraft = {
+      ...permanentDraft(
+        ari ? { kind: 'golden-visa', from: '2024-01-23' } : undefined,
+      ),
+      targets: [ari ? 'investment' : 'renewal'],
+      investment: { holder: 'family', filedBeforeFamilyRule: false },
+      renewal: { purpose: 'family-reunification', filedOn: '2025-10-23' },
+    };
+    const key = ari ? 'investment' : 'renewal';
+    const assessedOn = ari ? draft.simulationDate : draft.renewal.filedOn!;
+    const exempt = clearHiddenPortugalAnswers({
+      ...draft,
+      [key]: { ...draft[key], familyRefugeeSponsor: { recognised: true, assessedOn } },
+    });
+    const proof = (input: PortugalDraft) =>
+      JSON.parse(Buffer.from(encodeDraft(pt, input), 'base64url').toString()).draft
+        .residence.accommodation;
+    expect(proof(draft)).toBe('documented');
+    expect(exempt.residence.accommodation).toBe('documented');
+    expect(proof(exempt)).toBeUndefined();
+    expect(proof({
+      ...exempt, targets: [...exempt.targets, 'permanent'], permanentOperation: 'grant',
+    })).toBe('documented');
+    expect(proof({
+      ...exempt, targets: [...exempt.targets, 'permanent'], permanentOperation: 'retain',
+    })).toBeUndefined();
+    expect(proof({
+      ...exempt, targets: [...exempt.targets, 'long-term'], longTerm: { operation: 'recover' },
+    })).toBe('documented');
+    expect(proof({
+      ...exempt, targets: [...exempt.targets, 'long-term'], longTerm: { operation: 'retain' },
+    })).toBeUndefined();
+  },
+);
+
+test('PD-560 result notice distinguishes the simulation date evidence from AIMA’s timing after filing', () => {
+  const draft: PortugalDraft = {
+    ...permanentDraft(),
+    targets: ['renewal'],
+    renewal: {
+      purpose: 'family-reunification',
+      filedOn: '2025-10-23',
+      familyHousing: 'not-met',
+      familyRefugeeSponsor: { recognised: true, assessedOn: '2026-11-23' },
+    },
+  };
+  const housing = pathway(draft, 'PT-TEMPORARY-RENEWAL').checks.find(
+    ({ id }) => id === 'PT-E06-FAMILY-HOUSING',
+  );
+  expect(housing).toMatchObject({ status: 'UNKNOWN', pendingDetails: ['PD-441', 'PD-560'] });
+  for (const [locale, notice] of [
+    ['en', 'the law does not specify which date AIMA uses'],
+    ['zh-CN', '法条未规定 AIMA 应按哪一天核查'],
+  ] as const) {
+    const view = (input: PortugalDraft) =>
+      render(<ResultView country={pt} result={pt.run(input, locale)} draft={input} />, locale);
+    expect(view(draft)).toContain(notice);
+    expect(view({
+      ...draft,
+      renewal: { ...draft.renewal, familyRefugeeSponsor: { recognised: true, assessedOn: '2025-10-23' } },
+    })).toContain(notice);
+    expect(view({ ...draft, renewal: { purpose: 'employment' } })).not.toContain(notice);
+  }
+});

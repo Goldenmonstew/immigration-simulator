@@ -1,0 +1,2830 @@
+{
+  "main": "f1757bcb0e04a67d8c0670c49316b04237dab14f",
+  "game": {
+    "save": {
+      "version": 3,
+      "characterId": "engineer",
+      "seed": 4,
+      "locale": "zh-CN",
+      "year": 1,
+      "quarter": 2,
+      "date": "2026-03-01",
+      "timeline": {
+        "stayStart": "2024-04-01",
+        "dateOfBirth": "1995-08-12",
+        "trips": [],
+        "permanentResidence": {
+          "routes": [
+            {
+              "route": "general",
+              "statusStart": "2024-04-01",
+              "newStatusStart": "2024-04-01"
+            }
+          ],
+          "evidence": {
+            "inJapan": true,
+            "goodConductConfirmed": true,
+            "criminalHistory": "none",
+            "nationalInterestConfirmed": true,
+            "japanMainHomeIntended": true,
+            "statusActivitiesCompliant": true,
+            "residenceCardDutiesCompliant": true,
+            "affiliationNotices": [],
+            "addressNotices": [],
+            "tax": "on-time",
+            "pension": "on-time",
+            "publicHealthInsurance": "on-time",
+            "actualAddressAndRegister": true,
+            "livelihoodConfirmed": true,
+            "householdIncomeConfirmed": true,
+            "pensionComparisonConfirmed": true,
+            "publicAssistance": "none",
+            "publicBurdenConfirmedAcceptable": true,
+            "publicHealthCleared": true,
+            "otherLandingGroundsCleared": true,
+            "guarantor": "japanese-resident",
+            "guarantorDocumentsReady": true,
+            "guarantorAcceptedOrWaived": true,
+            "integrationKnowledgeConfirmed": true,
+            "schoolChildren": [],
+            "filer": "self",
+            "documentsReady": true,
+            "photoReady": true,
+            "specialPermission": {
+              "kind": "none"
+            },
+            "feeReduction": "not-requested",
+            "integratedCard": {
+              "requested": false
+            },
+            "status": {
+              "kind": "engineer",
+              "valid": true,
+              "grantedPeriodMonths": 36,
+              "expiresOn": "2027-03-31",
+              "fitsCurrentCriteria": true
+            },
+            "applicantAnnualIncomeYen": 5200000,
+            "household": []
+          }
+        },
+        "naturalisation": {
+          "routes": [
+            {
+              "route": "general",
+              "homeMajorityAge": 18
+            }
+          ],
+          "evidence": {
+            "japaneseCitizen": false,
+            "inJapan": true,
+            "lawfulDomicile": true,
+            "domicileFrom": "2024-04-01",
+            "residenceFrom": "2024-04-01",
+            "capacityUnderHomeLaw": true,
+            "goodConductConfirmed": true,
+            "criminalOrTrafficHistory": "none",
+            "livelihoodConfirmed": true,
+            "nationality": "all-nationalities-lost-on-naturalisation",
+            "constitutionalConditionConfirmed": true,
+            "integratedIntoJapanConfirmed": true,
+            "japaneseLanguage": {
+              "speaking": "needs-help",
+              "reading": "needs-help",
+              "writing": "needs-help"
+            },
+            "tax": "on-time",
+            "pension": "on-time",
+            "publicHealthInsurance": "on-time",
+            "residenceEvidenceReady": true,
+            "healthInsuranceEvidenceReady": true,
+            "motivationReady": true,
+            "oathReady": true,
+            "plansToLiveInJapan": true,
+            "filer": "self",
+            "filedAtJurisdictionalBureau": true,
+            "writtenDocumentsAndTranslationsReady": true
+          }
+        },
+        "reentry": []
+      },
+      "stats": {
+        "money": 1800000,
+        "mood": 64,
+        "health": 72,
+        "japanese": 38,
+        "career": 30
+      },
+      "dayNumber": 0,
+      "day": {
+        "index": 0,
+        "kind": "workday",
+        "date": "2026-03-10",
+        "minute": 420,
+        "weather": "sunny",
+        "place": "home",
+        "done": [],
+        "talked": [],
+        "gifted": [],
+        "deliveries": []
+      },
+      "inventory": {},
+      "lifeRecords": {
+        "fish": [],
+        "dishes": [],
+        "harvests": []
+      },
+      "friendship": {},
+      "plots": [],
+      "heard": [],
+      "flags": [
+        "quarter-board-cleanup",
+        "quarter-board-garbage"
+      ],
+      "firedEvents": [
+        "opening-engineer"
+      ],
+      "eventQueue": [
+        "jp-ic-card",
+        "jp-hay-fever"
+      ],
+      "randomState": -695776863,
+      "log": [],
+      "result": {
+        "policyAsOf": "2026-11-23",
+        "columns": [
+          {
+            "id": "jp.current-law-2026-11",
+            "title": "日本现行及已公布规则",
+            "pathways": [
+              {
+                "id": "jp.pr.general",
+                "title": "一般永住",
+                "checks": [
+                  {
+                    "id": "jp.pr.continuous-stay",
+                    "title": "时间条件",
+                    "status": "NOT_MET",
+                    "explanation": "自 2024-04-01 起在日本连续在留满 10 年",
+                    "sources": [
+                      {
+                        "srcId": "SRC-113",
+                        "locator": "1(3)ア"
+                      },
+                      {
+                        "srcId": "SRC-114",
+                        "locator": "第2の5(6) (p7)",
+                        "url": "https://www.moj.go.jp/isa/10_00279.html#midashi02"
+                      }
+                    ],
+                    "kind": "requirement"
+                  },
+                  {
+                    "id": "jp.pr.qualifying-status-stay",
+                    "title": "时间条件",
+                    "status": "NOT_MET",
+                    "explanation": "其中自 2024-04-01 起以就労资格或居住资格连续在留满 5 年",
+                    "sources": [
+                      {
+                        "srcId": "SRC-113",
+                        "locator": "1(3)ア"
+                      },
+                      {
+                        "srcId": "SRC-114",
+                        "locator": "第2の5(6) (p7)",
+                        "url": "https://www.moj.go.jp/isa/10_00279.html#midashi02"
+                      }
+                    ],
+                    "kind": "requirement"
+                  },
+                  {
+                    "id": "jp.pr.old-guideline-absences",
+                    "title": "出境记录",
+                    "status": "MET",
+                    "explanation": "按所填行程推算至 2026-03-02，前 10 年没有出境",
+                    "sources": [
+                      {
+                        "srcId": "SRC-113",
+                        "locator": "1(3)ア, 2"
+                      }
+                    ],
+                    "kind": "requirement"
+                  },
+                  {
+                    "id": "jp.pr.filing-in-japan",
+                    "title": "在日本递交",
+                    "status": "MET",
+                    "explanation": "确认递交日在日本。境外代理递交的个案须核对。",
+                    "sources": [
+                      {
+                        "srcId": "SRC-110",
+                        "locator": "第22条第1項"
+                      },
+                      {
+                        "srcId": "SRC-119",
+                        "locator": "申請提出者"
+                      }
+                    ],
+                    "kind": "requirement"
+                  },
+                  {
+                    "id": "jp.pr.lawful-filing-status",
+                    "title": "在日身份及申请",
+                    "status": "MET",
+                    "explanation": "须核对在日本、原在留资格效力及必要的单独续期。短期滞在或居留效力不清须由官署确认。",
+                    "sources": [
+                      {
+                        "srcId": "SRC-119",
+                        "locator": "申請期間・申請提出者・必要書類"
+                      },
+                      {
+                        "srcId": "SRC-110",
+                        "locator": "第20条第6項、第22条、第22条の2"
+                      }
+                    ],
+                    "kind": "requirement"
+                  },
+                  {
+                    "id": "jp.pr.longest-period",
+                    "title": "现持最长在留期间",
+                    "status": "MET",
+                    "explanation": "核对原授予期间及三年过渡。过渡需 2027-03-31 持三年许可、之后首次递交，并在原许可有效期内处分。",
+                    "sources": [
+                      {
+                        "srcId": "SRC-440",
+                        "locator": "別表第2"
+                      },
+                      {
+                        "srcId": "SRC-114",
+                        "locator": "第2の5(6) 注4 (p7)"
+                      },
+                      {
+                        "srcId": "SRC-556",
+                        "locator": "別表第二 企業内転勤・育成就労"
+                      },
+                      {
+                        "srcId": "SRC-441",
+                        "locator": "別表第一の二 企業内転勤・育成就労、附則第7条"
+                      },
+                      {
+                        "srcId": "SRC-555",
+                        "locator": "施行期日を定める政令 (p1)"
+                      }
+                    ],
+                    "kind": "requirement"
+                  },
+                  {
+                    "id": "jp.pr.good-conduct",
+                    "title": "法定品格",
+                    "status": "MET",
+                    "explanation": "品格须主管机关综合认定，国内外记录与改正情况可作证。",
+                    "sources": [
+                      {
+                        "srcId": "SRC-110",
+                        "locator": "第22条第2項"
+                      },
+                      {
+                        "srcId": "SRC-113",
+                        "locator": "1(1)–(3)"
+                      }
+                    ],
+                    "kind": "requirement"
+                  },
+                  {
+                    "id": "jp.pr.criminal-record",
+                    "title": "刑事及少年处分",
+                    "status": "MET",
+                    "explanation": "拘禁刑、罚金刑或适用的少年处分属于负面事实，逮捕、交通处分与境外等效性须核对。",
+                    "sources": [
+                      {
+                        "srcId": "SRC-113",
+                        "locator": "1(1)–(3)"
+                      }
+                    ],
+                    "kind": "factor"
+                  },
+                  {
+                    "id": "jp.pr.national-interest",
+                    "title": "日本国利益及生活本拠",
+                    "status": "MET",
+                    "explanation": "由主管机关综合认定。已填写以日本为主要生活地。",
+                    "sources": [
+                      {
+                        "srcId": "SRC-110",
+                        "locator": "第22条第2項"
+                      },
+                      {
+                        "srcId": "SRC-113",
+                        "locator": "1(1)–(3)"
+                      }
+                    ],
+                    "kind": "requirement"
+                  },
+                  {
+                    "id": "jp.pr.immigration-duties",
+                    "title": "入管义务及活动合规",
+                    "status": "MET",
+                    "explanation": "核对获准活动及资格外许可、在留卡义务和事件申报；适用申报须在 14 日内，未满 16 岁免携带义务。",
+                    "sources": [
+                      {
+                        "srcId": "SRC-110",
+                        "locator": "第19条の7–9、第19条の16、第23条第5項"
+                      },
+                      {
+                        "srcId": "SRC-113",
+                        "locator": "1(1)–(3)"
+                      }
+                    ],
+                    "kind": "factor"
+                  },
+                  {
+                    "id": "jp.pr.tax",
+                    "title": "国税与地方税",
+                    "status": "MET",
+                    "explanation": "常用证明期间为最近 5 年。 核对适用义务、有效免除和原期限内缴付。迟缴后补缴仍可能有影响。",
+                    "sources": [
+                      {
+                        "srcId": "SRC-113",
+                        "locator": "1(3)イ"
+                      },
+                      {
+                        "srcId": "SRC-450",
+                        "locator": "概要表第7–17行、各ルートの提出書類"
+                      },
+                      {
+                        "srcId": "SRC-449",
+                        "locator": "5-(2)「納税」「公的年金・公的医療保険」"
+                      },
+                      {
+                        "srcId": "SRC-459",
+                        "locator": "納税・社会保険料"
+                      },
+                      {
+                        "srcId": "SRC-445",
+                        "locator": "帰化のてびき「運転記録証明書」"
+                      }
+                    ],
+                    "kind": "factor"
+                  },
+                  {
+                    "id": "jp.pr.pension-payments",
+                    "title": "公的年金与缴付",
+                    "status": "MET",
+                    "explanation": "常用证明期间为最近 2 年。 核对适用义务、有效免除和原期限内缴付。迟缴后补缴仍可能有影响。",
+                    "sources": [
+                      {
+                        "srcId": "SRC-113",
+                        "locator": "1(3)イ"
+                      },
+                      {
+                        "srcId": "SRC-450",
+                        "locator": "概要表第7–17行、各ルートの提出書類"
+                      },
+                      {
+                        "srcId": "SRC-449",
+                        "locator": "5-(2)「納税」「公的年金・公的医療保険」"
+                      },
+                      {
+                        "srcId": "SRC-459",
+                        "locator": "納税・社会保険料"
+                      },
+                      {
+                        "srcId": "SRC-445",
+                        "locator": "帰化のてびき「運転記録証明書」"
+                      }
+                    ],
+                    "kind": "factor"
+                  },
+                  {
+                    "id": "jp.pr.public-health-insurance",
+                    "title": "公的医疗保险与缴付",
+                    "status": "MET",
+                    "explanation": "常用证明期间为最近 2 年。 核对适用义务、有效免除和原期限内缴付。迟缴后补缴仍可能有影响。",
+                    "sources": [
+                      {
+                        "srcId": "SRC-113",
+                        "locator": "1(3)イ"
+                      },
+                      {
+                        "srcId": "SRC-450",
+                        "locator": "概要表第7–17行、各ルートの提出書類"
+                      },
+                      {
+                        "srcId": "SRC-449",
+                        "locator": "5-(2)「納税」「公的年金・公的医療保険」"
+                      },
+                      {
+                        "srcId": "SRC-459",
+                        "locator": "納税・社会保険料"
+                      },
+                      {
+                        "srcId": "SRC-445",
+                        "locator": "帰化のてびき「運転記録証明書」"
+                      }
+                    ],
+                    "kind": "factor"
+                  },
+                  {
+                    "id": "jp.pr.address-registration",
+                    "title": "实际住所及住址登记",
+                    "status": "MET",
+                    "explanation": "核对住民票与适用入住、迁居或身份取得后 14 日内的申报。出生取得可用规定住民票办理。",
+                    "sources": [
+                      {
+                        "srcId": "SRC-110",
+                        "locator": "第19条の7–9、第19条の16、第23条第5項"
+                      }
+                    ],
+                    "kind": "factor"
+                  },
+                  {
+                    "id": "jp.pr.independent-livelihood",
+                    "title": "独立生计",
+                    "status": "MET",
+                    "explanation": "核对同一生计家庭当前和未来可用于生计的资产、技能及收入，结合主管机关结论。",
+                    "sources": [
+                      {
+                        "srcId": "SRC-110",
+                        "locator": "第22条第2項"
+                      },
+                      {
+                        "srcId": "SRC-110",
+                        "locator": "第61条の2の14"
+                      },
+                      {
+                        "srcId": "SRC-113",
+                        "locator": "1(1)–(3)"
+                      }
+                    ],
+                    "kind": "requirement"
+                  },
+                  {
+                    "id": "jp.pr.household-income",
+                    "title": "新版世带收入水平",
+                    "status": "MET",
+                    "explanation": "该递交案件尚不适用新版收入因素。",
+                    "sources": [
+                      {
+                        "srcId": "SRC-114",
+                        "locator": "第2の4(2)、第2の5(7)、第6 (p4–5, p7–8, p13)"
+                      },
+                      {
+                        "srcId": "SRC-115",
+                        "locator": "第69号 (p8)"
+                      }
+                    ],
+                    "kind": "information",
+                    "applicable": false
+                  },
+                  {
+                    "id": "jp.pr.projected-pension",
+                    "title": "预计年金及金融资产补足",
+                    "status": "MET",
+                    "explanation": "该递交日期尚不适用新版年金预测。",
+                    "sources": [
+                      {
+                        "srcId": "SRC-114",
+                        "locator": "第2の4(3) (p5)"
+                      }
+                    ],
+                    "kind": "information",
+                    "applicable": false
+                  },
+                  {
+                    "id": "jp.pr.public-burden",
+                    "title": "公共负担及人道因素",
+                    "status": "MET",
+                    "explanation": "该递交案件尚不适用明确列出的新版公共负担因素。",
+                    "sources": [
+                      {
+                        "srcId": "SRC-114",
+                        "locator": "第2の4(2)、第2の5(7)、第6 (p4–5, p7–8, p13)"
+                      },
+                      {
+                        "srcId": "SRC-115",
+                        "locator": "第69号 (p8)"
+                      }
+                    ],
+                    "kind": "information",
+                    "applicable": false
+                  },
+                  {
+                    "id": "jp.pr.public-health",
+                    "title": "公衆衛生与健康",
+                    "status": "MET",
+                    "explanation": "须核对适用的官方卫生认定与排除理由。",
+                    "sources": [
+                      {
+                        "srcId": "SRC-110",
+                        "locator": "第5条第1項第1–3号"
+                      },
+                      {
+                        "srcId": "SRC-113",
+                        "locator": "1(1)–(3)"
+                      }
+                    ],
+                    "kind": "factor"
+                  },
+                  {
+                    "id": "jp.pr.landing-and-security",
+                    "title": "上陸拒否与治安安全",
+                    "status": "MET",
+                    "explanation": "新版单列上陸拒否因素尚未适用，旧版仍审品格、刑事和公衆衛生。",
+                    "sources": [
+                      {
+                        "srcId": "SRC-110",
+                        "locator": "第5条第1項第4–14号及插号"
+                      },
+                      {
+                        "srcId": "SRC-114",
+                        "locator": "第2の5(5) (p6–7)",
+                        "url": "https://www.moj.go.jp/isa/content/001471577.pdf"
+                      }
+                    ],
+                    "kind": "information",
+                    "applicable": false
+                  },
+                  {
+                    "id": "jp.pr.status-criteria",
+                    "title": "现有资格实体条件及雇主",
+                    "status": "MET",
+                    "explanation": "核对现有资格的工作、合同及报酬。经管新版条件包括日本事业所、至少 1 名合格全职员工、JPY 30000000 事业财产、B2 相当与相关学位或 3 年经验，并核对计划要求和过渡。",
+                    "sources": [
+                      {
+                        "srcId": "SRC-113",
+                        "locator": "1(1)–(3)"
+                      },
+                      {
+                        "srcId": "SRC-452",
+                        "locator": "経営・管理、主な改正内容・経過措置"
+                      },
+                      {
+                        "srcId": "SRC-458",
+                        "locator": "特定活動告示"
+                      }
+                    ],
+                    "kind": "factor"
+                  },
+                  {
+                    "id": "jp.pr.guarantor",
+                    "title": "在日身元保証人",
+                    "status": "MET",
+                    "explanation": "核对在日保证人、保证书、身份与官署是否同意其他保证人或省略材料。",
+                    "sources": [
+                      {
+                        "srcId": "SRC-440",
+                        "locator": "第22条第1項第3号・但書、第24条第4項"
+                      },
+                      {
+                        "srcId": "SRC-116",
+                        "locator": "出入国審査・在留審査 Q&A Q53",
+                        "url": "https://www.moj.go.jp/isa/immigration/faq/kanri_qa.html#q54"
+                      },
+                      {
+                        "srcId": "SRC-119",
+                        "locator": "申請期間・申請提出者・必要書類"
+                      }
+                    ],
+                    "kind": "requirement"
+                  },
+                  {
+                    "id": "jp.pr.japanese-language",
+                    "title": "新版日语能力",
+                    "status": "MET",
+                    "explanation": "该递交日期尚不适用新版日语因素。",
+                    "sources": [
+                      {
+                        "srcId": "SRC-114",
+                        "locator": "第2の5(8) (p8)"
+                      }
+                    ],
+                    "kind": "information",
+                    "applicable": false
+                  },
+                  {
+                    "id": "jp.pr.life-rules",
+                    "title": "制度与生活规则理解",
+                    "status": "MET",
+                    "explanation": "该递交日期尚不适用新版制度理解因素。",
+                    "sources": [
+                      {
+                        "srcId": "SRC-114",
+                        "locator": "第2の5(9) (p8)",
+                        "url": "https://www.moj.go.jp/isa/content/001471577.pdf"
+                      },
+                      {
+                        "srcId": "SRC-456",
+                        "locator": "生活・就労ガイドブック"
+                      }
+                    ],
+                    "kind": "information",
+                    "applicable": false
+                  },
+                  {
+                    "id": "jp.pr.school-attendance",
+                    "title": "学龄本人或子女就学",
+                    "status": "MET",
+                    "explanation": "该递交日期尚不适用新版就学因素。",
+                    "sources": [
+                      {
+                        "srcId": "SRC-114",
+                        "locator": "第2の5(10) (p8–9)",
+                        "url": "https://www.moj.go.jp/isa/content/001471577.pdf"
+                      },
+                      {
+                        "srcId": "SRC-454",
+                        "locator": "学校教育法第17条"
+                      },
+                      {
+                        "srcId": "SRC-112",
+                        "locator": "年齢計算ニ関スル法律、民法第143条"
+                      }
+                    ],
+                    "kind": "information",
+                    "applicable": false
+                  },
+                  {
+                    "id": "jp.pr.filing-documents",
+                    "title": "窗口递交人与材料",
+                    "status": "MET",
+                    "explanation": "核对本人、法定代理人或获准取次、证件和证明。自 2026-06-14 起一般免未满 1 岁者照片。年满 18 岁通常本人递交，未满 16 岁等依取次规则。",
+                    "sources": [
+                      {
+                        "srcId": "SRC-119",
+                        "locator": "申請期間・申請提出者・必要書類"
+                      },
+                      {
+                        "srcId": "SRC-119",
+                        "locator": "申請提出者"
+                      },
+                      {
+                        "srcId": "SRC-440",
+                        "locator": "第22条第2項、第25条"
+                      },
+                      {
+                        "srcId": "SRC-450",
+                        "locator": "家族ルート「写真」"
+                      },
+                      {
+                        "srcId": "SRC-447",
+                        "locator": "第49条"
+                      }
+                    ],
+                    "kind": "requirement"
+                  },
+                  {
+                    "id": "jp.pr.approval-fee",
+                    "title": "永住许可费",
+                    "status": "MET",
+                    "explanation": "收件日费率 JPY 10000，于许可时缴纳。现行法定上限 JPY 300000。",
+                    "sources": [
+                      {
+                        "srcId": "SRC-110",
+                        "locator": "第67・68条"
+                      },
+                      {
+                        "srcId": "SRC-443",
+                        "locator": "第25条・附則（各施行版）"
+                      },
+                      {
+                        "srcId": "SRC-444",
+                        "locator": "料金表、Q11・減額"
+                      },
+                      {
+                        "srcId": "SRC-119",
+                        "locator": "手数料 注4–5"
+                      },
+                      {
+                        "srcId": "SRC-445",
+                        "locator": "帰化許可申請「手数料」"
+                      },
+                      {
+                        "srcId": "SRC-455",
+                        "locator": "再入国許可・決済手数料"
+                      },
+                      {
+                        "srcId": "SRC-457",
+                        "locator": "手数料"
+                      },
+                      {
+                        "srcId": "SRC-462",
+                        "locator": "政令第1条第1項第5・6号、省令別表第5・6行"
+                      }
+                    ],
+                    "kind": "information",
+                    "fee": {
+                      "currency": "JPY",
+                      "amount": 10000
+                    }
+                  },
+                  {
+                    "id": "jp.pr.fee-reduction",
+                    "title": "人道减额",
+                    "status": "MET",
+                    "explanation": "未选减额或该费率不适用。",
+                    "sources": [
+                      {
+                        "srcId": "SRC-110",
+                        "locator": "第67・68条"
+                      },
+                      {
+                        "srcId": "SRC-443",
+                        "locator": "第25条・附則（各施行版）"
+                      },
+                      {
+                        "srcId": "SRC-444",
+                        "locator": "料金表、Q11・減額"
+                      },
+                      {
+                        "srcId": "SRC-119",
+                        "locator": "手数料 注4–5"
+                      },
+                      {
+                        "srcId": "SRC-445",
+                        "locator": "帰化許可申請「手数料」"
+                      },
+                      {
+                        "srcId": "SRC-455",
+                        "locator": "再入国許可・決済手数料"
+                      },
+                      {
+                        "srcId": "SRC-457",
+                        "locator": "手数料"
+                      },
+                      {
+                        "srcId": "SRC-462",
+                        "locator": "政令第1条第1項第5・6号、省令別表第5・6行"
+                      }
+                    ],
+                    "kind": "information",
+                    "applicable": false
+                  },
+                  {
+                    "id": "jp.pr.integrated-card-fee",
+                    "title": "可选一体在留卡收费",
+                    "status": "MET",
+                    "explanation": "此案件不合办一体卡。",
+                    "sources": [
+                      {
+                        "srcId": "SRC-443",
+                        "locator": "第3条の3、第25条第5項"
+                      },
+                      {
+                        "srcId": "SRC-457",
+                        "locator": "手数料"
+                      },
+                      {
+                        "srcId": "SRC-119",
+                        "locator": "手数料注4"
+                      }
+                    ],
+                    "kind": "information",
+                    "applicable": false
+                  },
+                  {
+                    "id": "jp.pr.special-permission",
+                    "title": "特别许可与新版捷径",
+                    "status": "MET",
+                    "explanation": "此案件不适用新版第3的排除。",
+                    "sources": [
+                      {
+                        "srcId": "SRC-110",
+                        "locator": "第12・50条"
+                      },
+                      {
+                        "srcId": "SRC-114",
+                        "locator": "第3 注5 (p10)",
+                        "url": "https://www.moj.go.jp/isa/content/001471577.pdf"
+                      }
+                    ],
+                    "kind": "information",
+                    "applicable": false
+                  }
+                ],
+                "status": "NOT_MET",
+                "timeStatus": "FUTURE",
+                "timeEarliestDate": "2034-04-01",
+                "summary": "至少一项适用条件未满足。 最早满足永住许可时间条件的日期是 2034-04-01。",
+                "pendingDetails": [],
+                "assumptions": [
+                  "按递交日选指南：截至 2027-03-31（含当日）递交适用 2026-02-24 版，2027-04-01 起适用 2026-10-01 版（配偶者婚姻 3 年改 5 年、在留 1 年改 3 年，实子等 1 年改 3 年，并新增出境标准）。旧版没有出境天数标准，期间内有出境的待确认（PD-132）。",
+                  "新版出境标准看递交日前 10 年，出入境当天按在日本计。单次：6 个日历月是 181–184 天，境外整天 184 天以上且整段在这 10 年内的算达到，连出入境当天也不满 181 天的算未达到，其间与跨窗口的长行程待确认；合计：连出入境当天也少于 911 天算未达到 30 个月，境外整天 915 天及以上算达到，其间待确认；模拟日仍在境外时，检查项按计划返回日计算。达到的原则上消极评价，有合理理由的个案判断，结果待确认（PD-131）。",
+                  "年限按周年计：起算日 N 年后的同一天起算满足（2 月 29 日起算的取 3 月 1 日）；按民法初日不算入的严格读法可能晚一天，审查实际怎么数没有公开。须本人在日本递交，整天在境外的日子不作为递交日（PD-130）。",
+                  "既未使用再入国许可也未持難民旅行証明書出境，或持普通许可出境但逾期返日的，在留从返日重新起算。使用みなし再入国许可，通常须在出境后 1 年内返回。特別永住者为 2 年（含届满日）。如有在留期限，须同时核对。出境时有待决的按期续期申请，按获准且在原期限届满后 2 个月内返回估算。未填在留期限时，假设它没有先到期（PD-136）。",
+                  "就労资格或居住资格的范围由你自行确认：2027-04-01 起递交的，就労资格不含技能実習、育成就労、特定技能1号、企業内転勤与部分特定活動。特例性、临时性的特定活動（如继续就职活动、难民认定申请中）不计入 10 年，请作为不计入期间填写；按其后重新起算的日期作为确定日期，只扣除这些天数的日期待确认（PD-134）。",
+                  "最早日期假设模拟日之后一直在日本（已录入的未来出境除外），在留资格按时更新，婚姻等身份持续。"
+                ]
+              },
+              {
+                "id": "jp.nat.general",
+                "title": "一般帰化",
+                "checks": [
+                  {
+                    "id": "jp.nat.foreign-national",
+                    "title": "外国人申请身份",
+                    "status": "MET",
+                    "explanation": "先核对是否已通过出生、認知或届出取得日本国籍，再选择帰化。",
+                    "sources": [
+                      {
+                        "srcId": "SRC-111",
+                        "locator": "第2–4・17条"
+                      },
+                      {
+                        "srcId": "SRC-117",
+                        "locator": "Q9",
+                        "url": "https://www.moj.go.jp/MINJI/minji78.html#a09"
+                      }
+                    ],
+                    "kind": "requirement"
+                  },
+                  {
+                    "id": "jp.nat.lawful-domicile",
+                    "title": "申请时的合法日本住所",
+                    "status": "MET",
+                    "explanation": "核对在日实际住所、居所、正当在留资格与递交地点。",
+                    "sources": [
+                      {
+                        "srcId": "SRC-111",
+                        "locator": "第5–8条"
+                      },
+                      {
+                        "srcId": "SRC-117",
+                        "locator": "Q9",
+                        "url": "https://www.moj.go.jp/MINJI/minji78.html#a09"
+                      }
+                    ],
+                    "kind": "requirement"
+                  },
+                  {
+                    "id": "jp.nat.domicile-years",
+                    "title": "连续住所年限",
+                    "status": "NOT_MET",
+                    "explanation": "一般帰化要求在日本连续住所满 5 年。",
+                    "sources": [
+                      {
+                        "srcId": "SRC-111",
+                        "locator": "第5条第1項第1号"
+                      },
+                      {
+                        "srcId": "SRC-117",
+                        "locator": "Q9",
+                        "url": "https://www.moj.go.jp/MINJI/minji78.html#a09"
+                      }
+                    ],
+                    "kind": "requirement"
+                  },
+                  {
+                    "id": "jp.nat.age-and-capacity",
+                    "title": "年龄及本国法行为能力",
+                    "status": "MET",
+                    "explanation": "递交日适用 18 岁门槛，并须具本国法适用的行为能力。跨改法日未决申请待确认。",
+                    "sources": [
+                      {
+                        "srcId": "SRC-111",
+                        "locator": "第5条第1項第2号"
+                      },
+                      {
+                        "srcId": "SRC-117",
+                        "locator": "Q9 能力条件",
+                        "url": "https://www.moj.go.jp/MINJI/minji78.html#a09"
+                      },
+                      {
+                        "srcId": "SRC-112",
+                        "locator": "年齢計算ニ関スル法律",
+                        "url": "https://laws.e-gov.go.jp/law/135AC1000000050"
+                      },
+                      {
+                        "srcId": "SRC-117",
+                        "locator": "Q9 能力条件（注）",
+                        "url": "https://www.moj.go.jp/MINJI/minji78.html#a09"
+                      }
+                    ],
+                    "kind": "requirement"
+                  },
+                  {
+                    "id": "jp.nat.good-conduct",
+                    "title": "法定素行善良",
+                    "status": "MET",
+                    "explanation": " 品格综合看国内外刑事、交通、生活行为及缴税缴费。适用时驾驶记录通常为最近 5 年。",
+                    "sources": [
+                      {
+                        "srcId": "SRC-111",
+                        "locator": "第5条第1項第3号"
+                      },
+                      {
+                        "srcId": "SRC-117",
+                        "locator": "Q9",
+                        "url": "https://www.moj.go.jp/MINJI/minji78.html#a09"
+                      },
+                      {
+                        "srcId": "SRC-445",
+                        "locator": "帰化のてびき「運転記録証明書」"
+                      }
+                    ],
+                    "kind": "requirement"
+                  },
+                  {
+                    "id": "jp.nat.livelihood",
+                    "title": "共同生计",
+                    "status": "MET",
+                    "explanation": "可按本人或共同生计亲属的资产、职业技能、就业与支出证明能在日本生活。",
+                    "sources": [
+                      {
+                        "srcId": "SRC-111",
+                        "locator": "第5条第1項第4号"
+                      },
+                      {
+                        "srcId": "SRC-117",
+                        "locator": "Q9",
+                        "url": "https://www.moj.go.jp/MINJI/minji78.html#a09"
+                      },
+                      {
+                        "srcId": "SRC-445",
+                        "locator": "帰化のてびき「生計」「事業」"
+                      }
+                    ],
+                    "kind": "requirement"
+                  },
+                  {
+                    "id": "jp.nat.nationality-loss",
+                    "title": "防止重国籍",
+                    "status": "MET",
+                    "explanation": "核对无国籍、因归化失去现有全部国籍，或第5条第2項的批准。",
+                    "sources": [
+                      {
+                        "srcId": "SRC-111",
+                        "locator": "第5条第1項第5号・第2項"
+                      },
+                      {
+                        "srcId": "SRC-117",
+                        "locator": "Q9",
+                        "url": "https://www.moj.go.jp/MINJI/minji78.html#a09"
+                      },
+                      {
+                        "srcId": "SRC-445",
+                        "locator": "帰化のてびき「国籍喪失等」"
+                      }
+                    ],
+                    "kind": "requirement"
+                  },
+                  {
+                    "id": "jp.nat.nationality-loss-exception",
+                    "title": "不能失籍的法定例外",
+                    "status": "MET",
+                    "explanation": "所选条文准许放宽此项，须另满足该条文的路径条件。",
+                    "sources": [
+                      {
+                        "srcId": "SRC-111",
+                        "locator": "第5条第2項"
+                      },
+                      {
+                        "srcId": "SRC-117",
+                        "locator": "Q9",
+                        "url": "https://www.moj.go.jp/MINJI/minji78.html#a09"
+                      }
+                    ],
+                    "kind": "information",
+                    "applicable": false
+                  },
+                  {
+                    "id": "jp.nat.constitutional-condition",
+                    "title": "宪法遵守",
+                    "status": "MET",
+                    "explanation": "核对是否存在条文所规定的以暴力破坏宪法或政府、组织或参加相关团体的事实。",
+                    "sources": [
+                      {
+                        "srcId": "SRC-111",
+                        "locator": "第5条第1項第6号"
+                      },
+                      {
+                        "srcId": "SRC-117",
+                        "locator": "Q9",
+                        "url": "https://www.moj.go.jp/MINJI/minji78.html#a09"
+                      }
+                    ],
+                    "kind": "requirement"
+                  },
+                  {
+                    "id": "jp.nat.residence-practice",
+                    "title": "审查运用在留年限",
+                    "status": "UNKNOWN",
+                    "explanation": "审查运用原则要求在留 10 年，简易帰化的适用边界由法务局确认。",
+                    "sources": [
+                      {
+                        "srcId": "SRC-117",
+                        "locator": "Q9",
+                        "url": "https://www.moj.go.jp/MINJI/minji78.html#a09"
+                      },
+                      {
+                        "srcId": "SRC-118",
+                        "locator": "一及び二について",
+                        "url": "https://www.sangiin.go.jp/japanese/joho1/kousei/syuisyo/221/touh/t221091.htm"
+                      },
+                      {
+                        "srcId": "SRC-118",
+                        "locator": "帰化審査の厳格化"
+                      },
+                      {
+                        "srcId": "SRC-118",
+                        "locator": "参議院法務委員会 No.120",
+                        "url": "https://kokkai.ndl.go.jp/api/speech?issueID=122115206X00420260414&speechNumber=120&recordPacking=json"
+                      }
+                    ],
+                    "kind": "requirement",
+                    "pendingDetails": [
+                      "PD-137",
+                      "PD-138"
+                    ]
+                  },
+                  {
+                    "id": "jp.nat.integration",
+                    "title": "融入日本社会",
+                    "status": "MET",
+                    "explanation": "在留年限与融和整体判断分别核对，法务局可查生活、家庭及其他证据。",
+                    "sources": [
+                      {
+                        "srcId": "SRC-117",
+                        "locator": "Q9",
+                        "url": "https://www.moj.go.jp/MINJI/minji78.html#a09"
+                      },
+                      {
+                        "srcId": "SRC-117",
+                        "locator": "Q9",
+                        "url": "https://www.moj.go.jp/MINJI/minji78.html#a09"
+                      },
+                      {
+                        "srcId": "SRC-118",
+                        "locator": "一及び二について",
+                        "url": "https://www.sangiin.go.jp/japanese/joho1/kousei/syuisyo/221/touh/t221091.htm"
+                      },
+                      {
+                        "srcId": "SRC-118",
+                        "locator": "帰化審査の厳格化"
+                      },
+                      {
+                        "srcId": "SRC-118",
+                        "locator": "参議院法務委員会 No.120",
+                        "url": "https://kokkai.ndl.go.jp/api/speech?issueID=122115206X00420260414&speechNumber=120&recordPacking=json"
+                      }
+                    ],
+                    "kind": "requirement"
+                  },
+                  {
+                    "id": "jp.nat.japanese-language",
+                    "title": "日语会话、阅读与书写",
+                    "status": "UNKNOWN",
+                    "explanation": "会话、读、写分别核对。已填写部分能力需帮助或不能独立完成。 认可证据、等级及个案例外由法务局确认。",
+                    "sources": [
+                      {
+                        "srcId": "SRC-117",
+                        "locator": "Q9",
+                        "url": "https://www.moj.go.jp/MINJI/minji78.html#a09"
+                      },
+                      {
+                        "srcId": "SRC-445",
+                        "locator": "東京法務局第2節、帰化のてびき「日本語試験の結果等」"
+                      }
+                    ],
+                    "kind": "requirement",
+                    "pendingDetails": [
+                      "PD-364"
+                    ]
+                  },
+                  {
+                    "id": "jp.nat.interview-and-assessment",
+                    "title": "法务局面谈与指定评估",
+                    "status": "UNKNOWN",
+                    "explanation": "核对个案收到的面谈、评估与补件指示。公开资料未给出统一公民考试和评分。",
+                    "sources": [
+                      {
+                        "srcId": "SRC-118",
+                        "locator": "参議院答弁書「三について」"
+                      },
+                      {
+                        "srcId": "SRC-445",
+                        "locator": "審査基準・静岡地方法務局「国籍相談・面接」"
+                      }
+                    ],
+                    "kind": "factor",
+                    "pendingDetails": [
+                      "PD-364"
+                    ]
+                  },
+                  {
+                    "id": "jp.nat.tax",
+                    "title": "税务缴付",
+                    "status": "MET",
+                    "explanation": "核对适用义务及按期证据，东京和广岛相应材料示例为最近 5 年，具体期限由法务局确定。",
+                    "sources": [
+                      {
+                        "srcId": "SRC-117",
+                        "locator": "Q9",
+                        "url": "https://www.moj.go.jp/MINJI/minji78.html#a09"
+                      },
+                      {
+                        "srcId": "SRC-118",
+                        "locator": "参議院法務委員会 No.120"
+                      },
+                      {
+                        "srcId": "SRC-459",
+                        "locator": "納税・社会保険料"
+                      }
+                    ],
+                    "kind": "factor"
+                  },
+                  {
+                    "id": "jp.nat.pension-payments",
+                    "title": "公的年金缴付",
+                    "status": "MET",
+                    "explanation": "核对适用义务及按期证据，东京和广岛相应材料示例为最近 2 年，具体期限由法务局确定。",
+                    "sources": [
+                      {
+                        "srcId": "SRC-117",
+                        "locator": "Q9",
+                        "url": "https://www.moj.go.jp/MINJI/minji78.html#a09"
+                      },
+                      {
+                        "srcId": "SRC-118",
+                        "locator": "参議院法務委員会 No.120"
+                      },
+                      {
+                        "srcId": "SRC-459",
+                        "locator": "納税・社会保険料"
+                      }
+                    ],
+                    "kind": "factor"
+                  },
+                  {
+                    "id": "jp.nat.public-health-insurance",
+                    "title": "公的医疗保险缴付",
+                    "status": "MET",
+                    "explanation": "核对适用义务及按期证据，东京和广岛相应材料示例为最近 2 年，具体期限由法务局确定。",
+                    "sources": [
+                      {
+                        "srcId": "SRC-117",
+                        "locator": "Q9",
+                        "url": "https://www.moj.go.jp/MINJI/minji78.html#a09"
+                      },
+                      {
+                        "srcId": "SRC-118",
+                        "locator": "参議院法務委員会 No.120"
+                      },
+                      {
+                        "srcId": "SRC-459",
+                        "locator": "納税・社会保険料"
+                      }
+                    ],
+                    "kind": "factor"
+                  },
+                  {
+                    "id": "jp.nat.housing-and-health-evidence",
+                    "title": "住房与医保材料",
+                    "status": "MET",
+                    "explanation": "核对住民票、居住史与适用医保资料。个案可补充租赁、资产或居住证据。",
+                    "sources": [
+                      {
+                        "srcId": "SRC-111",
+                        "locator": "第5条第1項第1・3・4号"
+                      },
+                      {
+                        "srcId": "SRC-445",
+                        "locator": "帰化のてびき「住民票」「医療保険」"
+                      }
+                    ],
+                    "kind": "factor"
+                  },
+                  {
+                    "id": "jp.nat.motivation-and-oath",
+                    "title": "动机书与宣誓",
+                    "status": "MET",
+                    "explanation": "核对动机书、宣誓及归化后生活计划。 未满 15 岁免本人动机书及宣誓。",
+                    "sources": [
+                      {
+                        "srcId": "SRC-446",
+                        "locator": "第2条第3項"
+                      },
+                      {
+                        "srcId": "SRC-445",
+                        "locator": "帰化のてびき「動機書」「宣誓」"
+                      }
+                    ],
+                    "kind": "factor"
+                  },
+                  {
+                    "id": "jp.nat.filing-and-documents",
+                    "title": "递交人、法务局及申请材料",
+                    "status": "MET",
+                    "explanation": "满 15 岁须本人亲自到住所辖区法务局递交，以下由法定代理人递交，并附证明及外文日译。",
+                    "sources": [
+                      {
+                        "srcId": "SRC-111",
+                        "locator": "第18条"
+                      },
+                      {
+                        "srcId": "SRC-446",
+                        "locator": "第2条"
+                      },
+                      {
+                        "srcId": "SRC-445",
+                        "locator": "帰化許可申請「提出方法」「提出先」"
+                      }
+                    ],
+                    "kind": "requirement"
+                  },
+                  {
+                    "id": "jp.nat.application-fee",
+                    "title": "帰化申请费",
+                    "status": "MET",
+                    "explanation": "国家申请费 JPY 0，制证与翻译另按实际发生费用。",
+                    "sources": [
+                      {
+                        "srcId": "SRC-445",
+                        "locator": "帰化許可申請「手数料」"
+                      }
+                    ],
+                    "kind": "information",
+                    "fee": {
+                      "currency": "JPY",
+                      "amount": 0
+                    }
+                  },
+                  {
+                    "id": "jp.nat.gazette-and-family-registration",
+                    "title": "官報生效与帰化届",
+                    "status": "UNKNOWN",
+                    "explanation": "官報告示当日生效，告示后 1 个月内办帰化届。",
+                    "sources": [
+                      {
+                        "srcId": "SRC-111",
+                        "locator": "第10条"
+                      },
+                      {
+                        "srcId": "SRC-447",
+                        "locator": "第102条の2"
+                      }
+                    ],
+                    "kind": "information",
+                    "pendingDetails": [
+                      "PD-370"
+                    ]
+                  },
+                  {
+                    "id": "jp.nat.filing-in-japan",
+                    "title": "在日本递交",
+                    "status": "MET",
+                    "explanation": "确认本人或法定代理人在住所辖区的日本法务局递交。",
+                    "sources": [
+                      {
+                        "srcId": "SRC-112",
+                        "locator": "行政機関の休日に関する法律 第1条"
+                      },
+                      {
+                        "srcId": "SRC-117",
+                        "locator": "Q10",
+                        "url": "https://www.moj.go.jp/MINJI/minji78.html#a10"
+                      }
+                    ],
+                    "kind": "requirement"
+                  }
+                ],
+                "status": "NOT_MET",
+                "summary": "至少一项适用条件未满足。按已录入资料，无法确认可在下一个窗口受理日 2026-03-02 递交。",
+                "pendingDetails": [
+                  "PD-137",
+                  "PD-138",
+                  "PD-364",
+                  "PD-370"
+                ],
+                "assumptions": []
+              }
+            ]
+          }
+        ]
+      },
+      "achievements": [],
+      "pendingEvent": "opening-engineer",
+      "clientVersion": 1,
+      "diary": []
+    },
+    "state": "687dce88547f1a0a3b2c462633cc8da76f2864d6f60b9b48498b084399b01186",
+    "link": "eyJjb3VudHJ5IjoianAiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJhbnN3ZXJGb3JtYXQiOiJleHBsaWNpdCIsInN0ZXAiOjUsImNvbXBsZXRlZCI6dHJ1ZSwic2ltdWxhdGlvbkRhdGUiOiIyMDI2LTAzLTAxIiwic3RheVN0YXJ0IjoiMjAyNC0wNC0wMSIsInRyaXBzIjpbXSwicGVybWFuZW50UmVzaWRlbmNlIjp7InJvdXRlcyI6W3sicm91dGUiOiJnZW5lcmFsIiwic3RhdHVzU3RhcnQiOiIyMDI0LTA0LTAxIiwibmV3U3RhdHVzU3RhcnQiOiIyMDI0LTA0LTAxIn1dLCJldmlkZW5jZSI6eyJpbkphcGFuIjp0cnVlLCJnb29kQ29uZHVjdENvbmZpcm1lZCI6dHJ1ZSwiY3JpbWluYWxIaXN0b3J5Ijoibm9uZSIsIm5hdGlvbmFsSW50ZXJlc3RDb25maXJtZWQiOnRydWUsImphcGFuTWFpbkhvbWVJbnRlbmRlZCI6dHJ1ZSwic3RhdHVzQWN0aXZpdGllc0NvbXBsaWFudCI6dHJ1ZSwicmVzaWRlbmNlQ2FyZER1dGllc0NvbXBsaWFudCI6dHJ1ZSwiYWZmaWxpYXRpb25Ob3RpY2VzIjpbXSwiYWRkcmVzc05vdGljZXMiOltdLCJ0YXgiOiJvbi10aW1lIiwicGVuc2lvbiI6Im9uLXRpbWUiLCJwdWJsaWNIZWFsdGhJbnN1cmFuY2UiOiJvbi10aW1lIiwiYWN0dWFsQWRkcmVzc0FuZFJlZ2lzdGVyIjp0cnVlLCJsaXZlbGlob29kQ29uZmlybWVkIjp0cnVlLCJob3VzZWhvbGRJbmNvbWVDb25maXJtZWQiOnRydWUsInBlbnNpb25Db21wYXJpc29uQ29uZmlybWVkIjp0cnVlLCJwdWJsaWNBc3Npc3RhbmNlIjoibm9uZSIsInB1YmxpY0J1cmRlbkNvbmZpcm1lZEFjY2VwdGFibGUiOnRydWUsInB1YmxpY0hlYWx0aENsZWFyZWQiOnRydWUsIm90aGVyTGFuZGluZ0dyb3VuZHNDbGVhcmVkIjp0cnVlLCJndWFyYW50b3IiOiJqYXBhbmVzZS1yZXNpZGVudCIsImd1YXJhbnRvckRvY3VtZW50c1JlYWR5Ijp0cnVlLCJndWFyYW50b3JBY2NlcHRlZE9yV2FpdmVkIjp0cnVlLCJpbnRlZ3JhdGlvbktub3dsZWRnZUNvbmZpcm1lZCI6dHJ1ZSwic2Nob29sQ2hpbGRyZW4iOltdLCJmaWxlciI6InNlbGYiLCJkb2N1bWVudHNSZWFkeSI6dHJ1ZSwicGhvdG9SZWFkeSI6dHJ1ZSwic3BlY2lhbFBlcm1pc3Npb24iOnsia2luZCI6Im5vbmUifSwiZmVlUmVkdWN0aW9uIjoibm90LXJlcXVlc3RlZCIsImludGVncmF0ZWRDYXJkIjp7InJlcXVlc3RlZCI6ZmFsc2UsImltbWlncmF0aW9uQ2hhcmdlQXBwbGllcyI6bnVsbCwiakxpc0NoYXJnZUFwcGxpZXMiOm51bGwsImVsZWN0cm9uaWNDZXJ0aWZpY2F0ZSI6bnVsbH0sInN0YXR1cyI6eyJraW5kIjoiZW5naW5lZXIiLCJ2YWxpZCI6dHJ1ZSwiZ3JhbnRlZFBlcmlvZE1vbnRocyI6MzYsImV4cGlyZXNPbiI6IjIwMjctMDMtMzEiLCJmaXRzQ3VycmVudENyaXRlcmlhIjp0cnVlLCJ0aW1lbHlSZW5ld2FsUGVuZGluZyI6bnVsbCwiaGVsZFRocmVlWWVhclBlcmlvZE9uVHJhbnNpdGlvbkRheSI6bnVsbCwiZmlyc3RBcHBsaWNhdGlvbkFmdGVyVHJhbnNpdGlvbiI6bnVsbCwiYXV0aG9yaXR5Q29uZmlybWVkTG9uZ2VzdCI6bnVsbH0sImFwcGxpY2FudEFubnVhbEluY29tZVllbiI6NTIwMDAwMCwiaG91c2Vob2xkIjpbXSwiamFwYW5lc2VDaXRpemVuIjpudWxsLCJmYW1pbHkiOnsiZ2VudWluZU1hcnJpYWdlIjpudWxsLCJjb25maXJtZWRTdGF0dXRvcnlGYW1pbHkiOm51bGx9LCJpbnRlcm5hdGlvbmFsUHJvdGVjdGlvbkNvbmZpcm1lZCI6bnVsbCwiYWJzZW5jZVJlYXNvbnNDb25maXJtZWRSZWFzb25hYmxlIjpudWxsLCJjb250cmlidXRpb25FdmlkZW5jZSI6bnVsbCwicGVuZGluZ09uSW5jb21lUmV2aWV3RGF0ZSI6bnVsbCwiaHVtYW5pdGFyaWFuQ2lyY3Vtc3RhbmNlcyI6bnVsbCwicXVhbGlmeWluZ0hzcEFwcGxpY2FudE9yRmFtaWx5IjpudWxsLCJvdGhlckxhbmd1YWdlRXhlbXB0aW9uQ29uZmlybWVkIjpudWxsLCJyYWlzaW5nUGFyZW50QjFDb25maXJtZWQiOm51bGwsImphcGFuZXNlQjFDb25maXJtZWQiOm51bGwsInBob3RvUmVxdWlyZWRCeUF1dGhvcml0eSI6bnVsbH19LCJuYXR1cmFsaXNhdGlvbiI6eyJyb3V0ZXMiOlt7InJvdXRlIjoiZ2VuZXJhbCIsImhvbWVNYWpvcml0eUFnZSI6MTh9XSwiZXZpZGVuY2UiOnsiamFwYW5lc2VDaXRpemVuIjpmYWxzZSwiaW5KYXBhbiI6dHJ1ZSwibGF3ZnVsRG9taWNpbGUiOnRydWUsImRvbWljaWxlRnJvbSI6IjIwMjQtMDQtMDEiLCJyZXNpZGVuY2VGcm9tIjoiMjAyNC0wNC0wMSIsImNhcGFjaXR5VW5kZXJIb21lTGF3Ijp0cnVlLCJnb29kQ29uZHVjdENvbmZpcm1lZCI6dHJ1ZSwiY3JpbWluYWxPclRyYWZmaWNIaXN0b3J5Ijoibm9uZSIsImxpdmVsaWhvb2RDb25maXJtZWQiOnRydWUsIm5hdGlvbmFsaXR5IjoiYWxsLW5hdGlvbmFsaXRpZXMtbG9zdC1vbi1uYXR1cmFsaXNhdGlvbiIsImNvbnN0aXR1dGlvbmFsQ29uZGl0aW9uQ29uZmlybWVkIjp0cnVlLCJpbnRlZ3JhdGVkSW50b0phcGFuQ29uZmlybWVkIjp0cnVlLCJqYXBhbmVzZUxhbmd1YWdlIjp7InNwZWFraW5nIjoibmVlZHMtaGVscCIsInJlYWRpbmciOiJuZWVkcy1oZWxwIiwid3JpdGluZyI6Im5lZWRzLWhlbHAiLCJhdXRob3JpdHlDb25maXJtZWQiOm51bGx9LCJ0YXgiOiJvbi10aW1lIiwicGVuc2lvbiI6Im9uLXRpbWUiLCJwdWJsaWNIZWFsdGhJbnN1cmFuY2UiOiJvbi10aW1lIiwicmVzaWRlbmNlRXZpZGVuY2VSZWFkeSI6dHJ1ZSwiaGVhbHRoSW5zdXJhbmNlRXZpZGVuY2VSZWFkeSI6dHJ1ZSwibW90aXZhdGlvblJlYWR5Ijp0cnVlLCJvYXRoUmVhZHkiOnRydWUsInBsYW5zVG9MaXZlSW5KYXBhbiI6dHJ1ZSwiZmlsZXIiOiJzZWxmIiwiZmlsZWRBdEp1cmlzZGljdGlvbmFsQnVyZWF1Ijp0cnVlLCJ3cml0dGVuRG9jdW1lbnRzQW5kVHJhbnNsYXRpb25zUmVhZHkiOnRydWUsImNhbm5vdExvc2VOYXRpb25hbGl0eUJ5T3duQ2hvaWNlIjpudWxsLCJtaW5pc3RlcmlhbEV4Y2VwdGlvbkNvbmZpcm1lZCI6bnVsbCwicmVxdWlyZWRJbnRlcnZpZXdBbmRBc3Nlc3NtZW50Q29tcGxldGUiOm51bGx9fSwicmVlbnRyeSI6W10sImRhdGVPZkJpcnRoIjoiMTk5NS0wOC0xMiIsInJlc2lkZW5jZUV2aWRlbmNlT24iOiIyMDI2LTAzLTAyIn19",
+    "result": "04d6786904d74f2b78179722b87b3a7dac0172ec81f4b731f2e51e0fa49f493c"
+  },
+  "cases": [
+    {
+      "name": "general before commencement",
+      "expected": {
+        "en": [
+          {
+            "full": "58059c1cc2b8dcf223808bf6e851dcfbdfe6f98978ac6a9673ec89e98a1ebee8"
+          },
+          {
+            "full": "4afa6d5f07d016cbaaaf3f9e735cabb001dd64410e6dcd273452c986763b9b96"
+          },
+          {
+            "full": "4afa6d5f07d016cbaaaf3f9e735cabb001dd64410e6dcd273452c986763b9b96"
+          },
+          {
+            "full": "4afa6d5f07d016cbaaaf3f9e735cabb001dd64410e6dcd273452c986763b9b96"
+          }
+        ],
+        "zh-CN": [
+          {
+            "full": "cea94d2d50686dc583105e7422add5a1bb08e0f71bbe386baa2d0f3ae0760a32"
+          },
+          {
+            "full": "3ec2b081bd397e7cef79eff314a9eb4610f4195c8fb839cef004ae4fe0d9af36"
+          },
+          {
+            "full": "3ec2b081bd397e7cef79eff314a9eb4610f4195c8fb839cef004ae4fe0d9af36"
+          },
+          {
+            "full": "3ec2b081bd397e7cef79eff314a9eb4610f4195c8fb839cef004ae4fe0d9af36"
+          }
+        ]
+      }
+    },
+    {
+      "name": "general at commencement",
+      "expected": {
+        "en": [
+          {
+            "full": "e5563da16bdb42dead747fc534086758b55e14e8898025d45c3c91129936cd5d"
+          },
+          {
+            "full": "24d193fccbbf52921c21050645d1861b50a6b27444fef99dfeaaf0207162dd11"
+          },
+          {
+            "full": "24d193fccbbf52921c21050645d1861b50a6b27444fef99dfeaaf0207162dd11"
+          },
+          {
+            "full": "24d193fccbbf52921c21050645d1861b50a6b27444fef99dfeaaf0207162dd11"
+          }
+        ],
+        "zh-CN": [
+          {
+            "full": "9142604e3b5d2c9193a6ae31da123dcfe9d43c46aedb8a0a878df4d262182227"
+          },
+          {
+            "full": "be84d15025b8340487e7ca7a949fac1251853c253ef00416e5fa1593628dfa06"
+          },
+          {
+            "full": "be84d15025b8340487e7ca7a949fac1251853c253ef00416e5fa1593628dfa06"
+          },
+          {
+            "full": "be84d15025b8340487e7ca7a949fac1251853c253ef00416e5fa1593628dfa06"
+          }
+        ]
+      }
+    },
+    {
+      "name": "permanent resident",
+      "expected": {
+        "en": [
+          {
+            "full": "ed5db58c9a24da14241befed48992f3000e596d981babf09c32256c0f0717cdd"
+          },
+          {
+            "full": "60fb8fd6dc7d9279ae9162f75d5156ea66aa892370c8f45ac766b24769bd3618"
+          },
+          {
+            "full": "60fb8fd6dc7d9279ae9162f75d5156ea66aa892370c8f45ac766b24769bd3618"
+          },
+          {
+            "full": "60fb8fd6dc7d9279ae9162f75d5156ea66aa892370c8f45ac766b24769bd3618"
+          }
+        ],
+        "zh-CN": [
+          {
+            "full": "7b4087b500dac679d49c6fbe0f42d46982e441caa5e6b8eaa794a6858c460b5e"
+          },
+          {
+            "full": "f74b5b2b21fa960d9dae57c29addd777cd95b664658fa3d96abefafbd637a295"
+          },
+          {
+            "full": "f74b5b2b21fa960d9dae57c29addd777cd95b664658fa3d96abefafbd637a295"
+          },
+          {
+            "full": "f74b5b2b21fa960d9dae57c29addd777cd95b664658fa3d96abefafbd637a295"
+          }
+        ]
+      }
+    },
+    {
+      "name": "permanent residence via family",
+      "expected": {
+        "en": [
+          {
+            "full": "bb88872ad20e1f5c85c88634951eb82e678ce777ab23b3a89fddceb66a7b9280"
+          },
+          {
+            "full": "483c0b99aa69e51aecfb45589702645bb543741f1ab84b78fb15db1e1a7f4ac6"
+          },
+          {
+            "full": "483c0b99aa69e51aecfb45589702645bb543741f1ab84b78fb15db1e1a7f4ac6"
+          },
+          {
+            "full": "483c0b99aa69e51aecfb45589702645bb543741f1ab84b78fb15db1e1a7f4ac6"
+          }
+        ],
+        "zh-CN": [
+          {
+            "full": "26302ff16eb1b98f01f26e3a6c271973b2c04842ef2e1bf895aa2edf5012e0cc"
+          },
+          {
+            "full": "0752147531b84d0f5a1f81c198579bf23328603b589ecbfb5a74299d87cdf7db"
+          },
+          {
+            "full": "0752147531b84d0f5a1f81c198579bf23328603b589ecbfb5a74299d87cdf7db"
+          },
+          {
+            "full": "0752147531b84d0f5a1f81c198579bf23328603b589ecbfb5a74299d87cdf7db"
+          }
+        ]
+      }
+    },
+    {
+      "name": "legacy naturalisation",
+      "expected": {
+        "en": [
+          {
+            "full": "cb1afd4322fd83fbbb5eceb0718d240e5b7138cd3abde232bf3f4e732a439397"
+          },
+          {
+            "full": "cb1afd4322fd83fbbb5eceb0718d240e5b7138cd3abde232bf3f4e732a439397"
+          },
+          {
+            "full": "cb1afd4322fd83fbbb5eceb0718d240e5b7138cd3abde232bf3f4e732a439397"
+          },
+          {
+            "full": "cb1afd4322fd83fbbb5eceb0718d240e5b7138cd3abde232bf3f4e732a439397"
+          }
+        ],
+        "zh-CN": [
+          {
+            "full": "c6867e116bacbca82845b23d7f0a3cf2c1baf2c146480d9bbd177e20bbd17c7b"
+          },
+          {
+            "full": "c6867e116bacbca82845b23d7f0a3cf2c1baf2c146480d9bbd177e20bbd17c7b"
+          },
+          {
+            "full": "c6867e116bacbca82845b23d7f0a3cf2c1baf2c146480d9bbd177e20bbd17c7b"
+          },
+          {
+            "full": "c6867e116bacbca82845b23d7f0a3cf2c1baf2c146480d9bbd177e20bbd17c7b"
+          }
+        ]
+      }
+    },
+    {
+      "name": "travel only",
+      "expected": {
+        "en": [
+          {
+            "full": "1e08bcfe4254ed2b3c8acf1a4dc8bac41d76630814b1c27d74ab1a76158557af"
+          },
+          {
+            "full": "8d88e4b2e3d20a0f77596f9fad6f84b5a53d169cf1900734257069f86cab4f0a"
+          },
+          {
+            "full": "8d88e4b2e3d20a0f77596f9fad6f84b5a53d169cf1900734257069f86cab4f0a"
+          },
+          {
+            "full": "8d88e4b2e3d20a0f77596f9fad6f84b5a53d169cf1900734257069f86cab4f0a"
+          }
+        ],
+        "zh-CN": [
+          {
+            "full": "c2bcd7ef219b405d0f55d592cfa89e799f957137ea90d5eb2efcd60c038b3e89"
+          },
+          {
+            "full": "4faf1daab83b9edc03f739c397e980f469a74db7d7a91969e65d85fa63578e0f"
+          },
+          {
+            "full": "4faf1daab83b9edc03f739c397e980f469a74db7d7a91969e65d85fa63578e0f"
+          },
+          {
+            "full": "4faf1daab83b9edc03f739c397e980f469a74db7d7a91969e65d85fa63578e0f"
+          }
+        ]
+      }
+    },
+    {
+      "name": "combined with deemed re-entry",
+      "expected": {
+        "en": [
+          {
+            "full": "c038590fb8773667d77abe539c9dca6c1bda42d321fba16bc6809b65c090763a"
+          },
+          {
+            "full": "03c1e0576b98d76d77a787e4106fb17c2694d10e0e45b212ce493be38ebaa88a"
+          },
+          {
+            "full": "03c1e0576b98d76d77a787e4106fb17c2694d10e0e45b212ce493be38ebaa88a"
+          },
+          {
+            "full": "03c1e0576b98d76d77a787e4106fb17c2694d10e0e45b212ce493be38ebaa88a"
+          }
+        ],
+        "zh-CN": [
+          {
+            "full": "368c091d2275ee726d11e679ca3d40abf69e064e597876a2de6ece6ea7eace7c"
+          },
+          {
+            "full": "672355ebb57c6c78e153c66ec1873f1a1cb2efe646f2d0a2cfa45bf221872fe8"
+          },
+          {
+            "full": "672355ebb57c6c78e153c66ec1873f1a1cb2efe646f2d0a2cfa45bf221872fe8"
+          },
+          {
+            "full": "672355ebb57c6c78e153c66ec1873f1a1cb2efe646f2d0a2cfa45bf221872fe8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "game ending: engineer",
+      "expected": {
+        "en": [
+          {
+            "full": "c8c891559b5ca76868dd41a77cdf15930c545881587ada7ed73d296060dddef8"
+          },
+          {
+            "full": "a017355eea5022ba78e769ad78e0874628df913dd58cb9adbae869677de780ea"
+          },
+          {
+            "full": "a017355eea5022ba78e769ad78e0874628df913dd58cb9adbae869677de780ea"
+          },
+          {
+            "full": "a017355eea5022ba78e769ad78e0874628df913dd58cb9adbae869677de780ea"
+          }
+        ],
+        "zh-CN": [
+          {
+            "full": "686b16f66c909d0af6e161ed2c42d21daa15043f06d9a46a5f055b36347afc98"
+          },
+          {
+            "full": "04d6786904d74f2b78179722b87b3a7dac0172ec81f4b731f2e51e0fa49f493c"
+          },
+          {
+            "full": "04d6786904d74f2b78179722b87b3a7dac0172ec81f4b731f2e51e0fa49f493c"
+          },
+          {
+            "full": "04d6786904d74f2b78179722b87b3a7dac0172ec81f4b731f2e51e0fa49f493c"
+          }
+        ]
+      }
+    },
+    {
+      "name": "game ending: spouse",
+      "expected": {
+        "en": [
+          {
+            "full": "b356cc76938d0e313c5e16005081c7927d41bffe3ab2ba771bb71925c1651c6a"
+          },
+          {
+            "full": "3197eb834480ed034c8747cea5cdc2c1aaac1d4280c0ff660f6bbd1c205a14f5"
+          },
+          {
+            "full": "3197eb834480ed034c8747cea5cdc2c1aaac1d4280c0ff660f6bbd1c205a14f5"
+          },
+          {
+            "full": "3197eb834480ed034c8747cea5cdc2c1aaac1d4280c0ff660f6bbd1c205a14f5"
+          }
+        ],
+        "zh-CN": [
+          {
+            "full": "05d526607f444c1c113008f949c07f28adac3f3c12484c14242b072363ff1c81"
+          },
+          {
+            "full": "aa941a0cbfea0847c6e9e72ed2fb942a7c09b22da74b287e32fb00403c9fda8f"
+          },
+          {
+            "full": "aa941a0cbfea0847c6e9e72ed2fb942a7c09b22da74b287e32fb00403c9fda8f"
+          },
+          {
+            "full": "aa941a0cbfea0847c6e9e72ed2fb942a7c09b22da74b287e32fb00403c9fda8f"
+          }
+        ]
+      }
+    },
+    {
+      "name": "pending, excluded at filing",
+      "input": {
+        "version": 1,
+        "answerFormat": "explicit",
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2027-04-03",
+        "stayStart": "",
+        "trips": [],
+        "permanentResidence": {
+          "routes": [],
+          "evidence": {}
+        },
+        "naturalisation": {
+          "routes": [],
+          "evidence": {}
+        },
+        "reentry": [],
+        "applicationDate": "2027-03-31",
+        "familyStay": {
+          "selected": true,
+          "simultaneousCoe": false,
+          "sponsorStatus": "familyStayNoQualifyingStatus",
+          "sponsorStatusOn": "2027-03-31",
+          "pending": true,
+          "pendingForFilingOn": "2027-03-31",
+          "pendingOn": "2027-04-03"
+        }
+      },
+      "stored": {
+        "version": 1,
+        "answerFormat": "explicit",
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2027-04-03",
+        "stayStart": "",
+        "trips": [],
+        "permanentResidence": {
+          "routes": [],
+          "evidence": {}
+        },
+        "naturalisation": {
+          "routes": [],
+          "evidence": {}
+        },
+        "reentry": [],
+        "applicationDate": "2027-03-31",
+        "familyStay": {
+          "selected": true,
+          "simultaneousCoe": false,
+          "sponsorStatus": "familyStayNoQualifyingStatus",
+          "sponsorStatusOn": "2027-03-31",
+          "pending": true,
+          "pendingForFilingOn": "2027-03-31",
+          "pendingOn": "2027-04-03"
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoianAiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJhbnN3ZXJGb3JtYXQiOiJleHBsaWNpdCIsInN0ZXAiOjAsImNvbXBsZXRlZCI6dHJ1ZSwic2ltdWxhdGlvbkRhdGUiOiIyMDI3LTA0LTAzIiwic3RheVN0YXJ0IjoiIiwidHJpcHMiOltdLCJwZXJtYW5lbnRSZXNpZGVuY2UiOnsicm91dGVzIjpbXSwiZXZpZGVuY2UiOnt9fSwibmF0dXJhbGlzYXRpb24iOnsicm91dGVzIjpbXSwiZXZpZGVuY2UiOnt9fSwicmVlbnRyeSI6W10sImFwcGxpY2F0aW9uRGF0ZSI6IjIwMjctMDMtMzEiLCJmYW1pbHlTdGF5Ijp7InNlbGVjdGVkIjp0cnVlLCJzaW11bHRhbmVvdXNDb2UiOmZhbHNlLCJzcG9uc29yU3RhdHVzIjoiZmFtaWx5U3RheU5vUXVhbGlmeWluZ1N0YXR1cyIsInNwb25zb3JTdGF0dXNPbiI6IjIwMjctMDMtMzEiLCJwZW5kaW5nIjp0cnVlLCJwZW5kaW5nT24iOiIyMDI3LTA0LTAzIiwicGVuZGluZ0ZvckZpbGluZ09uIjoiMjAyNy0wMy0zMSJ9fX0",
+      "expected": {
+        "en": [
+          {
+            "stable": "664aacb844d966c144bbd60783b3d5d9651df75fdf4b35865b5f6315c03b3279",
+            "transition": [
+              [
+                "NOT_MET",
+                "UNKNOWN"
+              ]
+            ]
+          },
+          {
+            "stable": "664aacb844d966c144bbd60783b3d5d9651df75fdf4b35865b5f6315c03b3279",
+            "transition": [
+              [
+                "NOT_MET",
+                "UNKNOWN"
+              ]
+            ]
+          },
+          {
+            "stable": "664aacb844d966c144bbd60783b3d5d9651df75fdf4b35865b5f6315c03b3279",
+            "transition": [
+              [
+                "NOT_MET",
+                "UNKNOWN"
+              ]
+            ]
+          },
+          {
+            "stable": "664aacb844d966c144bbd60783b3d5d9651df75fdf4b35865b5f6315c03b3279",
+            "transition": [
+              [
+                "NOT_MET",
+                "UNKNOWN"
+              ]
+            ]
+          }
+        ],
+        "zh-CN": [
+          {
+            "stable": "167da7b7766341d392725f77265330872e293aff8b45a4d15a9ffd159591874f",
+            "transition": [
+              [
+                "NOT_MET",
+                "UNKNOWN"
+              ]
+            ]
+          },
+          {
+            "stable": "167da7b7766341d392725f77265330872e293aff8b45a4d15a9ffd159591874f",
+            "transition": [
+              [
+                "NOT_MET",
+                "UNKNOWN"
+              ]
+            ]
+          },
+          {
+            "stable": "167da7b7766341d392725f77265330872e293aff8b45a4d15a9ffd159591874f",
+            "transition": [
+              [
+                "NOT_MET",
+                "UNKNOWN"
+              ]
+            ]
+          },
+          {
+            "stable": "167da7b7766341d392725f77265330872e293aff8b45a4d15a9ffd159591874f",
+            "transition": [
+              [
+                "NOT_MET",
+                "UNKNOWN"
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "pending, included at filing",
+      "input": {
+        "version": 1,
+        "answerFormat": "explicit",
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2027-04-03",
+        "stayStart": "2012-04-01",
+        "trips": [],
+        "permanentResidence": {
+          "routes": [
+            {
+              "route": "general",
+              "statusStart": "2020-04-01",
+              "newStatusStart": "2020-04-01"
+            }
+          ],
+          "evidence": {
+            "japaneseCitizen": false,
+            "inJapan": true,
+            "status": {
+              "kind": "engineer",
+              "expiresOn": "2028-04-01",
+              "grantedPeriodMonths": 60,
+              "fitsCurrentCriteria": true
+            },
+            "family": {
+              "relativeStatus": "other",
+              "relation": "other"
+            },
+            "protectionRecognition": "none",
+            "internationalProtectionConfirmed": false,
+            "goodConductConfirmed": true,
+            "criminalHistory": "none",
+            "nationalInterestConfirmed": true,
+            "statusActivitiesCompliant": true,
+            "residenceCardDutiesCompliant": true,
+            "affiliationNotices": [],
+            "tax": "on-time",
+            "pension": "lawful-exemption",
+            "publicHealthInsurance": "on-time",
+            "addressNotices": [],
+            "actualAddressAndRegister": true,
+            "livelihoodConfirmed": true,
+            "householdIncomeConfirmed": true,
+            "pensionComparisonConfirmed": true,
+            "publicBurdenConfirmedAcceptable": true,
+            "publicHealthCleared": true,
+            "otherLandingGroundsCleared": true,
+            "guarantor": "japanese-resident",
+            "guarantorDocumentsReady": true,
+            "japaneseB1Confirmed": true,
+            "integrationKnowledgeConfirmed": true,
+            "schoolChildren": [
+              {
+                "bornOn": "2015-04-02",
+                "attendance": "primary-or-junior-high"
+              }
+            ],
+            "filer": "self",
+            "documentsReady": true,
+            "photoReady": true,
+            "specialPermission": {
+              "kind": "none"
+            },
+            "feeReduction": "not-requested",
+            "integratedCard": {
+              "requested": true,
+              "immigrationChargeApplies": true,
+              "jLisChargeApplies": true,
+              "electronicCertificate": true
+            }
+          }
+        },
+        "naturalisation": {
+          "routes": [],
+          "evidence": {}
+        },
+        "reentry": [],
+        "applicationDate": "2027-03-31",
+        "familyStay": {
+          "selected": true,
+          "simultaneousCoe": false,
+          "sponsorStatus": "transfer",
+          "sponsorStatusOn": "2027-03-31",
+          "pending": true,
+          "pendingForFilingOn": "2027-03-31",
+          "pendingOn": "2027-04-03"
+        }
+      },
+      "stored": {
+        "version": 1,
+        "answerFormat": "explicit",
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2027-04-03",
+        "stayStart": "2012-04-01",
+        "trips": [],
+        "permanentResidence": {
+          "routes": [
+            {
+              "route": "general",
+              "statusStart": "2020-04-01",
+              "newStatusStart": "2020-04-01"
+            }
+          ],
+          "evidence": {
+            "japaneseCitizen": false,
+            "inJapan": true,
+            "status": {
+              "kind": "engineer",
+              "expiresOn": "2028-04-01",
+              "grantedPeriodMonths": 60,
+              "fitsCurrentCriteria": true,
+              "valid": null,
+              "timelyRenewalPending": null,
+              "heldThreeYearPeriodOnTransitionDay": null,
+              "firstApplicationAfterTransition": null,
+              "authorityConfirmedLongest": null
+            },
+            "family": {
+              "relativeStatus": "other",
+              "relation": "other",
+              "genuineMarriage": null,
+              "confirmedStatutoryFamily": null
+            },
+            "protectionRecognition": "none",
+            "internationalProtectionConfirmed": false,
+            "goodConductConfirmed": true,
+            "criminalHistory": "none",
+            "nationalInterestConfirmed": true,
+            "statusActivitiesCompliant": true,
+            "residenceCardDutiesCompliant": true,
+            "affiliationNotices": [],
+            "tax": "on-time",
+            "pension": "lawful-exemption",
+            "publicHealthInsurance": "on-time",
+            "addressNotices": [],
+            "actualAddressAndRegister": true,
+            "livelihoodConfirmed": true,
+            "householdIncomeConfirmed": true,
+            "pensionComparisonConfirmed": true,
+            "publicBurdenConfirmedAcceptable": true,
+            "publicHealthCleared": true,
+            "otherLandingGroundsCleared": true,
+            "guarantor": "japanese-resident",
+            "guarantorDocumentsReady": true,
+            "japaneseB1Confirmed": true,
+            "integrationKnowledgeConfirmed": true,
+            "schoolChildren": [
+              {
+                "bornOn": "2015-04-02",
+                "attendance": "primary-or-junior-high",
+                "authorityAccepted": null
+              }
+            ],
+            "filer": "self",
+            "documentsReady": true,
+            "photoReady": true,
+            "specialPermission": {
+              "kind": "none"
+            },
+            "feeReduction": "not-requested",
+            "integratedCard": {
+              "requested": true,
+              "immigrationChargeApplies": true,
+              "jLisChargeApplies": true,
+              "electronicCertificate": true
+            },
+            "absenceReasonsConfirmedReasonable": null,
+            "japanMainHomeIntended": null,
+            "contributionEvidence": null,
+            "pendingOnIncomeReviewDate": null,
+            "humanitarianCircumstances": null,
+            "qualifyingHspApplicantOrFamily": null,
+            "otherLanguageExemptionConfirmed": null,
+            "raisingParentB1Confirmed": null,
+            "guarantorAcceptedOrWaived": null,
+            "photoRequiredByAuthority": null
+          }
+        },
+        "naturalisation": {
+          "routes": [],
+          "evidence": {}
+        },
+        "reentry": [],
+        "applicationDate": "2027-03-31",
+        "familyStay": {
+          "selected": true,
+          "simultaneousCoe": false,
+          "sponsorStatus": "transfer",
+          "sponsorStatusOn": "2027-03-31",
+          "pending": true,
+          "pendingForFilingOn": "2027-03-31",
+          "pendingOn": "2027-04-03"
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoianAiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJhbnN3ZXJGb3JtYXQiOiJleHBsaWNpdCIsInN0ZXAiOjAsImNvbXBsZXRlZCI6dHJ1ZSwic2ltdWxhdGlvbkRhdGUiOiIyMDI3LTA0LTAzIiwic3RheVN0YXJ0IjoiMjAxMi0wNC0wMSIsInRyaXBzIjpbXSwicGVybWFuZW50UmVzaWRlbmNlIjp7InJvdXRlcyI6W3sicm91dGUiOiJnZW5lcmFsIiwic3RhdHVzU3RhcnQiOiIyMDIwLTA0LTAxIiwibmV3U3RhdHVzU3RhcnQiOiIyMDIwLTA0LTAxIn1dLCJldmlkZW5jZSI6eyJqYXBhbmVzZUNpdGl6ZW4iOmZhbHNlLCJpbkphcGFuIjp0cnVlLCJzdGF0dXMiOnsia2luZCI6ImVuZ2luZWVyIiwiZXhwaXJlc09uIjoiMjAyOC0wNC0wMSIsImdyYW50ZWRQZXJpb2RNb250aHMiOjYwLCJmaXRzQ3VycmVudENyaXRlcmlhIjp0cnVlLCJ2YWxpZCI6bnVsbCwidGltZWx5UmVuZXdhbFBlbmRpbmciOm51bGwsImhlbGRUaHJlZVllYXJQZXJpb2RPblRyYW5zaXRpb25EYXkiOm51bGwsImZpcnN0QXBwbGljYXRpb25BZnRlclRyYW5zaXRpb24iOm51bGwsImF1dGhvcml0eUNvbmZpcm1lZExvbmdlc3QiOm51bGx9LCJmYW1pbHkiOnsicmVsYXRpdmVTdGF0dXMiOiJvdGhlciIsInJlbGF0aW9uIjoib3RoZXIiLCJnZW51aW5lTWFycmlhZ2UiOm51bGwsImNvbmZpcm1lZFN0YXR1dG9yeUZhbWlseSI6bnVsbH0sInByb3RlY3Rpb25SZWNvZ25pdGlvbiI6Im5vbmUiLCJpbnRlcm5hdGlvbmFsUHJvdGVjdGlvbkNvbmZpcm1lZCI6ZmFsc2UsImdvb2RDb25kdWN0Q29uZmlybWVkIjp0cnVlLCJjcmltaW5hbEhpc3RvcnkiOiJub25lIiwibmF0aW9uYWxJbnRlcmVzdENvbmZpcm1lZCI6dHJ1ZSwic3RhdHVzQWN0aXZpdGllc0NvbXBsaWFudCI6dHJ1ZSwicmVzaWRlbmNlQ2FyZER1dGllc0NvbXBsaWFudCI6dHJ1ZSwiYWZmaWxpYXRpb25Ob3RpY2VzIjpbXSwidGF4Ijoib24tdGltZSIsInBlbnNpb24iOiJsYXdmdWwtZXhlbXB0aW9uIiwicHVibGljSGVhbHRoSW5zdXJhbmNlIjoib24tdGltZSIsImFkZHJlc3NOb3RpY2VzIjpbXSwiYWN0dWFsQWRkcmVzc0FuZFJlZ2lzdGVyIjp0cnVlLCJsaXZlbGlob29kQ29uZmlybWVkIjp0cnVlLCJob3VzZWhvbGRJbmNvbWVDb25maXJtZWQiOnRydWUsInBlbnNpb25Db21wYXJpc29uQ29uZmlybWVkIjp0cnVlLCJwdWJsaWNCdXJkZW5Db25maXJtZWRBY2NlcHRhYmxlIjp0cnVlLCJwdWJsaWNIZWFsdGhDbGVhcmVkIjp0cnVlLCJvdGhlckxhbmRpbmdHcm91bmRzQ2xlYXJlZCI6dHJ1ZSwiZ3VhcmFudG9yIjoiamFwYW5lc2UtcmVzaWRlbnQiLCJndWFyYW50b3JEb2N1bWVudHNSZWFkeSI6dHJ1ZSwiamFwYW5lc2VCMUNvbmZpcm1lZCI6dHJ1ZSwiaW50ZWdyYXRpb25Lbm93bGVkZ2VDb25maXJtZWQiOnRydWUsInNjaG9vbENoaWxkcmVuIjpbeyJib3JuT24iOiIyMDE1LTA0LTAyIiwiYXR0ZW5kYW5jZSI6InByaW1hcnktb3ItanVuaW9yLWhpZ2giLCJhdXRob3JpdHlBY2NlcHRlZCI6bnVsbH1dLCJmaWxlciI6InNlbGYiLCJkb2N1bWVudHNSZWFkeSI6dHJ1ZSwicGhvdG9SZWFkeSI6dHJ1ZSwic3BlY2lhbFBlcm1pc3Npb24iOnsia2luZCI6Im5vbmUifSwiZmVlUmVkdWN0aW9uIjoibm90LXJlcXVlc3RlZCIsImludGVncmF0ZWRDYXJkIjp7InJlcXVlc3RlZCI6dHJ1ZSwiaW1taWdyYXRpb25DaGFyZ2VBcHBsaWVzIjp0cnVlLCJqTGlzQ2hhcmdlQXBwbGllcyI6dHJ1ZSwiZWxlY3Ryb25pY0NlcnRpZmljYXRlIjp0cnVlfSwiYWJzZW5jZVJlYXNvbnNDb25maXJtZWRSZWFzb25hYmxlIjpudWxsLCJqYXBhbk1haW5Ib21lSW50ZW5kZWQiOm51bGwsImNvbnRyaWJ1dGlvbkV2aWRlbmNlIjpudWxsLCJwZW5kaW5nT25JbmNvbWVSZXZpZXdEYXRlIjpudWxsLCJodW1hbml0YXJpYW5DaXJjdW1zdGFuY2VzIjpudWxsLCJxdWFsaWZ5aW5nSHNwQXBwbGljYW50T3JGYW1pbHkiOm51bGwsIm90aGVyTGFuZ3VhZ2VFeGVtcHRpb25Db25maXJtZWQiOm51bGwsInJhaXNpbmdQYXJlbnRCMUNvbmZpcm1lZCI6bnVsbCwiZ3VhcmFudG9yQWNjZXB0ZWRPcldhaXZlZCI6bnVsbCwicGhvdG9SZXF1aXJlZEJ5QXV0aG9yaXR5IjpudWxsfX0sIm5hdHVyYWxpc2F0aW9uIjp7InJvdXRlcyI6W10sImV2aWRlbmNlIjp7fX0sInJlZW50cnkiOltdLCJhcHBsaWNhdGlvbkRhdGUiOiIyMDI3LTAzLTMxIiwiZmFtaWx5U3RheSI6eyJzZWxlY3RlZCI6dHJ1ZSwic2ltdWx0YW5lb3VzQ29lIjpmYWxzZSwic3BvbnNvclN0YXR1cyI6InRyYW5zZmVyIiwic3BvbnNvclN0YXR1c09uIjoiMjAyNy0wMy0zMSIsInBlbmRpbmciOnRydWUsInBlbmRpbmdPbiI6IjIwMjctMDQtMDMiLCJwZW5kaW5nRm9yRmlsaW5nT24iOiIyMDI3LTAzLTMxIn19fQ",
+      "expected": {
+        "en": [
+          {
+            "stable": "7a778a363b591c4e8a7004ba20ce059a58ee919e9fcae14e65e40c5796a01f4a",
+            "transition": [
+              [
+                "UNKNOWN",
+                "UNKNOWN"
+              ]
+            ]
+          },
+          {
+            "stable": "3395170b0af5c0f3eccdcbabdc6380995c9f4227dffb48ffe0969b9911c3f44a",
+            "transition": [
+              [
+                "UNKNOWN",
+                "UNKNOWN"
+              ]
+            ]
+          },
+          {
+            "stable": "3395170b0af5c0f3eccdcbabdc6380995c9f4227dffb48ffe0969b9911c3f44a",
+            "transition": [
+              [
+                "UNKNOWN",
+                "UNKNOWN"
+              ]
+            ]
+          },
+          {
+            "stable": "3395170b0af5c0f3eccdcbabdc6380995c9f4227dffb48ffe0969b9911c3f44a",
+            "transition": [
+              [
+                "UNKNOWN",
+                "UNKNOWN"
+              ]
+            ]
+          }
+        ],
+        "zh-CN": [
+          {
+            "stable": "5d953db2483dc613444a095e82304b21ea63159dd9b5d4de061e481868dc4e1d",
+            "transition": [
+              [
+                "UNKNOWN",
+                "UNKNOWN"
+              ]
+            ]
+          },
+          {
+            "stable": "b9c03da7cc27822cb6fb8fe64fec67d35f171105e1d6a855c076606968296d08",
+            "transition": [
+              [
+                "UNKNOWN",
+                "UNKNOWN"
+              ]
+            ]
+          },
+          {
+            "stable": "b9c03da7cc27822cb6fb8fe64fec67d35f171105e1d6a855c076606968296d08",
+            "transition": [
+              [
+                "UNKNOWN",
+                "UNKNOWN"
+              ]
+            ]
+          },
+          {
+            "stable": "b9c03da7cc27822cb6fb8fe64fec67d35f171105e1d6a855c076606968296d08",
+            "transition": [
+              [
+                "UNKNOWN",
+                "UNKNOWN"
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "legacy no disposition date",
+      "input": {
+        "version": 1,
+        "answerFormat": "explicit",
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2027-04-03",
+        "stayStart": "",
+        "trips": [],
+        "permanentResidence": {
+          "routes": [],
+          "evidence": {}
+        },
+        "naturalisation": {
+          "routes": [],
+          "evidence": {}
+        },
+        "reentry": [],
+        "applicationDate": "2027-03-31",
+        "familyStay": {
+          "selected": true,
+          "simultaneousCoe": false,
+          "sponsorStatus": "transfer",
+          "sponsorStatusOn": "2027-03-31",
+          "pending": false,
+          "pendingForFilingOn": "2027-03-31",
+          "pendingOn": "2027-04-03"
+        }
+      },
+      "stored": {
+        "version": 1,
+        "answerFormat": "explicit",
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2027-04-03",
+        "stayStart": "",
+        "trips": [],
+        "permanentResidence": {
+          "routes": [],
+          "evidence": {}
+        },
+        "naturalisation": {
+          "routes": [],
+          "evidence": {}
+        },
+        "reentry": [],
+        "applicationDate": "2027-03-31",
+        "familyStay": {
+          "selected": true,
+          "simultaneousCoe": false,
+          "sponsorStatus": "transfer",
+          "sponsorStatusOn": "2027-03-31",
+          "pending": false,
+          "pendingForFilingOn": "2027-03-31",
+          "pendingOn": "2027-04-03"
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoianAiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJhbnN3ZXJGb3JtYXQiOiJleHBsaWNpdCIsInN0ZXAiOjAsImNvbXBsZXRlZCI6dHJ1ZSwic2ltdWxhdGlvbkRhdGUiOiIyMDI3LTA0LTAzIiwic3RheVN0YXJ0IjoiIiwidHJpcHMiOltdLCJwZXJtYW5lbnRSZXNpZGVuY2UiOnsicm91dGVzIjpbXSwiZXZpZGVuY2UiOnt9fSwibmF0dXJhbGlzYXRpb24iOnsicm91dGVzIjpbXSwiZXZpZGVuY2UiOnt9fSwicmVlbnRyeSI6W10sImFwcGxpY2F0aW9uRGF0ZSI6IjIwMjctMDMtMzEiLCJmYW1pbHlTdGF5Ijp7InNlbGVjdGVkIjp0cnVlLCJzaW11bHRhbmVvdXNDb2UiOmZhbHNlLCJzcG9uc29yU3RhdHVzIjoidHJhbnNmZXIiLCJzcG9uc29yU3RhdHVzT24iOiIyMDI3LTAzLTMxIiwicGVuZGluZyI6ZmFsc2UsInBlbmRpbmdPbiI6IjIwMjctMDQtMDMiLCJwZW5kaW5nRm9yRmlsaW5nT24iOiIyMDI3LTAzLTMxIn19fQ",
+      "expected": {
+        "en": [
+          {
+            "stable": "ef9c482dd9e39a6f3fb9c6d545a9d16203dfc503f7dfd1aa2b882ff5214068d8",
+            "transition": [
+              [
+                "MET",
+                null
+              ]
+            ]
+          },
+          {
+            "stable": "ef9c482dd9e39a6f3fb9c6d545a9d16203dfc503f7dfd1aa2b882ff5214068d8",
+            "transition": [
+              [
+                "MET",
+                null
+              ]
+            ]
+          },
+          {
+            "stable": "ef9c482dd9e39a6f3fb9c6d545a9d16203dfc503f7dfd1aa2b882ff5214068d8",
+            "transition": [
+              [
+                "MET",
+                null
+              ]
+            ]
+          },
+          {
+            "stable": "ef9c482dd9e39a6f3fb9c6d545a9d16203dfc503f7dfd1aa2b882ff5214068d8",
+            "transition": [
+              [
+                "MET",
+                null
+              ]
+            ]
+          }
+        ],
+        "zh-CN": [
+          {
+            "stable": "b53ac026095bc4cd5550467af5f272992f9c9ff271c14ea533289752b6e0c7a8",
+            "transition": [
+              [
+                "MET",
+                null
+              ]
+            ]
+          },
+          {
+            "stable": "b53ac026095bc4cd5550467af5f272992f9c9ff271c14ea533289752b6e0c7a8",
+            "transition": [
+              [
+                "MET",
+                null
+              ]
+            ]
+          },
+          {
+            "stable": "b53ac026095bc4cd5550467af5f272992f9c9ff271c14ea533289752b6e0c7a8",
+            "transition": [
+              [
+                "MET",
+                null
+              ]
+            ]
+          },
+          {
+            "stable": "b53ac026095bc4cd5550467af5f272992f9c9ff271c14ea533289752b6e0c7a8",
+            "transition": [
+              [
+                "MET",
+                null
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "missing pending and sponsor",
+      "input": {
+        "version": 1,
+        "answerFormat": "explicit",
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2027-04-03",
+        "stayStart": "",
+        "trips": [],
+        "permanentResidence": {
+          "routes": [],
+          "evidence": {}
+        },
+        "naturalisation": {
+          "routes": [],
+          "evidence": {}
+        },
+        "reentry": [],
+        "applicationDate": "2027-03-31",
+        "familyStay": {
+          "selected": true,
+          "simultaneousCoe": false
+        }
+      },
+      "stored": {
+        "version": 1,
+        "answerFormat": "explicit",
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2027-04-03",
+        "stayStart": "",
+        "trips": [],
+        "permanentResidence": {
+          "routes": [],
+          "evidence": {}
+        },
+        "naturalisation": {
+          "routes": [],
+          "evidence": {}
+        },
+        "reentry": [],
+        "applicationDate": "2027-03-31",
+        "familyStay": {
+          "selected": true,
+          "simultaneousCoe": false
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoianAiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJhbnN3ZXJGb3JtYXQiOiJleHBsaWNpdCIsInN0ZXAiOjAsImNvbXBsZXRlZCI6dHJ1ZSwic2ltdWxhdGlvbkRhdGUiOiIyMDI3LTA0LTAzIiwic3RheVN0YXJ0IjoiIiwidHJpcHMiOltdLCJwZXJtYW5lbnRSZXNpZGVuY2UiOnsicm91dGVzIjpbXSwiZXZpZGVuY2UiOnt9fSwibmF0dXJhbGlzYXRpb24iOnsicm91dGVzIjpbXSwiZXZpZGVuY2UiOnt9fSwicmVlbnRyeSI6W10sImFwcGxpY2F0aW9uRGF0ZSI6IjIwMjctMDMtMzEiLCJmYW1pbHlTdGF5Ijp7InNlbGVjdGVkIjp0cnVlLCJzaW11bHRhbmVvdXNDb2UiOmZhbHNlfX19",
+      "expected": {
+        "en": [
+          {
+            "stable": "d765a6093f0174445611ccb94282b5a9752f341cc89792b9505b3816ac17d4e6",
+            "transition": [
+              [
+                "UNKNOWN",
+                "UNKNOWN"
+              ]
+            ]
+          },
+          {
+            "stable": "d765a6093f0174445611ccb94282b5a9752f341cc89792b9505b3816ac17d4e6",
+            "transition": [
+              [
+                "UNKNOWN",
+                "UNKNOWN"
+              ]
+            ]
+          },
+          {
+            "stable": "d765a6093f0174445611ccb94282b5a9752f341cc89792b9505b3816ac17d4e6",
+            "transition": [
+              [
+                "UNKNOWN",
+                "UNKNOWN"
+              ]
+            ]
+          },
+          {
+            "stable": "d765a6093f0174445611ccb94282b5a9752f341cc89792b9505b3816ac17d4e6",
+            "transition": [
+              [
+                "UNKNOWN",
+                "UNKNOWN"
+              ]
+            ]
+          }
+        ],
+        "zh-CN": [
+          {
+            "stable": "581ea113364e15d8705848c0da83a40811b8235ef5dcb000173eea3d00e8ebdf",
+            "transition": [
+              [
+                "UNKNOWN",
+                "UNKNOWN"
+              ]
+            ]
+          },
+          {
+            "stable": "581ea113364e15d8705848c0da83a40811b8235ef5dcb000173eea3d00e8ebdf",
+            "transition": [
+              [
+                "UNKNOWN",
+                "UNKNOWN"
+              ]
+            ]
+          },
+          {
+            "stable": "581ea113364e15d8705848c0da83a40811b8235ef5dcb000173eea3d00e8ebdf",
+            "transition": [
+              [
+                "UNKNOWN",
+                "UNKNOWN"
+              ]
+            ]
+          },
+          {
+            "stable": "581ea113364e15d8705848c0da83a40811b8235ef5dcb000173eea3d00e8ebdf",
+            "transition": [
+              [
+                "UNKNOWN",
+                "UNKNOWN"
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "simultaneous COE, old category includes Student",
+      "input": {
+        "version": 1,
+        "answerFormat": "explicit",
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2027-04-03",
+        "stayStart": "",
+        "trips": [],
+        "permanentResidence": {
+          "routes": [],
+          "evidence": {}
+        },
+        "naturalisation": {
+          "routes": [],
+          "evidence": {}
+        },
+        "reentry": [],
+        "applicationDate": "2027-03-31",
+        "familyStay": {
+          "selected": true,
+          "simultaneousCoe": true,
+          "intendedStatus": "familyStayOtherQualified",
+          "intendedStatusOn": "2027-03-31",
+          "pending": true,
+          "pendingForFilingOn": "2027-03-31",
+          "pendingOn": "2027-04-03"
+        }
+      },
+      "stored": {
+        "version": 1,
+        "answerFormat": "explicit",
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2027-04-03",
+        "stayStart": "",
+        "trips": [],
+        "permanentResidence": {
+          "routes": [],
+          "evidence": {}
+        },
+        "naturalisation": {
+          "routes": [],
+          "evidence": {}
+        },
+        "reentry": [],
+        "applicationDate": "2027-03-31",
+        "familyStay": {
+          "selected": true,
+          "simultaneousCoe": true,
+          "intendedStatus": "familyStayOtherQualified",
+          "intendedStatusOn": "2027-03-31",
+          "pending": true,
+          "pendingForFilingOn": "2027-03-31",
+          "pendingOn": "2027-04-03"
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoianAiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJhbnN3ZXJGb3JtYXQiOiJleHBsaWNpdCIsInN0ZXAiOjAsImNvbXBsZXRlZCI6dHJ1ZSwic2ltdWxhdGlvbkRhdGUiOiIyMDI3LTA0LTAzIiwic3RheVN0YXJ0IjoiIiwidHJpcHMiOltdLCJwZXJtYW5lbnRSZXNpZGVuY2UiOnsicm91dGVzIjpbXSwiZXZpZGVuY2UiOnt9fSwibmF0dXJhbGlzYXRpb24iOnsicm91dGVzIjpbXSwiZXZpZGVuY2UiOnt9fSwicmVlbnRyeSI6W10sImFwcGxpY2F0aW9uRGF0ZSI6IjIwMjctMDMtMzEiLCJmYW1pbHlTdGF5Ijp7InNlbGVjdGVkIjp0cnVlLCJzaW11bHRhbmVvdXNDb2UiOnRydWUsImludGVuZGVkU3RhdHVzIjoiZmFtaWx5U3RheU90aGVyUXVhbGlmaWVkIiwiaW50ZW5kZWRTdGF0dXNPbiI6IjIwMjctMDMtMzEiLCJwZW5kaW5nIjp0cnVlLCJwZW5kaW5nT24iOiIyMDI3LTA0LTAzIiwicGVuZGluZ0ZvckZpbGluZ09uIjoiMjAyNy0wMy0zMSJ9fX0",
+      "expected": {
+        "en": [
+          {
+            "stable": "56b41194b48bbfb344a0557a4ad159e272b67bb5b7fae5542f9bccfd6268a47a",
+            "transition": [
+              [
+                "UNKNOWN",
+                "UNKNOWN"
+              ]
+            ]
+          },
+          {
+            "stable": "56b41194b48bbfb344a0557a4ad159e272b67bb5b7fae5542f9bccfd6268a47a",
+            "transition": [
+              [
+                "UNKNOWN",
+                "UNKNOWN"
+              ]
+            ]
+          },
+          {
+            "stable": "56b41194b48bbfb344a0557a4ad159e272b67bb5b7fae5542f9bccfd6268a47a",
+            "transition": [
+              [
+                "UNKNOWN",
+                "UNKNOWN"
+              ]
+            ]
+          },
+          {
+            "stable": "56b41194b48bbfb344a0557a4ad159e272b67bb5b7fae5542f9bccfd6268a47a",
+            "transition": [
+              [
+                "UNKNOWN",
+                "UNKNOWN"
+              ]
+            ]
+          }
+        ],
+        "zh-CN": [
+          {
+            "stable": "7fa65c661d312682ab62b8f56007e42aa8d3e07df04f8582ec56d9b2b96f002c",
+            "transition": [
+              [
+                "UNKNOWN",
+                "UNKNOWN"
+              ]
+            ]
+          },
+          {
+            "stable": "7fa65c661d312682ab62b8f56007e42aa8d3e07df04f8582ec56d9b2b96f002c",
+            "transition": [
+              [
+                "UNKNOWN",
+                "UNKNOWN"
+              ]
+            ]
+          },
+          {
+            "stable": "7fa65c661d312682ab62b8f56007e42aa8d3e07df04f8582ec56d9b2b96f002c",
+            "transition": [
+              [
+                "UNKNOWN",
+                "UNKNOWN"
+              ]
+            ]
+          },
+          {
+            "stable": "7fa65c661d312682ab62b8f56007e42aa8d3e07df04f8582ec56d9b2b96f002c",
+            "transition": [
+              [
+                "UNKNOWN",
+                "UNKNOWN"
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "family stay before commencement",
+      "input": {
+        "version": 1,
+        "answerFormat": "explicit",
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2027-03-31",
+        "stayStart": "",
+        "trips": [],
+        "permanentResidence": {
+          "routes": [],
+          "evidence": {}
+        },
+        "naturalisation": {
+          "routes": [],
+          "evidence": {}
+        },
+        "reentry": [],
+        "applicationDate": "2027-03-31",
+        "familyStay": {
+          "selected": true,
+          "simultaneousCoe": false,
+          "sponsorStatus": "specifiedSkilled2",
+          "sponsorStatusOn": "2027-03-31"
+        }
+      },
+      "stored": {
+        "version": 1,
+        "answerFormat": "explicit",
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2027-03-31",
+        "stayStart": "",
+        "trips": [],
+        "permanentResidence": {
+          "routes": [],
+          "evidence": {}
+        },
+        "naturalisation": {
+          "routes": [],
+          "evidence": {}
+        },
+        "reentry": [],
+        "applicationDate": "2027-03-31",
+        "familyStay": {
+          "selected": true,
+          "simultaneousCoe": false,
+          "sponsorStatus": "specifiedSkilled2",
+          "sponsorStatusOn": "2027-03-31"
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoianAiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJhbnN3ZXJGb3JtYXQiOiJleHBsaWNpdCIsInN0ZXAiOjAsImNvbXBsZXRlZCI6dHJ1ZSwic2ltdWxhdGlvbkRhdGUiOiIyMDI3LTAzLTMxIiwic3RheVN0YXJ0IjoiIiwidHJpcHMiOltdLCJwZXJtYW5lbnRSZXNpZGVuY2UiOnsicm91dGVzIjpbXSwiZXZpZGVuY2UiOnt9fSwibmF0dXJhbGlzYXRpb24iOnsicm91dGVzIjpbXSwiZXZpZGVuY2UiOnt9fSwicmVlbnRyeSI6W10sImFwcGxpY2F0aW9uRGF0ZSI6IjIwMjctMDMtMzEiLCJmYW1pbHlTdGF5Ijp7InNlbGVjdGVkIjp0cnVlLCJzaW11bHRhbmVvdXNDb2UiOmZhbHNlLCJzcG9uc29yU3RhdHVzIjoic3BlY2lmaWVkU2tpbGxlZDIiLCJzcG9uc29yU3RhdHVzT24iOiIyMDI3LTAzLTMxIn19fQ",
+      "expected": {
+        "en": [
+          {
+            "full": "dd1c21749c93462c785630ae201f09b44638fff7e5d47e7f358c15fc29f2f269"
+          },
+          {
+            "full": "dd1c21749c93462c785630ae201f09b44638fff7e5d47e7f358c15fc29f2f269"
+          },
+          {
+            "full": "dd1c21749c93462c785630ae201f09b44638fff7e5d47e7f358c15fc29f2f269"
+          },
+          {
+            "full": "dd1c21749c93462c785630ae201f09b44638fff7e5d47e7f358c15fc29f2f269"
+          }
+        ],
+        "zh-CN": [
+          {
+            "full": "e13dd026aacb9a863550071c01f5d73fc0be16d0e5c4b5761a45fa0b80a781d1"
+          },
+          {
+            "full": "e13dd026aacb9a863550071c01f5d73fc0be16d0e5c4b5761a45fa0b80a781d1"
+          },
+          {
+            "full": "e13dd026aacb9a863550071c01f5d73fc0be16d0e5c4b5761a45fa0b80a781d1"
+          },
+          {
+            "full": "e13dd026aacb9a863550071c01f5d73fc0be16d0e5c4b5761a45fa0b80a781d1"
+          }
+        ]
+      }
+    },
+    {
+      "name": "family stay after commencement",
+      "input": {
+        "version": 1,
+        "answerFormat": "explicit",
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2027-04-03",
+        "stayStart": "",
+        "trips": [],
+        "permanentResidence": {
+          "routes": [],
+          "evidence": {}
+        },
+        "naturalisation": {
+          "routes": [],
+          "evidence": {}
+        },
+        "reentry": [],
+        "applicationDate": "2027-04-01",
+        "familyStay": {
+          "selected": true,
+          "simultaneousCoe": false,
+          "sponsorStatus": "transfer2",
+          "sponsorStatusOn": "2027-04-01"
+        }
+      },
+      "stored": {
+        "version": 1,
+        "answerFormat": "explicit",
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2027-04-03",
+        "stayStart": "",
+        "trips": [],
+        "permanentResidence": {
+          "routes": [],
+          "evidence": {}
+        },
+        "naturalisation": {
+          "routes": [],
+          "evidence": {}
+        },
+        "reentry": [],
+        "applicationDate": "2027-04-01",
+        "familyStay": {
+          "selected": true,
+          "simultaneousCoe": false,
+          "sponsorStatus": "transfer2",
+          "sponsorStatusOn": "2027-04-01"
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoianAiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJhbnN3ZXJGb3JtYXQiOiJleHBsaWNpdCIsInN0ZXAiOjAsImNvbXBsZXRlZCI6dHJ1ZSwic2ltdWxhdGlvbkRhdGUiOiIyMDI3LTA0LTAzIiwic3RheVN0YXJ0IjoiIiwidHJpcHMiOltdLCJwZXJtYW5lbnRSZXNpZGVuY2UiOnsicm91dGVzIjpbXSwiZXZpZGVuY2UiOnt9fSwibmF0dXJhbGlzYXRpb24iOnsicm91dGVzIjpbXSwiZXZpZGVuY2UiOnt9fSwicmVlbnRyeSI6W10sImFwcGxpY2F0aW9uRGF0ZSI6IjIwMjctMDQtMDEiLCJmYW1pbHlTdGF5Ijp7InNlbGVjdGVkIjp0cnVlLCJzaW11bHRhbmVvdXNDb2UiOmZhbHNlLCJzcG9uc29yU3RhdHVzIjoidHJhbnNmZXIyIiwic3BvbnNvclN0YXR1c09uIjoiMjAyNy0wNC0wMSJ9fX0",
+      "expected": {
+        "en": [
+          {
+            "full": "b4ecb27bffb5c408764662504b031867a095e0759a8d16870cb86a33bdff28f5"
+          },
+          {
+            "full": "b4ecb27bffb5c408764662504b031867a095e0759a8d16870cb86a33bdff28f5"
+          },
+          {
+            "full": "b4ecb27bffb5c408764662504b031867a095e0759a8d16870cb86a33bdff28f5"
+          },
+          {
+            "full": "b4ecb27bffb5c408764662504b031867a095e0759a8d16870cb86a33bdff28f5"
+          }
+        ],
+        "zh-CN": [
+          {
+            "full": "3ab1bdc57b1906edd9ac349ef7a59c7e886f7f16401f326577eacdb9791fc4d2"
+          },
+          {
+            "full": "3ab1bdc57b1906edd9ac349ef7a59c7e886f7f16401f326577eacdb9791fc4d2"
+          },
+          {
+            "full": "3ab1bdc57b1906edd9ac349ef7a59c7e886f7f16401f326577eacdb9791fc4d2"
+          },
+          {
+            "full": "3ab1bdc57b1906edd9ac349ef7a59c7e886f7f16401f326577eacdb9791fc4d2"
+          }
+        ]
+      }
+    },
+    {
+      "name": "inactive family stay evidence",
+      "input": {
+        "version": 1,
+        "answerFormat": "explicit",
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2027-04-03",
+        "stayStart": "2012-04-01",
+        "trips": [],
+        "permanentResidence": {
+          "routes": [
+            {
+              "route": "general",
+              "statusStart": "2020-04-01",
+              "newStatusStart": "2020-04-01"
+            }
+          ],
+          "evidence": {
+            "japaneseCitizen": false,
+            "inJapan": true,
+            "status": {
+              "kind": "engineer",
+              "expiresOn": "2028-04-01",
+              "grantedPeriodMonths": 60,
+              "fitsCurrentCriteria": true
+            },
+            "family": {
+              "relativeStatus": "other",
+              "relation": "other"
+            },
+            "protectionRecognition": "none",
+            "internationalProtectionConfirmed": false,
+            "goodConductConfirmed": true,
+            "criminalHistory": "none",
+            "nationalInterestConfirmed": true,
+            "statusActivitiesCompliant": true,
+            "residenceCardDutiesCompliant": true,
+            "affiliationNotices": [],
+            "tax": "on-time",
+            "pension": "lawful-exemption",
+            "publicHealthInsurance": "on-time",
+            "addressNotices": [],
+            "actualAddressAndRegister": true,
+            "livelihoodConfirmed": true,
+            "householdIncomeConfirmed": true,
+            "pensionComparisonConfirmed": true,
+            "publicBurdenConfirmedAcceptable": true,
+            "publicHealthCleared": true,
+            "otherLandingGroundsCleared": true,
+            "guarantor": "japanese-resident",
+            "guarantorDocumentsReady": true,
+            "japaneseB1Confirmed": true,
+            "integrationKnowledgeConfirmed": true,
+            "schoolChildren": [
+              {
+                "bornOn": "2015-04-02",
+                "attendance": "primary-or-junior-high"
+              }
+            ],
+            "filer": "self",
+            "documentsReady": true,
+            "photoReady": true,
+            "specialPermission": {
+              "kind": "none"
+            },
+            "feeReduction": "not-requested",
+            "integratedCard": {
+              "requested": true,
+              "immigrationChargeApplies": true,
+              "jLisChargeApplies": true,
+              "electronicCertificate": true
+            }
+          }
+        },
+        "naturalisation": {
+          "routes": [],
+          "evidence": {}
+        },
+        "reentry": [],
+        "applicationDate": "2027-03-31",
+        "familyStay": {
+          "selected": false,
+          "simultaneousCoe": false,
+          "sponsorStatus": "transfer",
+          "sponsorStatusOn": "2027-03-31",
+          "pending": true,
+          "pendingForFilingOn": "2027-03-31",
+          "pendingOn": "2027-04-03"
+        }
+      },
+      "stored": {
+        "version": 1,
+        "answerFormat": "explicit",
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2027-04-03",
+        "stayStart": "2012-04-01",
+        "trips": [],
+        "permanentResidence": {
+          "routes": [
+            {
+              "route": "general",
+              "statusStart": "2020-04-01",
+              "newStatusStart": "2020-04-01"
+            }
+          ],
+          "evidence": {
+            "japaneseCitizen": false,
+            "inJapan": true,
+            "status": {
+              "kind": "engineer",
+              "expiresOn": "2028-04-01",
+              "grantedPeriodMonths": 60,
+              "fitsCurrentCriteria": true,
+              "valid": null,
+              "timelyRenewalPending": null,
+              "heldThreeYearPeriodOnTransitionDay": null,
+              "firstApplicationAfterTransition": null,
+              "authorityConfirmedLongest": null
+            },
+            "family": {
+              "relativeStatus": "other",
+              "relation": "other",
+              "genuineMarriage": null,
+              "confirmedStatutoryFamily": null
+            },
+            "protectionRecognition": "none",
+            "internationalProtectionConfirmed": false,
+            "goodConductConfirmed": true,
+            "criminalHistory": "none",
+            "nationalInterestConfirmed": true,
+            "statusActivitiesCompliant": true,
+            "residenceCardDutiesCompliant": true,
+            "affiliationNotices": [],
+            "tax": "on-time",
+            "pension": "lawful-exemption",
+            "publicHealthInsurance": "on-time",
+            "addressNotices": [],
+            "actualAddressAndRegister": true,
+            "livelihoodConfirmed": true,
+            "householdIncomeConfirmed": true,
+            "pensionComparisonConfirmed": true,
+            "publicBurdenConfirmedAcceptable": true,
+            "publicHealthCleared": true,
+            "otherLandingGroundsCleared": true,
+            "guarantor": "japanese-resident",
+            "guarantorDocumentsReady": true,
+            "japaneseB1Confirmed": true,
+            "integrationKnowledgeConfirmed": true,
+            "schoolChildren": [
+              {
+                "bornOn": "2015-04-02",
+                "attendance": "primary-or-junior-high",
+                "authorityAccepted": null
+              }
+            ],
+            "filer": "self",
+            "documentsReady": true,
+            "photoReady": true,
+            "specialPermission": {
+              "kind": "none"
+            },
+            "feeReduction": "not-requested",
+            "integratedCard": {
+              "requested": true,
+              "immigrationChargeApplies": true,
+              "jLisChargeApplies": true,
+              "electronicCertificate": true
+            },
+            "absenceReasonsConfirmedReasonable": null,
+            "japanMainHomeIntended": null,
+            "contributionEvidence": null,
+            "pendingOnIncomeReviewDate": null,
+            "humanitarianCircumstances": null,
+            "qualifyingHspApplicantOrFamily": null,
+            "otherLanguageExemptionConfirmed": null,
+            "raisingParentB1Confirmed": null,
+            "guarantorAcceptedOrWaived": null,
+            "photoRequiredByAuthority": null
+          }
+        },
+        "naturalisation": {
+          "routes": [],
+          "evidence": {}
+        },
+        "reentry": [],
+        "applicationDate": "2027-03-31",
+        "familyStay": {
+          "selected": false,
+          "simultaneousCoe": false,
+          "sponsorStatus": "transfer",
+          "sponsorStatusOn": "2027-03-31",
+          "pending": true,
+          "pendingForFilingOn": "2027-03-31",
+          "pendingOn": "2027-04-03"
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoianAiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJhbnN3ZXJGb3JtYXQiOiJleHBsaWNpdCIsInN0ZXAiOjAsImNvbXBsZXRlZCI6dHJ1ZSwic2ltdWxhdGlvbkRhdGUiOiIyMDI3LTA0LTAzIiwic3RheVN0YXJ0IjoiMjAxMi0wNC0wMSIsInRyaXBzIjpbXSwicGVybWFuZW50UmVzaWRlbmNlIjp7InJvdXRlcyI6W3sicm91dGUiOiJnZW5lcmFsIiwic3RhdHVzU3RhcnQiOiIyMDIwLTA0LTAxIiwibmV3U3RhdHVzU3RhcnQiOiIyMDIwLTA0LTAxIn1dLCJldmlkZW5jZSI6eyJqYXBhbmVzZUNpdGl6ZW4iOmZhbHNlLCJpbkphcGFuIjp0cnVlLCJzdGF0dXMiOnsia2luZCI6ImVuZ2luZWVyIiwiZXhwaXJlc09uIjoiMjAyOC0wNC0wMSIsImdyYW50ZWRQZXJpb2RNb250aHMiOjYwLCJmaXRzQ3VycmVudENyaXRlcmlhIjp0cnVlLCJ2YWxpZCI6bnVsbCwidGltZWx5UmVuZXdhbFBlbmRpbmciOm51bGwsImhlbGRUaHJlZVllYXJQZXJpb2RPblRyYW5zaXRpb25EYXkiOm51bGwsImZpcnN0QXBwbGljYXRpb25BZnRlclRyYW5zaXRpb24iOm51bGwsImF1dGhvcml0eUNvbmZpcm1lZExvbmdlc3QiOm51bGx9LCJmYW1pbHkiOnsicmVsYXRpdmVTdGF0dXMiOiJvdGhlciIsInJlbGF0aW9uIjoib3RoZXIiLCJnZW51aW5lTWFycmlhZ2UiOm51bGwsImNvbmZpcm1lZFN0YXR1dG9yeUZhbWlseSI6bnVsbH0sInByb3RlY3Rpb25SZWNvZ25pdGlvbiI6Im5vbmUiLCJpbnRlcm5hdGlvbmFsUHJvdGVjdGlvbkNvbmZpcm1lZCI6ZmFsc2UsImdvb2RDb25kdWN0Q29uZmlybWVkIjp0cnVlLCJjcmltaW5hbEhpc3RvcnkiOiJub25lIiwibmF0aW9uYWxJbnRlcmVzdENvbmZpcm1lZCI6dHJ1ZSwic3RhdHVzQWN0aXZpdGllc0NvbXBsaWFudCI6dHJ1ZSwicmVzaWRlbmNlQ2FyZER1dGllc0NvbXBsaWFudCI6dHJ1ZSwiYWZmaWxpYXRpb25Ob3RpY2VzIjpbXSwidGF4Ijoib24tdGltZSIsInBlbnNpb24iOiJsYXdmdWwtZXhlbXB0aW9uIiwicHVibGljSGVhbHRoSW5zdXJhbmNlIjoib24tdGltZSIsImFkZHJlc3NOb3RpY2VzIjpbXSwiYWN0dWFsQWRkcmVzc0FuZFJlZ2lzdGVyIjp0cnVlLCJsaXZlbGlob29kQ29uZmlybWVkIjp0cnVlLCJob3VzZWhvbGRJbmNvbWVDb25maXJtZWQiOnRydWUsInBlbnNpb25Db21wYXJpc29uQ29uZmlybWVkIjp0cnVlLCJwdWJsaWNCdXJkZW5Db25maXJtZWRBY2NlcHRhYmxlIjp0cnVlLCJwdWJsaWNIZWFsdGhDbGVhcmVkIjp0cnVlLCJvdGhlckxhbmRpbmdHcm91bmRzQ2xlYXJlZCI6dHJ1ZSwiZ3VhcmFudG9yIjoiamFwYW5lc2UtcmVzaWRlbnQiLCJndWFyYW50b3JEb2N1bWVudHNSZWFkeSI6dHJ1ZSwiamFwYW5lc2VCMUNvbmZpcm1lZCI6dHJ1ZSwiaW50ZWdyYXRpb25Lbm93bGVkZ2VDb25maXJtZWQiOnRydWUsInNjaG9vbENoaWxkcmVuIjpbeyJib3JuT24iOiIyMDE1LTA0LTAyIiwiYXR0ZW5kYW5jZSI6InByaW1hcnktb3ItanVuaW9yLWhpZ2giLCJhdXRob3JpdHlBY2NlcHRlZCI6bnVsbH1dLCJmaWxlciI6InNlbGYiLCJkb2N1bWVudHNSZWFkeSI6dHJ1ZSwicGhvdG9SZWFkeSI6dHJ1ZSwic3BlY2lhbFBlcm1pc3Npb24iOnsia2luZCI6Im5vbmUifSwiZmVlUmVkdWN0aW9uIjoibm90LXJlcXVlc3RlZCIsImludGVncmF0ZWRDYXJkIjp7InJlcXVlc3RlZCI6dHJ1ZSwiaW1taWdyYXRpb25DaGFyZ2VBcHBsaWVzIjp0cnVlLCJqTGlzQ2hhcmdlQXBwbGllcyI6dHJ1ZSwiZWxlY3Ryb25pY0NlcnRpZmljYXRlIjp0cnVlfSwiYWJzZW5jZVJlYXNvbnNDb25maXJtZWRSZWFzb25hYmxlIjpudWxsLCJqYXBhbk1haW5Ib21lSW50ZW5kZWQiOm51bGwsImNvbnRyaWJ1dGlvbkV2aWRlbmNlIjpudWxsLCJwZW5kaW5nT25JbmNvbWVSZXZpZXdEYXRlIjpudWxsLCJodW1hbml0YXJpYW5DaXJjdW1zdGFuY2VzIjpudWxsLCJxdWFsaWZ5aW5nSHNwQXBwbGljYW50T3JGYW1pbHkiOm51bGwsIm90aGVyTGFuZ3VhZ2VFeGVtcHRpb25Db25maXJtZWQiOm51bGwsInJhaXNpbmdQYXJlbnRCMUNvbmZpcm1lZCI6bnVsbCwiZ3VhcmFudG9yQWNjZXB0ZWRPcldhaXZlZCI6bnVsbCwicGhvdG9SZXF1aXJlZEJ5QXV0aG9yaXR5IjpudWxsfX0sIm5hdHVyYWxpc2F0aW9uIjp7InJvdXRlcyI6W10sImV2aWRlbmNlIjp7fX0sInJlZW50cnkiOltdLCJhcHBsaWNhdGlvbkRhdGUiOiIyMDI3LTAzLTMxIn19",
+      "expected": {
+        "en": [
+          {
+            "full": "699100e9eb50e4932157cc575775120225270cfa7f975ab69015c061926b4a53"
+          },
+          {
+            "full": "50c90a53b75f6eb50edf1a28128bf02312ad9ea3872d10f404cd875ecbfd7ba2"
+          },
+          {
+            "full": "50c90a53b75f6eb50edf1a28128bf02312ad9ea3872d10f404cd875ecbfd7ba2"
+          },
+          {
+            "full": "50c90a53b75f6eb50edf1a28128bf02312ad9ea3872d10f404cd875ecbfd7ba2"
+          }
+        ],
+        "zh-CN": [
+          {
+            "full": "62425ce0e70c87e331fae4afd1329c91d09dbf59cfe817ec01b846b535b7aa4d"
+          },
+          {
+            "full": "f65a0b6016b81f9d068fe9335e3a3188059f1d61721a41bd52fb075bf7729c16"
+          },
+          {
+            "full": "f65a0b6016b81f9d068fe9335e3a3188059f1d61721a41bd52fb075bf7729c16"
+          },
+          {
+            "full": "f65a0b6016b81f9d068fe9335e3a3188059f1d61721a41bd52fb075bf7729c16"
+          }
+        ]
+      }
+    }
+  ]
+}

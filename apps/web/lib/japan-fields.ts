@@ -3,6 +3,7 @@ import {
   japanRevocationExclusion,
 } from '@uk-immigration/engine';
 import {
+  japanFamilyStay2027_04,
   japanFamilyStayIntendedOptions,
   japanFamilyStaySponsorOptions,
   japanFull2026_11,
@@ -113,6 +114,31 @@ export const familyStayPendingField = {
   ...bool('familyStayPending'),
   name: 'pending',
 };
+export const familyStayDecisionField = {
+  ...date(
+    'familyStayDecision',
+    false,
+    'familyStayDecision',
+    'familyStayDecisionHint',
+  ),
+  name: 'decisionOn',
+};
+export const familyStayOldInternField = {
+  ...bool('familyStayOldIntern'),
+  name: 'oldInternChange',
+};
+export const familyStayInstitutionField = {
+  ...choice(
+    'familyStayInstitution',
+    japanFamilyStay2027_04.studentSponsor.value.institutions,
+  ),
+  hint: 'familyStayInstitutionHint',
+  name: 'studentInstitution',
+} satisfies JapanField;
+export const familyStayJoiningField = {
+  ...bool('familyStayJoining'),
+  name: 'joiningFromAbroad',
+};
 export const familyStayFields = [
   { ...bool('familyStaySelected'), name: 'selected' },
   familyStaySimultaneousCoeField,
@@ -123,6 +149,15 @@ export const familyStayFields = [
   familyStayPendingField,
   { ...date('familyStayPending'), name: 'pendingOn' },
   { ...date('familyStayPending'), name: 'pendingForFilingOn' },
+  familyStayDecisionField,
+  { ...date('familyStayDecision'), name: 'decisionForFilingOn' },
+  familyStayOldInternField,
+  { ...date('familyStayOldIntern'), name: 'oldInternForFilingOn' },
+  familyStayInstitutionField,
+  { ...date('familyStayInstitution'), name: 'studentInstitutionOn' },
+  { ...bool('familyStayInstitution'), name: 'studentInstitutionForIntended' },
+  familyStayJoiningField,
+  { ...date('familyStayJoining'), name: 'joiningForFilingOn' },
 ];
 
 export const tripFields = [
