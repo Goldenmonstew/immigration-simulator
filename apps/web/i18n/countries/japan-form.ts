@@ -180,8 +180,8 @@ const messages = {
     'Was the dependent residing in Japan under former Technical Intern Training status when they applied to change to Dependent status?',
   ],
   'jp.field.familyStayInstitution': [
-    '担保人就读或拟就读的教育机构类别',
-    'Type of institution the sponsor attends or plans to attend',
+    '担保人就读或拟就读的机构或课程类别',
+    'Type of institution or course the sponsor attends or plans to attend',
   ],
   'jp.form.familyStayInstitutionHint': [
     '入管庁 Q41 说明，日本語教育機関的留学生，无论学校类别，均不能通过家族滞在办理家属赴日。请按所读课程确认机构类别。',
@@ -199,6 +199,10 @@ const messages = {
   'jp.option.otherEducationInstitution': [
     '已确认属于家族滞在担保范围的其他教育机构或课程',
     'Other institution or course confirmed to be within the Dependent sponsor scope',
+  ],
+  'jp.option.otherExcludedEducationInstitution': [
+    '其他已确认不属于「留学」第1号イ或ロ的机构或课程（如非日语教育的専修学校一般課程）',
+    'Other institution or course confirmed to fall outside item 1(イ) or (ロ) of the Student criteria, such as a general course in a subject other than Japanese at a specialized training college',
   ],
   'jp.option.familyStayOtherQualified': [
     '其他已确认属于法定担保范围的在留资格',

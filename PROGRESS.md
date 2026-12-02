@@ -1840,3 +1840,4 @@
 | # | 改动描述 | 涉及文件 |
 | --- | --- | --- |
 | 2510 | 家族滞在核对处分日期与旧技能実習变更特例，路径汇总反映过渡适用。补留学担保人的 Q41 机构核对、日期证据分享过滤及主线旧输入回归。 | 日本家族滞在政策参数、引擎、Web 问卷、分享及测试，`docs/SOURCES.md`、`docs/pending-details.md`、`docs/tasks/reports/172-jp-family-stay-limits.md` |
+| 2511 | 审核修正（review172-1）：留学担保人可确认机构或课程不属于第1号イ或ロ，符合上陆基准适用情形时显示 `NOT_MET`。补问卷、引擎、日期与分享回读回归。 | 日本家族滞在政策参数、引擎与测试、Web 双语选项与问卷测试、`docs/SOURCES.md`、`docs/pending-details.md`、`docs/tasks/reports/172-jp-family-stay-limits.md` |

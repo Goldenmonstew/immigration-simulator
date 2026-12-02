@@ -163,9 +163,15 @@ export function japanFamilyStayInstitution(req: FamilyStayRequest) {
     : undefined;
 }
 
+function studentInstitutionExcludedForEntry(institution?: StudentInstitution) {
+  return studentSponsor.value.excludedForEntry.some(
+    (excluded) => excluded === institution,
+  );
+}
+
 export function japanFamilyStayAsksJoining(req: FamilyStayRequest) {
   return (
-    japanFamilyStayInstitution(req) === studentSponsor.value.excludedForEntry &&
+    studentInstitutionExcludedForEntry(japanFamilyStayInstitution(req)) &&
     japanFamilyStaySponsorDate(req) >= studentSponsor.firstSupportedOn &&
     req.familyStay?.simultaneousCoe !== true &&
     japanFamilyStayOldIntern(req) !== true
@@ -199,8 +205,9 @@ export function assessJapanFamilyStay(req: JpFullContext & FamilyStayRequest) {
   const sponsor = japanFamilyStaySponsorOn(req);
   const student = japanFamilyStayAsksInstitution(req);
   const institution = japanFamilyStayInstitution(req);
-  const languageInstitution =
-    institution === studentSponsor.value.excludedForEntry;
+  const excludedInstitution = studentInstitutionExcludedForEntry(institution);
+  const outsideLandingCriteria =
+    institution === 'otherExcludedEducationInstitution';
   const historicalInstitution = date < studentSponsor.firstSupportedOn;
   const joining =
     req.familyStay?.simultaneousCoe === true
@@ -220,9 +227,9 @@ export function assessJapanFamilyStay(req: JpFullContext & FamilyStayRequest) {
     );
   const allowed = student
     ? institution === undefined ||
-      (languageInstitution && (joining !== true || historicalInstitution))
+      (excludedInstitution && (joining !== true || historicalInstitution))
       ? undefined
-      : !languageInstitution
+      : !excludedInstitution
     : excluded
       ? false
       : qualifyingOptions.some((status) => status === sponsor)
@@ -239,10 +246,24 @@ export function assessJapanFamilyStay(req: JpFullContext & FamilyStayRequest) {
       );
   let evidenceNote = '';
   if (student) {
-    const restriction = L(
-      '入管庁 Q41 说明，日本語教育機関的留学生，无论学校类别，均不能通过家族滞在办理家属赴日。',
-      'ISA Q41 states that students at Japanese-language education institutions cannot bring family to Japan under Dependent status, regardless of school type.',
-    );
+    const restriction = outsideLandingCriteria
+      ? L(
+          '家族滞在的上陆基准仅接受属于「留学」第1号イ或ロ的担保人。已确认该机构或课程不在该范围内。',
+          'The landing criteria for Dependent status only accept Student sponsors within item 1(イ) or (ロ). The declared institution or course falls outside those categories.',
+        )
+      : L(
+          '入管庁 Q41 说明，日本語教育機関的留学生，无论学校类别，均不能通过家族滞在办理家属赴日。',
+          'ISA Q41 states that students at Japanese-language education institutions cannot bring family to Japan under Dependent status, regardless of school type.',
+        );
+    const currentSource = outsideLandingCriteria
+      ? L('现行上陆基准省令', 'The current landing criteria ordinance')
+      : L('Q41 的现行说明', 'The current Q41 guidance');
+    const entryScope = outsideLandingCriteria
+      ? L(
+          '这项上陆基准适用于赴日情形。',
+          'The landing criteria apply to entry to Japan.',
+        )
+      : L('Q41 说明赴日情形。', 'Q41 addresses bringing family to Japan.');
     evidenceNote = [
       restriction,
       institution === undefined
@@ -250,20 +271,20 @@ export function assessJapanFamilyStay(req: JpFullContext & FamilyStayRequest) {
             '请确认留学担保人就读或拟就读的机构类别。',
             'Confirm the type of institution the Student sponsor attends or intends to attend.',
           )
-        : !languageInstitution
+        : !excludedInstitution
           ? L(
               '已确认所填机构不属于 Q41 所述的日本語教育機関。',
               'The declared institution is outside the Japanese-language education category in Q41.',
             )
           : historicalInstitution
             ? L(
-                '请核对该日适用的历史机构分类。Q41 的现行说明不足以判定该历史情形。',
-                'Confirm the historical institution classification for that date. The current Q41 guidance does not resolve this historical case.',
+                `请核对该日适用的历史机构分类。${currentSource}不足以判定该历史情形。`,
+                `Confirm the historical institution classification for that date. ${currentSource} does not resolve this historical case.`,
               )
             : joining === false
               ? L(
-                  'Q41 说明赴日情形。已确认家属并非从境外申请，境内申请的处理须个案确认。',
-                  'Q41 addresses bringing family to Japan. The dependent is applying in Japan, so confirm how the authority treats the individual case.',
+                  `${entryScope}已确认家属并非从境外申请，境内申请的处理须个案确认。`,
+                  `${entryScope} The dependent is applying in Japan, so confirm how the authority treats the individual case.`,
                 )
               : joining === undefined
                 ? L(
@@ -332,7 +353,11 @@ export function assessJapanFamilyStay(req: JpFullContext & FamilyStayRequest) {
         sponsorScope.sources[2],
         ...effectiveFrom.sources,
         ...(oldIntern ? [oldInternChangeSource] : []),
-        ...(student ? studentSponsor.sources : []),
+        ...(outsideLandingCriteria
+          ? [studentSponsor.sources[1]]
+          : student
+            ? studentSponsor.sources
+            : []),
       ],
       [
         simultaneous &&

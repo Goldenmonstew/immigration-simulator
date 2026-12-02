@@ -441,3 +441,55 @@ test.each([
     expect(path.status).toBe(expected);
   },
 );
+
+test.each([
+  ['2024-04-25', true, false, 'UNKNOWN'],
+  ['2024-04-25', undefined, true, 'UNKNOWN'],
+  ['2024-04-26', true, false, 'NOT_MET'],
+  ['2024-04-26', undefined, true, 'NOT_MET'],
+  [after, true, false, 'NOT_MET'],
+  [after, false, false, 'UNKNOWN'],
+  [after, undefined, false, 'UNKNOWN'],
+] as const)(
+  'SRC-452 checks a confirmed non-I/Ro course on %s (entry %s, simultaneous COE %s)',
+  (day, joiningFromAbroad, simultaneousCoe, expected) => {
+    // A non-language general course at a specialized training college is Ha.
+    const path = familyPath({
+      ...base,
+      simulationDate: day,
+      familyStay: {
+        selected: true,
+        simultaneousCoe,
+        ...(simultaneousCoe
+          ? { intendedStatus: 'familyStayStudent', intendedStatusOn: day }
+          : { sponsorStatus: 'familyStayStudent', sponsorStatusOn: day }),
+        studentInstitution: 'otherExcludedEducationInstitution',
+        studentInstitutionOn: day,
+        studentInstitutionForIntended: simultaneousCoe,
+        joiningFromAbroad,
+        joiningForFilingOn: day,
+      },
+    });
+    const [sponsor] = path.checks;
+    expect(path.status).toBe(expected);
+    expect(sponsor.status).toBe(expected);
+    expect(sponsor.sources).toContainEqual(
+      japanFamilyStay2027_04.studentSponsor.sources[1],
+    );
+    expect(sponsor.sources).not.toContainEqual(
+      japanFamilyStay2027_04.studentSponsor.sources[0],
+    );
+    expect(sponsor.explanation).toContain('landing criteria');
+    if (day === after && !simultaneousCoe) {
+      expect(sponsor.explanation.includes('applying in Japan')).toBe(
+        joiningFromAbroad === false,
+      );
+      expect(sponsor.explanation.includes('Confirm whether')).toBe(
+        joiningFromAbroad === undefined,
+      );
+    }
+    expect(sponsor.pendingDetails).toEqual(
+      expected === 'UNKNOWN' ? ['PD-567'] : undefined,
+    );
+  },
+);

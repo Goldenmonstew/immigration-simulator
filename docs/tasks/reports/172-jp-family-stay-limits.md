@@ -36,3 +36,32 @@
 ## 4. 发现与建议
 
 - 仍需主管机关资料确认的情况已登记在 PD-540、PD-566、PD-567。PD-565 提示补同一申请的处分日期。
+
+## 审核修正（review172-1）
+
+### 1. 做了什么
+
+建议的提交（PROGRESS 2511）为 `Fix: 补齐日本留学担保人的上陆基准排除选项（review172-1）`。
+
+| 文件 | 改动 |
+| --- | --- |
+| `packages/policy-data/src/parameters/japan-family-stay-2027-04.ts`、`packages/engine/src/japan-full-family-stay.ts` | 新增已确认不属于「留学」第1号イ或ロ的课程类别。适用上陆基准且确认家属赴日时判 `NOT_MET`，同时申请 COE 也满足赴日条件。境内申请、赴日缺答及现有历史分类边界之前保留 `UNKNOWN`。 |
+| `apps/web/i18n/countries/japan-form.ts` | 补中英文选项，以非日语教育的専修学校一般課程为例。沿用现有日期与担保模式绑定，分享只携带参与当前评估的课程和赴日证据，改期时本机草稿保留原答。 |
+| `packages/engine/test/japan-family-stay.test.ts`、`apps/web/test/japan-questionnaire.test.tsx` | 表驱动覆盖施行边界、赴日与境内、赴日缺答、同时申请 COE、改期及还原、分享载荷与草稿回读。 |
+| `docs/SOURCES.md`、`docs/pending-details.md`、`docs/tasks/reports/172-jp-family-stay-limits.md`、`PROGRESS.md` | 补 SRC-452 本則的表「家族滞在」及「留学」第1号イ・ロ・ハ定位，更新 PD-567 和本次交付记录。 |
+
+### 2. 怎么验证的
+
+- 用 `shasum -a 256` 核对已归档的 SRC-452 XML，摘要与登记一致。原文「家族滞在」行只引用「留学」第1号イ或ロ，専修学校一般課程列于第1号ハ。
+- 新增的 14 个表驱动用例在修正前均失败。用 `pnpm exec vitest run` 定向跑 `japan-family-stay`、`japan-questionnaire`、`japan-task172-compat` 和 `share-backup`，共 794 项通过。原兼容测试用 `origin/main` 同一提交生成的 17 组旧输入、草稿和链接核对结果，并回读旧游戏存档和结局链接。
+- `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 退出码 0，共 12,093 项通过、1 项跳过。
+- `pnpm --filter web build` 退出码 0，生成日本问卷静态页，产物包含新选项的中英文文案。
+- `git diff --check` 和 `node scripts/check-sensitive.mjs --all` 均通过。
+
+### 3. 没做或没验证的
+
+- Git 暂存、提交、浏览器视觉检查与 e2e 由统筹执行。来源复用已归档的 SRC-452 快照。
+
+### 4. 发现与建议
+
+- 审核列出的 `pendingOn` 冗余分享和更早历史课程的分类边界仍属范围外。PD-567 记录需要进一步确认的历史和境内情形。

@@ -21,8 +21,12 @@ export const japanFamilyStay2027_04 = {
       institutions: [
         'japaneseLanguageInstitution',
         'otherEducationInstitution',
+        'otherExcludedEducationInstitution',
       ],
-      excludedForEntry: 'japaneseLanguageInstitution',
+      excludedForEntry: [
+        'japaneseLanguageInstitution',
+        'otherExcludedEducationInstitution',
+      ],
     },
     sources: [
       {
@@ -32,7 +36,7 @@ export const japanFamilyStay2027_04 = {
       {
         srcId: 'SRC-452',
         locator:
-          '本則の表「家族滞在」、「留学」第1号イ・ロ、令和6年法務省令第33号附則第1条・第3条・第4条',
+          '本則の表「家族滞在」、「留学」第1号イ・ロ・ハ、令和6年法務省令第33号附則第1条・第3条・第4条',
       },
     ],
   },
