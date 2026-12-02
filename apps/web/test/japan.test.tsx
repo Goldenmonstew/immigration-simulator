@@ -1730,6 +1730,13 @@ test('Japan policy lists every cited source exactly once and includes pathway-sp
     expect(rules).toContain(id);
 });
 
+test('Japan policy links SRC-115 comment 69 to the full response on physical page 7', () => {
+  const html = renderToStaticMarkup(<JapanPolicyPage />);
+  expect(html).toContain(
+    'href="https://public-comment.e-gov.go.jp/pcm/download?seqNo=0000321729#page=7" target="_blank" rel="noreferrer">SRC-115 第69号 (p7)</a>',
+  );
+});
+
 test('Japan policy changelog describes the 2027-04-01 statuses with their maximum periods from the parameters (review144-1)', () => {
   const period = japanFull2026_11.values.longestPeriod;
   const entry = jp.policy.changelog.find(

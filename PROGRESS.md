@@ -1834,3 +1834,12 @@
 | # | 改动描述 | 涉及文件 |
 | --- | --- | --- |
 | 2420 | 十二国结果页与政策页按 SRC 定位选择已登记子页及 PDF 页码，保留爱尔兰存档回退，补主分支输出对照与通用链接测试。 | `apps/web/components/{policy-page,result-view}.tsx`、`apps/web/lib/{sources,source-pages,source-link}.ts`、`apps/web/test`、`docs/tasks/reports/165-source-page-links.md` |
+
+## 2026-12-02 任务 169
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 2490 | 修正日本 SRC-115 第 69 号的物理页并核对十二国旧 PDF 定位。 | `apps/web/lib/source-link.ts`、`packages/policy-data/src/parameters/japan-2026-11.ts`、`apps/web/test/{japan.test.tsx,japan-task160-compat.test.ts,source-link-baseline.ts}`、`docs/SOURCES.md` |
+| 2491 | 魁省 PSTQ 公报从首引条文所在页打开，覆盖 CA-R60、R62、R64–R68。 | `apps/web/lib/source-link.ts`、`apps/web/test/source-page-links.test.ts`、`docs/SOURCES.md` |
+| 2492 | 西班牙 2026 DELE 价目表使用经 SHA-256 核对的官方原件存档。 | `apps/web/lib/sources.ts`、`apps/web/test/spain.test.tsx`、`docs/SOURCES.md` |
+| 2493 | 补登记美国旧引用，按所属 SRC 验证每个地址，并记录主分支草稿、分享和链接回归。 | `docs/SOURCES.md`、`apps/web/test/source-page-links.test.ts`、`apps/web/test/fixtures/source-links-task169-main.json`、`docs/tasks/reports/169-source-link-fixes.md` |

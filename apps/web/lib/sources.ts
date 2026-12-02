@@ -2,6 +2,8 @@
 export const sourceArchiveUrls: Record<string, string> = {
   'https://www.irishimmigration.ie/wp-content/uploads/2021/12/Impact-of-COVID-19-on-Immigration-and-International-Protection-FAQs-Dec-21.pdf':
     'https://web.archive.org/web/20241107083812id_/https://www.irishimmigration.ie/wp-content/uploads/2021/12/Impact-of-COVID-19-on-Immigration-and-International-Protection-FAQs-Dec-21.pdf',
+  'https://examenes.cervantes.es/sites/default/files/ic-tabla-precios-dele-2026.pdf':
+    'https://web.archive.org/web/20260521205136id_/https://examenes.cervantes.es/sites/default/files/ic-tabla-precios-dele-2026.pdf',
 };
 
 // URLs transcribed from docs/SOURCES.md, including UK advice and background sources.

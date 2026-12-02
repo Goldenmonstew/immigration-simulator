@@ -565,7 +565,7 @@ export const japanFull2026_11 = {
           srcId: 'SRC-114',
           locator: '第2の4(2)、第2の5(7)、第6 (p4–5, p7–8, p13)',
         },
-        { srcId: 'SRC-115', locator: '第69号 (p8)' },
+        { srcId: 'SRC-115', locator: '第69号 (p7)' },
       ],
     },
     pensionComparisonYears: {
