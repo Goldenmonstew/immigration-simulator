@@ -175,7 +175,16 @@ function Question({
               errors={errors}
               change={(name, answer) => {
                 const nextRow = updateAnswer(row, name, answer);
-                set(rows.map((old, idx) => (idx === i ? nextRow : old)));
+                // Older drafts could date a negative answer. A subsequent
+                // approval needs its own decision date.
+                const updated =
+                  name === 'visitorWaiver' &&
+                  'visitorWaiver' in row &&
+                  row.visitorWaiver === 'not-waived' &&
+                  answer !== 'not-waived'
+                    ? updateAnswer(nextRow, 'visitorWaiverDate', undefined)
+                    : nextRow;
+                set(rows.map((old, idx) => (idx === i ? updated : old)));
               }}
             />
             <button

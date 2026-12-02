@@ -2,6 +2,7 @@ import {
   AU_FULL_PATHWAYS,
   AU_PERMANENT_SUBCLASSES,
   AU_TEMPORARY_SUBCLASSES,
+  australiaGeneralNoFurtherStayField,
   australiaPaperReturnFeeFields,
   australiaPartnerStandardFeeField,
   australiaVisitorVisaFields,
@@ -238,24 +239,59 @@ export const step0Fields: AustraliaField[] = [
 ];
 
 export function australiaStep0Fields(draft: AustraliaDraft): AustraliaField[] {
-  return step0Fields.map((field) => {
-    if (field.type !== 'list' || field.name !== 'visas') return field;
-    return {
-      ...field,
-      rowFields(row) {
-        const { application, waiver, waiverDate } = australiaVisitorVisaFields(
-          draft,
-          row,
-        );
-        return field.fields.filter(({ name }) => {
-          if (name === 'visitorApplicationDate') return application;
-          if (name === 'visitorWaiver') return waiver;
-          if (name === 'visitorWaiverDate') return waiverDate;
-          return true;
-        });
-      },
-    };
-  });
+  const showNoFurtherStay = australiaGeneralNoFurtherStayField(draft);
+  return step0Fields
+    .filter(({ name }) => name !== 'noFurtherStay' || showNoFurtherStay)
+    .map((field) => {
+      if (field.type !== 'list' || field.name !== 'visas') return field;
+      return {
+        ...field,
+        rowFields(row) {
+          const { application, waiver, waiverDate, skilledOnly, askNotWaived } =
+            australiaVisitorVisaFields(draft, row);
+          return field.fields.flatMap((entry) => {
+            if (entry.name === 'visitorApplicationDate')
+              return application ? [entry] : [];
+            if (entry.name === 'visitorWaiverDate')
+              return waiverDate ? [entry] : [];
+            if (entry.name !== 'visitorWaiver' || entry.type !== 'choice')
+              return [entry];
+            if (!waiver) return [];
+            return [
+              {
+                ...entry,
+                options: entry.options.filter((option) =>
+                  skilledOnly
+                    ? option === 'waived-skilled'
+                    : askNotWaived || option !== 'not-waived',
+                ),
+              },
+            ];
+          });
+        },
+      };
+    });
+}
+
+export function australiaHistoricalPartnerVisaFields(draft: AustraliaDraft) {
+  const application = draft.partnerApplication;
+  if (
+    (draft.pathway && draft.pathway !== 'AU-PARTNER') ||
+    application?.stream !== 'onshore' ||
+    application.lodged >= draft.simulationDate
+  )
+    return [];
+  const partnerDraft = { ...draft, pathway: 'AU-PARTNER' as const };
+  if (
+    !(draft.visas ?? []).some((row) => {
+      const fields = australiaVisitorVisaFields(partnerDraft, row);
+      return fields.application || (fields.waiver && !fields.skilledOnly);
+    })
+  )
+    return [];
+  return australiaStep0Fields(partnerDraft).filter(
+    ({ name }) => name === 'visas',
+  );
 }
 
 export const englishFields: AustraliaField[] = [

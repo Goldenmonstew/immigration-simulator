@@ -9,6 +9,7 @@ import {
 } from '../../../lib/australia-draft';
 import {
   assessesCitizenship,
+  australiaHistoricalPartnerVisaFields,
   australiaPartnerFeeFields,
   australiaStep0Fields,
   australiaVisibleFeeFields,
@@ -278,6 +279,13 @@ function AustraliaStep({ draft, errors, update }: StepProps) {
               change={(key, value) =>
                 update({ [key]: value } as Partial<AustraliaDraft>)
               }
+            />
+            <EvidenceFields
+              fields={australiaHistoricalPartnerVisaFields(draft)}
+              values={draft}
+              prefix="au"
+              errors={errors}
+              change={changeStep0}
             />
             <EvidenceFields
               fields={partnerFields}

@@ -1,5 +1,5 @@
 {
-  "commit": "39baa082bd42768441bcfea3d62e71afabb22838",
+  "commit": "31c7729396d877f478f3063b4b861eb886ef361c",
   "cases": [
     {
       "name": "old cutoff across all pathways",
@@ -2694,6 +2694,179 @@
                   "UNKNOWN",
                   "UNKNOWN"
                 ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "legacy proposed 820 overlapping summary answers",
+      "raw": {
+        "version": 1,
+        "step": 5,
+        "completed": true,
+        "pathway": "AU-PARTNER",
+        "simulationDate": "2026-11-23",
+        "firstArrival": "2026-11-05",
+        "locationAtApplication": "onshore",
+        "trips": [],
+        "visas": [
+          {
+            "subclass": "other-temporary",
+            "from": "2026-11-01"
+          }
+        ],
+        "noFurtherStay": "waiver-pending",
+        "partner": {
+          "stream": "onshore",
+          "onshoreStatus": "substantive",
+          "noFurtherStay": "waived-general"
+        }
+      },
+      "locale": "en",
+      "link": "eyJjb3VudHJ5IjoiYXUiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo1LCJjb21wbGV0ZWQiOnRydWUsInBhdGh3YXkiOiJBVS1QQVJUTkVSIiwic2ltdWxhdGlvbkRhdGUiOiIyMDI2LTExLTIzIiwiZmlyc3RBcnJpdmFsIjoiMjAyNi0xMS0wNSIsImxvY2F0aW9uQXRBcHBsaWNhdGlvbiI6Im9uc2hvcmUiLCJ0cmlwcyI6W10sInZpc2FzIjpbeyJzdWJjbGFzcyI6Im90aGVyLXRlbXBvcmFyeSIsImZyb20iOiIyMDI2LTExLTAxIn1dLCJub0Z1cnRoZXJTdGF5Ijoid2FpdmVyLXBlbmRpbmciLCJwYXJ0bmVyIjp7InN0cmVhbSI6Im9uc2hvcmUiLCJvbnNob3JlU3RhdHVzIjoic3Vic3RhbnRpdmUiLCJub0Z1cnRoZXJTdGF5Ijoid2FpdmVkLWdlbmVyYWwifX19",
+      "direct": {
+        "header": "zTL6u2TnPM7yLG_mZr-5CWShddOVjg2pfBwAjLPwGPM",
+        "pathways": {
+          "AU-PARTNER": {
+            "summary": "prycWy_iqknmGaoFLo_pGSFigY1aF2us3AojQMkU68U",
+            "checks": "_jN84Oksg9C9mhrQmvRwSMcoZB0MNlAfIagrqpnORp8",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "JOjpJzOEDi8jhNkBmaJiBbmlYTsL2AtBoe_ERzIo0Ds"
+              }
+            }
+          }
+        }
+      },
+      "web": {
+        "header": "zTL6u2TnPM7yLG_mZr-5CWShddOVjg2pfBwAjLPwGPM",
+        "pathways": {
+          "AU-PARTNER": {
+            "summary": "prycWy_iqknmGaoFLo_pGSFigY1aF2us3AojQMkU68U",
+            "checks": "7wzlzygSNShEbRQeu5rj2pYnpxmCUA6TGnpMm6_1yOc",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "uzrDHQsUUlxHFxtjH11TM1qqn3pWmm8Txj3ipCLu_jc"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "legacy 820 same-day historical summaries",
+      "raw": {
+        "version": 1,
+        "step": 5,
+        "completed": true,
+        "pathway": "AU-PARTNER",
+        "simulationDate": "2026-11-23",
+        "firstArrival": "2026-11-05",
+        "locationAtApplication": "onshore",
+        "trips": [],
+        "visas": [
+          {
+            "subclass": "other-temporary",
+            "from": "2026-11-01"
+          }
+        ],
+        "noFurtherStay": "waiver-pending",
+        "partner": {
+          "stream": "onshore",
+          "onshoreStatus": "substantive",
+          "noFurtherStay": "waived-general"
+        },
+        "partnerApplication": {
+          "stream": "onshore",
+          "lodged": "2026-11-23"
+        }
+      },
+      "locale": "zh-CN",
+      "link": "eyJjb3VudHJ5IjoiYXUiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo1LCJjb21wbGV0ZWQiOnRydWUsInBhdGh3YXkiOiJBVS1QQVJUTkVSIiwic2ltdWxhdGlvbkRhdGUiOiIyMDI2LTExLTIzIiwiZmlyc3RBcnJpdmFsIjoiMjAyNi0xMS0wNSIsImxvY2F0aW9uQXRBcHBsaWNhdGlvbiI6Im9uc2hvcmUiLCJ0cmlwcyI6W10sInZpc2FzIjpbeyJzdWJjbGFzcyI6Im90aGVyLXRlbXBvcmFyeSIsImZyb20iOiIyMDI2LTExLTAxIn1dLCJub0Z1cnRoZXJTdGF5Ijoid2FpdmVyLXBlbmRpbmciLCJwYXJ0bmVyIjp7InN0cmVhbSI6Im9uc2hvcmUiLCJvbnNob3JlU3RhdHVzIjoic3Vic3RhbnRpdmUiLCJub0Z1cnRoZXJTdGF5Ijoid2FpdmVkLWdlbmVyYWwifSwicGFydG5lckFwcGxpY2F0aW9uIjp7InN0cmVhbSI6Im9uc2hvcmUiLCJsb2RnZWQiOiIyMDI2LTExLTIzIn19fQ",
+      "direct": {
+        "header": "mggySbtoBoUCp7LBA9yyT0J-Ji1DvglcUdcU2htDn0E",
+        "pathways": {
+          "AU-PARTNER": {
+            "summary": "0O1SGp6cPiVNkqkuG4RfsnHDIbuTm0-JjTH6DX6pHt0",
+            "checks": "Mpabrm6aDJvP2t5F_xgxIzobjmhJ_Cs9wvRnrBsAWEA",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "YXFqWpO5ruhVj93VU0lNXQwvXHi9YoFFWFp45kVYCUs"
+              }
+            }
+          }
+        }
+      },
+      "web": {
+        "header": "mggySbtoBoUCp7LBA9yyT0J-Ji1DvglcUdcU2htDn0E",
+        "pathways": {
+          "AU-PARTNER": {
+            "summary": "0O1SGp6cPiVNkqkuG4RfsnHDIbuTm0-JjTH6DX6pHt0",
+            "checks": "hnvesujFJwrXSkIo6tsK4tfPax39O9gfbnajlOR9spI",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "U1sr2a4_7KB1TTG7vUCNzqtO9osyVGRADHiXzCI9Mms"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "legacy 820 earlier historical summary",
+      "raw": {
+        "version": 1,
+        "step": 5,
+        "completed": true,
+        "pathway": "AU-PARTNER",
+        "simulationDate": "2026-11-23",
+        "firstArrival": "2026-11-05",
+        "locationAtApplication": "onshore",
+        "trips": [],
+        "visas": [
+          {
+            "subclass": "other-temporary",
+            "from": "2026-11-01"
+          }
+        ],
+        "noFurtherStay": "waiver-pending",
+        "partner": {
+          "stream": "onshore",
+          "onshoreStatus": "substantive",
+          "noFurtherStay": "waived-general"
+        },
+        "partnerApplication": {
+          "stream": "onshore",
+          "lodged": "2026-11-22"
+        }
+      },
+      "locale": "en",
+      "link": "eyJjb3VudHJ5IjoiYXUiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo1LCJjb21wbGV0ZWQiOnRydWUsInBhdGh3YXkiOiJBVS1QQVJUTkVSIiwic2ltdWxhdGlvbkRhdGUiOiIyMDI2LTExLTIzIiwiZmlyc3RBcnJpdmFsIjoiMjAyNi0xMS0wNSIsImxvY2F0aW9uQXRBcHBsaWNhdGlvbiI6Im9uc2hvcmUiLCJ0cmlwcyI6W10sInZpc2FzIjpbeyJzdWJjbGFzcyI6Im90aGVyLXRlbXBvcmFyeSIsImZyb20iOiIyMDI2LTExLTAxIn1dLCJub0Z1cnRoZXJTdGF5Ijoid2FpdmVyLXBlbmRpbmciLCJwYXJ0bmVyIjp7InN0cmVhbSI6Im9uc2hvcmUiLCJvbnNob3JlU3RhdHVzIjoic3Vic3RhbnRpdmUiLCJub0Z1cnRoZXJTdGF5Ijoid2FpdmVkLWdlbmVyYWwifSwicGFydG5lckFwcGxpY2F0aW9uIjp7InN0cmVhbSI6Im9uc2hvcmUiLCJsb2RnZWQiOiIyMDI2LTExLTIyIn19fQ",
+      "direct": {
+        "header": "zTL6u2TnPM7yLG_mZr-5CWShddOVjg2pfBwAjLPwGPM",
+        "pathways": {
+          "AU-PARTNER": {
+            "summary": "RQOON7_tfHE7lCuc8FQMDV0CdWYC_ikexnEG5vkEoTw",
+            "checks": "748D9aiUW_ed_oZsdVe8tMRF1EVw-ljKIFHOCvRTb9g",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "JOjpJzOEDi8jhNkBmaJiBbmlYTsL2AtBoe_ERzIo0Ds"
+              }
+            }
+          }
+        }
+      },
+      "web": {
+        "header": "zTL6u2TnPM7yLG_mZr-5CWShddOVjg2pfBwAjLPwGPM",
+        "pathways": {
+          "AU-PARTNER": {
+            "summary": "RQOON7_tfHE7lCuc8FQMDV0CdWYC_ikexnEG5vkEoTw",
+            "checks": "BwThWYnbaZmYGxlUPUg8eRZsjvg3-IFh5uOiVWKhg8M",
+            "budgets": {
+              "AU-FEES-APPLICATION": {
+                "main": "uzrDHQsUUlxHFxtjH11TM1qqn3pWmm8Txj3ipCLu_jc"
               }
             }
           }

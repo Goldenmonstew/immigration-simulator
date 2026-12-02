@@ -60,9 +60,9 @@ export const auFormZh = {
   'au.form.visitorApplicationDateHint':
     '填这份访客签证的原申请递交日。申请日从 {visitorFrom} 起且最近一次入境后持有过这份签证，境内递交其他实质签证前须有适用的豁免。请同时填写出入境记录，确认没有出境也可明确勾选。',
   'au.form.visitorWaiverHint':
-    '按这份签证的正式 8503 豁免决定作答。技术类豁免可能在再次入境或改为境外递交后仍限制签证类别。旧题的待批答案只有能对应同一份签证时才以这里的获准日期更新。',
+    '按这份签证在所评估递交时的正式 8503 豁免状态作答。只有提交了请求且仍待批时，可选“已确认未获豁免”。技术类豁免可能在再次入境或改为境外递交后仍限制签证类别。',
   'au.form.visitorWaiverDateHint':
-    '已获豁免，填决定日期。明确未获豁免，填最后核实仍未获豁免的日期。只提交豁免申请时选“未获豁免”。',
+    '填写正式豁免决定的日期，用于核对是否在递交前获准。',
   'au.form.tripsHint': '每次离开澳大利亚填一行，计划中的出行也可填入。',
   'au.form.pacificRegionalPassportHint':
     '按 Migration Regulations reg 1.03 所列签发国判断：{pacificCountries}。以主申请人（居民返程签证为申请人本人）递交时持有的有效护照为准。',
@@ -670,9 +670,9 @@ export const auFormEn: Record<keyof typeof auFormZh, string> = {
   'au.form.visitorApplicationDateHint':
     'Enter the date you applied for this visitor visa. If you applied on or after {visitorFrom} and held this visa since your last entry, you need an applicable waiver before applying in Australia for another substantive visa. Record your travel history or confirm you made no trips.',
   'au.form.visitorWaiverHint':
-    'Use the formal 8503 waiver decision for this visa. A skilled waiver can still restrict the visa class after re-entry or when lodging offshore. The decision date updates a pending answer in the general question only when both answers refer to the same visa.',
+    'Report the formal 8503 waiver status for this visa at the lodgement being assessed. If you have only requested a waiver and are awaiting a decision, you can select “Confirmed no waiver granted”. A skilled waiver can still restrict the visa class after re-entry or when lodging offshore.',
   'au.form.visitorWaiverDateHint':
-    'For an approved waiver, enter the decision date. If you confirmed no waiver was granted, enter the date you last checked. Select “Confirmed no waiver granted” if your request is still pending.',
+    'Enter the date of the formal waiver decision to check whether it was granted before lodgement.',
   'au.form.tripsHint':
     'Add a row for each trip outside Australia, including planned trips.',
   'au.form.pacificRegionalPassportHint':

@@ -1318,7 +1318,6 @@ test('distinguishes no visitor application date, absent waiver evidence and conf
     { ...visitorRow, visitorApplicationDate: undefined },
     { ...visitorRow, visitorApplicationDate: '2026-12-01' },
     { ...visitorRow, visitorWaiver: undefined },
-    { ...visitorRow, visitorWaiverDate: undefined },
   ]) {
     expect(visitorCheck({ visas: [row] })).toMatchObject({
       status: 'UNKNOWN',
@@ -1326,6 +1325,10 @@ test('distinguishes no visitor application date, absent waiver evidence and conf
     });
   }
   expect(visitorCheck().status).toBe('NOT_MET');
+  expect(
+    visitorCheck({ visas: [{ ...visitorRow, visitorWaiverDate: undefined }] })
+      .status,
+  ).toBe('NOT_MET');
   expect(visitorCheck({ trips: undefined })).toMatchObject({
     status: 'UNKNOWN',
     pendingDetails: ['PD-550'],
@@ -1365,10 +1368,7 @@ test('rechecks dates without clearing a visitor waiver or applying it before it 
       simulationDate,
     ).toBe(expected);
   }
-  expect(visitorCheck({ simulationDate: '2026-12-02' })).toMatchObject({
-    status: 'UNKNOWN',
-    pendingDetails: ['PD-550'],
-  });
+  expect(visitorCheck({ simulationDate: '2026-12-02' }).status).toBe('NOT_MET');
   expect(
     visitorCheck({ permissibleOnshoreVisa: false, trips: undefined }).status,
   ).toBe('NOT_MET');

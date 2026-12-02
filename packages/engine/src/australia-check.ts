@@ -17,6 +17,7 @@ type VisitorScope = Pick<
   | 'firstArrival'
   | 'trips'
   | 'visas'
+  | 'noFurtherStay'
 > & { noTrips?: boolean };
 
 const skilled = auPublicCriteria.skilledWaiverVisas;
@@ -106,21 +107,24 @@ function visitorVisaUse(
     !!applied &&
     applied >= visitor.value.appliedFrom &&
     (!visa.from || applied <= visa.from);
-  // A pre-reform 600 could have 8503. An approved waiver identifies
-  // that condition on the specific visa independently of the original date.
+  // An approval identifies 8503 on a 600 or a visitor visa with no original
+  // application date. An explicit negative does not establish the condition.
   const waiverAtLodgement =
-    held !== false && (mandatory || visa.subclass === '600');
+    held !== false && (mandatory || visa.subclass === '600' || !applied);
   // Reg 2.07AG(1) has no last-entry condition. Its overseas reach is PD-455.
   const skilledScope = eligible && !skilledWaiverCounts;
   const waiver = waiverAtLodgement || skilledScope;
-  const waiverDate =
-    (waiverAtLodgement &&
-      !!visa.visitorWaiver &&
-      (mandatory || visa.visitorWaiver !== 'not-waived')) ||
+  const waiverAnswer =
+    (waiverAtLodgement && (mandatory || visa.visitorWaiver !== 'not-waived')) ||
     (skilledScope && visa.visitorWaiver === 'waived-skilled');
+  const waiverDate =
+    waiverAnswer &&
+    (visa.visitorWaiver === 'waived-general' ||
+      visa.visitorWaiver === 'waived-skilled');
   return {
     application,
     waiver,
+    waiverAnswer,
     waiverDate,
     held,
     mandatory,
@@ -142,19 +146,22 @@ export function australiaVisitorVisaFields(
   return {
     application: uses.some((use) => use.application),
     waiver: uses.some((use) => use.waiver),
+    waiverAnswer: uses.some((use) => use.waiverAnswer),
+    askNotWaived: uses.some((use) => use.mandatory),
+    skilledOnly:
+      uses.some((use) => use.waiver) &&
+      !uses.some((use) => use.waiverAtLodgement),
     waiverDate: uses.some((use) => use.waiverDate),
   };
 }
 
 export function australiaActiveVisitorVisas(r: VisitorScope) {
   return r.visas?.map((visa) => {
-    const { application, waiver, waiverDate } = australiaVisitorVisaFields(
-      r,
-      visa,
-    );
+    const { application, waiverAnswer, waiverDate } =
+      australiaVisitorVisaFields(r, visa);
     const row = { ...visa };
     if (!application) delete row.visitorApplicationDate;
-    if (!waiver) delete row.visitorWaiver;
+    if (!waiverAnswer) delete row.visitorWaiver;
     if (!waiverDate) delete row.visitorWaiverDate;
     return row;
   });
@@ -169,14 +176,18 @@ function visitorHistory(
   let blocked = false;
   let covered = false;
   let restricted = false;
-  let matching = 0;
+  let relevant = 0;
+  let hasRecord = false;
+  let possibleApproval = false;
+  let missingWaiver = false;
   let possibleOtherCondition = false;
   for (const visa of r.visas ?? []) {
     const use = visitorVisaUse(r, visa, lodgement);
-    const approved =
-      use.waiver &&
-      (visa.visitorWaiver === 'waived-general' ||
-        visa.visitorWaiver === 'waived-skilled');
+    hasRecord ||= !!(
+      (use.application && visa.visitorApplicationDate) ||
+      (use.waiverAnswer && visa.visitorWaiver)
+    );
+    const approved = use.waiverDate;
     const evidence =
       use.waiverDate &&
       visa.visitorWaiverDate &&
@@ -203,13 +214,18 @@ function visitorHistory(
       needsEvidence = true;
       possibleOtherCondition = true;
     } else if (use.mandatory || (use.waiverAtLodgement && approved)) {
-      if (approved && evidence && use.held === true) matching++;
+      if (use.held === true) relevant++;
       else possibleOtherCondition = true;
-      if (use.held === undefined || !evidence) needsEvidence = true;
-      else if (approved && evidence < date) covered = true;
-      else if ((approved && evidence > date) || (!approved && evidence >= date))
+      possibleApproval ||= approved && (!evidence || evidence <= date);
+      if (use.held === undefined) needsEvidence = true;
+      else if (
+        visa.visitorWaiver === 'not-waived' ||
+        (evidence && evidence > date)
+      )
         blocked = true;
-      else needsEvidence = true;
+      else if (evidence && evidence < date) covered = true;
+      else if (approved) needsEvidence = true;
+      else missingWaiver = true;
     } else if (use.application) {
       if (!applied) needsEvidence = true;
       if (visa.subclass === '600' || !applied) possibleOtherCondition = true;
@@ -222,8 +238,37 @@ function visitorHistory(
     blocked,
     covered,
     restricted,
-    matchedWaiver: matching === 1 && !possibleOtherCondition,
+    hasRecord,
+    possibleApproval,
+    missingWaiver,
+    uniqueCondition: relevant === 1 && !possibleOtherCondition,
   };
+}
+
+function partnerSummaryUsesProposed(
+  r: VisitorScope,
+  lodgement: ReturnType<typeof visitorLodgement>,
+  hasRecord: boolean,
+  answerDate: IsoDate,
+) {
+  if (!hasRecord)
+    return !r.partnerApplication || r.partnerApplication.lodged === answerDate;
+  return (
+    !r.partnerApplication &&
+    (!r.locationAtApplication || r.locationAtApplication === lodgement.location)
+  );
+}
+
+export function australiaGeneralNoFurtherStayField(r: VisitorScope) {
+  if (r.pathway === 'AU-CITIZENSHIP') return false;
+  if (r.pathway !== 'AU-PARTNER') return true;
+  const lodgement = visitorLodgement(r, 'AU-PARTNER');
+  return partnerSummaryUsesProposed(
+    r,
+    lodgement,
+    visitorHistory(r, lodgement).hasRecord,
+    r.simulationDate,
+  );
 }
 
 /** Missing questionnaire evidence stays unknown. PD references identify policy uncertainty. */
@@ -254,6 +299,7 @@ export function withNoFurtherStay(
   r: AuFullRequest,
   check: CountryCheck,
   pathway: AuFullPathId,
+  answerDate = r.simulationDate,
 ): CountryCheck {
   const lodgement = visitorLodgement(r, pathway);
   const { skilledWaiverCounts, location } = lodgement;
@@ -269,7 +315,26 @@ export function withNoFurtherStay(
     check.status = 'NOT_MET';
     delete check.pendingDetails;
   };
-  const condition = r.noFurtherStay;
+  const sameDate =
+    !r.partnerApplication || r.partnerApplication.lodged === answerDate;
+  // Older inputs used the proposed answer for both checks at the same date.
+  // A partner answer accompanying per-visa evidence describes its own filing.
+  let condition = r.noFurtherStay;
+  if (pathway === 'AU-PARTNER') {
+    const useProposed = partnerSummaryUsesProposed(
+      r,
+      lodgement,
+      history.hasRecord,
+      answerDate,
+    );
+    condition =
+      useProposed && !history.hasRecord
+        ? (r.noFurtherStay ?? r.partner?.noFurtherStay)
+        : (r.partner?.noFurtherStay ??
+          (useProposed ? r.noFurtherStay : undefined));
+  } else if (!history.hasRecord && sameDate) {
+    condition ??= r.partner?.noFurtherStay;
+  }
   if (location !== 'onshore') {
     const legacyRestriction =
       (condition === 'waived-skilled' || condition === 'waived') &&
@@ -298,34 +363,50 @@ export function withNoFurtherStay(
       else check.sources.push(...skilled.sources);
     }
   } else {
-    const pendingConflict = condition === 'waiver-pending' && history.covered;
+    const waiting = condition === 'waiver-pending';
+    const pendingBlocked =
+      waiting &&
+      !history.possibleApproval &&
+      ((!history.needsEvidence && !history.missingWaiver) ||
+        history.uniqueCondition);
+    const pendingMatched =
+      waiting &&
+      history.covered &&
+      history.uniqueCondition &&
+      !history.needsEvidence;
+    const pendingUnmatched =
+      waiting && !pendingBlocked && !pendingMatched && !history.blocked;
+    const approvalReported =
+      condition === 'waived-general' ||
+      condition === 'waived-skilled' ||
+      condition === 'waived';
+    const basisResolved = history.uniqueCondition && history.covered;
+    const needsEvidence =
+      history.needsEvidence ||
+      (history.missingWaiver && !(history.uniqueCondition && approvalReported));
     if (
       history.restricted ||
       history.blocked ||
       condition === 'barred' ||
-      (condition === 'waiver-pending' &&
-        !pendingConflict &&
-        !history.needsEvidence) ||
+      pendingBlocked ||
       (condition === 'waived-skilled' && !skilledWaiverCounts)
     )
       block();
     else if (
       condition === undefined ||
-      (condition === 'waived' && !skilledWaiverCounts)
+      (condition === 'waived' && !skilledWaiverCounts && !basisResolved)
     ) {
       if (check.status === 'MET') check.status = 'UNKNOWN';
     }
-    if (
-      condition === 'waiver-pending' &&
-      (!pendingConflict || !history.matchedWaiver) &&
-      (history.needsEvidence || pendingConflict)
-    ) {
+    if (pendingUnmatched && check.status !== 'NOT_MET') {
       pending('PD-550');
       check.explanation += messages(
         ' 无法把旧题的待批豁免与逐签证证据明确对应（PD-550）。',
         ' The earlier pending-waiver answer cannot be matched to the per-visa evidence (PD-550).',
       );
     }
+    if (needsEvidence && !check.pendingDetails?.includes('PD-550'))
+      pending('PD-550');
     const { appliedFrom, subclasses } = visitor.value;
     check.explanation += messages(
       ` 核对自最近一次入境以来所持签证。若 8503 等条件限制本次申请，递交前须已获豁免。${appliedFrom} 起申请的访客签证（${subclasses.join('、')} 类）一律附 8503。自最近一次入境以来持有过附 8503 签证的人（包括入境后在境内获批的），在境内申请保护签证以外的实质签证（如 820 配偶签证）前须先依 reg 2.05 获豁免（(4) 为 compelling and compassionate circumstances，(4AA) 为确有意申请部分技术类签证）；过桥签证不属于实质签证。`,
@@ -357,7 +438,12 @@ export function withNoFurtherStay(
       ' The per-visa record shows a reg 2.05(4AA) waiver granted before lodgement. Re-entry does not remove the reg 2.07AG(1) visa class restriction.',
     );
   }
-  if (history.blocked || history.needsEvidence || history.covered) {
+  if (
+    history.blocked ||
+    history.needsEvidence ||
+    history.missingWaiver ||
+    history.covered
+  ) {
     check.sources.push({
       srcId: 'SRC-681',
       locator: 'Check your visa; After you request a waiver',
@@ -368,7 +454,11 @@ export function withNoFurtherStay(
       ' 签证记录显示，最近入境以来持有须附 8503 的访客签证，本次递交前没有适用的豁免。',
       ' The history shows a visitor visa subject to condition 8503 held since last entry and no waiver granted before this lodgement.',
     );
-  } else if (history.needsEvidence) {
+  } else if (
+    (history.needsEvidence || history.missingWaiver) &&
+    (check.pendingDetails?.includes('PD-550') || location !== 'onshore') &&
+    check.status !== 'NOT_MET'
+  ) {
     if (!check.pendingDetails?.includes('PD-550')) pending('PD-550');
     check.explanation += messages(
       ' 访客签证原申请日、最近入境后的持有记录或递交前生效的豁免证据不足。请核对批签信、VEVO 或豁免决定（PD-550）。',

@@ -37,6 +37,7 @@ export {
 export { AU_FULL_PATHWAYS, evaluateAustraliaFull } from './australia-full';
 export {
   australiaActiveVisitorVisas,
+  australiaGeneralNoFurtherStayField,
   australiaVisitorVisaFields,
 } from './australia-check';
 export type { AuFullPathId, AuFullRequest } from './australia-full';

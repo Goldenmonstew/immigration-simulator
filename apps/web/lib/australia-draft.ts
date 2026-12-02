@@ -1,6 +1,7 @@
 import {
   AU_FULL_PATHWAYS,
   australiaActiveVisitorVisas,
+  australiaGeneralNoFurtherStayField,
   australiaPaperReturnFeeFields,
   australiaPartnerStandardFeeField,
   type AuFullRequest,
@@ -87,6 +88,7 @@ export function activeAustraliaAnswers(draft: AustraliaDraft): AustraliaDraft {
   const next = { ...draft };
   for (const [step, keys] of Object.entries(stepAnswers))
     if (!visible.has(Number(step))) for (const key of keys) delete next[key];
+  if (!australiaGeneralNoFurtherStayField(draft)) delete next.noFurtherStay;
   if (
     !assessesCitizenship(draft.pathway) &&
     isRecord(next.citizenship) &&

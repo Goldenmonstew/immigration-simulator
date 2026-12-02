@@ -163,11 +163,12 @@ export function australiaPaperReturnFeeFields(
 function returnBudget(r: AuFullRequest) {
   const rate = charges.returnVisa.value;
   const f = r.fees;
-  const paper = f?.paperReturnApplication;
+  const fields = australiaPaperReturnFeeFields(r);
+  const paper = fields.method ? f?.paperReturnApplication : undefined;
   const exempt =
     r.rrv?.status === 'former-citizen'
       ? true
-      : australiaPaperReturnFeeFields(r).evidenceAtLodgement
+      : fields.evidenceAtLodgement
         ? f?.paperReturnChargeExemption?.paperReturnChargeExempt
         : undefined;
   const surcharge =

@@ -216,7 +216,11 @@ const applicationItems: Partial<Record<AuFullPathId, string>> = {
   'AU-191-HK': '1139(3)',
   'AU-858': '1113(3)',
 };
-function locationChecks(id: AuFullPathId, r: AuFullRequest): CountryCheck[] {
+function locationChecks(
+  id: AuFullPathId,
+  r: AuFullRequest,
+  answerDate: IsoDate,
+): CountryCheck[] {
   const check = checker(r.locale);
   const item = applicationItems[id];
   const cls =
@@ -254,6 +258,7 @@ function locationChecks(id: AuFullPathId, r: AuFullRequest): CountryCheck[] {
           'Sch 1 item ' + item,
         ),
         id,
+        answerDate,
       ),
     );
   }
@@ -672,26 +677,25 @@ export function evaluateAustraliaFull(r: AuFullRequest): CountryResult {
   // Resolve the original and proposed lodgements before projecting a future date.
   const sameLodgement =
     !r.partnerApplication || r.partnerApplication.lodged === r.simulationDate;
-  const sharedCondition = r.noFurtherStay ?? r.partner?.noFurtherStay;
   return assess(
     {
       ...r,
-      noFurtherStay: sameLodgement ? sharedCondition : r.noFurtherStay,
       partner: {
         ...r.partner,
         section48History:
           r.partner?.section48History ??
           (sameLodgement ? r.section48History : undefined),
-        noFurtherStay: sameLodgement
-          ? sharedCondition
-          : r.partner?.noFurtherStay,
       },
     },
     true,
   );
 }
 
-function assess(r: AuFullRequest, project: boolean): CountryResult {
+function assess(
+  r: AuFullRequest,
+  project: boolean,
+  answerDate = r.simulationDate,
+): CountryResult {
   const L = textFor(r);
   const ids = r.pathway ? [r.pathway] : AU_FULL_PATHWAYS;
   let pilots: PilotPathway[] = [];
@@ -772,12 +776,12 @@ function assess(r: AuFullRequest, project: boolean): CountryResult {
     const lock = lockCheck(id, r);
     const checks = [
       ...timeChecks(id, r, pilot),
-      ...locationChecks(id, r),
+      ...locationChecks(id, r, answerDate),
       ...section48Checks(id, r, holdsSubstantiveVisaOn),
       ...(lock ? [lock.check] : []),
       ...regionalChecks(id, r),
       ...skilledChecks(id, r),
-      ...familyChecks(id, r, trusted, citizenshipResidence),
+      ...familyChecks(id, r, trusted, citizenshipResidence, answerDate),
       ...instalmentChecks(id, r),
       ...commonChecks(id, r),
     ];
@@ -814,6 +818,7 @@ function assess(r: AuFullRequest, project: boolean): CountryResult {
       const then = assess(
         { ...r, pathway: id, simulationDate: due, visas },
         false,
+        answerDate,
       ).columns[0].pathways[0].status;
       status = then === 'MET' ? 'FUTURE' : then;
     }

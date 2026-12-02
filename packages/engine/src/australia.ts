@@ -54,7 +54,7 @@ export interface AuVisa {
   visitorApplicationDate?: IsoDate;
   /** Condition 8503 only: general under reg 2.05(4) or (4AB), skilled under (4AA). */
   visitorWaiver?: 'not-waived' | 'waived-general' | 'waived-skilled';
-  /** Date checked for no waiver, or date the waiver was granted. */
+  /** Date of the official waiver approval. */
   visitorWaiverDate?: IsoDate;
 }
 
