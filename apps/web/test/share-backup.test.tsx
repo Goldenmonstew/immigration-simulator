@@ -14,7 +14,9 @@ import type { CountryDraft, CountryModule } from '../lib/country-module';
 import { japanSteps, type JapanDraft } from '../lib/japan-draft';
 import { japanModule as jp } from '../lib/japan-module';
 import type { JapanWhatIf } from '../lib/japan-whatif';
+import { nzSteps, type NzDraft } from '../lib/new-zealand-draft';
 import { newZealandModule as nz } from '../lib/new-zealand-module';
+import type { NzWhatIf } from '../lib/new-zealand-whatif';
 import { readPageResult } from '../lib/page-result';
 import {
   createDraft,
@@ -29,6 +31,7 @@ import { ukModule as uk } from '../lib/uk-module';
 import { countryPath } from '../lib/site-countries';
 import { unitedStatesModule as us } from '../lib/united-states-module';
 import { readWhatIfDraft, whatIfDraftHash } from '../lib/whatif';
+import task161Main from './fixtures/new-zealand-task161-main.json';
 
 // Components run outside React: hooks are answered by the mounted instance
 // being rendered, and effects run when the test settles it.
@@ -708,7 +711,7 @@ test.each([false, true])(
           : draft.familyStay?.sponsorStatus,
     );
     expect(checkStatus(restored, sponsor)).toBe('MET');
-    expect(checkStatus(restored, transition)).toBeUndefined();
+    expect(checkStatus(restored, transition)).toBe('UNKNOWN');
 
     assert(isValidElement<{ country: typeof jp; draft: JapanDraft }>(share));
     const writeText = vi.fn<(url: string) => Promise<void>>(async () => {});
@@ -787,6 +790,58 @@ test('New Zealand comparison restores the presence check after returning to the 
     'NZ-P3-1-PRESENCE',
     (draft) => draft.answers.family?.partner?.monthsTogetherAfterBothAdult,
   );
+});
+
+test('task 170 reopens the local NZ questionnaire and restores both tax answers on the original date', () => {
+  const original = task161Main.reviewCases.find(({ name }) =>
+    name.includes('IRD evidence'),
+  )!.draft as NzDraft;
+  const id = 'NZ-P2-2';
+  location.pathname = countryPath('nz', 'simulate');
+  draftStorage(nz, original);
+  const render = vi.fn<
+    Parameters<typeof QuestionnaireShell<NzDraft, NzWhatIf>>[0]['children']
+  >(() => null);
+  const open = () => {
+    const page = mount(() =>
+      QuestionnaireShell({ country: nz, steps: nzSteps, children: render }),
+    );
+    page.settle();
+    return page;
+  };
+  const fields = () => render.mock.lastCall![0];
+  const check = (draft: NzDraft) => checkStatus(nz.run(draft, 'en'), id);
+
+  const first = open();
+  expect(check(fields().draft)).toBe('MET');
+  fields().update({ simulationDate: '2026-12-23' });
+  first.settle();
+  expect(check(fields().draft)).toBe('UNKNOWN');
+  const exported = encodeDraft(nz, fields().draft);
+  const payload = JSON.parse(Buffer.from(exported, 'base64url').toString());
+  expect(payload.draft.answers.resident.prv).not.toHaveProperty(
+    'taxResidenceConfirmedForWholePeriod',
+  );
+  expect(payload.draft.answers.resident.prv).not.toHaveProperty(
+    'treatyResidentElsewhere',
+  );
+  first.unmount();
+
+  const reopened = open();
+  fields().update({ simulationDate: original.simulationDate });
+  reopened.settle();
+  expect(check(fields().draft)).toBe('MET');
+  expect(fields().draft.answers.resident?.prv).toMatchObject({
+    taxResidenceConfirmedForWholePeriod: true,
+    treatyResidentElsewhere: false,
+  });
+  expect(
+    check({
+      ...decodeDraft(nz, exported)!,
+      simulationDate: original.simulationDate,
+    }),
+  ).toBe('UNKNOWN');
+  reopened.unmount();
 });
 
 test.each(['none', 'popstate', 'hashchange'])(

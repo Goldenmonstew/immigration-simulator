@@ -51,12 +51,17 @@ export function QuestionnaireShell<D extends CountryDraft, K>({
     const open = (hash: string) => {
       const linked = country.scenarioLinks && linkedResultDraft(country, hash);
       const savedEdit = linked && window.history.state?.resultEdit;
-      const resumed =
-        savedEdit?.hash === hash && country.decodeDraft(savedEdit.draft);
+      // NZ local edits keep evidence from other assessment windows.
+      const decodeEdit =
+        (country.id === 'nz' && country.decodeStoredDraft) ||
+        country.decodeDraft;
+      const resumed = savedEdit?.hash === hash && decodeEdit(savedEdit.draft);
       const stored = linked ? undefined : draftStorage(country);
       const restored = linked
-        ? resumed || country.decodeDraft(takeResultEdit(hash)) || linked.draft
-        : country.decodeDraft(stored?.draft);
+        ? resumed || decodeEdit(takeResultEdit(hash)) || linked.draft
+        : country.id === 'nz'
+          ? stored?.draft
+          : country.decodeDraft(stored?.draft);
       let next = restored ?? country.createDraft();
       // Reopening a result starts at the first step for editing.
       const visible = steps(next);

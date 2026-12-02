@@ -1845,6 +1845,20 @@
 | 2493 | 补登记美国旧引用，按所属 SRC 验证每个地址，并记录主分支草稿、分享和链接回归。 | `docs/SOURCES.md`、`apps/web/test/source-page-links.test.ts`、`apps/web/test/fixtures/source-links-task169-main.json`、`docs/tasks/reports/169-source-link-fixes.md` |
 | 2494 | 合入主分支后重建来源链接对照，核实爱尔兰指纹变化来自任务 174 的 SRC-567 原件登记。 | `apps/web/test/fixtures/source-links-task169-main.json`、`docs/tasks/reports/169-source-link-fixes.md` |
 
+## 2026-12-02 任务 172
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 2510 | 家族滞在核对处分日期与旧技能実習变更特例，路径汇总反映过渡适用。补留学担保人的 Q41 机构核对、日期证据分享过滤及主线旧输入回归。 | 日本家族滞在政策参数、引擎、Web 问卷、分享及测试，`docs/SOURCES.md`、`docs/pending-details.md`、`docs/tasks/reports/172-jp-family-stay-limits.md` |
+| 2511 | 审核修正（review172-1）：留学担保人可确认机构或课程不属于第1号イ或ロ，符合上陆基准适用情形时显示 `NOT_MET`。补问卷、引擎、日期与分享回读回归。 | 日本家族滞在政策参数、引擎与测试、Web 双语选项与问卷测试、`docs/SOURCES.md`、`docs/pending-details.md`、`docs/tasks/reports/172-jp-family-stay-limits.md` |
+| 2512 | 审核修正（review172-2）：同时申请 COE 按处分日确定适用规则，担保证据沿用该次递交时拟取得的资格。补处分日期、留学课程、改期、本机草稿及分享回读回归。 | `packages/engine/{src/japan-full-family-stay.ts,test/japan-family-stay.test.ts}`、`apps/web/test/japan-questionnaire.test.tsx`、`docs/{SOURCES,pending-details}.md`、`docs/tasks/reports/172-jp-family-stay-limits.md` |
+## 2026-12-02 任务 170
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 2500 | 新西兰问卷重开时恢复本机税务证据，按各自窗口保留 IRD 确认及税收协定答项，分享只含当前窗口适用答案 | 新西兰问卷、草稿、对比及回归，`docs/pending-details.md` |
+| 2501 | 新西兰问卷提示同一离境日的矛盾返境记录，引擎将依赖矛盾行程的判断标为待确认，登记官方记录查询来源 | 新西兰问卷、引擎、来源及回归，`docs/{SOURCES,pending-details}.md` |
+| 2502 | 对照主分支生成的旧草稿、旧链接、逐检查项及旧游戏结果，更新任务 161 的任务 168 合入说明 | `apps/web/test/new-zealand-task170-compat.test.ts`、`apps/web/test/fixtures/new-zealand-task170-main.json`、`docs/tasks/reports/{161-nz-australians,170-nz-draft-evidence}.md` |
 ## 2026-12-02 任务 174
 
 | # | 改动描述 | 涉及文件 |

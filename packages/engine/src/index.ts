@@ -215,11 +215,21 @@ export type {
 } from './japan';
 export { evaluateJapanFull } from './japan-full';
 export {
+  japanFamilyStayAsksDecision,
+  japanFamilyStayAsksInstitution,
+  japanFamilyStayAsksJoining,
+  japanFamilyStayAsksOldIntern,
+  japanFamilyStayDecisionOn,
+  japanFamilyStayInstitution,
+  japanFamilyStayJoining,
+  japanFamilyStayOldIntern,
   japanFamilyStayPendingOn,
   japanFamilyStayPendingWindow,
   japanFamilyStaySelected,
+  japanFamilyStaySponsorDate,
   japanFamilyStaySponsorFields,
   japanFamilyStaySponsorOn,
+  japanFamilyStayValidDecision,
   type JpFamilyStayEvidence,
 } from './japan-full-family-stay';
 export {
@@ -350,7 +360,7 @@ export {
   nzWindowMatches,
   nzLocationOn,
 } from './new-zealand-resident';
-export { nzTripAwayOn } from './new-zealand';
+export { nzMixedReturnDepartures, nzTripAwayOn } from './new-zealand';
 export type { NzResidentAnswers } from './new-zealand-resident';
 export type { NzSkilledAnswers } from './new-zealand-skilled';
 export type { NzFamilyAnswers } from './new-zealand-family';
