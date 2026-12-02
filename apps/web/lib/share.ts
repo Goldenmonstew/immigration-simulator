@@ -6,12 +6,7 @@ import type {
 
 type ShareModule<D extends CountryDraft> = Pick<
   CountryModule<D, never>,
-  | 'id'
-  | 'version'
-  | 'decodeDraft'
-  | 'activeAnswers'
-  | 'storedAnswers'
-  | 'scenarioLinks'
+  'id' | 'version' | 'decodeDraft' | 'activeAnswers' | 'storedAnswers'
 >;
 
 // Size limits for answers read from links and local storage, far above any
@@ -106,7 +101,6 @@ export function linkedResultDraft<D extends CountryDraft>(
   country: ShareModule<D>,
   hash: string,
 ) {
-  if (!country.scenarioLinks) return undefined;
   const params = new URLSearchParams(hash.slice(1));
   const shared = params.get('s');
   const encoded = shared ?? params.get('draft');
