@@ -810,6 +810,8 @@ export const sourceUrls: Record<string, string> = {
     'https://emn.ie/wp-content/uploads/2022/07/ARM-2020-Ireland.pdf',
   'SRC-700':
     'https://www.legislation.gov.au/F2016L01779/asmade/2016-11-18/text/original/pdf',
+  'SRC-705':
+    'https://www.immigration.govt.nz/formshelp/request-personal-information-about-me',
   'SRC-706': 'https://www.moj.go.jp/isa/immigration/faq/kanri_qa.html#q42',
 };
 

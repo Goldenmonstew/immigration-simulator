@@ -445,6 +445,8 @@ export const zhCN = {
   'pt.result.permanentRightDate': '永久居留权取得日（推算）',
   'pt.result.finishQuestionnaire':
     '请返回问卷，完成所选路径的必填项目后再查看结果。',
+  'pt.result.refugeeSponsorTiming':
+    '若担保人的难民身份在递交续期后变化，法条未规定 AIMA 应按哪一天核查住房及生计豁免，实际适用情况待确认。模拟结果按问卷所示的参考日期判断（PD-560）。',
   'pt.result.MET': '所填资料满足这一条件。',
   'pt.result.NOT_MET': '所填资料不满足这一条件。',
   'pt.result.UNKNOWN': '还缺少所需资料或主管机关结论，暂时待确认。',
@@ -594,6 +596,8 @@ export const en: Record<keyof typeof zhCN, string> = {
     'Calculated date the permanent right of residence is acquired',
   'pt.result.finishQuestionnaire':
     'Return to the questionnaire and complete the required fields for your selected routes to see your result.',
+  'pt.result.refugeeSponsorTiming':
+    'If the sponsor’s refugee status changes after filing for renewal, the law does not specify which date AIMA uses to assess the housing and means exemption. The exemption in that situation remains uncertain. This simulation uses the reference date shown in the questionnaire (PD-560).',
   'pt.result.MET': 'Your answers meet this requirement.',
   'pt.result.NOT_MET': 'Your answers do not meet this requirement.',
   'pt.result.UNKNOWN':

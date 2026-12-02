@@ -1306,6 +1306,68 @@ test('task 161 dates each tax answer independently through edits and legacy shar
   );
 });
 
+test('task 170 keeps independent tax answers for two windows and shares only the selected window', () => {
+  const original = task161Main.reviewCases.find(({ name }) =>
+    name.includes('IRD evidence'),
+  )!.draft as NzDraft;
+  const later = '2026-12-23';
+  const dates = (draft: NzDraft, date: string) => {
+    const basics = form(draft, 'basics');
+    basics.change('nz-simulationDate', date);
+    return { ...draft, ...basics.updates[0] };
+  };
+  const answer = (draft: NzDraft, name: string, value: string) => {
+    const prv = form(draft, 'prv');
+    prv.change('nz-resident-prv-' + name, value);
+    return { ...draft, ...prv.updates[0] };
+  };
+  const check = (draft: NzDraft) =>
+    pathways(draft)[0].checks.find(({ id }) => id === 'NZ-P2-2')?.status;
+  const tax = 'taxResidenceConfirmedForWholePeriod';
+  const treaty = 'treatyResidentElsewhere';
+
+  const laterDraft = dates(original, later);
+  expect(check(laterDraft)).toBe('UNKNOWN');
+  const confirmed = answer(answer(laterDraft, tax, 'no'), treaty, 'yes');
+  const stored = readStoredDraft(nz, confirmed)!;
+  expect(check(stored)).toBe('NOT_MET');
+  const back = dates(stored, original.simulationDate);
+  expect(check(back)).toBe('MET');
+  expect(back.answers.resident?.prv).toMatchObject({
+    [tax]: true,
+    [treaty]: false,
+  });
+  const again = nz.whatif.apply(readStoredDraft(nz, back)!, {
+    ...nz.whatif.initial(back),
+    date: later,
+  });
+  expect(check(again)).toBe('NOT_MET');
+  expect(again.answers.resident?.prv).toMatchObject({
+    [tax]: false,
+    [treaty]: true,
+  });
+
+  const shared = encodeDraft(nz, back);
+  const payload = JSON.parse(Buffer.from(shared, 'base64url').toString());
+  expect(payload.draft.answers.resident.prv).toMatchObject({
+    [tax]: true,
+    [treaty]: false,
+  });
+  expect(payload.draft.answers.resident.prv).not.toHaveProperty(
+    tax + 'ByWindow',
+  );
+  expect(payload.draft.answers.resident.prv).not.toHaveProperty(
+    treaty + 'ByWindow',
+  );
+  expect(check(dates(decodeDraft(nz, shared)!, later))).toBe('UNKNOWN');
+
+  const cleared = answer(answer(again, tax, ''), treaty, '');
+  expect(check(dates(cleared, original.simulationDate))).toBe('MET');
+  expect(check(dates(dates(cleared, original.simulationDate), later))).toBe(
+    'UNKNOWN',
+  );
+});
+
 test.each([false, true])(
   'task 161 rejects an earlier open trip regardless of row order (dependant: %s)',
   (dependant) => {
@@ -1347,6 +1409,57 @@ test.each([false, true])(
         step: stepIndex(step),
       }),
     ).toEqual({});
+  },
+);
+
+test.each([false, true])(
+  'task 170 reports mixed return records on one departure in either order (dependant: %s)',
+  (dependant) => {
+    const draft = residentDraft(['prv']);
+    const open = { departed: '2026-05-01' };
+    const closed = { ...open, returned: '2026-05-07' };
+    const withTrips = (trips: NzFullRequest['trips']) =>
+      dependant
+        ? withAnswers(draft, {
+            common: {
+              ...draft.answers.common,
+              dependants: [{ relation: 'partner', prvApplication: { trips } }],
+            },
+          })
+        : withAnswers(draft, { trips });
+    const step = dependant ? 'family' : 'history';
+    const prefix = dependant
+      ? 'nz-common-dependants-0-prvApplication-trips'
+      : 'nz-trips';
+    for (const [trips, openIndex] of [
+      [[open, closed], 0],
+      [[closed, open], 1],
+    ] as const) {
+      const conflicting = withTrips([...trips]);
+      const errors = nz.validateStep({ ...conflicting, step: stepIndex(step) });
+      expect(errors[`${prefix}-${openIndex}-returned`]).toBe(
+        'nz.error.mixedTripReturn',
+      );
+      expect(
+        form(conflicting, step, errors).nodes.some(
+          ({ text }) => text === t('nz.error.mixedTripReturn'),
+        ),
+      ).toBe(true);
+    }
+    for (const trips of [[closed], [open], [closed, closed]])
+      expect(
+        nz.validateStep({ ...withTrips(trips), step: stepIndex(step) }),
+      ).toEqual({});
+    const later = { departed: '2026-09-01', returned: '2026-09-07' };
+    expect(
+      nz.validateStep({
+        ...withTrips([open, closed, later]),
+        step: stepIndex(step),
+      }),
+    ).toMatchObject({
+      [`${prefix}-0-departed`]: 'nz.error.mixedTripReturn',
+      [`${prefix}-0-returned`]: 'nz.error.unreturnedTrip',
+    });
   },
 );
 
