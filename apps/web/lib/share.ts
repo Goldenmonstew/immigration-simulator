@@ -14,6 +14,7 @@ type ShareModule<D extends CountryDraft> = Pick<
   | 'comparisonAnswers'
   | 'storedAnswers'
 >;
+type AnswerScope = 'active' | 'comparison';
 
 // Size limits for answers read from links and local storage, far above any
 // real questionnaire: the largest game character's link is about 4,300
@@ -64,6 +65,7 @@ export function decodeDraft<D extends CountryDraft>(
   country: ShareModule<D>,
   encoded: string,
   mode: DraftReadMode = false,
+  scope: AnswerScope = 'active',
 ): D | undefined {
   try {
     if (encoded.length > MAX_LINK_LENGTH || !/^[A-Za-z0-9_-]+$/.test(encoded))
@@ -88,12 +90,10 @@ export function decodeDraft<D extends CountryDraft>(
         value.draft,
         mode === 'show-correction' && !finished ? false : mode,
       );
-      return (
-        draft &&
-        (country.comparisonAnswers?.(draft) ??
-          country.activeAnswers?.(draft) ??
-          draft)
-      );
+      if (!draft) return undefined;
+      return scope === 'comparison' && country.comparisonAnswers
+        ? country.comparisonAnswers(draft)
+        : (country.activeAnswers?.(draft) ?? draft);
     }
     // Before country envelopes, only UK questionnaires produced share links.
     // Australia also reads its earlier single-page form, which had no version.
@@ -111,13 +111,14 @@ export function decodeDraft<D extends CountryDraft>(
 export function linkedResultDraft<D extends CountryDraft>(
   country: ShareModule<D>,
   hash: string,
+  scope: AnswerScope = 'active',
 ) {
   const params = new URLSearchParams(hash.slice(1));
   const shared = params.get('s');
   const encoded = shared ?? params.get('draft');
   if (encoded === null) return undefined;
   return {
-    draft: decodeDraft(country, encoded),
+    draft: decodeDraft(country, encoded, false, scope),
     resultHash: shared === null ? '' : hash,
   };
 }

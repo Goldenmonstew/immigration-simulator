@@ -174,9 +174,9 @@ describe('StAG common entitlement conditions', () => {
         .filter(({ srcId }) => srcId === 'SRC-106')
         .map(({ locator }) => locator),
     ).toEqual([
-      'Nr. 10.1.1a Rdn. 39 (p52)',
-      'Nr. 10.1.1a Rdn. 40–43 (p53)',
-      'Nr. 10.1.1a Rdn. 44 (p54)',
+      'Nr. 10.1.1 Rdn. 39 (p52)',
+      'Nr. 10.1.1 Rdn. 40–43 (p53)',
+      'Nr. 10.1.1 Rdn. 44 (p54)',
       'Nr. 10.1.1 Rdn. 14 (p46)',
       'Nr. 10.1.7 Rdn. 137 (p72)',
     ]);

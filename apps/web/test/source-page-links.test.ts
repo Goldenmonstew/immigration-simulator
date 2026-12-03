@@ -430,9 +430,9 @@ test('German skilled employment opens SRC-107 Nr. 18c.1.1.5 on physical page 116
 test('German historical responsibility and Blue Card guidance link to each physical start page', () => {
   const citations = [...references(germanyModule)];
   for (const [srcId, locator, page] of [
-    ['SRC-106', 'Nr. 10.1.1a Rdn. 39 (p52)', 52],
-    ['SRC-106', 'Nr. 10.1.1a Rdn. 40–43 (p53)', 53],
-    ['SRC-106', 'Nr. 10.1.1a Rdn. 44 (p54)', 54],
+    ['SRC-106', 'Nr. 10.1.1 Rdn. 39 (p52)', 52],
+    ['SRC-106', 'Nr. 10.1.1 Rdn. 40–43 (p53)', 53],
+    ['SRC-106', 'Nr. 10.1.1 Rdn. 44 (p54)', 54],
     ['SRC-106', 'Nr. 10.1.1 Rdn. 14 (p46)', 46],
     ['SRC-106', 'Nr. 10.1.7 Rdn. 137 (p72)', 72],
     ['SRC-107', 'Nr. 18c.2.1.1–2, pp117–118', 117],
@@ -449,9 +449,14 @@ test('German historical responsibility and Blue Card guidance link to each physi
   expect(
     citations.some(({ locator }) => locator.includes('18c.2.1.1–3')),
   ).toBe(false);
+  expect(
+    citations.some(
+      ({ srcId, locator }) => srcId === 'SRC-106' && locator.includes('10.1.1a'),
+    ),
+  ).toBe(false);
 });
 
-test('Portugal PD-560 and SRC-730 point to art. 101 and the physical FAQ pages', () => {
+test('Portugal PD-560 and SRC-730 point to the cited articles and physical pages', () => {
   const read = (name: string) =>
     readFileSync(new URL(`../../../docs/${name}`, import.meta.url), 'utf8');
   const art101 =
@@ -470,6 +475,12 @@ test('Portugal PD-560 and SRC-730 point to art. 101 and the physical FAQ pages',
     expect(doc).toContain('Q14(a) p12');
     expect(doc).toContain('Q15 p13');
     expect(doc).toContain('Q16 p14');
+    expect(doc).toMatch(
+      /SRC-691 art\. 6[^。]*art\. 41（物理 pp38–39）[^。]*art\. 44（物理 p39）/,
+    );
+    expect(doc).toMatch(/SRC-691 art\. 6[^。]*art\. 67（物理 pp43–44）/);
+    expect(doc).toMatch(/SRC-690 附件 art\. 42（物理 p25）/);
+    expect(doc).toMatch(/SRC-690 附件[^。]*art\. 68（物理 p30）/);
   }
   const register = read('SOURCES.md');
   expect(register).toContain(art101);

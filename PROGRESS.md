@@ -1960,3 +1960,6 @@
 | 2681 | 葡萄牙解码遍历完整问卷的枚举答项，拒收空字符串及未知选项，覆盖隐藏路径和家庭团聚融入检查。 | `apps/web/{lib/portugal-draft.ts,test/portugal.test.tsx}` |
 | 2682 | 核实 PD-560 的 art. 101 正确入口，按物理页修正 SRC-730 国际保护 FAQ 的团聚及其他问题定位。 | `docs/{SOURCES,pending-details}.md`、`docs/tasks/reports/181-pt-ie-pending.md`、`apps/web/test/source-page-links.test.ts` |
 | 2683 | 核实德国 SRC-106 历史责任与 SRC-107 蓝卡养老指引的物理页，拆分跨页合引并更新德国引用回归。 | `packages/{engine,policy-data}` 德国引文及测试、`apps/web` 德国引文及基线、`docs/{SOURCES,pending-details}.md`、任务 186 报告 |
+| 2684 | 旧葡萄牙永居分享按当前评估答项导入和编辑，情景对比保留链接内改期可用的住房证据。 | `apps/web/{components/result-page.tsx,lib/{share,whatif}.ts,test/share-backup.test.tsx}` |
+| 2685 | 按 BMI 原文更正 SRC-106 历史责任引文的节号及对应基线。 | `packages/policy-data/src/parameters/germany-2026-11.ts`、`packages/engine/test/germany-citizenship.test.ts`、Web 引文测试及快照、来源登记与任务报告 |
+| 2686 | 按物理页收窄 PD-560 的葡萄牙庇护法复查引文。 | `docs/pending-details.md`、任务 181 与 186 报告、`apps/web/test/source-page-links.test.ts` |

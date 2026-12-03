@@ -13,6 +13,7 @@ import { punct } from '../i18n/punctuation';
 import type { CountryDraft, CountryModule } from '../lib/country-module';
 import { readPageResult, type ResultPageState } from '../lib/page-result';
 import {
+  decodeDraft,
   encodeDraft,
   rememberResultEdit,
   watchScenarioHash,
@@ -26,6 +27,7 @@ export { readPageResult };
 type DisplayedPage<D> = ResultPageState<D> & {
   mock?: boolean;
   localCompareHash?: string;
+  sharedCompareHash?: string;
 };
 type DisplayedScenario<D> = { hash: string; source?: D | string };
 
@@ -61,13 +63,28 @@ export function ResultPage<D extends CountryDraft, K>({
   const displayedScenario = useRef<DisplayedScenario<D>>(undefined);
   const displayedComparison = useRef<string>(undefined);
   const updateComparison = useCallback(
-    (next: ResultPageState<D>) => {
+    (next: ResultPageState<D>, source: D | string | null) => {
       displayedComparison.current = localComparison(
         country,
         next,
         displayedComparison.current,
       );
-      setPage({ ...next, localCompareHash: displayedComparison.current });
+      // Read date-sensitive evidence from the link only for comparison.
+      const comparison =
+        typeof source === 'string' && next.result && country.comparisonAnswers
+          ? decodeDraft(country, source, false, 'comparison')
+          : undefined;
+      const sharedCompareHash = comparison
+        ? `#s=${encodeDraft(
+            { ...country, shareAnswers: country.comparisonAnswers },
+            comparison,
+          )}`
+        : undefined;
+      setPage({
+        ...next,
+        localCompareHash: displayedComparison.current,
+        sharedCompareHash,
+      });
     },
     [country],
   );
@@ -103,9 +120,10 @@ export function ResultPage<D extends CountryDraft, K>({
             ...next,
             kept: shown?.kept,
             localCompareHash: shown?.localCompareHash,
+            sharedCompareHash: shown?.sharedCompareHash,
           }));
         } else {
-          updateComparison(next);
+          updateComparison(next, source);
         }
       }
     };
@@ -172,11 +190,7 @@ export function ResultPage<D extends CountryDraft, K>({
   const scenarioHash = draft
     ? `#${shared ? 's' : 'draft'}=${encodeDraft(country, draft)}`
     : '';
-  const sharedCompareHash =
-    shared && draft && country.comparisonAnswers
-      ? `#s=${encodeDraft({ ...country, shareAnswers: country.comparisonAnswers }, draft)}`
-      : scenarioHash;
-  const compareHash = localCompareHash ?? sharedCompareHash;
+  const compareHash = localCompareHash ?? page?.sharedCompareHash ?? scenarioHash;
   const editHash = country.id !== 'uk' || shared ? scenarioHash : '';
   const compareHref = countryPath(country.id, 'whatif') + compareHash;
   const editHref = countryPath(country.id, 'simulate') + editHash;
@@ -280,7 +294,7 @@ export function ResultPage<D extends CountryDraft, K>({
           onLoad={(next) => {
             displayedScenario.current = next && { hash: '', source: next };
             const loaded = next ? readPageResult(country, locale, next) : {};
-            updateComparison(loaded);
+            updateComparison(loaded, next ?? null);
           }}
         />
       )}

@@ -37,3 +37,31 @@
 
 - 住房答项在旧链接已缺失时，改到初次申请仍为 `UNKNOWN`。PD-386 继续记录替代住房证明的个案认定，PD-560 继续记录难民团聚豁免的身份核查时点。
 - SOURCES、pending-details 和来源链接测试在两组引文提交中共用。统筹可按国家分组暂存相应段落或用例。
+
+## 审核修正（review186-1）
+
+### 1. 做了什么
+
+| 建议的 commit | 文件与改动 |
+| --- | --- |
+| `Fix: 旧葡萄牙分享仅导入当前评估答项（review186-1）` | `apps/web/components/result-page.tsx`、`apps/web/lib/{share,whatif}.ts`、`apps/web/test/share-backup.test.tsx`、`PROGRESS.md` 2684。结果页导入和编辑旧分享时按当前评估过滤住房。情景对比仍可从原链接读取住房，在获卡前按 SRC-123 art. 80(1)(d)（物理 p67）和 SRC-471 art. 64(1)(c)（物理 p23）评估，结果与原始本机草稿一致。 |
+| `Fix: 更正德国历史责任指引节号（review186-1）` | `packages/policy-data/src/parameters/germany-2026-11.ts`、`packages/engine/test/germany-citizenship.test.ts`、`apps/web/test/{germany.test.tsx,source-page-links.test.ts}`、`apps/web/test/__snapshots__/{compare-snapshot-compat,source-page-links}.test.ts.snap`、`docs/{SOURCES,pending-details}.md` 的德国段落、`docs/tasks/reports/{155-us-de-guide-checks,180-jp-links-limits}.md`、`PROGRESS.md` 2685。BMI 指引的节号为 `10.1.1`，StAG 条文项号为 `Nr. 1a`。Rdn. 39、40–43、44 分别从物理 p52、p53、p54 开始。 |
+| `Docs: 收窄 PD-560 庇护法引文页码（review186-1）` | `docs/pending-details.md` 的 PD-560 段落、`docs/tasks/reports/181-pt-ie-pending.md`、`apps/web/test/source-page-links.test.ts` 的葡萄牙用例、`PROGRESS.md` 2686 和本节。SRC-691 art. 6 修订 art. 41（物理 pp38–39）、art. 44（物理 p39）、art. 67（物理 pp43–44）。SRC-690 附件的 art. 42、68 分别在物理 p25、p30。 |
+
+建议提交均附 `Co-Authored-By: Codex gpt-6.2-sol <noreply@openai.com>`。
+
+### 2. 怎么验证的
+
+- `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 退出码为 0，12,681 项测试通过，1 项既有引擎测试跳过。葡萄牙回归覆盖四种住房答项与两种本机草稿状态，核对导入、编辑入口、改期和回切。
+- 用 `git archive origin/main` 的实现生成旧草稿和旧链接，重放 1,288 个双语输出。葡萄牙 1,242 项一致，16 项是本任务预期的改期住房修正，2 条畸形链接按预期拒收。德国 28 项差异限于引文。单独从空存储打开旧永居链接，导入的草稿与 `origin/main` 逐字节一致。
+- 用 `pdftotext -f N -l N -layout` 逐页核对 SRC-106、SRC-690、SRC-691，三份已存档快照的 SHA-256 与登记一致。`pnpm baselines:update` 通过 404 项，最终 diff 只更新德国四组引用相关快照。
+- `pnpm --filter web... --workspace-concurrency=1 build` 退出码为 0，导出 84 个静态页面。回读两国政策、结果和情景对比页面，确认德国政策页上的更正标签和三个 PDF 跳页链接。`git diff --check` 和 `node scripts/check-sensitive.mjs --all` 均通过。
+
+### 3. 没做或没验证的
+
+- Git 暂存、提交、浏览器和 e2e 由统筹执行。三份引用快照均来自现有归档。
+
+### 4. 发现与建议
+
+- PD-560 继续记录 AIMA 续期核查凭证与时点的不确定性。旧分享缺少住房证据时，改到获卡前的 `PT-B04` 仍为 `UNKNOWN`。
+- 两组引文共用 `docs/pending-details.md` 和 `apps/web/test/source-page-links.test.ts`，按国家暂存相应段落和用例。

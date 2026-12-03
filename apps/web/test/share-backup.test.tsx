@@ -28,7 +28,7 @@ import {
   visibleIncomeYears,
   type Draft,
 } from '../lib/questionnaire';
-import { decodeDraft, encodeDraft } from '../lib/share';
+import { decodeDraft, encodeDraft, linkedResultDraft } from '../lib/share';
 import { spainModule as es } from '../lib/spain-module';
 import { draftStorage, readScenarios, saveBeforeShare } from '../lib/storage';
 import { ukModule as uk } from '../lib/uk-module';
@@ -1188,18 +1188,29 @@ test.each(['renewal', 'investment'] as const)(
   },
 );
 
-test.each([
-  ['documented', 'MET'],
-  ['none', 'NOT_MET'],
-  ['alternative-proof', 'UNKNOWN'],
-  [undefined, 'UNKNOWN'],
-] as const)(
-  'Portuguese permanent retention comparison restores legacy housing %s before card issue',
-  (accommodation, expected) => {
+const legacyPermanentHousing = [
+  ['documented', 'MET', '2026-11-23'],
+  ['none', 'NOT_MET', '2026-11-24'],
+  ['alternative-proof', 'UNKNOWN', '2026-11-25'],
+  [undefined, 'UNKNOWN', '2026-11-26'],
+] as const;
+
+test.each(
+  legacyPermanentHousing.flatMap(([accommodation, status, simulationDate]) =>
+    (['empty', 'existing'] as const).map((local) => ({
+      accommodation,
+      status,
+      local,
+      simulationDate,
+    })),
+  ),
+)(
+  'Portuguese permanent retention compares legacy housing $accommodation with an $local local draft',
+  ({ accommodation, status, local, simulationDate }) => {
     const draft: PortugalDraft = {
       ...pt.createDraft(),
       completed: true,
-      simulationDate: '2026-11-23',
+      simulationDate,
       route: 'other',
       targets: ['permanent'],
       permits: [{ kind: 'permanent', from: '2026-11-01' }],
@@ -1208,6 +1219,7 @@ test.each([
     };
     const legacy = encodeDraft({ ...pt, activeAnswers: undefined }, draft);
     const fresh = encodeDraft(pt, draft);
+    expect(decodeDraft(pt, legacy)).toEqual(decodeDraft(pt, fresh));
     expect(decodeDraft(pt, fresh)?.residence.accommodation).toBeUndefined();
     const before = readPageResult(pt, 'en', legacy, 'refresh').result;
     expect(before).toEqual(pt.run(draft, 'en'));
@@ -1218,13 +1230,25 @@ test.each([
       ...draft,
       residence: { accommodation: 'none' },
     };
-    draftStorage(pt, unrelated);
+    if (local === 'existing') draftStorage(pt, unrelated);
+    const storageKey = 'pt-immigration-draft-v1';
+    if (local === 'empty') expect(storage.has(storageKey)).toBe(false);
     location.href = new URL(
       `${countryPath('pt', 'result')}#s=${legacy}`,
       location,
     ).href;
     const page = mount(() => ResultPage({ country: pt }));
     page.settle();
+    const saved = local === 'existing' ? unrelated : decodeDraft(pt, fresh);
+    expect(JSON.parse(storage.get(storageKey)!)).toEqual(saved);
+    expect(draftStorage(pt).draft).toEqual(saved);
+    const [edit] = page.find(
+      (element) => element.props.children === t('result.edit', 'en'),
+    );
+    const editHash = new URL(edit.props.href as string, location).hash;
+    expect(
+      linkedResultDraft(pt, editHash)?.draft?.residence.accommodation,
+    ).toBeUndefined();
     const [compare] = page.find(
       (element) => element.props.children === t('whatif.title', 'en'),
     );
@@ -1248,14 +1272,21 @@ test.each([
         locale,
       );
     const earlier = update(earlierDate);
-    expect(checkStatus(earlier, 'PT-B04')).toBe(expected);
+    expect(checkStatus(earlier, 'PT-B04')).toBe(status);
     expect(earlier).toEqual(compareEarlier(draft, 'en'));
     expect(update('2026-11-01')).toEqual(
       pt.run({ ...draft, simulationDate: '2026-11-01' }, 'en'),
     );
     expect(update(earlierDate)).toEqual(earlier);
-    expect(draftStorage(pt).draft).toEqual(unrelated);
+    expect(draftStorage(pt).draft).toEqual(saved);
+    if (local === 'empty')
+      expect(
+        checkStatus(compareEarlier(draftStorage(pt).draft!, 'en'), 'PT-B04'),
+      ).toBe('UNKNOWN');
     for (const prefix of ['#s=', '#draft=']) {
+      expect(
+        linkedResultDraft(pt, prefix + legacy)?.draft?.residence.accommodation,
+      ).toBeUndefined();
       const linked = readWhatIfDraft(pt, prefix + legacy).draft!;
       expect(compareEarlier(linked, 'en')).toEqual(earlier);
       expect(compareEarlier(linked, 'zh-CN')).toEqual(
@@ -1266,7 +1297,9 @@ test.each([
       { ...pt, activeAnswers: undefined },
       { ...draft, permanentOperation: 'retain' },
     );
-    expect(decodeDraft(pt, explicit)?.residence.accommodation).toBeUndefined();
+    expect(
+      readWhatIfDraft(pt, '#s=' + explicit).draft?.residence.accommodation,
+    ).toBeUndefined();
   },
 );
 
