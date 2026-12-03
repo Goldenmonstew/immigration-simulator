@@ -43,3 +43,28 @@
 ## 4. 发现与建议
 
 - PD-592 保留个案核实事项。规则采用「显著低于」所需金额的标准，显著程度和实际支出用途由决定者按个案核实。
+
+## 审核修正（review184-1）
+
+### 1. 做了什么
+
+- **`Fix: 配额不足时优先保存完整对比快照（review184-1）`**。空间充足时保留无时间戳旧快照的宽限。写入因配额失败时，优先回收普通过期快照。只剩宽限期内的无时间戳快照可回收时，回收其中一项并重试，保留新对比的完整答项。测试比较空间充足和配额已满两种情况，并回读隐藏答项。文件为 `apps/web/lib/whatif.ts`、`apps/web/test/share-backup.test.tsx`、`PROGRESS.md` 第 2644 项。
+- **`Fix: 分享提交失败时按项回滚备份（review184-1）`**。从一次情景列表读取生成备份。主草稿写入失败时，恢复本次写入的 `before-share` 条目，保留另一标签页新增的情景。测试覆盖原先有、无备份的两种情况，检查情景列表读取次数及回滚后的草稿和情景。文件为 `apps/web/lib/storage.ts`、`apps/web/test/share-backup.test.tsx`、`PROGRESS.md` 第 2645 项。
+- **`Docs: 登记旧 Student 金额的折算兼容差异（review184-1）`**。PD-591 记录旧草稿及旧链接同时缺少 `cashAmountBasis` 和 `cashAmountOn` 时仍按原递交日的既有口径处理。表驱动测试锁定了这类旧金额达标和明确选择待确认时的 `UNKNOWN`。文件为 `docs/pending-details.md`、`apps/web/test/uk-student-funds.test.tsx`、`PROGRESS.md` 第 2646 项。[SRC-715，Appendix Finance FIN 1.1–1.3](https://www.gov.uk/guidance/immigration-rules/immigration-rules-appendix-finance#currency)
+- **`Fix: 仅在达标依赖账户资金时提示 ST 12.7（review184-1）`**。提示明确指向申请人账户中的资金下降。资助或合资格贷款已覆盖所需金额时，沿用主线的递交日说明。引擎表驱动测试及网页双语渲染验证了提示、引文及递交日判定。文件为 `packages/engine/src/rules/current-law/student-funds.ts`、`packages/engine/test/uk-student-funds.test.ts`、`apps/web/test/uk-student-funds.test.tsx`、`docs/pending-details.md`、`PROGRESS.md` 第 2647 项和本报告。[SRC-051，Appendix Student ST 12.7](https://www.gov.uk/guidance/immigration-rules/immigration-rules-appendix-student#financial-requirement-for-a-student)
+
+### 2. 怎么验证的
+
+- `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 通过，12,612 项通过，1 项既有引擎测试跳过。
+- 从 `origin/main`（`facede2b`）独立导出到 `<scratchpad>`，由主线生成 16 组英国 Student 草稿和链接。逐项比较直接输入、本机草稿、`#s=` 及 `#draft=` 的双语评估，共 128 次。40 次差异仅为 ST 12.7 提示与来源，其余输出完全一致。
+- 核对 SRC-051 和 SRC-715 的归档正文及 SHA-256，均与 `docs/SOURCES.md` 原登记一致。沿用两个已归档来源。
+- `pnpm --filter web build` 通过，导出 84 个静态页面，并确认英国问卷、结果与对比 HTML 产物存在。
+- 修改的代码通过 Prettier 检查，`git diff --check` 与 `node scripts/check-sensitive.mjs --all` 通过。
+
+### 3. 没做或没验证的
+
+- 浏览器和 e2e 由统筹验收。Git 暂存、提交和推送由统筹处理。
+
+### 4. 发现与建议
+
+- PD-592 保留个案核实事项。余额降幅是否显著及支出实际用途由决定者核实。

@@ -1960,3 +1960,7 @@
 | 2641 | 新开标签页首次生成对比快照时，为无时间戳的旧快照留出续期宽限；双标签复现广播先于新标签页的顺序。 | `apps/web/lib/whatif.ts`、`apps/web/test/share-backup.test.tsx` |
 | 2642 | Student 改期后修改账户折算金额会使原确认失效，分享回读后回切原日也须重新确认。 | `apps/web/app/uk/simulate/steps/student-funds.tsx`、`apps/web/test/uk-student-funds.test.tsx`、`docs/pending-details.md` |
 | 2643 | 依 Appendix Student ST 12.7 在递交日资金达标结果中加决定日余额复核双语提示，更新 PD-592。 | Student 资金引擎及参数、网页及引擎 Student 测试、`docs/pending-details.md`、任务 184 报告 |
+| 2644 | 任务 184 审核修正（review184-1）：配额不足且只有宽限期内的无时间戳快照可回收时，保住新对比的完整答项。 | `apps/web/lib/whatif.ts`、`apps/web/test/share-backup.test.tsx` |
+| 2645 | 英国分享提交从同一份情景列表取备份记录，主草稿写入失败时按项回滚，保留其他标签页新增情景。 | `apps/web/lib/storage.ts`、`apps/web/test/share-backup.test.tsx` |
+| 2646 | 在 PD-591 登记旧 Student 金额缺少币种与换算日期的兼容差异，锁定旧金额与明确待确认的草稿和链接结果。 | `docs/pending-details.md`、`apps/web/test/uk-student-funds.test.tsx` |
+| 2647 | 仅在递交日达标依赖账户资金时显示 ST 12.7，按原文明确申请人账户中的资金下降。 | `packages/engine/{src/rules/current-law/student-funds.ts,test/uk-student-funds.test.ts}`、`apps/web/test/uk-student-funds.test.tsx`、`docs/pending-details.md`、任务 184 报告 |

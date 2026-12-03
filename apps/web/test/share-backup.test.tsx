@@ -30,7 +30,13 @@ import {
 } from '../lib/questionnaire';
 import { decodeDraft, encodeDraft } from '../lib/share';
 import { spainModule as es } from '../lib/spain-module';
-import { draftStorage, readScenarios, saveBeforeShare } from '../lib/storage';
+import {
+  draftStorage,
+  readScenarios,
+  saveBeforeShare,
+  saveDraftFromShare,
+  saveScenario,
+} from '../lib/storage';
 import { ukModule as uk } from '../lib/uk-module';
 import { countryPath } from '../lib/site-countries';
 import { unitedStatesModule as us } from '../lib/united-states-module';
@@ -350,6 +356,45 @@ test('UK shared comparison returns to A after another tab saves B without replac
   expect(storage.get(key)).toBe(backup);
   returned.page.unmount();
 });
+
+test.each([false, true])(
+  'UK share rollback keeps another tab’s new scenario (previous backup: %s)',
+  (previousBackup) => {
+    const local = answered(2, { criminality: 'no', breach: 'no', debt: 'no' });
+    const original = otherDraft('1971-01-02');
+    const added = otherDraft('1980-01-02');
+    const scenarioKey = 'uk-immigration-scenarios-v1';
+    draftStorage(uk, local);
+    if (previousBackup) saveBeforeShare(uk, 'Previous backup', original);
+    const originalRecord = JSON.parse(storage.get(scenarioKey) ?? '[]')[0];
+    const reads = vi.spyOn(localStorage, 'getItem');
+    let scenarioReadsBeforeDraftWrite: number | undefined;
+    let stagedBackup: unknown;
+    let addedRecord: unknown;
+    vi.spyOn(localStorage, 'setItem').mockImplementation((key, value) => {
+      if (key === 'uk-immigration-draft-v1') {
+        scenarioReadsBeforeDraftWrite = reads.mock.calls.filter(
+          ([key]) => key === scenarioKey,
+        ).length;
+        stagedBackup = JSON.parse(storage.get(scenarioKey)!)[0].draft;
+        saveScenario(uk, 'Other tab', added);
+        addedRecord = JSON.parse(storage.get(scenarioKey)!)[1];
+        throw new DOMException('Full', 'QuotaExceededError');
+      }
+      storage.set(key, value);
+    });
+
+    expect(saveDraftFromShare(uk, 'Before share', otherDraft())).toBe(false);
+    expect(scenarioReadsBeforeDraftWrite).toBe(1);
+    expect(stagedBackup).toEqual(local);
+    expect(draftStorage(uk).draft).toEqual(local);
+    expect(addedRecord).toMatchObject({ name: 'Other tab' });
+    expect(JSON.parse(storage.get(scenarioKey)!)).toEqual(
+      previousBackup ? [originalRecord, addedRecord] : [addedRecord],
+    );
+    expect(readScenarios(uk).scenarios.at(-1)?.draft).toEqual(added);
+  },
+);
 
 test.each([
   'success',
@@ -1041,6 +1086,40 @@ test.each(['before', 'after'])(
       comparisonId(writer.whatIfDraftHash(uk, otherDraft('1990-01-03'))),
     ).not.toBeNull();
     expect(storage.has(key)).toBe(false);
+  },
+);
+
+test.each([false, true])(
+  'a fresh tab saves a full snapshot when only legacy snapshots are reclaimable (quota rejection: %s)',
+  async (quotaRejection) => {
+    vi.resetModules();
+    const writer = await import('../lib/whatif');
+    const { shown, other: next, encoded } = sameVisibleEarningsDrafts();
+    const keys = Array.from(
+      { length: 6 },
+      (_, i) => `${comparisonPrefix}00000000-0000-0000-0000-00000000000${i}`,
+    );
+    for (const key of keys)
+      storage.set(key, JSON.stringify({ encoded, draft: shown }));
+    const writes = vi
+      .spyOn(localStorage, 'setItem')
+      .mockImplementation((key, value) => {
+        if (quotaRejection && comparisonKeys().length === keys.length)
+          throw new DOMException('Full', 'QuotaExceededError');
+        storage.set(key, value);
+      });
+    const hash = writer.whatIfDraftHash(uk, next);
+    expect(comparisonId(hash)).not.toBeNull();
+    expect(writes).toHaveBeenCalledTimes(quotaRejection ? 2 : 1);
+    expect(comparisonKeys()).toEqual([
+      ...(quotaRejection ? keys.slice(1) : keys),
+      comparisonPrefix + comparisonId(hash),
+    ]);
+    writes.mockRestore();
+    expect(decodeDraft(uk, encoded)?.timeline.incomeYears).not.toEqual(
+      next.timeline.incomeYears,
+    );
+    expect(writer.readWhatIfDraft(uk, hash).draft).toEqual(next);
   },
 );
 

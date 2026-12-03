@@ -487,25 +487,62 @@ test('Student cash edited after refiling needs confirmation when a share returns
 test.each([
   [
     'en',
-    'on the decision date',
+    'funds held in the applicant’s account on the decision date fall substantially below',
     'other costs connected with the proposed course',
   ],
-  ['zh-CN', '决定日', '拟在英国就读课程的其他相关费用'],
+  [
+    'zh-CN',
+    '决定日申请人账户中的资金降至显著低于',
+    '拟在英国就读课程的其他相关费用',
+  ],
 ] as const)(
-  'Student results show the decision-date balance reminder in %s',
+  'Student results show the ST 12.7 reminder in %s only if account funds are needed',
   (locale, balance, expenses) => {
-    const result = uk.run(
-      decodeDraft(uk, encodeDraft(uk, draft), true)!,
-      locale,
-    );
-    const html = renderToStaticMarkup(
-      <LocaleContext value={{ locale, setLocale: () => {} }}>
-        <CountryAssessmentColumns country={uk} result={result} />
-      </LocaleContext>,
-    );
-    expect(html).toContain(balance);
-    expect(html).toContain(expenses);
-    expect(html).toContain('SRC-051 ST 12.7');
+    for (const [officialSponsorship, reminder] of [
+      [0, true],
+      [1570, false],
+    ] as const) {
+      const input = withAnswers({
+        ...episode.studentFunds,
+        officialSponsorship,
+      });
+      const shared = decodeDraft(uk, encodeDraft(uk, input), true)!;
+      const result = uk.run(shared, locale);
+      const html = renderToStaticMarkup(
+        <LocaleContext value={{ locale, setLocale: () => {} }}>
+          <CountryAssessmentColumns country={uk} result={result} />
+        </LocaleContext>,
+      );
+      expect(fee(shared)?.status).toBe('MET');
+      for (const text of [balance, expenses, 'SRC-051 ST 12.7'])
+        expect(html.includes(text)).toBe(reminder);
+    }
+  },
+);
+
+test.each([
+  [undefined, 'MET', undefined],
+  ['unconfirmed', 'UNKNOWN', ['PD-591']],
+] as const)(
+  'Student stored and shared account amount preserves the filing verdict for basis %s',
+  (cashAmountBasis, status, pendingDetails) => {
+    mockStorage();
+    const value = withAnswers({ ...episode.studentFunds, cashAmountBasis });
+    draftStorage(uk, value);
+    const encoded = encodeDraft(uk, value);
+    for (const input of [
+      draftStorage(uk).draft,
+      ...['s', 'draft'].map(
+        (key) => linkedResultDraft(uk, `#${key}=${encoded}`)?.draft,
+      ),
+    ]) {
+      assert(input);
+      const funds = input.timeline.episodes[0].studentFunds;
+      expect(funds?.cashAmountBasis).toBe(cashAmountBasis);
+      expect(funds?.cashAmountOn).toBeUndefined();
+      expect(fee(input)?.status).toBe(status);
+      expect(fee(input)?.pendingDetails).toEqual(pendingDetails);
+    }
   },
 );
 

@@ -200,21 +200,21 @@ export function whatIfDraftHash<D extends CountryDraft, K>(
         entry.key !== key &&
         entry.key !== displayedKey &&
         !failedRenewals.has(entry.key) &&
-        !(entry.legacy && legacyInGrace) &&
         entry.savedAt <= cutoff,
     );
     let count = snapshots.length;
-    let candidate = 0;
-    const evictOldest = () => {
-      while (candidate < evictable.length) {
-        const { key } = evictable[candidate++];
+    const evictOldest = (allowLegacyInGrace = false) => {
+      const candidate = evictable.findIndex(({ key, legacy }) => {
+        if (legacy && legacyInGrace && !allowLegacyInGrace) return false;
         // A different tab may have read the snapshot since the scan above.
-        if (failedRenewals.has(key) || snapshotTime(readSnapshot(key)) > cutoff)
-          continue;
-        localStorage.removeItem(key);
-        return true;
-      }
-      return false;
+        return (
+          !failedRenewals.has(key) && snapshotTime(readSnapshot(key)) <= cutoff
+        );
+      });
+      if (candidate < 0) return false;
+      localStorage.removeItem(evictable[candidate].key);
+      evictable.splice(candidate, 1);
+      return true;
     };
     if (existing?.match) {
       touchSnapshot(key, existing.match, now);
@@ -224,10 +224,11 @@ export function whatIfDraftHash<D extends CountryDraft, K>(
       try {
         localStorage.setItem(key, value);
       } catch (error) {
+        // Startup grace yields to quota pressure if no unprotected snapshot can be evicted.
         if (
           !(error instanceof DOMException) ||
           error.name !== 'QuotaExceededError' ||
-          !evictOldest()
+          !(evictOldest() || evictOldest(true))
         )
           throw error;
         count--;

@@ -230,10 +230,11 @@ function restoreScenarioDraft<D extends CountryDraft>(
 function readScenarioEntries<D extends CountryDraft>(
   country: DraftModule<D>,
   migrate = false,
-): ScenarioEntry<D>[] | undefined {
+) {
   try {
     const key = storageKey(country, 'scenarios');
-    const saved = localStorage.getItem(key) || '[]';
+    const raw = localStorage.getItem(key);
+    const saved = raw || '[]';
     const scenarios = JSON.parse(saved);
     if (
       !Array.isArray(scenarios) ||
@@ -278,14 +279,14 @@ function readScenarioEntries<D extends CountryDraft>(
       return { scenario, json: texts[index] };
     });
     if (changed) localStorage.setItem(key, scenarioListJSON(country, entries));
-    return entries;
+    return { entries, raw };
   } catch {
     return undefined;
   }
 }
 
 export function readScenarios<D extends CountryDraft>(country: DraftModule<D>) {
-  return scenarioState(readScenarioEntries(country, true));
+  return scenarioState(readScenarioEntries(country, true)?.entries);
 }
 
 function scenarioState<D extends CountryDraft>(entries?: ScenarioEntry<D>[]) {
@@ -299,13 +300,18 @@ function scenarioListJSON<D extends CountryDraft>(
   country: DraftModule<D>,
   entries: ScenarioEntry<D>[],
 ) {
-  const records = entries.map(({ scenario, json }) => {
-    if (json !== undefined) return json;
-    const draft =
-      country.storedAnswers?.encode(scenario.draft) ?? scenario.draft;
-    return JSON.stringify({ ...scenario, draft });
-  });
+  const records = entries.map(
+    ({ scenario, json }) => json ?? scenarioJSON(country, scenario),
+  );
   return '[' + records.join(',') + ']';
+}
+
+function scenarioJSON<D extends CountryDraft>(
+  country: DraftModule<D>,
+  scenario: SavedScenario<D>,
+) {
+  const draft = country.storedAnswers?.encode(scenario.draft) ?? scenario.draft;
+  return JSON.stringify({ ...scenario, draft });
 }
 
 function writeScenarios<D extends CountryDraft>(
@@ -319,7 +325,10 @@ function writeScenarios<D extends CountryDraft>(
     );
     return scenarioState(entries);
   } catch {
-    return { ...scenarioState(readScenarioEntries(country)), available: false };
+    return {
+      ...scenarioState(readScenarioEntries(country)?.entries),
+      available: false,
+    };
   }
 }
 
@@ -331,7 +340,7 @@ export function saveScenario<D extends CountryDraft>(
   const stored = readScenarioEntries(country);
   if (!stored) return { scenarios: [], available: false };
   return writeScenarios(country, [
-    ...stored,
+    ...stored.entries,
     {
       scenario: {
         id: crypto.randomUUID(),
@@ -347,29 +356,26 @@ export function saveScenario<D extends CountryDraft>(
 // saved scenario, overwritten each time; it is read back like any other.
 export const BEFORE_SHARE_ID = 'before-share';
 
-function beforeShareEntries<D extends CountryDraft>(
-  country: DraftModule<D>,
-  name: string,
-  draft: D,
-) {
-  const stored = readScenarioEntries(country);
-  if (!stored) return undefined;
-  const backup = {
-    scenario: {
-      id: BEFORE_SHARE_ID,
-      name,
-      savedAt: new Date().toISOString(),
-      draft,
-    },
+function beforeShareScenario<D extends CountryDraft>(name: string, draft: D) {
+  return {
+    id: BEFORE_SHARE_ID,
+    name,
+    savedAt: new Date().toISOString(),
+    draft,
   };
-  const replaced = stored.some(
-    ({ scenario }) => scenario.id === BEFORE_SHARE_ID,
-  );
-  return replaced
-    ? stored.map((item) =>
-        item.scenario.id === BEFORE_SHARE_ID ? backup : item,
-      )
-    : [...stored, backup];
+}
+
+const isBeforeShare = ({ scenario }: ScenarioEntry<CountryDraft>) =>
+  scenario.id === BEFORE_SHARE_ID;
+
+function withBeforeShare<D extends CountryDraft>(
+  entries: ScenarioEntry<D>[],
+  backup?: ScenarioEntry<D>,
+) {
+  if (!backup) return entries.filter((item) => !isBeforeShare(item));
+  return entries.some(isBeforeShare)
+    ? entries.map((item) => (isBeforeShare(item) ? backup : item))
+    : [...entries, backup];
 }
 
 export function saveBeforeShare<D extends CountryDraft>(
@@ -377,8 +383,11 @@ export function saveBeforeShare<D extends CountryDraft>(
   name: string,
   draft: D,
 ) {
-  const entries = beforeShareEntries(country, name, draft);
-  return !!entries && writeScenarios(country, entries).available;
+  const stored = readScenarioEntries(country);
+  if (!stored) return false;
+  const scenario = beforeShareScenario(name, draft);
+  return writeScenarios(country, withBeforeShare(stored.entries, { scenario }))
+    .available;
 }
 
 export function saveDraftFromShare<D extends CountryDraft>(
@@ -391,25 +400,40 @@ export function saveDraftFromShare<D extends CountryDraft>(
   const draftKey = storageKey(country, 'draft');
   const scenariosKey = storageKey(country, 'scenarios');
   try {
-    let original: string | null = null;
-    let backup: string | undefined;
+    const original = previous.draft ? readScenarioEntries(country) : undefined;
+    let backup: { list: string; record: string } | undefined;
     if (previous.draft) {
-      original = localStorage.getItem(scenariosKey);
-      const entries = beforeShareEntries(country, name, previous.draft);
-      if (!entries) return false;
-      backup = scenarioListJSON(country, entries);
-      localStorage.setItem(scenariosKey, backup);
+      if (!original) return false;
+      const scenario = beforeShareScenario(name, previous.draft);
+      const record = scenarioJSON(country, scenario);
+      const entries = withBeforeShare(original.entries, {
+        scenario,
+        json: record,
+      });
+      backup = { list: scenarioListJSON(country, entries), record };
+      localStorage.setItem(scenariosKey, backup.list);
     }
     try {
       writeDraft(country, draftKey, next);
     } catch {
-      // Leave another tab's intervening scenario change in place.
-      if (
-        backup !== undefined &&
-        localStorage.getItem(scenariosKey) === backup
-      ) {
-        if (original === null) localStorage.removeItem(scenariosKey);
-        else localStorage.setItem(scenariosKey, original);
+      if (original && backup) {
+        const current = readScenarioEntries(country);
+        if (current?.raw === backup.list) {
+          if (original.raw === null) localStorage.removeItem(scenariosKey);
+          else localStorage.setItem(scenariosKey, original.raw);
+        } else if (
+          current?.entries.find(isBeforeShare)?.json === backup.record
+        ) {
+          // Restore our backup slot while preserving another tab's edits.
+          const entries = withBeforeShare(
+            current.entries,
+            original.entries.find(isBeforeShare),
+          );
+          localStorage.setItem(
+            scenariosKey,
+            scenarioListJSON(country, entries),
+          );
+        }
       }
       return false;
     }
@@ -428,7 +452,7 @@ export function deleteScenario<D extends CountryDraft>(
   if (!stored) return { scenarios: [], available: false };
   return writeScenarios(
     country,
-    stored.filter(({ scenario }) => scenario.id !== id),
+    stored.entries.filter(({ scenario }) => scenario.id !== id),
   );
 }
 

@@ -253,31 +253,71 @@ test('Student proof combines dated account funds, eligible sponsorship, and a va
   expect(check(base).status).toBe('FAIL');
 });
 
-test('Student decision-date balance reminder is sourced and does not change filing statuses', () => {
-  const meets = check({ ...base, officialSponsorship: 13060 });
-  expect(meets.status).toBe('PASS');
-  expect(meets.pendingDetails).toBeUndefined();
-  expect(meets.explanation).toContain('the decision maker must be satisfied');
-  expect(meets.sources).toContainEqual({
-    srcId: 'SRC-051',
-    locator: 'ST 12.7',
-    url: expect.stringMatching(/#financial-requirement-for-a-student$/),
-  });
-  for (const [verdict, status] of [
-    [check(base), 'FAIL'],
-    [check({ ...base, cash: undefined }), 'UNKNOWN'],
-    [
-      check({ appliedOn: base.appliedOn, applicationKind: 'sabbatical' }),
-      'PASS',
-    ],
-  ] as const) {
+const confirmedAccount = {
+  cash: 13060,
+  cashFrom: '2026-10-04',
+  cashThrough: '2026-10-31',
+  cashEvidenceOn: '2026-10-31',
+};
+const loan = { studentLoan: 10000, loanLetterOn: '2026-05-30' };
+test.each([
+  ['account only', confirmedAccount, 'PASS', true],
+  [
+    'account and sponsorship',
+    { ...confirmedAccount, cash: 1, officialSponsorship: 13059 },
+    'PASS',
+    true,
+  ],
+  [
+    'account, sponsorship and loan',
+    { ...confirmedAccount, ...loan, cash: 1, officialSponsorship: 3059 },
+    'PASS',
+    true,
+  ],
+  ['sponsorship only', { officialSponsorship: 13060 }, 'PASS', false],
+  ['loan only', { ...loan, studentLoan: 13060 }, 'PASS', false],
+  [
+    'sponsorship and loan cover the cost without the account',
+    { ...confirmedAccount, ...loan, officialSponsorship: 3060 },
+    'PASS',
+    false,
+  ],
+  [
+    'sponsorship covers the cost with account evidence missing',
+    { cash: 13060, officialSponsorship: 13060 },
+    'PASS',
+    false,
+  ],
+  ['insufficient account', { ...confirmedAccount, cash: 13059 }, 'FAIL', false],
+  ['missing account amount', { cash: undefined }, 'UNKNOWN', false],
+  ['exemption', { applicationKind: 'sabbatical' }, 'PASS', false],
+] as const)(
+  'Student ST 12.7 reminder and source reflect account reliance: %s',
+  (_, patch, status, reminder) => {
+    const verdict = check({ ...base, ...patch });
     expect(verdict.status).toBe(status);
-    expect(verdict.explanation).not.toContain('on the decision date');
-    expect(verdict.sources).not.toContainEqual(
-      expect.objectContaining({ locator: 'ST 12.7' }),
+    expect(
+      verdict.explanation.includes(
+        'funds held in the applicant’s account on the decision date fall substantially below',
+      ),
+    ).toBe(reminder);
+    expect(
+      verdict.sources.filter(({ locator }) => locator === 'ST 12.7'),
+    ).toEqual(
+      reminder
+        ? [
+            {
+              srcId: 'SRC-051',
+              locator: 'ST 12.7',
+              url: expect.stringMatching(
+                /#financial-requirement-for-a-student$/,
+              ),
+            },
+          ]
+        : [],
     );
-  }
-});
+  },
+);
 
 test('Student exemptions, missing answers and out-of-range historical applications stay distinct', () => {
   expect(
