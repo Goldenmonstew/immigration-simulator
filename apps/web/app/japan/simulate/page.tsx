@@ -36,6 +36,7 @@ import {
   changedJapanAnswer,
   hasJapanResidenceRoute,
   japanCovidHistoryRows,
+  japanHasCovidPrRoute,
   japanDepartureStatus,
   japanSteps,
   datedJapanAnswers,
@@ -440,7 +441,7 @@ function JapanStep({ draft: stored, errors, update: save }: StepProps) {
       {draft.step === 0 && (
         <>
           <EvidenceFields
-            fields={basicFields(residence)}
+            fields={basicFields(residence, japanHasCovidPrRoute(draft))}
             values={draft}
             prefix="jp"
             errors={errors}

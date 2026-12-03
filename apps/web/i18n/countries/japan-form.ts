@@ -277,6 +277,10 @@ const messages = {
     '填用于本次入境的签证申请日。通知的截止日为 {through}，含当天。',
     'Enter the application date for the visa used for this entry. The notice covers applications through {through}, inclusive.',
   ],
+  'jp.form.covidPreBreakStart': [
+    '若要用新冠特例接续永住年限，请在第一步填写这次中断前在日本连续在留的开始日。',
+    'To count earlier residence for permanent residence under the COVID concession, enter the start of your unbroken stay before this break in the first step.',
+  ],
   'jp.form.noticeHint': [
     '已申报请填日期。明确尚未申报可勾选下方选项，其余情况留空。',
     'Enter the date if filed. Tick the box if you know it remains unreported. Otherwise leave it blank.',

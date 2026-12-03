@@ -92,9 +92,19 @@ const list = (name: FieldName, fields: JapanField[]): JapanField => ({
   fields,
 });
 
-export const basicFields = (hasResidenceRoute: boolean) => [
+export const basicFields = (
+  hasResidenceRoute: boolean,
+  hasCovidPrRoute = false,
+) => [
   date('simulationDate', true),
-  ...(hasResidenceRoute ? [actualDate('stayStart', true)] : []),
+  ...(hasResidenceRoute
+    ? [actualDate(
+        'stayStart',
+        true,
+        'stayStart',
+        hasCovidPrRoute ? 'covidPreBreakStart' : undefined,
+      )]
+    : []),
   date('applicationDate', false, 'applicationDate', 'baseline'),
   actualDate('dateOfBirth'),
 ];

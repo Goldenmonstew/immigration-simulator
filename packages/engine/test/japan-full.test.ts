@@ -2998,6 +2998,7 @@ describe('Japan COVID-era re-entry (PD-136)', () => {
       'NOT_MET',
     ],
     ['late visa application', { visaAppliedOn: '2023-05-01' }, 'NOT_MET'],
+    ['different departure date', { forDepartureOn: '2019-12-02' }, 'UNKNOWN'],
     ['different return date', { forReturnOn: '2023-06-02' }, 'UNKNOWN'],
   ])('distinguishes %s for the PR residence check', (_, answers, expected) => {
     const departed = '2019-12-01';
@@ -3073,6 +3074,79 @@ describe('Japan COVID-era re-entry (PD-136)', () => {
     expect(status(result, 'continuous-stay')).toBe('UNKNOWN');
     expect(result.summary).toContain('conflicting records require confirmation');
   });
+
+  test.each([
+    ['2022-04-30', 'MET'],
+    ['2022-05-01', 'UNKNOWN'],
+    ['2023-04-29', 'UNKNOWN'],
+    ['2023-04-30', 'MET'],
+    ['2023-05-01', 'UNKNOWN'],
+  ])('checks the specific deemed expiry %s when special status is unreported',
+    (permitExpiredOn, expected) => {
+      const departed = '2021-04-30';
+      const result = pr(general, prEvidence, {
+        trips: [{
+          ...covidTrip,
+          departed,
+          departure: 'deemed',
+          covidReentry: {
+            ...covidTrip.covidReentry,
+            forDepartureOn: departed,
+            permitExpiredOn,
+          },
+        }],
+      });
+      expect(status(result, 'continuous-stay')).toBe(expected);
+    },
+  );
+
+  test.each([
+    ['2017-04-30', false, 'MET'],
+    ['2017-04-29', false, 'UNKNOWN'],
+    ['2016-04-30', true, 'MET'],
+    ['2016-04-29', true, 'UNKNOWN'],
+    ['2016-04-30', undefined, 'UNKNOWN'],
+    ['2015-04-30', undefined, 'UNKNOWN'],
+  ] as const)('checks an ordinary permit expiring on 2023-04-30 after %s departure (special status: %s)',
+    (departed, specialPermanentResident, expected) => {
+      const result = pr(general, prEvidence, {
+        stayStart: '2010-01-01',
+        trips: [{
+          ...covidTrip,
+          departed,
+          specialPermanentResident,
+          covidReentry: { ...covidTrip.covidReentry, forDepartureOn: departed },
+        }],
+      });
+      expect(status(result, 'continuous-stay')).toBe(expected);
+      if (expected === 'MET') {
+        expect(result.summary).toContain('the break counts as continuous residence');
+      } else if (departed === '2016-04-30') {
+        expect(result.summary).toContain('Confirm whether you were a special permanent resident at departure');
+      } else {
+        expect(result.summary).toContain('Check your departure date and the expiry shown on the permit');
+        expect(condition(result, 'continuous-stay').sources.map(({ srcId }) => srcId)).toEqual(
+          expect.arrayContaining(['SRC-805', 'SRC-110', 'SRC-442']),
+        );
+      }
+    },
+  );
+
+  test.each(['teijusha', 'refugee', 'hsp70', 'hsp80', 'j-skip', 'child'] as const)(
+    'separates residence and qualification periods across a COVID break on %s',
+    (route) => {
+      const selected: JpFullPrRoute = route === 'child' || route === 'j-skip'
+        ? { route }
+        : { route, statusStart: base.stayStart };
+      const request = { trips: [{ ...covidTrip, reentryPermit: undefined }] };
+      const early = pr(selected, prEvidence, { ...request, simulationDate: '2024-03-01' });
+      expect(status(early, 'continuous-stay')).toBe(route === 'child' ? 'MET' : 'UNKNOWN');
+      if (route !== 'child' && route !== 'j-skip')
+        expect(condition(early, 'continuous-stay').explanation).toContain('PD-636');
+      const late = pr(selected, prEvidence, { ...request, simulationDate: '2029-07-02' });
+      expect(status(late, 'continuous-stay')).toBe('MET');
+    },
+  );
 
   test('leaves the earlier notice terms unconfirmed for historical filings', () => {
     const trip = {

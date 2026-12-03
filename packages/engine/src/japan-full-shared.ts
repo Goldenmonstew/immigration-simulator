@@ -198,6 +198,7 @@ export function scheduleFiling(
 export function pilotFor(
   req: JpFullContext,
   selection: { pr: JpPrRequest } | { naturalisation: JpNaturalisationRequest },
+  prResidenceOnly = false,
 ): PilotPathway {
   const { date } = filingContext(req);
   const defaults = {
@@ -208,6 +209,7 @@ export function pilotFor(
     { ...req, ...defaults, ...selection },
     false,
     date,
+    prResidenceOnly,
   );
   return result.pathways['pr' in selection ? 0 : 1];
 }

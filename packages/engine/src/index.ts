@@ -208,6 +208,9 @@ export {
   evaluateJapan,
   japanCovidReentryApplies,
   japanCovidReentryEvidence,
+  japanCovidReentryNeedsPreBreakStart,
+  japanCovidReentryNeedsSpecialStatus,
+  japanCovidReentryReadsDates,
   jpStayLimit,
 } from './japan';
 export type {
@@ -262,6 +265,7 @@ export {
   isJapanReturnComparison,
   japanDepartureByRoute,
   japanTripDeparture,
+  japanTripDepartureConflict,
   japanTripOccurrences,
   japanTripReturnOn,
   sameJapanTrip,

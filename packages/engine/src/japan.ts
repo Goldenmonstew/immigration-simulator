@@ -190,6 +190,7 @@ interface Need {
   state: Verdict;
   text: string;
   sources: SourceRef[];
+  qualificationStart?: IsoDate | 'none';
   continuityUnconfirmed?: boolean;
 }
 
@@ -253,13 +254,13 @@ export function jpNewLandingNote(
 
 const missingPermission = (t: JpTrip, departure = t.departure) =>
   !departure || (departure === 'permit' && t.reentryPermit === undefined);
+const reentryTerms = japanFull2026_11.values.reentry.value;
 // The permit was already effective at departure. Even the special permanent
 // resident extension cannot outlast this bound (SRC-110 art. 26(5), SRC-442 art. 23(1)).
 const latestPossibleReentry = (t: JpTrip) =>
-  addYears(
-    t.departed,
-    japanFull2026_11.values.reentry.value.specialPermanentExtendedYears,
-  );
+  addYears(t.departed, reentryTerms.specialPermanentExtendedYears);
+const latestOrdinaryReentry = (t: JpTrip) =>
+  addYears(t.departed, reentryTerms.ordinaryExtendedYears);
 
 export function jpTripLapses(
   t: JpTrip,
@@ -318,32 +319,27 @@ export function japanCovidReentryApplies(t: JpTrip, asOf: IsoDate): boolean {
       t.reentryPermit !== true && latestPossibleReentry(t) >= permitExpiryFrom
     );
   if (t.departure !== 'deemed') return false;
-  const [earliest, latest] = deemedReentryExpiryBounds(t);
-  return (
+  return deemedReentryExpiryBounds(t).some(([earliest, latest]) =>
     latest >= permitExpiryFrom &&
-    earliest <= permitExpiryThrough &&
-    earliest < t.returned
+      earliest <= permitExpiryThrough &&
+      earliest < t.returned,
   );
 }
 
 function deemedReentryExpiryBounds(t: JpTrip) {
-  const termEnd = addYears(
-    t.departed,
-    t.specialPermanentResident === false
-      ? v.deemedReentryYears.value
-      : specialDeemedYears,
-  );
-  const firstTermEnd =
-    t.specialPermanentResident === undefined
-      ? addYears(t.departed, v.deemedReentryYears.value)
-      : termEnd;
+  // SRC-442 art. 23(2) substitutes its own term without the ordinary stay limit.
+  const specialEnd = addYears(t.departed, specialDeemedYears);
+  const special = [specialEnd, specialEnd] as const;
+  if (t.specialPermanentResident === true) return [special];
+  const termEnd = addYears(t.departed, v.deemedReentryYears.value);
   const expiry = t.stayExpiry ?? t.reentryStayExpiry;
   const lastStay = latestStayLimit({ ...t, stayExpiry: expiry });
   const firstStay = t.renewalPending && t.renewalDecisionOn ? lastStay : expiry;
-  const earliest =
-    firstStay && firstStay < firstTermEnd ? firstStay : firstTermEnd;
-  const latest = lastStay && lastStay < termEnd ? lastStay : termEnd;
-  return [earliest, latest] as const;
+  const ordinary = [
+    firstStay && firstStay < termEnd ? firstStay : termEnd,
+    lastStay && lastStay < termEnd ? lastStay : termEnd,
+  ] as const;
+  return t.specialPermanentResident === false ? [ordinary] : [ordinary, special];
 }
 
 export function japanCovidReentryEvidence(t: JpTrip) {
@@ -354,6 +350,32 @@ export function japanCovidReentryEvidence(t: JpTrip) {
     : undefined;
 }
 
+export const japanCovidReentryReadsDates = (visaReturn: unknown) =>
+  visaReturn !== 'not-both';
+
+export function japanCovidReentryNeedsSpecialStatus(t: JpTrip) {
+  const evidence = japanCovidReentryEvidence(t);
+  const expiry = evidence?.permitExpiredOn;
+  return (
+    t.departure === 'permit' &&
+    japanCovidReentryReadsDates(evidence?.visaReturn) &&
+    !!expiry &&
+    expiry > latestOrdinaryReentry(t) &&
+    expiry <= latestPossibleReentry(t)
+  );
+}
+
+function covidPermitDateConflict(t: JpTrip, expiry: IsoDate) {
+  const recorded = t.assessedReturn?.permitExpiresOn;
+  if ((recorded && expiry !== recorded) || expiry < t.departed) return true;
+  if (t.departure === 'permit')
+    return expiry > latestPossibleReentry(t) ||
+      (japanCovidReentryNeedsSpecialStatus(t) && t.specialPermanentResident === false);
+  return !deemedReentryExpiryBounds(t).some(
+    ([earliest, latest]) => expiry >= earliest && expiry <= latest,
+  );
+}
+
 // Null means the historical deeming is ruled out. Undefined means it is unconfirmed.
 function covidPrDeeming(t: JpTrip, filingOn: IsoDate) {
   const terms = v.covidPrContinuity.value;
@@ -361,20 +383,12 @@ function covidPrDeeming(t: JpTrip, filingOn: IsoDate) {
   const evidence = japanCovidReentryEvidence(t);
   const expiry = evidence?.permitExpiredOn;
   const applied = evidence?.visaAppliedOn;
-  if (evidence?.visaReturn === 'not-both') return null;
-  if (expiry) {
-    const recorded = t.assessedReturn?.permitExpiresOn;
-    if (recorded && expiry !== recorded) return undefined;
-    if (t.departure === 'deemed') {
-      const [earliest, latest] = deemedReentryExpiryBounds(t);
-      if (expiry < earliest || expiry > latest) return undefined;
-    }
-  }
+  if (!japanCovidReentryReadsDates(evidence?.visaReturn)) return null;
+  if (expiry && covidPermitDateConflict(t, expiry)) return undefined;
   if (
     (expiry &&
       (expiry < terms.permitExpiryFrom ||
         expiry > terms.permitExpiryThrough ||
-        expiry < t.departed ||
         expiry >= t.returned)) ||
     (applied &&
       (applied > terms.visaApplicationThrough || applied > t.returned))
@@ -384,11 +398,22 @@ function covidPrDeeming(t: JpTrip, filingOn: IsoDate) {
     evidence?.visaReturn !== 'covid-valid-visa' ||
     !expiry ||
     !applied ||
+    (japanCovidReentryNeedsSpecialStatus(t) &&
+      t.specialPermanentResident === undefined) ||
     filingOn < terms.revisedNoticeOn ||
     t.assessedReturn?.conflicting
   )
     return undefined;
   return true;
+}
+
+export function japanCovidReentryNeedsPreBreakStart(
+  t: JpTrip,
+  stayStart: IsoDate,
+  filingOn: IsoDate,
+) {
+  return stayStart > t.departed && stayStart <= t.returned &&
+    covidPrDeeming(t, filingOn) === true;
 }
 
 /** PR guidelines can deem residence continuous even though the old status lapsed. */
@@ -487,6 +512,7 @@ export function evaluateJapanTimeline(
   req: JpRequest,
   legacyTimeOnly = false,
   sim = req.simulationDate,
+  prResidenceOnly = false,
 ): JpResult {
   const journeys = req.trips.map((t) => ({
     ...t,
@@ -1182,6 +1208,7 @@ export function evaluateJapanTimeline(
             {
               years: statusYears,
               stay: true,
+              qualificationStart: start,
               state: none ? 'no' : reached(d, from, statusYears),
               text: none
                 ? g === 'new'
@@ -1236,6 +1263,7 @@ export function evaluateJapanTimeline(
           ): Need => ({
             years,
             stay: true,
+            qualificationStart: prResidenceOnly ? undefined : pr.statusStart,
             state: reached(d, from, years),
             text: L(
               `自 ${from} 起${zh}满 ${years} 年`,
@@ -1272,28 +1300,64 @@ export function evaluateJapanTimeline(
       const affected = covidTrips.filter((t) => covidPrDeeming(t, d) !== null);
       const stay = affected.length ? prStayFrom(d, false) : stayFrom(d);
       const current = needsFrom(d, stay);
+      const confirmedBreaks = affected.filter((t) =>
+        lapses.get(t) !== false && covidPrDeeming(t, d) === true,
+      );
+      const ordinary = affected.length
+        ? needsFrom(d, stayFrom(d, confirmedBreaks, stayFrom(d)))
+        : current;
+      const missingStarts = confirmedBreaks.filter((t) =>
+        stay <= t.returned &&
+        japanCovidReentryNeedsPreBreakStart(t, req.stayStart, d),
+      );
       const ifLapsed = affected.length
         ? prStayFrom(d, true, stay)
         : stayFrom(d, uncertainTrips, stay);
       const afterLapse = needsFrom(d, ifLapsed);
+      const needsPermitSources = affected.some((t) => {
+        const expiry = japanCovidReentryEvidence(t)?.permitExpiredOn;
+        return (expiry && covidPermitDateConflict(t, expiry)) ||
+          japanCovidReentryNeedsSpecialStatus(t);
+      });
       return current.map((need, i) => {
         if (affected.length && need.stay) {
-          need = { ...need, sources: [...need.sources, ...covidSources] };
-          // The notice deems residence continuous; it does not deem a work
-          // or residence status to have been held during the break (PD-636).
+          need = {
+            ...need,
+            sources: [
+              ...need.sources,
+              ...covidSources,
+              ...(needsPermitSources ? japanFull2026_11.values.reentry.sources : []),
+            ],
+          };
+          const qualifiedOn = need.qualificationStart;
+          // SRC-805 deems residence continuous. Specific statuses, recognition
+          // and points have separate duration requirements (PD-636).
           if (
-            pr.route === 'general' &&
-            i === 1 &&
+            qualifiedOn !== undefined &&
             need.state === 'yes' &&
-            needsFrom(d, stayFrom(d))[i].state !== 'yes'
+            ordinary[i].state !== 'yes'
           )
             need = {
               ...need,
               state: 'maybe',
               continuityUnconfirmed: true,
               text: need.text + L(
-                '。指定资格年限是否可计入中断前的期间待确认（PD-636）',
-                '. Counting the earlier period on a qualifying status needs confirmation (PD-636)',
+                '。指定资格、认定或点数年限能否计入中断前的期间待确认（PD-636）',
+                '. Counting the pre-break period towards the required status, recognition or points duration needs confirmation (PD-636)',
+              ),
+            };
+          if (need.state === 'no' && missingStarts.some((t) =>
+            qualifiedOn === undefined ||
+            (qualifiedOn !== 'none' && qualifiedOn <= t.departed &&
+              reached(d, qualifiedOn, need.years) === 'yes'),
+          ))
+            need = {
+              ...need,
+              state: 'maybe',
+              continuityUnconfirmed: true,
+              text: need.text + L(
+                '。请补填此次中断前在日本连续在留的开始日（SRC-805）',
+                '. Enter the start of your unbroken stay in Japan before this break (SRC-805)',
               ),
             };
         }
@@ -1506,13 +1570,23 @@ export function evaluateJapanTimeline(
       : lapseNotes;
     const covidNotes = assessmentTrips.map((t) => {
       const deemed = covidPrDeeming(t, at);
+      const expiry = japanCovidReentryEvidence(t)?.permitExpiredOn;
       const heading = L(`返日 ${t.returned}。`, ` Returned on ${t.returned}.`);
       if (deemed === true && lapses.get(t) !== false)
         return (
           heading +
+          (japanCovidReentryNeedsPreBreakStart(t, req.stayStart, at)
+            ? L(
+                '此次行程符合永住的新冠特例。请将连续在留开始日改填为中断前的起点，以核对能接续的年限。',
+                ' This trip qualifies for the COVID concession for permanent residence. Enter your pre-break start date to assess how much residence can carry over.',
+              )
+            : L(
+                `按永住指南的新冠特例，此次中断期间视为连续在留，所填起算日为 ${req.stayStart}。`,
+                ` Under the COVID concession for the permanent residence guideline, the break counts as continuous residence, using your entered start date of ${req.stayStart}.`,
+              )) +
           L(
-            '按永住指南的新冠特例，此次中断期间视为连续在留。申请时须另交申立書（参考様式２）。原在留资格、归化住所条件及其他审查仍按各自规则核对（SRC-805）。',
-            ' Under the COVID concession for the permanent residence guideline, the break counts as continuous residence. Submit the additional statement (reference form 2) with the application. The previous status, naturalisation domicile and other requirements follow their own rules (SRC-805).',
+            '申请时须另交申立書（参考様式２）。原在留资格、归化住所条件及其他审查仍按各自规则核对（SRC-805）。',
+            ' Submit the additional statement (reference form 2) with the application. The previous status, naturalisation domicile and other requirements follow their own rules (SRC-805).',
           )
         );
       const procedure = L(
@@ -1526,6 +1600,18 @@ export function evaluateJapanTimeline(
               ? lapseNote(t)
               : uncertainTripNotes(t).join(''))
         : heading +
+            (expiry && covidPermitDateConflict(t, expiry)
+              ? L(
+                  '所填许可届满日与许可期限或同趟记录冲突。请核对出境日及证件上的届满日（SRC-110、SRC-442）。',
+                  ' The expiry date conflicts with the permit term or another record for this trip. Check your departure date and the expiry shown on the permit (SRC-110, SRC-442).',
+                )
+              : '') +
+            (japanCovidReentryNeedsSpecialStatus(t) && t.specialPermanentResident === undefined
+              ? L(
+                  '请确认出境时是否为特別永住者，以核对普通许可的最长期限（SRC-110、SRC-442）。',
+                  ' Confirm whether you were a special permanent resident at departure to check the maximum ordinary permit term (SRC-110, SRC-442).',
+                )
+              : '') +
             L(
               '永住的新冠连续在留特例待确认。请核对未能按期返日的原因、许可有效期满日、用于本次入境的签证申请日和入境时的签证效力。历史版本或相互矛盾的记录需另行核对（PD-635）。',
               ' The COVID continuity concession for permanent residence is unconfirmed. Check why you could not return on time, when the permit expired, when you applied for the visa and whether it was valid on entry. Historical versions and conflicting records require confirmation (PD-635).',

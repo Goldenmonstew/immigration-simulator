@@ -1,7 +1,6 @@
 import {
   evaluateJapanFull,
   isJapanReturnComparison,
-  japanTripOccurrences,
   type Locale,
 } from '@uk-immigration/engine';
 import {
@@ -17,6 +16,8 @@ import {
   decodeJapanDraft,
   decodeStoredJapanDraft,
   invalidJapanFactStep,
+  japanAssessmentItineraries,
+  japanCovidTripsForAssessment,
   japanDepartureStatus,
   ordinaryFilingDays,
   restoreStoredJapanDraft,
@@ -55,18 +56,14 @@ function factCorrection(draft: JapanDraft, locale: Locale) {
 }
 
 function run(draft: JapanDraft, locale: Locale) {
-  const confirmed = clearUnconfirmedJapanDeclaration(activeJapanAnswers(draft));
+  const active = clearUnconfirmedJapanDeclaration(activeJapanAnswers(draft));
+  const confirmed = { ...active, trips: japanCovidTripsForAssessment(active) };
   const shortCircuit = factCorrection(confirmed, locale);
   if (shortCircuit)
     return { policyAsOf: japanFull2026_11.asOf, columns: [], shortCircuit };
   const deemed = confirmed.reentry.find((route) => route.route === 'deemed');
   const departure = deemed && japanDepartureStatus(confirmed, deemed);
-  const itineraries = japanTripOccurrences(
-    confirmed,
-    deemed?.departureOn && departure
-      ? { route: deemed, departed: departure.departed }
-      : undefined,
-  );
+  const itineraries = japanAssessmentItineraries(confirmed);
   const result = evaluateJapanFull({ ...confirmed, locale }, itineraries);
   const formatter = new Intl.NumberFormat(locale);
   // The reform column repeats the permanent residence filing assessment.

@@ -1,6 +1,11 @@
 'use client';
 
-import { japanCovidReentryEvidence, type JpTrip } from '@uk-immigration/engine';
+import {
+  japanCovidReentryEvidence,
+  japanCovidReentryNeedsSpecialStatus,
+  japanCovidReentryReadsDates,
+  type JpTrip,
+} from '@uk-immigration/engine';
 import { japan2026_11, japanFull2026_11 } from '@uk-immigration/policy-data';
 import { Field } from '../../simulate/field';
 import type { TranslationKey } from '../../../i18n';
@@ -65,7 +70,11 @@ function Question({
   if (covidGroup && !showCovidReentry) return null;
   if (field.name === 'reentryPermit' && answers.departure !== 'permit')
     return null;
-  if (field.label === 'specialAtDeparture' && answers.departure !== 'deemed')
+  if (
+    field.label === 'specialAtDeparture' &&
+    answers.departure !== 'deemed' &&
+    !(showCovidReentry && japanCovidReentryNeedsSpecialStatus(trip))
+  )
     return null;
   if (hiddenJapanPrAnswer(field.name, answers)) return null;
   const set = (next: unknown) => change(field.name, next);
@@ -148,20 +157,30 @@ function Question({
     />
   );
   if (field.type === 'group') {
+    const covidEvidence = covidGroup
+      ? japanCovidReentryEvidence(trip)
+      : undefined;
     const record = covidGroup
-      ? (japanCovidReentryEvidence(trip) ?? {})
+      ? (covidEvidence ?? {})
       : ((entered ?? {}) as object);
     // Status-specific evidence is relevant only for the Business Manager category.
     if (field.name === 'businessManager' && answers.kind !== 'businessManager')
       return null;
     return (
-      <fieldset className={form.entry}>
+      <fieldset id={covidGroup ? id : undefined} className={form.entry}>
         <legend>{label}</legend>
+        {covidGroup && (
+          errors[id]
+            ? <p className={form.error}>{t(errors[id])}</p>
+            : <p className={form.hint}>{t('jp.form.covidPreBreakStart')}</p>
+        )}
         {field.fields.some((child) => child.required) && (
           <p className={form.hint}>{t('jp.form.optionalGroup')}</p>
         )}
         {nested(
-          field.fields,
+          covidGroup && !japanCovidReentryReadsDates(covidEvidence?.visaReturn)
+            ? field.fields.filter(({ name }) => name === 'visaReturn')
+            : field.fields,
           record,
           covidGroup ? record : ((value ?? {}) as object),
           id,

@@ -46,6 +46,18 @@ export function japanTripDeparture(
   );
 }
 
+export function japanTripDepartureConflict(
+  trip: JpTrip,
+  matchingRoutes: JpFullReentryRequest[],
+) {
+  const declared = matchingRoutes.find((route) => route.route === 'deemed')
+    ?.declaredIntentAtDeparture;
+  return (
+    !!trip.departure && declared !== undefined &&
+    (trip.departure === 'deemed') !== declared
+  );
+}
+
 export interface JpTripOccurrence {
   departed: boolean;
   returned: boolean;

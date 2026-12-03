@@ -25,6 +25,7 @@ import {
   japanDepartureByRoute,
   japanTripAnswerFields,
   japanTripDeparture,
+  japanTripDepartureConflict,
   japanTripOccurrences,
   sameJapanTrip,
 } from './japan-trip-answers';
@@ -107,12 +108,7 @@ function tripConflicts(trip: JpTrip, routes: JpFullReentryRequest[]) {
     conflicts.push(
       discrepancy('newLandingOn', [trip.returned, trip.newLandingOn]),
     );
-  const deemed = routes.find((route) => route.route === 'deemed');
-  if (
-    trip.departure &&
-    deemed?.declaredIntentAtDeparture !== undefined &&
-    (trip.departure === 'deemed') !== deemed.declaredIntentAtDeparture
-  )
+  if (japanTripDepartureConflict(trip, routes))
     conflicts.push(discrepancy('departure'));
   return conflicts;
 }

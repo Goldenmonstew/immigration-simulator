@@ -29,16 +29,49 @@
 
 ## 3. 没做或没验证的
 
-暂存和提交交由统筹。浏览器视觉验收及 e2e 由统筹在端口 4584 运行。来源目录只读，新增官方原件在 `<scratchpad>` 待移入快照库。
+暂存和提交交由统筹。浏览器视觉验收及 e2e 由统筹在端口 4584 运行。SRC-805 至 SRC-809 的 8 份官方原件均已归档，SHA-256 与 `docs/SOURCES.md` 一致。
 
 - `2021-04-16-jp-isa-pr-continuity-covid-notice.pdf`
 - `2022-01-24-jp-isa-covid-special-permanent-residents.pdf`
 - `2022-10-07-jp-isa-covid-entry-measures.pdf`
 - `2022-10-07-jp-isa-covid-expired-reentry-coe.pdf`
 - `2022-10-07-jp-isa-covid-former-permanent-residents.pdf`
+- `2022-10-07-jp-isa-pr-continuity-covid-notice.pdf`
 - `2022-10-07-jp-isa-covid-reentry-qa.pdf`
 - `2026-08-08-jp-isa-covid-reentry-index.html`
 
 ## 4. 发现与建议
 
 入管厅索引把当时的赴日手续标为结束，仍单列永住连续在留通知。通知使用「当分の間」。如入管厅日后公布结束日期或影响新版指南的补充口径，按新原文更新 PD-635、PD-636。
+
+## 审核修正（review193-1）
+
+### 1. 做了什么
+
+**建议的 commit** `Fix: 修正日本新冠再入国特例的起算、期限与答项范围（review193-1）`
+
+- 沿用第一步的连续在留开始日。中英问卷要求用特例接续年限时填中断前起点。按字面填返日且年限取决于中断前期间时，结果提示修正起点并保留 `UNKNOWN`，改回中断前起点后按 SRC-805 p1 起算。
+- 普通许可复用 `packages/policy-data` 的法定年限，以出境日推算最晚可能届满日。超出上限提示核对日期，特例待确认。普通许可只有在两类期限的差异会影响判断时才询问出境时是否为特別永住者。みなし分别按普通与特別永住者的法定期限核对，身份缺答时不会把两种期限之间的日期视为有效。参见 SRC-110 第26条第3、5項、第26条の2第2、3項和 SRC-442 第23条第1、2項。
+- 问卷、分享和评估共用已返日及行程适用条件。隐藏或与出返日期不符的答复不参与评估和分享，明确答否后日期答项也省略。本机保留原特例答复。
+- 定住者等路径的指定资格、认定或点数年限，若须接续中断前期间才够，按 PD-636 返回 `UNKNOWN`。只核对连续在留的年限按 SRC-805 p1 判断。另复核 SRC-805 至 SRC-809 的 8 份已归档快照。
+
+本组文件
+
+- `packages/engine/src/{index,japan,japan-full,japan-full-pr,japan-full-shared,japan-trip-answers}.ts`、`packages/engine/test/japan-full.test.ts`
+- `apps/web/app/japan/simulate/{evidence-fields,page}.tsx`、`apps/web/i18n/countries/japan-form.ts`、`apps/web/lib/{japan-draft,japan-fields,japan-module}.ts`、`apps/web/test/japan-questionnaire.test.tsx`
+- `docs/{SOURCES,pending-details}.md`、本报告、`PROGRESS.md` 第 2821 条
+
+### 2. 怎么验证的
+
+- `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 通过。Vitest 通过 12,876 项、跳过 1 项，仓库脚本通过 34 项。测试进程也继承了 4 个 worker 的上限。
+- `pnpm --filter web lint` 和 `pnpm --filter web... --workspace-concurrency=1 build` 通过。构建生成 84 个静态页面，日本问卷、结果和情景对比的导出文件均存在且非空。
+- 用 `origin/main` 实际生成 17 组日本旧草稿及链接，回读后逐项对比引擎和 Web 的中英文完整评估，均一致。
+- `git diff --check`、`node scripts/check-sensitive.mjs --all`，以及 8 份通知快照和 2 份法条快照的 SHA-256 核对通过。
+
+### 3. 没做或没验证的
+
+暂存、提交、浏览器视觉验收及 e2e 由统筹执行。沿用 SRC-110、SRC-442 的已归档法条，无新快照待移交。
+
+### 4. 发现与建议
+
+只知道出境日时，可核对许可的最晚可能届满日。个案仍须核对证件。SRC-805 的早期历史版本及官署如何认定出境合理理由、接续指定资格期间仍待核实，见 PD-635、PD-636。

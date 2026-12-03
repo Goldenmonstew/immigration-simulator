@@ -749,7 +749,6 @@ function assessJapanPrOnDate(
         return route;
     }
   })();
-  const pilot = pilotFor(req, { pr: timeProxy });
   const special =
     route.route !== 'general' &&
     route.route !== 'international-protection' &&
@@ -757,6 +756,11 @@ function assessJapanPrOnDate(
   const originalTime =
     route.route === timeProxy.route ||
     route.route === 'international-protection';
+  const pilot = pilotFor(
+    req,
+    { pr: timeProxy },
+    !originalTime && route.route !== 'j-skip',
+  );
   const needCount =
     timeProxy.route === 'general' || timeProxy.route === 'spouse' ? 2 : 1;
   const timeIds = birth
