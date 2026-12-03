@@ -62,3 +62,30 @@
 ## 4. 发现与建议
 
 - 任务 11.2 的 `packages/game/test/time-and-economy-baseline.ts` 保留历史对照。它用于约束债务、逾期等指标相对改版前的上限，重算后会把受检版本变成自己的对照。各国针对少数路径、旧字段或官方来源的手写行为断言也继续在普通测试中执行。
+
+## 合并 main（任务 175）
+
+### 1. 做了什么
+
+建议的 commit **`Test: 合入任务 175 并重算英美回归基线（任务 177）`**（PROGRESS 2561，附 `Co-Authored-By: Codex gpt-6.2-sol <noreply@openai.com>`）。本轮在 `49a89a29`（#44）的合并工作树中处理了唯一的来源夹具冲突，并把任务 175 的旧档、分享和美国旧游戏回归纳入统一重算命令。
+
+- 解决冲突并重算 `apps/web/test/fixtures/source-links-task169-inputs.json`、`apps/web/test/__snapshots__/source-page-links.test.ts.snap`。
+- 迁移 `apps/web/test/task175-compat.test.ts`，生成 `apps/web/test/__snapshots__/task175-compat.test.ts.snap`。
+- 将 `apps/web/test/fixtures/` 的 `uk-task175-origin-main.json`、`us-task175-origin-main.json` 替换为 `uk-task175-inputs.json`、`us-task175-inputs.json`。逐字节核对 8 组英国、24 组美国旧载荷和 1 份美国旧存档及结局链接。
+- 更新 `PROGRESS.md` 与 `docs/tasks/reports/177-baseline-regen.md`。本轮手工改动限于基线、测试和记录。
+
+### 2. 怎么验证的
+
+- 迁移前运行 `pnpm --filter web exec vitest run --maxWorkers=4 test/task175-compat.test.ts`，39 项通过。原逐检查对照确认英国评估差异限于 Student 主申请人的新增资金检查，美国限于假释费确认；旧游戏结局评估也通过了原指纹对照。资金检查对照 SRC-048 APP ST8–ST10、SRC-051 ST 12、SRC-052 Student: financial requirement、SRC-715 FIN 7、SRC-716 APP ST3–ST5。假释费对照 SRC-316 G-1055 Appendix B pp49–50 第 (7) 项及 SRC-319 90 FR 48317 DATES、48318 III–IV。
+- `pnpm baselines:update` 通过 404 项，写入任务 175 的 33 份快照。既有快照中只有两组来源链接变化。英国 260→266，新增六条 Student 资金引用（SRC-048、051、052、715、716）。美国 207→208，SRC-316 和 SRC-319 各细化一条定位、落点相同，另新增 SRC-319 生效日引用 `#p-4`。撤回这九处预期引用变化后回算，匹配合并前的统一快照及旧夹具指纹；现有结果也匹配任务 175 更新后的旧指纹。十二国原有 72 条评估指纹、16 个旧档场景及其余既有快照一致。
+- `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 全部通过，合计 12,342 项通过，1 项既有跳过。Web 为 3,257 项。
+- `pnpm --filter web build` 退出码 0，生成 84 个静态页面。已核对英美问卷 HTML 和 `sw.js` 的导出文件。
+- 冲突标记全文搜索、工作树与暂存区的 `git diff --check`、敏感信息检查均通过。
+
+### 3. 没做或没验证的
+
+- 浏览器、e2e、Git 暂存及合并提交待统筹完成。Git 索引仍列出原冲突文件，工作树文件已解决冲突。
+
+### 4. 发现与建议
+
+- 本轮未发现范围外问题。

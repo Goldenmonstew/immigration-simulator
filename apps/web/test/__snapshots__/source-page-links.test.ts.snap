@@ -362,8 +362,8 @@ exports[`baseline uk / old draft and share assessment / uk 1`] = `
 
 exports[`baseline uk / source link targets 1`] = `
 {
-  "count": 260,
-  "sha256": "ec8eba51cecaa7e262de6aa8cfe7163f4ecede13796d08d2ac3bcd98cafe6e6c",
+  "count": 266,
+  "sha256": "2322d503f7c666b2a384147f573dca3d89bd8d699645f510f47a80ab43cf9e0d",
 }
 `;
 
@@ -386,8 +386,8 @@ exports[`baseline us / old draft and share assessment / us 1`] = `
 
 exports[`baseline us / source link targets 1`] = `
 {
-  "count": 207,
-  "sha256": "f410879bc1983e954fdacd946b3cec20feb398c24eaf5b2fc607e8525a8d4a52",
+  "count": 208,
+  "sha256": "662c37f99fc90124ca57556deee6e7ed7f2d5f20813c4a6a9e677b544cfbbbc8",
 }
 `;
 
