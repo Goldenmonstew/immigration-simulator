@@ -1837,12 +1837,13 @@ test.each([
   { dates: ['2026-12-02'], from: undefined },
   { dates: ['2026-12-02'], from: '2026-12-01' },
 ])(
-  'review185-2 omits a negative when grant and lodgement order is unknown ($dates, from $from)',
+  'task 189 shares a dated negative without assuming grant and lodgement order ($dates, from $from)',
   ({ dates, from }) => {
     const date = '2026-12-02';
     const draft: AustraliaDraft = {
       ...datedVisitorDraft,
       simulationDate: date,
+      noFurtherStay: undefined,
       visitorEvidenceFrom: from,
       visas: [
         {
@@ -1863,9 +1864,12 @@ test.each([
 
     const encoded = encodeDraft(au, draft);
     const payload = JSON.parse(Buffer.from(encoded, 'base64url').toString());
-    expect(payload.draft.visas[0]).not.toHaveProperty('visitorWaiver');
-    expect(payload.draft.visas[0]).not.toHaveProperty(
-      'visitorWaiverConfirmedOn',
+    const dated = !!dates?.length;
+    expect(payload.draft.visas[0].visitorWaiver).toBe(
+      dated ? 'not-waived' : undefined,
+    );
+    expect(payload.draft.visas[0].visitorWaiverConfirmedOn).toEqual(
+      dated ? dates : undefined,
     );
     expect(payload.draft).not.toHaveProperty('visitorEvidenceFrom');
     const shared = decodeDraft(au, encoded)!;
@@ -1873,10 +1877,45 @@ test.each([
     for (const locale of ['en', 'zh-CN'] as const) {
       expect(au.run(shared, locale)).toEqual(au.run(local, locale));
     }
+    for (const prefix of ['#s=', '#draft=']) {
+      const hash = prefix + encoded;
+      for (const readback of [
+        linkedResultDraft(au, hash)!.draft!,
+        readWhatIfDraft(au, hash).draft!,
+      ]) {
+        expect(readback.visas?.[0].visitorWaiverConfirmedOn).toEqual(
+          dated ? dates : undefined,
+        );
+        const corrected = editField(readback, 'au-visas-0-from', '2026-12-01');
+        const shifted = { ...corrected, simulationDate: '2026-12-03' };
+        expect(status(shifted, 'AU-186-DE', 'AU-lodgement-location')).toBe(
+          'UNKNOWN',
+        );
+        const restored = { ...shifted, simulationDate: date };
+        expect(status(restored, 'AU-186-DE', 'AU-lodgement-location')).toBe(
+          dated ? 'NOT_MET' : 'UNKNOWN',
+        );
+      }
+    }
     expect(au.decodeDraft(draft)?.visas).toEqual(local.visas);
     expect(local.visas?.[0]).toMatchObject({
       visitorWaiver: 'not-waived',
       visitorWaiverConfirmedOn: dates ?? [date],
     });
+    if (dated) {
+      const origin = au.whatif.initial(shared);
+      const earlier = au.whatif.apply(shared, {
+        ...origin,
+        simulationDate: '2026-11-30',
+      });
+      const reopened = readWhatIfDraft(
+        au,
+        '#s=' + encodeDraft(au, earlier),
+      ).draft!;
+      expect(reopened.visas?.[0].visitorWaiverConfirmedOn).toEqual([date]);
+      expect(au.run(au.whatif.apply(reopened, origin), 'en')).toEqual(
+        au.run(shared, 'en'),
+      );
+    }
   },
 );

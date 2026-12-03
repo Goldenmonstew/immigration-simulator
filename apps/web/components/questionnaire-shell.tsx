@@ -51,7 +51,8 @@ export function QuestionnaireShell<D extends CountryDraft, K>({
 
   useEffect(() => {
     const open = (hash: string) => {
-      const linked = country.scenarioLinks && linkedResultDraft(country, hash);
+      const linked =
+        country.scenarioLinks && linkedResultDraft(country, hash, 'comparison');
       // NZ local edits keep evidence from other assessment windows.
       const decodeEdit =
         (country.id === 'nz' && country.decodeStoredDraft) ||

@@ -356,12 +356,13 @@ export function withoutHidden(fields: NzField[], record: Record_): Record_ {
   return kept;
 }
 
-// Keep only the questions shown for the current answers; drop empty groups.
+// Keep the questions shown for the current answers and dated trip evidence.
 function prune(
   fields: NzField[],
   record: Record_,
   keepHidden = false,
   simulationDate?: string,
+  tripHistory?: 'principal' | 'all',
 ): Record_ {
   const kept: Record_ = {};
   for (const field of fields) {
@@ -391,15 +392,31 @@ function prune(
         value as Record_,
         keepHidden,
         simulationDate,
+        tripHistory,
       );
       if (Object.keys(inner).length) kept[field.name] = inner;
     } else if (field.type === 'list') {
       const rows = value as Record_[];
+      const rowHistory =
+        field.name === 'dependants' && tripHistory === 'principal'
+          ? undefined
+          : tripHistory;
       kept[field.name] = rows.map((row) => {
-        const inner = prune(field.fields, row, keepHidden, simulationDate);
+        const inner = prune(
+          field.fields,
+          row,
+          keepHidden,
+          simulationDate,
+          rowHistory,
+        );
         if (field.name !== 'trips') return inner;
         const { departed, laterSameDayDeparture } = row;
-        if (keepHidden && isRecord(laterSameDayDeparture)) return inner;
+        if (
+          isRecord(laterSameDayDeparture) &&
+          (keepHidden ||
+            (tripHistory && Object.keys(laterSameDayDeparture).length))
+        )
+          return inner;
         // Bind a legacy answer to the saved day before any itinerary row is edited.
         const answer = keepHidden
           ? laterSameDayDeparture
@@ -449,6 +466,7 @@ export function activeNzAnswers(draft: NzDraft): NzDraft {
       answers as Record_,
       false,
       draft.simulationDate,
+      draft.goals.includes('prv') ? 'all' : 'principal',
     ) as NzAnswers,
   };
 }
@@ -872,6 +890,7 @@ function decodeNzDraftValue(
       answers,
       keepHidden,
       keepHidden ? undefined : value.simulationDate,
+      value.goals.includes('prv') ? 'all' : 'principal',
     ) as NzAnswers,
   };
   // Old completed drafts and links can contain mixed return records.

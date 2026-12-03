@@ -1,0 +1,34 @@
+# 任务 189 · 分享中的日期相关答项
+
+## 1. 做了什么
+
+| 建议的 commit | 文件与改动 |
+| --- | --- |
+| `Fix: 保留葡萄牙旧分享导入时的改期住房证据（任务 189）` | `apps/web/components/{questionnaire-shell,result-page}.tsx`、`apps/web/lib/page-result.ts`、`apps/web/test/share-backup.test.tsx`、`PROGRESS.md` 第 2740 条。共有的分享读回范围继续由葡萄牙的 `comparisonAnswers` 决定。 |
+| `Fix: 保留澳大利亚分享中的同日未获豁免确认（任务 189）` | `apps/web/lib/australia-draft.ts`、`apps/web/test/australia-questionnaire.test.tsx`、`docs/pending-details.md` 的 PD-578、`PROGRESS.md` 第 2741 条。只在所选路径适用的递交范围内增加同日确认。 |
+| `Fix: 保留新西兰分享中的同日再次离境确认（任务 189）` | `apps/web/lib/new-zealand-draft.ts`、`apps/web/test/new-zealand-questionnaire.test.tsx`、`docs/pending-details.md` 的 PD-563、`PROGRESS.md` 第 2742 条、本报告。保留已记录日期及明确的「是」「否」。 |
+
+各组附 `Co-Authored-By: Codex gpt-6.2-sol <noreply@openai.com>`。共有文件按表中相应条目暂存。
+
+| 条目 | 主线复现、改法、原文定位与回归 |
+| --- | --- |
+| 葡萄牙旧永居链接 | 在获卡后的旧版 v1 保留链接中带入住房答项，从结果页导入空存储或点继续编辑，改到获卡前。主线在导入及编辑时丢掉住房，直接从原链接做情景对比可读到住房。现在导入及编辑与情景对比共用 `comparisonAnswers`，有意撤回任务 186 审核后仅导入当前评估答项的取舍。回归 `task 189 imports and compares Portuguese legacy housing $accommodation with an $local local draft` 核对已证明、明确没有、替代证明及缺答，覆盖空本机草稿、已有本机草稿、编辑、对比和日期回切。当前保留评估与主线逐项一致，获卡前 `PT-B04` 可按实际住房答复恢复。原文见 SRC-123 art. 80(1)(d)（物理 p67）及 SRC-471 中 DR 84/2007 art. 64(1)(c)（物理 p23）。缺证明或无法判定替代证明是否可接受仍为 `UNKNOWN`，见 PD-386。 |
+| 澳大利亚逐签证确认 | 让已有明确 `not-waived` 且带确认日期的访客签证获批日与所选路径的递交日重合。主线分享滤掉状态及日期。现在分享可带 `visitorWaiver: 'not-waived'` 和 `visitorWaiverConfirmedOn` 内的该确认日期，覆盖所选路径的当前递交、对比起点或预计资格复核。此为有意撤回任务 185 第一、二轮对此类答复的过滤。回归 `task 189 shares a dated negative without assuming grant and lodgement order` 核对当前同日仍为 `UNKNOWN`，改变递交日后只用相应日期的证据，以及在更正获批日、改回已确认递交日后恢复 `NOT_MET`。SRC-069 s 46(1A)(a)–(d) 与 SRC-681 的 *Check your visa*、*After you request a waiver* 要求按个案核对签证及豁免，无法推定日内时序，见 PD-550、PD-578。 |
+| 新西兰同日再次离境 | 确认同日返境后是否再次离境，移动行程日期或给未返境行程补上返境日。主线链接滤掉历史日期或已不适用的「否」。现在链接可带保留行程的 `laterSameDayDeparture` 日期到布尔值记录，包含已改期和补返境日后暂不适用的确认，覆盖主申请人及所选 PRV 路径的随同申请人。此为有意撤回任务 185 第一、二轮对此类答复的过滤。回归 `task 189 shares dated confirmations for the retained trips`、`task 189 restores a dated confirmation after clearing an added return date` 和既有 `task 185 reopens the same-day departure question when the date changes` 核对当前结果与主线一致、改回日期或撤掉返境日后恢复答复、所选路径和保留申请人的范围。SRC-676 RV2.5(a)(ii)、RV2.5.1 与 SRC-679 RV1.15.5 以实际居留和出入境记录为依据。个案日内顺序缺证继续按 PD-563 输出 `UNKNOWN`，可按 SRC-705 的 *Tell us what you need → I would like to request* 查询记录。 |
+
+## 2. 怎么验证的
+
+- 在应用实现与 `origin/main` 的 `b58f4067` 一致时运行针对性用例，复现上述三处证据丢失。用该版本为 75 组输入生成旧链接，逐项重放双语的评估、旧草稿、`#s=` 和 `#draft=` 回读。2,398 份现有评估结果和两处无结果状态均一致。回归直接断言评估、载荷、导入、改期和回切行为，临时对照输出留在 `<scratchpad>`。
+- 已逐页核实葡萄牙两份 PDF 与澳新官方原文的对应段落，七份归档文件的 SHA-256 与 SOURCES 登记一致。
+- `pnpm baselines:update` 通过，Web 367 项、引擎 33 项、游戏 4 项。葡萄牙、澳大利亚、新西兰及其他国家的既有指纹、旧草稿和游戏快照均无差异。
+- 全量初跑发现随同申请人删除用例读取空列表时出错。修正测试辅助代码后，新西兰相关 8 项通过。重跑 `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 退出码为 0，Vitest 通过 12,739 项，跳过 1 项既有测试，仓库脚本通过 34 项。
+- `pnpm --filter web... --workspace-concurrency=1 build` 退出码为 0，生成 84 个静态页面。三国各自的问卷、结果及对比页面共九份 HTML，均存在且非空。
+- `git diff --check`、`node scripts/check-sensitive.mjs --all` 及新报告文本的单独扫描均通过。
+
+## 3. 没做或没验证的
+
+- Git 暂存、提交及浏览器和 e2e（端口 4573）交由统筹。复用现有官方档案、政策参数和待确认记录，本次无需新分配 SRC 或 PD。
+
+## 4. 发现与建议
+
+- 已经生成且未携带相关确认的旧链接仍可评估。若接收方改期后缺少证据，需补答，或由发送方从仍有确认的原草稿重新分享。

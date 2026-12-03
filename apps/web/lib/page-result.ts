@@ -56,9 +56,8 @@ export function readPageResult<D extends CountryDraft, K>(
     // A scenario link can open or reopen while another tab owns the local draft.
     const opening = shared && mode !== 'refresh';
     const importing = opening && country.id !== 'uk' && !hasDraft(country);
-    // A link carries only the answers shown; opening one made from the local
-    // draft keeps that draft and the answers it hides. The questionnaire's
-    // step and completion flag are not answers.
+    // Compare the current assessment answers when deciding if a saved draft
+    // matches the link. Step and completion are not answers.
     const answers = (value: D) =>
       JSON.stringify({
         ...(country.activeAnswers?.(value) ?? value),
@@ -102,7 +101,7 @@ export function readPageResult<D extends CountryDraft, K>(
   if (source === null) return assess(draftStorage(country).draft);
   if (!shared) return assess(country.restoreStoredDraft?.(source) ?? source);
   try {
-    return assess(decodeDraft(country, source, 'show-correction'));
+    return assess(decodeDraft(country, source, 'show-correction', 'comparison'));
   } catch {
     // A malformed external scenario must not replace the saved draft.
     return {};
