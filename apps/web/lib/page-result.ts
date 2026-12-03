@@ -55,7 +55,7 @@ export function readPageResult<D extends CountryDraft, K>(
     const result = cached || country.run(draft, locale);
     // A scenario link can open or reopen while another tab owns the local draft.
     const opening = shared && mode !== 'refresh';
-    const importing = opening && (!country.scenarioLinks || !hasDraft(country));
+    const importing = opening && country.id !== 'uk' && !hasDraft(country);
     // A link carries only the answers shown; opening one made from the local
     // draft keeps that draft and the answers it hides. The questionnaire's
     // step and completion flag are not answers.

@@ -25,6 +25,8 @@ export default function SimulatePage() {
     dispatch,
     ready,
     storageAvailable,
+    editHash,
+    screeningStopped,
     errors,
     setErrors,
     heading,
@@ -90,7 +92,13 @@ export default function SimulatePage() {
               }
               role="status"
             >
-              {t(storageAvailable ? 'form.saved' : 'form.storageUnavailable')}
+              {t(
+                !storageAvailable
+                  ? 'form.storageUnavailable'
+                  : editHash !== undefined
+                    ? 'form.editResult'
+                    : 'form.saved',
+              )}
             </p>
             <form onSubmit={submit} noValidate autoComplete="off">
               {Object.keys(errors).length > 0 && (
@@ -122,7 +130,8 @@ export default function SimulatePage() {
               <div className={site.actions}>
                 <button type="submit" className={site.button}>
                   {t(
-                    position === sequence.length - 1
+                    position === sequence.length - 1 ||
+                      (editHash !== undefined && screeningStopped)
                       ? editingPrincipal
                         ? 'principal.finish'
                         : 'form.results'

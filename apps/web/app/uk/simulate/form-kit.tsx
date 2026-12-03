@@ -24,7 +24,18 @@ import {
   shortCircuitKeys,
 } from '../../../lib/questionnaire';
 import type { Draft, Errors, ScreeningKey } from '../../../lib/questionnaire';
-import { draftStorage, rememberResult } from '../../../lib/storage';
+import {
+  linkedResultDraft,
+  readResultEdit,
+  storeResultEdit,
+  takeResultEdit,
+  watchScenarioHash,
+} from '../../../lib/share';
+import {
+  draftStorage,
+  rememberResult,
+  saveBeforeShare,
+} from '../../../lib/storage';
 import { ukModule } from '../../../lib/uk-module';
 import styles from '../../simulate/form.module.css';
 
@@ -41,6 +52,7 @@ export function useFormKit() {
   const [storageAvailable, setStorageAvailable] = useState(true);
   const [errors, setErrors] = useState<Errors>({});
   const [compactRoutes, setCompactRoutes] = useState(false);
+  const [editHash, setEditHash] = useState<string>();
   const heading = useRef<HTMLHeadingElement>(null);
   // A saved draft that could not be read is kept until the user edits.
   const keepRejected = useRef(false);
@@ -62,30 +74,46 @@ export function useFormKit() {
   }, []);
 
   useEffect(() => {
-    const stored = draftStorage(ukModule);
-    if (stored.draft) {
-      dispatch({
-        type: 'restore',
-        draft: stored.draft,
-      });
-      // A completed draft reopened for correction shows why at once.
-      const restored = draftReducer(stored.draft, {
-        type: 'restore',
-        draft: stored.draft,
-      });
-      if (stored.draft.completed && !restored.completed)
-        setErrors(ukModule.validateStep(activePersonDraft(restored)));
-    }
-    keepRejected.current = !!stored.rejected;
-    setStorageAvailable(stored.available);
-    setReady(true);
+    const open = (hash: string) => {
+      const linked = linkedResultDraft(ukModule, hash);
+      setErrors({});
+      setEditHash(linked ? hash : undefined);
+      if (linked) {
+        const resumed = ukModule.decodeDraft(readResultEdit(hash));
+        const shared =
+          ukModule.decodeDraft(takeResultEdit(hash)) ?? linked.draft;
+        const next = resumed ?? {
+          ...(shared ?? ukModule.createDraft()),
+          step: 0,
+          completed: false,
+        };
+        storeResultEdit(ukModule, hash, next);
+        dispatch({ type: 'restore', draft: next });
+        setStorageAvailable(true);
+      } else {
+        const stored = draftStorage(ukModule);
+        const next = stored.draft ?? ukModule.createDraft();
+        const restored = draftReducer(next, { type: 'restore', draft: next });
+        if (next.completed && !restored.completed)
+          setErrors(ukModule.validateStep(activePersonDraft(restored)));
+        keepRejected.current = !!stored.rejected;
+        dispatch({ type: 'restore', draft: restored });
+        setStorageAvailable(stored.available);
+      }
+      setReady(true);
+    };
+    open(window.location.hash);
+    return watchScenarioHash(open);
   }, []);
 
   useEffect(() => {
     if (!ready) return;
-    if (keepRejected.current) keepRejected.current = false;
+    if (editHash !== undefined) {
+      if (readResultEdit(editHash) !== undefined)
+        storeResultEdit(ukModule, editHash, draft);
+    } else if (keepRejected.current) keepRejected.current = false;
     else setStorageAvailable(draftStorage(ukModule, draft).available);
-  }, [draft, ready]);
+  }, [draft, editHash, ready]);
 
   useEffect(() => {
     if (ready) heading.current?.focus();
@@ -109,7 +137,25 @@ export function useFormKit() {
   const finish = (value: Draft) => {
     const completed = { ...value, completed: true };
     const result = ukModule.run(completed, locale);
-    setStorageAvailable(draftStorage(ukModule, completed).available);
+    if (editHash !== undefined) {
+      const previous = draftStorage(ukModule);
+      if (
+        !previous.available ||
+        previous.rejected ||
+        (previous.draft &&
+          !saveBeforeShare(
+            ukModule,
+            t('scenarios.beforeShare'),
+            previous.draft,
+          ))
+      ) {
+        setStorageAvailable(false);
+        return;
+      }
+    }
+    const saved = draftStorage(ukModule, completed).available;
+    setStorageAvailable(saved);
+    if (editHash !== undefined && !saved) return;
     rememberResult(ukModule, completed, result, locale);
     dispatch({ type: 'restore', draft: completed });
     router.push(countryPath('uk', 'result'));
@@ -118,6 +164,7 @@ export function useFormKit() {
     if (
       answer === 'yes' &&
       key === 'criminality' &&
+      editHash === undefined &&
       !independentPartnerScreening
     ) {
       finish(draftReducer(draft, { type: 'screening', key, answer }));
@@ -125,13 +172,13 @@ export function useFormKit() {
   };
   const independentPartnerScreening =
     editingPrincipal && assessesSettledWorkerPartner(draft);
+  const screeningStopped =
+    active.step === 1 &&
+    !independentPartnerScreening &&
+    shortCircuitKeys.some((key) => active.screening[key] === 'yes');
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    if (
-      active.step === 1 &&
-      !independentPartnerScreening &&
-      shortCircuitKeys.some((key) => active.screening[key] === 'yes')
-    ) {
+    if (screeningStopped) {
       finish(draft);
       return;
     }
@@ -198,6 +245,8 @@ export function useFormKit() {
     ready,
     setReady,
     storageAvailable,
+    editHash,
+    screeningStopped,
     setStorageAvailable,
     errors,
     setErrors,

@@ -779,6 +779,45 @@ test('a shared result keeps its scenario for comparison and editing after anothe
   ]);
 });
 
+test('remounting a Japanese shared result after midnight refreshes when the tab becomes visible', async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(new Date('2026-11-23T23:59:00Z'));
+  await page.goto(deemedShare);
+  const main = page.getByRole('main');
+  const planned = zhCN['jp.result.plannedDeparture'].replace(
+    '{date}',
+    departure,
+  );
+  const actual = zhCN['jp.result.confirmDeparture'].replace(
+    '{date}',
+    departure,
+  );
+  await expect(main).toContainText(planned);
+  await main
+    .getByRole('link', { name: zhCN['whatif.title'], exact: true })
+    .first()
+    .click();
+  await expect(page.locator('#jp-whatif-deemed')).toHaveValue('2026-11-27');
+  const setVisibility = (state: DocumentVisibilityState) =>
+    page.evaluate((state) => {
+      Object.defineProperty(document, 'visibilityState', {
+        configurable: true,
+        value: state,
+      });
+      document.dispatchEvent(new Event('visibilitychange'));
+    }, state);
+  await setVisibility('hidden');
+  await page.clock.setFixedTime(new Date('2026-11-24T00:01:00Z'));
+  await main
+    .getByRole('link', { name: zhCN['whatif.back'], exact: true })
+    .click();
+  await expect(main).toContainText(planned);
+  await setVisibility('visible');
+  await expect(main).toContainText(actual);
+  await expect(main).not.toContainText(planned);
+});
+
 test.describe('device in Japan', () => {
   test.use({ timezoneId: 'Asia/Tokyo' });
 

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { zhCN } from '../../web/i18n/zh-CN';
 import {
   characters,
   dismissCards,
@@ -277,8 +278,15 @@ test('leaving the UK ends the game with life memories and a simulator link', asy
   });
   // A link styled as a button keeps the button's white text.
   await expect(timelineLink).toHaveCSS('color', 'rgb(255, 255, 255)');
+  const localDraft = () =>
+    page.evaluate(() => localStorage.getItem('uk-immigration-draft-v1'));
+  const before = await localDraft();
   await timelineLink.click();
   await expect(
     page.getByRole('heading', { name: '你的路径模拟' }),
   ).toBeVisible();
+  await expect(
+    page.getByRole('main').getByText(zhCN['share.viewing'], { exact: true }),
+  ).toBeVisible();
+  expect(await localDraft()).toBe(before);
 });
