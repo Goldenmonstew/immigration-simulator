@@ -30,6 +30,7 @@ import {
 } from '../lib/australia-fields';
 import { decodeDraft, encodeDraft, linkedResultDraft } from '../lib/share';
 import { draftStorage } from '../lib/storage';
+import { readWhatIfDraft } from '../lib/whatif';
 
 // Capture each rendered control's change handler by its id.
 const fields = new Map<
@@ -1586,3 +1587,132 @@ test.each(['zh-CN', 'en'] as const)(
     expect(markup).not.toContain(t('au.option.visitor-waived-general', locale));
   },
 );
+
+test('task 185 restores dated visitor evidence from a comparison shared before grant', () => {
+  const start: AustraliaDraft = {
+    ...datedVisitorDraft,
+    pathway: 'AU-186-DE',
+    firstArrival: '2026-11-29',
+    visas: [
+      {
+        subclass: '601',
+        from: '2026-11-30',
+        visitorApplicationDate: '2026-11-28',
+      },
+    ],
+  };
+  const confirmed = editField(start, 'au-visas-0-visitorWaiver', 'not-waived');
+  const check = (draft: AustraliaDraft) =>
+    status(draft, 'AU-186-DE', 'AU-lodgement-location');
+  expect(check(confirmed)).toBe('NOT_MET');
+  const compare = au.whatif!;
+  const original = compare.initial(confirmed);
+  const unconfirmedDate = compare.apply(confirmed, {
+    ...original,
+    simulationDate: '2026-12-03',
+  });
+  expect(check(unconfirmedDate)).toBe('UNKNOWN');
+  const reShared = decodeDraft(au, encodeDraft(au, unconfirmedDate))!;
+  for (const source of [confirmed, reShared]) {
+    const earlier = compare.apply(source, {
+      ...original,
+      simulationDate: '2026-11-29',
+    });
+    expect(compare.validate(earlier, compare.initial(earlier))).toEqual({});
+    const withoutEvidence = {
+      ...earlier,
+      visas: [{ subclass: '601' as const, from: '2026-11-30' }],
+    };
+    expect(form(earlier)).not.toContain('au-visas-0-visitorWaiver');
+    for (const locale of ['en', 'zh-CN'] as const) {
+      expect(au.run(earlier, locale)).toEqual(au.run(withoutEvidence, locale));
+      for (const prefix of ['#s=', '#draft=']) {
+        const shared = readWhatIfDraft(
+          au,
+          prefix + encodeDraft(au, earlier),
+        ).draft!;
+        expect(au.run(shared, locale)).toEqual(au.run(earlier, locale));
+        const restored = compare.apply(shared, original);
+        expect(check(restored)).toBe('NOT_MET');
+        expect(au.run(restored, locale)).toEqual(au.run(confirmed, locale));
+      }
+    }
+  }
+});
+
+test('task 185 shares only the selected lodgement confirmations and keeps both locally', () => {
+  const start: AustraliaDraft = {
+    ...datedVisitorDraft,
+    pathway: undefined,
+    simulationDate: '2026-12-03',
+    partnerApplication: { stream: 'onshore', lodged: '2026-12-01' },
+    visas: [
+      {
+        subclass: '601',
+        from: '2026-11-30',
+        visitorApplicationDate: '2026-11-28',
+      },
+    ],
+  };
+  const historical = editField(
+    { ...start, step: 5 },
+    'au-visas-0-visitorWaiver',
+    'not-waived',
+  );
+  const both = editField(
+    { ...historical, step: 0 },
+    'au-visas-0-visitorWaiver',
+    'not-waived',
+  );
+  const partnerDate = start.partnerApplication!.lodged;
+  expect(both.visas?.[0].visitorWaiverConfirmedOn).toEqual([
+    partnerDate,
+    start.simulationDate,
+  ]);
+  for (const [pathway, dates] of [
+    ['AU-186-DE', [start.simulationDate]],
+    ['AU-PARTNER', [partnerDate]],
+    [undefined, [partnerDate, start.simulationDate]],
+  ] as const) {
+    const selected = { ...both, pathway };
+    const encoded = encodeDraft(au, selected);
+    const payload = JSON.parse(Buffer.from(encoded, 'base64url').toString());
+    expect(payload.draft.visas[0].visitorWaiverConfirmedOn).toEqual(dates);
+    const shared = decodeDraft(au, encoded)!;
+    expect(au.run(shared, 'en')).toEqual(au.run(selected, 'en'));
+    expect(
+      au.decodeDraft(selected)?.visas?.[0].visitorWaiverConfirmedOn,
+    ).toEqual([partnerDate, start.simulationDate]);
+  }
+});
+
+test('task 185 retains a dated visitor waiver decision in the earlier comparison link', () => {
+  const draft: AustraliaDraft = {
+    ...datedVisitorDraft,
+    simulationDate: '2026-12-03',
+  };
+  const compare = au.whatif!;
+  const original = compare.initial(draft);
+  for (const visitorWaiverDate of ['2026-12-02', undefined]) {
+    const source = {
+      ...draft,
+      visas: [{ ...draft.visas![0], visitorWaiverDate }],
+    };
+    const earlier = compare.apply(source, {
+      ...original,
+      simulationDate: '2026-11-28',
+    });
+    const shared = decodeDraft(au, encodeDraft(au, earlier))!;
+    expect(shared.visas?.[0].visitorWaiverDate).toBe(visitorWaiverDate);
+    expect(shared.visas?.[0].visitorWaiver).toBe(
+      visitorWaiverDate ? 'waived-general' : undefined,
+    );
+    if (visitorWaiverDate) {
+      const restored = compare.apply(shared, original);
+      expect(status(restored, 'AU-186-DE', 'AU-lodgement-location')).toBe(
+        'MET',
+      );
+      expect(au.run(restored, 'en')).toEqual(au.run(source, 'en'));
+    }
+  }
+});

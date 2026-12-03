@@ -158,16 +158,31 @@ export function australiaVisitorVisaFields(
   };
 }
 
-export function australiaActiveVisitorVisas(r: VisitorScope) {
+export function australiaActiveVisitorVisas(
+  r: VisitorScope,
+  comparisonFrom?: IsoDate,
+) {
+  const previous = comparisonFrom
+    ? { ...r, simulationDate: comparisonFrom }
+    : undefined;
   return r.visas?.map((visa) => {
     const { application, waiverAnswer, waiverDate } =
       australiaVisitorVisaFields(r, visa);
+    // A comparison can share dated evidence for its starting lodgement.
+    // Assessment still reads only the evidence applicable to its own date.
+    const earlier = previous && australiaVisitorVisaFields(previous, visa);
+    const keepApproval = earlier?.waiverDate && !!visa.visitorWaiverDate;
+    const keepNonGrant =
+      visa.visitorWaiver === 'not-waived' &&
+      earlier?.nonGrantDates.length &&
+      visa.visitorWaiverConfirmedOn?.length;
     const row = { ...visa };
-    if (!application) delete row.visitorApplicationDate;
-    if (!waiverAnswer) delete row.visitorWaiver;
-    if (!waiverDate) delete row.visitorWaiverDate;
-    if (!waiverAnswer || row.visitorWaiver !== 'not-waived')
-      delete row.visitorWaiverConfirmedOn;
+    if (!application && !earlier?.application)
+      delete row.visitorApplicationDate;
+    if (!waiverAnswer && !keepApproval && !keepNonGrant)
+      delete row.visitorWaiver;
+    if (!waiverDate && !keepApproval) delete row.visitorWaiverDate;
+    if (row.visitorWaiver !== 'not-waived') delete row.visitorWaiverConfirmedOn;
     return row;
   });
 }

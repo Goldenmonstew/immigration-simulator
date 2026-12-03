@@ -1,6 +1,10 @@
 'use client';
 
-import { nzWindowMatches } from '@uk-immigration/engine';
+import {
+  nzLaterSameDayDepartureAnswer,
+  nzWindowMatches,
+  type NzTrip,
+} from '@uk-immigration/engine';
 import type { TranslationKey } from '../../../i18n';
 import { nzFormZh } from '../../../i18n/countries/new-zealand-form';
 import { useTranslation } from '../../../i18n/locale';
@@ -13,6 +17,7 @@ import {
   type NzField,
   type NzOption,
 } from '../../../lib/new-zealand-fields';
+import { validDate } from '../../../lib/questionnaire';
 import { Field } from '../../simulate/field';
 import form from '../../simulate/form.module.css';
 import site from '../../site.module.css';
@@ -32,6 +37,23 @@ const hintFor = (label: string) =>
   Object.hasOwn(nzFormZh, `nz.h.${label}`) ? key(`nz.h.${label}`) : undefined;
 const optionKey = (field: { set?: string }, option: NzOption) =>
   key(`nz.o.${field.set ? field.set + '.' : ''}${option}`);
+
+function editTripRow(row: Answers, next: Answers, shown: boolean | undefined) {
+  const { departed } = row;
+  const stored = row.laterSameDayDeparture as NzTrip['laterSameDayDeparture'];
+  const history = typeof stored === 'boolean' ? {} : { ...stored };
+  if (typeof departed === 'string' && validDate(departed)) {
+    if (typeof stored === 'boolean') history[departed] = stored;
+    if (next.laterSameDayDeparture !== shown) {
+      if (typeof next.laterSameDayDeparture === 'boolean')
+        history[departed] = next.laterSameDayDeparture;
+      else delete history[departed];
+    }
+  }
+  if (Object.keys(history).length) next.laterSameDayDeparture = history;
+  else delete next.laterSameDayDeparture;
+  return next;
+}
 
 export function NzFields(props: FieldsProps) {
   const change = (record: Answers) =>
@@ -135,41 +157,57 @@ function Question({
   }
   if (field.type === 'list') {
     const rows = (value ?? []) as Answers[];
+    const trips = field.name === 'trips';
     return (
       <fieldset className={form.fieldset} aria-describedby={described}>
         {legend}
-        {rows.map((row, i) => (
-          <fieldset key={i} className={form.entry}>
-            <legend>
-              {label} {i + 1}
-            </legend>
-            <NzFields
-              fields={nzTripRowFields(field.fields, rows, row)}
-              values={row}
-              prefix={`${id}-${i}`}
-              simulationDate={simulationDate}
-              errors={errors}
-              change={(next) =>
-                set(rows.map((old, index) => (index === i ? next : old)))
-              }
-            />
-            <button
-              type="button"
-              className={form.remove}
-              // Removing the last row leaves the list unanswered; only the
-              // button below confirms that there are none.
-              onClick={() =>
-                set(
-                  rows.length === 1
-                    ? undefined
-                    : rows.filter((_, index) => index !== i),
-                )
-              }
-            >
-              {t('nz.form.remove')} · {label} {i + 1}
-            </button>
-          </fieldset>
-        ))}
+        {rows.map((row, i) => {
+          const sameDayAnswer = trips
+            ? nzLaterSameDayDepartureAnswer(rows, row)
+            : undefined;
+          return (
+            <fieldset key={i} className={form.entry}>
+              <legend>
+                {label} {i + 1}
+              </legend>
+              <NzFields
+                fields={nzTripRowFields(field.fields, rows, row)}
+                values={
+                  trips ? { ...row, laterSameDayDeparture: sameDayAnswer } : row
+                }
+                prefix={`${id}-${i}`}
+                simulationDate={simulationDate}
+                errors={errors}
+                change={(next) =>
+                  set(
+                    rows.map((old, index) =>
+                      index !== i
+                        ? old
+                        : trips
+                          ? editTripRow(row, next, sameDayAnswer)
+                          : next,
+                    ),
+                  )
+                }
+              />
+              <button
+                type="button"
+                className={form.remove}
+                // Removing the last row leaves the list unanswered; only the
+                // button below confirms that there are none.
+                onClick={() =>
+                  set(
+                    rows.length === 1
+                      ? undefined
+                      : rows.filter((_, index) => index !== i),
+                  )
+                }
+              >
+                {t('nz.form.remove')} · {label} {i + 1}
+              </button>
+            </fieldset>
+          );
+        })}
         {Array.isArray(value) && !rows.length && (
           <p>{t('nz.form.emptyConfirmed')}</p>
         )}

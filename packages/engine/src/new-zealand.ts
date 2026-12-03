@@ -23,8 +23,8 @@ export type NzResidentCategory = (typeof NZ_RESIDENT_CATEGORIES)[number];
 export interface NzTrip {
   departed: IsoDate;
   returned?: IsoDate;
-  /** This trip began after a separate return on its departure date. */
-  laterSameDayDeparture?: boolean;
+  /** Whether this trip began after a separate return, keyed by the confirmed day. */
+  laterSameDayDeparture?: boolean | Partial<Record<IsoDate, boolean>>;
 }
 
 export function nzTripAwayOn({ departed, returned }: NzTrip, on: IsoDate) {
@@ -37,15 +37,29 @@ type TripDates = {
   laterSameDayDeparture?: unknown;
 };
 
+function recordedSameDayDeparture(row: TripDates): boolean | undefined {
+  const { departed, laterSameDayDeparture } = row;
+  // An older record answered for the departure date in the saved row.
+  if (typeof laterSameDayDeparture === 'boolean') return laterSameDayDeparture;
+  if (
+    typeof departed === 'string' &&
+    laterSameDayDeparture &&
+    typeof laterSameDayDeparture === 'object'
+  ) {
+    const answer = (laterSameDayDeparture as Record<string, unknown>)[departed];
+    if (typeof answer === 'boolean') return answer;
+  }
+}
+
 export function nzLaterSameDayDepartureApplies(
   trips: readonly TripDates[],
   row: TripDates,
 ) {
-  const { departed, returned, laterSameDayDeparture } = row;
+  const { departed, returned } = row;
   return (
     typeof departed === 'string' &&
     departed !== '' &&
-    (returned === undefined || typeof laterSameDayDeparture === 'boolean') &&
+    (returned === undefined || recordedSameDayDeparture(row) !== undefined) &&
     trips.some(
       (trip) =>
         trip !== row &&
@@ -53,6 +67,15 @@ export function nzLaterSameDayDepartureApplies(
         trip.returned === departed,
     )
   );
+}
+
+export function nzLaterSameDayDepartureAnswer(
+  trips: readonly TripDates[],
+  row: TripDates,
+) {
+  return nzLaterSameDayDepartureApplies(trips, row)
+    ? recordedSameDayDeparture(row)
+    : undefined;
 }
 
 export function nzMixedReturnDepartures(trips: readonly NzTrip[] = []) {
@@ -71,8 +94,7 @@ export function nzMixedReturnDepartures(trips: readonly NzTrip[] = []) {
           open.returned === undefined &&
           returnedDepartures.has(open.departed) &&
           (returnedDepartures.get(open.departed) ||
-            open.laterSameDayDeparture !== true ||
-            !nzLaterSameDayDepartureApplies(trips, open)),
+            nzLaterSameDayDepartureAnswer(trips, open) !== true),
       )
       .map(({ departed }) => departed),
   );

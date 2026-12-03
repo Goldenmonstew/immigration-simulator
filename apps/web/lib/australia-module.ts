@@ -10,6 +10,7 @@ import {
   activeAustraliaAnswers,
   createAustraliaDraft,
   decodeAustraliaDraft,
+  sharedAustraliaAnswers,
   validateAustraliaStep,
   type AustraliaDraft,
 } from './australia-draft';
@@ -58,7 +59,7 @@ export const australiaModule: CountryModule<AustraliaDraft, AustraliaWhatIf> = {
   version: 1,
   scenarioLinks: true,
   createDraft: createAustraliaDraft,
-  activeAnswers: activeAustraliaAnswers,
+  activeAnswers: sharedAustraliaAnswers,
   validateStep: validateAustraliaStep,
   decodeDraft: decodeAustraliaDraft,
   incompleteResultMessage(_draft, locale) {

@@ -1951,3 +1951,11 @@
 | --- | --- | --- |
 | 2560 | 用定向 Vitest 重算十二国评估、来源链接、旧档及游戏基线。合并重复迁移用例，保留旧输入及行为断言。CI 失败按国家和类别提示更新命令。 | `apps/web/test/`、`packages/engine/test/bilingual.test.ts`、`packages/game/test/content-pack-baseline.test.ts`、`package.json`、`.github/workflows/ci.yml`、`AGENTS.md`、任务报告 |
 | 2561 | 合并 main 的任务 175，按统一命令重算英美来源链接，迁移英美旧草稿、分享及美国旧游戏回归，核对来源与评估差异。 | `apps/web/test/{task175-compat.test.ts,fixtures/,__snapshots__/}`、`docs/tasks/reports/177-baseline-regen.md` |
+
+## 2026-12-03 任务 185
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 2660 | 澳大利亚对比改到访客签获批前仍可分享原递交日的逐签证日期证据，改回原日恢复评估。 | `packages/engine/src/australia-check.ts`、澳大利亚草稿、模块、对比与问卷测试 |
+| 2661 | 澳大利亚单路径分享按递交范围过滤历史 820 与拟递交的确认日期，本机草稿保留。 | 澳大利亚草稿与问卷测试、`docs/pending-details.md`（PD-578） |
+| 2662 | 新西兰同日先返后离的答复绑定离境日，改期后对主申与随同申请人重新询问，补旧草稿和分享回归。 | 新西兰引擎、问卷、草稿、对比与测试、`docs/pending-details.md`（PD-563）、任务 185 报告 |

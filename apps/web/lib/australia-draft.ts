@@ -34,6 +34,8 @@ import { today, validDate } from './questionnaire';
 export interface AustraliaDraft
   extends CountryDraft, Omit<AuFullRequest, 'locale'> {
   noTrips?: boolean;
+  /** The original lodgement date of visitor evidence kept by a comparison. */
+  visitorEvidenceFrom?: string;
 }
 
 export function createAustraliaDraft(): AustraliaDraft {
@@ -86,6 +88,7 @@ const stepAnswers: Record<number, (keyof AustraliaDraft)[]> = {
 export function activeAustraliaAnswers(draft: AustraliaDraft): AustraliaDraft {
   const visible = new Set(australiaSteps(draft).map(({ step }) => step));
   const next = { ...draft };
+  delete next.visitorEvidenceFrom;
   for (const [step, keys] of Object.entries(stepAnswers))
     if (!visible.has(Number(step))) for (const key of keys) delete next[key];
   if (!australiaGeneralNoFurtherStayField(draft)) delete next.noFurtherStay;
@@ -118,6 +121,50 @@ export function activeAustraliaAnswers(draft: AustraliaDraft): AustraliaDraft {
     if (evidenceField !== 'partnerOffshoreStandardFeeConfirmedOn')
       delete fees.partnerOffshoreStandardFeeConfirmedOn;
     next.fees = Object.keys(fees).length ? fees : undefined;
+  }
+  return next;
+}
+
+export function sharedAustraliaAnswers(draft: AustraliaDraft): AustraliaDraft {
+  const next = activeAustraliaAnswers(draft);
+  if (!next.visas) return next;
+  if (draft.visitorEvidenceFrom) {
+    const comparisonVisas = australiaActiveVisitorVisas(
+      draft,
+      draft.visitorEvidenceFrom,
+    )!;
+    if (
+      comparisonVisas.some((visa, i) => {
+        const current = next.visas![i];
+        return (
+          visa.visitorApplicationDate !== current.visitorApplicationDate ||
+          visa.visitorWaiver !== current.visitorWaiver ||
+          visa.visitorWaiverDate !== current.visitorWaiverDate
+        );
+      })
+    ) {
+      next.visas = comparisonVisas;
+      next.visitorEvidenceFrom = draft.visitorEvidenceFrom;
+    }
+  }
+  const partnerDate = draft.partnerApplication?.lodged;
+  const onlyPartner = draft.pathway === 'AU-PARTNER';
+  if (
+    draft.pathway &&
+    partnerDate &&
+    (onlyPartner ||
+      partnerDate < draft.simulationDate ||
+      (draft.visitorEvidenceFrom && partnerDate < draft.visitorEvidenceFrom))
+  ) {
+    for (const visa of next.visas) {
+      if (visa.visitorWaiverConfirmedOn)
+        visa.visitorWaiverConfirmedOn = visa.visitorWaiverConfirmedOn.filter(
+          (date) =>
+            onlyPartner
+              ? date === partnerDate
+              : date !== partnerDate || date === draft.simulationDate,
+        );
+    }
   }
   return next;
 }
@@ -644,7 +691,10 @@ export function decodeAustraliaDraft(
     value.step >= stepTitles.length ||
     typeof value.completed !== 'boolean' ||
     typeof value.simulationDate !== 'string' ||
-    (value.noTrips !== undefined && typeof value.noTrips !== 'boolean')
+    (value.noTrips !== undefined && typeof value.noTrips !== 'boolean') ||
+    (value.visitorEvidenceFrom !== undefined &&
+      (typeof value.visitorEvidenceFrom !== 'string' ||
+        !validDate(value.visitorEvidenceFrom)))
   )
     return undefined;
 

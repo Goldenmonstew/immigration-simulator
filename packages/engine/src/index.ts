@@ -370,6 +370,7 @@ export {
   nzLocationOn,
 } from './new-zealand-resident';
 export {
+  nzLaterSameDayDepartureAnswer,
   nzLaterSameDayDepartureApplies,
   nzMixedReturnDepartures,
   nzTripAwayOn,

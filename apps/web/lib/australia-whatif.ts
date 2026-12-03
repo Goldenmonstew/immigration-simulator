@@ -17,6 +17,7 @@ import {
   activeAustraliaAnswers,
   bindLegacyVisitorNonGrants,
   australiaSteps,
+  sharedAustraliaAnswers,
   validateAustraliaStep,
   type AustraliaDraft,
 } from './australia-draft';
@@ -207,8 +208,11 @@ export const australiaWhatIf: CountryWhatIf<AustraliaDraft, AustraliaWhatIf> = {
       simulationDate,
       noTrips: knobs.noTrips || undefined,
     };
-    if (draft.visas && simulationDate !== draft.simulationDate)
+    if (draft.visas && simulationDate !== draft.simulationDate) {
       next.visas = bindLegacyVisitorNonGrants(draft);
+      next.visitorEvidenceFrom =
+        draft.visitorEvidenceFrom ?? draft.simulationDate;
+    }
 
     if (knobs.ieltsBand !== undefined) {
       const band = knobs.ieltsBand;
@@ -290,8 +294,7 @@ export const australiaWhatIf: CountryWhatIf<AustraliaDraft, AustraliaWhatIf> = {
       };
     }
 
-    // Reassess dated evidence after applying the assumptions to the local draft.
-    return activeAustraliaAnswers(next);
+    return sharedAustraliaAnswers(next);
   },
   validate(afterDraft, knobs) {
     const errors: Record<string, TranslationKey> = {};

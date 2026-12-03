@@ -1,6 +1,6 @@
 import {
   nzAustralianPrvApplies,
-  nzLaterSameDayDepartureApplies,
+  nzLaterSameDayDepartureAnswer,
   nzMixedReturnDepartures,
   nzPrvCommitmentsApply,
   nzTripAwayOn,
@@ -398,7 +398,7 @@ function prune(
       const rows = value as Record_[];
       kept[field.name] = rows.map((row) =>
         prune(
-          nzTripRowFields(field.fields, rows, row),
+          nzTripRowFields(field.fields, rows, row, true),
           row,
           keepHidden,
           simulationDate,
@@ -554,7 +554,17 @@ function checkFields(
         }
         break;
       case 'boolean':
-        if (typeof value !== 'boolean') invalid();
+        if (
+          typeof value !== 'boolean' &&
+          !(
+            field.name === 'laterSameDayDeparture' &&
+            isRecord(value) &&
+            Object.entries(value).every(
+              ([day, answer]) => validDate(day) && typeof answer === 'boolean',
+            )
+          )
+        )
+          invalid();
         break;
       case 'text':
         if (typeof value !== 'string') invalid();
@@ -726,8 +736,7 @@ export function nzLocationWarning(draft: NzDraft): TranslationKey | undefined {
       (trip) =>
         trip.departed === on &&
         trip.returned === undefined &&
-        trip.laterSameDayDeparture === true &&
-        nzLaterSameDayDepartureApplies(trips, trip),
+        nzLaterSameDayDepartureAnswer(trips, trip) === true,
     ) &&
     trips.some(({ returned }) => returned === on)
   )

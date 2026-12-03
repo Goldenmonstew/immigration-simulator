@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { evaluateNewZealand, type NzRequest } from '../src/new-zealand';
+import {
+  evaluateNewZealand,
+  type NzRequest,
+  type NzTrip,
+} from '../src/new-zealand';
 import {
   evaluateNewZealandFull,
   type NzFullRequest,
@@ -1974,6 +1978,40 @@ describe('task 161 Australian resident visas issued on arrival (RV2.5, RV3.20.1)
       [closed, later],
     ])
       expect(prv(former, { trips })).toEqual(reference);
+  });
+
+  it('task 185 uses a same-day departure confirmation only on the recorded day', () => {
+    const former = {
+      ...verified,
+      australianPrvGrantedOn: '2024-08-01',
+      australianPrvLapsedOn: '2026-11-04',
+      australianPrvVerifiedOn: '2026-11-04',
+    };
+    const original = '2026-11-03';
+    const edited = '2026-11-02';
+    const run = (
+      departed: string,
+      laterSameDayDeparture?: NzTrip['laterSameDayDeparture'],
+    ) =>
+      prv(former, {
+        trips: [
+          { departed, returned: departed },
+          { departed, laterSameDayDeparture },
+        ],
+      });
+    const confirmed = { [original]: true };
+    const legacy = run(original, true);
+    expect(run(original, confirmed)).toEqual(legacy);
+    const unresolved = run(edited, confirmed);
+    expect(unresolved).toEqual(run(edited));
+    for (const id of ['NZ-P2-1', 'NZ-P2-2']) {
+      expect(check(legacy, id).status).toBe('MET');
+      expect(check(unresolved, id)).toMatchObject({
+        status: 'UNKNOWN',
+        pendingDetails: expect.arrayContaining(['PD-563']),
+      });
+    }
+    expect(run(original, { ...confirmed, [edited]: false })).toEqual(legacy);
   });
 
   it('requires evidence of the visa and the resident days, not merely a travel record (PD-545 and PD-546)', () => {
