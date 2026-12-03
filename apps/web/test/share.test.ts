@@ -746,6 +746,7 @@ test('family maintenance shares dated confirmations and reuses them only for the
     adultCoupleWithOnlyChildDependants: true,
     dependentChildren: 0,
     premiumsConfirmed: true,
+    premiumCounts: { carer: 0 },
     weeklyNetIncome: 150.15,
     weeklyHousing: 0,
     weeklyCouncilTax: 0,
@@ -770,7 +771,8 @@ test('family maintenance shares dated confirmations and reuses them only for the
     );
 
   for (const accommodation of [true, false, undefined]) {
-    draft.timeline.familyMaintenance = { ...answers, accommodation };
+    const datedAnswers = { ...answers, accommodation };
+    draft.timeline.familyMaintenance = datedAnswers;
     expectRoundTrip(draft);
     const shared = decodeDraft(encodeDraft(draft))!;
     expect(shared.timeline.familyMaintenance?.applicationDate).toBe(
@@ -799,18 +801,32 @@ test('family maintenance shares dated confirmations and reuses them only for the
     }
     expect(unaffectedRules(shared)).toEqual(unaffectedRules(legacy));
 
-    const moved = draftReducer(draft, { type: 'date', date: '2026-10-02' });
+    const moved = {
+      ...draftReducer(draft, { type: 'date', date: '2026-10-02' }),
+      completed: true,
+    };
     expect(financial(moved)?.status).toBe('UNKNOWN');
-    const sharedAfterMove = decodeDraft(encodeDraft(moved))!;
-    expect(sharedAfterMove.timeline.familyMaintenance).toBeUndefined();
-    expect(moved.timeline.familyMaintenance).toEqual(
-      draft.timeline.familyMaintenance,
-    );
-    const back = draftReducer(moved, {
+    expectRoundTrip(moved);
+    const link = encodeDraft(moved);
+    const sharedAfterMove = decodeDraft(link)!;
+    expect(sharedAfterMove.timeline.familyMaintenance).toEqual(datedAnswers);
+    expect(moved.timeline.familyMaintenance).toEqual(datedAnswers);
+    expect(financial(sharedAfterMove)).toEqual(financial(moved));
+    const restoreDate = {
       type: 'date',
       date: draft.simulationDate,
-    });
+    } as const;
+    const back = draftReducer(moved, restoreDate);
+    const sharedBack = draftReducer(sharedAfterMove, restoreDate);
     expect(financial(back)?.status).toBe(status);
+    for (const locale of ['en', 'zh-CN'] as const) {
+      expect(readPageResult(ukModule, locale, link).result).toEqual(
+        ukModule.run(moved, locale),
+      );
+      expect(ukModule.run(sharedBack, locale)).toEqual(
+        ukModule.run(back, locale),
+      );
+    }
   }
 
   const applicationDate = answers.applicationDate;
@@ -831,6 +847,7 @@ test('family maintenance shares dated confirmations and reuses them only for the
       edit: { decisionDate: undefined },
       shared: { applicationDate },
     },
+    { edit: { applicationDate: undefined } },
     {
       edit: {
         adultCoupleWithOnlyChildDependants: false,
@@ -871,20 +888,6 @@ test('family maintenance shares dated confirmations and reuses them only for the
       edit: { accommodation: undefined },
       timeline: { cashSavings: 50000 },
     },
-    {
-      edit: {},
-      timeline: {
-        episodes: [
-          ...draft.timeline.episodes,
-          {
-            route: 'SKILLED_WORKER',
-            role: 'MAIN',
-            validFrom: '2026-09-01',
-            validTo: '2027-06-01',
-          },
-        ],
-      },
-    },
   ];
   for (const { edit, timeline, shared } of cases) {
     const local = {
@@ -903,23 +906,40 @@ test('family maintenance shares dated confirmations and reuses them only for the
     expect(runSimulation(decoded, 'en')).toEqual(runSimulation(local, 'en'));
   }
 
-  for (const partnerSpecifiedBenefit of [false, undefined]) {
-    draft.timeline.partnerSpecifiedBenefit = partnerSpecifiedBenefit;
-    expect(
-      decodeDraft(encodeDraft(draft))?.timeline.familyMaintenance,
-    ).toBeUndefined();
-    const without = {
-      ...draft,
-      timeline: { ...draft.timeline, familyMaintenance: undefined },
-    };
-    expect(runSimulation(draft)).toEqual(runSimulation(without));
+  const [fiveYear] = draft.timeline.episodes;
+  const outsidePath: Partial<PersonTimeline>[] = [
+    { partnerSpecifiedBenefit: false },
+    { partnerSpecifiedBenefit: undefined },
+    { episodes: [{ ...fiveYear!, familyPermission: 'PARTNER_TEN_YEAR' }] },
+    { episodes: [{ ...fiveYear!, validTo: '2026-09-30' }] },
+    {
+      episodes: [
+        fiveYear!,
+        {
+          route: 'SKILLED_WORKER',
+          role: 'MAIN',
+          validFrom: '2026-09-01',
+          validTo: '2027-06-01',
+        },
+      ],
+    },
+  ];
+  for (const timeline of outsidePath) {
+    for (const simulationDate of [applicationDate, '2026-10-02']) {
+      const local = {
+        ...draft,
+        simulationDate,
+        timeline: { ...draft.timeline, ...timeline, familyMaintenance: answers },
+      };
+      expectRoundTrip(local);
+      const link = encodeDraft(local);
+      const payload = JSON.parse(Buffer.from(link, 'base64url').toString('utf8'));
+      expect(payload.draft.timeline).not.toHaveProperty('familyMaintenance');
+      const decoded = decodeDraft(link)!;
+      expect(decoded.timeline.familyMaintenance).toBeUndefined();
+      expect(runSimulation(decoded, 'en')).toEqual(runSimulation(local, 'en'));
+    }
   }
-  draft.timeline.partnerSpecifiedBenefit = true;
-  draft.timeline.episodes[0]!.familyPermission = 'PARTNER_TEN_YEAR';
-  expect(
-    decodeDraft(encodeDraft(draft))?.timeline.familyMaintenance,
-  ).toBeUndefined();
-  expect(financial(draft)).toBeUndefined();
 });
 
 test('UK draft and share decoders reject invalid family maintenance answers', () => {

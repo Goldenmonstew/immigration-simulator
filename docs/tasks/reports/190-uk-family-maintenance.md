@@ -46,7 +46,7 @@
 **建议的 commit** `Fix: 修正英国伴侣定居的住宿、供养答项与分享（review190-1）`
 
 - `packages/engine/src/index.ts`、`packages/engine/src/rules/current-law/{family,family-maintenance}.ts`、`packages/engine/test/current-law-routes.test.ts`。本次递交的住宿明确答「否」时，普通收入、储蓄口径达标也返回 `FAIL`。普通口径住宿未答时保持既有输出。指定福利口径优先识别证据和住宿明确答「否」，只有缺答或仍待核对时保留相应的 `UNKNOWN`。高低两档同时填报时，供养金额判断返回 `UNKNOWN`。
-- `apps/web/app/uk/simulate/steps/{benefits,family-maintenance}.tsx`、`apps/web/lib/questionnaire.ts`、`apps/web/i18n/{en,zh-CN}.ts`、`apps/web/test/{current-law-inputs.test.tsx,share.test.ts}`。问卷、分享和引擎使用递交日的五年伴侣许可及指定福利条件。普通财务已达标时，本组只询问递交日和住宿。分享略去不适用的答项和其他递交日的整组旧答复，本机草稿保留。补充周净收入提示中的合规第三方资助例外和两档互斥的双语错误。
+- `apps/web/app/uk/simulate/steps/{benefits,family-maintenance}.tsx`、`apps/web/lib/questionnaire.ts`、`apps/web/i18n/{en,zh-CN}.ts`、`apps/web/test/{current-law-inputs.test.tsx,share.test.ts}`。问卷、分享和引擎使用递交日的五年伴侣许可及指定福利条件。普通财务已达标时，本组只询问递交日和住宿。首笔修正将其他递交日的整组答复留在本机草稿，下文记载分享行为的更正。补充周净收入提示中的合规第三方资助例外和两档互斥的双语错误。
 - `docs/{SOURCES,pending-details}.md`、`PROGRESS.md` 第 2761 条及本报告。住宿依据 SRC-024 E-ILRP.1.3(1A)、E-LTRP.3.4、3.9；证据依据 SRC-053 ¶12、¶12A；可计收入依据 SRC-054 p15、SRC-053 ¶1(b)(i)–(iv)、¶10(d)；高低档互斥依据 SRC-781、SRC-782 Schedule 3 pp33–34 para. 15(5)(b)(i)–(ii)，见 PD-621。提交可附 `Co-Authored-By: Codex gpt-6.2-sol <noreply@openai.com>`。
 
 ### 2. 怎么验证的
@@ -64,3 +64,26 @@
 
 - 已知限制（风险 2）。改填本组登记的递交日时，仍只清除证据与住宿两项确认。金额及决定日留在表单供核对，用户须为新递交日重新确认两项。切换模拟递交日时，本机仍保留整组旧答项。
 - 同一档 severe disability premium 的项数仍由用户核对。此次校验覆盖高低两档同时填写。
+
+### 更正系于递交日的供养答项分享
+
+**建议的 commit** `Fix: 系于递交日的供养答项随链接带上（review190-1）`
+
+当前递交日仍为五年伴侣路线且勾选指定福利时，分享随链接保留其他递交日的整组供养答复及绑定日期。引擎按本次递交日核对证据，日期不符时指定福利替代分支为 `UNKNOWN`（PD-075，SRC-024 E-ILRP.1.3(1A)、E-LTRP.3.3–3.4，SRC-053 ¶11–12B）。改回原递交日后，链接回读与本机草稿的评估结果一致。路径不适用时，问卷隐藏该组，链接省略该组，本机保留。日期相符时沿用既有的答项过滤。
+
+涉及 `packages/engine/src/rules/current-law/family.ts`、`apps/web/test/share.test.ts`、`PROGRESS.md` 第 2762 条及本报告。提交可附 `Co-Authored-By: Codex gpt-6.2-sol <noreply@openai.com>`。
+
+#### 怎么验证的
+
+- `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 通过。Vitest 通过 12,850 项、跳过 1 项既有引擎测试，仓库脚本通过 34 项。
+- `pnpm --filter web exec vitest run --maxWorkers=4 test/share.test.ts -t 'family maintenance shares dated confirmations'` 先复现旧链接遗漏整组答项，修正后通过。用例覆盖原日 `PASS`、`FAIL` 和 `UNKNOWN`，以及路径不匹配且日期相符或不符时的载荷过滤。
+- 在 `<scratchpad>` 中用 `origin/main`（`1d5f9c96`）重新生成 32 份旧情景，用 `pnpm exec vitest run --maxWorkers=1 test/legacy-probe.test.ts` 比较旧草稿和两种旧链接共 192 次双语评估。旧链接重新编码一致。相对主线的差异限于任务 190 原有的指定福利说明、来源和汇总文案。另与 `44bf6305` 生成的相同旧情景对照，完整结果一致。
+- `pnpm --filter web... --workspace-concurrency=1 build` 通过，生成 84 个静态页面。英国问卷与结果页 HTML 存在且非空。`git diff --check` 和 `node scripts/check-sensitive.mjs --all` 通过。
+
+#### 没做或没验证的
+
+- Git 暂存、提交及浏览器 e2e 由统筹执行。
+
+#### 发现与建议
+
+- 由 `44bf6305` 生成且已省略供养答项的链接，需要从保有答复的本机草稿重新分享，才能在收件人改回原递交日时恢复原评估。

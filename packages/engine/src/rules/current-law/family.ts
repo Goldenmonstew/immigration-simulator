@@ -486,8 +486,10 @@ export function activeFamilyMaintenance(
   date: IsoDate,
 ) {
   const mode = familyMaintenanceMode(timeline, date);
-  const answers = familyMaintenanceForDate(timeline, date);
-  if (!mode || !answers) return undefined;
+  const answers = timeline.familyMaintenance;
+  if (!mode || !answers?.applicationDate) return undefined;
+  // A dated group can become relevant again when the application date is restored.
+  if (answers.applicationDate !== date) return answers;
   if (mode === 'accommodation') {
     const { applicationDate, accommodation } = answers;
     return accommodation === undefined
