@@ -991,7 +991,7 @@ export function evaluateGermanyTimeline(
                 : v.skilledContributionMonths.sources
               : [
                   ...rule.sources,
-                  { srcId: 'SRC-107', locator: 'Nr. 18c.2.1.3 (p117–p118)' },
+                  { srcId: 'SRC-107', locator: 'Nr. 18c.2.1.3 (p118)' },
                 ],
       });
     const assumptions = [

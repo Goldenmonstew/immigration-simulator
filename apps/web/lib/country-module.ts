@@ -38,6 +38,8 @@ export interface CountryModule<D extends CountryDraft, K> {
   activeAnswers?(draft: D): D;
   // Further limit the answers in newly encoded links.
   shareAnswers?(draft: D): D;
+  // Keep evidence already in a link that can become relevant after a date change.
+  comparisonAnswers?(draft: D): D;
   // Return a new draft when a local correction needs to be persisted.
   restoreStoredDraft?(draft: D, forResult?: boolean): D;
   validateStep(draft: D): Record<string, TranslationKey>;
