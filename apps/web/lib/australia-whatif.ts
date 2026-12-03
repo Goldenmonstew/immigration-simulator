@@ -15,6 +15,7 @@ import { AustraliaWhatIfControls } from '../app/australia/whatif/controls';
 import type { TranslationKey } from '../i18n';
 import {
   activeAustraliaAnswers,
+  bindLegacyVisitorNonGrants,
   australiaSteps,
   validateAustraliaStep,
   type AustraliaDraft,
@@ -206,6 +207,8 @@ export const australiaWhatIf: CountryWhatIf<AustraliaDraft, AustraliaWhatIf> = {
       simulationDate,
       noTrips: knobs.noTrips || undefined,
     };
+    if (draft.visas && simulationDate !== draft.simulationDate)
+      next.visas = bindLegacyVisitorNonGrants(draft);
 
     if (knobs.ieltsBand !== undefined) {
       const band = knobs.ieltsBand;

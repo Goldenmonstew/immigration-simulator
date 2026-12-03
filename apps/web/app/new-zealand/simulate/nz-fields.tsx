@@ -9,6 +9,7 @@ import {
   keepNzTaxWindow,
   nzFieldWindowDate,
   nzFieldWindowEnd,
+  nzTripRowFields,
   type NzField,
   type NzOption,
 } from '../../../lib/new-zealand-fields';
@@ -143,7 +144,7 @@ function Question({
               {label} {i + 1}
             </legend>
             <NzFields
-              fields={field.fields}
+              fields={nzTripRowFields(field.fields, rows, row)}
               values={row}
               prefix={`${id}-${i}`}
               simulationDate={simulationDate}

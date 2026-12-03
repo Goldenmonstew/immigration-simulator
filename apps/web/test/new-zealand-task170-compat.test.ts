@@ -124,3 +124,53 @@ test.each(baseline.games)(
     }
   },
 );
+
+test('task 179 changes only the checks that depend on resolving a second same-day departure', () => {
+  const draft = baseline.cases.find(
+    ({ name }) => name === 'mixed return records on one departure',
+  )!.draft as NzDraft;
+  const open = draft.answers.trips!.find(
+    ({ returned }) => returned === undefined,
+  )!;
+  const closed = { departed: open.departed, returned: open.departed };
+  const legacy = {
+    ...draft,
+    answers: { ...draft.answers, trips: [open, closed] },
+  };
+  const confirmed = {
+    ...draft,
+    answers: {
+      ...draft.answers,
+      trips: [{ ...open, laterSameDayDeparture: true }, closed],
+    },
+  };
+  const expectedStatuses = {
+    'NZ-P1-4': 'NOT_MET',
+    'NZ-P2-1': 'MET',
+    'NZ-P2-2': 'MET',
+    'NZ-P3-1-STATUS': 'UNKNOWN',
+    'NZ-P3-1-PRESENCE': 'MET',
+    'NZ-RV-FORMER': 'UNKNOWN',
+  };
+  for (const locale of ['en', 'zh-CN'] as const) {
+    const checks = (input: NzDraft) =>
+      nz.run(input, locale).columns[0].pathways.flatMap((path) => path.checks);
+    const original = checks(legacy);
+    const updated = checks(confirmed);
+    const changed = updated.filter((check) => check.id in expectedStatuses);
+    expect(
+      Object.fromEntries(changed.map((check) => [check.id, check.status])),
+    ).toEqual(expectedStatuses);
+    for (const check of changed)
+      expect(check.pendingDetails ?? []).not.toContain('PD-563');
+    expect(updated.filter((check) => !(check.id in expectedStatuses))).toEqual(
+      original.filter((check) => !(check.id in expectedStatuses)),
+    );
+    for (const prefix of ['#s=', '#draft=']) {
+      const raw = encodeDraft(nz, confirmed);
+      expect(checks(linkedResultDraft(nz, prefix + raw)!.draft!)).toEqual(
+        updated,
+      );
+    }
+  }
+});

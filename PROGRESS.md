@@ -1884,3 +1884,12 @@
 | --- | --- | --- |
 | 2520 | 澳大利亚分享保留所选路径的日期费用证据，对比回到证据日恢复费用结论。补主分支旧输入、草稿、链接及游戏回归。 | `packages/engine/src/australia-fees.ts`、`apps/web/lib/australia-draft.ts`、`apps/web/test/{australia-questionnaire.test.tsx,australia-whatif.test.ts,australia-task173-compat.test.ts,fixtures/australia-task173-main.json}` |
 | 2521 | 统一澳大利亚双语豁免总题与逐签证题，说明正式决定、未获准及缺答，补来源定位与渲染回归。 | `apps/web/i18n/countries/australia-form.ts`、`apps/web/test/australia-questionnaire.test.tsx`、`docs/{SOURCES,pending-details}.md`、`docs/tasks/reports/173-au-share-waiver-wording.md` |
+
+## 2026-12-03 任务 179
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 2580 | 澳洲草稿及分享回读拒收空白和未知枚举，覆盖新旧格式与全部枚举答项。 | `apps/web/lib/australia-draft.ts`、`apps/web/test/australia-questionnaire.test.tsx` |
+| 2581 | 澳洲逐签证未获 8503 豁免答复按递交日核对，区分拟递交与历史配偶签，改期保留确认资料。 | 澳洲引擎、问卷、草稿与对比、`apps/web/test/australia-questionnaire.test.tsx`、`docs/pending-details.md` |
+| 2582 | 澳洲 8503 逐签证题按实际选项显示提示，覆盖境外仅询问技术类豁免的双语页面。 | `apps/web/lib/australia-fields.ts`、`apps/web/i18n/countries/australia-form.ts`、`apps/web/test/australia-questionnaire.test.tsx` |
+| 2583 | 新西兰区分当天返境后的第二次离境，对比页按已确认的顺序修改返境日，保留无法辨别的旧行程结果，核实 SRC-705 归档。 | 新西兰引擎、问卷、草稿、对比和测试、`docs/pending-details.md`、`docs/tasks/reports/{170-nz-draft-evidence,179-au-nz-limits}.md` |

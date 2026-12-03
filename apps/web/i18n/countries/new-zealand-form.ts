@@ -67,7 +67,7 @@ export const nzFormZh = {
   'nz.error.unreturnedTrip':
     '还有日期更晚的出行。请填写这次出行的返境日，或更正后续行程。',
   'nz.error.mixedTripReturn':
-    '同一离境日不能既记录为未返境，又记录为已返境。请核对后更正行程。',
+    '同一离境日有一行已返境、一行未返境。请核对返境日；若当天返境后确实再次离境，请在未返境的一行确认。',
   'nz.error.beforeBirth': '首次入境日不能早于出生日期。',
   'nz.error.prvOrder': '永久居民签证获批日不能早于居民签证获批日。',
   'nz.warning.inNzDuringTrip':
@@ -88,6 +88,7 @@ export const nzFormZh = {
   'nz.f.dateOfBirth': '出生日期',
   'nz.f.departed': '离开新西兰的日期',
   'nz.f.returned': '回到新西兰的日期',
+  'nz.f.laterSameDayDeparture': '这次离境是否发生在当天另一次行程返境之后？',
   'nz.h.returned': '已离境但尚未返境时留空。',
   'nz.f.firstArrival': '首次入境新西兰的日期（持任何签证）',
   'nz.f.residentVisa': '居民签证（Resident Visa）',
@@ -781,7 +782,7 @@ export const nzFormEn: Record<keyof typeof nzFormZh, string> = {
   'nz.error.unreturnedTrip':
     'A later trip is listed. Enter the return date for this trip or correct the later record.',
   'nz.error.mixedTripReturn':
-    'The same departure date is listed both with and without a return. Check and correct these trips.',
+    'One trip on this date has a return and another is still open. Check the return date. If you left again after returning that day, confirm this on the open trip.',
   'nz.error.beforeBirth':
     'Your first arrival cannot be before your date of birth.',
   'nz.error.prvOrder':
@@ -805,6 +806,8 @@ export const nzFormEn: Record<keyof typeof nzFormZh, string> = {
   'nz.f.dateOfBirth': 'Date of birth',
   'nz.f.departed': 'Date you left New Zealand',
   'nz.f.returned': 'Date you came back to New Zealand',
+  'nz.f.laterSameDayDeparture':
+    'Did you leave again after returning from a separate trip on this date?',
   'nz.h.returned': 'Leave blank if you have left and have yet to return.',
   'nz.f.firstArrival': 'Date you first arrived in New Zealand (on any visa)',
   'nz.f.residentVisa': 'Resident visa',

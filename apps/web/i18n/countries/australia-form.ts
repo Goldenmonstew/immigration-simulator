@@ -60,7 +60,11 @@ export const auFormZh = {
   'au.form.visitorApplicationDateHint':
     '填这份访客签证的原申请递交日。申请日从 {visitorFrom} 起且最近一次入境后持有过这份签证，境内递交其他实质签证前须有适用的豁免。请同时填写出入境记录，确认没有出境也可明确勾选。',
   'au.form.visitorWaiverHint':
-    '按这份签证在所评估递交时的状态作答。已有正式决定获准豁免时，按决定选择 reg 2.05(4) 或 reg 2.05(4AB) 的一般豁免，或 reg 2.05(4AA) 的技术类豁免。若确认递交时未获豁免，例如从未申请、申请被拒或仍在等候决定，可选“已确认未获豁免”（如题目提供此选项）。豁免状态或获准依据未确认时请留空。技术类豁免可能在再次入境或改为境外递交后仍限制签证类别。',
+    '按这份签证在所评估递交时的状态作答。已有正式决定获准豁免时，按决定选择 reg 2.05(4) 或 reg 2.05(4AB) 的一般豁免，或 reg 2.05(4AA) 的技术类豁免。若确认递交时未获豁免，例如从未申请、申请被拒或仍在等候决定，可选“已确认未获豁免”。该答复只用于 {lodgementDate}，其他递交日期需重新确认。豁免状态或获准依据未确认时请留空。技术类豁免可能在再次入境或改为境外递交后仍限制签证类别。',
+  'au.form.visitorWaiverApprovalHint':
+    '如有正式豁免决定，按决定选择 reg 2.05(4) 或 reg 2.05(4AB) 的一般豁免，或 reg 2.05(4AA) 的技术类豁免。获准情况或依据未确认时请留空。技术类豁免可能在再次入境或改为境外递交后仍限制签证类别。',
+  'au.form.visitorWaiverSkilledHint':
+    '如该签证已有按 reg 2.05(4AA) 正式获准的技术类豁免，请选择此项。此类豁免可能在再次入境或改为境外递交后仍限制签证类别。尚未确认该项豁免时请留空。',
   'au.form.visitorWaiverDateHint':
     '填写正式豁免决定的日期，用于核对是否在递交前获准。',
   'au.form.tripsHint': '每次离开澳大利亚填一行，计划中的出行也可填入。',
@@ -672,7 +676,11 @@ export const auFormEn: Record<keyof typeof auFormZh, string> = {
   'au.form.visitorApplicationDateHint':
     'Enter the date you applied for this visitor visa. If you applied on or after {visitorFrom} and held this visa since your last entry, you need an applicable waiver before applying in Australia for another substantive visa. Record your travel history or confirm you made no trips.',
   'au.form.visitorWaiverHint':
-    'Answer for this visa at the lodgement being assessed. If a formal decision granted a waiver, select the general waiver under reg 2.05(4) or reg 2.05(4AB), or the skilled waiver under reg 2.05(4AA), as stated in the decision. When “Confirmed no waiver granted” is offered, choose it if you never requested a waiver, your request was refused, or you are still waiting for a decision, and you know no waiver had been granted at lodgement. If you are unsure of the status or the ground for a grant, leave it blank. A skilled waiver can still restrict the visa class after re-entry or when lodging offshore.',
+    'Answer for this visa at the lodgement being assessed. If a formal decision granted a waiver, select the general waiver under reg 2.05(4) or reg 2.05(4AB), or the skilled waiver under reg 2.05(4AA), as stated in the decision. Choose “Confirmed no waiver granted” if you never requested a waiver, your request was refused, or you are still waiting for a decision, and you know no waiver had been granted at lodgement. This answer applies to {lodgementDate}. Confirm the status again for another lodgement date. If you are unsure of the status or the ground for a grant, leave it blank. A skilled waiver can still restrict the visa class after re-entry or when lodging offshore.',
+  'au.form.visitorWaiverApprovalHint':
+    'If a formal decision granted a waiver, select the general waiver under reg 2.05(4) or reg 2.05(4AB), or the skilled waiver under reg 2.05(4AA), as stated in the decision. If you are unsure whether it was granted or on what ground, leave it blank. A skilled waiver can still restrict the visa class after re-entry or when lodging offshore.',
+  'au.form.visitorWaiverSkilledHint':
+    'Select the skilled waiver if a formal decision granted it for this visa under reg 2.05(4AA). It can still restrict the visa class after re-entry or when lodging offshore. If you have not confirmed this waiver, leave it blank.',
   'au.form.visitorWaiverDateHint':
     'Enter the date of the formal waiver decision to check whether it was granted before lodgement.',
   'au.form.tripsHint':
