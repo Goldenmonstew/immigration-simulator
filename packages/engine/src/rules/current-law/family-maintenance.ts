@@ -4,15 +4,48 @@ import {
   incomeSupportPremiums,
 } from '@uk-immigration/policy-data';
 import { textFor } from '../../rule';
-import type { PersonTimeline, RuleContext, RuleResult } from '../../types';
-import { hasFamilyPartnerFiveYear } from './shared';
+import type {
+  FamilyMaintenanceAnswers,
+  IsoDate,
+  PersonTimeline,
+  RuleContext,
+  RuleResult,
+} from '../../types';
+import { onFamilyPartnerFiveYear } from './shared';
 
-export function usesFamilyMaintenance(timeline: PersonTimeline): boolean {
+export function usesFamilyMaintenance(
+  timeline: PersonTimeline,
+  date: IsoDate,
+): boolean {
   return (
     timeline.partnerSpecifiedBenefit === true &&
-    hasFamilyPartnerFiveYear(timeline)
+    onFamilyPartnerFiveYear(timeline, date)
   );
 }
+
+export function familyMaintenanceForDate(
+  timeline: PersonTimeline,
+  date: IsoDate,
+) {
+  const answers = timeline.familyMaintenance;
+  return answers?.applicationDate === date ? answers : undefined;
+}
+
+// SRC-781 and SRC-782, Schedule 3, Income Support Schedule 2
+// paragraph 15(5)(b)(i)–(ii): alternative rates for the same couple.
+export function conflictingSevereDisabilityPremiums(
+  counts: FamilyMaintenanceAnswers['premiumCounts'],
+): boolean {
+  return (
+    (counts?.severeDisabilityLower ?? 0) > 0 &&
+    (counts?.severeDisabilityHigher ?? 0) > 0
+  );
+}
+
+const premiumSources = [
+  { srcId: 'SRC-781', locator: 'pp33–34, Sch. 3, para. 15(5)(b)(i)–(ii)' },
+  { srcId: 'SRC-782', locator: 'pp33–34, Sch. 3, para. 15(5)(b)(i)–(ii)' },
+];
 
 const sources = [
   {
@@ -27,9 +60,27 @@ const money = (pence: number) => `£${(pence / 100).toFixed(2)}`;
 
 /** Appendix FM settlement using the specified-benefit alternative. */
 export function familyMaintenance(
-  ctx: RuleContext,
+  ctx: Pick<RuleContext, 'timeline' | 'simulationDate' | 'locale'>,
   benefitBasis: string,
 ): RuleResult {
+  const L = textFor(ctx);
+  const answers = familyMaintenanceForDate(ctx.timeline, ctx.simulationDate);
+  if (answers) return assessDatedFamilyMaintenance(answers, ctx).result;
+  return {
+    status: 'UNKNOWN',
+    explanation: L(
+      `伴侣申报领取指定福利（${benefitBasis}、E-LTRP.3.3(b)）。请为本次模拟递交日填写供养与住宿资料。`,
+      `Your partner declares receipt of a specified benefit (${benefitBasis}, E-LTRP.3.3(b)). Provide maintenance and accommodation details for this simulated application date.`,
+    ),
+    pendingDetails: ['PD-075'],
+    sources,
+  };
+}
+
+export function assessDatedFamilyMaintenance(
+  answers: FamilyMaintenanceAnswers,
+  ctx: Pick<RuleContext, 'locale' | 'simulationDate'>,
+): { result: RuleResult; usedAnswers: FamilyMaintenanceAnswers } {
   const L = textFor(ctx);
   const unknown = (explanation: string, details = ['PD-075']): RuleResult => ({
     status: 'UNKNOWN',
@@ -37,16 +88,6 @@ export function familyMaintenance(
     pendingDetails: details,
     sources,
   });
-  const answers = ctx.timeline.familyMaintenance;
-  if (!answers || answers.applicationDate !== ctx.simulationDate) {
-    return unknown(
-      L(
-        `伴侣申报领取指定福利（${benefitBasis}、E-LTRP.3.3(b)）。请为本次模拟递交日填写供养与住宿资料。`,
-        `Your partner declares receipt of a specified benefit (${benefitBasis}, E-LTRP.3.3(b)). Provide maintenance and accommodation details for this simulated application date.`,
-      ),
-    );
-  }
-
   const {
     applicationDate,
     decisionDate,
@@ -61,11 +102,38 @@ export function familyMaintenance(
     evidence,
     accommodation,
   } = answers;
-  if (!decisionDate || decisionDate < applicationDate) {
-    return unknown(
-      L(
-        '请填写本次申请的实际或拟定决定日。Income Support 按决定日费率比较。',
-        'Enter the actual or expected decision date for this application. The Income Support comparison uses the rates on that date.',
+  const evidenceFailure = L(
+    '已确认无法满足指定福利或财务证据要求。',
+    'You confirmed that the specified benefit or financial evidence requirement cannot be met.',
+  );
+  const accommodationFailure = L(
+    '已确认住宿不满足要求。',
+    'You confirmed that the accommodation requirement is not met.',
+  );
+  // Keep the answers needed to reproduce the result without disclosing unused
+  // amounts or evidence about another application in a shared link.
+  const usedAnswers: FamilyMaintenanceAnswers = { applicationDate };
+  const finish = (result: RuleResult) => ({ result, usedAnswers });
+  if (evidence === false || accommodation === false) {
+    const failures = [];
+    if (evidence === false) {
+      usedAnswers.evidence = false;
+      failures.push(evidenceFailure);
+    }
+    if (accommodation === false) {
+      usedAnswers.accommodation = false;
+      failures.push(accommodationFailure);
+    }
+    return finish({ status: 'FAIL', explanation: failures.join(' '), sources });
+  }
+  usedAnswers.decisionDate = decisionDate;
+  if (!decisionDate || decisionDate < ctx.simulationDate) {
+    return finish(
+      unknown(
+        L(
+          '请填写本次申请的实际或拟定决定日。Income Support 按决定日费率比较。',
+          'Enter the actual or expected decision date for this application. The Income Support comparison uses the rates on that date.',
+        ),
       ),
     );
   }
@@ -74,40 +142,79 @@ export function familyMaintenance(
     ({ from, until }) => from <= decisionDate && decisionDate < until,
   );
   if (!period) {
-    return unknown(
-      L(
-        `决定日 ${decisionDate} 缺少可确定的 Income Support 费率（PD-620）。`,
-        `No confirmed Income Support rate applies in the calculator on the decision date ${decisionDate} (PD-620).`,
+    return finish(
+      unknown(
+        L(
+          `决定日 ${decisionDate} 缺少可确定的 Income Support 费率（PD-620）。`,
+          `No confirmed Income Support rate applies in the calculator on the decision date ${decisionDate} (PD-620).`,
+        ),
+        ['PD-075', 'PD-620'],
       ),
-      ['PD-075', 'PD-620'],
     );
+  }
+  usedAnswers.adultCoupleWithOnlyChildDependants =
+    adultCoupleWithOnlyChildDependants;
+  if (
+    adultCoupleWithOnlyChildDependants === true &&
+    conflictingSevereDisabilityPremiums(premiumCounts)
+  ) {
+    usedAnswers.premiumCounts = {
+      severeDisabilityLower: premiumCounts?.severeDisabilityLower,
+      severeDisabilityHigher: premiumCounts?.severeDisabilityHigher,
+    };
+    return finish({
+      ...unknown(
+        L(
+          '同一伴侣家庭的 severe disability premium 只能用一个档次。请核对适用档次。',
+          'Use only one severe disability premium rate for the couple. Check which rate applies.',
+        ),
+        ['PD-075', 'PD-621'],
+      ),
+      sources: [...sources, ...premiumSources],
+    });
+  }
+  if (adultCoupleWithOnlyChildDependants === true) {
+    usedAnswers.dependentChildren = dependentChildren;
+    usedAnswers.premiumsConfirmed = premiumsConfirmed;
+    if (premiumsConfirmed === true) usedAnswers.premiumCounts = premiumCounts;
   }
   if (
     adultCoupleWithOnlyChildDependants !== true ||
     dependentChildren === undefined ||
     premiumsConfirmed !== true
   ) {
-    return unknown(
-      L(
-        '请核对同等英国家庭的构成、可计子女数和所有适用的 Income Support premiums。家庭档无法确定时保留待确认（PD-621）。',
-        'Confirm the equivalent British household, qualifying children and all applicable Income Support premiums. If the household rate cannot be established it remains unknown (PD-621).',
+    return finish(
+      unknown(
+        L(
+          '请核对同等英国家庭的构成、可计子女数和所有适用的 Income Support premiums。家庭档无法确定时保留待确认（PD-621）。',
+          'Confirm the equivalent British household, qualifying children and all applicable Income Support premiums. If the household rate cannot be established it remains unknown (PD-621).',
+        ),
+        ['PD-075', 'PD-621'],
       ),
-      ['PD-075', 'PD-621'],
     );
   }
+  Object.assign(usedAnswers, {
+    weeklyNetIncome,
+    cashSavings,
+    weeklyHousing,
+    weeklyCouncilTax,
+  });
   if (
     weeklyNetIncome === undefined ||
     cashSavings === undefined ||
     weeklyHousing === undefined ||
     weeklyCouncilTax === undefined
   ) {
-    return unknown(
-      L(
-        '请填写当期可计周净收入、合规储蓄、每周住房成本及 Council Tax。没有该项时填 0。',
-        'Enter current eligible weekly net income, qualifying savings, weekly housing costs and Council Tax. Enter zero for any amount that does not apply.',
+    return finish(
+      unknown(
+        L(
+          '请填写当期可计周净收入、合规储蓄、每周住房成本及 Council Tax。没有该项时填 0。',
+          'Enter current eligible weekly net income, qualifying savings, weekly housing costs and Council Tax. Enter zero for any amount that does not apply.',
+        ),
       ),
     );
   }
+  Object.assign(usedAnswers, { evidence, accommodation });
 
   // SRC-054 pp9–10, 12–13: express the weekly amounts in whole pence,
   // rounding the savings conversion down before the comparison.
@@ -136,37 +243,26 @@ export function familyMaintenance(
           '已确认可提供指定福利及财务证据。',
           'Specified benefit and financial evidence are confirmed.',
         )
-      : evidence === false
-        ? L(
-            '已确认无法满足指定福利或财务证据要求。',
-            'You confirmed that the specified benefit or financial evidence requirement cannot be met.',
-          )
-        : L(
-            '指定福利及财务证据仍待确认。',
-            'Specified benefit and financial evidence still need to be confirmed.',
-          );
+      : L(
+          '指定福利及财务证据仍待确认。',
+          'Specified benefit and financial evidence still need to be confirmed.',
+        );
   const accommodationNote =
     accommodation === true
       ? L(
           '已确认可证明住宿符合要求。',
           'Adequate accommodation evidence is confirmed.',
         )
-      : accommodation === false
-        ? L(
-            '已确认住宿不满足要求。',
-            'You confirmed that the accommodation requirement is not met.',
-          )
-        : L(
-            '住宿条件及凭证仍待确认。',
-            'Adequate accommodation and its evidence still need to be confirmed.',
-          );
-  const status =
-    !amountPasses || evidence === false || accommodation === false
-      ? 'FAIL'
-      : evidence === true && accommodation === true
-        ? 'PASS'
-        : 'UNKNOWN';
-  return {
+      : L(
+          '住宿条件及凭证仍待确认。',
+          'Adequate accommodation and its evidence still need to be confirmed.',
+        );
+  const status = !amountPasses
+    ? 'FAIL'
+    : evidence === true && accommodation === true
+      ? 'PASS'
+      : 'UNKNOWN';
+  return finish({
     status,
     explanation: `${comparison} ${evidenceNote} ${accommodationNote}`,
     ...(status === 'UNKNOWN' && { pendingDetails: ['PD-075'] }),
@@ -175,5 +271,5 @@ export function familyMaintenance(
       { srcId: 'SRC-780', locator: 'pp7–8' },
       period.source,
     ],
-  };
+  });
 }

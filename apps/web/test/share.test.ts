@@ -777,7 +777,7 @@ test('family maintenance shares dated confirmations and reuses them only for the
       draft.simulationDate,
     );
     expect(shared.timeline.familyMaintenance?.decisionDate).toBe(
-      answers.decisionDate,
+      accommodation === false ? undefined : answers.decisionDate,
     );
     expect(shared.timeline.familyMaintenance?.accommodation).toBe(
       accommodation,
@@ -789,25 +789,118 @@ test('family maintenance shares dated confirmations and reuses them only for the
           ? 'FAIL'
           : 'UNKNOWN';
     expect(financial(shared)?.status).toBe(status);
-    const rateSource = financial(shared)!.sources.find(
-      ({ srcId }) => srcId === 'SRC-782',
-    )!;
-    expect(sourceLink(rateSource, ukModule.policy.sourceUrls)).toBe(
-      'https://www.legislation.gov.uk/uksi/2026/148/pdfs/uksi_20260148_en.pdf#page=14',
-    );
+    if (accommodation !== false) {
+      const rateSource = financial(shared)!.sources.find(
+        ({ srcId }) => srcId === 'SRC-782',
+      )!;
+      expect(sourceLink(rateSource, ukModule.policy.sourceUrls)).toBe(
+        'https://www.legislation.gov.uk/uksi/2026/148/pdfs/uksi_20260148_en.pdf#page=14',
+      );
+    }
     expect(unaffectedRules(shared)).toEqual(unaffectedRules(legacy));
 
-    const moved = draftReducer(shared, { type: 'date', date: '2026-10-02' });
+    const moved = draftReducer(draft, { type: 'date', date: '2026-10-02' });
     expect(financial(moved)?.status).toBe('UNKNOWN');
     const sharedAfterMove = decodeDraft(encodeDraft(moved))!;
-    expect(sharedAfterMove.timeline.familyMaintenance).toEqual(
-      shared.timeline.familyMaintenance,
+    expect(sharedAfterMove.timeline.familyMaintenance).toBeUndefined();
+    expect(moved.timeline.familyMaintenance).toEqual(
+      draft.timeline.familyMaintenance,
     );
-    const back = draftReducer(sharedAfterMove, {
+    const back = draftReducer(moved, {
       type: 'date',
       date: draft.simulationDate,
     });
     expect(financial(back)?.status).toBe(status);
+  }
+
+  const applicationDate = answers.applicationDate;
+  const cases: {
+    edit: Partial<NonNullable<Draft['timeline']['familyMaintenance']>>;
+    timeline?: Partial<PersonTimeline>;
+    shared?: Draft['timeline']['familyMaintenance'];
+  }[] = [
+    {
+      edit: { accommodation: false, weeklyHousing: undefined },
+      shared: { applicationDate, accommodation: false },
+    },
+    {
+      edit: { evidence: false, accommodation: false, decisionDate: undefined },
+      shared: { applicationDate, evidence: false, accommodation: false },
+    },
+    {
+      edit: { decisionDate: undefined },
+      shared: { applicationDate },
+    },
+    {
+      edit: {
+        adultCoupleWithOnlyChildDependants: false,
+        premiumCounts: { carer: 1 },
+      },
+      shared: {
+        applicationDate,
+        decisionDate: answers.decisionDate,
+        adultCoupleWithOnlyChildDependants: false,
+      },
+    },
+    {
+      edit: {
+        premiumCounts: {
+          severeDisabilityLower: 1,
+          severeDisabilityHigher: 1,
+          carer: 1,
+        },
+      },
+      shared: {
+        applicationDate,
+        decisionDate: answers.decisionDate,
+        adultCoupleWithOnlyChildDependants: true,
+        premiumCounts: { severeDisabilityLower: 1, severeDisabilityHigher: 1 },
+      },
+    },
+    {
+      edit: { accommodation: false },
+      timeline: { incomeYears: [{ taxYear: '2025-26', earnings: 40000 }] },
+      shared: { applicationDate, accommodation: false },
+    },
+    {
+      edit: { evidence: false },
+      timeline: { cashSavings: 50000 },
+      shared: { applicationDate, accommodation: true },
+    },
+    {
+      edit: { accommodation: undefined },
+      timeline: { cashSavings: 50000 },
+    },
+    {
+      edit: {},
+      timeline: {
+        episodes: [
+          ...draft.timeline.episodes,
+          {
+            route: 'SKILLED_WORKER',
+            role: 'MAIN',
+            validFrom: '2026-09-01',
+            validTo: '2027-06-01',
+          },
+        ],
+      },
+    },
+  ];
+  for (const { edit, timeline, shared } of cases) {
+    const local = {
+      ...draft,
+      timeline: {
+        ...draft.timeline,
+        ...timeline,
+        familyMaintenance: { ...answers, ...edit },
+      },
+    };
+    expectRoundTrip(local);
+    const link = encodeDraft(local);
+    const payload = JSON.parse(Buffer.from(link, 'base64url').toString('utf8'));
+    expect(payload.draft.timeline.familyMaintenance).toEqual(shared);
+    const decoded = decodeDraft(link)!;
+    expect(runSimulation(decoded, 'en')).toEqual(runSimulation(local, 'en'));
   }
 
   for (const partnerSpecifiedBenefit of [false, undefined]) {

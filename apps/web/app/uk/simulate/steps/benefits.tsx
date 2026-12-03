@@ -5,7 +5,7 @@ import {
   publicFundsBenefits,
   ROUTE_GROUPS,
 } from '@uk-immigration/policy-data';
-import { usesFamilyMaintenance } from '@uk-immigration/engine';
+import { familyMaintenanceMode } from '@uk-immigration/engine';
 import type { PersonTimeline } from '@uk-immigration/engine';
 import site from '../../../site.module.css';
 import styles from '../../../simulate/form.module.css';
@@ -18,12 +18,17 @@ export function BenefitsStep({ form }: { form: FormKit }) {
     t,
     locale,
     timeline,
+    active,
     familyPartnerFiveYear,
     protectionMain,
     update,
     dateField,
     remove,
   } = form;
+  const maintenanceMode = familyMaintenanceMode(
+    timeline,
+    active.simulationDate,
+  );
   return (
     <>
       <p>{t('benefits.hint')}</p>
@@ -46,8 +51,8 @@ export function BenefitsStep({ form }: { form: FormKit }) {
           </label>
         </div>
       )}
-      {usesFamilyMaintenance(timeline) && (
-        <FamilyMaintenanceFields form={form} />
+      {maintenanceMode && (
+        <FamilyMaintenanceFields form={form} mode={maintenanceMode} />
       )}
       {!timeline.benefits.length && (
         <p className={site.muted}>{t('benefits.empty')}</p>

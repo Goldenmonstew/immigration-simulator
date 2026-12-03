@@ -736,7 +736,7 @@ export const zhCN = {
   'benefits.maintenance.premium.carer': '适用 carer premium 的照顾者人数',
   'benefits.maintenance.weeklyNetIncome': '当期可计每周净收入（£）',
   'benefits.maintenance.weeklyNetIncomeHint':
-    '填有证据的税后及扣除 National Insurance 后净收入。浮动收入按周平均，仅纳入有权且已实领的福利。申请人工作收入仅在其身处英国且有工作许可时计入。第三方资助不计，周等值向下舍入至便士。',
+    '填有证据的税后及扣除 National Insurance 后净收入。浮动收入按周平均，仅纳入有权且已实领的福利。申请人工作收入仅在其身处英国且有工作许可时计入。第三方资助一般不计。Appendix FM-SE 第 1(b) 段允许计入有凭证的前伴侣给付（包括合规的子女抚养费）、与本科或研究生学习或研究相关的生活补助或津贴，以及仍与申请人在英国同住、按 Appendix FM 继续计入财务要求的已成年的受抚养子女收入。符合条件的现金赠与填入合规储蓄。周等值向下舍入至便士。',
   'benefits.maintenance.cashSavings': '可计为供养资金的合规现金储蓄（£）',
   'benefits.maintenance.cashSavingsHint':
     '按 Appendix FM-SE 第 11 和 11A 段取有凭证的合规金额。不依赖储蓄时填 0。',
@@ -750,10 +750,15 @@ export const zhCN = {
   'benefits.maintenance.evidenceHint':
     '核对载明当前金额的官方福利证明、申请前 {months} 个月内显示入账的银行账单，以及收入、储蓄和住房成本所需的证据。确认无法满足证据要求时选「否」。',
   'benefits.maintenance.accommodation': '能否证明住宿满足要求？',
+  'benefits.maintenance.accommodationTitle': '定居申请的住宿要求',
+  'benefits.maintenance.accommodationIntro':
+    '请为 {date} 模拟递交的申请填写住宿情况。达到财务门槛后仍须满足住宿要求。',
   'benefits.maintenance.accommodationHint':
     '家庭须合法拥有或居住，享有所需空间的专用权，并能在不依赖 public funds 的情况下获得合规住宿。住房须满足拥挤及公共卫生规定。仍待核对是否合规或是否有例外时可留空。',
   'benefits.maintenance.moneyError': '请填大于或等于 0 的金额，最多两位小数。',
   'benefits.maintenance.countError': '请填大于或等于 0 的整数。',
+  'benefits.maintenance.severeDisabilityError':
+    '同一伴侣家庭的 severe disability premium 只能选择低档或高档之一。',
   'benefits.hint':
     '填写领取过的福利或法定支付。public funds 是移民规则列明的一组福利和服务，例如 Universal Credit（统一福利金）、Housing Benefit（住房补贴）、Child Benefit（儿童福利金）、Personal Independence Payment（个人独立生活补贴）。法定支付由雇主按法律发放，例如 Statutory Maternity Pay（法定产假工资）、Statutory Sick Pay（法定病假工资），不算 public funds。改革栏沿用这一范围是模拟假设，最终计入范围和豁免待政府明确（PD-013）。结束日期留空表示仍在领取。',
   'benefits.item': '领取记录',

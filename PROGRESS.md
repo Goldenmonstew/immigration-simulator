@@ -2028,3 +2028,4 @@
 | # | 改动描述 | 涉及文件 |
 | --- | --- | --- |
 | 2760 | 实现 PD-075 的五年伴侣定居供养与住宿检查。按决定日 Income Support 费率计算，按递交日采用财务及住宿确认，保留带日期的双语问卷答项。登记 SRC-780 至 SRC-783 与 PD-620 至 PD-622，补旧档和分享回归。 | `packages/engine/src/rules/current-law/`、`packages/policy-data/src/parameters/uk-family-maintenance.ts`、`apps/web/app/uk/simulate/`、`apps/web/lib/{questionnaire,uk-draft}.ts`、双语文案、引擎及 Web 测试、`docs/{SOURCES,pending-details}.md`、`docs/tasks/reports/190-uk-family-maintenance.md` |
+| 2761 | 审核修正（review190-1）：普通财务达标时仍识别本次递交的住宿答否。指定福利分支优先识别证据和住宿答否；问卷和分享按当日许可及实际使用的答项处理。补全第三方资助例外提示、severe disability premium 互斥校验和回归用例。 | `packages/engine/src/{index.ts,rules/current-law/family*.ts}`、`packages/engine/test/current-law-routes.test.ts`、`apps/web/app/uk/simulate/steps/{benefits,family-maintenance}.tsx`、`apps/web/{i18n,lib/questionnaire.ts,test}`、`docs/{SOURCES,pending-details}.md`、任务 190 报告 |

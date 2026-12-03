@@ -18,7 +18,13 @@ const amounts = [
   'weeklyCouncilTax',
 ] as const;
 
-export function FamilyMaintenanceFields({ form }: { form: FormKit }) {
+export function FamilyMaintenanceFields({
+  form,
+  mode,
+}: {
+  form: FormKit;
+  mode: 'accommodation' | 'maintenance';
+}) {
   const { t, timeline, active, errors, fieldProps, dateField, update } = form;
   const answers = timeline.familyMaintenance ?? {};
   const patch = (change: FamilyMaintenanceAnswers) =>
@@ -87,12 +93,19 @@ export function FamilyMaintenanceFields({ form }: { form: FormKit }) {
 
   return (
     <fieldset className={styles.entry}>
-      <legend>{t('benefits.maintenance.title')}</legend>
-      <p className={styles.hint}>
-        {t('benefits.maintenance.intro').replace(
-          '{date}',
-          active.simulationDate,
+      <legend>
+        {t(
+          mode === 'maintenance'
+            ? 'benefits.maintenance.title'
+            : 'benefits.maintenance.accommodationTitle',
         )}
+      </legend>
+      <p className={styles.hint}>
+        {t(
+          mode === 'maintenance'
+            ? 'benefits.maintenance.intro'
+            : 'benefits.maintenance.accommodationIntro',
+        ).replace('{date}', active.simulationDate)}
       </p>
       {dateField(
         idFor('applicationDate'),
@@ -105,98 +118,102 @@ export function FamilyMaintenanceFields({ form }: { form: FormKit }) {
             accommodation: undefined,
           }),
       )}
-      {dateField(
-        idFor('decisionDate'),
-        t('benefits.maintenance.decisionDate'),
-        answers.decisionDate ?? '',
-        (value) =>
-          patch({
-            decisionDate: value || undefined,
-            adultCoupleWithOnlyChildDependants: undefined,
-            dependentChildren: undefined,
-            premiumCounts: undefined,
-            premiumsConfirmed: undefined,
-          }),
-      )}
-      {yesNo(
-        'adultCoupleWithOnlyChildDependants',
-        t('benefits.maintenance.adultCouple').replace(
-          '{age}',
-          String(incomeSupportCoupleAdultAge.value),
-        ),
-        answers.adultCoupleWithOnlyChildDependants,
-        (adultCoupleWithOnlyChildDependants) =>
-          patch({ adultCoupleWithOnlyChildDependants }),
-      )}
-      {answers.adultCoupleWithOnlyChildDependants === true && (
+      {mode === 'maintenance' && (
         <>
-          {numberField(
-            'dependentChildren',
-            'benefits.maintenance.dependentChildren',
-            answers.dependentChildren,
-            (dependentChildren) => patch({ dependentChildren }),
-            '1',
-            'benefits.maintenance.childrenHint',
+          {dateField(
+            idFor('decisionDate'),
+            t('benefits.maintenance.decisionDate'),
+            answers.decisionDate ?? '',
+            (value) =>
+              patch({
+                decisionDate: value || undefined,
+                adultCoupleWithOnlyChildDependants: undefined,
+                dependentChildren: undefined,
+                premiumCounts: undefined,
+                premiumsConfirmed: undefined,
+              }),
           )}
-          <details
-            open={
-              Object.keys(answers.premiumCounts ?? {}).some((premium) =>
-                Boolean(errors[idFor(`premium-${premium}`)]),
-              ) || undefined
-            }
-          >
-            <summary>{t('benefits.maintenance.premiums')}</summary>
-            <p className={styles.hint}>
-              {t('benefits.maintenance.premiumsHint')}
-            </p>
-            {incomeSupportPremiums.map((premium) =>
-              numberField(
-                `premium-${premium}`,
-                `benefits.maintenance.premium.${premium}`,
-                answers.premiumCounts?.[premium],
-                (count) =>
-                  patch({
-                    premiumCounts: {
-                      ...answers.premiumCounts,
-                      [premium]: count,
-                    },
-                    premiumsConfirmed: undefined,
-                  }),
-                '1',
-              ),
-            )}
-          </details>
           {yesNo(
-            'premiumsConfirmed',
-            t('benefits.maintenance.premiumsConfirmed'),
-            answers.premiumsConfirmed,
-            (premiumsConfirmed) => patch({ premiumsConfirmed }),
+            'adultCoupleWithOnlyChildDependants',
+            t('benefits.maintenance.adultCouple').replace(
+              '{age}',
+              String(incomeSupportCoupleAdultAge.value),
+            ),
+            answers.adultCoupleWithOnlyChildDependants,
+            (adultCoupleWithOnlyChildDependants) =>
+              patch({ adultCoupleWithOnlyChildDependants }),
+          )}
+          {answers.adultCoupleWithOnlyChildDependants === true && (
+            <>
+              {numberField(
+                'dependentChildren',
+                'benefits.maintenance.dependentChildren',
+                answers.dependentChildren,
+                (dependentChildren) => patch({ dependentChildren }),
+                '1',
+                'benefits.maintenance.childrenHint',
+              )}
+              <details
+                open={
+                  Object.keys(answers.premiumCounts ?? {}).some((premium) =>
+                    Boolean(errors[idFor(`premium-${premium}`)]),
+                  ) || undefined
+                }
+              >
+                <summary>{t('benefits.maintenance.premiums')}</summary>
+                <p className={styles.hint}>
+                  {t('benefits.maintenance.premiumsHint')}
+                </p>
+                {incomeSupportPremiums.map((premium) =>
+                  numberField(
+                    `premium-${premium}`,
+                    `benefits.maintenance.premium.${premium}`,
+                    answers.premiumCounts?.[premium],
+                    (count) =>
+                      patch({
+                        premiumCounts: {
+                          ...answers.premiumCounts,
+                          [premium]: count,
+                        },
+                        premiumsConfirmed: undefined,
+                      }),
+                    '1',
+                  ),
+                )}
+              </details>
+              {yesNo(
+                'premiumsConfirmed',
+                t('benefits.maintenance.premiumsConfirmed'),
+                answers.premiumsConfirmed,
+                (premiumsConfirmed) => patch({ premiumsConfirmed }),
+              )}
+            </>
+          )}
+          {amounts.map((key) =>
+            numberField(
+              key,
+              `benefits.maintenance.${key}`,
+              answers[key],
+              (value) =>
+                patch({
+                  [key]: value,
+                  evidence: undefined,
+                }),
+              '0.01',
+              `benefits.maintenance.${key}Hint`,
+            ),
+          )}
+          {yesNo(
+            'evidence',
+            t('benefits.maintenance.evidence'),
+            answers.evidence,
+            (evidence) => patch({ evidence }),
+            t('benefits.maintenance.evidenceHint').replace(
+              '{months}',
+              String(maintenanceBenefitBankStatementMonths.value),
+            ),
           )}
         </>
-      )}
-      {amounts.map((key) =>
-        numberField(
-          key,
-          `benefits.maintenance.${key}`,
-          answers[key],
-          (value) =>
-            patch({
-              [key]: value,
-              evidence: undefined,
-            }),
-          '0.01',
-          `benefits.maintenance.${key}Hint`,
-        ),
-      )}
-      {yesNo(
-        'evidence',
-        t('benefits.maintenance.evidence'),
-        answers.evidence,
-        (evidence) => patch({ evidence }),
-        t('benefits.maintenance.evidenceHint').replace(
-          '{months}',
-          String(maintenanceBenefitBankStatementMonths.value),
-        ),
       )}
       {yesNo(
         'accommodation',

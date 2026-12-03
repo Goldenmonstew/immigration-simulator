@@ -815,7 +815,7 @@ export const en: Record<keyof typeof zhCN, string> = {
   'benefits.maintenance.weeklyNetIncome':
     'Current qualifying weekly net income (£)',
   'benefits.maintenance.weeklyNetIncomeHint':
-    'Use evidenced income after tax and National Insurance. Average variable income and include only benefits currently received and due. Include applicant earnings only if they are in the UK with permission to work. Exclude third-party support. Round weekly equivalents down to a penny.',
+    'Use evidenced income after tax and National Insurance. Average variable income and include only benefits currently received and due. Include applicant earnings only if they are in the UK with permission to work. Third-party support generally does not count. Appendix FM-SE paragraph 1(b) allows evidenced maintenance from a former partner, including eligible child maintenance, maintenance grants or stipends for undergraduate or postgraduate study or research, and income from an adult dependent child who still lives in the UK household and counts under Appendix FM. Enter eligible cash gifts under qualifying savings. Round weekly equivalents down to a penny.',
   'benefits.maintenance.cashSavings':
     'Qualifying cash savings for adequate maintenance (£)',
   'benefits.maintenance.cashSavingsHint':
@@ -832,11 +832,16 @@ export const en: Record<keyof typeof zhCN, string> = {
     'Check the official award letter with the current amount, a bank statement showing payment in the {months} months before application, and the specified evidence of income, savings and housing costs. Choose No only if the evidence requirement cannot be met.',
   'benefits.maintenance.accommodation':
     'Can you show that the accommodation meets the requirement?',
+  'benefits.maintenance.accommodationTitle': 'Accommodation for settlement',
+  'benefits.maintenance.accommodationIntro':
+    'Record the accommodation answer for the simulated application on {date}. Meeting the financial threshold does not remove the accommodation requirement.',
   'benefits.maintenance.accommodationHint':
     'The household must own or lawfully occupy the accommodation with exclusive use of the space it needs, without recourse to public funds. It must meet overcrowding and public health rules. Leave unsure if compliance or an exception still needs checking.',
   'benefits.maintenance.moneyError':
     'Enter an amount of 0 or more, to the nearest penny.',
   'benefits.maintenance.countError': 'Enter a whole number of 0 or more.',
+  'benefits.maintenance.severeDisabilityError':
+    'Choose either the lower or the higher severe disability premium rate for the couple.',
   'benefits.hint':
     'Enter any benefits or statutory payments received. Public funds are the benefits and services listed in the Immigration Rules, such as Universal Credit, Housing Benefit, Child Benefit and Personal Independence Payment. Statutory payments are paid by employers under the law, such as Statutory Maternity Pay and Statutory Sick Pay, and are not public funds. The reform column uses this definition as a modelling assumption; the final scope and exemptions are still to be set (PD-013). Leave the end date blank if it is still being received.',
   'benefits.item': 'Payment record',

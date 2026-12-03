@@ -285,31 +285,39 @@ test.each(['zh-CN', 'en'] as const)(
   'family financial controls follow eligible episodes on either timeline in %s',
   (locale) => {
     const cases = [
-      episodes[1],
-      { ...episodes[1], validTo: '2025-01-01' },
-      { ...episodes[1], route: 'SKILLED_WORKER' as const },
-      { ...episodes[1], role: 'DEPENDANT' as const },
+      [episodes[1]],
+      [{ ...episodes[1], validTo: '2025-01-01' }],
+      [{ ...episodes[1], validTo: '2025-01-01' }, episodes[0]],
+      [episodes[1], { ...episodes[0], validFrom: '2025-01-01' }],
+      [{ ...episodes[1], route: 'SKILLED_WORKER' as const }],
+      [{ ...episodes[1], role: 'DEPENDANT' as const }],
       ...(['PARTNER_TEN_YEAR', 'PARENT', undefined] as const).map(
-        (familyPermission) => ({ ...episodes[1], familyPermission }),
+        (familyPermission) => [{ ...episodes[1], familyPermission }],
       ),
     ];
     for (const principal of [false, true]) {
-      for (const [index, episode] of cases.entries()) {
+      for (const [index, permissions] of cases.entries()) {
         for (const step of [4, 5]) {
-          let draft = currentLawDraft(episode);
+          const person = currentLawDraft(permissions[0]);
+          person.timeline.episodes = permissions;
+          let draft = person;
           if (principal) {
             draft = draftReducer(draft, { type: 'principal-start' });
             draft = draftReducer(draft, {
               type: 'timeline',
-              patch: currentLawDraft(episode).timeline,
+              patch: person.timeline,
             });
           }
           draft = draftReducer(draft, {
             type: 'timeline',
-            patch: { cashSavings: 0, partnerSpecifiedBenefit: true },
+            patch: {
+              incomeYears: [],
+              cashSavings: 0,
+              partnerSpecifiedBenefit: true,
+            },
           });
           draft = draftReducer(draft, { type: 'step', step });
-          const applicable = index < 2;
+          const applicable = index < 4;
           const evaluate = vi.spyOn(engine, 'evaluate');
           const create = vi
             .spyOn(questionnaire, 'createDraft')
@@ -330,7 +338,7 @@ test.each(['zh-CN', 'en'] as const)(
               applicable && step === 5,
             );
             expect(html.includes('id="family-maintenance-decisionDate"')).toBe(
-              applicable && step === 5,
+              index === 0 && step === 5,
             );
             if (applicable && step === 4) {
               expect(html).toContain('£16,000');
@@ -351,6 +359,58 @@ test.each(['zh-CN', 'en'] as const)(
           }
         }
       }
+    }
+  },
+);
+
+test.each(['zh-CN', 'en'] as const)(
+  'family maintenance shows only relevant financial fields and translates premium errors in %s',
+  (locale) => {
+    const draft = { ...currentLawDraft(episodes[1]), step: 5 };
+    draft.timeline.partnerSpecifiedBenefit = true;
+    draft.timeline.familyMaintenance = {
+      applicationDate: draft.simulationDate,
+      adultCoupleWithOnlyChildDependants: true,
+      premiumCounts: { severeDisabilityLower: 1, severeDisabilityHigher: 1 },
+    };
+    const create = vi
+      .spyOn(questionnaire, 'createDraft')
+      .mockReturnValue(draft);
+    const state = vi.spyOn(React, 'useState');
+    const render = () => {
+      state
+        .mockReturnValueOnce([true, vi.fn()])
+        .mockReturnValueOnce([true, vi.fn()])
+        .mockReturnValueOnce([validateStep(draft), vi.fn()]);
+      return renderToStaticMarkup(
+        <LocaleContext value={{ locale, setLocale: () => {} }}>
+          <SimulatePage />
+        </LocaleContext>,
+      );
+    };
+    try {
+      const ordinary = render();
+      expect(ordinary).toContain('id="family-maintenance-accommodation"');
+      expect(ordinary).not.toContain('id="family-maintenance-weeklyNetIncome"');
+      expect(validateStep(draft)).toEqual({});
+      draft.timeline.incomeYears = [];
+      const maintenance = render();
+      expect(maintenance).toContain('id="family-maintenance-weeklyNetIncome"');
+      expect(maintenance).toContain(
+        locale === 'en' ? 'eligible child maintenance' : '合规的子女抚养费',
+      );
+      for (const tier of ['severeDisabilityLower', 'severeDisabilityHigher'])
+        expect(validateStep(draft)[`family-maintenance-premium-${tier}`]).toBe(
+          'benefits.maintenance.severeDisabilityError',
+        );
+      expect(maintenance).toContain(
+        t('benefits.maintenance.severeDisabilityError', locale),
+      );
+      draft.timeline.familyMaintenance.premiumCounts!.severeDisabilityHigher = 0;
+      expect(validateStep(draft)).toEqual({});
+    } finally {
+      create.mockRestore();
+      state.mockRestore();
     }
   },
 );

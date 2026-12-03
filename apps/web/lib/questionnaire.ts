@@ -1,11 +1,13 @@
 import {
+  activeFamilyMaintenance,
   activeUkStudentFunds,
+  conflictingSevereDisabilityPremiums,
   evaluate,
   evaluateUkStudentFunds,
+  familyMaintenanceMode,
   hasFamilyPartnerFiveYear,
   hasSettledSkilledWorkerPartner,
   onProtection,
-  usesFamilyMaintenance,
 } from '@uk-immigration/engine';
 import {
   incomeSupportPremiums,
@@ -447,17 +449,8 @@ export function activeUkAnswers(draft: Draft): Draft {
         cashSavings: partner ? cashSavings : undefined,
         partnerSpecifiedBenefit: partner ? partnerSpecifiedBenefit : undefined,
         familyMaintenance:
-          usesFamilyMaintenance(timeline) && familyMaintenance
-            ? {
-                ...familyMaintenance,
-                ...(familyMaintenance.adultCoupleWithOnlyChildDependants !==
-                  true && {
-                  dependentChildren: undefined,
-                  premiumCounts: undefined,
-                  premiumsConfirmed: undefined,
-                }),
-              }
-            : undefined,
+          familyMaintenance &&
+          activeFamilyMaintenance(timeline, draft.simulationDate),
       }),
     };
   };
@@ -814,20 +807,64 @@ export function validateStep(draft: Draft): Errors {
         amount(`${row.taxYear}-partner`, row.partnerEarnings);
       });
       break;
-    case 5:
-      if (usesFamilyMaintenance(timeline) && timeline.familyMaintenance) {
-        const { applicationDate, decisionDate } = timeline.familyMaintenance;
+    case 5: {
+      const mode = familyMaintenanceMode(timeline, draft.simulationDate);
+      if (mode && timeline.familyMaintenance) {
+        const {
+          applicationDate,
+          accommodation,
+          decisionDate,
+          adultCoupleWithOnlyChildDependants,
+          dependentChildren,
+          premiumsConfirmed,
+          premiumCounts,
+          ...amounts
+        } = timeline.familyMaintenance;
+        const visibleAnswers =
+          mode === 'accommodation'
+            ? { applicationDate, accommodation }
+            : {
+                applicationDate,
+                accommodation,
+                decisionDate,
+                adultCoupleWithOnlyChildDependants,
+                ...amounts,
+                ...(adultCoupleWithOnlyChildDependants === true && {
+                  dependentChildren,
+                  premiumsConfirmed,
+                  premiumCounts,
+                }),
+              };
         for (const [key, error] of Object.entries(
-          familyMaintenanceInputErrors(timeline.familyMaintenance),
+          familyMaintenanceInputErrors(visibleAnswers),
         ))
           errors[`family-maintenance-${key}`] = error;
-        if (applicationDate && decisionDate && decisionDate < applicationDate)
+        if (
+          mode === 'maintenance' &&
+          applicationDate &&
+          decisionDate &&
+          decisionDate < applicationDate
+        )
           errors['family-maintenance-decisionDate'] = 'error.range';
+        if (
+          mode === 'maintenance' &&
+          adultCoupleWithOnlyChildDependants === true &&
+          conflictingSevereDisabilityPremiums(premiumCounts)
+        ) {
+          for (const tier of [
+            'severeDisabilityLower',
+            'severeDisabilityHigher',
+          ]) {
+            const id = `family-maintenance-premium-${tier}`;
+            errors[id] ??= 'benefits.maintenance.severeDisabilityError';
+          }
+        }
       }
       timeline.benefits.forEach((benefit, i) =>
         range(`benefit-${i}`, benefit.from, benefit.to ?? '', true),
       );
       break;
+    }
     case 8:
       date('simulationDate', draft.simulationDate);
       if (

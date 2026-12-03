@@ -38,3 +38,29 @@
 ## 4. 发现与建议
 
 - 2027/28 年度费率仍为提案。切换周缺少同等家庭的 benefit week 起点，其他家庭档及个案证据或 EX.1 例外亦可能待核，见 PD-620 至 PD-622。工具依据用户已核对的适用 premiums 和住宿合规确认计算，保留这些项目的未确认状态。
+
+## 审核修正（review190-1）
+
+### 1. 做了什么
+
+**建议的 commit** `Fix: 修正英国伴侣定居的住宿、供养答项与分享（review190-1）`
+
+- `packages/engine/src/index.ts`、`packages/engine/src/rules/current-law/{family,family-maintenance}.ts`、`packages/engine/test/current-law-routes.test.ts`。本次递交的住宿明确答「否」时，普通收入、储蓄口径达标也返回 `FAIL`。普通口径住宿未答时保持既有输出。指定福利口径优先识别证据和住宿明确答「否」，只有缺答或仍待核对时保留相应的 `UNKNOWN`。高低两档同时填报时，供养金额判断返回 `UNKNOWN`。
+- `apps/web/app/uk/simulate/steps/{benefits,family-maintenance}.tsx`、`apps/web/lib/questionnaire.ts`、`apps/web/i18n/{en,zh-CN}.ts`、`apps/web/test/{current-law-inputs.test.tsx,share.test.ts}`。问卷、分享和引擎使用递交日的五年伴侣许可及指定福利条件。普通财务已达标时，本组只询问递交日和住宿。分享略去不适用的答项和其他递交日的整组旧答复，本机草稿保留。补充周净收入提示中的合规第三方资助例外和两档互斥的双语错误。
+- `docs/{SOURCES,pending-details}.md`、`PROGRESS.md` 第 2761 条及本报告。住宿依据 SRC-024 E-ILRP.1.3(1A)、E-LTRP.3.4、3.9；证据依据 SRC-053 ¶12、¶12A；可计收入依据 SRC-054 p15、SRC-053 ¶1(b)(i)–(iv)、¶10(d)；高低档互斥依据 SRC-781、SRC-782 Schedule 3 pp33–34 para. 15(5)(b)(i)–(ii)，见 PD-621。提交可附 `Co-Authored-By: Codex gpt-6.2-sol <noreply@openai.com>`。
+
+### 2. 怎么验证的
+
+- `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 通过。Vitest 通过 12,850 项、跳过 1 项既有测试，仓库脚本通过 34 项。回归覆盖普通收入或储蓄达标但住宿答否、缺金额时证据或住宿答否、当日路线与分享过滤、两年度的高低档组合及双语问卷校验。
+- 在只读导出的 `origin/main`（`1d5f9c96`）生成 32 个英国旧情景，分别通过本机草稿、带版本的旧链接和早期无封装链接读回，进行 192 次双语评估对照。旧链接重新编码一致。仅既有指定福利替代分支的 `UNKNOWN` 说明、来源及相应汇总文字有预期差异。
+- `pnpm --filter web... --workspace-concurrency=1 build` 通过，生成 84 个静态页面。英国问卷与结果 HTML 存在且非空。`git diff --check` 和 `node scripts/check-sensitive.mjs --all` 通过。
+- 核对 SRC-024、SRC-053、SRC-054、SRC-781、SRC-782 的既有快照及 SHA-256，与来源登记一致。
+
+### 3. 没做或没验证的
+
+- Git 暂存、提交和推送由统筹执行。浏览器视觉验收和 e2e 由统筹执行。已复用登记的来源快照。
+
+### 4. 发现与建议
+
+- 已知限制（风险 2）。改填本组登记的递交日时，仍只清除证据与住宿两项确认。金额及决定日留在表单供核对，用户须为新递交日重新确认两项。切换模拟递交日时，本机仍保留整组旧答项。
+- 同一档 severe disability premium 的项数仍由用户核对。此次校验覆盖高低两档同时填写。
