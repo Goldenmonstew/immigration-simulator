@@ -8,8 +8,10 @@ import {
   japanFamilyStayAsksOldIntern,
   japanFamilyStayDecisionOn,
   japanFamilyStayInstitution,
+  japanFamilyStayInstitutionCriteriaBinding,
   japanFamilyStayInstitutionOptions,
   japanFamilyStayJoining,
+  japanFamilyStayNeedsInstitutionReconfirmation,
   japanFamilyStayOldIntern,
   japanFamilyStayPendingOn,
   japanFamilyStayPendingWindow,
@@ -210,7 +212,33 @@ function JapanStep({ draft: stored, errors, update: save }: StepProps) {
   const familyStayPending = japanFamilyStayPendingOn(draft);
   const familyStayInstitution = japanFamilyStayInstitution(draft);
   const updateFamilyStay = (patch: NonNullable<JapanDraft['familyStay']>) =>
-    update({ familyStay: { ...draft.familyStay, ...patch } });
+    update(
+      datedJapanAnswers(
+        { ...draft, familyStay: { ...draft.familyStay, ...patch } },
+        draft,
+      ),
+    );
+  const familyStayDecision = japanFamilyStayAsksDecision(draft) && (
+    <EvidenceFields
+      fields={[
+        familyStayWindow
+          ? familyStayDecisionField
+          : {
+              ...familyStayDecisionField,
+              hint: 'familyStayCourseDecisionHint',
+            },
+      ]}
+      prefix="jp-family-stay"
+      values={{ decisionOn: japanFamilyStayDecisionOn(draft) }}
+      errors={errors}
+      change={(_, value) =>
+        updateFamilyStay({
+          decisionOn: value as string | undefined,
+          decisionForFilingOn: familyStayFilingDay,
+        })
+      }
+    />
+  );
   const routeError =
     !residence && !draft.reentry.length && !familyStay && errors['jp-routes'];
   // Required answers remain blank while a route is being edited. The shell
@@ -495,11 +523,8 @@ function JapanStep({ draft: stored, errors, update: save }: StepProps) {
                     type="checkbox"
                     checked={familyStay}
                     onChange={(event) =>
-                      update({
-                        familyStay: {
-                          ...draft.familyStay,
-                          selected: event.target.checked,
-                        },
+                      updateFamilyStay({
+                        selected: event.target.checked,
                       })
                     }
                   />
@@ -516,11 +541,8 @@ function JapanStep({ draft: stored, errors, update: save }: StepProps) {
                 values={{ simultaneousCoe: draft.familyStay?.simultaneousCoe }}
                 errors={errors}
                 change={(_, value) =>
-                  update({
-                    familyStay: {
-                      ...draft.familyStay,
-                      simultaneousCoe: value as boolean | undefined,
-                    },
+                  updateFamilyStay({
+                    simultaneousCoe: value as boolean | undefined,
                   })
                 }
               />
@@ -537,38 +559,22 @@ function JapanStep({ draft: stored, errors, update: save }: StepProps) {
                     values={{ pending: familyStayPending }}
                     errors={errors}
                     change={(_, value) =>
-                      update({
-                        familyStay: {
-                          ...draft.familyStay,
-                          pending: value as boolean | undefined,
-                          pendingOn:
-                            value === undefined
-                              ? undefined
-                              : familyStayWindow.simulationDate,
-                          pendingForFilingOn:
-                            value === undefined
-                              ? undefined
-                              : familyStayWindow.applicationDate,
-                        },
+                      updateFamilyStay({
+                        pending: value as boolean | undefined,
+                        pendingOn:
+                          value === undefined
+                            ? undefined
+                            : familyStayWindow.simulationDate,
+                        pendingForFilingOn:
+                          value === undefined
+                            ? undefined
+                            : familyStayWindow.applicationDate,
                       })
                     }
                   />
                 </>
               )}
-              {japanFamilyStayAsksDecision(draft) && (
-                <EvidenceFields
-                  fields={[familyStayDecisionField]}
-                  prefix="jp-family-stay"
-                  values={{ decisionOn: japanFamilyStayDecisionOn(draft) }}
-                  errors={errors}
-                  change={(_, value) =>
-                    updateFamilyStay({
-                      decisionOn: value as string | undefined,
-                      decisionForFilingOn: familyStayFilingDay,
-                    })
-                  }
-                />
-              )}
+              {familyStayWindow && familyStayDecision}
               {japanFamilyStayAsksOldIntern(draft) && (
                 <EvidenceFields
                   fields={[familyStayOldInternField]}
@@ -610,44 +616,49 @@ function JapanStep({ draft: stored, errors, update: save }: StepProps) {
                 values={{ [sponsorFields.status]: familyStaySponsor }}
                 errors={errors}
                 change={(_, value) =>
-                  update({
-                    familyStay: {
-                      ...draft.familyStay,
-                      [sponsorFields.status]: value as NonNullable<
-                        JapanDraft['familyStay']
-                      >[typeof sponsorFields.status],
-                      [sponsorFields.on]:
-                        value !== undefined && validDate(familyStayDay)
-                          ? familyStayDay
-                          : undefined,
-                    },
+                  updateFamilyStay({
+                    [sponsorFields.status]: value as NonNullable<
+                      JapanDraft['familyStay']
+                    >[typeof sponsorFields.status],
+                    [sponsorFields.on]:
+                      value !== undefined && validDate(familyStayDay)
+                        ? familyStayDay
+                        : undefined,
                   })
                 }
               />
+              {!familyStayWindow && familyStayDecision}
               {japanFamilyStayAsksInstitution(draft) && (
                 <EvidenceFields
                   fields={[
                     {
                       ...familyStayInstitutionField,
                       options: japanFamilyStayInstitutionOptions(draft),
-                      hint:
-                        japanFamilyStayStudentCriteria(draft) === 'current'
-                          ? 'familyStayInstitutionHint'
-                          : 'familyStayHistoricalInstitutionHint',
+                      hint: japanFamilyStayNeedsInstitutionReconfirmation(draft)
+                        ? 'familyStayInstitutionReconfirm'
+                        : japanFamilyStayStudentCriteria(draft)?.historical
+                          ? 'familyStayHistoricalInstitutionHint'
+                          : 'familyStayInstitutionHint',
                     },
                   ]}
                   prefix="jp-family-stay"
                   values={{ studentInstitution: familyStayInstitution }}
                   errors={errors}
-                  change={(_, value) =>
+                  change={(_, value) => {
+                    const institution = value as NonNullable<
+                      JapanDraft['familyStay']
+                    >['studentInstitution'];
                     updateFamilyStay({
-                      studentInstitution: value as NonNullable<
-                        JapanDraft['familyStay']
-                      >['studentInstitution'],
+                      studentInstitution: institution,
                       studentInstitutionOn: familyStayDay,
                       studentInstitutionForIntended: simultaneousCoe,
-                    })
-                  }
+                      studentInstitutionCriteriaOn:
+                        japanFamilyStayInstitutionCriteriaBinding(
+                          draft,
+                          institution,
+                        ),
+                    });
+                  }}
                 />
               )}
               {japanFamilyStayAsksJoining(draft) && (

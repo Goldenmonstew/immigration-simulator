@@ -3,12 +3,15 @@ import {
   clearJapanTalentMaintenance,
   isJapanReturnComparison,
   japanFamilyStayInstitution,
+  japanFamilyStayInstitutionCriteriaBinding,
   japanFamilyStayJoining,
+  japanFamilyStayNeedsInstitutionReconfirmation,
   japanFamilyStayOldIntern,
   japanFamilyStayPendingEvidence,
   japanFamilyStaySelected,
   japanFamilyStaySponsorFields,
   japanFamilyStaySponsorOn,
+  japanFamilyStayStudentCriteria,
   japanFamilyStayValidDecision,
   japanOrdinaryFiling,
   japanRevocationAnswerKeys,
@@ -158,6 +161,27 @@ export function datedJapanAnswers(
   draft: JapanDraft,
   previous = draft,
 ): JapanDraft {
+  const family = draft.familyStay;
+  if (
+    draft !== previous &&
+    family?.studentInstitution !== undefined &&
+    family.studentInstitutionCriteriaOn === undefined &&
+    (japanFamilyStayStudentCriteria(draft) !==
+      japanFamilyStayStudentCriteria(previous) ||
+      japanFamilyStayNeedsInstitutionReconfirmation(draft)) &&
+    japanFamilyStayInstitution(previous) === family.studentInstitution
+  ) {
+    // Preserve an unversioned confirmation under its original criteria before editing.
+    const date = japanFamilyStayInstitutionCriteriaBinding(
+      previous,
+      family.studentInstitution,
+    );
+    if (date && validDate(date))
+      draft = {
+        ...draft,
+        familyStay: { ...family, studentInstitutionCriteriaOn: date },
+      };
+  }
   const prEvidence = draft.permanentResidence.evidence;
   if (
     draft.simulationDate !== previous.simulationDate &&
@@ -514,6 +538,13 @@ export function shareJapanAnswers(draft: JapanDraft): JapanDraft {
         studentInstitution,
         studentInstitutionOn: evidence.studentInstitutionOn,
         studentInstitutionForIntended: evidence.studentInstitutionForIntended,
+        ...(japanFamilyStayInstitutionCriteriaBinding(
+          active,
+          studentInstitution,
+        ) !== undefined &&
+          evidence.studentInstitutionCriteriaOn !== undefined && {
+            studentInstitutionCriteriaOn: evidence.studentInstitutionCriteriaOn,
+          }),
       }),
       ...(joiningFromAbroad !== undefined && {
         joiningFromAbroad,

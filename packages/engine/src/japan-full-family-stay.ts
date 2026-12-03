@@ -28,6 +28,7 @@ export interface JpFamilyStayEvidence {
   studentInstitution?: StudentInstitution;
   studentInstitutionOn?: IsoDate;
   studentInstitutionForIntended?: boolean;
+  studentInstitutionCriteriaOn?: IsoDate;
   joiningFromAbroad?: boolean;
   joiningForFilingOn?: IsoDate;
 }
@@ -98,7 +99,9 @@ export function japanFamilyStayPendingOn(req: FamilyStayRequest) {
 }
 
 export function japanFamilyStayAsksDecision(req: FamilyStayRequest) {
-  return japanFamilyStayPendingOn(req) === false;
+  return (
+    japanFamilyStayPendingOn(req) === false || asksStudentCourseDecision(req)
+  );
 }
 
 function recordedDecision(req: FamilyStayRequest) {
@@ -127,7 +130,7 @@ export function japanFamilyStayValidDecision(req: FamilyStayRequest) {
 }
 
 export function japanFamilyStayAsksOldIntern(req: FamilyStayRequest) {
-  const decision = japanFamilyStayValidDecision(req);
+  const decision = transitionDecision(req);
   return (
     req.familyStay?.simultaneousCoe !== true &&
     (japanFamilyStayPendingOn(req) === true ||
@@ -143,8 +146,14 @@ export function japanFamilyStayOldIntern(req: FamilyStayRequest) {
     : undefined;
 }
 
+function transitionDecision(req: FamilyStayRequest) {
+  return japanFamilyStayPendingOn(req) === false
+    ? decisionInWindow(req)
+    : undefined;
+}
+
 function assessmentDecision(req: FamilyStayRequest) {
-  const decision = japanFamilyStayValidDecision(req);
+  const decision = transitionDecision(req);
   return decision &&
     (decision < japanFamilyStay2027_04.effectiveFrom.value ||
       japanFamilyStayOldIntern(req) === true)
@@ -162,21 +171,45 @@ export function japanFamilyStaySponsorDate(req: FamilyStayRequest) {
 
 export function japanFamilyStayAsksInstitution(req: FamilyStayRequest) {
   return (
-    japanFamilyStaySponsorOn(req) ===
-    japanFamilyStay2027_04.studentSponsor.value.status
+    japanFamilyStaySponsorOn(req) === studentSponsor.value.status &&
+    japanFamilyStayStudentCriteria(req) !== undefined
   );
 }
 
+export function japanFamilyStayStudentCriteriaDate(req: FamilyStayRequest) {
+  return (
+    assessmentDecision(req) ??
+    studentCourseDecision(req) ??
+    req.applicationDate ??
+    req.simulationDate
+  );
+}
+
+function studentCriteriaOn(date: IsoDate) {
+  return studentSponsor.versions.find(({ from }) => date >= from);
+}
+
+function asksStudentCourseDecision(req: FamilyStayRequest) {
+  return (
+    !japanFamilyStayPendingWindow(req) &&
+    req.applicationDate !== undefined &&
+    japanFamilyStaySponsorOn(req) === studentSponsor.value.status &&
+    studentCriteriaOn(req.applicationDate) !==
+      studentCriteriaOn(req.simulationDate)
+  );
+}
+
+function studentCourseDecision(req: FamilyStayRequest) {
+  return asksStudentCourseDecision(req) ? decisionInWindow(req) : undefined;
+}
+
 export function japanFamilyStayStudentCriteria(req: FamilyStayRequest) {
-  const date =
-    assessmentDecision(req) ?? req.applicationDate ?? req.simulationDate;
-  if (date >= studentSponsor.amendedOn) return 'current';
-  return studentSponsor.historical.versions.find(({ from }) => date >= from);
+  return studentCriteriaOn(japanFamilyStayStudentCriteriaDate(req));
 }
 
 export function japanFamilyStayInstitutionOptions(req: FamilyStayRequest) {
   const criteria = japanFamilyStayStudentCriteria(req);
-  return criteria && criteria !== 'current'
+  return criteria?.historical
     ? [
         ...studentSponsor.value.institutions,
         ...studentSponsor.historical.institutions,
@@ -185,11 +218,10 @@ export function japanFamilyStayInstitutionOptions(req: FamilyStayRequest) {
 }
 
 export function japanFamilyStayInstitution(req: FamilyStayRequest) {
-  const evidence = req.familyStay;
-  return japanFamilyStayAsksInstitution(req) &&
-    evidence?.studentInstitutionOn === japanFamilyStaySponsorDate(req) &&
-    evidence.studentInstitutionForIntended ===
-      (japanFamilyStaySponsorFields(req)?.status === 'intendedStatus') &&
+  if (!japanFamilyStayAsksInstitution(req)) return undefined;
+  const evidence = datedStudentInstitution(req);
+  return evidence &&
+    !japanFamilyStayNeedsInstitutionReconfirmation(req) &&
     japanFamilyStayInstitutionOptions(req).some(
       (option) => option === evidence.studentInstitution,
     )
@@ -197,13 +229,52 @@ export function japanFamilyStayInstitution(req: FamilyStayRequest) {
     : undefined;
 }
 
+function datedStudentInstitution(req: FamilyStayRequest) {
+  const evidence = req.familyStay;
+  return evidence?.studentInstitutionOn === japanFamilyStaySponsorDate(req) &&
+    evidence.studentInstitutionForIntended ===
+      (japanFamilyStaySponsorFields(req)?.status === 'intendedStatus')
+    ? evidence
+    : undefined;
+}
+
+export function japanFamilyStayInstitutionCriteriaBinding(
+  req: FamilyStayRequest,
+  institution: StudentInstitution | undefined,
+) {
+  return studentSponsor.versionedCourseOptions.some(
+    (option) => option === institution,
+  )
+    ? japanFamilyStayStudentCriteriaDate(req)
+    : undefined;
+}
+
+export function japanFamilyStayNeedsInstitutionReconfirmation(
+  req: FamilyStayRequest,
+) {
+  const evidence = datedStudentInstitution(req);
+  // Older drafts could only use the decision for courses inside the transition window.
+  const confirmedOn =
+    evidence?.studentInstitutionCriteriaOn ??
+    (studentCourseDecision(req) ? req.applicationDate : undefined);
+  return (
+    confirmedOn !== undefined &&
+    japanFamilyStayInstitutionCriteriaBinding(
+      req,
+      evidence?.studentInstitution,
+    ) !== undefined &&
+    studentCriteriaOn(confirmedOn) !== japanFamilyStayStudentCriteria(req)
+  );
+}
+
 function studentInstitutionExcludedForEntry(
   criteria: ReturnType<typeof japanFamilyStayStudentCriteria>,
   institution?: StudentInstitution,
 ) {
   if (criteria === undefined) return false;
-  const { excludedForEntry } =
-    criteria === 'current' ? studentSponsor.value : studentSponsor.historical;
+  const { excludedForEntry } = criteria.historical
+    ? studentSponsor.historical
+    : studentSponsor.value;
   return excludedForEntry.some((excluded) => excluded === institution);
 }
 
@@ -244,10 +315,11 @@ export function assessJapanFamilyStay(req: JpFullContext & FamilyStayRequest) {
   const simultaneous =
     japanFamilyStaySponsorFields(req)?.status === 'intendedStatus';
   const sponsor = japanFamilyStaySponsorOn(req);
-  const student = japanFamilyStayAsksInstitution(req);
+  const student = sponsor === studentSponsor.value.status;
   const institution = japanFamilyStayInstitution(req);
   const criteria = japanFamilyStayStudentCriteria(req);
-  const formerStudentCriteria = criteria !== 'current';
+  const formerStudentCriteria = criteria?.historical;
+  const courseDecision = studentCourseDecision(req);
   const excludedInstitution = studentInstitutionExcludedForEntry(
     criteria,
     institution,
@@ -294,12 +366,12 @@ export function assessJapanFamilyStay(req: JpFullContext & FamilyStayRequest) {
   let evidenceNote = '';
   if (student) {
     let restriction = '';
-    if (criteria !== undefined && formerStudentCriteria)
+    if (formerStudentCriteria)
       restriction = L(
         '旧上陆基准省令的家族滞在条款，要求留学担保人的课程属于当时「留学」第1号イ或ロ。',
         'Under the former landing criteria ordinance, a Student sponsor’s course had to fall within the then-applicable Student item 1(イ) or (ロ).',
       );
-    else if (criteria === 'current')
+    else if (criteria)
       restriction = outsideLandingCriteria
         ? L(
             '家族滞在的上陆基准仅接受属于「留学」第1号イ或ロ的担保人。已确认该机构或课程不在该范围内。',
@@ -330,15 +402,10 @@ export function assessJapanFamilyStay(req: JpFullContext & FamilyStayRequest) {
         'Confirm the sponsor’s course category under the former provision. The Japanese-language institution label alone does not establish that category.',
       );
     else if (!excludedInstitution)
-      courseNote = formerStudentCriteria
-        ? L(
-            '已确认所填课程属于当时适用的担保范围。',
-            'The declared course was within the applicable sponsor scope.',
-          )
-        : L(
-            '已确认所填机构不属于 Q41 所述的日本語教育機関。',
-            'The declared institution is outside the Japanese-language education category in Q41.',
-          );
+      courseNote = L(
+        '已确认所填课程属于当时适用的担保范围。',
+        'The declared course was within the applicable sponsor scope.',
+      );
     else if (joining === false) {
       const entryScope =
         formerStudentCriteria || outsideLandingCriteria
@@ -356,7 +423,17 @@ export function assessJapanFamilyStay(req: JpFullContext & FamilyStayRequest) {
         '请确认家属是否为赴日申请。',
         'Confirm whether the dependent is applying to come to Japan.',
       );
-    evidenceNote = [restriction, courseNote].filter(Boolean).join(' ');
+    evidenceNote = [
+      courseDecision &&
+        L(
+          `课程分类按处分日 ${courseDecision} 生效的上陆基准省令核对。`,
+          `The course classification is checked under the landing criteria in force on the decision date, ${courseDecision}.`,
+        ),
+      restriction,
+      courseNote,
+    ]
+      .filter(Boolean)
+      .join(' ');
   } else if (newStatusUnderFormerRules)
     evidenceNote = L(
       '附則第8条第2項第1号保留旧例。条文没有明确以施行后才设立的担保资格如何按旧例评估。',
@@ -386,6 +463,12 @@ export function assessJapanFamilyStay(req: JpFullContext & FamilyStayRequest) {
       '附则第8条保留符合过渡条件的技能実習资格及在留期间。仍持该资格者沿用旧法的担保资格排除。',
       'Supplementary Article 8 preserves transitional Technical Intern Training status and its period of stay. A sponsor still holding that status remains excluded under the former provision.',
     );
+  const historicalSource = studentSponsor.historical.sourceUpdate;
+  const courseSource =
+    criteria?.historical &&
+    japanFamilyStayStudentCriteriaDate(req) >= historicalSource.from
+      ? historicalSource.source
+      : criteria?.source;
   const checks = [
     check(
       'jp.family-stay.sponsor-status',
@@ -415,14 +498,17 @@ export function assessJapanFamilyStay(req: JpFullContext & FamilyStayRequest) {
         sponsorScope.sources[2],
         ...effectiveFrom.sources,
         ...(oldIntern ? [oldInternChangeSource] : []),
-        ...(student
-          ? criteria === 'current'
-            ? outsideLandingCriteria
-              ? [studentSponsor.sources[1]]
-              : studentSponsor.sources
-            : criteria
-              ? [criteria.source]
-              : []
+        ...(student && courseSource
+          ? formerStudentCriteria || outsideLandingCriteria
+            ? [courseSource]
+            : [
+                studentSponsor.sources[0],
+                courseDecision ||
+                decision ||
+                institution === 'otherEducationInstitution'
+                  ? courseSource
+                  : studentSponsor.sources[1],
+              ]
           : []),
       ],
       [
@@ -441,7 +527,7 @@ export function assessJapanFamilyStay(req: JpFullContext & FamilyStayRequest) {
   ];
   const window = japanFamilyStayPendingWindow(req);
   const pending = japanFamilyStayPendingOn(req);
-  const enteredDecision = japanFamilyStayValidDecision(req);
+  const enteredDecision = transitionDecision(req);
   const resolved = oldIntern || decision !== undefined;
   if (window)
     checks.push(

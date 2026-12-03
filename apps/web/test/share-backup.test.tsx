@@ -1834,3 +1834,75 @@ test.each(['none', 'popstate', 'hashchange', 'remount'])(
     ]);
   },
 );
+
+test.each([false, true])(
+  'Japanese local result remount across midnight accounts for another tab saving a new draft: %s',
+  (changed) => {
+    const departure = '2026-11-23';
+    vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
+    vi.setSystemTime(new Date('2026-11-23T23:59:00'));
+    window.setTimeout = setTimeout;
+    window.clearTimeout = clearTimeout;
+    const setVisibility = (value: DocumentVisibilityState) => {
+      Object.defineProperty(document, 'visibilityState', {
+        value,
+        configurable: true,
+      });
+      documentEvents.dispatchEvent(new Event('visibilitychange'));
+    };
+    const original: JapanDraft = {
+      ...jp.createDraft(),
+      completed: true,
+      simulationDate: '2026-11-26',
+      reentry: [
+        { route: 'deemed', departureOn: departure, returnOn: '2026-11-27' },
+      ],
+    };
+    const replacement: JapanDraft = {
+      ...original,
+      reentry: [{ route: 'ordinary' }],
+    };
+    const storedKey = 'jp-immigration-draft-v1';
+    draftStorage(jp, original);
+    location.pathname = countryPath('jp', 'result');
+    setVisibility('visible');
+    const first = mount(() => ResultPage({ country: jp }));
+    const pathway = (page: ReturnType<typeof mount>) => {
+      const result = page.find((element) => element.type === ResultView)[0]
+        ?.props.result as CountryResult;
+      return result.columns[0].pathways[0];
+    };
+    first.settle();
+    const planned = t('jp.result.plannedDeparture', 'en').replace(
+      '{date}',
+      departure,
+    );
+    const actual = t('jp.result.unconfirmedDeparture', 'en').replace(
+      '{date}',
+      departure,
+    );
+    expect(pathway(first).summary).toContain(planned);
+    setVisibility('hidden');
+    if (changed)
+      storageAPI.setItem(
+        storedKey,
+        JSON.stringify(jp.storedAnswers!.encode(replacement)),
+      );
+    vi.advanceTimersByTime(120_000);
+    first.unmount();
+    const remounted = mount(() => ResultPage({ country: jp }));
+    remounted.settle();
+    if (changed) {
+      expect(pathway(remounted).id).toBe('jp.reentry.ordinary');
+      setVisibility('visible');
+      remounted.settle();
+      expect(pathway(remounted).id).toBe('jp.reentry.ordinary');
+    } else {
+      expect(pathway(remounted).summary).toContain(planned);
+      setVisibility('visible');
+      remounted.settle();
+      expect(pathway(remounted).summary).toContain(actual);
+      expect(pathway(remounted).summary).not.toContain(planned);
+    }
+  },
+);

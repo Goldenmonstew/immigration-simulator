@@ -1952,6 +1952,14 @@
 | 2560 | 用定向 Vitest 重算十二国评估、来源链接、旧档及游戏基线。合并重复迁移用例，保留旧输入及行为断言。CI 失败按国家和类别提示更新命令。 | `apps/web/test/`、`packages/engine/test/bilingual.test.ts`、`packages/game/test/content-pack-baseline.test.ts`、`package.json`、`.github/workflows/ci.yml`、`AGENTS.md`、任务报告 |
 | 2561 | 合并 main 的任务 175，按统一命令重算英美来源链接，迁移英美旧草稿、分享及美国旧游戏回归，核对来源与评估差异。 | `apps/web/test/{task175-compat.test.ts,fixtures/,__snapshots__/}`、`docs/tasks/reports/177-baseline-regen.md` |
 
+## 2026-12-03 任务 183
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 2620 | 留学担保课程只在适用省令已核实的时候询问和分享，同时申请 COE 的范围确认随省令版本切换重新核实。登记 SRC-741、PD-593。 | 日本问卷、草稿、双语提示、家族滞在引擎及参数、Web 和引擎回归、`apps/web/lib/sources.ts`、`docs/{SOURCES,pending-details}.md` |
+| 2621 | 对 17 组日本旧链接再次编码和回读，逐项比较中英文完整评估。 | `apps/web/test/japan-task172-compat.test.ts` |
+| 2622 | 日本隐藏结果页跨午夜重新挂接时，仅在同一本机草稿仍有效时复用缓存。 | `apps/web/components/result-page.tsx`、`apps/web/lib/storage.ts`、`apps/web/test/share-backup.test.tsx`、`docs/tasks/reports/183-jp-rare-limits.md` |
+| 2623 | 按留学课程条文的实际变更分组，登记 SRC-742，课程范围内和范围外答项跨组重核，并允许在过渡窗口外用已知处分日核对课程版本。 | 日本问卷、引擎、参数、双语提示、草稿及分享、回归、来源与任务报告 |
 ## 2026-12-03 任务 184
 
 | # | 改动描述 | 涉及文件 |

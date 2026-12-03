@@ -171,6 +171,10 @@ const messages = {
     '请填写处分作出日。日期须介于递交日和模拟日之间，含当日。',
     'Enter the date the decision was made. It must fall on or between the filing and simulation dates.',
   ],
+  'jp.form.familyStayCourseDecisionHint': [
+    '如已知处分日，可填写以核对当天生效的留学课程条文。日期须介于递交日和模拟日之间，含当日。',
+    'If you know the decision date, enter it to check the Student course criteria in force on that date. It must fall on or between the filing and simulation dates.',
+  ],
   'jp.field.familyStayOldIntern': [
     '家属申请人是以旧技能実習资格在日本居留，并以该资格申请境内变更为家族滞在吗？',
     'Was the dependent residing in Japan under former Technical Intern Training status when they applied to change to Dependent status?',
@@ -186,6 +190,10 @@ const messages = {
   'jp.form.familyStayHistoricalInstitutionHint': [
     '请查当时适用的「留学」条文，确认担保人所读课程是否属于第1号イ或ロ。只知道学校名称时，可先保留机构类别，待核实后再选课程类别。',
     'Check the Student criteria in force at the time to see whether the sponsor’s course fell within item 1(イ) or (ロ). If you only know the institution type, you can leave the course classification unconfirmed.',
+  ],
+  'jp.form.familyStayInstitutionReconfirm': [
+    '适用的上陆基准省令版本已变更。请按现适用的版本重新确认课程类别。',
+    'The applicable version of the landing criteria has changed. Confirm the course again under that version.',
   ],
   'jp.field.familyStayJoining': [
     '家属是从境外申请赴日吗？',
