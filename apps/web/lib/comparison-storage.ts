@@ -10,15 +10,12 @@ export function comparisonKey(country: ComparisonCountry, id = '') {
 }
 
 export const comparisonIdPattern = /^[a-f0-9-]{36}$/;
-const comparisonKeyPattern =
-  /^([a-z]+-immigration-comparison-v\d+-)[a-f0-9-]{36}$/;
 
 interface ComparisonSnapshot {
   encoded: string;
   draft: unknown;
   // Refreshed when a result displays the link or a comparison reads it.
   savedAt?: number;
-  compact?: true;
 }
 
 export function readSnapshot(key: string): ComparisonSnapshot | undefined {
@@ -26,9 +23,7 @@ export function readSnapshot(key: string): ComparisonSnapshot | undefined {
   if (raw === null) return undefined;
   try {
     const saved = JSON.parse(raw);
-    if (!Array.isArray(saved)) return saved ?? undefined;
-    const [encoded, draft, savedAt] = saved;
-    return { encoded, draft, savedAt, compact: true };
+    return typeof saved?.encoded === 'string' ? saved : undefined;
   } catch {
     return undefined;
   }
@@ -66,17 +61,15 @@ export function listenForComparisonRenewals() {
   return renewalChannel;
 }
 
-export function comparisonSnapshots(prefix?: string) {
+export function comparisonSnapshots(prefix: string) {
   return Array.from({ length: localStorage.length }, (_, i) =>
     localStorage.key(i),
   )
     .filter(
       (key): key is string =>
         !!key &&
-        (prefix === undefined
-          ? comparisonKeyPattern.test(key)
-          : key.startsWith(prefix) &&
-            comparisonIdPattern.test(key.slice(prefix.length))),
+        key.startsWith(prefix) &&
+        comparisonIdPattern.test(key.slice(prefix.length)),
     )
     .map((key) => {
       const snapshot = readSnapshot(key);
@@ -132,7 +125,7 @@ export function writeReclaimingSnapshots(
       if (!isStorageQuotaError(error)) throw error;
       if (!reclaim) {
         listenForComparisonRenewals();
-        const prefix = comparisonKeyPattern.exec(key)?.[1];
+        const prefix = key.slice(0, -36);
         const evict = comparisonEvictor(
           comparisonSnapshots(prefix),
           Date.now(),
@@ -152,7 +145,7 @@ export function touchSnapshot(
   reclaim?: () => boolean,
 ) {
   const savedAt = snapshotTime(snapshot);
-  if (savedAt >= now && !snapshot.compact) return;
+  if (savedAt >= now) return;
   try {
     const { encoded, draft } = snapshot;
     const value = JSON.stringify({

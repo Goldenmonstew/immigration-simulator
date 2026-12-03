@@ -493,9 +493,9 @@ test.each([
 
 test.each([
   'coexist',
-  'reclaim',
   'replace before backup write',
   'replace before draft write',
+  'draft write refused',
 ] as const)('UK share fits at quota through %s', (path) => {
   vi.useFakeTimers({ now: new Date('2026-12-02T12:00:00Z'), toFake: ['Date'] });
   const local = otherDraft('1975-01-02');
@@ -507,12 +507,15 @@ test.each([
   saveBeforeShare(uk, 'Old backup', old);
   saveScenario(uk, 'Other scenario', old);
   const [, otherScenario] = JSON.parse(storage.get(scenarioKey)!);
-  const stale = path === 'reclaim' ? whatIfDraftHash(uk, old) : undefined;
+  const stale = whatIfDraftHash(us, us.createDraft());
+  const staleKey = `us-immigration-comparison-v${us.version}-${comparisonId(stale)}`;
+  const staleRecord = storage.get(staleKey);
+  expect(staleRecord).toBeDefined();
   vi.setSystemTime(new Date('2026-12-02T12:15:00Z'));
   const active = whatIfDraftHash(uk, next);
   const activeKey = comparisonPrefix + comparisonId(active);
   // Reserve just enough room for the selected write path.
-  const pendingOverhead = '-pending-'.length + 36 + 1 + 16;
+  const pendingOverhead = '-pending-'.length + 36;
   const backupBytes =
     JSON.stringify({
       id: 'before-share',
@@ -533,11 +536,13 @@ test.each([
         }
       : next;
   const headroom = {
-    coexist: backupBytes,
-    reclaim: 0,
+    coexist: backupBytes + 100,
     'replace before backup write': 0,
     'replace before draft write': backupBytes,
+    'draft write refused': 0,
   }[path];
+  const fails = path === 'draft write refused';
+  const originalScenarios = storage.get(scenarioKey);
   const quota = storageSize() + headroom;
   const beforeDraftWrites: string[][] = [];
   vi.spyOn(localStorage, 'setItem').mockImplementation((key, value) => {
@@ -547,21 +552,22 @@ test.each([
           ({ id }: { id: string }) => id,
         ),
       );
+      if (fails) throw new DOMException('Full', 'QuotaExceededError');
     }
     writeWithinQuota(key, value, quota);
   });
 
-  expect(saveDraftFromShare(uk, 'Old backup', nextDraft)).toBe(true);
-  expect(draftStorage(uk).draft).toEqual(nextDraft);
+  expect(saveDraftFromShare(uk, 'Old backup', nextDraft)).toBe(!fails);
+  expect(draftStorage(uk).draft).toEqual(fails ? local : nextDraft);
   expect(readScenarios(uk).scenarios.map(({ draft }) => draft)).toEqual([
-    local,
+    fails ? old : local,
     old,
   ]);
   expect(JSON.parse(storage.get(scenarioKey)!)[1]).toEqual(otherScenario);
   expect(storage.has(activeKey)).toBe(true);
-  if (stale)
-    expect(storage.has(comparisonPrefix + comparisonId(stale))).toBe(false);
-  const staged = path !== 'replace before backup write';
+  expect(storage.get(staleKey)).toBe(staleRecord);
+  if (fails) expect(storage.get(scenarioKey)).toBe(originalScenarios);
+  const staged = path === 'coexist' || path === 'replace before draft write';
   expect(
     beforeDraftWrites[0].some((id) => id.startsWith('before-share-pending-')),
   ).toBe(staged);
@@ -570,18 +576,58 @@ test.each([
   );
 });
 
+test.each([false, true])(
+  'another tab leaves a fresh staged UK backup alone (draft unchanged: %s)',
+  async (unchanged) => {
+    vi.resetModules();
+    const otherTab = await import('../lib/storage');
+    const draftKey = 'uk-immigration-draft-v1';
+    const scenarioKey = 'uk-immigration-scenarios-v1';
+    const local = otherDraft('1975-01-02');
+    const next = unchanged ? local : otherDraft('1990-01-02');
+    const old = otherDraft('1970-01-02');
+    draftStorage(uk, local);
+    saveBeforeShare(uk, 'Old backup', old);
+    let readWhileStaged = false;
+    vi.spyOn(localStorage, 'setItem').mockImplementation((key, value) => {
+      storage.set(key, value);
+      if (key === scenarioKey && value.includes('before-share-pending-')) {
+        expect(storage.get(draftKey)).toBe(JSON.stringify(local));
+        expect(otherTab.readScenarios(uk).scenarios[0].draft).toEqual(old);
+        expect(storage.get(scenarioKey)).toBe(value);
+        readWhileStaged = true;
+      }
+    });
+
+    expect(saveDraftFromShare(uk, 'New backup', next)).toBe(true);
+    expect(readWhileStaged).toBe(true);
+    expect(otherTab.draftStorage(uk).draft).toEqual(next);
+    expect(otherTab.matchesStoredDraft(uk, next)).toBe(true);
+    expect(otherTab.readScenarios(uk).scenarios).toMatchObject([
+      { id: 'before-share', name: 'New backup', draft: local },
+    ]);
+    expect(storage.get(scenarioKey)).not.toContain('before-share-pending-');
+  },
+);
+
 test.each(
   [false, true].flatMap((committed) =>
-    ['read', 'submit'].map((recover) => ({ committed, recover })),
+    ['read', 'submit', 'edit', 'edit while cleanup refused'].map((recover) => ({
+      committed,
+      recover,
+    })),
   ),
 )(
   'UK share recovers a refused cleanup on $recover (draft committed: $committed)',
   async ({ committed, recover }) => {
+    const now = new Date('2026-12-02T12:00:00Z');
+    vi.useFakeTimers({ now, toFake: ['Date'] });
     const draftKey = 'uk-immigration-draft-v1';
     const scenarioKey = 'uk-immigration-scenarios-v1';
     const local = otherDraft('1975-01-02');
     const next = otherDraft('1990-01-02');
     const old = otherDraft('1970-01-02');
+    const edited = otherDraft('1995-01-02');
     draftStorage(uk, local);
     saveBeforeShare(uk, 'Old backup', old);
     saveScenario(uk, 'Other scenario', old);
@@ -600,16 +646,44 @@ test.each(
       });
 
     expect(saveDraftFromShare(uk, 'New backup', next)).toBe(committed);
-    expect(storage.get(draftKey)).toBe(
-      JSON.stringify(committed ? next : local),
+    expect(draftStorage(uk).draft).toEqual(committed ? next : local);
+    const staged = JSON.parse(storage.get(scenarioKey)!);
+    expect(staged).toHaveLength(3);
+    const pendingId = staged.at(-1).id;
+    expect(pendingId).toMatch(/^before-share-pending-/);
+    expect(JSON.parse(storage.get(draftKey)!).beforeShareCommit).toBe(
+      committed ? pendingId : undefined,
     );
-    expect(JSON.parse(storage.get(scenarioKey)!)).toHaveLength(3);
-    expect(storage.get(scenarioKey)).toContain('before-share-pending-');
     write.mockRestore();
 
     // Another tab or a reload has no in-memory write outcome to consult.
     vi.resetModules();
     const reloaded = await import('../lib/storage');
+    const edit = recover.startsWith('edit');
+    if (edit) {
+      if (recover === 'edit while cleanup refused') {
+        vi.spyOn(localStorage, 'setItem').mockImplementation((key, value) => {
+          if (key === scenarioKey)
+            throw new DOMException('Unavailable', 'SecurityError');
+          storage.set(key, value);
+        });
+      }
+      expect(reloaded.draftStorage(uk, edited).available).toBe(true);
+      expect(reloaded.draftStorage(uk).draft).toEqual(edited);
+      expect(reloaded.matchesStoredDraft(uk, edited)).toBe(true);
+      expect(JSON.parse(storage.get(draftKey)!).beforeShareCommit).toBe(
+        committed && recover === 'edit while cleanup refused'
+          ? pendingId
+          : undefined,
+      );
+      vi.restoreAllMocks();
+    }
+    if (!committed) {
+      expect(reloaded.readScenarios(uk).scenarios[0].draft).toEqual(old);
+      expect(storage.get(scenarioKey)).toContain('before-share-pending-');
+    }
+    // Only expired, unmarked records can be collected by another tab.
+    vi.setSystemTime(now.getTime() + 11 * 60_000);
     if (recover === 'submit') {
       const retry = vi
         .spyOn(localStorage, 'setItem')
@@ -637,7 +711,9 @@ test.each(
       { id: expect.any(String), name: 'Other scenario', draft: old },
     ]);
     expect(storage.get(scenarioKey)).not.toContain('before-share-pending-');
-    expect(reloaded.draftStorage(uk).draft).toEqual(committed ? next : local);
+    expect(reloaded.draftStorage(uk).draft).toEqual(
+      edit ? edited : committed ? next : local,
+    );
   },
 );
 
@@ -1418,19 +1494,18 @@ test.each([false, true])(
   },
 );
 
-test('an existing compact snapshot is made readable by the previous release', () => {
+test('only the published object format restores full comparison answers', () => {
   vi.useFakeTimers({ now: new Date('2026-12-02T12:00:00Z'), toFake: ['Date'] });
   const { shown, encoded } = sameVisibleEarningsDrafts();
   const hash = whatIfDraftHash(uk, shown);
   const key = comparisonPrefix + comparisonId(hash);
   storage.set(key, JSON.stringify([encoded, shown, Date.now()]));
 
-  expect(readWhatIfDraft(uk, hash).draft).toEqual(shown);
-  expect(JSON.parse(storage.get(key)!)).toEqual({
-    encoded,
-    draft: shown,
-    savedAt: Date.now(),
+  expect(readWhatIfDraft(uk, hash)).toMatchObject({
+    draft: decodeDraft(uk, encoded),
   });
+  expect(readWhatIfDraft(uk, hash)).not.toHaveProperty('snapshotHash');
+  expect(JSON.parse(storage.get(key)!)).toEqual([encoded, shown, Date.now()]);
 });
 
 test.each([false, true])(

@@ -2004,3 +2004,5 @@
 | 2721 | 无时间戳对比快照在满配额时也能缩减体积并写入续期；新标签页立即识别在用快照并回收多余旧快照。 | `apps/web/lib/whatif.ts`、`apps/web/test/{share-backup.test.tsx,compare-snapshot-compat.test.ts}`、任务 188 报告 |
 | 2722 | 审核修正（review188-1）对比快照以旧脚本可读格式续期，满配额时逐份回收可回收快照，并保护已续期及当前显示的快照。 | `apps/web/lib/{comparison-storage,whatif}.ts`、`apps/web/test/{compare-snapshot-compat.test.ts,share-backup.test.tsx}` |
 | 2723 | 审核修正（review188-1）分享提交优先保留新旧备份，配额不足时先回收快照再按主线原地替换，收尾失败后根据主草稿补做。 | `apps/web/lib/{comparison-storage,storage}.ts`、`apps/web/test/share-backup.test.tsx`、任务 188 报告 |
+| 2724 | 审核修正（review188-2）用同次主草稿写入的标记恢复已提交的分享备份，保留十分钟内未标记的暂存记录，覆盖跨标签读取及收尾失败后编辑。 | `apps/web/lib/storage.ts`、`apps/web/test/share-backup.test.tsx` |
+| 2725 | 审核修正（review188-2）分享遇配额限制直接回退主线原地替换，对比快照只读写已发布的对象格式。 | `apps/web/lib/comparison-storage.ts`、`apps/web/lib/storage.ts`、`apps/web/test/share-backup.test.tsx`、任务 188 报告 |
