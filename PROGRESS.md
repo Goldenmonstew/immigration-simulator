@@ -1959,3 +1959,4 @@
 | 2620 | 留学担保课程只在适用省令已核实的时候询问和分享，同时申请 COE 的范围确认随省令版本切换重新核实。登记 SRC-741、PD-593。 | 日本问卷、草稿、双语提示、家族滞在引擎及参数、Web 和引擎回归、`apps/web/lib/sources.ts`、`docs/{SOURCES,pending-details}.md` |
 | 2621 | 对 17 组日本旧链接再次编码和回读，逐项比较中英文完整评估。 | `apps/web/test/japan-task172-compat.test.ts` |
 | 2622 | 日本隐藏结果页跨午夜重新挂接时，仅在同一本机草稿仍有效时复用缓存。 | `apps/web/components/result-page.tsx`、`apps/web/lib/storage.ts`、`apps/web/test/share-backup.test.tsx`、`docs/tasks/reports/183-jp-rare-limits.md` |
+| 2623 | 按留学课程条文的实际变更分组，登记 SRC-742，课程范围内和范围外答项跨组重核，并允许在过渡窗口外用已知处分日核对课程版本。 | 日本问卷、引擎、参数、双语提示、草稿及分享、回归、来源与任务报告 |

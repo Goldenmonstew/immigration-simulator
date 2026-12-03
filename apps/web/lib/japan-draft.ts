@@ -3,15 +3,15 @@ import {
   clearJapanTalentMaintenance,
   isJapanReturnComparison,
   japanFamilyStayInstitution,
+  japanFamilyStayInstitutionCriteriaBinding,
   japanFamilyStayJoining,
+  japanFamilyStayNeedsInstitutionReconfirmation,
   japanFamilyStayOldIntern,
   japanFamilyStayPendingEvidence,
   japanFamilyStaySelected,
-  japanFamilyStaySponsorDate,
   japanFamilyStaySponsorFields,
   japanFamilyStaySponsorOn,
   japanFamilyStayStudentCriteria,
-  japanFamilyStayStudentCriteriaDate,
   japanFamilyStayValidDecision,
   japanOrdinaryFiling,
   japanRevocationAnswerKeys,
@@ -163,18 +163,20 @@ export function datedJapanAnswers(
 ): JapanDraft {
   const family = draft.familyStay;
   if (
-    family?.simultaneousCoe === true &&
-    previous.familyStay?.simultaneousCoe === true &&
-    family.studentInstitution === 'otherEducationInstitution' &&
-    family.studentInstitutionForIntended === true &&
-    family.studentInstitutionOn === japanFamilyStaySponsorDate(previous) &&
+    draft !== previous &&
+    family?.studentInstitution !== undefined &&
     family.studentInstitutionCriteriaOn === undefined &&
-    japanFamilyStayStudentCriteria(draft) !==
-      japanFamilyStayStudentCriteria(previous)
+    (japanFamilyStayStudentCriteria(draft) !==
+      japanFamilyStayStudentCriteria(previous) ||
+      japanFamilyStayNeedsInstitutionReconfirmation(draft)) &&
+    japanFamilyStayInstitution(previous) === family.studentInstitution
   ) {
     // Preserve an unversioned confirmation under its original criteria before editing.
-    const date = japanFamilyStayStudentCriteriaDate(previous);
-    if (validDate(date))
+    const date = japanFamilyStayInstitutionCriteriaBinding(
+      previous,
+      family.studentInstitution,
+    );
+    if (date && validDate(date))
       draft = {
         ...draft,
         familyStay: { ...family, studentInstitutionCriteriaOn: date },
@@ -536,8 +538,10 @@ export function shareJapanAnswers(draft: JapanDraft): JapanDraft {
         studentInstitution,
         studentInstitutionOn: evidence.studentInstitutionOn,
         studentInstitutionForIntended: evidence.studentInstitutionForIntended,
-        ...(studentInstitution === 'otherEducationInstitution' &&
-          evidence.studentInstitutionForIntended === true &&
+        ...(japanFamilyStayInstitutionCriteriaBinding(
+          active,
+          studentInstitution,
+        ) !== undefined &&
           evidence.studentInstitutionCriteriaOn !== undefined && {
             studentInstitutionCriteriaOn: evidence.studentInstitutionCriteriaOn,
           }),

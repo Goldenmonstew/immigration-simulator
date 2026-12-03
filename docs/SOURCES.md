@@ -191,6 +191,7 @@
 | SRC-724 | LAW | e-Gov · 上陆基准省令历史版本及修订目录，本則的表「家族滞在」及「留学」第1号イ・ロ・ハ | https://laws.e-gov.go.jp/law/402M50000010016/20160722_428M60000010040 ；https://laws.e-gov.go.jp/api/2/law_data/402M50000010016_20160722_428M60000010040?response_format=xml&law_full_text_format=xml ；https://laws.e-gov.go.jp/api/2/law_revisions/402M50000010016 | 2016-07-22 起，至 2023-08-01 版前 | 2026-12-03 | `policy-sources/2016-07-22-jp-egov-landing-criteria.xml`（sha256 `900a66405ddb3392366f040653d12eea4e3568cfbc4a57145d426f69fcdeff1a`）；`policy-sources/2026-12-03-jp-egov-landing-criteria-revisions.json`（sha256 `e5787178190e63be08b679d2e21d33187f6f06ce16e9b3e1f37699992ac34704`）；中间版本见备注 | archived |
 | SRC-725 | LAW | e-Gov · 令和5年法務省令第28号施行版，令和6年法務省令第33号改定前的上陆基准省令 | https://laws.e-gov.go.jp/law/402M50000010016/20230801_505M60000010028 ；https://laws.e-gov.go.jp/api/2/law_data/402M50000010016_20230801_505M60000010028?response_format=xml&law_full_text_format=xml | 2023-08-01 起，至 2024-04-26 改定前 | 2026-12-03 | `policy-sources/2023-08-01-jp-egov-landing-criteria.xml`（sha256 `94ce887fc13b80a9fc02e11dccc992006d0f2adfc48d1bb0a1dc2dfdddf0b292`） | archived |
 | SRC-741 | LAW | e-Gov · 令和6年法務省令第33号施行当日的上陆基准省令，本則的表「家族滞在」、「留学」第1号イ・ロ・ハ，改正附則第1、3、4条 | https://laws.e-gov.go.jp/law/402M50000010016/20240426_506M60000010033 ；https://laws.e-gov.go.jp/api/2/law_data/402M50000010016_20240426_506M60000010033?response_format=xml&law_full_text_format=xml | 2024-04-26 改定施行版 | 2026-12-03 | `policy-sources/2024-04-26-jp-egov-landing-criteria.xml`（sha256 `4e64cceb32fb8ef680c8db23b1bfac81478d873d13154cefbc3e90ae422928a0`） | archived |
+| SRC-742 | LAW | e-Gov · 令和8年法務省令第12号施行当日的上陆基准省令，本則的表「家族滞在」、「留学」第1号イ・ロ・ハ及改正附則 | https://laws.e-gov.go.jp/law/402M50000010016/20260401_508M60000010012 ；https://laws.e-gov.go.jp/api/2/law_data/402M50000010016_20260401_508M60000010012?response_format=xml&law_full_text_format=xml | 2026-04-01 改定施行版 | 2026-12-03 | `policy-sources/2026-04-01-jp-egov-landing-criteria.xml`（sha256 `1343c274e8ee57aa63800ac2768e2339d98caf8489f3e3db0148c327f4203443`）；其余比对版本见备注 | archived |
 | SRC-453 | GUIDANCE | 対日貢献旧指南 | https://www.moj.go.jp/isa/applications/resources/nyukan_nyukan36.html；https://www.moj.go.jp/isa/content/930002484.pdf | 见快照 | 2026-11-23 | `policy-sources/2026-11-23-jp-isa-pr-contribution.html`（sha256 `bd4395efb73b938f161c06abbcfe7cc35f18dee4dd22861dd43c073ec3aab5cd`）；`policy-sources/2026-11-23-jp-isa-pr-contribution-old.pdf`（sha256 `f9d89bcc192c837840e33a21fb5a01e011d1d1ee9b22f9bf4fc5cea4b2c29147`） | archived |
 | SRC-454 | LAW | 学校教育法与外国儿童就学 | https://laws.e-gov.go.jp/api/2/law_data/322AC0000000026?response_format=xml&law_full_text_format=xml；https://www.mext.go.jp/a_menu/shotou/clarinet/004/1415154_00003.htm（法令页面：https://laws.e-gov.go.jp/law/322AC0000000026） | 见快照 | 2026-11-23 | `policy-sources/2026-11-23-jp-egov-school-education.xml`（sha256 `3d8ee77a18ba5208a8f6ef924a82d666649bb32f255add96dbe48c050c835c30`）；`policy-sources/2026-11-23-jp-mext-foreign-children-school.html`（sha256 `cfc25a1397ab74906e91ba57fe4b7261c9b25be49271908cf0780592840a4175`） | archived |
 | SRC-455 | GUIDANCE | 在留申請在线范围与支付 | https://www.moj.go.jp/isa/content/001351658.pdf；https://www.moj.go.jp/isa/11_00107.html | 见快照 | 2026-11-23；部分快照 2026-11-29 | `policy-sources/2026-01-05-jp-isa-online-scope.pdf`（sha256 `b5e5d38f577f0eec672e75454727c3fb3057187d4ea7b4a6af67cdac2416c1b1`）；`policy-sources/2026-11-29-jp-isa-online-fees.html`（sha256 `e0358eb4da71617ca63debf0a3c5b425fc7409630e63147bf1bde9390eca1e45`） | archived |
@@ -3915,7 +3916,21 @@ Details 列 C23（F2026C00596）。同日复取正文，SHA-256 与 SRC-209 快�
 ### SRC-741 日本上陆基准省令 · 2024-04-26 改定施行版
 
 - 对照 SRC-725，本則的表「家族滞在」仍限于「留学」第1号イ或ロ。第1号イ改写所涵盖的机构和课程，并明确排除专门接受日语教育的课程。同表第1号ハ列出在相应机构专门接受日语教育的情形。
-- 令和6年法務省令第33号附則第1条明确施行日期，第3、4条处理特定留学申请。SRC-673 第2节只说明同时申请时填写拟取得的在留资格。两份原文均未说明旧版下的课程分类确认如何证明新版下的归类，见 PD-593。
+- 令和6年法務省令第33号附則第1条明确施行日期，第3、4条处理特定留学申请。SRC-673 第2节只说明同时申请时填写拟取得的在留资格。两份原文均未说明旧版下的课程范围内或范围外确认如何证明新版下的归类，见 PD-593。
+
+### SRC-742 日本上陆基准省令 · 2026-04-01 改定施行版
+
+- 令和8年法務省令第12号附則规定 2026-04-01 施行，无保留旧例条款。对照 SRC-741，第1号イ和ハ将専修学校的専攻科纳入对应类别，第1号ロ相同。「家族滞在」继续只接受第1号イ或ロ。专门接受日语教育的専攻科列入第1号ハ。
+- 逐版抽取本則表格「家族滞在」条件列和「留学」第1号イ・ロ・ハ，按正文文字比对 SRC-724 版本目录列出的全部 18 份 XML。SRC-724 至 SRC-725 为同组，SRC-741 至 2025-10-16 为同组，SRC-742 至 2027-04-01 为同组。同组内可沿用课程分类确认。
+- 入管法（SRC-110 第7条第1項第2号、第7条の2第1項）规定上陆审查与 COE 交付审查核对省令基准。SRC-741 改正附則第1、3、4条和 SRC-742 改正附則没有为家族滞在的课程范围保留递交日旧例。跨课程版本时，可以用已知处分日查询当天生效的课程条文。境内申请及其他个案处理仍见 PD-567、PD-593。
+
+| 施行日 | 官方 XML | 快照 |
+| --- | --- | --- |
+| 2024-06-10 | [e-Gov](https://laws.e-gov.go.jp/api/2/law_data/402M50000010016_20240610_506M60000010041?response_format=xml&law_full_text_format=xml) | `policy-sources/2024-06-10-jp-egov-landing-criteria.xml`（sha256 `b3536c8c7c7e5cea17eb70d0b943fcb760c0e9e00f61dbe17604a2d6c0bf888d`） |
+| 2025-09-30 | [e-Gov](https://laws.e-gov.go.jp/api/2/law_data/402M50000010016_20250930_507M60000010047?response_format=xml&law_full_text_format=xml) | `policy-sources/2025-09-30-jp-egov-landing-criteria.xml`（sha256 `02056f8d0ff9fe20d958f2562b465ac4c62e375fd978f18155caa7f604dc305c`） |
+| 2025-10-16 | [e-Gov](https://laws.e-gov.go.jp/api/2/law_data/402M50000010016_20251016_507M60000010050?response_format=xml&law_full_text_format=xml) | `policy-sources/2025-10-16-jp-egov-landing-criteria.xml`（sha256 `f27bec481a0311838f36e8cc9fdc64f97d4b0a1d9c9c47ee840c3c80da569883`） |
+| 2026-11-16 | [e-Gov](https://laws.e-gov.go.jp/api/2/law_data/402M50000010016_20261116_508M60000010052?response_format=xml&law_full_text_format=xml) | `policy-sources/2026-11-16-jp-egov-landing-criteria.xml`（sha256 `250de910e628ebe808cc1e8a9d9197057e94b54dff17554addd77ab929502468`） |
+| 2027-04-01 | [e-Gov](https://laws.e-gov.go.jp/api/2/law_data/402M50000010016_20270401_507M60000010045?response_format=xml&law_full_text_format=xml) | `policy-sources/2027-04-01-jp-egov-landing-criteria.xml`（sha256 `5f6db51d7087d3ae9a93c184088a521d986dfdd21d291a90066a7d2979bdf6b5`） |
 
 ### SRC-706 日本 · 入管庁出入国審査・在留審査Q&A Q41
 

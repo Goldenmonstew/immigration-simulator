@@ -28,8 +28,46 @@
 ## 3. 没做或没验证的
 
 - 浏览器视觉检查和 e2e 由统筹执行，约定端口为 `4561`。提交由统筹代办。
-- `policy-sources/` 的符号链接目标拒绝写入。`2024-04-26-jp-egov-landing-criteria.xml` 存于 `<scratchpad>/task183.cY4jHp/`，待同步到私有快照库。
+- 首轮交付时 SRC-741 快照暂存于 `<scratchpad>`。审核修正时已在私有快照库核对该文件及 SHA-256。
 
 ## 4. 发现与建议
 
 - 2016-07-22 前的完整施行版本仍待核实，相关结果沿用 PD-567 的 `UNKNOWN`。
+
+## 审核修正（review183-1）
+
+### 1. 做了什么
+
+**建议的 commit** `Fix: 按课程条文变化核对日本留学担保答项（review183-1）`
+
+- 文件为 `apps/web/app/japan/simulate/page.tsx`、`apps/web/i18n/countries/japan-form.ts`、`apps/web/lib/{japan-draft,japan-policy-rules,sources}.ts`、`apps/web/test/japan-questionnaire.test.tsx`、`apps/web/test/__snapshots__/source-page-links.test.ts.snap`、`packages/engine/src/{index,japan-full-family-stay}.ts`、`packages/engine/test/japan-family-stay.test.ts`、`packages/policy-data/src/parameters/japan-family-stay-2027-04.ts`、`docs/{SOURCES,pending-details}.md`、本报告与 `PROGRESS.md` 第 2623 行。
+
+| 审核项 | 修正及原文定位 |
+| --- | --- |
+| 2026-04-01 漏版 | 登记 e-Gov 固定版 SRC-742。令和8年法務省令第12号附則规定施行日，同版本則表的「留学」第1号イ、ハ加入専修学校専攻科。「家族滞在」仍限第1号イ或ロ。旧代码把该日前后的范围确认视作同一版，现跨组时要重新核实。 |
+| 通用排除跨版沿用 | 按 SRC-725、SRC-741、SRC-742 本則表的实际变化，通用范围内和范围外答项均绑定课程版本。跨组后资格为 `UNKNOWN`，无效答项和未用的家属赴日答项排除在分享之外，本机保留，改回原组可恢复。旧链接缺版本记录时按原情景回读，编辑时补记原依据。旧草稿里此前未参与评估的处分日开始适用时，仍按此前采用的版本核对旧答。已更新 PD-567、PD-593。 |
+| 2023-08-01 不应重答 | 从 SRC-724 目录的 18 份 XML 抽取「家族滞在」条件栏和「留学」第1号イ・ロ・ハ正文。家族滞在栏逐版相同，留学第1号形成三组。2016-07-22 至 2023-08-01 的施行版同组，2024-04-26 至 2025-10-16 的施行版同组，2026-04-01 至 2027-04-01 的施行版同组。2023-08-01 仍可引用较晚的 SRC-725，原分类继续有效。 |
+| 过渡窗口外无法输入处分日 | SRC-110 第7条第1項第2号、第7条の2第1項把上陆审查及 COE 审查指向省令基准。SRC-741 改正附則第1、3、4条及 SRC-742 改正附則没有为家族滞在的课程范围保留递交日旧例。已选择留学担保、且递交日和模拟日跨课程组时，可录入已知处分日，模拟核对当天生效的课程条文。该日期应落在递交日至模拟日之间。它只用于课程核对，担保状态日期与 2027 年过渡判断继续各自取证。缺少有效处分日时仍显示递交日的模拟核对。 |
+
+### 2. 怎么验证的
+
+- 引擎和问卷回归按日期及两种通用答项枚举相关版本边界，覆盖旧数据、问卷重填、无效日期、本机回读、两种分享链接及改回日期恢复。用例含 `course confirmation from %s to %s invalidates only on changed provisions`、`joint COE course $institution from $originalDecision to $otherDecision`、`Student course decision before the transition`、`legacy %s filed under the old course criteria`。
+- 用 e-Gov XML 逐版比较正文，并重新校验 SRC-741 和新增快照的 SHA-256。实时 e-Gov 修订目录的 18 个 ID 与存档匹配。已确认 SRC-741 在私有快照库。来源链接逐项对照只增加 SRC-741、SRC-742，定向重算日本来源链接基线。
+- 用独立的 `origin/main` 代码生成 551 组旧草稿和链接。共比较 7,714 份完整中英文结果，5,938 份逐项一致，1,536 份只更新课程依据或说明，240 份因本机旧数据中的处分日开始参与课程核对而更新状态。2,204 次旧链接再分享回读与各自的原链接结果一致。既有旧档及游戏的版本基线同步验证。
+- `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 通过，共 12,625 项通过、1 项既有引擎测试跳过。
+- `pnpm --filter web build` 通过，生成 84 个静态页面，含日本问卷和结果页。`git diff --check` 与 `node scripts/check-sensitive.mjs --all` 通过。
+
+### 3. 没做或没验证的
+
+- 浏览器视觉检查、e2e 和提交由统筹执行。
+- 私有快照目录拒绝写入。新增六份 XML 已按归档路径登记，文件暂存于 `<scratchpad>`，待统筹同步。
+  - `2024-06-10-jp-egov-landing-criteria.xml`
+  - `2025-09-30-jp-egov-landing-criteria.xml`
+  - `2025-10-16-jp-egov-landing-criteria.xml`
+  - `2026-04-01-jp-egov-landing-criteria.xml`
+  - `2026-11-16-jp-egov-landing-criteria.xml`
+  - `2027-04-01-jp-egov-landing-criteria.xml`
+
+### 4. 发现与建议
+
+- 2016-07-22 前的课程条文及境内个案的处理依据仍按 PD-567、PD-593 跟踪。

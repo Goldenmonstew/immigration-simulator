@@ -171,6 +171,10 @@ const messages = {
     '请填写处分作出日。日期须介于递交日和模拟日之间，含当日。',
     'Enter the date the decision was made. It must fall on or between the filing and simulation dates.',
   ],
+  'jp.form.familyStayCourseDecisionHint': [
+    '如已知处分日，可填写以核对当天生效的留学课程条文。日期须介于递交日和模拟日之间，含当日。',
+    'If you know the decision date, enter it to check the Student course criteria in force on that date. It must fall on or between the filing and simulation dates.',
+  ],
   'jp.field.familyStayOldIntern': [
     '家属申请人是以旧技能実習资格在日本居留，并以该资格申请境内变更为家族滞在吗？',
     'Was the dependent residing in Japan under former Technical Intern Training status when they applied to change to Dependent status?',

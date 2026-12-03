@@ -505,7 +505,7 @@ test.each([
   [after, false, false, 'UNKNOWN'],
   [after, undefined, false, 'UNKNOWN'],
 ] as const)(
-  'SRC-724/725/452 check a confirmed non-I/Ro course on %s (entry %s, simultaneous COE %s)',
+  'SRC-724/725/741/742 check a confirmed non-I/Ro course on %s (entry %s, simultaneous COE %s)',
   (day, joiningFromAbroad, simultaneousCoe, expected) => {
     // A non-language general course at a specialized training college is Ha.
     const path = familyPath({
@@ -534,10 +534,12 @@ test.each([
           ? 'SRC-724'
           : day < '2024-04-26'
             ? 'SRC-725'
-            : 'SRC-452';
+            : day < '2026-04-01'
+              ? 'SRC-741'
+              : 'SRC-742';
     expect(
       sponsor.sources.find(({ srcId }) =>
-        ['SRC-724', 'SRC-725', 'SRC-452'].includes(srcId),
+        ['SRC-724', 'SRC-725', 'SRC-741', 'SRC-742'].includes(srcId),
       )?.srcId,
     ).toBe(sourceId);
     expect(sponsor.sources).not.toContainEqual(
@@ -605,42 +607,95 @@ test.each([
   },
 );
 
-test('SRC-725/452: joint COE course confirmation follows the assessed ordinance version', () => {
-  const applicationDate = '2024-04-24';
-  const originalDecision = '2024-04-25';
-  const changedDecision = '2024-04-26';
-  const checks = (decisionOn: string, studentInstitutionCriteriaOn?: string) =>
-    familyPath({
-      ...base,
-      applicationDate,
-      simulationDate: after,
-      familyStay: {
-        selected: true,
-        simultaneousCoe: true,
-        intendedStatus: 'familyStayStudent',
-        intendedStatusOn: applicationDate,
-        pending: false,
-        pendingOn: after,
-        pendingForFilingOn: applicationDate,
-        decisionOn,
-        decisionForFilingOn: applicationDate,
-        studentInstitution: 'otherEducationInstitution',
-        studentInstitutionOn: applicationDate,
-        studentInstitutionForIntended: true,
-        studentInstitutionCriteriaOn,
-      },
-    }).checks;
-  expect(
-    checks(originalDecision, applicationDate).map(({ status }) => status),
-  ).toEqual(['MET', 'MET']);
-  const [sponsor, transition] = checks(changedDecision, originalDecision);
-  expect(sponsor.status).toBe('UNKNOWN');
-  expect(sponsor.sources).toContainEqual(
-    japanFamilyStay2027_04.studentSponsor.sources[1],
-  );
-  expect(sponsor.explanation).toContain('Confirm the type of institution');
+test.each([
+  ['2017-05-31', '2017-06-01', false, 'SRC-724'],
+  ['2017-07-31', '2017-08-01', false, 'SRC-724'],
+  ['2017-08-31', '2017-09-01', false, 'SRC-724'],
+  ['2017-10-31', '2017-11-01', false, 'SRC-724'],
+  ['2019-03-31', '2019-04-01', false, 'SRC-724'],
+  ['2020-03-31', '2020-04-01', false, 'SRC-724'],
+  ['2020-08-28', '2020-08-29', false, 'SRC-724'],
+  ['2022-10-31', '2022-11-01', false, 'SRC-724'],
+  ['2022-11-13', '2022-11-14', false, 'SRC-724'],
+  ['2023-07-31', '2023-08-01', false, 'SRC-725'],
+  ['2024-04-25', '2024-04-26', true, 'SRC-741'],
+  ['2024-06-09', '2024-06-10', false, 'SRC-741'],
+  ['2025-09-29', '2025-09-30', false, 'SRC-741'],
+  ['2025-10-15', '2025-10-16', false, 'SRC-741'],
+  ['2026-03-31', '2026-04-01', true, 'SRC-742'],
+  ['2026-11-15', '2026-11-16', false, 'SRC-742'],
+] as const)(
+  'course confirmation from %s to %s invalidates only on changed provisions (%s, %s)',
+  (originalDecision, changedDecision, needsReconfirmation, source) => {
+    const applicationDate = '2016-07-22';
+    for (const [studentInstitution, expected] of [
+      ['otherEducationInstitution', 'MET'],
+      ['otherExcludedEducationInstitution', 'NOT_MET'],
+    ] as const) {
+      const checks = (
+        decisionOn: string,
+        studentInstitutionCriteriaOn?: string,
+      ) =>
+        familyPath({
+          ...base,
+          applicationDate,
+          simulationDate: after,
+          familyStay: {
+            selected: true,
+            simultaneousCoe: true,
+            intendedStatus: 'familyStayStudent',
+            intendedStatusOn: applicationDate,
+            pending: false,
+            pendingOn: after,
+            pendingForFilingOn: applicationDate,
+            decisionOn,
+            decisionForFilingOn: applicationDate,
+            studentInstitution,
+            studentInstitutionOn: applicationDate,
+            studentInstitutionForIntended: true,
+            studentInstitutionCriteriaOn,
+          },
+        }).checks;
+      expect(checks(originalDecision, originalDecision)[0].status).toBe(
+        expected,
+      );
+      const [sponsor, transition] = checks(changedDecision, originalDecision);
+      expect(sponsor.status).toBe(needsReconfirmation ? 'UNKNOWN' : expected);
+      expect(sponsor.sources.map(({ srcId }) => srcId)).toContain(source);
+      expect(transition.status).toBe('MET');
+      expect(checks(changedDecision, changedDecision)[0].status).toBe(expected);
+      expect(checks(changedDecision)[0].status).toBe(expected);
+      expect(checks(originalDecision, changedDecision)[0].status).toBe(
+        needsReconfirmation ? 'UNKNOWN' : expected,
+      );
+    }
+  },
+);
+
+test('2027 Act transition does not split the SRC-742 course version', () => {
+  const applicationDate = before;
+  const [sponsor, transition] = familyPath({
+    ...base,
+    applicationDate,
+    simulationDate: after,
+    familyStay: {
+      selected: true,
+      sponsorStatus: 'familyStayStudent',
+      sponsorStatusOn: from,
+      pending: false,
+      pendingOn: after,
+      pendingForFilingOn: applicationDate,
+      decisionOn: from,
+      decisionForFilingOn: applicationDate,
+      oldInternChange: true,
+      oldInternForFilingOn: applicationDate,
+      studentInstitution: 'otherEducationInstitution',
+      studentInstitutionOn: from,
+      studentInstitutionForIntended: false,
+      studentInstitutionCriteriaOn: before,
+    },
+  }).checks;
+  expect(sponsor.status).toBe('MET');
   expect(transition.status).toBe('MET');
-  expect(checks(originalDecision, originalDecision)[0].status).toBe('MET');
-  expect(checks(changedDecision, changedDecision)[0].status).toBe('MET');
-  expect(checks(changedDecision)[0].status).toBe('MET');
+  expect(sponsor.sources.map(({ srcId }) => srcId)).toContain('SRC-742');
 });

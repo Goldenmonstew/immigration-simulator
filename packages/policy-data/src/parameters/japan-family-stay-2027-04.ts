@@ -1,6 +1,7 @@
 import { japanRevocation2027_04 } from './japan-revocation-2027-04';
 
 const table = '別表第一の四「家族滞在」下欄';
+const studentCourseTable = '本則の表「家族滞在」、「留学」第1号イ・ロ・ハ';
 
 export const japanFamilyStay2027_04 = {
   asOf: '2026-12-01',
@@ -14,8 +15,34 @@ export const japanFamilyStay2027_04 = {
     locator: '附則第8条第2項第1号（旧入管法第20条第2項の在留資格変更）',
   },
   studentSponsor: {
-    // SRC-741, 令和6年法務省令第33号附則第1条.
-    amendedOn: '2024-04-26',
+    versionedCourseOptions: [
+      'otherEducationInstitution',
+      'otherExcludedEducationInstitution',
+    ],
+    // Group e-Gov revisions by changes to the Dependent and Student provisions.
+    versions: [
+      {
+        from: '2026-04-01',
+        historical: false,
+        source: {
+          srcId: 'SRC-742',
+          locator: `${studentCourseTable}、令和8年法務省令第12号附則`,
+        },
+      },
+      {
+        from: '2024-04-26',
+        historical: false,
+        source: {
+          srcId: 'SRC-741',
+          locator: `${studentCourseTable}、令和6年法務省令第33号附則第1条`,
+        },
+      },
+      {
+        from: '2016-07-22',
+        historical: true,
+        source: { srcId: 'SRC-724', locator: studentCourseTable },
+      },
+    ],
     historical: {
       institutions: [
         'historicalJapaneseCourseInScope',
@@ -25,23 +52,11 @@ export const japanFamilyStay2027_04 = {
         'otherExcludedEducationInstitution',
         'historicalJapaneseCourseOutOfScope',
       ],
-      // Intermediate e-Gov versions retain the same two table provisions.
-      versions: [
-        {
-          from: '2023-08-01',
-          source: {
-            srcId: 'SRC-725',
-            locator: '本則の表「家族滞在」、「留学」第1号イ・ロ・ハ',
-          },
-        },
-        {
-          from: '2016-07-22',
-          source: {
-            srcId: 'SRC-724',
-            locator: '本則の表「家族滞在」、「留学」第1号イ・ロ・ハ',
-          },
-        },
-      ],
+      // The last unchanged revision in this group remains a more recent citation.
+      sourceUpdate: {
+        from: '2023-08-01',
+        source: { srcId: 'SRC-725', locator: studentCourseTable },
+      },
     },
     value: {
       status: 'familyStayStudent',
