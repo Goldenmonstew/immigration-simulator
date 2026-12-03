@@ -41,7 +41,8 @@ import {
   type GreeceField,
 } from '../lib/greece-fields';
 import { gapRules } from '../lib/gap-summary';
-import review159Main from './fixtures/greece-review159-6-main.json';
+import { expectBaseline } from './baseline';
+import review159Inputs from './fixtures/greece-review159-6-inputs.json';
 import { greeceModule as gr } from '../lib/greece-module';
 import { japanModule } from '../lib/japan-module';
 import { readPageResult } from '../lib/page-result';
@@ -1867,9 +1868,9 @@ test.each(investorCases)(
   },
 );
 
-test.each(review159Main.cases)(
-  'review159-6 preserves the main questionnaire’s existing investor fields for $name',
-  ({ name, draft: saved, layout }) => {
+test.each(review159Inputs.cases)(
+  'baseline gr / investor questionnaire fields / $name',
+  ({ draft: saved }) => {
     const draft = saved as GreeceDraft;
     const ids = (step: number) => {
       const html = render(
@@ -1886,29 +1887,13 @@ test.each(review159Main.cases)(
         ),
       ]
         .map((match) => match[1])
-        .filter(
-          (id) =>
-            !/-(hint|error)$/.test(id) &&
-            !investorQuestions.some(
-              (question) =>
-                question !== 'preliminaryContractByCutoff' &&
-                id === 'gr-goldenVisa-' + question,
-            ),
-        )
+        .filter((id) => !/-(hint|error)$/.test(id))
         .sort();
     };
-    const expected = review159Main.fields[layout];
-    const investor =
-      name === 'crossing-renewal-transition-without-lock-in'
-        ? [
-            ...expected.investor,
-            'gr-goldenVisa-preliminaryContractByCutoff',
-          ].sort()
-        : expected.investor;
-    expect({
+    expectBaseline({
       common: ids(2),
       investor: greeceSteps(draft).some(({ step }) => step === 5) ? ids(5) : [],
-    }).toEqual({ common: expected.common, investor });
+    });
   },
 );
 
@@ -1973,7 +1958,7 @@ test.each([
 );
 
 test('review159-6 uses lock-in and replacement answers first read on a candidate renewal date', () => {
-  const base = review159Main.cases.find(
+  const base = review159Inputs.cases.find(
     ({ name }) => name === 'review159-6-crossing-ownership-renewal',
   )!.draft as GreeceDraft;
   const draft: GreeceDraft = {

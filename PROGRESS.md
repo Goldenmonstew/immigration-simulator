@@ -1904,3 +1904,9 @@
 | 2610 | 对照 Appendix Finance 和 Student 个案指引的 31 天窗口。两种口径改变资金结论时显示待确认和各自结论，登记 PD-590。 | 英国 Student 资金引擎、参数和引擎及网页测试、`docs/SOURCES.md`、`docs/pending-details.md` |
 | 2611 | 将账户外币折算绑定到所确认的递交日，改期保留原金额与确认，回切恢复使用。分享保留当前可见证据，分支切换后明确提示补填新出现的资料。 | 英国问卷、草稿与双语提示、英国 Student 资金引擎、参数及测试、`docs/pending-details.md` |
 | 2612 | 逐项复现任务 175 的已知限制，核对主分支旧输入、草稿、分享与游戏档案，记录验收和仍需个案核实的事项。 | `docs/tasks/reports/182-uk-student-funds-window.md`、`docs/pending-details.md` |
+## 2026-12-03 任务 177
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 2560 | 用定向 Vitest 重算十二国评估、来源链接、旧档及游戏基线。合并重复迁移用例，保留旧输入及行为断言。CI 失败按国家和类别提示更新命令。 | `apps/web/test/`、`packages/engine/test/bilingual.test.ts`、`packages/game/test/content-pack-baseline.test.ts`、`package.json`、`.github/workflows/ci.yml`、`AGENTS.md`、任务报告 |
+| 2561 | 合并 main 的任务 175，按统一命令重算英美来源链接，迁移英美旧草稿、分享及美国旧游戏回归，核对来源与评估差异。 | `apps/web/test/{task175-compat.test.ts,fixtures/,__snapshots__/}`、`docs/tasks/reports/177-baseline-regen.md` |

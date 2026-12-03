@@ -1,4 +1,3 @@
-import { createHash } from 'node:crypto';
 import {
   evaluateAustraliaFull,
   type CountryResult,
@@ -11,38 +10,18 @@ import { australiaModule as au } from '../lib/australia-module';
 import { encodeDraft, linkedResultDraft } from '../lib/share';
 import { draftStorage } from '../lib/storage';
 import { readWhatIfDraft } from '../lib/whatif';
-import task162 from './fixtures/australia-task162-main.json';
-import baseline from './fixtures/australia-task173-main.json';
+import task162 from './fixtures/australia-task162-inputs.json';
+import { expectBaseline, fingerprint } from './baseline';
+import inputs from './fixtures/australia-task173-inputs.json';
 
 afterEach(() => vi.unstubAllGlobals());
-
-const digest = (value: unknown) =>
-  createHash('sha256').update(JSON.stringify(value)).digest('base64url');
-
-// Hash every check in order, including its explanation, sources and pending IDs.
-function fingerprint({ columns, ...rest }: CountryResult) {
-  const pathways: Record<string, string> = {};
-  const result = digest({
-    ...rest,
-    columns: columns.map(({ pathways: paths, ...column }) => ({
-      ...column,
-      pathways: paths.map(({ checks, ...path }) => {
-        pathways[`${column.id}/${path.id}`] = digest(
-          checks.map(({ id, ...check }) => [id, digest(check)]),
-        );
-        return path;
-      }),
-    })),
-  });
-  return { result, pathways };
-}
 
 const checks = (result: CountryResult) => result.columns[0].pathways[0].checks;
 const budgetId = 'AU-FEES-APPLICATION';
 
-test.each(baseline.cases)(
-  'task 173 matches origin/main for every check on old inputs, drafts and links: $name',
-  ({ name, raw, link, outputs }) => {
+test.each(inputs.cases)(
+  'baseline au / task 173 engine, draft and share / $name',
+  ({ name, raw, link, rewindEvidence }) => {
     const input =
       raw ?? task162.cases.find((sample) => sample.name === name)!.raw;
     const draft = au.decodeDraft(input)!;
@@ -54,35 +33,34 @@ test.each(baseline.cases)(
     });
     const saved = draftStorage(au).draft!;
     expect(saved).toEqual(draft);
-    for (const locale of ['en', 'zh-CN'] as const) {
-      const expected = outputs[locale];
-      expect(fingerprint(evaluateAustraliaFull({ ...draft, locale }))).toEqual(
-        expected.direct,
-      );
-      expect(fingerprint(au.run(saved, locale))).toEqual(expected.web);
-      for (const prefix of ['#s=', '#draft=']) {
+    const output = (locale: 'en' | 'zh-CN') => {
+      const [shared, legacy] = ['#s=', '#draft='].map((prefix) => {
         const { draft: linked } = linkedResultDraft(au, prefix + link)!;
         expect(linked?.completed).toBe(true);
-        expect(fingerprint(au.run(linked!, locale))).toEqual(expected.web);
-      }
-      if (!expected.oldComparison) continue;
+        return fingerprint(au.run(linked!, locale));
+      });
+      const results = {
+        direct: fingerprint(evaluateAustraliaFull({ ...draft, locale })),
+        saved: fingerprint(au.run(saved, locale)),
+        shared,
+        legacy,
+      };
+      if (!rewindEvidence) return results;
 
       const compare = au.whatif!;
       const rewind = (value: AustraliaDraft) =>
         compare.apply(value, {
           ...compare.initial(value),
-          simulationDate: baseline.evidenceDate,
+          simulationDate: inputs.evidenceDate,
         });
       const originalLink = readWhatIfDraft(au, '#s=' + link).draft!;
       const newLink = readWhatIfDraft(
         au,
         '#s=' + encodeDraft(au, saved),
       ).draft!;
-      expect(fingerprint(au.run(newLink, locale))).toEqual(expected.web);
+      expect(au.run(newLink, locale)).toEqual(au.run(saved, locale));
       const oldResult = au.run(rewind(originalLink), locale);
       const restored = au.run(rewind(newLink), locale);
-      expect(fingerprint(oldResult)).toEqual(expected.oldComparison);
-      expect(fingerprint(restored)).toEqual(expected.restored);
       expect(checks(oldResult).find(({ id }) => id === budgetId)?.status).toBe(
         'UNKNOWN',
       );
@@ -92,11 +70,17 @@ test.each(baseline.cases)(
       expect(checks(restored).filter(({ id }) => id !== budgetId)).toEqual(
         checks(oldResult).filter(({ id }) => id !== budgetId),
       );
-    }
+      return {
+        ...results,
+        oldComparison: fingerprint(oldResult),
+        restored: fingerprint(restored),
+      };
+    };
+    expectBaseline({ en: output('en'), 'zh-CN': output('zh-CN') });
   },
 );
 
-test('task 173 reads the origin/main Australia game save and ending links', async () => {
+test('baseline au / task 173 game save and ending links', async () => {
   const { game: previousGame } = task162;
   await game.loadCharacter('nurse');
   vi.stubGlobal('localStorage', {
@@ -107,9 +91,11 @@ test('task 173 reads the origin/main Australia game save and ending links', asyn
   const state = auShell.previewGameSave('nurse').state;
   expect(state?.ending).toBe('left');
   expect(state?.timeline).toEqual(previousGame.save.timeline);
-  for (const link of [previousGame.link, baseline.endingLink]) {
+  const endings = [previousGame.link, inputs.endingLink].map((link) => {
     const { draft } = linkedResultDraft(au, '#s=' + link)!;
     expect(draft).toEqual(previousGame.draft);
-    expect(fingerprint(au.run(draft!, 'en'))).toEqual(baseline.game);
-  }
+    return fingerprint(au.run(draft!, 'en'));
+  });
+  expect(endings[0]).toBe(endings[1]);
+  expectBaseline(endings[0]);
 });

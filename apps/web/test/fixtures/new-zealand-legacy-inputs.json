@@ -1,0 +1,2307 @@
+{
+  "cases": [
+    {
+      "name": "all paths with missing evidence",
+      "draft": {
+        "version": 1,
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2026-11-23",
+        "goals": [
+          "travel",
+          "prv",
+          "citizenship",
+          "smc",
+          "green",
+          "sector",
+          "partner",
+          "parent",
+          "investor",
+          "religious"
+        ],
+        "answers": {}
+      },
+      "link": "eyJjb3VudHJ5IjoibnoiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsImdvYWxzIjpbInRyYXZlbCIsInBydiIsImNpdGl6ZW5zaGlwIiwic21jIiwiZ3JlZW4iLCJzZWN0b3IiLCJwYXJ0bmVyIiwicGFyZW50IiwiaW52ZXN0b3IiLCJyZWxpZ2lvdXMiXSwiYW5zd2VycyI6e319fQ",
+      "unconfirmedBasis": true
+    },
+    {
+      "name": "resident with no trips",
+      "draft": {
+        "version": 1,
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2026-11-23",
+        "goals": [
+          "travel",
+          "prv",
+          "citizenship"
+        ],
+        "answers": {
+          "dateOfBirth": "1990-01-01",
+          "firstArrival": "2020-01-01",
+          "residentVisa": {
+            "granted": "2020-01-01",
+            "category": "general"
+          },
+          "travelConditionsEnd": "2027-05-05",
+          "trips": [],
+          "resident": {
+            "travel": {
+              "currentlyInNz": true,
+              "restrictedEntry": false,
+              "grantLocation": "onshore"
+            },
+            "prv": {
+              "role": "principal",
+              "conditions": "none",
+              "deportationLiability": "none",
+              "furtherPoliceEvidence": "not-requested",
+              "otherCommitments": []
+            },
+            "citizenship": {
+              "character": "clear",
+              "fullCapacity": true,
+              "understandsResponsibilities": true,
+              "english": "evidenced",
+              "oath": "willing"
+            }
+          },
+          "common": {
+            "identityDocuments": true,
+            "character": "clear",
+            "requiredFeePaid": true,
+            "dependants": [],
+            "residenceFiling": {
+              "statutoryBar": "none",
+              "currentVisa": "other-eligible-temporary-or-resident"
+            }
+          }
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoibnoiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsImdvYWxzIjpbInRyYXZlbCIsInBydiIsImNpdGl6ZW5zaGlwIl0sImFuc3dlcnMiOnsiZGF0ZU9mQmlydGgiOiIxOTkwLTAxLTAxIiwiZmlyc3RBcnJpdmFsIjoiMjAyMC0wMS0wMSIsInJlc2lkZW50VmlzYSI6eyJncmFudGVkIjoiMjAyMC0wMS0wMSIsImNhdGVnb3J5IjoiZ2VuZXJhbCJ9LCJ0cmF2ZWxDb25kaXRpb25zRW5kIjoiMjAyNy0wNS0wNSIsInRyaXBzIjpbXSwicmVzaWRlbnQiOnsidHJhdmVsIjp7ImdyYW50TG9jYXRpb24iOiJvbnNob3JlIiwiY3VycmVudGx5SW5OeiI6dHJ1ZSwicmVzdHJpY3RlZEVudHJ5IjpmYWxzZX0sInBydiI6eyJyb2xlIjoicHJpbmNpcGFsIiwiY29uZGl0aW9ucyI6Im5vbmUiLCJkZXBvcnRhdGlvbkxpYWJpbGl0eSI6Im5vbmUiLCJmdXJ0aGVyUG9saWNlRXZpZGVuY2UiOiJub3QtcmVxdWVzdGVkIiwib3RoZXJDb21taXRtZW50cyI6W119LCJjaXRpemVuc2hpcCI6eyJmdWxsQ2FwYWNpdHkiOnRydWUsImNoYXJhY3RlciI6ImNsZWFyIiwidW5kZXJzdGFuZHNSZXNwb25zaWJpbGl0aWVzIjp0cnVlLCJlbmdsaXNoIjoiZXZpZGVuY2VkIiwib2F0aCI6IndpbGxpbmcifX0sImNvbW1vbiI6eyJyZXNpZGVuY2VGaWxpbmciOnsiY3VycmVudFZpc2EiOiJvdGhlci1lbGlnaWJsZS10ZW1wb3Jhcnktb3ItcmVzaWRlbnQiLCJzdGF0dXRvcnlCYXIiOiJub25lIn0sImlkZW50aXR5RG9jdW1lbnRzIjp0cnVlLCJyZXF1aXJlZEZlZVBhaWQiOnRydWUsImNoYXJhY3RlciI6ImNsZWFyIiwiZGVwZW5kYW50cyI6W119fX19",
+      "unconfirmedBasis": true
+    },
+    {
+      "name": "answered onshore during a listed trip",
+      "draft": {
+        "version": 1,
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2026-11-23",
+        "goals": [
+          "travel",
+          "prv",
+          "citizenship"
+        ],
+        "answers": {
+          "dateOfBirth": "1990-01-01",
+          "firstArrival": "2020-01-01",
+          "residentVisa": {
+            "granted": "2020-01-01",
+            "category": "general"
+          },
+          "travelConditionsEnd": "2027-05-05",
+          "trips": [
+            {
+              "departed": "2026-11-05",
+              "returned": "2026-12-02"
+            }
+          ],
+          "resident": {
+            "travel": {
+              "currentlyInNz": true,
+              "restrictedEntry": false,
+              "grantLocation": "onshore"
+            },
+            "prv": {
+              "role": "principal",
+              "conditions": "none",
+              "deportationLiability": "none",
+              "furtherPoliceEvidence": "not-requested",
+              "otherCommitments": []
+            },
+            "citizenship": {
+              "character": "clear",
+              "fullCapacity": true,
+              "understandsResponsibilities": true,
+              "english": "evidenced",
+              "oath": "willing"
+            }
+          },
+          "common": {
+            "identityDocuments": true,
+            "character": "clear",
+            "requiredFeePaid": true,
+            "dependants": [],
+            "residenceFiling": {
+              "statutoryBar": "none",
+              "currentVisa": "other-eligible-temporary-or-resident"
+            }
+          }
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoibnoiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsImdvYWxzIjpbInRyYXZlbCIsInBydiIsImNpdGl6ZW5zaGlwIl0sImFuc3dlcnMiOnsiZGF0ZU9mQmlydGgiOiIxOTkwLTAxLTAxIiwiZmlyc3RBcnJpdmFsIjoiMjAyMC0wMS0wMSIsInJlc2lkZW50VmlzYSI6eyJncmFudGVkIjoiMjAyMC0wMS0wMSIsImNhdGVnb3J5IjoiZ2VuZXJhbCJ9LCJ0cmF2ZWxDb25kaXRpb25zRW5kIjoiMjAyNy0wNS0wNSIsInRyaXBzIjpbeyJkZXBhcnRlZCI6IjIwMjYtMTEtMDUiLCJyZXR1cm5lZCI6IjIwMjYtMTItMDIifV0sInJlc2lkZW50Ijp7InRyYXZlbCI6eyJncmFudExvY2F0aW9uIjoib25zaG9yZSIsImN1cnJlbnRseUluTnoiOnRydWUsInJlc3RyaWN0ZWRFbnRyeSI6ZmFsc2V9LCJwcnYiOnsicm9sZSI6InByaW5jaXBhbCIsImNvbmRpdGlvbnMiOiJub25lIiwiZGVwb3J0YXRpb25MaWFiaWxpdHkiOiJub25lIiwiZnVydGhlclBvbGljZUV2aWRlbmNlIjoibm90LXJlcXVlc3RlZCIsIm90aGVyQ29tbWl0bWVudHMiOltdfSwiY2l0aXplbnNoaXAiOnsiZnVsbENhcGFjaXR5Ijp0cnVlLCJjaGFyYWN0ZXIiOiJjbGVhciIsInVuZGVyc3RhbmRzUmVzcG9uc2liaWxpdGllcyI6dHJ1ZSwiZW5nbGlzaCI6ImV2aWRlbmNlZCIsIm9hdGgiOiJ3aWxsaW5nIn19LCJjb21tb24iOnsicmVzaWRlbmNlRmlsaW5nIjp7ImN1cnJlbnRWaXNhIjoib3RoZXItZWxpZ2libGUtdGVtcG9yYXJ5LW9yLXJlc2lkZW50Iiwic3RhdHV0b3J5QmFyIjoibm9uZSJ9LCJpZGVudGl0eURvY3VtZW50cyI6dHJ1ZSwicmVxdWlyZWRGZWVQYWlkIjp0cnVlLCJjaGFyYWN0ZXIiOiJjbGVhciIsImRlcGVuZGFudHMiOltdfX19fQ",
+      "unconfirmedBasis": true
+    },
+    {
+      "name": "answered overseas on arrival day",
+      "draft": {
+        "version": 1,
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2026-11-23",
+        "goals": [
+          "travel",
+          "prv",
+          "citizenship"
+        ],
+        "answers": {
+          "dateOfBirth": "1990-01-01",
+          "firstArrival": "2020-01-01",
+          "residentVisa": {
+            "granted": "2020-01-01",
+            "category": "general"
+          },
+          "travelConditionsEnd": "2027-05-05",
+          "trips": [
+            {
+              "departed": "2026-11-05",
+              "returned": "2026-11-23"
+            }
+          ],
+          "resident": {
+            "travel": {
+              "currentlyInNz": false,
+              "restrictedEntry": false,
+              "grantLocation": "onshore"
+            },
+            "prv": {
+              "role": "principal",
+              "conditions": "none",
+              "deportationLiability": "none",
+              "furtherPoliceEvidence": "not-requested",
+              "otherCommitments": []
+            },
+            "citizenship": {
+              "character": "clear",
+              "fullCapacity": true,
+              "understandsResponsibilities": true,
+              "english": "evidenced",
+              "oath": "willing"
+            }
+          },
+          "common": {
+            "identityDocuments": true,
+            "character": "clear",
+            "requiredFeePaid": true,
+            "dependants": [],
+            "residenceFiling": {
+              "statutoryBar": "none",
+              "currentVisa": "other-eligible-temporary-or-resident"
+            }
+          }
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoibnoiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsImdvYWxzIjpbInRyYXZlbCIsInBydiIsImNpdGl6ZW5zaGlwIl0sImFuc3dlcnMiOnsiZGF0ZU9mQmlydGgiOiIxOTkwLTAxLTAxIiwiZmlyc3RBcnJpdmFsIjoiMjAyMC0wMS0wMSIsInJlc2lkZW50VmlzYSI6eyJncmFudGVkIjoiMjAyMC0wMS0wMSIsImNhdGVnb3J5IjoiZ2VuZXJhbCJ9LCJ0cmF2ZWxDb25kaXRpb25zRW5kIjoiMjAyNy0wNS0wNSIsInRyaXBzIjpbeyJkZXBhcnRlZCI6IjIwMjYtMTEtMDUiLCJyZXR1cm5lZCI6IjIwMjYtMTEtMjMifV0sInJlc2lkZW50Ijp7InRyYXZlbCI6eyJncmFudExvY2F0aW9uIjoib25zaG9yZSIsImN1cnJlbnRseUluTnoiOmZhbHNlLCJyZXN0cmljdGVkRW50cnkiOmZhbHNlfSwicHJ2Ijp7InJvbGUiOiJwcmluY2lwYWwiLCJjb25kaXRpb25zIjoibm9uZSIsImRlcG9ydGF0aW9uTGlhYmlsaXR5Ijoibm9uZSIsImZ1cnRoZXJQb2xpY2VFdmlkZW5jZSI6Im5vdC1yZXF1ZXN0ZWQiLCJvdGhlckNvbW1pdG1lbnRzIjpbXX0sImNpdGl6ZW5zaGlwIjp7ImZ1bGxDYXBhY2l0eSI6dHJ1ZSwiY2hhcmFjdGVyIjoiY2xlYXIiLCJ1bmRlcnN0YW5kc1Jlc3BvbnNpYmlsaXRpZXMiOnRydWUsImVuZ2xpc2giOiJldmlkZW5jZWQiLCJvYXRoIjoid2lsbGluZyJ9fSwiY29tbW9uIjp7InJlc2lkZW5jZUZpbGluZyI6eyJjdXJyZW50VmlzYSI6Im90aGVyLWVsaWdpYmxlLXRlbXBvcmFyeS1vci1yZXNpZGVudCIsInN0YXR1dG9yeUJhciI6Im5vbmUifSwiaWRlbnRpdHlEb2N1bWVudHMiOnRydWUsInJlcXVpcmVkRmVlUGFpZCI6dHJ1ZSwiY2hhcmFjdGVyIjoiY2xlYXIiLCJkZXBlbmRhbnRzIjpbXX19fX0",
+      "unconfirmedBasis": true
+    },
+    {
+      "name": "resident visa expires overseas",
+      "draft": {
+        "version": 1,
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2026-11-23",
+        "goals": [
+          "travel",
+          "prv"
+        ],
+        "answers": {
+          "dateOfBirth": "1990-01-01",
+          "firstArrival": "2020-01-01",
+          "residentVisa": {
+            "granted": "2020-01-01",
+            "category": "general"
+          },
+          "travelConditionsEnd": "2026-09-21",
+          "trips": [
+            {
+              "departed": "2026-09-01",
+              "returned": "2026-12-02"
+            }
+          ],
+          "resident": {
+            "travel": {
+              "currentlyInNz": false,
+              "restrictedEntry": false,
+              "grantLocation": "onshore",
+              "action": "subsequent"
+            },
+            "prv": {
+              "role": "principal",
+              "conditions": "none",
+              "deportationLiability": "none",
+              "furtherPoliceEvidence": "not-requested",
+              "otherCommitments": [],
+              "expiredOn": "2026-09-22"
+            },
+            "citizenship": {
+              "character": "clear",
+              "fullCapacity": true,
+              "understandsResponsibilities": true,
+              "english": "evidenced",
+              "oath": "willing"
+            }
+          },
+          "common": {
+            "identityDocuments": true,
+            "character": "clear",
+            "requiredFeePaid": true,
+            "dependants": [],
+            "residenceFiling": {
+              "statutoryBar": "none",
+              "currentVisa": "other-eligible-temporary-or-resident"
+            }
+          }
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoibnoiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsImdvYWxzIjpbInRyYXZlbCIsInBydiJdLCJhbnN3ZXJzIjp7ImRhdGVPZkJpcnRoIjoiMTk5MC0wMS0wMSIsImZpcnN0QXJyaXZhbCI6IjIwMjAtMDEtMDEiLCJyZXNpZGVudFZpc2EiOnsiZ3JhbnRlZCI6IjIwMjAtMDEtMDEiLCJjYXRlZ29yeSI6ImdlbmVyYWwifSwidHJhdmVsQ29uZGl0aW9uc0VuZCI6IjIwMjYtMDktMjEiLCJ0cmlwcyI6W3siZGVwYXJ0ZWQiOiIyMDI2LTA5LTAxIiwicmV0dXJuZWQiOiIyMDI2LTEyLTAyIn1dLCJyZXNpZGVudCI6eyJ0cmF2ZWwiOnsiZ3JhbnRMb2NhdGlvbiI6Im9uc2hvcmUiLCJjdXJyZW50bHlJbk56IjpmYWxzZSwicmVzdHJpY3RlZEVudHJ5IjpmYWxzZSwiYWN0aW9uIjoic3Vic2VxdWVudCJ9LCJwcnYiOnsiZXhwaXJlZE9uIjoiMjAyNi0wOS0yMiIsInJvbGUiOiJwcmluY2lwYWwiLCJjb25kaXRpb25zIjoibm9uZSIsImRlcG9ydGF0aW9uTGlhYmlsaXR5Ijoibm9uZSIsImZ1cnRoZXJQb2xpY2VFdmlkZW5jZSI6Im5vdC1yZXF1ZXN0ZWQiLCJvdGhlckNvbW1pdG1lbnRzIjpbXX19LCJjb21tb24iOnsicmVzaWRlbmNlRmlsaW5nIjp7ImN1cnJlbnRWaXNhIjoib3RoZXItZWxpZ2libGUtdGVtcG9yYXJ5LW9yLXJlc2lkZW50Iiwic3RhdHV0b3J5QmFyIjoibm9uZSJ9LCJpZGVudGl0eURvY3VtZW50cyI6dHJ1ZSwicmVxdWlyZWRGZWVQYWlkIjp0cnVlLCJjaGFyYWN0ZXIiOiJjbGVhciIsImRlcGVuZGFudHMiOltdfX19fQ",
+      "unconfirmedBasis": true
+    },
+    {
+      "name": "legacy Australian citizenship basis",
+      "draft": {
+        "version": 1,
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2026-11-23",
+        "goals": [
+          "prv",
+          "citizenship"
+        ],
+        "answers": {
+          "dateOfBirth": "1990-01-01",
+          "firstArrival": "2020-01-01",
+          "residentVisa": {
+            "granted": "2020-01-01",
+            "category": "general"
+          },
+          "travelConditionsEnd": "2027-05-05",
+          "trips": [],
+          "resident": {
+            "travel": {
+              "currentlyInNz": true,
+              "restrictedEntry": false,
+              "grantLocation": "onshore"
+            },
+            "prv": {
+              "role": "principal",
+              "conditions": "none",
+              "deportationLiability": "none",
+              "furtherPoliceEvidence": "not-requested",
+              "otherCommitments": []
+            },
+            "citizenship": {
+              "character": "clear",
+              "fullCapacity": true,
+              "understandsResponsibilities": true,
+              "english": "evidenced",
+              "oath": "willing",
+              "australianBasis": "australian-permanent-resident",
+              "firstAustralianResidentVisaOn": "2020-01-01"
+            }
+          },
+          "common": {
+            "identityDocuments": true,
+            "character": "clear",
+            "requiredFeePaid": true,
+            "dependants": [],
+            "residenceFiling": {
+              "statutoryBar": "none",
+              "currentVisa": "other-eligible-temporary-or-resident"
+            }
+          }
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoibnoiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsImdvYWxzIjpbInBydiIsImNpdGl6ZW5zaGlwIl0sImFuc3dlcnMiOnsiZGF0ZU9mQmlydGgiOiIxOTkwLTAxLTAxIiwiZmlyc3RBcnJpdmFsIjoiMjAyMC0wMS0wMSIsInJlc2lkZW50VmlzYSI6eyJncmFudGVkIjoiMjAyMC0wMS0wMSIsImNhdGVnb3J5IjoiZ2VuZXJhbCJ9LCJ0cmF2ZWxDb25kaXRpb25zRW5kIjoiMjAyNy0wNS0wNSIsInRyaXBzIjpbXSwicmVzaWRlbnQiOnsidHJhdmVsIjp7ImdyYW50TG9jYXRpb24iOiJvbnNob3JlIiwiY3VycmVudGx5SW5OeiI6dHJ1ZSwicmVzdHJpY3RlZEVudHJ5IjpmYWxzZX0sInBydiI6eyJyb2xlIjoicHJpbmNpcGFsIiwiY29uZGl0aW9ucyI6Im5vbmUiLCJkZXBvcnRhdGlvbkxpYWJpbGl0eSI6Im5vbmUiLCJmdXJ0aGVyUG9saWNlRXZpZGVuY2UiOiJub3QtcmVxdWVzdGVkIiwib3RoZXJDb21taXRtZW50cyI6W119LCJjaXRpemVuc2hpcCI6eyJmdWxsQ2FwYWNpdHkiOnRydWUsImF1c3RyYWxpYW5CYXNpcyI6ImF1c3RyYWxpYW4tcGVybWFuZW50LXJlc2lkZW50IiwiZmlyc3RBdXN0cmFsaWFuUmVzaWRlbnRWaXNhT24iOiIyMDIwLTAxLTAxIiwiY2hhcmFjdGVyIjoiY2xlYXIiLCJ1bmRlcnN0YW5kc1Jlc3BvbnNpYmlsaXRpZXMiOnRydWUsImVuZ2xpc2giOiJldmlkZW5jZWQiLCJvYXRoIjoid2lsbGluZyJ9fSwiY29tbW9uIjp7InJlc2lkZW5jZUZpbGluZyI6eyJjdXJyZW50VmlzYSI6Im90aGVyLWVsaWdpYmxlLXRlbXBvcmFyeS1vci1yZXNpZGVudCIsInN0YXR1dG9yeUJhciI6Im5vbmUifSwiaWRlbnRpdHlEb2N1bWVudHMiOnRydWUsInJlcXVpcmVkRmVlUGFpZCI6dHJ1ZSwiY2hhcmFjdGVyIjoiY2xlYXIiLCJkZXBlbmRhbnRzIjpbXX19fX0",
+      "unconfirmedBasis": true
+    },
+    {
+      "name": "legacy Australian travel variation basis",
+      "draft": {
+        "version": 1,
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2026-11-23",
+        "goals": [
+          "travel",
+          "prv"
+        ],
+        "answers": {
+          "dateOfBirth": "1990-01-01",
+          "firstArrival": "2020-01-01",
+          "residentVisa": {
+            "granted": "2020-01-01",
+            "category": "general"
+          },
+          "travelConditionsEnd": "2027-05-05",
+          "trips": [],
+          "resident": {
+            "travel": {
+              "currentlyInNz": true,
+              "restrictedEntry": false,
+              "grantLocation": "onshore",
+              "action": "variation",
+              "variationBasis": "australian",
+              "previouslyUsedAustralianVariation": false
+            },
+            "prv": {
+              "role": "principal",
+              "conditions": "none",
+              "deportationLiability": "none",
+              "furtherPoliceEvidence": "not-requested",
+              "otherCommitments": []
+            },
+            "citizenship": {
+              "character": "clear",
+              "fullCapacity": true,
+              "understandsResponsibilities": true,
+              "english": "evidenced",
+              "oath": "willing"
+            }
+          },
+          "common": {
+            "identityDocuments": true,
+            "character": "clear",
+            "requiredFeePaid": true,
+            "dependants": [],
+            "residenceFiling": {
+              "statutoryBar": "none",
+              "currentVisa": "other-eligible-temporary-or-resident"
+            }
+          }
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoibnoiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsImdvYWxzIjpbInRyYXZlbCIsInBydiJdLCJhbnN3ZXJzIjp7ImRhdGVPZkJpcnRoIjoiMTk5MC0wMS0wMSIsImZpcnN0QXJyaXZhbCI6IjIwMjAtMDEtMDEiLCJyZXNpZGVudFZpc2EiOnsiZ3JhbnRlZCI6IjIwMjAtMDEtMDEiLCJjYXRlZ29yeSI6ImdlbmVyYWwifSwidHJhdmVsQ29uZGl0aW9uc0VuZCI6IjIwMjctMDUtMDUiLCJ0cmlwcyI6W10sInJlc2lkZW50Ijp7InRyYXZlbCI6eyJncmFudExvY2F0aW9uIjoib25zaG9yZSIsImN1cnJlbnRseUluTnoiOnRydWUsInJlc3RyaWN0ZWRFbnRyeSI6ZmFsc2UsImFjdGlvbiI6InZhcmlhdGlvbiIsInZhcmlhdGlvbkJhc2lzIjoiYXVzdHJhbGlhbiIsInByZXZpb3VzbHlVc2VkQXVzdHJhbGlhblZhcmlhdGlvbiI6ZmFsc2V9LCJwcnYiOnsicm9sZSI6InByaW5jaXBhbCIsImNvbmRpdGlvbnMiOiJub25lIiwiZGVwb3J0YXRpb25MaWFiaWxpdHkiOiJub25lIiwiZnVydGhlclBvbGljZUV2aWRlbmNlIjoibm90LXJlcXVlc3RlZCIsIm90aGVyQ29tbWl0bWVudHMiOltdfX0sImNvbW1vbiI6eyJyZXNpZGVuY2VGaWxpbmciOnsiY3VycmVudFZpc2EiOiJvdGhlci1lbGlnaWJsZS10ZW1wb3Jhcnktb3ItcmVzaWRlbnQiLCJzdGF0dXRvcnlCYXIiOiJub25lIn0sImlkZW50aXR5RG9jdW1lbnRzIjp0cnVlLCJyZXF1aXJlZEZlZVBhaWQiOnRydWUsImNoYXJhY3RlciI6ImNsZWFyIiwiZGVwZW5kYW50cyI6W119fX19",
+      "unconfirmedBasis": true
+    },
+    {
+      "name": "linked PRV applicant",
+      "draft": {
+        "version": 1,
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2026-11-23",
+        "goals": [
+          "prv"
+        ],
+        "answers": {
+          "dateOfBirth": "1990-01-01",
+          "firstArrival": "2020-01-01",
+          "residentVisa": {
+            "granted": "2020-01-01",
+            "category": "general"
+          },
+          "travelConditionsEnd": "2027-05-05",
+          "trips": [],
+          "resident": {
+            "travel": {
+              "currentlyInNz": true,
+              "restrictedEntry": false,
+              "grantLocation": "onshore"
+            },
+            "prv": {
+              "role": "linked",
+              "principalHoldsPrv": true
+            },
+            "citizenship": {
+              "character": "clear",
+              "fullCapacity": true,
+              "understandsResponsibilities": true,
+              "english": "evidenced",
+              "oath": "willing"
+            }
+          },
+          "common": {
+            "identityDocuments": true,
+            "character": "clear",
+            "requiredFeePaid": true,
+            "dependants": [],
+            "residenceFiling": {
+              "statutoryBar": "none",
+              "currentVisa": "other-eligible-temporary-or-resident"
+            }
+          },
+          "nonPrincipal": true
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoibnoiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsImdvYWxzIjpbInBydiJdLCJhbnN3ZXJzIjp7ImRhdGVPZkJpcnRoIjoiMTk5MC0wMS0wMSIsImZpcnN0QXJyaXZhbCI6IjIwMjAtMDEtMDEiLCJyZXNpZGVudFZpc2EiOnsiZ3JhbnRlZCI6IjIwMjAtMDEtMDEiLCJjYXRlZ29yeSI6ImdlbmVyYWwifSwidHJhdmVsQ29uZGl0aW9uc0VuZCI6IjIwMjctMDUtMDUiLCJub25QcmluY2lwYWwiOnRydWUsInRyaXBzIjpbXSwicmVzaWRlbnQiOnsidHJhdmVsIjp7ImdyYW50TG9jYXRpb24iOiJvbnNob3JlIiwiY3VycmVudGx5SW5OeiI6dHJ1ZSwicmVzdHJpY3RlZEVudHJ5IjpmYWxzZX0sInBydiI6eyJyb2xlIjoibGlua2VkIiwicHJpbmNpcGFsSG9sZHNQcnYiOnRydWV9fSwiY29tbW9uIjp7InJlc2lkZW5jZUZpbGluZyI6eyJjdXJyZW50VmlzYSI6Im90aGVyLWVsaWdpYmxlLXRlbXBvcmFyeS1vci1yZXNpZGVudCIsInN0YXR1dG9yeUJhciI6Im5vbmUifSwiaWRlbnRpdHlEb2N1bWVudHMiOnRydWUsInJlcXVpcmVkRmVlUGFpZCI6dHJ1ZSwiY2hhcmFjdGVyIjoiY2xlYXIiLCJkZXBlbmRhbnRzIjpbXX19fX0"
+    },
+    {
+      "name": "AIP resident",
+      "draft": {
+        "version": 1,
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2026-11-23",
+        "goals": [
+          "prv",
+          "travel"
+        ],
+        "answers": {
+          "dateOfBirth": "1990-01-01",
+          "firstArrival": "2020-01-01",
+          "residentVisa": {
+            "granted": "2020-01-01",
+            "category": "aip-growth"
+          },
+          "travelConditionsEnd": "2027-05-05",
+          "trips": [],
+          "resident": {
+            "travel": {
+              "currentlyInNz": true,
+              "restrictedEntry": false,
+              "grantLocation": "onshore"
+            },
+            "prv": {
+              "role": "principal",
+              "conditions": "none",
+              "deportationLiability": "none",
+              "furtherPoliceEvidence": "not-requested",
+              "otherCommitments": [],
+              "category": "active-investor-plus"
+            },
+            "citizenship": {
+              "character": "clear",
+              "fullCapacity": true,
+              "understandsResponsibilities": true,
+              "english": "evidenced",
+              "oath": "willing"
+            }
+          },
+          "common": {
+            "identityDocuments": true,
+            "character": "clear",
+            "requiredFeePaid": true,
+            "dependants": [],
+            "residenceFiling": {
+              "statutoryBar": "none",
+              "currentVisa": "other-eligible-temporary-or-resident"
+            }
+          }
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoibnoiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsImdvYWxzIjpbInBydiIsInRyYXZlbCJdLCJhbnN3ZXJzIjp7ImRhdGVPZkJpcnRoIjoiMTk5MC0wMS0wMSIsImZpcnN0QXJyaXZhbCI6IjIwMjAtMDEtMDEiLCJyZXNpZGVudFZpc2EiOnsiZ3JhbnRlZCI6IjIwMjAtMDEtMDEiLCJjYXRlZ29yeSI6ImFpcC1ncm93dGgifSwidHJhdmVsQ29uZGl0aW9uc0VuZCI6IjIwMjctMDUtMDUiLCJ0cmlwcyI6W10sInJlc2lkZW50Ijp7InRyYXZlbCI6eyJncmFudExvY2F0aW9uIjoib25zaG9yZSIsImN1cnJlbnRseUluTnoiOnRydWUsInJlc3RyaWN0ZWRFbnRyeSI6ZmFsc2V9LCJwcnYiOnsiY2F0ZWdvcnkiOiJhY3RpdmUtaW52ZXN0b3ItcGx1cyIsInJvbGUiOiJwcmluY2lwYWwiLCJjb25kaXRpb25zIjoibm9uZSIsImRlcG9ydGF0aW9uTGlhYmlsaXR5Ijoibm9uZSIsImZ1cnRoZXJQb2xpY2VFdmlkZW5jZSI6Im5vdC1yZXF1ZXN0ZWQiLCJvdGhlckNvbW1pdG1lbnRzIjpbXX19LCJjb21tb24iOnsicmVzaWRlbmNlRmlsaW5nIjp7ImN1cnJlbnRWaXNhIjoib3RoZXItZWxpZ2libGUtdGVtcG9yYXJ5LW9yLXJlc2lkZW50Iiwic3RhdHV0b3J5QmFyIjoibm9uZSJ9LCJpZGVudGl0eURvY3VtZW50cyI6dHJ1ZSwicmVxdWlyZWRGZWVQYWlkIjp0cnVlLCJjaGFyYWN0ZXIiOiJjbGVhciIsImRlcGVuZGFudHMiOltdfX19fQ",
+      "laterLink": "eyJjb3VudHJ5IjoibnoiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsImdvYWxzIjpbInBydiIsInRyYXZlbCJdLCJhbnN3ZXJzIjp7ImRhdGVPZkJpcnRoIjoiMTk5MC0wMS0wMSIsImZpcnN0QXJyaXZhbCI6IjIwMjAtMDEtMDEiLCJyZXNpZGVudFZpc2EiOnsiZ3JhbnRlZCI6IjIwMjAtMDEtMDEiLCJjYXRlZ29yeSI6ImFpcC1ncm93dGgifSwidHJhdmVsQ29uZGl0aW9uc0VuZCI6IjIwMjctMDUtMDUiLCJ0cmlwcyI6W10sInJlc2lkZW50Ijp7InRyYXZlbCI6eyJncmFudExvY2F0aW9uIjoib25zaG9yZSIsImN1cnJlbnRseUluTnoiOnRydWUsInJlc3RyaWN0ZWRFbnRyeSI6ZmFsc2V9LCJwcnYiOnsiY2F0ZWdvcnkiOiJhY3RpdmUtaW52ZXN0b3ItcGx1cyIsInJvbGUiOiJwcmluY2lwYWwiLCJjb25kaXRpb25zIjoibm9uZSIsImRlcG9ydGF0aW9uTGlhYmlsaXR5Ijoibm9uZSIsImZ1cnRoZXJQb2xpY2VFdmlkZW5jZSI6Im5vdC1yZXF1ZXN0ZWQifX0sImNvbW1vbiI6eyJyZXNpZGVuY2VGaWxpbmciOnsiY3VycmVudFZpc2EiOiJvdGhlci1lbGlnaWJsZS10ZW1wb3Jhcnktb3ItcmVzaWRlbnQiLCJzdGF0dXRvcnlCYXIiOiJub25lIn0sImlkZW50aXR5RG9jdW1lbnRzIjp0cnVlLCJyZXF1aXJlZEZlZVBhaWQiOnRydWUsImNoYXJhY3RlciI6ImNsZWFyIiwiZGVwZW5kYW50cyI6W119fX19"
+    },
+    {
+      "name": "already holds permanent residence",
+      "draft": {
+        "version": 1,
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2026-11-23",
+        "goals": [
+          "prv",
+          "citizenship"
+        ],
+        "answers": {
+          "dateOfBirth": "1990-01-01",
+          "firstArrival": "2020-01-01",
+          "residentVisa": {
+            "granted": "2020-01-01",
+            "category": "general"
+          },
+          "travelConditionsEnd": "2027-05-05",
+          "trips": [],
+          "resident": {
+            "travel": {
+              "currentlyInNz": true,
+              "restrictedEntry": false,
+              "grantLocation": "onshore"
+            },
+            "prv": {
+              "role": "principal",
+              "conditions": "none",
+              "deportationLiability": "none",
+              "furtherPoliceEvidence": "not-requested",
+              "otherCommitments": []
+            },
+            "citizenship": {
+              "character": "clear",
+              "fullCapacity": true,
+              "understandsResponsibilities": true,
+              "english": "evidenced",
+              "oath": "willing"
+            }
+          },
+          "common": {
+            "identityDocuments": true,
+            "character": "clear",
+            "requiredFeePaid": true,
+            "dependants": [],
+            "residenceFiling": {
+              "statutoryBar": "none",
+              "currentVisa": "other-eligible-temporary-or-resident"
+            }
+          },
+          "permanentResidentVisa": "2024-09-10"
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoibnoiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsImdvYWxzIjpbInBydiIsImNpdGl6ZW5zaGlwIl0sImFuc3dlcnMiOnsiZGF0ZU9mQmlydGgiOiIxOTkwLTAxLTAxIiwiZmlyc3RBcnJpdmFsIjoiMjAyMC0wMS0wMSIsInJlc2lkZW50VmlzYSI6eyJncmFudGVkIjoiMjAyMC0wMS0wMSIsImNhdGVnb3J5IjoiZ2VuZXJhbCJ9LCJwZXJtYW5lbnRSZXNpZGVudFZpc2EiOiIyMDI0LTA5LTEwIiwidHJhdmVsQ29uZGl0aW9uc0VuZCI6IjIwMjctMDUtMDUiLCJ0cmlwcyI6W10sInJlc2lkZW50Ijp7InRyYXZlbCI6eyJncmFudExvY2F0aW9uIjoib25zaG9yZSIsImN1cnJlbnRseUluTnoiOnRydWUsInJlc3RyaWN0ZWRFbnRyeSI6ZmFsc2V9LCJwcnYiOnsicm9sZSI6InByaW5jaXBhbCIsImNvbmRpdGlvbnMiOiJub25lIiwiZGVwb3J0YXRpb25MaWFiaWxpdHkiOiJub25lIiwiZnVydGhlclBvbGljZUV2aWRlbmNlIjoibm90LXJlcXVlc3RlZCIsIm90aGVyQ29tbWl0bWVudHMiOltdfSwiY2l0aXplbnNoaXAiOnsiZnVsbENhcGFjaXR5Ijp0cnVlLCJjaGFyYWN0ZXIiOiJjbGVhciIsInVuZGVyc3RhbmRzUmVzcG9uc2liaWxpdGllcyI6dHJ1ZSwiZW5nbGlzaCI6ImV2aWRlbmNlZCIsIm9hdGgiOiJ3aWxsaW5nIn19LCJjb21tb24iOnsicmVzaWRlbmNlRmlsaW5nIjp7ImN1cnJlbnRWaXNhIjoib3RoZXItZWxpZ2libGUtdGVtcG9yYXJ5LW9yLXJlc2lkZW50Iiwic3RhdHV0b3J5QmFyIjoibm9uZSJ9LCJpZGVudGl0eURvY3VtZW50cyI6dHJ1ZSwicmVxdWlyZWRGZWVQYWlkIjp0cnVlLCJjaGFyYWN0ZXIiOiJjbGVhciIsImRlcGVuZGFudHMiOltdfX19fQ",
+      "laterLink": "eyJjb3VudHJ5IjoibnoiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsImdvYWxzIjpbInBydiIsImNpdGl6ZW5zaGlwIl0sImFuc3dlcnMiOnsiZGF0ZU9mQmlydGgiOiIxOTkwLTAxLTAxIiwiZmlyc3RBcnJpdmFsIjoiMjAyMC0wMS0wMSIsInJlc2lkZW50VmlzYSI6eyJncmFudGVkIjoiMjAyMC0wMS0wMSIsImNhdGVnb3J5IjoiZ2VuZXJhbCJ9LCJwZXJtYW5lbnRSZXNpZGVudFZpc2EiOiIyMDI0LTA5LTEwIiwidHJhdmVsQ29uZGl0aW9uc0VuZCI6IjIwMjctMDUtMDUiLCJ0cmlwcyI6W10sInJlc2lkZW50Ijp7InRyYXZlbCI6eyJncmFudExvY2F0aW9uIjoib25zaG9yZSIsImN1cnJlbnRseUluTnoiOnRydWUsInJlc3RyaWN0ZWRFbnRyeSI6ZmFsc2V9LCJwcnYiOnsicm9sZSI6InByaW5jaXBhbCIsImNvbmRpdGlvbnMiOiJub25lIiwiZGVwb3J0YXRpb25MaWFiaWxpdHkiOiJub25lIiwiZnVydGhlclBvbGljZUV2aWRlbmNlIjoibm90LXJlcXVlc3RlZCJ9LCJjaXRpemVuc2hpcCI6eyJmdWxsQ2FwYWNpdHkiOnRydWUsImNoYXJhY3RlciI6ImNsZWFyIiwidW5kZXJzdGFuZHNSZXNwb25zaWJpbGl0aWVzIjp0cnVlLCJlbmdsaXNoIjoiZXZpZGVuY2VkIiwib2F0aCI6IndpbGxpbmcifX0sImNvbW1vbiI6eyJyZXNpZGVuY2VGaWxpbmciOnsiY3VycmVudFZpc2EiOiJvdGhlci1lbGlnaWJsZS10ZW1wb3Jhcnktb3ItcmVzaWRlbnQiLCJzdGF0dXRvcnlCYXIiOiJub25lIn0sImlkZW50aXR5RG9jdW1lbnRzIjp0cnVlLCJyZXF1aXJlZEZlZVBhaWQiOnRydWUsImNoYXJhY3RlciI6ImNsZWFyIiwiZGVwZW5kYW50cyI6W119fX19"
+    },
+    {
+      "name": "other visas with filled evidence",
+      "draft": {
+        "version": 1,
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2026-11-23",
+        "goals": [
+          "smc",
+          "green",
+          "sector",
+          "partner",
+          "parent",
+          "investor",
+          "religious"
+        ],
+        "answers": {
+          "dateOfBirth": "1990-01-01",
+          "firstArrival": "2020-01-01",
+          "residentVisa": {
+            "granted": "2020-01-01",
+            "category": "general"
+          },
+          "travelConditionsEnd": "2027-05-05",
+          "trips": [],
+          "resident": {
+            "travel": {
+              "currentlyInNz": true,
+              "restrictedEntry": false,
+              "grantLocation": "onshore"
+            },
+            "prv": {
+              "role": "principal",
+              "conditions": "none",
+              "deportationLiability": "none",
+              "furtherPoliceEvidence": "not-requested",
+              "otherCommitments": []
+            },
+            "citizenship": {
+              "character": "clear",
+              "fullCapacity": true,
+              "understandsResponsibilities": true,
+              "english": "evidenced",
+              "oath": "willing"
+            }
+          },
+          "common": {
+            "identityDocuments": true,
+            "character": "clear",
+            "requiredFeePaid": false,
+            "dependants": [],
+            "residenceFiling": {
+              "statutoryBar": "none",
+              "currentVisa": "other-eligible-temporary-or-resident"
+            }
+          },
+          "skilled": {
+            "job": {
+              "hourlyPay": 35
+            }
+          },
+          "family": {
+            "partner": {
+              "livingTogetherMonths": 24
+            },
+            "religious": {
+              "inNz": true
+            }
+          }
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoibnoiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsImdvYWxzIjpbInNtYyIsImdyZWVuIiwic2VjdG9yIiwicGFydG5lciIsInBhcmVudCIsImludmVzdG9yIiwicmVsaWdpb3VzIl0sImFuc3dlcnMiOnsiZGF0ZU9mQmlydGgiOiIxOTkwLTAxLTAxIiwic2tpbGxlZCI6eyJqb2IiOnsiaG91cmx5UGF5IjozNX19LCJmYW1pbHkiOnsicmVsaWdpb3VzIjp7ImluTnoiOnRydWV9fSwiY29tbW9uIjp7InJlc2lkZW5jZUZpbGluZyI6eyJjdXJyZW50VmlzYSI6Im90aGVyLWVsaWdpYmxlLXRlbXBvcmFyeS1vci1yZXNpZGVudCIsInN0YXR1dG9yeUJhciI6Im5vbmUifSwiaWRlbnRpdHlEb2N1bWVudHMiOnRydWUsInJlcXVpcmVkRmVlUGFpZCI6ZmFsc2UsImNoYXJhY3RlciI6ImNsZWFyIiwiZGVwZW5kYW50cyI6W119fX19",
+      "unconfirmedBasis": true
+    },
+    {
+      "name": "PRV only, grant on first arrival and no basis",
+      "draft": {
+        "version": 1,
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2026-11-23",
+        "goals": [
+          "prv"
+        ],
+        "answers": {
+          "dateOfBirth": "1990-01-01",
+          "firstArrival": "2020-01-01",
+          "residentVisa": {
+            "granted": "2020-01-01",
+            "category": "general"
+          },
+          "travelConditionsEnd": "2027-05-05",
+          "trips": [],
+          "resident": {
+            "travel": {
+              "currentlyInNz": true,
+              "restrictedEntry": false
+            },
+            "prv": {
+              "role": "principal",
+              "conditions": "none",
+              "deportationLiability": "none",
+              "furtherPoliceEvidence": "not-requested",
+              "otherCommitments": []
+            }
+          },
+          "common": {
+            "identityDocuments": true,
+            "character": "clear",
+            "requiredFeePaid": true,
+            "dependants": [],
+            "residenceFiling": {
+              "statutoryBar": "none",
+              "currentVisa": "other-eligible-temporary-or-resident"
+            }
+          }
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoibnoiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsImdvYWxzIjpbInBydiJdLCJhbnN3ZXJzIjp7ImRhdGVPZkJpcnRoIjoiMTk5MC0wMS0wMSIsImZpcnN0QXJyaXZhbCI6IjIwMjAtMDEtMDEiLCJyZXNpZGVudFZpc2EiOnsiZ3JhbnRlZCI6IjIwMjAtMDEtMDEiLCJjYXRlZ29yeSI6ImdlbmVyYWwifSwidHJhdmVsQ29uZGl0aW9uc0VuZCI6IjIwMjctMDUtMDUiLCJ0cmlwcyI6W10sInJlc2lkZW50Ijp7InRyYXZlbCI6eyJjdXJyZW50bHlJbk56Ijp0cnVlLCJyZXN0cmljdGVkRW50cnkiOmZhbHNlfSwicHJ2Ijp7InJvbGUiOiJwcmluY2lwYWwiLCJjb25kaXRpb25zIjoibm9uZSIsImRlcG9ydGF0aW9uTGlhYmlsaXR5Ijoibm9uZSIsImZ1cnRoZXJQb2xpY2VFdmlkZW5jZSI6Im5vdC1yZXF1ZXN0ZWQiLCJvdGhlckNvbW1pdG1lbnRzIjpbXX19LCJjb21tb24iOnsicmVzaWRlbmNlRmlsaW5nIjp7ImN1cnJlbnRWaXNhIjoib3RoZXItZWxpZ2libGUtdGVtcG9yYXJ5LW9yLXJlc2lkZW50Iiwic3RhdHV0b3J5QmFyIjoibm9uZSJ9LCJpZGVudGl0eURvY3VtZW50cyI6dHJ1ZSwicmVxdWlyZWRGZWVQYWlkIjp0cnVlLCJjaGFyYWN0ZXIiOiJjbGVhciIsImRlcGVuZGFudHMiOltdfX19fQ",
+      "unconfirmedBasis": true
+    },
+    {
+      "name": "PRV only, confirmed offshore grant and later entry",
+      "draft": {
+        "version": 1,
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2026-11-23",
+        "goals": [
+          "prv"
+        ],
+        "answers": {
+          "dateOfBirth": "1990-01-01",
+          "firstArrival": "2020-01-01",
+          "residentVisa": {
+            "granted": "2019-12-31",
+            "category": "general"
+          },
+          "travelConditionsEnd": "2027-05-05",
+          "trips": [],
+          "resident": {
+            "travel": {
+              "currentlyInNz": true,
+              "restrictedEntry": false,
+              "grantLocation": "offshore",
+              "firstEntryClass": "standard",
+              "firstResidentEntry": "2020-01-01"
+            },
+            "prv": {
+              "role": "principal",
+              "conditions": "none",
+              "deportationLiability": "none",
+              "furtherPoliceEvidence": "not-requested",
+              "otherCommitments": []
+            }
+          },
+          "common": {
+            "identityDocuments": true,
+            "character": "clear",
+            "requiredFeePaid": true,
+            "dependants": [],
+            "residenceFiling": {
+              "statutoryBar": "none",
+              "currentVisa": "other-eligible-temporary-or-resident"
+            }
+          }
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoibnoiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsImdvYWxzIjpbInBydiJdLCJhbnN3ZXJzIjp7ImRhdGVPZkJpcnRoIjoiMTk5MC0wMS0wMSIsImZpcnN0QXJyaXZhbCI6IjIwMjAtMDEtMDEiLCJyZXNpZGVudFZpc2EiOnsiZ3JhbnRlZCI6IjIwMTktMTItMzEiLCJjYXRlZ29yeSI6ImdlbmVyYWwifSwidHJhdmVsQ29uZGl0aW9uc0VuZCI6IjIwMjctMDUtMDUiLCJ0cmlwcyI6W10sInJlc2lkZW50Ijp7InRyYXZlbCI6eyJncmFudExvY2F0aW9uIjoib2Zmc2hvcmUiLCJmaXJzdFJlc2lkZW50RW50cnkiOiIyMDIwLTAxLTAxIiwiY3VycmVudGx5SW5OeiI6dHJ1ZSwiZmlyc3RFbnRyeUNsYXNzIjoic3RhbmRhcmQiLCJyZXN0cmljdGVkRW50cnkiOmZhbHNlfSwicHJ2Ijp7InJvbGUiOiJwcmluY2lwYWwiLCJjb25kaXRpb25zIjoibm9uZSIsImRlcG9ydGF0aW9uTGlhYmlsaXR5Ijoibm9uZSIsImZ1cnRoZXJQb2xpY2VFdmlkZW5jZSI6Im5vdC1yZXF1ZXN0ZWQiLCJvdGhlckNvbW1pdG1lbnRzIjpbXX19LCJjb21tb24iOnsicmVzaWRlbmNlRmlsaW5nIjp7ImN1cnJlbnRWaXNhIjoib3RoZXItZWxpZ2libGUtdGVtcG9yYXJ5LW9yLXJlc2lkZW50Iiwic3RhdHV0b3J5QmFyIjoibm9uZSJ9LCJpZGVudGl0eURvY3VtZW50cyI6dHJ1ZSwicmVxdWlyZWRGZWVQYWlkIjp0cnVlLCJjaGFyYWN0ZXIiOiJjbGVhciIsImRlcGVuZGFudHMiOltdfX19fQ",
+      "unconfirmedBasis": false
+    },
+    {
+      "name": "PRV only, confirmed offshore grant with IRD evidence",
+      "draft": {
+        "version": 1,
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2026-11-23",
+        "goals": [
+          "prv"
+        ],
+        "answers": {
+          "dateOfBirth": "1990-01-01",
+          "firstArrival": "2020-01-01",
+          "residentVisa": {
+            "granted": "2019-12-31",
+            "category": "general"
+          },
+          "travelConditionsEnd": "2027-05-05",
+          "trips": [
+            {
+              "departed": "2024-12-10",
+              "returned": "2025-09-15"
+            },
+            {
+              "departed": "2025-12-10",
+              "returned": "2026-09-15"
+            }
+          ],
+          "resident": {
+            "travel": {
+              "currentlyInNz": true,
+              "restrictedEntry": false,
+              "grantLocation": "offshore",
+              "firstEntryClass": "standard",
+              "firstResidentEntry": "2020-01-01"
+            },
+            "prv": {
+              "role": "principal",
+              "conditions": "none",
+              "deportationLiability": "none",
+              "furtherPoliceEvidence": "not-requested",
+              "otherCommitments": [
+                "tax"
+              ],
+              "taxResidenceConfirmedForWholePeriod": true,
+              "treatyResidentElsewhere": false
+            }
+          },
+          "common": {
+            "identityDocuments": true,
+            "character": "clear",
+            "requiredFeePaid": true,
+            "dependants": [],
+            "residenceFiling": {
+              "statutoryBar": "none",
+              "currentVisa": "other-eligible-temporary-or-resident"
+            }
+          }
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoibnoiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsImdvYWxzIjpbInBydiJdLCJhbnN3ZXJzIjp7ImRhdGVPZkJpcnRoIjoiMTk5MC0wMS0wMSIsImZpcnN0QXJyaXZhbCI6IjIwMjAtMDEtMDEiLCJyZXNpZGVudFZpc2EiOnsiZ3JhbnRlZCI6IjIwMTktMTItMzEiLCJjYXRlZ29yeSI6ImdlbmVyYWwifSwidHJhdmVsQ29uZGl0aW9uc0VuZCI6IjIwMjctMDUtMDUiLCJ0cmlwcyI6W3siZGVwYXJ0ZWQiOiIyMDI0LTEyLTEwIiwicmV0dXJuZWQiOiIyMDI1LTA5LTE1In0seyJkZXBhcnRlZCI6IjIwMjUtMTItMTAiLCJyZXR1cm5lZCI6IjIwMjYtMDktMTUifV0sInJlc2lkZW50Ijp7InRyYXZlbCI6eyJncmFudExvY2F0aW9uIjoib2Zmc2hvcmUiLCJmaXJzdFJlc2lkZW50RW50cnkiOiIyMDIwLTAxLTAxIiwiY3VycmVudGx5SW5OeiI6dHJ1ZSwiZmlyc3RFbnRyeUNsYXNzIjoic3RhbmRhcmQiLCJyZXN0cmljdGVkRW50cnkiOmZhbHNlfSwicHJ2Ijp7InJvbGUiOiJwcmluY2lwYWwiLCJjb25kaXRpb25zIjoibm9uZSIsImRlcG9ydGF0aW9uTGlhYmlsaXR5Ijoibm9uZSIsImZ1cnRoZXJQb2xpY2VFdmlkZW5jZSI6Im5vdC1yZXF1ZXN0ZWQiLCJvdGhlckNvbW1pdG1lbnRzIjpbInRheCJdLCJ0YXhSZXNpZGVuY2VDb25maXJtZWRGb3JXaG9sZVBlcmlvZCI6dHJ1ZSwidHJlYXR5UmVzaWRlbnRFbHNld2hlcmUiOmZhbHNlfX0sImNvbW1vbiI6eyJyZXNpZGVuY2VGaWxpbmciOnsiY3VycmVudFZpc2EiOiJvdGhlci1lbGlnaWJsZS10ZW1wb3Jhcnktb3ItcmVzaWRlbnQiLCJzdGF0dXRvcnlCYXIiOiJub25lIn0sImlkZW50aXR5RG9jdW1lbnRzIjp0cnVlLCJyZXF1aXJlZEZlZVBhaWQiOnRydWUsImNoYXJhY3RlciI6ImNsZWFyIiwiZGVwZW5kYW50cyI6W119fX19",
+      "unconfirmedBasis": false
+    },
+    {
+      "name": "PRV only, onshore grant after temporary entry and no matching return",
+      "draft": {
+        "version": 1,
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2026-11-23",
+        "goals": [
+          "prv"
+        ],
+        "answers": {
+          "dateOfBirth": "1990-01-01",
+          "firstArrival": "2019-01-01",
+          "residentVisa": {
+            "granted": "2020-01-01",
+            "category": "general"
+          },
+          "travelConditionsEnd": "2027-05-05",
+          "trips": [],
+          "resident": {
+            "travel": {
+              "currentlyInNz": true,
+              "restrictedEntry": false,
+              "grantLocation": "onshore"
+            },
+            "prv": {
+              "role": "principal",
+              "conditions": "none",
+              "deportationLiability": "none",
+              "furtherPoliceEvidence": "not-requested",
+              "otherCommitments": []
+            }
+          },
+          "common": {
+            "identityDocuments": true,
+            "character": "clear",
+            "requiredFeePaid": true,
+            "dependants": [],
+            "residenceFiling": {
+              "statutoryBar": "none",
+              "currentVisa": "other-eligible-temporary-or-resident"
+            }
+          }
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoibnoiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsImdvYWxzIjpbInBydiJdLCJhbnN3ZXJzIjp7ImRhdGVPZkJpcnRoIjoiMTk5MC0wMS0wMSIsImZpcnN0QXJyaXZhbCI6IjIwMTktMDEtMDEiLCJyZXNpZGVudFZpc2EiOnsiZ3JhbnRlZCI6IjIwMjAtMDEtMDEiLCJjYXRlZ29yeSI6ImdlbmVyYWwifSwidHJhdmVsQ29uZGl0aW9uc0VuZCI6IjIwMjctMDUtMDUiLCJ0cmlwcyI6W10sInJlc2lkZW50Ijp7InRyYXZlbCI6eyJncmFudExvY2F0aW9uIjoib25zaG9yZSIsImN1cnJlbnRseUluTnoiOnRydWUsInJlc3RyaWN0ZWRFbnRyeSI6ZmFsc2V9LCJwcnYiOnsicm9sZSI6InByaW5jaXBhbCIsImNvbmRpdGlvbnMiOiJub25lIiwiZGVwb3J0YXRpb25MaWFiaWxpdHkiOiJub25lIiwiZnVydGhlclBvbGljZUV2aWRlbmNlIjoibm90LXJlcXVlc3RlZCIsIm90aGVyQ29tbWl0bWVudHMiOltdfX0sImNvbW1vbiI6eyJyZXNpZGVuY2VGaWxpbmciOnsiY3VycmVudFZpc2EiOiJvdGhlci1lbGlnaWJsZS10ZW1wb3Jhcnktb3ItcmVzaWRlbnQiLCJzdGF0dXRvcnlCYXIiOiJub25lIn0sImlkZW50aXR5RG9jdW1lbnRzIjp0cnVlLCJyZXF1aXJlZEZlZVBhaWQiOnRydWUsImNoYXJhY3RlciI6ImNsZWFyIiwiZGVwZW5kYW50cyI6W119fX19",
+      "unconfirmedBasis": true
+    },
+    {
+      "name": "legacy unstamped tax answers",
+      "draft": {
+        "version": 1,
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2026-11-23",
+        "goals": [
+          "prv"
+        ],
+        "answers": {
+          "dateOfBirth": "1990-01-01",
+          "firstArrival": "2020-01-01",
+          "residentVisa": {
+            "granted": "2019-12-31",
+            "category": "general"
+          },
+          "travelConditionsEnd": "2027-05-05",
+          "trips": [
+            {
+              "departed": "2024-12-10",
+              "returned": "2025-09-15"
+            },
+            {
+              "departed": "2025-12-10",
+              "returned": "2026-09-15"
+            }
+          ],
+          "resident": {
+            "travel": {
+              "currentlyInNz": true,
+              "restrictedEntry": false,
+              "grantLocation": "offshore",
+              "firstEntryClass": "standard",
+              "firstResidentEntry": "2020-01-01"
+            },
+            "prv": {
+              "role": "principal",
+              "conditions": "none",
+              "deportationLiability": "none",
+              "furtherPoliceEvidence": "not-requested",
+              "otherCommitments": [
+                "tax"
+              ],
+              "taxResidenceConfirmedForWholePeriod": true,
+              "treatyResidentElsewhere": false
+            }
+          },
+          "common": {
+            "identityDocuments": true,
+            "character": "clear",
+            "requiredFeePaid": true,
+            "dependants": [],
+            "residenceFiling": {
+              "statutoryBar": "none",
+              "currentVisa": "other-eligible-temporary-or-resident"
+            }
+          }
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoibnoiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsImdvYWxzIjpbInBydiJdLCJhbnN3ZXJzIjp7ImRhdGVPZkJpcnRoIjoiMTk5MC0wMS0wMSIsImZpcnN0QXJyaXZhbCI6IjIwMjAtMDEtMDEiLCJyZXNpZGVudFZpc2EiOnsiZ3JhbnRlZCI6IjIwMTktMTItMzEiLCJjYXRlZ29yeSI6ImdlbmVyYWwifSwidHJhdmVsQ29uZGl0aW9uc0VuZCI6IjIwMjctMDUtMDUiLCJ0cmlwcyI6W3siZGVwYXJ0ZWQiOiIyMDI0LTEyLTEwIiwicmV0dXJuZWQiOiIyMDI1LTA5LTE1In0seyJkZXBhcnRlZCI6IjIwMjUtMTItMTAiLCJyZXR1cm5lZCI6IjIwMjYtMDktMTUifV0sInJlc2lkZW50Ijp7InRyYXZlbCI6eyJncmFudExvY2F0aW9uIjoib2Zmc2hvcmUiLCJmaXJzdFJlc2lkZW50RW50cnkiOiIyMDIwLTAxLTAxIiwiY3VycmVudGx5SW5OeiI6dHJ1ZSwiZmlyc3RFbnRyeUNsYXNzIjoic3RhbmRhcmQiLCJyZXN0cmljdGVkRW50cnkiOmZhbHNlfSwicHJ2Ijp7InJvbGUiOiJwcmluY2lwYWwiLCJjb25kaXRpb25zIjoibm9uZSIsImRlcG9ydGF0aW9uTGlhYmlsaXR5Ijoibm9uZSIsImZ1cnRoZXJQb2xpY2VFdmlkZW5jZSI6Im5vdC1yZXF1ZXN0ZWQiLCJvdGhlckNvbW1pdG1lbnRzIjpbInRheCJdLCJ0YXhSZXNpZGVuY2VDb25maXJtZWRGb3JXaG9sZVBlcmlvZCI6dHJ1ZSwidHJlYXR5UmVzaWRlbnRFbHNld2hlcmUiOmZhbHNlfX0sImNvbW1vbiI6eyJyZXNpZGVuY2VGaWxpbmciOnsiY3VycmVudFZpc2EiOiJvdGhlci1lbGlnaWJsZS10ZW1wb3Jhcnktb3ItcmVzaWRlbnQiLCJzdGF0dXRvcnlCYXIiOiJub25lIn0sImlkZW50aXR5RG9jdW1lbnRzIjp0cnVlLCJyZXF1aXJlZEZlZVBhaWQiOnRydWUsImNoYXJhY3RlciI6ImNsZWFyIiwiZGVwZW5kYW50cyI6W119fX19"
+    },
+    {
+      "name": "tax answers after changing the date",
+      "draft": {
+        "version": 1,
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2026-12-23",
+        "goals": [
+          "prv"
+        ],
+        "answers": {
+          "dateOfBirth": "1990-01-01",
+          "firstArrival": "2020-01-01",
+          "residentVisa": {
+            "granted": "2019-12-31",
+            "category": "general"
+          },
+          "travelConditionsEnd": "2027-05-05",
+          "trips": [
+            {
+              "departed": "2024-12-10",
+              "returned": "2025-09-15"
+            },
+            {
+              "departed": "2025-12-10",
+              "returned": "2026-09-15"
+            }
+          ],
+          "resident": {
+            "travel": {
+              "grantLocation": "offshore",
+              "firstResidentEntry": "2020-01-01",
+              "currentlyInNz": true,
+              "firstEntryClass": "standard",
+              "restrictedEntry": false
+            },
+            "prv": {
+              "role": "principal",
+              "conditions": "none",
+              "deportationLiability": "none",
+              "furtherPoliceEvidence": "not-requested",
+              "otherCommitments": [
+                "tax"
+              ],
+              "taxResidenceConfirmedForWholePeriod": true,
+              "treatyResidentElsewhere": false,
+              "taxResidencePeriodEnd": "2026-11-23",
+              "treatyResidencePeriodEnd": "2026-11-23"
+            }
+          },
+          "common": {
+            "residenceFiling": {
+              "currentVisa": "other-eligible-temporary-or-resident",
+              "statutoryBar": "none"
+            },
+            "identityDocuments": true,
+            "requiredFeePaid": true,
+            "character": "clear",
+            "dependants": []
+          }
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoibnoiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMi0yMyIsImdvYWxzIjpbInBydiJdLCJhbnN3ZXJzIjp7ImRhdGVPZkJpcnRoIjoiMTk5MC0wMS0wMSIsImZpcnN0QXJyaXZhbCI6IjIwMjAtMDEtMDEiLCJyZXNpZGVudFZpc2EiOnsiZ3JhbnRlZCI6IjIwMTktMTItMzEiLCJjYXRlZ29yeSI6ImdlbmVyYWwifSwidHJhdmVsQ29uZGl0aW9uc0VuZCI6IjIwMjctMDUtMDUiLCJ0cmlwcyI6W3siZGVwYXJ0ZWQiOiIyMDI0LTEyLTEwIiwicmV0dXJuZWQiOiIyMDI1LTA5LTE1In0seyJkZXBhcnRlZCI6IjIwMjUtMTItMTAiLCJyZXR1cm5lZCI6IjIwMjYtMDktMTUifV0sInJlc2lkZW50Ijp7InRyYXZlbCI6eyJncmFudExvY2F0aW9uIjoib2Zmc2hvcmUiLCJmaXJzdFJlc2lkZW50RW50cnkiOiIyMDIwLTAxLTAxIiwiY3VycmVudGx5SW5OeiI6dHJ1ZSwiZmlyc3RFbnRyeUNsYXNzIjoic3RhbmRhcmQiLCJyZXN0cmljdGVkRW50cnkiOmZhbHNlfSwicHJ2Ijp7InJvbGUiOiJwcmluY2lwYWwiLCJjb25kaXRpb25zIjoibm9uZSIsImRlcG9ydGF0aW9uTGlhYmlsaXR5Ijoibm9uZSIsImZ1cnRoZXJQb2xpY2VFdmlkZW5jZSI6Im5vdC1yZXF1ZXN0ZWQiLCJvdGhlckNvbW1pdG1lbnRzIjpbInRheCJdfX0sImNvbW1vbiI6eyJyZXNpZGVuY2VGaWxpbmciOnsiY3VycmVudFZpc2EiOiJvdGhlci1lbGlnaWJsZS10ZW1wb3Jhcnktb3ItcmVzaWRlbnQiLCJzdGF0dXRvcnlCYXIiOiJub25lIn0sImlkZW50aXR5RG9jdW1lbnRzIjp0cnVlLCJyZXF1aXJlZEZlZVBhaWQiOnRydWUsImNoYXJhY3RlciI6ImNsZWFyIiwiZGVwZW5kYW50cyI6W119fX19"
+    },
+    {
+      "name": "open trip",
+      "draft": {
+        "version": 1,
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2026-11-23",
+        "goals": [
+          "travel",
+          "prv",
+          "citizenship"
+        ],
+        "answers": {
+          "dateOfBirth": "1990-01-01",
+          "firstArrival": "2020-01-01",
+          "residentVisa": {
+            "granted": "2024-08-01",
+            "category": "general"
+          },
+          "travelConditionsEnd": "2027-05-05",
+          "trips": [
+            {
+              "departed": "2026-11-03"
+            }
+          ],
+          "resident": {
+            "travel": {
+              "action": "subsequent",
+              "grantLocation": "onshore",
+              "currentlyInNz": false,
+              "restrictedEntry": false,
+              "atExpiry": {
+                "eligibleForPrv": true
+              }
+            },
+            "prv": {
+              "role": "principal",
+              "conditions": "none",
+              "deportationLiability": "none",
+              "furtherPoliceEvidence": "not-requested",
+              "otherCommitments": [],
+              "taxResidenceConfirmedForWholePeriod": true,
+              "treatyResidentElsewhere": false,
+              "australianPrvBasis": "on-arrival",
+              "firstAustralianPrvVisaOn": "2020-01-01",
+              "australianPrvGrantedOn": "2024-08-01",
+              "australianPrvLapsedOn": "2026-11-04",
+              "australianPrvVerifiedOn": "2026-11-04"
+            },
+            "citizenship": {
+              "australianBasis": "australian-permanent-resident",
+              "firstAustralianResidentVisaOn": "2020-01-01",
+              "presenceException": "none"
+            }
+          },
+          "common": {
+            "identityDocuments": true,
+            "character": "clear",
+            "requiredFeePaid": true,
+            "dependants": [],
+            "residenceFiling": {
+              "statutoryBar": "none",
+              "currentVisa": "other-eligible-temporary-or-resident"
+            }
+          },
+          "nonPrincipal": false
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoibnoiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsImdvYWxzIjpbInRyYXZlbCIsInBydiIsImNpdGl6ZW5zaGlwIl0sImFuc3dlcnMiOnsiZGF0ZU9mQmlydGgiOiIxOTkwLTAxLTAxIiwiZmlyc3RBcnJpdmFsIjoiMjAyMC0wMS0wMSIsInJlc2lkZW50VmlzYSI6eyJncmFudGVkIjoiMjAyNC0wOC0wMSIsImNhdGVnb3J5IjoiZ2VuZXJhbCJ9LCJ0cmF2ZWxDb25kaXRpb25zRW5kIjoiMjAyNy0wNS0wNSIsIm5vblByaW5jaXBhbCI6ZmFsc2UsInRyaXBzIjpbeyJkZXBhcnRlZCI6IjIwMjYtMTEtMDMifV0sInJlc2lkZW50Ijp7InRyYXZlbCI6eyJncmFudExvY2F0aW9uIjoib25zaG9yZSIsImN1cnJlbnRseUluTnoiOmZhbHNlLCJyZXN0cmljdGVkRW50cnkiOmZhbHNlLCJhY3Rpb24iOiJzdWJzZXF1ZW50IiwiYXRFeHBpcnkiOnsiZWxpZ2libGVGb3JQcnYiOnRydWV9fSwicHJ2Ijp7InJvbGUiOiJwcmluY2lwYWwiLCJjb25kaXRpb25zIjoibm9uZSIsImRlcG9ydGF0aW9uTGlhYmlsaXR5Ijoibm9uZSIsImZ1cnRoZXJQb2xpY2VFdmlkZW5jZSI6Im5vdC1yZXF1ZXN0ZWQiLCJvdGhlckNvbW1pdG1lbnRzIjpbXSwiYXVzdHJhbGlhblBydkJhc2lzIjoib24tYXJyaXZhbCIsImF1c3RyYWxpYW5QcnZHcmFudGVkT24iOiIyMDI0LTA4LTAxIiwiYXVzdHJhbGlhblBydlZlcmlmaWVkT24iOiIyMDI2LTExLTA0IiwiYXVzdHJhbGlhblBydkxhcHNlZE9uIjoiMjAyNi0xMS0wNCIsImZpcnN0QXVzdHJhbGlhblBydlZpc2FPbiI6IjIwMjAtMDEtMDEifSwiY2l0aXplbnNoaXAiOnsiYXVzdHJhbGlhbkJhc2lzIjoiYXVzdHJhbGlhbi1wZXJtYW5lbnQtcmVzaWRlbnQiLCJmaXJzdEF1c3RyYWxpYW5SZXNpZGVudFZpc2FPbiI6IjIwMjAtMDEtMDEiLCJwcmVzZW5jZUV4Y2VwdGlvbiI6Im5vbmUifX0sImNvbW1vbiI6eyJyZXNpZGVuY2VGaWxpbmciOnsiY3VycmVudFZpc2EiOiJvdGhlci1lbGlnaWJsZS10ZW1wb3Jhcnktb3ItcmVzaWRlbnQiLCJzdGF0dXRvcnlCYXIiOiJub25lIn0sImlkZW50aXR5RG9jdW1lbnRzIjp0cnVlLCJyZXF1aXJlZEZlZVBhaWQiOnRydWUsImNoYXJhY3RlciI6ImNsZWFyIiwiZGVwZW5kYW50cyI6W119fX19"
+    },
+    {
+      "name": "returned trip",
+      "draft": {
+        "version": 1,
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2026-11-23",
+        "goals": [
+          "travel",
+          "prv",
+          "citizenship"
+        ],
+        "answers": {
+          "dateOfBirth": "1990-01-01",
+          "firstArrival": "2020-01-01",
+          "residentVisa": {
+            "granted": "2024-08-01",
+            "category": "general"
+          },
+          "travelConditionsEnd": "2027-05-05",
+          "trips": [
+            {
+              "departed": "2026-11-03",
+              "returned": "2026-11-18"
+            }
+          ],
+          "resident": {
+            "travel": {
+              "action": "subsequent",
+              "grantLocation": "onshore",
+              "currentlyInNz": false,
+              "restrictedEntry": false,
+              "atExpiry": {
+                "eligibleForPrv": true
+              }
+            },
+            "prv": {
+              "role": "principal",
+              "conditions": "none",
+              "deportationLiability": "none",
+              "furtherPoliceEvidence": "not-requested",
+              "otherCommitments": [],
+              "taxResidenceConfirmedForWholePeriod": true,
+              "treatyResidentElsewhere": false,
+              "australianPrvBasis": "on-arrival",
+              "firstAustralianPrvVisaOn": "2020-01-01",
+              "australianPrvGrantedOn": "2024-08-01",
+              "australianPrvLapsedOn": "2026-11-04",
+              "australianPrvVerifiedOn": "2026-11-04"
+            },
+            "citizenship": {
+              "australianBasis": "australian-permanent-resident",
+              "firstAustralianResidentVisaOn": "2020-01-01",
+              "presenceException": "none"
+            }
+          },
+          "common": {
+            "identityDocuments": true,
+            "character": "clear",
+            "requiredFeePaid": true,
+            "dependants": [],
+            "residenceFiling": {
+              "statutoryBar": "none",
+              "currentVisa": "other-eligible-temporary-or-resident"
+            }
+          },
+          "nonPrincipal": false
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoibnoiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsImdvYWxzIjpbInRyYXZlbCIsInBydiIsImNpdGl6ZW5zaGlwIl0sImFuc3dlcnMiOnsiZGF0ZU9mQmlydGgiOiIxOTkwLTAxLTAxIiwiZmlyc3RBcnJpdmFsIjoiMjAyMC0wMS0wMSIsInJlc2lkZW50VmlzYSI6eyJncmFudGVkIjoiMjAyNC0wOC0wMSIsImNhdGVnb3J5IjoiZ2VuZXJhbCJ9LCJ0cmF2ZWxDb25kaXRpb25zRW5kIjoiMjAyNy0wNS0wNSIsIm5vblByaW5jaXBhbCI6ZmFsc2UsInRyaXBzIjpbeyJkZXBhcnRlZCI6IjIwMjYtMTEtMDMiLCJyZXR1cm5lZCI6IjIwMjYtMTEtMTgifV0sInJlc2lkZW50Ijp7InRyYXZlbCI6eyJncmFudExvY2F0aW9uIjoib25zaG9yZSIsImN1cnJlbnRseUluTnoiOmZhbHNlLCJyZXN0cmljdGVkRW50cnkiOmZhbHNlLCJhY3Rpb24iOiJzdWJzZXF1ZW50IiwiYXRFeHBpcnkiOnsiZWxpZ2libGVGb3JQcnYiOnRydWV9fSwicHJ2Ijp7InJvbGUiOiJwcmluY2lwYWwiLCJjb25kaXRpb25zIjoibm9uZSIsImRlcG9ydGF0aW9uTGlhYmlsaXR5Ijoibm9uZSIsImZ1cnRoZXJQb2xpY2VFdmlkZW5jZSI6Im5vdC1yZXF1ZXN0ZWQiLCJvdGhlckNvbW1pdG1lbnRzIjpbXSwiYXVzdHJhbGlhblBydkJhc2lzIjoib24tYXJyaXZhbCIsImF1c3RyYWxpYW5QcnZHcmFudGVkT24iOiIyMDI0LTA4LTAxIiwiYXVzdHJhbGlhblBydlZlcmlmaWVkT24iOiIyMDI2LTExLTA0IiwiYXVzdHJhbGlhblBydkxhcHNlZE9uIjoiMjAyNi0xMS0wNCIsImZpcnN0QXVzdHJhbGlhblBydlZpc2FPbiI6IjIwMjAtMDEtMDEifSwiY2l0aXplbnNoaXAiOnsiYXVzdHJhbGlhbkJhc2lzIjoiYXVzdHJhbGlhbi1wZXJtYW5lbnQtcmVzaWRlbnQiLCJmaXJzdEF1c3RyYWxpYW5SZXNpZGVudFZpc2FPbiI6IjIwMjAtMDEtMDEiLCJwcmVzZW5jZUV4Y2VwdGlvbiI6Im5vbmUifX0sImNvbW1vbiI6eyJyZXNpZGVuY2VGaWxpbmciOnsiY3VycmVudFZpc2EiOiJvdGhlci1lbGlnaWJsZS10ZW1wb3Jhcnktb3ItcmVzaWRlbnQiLCJzdGF0dXRvcnlCYXIiOiJub25lIn0sImlkZW50aXR5RG9jdW1lbnRzIjp0cnVlLCJyZXF1aXJlZEZlZVBhaWQiOnRydWUsImNoYXJhY3RlciI6ImNsZWFyIiwiZGVwZW5kYW50cyI6W119fX19"
+    },
+    {
+      "name": "mixed return records on one departure",
+      "draft": {
+        "version": 1,
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2026-11-23",
+        "goals": [
+          "travel",
+          "prv",
+          "citizenship"
+        ],
+        "answers": {
+          "dateOfBirth": "1990-01-01",
+          "firstArrival": "2020-01-01",
+          "residentVisa": {
+            "granted": "2024-08-01",
+            "category": "general"
+          },
+          "travelConditionsEnd": "2027-05-05",
+          "trips": [
+            {
+              "departed": "2026-11-03"
+            },
+            {
+              "departed": "2026-11-03",
+              "returned": "2026-11-18"
+            }
+          ],
+          "resident": {
+            "travel": {
+              "action": "subsequent",
+              "grantLocation": "onshore",
+              "currentlyInNz": false,
+              "restrictedEntry": false,
+              "atExpiry": {
+                "eligibleForPrv": true
+              }
+            },
+            "prv": {
+              "role": "principal",
+              "conditions": "none",
+              "deportationLiability": "none",
+              "furtherPoliceEvidence": "not-requested",
+              "otherCommitments": [],
+              "taxResidenceConfirmedForWholePeriod": true,
+              "treatyResidentElsewhere": false,
+              "australianPrvBasis": "on-arrival",
+              "firstAustralianPrvVisaOn": "2020-01-01",
+              "australianPrvGrantedOn": "2024-08-01",
+              "australianPrvLapsedOn": "2026-11-04",
+              "australianPrvVerifiedOn": "2026-11-04"
+            },
+            "citizenship": {
+              "australianBasis": "australian-permanent-resident",
+              "firstAustralianResidentVisaOn": "2020-01-01",
+              "presenceException": "none"
+            }
+          },
+          "common": {
+            "identityDocuments": true,
+            "character": "clear",
+            "requiredFeePaid": true,
+            "dependants": [],
+            "residenceFiling": {
+              "statutoryBar": "none",
+              "currentVisa": "other-eligible-temporary-or-resident"
+            }
+          },
+          "nonPrincipal": false
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoibnoiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsImdvYWxzIjpbInRyYXZlbCIsInBydiIsImNpdGl6ZW5zaGlwIl0sImFuc3dlcnMiOnsiZGF0ZU9mQmlydGgiOiIxOTkwLTAxLTAxIiwiZmlyc3RBcnJpdmFsIjoiMjAyMC0wMS0wMSIsInJlc2lkZW50VmlzYSI6eyJncmFudGVkIjoiMjAyNC0wOC0wMSIsImNhdGVnb3J5IjoiZ2VuZXJhbCJ9LCJ0cmF2ZWxDb25kaXRpb25zRW5kIjoiMjAyNy0wNS0wNSIsIm5vblByaW5jaXBhbCI6ZmFsc2UsInRyaXBzIjpbeyJkZXBhcnRlZCI6IjIwMjYtMTEtMDMifSx7ImRlcGFydGVkIjoiMjAyNi0xMS0wMyIsInJldHVybmVkIjoiMjAyNi0xMS0xOCJ9XSwicmVzaWRlbnQiOnsidHJhdmVsIjp7ImdyYW50TG9jYXRpb24iOiJvbnNob3JlIiwiY3VycmVudGx5SW5OeiI6ZmFsc2UsInJlc3RyaWN0ZWRFbnRyeSI6ZmFsc2UsImFjdGlvbiI6InN1YnNlcXVlbnQiLCJhdEV4cGlyeSI6eyJlbGlnaWJsZUZvclBydiI6dHJ1ZX19LCJwcnYiOnsicm9sZSI6InByaW5jaXBhbCIsImNvbmRpdGlvbnMiOiJub25lIiwiZGVwb3J0YXRpb25MaWFiaWxpdHkiOiJub25lIiwiZnVydGhlclBvbGljZUV2aWRlbmNlIjoibm90LXJlcXVlc3RlZCIsIm90aGVyQ29tbWl0bWVudHMiOltdLCJhdXN0cmFsaWFuUHJ2QmFzaXMiOiJvbi1hcnJpdmFsIiwiYXVzdHJhbGlhblBydkdyYW50ZWRPbiI6IjIwMjQtMDgtMDEiLCJhdXN0cmFsaWFuUHJ2VmVyaWZpZWRPbiI6IjIwMjYtMTEtMDQiLCJhdXN0cmFsaWFuUHJ2TGFwc2VkT24iOiIyMDI2LTExLTA0IiwiZmlyc3RBdXN0cmFsaWFuUHJ2VmlzYU9uIjoiMjAyMC0wMS0wMSJ9LCJjaXRpemVuc2hpcCI6eyJhdXN0cmFsaWFuQmFzaXMiOiJhdXN0cmFsaWFuLXBlcm1hbmVudC1yZXNpZGVudCIsImZpcnN0QXVzdHJhbGlhblJlc2lkZW50VmlzYU9uIjoiMjAyMC0wMS0wMSIsInByZXNlbmNlRXhjZXB0aW9uIjoibm9uZSJ9fSwiY29tbW9uIjp7InJlc2lkZW5jZUZpbGluZyI6eyJjdXJyZW50VmlzYSI6Im90aGVyLWVsaWdpYmxlLXRlbXBvcmFyeS1vci1yZXNpZGVudCIsInN0YXR1dG9yeUJhciI6Im5vbmUifSwiaWRlbnRpdHlEb2N1bWVudHMiOnRydWUsInJlcXVpcmVkRmVlUGFpZCI6dHJ1ZSwiY2hhcmFjdGVyIjoiY2xlYXIiLCJkZXBlbmRhbnRzIjpbXX19fX0"
+    }
+  ],
+  "noFamily": {
+    "draft": {
+      "version": 1,
+      "step": 0,
+      "completed": true,
+      "simulationDate": "2026-11-23",
+      "goals": [
+        "prv"
+      ],
+      "answers": {
+        "dateOfBirth": "1990-01-01",
+        "firstArrival": "2020-01-01",
+        "residentVisa": {
+          "granted": "2019-12-31",
+          "category": "general"
+        },
+        "travelConditionsEnd": "2027-05-05",
+        "trips": [
+          {
+            "departed": "2024-12-10",
+            "returned": "2025-09-15"
+          },
+          {
+            "departed": "2025-12-10",
+            "returned": "2026-09-15"
+          }
+        ],
+        "resident": {
+          "travel": {
+            "currentlyInNz": true,
+            "restrictedEntry": false,
+            "grantLocation": "offshore",
+            "firstEntryClass": "standard",
+            "firstResidentEntry": "2020-01-01"
+          },
+          "prv": {
+            "role": "principal",
+            "conditions": "none",
+            "deportationLiability": "none",
+            "furtherPoliceEvidence": "not-requested",
+            "otherCommitments": [
+              "base"
+            ],
+            "includedFamilyDaysInTwoYears": [],
+            "homePurchasedOn": "2020-06-01",
+            "stillOwnAndOccupyFamilyHome": true
+          }
+        },
+        "common": {
+          "identityDocuments": true,
+          "character": "clear",
+          "requiredFeePaid": true,
+          "dependants": [],
+          "residenceFiling": {
+            "statutoryBar": "none",
+            "currentVisa": "other-eligible-temporary-or-resident"
+          }
+        }
+      }
+    },
+    "link": "eyJjb3VudHJ5IjoibnoiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsImdvYWxzIjpbInBydiJdLCJhbnN3ZXJzIjp7ImRhdGVPZkJpcnRoIjoiMTk5MC0wMS0wMSIsImZpcnN0QXJyaXZhbCI6IjIwMjAtMDEtMDEiLCJyZXNpZGVudFZpc2EiOnsiZ3JhbnRlZCI6IjIwMTktMTItMzEiLCJjYXRlZ29yeSI6ImdlbmVyYWwifSwidHJhdmVsQ29uZGl0aW9uc0VuZCI6IjIwMjctMDUtMDUiLCJ0cmlwcyI6W3siZGVwYXJ0ZWQiOiIyMDI0LTEyLTEwIiwicmV0dXJuZWQiOiIyMDI1LTA5LTE1In0seyJkZXBhcnRlZCI6IjIwMjUtMTItMTAiLCJyZXR1cm5lZCI6IjIwMjYtMDktMTUifV0sInJlc2lkZW50Ijp7InRyYXZlbCI6eyJncmFudExvY2F0aW9uIjoib2Zmc2hvcmUiLCJmaXJzdFJlc2lkZW50RW50cnkiOiIyMDIwLTAxLTAxIiwiY3VycmVudGx5SW5OeiI6dHJ1ZSwiZmlyc3RFbnRyeUNsYXNzIjoic3RhbmRhcmQiLCJyZXN0cmljdGVkRW50cnkiOmZhbHNlfSwicHJ2Ijp7InJvbGUiOiJwcmluY2lwYWwiLCJjb25kaXRpb25zIjoibm9uZSIsImRlcG9ydGF0aW9uTGlhYmlsaXR5Ijoibm9uZSIsImZ1cnRoZXJQb2xpY2VFdmlkZW5jZSI6Im5vdC1yZXF1ZXN0ZWQiLCJvdGhlckNvbW1pdG1lbnRzIjpbImJhc2UiXSwiaW5jbHVkZWRGYW1pbHlEYXlzSW5Ud29ZZWFycyI6W10sImhvbWVQdXJjaGFzZWRPbiI6IjIwMjAtMDYtMDEiLCJzdGlsbE93bkFuZE9jY3VweUZhbWlseUhvbWUiOnRydWV9fSwiY29tbW9uIjp7InJlc2lkZW5jZUZpbGluZyI6eyJjdXJyZW50VmlzYSI6Im90aGVyLWVsaWdpYmxlLXRlbXBvcmFyeS1vci1yZXNpZGVudCIsInN0YXR1dG9yeUJhciI6Im5vbmUifSwiaWRlbnRpdHlEb2N1bWVudHMiOnRydWUsInJlcXVpcmVkRmVlUGFpZCI6dHJ1ZSwiY2hhcmFjdGVyIjoiY2xlYXIiLCJkZXBlbmRhbnRzIjpbXX19fX0",
+    "dates": [
+      "2026-11-23",
+      "2026-10-23",
+      "2026-12-23"
+    ]
+  },
+  "games": [
+    {
+      "id": "nurse",
+      "key": "nz-immigration-life-v3:nurse",
+      "save": {
+        "version": 3,
+        "characterId": "nurse",
+        "seed": 5,
+        "locale": "en",
+        "year": 1,
+        "quarter": 2,
+        "date": "2026-03-01",
+        "timeline": {
+          "dateOfBirth": "1994-07-19",
+          "firstArrival": "2023-04-11",
+          "residentVisa": {
+            "granted": "2025-08-18",
+            "category": "general"
+          },
+          "travelConditionsEnd": "2027-08-17",
+          "trips": [],
+          "resident": {
+            "travel": {
+              "grantLocation": "onshore",
+              "currentlyInNz": true,
+              "restrictedEntry": false
+            },
+            "prv": {
+              "role": "principal",
+              "conditions": "none",
+              "deportationLiability": "none",
+              "furtherPoliceEvidence": "not-requested",
+              "otherCommitments": []
+            },
+            "citizenship": {
+              "fullCapacity": true,
+              "character": "clear",
+              "foreignPoliceEvidence": "not-requested",
+              "understandsResponsibilities": true,
+              "english": "evidenced",
+              "residenceIntent": "nz-or-realm",
+              "identityDocumentsAndWitness": true,
+              "oath": "willing",
+              "presenceException": "none",
+              "feeCategory": "standard"
+            }
+          },
+          "common": {
+            "requiredFeePaid": false,
+            "identityDocuments": true,
+            "character": "clear",
+            "dependants": [],
+            "residenceFiling": {
+              "currentVisa": "other-eligible-temporary-or-resident",
+              "statutoryBar": "none",
+              "atImmigrationControlArea": false,
+              "hasOmittedRelationshipVisaDependant": false
+            }
+          }
+        },
+        "stats": {
+          "money": 14000,
+          "mood": 66,
+          "health": 70,
+          "tereo": 8,
+          "career": 40
+        },
+        "dayNumber": 0,
+        "day": {
+          "index": 0,
+          "kind": "workday",
+          "date": "2026-03-10",
+          "minute": 420,
+          "weather": "cloudy",
+          "place": "home",
+          "done": [],
+          "talked": [],
+          "gifted": [],
+          "deliveries": [
+            {
+              "eventId": "mc-night-shifts",
+              "channel": "morning"
+            }
+          ]
+        },
+        "inventory": {},
+        "lifeRecords": {
+          "fish": [],
+          "dishes": [],
+          "harvests": []
+        },
+        "friendship": {},
+        "plots": [],
+        "heard": [],
+        "flags": [
+          "quarter-board-cleanup",
+          "quarter-board-tereo-class",
+          "quarter-board-recycling"
+        ],
+        "firedEvents": [
+          "opening-nurse"
+        ],
+        "eventQueue": [
+          "nz-small-quake"
+        ],
+        "randomState": -695776862,
+        "log": [],
+        "result": {
+          "policyAsOf": "2026-11-23",
+          "columns": [
+            {
+              "id": "nz.current-law",
+              "title": "Current New Zealand rules",
+              "pathways": [
+                {
+                  "id": "NZ-PRV",
+                  "title": "Permanent Resident Visa",
+                  "checks": [
+                    {
+                      "id": "NZ-P2-6",
+                      "title": "Original application role and first resident entry",
+                      "status": "MET",
+                      "explanation": "Linked applicants normally qualify through their original principal. For separation, protection orders, convictions, death or citizenship, verify independent assessment or the child’s custody and household.",
+                      "sources": [
+                        {
+                          "srcId": "SRC-072",
+                          "locator": "RV1.5(d), RV1.20(b), RV1.20.1–.20; R5.66.5(b)"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "NZ-P2-1",
+                      "title": "Continuous residence visa and first resident day",
+                      "status": "NOT_MET",
+                      "explanation": "Check 730 days on the visa and since first resident entry. A former holder must meet the holding period before expiry. The 90-day grace period needs the actual lapse date.",
+                      "sources": [
+                        {
+                          "srcId": "SRC-072",
+                          "locator": "RV2.5(a)(i)"
+                        },
+                        {
+                          "srcId": "SRC-073",
+                          "locator": "Visa Pak 588 p1"
+                        },
+                        {
+                          "srcId": "SRC-072",
+                          "locator": "RV2.5(a)(ii), RV2.10(b)(i)"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "NZ-P2-2",
+                      "title": "Five ways to show commitment",
+                      "status": "NOT_MET",
+                      "explanation": "Each portion needs 184 resident days (0 days in New Zealand as a resident from 730 to 366 days before applying (184 at least) / 195 days in New Zealand as a resident in the 365 days before applying (184 at least)). Alternative evidence is confirmed tax residence, qualifying investment, certified business accounts, or family and work/home records.",
+                      "sources": [
+                        {
+                          "srcId": "SRC-072",
+                          "locator": "RV2.5.1–RV2.5.20; RV1.15.5, RV1.15.10"
+                        },
+                        {
+                          "srcId": "SRC-247",
+                          "locator": "Becoming a New Zealand tax resident"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "NZ-P2-4",
+                      "title": "Conditions on residence",
+                      "status": "MET",
+                      "explanation": "All s49/s50 conditions must be fulfilled. Verify INZ confirmation of investment, sponsorship or work conditions; removal is free.",
+                      "sources": [
+                        {
+                          "srcId": "SRC-072",
+                          "locator": "RV2.5(d), RV2.10(b)(iii)"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "NZ-IDENTITY",
+                      "title": "Identity evidence for residence",
+                      "status": "MET",
+                      "explanation": "Confirm the identity documents and photographs required for each applicant and the filing method.",
+                      "sources": [
+                        {
+                          "srcId": "SRC-230",
+                          "locator": "RV1.10.10(c)–(d)"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "NZ-DEPENDANTS",
+                      "title": "Eligibility of included family members",
+                      "status": "MET",
+                      "explanation": "Check partnership, and each child's single status, children of their own and financial dependence. For a child under 16, confirm the applicable evidence of removal rights or parental consent, or that the requirement does not apply to the parents' circumstances and visa type.",
+                      "sources": [
+                        {
+                          "srcId": "SRC-230",
+                          "locator": "R2.1(b), R2.1.10–15, R2.1.30–35, R2.1.45–50"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "NZ-FILING-FEE",
+                      "title": "Required fee at lodgement",
+                      "status": "NOT_MET",
+                      "explanation": "Confirm payment of the fee due for this application, or that no fee is due.",
+                      "sources": [
+                        {
+                          "srcId": "SRC-230",
+                          "locator": "RV1.10.10(c)(iii), (d)(vi)"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "NZ-C2",
+                      "title": "Character and security",
+                      "status": "MET",
+                      "explanation": "Disclosable sentences, removal, false information and security concerns are checked for everyone included. A statutory bar needs a special direction. Waivers, pending charges and sanctions may require a decision.",
+                      "sources": [
+                        {
+                          "srcId": "SRC-240",
+                          "locator": "A5.5(a)–(b), A5.10(a), (d)(iv), A5.20(b)–(c)"
+                        },
+                        {
+                          "srcId": "SRC-240",
+                          "locator": "A5.25.5–10, A5.30, A5.35; R5.100"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "NZ-RV-POLICE",
+                      "title": "Police evidence for further residence",
+                      "status": "MET",
+                      "explanation": "A further residence applicant does not routinely file fresh police certificates. Supply any evidence the officer has requested.",
+                      "sources": [
+                        {
+                          "srcId": "SRC-240",
+                          "locator": "A5.5(b), police and other character evidence"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "NZ-P2-5",
+                      "title": "Deportation liability and medical exemption",
+                      "status": "MET",
+                      "explanation": "An entry ban, deportation liability or its suspension bars ordinary application. No fresh medical examination or English test is required.",
+                      "sources": [
+                        {
+                          "srcId": "SRC-230",
+                          "locator": "RV2.1(b)–(d)"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "NZ-P2-7",
+                      "title": "Permanent residence fee",
+                      "status": "UNKNOWN",
+                      "explanation": "Official review reference NZ$315. Separate applications attract separate charges; confirm with INZ.",
+                      "sources": [
+                        {
+                          "srcId": "SRC-233",
+                          "locator": "MBIE Stage 2 CRIS, Annex 6 p55, proposed fees, Band A"
+                        }
+                      ],
+                      "pendingDetails": [
+                        "PD-225"
+                      ]
+                    },
+                    {
+                      "id": "NZ-RESIDENCE-FILING",
+                      "title": "Eligibility to lodge a residence class application",
+                      "status": "MET",
+                      "explanation": "Check each applicant. Applicants overseas may apply to settle in New Zealand. Onshore applicants need an eligible temporary or resident visa and must be free of section 150 restrictions. Border lodgement requires an applicable visa waiver and filing procedure. An interim, limited or transit visa, deportation liability or cancellation under section 75A bars ordinary lodgement.",
+                      "sources": [
+                        {
+                          "srcId": "SRC-071",
+                          "locator": "s71(1)(a)–(c), (3A), (4)–(5)"
+                        },
+                        {
+                          "srcId": "SRC-230",
+                          "locator": "RA5(a)–(b); R2.40.2(a)–(b)"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "NZ-FAMILY-FILING",
+                      "title": "Family members who must be included",
+                      "status": "MET",
+                      "explanation": "Include every partner or dependent child who holds or has applied for a temporary entry class visa based on their relationship to the principal applicant.",
+                      "sources": [
+                        {
+                          "srcId": "SRC-230",
+                          "locator": "R2.40(d); Immigration Regulations 2010, reg 20(2A)(a)–(b)"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "NOT_MET",
+                  "assumptions": [],
+                  "decidedBy": [
+                    "NZ-P2-6",
+                    "NZ-P2-1",
+                    "NZ-P2-2",
+                    "NZ-P2-4",
+                    "NZ-IDENTITY",
+                    "NZ-DEPENDANTS",
+                    "NZ-FILING-FEE",
+                    "NZ-C2",
+                    "NZ-RV-POLICE",
+                    "NZ-P2-5",
+                    "NZ-RESIDENCE-FILING",
+                    "NZ-FAMILY-FILING"
+                  ],
+                  "pendingDetails": [
+                    "PD-225"
+                  ]
+                },
+                {
+                  "id": "NZ-CITIZENSHIP",
+                  "title": "Citizenship by grant",
+                  "checks": [
+                    {
+                      "id": "NZ-P3-1-STATUS",
+                      "title": "Indefinite residence and visa conditions",
+                      "status": "MET",
+                      "explanation": "Indefinite residence and fulfilled or cancelled visa conditions are required. A resident visa can qualify, as can Australian citizenship or Australian permanent residence with a resident visa.",
+                      "sources": [
+                        {
+                          "srcId": "SRC-070",
+                          "locator": "s8(2)(a), s8(3)"
+                        },
+                        {
+                          "srcId": "SRC-231",
+                          "locator": "p8"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "NZ-P3-1-PRESENCE",
+                      "title": "Presence or statutory exception",
+                      "status": "NOT_MET",
+                      "explanation": "195 days in New Zealand as a resident in the past 5 years (1,350 at least). At least 240 days in each year (latest first: 195, 0, 0, 0, 0 days) Use the Wellington receipt date of a complete paid application. A citizen parent, Realm residence or Crown service may qualify. Exceptional circumstances require at least 450 days in 20 months and acceptance by DIA.",
+                      "sources": [
+                        {
+                          "srcId": "SRC-070",
+                          "locator": "s8(2)(b)(i)"
+                        },
+                        {
+                          "srcId": "SRC-073",
+                          "locator": "What are the presence requirements? 2"
+                        },
+                        {
+                          "srcId": "SRC-070",
+                          "locator": "s8(2)(b)(ii)"
+                        },
+                        {
+                          "srcId": "SRC-073",
+                          "locator": "What are the presence requirements? 2"
+                        },
+                        {
+                          "srcId": "SRC-231",
+                          "locator": "pp7–11; s8(4)–(7)"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "NZ-P3-2",
+                      "title": "Age at decision and full capacity",
+                      "status": "MET",
+                      "explanation": "Assess age at decision. Adults need full capacity or a ministerial grant. A pending referral requires an individual decision.",
+                      "sources": [
+                        {
+                          "srcId": "SRC-231",
+                          "locator": "pp6–7, 23; ss8(1), 9(1)(a), 9(1)(c)"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "NZ-P3-3",
+                      "title": "Citizenship character and conviction bars",
+                      "status": "MET",
+                      "explanation": "Disclose unshielded convictions, charges, protection orders made against the applicant (not orders protecting them) and infringements. Section 9A covers terms of 5+ years, shorter sentences or parole within 7 years, and non-custodial convictions within 3 years. Other adverse records require review.",
+                      "sources": [
+                        {
+                          "srcId": "SRC-231",
+                          "locator": "pp12–17, s9A"
+                        },
+                        {
+                          "srcId": "SRC-232",
+                          "locator": "Character requirements → Driving infringements; Police clearances"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "NZ-P3-3-POLICE",
+                      "title": "Overseas police clearances",
+                      "status": "MET",
+                      "explanation": "DIA may request clearance for more than 4 months in a country in the last 3 years, or over 12 months in the last 12 years.",
+                      "sources": [
+                        {
+                          "srcId": "SRC-232",
+                          "locator": "Character requirements → Police clearances"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "NZ-P3-4",
+                      "title": "Citizenship declaration and test",
+                      "status": "UNKNOWN",
+                      "explanation": "Applicants currently confirm that they understand their responsibilities and privileges. DIA announced a test for late 2027. This assessment flags the second half of that year pending a start date and fee.",
+                      "sources": [
+                        {
+                          "srcId": "SRC-231",
+                          "locator": "p18, s8(2)(d)"
+                        },
+                        {
+                          "srcId": "SRC-232",
+                          "locator": "Citizenship test → When the test starts; PD-224"
+                        }
+                      ],
+                      "pendingDetails": [
+                        "PD-224"
+                      ]
+                    },
+                    {
+                      "id": "NZ-P3-5",
+                      "title": "Everyday spoken English",
+                      "status": "MET",
+                      "explanation": "Evidence of independent everyday English or an approved waiver qualifies. A pending interview or hardship waiver needs a decision.",
+                      "sources": [
+                        {
+                          "srcId": "SRC-231",
+                          "locator": "pp18–19, s8(2)(e), s8(8)"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "NZ-P3-6",
+                      "title": "Intention to reside",
+                      "status": "MET",
+                      "explanation": "Intend to reside in NZ or the Realm, or document qualifying Crown, international or NZ employment. DIA assesses accompanying a citizen partner in service or a prolonged absence.",
+                      "sources": [
+                        {
+                          "srcId": "SRC-231",
+                          "locator": "pp20–21, s8(2)(f), s8(9)(b)"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "NZ-P3-7-IDENTITY",
+                      "title": "Identity documents and witness",
+                      "status": "MET",
+                      "explanation": "Confirm the identity evidence and a qualified witness. Alternative documents must be accepted by DIA.",
+                      "sources": [
+                        {
+                          "srcId": "SRC-231",
+                          "locator": "p36; Establishing identity"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "NZ-FILING-FEE",
+                      "title": "Required fee at lodgement",
+                      "status": "NOT_MET",
+                      "explanation": "Confirm payment of the fee due for this application, or that no fee is due.",
+                      "sources": [
+                        {
+                          "srcId": "SRC-231",
+                          "locator": "pp9, 37: receipt of a complete application and fee"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "NZ-P3-7-OATH",
+                      "title": "Oath after approval",
+                      "status": "MET",
+                      "explanation": "Normally take the oath or affirmation within 1 year of written advice or the grant lapses. Approved exemptions apply.",
+                      "sources": [
+                        {
+                          "srcId": "SRC-231",
+                          "locator": "pp29–32; Regulation 7(3)"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "NZ-P3-7-FEE",
+                      "title": "Citizenship application fee",
+                      "status": "UNKNOWN",
+                      "explanation": "Confirm filing age, category and applicable fee.",
+                      "sources": [
+                        {
+                          "srcId": "SRC-234",
+                          "locator": "Citizenship fees → Citizenship by grant, effective 28 August 2026"
+                        }
+                      ],
+                      "pendingDetails": [
+                        "PD-225"
+                      ]
+                    }
+                  ],
+                  "status": "NOT_MET",
+                  "assumptions": [],
+                  "decidedBy": [
+                    "NZ-P3-1-STATUS",
+                    "NZ-P3-1-PRESENCE",
+                    "NZ-P3-2",
+                    "NZ-P3-3",
+                    "NZ-P3-3-POLICE",
+                    "NZ-P3-4",
+                    "NZ-P3-5",
+                    "NZ-P3-6",
+                    "NZ-P3-7-IDENTITY",
+                    "NZ-FILING-FEE"
+                  ],
+                  "pendingDetails": [
+                    "PD-224",
+                    "PD-225"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "achievements": [],
+        "pendingEvent": "opening-nurse",
+        "clientVersion": 2,
+        "diary": []
+      },
+      "link": "eyJjb3VudHJ5IjoibnoiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjoxNiwiY29tcGxldGVkIjp0cnVlLCJzaW11bGF0aW9uRGF0ZSI6IjIwMjYtMDMtMTAiLCJnb2FscyI6WyJwcnYiLCJjaXRpemVuc2hpcCJdLCJhbnN3ZXJzIjp7ImRhdGVPZkJpcnRoIjoiMTk5NC0wNy0xOSIsImZpcnN0QXJyaXZhbCI6IjIwMjMtMDQtMTEiLCJyZXNpZGVudFZpc2EiOnsiZ3JhbnRlZCI6IjIwMjUtMDgtMTgiLCJjYXRlZ29yeSI6ImdlbmVyYWwifSwidHJhdmVsQ29uZGl0aW9uc0VuZCI6IjIwMjctMDgtMTciLCJ0cmlwcyI6W10sInJlc2lkZW50Ijp7InRyYXZlbCI6eyJncmFudExvY2F0aW9uIjoib25zaG9yZSIsImN1cnJlbnRseUluTnoiOnRydWUsInJlc3RyaWN0ZWRFbnRyeSI6ZmFsc2V9LCJwcnYiOnsicm9sZSI6InByaW5jaXBhbCIsImNvbmRpdGlvbnMiOiJub25lIiwiZGVwb3J0YXRpb25MaWFiaWxpdHkiOiJub25lIiwiZnVydGhlclBvbGljZUV2aWRlbmNlIjoibm90LXJlcXVlc3RlZCIsIm90aGVyQ29tbWl0bWVudHMiOltdfSwiY2l0aXplbnNoaXAiOnsiZnVsbENhcGFjaXR5Ijp0cnVlLCJwcmVzZW5jZUV4Y2VwdGlvbiI6Im5vbmUiLCJjaGFyYWN0ZXIiOiJjbGVhciIsImZvcmVpZ25Qb2xpY2VFdmlkZW5jZSI6Im5vdC1yZXF1ZXN0ZWQiLCJ1bmRlcnN0YW5kc1Jlc3BvbnNpYmlsaXRpZXMiOnRydWUsImVuZ2xpc2giOiJldmlkZW5jZWQiLCJyZXNpZGVuY2VJbnRlbnQiOiJuei1vci1yZWFsbSIsImlkZW50aXR5RG9jdW1lbnRzQW5kV2l0bmVzcyI6dHJ1ZSwib2F0aCI6IndpbGxpbmciLCJmZWVDYXRlZ29yeSI6InN0YW5kYXJkIn19LCJjb21tb24iOnsicmVzaWRlbmNlRmlsaW5nIjp7ImN1cnJlbnRWaXNhIjoib3RoZXItZWxpZ2libGUtdGVtcG9yYXJ5LW9yLXJlc2lkZW50Iiwic3RhdHV0b3J5QmFyIjoibm9uZSIsImF0SW1taWdyYXRpb25Db250cm9sQXJlYSI6ZmFsc2UsImhhc09taXR0ZWRSZWxhdGlvbnNoaXBWaXNhRGVwZW5kYW50IjpmYWxzZX0sImlkZW50aXR5RG9jdW1lbnRzIjp0cnVlLCJyZXF1aXJlZEZlZVBhaWQiOmZhbHNlLCJjaGFyYWN0ZXIiOiJjbGVhciIsImRlcGVuZGFudHMiOltdfX19fQ"
+    },
+    {
+      "id": "partner",
+      "key": "nz-immigration-life-v3:partner",
+      "save": {
+        "version": 3,
+        "characterId": "partner",
+        "seed": 5,
+        "locale": "en",
+        "year": 1,
+        "quarter": 2,
+        "date": "2026-03-01",
+        "timeline": {
+          "dateOfBirth": "1992-11-03",
+          "firstArrival": "2023-10-05",
+          "residentVisa": {
+            "granted": "2026-01-20",
+            "category": "general"
+          },
+          "travelConditionsEnd": "2028-01-19",
+          "trips": [],
+          "resident": {
+            "travel": {
+              "grantLocation": "onshore",
+              "currentlyInNz": true,
+              "restrictedEntry": false
+            },
+            "prv": {
+              "role": "principal",
+              "conditions": "none",
+              "deportationLiability": "none",
+              "furtherPoliceEvidence": "not-requested",
+              "otherCommitments": []
+            },
+            "citizenship": {
+              "fullCapacity": true,
+              "character": "clear",
+              "foreignPoliceEvidence": "not-requested",
+              "understandsResponsibilities": true,
+              "english": "evidenced",
+              "residenceIntent": "nz-or-realm",
+              "identityDocumentsAndWitness": true,
+              "oath": "willing",
+              "presenceException": "none",
+              "feeCategory": "standard"
+            }
+          },
+          "common": {
+            "requiredFeePaid": false,
+            "identityDocuments": true,
+            "character": "clear",
+            "dependants": [],
+            "residenceFiling": {
+              "currentVisa": "other-eligible-temporary-or-resident",
+              "statutoryBar": "none",
+              "atImmigrationControlArea": false,
+              "hasOmittedRelationshipVisaDependant": false
+            }
+          }
+        },
+        "stats": {
+          "money": 9500,
+          "mood": 72,
+          "health": 74,
+          "tereo": 12,
+          "career": 28
+        },
+        "dayNumber": 0,
+        "day": {
+          "index": 0,
+          "kind": "workday",
+          "date": "2026-03-10",
+          "minute": 420,
+          "weather": "cloudy",
+          "place": "home",
+          "done": [],
+          "talked": [],
+          "gifted": [],
+          "deliveries": [
+            {
+              "eventId": "lk-launch-day",
+              "channel": "morning"
+            }
+          ]
+        },
+        "inventory": {},
+        "lifeRecords": {
+          "fish": [],
+          "dishes": [],
+          "harvests": []
+        },
+        "friendship": {},
+        "plots": [],
+        "heard": [],
+        "flags": [
+          "quarter-board-cleanup",
+          "quarter-board-tereo-class",
+          "quarter-board-recycling"
+        ],
+        "firedEvents": [
+          "opening-partner"
+        ],
+        "eventQueue": [
+          "nz-small-quake"
+        ],
+        "randomState": -695776862,
+        "log": [],
+        "result": {
+          "policyAsOf": "2026-11-23",
+          "columns": [
+            {
+              "id": "nz.current-law",
+              "title": "Current New Zealand rules",
+              "pathways": [
+                {
+                  "id": "NZ-PRV",
+                  "title": "Permanent Resident Visa",
+                  "checks": [
+                    {
+                      "id": "NZ-P2-6",
+                      "title": "Original application role and first resident entry",
+                      "status": "MET",
+                      "explanation": "Linked applicants normally qualify through their original principal. For separation, protection orders, convictions, death or citizenship, verify independent assessment or the child’s custody and household.",
+                      "sources": [
+                        {
+                          "srcId": "SRC-072",
+                          "locator": "RV1.5(d), RV1.20(b), RV1.20.1–.20; R5.66.5(b)"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "NZ-P2-1",
+                      "title": "Continuous residence visa and first resident day",
+                      "status": "NOT_MET",
+                      "explanation": "Check 730 days on the visa and since first resident entry. A former holder must meet the holding period before expiry. The 90-day grace period needs the actual lapse date.",
+                      "sources": [
+                        {
+                          "srcId": "SRC-072",
+                          "locator": "RV2.5(a)(i)"
+                        },
+                        {
+                          "srcId": "SRC-073",
+                          "locator": "Visa Pak 588 p1"
+                        },
+                        {
+                          "srcId": "SRC-072",
+                          "locator": "RV2.5(a)(ii), RV2.10(b)(i)"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "NZ-P2-2",
+                      "title": "Five ways to show commitment",
+                      "status": "NOT_MET",
+                      "explanation": "Each portion needs 184 resident days (0 days in New Zealand as a resident from 730 to 366 days before applying (184 at least) / 40 days in New Zealand as a resident in the 365 days before applying (184 at least)). Alternative evidence is confirmed tax residence, qualifying investment, certified business accounts, or family and work/home records.",
+                      "sources": [
+                        {
+                          "srcId": "SRC-072",
+                          "locator": "RV2.5.1–RV2.5.20; RV1.15.5, RV1.15.10"
+                        },
+                        {
+                          "srcId": "SRC-247",
+                          "locator": "Becoming a New Zealand tax resident"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "NZ-P2-4",
+                      "title": "Conditions on residence",
+                      "status": "MET",
+                      "explanation": "All s49/s50 conditions must be fulfilled. Verify INZ confirmation of investment, sponsorship or work conditions; removal is free.",
+                      "sources": [
+                        {
+                          "srcId": "SRC-072",
+                          "locator": "RV2.5(d), RV2.10(b)(iii)"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "NZ-IDENTITY",
+                      "title": "Identity evidence for residence",
+                      "status": "MET",
+                      "explanation": "Confirm the identity documents and photographs required for each applicant and the filing method.",
+                      "sources": [
+                        {
+                          "srcId": "SRC-230",
+                          "locator": "RV1.10.10(c)–(d)"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "NZ-DEPENDANTS",
+                      "title": "Eligibility of included family members",
+                      "status": "MET",
+                      "explanation": "Check partnership, and each child's single status, children of their own and financial dependence. For a child under 16, confirm the applicable evidence of removal rights or parental consent, or that the requirement does not apply to the parents' circumstances and visa type.",
+                      "sources": [
+                        {
+                          "srcId": "SRC-230",
+                          "locator": "R2.1(b), R2.1.10–15, R2.1.30–35, R2.1.45–50"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "NZ-FILING-FEE",
+                      "title": "Required fee at lodgement",
+                      "status": "NOT_MET",
+                      "explanation": "Confirm payment of the fee due for this application, or that no fee is due.",
+                      "sources": [
+                        {
+                          "srcId": "SRC-230",
+                          "locator": "RV1.10.10(c)(iii), (d)(vi)"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "NZ-C2",
+                      "title": "Character and security",
+                      "status": "MET",
+                      "explanation": "Disclosable sentences, removal, false information and security concerns are checked for everyone included. A statutory bar needs a special direction. Waivers, pending charges and sanctions may require a decision.",
+                      "sources": [
+                        {
+                          "srcId": "SRC-240",
+                          "locator": "A5.5(a)–(b), A5.10(a), (d)(iv), A5.20(b)–(c)"
+                        },
+                        {
+                          "srcId": "SRC-240",
+                          "locator": "A5.25.5–10, A5.30, A5.35; R5.100"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "NZ-RV-POLICE",
+                      "title": "Police evidence for further residence",
+                      "status": "MET",
+                      "explanation": "A further residence applicant does not routinely file fresh police certificates. Supply any evidence the officer has requested.",
+                      "sources": [
+                        {
+                          "srcId": "SRC-240",
+                          "locator": "A5.5(b), police and other character evidence"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "NZ-P2-5",
+                      "title": "Deportation liability and medical exemption",
+                      "status": "MET",
+                      "explanation": "An entry ban, deportation liability or its suspension bars ordinary application. No fresh medical examination or English test is required.",
+                      "sources": [
+                        {
+                          "srcId": "SRC-230",
+                          "locator": "RV2.1(b)–(d)"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "NZ-P2-7",
+                      "title": "Permanent residence fee",
+                      "status": "UNKNOWN",
+                      "explanation": "Official review reference NZ$315. Separate applications attract separate charges; confirm with INZ.",
+                      "sources": [
+                        {
+                          "srcId": "SRC-233",
+                          "locator": "MBIE Stage 2 CRIS, Annex 6 p55, proposed fees, Band A"
+                        }
+                      ],
+                      "pendingDetails": [
+                        "PD-225"
+                      ]
+                    },
+                    {
+                      "id": "NZ-RESIDENCE-FILING",
+                      "title": "Eligibility to lodge a residence class application",
+                      "status": "MET",
+                      "explanation": "Check each applicant. Applicants overseas may apply to settle in New Zealand. Onshore applicants need an eligible temporary or resident visa and must be free of section 150 restrictions. Border lodgement requires an applicable visa waiver and filing procedure. An interim, limited or transit visa, deportation liability or cancellation under section 75A bars ordinary lodgement.",
+                      "sources": [
+                        {
+                          "srcId": "SRC-071",
+                          "locator": "s71(1)(a)–(c), (3A), (4)–(5)"
+                        },
+                        {
+                          "srcId": "SRC-230",
+                          "locator": "RA5(a)–(b); R2.40.2(a)–(b)"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "NZ-FAMILY-FILING",
+                      "title": "Family members who must be included",
+                      "status": "MET",
+                      "explanation": "Include every partner or dependent child who holds or has applied for a temporary entry class visa based on their relationship to the principal applicant.",
+                      "sources": [
+                        {
+                          "srcId": "SRC-230",
+                          "locator": "R2.40(d); Immigration Regulations 2010, reg 20(2A)(a)–(b)"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "NOT_MET",
+                  "assumptions": [],
+                  "decidedBy": [
+                    "NZ-P2-6",
+                    "NZ-P2-1",
+                    "NZ-P2-2",
+                    "NZ-P2-4",
+                    "NZ-IDENTITY",
+                    "NZ-DEPENDANTS",
+                    "NZ-FILING-FEE",
+                    "NZ-C2",
+                    "NZ-RV-POLICE",
+                    "NZ-P2-5",
+                    "NZ-RESIDENCE-FILING",
+                    "NZ-FAMILY-FILING"
+                  ],
+                  "pendingDetails": [
+                    "PD-225"
+                  ]
+                },
+                {
+                  "id": "NZ-CITIZENSHIP",
+                  "title": "Citizenship by grant",
+                  "checks": [
+                    {
+                      "id": "NZ-P3-1-STATUS",
+                      "title": "Indefinite residence and visa conditions",
+                      "status": "MET",
+                      "explanation": "Indefinite residence and fulfilled or cancelled visa conditions are required. A resident visa can qualify, as can Australian citizenship or Australian permanent residence with a resident visa.",
+                      "sources": [
+                        {
+                          "srcId": "SRC-070",
+                          "locator": "s8(2)(a), s8(3)"
+                        },
+                        {
+                          "srcId": "SRC-231",
+                          "locator": "p8"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "NZ-P3-1-PRESENCE",
+                      "title": "Presence or statutory exception",
+                      "status": "NOT_MET",
+                      "explanation": "40 days in New Zealand as a resident in the past 5 years (1,350 at least). At least 240 days in each year (latest first: 40, 0, 0, 0, 0 days) Use the Wellington receipt date of a complete paid application. A citizen parent, Realm residence or Crown service may qualify. Exceptional circumstances require at least 450 days in 20 months and acceptance by DIA.",
+                      "sources": [
+                        {
+                          "srcId": "SRC-070",
+                          "locator": "s8(2)(b)(i)"
+                        },
+                        {
+                          "srcId": "SRC-073",
+                          "locator": "What are the presence requirements? 2"
+                        },
+                        {
+                          "srcId": "SRC-070",
+                          "locator": "s8(2)(b)(ii)"
+                        },
+                        {
+                          "srcId": "SRC-073",
+                          "locator": "What are the presence requirements? 2"
+                        },
+                        {
+                          "srcId": "SRC-231",
+                          "locator": "pp7–11; s8(4)–(7)"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "NZ-P3-2",
+                      "title": "Age at decision and full capacity",
+                      "status": "MET",
+                      "explanation": "Assess age at decision. Adults need full capacity or a ministerial grant. A pending referral requires an individual decision.",
+                      "sources": [
+                        {
+                          "srcId": "SRC-231",
+                          "locator": "pp6–7, 23; ss8(1), 9(1)(a), 9(1)(c)"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "NZ-P3-3",
+                      "title": "Citizenship character and conviction bars",
+                      "status": "MET",
+                      "explanation": "Disclose unshielded convictions, charges, protection orders made against the applicant (not orders protecting them) and infringements. Section 9A covers terms of 5+ years, shorter sentences or parole within 7 years, and non-custodial convictions within 3 years. Other adverse records require review.",
+                      "sources": [
+                        {
+                          "srcId": "SRC-231",
+                          "locator": "pp12–17, s9A"
+                        },
+                        {
+                          "srcId": "SRC-232",
+                          "locator": "Character requirements → Driving infringements; Police clearances"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "NZ-P3-3-POLICE",
+                      "title": "Overseas police clearances",
+                      "status": "MET",
+                      "explanation": "DIA may request clearance for more than 4 months in a country in the last 3 years, or over 12 months in the last 12 years.",
+                      "sources": [
+                        {
+                          "srcId": "SRC-232",
+                          "locator": "Character requirements → Police clearances"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "NZ-P3-4",
+                      "title": "Citizenship declaration and test",
+                      "status": "UNKNOWN",
+                      "explanation": "Applicants currently confirm that they understand their responsibilities and privileges. DIA announced a test for late 2027. This assessment flags the second half of that year pending a start date and fee.",
+                      "sources": [
+                        {
+                          "srcId": "SRC-231",
+                          "locator": "p18, s8(2)(d)"
+                        },
+                        {
+                          "srcId": "SRC-232",
+                          "locator": "Citizenship test → When the test starts; PD-224"
+                        }
+                      ],
+                      "pendingDetails": [
+                        "PD-224"
+                      ]
+                    },
+                    {
+                      "id": "NZ-P3-5",
+                      "title": "Everyday spoken English",
+                      "status": "MET",
+                      "explanation": "Evidence of independent everyday English or an approved waiver qualifies. A pending interview or hardship waiver needs a decision.",
+                      "sources": [
+                        {
+                          "srcId": "SRC-231",
+                          "locator": "pp18–19, s8(2)(e), s8(8)"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "NZ-P3-6",
+                      "title": "Intention to reside",
+                      "status": "MET",
+                      "explanation": "Intend to reside in NZ or the Realm, or document qualifying Crown, international or NZ employment. DIA assesses accompanying a citizen partner in service or a prolonged absence.",
+                      "sources": [
+                        {
+                          "srcId": "SRC-231",
+                          "locator": "pp20–21, s8(2)(f), s8(9)(b)"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "NZ-P3-7-IDENTITY",
+                      "title": "Identity documents and witness",
+                      "status": "MET",
+                      "explanation": "Confirm the identity evidence and a qualified witness. Alternative documents must be accepted by DIA.",
+                      "sources": [
+                        {
+                          "srcId": "SRC-231",
+                          "locator": "p36; Establishing identity"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "NZ-FILING-FEE",
+                      "title": "Required fee at lodgement",
+                      "status": "NOT_MET",
+                      "explanation": "Confirm payment of the fee due for this application, or that no fee is due.",
+                      "sources": [
+                        {
+                          "srcId": "SRC-231",
+                          "locator": "pp9, 37: receipt of a complete application and fee"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "NZ-P3-7-OATH",
+                      "title": "Oath after approval",
+                      "status": "MET",
+                      "explanation": "Normally take the oath or affirmation within 1 year of written advice or the grant lapses. Approved exemptions apply.",
+                      "sources": [
+                        {
+                          "srcId": "SRC-231",
+                          "locator": "pp29–32; Regulation 7(3)"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "NZ-P3-7-FEE",
+                      "title": "Citizenship application fee",
+                      "status": "UNKNOWN",
+                      "explanation": "Confirm filing age, category and applicable fee.",
+                      "sources": [
+                        {
+                          "srcId": "SRC-234",
+                          "locator": "Citizenship fees → Citizenship by grant, effective 28 August 2026"
+                        }
+                      ],
+                      "pendingDetails": [
+                        "PD-225"
+                      ]
+                    }
+                  ],
+                  "status": "NOT_MET",
+                  "assumptions": [],
+                  "decidedBy": [
+                    "NZ-P3-1-STATUS",
+                    "NZ-P3-1-PRESENCE",
+                    "NZ-P3-2",
+                    "NZ-P3-3",
+                    "NZ-P3-3-POLICE",
+                    "NZ-P3-4",
+                    "NZ-P3-5",
+                    "NZ-P3-6",
+                    "NZ-P3-7-IDENTITY",
+                    "NZ-FILING-FEE"
+                  ],
+                  "pendingDetails": [
+                    "PD-224",
+                    "PD-225"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "achievements": [],
+        "pendingEvent": "opening-partner",
+        "clientVersion": 2,
+        "diary": []
+      },
+      "link": "eyJjb3VudHJ5IjoibnoiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjoxNiwiY29tcGxldGVkIjp0cnVlLCJzaW11bGF0aW9uRGF0ZSI6IjIwMjYtMDMtMTAiLCJnb2FscyI6WyJwcnYiLCJjaXRpemVuc2hpcCJdLCJhbnN3ZXJzIjp7ImRhdGVPZkJpcnRoIjoiMTk5Mi0xMS0wMyIsImZpcnN0QXJyaXZhbCI6IjIwMjMtMTAtMDUiLCJyZXNpZGVudFZpc2EiOnsiZ3JhbnRlZCI6IjIwMjYtMDEtMjAiLCJjYXRlZ29yeSI6ImdlbmVyYWwifSwidHJhdmVsQ29uZGl0aW9uc0VuZCI6IjIwMjgtMDEtMTkiLCJ0cmlwcyI6W10sInJlc2lkZW50Ijp7InRyYXZlbCI6eyJncmFudExvY2F0aW9uIjoib25zaG9yZSIsImN1cnJlbnRseUluTnoiOnRydWUsInJlc3RyaWN0ZWRFbnRyeSI6ZmFsc2V9LCJwcnYiOnsicm9sZSI6InByaW5jaXBhbCIsImNvbmRpdGlvbnMiOiJub25lIiwiZGVwb3J0YXRpb25MaWFiaWxpdHkiOiJub25lIiwiZnVydGhlclBvbGljZUV2aWRlbmNlIjoibm90LXJlcXVlc3RlZCIsIm90aGVyQ29tbWl0bWVudHMiOltdfSwiY2l0aXplbnNoaXAiOnsiZnVsbENhcGFjaXR5Ijp0cnVlLCJwcmVzZW5jZUV4Y2VwdGlvbiI6Im5vbmUiLCJjaGFyYWN0ZXIiOiJjbGVhciIsImZvcmVpZ25Qb2xpY2VFdmlkZW5jZSI6Im5vdC1yZXF1ZXN0ZWQiLCJ1bmRlcnN0YW5kc1Jlc3BvbnNpYmlsaXRpZXMiOnRydWUsImVuZ2xpc2giOiJldmlkZW5jZWQiLCJyZXNpZGVuY2VJbnRlbnQiOiJuei1vci1yZWFsbSIsImlkZW50aXR5RG9jdW1lbnRzQW5kV2l0bmVzcyI6dHJ1ZSwib2F0aCI6IndpbGxpbmciLCJmZWVDYXRlZ29yeSI6InN0YW5kYXJkIn19LCJjb21tb24iOnsicmVzaWRlbmNlRmlsaW5nIjp7ImN1cnJlbnRWaXNhIjoib3RoZXItZWxpZ2libGUtdGVtcG9yYXJ5LW9yLXJlc2lkZW50Iiwic3RhdHV0b3J5QmFyIjoibm9uZSIsImF0SW1taWdyYXRpb25Db250cm9sQXJlYSI6ZmFsc2UsImhhc09taXR0ZWRSZWxhdGlvbnNoaXBWaXNhRGVwZW5kYW50IjpmYWxzZX0sImlkZW50aXR5RG9jdW1lbnRzIjp0cnVlLCJyZXF1aXJlZEZlZVBhaWQiOmZhbHNlLCJjaGFyYWN0ZXIiOiJjbGVhciIsImRlcGVuZGFudHMiOltdfX19fQ"
+    }
+  ]
+}
