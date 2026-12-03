@@ -31,6 +31,7 @@ import {
 import { decodeDraft, encodeDraft, linkedResultDraft } from '../lib/share';
 import { spainModule as es } from '../lib/spain-module';
 import {
+  deleteScenario,
   draftStorage,
   readScenarios,
   saveBeforeShare,
@@ -178,6 +179,23 @@ function mount(render: () => ReactNode) {
 }
 
 const storage = new Map<string, string>();
+const storageSize = () =>
+  [...storage].reduce(
+    (size, [key, value]) => size + key.length + value.length,
+    0,
+  );
+
+function writeWithinQuota(key: string, value: string, quota: number) {
+  const previous = storage.get(key);
+  const growth =
+    previous === undefined
+      ? key.length + value.length
+      : value.length - previous.length;
+  if (growth > quota - storageSize())
+    throw new DOMException('Full', 'QuotaExceededError');
+  storage.set(key, value);
+}
+
 const comparisonPrefix = 'uk-immigration-comparison-v1-';
 const comparisonKeys = () =>
   [...storage.keys()].filter((key) => key.startsWith(comparisonPrefix));
@@ -376,9 +394,9 @@ test.each([false, true])(
         scenarioReadsBeforeDraftWrite = reads.mock.calls.filter(
           ([key]) => key === scenarioKey,
         ).length;
-        stagedBackup = JSON.parse(storage.get(scenarioKey)!)[0].draft;
+        stagedBackup = JSON.parse(storage.get(scenarioKey)!).at(-1).draft;
         saveScenario(uk, 'Other tab', added);
-        addedRecord = JSON.parse(storage.get(scenarioKey)!)[1];
+        addedRecord = JSON.parse(storage.get(scenarioKey)!).at(-1);
         throw new DOMException('Full', 'QuotaExceededError');
       }
       storage.set(key, value);
@@ -393,6 +411,80 @@ test.each([false, true])(
       previousBackup ? [originalRecord, addedRecord] : [addedRecord],
     );
     expect(readScenarios(uk).scenarios.at(-1)?.draft).toEqual(added);
+  },
+);
+
+test.each([
+  { larger: false, failDraft: true },
+  { larger: true, failDraft: true },
+  { larger: false, failDraft: false },
+  { larger: true, failDraft: false },
+])(
+  'UK share preserves concurrent scenario edits (larger new backup: $larger, draft write fails: $failDraft)',
+  ({ larger, failDraft }) => {
+    const small = answered(2, { criminality: 'no', breach: 'no', debt: 'no' });
+    const large = otherDraft('1971-01-02');
+    const local = larger ? large : small;
+    const old = larger ? small : large;
+    const next = otherDraft('1990-01-02');
+    next.timeline.episodes!.push({
+      route: 'STUDENT',
+      role: 'MAIN',
+      validFrom: '2019-01-01',
+      validTo: '2020-12-31',
+    });
+    const scenarioKey = 'uk-immigration-scenarios-v1';
+    const draftKey = 'uk-immigration-draft-v1';
+    const quota = 30_000;
+    const filler = 'other-tab-filler';
+    draftStorage(uk, local);
+    const previousDraft = storage.get(draftKey);
+    saveBeforeShare(uk, 'Same backup name', old);
+    const originalRecord = JSON.parse(storage.get(scenarioKey)!)[0];
+    const [toDelete] = saveScenario(
+      uk,
+      'Delete in other tab',
+      otherDraft(),
+    ).scenarios.slice(-1);
+    let addedRecord: unknown;
+    const write = vi
+      .spyOn(localStorage, 'setItem')
+      .mockImplementation((key, value) => {
+        if (key === draftKey) {
+          expect(value.length).toBeGreaterThan(previousDraft!.length);
+          expect(deleteScenario(uk, toDelete.id).available).toBe(true);
+          expect(
+            saveScenario(uk, 'Add in other tab', otherDraft()).available,
+          ).toBe(true);
+          addedRecord = JSON.parse(storage.get(scenarioKey)!).at(-1);
+          expect(readScenarios(uk).scenarios[0].draft).toEqual(old);
+          if (!failDraft) writeWithinQuota(key, value, quota);
+          writeWithinQuota(
+            filler,
+            'x'.repeat(quota - storageSize() - filler.length),
+            quota,
+          );
+          expect(storageSize()).toBe(quota);
+          if (!failDraft) return;
+        }
+        writeWithinQuota(key, value, quota);
+      });
+
+    expect(saveDraftFromShare(uk, 'Same backup name', next)).toBe(!failDraft);
+    expect(write.mock.calls.filter(([key]) => key === draftKey)).toHaveLength(
+      1,
+    );
+    write.mockRestore();
+    expect(storageSize()).toBeLessThan(quota);
+    expect(addedRecord).toMatchObject({ name: 'Add in other tab' });
+    expect(JSON.parse(storage.get(scenarioKey)!)).toEqual([
+      failDraft
+        ? originalRecord
+        : expect.objectContaining({ id: 'before-share', draft: local }),
+      addedRecord,
+    ]);
+    expect(draftStorage(uk).draft).toEqual(failDraft ? local : next);
+    if (failDraft) expect(storage.get(draftKey)).toBe(previousDraft);
   },
 );
 
@@ -1112,7 +1204,7 @@ test.each([false, true])(
     expect(comparisonId(hash)).not.toBeNull();
     expect(writes).toHaveBeenCalledTimes(quotaRejection ? 2 : 1);
     expect(comparisonKeys()).toEqual([
-      ...(quotaRejection ? keys.slice(1) : keys),
+      ...keys.slice(1),
       comparisonPrefix + comparisonId(hash),
     ]);
     writes.mockRestore();
@@ -1120,6 +1212,45 @@ test.each([false, true])(
       next.timeline.incomeYears,
     );
     expect(writer.readWhatIfDraft(uk, hash).draft).toEqual(next);
+  },
+);
+
+test.each([false, true])(
+  'a fresh tab caps legacy snapshots and keeps the oldest one read at full quota (writer at quota: %s)',
+  async (writerAtQuota) => {
+    vi.resetModules();
+    const reader = await import('../lib/whatif');
+    vi.resetModules();
+    const { shown, other: next, encoded } = sameVisibleEarningsDrafts();
+    const keys = Array.from(
+      { length: 6 },
+      (_, i) => `${comparisonPrefix}00000000-0000-0000-0000-00000000000${i}`,
+    );
+    const legacy = JSON.stringify({ encoded, draft: shown });
+    storage.set(keys[0], legacy);
+    for (const key of keys.slice(1))
+      storage.set(key, JSON.stringify({ encoded, draft: shown }, null, 2));
+    const padding = 'quota-padding';
+    storage.set(padding, 'x'.repeat(5000));
+    const quota = storageSize();
+    const writes = vi
+      .spyOn(localStorage, 'setItem')
+      .mockImplementation((key, value) => writeWithinQuota(key, value, quota));
+    const displayed = `#draft=${encoded}&compare=${keys[0].slice(comparisonPrefix.length)}`;
+    expect(reader.readWhatIfDraft(uk, displayed).draft).toEqual(shown);
+    expect(storage.get(keys[0])!.length).toBeLessThan(legacy.length);
+    if (!writerAtQuota) storage.delete(padding);
+    const writer = await import('../lib/whatif');
+    const hash = writer.whatIfDraftHash(uk, next);
+    expect(comparisonId(hash)).not.toBeNull();
+    expect(comparisonKeys()).toEqual([
+      keys[0],
+      ...keys.slice(2),
+      comparisonPrefix + comparisonId(hash),
+    ]);
+    expect(writer.readWhatIfDraft(uk, hash).draft).toEqual(next);
+    expect(reader.readWhatIfDraft(uk, displayed).draft).toEqual(shown);
+    writes.mockRestore();
   },
 );
 

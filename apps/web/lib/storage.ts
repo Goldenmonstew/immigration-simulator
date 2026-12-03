@@ -270,6 +270,8 @@ function readScenarioEntries<D extends CountryDraft>(
     let changed = false;
     const entries = (scenarios as SavedScenario<D>[]).map((stored, index) => {
       const { id, name, savedAt } = stored;
+      if (id.startsWith(PENDING_BEFORE_SHARE_PREFIX))
+        return { scenario: stored, json: texts[index] };
       const draft = restoreScenarioDraft(country, stored);
       if (!draft)
         return {
@@ -310,7 +312,10 @@ export function readScenarios<D extends CountryDraft>(country: DraftModule<D>) {
 
 function scenarioState<D extends CountryDraft>(entries?: ScenarioEntry<D>[]) {
   return {
-    scenarios: entries?.map(({ scenario }) => scenario) ?? [],
+    scenarios:
+      entries
+        ?.map(({ scenario }) => scenario)
+        .filter(({ id }) => !id.startsWith(PENDING_BEFORE_SHARE_PREFIX)) ?? [],
     available: entries !== undefined,
   };
 }
@@ -374,6 +379,7 @@ export function saveScenario<D extends CountryDraft>(
 // The local draft a share link is about to replace is kept in one fixed
 // saved scenario, overwritten each time; it is read back like any other.
 export const BEFORE_SHARE_ID = 'before-share';
+const PENDING_BEFORE_SHARE_PREFIX = `${BEFORE_SHARE_ID}-pending-`;
 
 function beforeShareScenario<D extends CountryDraft>(name: string, draft: D) {
   return {
@@ -389,9 +395,8 @@ const isBeforeShare = ({ scenario }: ScenarioEntry<CountryDraft>) =>
 
 function withBeforeShare<D extends CountryDraft>(
   entries: ScenarioEntry<D>[],
-  backup?: ScenarioEntry<D>,
+  backup: ScenarioEntry<D>,
 ) {
-  if (!backup) return entries.filter((item) => !isBeforeShare(item));
   return entries.some(isBeforeShare)
     ? entries.map((item) => (isBeforeShare(item) ? backup : item))
     : [...entries, backup];
@@ -418,49 +423,62 @@ export function saveDraftFromShare<D extends CountryDraft>(
   if (!previous.available || previous.rejected) return false;
   const draftKey = storageKey(country, 'draft');
   const scenariosKey = storageKey(country, 'scenarios');
+  let finishBackup: ((committed: boolean) => void) | undefined;
+  let committed = false;
   try {
-    const original = previous.draft ? readScenarioEntries(country) : undefined;
-    let backup: { list: string; record: string } | undefined;
     if (previous.draft) {
+      const original = readScenarioEntries(country);
       if (!original) return false;
       const scenario = beforeShareScenario(name, previous.draft);
-      const record = scenarioJSON(country, scenario);
-      const entries = withBeforeShare(original.entries, {
-        scenario,
-        json: record,
-      });
-      backup = { list: scenarioListJSON(country, entries), record };
-      localStorage.setItem(scenariosKey, backup.list);
-    }
-    try {
-      writeDraft(country, draftKey, next);
-    } catch {
-      if (original && backup) {
+      const pendingId = PENDING_BEFORE_SHARE_PREFIX + crypto.randomUUID();
+      const pending = scenarioJSON(country, { ...scenario, id: pendingId });
+      const record = pending.replace(
+        JSON.stringify(pendingId),
+        JSON.stringify(BEFORE_SHARE_ID),
+      );
+      // Append without compacting so even restoring the exact old text shrinks.
+      const raw = original.raw || '[]';
+      const end = raw.lastIndexOf(']');
+      const comma = original.entries.length ? ',' : '';
+      const staged = raw.slice(0, end) + comma + pending + raw.slice(end);
+      localStorage.setItem(scenariosKey, staged);
+      finishBackup = (saved) => {
         const current = readScenarioEntries(country);
-        if (current?.raw === backup.list) {
+        if (!current) return;
+        if (!saved && current.raw === staged) {
           if (original.raw === null) localStorage.removeItem(scenariosKey);
           else localStorage.setItem(scenariosKey, original.raw);
-        } else if (
-          current?.entries.find(isBeforeShare)?.json === backup.record
-        ) {
-          // Restore our backup slot while preserving another tab's edits.
-          const entries = withBeforeShare(
-            current.entries,
-            original.entries.find(isBeforeShare),
-          );
-          localStorage.setItem(
-            scenariosKey,
-            scenarioListJSON(country, entries),
-          );
+          return;
         }
-      }
-      return false;
+        const entries = current.entries.filter(
+          ({ scenario }) => scenario.id !== pendingId,
+        );
+        if (entries.length === current.entries.length) return;
+        // Removing the pending record or replacing it with the shorter ID
+        // keeps both paths within quota, including after another tab edits.
+        localStorage.setItem(
+          scenariosKey,
+          scenarioListJSON(
+            country,
+            saved
+              ? withBeforeShare(entries, { scenario, json: record })
+              : entries,
+          ),
+        );
+      };
     }
+    writeDraft(country, draftKey, next);
+    committed = true;
     cacheDraft(draftKey, next);
-    return true;
   } catch {
-    return false;
+    /* The failed write leaves the old draft and backup in storage. */
   }
+  try {
+    finishBackup?.(committed);
+  } catch {
+    /* Storage may have become unavailable after the draft write. */
+  }
+  return committed;
 }
 
 export function deleteScenario<D extends CountryDraft>(

@@ -1995,3 +1995,10 @@
 | 2684 | 旧葡萄牙永居分享按当前评估答项导入和编辑，情景对比保留链接内改期可用的住房证据。 | `apps/web/{components/result-page.tsx,lib/{share,whatif}.ts,test/share-backup.test.tsx}` |
 | 2685 | 按 BMI 原文更正 SRC-106 历史责任引文的节号及对应基线。 | `packages/policy-data/src/parameters/germany-2026-11.ts`、`packages/engine/test/germany-citizenship.test.ts`、Web 引文测试及快照、来源登记与任务报告 |
 | 2686 | 按物理页收窄 PD-560 的葡萄牙庇护法复查引文。 | `docs/pending-details.md`、任务 181 与 186 报告、`apps/web/test/source-page-links.test.ts` |
+
+## 2026-12-03 任务 188
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 2720 | 英国分享提交保留原备份至主草稿写入成功，成功和失败都以缩减存储的方式收尾，保留其他标签页对情景的增删。 | `apps/web/lib/storage.ts`、`apps/web/test/share-backup.test.tsx` |
+| 2721 | 无时间戳对比快照在满配额时也能缩减体积并写入续期；新标签页立即识别在用快照并回收多余旧快照。 | `apps/web/lib/whatif.ts`、`apps/web/test/{share-backup.test.tsx,compare-snapshot-compat.test.ts}`、任务 188 报告 |

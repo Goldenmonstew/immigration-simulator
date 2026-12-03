@@ -114,6 +114,7 @@ test.each(inputs.cases)(
   'baseline $id / result and comparison snapshot compatibility',
   ({ id, draft, encoded, snapshotId }) => {
     const country = countries[id];
+    const hash = `#draft=${encoded}&compare=${snapshotId}`;
     storage.set(
       `${id}-immigration-draft-v${country.version}`,
       JSON.stringify(draft),
@@ -122,6 +123,9 @@ test.each(inputs.cases)(
       `${id}-immigration-comparison-v${country.version}-${snapshotId}`,
       JSON.stringify({ encoded, draft }),
     );
+    const firstRead = readWhatIfDraft(country, hash);
+    expect(firstRead).toMatchObject({ snapshotHash: hash });
+    expect(readWhatIfDraft(country, hash)).toEqual(firstRead);
     expectBaseline(outputs(country, encoded, snapshotId));
   },
 );

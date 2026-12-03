@@ -60,13 +60,17 @@ interface ComparisonSnapshot {
   draft: unknown;
   // Refreshed when a result displays the link or a comparison reads it.
   savedAt?: number;
+  compact?: true;
 }
 
 function readSnapshot(key: string): ComparisonSnapshot | undefined {
   const raw = localStorage.getItem(key);
   if (raw === null) return undefined;
   try {
-    return JSON.parse(raw) ?? undefined;
+    const saved = JSON.parse(raw);
+    if (!Array.isArray(saved)) return saved ?? undefined;
+    const [encoded, draft, savedAt] = saved;
+    return { encoded, draft, savedAt, compact: true };
   } catch {
     return undefined;
   }
@@ -83,7 +87,7 @@ const maxComparisonSnapshots = 6;
 const comparisonReadGraceMs = 10 * 60 * 1000;
 const failedRenewals = new Map<string, number>();
 let renewalChannel: BroadcastChannel | undefined;
-let legacyGraceUntil: number | undefined;
+let legacyQuotaGraceUntil: number | undefined;
 
 export function listenForComparisonRenewals() {
   if (
@@ -109,9 +113,15 @@ export function listenForComparisonRenewals() {
 function touchSnapshot(key: string, snapshot: ComparisonSnapshot, now: number) {
   if (snapshotTime(snapshot) >= now) return;
   try {
-    localStorage.setItem(key, JSON.stringify({ ...snapshot, savedAt: now }));
+    // The tuple saves enough space on field names to add a timestamp to a
+    // legacy snapshot at full quota. Another tab can see the renewal immediately.
+    const renewed =
+      snapshot.savedAt === undefined || snapshot.compact
+        ? [snapshot.encoded, snapshot.draft, now]
+        : { ...snapshot, savedAt: now };
+    localStorage.setItem(key, JSON.stringify(renewed));
   } catch {
-    // An old snapshot without a timestamp can be readable at full quota.
+    // Still protect the snapshot if storage rejects the renewal.
     failedRenewals.set(key, now);
     listenForComparisonRenewals()?.postMessage({ key, at: now });
   }
@@ -159,10 +169,8 @@ export function whatIfDraftHash<D extends CountryDraft, K>(
   try {
     const now = Date.now();
     const cutoff = now - comparisonReadGraceMs;
-    // A new tab may have missed a failed renewal of a legacy snapshot.
-    // Give existing tabs time to renew it again before collecting it.
-    const legacyInGrace =
-      now < (legacyGraceUntil ??= now + comparisonReadGraceMs);
+    const legacyQuotaGrace =
+      now < (legacyQuotaGraceUntil ??= now + comparisonReadGraceMs);
     for (const [key, at] of failedRenewals)
       if (at <= cutoff) failedRenewals.delete(key);
     const prefix = comparisonKey(country);
@@ -203,9 +211,9 @@ export function whatIfDraftHash<D extends CountryDraft, K>(
         entry.savedAt <= cutoff,
     );
     let count = snapshots.length;
-    const evictOldest = (allowLegacyInGrace = false) => {
+    const evictOldest = (allowLegacy: boolean) => {
       const candidate = evictable.findIndex(({ key, legacy }) => {
-        if (legacy && legacyInGrace && !allowLegacyInGrace) return false;
+        if (legacy && !allowLegacy) return false;
         // A different tab may have read the snapshot since the scan above.
         return (
           !failedRenewals.has(key) && snapshotTime(readSnapshot(key)) <= cutoff
@@ -224,11 +232,11 @@ export function whatIfDraftHash<D extends CountryDraft, K>(
       try {
         localStorage.setItem(key, value);
       } catch (error) {
-        // Startup grace yields to quota pressure if no unprotected snapshot can be evicted.
+        // Prefer a confirmed expired timestamp to an unrenewed legacy entry.
         if (
           !(error instanceof DOMException) ||
           error.name !== 'QuotaExceededError' ||
-          !(evictOldest() || evictOldest(true))
+          !(evictOldest(!legacyQuotaGrace) || evictOldest(true))
         )
           throw error;
         count--;
@@ -237,7 +245,7 @@ export function whatIfDraftHash<D extends CountryDraft, K>(
       count++;
     }
     // Recently read snapshots may temporarily take the count above the limit.
-    while (count > maxComparisonSnapshots && evictOldest()) count--;
+    while (count > maxComparisonSnapshots && evictOldest(true)) count--;
     return `${hash}&compare=${id}`;
   } catch {
     return hash;

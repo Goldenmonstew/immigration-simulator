@@ -1,0 +1,40 @@
+# 任务 188 · 分享备份回滚与对比快照上限
+
+## 1. 做了什么
+
+- **建议的 commit `Fix: 保留英国分享提交前的备份直到草稿写入成功（任务 188）`**
+
+  文件为 `apps/web/lib/storage.ts`、`apps/web/test/share-backup.test.tsx` 的英国分享用例及配额模拟辅助、`PROGRESS.md` 第 2720 项。
+
+  任务 184 第二轮审核的备份条目定位到原 `apps/web/lib/storage.ts:424`。先保存较大的旧备份，再提交以较小草稿为备份的分享。模拟另一标签页增删情景并占满剩余配额后，主线写入新主草稿失败，原备份也未恢复。现在临时备份与旧备份并存，情景列表继续显示既有备份。主草稿写入成功后以较短的正式标识替换临时标识，并移除旧备份。失败时仅移除临时备份。两条路径都缩减存储，从收尾时读取的列表保留已完成的其他标签页增删。
+
+  测试 `UK share preserves concurrent scenario edits (larger new backup: $larger, draft write fails: $failDraft)` 覆盖新备份较大和较小两种情形，交叉模拟主草稿成功和失败，并在收尾前用尽配额。另复跑 `UK share rollback keeps another tab’s new scenario (previous backup: %s)` 和 `editing a UK share keeps the latest local draft until explicit submission (%s)`。与主线的有意差异是备份暂存方式和失败后的保留结果。 [任务 184 报告](184-uk-rare-limits.md)
+
+- **建议的 commit `Fix: 续期旧对比快照并及时回收至上限（任务 188）`**
+
+  文件为 `apps/web/lib/whatif.ts`、`apps/web/test/share-backup.test.tsx` 的对比快照用例、`apps/web/test/compare-snapshot-compat.test.ts`、`PROGRESS.md` 第 2721 项和本报告。
+
+  任务 184 第二轮审核的快照条目定位到原 `apps/web/lib/whatif.ts:164,224`。六份无时间戳旧快照加一份新快照时，主线在空间充足的情况下留下七份。旧快照按原对象格式添加时间戳会增大记录，满配额时依赖可能被新标签页错过的广播。现在旧快照首次续期时用三元素数组保留链接编码、完整草稿和时间戳。这次写入缩小记录，新标签页同步读取到续期时间。当次保存即可回收未续期的多余旧快照。配额不足时仍可回收旧快照并重试完整写入。
+
+  测试 `a fresh tab caps legacy snapshots and keeps the oldest one read at full quota (writer at quota: %s)` 用两个独立模块实例覆盖读端满配额、写端配额充足和不足，以及新旧完整草稿回读。另复跑 `a fresh tab saves a full snapshot when only legacy snapshots are reclaimable (quota rejection: %s)` 和 `another tab can write at quota when it opens %s the failed legacy snapshot renewal`。十二国既有快照兼容测试逐项断言同一条旧链接在续期前后读出相同的数据。相较主线，变化仅发生在浏览器中的快照续期格式和回收时机。 [任务 184 报告](184-uk-rare-limits.md)
+
+  两项均为本机存储改动。原文定位采用任务 184 的审核记录和代码，适用的政策条文、问卷字段及参数沿用主线，SRC 与 PD 编号段未使用。
+
+## 2. 怎么验证的
+
+- 在与 `origin/main` 一致的 `b58f4067` 上运行新增定向用例。四项失败复现了备份丢失、充足配额下超限以及新快照在满配额时无法完整保存。修复后定向验证通过。
+- 在 `<scratchpad>` 独立导出 `origin/main`，生成十二国 28 组草稿和分享输入，对比直接输入、本机草稿、`#s=`、`#draft=`、旧快照读取及再次读取、旧备份载入。392 次双语入口比对的页面状态和适用的完整评估逐项一致。另回读主线生成的十二国游戏存档和结局链接，24 次双语比对一致。持久回归使用既有基线和直接断言。
+- `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 通过，12,779 项测试通过，1 项既有引擎测试跳过。
+- `VITEST_MAX_WORKERS=4 pnpm baselines:update` 通过，十二国评估、来源链接、旧档与游戏基线均无改动。所有国家沿用 `source-page-links.test.ts` 的原有指纹。
+- `pnpm --filter web build` 通过，生成 84 个静态页面。确认英国问卷、结果及对比，以及美国对比的 HTML 产物存在。
+- `git diff --check`、Prettier 和敏感信息扫描通过，任务报告单独扫描。
+
+## 3. 没做或没验证的
+
+- 浏览器和 e2e 由统筹在端口 4572 执行。Git 暂存、提交和推送由统筹处理。
+
+## 4. 发现与建议
+
+- 分享备份暂存需要同时容纳两份备份。空间不足时，提交会在主草稿写入前停止，原草稿和原备份保留。情景增删若发生在收尾重新读取与写回之间，仍受 `localStorage` 缺少跨标签事务的限制。
+- 六份旧快照中有可回收项时，超限只存在于同一次同步调用写入、清理之间，新标签页没有额外等待。若超过六份的快照都还受现有十分钟续期保护，保留原有行为，等保护期结束后的下一次保存再收敛。
+- 本次版本同时读取旧对象和续期后的数组。仍运行旧版脚本的标签页读取已改写的本机快照时，可能暂时只看到链接内的答项，刷新到本次版本可读取完整快照。仅在浏览器拒绝缩减写入等存储不可用的情况下，续期才继续依赖失败广播。
