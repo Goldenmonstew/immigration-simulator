@@ -241,6 +241,11 @@ export const currentLaw2026_11 = {
       value: ['2111', '2112', '2113', '2114', '2119', '2150', '2311'],
       sources: [{ srcId: 'SRC-004', locator: 'SW 24.3 row E, SOC 2010' }],
     },
+    // New Tier 2 applications closed at 9am. Earlier applications kept the old rules.
+    skilledWorkerTier2ClosureDate: {
+      value: '2020-12-01',
+      sources: [{ srcId: 'SRC-792', locator: 'Implementation, PDF pp. 4–5' }],
+    },
     skilledWorkerTier2SalaryTransitionBefore: {
       value: '2026-12-01',
       sources: [

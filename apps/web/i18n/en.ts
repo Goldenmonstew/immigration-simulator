@@ -32,11 +32,15 @@ export const en: Record<keyof typeof zhCN, string> = {
   'swChild.parent.SERIOUS_AND_COMPELLING':
     'The decision maker would need to accept serious and compelling reasons',
   'swChild.parent.NONE': 'None of these circumstances applies',
-  'swSettlement.filingDate': 'Confirm for this settlement filing date',
+  'swSettlement.filingDate':
+    'Confirm these details for the settlement filing date of {date}.',
+  'swSettlement.reviewDate':
+    'Your earlier answers were for a different date. Confirm the details below for {date}, or leave them unknown if you cannot confirm them yet.',
+  'swRowE.principal': 'Principal applicant’s settlement salary',
   'swRowE.qualifying':
     'Does the settlement qualifying period include sponsored Tier 2 (General) work in a listed occupation?',
   'swRowE.qualifyingHint':
-    'Check the five-year period relied on for this application. The listed occupations use SOC 2010 codes',
+    'For filing on {date}, check the five-year qualifying period. The SOC 2010 codes are {codes}.',
   'swRowE.transition':
     'Last Tier 2 (General) occupation held continuously under sponsorship (SW 14.5(c))',
   'swRowE.transitionHint':
@@ -52,7 +56,7 @@ export const en: Record<keyof typeof zhCN, string> = {
   'swRowE.cappedPay':
     'Eligible annual pay for the general threshold after applying the hours cap (£)',
   'swRowE.cappedHint':
-    'Use eligible pay including any allowances that qualify on the filing date. Apply SW 14.3–14.3A, including the irregular-hours exception. The usual maximum weekly hours counted is',
+    'Use eligible pay including any allowances that qualify on the filing date. Apply SW 14.3–14.3A, including the irregular-hours exception. Usually, up to {hours} hours per week count.',
   'swRowE.sameSponsor':
     'Will you continue working for the sponsor from your most recent permission (Table 2a)?',
   'swRowE.nationalPayRate': 'Applicable national pay scale',
@@ -809,6 +813,8 @@ export const en: Record<keyof typeof zhCN, string> = {
   'episodes.DEPENDANT': 'Dependant',
   'episodes.soc': 'SOC 2020 occupation code (optional)',
   'episodes.salary': 'Sponsored annual salary (GBP, optional)',
+  'episodes.settlementSalaryHint':
+    'If you are on a qualifying absence under SW 24.4(b), or returned from one in the month before applying for settlement, enter the salary on return to work as confirmed by your sponsor.',
   'absences.hint':
     'Enter the dates you left and returned to the UK. Continue if you have no absences. You can remove existing entries.',
   'absences.item': 'Absence',

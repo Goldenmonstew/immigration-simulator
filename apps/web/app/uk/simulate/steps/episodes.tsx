@@ -447,9 +447,14 @@ export function EpisodesStep({ form }: { form: FormKit }) {
                   id={`${prefix}-salary`}
                   label={t('episodes.salary')}
                   error={errors[`${prefix}-salary`]}
+                  hint={
+                    episode.role === 'MAIN'
+                      ? t('episodes.settlementSalaryHint')
+                      : undefined
+                  }
                 >
                   <input
-                    {...fieldProps(`${prefix}-salary`)}
+                    {...fieldProps(`${prefix}-salary`, episode.role === 'MAIN')}
                     type="number"
                     inputMode="decimal"
                     min="0"

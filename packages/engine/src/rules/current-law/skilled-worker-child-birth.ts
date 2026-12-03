@@ -64,8 +64,7 @@ export function skilledWorkerChildBirth(ctx: RuleContext): RuleResult {
     principal!.timeline,
     simulationDate,
   );
-  const filing =
-    birth.filing?.date === simulationDate ? birth.filing : undefined;
+  const filing = fields.confirmedFiling;
   const lastGrant =
     episodeOn(timeline, simulationDate) ??
     lastPermissionBefore(timeline.episodes, simulationDate);

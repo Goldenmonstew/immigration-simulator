@@ -4,6 +4,7 @@ import { runRule } from '../src/rule';
 import {
   clSwGoingRate,
   clSwSalary,
+  skilledWorkerFiling,
 } from '../src/rules/current-law/skilled-worker';
 import type {
   ImmigrationEpisode,
@@ -195,6 +196,13 @@ const evidence: SkilledWorkerRowE = {
   payPeriodsMet: true,
 };
 
+const tier2: ImmigrationEpisode = {
+  role: 'MAIN',
+  route: 'SKILLED_WORKER',
+  validFrom: '2020-11-15',
+  validTo: '2021-12-31',
+};
+
 function salary(
   socCode: string,
   answers: SkilledWorkerRowE | undefined = evidence,
@@ -205,6 +213,7 @@ function salary(
     locale: 'en' as const,
     timeline: timeline({
       episodes: [
+        tier2,
         {
           route: 'SKILLED_WORKER',
           role: 'MAIN',
@@ -433,5 +442,151 @@ describe('SW 24.3 row E salary', () => {
       'UNKNOWN',
       'UNKNOWN',
     ]);
+  });
+
+  test.each([
+    ['overlapping Tier 2', [tier2], 'UNKNOWN'],
+    [
+      'Tier 2 now outside the window',
+      [{ ...tier2, validTo: '2021-11-30' }],
+      'FAIL',
+    ],
+    [
+      'late grant with a pre-closure CoS',
+      [
+        {
+          ...tier2,
+          validFrom: '2021-01-01',
+          sponsorshipCertificateDate: '2020-11-30',
+        },
+      ],
+      'UNKNOWN',
+    ],
+    [
+      'post-closure CoS',
+      [
+        {
+          ...tier2,
+          validFrom: '2021-01-01',
+          sponsorshipCertificateDate: '2020-12-02',
+        },
+      ],
+      'FAIL',
+    ],
+    [
+      'CoS on the closure day',
+      [
+        {
+          ...tier2,
+          validFrom: '2021-01-01',
+          sponsorshipCertificateDate: '2020-12-01',
+        },
+      ],
+      'UNKNOWN',
+    ],
+    ['no Tier 2 candidate', [], 'FAIL'],
+    [
+      'Tier 2 before an uncovered gap',
+      [{ ...tier2, validTo: '2021-12-30' }],
+      'FAIL',
+    ],
+    [
+      'Tier 2 before a break in the route',
+      [
+        { ...tier2, validTo: '2021-12-10' },
+        { ...tier2, route: 'STUDENT', validFrom: '2021-12-11' },
+      ],
+      'FAIL',
+    ],
+  ] satisfies [string, ImmigrationEpisode[], string][])(
+    'only material missing Row E evidence affects ordinary salary: %s',
+    (_, history, missing) => {
+      for (const rowE of [
+        undefined,
+        { date: filing },
+        { date: filing, qualifying: false },
+      ]) {
+        const ctx = {
+          simulationDate: filing,
+          locale: 'en' as const,
+          timeline: timeline({
+            episodes: [
+              ...history,
+              {
+                ...tier2,
+                validFrom: '2022-01-01',
+                validTo: '2027-01-01',
+                socCode: '2114',
+                salary: 30000,
+                skilledWorkerRowE: rowE,
+              },
+            ],
+          }),
+        };
+        expect(
+          [clSwSalary, clSwGoingRate].map((rule) => runRule(rule, ctx).status),
+        ).toEqual(Array(2).fill(rowE?.qualifying === false ? 'FAIL' : missing));
+        delete ctx.timeline.episodes.at(-1)!.salary;
+        expect(
+          [clSwSalary, clSwGoingRate].map(
+            (rule) => runRule(rule, ctx).explanation,
+          ),
+        ).toEqual(
+          Array(2).fill(
+            'Salary for the current Skilled Worker job not provided.',
+          ),
+        );
+      }
+    },
+  );
+
+  test.each([false, true])(
+    'projects the same ordinary result after an explicit no (possible Tier 2: %s)',
+    (olderGrant) => {
+      const date = '2026-08-01';
+      const current: ImmigrationEpisode = {
+        ...tier2,
+        validFrom: '2022-01-01',
+        validTo: '2029-01-01',
+        socCode: '2114',
+        salary: 55000,
+        skilledWorkerRowE: { date, qualifying: false },
+      };
+      const ctx = {
+        simulationDate: date,
+        locale: 'en' as const,
+        timeline: timeline({
+          episodes: olderGrant ? [tier2, current] : [current],
+        }),
+      };
+      const projected = skilledWorkerFiling(ctx, date);
+      const planned = projected?.applicationDate;
+      expect(planned).toBeDefined();
+      if (!olderGrant) expect(planned! > date).toBe(true);
+      expect(projected?.requirements?.map(({ status }) => status)).toEqual([
+        'PASS',
+        'PASS',
+        'PASS',
+        'PASS',
+      ]);
+      const moved = { ...ctx, simulationDate: '2026-09-01' };
+      expect(
+        [clSwSalary, clSwGoingRate].map((rule) => runRule(rule, moved).status),
+      ).toEqual(['PASS', 'PASS']);
+    },
+  );
+
+  test('pay evidence uses the amount confirmed by the sponsor, with no fallback to the ordinary salary', () => {
+    for (const [eligiblePay, status] of [
+      [undefined, 'UNKNOWN'],
+      [23000, 'FAIL'],
+      [45000, 'PASS'],
+    ] as const) {
+      expect(
+        salary('2114', { ...evidence, eligiblePay }).map(
+          (check) => check.status,
+        ),
+      ).toEqual([status, status]);
+    }
   });
 });

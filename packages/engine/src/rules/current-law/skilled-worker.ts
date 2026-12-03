@@ -30,7 +30,7 @@ import {
   jointApplication,
   noJointApplication,
 } from './dependants';
-import type { GoingRate, Route } from '@uk-immigration/policy-data';
+import type { GoingRate } from '@uk-immigration/policy-data';
 import type {
   ImmigrationEpisode,
   IsoDate,
@@ -46,6 +46,7 @@ import {
   residencePending,
   RULE_SET,
   absenceAssumption,
+  countsForSkilledWorker,
   isSkilledWorker,
   isSkilledWorkerDependant,
   isSkilledWorkerPartner,
@@ -55,21 +56,6 @@ import {
   usesSkilledWorkerChildBirth,
   selectsSkilledWorkerSettledChild,
 } from './shared';
-
-// SW 21.2(a)–(h): permission (not as a dependant) on any combination of these
-// routes counts towards the 5 years. Representative of an Overseas Business
-// and Tier 1 are not in Route; SW 21.2(i) is not modelled.
-const SW_QUALIFYING_ROUTES: Route[] = [
-  'SKILLED_WORKER',
-  'GLOBAL_TALENT',
-  'INNOVATOR_FOUNDER',
-  'MINISTER_OF_RELIGION',
-  'INTERNATIONAL_SPORTSPERSON',
-  'SCALE_UP',
-];
-
-export const countsForSkilledWorker = (e: ImmigrationEpisode) =>
-  e.role === 'MAIN' && SW_QUALIFYING_ROUTES.includes(e.route);
 
 /**
  * Start of the continuous SW 21.2 period ending on the simulation date, while
@@ -161,7 +147,7 @@ const rowESources = [
   ...cl.values.skilledWorkerSettlementSalaryRowE.sources,
   ...cl.values.skilledWorkerTier2SalaryTransitionBefore.sources,
   skilledWorkerTier2TransitionRates.source,
-  { srcId: 'SRC-004', locator: 'SW 14.1–14.5, SW 24.4(a)' },
+  { srcId: 'SRC-004', locator: 'SW 14.1–14.5, SW 24.4' },
   { srcId: 'SRC-050', locator: '§22.4–22.5' },
 ];
 
@@ -175,10 +161,9 @@ function rowEStatus(
   facts: NonNullable<ReturnType<typeof settlementSalaryRows>>,
   going: boolean,
 ): RuleResult | undefined {
-  const { current, first, pre2024 } = facts;
-  if (!current.skilledWorkerRowE) return undefined;
-  const fields = skilledWorkerRowEFields(current, ctx.simulationDate);
-  const answers = fields.confirmed;
+  const { current, first, pre2024, rowE: fields } = facts;
+  if (!fields.qualifying) return undefined;
+  const answers = fields.confirmed!;
   const L = textFor(ctx);
   const sources = going
     ? [
@@ -193,24 +178,6 @@ function rowEStatus(
     explanation,
     sources,
   });
-  if (!answers)
-    return result(
-      'UNKNOWN',
-      L(
-        '请按本次定居递交日重新确认 row E 的合格期及薪资资料。',
-        'Confirm row E qualifying-period and pay evidence for this settlement filing date.',
-      ),
-    );
-  if (answers.qualifying === false) return undefined;
-  if (!fields.qualifying)
-    return result(
-      'UNKNOWN',
-      L(
-        '请确认定居合格期是否包含 row E 所列的 Tier 2 (General) 担保工作。',
-        'Confirm whether the settlement qualifying period included sponsored Tier 2 (General) work listed in row E.',
-      ),
-    );
-
   const { weeklyHours, payPeriodsMet } = answers;
   const allowances = fields.acceptsAllowances ? answers.eligibleAllowances : 0;
   const eligiblePay =
@@ -248,7 +215,7 @@ function rowEStatus(
           : weeklyHours / national.basisHours
         : answers.nationalFte;
     const table2aUnavailable =
-      ashe?.table === '2a' &&
+      fields.sameSponsor &&
       (ctx.simulationDate >=
         cl.values.skilledWorkerPre2024ApplicationsBefore.value ||
         pre2024 === false ||
@@ -266,7 +233,8 @@ function rowEStatus(
       factor !== undefined &&
       (!needsOldRules || pre2025 || openNationalPay)
         ? national.annual * factor
-        : !fields.national &&
+        : !transitional &&
+            !fields.national &&
             ashe &&
             rateIsAvailable(ashe, facts) &&
             (ashe.table !== '2a' || answers.sameSponsor === true) &&
@@ -372,6 +340,39 @@ function rowEStatus(
       `Eligible annual pay of ${gbp(pay)} ${met ? 'meets' : 'is below'} the ${branch} threshold of ${minimum}.`,
     ),
   );
+}
+
+/** A missing Row E answer matters when the ordinary check gives a definite result. */
+function missingRowE(
+  ctx: RuleContext,
+  {
+    current,
+    rowE: fields,
+  }: NonNullable<ReturnType<typeof settlementSalaryRows>>,
+  status: RuleResult['status'],
+): RuleResult | undefined {
+  if (status === 'UNKNOWN') return undefined;
+  if (!fields.applies || fields.confirmed?.qualifying === false)
+    return undefined;
+  const L = textFor(ctx);
+  return {
+    status: 'UNKNOWN',
+    explanation:
+      current.skilledWorkerRowE?.qualifying !== undefined && !fields.confirmed
+        ? L(
+            '请按本次定居递交日重新确认 row E 的合格期及薪资资料。',
+            'Confirm row E qualifying-period and pay evidence for this settlement filing date.',
+          )
+        : L(
+            '请确认定居合格期是否包含 row E 所列的 Tier 2 (General) 担保工作。',
+            'Confirm whether the settlement qualifying period included sponsored Tier 2 (General) work listed in row E.',
+          ),
+    sources: [
+      ...cl.values.skilledWorkerSettlementRowEOccupations.sources,
+      ...cl.values.skilledWorkerTier2ClosureDate.sources,
+      { srcId: 'SRC-008', locator: 'CR 1.1' },
+    ],
+  };
 }
 
 const inTable = (rows: { socCode: string }[], soc: string | undefined) =>
@@ -565,7 +566,8 @@ function settlementSalaryRows({
       if (isl !== false) rows.push('D');
     }
   }
-  return { current, first, pre2024, table3, isl, rows, assumptions };
+  const rowE = skilledWorkerRowEFields(timeline, current, simulationDate);
+  return { current, first, pre2024, table3, isl, rows, assumptions, rowE };
 }
 
 function salaryStatus(statuses: RuleResult['status'][]): RuleResult['status'] {
@@ -638,14 +640,16 @@ export const clSwSalary = defineRule(
         assumptions,
       };
     }
-    return {
-      status,
-      explanation: L(
-        `当前年薪 ${gbp(salary)}，${status === 'PASS' ? '达到' : '低于'} SW 24.3 的一般薪资门槛（${thresholds}）。`,
-        `The current salary of ${gbp(salary)} ${status === 'PASS' ? 'meets' : 'is below'} the general salary threshold under SW 24.3 (${thresholds}).`,
-      ),
-      assumptions,
-    };
+    return (
+      missingRowE(ctx, facts, status) ?? {
+        status,
+        explanation: L(
+          `当前年薪 ${gbp(salary)}，${status === 'PASS' ? '达到' : '低于'} SW 24.3 的一般薪资门槛（${thresholds}）。`,
+          `The current salary of ${gbp(salary)} ${status === 'PASS' ? 'meets' : 'is below'} the general salary threshold under SW 24.3 (${thresholds}).`,
+        ),
+        assumptions,
+      }
+    );
   },
 );
 
@@ -789,20 +793,22 @@ export const clSwGoingRate = defineRule(
           : [],
       )
       .join(L('；', '; '));
-    return {
-      status,
-      explanation:
-        status === 'UNKNOWN'
-          ? L(
-              `无法确定 SOC ${socCode} 适用的 going rate。请核对 SW 24.3 的薪资行、职业代码与许可记录；Table 1a / 2aa 可按旧规资格或适用的 Option D / I、Temporary Shortage List 担保例外（SW 6.1）。`,
-              `The going rate for SOC ${socCode} cannot be confirmed. Check the row under SW 24.3, the occupation and the permission history; Tables 1a / 2aa allow transitional eligibility or the applicable Option D / I or Temporary Shortage List sponsorship exception (SW 6.1).`,
-            )
-          : L(
-              `SOC ${socCode} 的 going rate（${thresholds}）；当前年薪 ${gbp(salary)}，${status === 'PASS' ? '已达到' : '低于要求'}。`,
-              `The going rate for SOC ${socCode} (${thresholds}); the current salary of ${gbp(salary)} ${status === 'PASS' ? 'meets it' : 'is below it'}.`,
-            ),
-      assumptions,
-    };
+    return (
+      missingRowE(ctx, facts, status) ?? {
+        status,
+        explanation:
+          status === 'UNKNOWN'
+            ? L(
+                `无法确定 SOC ${socCode} 适用的 going rate。请核对 SW 24.3 的薪资行、职业代码与许可记录；Table 1a / 2aa 可按旧规资格或适用的 Option D / I、Temporary Shortage List 担保例外（SW 6.1）。`,
+                `The going rate for SOC ${socCode} cannot be confirmed. Check the row under SW 24.3, the occupation and the permission history; Tables 1a / 2aa allow transitional eligibility or the applicable Option D / I or Temporary Shortage List sponsorship exception (SW 6.1).`,
+              )
+            : L(
+                `SOC ${socCode} 的 going rate（${thresholds}）；当前年薪 ${gbp(salary)}，${status === 'PASS' ? '已达到' : '低于要求'}。`,
+                `The going rate for SOC ${socCode} (${thresholds}); the current salary of ${gbp(salary)} ${status === 'PASS' ? 'meets it' : 'is below it'}.`,
+              ),
+        assumptions,
+      }
+    );
   },
 );
 
@@ -838,7 +844,15 @@ export function skilledWorkerFiling(
     return effective && effective !== current;
   });
   const location = applicationLocationIssue(ctx.timeline, ctx.simulationDate);
-  if (!jointFrom && !newGrant && !location && !current?.skilledWorkerRowE)
+  if (
+    !jointFrom &&
+    !newGrant &&
+    !location &&
+    !(
+      current?.skilledWorkerRowE?.qualifying === true &&
+      skilledWorkerRowEFields(ctx.timeline, current, ctx.simulationDate).applies
+    )
+  )
     return residence;
   // A date recovered from an uncertain departure needs every requirement.
   // Otherwise only a recorded grant's salary failing blocks the date: English

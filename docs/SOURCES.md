@@ -519,6 +519,7 @@
 | SRC-740 | GUIDANCE | Home Office · Financial requirement caseworker guidance（accessible HTML） | https://www.gov.uk/government/publications/financial-requirement-caseworker-guidance/financial-requirement-caseworker-guidance-accessible | v9.0，2025-09-12 发布给工作人员，2025-09-15 更新网页 | 2026-12-03 | `policy-sources/2026-12-03-uk-financial-requirement-caseworker-guidance.html`（sha256 `8a46e3a6c97ef646345457a9f6c2477ae3fd877f8867998e27791e079ef0acfe`） | archived |
 | SRC-790 | GUIDANCE | Home Office · Dependent family members in work routes v20.0，Lead applicant immigration status、Parental relationship、Validity requirements – Settlement | https://www.gov.uk/government/publications/dependent-family-members-in-work-routes-immigration-staff-guidance/dependent-family-members-in-work-routes | 2026-08-03 | 2026-12-03 | `policy-sources/2026-12-03-uk-dependent-family-members-in-work-routes.html`（sha256 `17046d449444ad00771940d303050f41e3c888976e740da74078a068e64b71b6`） | archived |
 | SRC-791 | LAW | Appendix Skilled Worker GOV.UK Content API，正文版本与变更记录 | https://www.gov.uk/api/content/guidance/immigration-rules/immigration-rules-appendix-skilled-worker | 2026-10-08（HC 584） | 2026-12-03 | `policy-sources/2026-12-03-uk-appendix-skilled-worker-content-api.json`（sha256 `070357cc447035d8fb57779d8774b87f277af03826d24245bc5a72d4ec868c28`） | archived |
+| SRC-792 | LAW | Statement of Changes HC 813（web PDF），Implementation，物理 pp. 4–5（印刷 pp. 2–3） | https://assets.publishing.service.gov.uk/media/5f96d1b98fa8f543f2813d7d/CCS001_CCS1020373376-001_Statement_of_changes_in_Immigration_Rules__HC_813_Web_Accessible__1_.pdf | 2020-10-22 | 2026-12-03 | `policy-sources/2020-10-22-uk-hc-813.pdf`（sha256 `99632d2eb536292b585467ee2df5fa89e594d7c5f901c7950cd8a0bc4abddb25`） | archived |
 
 ## 登记备注（按 SRC）
 
@@ -3975,3 +3976,8 @@ Details 列 C23（F2026C00596）。同日复取正文，SHA-256 与 SRC-209 快�
 - SRC-790 的 `#lead-applicant-immigration-status` 说明在主申请人定居前已在英国出生的子女可以在没有原从属许可时按相关经济路线申请。按 SRC-004 SW 37.2(e)(ii)、SW 39.1(b)(ii)、SW 39.2(b) 和 SRC-018 CHI 4.1–4.4 判断资格及出生证件。`#parental-relationship` 说明亲子关系证据核查。指引的通用有效性清单须与 Skilled Worker 的专门例外合读。
 - SRC-791 的 `public_updated_at` 与 `details.change_history[0]` 确认 Appendix Skilled Worker 仍为 2026-10-08 的 HC 584 版本。2026-12-03 对照现行 HTML 与 SRC-004 的 SW 14.1–14.5、SW 24.1–24.4、SW 37.1–41A.1，条文一致。现行 Appendix Children 的 CHI 1–4 亦与 SRC-018 一致。Statement of Changes 集合的最新一份为 HC 584，未发现 2026-11 后修改 row E 的文件。
 - SRC-004 SW 24.3 row E 的一般薪资及 SOC 2010 清单与 SW 14.5(c) 全额列分开引用。SRC-050 §13.5、§22.4 确认定居递交日在过渡截止日前且满足 SW 14.5(c) 全部条件时才用过渡表。其余按 SRC-017 Tables 2、2aa、2a、3、3a、4、5。SRC-017 的 Content API 最近版本为 2025-11-11（HC 1333）。Table 3 医疗与牙科按列示工时，Table 4 按地区与薪带，Table 5 按角色、地区及全职比例。SRC-050 §13.5 对教育岗位以担保方确认的全职比例折算。
+
+### SRC-792 Tier 2 (General) 关闭与 Skilled Worker 替代（任务 191）
+
+- HC 813 的 Implementation（PDF 物理 pp. 4–5）规定 Part 6A 和 Appendix Skilled Worker 的相关更改于 2020-12-01 09:00 生效，保留此前申请依 2020-11-30 规则审理。SRC-050 §2 Introduction 确认 Skilled Worker 替代 Tier 2 (General)。因此，关闭日是新申请的截止点，早于截止的申请可能在随后获批。Row E 核对合格期内的 Tier 2 担保工作，合读 SRC-004 SW 21.1–21.2、SW 24.3 row E 与 SRC-008 CR 1.1。
+- SRC-004 SW 24.4(b) 及 SRC-050 §22.5 `#assessing-salary` 末段规定休假或递交前一个月内从适用休假复工时，采用担保方确认的复工薪资。

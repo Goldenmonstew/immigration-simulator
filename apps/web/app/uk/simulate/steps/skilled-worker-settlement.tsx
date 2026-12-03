@@ -6,6 +6,7 @@ import {
 } from '@uk-immigration/engine';
 import type {
   ImmigrationEpisode,
+  PersonTimeline,
   SkilledWorkerChildBirth,
   SkilledWorkerRowE,
 } from '@uk-immigration/engine';
@@ -61,8 +62,7 @@ export function SkilledWorkerChildBirthFields({ form }: { form: FormKit }) {
   if (!fields.birth) return null;
 
   const birth = timeline.skilledWorkerChildBirth;
-  const filing =
-    birth?.filing?.date === simulationDate ? birth.filing : undefined;
+  const filing = fields.confirmedFiling;
   const updateBirth = (patch: Partial<SkilledWorkerChildBirth>) =>
     update({ skilledWorkerChildBirth: { ...birth, ...patch } });
   const updateFiling = (
@@ -88,7 +88,11 @@ export function SkilledWorkerChildBirthFields({ form }: { form: FormKit }) {
             (birthCertificate) => updateBirth({ birthCertificate }),
           )}
           <p>
-            {t('swSettlement.filingDate')} {simulationDate}
+            {t(
+              birth?.filing && !filing
+                ? 'swSettlement.reviewDate'
+                : 'swSettlement.filingDate',
+            ).replace('{date}', simulationDate)}
           </p>
           {yesNo(
             form,
@@ -131,22 +135,35 @@ export function SkilledWorkerRowEFields({
   form,
   episode,
   index,
+  principal,
 }: {
   form: FormKit;
   episode: ImmigrationEpisode;
   index: number;
+  principal?: PersonTimeline;
 }) {
-  const { t, active, current, updateEpisode, amount, errors, fieldProps } =
+  const { t, p, active, dispatch, updateEpisode, amount, errors, fieldProps } =
     form;
   const date = active.simulationDate;
-  const fields = skilledWorkerRowEFields(episode, date);
-  if (episode !== current || !fields.applies) return null;
+  const fields = skilledWorkerRowEFields(
+    principal ?? active.timeline,
+    episode,
+    date,
+  );
+  if (!fields.applies) return null;
   const { confirmed: evidence } = fields;
-  const patch = (change: Partial<SkilledWorkerRowE>) =>
-    updateEpisode(index, {
-      skilledWorkerRowE: { ...evidence, date, ...change },
-    });
-  const prefix = `episode-${index}-row-e`;
+  const patch = (change: Partial<SkilledWorkerRowE>) => {
+    const patch = {
+      skilledWorkerRowE: {
+        ...(evidence?.date === date ? evidence : undefined),
+        date,
+        ...change,
+      },
+    };
+    if (principal) dispatch({ type: 'episode', index, patch, principal: true });
+    else updateEpisode(index, patch);
+  };
+  const prefix = `${principal ? 'principal-' : ''}episode-${index}-row-e`;
   const numeric = (
     key:
       | 'weeklyHours'
@@ -173,13 +190,22 @@ export function SkilledWorkerRowEFields({
 
   return (
     <>
+      {principal && <p>{t('swRowE.principal')}</p>}
+      {episode.skilledWorkerRowE?.qualifying !== undefined && !evidence && (
+        <p>{t('swSettlement.reviewDate').replace('{date}', date)}</p>
+      )}
       {yesNo(
         form,
         `${prefix}-qualifying`,
         'swRowE.qualifying',
         evidence?.qualifying,
         (qualifying) => patch({ qualifying }),
-        `${t('swSettlement.filingDate')} ${date}. ${t('swRowE.qualifyingHint')} ${cl.values.skilledWorkerSettlementRowEOccupations.value.join(', ')}`,
+        t('swRowE.qualifyingHint')
+          .replace('{date}', date)
+          .replace(
+            '{codes}',
+            cl.values.skilledWorkerSettlementRowEOccupations.value.join(p.list),
+          ),
       )}
       {fields.qualifying && (
         <>
@@ -212,13 +238,19 @@ export function SkilledWorkerRowEFields({
             </Field>
           )}
           {numeric('weeklyHours')}
-          {numeric('eligiblePay', t('swRowE.payHint'))}
+          {numeric(
+            'eligiblePay',
+            `${t('swRowE.payHint')} ${t('episodes.settlementSalaryHint')}`,
+          )}
           {fields.acceptsAllowances &&
             numeric('eligibleAllowances', t('swRowE.allowanceHint'))}
           {fields.cappedPay &&
             numeric(
               'cappedPay',
-              `${t('swRowE.cappedHint')} ${cl.values.skilledWorkerGeneralSalaryWeeklyHours.value}`,
+              t('swRowE.cappedHint').replace(
+                '{hours}',
+                String(cl.values.skilledWorkerGeneralSalaryWeeklyHours.value),
+              ),
             )}
           {fields.sameSponsor &&
             yesNo(

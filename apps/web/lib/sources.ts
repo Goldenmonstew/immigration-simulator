@@ -129,6 +129,8 @@ export const ukSourceUrls: Record<string, string> = {
     'https://www.gov.uk/government/publications/dependent-family-members-in-work-routes-immigration-staff-guidance/dependent-family-members-in-work-routes',
   'SRC-791':
     'https://www.gov.uk/api/content/guidance/immigration-rules/immigration-rules-appendix-skilled-worker',
+  'SRC-792':
+    'https://assets.publishing.service.gov.uk/media/5f96d1b98fa8f543f2813d7d/CCS001_CCS1020373376-001_Statement_of_changes_in_Immigration_Rules__HC_813_Web_Accessible__1_.pdf',
 };
 
 export const sourceUrls: Record<string, string> = {

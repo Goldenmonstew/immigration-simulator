@@ -26,10 +26,13 @@ export const zhCN = {
     '主申请人是唯一在世的家长或承担唯一抚养责任',
   'swChild.parent.SERIOUS_AND_COMPELLING': '须由审理人认定严重且令人信服的理由',
   'swChild.parent.NONE': '以上情形均不适用',
-  'swSettlement.filingDate': '请按这个定居递交日确认',
+  'swSettlement.filingDate': '请按定居递交日 {date} 确认以下情况。',
+  'swSettlement.reviewDate':
+    '此前的答复对应其他日期。请按 {date} 重新确认以下情况，暂时无法确认的可留为未知。',
+  'swRowE.principal': '主申请人的定居薪资',
   'swRowE.qualifying': '定居合格期是否包含指定的 Tier 2 (General) 担保工作？',
   'swRowE.qualifyingHint':
-    '仅核对用于本次定居的五年合格期。所列职业使用 SOC 2010 代码',
+    '请按递交日 {date} 核对本次申请使用的五年合格期。指定职业的 SOC 2010 代码为 {codes}。',
   'swRowE.transition':
     '最近一次 Tier 2 (General) 的连续受担保职业（SW 14.5(c)）',
   'swRowE.transitionHint':
@@ -43,7 +46,7 @@ export const zhCN = {
     '没有符合规定的津贴时填 0。SW 14.5(a) 要求曾持有 Tier 2 (General) 许可、此后连续持有 Skilled Worker 许可，并继续为同一担保方工作。保证津贴须在许可全期支付，且同等情况下本地已定居人员也可获得。',
   'swRowE.cappedPay': '按工时上限计算的一般门槛可计年薪（英镑）',
   'swRowE.cappedHint':
-    '计入递交日符合要求的津贴，按 SW 14.3–14.3A 核算，并核对不规则工时例外。通常每周最多计入小时数',
+    '计入递交日符合要求的津贴，按 SW 14.3–14.3A 核算，并核对不规则工时例外。通常每周最多计入 {hours} 小时。',
   'swRowE.sameSponsor': '是否继续为最近一次许可的担保方工作（Table 2a）？',
   'swRowE.nationalPayRate': '适用的全国薪级',
   'swRowE.nationalHint':
@@ -724,6 +727,8 @@ export const zhCN = {
   'episodes.DEPENDANT': '随行家属（Dependant）',
   'episodes.soc': 'SOC 2020 岗位代码（可选）',
   'episodes.salary': '受担保年薪（GBP，可选）',
+  'episodes.settlementSalaryHint':
+    '如果你正处于 SW 24.4(b) 规定的休假中，或在定居递交前一个月内从该类休假复工，请填写担保方确认的复工薪资。',
   'absences.hint':
     '填写离开英国的起止日期。没有缺席可直接继续；已有记录可删除。',
   'absences.item': '缺席区间',

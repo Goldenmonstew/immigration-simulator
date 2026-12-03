@@ -9,13 +9,11 @@ import {
   residencePending,
   RULE_SET,
   absenceAssumption,
+  countsForSkilledWorker,
   globalTalentDependant,
   onGlobalTalent,
 } from './shared';
-import {
-  countsForSkilledWorker,
-  principalApplicationDate,
-} from './skilled-worker';
+import { principalApplicationDate } from './skilled-worker';
 import {
   DependantPathway,
   childFiling,

@@ -150,8 +150,13 @@ export function createDraft(): Draft {
 type Action =
   | { type: 'restore'; draft: Draft }
   | { type: 'step'; step: number }
-  | { type: 'timeline'; patch: Partial<PersonTimeline> }
-  | { type: 'episode'; index: number; patch: Partial<ImmigrationEpisode> }
+  | { type: 'timeline'; patch: Partial<PersonTimeline>; principal?: boolean }
+  | {
+      type: 'episode';
+      index: number;
+      patch: Partial<ImmigrationEpisode>;
+      principal?: boolean;
+    }
   | { type: 'screening'; key: ScreeningKey; answer: Screening[ScreeningKey] }
   | { type: 'date'; date: string }
   | { type: 'principal-start' }
@@ -207,14 +212,16 @@ export function draftReducer(state: Draft, action: Action): Draft {
         principalCompleted: action.completed ?? state.principalCompleted,
       };
     case 'timeline': {
+      const person =
+        editingPrincipal || action.principal ? 'principal' : 'timeline';
       const timeline = {
-        ...activePersonDraft(state).timeline,
+        ...state[person]!,
         ...action.patch,
       };
       return {
         ...state,
         completed: false,
-        [editingPrincipal ? 'principal' : 'timeline']: {
+        [person]: {
           ...timeline,
           ...(!hasFamilyPartnerFiveYear(timeline) && {
             cashSavings: undefined,
@@ -225,9 +232,12 @@ export function draftReducer(state: Draft, action: Action): Draft {
       };
     }
     case 'episode': {
-      const timeline = activePersonDraft(state).timeline;
+      const timeline = action.principal
+        ? state.principal!
+        : activePersonDraft(state).timeline;
       return draftReducer(state, {
         type: 'timeline',
+        principal: action.principal,
         patch: {
           episodes: timeline.episodes.map((episode, index) => {
             if (index !== action.index) return episode;
@@ -456,15 +466,17 @@ export function activeUkAnswers(draft: Draft): Draft {
     const filing = child?.evidence
       ? skilledWorkerChildBirth?.filing
       : undefined;
-    const current = currentEpisode({ ...draft, timeline });
+    const filingFields =
+      filing &&
+      skilledWorkerChildBirthFields(timeline, draft.principal, filing.date);
     return {
       ...rest,
       episodes: timeline.episodes.map((episode) =>
         activeEpisode(
           episode,
           assessesStudentFunds,
-          episode === current
-            ? activeSkilledWorkerRowE(episode, draft.simulationDate)
+          !screeningRisk(screening)
+            ? activeSkilledWorkerRowE(timeline, episode, draft.simulationDate)
             : undefined,
         ),
       ),
@@ -491,16 +503,13 @@ export function activeUkAnswers(draft: Draft): Draft {
                 birthCertificate: child.evidence
                   ? skilledWorkerChildBirth.birthCertificate
                   : undefined,
-                filing: filing && {
-                  ...filing,
-                  care: skilledWorkerChildBirthFields(
-                    timeline,
-                    draft.principal,
-                    filing.date,
-                  ).care
-                    ? filing.care
+                filing:
+                  filing && filingFields?.evidence
+                    ? {
+                        ...filing,
+                        care: filingFields.care ? filing.care : undefined,
+                      }
                     : undefined,
-                },
               })
             : undefined,
         settled: principal ? settled : undefined,
@@ -761,7 +770,30 @@ export function validateStep(draft: Draft): Errors {
     if (value !== undefined && (!Number.isFinite(value) || value < 0))
       errors[id] = 'error.number';
   };
-  const { timeline } = draft;
+  const { timeline, simulationDate } = draft;
+  const validateRowE = (
+    episode: ImmigrationEpisode,
+    i: number,
+    person: PersonTimeline,
+    principal = false,
+  ) => {
+    const rowE = skilledWorkerRowEFields(person, episode, simulationDate);
+    if (!rowE.qualifying) return;
+    const prefix = `${principal ? 'principal-' : ''}episode-${i}-row-e`;
+    const fields = rowE.confirmed!;
+    amount(`${prefix}-eligiblePay`, fields.eligiblePay);
+    if (rowE.acceptsAllowances)
+      amount(`${prefix}-eligibleAllowances`, fields.eligibleAllowances);
+    if (rowE.cappedPay) amount(`${prefix}-cappedPay`, fields.cappedPay);
+    amount(`${prefix}-weeklyHours`, fields.weeklyHours);
+    if (fields.weeklyHours === 0)
+      errors[`${prefix}-weeklyHours`] = 'error.number';
+    if (rowE.nationalFte) {
+      amount(`${prefix}-nationalFte`, fields.nationalFte);
+      if (fields.nationalFte === 0)
+        errors[`${prefix}-nationalFte`] = 'error.number';
+    }
+  };
   switch (draft.step) {
     case 0:
       date('dob', timeline.dateOfBirth);
@@ -801,29 +833,7 @@ export function validateStep(draft: Draft): Errors {
           if (episode.socCode && !/^\d{4}$/.test(episode.socCode))
             errors[`episode-${i}-soc`] = 'error.soc';
           amount(`episode-${i}-salary`, episode.salary);
-          if (episode === currentEpisode(draft) && episode.skilledWorkerRowE) {
-            const rowE = skilledWorkerRowEFields(episode, draft.simulationDate);
-            if (rowE.qualifying) {
-              const prefix = `episode-${i}-row-e`;
-              const fields = rowE.confirmed!;
-              amount(`${prefix}-eligiblePay`, fields.eligiblePay);
-              if (rowE.acceptsAllowances)
-                amount(
-                  `${prefix}-eligibleAllowances`,
-                  fields.eligibleAllowances,
-                );
-              if (rowE.cappedPay)
-                amount(`${prefix}-cappedPay`, fields.cappedPay);
-              amount(`${prefix}-weeklyHours`, fields.weeklyHours);
-              if (fields.weeklyHours === 0)
-                errors[`${prefix}-weeklyHours`] = 'error.number';
-              if (rowE.nationalFte) {
-                amount(`${prefix}-nationalFte`, fields.nationalFte);
-                if (fields.nationalFte === 0)
-                  errors[`${prefix}-nationalFte`] = 'error.number';
-              }
-            }
-          }
+          if (episode.skilledWorkerRowE) validateRowE(episode, i, timeline);
         }
       });
       break;
@@ -856,6 +866,20 @@ export function validateStep(draft: Draft): Errors {
         timeline.dateOfBirth > draft.simulationDate
       )
         errors.simulationDate = 'error.dob';
+      if (validDate(simulationDate)) {
+        timeline.episodes.forEach((episode, i) => {
+          if (episode.skilledWorkerRowE) validateRowE(episode, i, timeline);
+        });
+        if (
+          needsPrincipal(draft) &&
+          draft.principal &&
+          !screeningRisk(draft.principalScreening)
+        )
+          draft.principal.episodes.forEach((episode, i) => {
+            if (episode.skilledWorkerRowE)
+              validateRowE(episode, i, draft.principal!, true);
+          });
+      }
       break;
     case 9:
       if (!draft.principalCompleted) errors.principal = 'principal.required';

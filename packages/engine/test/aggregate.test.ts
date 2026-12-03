@@ -664,7 +664,14 @@ describe('current law', () => {
 
   test('£38,000 qualifies under SW 24.3 row C before 2024-04-04; from then it fails row A, and is insufficient without a SOC code', () => {
     expect(
-      cl({ episodes: [sw('2019-11-01', { salary: 38000 })] }).outcome,
+      cl({
+        episodes: [
+          sw('2019-11-01', {
+            salary: 38000,
+            skilledWorkerRowE: { date: SIMULATION_DATE, qualifying: false },
+          }),
+        ],
+      }).outcome,
     ).toBe('LIKELY_ELIGIBLE');
     expect(
       cl(

@@ -30,6 +30,19 @@ export function lastPermissionBefore(
 export const isSkilledWorker = (e: ImmigrationEpisode) =>
   e.route === 'SKILLED_WORKER' && e.role === 'MAIN';
 
+// SW 21.2(a)–(h). Representative of an Overseas Business and Tier 1
+// are not in Route, and waiting time under SW 21.2(i) is not modelled.
+const SW_QUALIFYING_ROUTES: Route[] = [
+  'SKILLED_WORKER',
+  'GLOBAL_TALENT',
+  'INNOVATOR_FOUNDER',
+  'MINISTER_OF_RELIGION',
+  'INTERNATIONAL_SPORTSPERSON',
+  'SCALE_UP',
+];
+export const countsForSkilledWorker = (e: ImmigrationEpisode) =>
+  e.role === 'MAIN' && SW_QUALIFYING_ROUTES.includes(e.route);
+
 export function onSkilledWorker(
   timeline: PersonTimeline,
   date: IsoDate,
@@ -241,9 +254,11 @@ export function skilledWorkerChildBirthFields(
     timeline.skilledWorkerChildBirth?.bornInUk === true &&
     !!timeline.dateOfBirth &&
     timeline.dateOfBirth < principal!.settled!.date;
+  const filing = timeline.skilledWorkerChildBirth?.filing;
   return {
     birth,
     evidence,
+    confirmedFiling: evidence && filing?.date === date ? filing : undefined,
     care:
       evidence &&
       fullYears(timeline.dateOfBirth, date) <

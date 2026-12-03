@@ -39,3 +39,37 @@
 ## 4. 发现与建议
 
 - 同日出生与定居的真实先后、严重且令人信服理由的审理结论、过期许可的个案例外仍需核实（PD-625）。Row E 使用担保方确认的可计薪资和支付周期证据，出现影响结果的缺项时提示重新核对（PD-626）。Earned Settlement 子女定居的未定口径继续见 PD-063。
+
+## 审核修正（review191-1）
+
+### 1. 做了什么
+
+建议的 commit 为 `Fix: 修正英国工签定居递交日复核与 Row E 缺答判定（review191-1）`。
+
+- 在步骤 8 选择递交日后可就地确认英国出生子女的照护等资料，以及本人或主申请人的 Row E 资格与薪资证据。旧日期的答项保存在本机，明确换到新日期作答时重新填写新日期的相关证据。步骤 8 和 9 继续对应日期和主申请人。
+- 按 SRC-004 SW 21.1–21.2、SW 24.3 row E、SRC-008 CR 1.1 和 SRC-792 Implementation（物理 pp. 4–5），从递交日往前检查五年窗口内的有效许可。沿用英国工签定居对合格路线和许可断档的判定，按已知 CoS 日期或许可起始日识别可能的 Tier 2 (General) 许可。Row E 可能适用且普通薪资或 going rate 检查原有明确结论时，未作答和明确留为未知都给出 `UNKNOWN`。这也是旧草稿、旧链接相对 `origin/main` 有意变化的范围。明确答「否」采用 A–D。关闭后记录的「否」在没有新增潜在 Tier 2 许可的更晚日期仍有效，避免预计申请日再提示确认。
+- 既有定居年薪和 Row E 可计年薪均提示正处于适用休假中，或递交前一个月内从该类休假复工时，填写担保方确认的复工薪资（SRC-004 SW 24.4(b)、SRC-050 §22.5）。递交日、SOC 清单和工时使用带占位符的双语完整句子及各自标点。
+
+建议一并提交以下文件。
+
+- `apps/web/app/uk/simulate/steps/{date,episodes,skilled-worker-settlement}.tsx`、`apps/web/i18n/{en,zh-CN}.ts`、`apps/web/lib/{questionnaire,sources}.ts`
+- `packages/engine/src/rules/current-law/{global-talent,shared,skilled-worker,skilled-worker-child-birth,skilled-worker-row-e}.ts`、`packages/policy-data/src/parameters/current-law-2026-11.ts`
+- `apps/web/test/uk-sw-settlement-191.test.tsx`、`apps/web/test/fixtures/uk-task191-main-inputs.json`、`apps/web/test/__snapshots__/source-page-links.test.ts.snap`、`packages/engine/test/{aggregate,current-law,skilled-worker-settlement-191}.test.ts`、`packages/engine/test/helpers.ts`
+- `docs/{SOURCES,contracts,pending-details}.md`、`PROGRESS.md`（2781）、本报告
+
+### 2. 怎么验证的
+
+- 从 `origin/main`（`1d5f9c96`）实际生成五组旧草稿、旧分享链接和中英文评估。逐项覆盖纯新规许可、已滑出窗口的 Tier 2、仍在窗口的 Tier 2，以及关闭后生效但分别持关闭前与关闭后 CoS 的情况。两组具备潜在 Tier 2 记录的普通薪资和 going rate 检查按预期变为 `UNKNOWN`；另外三组完整评估一致（对照时排除任务 191 已删除的「Row E 未建模」旧说明）。
+- 问卷回归通过实际表单处理函数改递交日、补录本人或主申请人的 Row E 与子女答项，并检查结果、双语文案、数字验证、明确答「否」和改回答的恢复逻辑。引擎回归覆盖缺答、明确答否、日期与路线边界、预计申请日、复工薪资有无与金额差异。
+- `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 通过，共 12,912 项通过、1 项跳过。`pnpm build` 通过，生成 84 个静态页面，已核对英国问卷、结果页和政策页 HTML 产物。`git diff --check` 和敏感信息检查通过，新旧档样本文件也纳入检查。
+- 已核对 HC 813 原文页码和快照 SHA-256，并核对现行 SW 24.4(b) 与办案指引 §22.5。定向重算 `baseline uk / source link targets`，唯一快照差异为英国来源链接从 273 增至 274 条。测试确认 Row E 待确认结果的 SRC-792 链接直达 PDF 物理第 4 页。
+
+### 3. 没做或没验证的
+
+- 浏览器视觉验收、e2e、暂存、commit 和 push 由统筹处理。
+- 来源目录只读。新快照 `2020-10-22-uk-hc-813.pdf` 在 `<scratchpad>`，URL 与 SHA-256 已登记为 SRC-792，待归档。
+
+### 4. 发现与设计说明
+
+- 沿用任务 189 的分享设计。所选路径的日期答项携带最初绑定日期。引擎在评估时判断有效性，日期不符且证据能影响评估时为 `UNKNOWN`，改回原日期可恢复与本机草稿一致的结果。确认规则允许沿用的 Row E「否」仍有效。
+- HC 813 关闭的是新申请，截止前递交的个案随后仍可获批。现有模型将两种许可合用一个路线，关闭以后才生效的旧规许可若缺旧 CoS 日期，无法仅凭起止日期识别。此限制已登记 PD-626。

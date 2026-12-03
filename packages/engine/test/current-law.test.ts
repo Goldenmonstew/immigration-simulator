@@ -310,14 +310,15 @@ describe('CL-SW-GOING-RATE', () => {
   });
 
   test('row C uses Table 2 (SOC 2136 £34,500), then Table 2a with a same-sponsor assumption', () => {
+    const skilledWorkerRowE = { date: SIMULATION_DATE, qualifying: false };
     const c = run(clSwGoingRate, {
-      episodes: [episode({ socCode: '2136', salary: 34500 })],
+      episodes: [episode({ socCode: '2136', salary: 34500, skilledWorkerRowE })],
     });
     expect(c.status).toBe('PASS');
     expect(c.explanation).toContain('row C');
     expect(c.explanation).toContain('Table 2:');
     const t2a = run(clSwGoingRate, {
-      episodes: [episode({ socCode: '3214', salary: 31299 })],
+      episodes: [episode({ socCode: '3214', salary: 31299, skilledWorkerRowE })],
     });
     expect(t2a.status).toBe('FAIL');
     expect(t2a.explanation).toContain('Table 2a');
