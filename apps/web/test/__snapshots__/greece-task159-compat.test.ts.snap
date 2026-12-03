@@ -1,0 +1,1075 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`baseline gr / GV-04 property-use share / fully-paid-by-lock-in-cutoff × business-office 1`] = `
+{
+  "en": "c0ace135cb652e8ff26709a558d640fbef30640e09412ab4d96fd10f760be959",
+  "zh-CN": "84be38d4702be4a7915bc7ab7e86f951874ffc10f933fc5c5fda62b136b0adb6",
+}
+`;
+
+exports[`baseline gr / GV-04 property-use share / fully-paid-by-lock-in-cutoff × long-tourist-sublet-with-services 1`] = `
+{
+  "en": "c0ace135cb652e8ff26709a558d640fbef30640e09412ab4d96fd10f760be959",
+  "zh-CN": "84be38d4702be4a7915bc7ab7e86f951874ffc10f933fc5c5fda62b136b0adb6",
+}
+`;
+
+exports[`baseline gr / GV-04 property-use share / fully-paid-by-lock-in-cutoff × null 1`] = `
+{
+  "en": "eef075d11a68a7098b611fa9492d67a8ef8b31e089ea898e17c7e5c7392862b8",
+  "zh-CN": "2b9d5296a2c093e7071a35865530091faa747d5b88ca31f43007cbe92a056d30",
+}
+`;
+
+exports[`baseline gr / GV-04 property-use share / fully-paid-by-lock-in-cutoff × residential-or-long-let 1`] = `
+{
+  "en": "cb54d64895b9514577ecabb119e072831ebff418ebd3867f25138f5171418546",
+  "zh-CN": "4f8f6b1ef3abe5623280238a99cd5d8f69203bb6a6f7c2adef7683c824811b43",
+}
+`;
+
+exports[`baseline gr / GV-04 property-use share / fully-paid-by-lock-in-cutoff × sharing-economy-short-let 1`] = `
+{
+  "en": "f920a4f5133d9ae4a568a96b8b4848c3eaa8e4de9eef82169bc0462066f2bc81",
+  "zh-CN": "b003f1f6edf0e3ea536caaffe2c44ab087fee2487d463e9dc7f9af6af7ed93b3",
+}
+`;
+
+exports[`baseline gr / GV-04 property-use share / fully-paid-by-lock-in-cutoff × short-let-or-short-sublet 1`] = `
+{
+  "en": "f920a4f5133d9ae4a568a96b8b4848c3eaa8e4de9eef82169bc0462066f2bc81",
+  "zh-CN": "b003f1f6edf0e3ea536caaffe2c44ab087fee2487d463e9dc7f9af6af7ed93b3",
+}
+`;
+
+exports[`baseline gr / GV-04 property-use share / fully-paid-by-lock-in-cutoff × short-sublet 1`] = `
+{
+  "en": "f920a4f5133d9ae4a568a96b8b4848c3eaa8e4de9eef82169bc0462066f2bc81",
+  "zh-CN": "b003f1f6edf0e3ea536caaffe2c44ab087fee2487d463e9dc7f9af6af7ed93b3",
+}
+`;
+
+exports[`baseline gr / GV-04 property-use share / fully-paid-by-lock-in-cutoff × sublet-terms-unknown 1`] = `
+{
+  "en": "fcdc52c976f009e8d571516380612872026aec8a499536386b76fe64ab46b220",
+  "zh-CN": "e9b38afeee48667e4e235230fd84ee425ed15e360d2748e88cebc0becce4f700",
+}
+`;
+
+exports[`baseline gr / GV-04 property-use share / high-zone-replacement × business-office 1`] = `
+{
+  "en": "c0ace135cb652e8ff26709a558d640fbef30640e09412ab4d96fd10f760be959",
+  "zh-CN": "84be38d4702be4a7915bc7ab7e86f951874ffc10f933fc5c5fda62b136b0adb6",
+}
+`;
+
+exports[`baseline gr / GV-04 property-use share / high-zone-replacement × long-tourist-sublet-with-services 1`] = `
+{
+  "en": "c0ace135cb652e8ff26709a558d640fbef30640e09412ab4d96fd10f760be959",
+  "zh-CN": "84be38d4702be4a7915bc7ab7e86f951874ffc10f933fc5c5fda62b136b0adb6",
+}
+`;
+
+exports[`baseline gr / GV-04 property-use share / high-zone-replacement × null 1`] = `
+{
+  "en": "eef075d11a68a7098b611fa9492d67a8ef8b31e089ea898e17c7e5c7392862b8",
+  "zh-CN": "2b9d5296a2c093e7071a35865530091faa747d5b88ca31f43007cbe92a056d30",
+}
+`;
+
+exports[`baseline gr / GV-04 property-use share / high-zone-replacement × residential-or-long-let 1`] = `
+{
+  "en": "cb54d64895b9514577ecabb119e072831ebff418ebd3867f25138f5171418546",
+  "zh-CN": "4f8f6b1ef3abe5623280238a99cd5d8f69203bb6a6f7c2adef7683c824811b43",
+}
+`;
+
+exports[`baseline gr / GV-04 property-use share / high-zone-replacement × sharing-economy-short-let 1`] = `
+{
+  "en": "db8294a1bf55c5a83b3d284519f1550393d1861bf05193c1772b364da08c2617",
+  "zh-CN": "f2ecdcc0bc13d161b771aa16625f4867fca93eb389024ee9b7a71d35cd9c543b",
+}
+`;
+
+exports[`baseline gr / GV-04 property-use share / high-zone-replacement × short-let-or-short-sublet 1`] = `
+{
+  "en": "db8294a1bf55c5a83b3d284519f1550393d1861bf05193c1772b364da08c2617",
+  "zh-CN": "f2ecdcc0bc13d161b771aa16625f4867fca93eb389024ee9b7a71d35cd9c543b",
+}
+`;
+
+exports[`baseline gr / GV-04 property-use share / high-zone-replacement × short-sublet 1`] = `
+{
+  "en": "db8294a1bf55c5a83b3d284519f1550393d1861bf05193c1772b364da08c2617",
+  "zh-CN": "f2ecdcc0bc13d161b771aa16625f4867fca93eb389024ee9b7a71d35cd9c543b",
+}
+`;
+
+exports[`baseline gr / GV-04 property-use share / high-zone-replacement × sublet-terms-unknown 1`] = `
+{
+  "en": "cb54d64895b9514577ecabb119e072831ebff418ebd3867f25138f5171418546",
+  "zh-CN": "4f8f6b1ef3abe5623280238a99cd5d8f69203bb6a6f7c2adef7683c824811b43",
+}
+`;
+
+exports[`baseline gr / GV-04 property-use share / initial-filing-before-completion × business-office 1`] = `
+{
+  "en": "c0ace135cb652e8ff26709a558d640fbef30640e09412ab4d96fd10f760be959",
+  "zh-CN": "84be38d4702be4a7915bc7ab7e86f951874ffc10f933fc5c5fda62b136b0adb6",
+}
+`;
+
+exports[`baseline gr / GV-04 property-use share / initial-filing-before-completion × long-tourist-sublet-with-services 1`] = `
+{
+  "en": "c0ace135cb652e8ff26709a558d640fbef30640e09412ab4d96fd10f760be959",
+  "zh-CN": "84be38d4702be4a7915bc7ab7e86f951874ffc10f933fc5c5fda62b136b0adb6",
+}
+`;
+
+exports[`baseline gr / GV-04 property-use share / initial-filing-before-completion × null 1`] = `
+{
+  "en": "eef075d11a68a7098b611fa9492d67a8ef8b31e089ea898e17c7e5c7392862b8",
+  "zh-CN": "2b9d5296a2c093e7071a35865530091faa747d5b88ca31f43007cbe92a056d30",
+}
+`;
+
+exports[`baseline gr / GV-04 property-use share / initial-filing-before-completion × residential-or-long-let 1`] = `
+{
+  "en": "cb54d64895b9514577ecabb119e072831ebff418ebd3867f25138f5171418546",
+  "zh-CN": "4f8f6b1ef3abe5623280238a99cd5d8f69203bb6a6f7c2adef7683c824811b43",
+}
+`;
+
+exports[`baseline gr / GV-04 property-use share / initial-filing-before-completion × sharing-economy-short-let 1`] = `
+{
+  "en": "db8294a1bf55c5a83b3d284519f1550393d1861bf05193c1772b364da08c2617",
+  "zh-CN": "f2ecdcc0bc13d161b771aa16625f4867fca93eb389024ee9b7a71d35cd9c543b",
+}
+`;
+
+exports[`baseline gr / GV-04 property-use share / initial-filing-before-completion × short-let-or-short-sublet 1`] = `
+{
+  "en": "db8294a1bf55c5a83b3d284519f1550393d1861bf05193c1772b364da08c2617",
+  "zh-CN": "f2ecdcc0bc13d161b771aa16625f4867fca93eb389024ee9b7a71d35cd9c543b",
+}
+`;
+
+exports[`baseline gr / GV-04 property-use share / initial-filing-before-completion × short-sublet 1`] = `
+{
+  "en": "db8294a1bf55c5a83b3d284519f1550393d1861bf05193c1772b364da08c2617",
+  "zh-CN": "f2ecdcc0bc13d161b771aa16625f4867fca93eb389024ee9b7a71d35cd9c543b",
+}
+`;
+
+exports[`baseline gr / GV-04 property-use share / initial-filing-before-completion × sublet-terms-unknown 1`] = `
+{
+  "en": "cb54d64895b9514577ecabb119e072831ebff418ebd3867f25138f5171418546",
+  "zh-CN": "4f8f6b1ef3abe5623280238a99cd5d8f69203bb6a6f7c2adef7683c824811b43",
+}
+`;
+
+exports[`baseline gr / GV-04 property-use share / late-replacement × business-office 1`] = `
+{
+  "en": "c0ace135cb652e8ff26709a558d640fbef30640e09412ab4d96fd10f760be959",
+  "zh-CN": "84be38d4702be4a7915bc7ab7e86f951874ffc10f933fc5c5fda62b136b0adb6",
+}
+`;
+
+exports[`baseline gr / GV-04 property-use share / late-replacement × long-tourist-sublet-with-services 1`] = `
+{
+  "en": "c0ace135cb652e8ff26709a558d640fbef30640e09412ab4d96fd10f760be959",
+  "zh-CN": "84be38d4702be4a7915bc7ab7e86f951874ffc10f933fc5c5fda62b136b0adb6",
+}
+`;
+
+exports[`baseline gr / GV-04 property-use share / late-replacement × null 1`] = `
+{
+  "en": "eef075d11a68a7098b611fa9492d67a8ef8b31e089ea898e17c7e5c7392862b8",
+  "zh-CN": "2b9d5296a2c093e7071a35865530091faa747d5b88ca31f43007cbe92a056d30",
+}
+`;
+
+exports[`baseline gr / GV-04 property-use share / late-replacement × residential-or-long-let 1`] = `
+{
+  "en": "cb54d64895b9514577ecabb119e072831ebff418ebd3867f25138f5171418546",
+  "zh-CN": "4f8f6b1ef3abe5623280238a99cd5d8f69203bb6a6f7c2adef7683c824811b43",
+}
+`;
+
+exports[`baseline gr / GV-04 property-use share / late-replacement × sharing-economy-short-let 1`] = `
+{
+  "en": "03554afa2693ea955d999087ee3791e79f205a44f5b53b924bc35089c7651742",
+  "zh-CN": "beb717ac5eac0a46aaab83b56d0d153695a2ef37dd6011deacf8e3fe37a39754",
+}
+`;
+
+exports[`baseline gr / GV-04 property-use share / late-replacement × short-let-or-short-sublet 1`] = `
+{
+  "en": "03554afa2693ea955d999087ee3791e79f205a44f5b53b924bc35089c7651742",
+  "zh-CN": "beb717ac5eac0a46aaab83b56d0d153695a2ef37dd6011deacf8e3fe37a39754",
+}
+`;
+
+exports[`baseline gr / GV-04 property-use share / late-replacement × short-sublet 1`] = `
+{
+  "en": "03554afa2693ea955d999087ee3791e79f205a44f5b53b924bc35089c7651742",
+  "zh-CN": "beb717ac5eac0a46aaab83b56d0d153695a2ef37dd6011deacf8e3fe37a39754",
+}
+`;
+
+exports[`baseline gr / GV-04 property-use share / late-replacement × sublet-terms-unknown 1`] = `
+{
+  "en": "fcdc52c976f009e8d571516380612872026aec8a499536386b76fe64ab46b220",
+  "zh-CN": "e9b38afeee48667e4e235230fd84ee425ed15e360d2748e88cebc0becce4f700",
+}
+`;
+
+exports[`baseline gr / GV-04 property-use share / missing-deposit-date × business-office 1`] = `
+{
+  "en": "c0ace135cb652e8ff26709a558d640fbef30640e09412ab4d96fd10f760be959",
+  "zh-CN": "84be38d4702be4a7915bc7ab7e86f951874ffc10f933fc5c5fda62b136b0adb6",
+}
+`;
+
+exports[`baseline gr / GV-04 property-use share / missing-deposit-date × long-tourist-sublet-with-services 1`] = `
+{
+  "en": "c0ace135cb652e8ff26709a558d640fbef30640e09412ab4d96fd10f760be959",
+  "zh-CN": "84be38d4702be4a7915bc7ab7e86f951874ffc10f933fc5c5fda62b136b0adb6",
+}
+`;
+
+exports[`baseline gr / GV-04 property-use share / missing-deposit-date × null 1`] = `
+{
+  "en": "eef075d11a68a7098b611fa9492d67a8ef8b31e089ea898e17c7e5c7392862b8",
+  "zh-CN": "2b9d5296a2c093e7071a35865530091faa747d5b88ca31f43007cbe92a056d30",
+}
+`;
+
+exports[`baseline gr / GV-04 property-use share / missing-deposit-date × residential-or-long-let 1`] = `
+{
+  "en": "cb54d64895b9514577ecabb119e072831ebff418ebd3867f25138f5171418546",
+  "zh-CN": "4f8f6b1ef3abe5623280238a99cd5d8f69203bb6a6f7c2adef7683c824811b43",
+}
+`;
+
+exports[`baseline gr / GV-04 property-use share / missing-deposit-date × sharing-economy-short-let 1`] = `
+{
+  "en": "db8294a1bf55c5a83b3d284519f1550393d1861bf05193c1772b364da08c2617",
+  "zh-CN": "f2ecdcc0bc13d161b771aa16625f4867fca93eb389024ee9b7a71d35cd9c543b",
+}
+`;
+
+exports[`baseline gr / GV-04 property-use share / missing-deposit-date × short-let-or-short-sublet 1`] = `
+{
+  "en": "db8294a1bf55c5a83b3d284519f1550393d1861bf05193c1772b364da08c2617",
+  "zh-CN": "f2ecdcc0bc13d161b771aa16625f4867fca93eb389024ee9b7a71d35cd9c543b",
+}
+`;
+
+exports[`baseline gr / GV-04 property-use share / missing-deposit-date × short-sublet 1`] = `
+{
+  "en": "db8294a1bf55c5a83b3d284519f1550393d1861bf05193c1772b364da08c2617",
+  "zh-CN": "f2ecdcc0bc13d161b771aa16625f4867fca93eb389024ee9b7a71d35cd9c543b",
+}
+`;
+
+exports[`baseline gr / GV-04 property-use share / missing-deposit-date × sublet-terms-unknown 1`] = `
+{
+  "en": "fcdc52c976f009e8d571516380612872026aec8a499536386b76fe64ab46b220",
+  "zh-CN": "e9b38afeee48667e4e235230fd84ee425ed15e360d2748e88cebc0becce4f700",
+}
+`;
+
+exports[`baseline gr / GV-04 property-use share / other-zone-two-properties × business-office 1`] = `
+{
+  "en": "c0ace135cb652e8ff26709a558d640fbef30640e09412ab4d96fd10f760be959",
+  "zh-CN": "84be38d4702be4a7915bc7ab7e86f951874ffc10f933fc5c5fda62b136b0adb6",
+}
+`;
+
+exports[`baseline gr / GV-04 property-use share / other-zone-two-properties × long-tourist-sublet-with-services 1`] = `
+{
+  "en": "c0ace135cb652e8ff26709a558d640fbef30640e09412ab4d96fd10f760be959",
+  "zh-CN": "84be38d4702be4a7915bc7ab7e86f951874ffc10f933fc5c5fda62b136b0adb6",
+}
+`;
+
+exports[`baseline gr / GV-04 property-use share / other-zone-two-properties × null 1`] = `
+{
+  "en": "eef075d11a68a7098b611fa9492d67a8ef8b31e089ea898e17c7e5c7392862b8",
+  "zh-CN": "2b9d5296a2c093e7071a35865530091faa747d5b88ca31f43007cbe92a056d30",
+}
+`;
+
+exports[`baseline gr / GV-04 property-use share / other-zone-two-properties × residential-or-long-let 1`] = `
+{
+  "en": "cb54d64895b9514577ecabb119e072831ebff418ebd3867f25138f5171418546",
+  "zh-CN": "4f8f6b1ef3abe5623280238a99cd5d8f69203bb6a6f7c2adef7683c824811b43",
+}
+`;
+
+exports[`baseline gr / GV-04 property-use share / other-zone-two-properties × sharing-economy-short-let 1`] = `
+{
+  "en": "db8294a1bf55c5a83b3d284519f1550393d1861bf05193c1772b364da08c2617",
+  "zh-CN": "f2ecdcc0bc13d161b771aa16625f4867fca93eb389024ee9b7a71d35cd9c543b",
+}
+`;
+
+exports[`baseline gr / GV-04 property-use share / other-zone-two-properties × short-let-or-short-sublet 1`] = `
+{
+  "en": "db8294a1bf55c5a83b3d284519f1550393d1861bf05193c1772b364da08c2617",
+  "zh-CN": "f2ecdcc0bc13d161b771aa16625f4867fca93eb389024ee9b7a71d35cd9c543b",
+}
+`;
+
+exports[`baseline gr / GV-04 property-use share / other-zone-two-properties × short-sublet 1`] = `
+{
+  "en": "db8294a1bf55c5a83b3d284519f1550393d1861bf05193c1772b364da08c2617",
+  "zh-CN": "f2ecdcc0bc13d161b771aa16625f4867fca93eb389024ee9b7a71d35cd9c543b",
+}
+`;
+
+exports[`baseline gr / GV-04 property-use share / other-zone-two-properties × sublet-terms-unknown 1`] = `
+{
+  "en": "cb54d64895b9514577ecabb119e072831ebff418ebd3867f25138f5171418546",
+  "zh-CN": "4f8f6b1ef3abe5623280238a99cd5d8f69203bb6a6f7c2adef7683c824811b43",
+}
+`;
+
+exports[`baseline gr / investor draft, old and current shares / applicant-eea-swiss 1`] = `
+{
+  "encoded": "91df30de5b56f8045123b4943e2b5058636995fa93d369b9c59e614b650cd798",
+  "legacy": {
+    "en": "962741306ebc031316b5df99960d4882d175764ba083e1494351e00c1b070abb",
+    "zh-CN": "6c372d68e5856662834c3a6e783ae937aa8db7bb64dcb1c5a71fa042f3157b85",
+  },
+  "newShare": {
+    "en": "962741306ebc031316b5df99960d4882d175764ba083e1494351e00c1b070abb",
+    "zh-CN": "6c372d68e5856662834c3a6e783ae937aa8db7bb64dcb1c5a71fa042f3157b85",
+  },
+  "saved": {
+    "en": "962741306ebc031316b5df99960d4882d175764ba083e1494351e00c1b070abb",
+    "zh-CN": "6c372d68e5856662834c3a6e783ae937aa8db7bb64dcb1c5a71fa042f3157b85",
+  },
+  "shared": {
+    "en": "962741306ebc031316b5df99960d4882d175764ba083e1494351e00c1b070abb",
+    "zh-CN": "6c372d68e5856662834c3a6e783ae937aa8db7bb64dcb1c5a71fa042f3157b85",
+  },
+}
+`;
+
+exports[`baseline gr / investor draft, old and current shares / applicant-eu 1`] = `
+{
+  "encoded": "62c90d6af5af34c364ef7180f0d0d5a0b68c5b3c122b1b59a9b955ff89e8791c",
+  "legacy": {
+    "en": "962741306ebc031316b5df99960d4882d175764ba083e1494351e00c1b070abb",
+    "zh-CN": "6c372d68e5856662834c3a6e783ae937aa8db7bb64dcb1c5a71fa042f3157b85",
+  },
+  "newShare": {
+    "en": "962741306ebc031316b5df99960d4882d175764ba083e1494351e00c1b070abb",
+    "zh-CN": "6c372d68e5856662834c3a6e783ae937aa8db7bb64dcb1c5a71fa042f3157b85",
+  },
+  "saved": {
+    "en": "962741306ebc031316b5df99960d4882d175764ba083e1494351e00c1b070abb",
+    "zh-CN": "6c372d68e5856662834c3a6e783ae937aa8db7bb64dcb1c5a71fa042f3157b85",
+  },
+  "shared": {
+    "en": "962741306ebc031316b5df99960d4882d175764ba083e1494351e00c1b070abb",
+    "zh-CN": "6c372d68e5856662834c3a6e783ae937aa8db7bb64dcb1c5a71fa042f3157b85",
+  },
+}
+`;
+
+exports[`baseline gr / investor draft, old and current shares / applicant-greek 1`] = `
+{
+  "encoded": "a5f31323aca9823f9969e51092cf3d9f91003cac3f7e11a44f608d77fc3c147b",
+  "legacy": {
+    "en": "962741306ebc031316b5df99960d4882d175764ba083e1494351e00c1b070abb",
+    "zh-CN": "6c372d68e5856662834c3a6e783ae937aa8db7bb64dcb1c5a71fa042f3157b85",
+  },
+  "newShare": {
+    "en": "962741306ebc031316b5df99960d4882d175764ba083e1494351e00c1b070abb",
+    "zh-CN": "6c372d68e5856662834c3a6e783ae937aa8db7bb64dcb1c5a71fa042f3157b85",
+  },
+  "saved": {
+    "en": "962741306ebc031316b5df99960d4882d175764ba083e1494351e00c1b070abb",
+    "zh-CN": "6c372d68e5856662834c3a6e783ae937aa8db7bb64dcb1c5a71fa042f3157b85",
+  },
+  "shared": {
+    "en": "962741306ebc031316b5df99960d4882d175764ba083e1494351e00c1b070abb",
+    "zh-CN": "6c372d68e5856662834c3a6e783ae937aa8db7bb64dcb1c5a71fa042f3157b85",
+  },
+}
+`;
+
+exports[`baseline gr / investor draft, old and current shares / applicant-stateless 1`] = `
+{
+  "encoded": "62ad44b8cdea5c4a8625d6721aa559cb78b36bcae2f357d17f1f47e4c85f13e2",
+  "legacy": {
+    "en": "82a160b8ac0f6fa1d62c86a5c97536fbf17ce2e9d4cf0c3301c213a03a4481fe",
+    "zh-CN": "40bcc3c218edc0381bcc7a5f13ff64c1431e665408d0af2adf8715255bcafbbe",
+  },
+  "newShare": {
+    "en": "82a160b8ac0f6fa1d62c86a5c97536fbf17ce2e9d4cf0c3301c213a03a4481fe",
+    "zh-CN": "40bcc3c218edc0381bcc7a5f13ff64c1431e665408d0af2adf8715255bcafbbe",
+  },
+  "saved": {
+    "en": "82a160b8ac0f6fa1d62c86a5c97536fbf17ce2e9d4cf0c3301c213a03a4481fe",
+    "zh-CN": "40bcc3c218edc0381bcc7a5f13ff64c1431e665408d0af2adf8715255bcafbbe",
+  },
+  "shared": {
+    "en": "82a160b8ac0f6fa1d62c86a5c97536fbf17ce2e9d4cf0c3301c213a03a4481fe",
+    "zh-CN": "40bcc3c218edc0381bcc7a5f13ff64c1431e665408d0af2adf8715255bcafbbe",
+  },
+}
+`;
+
+exports[`baseline gr / investor draft, old and current shares / applicant-unanswered 1`] = `
+{
+  "encoded": "8afdeefa9e0346eea7c3439431ff00e30d81b867ed7f94241e0aa84622839e32",
+  "legacy": {
+    "en": "daf6311e4199cc7972bbb465965971d7f0381092d14596c4c35f399d7ed28b75",
+    "zh-CN": "81448828950a890c01c6febe25bc009d0a4473845bf898ff402d373d0f37b39d",
+  },
+  "newShare": {
+    "en": "daf6311e4199cc7972bbb465965971d7f0381092d14596c4c35f399d7ed28b75",
+    "zh-CN": "81448828950a890c01c6febe25bc009d0a4473845bf898ff402d373d0f37b39d",
+  },
+  "saved": {
+    "en": "daf6311e4199cc7972bbb465965971d7f0381092d14596c4c35f399d7ed28b75",
+    "zh-CN": "81448828950a890c01c6febe25bc009d0a4473845bf898ff402d373d0f37b39d",
+  },
+  "shared": {
+    "en": "daf6311e4199cc7972bbb465965971d7f0381092d14596c4c35f399d7ed28b75",
+    "zh-CN": "81448828950a890c01c6febe25bc009d0a4473845bf898ff402d373d0f37b39d",
+  },
+}
+`;
+
+exports[`baseline gr / investor draft, old and current shares / crossing-ownership-renewal-missing-e9 1`] = `
+{
+  "encoded": "374e376cd2861fbbbaaba3de2757c2635815f4369b8a023c29b28eba88f97eaa",
+  "legacy": {
+    "en": "8f0c7bda18a8447b0d13c758b0fc35683df179b3541c90914faac4f0f09bf57f",
+    "zh-CN": "e538e843d067fe356d31c801c3dc29bb717cd2dd096ca47b5e440eb2ab79e388",
+  },
+  "newShare": {
+    "en": "8f0c7bda18a8447b0d13c758b0fc35683df179b3541c90914faac4f0f09bf57f",
+    "zh-CN": "e538e843d067fe356d31c801c3dc29bb717cd2dd096ca47b5e440eb2ab79e388",
+  },
+  "saved": {
+    "en": "8f0c7bda18a8447b0d13c758b0fc35683df179b3541c90914faac4f0f09bf57f",
+    "zh-CN": "e538e843d067fe356d31c801c3dc29bb717cd2dd096ca47b5e440eb2ab79e388",
+  },
+  "shared": {
+    "en": "8f0c7bda18a8447b0d13c758b0fc35683df179b3541c90914faac4f0f09bf57f",
+    "zh-CN": "e538e843d067fe356d31c801c3dc29bb717cd2dd096ca47b5e440eb2ab79e388",
+  },
+}
+`;
+
+exports[`baseline gr / investor draft, old and current shares / crossing-ownership-renewal-negative-e9 1`] = `
+{
+  "encoded": "f7f2555d7766400bc0011f4e9e9ba3432bda291d2db71d71a14bc1d17d5e10ff",
+  "legacy": {
+    "en": "436f48645c92101afbb97065d596c156e1b0191a6a5072154f1a28fa802dbe84",
+    "zh-CN": "4b8da33ce18ee6bdd9526d4c4c07bd8fc1d5d6bdbb22bbd3300034eaffa8b4d9",
+  },
+  "newShare": {
+    "en": "436f48645c92101afbb97065d596c156e1b0191a6a5072154f1a28fa802dbe84",
+    "zh-CN": "4b8da33ce18ee6bdd9526d4c4c07bd8fc1d5d6bdbb22bbd3300034eaffa8b4d9",
+  },
+  "saved": {
+    "en": "436f48645c92101afbb97065d596c156e1b0191a6a5072154f1a28fa802dbe84",
+    "zh-CN": "4b8da33ce18ee6bdd9526d4c4c07bd8fc1d5d6bdbb22bbd3300034eaffa8b4d9",
+  },
+  "shared": {
+    "en": "436f48645c92101afbb97065d596c156e1b0191a6a5072154f1a28fa802dbe84",
+    "zh-CN": "4b8da33ce18ee6bdd9526d4c4c07bd8fc1d5d6bdbb22bbd3300034eaffa8b4d9",
+  },
+}
+`;
+
+exports[`baseline gr / investor draft, old and current shares / crossing-renewal-adult-dependant 1`] = `
+{
+  "encoded": "4d061e88601f25585c72685f4d9c373bc05f72ebde062a960bdd487ace4fc6b3",
+  "legacy": {
+    "en": "a5fef90625c2459613f220d02cf0da54897f7b9334a8992b6bf97997cda45aec",
+    "zh-CN": "7223eb34025ac5ffcdf1bb353afbf9fc7babfd5062831606c7497d4652c80da6",
+  },
+  "newShare": {
+    "en": "a5fef90625c2459613f220d02cf0da54897f7b9334a8992b6bf97997cda45aec",
+    "zh-CN": "7223eb34025ac5ffcdf1bb353afbf9fc7babfd5062831606c7497d4652c80da6",
+  },
+  "saved": {
+    "en": "a5fef90625c2459613f220d02cf0da54897f7b9334a8992b6bf97997cda45aec",
+    "zh-CN": "7223eb34025ac5ffcdf1bb353afbf9fc7babfd5062831606c7497d4652c80da6",
+  },
+  "shared": {
+    "en": "a5fef90625c2459613f220d02cf0da54897f7b9334a8992b6bf97997cda45aec",
+    "zh-CN": "7223eb34025ac5ffcdf1bb353afbf9fc7babfd5062831606c7497d4652c80da6",
+  },
+}
+`;
+
+exports[`baseline gr / investor draft, old and current shares / crossing-renewal-current-use 1`] = `
+{
+  "encoded": "e1e584de83968bfa61f854ff055a222b29afe05f1c440a36452e9bc8167ff956",
+  "legacy": {
+    "en": "e1d250a516319172694252273d2fe892371d041e829d87d1efa208627dc7746d",
+    "zh-CN": "28e346d62f4cc4c7b7e4a351eeaf634ee746cc9bbe179c8b2ddbe0f48846dd8d",
+  },
+  "newShare": {
+    "en": "e1d250a516319172694252273d2fe892371d041e829d87d1efa208627dc7746d",
+    "zh-CN": "28e346d62f4cc4c7b7e4a351eeaf634ee746cc9bbe179c8b2ddbe0f48846dd8d",
+  },
+  "saved": {
+    "en": "e1d250a516319172694252273d2fe892371d041e829d87d1efa208627dc7746d",
+    "zh-CN": "28e346d62f4cc4c7b7e4a351eeaf634ee746cc9bbe179c8b2ddbe0f48846dd8d",
+  },
+  "shared": {
+    "en": "e1d250a516319172694252273d2fe892371d041e829d87d1efa208627dc7746d",
+    "zh-CN": "28e346d62f4cc4c7b7e4a351eeaf634ee746cc9bbe179c8b2ddbe0f48846dd8d",
+  },
+}
+`;
+
+exports[`baseline gr / investor draft, old and current shares / crossing-renewal-tourist-lease 1`] = `
+{
+  "encoded": "1be4f2d50414e9b4afafc599bf8f6a76a63af1296b8a1cf4b6bb30700991b5cf",
+  "legacy": {
+    "en": "085d18ade1376e813c735d9745b2956280b7b98da764906c8727ba84cf90a478",
+    "zh-CN": "3d786773a11dbacbb19baddc22c79b5b20f313859cbf51bff3657d8425afe56a",
+  },
+  "newShare": {
+    "en": "085d18ade1376e813c735d9745b2956280b7b98da764906c8727ba84cf90a478",
+    "zh-CN": "3d786773a11dbacbb19baddc22c79b5b20f313859cbf51bff3657d8425afe56a",
+  },
+  "saved": {
+    "en": "085d18ade1376e813c735d9745b2956280b7b98da764906c8727ba84cf90a478",
+    "zh-CN": "3d786773a11dbacbb19baddc22c79b5b20f313859cbf51bff3657d8425afe56a",
+  },
+  "shared": {
+    "en": "085d18ade1376e813c735d9745b2956280b7b98da764906c8727ba84cf90a478",
+    "zh-CN": "3d786773a11dbacbb19baddc22c79b5b20f313859cbf51bff3657d8425afe56a",
+  },
+}
+`;
+
+exports[`baseline gr / investor draft, old and current shares / crossing-renewal-transition-without-loc… 1`] = `
+{
+  "encoded": "a2e6e4ed2753c43ad28b863fb00af97e27b901a26c86b3baa6909d672eed3484",
+  "legacy": {
+    "en": "39460605dab294cdbb2d7bf449cb9a3e7119430a622379bed27a2544920e98d8",
+    "zh-CN": "c0afed483896ce65541355b074f0ef18859b3783cfa50e98ac746a4d293ec701",
+  },
+  "newShare": {
+    "en": "39460605dab294cdbb2d7bf449cb9a3e7119430a622379bed27a2544920e98d8",
+    "zh-CN": "c0afed483896ce65541355b074f0ef18859b3783cfa50e98ac746a4d293ec701",
+  },
+  "saved": {
+    "en": "39460605dab294cdbb2d7bf449cb9a3e7119430a622379bed27a2544920e98d8",
+    "zh-CN": "c0afed483896ce65541355b074f0ef18859b3783cfa50e98ac746a4d293ec701",
+  },
+  "shared": {
+    "en": "39460605dab294cdbb2d7bf449cb9a3e7119430a622379bed27a2544920e98d8",
+    "zh-CN": "c0afed483896ce65541355b074f0ef18859b3783cfa50e98ac746a4d293ec701",
+  },
+}
+`;
+
+exports[`baseline gr / investor draft, old and current shares / initial-before-code 1`] = `
+{
+  "encoded": "4d5964efc81305e4e4c26335acbb05628ce94711c73f43ea13f35d8eb2d35896",
+  "legacy": {
+    "en": "55aebd3007a84a1228ce58279797a26a32c147ef4056c7bc2bbd9cefa4657c17",
+    "zh-CN": "8b357698ea6c56a5c3eca644be09be6b94aa9e52a3875c410b47975519d3430b",
+  },
+  "newShare": {
+    "en": "55aebd3007a84a1228ce58279797a26a32c147ef4056c7bc2bbd9cefa4657c17",
+    "zh-CN": "8b357698ea6c56a5c3eca644be09be6b94aa9e52a3875c410b47975519d3430b",
+  },
+  "saved": {
+    "en": "55aebd3007a84a1228ce58279797a26a32c147ef4056c7bc2bbd9cefa4657c17",
+    "zh-CN": "8b357698ea6c56a5c3eca644be09be6b94aa9e52a3875c410b47975519d3430b",
+  },
+  "shared": {
+    "en": "55aebd3007a84a1228ce58279797a26a32c147ef4056c7bc2bbd9cefa4657c17",
+    "zh-CN": "8b357698ea6c56a5c3eca644be09be6b94aa9e52a3875c410b47975519d3430b",
+  },
+}
+`;
+
+exports[`baseline gr / investor draft, old and current shares / initial-current 1`] = `
+{
+  "encoded": "4a27d742ede96baacf98dfe05beab73bea7a1bf99e1ca60ddfffd4a4c911b551",
+  "legacy": {
+    "en": "b57f589e676972705e608e6dd889ed908077b824db513af4b630b2a8bd7c7164",
+    "zh-CN": "e10fbafa4173dd29198f7a4f431e1940510da83bd6dda1ebba9ecde06b071bf3",
+  },
+  "newShare": {
+    "en": "b57f589e676972705e608e6dd889ed908077b824db513af4b630b2a8bd7c7164",
+    "zh-CN": "e10fbafa4173dd29198f7a4f431e1940510da83bd6dda1ebba9ecde06b071bf3",
+  },
+  "saved": {
+    "en": "b57f589e676972705e608e6dd889ed908077b824db513af4b630b2a8bd7c7164",
+    "zh-CN": "e10fbafa4173dd29198f7a4f431e1940510da83bd6dda1ebba9ecde06b071bf3",
+  },
+  "shared": {
+    "en": "b57f589e676972705e608e6dd889ed908077b824db513af4b630b2a8bd7c7164",
+    "zh-CN": "e10fbafa4173dd29198f7a4f431e1940510da83bd6dda1ebba9ecde06b071bf3",
+  },
+}
+`;
+
+exports[`baseline gr / investor draft, old and current shares / initial-earlier-completed 1`] = `
+{
+  "encoded": "557c96069ac2991c01e5eedf9dfcacfaf476443bb56c27c7aafc36c651fbe83d",
+  "legacy": {
+    "en": "ed613fa1697696c07d8aa9a54fb6821daae51d648babee600be633af9ff664b7",
+    "zh-CN": "8ca7210eed947af7c6f37618ac6a904d7cc1bf878424f67fc3cb38702055d177",
+  },
+  "newShare": {
+    "en": "ed613fa1697696c07d8aa9a54fb6821daae51d648babee600be633af9ff664b7",
+    "zh-CN": "8ca7210eed947af7c6f37618ac6a904d7cc1bf878424f67fc3cb38702055d177",
+  },
+  "saved": {
+    "en": "ed613fa1697696c07d8aa9a54fb6821daae51d648babee600be633af9ff664b7",
+    "zh-CN": "8ca7210eed947af7c6f37618ac6a904d7cc1bf878424f67fc3cb38702055d177",
+  },
+  "shared": {
+    "en": "ed613fa1697696c07d8aa9a54fb6821daae51d648babee600be633af9ff664b7",
+    "zh-CN": "8ca7210eed947af7c6f37618ac6a904d7cc1bf878424f67fc3cb38702055d177",
+  },
+}
+`;
+
+exports[`baseline gr / investor draft, old and current shares / investor-unselected 1`] = `
+{
+  "encoded": "ba305dffd69152c292d5e41bf0b24bb2700941048a96e2a60f38e54a36b9a654",
+  "legacy": {
+    "en": "fd3d9e7b9d0c04b01664968bac100f4590dbda95bf865e61c1a49c3bd30936c4",
+    "zh-CN": "cd7ed72fa986d90fb110651616eee1e8e68549f9f727018ce3dc9349c28a6689",
+  },
+  "newShare": {
+    "en": "fd3d9e7b9d0c04b01664968bac100f4590dbda95bf865e61c1a49c3bd30936c4",
+    "zh-CN": "cd7ed72fa986d90fb110651616eee1e8e68549f9f727018ce3dc9349c28a6689",
+  },
+  "saved": {
+    "en": "fd3d9e7b9d0c04b01664968bac100f4590dbda95bf865e61c1a49c3bd30936c4",
+    "zh-CN": "cd7ed72fa986d90fb110651616eee1e8e68549f9f727018ce3dc9349c28a6689",
+  },
+  "shared": {
+    "en": "fd3d9e7b9d0c04b01664968bac100f4590dbda95bf865e61c1a49c3bd30936c4",
+    "zh-CN": "cd7ed72fa986d90fb110651616eee1e8e68549f9f727018ce3dc9349c28a6689",
+  },
+}
+`;
+
+exports[`baseline gr / investor draft, old and current shares / renewal-open-before-decision 1`] = `
+{
+  "encoded": "77c1e48ea393789c05724ed5ea7ae35a1598852c642b186e0a7fd2530a9b0087",
+  "legacy": {
+    "en": "4c9b71e647549d50fc052719e16f61a2273d00f1413e393a3491d11e60886337",
+    "zh-CN": "4651ababd0ae3633b02354d7c7aab56f967b35ca3ddbbfbc00e1767dda278e69",
+  },
+  "newShare": {
+    "en": "4c9b71e647549d50fc052719e16f61a2273d00f1413e393a3491d11e60886337",
+    "zh-CN": "4651ababd0ae3633b02354d7c7aab56f967b35ca3ddbbfbc00e1767dda278e69",
+  },
+  "saved": {
+    "en": "4c9b71e647549d50fc052719e16f61a2273d00f1413e393a3491d11e60886337",
+    "zh-CN": "4651ababd0ae3633b02354d7c7aab56f967b35ca3ddbbfbc00e1767dda278e69",
+  },
+  "shared": {
+    "en": "4c9b71e647549d50fc052719e16f61a2273d00f1413e393a3491d11e60886337",
+    "zh-CN": "4651ababd0ae3633b02354d7c7aab56f967b35ca3ddbbfbc00e1767dda278e69",
+  },
+}
+`;
+
+exports[`baseline gr / investor draft, old and current shares / review159-6-crossing-ownership-renewal 1`] = `
+{
+  "encoded": "235e2a7f4682bf475d9164a3b54d1cc3cea44cbf1b656972b33a4a81be209556",
+  "legacy": {
+    "en": "e1d250a516319172694252273d2fe892371d041e829d87d1efa208627dc7746d",
+    "zh-CN": "28e346d62f4cc4c7b7e4a351eeaf634ee746cc9bbe179c8b2ddbe0f48846dd8d",
+  },
+  "newShare": {
+    "en": "e1d250a516319172694252273d2fe892371d041e829d87d1efa208627dc7746d",
+    "zh-CN": "28e346d62f4cc4c7b7e4a351eeaf634ee746cc9bbe179c8b2ddbe0f48846dd8d",
+  },
+  "saved": {
+    "en": "e1d250a516319172694252273d2fe892371d041e829d87d1efa208627dc7746d",
+    "zh-CN": "28e346d62f4cc4c7b7e4a351eeaf634ee746cc9bbe179c8b2ddbe0f48846dd8d",
+  },
+  "shared": {
+    "en": "e1d250a516319172694252273d2fe892371d041e829d87d1efa208627dc7746d",
+    "zh-CN": "28e346d62f4cc4c7b7e4a351eeaf634ee746cc9bbe179c8b2ddbe0f48846dd8d",
+  },
+}
+`;
+
+exports[`baseline gr / investor draft, old and current shares / stage-unanswered 1`] = `
+{
+  "encoded": "53d0a74db5b7ad891e4fc5c6bf5e600cd9c4e88567dcbeec881a2e78fc6b8dc0",
+  "legacy": {
+    "en": "c3150b4f1d1c699328e1304e9a52ab98daf5aaeebf203f40e8ed2f5d5051a8e1",
+    "zh-CN": "face1bb6422f15bce4a67cad5e1720cd8dd5b032e9bbf28a7556ca1587f16c2e",
+  },
+  "newShare": {
+    "en": "c3150b4f1d1c699328e1304e9a52ab98daf5aaeebf203f40e8ed2f5d5051a8e1",
+    "zh-CN": "face1bb6422f15bce4a67cad5e1720cd8dd5b032e9bbf28a7556ca1587f16c2e",
+  },
+  "saved": {
+    "en": "c3150b4f1d1c699328e1304e9a52ab98daf5aaeebf203f40e8ed2f5d5051a8e1",
+    "zh-CN": "face1bb6422f15bce4a67cad5e1720cd8dd5b032e9bbf28a7556ca1587f16c2e",
+  },
+  "shared": {
+    "en": "c3150b4f1d1c699328e1304e9a52ab98daf5aaeebf203f40e8ed2f5d5051a8e1",
+    "zh-CN": "face1bb6422f15bce4a67cad5e1720cd8dd5b032e9bbf28a7556ca1587f16c2e",
+  },
+}
+`;
+
+exports[`baseline gr / task 159 engine, old draft and share / all-pathways 1`] = `
+{
+  "direct": "9e1bb66b7c910b21e727639dedf69c49875ad8283be02b07d3cf800e7ee27579",
+  "legacy": "5e3209608ac0473520142a54d7906332a2ab6bb02dc3978acddd0ef12c5d47ac",
+  "saved": "5e3209608ac0473520142a54d7906332a2ab6bb02dc3978acddd0ef12c5d47ac",
+  "shared": "5e3209608ac0473520142a54d7906332a2ab6bb02dc3978acddd0ef12c5d47ac",
+}
+`;
+
+exports[`baseline gr / task 159 engine, old draft and share / all-pathways-before-code 1`] = `
+{
+  "direct": "e5dcc273084bdb75b8cc9850647b4f4d5235724fd57b9b4cea6e333df7acafe4",
+  "legacy": "b652096e814ca1f6403e90aeeb618e68497851334cda061d2f2e5e544d7702a4",
+  "saved": "b652096e814ca1f6403e90aeeb618e68497851334cda061d2f2e5e544d7702a4",
+  "shared": "b652096e814ca1f6403e90aeeb618e68497851334cda061d2f2e5e544d7702a4",
+}
+`;
+
+exports[`baseline gr / task 159 engine, old draft and share / all-pathways-before-reform 1`] = `
+{
+  "direct": "b88e7d74d3d8209529205f8487cb43a72c1f3e88f65a63181772e73471b75d7c",
+  "legacy": "8376ffc48be17de72608b4379184a12128eac8463c6ba9aeb36d4691258b7a1b",
+  "saved": "8376ffc48be17de72608b4379184a12128eac8463c6ba9aeb36d4691258b7a1b",
+  "shared": "8376ffc48be17de72608b4379184a12128eac8463c6ba9aeb36d4691258b7a1b",
+}
+`;
+
+exports[`baseline gr / task 159 engine, old draft and share / all-pathways-eea-swiss 1`] = `
+{
+  "direct": "f3f7b0dd10fd0494ff48db7f0dbe7bee92cd9762b90bd63e3101cbeed48ff94e",
+  "legacy": "83ef5507abe19aeebfa862d144f4beea7971f55fccce012804bcc298b931cb39",
+  "saved": "83ef5507abe19aeebfa862d144f4beea7971f55fccce012804bcc298b931cb39",
+  "shared": "83ef5507abe19aeebfa862d144f4beea7971f55fccce012804bcc298b931cb39",
+}
+`;
+
+exports[`baseline gr / task 159 engine, old draft and share / all-pathways-eu 1`] = `
+{
+  "direct": "f3f7b0dd10fd0494ff48db7f0dbe7bee92cd9762b90bd63e3101cbeed48ff94e",
+  "legacy": "83ef5507abe19aeebfa862d144f4beea7971f55fccce012804bcc298b931cb39",
+  "saved": "83ef5507abe19aeebfa862d144f4beea7971f55fccce012804bcc298b931cb39",
+  "shared": "83ef5507abe19aeebfa862d144f4beea7971f55fccce012804bcc298b931cb39",
+}
+`;
+
+exports[`baseline gr / task 159 engine, old draft and share / all-pathways-greek 1`] = `
+{
+  "direct": "3ab2fdee9b8bb57e491ac4e8f57bf48ece7fee2ccb8c96641a761948022fc407",
+  "legacy": "506fc9d12dcb3352160e2e96bba383ce0ea93edbd36a7f5fd7c69c30c62eb5d5",
+  "saved": "506fc9d12dcb3352160e2e96bba383ce0ea93edbd36a7f5fd7c69c30c62eb5d5",
+  "shared": "506fc9d12dcb3352160e2e96bba383ce0ea93edbd36a7f5fd7c69c30c62eb5d5",
+}
+`;
+
+exports[`baseline gr / task 159 engine, old draft and share / all-pathways-stateless 1`] = `
+{
+  "direct": "9e1bb66b7c910b21e727639dedf69c49875ad8283be02b07d3cf800e7ee27579",
+  "legacy": "5e3209608ac0473520142a54d7906332a2ab6bb02dc3978acddd0ef12c5d47ac",
+  "saved": "5e3209608ac0473520142a54d7906332a2ab6bb02dc3978acddd0ef12c5d47ac",
+  "shared": "5e3209608ac0473520142a54d7906332a2ab6bb02dc3978acddd0ef12c5d47ac",
+}
+`;
+
+exports[`baseline gr / task 159 engine, old draft and share / completed-abroad-incomplete-cover 1`] = `
+{
+  "direct": "3cbc3fae12bb56b006de71dd8474464c01c93c9106154c48f529b5f80055c641",
+  "legacy": "d8dea0c26a103ec22540daf3a2617d5cdadbfd8923e1f98fd4c5ad04c7953b79",
+  "saved": "d8dea0c26a103ec22540daf3a2617d5cdadbfd8923e1f98fd4c5ad04c7953b79",
+  "shared": "d8dea0c26a103ec22540daf3a2617d5cdadbfd8923e1f98fd4c5ad04c7953b79",
+}
+`;
+
+exports[`baseline gr / task 159 engine, old draft and share / completed-abroad-insured 1`] = `
+{
+  "direct": "980eeabca3e232a964d12cec79cf572fa9d80176824c8140d1d5e237f13ff67e",
+  "legacy": "7ebff183e58b9e7d32f96718cbf095d4bc31116685a6a78b65109d3e48134f9e",
+  "saved": "7ebff183e58b9e7d32f96718cbf095d4bc31116685a6a78b65109d3e48134f9e",
+  "shared": "7ebff183e58b9e7d32f96718cbf095d4bc31116685a6a78b65109d3e48134f9e",
+}
+`;
+
+exports[`baseline gr / task 159 engine, old draft and share / completed-abroad-no-answer 1`] = `
+{
+  "direct": "3cbc3fae12bb56b006de71dd8474464c01c93c9106154c48f529b5f80055c641",
+  "legacy": "d8dea0c26a103ec22540daf3a2617d5cdadbfd8923e1f98fd4c5ad04c7953b79",
+  "saved": "d8dea0c26a103ec22540daf3a2617d5cdadbfd8923e1f98fd4c5ad04c7953b79",
+  "shared": "d8dea0c26a103ec22540daf3a2617d5cdadbfd8923e1f98fd4c5ad04c7953b79",
+}
+`;
+
+exports[`baseline gr / task 159 engine, old draft and share / completed-abroad-uninsured 1`] = `
+{
+  "direct": "2737b00f8838d692bda97f96e5ee6e5619a12fbd31006cba077e80a59b8ea544",
+  "legacy": "c93312d2fd48294f7ef63cb449a7325ad72fffafd8d15175d29486278d6f1aaa",
+  "saved": "c93312d2fd48294f7ef63cb449a7325ad72fffafd8d15175d29486278d6f1aaa",
+  "shared": "c93312d2fd48294f7ef63cb449a7325ad72fffafd8d15175d29486278d6f1aaa",
+}
+`;
+
+exports[`baseline gr / task 159 engine, old draft and share / earlier-completed-unknown-count 1`] = `
+{
+  "direct": "baf8415d13471d6cbd4bbeed2955bd9cbd3687afdcaf993f08c5b0755aa393da",
+  "legacy": "3e0bdcccb3410e7b14ce8fcecaec3333fc23d5b994a861bdd4ec94ba09264b6f",
+  "saved": "3e0bdcccb3410e7b14ce8fcecaec3333fc23d5b994a861bdd4ec94ba09264b6f",
+  "shared": "3e0bdcccb3410e7b14ce8fcecaec3333fc23d5b994a861bdd4ec94ba09264b6f",
+}
+`;
+
+exports[`baseline gr / task 159 engine, old draft and share / file-abroad-before-circular 1`] = `
+{
+  "direct": "944cd1927c48f7b973d8619140e3b533f8be3b644f0af6274c3c698b7644d870",
+  "legacy": "6bee6a28e4e6ccf6acfb07e4b312da8d786370f638d5130b4ab6884d7e969a68",
+  "saved": "6bee6a28e4e6ccf6acfb07e4b312da8d786370f638d5130b4ab6884d7e969a68",
+  "shared": "6bee6a28e4e6ccf6acfb07e4b312da8d786370f638d5130b4ab6884d7e969a68",
+}
+`;
+
+exports[`baseline gr / task 159 engine, old draft and share / file-abroad-on-circular 1`] = `
+{
+  "direct": "67c48413224d1dc23d8f0beff0004903c770083f949cd565b891b6ef4254d95e",
+  "legacy": "f9f1ed2f144926133f873acb5277c205d49f09d532430dfe1fcfaf73a82a04e9",
+  "saved": "f9f1ed2f144926133f873acb5277c205d49f09d532430dfe1fcfaf73a82a04e9",
+  "shared": "f9f1ed2f144926133f873acb5277c205d49f09d532430dfe1fcfaf73a82a04e9",
+}
+`;
+
+exports[`baseline gr / task 159 engine, old draft and share / filed-abroad-deadline-no-completion 1`] = `
+{
+  "direct": "2be4579d35e1376a6ad9beb99df9bb1d07ff8cdb0ec50a0264f448032c2568ad",
+  "legacy": "cd8c16b4577155d2e4a8361778344c924142881615ff01a7eab6f7890717b2ce",
+  "saved": "cd8c16b4577155d2e4a8361778344c924142881615ff01a7eab6f7890717b2ce",
+  "shared": "cd8c16b4577155d2e4a8361778344c924142881615ff01a7eab6f7890717b2ce",
+}
+`;
+
+exports[`baseline gr / task 159 engine, old draft and share / filed-abroad-future-completion 1`] = `
+{
+  "direct": "d35ef127604c0e5b7be398a164e7d7497d6c7b9927dc29707a02b291bc3ff5bc",
+  "legacy": "bfbf646f0541a32da113b1613a0e8b561ba4941053400077d442a9a2fb8b7bb0",
+  "saved": "bfbf646f0541a32da113b1613a0e8b561ba4941053400077d442a9a2fb8b7bb0",
+  "shared": "bfbf646f0541a32da113b1613a0e8b561ba4941053400077d442a9a2fb8b7bb0",
+}
+`;
+
+exports[`baseline gr / task 159 engine, old draft and share / filed-abroad-missing-cover 1`] = `
+{
+  "direct": "2be4579d35e1376a6ad9beb99df9bb1d07ff8cdb0ec50a0264f448032c2568ad",
+  "legacy": "cd8c16b4577155d2e4a8361778344c924142881615ff01a7eab6f7890717b2ce",
+  "saved": "cd8c16b4577155d2e4a8361778344c924142881615ff01a7eab6f7890717b2ce",
+  "shared": "cd8c16b4577155d2e4a8361778344c924142881615ff01a7eab6f7890717b2ce",
+}
+`;
+
+exports[`baseline gr / task 159 engine, old draft and share / filed-abroad-overdue-no-completion 1`] = `
+{
+  "direct": "1b578398eafc3f165eb672b31c8ae4302e0460c68c2a2246ac24372096c2ae5f",
+  "legacy": "0d498ac21b8b7b0165e0a10b92d62db021e6cdb9d36be2fde78060dc4c973d33",
+  "saved": "0d498ac21b8b7b0165e0a10b92d62db021e6cdb9d36be2fde78060dc4c973d33",
+  "shared": "0d498ac21b8b7b0165e0a10b92d62db021e6cdb9d36be2fde78060dc4c973d33",
+}
+`;
+
+exports[`baseline gr / task 159 engine, old draft and share / initial 1`] = `
+{
+  "direct": "b43f8bcfdb3182486b3f8464035a2728802d7adb8fc9d475f7b15e5ee04b0670",
+  "legacy": "7b9a8db3901bc1c0c6b4c351c819ac96ada4859dfbef448991e974701e29c6e1",
+  "saved": "7b9a8db3901bc1c0c6b4c351c819ac96ada4859dfbef448991e974701e29c6e1",
+  "shared": "7b9a8db3901bc1c0c6b4c351c819ac96ada4859dfbef448991e974701e29c6e1",
+}
+`;
+
+exports[`baseline gr / task 159 engine, old draft and share / initial-foreign-cover-unspecified 1`] = `
+{
+  "direct": "0bd12e2745c4a5d48266ca0422976ee75b62d2cbc0480a635bc265d58485c401",
+  "legacy": "67108979307c034d4944bd08475102a97508328011ce2db16bcaab07f04f71c8",
+  "saved": "67108979307c034d4944bd08475102a97508328011ce2db16bcaab07f04f71c8",
+  "shared": "67108979307c034d4944bd08475102a97508328011ce2db16bcaab07f04f71c8",
+}
+`;
+
+exports[`baseline gr / task 159 engine, old draft and share / initial-foreign-express-cover 1`] = `
+{
+  "direct": "b43f8bcfdb3182486b3f8464035a2728802d7adb8fc9d475f7b15e5ee04b0670",
+  "legacy": "7b9a8db3901bc1c0c6b4c351c819ac96ada4859dfbef448991e974701e29c6e1",
+  "saved": "7b9a8db3901bc1c0c6b4c351c819ac96ada4859dfbef448991e974701e29c6e1",
+  "shared": "7b9a8db3901bc1c0c6b4c351c819ac96ada4859dfbef448991e974701e29c6e1",
+}
+`;
+
+exports[`baseline gr / task 159 engine, old draft and share / initial-no-insurance 1`] = `
+{
+  "direct": "0bd12e2745c4a5d48266ca0422976ee75b62d2cbc0480a635bc265d58485c401",
+  "legacy": "67108979307c034d4944bd08475102a97508328011ce2db16bcaab07f04f71c8",
+  "saved": "67108979307c034d4944bd08475102a97508328011ce2db16bcaab07f04f71c8",
+  "shared": "67108979307c034d4944bd08475102a97508328011ce2db16bcaab07f04f71c8",
+}
+`;
+
+exports[`baseline gr / task 159 engine, old draft and share / lawyer-before-decision 1`] = `
+{
+  "direct": "723ab7527cfa5b0004a4464d6dba428b9d816002e016e14eaa6510eddc3b8440",
+  "legacy": "bf782018df8d8051f0072e9cd5f673ebbe9aeea633fbc952102bbfba2c2c8259",
+  "saved": "bf782018df8d8051f0072e9cd5f673ebbe9aeea633fbc952102bbfba2c2c8259",
+  "shared": "bf782018df8d8051f0072e9cd5f673ebbe9aeea633fbc952102bbfba2c2c8259",
+}
+`;
+
+exports[`baseline gr / task 159 engine, old draft and share / no-investor-stage 1`] = `
+{
+  "direct": "e322c96fad12b27cab65a353e226cd0be057b223d6615e537a783a73c11a463f",
+  "legacy": "c3150b4f1d1c699328e1304e9a52ab98daf5aaeebf203f40e8ed2f5d5051a8e1",
+  "saved": "c3150b4f1d1c699328e1304e9a52ab98daf5aaeebf203f40e8ed2f5d5051a8e1",
+  "shared": "c3150b4f1d1c699328e1304e9a52ab98daf5aaeebf203f40e8ed2f5d5051a8e1",
+}
+`;
+
+exports[`baseline gr / task 159 engine, old draft and share / receipt-before-guidance 1`] = `
+{
+  "direct": "9952ed3c08caf2004908918d27895431e978a81f6d79eb7c454252ae58a80106",
+  "legacy": "45f24217f7733a54ae09826c4d7e918f276de0bb3c95ba43982a393cea280fb2",
+  "saved": "45f24217f7733a54ae09826c4d7e918f276de0bb3c95ba43982a393cea280fb2",
+  "shared": "45f24217f7733a54ae09826c4d7e918f276de0bb3c95ba43982a393cea280fb2",
+}
+`;
+
+exports[`baseline gr / task 159 engine, old draft and share / receipt-on-decision 1`] = `
+{
+  "direct": "8f7c34a340fd20ef67887fc81f1a2c07b40a7052c5592e67dbcbed19914ff9f2",
+  "legacy": "4fd01e222f1a8e074308a8cc3e22aa88f844682079af871b09558be8ac80b56b",
+  "saved": "4fd01e222f1a8e074308a8cc3e22aa88f844682079af871b09558be8ac80b56b",
+  "shared": "4fd01e222f1a8e074308a8cc3e22aa88f844682079af871b09558be8ac80b56b",
+}
+`;
+
+exports[`baseline gr / task 159 engine, old draft and share / receipt-on-guidance 1`] = `
+{
+  "direct": "723ab7527cfa5b0004a4464d6dba428b9d816002e016e14eaa6510eddc3b8440",
+  "legacy": "bf782018df8d8051f0072e9cd5f673ebbe9aeea633fbc952102bbfba2c2c8259",
+  "saved": "bf782018df8d8051f0072e9cd5f673ebbe9aeea633fbc952102bbfba2c2c8259",
+  "shared": "bf782018df8d8051f0072e9cd5f673ebbe9aeea633fbc952102bbfba2c2c8259",
+}
+`;
+
+exports[`baseline gr / task 159 engine, old draft and share / renewal 1`] = `
+{
+  "direct": "fc0dee4b4b2e3487529ee4acba027f058a879823b705559fb69309086e9ccf7a",
+  "legacy": "718c41452283f8ee206b0c6df768ae0284a997db6258f616fc5baaa3bf122627",
+  "saved": "718c41452283f8ee206b0c6df768ae0284a997db6258f616fc5baaa3bf122627",
+  "shared": "718c41452283f8ee206b0c6df768ae0284a997db6258f616fc5baaa3bf122627",
+}
+`;
+
+exports[`baseline gr / task 159 engine, old draft and share / renewal-before-insurance-decision 1`] = `
+{
+  "direct": "fce72333dc48ed779585918cd404172caae2d87a64ccf448b36892706fab4bec",
+  "legacy": "aff480c2f8561e1edcc7ee06c3e3f92636ddd5998173152ae0a4b88607841b1b",
+  "saved": "aff480c2f8561e1edcc7ee06c3e3f92636ddd5998173152ae0a4b88607841b1b",
+  "shared": "aff480c2f8561e1edcc7ee06c3e3f92636ddd5998173152ae0a4b88607841b1b",
+}
+`;
+
+exports[`baseline gr / task 159 engine, old draft and share / renewal-gap-standard-term 1`] = `
+{
+  "direct": "98f25b518bc18e4aa218cb3a22f78a82b37464c6877475ef9b7df5cd4d3eb3aa",
+  "legacy": "b7b8be1ca91dbb669eb6c8f67567820b14d6d3217856e885317c8150e4ae4743",
+  "saved": "b7b8be1ca91dbb669eb6c8f67567820b14d6d3217856e885317c8150e4ae4743",
+  "shared": "b7b8be1ca91dbb669eb6c8f67567820b14d6d3217856e885317c8150e4ae4743",
+}
+`;
+
+exports[`baseline gr / task 159 engine, old draft and share / renewal-on-insurance-decision 1`] = `
+{
+  "direct": "58f3d9567f6a14e2ab0b1b7c76325ffed6000c254e072b09b7e253e649a2a4ee",
+  "legacy": "89a62b2654e7a8ff19540f0af25bc0a8abb32065da5c94ed34abad9d1625deb7",
+  "saved": "89a62b2654e7a8ff19540f0af25bc0a8abb32065da5c94ed34abad9d1625deb7",
+  "shared": "89a62b2654e7a8ff19540f0af25bc0a8abb32065da5c94ed34abad9d1625deb7",
+}
+`;
+
+exports[`baseline gr / task 159 engine, old draft and share / transition-early-filing 1`] = `
+{
+  "direct": "9a3cc01033544957e95933ab64b8f7d4d16a8e839403332195150998b29f5829",
+  "legacy": "8f0c835922c4cf8880d8b62809b86edef70cff22bc6f0cd178cc477008c55871",
+  "saved": "8f0c835922c4cf8880d8b62809b86edef70cff22bc6f0cd178cc477008c55871",
+  "shared": "8f0c835922c4cf8880d8b62809b86edef70cff22bc6f0cd178cc477008c55871",
+}
+`;
+
+exports[`baseline gr / task 159 engine, old draft and share / transition-high-replacement 1`] = `
+{
+  "direct": "b95a56459f197243ce485613c6b04728c3bac8d2fd93086fd76e6dcdffc63f1b",
+  "legacy": "42d7e1e68931f93ec78b8e2b8224607e0d2427d20b97fec8b723230f6e1c7347",
+  "saved": "42d7e1e68931f93ec78b8e2b8224607e0d2427d20b97fec8b723230f6e1c7347",
+  "shared": "42d7e1e68931f93ec78b8e2b8224607e0d2427d20b97fec8b723230f6e1c7347",
+}
+`;
+
+exports[`baseline gr / task 159 engine, old draft and share / transition-high-two-properties 1`] = `
+{
+  "direct": "e9b1b0f0f42acc5918657d6f23c895793aef7967d5900dfb551665bc6d8b3b67",
+  "legacy": "cf4faa5108aaae5aef5a7bc092c73b44b2eb9f8df5f2b9199d253747b8ddaf38",
+  "saved": "cf4faa5108aaae5aef5a7bc092c73b44b2eb9f8df5f2b9199d253747b8ddaf38",
+  "shared": "cf4faa5108aaae5aef5a7bc092c73b44b2eb9f8df5f2b9199d253747b8ddaf38",
+}
+`;
+
+exports[`baseline gr / task 159 engine, old draft and share / transition-late-closing 1`] = `
+{
+  "direct": "e9b1b0f0f42acc5918657d6f23c895793aef7967d5900dfb551665bc6d8b3b67",
+  "legacy": "cf4faa5108aaae5aef5a7bc092c73b44b2eb9f8df5f2b9199d253747b8ddaf38",
+  "saved": "cf4faa5108aaae5aef5a7bc092c73b44b2eb9f8df5f2b9199d253747b8ddaf38",
+  "shared": "cf4faa5108aaae5aef5a7bc092c73b44b2eb9f8df5f2b9199d253747b8ddaf38",
+}
+`;
+
+exports[`baseline gr / task 159 engine, old draft and share / transition-ordinary 1`] = `
+{
+  "direct": "b95a56459f197243ce485613c6b04728c3bac8d2fd93086fd76e6dcdffc63f1b",
+  "legacy": "42d7e1e68931f93ec78b8e2b8224607e0d2427d20b97fec8b723230f6e1c7347",
+  "saved": "42d7e1e68931f93ec78b8e2b8224607e0d2427d20b97fec8b723230f6e1c7347",
+  "shared": "42d7e1e68931f93ec78b8e2b8224607e0d2427d20b97fec8b723230f6e1c7347",
+}
+`;
+
+exports[`baseline gr / task 159 engine, old draft and share / transition-other-replacement 1`] = `
+{
+  "direct": "b95a56459f197243ce485613c6b04728c3bac8d2fd93086fd76e6dcdffc63f1b",
+  "legacy": "42d7e1e68931f93ec78b8e2b8224607e0d2427d20b97fec8b723230f6e1c7347",
+  "saved": "42d7e1e68931f93ec78b8e2b8224607e0d2427d20b97fec8b723230f6e1c7347",
+  "shared": "42d7e1e68931f93ec78b8e2b8224607e0d2427d20b97fec8b723230f6e1c7347",
+}
+`;
+
+exports[`baseline gr / task 159 engine, old draft and share / transition-unknown-property-count 1`] = `
+{
+  "direct": "b95a56459f197243ce485613c6b04728c3bac8d2fd93086fd76e6dcdffc63f1b",
+  "legacy": "42d7e1e68931f93ec78b8e2b8224607e0d2427d20b97fec8b723230f6e1c7347",
+  "saved": "42d7e1e68931f93ec78b8e2b8224607e0d2427d20b97fec8b723230f6e1c7347",
+  "shared": "42d7e1e68931f93ec78b8e2b8224607e0d2427d20b97fec8b723230f6e1c7347",
+}
+`;

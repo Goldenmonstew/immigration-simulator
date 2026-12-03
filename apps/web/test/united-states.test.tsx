@@ -8,9 +8,10 @@ import {
 import { usePathname } from 'next/navigation';
 import { unitedStatesFull2026_11 } from '@uk-immigration/policy-data';
 import { afterEach, expect, test, vi } from 'vitest';
+import { expectBaseline, fingerprint } from './baseline';
 import legacyImmigrantLinks from './fixtures/united-states-legacy-links.json';
-import review166Main from './fixtures/united-states-review166-main.json';
-import review1663Main from './fixtures/united-states-review166-3-main.json';
+import review166Inputs from './fixtures/united-states-review166-inputs.json';
+import review1663Inputs from './fixtures/united-states-review166-3-inputs.json';
 import { storedReadbackCases } from './readback-cases';
 import UnitedStatesPage from '../app/united-states/page';
 import UnitedStatesPolicyPage from '../app/united-states/policy/page';
@@ -1724,7 +1725,7 @@ test('task 166: the EB-5 policy note distinguishes postmarks and annual regional
   expect(zh).toContain('区域中心另有按财政年度缴交的年费');
 });
 
-// Links and expected findings were generated from origin/main at f118aa57.
+// Replay the links from before the EB-5 filing-date changes.
 const review166FeeRanges: Record<string, [string, string]> = {
   'I-829 separate on the effective date': ['3,750', '5,000'],
   'I-829 separate without a principal date': ['3,750', '5,000'],
@@ -1733,58 +1734,44 @@ const review166FeeRanges: Record<string, [string, string]> = {
   'I-526E initial after the rule': ['4,675', '8,950'],
   'I-526 standalone after the rule': ['3,675', '7,615'],
 };
-test.each(review166Main)(
-  'task 166 preserves main’s checks for $name except for the reviewed changes',
-  (baseline) => {
-    const expectedChecks = Object.fromEntries(
-      baseline.checks.split(' ').map((check) => check.split('=')),
-    );
-    const separate = baseline.name === 'I-829 separate on the effective date';
-    const range = review166FeeRanges[baseline.name];
-    const ambiguous =
-      baseline.name === 'EB-5 legacy amendment answer after the rule';
-    if (separate) expectedChecks['US-TIME-CONDITIONS-FILING'] = 'MET';
-    if (range) {
-      const id = baseline.name.startsWith('I-829') ? 'I829' : 'EB5-PETITION';
-      expectedChecks[`US-C44-${id}`] = 'UNKNOWN';
-    }
-    if (ambiguous) expectedChecks['US-C44-EB5-PETITION'] = 'UNKNOWN';
-
-    const { result } = readPageResult(us, 'en', baseline.link);
+test.each(review166Inputs)(
+  'baseline us / EB-5 old share assessment / $name',
+  ({ name, link }) => {
+    const separate = name === 'I-829 separate on the effective date';
+    const range = review166FeeRanges[name];
+    const ambiguous = name === 'EB-5 legacy amendment answer after the rule';
+    const { result } = readPageResult(us, 'en', link);
     const pathway = result?.columns[0].pathways[0] as UsFullPathway | undefined;
     expect(pathway).toBeDefined();
-    expect(pathway!.status).toBe(separate ? 'MET' : baseline.status);
-    expect(pathway!.approvalStatus).toBe(
-      separate ? 'MET' : baseline.approvalStatus,
-    );
-    expect(pathway!.earliestDate).toBe(
-      separate ? '2026-11-30' : baseline.earliestDate,
-    );
-    expect(pathway!.approvalEarliestDate).toBe(
-      separate ? '2026-11-30' : baseline.approvalEarliestDate,
-    );
-    expect(
-      Object.fromEntries(pathway!.checks.map(({ id, status }) => [id, status])),
-    ).toEqual(expectedChecks);
+    if (separate) {
+      expect(pathway).toMatchObject({
+        status: 'MET', approvalStatus: 'MET',
+        earliestDate: '2026-11-30', approvalEarliestDate: '2026-11-30',
+      });
+      expect(pathway!.checks.find(({ id }) => id === 'US-TIME-CONDITIONS-FILING')?.status).toBe('MET');
+    }
     const fee = pathway!.checks.find(
       ({ id }) => id === 'US-C44-I829' || id === 'US-C44-EB5-PETITION',
     );
     if (range) {
       const [old, current] = range;
-      expect(fee?.explanation).toMatch(
-        new RegExp(`postmark.*USD ${old}.*USD ${current}`),
-      );
+      expect(fee).toMatchObject({
+        status: 'UNKNOWN',
+        explanation: expect.stringMatching(new RegExp(`postmark.*USD ${old}.*USD ${current}`)),
+      });
     } else if (ambiguous) {
-      expect(fee?.explanation).toMatch(/I-526E.*USD 7,775.*I-527.*USD 10,330/);
+      expect(fee).toMatchObject({
+        status: 'UNKNOWN',
+        explanation: expect.stringMatching(/I-526E.*USD 7,775.*I-527.*USD 10,330/),
+      });
       expect(fee?.explanation).toContain('USD 3,675');
-    } else {
-      expect(fee?.explanation).toBe(baseline.fee);
     }
+    expectBaseline(fingerprint(result));
   },
 );
 
 test('review166-1: the regional center amendment questions and share distinguish I-527', () => {
-  const baseline = review166Main.find(
+  const baseline = review166Inputs.find(
     ({ name }) => name === 'EB-5 legacy amendment answer after the rule',
   )!;
   const legacy = decodeDraft(us, baseline.link)!;
@@ -1835,7 +1822,7 @@ test('review166-1: the regional center amendment questions and share distinguish
 });
 
 test('review166-2: shared EB-5 results use the petition’s own postmark', () => {
-  const baseline = review166Main.find(
+  const baseline = review166Inputs.find(
     ({ name }) => name === 'EB-5 legacy amendment answer after the rule',
   )!;
   const legacy = decodeDraft(us, baseline.link)!;
@@ -1898,18 +1885,9 @@ test('review166-2: shared EB-5 results use the petition’s own postmark', () =>
   });
 });
 
-test.each(review1663Main)(
-  'review166-3: origin/main stored draft and link for $name',
-  ({
-    name,
-    draft,
-    link,
-    status,
-    approvalStatus,
-    checks,
-    fee,
-    hr1Fee,
-  }) => {
+test.each(review1663Inputs)(
+  'baseline us / EB-5 and HR-1 old draft and share / $name',
+  ({ name, draft, link }) => {
     const storage = new Map([
       ['us-immigration-draft-v1', JSON.stringify(draft)],
     ]);
@@ -1917,44 +1895,25 @@ test.each(review1663Main)(
       getItem: (key: string) => storage.get(key) ?? null,
       setItem: (key: string, json: string) => storage.set(key, json),
     });
-    for (const result of [
-      readPageResult(us, 'en').result,
-      readPageResult(us, 'en', link).result,
-    ]) {
-      const mixed = name === 'mixed EB-5 and I-485 date';
+    const saved = readPageResult(us, 'en').result;
+    const shared = readPageResult(us, 'en', link).result;
+    for (const result of [saved, shared]) {
       const pathway = result?.columns[0].pathways[0] as UsFullPathway;
       expect(pathway).toBeDefined();
-      expect(pathway.status).toBe(status);
       expect(pathway.earliestDate).toBeUndefined();
-      expect(pathway.approvalStatus).toBe(approvalStatus);
       expect(pathway.approvalEarliestDate).toBeUndefined();
-      const annualAsylum = draft.fees?.hr1 === 'asylum-annual';
-      expect(
-        pathway.checks.map(({ id, status }) => `${id}=${status}`).join(' '),
-      ).toBe(
-        mixed
-          ? checks.replace(
-              'US-C44-EB5-PETITION=MET',
-              'US-C44-EB5-PETITION=UNKNOWN',
-            )
-          : annualAsylum
-            ? checks.replace('US-C44-HR1=MET', 'US-C44-HR1=UNKNOWN')
-            : checks,
-      );
-      const petitionFee = pathway.checks.find(
-        ({ id }) => id === 'US-C44-EB5-PETITION',
-      );
-      expect(petitionFee?.explanation).toEqual(
-        mixed ? expect.stringMatching(/postmark.*USD 4,675.*USD 8,950/) : fee,
-      );
-      expect(
-        pathway.checks.find(({ id }) => id === 'US-C44-HR1')?.explanation,
-      ).toEqual(
-        annualAsylum
-          ? expect.stringMatching(/USCIS notice.*amount and due date/)
-          : hr1Fee,
-      );
+      if (name === 'mixed EB-5 and I-485 date')
+        expect(pathway.checks.find(({ id }) => id === 'US-C44-EB5-PETITION')).toMatchObject({
+          status: 'UNKNOWN',
+          explanation: expect.stringMatching(/postmark.*USD 4,675.*USD 8,950/),
+        });
+      if (draft.fees?.hr1 === 'asylum-annual')
+        expect(pathway.checks.find(({ id }) => id === 'US-C44-HR1')).toMatchObject({
+          status: 'UNKNOWN',
+          explanation: expect.stringMatching(/USCIS notice.*amount and due date/),
+        });
     }
+    expectBaseline({ saved: fingerprint(saved), shared: fingerprint(shared) });
   },
 );
 
@@ -2957,10 +2916,10 @@ const exchangeEvidence = {
   homeResidenceAtApplication: 'unmet',
 } as const;
 
-// Encoded and evaluated by origin/main (415e581a), before the INA 212(e) checks.
+// These shares predate the INA 212(e) fields.
 test.each(legacyImmigrantLinks)(
-  'legacy US checks retain their original statuses for $name (review155-3)',
-  ({ link, checks: expected }) => {
+  'baseline us / pre-212(e) input, draft and share / $name',
+  ({ link }) => {
     const { draft } = JSON.parse(
       Buffer.from(link, 'base64url').toString('utf8'),
     ) as { draft: UsDraft };
@@ -2969,16 +2928,11 @@ test.each(legacyImmigrantLinks)(
       saved: readPageResult(us, 'en', draft).result,
       shared: readPageResult(us, 'en', link).result,
     };
-    for (const [source, result] of Object.entries(results)) {
-      const checks = result?.columns[0].pathways[0].checks.filter(
-        ({ id }) => !id.startsWith('US-HOME-RESIDENCE-212E'),
-      );
-      expect(checks, source).toHaveLength(Object.keys(expected).length);
-      expect(
-        Object.fromEntries(checks!.map(({ id, status }) => [id, status])),
-        source,
-      ).toEqual(expected);
-    }
+    for (const [source, result] of Object.entries(results))
+      expect(result?.columns[0].pathways[0], source).toBeDefined();
+    expectBaseline(Object.fromEntries(
+      Object.entries(results).map(([source, result]) => [source, fingerprint(result)]),
+    ));
   },
 );
 

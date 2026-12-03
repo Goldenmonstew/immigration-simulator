@@ -1884,3 +1884,9 @@
 | --- | --- | --- |
 | 2520 | 澳大利亚分享保留所选路径的日期费用证据，对比回到证据日恢复费用结论。补主分支旧输入、草稿、链接及游戏回归。 | `packages/engine/src/australia-fees.ts`、`apps/web/lib/australia-draft.ts`、`apps/web/test/{australia-questionnaire.test.tsx,australia-whatif.test.ts,australia-task173-compat.test.ts,fixtures/australia-task173-main.json}` |
 | 2521 | 统一澳大利亚双语豁免总题与逐签证题，说明正式决定、未获准及缺答，补来源定位与渲染回归。 | `apps/web/i18n/countries/australia-form.ts`、`apps/web/test/australia-questionnaire.test.tsx`、`docs/{SOURCES,pending-details}.md`、`docs/tasks/reports/173-au-share-waiver-wording.md` |
+
+## 2026-12-03 任务 177
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 2560 | 用定向 Vitest 重算十二国评估、来源链接、旧档及游戏基线。合并重复迁移用例，保留旧输入及行为断言。CI 失败按国家和类别提示更新命令。 | `apps/web/test/`、`packages/engine/test/bilingual.test.ts`、`packages/game/test/content-pack-baseline.test.ts`、`package.json`、`.github/workflows/ci.yml`、`AGENTS.md`、任务报告 |

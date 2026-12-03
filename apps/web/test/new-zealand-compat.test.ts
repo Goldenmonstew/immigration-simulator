@@ -1,0 +1,177 @@
+import {
+  evaluateNewZealandFull,
+  type CountryPathway,
+} from '@uk-immigration/engine';
+import { loadCharacter } from '@uk-immigration/game/nz';
+import { afterEach, expect, test, vi } from 'vitest';
+import { gameDraft, nzShell } from '../app/new-zealand/game/shell';
+import type { NzDraft } from '../lib/new-zealand-draft';
+import { newZealandModule as nz } from '../lib/new-zealand-module';
+import { encodeDraft, linkedResultDraft } from '../lib/share';
+import { draftStorage } from '../lib/storage';
+import { expectBaseline, fingerprint } from './baseline';
+import inputs from './fixtures/new-zealand-legacy-inputs.json';
+
+afterEach(() => vi.unstubAllGlobals());
+
+function checkUnconfirmedBasis(pathways: CountryPathway[], status = 'UNKNOWN') {
+  const prv = pathways.find(({ id }) => id === 'NZ-PRV');
+  expect(prv?.status).toBe(status);
+  for (const [id, pd] of [
+    ['NZ-P2-1', 'PD-545'],
+    ['NZ-P2-2', 'PD-546'],
+  ]) {
+    expect(prv?.checks.find((check) => check.id === id)).toMatchObject({
+      status: 'UNKNOWN',
+      pendingDetails: [pd],
+    });
+  }
+}
+
+const conflictChanges: Record<string, readonly string[]> = {
+  'NZ-TRAVEL': ['NZ-P1-4'],
+  'NZ-PRV': ['NZ-P2-1', 'NZ-P2-2'],
+  'NZ-CITIZENSHIP': ['NZ-P3-1-STATUS', 'NZ-P3-1-PRESENCE'],
+};
+function checkMixedReturns(pathways: CountryPathway[]) {
+  for (const [id, changed] of Object.entries(conflictChanges)) {
+    const path = pathways.find((path) => path.id === id);
+    if (!path) continue;
+    expect(path.status, id).toBe('UNKNOWN');
+    expect(path.earliestDate, id).toBeUndefined();
+    for (const id of changed)
+      expect(
+        path.checks.find((check) => check.id === id),
+        id,
+      ).toMatchObject({
+        status: 'UNKNOWN',
+        sources: expect.arrayContaining([
+          expect.objectContaining({ srcId: 'SRC-705' }),
+        ]),
+        pendingDetails: expect.arrayContaining(['PD-563']),
+      });
+    if (id === 'NZ-PRV')
+      expect(path.checks.some(({ id }) => id === 'NZ-RV-FORMER')).toBe(false);
+  }
+}
+
+test.each(inputs.cases)(
+  'baseline nz / engine, old draft and share / $name',
+  ({ name, draft: stored, link, laterLink, unconfirmedBasis }) => {
+    const draft = stored as NzDraft;
+    const check = (pathways: CountryPathway[]) => {
+      if (unconfirmedBasis && pathways.some(({ id }) => id === 'NZ-PRV'))
+        checkUnconfirmedBasis(
+          pathways,
+          name === 'other visas with filled evidence' ? 'NOT_MET' : undefined,
+        );
+      if (name === 'mixed return records on one departure')
+        checkMixedReturns(pathways);
+      return fingerprint(pathways);
+    };
+    const direct = check(
+      evaluateNewZealandFull({
+        ...draft.answers,
+        simulationDate: draft.simulationDate,
+        locale: 'en',
+      }).columns[0].pathways,
+    );
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) =>
+        key === 'nz-immigration-draft-v1' ? JSON.stringify(stored) : null,
+    });
+    const saved = draftStorage(nz).draft;
+    expect(saved?.completed).toBe(true);
+    const shares = (encoded: string) => {
+      const [shared, legacy] = ['#s=', '#draft='].map((prefix) => {
+        const draft = linkedResultDraft(nz, prefix + encoded)?.draft;
+        expect(draft?.completed).toBe(true);
+        return check(nz.run(draft!, 'en').columns[0].pathways);
+      });
+      return { shared, legacy };
+    };
+    expectBaseline({
+      direct,
+      saved: check(nz.run(saved!, 'en').columns[0].pathways),
+      ...shares(link),
+      ...(laterLink && { laterShare: shares(laterLink) }),
+    });
+  },
+);
+
+const { noFamily } = inputs;
+test.each(noFamily.dates)(
+  'baseline nz / family home after changing the application date to %s',
+  (date) => {
+    const original = noFamily.draft as NzDraft;
+    const results = evaluateNewZealandFull({
+      ...original.answers,
+      resident: {
+        ...original.answers.resident,
+        prv: {
+          ...original.answers.resident?.prv,
+          includedFamilyDaysPeriodEnd: original.simulationDate,
+        },
+      },
+      simulationDate: date,
+      locale: 'en',
+    }).columns[0].pathways;
+    const direct = results.find(({ id }) => id === 'NZ-PRV');
+    expect(direct).toBeDefined();
+
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) =>
+        key === 'nz-immigration-draft-v1' ? JSON.stringify(original) : null,
+    });
+    const restored = [
+      draftStorage(nz).draft,
+      ...['#s=', '#draft='].map(
+        (prefix) => linkedResultDraft(nz, prefix + noFamily.link)?.draft,
+      ),
+    ];
+    const [saved, shared, legacy] = restored.map((draft) => {
+      expect(draft?.completed).toBe(true);
+      const moved = nz.whatif.apply(draft!, {
+        ...nz.whatif.initial(draft!),
+        date,
+      });
+      const result = nz.run(moved, 'en');
+      const shared = linkedResultDraft(
+        nz,
+        '#s=' + encodeDraft(nz, moved),
+      )?.draft;
+      expect(
+        shared?.answers.resident?.prv?.includedFamilyDaysInTwoYears,
+      ).toEqual([]);
+      expect(nz.run(shared!, 'en')).toEqual(result);
+      return fingerprint(result);
+    });
+    expectBaseline({ direct: fingerprint(direct), saved, shared, legacy });
+  },
+);
+
+test.each(inputs.games)(
+  'baseline nz / game save and old and current ending links / $id',
+  async ({ id, key, save, link }) => {
+    const character = id as 'nurse' | 'partner';
+    await loadCharacter(character);
+    vi.stubGlobal('localStorage', {
+      getItem: (name: string) => (name === key ? JSON.stringify(save) : null),
+    });
+    const restored = nzShell.previewGameSave(character).state!;
+    expect(restored).toBeDefined();
+    const draft = linkedResultDraft(nz, '#s=' + link)?.draft;
+    expect(draft?.completed).toBe(true);
+    // Old game links used the same envelope and fields as ordinary drafts.
+    const oldResult = nz.run(draft!, 'en');
+    checkUnconfirmedBasis(oldResult.columns[0].pathways, 'NOT_MET');
+    const nextLink = encodeDraft(nz, gameDraft(restored));
+    const next = linkedResultDraft(nz, '#s=' + nextLink)?.draft;
+    expect(next?.answers.resident?.prv?.australianPrvBasis).toBe('other');
+    expectBaseline({
+      state: fingerprint(restored),
+      oldEnding: fingerprint(oldResult),
+      newEnding: fingerprint(nz.run(next!, 'en')),
+    });
+  },
+);

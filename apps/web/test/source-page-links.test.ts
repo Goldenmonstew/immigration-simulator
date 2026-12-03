@@ -27,8 +27,8 @@ import { siteCountries, type CountryId } from '../lib/site-countries';
 import { spainModule } from '../lib/spain-module';
 import { ukModule } from '../lib/uk-module';
 import { unitedStatesModule } from '../lib/united-states-module';
-import main from './fixtures/source-links-task169-main.json';
-import { assessmentHashBeforeTask169 } from './source-link-baseline';
+import main from './fixtures/source-links-task169-inputs.json';
+import { expectBaseline, fingerprint } from './baseline';
 
 type AssessmentModule = Pick<
   CountryModule<CountryDraft, never>,
@@ -131,7 +131,7 @@ function results(country: AssessmentModule) {
   );
 }
 
-// Fingerprints captured against origin/main (31c77293) before changing links.
+// Keep the existing snapshot keys for the twelve country assessment profiles.
 // Ignore only the optional URL on a SourceRef, including nested result checks.
 test.each(siteCountries)(
   '$id keeps the origin/main assessment output',
@@ -151,7 +151,7 @@ test.each(siteCountries)(
         sha256: createHash('sha256').update(json).digest('hex'),
       };
     });
-    expect(cases).toMatchSnapshot();
+    expectBaseline(cases);
   },
 );
 
@@ -178,8 +178,8 @@ function references(country: AssessmentModule) {
 }
 
 test.each(main.cases)(
-  '$scenario reopens completed origin/main drafts and links with the baseline assessment',
-  ({ country: id, version, stored, shared, assessment }) => {
+  'baseline $country / old draft and share assessment / $scenario',
+  ({ country: id, version, stored, shared }) => {
     const country = countries[id as CountryId] as unknown as CountryModule<
       CountryDraft,
       never
@@ -192,18 +192,21 @@ test.each(main.cases)(
     const comparison = linkedResultDraft(country, `#draft=${encoded}`)?.draft;
     expect(saved?.completed).toBe(true);
     expect(comparison?.completed).toBe(true);
-    expect(linkedResultDraft(country, `#s=${encoded}`)?.draft?.completed).toBe(
-      true,
-    );
-    for (const input of [saved!, encoded, comparison!]) {
-      expect(
+    const sharedDraft = linkedResultDraft(country, `#s=${encoded}`)?.draft;
+    expect(sharedDraft?.completed).toBe(true);
+    const assess = (input: CountryDraft | string) =>
+      Object.fromEntries(
         locales.map((locale) => {
           const { result } = readPageResult(country, locale, input, 'refresh');
           expect(result).toBeDefined();
-          return assessmentHashBeforeTask169(result);
+          return [locale, fingerprint(result)];
         }),
-      ).toEqual(assessment);
-    }
+      );
+    expectBaseline({
+      saved: assess(saved!),
+      shared: assess(encoded),
+      legacyComparison: assess(comparison!),
+    });
   },
 );
 
@@ -225,27 +228,17 @@ function pstqArticlePage({ srcId, locator }: SourceRef) {
     : undefined;
 }
 
-test.each(siteCountries)(
-  '$id keeps origin/main link targets outside the task 169 corrections',
-  ({ id }) => {
-    const country: AssessmentModule = countries[id];
-    const unchanged = [...references(country)]
-      .filter(
-        (ref) =>
-          ref.srcId !== 'SRC-336' &&
-          !(ref.srcId === 'SRC-115' && ref.locator.startsWith('第69号')) &&
-          (pstqArticlePage(ref) ?? 3) === 3,
-      )
-      .map((ref) => {
-        const url = sourceLink(ref, country.policy.sourceUrls);
-        const archive = url && sourceArchiveUrls[sourceDocumentUrl(url)];
-        return [ref, archive ? archive + new URL(url!).hash : url];
-      });
-    expect(
-      createHash('sha256').update(JSON.stringify(unchanged)).digest('hex'),
-    ).toBe(main.untouchedLinks[id]);
-  },
-);
+test.each(siteCountries)('baseline $id / source link targets', ({ id }) => {
+  const links = [...references(countries[id])]
+    .map((ref) => {
+      const url = sourceLink(ref, countries[id].policy.sourceUrls);
+      const archive = url && sourceArchiveUrls[sourceDocumentUrl(url)];
+      return [ref, archive ? archive + new URL(url!).hash : url];
+    })
+    .map((entry) => JSON.stringify(entry))
+    .sort();
+  expectBaseline({ count: links.length, sha256: fingerprint(links) });
+});
 
 // The exceptions are physical PDF pages for locators citing printed gazette
 // pagination, and one IRCC disclosure where the question follows two cover pages.

@@ -1,5 +1,4 @@
 {
-  "commit": "d4dd6254a74d78c5031ff3819bd43d35ae6c82bf",
   "cases": [
     {
       "scenario": "au",
@@ -31,7 +30,9 @@
           "pacificRegionalPassport": false
         },
         "regional": {
-          "assessmentYears": [2025],
+          "assessmentYears": [
+            2025
+          ],
           "regionalCondition": "complied",
           "changeNotice": "complied",
           "evidenceAndInterview": "complied"
@@ -59,11 +60,7 @@
           "settlementWithoutUndueDifficulty": true,
           "childInterestsSatisfied": true
         }
-      },
-      "assessment": [
-        "29b8dcf3343a0f5888bcd70f2c9644ebaae0a2af4d23bea405076ef891b7f110",
-        "8442cd56ee6425d022331ebe2232e80ce54fbdd9092feae46e4782c2c422f419"
-      ]
+      }
     },
     {
       "scenario": "ca",
@@ -74,7 +71,10 @@
         "step": 3,
         "completed": true,
         "simulationDate": "2026-03-01",
-        "goals": ["CA-RESIDENCY", "CA-CITIZENSHIP"],
+        "goals": [
+          "CA-RESIDENCY",
+          "CA-CITIZENSHIP"
+        ],
         "answers": {
           "citizenshipStatus": "not-citizen",
           "dateOfBirth": "1997-04-18",
@@ -135,11 +135,7 @@
             }
           ]
         }
-      },
-      "assessment": [
-        "aeb30ca63fdd1c1f0b9446604f9025fb9de75431fceb827ebe9da3abd48bc995",
-        "b654653df310387a8f8bec5d27c805eab863ec20219bb6ff6e692536c35a0690"
-      ]
+      }
     },
     {
       "scenario": "de",
@@ -151,7 +147,10 @@
         "step": 5,
         "completed": true,
         "simulationDate": "2026-03-01",
-        "routes": ["R03", "R07"],
+        "routes": [
+          "R03",
+          "R07"
+        ],
         "common": {
           "identityEstablished": true,
           "nationalityEstablishedOrNotRequired": true,
@@ -164,7 +163,9 @@
           "transition": "ordinary",
           "livelihoodAuthority": "pending",
           "benefits": "none-or-permitted",
-          "insurance": ["statutory"],
+          "insurance": [
+            "statutory"
+          ],
           "employmentAuthorisedOrNotRequired": true,
           "permanentProfessionalPermissionOrNotRequired": true,
           "provenGerman": "A2",
@@ -271,7 +272,10 @@
         "step": 5,
         "completed": true,
         "simulationDate": "2026-03-01",
-        "routes": ["R03", "R07"],
+        "routes": [
+          "R03",
+          "R07"
+        ],
         "birthDate": "1994-09-18",
         "firstEntry": "2025-01-15",
         "permits": [
@@ -296,7 +300,9 @@
           "transition": "ordinary",
           "livelihoodAuthority": "pending",
           "benefits": "none-or-permitted",
-          "insurance": ["statutory"],
+          "insurance": [
+            "statutory"
+          ],
           "employmentAuthorisedOrNotRequired": true,
           "permanentProfessionalPermissionOrNotRequired": true,
           "provenGerman": "A2",
@@ -384,11 +390,7 @@
           "oralEverydayGerman": null
         },
         "fees": {}
-      },
-      "assessment": [
-        "434c2718da492ff4a3bf31b47e50f32112f0cbeb89d4d8bf6d3e6df6620d00cb",
-        "488f79278e7d4a300fa80f37957fe304825dbe7bfbb774793249e435d6635445"
-      ]
+      }
     },
     {
       "scenario": "gr",
@@ -399,7 +401,10 @@
         "step": 4,
         "completed": true,
         "simulationDate": "2026-03-01",
-        "pathways": ["GR-LONG-TERM", "GR-NATIONALITY"],
+        "pathways": [
+          "GR-LONG-TERM",
+          "GR-NATIONALITY"
+        ],
         "citizenship": "third-country",
         "entry": "permit",
         "publicOrder": "clear",
@@ -477,11 +482,7 @@
           ]
         },
         "tripsComplete": true
-      },
-      "assessment": [
-        "6c35ccda0ff619e9b833d4e885b70b298d74b471506c485d887d7d35972cd6ef",
-        "34f439f23d7d02cdaa44a691cddc8d3fa1d93da6fe32a22dccbf0329c3468aba"
-      ]
+      }
     },
     {
       "scenario": "ie",
@@ -491,7 +492,10 @@
         "version": 1,
         "step": 3,
         "completed": true,
-        "pathways": ["IE-STAMP4-57", "IE-NATURALISATION"],
+        "pathways": [
+          "IE-STAMP4-57",
+          "IE-NATURALISATION"
+        ],
         "simulationDate": "2026-03-10",
         "dateOfBirth": "1992-07-14",
         "birthplace": "elsewhere",
@@ -518,7 +522,10 @@
           },
           "intendToReside": "state",
           "willingToDeclare": true,
-          "identityDocuments": ["validPassport", "irp"],
+          "identityDocuments": [
+            "validPassport",
+            "irp"
+          ],
           "birthCertificateOrAcceptedAlternative": true,
           "residenceEvidence": {
             "requiredYears": [],
@@ -538,11 +545,7 @@
           },
           "permissionRevoked": false
         }
-      },
-      "assessment": [
-        "8bfe4c4e424f6bd7a0b292af9c6793b606eeb4cbdae31c3813487c5eabe9d5ab",
-        "314bf79ea76880db2b4fa924c9e0dd4da3f39ea19d259d9d0123a5f1a2051e15"
-      ]
+      }
     },
     {
       "scenario": "jp",
@@ -678,11 +681,7 @@
         "reentry": [],
         "dateOfBirth": "1995-08-12",
         "residenceEvidenceOn": "2026-03-02"
-      },
-      "assessment": [
-        "67a31101043dc9527288bdcd96efae83d55214a0f0f8d082252fb331ae282852",
-        "cf5f4b741ee735047acea8cfa4d7623403b6a2251d024fa42b14e9aab0e78012"
-      ]
+      }
     },
     {
       "scenario": "my",
@@ -693,7 +692,10 @@
         "step": 6,
         "completed": true,
         "simulationDate": "2026-03-01",
-        "targets": ["pr-was", "pass-rpt"],
+        "targets": [
+          "pr-was",
+          "pass-rpt"
+        ],
         "family": {
           "tie": "none"
         },
@@ -738,11 +740,7 @@
         "criminalRecord": "none",
         "prRefused": false,
         "citizenReferees": 0
-      },
-      "assessment": [
-        "6ce8788cbe6bd98ef7462b8ef108a0d0f351962eacf52d6ec03e0a6632c11eb9",
-        "746bd3eb9a0570f5b2c7188d2327962fd0df4e84be6e8210ee9e118655b4edfd"
-      ]
+      }
     },
     {
       "scenario": "nz",
@@ -753,7 +751,10 @@
         "step": 16,
         "completed": true,
         "simulationDate": "2026-03-10",
-        "goals": ["prv", "citizenship"],
+        "goals": [
+          "prv",
+          "citizenship"
+        ],
         "answers": {
           "dateOfBirth": "1994-07-19",
           "firstArrival": "2023-04-11",
@@ -803,11 +804,7 @@
             "dependants": []
           }
         }
-      },
-      "assessment": [
-        "9c602fa6c31b07ee8ac7edf0fccb11559f9d992ce044645045a11007c423385b",
-        "7b4f91c3fdf9e55b5fd85cbecf874eda04aafd4b265e5784eb03d8b840b3d65d"
-      ]
+      }
     },
     {
       "scenario": "pt",
@@ -818,7 +815,10 @@
         "step": 3,
         "completed": true,
         "simulationDate": "2026-03-01",
-        "targets": ["naturalisation", "permanent"],
+        "targets": [
+          "naturalisation",
+          "permanent"
+        ],
         "nationality": {
           "statelessRecognized": false,
           "officialPortugueseCountryNational": false,
@@ -833,7 +833,9 @@
           },
           "security": "clear",
           "sanctions": "clear",
-          "meansSources": ["employment"],
+          "meansSources": [
+            "employment"
+          ],
           "meansEvidenceAvailable": true,
           "documentsReady": false
         },
@@ -911,7 +913,10 @@
         "step": 3,
         "completed": true,
         "simulationDate": "2026-03-01",
-        "targets": ["naturalisation", "permanent"],
+        "targets": [
+          "naturalisation",
+          "permanent"
+        ],
         "nationality": {
           "statelessRecognized": false,
           "officialPortugueseCountryNational": false,
@@ -920,7 +925,9 @@
             "kind": "none"
           },
           "declaration": "willing",
-          "meansSources": ["employment"],
+          "meansSources": [
+            "employment"
+          ],
           "meansEvidenceAvailable": true,
           "documentsReady": false,
           "crime": {
@@ -998,11 +1005,7 @@
         ],
         "trips": [],
         "permanentOperation": "grant"
-      },
-      "assessment": [
-        "62d4611d8af107657223fd321b6d9ce17911ac46e46cb9b0a01e0488786fb79b",
-        "73b7ec03ee5bddf9111284205aa5efe08016e6336df6ff6acf776523523b473b"
-      ]
+      }
     },
     {
       "scenario": "es",
@@ -1013,7 +1016,10 @@
         "step": 5,
         "completed": true,
         "simulationDate": "2026-03-01",
-        "targets": ["L", "N"],
+        "targets": [
+          "L",
+          "N"
+        ],
         "nationality": {
           "applicantSignature": "self",
           "necessarySupportProvided": true,
@@ -1031,7 +1037,9 @@
           "integrationDecision": true,
           "birthDate": "1994-07-21",
           "originalNationalityForPermit": "philippines",
-          "documentedNationalities": ["PH"],
+          "documentedNationalities": [
+            "PH"
+          ],
           "documents": {
             "applicationForm": true,
             "identity": true,
@@ -1077,11 +1085,7 @@
         ],
         "trips": [],
         "route": "ibero"
-      },
-      "assessment": [
-        "e980ff3b0f11cefdc886a15831df22f145997b8c9fd1662fe2f5455f822a650d",
-        "f4c8e215ef61506706b7ee2ec323ebe8bf790a664387230291ca7da93aee8206"
-      ]
+      }
     },
     {
       "scenario": "uk",
@@ -1174,11 +1178,7 @@
             "outstanding": false
           }
         }
-      },
-      "assessment": [
-        "f9d809676ff410d6d02b0874691876b1e20ae235b4d2587dcbb7990d9b950dc7",
-        "9c347c71b187b89aac04f4d2689ef2d07237fc5dfc53b261468c7dc3c54b081c"
-      ]
+      }
     },
     {
       "scenario": "us",
@@ -1239,11 +1239,7 @@
           "channel": "paper",
           "relief": "none"
         }
-      },
-      "assessment": [
-        "e10ee4fae0a8385a1a4f05ff0666edb7b19402ea3ccc1ca393ee2c7ed5ce59ce",
-        "181569b06afa8e192f4e2379d811e109803fbc64902159a798fbd987f592f172"
-      ]
+      }
     },
     {
       "scenario": "ca-high",
@@ -1254,17 +1250,15 @@
         "step": 0,
         "completed": true,
         "simulationDate": "2026-12-02",
-        "goals": ["CA-QC-PSTQ"],
+        "goals": [
+          "CA-QC-PSTQ"
+        ],
         "answers": {
           "quebec": {
             "stream": "high"
           }
         }
-      },
-      "assessment": [
-        "7ba3afa3577ead1335f0ebe453a9a5f43f4029a68cbc77d7982ab639f31c85f9",
-        "7aa5c0f637c6d89bf4d86e5ca47c3c7166c8a7136c6d83a221ee153f09e893b6"
-      ]
+      }
     },
     {
       "scenario": "ca-intermediate",
@@ -1275,17 +1269,15 @@
         "step": 0,
         "completed": true,
         "simulationDate": "2026-12-02",
-        "goals": ["CA-QC-PSTQ"],
+        "goals": [
+          "CA-QC-PSTQ"
+        ],
         "answers": {
           "quebec": {
             "stream": "intermediate"
           }
         }
-      },
-      "assessment": [
-        "f6c7a4ea800abc839fd6c3b2a2b16b1c12f7ca9102437d2d9c4e88b8070e63c7",
-        "a250196792d1b71a0dd23118367507c3009a7e7093463b2fcd6e1f0b62f7923e"
-      ]
+      }
     },
     {
       "scenario": "ca-regulated",
@@ -1296,17 +1288,15 @@
         "step": 0,
         "completed": true,
         "simulationDate": "2026-12-02",
-        "goals": ["CA-QC-PSTQ"],
+        "goals": [
+          "CA-QC-PSTQ"
+        ],
         "answers": {
           "quebec": {
             "stream": "regulated"
           }
         }
-      },
-      "assessment": [
-        "5333bd7ff2e8b3f39b700f6303fe67256df1ba53080ecde8b14e8b7c134c1939",
-        "dddf50fb60a571ba763a7c72b7da28d2f4bb688e6c070fbd1a2fa38ee3a6d222"
-      ]
+      }
     },
     {
       "scenario": "ca-talent",
@@ -1317,31 +1307,15 @@
         "step": 0,
         "completed": true,
         "simulationDate": "2026-12-02",
-        "goals": ["CA-QC-PSTQ"],
+        "goals": [
+          "CA-QC-PSTQ"
+        ],
         "answers": {
           "quebec": {
             "stream": "talent"
           }
         }
-      },
-      "assessment": [
-        "981b1644c37c5f31e248dd43f6d118f43a4102ca8d24185b204c3701aa358de2",
-        "31f2d63ae72992cb2b6d00bc5fae0f5ae63c4fdbdda2b2c4110693aee00896b7"
-      ]
+      }
     }
-  ],
-  "untouchedLinks": {
-    "uk": "644898095f294ccb4a644b0cfd5ef6239f8cd53f3d4805a4617c9c219f839763",
-    "au": "9fab78eaf7ff76921bcfafbf5b621cacfd333aa49d57779570751a8ad0f0dcf5",
-    "nz": "8be8188512881f3cae38ff07fd70a51bc37f1115124c7417e78322dcc3537b0f",
-    "ca": "2242d1d78a07a1f8c58c0b52bd2c06956aa10e4f2896765dd73069cf34853d95",
-    "us": "64f2842e30ce606d98bbda404c66dbb6d80b12a0141dbc2b1df65c92c8e86f28",
-    "es": "b612e03b298a3a1e09332d5e62a5f39736c286b95e6fff509318c9d277c44d03",
-    "gr": "22a11dbc17c3b1281b0d497039a487cd825b69cc0d2243192f2728518ca1d755",
-    "ie": "7ecb6b5c344be207eca902686e01b9853fb72f575022336d52833bc4aa012655",
-    "pt": "2e506776ce691d71768a071dfdc21d741c12b74828782feb2eb8be4e89b37796",
-    "jp": "02fdac7bf3388de80b68f4e7e675712ea3b35a0703554a1f92277ef3c7910938",
-    "de": "92049ba4f66cbf6c286aa42a0d940c36d9c206a591b062d9655270ef7ff96be6",
-    "my": "c4cd6236e1987f8fd6e18abb7b323b00eb73f1a2e3c830a37d058c884683fb22"
-  }
+  ]
 }

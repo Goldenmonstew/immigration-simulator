@@ -1,9 +1,7 @@
-import { createHash } from 'node:crypto';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, test, vi } from 'vitest';
 import {
   evaluateIrelandFull,
-  type CountryResult,
   type IrelandLtr,
 } from '@uk-immigration/engine';
 import { IrelandFieldsView } from '../app/ireland/simulate/fields';
@@ -18,7 +16,6 @@ import { ltrFields } from '../lib/ireland-fields';
 import { irelandModule as ie } from '../lib/ireland-module';
 import { decodeDraft, encodeDraft, linkedResultDraft } from '../lib/share';
 import { draftStorage } from '../lib/storage';
-import baseline from './fixtures/ireland-task163-main.json';
 
 const allPaths: IrelandDraft = {
   version: 1,
@@ -131,76 +128,21 @@ const cases: { name: string; draft: IrelandDraft; changed?: ChangedChecks }[] =
     },
   ];
 
-const engineResults = (draft: IrelandDraft) =>
-  draft.pathways.flatMap(
-    (pathway) =>
-      evaluateIrelandFull({ ...irelandRequest(draft, pathway), locale: 'en' })
-        .columns[0].pathways,
-  );
-
-function checks(
-  pathways: CountryResult['columns'][number]['pathways'],
-  changed: ChangedChecks = {},
-) {
-  return pathways.map(({ checks, ...pathway }) => {
-    const comparable = checks.filter(({ id }) => !(id in changed));
-    const affectsPath = comparable.length !== checks.length;
-    return {
-      id: pathway.id,
-      statuses: comparable.map(({ id, status }) => `${id}=${status}`).join(' '),
-      // Includes titles, explanations, pending details and unchanged pathway summaries.
-      output: createHash('sha256')
-        .update(
-          JSON.stringify(
-            affectsPath ? comparable : { ...pathway, checks: comparable },
-          ),
-        )
-        .digest('hex'),
-    };
-  });
-}
-
 afterEach(() => vi.unstubAllGlobals());
 
-test.each(cases)(
-  'matches origin/main check by check for $name',
-  ({ name, draft, changed }) => {
-    const old = baseline.cases.find((sample) => sample.name === name)!;
-    const compareWeb = (read: IrelandDraft) => {
-      for (const [index, locale] of (['en', 'zh-CN'] as const).entries()) {
-        const output = ie.run(read, locale).columns;
-        expect(
-          output.map(({ id, pathways }) => ({
-            id,
-            pathways: checks(pathways, changed),
-          })),
-        ).toEqual(old.web[index]);
-        for (const [id, status] of Object.entries(changed ?? {})) {
-          const result = output[0].pathways
-            .flatMap((path) => path.checks)
-            .find((check) => check.id === id);
-          expect(result?.status).toBe(status);
-          expect(
-            old.changedChecks[id as keyof typeof old.changedChecks],
-          ).toBeDefined();
-        }
+// The complete results and old payloads are replayed in the task 174 suite.
+test.each(cases.filter(({ changed }) => changed))(
+  'legacy LTR inputs leave the checks without dated evidence unknown: $name',
+  ({ draft, changed }) => {
+    for (const locale of ['en', 'zh-CN'] as const) {
+      const checks = ie
+        .run(draft, locale)
+        .columns[0].pathways.flatMap((path) => path.checks);
+      for (const [id, status] of Object.entries(changed ?? {})) {
+        expect(checks.find((check) => check.id === id)?.status, id).toBe(
+          status,
+        );
       }
-    };
-
-    expect(checks(engineResults(draft), changed)).toEqual(old.engine);
-    vi.stubGlobal('localStorage', {
-      getItem: (key: string) =>
-        key === 'ie-immigration-draft-v1' ? old.saved : null,
-      setItem: vi.fn(),
-    });
-    const stored = draftStorage(ie).draft;
-    expect(stored).toEqual(draft);
-    compareWeb(stored!);
-    expect(encodeDraft(ie, draft)).toBe(old.link);
-    for (const fragment of ['#s=', '#draft=']) {
-      const shared = linkedResultDraft(ie, fragment + old.link)?.draft;
-      expect(shared?.completed).toBe(true);
-      compareWeb(shared!);
     }
   },
 );
