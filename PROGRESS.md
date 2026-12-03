@@ -1904,3 +1904,9 @@
 | 2570 | 英国结果、对比和游戏结局分享只读打开。复用按链接编辑的流程，提交时备份当时的本机草稿，保留旧备份的载入和继续填写入口。 | `apps/web/{app/uk/simulate,components,i18n,lib,test}`、`apps/e2e/tests/{questionnaire,game}.spec.ts` |
 | 2571 | 结果与对比页定期续期当前引用的完整快照，恢复可见时立即续期，配额拒绝时以本标签页内存和标签页间广播保护刚读取的快照。 | `apps/web/components/{result-page,site-shell,whatif-lab}.tsx`、`apps/web/lib/whatif.ts`、`apps/web/test/share-backup.test.tsx`、`apps/e2e/tests/questionnaire.spec.ts` |
 | 2572 | 日本结果在隐藏标签页跨午夜重新挂接时保持前次显示，恢复可见后重新评估当前情景。 | `apps/web/components/result-page.tsx`、`apps/web/test/share-backup.test.tsx`、`apps/e2e/tests/japan.spec.ts`、`docs/tasks/reports/178-uk-share-readonly.md` |
+## 2026-12-03 任务 177
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 2560 | 用定向 Vitest 重算十二国评估、来源链接、旧档及游戏基线。合并重复迁移用例，保留旧输入及行为断言。CI 失败按国家和类别提示更新命令。 | `apps/web/test/`、`packages/engine/test/bilingual.test.ts`、`packages/game/test/content-pack-baseline.test.ts`、`package.json`、`.github/workflows/ci.yml`、`AGENTS.md`、任务报告 |
+| 2561 | 合并 main 的任务 175，按统一命令重算英美来源链接，迁移英美旧草稿、分享及美国旧游戏回归，核对来源与评估差异。 | `apps/web/test/{task175-compat.test.ts,fixtures/,__snapshots__/}`、`docs/tasks/reports/177-baseline-regen.md` |

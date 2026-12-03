@@ -1,4 +1,3 @@
-import { createHash } from 'node:crypto';
 import {
   evaluateAustraliaFull,
   type CountryResult,
@@ -10,86 +9,43 @@ import type { AustraliaDraft } from '../lib/australia-draft';
 import { australiaModule as au } from '../lib/australia-module';
 import { linkedResultDraft } from '../lib/share';
 import { draftStorage } from '../lib/storage';
-import baseline from './fixtures/australia-task162-main.json';
+import { expectBaseline, fingerprint } from './baseline';
+import inputs from './fixtures/australia-task162-inputs.json';
 
 afterEach(() => vi.unstubAllGlobals());
 const draftKey = 'au-immigration-draft-v1';
-const digest = (value: unknown) =>
-  createHash('sha256').update(JSON.stringify(value)).digest('base64url');
 const feePendingIds = ['PD-551', 'PD-552', 'PD-553', 'PD-554'];
 
-type Baseline = {
-  header: string;
-  pathways: Partial<
-    Record<
-      string,
-      {
-        summary: string;
-        checks: string;
-        budgets: Partial<
-          Record<string, { main: string; expected?: string; status?: string[] }>
-        >;
-      }
-    >
-  >;
-};
-
-// The main fixture hashes every field, including the explanation, sources,
-// deadlines and pending details. Only the intentional fee changes have an
-// expected hash in addition to their main hash.
-function expectResult(result: CountryResult, expected: Baseline) {
-  const {
-    columns: [column],
-    ...rest
-  } = result;
-  const { pathways, ...header } = column;
-  expect(digest({ rest, header })).toBe(expected.header);
-  expect(pathways.map(({ id }) => id)).toEqual(Object.keys(expected.pathways));
-  for (const { id, checks, ...summary } of pathways) {
-    const prior = expected.pathways[id]!;
-    const comparable = { ...summary };
-    const feePending = checks
-      .filter(({ id }) => id.startsWith('AU-FEES-'))
-      .flatMap(({ pendingDetails }) => pendingDetails ?? []);
+function checkBudget(
+  result: CountryResult,
+  statuses: Partial<Record<string, string>>,
+) {
+  for (const { id, checks, pendingDetails } of result.columns[0].pathways) {
+    const fees = checks.filter(({ id }) => id.startsWith('AU-FEES-'));
+    const feePending = fees.flatMap(
+      ({ pendingDetails }) => pendingDetails ?? [],
+    );
     for (const pd of feePendingIds)
-      expect(summary.pendingDetails?.includes(pd) ?? false, id).toBe(
+      expect(pendingDetails?.includes(pd) ?? false, id).toBe(
         feePending.includes(pd),
       );
-    if (feePending.length && summary.pendingDetails) {
-      const unchanged = summary.pendingDetails.filter(
-        (pd) => !feePendingIds.includes(pd),
-      );
-      if (unchanged.length) comparable.pendingDetails = unchanged;
-      else delete comparable.pendingDetails;
+    for (const [key, status] of Object.entries(statuses)) {
+      const [path, check] = key.split('/');
+      if (id === path)
+        expect(fees.find(({ id }) => id === check)?.status, key).toBe(status);
     }
-    expect(digest(comparable), id).toBe(prior.summary);
-    const other = {};
-    const budgetIds = [];
-    for (const { id: checkId, ...output } of checks) {
-      if (checkId.startsWith('AU-FEES-')) {
-        budgetIds.push(checkId);
-        const fee = prior.budgets[checkId]!;
-        expect(digest(output), `${id} ${checkId}`).toBe(
-          fee.expected ?? fee.main,
-        );
-        if (fee.status) expect(output.status, checkId).toBe(fee.status[1]);
-      } else {
-        Object.assign(other, { [checkId]: digest(output) });
-      }
-    }
-    expect(budgetIds, id).toEqual(Object.keys(prior.budgets));
-    expect(digest(other), id).toBe(prior.checks);
   }
+  return fingerprint(result);
 }
 
-test.each(baseline.cases)(
-  'task 162 preserves origin/main outputs for $name except verified budgets',
+test.each(inputs.cases)(
+  'baseline au / task 162 engine, draft and share / $name',
   (sample) => {
     const expectedDraft = (sample.draft ?? sample.raw) as AustraliaDraft;
     const locale = sample.locale as 'en' | 'zh-CN';
-    expectResult(
+    const direct = checkBudget(
       evaluateAustraliaFull({ ...expectedDraft, locale }),
-      sample.direct,
+      sample.feeStatuses,
     );
     vi.stubGlobal('localStorage', {
       getItem: (key: string) =>
@@ -98,17 +54,22 @@ test.each(baseline.cases)(
     });
     const saved = draftStorage(au).draft;
     expect(saved).toEqual(expectedDraft);
-    expectResult(au.run(saved!, locale), sample.web);
-    for (const prefix of ['#s=', '#draft=']) {
-      const shared = linkedResultDraft(au, prefix + sample.link)?.draft;
-      expect(shared?.completed).toBe(true);
-      expectResult(au.run(shared!, locale), sample.web);
-    }
+    const [shared, legacy] = ['#s=', '#draft='].map((prefix) => {
+      const draft = linkedResultDraft(au, prefix + sample.link)?.draft;
+      expect(draft?.completed).toBe(true);
+      return checkBudget(au.run(draft!, locale), sample.feeStatuses);
+    });
+    expectBaseline({
+      direct,
+      saved: checkBudget(au.run(saved!, locale), sample.feeStatuses),
+      shared,
+      legacy,
+    });
   },
 );
 
-test('task 162 opens an Australia game save and ending link created on origin/main', async () => {
-  const old = baseline.game;
+test('baseline au / task 162 game save and ending link', async () => {
+  const old = inputs.game;
   await game.loadCharacter('nurse');
   vi.stubGlobal('localStorage', {
     getItem: (key: string) =>
@@ -120,5 +81,5 @@ test('task 162 opens an Australia game save and ending link created on origin/ma
   expect(state?.timeline).toEqual(old.save.timeline);
   const linked = linkedResultDraft(au, '#s=' + old.link)?.draft;
   expect(linked).toEqual(old.draft);
-  expectResult(au.run(linked!, 'en'), old.web);
+  expectBaseline(fingerprint(au.run(linked!, 'en')));
 });

@@ -32,7 +32,7 @@ import { ukModule as uk } from '../lib/uk-module';
 import { countryPath } from '../lib/site-countries';
 import { unitedStatesModule as us } from '../lib/united-states-module';
 import { readWhatIfDraft, whatIfDraftHash } from '../lib/whatif';
-import task161Main from './fixtures/new-zealand-task161-main.json';
+import nzLegacyInputs from './fixtures/new-zealand-legacy-inputs.json';
 
 // Components run outside React: hooks are answered by the mounted instance
 // being rendered, and effects run when the test settles it.
@@ -1307,7 +1307,7 @@ test('New Zealand comparison restores the presence check after returning to the 
 });
 
 test('task 170 reopens the local NZ questionnaire and restores both tax answers on the original date', () => {
-  const original = task161Main.reviewCases.find(({ name }) =>
+  const original = nzLegacyInputs.cases.find(({ name }) =>
     name.includes('IRD evidence'),
   )!.draft as NzDraft;
   const id = 'NZ-P2-2';

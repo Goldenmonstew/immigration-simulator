@@ -1,0 +1,1478 @@
+{
+  "cases": [
+    {
+      "name": "initial-current",
+      "draft": {
+        "version": 1,
+        "step": 5,
+        "completed": true,
+        "simulationDate": "2026-11-23",
+        "pathways": [
+          "GR-GOLDEN-VISA"
+        ],
+        "birthDate": "1985-01-01",
+        "citizenship": "third-country",
+        "entry": "short-stay",
+        "goldenVisa": {
+          "stage": "initial",
+          "regime": "current",
+          "kind": "standard",
+          "zone": "other-mainland",
+          "propertyCount": 1,
+          "qualifyingValueEur": 400000,
+          "mainAreaSqm": 120,
+          "builtOrBuildingPermit": true,
+          "acquisition": "purchase",
+          "title": "sole",
+          "notarialEvidence": true,
+          "registeredTransferEvidence": true,
+          "fullyPaidAndConditionsReleased": true,
+          "payment": "bank-transfer",
+          "payer": "applicant",
+          "use": "residential-or-long-let",
+          "worksInGreeceUnderThisPermit": false,
+          "family": [],
+          "nationalVisas": 0,
+          "e9DeclarationCopy": true
+        },
+        "insurance": {
+          "kind": "private",
+          "issuer": "greek",
+          "disabilityEur": 15000,
+          "medicalEur": 1500,
+          "hospitalEur": 10000,
+          "maxCopayPercent": 20,
+          "hasDeductibleOrExclusions": false,
+          "policyMonths": 12,
+          "coversFamily": true
+        },
+        "filingDocuments": {
+          "formReady": true,
+          "feeReceiptReady": true
+        },
+        "passport": {
+          "kind": "exception-granted"
+        },
+        "publicOrder": "clear",
+        "publicHealth": "cleared",
+        "biometrics": "provided",
+        "overseasInvestorMandate": true
+      },
+      "link": "eyJjb3VudHJ5IjoiZ3IiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo1LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsInBhdGh3YXlzIjpbIkdSLUdPTERFTi1WSVNBIl0sImJpcnRoRGF0ZSI6IjE5ODUtMDEtMDEiLCJjaXRpemVuc2hpcCI6InRoaXJkLWNvdW50cnkiLCJlbnRyeSI6InNob3J0LXN0YXkiLCJnb2xkZW5WaXNhIjp7InN0YWdlIjoiaW5pdGlhbCIsInJlZ2ltZSI6ImN1cnJlbnQiLCJraW5kIjoic3RhbmRhcmQiLCJ6b25lIjoib3RoZXItbWFpbmxhbmQiLCJwcm9wZXJ0eUNvdW50IjoxLCJxdWFsaWZ5aW5nVmFsdWVFdXIiOjQwMDAwMCwibWFpbkFyZWFTcW0iOjEyMCwiYnVpbHRPckJ1aWxkaW5nUGVybWl0Ijp0cnVlLCJhY3F1aXNpdGlvbiI6InB1cmNoYXNlIiwidGl0bGUiOiJzb2xlIiwibm90YXJpYWxFdmlkZW5jZSI6dHJ1ZSwicmVnaXN0ZXJlZFRyYW5zZmVyRXZpZGVuY2UiOnRydWUsImZ1bGx5UGFpZEFuZENvbmRpdGlvbnNSZWxlYXNlZCI6dHJ1ZSwicGF5bWVudCI6ImJhbmstdHJhbnNmZXIiLCJwYXllciI6ImFwcGxpY2FudCIsInVzZSI6InJlc2lkZW50aWFsLW9yLWxvbmctbGV0Iiwid29ya3NJbkdyZWVjZVVuZGVyVGhpc1Blcm1pdCI6ZmFsc2UsImZhbWlseSI6W10sIm5hdGlvbmFsVmlzYXMiOjAsImU5RGVjbGFyYXRpb25Db3B5Ijp0cnVlfSwiaW5zdXJhbmNlIjp7ImtpbmQiOiJwcml2YXRlIiwiaXNzdWVyIjoiZ3JlZWsiLCJkaXNhYmlsaXR5RXVyIjoxNTAwMCwibWVkaWNhbEV1ciI6MTUwMCwiaG9zcGl0YWxFdXIiOjEwMDAwLCJtYXhDb3BheVBlcmNlbnQiOjIwLCJoYXNEZWR1Y3RpYmxlT3JFeGNsdXNpb25zIjpmYWxzZSwicG9saWN5TW9udGhzIjoxMiwiY292ZXJzRmFtaWx5Ijp0cnVlfSwiZmlsaW5nRG9jdW1lbnRzIjp7ImZvcm1SZWFkeSI6dHJ1ZSwiZmVlUmVjZWlwdFJlYWR5Ijp0cnVlfSwicGFzc3BvcnQiOnsia2luZCI6ImV4Y2VwdGlvbi1ncmFudGVkIn0sInB1YmxpY09yZGVyIjoiY2xlYXIiLCJwdWJsaWNIZWFsdGgiOiJjbGVhcmVkIiwiYmlvbWV0cmljcyI6InByb3ZpZGVkIiwib3ZlcnNlYXNJbnZlc3Rvck1hbmRhdGUiOnRydWV9fQ"
+    },
+    {
+      "name": "initial-earlier-completed",
+      "draft": {
+        "version": 1,
+        "step": 5,
+        "completed": true,
+        "simulationDate": "2026-11-23",
+        "pathways": [
+          "GR-GOLDEN-VISA"
+        ],
+        "birthDate": "1985-01-01",
+        "citizenship": "third-country",
+        "entry": "short-stay",
+        "goldenVisa": {
+          "stage": "initial",
+          "regime": "earlier-completed",
+          "kind": "standard",
+          "zone": "other-mainland",
+          "propertyCount": 1,
+          "qualifyingValueEur": 250000,
+          "mainAreaSqm": 120,
+          "builtOrBuildingPermit": true,
+          "acquisition": "purchase",
+          "title": "sole",
+          "notarialEvidence": true,
+          "registeredTransferEvidence": true,
+          "fullyPaidAndConditionsReleased": true,
+          "payment": "bank-transfer",
+          "payer": "applicant",
+          "use": "residential-or-long-let",
+          "worksInGreeceUnderThisPermit": false,
+          "family": [
+            {
+              "kind": "child",
+              "birthDate": "2012-01-01",
+              "filingDocumentsReady": true,
+              "unmarriedWithRequiredCustody": true,
+              "incapacityDocumentedAndLivingAsDependant": false,
+              "convertingPreviousFamilyCard": false
+            },
+            {
+              "kind": "spouse",
+              "birthDate": "1988-01-01",
+              "filingDocumentsReady": true,
+              "unmarriedWithRequiredCustody": false,
+              "incapacityDocumentedAndLivingAsDependant": false,
+              "convertingPreviousFamilyCard": false
+            }
+          ],
+          "nationalVisas": 0,
+          "originalGrantTier": "conversion",
+          "originalConditionsStillMet": true,
+          "legacyZone": "legacy-high",
+          "depositPercent": 10,
+          "depositDate": "2023-07-30",
+          "preliminaryContractByCutoff": true,
+          "replacementProperty": false,
+          "closingDate": "2024-04-10",
+          "renewalRightLost": true,
+          "notaryUnavailableSubstituteReady": true,
+          "overseasFilingDate": "2024-09-01",
+          "overseasEvidenceCompletedOn": "2024-10-15",
+          "censusPopulation": 5000,
+          "assessedValueEur": 400000,
+          "touristLeaseKind": "timeshare",
+          "eotLeaseAcknowledgment": true,
+          "conversionComplete": true,
+          "conversionCompletedOn": "2024-06-01",
+          "conversionActDate": "2024-05-01",
+          "factoryIdleYears": 5,
+          "registrationProofSubmittedAtGrant": false,
+          "e9DeclarationCopy": true,
+          "companyOwnershipDocumentsReady": true,
+          "constructionDocumentsReady": true,
+          "renewalUseDeclarationsReady": true,
+          "listedRestorationComplete": false,
+          "retainsInvestment": true
+        },
+        "insurance": {
+          "kind": "private",
+          "issuer": "greek",
+          "disabilityEur": 15000,
+          "medicalEur": 1500,
+          "hospitalEur": 10000,
+          "maxCopayPercent": 20,
+          "hasDeductibleOrExclusions": false,
+          "policyMonths": 12,
+          "coversFamily": true
+        },
+        "filingDocuments": {
+          "formReady": true,
+          "feeReceiptReady": true
+        },
+        "passport": {
+          "kind": "exception-granted"
+        },
+        "publicOrder": "clear",
+        "publicHealth": "cleared",
+        "biometrics": "provided",
+        "overseasInvestorMandate": true
+      },
+      "link": "eyJjb3VudHJ5IjoiZ3IiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo1LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsInBhdGh3YXlzIjpbIkdSLUdPTERFTi1WSVNBIl0sImJpcnRoRGF0ZSI6IjE5ODUtMDEtMDEiLCJjaXRpemVuc2hpcCI6InRoaXJkLWNvdW50cnkiLCJlbnRyeSI6InNob3J0LXN0YXkiLCJnb2xkZW5WaXNhIjp7InN0YWdlIjoiaW5pdGlhbCIsInJlZ2ltZSI6ImVhcmxpZXItY29tcGxldGVkIiwia2luZCI6InN0YW5kYXJkIiwiem9uZSI6Im90aGVyLW1haW5sYW5kIiwicHJvcGVydHlDb3VudCI6MSwicXVhbGlmeWluZ1ZhbHVlRXVyIjoyNTAwMDAsIm1haW5BcmVhU3FtIjoxMjAsImJ1aWx0T3JCdWlsZGluZ1Blcm1pdCI6dHJ1ZSwiYWNxdWlzaXRpb24iOiJwdXJjaGFzZSIsInRpdGxlIjoic29sZSIsIm5vdGFyaWFsRXZpZGVuY2UiOnRydWUsInJlZ2lzdGVyZWRUcmFuc2ZlckV2aWRlbmNlIjp0cnVlLCJmdWxseVBhaWRBbmRDb25kaXRpb25zUmVsZWFzZWQiOnRydWUsInBheW1lbnQiOiJiYW5rLXRyYW5zZmVyIiwicGF5ZXIiOiJhcHBsaWNhbnQiLCJ1c2UiOiJyZXNpZGVudGlhbC1vci1sb25nLWxldCIsIndvcmtzSW5HcmVlY2VVbmRlclRoaXNQZXJtaXQiOmZhbHNlLCJmYW1pbHkiOlt7ImtpbmQiOiJjaGlsZCIsImJpcnRoRGF0ZSI6IjIwMTItMDEtMDEiLCJmaWxpbmdEb2N1bWVudHNSZWFkeSI6dHJ1ZSwidW5tYXJyaWVkV2l0aFJlcXVpcmVkQ3VzdG9keSI6dHJ1ZSwiaW5jYXBhY2l0eURvY3VtZW50ZWRBbmRMaXZpbmdBc0RlcGVuZGFudCI6ZmFsc2UsImNvbnZlcnRpbmdQcmV2aW91c0ZhbWlseUNhcmQiOmZhbHNlfSx7ImtpbmQiOiJzcG91c2UiLCJiaXJ0aERhdGUiOiIxOTg4LTAxLTAxIiwiZmlsaW5nRG9jdW1lbnRzUmVhZHkiOnRydWUsInVubWFycmllZFdpdGhSZXF1aXJlZEN1c3RvZHkiOmZhbHNlLCJpbmNhcGFjaXR5RG9jdW1lbnRlZEFuZExpdmluZ0FzRGVwZW5kYW50IjpmYWxzZSwiY29udmVydGluZ1ByZXZpb3VzRmFtaWx5Q2FyZCI6ZmFsc2V9XSwibmF0aW9uYWxWaXNhcyI6MCwib3JpZ2luYWxHcmFudFRpZXIiOiJjb252ZXJzaW9uIiwib3JpZ2luYWxDb25kaXRpb25zU3RpbGxNZXQiOnRydWUsImxlZ2FjeVpvbmUiOiJsZWdhY3ktaGlnaCIsImRlcG9zaXRQZXJjZW50IjoxMCwiZGVwb3NpdERhdGUiOiIyMDIzLTA3LTMwIiwicHJlbGltaW5hcnlDb250cmFjdEJ5Q3V0b2ZmIjp0cnVlLCJyZXBsYWNlbWVudFByb3BlcnR5IjpmYWxzZSwiY2xvc2luZ0RhdGUiOiIyMDI0LTA0LTEwIiwicmVuZXdhbFJpZ2h0TG9zdCI6dHJ1ZSwibm90YXJ5VW5hdmFpbGFibGVTdWJzdGl0dXRlUmVhZHkiOnRydWUsIm92ZXJzZWFzRmlsaW5nRGF0ZSI6IjIwMjQtMDktMDEiLCJvdmVyc2Vhc0V2aWRlbmNlQ29tcGxldGVkT24iOiIyMDI0LTEwLTE1IiwiY2Vuc3VzUG9wdWxhdGlvbiI6NTAwMCwiYXNzZXNzZWRWYWx1ZUV1ciI6NDAwMDAwLCJ0b3VyaXN0TGVhc2VLaW5kIjoidGltZXNoYXJlIiwiZW90TGVhc2VBY2tub3dsZWRnbWVudCI6dHJ1ZSwiY29udmVyc2lvbkNvbXBsZXRlIjp0cnVlLCJjb252ZXJzaW9uQ29tcGxldGVkT24iOiIyMDI0LTA2LTAxIiwiY29udmVyc2lvbkFjdERhdGUiOiIyMDI0LTA1LTAxIiwiZmFjdG9yeUlkbGVZZWFycyI6NSwicmVnaXN0cmF0aW9uUHJvb2ZTdWJtaXR0ZWRBdEdyYW50IjpmYWxzZSwiZTlEZWNsYXJhdGlvbkNvcHkiOnRydWUsImNvbXBhbnlPd25lcnNoaXBEb2N1bWVudHNSZWFkeSI6dHJ1ZSwiY29uc3RydWN0aW9uRG9jdW1lbnRzUmVhZHkiOnRydWUsInJlbmV3YWxVc2VEZWNsYXJhdGlvbnNSZWFkeSI6dHJ1ZSwibGlzdGVkUmVzdG9yYXRpb25Db21wbGV0ZSI6ZmFsc2UsInJldGFpbnNJbnZlc3RtZW50Ijp0cnVlfSwiaW5zdXJhbmNlIjp7ImtpbmQiOiJwcml2YXRlIiwiaXNzdWVyIjoiZ3JlZWsiLCJkaXNhYmlsaXR5RXVyIjoxNTAwMCwibWVkaWNhbEV1ciI6MTUwMCwiaG9zcGl0YWxFdXIiOjEwMDAwLCJtYXhDb3BheVBlcmNlbnQiOjIwLCJoYXNEZWR1Y3RpYmxlT3JFeGNsdXNpb25zIjpmYWxzZSwicG9saWN5TW9udGhzIjoxMiwiY292ZXJzRmFtaWx5Ijp0cnVlfSwiZmlsaW5nRG9jdW1lbnRzIjp7ImZvcm1SZWFkeSI6dHJ1ZSwiZmVlUmVjZWlwdFJlYWR5Ijp0cnVlfSwicGFzc3BvcnQiOnsia2luZCI6ImV4Y2VwdGlvbi1ncmFudGVkIn0sInB1YmxpY09yZGVyIjoiY2xlYXIiLCJwdWJsaWNIZWFsdGgiOiJjbGVhcmVkIiwiYmlvbWV0cmljcyI6InByb3ZpZGVkIiwib3ZlcnNlYXNJbnZlc3Rvck1hbmRhdGUiOnRydWV9fQ"
+    },
+    {
+      "name": "initial-before-code",
+      "draft": {
+        "version": 1,
+        "step": 5,
+        "completed": true,
+        "simulationDate": "2022-03-31",
+        "pathways": [
+          "GR-GOLDEN-VISA"
+        ],
+        "birthDate": "1985-01-01",
+        "citizenship": "third-country",
+        "entry": "short-stay",
+        "goldenVisa": {
+          "stage": "initial",
+          "regime": "current",
+          "kind": "standard",
+          "zone": "other-mainland",
+          "propertyCount": 1,
+          "qualifyingValueEur": 400000,
+          "mainAreaSqm": 120,
+          "builtOrBuildingPermit": true,
+          "acquisition": "purchase",
+          "title": "sole",
+          "notarialEvidence": true,
+          "registeredTransferEvidence": true,
+          "fullyPaidAndConditionsReleased": true,
+          "payment": "bank-transfer",
+          "payer": "applicant",
+          "use": "residential-or-long-let",
+          "worksInGreeceUnderThisPermit": false,
+          "family": [],
+          "nationalVisas": 0,
+          "e9DeclarationCopy": true
+        },
+        "insurance": {
+          "kind": "private",
+          "issuer": "greek",
+          "disabilityEur": 15000,
+          "medicalEur": 1500,
+          "hospitalEur": 10000,
+          "maxCopayPercent": 20,
+          "hasDeductibleOrExclusions": false,
+          "policyMonths": 12,
+          "coversFamily": true
+        },
+        "filingDocuments": {
+          "formReady": true,
+          "feeReceiptReady": true
+        },
+        "passport": {
+          "kind": "exception-granted"
+        },
+        "publicOrder": "clear",
+        "publicHealth": "cleared",
+        "biometrics": "provided",
+        "overseasInvestorMandate": true
+      },
+      "link": "eyJjb3VudHJ5IjoiZ3IiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo1LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyMi0wMy0zMSIsInBhdGh3YXlzIjpbIkdSLUdPTERFTi1WSVNBIl0sImJpcnRoRGF0ZSI6IjE5ODUtMDEtMDEiLCJjaXRpemVuc2hpcCI6InRoaXJkLWNvdW50cnkiLCJlbnRyeSI6InNob3J0LXN0YXkiLCJnb2xkZW5WaXNhIjp7InN0YWdlIjoiaW5pdGlhbCIsInJlZ2ltZSI6ImN1cnJlbnQiLCJraW5kIjoic3RhbmRhcmQiLCJ6b25lIjoib3RoZXItbWFpbmxhbmQiLCJwcm9wZXJ0eUNvdW50IjoxLCJxdWFsaWZ5aW5nVmFsdWVFdXIiOjQwMDAwMCwibWFpbkFyZWFTcW0iOjEyMCwiYnVpbHRPckJ1aWxkaW5nUGVybWl0Ijp0cnVlLCJhY3F1aXNpdGlvbiI6InB1cmNoYXNlIiwidGl0bGUiOiJzb2xlIiwibm90YXJpYWxFdmlkZW5jZSI6dHJ1ZSwicmVnaXN0ZXJlZFRyYW5zZmVyRXZpZGVuY2UiOnRydWUsImZ1bGx5UGFpZEFuZENvbmRpdGlvbnNSZWxlYXNlZCI6dHJ1ZSwicGF5bWVudCI6ImJhbmstdHJhbnNmZXIiLCJwYXllciI6ImFwcGxpY2FudCIsInVzZSI6InJlc2lkZW50aWFsLW9yLWxvbmctbGV0Iiwid29ya3NJbkdyZWVjZVVuZGVyVGhpc1Blcm1pdCI6ZmFsc2UsImZhbWlseSI6W10sIm5hdGlvbmFsVmlzYXMiOjAsImU5RGVjbGFyYXRpb25Db3B5Ijp0cnVlfSwiaW5zdXJhbmNlIjp7ImtpbmQiOiJwcml2YXRlIiwiaXNzdWVyIjoiZ3JlZWsiLCJkaXNhYmlsaXR5RXVyIjoxNTAwMCwibWVkaWNhbEV1ciI6MTUwMCwiaG9zcGl0YWxFdXIiOjEwMDAwLCJtYXhDb3BheVBlcmNlbnQiOjIwLCJoYXNEZWR1Y3RpYmxlT3JFeGNsdXNpb25zIjpmYWxzZSwicG9saWN5TW9udGhzIjoxMiwiY292ZXJzRmFtaWx5Ijp0cnVlfSwiZmlsaW5nRG9jdW1lbnRzIjp7ImZvcm1SZWFkeSI6dHJ1ZSwiZmVlUmVjZWlwdFJlYWR5Ijp0cnVlfSwicGFzc3BvcnQiOnsia2luZCI6ImV4Y2VwdGlvbi1ncmFudGVkIn0sInB1YmxpY09yZGVyIjoiY2xlYXIiLCJwdWJsaWNIZWFsdGgiOiJjbGVhcmVkIiwiYmlvbWV0cmljcyI6InByb3ZpZGVkIiwib3ZlcnNlYXNJbnZlc3Rvck1hbmRhdGUiOnRydWV9fQ"
+    },
+    {
+      "name": "renewal-open-before-decision",
+      "draft": {
+        "version": 1,
+        "step": 5,
+        "completed": true,
+        "simulationDate": "2025-11-01",
+        "pathways": [
+          "GR-GOLDEN-VISA"
+        ],
+        "birthDate": "1985-01-01",
+        "citizenship": "third-country",
+        "entry": "short-stay",
+        "goldenVisa": {
+          "stage": "renewal",
+          "regime": "legacy-card",
+          "kind": "standard",
+          "zone": "other-mainland",
+          "propertyCount": 1,
+          "qualifyingValueEur": 400000,
+          "mainAreaSqm": 120,
+          "builtOrBuildingPermit": true,
+          "acquisition": "purchase",
+          "title": "sole",
+          "notarialEvidence": true,
+          "registeredTransferEvidence": true,
+          "fullyPaidAndConditionsReleased": true,
+          "payment": "bank-transfer",
+          "payer": "applicant",
+          "use": "residential-or-long-let",
+          "worksInGreeceUnderThisPermit": false,
+          "family": [],
+          "nationalVisas": 0,
+          "originalConditionsStillMet": true,
+          "retainsInvestment": true,
+          "e9DeclarationCopy": true,
+          "registrationProofSubmittedAtGrant": false
+        },
+        "insurance": {
+          "kind": "private",
+          "issuer": "greek",
+          "disabilityEur": 15000,
+          "medicalEur": 1500,
+          "hospitalEur": 10000,
+          "maxCopayPercent": 20,
+          "hasDeductibleOrExclusions": false,
+          "policyMonths": 12,
+          "coversFamily": true
+        },
+        "filingDocuments": {
+          "formReady": true,
+          "feeReceiptReady": true
+        },
+        "passport": {
+          "kind": "exception-granted"
+        },
+        "publicOrder": "clear",
+        "publicHealth": "cleared",
+        "biometrics": "provided",
+        "overseasInvestorMandate": true,
+        "currentCardExpiresOn": "2025-12-01"
+      },
+      "link": "eyJjb3VudHJ5IjoiZ3IiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo1LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNS0xMS0wMSIsInBhdGh3YXlzIjpbIkdSLUdPTERFTi1WSVNBIl0sImJpcnRoRGF0ZSI6IjE5ODUtMDEtMDEiLCJjaXRpemVuc2hpcCI6InRoaXJkLWNvdW50cnkiLCJlbnRyeSI6InNob3J0LXN0YXkiLCJnb2xkZW5WaXNhIjp7InN0YWdlIjoicmVuZXdhbCIsInJlZ2ltZSI6ImxlZ2FjeS1jYXJkIiwia2luZCI6InN0YW5kYXJkIiwiem9uZSI6Im90aGVyLW1haW5sYW5kIiwicHJvcGVydHlDb3VudCI6MSwicXVhbGlmeWluZ1ZhbHVlRXVyIjo0MDAwMDAsIm1haW5BcmVhU3FtIjoxMjAsImJ1aWx0T3JCdWlsZGluZ1Blcm1pdCI6dHJ1ZSwiYWNxdWlzaXRpb24iOiJwdXJjaGFzZSIsInRpdGxlIjoic29sZSIsIm5vdGFyaWFsRXZpZGVuY2UiOnRydWUsInJlZ2lzdGVyZWRUcmFuc2ZlckV2aWRlbmNlIjp0cnVlLCJmdWxseVBhaWRBbmRDb25kaXRpb25zUmVsZWFzZWQiOnRydWUsInBheW1lbnQiOiJiYW5rLXRyYW5zZmVyIiwicGF5ZXIiOiJhcHBsaWNhbnQiLCJ1c2UiOiJyZXNpZGVudGlhbC1vci1sb25nLWxldCIsIndvcmtzSW5HcmVlY2VVbmRlclRoaXNQZXJtaXQiOmZhbHNlLCJmYW1pbHkiOltdLCJuYXRpb25hbFZpc2FzIjowLCJvcmlnaW5hbENvbmRpdGlvbnNTdGlsbE1ldCI6dHJ1ZSwicmV0YWluc0ludmVzdG1lbnQiOnRydWUsImU5RGVjbGFyYXRpb25Db3B5Ijp0cnVlLCJyZWdpc3RyYXRpb25Qcm9vZlN1Ym1pdHRlZEF0R3JhbnQiOmZhbHNlfSwiaW5zdXJhbmNlIjp7ImtpbmQiOiJwcml2YXRlIiwiaXNzdWVyIjoiZ3JlZWsiLCJkaXNhYmlsaXR5RXVyIjoxNTAwMCwibWVkaWNhbEV1ciI6MTUwMCwiaG9zcGl0YWxFdXIiOjEwMDAwLCJtYXhDb3BheVBlcmNlbnQiOjIwLCJoYXNEZWR1Y3RpYmxlT3JFeGNsdXNpb25zIjpmYWxzZSwicG9saWN5TW9udGhzIjoxMiwiY292ZXJzRmFtaWx5Ijp0cnVlfSwiZmlsaW5nRG9jdW1lbnRzIjp7ImZvcm1SZWFkeSI6dHJ1ZSwiZmVlUmVjZWlwdFJlYWR5Ijp0cnVlfSwicGFzc3BvcnQiOnsia2luZCI6ImV4Y2VwdGlvbi1ncmFudGVkIn0sInB1YmxpY09yZGVyIjoiY2xlYXIiLCJwdWJsaWNIZWFsdGgiOiJjbGVhcmVkIiwiYmlvbWV0cmljcyI6InByb3ZpZGVkIiwib3ZlcnNlYXNJbnZlc3Rvck1hbmRhdGUiOnRydWUsImN1cnJlbnRDYXJkRXhwaXJlc09uIjoiMjAyNS0xMi0wMSJ9fQ"
+    },
+    {
+      "name": "review159-6-crossing-ownership-renewal",
+      "draft": {
+        "version": 1,
+        "step": 5,
+        "completed": true,
+        "simulationDate": "2025-11-01",
+        "pathways": [
+          "GR-GOLDEN-VISA"
+        ],
+        "birthDate": "1985-01-01",
+        "citizenship": "third-country",
+        "entry": "short-stay",
+        "goldenVisa": {
+          "stage": "renewal",
+          "regime": "legacy-card",
+          "kind": "standard",
+          "zone": "other-mainland",
+          "propertyCount": 1,
+          "qualifyingValueEur": 400000,
+          "mainAreaSqm": 120,
+          "builtOrBuildingPermit": true,
+          "acquisition": "purchase",
+          "title": "sole",
+          "notarialEvidence": true,
+          "registeredTransferEvidence": true,
+          "fullyPaidAndConditionsReleased": true,
+          "payment": "bank-transfer",
+          "payer": "applicant",
+          "use": "residential-or-long-let",
+          "worksInGreeceUnderThisPermit": false,
+          "family": [],
+          "nationalVisas": 0,
+          "originalConditionsStillMet": true,
+          "retainsInvestment": true,
+          "e9DeclarationCopy": true,
+          "registrationProofSubmittedAtGrant": false
+        },
+        "insurance": {
+          "kind": "private",
+          "issuer": "greek",
+          "disabilityEur": 15000,
+          "medicalEur": 1500,
+          "hospitalEur": 10000,
+          "maxCopayPercent": 20,
+          "hasDeductibleOrExclusions": false,
+          "policyMonths": 12,
+          "coversFamily": true
+        },
+        "filingDocuments": {
+          "formReady": true,
+          "feeReceiptReady": true
+        },
+        "passport": {
+          "kind": "exception-granted"
+        },
+        "publicOrder": "clear",
+        "publicHealth": "cleared",
+        "biometrics": "provided",
+        "overseasInvestorMandate": true,
+        "currentCardExpiresOn": "2026-03-20"
+      },
+      "link": "eyJjb3VudHJ5IjoiZ3IiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo1LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNS0xMS0wMSIsInBhdGh3YXlzIjpbIkdSLUdPTERFTi1WSVNBIl0sImJpcnRoRGF0ZSI6IjE5ODUtMDEtMDEiLCJjaXRpemVuc2hpcCI6InRoaXJkLWNvdW50cnkiLCJlbnRyeSI6InNob3J0LXN0YXkiLCJnb2xkZW5WaXNhIjp7InN0YWdlIjoicmVuZXdhbCIsInJlZ2ltZSI6ImxlZ2FjeS1jYXJkIiwia2luZCI6InN0YW5kYXJkIiwiem9uZSI6Im90aGVyLW1haW5sYW5kIiwicHJvcGVydHlDb3VudCI6MSwicXVhbGlmeWluZ1ZhbHVlRXVyIjo0MDAwMDAsIm1haW5BcmVhU3FtIjoxMjAsImJ1aWx0T3JCdWlsZGluZ1Blcm1pdCI6dHJ1ZSwiYWNxdWlzaXRpb24iOiJwdXJjaGFzZSIsInRpdGxlIjoic29sZSIsIm5vdGFyaWFsRXZpZGVuY2UiOnRydWUsInJlZ2lzdGVyZWRUcmFuc2ZlckV2aWRlbmNlIjp0cnVlLCJmdWxseVBhaWRBbmRDb25kaXRpb25zUmVsZWFzZWQiOnRydWUsInBheW1lbnQiOiJiYW5rLXRyYW5zZmVyIiwicGF5ZXIiOiJhcHBsaWNhbnQiLCJ1c2UiOiJyZXNpZGVudGlhbC1vci1sb25nLWxldCIsIndvcmtzSW5HcmVlY2VVbmRlclRoaXNQZXJtaXQiOmZhbHNlLCJmYW1pbHkiOltdLCJuYXRpb25hbFZpc2FzIjowLCJvcmlnaW5hbENvbmRpdGlvbnNTdGlsbE1ldCI6dHJ1ZSwicmV0YWluc0ludmVzdG1lbnQiOnRydWUsImU5RGVjbGFyYXRpb25Db3B5Ijp0cnVlLCJyZWdpc3RyYXRpb25Qcm9vZlN1Ym1pdHRlZEF0R3JhbnQiOmZhbHNlfSwiaW5zdXJhbmNlIjp7ImtpbmQiOiJwcml2YXRlIiwiaXNzdWVyIjoiZ3JlZWsiLCJkaXNhYmlsaXR5RXVyIjoxNTAwMCwibWVkaWNhbEV1ciI6MTUwMCwiaG9zcGl0YWxFdXIiOjEwMDAwLCJtYXhDb3BheVBlcmNlbnQiOjIwLCJoYXNEZWR1Y3RpYmxlT3JFeGNsdXNpb25zIjpmYWxzZSwicG9saWN5TW9udGhzIjoxMiwiY292ZXJzRmFtaWx5Ijp0cnVlfSwiZmlsaW5nRG9jdW1lbnRzIjp7ImZvcm1SZWFkeSI6dHJ1ZSwiZmVlUmVjZWlwdFJlYWR5Ijp0cnVlfSwicGFzc3BvcnQiOnsia2luZCI6ImV4Y2VwdGlvbi1ncmFudGVkIn0sInB1YmxpY09yZGVyIjoiY2xlYXIiLCJwdWJsaWNIZWFsdGgiOiJjbGVhcmVkIiwiYmlvbWV0cmljcyI6InByb3ZpZGVkIiwib3ZlcnNlYXNJbnZlc3Rvck1hbmRhdGUiOnRydWUsImN1cnJlbnRDYXJkRXhwaXJlc09uIjoiMjAyNi0wMy0yMCJ9fQ"
+    },
+    {
+      "name": "crossing-ownership-renewal-missing-e9",
+      "draft": {
+        "version": 1,
+        "step": 5,
+        "completed": true,
+        "simulationDate": "2025-11-01",
+        "pathways": [
+          "GR-GOLDEN-VISA"
+        ],
+        "birthDate": "1985-01-01",
+        "citizenship": "third-country",
+        "entry": "short-stay",
+        "goldenVisa": {
+          "stage": "renewal",
+          "regime": "legacy-card",
+          "kind": "standard",
+          "zone": "other-mainland",
+          "propertyCount": 1,
+          "qualifyingValueEur": 400000,
+          "mainAreaSqm": 120,
+          "builtOrBuildingPermit": true,
+          "acquisition": "purchase",
+          "title": "sole",
+          "notarialEvidence": true,
+          "registeredTransferEvidence": true,
+          "fullyPaidAndConditionsReleased": true,
+          "payment": "bank-transfer",
+          "payer": "applicant",
+          "use": "residential-or-long-let",
+          "worksInGreeceUnderThisPermit": false,
+          "family": [],
+          "nationalVisas": 0,
+          "originalConditionsStillMet": true,
+          "retainsInvestment": true,
+          "registrationProofSubmittedAtGrant": false
+        },
+        "insurance": {
+          "kind": "private",
+          "issuer": "greek",
+          "disabilityEur": 15000,
+          "medicalEur": 1500,
+          "hospitalEur": 10000,
+          "maxCopayPercent": 20,
+          "hasDeductibleOrExclusions": false,
+          "policyMonths": 12,
+          "coversFamily": true
+        },
+        "filingDocuments": {
+          "formReady": true,
+          "feeReceiptReady": true
+        },
+        "passport": {
+          "kind": "exception-granted"
+        },
+        "publicOrder": "clear",
+        "publicHealth": "cleared",
+        "biometrics": "provided",
+        "overseasInvestorMandate": true,
+        "currentCardExpiresOn": "2026-03-20"
+      },
+      "link": "eyJjb3VudHJ5IjoiZ3IiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo1LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNS0xMS0wMSIsInBhdGh3YXlzIjpbIkdSLUdPTERFTi1WSVNBIl0sImJpcnRoRGF0ZSI6IjE5ODUtMDEtMDEiLCJjaXRpemVuc2hpcCI6InRoaXJkLWNvdW50cnkiLCJlbnRyeSI6InNob3J0LXN0YXkiLCJnb2xkZW5WaXNhIjp7InN0YWdlIjoicmVuZXdhbCIsInJlZ2ltZSI6ImxlZ2FjeS1jYXJkIiwia2luZCI6InN0YW5kYXJkIiwiem9uZSI6Im90aGVyLW1haW5sYW5kIiwicHJvcGVydHlDb3VudCI6MSwicXVhbGlmeWluZ1ZhbHVlRXVyIjo0MDAwMDAsIm1haW5BcmVhU3FtIjoxMjAsImJ1aWx0T3JCdWlsZGluZ1Blcm1pdCI6dHJ1ZSwiYWNxdWlzaXRpb24iOiJwdXJjaGFzZSIsInRpdGxlIjoic29sZSIsIm5vdGFyaWFsRXZpZGVuY2UiOnRydWUsInJlZ2lzdGVyZWRUcmFuc2ZlckV2aWRlbmNlIjp0cnVlLCJmdWxseVBhaWRBbmRDb25kaXRpb25zUmVsZWFzZWQiOnRydWUsInBheW1lbnQiOiJiYW5rLXRyYW5zZmVyIiwicGF5ZXIiOiJhcHBsaWNhbnQiLCJ1c2UiOiJyZXNpZGVudGlhbC1vci1sb25nLWxldCIsIndvcmtzSW5HcmVlY2VVbmRlclRoaXNQZXJtaXQiOmZhbHNlLCJmYW1pbHkiOltdLCJuYXRpb25hbFZpc2FzIjowLCJvcmlnaW5hbENvbmRpdGlvbnNTdGlsbE1ldCI6dHJ1ZSwicmV0YWluc0ludmVzdG1lbnQiOnRydWUsInJlZ2lzdHJhdGlvblByb29mU3VibWl0dGVkQXRHcmFudCI6ZmFsc2V9LCJpbnN1cmFuY2UiOnsia2luZCI6InByaXZhdGUiLCJpc3N1ZXIiOiJncmVlayIsImRpc2FiaWxpdHlFdXIiOjE1MDAwLCJtZWRpY2FsRXVyIjoxNTAwLCJob3NwaXRhbEV1ciI6MTAwMDAsIm1heENvcGF5UGVyY2VudCI6MjAsImhhc0RlZHVjdGlibGVPckV4Y2x1c2lvbnMiOmZhbHNlLCJwb2xpY3lNb250aHMiOjEyLCJjb3ZlcnNGYW1pbHkiOnRydWV9LCJmaWxpbmdEb2N1bWVudHMiOnsiZm9ybVJlYWR5Ijp0cnVlLCJmZWVSZWNlaXB0UmVhZHkiOnRydWV9LCJwYXNzcG9ydCI6eyJraW5kIjoiZXhjZXB0aW9uLWdyYW50ZWQifSwicHVibGljT3JkZXIiOiJjbGVhciIsInB1YmxpY0hlYWx0aCI6ImNsZWFyZWQiLCJiaW9tZXRyaWNzIjoicHJvdmlkZWQiLCJvdmVyc2Vhc0ludmVzdG9yTWFuZGF0ZSI6dHJ1ZSwiY3VycmVudENhcmRFeHBpcmVzT24iOiIyMDI2LTAzLTIwIn19"
+    },
+    {
+      "name": "crossing-ownership-renewal-negative-e9",
+      "draft": {
+        "version": 1,
+        "step": 5,
+        "completed": true,
+        "simulationDate": "2025-11-01",
+        "pathways": [
+          "GR-GOLDEN-VISA"
+        ],
+        "birthDate": "1985-01-01",
+        "citizenship": "third-country",
+        "entry": "short-stay",
+        "goldenVisa": {
+          "stage": "renewal",
+          "regime": "legacy-card",
+          "kind": "standard",
+          "zone": "other-mainland",
+          "propertyCount": 1,
+          "qualifyingValueEur": 400000,
+          "mainAreaSqm": 120,
+          "builtOrBuildingPermit": true,
+          "acquisition": "purchase",
+          "title": "sole",
+          "notarialEvidence": true,
+          "registeredTransferEvidence": true,
+          "fullyPaidAndConditionsReleased": true,
+          "payment": "bank-transfer",
+          "payer": "applicant",
+          "use": "residential-or-long-let",
+          "worksInGreeceUnderThisPermit": false,
+          "family": [],
+          "nationalVisas": 0,
+          "originalConditionsStillMet": true,
+          "retainsInvestment": true,
+          "e9DeclarationCopy": false,
+          "registrationProofSubmittedAtGrant": false
+        },
+        "insurance": {
+          "kind": "private",
+          "issuer": "greek",
+          "disabilityEur": 15000,
+          "medicalEur": 1500,
+          "hospitalEur": 10000,
+          "maxCopayPercent": 20,
+          "hasDeductibleOrExclusions": false,
+          "policyMonths": 12,
+          "coversFamily": true
+        },
+        "filingDocuments": {
+          "formReady": true,
+          "feeReceiptReady": true
+        },
+        "passport": {
+          "kind": "exception-granted"
+        },
+        "publicOrder": "clear",
+        "publicHealth": "cleared",
+        "biometrics": "provided",
+        "overseasInvestorMandate": true,
+        "currentCardExpiresOn": "2026-03-20"
+      },
+      "link": "eyJjb3VudHJ5IjoiZ3IiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo1LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNS0xMS0wMSIsInBhdGh3YXlzIjpbIkdSLUdPTERFTi1WSVNBIl0sImJpcnRoRGF0ZSI6IjE5ODUtMDEtMDEiLCJjaXRpemVuc2hpcCI6InRoaXJkLWNvdW50cnkiLCJlbnRyeSI6InNob3J0LXN0YXkiLCJnb2xkZW5WaXNhIjp7InN0YWdlIjoicmVuZXdhbCIsInJlZ2ltZSI6ImxlZ2FjeS1jYXJkIiwia2luZCI6InN0YW5kYXJkIiwiem9uZSI6Im90aGVyLW1haW5sYW5kIiwicHJvcGVydHlDb3VudCI6MSwicXVhbGlmeWluZ1ZhbHVlRXVyIjo0MDAwMDAsIm1haW5BcmVhU3FtIjoxMjAsImJ1aWx0T3JCdWlsZGluZ1Blcm1pdCI6dHJ1ZSwiYWNxdWlzaXRpb24iOiJwdXJjaGFzZSIsInRpdGxlIjoic29sZSIsIm5vdGFyaWFsRXZpZGVuY2UiOnRydWUsInJlZ2lzdGVyZWRUcmFuc2ZlckV2aWRlbmNlIjp0cnVlLCJmdWxseVBhaWRBbmRDb25kaXRpb25zUmVsZWFzZWQiOnRydWUsInBheW1lbnQiOiJiYW5rLXRyYW5zZmVyIiwicGF5ZXIiOiJhcHBsaWNhbnQiLCJ1c2UiOiJyZXNpZGVudGlhbC1vci1sb25nLWxldCIsIndvcmtzSW5HcmVlY2VVbmRlclRoaXNQZXJtaXQiOmZhbHNlLCJmYW1pbHkiOltdLCJuYXRpb25hbFZpc2FzIjowLCJvcmlnaW5hbENvbmRpdGlvbnNTdGlsbE1ldCI6dHJ1ZSwicmV0YWluc0ludmVzdG1lbnQiOnRydWUsImU5RGVjbGFyYXRpb25Db3B5IjpmYWxzZSwicmVnaXN0cmF0aW9uUHJvb2ZTdWJtaXR0ZWRBdEdyYW50IjpmYWxzZX0sImluc3VyYW5jZSI6eyJraW5kIjoicHJpdmF0ZSIsImlzc3VlciI6ImdyZWVrIiwiZGlzYWJpbGl0eUV1ciI6MTUwMDAsIm1lZGljYWxFdXIiOjE1MDAsImhvc3BpdGFsRXVyIjoxMDAwMCwibWF4Q29wYXlQZXJjZW50IjoyMCwiaGFzRGVkdWN0aWJsZU9yRXhjbHVzaW9ucyI6ZmFsc2UsInBvbGljeU1vbnRocyI6MTIsImNvdmVyc0ZhbWlseSI6dHJ1ZX0sImZpbGluZ0RvY3VtZW50cyI6eyJmb3JtUmVhZHkiOnRydWUsImZlZVJlY2VpcHRSZWFkeSI6dHJ1ZX0sInBhc3Nwb3J0Ijp7ImtpbmQiOiJleGNlcHRpb24tZ3JhbnRlZCJ9LCJwdWJsaWNPcmRlciI6ImNsZWFyIiwicHVibGljSGVhbHRoIjoiY2xlYXJlZCIsImJpb21ldHJpY3MiOiJwcm92aWRlZCIsIm92ZXJzZWFzSW52ZXN0b3JNYW5kYXRlIjp0cnVlLCJjdXJyZW50Q2FyZEV4cGlyZXNPbiI6IjIwMjYtMDMtMjAifX0"
+    },
+    {
+      "name": "crossing-renewal-current-use",
+      "draft": {
+        "version": 1,
+        "step": 5,
+        "completed": true,
+        "simulationDate": "2025-11-01",
+        "pathways": [
+          "GR-GOLDEN-VISA"
+        ],
+        "birthDate": "1985-01-01",
+        "citizenship": "third-country",
+        "entry": "short-stay",
+        "goldenVisa": {
+          "stage": "renewal",
+          "regime": "current",
+          "kind": "standard",
+          "zone": "other-mainland",
+          "propertyCount": 1,
+          "qualifyingValueEur": 400000,
+          "mainAreaSqm": 120,
+          "builtOrBuildingPermit": true,
+          "acquisition": "purchase",
+          "title": "sole",
+          "notarialEvidence": true,
+          "registeredTransferEvidence": "application-receipt",
+          "fullyPaidAndConditionsReleased": true,
+          "payment": "bank-transfer",
+          "payer": "applicant",
+          "use": "residential-or-long-let",
+          "worksInGreeceUnderThisPermit": false,
+          "family": [],
+          "nationalVisas": 0,
+          "originalConditionsStillMet": true,
+          "retainsInvestment": true,
+          "e9DeclarationCopy": true,
+          "registrationProofSubmittedAtGrant": true,
+          "originalGrantTier": "conversion",
+          "renewalUseDeclarationsReady": true
+        },
+        "insurance": {
+          "kind": "private",
+          "issuer": "greek",
+          "disabilityEur": 15000,
+          "medicalEur": 1500,
+          "hospitalEur": 10000,
+          "maxCopayPercent": 20,
+          "hasDeductibleOrExclusions": false,
+          "policyMonths": 12,
+          "coversFamily": true
+        },
+        "filingDocuments": {
+          "formReady": true,
+          "feeReceiptReady": true
+        },
+        "passport": {
+          "kind": "exception-granted"
+        },
+        "publicOrder": "clear",
+        "publicHealth": "cleared",
+        "biometrics": "provided",
+        "overseasInvestorMandate": true,
+        "currentCardExpiresOn": "2026-03-20"
+      },
+      "link": "eyJjb3VudHJ5IjoiZ3IiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo1LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNS0xMS0wMSIsInBhdGh3YXlzIjpbIkdSLUdPTERFTi1WSVNBIl0sImJpcnRoRGF0ZSI6IjE5ODUtMDEtMDEiLCJjaXRpemVuc2hpcCI6InRoaXJkLWNvdW50cnkiLCJlbnRyeSI6InNob3J0LXN0YXkiLCJnb2xkZW5WaXNhIjp7InN0YWdlIjoicmVuZXdhbCIsInJlZ2ltZSI6ImN1cnJlbnQiLCJraW5kIjoic3RhbmRhcmQiLCJ6b25lIjoib3RoZXItbWFpbmxhbmQiLCJwcm9wZXJ0eUNvdW50IjoxLCJxdWFsaWZ5aW5nVmFsdWVFdXIiOjQwMDAwMCwibWFpbkFyZWFTcW0iOjEyMCwiYnVpbHRPckJ1aWxkaW5nUGVybWl0Ijp0cnVlLCJhY3F1aXNpdGlvbiI6InB1cmNoYXNlIiwidGl0bGUiOiJzb2xlIiwibm90YXJpYWxFdmlkZW5jZSI6dHJ1ZSwicmVnaXN0ZXJlZFRyYW5zZmVyRXZpZGVuY2UiOiJhcHBsaWNhdGlvbi1yZWNlaXB0IiwiZnVsbHlQYWlkQW5kQ29uZGl0aW9uc1JlbGVhc2VkIjp0cnVlLCJwYXltZW50IjoiYmFuay10cmFuc2ZlciIsInBheWVyIjoiYXBwbGljYW50IiwidXNlIjoicmVzaWRlbnRpYWwtb3ItbG9uZy1sZXQiLCJ3b3Jrc0luR3JlZWNlVW5kZXJUaGlzUGVybWl0IjpmYWxzZSwiZmFtaWx5IjpbXSwibmF0aW9uYWxWaXNhcyI6MCwib3JpZ2luYWxDb25kaXRpb25zU3RpbGxNZXQiOnRydWUsInJldGFpbnNJbnZlc3RtZW50Ijp0cnVlLCJlOURlY2xhcmF0aW9uQ29weSI6dHJ1ZSwicmVnaXN0cmF0aW9uUHJvb2ZTdWJtaXR0ZWRBdEdyYW50Ijp0cnVlLCJvcmlnaW5hbEdyYW50VGllciI6ImNvbnZlcnNpb24iLCJyZW5ld2FsVXNlRGVjbGFyYXRpb25zUmVhZHkiOnRydWV9LCJpbnN1cmFuY2UiOnsia2luZCI6InByaXZhdGUiLCJpc3N1ZXIiOiJncmVlayIsImRpc2FiaWxpdHlFdXIiOjE1MDAwLCJtZWRpY2FsRXVyIjoxNTAwLCJob3NwaXRhbEV1ciI6MTAwMDAsIm1heENvcGF5UGVyY2VudCI6MjAsImhhc0RlZHVjdGlibGVPckV4Y2x1c2lvbnMiOmZhbHNlLCJwb2xpY3lNb250aHMiOjEyLCJjb3ZlcnNGYW1pbHkiOnRydWV9LCJmaWxpbmdEb2N1bWVudHMiOnsiZm9ybVJlYWR5Ijp0cnVlLCJmZWVSZWNlaXB0UmVhZHkiOnRydWV9LCJwYXNzcG9ydCI6eyJraW5kIjoiZXhjZXB0aW9uLWdyYW50ZWQifSwicHVibGljT3JkZXIiOiJjbGVhciIsInB1YmxpY0hlYWx0aCI6ImNsZWFyZWQiLCJiaW9tZXRyaWNzIjoicHJvdmlkZWQiLCJvdmVyc2Vhc0ludmVzdG9yTWFuZGF0ZSI6dHJ1ZSwiY3VycmVudENhcmRFeHBpcmVzT24iOiIyMDI2LTAzLTIwIn19"
+    },
+    {
+      "name": "crossing-renewal-tourist-lease",
+      "draft": {
+        "version": 1,
+        "step": 5,
+        "completed": true,
+        "simulationDate": "2025-11-01",
+        "pathways": [
+          "GR-GOLDEN-VISA"
+        ],
+        "birthDate": "1985-01-01",
+        "citizenship": "third-country",
+        "entry": "short-stay",
+        "goldenVisa": {
+          "stage": "renewal",
+          "regime": "legacy-card",
+          "kind": "standard",
+          "zone": "other-mainland",
+          "propertyCount": 1,
+          "qualifyingValueEur": 400000,
+          "mainAreaSqm": 120,
+          "builtOrBuildingPermit": true,
+          "acquisition": "purchase",
+          "title": "qualifying-tourist-lease",
+          "notarialEvidence": true,
+          "registeredTransferEvidence": true,
+          "fullyPaidAndConditionsReleased": true,
+          "payment": "bank-transfer",
+          "payer": "applicant",
+          "use": "residential-or-long-let",
+          "worksInGreeceUnderThisPermit": false,
+          "family": [],
+          "nationalVisas": 0,
+          "originalConditionsStillMet": true,
+          "retainsInvestment": true,
+          "registrationProofSubmittedAtGrant": false,
+          "touristLeaseKind": "long-term-complex"
+        },
+        "insurance": {
+          "kind": "private",
+          "issuer": "greek",
+          "disabilityEur": 15000,
+          "medicalEur": 1500,
+          "hospitalEur": 10000,
+          "maxCopayPercent": 20,
+          "hasDeductibleOrExclusions": false,
+          "policyMonths": 12,
+          "coversFamily": true
+        },
+        "filingDocuments": {
+          "formReady": true,
+          "feeReceiptReady": true
+        },
+        "passport": {
+          "kind": "exception-granted"
+        },
+        "publicOrder": "clear",
+        "publicHealth": "cleared",
+        "biometrics": "provided",
+        "overseasInvestorMandate": true,
+        "currentCardExpiresOn": "2026-03-20"
+      },
+      "link": "eyJjb3VudHJ5IjoiZ3IiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo1LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNS0xMS0wMSIsInBhdGh3YXlzIjpbIkdSLUdPTERFTi1WSVNBIl0sImJpcnRoRGF0ZSI6IjE5ODUtMDEtMDEiLCJjaXRpemVuc2hpcCI6InRoaXJkLWNvdW50cnkiLCJlbnRyeSI6InNob3J0LXN0YXkiLCJnb2xkZW5WaXNhIjp7InN0YWdlIjoicmVuZXdhbCIsInJlZ2ltZSI6ImxlZ2FjeS1jYXJkIiwia2luZCI6InN0YW5kYXJkIiwiem9uZSI6Im90aGVyLW1haW5sYW5kIiwicHJvcGVydHlDb3VudCI6MSwicXVhbGlmeWluZ1ZhbHVlRXVyIjo0MDAwMDAsIm1haW5BcmVhU3FtIjoxMjAsImJ1aWx0T3JCdWlsZGluZ1Blcm1pdCI6dHJ1ZSwiYWNxdWlzaXRpb24iOiJwdXJjaGFzZSIsInRpdGxlIjoicXVhbGlmeWluZy10b3VyaXN0LWxlYXNlIiwibm90YXJpYWxFdmlkZW5jZSI6dHJ1ZSwicmVnaXN0ZXJlZFRyYW5zZmVyRXZpZGVuY2UiOnRydWUsImZ1bGx5UGFpZEFuZENvbmRpdGlvbnNSZWxlYXNlZCI6dHJ1ZSwicGF5bWVudCI6ImJhbmstdHJhbnNmZXIiLCJwYXllciI6ImFwcGxpY2FudCIsInVzZSI6InJlc2lkZW50aWFsLW9yLWxvbmctbGV0Iiwid29ya3NJbkdyZWVjZVVuZGVyVGhpc1Blcm1pdCI6ZmFsc2UsImZhbWlseSI6W10sIm5hdGlvbmFsVmlzYXMiOjAsIm9yaWdpbmFsQ29uZGl0aW9uc1N0aWxsTWV0Ijp0cnVlLCJyZXRhaW5zSW52ZXN0bWVudCI6dHJ1ZSwicmVnaXN0cmF0aW9uUHJvb2ZTdWJtaXR0ZWRBdEdyYW50IjpmYWxzZSwidG91cmlzdExlYXNlS2luZCI6ImxvbmctdGVybS1jb21wbGV4In0sImluc3VyYW5jZSI6eyJraW5kIjoicHJpdmF0ZSIsImlzc3VlciI6ImdyZWVrIiwiZGlzYWJpbGl0eUV1ciI6MTUwMDAsIm1lZGljYWxFdXIiOjE1MDAsImhvc3BpdGFsRXVyIjoxMDAwMCwibWF4Q29wYXlQZXJjZW50IjoyMCwiaGFzRGVkdWN0aWJsZU9yRXhjbHVzaW9ucyI6ZmFsc2UsInBvbGljeU1vbnRocyI6MTIsImNvdmVyc0ZhbWlseSI6dHJ1ZX0sImZpbGluZ0RvY3VtZW50cyI6eyJmb3JtUmVhZHkiOnRydWUsImZlZVJlY2VpcHRSZWFkeSI6dHJ1ZX0sInBhc3Nwb3J0Ijp7ImtpbmQiOiJleGNlcHRpb24tZ3JhbnRlZCJ9LCJwdWJsaWNPcmRlciI6ImNsZWFyIiwicHVibGljSGVhbHRoIjoiY2xlYXJlZCIsImJpb21ldHJpY3MiOiJwcm92aWRlZCIsIm92ZXJzZWFzSW52ZXN0b3JNYW5kYXRlIjp0cnVlLCJjdXJyZW50Q2FyZEV4cGlyZXNPbiI6IjIwMjYtMDMtMjAifX0"
+    },
+    {
+      "name": "crossing-renewal-adult-dependant",
+      "draft": {
+        "version": 1,
+        "step": 5,
+        "completed": true,
+        "simulationDate": "2026-02-05",
+        "pathways": [
+          "GR-GOLDEN-VISA"
+        ],
+        "birthDate": "1985-01-01",
+        "citizenship": "third-country",
+        "entry": "short-stay",
+        "goldenVisa": {
+          "stage": "renewal",
+          "regime": "legacy-card",
+          "kind": "standard",
+          "zone": "other-mainland",
+          "propertyCount": 1,
+          "qualifyingValueEur": 400000,
+          "mainAreaSqm": 120,
+          "builtOrBuildingPermit": true,
+          "acquisition": "purchase",
+          "title": "sole",
+          "notarialEvidence": true,
+          "registeredTransferEvidence": true,
+          "fullyPaidAndConditionsReleased": true,
+          "payment": "bank-transfer",
+          "payer": "applicant",
+          "use": "residential-or-long-let",
+          "worksInGreeceUnderThisPermit": false,
+          "family": [
+            {
+              "kind": "child",
+              "birthDate": "2000-01-01",
+              "filingDocumentsReady": true,
+              "unmarriedWithRequiredCustody": false,
+              "incapacityDocumentedAndLivingAsDependant": true,
+              "convertingPreviousFamilyCard": false
+            }
+          ],
+          "nationalVisas": 0,
+          "originalConditionsStillMet": true,
+          "retainsInvestment": true,
+          "e9DeclarationCopy": true,
+          "registrationProofSubmittedAtGrant": false
+        },
+        "insurance": {
+          "kind": "private",
+          "issuer": "greek",
+          "disabilityEur": 15000,
+          "medicalEur": 1500,
+          "hospitalEur": 10000,
+          "maxCopayPercent": 20,
+          "hasDeductibleOrExclusions": false,
+          "policyMonths": 12,
+          "coversFamily": true
+        },
+        "filingDocuments": {
+          "formReady": true,
+          "feeReceiptReady": true
+        },
+        "passport": {
+          "kind": "exception-granted"
+        },
+        "publicOrder": "clear",
+        "publicHealth": "cleared",
+        "biometrics": "provided",
+        "overseasInvestorMandate": true,
+        "currentCardExpiresOn": "2026-04-06"
+      },
+      "link": "eyJjb3VudHJ5IjoiZ3IiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo1LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0wMi0wNSIsInBhdGh3YXlzIjpbIkdSLUdPTERFTi1WSVNBIl0sImJpcnRoRGF0ZSI6IjE5ODUtMDEtMDEiLCJjaXRpemVuc2hpcCI6InRoaXJkLWNvdW50cnkiLCJlbnRyeSI6InNob3J0LXN0YXkiLCJnb2xkZW5WaXNhIjp7InN0YWdlIjoicmVuZXdhbCIsInJlZ2ltZSI6ImxlZ2FjeS1jYXJkIiwia2luZCI6InN0YW5kYXJkIiwiem9uZSI6Im90aGVyLW1haW5sYW5kIiwicHJvcGVydHlDb3VudCI6MSwicXVhbGlmeWluZ1ZhbHVlRXVyIjo0MDAwMDAsIm1haW5BcmVhU3FtIjoxMjAsImJ1aWx0T3JCdWlsZGluZ1Blcm1pdCI6dHJ1ZSwiYWNxdWlzaXRpb24iOiJwdXJjaGFzZSIsInRpdGxlIjoic29sZSIsIm5vdGFyaWFsRXZpZGVuY2UiOnRydWUsInJlZ2lzdGVyZWRUcmFuc2ZlckV2aWRlbmNlIjp0cnVlLCJmdWxseVBhaWRBbmRDb25kaXRpb25zUmVsZWFzZWQiOnRydWUsInBheW1lbnQiOiJiYW5rLXRyYW5zZmVyIiwicGF5ZXIiOiJhcHBsaWNhbnQiLCJ1c2UiOiJyZXNpZGVudGlhbC1vci1sb25nLWxldCIsIndvcmtzSW5HcmVlY2VVbmRlclRoaXNQZXJtaXQiOmZhbHNlLCJmYW1pbHkiOlt7ImtpbmQiOiJjaGlsZCIsImJpcnRoRGF0ZSI6IjIwMDAtMDEtMDEiLCJmaWxpbmdEb2N1bWVudHNSZWFkeSI6dHJ1ZSwidW5tYXJyaWVkV2l0aFJlcXVpcmVkQ3VzdG9keSI6ZmFsc2UsImluY2FwYWNpdHlEb2N1bWVudGVkQW5kTGl2aW5nQXNEZXBlbmRhbnQiOnRydWUsImNvbnZlcnRpbmdQcmV2aW91c0ZhbWlseUNhcmQiOmZhbHNlfV0sIm5hdGlvbmFsVmlzYXMiOjAsIm9yaWdpbmFsQ29uZGl0aW9uc1N0aWxsTWV0Ijp0cnVlLCJyZXRhaW5zSW52ZXN0bWVudCI6dHJ1ZSwiZTlEZWNsYXJhdGlvbkNvcHkiOnRydWUsInJlZ2lzdHJhdGlvblByb29mU3VibWl0dGVkQXRHcmFudCI6ZmFsc2V9LCJpbnN1cmFuY2UiOnsia2luZCI6InByaXZhdGUiLCJpc3N1ZXIiOiJncmVlayIsImRpc2FiaWxpdHlFdXIiOjE1MDAwLCJtZWRpY2FsRXVyIjoxNTAwLCJob3NwaXRhbEV1ciI6MTAwMDAsIm1heENvcGF5UGVyY2VudCI6MjAsImhhc0RlZHVjdGlibGVPckV4Y2x1c2lvbnMiOmZhbHNlLCJwb2xpY3lNb250aHMiOjEyLCJjb3ZlcnNGYW1pbHkiOnRydWV9LCJmaWxpbmdEb2N1bWVudHMiOnsiZm9ybVJlYWR5Ijp0cnVlLCJmZWVSZWNlaXB0UmVhZHkiOnRydWV9LCJwYXNzcG9ydCI6eyJraW5kIjoiZXhjZXB0aW9uLWdyYW50ZWQifSwicHVibGljT3JkZXIiOiJjbGVhciIsInB1YmxpY0hlYWx0aCI6ImNsZWFyZWQiLCJiaW9tZXRyaWNzIjoicHJvdmlkZWQiLCJvdmVyc2Vhc0ludmVzdG9yTWFuZGF0ZSI6dHJ1ZSwiY3VycmVudENhcmRFeHBpcmVzT24iOiIyMDI2LTA0LTA2In19"
+    },
+    {
+      "name": "crossing-renewal-transition-without-lock-in",
+      "draft": {
+        "version": 1,
+        "step": 5,
+        "completed": true,
+        "simulationDate": "2024-04-04",
+        "pathways": [
+          "GR-GOLDEN-VISA"
+        ],
+        "birthDate": "1985-01-01",
+        "citizenship": "third-country",
+        "entry": "short-stay",
+        "goldenVisa": {
+          "stage": "renewal",
+          "regime": "transition",
+          "kind": "standard",
+          "zone": "other-mainland",
+          "propertyCount": 1,
+          "qualifyingValueEur": 250000,
+          "mainAreaSqm": 120,
+          "builtOrBuildingPermit": true,
+          "acquisition": "purchase",
+          "title": "sole",
+          "notarialEvidence": true,
+          "registeredTransferEvidence": true,
+          "fullyPaidAndConditionsReleased": true,
+          "payment": "bank-transfer",
+          "payer": "applicant",
+          "use": "short-sublet",
+          "worksInGreeceUnderThisPermit": false,
+          "family": [],
+          "nationalVisas": 0,
+          "originalConditionsStillMet": true,
+          "retainsInvestment": true,
+          "e9DeclarationCopy": true,
+          "registrationProofSubmittedAtGrant": false,
+          "legacyZone": "legacy-other",
+          "depositPercent": 10,
+          "depositDate": "2024-08-31",
+          "closingDate": "2025-02-28",
+          "replacementProperty": false
+        },
+        "insurance": {
+          "kind": "private",
+          "issuer": "greek",
+          "disabilityEur": 15000,
+          "medicalEur": 1500,
+          "hospitalEur": 10000,
+          "maxCopayPercent": 20,
+          "hasDeductibleOrExclusions": false,
+          "policyMonths": 12,
+          "coversFamily": true
+        },
+        "filingDocuments": {
+          "formReady": true,
+          "feeReceiptReady": true
+        },
+        "passport": {
+          "kind": "exception-granted"
+        },
+        "publicOrder": "clear",
+        "publicHealth": "cleared",
+        "biometrics": "provided",
+        "overseasInvestorMandate": true,
+        "currentCardExpiresOn": "2025-05-01"
+      },
+      "link": "eyJjb3VudHJ5IjoiZ3IiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo1LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNC0wNC0wNCIsInBhdGh3YXlzIjpbIkdSLUdPTERFTi1WSVNBIl0sImJpcnRoRGF0ZSI6IjE5ODUtMDEtMDEiLCJjaXRpemVuc2hpcCI6InRoaXJkLWNvdW50cnkiLCJlbnRyeSI6InNob3J0LXN0YXkiLCJnb2xkZW5WaXNhIjp7InN0YWdlIjoicmVuZXdhbCIsInJlZ2ltZSI6InRyYW5zaXRpb24iLCJraW5kIjoic3RhbmRhcmQiLCJ6b25lIjoib3RoZXItbWFpbmxhbmQiLCJwcm9wZXJ0eUNvdW50IjoxLCJxdWFsaWZ5aW5nVmFsdWVFdXIiOjI1MDAwMCwibWFpbkFyZWFTcW0iOjEyMCwiYnVpbHRPckJ1aWxkaW5nUGVybWl0Ijp0cnVlLCJhY3F1aXNpdGlvbiI6InB1cmNoYXNlIiwidGl0bGUiOiJzb2xlIiwibm90YXJpYWxFdmlkZW5jZSI6dHJ1ZSwicmVnaXN0ZXJlZFRyYW5zZmVyRXZpZGVuY2UiOnRydWUsImZ1bGx5UGFpZEFuZENvbmRpdGlvbnNSZWxlYXNlZCI6dHJ1ZSwicGF5bWVudCI6ImJhbmstdHJhbnNmZXIiLCJwYXllciI6ImFwcGxpY2FudCIsInVzZSI6InNob3J0LXN1YmxldCIsIndvcmtzSW5HcmVlY2VVbmRlclRoaXNQZXJtaXQiOmZhbHNlLCJmYW1pbHkiOltdLCJuYXRpb25hbFZpc2FzIjowLCJvcmlnaW5hbENvbmRpdGlvbnNTdGlsbE1ldCI6dHJ1ZSwicmV0YWluc0ludmVzdG1lbnQiOnRydWUsImU5RGVjbGFyYXRpb25Db3B5Ijp0cnVlLCJyZWdpc3RyYXRpb25Qcm9vZlN1Ym1pdHRlZEF0R3JhbnQiOmZhbHNlLCJsZWdhY3lab25lIjoibGVnYWN5LW90aGVyIiwiZGVwb3NpdFBlcmNlbnQiOjEwLCJkZXBvc2l0RGF0ZSI6IjIwMjQtMDgtMzEiLCJjbG9zaW5nRGF0ZSI6IjIwMjUtMDItMjgiLCJyZXBsYWNlbWVudFByb3BlcnR5IjpmYWxzZX0sImluc3VyYW5jZSI6eyJraW5kIjoicHJpdmF0ZSIsImlzc3VlciI6ImdyZWVrIiwiZGlzYWJpbGl0eUV1ciI6MTUwMDAsIm1lZGljYWxFdXIiOjE1MDAsImhvc3BpdGFsRXVyIjoxMDAwMCwibWF4Q29wYXlQZXJjZW50IjoyMCwiaGFzRGVkdWN0aWJsZU9yRXhjbHVzaW9ucyI6ZmFsc2UsInBvbGljeU1vbnRocyI6MTIsImNvdmVyc0ZhbWlseSI6dHJ1ZX0sImZpbGluZ0RvY3VtZW50cyI6eyJmb3JtUmVhZHkiOnRydWUsImZlZVJlY2VpcHRSZWFkeSI6dHJ1ZX0sInBhc3Nwb3J0Ijp7ImtpbmQiOiJleGNlcHRpb24tZ3JhbnRlZCJ9LCJwdWJsaWNPcmRlciI6ImNsZWFyIiwicHVibGljSGVhbHRoIjoiY2xlYXJlZCIsImJpb21ldHJpY3MiOiJwcm92aWRlZCIsIm92ZXJzZWFzSW52ZXN0b3JNYW5kYXRlIjp0cnVlLCJjdXJyZW50Q2FyZEV4cGlyZXNPbiI6IjIwMjUtMDUtMDEifX0"
+    },
+    {
+      "name": "stage-unanswered",
+      "draft": {
+        "version": 1,
+        "step": 5,
+        "completed": true,
+        "simulationDate": "2026-11-23",
+        "pathways": [
+          "GR-GOLDEN-VISA"
+        ],
+        "birthDate": "1985-01-01",
+        "citizenship": "third-country",
+        "entry": "short-stay",
+        "goldenVisa": {
+          "regime": "earlier-completed",
+          "kind": "standard",
+          "zone": "other-mainland",
+          "propertyCount": 1,
+          "qualifyingValueEur": 400000,
+          "mainAreaSqm": 120,
+          "builtOrBuildingPermit": true,
+          "acquisition": "purchase",
+          "title": "sole",
+          "notarialEvidence": true,
+          "registeredTransferEvidence": true,
+          "fullyPaidAndConditionsReleased": true,
+          "payment": "bank-transfer",
+          "payer": "applicant",
+          "use": "residential-or-long-let",
+          "worksInGreeceUnderThisPermit": false,
+          "family": [
+            {
+              "kind": "child",
+              "birthDate": "2012-01-01",
+              "filingDocumentsReady": true,
+              "unmarriedWithRequiredCustody": true,
+              "incapacityDocumentedAndLivingAsDependant": false,
+              "convertingPreviousFamilyCard": false
+            },
+            {
+              "kind": "spouse",
+              "birthDate": "1988-01-01",
+              "filingDocumentsReady": true,
+              "unmarriedWithRequiredCustody": false,
+              "incapacityDocumentedAndLivingAsDependant": false,
+              "convertingPreviousFamilyCard": false
+            }
+          ],
+          "nationalVisas": 0,
+          "originalGrantTier": "conversion",
+          "originalConditionsStillMet": true,
+          "legacyZone": "legacy-high",
+          "depositPercent": 10,
+          "depositDate": "2023-07-30",
+          "preliminaryContractByCutoff": true,
+          "replacementProperty": false,
+          "closingDate": "2024-04-10",
+          "renewalRightLost": true,
+          "notaryUnavailableSubstituteReady": true,
+          "overseasFilingDate": "2024-09-01",
+          "overseasEvidenceCompletedOn": "2024-10-15",
+          "censusPopulation": 5000,
+          "assessedValueEur": 400000,
+          "touristLeaseKind": "timeshare",
+          "eotLeaseAcknowledgment": true,
+          "conversionComplete": true,
+          "conversionCompletedOn": "2024-06-01",
+          "conversionActDate": "2024-05-01",
+          "factoryIdleYears": 5,
+          "registrationProofSubmittedAtGrant": false,
+          "e9DeclarationCopy": true,
+          "companyOwnershipDocumentsReady": true,
+          "constructionDocumentsReady": true,
+          "renewalUseDeclarationsReady": true,
+          "listedRestorationComplete": false,
+          "retainsInvestment": true
+        },
+        "insurance": {
+          "kind": "private",
+          "issuer": "greek",
+          "disabilityEur": 15000,
+          "medicalEur": 1500,
+          "hospitalEur": 10000,
+          "maxCopayPercent": 20,
+          "hasDeductibleOrExclusions": false,
+          "policyMonths": 12,
+          "coversFamily": true
+        },
+        "filingDocuments": {
+          "formReady": true,
+          "feeReceiptReady": true
+        },
+        "passport": {
+          "kind": "exception-granted"
+        },
+        "publicOrder": "clear",
+        "publicHealth": "cleared",
+        "biometrics": "provided",
+        "overseasInvestorMandate": true
+      },
+      "link": "eyJjb3VudHJ5IjoiZ3IiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo1LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsInBhdGh3YXlzIjpbIkdSLUdPTERFTi1WSVNBIl0sImJpcnRoRGF0ZSI6IjE5ODUtMDEtMDEiLCJjaXRpemVuc2hpcCI6InRoaXJkLWNvdW50cnkiLCJlbnRyeSI6InNob3J0LXN0YXkiLCJnb2xkZW5WaXNhIjp7InJlZ2ltZSI6ImVhcmxpZXItY29tcGxldGVkIiwia2luZCI6InN0YW5kYXJkIiwiem9uZSI6Im90aGVyLW1haW5sYW5kIiwicHJvcGVydHlDb3VudCI6MSwicXVhbGlmeWluZ1ZhbHVlRXVyIjo0MDAwMDAsIm1haW5BcmVhU3FtIjoxMjAsImJ1aWx0T3JCdWlsZGluZ1Blcm1pdCI6dHJ1ZSwiYWNxdWlzaXRpb24iOiJwdXJjaGFzZSIsInRpdGxlIjoic29sZSIsIm5vdGFyaWFsRXZpZGVuY2UiOnRydWUsInJlZ2lzdGVyZWRUcmFuc2ZlckV2aWRlbmNlIjp0cnVlLCJmdWxseVBhaWRBbmRDb25kaXRpb25zUmVsZWFzZWQiOnRydWUsInBheW1lbnQiOiJiYW5rLXRyYW5zZmVyIiwicGF5ZXIiOiJhcHBsaWNhbnQiLCJ1c2UiOiJyZXNpZGVudGlhbC1vci1sb25nLWxldCIsIndvcmtzSW5HcmVlY2VVbmRlclRoaXNQZXJtaXQiOmZhbHNlLCJmYW1pbHkiOlt7ImtpbmQiOiJjaGlsZCIsImJpcnRoRGF0ZSI6IjIwMTItMDEtMDEiLCJmaWxpbmdEb2N1bWVudHNSZWFkeSI6dHJ1ZSwidW5tYXJyaWVkV2l0aFJlcXVpcmVkQ3VzdG9keSI6dHJ1ZSwiaW5jYXBhY2l0eURvY3VtZW50ZWRBbmRMaXZpbmdBc0RlcGVuZGFudCI6ZmFsc2UsImNvbnZlcnRpbmdQcmV2aW91c0ZhbWlseUNhcmQiOmZhbHNlfSx7ImtpbmQiOiJzcG91c2UiLCJiaXJ0aERhdGUiOiIxOTg4LTAxLTAxIiwiZmlsaW5nRG9jdW1lbnRzUmVhZHkiOnRydWUsInVubWFycmllZFdpdGhSZXF1aXJlZEN1c3RvZHkiOmZhbHNlLCJpbmNhcGFjaXR5RG9jdW1lbnRlZEFuZExpdmluZ0FzRGVwZW5kYW50IjpmYWxzZSwiY29udmVydGluZ1ByZXZpb3VzRmFtaWx5Q2FyZCI6ZmFsc2V9XSwibmF0aW9uYWxWaXNhcyI6MCwib3JpZ2luYWxHcmFudFRpZXIiOiJjb252ZXJzaW9uIiwib3JpZ2luYWxDb25kaXRpb25zU3RpbGxNZXQiOnRydWUsImxlZ2FjeVpvbmUiOiJsZWdhY3ktaGlnaCIsImRlcG9zaXRQZXJjZW50IjoxMCwiZGVwb3NpdERhdGUiOiIyMDIzLTA3LTMwIiwicHJlbGltaW5hcnlDb250cmFjdEJ5Q3V0b2ZmIjp0cnVlLCJyZXBsYWNlbWVudFByb3BlcnR5IjpmYWxzZSwiY2xvc2luZ0RhdGUiOiIyMDI0LTA0LTEwIiwicmVuZXdhbFJpZ2h0TG9zdCI6dHJ1ZSwibm90YXJ5VW5hdmFpbGFibGVTdWJzdGl0dXRlUmVhZHkiOnRydWUsIm92ZXJzZWFzRmlsaW5nRGF0ZSI6IjIwMjQtMDktMDEiLCJvdmVyc2Vhc0V2aWRlbmNlQ29tcGxldGVkT24iOiIyMDI0LTEwLTE1IiwiY2Vuc3VzUG9wdWxhdGlvbiI6NTAwMCwiYXNzZXNzZWRWYWx1ZUV1ciI6NDAwMDAwLCJ0b3VyaXN0TGVhc2VLaW5kIjoidGltZXNoYXJlIiwiZW90TGVhc2VBY2tub3dsZWRnbWVudCI6dHJ1ZSwiY29udmVyc2lvbkNvbXBsZXRlIjp0cnVlLCJjb252ZXJzaW9uQ29tcGxldGVkT24iOiIyMDI0LTA2LTAxIiwiY29udmVyc2lvbkFjdERhdGUiOiIyMDI0LTA1LTAxIiwiZmFjdG9yeUlkbGVZZWFycyI6NSwicmVnaXN0cmF0aW9uUHJvb2ZTdWJtaXR0ZWRBdEdyYW50IjpmYWxzZSwiZTlEZWNsYXJhdGlvbkNvcHkiOnRydWUsImNvbXBhbnlPd25lcnNoaXBEb2N1bWVudHNSZWFkeSI6dHJ1ZSwiY29uc3RydWN0aW9uRG9jdW1lbnRzUmVhZHkiOnRydWUsInJlbmV3YWxVc2VEZWNsYXJhdGlvbnNSZWFkeSI6dHJ1ZSwibGlzdGVkUmVzdG9yYXRpb25Db21wbGV0ZSI6ZmFsc2UsInJldGFpbnNJbnZlc3RtZW50Ijp0cnVlfSwiaW5zdXJhbmNlIjp7ImtpbmQiOiJwcml2YXRlIiwiaXNzdWVyIjoiZ3JlZWsiLCJkaXNhYmlsaXR5RXVyIjoxNTAwMCwibWVkaWNhbEV1ciI6MTUwMCwiaG9zcGl0YWxFdXIiOjEwMDAwLCJtYXhDb3BheVBlcmNlbnQiOjIwLCJoYXNEZWR1Y3RpYmxlT3JFeGNsdXNpb25zIjpmYWxzZSwicG9saWN5TW9udGhzIjoxMiwiY292ZXJzRmFtaWx5Ijp0cnVlfSwiZmlsaW5nRG9jdW1lbnRzIjp7ImZvcm1SZWFkeSI6dHJ1ZSwiZmVlUmVjZWlwdFJlYWR5Ijp0cnVlfSwicGFzc3BvcnQiOnsia2luZCI6ImV4Y2VwdGlvbi1ncmFudGVkIn0sInB1YmxpY09yZGVyIjoiY2xlYXIiLCJwdWJsaWNIZWFsdGgiOiJjbGVhcmVkIiwiYmlvbWV0cmljcyI6InByb3ZpZGVkIiwib3ZlcnNlYXNJbnZlc3Rvck1hbmRhdGUiOnRydWV9fQ"
+    },
+    {
+      "name": "investor-unselected",
+      "draft": {
+        "version": 1,
+        "step": 7,
+        "completed": true,
+        "simulationDate": "2026-11-23",
+        "pathways": [
+          "GR-WORK"
+        ],
+        "birthDate": "1985-01-01",
+        "citizenship": "third-country",
+        "entry": "short-stay",
+        "goldenVisa": {
+          "stage": "initial",
+          "regime": "current",
+          "kind": "standard",
+          "zone": "other-mainland",
+          "propertyCount": 1,
+          "qualifyingValueEur": 400000,
+          "mainAreaSqm": 120,
+          "builtOrBuildingPermit": true,
+          "acquisition": "purchase",
+          "title": "sole",
+          "notarialEvidence": true,
+          "registeredTransferEvidence": true,
+          "fullyPaidAndConditionsReleased": true,
+          "payment": "bank-transfer",
+          "payer": "applicant",
+          "use": "residential-or-long-let",
+          "worksInGreeceUnderThisPermit": false,
+          "family": [
+            {
+              "kind": "child",
+              "birthDate": "2012-01-01",
+              "filingDocumentsReady": true,
+              "unmarriedWithRequiredCustody": true,
+              "incapacityDocumentedAndLivingAsDependant": false,
+              "convertingPreviousFamilyCard": false
+            },
+            {
+              "kind": "spouse",
+              "birthDate": "1988-01-01",
+              "filingDocumentsReady": true,
+              "unmarriedWithRequiredCustody": false,
+              "incapacityDocumentedAndLivingAsDependant": false,
+              "convertingPreviousFamilyCard": false
+            }
+          ],
+          "nationalVisas": 0,
+          "originalGrantTier": "conversion",
+          "originalConditionsStillMet": true,
+          "legacyZone": "legacy-high",
+          "depositPercent": 10,
+          "depositDate": "2023-07-30",
+          "preliminaryContractByCutoff": true,
+          "replacementProperty": false,
+          "closingDate": "2024-04-10",
+          "renewalRightLost": true,
+          "notaryUnavailableSubstituteReady": true,
+          "overseasFilingDate": "2024-09-01",
+          "overseasEvidenceCompletedOn": "2024-10-15",
+          "censusPopulation": 5000,
+          "assessedValueEur": 400000,
+          "touristLeaseKind": "timeshare",
+          "eotLeaseAcknowledgment": true,
+          "conversionComplete": true,
+          "conversionCompletedOn": "2024-06-01",
+          "conversionActDate": "2024-05-01",
+          "factoryIdleYears": 5,
+          "registrationProofSubmittedAtGrant": false,
+          "e9DeclarationCopy": true,
+          "companyOwnershipDocumentsReady": true,
+          "constructionDocumentsReady": true,
+          "renewalUseDeclarationsReady": true,
+          "listedRestorationComplete": false,
+          "retainsInvestment": true
+        },
+        "insurance": {
+          "kind": "private",
+          "issuer": "greek",
+          "disabilityEur": 15000,
+          "medicalEur": 1500,
+          "hospitalEur": 10000,
+          "maxCopayPercent": 20,
+          "hasDeductibleOrExclusions": false,
+          "policyMonths": 12,
+          "coversFamily": true
+        },
+        "filingDocuments": {
+          "formReady": true,
+          "feeReceiptReady": true
+        },
+        "passport": {
+          "kind": "exception-granted"
+        },
+        "publicOrder": "clear",
+        "publicHealth": "cleared",
+        "biometrics": "provided",
+        "overseasInvestorMandate": true
+      },
+      "link": "eyJjb3VudHJ5IjoiZ3IiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo3LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsInBhdGh3YXlzIjpbIkdSLVdPUksiXSwiYmlydGhEYXRlIjoiMTk4NS0wMS0wMSIsImNpdGl6ZW5zaGlwIjoidGhpcmQtY291bnRyeSIsImVudHJ5Ijoic2hvcnQtc3RheSIsImluc3VyYW5jZSI6eyJraW5kIjoicHJpdmF0ZSIsImlzc3VlciI6ImdyZWVrIiwiZGlzYWJpbGl0eUV1ciI6MTUwMDAsIm1lZGljYWxFdXIiOjE1MDAsImhvc3BpdGFsRXVyIjoxMDAwMCwibWF4Q29wYXlQZXJjZW50IjoyMCwiaGFzRGVkdWN0aWJsZU9yRXhjbHVzaW9ucyI6ZmFsc2UsInBvbGljeU1vbnRocyI6MTIsImNvdmVyc0ZhbWlseSI6dHJ1ZX0sImZpbGluZ0RvY3VtZW50cyI6eyJmb3JtUmVhZHkiOnRydWUsImZlZVJlY2VpcHRSZWFkeSI6dHJ1ZX0sInBhc3Nwb3J0Ijp7ImtpbmQiOiJleGNlcHRpb24tZ3JhbnRlZCJ9LCJwdWJsaWNPcmRlciI6ImNsZWFyIiwicHVibGljSGVhbHRoIjoiY2xlYXJlZCIsImJpb21ldHJpY3MiOiJwcm92aWRlZCJ9fQ"
+    },
+    {
+      "name": "applicant-stateless",
+      "draft": {
+        "version": 1,
+        "step": 5,
+        "completed": true,
+        "simulationDate": "2026-11-23",
+        "pathways": [
+          "GR-GOLDEN-VISA"
+        ],
+        "birthDate": "1985-01-01",
+        "citizenship": "stateless",
+        "entry": "short-stay",
+        "goldenVisa": {
+          "stage": "renewal",
+          "regime": "legacy-card",
+          "kind": "standard",
+          "zone": "other-mainland",
+          "propertyCount": 1,
+          "qualifyingValueEur": 400000,
+          "mainAreaSqm": 120,
+          "builtOrBuildingPermit": true,
+          "acquisition": "purchase",
+          "title": "sole",
+          "notarialEvidence": true,
+          "registeredTransferEvidence": true,
+          "fullyPaidAndConditionsReleased": true,
+          "payment": "bank-transfer",
+          "payer": "applicant",
+          "use": "residential-or-long-let",
+          "worksInGreeceUnderThisPermit": false,
+          "family": [
+            {
+              "kind": "child",
+              "birthDate": "2012-01-01",
+              "filingDocumentsReady": true,
+              "unmarriedWithRequiredCustody": true,
+              "incapacityDocumentedAndLivingAsDependant": false,
+              "convertingPreviousFamilyCard": false
+            },
+            {
+              "kind": "spouse",
+              "birthDate": "1988-01-01",
+              "filingDocumentsReady": true,
+              "unmarriedWithRequiredCustody": false,
+              "incapacityDocumentedAndLivingAsDependant": false,
+              "convertingPreviousFamilyCard": false
+            }
+          ],
+          "nationalVisas": 0,
+          "originalGrantTier": "conversion",
+          "originalConditionsStillMet": true,
+          "legacyZone": "legacy-high",
+          "depositPercent": 10,
+          "depositDate": "2023-07-30",
+          "preliminaryContractByCutoff": true,
+          "replacementProperty": false,
+          "closingDate": "2024-04-10",
+          "renewalRightLost": true,
+          "notaryUnavailableSubstituteReady": true,
+          "overseasFilingDate": "2024-09-01",
+          "overseasEvidenceCompletedOn": "2024-10-15",
+          "censusPopulation": 5000,
+          "assessedValueEur": 400000,
+          "touristLeaseKind": "timeshare",
+          "eotLeaseAcknowledgment": true,
+          "conversionComplete": true,
+          "conversionCompletedOn": "2024-06-01",
+          "conversionActDate": "2024-05-01",
+          "factoryIdleYears": 5,
+          "registrationProofSubmittedAtGrant": false,
+          "e9DeclarationCopy": true,
+          "companyOwnershipDocumentsReady": true,
+          "constructionDocumentsReady": true,
+          "renewalUseDeclarationsReady": true,
+          "listedRestorationComplete": false,
+          "retainsInvestment": true
+        },
+        "insurance": {
+          "kind": "private",
+          "issuer": "greek",
+          "disabilityEur": 15000,
+          "medicalEur": 1500,
+          "hospitalEur": 10000,
+          "maxCopayPercent": 20,
+          "hasDeductibleOrExclusions": false,
+          "policyMonths": 12,
+          "coversFamily": true
+        },
+        "filingDocuments": {
+          "formReady": true,
+          "feeReceiptReady": true
+        },
+        "passport": {
+          "kind": "exception-granted"
+        },
+        "publicOrder": "clear",
+        "publicHealth": "cleared",
+        "biometrics": "provided",
+        "overseasInvestorMandate": true,
+        "currentCardExpiresOn": "2026-12-01"
+      },
+      "link": "eyJjb3VudHJ5IjoiZ3IiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo1LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsInBhdGh3YXlzIjpbIkdSLUdPTERFTi1WSVNBIl0sImJpcnRoRGF0ZSI6IjE5ODUtMDEtMDEiLCJjaXRpemVuc2hpcCI6InN0YXRlbGVzcyIsImVudHJ5Ijoic2hvcnQtc3RheSIsImdvbGRlblZpc2EiOnsic3RhZ2UiOiJyZW5ld2FsIiwicmVnaW1lIjoibGVnYWN5LWNhcmQiLCJraW5kIjoic3RhbmRhcmQiLCJ6b25lIjoib3RoZXItbWFpbmxhbmQiLCJwcm9wZXJ0eUNvdW50IjoxLCJxdWFsaWZ5aW5nVmFsdWVFdXIiOjQwMDAwMCwibWFpbkFyZWFTcW0iOjEyMCwiYnVpbHRPckJ1aWxkaW5nUGVybWl0Ijp0cnVlLCJhY3F1aXNpdGlvbiI6InB1cmNoYXNlIiwidGl0bGUiOiJzb2xlIiwibm90YXJpYWxFdmlkZW5jZSI6dHJ1ZSwicmVnaXN0ZXJlZFRyYW5zZmVyRXZpZGVuY2UiOnRydWUsImZ1bGx5UGFpZEFuZENvbmRpdGlvbnNSZWxlYXNlZCI6dHJ1ZSwicGF5bWVudCI6ImJhbmstdHJhbnNmZXIiLCJwYXllciI6ImFwcGxpY2FudCIsInVzZSI6InJlc2lkZW50aWFsLW9yLWxvbmctbGV0Iiwid29ya3NJbkdyZWVjZVVuZGVyVGhpc1Blcm1pdCI6ZmFsc2UsImZhbWlseSI6W3sia2luZCI6ImNoaWxkIiwiYmlydGhEYXRlIjoiMjAxMi0wMS0wMSIsImZpbGluZ0RvY3VtZW50c1JlYWR5Ijp0cnVlLCJ1bm1hcnJpZWRXaXRoUmVxdWlyZWRDdXN0b2R5Ijp0cnVlLCJpbmNhcGFjaXR5RG9jdW1lbnRlZEFuZExpdmluZ0FzRGVwZW5kYW50IjpmYWxzZSwiY29udmVydGluZ1ByZXZpb3VzRmFtaWx5Q2FyZCI6ZmFsc2V9LHsia2luZCI6InNwb3VzZSIsImJpcnRoRGF0ZSI6IjE5ODgtMDEtMDEiLCJmaWxpbmdEb2N1bWVudHNSZWFkeSI6dHJ1ZSwidW5tYXJyaWVkV2l0aFJlcXVpcmVkQ3VzdG9keSI6ZmFsc2UsImluY2FwYWNpdHlEb2N1bWVudGVkQW5kTGl2aW5nQXNEZXBlbmRhbnQiOmZhbHNlLCJjb252ZXJ0aW5nUHJldmlvdXNGYW1pbHlDYXJkIjpmYWxzZX1dLCJuYXRpb25hbFZpc2FzIjowLCJvcmlnaW5hbEdyYW50VGllciI6ImNvbnZlcnNpb24iLCJvcmlnaW5hbENvbmRpdGlvbnNTdGlsbE1ldCI6dHJ1ZSwibGVnYWN5Wm9uZSI6ImxlZ2FjeS1oaWdoIiwiZGVwb3NpdFBlcmNlbnQiOjEwLCJkZXBvc2l0RGF0ZSI6IjIwMjMtMDctMzAiLCJyZXBsYWNlbWVudFByb3BlcnR5IjpmYWxzZSwiY2xvc2luZ0RhdGUiOiIyMDI0LTA0LTEwIiwib3ZlcnNlYXNGaWxpbmdEYXRlIjoiMjAyNC0wOS0wMSIsIm92ZXJzZWFzRXZpZGVuY2VDb21wbGV0ZWRPbiI6IjIwMjQtMTAtMTUiLCJjZW5zdXNQb3B1bGF0aW9uIjo1MDAwLCJhc3Nlc3NlZFZhbHVlRXVyIjo0MDAwMDAsInRvdXJpc3RMZWFzZUtpbmQiOiJ0aW1lc2hhcmUiLCJlb3RMZWFzZUFja25vd2xlZGdtZW50Ijp0cnVlLCJjb252ZXJzaW9uQ29tcGxldGUiOnRydWUsImNvbnZlcnNpb25Db21wbGV0ZWRPbiI6IjIwMjQtMDYtMDEiLCJjb252ZXJzaW9uQWN0RGF0ZSI6IjIwMjQtMDUtMDEiLCJmYWN0b3J5SWRsZVllYXJzIjo1LCJyZWdpc3RyYXRpb25Qcm9vZlN1Ym1pdHRlZEF0R3JhbnQiOmZhbHNlLCJlOURlY2xhcmF0aW9uQ29weSI6dHJ1ZSwiY29tcGFueU93bmVyc2hpcERvY3VtZW50c1JlYWR5Ijp0cnVlLCJjb25zdHJ1Y3Rpb25Eb2N1bWVudHNSZWFkeSI6dHJ1ZSwicmVuZXdhbFVzZURlY2xhcmF0aW9uc1JlYWR5Ijp0cnVlLCJsaXN0ZWRSZXN0b3JhdGlvbkNvbXBsZXRlIjpmYWxzZSwicmV0YWluc0ludmVzdG1lbnQiOnRydWV9LCJpbnN1cmFuY2UiOnsia2luZCI6InByaXZhdGUiLCJpc3N1ZXIiOiJncmVlayIsImRpc2FiaWxpdHlFdXIiOjE1MDAwLCJtZWRpY2FsRXVyIjoxNTAwLCJob3NwaXRhbEV1ciI6MTAwMDAsIm1heENvcGF5UGVyY2VudCI6MjAsImhhc0RlZHVjdGlibGVPckV4Y2x1c2lvbnMiOmZhbHNlLCJwb2xpY3lNb250aHMiOjEyLCJjb3ZlcnNGYW1pbHkiOnRydWV9LCJmaWxpbmdEb2N1bWVudHMiOnsiZm9ybVJlYWR5Ijp0cnVlLCJmZWVSZWNlaXB0UmVhZHkiOnRydWV9LCJwYXNzcG9ydCI6eyJraW5kIjoiZXhjZXB0aW9uLWdyYW50ZWQifSwicHVibGljT3JkZXIiOiJjbGVhciIsInB1YmxpY0hlYWx0aCI6ImNsZWFyZWQiLCJiaW9tZXRyaWNzIjoicHJvdmlkZWQiLCJvdmVyc2Vhc0ludmVzdG9yTWFuZGF0ZSI6dHJ1ZSwiY3VycmVudENhcmRFeHBpcmVzT24iOiIyMDI2LTEyLTAxIn19"
+    },
+    {
+      "name": "applicant-eu",
+      "draft": {
+        "version": 1,
+        "step": 5,
+        "completed": true,
+        "simulationDate": "2026-11-23",
+        "pathways": [
+          "GR-GOLDEN-VISA"
+        ],
+        "birthDate": "1985-01-01",
+        "citizenship": "eu",
+        "entry": "short-stay",
+        "goldenVisa": {
+          "stage": "renewal",
+          "regime": "legacy-card",
+          "kind": "standard",
+          "zone": "other-mainland",
+          "propertyCount": 1,
+          "qualifyingValueEur": 400000,
+          "mainAreaSqm": 120,
+          "builtOrBuildingPermit": true,
+          "acquisition": "purchase",
+          "title": "sole",
+          "notarialEvidence": true,
+          "registeredTransferEvidence": true,
+          "fullyPaidAndConditionsReleased": true,
+          "payment": "bank-transfer",
+          "payer": "applicant",
+          "use": "residential-or-long-let",
+          "worksInGreeceUnderThisPermit": false,
+          "family": [
+            {
+              "kind": "child",
+              "birthDate": "2012-01-01",
+              "filingDocumentsReady": true,
+              "unmarriedWithRequiredCustody": true,
+              "incapacityDocumentedAndLivingAsDependant": false,
+              "convertingPreviousFamilyCard": false
+            },
+            {
+              "kind": "spouse",
+              "birthDate": "1988-01-01",
+              "filingDocumentsReady": true,
+              "unmarriedWithRequiredCustody": false,
+              "incapacityDocumentedAndLivingAsDependant": false,
+              "convertingPreviousFamilyCard": false
+            }
+          ],
+          "nationalVisas": 0,
+          "originalGrantTier": "conversion",
+          "originalConditionsStillMet": true,
+          "legacyZone": "legacy-high",
+          "depositPercent": 10,
+          "depositDate": "2023-07-30",
+          "preliminaryContractByCutoff": true,
+          "replacementProperty": false,
+          "closingDate": "2024-04-10",
+          "renewalRightLost": true,
+          "notaryUnavailableSubstituteReady": true,
+          "overseasFilingDate": "2024-09-01",
+          "overseasEvidenceCompletedOn": "2024-10-15",
+          "censusPopulation": 5000,
+          "assessedValueEur": 400000,
+          "touristLeaseKind": "timeshare",
+          "eotLeaseAcknowledgment": true,
+          "conversionComplete": true,
+          "conversionCompletedOn": "2024-06-01",
+          "conversionActDate": "2024-05-01",
+          "factoryIdleYears": 5,
+          "registrationProofSubmittedAtGrant": false,
+          "e9DeclarationCopy": true,
+          "companyOwnershipDocumentsReady": true,
+          "constructionDocumentsReady": true,
+          "renewalUseDeclarationsReady": true,
+          "listedRestorationComplete": false,
+          "retainsInvestment": true
+        },
+        "insurance": {
+          "kind": "private",
+          "issuer": "greek",
+          "disabilityEur": 15000,
+          "medicalEur": 1500,
+          "hospitalEur": 10000,
+          "maxCopayPercent": 20,
+          "hasDeductibleOrExclusions": false,
+          "policyMonths": 12,
+          "coversFamily": true
+        },
+        "filingDocuments": {
+          "formReady": true,
+          "feeReceiptReady": true
+        },
+        "passport": {
+          "kind": "exception-granted"
+        },
+        "publicOrder": "clear",
+        "publicHealth": "cleared",
+        "biometrics": "provided",
+        "overseasInvestorMandate": true,
+        "currentCardExpiresOn": "2026-12-01"
+      },
+      "link": "eyJjb3VudHJ5IjoiZ3IiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo1LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsInBhdGh3YXlzIjpbIkdSLUdPTERFTi1WSVNBIl0sImJpcnRoRGF0ZSI6IjE5ODUtMDEtMDEiLCJjaXRpemVuc2hpcCI6ImV1IiwiZW50cnkiOiJzaG9ydC1zdGF5IiwiZ29sZGVuVmlzYSI6eyJzdGFnZSI6InJlbmV3YWwiLCJyZWdpbWUiOiJsZWdhY3ktY2FyZCIsImtpbmQiOiJzdGFuZGFyZCIsInpvbmUiOiJvdGhlci1tYWlubGFuZCIsInByb3BlcnR5Q291bnQiOjEsInF1YWxpZnlpbmdWYWx1ZUV1ciI6NDAwMDAwLCJtYWluQXJlYVNxbSI6MTIwLCJidWlsdE9yQnVpbGRpbmdQZXJtaXQiOnRydWUsImFjcXVpc2l0aW9uIjoicHVyY2hhc2UiLCJ0aXRsZSI6InNvbGUiLCJub3RhcmlhbEV2aWRlbmNlIjp0cnVlLCJyZWdpc3RlcmVkVHJhbnNmZXJFdmlkZW5jZSI6dHJ1ZSwiZnVsbHlQYWlkQW5kQ29uZGl0aW9uc1JlbGVhc2VkIjp0cnVlLCJwYXltZW50IjoiYmFuay10cmFuc2ZlciIsInBheWVyIjoiYXBwbGljYW50IiwidXNlIjoicmVzaWRlbnRpYWwtb3ItbG9uZy1sZXQiLCJ3b3Jrc0luR3JlZWNlVW5kZXJUaGlzUGVybWl0IjpmYWxzZSwiZmFtaWx5IjpbeyJraW5kIjoiY2hpbGQiLCJiaXJ0aERhdGUiOiIyMDEyLTAxLTAxIiwiZmlsaW5nRG9jdW1lbnRzUmVhZHkiOnRydWUsInVubWFycmllZFdpdGhSZXF1aXJlZEN1c3RvZHkiOnRydWUsImluY2FwYWNpdHlEb2N1bWVudGVkQW5kTGl2aW5nQXNEZXBlbmRhbnQiOmZhbHNlLCJjb252ZXJ0aW5nUHJldmlvdXNGYW1pbHlDYXJkIjpmYWxzZX0seyJraW5kIjoic3BvdXNlIiwiYmlydGhEYXRlIjoiMTk4OC0wMS0wMSIsImZpbGluZ0RvY3VtZW50c1JlYWR5Ijp0cnVlLCJ1bm1hcnJpZWRXaXRoUmVxdWlyZWRDdXN0b2R5IjpmYWxzZSwiaW5jYXBhY2l0eURvY3VtZW50ZWRBbmRMaXZpbmdBc0RlcGVuZGFudCI6ZmFsc2UsImNvbnZlcnRpbmdQcmV2aW91c0ZhbWlseUNhcmQiOmZhbHNlfV0sIm5hdGlvbmFsVmlzYXMiOjAsIm9yaWdpbmFsR3JhbnRUaWVyIjoiY29udmVyc2lvbiIsIm9yaWdpbmFsQ29uZGl0aW9uc1N0aWxsTWV0Ijp0cnVlLCJsZWdhY3lab25lIjoibGVnYWN5LWhpZ2giLCJkZXBvc2l0UGVyY2VudCI6MTAsImRlcG9zaXREYXRlIjoiMjAyMy0wNy0zMCIsInJlcGxhY2VtZW50UHJvcGVydHkiOmZhbHNlLCJjbG9zaW5nRGF0ZSI6IjIwMjQtMDQtMTAiLCJvdmVyc2Vhc0ZpbGluZ0RhdGUiOiIyMDI0LTA5LTAxIiwib3ZlcnNlYXNFdmlkZW5jZUNvbXBsZXRlZE9uIjoiMjAyNC0xMC0xNSIsImNlbnN1c1BvcHVsYXRpb24iOjUwMDAsImFzc2Vzc2VkVmFsdWVFdXIiOjQwMDAwMCwidG91cmlzdExlYXNlS2luZCI6InRpbWVzaGFyZSIsImVvdExlYXNlQWNrbm93bGVkZ21lbnQiOnRydWUsImNvbnZlcnNpb25Db21wbGV0ZSI6dHJ1ZSwiY29udmVyc2lvbkNvbXBsZXRlZE9uIjoiMjAyNC0wNi0wMSIsImNvbnZlcnNpb25BY3REYXRlIjoiMjAyNC0wNS0wMSIsImZhY3RvcnlJZGxlWWVhcnMiOjUsInJlZ2lzdHJhdGlvblByb29mU3VibWl0dGVkQXRHcmFudCI6ZmFsc2UsImU5RGVjbGFyYXRpb25Db3B5Ijp0cnVlLCJjb21wYW55T3duZXJzaGlwRG9jdW1lbnRzUmVhZHkiOnRydWUsImNvbnN0cnVjdGlvbkRvY3VtZW50c1JlYWR5Ijp0cnVlLCJyZW5ld2FsVXNlRGVjbGFyYXRpb25zUmVhZHkiOnRydWUsImxpc3RlZFJlc3RvcmF0aW9uQ29tcGxldGUiOmZhbHNlLCJyZXRhaW5zSW52ZXN0bWVudCI6dHJ1ZX0sImluc3VyYW5jZSI6eyJraW5kIjoicHJpdmF0ZSIsImlzc3VlciI6ImdyZWVrIiwiZGlzYWJpbGl0eUV1ciI6MTUwMDAsIm1lZGljYWxFdXIiOjE1MDAsImhvc3BpdGFsRXVyIjoxMDAwMCwibWF4Q29wYXlQZXJjZW50IjoyMCwiaGFzRGVkdWN0aWJsZU9yRXhjbHVzaW9ucyI6ZmFsc2UsInBvbGljeU1vbnRocyI6MTIsImNvdmVyc0ZhbWlseSI6dHJ1ZX0sImZpbGluZ0RvY3VtZW50cyI6eyJmb3JtUmVhZHkiOnRydWUsImZlZVJlY2VpcHRSZWFkeSI6dHJ1ZX0sInBhc3Nwb3J0Ijp7ImtpbmQiOiJleGNlcHRpb24tZ3JhbnRlZCJ9LCJwdWJsaWNPcmRlciI6ImNsZWFyIiwicHVibGljSGVhbHRoIjoiY2xlYXJlZCIsImJpb21ldHJpY3MiOiJwcm92aWRlZCIsIm92ZXJzZWFzSW52ZXN0b3JNYW5kYXRlIjp0cnVlLCJjdXJyZW50Q2FyZEV4cGlyZXNPbiI6IjIwMjYtMTItMDEifX0"
+    },
+    {
+      "name": "applicant-eea-swiss",
+      "draft": {
+        "version": 1,
+        "step": 5,
+        "completed": true,
+        "simulationDate": "2026-11-23",
+        "pathways": [
+          "GR-GOLDEN-VISA"
+        ],
+        "birthDate": "1985-01-01",
+        "citizenship": "eea-swiss",
+        "entry": "short-stay",
+        "goldenVisa": {
+          "stage": "renewal",
+          "regime": "legacy-card",
+          "kind": "standard",
+          "zone": "other-mainland",
+          "propertyCount": 1,
+          "qualifyingValueEur": 400000,
+          "mainAreaSqm": 120,
+          "builtOrBuildingPermit": true,
+          "acquisition": "purchase",
+          "title": "sole",
+          "notarialEvidence": true,
+          "registeredTransferEvidence": true,
+          "fullyPaidAndConditionsReleased": true,
+          "payment": "bank-transfer",
+          "payer": "applicant",
+          "use": "residential-or-long-let",
+          "worksInGreeceUnderThisPermit": false,
+          "family": [
+            {
+              "kind": "child",
+              "birthDate": "2012-01-01",
+              "filingDocumentsReady": true,
+              "unmarriedWithRequiredCustody": true,
+              "incapacityDocumentedAndLivingAsDependant": false,
+              "convertingPreviousFamilyCard": false
+            },
+            {
+              "kind": "spouse",
+              "birthDate": "1988-01-01",
+              "filingDocumentsReady": true,
+              "unmarriedWithRequiredCustody": false,
+              "incapacityDocumentedAndLivingAsDependant": false,
+              "convertingPreviousFamilyCard": false
+            }
+          ],
+          "nationalVisas": 0,
+          "originalGrantTier": "conversion",
+          "originalConditionsStillMet": true,
+          "legacyZone": "legacy-high",
+          "depositPercent": 10,
+          "depositDate": "2023-07-30",
+          "preliminaryContractByCutoff": true,
+          "replacementProperty": false,
+          "closingDate": "2024-04-10",
+          "renewalRightLost": true,
+          "notaryUnavailableSubstituteReady": true,
+          "overseasFilingDate": "2024-09-01",
+          "overseasEvidenceCompletedOn": "2024-10-15",
+          "censusPopulation": 5000,
+          "assessedValueEur": 400000,
+          "touristLeaseKind": "timeshare",
+          "eotLeaseAcknowledgment": true,
+          "conversionComplete": true,
+          "conversionCompletedOn": "2024-06-01",
+          "conversionActDate": "2024-05-01",
+          "factoryIdleYears": 5,
+          "registrationProofSubmittedAtGrant": false,
+          "e9DeclarationCopy": true,
+          "companyOwnershipDocumentsReady": true,
+          "constructionDocumentsReady": true,
+          "renewalUseDeclarationsReady": true,
+          "listedRestorationComplete": false,
+          "retainsInvestment": true
+        },
+        "insurance": {
+          "kind": "private",
+          "issuer": "greek",
+          "disabilityEur": 15000,
+          "medicalEur": 1500,
+          "hospitalEur": 10000,
+          "maxCopayPercent": 20,
+          "hasDeductibleOrExclusions": false,
+          "policyMonths": 12,
+          "coversFamily": true
+        },
+        "filingDocuments": {
+          "formReady": true,
+          "feeReceiptReady": true
+        },
+        "passport": {
+          "kind": "exception-granted"
+        },
+        "publicOrder": "clear",
+        "publicHealth": "cleared",
+        "biometrics": "provided",
+        "overseasInvestorMandate": true,
+        "currentCardExpiresOn": "2026-12-01"
+      },
+      "link": "eyJjb3VudHJ5IjoiZ3IiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo1LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsInBhdGh3YXlzIjpbIkdSLUdPTERFTi1WSVNBIl0sImJpcnRoRGF0ZSI6IjE5ODUtMDEtMDEiLCJjaXRpemVuc2hpcCI6ImVlYS1zd2lzcyIsImVudHJ5Ijoic2hvcnQtc3RheSIsImdvbGRlblZpc2EiOnsic3RhZ2UiOiJyZW5ld2FsIiwicmVnaW1lIjoibGVnYWN5LWNhcmQiLCJraW5kIjoic3RhbmRhcmQiLCJ6b25lIjoib3RoZXItbWFpbmxhbmQiLCJwcm9wZXJ0eUNvdW50IjoxLCJxdWFsaWZ5aW5nVmFsdWVFdXIiOjQwMDAwMCwibWFpbkFyZWFTcW0iOjEyMCwiYnVpbHRPckJ1aWxkaW5nUGVybWl0Ijp0cnVlLCJhY3F1aXNpdGlvbiI6InB1cmNoYXNlIiwidGl0bGUiOiJzb2xlIiwibm90YXJpYWxFdmlkZW5jZSI6dHJ1ZSwicmVnaXN0ZXJlZFRyYW5zZmVyRXZpZGVuY2UiOnRydWUsImZ1bGx5UGFpZEFuZENvbmRpdGlvbnNSZWxlYXNlZCI6dHJ1ZSwicGF5bWVudCI6ImJhbmstdHJhbnNmZXIiLCJwYXllciI6ImFwcGxpY2FudCIsInVzZSI6InJlc2lkZW50aWFsLW9yLWxvbmctbGV0Iiwid29ya3NJbkdyZWVjZVVuZGVyVGhpc1Blcm1pdCI6ZmFsc2UsImZhbWlseSI6W3sia2luZCI6ImNoaWxkIiwiYmlydGhEYXRlIjoiMjAxMi0wMS0wMSIsImZpbGluZ0RvY3VtZW50c1JlYWR5Ijp0cnVlLCJ1bm1hcnJpZWRXaXRoUmVxdWlyZWRDdXN0b2R5Ijp0cnVlLCJpbmNhcGFjaXR5RG9jdW1lbnRlZEFuZExpdmluZ0FzRGVwZW5kYW50IjpmYWxzZSwiY29udmVydGluZ1ByZXZpb3VzRmFtaWx5Q2FyZCI6ZmFsc2V9LHsia2luZCI6InNwb3VzZSIsImJpcnRoRGF0ZSI6IjE5ODgtMDEtMDEiLCJmaWxpbmdEb2N1bWVudHNSZWFkeSI6dHJ1ZSwidW5tYXJyaWVkV2l0aFJlcXVpcmVkQ3VzdG9keSI6ZmFsc2UsImluY2FwYWNpdHlEb2N1bWVudGVkQW5kTGl2aW5nQXNEZXBlbmRhbnQiOmZhbHNlLCJjb252ZXJ0aW5nUHJldmlvdXNGYW1pbHlDYXJkIjpmYWxzZX1dLCJuYXRpb25hbFZpc2FzIjowLCJvcmlnaW5hbEdyYW50VGllciI6ImNvbnZlcnNpb24iLCJvcmlnaW5hbENvbmRpdGlvbnNTdGlsbE1ldCI6dHJ1ZSwibGVnYWN5Wm9uZSI6ImxlZ2FjeS1oaWdoIiwiZGVwb3NpdFBlcmNlbnQiOjEwLCJkZXBvc2l0RGF0ZSI6IjIwMjMtMDctMzAiLCJyZXBsYWNlbWVudFByb3BlcnR5IjpmYWxzZSwiY2xvc2luZ0RhdGUiOiIyMDI0LTA0LTEwIiwib3ZlcnNlYXNGaWxpbmdEYXRlIjoiMjAyNC0wOS0wMSIsIm92ZXJzZWFzRXZpZGVuY2VDb21wbGV0ZWRPbiI6IjIwMjQtMTAtMTUiLCJjZW5zdXNQb3B1bGF0aW9uIjo1MDAwLCJhc3Nlc3NlZFZhbHVlRXVyIjo0MDAwMDAsInRvdXJpc3RMZWFzZUtpbmQiOiJ0aW1lc2hhcmUiLCJlb3RMZWFzZUFja25vd2xlZGdtZW50Ijp0cnVlLCJjb252ZXJzaW9uQ29tcGxldGUiOnRydWUsImNvbnZlcnNpb25Db21wbGV0ZWRPbiI6IjIwMjQtMDYtMDEiLCJjb252ZXJzaW9uQWN0RGF0ZSI6IjIwMjQtMDUtMDEiLCJmYWN0b3J5SWRsZVllYXJzIjo1LCJyZWdpc3RyYXRpb25Qcm9vZlN1Ym1pdHRlZEF0R3JhbnQiOmZhbHNlLCJlOURlY2xhcmF0aW9uQ29weSI6dHJ1ZSwiY29tcGFueU93bmVyc2hpcERvY3VtZW50c1JlYWR5Ijp0cnVlLCJjb25zdHJ1Y3Rpb25Eb2N1bWVudHNSZWFkeSI6dHJ1ZSwicmVuZXdhbFVzZURlY2xhcmF0aW9uc1JlYWR5Ijp0cnVlLCJsaXN0ZWRSZXN0b3JhdGlvbkNvbXBsZXRlIjpmYWxzZSwicmV0YWluc0ludmVzdG1lbnQiOnRydWV9LCJpbnN1cmFuY2UiOnsia2luZCI6InByaXZhdGUiLCJpc3N1ZXIiOiJncmVlayIsImRpc2FiaWxpdHlFdXIiOjE1MDAwLCJtZWRpY2FsRXVyIjoxNTAwLCJob3NwaXRhbEV1ciI6MTAwMDAsIm1heENvcGF5UGVyY2VudCI6MjAsImhhc0RlZHVjdGlibGVPckV4Y2x1c2lvbnMiOmZhbHNlLCJwb2xpY3lNb250aHMiOjEyLCJjb3ZlcnNGYW1pbHkiOnRydWV9LCJmaWxpbmdEb2N1bWVudHMiOnsiZm9ybVJlYWR5Ijp0cnVlLCJmZWVSZWNlaXB0UmVhZHkiOnRydWV9LCJwYXNzcG9ydCI6eyJraW5kIjoiZXhjZXB0aW9uLWdyYW50ZWQifSwicHVibGljT3JkZXIiOiJjbGVhciIsInB1YmxpY0hlYWx0aCI6ImNsZWFyZWQiLCJiaW9tZXRyaWNzIjoicHJvdmlkZWQiLCJvdmVyc2Vhc0ludmVzdG9yTWFuZGF0ZSI6dHJ1ZSwiY3VycmVudENhcmRFeHBpcmVzT24iOiIyMDI2LTEyLTAxIn19"
+    },
+    {
+      "name": "applicant-greek",
+      "draft": {
+        "version": 1,
+        "step": 5,
+        "completed": true,
+        "simulationDate": "2026-11-23",
+        "pathways": [
+          "GR-GOLDEN-VISA"
+        ],
+        "birthDate": "1985-01-01",
+        "citizenship": "greek",
+        "entry": "short-stay",
+        "goldenVisa": {
+          "stage": "renewal",
+          "regime": "legacy-card",
+          "kind": "standard",
+          "zone": "other-mainland",
+          "propertyCount": 1,
+          "qualifyingValueEur": 400000,
+          "mainAreaSqm": 120,
+          "builtOrBuildingPermit": true,
+          "acquisition": "purchase",
+          "title": "sole",
+          "notarialEvidence": true,
+          "registeredTransferEvidence": true,
+          "fullyPaidAndConditionsReleased": true,
+          "payment": "bank-transfer",
+          "payer": "applicant",
+          "use": "residential-or-long-let",
+          "worksInGreeceUnderThisPermit": false,
+          "family": [
+            {
+              "kind": "child",
+              "birthDate": "2012-01-01",
+              "filingDocumentsReady": true,
+              "unmarriedWithRequiredCustody": true,
+              "incapacityDocumentedAndLivingAsDependant": false,
+              "convertingPreviousFamilyCard": false
+            },
+            {
+              "kind": "spouse",
+              "birthDate": "1988-01-01",
+              "filingDocumentsReady": true,
+              "unmarriedWithRequiredCustody": false,
+              "incapacityDocumentedAndLivingAsDependant": false,
+              "convertingPreviousFamilyCard": false
+            }
+          ],
+          "nationalVisas": 0,
+          "originalGrantTier": "conversion",
+          "originalConditionsStillMet": true,
+          "legacyZone": "legacy-high",
+          "depositPercent": 10,
+          "depositDate": "2023-07-30",
+          "preliminaryContractByCutoff": true,
+          "replacementProperty": false,
+          "closingDate": "2024-04-10",
+          "renewalRightLost": true,
+          "notaryUnavailableSubstituteReady": true,
+          "overseasFilingDate": "2024-09-01",
+          "overseasEvidenceCompletedOn": "2024-10-15",
+          "censusPopulation": 5000,
+          "assessedValueEur": 400000,
+          "touristLeaseKind": "timeshare",
+          "eotLeaseAcknowledgment": true,
+          "conversionComplete": true,
+          "conversionCompletedOn": "2024-06-01",
+          "conversionActDate": "2024-05-01",
+          "factoryIdleYears": 5,
+          "registrationProofSubmittedAtGrant": false,
+          "e9DeclarationCopy": true,
+          "companyOwnershipDocumentsReady": true,
+          "constructionDocumentsReady": true,
+          "renewalUseDeclarationsReady": true,
+          "listedRestorationComplete": false,
+          "retainsInvestment": true
+        },
+        "insurance": {
+          "kind": "private",
+          "issuer": "greek",
+          "disabilityEur": 15000,
+          "medicalEur": 1500,
+          "hospitalEur": 10000,
+          "maxCopayPercent": 20,
+          "hasDeductibleOrExclusions": false,
+          "policyMonths": 12,
+          "coversFamily": true
+        },
+        "filingDocuments": {
+          "formReady": true,
+          "feeReceiptReady": true
+        },
+        "passport": {
+          "kind": "exception-granted"
+        },
+        "publicOrder": "clear",
+        "publicHealth": "cleared",
+        "biometrics": "provided",
+        "overseasInvestorMandate": true,
+        "currentCardExpiresOn": "2026-12-01"
+      },
+      "link": "eyJjb3VudHJ5IjoiZ3IiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo1LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsInBhdGh3YXlzIjpbIkdSLUdPTERFTi1WSVNBIl0sImJpcnRoRGF0ZSI6IjE5ODUtMDEtMDEiLCJjaXRpemVuc2hpcCI6ImdyZWVrIiwiZW50cnkiOiJzaG9ydC1zdGF5IiwiZ29sZGVuVmlzYSI6eyJzdGFnZSI6InJlbmV3YWwiLCJyZWdpbWUiOiJsZWdhY3ktY2FyZCIsImtpbmQiOiJzdGFuZGFyZCIsInpvbmUiOiJvdGhlci1tYWlubGFuZCIsInByb3BlcnR5Q291bnQiOjEsInF1YWxpZnlpbmdWYWx1ZUV1ciI6NDAwMDAwLCJtYWluQXJlYVNxbSI6MTIwLCJidWlsdE9yQnVpbGRpbmdQZXJtaXQiOnRydWUsImFjcXVpc2l0aW9uIjoicHVyY2hhc2UiLCJ0aXRsZSI6InNvbGUiLCJub3RhcmlhbEV2aWRlbmNlIjp0cnVlLCJyZWdpc3RlcmVkVHJhbnNmZXJFdmlkZW5jZSI6dHJ1ZSwiZnVsbHlQYWlkQW5kQ29uZGl0aW9uc1JlbGVhc2VkIjp0cnVlLCJwYXltZW50IjoiYmFuay10cmFuc2ZlciIsInBheWVyIjoiYXBwbGljYW50IiwidXNlIjoicmVzaWRlbnRpYWwtb3ItbG9uZy1sZXQiLCJ3b3Jrc0luR3JlZWNlVW5kZXJUaGlzUGVybWl0IjpmYWxzZSwiZmFtaWx5IjpbeyJraW5kIjoiY2hpbGQiLCJiaXJ0aERhdGUiOiIyMDEyLTAxLTAxIiwiZmlsaW5nRG9jdW1lbnRzUmVhZHkiOnRydWUsInVubWFycmllZFdpdGhSZXF1aXJlZEN1c3RvZHkiOnRydWUsImluY2FwYWNpdHlEb2N1bWVudGVkQW5kTGl2aW5nQXNEZXBlbmRhbnQiOmZhbHNlLCJjb252ZXJ0aW5nUHJldmlvdXNGYW1pbHlDYXJkIjpmYWxzZX0seyJraW5kIjoic3BvdXNlIiwiYmlydGhEYXRlIjoiMTk4OC0wMS0wMSIsImZpbGluZ0RvY3VtZW50c1JlYWR5Ijp0cnVlLCJ1bm1hcnJpZWRXaXRoUmVxdWlyZWRDdXN0b2R5IjpmYWxzZSwiaW5jYXBhY2l0eURvY3VtZW50ZWRBbmRMaXZpbmdBc0RlcGVuZGFudCI6ZmFsc2UsImNvbnZlcnRpbmdQcmV2aW91c0ZhbWlseUNhcmQiOmZhbHNlfV0sIm5hdGlvbmFsVmlzYXMiOjAsIm9yaWdpbmFsR3JhbnRUaWVyIjoiY29udmVyc2lvbiIsIm9yaWdpbmFsQ29uZGl0aW9uc1N0aWxsTWV0Ijp0cnVlLCJsZWdhY3lab25lIjoibGVnYWN5LWhpZ2giLCJkZXBvc2l0UGVyY2VudCI6MTAsImRlcG9zaXREYXRlIjoiMjAyMy0wNy0zMCIsInJlcGxhY2VtZW50UHJvcGVydHkiOmZhbHNlLCJjbG9zaW5nRGF0ZSI6IjIwMjQtMDQtMTAiLCJvdmVyc2Vhc0ZpbGluZ0RhdGUiOiIyMDI0LTA5LTAxIiwib3ZlcnNlYXNFdmlkZW5jZUNvbXBsZXRlZE9uIjoiMjAyNC0xMC0xNSIsImNlbnN1c1BvcHVsYXRpb24iOjUwMDAsImFzc2Vzc2VkVmFsdWVFdXIiOjQwMDAwMCwidG91cmlzdExlYXNlS2luZCI6InRpbWVzaGFyZSIsImVvdExlYXNlQWNrbm93bGVkZ21lbnQiOnRydWUsImNvbnZlcnNpb25Db21wbGV0ZSI6dHJ1ZSwiY29udmVyc2lvbkNvbXBsZXRlZE9uIjoiMjAyNC0wNi0wMSIsImNvbnZlcnNpb25BY3REYXRlIjoiMjAyNC0wNS0wMSIsImZhY3RvcnlJZGxlWWVhcnMiOjUsInJlZ2lzdHJhdGlvblByb29mU3VibWl0dGVkQXRHcmFudCI6ZmFsc2UsImU5RGVjbGFyYXRpb25Db3B5Ijp0cnVlLCJjb21wYW55T3duZXJzaGlwRG9jdW1lbnRzUmVhZHkiOnRydWUsImNvbnN0cnVjdGlvbkRvY3VtZW50c1JlYWR5Ijp0cnVlLCJyZW5ld2FsVXNlRGVjbGFyYXRpb25zUmVhZHkiOnRydWUsImxpc3RlZFJlc3RvcmF0aW9uQ29tcGxldGUiOmZhbHNlLCJyZXRhaW5zSW52ZXN0bWVudCI6dHJ1ZX0sImluc3VyYW5jZSI6eyJraW5kIjoicHJpdmF0ZSIsImlzc3VlciI6ImdyZWVrIiwiZGlzYWJpbGl0eUV1ciI6MTUwMDAsIm1lZGljYWxFdXIiOjE1MDAsImhvc3BpdGFsRXVyIjoxMDAwMCwibWF4Q29wYXlQZXJjZW50IjoyMCwiaGFzRGVkdWN0aWJsZU9yRXhjbHVzaW9ucyI6ZmFsc2UsInBvbGljeU1vbnRocyI6MTIsImNvdmVyc0ZhbWlseSI6dHJ1ZX0sImZpbGluZ0RvY3VtZW50cyI6eyJmb3JtUmVhZHkiOnRydWUsImZlZVJlY2VpcHRSZWFkeSI6dHJ1ZX0sInBhc3Nwb3J0Ijp7ImtpbmQiOiJleGNlcHRpb24tZ3JhbnRlZCJ9LCJwdWJsaWNPcmRlciI6ImNsZWFyIiwicHVibGljSGVhbHRoIjoiY2xlYXJlZCIsImJpb21ldHJpY3MiOiJwcm92aWRlZCIsIm92ZXJzZWFzSW52ZXN0b3JNYW5kYXRlIjp0cnVlLCJjdXJyZW50Q2FyZEV4cGlyZXNPbiI6IjIwMjYtMTItMDEifX0"
+    },
+    {
+      "name": "applicant-unanswered",
+      "draft": {
+        "version": 1,
+        "step": 5,
+        "completed": true,
+        "simulationDate": "2026-11-23",
+        "pathways": [
+          "GR-GOLDEN-VISA"
+        ],
+        "birthDate": "1985-01-01",
+        "entry": "short-stay",
+        "goldenVisa": {
+          "stage": "renewal",
+          "regime": "legacy-card",
+          "kind": "standard",
+          "zone": "other-mainland",
+          "propertyCount": 1,
+          "qualifyingValueEur": 400000,
+          "mainAreaSqm": 120,
+          "builtOrBuildingPermit": true,
+          "acquisition": "purchase",
+          "title": "sole",
+          "notarialEvidence": true,
+          "registeredTransferEvidence": true,
+          "fullyPaidAndConditionsReleased": true,
+          "payment": "bank-transfer",
+          "payer": "applicant",
+          "use": "residential-or-long-let",
+          "worksInGreeceUnderThisPermit": false,
+          "family": [
+            {
+              "kind": "child",
+              "birthDate": "2012-01-01",
+              "filingDocumentsReady": true,
+              "unmarriedWithRequiredCustody": true,
+              "incapacityDocumentedAndLivingAsDependant": false,
+              "convertingPreviousFamilyCard": false
+            },
+            {
+              "kind": "spouse",
+              "birthDate": "1988-01-01",
+              "filingDocumentsReady": true,
+              "unmarriedWithRequiredCustody": false,
+              "incapacityDocumentedAndLivingAsDependant": false,
+              "convertingPreviousFamilyCard": false
+            }
+          ],
+          "nationalVisas": 0,
+          "originalGrantTier": "conversion",
+          "originalConditionsStillMet": true,
+          "legacyZone": "legacy-high",
+          "depositPercent": 10,
+          "depositDate": "2023-07-30",
+          "preliminaryContractByCutoff": true,
+          "replacementProperty": false,
+          "closingDate": "2024-04-10",
+          "renewalRightLost": true,
+          "notaryUnavailableSubstituteReady": true,
+          "overseasFilingDate": "2024-09-01",
+          "overseasEvidenceCompletedOn": "2024-10-15",
+          "censusPopulation": 5000,
+          "assessedValueEur": 400000,
+          "touristLeaseKind": "timeshare",
+          "eotLeaseAcknowledgment": true,
+          "conversionComplete": true,
+          "conversionCompletedOn": "2024-06-01",
+          "conversionActDate": "2024-05-01",
+          "factoryIdleYears": 5,
+          "registrationProofSubmittedAtGrant": false,
+          "e9DeclarationCopy": true,
+          "companyOwnershipDocumentsReady": true,
+          "constructionDocumentsReady": true,
+          "renewalUseDeclarationsReady": true,
+          "listedRestorationComplete": false,
+          "retainsInvestment": true
+        },
+        "insurance": {
+          "kind": "private",
+          "issuer": "greek",
+          "disabilityEur": 15000,
+          "medicalEur": 1500,
+          "hospitalEur": 10000,
+          "maxCopayPercent": 20,
+          "hasDeductibleOrExclusions": false,
+          "policyMonths": 12,
+          "coversFamily": true
+        },
+        "filingDocuments": {
+          "formReady": true,
+          "feeReceiptReady": true
+        },
+        "passport": {
+          "kind": "exception-granted"
+        },
+        "publicOrder": "clear",
+        "publicHealth": "cleared",
+        "biometrics": "provided",
+        "overseasInvestorMandate": true,
+        "currentCardExpiresOn": "2026-12-01"
+      },
+      "link": "eyJjb3VudHJ5IjoiZ3IiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo1LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsInBhdGh3YXlzIjpbIkdSLUdPTERFTi1WSVNBIl0sImJpcnRoRGF0ZSI6IjE5ODUtMDEtMDEiLCJlbnRyeSI6InNob3J0LXN0YXkiLCJnb2xkZW5WaXNhIjp7InN0YWdlIjoicmVuZXdhbCIsInJlZ2ltZSI6ImxlZ2FjeS1jYXJkIiwia2luZCI6InN0YW5kYXJkIiwiem9uZSI6Im90aGVyLW1haW5sYW5kIiwicHJvcGVydHlDb3VudCI6MSwicXVhbGlmeWluZ1ZhbHVlRXVyIjo0MDAwMDAsIm1haW5BcmVhU3FtIjoxMjAsImJ1aWx0T3JCdWlsZGluZ1Blcm1pdCI6dHJ1ZSwiYWNxdWlzaXRpb24iOiJwdXJjaGFzZSIsInRpdGxlIjoic29sZSIsIm5vdGFyaWFsRXZpZGVuY2UiOnRydWUsInJlZ2lzdGVyZWRUcmFuc2ZlckV2aWRlbmNlIjp0cnVlLCJmdWxseVBhaWRBbmRDb25kaXRpb25zUmVsZWFzZWQiOnRydWUsInBheW1lbnQiOiJiYW5rLXRyYW5zZmVyIiwicGF5ZXIiOiJhcHBsaWNhbnQiLCJ1c2UiOiJyZXNpZGVudGlhbC1vci1sb25nLWxldCIsIndvcmtzSW5HcmVlY2VVbmRlclRoaXNQZXJtaXQiOmZhbHNlLCJmYW1pbHkiOlt7ImtpbmQiOiJjaGlsZCIsImJpcnRoRGF0ZSI6IjIwMTItMDEtMDEiLCJmaWxpbmdEb2N1bWVudHNSZWFkeSI6dHJ1ZSwidW5tYXJyaWVkV2l0aFJlcXVpcmVkQ3VzdG9keSI6dHJ1ZSwiaW5jYXBhY2l0eURvY3VtZW50ZWRBbmRMaXZpbmdBc0RlcGVuZGFudCI6ZmFsc2UsImNvbnZlcnRpbmdQcmV2aW91c0ZhbWlseUNhcmQiOmZhbHNlfSx7ImtpbmQiOiJzcG91c2UiLCJiaXJ0aERhdGUiOiIxOTg4LTAxLTAxIiwiZmlsaW5nRG9jdW1lbnRzUmVhZHkiOnRydWUsInVubWFycmllZFdpdGhSZXF1aXJlZEN1c3RvZHkiOmZhbHNlLCJpbmNhcGFjaXR5RG9jdW1lbnRlZEFuZExpdmluZ0FzRGVwZW5kYW50IjpmYWxzZSwiY29udmVydGluZ1ByZXZpb3VzRmFtaWx5Q2FyZCI6ZmFsc2V9XSwibmF0aW9uYWxWaXNhcyI6MCwib3JpZ2luYWxHcmFudFRpZXIiOiJjb252ZXJzaW9uIiwib3JpZ2luYWxDb25kaXRpb25zU3RpbGxNZXQiOnRydWUsImxlZ2FjeVpvbmUiOiJsZWdhY3ktaGlnaCIsImRlcG9zaXRQZXJjZW50IjoxMCwiZGVwb3NpdERhdGUiOiIyMDIzLTA3LTMwIiwicmVwbGFjZW1lbnRQcm9wZXJ0eSI6ZmFsc2UsImNsb3NpbmdEYXRlIjoiMjAyNC0wNC0xMCIsIm92ZXJzZWFzRmlsaW5nRGF0ZSI6IjIwMjQtMDktMDEiLCJvdmVyc2Vhc0V2aWRlbmNlQ29tcGxldGVkT24iOiIyMDI0LTEwLTE1IiwiY2Vuc3VzUG9wdWxhdGlvbiI6NTAwMCwiYXNzZXNzZWRWYWx1ZUV1ciI6NDAwMDAwLCJ0b3VyaXN0TGVhc2VLaW5kIjoidGltZXNoYXJlIiwiZW90TGVhc2VBY2tub3dsZWRnbWVudCI6dHJ1ZSwiY29udmVyc2lvbkNvbXBsZXRlIjp0cnVlLCJjb252ZXJzaW9uQ29tcGxldGVkT24iOiIyMDI0LTA2LTAxIiwiY29udmVyc2lvbkFjdERhdGUiOiIyMDI0LTA1LTAxIiwiZmFjdG9yeUlkbGVZZWFycyI6NSwicmVnaXN0cmF0aW9uUHJvb2ZTdWJtaXR0ZWRBdEdyYW50IjpmYWxzZSwiZTlEZWNsYXJhdGlvbkNvcHkiOnRydWUsImNvbXBhbnlPd25lcnNoaXBEb2N1bWVudHNSZWFkeSI6dHJ1ZSwiY29uc3RydWN0aW9uRG9jdW1lbnRzUmVhZHkiOnRydWUsInJlbmV3YWxVc2VEZWNsYXJhdGlvbnNSZWFkeSI6dHJ1ZSwibGlzdGVkUmVzdG9yYXRpb25Db21wbGV0ZSI6ZmFsc2UsInJldGFpbnNJbnZlc3RtZW50Ijp0cnVlfSwiaW5zdXJhbmNlIjp7ImtpbmQiOiJwcml2YXRlIiwiaXNzdWVyIjoiZ3JlZWsiLCJkaXNhYmlsaXR5RXVyIjoxNTAwMCwibWVkaWNhbEV1ciI6MTUwMCwiaG9zcGl0YWxFdXIiOjEwMDAwLCJtYXhDb3BheVBlcmNlbnQiOjIwLCJoYXNEZWR1Y3RpYmxlT3JFeGNsdXNpb25zIjpmYWxzZSwicG9saWN5TW9udGhzIjoxMiwiY292ZXJzRmFtaWx5Ijp0cnVlfSwiZmlsaW5nRG9jdW1lbnRzIjp7ImZvcm1SZWFkeSI6dHJ1ZSwiZmVlUmVjZWlwdFJlYWR5Ijp0cnVlfSwicGFzc3BvcnQiOnsia2luZCI6ImV4Y2VwdGlvbi1ncmFudGVkIn0sInB1YmxpY09yZGVyIjoiY2xlYXIiLCJwdWJsaWNIZWFsdGgiOiJjbGVhcmVkIiwiYmlvbWV0cmljcyI6InByb3ZpZGVkIiwib3ZlcnNlYXNJbnZlc3Rvck1hbmRhdGUiOnRydWUsImN1cnJlbnRDYXJkRXhwaXJlc09uIjoiMjAyNi0xMi0wMSJ9fQ"
+    }
+  ]
+}

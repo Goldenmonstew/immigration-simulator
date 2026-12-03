@@ -5,20 +5,12 @@ import { goldenVisaSections } from '../lib/greece-fields';
 import { greeceModule as gr } from '../lib/greece-module';
 import { encodeDraft, linkedResultDraft } from '../lib/share';
 import { draftStorage } from '../lib/storage';
-import baseline from './fixtures/greece-task159-main.json';
-import gv04Baseline from './fixtures/greece-gv04-main.json';
-import review159Main from './fixtures/greece-review159-6-main.json';
+import { expectBaseline, fingerprint } from './baseline';
+import inputs from './fixtures/greece-task159-inputs.json';
+import gv04Inputs from './fixtures/greece-gv04-inputs.json';
+import review159Inputs from './fixtures/greece-review159-6-inputs.json';
 
 afterEach(() => vi.unstubAllGlobals());
-
-function statuses(result: ReturnType<typeof evaluateGreeceFull>) {
-  return Object.fromEntries(
-    result.columns[0].pathways.map(({ id, checks }) => [
-      id,
-      Object.fromEntries(checks.map(({ id, status }) => [id, status])),
-    ]),
-  );
-}
 
 type ExpectedChanges = Partial<
   Record<
@@ -45,36 +37,22 @@ function expectInvestorDetails(
   }
 }
 
-function expected(
-  mainChecks: Partial<Record<string, string>>,
-  changes?: ExpectedChanges,
+function checkInvestorStatuses(
+  result: ReturnType<typeof evaluateGreeceFull>,
+  changes: ExpectedChanges | undefined,
 ) {
-  return Object.fromEntries(
-    Object.entries(mainChecks).map(([path, checks]) => [
-      path,
-      {
-        ...Object.fromEntries(
-          checks!.split(' ').map((check) => check.split('=')),
-        ),
-        ...(path === 'GR-GOLDEN-VISA' && changes),
-      },
-    ]),
+  const investor = result.columns[0].pathways.find(
+    ({ id }) => id === 'GR-GOLDEN-VISA',
   );
+  for (const [id, status] of Object.entries(changes ?? {}))
+    expect(investor?.checks.find((check) => check.id === id)?.status, id).toBe(
+      status,
+    );
 }
 
-// The fixture holds results, stored drafts and encoded fragments produced by
-// origin/main. Changes enumerate the intentional Β.5 exceptions per sample.
-test.each(baseline.cases)(
-  'task 159 keeps every old Greek check status for $name',
-  ({
-    draft,
-    link,
-    checks,
-    changes,
-    engineChecks,
-    engineChanges,
-    investorDetails,
-  }) => {
+test.each(inputs.cases)(
+  'baseline gr / task 159 engine, old draft and share / $name',
+  ({ draft, link, changes, engineChanges, investorDetails }) => {
     const { completed, step, version, ...input } = draft as GreeceDraft;
     expect({ completed, step, version }).toEqual({
       completed: true,
@@ -82,12 +60,9 @@ test.each(baseline.cases)(
       version: 1,
     });
     const direct = evaluateGreeceFull({ ...input, locale: 'en' });
-    expect(statuses(direct)).toEqual(
-      expected(engineChecks ?? checks, engineChanges ?? changes),
-    );
+    checkInvestorStatuses(direct, engineChanges ?? changes);
     expectInvestorDetails(direct, investorDetails);
 
-    const webChecks = expected(checks, changes);
     vi.stubGlobal('localStorage', {
       getItem: (key: string) =>
         key === 'gr-immigration-draft-v1' ? JSON.stringify(draft) : null,
@@ -95,16 +70,23 @@ test.each(baseline.cases)(
     });
     const saved = draftStorage(gr).draft;
     expect(saved).toEqual(draft);
-    const storedResult = gr.run(saved!, 'en');
-    expect(statuses(storedResult)).toEqual(webChecks);
-    expectInvestorDetails(storedResult, investorDetails);
-    for (const fragment of ['#s=', '#draft=']) {
-      const shared = linkedResultDraft(gr, fragment + link)?.draft;
-      expect(shared?.completed).toBe(true);
-      const sharedResult = gr.run(shared!, 'en');
-      expect(statuses(sharedResult)).toEqual(webChecks);
-      expectInvestorDetails(sharedResult, investorDetails);
-    }
+    const check = (draft: GreeceDraft) => {
+      const result = gr.run(draft, 'en');
+      checkInvestorStatuses(result, changes);
+      expectInvestorDetails(result, investorDetails);
+      return fingerprint(result);
+    };
+    const [shared, legacy] = ['#s=', '#draft='].map((fragment) => {
+      const draft = linkedResultDraft(gr, fragment + link)?.draft;
+      expect(draft?.completed).toBe(true);
+      return check(draft!);
+    });
+    expectBaseline({
+      direct: fingerprint(direct),
+      saved: check(saved!),
+      shared,
+      legacy,
+    });
   },
 );
 
@@ -134,52 +116,52 @@ const investorCheck = (
 test('review159-4 old links cover every property use choice and a blank answer', () => {
   const field = goldenVisaSections().gvUse?.find(({ name }) => name === 'use');
   expect(field?.type === 'choice' && [null, ...field.options]).toEqual(
-    gv04Baseline.uses,
+    gv04Inputs.uses,
   );
 });
 
 test.each(
-  gv04Baseline.rows.flatMap(({ name, cells }) =>
-    cells.map((cell, i) => ({ name, use: gv04Baseline.uses[i], ...cell })),
+  gv04Inputs.rows.flatMap(({ name, cells }) =>
+    cells.map((cell, i) => ({ name, use: gv04Inputs.uses[i], ...cell })),
   ),
 )(
-  'review159-4 GV-04 from origin/main link: $name × $use',
-  ({ name, use, link, status, currentStatus, pendingDetails }) => {
+  'baseline gr / GV-04 property-use share / $name × $use',
+  ({ name, use, link, status, pendingDetails }) => {
     const draft = linkedResultDraft(gr, '#s=' + link)?.draft;
     expect(draft?.completed).toBe(true);
     expect(draft?.goldenVisa?.use).toBe(use ?? undefined);
-    for (const locale of ['en', 'zh-CN'] as const) {
+    const output = (['en', 'zh-CN'] as const).map((locale) => {
       const check = investorCheck(draft!, locale, 'GV-04');
-      if (use && shortLet.includes(use))
-        expect(check?.status).toBe(
-          shortLetStatus[name as keyof typeof shortLetStatus],
-        );
-      else
-        expect(check).toEqual({
-          ...gv04Baseline.checks[locale],
-          status: currentStatus ?? status,
-          ...(currentStatus && {
-            sources: [
-              ...gv04Baseline.checks[locale].sources,
-              expect.objectContaining({
-                srcId: 'SRC-550',
-                locator: 'Circular 1/2026, Clarification 7(α), p. 12',
-              }),
-            ],
+      expect(check?.status).toBe(
+        use && shortLet.includes(use)
+          ? shortLetStatus[name as keyof typeof shortLetStatus]
+          : status,
+      );
+      if (pendingDetails && !(use && shortLet.includes(use)))
+        expect(check?.pendingDetails).toEqual(pendingDetails);
+      if (
+        use === 'long-tourist-sublet-with-services' ||
+        use === 'business-office'
+      )
+        expect(check?.sources).toContainEqual(
+          expect.objectContaining({
+            srcId: 'SRC-550',
+            locator: 'Circular 1/2026, Clarification 7(α), p. 12',
           }),
-          ...(pendingDetails && { pendingDetails }),
-        });
-    }
+        );
+      return [locale, fingerprint(check)];
+    });
+    expectBaseline(Object.fromEntries(output));
   },
 );
 
 test.each(['long-tourist-sublet-with-services', 'business-office'] as const)(
   'review159-5 accepts %s after full payment and closing without a deposit',
   (use) => {
-    const row = gv04Baseline.rows.find(
+    const row = gv04Inputs.rows.find(
       ({ name }) => name === 'fully-paid-by-lock-in-cutoff',
     )!;
-    const { link } = row.cells[gv04Baseline.uses.indexOf(use)];
+    const { link } = row.cells[gv04Inputs.uses.indexOf(use)];
     const original = JSON.parse(
       Buffer.from(link, 'base64url').toString('utf8'),
     );
@@ -213,7 +195,7 @@ test.each([
 ] as const)(
   'review159-4 completing lock-in evidence (%s) changes GV-10 and only the short-let use',
   (preliminaryContractByCutoff, expectedStatus) => {
-    for (const [i, { link }] of gv04Baseline.rows[0].cells.entries()) {
+    for (const [i, { link }] of gv04Inputs.rows[0].cells.entries()) {
       const draft = linkedResultDraft(gr, '#s=' + link)!.draft!;
       const updated = {
         ...draft,
@@ -222,7 +204,7 @@ test.each([
       expect(investorCheck(updated, 'en', 'GV-10')?.status).toBe(
         expectedStatus,
       );
-      const use = gv04Baseline.uses[i];
+      const use = gv04Inputs.uses[i];
       const check = investorCheck(updated, 'en', 'GV-04');
       if (use && shortLet.includes(use))
         expect(check?.status).toBe(expectedStatus);
@@ -231,25 +213,9 @@ test.each([
   },
 );
 
-function resultState(result: ReturnType<typeof evaluateGreeceFull>) {
-  return result.columns[0].pathways.map(
-    ({ id, status, earliestDate, pendingDetails, checks }) => ({
-      id,
-      status,
-      earliestDate: earliestDate ?? null,
-      pendingDetails: pendingDetails ?? [],
-      checks: checks.map(({ id, status, pendingDetails }) =>
-        [id, status, ...(pendingDetails ?? [])].join(' '),
-      ),
-    }),
-  );
-}
-
-// Capture by running origin/main's questionnaire, storage, encoder, reader and
-// evaluator. A positive initial-grant assessment now requires the new answers.
-test.each(review159Main.cases)(
-  'review159-6 matches main storage, old links and fresh shares for $name',
-  ({ name, draft: captured, link, result }) => {
+test.each(review159Inputs.cases)(
+  'baseline gr / investor draft, old and current shares / $name',
+  ({ name, draft: captured, link }) => {
     const draft = captured as GreeceDraft;
     vi.stubGlobal('localStorage', {
       getItem: (key: string) =>
@@ -265,81 +231,78 @@ test.each(review159Main.cases)(
     const withNewInitialChecks =
       name === 'initial-current' || name === 'initial-earlier-completed';
     const needsLockIn = name === 'crossing-renewal-transition-without-lock-in';
-    const expected = result.map((path) => {
-      if (withNewInitialChecks)
-        return {
-          ...path,
-          status: 'UNKNOWN',
-          checks: [...path.checks, 'GV-11 UNKNOWN', 'GV-12 UNKNOWN'],
-        };
-      if (name === 'initial-before-code')
-        return { ...path, checks: [...path.checks, 'GV-11 UNKNOWN'] };
-      if (needsLockIn)
-        return {
-          ...path,
-          status: 'UNKNOWN',
-          earliestDate: null,
-          pendingDetails: ['PD-308'],
-          checks: path.checks.map((check) =>
-            check === 'GV-04 MET' || check === 'GV-10 MET'
-              ? check.replace('MET', 'UNKNOWN PD-308')
-              : check,
-          ),
-        };
-      return path;
-    });
-    for (const input of [
-      stored,
-      linkedResultDraft(gr, '#s=' + link)?.draft,
-      linkedResultDraft(gr, '#draft=' + link)?.draft,
-      linkedResultDraft(gr, '#s=' + fresh)?.draft,
-    ]) {
+    const assess = (input: GreeceDraft | undefined) => {
       expect(input?.completed).toBe(true);
-      for (const locale of ['en', 'zh-CN'] as const) {
-        expect(resultState(gr.run(input!, locale)), locale).toEqual(expected);
-        if (withNewInitialChecks)
-          expect(
-            resultState(
-              gr.run(
-                {
-                  ...input!,
-                  goldenVisa: {
-                    ...input!.goldenVisa,
-                    investorNationality: 'other-nationality',
-                    protectionStatus: 'no-protection',
-                  },
-                },
-                locale,
-              ),
-            ),
-          ).toEqual(
-            result.map((path) => ({
-              ...path,
-              checks: [...path.checks, 'GV-11 MET', 'GV-12 MET'],
-            })),
-          );
-        if (needsLockIn)
-          expect(
-            resultState(
-              gr.run(
-                {
-                  ...input!,
-                  goldenVisa: {
-                    ...input!.goldenVisa,
-                    preliminaryContractByCutoff: true,
-                  },
-                },
-                locale,
-              ),
-            ),
-          ).toEqual(result);
-      }
       const request = greeceRequest(input!);
       expect(request.goldenVisa).toEqual(sharedAnswers.goldenVisa);
       expect(request.overseasInvestorMandate).toEqual(
         sharedAnswers.overseasInvestorMandate,
       );
-    }
-    expect(fresh).toBe(link);
+
+      return Object.fromEntries(
+        (['en', 'zh-CN'] as const).map((locale) => {
+          const result = gr.run(input!, locale);
+          const path = result.columns[0].pathways.find(
+            ({ id }) => id === 'GR-GOLDEN-VISA',
+          );
+          if (withNewInitialChecks || name === 'initial-before-code')
+            expect(path?.checks.find(({ id }) => id === 'GV-11')?.status).toBe(
+              'UNKNOWN',
+            );
+          if (withNewInitialChecks) {
+            expect(path?.status).toBe('UNKNOWN');
+            expect(path?.checks.find(({ id }) => id === 'GV-12')?.status).toBe(
+              'UNKNOWN',
+            );
+            const answered = {
+              ...input!,
+              goldenVisa: {
+                ...input!.goldenVisa,
+                investorNationality: 'other-nationality',
+                protectionStatus: 'no-protection',
+              } as const,
+            };
+            for (const id of ['GV-11', 'GV-12'])
+              expect(investorCheck(answered, locale, id)?.status, id).toBe(
+                'MET',
+              );
+          }
+          if (needsLockIn) {
+            expect(path).toMatchObject({
+              status: 'UNKNOWN',
+              pendingDetails: ['PD-308'],
+            });
+            expect(path?.earliestDate).toBeUndefined();
+            const answered = {
+              ...input!,
+              goldenVisa: {
+                ...input!.goldenVisa,
+                preliminaryContractByCutoff: true,
+              },
+            };
+            for (const id of ['GV-04', 'GV-10']) {
+              expect(
+                path?.checks.find((check) => check.id === id),
+                id,
+              ).toMatchObject({
+                status: 'UNKNOWN',
+                pendingDetails: ['PD-308'],
+              });
+              expect(investorCheck(answered, locale, id)?.status, id).toBe(
+                'MET',
+              );
+            }
+          }
+          return [locale, fingerprint(result)];
+        }),
+      );
+    };
+    expectBaseline({
+      saved: assess(stored),
+      shared: assess(linkedResultDraft(gr, '#s=' + link)?.draft),
+      legacy: assess(linkedResultDraft(gr, '#draft=' + link)?.draft),
+      newShare: assess(linkedResultDraft(gr, '#s=' + fresh)?.draft),
+      encoded: fingerprint(fresh),
+    });
   },
 );
