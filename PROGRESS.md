@@ -1903,3 +1903,4 @@
 | --- | --- | --- |
 | 2600 | 葡萄牙普通家庭团聚续期按所选手续过滤闲置住房答项，旧分享的对比链接保留改期仍可能用到的住房证据。 | `apps/web/components/result-page.tsx`、`apps/web/lib/{portugal-draft,portugal-whatif,whatif}.ts`、`apps/web/test/{portugal.test,share-backup.test}.tsx` |
 | 2601 | 复查葡萄牙难民团聚续期、爱尔兰 LTR 续签回执等候期及 ARI 在公报的刊登情况，登记依据与仍待明确之处。 | `apps/web/lib/sources.ts`、`docs/{SOURCES,pending-details}.md`、`docs/tasks/reports/181-pt-ie-pending.md` |
+| 2602 | 任务 181 审核修正（review181-1）：普通家庭团聚续期保留独立的一般住房检查和分享证据，更新葡萄牙旧草稿、旧分享基线。 | `packages/engine/{src/portugal-full-{common,residence}.ts,test/portugal-full.test.ts}`、`apps/web/lib/portugal-draft.ts`、`apps/web/test/` 葡萄牙住房与兼容回归、`docs/pending-details.md`、`docs/tasks/reports/181-pt-ie-pending.md` |

@@ -2364,7 +2364,7 @@ describe('E · ordinary temporary renewal', () => {
       }).status;
     expect(pathway(E, family).status).toBe('MET');
     expect(status({})).toBe('MET');
-    // review141-2 #1: art. 101(1)(a) housing replaces the general check.
+    // Art. 101(1)(a) is assessed in addition to general housing.
     const housing = (patch: Partial<PtFullRequest['renewal']>) =>
       condition(E, 'E06-FAMILY-HOUSING', {
         ...family,
@@ -2378,9 +2378,7 @@ describe('E · ordinary temporary renewal', () => {
     expect(condition(E, 'E06-FAMILY-HOUSING', generalOnly).status).toBe(
       'UNKNOWN',
     );
-    expect(pathway(E, family).checks.map(({ id }) => id)).not.toContain(
-      'PT-E03',
-    );
+    expect(condition(E, 'E03', generalOnly).status).toBe('MET');
     expect(housing({}).status).toBe('MET');
     expect(housing({ familyHousing: 'not-met' }).status).toBe('NOT_MET');
     const unclear = housing({ familyHousing: 'unclear' });
@@ -2441,6 +2439,47 @@ describe('E · ordinary temporary renewal', () => {
       ids({ ...family, renewal: { ...family.renewal, filedOn: '2025-10-22' } }),
     ).toContain('PT-E03');
   });
+
+  test.each([
+    ['documented', 'MET'],
+    ['alternative-proof', 'UNKNOWN'],
+    ['none', 'NOT_MET'],
+    [undefined, 'UNKNOWN'],
+  ] as const)(
+    'art. 101(4) leaves general housing %s at %s in ordinary renewal',
+    (accommodation, status) => {
+      const request: Partial<PtFullRequest> = {
+        residence: { ...resources, accommodation },
+        renewal: {
+          ...renewal,
+          purpose: 'family-reunification',
+          familyNotAttributable: true,
+          familyRefugeeSponsor: {
+            recognised: false,
+            assessedOn: adult.simulationDate,
+          },
+        },
+      };
+      expect(condition(E, 'E03', request)).toMatchObject({
+        status,
+        sources: [
+          expect.objectContaining({
+            srcId: 'SRC-123',
+            locator: 'art. 78(2)(b), p66',
+          }),
+          expect.objectContaining({
+            srcId: 'SRC-471',
+            locator: 'DR 84/2007 art. 63(1)(c)',
+          }),
+        ],
+      });
+      statuses(E, request, {
+        'E06-FAMILY-HOUSING': 'MET',
+        'E06-FAMILY': 'MET',
+      });
+      expect(pathway(E, request).status).toBe(status);
+    },
+  );
 
   test('scheduled AIMA fees use the archived date range only', () => {
     const before = condition(E, 'E07', {

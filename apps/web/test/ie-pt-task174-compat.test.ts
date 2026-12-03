@@ -144,22 +144,20 @@ function compareMain<D extends CountryDraft, K>(
   }
 }
 
-// The origin/main commit recorded in the fixture provided both locales' complete
-// engine and selected-path results, including all check fields and source references.
+// The fixture keeps the original drafts and links. The Portuguese fingerprints
+// include the general renewal housing check restored by review181-1.
 test.each(irelandCases.map((entry) => ({ name: entry[0], entry })))(
   'task 174 preserves origin/main Irish checks and old drafts and links: $name',
   ({ entry }) => compareMain(ie, entry, main.ireland, ieDirect),
 );
 
 const noHousingUse = [
-  'ordinary refugee exemption',
   'ARI refugee exemption',
   'ARI refugee exemption inferred from the card',
-  'both refugee exemptions',
 ];
 
 test.each(portugalCases.map((entry) => ({ name: entry[0], entry })))(
-  'task 174 preserves origin/main Portuguese checks and reads old drafts and links: $name',
+  'task 174 reads old Portuguese drafts and links with the review181-1 baseline: $name',
   ({ name, entry }) => compareMain(pt, entry, main.portugal, ptDirect, noHousingUse.includes(name)),
 );
 

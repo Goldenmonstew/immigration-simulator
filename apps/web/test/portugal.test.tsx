@@ -1995,84 +1995,94 @@ test.each(['', 'unknown', 'subsidiary-protection'])(
   },
 );
 
-test.each(['ordinary', 'ARI'] as const)(
-  'only a selected procedure that needs accommodation keeps the answer for %s refugee renewal',
-  (procedure) => {
-    const ari = procedure === 'ARI';
-    const draft: PortugalDraft = {
-      ...permanentDraft(
-        ari ? { kind: 'golden-visa', from: '2024-01-23' } : undefined,
-      ),
-      targets: [ari ? 'investment' : 'renewal'],
-      investment: { holder: 'family', filedBeforeFamilyRule: false },
-      renewal: { purpose: 'family-reunification', filedOn: '2025-10-23' },
-    };
-    const key = ari ? 'investment' : 'renewal';
-    const assessedOn = ari ? draft.simulationDate : draft.renewal.filedOn!;
-    const exempt = clearHiddenPortugalAnswers({
-      ...draft,
-      [key]: { ...draft[key], familyRefugeeSponsor: { recognised: true, assessedOn } },
-    });
-    const proof = (input: PortugalDraft) =>
-      JSON.parse(Buffer.from(encodeDraft(pt, input), 'base64url').toString()).draft
-        .residence.accommodation;
-    expect(proof(draft)).toBe('documented');
-    expect(exempt.residence.accommodation).toBe('documented');
-    expect(proof(exempt)).toBeUndefined();
-    expect(proof({
-      ...exempt, targets: [...exempt.targets, 'permanent'], permanentOperation: 'grant',
-    })).toBe('documented');
-    expect(proof({
-      ...exempt, targets: [...exempt.targets, 'permanent'], permanentOperation: 'retain',
-    })).toBeUndefined();
-    expect(proof({
-      ...exempt, targets: [...exempt.targets, 'long-term'], longTerm: { operation: 'recover' },
-    })).toBe('documented');
-    expect(proof({
-      ...exempt, targets: [...exempt.targets, 'long-term'], longTerm: { operation: 'retain' },
-    })).toBeUndefined();
-  },
-);
+test('only a selected procedure that needs accommodation keeps the answer alongside ARI refugee renewal', () => {
+  const draft: PortugalDraft = {
+    ...permanentDraft({ kind: 'golden-visa', from: '2024-01-23' }),
+    targets: ['investment'],
+    investment: { holder: 'family', filedBeforeFamilyRule: false },
+    renewal: { purpose: 'family-reunification', filedOn: '2025-10-23' },
+  };
+  const exempt = clearHiddenPortugalAnswers({
+    ...draft,
+    investment: {
+      ...draft.investment,
+      familyRefugeeSponsor: { recognised: true, assessedOn: draft.simulationDate },
+    },
+  });
+  const proof = (input: PortugalDraft) =>
+    JSON.parse(Buffer.from(encodeDraft(pt, input), 'base64url').toString()).draft
+      .residence.accommodation;
+  expect(proof(draft)).toBe('documented');
+  expect(exempt.residence.accommodation).toBe('documented');
+  expect(proof(exempt)).toBeUndefined();
+  expect(proof({
+    ...exempt, targets: [...exempt.targets, 'renewal'],
+  })).toBe('documented');
+  expect(proof({
+    ...exempt, targets: [...exempt.targets, 'permanent'], permanentOperation: 'grant',
+  })).toBe('documented');
+  expect(proof({
+    ...exempt, targets: [...exempt.targets, 'permanent'], permanentOperation: 'retain',
+  })).toBeUndefined();
+  expect(proof({
+    ...exempt, targets: [...exempt.targets, 'long-term'], longTerm: { operation: 'recover' },
+  })).toBe('documented');
+  expect(proof({
+    ...exempt, targets: [...exempt.targets, 'long-term'], longTerm: { operation: 'retain' },
+  })).toBeUndefined();
+});
 
 test.each([
-  { permanentOperation: 'grant', longTerm: { operation: 'grant' }, investment: { operation: 'grant' } },
-  { permanentOperation: 'retain', longTerm: { operation: 'recover' }, investment: { operation: 'renew', holder: 'investor' } },
-  { permanentOperation: 'replace', longTerm: { operation: 'retain' }, investment: { operation: 'replace-permanent' } },
-  { permanentOperation: 'retain', longTerm: { operation: 'grant' }, investment: { operation: 'convert' } },
-  { investment: { operation: 'convert' } },
-  { investment: { operation: 'renew', holder: 'family', filedBeforeFamilyRule: false, familyRefugeeSponsor: { recognised: true, assessedOn: '2026-11-23' } } },
-  { investment: { operation: 'renew', holder: 'family' } },
-  {},
-] as const)('shares housing only if a selected pathway uses it alongside ordinary renewal (%j)', (operations) => {
-  const optional = PT_TARGETS.filter((target) => target !== 'renewal');
-  for (let mask = 0; mask < 2 ** optional.length; mask++) {
-    const draft: PortugalDraft = {
-      ...permanentDraft(),
-      ...operations,
-      targets: ['renewal', ...optional.filter((_, index) => mask & (1 << index))],
-      renewal: {
-        purpose: 'family-reunification',
-        familyNotAttributable: true,
-        familyRefugeeSponsor: { recognised: false, assessedOn: '2026-11-23' },
-      },
-    };
-    const noHousing: PortugalDraft = { ...draft, residence: { ...draft.residence, accommodation: undefined } };
-    const before = pt.run(draft, 'en');
-    // Conversion can read B04 through the permanent decision even if another
-    // requirement already blocks conversion and the final status is unchanged.
-    const conversionReadsProof =
-      draft.targets.includes('investment') &&
-      draft.investment.operation === 'convert' &&
-      (!draft.targets.includes('permanent') || draft.permanentOperation !== 'retain');
-    const readsProof = conversionReadsProof ||
-      JSON.stringify(before) !== JSON.stringify(pt.run(noHousing, 'en'));
-    const payload = JSON.parse(Buffer.from(encodeDraft(pt, draft), 'base64url').toString()).draft;
-    expect(payload.residence.accommodation, draft.targets.join(', ')).toBe(
-      readsProof ? 'documented' : undefined,
-    );
-    expect(pt.run(payload, 'en')).toEqual(before);
-  }
-});
+  ['documented', 'MET'],
+  ['alternative-proof', 'UNKNOWN'],
+  ['none', 'NOT_MET'],
+  [undefined, 'UNKNOWN'],
+] as const)(
+  'ordinary family renewal keeps general housing %s at %s when art. 101(4) applies',
+  (accommodation, status) => {
+    for (const recognised of [false, true, undefined]) {
+      const draft: PortugalDraft = {
+        ...permanentDraft(),
+        targets: ['renewal'],
+        residence: { ...residence, accommodation },
+        renewal: {
+          purpose: 'family-reunification',
+          purposeEvidence: true,
+          familyNotAttributable: true,
+          familyHousing: 'not-met',
+          ...(recognised !== undefined && {
+            familyRefugeeSponsor: { recognised, assessedOn: '2026-11-23' },
+          }),
+        },
+      };
+      expect(step(draft)).toContain(t('pt.field.accommodation', 'zh-CN'));
+      const stored = clearHiddenPortugalAnswers(draft);
+      expect(stored.residence.accommodation).toBe(accommodation);
+      expect(stored.renewal.familyHousing).toBe('not-met');
+
+      const encoded = encodeDraft(pt, stored);
+      const { draft: payload } = JSON.parse(
+        Buffer.from(encoded, 'base64url').toString(),
+      );
+      if (accommodation === undefined)
+        expect(payload.residence ?? {}).not.toHaveProperty('accommodation');
+      else expect(payload.residence.accommodation).toBe(accommodation);
+      expect(payload.renewal).not.toHaveProperty('familyHousing');
+
+      const current = pathway(stored, 'PT-TEMPORARY-RENEWAL');
+      expect(current.checks).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ id: 'PT-E03', status }),
+          expect.objectContaining({ id: 'PT-E06-FAMILY-HOUSING', status: 'MET' }),
+        ]),
+      );
+      for (const prefix of ['#s=', '#draft=']) {
+        const read = linkedResultDraft(pt, prefix + encoded)!.draft!;
+        expect(pathway(read, 'PT-TEMPORARY-RENEWAL')).toEqual(current);
+      }
+    }
+  },
+);
 
 test('PD-560 result notice distinguishes the simulation date evidence from AIMA’s timing after filing', () => {
   const draft: PortugalDraft = {

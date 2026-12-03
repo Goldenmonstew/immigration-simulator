@@ -1,6 +1,5 @@
 import {
   ptFamilyRenewalEvidenceUse,
-  ptInvestmentProcedure,
   ptLongTermProcedure,
   ptPermanentProcedure,
   ptRefugeeSponsorOnDate,
@@ -244,49 +243,25 @@ export function activePortugalAnswers(draft: PortugalDraft): PortugalDraft {
 }
 
 function shareAccommodation(draft: PortugalDraft, forComparison: boolean) {
-  const ordinary = draft.targets.includes('renewal')
-    ? ptFamilyRenewalEvidenceUse(draft, 'renewal')
-    : undefined;
-  const ari = draft.targets.includes('investment')
-    ? ptFamilyRenewalEvidenceUse(draft, 'investment')
-    : undefined;
-  // Preserve the legacy payload outside family renewals with unused housing.
-  const ordinaryExempt =
-    ordinary?.applies === true && !ordinary.requiresHousingAndMeans;
-  if (!ordinaryExempt && ari?.refugee !== true) return true;
-
-  const operation = ari && ptInvestmentProcedure(draft).operation;
-  const permanent = draft.targets.includes('permanent');
-  const permanentOperation = permanent ? draft.permanentOperation : undefined;
+  // Ordinary renewal always reads general housing. In a shared comparison,
+  // moving the date can put an ARI refugee answer outside its assessment date.
   if (
-    (permanent || operation === 'convert') &&
-    (ptPermanentProcedure({ ...draft, permanentOperation }).operation ===
-      'grant' ||
-      (forComparison && permanentOperation === undefined))
+    draft.targets.includes('renewal') ||
+    !draft.targets.includes('investment') ||
+    ptFamilyRenewalEvidenceUse(draft, 'investment').refugee !== true ||
+    forComparison
+  )
+    return true;
+  if (
+    draft.targets.includes('permanent') &&
+    ptPermanentProcedure(draft).operation === 'grant'
   )
     return true;
   if (draft.targets.includes('long-term')) {
     const { operation } = ptLongTermProcedure(draft);
-    if (
-      operation === 'grant' ||
-      operation === 'recover' ||
-      (forComparison && draft.longTerm.operation === undefined)
-    )
-      return true;
+    return operation === 'grant' || operation === 'recover';
   }
-  // Changing the date can move an unfiled renewal to the earlier rules or
-  // change the ARI procedure when it is inferred from the cards on that date.
-  return (
-    (!!ordinary &&
-      (ordinary.usesGeneralHousing ||
-        ordinary.requiresHousingAndMeans ||
-        (forComparison && draft.renewal.filedOn === undefined))) ||
-    operation === 'grant' ||
-    (!!ari &&
-      operation === 'renew' &&
-      (ari.usesGeneralHousing || ari.requiresHousingAndMeans || forComparison)) ||
-    (!!ari && forComparison && draft.investment.operation === undefined)
-  );
+  return false;
 }
 
 export function sharePortugalAnswers(draft: PortugalDraft, forComparison = false) {

@@ -15,12 +15,14 @@ afterEach(() => vi.unstubAllGlobals());
 
 function fingerprint(result: CountryResult, changed: readonly string[]) {
   return result.columns[0].pathways.map((path) => {
-    const changes = path.checks.some((check) => changed.includes(check.id));
+    const changes = path.checks.some(
+      (check) => check.id !== 'PT-E03' && changed.includes(check.id),
+    );
     const unchanged = {
       ...path,
       checks: path.checks.filter((check) => !changed.includes(check.id)),
-      // These fields are derived from the checks, including the two
-      // art. 101 checks when this case is in scope.
+      // The changed art. 101 checks can affect the summary. The restored
+      // general housing check is MET in these fixtures.
       ...(changes && {
         status: null,
         summary: null,
@@ -53,7 +55,7 @@ function compareMain(
 
 // All stored answers, share fragments and fingerprints are from an isolated
 // export of origin/main. The only handwritten expectations are the changed
-// art. 101 check statuses for old cases with no refugee answer.
+// art. 101 check statuses and the restored ordinary renewal housing check.
 test.each(baseline.cases)(
   'task 164 keeps every unaffected Portuguese check from origin/main: $name',
   ({ name, draft: captured, link, changed, main }) => {

@@ -453,7 +453,8 @@
       "link": "eyJjb3VudHJ5IjoicHQiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsInRhcmdldHMiOlsibmF0dXJhbGlzYXRpb24iLCJwZXJtYW5lbnQiLCJsb25nLXRlcm0iLCJpbnZlc3RtZW50IiwicmVuZXdhbCIsImZyZWUtbW92ZW1lbnQiLCJwYXJ0bmVyIl0sIm5hdGlvbmFsaXR5Ijp7fSwicmVzaWRlbmNlIjp7Im1lYW5zIjp7InJlZ2lvbiI6Im1haW5sYW5kIiwib3RoZXJBZHVsdHMiOjEsImRlcGVuZGFudENoaWxkcmVuIjoxLCJtb250aGx5RWxpZ2libGVFdXIiOjI4MDAsInN0YWJsZSI6dHJ1ZSwic29saWRhcml0eVJlbGlhbmNlIjpmYWxzZX0sImFjY29tbW9kYXRpb24iOiJkb2N1bWVudGVkIiwiaGVhbHRoQ292ZXJhZ2UiOiJzbnMtcHJvb2YiLCJ0YXgiOiJjb21wbGlhbnQiLCJzb2NpYWxTZWN1cml0eSI6ImNvbXBsaWFudCIsInRyYXZlbERvY3VtZW50VmFsaWQiOnRydWUsImNyaW1pbmFsUmVjb3JkQXZhaWxhYmxlIjp0cnVlfSwibG9uZ1Rlcm0iOnt9LCJpbnZlc3RtZW50Ijp7Im9wZXJhdGlvbiI6ImdyYW50IiwiaG9sZGVyIjoiaW52ZXN0b3IifSwicmVuZXdhbCI6eyJmaWxlZE9uIjoiMjAyNS0xMC0yMyIsInB1cnBvc2UiOiJmYW1pbHktcmV1bmlmaWNhdGlvbiIsInB1cnBvc2VFdmlkZW5jZSI6dHJ1ZSwiZmFtaWx5SG91c2luZyI6Im5vdC1tZXQiLCJmYW1pbHlNZWFzdXJlcyI6ImNvbXBsZXRlZCIsImZhbWlseUtub3dsZWRnZUFjY2VwdGVkIjp0cnVlLCJmYW1pbHlNZWFuc1dpdGhvdXRTdXBwb3J0IjpmYWxzZX0sImZyZWVNb3ZlbWVudCI6e30sInBhcnRuZXIiOnt9LCJyb3V0ZSI6Im90aGVyIiwicGVybWl0cyI6W3sia2luZCI6InRlbXBvcmFyeSIsImZyb20iOiIyMDIwLTEwLTAxIiwidG8iOiIyMDI2LTEyLTIyIn1dLCJ0cmlwcyI6W3siZGVwYXJ0ZWQiOiIyMDI0LTAzLTAxIiwicmV0dXJuZWQiOiIyMDI0LTAzLTIxIn1dfX0",
       "changed": {
         "PT-E06-FAMILY-HOUSING": "UNKNOWN",
-        "PT-E06-FAMILY": "UNKNOWN"
+        "PT-E06-FAMILY": "UNKNOWN",
+        "PT-E03": "MET"
       },
       "main": [
         {
@@ -650,7 +651,8 @@
       "link": "eyJjb3VudHJ5IjoicHQiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsInRhcmdldHMiOlsibmF0dXJhbGlzYXRpb24iLCJwZXJtYW5lbnQiLCJsb25nLXRlcm0iLCJpbnZlc3RtZW50IiwicmVuZXdhbCIsImZyZWUtbW92ZW1lbnQiLCJwYXJ0bmVyIl0sIm5hdGlvbmFsaXR5Ijp7fSwicmVzaWRlbmNlIjp7Im1lYW5zIjp7InJlZ2lvbiI6Im1haW5sYW5kIiwib3RoZXJBZHVsdHMiOjEsImRlcGVuZGFudENoaWxkcmVuIjoxLCJtb250aGx5RWxpZ2libGVFdXIiOjI4MDAsInN0YWJsZSI6dHJ1ZSwic29saWRhcml0eVJlbGlhbmNlIjpmYWxzZX0sImFjY29tbW9kYXRpb24iOiJkb2N1bWVudGVkIiwiaGVhbHRoQ292ZXJhZ2UiOiJzbnMtcHJvb2YiLCJ0YXgiOiJjb21wbGlhbnQiLCJzb2NpYWxTZWN1cml0eSI6ImNvbXBsaWFudCIsInRyYXZlbERvY3VtZW50VmFsaWQiOnRydWUsImNyaW1pbmFsUmVjb3JkQXZhaWxhYmxlIjp0cnVlfSwibG9uZ1Rlcm0iOnt9LCJpbnZlc3RtZW50Ijp7Im9wZXJhdGlvbiI6ImdyYW50IiwiaG9sZGVyIjoiaW52ZXN0b3IifSwicmVuZXdhbCI6eyJwdXJwb3NlIjoiZmFtaWx5LXJldW5pZmljYXRpb24iLCJwdXJwb3NlRXZpZGVuY2UiOnRydWUsImZhbWlseUhvdXNpbmciOiJtZWV0cyIsImZhbWlseU1lYXN1cmVzIjoiY29tcGxldGVkIiwiZmFtaWx5S25vd2xlZGdlQWNjZXB0ZWQiOnRydWUsImZhbWlseU1lYW5zV2l0aG91dFN1cHBvcnQiOnRydWV9LCJmcmVlTW92ZW1lbnQiOnt9LCJwYXJ0bmVyIjp7fSwicm91dGUiOiJvdGhlciIsInBlcm1pdHMiOlt7ImtpbmQiOiJ0ZW1wb3JhcnkiLCJmcm9tIjoiMjAyMC0xMC0wMSIsInRvIjoiMjAyNi0xMi0yMiJ9XSwidHJpcHMiOlt7ImRlcGFydGVkIjoiMjAyNC0wMy0wMSIsInJldHVybmVkIjoiMjAyNC0wMy0yMSJ9XX19",
       "changed": {
         "PT-E06-FAMILY-HOUSING": "MET",
-        "PT-E06-FAMILY": "MET"
+        "PT-E06-FAMILY": "MET",
+        "PT-E03": "MET"
       },
       "main": [
         {
@@ -847,7 +849,8 @@
       "link": "eyJjb3VudHJ5IjoicHQiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsInRhcmdldHMiOlsibmF0dXJhbGlzYXRpb24iLCJwZXJtYW5lbnQiLCJsb25nLXRlcm0iLCJpbnZlc3RtZW50IiwicmVuZXdhbCIsImZyZWUtbW92ZW1lbnQiLCJwYXJ0bmVyIl0sIm5hdGlvbmFsaXR5Ijp7fSwicmVzaWRlbmNlIjp7Im1lYW5zIjp7InJlZ2lvbiI6Im1haW5sYW5kIiwib3RoZXJBZHVsdHMiOjEsImRlcGVuZGFudENoaWxkcmVuIjoxLCJtb250aGx5RWxpZ2libGVFdXIiOjI4MDAsInN0YWJsZSI6dHJ1ZSwic29saWRhcml0eVJlbGlhbmNlIjpmYWxzZX0sImFjY29tbW9kYXRpb24iOiJkb2N1bWVudGVkIiwiaGVhbHRoQ292ZXJhZ2UiOiJzbnMtcHJvb2YiLCJ0YXgiOiJjb21wbGlhbnQiLCJzb2NpYWxTZWN1cml0eSI6ImNvbXBsaWFudCIsInRyYXZlbERvY3VtZW50VmFsaWQiOnRydWUsImNyaW1pbmFsUmVjb3JkQXZhaWxhYmxlIjp0cnVlfSwibG9uZ1Rlcm0iOnt9LCJpbnZlc3RtZW50Ijp7Im9wZXJhdGlvbiI6ImdyYW50IiwiaG9sZGVyIjoiaW52ZXN0b3IifSwicmVuZXdhbCI6eyJwdXJwb3NlIjoiZmFtaWx5LXJldW5pZmljYXRpb24iLCJwdXJwb3NlRXZpZGVuY2UiOnRydWUsImZhbWlseUhvdXNpbmciOiJub3QtbWV0IiwiZmFtaWx5TWVhc3VyZXMiOiJub3QtY29tcGxldGVkIiwiZmFtaWx5S25vd2xlZGdlQWNjZXB0ZWQiOnRydWUsImZhbWlseU1lYW5zV2l0aG91dFN1cHBvcnQiOmZhbHNlfSwiZnJlZU1vdmVtZW50Ijp7fSwicGFydG5lciI6e30sInJvdXRlIjoib3RoZXIiLCJwZXJtaXRzIjpbeyJraW5kIjoidGVtcG9yYXJ5IiwiZnJvbSI6IjIwMjAtMTAtMDEiLCJ0byI6IjIwMjYtMTItMjIifV0sInRyaXBzIjpbeyJkZXBhcnRlZCI6IjIwMjQtMDMtMDEiLCJyZXR1cm5lZCI6IjIwMjQtMDMtMjEifV19fQ",
       "changed": {
         "PT-E06-FAMILY-HOUSING": "UNKNOWN",
-        "PT-E06-FAMILY": "NOT_MET"
+        "PT-E06-FAMILY": "NOT_MET",
+        "PT-E03": "MET"
       },
       "main": [
         {
@@ -1045,7 +1048,8 @@
       "link": "eyJjb3VudHJ5IjoicHQiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsInRhcmdldHMiOlsibmF0dXJhbGlzYXRpb24iLCJwZXJtYW5lbnQiLCJsb25nLXRlcm0iLCJpbnZlc3RtZW50IiwicmVuZXdhbCIsImZyZWUtbW92ZW1lbnQiLCJwYXJ0bmVyIl0sIm5hdGlvbmFsaXR5Ijp7fSwicmVzaWRlbmNlIjp7Im1lYW5zIjp7InJlZ2lvbiI6Im1haW5sYW5kIiwib3RoZXJBZHVsdHMiOjEsImRlcGVuZGFudENoaWxkcmVuIjoxLCJtb250aGx5RWxpZ2libGVFdXIiOjI4MDAsInN0YWJsZSI6dHJ1ZSwic29saWRhcml0eVJlbGlhbmNlIjpmYWxzZX0sImFjY29tbW9kYXRpb24iOiJkb2N1bWVudGVkIiwiaGVhbHRoQ292ZXJhZ2UiOiJzbnMtcHJvb2YiLCJ0YXgiOiJjb21wbGlhbnQiLCJzb2NpYWxTZWN1cml0eSI6ImNvbXBsaWFudCIsInRyYXZlbERvY3VtZW50VmFsaWQiOnRydWUsImNyaW1pbmFsUmVjb3JkQXZhaWxhYmxlIjp0cnVlfSwibG9uZ1Rlcm0iOnt9LCJpbnZlc3RtZW50Ijp7Im9wZXJhdGlvbiI6ImdyYW50IiwiaG9sZGVyIjoiaW52ZXN0b3IifSwicmVuZXdhbCI6eyJwdXJwb3NlIjoiZmFtaWx5LXJldW5pZmljYXRpb24iLCJwdXJwb3NlRXZpZGVuY2UiOnRydWUsImZhbWlseU5vdEF0dHJpYnV0YWJsZSI6dHJ1ZSwiZmFtaWx5SG91c2luZyI6Im5vdC1tZXQiLCJmYW1pbHlNZWFzdXJlcyI6ImNvbXBsZXRlZCIsImZhbWlseUtub3dsZWRnZUFjY2VwdGVkIjp0cnVlLCJmYW1pbHlNZWFuc1dpdGhvdXRTdXBwb3J0IjpmYWxzZX0sImZyZWVNb3ZlbWVudCI6e30sInBhcnRuZXIiOnt9LCJyb3V0ZSI6Im90aGVyIiwicGVybWl0cyI6W3sia2luZCI6InRlbXBvcmFyeSIsImZyb20iOiIyMDIwLTEwLTAxIiwidG8iOiIyMDI2LTEyLTIyIn1dLCJ0cmlwcyI6W3siZGVwYXJ0ZWQiOiIyMDI0LTAzLTAxIiwicmV0dXJuZWQiOiIyMDI0LTAzLTIxIn1dfX0",
       "changed": {
         "PT-E06-FAMILY-HOUSING": "MET",
-        "PT-E06-FAMILY": "MET"
+        "PT-E06-FAMILY": "MET",
+        "PT-E03": "MET"
       },
       "main": [
         {
@@ -2436,7 +2440,8 @@
         "PT-E06-FAMILY-HOUSING": "UNKNOWN",
         "PT-E06-FAMILY": "UNKNOWN",
         "PT-D08-FAMILY-HOUSING": "UNKNOWN",
-        "PT-D08-FAMILY": "UNKNOWN"
+        "PT-D08-FAMILY": "UNKNOWN",
+        "PT-E03": "MET"
       },
       "main": [
         {
@@ -2640,7 +2645,9 @@
         ]
       },
       "link": "eyJjb3VudHJ5IjoicHQiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsInRhcmdldHMiOlsibmF0dXJhbGlzYXRpb24iLCJwZXJtYW5lbnQiLCJsb25nLXRlcm0iLCJpbnZlc3RtZW50IiwicmVuZXdhbCIsImZyZWUtbW92ZW1lbnQiLCJwYXJ0bmVyIl0sIm5hdGlvbmFsaXR5Ijp7fSwicmVzaWRlbmNlIjp7Im1lYW5zIjp7InJlZ2lvbiI6Im1haW5sYW5kIiwib3RoZXJBZHVsdHMiOjEsImRlcGVuZGFudENoaWxkcmVuIjoxLCJtb250aGx5RWxpZ2libGVFdXIiOjI4MDAsInN0YWJsZSI6dHJ1ZSwic29saWRhcml0eVJlbGlhbmNlIjpmYWxzZX0sImFjY29tbW9kYXRpb24iOiJkb2N1bWVudGVkIiwiaGVhbHRoQ292ZXJhZ2UiOiJzbnMtcHJvb2YiLCJ0YXgiOiJjb21wbGlhbnQiLCJzb2NpYWxTZWN1cml0eSI6ImNvbXBsaWFudCIsInRyYXZlbERvY3VtZW50VmFsaWQiOnRydWUsImNyaW1pbmFsUmVjb3JkQXZhaWxhYmxlIjp0cnVlfSwibG9uZ1Rlcm0iOnt9LCJpbnZlc3RtZW50Ijp7Im9wZXJhdGlvbiI6InJlbmV3IiwiaG9sZGVyIjoiZmFtaWx5IiwicmVsYXRpb25zaGlwQ29udGludWVzIjp0cnVlLCJmYW1pbHlFdmlkZW5jZUFjY2VwdGVkIjp0cnVlLCJmaWxlZEJlZm9yZUZhbWlseVJ1bGUiOmZhbHNlLCJmYW1pbHlIb3VzaW5nIjoibm90LW1ldCIsImZhbWlseU1lYXN1cmVzIjoiY29tcGxldGVkIiwiZmFtaWx5S25vd2xlZGdlQWNjZXB0ZWQiOnRydWUsImZhbWlseU1lYW5zV2l0aG91dFN1cHBvcnQiOmZhbHNlLCJtYWludGVuYW5jZSI6Im1haW50YWluZWQifSwicmVuZXdhbCI6eyJmaWxlZE9uIjoiMjAyNS0xMC0yMyIsInB1cnBvc2UiOiJmYW1pbHktcmV1bmlmaWNhdGlvbiIsInB1cnBvc2VFdmlkZW5jZSI6dHJ1ZSwiZmFtaWx5SG91c2luZyI6Im5vdC1tZXQiLCJmYW1pbHlNZWFzdXJlcyI6ImNvbXBsZXRlZCIsImZhbWlseUtub3dsZWRnZUFjY2VwdGVkIjp0cnVlLCJmYW1pbHlNZWFuc1dpdGhvdXRTdXBwb3J0IjpmYWxzZX0sImZyZWVNb3ZlbWVudCI6e30sInBhcnRuZXIiOnt9LCJyb3V0ZSI6ImV1IiwicGVybWl0cyI6W3sia2luZCI6InRlbXBvcmFyeSIsImZyb20iOiIyMDIwLTEwLTAxIiwidG8iOiIyMDI2LTEyLTIyIn1dLCJ0cmlwcyI6W3siZGVwYXJ0ZWQiOiIyMDI0LTAzLTAxIiwicmV0dXJuZWQiOiIyMDI0LTAzLTIxIn1dfX0",
-      "changed": {},
+      "changed": {
+        "PT-E03": "MET"
+      },
       "main": [
         {
           "locale": "en",
@@ -2823,7 +2830,8 @@
       "link": "eyJjb3VudHJ5IjoicHQiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo2LCJjb21wbGV0ZWQiOmZhbHNlLCJzaW11bGF0aW9uRGF0ZSI6IjIwMjYtMTEtMjMiLCJ0YXJnZXRzIjpbInJlbmV3YWwiXSwibmF0aW9uYWxpdHkiOnt9LCJyZXNpZGVuY2UiOnsibWVhbnMiOnsicmVnaW9uIjoibWFpbmxhbmQiLCJvdGhlckFkdWx0cyI6MSwiZGVwZW5kYW50Q2hpbGRyZW4iOjEsIm1vbnRobHlFbGlnaWJsZUV1ciI6MjgwMCwic3RhYmxlIjp0cnVlLCJzb2xpZGFyaXR5UmVsaWFuY2UiOmZhbHNlfSwiYWNjb21tb2RhdGlvbiI6ImRvY3VtZW50ZWQiLCJoZWFsdGhDb3ZlcmFnZSI6InNucy1wcm9vZiIsInRheCI6ImNvbXBsaWFudCIsInNvY2lhbFNlY3VyaXR5IjoiY29tcGxpYW50IiwidHJhdmVsRG9jdW1lbnRWYWxpZCI6dHJ1ZSwiY3JpbWluYWxSZWNvcmRBdmFpbGFibGUiOnRydWV9LCJsb25nVGVybSI6e30sImludmVzdG1lbnQiOnt9LCJyZW5ld2FsIjp7InB1cnBvc2UiOiJmYW1pbHktcmV1bmlmaWNhdGlvbiJ9LCJmcmVlTW92ZW1lbnQiOnt9LCJwYXJ0bmVyIjp7fSwicm91dGUiOiJvdGhlciIsInBlcm1pdHMiOlt7ImtpbmQiOiJ0ZW1wb3JhcnkiLCJmcm9tIjoiMjAyMC0xMC0wMSIsInRvIjoiMjAyNi0xMi0yMiJ9XSwidHJpcHMiOlt7ImRlcGFydGVkIjoiMjAyNC0wMy0wMSIsInJldHVybmVkIjoiMjAyNC0wMy0yMSJ9XX19",
       "changed": {
         "PT-E06-FAMILY-HOUSING": "UNKNOWN",
-        "PT-E06-FAMILY": "UNKNOWN"
+        "PT-E06-FAMILY": "UNKNOWN",
+        "PT-E03": "MET"
       },
       "main": [
         {

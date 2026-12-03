@@ -832,37 +832,70 @@ function verifyComparison<D extends CountryDraft, K>(
   return { restored, share: result.props.share };
 }
 
-test('Portuguese result compare links retain housing from a legacy share when the date changes', () => {
-  const draft: PortugalDraft = {
-    ...pt.createDraft(),
-    completed: true,
-    simulationDate: '2026-11-23',
-    route: 'other',
-    permits: [{ kind: 'temporary', from: '2024-01-01', to: '2027-01-01' }],
-    trips: [],
-    targets: ['renewal'],
-    residence: { accommodation: 'documented' },
-    renewal: {
-      purpose: 'family-reunification',
-      familyRefugeeSponsor: { recognised: true, assessedOn: '2026-11-23' },
-    },
-  };
-  // The old encoder included the accommodation answer before share filtering.
-  const legacy = encodeDraft({ ...pt, shareAnswers: undefined }, draft);
-  location.href = new URL(`${countryPath('pt', 'result')}#s=${legacy}`, location).href;
-  const page = mount(() => ResultPage({ country: pt }));
-  page.settle();
-  const [compare] = page.find((element) => element.props.children === t('whatif.title', 'en'));
-  expect(decodeDraft(pt, legacy)?.residence.accommodation).toBe('documented');
-  expect(decodeDraft(pt, encodeDraft(pt, draft))?.residence.accommodation).toBeUndefined();
-  location.href = new URL(compare.props.href as string, location).href;
-  const { lab, controls } = openComparison(pt);
-  (controls().update as (patch: Partial<PortugalWhatIf>) => void)({ simulationDate: '2025-10-22' });
-  lab.settle();
-  expect(controls().errors).toEqual({});
-  const changed = readPageResult(pt, 'en', controls().afterDraft as PortugalDraft, 'preview').result;
-  expect(checkStatus(changed, 'PT-E03')).toBe('MET');
-});
+test.each(['renewal', 'investment'] as const)(
+  'Portuguese %s comparison carries legacy housing across the reform date',
+  (target) => {
+    const ari = target === 'investment';
+    const housing = ari ? 'PT-D02-HOUSING' : 'PT-E03';
+    const draft: PortugalDraft = {
+      ...pt.createDraft(),
+      completed: true,
+      simulationDate: '2026-11-23',
+      route: 'other',
+      permits: [
+        {
+          kind: ari ? 'golden-visa' : 'temporary',
+          from: '2024-01-01',
+          to: '2027-01-01',
+        },
+      ],
+      trips: [],
+      targets: [target],
+      residence: { accommodation: 'documented' },
+      renewal: {
+        purpose: 'family-reunification',
+        familyRefugeeSponsor: { recognised: true, assessedOn: '2026-11-23' },
+      },
+      investment: {
+        operation: 'renew',
+        holder: 'family',
+        filedBeforeFamilyRule: false,
+        familyRefugeeSponsor: { recognised: true, assessedOn: '2026-11-23' },
+      },
+    };
+    // The old encoder included the accommodation answer before share filtering.
+    const legacy = encodeDraft({ ...pt, shareAnswers: undefined }, draft);
+    location.href = new URL(
+      `${countryPath('pt', 'result')}#s=${legacy}`,
+      location,
+    ).href;
+    const page = mount(() => ResultPage({ country: pt }));
+    page.settle();
+    const [compare] = page.find(
+      (element) => element.props.children === t('whatif.title', 'en'),
+    );
+    expect(decodeDraft(pt, legacy)?.residence.accommodation).toBe('documented');
+    expect(
+      decodeDraft(pt, encodeDraft(pt, draft))?.residence.accommodation,
+    ).toBe(ari ? undefined : 'documented');
+    const before = readPageResult(pt, 'en', legacy, 'refresh').result;
+    expect(checkStatus(before, housing)).toBe(ari ? undefined : 'MET');
+    location.href = new URL(compare.props.href as string, location).href;
+    const { lab, controls } = openComparison(pt);
+    (controls().update as (patch: Partial<PortugalWhatIf>) => void)({
+      simulationDate: '2025-10-22',
+    });
+    lab.settle();
+    expect(controls().errors).toEqual({});
+    const changed = readPageResult(
+      pt,
+      'en',
+      controls().afterDraft as PortugalDraft,
+      'preview',
+    ).result;
+    expect(checkStatus(changed, housing)).toBe('MET');
+  },
+);
 
 test('UK comparison restores the earnings check after returning to the original date', () => {
   const original = { ...otherDraft(), simulationDate: '2026-04-06' };

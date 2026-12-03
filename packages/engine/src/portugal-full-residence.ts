@@ -1220,16 +1220,12 @@ export function ordinaryRenewal(ctx: PtFullContext) {
         foreignLaw('art. 78(2)(a), p66'),
         e?.purpose === 'employment' ? 'employment-renewal' : undefined,
       ),
-      // A family reunification renewal under Lei 61/2025 checks the
-      // art. 101(1)(a) housing standard instead.
-      ...(familyRule.usesGeneralHousing
-        ? [
-            housing(ctx, 'E03', [
-              foreignLaw('art. 78(2)(b), p66'),
-              residenceReg('DR 84/2007 art. 63(1)(c)'),
-            ]),
-          ]
-        : []),
+      // Art. 101(4) concerns its own conditions. Ordinary renewal must
+      // also satisfy art. 78(2)(b) and provide the art. 63(1)(c) proof.
+      housing(ctx, 'E03', [
+        foreignLaw('art. 78(2)(b), p66'),
+        residenceReg('DR 84/2007 art. 63(1)(c)'),
+      ]),
       check(
         'E04',
         all(compliance(r?.tax), compliance(r?.socialSecurity)),
