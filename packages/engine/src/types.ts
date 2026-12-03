@@ -97,6 +97,9 @@ export interface UkStudentFundsAnswers {
   cashFrom?: IsoDate;
   cashThrough?: IsoDate;
   cashEvidenceOn?: IsoDate;
+  cashAmountBasis?: (typeof ukStudentFunds.cash.amountBases)[number];
+  /** Filing date the conversion was checked for, or the original date of a legacy amount. */
+  cashAmountOn?: IsoDate;
   officialSponsorship?: number;
   studentLoan?: number;
   loanLetterOn?: IsoDate;

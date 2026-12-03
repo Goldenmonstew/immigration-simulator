@@ -119,7 +119,7 @@ test.each([
 
 test.each([
   ['2026-10-03', '2026-10-30', '2026-10-30', 'PASS'],
-  ['2026-10-02', '2026-10-29', '2026-10-30', 'PASS'],
+  ['2026-10-02', '2026-10-29', '2026-10-30', 'UNKNOWN'],
   ['2026-10-02', '2026-10-29', '2026-10-29', 'FAIL'],
   ['2026-10-04', '2026-10-30', '2026-10-30', 'FAIL'],
   ['2026-10-04', '2026-10-31', '2026-11-30', 'PASS'],
@@ -142,6 +142,60 @@ test.each([
     expect(check(evidence).status).toBe(status);
   },
 );
+
+test('Student funds explain both date readings only when the difference changes the result', () => {
+  const boundary = {
+    ...base,
+    cash: 13060,
+    cashFrom: '2026-10-02',
+    cashThrough: '2026-10-29',
+    cashEvidenceOn: '2026-10-30',
+  };
+  expect(check(boundary)).toMatchObject({
+    status: 'UNKNOWN',
+    pendingDetails: ['PD-590'],
+    explanation: expect.stringMatching(
+      /Appendix Finance.*2026-10-30.*within.*caseworker guidance.*2026-10-29.*outside/i,
+    ),
+  });
+  expect(check({ ...boundary, cash: 13059 }).status).toBe('FAIL');
+  expect(check({ ...boundary, officialSponsorship: 13060 }).status).toBe(
+    'PASS',
+  );
+  expect(
+    check({ ...boundary, studentLoan: undefined }).pendingDetails,
+  ).toContain('PD-590');
+  expect(
+    check({ ...boundary, cash: 13059, studentLoan: undefined }).pendingDetails,
+  ).toEqual(['PD-574']);
+});
+
+test('Student cash conversion is only used for the date confirmed', () => {
+  const foreign = {
+    ...base,
+    cash: 13060,
+    cashFrom: '2026-10-06',
+    cashThrough: '2026-11-02',
+    cashEvidenceOn: '2026-11-02',
+    cashAmountBasis: 'converted',
+    cashAmountOn: '2026-11-30',
+  } as const;
+  expect(check(foreign).status).toBe('PASS');
+  const moved = { ...foreign, appliedOn: '2026-12-01' };
+  expect(check(moved)).toMatchObject({
+    status: 'UNKNOWN',
+    pendingDetails: ['PD-591'],
+  });
+  expect(check({ ...moved, cashAmountBasis: 'sterling' }).status).toBe('PASS');
+  expect(check({ ...moved, cashAmountOn: moved.appliedOn }).status).toBe(
+    'PASS',
+  );
+  expect(check({ ...foreign, cashAmountBasis: 'unconfirmed' }).status).toBe(
+    'UNKNOWN',
+  );
+  expect(check({ ...moved, officialSponsorship: 13060 }).status).toBe('PASS');
+  expect(check({ ...moved, appliedOn: '2026-12-04' }).status).toBe('FAIL');
+});
 
 test('Student proof combines dated account funds, eligible sponsorship, and a valid loan', () => {
   const mixed = {

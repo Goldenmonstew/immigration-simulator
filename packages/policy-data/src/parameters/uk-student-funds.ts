@@ -45,6 +45,17 @@ export const ukStudentFunds = {
   cash: {
     holdingDays: 28,
     evidenceDays: 31,
+    amountBases: ['sterling', 'converted', 'unconfirmed'],
+    windowGuidance: {
+      srcId: 'SRC-052',
+      locator: 'Student: financial requirement, holding period',
+      url: 'https://www.gov.uk/government/publications/student-route-caseworker-guidance/student-and-child-student#student-financial-requirement',
+    },
+    exchangeRate: {
+      srcId: 'SRC-715',
+      locator: 'FIN 1.1–1.3',
+      url: 'https://www.gov.uk/guidance/immigration-rules/immigration-rules-appendix-finance#currency',
+    },
     sources: [student('ST 12.6'), finance('FIN 1–5; FIN 7.1–7.3; FIN 8.1–8.3')],
   },
   loan: {

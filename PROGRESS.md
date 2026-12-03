@@ -1896,3 +1896,11 @@
 | --- | --- | --- |
 | 2520 | 澳大利亚分享保留所选路径的日期费用证据，对比回到证据日恢复费用结论。补主分支旧输入、草稿、链接及游戏回归。 | `packages/engine/src/australia-fees.ts`、`apps/web/lib/australia-draft.ts`、`apps/web/test/{australia-questionnaire.test.tsx,australia-whatif.test.ts,australia-task173-compat.test.ts,fixtures/australia-task173-main.json}` |
 | 2521 | 统一澳大利亚双语豁免总题与逐签证题，说明正式决定、未获准及缺答，补来源定位与渲染回归。 | `apps/web/i18n/countries/australia-form.ts`、`apps/web/test/australia-questionnaire.test.tsx`、`docs/{SOURCES,pending-details}.md`、`docs/tasks/reports/173-au-share-waiver-wording.md` |
+
+## 2026-12-03 任务 182
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 2610 | 对照 Appendix Finance 和 Student 个案指引的 31 天窗口。两种口径改变资金结论时显示待确认和各自结论，登记 PD-590。 | 英国 Student 资金引擎、参数和引擎及网页测试、`docs/SOURCES.md`、`docs/pending-details.md` |
+| 2611 | 将账户外币折算绑定到所确认的递交日，改期保留原金额与确认，回切恢复使用。分享保留当前可见证据，分支切换后明确提示补填新出现的资料。 | 英国问卷、草稿与双语提示、英国 Student 资金引擎、参数及测试、`docs/pending-details.md` |
+| 2612 | 逐项复现任务 175 的已知限制，核对主分支旧输入、草稿、分享与游戏档案，记录验收和仍需个案核实的事项。 | `docs/tasks/reports/182-uk-student-funds-window.md`、`docs/pending-details.md` |

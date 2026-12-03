@@ -1,3 +1,4 @@
+import { Children, isValidElement, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, test, vi } from 'vitest';
 import type {
@@ -8,7 +9,8 @@ import { StudentFundsFields } from '../app/uk/simulate/steps/student-funds';
 import { t } from '../i18n';
 import { LocaleContext } from '../i18n/locale';
 import { createDraft, draftReducer, type Draft } from '../lib/questionnaire';
-import { decodeDraft, encodeDraft } from '../lib/share';
+import { readPageResult } from '../lib/page-result';
+import { decodeDraft, encodeDraft, linkedResultDraft } from '../lib/share';
 import { draftStorage } from '../lib/storage';
 import { ukModule as uk } from '../lib/uk-module';
 
@@ -47,26 +49,43 @@ const draft: Draft = {
   },
 };
 
+function formFor(locale: 'en' | 'zh-CN') {
+  return {
+    t: (key: Parameters<typeof t>[0]) => t(key, locale),
+    errors: {},
+    fieldProps: (id: string) => ({
+      id,
+      'aria-invalid': undefined,
+      'aria-describedby': undefined,
+    }),
+    amount: Number,
+    updateEpisode: vi.fn(),
+  };
+}
+
 function render(value: ImmigrationEpisode, locale: 'en' | 'zh-CN' = 'en') {
   return renderToStaticMarkup(
     <LocaleContext value={{ locale, setLocale: () => {} }}>
-      <StudentFundsFields
-        form={{
-          t: (key) => t(key, locale),
-          errors: {},
-          fieldProps: (id) => ({
-            id,
-            'aria-invalid': undefined,
-            'aria-describedby': undefined,
-          }),
-          amount: Number,
-          updateEpisode: vi.fn(),
-        }}
-        episode={value}
-        index={0}
-      />
+      <StudentFundsFields form={formFor(locale)} episode={value} index={0} />
     </LocaleContext>,
   );
+}
+
+function inputChange(node: ReactNode, id: string, value: string) {
+  type Props = {
+    id?: string;
+    children?: ReactNode;
+    onChange?: (event: { target: { value: string } }) => void;
+  };
+  for (const child of Children.toArray(node)) {
+    if (!isValidElement<Props>(child)) continue;
+    if (child.props.id === id && child.props.onChange) {
+      child.props.onChange({ target: { value } });
+      return true;
+    }
+    if (inputChange(child.props.children, id, value)) return true;
+  }
+  return false;
 }
 
 const fee = (value: Draft) =>
@@ -266,12 +285,231 @@ test('Student evidence stays local when screening stops the evaluation', () => {
   );
 });
 
-test('Student filing-date edits keep local evidence and reevaluate the date windows', () => {
+const withAnswers = (studentFunds: UkStudentFundsAnswers): Draft => ({
+  ...draft,
+  timeline: { ...draft.timeline, episodes: [{ ...episode, studentFunds }] },
+});
+
+function editAnswers(value: Draft, patch: UkStudentFundsAnswers): Draft {
+  return {
+    ...draftReducer(value, {
+      type: 'episode',
+      index: 0,
+      patch: {
+        studentFunds: { ...value.timeline.episodes[0].studentFunds, ...patch },
+      },
+    }),
+    completed: true,
+  };
+}
+
+function mockStorage() {
   const storage = new Map<string, string>();
   vi.stubGlobal('localStorage', {
     getItem: (key: string) => storage.get(key) ?? null,
     setItem: (key: string, value: string) => storage.set(key, value),
   });
+}
+
+test('Student share edits ask for newly relevant evidence without inheriting hidden answers', () => {
+  mockStorage();
+  const exempt = withAnswers({
+    ...episode.studentFunds!,
+    applicationKind: 'permission-to-stay',
+    appliedOn: '2026-12-15',
+    residenceFrom: '2025-12-15',
+  });
+  const link = encodeDraft(uk, exempt);
+  expect(readPageResult(uk, 'en', link).draft?.completed).toBe(true);
+  const imported = draftStorage(uk).draft!;
+  expect(fee(imported)?.status).toBe('MET');
+  expect(imported.timeline.episodes[0].studentFunds?.cash).toBeUndefined();
+  for (const edited of [
+    editAnswers(imported, { appliedOn: '2026-11-30' }),
+    editAnswers(imported, { applicationKind: 'entry-clearance' }),
+  ]) {
+    expect(fee(edited)?.status).toBe('UNKNOWN');
+    const row = edited.timeline.episodes[0];
+    expect(render(row)).toContain('fill in any newly shown questions');
+    expect(render(row, 'zh-CN')).toContain('请补填新出现的资料');
+    expect(render(row)).toContain('episode-0-student-studyType');
+    expect(
+      fee(
+        editAnswers(edited, {
+          ...episode.studentFunds!,
+          cashAmountBasis: 'sterling',
+        }),
+      )?.status,
+    ).toBe('MET');
+  }
+  expect(
+    fee(
+      editAnswers(exempt, {
+        appliedOn: '2026-11-30',
+        cashAmountBasis: 'sterling',
+      }),
+    )?.status,
+  ).toBe('MET');
+});
+
+test('Student account window changes only the Student check in a version 1 link', () => {
+  const boundary = withAnswers({
+    ...episode.studentFunds!,
+    cashFrom: '2026-10-02',
+    cashThrough: '2026-10-29',
+  });
+  const ordinary = withAnswers(episode.studentFunds!);
+  for (const fragment of ['#s=', '#draft=']) {
+    const linked = linkedResultDraft(
+      uk,
+      fragment + encodeDraft(uk, boundary),
+    )?.draft;
+    expect(linked?.completed).toBe(true);
+    const actual = uk.run(linked!, 'en');
+    const expected = uk.run(ordinary, 'en');
+    // The window only affects the informational check, including in a result
+    // reopened from the version 1 draft/link format.
+    expect(fee(linked!)).toMatchObject({
+      status: 'UNKNOWN',
+      pendingDetails: ['PD-590'],
+      sources: expect.arrayContaining([
+        expect.objectContaining({
+          srcId: 'SRC-052',
+          url: expect.stringMatching(/#student-financial-requirement$/),
+        }),
+      ]),
+    });
+    const removeFunds = (result: ReturnType<typeof uk.run>) => ({
+      ...result,
+      columns: result.columns.map((column) => ({
+        ...column,
+        pathways: column.pathways.map((path) => ({
+          ...path,
+          checks: path.checks.filter(({ id }) => id !== 'UK-STUDENT-FUNDS-1'),
+        })),
+      })),
+    });
+    expect(removeFunds(actual)).toEqual(removeFunds(expected));
+  }
+});
+
+test('Student cash input asks for its basis and confirms the current filing date from the form', () => {
+  const form = formFor('en');
+  const enter = (value: Draft, field: string, answer: string) => {
+    const tree = StudentFundsFields({
+      form,
+      episode: value.timeline.episodes[0],
+      index: 0,
+    });
+    expect(inputChange(tree, 'episode-0-student-' + field, answer)).toBe(true);
+    const [index, patch] = form.updateEpisode.mock.lastCall!;
+    return {
+      ...draftReducer(value, { type: 'episode', index, patch }),
+      completed: true,
+    };
+  };
+  const start = withAnswers({ ...episode.studentFunds!, cash: 0 });
+  const newAmount = enter(start, 'cash', '1570');
+  expect(fee(newAmount)?.pendingDetails).toEqual(['PD-591']);
+  const foreign = enter(newAmount, 'cashAmountBasis', 'converted');
+  expect(foreign.timeline.episodes[0].studentFunds?.cashAmountOn).toBe(
+    '2026-11-30',
+  );
+  expect(fee(foreign)?.status).toBe('MET');
+  expect(fee(enter(foreign, 'cashAmountBasis', 'unconfirmed'))?.status).toBe(
+    'UNKNOWN',
+  );
+  expect(fee(enter(foreign, 'cashAmountBasis', 'sterling'))?.status).toBe(
+    'MET',
+  );
+});
+
+test('Student date-bound conversion survives storage, sharing and a date round trip', () => {
+  mockStorage();
+  const legacy = withAnswers({
+    ...episode.studentFunds!,
+    cashFrom: '2026-10-06',
+    cashThrough: '2026-11-02',
+    cashEvidenceOn: '2026-11-02',
+  });
+  // Existing drafts still use the GBP figure they supplied for their date.
+  expect(fee(legacy)?.status).toBe('MET');
+  const legacyEdited = editAnswers(legacy, { appliedOn: '2026-12-01' });
+  expect(fee(legacyEdited)?.pendingDetails).toEqual(['PD-591']);
+  expect(fee(editAnswers(legacyEdited, { appliedOn: '2026-11-30' }))).toEqual(
+    fee(legacy),
+  );
+
+  const converted = editAnswers(legacy, {
+    cashAmountBasis: 'converted',
+    cashAmountOn: '2026-11-30',
+  });
+  expect(fee(converted)).toEqual(fee(legacy));
+  const moved = editAnswers(converted, { appliedOn: '2026-12-01' });
+  draftStorage(uk, moved);
+  const local = draftStorage(uk).draft!;
+  const shared = decodeDraft(uk, encodeDraft(uk, local), true)!;
+  for (const value of [moved, local, shared]) {
+    const row = value.timeline.episodes[0];
+    expect(row.studentFunds).toMatchObject({
+      cash: 1570,
+      cashAmountBasis: 'converted',
+      cashAmountOn: '2026-11-30',
+    });
+    expect(render(row)).toContain(
+      'I converted the balance at the applicable rate for 2026-12-01',
+    );
+    expect(render(row)).toContain('<option value="" disabled="" selected="">');
+    expect(fee(value)?.status).toBe('UNKNOWN');
+    expect(fee(editAnswers(value, { appliedOn: '2026-11-30' }))).toEqual(
+      fee(converted),
+    );
+    expect(
+      fee(editAnswers(value, { cashAmountOn: '2026-12-01' }))?.status,
+    ).toBe('MET');
+    for (const basis of ['sterling', 'unconfirmed'] as const) {
+      const changed = editAnswers(value, { cashAmountBasis: basis });
+      expect(fee(changed)?.status).toBe(
+        basis === 'sterling' ? 'MET' : 'UNKNOWN',
+      );
+      expect(
+        decodeDraft(uk, encodeDraft(uk, changed))?.timeline.episodes[0]
+          .studentFunds?.cashAmountOn,
+      ).toBeUndefined();
+    }
+  }
+  const noCash = editAnswers(converted, { cash: 0 });
+  expect(render(noCash.timeline.episodes[0])).not.toContain(
+    'episode-0-student-cashAmountBasis',
+  );
+  expect(
+    decodeDraft(uk, encodeDraft(uk, noCash))?.timeline.episodes[0].studentFunds,
+  ).not.toHaveProperty('cashAmountBasis');
+  expect(fee(noCash)?.status).toBe('NOT_MET');
+  expect(fee(editAnswers(converted, { cash: undefined }))?.status).toBe(
+    'UNKNOWN',
+  );
+});
+
+test('Student links with only the closing balance date still require the matching document date', () => {
+  const incomplete = withAnswers({
+    ...episode.studentFunds!,
+    cashEvidenceOn: undefined,
+  });
+  const linked = decodeDraft(uk, encodeDraft(uk, incomplete))!;
+  expect(render(linked.timeline.episodes[0])).toContain(
+    'If an older draft has only the closing balance date, add the document date.',
+  );
+  expect(fee(linked)).toMatchObject({
+    status: 'UNKNOWN',
+    pendingDetails: ['PD-574'],
+  });
+  const completed = editAnswers(linked, { cashEvidenceOn: '2026-10-30' });
+  expect(fee(completed)?.status).toBe('MET');
+});
+
+test('Student filing-date edits keep local evidence and reevaluate the date windows', () => {
+  mockStorage();
   const beginning = {
     ...draft,
     timeline: {
@@ -288,17 +526,9 @@ test('Student filing-date edits keep local evidence and reevaluate the date wind
       ],
     },
   };
-  const edit = (value: Draft, appliedOn: string) => ({
-    ...draftReducer(value, {
-      type: 'episode',
-      index: 0,
-      patch: {
-        studentFunds: { ...value.timeline.episodes[0].studentFunds, appliedOn },
-      },
-    }),
-    completed: true,
+  const tooLateForEvidence = editAnswers(beginning, {
+    appliedOn: '2026-12-01',
   });
-  const tooLateForEvidence = edit(beginning, '2026-12-01');
   expect(fee(beginning)?.status).toBe('MET');
   expect(fee(tooLateForEvidence)?.status).toBe('NOT_MET');
   const english = render(tooLateForEvidence.timeline.episodes[0]);
@@ -309,7 +539,7 @@ test('Student filing-date edits keep local evidence and reevaluate the date wind
   expect(chinese).toContain('新的递交日（2026-12-01）');
   expect(chinese).toContain('超过一半的课程');
   expect(chinese).toContain('仍须满足资金要求');
-  const recentlyExempt = edit(beginning, '2026-12-15');
+  const recentlyExempt = editAnswers(beginning, { appliedOn: '2026-12-15' });
   draftStorage(uk, recentlyExempt);
   const local = draftStorage(uk).draft!;
   expect(local.timeline.episodes[0].studentFunds?.cashThrough).toBe(
@@ -329,7 +559,9 @@ test('Student filing-date edits keep local evidence and reevaluate the date wind
     residenceFrom: '2025-12-15',
   });
   expect(fee(shared)?.explanation).toContain('without showing funds');
-  expect(fee(edit(local, '2026-11-30'))).toEqual(fee(beginning));
+  expect(fee(editAnswers(local, { appliedOn: '2026-11-30' }))).toEqual(
+    fee(beginning),
+  );
 });
 
 test.each([
@@ -339,6 +571,9 @@ test.each([
   ['studyType', 'elsewhere'],
   ['cashEvidenceOn', '2026-02-30'],
   ['cashEvidenceOn', 20261130],
+  ['cashAmountBasis', ''],
+  ['cashAmountBasis', 'USD'],
+  ['cashAmountOn', '2026-04-31'],
 ] as const)(
   'Student draft intake rejects malformed %s = %j',
   (field, answer) => {

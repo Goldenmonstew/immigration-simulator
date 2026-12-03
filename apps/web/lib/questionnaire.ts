@@ -225,9 +225,22 @@ export function draftReducer(state: Draft, action: Action): Draft {
             const roleChanged =
               action.patch.role !== undefined &&
               action.patch.role !== episode.role;
+            const previous = episode.studentFunds;
+            const next = action.patch.studentFunds;
             return {
               ...episode,
               ...action.patch,
+              // A legacy GBP figure does not say whether it was converted.
+              // Keep its original filing date when the user changes it.
+              ...(next &&
+                previous?.appliedOn &&
+                previous.appliedOn !== next.appliedOn &&
+                previous.cashAmountBasis === undefined &&
+                next.cashAmountBasis === undefined &&
+                next.cashAmountOn === undefined &&
+                (next.cash ?? 0) > 0 && {
+                  studentFunds: { ...next, cashAmountOn: previous.appliedOn },
+                }),
               ...(routeChanged && {
                 socCode: undefined,
                 salary: undefined,
@@ -619,6 +632,15 @@ export function ukStudentFundsInputErrors(value: object): Errors {
         )
           errors[key] = 'error.required';
         break;
+      case 'cashAmountBasis':
+        if (
+          !(ukStudentFunds.cash.amountBases as readonly unknown[]).includes(
+            answer,
+          )
+        )
+          errors[key] = 'error.required';
+        break;
+      case 'cashAmountOn':
       case 'appliedOn':
       case 'residenceFrom':
       case 'cashFrom':

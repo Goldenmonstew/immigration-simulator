@@ -25,6 +25,27 @@ export function StudentFundsFields({
   const { t, errors, fieldProps, amount, updateEpisode } = form;
   const answers = episode.studentFunds ?? {};
   const fields = ukStudentFundsFields(answers);
+  const cashBasisId = `episode-${index}-student-cashAmountBasis`;
+  const { appliedOn, cashAmountBasis, cashAmountOn } = answers;
+  const displayedCashBasis =
+    cashAmountBasis === 'converted' && cashAmountOn !== appliedOn
+      ? ''
+      : (cashAmountBasis ?? '');
+  const missingEvidence =
+    (fields.applicationKind && answers.applicationKind === undefined) ||
+    (fields.residence && answers.residenceFrom === undefined) ||
+    (fields.study && answers.studyType === undefined) ||
+    (fields.fees && answers.outstandingFees === undefined) ||
+    (fields.course &&
+      (answers.courseMonths === undefined ||
+        answers.accommodationDeposit === undefined)) ||
+    (fields.funds &&
+      (answers.cash === undefined ||
+        answers.officialSponsorship === undefined ||
+        answers.studentLoan === undefined)) ||
+    (fields.cashDates &&
+      (!answers.cashFrom || !answers.cashThrough || !answers.cashEvidenceOn)) ||
+    (fields.loanDate && !answers.loanLetterOn);
   function change<K extends keyof UkStudentFundsAnswers>(
     key: K,
     value: UkStudentFundsAnswers[K],
@@ -33,7 +54,8 @@ export function StudentFundsFields({
   }
   const idFor = (key: keyof UkStudentFundsAnswers) =>
     `episode-${index}-student-${key}`;
-  const label = (key: keyof UkStudentFundsAnswers) => t(`studentFunds.${key}`);
+  const label = (key: Exclude<keyof UkStudentFundsAnswers, 'cashAmountOn'>) =>
+    t(`studentFunds.${key}`);
 
   function choice<K extends 'applicationKind' | 'studyType'>(
     key: K,
@@ -106,7 +128,20 @@ export function StudentFundsFields({
           min={0}
           step={key === 'courseMonths' ? 'any' : '0.01'}
           value={answers[key] ?? ''}
-          onChange={(event) => change(key, amount(event.target.value))}
+          onChange={(event) => {
+            const value = amount(event.target.value);
+            if (key === 'cash' && (value ?? 0) > 0 && !cashAmountBasis) {
+              updateEpisode(index, {
+                studentFunds: {
+                  ...answers,
+                  cash: value,
+                  cashAmountBasis: 'unconfirmed',
+                },
+              });
+            } else {
+              change(key, value);
+            }
+          }}
         />
       </Field>
     );
@@ -115,6 +150,7 @@ export function StudentFundsFields({
   return (
     <>
       <p>{t('studentFunds.intro')}</p>
+      {missingEvidence && <p>{t('studentFunds.shareEvidenceHint')}</p>}
       {date(
         'appliedOn',
         answers.appliedOn &&
@@ -152,6 +188,45 @@ export function StudentFundsFields({
       {fields.funds && (
         <>
           {number('cash', t('studentFunds.cashHint'))}
+          {fields.cashDates && (
+            <Field
+              id={cashBasisId}
+              label={t('studentFunds.cashAmountBasis')}
+              hint={t('studentFunds.cashAmountBasisHint')}
+              error={errors[cashBasisId]}
+            >
+              <select
+                {...fieldProps(cashBasisId, true)}
+                value={displayedCashBasis}
+                onChange={(event) => {
+                  const basis = ukStudentFunds.cash.amountBases.find(
+                    (entry) => entry === event.target.value,
+                  );
+                  if (basis === undefined) return;
+                  updateEpisode(index, {
+                    studentFunds: {
+                      ...answers,
+                      cashAmountBasis: basis,
+                      cashAmountOn:
+                        basis === 'converted' ? appliedOn : cashAmountOn,
+                    },
+                  });
+                }}
+              >
+                <option value="" disabled>
+                  {t('form.choose')}
+                </option>
+                {ukStudentFunds.cash.amountBases.map((basis) => (
+                  <option key={basis} value={basis}>
+                    {t(`studentFunds.${basis}`).replace(
+                      '{date}',
+                      appliedOn ?? '',
+                    )}
+                  </option>
+                ))}
+              </select>
+            </Field>
+          )}
           {fields.cashDates && date('cashFrom')}
           {fields.cashDates && date('cashThrough')}
           {fields.cashDates &&

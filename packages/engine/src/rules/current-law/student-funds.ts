@@ -90,6 +90,8 @@ export function activeUkStudentFunds(
     cashFrom,
     cashThrough,
     cashEvidenceOn,
+    cashAmountBasis,
+    cashAmountOn,
     officialSponsorship,
     studentLoan,
     loanLetterOn,
@@ -103,7 +105,16 @@ export function activeUkStudentFunds(
     ...(fields.fees && { outstandingFees }),
     ...(fields.course && { courseMonths, accommodationDeposit }),
     ...(fields.funds && { cash, officialSponsorship, studentLoan }),
-    ...(fields.cashDates && { cashFrom, cashThrough, cashEvidenceOn }),
+    ...(fields.cashDates && {
+      cashFrom,
+      cashThrough,
+      cashEvidenceOn,
+      cashAmountBasis,
+      ...((cashAmountBasis === 'converted' ||
+        cashAmountBasis === undefined) && {
+        cashAmountOn,
+      }),
+    }),
     ...(fields.loanDate && { loanLetterOn }),
   };
 }
@@ -194,6 +205,8 @@ function studentFundsCheck(
     cashFrom,
     cashThrough,
     cashEvidenceOn,
+    cashAmountBasis,
+    cashAmountOn,
     officialSponsorship,
     studentLoan,
     loanLetterOn,
@@ -242,13 +255,22 @@ function studentFundsCheck(
     ? loanLetterOn <= appliedOn &&
       loanLetterOn >= addMonths(appliedOn, -law.loan.letterMonths)
     : undefined;
+  const needsCashConversion =
+    cashAmountBasis === 'unconfirmed' ||
+    (cashAmountBasis === 'converted'
+      ? cashAmountOn !== appliedOn
+      : cashAmountBasis === undefined &&
+        cashAmountOn !== undefined &&
+        cashAmountOn !== appliedOn);
   const datedCash =
     cash === 0
       ? 0
       : validCashDates === undefined
         ? undefined
         : validCashDates
-          ? cash
+          ? needsCashConversion
+            ? undefined
+            : cash
           : 0;
   const datedLoan =
     studentLoan === 0
@@ -258,10 +280,59 @@ function studentFundsCheck(
         : validLoanDate
           ? studentLoan
           : 0;
-  const confirmed =
-    Math.round(
-      ((datedCash ?? 0) + (datedLoan ?? 0) + (officialSponsorship ?? 0)) * 100,
-    ) / 100;
+  function totalWithCash(accountFunds?: number) {
+    return (
+      Math.round(
+        ((accountFunds ?? 0) + (datedLoan ?? 0) + (officialSponsorship ?? 0)) *
+          100,
+      ) / 100
+    );
+  }
+  const confirmed = totalWithCash(datedCash);
+  const missingOtherFunds =
+    datedLoan === undefined || officialSponsorship === undefined;
+
+  // The caseworker guidance applies the same window to the holding period's
+  // end. Compare the overall result after excluding this account evidence.
+  if (
+    validCashDates &&
+    cashThrough &&
+    daysBetween(cashThrough, appliedOn) > law.cash.evidenceDays
+  ) {
+    const underGuidance = totalWithCash(0);
+    const rulePasses = confirmed >= required;
+    if (
+      underGuidance < required &&
+      (rulePasses || (datedCash === undefined && !missingOtherFunds))
+    ) {
+      const rulesConclusion = rulePasses
+        ? L('资金足够', 'the funds are sufficient')
+        : L(
+            '须先核对余额在递交日的英镑金额，才能判断资金是否足够',
+            'the GBP balance for the filing date still needs confirmation before sufficiency can be determined',
+          );
+      const guidanceConclusion = missingOtherFunds
+        ? L('其他资金待确认', 'other funds still need confirmation')
+        : L('其余资金不足', 'the remaining funds are insufficient');
+      return {
+        ...result(
+          'UNKNOWN',
+          depositAndRequired +
+            ' ' +
+            L(
+              `按 Appendix Finance，文件日期 ${cashEvidenceOn} 在递交前 ${law.cash.evidenceDays} 天内，${rulesConclusion}。按 Student 个案指引，持有期结束日 ${cashThrough} 在窗口外，${guidanceConclusion}。`,
+              `Under Appendix Finance, the document date ${cashEvidenceOn} is within ${law.cash.evidenceDays} days before filing and ${rulesConclusion}. Under the Student caseworker guidance, the holding period ended on ${cashThrough}, outside that window, and ${guidanceConclusion}.`,
+            ),
+        ),
+        pendingDetails: rulePasses ? ['PD-590'] : ['PD-590', 'PD-591'],
+        sources: [
+          ...base.sources,
+          law.cash.windowGuidance,
+          ...(!rulePasses ? [law.cash.exchangeRate] : []),
+        ],
+      };
+    }
+  }
 
   if (confirmed >= required)
     return result(
@@ -273,10 +344,21 @@ function studentFundsCheck(
           'The eligible funds entered cover the amount required at filing.',
         ),
     );
-  const missing =
-    datedCash === undefined ||
-    datedLoan === undefined ||
-    officialSponsorship === undefined;
+  if (validCashDates && needsCashConversion)
+    return {
+      ...result(
+        'UNKNOWN',
+        depositAndRequired +
+          ' ' +
+          L(
+            `请确认账户余额是否全为英镑，或按递交日 ${appliedOn} 适用的汇率重新折算并确认。已确认的其他资金尚未达到所需金额。`,
+            `Confirm the account balance was held entirely in GBP, or recalculate and confirm it using the applicable exchange rate on the filing date ${appliedOn}. The other confirmed funds do not cover the amount required.`,
+          ),
+        'PD-591',
+      ),
+      sources: [...base.sources, law.cash.exchangeRate],
+    };
+  const missing = datedCash === undefined || missingOtherFunds;
   const evidence = L(
     `最新账户证明的文件日期须在递交前 ${law.cash.evidenceDays} 天内，证明须覆盖截至余额截止日连续至少 ${law.cash.holdingDays} 天。贷款信的日期须在递交前 ${law.loan.letterMonths} 个月内。`,
     `The latest account document must be dated within ${law.cash.evidenceDays} days before filing. It must cover at least ${law.cash.holdingDays} consecutive days through the closing balance date. A loan letter must be dated within ${law.loan.letterMonths} months before filing.`,
