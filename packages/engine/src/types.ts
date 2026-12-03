@@ -159,6 +159,8 @@ export interface ImmigrationEpisode {
   salary?: number;
   /** Dated settlement evidence for SW 24.3 row E, for this sponsored job. */
   skilledWorkerRowE?: SkilledWorkerRowE;
+  /** This grant resulted from a Tier 2 (General) application retained by HC 813. */
+  retainedTier2Application?: boolean;
   /**
    * DEPENDANT only: the principal is this person's partner, or their parent
    * (this person is a child dependant). RELATIVE = Hong Kong BN(O) adult

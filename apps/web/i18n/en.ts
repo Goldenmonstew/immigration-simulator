@@ -37,6 +37,12 @@ export const en: Record<keyof typeof zhCN, string> = {
   'swSettlement.reviewDate':
     'Your earlier answers were for a different date. Confirm the details below for {date}, or leave them unknown if you cannot confirm them yet.',
   'swRowE.principal': 'Principal applicant’s settlement salary',
+  'swRowE.retainedApplication':
+    'Was this permission granted on a Tier 2 (General) application made before the route closed?',
+  'swRowE.retainedHint':
+    'For the permission from {from} to {to}, check whether the Tier 2 (General) application was made before {time} UK time on {date} (HC 813).',
+  'swRowE.principalRetainedHint':
+    'For the principal applicant’s permission from {from} to {to}, check whether the Tier 2 (General) application was made before {time} UK time on {date} (HC 813).',
   'swRowE.qualifying':
     'Does the settlement qualifying period include sponsored Tier 2 (General) work in a listed occupation?',
   'swRowE.qualifyingHint':
@@ -68,7 +74,7 @@ export const en: Record<keyof typeof zhCN, string> = {
   'swRowE.payPeriods':
     'Does the pay meet the pay-period requirements of SW 14.3B?',
   'swRowE.payPeriodsHint':
-    'Check hourly going rates for each pay period, pay over the applicable reference period and sponsor evidence for any uneven pay or deductions.',
+    'Check hourly going rates for each pay period, pay over the applicable reference period and sponsor evidence for any uneven pay or deductions. If you are on a qualifying absence under SW 24.4(b), or returned from one in the month before applying, use the return-to-work pay confirmed by your sponsor. Account for reduced or nil pay in the PAYE records by checking the absence dates with your sponsor and checking earlier PAYE records if needed.',
   'game.actionUnavailable':
     'This cannot be done now. Check the time, place and what you have.',
   'game.abroad': 'Away from town',

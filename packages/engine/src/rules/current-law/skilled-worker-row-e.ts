@@ -12,7 +12,6 @@ import {
   continuousRun,
   countedGracePeriod,
   effectivePeriods,
-  episodeOn,
 } from '../../residence';
 import type { ImmigrationEpisode, IsoDate, PersonTimeline } from '../../types';
 import { countsForSkilledWorker, isSkilledWorker } from './shared';
@@ -21,46 +20,69 @@ const cutoff = cl.values.skilledWorkerTier2SalaryTransitionBefore.value;
 const closure = cl.values.skilledWorkerTier2ClosureDate.value;
 const asheTables = ['2', '2aa', '2a'];
 
-export function skilledWorkerRowEFields(
+export function rowEFields(
   timeline: PersonTimeline,
   episode: ImmigrationEpisode,
   date: IsoDate,
+  couldUseRetainedGrant: () => boolean,
 ) {
   const { socCode, skilledWorkerRowE } = episode;
-  const current =
-    isSkilledWorker(episode) && episodeOn(timeline, date) === episode;
-  const from = current
-    ? addYears(date, -cl.values.skilledWorkerQualifyingYears.value)
-    : date;
+  const from = addYears(date, -cl.values.skilledWorkerQualifyingYears.value);
   // The timeline groups Tier 2 (General) and Skilled Worker together.
-  // A pre-closure CoS can support a later grant; a known post-closure CoS
-  // rules it out. Without a CoS date the model uses the grant start.
-  const couldBeTier2 = (grant: ImmigrationEpisode) =>
+  const possibleTier2 = (grant: ImmigrationEpisode) =>
     isSkilledWorker(grant) &&
-    grant.validFrom <= date &&
-    grant.validTo >= from &&
-    (grant.sponsorshipCertificateDate ?? grant.validFrom) <= closure;
-  const candidates =
-    current && timeline.episodes.some(couldBeTier2)
-      ? effectivePeriods(timeline).filter(
-          ({ from: start, to, permission }) =>
-            start <= date && to >= from && couldBeTier2(permission),
-        )
-      : [];
+    (!grant.sponsorshipCertificateDate ||
+      grant.sponsorshipCertificateDate <= closure);
+  const candidates = effectivePeriods(timeline).filter(
+    ({ from: start, to, permission }) =>
+      start <= date && to >= from && possibleTier2(permission),
+  );
   const runStart = candidates.length
     ? continuousRun(timeline, date, countsForSkilledWorker, (from, to) =>
         countedGracePeriod(timeline, from, to),
       ).episodes[0].validFrom
     : date;
   const possible = candidates.filter(({ from }) => from >= runStart);
-  const applies = possible.length > 0;
-  // Later windows cannot add pre-closure work already covered by a No.
-  // A saved application can still produce a new grant after closure.
+  const legacy = possible.filter(
+    ({ permission }) =>
+      permission.validFrom <= closure ||
+      permission.sponsorshipCertificateDate !== undefined,
+  );
+  // SRC-792 Implementation retained pre-closure applications. A later
+  // permission start alone does not tell us when the application was made.
+  const materialRetained =
+    possible.length > 0 &&
+    legacy.every(
+      ({ permission }) =>
+        permission.validFrom === closure &&
+        !permission.sponsorshipCertificateDate,
+    ) &&
+    couldUseRetainedGrant();
+  const qualifyingPeriods = materialRetained ? possible : legacy;
+  // Later windows cannot add work already covered by a No. A newly
+  // effective grant can provide Tier 2 work outside that confirmation.
   const carriesNo =
     skilledWorkerRowE?.qualifying === false &&
     skilledWorkerRowE.date >= closure &&
     skilledWorkerRowE.date < date &&
-    possible.every(({ from }) => from <= skilledWorkerRowE.date);
+    qualifyingPeriods.every(({ from }) => from <= skilledWorkerRowE.date);
+  const qualifyingNo =
+    skilledWorkerRowE?.qualifying === false &&
+    (skilledWorkerRowE.date === date || carriesNo);
+  const retainedTier2Grants =
+    materialRetained && !qualifyingNo
+      ? new Set(possible.map(({ permission }) => permission))
+      : new Set<ImmigrationEpisode>();
+  const retained = [...retainedTier2Grants];
+  const confirmedRetained = retained.some(
+    (grant) => grant.retainedTier2Application === true,
+  );
+  const retainedTier2Unconfirmed =
+    !confirmedRetained &&
+    retained.some((grant) => grant.retainedTier2Application === undefined);
+  const applies = materialRetained
+    ? confirmedRetained || qualifyingNo
+    : legacy.length > 0;
   const confirmed =
     applies && (skilledWorkerRowE?.date === date || carriesNo)
       ? skilledWorkerRowE
@@ -96,6 +118,8 @@ export function skilledWorkerRowEFields(
     nationalRates.find(({ id }) => id === confirmed?.nationalPayRateId);
   return {
     applies,
+    retainedTier2Grants,
+    retainedTier2Unconfirmed,
     confirmed,
     qualifying,
     acceptsAllowances: qualifying && date < cutoff,
@@ -124,19 +148,10 @@ function qualifiesForTransitionTable(soc: string | undefined, date: IsoDate) {
 
 /** Keep inactive subanswers in the local draft and in the dated answer only
  * when they would be read again at its original date for this occupation. */
-export function activeSkilledWorkerRowE(
-  timeline: PersonTimeline,
-  episode: ImmigrationEpisode,
-  date: IsoDate,
+export function filterRowEEvidence(
+  answer: NonNullable<ImmigrationEpisode['skilledWorkerRowE']>,
+  fields: ReturnType<typeof rowEFields>,
 ) {
-  const { skilledWorkerRowE: answer } = episode;
-  if (
-    answer?.qualifying === undefined ||
-    !isSkilledWorker(episode) ||
-    episodeOn(timeline, date) !== episode
-  )
-    return undefined;
-  const fields = skilledWorkerRowEFields(timeline, episode, answer.date);
   if (!fields.applies) return undefined;
   if (!fields.qualifying)
     return { date: answer.date, qualifying: answer.qualifying };

@@ -2,6 +2,7 @@ import { Children, isValidElement, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, test, vi } from 'vitest';
 import type { Locale } from '@uk-immigration/engine';
+import { currentLaw2026_11 as cl } from '@uk-immigration/policy-data';
 import type { FormKit } from '../app/uk/simulate/form-kit';
 import { DateStep } from '../app/uk/simulate/steps/date';
 import { EpisodesStep } from '../app/uk/simulate/steps/episodes';
@@ -293,6 +294,286 @@ function changeField(node: ReactNode, id: string, value: string): boolean {
   return false;
 }
 
+test.each(['2020-12-01', '2021-01-15'])(
+  'a blank questionnaire can confirm a retained Tier 2 grant starting %s',
+  (start) => {
+    let draft = createDraft();
+    const filing = '2026-12-03';
+    const dispatch: FormKit['dispatch'] = (action) => {
+      draft = draftReducer(draft, action);
+    };
+    dispatch({ type: 'date', date: filing });
+    dispatch({
+      type: 'timeline',
+      patch: { dateOfBirth: '1981-11-01', nationality: 'IND' },
+    });
+    const kit = () => form(draft, 'en', dispatch);
+    const step = () => EpisodesStep({ form: kit() });
+    const add = Children.toArray(step().props.children).at(-1);
+    expect(isValidElement<{ onClick: () => void }>(add)).toBe(true);
+    if (isValidElement<{ onClick: () => void }>(add)) add.props.onClick();
+    for (const [field, value] of [
+      ['from', start],
+      ['to', '2027-01-01'],
+      ['soc', '2114'],
+      ['salary', '30000'],
+    ])
+      expect(changeField(step(), `episode-0-${field}`, value)).toBe(true);
+
+    const fields = () =>
+      SkilledWorkerRowEFields({
+        form: kit(),
+        episode: draft.timeline.episodes[0],
+        index: 0,
+      });
+    const prefix = 'episode-0-row-e';
+    const retained = `${prefix}-retained-application`;
+    for (const step of [
+      <EpisodesStep form={kit()} />,
+      <DateStep form={kit()} />,
+    ]) {
+      const markup = renderToStaticMarkup(step);
+      expect(markup).toContain(`id="${retained}"`);
+      expect(markup).toContain(
+        `before ${cl.values.skilledWorkerTier2ClosureTime.value} UK time on ${cl.values.skilledWorkerTier2ClosureDate.value}`,
+      );
+      expect(markup).not.toContain(`id="${prefix}-qualifying"`);
+    }
+    const checks = (input = draft) =>
+      ['CL-SW-SALARY', 'CL-SW-GOING-RATE'].map((id) => getCheck(input, id));
+    const statuses = () => checks().map((check) => check?.status);
+    expect(getCheck(draft, 'CL-SW-RESIDENCE-5Y')?.status).toBe('PASS');
+    expect(statuses()).toEqual(['UNKNOWN', 'UNKNOWN']);
+    expect(checks()[0]?.sources).toContainEqual({
+      srcId: 'SRC-792',
+      locator: 'Implementation, PDF pp. 4–5',
+    });
+
+    expect(changeField(fields(), retained, 'no')).toBe(true);
+    expect(statuses()).toEqual(['FAIL', 'FAIL']);
+    expect(checks()[0]?.explanation).toContain('row C');
+    const decodedNo = readBack(draft);
+    expect(decodedNo.timeline.episodes[0].retainedTier2Application).toBe(false);
+    expect(checks(decodedNo).map((check) => check?.status)).toEqual([
+      'FAIL',
+      'FAIL',
+    ]);
+    expect(changeField(fields(), retained, '')).toBe(true);
+    expect(statuses()).toEqual(['UNKNOWN', 'UNKNOWN']);
+
+    expect(changeField(fields(), retained, 'yes')).toBe(true);
+    expect(draft.timeline.episodes[0].skilledWorkerRowE).toBeUndefined();
+    expect(statuses()).toEqual(['UNKNOWN', 'UNKNOWN']);
+    for (const [field, value] of [
+      ['qualifying', 'yes'],
+      ['weeklyHours', '25'],
+      ['eligiblePay', '30000'],
+      ['periods', 'yes'],
+    ])
+      expect(changeField(fields(), `${prefix}-${field}`, value)).toBe(true);
+    expect(statuses()).toEqual(['PASS', 'PASS']);
+    expect(checks()[0]?.explanation).toContain('SW 24.3 row E');
+    const shared = readBack(draft);
+    expect(shared.timeline.episodes[0].retainedTier2Application).toBe(true);
+    expect(checks(shared).map((check) => check?.status)).toEqual([
+      'PASS',
+      'PASS',
+    ]);
+
+    dispatch({ type: 'date', date: '2026-12-15' });
+    expect(statuses()).toEqual(['UNKNOWN', 'UNKNOWN']);
+    expect(draft.timeline.episodes[0].retainedTier2Application).toBe(true);
+    expect(draft.timeline.episodes[0].skilledWorkerRowE?.date).toBe(filing);
+    dispatch({ type: 'date', date: filing });
+    expect(statuses()).toEqual(['PASS', 'PASS']);
+
+    expect(changeField(fields(), `${prefix}-qualifying`, 'no')).toBe(true);
+    expect(statuses()).toEqual(['FAIL', 'FAIL']);
+    expect(renderToStaticMarkup(<EpisodesStep form={kit()} />)).not.toContain(
+      `id="${retained}"`,
+    );
+    expect(
+      readBack(draft).timeline.episodes[0].retainedTier2Application,
+    ).toBeUndefined();
+    expect(draft.timeline.episodes[0].retainedTier2Application).toBe(true);
+  },
+);
+
+test.each([
+  {
+    name: 'ordinary going rate alone can fail',
+    date: '2026-12-03',
+    salary: 31500,
+    visible: true,
+  },
+  {
+    name: 'both ordinary checks pass',
+    date: '2026-12-03',
+    salary: 55000,
+    visible: false,
+  },
+  {
+    name: 'pay is below the Row E floor',
+    date: '2026-12-03',
+    salary: 24999,
+    visible: false,
+  },
+  {
+    name: 'eligible allowances are still possible',
+    date: '2026-11-30',
+    salary: 24999,
+    visible: true,
+  },
+  {
+    name: 'ordinary salary is absent',
+    date: '2026-12-03',
+    salary: undefined,
+    visible: false,
+  },
+  { name: 'SOC is absent', date: '2026-12-03', soc: '', visible: false },
+  {
+    name: 'SOC is outside the requested list',
+    date: '2026-12-03',
+    soc: '2134',
+    visible: false,
+  },
+  {
+    name: 'grant has left the five-year window',
+    date: '2026-12-03',
+    end: '2021-12-02',
+    visible: false,
+  },
+  {
+    name: 'grant ends on the first day of the window',
+    date: '2026-12-03',
+    end: '2021-12-03',
+    visible: true,
+  },
+  {
+    name: 'no renewal after the grant ended',
+    date: '2027-02-01',
+    visible: false,
+  },
+  {
+    name: 'grant has a known post-closure CoS',
+    date: '2026-12-03',
+    cos: '2020-12-02',
+    visible: false,
+  },
+  {
+    name: 'grant has a known pre-closure CoS',
+    date: '2026-12-03',
+    cos: '2020-11-30',
+    visible: false,
+  },
+  {
+    name: 'grant was as a dependant',
+    date: '2026-12-03',
+    dependant: true,
+    visible: false,
+  },
+])(
+  'filters the retained-grant answer by the shared rule ($name)',
+  (scenario) => {
+    const draft = basic();
+    draft.simulationDate = scenario.date;
+    const earlier = {
+      route: 'SKILLED_WORKER' as const,
+      role: scenario.dependant ? ('DEPENDANT' as const) : ('MAIN' as const),
+      validFrom: '2021-01-15',
+      validTo: scenario.end ?? '2022-12-31',
+      retainedTier2Application: true,
+      sponsorshipCertificateDate: scenario.cos,
+    };
+    const current = {
+      route: 'SKILLED_WORKER' as const,
+      role: 'MAIN' as const,
+      validFrom:
+        scenario.end === '2021-12-02'
+          ? '2021-12-03'
+          : scenario.end === '2021-12-03'
+            ? '2021-12-04'
+            : '2023-01-01',
+      validTo: '2027-01-01',
+      retainedTier2Application: false,
+      socCode: scenario.soc === undefined ? '2114' : scenario.soc || undefined,
+      salary: 'salary' in scenario ? scenario.salary : 30000,
+    };
+    draft.timeline.episodes = [earlier, current];
+    const id = 'episode-0-row-e-retained-application';
+    expect(salaryFields(draft).includes(id)).toBe(scenario.visible);
+    expect(
+      renderToStaticMarkup(<DateStep form={form(draft)} />).includes(id),
+    ).toBe(scenario.visible);
+    const shared = readBack(draft);
+    expect(shared.timeline.episodes[0].retainedTier2Application).toBe(
+      scenario.visible ? true : undefined,
+    );
+    expect(draft.timeline.episodes[0].retainedTier2Application).toBe(true);
+    expect(
+      ukModule.decodeDraft({
+        ...draft,
+        timeline: {
+          ...draft.timeline,
+          episodes: [{ ...earlier, retainedTier2Application: 'yes' }],
+        },
+      }),
+    ).toBeUndefined();
+  },
+);
+
+test.each([true, false, undefined])(
+  'a prior grant answer is read independently of the current grant answer (%s)',
+  (priorAnswer) => {
+    const draft = basic();
+    draft.simulationDate = '2026-12-03';
+    draft.timeline.episodes = [
+      {
+        route: 'SKILLED_WORKER',
+        role: 'MAIN',
+        validFrom: '2021-01-15',
+        validTo: '2022-12-31',
+        retainedTier2Application: priorAnswer,
+      },
+      {
+        route: 'SKILLED_WORKER',
+        role: 'MAIN',
+        validFrom: '2023-01-01',
+        validTo: '2027-01-01',
+        socCode: '2114',
+        salary: 31500,
+        retainedTier2Application: false,
+        skilledWorkerRowE: {
+          date: draft.simulationDate,
+          qualifying: true,
+          eligiblePay: 31500,
+          weeklyHours: 25,
+          payPeriodsMet: true,
+        },
+      },
+    ];
+    const shared = readBack(draft);
+    expect(getCheck(shared, 'CL-SW-SALARY')?.status).toBe('PASS');
+    expect(getCheck(shared, 'CL-SW-GOING-RATE')?.status).toBe(
+      priorAnswer === undefined ? 'UNKNOWN' : priorAnswer ? 'PASS' : 'FAIL',
+    );
+    expect(shared.timeline.episodes[0].retainedTier2Application).toBe(
+      priorAnswer,
+    );
+    expect(shared.timeline.episodes[1].retainedTier2Application).toBe(false);
+
+    const child = minor();
+    child.simulationDate = draft.simulationDate;
+    child.principal!.episodes = draft.timeline.episodes;
+    expect(renderToStaticMarkup(<DateStep form={form(child)} />)).toContain(
+      'id="principal-episode-0-row-e-retained-application"',
+    );
+    expect(
+      readBack(child).principal?.episodes[0].retainedTier2Application,
+    ).toBe(priorAnswer);
+  },
+);
+
 test.each(['en', 'zh-CN'] as const)(
   'the date step offers in-place confirmation of dated settlement answers (%s)',
   (locale) => {
@@ -383,6 +664,23 @@ test.each(['en', 'zh-CN'] as const)(
   },
 );
 
+test.each(['en', 'zh-CN'] as const)(
+  'pay-period guidance accounts for reduced or nil pay on a qualifying absence (%s)',
+  (locale) => {
+    const markup = renderToStaticMarkup(
+      <EpisodesStep form={form(worker(), locale)} />,
+    );
+    const hint = markup.match(
+      /id="episode-0-row-e-periods-hint"[^>]*>([^<]*)/,
+    )?.[1];
+    expect(hint).toMatch(
+      locale === 'en'
+        ? /qualifying absence under SW 24\.4\(b\).*month before applying.*return-to-work pay confirmed by your sponsor.*reduced or nil pay.*absence dates.*earlier PAYE records/
+        : /SW 24\.4\(b\) 规定的休假.*递交前一个月内.*担保方确认的复工薪资.*薪资降低或为零.*核实休假日期.*更早的 PAYE 记录/,
+    );
+  },
+);
+
 test('a saved Row E no remains confirmed on a later filing date', () => {
   const initial = worker();
   initial.timeline.episodes[0].skilledWorkerRowE!.qualifying = false;
@@ -458,8 +756,9 @@ test.each(legacy.cases)(
     expect(local.completed).toBe(true);
     expect(shared.completed).toBe(true);
 
-    const possible =
+    const legacyPossible =
       name === 'tier2-still-in-window' || name === 'later-grant-with-old-cos';
+    const retainedPossible = name === 'tier2-outside-window';
     for (const locale of ['en', 'zh-CN'] as const) {
       for (const draft of [local, shared]) {
         const index = draft.timeline.episodes.length - 1;
@@ -467,8 +766,13 @@ test.each(legacy.cases)(
           salaryFields(draft, index).includes(
             `episode-${index}-row-e-qualifying`,
           ),
-        ).toBe(possible);
-        if (possible) {
+        ).toBe(legacyPossible);
+        expect(
+          salaryFields(draft, index).includes(
+            `episode-${index}-row-e-retained-application`,
+          ),
+        ).toBe(retainedPossible);
+        if (legacyPossible || retainedPossible) {
           for (const id of ['CL-SW-SALARY', 'CL-SW-GOING-RATE'])
             expect(getCheck(draft, id)?.status).toBe('UNKNOWN');
         } else {

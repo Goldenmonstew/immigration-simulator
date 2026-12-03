@@ -73,3 +73,29 @@
 
 - 沿用任务 189 的分享设计。所选路径的日期答项携带最初绑定日期。引擎在评估时判断有效性，日期不符且证据能影响评估时为 `UNKNOWN`，改回原日期可恢复与本机草稿一致的结果。确认规则允许沿用的 Row E「否」仍有效。
 - HC 813 关闭的是新申请，截止前递交的个案随后仍可获批。现有模型将两种许可合用一个路线，关闭以后才生效的旧规许可若缺旧 CoS 日期，无法仅凭起止日期识别。此限制已登记 PD-626。
+
+## 审核修正（review191-2）
+
+### 1. 做了什么
+
+建议的 commit 为 `Fix: 补齐 Tier 2 保留申请与 Row E 休假提示（review191-2）`。
+
+- 依 SRC-792 Implementation（PDF 物理 pp. 4–5）、SRC-004 SW 21.1–21.2、SW 24.3 row E 与 SRC-008 CR 1.1，在相关许可上询问是否按关闭前递交的 Tier 2 (General) 申请获批。问卷、引擎与分享共用合格期和薪资筛查。确认后分别核对历史担保职业和 Row E 薪资资料。明确否定全部候选许可时按 A–D 评估，能改变结论的缺答给出 `UNKNOWN`。PD-626 已更新。
+- 支付周期的中英文提示依 SRC-050 §22.5 和 SRC-004 SW 24.4(b) 说明复工薪资口径，以及核实适用休假的日期、必要时查阅更早 PAYE 记录的方法。
+- 建议提交 `packages/engine/src/{index,types}.ts`、`packages/engine/src/rules/current-law/skilled-worker{,-row-e}.ts`、`packages/engine/test/skilled-worker-settlement-191.test.ts`、`packages/policy-data/src/parameters/current-law-2026-11.ts`、`apps/web/app/uk/simulate/steps/{date,episodes,skilled-worker-settlement}.tsx`、`apps/web/i18n/{en,zh-CN}.ts`、`apps/web/lib/{questionnaire,uk-draft}.ts`、`apps/web/test/uk-sw-settlement-191.test.tsx`、`docs/{SOURCES,contracts,pending-details}.md`、`PROGRESS.md`（2782）和本报告。
+
+### 2. 怎么验证的
+
+- 从空白问卷验证关闭当日及其后开始的许可，覆盖 `UNKNOWN`、A–D 失败及 Row E 通过，另核对多段许可、家属的主申请人、筛查边界、改期、分享回读和双语休假提示。
+- 重放由 `origin/main`（`1d5f9c96`）生成的五组草稿和分享。旧 Tier 2 许可刚滑出合格期的样例中，仍在合格期内的另一段许可现在需要核实是否属保留申请，这是本轮预期差异。其余四组沿用上一轮薪资判定。
+- `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 通过，12,932 项通过、1 项跳过。英国及其他国家既有结果快照无需更新。
+- `pnpm build` 通过，生成 84 个静态页面，已核对英国问卷、结果和政策页的 HTML 产物。`git diff --check` 和 `node scripts/check-sensitive.mjs --all` 通过。
+- 用 `pdftotext` 核对 SRC-792 物理 pp. 4–5，回读 SRC-050 §22.5，并用 `shasum -a 256` 核对两份存档，均与来源登记一致。
+
+### 3. 没做或没验证的
+
+- 浏览器视觉验收、e2e、暂存、commit 和 push 由统筹处理。复用已归档的官方快照。
+
+### 4. 发现与设计说明
+
+- 许可起止日无法证明历史申请日期及当时受担保的 SOC 2010，具体证据仍由当事人核实。新题按本轮限定的 SOC 和薪资范围触发。绑定递交日的既有答项继续随链接携带确认日期。新题记录的是单段许可的获批依据，随改期重新筛选，离开评估范围后其答案仍保存在本机。

@@ -1,9 +1,6 @@
 'use client';
 
-import {
-  skilledWorkerChildBirthFields,
-  skilledWorkerRowEFields,
-} from '@uk-immigration/engine';
+import { skilledWorkerChildBirthFields } from '@uk-immigration/engine';
 import type {
   ImmigrationEpisode,
   PersonTimeline,
@@ -12,6 +9,7 @@ import type {
 } from '@uk-immigration/engine';
 import { currentLaw2026_11 as cl } from '@uk-immigration/policy-data';
 import type { TranslationKey } from '../../../../i18n';
+import { skilledWorkerSettlementQuestions } from '../../../../lib/questionnaire';
 import { Field } from '../../../simulate/field';
 import type { FormKit } from '../form-kit';
 
@@ -145,24 +143,28 @@ export function SkilledWorkerRowEFields({
   const { t, p, active, dispatch, updateEpisode, amount, errors, fieldProps } =
     form;
   const date = active.simulationDate;
-  const fields = skilledWorkerRowEFields(
+  const fields = skilledWorkerSettlementQuestions(
     principal ?? active.timeline,
-    episode,
     date,
+    principal ? form.draft.principalScreening : active.screening,
   );
-  if (!fields.applies) return null;
+  if (!fields) return null;
+  const asksRetained = fields.retainedTier2Grants.has(episode);
+  const asksSalary = fields.current === episode && fields.applies;
+  if (!asksRetained && !asksSalary) return null;
   const { confirmed: evidence } = fields;
-  const patch = (change: Partial<SkilledWorkerRowE>) => {
-    const patch = {
+  const update = (patch: Partial<ImmigrationEpisode>) => {
+    if (principal) dispatch({ type: 'episode', index, patch, principal: true });
+    else updateEpisode(index, patch);
+  };
+  const patch = (change: Partial<SkilledWorkerRowE>) =>
+    update({
       skilledWorkerRowE: {
         ...(evidence?.date === date ? evidence : undefined),
         date,
         ...change,
       },
-    };
-    if (principal) dispatch({ type: 'episode', index, patch, principal: true });
-    else updateEpisode(index, patch);
-  };
+    });
   const prefix = `${principal ? 'principal-' : ''}episode-${index}-row-e`;
   const numeric = (
     key:
@@ -190,24 +192,42 @@ export function SkilledWorkerRowEFields({
 
   return (
     <>
-      {principal && <p>{t('swRowE.principal')}</p>}
-      {episode.skilledWorkerRowE?.qualifying !== undefined && !evidence && (
-        <p>{t('swSettlement.reviewDate').replace('{date}', date)}</p>
-      )}
-      {yesNo(
-        form,
-        `${prefix}-qualifying`,
-        'swRowE.qualifying',
-        evidence?.qualifying,
-        (qualifying) => patch({ qualifying }),
-        t('swRowE.qualifyingHint')
-          .replace('{date}', date)
-          .replace(
-            '{codes}',
-            cl.values.skilledWorkerSettlementRowEOccupations.value.join(p.list),
-          ),
-      )}
-      {fields.qualifying && (
+      {principal && asksSalary && <p>{t('swRowE.principal')}</p>}
+      {asksRetained &&
+        yesNo(
+          form,
+          `${prefix}-retained-application`,
+          'swRowE.retainedApplication',
+          episode.retainedTier2Application,
+          (retainedTier2Application) => update({ retainedTier2Application }),
+          t(principal ? 'swRowE.principalRetainedHint' : 'swRowE.retainedHint')
+            .replace('{from}', episode.validFrom)
+            .replace('{to}', episode.validTo)
+            .replace('{date}', cl.values.skilledWorkerTier2ClosureDate.value)
+            .replace('{time}', cl.values.skilledWorkerTier2ClosureTime.value),
+        )}
+      {asksSalary &&
+        episode.skilledWorkerRowE?.qualifying !== undefined &&
+        !evidence && (
+          <p>{t('swSettlement.reviewDate').replace('{date}', date)}</p>
+        )}
+      {asksSalary &&
+        yesNo(
+          form,
+          `${prefix}-qualifying`,
+          'swRowE.qualifying',
+          evidence?.qualifying,
+          (qualifying) => patch({ qualifying }),
+          t('swRowE.qualifyingHint')
+            .replace('{date}', date)
+            .replace(
+              '{codes}',
+              cl.values.skilledWorkerSettlementRowEOccupations.value.join(
+                p.list,
+              ),
+            ),
+        )}
+      {asksSalary && fields.qualifying && (
         <>
           {fields.rates.length > 0 && (
             <Field

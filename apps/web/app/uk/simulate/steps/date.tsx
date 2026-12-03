@@ -12,7 +12,7 @@ import {
 } from './skilled-worker-settlement';
 
 export function DateStep({ form }: { form: FormKit }) {
-  const { t, p, draft, dispatch, active, current, goTo, dateField } = form;
+  const { t, p, draft, dispatch, active, goTo, dateField } = form;
   const principal =
     needsPrincipal(draft) && draft.principalScreening?.criminality !== 'yes'
       ? draft.principal
@@ -27,13 +27,14 @@ export function DateStep({ form }: { form: FormKit }) {
         (date) => dispatch({ type: 'date', date }),
       )}
       <SkilledWorkerChildBirthFields form={form} />
-      {current && (
+      {active.timeline.episodes.map((episode, index) => (
         <SkilledWorkerRowEFields
+          key={index}
           form={form}
-          episode={current}
-          index={active.timeline.episodes.indexOf(current)}
+          episode={episode}
+          index={index}
         />
-      )}
+      ))}
       {principal?.episodes.map((episode, index) => (
         <SkilledWorkerRowEFields
           key={index}

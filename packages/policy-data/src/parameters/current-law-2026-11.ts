@@ -246,6 +246,10 @@ export const currentLaw2026_11 = {
       value: '2020-12-01',
       sources: [{ srcId: 'SRC-792', locator: 'Implementation, PDF pp. 4–5' }],
     },
+    skilledWorkerTier2ClosureTime: {
+      value: '09:00',
+      sources: [{ srcId: 'SRC-792', locator: 'Implementation, PDF pp. 4–5' }],
+    },
     skilledWorkerTier2SalaryTransitionBefore: {
       value: '2026-12-01',
       sources: [

@@ -3981,3 +3981,4 @@ Details 列 C23（F2026C00596）。同日复取正文，SHA-256 与 SRC-209 快�
 
 - HC 813 的 Implementation（PDF 物理 pp. 4–5）规定 Part 6A 和 Appendix Skilled Worker 的相关更改于 2020-12-01 09:00 生效，保留此前申请依 2020-11-30 规则审理。SRC-050 §2 Introduction 确认 Skilled Worker 替代 Tier 2 (General)。因此，关闭日是新申请的截止点，早于截止的申请可能在随后获批。Row E 核对合格期内的 Tier 2 担保工作，合读 SRC-004 SW 21.1–21.2、SW 24.3 row E 与 SRC-008 CR 1.1。
 - SRC-004 SW 24.4(b) 及 SRC-050 §22.5 `#assessing-salary` 末段规定休假或递交前一个月内从适用休假复工时，采用担保方确认的复工薪资。
+- SRC-050 §22.5 同时要求审理时考虑休假低薪或零薪对 PAYE 记录的影响，向担保方核实休假日期，并在必要时查看更早的 PAYE 记录。支付周期问项按该口径提示。

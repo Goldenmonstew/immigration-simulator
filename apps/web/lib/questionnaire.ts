@@ -7,7 +7,7 @@ import {
   onSkilledWorkerChild,
   onProtection,
   skilledWorkerChildBirthFields,
-  skilledWorkerRowEFields,
+  skilledWorkerSettlementFields,
   usesSkilledWorkerChildBirth,
 } from '@uk-immigration/engine';
 import { ROUTE_GROUPS, ukStudentFunds } from '@uk-immigration/policy-data';
@@ -358,6 +358,7 @@ function activeEpisode(
   episode: ImmigrationEpisode,
   assessesStudentFunds: boolean,
   rowE: ImmigrationEpisode['skilledWorkerRowE'],
+  shareRetainedTier2: boolean,
 ): ImmigrationEpisode {
   const {
     dependantOf,
@@ -370,6 +371,7 @@ function activeEpisode(
     studentFunds,
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     skilledWorkerRowE,
+    retainedTier2Application,
     privateLifeRoute,
     resettlementScheme,
     sustainedActivity,
@@ -386,6 +388,9 @@ function activeEpisode(
     ...rest,
     ...answered({
       skilledWorkerRowE: rowE,
+      retainedTier2Application: shareRetainedTier2
+        ? retainedTier2Application
+        : undefined,
       studentFunds: assessesStudentFunds
         ? activeUkStudentFunds(episode)
         : undefined,
@@ -469,15 +474,21 @@ export function activeUkAnswers(draft: Draft): Draft {
     const filingFields =
       filing &&
       skilledWorkerChildBirthFields(timeline, draft.principal, filing.date);
+    const settlement = skilledWorkerSettlementQuestions(
+      timeline,
+      draft.simulationDate,
+      screening,
+    );
     return {
       ...rest,
       episodes: timeline.episodes.map((episode) =>
         activeEpisode(
           episode,
           assessesStudentFunds,
-          !screeningRisk(screening)
+          settlement?.current === episode
             ? activeSkilledWorkerRowE(timeline, episode, draft.simulationDate)
             : undefined,
+          settlement?.retainedTier2Grants.has(episode) ?? false,
         ),
       ),
       incomeYears: timeline.incomeYears.filter((row) =>
@@ -571,6 +582,22 @@ export function assessesSettledWorkerDependant(draft: Draft): boolean {
 
 function screeningRisk(screening?: Screening) {
   return shortCircuitKeys.some((key) => screening?.[key] === 'yes');
+}
+
+export function skilledWorkerSettlementQuestions(
+  timeline: PersonTimeline,
+  date: string,
+  screening?: Screening,
+) {
+  if (
+    screeningRisk(screening) ||
+    !validDate(date) ||
+    timeline.episodes.some(
+      ({ validFrom, validTo }) => !validDate(validFrom) || !validDate(validTo),
+    )
+  )
+    return undefined;
+  return skilledWorkerSettlementFields(timeline, date);
 }
 
 function simulationScreening(draft: Draft) {
@@ -777,8 +804,12 @@ export function validateStep(draft: Draft): Errors {
     person: PersonTimeline,
     principal = false,
   ) => {
-    const rowE = skilledWorkerRowEFields(person, episode, simulationDate);
-    if (!rowE.qualifying) return;
+    const rowE = skilledWorkerSettlementQuestions(
+      person,
+      simulationDate,
+      principal ? draft.principalScreening : draft.screening,
+    );
+    if (!rowE?.qualifying || rowE.current !== episode) return;
     const prefix = `${principal ? 'principal-' : ''}episode-${i}-row-e`;
     const fields = rowE.confirmed!;
     amount(`${prefix}-eligiblePay`, fields.eligiblePay);

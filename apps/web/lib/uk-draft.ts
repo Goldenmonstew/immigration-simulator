@@ -173,6 +173,7 @@ const rowChecks: Record<string, (row: Row) => boolean> = {
     dateField(row.validTo) &&
     optional(row.socCode, (v) => typeof v === 'string') &&
     optional(row.salary, amount) &&
+    optional(row.retainedTier2Application, bool) &&
     optional(row.skilledWorkerRowE, rowE) &&
     optional(
       row.studentFunds,

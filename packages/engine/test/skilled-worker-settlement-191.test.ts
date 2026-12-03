@@ -518,6 +518,7 @@ describe('SW 24.3 row E salary', () => {
                 validTo: '2027-01-01',
                 socCode: '2114',
                 salary: 30000,
+                retainedTier2Application: false,
                 skilledWorkerRowE: rowE,
               },
             ],

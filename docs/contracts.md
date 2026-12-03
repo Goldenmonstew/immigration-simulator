@@ -215,6 +215,7 @@ Earned Settlement 栏的 dependant 候选路径（只有一条）：
 - `ImmigrationEpisode.sponsorshipCertificateDate` 可记录该许可实际使用的 CoS 签发日。HC 590 Implementation 规定，使用分界前签发的 CoS 仍按旧规决定。分界前已开始的首段许可可确认旧规，分界后开始且没有该 CoS 日期时保留不确定性。
 - `ImmigrationEpisode.skilledWorkerSponsorshipException` 可记录已确认的 `OPTION_D`、`OPTION_I` 或 `TEMPORARY_SHORTAGE_LIST` 担保依据。Table 1a / 2aa 接受相应的例外，或 SW 6.1(d)–(e) 的连续许可条件。填报的有效 ISL 担保可以佐证对应附加表的使用。Table 2a 仍按 SW 6.1(f) 明示同一 sponsor 假设。
 - A–D 沿用原标准工时全额与 `salary`。Row E 按递交日确认的 `skilledWorkerRowE` 用 SW 14.1–14.5 的可计年薪、工时上限与支付周期复核。Going rate 用全部担保工时或全国薪级的全职比例折算，按实际岗位、地区及薪级选表。当记录的五年窗口没有可能适用 row E 的 Tier 2 (General) 许可时沿用 A–D。若有可能适用记录，只有影响普通结果的缺答或改期证据不足才给出 `UNKNOWN`，旧草稿和旧链接也适用（PD-626）。
+- `retainedTier2Application` 记录单段许可是否基于 HC 813 关闭时点前递交的 Tier 2 (General) 申请。它与指定 SOC 2010 担保工作和薪资确认分别录入。引擎、问卷和分享只在现有历史记录尚不能识别潜在旧规许可、当前 SOC 在限定清单且 A–D 有薪资检查失败而 Row E 仍可能达标时使用该字段。改递交日保留本机答案，依据新日期的合格期重新判断。
 
 `CL-SW-RESIDENCE-5Y` 合并（SW 21.2）：连续期可由以下 `MAIN` 许可任意组合构成：`SKILLED_WORKER`、`GLOBAL_TALENT`、`INNOVATOR_FOUNDER`、`MINISTER_OF_RELIGION`、`INTERNATIONAL_SPORTSPERSON`、`SCALE_UP`。`Route` 里没有 Representative of an Overseas Business 与 Tier 1，不计（假设说明）；SW 21.2(i) 不建模。当前段仍须是 `SKILLED_WORKER`（`CL-SCOPE` 不变）。Skilled Worker 5 年候选的起点即这个合并起点；伴侣路径的"主申请人起点"随之改用合并起点。4.2(b)(ii) 与附加表的日期条件仍只看纯 Skilled Worker 段。
 

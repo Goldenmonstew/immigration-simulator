@@ -137,11 +137,6 @@ export function EpisodesStep({ form }: { form: FormKit }) {
                 </select>
               </Field>
             )}
-            <SkilledWorkerRowEFields
-              form={form}
-              episode={episode}
-              index={index}
-            />
             <StudentFundsFields form={form} episode={episode} index={index} />
             {episode.route === 'GLOBAL_TALENT' && episode.role === 'MAIN' && (
               <>
@@ -507,6 +502,11 @@ export function EpisodesStep({ form }: { form: FormKit }) {
                 )}
               </>
             )}
+            <SkilledWorkerRowEFields
+              form={form}
+              episode={episode}
+              index={index}
+            />
             {remove(`${t('episodes.item')} ${index + 1}`, () =>
               update({
                 episodes: timeline.episodes.filter((_, i) => i !== index),

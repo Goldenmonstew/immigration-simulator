@@ -38,8 +38,8 @@ export {
 export { skilledWorkerApplication } from './rules/current-law/sw-application';
 export {
   activeSkilledWorkerRowE,
-  skilledWorkerRowEFields,
-} from './rules/current-law/skilled-worker-row-e';
+  skilledWorkerSettlementFields,
+} from './rules/current-law/skilled-worker';
 export type {
   SkilledWorkerApplication,
   SkilledWorkerApplicationResult,

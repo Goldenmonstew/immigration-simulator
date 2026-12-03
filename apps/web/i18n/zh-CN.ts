@@ -30,6 +30,12 @@ export const zhCN = {
   'swSettlement.reviewDate':
     '此前的答复对应其他日期。请按 {date} 重新确认以下情况，暂时无法确认的可留为未知。',
   'swRowE.principal': '主申请人的定居薪资',
+  'swRowE.retainedApplication':
+    '这段许可是否基于 Tier 2 (General) 路线关闭前递交的申请获批？',
+  'swRowE.retainedHint':
+    '这段许可从 {from} 至 {to}。请核对 Tier 2 (General) 申请是否在英国时间 {date} {time} 前递交（HC 813）。',
+  'swRowE.principalRetainedHint':
+    '主申请人的这段许可从 {from} 至 {to}。请核对 Tier 2 (General) 申请是否在英国时间 {date} {time} 前递交（HC 813）。',
   'swRowE.qualifying': '定居合格期是否包含指定的 Tier 2 (General) 担保工作？',
   'swRowE.qualifyingHint':
     '请按递交日 {date} 核对本次申请使用的五年合格期。指定职业的 SOC 2010 代码为 {codes}。',
@@ -55,7 +61,7 @@ export const zhCN = {
   'swRowE.fteHint': '填写担保方按适用全职薪级确认的比例。',
   'swRowE.payPeriods': '工资是否满足 SW 14.3B 的支付周期要求？',
   'swRowE.payPeriodsHint':
-    '按支付周期核对全部工时的 going rate、规定期间的薪资金额及不规则工资或扣款的担保记录。',
+    '按支付周期核对全部工时的 going rate、规定期间的薪资金额及不规则工资或扣款的担保记录。若正处于 SW 24.4(b) 规定的休假中，或在递交前一个月内从该类休假复工，请按担保方确认的复工薪资核对。若休假期间的薪资降低或为零，请向担保方核实休假日期，必要时查阅更早的 PAYE 记录。',
   'game.actionUnavailable': '现在还不能做这件事，请看看时间、地点和背包。',
   'game.abroad': '在国外',
   'game.abroadText': '出国期间，日子继续向前。处理收到的消息后，再继续旅程。',
