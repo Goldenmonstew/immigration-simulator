@@ -200,7 +200,24 @@ function asksStudentCourseDecision(req: FamilyStayRequest) {
 }
 
 function studentCourseDecision(req: FamilyStayRequest) {
-  return asksStudentCourseDecision(req) ? decisionInWindow(req) : undefined;
+  return asksStudentCourseDecision(req)
+    ? decisionInWindow(req)
+    : japanFamilyStayJointCourseDecision(req);
+}
+
+export function japanFamilyStayJointCourseDecision(req: FamilyStayRequest) {
+  const { applicationDate } = req;
+  const decision = transitionDecision(req);
+  // SRC-742/760: commencement does not change the Student course provisions
+  // or preserve the filing-date criteria for joint Dependent COE applications.
+  return applicationDate &&
+    req.familyStay?.simultaneousCoe === true &&
+    japanFamilyStaySponsorOn(req) === studentSponsor.value.status &&
+    decision !== undefined &&
+    decision >= japanFamilyStay2027_04.effectiveFrom.value &&
+    studentCriteriaOn(applicationDate) !== studentCriteriaOn(decision)
+    ? decision
+    : undefined;
 }
 
 export function japanFamilyStayStudentCriteria(req: FamilyStayRequest) {
@@ -242,9 +259,11 @@ export function japanFamilyStayInstitutionCriteriaBinding(
   req: FamilyStayRequest,
   institution: StudentInstitution | undefined,
 ) {
-  return studentSponsor.versionedCourseOptions.some(
-    (option) => option === institution,
-  )
+  return (institution !== undefined &&
+    japanFamilyStayJointCourseDecision(req) !== undefined) ||
+    studentSponsor.versionedCourseOptions.some(
+      (option) => option === institution,
+    )
     ? japanFamilyStayStudentCriteriaDate(req)
     : undefined;
 }
@@ -253,7 +272,7 @@ export function japanFamilyStayNeedsInstitutionReconfirmation(
   req: FamilyStayRequest,
 ) {
   const evidence = datedStudentInstitution(req);
-  // Older drafts could only use the decision for courses inside the transition window.
+  // Unversioned answers previously used the filing date in these scenarios.
   const confirmedOn =
     evidence?.studentInstitutionCriteriaOn ??
     (studentCourseDecision(req) ? req.applicationDate : undefined);
@@ -320,6 +339,7 @@ export function assessJapanFamilyStay(req: JpFullContext & FamilyStayRequest) {
   const criteria = japanFamilyStayStudentCriteria(req);
   const formerStudentCriteria = criteria?.historical;
   const courseDecision = studentCourseDecision(req);
+  const jointCourseDecision = japanFamilyStayJointCourseDecision(req);
   const excludedInstitution = studentInstitutionExcludedForEntry(
     criteria,
     institution,
@@ -389,10 +409,15 @@ export function assessJapanFamilyStay(req: JpFullContext & FamilyStayRequest) {
         'The historical ordinance in force on this date has not been verified.',
       );
     else if (institution === undefined)
-      courseNote = L(
-        '请确认留学担保人就读或拟就读的机构类别。',
-        'Confirm the type of institution the Student sponsor attends or intends to attend.',
-      );
+      courseNote = jointCourseDecision
+        ? L(
+            '请按该版省令确认课程是否属于「留学」第1号イ或ロ。',
+            'Confirm under that version whether the course falls within Student item 1(イ) or (ロ).',
+          )
+        : L(
+            '请确认留学担保人就读或拟就读的机构类别。',
+            'Confirm the type of institution the Student sponsor attends or intends to attend.',
+          );
     else if (
       formerStudentCriteria &&
       institution === 'japaneseLanguageInstitution'
@@ -464,9 +489,10 @@ export function assessJapanFamilyStay(req: JpFullContext & FamilyStayRequest) {
       'Supplementary Article 8 preserves transitional Technical Intern Training status and its period of stay. A sponsor still holding that status remains excluded under the former provision.',
     );
   const historicalSource = studentSponsor.historical.sourceUpdate;
-  const courseSource =
-    criteria?.historical &&
-    japanFamilyStayStudentCriteriaDate(req) >= historicalSource.from
+  const courseSource = jointCourseDecision
+    ? studentSponsor.jointCourseDecisionSource
+    : criteria?.historical &&
+        japanFamilyStayStudentCriteriaDate(req) >= historicalSource.from
       ? historicalSource.source
       : criteria?.source;
   const checks = [
@@ -572,14 +598,20 @@ export function assessJapanFamilyStay(req: JpFullContext & FamilyStayRequest) {
                       `请确认 ${window.applicationDate} 递交的申请在 ${window.simulationDate} 是否仍在审。若仍在审，须确认施行后处分适用的规则。`,
                       `Confirm whether the application filed on ${window.applicationDate} was still pending on ${window.simulationDate}. If it was, confirm which rules govern the decision after commencement.`,
                     ),
-        [pending === false && !enteredDecision ? 'PD-565' : 'PD-540'],
+        [
+          jointCourseDecision
+            ? 'PD-605'
+            : pending === false && !enteredDecision
+              ? 'PD-565'
+              : 'PD-540',
+        ],
       ),
     );
   const pathway = assemblePathway(
     'jp.family-stay',
     L('家族滞在 · 担保人在留资格', 'Dependent (家族滞在) · sponsor’s status'),
     undefined,
-    // The filing check remains visible while the governing rules are unresolved.
+    // The sponsor check remains visible while the governing rules are unresolved.
     window && !resolved
       ? [{ ...checks[0], kind: 'information' }, checks[1]]
       : checks,
@@ -603,14 +635,19 @@ export function assessJapanFamilyStay(req: JpFullContext & FamilyStayRequest) {
               `此路径按处分日 ${decision} 的条文与担保资格核对。`,
               `This pathway checks the sponsor’s status and provision in force on the decision date, ${decision}.`,
             )
-        : simultaneous
+        : jointCourseDecision
           ? L(
-              `担保人与家属同时申请 COE 时，按 ${ruleDate} 生效的条文核对拟取得的担保资格。`,
-              `For simultaneous COE applications, the proposed sponsor status is checked under the provision in force on ${ruleDate}.`,
+              `同时申请 COE 的留学课程按处分日 ${jointCourseDecision} 的上陆基准核对。整体处分的过渡依据仍需向主管机关确认。`,
+              `The Student course for the simultaneous COE applications is checked against the landing criteria on the decision date, ${jointCourseDecision}. Confirm the transitional basis for the decision with the authority.`,
             )
-          : L(
-              `受扶养配偶或子女的担保人在留资格按 ${ruleDate} 当天生效的条文核对。`,
-              `The sponsor’s status for a dependent spouse or child is checked under the provision in force on ${ruleDate}.`,
-            ));
+          : simultaneous
+            ? L(
+                `担保人与家属同时申请 COE 时，按 ${ruleDate} 生效的条文核对拟取得的担保资格。`,
+                `For simultaneous COE applications, the proposed sponsor status is checked under the provision in force on ${ruleDate}.`,
+              )
+            : L(
+                `受扶养配偶或子女的担保人在留资格按 ${ruleDate} 当天生效的条文核对。`,
+                `The sponsor’s status for a dependent spouse or child is checked under the provision in force on ${ruleDate}.`,
+              ));
   return pathway;
 }

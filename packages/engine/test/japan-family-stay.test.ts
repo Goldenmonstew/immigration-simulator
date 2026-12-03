@@ -699,3 +699,80 @@ test('2027 Act transition does not split the SRC-742 course version', () => {
   expect(transition.status).toBe('MET');
   expect(sponsor.sources.map(({ srcId }) => srcId)).toContain('SRC-742');
 });
+
+const courseBoundaries = [
+  ['2023-07-31', 'SRC-724', 0],
+  ['2023-08-01', 'SRC-725', 0],
+  ['2024-04-25', 'SRC-725', 0],
+  ['2024-04-26', 'SRC-741', 1],
+  ['2026-03-31', 'SRC-741', 1],
+  ['2026-04-01', 'SRC-742', 2],
+  [before, 'SRC-742', 2],
+  [from, 'SRC-760', 2],
+  [after, 'SRC-760', 2],
+] as const;
+
+test.each(
+  courseBoundaries.flatMap(([filing, filingSource, filingCourse], index) =>
+    courseBoundaries
+      .slice(index)
+      .map(([decision, decisionSource, decisionCourse]) => ({
+        filing,
+        decision,
+        source:
+          filing < from && (decision < from || filingCourse !== decisionCourse)
+            ? decisionSource
+            : filingSource === 'SRC-760'
+              ? 'SRC-742'
+              : filingSource,
+        changed: filingCourse !== decisionCourse,
+        unresolvedTransition: filing < from && decision >= from,
+      })),
+  ),
+)(
+  'joint Student COE filed $filing and decided $decision uses $source',
+  ({ filing, decision, source, changed, unresolvedTransition }) => {
+    for (const [studentInstitution, expected] of [
+      ['otherEducationInstitution', 'MET'],
+      ['otherExcludedEducationInstitution', 'NOT_MET'],
+    ] as const) {
+      const path = (studentInstitutionCriteriaOn?: string) =>
+        familyPath({
+          ...base,
+          applicationDate: filing,
+          simulationDate: after,
+          familyStay: {
+            selected: true,
+            simultaneousCoe: true,
+            intendedStatus: 'familyStayStudent',
+            intendedStatusOn: filing,
+            pending: false,
+            pendingOn: after,
+            pendingForFilingOn: filing,
+            decisionOn: decision,
+            decisionForFilingOn: filing,
+            studentInstitution,
+            studentInstitutionOn: filing,
+            studentInstitutionForIntended: true,
+            studentInstitutionCriteriaOn,
+          },
+        });
+      const confirmed = path(decision);
+      expect(confirmed.checks[0].status).toBe(expected);
+      expect(confirmed.checks[0].sources.map(({ srcId }) => srcId)).toContain(
+        source,
+      );
+      expect(confirmed.status).toBe(
+        unresolvedTransition ? 'UNKNOWN' : expected,
+      );
+      expect(path(filing).checks[0].status).toBe(
+        changed ? 'UNKNOWN' : expected,
+      );
+      expect(path().checks[0].status).toBe(
+        changed && unresolvedTransition ? 'UNKNOWN' : expected,
+      );
+      if (unresolvedTransition)
+        expect(confirmed.checks[1].status).toBe('UNKNOWN');
+    }
+  },
+);

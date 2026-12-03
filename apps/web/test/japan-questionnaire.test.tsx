@@ -4591,3 +4591,111 @@ test.each(genericStudentCourses)(
     expect(status(edited)).toBe(expected);
   },
 );
+
+test.each([
+  ...genericStudentCourses,
+  ['japaneseLanguageInstitution', 'NOT_MET'],
+] as const)(
+  'joint COE across both reforms reconfirms %s under the decision-date criteria',
+  (studentInstitution, expected) => {
+    const filing = '2026-03-31';
+    const decision = '2027-04-01';
+    const simulation = '2027-04-02';
+    const original: JapanDraft = {
+      ...jp.createDraft(),
+      applicationDate: filing,
+      simulationDate: simulation,
+      completed: true,
+      familyStay: {
+        selected: true,
+        simultaneousCoe: true,
+        intendedStatus: 'familyStayStudent',
+        intendedStatusOn: filing,
+        pending: false,
+        pendingOn: simulation,
+        pendingForFilingOn: filing,
+        decisionOn: decision,
+        decisionForFilingOn: filing,
+        studentInstitution,
+        studentInstitutionOn: filing,
+        studentInstitutionForIntended: true,
+      },
+    };
+    const oldLink = Buffer.from(
+      JSON.stringify({ country: 'jp', v: 1, draft: original }),
+    ).toString('base64url');
+    let draft = readStoredDraft(jp, jp.storedAnswers!.encode(original));
+    assert(draft);
+    const path = (value: JapanDraft) =>
+      jp.run(value, 'en').columns[0].pathways[0];
+    expect(path(draft).checks[0].status).toBe('UNKNOWN');
+    expect(path(draft).checks[0].explanation).toContain(decision);
+    expect(path(draft).checks[1].pendingDetails).toEqual(['PD-605']);
+    for (const prefix of ['#s=', '#draft=']) {
+      const old = linkedResultDraft(jp, prefix + oldLink)?.draft;
+      assert(old);
+      expect(path(old)).toEqual(path(draft));
+      const shared = linkedResultDraft(
+        jp,
+        prefix + encodeDraft(jp, draft),
+      )?.draft;
+      assert(shared);
+      expect(shared.familyStay?.studentInstitution).toBeUndefined();
+      expect(shared.familyStay?.decisionOn).toBe(decision);
+      expect(shared.familyStay?.pending).toBe(false);
+      for (const locale of ['en', 'zh-CN'] as const)
+        expect(jp.run(shared, locale)).toEqual(jp.run(draft, locale));
+    }
+    expect(form(draft)).toContain('Confirm the course again');
+    expect(form(draft)).toContain(`on the decision date, ${decision}`);
+    expect(draft.familyStay?.studentInstitution).toBe(studentInstitution);
+
+    const edit = (key: string, value: string) => {
+      form(draft!, (patch) => {
+        draft = { ...draft!, ...patch };
+      });
+      fields.get(`jp-family-stay-${key}`)!({ target: { value } });
+    };
+    const originalDecision = '2026-04-01';
+    draft = {
+      ...original,
+      familyStay: { ...original.familyStay, decisionOn: originalDecision },
+    };
+    expect(path(draft).status).toBe(expected);
+    edit('decisionOn', decision);
+    expect(path(draft).checks[0].status).toBe(expected);
+    expect(draft.familyStay?.studentInstitutionCriteriaOn).toBe(
+      originalDecision,
+    );
+
+    draft = readStoredDraft(jp, jp.storedAnswers!.encode(original));
+    assert(draft);
+    edit('decisionOn', '2026-04-01');
+    expect(draft.familyStay?.studentInstitutionCriteriaOn).toBe(filing);
+    if (studentInstitution !== 'japaneseLanguageInstitution')
+      expect(path(draft).checks[0].status).toBe('UNKNOWN');
+    edit('decisionOn', filing);
+    expect(path(draft).checks[0].status).toBe(expected);
+    edit('decisionOn', decision);
+    expect(path(draft).checks[0].status).toBe('UNKNOWN');
+    edit('studentInstitution', studentInstitution);
+    expect(draft.familyStay?.studentInstitutionCriteriaOn).toBe(decision);
+    expect(path(draft).checks[0].status).toBe(expected);
+    expect(path(draft).status).toBe('UNKNOWN');
+    expect(path(draft).checks[1].status).toBe('UNKNOWN');
+    for (const prefix of ['#s=', '#draft=']) {
+      const shared = linkedResultDraft(
+        jp,
+        prefix + encodeDraft(jp, draft),
+      )?.draft;
+      assert(shared);
+      expect(shared.familyStay?.studentInstitutionCriteriaOn).toBe(decision);
+      for (const locale of ['en', 'zh-CN'] as const)
+        expect(jp.run(shared, locale)).toEqual(jp.run(draft, locale));
+    }
+    edit('decisionOn', '2026-04-01');
+    expect(path(draft).status).toBe(expected);
+    edit('decisionOn', decision);
+    expect(path(draft).checks[0].status).toBe(expected);
+  },
+);

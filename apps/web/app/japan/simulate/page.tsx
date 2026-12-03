@@ -10,6 +10,7 @@ import {
   japanFamilyStayInstitution,
   japanFamilyStayInstitutionCriteriaBinding,
   japanFamilyStayInstitutionOptions,
+  japanFamilyStayJointCourseDecision,
   japanFamilyStayJoining,
   japanFamilyStayNeedsInstitutionReconfirmation,
   japanFamilyStayOldIntern,
@@ -211,6 +212,7 @@ function JapanStep({ draft: stored, errors, update: save }: StepProps) {
   const familyStayWindow = japanFamilyStayPendingWindow(draft);
   const familyStayPending = japanFamilyStayPendingOn(draft);
   const familyStayInstitution = japanFamilyStayInstitution(draft);
+  const jointCourseDecision = japanFamilyStayJointCourseDecision(draft);
   const updateFamilyStay = (patch: NonNullable<JapanDraft['familyStay']>) =>
     update(
       datedJapanAnswers(
@@ -628,6 +630,14 @@ function JapanStep({ draft: stored, errors, update: save }: StepProps) {
                 }
               />
               {!familyStayWindow && familyStayDecision}
+              {jointCourseDecision && (
+                <p>
+                  {t('jp.form.familyStayJointCourseDate').replace(
+                    '{date}',
+                    jointCourseDecision,
+                  )}
+                </p>
+              )}
               {japanFamilyStayAsksInstitution(draft) && (
                 <EvidenceFields
                   fields={[

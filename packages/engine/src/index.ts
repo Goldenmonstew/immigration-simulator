@@ -228,6 +228,7 @@ export {
   japanFamilyStayDecisionOn,
   japanFamilyStayInstitution,
   japanFamilyStayInstitutionCriteriaBinding,
+  japanFamilyStayJointCourseDecision,
   japanFamilyStayInstitutionOptions,
   japanFamilyStayJoining,
   japanFamilyStayNeedsInstitutionReconfirmation,
