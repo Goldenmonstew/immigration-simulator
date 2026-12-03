@@ -720,12 +720,22 @@ export const en: Record<keyof typeof zhCN, string> = {
     'Lowest available balance during the evidence period (GBP)',
   'studentFunds.cashHint':
     'Use eligible, immediately accessible funds under Appendix Finance. For foreign currency, use the applicable exchange rate on the filing date. Enter 0 if you are using no account funds.',
+  'studentFunds.shareEvidenceHint':
+    'After changing a date or an answer in a shared scenario, fill in any newly shown questions. The link carries the answers for the scenario originally shared.',
+  'studentFunds.cashAmountBasis':
+    'How was the account balance stated in pounds?',
+  'studentFunds.cashAmountBasisHint':
+    'If any account funds were in another currency, confirm the conversion for the filing date shown below. Update the balance above if it changes.',
+  'studentFunds.sterling': 'All account funds were held in GBP',
+  'studentFunds.converted':
+    'I converted the balance at the applicable rate for {date}',
+  'studentFunds.unconfirmed': 'I still need to check',
   'studentFunds.cashFrom': 'First day covered at this balance or above',
   'studentFunds.cashThrough':
     'Closing balance date on the latest account evidence',
   'studentFunds.cashEvidenceOn': 'Date of the latest account evidence',
   'studentFunds.cashEvidenceHint':
-    'Enter the date printed on the statement or letter. Use the closing balance date on that same document for the previous question.',
+    'Enter the date printed on the statement or letter and the closing balance date from that same document. If an older draft has only the closing balance date, add the document date.',
   'studentFunds.officialSponsorship':
     'Amount covered by official sponsorship (GBP)',
   'studentFunds.sponsorshipHint':

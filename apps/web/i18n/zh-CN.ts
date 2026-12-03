@@ -651,11 +651,19 @@ export const zhCN = {
   'studentFunds.cash': '证据期间的最低可用余额（英镑）',
   'studentFunds.cashHint':
     '填写符合 Appendix Finance、可立即支取的资金。外币按申请递交日适用的汇率换算。不使用账户资金填 0。',
+  'studentFunds.shareEvidenceHint':
+    '分享链接只包含原情景显示的答项。打开链接后改期或切换选项，请补填新出现的资料。',
+  'studentFunds.cashAmountBasis': '账户余额是英镑原额，还是由外币折算？',
+  'studentFunds.cashAmountBasisHint':
+    '账户资金如含外币，请确认已采用下方所示递交日适用的汇率。如金额有变，请更新上方余额。',
+  'studentFunds.sterling': '账户资金全为英镑',
+  'studentFunds.converted': '已按 {date} 适用的汇率折算',
+  'studentFunds.unconfirmed': '尚未核对',
   'studentFunds.cashFrom': '证据覆盖的首日，期间余额均达到所填金额',
   'studentFunds.cashThrough': '最新账户证明的截止余额日',
   'studentFunds.cashEvidenceOn': '最新账户证明的文件日期',
   'studentFunds.cashEvidenceHint':
-    '填写对账单或证明信上标明的文件日期。上一项的截止余额日须取自同一份文件。',
+    '填写对账单或银行函上标注的文件日期，余额截止日须来自同一份文件。若旧草稿只填了余额截止日，请补填文件日期。',
   'studentFunds.officialSponsorship': '官方资助覆盖的金额（英镑）',
   'studentFunds.sponsorshipHint':
     '填写 CAS 或资助函确认、用于覆盖此处费用与生活费的合资格金额。没有填 0。',

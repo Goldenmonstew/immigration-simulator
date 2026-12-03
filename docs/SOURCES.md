@@ -509,6 +509,7 @@
 | SRC-706 | GUIDANCE | 日本 · 出入国審査・在留審査Q&A Q41：日本語教育機関留学生的家族滞在赴日限制 | https://www.moj.go.jp/isa/immigration/faq/kanri_qa.html#q42 | 原页无日期 | 2026-11-23（2026-12-02 复核） | `policy-sources/2026-11-23-jp-isa-immigration-qa.html`（sha256 `d6691467c7467fe4c477dcec15e38fbd74706011a2f95c92120436c6030b9810`） | archived |
 | SRC-715 | LAW | Immigration Rules Appendix Finance（账户、连续持有证明、资助与贷款） | https://www.gov.uk/guidance/immigration-rules/immigration-rules-appendix-finance | 2025-04-09 | 2026-12-02 | `policy-sources/2026-12-02-uk-immigration-rules-appendix-finance.html`（sha256 `28082be5f4c8d1435ce1f706df8f3c0fd1f414133863c570494461dd11c35b77`） | archived |
 | SRC-716 | LAW | Statement of Changes to the Immigration Rules HC 1333，accessible HTML（Student 旧档，Implementation、APP ST3–ST5） | https://www.gov.uk/government/publications/statement-of-changes-to-the-immigration-rules-hc-1333-14-october-2025/statement-of-changes-to-the-immigration-rules-hc-1333-14-october-2025-accessible-version | 2025-10-14 | 2026-12-02 | `policy-sources/2026-12-02-uk-hc1333-statement-of-changes.html`（sha256 `783371d4347fd74b418e8fbe62b48d4c3d3f43bfef4afcd29dbc6b8934fc20f3`） | archived |
+| SRC-740 | GUIDANCE | Home Office · Financial requirement caseworker guidance（accessible HTML） | https://www.gov.uk/government/publications/financial-requirement-caseworker-guidance/financial-requirement-caseworker-guidance-accessible | v9.0，2025-09-12 发布给工作人员，2025-09-15 更新网页 | 2026-12-03 | `policy-sources/2026-12-03-uk-financial-requirement-caseworker-guidance.html`（sha256 `8a46e3a6c97ef646345457a9f6c2477ae3fd877f8867998e27791e079ef0acfe`） | archived |
 
 ## 登记备注（按 SRC）
 
@@ -955,7 +956,7 @@ UKCISA 是英国国际学生事务委员会。下列页面抓取于 2026-11-19�
 ## SRC-051 Appendix Student
 
 - [单页 Content API](https://www.gov.uk/api/content/guidance/immigration-rules/immigration-rules-appendix-student)的 `public_updated_at` 为 `2026-11-30T07:36:53+00:00`，最近 `details.change_history` 为 HC 584，快照元数据同值。ST 12.3 生活费和 ST 12.4 住宿订金抵扣上限自 2026-11-30 按 SRC-048 `#implementation`、`#app-st8`–`#app-st10` 生效。
-- ST 12.3（生活费表）与 ST 12.4（住宿订金）见 `#financial-requirement-for-a-student`。SRC-048 的过渡条款保留生效前已递交申请的旧规则。资金核对按 Student 主申请人记录的实际递交日择档。境内持许可居住及 Student Union Sabbatical Officer 豁免见 ST 12.1–12.2。未付学费与寄宿费、课程月数向上取整、认可订金和缴费证明见 ST 12.3–12.5。账户连续持有、贷款及官方资助见 ST 12.6 与 SRC-715。ST 12.7 由决策人员评估递交后用途。
+- ST 12.3（生活费表）与 ST 12.4（住宿订金）见 `#financial-requirement-for-a-student`。SRC-048 的过渡条款保留生效前已递交申请的旧规则。资金核对按 Student 主申请人记录的实际递交日择档。境内持许可居住及 Student Union Sabbatical Officer 豁免见 ST 12.1–12.2。未付学费与寄宿费、课程月数向上取整、认可订金和缴费证明见 ST 12.3–12.5。账户连续持有、贷款及官方资助见 ST 12.6 与 SRC-715。ST 12.7（正文编号写作 `ST.12.7.`）核对决定日资金是否显著低于 ST 12.3，以及已支出资金是否用于未付学费、住宿订金或其他拟就读课程相关成本。原文未量化显著下降（PD-592）。
 - ST 22.1（`#differential-evidence-requirement-for-a-student`）规定差异化举证。合资格申请人可免于随申请附上资金证明，决策人员仍可要求提供，资金要求本身适用。
 - `#period-and-conditions-of-grant-for-a-student`：ST 25.1(b)（工作条件）、ST 25.2–25.3 及附表（按 CAS 课程期及课程类型计算许可收尾期）。
 - `#work-conditions-for-a-student`：ST 26.1（快照写作 `ST26.1.`）及表格（担保人及课程决定学期工时和非学期工作条件），ST 26.2–26.3（实习及特定选举职位）、ST 26.5–26.6、26.8（禁止工作及例外）。
@@ -965,6 +966,7 @@ UKCISA 是英国国际学生事务委员会。下列页面抓取于 2026-11-19�
 - `Publication`（`#publication`）给出 v15.0 的员工版发布日期 2026-10-09，[发布集合](https://www.gov.uk/government/publications/student-route-caseworker-guidance)与 HTML 元数据给出网页更新时间 2026-10-16。`Work conditions`（`#work-conditions`）明确课程完成后仍有效的 Student 许可时间按非学期处理。`Student and Child Student: Prohibited work`（`#student-and-child-student-prohibited-work`）回指 ST 26.6、26.8。
 - `Student: period to grant`（`#student-period-to-grant`）回指 ST 25.3，另列境内延长许可在课程已经结束后才获批时的起算和短课例外。
 - `#partially-paid-course-and-accommodation-fees` 将非寄宿住宿订金的抵扣限于生活费。寄宿制私立学校以已付款冲减学费与寄宿费后的余额为准。`#location-of-study-and-study-that-includes-part-of-a-month` 按课程是否超过一半在 City of London 或列明的 Greater London 行政区内进行，确定是否用伦敦标准。
+- `#student-financial-requirement` 的持有期段先回指 Appendix Student ST 12 与 Appendix Finance，随后以持有期结束日表述递交前 31 天窗口。SRC-715 FIN 7.1 以最新证明的文件日期核对窗口，FIN 7.2–7.3 再以该文件的余额截止日倒算完整持有期。持有期结束日超出窗口远端及文件日期等于递交日的处理见 PD-590 和 SRC-740 §10。
 
 ## SRC-053 Appendix FM-SE
 
@@ -3913,10 +3915,15 @@ Details 列 C23（F2026C00596）。同日复取正文，SHA-256 与 SRC-209 快�
 
 ### SRC-715 Appendix Finance
 
-- FIN 1–5 说明递交日外币换算、合资格机构和账户、资金可由谁合法控制。FIN 7.1（`#dates-of-financial-evidence`）按最新账户证明的文件日期核对递交前 31 天。FIN 7.2–7.3 按同一文件的余额截止日向前计算完整持有期间。FIN 8.1–8.3 规定立即可用的合资格账户、官方资助、合资格学生贷款可组合使用。
+- FIN 1–5 说明递交日外币换算、合资格机构和账户、资金可由谁合法控制。FIN 7.1（`#dates-of-financial-evidence`）按最新账户证明的文件日期核对递交前 31 天，按字面包括递交前第 31 天，截至递交前一日。FIN 7.2–7.3 按同一文件的余额截止日向前计算完整持有期间。FIN 8.1–8.3 规定立即可用的合资格账户、官方资助、合资格学生贷款可组合使用。
 - FIN 9.1–9.2 `#evidence-of-financial-sponsorship-or-student-loans-for-students` 规定 CAS 或资助函及贷款证明，贷款函最长可距递交 6 个月。资金资格需按原件核实，ST 12.6 的 28 天持有期用于依赖的账户资金。
+- `#currency` 的 FIN 1.1–1.3 按实际递交日采用 OANDA 即期汇率，条文列出的例外采用当日适用的 FCDO Consular Exchange Rate。换汇确认绑定到使用该汇率的递交日，日期变动后须重新核对；全为英镑的账户金额无需换汇（PD-591）。
 
 ### SRC-716 HC 1333 accessible
 
 - `#implementation` 的 2025-11-11 批次包含 APP ST3–ST5，并保留此前申请使用 2025-11-10 规则。`#changes-to-appendix-student` APP ST3–ST5 将伦敦、伦敦外及住宿订金上限分别调整为 £1529、£1171、£1529。SRC-048 APP ST8–ST10 给出下一次切换。
+
+### SRC-740 Home Office 通用资金个案指引
+
+- §10（`#bookmark51`）明确涵盖 Student，将最新证明文件的日期表述为距申请开始日 31 天以内，再从该文件的余额截止日倒算连续持有期。§10.1 在多账户场景将余额窗口写到申请日为止。据此在只有日期、没有时刻的模型中比较可覆盖递交当天的读法，同时以 SRC-052 核对持有期结束日是否超过窗口远端。递交当日的归属是文本推读，资金结论有分歧时按 PD-590 输出 `UNKNOWN`。
 
