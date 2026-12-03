@@ -1,0 +1,1056 @@
+{
+  "cases": [
+    {
+      "name": "all-targets",
+      "draft": {
+        "version": 1,
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2026-11-23",
+        "targets": [
+          "naturalisation",
+          "permanent",
+          "long-term",
+          "investment",
+          "renewal",
+          "free-movement",
+          "partner"
+        ],
+        "nationality": {},
+        "residence": {
+          "accommodation": "documented",
+          "healthCoverage": "sns-proof",
+          "tax": "compliant",
+          "socialSecurity": "compliant",
+          "means": {
+            "region": "mainland",
+            "monthlyEligibleEur": 2800,
+            "otherAdults": 1,
+            "dependantChildren": 1,
+            "stable": true,
+            "solidarityReliance": false
+          },
+          "travelDocumentValid": true,
+          "criminalRecordAvailable": true
+        },
+        "longTerm": {},
+        "investment": {
+          "operation": "grant",
+          "holder": "investor"
+        },
+        "renewal": {
+          "purpose": "employment",
+          "purposeEvidence": true
+        },
+        "freeMovement": {},
+        "partner": {},
+        "route": "other",
+        "permits": [
+          {
+            "kind": "temporary",
+            "from": "2020-10-01",
+            "to": "2026-12-22"
+          }
+        ],
+        "trips": [
+          {
+            "departed": "2024-03-01",
+            "returned": "2024-03-21"
+          }
+        ]
+      },
+      "link": "eyJjb3VudHJ5IjoicHQiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsInRhcmdldHMiOlsibmF0dXJhbGlzYXRpb24iLCJwZXJtYW5lbnQiLCJsb25nLXRlcm0iLCJpbnZlc3RtZW50IiwicmVuZXdhbCIsImZyZWUtbW92ZW1lbnQiLCJwYXJ0bmVyIl0sIm5hdGlvbmFsaXR5Ijp7fSwicmVzaWRlbmNlIjp7Im1lYW5zIjp7InJlZ2lvbiI6Im1haW5sYW5kIiwib3RoZXJBZHVsdHMiOjEsImRlcGVuZGFudENoaWxkcmVuIjoxLCJtb250aGx5RWxpZ2libGVFdXIiOjI4MDAsInN0YWJsZSI6dHJ1ZSwic29saWRhcml0eVJlbGlhbmNlIjpmYWxzZX0sImFjY29tbW9kYXRpb24iOiJkb2N1bWVudGVkIiwiaGVhbHRoQ292ZXJhZ2UiOiJzbnMtcHJvb2YiLCJ0YXgiOiJjb21wbGlhbnQiLCJzb2NpYWxTZWN1cml0eSI6ImNvbXBsaWFudCIsInRyYXZlbERvY3VtZW50VmFsaWQiOnRydWUsImNyaW1pbmFsUmVjb3JkQXZhaWxhYmxlIjp0cnVlfSwibG9uZ1Rlcm0iOnt9LCJpbnZlc3RtZW50Ijp7Im9wZXJhdGlvbiI6ImdyYW50IiwiaG9sZGVyIjoiaW52ZXN0b3IifSwicmVuZXdhbCI6eyJwdXJwb3NlIjoiZW1wbG95bWVudCIsInB1cnBvc2VFdmlkZW5jZSI6dHJ1ZX0sImZyZWVNb3ZlbWVudCI6e30sInBhcnRuZXIiOnt9LCJyb3V0ZSI6Im90aGVyIiwicGVybWl0cyI6W3sia2luZCI6InRlbXBvcmFyeSIsImZyb20iOiIyMDIwLTEwLTAxIiwidG8iOiIyMDI2LTEyLTIyIn1dLCJ0cmlwcyI6W3siZGVwYXJ0ZWQiOiIyMDI0LTAzLTAxIiwicmV0dXJuZWQiOiIyMDI0LTAzLTIxIn1dfX0",
+      "changed": {}
+    },
+    {
+      "name": "historical-ordinary",
+      "draft": {
+        "version": 1,
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2026-11-23",
+        "targets": [
+          "naturalisation",
+          "permanent",
+          "long-term",
+          "investment",
+          "renewal",
+          "free-movement",
+          "partner"
+        ],
+        "nationality": {},
+        "residence": {
+          "accommodation": "documented",
+          "healthCoverage": "sns-proof",
+          "tax": "compliant",
+          "socialSecurity": "compliant",
+          "means": {
+            "region": "mainland",
+            "monthlyEligibleEur": 2800,
+            "otherAdults": 1,
+            "dependantChildren": 1,
+            "stable": true,
+            "solidarityReliance": false
+          },
+          "travelDocumentValid": true,
+          "criminalRecordAvailable": true
+        },
+        "longTerm": {},
+        "investment": {
+          "operation": "grant",
+          "holder": "investor"
+        },
+        "renewal": {
+          "purpose": "family-reunification",
+          "purposeEvidence": true,
+          "familyHousing": "not-met",
+          "familyMeasures": "completed",
+          "familyKnowledgeAccepted": true,
+          "familyMeansWithoutSupport": false,
+          "filedOn": "2025-10-22"
+        },
+        "freeMovement": {},
+        "partner": {},
+        "route": "other",
+        "permits": [
+          {
+            "kind": "temporary",
+            "from": "2020-10-01",
+            "to": "2026-12-22"
+          }
+        ],
+        "trips": [
+          {
+            "departed": "2024-03-01",
+            "returned": "2024-03-21"
+          }
+        ]
+      },
+      "link": "eyJjb3VudHJ5IjoicHQiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsInRhcmdldHMiOlsibmF0dXJhbGlzYXRpb24iLCJwZXJtYW5lbnQiLCJsb25nLXRlcm0iLCJpbnZlc3RtZW50IiwicmVuZXdhbCIsImZyZWUtbW92ZW1lbnQiLCJwYXJ0bmVyIl0sIm5hdGlvbmFsaXR5Ijp7fSwicmVzaWRlbmNlIjp7Im1lYW5zIjp7InJlZ2lvbiI6Im1haW5sYW5kIiwib3RoZXJBZHVsdHMiOjEsImRlcGVuZGFudENoaWxkcmVuIjoxLCJtb250aGx5RWxpZ2libGVFdXIiOjI4MDAsInN0YWJsZSI6dHJ1ZSwic29saWRhcml0eVJlbGlhbmNlIjpmYWxzZX0sImFjY29tbW9kYXRpb24iOiJkb2N1bWVudGVkIiwiaGVhbHRoQ292ZXJhZ2UiOiJzbnMtcHJvb2YiLCJ0YXgiOiJjb21wbGlhbnQiLCJzb2NpYWxTZWN1cml0eSI6ImNvbXBsaWFudCIsInRyYXZlbERvY3VtZW50VmFsaWQiOnRydWUsImNyaW1pbmFsUmVjb3JkQXZhaWxhYmxlIjp0cnVlfSwibG9uZ1Rlcm0iOnt9LCJpbnZlc3RtZW50Ijp7Im9wZXJhdGlvbiI6ImdyYW50IiwiaG9sZGVyIjoiaW52ZXN0b3IifSwicmVuZXdhbCI6eyJmaWxlZE9uIjoiMjAyNS0xMC0yMiIsInB1cnBvc2UiOiJmYW1pbHktcmV1bmlmaWNhdGlvbiIsInB1cnBvc2VFdmlkZW5jZSI6dHJ1ZSwiZmFtaWx5SG91c2luZyI6Im5vdC1tZXQiLCJmYW1pbHlNZWFzdXJlcyI6ImNvbXBsZXRlZCIsImZhbWlseUtub3dsZWRnZUFjY2VwdGVkIjp0cnVlLCJmYW1pbHlNZWFuc1dpdGhvdXRTdXBwb3J0IjpmYWxzZX0sImZyZWVNb3ZlbWVudCI6e30sInBhcnRuZXIiOnt9LCJyb3V0ZSI6Im90aGVyIiwicGVybWl0cyI6W3sia2luZCI6InRlbXBvcmFyeSIsImZyb20iOiIyMDIwLTEwLTAxIiwidG8iOiIyMDI2LTEyLTIyIn1dLCJ0cmlwcyI6W3siZGVwYXJ0ZWQiOiIyMDI0LTAzLTAxIiwicmV0dXJuZWQiOiIyMDI0LTAzLTIxIn1dfX0",
+      "changed": {}
+    },
+    {
+      "name": "boundary-ordinary-with-old-negative-evidence",
+      "draft": {
+        "version": 1,
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2026-11-23",
+        "targets": [
+          "naturalisation",
+          "permanent",
+          "long-term",
+          "investment",
+          "renewal",
+          "free-movement",
+          "partner"
+        ],
+        "nationality": {},
+        "residence": {
+          "accommodation": "documented",
+          "healthCoverage": "sns-proof",
+          "tax": "compliant",
+          "socialSecurity": "compliant",
+          "means": {
+            "region": "mainland",
+            "monthlyEligibleEur": 2800,
+            "otherAdults": 1,
+            "dependantChildren": 1,
+            "stable": true,
+            "solidarityReliance": false
+          },
+          "travelDocumentValid": true,
+          "criminalRecordAvailable": true
+        },
+        "longTerm": {},
+        "investment": {
+          "operation": "grant",
+          "holder": "investor"
+        },
+        "renewal": {
+          "purpose": "family-reunification",
+          "purposeEvidence": true,
+          "familyHousing": "not-met",
+          "familyMeasures": "completed",
+          "familyKnowledgeAccepted": true,
+          "familyMeansWithoutSupport": false,
+          "filedOn": "2025-10-23"
+        },
+        "freeMovement": {},
+        "partner": {},
+        "route": "other",
+        "permits": [
+          {
+            "kind": "temporary",
+            "from": "2020-10-01",
+            "to": "2026-12-22"
+          }
+        ],
+        "trips": [
+          {
+            "departed": "2024-03-01",
+            "returned": "2024-03-21"
+          }
+        ]
+      },
+      "link": "eyJjb3VudHJ5IjoicHQiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsInRhcmdldHMiOlsibmF0dXJhbGlzYXRpb24iLCJwZXJtYW5lbnQiLCJsb25nLXRlcm0iLCJpbnZlc3RtZW50IiwicmVuZXdhbCIsImZyZWUtbW92ZW1lbnQiLCJwYXJ0bmVyIl0sIm5hdGlvbmFsaXR5Ijp7fSwicmVzaWRlbmNlIjp7Im1lYW5zIjp7InJlZ2lvbiI6Im1haW5sYW5kIiwib3RoZXJBZHVsdHMiOjEsImRlcGVuZGFudENoaWxkcmVuIjoxLCJtb250aGx5RWxpZ2libGVFdXIiOjI4MDAsInN0YWJsZSI6dHJ1ZSwic29saWRhcml0eVJlbGlhbmNlIjpmYWxzZX0sImFjY29tbW9kYXRpb24iOiJkb2N1bWVudGVkIiwiaGVhbHRoQ292ZXJhZ2UiOiJzbnMtcHJvb2YiLCJ0YXgiOiJjb21wbGlhbnQiLCJzb2NpYWxTZWN1cml0eSI6ImNvbXBsaWFudCIsInRyYXZlbERvY3VtZW50VmFsaWQiOnRydWUsImNyaW1pbmFsUmVjb3JkQXZhaWxhYmxlIjp0cnVlfSwibG9uZ1Rlcm0iOnt9LCJpbnZlc3RtZW50Ijp7Im9wZXJhdGlvbiI6ImdyYW50IiwiaG9sZGVyIjoiaW52ZXN0b3IifSwicmVuZXdhbCI6eyJmaWxlZE9uIjoiMjAyNS0xMC0yMyIsInB1cnBvc2UiOiJmYW1pbHktcmV1bmlmaWNhdGlvbiIsInB1cnBvc2VFdmlkZW5jZSI6dHJ1ZSwiZmFtaWx5SG91c2luZyI6Im5vdC1tZXQiLCJmYW1pbHlNZWFzdXJlcyI6ImNvbXBsZXRlZCIsImZhbWlseUtub3dsZWRnZUFjY2VwdGVkIjp0cnVlLCJmYW1pbHlNZWFuc1dpdGhvdXRTdXBwb3J0IjpmYWxzZX0sImZyZWVNb3ZlbWVudCI6e30sInBhcnRuZXIiOnt9LCJyb3V0ZSI6Im90aGVyIiwicGVybWl0cyI6W3sia2luZCI6InRlbXBvcmFyeSIsImZyb20iOiIyMDIwLTEwLTAxIiwidG8iOiIyMDI2LTEyLTIyIn1dLCJ0cmlwcyI6W3siZGVwYXJ0ZWQiOiIyMDI0LTAzLTAxIiwicmV0dXJuZWQiOiIyMDI0LTAzLTIxIn1dfX0",
+      "changed": {
+        "PT-E06-FAMILY-HOUSING": "UNKNOWN",
+        "PT-E06-FAMILY": "UNKNOWN",
+        "PT-E03": "MET"
+      }
+    },
+    {
+      "name": "ordinary-positive-under-either-answer",
+      "draft": {
+        "version": 1,
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2026-11-23",
+        "targets": [
+          "naturalisation",
+          "permanent",
+          "long-term",
+          "investment",
+          "renewal",
+          "free-movement",
+          "partner"
+        ],
+        "nationality": {},
+        "residence": {
+          "accommodation": "documented",
+          "healthCoverage": "sns-proof",
+          "tax": "compliant",
+          "socialSecurity": "compliant",
+          "means": {
+            "region": "mainland",
+            "monthlyEligibleEur": 2800,
+            "otherAdults": 1,
+            "dependantChildren": 1,
+            "stable": true,
+            "solidarityReliance": false
+          },
+          "travelDocumentValid": true,
+          "criminalRecordAvailable": true
+        },
+        "longTerm": {},
+        "investment": {
+          "operation": "grant",
+          "holder": "investor"
+        },
+        "renewal": {
+          "purpose": "family-reunification",
+          "purposeEvidence": true,
+          "familyHousing": "meets",
+          "familyMeasures": "completed",
+          "familyKnowledgeAccepted": true,
+          "familyMeansWithoutSupport": true
+        },
+        "freeMovement": {},
+        "partner": {},
+        "route": "other",
+        "permits": [
+          {
+            "kind": "temporary",
+            "from": "2020-10-01",
+            "to": "2026-12-22"
+          }
+        ],
+        "trips": [
+          {
+            "departed": "2024-03-01",
+            "returned": "2024-03-21"
+          }
+        ]
+      },
+      "link": "eyJjb3VudHJ5IjoicHQiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsInRhcmdldHMiOlsibmF0dXJhbGlzYXRpb24iLCJwZXJtYW5lbnQiLCJsb25nLXRlcm0iLCJpbnZlc3RtZW50IiwicmVuZXdhbCIsImZyZWUtbW92ZW1lbnQiLCJwYXJ0bmVyIl0sIm5hdGlvbmFsaXR5Ijp7fSwicmVzaWRlbmNlIjp7Im1lYW5zIjp7InJlZ2lvbiI6Im1haW5sYW5kIiwib3RoZXJBZHVsdHMiOjEsImRlcGVuZGFudENoaWxkcmVuIjoxLCJtb250aGx5RWxpZ2libGVFdXIiOjI4MDAsInN0YWJsZSI6dHJ1ZSwic29saWRhcml0eVJlbGlhbmNlIjpmYWxzZX0sImFjY29tbW9kYXRpb24iOiJkb2N1bWVudGVkIiwiaGVhbHRoQ292ZXJhZ2UiOiJzbnMtcHJvb2YiLCJ0YXgiOiJjb21wbGlhbnQiLCJzb2NpYWxTZWN1cml0eSI6ImNvbXBsaWFudCIsInRyYXZlbERvY3VtZW50VmFsaWQiOnRydWUsImNyaW1pbmFsUmVjb3JkQXZhaWxhYmxlIjp0cnVlfSwibG9uZ1Rlcm0iOnt9LCJpbnZlc3RtZW50Ijp7Im9wZXJhdGlvbiI6ImdyYW50IiwiaG9sZGVyIjoiaW52ZXN0b3IifSwicmVuZXdhbCI6eyJwdXJwb3NlIjoiZmFtaWx5LXJldW5pZmljYXRpb24iLCJwdXJwb3NlRXZpZGVuY2UiOnRydWUsImZhbWlseUhvdXNpbmciOiJtZWV0cyIsImZhbWlseU1lYXN1cmVzIjoiY29tcGxldGVkIiwiZmFtaWx5S25vd2xlZGdlQWNjZXB0ZWQiOnRydWUsImZhbWlseU1lYW5zV2l0aG91dFN1cHBvcnQiOnRydWV9LCJmcmVlTW92ZW1lbnQiOnt9LCJwYXJ0bmVyIjp7fSwicm91dGUiOiJvdGhlciIsInBlcm1pdHMiOlt7ImtpbmQiOiJ0ZW1wb3JhcnkiLCJmcm9tIjoiMjAyMC0xMC0wMSIsInRvIjoiMjAyNi0xMi0yMiJ9XSwidHJpcHMiOlt7ImRlcGFydGVkIjoiMjAyNC0wMy0wMSIsInJldHVybmVkIjoiMjAyNC0wMy0yMSJ9XX19",
+      "changed": {
+        "PT-E06-FAMILY-HOUSING": "MET",
+        "PT-E06-FAMILY": "MET",
+        "PT-E03": "MET"
+      }
+    },
+    {
+      "name": "ordinary-integration-failure",
+      "draft": {
+        "version": 1,
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2026-11-23",
+        "targets": [
+          "naturalisation",
+          "permanent",
+          "long-term",
+          "investment",
+          "renewal",
+          "free-movement",
+          "partner"
+        ],
+        "nationality": {},
+        "residence": {
+          "accommodation": "documented",
+          "healthCoverage": "sns-proof",
+          "tax": "compliant",
+          "socialSecurity": "compliant",
+          "means": {
+            "region": "mainland",
+            "monthlyEligibleEur": 2800,
+            "otherAdults": 1,
+            "dependantChildren": 1,
+            "stable": true,
+            "solidarityReliance": false
+          },
+          "travelDocumentValid": true,
+          "criminalRecordAvailable": true
+        },
+        "longTerm": {},
+        "investment": {
+          "operation": "grant",
+          "holder": "investor"
+        },
+        "renewal": {
+          "purpose": "family-reunification",
+          "purposeEvidence": true,
+          "familyHousing": "not-met",
+          "familyMeasures": "not-completed",
+          "familyKnowledgeAccepted": true,
+          "familyMeansWithoutSupport": false
+        },
+        "freeMovement": {},
+        "partner": {},
+        "route": "other",
+        "permits": [
+          {
+            "kind": "temporary",
+            "from": "2020-10-01",
+            "to": "2026-12-22"
+          }
+        ],
+        "trips": [
+          {
+            "departed": "2024-03-01",
+            "returned": "2024-03-21"
+          }
+        ]
+      },
+      "link": "eyJjb3VudHJ5IjoicHQiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsInRhcmdldHMiOlsibmF0dXJhbGlzYXRpb24iLCJwZXJtYW5lbnQiLCJsb25nLXRlcm0iLCJpbnZlc3RtZW50IiwicmVuZXdhbCIsImZyZWUtbW92ZW1lbnQiLCJwYXJ0bmVyIl0sIm5hdGlvbmFsaXR5Ijp7fSwicmVzaWRlbmNlIjp7Im1lYW5zIjp7InJlZ2lvbiI6Im1haW5sYW5kIiwib3RoZXJBZHVsdHMiOjEsImRlcGVuZGFudENoaWxkcmVuIjoxLCJtb250aGx5RWxpZ2libGVFdXIiOjI4MDAsInN0YWJsZSI6dHJ1ZSwic29saWRhcml0eVJlbGlhbmNlIjpmYWxzZX0sImFjY29tbW9kYXRpb24iOiJkb2N1bWVudGVkIiwiaGVhbHRoQ292ZXJhZ2UiOiJzbnMtcHJvb2YiLCJ0YXgiOiJjb21wbGlhbnQiLCJzb2NpYWxTZWN1cml0eSI6ImNvbXBsaWFudCIsInRyYXZlbERvY3VtZW50VmFsaWQiOnRydWUsImNyaW1pbmFsUmVjb3JkQXZhaWxhYmxlIjp0cnVlfSwibG9uZ1Rlcm0iOnt9LCJpbnZlc3RtZW50Ijp7Im9wZXJhdGlvbiI6ImdyYW50IiwiaG9sZGVyIjoiaW52ZXN0b3IifSwicmVuZXdhbCI6eyJwdXJwb3NlIjoiZmFtaWx5LXJldW5pZmljYXRpb24iLCJwdXJwb3NlRXZpZGVuY2UiOnRydWUsImZhbWlseUhvdXNpbmciOiJub3QtbWV0IiwiZmFtaWx5TWVhc3VyZXMiOiJub3QtY29tcGxldGVkIiwiZmFtaWx5S25vd2xlZGdlQWNjZXB0ZWQiOnRydWUsImZhbWlseU1lYW5zV2l0aG91dFN1cHBvcnQiOmZhbHNlfSwiZnJlZU1vdmVtZW50Ijp7fSwicGFydG5lciI6e30sInJvdXRlIjoib3RoZXIiLCJwZXJtaXRzIjpbeyJraW5kIjoidGVtcG9yYXJ5IiwiZnJvbSI6IjIwMjAtMTAtMDEiLCJ0byI6IjIwMjYtMTItMjIifV0sInRyaXBzIjpbeyJkZXBhcnRlZCI6IjIwMjQtMDMtMDEiLCJyZXR1cm5lZCI6IjIwMjQtMDMtMjEifV19fQ",
+      "changed": {
+        "PT-E06-FAMILY-HOUSING": "UNKNOWN",
+        "PT-E06-FAMILY": "NOT_MET",
+        "PT-E03": "MET"
+      }
+    },
+    {
+      "name": "ordinary-art-101-4",
+      "draft": {
+        "version": 1,
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2026-11-23",
+        "targets": [
+          "naturalisation",
+          "permanent",
+          "long-term",
+          "investment",
+          "renewal",
+          "free-movement",
+          "partner"
+        ],
+        "nationality": {},
+        "residence": {
+          "accommodation": "documented",
+          "healthCoverage": "sns-proof",
+          "tax": "compliant",
+          "socialSecurity": "compliant",
+          "means": {
+            "region": "mainland",
+            "monthlyEligibleEur": 2800,
+            "otherAdults": 1,
+            "dependantChildren": 1,
+            "stable": true,
+            "solidarityReliance": false
+          },
+          "travelDocumentValid": true,
+          "criminalRecordAvailable": true
+        },
+        "longTerm": {},
+        "investment": {
+          "operation": "grant",
+          "holder": "investor"
+        },
+        "renewal": {
+          "purpose": "family-reunification",
+          "purposeEvidence": true,
+          "familyHousing": "not-met",
+          "familyMeasures": "completed",
+          "familyKnowledgeAccepted": true,
+          "familyMeansWithoutSupport": false,
+          "familyNotAttributable": true
+        },
+        "freeMovement": {},
+        "partner": {},
+        "route": "other",
+        "permits": [
+          {
+            "kind": "temporary",
+            "from": "2020-10-01",
+            "to": "2026-12-22"
+          }
+        ],
+        "trips": [
+          {
+            "departed": "2024-03-01",
+            "returned": "2024-03-21"
+          }
+        ]
+      },
+      "link": "eyJjb3VudHJ5IjoicHQiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsInRhcmdldHMiOlsibmF0dXJhbGlzYXRpb24iLCJwZXJtYW5lbnQiLCJsb25nLXRlcm0iLCJpbnZlc3RtZW50IiwicmVuZXdhbCIsImZyZWUtbW92ZW1lbnQiLCJwYXJ0bmVyIl0sIm5hdGlvbmFsaXR5Ijp7fSwicmVzaWRlbmNlIjp7Im1lYW5zIjp7InJlZ2lvbiI6Im1haW5sYW5kIiwib3RoZXJBZHVsdHMiOjEsImRlcGVuZGFudENoaWxkcmVuIjoxLCJtb250aGx5RWxpZ2libGVFdXIiOjI4MDAsInN0YWJsZSI6dHJ1ZSwic29saWRhcml0eVJlbGlhbmNlIjpmYWxzZX0sImFjY29tbW9kYXRpb24iOiJkb2N1bWVudGVkIiwiaGVhbHRoQ292ZXJhZ2UiOiJzbnMtcHJvb2YiLCJ0YXgiOiJjb21wbGlhbnQiLCJzb2NpYWxTZWN1cml0eSI6ImNvbXBsaWFudCIsInRyYXZlbERvY3VtZW50VmFsaWQiOnRydWUsImNyaW1pbmFsUmVjb3JkQXZhaWxhYmxlIjp0cnVlfSwibG9uZ1Rlcm0iOnt9LCJpbnZlc3RtZW50Ijp7Im9wZXJhdGlvbiI6ImdyYW50IiwiaG9sZGVyIjoiaW52ZXN0b3IifSwicmVuZXdhbCI6eyJwdXJwb3NlIjoiZmFtaWx5LXJldW5pZmljYXRpb24iLCJwdXJwb3NlRXZpZGVuY2UiOnRydWUsImZhbWlseU5vdEF0dHJpYnV0YWJsZSI6dHJ1ZSwiZmFtaWx5SG91c2luZyI6Im5vdC1tZXQiLCJmYW1pbHlNZWFzdXJlcyI6ImNvbXBsZXRlZCIsImZhbWlseUtub3dsZWRnZUFjY2VwdGVkIjp0cnVlLCJmYW1pbHlNZWFuc1dpdGhvdXRTdXBwb3J0IjpmYWxzZX0sImZyZWVNb3ZlbWVudCI6e30sInBhcnRuZXIiOnt9LCJyb3V0ZSI6Im90aGVyIiwicGVybWl0cyI6W3sia2luZCI6InRlbXBvcmFyeSIsImZyb20iOiIyMDIwLTEwLTAxIiwidG8iOiIyMDI2LTEyLTIyIn1dLCJ0cmlwcyI6W3siZGVwYXJ0ZWQiOiIyMDI0LTAzLTAxIiwicmV0dXJuZWQiOiIyMDI0LTAzLTIxIn1dfX0",
+      "changed": {
+        "PT-E06-FAMILY-HOUSING": "MET",
+        "PT-E06-FAMILY": "MET",
+        "PT-E03": "MET"
+      }
+    },
+    {
+      "name": "ari-family-first-grant",
+      "draft": {
+        "version": 1,
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2026-11-23",
+        "targets": [
+          "naturalisation",
+          "permanent",
+          "long-term",
+          "investment",
+          "renewal",
+          "free-movement",
+          "partner"
+        ],
+        "nationality": {},
+        "residence": {
+          "accommodation": "documented",
+          "healthCoverage": "sns-proof",
+          "tax": "compliant",
+          "socialSecurity": "compliant",
+          "means": {
+            "region": "mainland",
+            "monthlyEligibleEur": 2800,
+            "otherAdults": 1,
+            "dependantChildren": 1,
+            "stable": true,
+            "solidarityReliance": false
+          },
+          "travelDocumentValid": true,
+          "criminalRecordAvailable": true
+        },
+        "longTerm": {},
+        "investment": {
+          "operation": "grant",
+          "holder": "family",
+          "filedBeforeFamilyRule": false,
+          "relationshipContinues": true,
+          "familyEvidenceAccepted": true,
+          "maintenance": "maintained",
+          "sponsorAriStatus": "approved"
+        },
+        "renewal": {
+          "purpose": "employment",
+          "purposeEvidence": true
+        },
+        "freeMovement": {},
+        "partner": {},
+        "route": "other",
+        "permits": [
+          {
+            "kind": "temporary",
+            "from": "2020-10-01",
+            "to": "2026-12-22"
+          }
+        ],
+        "trips": [
+          {
+            "departed": "2024-03-01",
+            "returned": "2024-03-21"
+          }
+        ]
+      },
+      "link": "eyJjb3VudHJ5IjoicHQiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsInRhcmdldHMiOlsibmF0dXJhbGlzYXRpb24iLCJwZXJtYW5lbnQiLCJsb25nLXRlcm0iLCJpbnZlc3RtZW50IiwicmVuZXdhbCIsImZyZWUtbW92ZW1lbnQiLCJwYXJ0bmVyIl0sIm5hdGlvbmFsaXR5Ijp7fSwicmVzaWRlbmNlIjp7Im1lYW5zIjp7InJlZ2lvbiI6Im1haW5sYW5kIiwib3RoZXJBZHVsdHMiOjEsImRlcGVuZGFudENoaWxkcmVuIjoxLCJtb250aGx5RWxpZ2libGVFdXIiOjI4MDAsInN0YWJsZSI6dHJ1ZSwic29saWRhcml0eVJlbGlhbmNlIjpmYWxzZX0sImFjY29tbW9kYXRpb24iOiJkb2N1bWVudGVkIiwiaGVhbHRoQ292ZXJhZ2UiOiJzbnMtcHJvb2YiLCJ0YXgiOiJjb21wbGlhbnQiLCJzb2NpYWxTZWN1cml0eSI6ImNvbXBsaWFudCIsInRyYXZlbERvY3VtZW50VmFsaWQiOnRydWUsImNyaW1pbmFsUmVjb3JkQXZhaWxhYmxlIjp0cnVlfSwibG9uZ1Rlcm0iOnt9LCJpbnZlc3RtZW50Ijp7Im9wZXJhdGlvbiI6ImdyYW50IiwiaG9sZGVyIjoiZmFtaWx5Iiwic3BvbnNvckFyaVN0YXR1cyI6ImFwcHJvdmVkIiwicmVsYXRpb25zaGlwQ29udGludWVzIjp0cnVlLCJmYW1pbHlFdmlkZW5jZUFjY2VwdGVkIjp0cnVlfSwicmVuZXdhbCI6eyJwdXJwb3NlIjoiZW1wbG95bWVudCIsInB1cnBvc2VFdmlkZW5jZSI6dHJ1ZX0sImZyZWVNb3ZlbWVudCI6e30sInBhcnRuZXIiOnt9LCJyb3V0ZSI6Im90aGVyIiwicGVybWl0cyI6W3sia2luZCI6InRlbXBvcmFyeSIsImZyb20iOiIyMDIwLTEwLTAxIiwidG8iOiIyMDI2LTEyLTIyIn1dLCJ0cmlwcyI6W3siZGVwYXJ0ZWQiOiIyMDI0LTAzLTAxIiwicmV0dXJuZWQiOiIyMDI0LTAzLTIxIn1dfX0",
+      "changed": {}
+    },
+    {
+      "name": "ari-family-renewal-pre-reform",
+      "draft": {
+        "version": 1,
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2026-11-23",
+        "targets": [
+          "naturalisation",
+          "permanent",
+          "long-term",
+          "investment",
+          "renewal",
+          "free-movement",
+          "partner"
+        ],
+        "nationality": {},
+        "residence": {
+          "accommodation": "documented",
+          "healthCoverage": "sns-proof",
+          "tax": "compliant",
+          "socialSecurity": "compliant",
+          "means": {
+            "region": "mainland",
+            "monthlyEligibleEur": 2800,
+            "otherAdults": 1,
+            "dependantChildren": 1,
+            "stable": true,
+            "solidarityReliance": false
+          },
+          "travelDocumentValid": true,
+          "criminalRecordAvailable": true
+        },
+        "longTerm": {},
+        "investment": {
+          "operation": "renew",
+          "holder": "family",
+          "filedBeforeFamilyRule": true,
+          "relationshipContinues": true,
+          "familyEvidenceAccepted": true,
+          "maintenance": "maintained",
+          "familyHousing": "not-met",
+          "familyMeansWithoutSupport": false,
+          "familyMeasures": "completed",
+          "familyKnowledgeAccepted": true
+        },
+        "renewal": {
+          "purpose": "employment",
+          "purposeEvidence": true
+        },
+        "freeMovement": {},
+        "partner": {},
+        "route": "other",
+        "permits": [
+          {
+            "kind": "temporary",
+            "from": "2020-10-01",
+            "to": "2026-12-22"
+          }
+        ],
+        "trips": [
+          {
+            "departed": "2024-03-01",
+            "returned": "2024-03-21"
+          }
+        ]
+      },
+      "link": "eyJjb3VudHJ5IjoicHQiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsInRhcmdldHMiOlsibmF0dXJhbGlzYXRpb24iLCJwZXJtYW5lbnQiLCJsb25nLXRlcm0iLCJpbnZlc3RtZW50IiwicmVuZXdhbCIsImZyZWUtbW92ZW1lbnQiLCJwYXJ0bmVyIl0sIm5hdGlvbmFsaXR5Ijp7fSwicmVzaWRlbmNlIjp7Im1lYW5zIjp7InJlZ2lvbiI6Im1haW5sYW5kIiwib3RoZXJBZHVsdHMiOjEsImRlcGVuZGFudENoaWxkcmVuIjoxLCJtb250aGx5RWxpZ2libGVFdXIiOjI4MDAsInN0YWJsZSI6dHJ1ZSwic29saWRhcml0eVJlbGlhbmNlIjpmYWxzZX0sImFjY29tbW9kYXRpb24iOiJkb2N1bWVudGVkIiwiaGVhbHRoQ292ZXJhZ2UiOiJzbnMtcHJvb2YiLCJ0YXgiOiJjb21wbGlhbnQiLCJzb2NpYWxTZWN1cml0eSI6ImNvbXBsaWFudCIsInRyYXZlbERvY3VtZW50VmFsaWQiOnRydWUsImNyaW1pbmFsUmVjb3JkQXZhaWxhYmxlIjp0cnVlfSwibG9uZ1Rlcm0iOnt9LCJpbnZlc3RtZW50Ijp7Im9wZXJhdGlvbiI6InJlbmV3IiwiaG9sZGVyIjoiZmFtaWx5IiwicmVsYXRpb25zaGlwQ29udGludWVzIjp0cnVlLCJmYW1pbHlFdmlkZW5jZUFjY2VwdGVkIjp0cnVlLCJmaWxlZEJlZm9yZUZhbWlseVJ1bGUiOnRydWUsImZhbWlseUhvdXNpbmciOiJub3QtbWV0IiwiZmFtaWx5TWVhc3VyZXMiOiJjb21wbGV0ZWQiLCJmYW1pbHlLbm93bGVkZ2VBY2NlcHRlZCI6dHJ1ZSwiZmFtaWx5TWVhbnNXaXRob3V0U3VwcG9ydCI6ZmFsc2UsIm1haW50ZW5hbmNlIjoibWFpbnRhaW5lZCJ9LCJyZW5ld2FsIjp7InB1cnBvc2UiOiJlbXBsb3ltZW50IiwicHVycG9zZUV2aWRlbmNlIjp0cnVlfSwiZnJlZU1vdmVtZW50Ijp7fSwicGFydG5lciI6e30sInJvdXRlIjoib3RoZXIiLCJwZXJtaXRzIjpbeyJraW5kIjoidGVtcG9yYXJ5IiwiZnJvbSI6IjIwMjAtMTAtMDEiLCJ0byI6IjIwMjYtMTItMjIifV0sInRyaXBzIjpbeyJkZXBhcnRlZCI6IjIwMjQtMDMtMDEiLCJyZXR1cm5lZCI6IjIwMjQtMDMtMjEifV19fQ",
+      "changed": {}
+    },
+    {
+      "name": "ari-family-renewal-version-unknown",
+      "draft": {
+        "version": 1,
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2026-11-23",
+        "targets": [
+          "naturalisation",
+          "permanent",
+          "long-term",
+          "investment",
+          "renewal",
+          "free-movement",
+          "partner"
+        ],
+        "nationality": {},
+        "residence": {
+          "accommodation": "documented",
+          "healthCoverage": "sns-proof",
+          "tax": "compliant",
+          "socialSecurity": "compliant",
+          "means": {
+            "region": "mainland",
+            "monthlyEligibleEur": 2800,
+            "otherAdults": 1,
+            "dependantChildren": 1,
+            "stable": true,
+            "solidarityReliance": false
+          },
+          "travelDocumentValid": true,
+          "criminalRecordAvailable": true
+        },
+        "longTerm": {},
+        "investment": {
+          "operation": "renew",
+          "holder": "family",
+          "relationshipContinues": true,
+          "familyEvidenceAccepted": true,
+          "maintenance": "maintained",
+          "familyHousing": "not-met",
+          "familyMeansWithoutSupport": false,
+          "familyMeasures": "completed",
+          "familyKnowledgeAccepted": true
+        },
+        "renewal": {
+          "purpose": "employment",
+          "purposeEvidence": true
+        },
+        "freeMovement": {},
+        "partner": {},
+        "route": "other",
+        "permits": [
+          {
+            "kind": "temporary",
+            "from": "2020-10-01",
+            "to": "2026-12-22"
+          }
+        ],
+        "trips": [
+          {
+            "departed": "2024-03-01",
+            "returned": "2024-03-21"
+          }
+        ]
+      },
+      "link": "eyJjb3VudHJ5IjoicHQiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsInRhcmdldHMiOlsibmF0dXJhbGlzYXRpb24iLCJwZXJtYW5lbnQiLCJsb25nLXRlcm0iLCJpbnZlc3RtZW50IiwicmVuZXdhbCIsImZyZWUtbW92ZW1lbnQiLCJwYXJ0bmVyIl0sIm5hdGlvbmFsaXR5Ijp7fSwicmVzaWRlbmNlIjp7Im1lYW5zIjp7InJlZ2lvbiI6Im1haW5sYW5kIiwib3RoZXJBZHVsdHMiOjEsImRlcGVuZGFudENoaWxkcmVuIjoxLCJtb250aGx5RWxpZ2libGVFdXIiOjI4MDAsInN0YWJsZSI6dHJ1ZSwic29saWRhcml0eVJlbGlhbmNlIjpmYWxzZX0sImFjY29tbW9kYXRpb24iOiJkb2N1bWVudGVkIiwiaGVhbHRoQ292ZXJhZ2UiOiJzbnMtcHJvb2YiLCJ0YXgiOiJjb21wbGlhbnQiLCJzb2NpYWxTZWN1cml0eSI6ImNvbXBsaWFudCIsInRyYXZlbERvY3VtZW50VmFsaWQiOnRydWUsImNyaW1pbmFsUmVjb3JkQXZhaWxhYmxlIjp0cnVlfSwibG9uZ1Rlcm0iOnt9LCJpbnZlc3RtZW50Ijp7Im9wZXJhdGlvbiI6InJlbmV3IiwiaG9sZGVyIjoiZmFtaWx5IiwicmVsYXRpb25zaGlwQ29udGludWVzIjp0cnVlLCJmYW1pbHlFdmlkZW5jZUFjY2VwdGVkIjp0cnVlLCJmYW1pbHlIb3VzaW5nIjoibm90LW1ldCIsImZhbWlseU1lYXN1cmVzIjoiY29tcGxldGVkIiwiZmFtaWx5S25vd2xlZGdlQWNjZXB0ZWQiOnRydWUsImZhbWlseU1lYW5zV2l0aG91dFN1cHBvcnQiOmZhbHNlLCJtYWludGVuYW5jZSI6Im1haW50YWluZWQifSwicmVuZXdhbCI6eyJwdXJwb3NlIjoiZW1wbG95bWVudCIsInB1cnBvc2VFdmlkZW5jZSI6dHJ1ZX0sImZyZWVNb3ZlbWVudCI6e30sInBhcnRuZXIiOnt9LCJyb3V0ZSI6Im90aGVyIiwicGVybWl0cyI6W3sia2luZCI6InRlbXBvcmFyeSIsImZyb20iOiIyMDIwLTEwLTAxIiwidG8iOiIyMDI2LTEyLTIyIn1dLCJ0cmlwcyI6W3siZGVwYXJ0ZWQiOiIyMDI0LTAzLTAxIiwicmV0dXJuZWQiOiIyMDI0LTAzLTIxIn1dfX0",
+      "changed": {}
+    },
+    {
+      "name": "ari-family-renewal-post-reform",
+      "draft": {
+        "version": 1,
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2026-11-23",
+        "targets": [
+          "naturalisation",
+          "permanent",
+          "long-term",
+          "investment",
+          "renewal",
+          "free-movement",
+          "partner"
+        ],
+        "nationality": {},
+        "residence": {
+          "accommodation": "documented",
+          "healthCoverage": "sns-proof",
+          "tax": "compliant",
+          "socialSecurity": "compliant",
+          "means": {
+            "region": "mainland",
+            "monthlyEligibleEur": 2800,
+            "otherAdults": 1,
+            "dependantChildren": 1,
+            "stable": true,
+            "solidarityReliance": false
+          },
+          "travelDocumentValid": true,
+          "criminalRecordAvailable": true
+        },
+        "longTerm": {},
+        "investment": {
+          "operation": "renew",
+          "holder": "family",
+          "filedBeforeFamilyRule": false,
+          "relationshipContinues": true,
+          "familyEvidenceAccepted": true,
+          "maintenance": "maintained",
+          "familyHousing": "not-met",
+          "familyMeansWithoutSupport": false,
+          "familyMeasures": "completed",
+          "familyKnowledgeAccepted": true
+        },
+        "renewal": {
+          "purpose": "employment",
+          "purposeEvidence": true
+        },
+        "freeMovement": {},
+        "partner": {},
+        "route": "other",
+        "permits": [
+          {
+            "kind": "temporary",
+            "from": "2020-10-01",
+            "to": "2026-12-22"
+          }
+        ],
+        "trips": [
+          {
+            "departed": "2024-03-01",
+            "returned": "2024-03-21"
+          }
+        ]
+      },
+      "link": "eyJjb3VudHJ5IjoicHQiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsInRhcmdldHMiOlsibmF0dXJhbGlzYXRpb24iLCJwZXJtYW5lbnQiLCJsb25nLXRlcm0iLCJpbnZlc3RtZW50IiwicmVuZXdhbCIsImZyZWUtbW92ZW1lbnQiLCJwYXJ0bmVyIl0sIm5hdGlvbmFsaXR5Ijp7fSwicmVzaWRlbmNlIjp7Im1lYW5zIjp7InJlZ2lvbiI6Im1haW5sYW5kIiwib3RoZXJBZHVsdHMiOjEsImRlcGVuZGFudENoaWxkcmVuIjoxLCJtb250aGx5RWxpZ2libGVFdXIiOjI4MDAsInN0YWJsZSI6dHJ1ZSwic29saWRhcml0eVJlbGlhbmNlIjpmYWxzZX0sImFjY29tbW9kYXRpb24iOiJkb2N1bWVudGVkIiwiaGVhbHRoQ292ZXJhZ2UiOiJzbnMtcHJvb2YiLCJ0YXgiOiJjb21wbGlhbnQiLCJzb2NpYWxTZWN1cml0eSI6ImNvbXBsaWFudCIsInRyYXZlbERvY3VtZW50VmFsaWQiOnRydWUsImNyaW1pbmFsUmVjb3JkQXZhaWxhYmxlIjp0cnVlfSwibG9uZ1Rlcm0iOnt9LCJpbnZlc3RtZW50Ijp7Im9wZXJhdGlvbiI6InJlbmV3IiwiaG9sZGVyIjoiZmFtaWx5IiwicmVsYXRpb25zaGlwQ29udGludWVzIjp0cnVlLCJmYW1pbHlFdmlkZW5jZUFjY2VwdGVkIjp0cnVlLCJmaWxlZEJlZm9yZUZhbWlseVJ1bGUiOmZhbHNlLCJmYW1pbHlIb3VzaW5nIjoibm90LW1ldCIsImZhbWlseU1lYXN1cmVzIjoiY29tcGxldGVkIiwiZmFtaWx5S25vd2xlZGdlQWNjZXB0ZWQiOnRydWUsImZhbWlseU1lYW5zV2l0aG91dFN1cHBvcnQiOmZhbHNlLCJtYWludGVuYW5jZSI6Im1haW50YWluZWQifSwicmVuZXdhbCI6eyJwdXJwb3NlIjoiZW1wbG95bWVudCIsInB1cnBvc2VFdmlkZW5jZSI6dHJ1ZX0sImZyZWVNb3ZlbWVudCI6e30sInBhcnRuZXIiOnt9LCJyb3V0ZSI6Im90aGVyIiwicGVybWl0cyI6W3sia2luZCI6InRlbXBvcmFyeSIsImZyb20iOiIyMDIwLTEwLTAxIiwidG8iOiIyMDI2LTEyLTIyIn1dLCJ0cmlwcyI6W3siZGVwYXJ0ZWQiOiIyMDI0LTAzLTAxIiwicmV0dXJuZWQiOiIyMDI0LTAzLTIxIn1dfX0",
+      "changed": {
+        "PT-D08-FAMILY-HOUSING": "UNKNOWN",
+        "PT-D08-FAMILY": "UNKNOWN",
+        "PT-D02-HOUSING": "MET"
+      }
+    },
+    {
+      "name": "ari-investor-renewal",
+      "draft": {
+        "version": 1,
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2026-11-23",
+        "targets": [
+          "naturalisation",
+          "permanent",
+          "long-term",
+          "investment",
+          "renewal",
+          "free-movement",
+          "partner"
+        ],
+        "nationality": {},
+        "residence": {
+          "accommodation": "documented",
+          "healthCoverage": "sns-proof",
+          "tax": "compliant",
+          "socialSecurity": "compliant",
+          "means": {
+            "region": "mainland",
+            "monthlyEligibleEur": 2800,
+            "otherAdults": 1,
+            "dependantChildren": 1,
+            "stable": true,
+            "solidarityReliance": false
+          },
+          "travelDocumentValid": true,
+          "criminalRecordAvailable": true
+        },
+        "longTerm": {},
+        "investment": {
+          "operation": "renew",
+          "holder": "investor",
+          "filedBeforeFamilyRule": false,
+          "relationshipContinues": true,
+          "familyEvidenceAccepted": true,
+          "maintenance": "maintained",
+          "familyHousing": "not-met",
+          "familyMeansWithoutSupport": false,
+          "familyMeasures": "completed",
+          "familyKnowledgeAccepted": true
+        },
+        "renewal": {
+          "purpose": "employment",
+          "purposeEvidence": true
+        },
+        "freeMovement": {},
+        "partner": {},
+        "route": "other",
+        "permits": [
+          {
+            "kind": "temporary",
+            "from": "2020-10-01",
+            "to": "2026-12-22"
+          }
+        ],
+        "trips": [
+          {
+            "departed": "2024-03-01",
+            "returned": "2024-03-21"
+          }
+        ]
+      },
+      "link": "eyJjb3VudHJ5IjoicHQiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsInRhcmdldHMiOlsibmF0dXJhbGlzYXRpb24iLCJwZXJtYW5lbnQiLCJsb25nLXRlcm0iLCJpbnZlc3RtZW50IiwicmVuZXdhbCIsImZyZWUtbW92ZW1lbnQiLCJwYXJ0bmVyIl0sIm5hdGlvbmFsaXR5Ijp7fSwicmVzaWRlbmNlIjp7Im1lYW5zIjp7InJlZ2lvbiI6Im1haW5sYW5kIiwib3RoZXJBZHVsdHMiOjEsImRlcGVuZGFudENoaWxkcmVuIjoxLCJtb250aGx5RWxpZ2libGVFdXIiOjI4MDAsInN0YWJsZSI6dHJ1ZSwic29saWRhcml0eVJlbGlhbmNlIjpmYWxzZX0sImFjY29tbW9kYXRpb24iOiJkb2N1bWVudGVkIiwiaGVhbHRoQ292ZXJhZ2UiOiJzbnMtcHJvb2YiLCJ0YXgiOiJjb21wbGlhbnQiLCJzb2NpYWxTZWN1cml0eSI6ImNvbXBsaWFudCIsInRyYXZlbERvY3VtZW50VmFsaWQiOnRydWUsImNyaW1pbmFsUmVjb3JkQXZhaWxhYmxlIjp0cnVlfSwibG9uZ1Rlcm0iOnt9LCJpbnZlc3RtZW50Ijp7Im9wZXJhdGlvbiI6InJlbmV3IiwiaG9sZGVyIjoiaW52ZXN0b3IiLCJtYWludGVuYW5jZSI6Im1haW50YWluZWQifSwicmVuZXdhbCI6eyJwdXJwb3NlIjoiZW1wbG95bWVudCIsInB1cnBvc2VFdmlkZW5jZSI6dHJ1ZX0sImZyZWVNb3ZlbWVudCI6e30sInBhcnRuZXIiOnt9LCJyb3V0ZSI6Im90aGVyIiwicGVybWl0cyI6W3sia2luZCI6InRlbXBvcmFyeSIsImZyb20iOiIyMDIwLTEwLTAxIiwidG8iOiIyMDI2LTEyLTIyIn1dLCJ0cmlwcyI6W3siZGVwYXJ0ZWQiOiIyMDI0LTAzLTAxIiwicmV0dXJuZWQiOiIyMDI0LTAzLTIxIn1dfX0",
+      "changed": {}
+    },
+    {
+      "name": "ari-conversion",
+      "draft": {
+        "version": 1,
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2026-11-23",
+        "targets": [
+          "naturalisation",
+          "permanent",
+          "long-term",
+          "investment",
+          "renewal",
+          "free-movement",
+          "partner"
+        ],
+        "nationality": {},
+        "residence": {
+          "accommodation": "documented",
+          "healthCoverage": "sns-proof",
+          "tax": "compliant",
+          "socialSecurity": "compliant",
+          "means": {
+            "region": "mainland",
+            "monthlyEligibleEur": 2800,
+            "otherAdults": 1,
+            "dependantChildren": 1,
+            "stable": true,
+            "solidarityReliance": false
+          },
+          "travelDocumentValid": true,
+          "criminalRecordAvailable": true
+        },
+        "longTerm": {},
+        "investment": {
+          "operation": "convert",
+          "holder": "family",
+          "filedBeforeFamilyRule": false,
+          "relationshipContinues": true,
+          "familyEvidenceAccepted": true,
+          "maintenance": "maintained"
+        },
+        "renewal": {
+          "purpose": "employment",
+          "purposeEvidence": true
+        },
+        "freeMovement": {},
+        "partner": {},
+        "route": "other",
+        "permits": [
+          {
+            "kind": "temporary",
+            "from": "2020-10-01",
+            "to": "2026-12-22"
+          }
+        ],
+        "trips": [
+          {
+            "departed": "2024-03-01",
+            "returned": "2024-03-21"
+          }
+        ]
+      },
+      "link": "eyJjb3VudHJ5IjoicHQiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsInRhcmdldHMiOlsibmF0dXJhbGlzYXRpb24iLCJwZXJtYW5lbnQiLCJsb25nLXRlcm0iLCJpbnZlc3RtZW50IiwicmVuZXdhbCIsImZyZWUtbW92ZW1lbnQiLCJwYXJ0bmVyIl0sIm5hdGlvbmFsaXR5Ijp7fSwicmVzaWRlbmNlIjp7Im1lYW5zIjp7InJlZ2lvbiI6Im1haW5sYW5kIiwib3RoZXJBZHVsdHMiOjEsImRlcGVuZGFudENoaWxkcmVuIjoxLCJtb250aGx5RWxpZ2libGVFdXIiOjI4MDAsInN0YWJsZSI6dHJ1ZSwic29saWRhcml0eVJlbGlhbmNlIjpmYWxzZX0sImFjY29tbW9kYXRpb24iOiJkb2N1bWVudGVkIiwiaGVhbHRoQ292ZXJhZ2UiOiJzbnMtcHJvb2YiLCJ0YXgiOiJjb21wbGlhbnQiLCJzb2NpYWxTZWN1cml0eSI6ImNvbXBsaWFudCIsInRyYXZlbERvY3VtZW50VmFsaWQiOnRydWUsImNyaW1pbmFsUmVjb3JkQXZhaWxhYmxlIjp0cnVlfSwibG9uZ1Rlcm0iOnt9LCJpbnZlc3RtZW50Ijp7Im9wZXJhdGlvbiI6ImNvbnZlcnQiLCJob2xkZXIiOiJmYW1pbHkifSwicmVuZXdhbCI6eyJwdXJwb3NlIjoiZW1wbG95bWVudCIsInB1cnBvc2VFdmlkZW5jZSI6dHJ1ZX0sImZyZWVNb3ZlbWVudCI6e30sInBhcnRuZXIiOnt9LCJyb3V0ZSI6Im90aGVyIiwicGVybWl0cyI6W3sia2luZCI6InRlbXBvcmFyeSIsImZyb20iOiIyMDIwLTEwLTAxIiwidG8iOiIyMDI2LTEyLTIyIn1dLCJ0cmlwcyI6W3siZGVwYXJ0ZWQiOiIyMDI0LTAzLTAxIiwicmV0dXJuZWQiOiIyMDI0LTAzLTIxIn1dfX0",
+      "changed": {}
+    },
+    {
+      "name": "both-renewals",
+      "draft": {
+        "version": 1,
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2026-11-23",
+        "targets": [
+          "naturalisation",
+          "permanent",
+          "long-term",
+          "investment",
+          "renewal",
+          "free-movement",
+          "partner"
+        ],
+        "nationality": {},
+        "residence": {
+          "accommodation": "documented",
+          "healthCoverage": "sns-proof",
+          "tax": "compliant",
+          "socialSecurity": "compliant",
+          "means": {
+            "region": "mainland",
+            "monthlyEligibleEur": 2800,
+            "otherAdults": 1,
+            "dependantChildren": 1,
+            "stable": true,
+            "solidarityReliance": false
+          },
+          "travelDocumentValid": true,
+          "criminalRecordAvailable": true
+        },
+        "longTerm": {},
+        "investment": {
+          "operation": "renew",
+          "holder": "family",
+          "filedBeforeFamilyRule": false,
+          "relationshipContinues": true,
+          "familyEvidenceAccepted": true,
+          "maintenance": "maintained",
+          "familyHousing": "not-met",
+          "familyMeansWithoutSupport": false,
+          "familyMeasures": "completed",
+          "familyKnowledgeAccepted": true
+        },
+        "renewal": {
+          "purpose": "family-reunification",
+          "purposeEvidence": true,
+          "familyHousing": "not-met",
+          "familyMeasures": "completed",
+          "familyKnowledgeAccepted": true,
+          "familyMeansWithoutSupport": false,
+          "filedOn": "2025-10-23"
+        },
+        "freeMovement": {},
+        "partner": {},
+        "route": "other",
+        "permits": [
+          {
+            "kind": "temporary",
+            "from": "2020-10-01",
+            "to": "2026-12-22"
+          }
+        ],
+        "trips": [
+          {
+            "departed": "2024-03-01",
+            "returned": "2024-03-21"
+          }
+        ]
+      },
+      "link": "eyJjb3VudHJ5IjoicHQiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsInRhcmdldHMiOlsibmF0dXJhbGlzYXRpb24iLCJwZXJtYW5lbnQiLCJsb25nLXRlcm0iLCJpbnZlc3RtZW50IiwicmVuZXdhbCIsImZyZWUtbW92ZW1lbnQiLCJwYXJ0bmVyIl0sIm5hdGlvbmFsaXR5Ijp7fSwicmVzaWRlbmNlIjp7Im1lYW5zIjp7InJlZ2lvbiI6Im1haW5sYW5kIiwib3RoZXJBZHVsdHMiOjEsImRlcGVuZGFudENoaWxkcmVuIjoxLCJtb250aGx5RWxpZ2libGVFdXIiOjI4MDAsInN0YWJsZSI6dHJ1ZSwic29saWRhcml0eVJlbGlhbmNlIjpmYWxzZX0sImFjY29tbW9kYXRpb24iOiJkb2N1bWVudGVkIiwiaGVhbHRoQ292ZXJhZ2UiOiJzbnMtcHJvb2YiLCJ0YXgiOiJjb21wbGlhbnQiLCJzb2NpYWxTZWN1cml0eSI6ImNvbXBsaWFudCIsInRyYXZlbERvY3VtZW50VmFsaWQiOnRydWUsImNyaW1pbmFsUmVjb3JkQXZhaWxhYmxlIjp0cnVlfSwibG9uZ1Rlcm0iOnt9LCJpbnZlc3RtZW50Ijp7Im9wZXJhdGlvbiI6InJlbmV3IiwiaG9sZGVyIjoiZmFtaWx5IiwicmVsYXRpb25zaGlwQ29udGludWVzIjp0cnVlLCJmYW1pbHlFdmlkZW5jZUFjY2VwdGVkIjp0cnVlLCJmaWxlZEJlZm9yZUZhbWlseVJ1bGUiOmZhbHNlLCJmYW1pbHlIb3VzaW5nIjoibm90LW1ldCIsImZhbWlseU1lYXN1cmVzIjoiY29tcGxldGVkIiwiZmFtaWx5S25vd2xlZGdlQWNjZXB0ZWQiOnRydWUsImZhbWlseU1lYW5zV2l0aG91dFN1cHBvcnQiOmZhbHNlLCJtYWludGVuYW5jZSI6Im1haW50YWluZWQifSwicmVuZXdhbCI6eyJmaWxlZE9uIjoiMjAyNS0xMC0yMyIsInB1cnBvc2UiOiJmYW1pbHktcmV1bmlmaWNhdGlvbiIsInB1cnBvc2VFdmlkZW5jZSI6dHJ1ZSwiZmFtaWx5SG91c2luZyI6Im5vdC1tZXQiLCJmYW1pbHlNZWFzdXJlcyI6ImNvbXBsZXRlZCIsImZhbWlseUtub3dsZWRnZUFjY2VwdGVkIjp0cnVlLCJmYW1pbHlNZWFuc1dpdGhvdXRTdXBwb3J0IjpmYWxzZX0sImZyZWVNb3ZlbWVudCI6e30sInBhcnRuZXIiOnt9LCJyb3V0ZSI6Im90aGVyIiwicGVybWl0cyI6W3sia2luZCI6InRlbXBvcmFyeSIsImZyb20iOiIyMDIwLTEwLTAxIiwidG8iOiIyMDI2LTEyLTIyIn1dLCJ0cmlwcyI6W3siZGVwYXJ0ZWQiOiIyMDI0LTAzLTAxIiwicmV0dXJuZWQiOiIyMDI0LTAzLTIxIn1dfX0",
+      "changed": {
+        "PT-E06-FAMILY-HOUSING": "UNKNOWN",
+        "PT-E06-FAMILY": "UNKNOWN",
+        "PT-D08-FAMILY-HOUSING": "UNKNOWN",
+        "PT-D08-FAMILY": "UNKNOWN",
+        "PT-E03": "MET",
+        "PT-D02-HOUSING": "MET"
+      }
+    },
+    {
+      "name": "free-movement",
+      "draft": {
+        "version": 1,
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2026-11-23",
+        "targets": [
+          "naturalisation",
+          "permanent",
+          "long-term",
+          "investment",
+          "renewal",
+          "free-movement",
+          "partner"
+        ],
+        "nationality": {},
+        "residence": {
+          "accommodation": "documented",
+          "healthCoverage": "sns-proof",
+          "tax": "compliant",
+          "socialSecurity": "compliant",
+          "means": {
+            "region": "mainland",
+            "monthlyEligibleEur": 2800,
+            "otherAdults": 1,
+            "dependantChildren": 1,
+            "stable": true,
+            "solidarityReliance": false
+          },
+          "travelDocumentValid": true,
+          "criminalRecordAvailable": true
+        },
+        "longTerm": {},
+        "investment": {
+          "operation": "renew",
+          "holder": "family",
+          "filedBeforeFamilyRule": false,
+          "relationshipContinues": true,
+          "familyEvidenceAccepted": true,
+          "maintenance": "maintained",
+          "familyHousing": "not-met",
+          "familyMeansWithoutSupport": false,
+          "familyMeasures": "completed",
+          "familyKnowledgeAccepted": true
+        },
+        "renewal": {
+          "purpose": "family-reunification",
+          "purposeEvidence": true,
+          "familyHousing": "not-met",
+          "familyMeasures": "completed",
+          "familyKnowledgeAccepted": true,
+          "familyMeansWithoutSupport": false,
+          "filedOn": "2025-10-23"
+        },
+        "freeMovement": {},
+        "partner": {},
+        "route": "eu",
+        "permits": [
+          {
+            "kind": "temporary",
+            "from": "2020-10-01",
+            "to": "2026-12-22"
+          }
+        ],
+        "trips": [
+          {
+            "departed": "2024-03-01",
+            "returned": "2024-03-21"
+          }
+        ]
+      },
+      "link": "eyJjb3VudHJ5IjoicHQiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsInRhcmdldHMiOlsibmF0dXJhbGlzYXRpb24iLCJwZXJtYW5lbnQiLCJsb25nLXRlcm0iLCJpbnZlc3RtZW50IiwicmVuZXdhbCIsImZyZWUtbW92ZW1lbnQiLCJwYXJ0bmVyIl0sIm5hdGlvbmFsaXR5Ijp7fSwicmVzaWRlbmNlIjp7Im1lYW5zIjp7InJlZ2lvbiI6Im1haW5sYW5kIiwib3RoZXJBZHVsdHMiOjEsImRlcGVuZGFudENoaWxkcmVuIjoxLCJtb250aGx5RWxpZ2libGVFdXIiOjI4MDAsInN0YWJsZSI6dHJ1ZSwic29saWRhcml0eVJlbGlhbmNlIjpmYWxzZX0sImFjY29tbW9kYXRpb24iOiJkb2N1bWVudGVkIiwiaGVhbHRoQ292ZXJhZ2UiOiJzbnMtcHJvb2YiLCJ0YXgiOiJjb21wbGlhbnQiLCJzb2NpYWxTZWN1cml0eSI6ImNvbXBsaWFudCIsInRyYXZlbERvY3VtZW50VmFsaWQiOnRydWUsImNyaW1pbmFsUmVjb3JkQXZhaWxhYmxlIjp0cnVlfSwibG9uZ1Rlcm0iOnt9LCJpbnZlc3RtZW50Ijp7Im9wZXJhdGlvbiI6InJlbmV3IiwiaG9sZGVyIjoiZmFtaWx5IiwicmVsYXRpb25zaGlwQ29udGludWVzIjp0cnVlLCJmYW1pbHlFdmlkZW5jZUFjY2VwdGVkIjp0cnVlLCJmaWxlZEJlZm9yZUZhbWlseVJ1bGUiOmZhbHNlLCJmYW1pbHlIb3VzaW5nIjoibm90LW1ldCIsImZhbWlseU1lYXN1cmVzIjoiY29tcGxldGVkIiwiZmFtaWx5S25vd2xlZGdlQWNjZXB0ZWQiOnRydWUsImZhbWlseU1lYW5zV2l0aG91dFN1cHBvcnQiOmZhbHNlLCJtYWludGVuYW5jZSI6Im1haW50YWluZWQifSwicmVuZXdhbCI6eyJmaWxlZE9uIjoiMjAyNS0xMC0yMyIsInB1cnBvc2UiOiJmYW1pbHktcmV1bmlmaWNhdGlvbiIsInB1cnBvc2VFdmlkZW5jZSI6dHJ1ZSwiZmFtaWx5SG91c2luZyI6Im5vdC1tZXQiLCJmYW1pbHlNZWFzdXJlcyI6ImNvbXBsZXRlZCIsImZhbWlseUtub3dsZWRnZUFjY2VwdGVkIjp0cnVlLCJmYW1pbHlNZWFuc1dpdGhvdXRTdXBwb3J0IjpmYWxzZX0sImZyZWVNb3ZlbWVudCI6e30sInBhcnRuZXIiOnt9LCJyb3V0ZSI6ImV1IiwicGVybWl0cyI6W3sia2luZCI6InRlbXBvcmFyeSIsImZyb20iOiIyMDIwLTEwLTAxIiwidG8iOiIyMDI2LTEyLTIyIn1dLCJ0cmlwcyI6W3siZGVwYXJ0ZWQiOiIyMDI0LTAzLTAxIiwicmV0dXJuZWQiOiIyMDI0LTAzLTIxIn1dfX0",
+      "changed": {
+        "PT-E03": "MET",
+        "PT-D02-HOUSING": "MET"
+      }
+    },
+    {
+      "name": "unsubmitted-renewal",
+      "draft": {
+        "version": 1,
+        "step": 6,
+        "completed": false,
+        "simulationDate": "2026-11-23",
+        "targets": [
+          "renewal"
+        ],
+        "nationality": {},
+        "residence": {
+          "accommodation": "documented",
+          "healthCoverage": "sns-proof",
+          "tax": "compliant",
+          "socialSecurity": "compliant",
+          "means": {
+            "region": "mainland",
+            "monthlyEligibleEur": 2800,
+            "otherAdults": 1,
+            "dependantChildren": 1,
+            "stable": true,
+            "solidarityReliance": false
+          },
+          "travelDocumentValid": true,
+          "criminalRecordAvailable": true
+        },
+        "longTerm": {},
+        "investment": {
+          "operation": "grant",
+          "holder": "investor"
+        },
+        "renewal": {
+          "purpose": "family-reunification"
+        },
+        "freeMovement": {},
+        "partner": {},
+        "route": "other",
+        "permits": [
+          {
+            "kind": "temporary",
+            "from": "2020-10-01",
+            "to": "2026-12-22"
+          }
+        ],
+        "trips": [
+          {
+            "departed": "2024-03-01",
+            "returned": "2024-03-21"
+          }
+        ]
+      },
+      "link": "eyJjb3VudHJ5IjoicHQiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo2LCJjb21wbGV0ZWQiOmZhbHNlLCJzaW11bGF0aW9uRGF0ZSI6IjIwMjYtMTEtMjMiLCJ0YXJnZXRzIjpbInJlbmV3YWwiXSwibmF0aW9uYWxpdHkiOnt9LCJyZXNpZGVuY2UiOnsibWVhbnMiOnsicmVnaW9uIjoibWFpbmxhbmQiLCJvdGhlckFkdWx0cyI6MSwiZGVwZW5kYW50Q2hpbGRyZW4iOjEsIm1vbnRobHlFbGlnaWJsZUV1ciI6MjgwMCwic3RhYmxlIjp0cnVlLCJzb2xpZGFyaXR5UmVsaWFuY2UiOmZhbHNlfSwiYWNjb21tb2RhdGlvbiI6ImRvY3VtZW50ZWQiLCJoZWFsdGhDb3ZlcmFnZSI6InNucy1wcm9vZiIsInRheCI6ImNvbXBsaWFudCIsInNvY2lhbFNlY3VyaXR5IjoiY29tcGxpYW50IiwidHJhdmVsRG9jdW1lbnRWYWxpZCI6dHJ1ZSwiY3JpbWluYWxSZWNvcmRBdmFpbGFibGUiOnRydWV9LCJsb25nVGVybSI6e30sImludmVzdG1lbnQiOnt9LCJyZW5ld2FsIjp7InB1cnBvc2UiOiJmYW1pbHktcmV1bmlmaWNhdGlvbiJ9LCJmcmVlTW92ZW1lbnQiOnt9LCJwYXJ0bmVyIjp7fSwicm91dGUiOiJvdGhlciIsInBlcm1pdHMiOlt7ImtpbmQiOiJ0ZW1wb3JhcnkiLCJmcm9tIjoiMjAyMC0xMC0wMSIsInRvIjoiMjAyNi0xMi0yMiJ9XSwidHJpcHMiOlt7ImRlcGFydGVkIjoiMjAyNC0wMy0wMSIsInJldHVybmVkIjoiMjAyNC0wMy0yMSJ9XX19",
+      "changed": {
+        "PT-E06-FAMILY-HOUSING": "UNKNOWN",
+        "PT-E06-FAMILY": "UNKNOWN",
+        "PT-E03": "MET"
+      }
+    }
+  ],
+  "game": {
+    "storage": {
+      "pt-immigration-life-v3:worker": "{\"version\":3,\"characterId\":\"worker\",\"seed\":4,\"locale\":\"en\",\"year\":1,\"quarter\":2,\"date\":\"2026-03-01\",\"timeline\":{\"targets\":[\"naturalisation\",\"permanent\"],\"steps\":{},\"route\":\"other\",\"birthDate\":\"1996-04-08\",\"permits\":[{\"kind\":\"study\",\"from\":\"2021-09-01\",\"to\":\"2022-08-31\"},{\"kind\":\"study\",\"from\":\"2022-09-01\",\"to\":\"2023-08-31\"},{\"kind\":\"temporary\",\"from\":\"2023-09-01\",\"to\":\"2025-08-31\"},{\"kind\":\"temporary\",\"from\":\"2025-09-01\",\"to\":\"2028-08-31\"}],\"trips\":[],\"nationality\":{\"statelessRecognized\":false,\"officialPortugueseCountryNational\":false,\"bornInOfficialPortugueseCountry\":false,\"language\":{\"kind\":\"none\"},\"declaration\":\"willing\",\"crime\":{\"review\":\"clear\",\"record\":\"none\"},\"security\":\"clear\",\"sanctions\":\"clear\",\"meansSources\":[\"employment\"],\"meansEvidenceAvailable\":true,\"documentsReady\":false},\"residence\":{\"means\":{\"region\":\"mainland\",\"otherAdults\":0,\"dependantChildren\":0,\"monthlyEligibleEur\":1850,\"supportedMonths\":12,\"stable\":true,\"solidarityReliance\":false},\"accommodation\":\"documented\",\"healthCoverage\":\"sns-proof\",\"language\":{\"kind\":\"none\"},\"tax\":\"compliant\",\"socialSecurity\":\"compliant\",\"travelDocumentValid\":true,\"criminalRecordAvailable\":false,\"statusCancellation\":\"clear\",\"criminalSentence\":{\"scope\":\"complete\",\"totalYears\":0,\"permanentWindowVerified\":true,\"convictions\":[]},\"generalRefusal\":{\"review\":\"clear\",\"sisAlert\":false,\"ucfeExclusion\":false},\"fees\":{\"column\":\"left\",\"exemption\":\"none\",\"paid\":false}},\"permanentOperation\":\"grant\"},\"stats\":{\"money\":9000,\"mood\":64,\"health\":72,\"portuguese\":36,\"career\":32},\"dayNumber\":0,\"day\":{\"index\":0,\"kind\":\"workday\",\"date\":\"2026-03-10\",\"minute\":420,\"weather\":\"sunny\",\"place\":\"home\",\"done\":[],\"talked\":[],\"gifted\":[],\"deliveries\":[]},\"inventory\":{},\"lifeRecords\":{\"fish\":[],\"dishes\":[],\"harvests\":[]},\"friendship\":{},\"plots\":[],\"heard\":[],\"flags\":[\"quarter-board-ecoponto\",\"quarter-board-cleanup\"],\"firedEvents\":[\"opening-worker\"],\"eventQueue\":[\"pt-wet-calcada\",\"pt-captain-cat\"],\"randomState\":1767624620,\"log\":[],\"result\":{\"policyAsOf\":\"2026-11-23\",\"columns\":[{\"id\":\"pt.current-law\",\"title\":\"Applicable Portuguese law\",\"pathways\":[{\"id\":\"PT-NATURALISATION\",\"title\":\"Naturalisation (naturalização)\",\"status\":\"NOT_MET\",\"summary\":\"At least one substantive requirement is not met.\",\"checks\":[{\"id\":\"PT-A02\",\"title\":\"Legal residence on the application date (2026-03-01), and 5 years of it within the 15 years before (earlier text; an approved temporary residence permit counts from its application)\",\"status\":\"UNKNOWN\",\"explanation\":\"The application was made on 2026-03-01 and was pending on 2026-05-19, so the earlier text applies: counting from the permit start alone, you had less than 5 years when you applied; the earlier text counts from the application for your first temporary residence permit, so enter that date and try again. (PD-140, PD-141, PD-142)\",\"sources\":[{\"srcId\":\"SRC-121\",\"locator\":\"art. 6 n.º 1 b) (p8)\"},{\"srcId\":\"SRC-121\",\"locator\":\"art. 15 n.º 3–4 (p13)\"},{\"srcId\":\"SRC-121\",\"locator\":\"art. 15 n.º 1 (p12)\"},{\"srcId\":\"SRC-120\",\"locator\":\"LO 1/2026 art. 7 n.º 2, art. 8 (p7)\"},{\"srcId\":\"SRC-127\",\"locator\":\"Regulamentação complementar\"}],\"pendingDetails\":[\"PD-140\",\"PD-141\",\"PD-142\"]},{\"id\":\"PT-A12\",\"title\":\"Adult or valid emancipation at filing\",\"status\":\"MET\",\"explanation\":\"The evidence satisfies “Adult or valid emancipation at filing”.\",\"sources\":[{\"srcId\":\"SRC-121\",\"locator\":\"art. 6(1)(a), p7\"},{\"srcId\":\"SRC-487\",\"locator\":\"DL 496/1977 art. 1 (Código Civil art. 130)\",\"url\":\"https://files.diariodarepublica.pt/1s/1977/11/27301/00010050.pdf\"},{\"srcId\":\"SRC-487\",\"locator\":\"Lei 39/2025 arts. 6–8\"}]},{\"id\":\"PT-A13\",\"title\":\"Portuguese evidence under the earlier law\",\"status\":\"NOT_MET\",\"explanation\":\"The evidence does not satisfy “Portuguese evidence under the earlier law”.\",\"sources\":[{\"srcId\":\"SRC-121\",\"locator\":\"art. 6(1)(c), p8\"},{\"srcId\":\"SRC-470\",\"locator\":\"RNP art. 25(2), (5)–(9)\"},{\"srcId\":\"SRC-480\",\"locator\":\"Portaria 183/2020 art. 9, as amended by Portaria 184/2022\"},{\"srcId\":\"SRC-470\",\"locator\":\"art. 25(9), p42\"}]},{\"id\":\"PT-A14\",\"title\":\"Final convictions under the earlier law\",\"status\":\"MET\",\"explanation\":\"The evidence satisfies “Final convictions under the earlier law”.\",\"sources\":[{\"srcId\":\"SRC-121\",\"locator\":\"Lei 37/81 arts. 6(1)(d), 9(1)(b), pp8–9\"}]},{\"id\":\"PT-A15\",\"title\":\"National security and defence review\",\"status\":\"MET\",\"explanation\":\"The evidence satisfies “National security and defence review”.\",\"sources\":[{\"srcId\":\"SRC-121\",\"locator\":\"art. 6(1)(e), p8\"}]},{\"id\":\"PT-A15-SUSPENSION\",\"title\":\"Suspension of the earlier procedure for restrictive measures\",\"status\":\"MET\",\"explanation\":\"The evidence satisfies “Suspension of the earlier procedure for restrictive measures”.\",\"sources\":[{\"srcId\":\"SRC-121\",\"locator\":\"art. 13(2)–(4), p10\"}]},{\"id\":\"PT-A11\",\"title\":\"Birth, identity, residence and criminal-record documents\",\"status\":\"NOT_MET\",\"explanation\":\"The evidence does not satisfy “Birth, identity, residence and criminal-record documents”.\",\"sources\":[{\"srcId\":\"SRC-470\",\"locator\":\"arts. 18–19, 25, 27, 37, 44\"},{\"srcId\":\"SRC-485\",\"locator\":\"art. 26\"},{\"srcId\":\"SRC-120\",\"locator\":\"art. 6(11)–(12)\"}]},{\"id\":\"PT-A11-FEE\",\"title\":\"Nationality procedure fee\",\"status\":\"MET\",\"explanation\":\"Nationality procedure fee: EUR 250. Exams, translations and other external evidence may cost extra.\",\"sources\":[{\"srcId\":\"SRC-488\",\"locator\":\"arts. 2, 19 (RERN art. 18(2.2.1))\"}]}],\"assumptions\":[\"The earlier text counts from the application for the first temporary residence permit, once granted; if you entered that date, the time from it to the day before the permit started counts. The start day does not count (Código Civil art. 279, PD-142); with gaps, the days of each period within 15 years are added up (PD-141).\"],\"pendingDetails\":[\"PD-140\",\"PD-141\",\"PD-142\"]},{\"id\":\"PT-PERMANENT\",\"title\":\"Portuguese permanent residence\",\"status\":\"NOT_MET\",\"summary\":\"The time checks below provide a residence projection. Full eligibility also depends on the other requirements.\",\"checks\":[{\"id\":\"PT-B01\",\"title\":\"Temporary residence (golden visa and study included) throughout the 5 years before applying and on the application day\",\"status\":\"NOT_MET\",\"explanation\":\"The earliest application date after 5 years of temporary residence is 2026-09-02.\",\"sources\":[{\"srcId\":\"SRC-123\",\"locator\":\"art. 80 n.º 1 a) (p67)\"},{\"srcId\":\"SRC-123\",\"locator\":\"art. 74 n.º 1 (p65)\"},{\"srcId\":\"SRC-126\",\"locator\":\"Autorização de Residência Permanente (art. 80.º)\",\"url\":\"https://aima.gov.pt/pt/viver/autorizacao-de-residencia-permanente-art-80-o\"},{\"srcId\":\"SRC-126\",\"locator\":\"Esclarecimento: Direito de Residência\",\"url\":\"https://aima.gov.pt/pt/noticias/direito-de-residencia\"},{\"srcId\":\"SRC-125\",\"locator\":\"Decreto Regulamentar 84/2007 art. 63.º n.º 14\"}]},{\"id\":\"PT-B01-TITLE\",\"title\":\"Validity and cancellation of the title\",\"status\":\"MET\",\"explanation\":\"The evidence satisfies “Validity and cancellation of the title”.\",\"sources\":[{\"srcId\":\"SRC-123\",\"locator\":\"arts. 80(1)(a), 85(1)–(2)\"}]},{\"id\":\"PT-B02\",\"title\":\"Cumulative sentence in the Portuguese residence window\",\"status\":\"MET\",\"explanation\":\"Check qualifying sentences during the last 5 years of residence in Portugal. The threshold is more than 1 year in a single sentence or cumulatively.\",\"sources\":[{\"srcId\":\"SRC-123\",\"locator\":\"Lei 23/2007 art. 80(1)(b), p67\"},{\"srcId\":\"SRC-123\",\"locator\":\"Lei 23/2007 art. 80(1)(b), p67\"}]},{\"id\":\"PT-B03\",\"title\":\"Stable means and countable resources\",\"status\":\"UNKNOWN\",\"explanation\":\"Resources must cover at least 12 months. Confirm countable income, net amounts and stability for this case. Nominal monthly household reference: EUR 920.00. Ordinary employee example after social security: EUR 818.80. (PD-385)\",\"sources\":[{\"srcId\":\"SRC-123\",\"locator\":\"art. 80(1)(c), p67\"},{\"srcId\":\"SRC-473\",\"locator\":\"Portaria 1563/2007 art. 2\"},{\"srcId\":\"SRC-473\",\"locator\":\"Portaria 1563/2007 arts. 8, 11\"},{\"srcId\":\"SRC-475\",\"locator\":\"Montante / Forma de comprovar\"},{\"srcId\":\"SRC-474\",\"locator\":\"DL 139/2025 arts. 2–3, 7\"},{\"srcId\":\"SRC-474\",\"locator\":\"Lei 110/2009 annex art. 53, gazette PDF p12\",\"url\":\"https://files.diariodarepublica.pt/gratuitos/1s/2009/09/18000.pdf\"}],\"pendingDetails\":[\"PD-385\"]},{\"id\":\"PT-B04\",\"title\":\"Portuguese accommodation and evidence of lawful occupancy\",\"status\":\"MET\",\"explanation\":\"The evidence satisfies “Portuguese accommodation and evidence of lawful occupancy”.\",\"sources\":[{\"srcId\":\"SRC-123\",\"locator\":\"art. 80(1)(d), p67\"},{\"srcId\":\"SRC-471\",\"locator\":\"DR 84/2007 art. 64(1)(c)\"}]},{\"id\":\"PT-B05\",\"title\":\"Evidence of basic Portuguese\",\"status\":\"NOT_MET\",\"explanation\":\"The evidence does not satisfy “Evidence of basic Portuguese”.\",\"sources\":[{\"srcId\":\"SRC-123\",\"locator\":\"art. 80(1)(e), p67\"},{\"srcId\":\"SRC-471\",\"locator\":\"DR 84/2007 art. 64(1)(e)\"},{\"srcId\":\"SRC-126\",\"locator\":\"Documentos necessários · português básico\",\"url\":\"https://aima.gov.pt/pt/viver/autorizacao-de-residencia-permanente-art-80-o\"},{\"srcId\":\"SRC-480\",\"locator\":\"Portaria 183/2020 art. 9, as amended by Portaria 184/2022\"}]},{\"id\":\"PT-B02-GENERAL\",\"title\":\"SIS, Portuguese convictions and UCFE grounds for refusal\",\"status\":\"MET\",\"explanation\":\"The evidence satisfies “SIS, Portuguese convictions and UCFE grounds for refusal”.\",\"sources\":[{\"srcId\":\"SRC-491\",\"locator\":\"Lei 53/2023 art. 2 (Lei 23/2007 art. 81(3), p10)\"},{\"srcId\":\"SRC-123\",\"locator\":\"Lei 62/2026 art. 2 (Lei 23/2007 arts. 81–82)\"}]},{\"id\":\"PT-B01-CANCELLATION-RISK\",\"title\":\"No absence of 6 months in a row or 8 months in all during any temporary permit (beyond that the permit may be cancelled)\",\"status\":\"MET\",\"explanation\":\"The earliest application date after 5 years of temporary residence is 2026-09-02.\",\"sources\":[{\"srcId\":\"SRC-123\",\"locator\":\"art. 85 n.º 2 a) (p69)\"},{\"srcId\":\"SRC-123\",\"locator\":\"Lei 62/2026 art. 4 (art. 85, p8)\",\"url\":\"https://files.diariodarepublica.pt/1s/2026/09/17600/0006000111.pdf\"},{\"srcId\":\"SRC-123\",\"locator\":\"art. 85 n.º 2 a) (p69)\"}]},{\"id\":\"PT-B06\",\"title\":\"Travel document, criminal record, tax and social security evidence\",\"status\":\"NOT_MET\",\"explanation\":\"The evidence does not satisfy “Travel document, criminal record, tax and social security evidence”.\",\"sources\":[{\"srcId\":\"SRC-471\",\"locator\":\"DR 84/2007 art. 64(1)(a), (d), (4)\"},{\"srcId\":\"SRC-126\",\"locator\":\"Documentos para o atendimento\",\"url\":\"https://aima.gov.pt/pt/viver/autorizacao-de-residencia-permanente-art-80-o\"}]},{\"id\":\"PT-B07-FEE\",\"title\":\"Charges and payment status\",\"status\":\"NOT_MET\",\"explanation\":\"Analysis EUR 133.00 · First permanent card EUR 351.10. Confirm the applicable items, channel and combinations against the DUC payment notice.\",\"sources\":[{\"srcId\":\"SRC-476\",\"locator\":\"III.1(a), (c), (e), (f), p2\"},{\"srcId\":\"SRC-477\",\"locator\":\"Portaria 307/2023 art. 3 and SRC-476 effective-date notice\"}]}],\"assumptions\":[\"Study and golden visa permits are temporary residence permits (art. 74 n.º 1); time on a residence visa does not count. The start day does not count, so you can apply from the day after the same date 5 years on (Código Civil art. 279, PD-142); a gap between permits starts the count again, and the 6 months of residence right after a card expires are not relied on (PD-145).\",\"Absences are only a cancellation risk (the permit \\\"may\\\" be cancelled, art. 85 n.º 2), counted separately for each permit: months have no day count in the law, so totals between the fewest and most days are uncertain; departure and return days count as days in Portugal; whether this applies to the golden visa is unclear (PD-146).\",\"Projected dates assume you stay in Portugal after the simulation date (apart from trips you entered) and that permits without an end date are renewed on time.\"],\"pendingDetails\":[\"PD-142\",\"PD-145\",\"PD-146\",\"PD-385\"]}]}]},\"achievements\":[],\"pendingEvent\":\"opening-worker\",\"clientVersion\":1,\"diary\":[]}"
+    },
+    "href": "/portugal/result#s=eyJjb3VudHJ5IjoicHQiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjozLCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyOS0wMy0wMSIsInRhcmdldHMiOlsibmF0dXJhbGlzYXRpb24iLCJwZXJtYW5lbnQiXSwibmF0aW9uYWxpdHkiOnsic3RhdGVsZXNzUmVjb2duaXplZCI6ZmFsc2UsIm9mZmljaWFsUG9ydHVndWVzZUNvdW50cnlOYXRpb25hbCI6ZmFsc2UsImJvcm5Jbk9mZmljaWFsUG9ydHVndWVzZUNvdW50cnkiOmZhbHNlLCJsYW5ndWFnZSI6eyJraW5kIjoibm9uZSJ9LCJkZWNsYXJhdGlvbiI6IndpbGxpbmciLCJtZWFuc1NvdXJjZXMiOlsiZW1wbG95bWVudCJdLCJtZWFuc0V2aWRlbmNlQXZhaWxhYmxlIjp0cnVlLCJkb2N1bWVudHNSZWFkeSI6ZmFsc2UsImNyaW1lIjp7InJldmlldyI6ImNsZWFyIiwicmVjb3JkIjoibm9uZSJ9LCJzZWN1cml0eSI6ImNsZWFyIiwic2FuY3Rpb25zIjoiY2xlYXIifSwicmVzaWRlbmNlIjp7Im1lYW5zIjp7InJlZ2lvbiI6Im1haW5sYW5kIiwib3RoZXJBZHVsdHMiOjAsImRlcGVuZGFudENoaWxkcmVuIjowLCJtb250aGx5RWxpZ2libGVFdXIiOjE5MjQsInN1cHBvcnRlZE1vbnRocyI6MTIsInN0YWJsZSI6dHJ1ZSwic29saWRhcml0eVJlbGlhbmNlIjpmYWxzZX0sImFjY29tbW9kYXRpb24iOiJkb2N1bWVudGVkIiwiaGVhbHRoQ292ZXJhZ2UiOiJzbnMtcHJvb2YiLCJsYW5ndWFnZSI6eyJraW5kIjoibm9uZSJ9LCJ0YXgiOiJjb21wbGlhbnQiLCJzb2NpYWxTZWN1cml0eSI6ImNvbXBsaWFudCIsInRyYXZlbERvY3VtZW50VmFsaWQiOnRydWUsImNyaW1pbmFsUmVjb3JkQXZhaWxhYmxlIjpmYWxzZSwic3RhdHVzQ2FuY2VsbGF0aW9uIjoiY2xlYXIiLCJjcmltaW5hbFNlbnRlbmNlIjp7InNjb3BlIjoiY29tcGxldGUiLCJ0b3RhbFllYXJzIjowLCJwZXJtYW5lbnRXaW5kb3dWZXJpZmllZCI6dHJ1ZSwiY29udmljdGlvbnMiOltdfSwiZ2VuZXJhbFJlZnVzYWwiOnsicmV2aWV3IjoiY2xlYXIiLCJzaXNBbGVydCI6ZmFsc2UsInVjZmVFeGNsdXNpb24iOmZhbHNlfSwiZmVlcyI6eyJjb2x1bW4iOiJsZWZ0IiwiZXhlbXB0aW9uIjoibm9uZSIsInBhaWQiOmZhbHNlfX0sImxvbmdUZXJtIjp7fSwiaW52ZXN0bWVudCI6e30sInJlbmV3YWwiOnt9LCJmcmVlTW92ZW1lbnQiOnt9LCJwYXJ0bmVyIjp7fSwicm91dGUiOiJvdGhlciIsImJpcnRoRGF0ZSI6IjE5OTYtMDQtMDgiLCJwZXJtaXRzIjpbeyJraW5kIjoic3R1ZHkiLCJmcm9tIjoiMjAyMS0wOS0wMSIsInRvIjoiMjAyMi0wOC0zMSJ9LHsia2luZCI6InN0dWR5IiwiZnJvbSI6IjIwMjItMDktMDEiLCJ0byI6IjIwMjMtMDgtMzEifSx7ImtpbmQiOiJ0ZW1wb3JhcnkiLCJmcm9tIjoiMjAyMy0wOS0wMSIsInRvIjoiMjAyNS0wOC0zMSJ9LHsia2luZCI6InRlbXBvcmFyeSIsImZyb20iOiIyMDI1LTA5LTAxIiwidG8iOiIyMDI4LTA4LTMxIn1dLCJ0cmlwcyI6W10sInBlcm1hbmVudE9wZXJhdGlvbiI6ImdyYW50In19"
+  }
+}

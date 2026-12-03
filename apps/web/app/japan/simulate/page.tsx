@@ -8,6 +8,7 @@ import {
   japanFamilyStayAsksOldIntern,
   japanFamilyStayDecisionOn,
   japanFamilyStayInstitution,
+  japanFamilyStayInstitutionOptions,
   japanFamilyStayJoining,
   japanFamilyStayOldIntern,
   japanFamilyStayPendingOn,
@@ -16,6 +17,7 @@ import {
   japanFamilyStaySponsorDate,
   japanFamilyStaySponsorFields,
   japanFamilyStaySponsorOn,
+  japanFamilyStayStudentCriteria,
   japanRevocationAnswersAsOf,
   japanRevocationEvidenceDay,
   japanRevocationEvidenceKeys,
@@ -624,7 +626,16 @@ function JapanStep({ draft: stored, errors, update: save }: StepProps) {
               />
               {japanFamilyStayAsksInstitution(draft) && (
                 <EvidenceFields
-                  fields={[familyStayInstitutionField]}
+                  fields={[
+                    {
+                      ...familyStayInstitutionField,
+                      options: japanFamilyStayInstitutionOptions(draft),
+                      hint:
+                        japanFamilyStayStudentCriteria(draft) === 'current'
+                          ? 'familyStayInstitutionHint'
+                          : 'familyStayHistoricalInstitutionHint',
+                    },
+                  ]}
                   prefix="jp-family-stay"
                   values={{ studentInstitution: familyStayInstitution }}
                   errors={errors}

@@ -1,5 +1,6 @@
 import {
   nzAustralianPrvApplies,
+  nzLaterSameDayDepartureApplies,
   nzMixedReturnDepartures,
   nzPrvCommitmentsApply,
   nzTripAwayOn,
@@ -32,6 +33,7 @@ import {
   nzFieldWindowDate,
   nzFieldWindowEnd,
   nzTaxWindowHistoryKey,
+  nzTripRowFields,
   parentFields,
   partnerFields,
   prvCommitmentFields,
@@ -393,8 +395,14 @@ function prune(
       );
       if (Object.keys(inner).length) kept[field.name] = inner;
     } else if (field.type === 'list') {
-      kept[field.name] = (value as Record_[]).map((row) =>
-        prune(field.fields, row, keepHidden, simulationDate),
+      const rows = value as Record_[];
+      kept[field.name] = rows.map((row) =>
+        prune(
+          nzTripRowFields(field.fields, rows, row),
+          row,
+          keepHidden,
+          simulationDate,
+        ),
       );
     } else {
       kept[field.name] = value;
@@ -714,6 +722,13 @@ export function nzLocationWarning(draft: NzDraft): TranslationKey | undefined {
   if (
     !abroad &&
     locations.includes(false) &&
+    !trips.some(
+      (trip) =>
+        trip.departed === on &&
+        trip.returned === undefined &&
+        trip.laterSameDayDeparture === true &&
+        nzLaterSameDayDepartureApplies(trips, trip),
+    ) &&
     trips.some(({ returned }) => returned === on)
   )
     return 'nz.warning.abroadOnReturn';

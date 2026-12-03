@@ -4,6 +4,7 @@ import {
   australiaGeneralNoFurtherStayField,
   australiaPaperReturnFeeFields,
   australiaPartnerStandardFeeField,
+  australiaVisitorVisaFields,
   type AuFullRequest,
   type AuSubclass,
 } from '@uk-immigration/engine';
@@ -125,6 +126,18 @@ type Errors = Record<string, TranslationKey>;
 
 const allPathways = new Set<string>(AU_FULL_PATHWAYS);
 
+// Old drafts recorded a negative at the lodgement(s) they assessed.
+export function bindLegacyVisitorNonGrants(draft: AustraliaDraft) {
+  return draft.visas?.map((visa) => {
+    if (visa.visitorWaiver !== 'not-waived' || visa.visitorWaiverConfirmedOn)
+      return visa;
+    const dates = australiaVisitorVisaFields(draft, visa).nonGrantDates.filter(
+      validDate,
+    );
+    return { ...visa, visitorWaiverConfirmedOn: dates };
+  });
+}
+
 function checkFields(
   fields: AustraliaField[],
   record: object,
@@ -138,7 +151,12 @@ function checkFields(
     const value = answers[field.name];
     if (
       value === undefined ||
-      (value === '' && field.name !== 'visitorWaiver')
+      (value === '' &&
+        field.type !== 'pathway' &&
+        field.type !== 'boolean' &&
+        field.type !== 'choice' &&
+        field.type !== 'status-date' &&
+        field.type !== 'union-group')
     ) {
       if (required && field.required) errors[id] = 'au.form.required';
       continue;
@@ -291,6 +309,15 @@ export function checkAustraliaStep(
         draft.visas.forEach((visa, i) => {
           if (!isRecord(visa)) return;
           order(`au-visas-${i}-to`, visa.from, visa.to);
+          const confirmed = visa.visitorWaiverConfirmedOn;
+          if (
+            confirmed !== undefined &&
+            (!Array.isArray(confirmed) ||
+              !confirmed.every(
+                (date) => typeof date === 'string' && validDate(date),
+              ))
+          )
+            errors[`au-visas-${i}-visitorWaiver`] = 'au.error.date';
         });
       }
       if (Array.isArray(draft.trips)) {
@@ -517,6 +544,9 @@ export function migrateLegacyAuForm(
     typeof value.simulationDate !== 'string' ||
     typeof value.partner !== 'boolean' ||
     typeof value.hongKong !== 'boolean' ||
+    (value.partnerStream !== undefined &&
+      value.partnerStream !== 'onshore' &&
+      value.partnerStream !== 'offshore') ||
     !Array.isArray(value.visas) ||
     !Array.isArray(value.trips)
   )
@@ -626,17 +656,20 @@ export function decodeAustraliaDraft(
     if (Object.keys(checkAustraliaStep(draft, step, false)).length > 0)
       return undefined;
   }
+  const restored = draft.visas
+    ? { ...draft, visas: bindLegacyVisitorNonGrants(draft) }
+    : draft;
 
   if (draft.completed) {
     for (const { step } of visible) {
       if (Object.keys(checkAustraliaStep(draft, step, true)).length > 0) {
         if (mode === 'show-correction') {
-          return { ...draft, completed: false, step };
+          return { ...restored, completed: false, step };
         }
         return undefined;
       }
     }
   }
 
-  return draft;
+  return restored;
 }

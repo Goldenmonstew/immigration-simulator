@@ -54,6 +54,10 @@ function Question({
   const label = t(`au.field.${field.label}`);
   const hint =
     field.hint && withAustraliaPolicy(t(`au.form.${field.hint}`), locale);
+  const displayedHint =
+    field.type === 'choice' && field.hintDate
+      ? hint?.replace('{lodgementDate}', field.hintDate)
+      : hint;
   const required = !!field.required;
   const marked = label + (required ? ' *' : '');
 
@@ -174,16 +178,9 @@ function Question({
               prefix={`${id}-${i}`}
               errors={errors}
               change={(name, answer) => {
-                const nextRow = updateAnswer(row, name, answer);
-                // Older drafts could date a negative answer. A subsequent
-                // approval needs its own decision date.
                 const updated =
-                  name === 'visitorWaiver' &&
-                  'visitorWaiver' in row &&
-                  row.visitorWaiver === 'not-waived' &&
-                  answer !== 'not-waived'
-                    ? updateAnswer(nextRow, 'visitorWaiverDate', undefined)
-                    : nextRow;
+                  field.editRow?.(row, name, answer) ??
+                  updateAnswer(row, name, answer);
                 set(rows.map((old, idx) => (idx === i ? updated : old)));
               }}
             />
@@ -349,9 +346,10 @@ function Question({
   if (field.type === 'boolean' || field.type === 'choice') {
     const isBool = field.type === 'boolean';
     const selected =
-      value === true ? 'yes' : value === false ? 'no' : String(value ?? '');
+      (field.type === 'choice' ? field.displayValue : undefined) ??
+      (value === true ? 'yes' : value === false ? 'no' : String(value ?? ''));
     return (
-      <Field id={id} label={marked} hint={hint} error={errors[id]}>
+      <Field id={id} label={marked} hint={displayedHint} error={errors[id]}>
         <select
           {...props}
           required={required}

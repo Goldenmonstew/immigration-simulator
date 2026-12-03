@@ -22,8 +22,7 @@ import { newZealandPolicy } from '../lib/new-zealand-policy';
 import { gapRules } from '../lib/gap-summary';
 import { decodeDraft, encodeDraft } from '../lib/share';
 import { readStoredDraft } from '../lib/storage';
-import task161Main from './fixtures/new-zealand-task161-main.json';
-import noFamilyBaseline from './fixtures/new-zealand-task161-no-family-main.json';
+import nzLegacyInputs from './fixtures/new-zealand-legacy-inputs.json';
 
 // Components read the locale through useTranslation; a plain function lets the
 // tests call them outside React and invoke their handlers.
@@ -1230,7 +1229,7 @@ test('task 161 reports the filing conflict while the ordinary variation still re
 });
 
 test('task 161 dates each tax answer independently through edits and legacy shares (RV2.5.5)', () => {
-  const sample = task161Main.reviewCases.find(({ name }) =>
+  const sample = nzLegacyInputs.cases.find(({ name }) =>
     name.includes('IRD evidence'),
   )!;
   const original = sample.draft as NzDraft;
@@ -1307,7 +1306,7 @@ test('task 161 dates each tax answer independently through edits and legacy shar
 });
 
 test('task 170 keeps independent tax answers for two windows and shares only the selected window', () => {
-  const original = task161Main.reviewCases.find(({ name }) =>
+  const original = nzLegacyInputs.cases.find(({ name }) =>
     name.includes('IRD evidence'),
   )!.draft as NzDraft;
   const later = '2026-12-23';
@@ -1502,7 +1501,7 @@ test.each([
 ])(
   'task 161 treats only actual family days as window evidence: $name',
   ({ days, home, before, after }) => {
-    const sample = noFamilyBaseline.draft as NzDraft;
+    const sample = nzLegacyInputs.noFamily.draft as NzDraft;
     const original = withAnswers(sample, {
       resident: {
         ...sample.answers.resident,
@@ -1577,7 +1576,7 @@ test.each([
 );
 
 test('task 161 rechecks family days and employment separately on a new RV2.5.20 window', () => {
-  const sample = task161Main.reviewCases.find(({ name }) =>
+  const sample = nzLegacyInputs.cases.find(({ name }) =>
     name.includes('IRD evidence'),
   )!.draft as NzDraft;
   const original = withAnswers(sample, {
@@ -1841,3 +1840,87 @@ test('task 161 keeps windows anchored to a recorded event when only the simulati
     cleanBankruptcyYearsPeriodEnd: '2026-01-10',
   });
 });
+
+test.each([false, true])(
+  'task 179 accepts a confirmed second departure after a same-day return (dependant: %s)',
+  (dependant) => {
+    const date = '2026-05-01';
+    const open = { departed: date };
+    const closed = { departed: date, returned: date };
+    const start = residentDraft(['prv']);
+    const step = dependant ? 'family' : 'history';
+    const prefix = dependant
+      ? 'nz-common-dependants-0-prvApplication-trips'
+      : 'nz-trips';
+    const draftFor = (trips: NonNullable<NzFullRequest['trips']>) => ({
+      ...(dependant
+        ? withAnswers(start, {
+            common: {
+              ...start.answers.common,
+              dependants: [{ relation: 'partner', prvApplication: { trips } }],
+            },
+          })
+        : withAnswers(start, { trips })),
+      step: stepIndex(step),
+    });
+    const readTrips = (draft?: NzDraft) =>
+      dependant
+        ? draft?.answers.common?.dependants?.[0].prvApplication?.trips
+        : draft?.answers.trips;
+    for (const openFirst of [false, true]) {
+      const openIndex = openFirst ? 0 : 1;
+      const control = `${prefix}-${openIndex}-laterSameDayDeparture`;
+      const place = (row: typeof open) =>
+        openFirst ? [row, closed] : [closed, row];
+      const legacy = draftFor(place(open));
+      const stored = readStoredDraft(nz, legacy)!;
+      expect(readTrips(stored)).toEqual(place(open));
+      expect(nz.validateStep(stored)[`${prefix}-${openIndex}-returned`]).toBe(
+        'nz.error.mixedTripReturn',
+      );
+      const questionnaire = form(stored, step);
+      expect(questionnaire.ids).toContain(control);
+      expect(questionnaire.ids).not.toContain(
+        `${prefix}-${1 - openIndex}-laterSameDayDeparture`,
+      );
+      questionnaire.change(control, 'no');
+      const negative = { ...stored, ...questionnaire.updates.at(-1) };
+      expect(nz.validateStep(negative)).toEqual(nz.validateStep(stored));
+      expect(
+        readTrips(decodeDraft(nz, encodeDraft(nz, negative)))?.[openIndex],
+      ).toHaveProperty('laterSameDayDeparture', false);
+      questionnaire.change(control, 'yes');
+      const confirmed = { ...stored, ...questionnaire.updates.at(-1) };
+      const laterTrip = { ...open, laterSameDayDeparture: true };
+      expect(nz.validateStep(confirmed)).toEqual({});
+      expect(readTrips(decodeDraft(nz, encodeDraft(nz, confirmed)))).toEqual(
+        place(laterTrip),
+      );
+      if (!dependant) {
+        const compare = nz.whatif!;
+        const knobs = compare.initial(confirmed);
+        expect(knobs.lastReturn).toBeUndefined();
+        const lastReturn = '2026-05-02';
+        const changed = compare.apply(confirmed, { ...knobs, lastReturn });
+        const shared = decodeDraft(nz, encodeDraft(nz, changed))!;
+        const returned = { ...laterTrip, returned: lastReturn };
+        expect(readTrips(shared)).toEqual(place(returned));
+        expect(compare.initial(shared).lastReturn).toBe(lastReturn);
+      }
+
+      const overlap = draftFor([
+        laterTrip,
+        { ...closed, returned: '2026-05-02' },
+      ]);
+      expect(form(overlap, step).ids).not.toContain(
+        `${prefix}-0-laterSameDayDeparture`,
+      );
+      expect(nz.validateStep(overlap)).toEqual({
+        [`${prefix}-0-returned`]: 'nz.error.mixedTripReturn',
+      });
+      expect(readTrips(decodeDraft(nz, encodeDraft(nz, overlap)))?.[0]).toEqual(
+        open,
+      );
+    }
+  },
+);

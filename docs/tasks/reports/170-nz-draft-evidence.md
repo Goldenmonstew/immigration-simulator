@@ -35,7 +35,7 @@
 ## 3. 没做或没验证的
 
 - Git 暂存、提交、浏览器验收和 e2e（端口 4542）由统筹执行。
-- `policy-sources/` 对当前会话只读。官方快照 `2026-12-02-nz-inz-request-my-information.html` 保存在 `<scratchpad>`，待复制至来源库，URL 与 SHA-256 已登记为 SRC-705。
+- 官方快照 `2026-12-02-nz-inz-request-my-information.html` 已归档至来源库，SHA-256 与 SRC-705 登记一致（任务 179 核对）。
 - 已被旧版本写回且原答案已缺失的草稿，需要补填对应窗口。
 
 ## 4. 发现与建议

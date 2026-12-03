@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { zhCN } from '../../web/i18n/zh-CN';
 import { completedDraft } from './helpers';
 
 const encoded = Buffer.from(JSON.stringify(completedDraft)).toString(
@@ -16,7 +17,9 @@ test('a shared legacy result opens the same UK assessments', async ({
 
   await page.goto(`/result${fragment}`, { waitUntil: 'commit' });
   await expect(page).toHaveURL(`/uk/result${fragment}`);
-  await expect(page.getByText('已载入分享的情景，可修改输入')).toBeVisible();
+  await expect(
+    page.getByText(zhCN['share.viewing'], { exact: true }),
+  ).toBeVisible();
   await expect(columns).toHaveText(expected, { useInnerText: true });
 });
 
@@ -35,7 +38,9 @@ test('a shared legacy result opens on the first offline visit', async ({
   const suffix = `?from=old%20link${fragment}`;
   await page.goto(`${base}/result${suffix}`, { waitUntil: 'commit' });
   await expect(page).toHaveURL(`${base}/uk/result${suffix}`);
-  await expect(page.getByText('已载入分享的情景，可修改输入')).toBeVisible();
+  await expect(
+    page.getByText(zhCN['share.viewing'], { exact: true }),
+  ).toBeVisible();
   for (const name of ['现行法律', '已公布改革'])
     await expect(page.getByRole('region', { name, exact: true })).toBeVisible();
 });

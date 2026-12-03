@@ -1,4 +1,3 @@
-import { createHash } from 'node:crypto';
 import { afterEach, beforeAll, expect, test, vi } from 'vitest';
 import {
   evaluateIrelandFull,
@@ -15,9 +14,10 @@ import type { PortugalDraft } from '../lib/portugal-draft';
 import { portugalModule as pt } from '../lib/portugal-module';
 import { encodeDraft, linkedResultDraft } from '../lib/share';
 import { draftStorage } from '../lib/storage';
-import oldIreland from './fixtures/ireland-task163-main.json';
-import oldPortugal from './fixtures/portugal-task164-main.json';
-import main from './fixtures/ie-pt-task174-main.json';
+import oldIreland from './fixtures/ireland-task163-inputs.json';
+import oldPortugal from './fixtures/portugal-task164-inputs.json';
+import { expectBaseline, fingerprint } from './baseline';
+import inputs from './fixtures/ie-pt-task174-inputs.json';
 
 const locales = ['en', 'zh-CN'] as const;
 const fragments = ['#s=', '#draft='] as const;
@@ -29,62 +29,102 @@ const denied = {
 };
 const irelandBase = JSON.parse(oldIreland.cases[0].saved) as IrelandDraft;
 const irelandCases = [
-  ...oldIreland.cases.map(({ name, saved }) => [name, JSON.parse(saved) as IrelandDraft] as const),
-  ['denied automatic extension before a long gap', {
-    ...irelandBase,
-    simulationDate: '2023-03-02',
-    ltr: {
-      ...irelandBase.ltr,
-      registeredPeriods: [
-        { ...denied, basis: 'gep', evidence: true },
-        { ...afterGap, basis: 'gep', evidence: true },
-      ],
-      family: {
-        ...irelandBase.ltr?.family,
-        principalQualifyingPeriods: [denied, afterGap],
-        dependentRegisteredPeriods: [
-          { ...denied, dependentResidenceEvidence: { ...gap, starts: gap.from } },
-          { ...afterGap, dependentResidenceEvidence: { ...afterGap, starts: afterGap.from } },
+  ...oldIreland.cases.map(
+    ({ name, saved }) => [name, JSON.parse(saved) as IrelandDraft] as const,
+  ),
+  [
+    'denied automatic extension before a long gap',
+    {
+      ...irelandBase,
+      simulationDate: '2023-03-02',
+      ltr: {
+        ...irelandBase.ltr,
+        registeredPeriods: [
+          { ...denied, basis: 'gep', evidence: true },
+          { ...afterGap, basis: 'gep', evidence: true },
         ],
+        family: {
+          ...irelandBase.ltr?.family,
+          principalQualifyingPeriods: [denied, afterGap],
+          dependentRegisteredPeriods: [
+            {
+              ...denied,
+              dependentResidenceEvidence: { ...gap, starts: gap.from },
+            },
+            {
+              ...afterGap,
+              dependentResidenceEvidence: {
+                ...afterGap,
+                starts: afterGap.from,
+              },
+            },
+          ],
+        },
       },
     },
-  }],
+  ],
 ] satisfies readonly (readonly [string, IrelandDraft])[];
 
-const bothRenewals = oldPortugal.cases.find(({ name }) => name === 'both-renewals')!.draft as PortugalDraft;
+const bothRenewals = oldPortugal.cases.find(
+  ({ name }) => name === 'both-renewals',
+)!.draft as PortugalDraft;
 const exempt = {
   ...bothRenewals,
   renewal: {
     ...bothRenewals.renewal,
-    familyRefugeeSponsor: { recognised: true, assessedOn: bothRenewals.renewal.filedOn },
+    familyRefugeeSponsor: {
+      recognised: true,
+      assessedOn: bothRenewals.renewal.filedOn,
+    },
   },
   investment: {
     ...bothRenewals.investment,
-    familyRefugeeSponsor: { recognised: true, assessedOn: bothRenewals.simulationDate },
+    familyRefugeeSponsor: {
+      recognised: true,
+      assessedOn: bothRenewals.simulationDate,
+    },
   },
 };
 const portugalCases = [
-  ...oldPortugal.cases.map(({ name, draft }) => [name, draft as PortugalDraft] as const),
+  ...oldPortugal.cases.map(
+    ({ name, draft }) => [name, draft as PortugalDraft] as const,
+  ),
   ['ordinary refugee exemption', { ...exempt, targets: ['renewal'] }],
   ['ARI refugee exemption', { ...exempt, targets: ['investment'] }],
-  ['ARI refugee exemption inferred from the card', {
-    ...exempt,
-    completed: false,
-    targets: ['investment'],
-    permits: [...exempt.permits!, { kind: 'golden-visa', from: '2024-01-23' }],
-    investment: { ...exempt.investment, operation: undefined },
-  }],
-  ['both refugee exemptions', { ...exempt, targets: ['investment', 'renewal'] }],
-  ['ordinary exemption alongside a permanent application', {
-    ...exempt, targets: ['renewal', 'permanent'], permanentOperation: 'grant',
-  }],
-  ['ordinary exemption alongside ARI without an exemption', {
-    ...exempt, targets: ['renewal', 'investment'], investment: bothRenewals.investment,
-  }],
+  [
+    'ARI refugee exemption inferred from the card',
+    {
+      ...exempt,
+      completed: false,
+      targets: ['investment'],
+      permits: [
+        ...exempt.permits!,
+        { kind: 'golden-visa', from: '2024-01-23' },
+      ],
+      investment: { ...exempt.investment, operation: undefined },
+    },
+  ],
+  [
+    'both refugee exemptions',
+    { ...exempt, targets: ['investment', 'renewal'] },
+  ],
+  [
+    'ordinary exemption alongside a permanent application',
+    {
+      ...exempt,
+      targets: ['renewal', 'permanent'],
+      permanentOperation: 'grant',
+    },
+  ],
+  [
+    'ordinary exemption alongside ARI without an exemption',
+    {
+      ...exempt,
+      targets: ['renewal', 'investment'],
+      investment: bothRenewals.investment,
+    },
+  ],
 ] satisfies readonly (readonly [string, PortugalDraft])[];
-
-const fingerprint = (result: CountryResult) =>
-  createHash('sha256').update(JSON.stringify(result)).digest('hex');
 
 const ieDirect = (draft: IrelandDraft, locale: Locale) =>
   draft.pathways.map((path) =>
@@ -92,7 +132,11 @@ const ieDirect = (draft: IrelandDraft, locale: Locale) =>
   );
 const ptDirect = (draft: PortugalDraft, locale: Locale) => [
   evaluatePortugalFull({
-    ...draft, route: draft.route!, permits: draft.permits ?? [], trips: draft.trips ?? [], locale,
+    ...draft,
+    route: draft.route!,
+    permits: draft.permits ?? [],
+    trips: draft.trips ?? [],
+    locale,
   }),
 ];
 
@@ -102,15 +146,15 @@ beforeAll(async () => {
   await ptCountry.game.loadCharacter('worker');
 });
 
-type MainCase = (typeof main.portugal)[number];
+type LegacyCase = (typeof inputs.portugal)[number];
 
-function compareMain<D extends CountryDraft, K>(
+function replayLegacy<D extends CountryDraft, K>(
   country: CountryModule<D, K>,
   [name, draft]: readonly [string, D],
-  baseline: MainCase[],
+  cases: LegacyCase[],
   direct: (draft: D, locale: Locale) => CountryResult[],
 ) {
-  const old = baseline.find((entry) => entry.name === name)!;
+  const old = cases.find((entry) => entry.name === name)!;
   const saved = JSON.stringify(draft);
   vi.stubGlobal('localStorage', {
     getItem: (key: string) =>
@@ -119,43 +163,72 @@ function compareMain<D extends CountryDraft, K>(
   });
   const stored = draftStorage(country).draft!;
   expect(stored).toEqual(JSON.parse(saved));
-  expect(locales.map((locale) => fingerprint(country.run(stored, locale)))).toEqual(old.local);
-  expect(locales.map((locale) => direct(draft, locale).map(fingerprint))).toEqual(old.direct);
+  const assess = (draft: D) =>
+    Object.fromEntries(
+      locales.map((locale) => [
+        locale,
+        fingerprint(country.run(draft, locale)),
+      ]),
+    );
+  const [shared, legacy] = fragments.map((prefix) => {
+    const draftFromLink = linkedResultDraft(country, prefix + old.link)?.draft;
+    expect(draftFromLink?.completed).toBe(draft.completed);
+    return assess(draftFromLink!);
+  });
 
-  for (const prefix of fragments) {
-    const shared = linkedResultDraft(country, prefix + old.link)?.draft;
-    expect(shared?.completed).toBe(draft.completed);
-    expect(locales.map((locale) => fingerprint(country.run(shared!, locale)))).toEqual(old.shared);
-  }
-
-  expect(encodeDraft(country, stored)).toBe(old.link);
+  const current = encodeDraft(country, stored);
+  // General renewal housing (art. 78(2)(b)) remains in the Portuguese links.
+  expect(current).toBe(old.link);
+  expectBaseline({
+    saved: assess(stored),
+    shared,
+    legacy,
+    direct: Object.fromEntries(
+      locales.map((locale) => [locale, direct(draft, locale).map(fingerprint)]),
+    ),
+    encoded: fingerprint(current),
+  });
 }
 
-// The fixture keeps the original drafts and links. The Portuguese fingerprints
-// include both general renewal housing checks restored by review181-1/2.
 test.each(irelandCases.map((entry) => ({ name: entry[0], entry })))(
-  'task 174 preserves origin/main Irish checks and old drafts and links: $name',
-  ({ entry }) => compareMain(ie, entry, main.ireland, ieDirect),
+  'baseline ie / engine, old draft and share / $name',
+  ({ entry }) => replayLegacy(ie, entry, inputs.ireland, ieDirect),
 );
 
 test.each(portugalCases.map((entry) => ({ name: entry[0], entry })))(
-  'task 174 reads old Portuguese drafts and links with the corrected general housing baseline: $name',
-  ({ entry }) => compareMain(pt, entry, main.portugal, ptDirect),
+  'baseline pt / task 174 engine, old draft and share / $name',
+  ({ entry }) => replayLegacy(pt, entry, inputs.portugal, ptDirect),
 );
 
-test('task 174 reads origin/main Irish and Portuguese game saves and result links', () => {
-  const storage = new Map(Object.entries(main.game.storage));
+test('baseline ie and pt / task 174 game saves and ending links', () => {
+  const storage = new Map(Object.entries(inputs.game.storage));
   vi.stubGlobal('localStorage', {
     getItem: (key: string) => storage.get(key) ?? null,
     setItem: vi.fn(),
   });
-  expect(ieShell.previewGameSave('gep').state).toEqual(ieCountry.game.newGame('gep', 4, 'en'));
-  expect(ptShell.previewGameSave('worker').state).toEqual(ptCountry.game.newGame('worker', 4, 'en'));
-  const { ieHref, ptHref } = main.game;
-  const ieDraft = linkedResultDraft(ie, ieHref.slice(ieHref.indexOf('#')))!.draft!;
-  const ptDraft = linkedResultDraft(pt, ptHref.slice(ptHref.indexOf('#')))!.draft!;
+  expect(ieShell.previewGameSave('gep').state).toEqual(
+    ieCountry.game.newGame('gep', 4, 'en'),
+  );
+  expect(ptShell.previewGameSave('worker').state).toEqual(
+    ptCountry.game.newGame('worker', 4, 'en'),
+  );
+  const { ieHref, ptHref } = inputs.game;
+  const ieDraft = linkedResultDraft(
+    ie,
+    ieHref.slice(ieHref.indexOf('#')),
+  )!.draft!;
+  const ptDraft = linkedResultDraft(
+    pt,
+    ptHref.slice(ptHref.indexOf('#')),
+  )!.draft!;
   expect(ieDraft.completed).toBe(true);
   expect(ptDraft.completed).toBe(true);
-  expect(locales.map((locale) => fingerprint(ie.run(ieDraft, locale)))).toEqual(main.game.ie);
-  expect(locales.map((locale) => fingerprint(pt.run(ptDraft, locale)))).toEqual(main.game.pt);
+  expectBaseline({
+    ie: Object.fromEntries(
+      locales.map((locale) => [locale, fingerprint(ie.run(ieDraft, locale))]),
+    ),
+    pt: Object.fromEntries(
+      locales.map((locale) => [locale, fingerprint(pt.run(ptDraft, locale))]),
+    ),
+  });
 });

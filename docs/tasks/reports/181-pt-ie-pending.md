@@ -105,3 +105,29 @@
 - 旧永居保留分享在改期到获卡前时可能丢失原有住房证据，`PT-B04` 可能成为 `UNKNOWN`。本机草稿仍可恢复该答项。
 - 手工构造的分享仍可用空字符串 `familyMeasures` 使融入措施检查为 `MET`。
 - SRC-730 的家庭团聚说明位于 PDF 第 12 页，Q15、Q16 位于第 13、14 页，现有登记仍写第 10–12 页。第三轮审核已独立核对第 233 号公报第一系列完整目录，Dáil 的 21 个答复日期尚未逐日重跑。PD-555、PD-560、PD-584 保留挂起。
+
+## 合并 main（任务 177）
+
+### 1. 做了什么
+
+**建议的合并 commit `Test: 合入 main 并重算葡萄牙住房兼容基线（任务 181）`**（PROGRESS 2605，附 `Co-Authored-By: Codex gpt-6.2-sol <noreply@openai.com>`）。在 `7d3c3209` 的合并工作树解决四处冲突，沿用任务 177 的输入夹具与统一快照。普通家庭团聚和 ARI 家属续期的一般住房仍按 SRC-123 art. 78(2)(b)（PDF p66）、SRC-471 art. 63(1)(c)（PDF p22）核对，SRC-689 art. 101(1)–(4)（PDF p5）的团聚条件单独判断。
+
+- 解决 `apps/web/test/fixtures/ie-pt-task174-inputs.json` 的冲突，采用 main 的旧链接和游戏输入。确认删除同目录的 `ie-pt-task174-main.json` 和 `portugal-task164-main.json`。
+- 更新 `apps/web/test/ie-pt-task174-compat.test.ts`、`apps/web/test/portugal-task164-compat.test.ts` 和 `apps/web/test/fixtures/portugal-task164-inputs.json`。保留新链接与原链接逐字节相等，以及旧用例的 `PT-E03`、`PT-D02-HOUSING` 状态断言。
+- 重算 `apps/web/test/__snapshots__/ie-pt-task174-compat.test.ts.snap` 和 `apps/web/test/__snapshots__/portugal-task164-compat.test.ts.snap`，更新 `PROGRESS.md` 和本报告。
+
+### 2. 怎么验证的
+
+- `pnpm baselines:update` 通过 404 项。相对合并父提交，仅任务 164 的 8 条和任务 174 的 14 条葡萄牙快照变化。评估差异来自两类家庭续期恢复的一般住房检查，任务 174 另有 4 个豁免用例的新链接恢复携带一般住房证据。
+- 任务 174 的 21 组葡萄牙和 6 组爱尔兰用例，双语直接评估、本机旧档、`#s=`、`#draft=` 及新分享指纹均与审核通过的分支一致。任务 164 的 8 条变更在两边对照中均与任务 174 对应用例一致，新增的一般住房状态断言全部通过。爱尔兰、游戏、来源链接及其他快照与 main 一致。
+- `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 退出码 0，合计 12,573 项通过（Web 3,463 项），1 项既有引擎测试跳过。
+- `pnpm --filter web build` 退出码 0，生成 84 个静态页面。核对葡萄牙和爱尔兰的问卷、结果与对比 HTML，以及 `sw.js`，导出文件均非空。
+- 全文冲突标记搜索、`git diff MERGE_HEAD --check` 和敏感信息检查通过。Git 索引仅保留原先四条冲突记录。
+
+### 3. 没做或没验证的
+
+- 工作树中的四处冲突已解决。Git 暂存、合并提交和浏览器 e2e 由统筹执行。
+
+### 4. 发现与建议
+
+- 本轮未发现其他合并问题。

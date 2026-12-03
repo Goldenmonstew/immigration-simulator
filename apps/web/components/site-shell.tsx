@@ -7,11 +7,11 @@ import type { ReactNode } from 'react';
 import { useTranslation } from '../i18n/locale';
 import {
   countryPath,
-  nonUkCountries,
   siteCountries,
   sitePagePaths,
 } from '../lib/site-countries';
 import { buildVersion, feedbackUrl } from '../lib/report';
+import { listenForComparisonRenewals } from '../lib/whatif';
 import styles from '../app/site.module.css';
 import game from '../app/uk/game/game.module.css';
 import { asset } from '../lib/asset';
@@ -29,11 +29,9 @@ export function SiteShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const cleanPath = (pathname ?? '/').replace(/\/+$/, '') || '/';
   const isGame = cleanPath === '/game' || cleanPath.endsWith('/game');
-  // Result and comparison URLs can carry a scenario. Non-UK edit links can too.
+  // Result, comparison and edit URLs can carry a scenario fragment.
   const isScenarioPage = ['result', 'simulate', 'whatif'].some((page) =>
-    (page === 'simulate' ? nonUkCountries : siteCountries).some(
-      ({ id }) => cleanPath === countryPath(id, page),
-    ),
+    siteCountries.some(({ id }) => cleanPath === countryPath(id, page)),
   );
   const firstSegment = cleanPath.split('/')[1] ?? '';
   const currentCountry = siteCountries.find(
@@ -51,6 +49,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
     ['en', 'English', 'EN'],
   ] as const;
   useEffect(() => {
+    listenForComparisonRenewals();
     let details: [HTMLDetailsElement, boolean][] | undefined;
     const beforePrint = () => {
       if (details) return;

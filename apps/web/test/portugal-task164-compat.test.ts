@@ -1,4 +1,3 @@
-import { createHash } from 'node:crypto';
 import {
   evaluatePortugalFull,
   type CountryResult,
@@ -9,57 +8,28 @@ import type { PortugalDraft } from '../lib/portugal-draft';
 import { portugalModule as pt } from '../lib/portugal-module';
 import { encodeDraft, linkedResultDraft } from '../lib/share';
 import { draftStorage } from '../lib/storage';
-import baseline from './fixtures/portugal-task164-main.json';
+import { expectBaseline, fingerprint } from './baseline';
+import inputs from './fixtures/portugal-task164-inputs.json';
 
 afterEach(() => vi.unstubAllGlobals());
 
-function fingerprint(result: CountryResult, changed: readonly string[]) {
-  return result.columns[0].pathways.map((path) => {
-    const changes = path.checks.some(
-      ({ id }) =>
-        id !== 'PT-E03' && id !== 'PT-D02-HOUSING' && changed.includes(id),
-    );
-    const unchanged = {
-      ...path,
-      checks: path.checks.filter((check) => !changed.includes(check.id)),
-      // The changed art. 101 checks can affect the summary. The restored
-      // general housing check is MET in these fixtures.
-      ...(changes && {
-        status: null,
-        summary: null,
-        earliestDate: null,
-        pendingDetails: null,
-      }),
-    };
-    return {
-      id: path.id,
-      unchanged: createHash('sha256')
-        .update(JSON.stringify(unchanged))
-        .digest('hex'),
-    };
-  });
-}
-
-function compareMain(
+function checkStatuses(
   result: CountryResult,
-  main: ReturnType<typeof fingerprint>,
-  changes: Record<string, string | undefined>,
+  changes: Record<string, string | undefined> = {},
 ) {
-  expect(fingerprint(result, Object.keys(changes))).toEqual(main);
   const changedChecks = result.columns[0].pathways
     .flatMap(({ checks }) => checks)
     .filter(({ id }) => Object.hasOwn(changes, id));
   expect(
     Object.fromEntries(changedChecks.map(({ id, status }) => [id, status])),
   ).toEqual(changes);
+  return fingerprint(result);
 }
 
-// All stored answers, share fragments and fingerprints are from an isolated
-// export of origin/main. The only handwritten expectations are the changed
-// art. 101 check statuses and the restored general renewal housing checks.
-test.each(baseline.cases)(
-  'task 164 keeps every unaffected Portuguese check from origin/main: $name',
-  ({ name, draft: captured, link, changed, main }) => {
+// Retain the art. 101 expectations and the restored general housing checks.
+test.each(inputs.cases)(
+  'baseline pt / task 164 engine, old draft and share / $name',
+  ({ name, draft: captured, link, changed }) => {
     const draft = captured as PortugalDraft;
     vi.stubGlobal('localStorage', {
       getItem: (key: string) =>
@@ -68,59 +38,60 @@ test.each(baseline.cases)(
     });
     const stored = draftStorage(pt).draft;
     expect(stored).toEqual(draft);
-    const inactiveRenewal = [
-      'historical-ordinary',
-      'ordinary-art-101-4',
-    ].includes(name);
-    const inactiveAri = [
-      'ari-family-renewal-pre-reform',
-      'ari-family-renewal-version-unknown',
-    ].includes(name);
-    if (inactiveRenewal || inactiveAri) {
-      const old = JSON.parse(Buffer.from(link, 'base64url').toString('utf8'));
-      const evidence = inactiveRenewal
-        ? old.draft.renewal
-        : old.draft.investment;
+    const encoded = encodeDraft(pt, stored!);
+    const answerGroup = ['historical-ordinary', 'ordinary-art-101-4'].includes(
+      name,
+    )
+      ? 'renewal'
+      : [
+            'ari-family-renewal-pre-reform',
+            'ari-family-renewal-version-unknown',
+          ].includes(name)
+        ? 'investment'
+        : undefined;
+    if (answerGroup) {
+      const { draft: payload } = JSON.parse(
+        Buffer.from(encoded, 'base64url').toString('utf8'),
+      );
       for (const key of [
         'familyHousing',
         'familyMeasures',
         'familyKnowledgeAccepted',
         'familyMeansWithoutSupport',
       ])
-        delete evidence[key];
-      expect(encodeDraft(pt, stored!)).toBe(
-        Buffer.from(JSON.stringify(old), 'utf8').toString('base64url'),
-      );
-    } else {
-      expect(encodeDraft(pt, stored!)).toBe(link);
+        expect(payload[answerGroup] ?? {}).not.toHaveProperty(key);
     }
     const shared = ['#s=', '#draft='].map(
       (prefix) => linkedResultDraft(pt, prefix + link)?.draft,
     );
     for (const read of shared) expect(read?.completed).toBe(draft.completed);
-    for (const entry of main) {
-      const locale = entry.locale as 'en' | 'zh-CN';
-      compareMain(
-        evaluatePortugalFull({
-          ...draft,
-          route: draft.route!,
-          permits: draft.permits!,
-          trips: draft.trips!,
-          locale,
-        }),
-        entry.direct,
-        changed,
-      );
-      for (const read of [stored, ...shared])
-        compareMain(pt.run(read!, locale), entry.local, changed);
-    }
+    const output = (locale: 'en' | 'zh-CN') => {
+      const direct = evaluatePortugalFull({
+        ...draft,
+        route: draft.route!,
+        permits: draft.permits!,
+        trips: draft.trips!,
+        locale,
+      });
+      return {
+        direct: checkStatuses(direct, changed),
+        saved: checkStatuses(pt.run(stored!, locale), changed),
+        shared: checkStatuses(pt.run(shared[0]!, locale), changed),
+        legacy: checkStatuses(pt.run(shared[1]!, locale), changed),
+      };
+    };
+    expectBaseline({
+      encoded: fingerprint(encoded),
+      en: output('en'),
+      'zh-CN': output('zh-CN'),
+    });
   },
 );
 
 beforeAll(() => ptCountry.game.loadCharacter('worker'));
 
-test('task 164 reads an origin/main Portuguese game save and ending result link', () => {
-  const storage = new Map(Object.entries(baseline.game.storage));
+test('baseline pt / task 164 game save and ending link', () => {
+  const storage = new Map(Object.entries(inputs.game.storage));
   vi.stubGlobal('localStorage', {
     getItem: (key: string) => storage.get(key) ?? null,
     setItem: (key: string, data: string) => storage.set(key, data),
@@ -129,13 +100,11 @@ test('task 164 reads an origin/main Portuguese game save and ending result link'
     ptCountry.game.newGame('worker', 4, 'en'),
   );
 
-  const { href, main } = baseline.game;
+  const { href } = inputs.game;
   const draft = linkedResultDraft(pt, href.slice(href.indexOf('#')))?.draft;
   expect(draft?.completed).toBe(true);
-  for (const entry of main)
-    compareMain(
-      pt.run(draft!, entry.locale as 'en' | 'zh-CN'),
-      entry.result,
-      {},
-    );
+  expectBaseline({
+    en: fingerprint(pt.run(draft!, 'en')),
+    'zh-CN': fingerprint(pt.run(draft!, 'zh-CN')),
+  });
 });
