@@ -1,4 +1,3 @@
-import { createHash } from 'node:crypto';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import type { Locale } from '@uk-immigration/engine';
 import { australiaModule } from '../lib/australia-module';
@@ -17,7 +16,8 @@ import { spainModule } from '../lib/spain-module';
 import { ukModule } from '../lib/uk-module';
 import { unitedStatesModule } from '../lib/united-states-module';
 import { readWhatIfDraft } from '../lib/whatif';
-import baseline from './fixtures/compare-snapshot-main.json';
+import { expectBaseline, fingerprint as digest } from './baseline';
+import inputs from './fixtures/compare-snapshot-inputs.json';
 
 type SampleModule = CountryModule<CountryDraft, never>;
 const countries = {
@@ -50,11 +50,6 @@ afterEach(() => {
 });
 
 const locales = ['en', 'zh-CN'] as const;
-const digest = (value: unknown) =>
-  createHash('sha256')
-    .update(JSON.stringify(value ?? null))
-    .digest('hex');
-
 function resultOutput(
   country: SampleModule,
   locale: Locale,
@@ -108,11 +103,10 @@ function outputs(country: SampleModule, encoded: string, snapshotId: string) {
   );
 }
 
-// Old storage and links, along with each output above, were generated on
-// origin/main (f1757bcb) before making the changes in task 176.
-test.each(baseline.cases)(
-  '$id opens origin/main drafts, shares and comparison snapshots in both languages',
-  ({ id, draft, encoded, snapshotId, expected }) => {
+// Replay legacy local snapshots with no expiry timestamp.
+test.each(inputs.cases)(
+  'baseline $id / result and comparison snapshot compatibility',
+  ({ id, draft, encoded, snapshotId }) => {
     const country = countries[id];
     storage.set(
       `${id}-immigration-draft-v${country.version}`,
@@ -122,12 +116,6 @@ test.each(baseline.cases)(
       `${id}-immigration-comparison-v${country.version}-${snapshotId}`,
       JSON.stringify({ encoded, draft }),
     );
-    const actual = outputs(country, encoded, snapshotId);
-    for (const locale of locales) {
-      const expectedOutputs: Record<string, string> = expected[locale];
-      for (const [kind, output] of Object.entries(actual[locale])) {
-        expect(digest(output), `${locale} ${kind}`).toBe(expectedOutputs[kind]);
-      }
-    }
+    expectBaseline(outputs(country, encoded, snapshotId));
   },
 );

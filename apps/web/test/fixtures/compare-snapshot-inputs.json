@@ -1,0 +1,326 @@
+{
+  "cases": [
+    {
+      "id": "au",
+      "draft": {
+        "version": 1,
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2026-11-30",
+        "pathway": "AU-RRV",
+        "rrv": {
+          "status": "current-pr"
+        }
+      },
+      "encoded": "eyJjb3VudHJ5IjoiYXUiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0zMCIsInBhdGh3YXkiOiJBVS1SUlYiLCJycnYiOnsic3RhdHVzIjoiY3VycmVudC1wciJ9fX0",
+      "snapshotId": "5f638ed5-86aa-49c0-a53a-8c1dd57b2d2a"
+    },
+    {
+      "id": "ca",
+      "draft": {
+        "version": 1,
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2026-11-30",
+        "goals": [
+          "CA-RESIDENCY",
+          "CA-CITIZENSHIP"
+        ],
+        "answers": {
+          "permanentResident": "2020-01-10",
+          "trips": []
+        }
+      },
+      "encoded": "eyJjb3VudHJ5IjoiY2EiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0zMCIsImdvYWxzIjpbIkNBLVJFU0lERU5DWSIsIkNBLUNJVElaRU5TSElQIl0sImFuc3dlcnMiOnsicGVybWFuZW50UmVzaWRlbnQiOiIyMDIwLTAxLTEwIiwidHJpcHMiOltdfX19",
+      "snapshotId": "16ccb3e8-7fed-4ab3-87c6-bf8ad4f65784"
+    },
+    {
+      "id": "de",
+      "draft": {
+        "version": 1,
+        "answerFormat": "explicit",
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2026-11-30",
+        "routes": [
+          "R01",
+          "R02",
+          "R07"
+        ],
+        "common": {},
+        "settlement": {},
+        "mobility": {},
+        "citizenship": {},
+        "fees": {},
+        "birthDate": "1990-06-20",
+        "firstEntry": "2022-05-23",
+        "permits": [
+          {
+            "kind": "skilled",
+            "from": "2022-05-23",
+            "renewing": null
+          }
+        ]
+      },
+      "encoded": "eyJjb3VudHJ5IjoiZGUiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJhbnN3ZXJGb3JtYXQiOiJleHBsaWNpdCIsInN0ZXAiOjAsImNvbXBsZXRlZCI6dHJ1ZSwic2ltdWxhdGlvbkRhdGUiOiIyMDI2LTExLTMwIiwicm91dGVzIjpbIlIwMSIsIlIwMiIsIlIwNyJdLCJiaXJ0aERhdGUiOiIxOTkwLTA2LTIwIiwiZmlyc3RFbnRyeSI6IjIwMjItMDUtMjMiLCJwZXJtaXRzIjpbeyJraW5kIjoic2tpbGxlZCIsImZyb20iOiIyMDIyLTA1LTIzIiwicmVuZXdpbmciOm51bGx9XSwiY29tbW9uIjp7fSwic2V0dGxlbWVudCI6e30sIm1vYmlsaXR5Ijp7fSwiY2l0aXplbnNoaXAiOnt9LCJmZWVzIjp7fX19",
+      "snapshotId": "f9471bc2-cd9b-4b6c-ac90-dbe9b1dd97c7"
+    },
+    {
+      "id": "es",
+      "draft": {
+        "version": 1,
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2026-11-30",
+        "targets": [
+          "L",
+          "N",
+          "E"
+        ],
+        "nationality": {},
+        "residence": {},
+        "mobility": {},
+        "recovery": {},
+        "longTermCard": {},
+        "freeMovement": {},
+        "timeRecordsComplete": true,
+        "trips": [],
+        "route": "general",
+        "permits": [
+          {
+            "from": "2017-01-01",
+            "study": false
+          }
+        ]
+      },
+      "encoded": "eyJjb3VudHJ5IjoiZXMiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0zMCIsInRhcmdldHMiOlsiTCIsIk4iLCJFIl0sIm5hdGlvbmFsaXR5Ijp7fSwicmVzaWRlbmNlIjp7fSwibW9iaWxpdHkiOnt9LCJyZWNvdmVyeSI6e30sImxvbmdUZXJtQ2FyZCI6e30sImZyZWVNb3ZlbWVudCI6e30sInRpbWVSZWNvcmRzQ29tcGxldGUiOnRydWUsInRyaXBzIjpbXSwicm91dGUiOiJnZW5lcmFsIiwicGVybWl0cyI6W3siZnJvbSI6IjIwMTctMDEtMDEiLCJzdHVkeSI6ZmFsc2V9XX19",
+      "snapshotId": "3c3ee753-e025-40c6-ae97-fc0c38517e14"
+    },
+    {
+      "id": "gr",
+      "draft": {
+        "version": 1,
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2026-11-30",
+        "pathways": [
+          "GR-LONG-TERM"
+        ],
+        "birthDate": "1985-04-07",
+        "citizenship": "third-country",
+        "permits": [
+          {
+            "kind": "regular",
+            "from": "2022-06-01"
+          }
+        ]
+      },
+      "encoded": "eyJjb3VudHJ5IjoiZ3IiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0zMCIsInBhdGh3YXlzIjpbIkdSLUxPTkctVEVSTSJdLCJiaXJ0aERhdGUiOiIxOTg1LTA0LTA3IiwiY2l0aXplbnNoaXAiOiJ0aGlyZC1jb3VudHJ5IiwicGVybWl0cyI6W3sia2luZCI6InJlZ3VsYXIiLCJmcm9tIjoiMjAyMi0wNi0wMSJ9XX19",
+      "snapshotId": "fe9a7f29-d750-45c7-b6f5-ff4984328863"
+    },
+    {
+      "id": "ie",
+      "draft": {
+        "version": 1,
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2026-11-30",
+        "pathways": [
+          "IE-NATURALISATION"
+        ],
+        "trips": [],
+        "permissions": [
+          {
+            "kind": "stamp4",
+            "from": "2016-01-01"
+          }
+        ],
+        "dateOfBirth": "1985-01-01"
+      },
+      "encoded": "eyJjb3VudHJ5IjoiaWUiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUsInBhdGh3YXlzIjpbIklFLU5BVFVSQUxJU0FUSU9OIl0sInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0zMCIsImRhdGVPZkJpcnRoIjoiMTk4NS0wMS0wMSIsInBlcm1pc3Npb25zIjpbeyJraW5kIjoic3RhbXA0IiwiZnJvbSI6IjIwMTYtMDEtMDEifV0sInRyaXBzIjpbXX19",
+      "snapshotId": "13f34e96-832e-4b52-8a86-a4769c3d4e93"
+    },
+    {
+      "id": "jp",
+      "draft": {
+        "version": 1,
+        "answerFormat": "explicit",
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2026-11-30",
+        "stayStart": "2014-04-01",
+        "trips": [],
+        "permanentResidence": {
+          "routes": [],
+          "evidence": {}
+        },
+        "naturalisation": {
+          "routes": [],
+          "evidence": {}
+        },
+        "reentry": [
+          {
+            "route": "ordinary",
+            "stayIndefinite": null,
+            "timelyRenewalPending": null,
+            "specialPermanentResident": null,
+            "lawfulStatus": null,
+            "permitVoided": null,
+            "travelDocumentLost": null,
+            "expiryCertificateObtained": null,
+            "excludedStatusOrDetention": null,
+            "inJapanWhenApplying": null,
+            "intendsReturn": null,
+            "passportOrApprovedAlternative": null,
+            "residentCardOrCertificate": null,
+            "permit": {
+              "extensionApproved": null
+            },
+            "onlineConcurrentEligibleApplication": null,
+            "previouslyUsedSingleEntry": null,
+            "consularExtension": null
+          }
+        ]
+      },
+      "encoded": "eyJjb3VudHJ5IjoianAiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJhbnN3ZXJGb3JtYXQiOiJleHBsaWNpdCIsInN0ZXAiOjAsImNvbXBsZXRlZCI6dHJ1ZSwic2ltdWxhdGlvbkRhdGUiOiIyMDI2LTExLTMwIiwic3RheVN0YXJ0IjoiIiwidHJpcHMiOltdLCJwZXJtYW5lbnRSZXNpZGVuY2UiOnsicm91dGVzIjpbXSwiZXZpZGVuY2UiOnt9fSwibmF0dXJhbGlzYXRpb24iOnsicm91dGVzIjpbXSwiZXZpZGVuY2UiOnt9fSwicmVlbnRyeSI6W3sicm91dGUiOiJvcmRpbmFyeSIsInN0YXlJbmRlZmluaXRlIjpudWxsLCJ0aW1lbHlSZW5ld2FsUGVuZGluZyI6bnVsbCwic3BlY2lhbFBlcm1hbmVudFJlc2lkZW50IjpudWxsLCJsYXdmdWxTdGF0dXMiOm51bGwsInBlcm1pdFZvaWRlZCI6bnVsbCwidHJhdmVsRG9jdW1lbnRMb3N0IjpudWxsLCJleHBpcnlDZXJ0aWZpY2F0ZU9idGFpbmVkIjpudWxsLCJleGNsdWRlZFN0YXR1c09yRGV0ZW50aW9uIjpudWxsLCJpbkphcGFuV2hlbkFwcGx5aW5nIjpudWxsLCJpbnRlbmRzUmV0dXJuIjpudWxsLCJwYXNzcG9ydE9yQXBwcm92ZWRBbHRlcm5hdGl2ZSI6bnVsbCwicmVzaWRlbnRDYXJkT3JDZXJ0aWZpY2F0ZSI6bnVsbCwicGVybWl0Ijp7ImV4dGVuc2lvbkFwcHJvdmVkIjpudWxsfSwib25saW5lQ29uY3VycmVudEVsaWdpYmxlQXBwbGljYXRpb24iOm51bGwsInByZXZpb3VzbHlVc2VkU2luZ2xlRW50cnkiOm51bGwsImNvbnN1bGFyRXh0ZW5zaW9uIjpudWxsfV19fQ",
+      "snapshotId": "8b1a56b9-0c58-4509-8429-4596500ab9c4"
+    },
+    {
+      "id": "my",
+      "draft": {
+        "version": 1,
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2026-11-30",
+        "targets": [
+          "cit-naturalisation",
+          "pass-employment"
+        ],
+        "family": {},
+        "evidence": {},
+        "language": {},
+        "was": {},
+        "rep": {},
+        "citizenship": {},
+        "mm2h": {},
+        "work": {},
+        "rpt": {},
+        "deRantau": {},
+        "passes": [],
+        "trips": [],
+        "nationality": "CN",
+        "dateOfBirth": "1985-06-01"
+      },
+      "encoded": "eyJjb3VudHJ5IjoibXkiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0zMCIsInRhcmdldHMiOlsiY2l0LW5hdHVyYWxpc2F0aW9uIiwicGFzcy1lbXBsb3ltZW50Il0sImZhbWlseSI6e30sImV2aWRlbmNlIjp7fSwibGFuZ3VhZ2UiOnt9LCJ3YXMiOnt9LCJyZXAiOnt9LCJjaXRpemVuc2hpcCI6e30sIm1tMmgiOnt9LCJ3b3JrIjp7fSwicnB0Ijp7fSwiZGVSYW50YXUiOnt9LCJkYXRlT2ZCaXJ0aCI6IjE5ODUtMDYtMDEiLCJwYXNzZXMiOltdLCJ0cmlwcyI6W119fQ",
+      "snapshotId": "b66453f9-8ad1-479c-87e1-bf9bc9f9c3ba"
+    },
+    {
+      "id": "nz",
+      "draft": {
+        "version": 1,
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2026-11-30",
+        "goals": [
+          "citizenship"
+        ],
+        "answers": {
+          "dateOfBirth": "1990-01-01",
+          "firstArrival": "2019-01-01",
+          "residentVisa": {
+            "granted": "2020-01-01",
+            "category": "general"
+          },
+          "trips": []
+        }
+      },
+      "encoded": "eyJjb3VudHJ5IjoibnoiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0zMCIsImdvYWxzIjpbImNpdGl6ZW5zaGlwIl0sImFuc3dlcnMiOnsiZGF0ZU9mQmlydGgiOiIxOTkwLTAxLTAxIiwiZmlyc3RBcnJpdmFsIjoiMjAxOS0wMS0wMSIsInJlc2lkZW50VmlzYSI6eyJncmFudGVkIjoiMjAyMC0wMS0wMSIsImNhdGVnb3J5IjoiZ2VuZXJhbCJ9LCJ0cmlwcyI6W119fX0",
+      "snapshotId": "6daf2bea-3165-4094-86d1-ab07eee1fd39"
+    },
+    {
+      "id": "pt",
+      "draft": {
+        "version": 1,
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2026-11-30",
+        "targets": [
+          "permanent"
+        ],
+        "nationality": {},
+        "residence": {},
+        "longTerm": {},
+        "investment": {},
+        "renewal": {},
+        "freeMovement": {},
+        "partner": {},
+        "route": "other",
+        "trips": [],
+        "permits": [
+          {
+            "kind": "temporary",
+            "from": "2015-10-01",
+            "to": "2027-01-22"
+          }
+        ]
+      },
+      "encoded": "eyJjb3VudHJ5IjoicHQiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0zMCIsInRhcmdldHMiOlsicGVybWFuZW50Il0sIm5hdGlvbmFsaXR5Ijp7fSwicmVzaWRlbmNlIjp7fSwibG9uZ1Rlcm0iOnt9LCJpbnZlc3RtZW50Ijp7fSwicmVuZXdhbCI6e30sImZyZWVNb3ZlbWVudCI6e30sInBhcnRuZXIiOnt9LCJyb3V0ZSI6Im90aGVyIiwicGVybWl0cyI6W3sia2luZCI6InRlbXBvcmFyeSIsImZyb20iOiIyMDE1LTEwLTAxIiwidG8iOiIyMDI3LTAxLTIyIn1dLCJ0cmlwcyI6W119fQ",
+      "snapshotId": "dc85b4ae-b70b-4deb-82e9-429363350f04"
+    },
+    {
+      "id": "uk",
+      "draft": {
+        "version": 1,
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2026-11-30",
+        "screening": {
+          "criminality": "no",
+          "breach": "no",
+          "debt": "no"
+        },
+        "timeline": {
+          "dateOfBirth": "1985-03-04",
+          "nationality": "CHN",
+          "episodes": [
+            {
+              "route": "SKILLED_WORKER",
+              "role": "MAIN",
+              "validFrom": "2021-01-01",
+              "validTo": "2031-01-01"
+            }
+          ],
+          "absences": [],
+          "incomeYears": [
+            {
+              "taxYear": "2026-27",
+              "earnings": 51000
+            }
+          ],
+          "benefits": [],
+          "relationships": [],
+          "criminalRecord": [],
+          "immigrationBreaches": []
+        }
+      },
+      "encoded": "eyJjb3VudHJ5IjoidWsiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0zMCIsInNjcmVlbmluZyI6eyJjcmltaW5hbGl0eSI6Im5vIiwiYnJlYWNoIjoibm8iLCJkZWJ0Ijoibm8ifSwidGltZWxpbmUiOnsiZGF0ZU9mQmlydGgiOiIxOTg1LTAzLTA0IiwibmF0aW9uYWxpdHkiOiJDSE4iLCJlcGlzb2RlcyI6W3sicm91dGUiOiJTS0lMTEVEX1dPUktFUiIsInJvbGUiOiJNQUlOIiwidmFsaWRGcm9tIjoiMjAyMS0wMS0wMSIsInZhbGlkVG8iOiIyMDMxLTAxLTAxIn1dLCJhYnNlbmNlcyI6W10sImluY29tZVllYXJzIjpbXSwiYmVuZWZpdHMiOltdLCJyZWxhdGlvbnNoaXBzIjpbXSwiY3JpbWluYWxSZWNvcmQiOltdLCJpbW1pZ3JhdGlvbkJyZWFjaGVzIjpbXX19fQ",
+      "snapshotId": "374d2b59-0e3b-4a05-b3ff-f05fa5f79cf3"
+    },
+    {
+      "id": "us",
+      "draft": {
+        "version": 1,
+        "step": 0,
+        "completed": true,
+        "simulationDate": "2026-11-30",
+        "pathway": "US-NATURALIZATION",
+        "dateOfBirth": "1990-05-01",
+        "permanentResident": "2022-03-01",
+        "conditional": "none",
+        "stateResidenceFrom": "2020-01-01"
+      },
+      "encoded": "eyJjb3VudHJ5IjoidXMiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0zMCIsInBhdGh3YXkiOiJVUy1OQVRVUkFMSVpBVElPTiIsImRhdGVPZkJpcnRoIjoiMTk5MC0wNS0wMSIsInBlcm1hbmVudFJlc2lkZW50IjoiMjAyMi0wMy0wMSIsImNvbmRpdGlvbmFsIjoibm9uZSIsInN0YXRlUmVzaWRlbmNlRnJvbSI6IjIwMjAtMDEtMDEifX0",
+      "snapshotId": "c808bbfc-0436-4b16-b373-5468ecd835f3"
+    }
+  ]
+}

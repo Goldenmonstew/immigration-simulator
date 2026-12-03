@@ -1,0 +1,170 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`baseline us / EB-5 and HR-1 old draft and share / consular EB-5 and H.R. 1 legacy fee date 1`] = `
+{
+  "saved": "94b02a21c0261a065031e38f0349cce11874db8f04925ed4a5d8ecb409140519",
+  "shared": "94b02a21c0261a065031e38f0349cce11874db8f04925ed4a5d8ecb409140519",
+}
+`;
+
+exports[`baseline us / EB-5 and HR-1 old draft and share / consular EB-5 post-switch postmark 1`] = `
+{
+  "saved": "cbf1bad2781a2c08e0a5dc4ec2fbf8d01044edd57877fc3e4fa6207b5c360583",
+  "shared": "cbf1bad2781a2c08e0a5dc4ec2fbf8d01044edd57877fc3e4fa6207b5c360583",
+}
+`;
+
+exports[`baseline us / EB-5 and HR-1 old draft and share / consular EB-5 pre-switch postmark 1`] = `
+{
+  "saved": "3e6844a7d48880f2c4cd933ae1007b3d5de5e3a820f4c87bfc216150a94ccc02",
+  "shared": "3e6844a7d48880f2c4cd933ae1007b3d5de5e3a820f4c87bfc216150a94ccc02",
+}
+`;
+
+exports[`baseline us / EB-5 and HR-1 old draft and share / consular EB-5 standalone postmark 1`] = `
+{
+  "saved": "8087bab08db352a19eab03cb57458d0db59ec5f85fc58428f05e0c9f163663b9",
+  "shared": "8087bab08db352a19eab03cb57458d0db59ec5f85fc58428f05e0c9f163663b9",
+}
+`;
+
+exports[`baseline us / EB-5 and HR-1 old draft and share / family adjustment dates 1`] = `
+{
+  "saved": "90dd75977de2c9d4750c7bd0f1b0921f6c595b9f2d990341f604610ba5c4345b",
+  "shared": "90dd75977de2c9d4750c7bd0f1b0921f6c595b9f2d990341f604610ba5c4345b",
+}
+`;
+
+exports[`baseline us / EB-5 and HR-1 old draft and share / family consular dates 1`] = `
+{
+  "saved": "e7f8fa28b1babcd42d1fe6413fd5e5275cef546e685d85373e9baebfb22dfa13",
+  "shared": "e7f8fa28b1babcd42d1fe6413fd5e5275cef546e685d85373e9baebfb22dfa13",
+}
+`;
+
+exports[`baseline us / EB-5 and HR-1 old draft and share / mixed EB-5 and I-485 date 1`] = `
+{
+  "saved": "6e878753da38fb7a50da9f3240fb8ca3afb0f8b0f888bfa6d05a0263a4a4702c",
+  "shared": "6e878753da38fb7a50da9f3240fb8ca3afb0f8b0f888bfa6d05a0263a4a4702c",
+}
+`;
+
+exports[`baseline us / EB-5 old share assessment / EB-5 legacy amendment answer after the … 1`] = `"3d60212e037688e6ad8a0121798ffd3560ba63493afaaf2799f03847ceb6e694"`;
+
+exports[`baseline us / EB-5 old share assessment / EB-5 legacy amendment answer before the… 1`] = `"5c00bfa19e71e4f0f5c4c121ac04e6254a369b5ef6c92ced772a0dc2fb17e570"`;
+
+exports[`baseline us / EB-5 old share assessment / I-526 standalone after the rule 1`] = `"bd457cfac7839719f9f005935fcd2629b26f44bbc54de2d225d105f7dd3c3c1a"`;
+
+exports[`baseline us / EB-5 old share assessment / I-526E initial after the rule 1`] = `"98fa5bde57b8e77e54533e7b85d108158ae4f1ed6458a97694fc47daff9e6f81"`;
+
+exports[`baseline us / EB-5 old share assessment / I-526E initial before the rule 1`] = `"15a7452f65cd959a368d45ee0bf798c9493892d631d906c626d5b9705794ec9d"`;
+
+exports[`baseline us / EB-5 old share assessment / I-829 paper receipt crosses the switch 1`] = `"bc0db60d61c1c010c44c00f972628795fa4f6bdab54a570b3dd8e80ce93a4a9c"`;
+
+exports[`baseline us / EB-5 old share assessment / I-829 same-side receipt after the switch 1`] = `"9925a82b07fa42b261551ed662d4eff3425fbf9255c136181202a1080a55c0f5"`;
+
+exports[`baseline us / EB-5 old share assessment / I-829 same-side receipt before the swit… 1`] = `"a0119d542ae37fb6c894e4b8ba62dac6430c9535a037f0ad3febb4f237a57249"`;
+
+exports[`baseline us / EB-5 old share assessment / I-829 separate before the rule 1`] = `"cbede4e314abcad5f406135ffac165adac3caa123eb0637341152b03c6ac4d1c"`;
+
+exports[`baseline us / EB-5 old share assessment / I-829 separate on the effective date 1`] = `"1001dbaa8659c2fb8ccaf1783b76b95527db8004f84aa30b4b4c4dca9e98ee85"`;
+
+exports[`baseline us / EB-5 old share assessment / I-829 separate without a principal date 1`] = `"a1ecd32e3ac701709e7759e00342d09d4c017a2521897b16b4f48bd8530cd2d2"`;
+
+exports[`baseline us / EB-5 old share assessment / I-829 with a known pre-switch postmark 1`] = `"043f2163b2737079345c362f76ab2cde380799c16671c11e69ab5a6edae46c16"`;
+
+exports[`baseline us / pre-212(e) input, draft and share / employment / adjustment planned concurr… 1`] = `
+{
+  "input": "9527941275893d170fff2370061f531df99a3575c06f1ba956df709275ebc609",
+  "saved": "9527941275893d170fff2370061f531df99a3575c06f1ba956df709275ebc609",
+  "shared": "9527941275893d170fff2370061f531df99a3575c06f1ba956df709275ebc609",
+}
+`;
+
+exports[`baseline us / pre-212(e) input, draft and share / employment / adjustment recorded portab… 1`] = `
+{
+  "input": "3496479c22096bb39a792482344639f4b7227dfe4ada74d3a05b77751da7e621",
+  "saved": "3496479c22096bb39a792482344639f4b7227dfe4ada74d3a05b77751da7e621",
+  "shared": "3496479c22096bb39a792482344639f4b7227dfe4ada74d3a05b77751da7e621",
+}
+`;
+
+exports[`baseline us / pre-212(e) input, draft and share / employment / adjustment unavailable at … 1`] = `
+{
+  "input": "b82d768e3f3d24f31d9dedf9a4467e1ef507c463dec0d83f64db0aad59274636",
+  "saved": "b82d768e3f3d24f31d9dedf9a4467e1ef507c463dec0d83f64db0aad59274636",
+  "shared": "b82d768e3f3d24f31d9dedf9a4467e1ef507c463dec0d83f64db0aad59274636",
+}
+`;
+
+exports[`baseline us / pre-212(e) input, draft and share / employment / consular future NVC openin… 1`] = `
+{
+  "input": "5a78b540d3e31f79cd7358d1641c749ea64a0be49f163a48e8130cb2ff1ffa27",
+  "saved": "5a78b540d3e31f79cd7358d1641c749ea64a0be49f163a48e8130cb2ff1ffa27",
+  "shared": "5a78b540d3e31f79cd7358d1641c749ea64a0be49f163a48e8130cb2ff1ffa27",
+}
+`;
+
+exports[`baseline us / pre-212(e) input, draft and share / employment / consular historical interv… 1`] = `
+{
+  "input": "e9c87c93edeabfcb4d2a49a77f7da8395d3634db7f62475aeeb965309035c6ea",
+  "saved": "e9c87c93edeabfcb4d2a49a77f7da8395d3634db7f62475aeeb965309035c6ea",
+  "shared": "e9c87c93edeabfcb4d2a49a77f7da8395d3634db7f62475aeeb965309035c6ea",
+}
+`;
+
+exports[`baseline us / pre-212(e) input, draft and share / employment / consular interview only 1`] = `
+{
+  "input": "e9c87c93edeabfcb4d2a49a77f7da8395d3634db7f62475aeeb965309035c6ea",
+  "saved": "e9c87c93edeabfcb4d2a49a77f7da8395d3634db7f62475aeeb965309035c6ea",
+  "shared": "e9c87c93edeabfcb4d2a49a77f7da8395d3634db7f62475aeeb965309035c6ea",
+}
+`;
+
+exports[`baseline us / pre-212(e) input, draft and share / family / adjustment planned paper recei… 1`] = `
+{
+  "input": "cf91fe2513f4bdfae1190c0dc87c046e44423d97ac963923ab2277a1c3037c39",
+  "saved": "cf91fe2513f4bdfae1190c0dc87c046e44423d97ac963923ab2277a1c3037c39",
+  "shared": "cf91fe2513f4bdfae1190c0dc87c046e44423d97ac963923ab2277a1c3037c39",
+}
+`;
+
+exports[`baseline us / pre-212(e) input, draft and share / family / adjustment recorded receipt an… 1`] = `
+{
+  "input": "5f4be852e260929a0d9db26d05320534171aae543522343b947adc8e9a81d175",
+  "saved": "5f4be852e260929a0d9db26d05320534171aae543522343b947adc8e9a81d175",
+  "shared": "5f4be852e260929a0d9db26d05320534171aae543522343b947adc8e9a81d175",
+}
+`;
+
+exports[`baseline us / pre-212(e) input, draft and share / family / adjustment visa unavailable at… 1`] = `
+{
+  "input": "0d9e6e7b9a99ee483b5adc397267ae1d954862df50a024fc60585edbf021b978",
+  "saved": "0d9e6e7b9a99ee483b5adc397267ae1d954862df50a024fc60585edbf021b978",
+  "shared": "0d9e6e7b9a99ee483b5adc397267ae1d954862df50a024fc60585edbf021b978",
+}
+`;
+
+exports[`baseline us / pre-212(e) input, draft and share / family / consular decision only 1`] = `
+{
+  "input": "462465fe1196fdee1ba17d9973ce0c5b76240aea004e9d7baa36b32f13fdcd56",
+  "saved": "462465fe1196fdee1ba17d9973ce0c5b76240aea004e9d7baa36b32f13fdcd56",
+  "shared": "462465fe1196fdee1ba17d9973ce0c5b76240aea004e9d7baa36b32f13fdcd56",
+}
+`;
+
+exports[`baseline us / pre-212(e) input, draft and share / family / consular historical interview … 1`] = `
+{
+  "input": "f65bfbcd9814a585e9265a0028870c304cb27a670c27c0cb24ba271156e62d07",
+  "saved": "f65bfbcd9814a585e9265a0028870c304cb27a670c27c0cb24ba271156e62d07",
+  "shared": "f65bfbcd9814a585e9265a0028870c304cb27a670c27c0cb24ba271156e62d07",
+}
+`;
+
+exports[`baseline us / pre-212(e) input, draft and share / family / consular same-day NVC opening … 1`] = `
+{
+  "input": "fb81f574d98787f6627a2b63f8a5f05d0762bd0a983cec924bbb07a465c1a87f",
+  "saved": "fb81f574d98787f6627a2b63f8a5f05d0762bd0a983cec924bbb07a465c1a87f",
+  "shared": "fb81f574d98787f6627a2b63f8a5f05d0762bd0a983cec924bbb07a465c1a87f",
+}
+`;
