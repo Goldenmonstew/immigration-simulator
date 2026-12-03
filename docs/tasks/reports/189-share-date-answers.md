@@ -32,3 +32,30 @@
 ## 4. 发现与建议
 
 - 已经生成且未携带相关确认的旧链接仍可评估。若接收方改期后缺少证据，需补答，或由发送方从仍有确认的原草稿重新分享。
+
+## 审核修正（review189-1）
+
+### 1. 做了什么
+
+**建议的 commit** · `Fix: 限定新西兰随同人日期确认的分享范围（review189-1）`
+
+- 仅选伴侣居留时，分享省略随同人的 PRV 同日再次离境确认。选 PRV 时，仅保留引擎实际评估行程的伴侣或子女的确认。问卷确认题、同日行程冲突校验和分享复用引擎条件。本机草稿保留答复，符合条件的分享仍携带原确认日期。
+- 沿用 SRC-072 RV1.20(a)–(b) 及同表伴侣示例。行程顺序证据不足继续按 SRC-676 RV2.5(a)(ii)、RV2.5.1 和 SRC-679 RV1.15.5 输出 `UNKNOWN`，已更新 PD-563 的分享范围说明。
+- 文件为 `apps/web/app/new-zealand/simulate/{nz-fields,page}.tsx`、`apps/web/lib/new-zealand-{draft,fields}.ts`、`apps/web/test/new-zealand-questionnaire.test.tsx`、`packages/engine/src/{index,new-zealand-resident}.ts`、`docs/pending-details.md`、`PROGRESS.md` 第 2743 条和本任务报告。
+
+### 2. 怎么验证的
+
+- `review189-1 shares confirmations only for assessed PRV itineraries` 修正前复现载荷泄漏，修正后通过。表驱动覆盖所选路径、关系、原申请角色、已持 PRV、明确的「是」和「否」、本机草稿与两种链接的结果及对比回读。新西兰问卷和兼容性共 126 项通过。
+- 用 `origin/main` 的 `b58f4067` 为 600 组样本生成旧草稿和旧链接。6,000 份双语评估逐项一致，新生成链接回读也与主线结果一致。
+- 三份 INZ 原文快照的 SHA-256 与来源登记一致。
+- `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 通过。Vitest 通过 12,744 项、跳过 1 项，仓库脚本通过 34 项。
+- `pnpm --filter web... --workspace-concurrency=1 build` 通过，生成 84 个静态页面。新西兰问卷、结果和对比页的 HTML 均存在且非空。
+- `git diff --check` 和 `node scripts/check-sensitive.mjs --all` 通过。
+
+### 3. 没做或没验证的
+
+Git 暂存、提交、浏览器验收和 e2e 由统筹执行。
+
+### 4. 发现与建议
+
+从省略确认的链接加选 PRV，或更正随同关系使该成员纳入评估后，接收方需要补答对应日期的确认。

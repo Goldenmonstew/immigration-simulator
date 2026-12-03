@@ -1380,7 +1380,12 @@ test.each([false, true])(
         ? withAnswers(draft, {
             common: {
               ...draft.answers.common,
-              dependants: [{ relation: 'partner', prvApplication: { trips } }],
+              dependants: [
+                {
+                  relation: 'partner',
+                  prvApplication: { prv: { role: 'independent' }, trips },
+                },
+              ],
             },
           })
         : withAnswers(draft, { trips });
@@ -1424,7 +1429,12 @@ test.each([false, true])(
         ? withAnswers(draft, {
             common: {
               ...draft.answers.common,
-              dependants: [{ relation: 'partner', prvApplication: { trips } }],
+              dependants: [
+                {
+                  relation: 'partner',
+                  prvApplication: { prv: { role: 'independent' }, trips },
+                },
+              ],
             },
           })
         : withAnswers(draft, { trips });
@@ -1859,7 +1869,12 @@ test.each([false, true])(
         ? withAnswers(start, {
             common: {
               ...start.answers.common,
-              dependants: [{ relation: 'partner', prvApplication: { trips } }],
+              dependants: [
+                {
+                  relation: 'partner',
+                  prvApplication: { prv: { role: 'independent' }, trips },
+                },
+              ],
             },
           })
         : withAnswers(start, { trips })),
@@ -1946,7 +1961,12 @@ test.each([false, true])(
         ? withAnswers(start, {
             common: {
               ...start.answers.common,
-              dependants: [{ relation: 'partner', prvApplication: { trips } }],
+              dependants: [
+                {
+                  relation: 'partner',
+                  prvApplication: { prv: { role: 'independent' }, trips },
+                },
+              ],
             },
           })
         : withAnswers(start, { trips })),
@@ -2038,7 +2058,10 @@ describe.each(
               common: {
                 ...start.answers.common,
                 dependants: [
-                  { relation: 'partner', prvApplication: { trips } },
+                  {
+                    relation: 'partner',
+                    prvApplication: { prv: { role: 'independent' }, trips },
+                  },
                 ],
               },
             })
@@ -2177,6 +2200,100 @@ describe.each(
         expect(nz.run(compared, 'en')).toEqual(nz.run(reopened, 'en'));
       }
     });
+  },
+);
+
+test.each([
+  { goals: ['partner'], held: false, assessed: false },
+  { goals: ['travel'], held: false, assessed: false },
+  { goals: ['prv'], held: true, assessed: false },
+  { goals: ['prv'], held: false, assessed: true },
+  { goals: ['prv', 'partner'], held: false, assessed: true },
+] satisfies { goals: NzDraft['goals']; held: boolean; assessed: boolean }[])(
+  'review189-1 shares confirmations only for assessed PRV itineraries ($goals, already held: $held)',
+  ({ goals, held, assessed }) => {
+    const departed = '2026-05-01';
+    const start = residentDraft(goals);
+    const roles = [
+      'independent',
+      'linked',
+      'principal',
+      'independent-review',
+      undefined,
+    ] as const;
+    const entries = (['partner', 'child', 'other', undefined] as const).flatMap(
+      (relation) =>
+        roles.map((role) => {
+          const answer = role === 'linked';
+          const history = { [departed]: answer, '2026-04-01': !answer };
+          return {
+            answer,
+            history,
+            member: {
+              relation,
+              prvApplication: {
+                prv: { role },
+                trips: [
+                  { departed, returned: departed },
+                  { departed, laterSameDayDeparture: history },
+                ],
+              },
+            },
+            included:
+              assessed &&
+              (relation === 'partner' || relation === 'child') &&
+              role !== undefined &&
+              role !== 'independent-review',
+          };
+        }),
+    );
+    const draft = withAnswers(start, {
+      permanentResidentVisa: held ? start.simulationDate : undefined,
+      common: {
+        ...start.answers.common,
+        dependants: entries.map(({ member }) => member),
+      },
+    });
+    const local = readStoredDraft(nz, JSON.parse(JSON.stringify(draft)))!;
+    const encoded = encodeDraft(nz, local);
+    const payload = JSON.parse(Buffer.from(encoded, 'base64url').toString())
+      .draft as NzDraft;
+    const readbacks = ['#s=', '#draft='].flatMap((prefix) => [
+      linkedResultDraft(nz, prefix + encoded)!.draft!,
+      readWhatIfDraft(nz, prefix + encoded).draft!,
+    ]);
+    const questionnaire = form(local, 'family');
+    const validation = nz.validateStep({ ...local, step: stepIndex('family') });
+    entries.forEach(({ answer, history, included }, index) => {
+      const confirmation = (input: NzDraft) =>
+        input.answers.common!.dependants![index].prvApplication!.trips![1]
+          .laterSameDayDeparture;
+      const trip = `nz-common-dependants-${index}-prvApplication-trips-1`;
+      expect(confirmation(local)).toEqual(history);
+      for (const input of [payload, ...readbacks]) {
+        expect(confirmation(input)).toEqual(included ? history : undefined);
+      }
+      const field = questionnaire.byId(`${trip}-laterSameDayDeparture`);
+      expect(field?.props.value).toBe(
+        included ? (answer ? 'yes' : 'no') : undefined,
+      );
+      expect(validation[`${trip}-returned`]).toBe(
+        included && !answer ? 'nz.error.mixedTripReturn' : undefined,
+      );
+    });
+    for (const locale of ['en', 'zh-CN'] as const) {
+      const result = nz.run(local, locale);
+      for (const input of readbacks)
+        expect(nz.run(input, locale)).toEqual(result);
+    }
+    if (goals.length === 1 && goals[0] === 'partner') {
+      const reopened: NzDraft = { ...local, goals: ['partner', 'prv'] };
+      const first = 'nz-common-dependants-0-prvApplication-trips-1';
+      expect(
+        form(reopened, 'family').byId(`${first}-laterSameDayDeparture`)?.props
+          .value,
+      ).toBe('no');
+    }
   },
 );
 

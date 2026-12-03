@@ -162,11 +162,12 @@ export function nzTripRowFields(
   fields: NzField[],
   rows: readonly Answers[],
   row: Answers,
+  showConfirmation: boolean,
 ) {
   return fields.filter(
     ({ name }) =>
       name !== 'laterSameDayDeparture' ||
-      nzLaterSameDayDepartureApplies(rows, row),
+      (showConfirmation && nzLaterSameDayDepartureApplies(rows, row)),
   );
 }
 

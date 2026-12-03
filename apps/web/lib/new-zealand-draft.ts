@@ -1,5 +1,8 @@
 import {
+  nzAlreadyHoldsPrv,
   nzAustralianPrvApplies,
+  nzJointPrvAssessesMemberRole,
+  nzJointPrvIncludesMember,
   nzLaterSameDayDepartureAnswer,
   nzMixedReturnDepartures,
   nzPrvCommitmentsApply,
@@ -342,6 +345,37 @@ function answerTree(): NzField[] {
 }
 const tree = answerTree();
 
+// The principal's trip questions stay available. Each dependant gets their
+// own scope when descending into the dependants list.
+export type TripConfirmationScope = boolean | ((member: Record_) => boolean);
+
+export function nzDependantTripConfirmation(
+  { goals, answers, simulationDate }: Pick<
+    NzDraft,
+    'goals' | 'answers' | 'simulationDate'
+  >,
+) {
+  const jointPrv =
+    goals.includes('prv') &&
+    !nzAlreadyHoldsPrv(answers.permanentResidentVisa, simulationDate);
+  return (member: Record_) =>
+    jointPrv &&
+    nzJointPrvIncludesMember(member.relation) &&
+    nzJointPrvAssessesMemberRole(
+      recordAt(member, ['prvApplication', 'prv']).role,
+    );
+}
+
+export function nzTripConfirmationForRow(
+  scope: TripConfirmationScope,
+  list: string,
+  row: Record_,
+): TripConfirmationScope {
+  return list === 'dependants' && typeof scope === 'function'
+    ? scope(row)
+    : scope;
+}
+
 const visible = (field: NzField, record: Record_) =>
   !field.when || field.when(record);
 
@@ -362,7 +396,7 @@ function prune(
   record: Record_,
   keepHidden = false,
   simulationDate?: string,
-  tripHistory?: 'principal' | 'all',
+  tripConfirmation: TripConfirmationScope = true,
 ): Record_ {
   const kept: Record_ = {};
   for (const field of fields) {
@@ -392,29 +426,28 @@ function prune(
         value as Record_,
         keepHidden,
         simulationDate,
-        tripHistory,
+        tripConfirmation,
       );
       if (Object.keys(inner).length) kept[field.name] = inner;
     } else if (field.type === 'list') {
       const rows = value as Record_[];
-      const rowHistory =
-        field.name === 'dependants' && tripHistory === 'principal'
-          ? undefined
-          : tripHistory;
       kept[field.name] = rows.map((row) => {
         const inner = prune(
           field.fields,
           row,
           keepHidden,
           simulationDate,
-          rowHistory,
+          nzTripConfirmationForRow(tripConfirmation, field.name, row),
         );
         if (field.name !== 'trips') return inner;
+        if (tripConfirmation === false) {
+          delete inner.laterSameDayDeparture;
+          return inner;
+        }
         const { departed, laterSameDayDeparture } = row;
         if (
           isRecord(laterSameDayDeparture) &&
-          (keepHidden ||
-            (tripHistory && Object.keys(laterSameDayDeparture).length))
+          (keepHidden || Object.keys(laterSameDayDeparture).length)
         )
           return inner;
         // Bind a legacy answer to the saved day before any itinerary row is edited.
@@ -466,7 +499,7 @@ export function activeNzAnswers(draft: NzDraft): NzDraft {
       answers as Record_,
       false,
       draft.simulationDate,
-      draft.goals.includes('prv') ? 'all' : 'principal',
+      nzDependantTripConfirmation(draft),
     ) as NzAnswers,
   };
 }
@@ -494,6 +527,7 @@ function checkFields(
   enforceRequired = fields.some(
     (field) => visible(field, record) && record[field.name] !== undefined,
   ),
+  tripConfirmation: TripConfirmationScope = true,
 ) {
   for (const field of fields) {
     if (!visible(field, record)) continue;
@@ -524,13 +558,22 @@ function checkFields(
     switch (field.type) {
       case 'group':
         if (!isRecord(value)) invalid();
-        else checkFields(field.fields, value, id, errors, validate);
+        else
+          checkFields(
+            field.fields,
+            value,
+            id,
+            errors,
+            validate,
+            undefined,
+            tripConfirmation,
+          );
         break;
       case 'list':
         if (!Array.isArray(value)) invalid();
         else {
           const mixed =
-            validate && field.name === 'trips'
+            validate && field.name === 'trips' && tripConfirmation !== false
               ? nzMixedReturnDepartures(validNzTrips(value))
               : undefined;
           value.forEach((row, i) => {
@@ -544,6 +587,7 @@ function checkFields(
               errors,
               validate,
               true,
+              nzTripConfirmationForRow(tripConfirmation, field.name, row),
             );
             if (
               validate &&
@@ -702,6 +746,7 @@ function conflicts(draft: NzDraft, key: string, errors: Errors) {
 
 function checkStep(draft: NzDraft, step: number, validate: boolean) {
   const errors: Errors = {};
+  const tripConfirmation = nzDependantTripConfirmation(draft);
   if (step === 0 && validate) {
     if (!validDate(draft.simulationDate))
       errors['nz-simulationDate'] = 'nz.error.date';
@@ -717,6 +762,7 @@ function checkStep(draft: NzDraft, step: number, validate: boolean) {
       errors,
       validate,
       path.length > 0 ? undefined : true,
+      tripConfirmation,
     );
   }
   const { answers } = draft;
@@ -885,14 +931,15 @@ function decodeNzDraftValue(
     completed: value.completed,
     simulationDate: value.simulationDate,
     goals: nzGoals.filter((goal) => (value.goals as unknown[]).includes(goal)),
-    answers: prune(
-      tree,
-      answers,
-      keepHidden,
-      keepHidden ? undefined : value.simulationDate,
-      value.goals.includes('prv') ? 'all' : 'principal',
-    ) as NzAnswers,
+    answers: answers as NzAnswers,
   };
+  draft.answers = prune(
+    tree,
+    answers,
+    keepHidden,
+    keepHidden ? undefined : draft.simulationDate,
+    keepHidden ? true : nzDependantTripConfirmation(draft),
+  ) as NzAnswers;
   // Old completed drafts and links can contain mixed return records.
   // Keep them readable so the engine can explain the conflict.
   if (
