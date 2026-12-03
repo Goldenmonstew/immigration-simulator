@@ -1173,11 +1173,22 @@ const messages = {
   ],
   'us.field.travelForm': ['出行证件申请', 'Travel document application'],
   'us.field.hr1': ['H.R. 1 附加费项目', 'H.R. 1 fee item'],
-  'us.field.pendingI485AdvanceParole': [
-    '持待决 I-485 临时出境后以 advance parole 返美',
-    'Returning on advance parole after temporary travel with a pending I-485',
+  'us.field.paroleGrantedOn': [
+    '本次实际获准假释的日期',
+    'Date of the actual parole grant being assessed',
   ],
-
+  'us.hint.paroleGrantedOn': [
+    '填本次获准假释的日期。若尚未获准或日期不确定，请留空。',
+    'Enter the date of this grant of parole. Leave it blank if parole has yet to be granted or you are unsure of the date.',
+  ],
+  'us.field.paroleAdjustmentReturn': [
+    '本次是否在临时旅行后返美时获准假释，且你在当时是依据 INA §245 合法提出调整身份申请的人？',
+    'Was this grant of parole on your return to the U.S. after temporary travel abroad, and were you a lawful applicant for adjustment of status under INA §245 at the time?',
+  ],
+  'us.hint.paroleAdjustmentReturn': [
+    '只按上面日期的这次假释回答。两项都满足选“是”，确定有任一项不满足选“否”。如无法确认，请留空。旧旅行文件或返美答项须重新确认。',
+    'Answer only for the grant on the date above. Select Yes if both conditions apply and No if either is known to be false. Leave it blank if unsure. Confirm again if you answered an earlier travel-document or return question.',
+  ],
   'us.hint.simulationDate': [
     '按这一天判断能否递交或返美，默认今天。',
     'Eligibility to file or return is tested on this date. It starts as today.',

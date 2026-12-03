@@ -11,6 +11,7 @@ import {
   screeningKeys,
   shortCircuitKeys,
   steps,
+  ukStudentFundsInputErrors,
   validDate,
 } from './questionnaire';
 
@@ -117,7 +118,15 @@ const rowChecks: Record<string, (row: Row) => boolean> = {
     dateField(row.validFrom) &&
     dateField(row.validTo) &&
     optional(row.socCode, (v) => typeof v === 'string') &&
-    optional(row.salary, amount),
+    optional(row.salary, amount) &&
+    optional(
+      row.studentFunds,
+      (value) =>
+        !!value &&
+        typeof value === 'object' &&
+        !Array.isArray(value) &&
+        Object.keys(ukStudentFundsInputErrors(value)).length === 0,
+    ),
   absences: (row) => dateField(row.from) && dateField(row.to),
   incomeYears: (row) =>
     typeof row.taxYear === 'string' &&

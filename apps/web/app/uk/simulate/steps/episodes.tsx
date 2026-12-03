@@ -11,6 +11,7 @@ import styles from '../../../simulate/form.module.css';
 import type { FormKit } from '../form-kit';
 import { Field } from '../../../simulate/field';
 import { sourceUrls } from '../../../../lib/sources';
+import { StudentFundsFields } from './student-funds';
 
 export function EpisodesStep({ form }: { form: FormKit }) {
   const {
@@ -118,6 +119,7 @@ export function EpisodesStep({ form }: { form: FormKit }) {
                 </select>
               </Field>
             )}
+            <StudentFundsFields form={form} episode={episode} index={index} />
             {episode.route === 'GLOBAL_TALENT' && episode.role === 'MAIN' && (
               <>
                 <Field

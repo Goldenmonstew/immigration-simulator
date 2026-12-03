@@ -50,6 +50,40 @@ export function usesUsHr1FilingOn(
   );
 }
 
+type ParoleFeeRequest = Pick<
+  Partial<UsFullRequest>,
+  'pathway' | 'conditional' | 'fees'
+>;
+
+export function usesUsParoleFee({
+  pathway,
+  conditional,
+  fees,
+}: ParoleFeeRequest) {
+  return (
+    !!pathway &&
+    !(pathway === 'US-CONDITIONS' && conditional === 'none') &&
+    fees?.hr1 === 'parole'
+  );
+}
+
+function usParoleFeeAppliesOn(grantedOn?: IsoDate) {
+  return grantedOn ? grantedOn >= v.hr1ParoleEffective.value : undefined;
+}
+
+export const usesUsParoleAdjustmentReturn = (request: ParoleFeeRequest) =>
+  usesUsParoleFee(request) &&
+  usParoleFeeAppliesOn(request.fees?.paroleGrantedOn) === true;
+
+export function usParoleAdjustmentReturnAnswer(request: ParoleFeeRequest) {
+  const { fees } = request;
+  if (
+    usesUsParoleAdjustmentReturn(request) &&
+    fees?.paroleAdjustmentReturnOn === fees?.paroleGrantedOn
+  )
+    return fees?.paroleAdjustmentReturn;
+}
+
 export function feeChecks(
   request: UsFullRequest,
   category: AdjustmentCategory,
@@ -534,24 +568,37 @@ export function feeChecks(
     sij: hr1.sij,
     i94: hr1.i94[period],
   };
-  if (a?.hr1 === 'asylum-annual') {
+  const hr1Item = a?.hr1;
+  if (hr1Item === 'asylum-annual') {
     checks.push(
       fee('HR1', 'H.R. 1', undefined, s.hr1AsylumAnnualFee, 'PD-276', [
         '庇护待决年费须在 USCIS 发出个别缴费通知后缴纳，金额和期限以该通知为准。',
         'Wait for the individual USCIS notice, which gives the amount and due date for the annual asylum fee.',
       ]),
     );
-  } else if (a?.hr1 === 'parole') {
-    const exception = a.pendingI485AdvanceParole;
+  } else if (
+    hr1Item === 'parole' &&
+    usParoleFeeAppliesOn(a?.paroleGrantedOn) === false
+  ) {
+    const { value: effective, sources } = v.hr1ParoleEffective;
+    checks.push({
+      ...fee('HR1', 'H.R. 1', law.none, sources, 'PD-276', [
+        `本次假释在 ${effective} 前已实际获准，H.R. 1 假释费不适用。`,
+        `This parole was granted before ${effective}. The H.R. 1 parole fee does not apply.`,
+      ]),
+      applicable: false,
+    });
+  } else if (hr1Item === 'parole') {
+    const exception = usParoleAdjustmentReturnAnswer(request);
     const detail: [string, string] =
       exception === false
         ? [
-            '假释费取决于实际获准假释的时间及是否适用其他法定例外。收到有条件批准或缴费通知后，请按主管机关指示核对金额。',
-            'The amount depends on the actual grant of parole and any other exceptions. Follow the agency’s instructions if it notifies you of conditional approval or requests payment.',
+            '按所填答案，本次假释不适用 INA §245 调整身份申请人临时旅行返美例外。假释费取决于实际获准假释的时间和其他法定例外。收到有条件批准或缴费通知后，请按主管机关指示核对金额。',
+            'On your answer, the temporary-return exception for an INA §245 adjustment applicant does not apply to this grant. The amount depends on the actual grant of parole and any other exceptions. Follow the agency’s instructions if it notifies you of conditional approval or requests payment.',
           ]
         : [
-            '假释费在实际获准假释时触发。请确认是否为持待决 I-485 临时出境后返美，或是否适用其他法定例外。收到有条件批准或缴费通知后，请按主管机关指示核对金额。',
-            'The fee is triggered by the actual grant of parole. Please confirm whether you are returning from temporary travel with a pending I-485 or qualify for another exception. Follow the agency’s instructions if it notifies you of conditional approval or requests payment.',
+            '假释费在实际获准假释时触发。请按本次获准假释的日期重新确认：你是否在临时旅行后返美时获准此次假释，并在当时是依据 INA §245 合法提出调整身份申请的人？其他法定例外及金额以主管机关认定和通知为准。',
+            'The fee is triggered by the actual grant of parole. For the grant date being assessed, confirm whether you were granted parole on return from temporary travel abroad and were a lawful applicant for adjustment of status under INA §245 at the time. The agency determines any other exceptions and gives payment instructions.',
           ];
     checks.push(
       fee(
@@ -563,8 +610,8 @@ export function feeChecks(
         exception === true ? undefined : detail,
       ),
     );
-  } else if (a?.hr1) {
-    checks.push(fee('HR1', 'H.R. 1', feesByType[a.hr1], s.hr1Fee));
+  } else if (hr1Item) {
+    checks.push(fee('HR1', 'H.R. 1', feesByType[hr1Item], s.hr1Fee));
   }
   if (!filedI485On)
     checks.push(
