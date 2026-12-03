@@ -1221,7 +1221,7 @@ test.each([
             (key) =>
               draft.visas?.[0][key] !== undefined &&
               (key !== 'visitorWaiver' ||
-                lastEntryCheck ||
+                (lastEntryCheck && visitorWaiver !== 'not-waived') ||
                 visitorWaiver === 'waived-skilled'),
           ),
         );
@@ -1831,28 +1831,52 @@ test('review185-1 retains a confirmation used by the projected eligibility check
   expect(au.run(shared, 'en')).toEqual(au.run(start, 'en'));
 });
 
-test('review185-1 does not use a same-day confirmation when the grant order is unknown', () => {
-  const date = '2026-12-02';
-  const draft: AustraliaDraft = {
-    ...datedVisitorDraft,
-    simulationDate: date,
-    visas: [
-      {
-        subclass: '601',
-        from: date,
-        visitorApplicationDate: '2026-11-28',
-        visitorWaiver: 'not-waived',
-        visitorWaiverConfirmedOn: [date],
-      },
-    ],
-  };
-  const select = form(draft).match(
-    /id="au-visas-0-visitorWaiver"[^>]*>(.*?)<\/select>/,
-  )?.[1];
-  expect(select).toContain('value="waived-general"');
-  expect(select).not.toContain('value="not-waived"');
-  const shared = decodeDraft(au, encodeDraft(au, draft))!;
-  expect(shared.visas?.[0].visitorWaiverConfirmedOn).toEqual([]);
-  expect(status(shared, 'AU-186-DE', 'AU-lodgement-location')).toBe('UNKNOWN');
-  expect(au.run(shared, 'en')).toEqual(au.run(draft, 'en'));
-});
+test.each([
+  { dates: undefined, from: undefined },
+  { dates: [], from: undefined },
+  { dates: ['2026-12-02'], from: undefined },
+  { dates: ['2026-12-02'], from: '2026-12-01' },
+])(
+  'review185-2 omits a negative when grant and lodgement order is unknown ($dates, from $from)',
+  ({ dates, from }) => {
+    const date = '2026-12-02';
+    const draft: AustraliaDraft = {
+      ...datedVisitorDraft,
+      simulationDate: date,
+      visitorEvidenceFrom: from,
+      visas: [
+        {
+          subclass: '601',
+          from: date,
+          visitorApplicationDate: '2026-11-28',
+          visitorWaiver: 'not-waived',
+          visitorWaiverConfirmedOn: dates,
+        },
+      ],
+    };
+    const local = au.decodeDraft(draft)!;
+    const select = form(local).match(
+      /id="au-visas-0-visitorWaiver"[^>]*>(.*?)<\/select>/,
+    )?.[1];
+    expect(select).toContain('value="waived-general"');
+    expect(select).not.toContain('value="not-waived"');
+
+    const encoded = encodeDraft(au, draft);
+    const payload = JSON.parse(Buffer.from(encoded, 'base64url').toString());
+    expect(payload.draft.visas[0]).not.toHaveProperty('visitorWaiver');
+    expect(payload.draft.visas[0]).not.toHaveProperty(
+      'visitorWaiverConfirmedOn',
+    );
+    expect(payload.draft).not.toHaveProperty('visitorEvidenceFrom');
+    const shared = decodeDraft(au, encoded)!;
+    expect(status(shared, 'AU-186-DE', 'AU-lodgement-location')).toBe('UNKNOWN');
+    for (const locale of ['en', 'zh-CN'] as const) {
+      expect(au.run(shared, locale)).toEqual(au.run(local, locale));
+    }
+    expect(au.decodeDraft(draft)?.visas).toEqual(local.visas);
+    expect(local.visas?.[0]).toMatchObject({
+      visitorWaiver: 'not-waived',
+      visitorWaiverConfirmedOn: dates ?? [date],
+    });
+  },
+);

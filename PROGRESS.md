@@ -1962,3 +1962,5 @@
 | 2663 | 审核修正（review185-1）澳大利亚对比分享保留所选路径使用的共用递交日及预计资格复核日，过滤其他日期，补载荷及回读测试。 | 澳大利亚引擎、草稿、模块、对比和问卷测试，`docs/pending-details.md`（PD-578） |
 | 2664 | 审核修正（review185-1）新西兰分享只带当前行程有效的当日确认，读旧草稿时先绑定原离境日，补主申及随同家属回归。 | 新西兰引擎、草稿、问卷字段和测试，`docs/pending-details.md`（PD-563） |
 | 2665 | 审核修正（review185-1）改正澳大利亚逐签证确认的来源定位，并加入报告引文回归。 | `docs/tasks/reports/185-au-nz-rare-limits.md`、`apps/web/test/source-page-links.test.ts` |
+| 2666 | 审核修正（review185-2）澳大利亚签证获批与递交同日且先后不明时，分享省略未获豁免答复及确认日期，本机草稿保留。 | `apps/web/lib/australia-draft.ts`、`apps/web/test/australia-questionnaire.test.tsx` |
+| 2667 | 审核修正（review185-2）新西兰补填返境日后，分享省略已不适用的同日离境「否」，移除返境日可从本机草稿恢复。 | `packages/engine/src/new-zealand.ts`、`apps/web/test/new-zealand-questionnaire.test.tsx`、任务 185 报告 |

@@ -2109,6 +2109,37 @@ describe.each(
         ).toEqual(history);
       }
     });
+    test('review185-2 shares only the applicable answer after adding the return date', () => {
+      const history = { [original]: answer };
+      const returned = edit(build(history), '1-returned', '2026-05-02');
+      const expected = answer ? history : undefined;
+      const encoded = encodeDraft(nz, returned);
+      const payload = JSON.parse(Buffer.from(encoded, 'base64url').toString());
+      const sharedRow = readTrips(payload.draft)?.[1];
+      if (answer)
+        expect(sharedRow).toHaveProperty('laterSameDayDeparture', history);
+      else expect(sharedRow).not.toHaveProperty('laterSameDayDeparture');
+      expect(form(returned, step).byId(control)?.props.value).toBe(
+        answer ? 'yes' : undefined,
+      );
+      const shared = decodeDraft(nz, encoded)!;
+      expect(readTrips(shared)?.[1]?.laterSameDayDeparture).toEqual(expected);
+      expect(nz.whatif.initial(shared).lastReturn).toBe(
+        nz.whatif.initial(returned).lastReturn,
+      );
+      for (const locale of ['en', 'zh-CN'] as const) {
+        expect(nz.run(shared, locale)).toEqual(nz.run(returned, locale));
+      }
+      const reloaded = readStoredDraft(
+        nz,
+        JSON.parse(JSON.stringify(returned)),
+      )!;
+      expect(readTrips(reloaded)?.[1]?.laterSameDayDeparture).toEqual(history);
+      const reopened = edit(reloaded, '1-returned', '');
+      expect(form(reopened, step).byId(control)?.props.value).toBe(
+        answer ? 'yes' : 'no',
+      );
+    });
   },
 );
 

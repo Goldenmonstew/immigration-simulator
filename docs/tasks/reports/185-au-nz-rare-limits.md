@@ -55,3 +55,29 @@
 ### 4. 发现与建议
 
 - 新西兰行程改期后生成的链接只带该行程适用的确认。从链接回到旧日期时，缺少当日答复的检查仍按 PD-563 待确认。有历史答复的本机草稿可恢复原确认。
+
+## 审核修正（review185-2）
+
+### 1. 做了什么
+
+建议的 commit `Fix: 过滤澳新分享中不适用的同日答复（review185-2）`。
+
+- **澳大利亚**按引擎实际核对的日期过滤。获批与递交同日且先后不明时，链接省略 `not-waived` 及其确认日期数组，受影响检查仍为 `UNKNOWN`。本机草稿保留答复。依据为 SRC-069 s 46(1A)(a)–(d)、SRC-681 的 *After you request a waiver* 和 PD-550、PD-578。
+- **新西兰**主申请人与随同家属补填返境日后，问卷和链接省略已不适用的同日离境「否」。从本机草稿移除返境日可恢复该答复。对比页仍用有效的「是」识别同日较晚的一段行程。依据为 SRC-676 RV2.5(a)(ii)、RV2.5.1，SRC-679 RV1.15.5 和 PD-563。
+- 文件为 `apps/web/lib/australia-draft.ts`、`packages/engine/src/new-zealand.ts`、`apps/web/test/australia-questionnaire.test.tsx`、`apps/web/test/new-zealand-questionnaire.test.tsx`、`PROGRESS.md` 第 2666–2667 条及本报告。
+
+### 2. 怎么验证的
+
+- 用表驱动回归断言链接载荷、完整双语评估和本机草稿回读。使用 `origin/main` 的 `facede2b` 生成澳大利亚 47 组、新西兰 29 组旧草稿和旧链接。直接评估、旧草稿以及 `#s=`、`#draft=` 回读共 848 份双语结果一致。
+- `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 通过。Vitest 通过 12,594 项、跳过 1 项，仓库脚本通过 34 项。
+- `pnpm --filter @uk-immigration/engine build && pnpm --filter web build` 通过。澳新问卷、结果和对比的六个静态 HTML 文件均存在且非空。
+- `git diff --check` 与 `node scripts/check-sensitive.mjs --all` 通过。
+- 核对五份相关官方归档的 SHA-256，均与 `docs/SOURCES.md` 一致。
+
+### 3. 没做或没验证的
+
+- Git 暂存与提交、浏览器验收和 e2e 由统筹执行。
+
+### 4. 发现与建议
+
+- 从分享链接继续编辑时，如果再次出现已滤除的题目，需要重新确认。

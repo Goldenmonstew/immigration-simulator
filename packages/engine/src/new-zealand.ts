@@ -56,10 +56,11 @@ export function nzLaterSameDayDepartureApplies(
   row: TripDates,
 ) {
   const { departed, returned } = row;
+  // A completed trip can still be the later departure in a comparison.
   if (
     typeof departed !== 'string' ||
     departed === '' ||
-    (returned !== undefined && recordedSameDayDeparture(row) === undefined)
+    (returned !== undefined && recordedSameDayDeparture(row) !== true)
   )
     return false;
   let sameDayReturn = false;

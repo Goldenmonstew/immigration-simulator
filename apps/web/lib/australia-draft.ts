@@ -180,21 +180,20 @@ export function sharedAustraliaAnswers(draft: AustraliaDraft): AustraliaDraft {
   let keepsOriginalEvidence = false;
   next.visas.forEach((visa, i) => {
     const active = current.visas![i];
-    if (visa.visitorWaiverConfirmedOn) {
-      visa.visitorWaiverConfirmedOn = visa.visitorWaiverConfirmedOn.filter(
+    if (visa.visitorWaiver === 'not-waived') {
+      const dates = visa.visitorWaiverConfirmedOn?.filter(
         (date) => currentDates[i].has(date) || originalDates?.[i].has(date),
       );
-      if (
-        !visa.visitorWaiverConfirmedOn.length &&
-        active.visitorWaiver === undefined
-      ) {
+      // An empty list matters only if assessment checks the negative again.
+      if (!dates?.length && !currentDates[i].size) {
         delete visa.visitorWaiver;
         delete visa.visitorWaiverConfirmedOn;
-      }
+      } else if (dates) visa.visitorWaiverConfirmedOn = dates;
     }
     keepsOriginalEvidence ||=
       visa.visitorApplicationDate !== active.visitorApplicationDate ||
-      visa.visitorWaiver !== active.visitorWaiver ||
+      (visa.visitorWaiver !== undefined &&
+        visa.visitorWaiver !== active.visitorWaiver) ||
       visa.visitorWaiverDate !== active.visitorWaiverDate ||
       !!visa.visitorWaiverConfirmedOn?.some(
         (date) => !currentDates[i].has(date),
