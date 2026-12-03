@@ -580,6 +580,10 @@ describe('Niederlassungserlaubnis for Blue Card holders (§ 18c Abs. 2)', () => 
     // 13 more months after 2025-06-01.
     expect(p.status).toBe('FUTURE');
     expect(p.earliestDate).toBe('2026-07-01');
+    expect(p.checks.flatMap(({ sources }) => sources ?? [])).toContainEqual({
+      srcId: 'SRC-107',
+      locator: 'Nr. 18c.2.1.3 (p118)',
+    });
   });
 
   test('21 months with German at B1', () => {

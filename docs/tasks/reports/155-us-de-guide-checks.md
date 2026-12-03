@@ -13,7 +13,7 @@
 - **Docs: 记录任务 155 的核实结果与验收**
   `docs/tasks/reports/155-us-de-guide-checks.md`、`PROGRESS.md` 2127。
 
-德国联邦规则定位为 SRC-101 StAG § 10 Abs. 1 Satz 1 Nr. 1a。Satz 3 规定反犹、种族主义等动机的行为违反自由民主基本秩序。SRC-105 BGBl. 2024 I Nr. 104 Art. 1 Nr. 6 和 Art. 6 Abs. 1 给出联邦要件的施行日，SRC-106 Nr. 10.1.1a Rdn. 39–44 说明承认以色列安全与生存权属于历史责任声明的涵义，Rdn. 14、137 说明行为能力豁免。引擎按模拟日期判断，现有问卷用原字段显示该声明和说明。旧答案保持原含义，联邦要件尚未生效或所选路径不评估该项时，答案不进入评估或分享。
+德国联邦规则定位为 SRC-101 StAG § 10 Abs. 1 Satz 1 Nr. 1a。Satz 3 规定反犹、种族主义等动机的行为违反自由民主基本秩序。SRC-105 BGBl. 2024 I Nr. 104 Art. 1 Nr. 6 和 Art. 6 Abs. 1 给出联邦要件的施行日，SRC-106 Nr. 10.1.1 Rdn. 39–44 说明承认以色列安全与生存权属于历史责任声明的涵义，Rdn. 14、137 说明行为能力豁免。引擎按模拟日期判断，现有问卷用原字段显示该声明和说明。旧答案保持原含义，联邦要件尚未生效或所选路径不评估该项时，答案不进入评估或分享。
 
 两州一律要求书面声明的线索只得到部分证实。萨克森-安哈尔特议会记录和州驻联邦代表处说明确认了交付证书前的书面声明、建议用语以及拒签时不交付证书，州内政部长将其描述为对后来联邦明确的声明内容的提前落实。勃兰登堡州政府证实入籍程序要求承认以色列生存权，书面形式、确切生效日和拒签处理仍待确认。北莱茵-威斯特法伦州诺伊斯市公开了注明联邦 Nr. 1a 的签字表格，证据覆盖该市。州和市县程序写入政策说明与 PD-525，联邦入籍判断按该项法定要件执行。 [SRC-655 州议会全会记录](https://www.landtag.sachsen-anhalt.de/fileadmin/files/plenum/wp8/058stzg.pdf) · [SRC-656 勃兰登堡州议会记录](https://www.parlamentsdokumentation.brandenburg.de/parladoku/w8/plpr/18.pdf) · [SRC-657 州驻联邦代表处说明](https://lv.sachsen-anhalt.de/fileadmin/Bibliothek/Politik_und_Verwaltung/Landesvertretung/LV/Bundesrat_Erlaeuterungen_Ergebnisse/2024/Erlaeuterungen_der_Vertretung_des_Landes_Sachsen-Anhalt_beim_Bund_zum_1041._BR.pdf) · [SRC-658 诺伊斯市表格](https://serviceportal-neuss.de/suche/-/egov-bis-detail/dokument/1562161/download?_9_WAR_vrportlet_priv_r_p_action=bisview-dienstleistung-show)
 

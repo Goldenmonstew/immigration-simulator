@@ -248,7 +248,7 @@ export function readWhatIfDraft<D extends CountryDraft, K>(
   country: CountryModule<D, K>,
   hash: string,
 ) {
-  const linked = linkedResultDraft(country, hash);
+  const linked = linkedResultDraft(country, hash, 'comparison');
   if (!linked) return { draft: draftStorage(country).draft, resultHash: '' };
   if (linked.resultHash) return linked;
   const params = new URLSearchParams(hash.slice(1));

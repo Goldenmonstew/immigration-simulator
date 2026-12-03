@@ -1601,6 +1601,87 @@ storedReadbackCases(pt, () => permanentDraft(), {
   },
 });
 
+function enumAnswers(
+  fields: PortugalField[],
+  path: (string | number)[],
+): { path: (string | number)[]; multi: boolean }[] {
+  return fields.flatMap((field) => {
+    const answer = [...path, field.name];
+    if (field.type === 'group') return enumAnswers(field.fields, answer);
+    if (field.type === 'list') return enumAnswers(field.fields, [...answer, 0]);
+    if (field.type === 'choice' || field.type === 'multi')
+      return [{ path: answer, multi: field.type === 'multi' }];
+    return [];
+  });
+}
+
+const portugalEnumAnswers = new Map(
+  portugalSteps
+    .flatMap(({ sections }) =>
+      sections.flatMap(({ fields, path }) => enumAnswers(fields, [...path])),
+    )
+    .map((answer) => [answer.path.join('.'), answer] as const),
+);
+
+test.each([
+  ['targets', { path: ['targets'], multi: true }] as const,
+  ...portugalEnumAnswers,
+])(
+  'Portugal rejects empty and unknown enum values at decode for %s',
+  (_name, { path, multi }) => {
+    const base = permanentDraft({ kind: 'permanent', from: '2026-11-01' });
+    for (const invalid of ['', 'unknown-answer']) {
+      const draft = structuredClone(base) as unknown as Record<string, unknown>;
+      let record = draft;
+      for (const [index, key] of path.slice(0, -1).entries()) {
+        const next = typeof path[index + 1] === 'number' ? [] : {};
+        record = (record[key] ??= next) as Record<string, unknown>;
+      }
+      record[path.at(-1)!] = multi ? [invalid] : invalid;
+      expect(pt.decodeDraft(draft), invalid).toBeUndefined();
+      const link = Buffer.from(
+        JSON.stringify({ country: 'pt', v: 1, draft }),
+      ).toString('base64url');
+      expect(decodeDraft(pt, link), invalid).toBeUndefined();
+    }
+  },
+);
+
+test('Portugal rejects a blank family integration answer before assessing a completed link', () => {
+  const draft = {
+    ...permanentDraft(),
+    targets: ['renewal'],
+    renewal: {
+      purpose: 'family-reunification',
+      familyKnowledgeAccepted: true,
+      familyMeansWithoutSupport: true,
+    },
+  };
+  const link = (extra: object) =>
+    Buffer.from(
+      JSON.stringify({
+        country: 'pt',
+        v: 1,
+        draft: { ...draft, renewal: { ...draft.renewal, ...extra } },
+      }),
+    ).toString('base64url');
+  expect(
+    readPageResult(pt, 'en', link({ familyMeasures: '' }), 'refresh').result,
+  ).toBeUndefined();
+  for (const [extra, expected] of [
+    [{}, 'UNKNOWN'],
+    [{ familyMeasures: 'not-completed' }, 'NOT_MET'],
+    [{ familyMeasures: 'completed' }, 'MET'],
+    [{ familyMeasures: 'exempted' }, 'MET'],
+  ] as const) {
+    const result = readPageResult(pt, 'en', link(extra), 'refresh').result;
+    const family = result?.columns[0].pathways[0].checks.find(
+      ({ id }) => id === 'PT-E06-FAMILY',
+    );
+    expect(family?.status).toBe(expected);
+  }
+});
+
 // Task 141 fields (merged from main) go through the shared readback check: an
 // unknown stateless recognition basis is rejected locally and in a link.
 test('an unknown stateless recognition basis is not read back', () => {
