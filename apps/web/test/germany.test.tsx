@@ -2425,7 +2425,7 @@ test('the policy page cites the Israel recognition sources for DE-C48 (task 155)
   expect(rule).toContain(
     'href="https://www.parlamentsdokumentation.brandenburg.de/parladoku/w8/plpr/19.pdf#page=33"',
   );
-  expect(rule).toContain('Nr. 10.1.1a Rdn. 39–44');
+  expect(rule).toContain('Nr. 10.1.1 Rdn. 44 (p54)');
   expect(rule).toContain('SRC-657');
   expect(rule).toContain('SRC-658');
   expect(rule).toContain('PD-525');

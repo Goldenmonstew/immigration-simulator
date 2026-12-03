@@ -557,9 +557,10 @@ export const japanRevocationRules = [
     [
       japanFamilyStay2027_04.simultaneousCoeSource,
       ...japanFamilyStay2027_04.studentSponsor.sources,
-      ...japanFamilyStay2027_04.studentSponsor.historical.versions.map(
+      ...japanFamilyStay2027_04.studentSponsor.versions.map(
         ({ source }) => source,
       ),
+      japanFamilyStay2027_04.studentSponsor.historical.sourceUpdate.source,
       ...japanFamilyStay2027_04.sponsorScope.sources,
       ...japanFamilyStay2027_04.effectiveFrom.sources,
     ],

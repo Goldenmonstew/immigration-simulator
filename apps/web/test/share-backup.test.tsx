@@ -28,9 +28,15 @@ import {
   visibleIncomeYears,
   type Draft,
 } from '../lib/questionnaire';
-import { decodeDraft, encodeDraft } from '../lib/share';
+import { decodeDraft, encodeDraft, linkedResultDraft } from '../lib/share';
 import { spainModule as es } from '../lib/spain-module';
-import { draftStorage, readScenarios, saveBeforeShare } from '../lib/storage';
+import {
+  draftStorage,
+  readScenarios,
+  saveBeforeShare,
+  saveDraftFromShare,
+  saveScenario,
+} from '../lib/storage';
 import { ukModule as uk } from '../lib/uk-module';
 import { countryPath } from '../lib/site-countries';
 import { unitedStatesModule as us } from '../lib/united-states-module';
@@ -351,7 +357,51 @@ test('UK shared comparison returns to A after another tab saves B without replac
   returned.page.unmount();
 });
 
-test.each(['success', 'backup full', 'draft full'])(
+test.each([false, true])(
+  'UK share rollback keeps another tab’s new scenario (previous backup: %s)',
+  (previousBackup) => {
+    const local = answered(2, { criminality: 'no', breach: 'no', debt: 'no' });
+    const original = otherDraft('1971-01-02');
+    const added = otherDraft('1980-01-02');
+    const scenarioKey = 'uk-immigration-scenarios-v1';
+    draftStorage(uk, local);
+    if (previousBackup) saveBeforeShare(uk, 'Previous backup', original);
+    const originalRecord = JSON.parse(storage.get(scenarioKey) ?? '[]')[0];
+    const reads = vi.spyOn(localStorage, 'getItem');
+    let scenarioReadsBeforeDraftWrite: number | undefined;
+    let stagedBackup: unknown;
+    let addedRecord: unknown;
+    vi.spyOn(localStorage, 'setItem').mockImplementation((key, value) => {
+      if (key === 'uk-immigration-draft-v1') {
+        scenarioReadsBeforeDraftWrite = reads.mock.calls.filter(
+          ([key]) => key === scenarioKey,
+        ).length;
+        stagedBackup = JSON.parse(storage.get(scenarioKey)!)[0].draft;
+        saveScenario(uk, 'Other tab', added);
+        addedRecord = JSON.parse(storage.get(scenarioKey)!)[1];
+        throw new DOMException('Full', 'QuotaExceededError');
+      }
+      storage.set(key, value);
+    });
+
+    expect(saveDraftFromShare(uk, 'Before share', otherDraft())).toBe(false);
+    expect(scenarioReadsBeforeDraftWrite).toBe(1);
+    expect(stagedBackup).toEqual(local);
+    expect(draftStorage(uk).draft).toEqual(local);
+    expect(addedRecord).toMatchObject({ name: 'Other tab' });
+    expect(JSON.parse(storage.get(scenarioKey)!)).toEqual(
+      previousBackup ? [originalRecord, addedRecord] : [addedRecord],
+    );
+    expect(readScenarios(uk).scenarios.at(-1)?.draft).toEqual(added);
+  },
+);
+
+test.each([
+  'success',
+  'backup full',
+  'draft full',
+  'draft full without backup',
+])(
   'editing a UK share keeps the latest local draft until explicit submission (%s)',
   (outcome) => {
     const shared = otherDraft('1985-03-04');
@@ -396,6 +446,10 @@ test.each(['success', 'backup full', 'draft full'])(
 
     // This save comes from another tab while the share editor is open.
     draftStorage(uk, local);
+    const scenarioKey = 'uk-immigration-scenarios-v1';
+    if (outcome !== 'draft full without backup')
+      saveBeforeShare(uk, 'Previous backup', otherDraft('1971-01-02'));
+    const previousScenarios = storage.get(scenarioKey);
     if (outcome !== 'success') {
       const blocked = outcome === 'backup full' ? 'scenarios' : 'draft';
       vi.spyOn(localStorage, 'setItem').mockImplementation((key, value) => {
@@ -405,22 +459,19 @@ test.each(['success', 'backup full', 'draft full'])(
       });
     }
     submit();
-    const backups = readScenarios(uk).scenarios;
     if (outcome === 'success') {
       expect(push).toHaveBeenCalledWith(countryPath('uk', 'result'));
       expect(draftStorage(uk).draft).toEqual(
         decodeDraft(uk, encodeDraft(uk, shared)),
       );
-      expect(backups).toMatchObject([{ id: 'before-share', draft: local }]);
+      expect(readScenarios(uk).scenarios).toMatchObject([
+        { id: 'before-share', draft: local },
+      ]);
     } else {
       expect(push).not.toHaveBeenCalled();
       expect(formStatus('form.storageUnavailable')).toHaveLength(1);
       expect(draftStorage(uk).draft).toEqual(local);
-      expect(backups).toEqual(
-        outcome === 'backup full'
-          ? []
-          : [expect.objectContaining({ id: 'before-share', draft: local })],
-      );
+      expect(storage.get(scenarioKey)).toBe(previousScenarios);
     }
     editing.unmount();
   },
@@ -983,47 +1034,94 @@ test('a comparison renews its snapshot as soon as its tab becomes visible', () =
   page.unmount();
 });
 
-test('a failed snapshot renewal is shared with another open tab before quota eviction', async () => {
-  type Renewal = { key: string; at: number };
-  const channels: Channel[] = [];
-  class Channel {
-    onmessage?: (event: { data: Renewal }) => void;
-    constructor() {
-      channels.push(this);
+test.each(['before', 'after'])(
+  'another tab can write at quota when it opens %s the failed legacy snapshot renewal',
+  async (opened) => {
+    type Renewal = { key: string; at: number };
+    const channels: Channel[] = [];
+    class Channel {
+      onmessage?: (event: { data: Renewal }) => void;
+      constructor() {
+        channels.push(this);
+      }
+      postMessage(data: Renewal) {
+        for (const channel of channels)
+          if (channel !== this) channel.onmessage?.({ data });
+      }
     }
-    postMessage(data: Renewal) {
-      for (const channel of channels)
-        if (channel !== this) channel.onmessage?.({ data });
-    }
-  }
-  window.BroadcastChannel = Channel as unknown as typeof BroadcastChannel;
-  vi.resetModules();
-  const reader = await import('../lib/whatif');
-  vi.resetModules();
-  const writer = await import('../lib/whatif');
-  writer.listenForComparisonRenewals();
-  const { shown, encoded } = sameVisibleEarningsDrafts();
-  const hash = writer.whatIfDraftHash(uk, shown);
-  const key = comparisonPrefix + comparisonId(hash);
-  storage.set(key, JSON.stringify({ encoded, draft: shown }));
-  const stale =
-    comparisonPrefix +
-    comparisonId(writer.whatIfDraftHash(uk, otherDraft('1970-01-02')));
-  vi.useFakeTimers({
-    now: new Date(Date.now() + 15 * 60_000),
-    toFake: ['Date'],
-  });
-  vi.spyOn(localStorage, 'setItem').mockImplementation((entry, value) => {
-    if (comparisonKeys().length === 2)
-      throw new DOMException('Full', 'QuotaExceededError');
-    storage.set(entry, value);
-  });
-  expect(reader.readWhatIfDraft(uk, hash).draft).toEqual(shown);
-  expect(channels).toHaveLength(2);
-  writer.whatIfDraftHash(uk, otherDraft('1990-01-02'));
-  expect(storage.has(key)).toBe(true);
-  expect(storage.has(stale)).toBe(false);
-});
+    window.BroadcastChannel = Channel as unknown as typeof BroadcastChannel;
+    vi.resetModules();
+    const reader = await import('../lib/whatif');
+    vi.resetModules();
+    const { shown, encoded } = sameVisibleEarningsDrafts();
+    const hash = reader.whatIfDraftHash(uk, shown);
+    const key = comparisonPrefix + comparisonId(hash);
+    storage.set(key, JSON.stringify({ encoded, draft: shown }));
+    const stale =
+      comparisonPrefix +
+      comparisonId(reader.whatIfDraftHash(uk, otherDraft('1970-01-02')));
+    vi.useFakeTimers({
+      now: new Date(Date.now() + 15 * 60_000),
+      toFake: ['Date'],
+    });
+    vi.spyOn(localStorage, 'setItem').mockImplementation((entry, value) => {
+      if (comparisonKeys().length === 2)
+        throw new DOMException('Full', 'QuotaExceededError');
+      storage.set(entry, value);
+    });
+    if (opened === 'after')
+      expect(reader.readWhatIfDraft(uk, hash).draft).toEqual(shown);
+    const writer = await import('../lib/whatif');
+    writer.listenForComparisonRenewals();
+    if (opened === 'before')
+      expect(reader.readWhatIfDraft(uk, hash).draft).toEqual(shown);
+    expect(channels).toHaveLength(2);
+    writer.whatIfDraftHash(uk, otherDraft('1990-01-02'));
+    expect(storage.has(key)).toBe(true);
+    expect(storage.has(stale)).toBe(false);
+    expect(reader.readWhatIfDraft(uk, hash).draft).toEqual(shown);
+    // Once the reading tab stops renewing, the startup grace also expires.
+    vi.setSystemTime(new Date(Date.now() + 11 * 60_000));
+    expect(
+      comparisonId(writer.whatIfDraftHash(uk, otherDraft('1990-01-03'))),
+    ).not.toBeNull();
+    expect(storage.has(key)).toBe(false);
+  },
+);
+
+test.each([false, true])(
+  'a fresh tab saves a full snapshot when only legacy snapshots are reclaimable (quota rejection: %s)',
+  async (quotaRejection) => {
+    vi.resetModules();
+    const writer = await import('../lib/whatif');
+    const { shown, other: next, encoded } = sameVisibleEarningsDrafts();
+    const keys = Array.from(
+      { length: 6 },
+      (_, i) => `${comparisonPrefix}00000000-0000-0000-0000-00000000000${i}`,
+    );
+    for (const key of keys)
+      storage.set(key, JSON.stringify({ encoded, draft: shown }));
+    const writes = vi
+      .spyOn(localStorage, 'setItem')
+      .mockImplementation((key, value) => {
+        if (quotaRejection && comparisonKeys().length === keys.length)
+          throw new DOMException('Full', 'QuotaExceededError');
+        storage.set(key, value);
+      });
+    const hash = writer.whatIfDraftHash(uk, next);
+    expect(comparisonId(hash)).not.toBeNull();
+    expect(writes).toHaveBeenCalledTimes(quotaRejection ? 2 : 1);
+    expect(comparisonKeys()).toEqual([
+      ...(quotaRejection ? keys.slice(1) : keys),
+      comparisonPrefix + comparisonId(hash),
+    ]);
+    writes.mockRestore();
+    expect(decodeDraft(uk, encoded)?.timeline.incomeYears).not.toEqual(
+      next.timeline.incomeYears,
+    );
+    expect(writer.readWhatIfDraft(uk, hash).draft).toEqual(next);
+  },
+);
 
 test.each([false, true])(
   'new snapshots can exceed the count limit only while protected (quota rejection: %s)',
@@ -1125,7 +1223,9 @@ test.each(['renewal', 'investment'] as const)(
   (target) => {
     const ari = target === 'investment';
     const housing = ari ? 'PT-D02-HOUSING' : 'PT-E03';
-    const familyHousing = ari ? 'PT-D08-FAMILY-HOUSING' : 'PT-E06-FAMILY-HOUSING';
+    const familyHousing = ari
+      ? 'PT-D08-FAMILY-HOUSING'
+      : 'PT-E06-FAMILY-HOUSING';
     const draft: PortugalDraft = {
       ...pt.createDraft(),
       completed: true,
@@ -1185,6 +1285,121 @@ test.each(['renewal', 'investment'] as const)(
     ).result;
     expect(checkStatus(changed, housing)).toBe('MET');
     expect(checkStatus(changed, familyHousing)).toBeUndefined();
+  },
+);
+
+const legacyPermanentHousing = [
+  ['documented', 'MET', '2026-11-23'],
+  ['none', 'NOT_MET', '2026-11-24'],
+  ['alternative-proof', 'UNKNOWN', '2026-11-25'],
+  [undefined, 'UNKNOWN', '2026-11-26'],
+] as const;
+
+test.each(
+  legacyPermanentHousing.flatMap(([accommodation, status, simulationDate]) =>
+    (['empty', 'existing'] as const).map((local) => ({
+      accommodation,
+      status,
+      local,
+      simulationDate,
+    })),
+  ),
+)(
+  'Portuguese permanent retention compares legacy housing $accommodation with an $local local draft',
+  ({ accommodation, status, local, simulationDate }) => {
+    const draft: PortugalDraft = {
+      ...pt.createDraft(),
+      completed: true,
+      simulationDate,
+      route: 'other',
+      targets: ['permanent'],
+      permits: [{ kind: 'permanent', from: '2026-11-01' }],
+      trips: [],
+      residence: { accommodation },
+    };
+    const legacy = encodeDraft({ ...pt, activeAnswers: undefined }, draft);
+    const fresh = encodeDraft(pt, draft);
+    expect(decodeDraft(pt, legacy)).toEqual(decodeDraft(pt, fresh));
+    expect(decodeDraft(pt, fresh)?.residence.accommodation).toBeUndefined();
+    const before = readPageResult(pt, 'en', legacy, 'refresh').result;
+    expect(before).toEqual(pt.run(draft, 'en'));
+    expect(checkStatus(before, 'PT-B04')).toBeUndefined();
+
+    // Make the shared and local housing answers deliberately different.
+    const unrelated: PortugalDraft = {
+      ...draft,
+      residence: { accommodation: 'none' },
+    };
+    if (local === 'existing') draftStorage(pt, unrelated);
+    const storageKey = 'pt-immigration-draft-v1';
+    if (local === 'empty') expect(storage.has(storageKey)).toBe(false);
+    location.href = new URL(
+      `${countryPath('pt', 'result')}#s=${legacy}`,
+      location,
+    ).href;
+    const page = mount(() => ResultPage({ country: pt }));
+    page.settle();
+    const saved = local === 'existing' ? unrelated : decodeDraft(pt, fresh);
+    expect(JSON.parse(storage.get(storageKey)!)).toEqual(saved);
+    expect(draftStorage(pt).draft).toEqual(saved);
+    const [edit] = page.find(
+      (element) => element.props.children === t('result.edit', 'en'),
+    );
+    const editHash = new URL(edit.props.href as string, location).hash;
+    expect(
+      linkedResultDraft(pt, editHash)?.draft?.residence.accommodation,
+    ).toBeUndefined();
+    const [compare] = page.find(
+      (element) => element.props.children === t('whatif.title', 'en'),
+    );
+    location.href = new URL(compare.props.href as string, location).href;
+    const { lab, controls } = openComparison(pt);
+    const update = (simulationDate: string) => {
+      (controls().update as (patch: Partial<PortugalWhatIf>) => void)({
+        simulationDate,
+      });
+      lab.settle();
+      expect(controls().errors).toEqual({});
+      return pt.run(controls().afterDraft as PortugalDraft, 'en');
+    };
+    const earlierDate = '2026-10-31';
+    const compareEarlier = (input: PortugalDraft, locale: 'en' | 'zh-CN') =>
+      pt.run(
+        pt.whatif.apply(input, {
+          ...pt.whatif.initial(input),
+          simulationDate: earlierDate,
+        }),
+        locale,
+      );
+    const earlier = update(earlierDate);
+    expect(checkStatus(earlier, 'PT-B04')).toBe(status);
+    expect(earlier).toEqual(compareEarlier(draft, 'en'));
+    expect(update('2026-11-01')).toEqual(
+      pt.run({ ...draft, simulationDate: '2026-11-01' }, 'en'),
+    );
+    expect(update(earlierDate)).toEqual(earlier);
+    expect(draftStorage(pt).draft).toEqual(saved);
+    if (local === 'empty')
+      expect(
+        checkStatus(compareEarlier(draftStorage(pt).draft!, 'en'), 'PT-B04'),
+      ).toBe('UNKNOWN');
+    for (const prefix of ['#s=', '#draft=']) {
+      expect(
+        linkedResultDraft(pt, prefix + legacy)?.draft?.residence.accommodation,
+      ).toBeUndefined();
+      const linked = readWhatIfDraft(pt, prefix + legacy).draft!;
+      expect(compareEarlier(linked, 'en')).toEqual(earlier);
+      expect(compareEarlier(linked, 'zh-CN')).toEqual(
+        compareEarlier(draft, 'zh-CN'),
+      );
+    }
+    const explicit = encodeDraft(
+      { ...pt, activeAnswers: undefined },
+      { ...draft, permanentOperation: 'retain' },
+    );
+    expect(
+      readWhatIfDraft(pt, '#s=' + explicit).draft?.residence.accommodation,
+    ).toBeUndefined();
   },
 );
 
@@ -1617,5 +1832,77 @@ test.each(['none', 'popstate', 'hashchange', 'remount'])(
     expect(result(final).columns[0].pathways.map(({ id }) => id)).toEqual([
       'jp.reentry.deemed',
     ]);
+  },
+);
+
+test.each([false, true])(
+  'Japanese local result remount across midnight accounts for another tab saving a new draft: %s',
+  (changed) => {
+    const departure = '2026-11-23';
+    vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
+    vi.setSystemTime(new Date('2026-11-23T23:59:00'));
+    window.setTimeout = setTimeout;
+    window.clearTimeout = clearTimeout;
+    const setVisibility = (value: DocumentVisibilityState) => {
+      Object.defineProperty(document, 'visibilityState', {
+        value,
+        configurable: true,
+      });
+      documentEvents.dispatchEvent(new Event('visibilitychange'));
+    };
+    const original: JapanDraft = {
+      ...jp.createDraft(),
+      completed: true,
+      simulationDate: '2026-11-26',
+      reentry: [
+        { route: 'deemed', departureOn: departure, returnOn: '2026-11-27' },
+      ],
+    };
+    const replacement: JapanDraft = {
+      ...original,
+      reentry: [{ route: 'ordinary' }],
+    };
+    const storedKey = 'jp-immigration-draft-v1';
+    draftStorage(jp, original);
+    location.pathname = countryPath('jp', 'result');
+    setVisibility('visible');
+    const first = mount(() => ResultPage({ country: jp }));
+    const pathway = (page: ReturnType<typeof mount>) => {
+      const result = page.find((element) => element.type === ResultView)[0]
+        ?.props.result as CountryResult;
+      return result.columns[0].pathways[0];
+    };
+    first.settle();
+    const planned = t('jp.result.plannedDeparture', 'en').replace(
+      '{date}',
+      departure,
+    );
+    const actual = t('jp.result.unconfirmedDeparture', 'en').replace(
+      '{date}',
+      departure,
+    );
+    expect(pathway(first).summary).toContain(planned);
+    setVisibility('hidden');
+    if (changed)
+      storageAPI.setItem(
+        storedKey,
+        JSON.stringify(jp.storedAnswers!.encode(replacement)),
+      );
+    vi.advanceTimersByTime(120_000);
+    first.unmount();
+    const remounted = mount(() => ResultPage({ country: jp }));
+    remounted.settle();
+    if (changed) {
+      expect(pathway(remounted).id).toBe('jp.reentry.ordinary');
+      setVisibility('visible');
+      remounted.settle();
+      expect(pathway(remounted).id).toBe('jp.reentry.ordinary');
+    } else {
+      expect(pathway(remounted).summary).toContain(planned);
+      setVisibility('visible');
+      remounted.settle();
+      expect(pathway(remounted).summary).toContain(actual);
+      expect(pathway(remounted).summary).not.toContain(planned);
+    }
   },
 );

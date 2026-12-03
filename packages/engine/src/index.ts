@@ -227,8 +227,10 @@ export {
   japanFamilyStayAsksOldIntern,
   japanFamilyStayDecisionOn,
   japanFamilyStayInstitution,
+  japanFamilyStayInstitutionCriteriaBinding,
   japanFamilyStayInstitutionOptions,
   japanFamilyStayJoining,
+  japanFamilyStayNeedsInstitutionReconfirmation,
   japanFamilyStayOldIntern,
   japanFamilyStayPendingEvidence,
   japanFamilyStayPendingOn,
@@ -238,6 +240,7 @@ export {
   japanFamilyStaySponsorFields,
   japanFamilyStaySponsorOn,
   japanFamilyStayStudentCriteria,
+  japanFamilyStayStudentCriteriaDate,
   japanFamilyStayValidDecision,
   type JpFamilyStayEvidence,
 } from './japan-full-family-stay';
