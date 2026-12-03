@@ -83,6 +83,7 @@ const maxComparisonSnapshots = 6;
 const comparisonReadGraceMs = 10 * 60 * 1000;
 const failedRenewals = new Map<string, number>();
 let renewalChannel: BroadcastChannel | undefined;
+let legacyGraceUntil: number | undefined;
 
 export function listenForComparisonRenewals() {
   if (
@@ -158,6 +159,10 @@ export function whatIfDraftHash<D extends CountryDraft, K>(
   try {
     const now = Date.now();
     const cutoff = now - comparisonReadGraceMs;
+    // A new tab may have missed a failed renewal of a legacy snapshot.
+    // Give existing tabs time to renew it again before collecting it.
+    const legacyInGrace =
+      now < (legacyGraceUntil ??= now + comparisonReadGraceMs);
     for (const [key, at] of failedRenewals)
       if (at <= cutoff) failedRenewals.delete(key);
     const prefix = comparisonKey(country);
@@ -183,6 +188,7 @@ export function whatIfDraftHash<D extends CountryDraft, K>(
               ? saved
               : undefined,
           savedAt: snapshotTime(saved),
+          legacy: !!saved && saved.savedAt === undefined,
         };
       })
       .sort((a, b) => a.savedAt - b.savedAt);
@@ -197,17 +203,18 @@ export function whatIfDraftHash<D extends CountryDraft, K>(
         entry.savedAt <= cutoff,
     );
     let count = snapshots.length;
-    let candidate = 0;
-    const evictOldest = () => {
-      while (candidate < evictable.length) {
-        const { key } = evictable[candidate++];
+    const evictOldest = (allowLegacyInGrace = false) => {
+      const candidate = evictable.findIndex(({ key, legacy }) => {
+        if (legacy && legacyInGrace && !allowLegacyInGrace) return false;
         // A different tab may have read the snapshot since the scan above.
-        if (failedRenewals.has(key) || snapshotTime(readSnapshot(key)) > cutoff)
-          continue;
-        localStorage.removeItem(key);
-        return true;
-      }
-      return false;
+        return (
+          !failedRenewals.has(key) && snapshotTime(readSnapshot(key)) <= cutoff
+        );
+      });
+      if (candidate < 0) return false;
+      localStorage.removeItem(evictable[candidate].key);
+      evictable.splice(candidate, 1);
+      return true;
     };
     if (existing?.match) {
       touchSnapshot(key, existing.match, now);
@@ -217,10 +224,11 @@ export function whatIfDraftHash<D extends CountryDraft, K>(
       try {
         localStorage.setItem(key, value);
       } catch (error) {
+        // Startup grace yields to quota pressure if no unprotected snapshot can be evicted.
         if (
           !(error instanceof DOMException) ||
           error.name !== 'QuotaExceededError' ||
-          !evictOldest()
+          !(evictOldest() || evictOldest(true))
         )
           throw error;
         count--;
