@@ -90,6 +90,8 @@ export function activeUkStudentFunds(
     cashFrom,
     cashThrough,
     cashEvidenceOn,
+    cashAmountBasis,
+    cashAmountOn,
     officialSponsorship,
     studentLoan,
     loanLetterOn,
@@ -103,7 +105,16 @@ export function activeUkStudentFunds(
     ...(fields.fees && { outstandingFees }),
     ...(fields.course && { courseMonths, accommodationDeposit }),
     ...(fields.funds && { cash, officialSponsorship, studentLoan }),
-    ...(fields.cashDates && { cashFrom, cashThrough, cashEvidenceOn }),
+    ...(fields.cashDates && {
+      cashFrom,
+      cashThrough,
+      cashEvidenceOn,
+      cashAmountBasis,
+      ...((cashAmountBasis === 'converted' ||
+        cashAmountBasis === undefined) && {
+        cashAmountOn,
+      }),
+    }),
     ...(fields.loanDate && { loanLetterOn }),
   };
 }
@@ -194,6 +205,8 @@ function studentFundsCheck(
     cashFrom,
     cashThrough,
     cashEvidenceOn,
+    cashAmountBasis,
+    cashAmountOn,
     officialSponsorship,
     studentLoan,
     loanLetterOn,
@@ -230,26 +243,40 @@ function studentFundsCheck(
         );
   if (required === 0) return result('PASS', depositAndRequired);
 
-  // FIN 7.1 uses the document date. FIN 7.2–7.3 use its closing balance.
-  const validCashDates =
+  // FIN 7.2–7.3 require the full holding period through the closing balance.
+  const cashDates =
     cashFrom && cashThrough && cashEvidenceOn
-      ? daysBetween(cashFrom, cashThrough) + 1 >= law.cash.holdingDays &&
-        cashThrough <= cashEvidenceOn &&
-        cashEvidenceOn <= appliedOn &&
-        daysBetween(cashEvidenceOn, appliedOn) <= law.cash.evidenceDays
+      ? {
+          coversHoldingPeriod:
+            daysBetween(cashFrom, cashThrough) + 1 >= law.cash.holdingDays &&
+            cashThrough <= cashEvidenceOn,
+          documentDaysBeforeFiling: daysBetween(cashEvidenceOn, appliedOn),
+          closingDaysBeforeFiling: daysBetween(cashThrough, appliedOn),
+        }
       : undefined;
+  const withinDocumentWindow =
+    cashDates &&
+    cashDates.coversHoldingPeriod &&
+    cashDates.documentDaysBeforeFiling >= 0 &&
+    cashDates.documentDaysBeforeFiling <= law.cash.evidenceDays;
+  // FIN 7.1 says "before". Home Office general guidance §10 can include
+  // filing day, while the Student guidance also limits the age of the close.
+  const rulesCashDates =
+    withinDocumentWindow && cashDates.documentDaysBeforeFiling > 0;
+  const guidanceCashDates =
+    withinDocumentWindow &&
+    cashDates.closingDaysBeforeFiling <= law.cash.evidenceDays;
   const validLoanDate = loanLetterOn
     ? loanLetterOn <= appliedOn &&
       loanLetterOn >= addMonths(appliedOn, -law.loan.letterMonths)
     : undefined;
-  const datedCash =
-    cash === 0
-      ? 0
-      : validCashDates === undefined
-        ? undefined
-        : validCashDates
-          ? cash
-          : 0;
+  const needsCashConversion =
+    cashAmountBasis === 'unconfirmed' ||
+    (cashAmountBasis === 'converted'
+      ? cashAmountOn !== appliedOn
+      : cashAmountBasis === undefined &&
+        cashAmountOn !== undefined &&
+        cashAmountOn !== appliedOn);
   const datedLoan =
     studentLoan === 0
       ? 0
@@ -258,12 +285,66 @@ function studentFundsCheck(
         : validLoanDate
           ? studentLoan
           : 0;
-  const confirmed =
-    Math.round(
-      ((datedCash ?? 0) + (datedLoan ?? 0) + (officialSponsorship ?? 0)) * 100,
-    ) / 100;
+  function assessFunds(validCashDates: boolean | undefined) {
+    const accountFunds =
+      cash === 0 || validCashDates === false
+        ? 0
+        : validCashDates && !needsCashConversion
+          ? cash
+          : undefined;
+    const confirmed =
+      Math.round(
+        ((accountFunds ?? 0) + (datedLoan ?? 0) + (officialSponsorship ?? 0)) *
+          100,
+      ) / 100;
+    const missing =
+      accountFunds === undefined ||
+      datedLoan === undefined ||
+      officialSponsorship === undefined;
+    const status =
+      confirmed >= required ? 'PASS' : missing ? 'UNKNOWN' : 'FAIL';
+    return { confirmed, status } as const;
+  }
+  const rules = assessFunds(rulesCashDates);
+  const guidance = assessFunds(guidanceCashDates);
 
-  if (confirmed >= required)
+  if (rules.status !== guidance.status) {
+    const sameDayDocument = cashEvidenceOn === appliedOn;
+    const includingAccount = sameDayDocument ? guidance : rules;
+    const excludingAccount = sameDayDocument ? rules : guidance;
+    const includedConclusion =
+      includingAccount.status === 'PASS'
+        ? L('资金足够', 'the funds are sufficient')
+        : L(
+            '须先核对余额在递交日的英镑金额，才能判断资金是否足够',
+            'the GBP balance for the filing date still needs confirmation before sufficiency can be determined',
+          );
+    const excludedConclusion =
+      excludingAccount.status === 'UNKNOWN'
+        ? L('其他资金待确认', 'other funds still need confirmation')
+        : L('其余资金不足', 'the remaining funds are insufficient');
+    const windowExplanation = sameDayDocument
+      ? L(
+          `按 Appendix Finance FIN 7.1 的字面，文件日期 ${cashEvidenceOn} 与递交日相同，不在递交日前的窗口内，${excludedConclusion}。按 Home Office 通用资金指引的口径，窗口可覆盖递交当天，${includedConclusion}。`,
+          `Under the wording of Appendix Finance FIN 7.1, the document date ${cashEvidenceOn} is the filing date and falls outside the window before filing, so ${excludedConclusion}. Under the Home Office general financial guidance reading, the window can include the filing date and ${includedConclusion}.`,
+        )
+      : L(
+          `按 Appendix Finance，文件日期 ${cashEvidenceOn} 在递交前 ${law.cash.evidenceDays} 天内，${includedConclusion}。按 Student 个案指引，持有期结束日 ${cashThrough} 在窗口外，${excludedConclusion}。`,
+          `Under Appendix Finance, the document date ${cashEvidenceOn} is within ${law.cash.evidenceDays} days before filing and ${includedConclusion}. Under the Student caseworker guidance, the holding period ended on ${cashThrough}, outside that window, and ${excludedConclusion}.`,
+        );
+    const exchangePending = includingAccount.status === 'UNKNOWN';
+    return {
+      ...result('UNKNOWN', depositAndRequired + ' ' + windowExplanation),
+      pendingDetails: exchangePending ? ['PD-590', 'PD-591'] : ['PD-590'],
+      sources: [
+        ...base.sources,
+        sameDayDocument ? law.cash.filingDayGuidance : law.cash.windowGuidance,
+        ...(exchangePending ? [law.cash.exchangeRate] : []),
+      ],
+    };
+  }
+
+  if (rules.status === 'PASS')
     return result(
       'PASS',
       depositAndRequired +
@@ -273,10 +354,21 @@ function studentFundsCheck(
           'The eligible funds entered cover the amount required at filing.',
         ),
     );
-  const missing =
-    datedCash === undefined ||
-    datedLoan === undefined ||
-    officialSponsorship === undefined;
+  if ((rulesCashDates || guidanceCashDates) && needsCashConversion)
+    return {
+      ...result(
+        'UNKNOWN',
+        depositAndRequired +
+          ' ' +
+          L(
+            `请确认账户余额是否全为英镑，或按递交日 ${appliedOn} 适用的汇率重新折算并确认。已确认的其他资金尚未达到所需金额。`,
+            `Confirm the account balance was held entirely in GBP, or recalculate and confirm it using the applicable exchange rate on the filing date ${appliedOn}. The other confirmed funds do not cover the amount required.`,
+          ),
+        'PD-591',
+      ),
+      sources: [...base.sources, law.cash.exchangeRate],
+    };
+  const missing = rules.status === 'UNKNOWN';
   const evidence = L(
     `最新账户证明的文件日期须在递交前 ${law.cash.evidenceDays} 天内，证明须覆盖截至余额截止日连续至少 ${law.cash.holdingDays} 天。贷款信的日期须在递交前 ${law.loan.letterMonths} 个月内。`,
     `The latest account document must be dated within ${law.cash.evidenceDays} days before filing. It must cover at least ${law.cash.holdingDays} consecutive days through the closing balance date. A loan letter must be dated within ${law.loan.letterMonths} months before filing.`,
@@ -291,8 +383,8 @@ function studentFundsCheck(
             'Confirmed funds do not yet cover the requirement. Enter any remaining amounts or evidence dates.',
           )
         : L(
-            `所填证据中符合要求的资金为 £${confirmed}，低于所需金额。`,
-            `The entered evidence shows £${confirmed} in eligible funds, below the amount required.`,
+            `所填证据中符合要求的资金为 £${rules.confirmed}，低于所需金额。`,
+            `The entered evidence shows £${rules.confirmed} in eligible funds, below the amount required.`,
           ),
       evidence,
     ].join(' '),

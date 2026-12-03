@@ -1907,6 +1907,15 @@
 | 2603 | 任务 181 审核修正（review181-2）：ARI 家属续期恢复独立的一般住房检查，问卷与分享按所选手续保留住房证据，更新葡萄牙兼容基线和 PD-441。 | `packages/engine/{src/portugal-full-{common,investment}.ts,test/portugal-full.test.ts}`、`apps/web/{components/result-page.tsx,lib/{portugal-draft,portugal-fields,portugal-module,portugal-whatif,whatif}.ts,test/}`、`docs/{pending-details.md,tasks/reports/181-pt-ie-pending.md}` |
 | 2604 | 任务 181 审核修正（review181-3）：长期居民和 ARI 的手续尚未选择时提前询问住房，评估和分享仍按适用手续取证，补顺序填写与读回回归。 | `apps/web/{app/portugal/simulate/page.tsx,lib/{portugal-draft,portugal-fields}.ts,test/portugal.test.tsx}`、`docs/tasks/reports/181-pt-ie-pending.md` |
 | 2605 | 合入含任务 177 的 main，沿用统一基线及旧链接输入，将葡萄牙一般住房状态和分享断言迁入现有兼容测试，重算并核对快照。 | `apps/web/test/` 下任务 164、174 的兼容测试、夹具与快照，`docs/tasks/reports/181-pt-ie-pending.md` |
+## 2026-12-03 任务 182
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 2610 | 对照 Appendix Finance 和 Student 个案指引的 31 天窗口。两种口径改变资金结论时显示待确认和各自结论，登记 PD-590。 | 英国 Student 资金引擎、参数和引擎及网页测试、`docs/SOURCES.md`、`docs/pending-details.md` |
+| 2611 | 将账户外币折算绑定到所确认的递交日，改期保留原金额与确认，回切恢复使用。分享保留当前可见证据，分支切换后明确提示补填新出现的资料。 | 英国问卷、草稿与双语提示、英国 Student 资金引擎、参数及测试、`docs/pending-details.md` |
+| 2612 | 逐项复现任务 175 的已知限制，核对主分支旧输入、草稿、分享与游戏档案，记录验收和仍需个案核实的事项。 | `docs/tasks/reports/182-uk-student-funds-window.md`、`docs/pending-details.md` |
+| 2613 | 分别核对 Student 账户证据窗口两端的规则及指引读法，只有资金结论出现分歧时才显示待确认。登记 SRC-740，增加日期边界、资金组合及分享回归。 | Student 资金引擎及参数、引擎和网页 Student 测试、`apps/web/lib/sources.ts`、`docs/{SOURCES,pending-details}.md`、任务 182 报告 |
+| 2614 | 对齐任务 178 的英国只读分享。回归验证打开链接保留本机草稿，从链接改期或切换申请类型时需补填新出现的证据。 | `apps/web/test/uk-student-funds.test.tsx`、`docs/tasks/reports/182-uk-student-funds-window.md` |
 
 ## 2026-12-03 任务 179
 
