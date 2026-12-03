@@ -1,5 +1,7 @@
 import {
   asylumSupportRepaymentNames,
+  skilledWorkerTier2TransitionRates,
+  isSkilledWorkerNationalRateId,
   resettlementSchemeNames,
   routeNames,
   sustainedActivityNames,
@@ -109,6 +111,58 @@ const amount = (value: unknown) =>
 const oneOf = (values: readonly string[]) => (value: unknown) =>
   values.includes(value as string);
 const route = oneOf(Object.keys(routeNames));
+const bool = (value: unknown) => typeof value === 'boolean';
+const obj = (value: unknown): value is Row =>
+  !!value && typeof value === 'object' && !Array.isArray(value);
+const nonnegative = (value: unknown) => amount(value) && (value as number) >= 0;
+const filingDate = (value: unknown) =>
+  typeof value === 'string' && validDate(value);
+
+const childBirth = (value: unknown) =>
+  obj(value) &&
+  optional(value.bornInUk, bool) &&
+  optional(value.birthCertificate, bool) &&
+  optional(
+    value.filing,
+    (filing) =>
+      obj(filing) &&
+      filingDate(filing.date) &&
+      optional(filing.notIndependent, bool) &&
+      optional(filing.care, bool) &&
+      optional(
+        filing.otherParent,
+        oneOf([
+          'SETTLED_OR_BRITISH',
+          'SETTLING_WITH_CHILD',
+          'SOLE_SURVIVING_OR_RESPONSIBILITY',
+          'SERIOUS_AND_COMPELLING',
+          'NONE',
+        ]),
+      ),
+  );
+
+const transitionSocs = skilledWorkerTier2TransitionRates.rows.map(
+  ({ previousSoc }) => previousSoc,
+);
+const rowE = (value: unknown) =>
+  obj(value) &&
+  filingDate(value.date) &&
+  optional(value.qualifying, bool) &&
+  optional(
+    value.transitionSoc,
+    (soc) => soc === false || oneOf(transitionSocs)(soc),
+  ) &&
+  optional(value.weeklyHours, (hours) => nonnegative(hours) && hours !== 0) &&
+  optional(value.eligiblePay, nonnegative) &&
+  optional(value.eligibleAllowances, nonnegative) &&
+  optional(value.cappedPay, nonnegative) &&
+  optional(
+    value.nationalPayRateId,
+    (id) => typeof id === 'string' && isSkilledWorkerNationalRateId(id),
+  ) &&
+  optional(value.nationalFte, (fte) => nonnegative(fte) && fte !== 0) &&
+  optional(value.sameSponsor, bool) &&
+  optional(value.payPeriodsMet, bool);
 
 // The type of every field in each list row, as the questionnaire writes it.
 const rowChecks: Record<string, (row: Row) => boolean> = {
@@ -119,6 +173,7 @@ const rowChecks: Record<string, (row: Row) => boolean> = {
     dateField(row.validTo) &&
     optional(row.socCode, (v) => typeof v === 'string') &&
     optional(row.salary, amount) &&
+    optional(row.skilledWorkerRowE, rowE) &&
     optional(
       row.studentFunds,
       (value) =>
@@ -163,6 +218,8 @@ function validTimeline(value: unknown): boolean {
             !!row && typeof row === 'object' && check(row as Row),
         ),
     ) ||
+    !optional(timeline.skilledWorkerSettledChild, bool) ||
+    !optional(timeline.skilledWorkerChildBirth, childBirth) ||
     (timeline.settled !== undefined &&
       (!dateField((timeline.settled as Row)?.date) ||
         !route((timeline.settled as Row)?.route)))

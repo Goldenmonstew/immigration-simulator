@@ -2,6 +2,7 @@
 
 import site from '../../../site.module.css';
 import type { FormKit } from '../form-kit';
+import { SkilledWorkerChildBirthFields } from './skilled-worker-settlement';
 import { Field } from '../../../simulate/field';
 
 export function PrincipalStep({ form }: { form: FormKit }) {
@@ -31,6 +32,7 @@ export function PrincipalStep({ form }: { form: FormKit }) {
           {t(draft.principal ? 'principal.edit' : 'principal.start')}
         </button>
       </Field>
+      <SkilledWorkerChildBirthFields form={form} />
     </>
   );
 }

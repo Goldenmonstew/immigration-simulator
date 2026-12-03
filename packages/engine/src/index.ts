@@ -29,8 +29,17 @@ export {
 } from './rules/current-law/student-funds';
 export { RULES } from './rules';
 export { withRuleSet } from './rule';
-export { hasSettledSkilledWorkerPartner } from './rules/current-law/shared';
+export {
+  hasSettledSkilledWorkerPartner,
+  onSkilledWorkerChild,
+  skilledWorkerChildBirthFields,
+  usesSkilledWorkerChildBirth,
+} from './rules/current-law/shared';
 export { skilledWorkerApplication } from './rules/current-law/sw-application';
+export {
+  activeSkilledWorkerRowE,
+  skilledWorkerRowEFields,
+} from './rules/current-law/skilled-worker-row-e';
 export type {
   SkilledWorkerApplication,
   SkilledWorkerApplicationResult,

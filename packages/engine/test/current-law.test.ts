@@ -778,17 +778,22 @@ describe('principal already settled (SW 39.1(b))', () => {
     expect(ruleOf(a, 'CL-SW-CHILD').explanation).toContain('SW 39.1(b)');
   });
 
-  test('settled from another route, or joined after P settled, fails', () => {
+  test('settled from another route, or overseas-born child joined after P settled, fails', () => {
     const other = cl(
       { episodes: dependantFrom('2021-11-04', 'PARTNER') },
       settled('GLOBAL_TALENT'),
     );
     expect(ruleOf(other, 'CL-SW-PARTNER-5Y').status).toBe('FAIL');
     const joined = cl(
-      { episodes: dependantFrom('2025-06-02', 'PARENT') },
+      {
+        episodes: dependantFrom('2025-06-02', 'PARENT'),
+        skilledWorkerChildBirth: { bornInUk: false },
+      },
       settled(),
     );
     expect(ruleOf(joined, 'CL-SW-CHILD').status).toBe('FAIL');
-    expect(ruleOf(joined, 'CL-SW-CHILD').explanation).toContain('未持有');
+    expect(ruleOf(joined, 'CL-SW-CHILD').explanation).toContain(
+      '并非在英国出生',
+    );
   });
 });

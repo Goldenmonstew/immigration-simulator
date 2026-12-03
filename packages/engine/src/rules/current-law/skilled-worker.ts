@@ -4,6 +4,8 @@ import {
   healthAndCareAsheOccupations,
   immigrationSalaryListOccupations,
   nationalPayScaleOccupations,
+  skilledWorkerTier2TransitionRates,
+  skilledWorkerNationalPaySource,
   table3DirectPayOccupations,
 } from '@uk-immigration/policy-data';
 import { fullYears } from '../../dates';
@@ -21,6 +23,8 @@ import { defineRule, runRule, textFor } from '../../rule';
 import type { Lang } from '../../rule';
 import { gbp } from '../es-contribution';
 import { clEnglish, clKol } from './english';
+import { skilledWorkerChildBirth } from './skilled-worker-child-birth';
+import { skilledWorkerRowEFields } from './skilled-worker-row-e';
 import {
   childFiling,
   jointApplication,
@@ -48,6 +52,8 @@ import {
   onSkilledWorker,
   onSkilledWorkerChild,
   onSkilledWorkerPartner,
+  usesSkilledWorkerChildBirth,
+  selectsSkilledWorkerSettledChild,
 } from './shared';
 
 // SW 21.2(a)–(h): permission (not as a dependant) on any combination of these
@@ -142,7 +148,6 @@ export const clSwResidence5Y = defineRule(
   },
 );
 
-/** SW 24.3 row E (Tier 2 STEM) is outside the model. */
 type SalaryRow = 'A' | 'B' | 'C' | 'D';
 
 const SALARY_THRESHOLDS = {
@@ -151,6 +156,223 @@ const SALARY_THRESHOLDS = {
   C: cl.values.skilledWorkerSettlementSalaryRowC,
   D: cl.values.skilledWorkerSettlementSalaryRowD,
 };
+
+const rowESources = [
+  ...cl.values.skilledWorkerSettlementSalaryRowE.sources,
+  ...cl.values.skilledWorkerTier2SalaryTransitionBefore.sources,
+  skilledWorkerTier2TransitionRates.source,
+  { srcId: 'SRC-004', locator: 'SW 14.1–14.5, SW 24.4(a)' },
+  { srcId: 'SRC-050', locator: '§22.4–22.5' },
+];
+
+// Preserve equality at the published rate when proration introduces a
+// floating-point discrepancy smaller than a penny.
+const meetsRate = (pay: number, rate: number) =>
+  pay >= rate || rate - pay <= Number.EPSILON * rate;
+
+function rowEStatus(
+  ctx: RuleContext,
+  facts: NonNullable<ReturnType<typeof settlementSalaryRows>>,
+  going: boolean,
+): RuleResult | undefined {
+  const { current, first, pre2024 } = facts;
+  if (!current.skilledWorkerRowE) return undefined;
+  const fields = skilledWorkerRowEFields(current, ctx.simulationDate);
+  const answers = fields.confirmed;
+  const L = textFor(ctx);
+  const sources = going
+    ? [
+        ...rowESources,
+        { srcId: 'SRC-004', locator: 'SW 6.1(d)–(f)' },
+        { srcId: 'SRC-017', locator: 'Tables 2, 2aa and 2a' },
+        skilledWorkerNationalPaySource,
+      ]
+    : rowESources;
+  const result = (status: RuleResult['status'], explanation: string) => ({
+    status,
+    explanation,
+    sources,
+  });
+  if (!answers)
+    return result(
+      'UNKNOWN',
+      L(
+        '请按本次定居递交日重新确认 row E 的合格期及薪资资料。',
+        'Confirm row E qualifying-period and pay evidence for this settlement filing date.',
+      ),
+    );
+  if (answers.qualifying === false) return undefined;
+  if (!fields.qualifying)
+    return result(
+      'UNKNOWN',
+      L(
+        '请确认定居合格期是否包含 row E 所列的 Tier 2 (General) 担保工作。',
+        'Confirm whether the settlement qualifying period included sponsored Tier 2 (General) work listed in row E.',
+      ),
+    );
+
+  const { weeklyHours, payPeriodsMet } = answers;
+  const allowances = fields.acceptsAllowances ? answers.eligibleAllowances : 0;
+  const eligiblePay =
+    answers.eligiblePay === undefined
+      ? undefined
+      : answers.eligiblePay + (allowances ?? 0);
+  const basis = cl.values.goingRateWeeklyHours.value;
+  let pay = eligiblePay;
+  let threshold: number = cl.values.skilledWorkerSettlementSalaryRowE.value;
+  let branch = 'SW 24.3 row E';
+  if (going) {
+    if (payPeriodsMet === false)
+      return result(
+        'FAIL',
+        L(
+          '申报的工资支付周期不满足 SW 14.3B。',
+          'The declared pay periods do not meet SW 14.3B.',
+        ),
+      );
+    const transitional = fields.rates.find(
+      (rate) => rate.previousSoc === answers.transitionSoc,
+    );
+    const pre2025 =
+      (first.sponsorshipCertificateDate ?? first.validFrom) <
+      cl.values.skilledWorkerPre2025RulesBefore.value;
+    const ashe = fields.ashe;
+    const openNationalPay =
+      current.socCode === cl.values.skilledWorkerTable3aOpenOccupation.value;
+    const national = fields.selectedNationalRate;
+    const needsOldRules = fields.national === '3a' || national?.pre2025Only;
+    const factor =
+      national?.basisHours !== undefined
+        ? weeklyHours === undefined
+          ? undefined
+          : weeklyHours / national.basisHours
+        : answers.nationalFte;
+    const table2aUnavailable =
+      ashe?.table === '2a' &&
+      (ctx.simulationDate >=
+        cl.values.skilledWorkerPre2024ApplicationsBefore.value ||
+        pre2024 === false ||
+        answers.sameSponsor === false);
+    if (table2aUnavailable)
+      return result(
+        'FAIL',
+        L(
+          '不满足 Appendix Skilled Occupations Table 2a 的旧规期限或同一担保方条件。',
+          'The earlier-rules deadline or same-sponsor requirement for Appendix Skilled Occupations Table 2a is not met.',
+        ),
+      );
+    const fallback =
+      national &&
+      factor !== undefined &&
+      (!needsOldRules || pre2025 || openNationalPay)
+        ? national.annual * factor
+        : !fields.national &&
+            ashe &&
+            rateIsAvailable(ashe, facts) &&
+            (ashe.table !== '2a' || answers.sameSponsor === true) &&
+            weeklyHours
+          ? ashe.goingRate * (weeklyHours / basis)
+          : undefined;
+    const transitionRate =
+      transitional && weeklyHours
+        ? transitional.goingRate * (weeklyHours / basis)
+        : undefined;
+    const unresolvedTransition =
+      fields.rates.length > 0 && answers.transitionSoc === undefined;
+    if (
+      unresolvedTransition &&
+      weeklyHours &&
+      pay !== undefined &&
+      fallback !== undefined
+    ) {
+      // If every lawful rate yields the same result, missing history cannot change it.
+      const possible = [
+        fallback,
+        ...fields.rates.map((rate) => rate.goingRate * (weeklyHours / basis)),
+      ];
+      const status = salaryStatus(
+        possible.map((rate) => (meetsRate(pay!, rate) ? 'PASS' : 'FAIL')),
+      );
+      if (
+        (status === 'FAIL' && allowances !== undefined) ||
+        (status === 'PASS' && payPeriodsMet === true)
+      )
+        return result(
+          status,
+          L(
+            '按已填薪资，SW 14.5(c) 过渡表与普通表得出的结果相同。',
+            'On the declared pay, the SW 14.5(c) transition table and the ordinary table give the same result.',
+          ),
+        );
+    }
+    const chosenRate = unresolvedTransition
+      ? undefined
+      : transitional
+        ? transitionRate
+        : fallback;
+    if (chosenRate === undefined)
+      return result(
+        'UNKNOWN',
+        L(
+          '请确认当前 SOC、担保工时及适用表格所需资料。过渡期内还须核实 SW 14.5(c)；如适用全国薪级，请选择对应地区、岗位及薪级，并补充所需的全职比例。',
+          'Confirm the current SOC, sponsored hours and evidence required by the applicable table. During the transition, check SW 14.5(c). For national pay scales, select the nation, job and pay band, and provide the full-time equivalent where required.',
+        ),
+      );
+    threshold = chosenRate;
+    branch = transitional
+      ? 'SW 14.5(c)'
+      : national
+        ? `Appendix Skilled Occupations Table ${national.table} (${national.label[ctx.locale ?? 'zh-CN']})`
+        : `Appendix Skilled Occupations Table ${ashe!.table}`;
+  } else {
+    pay = fields.cappedPay
+      ? answers.cappedPay
+      : weeklyHours
+        ? eligiblePay
+        : undefined;
+    if (fields.cappedPay && eligiblePay !== undefined)
+      pay =
+        pay === undefined
+          ? eligiblePay < threshold
+            ? eligiblePay
+            : undefined
+          : Math.min(pay, eligiblePay);
+  }
+
+  if (pay === undefined)
+    return result(
+      'UNKNOWN',
+      L(
+        '请填写按 SW 14.1–14.5 计算的可计年薪及担保工时。',
+        'Enter eligible annual pay and sponsored hours under SW 14.1–14.5.',
+      ),
+    );
+  const met = meetsRate(pay, threshold);
+  if (!met && allowances === undefined)
+    return result(
+      'UNKNOWN',
+      L(
+        '请确认递交日可计入的 SW 14.5(a) 津贴金额。若没有合资格津贴，请填写 0。',
+        'Confirm the amount of eligible SW 14.5(a) allowances on the filing date. Enter zero if none qualify.',
+      ),
+    );
+  if (going && met && payPeriodsMet !== true)
+    return result(
+      'UNKNOWN',
+      L(
+        '须满足 SW 14.3B 按支付周期核查工资的条件。',
+        'The pay-period requirements in SW 14.3B must be met.',
+      ),
+    );
+  const minimum = gbp(threshold);
+  return result(
+    met ? 'PASS' : 'FAIL',
+    L(
+      `可计年薪 ${gbp(pay)}，${met ? '达到' : '低于'} ${branch} 门槛 ${minimum}。`,
+      `Eligible annual pay of ${gbp(pay)} ${met ? 'meets' : 'is below'} the ${branch} threshold of ${minimum}.`,
+    ),
+  );
+}
 
 const inTable = (rows: { socCode: string }[], soc: string | undefined) =>
   soc !== undefined && rows.some((r) => r.socCode === soc);
@@ -282,12 +504,7 @@ function settlementSalaryRows({
     current.skilledWorkerSponsorshipException === 'OPTION_I';
   const optionWithoutCosDate = confirmedOption && removalUnknown(current);
   const lowerRows = ashe || transitional;
-  const assumptions = [
-    L(
-      'SW 24.3 row E（5 年期含 Tier 2 (General) 下的 STEM 类 SOC 2010 职业）未建模。',
-      'SW 24.3 row E (a 5-year period including STEM occupations under SOC 2010 on Tier 2 (General)) is not modelled.',
-    ),
-  ];
+  const assumptions: string[] = [];
   if (!table3 && isl !== false && current.immigrationSalaryList === undefined) {
     assumptions.push(
       sameJobAfterRemoval
@@ -386,6 +603,8 @@ export const clSwSalary = defineRule(
         ),
       };
     }
+    const rowE = rowEStatus(ctx, facts, false);
+    if (rowE) return rowE;
     const {
       current: { salary, socCode },
       rows,
@@ -485,6 +704,8 @@ export const clSwGoingRate = defineRule(
         ),
       };
     }
+    const rowE = rowEStatus(ctx, facts, true);
+    if (rowE) return rowE;
     const {
       current: { socCode, salary },
       rows,
@@ -617,7 +838,8 @@ export function skilledWorkerFiling(
     return effective && effective !== current;
   });
   const location = applicationLocationIssue(ctx.timeline, ctx.simulationDate);
-  if (!jointFrom && !newGrant && !location) return residence;
+  if (!jointFrom && !newGrant && !location && !current?.skilledWorkerRowE)
+    return residence;
   // A date recovered from an uncertain departure needs every requirement.
   // Otherwise only a recorded grant's salary failing blocks the date: English
   // and Life in the UK can still be met by then (A6#6), and missing evidence
@@ -670,8 +892,8 @@ const pendingJoint = (
 
 /**
  * SW 39.1(b): P has settled. Met when P settled from Skilled Worker
- * permission and the dependant then held permission as P's partner or child
- * (SW 39.1(b)(ii), born in the UK before P settled, is not modelled).
+ * permission and the dependant then held permission as P's partner or child.
+ * The alternative in SW 39.1(b)(ii) is checked in the child rule.
  */
 function settledPrincipal(
   ctx: RuleContext,
@@ -983,7 +1205,11 @@ export const clSwChild = defineRule(
   (ctx) => {
     const { timeline, simulationDate, principal } = ctx;
     const L = textFor(ctx);
-    if (!onSkilledWorkerChild(timeline, simulationDate)) {
+    const currentChild = onSkilledWorkerChild(timeline, simulationDate);
+    if (
+      !currentChild &&
+      !selectsSkilledWorkerSettledChild(timeline, simulationDate)
+    ) {
       return {
         status: 'FAIL',
         explanation: L(
@@ -1001,7 +1227,45 @@ export const clSwChild = defineRule(
         ),
       };
     }
-    const settled = settledPrincipal(ctx);
+    const settled = currentChild ? settledPrincipal(ctx) : undefined;
+    if (
+      usesSkilledWorkerChildBirth(timeline, principal.timeline, simulationDate)
+    ) {
+      const verdict = skilledWorkerChildBirth(ctx);
+      // A failed birth branch cannot rule out unconfirmed permission at P's settlement.
+      return verdict.status === 'FAIL' && settled && settled.met === undefined
+        ? { ...verdict, status: 'UNKNOWN', explanation: settled.explanation }
+        : verdict;
+    }
+    if (!currentChild) {
+      const grant = settledBy(principal.timeline, simulationDate);
+      if (!grant?.date)
+        return {
+          status: 'UNKNOWN',
+          explanation: L(
+            '请填写主申请人的实际定居日期与路线（SW 39.1(b)(ii)）。',
+            'Enter the principal’s actual settlement date and route (SW 39.1(b)(ii)).',
+          ),
+        };
+      if (
+        grant.route === 'SKILLED_WORKER' &&
+        onSkilledWorkerChild(timeline, grant.date)
+      )
+        return {
+          status: 'UNKNOWN',
+          explanation: L(
+            '本人曾在主申请人定居时持有其子女许可。当前未持该许可，须按 SW 39.1(b)(i)、SW 39.2 与 CHI 1.2 单独核实。',
+            'The child held permission as the principal’s child at settlement. With no current permission as their child, check SW 39.1(b)(i), SW 39.2 and CHI 1.2 separately.',
+          ),
+        };
+      return {
+        status: 'FAIL',
+        explanation: L(
+          '申报的主申请人路线或子女出生日期不符合 SW 39.1(b)(ii)。',
+          'The declared principal’s route or the child’s birth date does not meet SW 39.1(b)(ii).',
+        ),
+      };
+    }
     const minor =
       fullYears(timeline.dateOfBirth, simulationDate) <
       cl.values.settlementMinorAge.value;
@@ -1022,12 +1286,7 @@ export const clSwChild = defineRule(
         '只看申请日当天的 Skilled Worker dependent child 许可，假设是同一主申请人的子女；另一位家长须同时获批定居、已定居或为英国公民，除非主申请人负唯一抚养责任等（CHI 4.3，经 SW 39.4），本工具未核对。',
         'Only the Skilled Worker dependent child permission on the date of application is checked, assuming the child is the same principal applicant’s; the other parent must be granted settlement at the same time, already be settled or be a British citizen, unless the principal applicant has sole responsibility or similar (CHI 4.3, via SW 39.4); this tool does not check this.',
       ),
-      settled
-        ? L(
-            '在英国出生、主申请人定居前出生的子女（SW 39.1(b)(ii)）未建模。',
-            'Children born in the UK before the principal applicant settled (SW 39.1(b)(ii)) are not modelled.',
-          )
-        : settledPrincipalAssumption(L),
+      ...(!settled ? [settledPrincipalAssumption(L)] : []),
     ];
     const age = minor
       ? L(

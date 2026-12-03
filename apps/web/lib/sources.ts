@@ -125,6 +125,10 @@ export const ukSourceUrls: Record<string, string> = {
     'https://www.gov.uk/government/publications/statement-of-changes-to-the-immigration-rules-hc-1333-14-october-2025/statement-of-changes-to-the-immigration-rules-hc-1333-14-october-2025-accessible-version',
   'SRC-740':
     'https://www.gov.uk/government/publications/financial-requirement-caseworker-guidance/financial-requirement-caseworker-guidance-accessible',
+  'SRC-790':
+    'https://www.gov.uk/government/publications/dependent-family-members-in-work-routes-immigration-staff-guidance/dependent-family-members-in-work-routes',
+  'SRC-791':
+    'https://www.gov.uk/api/content/guidance/immigration-rules/immigration-rules-appendix-skilled-worker',
 };
 
 export const sourceUrls: Record<string, string> = {

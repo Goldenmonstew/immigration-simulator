@@ -134,7 +134,7 @@
 |---|---|---|---|---|---|
 | PD-053 | qualifying residence 的连续性 | 原文只说哪些路线计入（p23）、哪些不计入（p24），以及保护 / 人权路线与工作 / 家庭路线切换时重新起算（p25）；没有说不计入路线上的时间或许可之间的空隙是"只扣除"还是"打断连续性"。 | p23–p25 | 合格期 = 截至申请日连续处于同一类计入路线的最后一段；中间夹有不计入路线（如 Student、Graduate）或许可之间空隙超过 1 天，都视为中断、从下一段起重新起算。若政府采用"只扣除"口径，日期可能提前。 | 原文未提及 |
 | PD-054 | Earned Settlement 的缺席口径 | 原文没有规定 Earned Settlement 下缺席多少天会打断连续居留。 | p22–p25 | 沿用现行 Appendix Continuous Residence CR 3.1（SRC-008）：任意 12 个月缺席不超过 180 天，超过则自该次缺席结束次日重新起算；缺席天数按含出境与入境当日计（偏保守）。CR 3.4 的可豁免缺席理由不建模。 | 原文未提及 |
-| PD-055 | dependant 随主申请人定居 | 同时到达的伴侣可与主申请人同时定居（须各自满足相关要求），后到的伴侣须完成同样的合格期；18 岁以下子女随父母定居并豁免收入、债务、英语、Life in the UK；18–24 岁保留 child-dependant 身份者须满足成人强制要求、不需个人收入；家庭符合资格时已满 25 岁者须独立符合资格。 | p29–p31 | **已建模**：Earned Settlement 的 `ES-DEPENDANT-PATHWAY` 见 `docs/contracts.md` §8；现行法律已注册 `CL-SW-PARTNER-5Y`、`CL-SW-CHILD`、`CL-HKBNO-DEPENDANT`、`CL-GT-DEPENDANT`、`CL-FAMILY-CHILD`（§9、§15、§16.5），Appendix Children 已登记为 SRC-018，Skilled Worker 主申请人已定居后的 SW 39.1(b)(i) 亦已支持。HK BN(O) 伴侣／成年子女按 `CL-HKBNO-RESIDENCE-5Y` 判断。缺少 `principal`／`dependantOf` 时仍可能信息不足；不递归评估主申请人本身也是 dependant 的情形。SW 39.1(b)(ii) 的英国出生子女分支仍未建模；Earned Settlement 主申请人已定居后的缺口见 PD-063，原文未定口径见 PD-056–PD-062。 | 原文规则已定；剩余为建模范围 |
+| PD-055 | dependant 随主申请人定居 | 同时到达的伴侣可与主申请人同时定居（须各自满足相关要求），后到的伴侣须完成同样的合格期；18 岁以下子女随父母定居并豁免收入、债务、英语、Life in the UK；18–24 岁保留 child-dependant 身份者须满足成人强制要求、不需个人收入；家庭符合资格时已满 25 岁者须独立符合资格。 | p29–p31 | **已建模**：Earned Settlement 的 `ES-DEPENDANT-PATHWAY` 见 `docs/contracts.md` §8；现行法律已注册 `CL-SW-PARTNER-5Y`、`CL-SW-CHILD`、`CL-HKBNO-DEPENDANT`、`CL-GT-DEPENDANT`、`CL-FAMILY-CHILD`（§9、§15、§16.5），Appendix Children 已登记为 SRC-018，Skilled Worker 主申请人已定居后的 SW 39.1(b)(i) 亦已支持。HK BN(O) 伴侣／成年子女按 `CL-HKBNO-RESIDENCE-5Y` 判断。缺少 `principal`／`dependantOf` 时仍可能信息不足；不递归评估主申请人本身也是 dependant 的情形。SW 39.1(b)(ii) 已由 `CL-SW-CHILD` 实现，含无当前 dependant 许可的入口、出生证件、年龄、照护及另一位家长的判断。测试 `UK-born child can settle without holding dependant permission`、`child evidence distinguishes no, missing, discretionary and dated answers`。剩余个案证据和裁量见 PD-625；Earned Settlement 主申请人已定居后的缺口见 PD-063，原文未定口径见 PD-056–PD-062。 | 原文规则已定；剩余为建模范围 |
 
 ## 四、家庭建模假设（任务 2.2 新增）
 
@@ -228,7 +228,7 @@ dependant 随主申请人定居（SRC-001 Ch.5）时，原文未规定、引擎�
 | PD-077 | Graduate 大学例外的认定与申请边界 | 预算拟让高合规且就业结果良好的大学毕业生获得两年 Graduate 许可；未定义新条件、认定大学名单或适用申请日。 | SRC-032 §5.6 #access-to-talent、§7.9 Extending the graduate visa from 18 months to two years for eligible universities；SRC-034 GR 4.1、GR 8.1 | 预算例外资格及适用日为 `UNKNOWN`，不覆盖已入法的 GR 8.1：非博士在 2027-01-01 前申请两年、自该日起申请 18 个月，博士三年（SRC-034 GR 8.1）。现引擎未实现 Graduate 发签时长判断。 | 新例外确切实施日原文未提及 |
 | PD-078 | HPI 扩容后的名单、cap 与实施边界 | 预算拟扩大名单并按比例增加 cap。Home Office 书面答复明确，院校须在相关年份 THE、QS、ARWU 三个榜单中至少两个进入前 150。 | SRC-032 §5.6 #access-to-talent、§7.9 Expanding the High Potential Individual visa；SRC-058，40091 Answer ¶1 后的榜单及 ¶2；SRC-035 HPI 1.6A、5.1–5.3；SRC-036 正文首段与大学表 | 扩容名单、新申请 cap 和生效日为 `UNKNOWN`。现行 8,000 年度申请 cap（SRC-035 HPI 1.6A）和按学位授予日匹配年度名单（HPI 5.2）继续适用。现引擎不判断 HPI 入境／发签资格。 | 筛选方法已明确（SRC-058，2026-11-04）。正式扩容名单、新申请 cap 和生效日仍待公布。 |
 | PD-079 | 最长六个月 curtailment 的适用与分档 | 预算和议会答复拟让 highest skilled workers 获最长六个月找新工作的 curtailment 期间，时长取决于此前高薪岗位的工作年限；未给完整 eligible cohort、起算、分档或过渡。 | SRC-032 §7.9 Extending visa curtailment to six months；SRC-033，40064 Answer ¶9–10（Budget ¶6.95） | 资格、具体时长与边界为 `UNKNOWN`；不等同所有 Skilled Worker 自动享有六个月，不与 SRC-001 的 care worker 专门安排合并，现引擎不新增该判断。 | 计划 2027 年；确切日期与细节原文未提及（SRC-033 Answer ¶9–10） |
-| PD-080 | SW 24.3 row E 在 SW 14.5(c) 截止后的表格引用 | SW 24.3 row E 引用 SW 14.5(c) 的表，SW 24.4(a) 将 SW 14.1–14.5 用于定居薪资。Home Office 指引明确将 2026-12-01 前的申请日限制用于 settlement，并要求满足 SW 14.5(c) 的全部条件才能用该过渡安排。 | SRC-004 SW 14.5(c)(iii)、SW 24.3 row E、SW 24.4(a)；SRC-050 §13.5 `#transitional-arrangement-for-phd-level-roles`、§22.4 `#sponsorship-and-salary` 表后首段 | row E 未建模。将来建模时，2026-12-01 起递交的定居申请不得套用 SW 14.5(c) 过渡表，并须单独核查 row E 的其余 going rate 分支。 | 已关闭（过渡表适用截止日，SRC-050 §13.5、§22.4，2026-11-19 核对） |
+| PD-080 | SW 24.3 row E 在 SW 14.5(c) 截止后的表格引用 | SW 24.3 row E 引用 SW 14.5(c) 的表，SW 24.4(a) 将 SW 14.1–14.5 用于定居薪资。Home Office 指引明确将 2026-12-01 前的申请日限制用于 settlement，并要求满足 SW 14.5(c) 的全部条件才能用该过渡安排。 | SRC-004 SW 14.5(c)(iii)、SW 24.3 row E、SW 24.4(a)；SRC-050 §13.5 `#transitional-arrangement-for-phd-level-roles`、§22.4 `#sponsorship-and-salary` 表后首段 | 已实现 `CL-SW-SALARY`、`CL-SW-GOING-RATE`。2026-12-01 起按 Tables 2、2aa、2a、3、3a、4、5 核对适用 going rate；此前满足全部条件才用 SW 14.5(c) 全额表。测试 `uses full SW 14.5(c) rate for %s from %s only before the cutoff`、`Tables 3, 3a, 4 and 5 select the published rate and its own working basis`。未核实的定居递交日、担保工作和薪级资料见 PD-626。 | 已实现；递交日的个案证据须补齐 |
 
 ## 十二、Skilled Worker 新入职者期限（任务 32 新增）
 
@@ -853,3 +853,10 @@ dependant 随主申请人定居（SRC-001 Ch.5）时，原文未规定、引擎�
 | ID | 待确认项 | 原文定位 | 引擎处理 |
 |---|---|---|---|
 | PD-578 | 某次拟递交时确认未获 8503 豁免，改期后是否仍未获准。 | SRC-069 s 46(1A)(a)–(d)、SRC-680 vol 1 regs 2.05(4)、(4AA)、(4AB)；SRC-681 Check your visa、After you request a waiver。须核对本次递交时是否已有适用的正式决定，原文无法确定个案在另一日期的状态。 | 对同一签证按该次递交日核对确认。改期后若缺该日的决定性证据，受影响检查为 `UNKNOWN` 并提示重新确认。对比分享保留所选路径的带日期证据。改到获批前时，评估仍按当日适用的签证与证据核对，改回已确认的日期可恢复结论。分享按所选路径保留当前评估、对比起点及实际预计资格复核会用到的确认日期。同一签证获批与所选路径递交同日时，已有的当日确认及日期也随链接保留。日内先后无法确定时，受影响的检查仍为 `UNKNOWN`。历史 820 与拟递交共用日期时，任一所选路径仍用到便保留。本机草稿保留全部确认。已有可独立判断的限制继续生效。 |
+
+## 英国 Skilled Worker 定居（任务 191）
+
+| ID | 事项与来源 | 当前结果与解锁条件 |
+|---|---|---|
+| PD-625 | 出生与主申请人定居发生在同一天的先后、另一位家长例外的裁量，以及成年申请人过期许可适用的 Exceptions for Overstayers。SRC-004 SW 39.1(b)(ii)；SRC-018 CHI 1.2(a)、CHI 4.3(b)。 | 若只知同日或需审理人行使裁量，`CL-SW-CHILD` 为 `UNKNOWN`。须核实实际先后、过期例外的个案事实或审理决定。另有已知不满足的独立条件时可判 `FAIL`。 |
+| PD-626 | 个案适用 row E 的 Tier 2 (General) 合格期、SW 14.5(c) 的担保连续性、可计薪资、工时及薪级。SRC-004 SW 6.1、SW 14.1–14.5、SW 24.2–24.4；SRC-017 Tables 2–5；SRC-050 §13、§22.4–22.5。 | 以所申报的当日担保记录选择薪资标准。过渡表和普通表都得到相同结论时，缺连续担保证据不影响该结果。会改变结论的缺答为 `UNKNOWN`。缺全国薪级对应岗位或折算所需比例时为 `UNKNOWN`。单靠旧草稿的年薪、SOC 2020 和许可起止日，不能确认曾按指定的 SOC 2010 受担保。 |

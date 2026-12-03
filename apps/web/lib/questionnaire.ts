@@ -1,9 +1,14 @@
 import {
+  activeSkilledWorkerRowE,
   activeUkStudentFunds,
   evaluate,
   evaluateUkStudentFunds,
   hasSettledSkilledWorkerPartner,
+  onSkilledWorkerChild,
   onProtection,
+  skilledWorkerChildBirthFields,
+  skilledWorkerRowEFields,
+  usesSkilledWorkerChildBirth,
 } from '@uk-immigration/engine';
 import { ROUTE_GROUPS, ukStudentFunds } from '@uk-immigration/policy-data';
 import type {
@@ -68,7 +73,14 @@ export function currentEpisode(draft: Draft) {
 }
 
 export function needsPrincipal(draft: Draft): boolean {
-  return currentEpisode(draft)?.role === 'DEPENDANT';
+  return (
+    draft.timeline.skilledWorkerSettledChild === true ||
+    currentEpisode(draft)?.role === 'DEPENDANT'
+  );
+}
+
+export function canChooseSettledWorkerChild(draft: Draft): boolean {
+  return !onSkilledWorkerChild(draft.timeline, draft.simulationDate);
 }
 
 export function hasFamilyPartnerFiveYear(timeline: PersonTimeline): boolean {
@@ -245,13 +257,19 @@ export function draftReducer(state: Draft, action: Action): Draft {
                 socCode: undefined,
                 salary: undefined,
                 immigrationSalaryList: undefined,
+                skilledWorkerRowE: undefined,
                 resettlementScheme: undefined,
                 sustainedActivity: undefined,
               }),
               ...(roleChanged && {
                 dependantOf: undefined,
                 immigrationSalaryList: undefined,
+                skilledWorkerRowE: undefined,
               }),
+              ...('socCode' in action.patch &&
+                action.patch.socCode !== episode.socCode && {
+                  skilledWorkerRowE: undefined,
+                }),
               ...(routeChanged &&
                 action.patch.route !== 'HONG_KONG_BNO' &&
                 episode.dependantOf === 'RELATIVE' && {
@@ -329,6 +347,7 @@ function answered<T extends object>(values: T): Partial<T> {
 function activeEpisode(
   episode: ImmigrationEpisode,
   assessesStudentFunds: boolean,
+  rowE: ImmigrationEpisode['skilledWorkerRowE'],
 ): ImmigrationEpisode {
   const {
     dependantOf,
@@ -339,6 +358,8 @@ function activeEpisode(
     innovatorSettlementCriteria,
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     studentFunds,
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    skilledWorkerRowE,
     privateLifeRoute,
     resettlementScheme,
     sustainedActivity,
@@ -354,6 +375,7 @@ function activeEpisode(
   return {
     ...rest,
     ...answered({
+      skilledWorkerRowE: rowE,
       studentFunds: assessesStudentFunds
         ? activeUkStudentFunds(episode)
         : undefined,
@@ -416,16 +438,35 @@ export function activeUkAnswers(draft: Draft): Draft {
       protectionStatusRevoked,
       cashSavings,
       partnerSpecifiedBenefit,
+      skilledWorkerSettledChild,
+      skilledWorkerChildBirth,
       ...rest
     } = timeline;
     const partner = hasFamilyPartnerFiveYear(timeline);
     const protectionRoute = timeline.episodes.some((episode) =>
       ROUTE_GROUPS[episode.route].some((group) => group === 'PROTECTION'),
     );
+    const child = principal
+      ? undefined
+      : skilledWorkerChildBirthFields(
+          timeline,
+          draft.principal,
+          draft.simulationDate,
+        );
+    const filing = child?.evidence
+      ? skilledWorkerChildBirth?.filing
+      : undefined;
+    const current = currentEpisode({ ...draft, timeline });
     return {
       ...rest,
       episodes: timeline.episodes.map((episode) =>
-        activeEpisode(episode, assessesStudentFunds),
+        activeEpisode(
+          episode,
+          assessesStudentFunds,
+          episode === current
+            ? activeSkilledWorkerRowE(episode, draft.simulationDate)
+            : undefined,
+        ),
       ),
       incomeYears: timeline.incomeYears.filter((row) =>
         years.includes(row.taxYear),
@@ -439,6 +480,29 @@ export function activeUkAnswers(draft: Draft): Draft {
             )
           : [],
       ...answered({
+        skilledWorkerSettledChild:
+          principal || !canChooseSettledWorkerChild(draft)
+            ? undefined
+            : skilledWorkerSettledChild,
+        skilledWorkerChildBirth:
+          child?.birth && skilledWorkerChildBirth
+            ? answered({
+                bornInUk: skilledWorkerChildBirth.bornInUk,
+                birthCertificate: child.evidence
+                  ? skilledWorkerChildBirth.birthCertificate
+                  : undefined,
+                filing: filing && {
+                  ...filing,
+                  care: skilledWorkerChildBirthFields(
+                    timeline,
+                    draft.principal,
+                    filing.date,
+                  ).care
+                    ? filing.care
+                    : undefined,
+                },
+              })
+            : undefined,
         settled: principal ? settled : undefined,
         asylumSupportRepayment: protectionRoute
           ? asylumSupportRepayment
@@ -480,14 +544,19 @@ export function activeUkAnswers(draft: Draft): Draft {
   };
 }
 
-export function assessesSettledWorkerPartner(draft: Draft): boolean {
+export function assessesSettledWorkerDependant(draft: Draft): boolean {
   return (
     !!draft.principal &&
-    hasSettledSkilledWorkerPartner(
+    (usesSkilledWorkerChildBirth(
       draft.timeline,
       draft.principal,
       draft.simulationDate,
-    )
+    ) ||
+      hasSettledSkilledWorkerPartner(
+        draft.timeline,
+        draft.principal,
+        draft.simulationDate,
+      ))
   );
 }
 
@@ -502,7 +571,7 @@ function simulationScreening(draft: Draft) {
     !!draft.principal &&
     screeningRisk(draft.principalScreening);
   const principalOnly =
-    !applicantRisk && principalRisk && assessesSettledWorkerPartner(draft);
+    !applicantRisk && principalRisk && assessesSettledWorkerDependant(draft);
   return {
     blocked: (applicantRisk || principalRisk) && !principalOnly,
     blockedByPrincipal: !applicantRisk && principalRisk,
@@ -732,6 +801,29 @@ export function validateStep(draft: Draft): Errors {
           if (episode.socCode && !/^\d{4}$/.test(episode.socCode))
             errors[`episode-${i}-soc`] = 'error.soc';
           amount(`episode-${i}-salary`, episode.salary);
+          if (episode === currentEpisode(draft) && episode.skilledWorkerRowE) {
+            const rowE = skilledWorkerRowEFields(episode, draft.simulationDate);
+            if (rowE.qualifying) {
+              const prefix = `episode-${i}-row-e`;
+              const fields = rowE.confirmed!;
+              amount(`${prefix}-eligiblePay`, fields.eligiblePay);
+              if (rowE.acceptsAllowances)
+                amount(
+                  `${prefix}-eligibleAllowances`,
+                  fields.eligibleAllowances,
+                );
+              if (rowE.cappedPay)
+                amount(`${prefix}-cappedPay`, fields.cappedPay);
+              amount(`${prefix}-weeklyHours`, fields.weeklyHours);
+              if (fields.weeklyHours === 0)
+                errors[`${prefix}-weeklyHours`] = 'error.number';
+              if (rowE.nationalFte) {
+                amount(`${prefix}-nationalFte`, fields.nationalFte);
+                if (fields.nationalFte === 0)
+                  errors[`${prefix}-nationalFte`] = 'error.number';
+              }
+            }
+          }
         }
       });
       break;

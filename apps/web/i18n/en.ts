@@ -12,6 +12,59 @@ import { myEn as my } from './countries/malaysia';
 import type { zhCN } from './zh-CN';
 
 export const en: Record<keyof typeof zhCN, string> = {
+  'swChild.choose': 'Apply as the child of a settled Skilled Worker',
+  'swChild.chooseHint':
+    'Select this and add the parent’s details to check the UK-born child route, including if the child has never held Skilled Worker dependant permission.',
+  'swChild.born': 'Was the child born in the UK?',
+  'swChild.certificate':
+    'Is a full UK birth certificate naming the Skilled Worker parent available to submit?',
+  'swChild.dependent':
+    'Is the child still dependent and not leading an independent life?',
+  'swChild.care':
+    'Are there lawful and suitable care and accommodation arrangements for the child in the UK?',
+  'swChild.otherParent': 'Other parent’s status or exception',
+  'swChild.parent.SETTLED_OR_BRITISH':
+    'The other parent is settled or a British citizen',
+  'swChild.parent.SETTLING_WITH_CHILD':
+    'The other parent will be granted settlement at the same time as the child',
+  'swChild.parent.SOLE_SURVIVING_OR_RESPONSIBILITY':
+    'The principal is the sole surviving parent or has sole responsibility for the child’s upbringing',
+  'swChild.parent.SERIOUS_AND_COMPELLING':
+    'The decision maker would need to accept serious and compelling reasons',
+  'swChild.parent.NONE': 'None of these circumstances applies',
+  'swSettlement.filingDate': 'Confirm for this settlement filing date',
+  'swRowE.qualifying':
+    'Does the settlement qualifying period include sponsored Tier 2 (General) work in a listed occupation?',
+  'swRowE.qualifyingHint':
+    'Check the five-year period relied on for this application. The listed occupations use SOC 2010 codes',
+  'swRowE.transition':
+    'Last Tier 2 (General) occupation held continuously under sponsorship (SW 14.5(c))',
+  'swRowE.transitionHint':
+    'Select a code only if it applied at your last Tier 2 (General) application and sponsored work in that occupation or its equivalent, and Tier 2 (General) / Skilled Worker permission, have both been continuous since. Choose No if a condition is unmet.',
+  'swRowE.weeklyHours': 'Sponsored weekly working hours',
+  'swRowE.eligiblePay':
+    'Eligible annual pay for this sponsored job (£, all sponsored hours)',
+  'swRowE.payHint':
+    'Use sponsor-confirmed gross basic pay and guaranteed payments with the same tax and contribution treatment, less applicable SW 14.2A deductions. Exclude additional allowances.',
+  'swRowE.eligibleAllowances': 'Eligible additional annual allowances (£)',
+  'swRowE.allowanceHint':
+    'Enter zero if none qualify. Under SW 14.5(a), you must have held Tier 2 (General) permission followed by continuous Skilled Worker permission and be continuing with the same sponsor. The guaranteed allowances must be payable throughout your permission and available to a local settled worker in similar circumstances.',
+  'swRowE.cappedPay':
+    'Eligible annual pay for the general threshold after applying the hours cap (£)',
+  'swRowE.cappedHint':
+    'Use eligible pay including any allowances that qualify on the filing date. Apply SW 14.3–14.3A, including the irregular-hours exception. The usual maximum weekly hours counted is',
+  'swRowE.sameSponsor':
+    'Will you continue working for the sponsor from your most recent permission (Table 2a)?',
+  'swRowE.nationalPayRate': 'Applicable national pay scale',
+  'swRowE.nationalHint':
+    'Select the nation, role and pay band in Tables 3–5 of Appendix Skilled Occupations.',
+  'swRowE.nationalFte': 'Sponsored workload as a fraction of full time',
+  'swRowE.fteHint':
+    'Use the fraction confirmed by the sponsor for the applicable full-time pay scale.',
+  'swRowE.payPeriods':
+    'Does the pay meet the pay-period requirements of SW 14.3B?',
+  'swRowE.payPeriodsHint':
+    'Check hourly going rates for each pay period, pay over the applicable reference period and sponsor evidence for any uneven pay or deductions.',
   'game.actionUnavailable':
     'This cannot be done now. Check the time, place and what you have.',
   'game.abroad': 'Away from town',

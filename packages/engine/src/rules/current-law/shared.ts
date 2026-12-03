@@ -1,6 +1,10 @@
 import { currentLaw2026_11 as cl } from '@uk-immigration/policy-data';
 import { addDays, fullYears } from '../../dates';
-import { applicationLocationIssue, episodeOn } from '../../residence';
+import {
+  applicationLocationIssue,
+  episodeOn,
+  settledBy,
+} from '../../residence';
 import type { CurrentResidence } from '../../residence';
 import type { Lang } from '../../rule';
 import type { Route } from '@uk-immigration/policy-data';
@@ -194,6 +198,57 @@ export function onSkilledWorkerChild(
     isSkilledWorkerDependant(current) &&
     current.dependantOf === 'PARENT'
   );
+}
+
+export function selectsSkilledWorkerSettledChild(
+  timeline: PersonTimeline,
+  date: IsoDate,
+): boolean {
+  return (
+    timeline.skilledWorkerSettledChild === true &&
+    !onSkilledWorkerChild(timeline, date)
+  );
+}
+
+/** SW 39.1(b)(ii) is an alternative to the permission held at P's settlement. */
+export function usesSkilledWorkerChildBirth(
+  timeline: PersonTimeline,
+  principal: PersonTimeline | undefined,
+  date: IsoDate,
+): boolean {
+  const settled = principal && settledBy(principal, date);
+  return (
+    settled?.route === 'SKILLED_WORKER' &&
+    settled.date !== '' &&
+    (timeline.skilledWorkerSettledChild === true ||
+      onSkilledWorkerChild(timeline, date)) &&
+    !(
+      onSkilledWorkerChild(timeline, date) &&
+      onSkilledWorkerChild(timeline, settled.date)
+    ) &&
+    (!timeline.dateOfBirth || timeline.dateOfBirth <= settled.date)
+  );
+}
+
+export function skilledWorkerChildBirthFields(
+  timeline: PersonTimeline,
+  principal: PersonTimeline | undefined,
+  date: IsoDate,
+) {
+  const birth = usesSkilledWorkerChildBirth(timeline, principal, date);
+  const evidence =
+    birth &&
+    timeline.skilledWorkerChildBirth?.bornInUk === true &&
+    !!timeline.dateOfBirth &&
+    timeline.dateOfBirth < principal!.settled!.date;
+  return {
+    birth,
+    evidence,
+    care:
+      evidence &&
+      fullYears(timeline.dateOfBirth, date) <
+        cl.values.settlementMinorAge.value,
+  };
 }
 
 export const crResidenceSources = [

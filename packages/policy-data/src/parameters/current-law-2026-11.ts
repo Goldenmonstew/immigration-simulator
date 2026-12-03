@@ -233,6 +233,33 @@ export const currentLaw2026_11 = {
       value: 25000,
       sources: [{ srcId: 'SRC-004', locator: 'SW 24.3 row D' }],
     },
+    skilledWorkerSettlementSalaryRowE: {
+      value: 25000,
+      sources: [{ srcId: 'SRC-004', locator: 'SW 24.3 row E' }],
+    },
+    skilledWorkerSettlementRowEOccupations: {
+      value: ['2111', '2112', '2113', '2114', '2119', '2150', '2311'],
+      sources: [{ srcId: 'SRC-004', locator: 'SW 24.3 row E, SOC 2010' }],
+    },
+    skilledWorkerTier2SalaryTransitionBefore: {
+      value: '2026-12-01',
+      sources: [
+        { srcId: 'SRC-004', locator: 'SW 14.5(a), SW 14.5(c)(iii)' },
+        { srcId: 'SRC-050', locator: '§13.5 and §22.4' },
+      ],
+    },
+    skilledWorkerGeneralSalaryWeeklyHours: {
+      value: 48,
+      sources: [{ srcId: 'SRC-004', locator: 'SW 14.3–14.3A, SW 24.4(a)' }],
+    },
+    skilledWorkerTable3aOpenOccupation: {
+      value: '6131',
+      sources: [{ srcId: 'SRC-017', locator: 'Table 3a, introduction' }],
+    },
+    childPermissionExpiryGraceDays: {
+      value: 14,
+      sources: [{ srcId: 'SRC-018', locator: 'CHI 1.2(a)' }],
+    },
     // SW 4.2(b)(ii): granted Skilled Worker permission under the rules before
     // this date, continuous Skilled Worker permission since, and applying
     // before the next date. Also the cut-off of Appendix Skilled Occupations
@@ -473,3 +500,16 @@ export const currentLaw2026_11 = {
     },
   },
 } satisfies ParameterSet;
+
+export const skilledWorkerTier2TransitionRates = {
+  source: { srcId: 'SRC-004', locator: 'SW 14.5(c), full going rate column' },
+  rows: [
+    { previousSoc: '2113', currentSocs: ['2114'], goingRate: 27190 },
+    { previousSoc: '2119', currentSocs: ['2119', '2162'], goingRate: 27190 },
+    {
+      previousSoc: '2311',
+      currentSocs: ['2162', '2311', '2322'],
+      goingRate: 30940,
+    },
+  ],
+};

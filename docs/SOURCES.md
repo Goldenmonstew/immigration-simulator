@@ -517,6 +517,8 @@
 | SRC-731 | LAW | 葡萄牙 · Despacho n.º 10322/2025，n.º 2(a)(iv)–(v)、(vii)（p1）委托宣布失去国际保护、发给保护居留许可和取消一般居留许可等权限 | https://files.diariodarepublica.pt/2s/2025/09/167000000/0002100023.pdf | 2025-09-01 | 2026-12-03 | `policy-sources/2025-09-01-pt-despacho-10322-2025.pdf`（sha256 `5d640cac84fc03a9670ed693430fd699da3fff03087d4cc78f7b1b00371c0350`） | archived |
 | SRC-732 | PARLIAMENT | 爱尔兰 · Dáil Éireann 书面答复 PQs 96–97 [78108/26、78106/26] para 2601、PQ 702 [79715/26] para 6839，及时续签雇员等待 IRP 时的留境与工作条件 | https://data.oireachtas.ie/akn/ie/debateRecord/dail/2026-11-04/writtens/mul@/dbsect_114.xml ；https://data.oireachtas.ie/akn/ie/debateRecord/dail/2026-11-10/writtens/mul@/dbsect_524.xml | 2026-11-04；2026-11-10 | 2026-12-03 | `policy-sources/2026-11-04-ie-pq-residency-permits.xml`（sha256 `91e0672f29bae135f221e5e995fb1a7019b94424e8bfdab55196ebea729fac02`）；`policy-sources/2026-11-10-ie-pq-residency-permits.xml`（sha256 `c8e930c7b4b05b48f271c2d760459553311de764f35f74ff5eeefad47db1cb66`） | archived |
 | SRC-740 | GUIDANCE | Home Office · Financial requirement caseworker guidance（accessible HTML） | https://www.gov.uk/government/publications/financial-requirement-caseworker-guidance/financial-requirement-caseworker-guidance-accessible | v9.0，2025-09-12 发布给工作人员，2025-09-15 更新网页 | 2026-12-03 | `policy-sources/2026-12-03-uk-financial-requirement-caseworker-guidance.html`（sha256 `8a46e3a6c97ef646345457a9f6c2477ae3fd877f8867998e27791e079ef0acfe`） | archived |
+| SRC-790 | GUIDANCE | Home Office · Dependent family members in work routes v20.0，Lead applicant immigration status、Parental relationship、Validity requirements – Settlement | https://www.gov.uk/government/publications/dependent-family-members-in-work-routes-immigration-staff-guidance/dependent-family-members-in-work-routes | 2026-08-03 | 2026-12-03 | `policy-sources/2026-12-03-uk-dependent-family-members-in-work-routes.html`（sha256 `17046d449444ad00771940d303050f41e3c888976e740da74078a068e64b71b6`） | archived |
+| SRC-791 | LAW | Appendix Skilled Worker GOV.UK Content API，正文版本与变更记录 | https://www.gov.uk/api/content/guidance/immigration-rules/immigration-rules-appendix-skilled-worker | 2026-10-08（HC 584） | 2026-12-03 | `policy-sources/2026-12-03-uk-appendix-skilled-worker-content-api.json`（sha256 `070357cc447035d8fb57779d8774b87f277af03826d24245bc5a72d4ec868c28`） | archived |
 
 ## 登记备注（按 SRC）
 
@@ -3967,3 +3969,9 @@ Details 列 C23（F2026C00596）。同日复取正文，SHA-256 与 SRC-209 快�
 - §10（`#bookmark51`）明确涵盖 Student，将最新证明文件的日期表述为距申请开始日 31 天以内，再从该文件的余额截止日倒算连续持有期。§10.1 在多账户场景将余额窗口写到申请日为止。据此在只有日期、没有时刻的模型中比较可覆盖递交当天的读法，同时以 SRC-052 核对持有期结束日是否超过窗口远端。递交当日的归属是文本推读，资金结论有分歧时按 PD-590 输出 `UNKNOWN`。
 
 
+
+### SRC-790–791 英国 Skilled Worker 子女和 row E（任务 191）
+
+- SRC-790 的 `#lead-applicant-immigration-status` 说明在主申请人定居前已在英国出生的子女可以在没有原从属许可时按相关经济路线申请。按 SRC-004 SW 37.2(e)(ii)、SW 39.1(b)(ii)、SW 39.2(b) 和 SRC-018 CHI 4.1–4.4 判断资格及出生证件。`#parental-relationship` 说明亲子关系证据核查。指引的通用有效性清单须与 Skilled Worker 的专门例外合读。
+- SRC-791 的 `public_updated_at` 与 `details.change_history[0]` 确认 Appendix Skilled Worker 仍为 2026-10-08 的 HC 584 版本。2026-12-03 对照现行 HTML 与 SRC-004 的 SW 14.1–14.5、SW 24.1–24.4、SW 37.1–41A.1，条文一致。现行 Appendix Children 的 CHI 1–4 亦与 SRC-018 一致。Statement of Changes 集合的最新一份为 HC 584，未发现 2026-11 后修改 row E 的文件。
+- SRC-004 SW 24.3 row E 的一般薪资及 SOC 2010 清单与 SW 14.5(c) 全额列分开引用。SRC-050 §13.5、§22.4 确认定居递交日在过渡截止日前且满足 SW 14.5(c) 全部条件时才用过渡表。其余按 SRC-017 Tables 2、2aa、2a、3、3a、4、5。SRC-017 的 Content API 最近版本为 2025-11-11（HC 1333）。Table 3 医疗与牙科按列示工时，Table 4 按地区与薪带，Table 5 按角色、地区及全职比例。SRC-050 §13.5 对教育岗位以担保方确认的全职比例折算。
