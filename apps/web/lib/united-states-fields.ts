@@ -5,6 +5,8 @@ import {
   usApplicationMethod,
   usHomeResidenceFields,
   usesUsEb5Postmark,
+  usesUsParoleAdjustmentReturn,
+  usesUsParoleFee,
   usesUsHr1FilingOn,
   usesUsNvcFilingOpening,
   type UsAdmissionAnswers,
@@ -1170,7 +1172,14 @@ export const feeFields: UsField[] = [
   date('hr1FilingOn', {
     when: inDraft((draft) => usesUsHr1FilingOn(draft.pathway, draft.fees)),
   }),
-  bool('pendingI485AdvanceParole', { when: inRecord('hr1', ['parole']) }),
+  date('paroleGrantedOn', {
+    when: inDraft(usesUsParoleFee),
+    hint: 'paroleGrantedOn',
+  }),
+  bool('paroleAdjustmentReturn', {
+    when: inDraft(usesUsParoleAdjustmentReturn),
+    hint: 'paroleAdjustmentReturn',
+  }),
 ];
 
 export interface UsSection {

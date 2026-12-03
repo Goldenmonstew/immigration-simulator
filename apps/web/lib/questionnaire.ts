@@ -1,9 +1,11 @@
 import {
+  activeUkStudentFunds,
   evaluate,
+  evaluateUkStudentFunds,
   hasSettledSkilledWorkerPartner,
   onProtection,
 } from '@uk-immigration/engine';
-import { ROUTE_GROUPS } from '@uk-immigration/policy-data';
+import { ROUTE_GROUPS, ukStudentFunds } from '@uk-immigration/policy-data';
 import type {
   IncomeYear,
   ImmigrationEpisode,
@@ -311,7 +313,10 @@ function answered<T extends object>(values: T): Partial<T> {
 }
 
 // The episode's follow-up questions, each shown for its route and role.
-function activeEpisode(episode: ImmigrationEpisode): ImmigrationEpisode {
+function activeEpisode(
+  episode: ImmigrationEpisode,
+  assessesStudentFunds: boolean,
+): ImmigrationEpisode {
   const {
     dependantOf,
     globalTalentEndorsement,
@@ -319,6 +324,8 @@ function activeEpisode(episode: ImmigrationEpisode): ImmigrationEpisode {
     familyPermission,
     innovatorSettlementEndorser,
     innovatorSettlementCriteria,
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    studentFunds,
     privateLifeRoute,
     resettlementScheme,
     sustainedActivity,
@@ -334,6 +341,9 @@ function activeEpisode(episode: ImmigrationEpisode): ImmigrationEpisode {
   return {
     ...rest,
     ...answered({
+      studentFunds: assessesStudentFunds
+        ? activeUkStudentFunds(episode)
+        : undefined,
       dependantOf:
         !main && (dependantOf !== 'RELATIVE' || is('HONG_KONG_BNO'))
           ? dependantOf
@@ -385,6 +395,7 @@ export function activeUkAnswers(draft: Draft): Draft {
     timeline: PersonTimeline,
     screening: Screening | undefined,
     principal: boolean,
+    assessesStudentFunds: boolean,
   ): PersonTimeline => {
     const {
       settled,
@@ -400,7 +411,9 @@ export function activeUkAnswers(draft: Draft): Draft {
     );
     return {
       ...rest,
-      episodes: timeline.episodes.map(activeEpisode),
+      episodes: timeline.episodes.map((episode) =>
+        activeEpisode(episode, assessesStudentFunds),
+      ),
       incomeYears: timeline.incomeYears.filter((row) =>
         years.includes(row.taxYear),
       ),
@@ -432,11 +445,21 @@ export function activeUkAnswers(draft: Draft): Draft {
   return {
     ...applicant,
     screening: activeScreening(draft.screening),
-    timeline: person(draft.timeline, draft.screening, false),
+    timeline: person(
+      draft.timeline,
+      draft.screening,
+      false,
+      !simulationScreening(draft).blocked,
+    ),
     ...(needsPrincipal(draft) &&
       principal &&
       answered({
-        principal: person(principal, principalScreening, true),
+        principal: person(
+          principal,
+          principalScreening,
+          true,
+          !screeningRisk(principalScreening),
+        ),
         principalScreening:
           principalScreening && activeScreening(principalScreening),
         principalCompleted,
@@ -455,28 +478,39 @@ export function assessesSettledWorkerPartner(draft: Draft): boolean {
   );
 }
 
+function screeningRisk(screening?: Screening) {
+  return shortCircuitKeys.some((key) => screening?.[key] === 'yes');
+}
+
+function simulationScreening(draft: Draft) {
+  const applicantRisk = screeningRisk(draft.screening);
+  const principalRisk =
+    needsPrincipal(draft) &&
+    !!draft.principal &&
+    screeningRisk(draft.principalScreening);
+  const principalOnly =
+    !applicantRisk && principalRisk && assessesSettledWorkerPartner(draft);
+  return {
+    blocked: (applicantRisk || principalRisk) && !principalOnly,
+    blockedByPrincipal: !applicantRisk && principalRisk,
+    principalOnly,
+  };
+}
+
 export function runSimulation(
   draft: Draft,
   locale: Locale = 'zh-CN',
 ): SimulationResult {
-  const applicantRisk = shortCircuitKeys.find(
-    (key) => draft.screening[key] === 'yes',
-  );
-  const principalRisk =
-    needsPrincipal(draft) &&
-    draft.principal &&
-    shortCircuitKeys.find((key) => draft.principalScreening?.[key] === 'yes');
-  const risk = applicantRisk || principalRisk;
-  const principalOnly =
-    !applicantRisk && !!principalRisk && assessesSettledWorkerPartner(draft);
-  if (risk && !principalOnly) {
+  const { blocked, blockedByPrincipal, principalOnly } =
+    simulationScreening(draft);
+  if (blocked) {
     // The screening does not collect details needed for CriminalEvent entries.
     return {
       policyAsOf,
       byRuleSet: {},
       shortCircuit: {
         reason: 'CRIMINALITY',
-        message: `${!applicantRisk && principalRisk ? t('principal.prefix', locale) : ''}${t('screening.message', locale)}`,
+        message: `${blockedByPrincipal ? t('principal.prefix', locale) : ''}${t('screening.message', locale)}`,
       },
     };
   }
@@ -521,7 +555,16 @@ export function runSimulation(
       message: t('screening.settledWorkerPartner', locale),
     };
   }
-  return { ...result, policyAsOf };
+  // The Student application check is separate from settlement and game saves.
+  const studentFundsChecks = evaluateUkStudentFunds(
+    draft.timeline.episodes,
+    locale,
+  );
+  return {
+    ...result,
+    policyAsOf,
+    ...(studentFundsChecks.length && { studentFundsChecks }),
+  };
 }
 
 export function runPrincipalSimulation(
@@ -555,6 +598,56 @@ export function validDate(value: string): boolean {
     Number.isFinite(Date.parse(value)) &&
     new Date(value).toISOString().slice(0, 10) === value
   );
+}
+
+export function ukStudentFundsInputErrors(value: object): Errors {
+  const errors: Errors = {};
+  for (const [key, answer] of Object.entries(value)) {
+    if (answer === undefined) continue;
+    switch (key) {
+      case 'applicationKind':
+        if (
+          !(
+            ukStudentFunds.exemptions.applicationKinds as readonly unknown[]
+          ).includes(answer)
+        )
+          errors[key] = 'error.required';
+        break;
+      case 'studyType':
+        if (
+          !(ukStudentFunds.course.types as readonly unknown[]).includes(answer)
+        )
+          errors[key] = 'error.required';
+        break;
+      case 'appliedOn':
+      case 'residenceFrom':
+      case 'cashFrom':
+      case 'cashThrough':
+      case 'cashEvidenceOn':
+      case 'loanLetterOn':
+        if (typeof answer !== 'string' || !validDate(answer))
+          errors[key] = 'error.date';
+        break;
+      case 'courseMonths':
+      case 'outstandingFees':
+      case 'accommodationDeposit':
+      case 'cash':
+      case 'officialSponsorship':
+      case 'studentLoan':
+        if (
+          typeof answer !== 'number' ||
+          !Number.isFinite(answer) ||
+          answer < 0 ||
+          (key === 'courseMonths' && answer === 0)
+        )
+          errors[key] =
+            key === 'courseMonths'
+              ? 'studentFunds.monthsError'
+              : 'error.number';
+        break;
+    }
+  }
+  return errors;
 }
 
 export function validateStep(draft: Draft): Errors {
@@ -607,6 +700,12 @@ export function validateStep(draft: Draft): Errors {
         range(`episode-${i}`, episode.validFrom, episode.validTo);
         if (episode.role === 'DEPENDANT' && !episode.dependantOf)
           errors[`episode-${i}-dependantOf`] = 'error.required';
+        const studentFunds = activeUkStudentFunds(episode);
+        if (studentFunds)
+          for (const [key, error] of Object.entries(
+            ukStudentFundsInputErrors(studentFunds),
+          ))
+            errors[`episode-${i}-student-${key}`] = error;
         if (episode.route === 'SKILLED_WORKER') {
           if (episode.socCode && !/^\d{4}$/.test(episode.socCode))
             errors[`episode-${i}-soc`] = 'error.soc';

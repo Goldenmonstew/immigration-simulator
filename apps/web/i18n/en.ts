@@ -680,6 +680,61 @@ export const en: Record<keyof typeof zhCN, string> = {
     'Enter the start and end dates of each grant of immigration permission. Leave the list empty if you have none.',
   'episodes.item': 'Permission period',
   'episodes.add': 'Add a permission period',
+  'studentFunds.intro':
+    'Optional Student application funds check for this permission record.',
+  'studentFunds.appliedOn': 'Student application filing date',
+  'studentFunds.filingDateHint':
+    'If you change this date, recalculate any foreign-currency amounts using the applicable exchange rate on the new filing date ({date}). Your figures stay saved until you update them.',
+  'studentFunds.applicationKind':
+    'How did you apply for this Student permission?',
+  'studentFunds.entry-clearance':
+    'Applied from outside the UK (entry clearance)',
+  'studentFunds.permission-to-stay':
+    'Applied from inside the UK (permission to stay)',
+  'studentFunds.sabbatical': 'Applied as a Student Union Sabbatical Officer',
+  'studentFunds.residenceFrom': 'Start of residence in the UK with permission',
+  'studentFunds.residenceHint':
+    'Use the period of living in the UK with permission up to the application date. Check the Home Office guidance if this period included extended travel or breaks in permission.',
+  'studentFunds.studyType': 'Where or how will you study?',
+  'studentFunds.studyTypeHint':
+    'For a course split across locations, select London only if more than half the course takes place in the City of London or the Greater London boroughs listed in the Home Office guidance. Use the study locations.',
+  'studentFunds.differentialEvidenceHint':
+    'If Appendix Student ST 22.1 applies, you must still meet the financial requirement. You can usually apply without attaching evidence, but the Home Office may ask for it later.',
+  'studentFunds.london': 'In London',
+  'studentFunds.outside-london': 'Outside London',
+  'studentFunds.boarding':
+    'Residential independent school, with living costs included in boarding fees',
+  'studentFunds.courseMonths': 'Course length in months',
+  'studentFunds.courseHint':
+    'Use the length on your CAS. Count a partial month as a full month.',
+  'studentFunds.monthsError': 'Enter a course length greater than zero.',
+  'studentFunds.outstandingFees': 'Outstanding fees (GBP)',
+  'studentFunds.feesHint':
+    'Use the CAS and sponsor receipts to enter unpaid course fees for the first academic year or the whole course if shorter.',
+  'studentFunds.boardingFeesHint':
+    'Use the CAS and sponsor receipts to enter the course and boarding fees still owed for one academic year, after payments already credited to those fees.',
+  'studentFunds.accommodationDeposit': 'Qualifying accommodation deposit (GBP)',
+  'studentFunds.depositHint':
+    'Use the amount shown on your CAS or sponsor receipt for accommodation the sponsor arranged and you paid directly to it. This can reduce living costs only. Enter 0 if none.',
+  'studentFunds.cash':
+    'Lowest available balance during the evidence period (GBP)',
+  'studentFunds.cashHint':
+    'Use eligible, immediately accessible funds under Appendix Finance. For foreign currency, use the applicable exchange rate on the filing date. Enter 0 if you are using no account funds.',
+  'studentFunds.cashFrom': 'First day covered at this balance or above',
+  'studentFunds.cashThrough':
+    'Closing balance date on the latest account evidence',
+  'studentFunds.cashEvidenceOn': 'Date of the latest account evidence',
+  'studentFunds.cashEvidenceHint':
+    'Enter the date printed on the statement or letter. Use the closing balance date on that same document for the previous question.',
+  'studentFunds.officialSponsorship':
+    'Amount covered by official sponsorship (GBP)',
+  'studentFunds.sponsorshipHint':
+    'Use the eligible amount covering the fees and living costs entered here, as confirmed on the CAS or sponsor’s letter. Enter 0 if none.',
+  'studentFunds.studentLoan':
+    'Amount covered by a qualifying student loan (GBP)',
+  'studentFunds.loanHint':
+    'Use the eligible amount covering the fees and living costs entered here, as confirmed in the lender’s letter under Appendix Finance. Enter 0 if none.',
+  'studentFunds.loanLetterOn': 'Date of the student loan letter',
   'episodes.empty': 'No permission periods added.',
   'episodes.route': 'Immigration route',
   'episodes.from': 'Valid from',

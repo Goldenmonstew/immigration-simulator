@@ -1835,6 +1835,18 @@
 | --- | --- | --- |
 | 2420 | 十二国结果页与政策页按 SRC 定位选择已登记子页及 PDF 页码，保留爱尔兰存档回退，补主分支输出对照与通用链接测试。 | `apps/web/components/{policy-page,result-view}.tsx`、`apps/web/lib/{sources,source-pages,source-link}.ts`、`apps/web/test`、`docs/tasks/reports/165-source-page-links.md` |
 
+## 2026-12-02 任务 175
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 2540 | 在英国 Student 主申请人居留记录上按递交日核对生活费、订金和资金证明，更新双语问卷、分享与政策页，保持既有定居判定并加旧答卷回归。 | 英国资金参数、引擎和问卷、Web 与引擎测试、`docs/SOURCES.md`、`docs/pending-details.md` |
+| 2541 | 美国假释费例外改用实际返美的新答项，历史答是和答否均重新确认，覆盖旧草稿、旧链接及游戏存档。 | 美国引擎、问卷和回归测试、`docs/pending-details.md` |
+| 2542 | 用正式正文替换 SRC-421 验证页快照登记，对照德国一般、Fachkräfte 和蓝卡定居条件与法条，提交任务报告。 | `docs/SOURCES.md`、`docs/tasks/reports/175-uk-student-funds-us-parole.md` |
+| 2543 | 修正 Student 订金和寄宿收费、区分账户证明日期与余额截止日，统一问卷、分享及评估，并补跨地点、举证和换汇提示。 | 英国资金引擎、参数、双语问卷、分享与测试、`docs/{SOURCES,pending-details}.md` |
+| 2544 | 按 INA §245 与本次假释获准事件核对 H.R. 1 例外，保留本机答项并过滤与当前日期不符的分享数据。 | 美国费用引擎、参数、双语问卷、草稿与测试、`docs/{SOURCES,pending-details}.md`、任务 175 报告 |
+| 2545 | 按实际获准日核对 H.R. 1 假释费生效日，生效日前标明费用不适用并省略例外题，补生效边界与分享回归。 | 美国费用引擎、参数、双语问卷与测试、`docs/SOURCES.md`、任务 175 报告 |
+| 2546 | 合并 main 后逐条核对来源与链接，更新任务 169 的英国 Student 资金和美国 H.R. 1 假释费链接指纹。 | `apps/web/test/fixtures/source-links-task169-main.json`、`docs/tasks/reports/175-uk-student-funds-us-parole.md` |
+
 ## 2026-12-02 任务 176
 
 | # | 改动描述 | 涉及文件 |

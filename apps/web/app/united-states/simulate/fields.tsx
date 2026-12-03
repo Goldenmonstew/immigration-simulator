@@ -1,5 +1,6 @@
 'use client';
 
+import { usParoleAdjustmentReturnAnswer } from '@uk-immigration/engine';
 import { Field } from '../../simulate/field';
 import type { TranslationKey } from '../../../i18n';
 import { useTranslation } from '../../../i18n/locale';
@@ -13,6 +14,10 @@ type Answers = Record<string, unknown>;
 export function updateAnswer(record: Answers, name: string, value: unknown) {
   const next = { ...record, [name]: value };
   if (value === undefined) delete next[name];
+  if (name === 'paroleAdjustmentReturn') {
+    if (value === undefined) delete next.paroleAdjustmentReturnOn;
+    else next.paroleAdjustmentReturnOn = record.paroleGrantedOn;
+  }
   return next;
 }
 
@@ -47,7 +52,10 @@ function Question({
 }: FieldsProps & { field: UsField }) {
   const { t } = useTranslation();
   const id = prefix + '-' + field.name;
-  const value = values[field.name];
+  const value =
+    field.name === 'paroleAdjustmentReturn'
+      ? usParoleAdjustmentReturnAnswer(draft)
+      : values[field.name];
   const set = (next: unknown) => change(field.name, next);
   const required = isRequired(field, draft);
   const label = t(`us.field.${field.label}`) + (required ? ' *' : '');
