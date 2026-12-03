@@ -17,7 +17,7 @@ import {
   decodeStoredJapanDraft,
   invalidJapanFactStep,
   japanAssessmentItineraries,
-  japanCovidTripsForAssessment,
+  japanCovidTrips,
   japanDepartureStatus,
   ordinaryFilingDays,
   restoreStoredJapanDraft,
@@ -57,7 +57,7 @@ function factCorrection(draft: JapanDraft, locale: Locale) {
 
 function run(draft: JapanDraft, locale: Locale) {
   const active = clearUnconfirmedJapanDeclaration(activeJapanAnswers(draft));
-  const confirmed = { ...active, trips: japanCovidTripsForAssessment(active) };
+  const confirmed = { ...active, trips: japanCovidTrips(active, 'assessment') };
   const shortCircuit = factCorrection(confirmed, locale);
   if (shortCircuit)
     return { policyAsOf: japanFull2026_11.asOf, columns: [], shortCircuit };
