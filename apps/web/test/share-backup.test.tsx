@@ -351,7 +351,12 @@ test('UK shared comparison returns to A after another tab saves B without replac
   returned.page.unmount();
 });
 
-test.each(['success', 'backup full', 'draft full'])(
+test.each([
+  'success',
+  'backup full',
+  'draft full',
+  'draft full without backup',
+])(
   'editing a UK share keeps the latest local draft until explicit submission (%s)',
   (outcome) => {
     const shared = otherDraft('1985-03-04');
@@ -396,6 +401,10 @@ test.each(['success', 'backup full', 'draft full'])(
 
     // This save comes from another tab while the share editor is open.
     draftStorage(uk, local);
+    const scenarioKey = 'uk-immigration-scenarios-v1';
+    if (outcome !== 'draft full without backup')
+      saveBeforeShare(uk, 'Previous backup', otherDraft('1971-01-02'));
+    const previousScenarios = storage.get(scenarioKey);
     if (outcome !== 'success') {
       const blocked = outcome === 'backup full' ? 'scenarios' : 'draft';
       vi.spyOn(localStorage, 'setItem').mockImplementation((key, value) => {
@@ -405,22 +414,19 @@ test.each(['success', 'backup full', 'draft full'])(
       });
     }
     submit();
-    const backups = readScenarios(uk).scenarios;
     if (outcome === 'success') {
       expect(push).toHaveBeenCalledWith(countryPath('uk', 'result'));
       expect(draftStorage(uk).draft).toEqual(
         decodeDraft(uk, encodeDraft(uk, shared)),
       );
-      expect(backups).toMatchObject([{ id: 'before-share', draft: local }]);
+      expect(readScenarios(uk).scenarios).toMatchObject([
+        { id: 'before-share', draft: local },
+      ]);
     } else {
       expect(push).not.toHaveBeenCalled();
       expect(formStatus('form.storageUnavailable')).toHaveLength(1);
       expect(draftStorage(uk).draft).toEqual(local);
-      expect(backups).toEqual(
-        outcome === 'backup full'
-          ? []
-          : [expect.objectContaining({ id: 'before-share', draft: local })],
-      );
+      expect(storage.get(scenarioKey)).toBe(previousScenarios);
     }
     editing.unmount();
   },
@@ -983,47 +989,60 @@ test('a comparison renews its snapshot as soon as its tab becomes visible', () =
   page.unmount();
 });
 
-test('a failed snapshot renewal is shared with another open tab before quota eviction', async () => {
-  type Renewal = { key: string; at: number };
-  const channels: Channel[] = [];
-  class Channel {
-    onmessage?: (event: { data: Renewal }) => void;
-    constructor() {
-      channels.push(this);
+test.each(['before', 'after'])(
+  'another tab can write at quota when it opens %s the failed legacy snapshot renewal',
+  async (opened) => {
+    type Renewal = { key: string; at: number };
+    const channels: Channel[] = [];
+    class Channel {
+      onmessage?: (event: { data: Renewal }) => void;
+      constructor() {
+        channels.push(this);
+      }
+      postMessage(data: Renewal) {
+        for (const channel of channels)
+          if (channel !== this) channel.onmessage?.({ data });
+      }
     }
-    postMessage(data: Renewal) {
-      for (const channel of channels)
-        if (channel !== this) channel.onmessage?.({ data });
-    }
-  }
-  window.BroadcastChannel = Channel as unknown as typeof BroadcastChannel;
-  vi.resetModules();
-  const reader = await import('../lib/whatif');
-  vi.resetModules();
-  const writer = await import('../lib/whatif');
-  writer.listenForComparisonRenewals();
-  const { shown, encoded } = sameVisibleEarningsDrafts();
-  const hash = writer.whatIfDraftHash(uk, shown);
-  const key = comparisonPrefix + comparisonId(hash);
-  storage.set(key, JSON.stringify({ encoded, draft: shown }));
-  const stale =
-    comparisonPrefix +
-    comparisonId(writer.whatIfDraftHash(uk, otherDraft('1970-01-02')));
-  vi.useFakeTimers({
-    now: new Date(Date.now() + 15 * 60_000),
-    toFake: ['Date'],
-  });
-  vi.spyOn(localStorage, 'setItem').mockImplementation((entry, value) => {
-    if (comparisonKeys().length === 2)
-      throw new DOMException('Full', 'QuotaExceededError');
-    storage.set(entry, value);
-  });
-  expect(reader.readWhatIfDraft(uk, hash).draft).toEqual(shown);
-  expect(channels).toHaveLength(2);
-  writer.whatIfDraftHash(uk, otherDraft('1990-01-02'));
-  expect(storage.has(key)).toBe(true);
-  expect(storage.has(stale)).toBe(false);
-});
+    window.BroadcastChannel = Channel as unknown as typeof BroadcastChannel;
+    vi.resetModules();
+    const reader = await import('../lib/whatif');
+    vi.resetModules();
+    const { shown, encoded } = sameVisibleEarningsDrafts();
+    const hash = reader.whatIfDraftHash(uk, shown);
+    const key = comparisonPrefix + comparisonId(hash);
+    storage.set(key, JSON.stringify({ encoded, draft: shown }));
+    const stale =
+      comparisonPrefix +
+      comparisonId(reader.whatIfDraftHash(uk, otherDraft('1970-01-02')));
+    vi.useFakeTimers({
+      now: new Date(Date.now() + 15 * 60_000),
+      toFake: ['Date'],
+    });
+    vi.spyOn(localStorage, 'setItem').mockImplementation((entry, value) => {
+      if (comparisonKeys().length === 2)
+        throw new DOMException('Full', 'QuotaExceededError');
+      storage.set(entry, value);
+    });
+    if (opened === 'after')
+      expect(reader.readWhatIfDraft(uk, hash).draft).toEqual(shown);
+    const writer = await import('../lib/whatif');
+    writer.listenForComparisonRenewals();
+    if (opened === 'before')
+      expect(reader.readWhatIfDraft(uk, hash).draft).toEqual(shown);
+    expect(channels).toHaveLength(2);
+    writer.whatIfDraftHash(uk, otherDraft('1990-01-02'));
+    expect(storage.has(key)).toBe(true);
+    expect(storage.has(stale)).toBe(false);
+    expect(reader.readWhatIfDraft(uk, hash).draft).toEqual(shown);
+    // Once the reading tab stops renewing, the startup grace also expires.
+    vi.setSystemTime(new Date(Date.now() + 11 * 60_000));
+    expect(
+      comparisonId(writer.whatIfDraftHash(uk, otherDraft('1990-01-03'))),
+    ).not.toBeNull();
+    expect(storage.has(key)).toBe(false);
+  },
+);
 
 test.each([false, true])(
   'new snapshots can exceed the count limit only while protected (quota rejection: %s)',
@@ -1125,7 +1144,9 @@ test.each(['renewal', 'investment'] as const)(
   (target) => {
     const ari = target === 'investment';
     const housing = ari ? 'PT-D02-HOUSING' : 'PT-E03';
-    const familyHousing = ari ? 'PT-D08-FAMILY-HOUSING' : 'PT-E06-FAMILY-HOUSING';
+    const familyHousing = ari
+      ? 'PT-D08-FAMILY-HOUSING'
+      : 'PT-E06-FAMILY-HOUSING';
     const draft: PortugalDraft = {
       ...pt.createDraft(),
       completed: true,

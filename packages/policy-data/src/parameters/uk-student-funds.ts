@@ -62,6 +62,7 @@ export const ukStudentFunds = {
       locator: 'FIN 1.1–1.3',
       url: 'https://www.gov.uk/guidance/immigration-rules/immigration-rules-appendix-finance#currency',
     },
+    decisionBalance: student('ST 12.7'),
     sources: [student('ST 12.6'), finance('FIN 1–5; FIN 7.1–7.3; FIN 8.1–8.3')],
   },
   loan: {

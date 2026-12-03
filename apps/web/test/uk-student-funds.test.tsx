@@ -6,6 +6,7 @@ import type {
   UkStudentFundsAnswers,
 } from '@uk-immigration/engine';
 import { StudentFundsFields } from '../app/uk/simulate/steps/student-funds';
+import { CountryAssessmentColumns } from '../components/result-view';
 import { t } from '../i18n';
 import { LocaleContext } from '../i18n/locale';
 import { createDraft, draftReducer, type Draft } from '../lib/questionnaire';
@@ -416,21 +417,23 @@ test('Student account window changes only the Student check in a version 1 link'
   }
 });
 
-test('Student cash input asks for its basis and confirms the current filing date from the form', () => {
+function enterStudentAnswer(value: Draft, field: string, answer: string) {
   const form = formFor('en');
-  const enter = (value: Draft, field: string, answer: string) => {
-    const tree = StudentFundsFields({
-      form,
-      episode: value.timeline.episodes[0],
-      index: 0,
-    });
-    expect(inputChange(tree, 'episode-0-student-' + field, answer)).toBe(true);
-    const [index, patch] = form.updateEpisode.mock.lastCall!;
-    return {
-      ...draftReducer(value, { type: 'episode', index, patch }),
-      completed: true,
-    };
+  const tree = StudentFundsFields({
+    form,
+    episode: value.timeline.episodes[0],
+    index: 0,
+  });
+  expect(inputChange(tree, 'episode-0-student-' + field, answer)).toBe(true);
+  const [index, patch] = form.updateEpisode.mock.lastCall!;
+  return {
+    ...draftReducer(value, { type: 'episode', index, patch }),
+    completed: true,
   };
+}
+
+test('Student cash input asks for its basis and confirms the current filing date from the form', () => {
+  const enter = enterStudentAnswer;
   const start = withAnswers({ ...episode.studentFunds!, cash: 0 });
   const newAmount = enter(start, 'cash', '1570');
   expect(fee(newAmount)?.pendingDetails).toEqual(['PD-591']);
@@ -446,6 +449,65 @@ test('Student cash input asks for its basis and confirms the current filing date
     'MET',
   );
 });
+
+test('Student cash edited after refiling needs confirmation when a share returns to the original date', () => {
+  const enter = enterStudentAnswer;
+  const originalDate = '2026-11-30';
+  const newDate = '2026-12-01';
+  const original = enter(
+    withAnswers({
+      ...episode.studentFunds!,
+      cashFrom: '2026-10-06',
+      cashThrough: '2026-11-02',
+      cashEvidenceOn: '2026-11-02',
+    }),
+    'cashAmountBasis',
+    'converted',
+  );
+  expect(fee(original)?.status).toBe('MET');
+  const moved = enter(original, 'appliedOn', newDate);
+  const share = (value: Draft) =>
+    decodeDraft(uk, encodeDraft(uk, value), true)!;
+  expect(fee(enter(share(moved), 'appliedOn', originalDate))).toEqual(
+    fee(original),
+  );
+  const edited = enter(moved, 'cash', '1569');
+  const returned = enter(share(edited), 'appliedOn', originalDate);
+  expect(returned.timeline.episodes[0].studentFunds?.cash).toBe(1569);
+  expect(fee(returned)).toMatchObject({
+    status: 'UNKNOWN',
+    pendingDetails: ['PD-591'],
+    explanation: expect.stringContaining('recalculate and confirm'),
+  });
+  expect(fee(enter(returned, 'cashAmountBasis', 'converted'))?.status).toBe(
+    'NOT_MET',
+  );
+});
+
+test.each([
+  [
+    'en',
+    'on the decision date',
+    'other costs connected with the proposed course',
+  ],
+  ['zh-CN', '决定日', '拟在英国就读课程的其他相关费用'],
+] as const)(
+  'Student results show the decision-date balance reminder in %s',
+  (locale, balance, expenses) => {
+    const result = uk.run(
+      decodeDraft(uk, encodeDraft(uk, draft), true)!,
+      locale,
+    );
+    const html = renderToStaticMarkup(
+      <LocaleContext value={{ locale, setLocale: () => {} }}>
+        <CountryAssessmentColumns country={uk} result={result} />
+      </LocaleContext>,
+    );
+    expect(html).toContain(balance);
+    expect(html).toContain(expenses);
+    expect(html).toContain('SRC-051 ST 12.7');
+  },
+);
 
 test('Student date-bound conversion survives storage, sharing and a date round trip', () => {
   mockStorage();

@@ -1951,3 +1951,12 @@
 | --- | --- | --- |
 | 2560 | 用定向 Vitest 重算十二国评估、来源链接、旧档及游戏基线。合并重复迁移用例，保留旧输入及行为断言。CI 失败按国家和类别提示更新命令。 | `apps/web/test/`、`packages/engine/test/bilingual.test.ts`、`packages/game/test/content-pack-baseline.test.ts`、`package.json`、`.github/workflows/ci.yml`、`AGENTS.md`、任务报告 |
 | 2561 | 合并 main 的任务 175，按统一命令重算英美来源链接，迁移英美旧草稿、分享及美国旧游戏回归，核对来源与评估差异。 | `apps/web/test/{task175-compat.test.ts,fixtures/,__snapshots__/}`、`docs/tasks/reports/177-baseline-regen.md` |
+
+## 2026-12-03 任务 184
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 2640 | 英国分享编辑遇到主草稿写入失败时恢复原有备份，保留本机草稿和编辑状态。 | `apps/web/app/uk/simulate/form-kit.tsx`、`apps/web/lib/storage.ts`、`apps/web/test/share-backup.test.tsx` |
+| 2641 | 新开标签页首次生成对比快照时，为无时间戳的旧快照留出续期宽限；双标签复现广播先于新标签页的顺序。 | `apps/web/lib/whatif.ts`、`apps/web/test/share-backup.test.tsx` |
+| 2642 | Student 改期后修改账户折算金额会使原确认失效，分享回读后回切原日也须重新确认。 | `apps/web/app/uk/simulate/steps/student-funds.tsx`、`apps/web/test/uk-student-funds.test.tsx`、`docs/pending-details.md` |
+| 2643 | 依 Appendix Student ST 12.7 在递交日资金达标结果中加决定日余额复核双语提示，更新 PD-592。 | Student 资金引擎及参数、网页及引擎 Student 测试、`docs/pending-details.md`、任务 184 报告 |

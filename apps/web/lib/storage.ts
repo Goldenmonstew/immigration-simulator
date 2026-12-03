@@ -83,6 +83,22 @@ function needsCorrection<D extends CountryDraft>(
   );
 }
 
+function writeDraft<D extends CountryDraft>(
+  country: DraftModule<D>,
+  key: string,
+  draft: D,
+) {
+  localStorage.setItem(
+    key,
+    JSON.stringify(country.storedAnswers?.encode(draft) ?? draft),
+  );
+}
+
+function cacheDraft(key: string, draft: CountryDraft) {
+  memoryDrafts.set(key, draft);
+  memoryResults.delete(key);
+}
+
 // A single storage boundary handles unavailable storage and invalid JSON.
 export function draftStorage<D extends CountryDraft>(
   country: DraftModule<D>,
@@ -97,16 +113,12 @@ export function draftStorage<D extends CountryDraft>(
   let draft = memoryDrafts.get(key) as D | undefined;
   if (next) {
     draft = next;
-    memoryDrafts.set(key, next);
-    memoryResults.delete(key);
+    cacheDraft(key, next);
   }
   let available = true;
   try {
     if (next) {
-      localStorage.setItem(
-        key,
-        JSON.stringify(country.storedAnswers?.encode(next) ?? next),
-      );
+      writeDraft(country, key, next);
       return { draft, available };
     }
     const saved = localStorage.getItem(key);
@@ -335,13 +347,13 @@ export function saveScenario<D extends CountryDraft>(
 // saved scenario, overwritten each time; it is read back like any other.
 export const BEFORE_SHARE_ID = 'before-share';
 
-export function saveBeforeShare<D extends CountryDraft>(
+function beforeShareEntries<D extends CountryDraft>(
   country: DraftModule<D>,
   name: string,
   draft: D,
 ) {
   const stored = readScenarioEntries(country);
-  if (!stored) return false;
+  if (!stored) return undefined;
   const backup = {
     scenario: {
       id: BEFORE_SHARE_ID,
@@ -353,14 +365,59 @@ export function saveBeforeShare<D extends CountryDraft>(
   const replaced = stored.some(
     ({ scenario }) => scenario.id === BEFORE_SHARE_ID,
   );
-  return writeScenarios(
-    country,
-    replaced
-      ? stored.map((item) =>
-          item.scenario.id === BEFORE_SHARE_ID ? backup : item,
-        )
-      : [...stored, backup],
-  ).available;
+  return replaced
+    ? stored.map((item) =>
+        item.scenario.id === BEFORE_SHARE_ID ? backup : item,
+      )
+    : [...stored, backup];
+}
+
+export function saveBeforeShare<D extends CountryDraft>(
+  country: DraftModule<D>,
+  name: string,
+  draft: D,
+) {
+  const entries = beforeShareEntries(country, name, draft);
+  return !!entries && writeScenarios(country, entries).available;
+}
+
+export function saveDraftFromShare<D extends CountryDraft>(
+  country: DraftModule<D>,
+  name: string,
+  next: D,
+) {
+  const previous = draftStorage(country);
+  if (!previous.available || previous.rejected) return false;
+  const draftKey = storageKey(country, 'draft');
+  const scenariosKey = storageKey(country, 'scenarios');
+  try {
+    let original: string | null = null;
+    let backup: string | undefined;
+    if (previous.draft) {
+      original = localStorage.getItem(scenariosKey);
+      const entries = beforeShareEntries(country, name, previous.draft);
+      if (!entries) return false;
+      backup = scenarioListJSON(country, entries);
+      localStorage.setItem(scenariosKey, backup);
+    }
+    try {
+      writeDraft(country, draftKey, next);
+    } catch {
+      // Leave another tab's intervening scenario change in place.
+      if (
+        backup !== undefined &&
+        localStorage.getItem(scenariosKey) === backup
+      ) {
+        if (original === null) localStorage.removeItem(scenariosKey);
+        else localStorage.setItem(scenariosKey, original);
+      }
+      return false;
+    }
+    cacheDraft(draftKey, next);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export function deleteScenario<D extends CountryDraft>(

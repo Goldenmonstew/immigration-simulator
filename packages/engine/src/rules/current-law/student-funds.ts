@@ -345,15 +345,18 @@ function studentFundsCheck(
   }
 
   if (rules.status === 'PASS')
-    return result(
-      'PASS',
-      depositAndRequired +
-        ' ' +
-        L(
-          '所填合资格资金达到递交日所需金额。',
-          'The eligible funds entered cover the amount required at filing.',
-        ),
-    );
+    return {
+      ...result(
+        'PASS',
+        depositAndRequired +
+          ' ' +
+          L(
+            '所填合资格资金达到递交日所需金额。若决定日账户余额显著低于 ST 12.3 所需金额，决定者须确认已支出款项用于未付学费、住宿订金或拟在英国就读课程的其他相关费用。',
+            'The eligible funds entered cover the amount required at filing. If the account balance on the decision date is substantially below the amount required by ST 12.3, the decision maker must be satisfied that the money paid for outstanding course fees, an accommodation deposit or other costs connected with the proposed course in the UK.',
+          ),
+      ),
+      sources: [...base.sources, law.cash.decisionBalance],
+    };
   if ((rulesCashDates || guidanceCashDates) && needsCashConversion)
     return {
       ...result(

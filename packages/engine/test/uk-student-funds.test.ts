@@ -253,6 +253,32 @@ test('Student proof combines dated account funds, eligible sponsorship, and a va
   expect(check(base).status).toBe('FAIL');
 });
 
+test('Student decision-date balance reminder is sourced and does not change filing statuses', () => {
+  const meets = check({ ...base, officialSponsorship: 13060 });
+  expect(meets.status).toBe('PASS');
+  expect(meets.pendingDetails).toBeUndefined();
+  expect(meets.explanation).toContain('the decision maker must be satisfied');
+  expect(meets.sources).toContainEqual({
+    srcId: 'SRC-051',
+    locator: 'ST 12.7',
+    url: expect.stringMatching(/#financial-requirement-for-a-student$/),
+  });
+  for (const [verdict, status] of [
+    [check(base), 'FAIL'],
+    [check({ ...base, cash: undefined }), 'UNKNOWN'],
+    [
+      check({ appliedOn: base.appliedOn, applicationKind: 'sabbatical' }),
+      'PASS',
+    ],
+  ] as const) {
+    expect(verdict.status).toBe(status);
+    expect(verdict.explanation).not.toContain('on the decision date');
+    expect(verdict.sources).not.toContainEqual(
+      expect.objectContaining({ locator: 'ST 12.7' }),
+    );
+  }
+});
+
 test('Student exemptions, missing answers and out-of-range historical applications stay distinct', () => {
   expect(
     check({ appliedOn: base.appliedOn, applicationKind: 'sabbatical' }).status,
