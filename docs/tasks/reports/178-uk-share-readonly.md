@@ -29,3 +29,23 @@
 ## 4. 发现与建议
 
 快照过期且被回收后，旧对比链接仍可按随附答项打开。配额拒绝时，读取快照的标签页立即得到内存保护，其他标签页在收到浏览器广播后得到同一份续期记录。
+
+## CI e2e 修正
+
+### 1. 做了什么
+
+- **建议的 commit `Test: 修正英国旧分享链接的只读提示断言（任务 178）`。** 文件为 `apps/e2e/tests/legacy-urls.spec.ts`、`PROGRESS.md`（第 2573 项）和 `docs/tasks/reports/178-uk-share-readonly.md`。
+- 在线和首次离线两条用例改为精确匹配 `zhCN['share.viewing']`（「正在查看分享的情景，本机草稿未改动。」）。保留跳转地址及「现行法律」「已公布改革」两栏评估的原有断言。
+
+### 2. 怎么验证的
+
+- `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 通过，共 12,351 项通过、1 项跳过。现有回归覆盖旧格式分享生成相同评估且不写本机草稿。
+- 全文核对 `apps/e2e` 的旧提示、分享链接和 `localStorage` 断言，包含 `mobile`、`a11y`、`game`、`life`、`site` 和 `questionnaire`。`pnpm exec prettier --check apps/e2e/tests/legacy-urls.spec.ts` 与 `git diff --check` 均通过。
+
+### 3. 没做或没验证的
+
+浏览器 e2e 待统筹运行，Git 暂存和提交由统筹完成。本次改动限于测试和任务记录。
+
+### 4. 发现与建议
+
+`game` 和 `questionnaire` 的英国分享用例已覆盖只读提示及草稿保留。其余英国 spec 也没有依赖打开分享即导入草稿的断言。
