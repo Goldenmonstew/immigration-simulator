@@ -18,7 +18,7 @@ import {
   watchScenarioHash,
 } from '../lib/share';
 import { watchComparisonSnapshot, whatIfDraftHash } from '../lib/whatif';
-import { resultDeviceDay } from '../lib/storage';
+import { matchesStoredDraft, resultDeviceDay } from '../lib/storage';
 import styles from '../app/site.module.css';
 
 export { readPageResult };
@@ -114,7 +114,9 @@ export function ResultPage<D extends CountryDraft, K>({
       country.id === 'jp' &&
       document.visibilityState !== 'visible' &&
       previous?.scenario.hash === window.location.hash &&
-      previous.day !== resultDeviceDay(country)
+      previous.day !== resultDeviceDay(country) &&
+      (typeof previous.scenario.source === 'string' ||
+        matchesStoredDraft(country, previous.page.draft as D | undefined))
     ) {
       displayedScenario.current = previous.scenario as DisplayedScenario<D>;
       displayedComparison.current = previous.page.localCompareHash;

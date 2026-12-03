@@ -157,6 +157,7 @@ export const familyStayFields = [
   { ...date('familyStayOldIntern'), name: 'oldInternForFilingOn' },
   familyStayInstitutionField,
   { ...date('familyStayInstitution'), name: 'studentInstitutionOn' },
+  { ...date('familyStayInstitution'), name: 'studentInstitutionCriteriaOn' },
   { ...bool('familyStayInstitution'), name: 'studentInstitutionForIntended' },
   familyStayJoiningField,
   { ...date('familyStayJoining'), name: 'joiningForFilingOn' },

@@ -42,6 +42,25 @@ export function hasDraft(country: StorageCountry) {
   }
 }
 
+// Compare the draft used for a result with the actual saved answers without restoring them.
+export function matchesStoredDraft<D extends CountryDraft>(
+  country: DraftModule<D>,
+  draft?: D,
+) {
+  const key = storageKey(country, 'draft');
+  try {
+    const saved = localStorage.getItem(key);
+    if (saved !== null)
+      return (
+        !!draft &&
+        saved === JSON.stringify(country.storedAnswers?.encode(draft) ?? draft)
+      );
+  } catch {
+    // Storage is unavailable; draftStorage uses the in-memory copy.
+  }
+  return JSON.stringify(memoryDrafts.get(key)) === JSON.stringify(draft);
+}
+
 // Saved drafts are external data: they pass the size limits of a link and
 // the country's share checks before anything reads them. A finished draft that no longer passes reopens
 // at the step to correct where the country supports it, otherwise it is

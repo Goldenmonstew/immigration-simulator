@@ -7,8 +7,11 @@ import {
   japanFamilyStayOldIntern,
   japanFamilyStayPendingEvidence,
   japanFamilyStaySelected,
+  japanFamilyStaySponsorDate,
   japanFamilyStaySponsorFields,
   japanFamilyStaySponsorOn,
+  japanFamilyStayStudentCriteria,
+  japanFamilyStayStudentCriteriaDate,
   japanFamilyStayValidDecision,
   japanOrdinaryFiling,
   japanRevocationAnswerKeys,
@@ -158,6 +161,25 @@ export function datedJapanAnswers(
   draft: JapanDraft,
   previous = draft,
 ): JapanDraft {
+  const family = draft.familyStay;
+  if (
+    family?.simultaneousCoe === true &&
+    previous.familyStay?.simultaneousCoe === true &&
+    family.studentInstitution === 'otherEducationInstitution' &&
+    family.studentInstitutionForIntended === true &&
+    family.studentInstitutionOn === japanFamilyStaySponsorDate(previous) &&
+    family.studentInstitutionCriteriaOn === undefined &&
+    japanFamilyStayStudentCriteria(draft) !==
+      japanFamilyStayStudentCriteria(previous)
+  ) {
+    // Preserve an unversioned confirmation under its original criteria before editing.
+    const date = japanFamilyStayStudentCriteriaDate(previous);
+    if (validDate(date))
+      draft = {
+        ...draft,
+        familyStay: { ...family, studentInstitutionCriteriaOn: date },
+      };
+  }
   const prEvidence = draft.permanentResidence.evidence;
   if (
     draft.simulationDate !== previous.simulationDate &&
@@ -514,6 +536,11 @@ export function shareJapanAnswers(draft: JapanDraft): JapanDraft {
         studentInstitution,
         studentInstitutionOn: evidence.studentInstitutionOn,
         studentInstitutionForIntended: evidence.studentInstitutionForIntended,
+        ...(studentInstitution === 'otherEducationInstitution' &&
+          evidence.studentInstitutionForIntended === true &&
+          evidence.studentInstitutionCriteriaOn !== undefined && {
+            studentInstitutionCriteriaOn: evidence.studentInstitutionCriteriaOn,
+          }),
       }),
       ...(joiningFromAbroad !== undefined && {
         joiningFromAbroad,

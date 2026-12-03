@@ -14,7 +14,7 @@ export const japanFamilyStay2027_04 = {
     locator: '附則第8条第2項第1号（旧入管法第20条第2項の在留資格変更）',
   },
   studentSponsor: {
-    // SRC-452, 令和6年法務省令第33号附則第1条.
+    // SRC-741, 令和6年法務省令第33号附則第1条.
     amendedOn: '2024-04-26',
     historical: {
       institutions: [

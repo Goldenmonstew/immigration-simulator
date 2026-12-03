@@ -604,3 +604,43 @@ test.each([
     expect(path.status).toBe(expected);
   },
 );
+
+test('SRC-725/452: joint COE course confirmation follows the assessed ordinance version', () => {
+  const applicationDate = '2024-04-24';
+  const originalDecision = '2024-04-25';
+  const changedDecision = '2024-04-26';
+  const checks = (decisionOn: string, studentInstitutionCriteriaOn?: string) =>
+    familyPath({
+      ...base,
+      applicationDate,
+      simulationDate: after,
+      familyStay: {
+        selected: true,
+        simultaneousCoe: true,
+        intendedStatus: 'familyStayStudent',
+        intendedStatusOn: applicationDate,
+        pending: false,
+        pendingOn: after,
+        pendingForFilingOn: applicationDate,
+        decisionOn,
+        decisionForFilingOn: applicationDate,
+        studentInstitution: 'otherEducationInstitution',
+        studentInstitutionOn: applicationDate,
+        studentInstitutionForIntended: true,
+        studentInstitutionCriteriaOn,
+      },
+    }).checks;
+  expect(
+    checks(originalDecision, applicationDate).map(({ status }) => status),
+  ).toEqual(['MET', 'MET']);
+  const [sponsor, transition] = checks(changedDecision, originalDecision);
+  expect(sponsor.status).toBe('UNKNOWN');
+  expect(sponsor.sources).toContainEqual(
+    japanFamilyStay2027_04.studentSponsor.sources[1],
+  );
+  expect(sponsor.explanation).toContain('Confirm the type of institution');
+  expect(transition.status).toBe('MET');
+  expect(checks(originalDecision, originalDecision)[0].status).toBe('MET');
+  expect(checks(changedDecision, changedDecision)[0].status).toBe('MET');
+  expect(checks(changedDecision)[0].status).toBe('MET');
+});

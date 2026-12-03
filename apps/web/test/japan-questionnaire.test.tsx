@@ -3847,6 +3847,8 @@ test.each([
   { studentInstitution: null },
   { studentInstitution: 'historicalJapaneseCourseUnknown' },
   { studentInstitutionOn: '2027-04-31' },
+  { studentInstitutionCriteriaOn: '' },
+  { studentInstitutionCriteriaOn: '2024-04-31' },
   { studentInstitutionForIntended: 'no' },
   { joiningFromAbroad: 'no' },
   { joiningForFilingOn: '' },
@@ -4041,6 +4043,9 @@ test.each([
         studentInstitution: institution,
         studentInstitutionOn: filing,
         studentInstitutionForIntended: true,
+        ...(institution === 'otherEducationInstitution' && {
+          studentInstitutionCriteriaOn: filing,
+        }),
       }),
     };
     expect(rawFamilyStay(link)).toEqual(shared);
@@ -4136,7 +4141,6 @@ test('family stay Q41 institution answer is private while the Student path or it
 });
 
 test.each([
-  ['2016-07-21', false, '', 'UNKNOWN'],
   ['2016-07-22', false, 'yes', 'NOT_MET'],
   ['2024-04-25', false, 'yes', 'NOT_MET'],
   ['2024-04-25', false, 'no', 'UNKNOWN'],
@@ -4275,4 +4279,123 @@ test('family stay uses former Student course options only for the applicable ass
   edit('simulationDate', day);
   expect(encodeDraft(jp, draft)).toBe(encoded);
   expect(current().status).toBe('MET');
+});
+
+test.each([
+  [undefined, 'otherEducationInstitution'],
+  ['2016-07-21', 'otherExcludedEducationInstitution'],
+] as const)(
+  'family stay keeps unverified historical Student courses only in the local draft (filing %s, course %s)',
+  (applicationDate, studentInstitution) => {
+    const day = '2016-07-21';
+    const original: JapanDraft = {
+      ...jp.createDraft(),
+      applicationDate,
+      simulationDate: applicationDate ? '2024-04-26' : day,
+      completed: true,
+      familyStay: {
+        selected: true,
+        sponsorStatus: 'familyStayStudent',
+        sponsorStatusOn: day,
+      },
+    };
+    const familyStay = {
+      ...original.familyStay,
+      studentInstitution,
+      studentInstitutionOn: day,
+      studentInstitutionForIntended: false,
+    } as const;
+    const old = { ...original, familyStay };
+    const oldLink = Buffer.from(
+      JSON.stringify({ country: 'jp', v: 1, draft: old }),
+    ).toString('base64url');
+    const local = readStoredDraft(jp, jp.storedAnswers!.encode(old));
+    expect(local?.familyStay).toEqual(familyStay);
+    for (const draft of [
+      local,
+      linkedResultDraft(jp, '#s=' + oldLink)?.draft,
+      linkedResultDraft(jp, '#draft=' + oldLink)?.draft,
+    ]) {
+      assert(draft);
+      for (const locale of ['en', 'zh-CN'] as const) {
+        expect(jp.run(draft, locale)).toEqual(jp.run(original, locale));
+        expect(jp.run(draft, locale).columns[0].pathways[0].status).toBe(
+          'UNKNOWN',
+        );
+      }
+      expect(encodeDraft(jp, draft)).toBe(encodeDraft(jp, original));
+      expect(form(draft)).not.toContain('jp-family-stay-studentInstitution');
+    }
+  },
+);
+
+test('simultaneous COE reconfirms the Student sponsor course after an ordinance change', () => {
+  const filing = '2024-04-24';
+  const simulation = '2027-04-02';
+  const original: JapanDraft = {
+    ...jp.createDraft(),
+    applicationDate: filing,
+    simulationDate: simulation,
+    completed: true,
+    familyStay: {
+      selected: true,
+      simultaneousCoe: true,
+      intendedStatus: 'familyStayStudent',
+      intendedStatusOn: filing,
+      pending: false,
+      pendingOn: simulation,
+      pendingForFilingOn: filing,
+      decisionOn: '2024-04-25',
+      decisionForFilingOn: filing,
+      studentInstitution: 'otherEducationInstitution',
+      studentInstitutionOn: filing,
+      studentInstitutionForIntended: true,
+    },
+  };
+  const oldLink = Buffer.from(
+    JSON.stringify({ country: 'jp', v: 1, draft: original }),
+  ).toString('base64url');
+  let draft = linkedResultDraft(jp, '#s=' + oldLink)?.draft;
+  assert(draft);
+  const edit = (name: string, value: string) => {
+    form(draft!, (patch) => {
+      draft = { ...draft!, ...patch };
+    });
+    fields.get(`jp-family-stay-${name}`)!({ target: { value } });
+  };
+  const status = (value: JapanDraft, locale: 'en' | 'zh-CN') =>
+    jp.run(value, locale).columns[0].pathways[0].checks[0].status;
+  for (const locale of ['en', 'zh-CN'] as const)
+    expect(status(draft, locale)).toBe('MET');
+
+  edit('decisionOn', '2024-04-26');
+  const changed = linkedResultDraft(jp, '#s=' + encodeDraft(jp, draft))?.draft;
+  assert(changed);
+  for (const locale of ['en', 'zh-CN'] as const) {
+    expect(status(changed, locale)).toBe('UNKNOWN');
+    expect(jp.run(changed, locale)).toEqual(jp.run(draft, locale));
+  }
+  expect(changed.familyStay?.studentInstitution).toBeUndefined();
+  expect(changed.familyStay?.intendedStatus).toBe('familyStayStudent');
+  expect(draft.familyStay?.studentInstitution).toBe(
+    'otherEducationInstitution',
+  );
+  expect(form(draft)).toContain('Confirm the course again');
+
+  draft = readStoredDraft(jp, jp.storedAnswers!.encode(draft));
+  assert(draft);
+  edit('decisionOn', '2024-04-25');
+  expect(status(draft, 'en')).toBe('MET');
+  edit('decisionOn', '2024-04-26');
+  edit('studentInstitution', 'otherEducationInstitution');
+  const confirmed = linkedResultDraft(
+    jp,
+    '#s=' + encodeDraft(jp, draft),
+  )?.draft;
+  assert(confirmed);
+  expect(status(confirmed, 'en')).toBe('MET');
+  edit('decisionOn', '2024-04-25');
+  expect(status(draft, 'en')).toBe('UNKNOWN');
+  edit('decisionOn', '2024-04-26');
+  expect(status(draft, 'en')).toBe('MET');
 });

@@ -187,6 +187,10 @@ const messages = {
     '请查当时适用的「留学」条文，确认担保人所读课程是否属于第1号イ或ロ。只知道学校名称时，可先保留机构类别，待核实后再选课程类别。',
     'Check the Student criteria in force at the time to see whether the sponsor’s course fell within item 1(イ) or (ロ). If you only know the institution type, you can leave the course classification unconfirmed.',
   ],
+  'jp.form.familyStayInstitutionReconfirm': [
+    '适用的上陆基准省令版本已变更。请按现适用的版本重新确认课程类别。',
+    'The applicable version of the landing criteria has changed. Confirm the course again under that version.',
+  ],
   'jp.field.familyStayJoining': [
     '家属是从境外申请赴日吗？',
     'Is the dependent applying to come to Japan from abroad?',

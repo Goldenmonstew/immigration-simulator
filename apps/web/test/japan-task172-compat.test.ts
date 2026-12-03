@@ -31,6 +31,13 @@ test.each(inputs.cases)(
     };
     for (const draft of Object.values(variants))
       expect(draft?.completed).toBe(true);
+    for (const original of [variants.shared!, variants.legacy!]) {
+      const encoded = encodeDraft(jp, original);
+      const reopened = linkedResultDraft(jp, '#s=' + encoded)?.draft;
+      expect(reopened?.completed).toBe(true);
+      for (const locale of ['en', 'zh-CN'] as const)
+        expect(jp.run(reopened!, locale)).toEqual(jp.run(original, locale));
+    }
     const checkResult = (result: CountryResult) => {
       if (pendingTransition) {
         const paths = result.columns.flatMap(({ pathways }) =>
