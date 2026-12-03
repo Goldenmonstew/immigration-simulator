@@ -269,6 +269,14 @@ const messages = {
     '填写入管对这次续期或变更作出处分的日期。日期待确认时留空。',
     'Enter the date the immigration authority decided this renewal or change application. Leave it blank if the date is unconfirmed.',
   ],
+  'jp.form.covidPermitExpiry': [
+    '按证件或入管记录填写。普通许可获准延期的，填实际延期后的届满日。特例范围为 {from} 至 {through}，含首尾两日。',
+    'Use the permit or immigration record. For an approved extension of an ordinary permit, use the extended expiry date. The concession covers expiry from {from} through {through}, inclusive.',
+  ],
+  'jp.form.covidVisaDeadline': [
+    '填用于本次入境的签证申请日。通知的截止日为 {through}，含当天。',
+    'Enter the application date for the visa used for this entry. The notice covers applications through {through}, inclusive.',
+  ],
   'jp.form.noticeHint': [
     '已申报请填日期。明确尚未申报可勾选下方选项，其余情况留空。',
     'Enter the date if filed. Tick the box if you know it remains unreported. Otherwise leave it blank.',
@@ -1110,6 +1118,22 @@ const messages = {
     '如果本次返日以新身份上陆，实际重新上陆日期是哪一天？',
     'If you landed under a new status on this return, on what date did you land?',
   ],
+  'jp.field.covidReentry': [
+    '永住的新冠连续在留特例',
+    'COVID continuity concession for permanent residence',
+  ],
+  'jp.field.permitExpiredOn': [
+    '本次再入国许可的有效期满日',
+    'Expiry date of the re-entry permit for this trip',
+  ],
+  'jp.field.visaAppliedOn': [
+    '本次入境使用的签证申请日',
+    'Application date for the visa used for this entry',
+  ],
+  'jp.field.visaReturn': [
+    '是否因新冠未能在许可到期前返日，之后持该签证在有效期内重新入境？',
+    'Did COVID-19 prevent you from returning before the permit expired, and did you then enter Japan while that visa was valid?',
+  ],
   'jp.field.permit': [
     '签发的许可或旅行证件',
     'Issued permit or travel document',
@@ -1205,6 +1229,8 @@ const messages = {
   'jp.option.none': ['无', 'None'],
   'jp.option.deemed': ['みなし再入国許可', 'Deemed re-entry'],
   'jp.option.permit': ['普通再入国許可', 'Ordinary re-entry permit'],
+  'jp.option.covid-valid-visa': ['两项都是', 'Yes to both'],
+  'jp.option.not-both': ['至少一项不是', 'No to at least one'],
   'jp.option.refugee-travel-document': [
     '日本签发的難民旅行証明書',
     'Japanese refugee travel document',

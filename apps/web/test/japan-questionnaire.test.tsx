@@ -4783,3 +4783,175 @@ test.each([
     ).toEqual(draft.familyStay);
   },
 );
+
+function covidReentryDraft(): JapanDraft {
+  const draft = jp.createDraft();
+  return {
+    ...draft,
+    step: 1,
+    completed: true,
+    simulationDate: '2027-06-01',
+    stayStart: '2017-06-01',
+    trips: [
+      {
+        departed: '2022-04-30',
+        returned: '2023-06-01',
+        departure: 'permit',
+        reentryPermit: false,
+      },
+    ],
+    permanentResidence: {
+      routes: [{
+        route: 'general',
+        statusStart: '2017-06-01',
+        newStatusStart: '2017-06-01',
+      }],
+      evidence: {},
+    },
+  };
+}
+
+function covidPrCheck(draft: JapanDraft) {
+  return jp
+    .run(draft, 'en')
+    .columns[0].pathways.find(({ id }) => id === 'jp.pr.general')
+    ?.checks.find(({ id }) => id === 'jp.pr.continuous-stay')?.status;
+}
+
+test('Japan COVID re-entry questions and shares bind confirmations to the original trip', () => {
+  let draft = covidReentryDraft();
+  const field = 'jp-trips-0-covidReentry-';
+  const update = (patch: Partial<JapanDraft>) => {
+    draft = { ...draft, ...patch };
+  };
+  const answer = (name: string, value: string) => {
+    form(draft, update);
+    expect(fields.has(field + name)).toBe(true);
+    fields.get(field + name)!({ target: { value } });
+  };
+  expect(covidPrCheck(draft)).toBe('UNKNOWN');
+
+  answer('permitExpiredOn', '2023-04-30');
+  answer('visaAppliedOn', '2023-04-30');
+  answer('visaReturn', 'not-both');
+  expect(covidPrCheck(draft)).toBe('NOT_MET');
+  const explicitNo = decodeDraft(jp, encodeDraft(jp, draft), true);
+  expect(explicitNo?.trips[0].covidReentry?.visaReturn).toBe('not-both');
+
+  answer('visaReturn', 'covid-valid-visa');
+  expect(covidPrCheck(draft)).toBe('MET');
+  const shared = encodeDraft(jp, draft);
+  for (const prefix of ['#s=', '#draft=']) {
+    const linked = linkedResultDraft(jp, prefix + shared)?.draft;
+    expect(linked?.trips[0].covidReentry).toEqual({
+      forDepartureOn: '2022-04-30',
+      forReturnOn: '2023-06-01',
+      permitExpiredOn: '2023-04-30',
+      visaAppliedOn: '2023-04-30',
+      visaReturn: 'covid-valid-visa',
+    });
+    expect(covidPrCheck(linked!)).toBe('MET');
+  }
+
+  form(draft, update);
+  fields.get('jp-trips-0-returned')!({ target: { value: '2023-06-02' } });
+  expect(covidPrCheck(draft)).toBe('UNKNOWN');
+  expect(form(draft)).not.toContain('value="covid-valid-visa" selected');
+  const edited = decodeDraft(jp, encodeDraft(jp, draft), true)!;
+  expect(edited.trips[0].covidReentry?.forReturnOn).toBe('2023-06-01');
+  expect(covidPrCheck(edited)).toBe('UNKNOWN');
+  expect(
+    covidPrCheck({
+      ...edited,
+      trips: [
+        { ...edited.trips[0], returned: '2023-06-01', reentryPermit: false },
+      ],
+    }),
+  ).toBe('MET');
+});
+
+test('Japan COVID re-entry answers are absent from irrelevant routes and malicious enums are rejected', () => {
+  const draft = covidReentryDraft();
+  const trip = {
+    ...draft.trips[0],
+    covidReentry: {
+      forDepartureOn: '2022-04-30',
+      forReturnOn: '2023-06-01',
+      permitExpiredOn: '2023-04-30',
+      visaAppliedOn: '2023-04-30',
+      visaReturn: 'covid-valid-visa' as const,
+    },
+  };
+  const inactive: JapanDraft[] = [
+    {
+      ...draft,
+      permanentResidence: { routes: [], evidence: {} },
+      naturalisation: { routes: [{ route: 'general', homeMajorityAge: 18 }], evidence: {} },
+      trips: [trip],
+    },
+    { ...draft, tripsForReentryOnly: true, trips: [trip] },
+    {
+      ...draft,
+      trips: [{ ...trip, departed: '2024-02-01', returned: '2024-03-01' }],
+    },
+    { ...draft, trips: [{ ...trip, reentryPermit: true }] },
+  ];
+  for (const input of inactive) {
+    expect(form(input)).not.toContain('jp-trips-0-covidReentry-visaReturn');
+    const decoded = decodeDraft(jp, encodeDraft(jp, input), true);
+    expect(decoded).toBeDefined();
+    expect(decoded?.trips[0].covidReentry).toBeUndefined();
+    expect(jp.run(input, 'en')).toEqual(
+      jp.run(
+        {
+          ...input,
+          trips: input.trips.map((row) => ({
+            ...row,
+            covidReentry: undefined,
+          })),
+        },
+        'en',
+      ),
+    );
+  }
+
+  const raw = { ...draft, trips: [trip] };
+  for (const invalid of ['', 'unknown', 'yes']) {
+    const malformed = {
+      ...raw,
+      trips: [
+        {
+          ...trip,
+          covidReentry: { ...trip.covidReentry, visaReturn: invalid },
+        },
+      ],
+    };
+    const wire = Buffer.from(
+      JSON.stringify({ country: jp.id, v: jp.version, draft: malformed }),
+    ).toString('base64url');
+    expect(decodeDraft(jp, wire)).toBeUndefined();
+    expect(readStoredDraft(jp, malformed)).toBeUndefined();
+  }
+});
+
+test('Japan COVID-reentry legacy drafts and links preserve unrelated conditions', () => {
+  const draft = covidReentryDraft();
+  const legacy = { ...draft, answerFormat: undefined };
+  const wire = Buffer.from(
+    JSON.stringify({ country: jp.id, v: jp.version, draft: legacy }),
+  ).toString('base64url');
+  const stored = readStoredDraft(jp, legacy);
+  const linked = linkedResultDraft(jp, '#s=' + wire)?.draft;
+  for (const restored of [stored, linked]) {
+    expect(restored).toBeDefined();
+    expect(restored!.trips[0].covidReentry).toBeUndefined();
+    expect(covidPrCheck(restored!)).toBe('UNKNOWN');
+    const checks = jp.run(restored!, 'en').columns[0].pathways[0].checks;
+    expect(
+      checks.find(({ id }) => id === 'jp.pr.filing-in-japan')?.status,
+    ).toBe('UNKNOWN');
+    expect(checks.find(({ id }) => id === 'jp.pr.total-absence')?.status).toBe(
+      'MET',
+    );
+  }
+});

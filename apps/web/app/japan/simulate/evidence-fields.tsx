@@ -1,6 +1,7 @@
 'use client';
 
-import { japanFull2026_11 } from '@uk-immigration/policy-data';
+import { japanCovidReentryEvidence, type JpTrip } from '@uk-immigration/engine';
+import { japan2026_11, japanFull2026_11 } from '@uk-immigration/policy-data';
 import { Field } from '../../simulate/field';
 import type { TranslationKey } from '../../../i18n';
 import { useTranslation } from '../../../i18n/locale';
@@ -29,6 +30,8 @@ interface FieldsProps {
   displayValues?: object;
   prefix: string;
   errors: Record<string, TranslationKey>;
+  covidHistoryRows?: boolean[];
+  showCovidReentry?: boolean;
   change: (
     name: string,
     value: unknown,
@@ -48,6 +51,8 @@ function Question({
   displayValues = values,
   prefix,
   errors,
+  covidHistoryRows,
+  showCovidReentry,
   change,
 }: FieldsProps & { field: JapanField }) {
   const { t } = useTranslation();
@@ -55,6 +60,9 @@ function Question({
   const answers = displayValues as Record<string, unknown>;
   const entered = (values as Record<string, unknown>)[field.name];
   const value = answers[field.name];
+  const covidGroup = field.name === 'covidReentry';
+  const trip = displayValues as JpTrip;
+  if (covidGroup && !showCovidReentry) return null;
   if (field.name === 'reentryPermit' && answers.departure !== 'permit')
     return null;
   if (field.label === 'specialAtDeparture' && answers.departure !== 'deemed')
@@ -69,13 +77,24 @@ function Question({
     field.name === 'departure' && value === undefined
       ? 'departureEvidence'
       : field.hint;
-  const hint = hintKey && japanOptionLabel(t(`jp.form.${hintKey}`));
+  const covid = japan2026_11.values.covidPrContinuity.value;
+  const hint =
+    hintKey &&
+    japanOptionLabel(t(`jp.form.${hintKey}`))
+      .replace('{from}', covid.permitExpiryFrom)
+      .replace(
+        '{through}',
+        hintKey === 'covidVisaDeadline'
+          ? covid.visaApplicationThrough
+          : covid.permitExpiryThrough,
+      );
   const nested = (
     definitions: JapanField[],
     record: object,
     display: object,
     key: string,
     replace: (next: object, name: string) => void,
+    showCovidReentry?: boolean,
   ) => (
     <EvidenceFields
       fields={definitions}
@@ -83,6 +102,7 @@ function Question({
       displayValues={display}
       prefix={key}
       errors={errors}
+      showCovidReentry={showCovidReentry}
       change={(name, answer) => {
         const changed = changedJapanAnswer(
           (display as Record<string, unknown>)[name],
@@ -128,7 +148,9 @@ function Question({
     />
   );
   if (field.type === 'group') {
-    const record = (entered ?? {}) as object;
+    const record = covidGroup
+      ? (japanCovidReentryEvidence(trip) ?? {})
+      : ((entered ?? {}) as object);
     // Status-specific evidence is relevant only for the Business Manager category.
     if (field.name === 'businessManager' && answers.kind !== 'businessManager')
       return null;
@@ -138,8 +160,29 @@ function Question({
         {field.fields.some((child) => child.required) && (
           <p className={form.hint}>{t('jp.form.optionalGroup')}</p>
         )}
-        {nested(field.fields, record, (value ?? {}) as object, id, (next) =>
-          set(Object.keys(next).length ? next : undefined),
+        {nested(
+          field.fields,
+          record,
+          covidGroup ? record : ((value ?? {}) as object),
+          id,
+          (next) => {
+            if (covidGroup) {
+              const evidence = next as NonNullable<JpTrip['covidReentry']>;
+              set(
+                evidence.permitExpiredOn ||
+                  evidence.visaAppliedOn ||
+                  evidence.visaReturn
+                  ? {
+                      ...evidence,
+                      forDepartureOn: trip.departed,
+                      forReturnOn: trip.returned,
+                    }
+                  : undefined,
+              );
+            } else {
+              set(Object.keys(next).length ? next : undefined);
+            }
+          },
         )}
       </fieldset>
     );
@@ -168,6 +211,7 @@ function Question({
                   rows.map((old, index) => (index === i ? next : old)),
                   { index: i, field: name },
                 ),
+              covidHistoryRows?.[i],
             )}
             <button
               type="button"

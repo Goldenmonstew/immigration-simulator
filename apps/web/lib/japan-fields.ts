@@ -181,6 +181,11 @@ export const tripFields = [
     'renewalDecisionOn',
     'renewalDecisionHint',
   ),
+  group('covidReentry', [
+    date('permitExpiredOn', false, 'permitExpiredOn', 'covidPermitExpiry'),
+    actualDate('visaAppliedOn', false, 'visaAppliedOn', 'covidVisaDeadline'),
+    choice('visaReturn', ['covid-valid-visa', 'not-both']),
+  ]),
 ];
 export const tripList = {
   name: 'trips',

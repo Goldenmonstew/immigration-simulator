@@ -24,6 +24,7 @@ import type { JpFullContext, JpFullResult } from './japan-full-shared';
 import {
   japanDepartureByRoute,
   japanTripAnswerFields,
+  japanTripDeparture,
   japanTripOccurrences,
   sameJapanTrip,
 } from './japan-trip-answers';
@@ -137,10 +138,7 @@ export function evaluateJapanFull(
     // SRC-110 art. 20(6), SRC-116 Q61: a pending decision date is unknown.
     if (trip.stayExpiry && trip.renewalPending && !trip.renewalDecisionOn)
       trip.renewalDecisionOn = null;
-    const deemed = matches.find((route) => route.route === 'deemed');
-    const method =
-      trip.departure ??
-      (deemed?.declaredIntentAtDeparture ? 'deemed' : undefined);
+    const method = japanTripDeparture(trip, matches);
     // Selecting a route for assessment alone does not establish how the traveller left.
     const used = matches.find(
       (route) => japanDepartureByRoute[route.route] === method,
@@ -162,6 +160,7 @@ export function evaluateJapanFull(
       trip.assessedReturn = {
         continued: evidence.validity,
         explanation: evidence.returnCheck.explanation,
+        permitExpiresOn: evidence.verifiedLimit,
       };
       if (
         !conflicts.length &&
@@ -173,7 +172,7 @@ export function evaluateJapanFull(
     if (conflicts.length) {
       const explanation = conflicts.map(({ notice }) => L(...notice)).join(' ');
       if (!req.tripsForReentryOnly) conflictNotices.push(explanation);
-      trip.assessedReturn = { explanation };
+      trip.assessedReturn = { explanation, conflicting: true };
       if (conflicts.some(({ field }) => field === 'departure'))
         trip.departure = undefined;
     }

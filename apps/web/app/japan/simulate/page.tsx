@@ -35,6 +35,7 @@ import {
   activeJapanAnswers,
   changedJapanAnswer,
   hasJapanResidenceRoute,
+  japanCovidHistoryRows,
   japanDepartureStatus,
   japanSteps,
   datedJapanAnswers,
@@ -708,6 +709,7 @@ function JapanStep({ draft: stored, errors, update: save }: StepProps) {
           )}
           <EvidenceFields
             fields={[tripList]}
+            covidHistoryRows={japanCovidHistoryRows(active)}
             values={{ trips: active.trips }}
             displayValues={{ trips }}
             prefix="jp"

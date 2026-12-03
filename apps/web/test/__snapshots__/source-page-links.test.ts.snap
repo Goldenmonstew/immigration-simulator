@@ -266,8 +266,8 @@ exports[`baseline jp / old draft and share assessment / jp 1`] = `
 
 exports[`baseline jp / source link targets 1`] = `
 {
-  "count": 213,
-  "sha256": "1df910a1ec82aeecf3e999c47f894ec1b2899fd66ea8b88240e2d8826a51691a",
+  "count": 214,
+  "sha256": "487e27b143081aa8fe1c25ec304aa3209d8b4c1a4b94f98759df6c70318df1c0",
 }
 `;
 

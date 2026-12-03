@@ -29,7 +29,7 @@ import type {
 } from './japan-full-shared';
 import { hspAssessment, jSkipAssessment } from './japan-full-talent';
 import type { JpHspSnapshot, JpJSkipSnapshot } from './japan-full-talent';
-import { japanTripInProgress, type JpPrRequest } from './japan';
+import { japanTripInProgress, jpPrTripLapses, type JpPrRequest } from './japan';
 import { afterYears } from './pilot';
 import type { IsoDate } from './types';
 
@@ -628,7 +628,9 @@ function assessJapanPrOnDate(
   const { date, L } = filingContext(req);
   const newer = date >= old.newGuidelineFrom.value;
   const birth = route.route === 'child-birth';
-  const history = continuity(req, date);
+  const history = continuity(req, date, (trip) =>
+    jpPrTripLapses(trip, date, req.simulationDate),
+  );
   const inJapan = history.abroad ? false : e.inJapan;
   const family = familyEligibility(e.family);
   const recognised =
@@ -793,12 +795,24 @@ function assessJapanPrOnDate(
       'jp.pr.continuous-stay',
       L('连续在留', 'Continuous stay'),
       unknownRecognition ? undefined : pilot.checks[0].met,
-      sources,
+      [
+        ...sources,
+        ...pilot.checks[0].sources.filter(
+          (source) => source.srcId === 'SRC-805',
+        ),
+      ],
       L(
         `该特例要求在日本在留满 ${years} 年。`,
         `This exception requires ${years} years of residence in Japan.`,
       ),
-      ['PD-130', 'PD-136', route.route === 'j-skip' ? 'PD-375' : 'PD-374'],
+      [
+        'PD-130',
+        'PD-136',
+        route.route === 'j-skip' ? 'PD-375' : 'PD-374',
+        ...(pilot.pendingDetails ?? []).filter(
+          (id) => id === 'PD-635' || id === 'PD-636',
+        ),
+      ],
     );
   }
   if (!birth) {
@@ -1795,6 +1809,8 @@ function assessJapanPrOnDate(
     const i = values.indexOf(restriction);
     const grant = specialPermission?.grantedOn;
     const years = old.prStayYears.value;
+    const covid = barred && grant &&
+      timeChecks[0].sources.some((source) => source.srcId === 'SRC-805');
     values[i] = check(
       restriction.id,
       restriction.title,
@@ -1805,12 +1821,12 @@ function assessJapanPrOnDate(
         : specialPermission
           ? true
           : undefined,
-      restriction.sources,
+      covid ? [...restriction.sources, ...old.covidPrContinuity.sources] : restriction.sources,
       L(
         `获指定特别许可后须按一般路径连续在留满 ${years} 年。`,
         `The general route requires ${years} years of continuous stay after the specified special permission.`,
       ),
-      ['PD-367', 'PD-369'],
+      ['PD-367', 'PD-369', ...(covid ? ['PD-635'] : [])],
     );
   }
 

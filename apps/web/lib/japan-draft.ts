@@ -2,6 +2,8 @@ import {
   clearJapanPrFilingEvidence,
   clearJapanTalentMaintenance,
   isJapanReturnComparison,
+  japanCovidReentryApplies,
+  japanTripDeparture,
   japanFamilyStayInstitution,
   japanFamilyStayInstitutionCriteriaBinding,
   japanFamilyStayInstitutionEvidence,
@@ -313,6 +315,27 @@ export function hasJapanResidenceRoute(draft: JapanDraft): boolean {
   );
 }
 
+export function japanCovidHistoryRows(draft: JapanDraft): boolean[] {
+  if (
+    draft.tripsForReentryOnly ||
+    !draft.permanentResidence.routes.some(
+      ({ route }) => route !== 'child-birth',
+    )
+  )
+    return [];
+  const { trips, reentry } = clearUnconfirmedJapanDeclaration(draft);
+  const shared = shareJapanTripAnswers(trips, reentry);
+  return shared.trips.map((trip) =>
+    japanCovidReentryApplies(
+      {
+        ...trip,
+        departure: japanTripDeparture(trip, shared.reentry),
+      },
+      draft.simulationDate,
+    ),
+  );
+}
+
 function hasRecordedJapanReturn(
   draft: JapanDraft,
   route: JapanDraft['reentry'][number],
@@ -520,6 +543,15 @@ export function activeJapanAnswers(draft: JapanDraft): JapanDraft {
 
 export function shareJapanAnswers(draft: JapanDraft): JapanDraft {
   const active = activeJapanAnswers(draft);
+  if (active.trips.some((trip) => trip.covidReentry)) {
+    const visible = japanCovidHistoryRows(active);
+    active.trips = active.trips.map((trip, i) => {
+      if (!trip.covidReentry || visible[i]) return trip;
+      const result = { ...trip };
+      delete result.covidReentry;
+      return result;
+    });
+  }
   const evidence = active.familyStay;
   const fields = japanFamilyStaySponsorFields(active);
   if (!evidence || !fields) return active;
@@ -617,7 +649,14 @@ function checkFields(
         });
         break;
       case 'group':
-        if (isRecord(value))
+        if (isRecord(value)) {
+          if (
+            field.name === 'covidReentry' &&
+            [value.forDepartureOn, value.forReturnOn].some(
+              (date) => typeof date !== 'string' || !validDate(date),
+            )
+          )
+            errors[id] = 'jp.error.date';
           checkFields(
             field.fields,
             value,
@@ -626,7 +665,7 @@ function checkFields(
             errors,
             simulationDate,
           );
-        else errors[id] = 'jp.form.required';
+        } else errors[id] = 'jp.form.required';
         break;
       case 'choice':
         if (!field.options.some((option) => value === option))

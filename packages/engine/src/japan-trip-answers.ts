@@ -29,6 +29,23 @@ export const sameJapanTrip = (
   trip.departed === route.departureOn &&
   trip.returned === japanTripReturnOn(route);
 
+export function japanTripDeparture(
+  trip: JpTrip,
+  routes: JpFullReentryRequest[],
+) {
+  return (
+    trip.departure ??
+    (routes.some(
+      (route) =>
+        route.route === 'deemed' &&
+        route.declaredIntentAtDeparture &&
+        sameJapanTrip(trip, route),
+    )
+      ? 'deemed'
+      : undefined)
+  );
+}
+
 export interface JpTripOccurrence {
   departed: boolean;
   returned: boolean;

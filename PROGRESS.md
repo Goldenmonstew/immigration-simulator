@@ -2022,3 +2022,9 @@
 | --- | --- | --- |
 | 2700 | 同时申请日本留学与家族滞在 COE 跨两次改定时，按已知处分日版复核课程，登记整体处分的过渡缺口，并验证旧档、分享与课程边界。 | 日本课程引擎、参数、问卷及分享测试，`docs/{SOURCES,pending-details}.md`、任务 187 报告 |
 | 2701 | 审核修正（review187-1）保留当前留学担保申请的课程确认及确认日期，跨省令版本时重新核实，分享回读后改回日期可恢复。 | `packages/engine/src/{index,japan-full-family-stay}.ts`、`apps/web/lib/japan-draft.ts`、`apps/web/test/japan-questionnaire.test.tsx`、任务 187 报告 |
+
+## 2026-12-03 任务 193
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 2820 | 按入管厅通知核对新冠期间再入国许可届满和签证证据，计入符合条件的永住连续在留，并加入行程确认、分享过滤及回归覆盖。 | 日本引擎、政策参数、问卷及分享测试，`docs/{SOURCES,pending-details}.md`、任务 193 报告 |

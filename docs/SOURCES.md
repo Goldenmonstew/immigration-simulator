@@ -518,6 +518,12 @@
 | SRC-732 | PARLIAMENT | 爱尔兰 · Dáil Éireann 书面答复 PQs 96–97 [78108/26、78106/26] para 2601、PQ 702 [79715/26] para 6839，及时续签雇员等待 IRP 时的留境与工作条件 | https://data.oireachtas.ie/akn/ie/debateRecord/dail/2026-11-04/writtens/mul@/dbsect_114.xml ；https://data.oireachtas.ie/akn/ie/debateRecord/dail/2026-11-10/writtens/mul@/dbsect_524.xml | 2026-11-04；2026-11-10 | 2026-12-03 | `policy-sources/2026-11-04-ie-pq-residency-permits.xml`（sha256 `91e0672f29bae135f221e5e995fb1a7019b94424e8bfdab55196ebea729fac02`）；`policy-sources/2026-11-10-ie-pq-residency-permits.xml`（sha256 `c8e930c7b4b05b48f271c2d760459553311de764f35f74ff5eeefad47db1cb66`） | archived |
 | SRC-740 | GUIDANCE | Home Office · Financial requirement caseworker guidance（accessible HTML） | https://www.gov.uk/government/publications/financial-requirement-caseworker-guidance/financial-requirement-caseworker-guidance-accessible | v9.0，2025-09-12 发布给工作人员，2025-09-15 更新网页 | 2026-12-03 | `policy-sources/2026-12-03-uk-financial-requirement-caseworker-guidance.html`（sha256 `8a46e3a6c97ef646345457a9f6c2477ae3fd877f8867998e27791e079ef0acfe`） | archived |
 
+| SRC-805 | GUIDANCE | 出入国在留管理庁 · 永住指南的连续在留通知（p1 正文、对象、末段；2021 版另见脚注） | https://www.moj.go.jp/isa/content/930006016.pdf | 2020-08-05 发布，2021-04-16、2022-10-07 更新 | 2026-12-03 | `policy-sources/2021-04-16-jp-isa-pr-continuity-covid-notice.pdf`（sha256 `e47034530ad5fb4cae3692c1ae32a58659f566c3a71daa797299c9f60b94b4a0`）；`policy-sources/2022-10-07-jp-isa-pr-continuity-covid-notice.pdf`（sha256 `90af7dd784b23a3c4e6be04f0d6280fc5871e6f200670c370881198ad1a7dd84`） | archived |
+| SRC-806 | GUIDANCE | 出入国在留管理庁 · 赴日用在留資格認定証明書（COE）简化通知（p1 左栏①、其他注意事项） | https://www.moj.go.jp/isa/content/930005852.pdf | 2020-06-26 发布，2022-10-07 更新 | 2026-12-03 | `policy-sources/2022-10-07-jp-isa-covid-expired-reentry-coe.pdf`（sha256 `e429780ce1a0be07cf10f9a5e94bec03697ec1e7449474f761b6e4d8a3378924`） | archived |
+| SRC-807 | GUIDANCE | 出入国在留管理庁 · 新冠期间原永住者再入国指南（p1 ①–②、p2 ※2），附永住者及特別永住者咨询通知（p1 §1(2)、p2 首段与 §2） | https://www.moj.go.jp/isa/content/930006015.pdf；https://www.moj.go.jp/isa/content/001346698.pdf | 2020-06-26 发布，2022-10-07 更新；咨询通知 2022-01-24 更新 | 2026-12-03 | `policy-sources/2022-10-07-jp-isa-covid-former-permanent-residents.pdf`（sha256 `f45892dab5829db9c8fd2c091762e825692c733afdfebcab151a1334a9c13ce5`）；`policy-sources/2022-01-24-jp-isa-covid-special-permanent-residents.pdf`（sha256 `7e270de3f32c5a00ccaff6df59615ea9c96a84fe7624bb67bac40413e0fba4e3`） | archived |
+| SRC-808 | GUIDANCE | 出入国在留管理庁 · 新冠期间出国者赴日手续 Q&A（pp1–3 Q1–Q5） | https://www.moj.go.jp/isa/content/001352482.pdf | 2022-10-07 更新 | 2026-12-03 | `policy-sources/2022-10-07-jp-isa-covid-reentry-qa.pdf`（sha256 `a5268a63d24ce5b6dde62bce3424b77dacbf070f141a6e43a87337ad2b160e8a`） | archived |
+| SRC-809 | GUIDANCE | 出入国在留管理庁 · 新冠赴日及再入国措施总览（p1 §2–3）与入管厅索引（正文的原永住者、永住连续性、COE、赴日措施四节） | https://www.moj.go.jp/isa/content/930005850.pdf；https://www.moj.go.jp/isa/nyuukokukanri01_00155_2.html | 2020-06-26 发布，2022-10-07 更新；索引快照见文件名 | 2026-12-03 | `policy-sources/2022-10-07-jp-isa-covid-entry-measures.pdf`（sha256 `caab1a8d77c9dbad87e9d00eb25af0d8f7d5d830eb001c4cc59d5794d578ad24`）；`policy-sources/2026-08-08-jp-isa-covid-reentry-index.html`（sha256 `5ac1de39157f1aeaa4b9229df71c9a251c9575e08fea5fae3ebc80f5110aa504`） | archived |
+
 ## 登记备注（按 SRC）
 
 ### SRC-001 CP 1707
@@ -1440,7 +1446,7 @@ SRC-090 BOE · Ley 39/2015 行政程序法 PDF。
 
 - 再入国許可页：未取得再入国许可（含みなし）出国的，原有在留資格与在留期间消灭；持再入国许可返回的，视为原在留資格与在留期间继续；普通再入国许可在现有在留期间内最长 5 年（特別永住者 6 年）。
 - みなし再入国許可页：有效期为出国日起 1 年，在留期限早于此的到在留期限为止；特別永住者 2 年；在留资格取消手续中等五类人不适用。
-- 继续在留通知（1 页）：因新冠未能在再入国许可或みなし再入国许可有效期内再入国、"一度在留が途切れた"的，有效期满日在 2020-01-01 至 2023-04-30 之间并在 2023-04-30 前申请的签证有效期内入境的，视为继续在留。官方据此把许可失效视为在留中断。
+- 继续在留通知（1 页）：因新冠未能在再入国许可或みなし再入国许可有效期内再入国、"一度在留が途切れた"的，有效期满日在 2020-01-01 至 2023-04-30 之间并持截至 2023-04-30（含当日）申请的签证在其有效期内入境的，在永住指南的连续在留检查中视为继续在留；操作边界见 SRC-805。
 - 「永住者の在留資格について」p5「永住許可が失われる場合」：持再入国许可出国、未在许可期限内返回；持みなし再入国许可出国、出国后 1 年内未返回。2018 年资料，与现行第26条、第26条の2 一致。
 - 同一份「出入国審査・在留審査Q&A」中，身元保証人的含义和责任见 [Q53](https://www.moj.go.jp/isa/immigration/faq/kanri_qa.html#q54)，临时离境、普通许可及みなし再入国的问答从 [Q57](https://www.moj.go.jp/isa/immigration/faq/kanri_qa.html#q58) 延续至 Q61。
 - 出入国審査・在留審査Q&A 锚点 `#q62`（页面锚点比题号大 1，Q61 在 `#q62`）：在留期间更新（或在留资格变更）申请中，也可以持再入国许可或みなし再入国许可出国；みなし再入国的，须在原在留期间届满日起 2 个月经过之日与出国日起 1 年两者中较早者之前再入国，再入国后在 2 个月内领取结果。与入管法第20条第6項（申请中可在留至处分或届满后 2 个月）、第26条第4項（再入国许可可延至该期间）一致（PD-136）。
@@ -3966,4 +3972,11 @@ Details 列 C23（F2026C00596）。同日复取正文，SHA-256 与 SRC-209 快�
 
 - §10（`#bookmark51`）明确涵盖 Student，将最新证明文件的日期表述为距申请开始日 31 天以内，再从该文件的余额截止日倒算连续持有期。§10.1 在多账户场景将余额窗口写到申请日为止。据此在只有日期、没有时刻的模型中比较可覆盖递交当天的读法，同时以 SRC-052 核对持有期结束日是否超过窗口远端。递交当日的归属是文本推读，资金结论有分歧时按 PD-590 输出 `UNKNOWN`。
 
+### SRC-805 至 SRC-809 日本 · 新冠期间再入国与永住连续性（任务 193）
+
+- SRC-805 p1 正文、对象与末段。通知从 2020-08-05 发布，2022-10-07 版明确以 2020-01-01 至 2023-04-30（含首尾）为许可届满日窗口，且使用截至 2023-04-30（含）申请的签证，在该签证有效期内入境。申请永住时另交申立書（参考様式２）。2021-04-16 版 p1 对象和脚注使用入国限制解除后与入管厅另行指定日的表述。2022 版保留「当分の間」，未给永住递交截止日。
+- SRC-806 p1 左栏①与 SRC-808 A1（pp1–2）、A3（pp2–3）。COE 简化是在原活动或身份关系未变时用较少材料重新申请；无境内代理人的适用个案另走使领馆签证。两项申请的截止日为 2023-04-30（含）。这些段落只处理入境与文件，与 SRC-805 的永住连续性条件各自适用。
+- SRC-807 p1 ①–②。普通许可获准延长后，在实际有效期内再入国，按 SRC-110 第26条第5項与 SRC-116 普通规则继续原资格。无法延长或みなし失效时可经「定住者」签证申请以「永住者」重新上陆，签证须截至 2023-04-30 申请。p2 ※2 另述原永住者以其他资格入境后申请永住的材料简化。该条下的 2023-10-31 及入境后期限属于该手续。附咨询通知 p1 §1(2)、p2 首段与 §2 为特別永住者指定咨询渠道及搭乘飞机时的便宜签证咨询，不规定过期证件恢复原有效力。
+- SRC-809 p1 §2 允许符合条件的出境前在留事项申请，在境内由指定人员代理领取获许可的在留卡，以便凭再入国许可申请上陆。从 2022-10-11 起递交的案件不适用。§3 赴日程序截至 2023-04-30。索引正文中第一、三、四节标注相应手续已结束。第二节的永住连续在留通知单列并继续公开，未标结束。
+- 原站部分直取返回 403。新增快照为 Internet Archive 上同一入管厅官方 URL 的原件。2022-10-07 版连续性通知复用 SRC-116 已归档文件。
 

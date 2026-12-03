@@ -206,6 +206,8 @@ export {
   JP_NATURALISATION_ROUTES,
   JP_PR_ROUTES,
   evaluateJapan,
+  japanCovidReentryApplies,
+  japanCovidReentryEvidence,
   jpStayLimit,
 } from './japan';
 export type {
@@ -259,6 +261,7 @@ export {
   editJapanTripAnswer,
   isJapanReturnComparison,
   japanDepartureByRoute,
+  japanTripDeparture,
   japanTripOccurrences,
   japanTripReturnOn,
   sameJapanTrip,
