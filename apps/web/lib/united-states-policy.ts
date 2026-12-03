@@ -118,6 +118,20 @@ const samples: UsFullRequest[] = [
       entrySuspensionException: 'in-us-or-visa-at-effective-date',
     },
   }),
+  ...[
+    full.entrySuspension10949.value.effective,
+    full.homeResidence.value.effective,
+    full.historicalHomeResidence.value.dhsFrom,
+  ].map((simulationDate) =>
+    immigrant('US-FAMILY', 'consular', {
+      simulationDate,
+      admission: {
+        process: 'consular',
+        interviewOn: simulationDate,
+        decisionOn: simulationDate,
+      },
+    }),
+  ),
   immigrant('US-EMPLOYMENT', 'adjustment', {
     employment: { category: 'eb3', perm: 'certified' },
     admission: {

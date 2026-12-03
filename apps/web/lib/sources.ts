@@ -839,6 +839,26 @@ export const sourceUrls: Record<string, string> = {
     'https://files.diariodarepublica.pt/2s/2025/09/167000000/0002100023.pdf',
   'SRC-732':
     'https://data.oireachtas.ie/akn/ie/debateRecord/dail/2026-11-04/writtens/mul@/dbsect_114.xml',
+  'SRC-795':
+    'https://www.federalregister.gov/api/v1/documents.json?conditions%5Bterm%5D=%22Proclamation+10949%22&conditions%5Btype%5D%5B%5D=PRESDOCU&conditions%5Bpublication_date%5D%5Bgte%5D=2025-06-09&conditions%5Bpublication_date%5D%5Blte%5D=2025-12-31&per_page=100',
+  'SRC-796':
+    'https://www.govinfo.gov/content/pkg/STATUTE-84/pdf/STATUTE-84-Pg116.pdf',
+  'SRC-797':
+    'https://www.govinfo.gov/content/pkg/STATUTE-90/pdf/STATUTE-90-Pg2243.pdf',
+  'SRC-798':
+    'https://www.govinfo.gov/content/pkg/USCODE-2023-title22/html/USCODE-2023-title22-chap18-subchapV-sec1461.htm',
+  'SRC-799':
+    'https://www.govinfo.gov/content/pkg/STATUTE-108/pdf/STATUTE-108-Pg4305.pdf',
+  'SRC-800':
+    'https://www.govinfo.gov/content/pkg/PLAW-104publ208/pdf/PLAW-104publ208.pdf',
+  'SRC-801':
+    'https://www.govinfo.gov/content/pkg/PLAW-107publ296/pdf/PLAW-107publ296.pdf',
+  'SRC-802':
+    'https://www.govinfo.gov/content/pkg/FR-1972-04-11/pdf/FR-1972-04-11.pdf',
+  'SRC-803':
+    'https://www.govinfo.gov/content/pkg/FR-1987-11-05/pdf/FR-1987-11-05.pdf',
+  'SRC-804':
+    'https://www.govinfo.gov/content/pkg/FR-1991-07-02/pdf/FR-1991-07-02.pdf',
 };
 
 export { sourcePages } from './source-pages';

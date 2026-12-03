@@ -389,7 +389,9 @@ export type { NzFamilyAnswers } from './new-zealand-family';
 
 export {
   entrySuspensionDate,
+  entrySuspensionVersion,
   evaluateUnitedStatesFull,
+  historicalHomeResidenceUses,
   isUsEb5Petition,
   isUsImmigrantPathway,
   usApplicationMethod,

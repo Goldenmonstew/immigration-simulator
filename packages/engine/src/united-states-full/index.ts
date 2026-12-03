@@ -21,6 +21,7 @@ import {
 } from './admission';
 import { checksFor, checkStatus, returnFromTrip, reviewed, s } from './check';
 import { feeChecks } from './fees';
+import { historicalHomeResidenceGrounds } from './historical-home-residence';
 import { familyChecks, employmentChecks, supportChecks } from './immigration';
 import { conditionChecks, travelChecks } from './maintenance';
 import { militaryChecks, naturalizationChecks } from './naturalization';
@@ -42,7 +43,12 @@ import type {
 } from './types';
 
 export type * from './types';
-export { entrySuspensionDate, usesUsNvcFilingOpening } from './admission';
+export { historicalHomeResidenceUses } from './historical-home-residence';
+export {
+  entrySuspensionDate,
+  entrySuspensionVersion,
+  usesUsNvcFilingOpening,
+} from './admission';
 export {
   isUsEb5Petition,
   usParoleAdjustmentReturnAnswer,
@@ -522,6 +528,37 @@ export function usHomeResidenceFields(request: UsFullRequest) {
       : [];
   return {
     exchangeVisitor: stages.length > 0,
+    legacyExchangeVisitor: stages.some(({ legacyExchange }) => legacyExchange),
+    historicalExchange: stages.some(
+      ({ historicalExchange }) => historicalExchange,
+    ),
+    historicalListedSkill: stages.some(
+      ({ historicalExchange, stageDate }) =>
+        historicalExchange &&
+        historicalHomeResidenceGrounds(
+          stageDate,
+          request.admission?.historicalExchange,
+        ).listedSkill,
+    ),
+    historicalGraduateMedicalTraining: stages.some(
+      ({ historicalExchange, stageDate }) =>
+        historicalExchange &&
+        historicalHomeResidenceGrounds(
+          stageDate,
+          request.admission?.historicalExchange,
+        ).graduateMedicalTraining,
+    ),
+    historicalHomeResidence: stages.some(
+      ({ historicalField }) => historicalField === 'historicalHomeResidence',
+    ),
+    historicalHomeResidenceAtFiling: stages.some(
+      ({ historicalField }) =>
+        historicalField === 'historicalHomeResidenceAtFiling',
+    ),
+    historicalHomeResidenceAtApplication: stages.some(
+      ({ historicalField }) =>
+        historicalField === 'historicalHomeResidenceAtApplication',
+    ),
     homeResidence: stages.some(
       ({ answerField }) => answerField === 'homeResidence',
     ),

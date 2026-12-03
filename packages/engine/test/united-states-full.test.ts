@@ -1812,8 +1812,15 @@ describe('admission, fees and pathway results', () => {
       [before, effective, after].flatMap((simulationDate) =>
         [undefined, before, effective, after].flatMap((postmark) =>
           [false, true].flatMap((otherReceipt) =>
-            (isI829 ? ['adjustment'] as const : ['adjustment', 'consular'] as const)
-              .map((process) => ({ simulationDate, postmark, otherReceipt, process })),
+            (isI829
+              ? (['adjustment'] as const)
+              : (['adjustment', 'consular'] as const)
+            ).map((process) => ({
+              simulationDate,
+              postmark,
+              otherReceipt,
+              process,
+            })),
           ),
         ),
       ),
@@ -9268,7 +9275,7 @@ describe('task 147 Proclamation 10998 entry suspension', () => {
     expect(scope.pendingDetails).toContain('PD-235');
   });
 
-  test('a decision before 2026-01-01 keeps the earlier rules', () => {
+  test('Proclamation 10949 replaces the former bypass through December 31 (task 192)', () => {
     const before = covered({
       entrySuspensionException: 'no-exception',
       decisionOn: '2025-12-31',
@@ -9278,8 +9285,12 @@ describe('task 147 Proclamation 10998 entry suspension', () => {
       simulationDate: '2025-12-01',
       dateOfBirth: decided.dateOfBirth,
     };
-    expect(suspension(before2025)).toMatchObject({ applicable: false });
-    expect(path(before2025).approvalStatus).not.toBe('NOT_MET');
+    expect(suspension(before2025)).toMatchObject({
+      status: 'UNKNOWN',
+      filingStatus: 'NOT_APPLICABLE',
+      pendingDetails: ['PD-630'],
+    });
+    expect(suspension(before2025)?.sources[0]?.srcId).toBe('SRC-281');
     const onTheDay: UsFullRequest = {
       ...before2025,
       admission: { ...before2025.admission, decisionOn: '2026-01-01' },
@@ -9330,20 +9341,111 @@ describe('task 147 Proclamation 10998 entry suspension', () => {
     },
   );
 
-  // review147-1 #2: an inapplicable suspension reads as met, so a later
-  // decision shows it as newly unmet in the comparison.
-  test('the suspension before the effective date is reported as met and inapplicable (review147-1 #2)', () => {
-    const before: UsFullRequest = {
+  test.each([
+    ['2025-06-08', true, 'no-exception', 'MET'],
+    ['2025-06-09', true, 'no-exception', 'NOT_MET'],
+    ['2025-06-09', false, 'no-exception', 'MET'],
+    ['2025-06-09', true, 'exception-applies', 'MET'],
+    ['2025-12-31', true, 'national-interest-pending', 'UNKNOWN'],
+    ['2025-12-31', true, 'in-us-or-visa-at-effective-date', 'UNKNOWN'],
+    ['2025-12-31', true, undefined, 'UNKNOWN'],
+  ] as const)(
+    '10949 assesses the effective date and confirmed coverage or exception (%s / %s / %s)',
+    (on, listed, exception, status) => {
+      const request: UsFullRequest = {
+        ...covered({
+          decisionOn: on,
+          entrySuspensionException: 'exception-applies',
+          entrySuspension10949Covered: listed,
+          entrySuspension10949Exception: exception,
+        }),
+        simulationDate: '2025-06-01',
+      };
+      expect(suspension(request)).toMatchObject({
+        status,
+        filingStatus: 'NOT_APPLICABLE',
+      });
+      expect(suspension(request)?.applicable).toBe(
+        on === '2025-06-08' ? false : undefined,
+      );
+      const cleared = {
+        ...request,
+        admission: { ...request.admission, entrySuspension10949Covered: false },
+      };
+      expect(path(request).status).toBe(path(cleared).status);
+      expect(
+        path(request).checks.filter(({ id }) => id !== 'US-ENTRY-SUSPENSION'),
+      ).toEqual(
+        path(cleared).checks.filter(({ id }) => id !== 'US-ENTRY-SUSPENSION'),
+      );
+    },
+  );
+
+  test('10949 policy lists the full and partial countries and visa categories', () => {
+    expect(
+      unitedStatesFull2026_11.values.entrySuspension10949.value,
+    ).toMatchObject({
+      effective: '2025-06-09',
+      full: [
+        'Afghanistan',
+        'Burma',
+        'Chad',
+        'Republic of the Congo',
+        'Equatorial Guinea',
+        'Eritrea',
+        'Haiti',
+        'Iran',
+        'Libya',
+        'Somalia',
+        'Sudan',
+        'Yemen',
+      ],
+      partial: [
+        'Burundi',
+        'Cuba',
+        'Laos',
+        'Sierra Leone',
+        'Togo',
+        'Turkmenistan',
+        'Venezuela',
+      ],
+      partialNonimmigrantVisas: ['B-1', 'B-2', 'B-1/B-2', 'F', 'M', 'J'],
+      familyVisas: ['IR-1', 'CR-1', 'IR-2', 'CR-2', 'IR-5'],
+      adoptionVisas: ['IR-3', 'IR-4', 'IH-3', 'IH-4'],
+    });
+  });
+
+  test('a same-day NVC opening can start 10949 without changing NVC submission', () => {
+    const request: UsFullRequest = {
       ...covered({
-        entrySuspensionException: 'no-exception',
-        decisionOn: '2025-12-31',
+        decisionOn: undefined,
+        visaAtFiling: undefined,
+        nvcFilingOpensOn: '2025-06-08',
+        entrySuspension10949Covered: true,
+        entrySuspension10949Exception: 'no-exception',
       }),
-      simulationDate: '2025-12-01',
+      simulationDate: '2025-06-08',
     };
-    expect(suspension(before)).toMatchObject({
+    expect(entrySuspensionDate(request)).toBe('2025-06-09');
+    expect(suspension(request)?.status).toBe('NOT_MET');
+    const authorized = {
+      ...request,
+      admission: { ...request.admission, visaAtFiling: 'available' as const },
+    };
+    expect(suspension(authorized)).toMatchObject({
       applicable: false,
       status: 'MET',
     });
+  });
+
+  test('10998 and the other approval checks are independent of retained 10949 answers', () => {
+    const request = covered({ entrySuspensionException: 'no-exception' });
+    expect(
+      path({
+        ...request,
+        admission: { ...request.admission, entrySuspension10949Covered: false },
+      }),
+    ).toEqual(path(request));
   });
   // review147-2 #2: a decision must follow a confirmed future NVC opening, so
   // an opening on 2025-12-31 puts the earliest approval on the effective date.
@@ -9414,7 +9516,7 @@ describe('task 147 Proclamation 10998 entry suspension', () => {
         entrySuspensionException: 'no-exception',
         decisionOn: undefined,
       }),
-      simulationDate: '2025-12-01',
+      simulationDate: '2025-05-01',
     };
     expect(suspension(undated)).toMatchObject({ applicable: false });
     expect(suspension(undated)!.explanation).toBe(
@@ -9429,7 +9531,7 @@ describe('task 147 Proclamation 10998 entry suspension', () => {
     expect(zh.explanation).toBe('按目前填写的日期，本次评估沿用此前规则。');
     const dated: UsFullRequest = {
       ...undated,
-      admission: { ...undated.admission, decisionOn: '2025-12-31' },
+      admission: { ...undated.admission, decisionOn: '2025-06-08' },
     };
     expect(suspension(dated)!.explanation).toContain(
       'The visa decision is before the proclamation takes effect',
@@ -9714,10 +9816,9 @@ describe('task 155 INA 212(e) two-year home residence requirement', () => {
       expect(check?.status).toBe(expected);
       if (expected === 'UNKNOWN') {
         expect(check?.pendingDetails).toEqual(['PD-526']);
-        expect(check?.sources.map((source) => source.srcId)).toEqual([
-          'SRC-653',
-          'SRC-654',
-        ]);
+        expect(check?.sources[0]?.srcId).toBe(
+          simulationDate === '1961-09-21' ? 'SRC-653' : 'SRC-796',
+        );
         expect(check?.explanation).not.toContain('H, L or K');
       }
     },
@@ -9748,6 +9849,280 @@ describe('task 155 INA 212(e) two-year home residence requirement', () => {
     };
     expect(atApplication(visa).status).toBe('MET');
     expect(homeCheck(visa)?.status).toBe('MET');
+  });
+
+  const historical = (
+    on: string,
+    admission: Partial<UsAdmissionAnswers>,
+    route: UsFullRequest = f,
+  ): UsFullRequest => ({
+    ...route,
+    simulationDate: on,
+    fees: { channel: 'online' },
+    admission: {
+      ...route.admission,
+      exchangeVisitor: true,
+      decisionOn: on,
+      ...admission,
+    },
+  });
+  const originalFacts = {
+    jStatusOn: '1963-01-01',
+    governmentFunding: false,
+    listedSkill: false,
+    graduateMedicalTraining: false,
+  };
+
+  test('1961 original rule covers the 1948 cohort and accepts State-approved third-country residence', () => {
+    const on = '1968-04-01';
+    const check = (admission: Partial<UsAdmissionAnswers>) =>
+      homeCheck(historical(on, admission));
+    expect(check({ exchangeVisitor: false })?.status).toBe('UNKNOWN');
+    expect(
+      check({ exchangeVisitor: false, legacyExchangeVisitor: false })?.status,
+    ).toBe('MET');
+    expect(
+      check({
+        exchangeVisitor: false,
+        legacyExchangeVisitor: true,
+        historicalHomeResidence: {
+          confirmedOn: on,
+          finding: 'historical-approved-third-country',
+        },
+      }),
+    ).toMatchObject({
+      status: 'MET',
+      explanation: expect.stringContaining('visa classes H.'),
+    });
+    expect(
+      check({
+        historicalHomeResidence: {
+          confirmedOn: on,
+          finding: 'historical-unapproved-third-country',
+        },
+      })?.status,
+    ).toBe('NOT_MET');
+  });
+
+  test('1970 narrows coverage and removes the general third-country option', () => {
+    const on = '1970-04-07';
+    expect(
+      homeCheck(historical(on, { historicalExchange: originalFacts }))?.status,
+    ).toBe('MET');
+    const check = (
+      finding:
+        | 'historical-approved-third-country'
+        | 'historical-unapproved-third-country'
+        | 'historical-home-country',
+    ) =>
+      homeCheck(
+        historical(on, {
+          historicalExchange: { ...originalFacts, governmentFunding: true },
+          historicalHomeResidence: { confirmedOn: on, finding },
+        }),
+      );
+    expect(check('historical-home-country')?.status).toBe('MET');
+    expect(check('historical-unapproved-third-country')?.status).toBe(
+      'NOT_MET',
+    );
+    expect(check('historical-approved-third-country')).toMatchObject({
+      status: 'UNKNOWN',
+      pendingDetails: ['PD-526'],
+    });
+  });
+
+  test.each([
+    ['1972-04-24', '1972-04-24', true, false, 'MET'],
+    ['1972-04-25', '1972-04-25', true, false, 'NOT_MET'],
+    ['1977-01-09', '1978-02-01', false, true, 'MET'],
+    ['1977-01-10', '1978-02-01', false, true, 'NOT_MET'],
+    ['1977-01-10', '1977-01-10', false, true, 'NOT_MET'],
+  ] as const)(
+    'historical scope uses the first Skills List and the medical transition (%s / %s)',
+    (jStatusOn, on, listedSkill, graduateMedicalTraining, status) => {
+      expect(
+        homeCheck(
+          historical(on, {
+            historicalExchange: {
+              ...originalFacts,
+              jStatusOn,
+              listedSkill,
+              graduateMedicalTraining,
+            },
+            historicalHomeResidence: { confirmedOn: on, finding: 'unmet' },
+          }),
+        )?.status,
+      ).toBe(status);
+    },
+  );
+
+  const actualWaiver = {
+    finding: 'historical-waiver',
+    waiverAuthority: 'attorney-general',
+    waiverBasis: 'federal-agency',
+  } as const;
+
+  test.each([
+    ['1969-12-31', 'attorney-general', 'persecution', 'NOT_MET'],
+    ['1970-04-07', 'attorney-general', 'persecution', 'MET'],
+    ['2003-02-28', 'attorney-general', 'federal-agency', 'MET'],
+    ['2003-03-01', 'attorney-general', 'federal-agency', 'UNKNOWN'],
+    ['2003-03-01', 'homeland-security', 'federal-agency', 'MET'],
+  ] as const)(
+    'historical waivers use the original ground and approval authority on %s (%s / %s)',
+    (on, waiverAuthority, waiverBasis, status) => {
+      expect(
+        homeCheck(
+          historical(on, {
+            historicalExchange: { ...originalFacts, governmentFunding: true },
+            historicalHomeResidence: {
+              ...actualWaiver,
+              confirmedOn: on,
+              waiverGrantedOn: on,
+              waiverAuthority,
+              waiverBasis,
+            },
+          }),
+        )?.status,
+      ).toBe(status);
+    },
+  );
+
+  test.each([
+    [
+      '1976-09-01',
+      '1979-04-01',
+      'home-government-no-objection',
+      undefined,
+      'MET',
+    ],
+    [
+      '1977-01-10',
+      '1979-04-01',
+      'home-government-no-objection',
+      undefined,
+      'NOT_MET',
+    ],
+    ['1989-01-01', '1994-10-24', 'state-health-agency', true, 'NOT_MET'],
+    ['1989-01-01', '1994-10-25', 'state-health-agency', false, 'NOT_MET'],
+    ['1989-01-01', '1994-10-25', 'state-health-agency', undefined, 'UNKNOWN'],
+    ['1989-01-01', '1994-10-25', 'state-health-agency', true, 'MET'],
+    ['1996-06-01', '1996-09-29', 'state-health-agency', true, 'NOT_MET'],
+    ['1996-06-01', '1996-09-30', 'state-health-agency', true, 'MET'],
+    ['1989-01-01', '1996-09-29', 'federal-agency', undefined, 'MET'],
+    ['1989-01-01', '1996-09-30', 'federal-agency', undefined, 'UNKNOWN'],
+  ] as const)(
+    'historical medical waivers respect the service and cohort transitions (%s / %s / %s / %s)',
+    (
+      jStatusOn,
+      waiverGrantedOn,
+      waiverBasis,
+      waiverServiceCompleted,
+      status,
+    ) => {
+      const on = '2000-01-01';
+      expect(
+        homeCheck(
+          historical(on, {
+            historicalExchange: {
+              ...originalFacts,
+              jStatusOn,
+              graduateMedicalTraining: true,
+              governmentFunding: true,
+            },
+            historicalHomeResidence: {
+              ...actualWaiver,
+              confirmedOn: on,
+              waiverGrantedOn,
+              waiverBasis,
+              waiverServiceCompleted,
+            },
+          }),
+        )?.status,
+      ).toBe(status);
+    },
+  );
+
+  test('different historical agency texts and waiver dates apply at interview and issuance', () => {
+    const request = historical(
+      '2003-03-01',
+      {
+        interviewOn: '1997-02-01',
+        historicalExchange: { ...originalFacts, governmentFunding: true },
+        historicalHomeResidenceAtApplication: {
+          ...actualWaiver,
+          confirmedOn: '1997-02-01',
+          waiverGrantedOn: '2003-03-01',
+        },
+        historicalHomeResidence: {
+          ...actualWaiver,
+          confirmedOn: '2003-03-01',
+          waiverGrantedOn: '2003-03-01',
+          waiverAuthority: 'homeland-security',
+        },
+      },
+      consular,
+    );
+    expect(atApplication(request)).toMatchObject({
+      status: 'NOT_MET',
+      explanation: expect.stringContaining(
+        'Director of the United States Information Agency',
+      ),
+    });
+    expect(homeCheck(request)).toMatchObject({
+      status: 'MET',
+      explanation: expect.stringContaining('Secretary of Homeland Security'),
+    });
+    expect(homeCheck(request)?.explanation).toContain('22 CFR 40.202');
+  });
+
+  test.each([
+    ['1978-03-31', 'the Secretary of State'],
+    ['1978-04-01', 'the Director of the International Communication Agency'],
+    ['1982-08-24', 'the Director of the United States Information Agency'],
+    ['1999-10-01', 'the Secretary of State'],
+  ] as const)(
+    'historical waiver recommendation changed authorities on %s',
+    (on, authority) => {
+      expect(homeCheck(historical(on, {}))?.explanation).toContain(
+        `recommending authority was ${authority}`,
+      );
+    },
+  );
+
+  test.each([
+    ['1987-11-29', '22 CFR 40.7(c)'],
+    ['1991-06-01', '22 CFR 40.102'],
+    ['1996-11-21', '22 CFR 40.202'],
+  ] as const)(
+    'historical consular visa terms use the effective CFR version on %s',
+    (on, regulation) => {
+      expect(
+        homeCheck(historical(on, { interviewOn: on }, consular))?.explanation,
+      ).toContain(
+        `${regulation} also listed nonimmigrant visa classes H, K, L`,
+      );
+    },
+  );
+
+  test('changing a historical stage date requires new evidence and leaves the current stage independent', () => {
+    const request = historical('2006-06-15', {
+      i485FiledOn: '2006-06-14',
+      historicalExchange: { ...originalFacts, governmentFunding: true },
+      historicalHomeResidenceAtFiling: {
+        confirmedOn: '2006-06-14',
+        finding: 'historical-home-country',
+      },
+      homeResidence: 'waiver-effective',
+    });
+    expect(atReceipt(request).status).toBe('MET');
+    expect(homeCheck(request)?.status).toBe('MET');
+    const moved = {
+      ...request,
+      admission: { ...request.admission, i485FiledOn: '2006-06-13' },
+    };
+    expect(atReceipt(moved).status).toBe('UNKNOWN');
+    expect(homeCheck(moved)).toEqual(homeCheck(request));
   });
 
   test.each(['not-subject', 'fulfilled', 'waiver-effective'] as const)(

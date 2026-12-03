@@ -1,6 +1,11 @@
 import { unitedStatesFull2026_11 } from '@uk-immigration/policy-data';
 
-const { skillsListFrom } = unitedStatesFull2026_11.values.homeResidence.value;
+const { skillsListFrom, years } =
+  unitedStatesFull2026_11.values.homeResidence.value;
+const suspension10949 =
+  unitedStatesFull2026_11.values.entrySuspension10949.value;
+const historic212e =
+  unitedStatesFull2026_11.values.historicalHomeResidence.value;
 
 // Questionnaire wording for the United States: [Chinese, English].
 const messages = {
@@ -873,6 +878,55 @@ const messages = {
   ],
   'us.field.nvcDs260': ['DS-260 提交', 'DS-260 submission'],
   'us.field.nvcCivilDocuments': ['民事文件', 'Civil documents'],
+  'us.field.entrySuspension10949Covered': [
+    '是否为 Proclamation 10949 所列国家的国民',
+    'National of a country listed in Proclamation 10949',
+  ],
+  'us.field.legacyExchangeVisitor': [
+    `是否属于当时受约束的 ${historic212e.legacyExchangeActYear} 年美国交流法访问者`,
+    `Were you a covered exchange visitor under the U.S. exchange act of ${historic212e.legacyExchangeActYear}?`,
+  ],
+  'us.field.historicalExchange': [
+    '历史交流访问项目',
+    'Historical exchange visitor program',
+  ],
+  'us.field.jStatusOn': [
+    '以 J-1 入境或取得 J-1 身份的日期',
+    'Date of J-1 admission or acquisition of J-1 status',
+  ],
+  'us.field.governmentFunding': [
+    '交流项目是否获得适用的政府资助',
+    'Did the exchange program receive qualifying government funding?',
+  ],
+  'us.field.listedSkill': [
+    '项目领域是否列入当时适用的技能清单',
+    'Was the program field listed on the applicable Skills List?',
+  ],
+  'us.field.graduateMedicalTraining': [
+    '是否为接受研究生医学教育或培训而取得 J 身份',
+    'Was J status acquired for graduate medical education or training?',
+  ],
+  'us.field.historical212eConfirmedOn': [
+    '这项确认对应的阶段日期',
+    'Date of the stage this evidence confirms',
+  ],
+  'us.field.historical212eFinding': [
+    '该日的居住或豁免证据',
+    'Residence or waiver evidence on that date',
+  ],
+  'us.field.waiverGrantedOn': ['豁免获批日期', 'Date the waiver was granted'],
+  'us.field.waiverAuthority': [
+    '豁免审批机关',
+    'Authority that granted the waiver',
+  ],
+  'us.field.historical212eWaiverBasis': [
+    '正式批准的豁免依据',
+    'Basis of the granted waiver',
+  ],
+  'us.field.waiverServiceCompleted': [
+    '截至该阶段，是否已履行豁免规定的服务条件',
+    'Were the waiver’s service conditions fulfilled by this stage?',
+  ],
   'us.field.entrySuspensionCovered': [
     '是否为 Proclamation 10998 所列国家的国民',
     'National of a country listed in Proclamation 10998',
@@ -915,8 +969,14 @@ const messages = {
     '移民签证面谈日',
     'Immigrant visa interview date',
   ],
-  'us.field.i485DecisionOn': ['预计 I-485 核准日', 'Expected I-485 approval date'],
-  'us.field.visaDecisionOn': ['预计领馆裁决日', 'Expected consular decision date'],
+  'us.field.i485DecisionOn': [
+    '预计 I-485 核准日',
+    'Expected I-485 approval date',
+  ],
+  'us.field.visaDecisionOn': [
+    '预计领馆裁决日',
+    'Expected consular decision date',
+  ],
   'us.field.legalEntry': ['最近一次入境方式', 'Most recent entry'],
   'us.field.entryException': [
     '入境要求的例外已证明',
@@ -1200,6 +1260,42 @@ const messages = {
   'us.hint.dateOfBirth': [
     '用于年龄条件、英语例外、儿童费率和换卡。',
     'Used for age requirements, English exceptions, child fees and card renewal.',
+  ],
+  'us.hint.entrySuspension10949Covered': [
+    `完全暂停：阿富汗、缅甸、乍得、刚果共和国、赤道几内亚、厄立特里亚、海地、伊朗、利比亚、索马里、苏丹、也门。部分暂停：布隆迪、古巴、老挝、塞拉利昂、多哥、土库曼斯坦、委内瑞拉。两份名单均覆盖移民签证。完全暂停还覆盖所有非移民签证，部分暂停覆盖 ${suspension10949.partialNonimmigrantVisas.join('、')}，其他非移民签证在法律允许范围内缩短有效期。只记录本人是否在名单内。`,
+    `Full suspension: ${suspension10949.full.join(', ')}. Partial suspension: ${suspension10949.partial.join(', ')}. Both lists cover immigrant visas. Full suspension also covers all nonimmigrant visas. Partial suspension covers ${suspension10949.partialNonimmigrantVisas.join(', ')}; other nonimmigrant visa validity is reduced as permitted by law. Only your membership of the list is recorded.`,
+  ],
+  'us.hint.entrySuspension10949Exception': [
+    `按 ${suspension10949.effective} 公告生效时的情况和本次签证回答。§4(b) 例外包括美国永久居民、持非受限国护照出行的双重国籍者、公告所指的大型体育赛事参与者及其直系亲属、${suspension10949.familyVisas.join('、')}（须有明确可信的身份及亲属关系证据）、收养签证（${suspension10949.adoptionVisas.join('、')}）、阿富汗 SIV、美国政府雇员 SIV、伊朗受迫害的少数族裔及宗教少数群体的移民签证。持有效 ${suspension10949.diplomaticVisas.join('、')} 出行的例外只适用于该非移民签证。§6(d) 排除已获美国庇护者、已入境难民、已获 withholding of removal 或 CAT 保护者。已获司法部长或国务卿国家利益例外也选“有适用的例外”。个案豁免尚未决定时选择待决定。没有例外、但生效时在美国或持任何有效美国签证，并在其后另办领馆移民签证的，选择生效日选项。`,
+    `Answer for this visa and your circumstances at the proclamation’s effective date, ${suspension10949.effective}. Section 4(b) covers U.S. permanent residents, dual nationals travelling on a passport of a country outside the lists, qualifying major sporting participants and immediate relatives, ${suspension10949.familyVisas.join(', ')} with clear and convincing identity and relationship evidence, adoption visas (${suspension10949.adoptionVisas.join(', ')}), Afghan SIVs, U.S. government employee SIVs, and immigrant visas for persecuted ethnic and religious minorities in Iran. Travel on valid ${suspension10949.diplomaticVisas.join(', ')} is excepted for that nonimmigrant visa. Section 6(d) excludes people granted U.S. asylum, refugees already admitted, and people granted withholding of removal or CAT protection. A national interest exception already granted by the Attorney General or the Secretary of State also counts. Choose pending if the individual exception has yet to be decided. If no exception applies but you were in the U.S. or held any valid U.S. visa at the effective date and later applied separately for an immigrant visa, use the effective-date option.`,
+  ],
+  'us.hint.legacyExchangeVisitor': [
+    `如按旧交流法在 ${historic212e.legacyAcquiredAfter} 之后以交流访问者入境或取得该身份，或在 ${historic212e.legacyExtensionAfter} 之后获准延长交流访问身份，选“是”。确定这些条件都不符合时选“否”，档案不能确认时留空。`,
+    `Choose Yes if you were admitted as an exchange visitor or acquired exchange visitor status under the older act after ${historic212e.legacyAcquiredAfter}, or were granted an extension of that stay after ${historic212e.legacyExtensionAfter}. Choose No if you know none of these applies. Leave this blank if the records are unclear.`,
+  ],
+  'us.hint.historicalJStatusOn': [
+    '填写用于判断本案的 J-1 项目入境或取得身份日期。J-2 配偶或子女填写对应 J-1 主申请人的日期。有多个项目且适用规则不明时请留空。',
+    'Use the date of J-1 admission or acquisition for the relevant program. A J-2 spouse or child should use the principal J-1’s date. If multiple programs make the applicable rule unclear, leave this blank.',
+  ],
+  'us.hint.historicalGovernmentFunding': [
+    '包括美国政府机构、国籍国或最后居住国政府直接或间接提供的全部或部分项目资助。J-2 按对应 J-1 项目回答。',
+    'Include direct or indirect funding of all or part of the program by a U.S. government agency or the government of the country of nationality or last residence. For J-2, answer for the corresponding J-1 program.',
+  ],
+  'us.hint.historicalListedSkill': [
+    `第一版技能清单于 ${historic212e.firstSkillsListFrom} 发布。按入境或取得 J 身份时对应国别及领域的当期清单回答，无法核实时留空。`,
+    `The first Skills List was published on ${historic212e.firstSkillsListFrom}. Use the country and field on the list applicable at admission or acquisition of J status. Leave this blank if you cannot verify it.`,
+  ],
+  'us.hint.historicalGraduateMedicalTraining': [
+    `医学培训事由自 ${historic212e.medicalScopeFrom} 起适用。教学、观察或研究等是否涉及医学培训无法核实时，请留空。`,
+    `The graduate medical training ground applies from ${historic212e.medicalScopeFrom}. Leave this blank if you cannot verify whether activities such as teaching, observation or research constituted graduate medical training.`,
+  ],
+  'us.hint.historical212eConfirmedOn': [
+    '填写本项对应的收件、面谈、核准或签发日期。日期改变后，请按新日期重新核对证据和确认日期。',
+    'Enter the receipt, interview, approval or issuance date for this stage. If that date changes, review the evidence and confirm it for the new date.',
+  ],
+  'us.hint.historical212eFinding': [
+    `“已履行”指项目结束且离开美国后，在当时适用的国籍国或最后居住国累计居住并实际在场满 ${years} 年。仅在国务院已认定时选择获认可的第三国居住。豁免须有主管机关的批准决定。历史记录、不同国籍与居住国、政府外派或多个交流项目使适用性不清楚时请选择待确认。`,
+    `Fulfilment requires ${years} years of aggregate residence and physical presence in the applicable country of nationality or last residence after ending the program and leaving the U.S. Choose approved third-country residence only if the State Department made that finding. A waiver requires a grant from the responsible authority. Choose to confirm if the historical record, different countries of nationality and residence, government-directed service or multiple exchange programs make the outcome unclear.`,
   ],
   'us.hint.entrySuspensionCovered': [
     '所列国家：阿富汗、安哥拉、安提瓜和巴布达、贝宁、布基纳法索、缅甸、布隆迪、乍得、刚果共和国、科特迪瓦、古巴、多米尼克、赤道几内亚、厄立特里亚、加蓬、冈比亚、海地、伊朗、老挝、利比亚、马拉维、马里、毛里塔尼亚、尼日尔、尼日利亚、塞内加尔、塞拉利昂、索马里、南苏丹、苏丹、叙利亚、坦桑尼亚、多哥、汤加、土库曼斯坦、委内瑞拉、也门、赞比亚、津巴布韦。本次使用巴勒斯坦权力机构签发或背书的旅行证件赴美的，也选“是”。按本人情况回答；同行家属的国籍、证件与例外可能不同，须各自评估。只问是否属于名单，不记录具体国籍；答案只保存在本机和你自己复制的分享链接里。',
@@ -1494,6 +1590,51 @@ const messages = {
   'us.option.245i': ['245(i)', '245(i)'],
   'us.option.other': ['其他', 'Other'],
   'us.option.none': ['无', 'None'],
+  'us.option.national-interest-pending': [
+    '个案国家利益豁免待决定',
+    'National interest exception pending',
+  ],
+  'us.option.historical-home-country': [
+    '已在适用本国履行居住要求',
+    'Fulfilled in the applicable home country',
+  ],
+  'us.option.historical-approved-third-country': [
+    '已在国务院认定的第三国履行',
+    'Fulfilled in a third country recognized by the State Department',
+  ],
+  'us.option.historical-unapproved-third-country': [
+    '仅在未获认可的第三国居住，且没有有效豁免',
+    'Residence only in an unrecognized third country, with no effective waiver',
+  ],
+  'us.option.historical-waiver': [
+    '主管机关已签发豁免决定',
+    'The responsible authority granted a waiver',
+  ],
+  'us.option.attorney-general': [
+    '司法部长或 INS 受委托机关',
+    'Attorney General or INS delegate',
+  ],
+  'us.option.homeland-security': [
+    '国土安全部长或 DHS 受委托机关',
+    'Secretary of Homeland Security or DHS delegate',
+  ],
+  'us.option.federal-agency': [
+    '美国联邦机构请求',
+    'U.S. federal agency request',
+  ],
+  'us.option.exceptional-hardship': [
+    '符合条件的配偶或子女面临特殊困难',
+    'Exceptional hardship to a qualifying spouse or child',
+  ],
+  'us.option.persecution': ['回国面临迫害', 'Persecution on return'],
+  'us.option.home-government-no-objection': [
+    '本国政府书面无异议',
+    'Home government’s written no-objection statement',
+  ],
+  'us.option.state-health-agency': [
+    '州卫生部门或同等机关请求',
+    'State health department or equivalent agency request',
+  ],
   'us.option.exception-applies': ['有适用的例外', 'An exception applies'],
   'us.option.not-subject': ['不受约束', 'Not subject to it'],
   'us.option.fulfilled': ['受约束，已满足', 'Subject, and met'],
