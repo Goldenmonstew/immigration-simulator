@@ -172,7 +172,11 @@ export function ResultPage<D extends CountryDraft, K>({
   const scenarioHash = draft
     ? `#${shared ? 's' : 'draft'}=${encodeDraft(country, draft)}`
     : '';
-  const compareHash = localCompareHash ?? scenarioHash;
+  const sharedCompareHash =
+    shared && draft && country.comparisonAnswers
+      ? `#s=${encodeDraft({ ...country, shareAnswers: country.comparisonAnswers }, draft)}`
+      : scenarioHash;
+  const compareHash = localCompareHash ?? sharedCompareHash;
   const editHash = country.id !== 'uk' || shared ? scenarioHash : '';
   const compareHref = countryPath(country.id, 'whatif') + compareHash;
   const editHref = countryPath(country.id, 'simulate') + editHash;

@@ -6,7 +6,13 @@ import type {
 
 type ShareModule<D extends CountryDraft> = Pick<
   CountryModule<D, never>,
-  'id' | 'version' | 'decodeDraft' | 'activeAnswers' | 'shareAnswers' | 'storedAnswers'
+  | 'id'
+  | 'version'
+  | 'decodeDraft'
+  | 'activeAnswers'
+  | 'shareAnswers'
+  | 'comparisonAnswers'
+  | 'storedAnswers'
 >;
 
 // Size limits for answers read from links and local storage, far above any
@@ -82,7 +88,12 @@ export function decodeDraft<D extends CountryDraft>(
         value.draft,
         mode === 'show-correction' && !finished ? false : mode,
       );
-      return draft && (country.activeAnswers?.(draft) ?? draft);
+      return (
+        draft &&
+        (country.comparisonAnswers?.(draft) ??
+          country.activeAnswers?.(draft) ??
+          draft)
+      );
     }
     // Before country envelopes, only UK questionnaires produced share links.
     // Australia also reads its earlier single-page form, which had no version.

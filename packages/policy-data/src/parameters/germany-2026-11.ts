@@ -466,10 +466,11 @@ export const germanyFull2026_11 = {
             'StARModG Art. 1 Nr. 6 Buchst. a Doppelbuchst. aa (bbb), Art. 6 Abs. 1 (pp2, 9)',
           url: 'https://www.recht.bund.de/bgbl/1/2024/104/VO.html',
         },
-        {
-          srcId: 'SRC-106',
-          locator: 'Nr. 10.1.1a Rdn. 39–44 (pp52–53); Rdn. 14, 137',
-        },
+        { srcId: 'SRC-106', locator: 'Nr. 10.1.1a Rdn. 39 (p52)' },
+        { srcId: 'SRC-106', locator: 'Nr. 10.1.1a Rdn. 40–43 (p53)' },
+        { srcId: 'SRC-106', locator: 'Nr. 10.1.1a Rdn. 44 (p54)' },
+        { srcId: 'SRC-106', locator: 'Nr. 10.1.1 Rdn. 14 (p46)' },
+        { srcId: 'SRC-106', locator: 'Nr. 10.1.7 Rdn. 137 (p72)' },
       ],
     },
     citizenshipSaxonyAnhaltDeclarationFrom: {

@@ -1,4 +1,5 @@
 import {
+  ptPermanentProcedure,
   ptRefugeeSponsorOnDate,
   type PtFamilyRenewalEvidence,
   type PtFullRequest,
@@ -243,6 +244,22 @@ export function activePortugalAnswers(draft: PortugalDraft): PortugalDraft {
   return active;
 }
 
+export function portugalComparisonAnswers(draft: PortugalDraft): PortugalDraft {
+  const active = activePortugalAnswers(draft);
+  const { accommodation } = draft.residence;
+  // An inferred retention becomes an initial application before the card's
+  // issue date. Keep existing evidence for that application in comparisons.
+  if (
+    accommodation !== undefined &&
+    active.residence.accommodation === undefined &&
+    active.targets.includes('permanent') &&
+    active.permanentOperation === undefined &&
+    ptPermanentProcedure(active).operation === 'retain'
+  )
+    active.residence.accommodation = accommodation;
+  return active;
+}
+
 type Errors = Record<string, TranslationKey>;
 
 function order(errors: Errors, id: string, start: unknown, end: unknown) {
@@ -254,6 +271,44 @@ function order(errors: Errors, id: string, start: unknown, end: unknown) {
     end < start
   )
     errors[id] ??= 'pt.error.order';
+}
+
+function validEnumAnswer(field: PortugalField, value: unknown) {
+  if (field.type === 'choice')
+    return (
+      typeof value === 'string' &&
+      value !== '' &&
+      field.options.includes(value)
+    );
+  return (
+    field.type === 'multi' &&
+    Array.isArray(value) &&
+    value.every(
+      (item) =>
+        typeof item === 'string' && item !== '' && field.options.includes(item),
+    )
+  );
+}
+
+// Validate the complete saved schema before visibility can hide an invalid
+// answer. Old drafts may omit any of these answers.
+function validEnumAnswers(
+  fields: PortugalField[],
+  record: Record<string, unknown>,
+): boolean {
+  return fields.every((field) => {
+    const value = record[field.name];
+    if (value === undefined) return true;
+    if (field.type === 'choice' || field.type === 'multi')
+      return validEnumAnswer(field, value);
+    if (field.type === 'group' && isRecord(value))
+      return validEnumAnswers(field.fields, value);
+    if (field.type === 'list' && Array.isArray(value))
+      return value.every(
+        (row) => !isRecord(row) || validEnumAnswers(field.fields, row),
+      );
+    return true;
+  });
 }
 
 // The same definitions describe the questions and the values a stored or
@@ -308,15 +363,8 @@ function checkFields(
         else errors[id] = 'pt.form.required';
         break;
       case 'choice':
-        if (!field.options.includes(value as string))
-          errors[id] = 'pt.form.required';
-        break;
       case 'multi':
-        if (
-          !Array.isArray(value) ||
-          !value.every((item) => field.options.includes(item))
-        )
-          errors[id] = 'pt.form.required';
+        if (!validEnumAnswer(field, value)) errors[id] = 'pt.form.required';
         break;
       case 'boolean':
         if (typeof value !== 'boolean') errors[id] = 'pt.form.required';
@@ -421,6 +469,12 @@ export function decodePortugalDraft(
   if (
     !validRefugeeAnswer(draft.renewal.familyRefugeeSponsor) ||
     !validRefugeeAnswer(draft.investment.familyRefugeeSponsor) ||
+    portugalSteps.some(({ sections }) =>
+      sections.some(({ fields, path }) => {
+        const record = readPath(draft, path);
+        return record !== undefined && !validEnumAnswers(fields, record);
+      }),
+    ) ||
     portugalSteps.some(
       (_, step) => Object.keys(checkStep(draft, step, false)).length,
     )

@@ -1188,6 +1188,88 @@ test.each(['renewal', 'investment'] as const)(
   },
 );
 
+test.each([
+  ['documented', 'MET'],
+  ['none', 'NOT_MET'],
+  ['alternative-proof', 'UNKNOWN'],
+  [undefined, 'UNKNOWN'],
+] as const)(
+  'Portuguese permanent retention comparison restores legacy housing %s before card issue',
+  (accommodation, expected) => {
+    const draft: PortugalDraft = {
+      ...pt.createDraft(),
+      completed: true,
+      simulationDate: '2026-11-23',
+      route: 'other',
+      targets: ['permanent'],
+      permits: [{ kind: 'permanent', from: '2026-11-01' }],
+      trips: [],
+      residence: { accommodation },
+    };
+    const legacy = encodeDraft({ ...pt, activeAnswers: undefined }, draft);
+    const fresh = encodeDraft(pt, draft);
+    expect(decodeDraft(pt, fresh)?.residence.accommodation).toBeUndefined();
+    const before = readPageResult(pt, 'en', legacy, 'refresh').result;
+    expect(before).toEqual(pt.run(draft, 'en'));
+    expect(checkStatus(before, 'PT-B04')).toBeUndefined();
+
+    // Make the shared and local housing answers deliberately different.
+    const unrelated: PortugalDraft = {
+      ...draft,
+      residence: { accommodation: 'none' },
+    };
+    draftStorage(pt, unrelated);
+    location.href = new URL(
+      `${countryPath('pt', 'result')}#s=${legacy}`,
+      location,
+    ).href;
+    const page = mount(() => ResultPage({ country: pt }));
+    page.settle();
+    const [compare] = page.find(
+      (element) => element.props.children === t('whatif.title', 'en'),
+    );
+    location.href = new URL(compare.props.href as string, location).href;
+    const { lab, controls } = openComparison(pt);
+    const update = (simulationDate: string) => {
+      (controls().update as (patch: Partial<PortugalWhatIf>) => void)({
+        simulationDate,
+      });
+      lab.settle();
+      expect(controls().errors).toEqual({});
+      return pt.run(controls().afterDraft as PortugalDraft, 'en');
+    };
+    const earlierDate = '2026-10-31';
+    const compareEarlier = (input: PortugalDraft, locale: 'en' | 'zh-CN') =>
+      pt.run(
+        pt.whatif.apply(input, {
+          ...pt.whatif.initial(input),
+          simulationDate: earlierDate,
+        }),
+        locale,
+      );
+    const earlier = update(earlierDate);
+    expect(checkStatus(earlier, 'PT-B04')).toBe(expected);
+    expect(earlier).toEqual(compareEarlier(draft, 'en'));
+    expect(update('2026-11-01')).toEqual(
+      pt.run({ ...draft, simulationDate: '2026-11-01' }, 'en'),
+    );
+    expect(update(earlierDate)).toEqual(earlier);
+    expect(draftStorage(pt).draft).toEqual(unrelated);
+    for (const prefix of ['#s=', '#draft=']) {
+      const linked = readWhatIfDraft(pt, prefix + legacy).draft!;
+      expect(compareEarlier(linked, 'en')).toEqual(earlier);
+      expect(compareEarlier(linked, 'zh-CN')).toEqual(
+        compareEarlier(draft, 'zh-CN'),
+      );
+    }
+    const explicit = encodeDraft(
+      { ...pt, activeAnswers: undefined },
+      { ...draft, permanentOperation: 'retain' },
+    );
+    expect(decodeDraft(pt, explicit)?.residence.accommodation).toBeUndefined();
+  },
+);
+
 test('UK comparison restores the earnings check after returning to the original date', () => {
   const original = { ...otherDraft(), simulationDate: '2026-04-06' };
   const parameters = earnedSettlement2026_11.values;

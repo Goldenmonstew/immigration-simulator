@@ -169,9 +169,17 @@ describe('StAG common entitlement conditions', () => {
         'SRC-657',
       ]),
     );
-    expect(check.sources.find((s) => s.srcId === 'SRC-106')?.locator).toContain(
-      'Nr. 10.1.1a Rdn. 39–44',
-    );
+    expect(
+      check.sources
+        .filter(({ srcId }) => srcId === 'SRC-106')
+        .map(({ locator }) => locator),
+    ).toEqual([
+      'Nr. 10.1.1a Rdn. 39 (p52)',
+      'Nr. 10.1.1a Rdn. 40–43 (p53)',
+      'Nr. 10.1.1a Rdn. 44 (p54)',
+      'Nr. 10.1.1 Rdn. 14 (p46)',
+      'Nr. 10.1.7 Rdn. 137 (p72)',
+    ]);
     expect(check.explanation).toContain('2025 年 6 月初');
     expect(check.explanation).toContain(
       '确切日期、书面形式及拒签处理待确认（PD-525）',
