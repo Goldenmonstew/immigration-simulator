@@ -88,15 +88,12 @@ function waiverAt(
   }
 }
 
-function historicFinding(
+function historicalSubject(
   on: IsoDate,
   exchange?: UsHistoricalExchange,
-  evidence?: UsHistoricalHomeResidence,
 ): Answer {
-  if (exchange?.jStatusOn && exchange.jStatusOn > on) return undefined;
-  const original = on < law.limitedScopeFrom;
-  const subject =
-    original ||
+  return (
+    on < law.limitedScopeFrom ||
     any(
       exchange?.governmentFunding,
       historicalHomeResidenceGrounds(on, exchange).listedSkill
@@ -105,14 +102,34 @@ function historicFinding(
           : undefined
         : false,
       medicalGround(on, exchange),
-    );
+    )
+  );
+}
+
+export function usesHistoricalHomeResidenceFinding(
+  on: IsoDate,
+  exchange?: UsHistoricalExchange,
+) {
+  return (
+    !(exchange?.jStatusOn && exchange.jStatusOn > on) &&
+    historicalSubject(on, exchange) !== false
+  );
+}
+
+function historicFinding(
+  on: IsoDate,
+  exchange?: UsHistoricalExchange,
+  evidence?: UsHistoricalHomeResidence,
+): Answer {
+  if (exchange?.jStatusOn && exchange.jStatusOn > on) return undefined;
+  const subject = historicalSubject(on, exchange);
   if (subject === false) return true;
   if (evidence?.confirmedOn !== on) return undefined;
   switch (evidence.finding) {
     case 'historical-home-country':
       return true;
     case 'historical-approved-third-country':
-      return original ? true : undefined;
+      return on < law.limitedScopeFrom ? true : undefined;
     case 'historical-waiver':
       return any(not(subject), waiverAt(on, evidence, exchange));
     case 'historical-unapproved-third-country':
@@ -158,7 +175,7 @@ export function historicalHomeResidence(
             '国际交流署署长',
             'the Director of the International Communication Agency',
           ];
-  const sources = s.historicalHomeResidence.filter(({ srcId }) => {
+  const sources = s.historicalHomeResidence.filter(({ srcId, locator }) => {
     if (srcId === 'SRC-653') return original;
     if (srcId === 'SRC-796') return !original;
     if (srcId === 'SRC-797') return on >= law.medicalScopeFrom;
@@ -167,7 +184,13 @@ export function historicalHomeResidence(
       return law.stateWaiverVersions.some(({ from }) => on >= from);
     if (srcId === 'SRC-800') return on >= law.federalMedicalServiceFrom;
     if (srcId === 'SRC-801') return on >= law.dhsFrom;
-    if (srcId === 'SRC-802') return on >= law.consularCountryRuleFrom;
+    if (srcId === 'SRC-802') {
+      if (locator.startsWith('37 FR 8099'))
+        return on >= law.firstSkillsListFrom;
+      if (locator.startsWith('37 FR 17470'))
+        return on >= law.consularCountryRuleClarifiedFrom;
+      return on >= law.consularCountryRuleFrom;
+    }
     if (srcId === 'SRC-803') return on >= law.consularReorganizationFrom;
     return srcId === 'SRC-804' && consular && on >= law.formerVisitorRuleFrom;
   });

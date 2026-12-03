@@ -1,5 +1,5 @@
 import {
-  entrySuspensionVersion,
+  entrySuspensionVersions,
   historicalHomeResidenceUses,
   isUsEb5Petition,
   isUsImmigrantPathway,
@@ -73,6 +73,8 @@ export type UsField = {
   | {
       type: 'choice';
       options: readonly UsOption[];
+      // New enum answers are omitted when blank, including on draft read.
+      rejectEmpty?: true;
       radio?: true;
       // Field-specific wording for a shared option value.
       labels?: Partial<Record<UsOption, UsOption>>;
@@ -255,12 +257,17 @@ const historicalHomeResidenceFields: UsField[] = [
       'unmet',
       'unsure',
     ],
-    { label: 'historical212eFinding', hint: 'historical212eFinding' },
+    {
+      label: 'historical212eFinding',
+      hint: 'historical212eFinding',
+      rejectEmpty: true,
+    },
   ),
   date('waiverGrantedOn', {
     when: ({ record }) => historicalHomeResidenceUses(record).waiver,
   }),
   choice('waiverAuthority', ['attorney-general', 'homeland-security'], {
+    rejectEmpty: true,
     when: ({ record }) => historicalHomeResidenceUses(record).waiver,
   }),
   choice(
@@ -274,6 +281,7 @@ const historicalHomeResidenceFields: UsField[] = [
     ],
     {
       label: 'historical212eWaiverBasis',
+      rejectEmpty: true,
       when: ({ record }) => historicalHomeResidenceUses(record).waiver,
     },
   ),
@@ -295,19 +303,19 @@ const homeResidenceOptions = [
   'unsure',
 ] as const;
 const usesSuspensionVersion = (
-  version: NonNullable<ReturnType<typeof entrySuspensionVersion>>,
+  version: ReturnType<typeof entrySuspensionVersions>[number],
 ) =>
   inDraft(
     (draft) =>
       !!draft.simulationDate &&
       isConsular(draft) &&
-      entrySuspensionVersion({
+      entrySuspensionVersions({
         simulationDate: draft.simulationDate,
         admission: admissionWithDecision(
           draft,
           get(draft, ['admission']) as Record<string, unknown>,
         ),
-      }) === version,
+      }).includes(version),
   );
 const currentSuspension = usesSuspensionVersion('entrySuspension');
 const historicalSuspension = usesSuspensionVersion('entrySuspension10949');
@@ -949,7 +957,7 @@ export const processFields: UsField[] = [
     'entrySuspension10949Exception',
     [...suspensionExceptionOptions, 'national-interest-pending'],
     {
-      label: 'entrySuspensionException',
+      rejectEmpty: true,
       hint: 'entrySuspension10949Exception',
       when: (context) =>
         historicalSuspension(context) &&

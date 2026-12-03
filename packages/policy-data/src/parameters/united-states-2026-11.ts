@@ -673,7 +673,9 @@ export const unitedStatesFullSources = {
       'SRC-801',
       'Pub. L. 107-296 §§451, 471, 1512, 1517; 68 FR 10922–10924, I. Background',
     ),
-    source('SRC-802', '37 FR 7156, 8099, 17470–17471; former 22 CFR 41.65(b)'),
+    source('SRC-802', '37 FR 7156; former 22 CFR 41.65(b)'),
+    source('SRC-802', '37 FR 8099; first Exchange-Visitor Skills List'),
+    source('SRC-802', '37 FR 17470–17471; former 22 CFR 41.65(b)–(c)'),
     source(
       'SRC-803',
       '52 FR 42590, 42596, 42607–42608; 22 CFR 40.7(c), 41.62(c); 64 FR 54539–54540; 2006 annual CFR, 22 CFR 41.63',

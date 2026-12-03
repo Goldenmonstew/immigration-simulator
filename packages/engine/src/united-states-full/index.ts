@@ -46,7 +46,7 @@ export type * from './types';
 export { historicalHomeResidenceUses } from './historical-home-residence';
 export {
   entrySuspensionDate,
-  entrySuspensionVersion,
+  entrySuspensionVersions,
   usesUsNvcFilingOpening,
 } from './admission';
 export {
@@ -549,14 +549,17 @@ export function usHomeResidenceFields(request: UsFullRequest) {
         ).graduateMedicalTraining,
     ),
     historicalHomeResidence: stages.some(
-      ({ historicalField }) => historicalField === 'historicalHomeResidence',
+      ({ historicalField, usesHistoricalFinding }) =>
+        usesHistoricalFinding && historicalField === 'historicalHomeResidence',
     ),
     historicalHomeResidenceAtFiling: stages.some(
-      ({ historicalField }) =>
+      ({ historicalField, usesHistoricalFinding }) =>
+        usesHistoricalFinding &&
         historicalField === 'historicalHomeResidenceAtFiling',
     ),
     historicalHomeResidenceAtApplication: stages.some(
-      ({ historicalField }) =>
+      ({ historicalField, usesHistoricalFinding }) =>
+        usesHistoricalFinding &&
         historicalField === 'historicalHomeResidenceAtApplication',
     ),
     homeResidence: stages.some(

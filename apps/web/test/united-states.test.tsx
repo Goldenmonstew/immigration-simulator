@@ -3401,19 +3401,62 @@ test('historical 10949 answers round-trip and stay separate from the 10998 answe
     status: 'NOT_MET',
     title: expect.stringContaining('10998'),
   });
+  const undated = {
+    ...before,
+    admission: {
+      ...before.admission,
+      visaDecisionOn: undefined,
+      interviewOn: '2025-12-29',
+    },
+  };
+  const versionFields = processFields.filter(({ name }) =>
+    name.startsWith('entrySuspension'),
+  );
+  for (const [draft, versions] of [
+    [before, ['entrySuspension10949']],
+    [undated, ['entrySuspension10949', 'entrySuspension']],
+    [after, ['entrySuspension']],
+  ] as const) {
+    const html = render(
+      <UsFields
+        fields={versionFields}
+        values={draft.admission!}
+        draft={draft}
+        prefix="us-admission"
+        errors={{}}
+        change={() => {}}
+      />,
+      'en',
+    );
+    const linked = decodeDraft(us, encodeDraft(us, draft))!;
+    for (const version of [
+      'entrySuspension10949',
+      'entrySuspension',
+    ] as const) {
+      for (const suffix of ['Covered', 'Exception'] as const) {
+        const key = `${version}${suffix}` as const;
+        const visible = versions.some((item) => item === version);
+        expect(html.includes(`id="us-admission-${key}"`)).toBe(visible);
+        expect(linked.admission?.[key]).toBe(
+          visible ? draft.admission?.[key] : undefined,
+        );
+      }
+    }
+  }
+  expect(check(decodeDraft(us, encodeDraft(us, undated))!)).toMatchObject({
+    status: 'UNKNOWN',
+    pendingDetails: ['PD-236'],
+  });
   for (const invalid of ['', 'family-only']) {
-    expect(
-      us.decodeDraft(
-        {
-          ...before,
-          admission: {
-            ...before.admission,
-            entrySuspension10949Exception: invalid,
-          },
-        },
-        true,
-      ),
-    ).toBeUndefined();
+    const malformed = {
+      ...before,
+      admission: {
+        ...before.admission,
+        entrySuspension10949Exception: invalid as never,
+      },
+    };
+    expect(us.decodeDraft(malformed, true)).toBeUndefined();
+    expect(decodeDraft(us, encodeDraft(us, malformed))).toBeUndefined();
   }
 });
 
@@ -3442,6 +3485,19 @@ test('historical 212(e) links retain dated stage evidence and reject invalid cho
   );
   const shared = decodeDraft(us, encodeDraft(us, draft))!;
   expect(shared.admission).toMatchObject(draft.admission!);
+  const html = render(
+    <ResultView country={us} result={us.run(shared, 'en')} draft={shared} />,
+    'en',
+  );
+  for (const [issue, page] of [
+    ['1972-04-11', 20],
+    ['1972-04-25', 49],
+    ['1972-08-29', 18],
+  ]) {
+    expect(html).toContain(
+      `href="https://www.govinfo.gov/content/pkg/FR-${issue}/pdf/FR-${issue}.pdf#page=${page}"`,
+    );
+  }
   const find = (input: UsDraft, id: string) =>
     pathwayOf(input, 'en').checks.find((check) => check.id === id);
   expect(find(shared, 'US-HOME-RESIDENCE-212E-RECEIPT')?.status).toBe(
@@ -3453,6 +3509,25 @@ test('historical 212(e) links retain dated stage evidence and reject invalid cho
     admission: { ...shared.admission, i485DecisionOn: '2004-08-02' },
   };
   expect(find(moved, 'US-HOME-RESIDENCE-212E')?.status).toBe('UNKNOWN');
+  const linkedAfterMove = decodeDraft(us, encodeDraft(us, moved))!;
+  expect(linkedAfterMove.admission?.historicalHomeResidence).toEqual(
+    draft.admission?.historicalHomeResidence,
+  );
+  expect(find(linkedAfterMove, 'US-HOME-RESIDENCE-212E')?.status).toBe(
+    'UNKNOWN',
+  );
+  expect(
+    find(
+      {
+        ...linkedAfterMove,
+        admission: {
+          ...linkedAfterMove.admission,
+          i485DecisionOn: '2004-08-01',
+        },
+      },
+      'US-HOME-RESIDENCE-212E',
+    )?.status,
+  ).toBe('MET');
   const current = {
     ...shared,
     simulationDate: '2026-12-03',
@@ -3466,21 +3541,112 @@ test('historical 212(e) links retain dated stage evidence and reject invalid cho
     'historicalHomeResidence',
   );
   expect(find(current, 'US-HOME-RESIDENCE-212E')?.status).toBe('NOT_MET');
-  for (const invalid of ['', 'waived']) {
-    expect(
-      us.decodeDraft(
-        {
-          ...draft,
-          admission: {
-            ...draft.admission,
-            historicalHomeResidence: {
-              confirmedOn: '2004-08-01',
-              finding: invalid,
-            },
+  for (const field of ['finding', 'waiverAuthority', 'waiverBasis'] as const) {
+    for (const invalid of ['', 'waived']) {
+      const malformed = {
+        ...draft,
+        admission: {
+          ...draft.admission,
+          historicalHomeResidence: {
+            ...draft.admission!.historicalHomeResidence!,
+            [field]: invalid,
           },
         },
-        true,
-      ),
-    ).toBeUndefined();
+      };
+      expect(us.decodeDraft(malformed, true)).toBeUndefined();
+      expect(decodeDraft(us, encodeDraft(us, malformed))).toBeUndefined();
+    }
   }
 });
+
+const historicalGrounds = [
+  'governmentFunding',
+  'listedSkill',
+  'graduateMedicalTraining',
+] as const;
+test.each([
+  ['adjustment', 'historicalHomeResidenceAtFiling', 'RECEIPT'],
+  ['consular', 'historicalHomeResidenceAtApplication', 'APPLICATION'],
+] as const)(
+  'historical 212(e) %s omits unused residence evidence from questions and links',
+  (process, firstField, firstStage) => {
+    const firstDate = '2004-04-01';
+    const lastDate = '2004-08-01';
+    const fields = [firstField, 'historicalHomeResidence'] as const;
+    const noGrounds = {
+      jStatusOn: '2000-01-01',
+      governmentFunding: false,
+      listedSkill: false,
+      graduateMedicalTraining: false,
+    };
+    const admission: NonNullable<UsDraft['admission']> = {
+      process,
+      ...(process === 'adjustment'
+        ? { i485FiledOn: firstDate, i485DecisionOn: lastDate }
+        : { interviewOn: firstDate, visaDecisionOn: lastDate }),
+      exchangeVisitor: true,
+      historicalExchange: noGrounds,
+      [firstField]: { confirmedOn: firstDate, finding: 'unmet' },
+      historicalHomeResidence: {
+        confirmedOn: lastDate,
+        finding: 'unmet' as const,
+      },
+    };
+    const draft = immigrantDraft('US-FAMILY', admission, {
+      simulationDate: process === 'adjustment' ? lastDate : firstDate,
+    });
+    const cases = [
+      { grounds: noGrounds, visible: false, status: 'MET' },
+      ...historicalGrounds.flatMap((ground) =>
+        [true, undefined].map((answer) => ({
+          grounds: { ...noGrounds, [ground]: answer },
+          visible: true,
+          status: answer ? 'NOT_MET' : 'UNKNOWN',
+        })),
+      ),
+    ];
+    for (const { grounds, visible, status } of cases) {
+      const input = {
+        ...draft,
+        admission: { ...draft.admission, historicalExchange: grounds },
+      };
+      const stored = us.decodeDraft(input)!;
+      const linked = decodeDraft(us, encodeDraft(us, input))!;
+      const html = render(
+        <UsFields
+          fields={processFields.filter(({ name }) =>
+            fields.some((field) => field === name),
+          )}
+          values={input.admission}
+          draft={input}
+          prefix="us-admission"
+          errors={{}}
+          change={() => {}}
+        />,
+        'en',
+      );
+      for (const field of fields) {
+        expect(stored.admission?.[field]).toEqual(admission[field]);
+        expect(html.includes(`id="us-admission-${field}-finding"`)).toBe(
+          visible,
+        );
+        expect(linked.admission?.[field]).toEqual(
+          visible ? admission[field] : undefined,
+        );
+      }
+      expect(linked.admission?.historicalExchange).toEqual(
+        JSON.parse(JSON.stringify(grounds)),
+      );
+      for (const scenario of [input, linked]) {
+        const checks = pathwayOf(scenario, 'en').checks;
+        expect(
+          checks.find(({ id }) => id === `US-HOME-RESIDENCE-212E-${firstStage}`)
+            ?.status,
+        ).toBe(status);
+        expect(
+          checks.find(({ id }) => id === 'US-HOME-RESIDENCE-212E')?.status,
+        ).toBe(status);
+      }
+    }
+  },
+);

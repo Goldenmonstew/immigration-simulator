@@ -67,3 +67,36 @@
 
 - PD-630 保留生效时在美／持有效签证者后来另办移民签证、尚待个案豁免的情况。美国模拟器现有入口为领事移民签证及适用的 I-485，历史非移民签证类别呈现在原文说明中。
 - PD-526 保留档案才能判定的历史技能清单对应项、多个项目、复杂居住地、旧第三国认定跨版本效力和服务条件争议。已核实 1987 年领事规则列 K 类，它此前首次适用的准确日期仍待核查。
+
+## 审核修正（review192-1）
+
+### 1. 做了什么
+
+- **建议提交 `Fix: 修正美国入境公告的生效日范围与签发日期判断（review192-1）`**。10949 生效时在美国境内或持有效签证即为 `MET`。适用事实无法确认或个案豁免待决时为 `UNKNOWN`。签发日期未定且最早可能签发日落在 10949 期间时，问卷、分享和引擎使用两版各自的国别及例外答项。两版的确定结论相同时返回该结论，其余情况为 `UNKNOWN` 并显示两种签发日期下的条件。NVC 递件仍独立判断。依据 SRC-281 §4(a)、(c)–(d) p7、§6(c) p8、国务院同期公告范围段，以及 SRC-280 §6(c) p11、§10 p12。更新 PD-236／630。 [10949 §4](https://www.govinfo.gov/content/pkg/FR-2025-06-10/pdf/2025-10669.pdf#page=7) · [国务院同期公告](https://travel.state.gov/en/newsroom/visas/2025/suspension-of-visa-issuance-to-foreign-nationals-to-protect-the-united-states-from-foreign-terrorists-and-other-national-security-and-public-safety-threats.html) · [10998 §6](https://www.govinfo.gov/content/pkg/FR-2025-12-19/pdf/2025-23570.pdf#page=11)
+  - 文件为 `packages/engine/src/{index.ts,united-states-full/{admission,index}.ts}`、`packages/engine/test/united-states-full.test.ts`、`apps/web/{lib/united-states-fields.ts,i18n/countries/united-states-form.ts,test/united-states.test.tsx}`、`docs/{SOURCES,pending-details}.md`、`PROGRESS.md` 记录 2803。共享文件取公告相关区块。
+- **建议提交 `Fix: 省略历史 212(e) 评估未使用的居住证据（review192-1）`**。按阶段共用适用事由判断。资助、技能、医学培训均明确排除时，该阶段为 `MET`，保留本机证据，问卷和链接省略居住及豁免答项。仍需该组答项时，确认和绑定日期一同分享，改日后按当时证据评估。依据 SRC-796 §2 及 SRC-797 §601(c)、(f) 和 §307(q)。
+  - 文件为 `packages/engine/src/united-states-full/{admission,historical-home-residence,index}.ts`、`apps/web/test/united-states.test.tsx`、`PROGRESS.md` 记录 2804。共享文件取历史阶段和分享显隐区块。
+- **建议提交 `Fix: 拒绝美国历史规则分享中的空枚举（review192-1）`**。普通链接回读与严格校验均拒绝可见的 10949 例外及历史 212(e) 结论、豁免机关和豁免依据的空字符串。缺答仍可回读并由引擎评估。
+  - 文件为 `apps/web/{lib/united-states-draft.ts,lib/united-states-fields.ts,test/united-states.test.tsx}`、`PROGRESS.md` 记录 2805。共享文件取枚举验证区块。
+- **建议提交 `Docs: 补齐美国历史原文链接与过渡例外说明（review192-1）`**。结果页的 SRC-802 分别直达 37 FR 7156、8099、17470–17471 对应 PDF 的物理 p20、p49、p18。PD-526 按 SRC-810 登记多元化移民过渡例外，包括 1990 年法案 §133(2)(B) 和 1991 年修法加入 §132(e) 的 INA §212(e) 例外。 [1990 年法案 §§132–133](https://www.congress.gov/101/statute/STATUTE-104/STATUTE-104-Pg4978.pdf#page=23) · [1991 年修法 §302(b)(6)(E)(iii)](https://www.govinfo.gov/content/pkg/STATUTE-105/pdf/STATUTE-105-Pg1733.pdf#page=12)
+  - 文件为 `packages/policy-data/src/parameters/united-states-2026-11.ts`、`packages/engine/src/united-states-full/historical-home-residence.ts`、`apps/web/lib/{source-pages,sources}.ts`、`apps/web/test/{united-states.test.tsx,__snapshots__/source-page-links.test.ts.snap}`、`docs/{SOURCES,pending-details}.md`、本报告和 `PROGRESS.md` 记录 2806。共享文件取来源和 PD-526 区块。
+
+### 2. 怎么验证的
+
+- `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 通过。引擎 7,504 项、游戏 1,632 项、Web 3,684 项、policy-data 69 项、error-report 3 项及脚本 34 项通过，共 12,926 项。另有 1 项引擎测试按配置跳过。
+- `pnpm build` 通过，生成美国问卷、政策及结果页。`git diff --check` 和 `node scripts/check-sensitive.mjs --all` 均通过。
+- 引擎表驱动覆盖生效日在美国境内或持有效签证、已知签发日期和跨切换日的九种结论组合。Web 断言问卷显隐、分享回读、日期绑定与恢复、空枚举拒收，以及结果页三条原文直达链接。
+- 仅更新美国来源链接基线，引用数由 219 增至 221。复核 SRC-802 的三个快照与 SRC-810 的两个快照，SHA-256 均与登记一致。
+- `pnpm --filter web exec vitest run --maxWorkers=4 test/policy-page.test.tsx test/source-page-links.test.ts test/united-states.test.tsx` 通过，256 项测试通过。
+- 用 `git archive origin/main`（`1d5f9c96`）和当前版本各自运行 `<scratchpad>` 中的 Vitest 回读探针。主线生成的 48 组草稿及链接以中英文共对照 192 次。36 组完整结果一致，另 12 组分别排除有意改动的入境公告或历史 212(e) 检查与由其汇总的状态后，其余检查均一致。
+
+### 3. 没做或没验证的
+
+- Git 暂存、提交及浏览器 e2e 由统筹执行。国务院同期归档公告已通过官方页面正文核查，直连下载返回 HTTP 403。
+- 两份新增 PDF 留在 `<scratchpad>`，由统筹归档至只读快照目录。文件为 `1990-11-29-us-pl101-649-diversity-transition.pdf`、`1991-12-12-us-pl102-232-diversity-transition.pdf`。
+
+### 4. 发现与建议
+
+- 同时评估两版的条件是签发日未定，且日期下界落在 10949 期间。日期下界早于 10949 的旧历史场景沿用既有处理。
+- 10998 的生效日范围继续沿用 PD-235 的个案确认流程。国务院 10998 签证签发公告也写明生效日持有效签证者不受公告限制，可单独复核 PD-235。 [国务院 10998 签发公告](https://travel.state.gov/en/newsroom/visas/2026/suspension-of-visa-issuance-to-foreign-nationals-to-protect-the-security-of-the-united-states.html)
+- 多元化移民过渡例外仅登记覆盖限制。通过通用领事或调整身份入口填报这种历史申请时，仍会按一般规则评估。

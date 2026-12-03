@@ -9347,7 +9347,7 @@ describe('task 147 Proclamation 10998 entry suspension', () => {
     ['2025-06-09', false, 'no-exception', 'MET'],
     ['2025-06-09', true, 'exception-applies', 'MET'],
     ['2025-12-31', true, 'national-interest-pending', 'UNKNOWN'],
-    ['2025-12-31', true, 'in-us-or-visa-at-effective-date', 'UNKNOWN'],
+    ['2025-12-31', true, 'in-us-or-visa-at-effective-date', 'MET'],
     ['2025-12-31', true, undefined, 'UNKNOWN'],
   ] as const)(
     '10949 assesses the effective date and confirmed coverage or exception (%s / %s / %s)',
@@ -9378,6 +9378,78 @@ describe('task 147 Proclamation 10998 entry suspension', () => {
       ).toEqual(
         path(cleared).checks.filter(({ id }) => id !== 'US-ENTRY-SUSPENSION'),
       );
+    },
+  );
+
+  // SRC-281 §4(a)(i)–(ii). Both facts map to the same questionnaire answer.
+  test.each([
+    ['inside the United States', false],
+    ['outside the United States with a valid visa', true],
+  ])(
+    '10949 is out of scope when %s on its effective date',
+    (_, listedIn10998) => {
+      const check = suspension({
+        ...covered({
+          decisionOn: '2025-12-29',
+          entrySuspensionCovered: listedIn10998,
+          entrySuspensionException: 'no-exception',
+          entrySuspension10949Covered: true,
+          entrySuspension10949Exception: 'in-us-or-visa-at-effective-date',
+        }),
+        simulationDate: '2025-12-01',
+      });
+      expect(check?.status).toBe('MET');
+      expect(check?.explanation).toContain('§4(a)');
+      expect(check?.pendingDetails).toBeUndefined();
+    },
+  );
+
+  const exceptionCases = [
+    ['exception-applies', 'MET'],
+    ['no-exception', 'NOT_MET'],
+    [undefined, 'UNKNOWN'],
+  ] as const;
+  test.each(
+    exceptionCases.flatMap(([earlier, earlierStatus]) =>
+      exceptionCases.map(([later, laterStatus]) => ({
+        earlier,
+        later,
+        earlierStatus,
+        laterStatus,
+      })),
+    ),
+  )(
+    'an undated issuance compares both proclamations ($earlierStatus / $laterStatus)',
+    ({ earlier, later, earlierStatus, laterStatus }) => {
+      const undated = {
+        ...covered({
+          decisionOn: undefined,
+          interviewOn: '2025-12-29',
+          entrySuspension10949Covered: true,
+          entrySuspension10949Exception: earlier,
+          entrySuspensionException: later,
+        }),
+        simulationDate: '2025-12-01',
+        locale: 'en' as const,
+      };
+      const on = (decisionOn: string) =>
+        suspension({
+          ...undated,
+          admission: { ...undated.admission, decisionOn },
+        })!;
+      const first = on('2025-12-31');
+      const next = on('2026-01-01');
+      expect(first.status).toBe(earlierStatus);
+      expect(next.status).toBe(laterStatus);
+      const check = suspension(undated)!;
+      expect(check).toMatchObject({
+        status: earlierStatus === laterStatus ? earlierStatus : 'UNKNOWN',
+        filingStatus: 'NOT_APPLICABLE',
+      });
+      expect(check.explanation).toContain('before 2026-01-01 (10949)');
+      expect(check.explanation).toContain('on or after 2026-01-01 (10998)');
+      expect(check.explanation).toContain(first.explanation);
+      expect(check.explanation).toContain(next.explanation);
     },
   );
 
@@ -9423,6 +9495,7 @@ describe('task 147 Proclamation 10998 entry suspension', () => {
         nvcFilingOpensOn: '2025-06-08',
         entrySuspension10949Covered: true,
         entrySuspension10949Exception: 'no-exception',
+        entrySuspensionException: 'no-exception',
       }),
       simulationDate: '2025-06-08',
     };

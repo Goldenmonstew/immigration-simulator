@@ -859,6 +859,8 @@ export const sourceUrls: Record<string, string> = {
     'https://www.govinfo.gov/content/pkg/FR-1987-11-05/pdf/FR-1987-11-05.pdf',
   'SRC-804':
     'https://www.govinfo.gov/content/pkg/FR-1991-07-02/pdf/FR-1991-07-02.pdf',
+  'SRC-810':
+    'https://www.congress.gov/101/statute/STATUTE-104/STATUTE-104-Pg4978.pdf',
 };
 
 export { sourcePages } from './source-pages';

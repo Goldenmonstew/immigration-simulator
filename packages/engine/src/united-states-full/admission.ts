@@ -17,7 +17,10 @@ import {
   v,
 } from './check';
 import type { Answer } from './check';
-import { historicalHomeResidence } from './historical-home-residence';
+import {
+  historicalHomeResidence,
+  usesHistoricalHomeResidenceFinding,
+} from './historical-home-residence';
 import {
   multipleConvictionBar,
   partyCheck,
@@ -760,9 +763,7 @@ function pendingNvcOpening({ simulationDate, admission: a }: NvcDates) {
 // date or the interview, nor on or before a confirmed future NVC opening.
 // The opening, even on the simulation date, bounds the decision unless
 // submission is already authorized, whether or not the current
-// authorization was answered. The earliest
-// possible approval decides whether the proclamation applies; the
-// questionnaire uses the same date to decide whether to ask.
+// authorization was answered.
 export function entrySuspensionDate(request: NvcDates): IsoDate {
   const a = request.admission;
   const opening = pendingNvcOpening(request);
@@ -776,19 +777,26 @@ export function entrySuspensionDate(request: NvcDates): IsoDate {
   );
 }
 
-export function entrySuspensionVersion(request: NvcDates) {
+type EntrySuspensionVersion = 'entrySuspension10949' | 'entrySuspension';
+
+export function entrySuspensionVersions(
+  request: NvcDates,
+): EntrySuspensionVersion[] {
   const on = entrySuspensionDate(request);
-  if (on >= v.entrySuspension.value.effective) return 'entrySuspension';
-  if (on >= v.entrySuspension10949.value.effective)
-    return 'entrySuspension10949';
-  return undefined;
+  if (on >= v.entrySuspension.value.effective) return ['entrySuspension'];
+  if (on < v.entrySuspension10949.value.effective) return [];
+  // SRC-280 §§6(c), 10: a lower bound in the 10949 window does not
+  // rule out issuance under 10998 when the decision date is still open.
+  return request.admission?.decisionOn
+    ? ['entrySuspension10949']
+    : ['entrySuspension10949', 'entrySuspension'];
 }
 
 function entrySuspensionCheck(request: UsFullRequest) {
   const check = checksFor(request);
   const a = request.admission;
   const { effective } = v.entrySuspension.value;
-  const version = entrySuspensionVersion(request);
+  const [version, later] = entrySuspensionVersions(request);
   if (!version)
     return {
       ...check(
@@ -811,22 +819,68 @@ function entrySuspensionCheck(request: UsFullRequest) {
       ),
       applicable: false,
     };
+  const first = entrySuspensionUnder(a, version);
+  if (!later) {
+    const { proclamation } = v[version].value;
+    return check(
+      'ENTRY-SUSPENSION',
+      `公告入境暂停（Proclamation ${proclamation}）`,
+      `Entry suspension under Proclamation ${proclamation}`,
+      first.answer,
+      s[version],
+      first.pending,
+      first.detail,
+      'NOT_APPLICABLE',
+    );
+  }
+  const next = entrySuspensionUnder(a, later);
+  return check(
+    'ENTRY-SUSPENSION',
+    '公告入境暂停（Proclamation 10949／10998）',
+    'Entry suspension under Proclamation 10949 or 10998',
+    first.answer === next.answer ? first.answer : undefined,
+    [
+      ...s[version],
+      ...s[later].filter(
+        (nextSource) =>
+          !s[version].some(
+            ({ srcId, locator }) =>
+              srcId === nextSource.srcId && locator === nextSource.locator,
+          ),
+      ),
+    ],
+    ['PD-236', first.pending, next.pending].filter((id) => id !== undefined),
+    [
+      `签发日期待定。若在 ${effective} 前签发（10949），${first.detail[0]}若在 ${effective} 当日或之后签发（10998），${next.detail[0]}`,
+      `The visa issuance date is unknown. If issued before ${effective} (10949), the following applies. ${first.detail[1]} If issued on or after ${effective} (10998), the following applies. ${next.detail[1]}`,
+    ],
+    'NOT_APPLICABLE',
+  );
+}
+
+function entrySuspensionUnder(
+  a: UsAdmissionAnswers | undefined,
+  version: EntrySuspensionVersion,
+) {
   const historical = version === 'entrySuspension10949';
-  const { proclamation } = v[version].value;
+  const { effective } = v[version].value;
   const covered = historical
     ? a?.entrySuspension10949Covered
     : a?.entrySuspensionCovered;
-  const exception = historical
-    ? a?.entrySuspension10949Exception
-    : a?.entrySuspensionException;
+  const exception =
+    covered === true
+      ? historical
+        ? a?.entrySuspension10949Exception
+        : a?.entrySuspensionException
+      : undefined;
   const scope = exception === 'in-us-or-visa-at-effective-date';
   const pending = exception === 'national-interest-pending';
   const answer: Answer =
     covered === false
       ? true
-      : covered !== true || scope || pending
+      : covered !== true || pending || (scope && !historical)
         ? undefined
-        : exception === 'exception-applies'
+        : scope || exception === 'exception-applies'
           ? true
           : exception === 'no-exception'
             ? false
@@ -843,10 +897,15 @@ function entrySuspensionCheck(request: UsFullRequest) {
             'You are not a national of a listed country and are not using travel documents issued or endorsed by the Palestinian Authority for this trip to the United States.',
           ]
       : scope
-        ? [
-            '公告只适用于生效日身处美国境外且没有有效签证的人，未写明此后另行申请移民签证时是否适用。须由领馆个案确认。',
-            'The proclamation applies to people outside the United States without a valid visa on the effective date. It does not say whether it applies to a later immigrant visa application. The consulate must confirm this for your case.',
-          ]
+        ? historical
+          ? [
+              '生效时身处美国境内或持有有效美国签证，因而不属于 §4(a) 的暂停范围。',
+              'Being in the United States or holding a valid U.S. visa at the effective date puts the applicant outside the scope of the suspension under §4(a).',
+            ]
+          : [
+              '公告只适用于生效日身处美国境外且没有有效签证的人，未写明此后另行申请移民签证时是否适用。须由领馆个案确认。',
+              'The proclamation applies to people outside the United States without a valid visa on the effective date. It does not say whether it applies to a later immigrant visa application. The consulate must confirm this for your case.',
+            ]
         : pending
           ? [
               '司法部长或国务卿的个案国家利益例外仍待决定。',
@@ -871,16 +930,16 @@ function entrySuspensionCheck(request: UsFullRequest) {
                   '请确认是否为公告所列国家的国民，以及是否适用例外。',
                   'Confirm whether you are a national of a listed country and whether an exception applies.',
                 ];
-  return check(
-    'ENTRY-SUSPENSION',
-    `公告入境暂停（Proclamation ${proclamation}）`,
-    `Entry suspension under Proclamation ${proclamation}`,
+  return {
     answer,
-    s[version],
-    historical ? 'PD-630' : scope ? 'PD-235' : undefined,
+    pending:
+      historical && answer === undefined
+        ? 'PD-630'
+        : scope && !historical
+          ? 'PD-235'
+          : undefined,
     detail,
-    'NOT_APPLICABLE',
-  );
+  };
 }
 
 // SRC-309 requires I-485 eligibility at receipt and through adjudication.
@@ -949,13 +1008,20 @@ export function homeResidenceStages(
       on &&
       (a?.exchangeVisitor === true ||
         (legacyExchange && a?.legacyExchangeVisitor === true));
+    const historicalExchange = !!usesHistoricalEvidence && !original;
     return [
       {
         ...stage,
         historical,
         stageDate,
         legacyExchange,
-        historicalExchange: !!usesHistoricalEvidence && !original,
+        historicalExchange,
+        usesHistoricalFinding:
+          !!usesHistoricalEvidence &&
+          usesHistoricalHomeResidenceFinding(
+            stageDate,
+            historicalExchange ? a?.historicalExchange : undefined,
+          ),
         historicalField: usesHistoricalEvidence ? historicalField : undefined,
         answerField:
           a?.exchangeVisitor === true && on && !historical ? field : undefined,
@@ -982,6 +1048,7 @@ function homeResidenceChecks(
       legacyExchange,
       historicalExchange,
       historicalField,
+      usesHistoricalFinding,
       answerField,
     }) => {
       const history = historical
@@ -989,7 +1056,9 @@ function homeResidenceChecks(
             stageDate,
             consular,
             historicalExchange ? a?.historicalExchange : undefined,
-            historicalField ? a?.[historicalField] : undefined,
+            usesHistoricalFinding && historicalField
+              ? a?.[historicalField]
+              : undefined,
           )
         : undefined;
       const status = answerField && a?.[answerField];
