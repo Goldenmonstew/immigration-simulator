@@ -5,6 +5,7 @@ import { QuestionnaireShell } from '../../../components/questionnaire-shell';
 import type { TranslationKey } from '../../../i18n';
 import { useTranslation } from '../../../i18n/locale';
 import {
+  nzDependantTripConfirmation,
   nzGoalGroups,
   nzGoals,
   nzLocationWarning,
@@ -105,6 +106,7 @@ function NzStep(props: StepProps) {
   const { draft, errors, update } = props;
   const { t } = useTranslation();
   const step = nzStepDefinitions[draft.step];
+  const tripConfirmation = nzDependantTripConfirmation(draft);
   const warning =
     step.key === 'history' || step.key === 'filing'
       ? nzLocationWarning(draft)
@@ -127,6 +129,7 @@ function NzStep(props: StepProps) {
               values={recordAt(draft.answers, section.path)}
               prefix={['nz', ...section.path].join('-')}
               simulationDate={draft.simulationDate}
+              tripConfirmation={tripConfirmation}
               errors={errors}
               change={(record) =>
                 update({

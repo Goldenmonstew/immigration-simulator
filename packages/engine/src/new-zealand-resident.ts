@@ -281,6 +281,15 @@ type CommitmentCounts = [number | undefined, number | undefined];
 const hasDate = (d: string | undefined, by: string) =>
   d === undefined ? undefined : d <= by;
 
+export const nzAlreadyHoldsPrv = (granted: string | undefined, on: string) =>
+  hasDate(granted, on) === true;
+
+export const nzJointPrvIncludesMember = (relation: unknown) =>
+  relation === 'partner' || relation === 'child';
+
+export const nzJointPrvAssessesMemberRole = (role: unknown) =>
+  !!role && role !== 'independent-review';
+
 function inferFirstResidentDay(
   req: NzContext['time'],
   t: TravelEvidence,
@@ -1193,7 +1202,7 @@ function prvPath(
     ctx.path('NZ-PRV', '永久居民签证', 'Permanent Resident Visa', checks, [
       'NZ-P2-7',
     ]);
-  if (hasDate(ctx.time.permanentResidentVisa, ctx.date))
+  if (nzAlreadyHoldsPrv(ctx.time.permanentResidentVisa, ctx.date))
     return {
       id: 'NZ-PRV',
       title: ctx.L('永久居民签证', 'Permanent Resident Visa'),
@@ -1485,8 +1494,8 @@ function australianPrvEvidence(
 
 function includedPrv(ctx: NzContext, member: NzDependantAnswers, date: string) {
   const application = member.prvApplication;
-  const role = application?.prv?.role;
-  if (!role || role === 'independent-review') return undefined;
+  if (!application || !nzJointPrvAssessesMemberRole(application.prv?.role))
+    return undefined;
   const person = createNzContext(
     {
       ...application,
@@ -1520,7 +1529,7 @@ function jointPrvPath(
 ): CountryPathway {
   if (principal.status === 'NOT_APPLICABLE') return principal;
   const members = (ctx.answers.dependants ?? []).filter(
-    (person) => person.relation === 'partner' || person.relation === 'child',
+    (person) => nzJointPrvIncludesMember(person.relation),
   );
   const filing = ctx.residenceFilingChecks('permanent');
 

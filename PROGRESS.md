@@ -2007,3 +2007,18 @@
 | 2724 | 审核修正（review188-2）用同次主草稿写入的标记恢复已提交的分享备份，保留十分钟内未标记的暂存记录，覆盖跨标签读取及收尾失败后编辑。 | `apps/web/lib/storage.ts`、`apps/web/test/share-backup.test.tsx` |
 | 2725 | 审核修正（review188-2）分享遇配额限制直接回退主线原地替换，对比快照只读写已发布的对象格式。 | `apps/web/lib/comparison-storage.ts`、`apps/web/lib/storage.ts`、`apps/web/test/share-backup.test.tsx`、任务 188 报告 |
 | 2726 | 审核修正（review188-3）从分享链接、分享编辑历史及对比快照解码的草稿中剥离本机提交标记，验证十二国结果与草稿保存。 | `apps/web/lib/{share,whatif}.ts`、`apps/web/test/compare-snapshot-compat.test.ts`、任务 188 报告 |
+## 2026-12-03 任务 189
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 2740 | 葡萄牙永居旧分享导入和继续编辑复用情景对比的答项范围，改到获卡前恢复住房证据。 | `apps/web/components/{questionnaire-shell,result-page}.tsx`、`apps/web/lib/page-result.ts`、`apps/web/test/share-backup.test.tsx` |
+| 2741 | 澳大利亚保留所选路径获批与递交同日的带日期未获豁免确认，日内顺序不明仍待核对。 | `apps/web/lib/australia-draft.ts`、`apps/web/test/australia-questionnaire.test.tsx`、PD-578 |
+| 2742 | 新西兰分享保留所选路径仍有的行程与申请人的同日再次离境确认，按原日期和返境情况恢复。 | `apps/web/lib/new-zealand-draft.ts`、`apps/web/test/new-zealand-questionnaire.test.tsx`、PD-563、任务 189 报告 |
+| 2743 | 审核修正（review189-1）：新西兰随同人的同日再次离境确认仅在联合 PRV 评估读取该成员行程时进入分享，问卷确认题共用该条件，本机草稿保留。 | `apps/web/app/new-zealand/simulate/{nz-fields,page}.tsx`、`apps/web/lib/new-zealand-{draft,fields}.ts`、`apps/web/test/new-zealand-questionnaire.test.tsx`、`packages/engine/src/{index,new-zealand-resident}.ts`、PD-563、任务 189 报告 |
+| 2744 | 审核修正（review189-2）：新西兰 PRV 分享按所选路径、随同关系及原申请角色保留随同人的日期确认，从已获批情景回拨到获批前可恢复评估。 | `apps/web/lib/new-zealand-draft.ts`、`apps/web/test/new-zealand-questionnaire.test.tsx`、PD-563、任务 189 报告 |
+## 2026-12-03 任务 187
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 2700 | 同时申请日本留学与家族滞在 COE 跨两次改定时，按已知处分日版复核课程，登记整体处分的过渡缺口，并验证旧档、分享与课程边界。 | 日本课程引擎、参数、问卷及分享测试，`docs/{SOURCES,pending-details}.md`、任务 187 报告 |
+| 2701 | 审核修正（review187-1）保留当前留学担保申请的课程确认及确认日期，跨省令版本时重新核实，分享回读后改回日期可恢复。 | `packages/engine/src/{index,japan-full-family-stay}.ts`、`apps/web/lib/japan-draft.ts`、`apps/web/test/japan-questionnaire.test.tsx`、任务 187 报告 |

@@ -195,6 +195,10 @@ const messages = {
     '适用的上陆基准省令版本已变更。请按现适用的版本重新确认课程类别。',
     'The applicable version of the landing criteria has changed. Confirm the course again under that version.',
   ],
+  'jp.form.familyStayJointCourseDate': [
+    '请按处分日 {date} 生效的上陆基准省令核对课程。该课程核对用于判断留学担保资格。',
+    'Use the landing criteria in force on the decision date, {date}, to confirm the course for the Student sponsor check.',
+  ],
   'jp.field.familyStayJoining': [
     '家属是从境外申请赴日吗？',
     'Is the dependent applying to come to Japan from abroad?',

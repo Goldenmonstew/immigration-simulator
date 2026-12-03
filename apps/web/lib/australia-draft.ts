@@ -138,7 +138,7 @@ export function comparisonAustraliaAnswers(
   return next;
 }
 
-function assessedVisitorConfirmationDates({
+function sharedVisitorConfirmationDates({
   visas = [],
   ...draft
 }: AustraliaDraft) {
@@ -146,9 +146,15 @@ function assessedVisitorConfirmationDates({
   const collect = (request: AuFullRequest) => {
     request.visas?.forEach((visa, index) => {
       if (visa.visitorWaiver !== 'not-waived') return;
-      for (const date of australiaVisitorVisaFields(request, visa)
-        .checkedNonGrantDates)
-        dates[index].add(date);
+      const { checkedNonGrantDates, nonGrantDates } =
+        australiaVisitorVisaFields(request, visa);
+      for (const date of checkedNonGrantDates) dates[index].add(date);
+      // Keep a dated answer at a same-day grant even when its order is unknown.
+      if (
+        nonGrantDates.includes(visa.from) &&
+        visa.visitorWaiverConfirmedOn?.includes(visa.from)
+      )
+        dates[index].add(visa.from);
     });
   };
   const request = { ...draft, visas, trips: draft.noTrips ? [] : draft.trips };
@@ -173,9 +179,9 @@ export function sharedAustraliaAnswers(draft: AustraliaDraft): AustraliaDraft {
       ...draft,
       simulationDate: next.visitorEvidenceFrom,
     });
-  const currentDates = assessedVisitorConfirmationDates(current);
+  const currentDates = sharedVisitorConfirmationDates(current);
   const originalDates = original
-    ? assessedVisitorConfirmationDates(original)
+    ? sharedVisitorConfirmationDates(original)
     : undefined;
   let keepsOriginalEvidence = false;
   next.visas.forEach((visa, i) => {

@@ -8,7 +8,11 @@ import {
 import type { TranslationKey } from '../../../i18n';
 import { nzFormZh } from '../../../i18n/countries/new-zealand-form';
 import { useTranslation } from '../../../i18n/locale';
-import { withoutHidden } from '../../../lib/new-zealand-draft';
+import {
+  nzTripConfirmationForRow,
+  withoutHidden,
+  type TripConfirmationScope,
+} from '../../../lib/new-zealand-draft';
 import {
   keepNzTaxWindow,
   nzFieldWindowDate,
@@ -28,6 +32,7 @@ interface FieldsProps {
   values: Answers;
   prefix: string;
   simulationDate: string;
+  tripConfirmation: TripConfirmationScope;
   errors: Record<string, TranslationKey>;
   change: (record: Answers) => void;
 }
@@ -70,6 +75,7 @@ function Question({
   values,
   prefix,
   simulationDate,
+  tripConfirmation,
   errors,
   change,
 }: FieldsProps & { field: NzField }) {
@@ -149,6 +155,7 @@ function Question({
           values={record}
           prefix={id}
           simulationDate={simulationDate}
+          tripConfirmation={tripConfirmation}
           errors={errors}
           change={(next) => set(Object.keys(next).length ? next : undefined)}
         />
@@ -171,12 +178,22 @@ function Question({
                 {label} {i + 1}
               </legend>
               <NzFields
-                fields={nzTripRowFields(field.fields, rows, row)}
+                fields={nzTripRowFields(
+                  field.fields,
+                  rows,
+                  row,
+                  tripConfirmation !== false,
+                )}
                 values={
                   trips ? { ...row, laterSameDayDeparture: sameDayAnswer } : row
                 }
                 prefix={`${id}-${i}`}
                 simulationDate={simulationDate}
+                tripConfirmation={nzTripConfirmationForRow(
+                  tripConfirmation,
+                  field.name,
+                  row,
+                )}
                 errors={errors}
                 change={(next) =>
                   set(

@@ -228,7 +228,9 @@ export {
   japanFamilyStayDecisionOn,
   japanFamilyStayInstitution,
   japanFamilyStayInstitutionCriteriaBinding,
+  japanFamilyStayInstitutionEvidence,
   japanFamilyStayInstitutionOptions,
+  japanFamilyStayJointCourseDecision,
   japanFamilyStayJoining,
   japanFamilyStayNeedsInstitutionReconfirmation,
   japanFamilyStayOldIntern,
@@ -363,8 +365,11 @@ export type {
   NzEnglishEvidence,
 } from './new-zealand-checks';
 export {
+  nzAlreadyHoldsPrv,
   nzAustralianPrvApplies,
   nzAustralianPrvDatesApply,
+  nzJointPrvAssessesMemberRole,
+  nzJointPrvIncludesMember,
   nzPrvCommitmentsApply,
   nzPrvFamilyDaysAreWindowed,
   nzTravelUsesPrvCommitments,
