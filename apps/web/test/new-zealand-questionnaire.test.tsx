@@ -2204,14 +2204,14 @@ describe.each(
 );
 
 test.each([
-  { goals: ['partner'], held: false, assessed: false },
-  { goals: ['travel'], held: false, assessed: false },
-  { goals: ['prv'], held: true, assessed: false },
-  { goals: ['prv'], held: false, assessed: true },
-  { goals: ['prv', 'partner'], held: false, assessed: true },
-] satisfies { goals: NzDraft['goals']; held: boolean; assessed: boolean }[])(
-  'review189-1 shares confirmations only for assessed PRV itineraries ($goals, already held: $held)',
-  ({ goals, held, assessed }) => {
+  { goals: ['partner'], held: false, sharesPrv: false },
+  { goals: ['travel'], held: false, sharesPrv: false },
+  { goals: ['prv'], held: true, sharesPrv: true },
+  { goals: ['prv'], held: false, sharesPrv: true },
+  { goals: ['prv', 'partner'], held: false, sharesPrv: true },
+] satisfies { goals: NzDraft['goals']; held: boolean; sharesPrv: boolean }[])(
+  'limits dependant confirmations to the selected PRV scope ($goals, already held: $held)',
+  ({ goals, held, sharesPrv }) => {
     const departed = '2026-05-01';
     const start = residentDraft(goals);
     const roles = [
@@ -2239,8 +2239,8 @@ test.each([
                 ],
               },
             },
-            included:
-              assessed &&
+            shared:
+              sharesPrv &&
               (relation === 'partner' || relation === 'child') &&
               role !== undefined &&
               role !== 'independent-review',
@@ -2264,21 +2264,22 @@ test.each([
     ]);
     const questionnaire = form(local, 'family');
     const validation = nz.validateStep({ ...local, step: stepIndex('family') });
-    entries.forEach(({ answer, history, included }, index) => {
+    entries.forEach(({ answer, history, shared }, index) => {
       const confirmation = (input: NzDraft) =>
         input.answers.common!.dependants![index].prvApplication!.trips![1]
           .laterSameDayDeparture;
       const trip = `nz-common-dependants-${index}-prvApplication-trips-1`;
       expect(confirmation(local)).toEqual(history);
       for (const input of [payload, ...readbacks]) {
-        expect(confirmation(input)).toEqual(included ? history : undefined);
+        expect(confirmation(input)).toEqual(shared ? history : undefined);
       }
+      const assessed = shared && !held;
       const field = questionnaire.byId(`${trip}-laterSameDayDeparture`);
       expect(field?.props.value).toBe(
-        included ? (answer ? 'yes' : 'no') : undefined,
+        assessed ? (answer ? 'yes' : 'no') : undefined,
       );
       expect(validation[`${trip}-returned`]).toBe(
-        included && !answer ? 'nz.error.mixedTripReturn' : undefined,
+        assessed && !answer ? 'nz.error.mixedTripReturn' : undefined,
       );
     });
     for (const locale of ['en', 'zh-CN'] as const) {
@@ -2293,6 +2294,68 @@ test.each([
         form(reopened, 'family').byId(`${first}-laterSameDayDeparture`)?.props
           .value,
       ).toBe('no');
+    }
+  },
+);
+
+test.each([
+  { confirmation: true, expected: 'NOT_MET' },
+  { confirmation: false, expected: 'UNKNOWN' },
+  { confirmation: undefined, expected: 'UNKNOWN' },
+])(
+  'review189-2 compares a shared dependant before PRV grant (confirmation: $confirmation)',
+  ({ confirmation, expected }) => {
+    const departed = '2026-05-01';
+    const start = residentDraft(['prv']);
+    const draft = withAnswers(start, {
+      permanentResidentVisa: '2026-11-22',
+      resident: { ...start.answers.resident, prv: { role: 'principal' } },
+      common: {
+        ...start.answers.common,
+        dependants: [
+          {
+            relation: 'partner',
+            prvApplication: {
+              firstArrival: start.answers.firstArrival,
+              residentVisa: start.answers.residentVisa,
+              prv: { ...prv, role: 'independent' },
+              trips: [
+                { departed, returned: departed },
+                {
+                  departed,
+                  laterSameDayDeparture:
+                    confirmation === undefined
+                      ? undefined
+                      : { [departed]: confirmation },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    });
+    const local = readStoredDraft(nz, JSON.parse(JSON.stringify(draft)))!;
+    const beforeGrant = (input: NzDraft) =>
+      nz.whatif.apply(input, {
+        ...nz.whatif.initial(input),
+        date: '2026-11-21',
+      });
+    const localBeforeGrant = beforeGrant(local);
+    expect(pathways(local)[0].status).toBe('NOT_APPLICABLE');
+    expect(
+      pathways(localBeforeGrant)[0].checks.find(
+        ({ id }) => id === 'NZ-P2-PARTNER',
+      )?.status,
+    ).toBe(expected);
+
+    const encoded = encodeDraft(nz, local);
+    for (const hash of [`#s=${encoded}`, `#draft=${encoded}`]) {
+      const shared = readWhatIfDraft(nz, hash).draft!;
+      const compared = beforeGrant(shared);
+      for (const locale of ['en', 'zh-CN'] as const) {
+        expect(nz.run(shared, locale)).toEqual(nz.run(local, locale));
+        expect(nz.run(compared, locale)).toEqual(nz.run(localBeforeGrant, locale));
+      }
     }
   },
 );

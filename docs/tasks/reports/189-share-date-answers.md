@@ -59,3 +59,30 @@ Git 暂存、提交、浏览器验收和 e2e 由统筹执行。
 ### 4. 发现与建议
 
 从省略确认的链接加选 PRV，或更正随同关系使该成员纳入评估后，接收方需要补答对应日期的确认。
+
+## 审核修正（review189-2）
+
+### 1. 做了什么
+
+**建议的 commit** · `Fix: 保留新西兰 PRV 获批前可用的随同人确认（review189-2）`
+
+- 新西兰分享写入与回读按所选路径、随同关系和原申请角色筛选随同人的同日再次离境确认。符合范围的伴侣或子女即使只在获批前接受评估，其确认也随链接保留。问卷显隐、冲突校验和评估继续按所选日期判断是否采用确认。
+- 回归覆盖明确答「是」、明确答「否」和缺答。获批后 PRV 为 `NOT_APPLICABLE`。回拨到获批前，测试中明确确认再次离境的伴侣为 `NOT_MET`，行程顺序仍缺证的为 `UNKNOWN`（PD-563）。原申请角色与行程证据沿用 SRC-072 RV1.20(a)–(b)、SRC-676 RV2.5(a)(ii) 和 SRC-679 RV1.15.5。
+- 文件为 `apps/web/lib/new-zealand-draft.ts`、`apps/web/test/new-zealand-questionnaire.test.tsx`、`docs/pending-details.md`、`PROGRESS.md` 第 2744 条和本报告。
+
+### 2. 怎么验证的
+
+- `pnpm --filter web exec vitest run --maxWorkers=4 test/new-zealand-questionnaire.test.tsx -t 'review189-2|selected PRV scope'`。修正前两项失败，复现载荷缺少确认及获批前 `NZ-P2-PARTNER` 从 `NOT_MET` 变为 `UNKNOWN`。修正后 8 项通过。
+- 用 `origin/main` 的 `b58f4067` 生成三组旧草稿及旧链接。逐项对照获批前后两日期、`#s=` 和 `#draft=` 及本机草稿的 36 份双语评估结果。旧输入回读和本次新生成的链接均与主线结果一致。
+- 对照三份既有 INZ 原文及其 SHA-256，均与来源登记一致。
+- `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 通过。Vitest 通过 12,747 项，跳过 1 项既有测试，仓库脚本通过 34 项。
+- `pnpm --filter web... --workspace-concurrency=1 build` 通过，生成 84 个静态页面。新西兰问卷、结果及对比页的 HTML 均存在且非空。
+- `git diff --check` 和 `node scripts/check-sensitive.mjs --all` 通过。
+
+### 3. 没做或没验证的
+
+Git 暂存、提交、浏览器验收和 e2e 由统筹执行。
+
+### 4. 发现与建议
+
+已经发出且省略该确认的链接可由发送方从还保有确认的原草稿重新分享。

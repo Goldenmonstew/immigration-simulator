@@ -349,21 +349,25 @@ const tree = answerTree();
 // own scope when descending into the dependants list.
 export type TripConfirmationScope = boolean | ((member: Record_) => boolean);
 
-export function nzDependantTripConfirmation(
-  { goals, answers, simulationDate }: Pick<
-    NzDraft,
-    'goals' | 'answers' | 'simulationDate'
-  >,
-) {
-  const jointPrv =
-    goals.includes('prv') &&
-    !nzAlreadyHoldsPrv(answers.permanentResidentVisa, simulationDate);
+function nzSharedDependantTripConfirmation(goals: NzDraft['goals']) {
+  const jointPrv = goals.includes('prv');
   return (member: Record_) =>
     jointPrv &&
     nzJointPrvIncludesMember(member.relation) &&
     nzJointPrvAssessesMemberRole(
       recordAt(member, ['prvApplication', 'prv']).role,
     );
+}
+
+export function nzDependantTripConfirmation(
+  { goals, answers, simulationDate }: Pick<
+    NzDraft,
+    'goals' | 'answers' | 'simulationDate'
+  >,
+) {
+  const shared = nzSharedDependantTripConfirmation(goals);
+  const held = nzAlreadyHoldsPrv(answers.permanentResidentVisa, simulationDate);
+  return (member: Record_) => !held && shared(member);
 }
 
 export function nzTripConfirmationForRow(
@@ -476,8 +480,10 @@ function prune(
   return kept;
 }
 
-// Answers for steps the selected goals hide are not assessed or shared.
-export function activeNzAnswers(draft: NzDraft): NzDraft {
+function pruneNzAnswers(
+  draft: NzDraft,
+  tripConfirmation: TripConfirmationScope,
+): NzDraft {
   const shown = new Set(nzSteps(draft).map(({ step }) => step));
   let answers = draft.answers;
   nzStepDefinitions.forEach(({ sections }, step) => {
@@ -499,14 +505,19 @@ export function activeNzAnswers(draft: NzDraft): NzDraft {
       answers as Record_,
       false,
       draft.simulationDate,
-      nzDependantTripConfirmation(draft),
+      tripConfirmation,
     ) as NzAnswers,
   };
 }
 
+// A shared comparison can move back to before the principal's PRV grant.
+export function activeNzAnswers(draft: NzDraft): NzDraft {
+  return pruneNzAnswers(draft, nzSharedDependantTripConfirmation(draft.goals));
+}
+
 export function nzRequest(draft: NzDraft, locale: Locale): NzFullRequest {
   return {
-    ...activeNzAnswers(draft).answers,
+    ...pruneNzAnswers(draft, nzDependantTripConfirmation(draft)).answers,
     simulationDate: draft.simulationDate,
     locale,
   };
@@ -938,7 +949,7 @@ function decodeNzDraftValue(
     answers,
     keepHidden,
     keepHidden ? undefined : draft.simulationDate,
-    keepHidden ? true : nzDependantTripConfirmation(draft),
+    keepHidden ? true : nzSharedDependantTripConfirmation(draft.goals),
   ) as NzAnswers;
   // Old completed drafts and links can contain mixed return records.
   // Keep them readable so the engine can explain the conflict.
