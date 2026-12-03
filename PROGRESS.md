@@ -2006,3 +2006,4 @@
 | 2723 | 审核修正（review188-1）分享提交优先保留新旧备份，配额不足时先回收快照再按主线原地替换，收尾失败后根据主草稿补做。 | `apps/web/lib/{comparison-storage,storage}.ts`、`apps/web/test/share-backup.test.tsx`、任务 188 报告 |
 | 2724 | 审核修正（review188-2）用同次主草稿写入的标记恢复已提交的分享备份，保留十分钟内未标记的暂存记录，覆盖跨标签读取及收尾失败后编辑。 | `apps/web/lib/storage.ts`、`apps/web/test/share-backup.test.tsx` |
 | 2725 | 审核修正（review188-2）分享遇配额限制直接回退主线原地替换，对比快照只读写已发布的对象格式。 | `apps/web/lib/comparison-storage.ts`、`apps/web/lib/storage.ts`、`apps/web/test/share-backup.test.tsx`、任务 188 报告 |
+| 2726 | 审核修正（review188-3）从分享链接、分享编辑历史及对比快照解码的草稿中剥离本机提交标记，验证十二国结果与草稿保存。 | `apps/web/lib/{share,whatif}.ts`、`apps/web/test/compare-snapshot-compat.test.ts`、任务 188 报告 |

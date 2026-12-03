@@ -95,3 +95,31 @@
 ### 4. 发现与建议
 
 原地替换后若主草稿写入失败，另一标签页可在回滚前占满刚释放的空间，导致旧备份无法写回。这与主线相同，属于 `localStorage` 缺少跨键事务的固有限制。
+
+## 审核修正（review188-3）
+
+### 1. 做了什么
+
+**建议的 commit `Fix: 剥离分享草稿中的本机提交标记（review188-3）`**
+
+文件为 `apps/web/lib/share.ts`、`apps/web/lib/whatif.ts`、`apps/web/test/compare-snapshot-compat.test.ts`、`PROGRESS.md` 第 2726 项，以及本报告。
+
+打开 `#s=`、`#draft=` 或对比快照时，在国家草稿解码前移除 `beforeShareCommit`。恢复旧分享编辑记录时也执行同样的清理。接收方保存的是问卷答项，同名暂存备份继续留待本机提交或过期。改动仅涉及分享草稿解码。
+
+### 2. 怎么验证的
+
+- 对照 `origin/main`（`01107863`）的十二国旧草稿、旧链接和冻结输出。给同一输入加上标记后，十二国中英文评估和对比结果一致，保存的本机草稿没有该字段，同名暂存备份保持原样。另验证英国早期无封套链接和旧分享编辑记录。
+- `pnpm --filter web exec vitest run --maxWorkers=4 test/compare-snapshot-compat.test.ts test/share.test.ts test/australia.test.tsx test/share-backup.test.tsx` 通过，190 项测试通过。
+- `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 通过，12,809 项测试通过，1 项既有引擎测试跳过。
+- `pnpm --filter web build` 通过，生成 84 个静态页面，已核对英国、澳大利亚和美国的问卷、结果及对比 HTML。`git diff --check` 和新增行的敏感信息检查通过。
+
+### 3. 没做或没验证的
+
+浏览器、e2e、Git 暂存、提交和推送由统筹执行。
+
+### 4. 发现与建议
+
+#### 已知取舍
+
+- 满配额时，续期在用快照可回收最久未用且已过宽限期的冷快照。缓存按最近使用情况保留快照，兼容已发布的旧对象格式，并避免新标签页因宽限而持续超限。
+- 数组格式仅出现在本分支未发布的中间提交，线上从未写入过该格式。读到数组时，按通用的无效快照处理，回退到链接中的答项。

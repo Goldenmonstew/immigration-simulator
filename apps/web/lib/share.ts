@@ -41,6 +41,16 @@ export function withinSizeLimits(value: unknown): boolean {
   return fits(value, 0);
 }
 
+// Older scripts could share a main draft with its local backup commit marker.
+export function stripBeforeShareCommit(value: unknown): unknown {
+  if (value && typeof value === 'object' && 'beforeShareCommit' in value) {
+    const answers: Record<string, unknown> = { ...value };
+    delete answers.beforeShareCommit;
+    return answers;
+  }
+  return value;
+}
+
 export function encodeDraft<D extends CountryDraft>(
   country: ShareModule<D>,
   draft: D,
@@ -87,7 +97,7 @@ export function decodeDraft<D extends CountryDraft>(
         !!value.draft &&
         (value.draft as Partial<CountryDraft>).completed === true;
       const draft = country.decodeDraft(
-        value.draft,
+        stripBeforeShareCommit(value.draft),
         mode === 'show-correction' && !finished ? false : mode,
       );
       if (!draft) return undefined;
@@ -97,10 +107,9 @@ export function decodeDraft<D extends CountryDraft>(
     }
     // Before country envelopes, only UK questionnaires produced share links.
     // Australia also reads its earlier single-page form, which had no version.
-    if (country.id === 'uk') return country.decodeDraft(value);
-    return country.id === 'au' && !('version' in value)
-      ? country.decodeDraft(value)
-      : undefined;
+    if (country.id === 'uk' || (country.id === 'au' && !('version' in value)))
+      return country.decodeDraft(stripBeforeShareCommit(value));
+    return undefined;
   } catch {
     return undefined;
   }
@@ -157,7 +166,7 @@ export function takeResultEdit(hash: string) {
 
 export function readResultEdit(hash: string): unknown {
   const edit = window.history.state?.resultEdit;
-  return edit?.hash === hash ? edit.draft : undefined;
+  return edit?.hash === hash ? stripBeforeShareCommit(edit.draft) : undefined;
 }
 
 export function storeResultEdit<D extends CountryDraft>(

@@ -14,7 +14,11 @@ import {
   type ComparisonCountry,
 } from './comparison-storage';
 import type { CountryDraft, CountryModule } from './country-module';
-import { encodeDraft, linkedResultDraft } from './share';
+import {
+  encodeDraft,
+  linkedResultDraft,
+  stripBeforeShareCommit,
+} from './share';
 import { draftStorage, readStoredDraft } from './storage';
 
 export { listenForComparisonRenewals } from './comparison-storage';
@@ -163,7 +167,10 @@ export function readWhatIfDraft<D extends CountryDraft, K>(
     const key = comparisonKey(country, id);
     const saved = readSnapshot(key);
     if (saved && saved.encoded === params.get('draft')) {
-      const local = readStoredDraft(country, saved.draft);
+      const local = readStoredDraft(
+        country,
+        stripBeforeShareCommit(saved.draft),
+      );
       if (local) {
         touchSnapshot(key, saved, Date.now());
         return { ...linked, draft: local, snapshotHash: hash };
