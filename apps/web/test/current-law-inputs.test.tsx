@@ -329,6 +329,9 @@ test.each(['zh-CN', 'en'] as const)(
             expect(html.includes('id="partner-specified-benefit"')).toBe(
               applicable && step === 5,
             );
+            expect(html.includes('id="family-maintenance-decisionDate"')).toBe(
+              applicable && step === 5,
+            );
             if (applicable && step === 4) {
               expect(html).toContain('£16,000');
               expect(html).toContain('E-ILRP.1.3(1A)');

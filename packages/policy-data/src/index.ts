@@ -14,6 +14,14 @@ export { PARAMETERS, PARAMETERS_BY_COUNTRY } from './parameters';
 export { ROUTE_GROUPS, ROUTE_GROUP_SOURCES } from './routes';
 export type { Route, RouteGroup } from './routes';
 export { currentLaw2026_11 } from './parameters/current-law-2026-11';
+export {
+  familyMaintenanceSavingsWeeks,
+  incomeSupportCoupleAdultAge,
+  incomeSupportPeriods,
+  incomeSupportPremiums,
+  maintenanceBenefitBankStatementMonths,
+} from './parameters/uk-family-maintenance';
+export type { IncomeSupportPremium } from './parameters/uk-family-maintenance';
 export { ukStudentFunds } from './parameters/uk-student-funds';
 export { earnedSettlement2026_11 } from './parameters/earned-settlement-2026-11';
 export {

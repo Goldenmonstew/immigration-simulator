@@ -36,12 +36,14 @@ import {
   residencePending,
   RULE_SET,
   absenceAssumption,
+  isFiveYearPartnerGrant,
   minorOn,
   onFamilyChild,
   onFamilyPartner,
   onFamilyPartnerFiveYear,
   onFamilyPartnerTenYear,
 } from './shared';
+import { familyMaintenance, usesFamilyMaintenance } from './family-maintenance';
 import { principalApplicationDate } from './skilled-worker';
 import {
   DependantPathway,
@@ -155,11 +157,6 @@ export function familyFiveYearStart({
     (from, to) => countedGracePeriod(timeline, from, to),
   ).episodes[0].validFrom;
 }
-
-const isFiveYearPartnerGrant = (e: ImmigrationEpisode) =>
-  e.route === 'FAMILY_PARTNER_OR_PARENT' &&
-  e.role === 'MAIN' &&
-  e.familyPermission === 'PARTNER_FIVE_YEAR';
 
 /** Appendix FM R-ILRP.1.1(a), E-ILRP.1.2 and E-ILRP.1.3. */
 export function familyFiveYearFiling({
@@ -544,16 +541,8 @@ export const clFamilyFinancial = defineRule(
         assumptions,
       };
     }
-    if (ctx.timeline.partnerSpecifiedBenefit) {
-      return {
-        status: 'UNKNOWN',
-        explanation: L(
-          `${short}；伴侣领取 E-LTRP.3.3(a) 所列福利（按申报），可改为证明伴侣能在不依赖 public funds 的情况下充分供养与安置其本人、申请人与 dependants（${benefitBasis}、E-LTRP.3.3(b)）。这一要求没有数字门槛，计算口径本工具未登记（PD-075）。`,
-          `${short}; the partner receives a benefit listed in E-LTRP.3.3(a), as declared, so the applicant can instead show that the partner can maintain and accommodate themselves, the applicant and any dependants adequately without recourse to public funds (${benefitBasis}, E-LTRP.3.3(b)). This requirement has no set figure, and how it is calculated is not registered in this tool (PD-075).`,
-        ),
-        pendingDetails: ['PD-075'],
-        assumptions,
-      };
+    if (usesFamilyMaintenance(ctx.timeline)) {
+      return familyMaintenance(ctx, benefitBasis);
     }
     if (total === undefined) {
       return {

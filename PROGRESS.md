@@ -2022,3 +2022,9 @@
 | --- | --- | --- |
 | 2700 | 同时申请日本留学与家族滞在 COE 跨两次改定时，按已知处分日版复核课程，登记整体处分的过渡缺口，并验证旧档、分享与课程边界。 | 日本课程引擎、参数、问卷及分享测试，`docs/{SOURCES,pending-details}.md`、任务 187 报告 |
 | 2701 | 审核修正（review187-1）保留当前留学担保申请的课程确认及确认日期，跨省令版本时重新核实，分享回读后改回日期可恢复。 | `packages/engine/src/{index,japan-full-family-stay}.ts`、`apps/web/lib/japan-draft.ts`、`apps/web/test/japan-questionnaire.test.tsx`、任务 187 报告 |
+
+## 2026-12-03 任务 190
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 2760 | 实现 PD-075 的五年伴侣定居供养与住宿检查。按决定日 Income Support 费率计算，按递交日采用财务及住宿确认，保留带日期的双语问卷答项。登记 SRC-780 至 SRC-783 与 PD-620 至 PD-622，补旧档和分享回归。 | `packages/engine/src/rules/current-law/`、`packages/policy-data/src/parameters/uk-family-maintenance.ts`、`apps/web/app/uk/simulate/`、`apps/web/lib/{questionnaire,uk-draft}.ts`、双语文案、引擎及 Web 测试、`docs/{SOURCES,pending-details}.md`、`docs/tasks/reports/190-uk-family-maintenance.md` |

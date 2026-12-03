@@ -4,7 +4,7 @@ import { Field } from '../../simulate/field';
 import { useRouter } from 'next/navigation';
 import { useEffect, useReducer, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import { onProtection } from '@uk-immigration/engine';
+import { hasFamilyPartnerFiveYear, onProtection } from '@uk-immigration/engine';
 import type {
   ImmigrationBreach,
   ImmigrationEpisode,
@@ -17,7 +17,6 @@ import {
   activePersonDraft,
   assessesSettledWorkerPartner,
   currentEpisode,
-  hasFamilyPartnerFiveYear,
   needsPrincipal,
   stepSequence,
   draftReducer,

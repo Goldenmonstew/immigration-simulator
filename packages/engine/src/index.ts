@@ -29,7 +29,11 @@ export {
 } from './rules/current-law/student-funds';
 export { RULES } from './rules';
 export { withRuleSet } from './rule';
-export { hasSettledSkilledWorkerPartner } from './rules/current-law/shared';
+export { usesFamilyMaintenance } from './rules/current-law/family-maintenance';
+export {
+  hasFamilyPartnerFiveYear,
+  hasSettledSkilledWorkerPartner,
+} from './rules/current-law/shared';
 export { skilledWorkerApplication } from './rules/current-law/sw-application';
 export type {
   SkilledWorkerApplication,

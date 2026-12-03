@@ -125,6 +125,14 @@ export const ukSourceUrls: Record<string, string> = {
     'https://www.gov.uk/government/publications/statement-of-changes-to-the-immigration-rules-hc-1333-14-october-2025/statement-of-changes-to-the-immigration-rules-hc-1333-14-october-2025-accessible-version',
   'SRC-740':
     'https://www.gov.uk/government/publications/financial-requirement-caseworker-guidance/financial-requirement-caseworker-guidance-accessible',
+  'SRC-780':
+    'https://assets.publishing.service.gov.uk/media/69931706ceeaa48d377f6bd5/Benefit-and-pension-rates-2026-2027.pdf',
+  'SRC-781':
+    'https://www.legislation.gov.uk/uksi/2025/295/pdfs/uksi_20250295_en.pdf',
+  'SRC-782':
+    'https://www.legislation.gov.uk/uksi/2026/148/pdfs/uksi_20260148_en.pdf',
+  'SRC-783':
+    'https://www.gov.uk/government/publications/benefit-and-pension-rates-2027-to-2028/proposed-benefit-and-pension-rates-2027-to-2028',
 };
 
 export const sourceUrls: Record<string, string> = {
@@ -814,8 +822,7 @@ export const sourceUrls: Record<string, string> = {
     'https://data.oireachtas.ie/akn/ie/debateRecord/dail/2022-03-08/writtens/mul@/dbsect_422.xml',
   'SRC-685':
     'https://enterprise.gov.ie/en/what-we-do/workplace-and-skills/employment-permits/latest-updates/archived-employment-permits-notices.html',
-  'SRC-686':
-    'https://emn.ie/wp-content/uploads/2022/07/ARM-2020-Ireland.pdf',
+  'SRC-686': 'https://emn.ie/wp-content/uploads/2022/07/ARM-2020-Ireland.pdf',
   'SRC-700':
     'https://www.legislation.gov.au/F2016L01779/asmade/2016-11-18/text/original/pdf',
   'SRC-705':
