@@ -2034,6 +2034,46 @@ test.each(['ordinary', 'ARI'] as const)(
   },
 );
 
+test.each([
+  { permanentOperation: 'grant', longTerm: { operation: 'grant' }, investment: { operation: 'grant' } },
+  { permanentOperation: 'retain', longTerm: { operation: 'recover' }, investment: { operation: 'renew', holder: 'investor' } },
+  { permanentOperation: 'replace', longTerm: { operation: 'retain' }, investment: { operation: 'replace-permanent' } },
+  { permanentOperation: 'retain', longTerm: { operation: 'grant' }, investment: { operation: 'convert' } },
+  { investment: { operation: 'convert' } },
+  { investment: { operation: 'renew', holder: 'family', filedBeforeFamilyRule: false, familyRefugeeSponsor: { recognised: true, assessedOn: '2026-11-23' } } },
+  { investment: { operation: 'renew', holder: 'family' } },
+  {},
+] as const)('shares housing only if a selected pathway uses it alongside ordinary renewal (%j)', (operations) => {
+  const optional = PT_TARGETS.filter((target) => target !== 'renewal');
+  for (let mask = 0; mask < 2 ** optional.length; mask++) {
+    const draft: PortugalDraft = {
+      ...permanentDraft(),
+      ...operations,
+      targets: ['renewal', ...optional.filter((_, index) => mask & (1 << index))],
+      renewal: {
+        purpose: 'family-reunification',
+        familyNotAttributable: true,
+        familyRefugeeSponsor: { recognised: false, assessedOn: '2026-11-23' },
+      },
+    };
+    const noHousing: PortugalDraft = { ...draft, residence: { ...draft.residence, accommodation: undefined } };
+    const before = pt.run(draft, 'en');
+    // Conversion can read B04 through the permanent decision even if another
+    // requirement already blocks conversion and the final status is unchanged.
+    const conversionReadsProof =
+      draft.targets.includes('investment') &&
+      draft.investment.operation === 'convert' &&
+      (!draft.targets.includes('permanent') || draft.permanentOperation !== 'retain');
+    const readsProof = conversionReadsProof ||
+      JSON.stringify(before) !== JSON.stringify(pt.run(noHousing, 'en'));
+    const payload = JSON.parse(Buffer.from(encodeDraft(pt, draft), 'base64url').toString()).draft;
+    expect(payload.residence.accommodation, draft.targets.join(', ')).toBe(
+      readsProof ? 'documented' : undefined,
+    );
+    expect(pt.run(payload, 'en')).toEqual(before);
+  }
+});
+
 test('PD-560 result notice distinguishes the simulation date evidence from AIMA’s timing after filing', () => {
   const draft: PortugalDraft = {
     ...permanentDraft(),

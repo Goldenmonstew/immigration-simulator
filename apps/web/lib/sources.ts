@@ -815,6 +815,12 @@ export const sourceUrls: Record<string, string> = {
   'SRC-705':
     'https://www.immigration.govt.nz/formshelp/request-personal-information-about-me',
   'SRC-706': 'https://www.moj.go.jp/isa/immigration/faq/kanri_qa.html#q42',
+  'SRC-730':
+    'https://aima.gov.pt/media/pages/documents/22249a7763-1752595470/modelo-1.pdf',
+  'SRC-731':
+    'https://files.diariodarepublica.pt/2s/2025/09/167000000/0002100023.pdf',
+  'SRC-732':
+    'https://data.oireachtas.ie/akn/ie/debateRecord/dail/2026-11-04/writtens/mul@/dbsect_114.xml',
 };
 
 export { sourcePages } from './source-pages';

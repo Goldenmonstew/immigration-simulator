@@ -30,6 +30,8 @@ export interface CountryWhatIf<D, K> {
   // Also list conditions the engine leaves out after the change as no longer
   // applicable.
   listRemoved?: boolean;
+  // A shared result may carry evidence needed only after changing a control.
+  sharedAnswers?(draft: D): D;
 }
 
 export function parseWhatIfFocus(

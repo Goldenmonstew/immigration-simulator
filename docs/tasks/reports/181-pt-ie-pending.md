@@ -1,0 +1,29 @@
+# 任务 181｜葡萄牙分享住房证据与葡爱官方依据复查
+
+## 1. 做了什么
+
+- **`Fix: 修正葡萄牙分享与对比的住房证据范围（任务 181）`**（PROGRESS 2600）。文件为 `apps/web/components/result-page.tsx`、`apps/web/lib/{portugal-draft,portugal-whatif,whatif}.ts`、`apps/web/test/{portugal.test,share-backup.test}.tsx`，以及 `PROGRESS.md` 本行。
+  1. 普通家庭团聚续期仅选该路径，AIMA 已接受不可归责事由且明确答担保人不是难民时，原版链接仍携带 `residence.accommodation`。过滤改用引擎的 `ptFamilyRenewalEvidenceUse`，并逐条核对其他所选手续是否仍读住房。依据为 SRC-689 art. 2（p5，Lei 23/2007 art. 101(1)–(2)、(4)）、arts. 8–9（p9），通用住房见 SRC-123 art. 78(2)(b) 和 SRC-471 art. 63(1)(c)。与 `origin/main` 相比，变化限于有关情景的新链接载荷。引擎判断与原链接的评估一致。回归 `shares housing only if a selected pathway uses it alongside ordinary renewal`。
+  2. 打开含住房证明的旧共享结果，点「情景对比」，把普通家庭团聚续期改到 Lei 61/2025 施行前。原版重编码删掉该证明，使 `PT-E03` 变成 `UNKNOWN`。对比链接现在携带旧链接已有、在所选手续改期时可能用到的住房答项。问卷、普通分享与结果编辑链接继续用当前评估的过滤。依据为前述 arts. 78、101 与过渡条款。与 `origin/main` 相比，旧结果的同期检查一致，改期后 `PT-E03` 从错误的 `UNKNOWN` 恢复为 `MET`。回归 `Portuguese result compare links retain housing from a legacy share when the date changes`。
+- **`Docs: 登记葡萄牙与爱尔兰挂起规则的官方复查（任务 181）`**（PROGRESS 2601）。文件为 `apps/web/lib/sources.ts`、`docs/SOURCES.md`、`docs/pending-details.md`、本报告，以及 `PROGRESS.md` 本行。
+  3. **PD-560**。模拟日有难民身份证据而已填递交日缺证，`PT-E06-FAMILY-HOUSING` 仍为 `UNKNOWN`。复查 Lei 23/2007 合并文本 arts. 78、98、101、103、107，确认 art. 101(2)、(4) 没有核查担保人递交后身份变化的日期。DR 84/2007 经 DR 1/2024 修订的 arts. 63、65-E、67（SRC-471 PDF pp22、25–26）说明一般续期、ARI 续期及团聚申请资料。Lei 27/2008 arts. 41–44、67–68（SRC-690 附件 pp25–26、29–30，SRC-691 art. 6 pp38–39、43–44）说明保护终止、救济和保护居留许可。Art. 42(2) 指回外国人法，Lei 62/2026 art. 10（p51）的过渡限于庇护法程序。AIMA 表格、团聚联系表、条例 FAQ、国际保护 FAQ（SRC-730 Modelo 1 p1、FAQ pp10–12 Q13–16）和 Despacho 10322/2025（SRC-731 p1 n.º 2(a)(iv)–(v)、(vii)）均未规定适用该豁免的续期专项凭证或身份核查日。保留 `UNKNOWN` 及现有参考日，与主分支一致。回归 `PD-560 result notice distinguishes the simulation date evidence from AIMA’s timing after filing`。[外国人法 art. 101](https://diariodarepublica.pt/dr/legislacao-consolidada/lei/2007-67564445-214118434) · [庇护法](https://diariodarepublica.pt/dr/legislacao-consolidada/lei/2008-74902145) · [AIMA 表格目录](https://aima.gov.pt/pt/impressos-e-minutas) · [授权令](https://files.diariodarepublica.pt/2s/2025/09/167000000/0002100023.pdf)
+  4. **PD-555**。最后一次自动延期后的回执等待期决定门槛时，C01／C07 仍为 `UNKNOWN`。ISD `Eligibility`、`Conditions`、`Which stamps count` 和家属 FAQ 与申请表 p1、§§2.1–2.2（pp4–5）、§6（p12）按合格登记核对。指引排除无盖章或无有效 IRP 的日子，但未解释可凭原卡合法等候的日子是否在有效期内。司法部 2022-05-27 声明（SRC-567）、ISD 续签页、雇主通知、2026-07-13 临时通知和 2023-02 COVID FAQ Q25、Q103 涉及合法留境、收件证明、临时措施或入籍计时，未说明 LTR 的回执等待计时。用 `renewal pending`、`receipt`、`reckonable residence`、`Long Term Residency` 查议会索引，另核对 2026-10-01 至复核日可取的 21 个 Dáil 书面答复日期 XML。SRC-732 PQs 96–97 para 2601、PQ 702 para 6839 确认及时续签雇员可限期按原卡留境，均未确认 LTR 累计。SRC-684 PQ 455 paras 5326–5329 的明确计时答复针对自动延期。与主分支规则一致。回归 `a threshold-determining post-extension gap with %s gives %s for principal and family`。[ISD LTR](https://www.irishimmigration.ie/my-situation-has-changed-since-i-arrived-in-ireland/long-term-residency/) · [申请表](https://www.irishimmigration.ie/wp-content/uploads/2023/07/Long-Term-Residency-Application-Form.pdf) · [PQs 96–97](https://data.oireachtas.ie/akn/ie/debateRecord/dail/2026-11-04/writtens/mul@/dbsect_114.xml) · [PQ 702](https://data.oireachtas.ie/akn/ie/debateRecord/dail/2026-11-10/writtens/mul@/dbsect_524.xml)
+  5. **PD-584**。任务 92、102 的现行 ARI 路径已按 Lei 56/2023 arts. 42–44、55 及 DR 1/2024 art. 2、art. 5(5)–(8) 区分新投资与旧案过渡。截至 2026-12-03 复核时，按葡语 ARI 正式名称、`vistos gold`、`90.º-A` 和 `Decreto Regulamentar 84/2007` 查公报、现行合并文本及 AIMA 页面，未查到适用于另行改革的刊登文本。公报检索与修改索引直连返回校验页，已用官方索引、条文、能直接取得的 2026-12-02 号 233 目录和议会资料交叉核对。2025 年取消 ARI 提案（Projeto de Lei 68/XVII/1.ª）已被否决。保留现行栏，改革条件和生效日继续待确认。既有 ARI 检查与政策页继续走 `source-page-links.test.ts` 和葡萄牙专测。[公报检索](https://diariodarepublica.pt/dr/pesquisa) · [art. 90-A](https://diariodarepublica.pt/dr/legislacao-consolidada/lei/2007-67564445-200304180) · [公报 n.º 233](https://files.diariodarepublica.pt/gratuitos/1s/2026/12/23300.pdf) · [AIMA ARI](https://aima.gov.pt/pt/viver/autorizacao-de-residencia-para-investimento-art-90-o-a) · [议会表决](https://debates.parlamento.pt/catalogo/r3/dar/01/17/01/009/2025-07-04/97)
+
+## 2. 怎么验证的
+
+- 更改前，住房路径矩阵的 8 组全部因仍分享闲置住房答项失败。独立复现中，旧分享改期后 `PT-E03` 实际为 `UNKNOWN`。改后用 `pnpm --filter web test test/portugal.test.tsx test/share-backup.test.tsx -t 'shares housing only|Portuguese result compare links'` 验证 9 项通过。住房矩阵枚举普通续期与其他六条路径的全部 64 个组合，跨 8 组手续设置，共 512 个案例，并比较完整的所选路径结果。
+- 用 `git archive origin/main` 隔离导出 `49a89a29`，生成葡萄牙 18 组和爱尔兰 5 组旧草稿及分享。当前代码在两种语言下对直接引擎、本机草稿、`#s=`、`#draft=` 和结果页逐项核对，230 次完整输出一致。临时对照文件位于 `<scratchpad>`，仓库回归直接断言不变量并复用已有的来源指纹、旧档和游戏存档／结局链接测试。针对性验证 116 项通过，所有国家的来源链接与输出指纹通过。
+- `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 通过。12,270 项测试通过，1 项既有引擎测试跳过。
+- `pnpm --filter web... --workspace-concurrency=1 build` 退出码 0，回读葡萄牙结果、情景对比、政策与游戏页面的非空静态 HTML。
+- 用 `pdftotext`、XML 段号和 `shasum -a 256` 核对 SRC-730 至 SRC-732 的五份原件，校验值见 `docs/SOURCES.md`。`git diff --check`、`node scripts/check-sensitive.mjs --all` 和任务报告文本检查均通过。
+
+## 3. 没做或没验证的
+
+- Git 暂存、提交由统筹代办。浏览器视觉验收与 e2e 由统筹在端口 4555 执行。
+- 两条政策挂起和 ARI 改革后一栏待上述官方依据。当前结论限于已核对的官方资料与可取得的公报及议会答复。
+- 私有快照目录只读。以下文件存于 `<scratchpad>/task181-sources/`，供统筹归档。`2026-12-03-pt-aima-modelo-1.pdf`、`2026-12-03-pt-aima-protecao-internacional-faq.pdf`、`2025-09-01-pt-despacho-10322-2025.pdf`、`2026-11-04-ie-pq-residency-permits.xml`、`2026-11-10-ie-pq-residency-permits.xml`。
+
+## 4. 发现与建议
+
+- 工作分支从 `53f75e0b` 开始。复核时的 `origin/main` 为 `49a89a29`，其间为任务 175 的改动。提交时请按编号暂存 `PROGRESS.md` 各行。

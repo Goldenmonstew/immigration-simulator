@@ -136,7 +136,12 @@ export function ResultPage<D extends CountryDraft, K>({
   const scenarioHash = draft
     ? `#${shared ? 's' : 'draft'}=${encodeDraft(country, draft)}`
     : '';
-  const compareHash = page?.localCompareHash ?? scenarioHash;
+  const comparisonAnswers = shared && country.whatif.sharedAnswers;
+  const compareHash =
+    page?.localCompareHash ??
+    (draft && comparisonAnswers
+      ? `#s=${encodeDraft({ ...country, shareAnswers: comparisonAnswers }, draft)}`
+      : scenarioHash);
   const editHash = country.scenarioLinks ? scenarioHash : '';
   const compareHref = countryPath(country.id, 'whatif') + compareHash;
   const editHref = countryPath(country.id, 'simulate') + editHash;

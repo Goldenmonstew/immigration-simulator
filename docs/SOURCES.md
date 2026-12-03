@@ -505,6 +505,9 @@
 | SRC-700 | LAW | 澳大利亚 · Visas Attracting a Non-Internet Application Charge 2016/099（IMMI 16/099，F2016L01779）及现行登记 | https://www.legislation.gov.au/F2016L01779/asmade/2016-11-18/text/original/pdf ；https://www.legislation.gov.au/F2016L01779/latest/details | 2016-11-18（登记及生效） | 2026-12-02 | `policy-sources/2026-12-02-au-immi-16-099-non-internet-charge.pdf`（sha256 `dd1802e9412dd5b55adc2d71fc86a677ca58907b978bf953cc990f201655fb05`）、`policy-sources/2026-12-02-au-immi-16-099-register.html`（sha256 `9491b762d75bb3e058f26ca442e90ebbe7902da86df21c953bce42b0fc790d18`） | dynamic（`policy-sources/2026-12-02-au-immi-16-099-register.html`：现行版本登记页） |
 | SRC-705 | GUIDANCE | Immigration New Zealand · Request my information，Tell us what you need → I would like to request，个人出入境记录查询 | https://www.immigration.govt.nz/formshelp/request-personal-information-about-me | 页面无版本日 | 2026-12-02 | `policy-sources/2026-12-02-nz-inz-request-my-information.html`（sha256 `32f2256960a9535db968093f0e688c56256d179c14a41ed7fc75becb25b90454`） | archived |
 | SRC-706 | GUIDANCE | 日本 · 出入国審査・在留審査Q&A Q41：日本語教育機関留学生的家族滞在赴日限制 | https://www.moj.go.jp/isa/immigration/faq/kanri_qa.html#q42 | 原页无日期 | 2026-11-23（2026-12-02 复核） | `policy-sources/2026-11-23-jp-isa-immigration-qa.html`（sha256 `d6691467c7467fe4c477dcec15e38fbd74706011a2f95c92120436c6030b9810`） | archived |
+| SRC-730 | GUIDANCE | 葡萄牙 · AIMA 居留申请与续期通用表 Modelo 1（p1 `Venho requerer`）及国际保护 FAQ（pp10–12 Q13–16） | https://aima.gov.pt/media/pages/documents/22249a7763-1752595470/modelo-1.pdf ；https://aima.gov.pt/media/pages/documents/65bdef72e3-1738778874/pi_portugues.pdf | 文件无版本日 | 2026-12-03 | `policy-sources/2026-12-03-pt-aima-modelo-1.pdf`（sha256 `44b965dd8dc821782a8e7af422996dfe1e2cd3060ed16547cc3651f404bb9d49`）；`policy-sources/2026-12-03-pt-aima-protecao-internacional-faq.pdf`（sha256 `f7a4f8db7f52d632495577db915fc672e2f4ebf7e8b643c0b6ffe64e8210287c`） | archived |
+| SRC-731 | LAW | 葡萄牙 · Despacho n.º 10322/2025，n.º 2(a)(iv)–(v)、(vii)（p1）委托宣布失去国际保护、发给保护居留许可和取消一般居留许可等权限 | https://files.diariodarepublica.pt/2s/2025/09/167000000/0002100023.pdf | 2025-09-01 | 2026-12-03 | `policy-sources/2025-09-01-pt-despacho-10322-2025.pdf`（sha256 `5d640cac84fc03a9670ed693430fd699da3fff03087d4cc78f7b1b00371c0350`） | archived |
+| SRC-732 | PARLIAMENT | 爱尔兰 · Dáil Éireann 书面答复 PQs 96–97 [78108/26、78106/26] para 2601、PQ 702 [79715/26] para 6839，及时续签雇员等待 IRP 时的留境与工作条件 | https://data.oireachtas.ie/akn/ie/debateRecord/dail/2026-11-04/writtens/mul@/dbsect_114.xml ；https://data.oireachtas.ie/akn/ie/debateRecord/dail/2026-11-10/writtens/mul@/dbsect_524.xml | 2026-11-04；2026-11-10 | 2026-12-03 | `policy-sources/2026-11-04-ie-pq-residency-permits.xml`（sha256 `91e0672f29bae135f221e5e995fb1a7019b94424e8bfdab55196ebea729fac02`）；`policy-sources/2026-11-10-ie-pq-residency-permits.xml`（sha256 `c8e930c7b4b05b48f271c2d760459553311de764f35f74ff5eeefad47db1cb66`） | archived |
 
 ## 登记备注（按 SRC）
 
@@ -3880,3 +3883,9 @@ Details 列 C23（F2026C00596）。同日复取正文，SHA-256 与 SRC-209 快�
 - Q41 的原页锚点是 `#q42`。答复针对家属赴日，明确日本語教育機関的留学生无论学校种类，均不能通过家族滞在招家属赴日。复用 SRC-116 同一份官方 HTML 快照，按 Q41 独立定位。
 - SRC-452 本則的表「家族滞在」对入境担保人的「留学」类别限于同表「留学」第1号イ・ロ。第1号ハ还列出専修学校一般課程等其他课程，包括其中的非日语教育课程。令和6年法務省令第33号附則第1条记载省令改定施行日为 2024-04-26，第3条与第4条是特定留学申请的过渡。上陆基准和 Q41 未逐一界定历史情形或境内家族滞在申请的处理（PD-567）。
 
+
+### SRC-730 至 SRC-732 葡萄牙团聚续期与爱尔兰 IRP 等候期（任务 181）
+
+- SRC-730 Modelo 1 p1 的 `Venho requerer` 分列一般续期、ARI 续期与团聚申请。AIMA 国际保护 FAQ pp10–12 Q13–16 分开说明保护居留许可及外国人法下的团聚。两份资料均未指定 art. 101(2) 的担保人证件或递交后身份变化的核查日。入口见 [AIMA Impressos e Minutas](https://aima.gov.pt/pt/impressos-e-minutas)。
+- SRC-731 n.º 2(a)(iv)–(v)、(vii)（p1）分别授权宣布保护终止、发给保护居留许可和取消一般许可，未规定团聚续期的资格核查日。Lei 27/2008 arts. 41–44、67–68 的补充核查见 PD-560。
+- SRC-732 para 2601、para 6839 说明雇主通知下及时申请的雇员可在限期内按原卡留境。两份答复均未讨论 LTR 累计。自动延期的 LTR 专门答复另见 SRC-684。
