@@ -27,10 +27,9 @@ export function StudentFundsFields({
   const fields = ukStudentFundsFields(answers);
   const cashBasisId = `episode-${index}-student-cashAmountBasis`;
   const { appliedOn, cashAmountBasis, cashAmountOn } = answers;
-  const displayedCashBasis =
-    cashAmountBasis === 'converted' && cashAmountOn !== appliedOn
-      ? ''
-      : (cashAmountBasis ?? '');
+  const staleConversion =
+    cashAmountBasis === 'converted' && cashAmountOn !== appliedOn;
+  const displayedCashBasis = staleConversion ? '' : (cashAmountBasis ?? '');
   const missingEvidence =
     (fields.applicationKind && answers.applicationKind === undefined) ||
     (fields.residence && answers.residenceFrom === undefined) ||
@@ -130,12 +129,18 @@ export function StudentFundsFields({
           value={answers[key] ?? ''}
           onChange={(event) => {
             const value = amount(event.target.value);
-            if (key === 'cash' && (value ?? 0) > 0 && !cashAmountBasis) {
+            // SRC-715 FIN 1.1–1.3 ties the rate to the application date.
+            if (
+              key === 'cash' &&
+              value !== answers.cash &&
+              (staleConversion || (!cashAmountBasis && (value ?? 0) > 0))
+            ) {
               updateEpisode(index, {
                 studentFunds: {
                   ...answers,
                   cash: value,
                   cashAmountBasis: 'unconfirmed',
+                  cashAmountOn: undefined,
                 },
               });
             } else {

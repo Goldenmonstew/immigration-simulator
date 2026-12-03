@@ -34,7 +34,7 @@ import {
 import {
   draftStorage,
   rememberResult,
-  saveBeforeShare,
+  saveDraftFromShare,
 } from '../../../lib/storage';
 import { ukModule } from '../../../lib/uk-module';
 import styles from '../../simulate/form.module.css';
@@ -137,23 +137,10 @@ export function useFormKit() {
   const finish = (value: Draft) => {
     const completed = { ...value, completed: true };
     const result = ukModule.run(completed, locale);
-    if (editHash !== undefined) {
-      const previous = draftStorage(ukModule);
-      if (
-        !previous.available ||
-        previous.rejected ||
-        (previous.draft &&
-          !saveBeforeShare(
-            ukModule,
-            t('scenarios.beforeShare'),
-            previous.draft,
-          ))
-      ) {
-        setStorageAvailable(false);
-        return;
-      }
-    }
-    const saved = draftStorage(ukModule, completed).available;
+    const saved =
+      editHash === undefined
+        ? draftStorage(ukModule, completed).available
+        : saveDraftFromShare(ukModule, t('scenarios.beforeShare'), completed);
     setStorageAvailable(saved);
     if (editHash !== undefined && !saved) return;
     rememberResult(ukModule, completed, result, locale);
