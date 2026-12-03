@@ -68,7 +68,7 @@ const ukColumnTitles = {
 
 /** The UK engine produces one assessed settlement pathway per rule set. */
 export function adaptUkResult(
-  { byRuleSet, ...result }: SimulationResult,
+  { byRuleSet, studentFundsChecks, ...result }: SimulationResult,
   locale: Locale = 'zh-CN',
   ruleSets: Readonly<Record<string, RuleSet>> = RULE_SETS,
 ): CountryResult {
@@ -86,10 +86,20 @@ export function adaptUkResult(
             title,
             status: outcome,
             ...details,
-            checks: rules.map((rule) => ({
-              ...rule,
-              status: ukCheckStatus[rule.status],
-            })),
+            checks: [
+              ...rules.map((rule) => ({
+                ...rule,
+                status: ukCheckStatus[rule.status],
+              })),
+              ...(ruleSets[id].kind === 'LAW'
+                ? (studentFundsChecks ?? [])
+                : []
+              ).map((rule) => ({
+                ...rule,
+                status: ukCheckStatus[rule.status],
+                kind: 'information' as const,
+              })),
+            ],
           },
         ],
       };

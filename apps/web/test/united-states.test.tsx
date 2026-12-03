@@ -20,7 +20,7 @@ import Home from '../app/page';
 import { ResultView } from '../components/result-view';
 import { SiteShell } from '../components/site-shell';
 import { UnitedStatesWhatIfControls } from '../app/united-states/whatif/controls';
-import { UsFields } from '../app/united-states/simulate/fields';
+import { UsFields, updateAnswer } from '../app/united-states/simulate/fields';
 import { t } from '../i18n';
 import { usFormEn, usFormZh } from '../i18n/countries/united-states-form';
 import { LocaleContext } from '../i18n/locale';
@@ -2177,7 +2177,9 @@ test.each([
             channel: 'paper',
             hr1: entry.hr1,
             hr1FilingOn: date,
-            pendingI485AdvanceParole: entry.hr1 === 'parole' ? exception : true,
+            paroleGrantedOn: '2026-10-10',
+            paroleAdjustmentReturnOn: '2026-10-10',
+            paroleAdjustmentReturn: entry.hr1 === 'parole' ? exception : true,
           },
         },
       );
@@ -2193,7 +2195,10 @@ test.each([
         'en',
       );
       expect(html.includes('id="us-fees-hr1FilingOn"')).toBe(takesDate);
-      expect(html.includes('id="us-fees-pendingI485AdvanceParole"')).toBe(
+      expect(html.includes('id="us-fees-paroleAdjustmentReturn"')).toBe(
+        entry.hr1 === 'parole',
+      );
+      expect(html.includes('id="us-fees-paroleGrantedOn"')).toBe(
         entry.hr1 === 'parole',
       );
 
@@ -2203,7 +2208,13 @@ test.each([
       expect(local.fees?.hr1FilingOn).toBe(date);
       const linked = decodeDraft(us, encodeDraft(us, local), true)!;
       expect(linked.fees?.hr1FilingOn).toBe(takesDate ? date : undefined);
-      expect(linked.fees?.pendingI485AdvanceParole).toBe(exception);
+      expect(linked.fees?.paroleAdjustmentReturn).toBe(exception);
+      expect(linked.fees?.paroleAdjustmentReturnOn).toBe(
+        exception === undefined ? undefined : '2026-10-10',
+      );
+      expect(linked.fees?.paroleGrantedOn).toBe(
+        entry.hr1 === 'parole' ? '2026-10-10' : undefined,
+      );
       expect(unitedStatesRequest(local, 'en').fees?.hr1FilingOn).toBe(
         takesDate ? date : undefined,
       );
@@ -2250,6 +2261,151 @@ test.each([
         expect(fee(returned)).toEqual(fee(local));
       }
     }
+  },
+);
+
+test.each([true, false])(
+  'parole confirmation %s follows the grant date through editing and sharing',
+  (answer) => {
+    const first = '2025-10-16';
+    const second = '2026-11-18';
+    const storage = new Map<string, string>();
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => storage.get(key) ?? null,
+      setItem: (key: string, value: string) => storage.set(key, value),
+    });
+    const start = immigrantDraft(
+      'US-FAMILY',
+      { process: 'adjustment' },
+      {
+        completed: true,
+        simulationDate: '2026-12-01',
+        dateOfBirth: '1990-05-01',
+        family: { petitioner: 'citizen', relationship: 'spouse' },
+        fees: { hr1: 'parole' },
+      },
+    );
+    const change = (draft: UsDraft, name: string, value: unknown): UsDraft => ({
+      ...draft,
+      fees: updateAnswer({ ...draft.fees }, name, value),
+    });
+    const questions = (draft: UsDraft, locale: 'en' | 'zh-CN' = 'en') =>
+      render(
+        <UsFields
+          fields={feeFields}
+          values={{ ...draft.fees }}
+          draft={draft}
+          prefix="us-fees"
+          errors={{}}
+          change={() => {}}
+        />,
+        locale,
+      );
+    const fee = (draft: UsDraft) =>
+      pathwayOf(draft, 'en').checks.find(({ id }) => id === 'US-C44-HR1');
+    expect(questions(start)).not.toContain(
+      'id="us-fees-paroleAdjustmentReturn"',
+    );
+    const dated = change(start, 'paroleGrantedOn', first);
+    expect(questions(dated)).toContain(
+      'lawful applicant for adjustment of status under INA §245 at the time',
+    );
+    expect(questions(dated, 'zh-CN')).toContain('临时旅行后返美时获准假释');
+    const confirmed = change(dated, 'paroleAdjustmentReturn', answer);
+    expect(confirmed.fees?.paroleAdjustmentReturnOn).toBe(first);
+    expect(fee(confirmed)?.status).toBe(answer ? 'MET' : 'UNKNOWN');
+    const selected = (value: string) =>
+      new RegExp(
+        `id="us-fees-paroleAdjustmentReturn"[^>]*>.*?<option value="${value}" selected=""`,
+      );
+    expect(questions(confirmed)).toMatch(selected(answer ? 'yes' : 'no'));
+
+    const before = '2025-10-15';
+    draftStorage(us, change(confirmed, 'paroleGrantedOn', before));
+    const historical = draftStorage(us).draft!;
+    expect(historical.fees).toMatchObject({
+      paroleGrantedOn: before,
+      paroleAdjustmentReturnOn: first,
+      paroleAdjustmentReturn: answer,
+    });
+    expect(questions(historical)).toContain('id="us-fees-paroleGrantedOn"');
+    expect(questions(historical)).not.toContain(
+      'id="us-fees-paroleAdjustmentReturn"',
+    );
+    const historicalLink = decodeDraft(us, encodeDraft(us, historical), true)!;
+    expect(historicalLink.fees).toHaveProperty('paroleGrantedOn', before);
+    expect(historicalLink.fees).not.toHaveProperty('paroleAdjustmentReturn');
+    expect(historicalLink.fees).not.toHaveProperty('paroleAdjustmentReturnOn');
+    expect(fee(historical)).toMatchObject({ applicable: false });
+    expect(fee(historicalLink)).toEqual(fee(historical));
+    expect(fee(change(historical, 'paroleGrantedOn', first))).toEqual(
+      fee(confirmed),
+    );
+
+    draftStorage(us, change(confirmed, 'paroleGrantedOn', second));
+    const local = draftStorage(us).draft!;
+    expect(local.fees).toMatchObject({
+      paroleGrantedOn: second,
+      paroleAdjustmentReturnOn: first,
+      paroleAdjustmentReturn: answer,
+    });
+    expect(questions(local)).toMatch(selected(''));
+    expect(fee(local)?.explanation).toContain('confirm whether');
+    const linked = decodeDraft(us, encodeDraft(us, local), true)!;
+    expect(linked.fees).toHaveProperty('paroleGrantedOn', second);
+    expect(linked.fees).not.toHaveProperty('paroleAdjustmentReturn');
+    expect(linked.fees).not.toHaveProperty('paroleAdjustmentReturnOn');
+    expect(fee(linked)).toEqual(fee(local));
+    expect(fee(change(local, 'paroleGrantedOn', first))).toEqual(
+      fee(confirmed),
+    );
+    expect(fee(change(local, 'paroleAdjustmentReturn', true))?.status).toBe(
+      'MET',
+    );
+    const switched = change(local, 'hr1', 'tps');
+    expect(questions(switched)).not.toContain('id="us-fees-paroleGrantedOn"');
+    const switchedLink = decodeDraft(us, encodeDraft(us, switched), true)!;
+    expect(switchedLink.fees).not.toHaveProperty('paroleGrantedOn');
+    expect(switchedLink.fees).not.toHaveProperty('paroleAdjustmentReturn');
+  },
+);
+
+test.each(['marriage', 'none'] as const)(
+  'parole grant evidence follows the removal-of-conditions fee assessment for %s',
+  (conditional) => {
+    const date = '2026-10-21';
+    const draft: UsDraft = {
+      ...conditionsDraft,
+      conditional,
+      fees: {
+        ...conditionsDraft.fees,
+        hr1: 'parole',
+        paroleGrantedOn: date,
+        paroleAdjustmentReturnOn: date,
+        paroleAdjustmentReturn: true,
+      },
+    };
+    const html = render(
+      <UsFields
+        fields={feeFields}
+        values={{ ...draft.fees }}
+        draft={draft}
+        prefix="us-fees"
+        errors={{}}
+        change={() => {}}
+      />,
+      'en',
+    );
+    const linked = decodeDraft(us, encodeDraft(us, draft), true)!;
+    const fee = (value: UsDraft) =>
+      pathwayOf(value, 'en').checks.find(({ id }) => id === 'US-C44-HR1');
+    const active = conditional === 'marriage';
+    for (const field of ['paroleGrantedOn', 'paroleAdjustmentReturn'] as const) {
+      expect(html.includes(`id="us-fees-${field}"`)).toBe(active);
+      expect(linked.fees?.[field]).toBe(active ? draft.fees?.[field] : undefined);
+    }
+    expect(fee(draft)?.status).toBe(active ? 'MET' : undefined);
+    expect(fee(linked)).toEqual(fee(draft));
   },
 );
 
