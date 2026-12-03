@@ -15,7 +15,34 @@ export const japanFamilyStay2027_04 = {
   },
   studentSponsor: {
     // SRC-452, 令和6年法務省令第33号附則第1条.
-    firstSupportedOn: '2024-04-26',
+    amendedOn: '2024-04-26',
+    historical: {
+      institutions: [
+        'historicalJapaneseCourseInScope',
+        'historicalJapaneseCourseOutOfScope',
+      ],
+      excludedForEntry: [
+        'otherExcludedEducationInstitution',
+        'historicalJapaneseCourseOutOfScope',
+      ],
+      // Intermediate e-Gov versions retain the same two table provisions.
+      versions: [
+        {
+          from: '2023-08-01',
+          source: {
+            srcId: 'SRC-725',
+            locator: '本則の表「家族滞在」、「留学」第1号イ・ロ・ハ',
+          },
+        },
+        {
+          from: '2016-07-22',
+          source: {
+            srcId: 'SRC-724',
+            locator: '本則の表「家族滞在」、「留学」第1号イ・ロ・ハ',
+          },
+        },
+      ],
+    },
     value: {
       status: 'familyStayStudent',
       institutions: [

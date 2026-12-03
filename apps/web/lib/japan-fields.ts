@@ -128,10 +128,12 @@ export const familyStayOldInternField = {
   name: 'oldInternChange',
 };
 export const familyStayInstitutionField = {
-  ...choice(
-    'familyStayInstitution',
-    japanFamilyStay2027_04.studentSponsor.value.institutions,
-  ),
+  type: 'choice',
+  label: 'familyStayInstitution',
+  options: [
+    ...japanFamilyStay2027_04.studentSponsor.value.institutions,
+    ...japanFamilyStay2027_04.studentSponsor.historical.institutions,
+  ],
   hint: 'familyStayInstitutionHint',
   name: 'studentInstitution',
 } satisfies JapanField;

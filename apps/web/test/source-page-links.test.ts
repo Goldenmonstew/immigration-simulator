@@ -310,6 +310,17 @@ test.each(siteCountries)(
   },
 );
 
+const usEcfrParagraphs = [
+  [
+    'SRC-309',
+    'https://www.ecfr.gov/current/title-8/section-245.1#p-245.1(c)(2)',
+  ],
+  [
+    'SRC-311',
+    'https://www.ecfr.gov/current/title-8/section-212.7#p-212.7(c)(9)(iv)',
+  ],
+] as const;
+
 test('every address, including entries without a selector, is registered under its own SRC', () => {
   const register = readFileSync(
     new URL('../../../docs/SOURCES.md', import.meta.url),
@@ -332,7 +343,9 @@ test('every address, including entries without a selector, is registered under i
     for (const [url] of line.matchAll(
       /https:\/\/(?:[^\s<>`[\]()（）。，、；]|\([^()\s]*\))+/g,
     )) {
-      docs.add(sourceDocumentUrl(url.replace(/[.,]+$/, '')));
+      const target = url.replace(/[.,]+$/, '');
+      docs.add(target);
+      docs.add(sourceDocumentUrl(target));
     }
     registered.set(id, docs);
   }
@@ -348,6 +361,12 @@ test('every address, including entries without a selector, is registered under i
       .filter((target) => target && !registered.get(id)?.has(target))
       .map((target) => id + ' ' + target);
   });
+  const usRefs = [...references(unitedStatesModule)];
+  for (const [id, target] of usEcfrParagraphs) {
+    if (!registered.get(id)?.has(target)) failures.push(id + ' ' + target);
+    if (!usRefs.some((ref) => ref.srcId === id && ref.url === target))
+      failures.push(id + ' missing citation for ' + target);
+  }
   expect(failures).toEqual([]);
 });
 
@@ -383,6 +402,30 @@ test.each([
     );
   },
 );
+
+test('German skilled employment opens SRC-107 Nr. 18c.1.1.5 on physical page 116', () => {
+  const citations = [
+    ...germanyModule.policy.ruleSets.flatMap(({ id }) =>
+      germanyModule.policy.rules[id].flatMap(({ sources }) => sources),
+    ),
+    ...results(germanyModule).flatMap(({ result }) =>
+      result.columns.flatMap(({ pathways }) =>
+        pathways.flatMap(({ checks }) =>
+          checks.flatMap(({ sources }) => sources),
+        ),
+      ),
+    ),
+  ].filter(
+    ({ srcId, locator }) =>
+      srcId === 'SRC-107' && locator.startsWith('Nr. 18c.1.1.5,'),
+  );
+  expect(citations.length).toBeGreaterThan(1);
+  for (const citation of citations) {
+    expect(sourceLink(citation, germanyModule.policy.sourceUrls)).toMatch(
+      /#page=116$/,
+    );
+  }
+});
 
 test.each<[SourceRef, string]>([
   [
@@ -446,6 +489,7 @@ test.each<[SourceRef, string]>([
     },
     '2008575.pdf#page=30',
   ],
+  [{ srcId: 'SRC-107', locator: 'Nr. 18c.1.1.5, Druckseite 117' }, '#page=116'],
   [
     { srcId: 'SRC-478', locator: 'Lei 37/2006 art. 2(e)(iii), p5717' },
     '57175724.pdf#page=1',

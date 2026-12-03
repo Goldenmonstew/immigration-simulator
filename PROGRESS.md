@@ -1897,6 +1897,16 @@
 | 2520 | 澳大利亚分享保留所选路径的日期费用证据，对比回到证据日恢复费用结论。补主分支旧输入、草稿、链接及游戏回归。 | `packages/engine/src/australia-fees.ts`、`apps/web/lib/australia-draft.ts`、`apps/web/test/{australia-questionnaire.test.tsx,australia-whatif.test.ts,australia-task173-compat.test.ts,fixtures/australia-task173-main.json}` |
 | 2521 | 统一澳大利亚双语豁免总题与逐签证题，说明正式决定、未获准及缺答，补来源定位与渲染回归。 | `apps/web/i18n/countries/australia-form.ts`、`apps/web/test/australia-questionnaire.test.tsx`、`docs/{SOURCES,pending-details}.md`、`docs/tasks/reports/173-au-share-waiver-wording.md` |
 
+## 2026-12-03 任务 180
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 2590 | 日本家族滞在已处分时，分享按引擎采用的证据保留答项，移除过期的审理状态确认日。 | `packages/engine/src/{index,japan-full-family-stay}.ts`、`apps/web/lib/japan-draft.ts`、`apps/web/test/japan-questionnaire.test.tsx` |
+| 2591 | 以 e-Gov 历史版本核对日本留学担保的课程范围，登记 SRC-724、SRC-725 并更新 PD-567。 | 日本引擎、参数、问卷及回归、`apps/web/lib/{japan-policy-rules,sources}.ts`、`docs/{SOURCES,pending-details}.md` |
+| 2592 | 德国 SRC-107 技术工人职业许可指引定位改为物理第 116 页，对照全部引用页码并更新德国相关指纹。 | 德国引擎及政策引用、`apps/web/lib/source-link.ts`、`apps/web/test/{source-page-links,compare-snapshot-compat}.test.ts` 及既有指纹、`docs/SOURCES.md` |
+| 2593 | 美国两条 eCFR 引用按所属 SRC 核对完整段落锚点。 | `apps/web/test/source-page-links.test.ts` |
+| 2594 | 独立复算西班牙 SRC-336 存档，复核 2027 年 DELE 文件发布情况并记录核验结果。 | `docs/SOURCES.md`、`docs/tasks/reports/180-jp-links-limits.md` |
+| 2595 | 合入 main 的任务 177 和 175，按统一结构解决两处基线冲突，重算并核对日德快照。 | `apps/web/test/{compare-snapshot-compat.test.ts,fixtures/source-links-task169-inputs.json,__snapshots__/{compare-snapshot-compat,source-page-links}.test.ts.snap}`、`docs/tasks/reports/180-jp-links-limits.md` |
 ## 2026-12-03 任务 178
 
 | # | 改动描述 | 涉及文件 |

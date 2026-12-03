@@ -5,7 +5,7 @@ import {
   japanFamilyStayInstitution,
   japanFamilyStayJoining,
   japanFamilyStayOldIntern,
-  japanFamilyStayPendingOn,
+  japanFamilyStayPendingEvidence,
   japanFamilyStaySelected,
   japanFamilyStaySponsorFields,
   japanFamilyStaySponsorOn,
@@ -485,7 +485,7 @@ export function shareJapanAnswers(draft: JapanDraft): JapanDraft {
   const fields = japanFamilyStaySponsorFields(active);
   if (!evidence || !fields) return active;
   const sponsorStatus = japanFamilyStaySponsorOn(active);
-  const pending = japanFamilyStayPendingOn(active);
+  const pendingEvidence = japanFamilyStayPendingEvidence(active);
   const decisionOn = japanFamilyStayValidDecision(active);
   const oldInternChange = japanFamilyStayOldIntern(active);
   const studentInstitution = japanFamilyStayInstitution(active);
@@ -501,11 +501,7 @@ export function shareJapanAnswers(draft: JapanDraft): JapanDraft {
         [fields.status]: sponsorStatus,
         [fields.on]: evidence[fields.on],
       }),
-      ...(pending !== undefined && {
-        pending,
-        pendingOn: evidence.pendingOn,
-        pendingForFilingOn: evidence.pendingForFilingOn,
-      }),
+      ...pendingEvidence,
       ...(decisionOn !== undefined && {
         decisionOn,
         decisionForFilingOn: evidence.decisionForFilingOn,
