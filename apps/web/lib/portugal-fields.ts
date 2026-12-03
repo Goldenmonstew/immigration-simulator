@@ -63,7 +63,7 @@ export type PortugalField = {
   required?: boolean;
   // Shown only while a sibling answer in the same record has one of these values.
   when?: When;
-  show?: (draft: PtSectionDraft) => boolean;
+  show?: (draft: PtSectionDraft, editing: boolean) => boolean;
   // A filing that has happened: on or before the simulation date.
   filed?: boolean;
 } & (
@@ -493,7 +493,14 @@ export const portugalSteps: PortugalStep[] = [
         path: ['residence'],
         fields: [
           choice('accommodation', ['documented', 'alternative-proof', 'none'], {
-            show: usesAccommodation,
+            // The long-term and ARI procedure questions are on later pages.
+            show: (draft, editing) =>
+              usesAccommodation(draft) ||
+              (editing &&
+                ((draft.targets.includes('long-term') &&
+                  draft.longTerm.operation === undefined) ||
+                  (draft.targets.includes('investment') &&
+                    draft.investment.operation === undefined))),
           }),
           choice('healthCoverage', [
             'sns-proof',

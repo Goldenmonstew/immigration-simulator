@@ -68,7 +68,7 @@ function Targets({ draft, errors, update }: StepProps) {
 function PortugalStep(props: StepProps) {
   const { draft, errors, update } = props;
   const { t } = useTranslation();
-  const sections = visibleSections(draft, draft.step);
+  const sections = visibleSections(draft, draft.step, true);
   return (
     <>
       {draft.step === 0 && <p className={form.hint}>{t('pt.form.intro')}</p>}

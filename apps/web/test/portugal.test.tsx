@@ -1995,6 +1995,56 @@ test.each(['', 'unknown', 'subsidiary-protection'])(
   },
 );
 
+test('the forward questionnaire asks about housing before selecting long-term recovery', () => {
+  const advance = (draft: PortugalDraft) => {
+    expect(pt.validateStep(draft)).toEqual({});
+    const steps = portugalStepList(draft);
+    const position = steps.findIndex(({ step }) => step === draft.step);
+    return { ...draft, step: steps[position + 1].step };
+  };
+  const history = advance({
+    ...pt.createDraft(),
+    simulationDate: '2026-11-23',
+    route: 'other',
+    targets: ['long-term'],
+  });
+  expect(step(history)).toContain('id="pt-permits"');
+  const housing = advance({
+    ...history,
+    permits: [{ kind: 'eu-long-term', from: '2021-01-01', to: '2026-01-01' }],
+    trips: [],
+  });
+  expect(housing.longTerm.operation).toBeUndefined();
+  expect(step(housing)).toContain('id="pt-residence-accommodation"');
+  const procedure = advance(clearHiddenPortugalAnswers({ ...housing, residence }));
+  expect(activePortugalAnswers(procedure).residence.accommodation).toBeUndefined();
+  expect(step(procedure)).toContain('id="pt-longTerm-operation"');
+  const recovery = { ...procedure, longTerm: { operation: 'recover' as const } };
+  expect(step(recovery)).toContain('id="pt-longTerm-lossReason"');
+  const submitted: PortugalDraft = {
+    ...recovery,
+    longTerm: { ...recovery.longTerm, lossReason: 'absence' },
+    completed: true,
+  };
+  for (const { step } of portugalStepList(submitted))
+    expect(pt.validateStep({ ...submitted, step })).toEqual({});
+
+  const saved = pt.decodeDraft(submitted, true);
+  const encoded = encodeDraft(pt, submitted);
+  const shares = ['#s=', '#draft='].map(
+    (prefix) => linkedResultDraft(pt, prefix + encoded)?.draft,
+  );
+  for (const draft of [saved, ...shares]) {
+    expect(draft?.completed).toBe(true);
+    expect(draft?.residence.accommodation).toBe('documented');
+    const result = pathway(draft!, 'PT-EU-LONG-TERM');
+    expect(result.status).toBe('MET');
+    expect(result.checks).toContainEqual(
+      expect.objectContaining({ id: 'PT-C06', status: 'MET' }),
+    );
+  }
+});
+
 test.each([
   ['ARI grant', { targets: ['investment'], investment: { operation: 'grant' } }, true],
   ['ARI renewal', { targets: ['investment'], investment: { operation: 'renew', holder: 'investor' } }, true],
@@ -2015,6 +2065,11 @@ test.each([
   ['ARI permanent card replacement', {
     targets: ['investment'], investment: { operation: 'replace-permanent' },
   }, false],
+  ['ARI with a permanent card before selection', {
+    targets: ['investment'],
+    completed: false,
+    permits: [{ kind: 'ari-permanent', from: '2024-01-23' }],
+  }, false, true],
   ['permanent residence grant', { targets: ['permanent'], permanentOperation: 'grant' }, true],
   ['permanent card replacement', { targets: ['permanent'], permanentOperation: 'replace' }, false],
   ['permanent residence retention', { targets: ['permanent'], permanentOperation: 'retain' }, false],
@@ -2022,17 +2077,20 @@ test.each([
   ['long-term residence recovery', { targets: ['long-term'], longTerm: { operation: 'recover' } }, true],
   ['long-term card replacement', { targets: ['long-term'], longTerm: { operation: 'replace' } }, false],
   ['long-term residence retention', { targets: ['long-term'], longTerm: { operation: 'retain' } }, false],
+  ['long-term residence with an old card before selection', {
+    targets: ['long-term'],
+    permits: [{ kind: 'eu-long-term', from: '2024-01-23' }],
+  }, false, true],
   ['ordinary renewal alongside card replacement', {
     targets: ['renewal', 'investment'],
     investment: { operation: 'replace-permanent' },
   }, true],
-] satisfies [string, Partial<PortugalDraft>, boolean][])(
-  '%s shows and shares general housing only when assessed',
-  (_name, procedure, assessed) => {
+] satisfies [name: string, procedure: Partial<PortugalDraft>, assessed: boolean, visibleBeforeSelection?: boolean][])(
+  '%s shows and shares general housing as appropriate for the procedure',
+  (_name, procedure, assessed, visibleBeforeSelection: boolean = false) => {
     const draft = { ...permanentDraft(), ...procedure };
     const question = t('pt.field.accommodation', 'zh-CN');
-    if (assessed) expect(step(draft)).toContain(question);
-    else expect(step(draft)).not.toContain(question);
+    expect(step(draft).includes(question)).toBe(assessed || visibleBeforeSelection);
     const stored = clearHiddenPortugalAnswers(draft);
     expect(stored.residence.accommodation).toBe('documented');
     const encoded = encodeDraft(pt, stored);

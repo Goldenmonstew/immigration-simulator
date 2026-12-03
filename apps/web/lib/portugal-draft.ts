@@ -93,7 +93,11 @@ export function portugalStepList(draft: PortugalDraft) {
   );
 }
 
-export function visibleSections(draft: PortugalDraft, step: number) {
+export function visibleSections(
+  draft: PortugalDraft,
+  step: number,
+  editing = false,
+) {
   return portugalSteps[step].sections.flatMap((section) => {
     if (section.show && !section.show(draft)) return [];
     const evidenceDate = section.evidenceDate?.(draft);
@@ -103,7 +107,7 @@ export function visibleSections(draft: PortugalDraft, step: number) {
         ...section,
         evidenceDate,
         fields: section.fields.filter(
-          (field) => !field.show || field.show(draft),
+          (field) => !field.show || field.show(draft, editing),
         ),
       },
     ];
