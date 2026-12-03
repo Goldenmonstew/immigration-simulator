@@ -1906,3 +1906,11 @@
 | 2592 | 德国 SRC-107 技术工人职业许可指引定位改为物理第 116 页，对照全部引用页码并更新德国相关指纹。 | 德国引擎及政策引用、`apps/web/lib/source-link.ts`、`apps/web/test/{source-page-links,compare-snapshot-compat}.test.ts` 及既有指纹、`docs/SOURCES.md` |
 | 2593 | 美国两条 eCFR 引用按所属 SRC 核对完整段落锚点。 | `apps/web/test/source-page-links.test.ts` |
 | 2594 | 独立复算西班牙 SRC-336 存档，复核 2027 年 DELE 文件发布情况并记录核验结果。 | `docs/SOURCES.md`、`docs/tasks/reports/180-jp-links-limits.md` |
+| 2595 | 合入 main 的任务 177 和 175，按统一结构解决两处基线冲突，重算并核对日德快照。 | `apps/web/test/{compare-snapshot-compat.test.ts,fixtures/source-links-task169-inputs.json,__snapshots__/{compare-snapshot-compat,source-page-links}.test.ts.snap}`、`docs/tasks/reports/180-jp-links-limits.md` |
+
+## 2026-12-03 任务 177
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 2560 | 用定向 Vitest 重算十二国评估、来源链接、旧档及游戏基线。合并重复迁移用例，保留旧输入及行为断言。CI 失败按国家和类别提示更新命令。 | `apps/web/test/`、`packages/engine/test/bilingual.test.ts`、`packages/game/test/content-pack-baseline.test.ts`、`package.json`、`.github/workflows/ci.yml`、`AGENTS.md`、任务报告 |
+| 2561 | 合并 main 的任务 175，按统一命令重算英美来源链接，迁移英美旧草稿、分享及美国旧游戏回归，核对来源与评估差异。 | `apps/web/test/{task175-compat.test.ts,fixtures/,__snapshots__/}`、`docs/tasks/reports/177-baseline-regen.md` |

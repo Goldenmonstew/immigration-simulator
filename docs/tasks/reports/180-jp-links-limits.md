@@ -111,3 +111,28 @@
 ## 4. 发现与建议
 
 - 德国旧评估另有 SRC-107 `Nr. 18c.2.1.3 (p117–p118)` 的两页合引，链接按页段打开第 117 页，单独小节始于物理第 118 页。SRC-106 的 Rdn. 39–44 合引打开正确的首个物理页 52，页段尾部的 Rdn. 44 在物理第 54 页。两条旧引文的定位可另行细化。
+
+## 合并 main（任务 177、175）
+
+### 1. 做了什么
+
+建议的 commit **`Test: 合入主线统一基线并重算日德快照（任务 180）`**（`Co-Authored-By: Codex gpt-6.2-sol <noreply@openai.com>`）。在 `224a464d` 的合并工作树中处理两处冲突。以下是本轮需由统筹纳入合并提交的文件。
+
+- `apps/web/test/compare-snapshot-compat.test.ts`、`apps/web/test/fixtures/source-links-task169-inputs.json`。两份均采用主线统一结构。德国对比按实际输出计算指纹，历史输入夹具只存输入。已并入统一基线的旧夹具继续删除。
+- `apps/web/test/__snapshots__/compare-snapshot-compat.test.ts.snap`、`apps/web/test/__snapshots__/source-page-links.test.ts.snap`。由 `pnpm baselines:update` 生成。
+- `PROGRESS.md`（2595）、`docs/tasks/reports/180-jp-links-limits.md`。记录合并与回归核对。
+
+### 2. 怎么验证的
+
+- `pnpm baselines:update` 退出码为 0，执行 404 项定向测试。相对 `MERGE_HEAD` 仅两份快照文件的五组用例有差异。
+- 德国四组为三日期双语评估、旧草稿与分享、对比快照和来源链接。日本一组为 SRC-724、SRC-725 两条新增历史来源链接。在 `<scratchpad>` 用定向 Vitest 回验，将德国 SRC-107 `Nr. 18c.1.1.5` 的引用和链接还原至第 117 页，并排除日本两条新增引用后，五组均复现主线原指纹。任务 175 的英美快照、美国现有链接与西班牙现有存档链接指纹均与 main 一致。美国 SRC-309、SRC-311 锚点检查及西班牙 SRC-336 存档链接回归通过。
+- `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 退出码为 0。共 12,366 项通过，含 Web 3,265 项，另有 1 项既有引擎测试跳过。
+- 全文搜索只命中历史报告中的命令示例，行首冲突标记无命中。工作树及暂存区 `git diff --check`、`node scripts/check-sensitive.mjs --all` 通过。
+
+### 3. 没做或没验证的
+
+- Git 索引仍把两处列为冲突，工作树文件已解决。暂存、合并提交和 e2e 由统筹完成。浏览器未使用。
+
+### 4. 发现与建议
+
+- 本轮未发现范围外问题。

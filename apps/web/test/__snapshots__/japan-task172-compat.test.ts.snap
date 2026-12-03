@@ -1,0 +1,348 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`baseline jp / engine, old draft and share / combined with deemed re-entry 1`] = `
+{
+  "en": {
+    "engine": "c038590fb8773667d77abe539c9dca6c1bda42d321fba16bc6809b65c090763a",
+    "input": "03c1e0576b98d76d77a787e4106fb17c2694d10e0e45b212ce493be38ebaa88a",
+    "legacy": "03c1e0576b98d76d77a787e4106fb17c2694d10e0e45b212ce493be38ebaa88a",
+    "saved": "03c1e0576b98d76d77a787e4106fb17c2694d10e0e45b212ce493be38ebaa88a",
+    "shared": "03c1e0576b98d76d77a787e4106fb17c2694d10e0e45b212ce493be38ebaa88a",
+  },
+  "encoded": "93fb53b8e4b38358f0c8967d0ba5ac2a60b07ca201fb2838cfd9f5497bf9e323",
+  "zh-CN": {
+    "engine": "368c091d2275ee726d11e679ca3d40abf69e064e597876a2de6ece6ea7eace7c",
+    "input": "672355ebb57c6c78e153c66ec1873f1a1cb2efe646f2d0a2cfa45bf221872fe8",
+    "legacy": "672355ebb57c6c78e153c66ec1873f1a1cb2efe646f2d0a2cfa45bf221872fe8",
+    "saved": "672355ebb57c6c78e153c66ec1873f1a1cb2efe646f2d0a2cfa45bf221872fe8",
+    "shared": "672355ebb57c6c78e153c66ec1873f1a1cb2efe646f2d0a2cfa45bf221872fe8",
+  },
+}
+`;
+
+exports[`baseline jp / engine, old draft and share / family stay after commencement 1`] = `
+{
+  "en": {
+    "engine": "b4ecb27bffb5c408764662504b031867a095e0759a8d16870cb86a33bdff28f5",
+    "input": "b4ecb27bffb5c408764662504b031867a095e0759a8d16870cb86a33bdff28f5",
+    "legacy": "b4ecb27bffb5c408764662504b031867a095e0759a8d16870cb86a33bdff28f5",
+    "saved": "b4ecb27bffb5c408764662504b031867a095e0759a8d16870cb86a33bdff28f5",
+    "shared": "b4ecb27bffb5c408764662504b031867a095e0759a8d16870cb86a33bdff28f5",
+  },
+  "encoded": "1a89d806ae9cd90ec12ad79083edf7f5d40e19218198d312e2f7637a26ac41aa",
+  "zh-CN": {
+    "engine": "3ab1bdc57b1906edd9ac349ef7a59c7e886f7f16401f326577eacdb9791fc4d2",
+    "input": "3ab1bdc57b1906edd9ac349ef7a59c7e886f7f16401f326577eacdb9791fc4d2",
+    "legacy": "3ab1bdc57b1906edd9ac349ef7a59c7e886f7f16401f326577eacdb9791fc4d2",
+    "saved": "3ab1bdc57b1906edd9ac349ef7a59c7e886f7f16401f326577eacdb9791fc4d2",
+    "shared": "3ab1bdc57b1906edd9ac349ef7a59c7e886f7f16401f326577eacdb9791fc4d2",
+  },
+}
+`;
+
+exports[`baseline jp / engine, old draft and share / family stay before commencement 1`] = `
+{
+  "en": {
+    "engine": "dd1c21749c93462c785630ae201f09b44638fff7e5d47e7f358c15fc29f2f269",
+    "input": "dd1c21749c93462c785630ae201f09b44638fff7e5d47e7f358c15fc29f2f269",
+    "legacy": "dd1c21749c93462c785630ae201f09b44638fff7e5d47e7f358c15fc29f2f269",
+    "saved": "dd1c21749c93462c785630ae201f09b44638fff7e5d47e7f358c15fc29f2f269",
+    "shared": "dd1c21749c93462c785630ae201f09b44638fff7e5d47e7f358c15fc29f2f269",
+  },
+  "encoded": "867ea5eabf121a2463f89f05a8649e73b08db1dbee0a48abcaf2ec486ad981cd",
+  "zh-CN": {
+    "engine": "e13dd026aacb9a863550071c01f5d73fc0be16d0e5c4b5761a45fa0b80a781d1",
+    "input": "e13dd026aacb9a863550071c01f5d73fc0be16d0e5c4b5761a45fa0b80a781d1",
+    "legacy": "e13dd026aacb9a863550071c01f5d73fc0be16d0e5c4b5761a45fa0b80a781d1",
+    "saved": "e13dd026aacb9a863550071c01f5d73fc0be16d0e5c4b5761a45fa0b80a781d1",
+    "shared": "e13dd026aacb9a863550071c01f5d73fc0be16d0e5c4b5761a45fa0b80a781d1",
+  },
+}
+`;
+
+exports[`baseline jp / engine, old draft and share / game ending: engineer 1`] = `
+{
+  "en": {
+    "engine": "c8c891559b5ca76868dd41a77cdf15930c545881587ada7ed73d296060dddef8",
+    "input": "a017355eea5022ba78e769ad78e0874628df913dd58cb9adbae869677de780ea",
+    "legacy": "a017355eea5022ba78e769ad78e0874628df913dd58cb9adbae869677de780ea",
+    "saved": "a017355eea5022ba78e769ad78e0874628df913dd58cb9adbae869677de780ea",
+    "shared": "a017355eea5022ba78e769ad78e0874628df913dd58cb9adbae869677de780ea",
+  },
+  "encoded": "2b2b852d4c3d11e81d57b3ac6a2c0d9e18146e52a357527b151248d8ebf12a9f",
+  "zh-CN": {
+    "engine": "686b16f66c909d0af6e161ed2c42d21daa15043f06d9a46a5f055b36347afc98",
+    "input": "04d6786904d74f2b78179722b87b3a7dac0172ec81f4b731f2e51e0fa49f493c",
+    "legacy": "04d6786904d74f2b78179722b87b3a7dac0172ec81f4b731f2e51e0fa49f493c",
+    "saved": "04d6786904d74f2b78179722b87b3a7dac0172ec81f4b731f2e51e0fa49f493c",
+    "shared": "04d6786904d74f2b78179722b87b3a7dac0172ec81f4b731f2e51e0fa49f493c",
+  },
+}
+`;
+
+exports[`baseline jp / engine, old draft and share / game ending: spouse 1`] = `
+{
+  "en": {
+    "engine": "b356cc76938d0e313c5e16005081c7927d41bffe3ab2ba771bb71925c1651c6a",
+    "input": "3197eb834480ed034c8747cea5cdc2c1aaac1d4280c0ff660f6bbd1c205a14f5",
+    "legacy": "3197eb834480ed034c8747cea5cdc2c1aaac1d4280c0ff660f6bbd1c205a14f5",
+    "saved": "3197eb834480ed034c8747cea5cdc2c1aaac1d4280c0ff660f6bbd1c205a14f5",
+    "shared": "3197eb834480ed034c8747cea5cdc2c1aaac1d4280c0ff660f6bbd1c205a14f5",
+  },
+  "encoded": "6dfad9c034bb1022a93b6c60b2fb0995786a1b203933587515c0561a377737b2",
+  "zh-CN": {
+    "engine": "05d526607f444c1c113008f949c07f28adac3f3c12484c14242b072363ff1c81",
+    "input": "aa941a0cbfea0847c6e9e72ed2fb942a7c09b22da74b287e32fb00403c9fda8f",
+    "legacy": "aa941a0cbfea0847c6e9e72ed2fb942a7c09b22da74b287e32fb00403c9fda8f",
+    "saved": "aa941a0cbfea0847c6e9e72ed2fb942a7c09b22da74b287e32fb00403c9fda8f",
+    "shared": "aa941a0cbfea0847c6e9e72ed2fb942a7c09b22da74b287e32fb00403c9fda8f",
+  },
+}
+`;
+
+exports[`baseline jp / engine, old draft and share / general at commencement 1`] = `
+{
+  "en": {
+    "engine": "e5563da16bdb42dead747fc534086758b55e14e8898025d45c3c91129936cd5d",
+    "input": "24d193fccbbf52921c21050645d1861b50a6b27444fef99dfeaaf0207162dd11",
+    "legacy": "24d193fccbbf52921c21050645d1861b50a6b27444fef99dfeaaf0207162dd11",
+    "saved": "24d193fccbbf52921c21050645d1861b50a6b27444fef99dfeaaf0207162dd11",
+    "shared": "24d193fccbbf52921c21050645d1861b50a6b27444fef99dfeaaf0207162dd11",
+  },
+  "encoded": "1d01b0adb428e635b05d555a99d90f69c5e0a5a736cdb0e5c358bf1cdbef9b92",
+  "zh-CN": {
+    "engine": "9142604e3b5d2c9193a6ae31da123dcfe9d43c46aedb8a0a878df4d262182227",
+    "input": "be84d15025b8340487e7ca7a949fac1251853c253ef00416e5fa1593628dfa06",
+    "legacy": "be84d15025b8340487e7ca7a949fac1251853c253ef00416e5fa1593628dfa06",
+    "saved": "be84d15025b8340487e7ca7a949fac1251853c253ef00416e5fa1593628dfa06",
+    "shared": "be84d15025b8340487e7ca7a949fac1251853c253ef00416e5fa1593628dfa06",
+  },
+}
+`;
+
+exports[`baseline jp / engine, old draft and share / general before commencement 1`] = `
+{
+  "en": {
+    "engine": "58059c1cc2b8dcf223808bf6e851dcfbdfe6f98978ac6a9673ec89e98a1ebee8",
+    "input": "4afa6d5f07d016cbaaaf3f9e735cabb001dd64410e6dcd273452c986763b9b96",
+    "legacy": "4afa6d5f07d016cbaaaf3f9e735cabb001dd64410e6dcd273452c986763b9b96",
+    "saved": "4afa6d5f07d016cbaaaf3f9e735cabb001dd64410e6dcd273452c986763b9b96",
+    "shared": "4afa6d5f07d016cbaaaf3f9e735cabb001dd64410e6dcd273452c986763b9b96",
+  },
+  "encoded": "ee197a5ee5a4d044e6a938c1a9b3a48d707bb9ae465d9c26c60a0c711fe2659e",
+  "zh-CN": {
+    "engine": "cea94d2d50686dc583105e7422add5a1bb08e0f71bbe386baa2d0f3ae0760a32",
+    "input": "3ec2b081bd397e7cef79eff314a9eb4610f4195c8fb839cef004ae4fe0d9af36",
+    "legacy": "3ec2b081bd397e7cef79eff314a9eb4610f4195c8fb839cef004ae4fe0d9af36",
+    "saved": "3ec2b081bd397e7cef79eff314a9eb4610f4195c8fb839cef004ae4fe0d9af36",
+    "shared": "3ec2b081bd397e7cef79eff314a9eb4610f4195c8fb839cef004ae4fe0d9af36",
+  },
+}
+`;
+
+exports[`baseline jp / engine, old draft and share / inactive family stay evidence 1`] = `
+{
+  "en": {
+    "engine": "699100e9eb50e4932157cc575775120225270cfa7f975ab69015c061926b4a53",
+    "input": "50c90a53b75f6eb50edf1a28128bf02312ad9ea3872d10f404cd875ecbfd7ba2",
+    "legacy": "50c90a53b75f6eb50edf1a28128bf02312ad9ea3872d10f404cd875ecbfd7ba2",
+    "saved": "50c90a53b75f6eb50edf1a28128bf02312ad9ea3872d10f404cd875ecbfd7ba2",
+    "shared": "50c90a53b75f6eb50edf1a28128bf02312ad9ea3872d10f404cd875ecbfd7ba2",
+  },
+  "encoded": "815c4a32ae27d1dead60ec52d3b07c87ffdf33a5b532d3c37f74221fd0524e2e",
+  "zh-CN": {
+    "engine": "62425ce0e70c87e331fae4afd1329c91d09dbf59cfe817ec01b846b535b7aa4d",
+    "input": "f65a0b6016b81f9d068fe9335e3a3188059f1d61721a41bd52fb075bf7729c16",
+    "legacy": "f65a0b6016b81f9d068fe9335e3a3188059f1d61721a41bd52fb075bf7729c16",
+    "saved": "f65a0b6016b81f9d068fe9335e3a3188059f1d61721a41bd52fb075bf7729c16",
+    "shared": "f65a0b6016b81f9d068fe9335e3a3188059f1d61721a41bd52fb075bf7729c16",
+  },
+}
+`;
+
+exports[`baseline jp / engine, old draft and share / legacy naturalisation 1`] = `
+{
+  "en": {
+    "engine": "cb1afd4322fd83fbbb5eceb0718d240e5b7138cd3abde232bf3f4e732a439397",
+    "input": "cb1afd4322fd83fbbb5eceb0718d240e5b7138cd3abde232bf3f4e732a439397",
+    "legacy": "cb1afd4322fd83fbbb5eceb0718d240e5b7138cd3abde232bf3f4e732a439397",
+    "saved": "cb1afd4322fd83fbbb5eceb0718d240e5b7138cd3abde232bf3f4e732a439397",
+    "shared": "cb1afd4322fd83fbbb5eceb0718d240e5b7138cd3abde232bf3f4e732a439397",
+  },
+  "encoded": "f70d9275782d7acdeb08d168be87425f018d2c671b5367315289044255961db7",
+  "zh-CN": {
+    "engine": "c6867e116bacbca82845b23d7f0a3cf2c1baf2c146480d9bbd177e20bbd17c7b",
+    "input": "c6867e116bacbca82845b23d7f0a3cf2c1baf2c146480d9bbd177e20bbd17c7b",
+    "legacy": "c6867e116bacbca82845b23d7f0a3cf2c1baf2c146480d9bbd177e20bbd17c7b",
+    "saved": "c6867e116bacbca82845b23d7f0a3cf2c1baf2c146480d9bbd177e20bbd17c7b",
+    "shared": "c6867e116bacbca82845b23d7f0a3cf2c1baf2c146480d9bbd177e20bbd17c7b",
+  },
+}
+`;
+
+exports[`baseline jp / engine, old draft and share / legacy no disposition date 1`] = `
+{
+  "en": {
+    "engine": "bc13eabd93dc59ff6b7ea40b5a7a21e658191e983743f03b9d4ae21cb985c151",
+    "input": "bc13eabd93dc59ff6b7ea40b5a7a21e658191e983743f03b9d4ae21cb985c151",
+    "legacy": "bc13eabd93dc59ff6b7ea40b5a7a21e658191e983743f03b9d4ae21cb985c151",
+    "saved": "bc13eabd93dc59ff6b7ea40b5a7a21e658191e983743f03b9d4ae21cb985c151",
+    "shared": "bc13eabd93dc59ff6b7ea40b5a7a21e658191e983743f03b9d4ae21cb985c151",
+  },
+  "encoded": "4dcfeec64122e7239ef4792bf5d2687ecfaf7d5584929d79c24617e67954432d",
+  "zh-CN": {
+    "engine": "1f606dde69b5e43436ba070d929f14148ade90fdc0b7e9f4d2a9d822c198b1f6",
+    "input": "1f606dde69b5e43436ba070d929f14148ade90fdc0b7e9f4d2a9d822c198b1f6",
+    "legacy": "1f606dde69b5e43436ba070d929f14148ade90fdc0b7e9f4d2a9d822c198b1f6",
+    "saved": "1f606dde69b5e43436ba070d929f14148ade90fdc0b7e9f4d2a9d822c198b1f6",
+    "shared": "1f606dde69b5e43436ba070d929f14148ade90fdc0b7e9f4d2a9d822c198b1f6",
+  },
+}
+`;
+
+exports[`baseline jp / engine, old draft and share / missing pending and sponsor 1`] = `
+{
+  "en": {
+    "engine": "91969fa31cd93d57a9e1fb7219762b8c7f8e3d410598787106673294454345df",
+    "input": "91969fa31cd93d57a9e1fb7219762b8c7f8e3d410598787106673294454345df",
+    "legacy": "91969fa31cd93d57a9e1fb7219762b8c7f8e3d410598787106673294454345df",
+    "saved": "91969fa31cd93d57a9e1fb7219762b8c7f8e3d410598787106673294454345df",
+    "shared": "91969fa31cd93d57a9e1fb7219762b8c7f8e3d410598787106673294454345df",
+  },
+  "encoded": "129f3ef4db40c3f9d6995178dab0cc265922e0d7bf2be9f75708f311ab3bb664",
+  "zh-CN": {
+    "engine": "55d15265456991eac19d39f512d3c7de9f6b8a47903f9a800c435e9853d9aca4",
+    "input": "55d15265456991eac19d39f512d3c7de9f6b8a47903f9a800c435e9853d9aca4",
+    "legacy": "55d15265456991eac19d39f512d3c7de9f6b8a47903f9a800c435e9853d9aca4",
+    "saved": "55d15265456991eac19d39f512d3c7de9f6b8a47903f9a800c435e9853d9aca4",
+    "shared": "55d15265456991eac19d39f512d3c7de9f6b8a47903f9a800c435e9853d9aca4",
+  },
+}
+`;
+
+exports[`baseline jp / engine, old draft and share / pending, excluded at filing 1`] = `
+{
+  "en": {
+    "engine": "217f33a52f61c5739609392dbf716b218d6e758de8b34a7a73b8abc8eff7dd16",
+    "input": "217f33a52f61c5739609392dbf716b218d6e758de8b34a7a73b8abc8eff7dd16",
+    "legacy": "217f33a52f61c5739609392dbf716b218d6e758de8b34a7a73b8abc8eff7dd16",
+    "saved": "217f33a52f61c5739609392dbf716b218d6e758de8b34a7a73b8abc8eff7dd16",
+    "shared": "217f33a52f61c5739609392dbf716b218d6e758de8b34a7a73b8abc8eff7dd16",
+  },
+  "encoded": "2ea1b7d294db1c128e4ee0344994e74a35027cda63f69f951d2b881575e2d76f",
+  "zh-CN": {
+    "engine": "f1d9219029eb4a96063ecf5c3610dce5fe8611393102e2c9024ba64dfa290f18",
+    "input": "f1d9219029eb4a96063ecf5c3610dce5fe8611393102e2c9024ba64dfa290f18",
+    "legacy": "f1d9219029eb4a96063ecf5c3610dce5fe8611393102e2c9024ba64dfa290f18",
+    "saved": "f1d9219029eb4a96063ecf5c3610dce5fe8611393102e2c9024ba64dfa290f18",
+    "shared": "f1d9219029eb4a96063ecf5c3610dce5fe8611393102e2c9024ba64dfa290f18",
+  },
+}
+`;
+
+exports[`baseline jp / engine, old draft and share / pending, included at filing 1`] = `
+{
+  "en": {
+    "engine": "673be33fd0100c50da546abb4d2fe61c7626e9673fe667f4e2a185bbc986a7e6",
+    "input": "7fbee502daadb9f76bf146f08ccc3e8bd822deb96169362ab3e1957cbaf493bc",
+    "legacy": "7fbee502daadb9f76bf146f08ccc3e8bd822deb96169362ab3e1957cbaf493bc",
+    "saved": "7fbee502daadb9f76bf146f08ccc3e8bd822deb96169362ab3e1957cbaf493bc",
+    "shared": "7fbee502daadb9f76bf146f08ccc3e8bd822deb96169362ab3e1957cbaf493bc",
+  },
+  "encoded": "1fad5084bc084de2bedeedc5408754b40e23ed4cb2e89ff991d291d51f408209",
+  "zh-CN": {
+    "engine": "16d936e09225d1ea31477a1e9d54884b3a9a2986f13e90193049d4ef1a394f01",
+    "input": "f672a66508f0967e75818d194d68ca1019ef3e5715f4550214611f2a9f127d9a",
+    "legacy": "f672a66508f0967e75818d194d68ca1019ef3e5715f4550214611f2a9f127d9a",
+    "saved": "f672a66508f0967e75818d194d68ca1019ef3e5715f4550214611f2a9f127d9a",
+    "shared": "f672a66508f0967e75818d194d68ca1019ef3e5715f4550214611f2a9f127d9a",
+  },
+}
+`;
+
+exports[`baseline jp / engine, old draft and share / permanent residence via family 1`] = `
+{
+  "en": {
+    "engine": "bb88872ad20e1f5c85c88634951eb82e678ce777ab23b3a89fddceb66a7b9280",
+    "input": "483c0b99aa69e51aecfb45589702645bb543741f1ab84b78fb15db1e1a7f4ac6",
+    "legacy": "483c0b99aa69e51aecfb45589702645bb543741f1ab84b78fb15db1e1a7f4ac6",
+    "saved": "483c0b99aa69e51aecfb45589702645bb543741f1ab84b78fb15db1e1a7f4ac6",
+    "shared": "483c0b99aa69e51aecfb45589702645bb543741f1ab84b78fb15db1e1a7f4ac6",
+  },
+  "encoded": "f54f0fba604e94951ccfa718d104ff23a488631fb7ea583a6f8579fa9514084f",
+  "zh-CN": {
+    "engine": "26302ff16eb1b98f01f26e3a6c271973b2c04842ef2e1bf895aa2edf5012e0cc",
+    "input": "0752147531b84d0f5a1f81c198579bf23328603b589ecbfb5a74299d87cdf7db",
+    "legacy": "0752147531b84d0f5a1f81c198579bf23328603b589ecbfb5a74299d87cdf7db",
+    "saved": "0752147531b84d0f5a1f81c198579bf23328603b589ecbfb5a74299d87cdf7db",
+    "shared": "0752147531b84d0f5a1f81c198579bf23328603b589ecbfb5a74299d87cdf7db",
+  },
+}
+`;
+
+exports[`baseline jp / engine, old draft and share / permanent resident 1`] = `
+{
+  "en": {
+    "engine": "ed5db58c9a24da14241befed48992f3000e596d981babf09c32256c0f0717cdd",
+    "input": "60fb8fd6dc7d9279ae9162f75d5156ea66aa892370c8f45ac766b24769bd3618",
+    "legacy": "60fb8fd6dc7d9279ae9162f75d5156ea66aa892370c8f45ac766b24769bd3618",
+    "saved": "60fb8fd6dc7d9279ae9162f75d5156ea66aa892370c8f45ac766b24769bd3618",
+    "shared": "60fb8fd6dc7d9279ae9162f75d5156ea66aa892370c8f45ac766b24769bd3618",
+  },
+  "encoded": "0e97bbbb28266f09bf9e096ca495697f8db2df326b92831aa778317aff3bf7bb",
+  "zh-CN": {
+    "engine": "7b4087b500dac679d49c6fbe0f42d46982e441caa5e6b8eaa794a6858c460b5e",
+    "input": "f74b5b2b21fa960d9dae57c29addd777cd95b664658fa3d96abefafbd637a295",
+    "legacy": "f74b5b2b21fa960d9dae57c29addd777cd95b664658fa3d96abefafbd637a295",
+    "saved": "f74b5b2b21fa960d9dae57c29addd777cd95b664658fa3d96abefafbd637a295",
+    "shared": "f74b5b2b21fa960d9dae57c29addd777cd95b664658fa3d96abefafbd637a295",
+  },
+}
+`;
+
+exports[`baseline jp / engine, old draft and share / simultaneous COE, old category includes… 1`] = `
+{
+  "en": {
+    "engine": "1cfb59a46527c3fc523ebe01ffea4cef28453ce824f3b8e946966f8ce4168180",
+    "input": "1cfb59a46527c3fc523ebe01ffea4cef28453ce824f3b8e946966f8ce4168180",
+    "legacy": "1cfb59a46527c3fc523ebe01ffea4cef28453ce824f3b8e946966f8ce4168180",
+    "saved": "1cfb59a46527c3fc523ebe01ffea4cef28453ce824f3b8e946966f8ce4168180",
+    "shared": "1cfb59a46527c3fc523ebe01ffea4cef28453ce824f3b8e946966f8ce4168180",
+  },
+  "encoded": "028c3f57b8d7b90627731f932df5c081831a26db9c6d1da90a390bdc2be75302",
+  "zh-CN": {
+    "engine": "eab2ee3b070b265e4e6d9e182d2a5c6d0571ab31764d8f168d7f8d06a17f062f",
+    "input": "eab2ee3b070b265e4e6d9e182d2a5c6d0571ab31764d8f168d7f8d06a17f062f",
+    "legacy": "eab2ee3b070b265e4e6d9e182d2a5c6d0571ab31764d8f168d7f8d06a17f062f",
+    "saved": "eab2ee3b070b265e4e6d9e182d2a5c6d0571ab31764d8f168d7f8d06a17f062f",
+    "shared": "eab2ee3b070b265e4e6d9e182d2a5c6d0571ab31764d8f168d7f8d06a17f062f",
+  },
+}
+`;
+
+exports[`baseline jp / engine, old draft and share / travel only 1`] = `
+{
+  "en": {
+    "engine": "1e08bcfe4254ed2b3c8acf1a4dc8bac41d76630814b1c27d74ab1a76158557af",
+    "input": "8d88e4b2e3d20a0f77596f9fad6f84b5a53d169cf1900734257069f86cab4f0a",
+    "legacy": "8d88e4b2e3d20a0f77596f9fad6f84b5a53d169cf1900734257069f86cab4f0a",
+    "saved": "8d88e4b2e3d20a0f77596f9fad6f84b5a53d169cf1900734257069f86cab4f0a",
+    "shared": "8d88e4b2e3d20a0f77596f9fad6f84b5a53d169cf1900734257069f86cab4f0a",
+  },
+  "encoded": "e9e548ba5ad8f233796d3eb19ce2902f7a0881a94065abfa7a8e8fadb5484519",
+  "zh-CN": {
+    "engine": "c2bcd7ef219b405d0f55d592cfa89e799f957137ea90d5eb2efcd60c038b3e89",
+    "input": "4faf1daab83b9edc03f739c397e980f469a74db7d7a91969e65d85fa63578e0f",
+    "legacy": "4faf1daab83b9edc03f739c397e980f469a74db7d7a91969e65d85fa63578e0f",
+    "saved": "4faf1daab83b9edc03f739c397e980f469a74db7d7a91969e65d85fa63578e0f",
+    "shared": "4faf1daab83b9edc03f739c397e980f469a74db7d7a91969e65d85fa63578e0f",
+  },
+}
+`;
+
+exports[`baseline jp / game save and ending link 1`] = `
+{
+  "result": "04d6786904d74f2b78179722b87b3a7dac0172ec81f4b731f2e51e0fa49f493c",
+  "state": "687dce88547f1a0a3b2c462633cc8da76f2864d6f60b9b48498b084399b01186",
+}
+`;

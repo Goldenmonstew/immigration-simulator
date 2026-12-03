@@ -1,0 +1,1872 @@
+{
+  "usCases": [
+    {
+      "name": "en / adjustment / no fee selection / missing",
+      "locale": "en",
+      "raw": {
+        "version": 1,
+        "step": 13,
+        "completed": true,
+        "simulationDate": "2026-12-01",
+        "pathway": "US-FAMILY",
+        "dateOfBirth": "1990-05-01",
+        "family": {
+          "petitioner": "citizen",
+          "relationship": "spouse"
+        },
+        "admission": {
+          "process": "adjustment"
+        },
+        "fees": {
+          "channel": "paper"
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoidXMiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjoxMywiY29tcGxldGVkIjp0cnVlLCJzaW11bGF0aW9uRGF0ZSI6IjIwMjYtMTItMDEiLCJwYXRod2F5IjoiVVMtRkFNSUxZIiwiZGF0ZU9mQmlydGgiOiIxOTkwLTA1LTAxIiwiYWRtaXNzaW9uIjp7InByb2Nlc3MiOiJhZGp1c3RtZW50In0sImZhbWlseSI6eyJwZXRpdGlvbmVyIjoiY2l0aXplbiIsInJlbGF0aW9uc2hpcCI6InNwb3VzZSJ9LCJmZWVzIjp7ImNoYW5uZWwiOiJwYXBlciJ9fX0"
+    },
+    {
+      "name": "en / adjustment / parole / missing",
+      "locale": "en",
+      "raw": {
+        "version": 1,
+        "step": 13,
+        "completed": true,
+        "simulationDate": "2026-12-01",
+        "pathway": "US-FAMILY",
+        "dateOfBirth": "1990-05-01",
+        "family": {
+          "petitioner": "citizen",
+          "relationship": "spouse"
+        },
+        "admission": {
+          "process": "adjustment"
+        },
+        "fees": {
+          "channel": "paper",
+          "hr1": "parole"
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoidXMiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjoxMywiY29tcGxldGVkIjp0cnVlLCJzaW11bGF0aW9uRGF0ZSI6IjIwMjYtMTItMDEiLCJwYXRod2F5IjoiVVMtRkFNSUxZIiwiZGF0ZU9mQmlydGgiOiIxOTkwLTA1LTAxIiwiYWRtaXNzaW9uIjp7InByb2Nlc3MiOiJhZGp1c3RtZW50In0sImZhbWlseSI6eyJwZXRpdGlvbmVyIjoiY2l0aXplbiIsInJlbGF0aW9uc2hpcCI6InNwb3VzZSJ9LCJmZWVzIjp7ImNoYW5uZWwiOiJwYXBlciIsImhyMSI6InBhcm9sZSJ9fX0"
+    },
+    {
+      "name": "en / adjustment / parole / true",
+      "locale": "en",
+      "raw": {
+        "version": 1,
+        "step": 13,
+        "completed": true,
+        "simulationDate": "2026-12-01",
+        "pathway": "US-FAMILY",
+        "dateOfBirth": "1990-05-01",
+        "family": {
+          "petitioner": "citizen",
+          "relationship": "spouse"
+        },
+        "admission": {
+          "process": "adjustment"
+        },
+        "fees": {
+          "channel": "paper",
+          "hr1": "parole",
+          "pendingI485AdvanceParole": true
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoidXMiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjoxMywiY29tcGxldGVkIjp0cnVlLCJzaW11bGF0aW9uRGF0ZSI6IjIwMjYtMTItMDEiLCJwYXRod2F5IjoiVVMtRkFNSUxZIiwiZGF0ZU9mQmlydGgiOiIxOTkwLTA1LTAxIiwiYWRtaXNzaW9uIjp7InByb2Nlc3MiOiJhZGp1c3RtZW50In0sImZhbWlseSI6eyJwZXRpdGlvbmVyIjoiY2l0aXplbiIsInJlbGF0aW9uc2hpcCI6InNwb3VzZSJ9LCJmZWVzIjp7ImNoYW5uZWwiOiJwYXBlciIsImhyMSI6InBhcm9sZSIsInBlbmRpbmdJNDg1QWR2YW5jZVBhcm9sZSI6dHJ1ZX19fQ"
+    },
+    {
+      "name": "en / adjustment / parole / false",
+      "locale": "en",
+      "raw": {
+        "version": 1,
+        "step": 13,
+        "completed": true,
+        "simulationDate": "2026-12-01",
+        "pathway": "US-FAMILY",
+        "dateOfBirth": "1990-05-01",
+        "family": {
+          "petitioner": "citizen",
+          "relationship": "spouse"
+        },
+        "admission": {
+          "process": "adjustment"
+        },
+        "fees": {
+          "channel": "paper",
+          "hr1": "parole",
+          "pendingI485AdvanceParole": false
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoidXMiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjoxMywiY29tcGxldGVkIjp0cnVlLCJzaW11bGF0aW9uRGF0ZSI6IjIwMjYtMTItMDEiLCJwYXRod2F5IjoiVVMtRkFNSUxZIiwiZGF0ZU9mQmlydGgiOiIxOTkwLTA1LTAxIiwiYWRtaXNzaW9uIjp7InByb2Nlc3MiOiJhZGp1c3RtZW50In0sImZhbWlseSI6eyJwZXRpdGlvbmVyIjoiY2l0aXplbiIsInJlbGF0aW9uc2hpcCI6InNwb3VzZSJ9LCJmZWVzIjp7ImNoYW5uZWwiOiJwYXBlciIsImhyMSI6InBhcm9sZSIsInBlbmRpbmdJNDg1QWR2YW5jZVBhcm9sZSI6ZmFsc2V9fX0"
+    },
+    {
+      "name": "en / adjustment / work-initial / true",
+      "locale": "en",
+      "raw": {
+        "version": 1,
+        "step": 13,
+        "completed": true,
+        "simulationDate": "2026-12-01",
+        "pathway": "US-FAMILY",
+        "dateOfBirth": "1990-05-01",
+        "family": {
+          "petitioner": "citizen",
+          "relationship": "spouse"
+        },
+        "admission": {
+          "process": "adjustment"
+        },
+        "fees": {
+          "channel": "paper",
+          "hr1": "work-initial",
+          "hr1FilingOn": "2026-10-15",
+          "pendingI485AdvanceParole": true
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoidXMiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjoxMywiY29tcGxldGVkIjp0cnVlLCJzaW11bGF0aW9uRGF0ZSI6IjIwMjYtMTItMDEiLCJwYXRod2F5IjoiVVMtRkFNSUxZIiwiZGF0ZU9mQmlydGgiOiIxOTkwLTA1LTAxIiwiYWRtaXNzaW9uIjp7InByb2Nlc3MiOiJhZGp1c3RtZW50In0sImZhbWlseSI6eyJwZXRpdGlvbmVyIjoiY2l0aXplbiIsInJlbGF0aW9uc2hpcCI6InNwb3VzZSJ9LCJmZWVzIjp7ImNoYW5uZWwiOiJwYXBlciIsImhyMSI6IndvcmstaW5pdGlhbCIsImhyMUZpbGluZ09uIjoiMjAyNi0xMC0xNSJ9fX0"
+    },
+    {
+      "name": "en / adjustment / asylum-annual / missing",
+      "locale": "en",
+      "raw": {
+        "version": 1,
+        "step": 13,
+        "completed": true,
+        "simulationDate": "2026-12-01",
+        "pathway": "US-FAMILY",
+        "dateOfBirth": "1990-05-01",
+        "family": {
+          "petitioner": "citizen",
+          "relationship": "spouse"
+        },
+        "admission": {
+          "process": "adjustment"
+        },
+        "fees": {
+          "channel": "paper",
+          "hr1": "asylum-annual"
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoidXMiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjoxMywiY29tcGxldGVkIjp0cnVlLCJzaW11bGF0aW9uRGF0ZSI6IjIwMjYtMTItMDEiLCJwYXRod2F5IjoiVVMtRkFNSUxZIiwiZGF0ZU9mQmlydGgiOiIxOTkwLTA1LTAxIiwiYWRtaXNzaW9uIjp7InByb2Nlc3MiOiJhZGp1c3RtZW50In0sImZhbWlseSI6eyJwZXRpdGlvbmVyIjoiY2l0aXplbiIsInJlbGF0aW9uc2hpcCI6InNwb3VzZSJ9LCJmZWVzIjp7ImNoYW5uZWwiOiJwYXBlciIsImhyMSI6ImFzeWx1bS1hbm51YWwifX19"
+    },
+    {
+      "name": "en / consular / no fee selection / missing",
+      "locale": "en",
+      "raw": {
+        "version": 1,
+        "step": 13,
+        "completed": true,
+        "simulationDate": "2026-12-01",
+        "pathway": "US-FAMILY",
+        "dateOfBirth": "1990-05-01",
+        "family": {
+          "petitioner": "citizen",
+          "relationship": "spouse"
+        },
+        "admission": {
+          "process": "consular"
+        },
+        "fees": {
+          "channel": "paper"
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoidXMiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjoxMywiY29tcGxldGVkIjp0cnVlLCJzaW11bGF0aW9uRGF0ZSI6IjIwMjYtMTItMDEiLCJwYXRod2F5IjoiVVMtRkFNSUxZIiwiZGF0ZU9mQmlydGgiOiIxOTkwLTA1LTAxIiwiYWRtaXNzaW9uIjp7InByb2Nlc3MiOiJjb25zdWxhciJ9LCJmYW1pbHkiOnsicGV0aXRpb25lciI6ImNpdGl6ZW4iLCJyZWxhdGlvbnNoaXAiOiJzcG91c2UifSwiZmVlcyI6eyJjaGFubmVsIjoicGFwZXIifX19"
+    },
+    {
+      "name": "en / consular / parole / missing",
+      "locale": "en",
+      "raw": {
+        "version": 1,
+        "step": 13,
+        "completed": true,
+        "simulationDate": "2026-12-01",
+        "pathway": "US-FAMILY",
+        "dateOfBirth": "1990-05-01",
+        "family": {
+          "petitioner": "citizen",
+          "relationship": "spouse"
+        },
+        "admission": {
+          "process": "consular"
+        },
+        "fees": {
+          "channel": "paper",
+          "hr1": "parole"
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoidXMiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjoxMywiY29tcGxldGVkIjp0cnVlLCJzaW11bGF0aW9uRGF0ZSI6IjIwMjYtMTItMDEiLCJwYXRod2F5IjoiVVMtRkFNSUxZIiwiZGF0ZU9mQmlydGgiOiIxOTkwLTA1LTAxIiwiYWRtaXNzaW9uIjp7InByb2Nlc3MiOiJjb25zdWxhciJ9LCJmYW1pbHkiOnsicGV0aXRpb25lciI6ImNpdGl6ZW4iLCJyZWxhdGlvbnNoaXAiOiJzcG91c2UifSwiZmVlcyI6eyJjaGFubmVsIjoicGFwZXIiLCJocjEiOiJwYXJvbGUifX19"
+    },
+    {
+      "name": "en / consular / parole / true",
+      "locale": "en",
+      "raw": {
+        "version": 1,
+        "step": 13,
+        "completed": true,
+        "simulationDate": "2026-12-01",
+        "pathway": "US-FAMILY",
+        "dateOfBirth": "1990-05-01",
+        "family": {
+          "petitioner": "citizen",
+          "relationship": "spouse"
+        },
+        "admission": {
+          "process": "consular"
+        },
+        "fees": {
+          "channel": "paper",
+          "hr1": "parole",
+          "pendingI485AdvanceParole": true
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoidXMiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjoxMywiY29tcGxldGVkIjp0cnVlLCJzaW11bGF0aW9uRGF0ZSI6IjIwMjYtMTItMDEiLCJwYXRod2F5IjoiVVMtRkFNSUxZIiwiZGF0ZU9mQmlydGgiOiIxOTkwLTA1LTAxIiwiYWRtaXNzaW9uIjp7InByb2Nlc3MiOiJjb25zdWxhciJ9LCJmYW1pbHkiOnsicGV0aXRpb25lciI6ImNpdGl6ZW4iLCJyZWxhdGlvbnNoaXAiOiJzcG91c2UifSwiZmVlcyI6eyJjaGFubmVsIjoicGFwZXIiLCJocjEiOiJwYXJvbGUiLCJwZW5kaW5nSTQ4NUFkdmFuY2VQYXJvbGUiOnRydWV9fX0"
+    },
+    {
+      "name": "en / consular / parole / false",
+      "locale": "en",
+      "raw": {
+        "version": 1,
+        "step": 13,
+        "completed": true,
+        "simulationDate": "2026-12-01",
+        "pathway": "US-FAMILY",
+        "dateOfBirth": "1990-05-01",
+        "family": {
+          "petitioner": "citizen",
+          "relationship": "spouse"
+        },
+        "admission": {
+          "process": "consular"
+        },
+        "fees": {
+          "channel": "paper",
+          "hr1": "parole",
+          "pendingI485AdvanceParole": false
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoidXMiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjoxMywiY29tcGxldGVkIjp0cnVlLCJzaW11bGF0aW9uRGF0ZSI6IjIwMjYtMTItMDEiLCJwYXRod2F5IjoiVVMtRkFNSUxZIiwiZGF0ZU9mQmlydGgiOiIxOTkwLTA1LTAxIiwiYWRtaXNzaW9uIjp7InByb2Nlc3MiOiJjb25zdWxhciJ9LCJmYW1pbHkiOnsicGV0aXRpb25lciI6ImNpdGl6ZW4iLCJyZWxhdGlvbnNoaXAiOiJzcG91c2UifSwiZmVlcyI6eyJjaGFubmVsIjoicGFwZXIiLCJocjEiOiJwYXJvbGUiLCJwZW5kaW5nSTQ4NUFkdmFuY2VQYXJvbGUiOmZhbHNlfX19"
+    },
+    {
+      "name": "en / consular / work-initial / true",
+      "locale": "en",
+      "raw": {
+        "version": 1,
+        "step": 13,
+        "completed": true,
+        "simulationDate": "2026-12-01",
+        "pathway": "US-FAMILY",
+        "dateOfBirth": "1990-05-01",
+        "family": {
+          "petitioner": "citizen",
+          "relationship": "spouse"
+        },
+        "admission": {
+          "process": "consular"
+        },
+        "fees": {
+          "channel": "paper",
+          "hr1": "work-initial",
+          "hr1FilingOn": "2026-10-15",
+          "pendingI485AdvanceParole": true
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoidXMiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjoxMywiY29tcGxldGVkIjp0cnVlLCJzaW11bGF0aW9uRGF0ZSI6IjIwMjYtMTItMDEiLCJwYXRod2F5IjoiVVMtRkFNSUxZIiwiZGF0ZU9mQmlydGgiOiIxOTkwLTA1LTAxIiwiYWRtaXNzaW9uIjp7InByb2Nlc3MiOiJjb25zdWxhciJ9LCJmYW1pbHkiOnsicGV0aXRpb25lciI6ImNpdGl6ZW4iLCJyZWxhdGlvbnNoaXAiOiJzcG91c2UifSwiZmVlcyI6eyJjaGFubmVsIjoicGFwZXIiLCJocjEiOiJ3b3JrLWluaXRpYWwiLCJocjFGaWxpbmdPbiI6IjIwMjYtMTAtMTUifX19"
+    },
+    {
+      "name": "en / consular / asylum-annual / missing",
+      "locale": "en",
+      "raw": {
+        "version": 1,
+        "step": 13,
+        "completed": true,
+        "simulationDate": "2026-12-01",
+        "pathway": "US-FAMILY",
+        "dateOfBirth": "1990-05-01",
+        "family": {
+          "petitioner": "citizen",
+          "relationship": "spouse"
+        },
+        "admission": {
+          "process": "consular"
+        },
+        "fees": {
+          "channel": "paper",
+          "hr1": "asylum-annual"
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoidXMiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjoxMywiY29tcGxldGVkIjp0cnVlLCJzaW11bGF0aW9uRGF0ZSI6IjIwMjYtMTItMDEiLCJwYXRod2F5IjoiVVMtRkFNSUxZIiwiZGF0ZU9mQmlydGgiOiIxOTkwLTA1LTAxIiwiYWRtaXNzaW9uIjp7InByb2Nlc3MiOiJjb25zdWxhciJ9LCJmYW1pbHkiOnsicGV0aXRpb25lciI6ImNpdGl6ZW4iLCJyZWxhdGlvbnNoaXAiOiJzcG91c2UifSwiZmVlcyI6eyJjaGFubmVsIjoicGFwZXIiLCJocjEiOiJhc3lsdW0tYW5udWFsIn19fQ"
+    },
+    {
+      "name": "zh-CN / adjustment / no fee selection / missing",
+      "locale": "zh-CN",
+      "raw": {
+        "version": 1,
+        "step": 13,
+        "completed": true,
+        "simulationDate": "2026-12-01",
+        "pathway": "US-FAMILY",
+        "dateOfBirth": "1990-05-01",
+        "family": {
+          "petitioner": "citizen",
+          "relationship": "spouse"
+        },
+        "admission": {
+          "process": "adjustment"
+        },
+        "fees": {
+          "channel": "paper"
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoidXMiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjoxMywiY29tcGxldGVkIjp0cnVlLCJzaW11bGF0aW9uRGF0ZSI6IjIwMjYtMTItMDEiLCJwYXRod2F5IjoiVVMtRkFNSUxZIiwiZGF0ZU9mQmlydGgiOiIxOTkwLTA1LTAxIiwiYWRtaXNzaW9uIjp7InByb2Nlc3MiOiJhZGp1c3RtZW50In0sImZhbWlseSI6eyJwZXRpdGlvbmVyIjoiY2l0aXplbiIsInJlbGF0aW9uc2hpcCI6InNwb3VzZSJ9LCJmZWVzIjp7ImNoYW5uZWwiOiJwYXBlciJ9fX0"
+    },
+    {
+      "name": "zh-CN / adjustment / parole / missing",
+      "locale": "zh-CN",
+      "raw": {
+        "version": 1,
+        "step": 13,
+        "completed": true,
+        "simulationDate": "2026-12-01",
+        "pathway": "US-FAMILY",
+        "dateOfBirth": "1990-05-01",
+        "family": {
+          "petitioner": "citizen",
+          "relationship": "spouse"
+        },
+        "admission": {
+          "process": "adjustment"
+        },
+        "fees": {
+          "channel": "paper",
+          "hr1": "parole"
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoidXMiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjoxMywiY29tcGxldGVkIjp0cnVlLCJzaW11bGF0aW9uRGF0ZSI6IjIwMjYtMTItMDEiLCJwYXRod2F5IjoiVVMtRkFNSUxZIiwiZGF0ZU9mQmlydGgiOiIxOTkwLTA1LTAxIiwiYWRtaXNzaW9uIjp7InByb2Nlc3MiOiJhZGp1c3RtZW50In0sImZhbWlseSI6eyJwZXRpdGlvbmVyIjoiY2l0aXplbiIsInJlbGF0aW9uc2hpcCI6InNwb3VzZSJ9LCJmZWVzIjp7ImNoYW5uZWwiOiJwYXBlciIsImhyMSI6InBhcm9sZSJ9fX0"
+    },
+    {
+      "name": "zh-CN / adjustment / parole / true",
+      "locale": "zh-CN",
+      "raw": {
+        "version": 1,
+        "step": 13,
+        "completed": true,
+        "simulationDate": "2026-12-01",
+        "pathway": "US-FAMILY",
+        "dateOfBirth": "1990-05-01",
+        "family": {
+          "petitioner": "citizen",
+          "relationship": "spouse"
+        },
+        "admission": {
+          "process": "adjustment"
+        },
+        "fees": {
+          "channel": "paper",
+          "hr1": "parole",
+          "pendingI485AdvanceParole": true
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoidXMiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjoxMywiY29tcGxldGVkIjp0cnVlLCJzaW11bGF0aW9uRGF0ZSI6IjIwMjYtMTItMDEiLCJwYXRod2F5IjoiVVMtRkFNSUxZIiwiZGF0ZU9mQmlydGgiOiIxOTkwLTA1LTAxIiwiYWRtaXNzaW9uIjp7InByb2Nlc3MiOiJhZGp1c3RtZW50In0sImZhbWlseSI6eyJwZXRpdGlvbmVyIjoiY2l0aXplbiIsInJlbGF0aW9uc2hpcCI6InNwb3VzZSJ9LCJmZWVzIjp7ImNoYW5uZWwiOiJwYXBlciIsImhyMSI6InBhcm9sZSIsInBlbmRpbmdJNDg1QWR2YW5jZVBhcm9sZSI6dHJ1ZX19fQ"
+    },
+    {
+      "name": "zh-CN / adjustment / parole / false",
+      "locale": "zh-CN",
+      "raw": {
+        "version": 1,
+        "step": 13,
+        "completed": true,
+        "simulationDate": "2026-12-01",
+        "pathway": "US-FAMILY",
+        "dateOfBirth": "1990-05-01",
+        "family": {
+          "petitioner": "citizen",
+          "relationship": "spouse"
+        },
+        "admission": {
+          "process": "adjustment"
+        },
+        "fees": {
+          "channel": "paper",
+          "hr1": "parole",
+          "pendingI485AdvanceParole": false
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoidXMiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjoxMywiY29tcGxldGVkIjp0cnVlLCJzaW11bGF0aW9uRGF0ZSI6IjIwMjYtMTItMDEiLCJwYXRod2F5IjoiVVMtRkFNSUxZIiwiZGF0ZU9mQmlydGgiOiIxOTkwLTA1LTAxIiwiYWRtaXNzaW9uIjp7InByb2Nlc3MiOiJhZGp1c3RtZW50In0sImZhbWlseSI6eyJwZXRpdGlvbmVyIjoiY2l0aXplbiIsInJlbGF0aW9uc2hpcCI6InNwb3VzZSJ9LCJmZWVzIjp7ImNoYW5uZWwiOiJwYXBlciIsImhyMSI6InBhcm9sZSIsInBlbmRpbmdJNDg1QWR2YW5jZVBhcm9sZSI6ZmFsc2V9fX0"
+    },
+    {
+      "name": "zh-CN / adjustment / work-initial / true",
+      "locale": "zh-CN",
+      "raw": {
+        "version": 1,
+        "step": 13,
+        "completed": true,
+        "simulationDate": "2026-12-01",
+        "pathway": "US-FAMILY",
+        "dateOfBirth": "1990-05-01",
+        "family": {
+          "petitioner": "citizen",
+          "relationship": "spouse"
+        },
+        "admission": {
+          "process": "adjustment"
+        },
+        "fees": {
+          "channel": "paper",
+          "hr1": "work-initial",
+          "hr1FilingOn": "2026-10-15",
+          "pendingI485AdvanceParole": true
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoidXMiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjoxMywiY29tcGxldGVkIjp0cnVlLCJzaW11bGF0aW9uRGF0ZSI6IjIwMjYtMTItMDEiLCJwYXRod2F5IjoiVVMtRkFNSUxZIiwiZGF0ZU9mQmlydGgiOiIxOTkwLTA1LTAxIiwiYWRtaXNzaW9uIjp7InByb2Nlc3MiOiJhZGp1c3RtZW50In0sImZhbWlseSI6eyJwZXRpdGlvbmVyIjoiY2l0aXplbiIsInJlbGF0aW9uc2hpcCI6InNwb3VzZSJ9LCJmZWVzIjp7ImNoYW5uZWwiOiJwYXBlciIsImhyMSI6IndvcmstaW5pdGlhbCIsImhyMUZpbGluZ09uIjoiMjAyNi0xMC0xNSJ9fX0"
+    },
+    {
+      "name": "zh-CN / adjustment / asylum-annual / missing",
+      "locale": "zh-CN",
+      "raw": {
+        "version": 1,
+        "step": 13,
+        "completed": true,
+        "simulationDate": "2026-12-01",
+        "pathway": "US-FAMILY",
+        "dateOfBirth": "1990-05-01",
+        "family": {
+          "petitioner": "citizen",
+          "relationship": "spouse"
+        },
+        "admission": {
+          "process": "adjustment"
+        },
+        "fees": {
+          "channel": "paper",
+          "hr1": "asylum-annual"
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoidXMiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjoxMywiY29tcGxldGVkIjp0cnVlLCJzaW11bGF0aW9uRGF0ZSI6IjIwMjYtMTItMDEiLCJwYXRod2F5IjoiVVMtRkFNSUxZIiwiZGF0ZU9mQmlydGgiOiIxOTkwLTA1LTAxIiwiYWRtaXNzaW9uIjp7InByb2Nlc3MiOiJhZGp1c3RtZW50In0sImZhbWlseSI6eyJwZXRpdGlvbmVyIjoiY2l0aXplbiIsInJlbGF0aW9uc2hpcCI6InNwb3VzZSJ9LCJmZWVzIjp7ImNoYW5uZWwiOiJwYXBlciIsImhyMSI6ImFzeWx1bS1hbm51YWwifX19"
+    },
+    {
+      "name": "zh-CN / consular / no fee selection / missing",
+      "locale": "zh-CN",
+      "raw": {
+        "version": 1,
+        "step": 13,
+        "completed": true,
+        "simulationDate": "2026-12-01",
+        "pathway": "US-FAMILY",
+        "dateOfBirth": "1990-05-01",
+        "family": {
+          "petitioner": "citizen",
+          "relationship": "spouse"
+        },
+        "admission": {
+          "process": "consular"
+        },
+        "fees": {
+          "channel": "paper"
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoidXMiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjoxMywiY29tcGxldGVkIjp0cnVlLCJzaW11bGF0aW9uRGF0ZSI6IjIwMjYtMTItMDEiLCJwYXRod2F5IjoiVVMtRkFNSUxZIiwiZGF0ZU9mQmlydGgiOiIxOTkwLTA1LTAxIiwiYWRtaXNzaW9uIjp7InByb2Nlc3MiOiJjb25zdWxhciJ9LCJmYW1pbHkiOnsicGV0aXRpb25lciI6ImNpdGl6ZW4iLCJyZWxhdGlvbnNoaXAiOiJzcG91c2UifSwiZmVlcyI6eyJjaGFubmVsIjoicGFwZXIifX19"
+    },
+    {
+      "name": "zh-CN / consular / parole / missing",
+      "locale": "zh-CN",
+      "raw": {
+        "version": 1,
+        "step": 13,
+        "completed": true,
+        "simulationDate": "2026-12-01",
+        "pathway": "US-FAMILY",
+        "dateOfBirth": "1990-05-01",
+        "family": {
+          "petitioner": "citizen",
+          "relationship": "spouse"
+        },
+        "admission": {
+          "process": "consular"
+        },
+        "fees": {
+          "channel": "paper",
+          "hr1": "parole"
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoidXMiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjoxMywiY29tcGxldGVkIjp0cnVlLCJzaW11bGF0aW9uRGF0ZSI6IjIwMjYtMTItMDEiLCJwYXRod2F5IjoiVVMtRkFNSUxZIiwiZGF0ZU9mQmlydGgiOiIxOTkwLTA1LTAxIiwiYWRtaXNzaW9uIjp7InByb2Nlc3MiOiJjb25zdWxhciJ9LCJmYW1pbHkiOnsicGV0aXRpb25lciI6ImNpdGl6ZW4iLCJyZWxhdGlvbnNoaXAiOiJzcG91c2UifSwiZmVlcyI6eyJjaGFubmVsIjoicGFwZXIiLCJocjEiOiJwYXJvbGUifX19"
+    },
+    {
+      "name": "zh-CN / consular / parole / true",
+      "locale": "zh-CN",
+      "raw": {
+        "version": 1,
+        "step": 13,
+        "completed": true,
+        "simulationDate": "2026-12-01",
+        "pathway": "US-FAMILY",
+        "dateOfBirth": "1990-05-01",
+        "family": {
+          "petitioner": "citizen",
+          "relationship": "spouse"
+        },
+        "admission": {
+          "process": "consular"
+        },
+        "fees": {
+          "channel": "paper",
+          "hr1": "parole",
+          "pendingI485AdvanceParole": true
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoidXMiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjoxMywiY29tcGxldGVkIjp0cnVlLCJzaW11bGF0aW9uRGF0ZSI6IjIwMjYtMTItMDEiLCJwYXRod2F5IjoiVVMtRkFNSUxZIiwiZGF0ZU9mQmlydGgiOiIxOTkwLTA1LTAxIiwiYWRtaXNzaW9uIjp7InByb2Nlc3MiOiJjb25zdWxhciJ9LCJmYW1pbHkiOnsicGV0aXRpb25lciI6ImNpdGl6ZW4iLCJyZWxhdGlvbnNoaXAiOiJzcG91c2UifSwiZmVlcyI6eyJjaGFubmVsIjoicGFwZXIiLCJocjEiOiJwYXJvbGUiLCJwZW5kaW5nSTQ4NUFkdmFuY2VQYXJvbGUiOnRydWV9fX0"
+    },
+    {
+      "name": "zh-CN / consular / parole / false",
+      "locale": "zh-CN",
+      "raw": {
+        "version": 1,
+        "step": 13,
+        "completed": true,
+        "simulationDate": "2026-12-01",
+        "pathway": "US-FAMILY",
+        "dateOfBirth": "1990-05-01",
+        "family": {
+          "petitioner": "citizen",
+          "relationship": "spouse"
+        },
+        "admission": {
+          "process": "consular"
+        },
+        "fees": {
+          "channel": "paper",
+          "hr1": "parole",
+          "pendingI485AdvanceParole": false
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoidXMiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjoxMywiY29tcGxldGVkIjp0cnVlLCJzaW11bGF0aW9uRGF0ZSI6IjIwMjYtMTItMDEiLCJwYXRod2F5IjoiVVMtRkFNSUxZIiwiZGF0ZU9mQmlydGgiOiIxOTkwLTA1LTAxIiwiYWRtaXNzaW9uIjp7InByb2Nlc3MiOiJjb25zdWxhciJ9LCJmYW1pbHkiOnsicGV0aXRpb25lciI6ImNpdGl6ZW4iLCJyZWxhdGlvbnNoaXAiOiJzcG91c2UifSwiZmVlcyI6eyJjaGFubmVsIjoicGFwZXIiLCJocjEiOiJwYXJvbGUiLCJwZW5kaW5nSTQ4NUFkdmFuY2VQYXJvbGUiOmZhbHNlfX19"
+    },
+    {
+      "name": "zh-CN / consular / work-initial / true",
+      "locale": "zh-CN",
+      "raw": {
+        "version": 1,
+        "step": 13,
+        "completed": true,
+        "simulationDate": "2026-12-01",
+        "pathway": "US-FAMILY",
+        "dateOfBirth": "1990-05-01",
+        "family": {
+          "petitioner": "citizen",
+          "relationship": "spouse"
+        },
+        "admission": {
+          "process": "consular"
+        },
+        "fees": {
+          "channel": "paper",
+          "hr1": "work-initial",
+          "hr1FilingOn": "2026-10-15",
+          "pendingI485AdvanceParole": true
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoidXMiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjoxMywiY29tcGxldGVkIjp0cnVlLCJzaW11bGF0aW9uRGF0ZSI6IjIwMjYtMTItMDEiLCJwYXRod2F5IjoiVVMtRkFNSUxZIiwiZGF0ZU9mQmlydGgiOiIxOTkwLTA1LTAxIiwiYWRtaXNzaW9uIjp7InByb2Nlc3MiOiJjb25zdWxhciJ9LCJmYW1pbHkiOnsicGV0aXRpb25lciI6ImNpdGl6ZW4iLCJyZWxhdGlvbnNoaXAiOiJzcG91c2UifSwiZmVlcyI6eyJjaGFubmVsIjoicGFwZXIiLCJocjEiOiJ3b3JrLWluaXRpYWwiLCJocjFGaWxpbmdPbiI6IjIwMjYtMTAtMTUifX19"
+    },
+    {
+      "name": "zh-CN / consular / asylum-annual / missing",
+      "locale": "zh-CN",
+      "raw": {
+        "version": 1,
+        "step": 13,
+        "completed": true,
+        "simulationDate": "2026-12-01",
+        "pathway": "US-FAMILY",
+        "dateOfBirth": "1990-05-01",
+        "family": {
+          "petitioner": "citizen",
+          "relationship": "spouse"
+        },
+        "admission": {
+          "process": "consular"
+        },
+        "fees": {
+          "channel": "paper",
+          "hr1": "asylum-annual"
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoidXMiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjoxMywiY29tcGxldGVkIjp0cnVlLCJzaW11bGF0aW9uRGF0ZSI6IjIwMjYtMTItMDEiLCJwYXRod2F5IjoiVVMtRkFNSUxZIiwiZGF0ZU9mQmlydGgiOiIxOTkwLTA1LTAxIiwiYWRtaXNzaW9uIjp7InByb2Nlc3MiOiJjb25zdWxhciJ9LCJmYW1pbHkiOnsicGV0aXRpb25lciI6ImNpdGl6ZW4iLCJyZWxhdGlvbnNoaXAiOiJzcG91c2UifSwiZmVlcyI6eyJjaGFubmVsIjoicGFwZXIiLCJocjEiOiJhc3lsdW0tYW5udWFsIn19fQ"
+    }
+  ],
+  "game": {
+    "saveKey": "us-immigration-life-v3:spouse",
+    "save": {
+      "version": 3,
+      "characterId": "spouse",
+      "seed": 4,
+      "locale": "en",
+      "year": 2,
+      "quarter": 4,
+      "date": "2027-12-01",
+      "timeline": {
+        "dateOfBirth": "1995-09-02",
+        "permanentResident": "2025-09-15",
+        "conditional": "marriage",
+        "stateResidenceFrom": "2025-09-15",
+        "marriage": {
+          "married": "2024-05-18",
+          "spouseCitizenSince": "1991-11-03"
+        },
+        "trips": [],
+        "naturalization": {
+          "lawfulAdmission": "barred",
+          "removalProcess": "none",
+          "residenceThroughOath": true,
+          "english": "preparing",
+          "civics": "preparing",
+          "disability": {
+            "requested": false
+          },
+          "goodMoralCharacter": "cleared",
+          "murderConviction": false,
+          "aggravatedFelonyConvictedOn": "none",
+          "persecutionBar": false,
+          "statutoryPeriodCrime": {
+            "unclassifiedRecord": false,
+            "cimtCount": 0,
+            "convictionCount": 0,
+            "combinedSentenceMonths": 0,
+            "confinementDays": 0,
+            "controlledSubstance": "none",
+            "duiCount": 0
+          },
+          "otherGmcBar": "cleared",
+          "falseOralTestimony": false,
+          "benefitsAndSupport": "clear",
+          "constitutionalAttachment": true,
+          "party": {
+            "membership": "none"
+          },
+          "selectiveService": "not-required",
+          "warDesertionOrAlienageExemption": "cleared",
+          "oath": "willing",
+          "titlesRenounced": true,
+          "truthfulApplication": true,
+          "spouse": {
+            "validMarriage": true,
+            "livedTogetherRequiredPeriod": "cleared",
+            "spouseCitizenRequiredPeriod": true,
+            "marriageAndCitizenshipThroughOath": true
+          }
+        },
+        "conditions": {
+          "marriage": {
+            "marriedOn": "2024-05-18",
+            "bonaFide": "cleared",
+            "improperConsideration": false,
+            "filing": "joint",
+            "spouseJoins": true,
+            "finalRemovalOrder": false,
+            "lateFilingExcuse": "barred"
+          }
+        },
+        "travel": {
+          "registration": "registered",
+          "carryingEvidence": true,
+          "cardExpiresOn": "2027-09-15",
+          "otherReplacementGround": false,
+          "replacementFiledOn": "not-filed",
+          "admissionTriggers": "none",
+          "deportability": "cleared",
+          "returnDocument": "green-card",
+          "documentValidAtReturn": true,
+          "abandonment": "cleared",
+          "admission": {
+            "classAHealth": "cleared",
+            "vaccines": "cleared",
+            "medicalEvidence": "cleared",
+            "publicChargeExempt": false,
+            "publicCharge": "cleared",
+            "benefits": "none",
+            "crime": {
+              "unclassifiedRecord": false,
+              "cimtCount": 0,
+              "convictionCount": 0,
+              "combinedSentenceMonths": 0,
+              "confinementDays": 0,
+              "controlledSubstance": "none",
+              "duiCount": 0
+            },
+            "criminalOtherGround": "cleared",
+            "drugTraffickingBar": false,
+            "securityGround": "clear",
+            "party": {
+              "membership": "none"
+            },
+            "immigrationFraud": false,
+            "falseCitizenship": false,
+            "unlawfulDeparture": "none",
+            "unlawfulReentryBar": false,
+            "otherInadmissibility": "cleared"
+          }
+        },
+        "fees": {
+          "channel": "paper",
+          "relief": "none"
+        },
+        "annualIncomeUsd": 106000,
+        "moves": [],
+        "filed": {}
+      },
+      "stats": {
+        "money": 15260,
+        "mood": 10,
+        "health": 46,
+        "english": 28,
+        "career": 16
+      },
+      "dayNumber": 21,
+      "day": {
+        "index": 2,
+        "kind": "special",
+        "date": "2027-10-31",
+        "minute": 420,
+        "weather": "cloudy",
+        "festival": "halloween",
+        "place": "home",
+        "done": [],
+        "talked": [],
+        "gifted": [],
+        "deliveries": []
+      },
+      "inventory": {},
+      "lifeRecords": {
+        "fish": [],
+        "dishes": [],
+        "harvests": []
+      },
+      "friendship": {
+        "dolores": 9,
+        "frank": 0,
+        "angela": 0,
+        "minh": 0,
+        "danny": 0,
+        "fatima": 0,
+        "jayden": 0,
+        "marcus": 5
+      },
+      "plots": [],
+      "heard": [],
+      "flags": [
+        "i751-planned",
+        "quarter-board-street-sweeping",
+        "quarter-board-block-party",
+        "quarter-board-garden-workday"
+      ],
+      "firedEvents": [
+        "opening-spouse",
+        "us-voter-form",
+        "us-heat-wave",
+        "sp-marriage-folder",
+        "us-street-sweeping",
+        "us-l-delay",
+        "us-thunderstorm",
+        "sp-card-deadline",
+        "system-homesick",
+        "sp-dumpling-shift"
+      ],
+      "eventQueue": [],
+      "randomState": 1192153847,
+      "log": [
+        {
+          "year": 1,
+          "quarter": 2,
+          "kind": "event",
+          "id": "opening-spouse",
+          "choiceId": "shop",
+          "text": {
+            "zhCN": "湖湾的早晨：先去饺子馆报到",
+            "en": "Morning in Lakebend: Head to the dumpling shop first"
+          },
+          "statDeltas": {
+            "career": 2
+          }
+        },
+        {
+          "year": 1,
+          "quarter": 2,
+          "kind": "event",
+          "id": "us-voter-form",
+          "choiceId": "no",
+          "text": {
+            "zhCN": "驾照窗口的问题：选“否”，你还不是公民",
+            "en": "A question at the license counter: Choose “No” — you’re not a citizen yet"
+          },
+          "statDeltas": {
+            "mood": 2
+          }
+        },
+        {
+          "year": 1,
+          "quarter": 2,
+          "kind": "quarter",
+          "id": "quarter",
+          "text": {
+            "zhCN": "工资到账，账单付清，窗外又换了一季。",
+            "en": "Pay arrives, bills go out, and another season passes outside."
+          },
+          "statDeltas": {
+            "money": 1500,
+            "mood": -16,
+            "health": -8,
+            "english": -1,
+            "career": -1
+          },
+          "wellbeing": [
+            {
+              "source": "seasonWear",
+              "mood": -16,
+              "health": -8
+            }
+          ],
+          "clearedPlots": 0
+        },
+        {
+          "year": 1,
+          "quarter": 3,
+          "kind": "event",
+          "id": "us-heat-wave",
+          "choiceId": "library",
+          "text": {
+            "zhCN": "热浪：带上题卡去图书馆蹭冷气",
+            "en": "Heat wave: Take your flashcards to the cool library"
+          },
+          "statDeltas": {
+            "health": 1,
+            "english": 1
+          }
+        },
+        {
+          "year": 1,
+          "quarter": 3,
+          "kind": "quarter",
+          "id": "quarter",
+          "text": {
+            "zhCN": "工资到账，账单付清，窗外又换了一季。",
+            "en": "Pay arrives, bills go out, and another season passes outside."
+          },
+          "statDeltas": {
+            "money": 1500,
+            "mood": -15,
+            "health": -6
+          },
+          "wellbeing": [
+            {
+              "source": "seasonWear",
+              "mood": -15,
+              "health": -6
+            }
+          ],
+          "clearedPlots": 0
+        },
+        {
+          "year": 1,
+          "quarter": 4,
+          "kind": "event",
+          "id": "sp-marriage-folder",
+          "choiceId": "sort",
+          "text": {
+            "zhCN": "一起生活的证据：按月份排，顺便挑几张好看的照片",
+            "en": "Proof of a life together: Sort by month and pick the nicest photos"
+          },
+          "statDeltas": {
+            "mood": 4
+          }
+        },
+        {
+          "year": 1,
+          "quarter": 4,
+          "kind": "quarter",
+          "id": "quarter",
+          "text": {
+            "zhCN": "工资到账，账单付清，窗外又换了一季。",
+            "en": "Pay arrives, bills go out, and another season passes outside."
+          },
+          "statDeltas": {
+            "money": 1500,
+            "mood": -15,
+            "health": -6,
+            "english": -1,
+            "career": -1
+          },
+          "wellbeing": [
+            {
+              "source": "seasonWear",
+              "mood": -15,
+              "health": -6
+            }
+          ],
+          "clearedPlots": 0
+        },
+        {
+          "year": 1,
+          "quarter": 1,
+          "kind": "event",
+          "id": "us-street-sweeping",
+          "choiceId": "knock",
+          "text": {
+            "zhCN": "扫街日：帮忙去敲车主的门",
+            "en": "Street sweeping day: Help knock on the owner’s door"
+          },
+          "statDeltas": {
+            "mood": 2
+          }
+        },
+        {
+          "year": 1,
+          "quarter": 1,
+          "kind": "quarter",
+          "id": "quarter",
+          "text": {
+            "zhCN": "工资到账，账单付清，窗外又换了一季。",
+            "en": "Pay arrives, bills go out, and another season passes outside."
+          },
+          "statDeltas": {
+            "money": 1500,
+            "mood": -15,
+            "health": -6
+          },
+          "wellbeing": [
+            {
+              "source": "seasonWear",
+              "mood": -15,
+              "health": -6
+            }
+          ],
+          "clearedPlots": 0
+        },
+        {
+          "year": 2,
+          "quarter": 2,
+          "kind": "event",
+          "id": "us-l-delay",
+          "choiceId": "wait",
+          "text": {
+            "zhCN": "高架车晚点：戴上耳机听一集公民题播客",
+            "en": "The L is running late: Put on a civics podcast and wait"
+          },
+          "statDeltas": {
+            "mood": 1,
+            "english": 1
+          }
+        },
+        {
+          "year": 2,
+          "quarter": 2,
+          "kind": "quarter",
+          "id": "quarter",
+          "text": {
+            "zhCN": "工资到账，账单付清，窗外又换了一季。",
+            "en": "Pay arrives, bills go out, and another season passes outside."
+          },
+          "statDeltas": {
+            "money": 900,
+            "mood": -15,
+            "health": -6,
+            "english": -1,
+            "career": -1
+          },
+          "wellbeing": [
+            {
+              "source": "seasonWear",
+              "mood": -15,
+              "health": -6
+            }
+          ],
+          "clearedPlots": 0
+        },
+        {
+          "year": 2,
+          "quarter": 3,
+          "kind": "event",
+          "id": "us-thunderstorm",
+          "choiceId": "share",
+          "text": {
+            "zhCN": "雷阵雨：把快化的东西分给邻居",
+            "en": "Thunderstorm: Share the melting food with the neighbors"
+          },
+          "statDeltas": {
+            "mood": 3
+          }
+        },
+        {
+          "year": 2,
+          "quarter": 3,
+          "kind": "event",
+          "id": "sp-card-deadline",
+          "choiceId": "plan",
+          "text": {
+            "zhCN": "条件绿卡上的日期：窗口一开就去联邦大楼寄",
+            "en": "The date on the conditional card: Mail it from the Federal Building as soon as the window opens"
+          },
+          "statDeltas": {
+            "mood": 3
+          }
+        },
+        {
+          "year": 2,
+          "quarter": 3,
+          "kind": "quarter",
+          "id": "quarter",
+          "text": {
+            "zhCN": "工资到账，账单付清，窗外又换了一季。",
+            "en": "Pay arrives, bills go out, and another season passes outside."
+          },
+          "statDeltas": {
+            "money": 900,
+            "mood": -9,
+            "health": -6
+          },
+          "wellbeing": [
+            {
+              "source": "seasonWear",
+              "mood": -9,
+              "health": -6
+            }
+          ],
+          "clearedPlots": 0
+        },
+        {
+          "year": 2,
+          "quarter": 4,
+          "kind": "event",
+          "id": "system-homesick",
+          "choiceId": "call",
+          "text": {
+            "zhCN": "想家：打视频电话回家",
+            "en": "Homesick: Video-call home"
+          },
+          "statDeltas": {
+            "mood": 25
+          }
+        },
+        {
+          "year": 2,
+          "quarter": 4,
+          "kind": "event",
+          "id": "sp-dumpling-shift",
+          "choiceId": "yes",
+          "text": {
+            "zhCN": "饺子馆早班：答应，早班加钱",
+            "en": "Early shift at the dumpling shop: Say yes for the early-shift pay"
+          },
+          "statDeltas": {
+            "money": 60,
+            "health": -2,
+            "career": 2
+          }
+        },
+        {
+          "year": 2,
+          "quarter": 4,
+          "kind": "quarter",
+          "id": "quarter",
+          "text": {
+            "zhCN": "工资到账，账单付清，窗外又换了一季。",
+            "en": "Pay arrives, bills go out, and another season passes outside."
+          },
+          "statDeltas": {
+            "money": 900,
+            "mood": -15,
+            "health": -6,
+            "english": -1,
+            "career": -1
+          },
+          "wellbeing": [
+            {
+              "source": "seasonWear",
+              "mood": -15,
+              "health": -6
+            }
+          ],
+          "clearedPlots": 0
+        },
+        {
+          "year": 2,
+          "quarter": 4,
+          "kind": "ending",
+          "id": "overstayed",
+          "text": {
+            "zhCN": "条件绿卡两周年之前没有递交 I-751，条件永久居民身份就此终止，这段湖湾生活在这里结束。\n下一局可以留意顶栏的剩余月数，窗口一开就去联邦大楼寄出 I-751。",
+            "en": "No I-751 was filed before the conditional card’s second anniversary, so conditional residence ended, and so does this game.\nNext time, watch the months left in the top bar and mail the I-751 from the Federal Building as soon as the window opens."
+          }
+        }
+      ],
+      "result": {
+        "policyAsOf": "2026-11-23",
+        "columns": [
+          {
+            "id": "us.current-law-2026-11",
+            "title": "Current U.S. rules",
+            "pathways": [
+              {
+                "id": "US-CONDITIONS",
+                "title": "Removal of conditions on residence",
+                "status": "NOT_MET",
+                "approvalStatus": "NOT_MET",
+                "summary": "At least one applicable requirement is unmet.",
+                "checks": [
+                  {
+                    "id": "US-TIME-CONDITIONS-FILING",
+                    "title": "Removal of conditions filing period",
+                    "status": "NOT_MET",
+                    "explanation": "The answers indicate this requirement is unmet.",
+                    "sources": [
+                      {
+                        "srcId": "SRC-079",
+                        "locator": "8 U.S.C. 1186a(d)(2)(A)",
+                        "url": "https://uscode.house.gov/us/usc/t8/s1186a/"
+                      },
+                      {
+                        "srcId": "SRC-079",
+                        "locator": "8 U.S.C. 1186b(d)(2)(A)(i)",
+                        "url": "https://uscode.house.gov/us/usc/t8/s1186b/"
+                      },
+                      {
+                        "srcId": "SRC-080",
+                        "locator": "8 CFR 216.4(a)(1)",
+                        "url": "https://www.ecfr.gov/api/versioner/v1/full/2026-11-19/title-8.xml?part=216"
+                      },
+                      {
+                        "srcId": "SRC-080",
+                        "locator": "8 CFR 216.6(a)(1)(i)",
+                        "url": "https://www.ecfr.gov/api/versioner/v1/full/2026-11-19/title-8.xml?part=216"
+                      },
+                      {
+                        "srcId": "SRC-082",
+                        "locator": "When to File Your Petition to Remove Conditions"
+                      },
+                      {
+                        "srcId": "SRC-081",
+                        "locator": "Vol 1 Part B Ch 6(E)",
+                        "url": "https://www.uscis.gov/policy-manual/volume-1-part-b-chapter-6"
+                      },
+                      {
+                        "srcId": "SRC-079",
+                        "locator": "5 U.S.C. 6103",
+                        "url": "https://uscode.house.gov/us/usc/t5/s6103/"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "US-CONDITIONS-SPECIAL-TIMING",
+                    "title": "Separate, waiver or excused late filing",
+                    "status": "NOT_MET",
+                    "explanation": "The answers indicate this requirement is unmet.",
+                    "sources": [
+                      {
+                        "srcId": "SRC-079",
+                        "locator": "8 U.S.C. § 1186a(c)(1), (c)(4), (d)(2)",
+                        "url": "https://uscode.house.gov/us/usc/t8/s1186a/"
+                      },
+                      {
+                        "srcId": "SRC-297",
+                        "locator": "USCIS-PM 6.I.3",
+                        "url": "https://www.uscis.gov/policy-manual/volume-6-part-i-chapter-3"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "US-C15-BONA-FIDE-MARRIAGE",
+                    "title": "Conditional residence and bona fide marriage",
+                    "status": "MET",
+                    "explanation": "The answers indicate this requirement is met.",
+                    "sources": [
+                      {
+                        "srcId": "SRC-079",
+                        "locator": "8 U.S.C. § 1186a(a), (d)",
+                        "url": "https://uscode.house.gov/us/usc/t8/s1186a/"
+                      },
+                      {
+                        "srcId": "SRC-297",
+                        "locator": "USCIS-PM 6.I.2",
+                        "url": "https://www.uscis.gov/policy-manual/volume-6-part-i-chapter-2"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "US-C16-I751-FILING",
+                    "title": "I-751 joint filing, separate child petition or waiver",
+                    "status": "UNKNOWN",
+                    "explanation": "Death, final divorce or annulment, battery or extreme cruelty, and extreme hardship arising during conditional residence have distinct evidence requirements.",
+                    "sources": [
+                      {
+                        "srcId": "SRC-079",
+                        "locator": "8 U.S.C. § 1186a(c)(1), (c)(4), (d)(2)",
+                        "url": "https://uscode.house.gov/us/usc/t8/s1186a/"
+                      },
+                      {
+                        "srcId": "SRC-297",
+                        "locator": "USCIS-PM 6.I.3",
+                        "url": "https://www.uscis.gov/policy-manual/volume-6-part-i-chapter-3"
+                      }
+                    ],
+                    "filingStatus": "MET",
+                    "pendingDetails": [
+                      "PD-274"
+                    ]
+                  },
+                  {
+                    "id": "US-C44-I751",
+                    "title": "I-751 fee",
+                    "status": "MET",
+                    "explanation": "Scheduled form fee: USD 750.",
+                    "sources": [
+                      {
+                        "srcId": "SRC-316",
+                        "locator": "Form G-1055 edition 11/30/26, form number rows and Appendix B (prior rates: edition 11/19/26)"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "US-C45-FEE-RELIEF",
+                    "title": "Fee relief and H.R. 1 additional fees",
+                    "status": "MET",
+                    "explanation": "For eligible forms, I-912 can use means-tested benefits, household income at or below 150% of the poverty guideline, or extreme financial hardship. The paper N-400 reduced fee uses 400%. Check statutory exceptions separately for H.R. 1 fees.",
+                    "sources": [
+                      {
+                        "srcId": "SRC-316",
+                        "locator": "8 CFR 106.2(b), 106.3; Form I-912 Instructions, Who May File",
+                        "url": "https://www.uscis.gov/sites/default/files/document/forms/i-912instr.pdf"
+                      },
+                      {
+                        "srcId": "SRC-319",
+                        "locator": "91 FR 22952 and 91 FR 62541, DATES and fee tables"
+                      }
+                    ]
+                  }
+                ],
+                "assumptions": [
+                  "The last day is taken as the day before the second anniversary; whether the anniversary itself counts is not stated. If the last day is a weekend or federal holiday (5 U.S.C. 6103), a paper filing is extended to the next business day under the general USCIS rule, but online filing is not; a 29 February start has its anniversary on 1 March (PD-094).",
+                  "Worked out from the date you became a conditional resident; a spouse or child who got status with a parent or the investor should say so in the form and enter that person’s date (8 CFR 216.4(a)(2), 216.6(a)(1)(ii))."
+                ],
+                "pendingDetails": [
+                  "PD-094",
+                  "PD-274"
+                ]
+              },
+              {
+                "id": "US-SPOUSE",
+                "title": "Naturalization as a U.S. citizen’s spouse",
+                "status": "NOT_MET",
+                "approvalStatus": "NOT_MET",
+                "summary": "At least one applicable requirement is unmet.",
+                "checks": [
+                  {
+                    "id": "US-TIME-LPR",
+                    "title": "Minimum permanent residence",
+                    "status": "NOT_MET",
+                    "explanation": "3 years since you became a permanent resident (2028-09-15; you can file 90 days early, from 2028-06-17)",
+                    "sources": [
+                      {
+                        "srcId": "SRC-079",
+                        "locator": "8 U.S.C. 1430(a)",
+                        "url": "https://uscode.house.gov/us/usc/t8/s1430/"
+                      },
+                      {
+                        "srcId": "SRC-081",
+                        "locator": "Vol 12 Part G Ch 3(A)–(B)",
+                        "url": "https://www.uscis.gov/policy-manual/volume-12-part-g-chapter-3"
+                      },
+                      {
+                        "srcId": "SRC-080",
+                        "locator": "8 CFR 334.2(b)",
+                        "url": "https://www.ecfr.gov/api/versioner/v1/full/2026-11-19/title-8.xml?part=334"
+                      },
+                      {
+                        "srcId": "SRC-081",
+                        "locator": "Vol 12 Part D Ch 6(D)",
+                        "url": "https://www.uscis.gov/policy-manual/volume-12-part-d-chapter-6"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "US-TIME-CONTINUOUS-RESIDENCE",
+                    "title": "Continuous residence before filing",
+                    "status": "MET",
+                    "explanation": "Longest absence in the past 3 years: 0 days (more than 180 days or 6 months is presumed to break continuity; 365 days or more breaks it)",
+                    "sources": [
+                      {
+                        "srcId": "SRC-079",
+                        "locator": "8 U.S.C. 1427(b)"
+                      },
+                      {
+                        "srcId": "SRC-080",
+                        "locator": "8 CFR 316.5(c)(1)(i)"
+                      },
+                      {
+                        "srcId": "SRC-081",
+                        "locator": "Vol 12 Part D Ch 3(C)(1)"
+                      },
+                      {
+                        "srcId": "SRC-079",
+                        "locator": "8 U.S.C. 1427(b)"
+                      },
+                      {
+                        "srcId": "SRC-080",
+                        "locator": "8 CFR 316.5(c)(1)(i)"
+                      },
+                      {
+                        "srcId": "SRC-081",
+                        "locator": "Vol 12 Part D Ch 3(C)(1) example; Ch 3(C)(3) table"
+                      },
+                      {
+                        "srcId": "SRC-080",
+                        "locator": "8 CFR 316.5(c)(1)(ii)"
+                      },
+                      {
+                        "srcId": "SRC-081",
+                        "locator": "Vol 12 Part D Ch 3(C)(2)"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "US-TIME-PHYSICAL-PRESENCE",
+                    "title": "Physical presence before filing",
+                    "status": "MET",
+                    "explanation": "807 days in the United States in the past 3 years (548 at least)",
+                    "sources": [
+                      {
+                        "srcId": "SRC-079",
+                        "locator": "8 U.S.C. 1430(a)",
+                        "url": "https://uscode.house.gov/us/usc/t8/s1430/"
+                      },
+                      {
+                        "srcId": "SRC-081",
+                        "locator": "Vol 12 Part G Ch 3(D)",
+                        "url": "https://www.uscis.gov/policy-manual/volume-12-part-g-chapter-3"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "US-TIME-MARRIAGE",
+                    "title": "Length of marriage",
+                    "status": "MET",
+                    "explanation": "Married for 3 years (on 2027-05-18)",
+                    "sources": [
+                      {
+                        "srcId": "SRC-079",
+                        "locator": "8 U.S.C. 1430(a)",
+                        "url": "https://uscode.house.gov/us/usc/t8/s1430/"
+                      },
+                      {
+                        "srcId": "SRC-081",
+                        "locator": "Vol 12 Part G Ch 3(A)–(B)",
+                        "url": "https://www.uscis.gov/policy-manual/volume-12-part-g-chapter-3"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "US-TIME-SPOUSE-CITIZENSHIP",
+                    "title": "Years of spouse’s U.S. citizenship",
+                    "status": "MET",
+                    "explanation": "Your spouse a U.S. citizen for 3 years (on 1994-11-03)",
+                    "sources": [
+                      {
+                        "srcId": "SRC-079",
+                        "locator": "8 U.S.C. 1430(a)",
+                        "url": "https://uscode.house.gov/us/usc/t8/s1430/"
+                      },
+                      {
+                        "srcId": "SRC-081",
+                        "locator": "Vol 12 Part G Ch 3(A)–(B)",
+                        "url": "https://www.uscis.gov/policy-manual/volume-12-part-g-chapter-3"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "US-TIME-PAPER-RECEIPT",
+                    "title": "USCIS paper receipt date",
+                    "status": "NOT_MET",
+                    "explanation": "The earliest paper receipt date is 2028-06-20.",
+                    "sources": [
+                      {
+                        "srcId": "SRC-081",
+                        "locator": "USCIS-PM 1.B.6(E)",
+                        "url": "https://www.uscis.gov/policy-manual/volume-1-part-b-chapter-6"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "US-C01-AGE",
+                    "title": "Minimum age for naturalization",
+                    "status": "MET",
+                    "explanation": "You must be at least 18 on the filing date.",
+                    "sources": [
+                      {
+                        "srcId": "SRC-290",
+                        "locator": "8 U.S.C. § 1445(b)",
+                        "url": "https://uscode.house.gov/us/usc/t8/s1445/"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "US-C02-LAWFUL-LPR",
+                    "title": "Lawful permanent residence and removal proceedings",
+                    "status": "NOT_MET",
+                    "explanation": "Check lawful permanent residence and removal proceedings. A pending petition to remove conditions with status maintained permits N-400 filing. Unless an exception applies, USCIS must resolve the conditions before approving N-400.",
+                    "sources": [
+                      {
+                        "srcId": "SRC-290",
+                        "locator": "8 U.S.C. § 1429",
+                        "url": "https://uscode.house.gov/us/usc/t8/s1429/"
+                      },
+                      {
+                        "srcId": "SRC-081",
+                        "locator": "USCIS-PM 12.D.2",
+                        "url": "https://www.uscis.gov/policy-manual/volume-12-part-d-chapter-2"
+                      },
+                      {
+                        "srcId": "SRC-082",
+                        "locator": "N-400 Instructions p8, Conditional Permanent Residents",
+                        "url": "https://www.uscis.gov/sites/default/files/document/forms/n-400instr.pdf"
+                      }
+                    ],
+                    "filingStatus": "NOT_MET"
+                  },
+                  {
+                    "id": "US-C03-ENGLISH",
+                    "title": "English reading, writing and speaking",
+                    "status": "UNKNOWN",
+                    "explanation": "Meet the interview standard or an age/residence or medical exception. Reading and writing each require 1 correct sentence out of up to 3.",
+                    "sources": [
+                      {
+                        "srcId": "SRC-291",
+                        "locator": "8 U.S.C. § 1423(a)–(b)",
+                        "url": "https://uscode.house.gov/us/usc/t8/s1423/"
+                      },
+                      {
+                        "srcId": "SRC-292",
+                        "locator": "USCIS-PM 12.E.2(A)–(C)",
+                        "url": "https://www.uscis.gov/policy-manual/volume-12-part-e-chapter-2"
+                      },
+                      {
+                        "srcId": "SRC-082",
+                        "locator": "N-400 Instructions p8, Naturalization Testing and Exceptions",
+                        "url": "https://www.uscis.gov/sites/default/files/document/forms/n-400instr.pdf#page=8"
+                      },
+                      {
+                        "srcId": "SRC-081",
+                        "locator": "USCIS-PM 1.B.6(E)",
+                        "url": "https://www.uscis.gov/policy-manual/volume-1-part-b-chapter-6"
+                      }
+                    ],
+                    "filingStatus": "NOT_APPLICABLE",
+                    "pendingDetails": [
+                      "PD-275"
+                    ]
+                  },
+                  {
+                    "id": "US-C04-CIVICS",
+                    "title": "U.S. history and government civics test",
+                    "status": "UNKNOWN",
+                    "explanation": "The indicated bank has 128 questions, with up to 20 asked and 12 correct required. Special consideration uses age and cumulative U.S. residence as an LPR on the N-400 receipt date.",
+                    "sources": [
+                      {
+                        "srcId": "SRC-292",
+                        "locator": "USCIS-PM 12.E.2(A)(2), (C)(2)",
+                        "url": "https://www.uscis.gov/policy-manual/volume-12-part-e-chapter-2"
+                      },
+                      {
+                        "srcId": "SRC-292",
+                        "locator": "PA-2025-24 pp1–2",
+                        "url": "https://www.uscis.gov/sites/default/files/document/policy-manual-updates/20251020-CivicsTest.pdf"
+                      }
+                    ],
+                    "filingStatus": "NOT_APPLICABLE",
+                    "pendingDetails": [
+                      "PD-271"
+                    ]
+                  },
+                  {
+                    "id": "US-C05-N648",
+                    "title": "Medical disability exception for testing",
+                    "status": "MET",
+                    "explanation": "For N-648, a qualified physician or clinical psychologist must certify a qualifying impairment lasting or expected to last at least 12 months. USCIS decides which tests are excused.",
+                    "sources": [
+                      {
+                        "srcId": "SRC-291",
+                        "locator": "8 U.S.C. § 1423(b)(1)",
+                        "url": "https://uscode.house.gov/us/usc/t8/s1423/"
+                      },
+                      {
+                        "srcId": "SRC-292",
+                        "locator": "USCIS-PM 12.E.3(B)–(E), (I)(1)",
+                        "url": "https://www.uscis.gov/policy-manual/volume-12-part-e-chapter-3"
+                      }
+                    ],
+                    "applicable": false,
+                    "informational": true
+                  },
+                  {
+                    "id": "US-C06-GMC",
+                    "title": "Good moral character in the totality of circumstances",
+                    "status": "MET",
+                    "explanation": "The review covers the 3 years before filing through the oath and considers earlier conduct and positive evidence.",
+                    "sources": [
+                      {
+                        "srcId": "SRC-079",
+                        "locator": "8 U.S.C. § 1427(a)(3), (e)",
+                        "url": "https://uscode.house.gov/us/usc/t8/s1427/"
+                      },
+                      {
+                        "srcId": "SRC-293",
+                        "locator": "USCIS-PM 12.F.2(A)–(B)",
+                        "url": "https://www.uscis.gov/policy-manual/volume-12-part-f-chapter-2"
+                      },
+                      {
+                        "srcId": "SRC-293",
+                        "locator": "PM-602-0188 pp3–5",
+                        "url": "https://www.uscis.gov/sites/default/files/document/policy-alerts/08.15.2025-Restoring_a_Good_Moral_Character_Evaluation_Standard_for_Aliens_Applying_for_Naturalization-Policy_Memorandum_FINAL.pdf"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "US-C07-PERMANENT-GMC-BARS",
+                    "title": "Permanent good-moral-character bars",
+                    "status": "MET",
+                    "explanation": "Check murder, aggravated felony convictions from the statutory date and persecution-related permanent bars. Unclassified offenses require review.",
+                    "sources": [
+                      {
+                        "srcId": "SRC-079",
+                        "locator": "8 U.S.C. § 1101(a)(43), (f)(8)–(9)",
+                        "url": "https://uscode.house.gov/us/usc/t8/s1101/"
+                      },
+                      {
+                        "srcId": "SRC-293",
+                        "locator": "USCIS-PM 12.F.4",
+                        "url": "https://www.uscis.gov/policy-manual/volume-12-part-f-chapter-4"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "US-C08-STATUTORY-GMC-BARS",
+                    "title": "Statutory-period GMC bars, benefits and support",
+                    "status": "MET",
+                    "explanation": "Check confinement, CIMTs, controlled substances, false oral testimony, support and benefit fraud. Repeated DUI requires individual review. The new memorandum addresses reducing work to keep benefits.",
+                    "sources": [
+                      {
+                        "srcId": "SRC-079",
+                        "locator": "8 U.S.C. § 1101(f)",
+                        "url": "https://uscode.house.gov/us/usc/t8/s1101/"
+                      },
+                      {
+                        "srcId": "SRC-293",
+                        "locator": "USCIS-PM 12.F.5",
+                        "url": "https://www.uscis.gov/policy-manual/volume-12-part-f-chapter-5"
+                      },
+                      {
+                        "srcId": "SRC-293",
+                        "locator": "PM-602-0201 pp2–5",
+                        "url": "https://www.uscis.gov/sites/default/files/document/policy-alerts/PM-602-201-GMCPublicBenefits-20261104.pdf"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "US-C09-ATTACHMENT",
+                    "title": "Constitutional attachment and totalitarian-party membership",
+                    "status": "MET",
+                    "explanation": "The answers indicate this requirement is met.",
+                    "sources": [
+                      {
+                        "srcId": "SRC-294",
+                        "locator": "8 U.S.C. § 1424(a)–(d)",
+                        "url": "https://uscode.house.gov/us/usc/t8/s1424/"
+                      },
+                      {
+                        "srcId": "SRC-294",
+                        "locator": "8 CFR 313.1–313.4"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "US-C10-SELECTIVE-SERVICE",
+                    "title": "Selective Service registration",
+                    "status": "MET",
+                    "explanation": "If registration was required, check enrollment, whether late registration is still possible, and whether a knowing or willful failure falls within this route’s GMC period.",
+                    "sources": [
+                      {
+                        "srcId": "SRC-295",
+                        "locator": "50 U.S.C. § 3802(a)",
+                        "url": "https://uscode.house.gov/us/usc/t50/s3802/"
+                      },
+                      {
+                        "srcId": "SRC-295",
+                        "locator": "USCIS-PM 12.D.7(B)",
+                        "url": "https://www.uscis.gov/policy-manual/volume-12-part-d-chapter-7"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "US-C11-MILITARY-BARS",
+                    "title": "Wartime desertion and alienage-based service exemption bars",
+                    "status": "MET",
+                    "explanation": "The answers indicate this requirement is met.",
+                    "sources": [
+                      {
+                        "srcId": "SRC-294",
+                        "locator": "8 U.S.C. § 1425",
+                        "url": "https://uscode.house.gov/us/usc/t8/s1425/"
+                      },
+                      {
+                        "srcId": "SRC-294",
+                        "locator": "8 U.S.C. § 1426",
+                        "url": "https://uscode.house.gov/us/usc/t8/s1426/"
+                      },
+                      {
+                        "srcId": "SRC-294",
+                        "locator": "8 CFR 315.2"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "US-C12-OATH",
+                    "title": "Oath of Allegiance and renunciation of titles",
+                    "status": "MET",
+                    "explanation": "An affirmation is allowed. Modifications for arms or noncombatant service and a disability waiver require approval. The civilian national service clause cannot be removed on its own.",
+                    "sources": [
+                      {
+                        "srcId": "SRC-296",
+                        "locator": "8 U.S.C. § 1448(a)–(b)",
+                        "url": "https://uscode.house.gov/us/usc/t8/s1448/"
+                      },
+                      {
+                        "srcId": "SRC-296",
+                        "locator": "USCIS-PM 12.J.3",
+                        "url": "https://www.uscis.gov/policy-manual/volume-12-part-j-chapter-3"
+                      }
+                    ],
+                    "filingStatus": "NOT_APPLICABLE"
+                  },
+                  {
+                    "id": "US-C13-MARITAL-UNION",
+                    "title": "Valid marriage, spouse’s citizenship and marital union",
+                    "status": "MET",
+                    "explanation": "The marital-union period runs to filing. The marriage and the spouse’s U.S. citizenship must continue through the oath.",
+                    "sources": [
+                      {
+                        "srcId": "SRC-079",
+                        "locator": "8 U.S.C. § 1430(a)",
+                        "url": "https://uscode.house.gov/us/usc/t8/s1430/"
+                      },
+                      {
+                        "srcId": "SRC-290",
+                        "locator": "USCIS-PM 12.G.2(A)–(C)",
+                        "url": "https://www.uscis.gov/policy-manual/volume-12-part-g-chapter-2"
+                      },
+                      {
+                        "srcId": "SRC-081",
+                        "locator": "USCIS-PM 12.G.3(E)",
+                        "url": "https://www.uscis.gov/policy-manual/volume-12-part-g-chapter-3"
+                      }
+                    ],
+                    "filingStatus": "MET"
+                  },
+                  {
+                    "id": "US-C14-TRUTHFULNESS",
+                    "title": "Application disclosure and denaturalization",
+                    "status": "MET",
+                    "explanation": "The answers indicate this requirement is met.",
+                    "sources": [
+                      {
+                        "srcId": "SRC-079",
+                        "locator": "8 U.S.C. 1427(a)"
+                      },
+                      {
+                        "srcId": "SRC-080",
+                        "locator": "8 CFR 316.2(a)(5)"
+                      },
+                      {
+                        "srcId": "SRC-290",
+                        "locator": "8 U.S.C. § 1451(a)",
+                        "url": "https://uscode.house.gov/us/usc/t8/s1451/"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "US-C14-RESIDENCE-THROUGH-OATH",
+                    "title": "Continuous residence through the oath",
+                    "status": "MET",
+                    "explanation": "The answers indicate this requirement is met.",
+                    "sources": [
+                      {
+                        "srcId": "SRC-079",
+                        "locator": "8 U.S.C. § 1427(a)(3), (e)",
+                        "url": "https://uscode.house.gov/us/usc/t8/s1427/"
+                      },
+                      {
+                        "srcId": "SRC-293",
+                        "locator": "USCIS-PM 12.F.2(A)–(B)",
+                        "url": "https://www.uscis.gov/policy-manual/volume-12-part-f-chapter-2"
+                      },
+                      {
+                        "srcId": "SRC-293",
+                        "locator": "PM-602-0188 pp3–5",
+                        "url": "https://www.uscis.gov/sites/default/files/document/policy-alerts/08.15.2025-Restoring_a_Good_Moral_Character_Evaluation_Standard_for_Aliens_Applying_for_Naturalization-Policy_Memorandum_FINAL.pdf"
+                      }
+                    ],
+                    "filingStatus": "NOT_APPLICABLE"
+                  },
+                  {
+                    "id": "US-C14-DISTRICT",
+                    "title": "Residence in the state or USCIS district",
+                    "status": "MET",
+                    "explanation": "Complete 3 calendar months of district residence by filing (2025-12-15).",
+                    "sources": [
+                      {
+                        "srcId": "SRC-079",
+                        "locator": "8 U.S.C. 1427(a)"
+                      },
+                      {
+                        "srcId": "SRC-080",
+                        "locator": "8 CFR 316.2(a)(5)"
+                      },
+                      {
+                        "srcId": "SRC-080",
+                        "locator": "8 CFR 316.5(b)(1)(i), 334.2(b)"
+                      },
+                      {
+                        "srcId": "SRC-081",
+                        "locator": "USCIS-PM 12.D.6(D)",
+                        "url": "https://www.uscis.gov/policy-manual/volume-12-part-d-chapter-6"
+                      }
+                    ],
+                    "filingStatus": "MET"
+                  },
+                  {
+                    "id": "US-TIME-LPR-APPROVAL",
+                    "title": "Full residence period required for naturalization approval",
+                    "status": "NOT_MET",
+                    "explanation": "The full statutory residence period reaches its anniversary on 2028-09-15.",
+                    "sources": [
+                      {
+                        "srcId": "SRC-079",
+                        "locator": "8 U.S.C. 1430(a)",
+                        "url": "https://uscode.house.gov/us/usc/t8/s1430/"
+                      },
+                      {
+                        "srcId": "SRC-081",
+                        "locator": "Vol 12 Part G Ch 3(A)–(B)",
+                        "url": "https://www.uscis.gov/policy-manual/volume-12-part-g-chapter-3"
+                      },
+                      {
+                        "srcId": "SRC-080",
+                        "locator": "8 CFR 334.2(b)",
+                        "url": "https://www.ecfr.gov/api/versioner/v1/full/2026-11-19/title-8.xml?part=334"
+                      },
+                      {
+                        "srcId": "SRC-081",
+                        "locator": "Vol 12 Part D Ch 6(D)",
+                        "url": "https://www.uscis.gov/policy-manual/volume-12-part-d-chapter-6"
+                      }
+                    ],
+                    "filingStatus": "NOT_APPLICABLE",
+                    "approvalRequirementDate": "2028-09-15"
+                  },
+                  {
+                    "id": "US-C44-N400",
+                    "title": "N-400 fee",
+                    "status": "MET",
+                    "explanation": "Scheduled form fee: USD 760.",
+                    "sources": [
+                      {
+                        "srcId": "SRC-316",
+                        "locator": "Form G-1055 edition 11/30/26, form number rows and Appendix B (prior rates: edition 11/19/26)"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "US-C44-N336",
+                    "title": "N-336 fee",
+                    "status": "MET",
+                    "explanation": "Scheduled form fee: USD 830.",
+                    "sources": [
+                      {
+                        "srcId": "SRC-316",
+                        "locator": "Form G-1055 edition 11/30/26, p32, N-336"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "US-C45-FEE-RELIEF",
+                    "title": "Fee relief and H.R. 1 additional fees",
+                    "status": "MET",
+                    "explanation": "For eligible forms, I-912 can use means-tested benefits, household income at or below 150% of the poverty guideline, or extreme financial hardship. The paper N-400 reduced fee uses 400%. Check statutory exceptions separately for H.R. 1 fees.",
+                    "sources": [
+                      {
+                        "srcId": "SRC-316",
+                        "locator": "8 CFR 106.2(b), 106.3; Form I-912 Instructions, Who May File",
+                        "url": "https://www.uscis.gov/sites/default/files/document/forms/i-912instr.pdf"
+                      },
+                      {
+                        "srcId": "SRC-319",
+                        "locator": "91 FR 22952 and 91 FR 62541, DATES and fee tables"
+                      }
+                    ]
+                  }
+                ],
+                "assumptions": [
+                  "The days you leave and come back count as days in the United States (PM 12 D.4); an absence counts only the full days abroad (PM 12 D.3 note 24).",
+                  "Windows are counted back from the filing date, not including it, and only the part of an absence inside the window counts (PM 12 D.3 examples). Only days after you became a permanent resident count: when filing early, days before that in the window are left out (PD-092).",
+                  "\"More than 6 months\" is 180 days in the PM text but calendar months in its examples: no rebuttal is needed only when neither reading presumes a break, and the earlier date by months is shown separately; \"1 year\" is 365 days (PD-093). District residence is measured in calendar months and may be assessed before the examination for eligible early filings (PD-096).",
+                  "The 3 years of marriage and of your spouse’s citizenship cannot be met 90 days early (PM 12 G.3(E)); with no date for your spouse’s citizenship, they are taken to be a citizen by birth.",
+                  "Projected dates assume you stay in the United States after the simulation date, apart from trips you entered.",
+                  "Timing assessment: The earliest date to file as the spouse of a citizen is 2028-06-17."
+                ],
+                "pendingDetails": [
+                  "PD-092",
+                  "PD-093",
+                  "PD-096",
+                  "PD-275",
+                  "PD-271"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "achievements": [],
+      "outcome": {
+        "kind": "sleep",
+        "text": {
+          "zhCN": "窗外安静下来，明天的茶杯已经摆好。",
+          "en": "Outside falls quiet. Tomorrow’s cup is ready."
+        },
+        "statDeltas": {
+          "health": 1
+        }
+      },
+      "ending": "overstayed",
+      "clientVersion": 1,
+      "diary": []
+    },
+    "link": "eyJjb3VudHJ5IjoidXMiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjoxMywiY29tcGxldGVkIjp0cnVlLCJzaW11bGF0aW9uRGF0ZSI6IjIwMjctMTItMDEiLCJwYXRod2F5IjoiVVMtQ09ORElUSU9OUyIsImRhdGVPZkJpcnRoIjoiMTk5NS0wOS0wMiIsInBlcm1hbmVudFJlc2lkZW50IjoiMjAyNS0wOS0xNSIsImNvbmRpdGlvbmFsIjoibWFycmlhZ2UiLCJ0cmlwcyI6W10sImNvbmRpdGlvbnMiOnsibWFycmlhZ2UiOnsibWFycmllZE9uIjoiMjAyNC0wNS0xOCIsImJvbmFGaWRlIjoiY2xlYXJlZCIsImltcHJvcGVyQ29uc2lkZXJhdGlvbiI6ZmFsc2UsImZpbGluZyI6ImpvaW50Iiwic3BvdXNlSm9pbnMiOnRydWUsImZpbmFsUmVtb3ZhbE9yZGVyIjpmYWxzZSwibGF0ZUZpbGluZ0V4Y3VzZSI6ImJhcnJlZCJ9fSwiZmVlcyI6eyJjaGFubmVsIjoicGFwZXIiLCJyZWxpZWYiOiJub25lIn19fQ",
+    "draft": {
+      "version": 1,
+      "step": 13,
+      "completed": true,
+      "simulationDate": "2027-12-01",
+      "pathway": "US-CONDITIONS",
+      "dateOfBirth": "1995-09-02",
+      "permanentResident": "2025-09-15",
+      "conditional": "marriage",
+      "trips": [],
+      "conditions": {
+        "marriage": {
+          "marriedOn": "2024-05-18",
+          "bonaFide": "cleared",
+          "improperConsideration": false,
+          "filing": "joint",
+          "spouseJoins": true,
+          "finalRemovalOrder": false,
+          "lateFilingExcuse": "barred"
+        }
+      },
+      "fees": {
+        "channel": "paper",
+        "relief": "none"
+      }
+    }
+  }
+}

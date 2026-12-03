@@ -13,7 +13,8 @@
     "lint": "pnpm -r lint",
     "typecheck": "pnpm -r --workspace-concurrency=1 typecheck",
     "format": "prettier --write .",
-    "e2e": "pnpm --filter e2e e2e"
+    "e2e": "pnpm --filter e2e e2e",
+    "baselines:update": "pnpm --filter web exec vitest run --maxWorkers=4 --update=all --testNamePattern='^baseline | keeps the origin/main assessment output$' compat.test source-page-links.test.ts greece.test.tsx united-states.test.tsx && pnpm --filter @uk-immigration/engine exec vitest run --maxWorkers=4 --update=all --testNamePattern=' default-locale output is unchanged$' test/bilingual.test.ts && pnpm --filter @uk-immigration/game exec vitest run --maxWorkers=4 --update=all test/content-pack-baseline.test.ts"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
