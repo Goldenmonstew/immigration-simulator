@@ -13,7 +13,7 @@
 
 文件为 `packages/engine/src/{index,new-zealand}.ts`、`packages/engine/test/new-zealand-resident.test.ts`、`apps/web/app/new-zealand/simulate/nz-fields.tsx`、`apps/web/lib/new-zealand-{draft,fields,whatif}.ts`、`apps/web/test/new-zealand-questionnaire.test.tsx`、`docs/pending-details.md` 的 PD-563、`PROGRESS.md` 第 2662 条及本报告。
 
-3. **新西兰改正同日两次离境的日期。** 在主线确认先返境再离境，然后把两条行程改到另一个共同日期。本机及链接回读都沿用旧的「是」。现在主申请人与随同申请人的答复均按离境日保存。换日后该题重新询问，缺少新日期证据时，依赖行程先后的检查按 PD-563 回到 `UNKNOWN`。明确「否」和未答分别保存。改回原日可恢复原答复和完整结果，包括从分享链接读回后的场景。旧布尔答复按原行程日读取，首次编辑改用带日期记录。原文见 SRC-676 RV2.5(a)(ii)、RV2.5.1，SRC-679 RV1.15.5 及 SRC-705 的 *Tell us what you need*。用例为 `task 185 reopens the same-day departure question when the date changes`、`task 185 uses a same-day departure confirmation only on the recorded day` 和 `task 185 rejects invalid same-day departure answers`。日期改动后的完整结果等同于主线未确认该日的样本，`NZ-P2-1` 和 `NZ-P2-2` 的变化由引擎用例具体核对。
+3. **新西兰改正同日两次离境的日期。** 在主线确认先返境再离境，然后把两条行程改到另一个共同日期。本机及链接回读都沿用旧的「是」。现在主申请人与随同申请人的答复均按离境日保存。换日后该题重新询问，缺少新日期证据时，依赖行程先后的检查按 PD-563 回到 `UNKNOWN`。明确「否」和未答分别保存。在本机草稿里改回原日可恢复原答复和完整结果。分享链接只带生成时仍适用的确认，从改期后生成的链接改回已被过滤的日期需要重新确认。旧布尔答复按原行程日读取，首次编辑改用带日期记录。原文见 SRC-676 RV2.5(a)(ii)、RV2.5.1，SRC-679 RV1.15.5 及 SRC-705 的 *Tell us what you need*。用例为 `task 185 reopens the same-day departure question when the date changes`、`task 185 uses a same-day departure confirmation only on the recorded day` 和 `task 185 rejects invalid same-day departure answers`。日期改动后的完整结果等同于主线未确认该日的样本，`NZ-P2-1` 和 `NZ-P2-2` 的变化由引擎用例具体核对。
 
 ## 2. 怎么验证的
 
