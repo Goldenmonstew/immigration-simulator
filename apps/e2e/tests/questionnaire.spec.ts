@@ -125,3 +125,156 @@ test('questionnaire by clicks in English: 200 days abroad (G-SW-ABSENCE-200-DAYS
     },
   });
 });
+
+const draftKey = 'uk-immigration-draft-v1';
+const scenariosKey = 'uk-immigration-scenarios-v1';
+
+function sharedDraft(dateOfBirth: string, simulationDate: string) {
+  return {
+    version: 1,
+    step: 8,
+    completed: true,
+    simulationDate,
+    screening: { criminality: 'no', breach: 'no', debt: 'no' },
+    timeline: {
+      dateOfBirth,
+      nationality: 'CHN',
+      episodes: [
+        {
+          route: 'SKILLED_WORKER',
+          role: 'MAIN',
+          validFrom: '2021-01-01',
+          validTo: '2031-01-01',
+        },
+      ],
+      absences: [],
+      incomeYears: [],
+      benefits: [],
+      relationships: [],
+      criminalRecord: [],
+      immigrationBreaches: [],
+    },
+  };
+}
+
+const shareHash = (draft: ReturnType<typeof sharedDraft>) =>
+  '#s=' +
+  Buffer.from(JSON.stringify({ country: 'uk', v: 1, draft })).toString(
+    'base64url',
+  );
+
+test('UK comparison and share editing keep the draft saved in another tab until submission', async ({
+  page,
+  context,
+}) => {
+  const a = sharedDraft('1985-03-04', '2026-11-26');
+  const b = sharedDraft('1979-12-30', '2026-11-28');
+  const shareA = '/uk/result' + shareHash(a);
+  const shareB = '/uk/result' + shareHash(b);
+  const main = page.getByRole('main');
+  await page.goto(shareA);
+  await expect(
+    main.getByText(zhCN['share.viewing'], { exact: true }),
+  ).toBeVisible();
+  expect(
+    await page.evaluate((key) => localStorage.getItem(key), draftKey),
+  ).toBeNull();
+  const compare = () =>
+    main
+      .getByRole('link', { name: zhCN['whatif.title'], exact: true })
+      .first()
+      .click();
+  const back = () =>
+    main.getByRole('link', { name: zhCN['whatif.back'], exact: true }).click();
+  await compare();
+  await expect(main.getByLabel(zhCN['whatif.date'])).toHaveValue(
+    a.simulationDate,
+  );
+
+  const other = await context.newPage();
+  await other.goto('/uk');
+  const saved = JSON.stringify(b);
+  await other.evaluate(({ key, saved }) => localStorage.setItem(key, saved), {
+    key: draftKey,
+    saved,
+  });
+  await page.bringToFront();
+  await back();
+  await expect(page).toHaveURL(shareA);
+  const stored = (key: string) =>
+    other.evaluate((key) => localStorage.getItem(key), key);
+  expect(await stored(draftKey)).toBe(saved);
+  expect(await stored(scenariosKey)).toBeNull();
+
+  for (const [url, draft] of [
+    [shareB, b],
+    [shareA, a],
+  ] as const) {
+    await page.goto(url);
+    await expect(
+      main.getByText(zhCN['share.viewing'], { exact: true }),
+    ).toBeVisible();
+    await compare();
+    await expect(main.getByLabel(zhCN['whatif.date'])).toHaveValue(
+      draft.simulationDate,
+    );
+    await back();
+  }
+  await main
+    .getByRole('link', { name: zhCN['result.edit'], exact: true })
+    .last()
+    .click();
+  await expect(
+    main.getByText(zhCN['form.editResult'], { exact: true }),
+  ).toBeVisible();
+  await expect(main.getByLabel(zhCN['basic.dob'])).toHaveValue(
+    a.timeline.dateOfBirth,
+  );
+  for (let i = 0; i < 8; i++)
+    await main
+      .getByRole('button', { name: zhCN['form.continue'], exact: true })
+      .click();
+  expect(await stored(draftKey)).toBe(saved);
+  expect(await stored(scenariosKey)).toBeNull();
+  await main
+    .getByRole('button', { name: zhCN['form.results'], exact: true })
+    .click();
+  await expect(page).toHaveURL('/uk/result');
+  expect(JSON.parse((await stored(draftKey))!)).toMatchObject(a);
+  expect(JSON.parse((await stored(scenariosKey))!)).toMatchObject([
+    { id: 'before-share', draft: b },
+  ]);
+});
+
+test('an open UK comparison renews its local snapshot past the retention period', async ({
+  page,
+}) => {
+  await page.clock.install({ time: new Date('2026-12-02T12:00:00Z') });
+  await page.goto('/uk/result');
+  await page.evaluate(
+    ({ key, draft }) => localStorage.setItem(key, JSON.stringify(draft)),
+    {
+      key: draftKey,
+      draft: sharedDraft('1985-03-04', '2026-11-26'),
+    },
+  );
+  await page.reload();
+  await page
+    .getByRole('main')
+    .getByRole('link', { name: zhCN['whatif.title'], exact: true })
+    .first()
+    .click();
+  await expect(page.getByLabel(zhCN['whatif.date'])).toHaveValue('2026-11-26');
+  const id = new URLSearchParams(new URL(page.url()).hash.slice(1)).get(
+    'compare',
+  );
+  expect(id).toBeTruthy();
+  const read = () =>
+    page.evaluate(
+      (key) => JSON.parse(localStorage.getItem(key)!).savedAt as number,
+      'uk-immigration-comparison-v1-' + id,
+    );
+  const initial = await read();
+  await page.clock.fastForward(15 * 60_000);
+  expect(await read()).toBeGreaterThan(initial + 10 * 60_000);
+});

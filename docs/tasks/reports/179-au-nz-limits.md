@@ -40,3 +40,30 @@
 ## 4. 发现与建议
 
 - 改期后仍缺澳大利亚该次递交的正式豁免证据，按 PD-578 待确认。缺少新西兰同日两次离境的先后证据时，旧记录仍可打开，依赖该行程的结果按 PD-563 待确认。
+
+## 合并 main（任务 177）
+
+### 1. 做了什么（建议的 commit）
+
+**`Fix: 合入任务 177 的统一基线并保留任务 179 回归`**
+
+- 删除 `apps/web/test/new-zealand-task170-compat.test.ts`。旧夹具保留 main 的删除结果。
+- 修改 `apps/web/test/new-zealand-compat.test.ts`，复用统一夹具，核对新西兰同日两次离境在确认前后的双语结果及 `#s=`、`#draft=` 回读。未确认时保留 PD-563，确认后核对六项相关检查和其余检查的逐项一致性。
+- 澳大利亚的逐签证 8503 改期、历史递交与其余检查不变量已经在 `apps/web/test/australia-questionnaire.test.tsx` 中覆盖。
+- 修改 `PROGRESS.md`（2584）和本报告。
+
+### 2. 怎么验证的
+
+- 合并目标 `de7ba3fb` 与本地 `main`、`origin/main` 一致。`git status --porcelain=v1` 只有上述旧测试的 `UD` 项，全文搜索只在三份既有报告中找到冲突标记的文字引用。
+- `pnpm baselines:update` 通过，Web、引擎、游戏分别通过 367、33、4 项。重算后与 `MERGE_HEAD` 对比，所有快照及基线夹具一致，涵盖澳大利亚、新西兰、其他国家、来源链接和游戏。
+- `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 通过。Vitest 通过 12,509 项、跳过 1 项，仓库脚本通过 34 项。
+- `pnpm --filter web build` 通过。确认澳大利亚和新西兰的问卷、结果及对比共六个静态 HTML 文件均已生成且非空。
+- `git diff --check`、`git diff --cached --check` 和敏感信息检查通过。
+
+### 3. 没做或没验证的
+
+- 工作树已删除旧测试，索引仍为 `UD`。由统筹确认删除、暂存本组改动并完成合并提交。浏览器及 e2e 由统筹验收。
+
+### 4. 发现与建议
+
+- 无额外发现。

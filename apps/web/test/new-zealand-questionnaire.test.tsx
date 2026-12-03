@@ -22,8 +22,7 @@ import { newZealandPolicy } from '../lib/new-zealand-policy';
 import { gapRules } from '../lib/gap-summary';
 import { decodeDraft, encodeDraft } from '../lib/share';
 import { readStoredDraft } from '../lib/storage';
-import task161Main from './fixtures/new-zealand-task161-main.json';
-import noFamilyBaseline from './fixtures/new-zealand-task161-no-family-main.json';
+import nzLegacyInputs from './fixtures/new-zealand-legacy-inputs.json';
 
 // Components read the locale through useTranslation; a plain function lets the
 // tests call them outside React and invoke their handlers.
@@ -1230,7 +1229,7 @@ test('task 161 reports the filing conflict while the ordinary variation still re
 });
 
 test('task 161 dates each tax answer independently through edits and legacy shares (RV2.5.5)', () => {
-  const sample = task161Main.reviewCases.find(({ name }) =>
+  const sample = nzLegacyInputs.cases.find(({ name }) =>
     name.includes('IRD evidence'),
   )!;
   const original = sample.draft as NzDraft;
@@ -1307,7 +1306,7 @@ test('task 161 dates each tax answer independently through edits and legacy shar
 });
 
 test('task 170 keeps independent tax answers for two windows and shares only the selected window', () => {
-  const original = task161Main.reviewCases.find(({ name }) =>
+  const original = nzLegacyInputs.cases.find(({ name }) =>
     name.includes('IRD evidence'),
   )!.draft as NzDraft;
   const later = '2026-12-23';
@@ -1502,7 +1501,7 @@ test.each([
 ])(
   'task 161 treats only actual family days as window evidence: $name',
   ({ days, home, before, after }) => {
-    const sample = noFamilyBaseline.draft as NzDraft;
+    const sample = nzLegacyInputs.noFamily.draft as NzDraft;
     const original = withAnswers(sample, {
       resident: {
         ...sample.answers.resident,
@@ -1577,7 +1576,7 @@ test.each([
 );
 
 test('task 161 rechecks family days and employment separately on a new RV2.5.20 window', () => {
-  const sample = task161Main.reviewCases.find(({ name }) =>
+  const sample = nzLegacyInputs.cases.find(({ name }) =>
     name.includes('IRD evidence'),
   )!.draft as NzDraft;
   const original = withAnswers(sample, {

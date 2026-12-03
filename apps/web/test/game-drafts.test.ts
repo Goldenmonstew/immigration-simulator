@@ -1,7 +1,7 @@
-import { beforeAll, expect, test } from 'vitest';
+import { beforeAll, expect, test, vi } from 'vitest';
 import type { CountryModule } from '../lib/country-module';
 import { decodeDraft, encodeDraft } from '../lib/share';
-import { nonUkCountries, siteCountries } from '../lib/site-countries';
+import { siteCountries } from '../lib/site-countries';
 import { australiaModule } from '../lib/australia-module';
 import { canadaModule } from '../lib/canada-module';
 import { germanyModule } from '../lib/germany-module';
@@ -13,6 +13,7 @@ import { newZealandModule } from '../lib/new-zealand-module';
 import { portugalModule } from '../lib/portugal-module';
 import { spainModule } from '../lib/spain-module';
 import { ukModule } from '../lib/uk-module';
+import { readPageResult } from '../lib/page-result';
 import { unitedStatesModule } from '../lib/united-states-module';
 import * as au from '../app/australia/game/shell';
 import * as ca from '../app/canada/game/shell';
@@ -94,15 +95,46 @@ test.each(countries.map((c) => [c.country.id, c] as const))(
   },
 );
 
-// The site shell treats the result, simulate and what-if pages of
-// nonUkCountries as scenario pages; this keeps that registry in step with the
-// modules that carry their scenario in the URL fragment.
+test('a UK game save still produces an ending link that opens read-only', () => {
+  const { game, resultHref, storageKey } = uk.ukCountry;
+  const state = game.newGame(game.characters[0].id, 4, 'en');
+  const key = storageKey(`v3:${game.characters[0].id}`);
+  const save = JSON.stringify(state);
+  const storage = new Map([[key, save]]);
+  const write = vi.fn((name: string, value: string) =>
+    storage.set(name, value),
+  );
+  vi.stubGlobal('localStorage', {
+    getItem: (name: string) => storage.get(name) ?? null,
+    setItem: write,
+  });
+  try {
+    const restored: typeof state = JSON.parse(storage.get(key)!);
+    const href = resultHref(restored);
+    const encoded = href.split('#s=')[1];
+    expect(href).toMatch(/^\/uk\/result#s=/);
+    const draft = uk.gameDraft(restored);
+    for (const locale of ['en', 'zh-CN'] as const) {
+      const page = readPageResult(ukModule, locale, encoded);
+      expect(page.kept).toBe(true);
+      expect(page.draft).toEqual(ukModule.activeAnswers?.(draft));
+      expect(page.result).toEqual(ukModule.run(draft, locale));
+    }
+    expect(write).not.toHaveBeenCalled();
+    expect(storage.get(key)).toBe(save);
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
+
+// The site shell treats every result, simulate and what-if page as a scenario
+// page; keep that registry in step with the modules carrying scenario links.
 test('the site registry lists exactly the countries with scenario links', () => {
   const ids = (list: readonly { id: string }[]) =>
     list.map(({ id }) => id).sort();
   const modules = countries.map(({ module }) => module);
   expect(ids(modules)).toEqual(ids(siteCountries));
   expect(ids(modules.filter((module) => module.scenarioLinks))).toEqual(
-    ids(nonUkCountries),
+    ids(siteCountries),
   );
 });

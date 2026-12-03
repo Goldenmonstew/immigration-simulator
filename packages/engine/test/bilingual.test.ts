@@ -7,13 +7,13 @@ import { RULES } from '../src/rules';
 import type { RuleOutcome, SimulationResult } from '../src/types';
 import { SAMPLES, SIMULATION_DATE } from './helpers';
 
-// Recorded before the English texts were added: the default locale's output
-// must stay byte-for-byte the same.
+// Review changes to the default-locale results against the engine fixtures.
 test.each(fixtures.map((f) => [f.id, f]))(
   '%s default-locale output is unchanged',
   (_, fixture) => {
     expect(
       JSON.stringify(evaluate(fixture.request), null, 2),
+      'UK default-locale engine baseline changed. Review the difference and run pnpm baselines:update.',
     ).toMatchSnapshot();
   },
 );

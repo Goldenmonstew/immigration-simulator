@@ -52,6 +52,9 @@ test.each([
 ] as const)(
   '%s matches the pre-pack quarterly results, event sequence and final save',
   (id, seed) => {
-    expect(play(id, seed)).toMatchSnapshot();
+    expect(
+      play(id, seed),
+      'UK quarterly game results, event sequence or final-save baseline changed. Review the difference and run pnpm baselines:update.',
+    ).toMatchSnapshot();
   },
 );

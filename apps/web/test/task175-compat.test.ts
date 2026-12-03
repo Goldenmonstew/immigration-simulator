@@ -1,4 +1,3 @@
-import { createHash } from 'node:crypto';
 import * as game from '@uk-immigration/game/us';
 import { afterEach, expect, test, vi } from 'vitest';
 import type {
@@ -17,8 +16,9 @@ import {
   type UsDraft,
 } from '../lib/united-states-draft';
 import { unitedStatesModule as us } from '../lib/united-states-module';
-import ukMain from './fixtures/uk-task175-origin-main.json';
-import usMain from './fixtures/us-task175-origin-main.json';
+import { expectBaseline, fingerprint } from './baseline';
+import ukInputs from './fixtures/uk-task175-inputs.json';
+import usInputs from './fixtures/us-task175-inputs.json';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -26,36 +26,6 @@ function loadStorage(key: string, value: unknown) {
   vi.stubGlobal('localStorage', {
     getItem: (item: string) => (item === key ? JSON.stringify(value) : null),
     setItem: vi.fn(),
-  });
-}
-
-const hash = (value: unknown) =>
-  createHash('sha256').update(JSON.stringify(value)).digest('base64url');
-
-function expectMain(
-  { columns, ...rest }: CountryResult,
-  main: (typeof usMain.usCases)[number]['result'],
-  omitted: (id: string) => boolean = () => false,
-) {
-  expect(hash(rest)).toBe(main.result);
-  expect(columns).toHaveLength(main.columns.length);
-  columns.forEach(({ pathways, ...rest }, index) => {
-    const column = main.columns[index];
-    expect(hash(rest)).toBe(column.header);
-    expect(pathways).toHaveLength(column.pathways.length);
-    pathways.forEach(({ checks, ...rest }, index) => {
-      const path = column.pathways[index];
-      expect(rest.id).toBe(path.id);
-      expect(hash(rest)).toBe(path.summary);
-      const comparable = checks.filter(({ id }) => !omitted(id));
-      const expected = path.checks.filter(([id]) => !omitted(id));
-      expect(comparable.map(({ id }) => id)).toEqual(
-        expected.map(([id]) => id),
-      );
-      comparable.forEach(({ id, ...content }, index) =>
-        expect(hash(content), `${path.id}: ${id}`).toBe(expected[index][1]),
-      );
-    });
   });
 }
 
@@ -67,20 +37,20 @@ function findChecks(result: CountryResult, matches: (id: string) => boolean) {
   );
 }
 
-test.each(usMain.usCases)(
-  'task 175 preserves US origin/main checks and reconfirms legacy parole: $name',
-  ({ locale, raw, link, result }) => {
+test.each(usInputs.usCases)(
+  'baseline us / task 175 assessment and legacy parole / $name',
+  ({ locale, raw, link }) => {
     loadStorage('us-immigration-draft-v1', raw);
     const isParole = raw.fees.hr1 === 'parole';
-    for (const draft of [
-      raw as UsDraft,
-      draftStorage(us).draft,
-      linkedResultDraft(us, '#s=' + link)?.draft,
-      linkedResultDraft(us, '#draft=' + link)?.draft,
-    ]) {
+    const drafts = {
+      raw: raw as UsDraft,
+      stored: draftStorage(us).draft,
+      shared: linkedResultDraft(us, '#s=' + link)?.draft,
+      legacy: linkedResultDraft(us, '#draft=' + link)?.draft,
+    };
+    const assessedByEntry = Object.entries(drafts).map(([entry, draft]) => {
       expect(draft?.completed).toBe(true);
       const assessed = us.run(draft!, locale as Locale);
-      expectMain(assessed, result, isParole ? hr1Check : undefined);
       expect(
         unitedStatesRequest(draft!, locale as Locale).fees
           ?.paroleAdjustmentReturn,
@@ -99,7 +69,9 @@ test.each(usMain.usCases)(
       }
       const reshared = decodeDraft(us, encodeDraft(us, draft!), true);
       expect(reshared?.fees).not.toHaveProperty('pendingI485AdvanceParole');
-    }
+      return [entry, fingerprint(assessed)];
+    });
+    expectBaseline(Object.fromEntries(assessedByEntry));
   },
 );
 
@@ -111,7 +83,7 @@ test.each([
 ])(
   'task 175 rejects malformed US parole input %s = %j at the draft boundary',
   (field, answer) => {
-    const draft = usMain.usCases.find(
+    const draft = usInputs.usCases.find(
       ({ raw }) => raw.fees.hr1 === 'parole',
     )!.raw;
     const malformed = {
@@ -128,7 +100,7 @@ test.each([
 test.each([true, false])(
   'task 175 requires a new confirmation for a pre-review parole answer of %s',
   (answer) => {
-    const old = usMain.usCases.find(
+    const old = usInputs.usCases.find(
       ({ raw }) => raw.fees.hr1 === 'parole',
     )!.raw;
     const raw = {
@@ -161,22 +133,22 @@ test.each([true, false])(
   },
 );
 
-test.each(ukMain.ukCases)(
-  'task 175 preserves UK settlement checks from origin/main: $name',
-  ({ locale, raw, link, result }) => {
+test.each(ukInputs.ukCases)(
+  'baseline uk / task 175 assessment and student funds / $name',
+  ({ locale, raw, link }) => {
     loadStorage('uk-immigration-draft-v1', raw);
     const count = raw.timeline.episodes.filter(
       ({ route, role }) => route === 'STUDENT' && role === 'MAIN',
     ).length;
-    for (const draft of [
-      raw as Draft,
-      draftStorage(uk).draft,
-      linkedResultDraft(uk, '#s=' + link)?.draft,
-      linkedResultDraft(uk, '#draft=' + link)?.draft,
-    ]) {
+    const drafts = {
+      raw: raw as Draft,
+      stored: draftStorage(uk).draft,
+      shared: linkedResultDraft(uk, '#s=' + link)?.draft,
+      legacy: linkedResultDraft(uk, '#draft=' + link)?.draft,
+    };
+    const assessedByEntry = Object.entries(drafts).map(([entry, draft]) => {
       expect(draft?.completed).toBe(true);
       const assessed = uk.run(draft!, locale as Locale);
-      expectMain(assessed, result, studentCheck);
       const evidence = findChecks(assessed, studentCheck);
       expect(evidence).toHaveLength(count);
       for (const check of evidence)
@@ -187,12 +159,14 @@ test.each(ukMain.ukCases)(
             locale === 'en' ? /filing date/ : /递交日/,
           ),
         });
-    }
+      return [entry, fingerprint(assessed)];
+    });
+    expectBaseline(Object.fromEntries(assessedByEntry));
   },
 );
 
-test('task 175 opens the US game save and ending link generated on origin/main', async () => {
-  const old = usMain.game;
+test('baseline us / task 175 game save and ending link', async () => {
+  const old = usInputs.game;
   await game.loadCharacter('spouse');
   loadStorage(old.saveKey, old.save);
   const state = usShell.previewGameSave('spouse').state;
@@ -200,5 +174,8 @@ test('task 175 opens the US game save and ending link generated on origin/main',
   expect(state?.timeline).toEqual(old.save.timeline);
   const linked = linkedResultDraft(us, '#s=' + old.link)?.draft;
   expect(linked).toEqual(old.draft);
-  expectMain(us.run(linked!, 'en'), old.result);
+  expectBaseline({
+    save: fingerprint(state),
+    result: fingerprint(us.run(linked!, 'en')),
+  });
 });

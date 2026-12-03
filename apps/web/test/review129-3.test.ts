@@ -1,14 +1,8 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { t } from '../i18n';
 import { readPageResult } from '../lib/page-result';
 import { createDraft, draftReducer, type Draft } from '../lib/questionnaire';
 import { encodeDraft } from '../lib/share';
-import {
-  draftStorage,
-  loadScenario,
-  readScenarios,
-  saveScenario,
-} from '../lib/storage';
+import { draftStorage, readScenarios, saveScenario } from '../lib/storage';
 import { ukModule as uk } from '../lib/uk-module';
 import { applyWhatIf, initialWhatIf } from '../lib/uk-whatif';
 
@@ -56,10 +50,7 @@ function filledDraft(dateOfBirth = '1991-08-19'): Draft {
 
 const earnings = (draft: Draft) =>
   draft.timeline.incomeYears.find((row) => row.taxYear === '2025-26')?.earnings;
-const backup = () =>
-  readScenarios(uk).scenarios.filter((item) => item.id === 'before-share');
-
-test('opening your own comparison link keeps the earlier draft as a saved scenario (review129-3)', () => {
+test('opening your own comparison share keeps the earlier draft and named scenario (review129-3)', () => {
   const local = filledDraft();
   draftStorage(uk, local);
   saveScenario(uk, 'Mine', local);
@@ -73,54 +64,28 @@ test('opening your own comparison link keeps the earlier draft as a saved scenar
     encodeDraft(uk, { ...compared, completed: true }),
   );
   expect(page.result).toBeDefined();
-  expect(page.backedUp).toBe(true);
-  // The link replaces the local draft, as opening a link always has.
-  expect(draftStorage(uk).draft?.simulationDate).toBe('2025-11-28');
-  const [saved] = backup();
-  expect(saved.name).toBe(t('scenarios.beforeShare', 'en'));
-  expect(saved.draft).toEqual(local);
-  expect(readScenarios(uk).scenarios.map((item) => item.name)).toEqual([
-    'Mine',
-    t('scenarios.beforeShare', 'en'),
+  expect(page.kept).toBe(true);
+  expect(page.draft?.simulationDate).toBe('2025-11-28');
+  expect(draftStorage(uk).draft).toEqual(local);
+  expect(readScenarios(uk).scenarios).toMatchObject([
+    { name: 'Mine', draft: local },
   ]);
-  const restored = loadScenario(uk, saved)!;
-  expect(earnings(restored)).toBe(43210);
   expect(earnings(draftStorage(uk).draft!)).toBe(43210);
 });
 
-test("opening someone else's link keeps the local draft as the saved backup", () => {
-  const local = filledDraft();
-  draftStorage(uk, local);
-  const other = { ...filledDraft('1985-03-04'), simulationDate: '2026-10-01' };
-  expect(readPageResult(uk, 'zh-CN', encodeDraft(uk, other)).backedUp).toBe(
-    true,
-  );
-  const [saved] = backup();
-  expect(saved.name).toBe(t('scenarios.beforeShare', 'zh-CN'));
-  expect(saved.draft).toEqual(local);
-});
-
-test('opening two links in turn keeps only the draft from before the latest one', () => {
-  draftStorage(uk, filledDraft());
-  const first = filledDraft('1985-03-04');
-  const second = filledDraft('1979-12-30');
-  readPageResult(uk, 'en', encodeDraft(uk, first));
-  readPageResult(uk, 'en', encodeDraft(uk, second));
-  const saved = backup();
-  expect(saved).toHaveLength(1);
-  expect(saved[0].draft.timeline.dateOfBirth).toBe('1985-03-04');
-  expect(draftStorage(uk).draft?.timeline.dateOfBirth).toBe('1979-12-30');
-});
-
-test('opening a link without a local draft, or your own unchanged link, makes no backup', async () => {
-  // Fresh modules hold no draft in memory from the tests above.
+test('opening a current or pre-envelope UK share on a clean device leaves storage empty', async () => {
   vi.resetModules();
   const { readPageResult } = await import('../lib/page-result');
   const { ukModule } = await import('../lib/uk-module');
   const { encodeDraft } = await import('../lib/share');
-  const { readScenarios } = await import('../lib/storage');
-  const link = encodeDraft(ukModule, filledDraft());
-  expect(readPageResult(ukModule, 'en', link).backedUp).toBeUndefined();
-  expect(readPageResult(ukModule, 'en', link).backedUp).toBeUndefined();
-  expect(readScenarios(ukModule).scenarios).toEqual([]);
+  const { draftStorage } = await import('../lib/storage');
+  const draft = filledDraft();
+  const legacy = Buffer.from(JSON.stringify(draft)).toString('base64url');
+  for (const link of [encodeDraft(ukModule, draft), legacy]) {
+    const { result, kept } = readPageResult(ukModule, 'en', link);
+    expect(kept).toBe(true);
+    expect(result).toEqual(ukModule.run(draft, 'en'));
+    expect(storage.size).toBe(0);
+    expect(draftStorage(ukModule).draft).toBeUndefined();
+  }
 });

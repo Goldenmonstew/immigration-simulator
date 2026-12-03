@@ -1905,3 +1905,29 @@
 | 2581 | 澳洲逐签证未获 8503 豁免答复按递交日核对，区分拟递交与历史配偶签，改期保留确认资料。 | 澳洲引擎、问卷、草稿与对比、`apps/web/test/australia-questionnaire.test.tsx`、`docs/pending-details.md` |
 | 2582 | 澳洲 8503 逐签证题按实际选项显示提示，覆盖境外仅询问技术类豁免的双语页面。 | `apps/web/lib/australia-fields.ts`、`apps/web/i18n/countries/australia-form.ts`、`apps/web/test/australia-questionnaire.test.tsx` |
 | 2583 | 新西兰区分当天返境后的第二次离境，对比页按已确认的顺序修改返境日，保留无法辨别的旧行程结果，核实 SRC-705 归档。 | 新西兰引擎、问卷、草稿、对比和测试、`docs/pending-details.md`、`docs/tasks/reports/{170-nz-draft-evidence,179-au-nz-limits}.md` |
+| 2584 | 合入含任务 177 的 main 时，保留旧兼容测试的删除，将新西兰同日二次离境断言迁入统一测试，重算并核对全部基线。 | `apps/web/test/{new-zealand-compat,new-zealand-task170-compat}.test.ts`、`docs/tasks/reports/179-au-nz-limits.md` |
+## 2026-12-03 任务 180
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 2590 | 日本家族滞在已处分时，分享按引擎采用的证据保留答项，移除过期的审理状态确认日。 | `packages/engine/src/{index,japan-full-family-stay}.ts`、`apps/web/lib/japan-draft.ts`、`apps/web/test/japan-questionnaire.test.tsx` |
+| 2591 | 以 e-Gov 历史版本核对日本留学担保的课程范围，登记 SRC-724、SRC-725 并更新 PD-567。 | 日本引擎、参数、问卷及回归、`apps/web/lib/{japan-policy-rules,sources}.ts`、`docs/{SOURCES,pending-details}.md` |
+| 2592 | 德国 SRC-107 技术工人职业许可指引定位改为物理第 116 页，对照全部引用页码并更新德国相关指纹。 | 德国引擎及政策引用、`apps/web/lib/source-link.ts`、`apps/web/test/{source-page-links,compare-snapshot-compat}.test.ts` 及既有指纹、`docs/SOURCES.md` |
+| 2593 | 美国两条 eCFR 引用按所属 SRC 核对完整段落锚点。 | `apps/web/test/source-page-links.test.ts` |
+| 2594 | 独立复算西班牙 SRC-336 存档，复核 2027 年 DELE 文件发布情况并记录核验结果。 | `docs/SOURCES.md`、`docs/tasks/reports/180-jp-links-limits.md` |
+| 2595 | 合入 main 的任务 177 和 175，按统一结构解决两处基线冲突，重算并核对日德快照。 | `apps/web/test/{compare-snapshot-compat.test.ts,fixtures/source-links-task169-inputs.json,__snapshots__/{compare-snapshot-compat,source-page-links}.test.ts.snap}`、`docs/tasks/reports/180-jp-links-limits.md` |
+## 2026-12-03 任务 178
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 2570 | 英国结果、对比和游戏结局分享只读打开。复用按链接编辑的流程，提交时备份当时的本机草稿，保留旧备份的载入和继续填写入口。 | `apps/web/{app/uk/simulate,components,i18n,lib,test}`、`apps/e2e/tests/{questionnaire,game}.spec.ts` |
+| 2571 | 结果与对比页定期续期当前引用的完整快照，恢复可见时立即续期，配额拒绝时以本标签页内存和标签页间广播保护刚读取的快照。 | `apps/web/components/{result-page,site-shell,whatif-lab}.tsx`、`apps/web/lib/whatif.ts`、`apps/web/test/share-backup.test.tsx`、`apps/e2e/tests/questionnaire.spec.ts` |
+| 2572 | 日本结果在隐藏标签页跨午夜重新挂接时保持前次显示，恢复可见后重新评估当前情景。 | `apps/web/components/result-page.tsx`、`apps/web/test/share-backup.test.tsx`、`apps/e2e/tests/japan.spec.ts`、`docs/tasks/reports/178-uk-share-readonly.md` |
+| 2573 | 英国旧分享链接的在线和首次离线 e2e 用例改用只读提示，继续校验跳转地址与两栏评估。 | `apps/e2e/tests/legacy-urls.spec.ts`、`docs/tasks/reports/178-uk-share-readonly.md` |
+
+## 2026-12-03 任务 177
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 2560 | 用定向 Vitest 重算十二国评估、来源链接、旧档及游戏基线。合并重复迁移用例，保留旧输入及行为断言。CI 失败按国家和类别提示更新命令。 | `apps/web/test/`、`packages/engine/test/bilingual.test.ts`、`packages/game/test/content-pack-baseline.test.ts`、`package.json`、`.github/workflows/ci.yml`、`AGENTS.md`、任务报告 |
+| 2561 | 合并 main 的任务 175，按统一命令重算英美来源链接，迁移英美旧草稿、分享及美国旧游戏回归，核对来源与评估差异。 | `apps/web/test/{task175-compat.test.ts,fixtures/,__snapshots__/}`、`docs/tasks/reports/177-baseline-regen.md` |

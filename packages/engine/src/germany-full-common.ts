@@ -365,7 +365,7 @@ export function commonChecks(
       ),
       '§ 9 Abs. 2 Satz 1 Nr. 5–6, Abs. 3 Satz 1; §§ 18c, 26',
       'PD-346',
-      src(107, 'Nr. 18c.1.1.5, Druckseite 117'),
+      src(107, 'Nr. 18c.1.1.5, Druckseite 116'),
     );
   }
   if (ordinary || refugee || route === 'R04') {

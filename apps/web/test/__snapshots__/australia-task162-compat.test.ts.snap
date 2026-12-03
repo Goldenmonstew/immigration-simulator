@@ -1,0 +1,165 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`baseline au / task 162 engine, draft and share / Pacific combined lodgement on verificat… 1`] = `
+{
+  "direct": "e5036fa2fba5082ae22259e56f8339e22b7b5065b5e091a8af8b218e2889459b",
+  "legacy": "efb5dc0a3eb3bcc3ef9e1b272e7ff23cef503fb4d295595895edb4ff45d2745b",
+  "saved": "efb5dc0a3eb3bcc3ef9e1b272e7ff23cef503fb4d295595895edb4ff45d2745b",
+  "shared": "efb5dc0a3eb3bcc3ef9e1b272e7ff23cef503fb4d295595895edb4ff45d2745b",
+}
+`;
+
+exports[`baseline au / task 162 engine, draft and share / after verification day 1`] = `
+{
+  "direct": "1f3060df4ae6e428e270ee498334be5cb15455e3bbfbebf598e65c402cbae239",
+  "legacy": "85d78b6c82def69a049584593e8a347c6bc6de59fe4b7e0edd6f6e7f85f02d29",
+  "saved": "85d78b6c82def69a049584593e8a347c6bc6de59fe4b7e0edd6f6e7f85f02d29",
+  "shared": "85d78b6c82def69a049584593e8a347c6bc6de59fe4b7e0edd6f6e7f85f02d29",
+}
+`;
+
+exports[`baseline au / task 162 engine, draft and share / citizenship reapplication after a recor… 1`] = `
+{
+  "direct": "f6eeb5a3eed44b79ad728f18ac5557af4f0d46c63e5ecf06af4996f5c652f41f",
+  "legacy": "2f0376735cd2ae9655f01ebba8213076f6f459f3aead2a6ddd5d86a40ba68f84",
+  "saved": "2f0376735cd2ae9655f01ebba8213076f6f459f3aead2a6ddd5d86a40ba68f84",
+  "shared": "2f0376735cd2ae9655f01ebba8213076f6f459f3aead2a6ddd5d86a40ba68f84",
+}
+`;
+
+exports[`baseline au / task 162 engine, draft and share / citizenship with no recorded prior test 1`] = `
+{
+  "direct": "df486826d071f980a99225f936b223c1378f7b2cb2e1601065a00d4e120b786d",
+  "legacy": "1c90888644198c26970e095e69f0255c36291cd119d27a44b15fd7d7c5bc57ae",
+  "saved": "1c90888644198c26970e095e69f0255c36291cd119d27a44b15fd7d7c5bc57ae",
+  "shared": "1c90888644198c26970e095e69f0255c36291cd119d27a44b15fd7d7c5bc57ae",
+}
+`;
+
+exports[`baseline au / task 162 engine, draft and share / day after old cutoff across all pathways 1`] = `
+{
+  "direct": "e49308a4042a84fe029046e438b9185909f241d780071c9c9c93a5795530701f",
+  "legacy": "68abdc5615afc037f3354ebfb17199efa7de898b8798ac9592461aba3688783a",
+  "saved": "68abdc5615afc037f3354ebfb17199efa7de898b8798ac9592461aba3688783a",
+  "shared": "68abdc5615afc037f3354ebfb17199efa7de898b8798ac9592461aba3688783a",
+}
+`;
+
+exports[`baseline au / task 162 engine, draft and share / historical combined application 1`] = `
+{
+  "direct": "2ac4ef5dad39ba10a8a8e224b760ca48a5d178e439dbeaeb50dccd5bfc765b36",
+  "legacy": "41f16fb386584b4c7017ce529cdfc6dbe9aa435b7679dc50af5189165abcbcf3",
+  "saved": "41f16fb386584b4c7017ce529cdfc6dbe9aa435b7679dc50af5189165abcbcf3",
+  "shared": "41f16fb386584b4c7017ce529cdfc6dbe9aa435b7679dc50af5189165abcbcf3",
+}
+`;
+
+exports[`baseline au / task 162 engine, draft and share / legacy 820 earlier historical summary 1`] = `
+{
+  "direct": "4be00b3a9b6d3dffd4735b51344eec2681c57aa980143c30b64872bc50f008b8",
+  "legacy": "9c2d8c54f3ff9def415706dc8608c02f29847efc65b5a2fb3d8521fe8c33ab76",
+  "saved": "9c2d8c54f3ff9def415706dc8608c02f29847efc65b5a2fb3d8521fe8c33ab76",
+  "shared": "9c2d8c54f3ff9def415706dc8608c02f29847efc65b5a2fb3d8521fe8c33ab76",
+}
+`;
+
+exports[`baseline au / task 162 engine, draft and share / legacy 820 same-day historical summaries 1`] = `
+{
+  "direct": "f72265b27c371682dccfa307923859c7b71807955465ac51e5ddad2e1683478a",
+  "legacy": "742024ed406fe75e64dc2fcf991a8036e400a3bc6056e3e62c42983de98270ec",
+  "saved": "742024ed406fe75e64dc2fcf991a8036e400a3bc6056e3e62c42983de98270ec",
+  "shared": "742024ed406fe75e64dc2fcf991a8036e400a3bc6056e3e62c42983de98270ec",
+}
+`;
+
+exports[`baseline au / task 162 engine, draft and share / legacy proposed 820 overlapping summary… 1`] = `
+{
+  "direct": "dbefad5da2db54fa44dfd0cb5857be8802d8117603b48b250d8fb37c06f3317c",
+  "legacy": "6f99155e05fad220a1b85eda8dcb55c30ac077f3ca16fc49d9e69c33801bfb8e",
+  "saved": "6f99155e05fad220a1b85eda8dcb55c30ac077f3ca16fc49d9e69c33801bfb8e",
+  "shared": "6f99155e05fad220a1b85eda8dcb55c30ac077f3ca16fc49d9e69c33801bfb8e",
+}
+`;
+
+exports[`baseline au / task 162 engine, draft and share / legacy unversioned Australia form 1`] = `
+{
+  "direct": "7e493f2d342d7ea07035488853685222cd5c3419ee372be2bd4a772ca8abb34d",
+  "legacy": "ec3d3999003eca7153eead8ef57b2009f13e61cc37d0b02ff45379b83f9e4501",
+  "saved": "ec3d3999003eca7153eead8ef57b2009f13e61cc37d0b02ff45379b83f9e4501",
+  "shared": "ec3d3999003eca7153eead8ef57b2009f13e61cc37d0b02ff45379b83f9e4501",
+}
+`;
+
+exports[`baseline au / task 162 engine, draft and share / missing fee answers on verification day 1`] = `
+{
+  "direct": "bb650793bb10dce41a77986655fbb8d56e1e9704e17fda2cdc8e997faff7fff9",
+  "legacy": "1f9a0f361b4e8507ef5a43954e404f5f683fcaf7e41ad4599a1c57e8deab7621",
+  "saved": "1f9a0f361b4e8507ef5a43954e404f5f683fcaf7e41ad4599a1c57e8deab7621",
+  "shared": "1f9a0f361b4e8507ef5a43954e404f5f683fcaf7e41ad4599a1c57e8deab7621",
+}
+`;
+
+exports[`baseline au / task 162 engine, draft and share / offshore lodging before surcharge, simu… 1`] = `
+{
+  "direct": "e1921099a519f6c0578eb459cd5160297a06d439b031b4e18518957bc01c814b",
+  "legacy": "97efda79981c7697ff619b65d0c1578e2c1406a59f21d662692a085ced6f6f1a",
+  "saved": "97efda79981c7697ff619b65d0c1578e2c1406a59f21d662692a085ced6f6f1a",
+  "shared": "97efda79981c7697ff619b65d0c1578e2c1406a59f21d662692a085ced6f6f1a",
+}
+`;
+
+exports[`baseline au / task 162 engine, draft and share / old authorised paper RRV for former-cit… 1`] = `
+{
+  "direct": "8421da09778c4a99840cf99610e45ec59ff5ccf93135bc08b02bc9905bcc9c4f",
+  "legacy": "45157ac09292fdc7764ac885045c7f0665252f44f1eb6dcb348eb927d1530fc2",
+  "saved": "45157ac09292fdc7764ac885045c7f0665252f44f1eb6dcb348eb927d1530fc2",
+  "shared": "45157ac09292fdc7764ac885045c7f0665252f44f1eb6dcb348eb927d1530fc2",
+}
+`;
+
+exports[`baseline au / task 162 engine, draft and share / old authorised paper RRV for former-pr 1`] = `
+{
+  "direct": "5eb0fe27071c4d31eb4b5c214e7a054ef2ba0849b19bd1a0f8c87eaa67a0df75",
+  "legacy": "6c2ce4e64b747588423c6e8eabc9e7dbabe2dc64580f014ea3fc0b6dfd547551",
+  "saved": "6c2ce4e64b747588423c6e8eabc9e7dbabe2dc64580f014ea3fc0b6dfd547551",
+  "shared": "6c2ce4e64b747588423c6e8eabc9e7dbabe2dc64580f014ea3fc0b6dfd547551",
+}
+`;
+
+exports[`baseline au / task 162 engine, draft and share / old cutoff across all pathways 1`] = `
+{
+  "direct": "04f2f92097847e3b83e5c0457074335a9ae42cb0660baed22e5e063847ccf203",
+  "legacy": "92a5d70c5fccb5dc06cbc19198d2667da4b37f9353bfa43b8893e953f945ace7",
+  "saved": "92a5d70c5fccb5dc06cbc19198d2667da4b37f9353bfa43b8893e953f945ace7",
+  "shared": "92a5d70c5fccb5dc06cbc19198d2667da4b37f9353bfa43b8893e953f945ace7",
+}
+`;
+
+exports[`baseline au / task 162 engine, draft and share / older visitor with only a general pendi… 1`] = `
+{
+  "direct": "c4f6760be99cc78135609ec52cfa6918006bc36a2e99039079485f0c26655e5c",
+  "legacy": "d7d5b8d9e333293822baaaee69f50dcfa3332cbb2ac791830105417025203856",
+  "saved": "d7d5b8d9e333293822baaaee69f50dcfa3332cbb2ac791830105417025203856",
+  "shared": "d7d5b8d9e333293822baaaee69f50dcfa3332cbb2ac791830105417025203856",
+}
+`;
+
+exports[`baseline au / task 162 engine, draft and share / older visitor with only a general skill… 1`] = `
+{
+  "direct": "5e151939130db6e966c7b3a769e3ce065115b3d9db313db85373f8f5fcaff282",
+  "legacy": "5ab316a6dc6f095b03efcaf37e0253ce9bffadd3f2b40ad2be62852f7ee70c52",
+  "saved": "5ab316a6dc6f095b03efcaf37e0253ce9bffadd3f2b40ad2be62852f7ee70c52",
+  "shared": "5ab316a6dc6f095b03efcaf37e0253ce9bffadd3f2b40ad2be62852f7ee70c52",
+}
+`;
+
+exports[`baseline au / task 162 engine, draft and share / ordinary onshore at surcharge commencem… 1`] = `
+{
+  "direct": "a0516d9f67ef9a9de983c4bf88e9dae6ba6e07569f15c4da3f58e9d995a6ff3a",
+  "legacy": "c6496f4c0c97e1fc43b4e8c451494a20567a60231c8c52294af9662e6bdf96a5",
+  "saved": "c6496f4c0c97e1fc43b4e8c451494a20567a60231c8c52294af9662e6bdf96a5",
+  "shared": "c6496f4c0c97e1fc43b4e8c451494a20567a60231c8c52294af9662e6bdf96a5",
+}
+`;
+
+exports[`baseline au / task 162 game save and ending link 1`] = `"29b8dcf3343a0f5888bcd70f2c9644ebaae0a2af4d23bea405076ef891b7f110"`;
