@@ -1996,6 +1996,15 @@
 | 2685 | 按 BMI 原文更正 SRC-106 历史责任引文的节号及对应基线。 | `packages/policy-data/src/parameters/germany-2026-11.ts`、`packages/engine/test/germany-citizenship.test.ts`、Web 引文测试及快照、来源登记与任务报告 |
 | 2686 | 按物理页收窄 PD-560 的葡萄牙庇护法复查引文。 | `docs/pending-details.md`、任务 181 与 186 报告、`apps/web/test/source-page-links.test.ts` |
 
+## 2026-12-03 任务 189
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 2740 | 葡萄牙永居旧分享导入和继续编辑复用情景对比的答项范围，改到获卡前恢复住房证据。 | `apps/web/components/{questionnaire-shell,result-page}.tsx`、`apps/web/lib/page-result.ts`、`apps/web/test/share-backup.test.tsx` |
+| 2741 | 澳大利亚保留所选路径获批与递交同日的带日期未获豁免确认，日内顺序不明仍待核对。 | `apps/web/lib/australia-draft.ts`、`apps/web/test/australia-questionnaire.test.tsx`、PD-578 |
+| 2742 | 新西兰分享保留所选路径仍有的行程与申请人的同日再次离境确认，按原日期和返境情况恢复。 | `apps/web/lib/new-zealand-draft.ts`、`apps/web/test/new-zealand-questionnaire.test.tsx`、PD-563、任务 189 报告 |
+| 2743 | 审核修正（review189-1）：新西兰随同人的同日再次离境确认仅在联合 PRV 评估读取该成员行程时进入分享，问卷确认题共用该条件，本机草稿保留。 | `apps/web/app/new-zealand/simulate/{nz-fields,page}.tsx`、`apps/web/lib/new-zealand-{draft,fields}.ts`、`apps/web/test/new-zealand-questionnaire.test.tsx`、`packages/engine/src/{index,new-zealand-resident}.ts`、PD-563、任务 189 报告 |
+| 2744 | 审核修正（review189-2）：新西兰 PRV 分享按所选路径、随同关系及原申请角色保留随同人的日期确认，从已获批情景回拨到获批前可恢复评估。 | `apps/web/lib/new-zealand-draft.ts`、`apps/web/test/new-zealand-questionnaire.test.tsx`、PD-563、任务 189 报告 |
 ## 2026-12-03 任务 187
 
 | # | 改动描述 | 涉及文件 |

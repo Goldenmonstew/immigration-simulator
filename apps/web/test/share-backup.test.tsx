@@ -20,7 +20,7 @@ import { newZealandModule as nz } from '../lib/new-zealand-module';
 import type { NzWhatIf } from '../lib/new-zealand-whatif';
 import { readPageResult } from '../lib/page-result';
 import { portugalModule as pt } from '../lib/portugal-module';
-import type { PortugalDraft } from '../lib/portugal-draft';
+import { portugalStepList, type PortugalDraft } from '../lib/portugal-draft';
 import type { PortugalWhatIf } from '../lib/portugal-whatif';
 import {
   createDraft,
@@ -1305,7 +1305,7 @@ test.each(
     })),
   ),
 )(
-  'Portuguese permanent retention compares legacy housing $accommodation with an $local local draft',
+  'task 189 imports and compares Portuguese legacy housing $accommodation with an $local local draft',
   ({ accommodation, status, local, simulationDate }) => {
     const draft: PortugalDraft = {
       ...pt.createDraft(),
@@ -1339,7 +1339,9 @@ test.each(
     ).href;
     const page = mount(() => ResultPage({ country: pt }));
     page.settle();
-    const saved = local === 'existing' ? unrelated : decodeDraft(pt, fresh);
+    const saved = local === 'existing'
+      ? unrelated
+      : decodeDraft(pt, legacy, false, 'comparison');
     expect(JSON.parse(storage.get(storageKey)!)).toEqual(saved);
     expect(draftStorage(pt).draft).toEqual(saved);
     const [edit] = page.find(
@@ -1347,8 +1349,9 @@ test.each(
     );
     const editHash = new URL(edit.props.href as string, location).hash;
     expect(
-      linkedResultDraft(pt, editHash)?.draft?.residence.accommodation,
-    ).toBeUndefined();
+      linkedResultDraft(pt, editHash, 'comparison')?.draft?.residence
+        .accommodation,
+    ).toBe(accommodation);
     const [compare] = page.find(
       (element) => element.props.children === t('whatif.title', 'en'),
     );
@@ -1380,9 +1383,28 @@ test.each(
     expect(update(earlierDate)).toEqual(earlier);
     expect(draftStorage(pt).draft).toEqual(saved);
     if (local === 'empty')
-      expect(
-        checkStatus(compareEarlier(draftStorage(pt).draft!, 'en'), 'PT-B04'),
-      ).toBe('UNKNOWN');
+      for (const locale of ['en', 'zh-CN'] as const)
+        expect(compareEarlier(draftStorage(pt).draft!, locale)).toEqual(
+          compareEarlier(draft, locale),
+        );
+    location.href = new URL(edit.props.href as string, location).href;
+    const render = vi.fn<
+      Parameters<typeof QuestionnaireShell<PortugalDraft, PortugalWhatIf>>[0]['children']
+    >(() => null);
+    const editor = mount(() =>
+      QuestionnaireShell({
+        country: pt,
+        steps: portugalStepList,
+        children: render,
+      }),
+    );
+    editor.settle();
+    expect(render.mock.lastCall![0].draft.residence.accommodation).toBe(
+      accommodation,
+    );
+    render.mock.lastCall![0].update({ simulationDate: earlierDate });
+    editor.settle();
+    expect(pt.run(render.mock.lastCall![0].draft, 'en')).toEqual(earlier);
     for (const prefix of ['#s=', '#draft=']) {
       expect(
         linkedResultDraft(pt, prefix + legacy)?.draft?.residence.accommodation,

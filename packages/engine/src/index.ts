@@ -365,8 +365,11 @@ export type {
   NzEnglishEvidence,
 } from './new-zealand-checks';
 export {
+  nzAlreadyHoldsPrv,
   nzAustralianPrvApplies,
   nzAustralianPrvDatesApply,
+  nzJointPrvAssessesMemberRole,
+  nzJointPrvIncludesMember,
   nzPrvCommitmentsApply,
   nzPrvFamilyDaysAreWindowed,
   nzTravelUsesPrvCommitments,

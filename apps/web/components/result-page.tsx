@@ -13,7 +13,6 @@ import { punct } from '../i18n/punctuation';
 import type { CountryDraft, CountryModule } from '../lib/country-module';
 import { readPageResult, type ResultPageState } from '../lib/page-result';
 import {
-  decodeDraft,
   encodeDraft,
   rememberResultEdit,
   watchScenarioHash,
@@ -69,10 +68,10 @@ export function ResultPage<D extends CountryDraft, K>({
         next,
         displayedComparison.current,
       );
-      // Read date-sensitive evidence from the link only for comparison.
+      // The imported draft also carries date-sensitive evidence for editing.
       const comparison =
         typeof source === 'string' && next.result && country.comparisonAnswers
-          ? decodeDraft(country, source, false, 'comparison')
+          ? next.draft
           : undefined;
       const sharedCompareHash = comparison
         ? `#s=${encodeDraft(
@@ -193,7 +192,8 @@ export function ResultPage<D extends CountryDraft, K>({
     ? `#${shared ? 's' : 'draft'}=${encodeDraft(country, draft)}`
     : '';
   const compareHash = localCompareHash ?? page?.sharedCompareHash ?? scenarioHash;
-  const editHash = country.id !== 'uk' || shared ? scenarioHash : '';
+  const editHash =
+    country.id !== 'uk' || shared ? page?.sharedCompareHash ?? scenarioHash : '';
   const compareHref = countryPath(country.id, 'whatif') + compareHash;
   const editHref = countryPath(country.id, 'simulate') + editHash;
   const startEdit =
