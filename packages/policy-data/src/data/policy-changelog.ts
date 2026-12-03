@@ -1,4 +1,5 @@
 import type { SourceRef } from '../types';
+import { ukStudentFunds } from '../parameters/uk-student-funds';
 
 export interface PolicyChange {
   /** YYYY-MM-DD */
@@ -14,6 +15,20 @@ export interface PolicyChange {
 }
 
 export const policyChangelog: PolicyChange[] = [
+  {
+    date: ukStudentFunds.current.from,
+    title: 'HC 584 调整 Student 申请的资金证明标准',
+    titleEn: 'HC 584 updates the Student application funds requirement',
+    summary: `自 ${ukStudentFunds.current.from} 递交的申请，伦敦和伦敦外每月生活费分别为 £${ukStudentFunds.current.london} 和 £${ukStudentFunds.current.outsideLondon}，合资格住宿订金最多抵扣 £${ukStudentFunds.current.depositCap}。切换前适用的金额分别为 £${ukStudentFunds.previous.london}、£${ukStudentFunds.previous.outsideLondon} 和 £${ukStudentFunds.previous.depositCap}。`,
+    summaryEn: `For applications filed from ${ukStudentFunds.current.from}, monthly living costs are £${ukStudentFunds.current.london} in London and £${ukStudentFunds.current.outsideLondon} outside London, with a qualifying accommodation deposit deduction capped at £${ukStudentFunds.current.depositCap}. The amounts in force immediately before the change were £${ukStudentFunds.previous.london}, £${ukStudentFunds.previous.outsideLondon} and £${ukStudentFunds.previous.depositCap} respectively.`,
+    sources: [
+      ...ukStudentFunds.current.sources,
+      ...ukStudentFunds.previous.sources,
+      ...ukStudentFunds.course.sources,
+      ...ukStudentFunds.cash.sources,
+    ],
+  },
+
   {
     date: '2025-05-12',
     title:

@@ -43,7 +43,14 @@ import type {
 
 export type * from './types';
 export { entrySuspensionDate, usesUsNvcFilingOpening } from './admission';
-export { isUsEb5Petition, usesUsEb5Postmark, usesUsHr1FilingOn } from './fees';
+export {
+  isUsEb5Petition,
+  usParoleAdjustmentReturnAnswer,
+  usesUsParoleAdjustmentReturn,
+  usesUsParoleFee,
+  usesUsEb5Postmark,
+  usesUsHr1FilingOn,
+} from './fees';
 export { isUsImmigrantPathway, usApplicationMethod } from './petition';
 
 const titles: Record<UsFullPathwayId, [string, string]> = {
