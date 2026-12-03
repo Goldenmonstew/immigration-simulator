@@ -1,6 +1,6 @@
 import {
   nzAustralianPrvApplies,
-  nzLaterSameDayDepartureApplies,
+  nzLaterSameDayDepartureAnswer,
   nzMixedReturnDepartures,
   nzPrvCommitmentsApply,
   nzTripAwayOn,
@@ -33,7 +33,6 @@ import {
   nzFieldWindowDate,
   nzFieldWindowEnd,
   nzTaxWindowHistoryKey,
-  nzTripRowFields,
   parentFields,
   partnerFields,
   prvCommitmentFields,
@@ -396,14 +395,24 @@ function prune(
       if (Object.keys(inner).length) kept[field.name] = inner;
     } else if (field.type === 'list') {
       const rows = value as Record_[];
-      kept[field.name] = rows.map((row) =>
-        prune(
-          nzTripRowFields(field.fields, rows, row),
-          row,
-          keepHidden,
-          simulationDate,
-        ),
-      );
+      kept[field.name] = rows.map((row) => {
+        const inner = prune(field.fields, row, keepHidden, simulationDate);
+        if (field.name !== 'trips') return inner;
+        const { departed, laterSameDayDeparture } = row;
+        if (keepHidden && isRecord(laterSameDayDeparture)) return inner;
+        // Bind a legacy answer to the saved day before any itinerary row is edited.
+        const answer = keepHidden
+          ? laterSameDayDeparture
+          : nzLaterSameDayDepartureAnswer(rows, row);
+        if (
+          typeof departed === 'string' &&
+          validDate(departed) &&
+          typeof answer === 'boolean'
+        )
+          inner.laterSameDayDeparture = { [departed]: answer };
+        else delete inner.laterSameDayDeparture;
+        return inner;
+      });
     } else {
       kept[field.name] = value;
     }
@@ -554,7 +563,17 @@ function checkFields(
         }
         break;
       case 'boolean':
-        if (typeof value !== 'boolean') invalid();
+        if (
+          typeof value !== 'boolean' &&
+          !(
+            field.name === 'laterSameDayDeparture' &&
+            isRecord(value) &&
+            Object.entries(value).every(
+              ([day, answer]) => validDate(day) && typeof answer === 'boolean',
+            )
+          )
+        )
+          invalid();
         break;
       case 'text':
         if (typeof value !== 'string') invalid();
@@ -726,8 +745,7 @@ export function nzLocationWarning(draft: NzDraft): TranslationKey | undefined {
       (trip) =>
         trip.departed === on &&
         trip.returned === undefined &&
-        trip.laterSameDayDeparture === true &&
-        nzLaterSameDayDepartureApplies(trips, trip),
+        nzLaterSameDayDepartureAnswer(trips, trip) === true,
     ) &&
     trips.some(({ returned }) => returned === on)
   )

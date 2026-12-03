@@ -23,8 +23,8 @@ export type NzResidentCategory = (typeof NZ_RESIDENT_CATEGORIES)[number];
 export interface NzTrip {
   departed: IsoDate;
   returned?: IsoDate;
-  /** This trip began after a separate return on its departure date. */
-  laterSameDayDeparture?: boolean;
+  /** Whether this trip began after a separate return, keyed by the confirmed day. */
+  laterSameDayDeparture?: boolean | Partial<Record<IsoDate, boolean>>;
 }
 
 export function nzTripAwayOn({ departed, returned }: NzTrip, on: IsoDate) {
@@ -37,42 +37,68 @@ type TripDates = {
   laterSameDayDeparture?: unknown;
 };
 
+function recordedSameDayDeparture(row: TripDates): boolean | undefined {
+  const { departed, laterSameDayDeparture } = row;
+  // An older record answered for the departure date in the saved row.
+  if (typeof laterSameDayDeparture === 'boolean') return laterSameDayDeparture;
+  if (
+    typeof departed === 'string' &&
+    laterSameDayDeparture &&
+    typeof laterSameDayDeparture === 'object'
+  ) {
+    const answer = (laterSameDayDeparture as Record<string, unknown>)[departed];
+    if (typeof answer === 'boolean') return answer;
+  }
+}
+
 export function nzLaterSameDayDepartureApplies(
   trips: readonly TripDates[],
   row: TripDates,
 ) {
-  const { departed, returned, laterSameDayDeparture } = row;
-  return (
-    typeof departed === 'string' &&
-    departed !== '' &&
-    (returned === undefined || typeof laterSameDayDeparture === 'boolean') &&
-    trips.some(
-      (trip) =>
-        trip !== row &&
-        trip.departed === departed &&
-        trip.returned === departed,
+  const { departed, returned } = row;
+  // A completed trip can still be the later departure in a comparison.
+  if (
+    typeof departed !== 'string' ||
+    departed === '' ||
+    (returned !== undefined && recordedSameDayDeparture(row) !== true)
+  )
+    return false;
+  let sameDayReturn = false;
+  for (const trip of trips) {
+    if (
+      trip === row ||
+      trip.departed !== departed ||
+      trip.returned === undefined
     )
-  );
+      continue;
+    if (trip.returned !== departed) return false;
+    sameDayReturn = true;
+  }
+  return sameDayReturn;
+}
+
+export function nzLaterSameDayDepartureAnswer(
+  trips: readonly TripDates[],
+  row: TripDates,
+) {
+  return nzLaterSameDayDepartureApplies(trips, row)
+    ? recordedSameDayDeparture(row)
+    : undefined;
 }
 
 export function nzMixedReturnDepartures(trips: readonly NzTrip[] = []) {
-  const returnedDepartures = new Map<IsoDate, boolean>();
-  for (const { departed, returned } of trips) {
-    if (returned === undefined) continue;
-    returnedDepartures.set(
-      departed,
-      returned !== departed || returnedDepartures.get(departed) === true,
-    );
-  }
+  const returnedDepartures = new Set(
+    trips
+      .filter(({ returned }) => returned !== undefined)
+      .map(({ departed }) => departed),
+  );
   return new Set(
     trips
       .filter(
         (open) =>
           open.returned === undefined &&
           returnedDepartures.has(open.departed) &&
-          (returnedDepartures.get(open.departed) ||
-            open.laterSameDayDeparture !== true ||
-            !nzLaterSameDayDepartureApplies(trips, open)),
+          nzLaterSameDayDepartureAnswer(trips, open) !== true,
       )
       .map(({ departed }) => departed),
   );

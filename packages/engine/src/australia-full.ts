@@ -673,7 +673,10 @@ function eligibilityCheck(check: CountryCheck) {
   );
 }
 
-export function evaluateAustraliaFull(r: AuFullRequest): CountryResult {
+export function evaluateAustraliaFull(
+  r: AuFullRequest,
+  onProjection?: (request: AuFullRequest) => void,
+): CountryResult {
   // Resolve the original and proposed lodgements before projecting a future date.
   const sameLodgement =
     !r.partnerApplication || r.partnerApplication.lodged === r.simulationDate;
@@ -688,6 +691,8 @@ export function evaluateAustraliaFull(r: AuFullRequest): CountryResult {
       },
     },
     true,
+    r.simulationDate,
+    onProjection,
   );
 }
 
@@ -695,6 +700,7 @@ function assess(
   r: AuFullRequest,
   project: boolean,
   answerDate = r.simulationDate,
+  onProjection?: (request: AuFullRequest) => void,
 ): CountryResult {
   const L = textFor(r);
   const ids = r.pathway ? [r.pathway] : AU_FULL_PATHWAYS;
@@ -815,11 +821,10 @@ function assess(
       // A current nomination or test may expire before the projected residence date.
       // Recheck that one date; it is an eligibility date only if all requirements pass.
       const visas = australiaActiveVisitorVisas({ ...r, pathway: id });
-      const then = assess(
-        { ...r, pathway: id, simulationDate: due, visas },
-        false,
-        answerDate,
-      ).columns[0].pathways[0].status;
+      const projected = { ...r, pathway: id, simulationDate: due, visas };
+      onProjection?.(projected);
+      const then = assess(projected, false, answerDate).columns[0].pathways[0]
+        .status;
       status = then === 'MET' ? 'FUTURE' : then;
     }
     const generalResidence =

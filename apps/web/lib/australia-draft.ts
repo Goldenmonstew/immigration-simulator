@@ -5,6 +5,7 @@ import {
   australiaPaperReturnFeeFields,
   australiaPartnerStandardFeeField,
   australiaVisitorVisaFields,
+  evaluateAustraliaFull,
   type AuFullRequest,
   type AuSubclass,
 } from '@uk-immigration/engine';
@@ -34,6 +35,8 @@ import { today, validDate } from './questionnaire';
 export interface AustraliaDraft
   extends CountryDraft, Omit<AuFullRequest, 'locale'> {
   noTrips?: boolean;
+  /** The original lodgement date of visitor evidence kept by a comparison. */
+  visitorEvidenceFrom?: string;
 }
 
 export function createAustraliaDraft(): AustraliaDraft {
@@ -86,6 +89,7 @@ const stepAnswers: Record<number, (keyof AustraliaDraft)[]> = {
 export function activeAustraliaAnswers(draft: AustraliaDraft): AustraliaDraft {
   const visible = new Set(australiaSteps(draft).map(({ step }) => step));
   const next = { ...draft };
+  delete next.visitorEvidenceFrom;
   for (const [step, keys] of Object.entries(stepAnswers))
     if (!visible.has(Number(step))) for (const key of keys) delete next[key];
   if (!australiaGeneralNoFurtherStayField(draft)) delete next.noFurtherStay;
@@ -119,6 +123,83 @@ export function activeAustraliaAnswers(draft: AustraliaDraft): AustraliaDraft {
       delete fees.partnerOffshoreStandardFeeConfirmedOn;
     next.fees = Object.keys(fees).length ? fees : undefined;
   }
+  return next;
+}
+
+export function comparisonAustraliaAnswers(
+  draft: AustraliaDraft,
+): AustraliaDraft {
+  const next = activeAustraliaAnswers(draft);
+  const from = draft.visitorEvidenceFrom;
+  if (next.visas && from && from !== draft.simulationDate) {
+    next.visitorEvidenceFrom = from;
+    next.visas = australiaActiveVisitorVisas(draft, from);
+  }
+  return next;
+}
+
+function assessedVisitorConfirmationDates({
+  visas = [],
+  ...draft
+}: AustraliaDraft) {
+  const dates = visas.map(() => new Set<string>());
+  const collect = (request: AuFullRequest) => {
+    request.visas?.forEach((visa, index) => {
+      if (visa.visitorWaiver !== 'not-waived') return;
+      for (const date of australiaVisitorVisaFields(request, visa)
+        .checkedNonGrantDates)
+        dates[index].add(date);
+    });
+  };
+  const request = { ...draft, visas, trips: draft.noTrips ? [] : draft.trips };
+  collect(request);
+  // A projected eligibility check can also read a dated answer.
+  if (
+    visas.some((visa, i) =>
+      visa.visitorWaiverConfirmedOn?.some((date) => !dates[i].has(date)),
+    )
+  )
+    evaluateAustraliaFull(request, collect);
+  return dates;
+}
+
+export function sharedAustraliaAnswers(draft: AustraliaDraft): AustraliaDraft {
+  const next = comparisonAustraliaAnswers(draft);
+  if (!next.visas) return next;
+  const current = activeAustraliaAnswers(draft);
+  const original =
+    next.visitorEvidenceFrom &&
+    activeAustraliaAnswers({
+      ...draft,
+      simulationDate: next.visitorEvidenceFrom,
+    });
+  const currentDates = assessedVisitorConfirmationDates(current);
+  const originalDates = original
+    ? assessedVisitorConfirmationDates(original)
+    : undefined;
+  let keepsOriginalEvidence = false;
+  next.visas.forEach((visa, i) => {
+    const active = current.visas![i];
+    if (visa.visitorWaiver === 'not-waived') {
+      const dates = visa.visitorWaiverConfirmedOn?.filter(
+        (date) => currentDates[i].has(date) || originalDates?.[i].has(date),
+      );
+      // An empty list matters only if assessment checks the negative again.
+      if (!dates?.length && !currentDates[i].size) {
+        delete visa.visitorWaiver;
+        delete visa.visitorWaiverConfirmedOn;
+      } else if (dates) visa.visitorWaiverConfirmedOn = dates;
+    }
+    keepsOriginalEvidence ||=
+      visa.visitorApplicationDate !== active.visitorApplicationDate ||
+      (visa.visitorWaiver !== undefined &&
+        visa.visitorWaiver !== active.visitorWaiver) ||
+      visa.visitorWaiverDate !== active.visitorWaiverDate ||
+      !!visa.visitorWaiverConfirmedOn?.some(
+        (date) => !currentDates[i].has(date),
+      );
+  });
+  if (!keepsOriginalEvidence) delete next.visitorEvidenceFrom;
   return next;
 }
 
@@ -644,7 +725,10 @@ export function decodeAustraliaDraft(
     value.step >= stepTitles.length ||
     typeof value.completed !== 'boolean' ||
     typeof value.simulationDate !== 'string' ||
-    (value.noTrips !== undefined && typeof value.noTrips !== 'boolean')
+    (value.noTrips !== undefined && typeof value.noTrips !== 'boolean') ||
+    (value.visitorEvidenceFrom !== undefined &&
+      (typeof value.visitorEvidenceFrom !== 'string' ||
+        !validDate(value.visitorEvidenceFrom)))
   )
     return undefined;
 

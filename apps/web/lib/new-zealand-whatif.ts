@@ -1,6 +1,6 @@
 import {
   nzLocationOn,
-  nzLaterSameDayDepartureApplies,
+  nzLaterSameDayDepartureAnswer,
   nzMixedReturnDepartures,
   type NzEnglishEvidence,
 } from '@uk-immigration/engine';
@@ -72,8 +72,7 @@ export const has = (draft: NzDraft, ...goals: NzGoal[]) =>
 export function lastTripIndex(draft: NzDraft) {
   const trips = draft.answers.trips ?? [];
   const confirmedLater = (trip: (typeof trips)[number]) =>
-    trip.laterSameDayDeparture === true &&
-    nzLaterSameDayDepartureApplies(trips, trip);
+    nzLaterSameDayDepartureAnswer(trips, trip) === true;
   return trips.reduce((latest, trip, index) => {
     if (latest < 0 || trip.departed > trips[latest].departed) return index;
     if (trip.departed < trips[latest].departed) return latest;

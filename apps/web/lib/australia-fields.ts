@@ -256,11 +256,11 @@ export function australiaStep0Fields(draft: AustraliaDraft): AustraliaField[] {
             waiver,
             waiverDate,
             skilledOnly,
-            nonGrantDates,
+            checkedNonGrantDates,
           } = australiaVisitorVisaFields(draft, row);
           const { visitorWaiver, visitorWaiverConfirmedOn } =
             row as Partial<AuVisa>;
-          const date = nonGrantDates[0];
+          const date = checkedNonGrantDates[0];
           return field.fields.flatMap((entry) => {
             if (entry.name === 'visitorApplicationDate')
               return application ? [entry] : [];
@@ -280,8 +280,7 @@ export function australiaStep0Fields(draft: AustraliaDraft): AustraliaField[] {
                 hintDate: date,
                 displayValue:
                   visitorWaiver === 'not-waived' &&
-                  date &&
-                  visitorWaiverConfirmedOn?.includes(date) === false
+                  (!date || visitorWaiverConfirmedOn?.includes(date) === false)
                     ? ''
                     : undefined,
                 options: entry.options.filter((option) =>
@@ -299,11 +298,14 @@ export function australiaStep0Fields(draft: AustraliaDraft): AustraliaField[] {
           if (name !== 'visitorWaiver') return next;
           const previous = row as Partial<AuVisa>;
           if (value === 'not-waived') {
-            const { nonGrantDates } = australiaVisitorVisaFields(draft, row);
+            const { checkedNonGrantDates } = australiaVisitorVisaFields(
+              draft,
+              row,
+            );
             next.visitorWaiverConfirmedOn = [
               ...new Set([
                 ...(previous.visitorWaiverConfirmedOn ?? []),
-                ...nonGrantDates.slice(0, 1),
+                ...checkedNonGrantDates.slice(0, 1),
               ]),
             ];
           } else {

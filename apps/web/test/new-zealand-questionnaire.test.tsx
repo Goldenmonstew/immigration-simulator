@@ -1,10 +1,11 @@
 import {
   evaluateNewZealandFull,
   type NzFullRequest,
+  type NzTrip,
 } from '@uk-immigration/engine';
 import { isValidElement, type ReactElement, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { expect, test, vi } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import NewZealandSimulatePage from '../app/new-zealand/simulate/page';
 import { NzWhatIfControls } from '../app/new-zealand/whatif/controls';
 import { ResultView } from '../components/result-view';
@@ -1888,10 +1889,10 @@ test.each([false, true])(
       expect(nz.validateStep(negative)).toEqual(nz.validateStep(stored));
       expect(
         readTrips(decodeDraft(nz, encodeDraft(nz, negative)))?.[openIndex],
-      ).toHaveProperty('laterSameDayDeparture', false);
+      ).toHaveProperty('laterSameDayDeparture', { [date]: false });
       questionnaire.change(control, 'yes');
       const confirmed = { ...stored, ...questionnaire.updates.at(-1) };
-      const laterTrip = { ...open, laterSameDayDeparture: true };
+      const laterTrip = { ...open, laterSameDayDeparture: { [date]: true } };
       expect(nz.validateStep(confirmed)).toEqual({});
       expect(readTrips(decodeDraft(nz, encodeDraft(nz, confirmed)))).toEqual(
         place(laterTrip),
@@ -1909,7 +1910,7 @@ test.each([false, true])(
       }
 
       const overlap = draftFor([
-        laterTrip,
+        { ...open, laterSameDayDeparture: true },
         { ...closed, returned: '2026-05-02' },
       ]);
       expect(form(overlap, step).ids).not.toContain(
@@ -1922,5 +1923,239 @@ test.each([false, true])(
         open,
       );
     }
+  },
+);
+
+test.each([false, true])(
+  'task 185 reopens the same-day departure question when the date changes (dependant: %s)',
+  (dependant) => {
+    const originalDate = '2026-05-01';
+    const newDate = '2026-06-01';
+    const trips = [
+      { departed: originalDate, returned: originalDate },
+      { departed: originalDate },
+    ];
+    const start = residentDraft(['prv']);
+    const step = dependant ? 'family' : 'history';
+    const prefix = dependant
+      ? 'nz-common-dependants-0-prvApplication-trips'
+      : 'nz-trips';
+    const draftFor = (trips: NzTrip[]) => ({
+      ...(dependant
+        ? withAnswers(start, {
+            common: {
+              ...start.answers.common,
+              dependants: [{ relation: 'partner', prvApplication: { trips } }],
+            },
+          })
+        : withAnswers(start, { trips })),
+      step: stepIndex(step),
+    });
+    const initial = draftFor(trips);
+    const select = `${prefix}-1-laterSameDayDeparture`;
+    const edit = (draft: NzDraft, id: string, value: string) => {
+      const questionnaire = form(draft, step);
+      questionnaire.change(id, value);
+      return { ...draft, ...questionnaire.updates.at(-1) };
+    };
+    const move = (draft: NzDraft, date: string) =>
+      edit(
+        edit(
+          edit(draft, `${prefix}-0-departed`, date),
+          `${prefix}-0-returned`,
+          date,
+        ),
+        `${prefix}-1-departed`,
+        date,
+      );
+    const confirmed = edit(initial, select, 'yes');
+    expect(nz.validateStep(confirmed)).toEqual({});
+    const legacy = draftFor([
+      trips[0],
+      { ...trips[1], laterSameDayDeparture: true },
+    ]);
+    const legacyLink = Buffer.from(
+      JSON.stringify({ country: 'nz', v: 1, draft: legacy }),
+    ).toString('base64url');
+    for (const old of [
+      readStoredDraft(nz, legacy)!,
+      decodeDraft(nz, legacyLink)!,
+    ]) {
+      expect(nz.run(old, 'en')).toEqual(nz.run(confirmed, 'en'));
+      expect(form(move(old, newDate), step).byId(select)?.props.value).toBe('');
+    }
+    const shifted = move(confirmed, newDate);
+    const unconfirmed = move(initial, newDate);
+    expect(form(shifted, step).byId(select)?.props.value).toBe('');
+    expect(nz.validateStep(shifted)[`${prefix}-1-returned`]).toBe(
+      'nz.error.mixedTripReturn',
+    );
+    const shared = decodeDraft(nz, encodeDraft(nz, shifted))!;
+    for (const locale of ['en', 'zh-CN'] as const) {
+      expect(nz.run(shifted, locale)).toEqual(nz.run(unconfirmed, locale));
+      expect(nz.run(shared, locale)).toEqual(nz.run(unconfirmed, locale));
+      expect(nz.run(move(shared, originalDate), locale)).toEqual(
+        nz.run(initial, locale),
+      );
+      expect(
+        nz.run(move(readStoredDraft(nz, shifted)!, originalDate), locale),
+      ).toEqual(nz.run(confirmed, locale));
+    }
+    const negative = edit(shifted, select, 'no');
+    expect(form(negative, step).byId(select)?.props.value).toBe('no');
+    const restored = move(negative, originalDate);
+    expect(form(restored, step).byId(select)?.props.value).toBe('yes');
+    expect(nz.validateStep(restored)).toEqual({});
+    expect(form(move(restored, newDate), step).byId(select)?.props.value).toBe(
+      'no',
+    );
+  },
+);
+
+describe.each(
+  [false, true].flatMap((dependant) =>
+    [false, true].map((answer) => ({ dependant, answer })),
+  ),
+)(
+  'review185-1 same-day trips (dependant: $dependant, answer: $answer)',
+  ({ dependant, answer }) => {
+    const original = '2026-05-01';
+    const other = '2026-04-01';
+    const start = residentDraft(['prv']);
+    const step = dependant ? 'family' : 'history';
+    const prefix = dependant
+      ? 'nz-common-dependants-0-prvApplication-trips'
+      : 'nz-trips';
+    const build = (laterSameDayDeparture: NzTrip['laterSameDayDeparture']) => {
+      const trips: NzTrip[] = [
+        { departed: original, returned: original },
+        { departed: original, laterSameDayDeparture },
+      ];
+      return {
+        ...(dependant
+          ? withAnswers(start, {
+              common: {
+                ...start.answers.common,
+                dependants: [
+                  { relation: 'partner', prvApplication: { trips } },
+                ],
+              },
+            })
+          : withAnswers(start, { trips })),
+        step: stepIndex(step),
+      };
+    };
+    const readTrips = (draft: NzDraft) =>
+      dependant
+        ? draft.answers.common?.dependants?.[0].prvApplication?.trips
+        : draft.answers.trips;
+    const edit = (draft: NzDraft, field: string, value: string) => {
+      const questionnaire = form(draft, step);
+      questionnaire.change(`${prefix}-${field}`, value);
+      return { ...draft, ...questionnaire.updates.at(-1) };
+    };
+    const moveOther = (draft: NzDraft, day: string) =>
+      edit(edit(draft, '0-departed', day), '0-returned', day);
+    const control = `${prefix}-1-laterSameDayDeparture`;
+    test('restores a legacy answer after editing another row and reloading', () => {
+      const legacy = build(answer);
+      const oldLink = Buffer.from(
+        JSON.stringify({ country: 'nz', v: 1, draft: legacy }),
+      ).toString('base64url');
+      for (const restored of [
+        readStoredDraft(nz, legacy)!,
+        decodeDraft(nz, oldLink)!,
+      ]) {
+        expect(form(restored, step).byId(control)?.props.value).toBe(
+          answer ? 'yes' : 'no',
+        );
+        const changed = moveOther(restored, other);
+        expect(form(changed, step).byId(control)).toBeUndefined();
+        const reloaded = readStoredDraft(
+          nz,
+          JSON.parse(JSON.stringify(changed)),
+        )!;
+        expect(readTrips(reloaded)?.[1].laterSameDayDeparture).toEqual({
+          [original]: answer,
+        });
+        const back = moveOther(reloaded, original);
+        expect(form(back, step).byId(control)?.props.value).toBe(
+          answer ? 'yes' : 'no',
+        );
+        expect(nz.run(back, 'en')).toEqual(nz.run(restored, 'en'));
+      }
+    });
+    test('only shares the confirmation that the current itinerary uses', () => {
+      const history = { [original]: answer, [other]: !answer };
+      const dated = build(history);
+      const changed = moveOther(dated, other);
+      expect(form(changed, step).byId(control)).toBeUndefined();
+      for (const [draft, expected] of [
+        [dated, { [original]: answer }],
+        [changed, undefined],
+      ] as const) {
+        const encoded = encodeDraft(nz, draft);
+        const payload = JSON.parse(
+          Buffer.from(encoded, 'base64url').toString(),
+        );
+        expect(readTrips(payload.draft)?.[1].laterSameDayDeparture).toEqual(
+          expected,
+        );
+        const shared = decodeDraft(nz, encoded)!;
+        expect(readTrips(shared)?.[1].laterSameDayDeparture).toEqual(expected);
+        expect(nz.run(shared, 'en')).toEqual(nz.run(draft, 'en'));
+        expect(
+          readTrips(readStoredDraft(nz, draft)!)?.[1].laterSameDayDeparture,
+        ).toEqual(history);
+      }
+    });
+    test('review185-2 shares only the applicable answer after adding the return date', () => {
+      const history = { [original]: answer };
+      const returned = edit(build(history), '1-returned', '2026-05-02');
+      const expected = answer ? history : undefined;
+      const encoded = encodeDraft(nz, returned);
+      const payload = JSON.parse(Buffer.from(encoded, 'base64url').toString());
+      const sharedRow = readTrips(payload.draft)?.[1];
+      if (answer)
+        expect(sharedRow).toHaveProperty('laterSameDayDeparture', history);
+      else expect(sharedRow).not.toHaveProperty('laterSameDayDeparture');
+      expect(form(returned, step).byId(control)?.props.value).toBe(
+        answer ? 'yes' : undefined,
+      );
+      const shared = decodeDraft(nz, encoded)!;
+      expect(readTrips(shared)?.[1]?.laterSameDayDeparture).toEqual(expected);
+      expect(nz.whatif.initial(shared).lastReturn).toBe(
+        nz.whatif.initial(returned).lastReturn,
+      );
+      for (const locale of ['en', 'zh-CN'] as const) {
+        expect(nz.run(shared, locale)).toEqual(nz.run(returned, locale));
+      }
+      const reloaded = readStoredDraft(
+        nz,
+        JSON.parse(JSON.stringify(returned)),
+      )!;
+      expect(readTrips(reloaded)?.[1]?.laterSameDayDeparture).toEqual(history);
+      const reopened = edit(reloaded, '1-returned', '');
+      expect(form(reopened, step).byId(control)?.props.value).toBe(
+        answer ? 'yes' : 'no',
+      );
+    });
+  },
+);
+
+test.each(['', 'yes', { '2026-05-01': '' }, { '': true }])(
+  'task 185 rejects invalid same-day departure answers %j in drafts and links',
+  (laterSameDayDeparture) => {
+    const draft = withAnswers(residentDraft(['prv']), {
+      trips: [
+        { departed: '2026-05-01', returned: '2026-05-01' },
+        { departed: '2026-05-01', laterSameDayDeparture },
+      ],
+    });
+    const link = Buffer.from(
+      JSON.stringify({ country: 'nz', v: 1, draft }),
+    ).toString('base64url');
+    expect(readStoredDraft(nz, draft)).toBeUndefined();
+    expect(decodeDraft(nz, link)).toBeUndefined();
   },
 );

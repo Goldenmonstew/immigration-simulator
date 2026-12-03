@@ -1952,6 +1952,18 @@
 | 2560 | 用定向 Vitest 重算十二国评估、来源链接、旧档及游戏基线。合并重复迁移用例，保留旧输入及行为断言。CI 失败按国家和类别提示更新命令。 | `apps/web/test/`、`packages/engine/test/bilingual.test.ts`、`packages/game/test/content-pack-baseline.test.ts`、`package.json`、`.github/workflows/ci.yml`、`AGENTS.md`、任务报告 |
 | 2561 | 合并 main 的任务 175，按统一命令重算英美来源链接，迁移英美旧草稿、分享及美国旧游戏回归，核对来源与评估差异。 | `apps/web/test/{task175-compat.test.ts,fixtures/,__snapshots__/}`、`docs/tasks/reports/177-baseline-regen.md` |
 
+## 2026-12-03 任务 185
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 2660 | 澳大利亚对比改到访客签获批前仍可分享原递交日的逐签证日期证据，改回原日恢复评估。 | `packages/engine/src/australia-check.ts`、澳大利亚草稿、模块、对比与问卷测试 |
+| 2661 | 澳大利亚单路径分享按递交范围过滤历史 820 与拟递交的确认日期，本机草稿保留。 | 澳大利亚草稿与问卷测试、`docs/pending-details.md`（PD-578） |
+| 2662 | 新西兰同日先返后离的答复绑定离境日，改期后对主申与随同申请人重新询问，补旧草稿和分享回归。 | 新西兰引擎、问卷、草稿、对比与测试、`docs/pending-details.md`（PD-563）、任务 185 报告 |
+| 2663 | 审核修正（review185-1）澳大利亚对比分享保留所选路径使用的共用递交日及预计资格复核日，过滤其他日期，补载荷及回读测试。 | 澳大利亚引擎、草稿、模块、对比和问卷测试，`docs/pending-details.md`（PD-578） |
+| 2664 | 审核修正（review185-1）新西兰分享只带当前行程有效的当日确认，读旧草稿时先绑定原离境日，补主申及随同家属回归。 | 新西兰引擎、草稿、问卷字段和测试，`docs/pending-details.md`（PD-563） |
+| 2665 | 审核修正（review185-1）改正澳大利亚逐签证确认的来源定位，并加入报告引文回归。 | `docs/tasks/reports/185-au-nz-rare-limits.md`、`apps/web/test/source-page-links.test.ts` |
+| 2666 | 审核修正（review185-2）澳大利亚签证获批与递交同日且先后不明时，分享省略未获豁免答复及确认日期，本机草稿保留。 | `apps/web/lib/australia-draft.ts`、`apps/web/test/australia-questionnaire.test.tsx` |
+| 2667 | 审核修正（review185-2）新西兰补填返境日后，分享省略已不适用的同日离境「否」，移除返境日可从本机草稿恢复。 | `packages/engine/src/new-zealand.ts`、`apps/web/test/new-zealand-questionnaire.test.tsx`、任务 185 报告 |
 ## 2026-12-03 任务 183
 
 | # | 改动描述 | 涉及文件 |
