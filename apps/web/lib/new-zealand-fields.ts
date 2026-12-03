@@ -1,6 +1,7 @@
 import {
   NZ_RESIDENT_CATEGORIES,
   nzAustralianPrvDatesApply,
+  nzLaterSameDayDepartureApplies,
   nzPrvFamilyDaysAreWindowed,
   nzPrvWindowEnds,
 } from '@uk-immigration/engine';
@@ -154,7 +155,20 @@ export const oetGrades = ['A', 'B', 'C+', 'C', 'D', 'E'] as const;
 export const tripFields = [
   date('departed', { required: true }),
   date('returned'),
+  bool('laterSameDayDeparture'),
 ];
+
+export function nzTripRowFields(
+  fields: NzField[],
+  rows: readonly Answers[],
+  row: Answers,
+) {
+  return fields.filter(
+    ({ name }) =>
+      name !== 'laterSameDayDeparture' ||
+      nzLaterSameDayDepartureApplies(rows, row),
+  );
+}
 
 const residentVisa = group('residentVisa', [
   date('granted', { label: 'residentGranted', required: true }),
