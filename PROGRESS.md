@@ -2002,3 +2002,5 @@
 | --- | --- | --- |
 | 2720 | 英国分享提交保留原备份至主草稿写入成功，成功和失败都以缩减存储的方式收尾，保留其他标签页对情景的增删。 | `apps/web/lib/storage.ts`、`apps/web/test/share-backup.test.tsx` |
 | 2721 | 无时间戳对比快照在满配额时也能缩减体积并写入续期；新标签页立即识别在用快照并回收多余旧快照。 | `apps/web/lib/whatif.ts`、`apps/web/test/{share-backup.test.tsx,compare-snapshot-compat.test.ts}`、任务 188 报告 |
+| 2722 | 审核修正（review188-1）对比快照以旧脚本可读格式续期，满配额时逐份回收可回收快照，并保护已续期及当前显示的快照。 | `apps/web/lib/{comparison-storage,whatif}.ts`、`apps/web/test/{compare-snapshot-compat.test.ts,share-backup.test.tsx}` |
+| 2723 | 审核修正（review188-1）分享提交优先保留新旧备份，配额不足时先回收快照再按主线原地替换，收尾失败后根据主草稿补做。 | `apps/web/lib/{comparison-storage,storage}.ts`、`apps/web/test/share-backup.test.tsx`、任务 188 报告 |

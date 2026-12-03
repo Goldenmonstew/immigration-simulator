@@ -119,12 +119,16 @@ test.each(inputs.cases)(
       `${id}-immigration-draft-v${country.version}`,
       JSON.stringify(draft),
     );
-    storage.set(
-      `${id}-immigration-comparison-v${country.version}-${snapshotId}`,
-      JSON.stringify({ encoded, draft }),
-    );
+    const snapshotKey = `${id}-immigration-comparison-v${country.version}-${snapshotId}`;
+    storage.set(snapshotKey, JSON.stringify({ encoded, draft }));
     const firstRead = readWhatIfDraft(country, hash);
     expect(firstRead).toMatchObject({ snapshotHash: hash });
+    // The previous reader accesses these properties directly on parsed JSON.
+    expect(JSON.parse(storage.get(snapshotKey)!)).toEqual({
+      encoded,
+      draft,
+      savedAt: Date.now(),
+    });
     expect(readWhatIfDraft(country, hash)).toEqual(firstRead);
     expectBaseline(outputs(country, encoded, snapshotId));
   },

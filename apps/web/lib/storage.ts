@@ -1,6 +1,10 @@
 import type { CountryResult, Locale } from '@uk-immigration/engine';
 import type { CountryDraft, CountryModule } from './country-module';
 
+import {
+  isStorageQuotaError,
+  writeReclaimingSnapshots,
+} from './comparison-storage';
 import { today } from './questionnaire';
 import { withinSizeLimits } from './share';
 
@@ -248,8 +252,8 @@ function restoreScenarioDraft<D extends CountryDraft>(
 
 function readScenarioEntries<D extends CountryDraft>(
   country: DraftModule<D>,
-  migrate = false,
-) {
+  { migrate = false, recover = false } = {},
+): { entries: ScenarioEntry<D>[]; raw: string | null } | undefined {
   try {
     const key = storageKey(country, 'scenarios');
     const raw = localStorage.getItem(key);
@@ -267,6 +271,39 @@ function readScenarioEntries<D extends CountryDraft>(
     )
       return undefined;
     const texts = scenarioTexts(saved);
+    if (recover) {
+      const records = (scenarios as SavedScenario<D>[]).map(
+        (scenario, index) => ({
+          scenario,
+          json: texts[index],
+        }),
+      );
+      const pending = records.filter(
+        ({ scenario: { id } }) =>
+          id.startsWith(PENDING_BEFORE_SHARE_PREFIX) &&
+          !activePendingBackups.has(id),
+      );
+      if (pending.length) {
+        const draft = localStorage.getItem(storageKey(country, 'draft'));
+        const fingerprint =
+          draft === null ? undefined : draftFingerprint(draft);
+        const committed = pending
+          .filter(
+            ({ scenario: { id } }) =>
+              fingerprint && id.endsWith('-' + fingerprint),
+          )
+          .at(-1);
+        const entries = records.filter((entry) => !pending.includes(entry));
+        localStorage.setItem(
+          key,
+          scenarioListJSON(
+            country,
+            committed ? promotePendingBackup(entries, committed) : entries,
+          ),
+        );
+        return readScenarioEntries(country, { migrate });
+      }
+    }
     let changed = false;
     const entries = (scenarios as SavedScenario<D>[]).map((stored, index) => {
       const { id, name, savedAt } = stored;
@@ -307,7 +344,9 @@ function readScenarioEntries<D extends CountryDraft>(
 }
 
 export function readScenarios<D extends CountryDraft>(country: DraftModule<D>) {
-  return scenarioState(readScenarioEntries(country, true)?.entries);
+  return scenarioState(
+    readScenarioEntries(country, { migrate: true, recover: true })?.entries,
+  );
 }
 
 function scenarioState<D extends CountryDraft>(entries?: ScenarioEntry<D>[]) {
@@ -380,6 +419,18 @@ export function saveScenario<D extends CountryDraft>(
 // saved scenario, overwritten each time; it is read back like any other.
 export const BEFORE_SHARE_ID = 'before-share';
 const PENDING_BEFORE_SHARE_PREFIX = `${BEFORE_SHARE_ID}-pending-`;
+const activePendingBackups = new Set<string>();
+
+// Fingerprint the serialized draft without storing a second copy of it.
+function draftFingerprint(draft: string) {
+  let hash = 0xcbf29ce484222325n;
+  for (let i = 0; i < draft.length; i++)
+    hash = BigInt.asUintN(
+      64,
+      (hash ^ BigInt(draft.charCodeAt(i))) * 0x100000001b3n,
+    );
+  return hash.toString(16).padStart(16, '0');
+}
 
 function beforeShareScenario<D extends CountryDraft>(name: string, draft: D) {
   return {
@@ -395,8 +446,9 @@ const isBeforeShare = ({ scenario }: ScenarioEntry<CountryDraft>) =>
 
 function withBeforeShare<D extends CountryDraft>(
   entries: ScenarioEntry<D>[],
-  backup: ScenarioEntry<D>,
+  backup?: ScenarioEntry<D>,
 ) {
+  if (!backup) return entries.filter((item) => !isBeforeShare(item));
   return entries.some(isBeforeShare)
     ? entries.map((item) => (isBeforeShare(item) ? backup : item))
     : [...entries, backup];
@@ -414,6 +466,61 @@ export function saveBeforeShare<D extends CountryDraft>(
     .available;
 }
 
+function promotePendingBackup<D extends CountryDraft>(
+  entries: ScenarioEntry<D>[],
+  pending: ScenarioEntry<D>,
+) {
+  const { scenario, json } = pending;
+  return withBeforeShare(entries, {
+    scenario: { ...scenario, id: BEFORE_SHARE_ID },
+    json: json?.replace(
+      JSON.stringify(scenario.id),
+      JSON.stringify(BEFORE_SHARE_ID),
+    ),
+  });
+}
+
+// Use the mainline replacement only if the two backups would not fit.
+function replaceBeforeShareAndWriteDraft<D extends CountryDraft>(
+  country: DraftModule<D>,
+  backup: ScenarioEntry<D> & { json: string },
+  next: string,
+) {
+  const original = readScenarioEntries(country);
+  if (!original) return false;
+  const key = storageKey(country, 'scenarios');
+  const list = scenarioListJSON(
+    country,
+    withBeforeShare(original.entries, backup),
+  );
+  localStorage.setItem(key, list);
+  try {
+    localStorage.setItem(storageKey(country, 'draft'), next);
+    return true;
+  } catch {
+    const current = readScenarioEntries(country);
+    if (current?.raw === list) {
+      if (original.raw === null) localStorage.removeItem(key);
+      else localStorage.setItem(key, original.raw);
+    } else if (
+      current &&
+      current.entries.find(isBeforeShare)?.json === backup.json
+    ) {
+      localStorage.setItem(
+        key,
+        scenarioListJSON(
+          country,
+          withBeforeShare(
+            current.entries,
+            original.entries.find(isBeforeShare),
+          ),
+        ),
+      );
+    }
+    return false;
+  }
+}
+
 export function saveDraftFromShare<D extends CountryDraft>(
   country: DraftModule<D>,
   name: string,
@@ -423,62 +530,90 @@ export function saveDraftFromShare<D extends CountryDraft>(
   if (!previous.available || previous.rejected) return false;
   const draftKey = storageKey(country, 'draft');
   const scenariosKey = storageKey(country, 'scenarios');
-  let finishBackup: ((committed: boolean) => void) | undefined;
-  let committed = false;
   try {
-    if (previous.draft) {
-      const original = readScenarioEntries(country);
-      if (!original) return false;
-      const scenario = beforeShareScenario(name, previous.draft);
-      const pendingId = PENDING_BEFORE_SHARE_PREFIX + crypto.randomUUID();
-      const pending = scenarioJSON(country, { ...scenario, id: pendingId });
-      const record = pending.replace(
-        JSON.stringify(pendingId),
-        JSON.stringify(BEFORE_SHARE_ID),
-      );
-      // Append without compacting so even restoring the exact old text shrinks.
-      const raw = original.raw || '[]';
-      const end = raw.lastIndexOf(']');
-      const comma = original.entries.length ? ',' : '';
-      const staged = raw.slice(0, end) + comma + pending + raw.slice(end);
-      localStorage.setItem(scenariosKey, staged);
-      finishBackup = (saved) => {
-        const current = readScenarioEntries(country);
-        if (!current) return;
-        if (!saved && current.raw === staged) {
-          if (original.raw === null) localStorage.removeItem(scenariosKey);
-          else localStorage.setItem(scenariosKey, original.raw);
-          return;
-        }
-        const entries = current.entries.filter(
-          ({ scenario }) => scenario.id !== pendingId,
-        );
-        if (entries.length === current.entries.length) return;
-        // Removing the pending record or replacing it with the shorter ID
-        // keeps both paths within quota, including after another tab edits.
-        localStorage.setItem(
-          scenariosKey,
-          scenarioListJSON(
-            country,
-            saved
-              ? withBeforeShare(entries, { scenario, json: record })
-              : entries,
-          ),
-        );
-      };
+    const original = readScenarioEntries(country, { recover: true });
+    if (!previous.draft) {
+      writeDraft(country, draftKey, next);
+      cacheDraft(draftKey, next);
+      return true;
     }
-    writeDraft(country, draftKey, next);
-    committed = true;
-    cacheDraft(draftKey, next);
+    if (!original) return false;
+
+    const nextJSON = JSON.stringify(
+      country.storedAnswers?.encode(next) ?? next,
+    );
+    const scenario = beforeShareScenario(name, previous.draft);
+    const pendingId =
+      PENDING_BEFORE_SHARE_PREFIX +
+      crypto.randomUUID() +
+      '-' +
+      draftFingerprint(nextJSON);
+    const record = scenarioJSON(country, scenario);
+    const pending = record.replace(
+      JSON.stringify(BEFORE_SHARE_ID),
+      JSON.stringify(pendingId),
+    );
+    const raw = original.raw || '[]';
+    const end = raw.lastIndexOf(']');
+    const comma = original.entries.length ? ',' : '';
+    const staged = raw.slice(0, end) + comma + pending + raw.slice(end);
+    let committed = false;
+    let stagedBackup = false;
+    let quotaExceeded = false;
+    activePendingBackups.add(pendingId);
+    try {
+      writeReclaimingSnapshots(scenariosKey, staged);
+      stagedBackup = true;
+      if (localStorage.getItem(draftKey) !== nextJSON)
+        writeReclaimingSnapshots(draftKey, nextJSON);
+      committed = true;
+    } catch (error) {
+      quotaExceeded = isStorageQuotaError(error);
+    } finally {
+      activePendingBackups.delete(pendingId);
+    }
+
+    if (stagedBackup) {
+      try {
+        const current = readScenarioEntries(country);
+        if (!current) {
+          if (committed) cacheDraft(draftKey, next);
+          return committed;
+        }
+        const backup = current.entries.find(
+          ({ scenario }) => scenario.id === pendingId,
+        );
+        if (backup) {
+          if (!committed && current.raw === staged) {
+            if (original.raw === null) localStorage.removeItem(scenariosKey);
+            else localStorage.setItem(scenariosKey, original.raw);
+          } else {
+            const entries = current.entries.filter((entry) => entry !== backup);
+            localStorage.setItem(
+              scenariosKey,
+              scenarioListJSON(
+                country,
+                committed ? promotePendingBackup(entries, backup) : entries,
+              ),
+            );
+          }
+        }
+      } catch {
+        // Leave the pending record for the next read or submission.
+        quotaExceeded = false;
+      }
+    }
+    if (!committed && quotaExceeded)
+      committed = replaceBeforeShareAndWriteDraft(
+        country,
+        { scenario, json: record },
+        nextJSON,
+      );
+    if (committed) cacheDraft(draftKey, next);
+    return committed;
   } catch {
-    /* The failed write leaves the old draft and backup in storage. */
+    return false;
   }
-  try {
-    finishBackup?.(committed);
-  } catch {
-    /* Storage may have become unavailable after the draft write. */
-  }
-  return committed;
 }
 
 export function deleteScenario<D extends CountryDraft>(

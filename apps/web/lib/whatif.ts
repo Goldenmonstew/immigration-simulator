@@ -1,9 +1,23 @@
 import type { ComponentType } from 'react';
 import type { CountryCheck, CountryPathway } from '@uk-immigration/engine';
 import type { TranslationKey } from '../i18n';
+import {
+  comparisonEvictor,
+  comparisonIdPattern,
+  comparisonKey,
+  comparisonReadGraceMs,
+  comparisonSnapshots,
+  listenForComparisonRenewals,
+  readSnapshot,
+  touchSnapshot,
+  writeReclaimingSnapshots,
+  type ComparisonCountry,
+} from './comparison-storage';
 import type { CountryDraft, CountryModule } from './country-module';
 import { encodeDraft, linkedResultDraft } from './share';
 import { draftStorage, readStoredDraft } from './storage';
+
+export { listenForComparisonRenewals } from './comparison-storage';
 
 export interface WhatIfTarget {
   focus: string;
@@ -39,93 +53,13 @@ export function parseWhatIfFocus(
   return value && Object.hasOwn(controls, value) ? value : undefined;
 }
 
-type ComparisonCountry = Pick<
-  CountryModule<CountryDraft, never>,
-  'id' | 'version'
->;
-
-function comparisonKey(country: ComparisonCountry, id = '') {
-  return `${country.id}-immigration-comparison-v${country.version}-${id}`;
-}
-
-const comparisonIdPattern = /^[a-f0-9-]{36}$/;
-
 function comparisonId(hash: string) {
   const id = new URLSearchParams(hash.slice(1)).get('compare');
   return id && comparisonIdPattern.test(id) ? id : undefined;
 }
 
-interface ComparisonSnapshot {
-  encoded: string;
-  draft: unknown;
-  // Refreshed when a result displays the link or a comparison reads it.
-  savedAt?: number;
-  compact?: true;
-}
-
-function readSnapshot(key: string): ComparisonSnapshot | undefined {
-  const raw = localStorage.getItem(key);
-  if (raw === null) return undefined;
-  try {
-    const saved = JSON.parse(raw);
-    if (!Array.isArray(saved)) return saved ?? undefined;
-    const [encoded, draft, savedAt] = saved;
-    return { encoded, draft, savedAt, compact: true };
-  } catch {
-    return undefined;
-  }
-}
-
-function snapshotTime(snapshot: ComparisonSnapshot | undefined) {
-  const savedAt = snapshot?.savedAt ?? 0;
-  return Number.isFinite(savedAt) ? savedAt : 0;
-}
-
 const maxComparisonSnapshots = 6;
-// Allow time to switch tabs and open a displayed link. Expiry lets a closed
-// tab's snapshots be collected without waiting for an unload event.
-const comparisonReadGraceMs = 10 * 60 * 1000;
-const failedRenewals = new Map<string, number>();
-let renewalChannel: BroadcastChannel | undefined;
 let legacyQuotaGraceUntil: number | undefined;
-
-export function listenForComparisonRenewals() {
-  if (
-    !renewalChannel &&
-    typeof window !== 'undefined' &&
-    window.BroadcastChannel
-  ) {
-    renewalChannel = new window.BroadcastChannel(
-      'immigration-comparison-renewals',
-    );
-    renewalChannel.onmessage = ({
-      data,
-    }: MessageEvent<{ key: string; at: number }>) => {
-      failedRenewals.set(
-        data.key,
-        Math.max(data.at, failedRenewals.get(data.key) ?? 0),
-      );
-    };
-  }
-  return renewalChannel;
-}
-
-function touchSnapshot(key: string, snapshot: ComparisonSnapshot, now: number) {
-  if (snapshotTime(snapshot) >= now) return;
-  try {
-    // The tuple saves enough space on field names to add a timestamp to a
-    // legacy snapshot at full quota. Another tab can see the renewal immediately.
-    const renewed =
-      snapshot.savedAt === undefined || snapshot.compact
-        ? [snapshot.encoded, snapshot.draft, now]
-        : { ...snapshot, savedAt: now };
-    localStorage.setItem(key, JSON.stringify(renewed));
-  } catch {
-    // Still protect the snapshot if storage rejects the renewal.
-    failedRenewals.set(key, now);
-    listenForComparisonRenewals()?.postMessage({ key, at: now });
-  }
-}
 
 export function watchComparisonSnapshot(
   country: ComparisonCountry,
@@ -168,84 +102,47 @@ export function whatIfDraftHash<D extends CountryDraft, K>(
   const hash = `#draft=${encoded}`;
   try {
     const now = Date.now();
-    const cutoff = now - comparisonReadGraceMs;
     const legacyQuotaGrace =
       now < (legacyQuotaGraceUntil ??= now + comparisonReadGraceMs);
-    for (const [key, at] of failedRenewals)
-      if (at <= cutoff) failedRenewals.delete(key);
     const prefix = comparisonKey(country);
     const displayedId = comparisonId(displayedHash);
-    const displayedKey = displayedId && comparisonKey(country, displayedId);
+    const displayedKey = displayedId
+      ? comparisonKey(country, displayedId)
+      : undefined;
     const storedDraft = country.storedAnswers?.encode(draft) ?? draft;
     const draftJSON = JSON.stringify(storedDraft);
-    const snapshots = Array.from({ length: localStorage.length }, (_, i) =>
-      localStorage.key(i),
-    )
+    const snapshots = comparisonSnapshots(prefix);
+    const existing = snapshots
       .filter(
-        (key): key is string =>
-          !!key?.startsWith(prefix) &&
-          comparisonIdPattern.test(key.slice(prefix.length)),
+        ({ snapshot }) =>
+          snapshot?.encoded === encoded &&
+          JSON.stringify(snapshot.draft) === draftJSON,
       )
-      .map((key) => {
-        const saved = readSnapshot(key);
-        return {
-          key,
-          match:
-            saved?.encoded === encoded &&
-            JSON.stringify(saved.draft) === draftJSON
-              ? saved
-              : undefined,
-          savedAt: snapshotTime(saved),
-          legacy: !!saved && saved.savedAt === undefined,
-        };
-      })
-      .sort((a, b) => a.savedAt - b.savedAt);
-    const existing = snapshots.filter(({ match }) => match).at(-1);
+      .at(-1);
     const id = existing?.key.slice(prefix.length) ?? crypto.randomUUID();
     const key = comparisonKey(country, id);
-    const evictable = snapshots.filter(
-      (entry) =>
-        entry.key !== key &&
-        entry.key !== displayedKey &&
-        !failedRenewals.has(entry.key) &&
-        entry.savedAt <= cutoff,
-    );
+    const evictOldest = comparisonEvictor(snapshots, now, key, displayedKey);
     let count = snapshots.length;
-    const evictOldest = (allowLegacy: boolean) => {
-      const candidate = evictable.findIndex(({ key, legacy }) => {
-        if (legacy && !allowLegacy) return false;
-        // A different tab may have read the snapshot since the scan above.
-        return (
-          !failedRenewals.has(key) && snapshotTime(readSnapshot(key)) <= cutoff
-        );
-      });
-      if (candidate < 0) return false;
-      localStorage.removeItem(evictable[candidate].key);
-      evictable.splice(candidate, 1);
+    const evictAndCount = (allowLegacy: boolean) => {
+      if (!evictOldest(allowLegacy)) return false;
+      count--;
       return true;
     };
-    if (existing?.match) {
-      touchSnapshot(key, existing.match, now);
+    const reclaim = () =>
+      evictAndCount(!legacyQuotaGrace) ||
+      (legacyQuotaGrace && evictAndCount(true));
+    if (existing?.snapshot) {
+      touchSnapshot(key, existing.snapshot, now, reclaim);
     } else {
       const savedAt = Math.max(now, (snapshots.at(-1)?.savedAt ?? 0) + 1);
       const value = JSON.stringify({ encoded, draft: storedDraft, savedAt });
-      try {
-        localStorage.setItem(key, value);
-      } catch (error) {
-        // Prefer a confirmed expired timestamp to an unrenewed legacy entry.
-        if (
-          !(error instanceof DOMException) ||
-          error.name !== 'QuotaExceededError' ||
-          !(evictOldest(!legacyQuotaGrace) || evictOldest(true))
-        )
-          throw error;
-        count--;
-        localStorage.setItem(key, value);
-      }
+      writeReclaimingSnapshots(key, value, reclaim);
       count++;
     }
     // Recently read snapshots may temporarily take the count above the limit.
-    while (count > maxComparisonSnapshots && evictOldest(true)) count--;
+    while (count > maxComparisonSnapshots && evictAndCount(true)) {
+      // Each pass removes one expired snapshot.
+    }
     return `${hash}&compare=${id}`;
   } catch {
     return hash;
