@@ -162,14 +162,10 @@ export function nzTripRowFields(
   fields: NzField[],
   rows: readonly Answers[],
   row: Answers,
-  keepDatedAnswer = false,
 ) {
   return fields.filter(
     ({ name }) =>
       name !== 'laterSameDayDeparture' ||
-      (keepDatedAnswer &&
-        !!row.laterSameDayDeparture &&
-        typeof row.laterSameDayDeparture === 'object') ||
       nzLaterSameDayDepartureApplies(rows, row),
   );
 }

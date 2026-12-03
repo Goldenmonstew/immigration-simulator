@@ -8,6 +8,7 @@ import { t } from '../i18n';
 import type { CountryModule } from './country-module';
 import {
   activeAustraliaAnswers,
+  comparisonAustraliaAnswers,
   createAustraliaDraft,
   decodeAustraliaDraft,
   sharedAustraliaAnswers,
@@ -59,7 +60,8 @@ export const australiaModule: CountryModule<AustraliaDraft, AustraliaWhatIf> = {
   version: 1,
   scenarioLinks: true,
   createDraft: createAustraliaDraft,
-  activeAnswers: sharedAustraliaAnswers,
+  activeAnswers: comparisonAustraliaAnswers,
+  shareAnswers: sharedAustraliaAnswers,
   validateStep: validateAustraliaStep,
   decodeDraft: decodeAustraliaDraft,
   incompleteResultMessage(_draft, locale) {

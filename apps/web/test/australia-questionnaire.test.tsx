@@ -1716,3 +1716,143 @@ test('task 185 retains a dated visitor waiver decision in the earlier comparison
     }
   }
 });
+
+test.each(['AU-186-TRT', 'AU-186-DE', 'AU-PARTNER', undefined] as const)(
+  'review185-1 preserves a confirmation shared with historical 820 for %s',
+  (pathway) => {
+    const date = '2026-12-02';
+    const start: AustraliaDraft = {
+      ...datedVisitorDraft,
+      pathway,
+      simulationDate: date,
+      partnerApplication: { stream: 'onshore', lodged: date },
+      partner: { stream: 'onshore', onshoreStatus: 'substantive' },
+      visas: [
+        {
+          subclass: '601',
+          from: '2026-11-29',
+          visitorApplicationDate: '2026-11-28',
+          visitorWaiver: 'not-waived',
+          visitorWaiverConfirmedOn: [date],
+        },
+      ],
+    };
+    const compare = au.whatif;
+    const knobs = compare.initial(start);
+    const shifted = compare.apply(start, {
+      ...knobs,
+      simulationDate: '2026-12-03',
+    });
+    for (const prefix of ['#s=', '#draft=']) {
+      const shared = readWhatIfDraft(
+        au,
+        prefix + encodeDraft(au, shifted),
+      ).draft!;
+      expect(shared.visas?.[0].visitorWaiverConfirmedOn).toEqual([date]);
+      for (const locale of ['en', 'zh-CN'] as const) {
+        expect(au.run(shared, locale)).toEqual(au.run(shifted, locale));
+        expect(au.run(compare.apply(shared, knobs), locale)).toEqual(
+          au.run(start, locale),
+        );
+      }
+    }
+    if (pathway !== 'AU-PARTNER') {
+      expect(
+        status(start, pathway ?? 'AU-186-DE', 'AU-lodgement-location'),
+      ).toBe('NOT_MET');
+      expect(
+        status(shifted, pathway ?? 'AU-186-DE', 'AU-lodgement-location'),
+      ).toBe('UNKNOWN');
+    }
+  },
+);
+
+test.each([
+  ['AU-186-DE', '2026-12-03', undefined, 'onshore'],
+  ['AU-186-DE', '2026-11-28', '2026-12-03', 'onshore'],
+  ['AU-186-DE', '2026-12-03', '2026-12-02', 'offshore'],
+  ['AU-858', '2026-12-03', undefined, 'offshore'],
+  ['AU-CITIZENSHIP', '2026-12-03', '2026-12-02', 'onshore'],
+] as const)(
+  'review185-1 omits unused confirmation dates for %s on %s (from %s, %s)',
+  (pathway, date, from, locationAtApplication) => {
+    const oldDates = ['2026-12-01', '2026-12-02'];
+    const start: AustraliaDraft = {
+      ...datedVisitorDraft,
+      pathway,
+      simulationDate: date,
+      visitorEvidenceFrom: from,
+      locationAtApplication,
+      partnerApplication: { stream: 'onshore', lodged: oldDates[0] },
+      visas: [
+        {
+          subclass: '601',
+          from: '2026-11-29',
+          visitorApplicationDate: '2026-11-28',
+          visitorWaiver: 'not-waived',
+          visitorWaiverConfirmedOn: oldDates,
+        },
+      ],
+    };
+    const encoded = encodeDraft(au, start);
+    const payload = JSON.parse(Buffer.from(encoded, 'base64url').toString());
+    expect(payload.draft.visas[0].visitorWaiverConfirmedOn ?? []).toEqual([]);
+    const shared = decodeDraft(au, encoded)!;
+    expect(au.run(shared, 'en')).toEqual(au.run(start, 'en'));
+    expect(au.decodeDraft(start)?.visas?.[0].visitorWaiverConfirmedOn).toEqual(
+      oldDates,
+    );
+  },
+);
+
+test('review185-1 retains a confirmation used by the projected eligibility check', () => {
+  const due = '2029-12-01';
+  const start: AustraliaDraft = {
+    ...datedVisitorDraft,
+    pathway: 'AU-191',
+    simulationDate: '2029-11-30',
+    firstArrival: '2026-11-28',
+    trips: [],
+    regional: { assessmentYears: [2027, 2028, 2029] },
+    visas: [
+      {
+        subclass: '601',
+        from: '2026-11-29',
+        visitorApplicationDate: '2026-11-28',
+        visitorWaiver: 'not-waived',
+        visitorWaiverConfirmedOn: ['2029-11-29', due, '2029-12-02'],
+      },
+      { subclass: '491', from: '2026-12-01' },
+    ],
+  };
+  const encoded = encodeDraft(au, start);
+  const shared = decodeDraft(au, encoded)!;
+  expect(shared.visas?.[0].visitorWaiverConfirmedOn).toEqual([due]);
+  expect(au.run(shared, 'en')).toEqual(au.run(start, 'en'));
+});
+
+test('review185-1 does not use a same-day confirmation when the grant order is unknown', () => {
+  const date = '2026-12-02';
+  const draft: AustraliaDraft = {
+    ...datedVisitorDraft,
+    simulationDate: date,
+    visas: [
+      {
+        subclass: '601',
+        from: date,
+        visitorApplicationDate: '2026-11-28',
+        visitorWaiver: 'not-waived',
+        visitorWaiverConfirmedOn: [date],
+      },
+    ],
+  };
+  const select = form(draft).match(
+    /id="au-visas-0-visitorWaiver"[^>]*>(.*?)<\/select>/,
+  )?.[1];
+  expect(select).toContain('value="waived-general"');
+  expect(select).not.toContain('value="not-waived"');
+  const shared = decodeDraft(au, encodeDraft(au, draft))!;
+  expect(shared.visas?.[0].visitorWaiverConfirmedOn).toEqual([]);
+  expect(status(shared, 'AU-186-DE', 'AU-lodgement-location')).toBe('UNKNOWN');
+  expect(au.run(shared, 'en')).toEqual(au.run(draft, 'en'));
+});

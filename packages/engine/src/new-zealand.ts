@@ -56,17 +56,24 @@ export function nzLaterSameDayDepartureApplies(
   row: TripDates,
 ) {
   const { departed, returned } = row;
-  return (
-    typeof departed === 'string' &&
-    departed !== '' &&
-    (returned === undefined || recordedSameDayDeparture(row) !== undefined) &&
-    trips.some(
-      (trip) =>
-        trip !== row &&
-        trip.departed === departed &&
-        trip.returned === departed,
+  if (
+    typeof departed !== 'string' ||
+    departed === '' ||
+    (returned !== undefined && recordedSameDayDeparture(row) === undefined)
+  )
+    return false;
+  let sameDayReturn = false;
+  for (const trip of trips) {
+    if (
+      trip === row ||
+      trip.departed !== departed ||
+      trip.returned === undefined
     )
-  );
+      continue;
+    if (trip.returned !== departed) return false;
+    sameDayReturn = true;
+  }
+  return sameDayReturn;
 }
 
 export function nzLaterSameDayDepartureAnswer(
@@ -79,22 +86,18 @@ export function nzLaterSameDayDepartureAnswer(
 }
 
 export function nzMixedReturnDepartures(trips: readonly NzTrip[] = []) {
-  const returnedDepartures = new Map<IsoDate, boolean>();
-  for (const { departed, returned } of trips) {
-    if (returned === undefined) continue;
-    returnedDepartures.set(
-      departed,
-      returned !== departed || returnedDepartures.get(departed) === true,
-    );
-  }
+  const returnedDepartures = new Set(
+    trips
+      .filter(({ returned }) => returned !== undefined)
+      .map(({ departed }) => departed),
+  );
   return new Set(
     trips
       .filter(
         (open) =>
           open.returned === undefined &&
           returnedDepartures.has(open.departed) &&
-          (returnedDepartures.get(open.departed) ||
-            nzLaterSameDayDepartureAnswer(trips, open) !== true),
+          nzLaterSameDayDepartureAnswer(trips, open) !== true,
       )
       .map(({ departed }) => departed),
   );

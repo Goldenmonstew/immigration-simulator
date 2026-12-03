@@ -30,6 +30,22 @@ import { unitedStatesModule } from '../lib/united-states-module';
 import main from './fixtures/source-links-task169-inputs.json';
 import { expectBaseline, fingerprint } from './baseline';
 
+test('review185-1 cites the lodgement waiver provisions for dated visitor confirmations', () => {
+  const report = readFileSync(
+    new URL(
+      '../../../docs/tasks/reports/185-au-nz-rare-limits.md',
+      import.meta.url,
+    ),
+    'utf8',
+  );
+  const confirmation = report
+    .split('\n')
+    .find((line) => line.startsWith('2. **澳大利亚单路径确认日期。**'));
+  expect(confirmation).toContain('SRC-069 s 46(1A)(a)–(d)');
+  expect(confirmation).toContain('SRC-681 的 *After you request a waiver*');
+  expect(confirmation).not.toContain('1214C(2)');
+});
+
 type AssessmentModule = Pick<
   CountryModule<CountryDraft, never>,
   'id' | 'createDraft' | 'run' | 'policy'

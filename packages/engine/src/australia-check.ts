@@ -129,6 +129,7 @@ function visitorVisaUse(
     waiverDate,
     held,
     mandatory,
+    checksNonGrant: held === true && mandatory,
     waiverAtLodgement,
     skilledScope,
   };
@@ -151,6 +152,9 @@ export function australiaVisitorVisaFields(
     nonGrantDates: [
       ...new Set(uses.filter((use) => use.mandatory).map((use) => use.date)),
     ],
+    checkedNonGrantDates: uses
+      .filter((use) => use.checksNonGrant)
+      .map((use) => use.date),
     skilledOnly:
       uses.some((use) => use.waiver) &&
       !uses.some((use) => use.waiverAtLodgement),
@@ -239,7 +243,7 @@ function visitorHistory(
       else possibleOtherCondition = true;
       possibleApproval ||= approved && (!evidence || evidence <= date);
       if (use.held === undefined) needsEvidence = true;
-      else if (visa.visitorWaiver === 'not-waived') {
+      else if (use.checksNonGrant && visa.visitorWaiver === 'not-waived') {
         // Old direct requests describe their own lodgement. Draft readers
         // record that date before any comparison changes it.
         if (visa.visitorWaiverConfirmedOn?.includes(date) !== false)

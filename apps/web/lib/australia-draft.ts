@@ -5,6 +5,7 @@ import {
   australiaPaperReturnFeeFields,
   australiaPartnerStandardFeeField,
   australiaVisitorVisaFields,
+  evaluateAustraliaFull,
   type AuFullRequest,
   type AuSubclass,
 } from '@uk-immigration/engine';
@@ -125,47 +126,81 @@ export function activeAustraliaAnswers(draft: AustraliaDraft): AustraliaDraft {
   return next;
 }
 
-export function sharedAustraliaAnswers(draft: AustraliaDraft): AustraliaDraft {
+export function comparisonAustraliaAnswers(
+  draft: AustraliaDraft,
+): AustraliaDraft {
   const next = activeAustraliaAnswers(draft);
-  if (!next.visas) return next;
-  if (draft.visitorEvidenceFrom) {
-    const comparisonVisas = australiaActiveVisitorVisas(
-      draft,
-      draft.visitorEvidenceFrom,
-    )!;
-    if (
-      comparisonVisas.some((visa, i) => {
-        const current = next.visas![i];
-        return (
-          visa.visitorApplicationDate !== current.visitorApplicationDate ||
-          visa.visitorWaiver !== current.visitorWaiver ||
-          visa.visitorWaiverDate !== current.visitorWaiverDate
-        );
-      })
-    ) {
-      next.visas = comparisonVisas;
-      next.visitorEvidenceFrom = draft.visitorEvidenceFrom;
-    }
+  const from = draft.visitorEvidenceFrom;
+  if (next.visas && from && from !== draft.simulationDate) {
+    next.visitorEvidenceFrom = from;
+    next.visas = australiaActiveVisitorVisas(draft, from);
   }
-  const partnerDate = draft.partnerApplication?.lodged;
-  const onlyPartner = draft.pathway === 'AU-PARTNER';
+  return next;
+}
+
+function assessedVisitorConfirmationDates({
+  visas = [],
+  ...draft
+}: AustraliaDraft) {
+  const dates = visas.map(() => new Set<string>());
+  const collect = (request: AuFullRequest) => {
+    request.visas?.forEach((visa, index) => {
+      if (visa.visitorWaiver !== 'not-waived') return;
+      for (const date of australiaVisitorVisaFields(request, visa)
+        .checkedNonGrantDates)
+        dates[index].add(date);
+    });
+  };
+  const request = { ...draft, visas, trips: draft.noTrips ? [] : draft.trips };
+  collect(request);
+  // A projected eligibility check can also read a dated answer.
   if (
-    draft.pathway &&
-    partnerDate &&
-    (onlyPartner ||
-      partnerDate < draft.simulationDate ||
-      (draft.visitorEvidenceFrom && partnerDate < draft.visitorEvidenceFrom))
-  ) {
-    for (const visa of next.visas) {
-      if (visa.visitorWaiverConfirmedOn)
-        visa.visitorWaiverConfirmedOn = visa.visitorWaiverConfirmedOn.filter(
-          (date) =>
-            onlyPartner
-              ? date === partnerDate
-              : date !== partnerDate || date === draft.simulationDate,
-        );
+    visas.some((visa, i) =>
+      visa.visitorWaiverConfirmedOn?.some((date) => !dates[i].has(date)),
+    )
+  )
+    evaluateAustraliaFull(request, collect);
+  return dates;
+}
+
+export function sharedAustraliaAnswers(draft: AustraliaDraft): AustraliaDraft {
+  const next = comparisonAustraliaAnswers(draft);
+  if (!next.visas) return next;
+  const current = activeAustraliaAnswers(draft);
+  const original =
+    next.visitorEvidenceFrom &&
+    activeAustraliaAnswers({
+      ...draft,
+      simulationDate: next.visitorEvidenceFrom,
+    });
+  const currentDates = assessedVisitorConfirmationDates(current);
+  const originalDates = original
+    ? assessedVisitorConfirmationDates(original)
+    : undefined;
+  let keepsOriginalEvidence = false;
+  next.visas.forEach((visa, i) => {
+    const active = current.visas![i];
+    if (visa.visitorWaiverConfirmedOn) {
+      visa.visitorWaiverConfirmedOn = visa.visitorWaiverConfirmedOn.filter(
+        (date) => currentDates[i].has(date) || originalDates?.[i].has(date),
+      );
+      if (
+        !visa.visitorWaiverConfirmedOn.length &&
+        active.visitorWaiver === undefined
+      ) {
+        delete visa.visitorWaiver;
+        delete visa.visitorWaiverConfirmedOn;
+      }
     }
-  }
+    keepsOriginalEvidence ||=
+      visa.visitorApplicationDate !== active.visitorApplicationDate ||
+      visa.visitorWaiver !== active.visitorWaiver ||
+      visa.visitorWaiverDate !== active.visitorWaiverDate ||
+      !!visa.visitorWaiverConfirmedOn?.some(
+        (date) => !currentDates[i].has(date),
+      );
+  });
+  if (!keepsOriginalEvidence) delete next.visitorEvidenceFrom;
   return next;
 }
 

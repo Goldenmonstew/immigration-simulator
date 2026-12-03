@@ -17,7 +17,7 @@ import {
   activeAustraliaAnswers,
   bindLegacyVisitorNonGrants,
   australiaSteps,
-  sharedAustraliaAnswers,
+  comparisonAustraliaAnswers,
   validateAustraliaStep,
   type AustraliaDraft,
 } from './australia-draft';
@@ -294,7 +294,7 @@ export const australiaWhatIf: CountryWhatIf<AustraliaDraft, AustraliaWhatIf> = {
       };
     }
 
-    return sharedAustraliaAnswers(next);
+    return comparisonAustraliaAnswers(next);
   },
   validate(afterDraft, knobs) {
     const errors: Record<string, TranslationKey> = {};
