@@ -821,6 +821,10 @@ export const sourceUrls: Record<string, string> = {
   'SRC-705':
     'https://www.immigration.govt.nz/formshelp/request-personal-information-about-me',
   'SRC-706': 'https://www.moj.go.jp/isa/immigration/faq/kanri_qa.html#q42',
+  'SRC-724':
+    'https://laws.e-gov.go.jp/law/402M50000010016/20160722_428M60000010040',
+  'SRC-725':
+    'https://laws.e-gov.go.jp/law/402M50000010016/20230801_505M60000010028',
 };
 
 export { sourcePages } from './source-pages';

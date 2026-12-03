@@ -1905,6 +1905,25 @@
 | 2611 | 将账户外币折算绑定到所确认的递交日，改期保留原金额与确认，回切恢复使用。分享保留当前可见证据，分支切换后明确提示补填新出现的资料。 | 英国问卷、草稿与双语提示、英国 Student 资金引擎、参数及测试、`docs/pending-details.md` |
 | 2612 | 逐项复现任务 175 的已知限制，核对主分支旧输入、草稿、分享与游戏档案，记录验收和仍需个案核实的事项。 | `docs/tasks/reports/182-uk-student-funds-window.md`、`docs/pending-details.md` |
 | 2613 | 分别核对 Student 账户证据窗口两端的规则及指引读法，只有资金结论出现分歧时才显示待确认。登记 SRC-740，增加日期边界、资金组合及分享回归。 | Student 资金引擎及参数、引擎和网页 Student 测试、`apps/web/lib/sources.ts`、`docs/{SOURCES,pending-details}.md`、任务 182 报告 |
+## 2026-12-03 任务 180
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 2590 | 日本家族滞在已处分时，分享按引擎采用的证据保留答项，移除过期的审理状态确认日。 | `packages/engine/src/{index,japan-full-family-stay}.ts`、`apps/web/lib/japan-draft.ts`、`apps/web/test/japan-questionnaire.test.tsx` |
+| 2591 | 以 e-Gov 历史版本核对日本留学担保的课程范围，登记 SRC-724、SRC-725 并更新 PD-567。 | 日本引擎、参数、问卷及回归、`apps/web/lib/{japan-policy-rules,sources}.ts`、`docs/{SOURCES,pending-details}.md` |
+| 2592 | 德国 SRC-107 技术工人职业许可指引定位改为物理第 116 页，对照全部引用页码并更新德国相关指纹。 | 德国引擎及政策引用、`apps/web/lib/source-link.ts`、`apps/web/test/{source-page-links,compare-snapshot-compat}.test.ts` 及既有指纹、`docs/SOURCES.md` |
+| 2593 | 美国两条 eCFR 引用按所属 SRC 核对完整段落锚点。 | `apps/web/test/source-page-links.test.ts` |
+| 2594 | 独立复算西班牙 SRC-336 存档，复核 2027 年 DELE 文件发布情况并记录核验结果。 | `docs/SOURCES.md`、`docs/tasks/reports/180-jp-links-limits.md` |
+| 2595 | 合入 main 的任务 177 和 175，按统一结构解决两处基线冲突，重算并核对日德快照。 | `apps/web/test/{compare-snapshot-compat.test.ts,fixtures/source-links-task169-inputs.json,__snapshots__/{compare-snapshot-compat,source-page-links}.test.ts.snap}`、`docs/tasks/reports/180-jp-links-limits.md` |
+## 2026-12-03 任务 178
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 2570 | 英国结果、对比和游戏结局分享只读打开。复用按链接编辑的流程，提交时备份当时的本机草稿，保留旧备份的载入和继续填写入口。 | `apps/web/{app/uk/simulate,components,i18n,lib,test}`、`apps/e2e/tests/{questionnaire,game}.spec.ts` |
+| 2571 | 结果与对比页定期续期当前引用的完整快照，恢复可见时立即续期，配额拒绝时以本标签页内存和标签页间广播保护刚读取的快照。 | `apps/web/components/{result-page,site-shell,whatif-lab}.tsx`、`apps/web/lib/whatif.ts`、`apps/web/test/share-backup.test.tsx`、`apps/e2e/tests/questionnaire.spec.ts` |
+| 2572 | 日本结果在隐藏标签页跨午夜重新挂接时保持前次显示，恢复可见后重新评估当前情景。 | `apps/web/components/result-page.tsx`、`apps/web/test/share-backup.test.tsx`、`apps/e2e/tests/japan.spec.ts`、`docs/tasks/reports/178-uk-share-readonly.md` |
+| 2573 | 英国旧分享链接的在线和首次离线 e2e 用例改用只读提示，继续校验跳转地址与两栏评估。 | `apps/e2e/tests/legacy-urls.spec.ts`、`docs/tasks/reports/178-uk-share-readonly.md` |
+
 ## 2026-12-03 任务 177
 
 | # | 改动描述 | 涉及文件 |

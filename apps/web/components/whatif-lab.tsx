@@ -22,6 +22,7 @@ import {
   diffPathways,
   parseWhatIfFocus,
   readWhatIfDraft,
+  watchComparisonSnapshot,
   takeWhatIfTarget,
   type WhatIfTarget,
 } from '../lib/whatif';
@@ -493,6 +494,11 @@ export function WhatIfView<D extends CountryDraft, K>({
         result={before}
       />
       <h1>{t('whatif.title')}</h1>
+      {country.id === 'uk' && resultHash && (
+        <p className={site.notice} role="status">
+          {t('share.viewing')}
+        </p>
+      )}
       {before.shortCircuit ? (
         <div className={site.narrow}>
           <p className={site.notice}>{t('whatif.unsupported')}</p>
@@ -534,6 +540,7 @@ function StoredWhatIfPage<D extends CountryDraft, K>({
     draft?: D;
     target?: WhatIfTarget;
     resultHash: string;
+    snapshotHash?: string;
   }>();
   const loaded = useRef<CountryModule<D, K> | undefined>(undefined);
   useEffect(() => {
@@ -565,6 +572,11 @@ function StoredWhatIfPage<D extends CountryDraft, K>({
     }
     return watchScenarioHash(open);
   }, [country]);
+  const snapshotHash = page?.snapshotHash;
+  useEffect(
+    () => watchComparisonSnapshot(country, snapshotHash),
+    [country, snapshotHash],
+  );
   return (
     <main id="main" className={site.main}>
       {page ? (

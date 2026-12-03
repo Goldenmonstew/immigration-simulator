@@ -84,7 +84,7 @@ export const germanyRules: RuleMeta[] = [
     'DE-C07',
     [
       aufenthG('§ 9 Abs. 2 Satz 1 Nr. 5–6, Abs. 3 Satz 1; §§ 18c, 26'),
-      ref('SRC-107', 'Nr. 18c.1.1.5, Druckseite 117'),
+      ref('SRC-107', 'Nr. 18c.1.1.5, Druckseite 116'),
     ],
     ['PD-346'],
   ),
