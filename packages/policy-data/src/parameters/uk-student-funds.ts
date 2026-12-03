@@ -51,6 +51,12 @@ export const ukStudentFunds = {
       locator: 'Student: financial requirement, holding period',
       url: 'https://www.gov.uk/government/publications/student-route-caseworker-guidance/student-and-child-student#student-financial-requirement',
     },
+    filingDayGuidance: {
+      srcId: 'SRC-740',
+      locator:
+        '§10, How to calculate the length of time for which funds must be held',
+      url: 'https://www.gov.uk/government/publications/financial-requirement-caseworker-guidance/financial-requirement-caseworker-guidance-accessible#bookmark51',
+    },
     exchangeRate: {
       srcId: 'SRC-715',
       locator: 'FIN 1.1–1.3',

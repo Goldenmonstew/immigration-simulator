@@ -122,7 +122,12 @@ test.each([
   ['2026-10-02', '2026-10-29', '2026-10-30', 'UNKNOWN'],
   ['2026-10-02', '2026-10-29', '2026-10-29', 'FAIL'],
   ['2026-10-04', '2026-10-30', '2026-10-30', 'FAIL'],
-  ['2026-10-04', '2026-10-31', '2026-11-30', 'PASS'],
+  ['2026-11-02', '2026-11-29', '2026-11-29', 'PASS'],
+  ['2026-11-02', '2026-11-29', '2026-11-30', 'UNKNOWN'],
+  ['2026-11-03', '2026-11-30', '2026-11-30', 'UNKNOWN'],
+  ['2026-11-02', '2026-11-29', '2026-12-01', 'FAIL'],
+  ['2026-10-02', '2026-10-29', '2026-11-30', 'FAIL'],
+  ['2026-11-03', '2026-11-29', '2026-11-30', 'FAIL'],
   ['2026-10-04', '2026-10-31', '2026-12-02', 'FAIL'],
   ['2026-10-05', '2026-11-01', '2026-10-31', 'FAIL'],
   ['2026-11-04', '2026-12-01', '2026-12-01', 'FAIL'],
@@ -143,32 +148,57 @@ test.each([
   },
 );
 
-test('Student funds explain both date readings only when the difference changes the result', () => {
-  const boundary = {
-    ...base,
-    cash: 13060,
+test.each([
+  {
     cashFrom: '2026-10-02',
     cashThrough: '2026-10-29',
     cashEvidenceOn: '2026-10-30',
-  };
-  expect(check(boundary)).toMatchObject({
-    status: 'UNKNOWN',
-    pendingDetails: ['PD-590'],
-    explanation: expect.stringMatching(
-      /Appendix Finance.*2026-10-30.*within.*caseworker guidance.*2026-10-29.*outside/i,
-    ),
-  });
-  expect(check({ ...boundary, cash: 13059 }).status).toBe('FAIL');
-  expect(check({ ...boundary, officialSponsorship: 13060 }).status).toBe(
-    'PASS',
-  );
-  expect(
-    check({ ...boundary, studentLoan: undefined }).pendingDetails,
-  ).toContain('PD-590');
-  expect(
-    check({ ...boundary, cash: 13059, studentLoan: undefined }).pendingDetails,
-  ).toEqual(['PD-574']);
-});
+    source: 'SRC-052',
+    explanation:
+      /Appendix Finance.*2026-10-30.*within.*funds are sufficient.*caseworker guidance.*2026-10-29.*outside.*remaining funds are insufficient/i,
+  },
+  {
+    cashFrom: '2026-11-02',
+    cashThrough: '2026-11-29',
+    cashEvidenceOn: '2026-11-30',
+    source: 'SRC-740',
+    explanation:
+      /Appendix Finance FIN 7.1.*2026-11-30.*outside.*remaining funds are insufficient.*general financial guidance.*funds are sufficient/i,
+  },
+])(
+  'Student funds compare both readings at document date $cashEvidenceOn',
+  ({ source, explanation, ...dates }) => {
+    const boundary: UkStudentFundsAnswers = {
+      ...base,
+      cash: 13060,
+      ...dates,
+    };
+    expect(check(boundary)).toMatchObject({
+      status: 'UNKNOWN',
+      pendingDetails: ['PD-590'],
+      explanation: expect.stringMatching(explanation),
+      sources: expect.arrayContaining([
+        expect.objectContaining({ srcId: source }),
+      ]),
+    });
+    for (const [patch, status, pendingDetails] of [
+      [{ cash: 13059 }, 'FAIL', undefined],
+      [{ officialSponsorship: 13060 }, 'PASS', undefined],
+      [{ studentLoan: undefined }, 'UNKNOWN', ['PD-590']],
+      [{ cash: 13059, studentLoan: undefined }, 'UNKNOWN', ['PD-574']],
+      [{ cashAmountBasis: 'unconfirmed' }, 'UNKNOWN', ['PD-590', 'PD-591']],
+      [
+        { cashAmountBasis: 'unconfirmed', studentLoan: undefined },
+        'UNKNOWN',
+        ['PD-591'],
+      ],
+    ] as const) {
+      const assessed = check({ ...boundary, ...patch });
+      expect(assessed.status).toBe(status);
+      expect(assessed.pendingDetails).toEqual(pendingDetails);
+    }
+  },
+);
 
 test('Student cash conversion is only used for the date confirmed', () => {
   const foreign = {

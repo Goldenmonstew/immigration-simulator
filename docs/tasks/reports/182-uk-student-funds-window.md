@@ -38,3 +38,29 @@
 ## 4. 发现与建议
 
 - 更早的英国 Student 费档继续按 PD-573 等待对应历史规则与过渡核对。美国未采集的其他假释例外和实际缴款仍由主管机关核实，见 PD-276。
+
+## 审核修正（review182-1）
+
+### 1. 做了什么
+
+**建议的 commit `Fix: 分别判定 Student 账户证明窗口两端（review182-1）`**
+
+- `packages/engine/src/rules/current-law/student-funds.ts`、`packages/policy-data/src/parameters/uk-student-funds.ts` 分别计算两种读法下的资金结论。FIN 7.1 的字面窗口从递交前第 31 天到递交前一日。Home Office 通用指引 §10 可读作覆盖递交当天，Student 个案指引另外按余额截止日核对窗口远端。两种口径的资金结论有分歧时，显示 `UNKNOWN`、各自结论及 PD-590。 [Appendix Finance FIN 7.1–7.3](https://www.gov.uk/guidance/immigration-rules/immigration-rules-appendix-finance#dates-of-financial-evidence) · [Student 个案指引](https://www.gov.uk/government/publications/student-route-caseworker-guidance/student-and-child-student#student-financial-requirement) · [Home Office 通用资金指引 §10](https://www.gov.uk/government/publications/financial-requirement-caseworker-guidance/financial-requirement-caseworker-guidance-accessible#bookmark51)
+- `packages/engine/test/uk-student-funds.test.ts`、`apps/web/test/uk-student-funds.test.tsx` 覆盖固定余额截止日与文件日期的双端对照、资料状态与资金组合，以及双语结果和分享回读。
+- `apps/web/lib/sources.ts`、`docs/SOURCES.md`、`docs/pending-details.md` 登记 SRC-740 的可点击链接、SHA-256 和 §10 定位，并补充 PD-590。`PROGRESS.md` 追加第 2613 项，同组包含本报告。
+
+### 2. 怎么验证的
+
+- Student 定向测试通过，引擎 33 项、Web 36 项。检查了问卷显隐、分享过滤与引擎共同使用的字段条件，以及缺答、明确填零和改期后证据回读。
+- Web 的 Student 资金、政策目录与来源链接定向测试共 123 项通过。SRC-052、SRC-715、SRC-740 的 SHA-256 均与登记一致。
+- 从 `origin/main`（`224a464d`）重新生成 27 组旧输入、本机草稿、`#s=` 和 `#draft=`，完成 216 次双语对照。只在预期的五组窗口用例中出现 Student 资金检查差异。所有定居输出逐项一致，英国 Graduate 旧存档和结局链接回读一致。
+- 补齐 Web 来源目录后，按 `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 重跑验收，通过 12,360 项测试，1 项既有测试跳过。
+- `pnpm --filter web build` 成功生成 84 个静态页面。核对了英国问卷、结果页文件和政策页上的 SRC-740 链接。`git diff --check`、`node scripts/check-sensitive.mjs --all` 及建议提交消息的敏感信息检查通过。
+
+### 3. 没做或没验证的
+
+- 浏览器验收、e2e 和 Git 暂存、提交由统筹执行。SRC-740 快照文件 `2026-12-03-uk-financial-requirement-caseworker-guidance.html` 暂存于 `<scratchpad>`。本工作区的 `policy-sources/` 为只读。
+
+### 4. 发现与建议
+
+- 按统筹决定保留两项已知限制。改到另一天重算余额再改回原日时，原换汇确认可能被用于重算后的金额。ST 12.7 的决定日余额复核记录在 PD-592，结果页现有提示范围仍为递交日资金。

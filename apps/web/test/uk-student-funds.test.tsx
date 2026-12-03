@@ -508,6 +508,49 @@ test('Student links with only the closing balance date still require the matchin
   expect(fee(completed)?.status).toBe('MET');
 });
 
+test.each(['en', 'zh-CN'] as const)(
+  'Student filing-day documents show the conflicting readings in %s',
+  (locale) => {
+    const value = withAnswers({
+      ...episode.studentFunds!,
+      cashFrom: '2026-11-02',
+      cashThrough: '2026-11-29',
+      cashEvidenceOn: '2026-11-29',
+    });
+    const edited = editAnswers(value, { cashEvidenceOn: '2026-11-30' });
+    const linked = linkedResultDraft(
+      uk,
+      '#s=' + encodeDraft(uk, edited),
+    )!.draft!;
+    const outcome = (input: Draft) =>
+      readPageResult(
+        uk,
+        locale,
+        input,
+        'refresh',
+      ).result?.columns[0].pathways[0].checks.find(
+        ({ id }) => id === 'UK-STUDENT-FUNDS-1',
+      );
+    expect(outcome(value)?.status).toBe('MET');
+    expect(linked.timeline.episodes[0].studentFunds?.cashThrough).toBe(
+      '2026-11-29',
+    );
+    expect(linked.timeline.episodes[0].studentFunds?.cashEvidenceOn).toBe(
+      '2026-11-30',
+    );
+    expect(outcome(linked)).toEqual(outcome(edited));
+    expect(outcome(linked)).toMatchObject({
+      status: 'UNKNOWN',
+      pendingDetails: ['PD-590'],
+      explanation: expect.stringMatching(
+        locale === 'en'
+          ? /falls outside.*window can include the filing date/
+          : /不在递交日前的窗口内.*窗口可覆盖递交当天/,
+      ),
+    });
+  },
+);
+
 test('Student filing-date edits keep local evidence and reevaluate the date windows', () => {
   mockStorage();
   const beginning = {
