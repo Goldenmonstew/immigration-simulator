@@ -26,7 +26,7 @@ function checkStatuses(
   return fingerprint(result);
 }
 
-// Retain the art. 101 expectations for legacy cases with no refugee answer.
+// Retain the art. 101 expectations and the restored general housing checks.
 test.each(inputs.cases)(
   'baseline pt / task 164 engine, old draft and share / $name',
   ({ name, draft: captured, link, changed }) => {

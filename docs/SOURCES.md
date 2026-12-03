@@ -509,6 +509,9 @@
 | SRC-706 | GUIDANCE | 日本 · 出入国審査・在留審査Q&A Q41：日本語教育機関留学生的家族滞在赴日限制 | https://www.moj.go.jp/isa/immigration/faq/kanri_qa.html#q42 | 原页无日期 | 2026-11-23（2026-12-02 复核） | `policy-sources/2026-11-23-jp-isa-immigration-qa.html`（sha256 `d6691467c7467fe4c477dcec15e38fbd74706011a2f95c92120436c6030b9810`） | archived |
 | SRC-715 | LAW | Immigration Rules Appendix Finance（账户、连续持有证明、资助与贷款） | https://www.gov.uk/guidance/immigration-rules/immigration-rules-appendix-finance | 2025-04-09 | 2026-12-02 | `policy-sources/2026-12-02-uk-immigration-rules-appendix-finance.html`（sha256 `28082be5f4c8d1435ce1f706df8f3c0fd1f414133863c570494461dd11c35b77`） | archived |
 | SRC-716 | LAW | Statement of Changes to the Immigration Rules HC 1333，accessible HTML（Student 旧档，Implementation、APP ST3–ST5） | https://www.gov.uk/government/publications/statement-of-changes-to-the-immigration-rules-hc-1333-14-october-2025/statement-of-changes-to-the-immigration-rules-hc-1333-14-october-2025-accessible-version | 2025-10-14 | 2026-12-02 | `policy-sources/2026-12-02-uk-hc1333-statement-of-changes.html`（sha256 `783371d4347fd74b418e8fbe62b48d4c3d3f43bfef4afcd29dbc6b8934fc20f3`） | archived |
+| SRC-730 | GUIDANCE | 葡萄牙 · AIMA 居留申请与续期通用表 Modelo 1（p1 `Venho requerer`）及国际保护 FAQ（pp10–12 Q13–16） | https://aima.gov.pt/media/pages/documents/22249a7763-1752595470/modelo-1.pdf ；https://aima.gov.pt/media/pages/documents/65bdef72e3-1738778874/pi_portugues.pdf | 文件无版本日 | 2026-12-03 | `policy-sources/2026-12-03-pt-aima-modelo-1.pdf`（sha256 `44b965dd8dc821782a8e7af422996dfe1e2cd3060ed16547cc3651f404bb9d49`）；`policy-sources/2026-12-03-pt-aima-protecao-internacional-faq.pdf`（sha256 `f7a4f8db7f52d632495577db915fc672e2f4ebf7e8b643c0b6ffe64e8210287c`） | archived |
+| SRC-731 | LAW | 葡萄牙 · Despacho n.º 10322/2025，n.º 2(a)(iv)–(v)、(vii)（p1）委托宣布失去国际保护、发给保护居留许可和取消一般居留许可等权限 | https://files.diariodarepublica.pt/2s/2025/09/167000000/0002100023.pdf | 2025-09-01 | 2026-12-03 | `policy-sources/2025-09-01-pt-despacho-10322-2025.pdf`（sha256 `5d640cac84fc03a9670ed693430fd699da3fff03087d4cc78f7b1b00371c0350`） | archived |
+| SRC-732 | PARLIAMENT | 爱尔兰 · Dáil Éireann 书面答复 PQs 96–97 [78108/26、78106/26] para 2601、PQ 702 [79715/26] para 6839，及时续签雇员等待 IRP 时的留境与工作条件 | https://data.oireachtas.ie/akn/ie/debateRecord/dail/2026-11-04/writtens/mul@/dbsect_114.xml ；https://data.oireachtas.ie/akn/ie/debateRecord/dail/2026-11-10/writtens/mul@/dbsect_524.xml | 2026-11-04；2026-11-10 | 2026-12-03 | `policy-sources/2026-11-04-ie-pq-residency-permits.xml`（sha256 `91e0672f29bae135f221e5e995fb1a7019b94424e8bfdab55196ebea729fac02`）；`policy-sources/2026-11-10-ie-pq-residency-permits.xml`（sha256 `c8e930c7b4b05b48f271c2d760459553311de764f35f74ff5eeefad47db1cb66`） | archived |
 | SRC-740 | GUIDANCE | Home Office · Financial requirement caseworker guidance（accessible HTML） | https://www.gov.uk/government/publications/financial-requirement-caseworker-guidance/financial-requirement-caseworker-guidance-accessible | v9.0，2025-09-12 发布给工作人员，2025-09-15 更新网页 | 2026-12-03 | `policy-sources/2026-12-03-uk-financial-requirement-caseworker-guidance.html`（sha256 `8a46e3a6c97ef646345457a9f6c2477ae3fd877f8867998e27791e079ef0acfe`） | archived |
 
 ## 登记备注（按 SRC）
@@ -3923,7 +3926,14 @@ Details 列 C23（F2026C00596）。同日复取正文，SHA-256 与 SRC-209 快�
 
 - `#implementation` 的 2025-11-11 批次包含 APP ST3–ST5，并保留此前申请使用 2025-11-10 规则。`#changes-to-appendix-student` APP ST3–ST5 将伦敦、伦敦外及住宿订金上限分别调整为 £1529、£1171、£1529。SRC-048 APP ST8–ST10 给出下一次切换。
 
+### SRC-730 至 SRC-732 葡萄牙团聚续期与爱尔兰 IRP 等候期（任务 181）
+
+- SRC-730 Modelo 1 p1 的 `Venho requerer` 分列一般续期、ARI 续期与团聚申请。AIMA 国际保护 FAQ pp10–12 Q13–16 分开说明保护居留许可及外国人法下的团聚。两份资料均未指定 art. 101(2) 的担保人证件或递交后身份变化的核查日。入口见 [AIMA Impressos e Minutas](https://aima.gov.pt/pt/impressos-e-minutas)。
+- SRC-731 n.º 2(a)(iv)–(v)、(vii)（p1）分别授权宣布保护终止、发给保护居留许可和取消一般许可，未规定团聚续期的资格核查日。Lei 27/2008 arts. 41–44、67–68 的补充核查见 PD-560。
+- SRC-732 para 2601、para 6839 说明雇主通知下及时申请的雇员可在限期内按原卡留境。两份答复均未讨论 LTR 累计。自动延期的 LTR 专门答复另见 SRC-684。
+
 ### SRC-740 Home Office 通用资金个案指引
 
 - §10（`#bookmark51`）明确涵盖 Student，将最新证明文件的日期表述为距申请开始日 31 天以内，再从该文件的余额截止日倒算连续持有期。§10.1 在多账户场景将余额窗口写到申请日为止。据此在只有日期、没有时刻的模型中比较可覆盖递交当天的读法，同时以 SRC-052 核对持有期结束日是否超过窗口远端。递交当日的归属是文本推读，资金结论有分歧时按 PD-590 输出 `UNKNOWN`。
+
 

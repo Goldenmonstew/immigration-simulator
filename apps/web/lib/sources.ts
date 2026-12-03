@@ -825,6 +825,12 @@ export const sourceUrls: Record<string, string> = {
     'https://laws.e-gov.go.jp/law/402M50000010016/20160722_428M60000010040',
   'SRC-725':
     'https://laws.e-gov.go.jp/law/402M50000010016/20230801_505M60000010028',
+  'SRC-730':
+    'https://aima.gov.pt/media/pages/documents/22249a7763-1752595470/modelo-1.pdf',
+  'SRC-731':
+    'https://files.diariodarepublica.pt/2s/2025/09/167000000/0002100023.pdf',
+  'SRC-732':
+    'https://data.oireachtas.ie/akn/ie/debateRecord/dail/2026-11-04/writtens/mul@/dbsect_114.xml',
 };
 
 export { sourcePages } from './source-pages';

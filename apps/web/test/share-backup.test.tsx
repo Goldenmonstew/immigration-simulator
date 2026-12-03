@@ -19,6 +19,9 @@ import { nzSteps, type NzDraft } from '../lib/new-zealand-draft';
 import { newZealandModule as nz } from '../lib/new-zealand-module';
 import type { NzWhatIf } from '../lib/new-zealand-whatif';
 import { readPageResult } from '../lib/page-result';
+import { portugalModule as pt } from '../lib/portugal-module';
+import type { PortugalDraft } from '../lib/portugal-draft';
+import type { PortugalWhatIf } from '../lib/portugal-whatif';
 import {
   createDraft,
   draftReducer,
@@ -1116,6 +1119,74 @@ function verifyComparison<D extends CountryDraft, K>(
   );
   return { restored, share: result.props.share };
 }
+
+test.each(['renewal', 'investment'] as const)(
+  'Portuguese %s comparison carries legacy housing across the reform date',
+  (target) => {
+    const ari = target === 'investment';
+    const housing = ari ? 'PT-D02-HOUSING' : 'PT-E03';
+    const familyHousing = ari ? 'PT-D08-FAMILY-HOUSING' : 'PT-E06-FAMILY-HOUSING';
+    const draft: PortugalDraft = {
+      ...pt.createDraft(),
+      completed: true,
+      simulationDate: '2026-11-23',
+      route: 'other',
+      permits: [
+        {
+          kind: ari ? 'golden-visa' : 'temporary',
+          from: '2024-01-01',
+          to: '2027-01-01',
+        },
+      ],
+      trips: [],
+      targets: [target],
+      residence: { accommodation: 'documented' },
+      renewal: {
+        purpose: 'family-reunification',
+        familyRefugeeSponsor: { recognised: true, assessedOn: '2026-11-23' },
+      },
+      investment: {
+        operation: 'renew',
+        holder: 'family',
+        filedBeforeFamilyRule: false,
+        familyRefugeeSponsor: { recognised: true, assessedOn: '2026-11-23' },
+      },
+    };
+    // A legacy link can already contain the general housing answer.
+    const legacy = encodeDraft({ ...pt, activeAnswers: undefined }, draft);
+    location.href = new URL(
+      `${countryPath('pt', 'result')}#s=${legacy}`,
+      location,
+    ).href;
+    const page = mount(() => ResultPage({ country: pt }));
+    page.settle();
+    const [compare] = page.find(
+      (element) => element.props.children === t('whatif.title', 'en'),
+    );
+    expect(decodeDraft(pt, legacy)?.residence.accommodation).toBe('documented');
+    expect(
+      decodeDraft(pt, encodeDraft(pt, draft))?.residence.accommodation,
+    ).toBe('documented');
+    const before = readPageResult(pt, 'en', legacy, 'refresh').result;
+    expect(checkStatus(before, housing)).toBe('MET');
+    expect(checkStatus(before, familyHousing)).toBe('MET');
+    location.href = new URL(compare.props.href as string, location).href;
+    const { lab, controls } = openComparison(pt);
+    (controls().update as (patch: Partial<PortugalWhatIf>) => void)({
+      simulationDate: '2025-10-22',
+    });
+    lab.settle();
+    expect(controls().errors).toEqual({});
+    const changed = readPageResult(
+      pt,
+      'en',
+      controls().afterDraft as PortugalDraft,
+      'preview',
+    ).result;
+    expect(checkStatus(changed, housing)).toBe('MET');
+    expect(checkStatus(changed, familyHousing)).toBeUndefined();
+  },
+);
 
 test('UK comparison restores the earnings check after returning to the original date', () => {
   const original = { ...otherDraft(), simulationDate: '2026-04-06' };

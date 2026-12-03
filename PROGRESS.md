@@ -1897,6 +1897,16 @@
 | 2520 | 澳大利亚分享保留所选路径的日期费用证据，对比回到证据日恢复费用结论。补主分支旧输入、草稿、链接及游戏回归。 | `packages/engine/src/australia-fees.ts`、`apps/web/lib/australia-draft.ts`、`apps/web/test/{australia-questionnaire.test.tsx,australia-whatif.test.ts,australia-task173-compat.test.ts,fixtures/australia-task173-main.json}` |
 | 2521 | 统一澳大利亚双语豁免总题与逐签证题，说明正式决定、未获准及缺答，补来源定位与渲染回归。 | `apps/web/i18n/countries/australia-form.ts`、`apps/web/test/australia-questionnaire.test.tsx`、`docs/{SOURCES,pending-details}.md`、`docs/tasks/reports/173-au-share-waiver-wording.md` |
 
+## 2026-12-03 任务 181
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 2600 | 葡萄牙普通家庭团聚续期按所选手续过滤闲置住房答项，旧分享的对比链接保留改期仍可能用到的住房证据。 | `apps/web/components/result-page.tsx`、`apps/web/lib/{portugal-draft,portugal-whatif,whatif}.ts`、`apps/web/test/{portugal.test,share-backup.test}.tsx` |
+| 2601 | 复查葡萄牙难民团聚续期、爱尔兰 LTR 续签回执等候期及 ARI 在公报的刊登情况，登记依据与仍待明确之处。 | `apps/web/lib/sources.ts`、`docs/{SOURCES,pending-details}.md`、`docs/tasks/reports/181-pt-ie-pending.md` |
+| 2602 | 任务 181 审核修正（review181-1）：普通家庭团聚续期保留独立的一般住房检查和分享证据，更新葡萄牙旧草稿、旧分享基线。 | `packages/engine/{src/portugal-full-{common,residence}.ts,test/portugal-full.test.ts}`、`apps/web/lib/portugal-draft.ts`、`apps/web/test/` 葡萄牙住房与兼容回归、`docs/pending-details.md`、`docs/tasks/reports/181-pt-ie-pending.md` |
+| 2603 | 任务 181 审核修正（review181-2）：ARI 家属续期恢复独立的一般住房检查，问卷与分享按所选手续保留住房证据，更新葡萄牙兼容基线和 PD-441。 | `packages/engine/{src/portugal-full-{common,investment}.ts,test/portugal-full.test.ts}`、`apps/web/{components/result-page.tsx,lib/{portugal-draft,portugal-fields,portugal-module,portugal-whatif,whatif}.ts,test/}`、`docs/{pending-details.md,tasks/reports/181-pt-ie-pending.md}` |
+| 2604 | 任务 181 审核修正（review181-3）：长期居民和 ARI 的手续尚未选择时提前询问住房，评估和分享仍按适用手续取证，补顺序填写与读回回归。 | `apps/web/{app/portugal/simulate/page.tsx,lib/{portugal-draft,portugal-fields}.ts,test/portugal.test.tsx}`、`docs/tasks/reports/181-pt-ie-pending.md` |
+| 2605 | 合入含任务 177 的 main，沿用统一基线及旧链接输入，将葡萄牙一般住房状态和分享断言迁入现有兼容测试，重算并核对快照。 | `apps/web/test/` 下任务 164、174 的兼容测试、夹具与快照，`docs/tasks/reports/181-pt-ie-pending.md` |
 ## 2026-12-03 任务 182
 
 | # | 改动描述 | 涉及文件 |

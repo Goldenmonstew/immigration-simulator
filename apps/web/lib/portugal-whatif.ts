@@ -114,10 +114,13 @@ export const portugalWhatIf: CountryWhatIf<PortugalDraft, PortugalWhatIf> = {
     const next: PortugalDraft = {
       ...draft,
       simulationDate: knobs.simulationDate,
-      // Refilter renewal answers at the comparison date, including any
-      // evidence that was outside the original assessment.
+      // Refilter renewal and housing evidence at the comparison date.
       renewal: stored.renewal,
       investment: stored.investment,
+      residence: {
+        ...draft.residence,
+        accommodation: stored.residence.accommodation,
+      },
     };
     if (knobs.noTrips) {
       if (draft.trips) next.trips = [];

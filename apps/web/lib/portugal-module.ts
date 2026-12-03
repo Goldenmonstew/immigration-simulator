@@ -13,7 +13,6 @@ import {
   createPortugalDraft,
   decodePortugalDraft,
   restoreStoredPortugalDraft,
-  sharePortugalAnswers,
   validatePortugalStep,
   type PortugalDraft,
 } from './portugal-draft';
@@ -139,7 +138,6 @@ export const portugalModule: CountryModule<PortugalDraft, PortugalWhatIf> = {
   scenarioLinks: true,
   createDraft: createPortugalDraft,
   activeAnswers: activePortugalAnswers,
-  shareAnswers: sharePortugalAnswers,
   restoreStoredDraft: restoreStoredPortugalDraft,
   validateStep: validatePortugalStep,
   decodeDraft: decodePortugalDraft,

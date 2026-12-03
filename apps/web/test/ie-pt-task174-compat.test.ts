@@ -153,7 +153,6 @@ function replayLegacy<D extends CountryDraft, K>(
   [name, draft]: readonly [string, D],
   cases: LegacyCase[],
   direct: (draft: D, locale: Locale) => CountryResult[],
-  filtersAccommodation = false,
 ) {
   const old = cases.find((entry) => entry.name === name)!;
   const saved = JSON.stringify(draft);
@@ -174,22 +173,12 @@ function replayLegacy<D extends CountryDraft, K>(
   const [shared, legacy] = fragments.map((prefix) => {
     const draftFromLink = linkedResultDraft(country, prefix + old.link)?.draft;
     expect(draftFromLink?.completed).toBe(draft.completed);
-    if (filtersAccommodation)
-      expect(draftFromLink).toMatchObject({
-        residence: { accommodation: 'documented' },
-      });
     return assess(draftFromLink!);
   });
 
   const current = encodeDraft(country, stored);
-  if (filtersAccommodation) {
-    const read = linkedResultDraft(country, '#s=' + current)!.draft!;
-    const payload = JSON.parse(
-      Buffer.from(current, 'base64url').toString('utf8'),
-    );
-    expect(payload.draft.residence ?? {}).not.toHaveProperty('accommodation');
-    expect(assess(read)).toEqual(shared);
-  }
+  // General renewal housing (art. 78(2)(b)) remains in the Portuguese links.
+  expect(current).toBe(old.link);
   expectBaseline({
     saved: assess(stored),
     shared,
@@ -206,23 +195,9 @@ test.each(irelandCases.map((entry) => ({ name: entry[0], entry })))(
   ({ entry }) => replayLegacy(ie, entry, inputs.ireland, ieDirect),
 );
 
-const noHousingUse = [
-  'ordinary refugee exemption',
-  'ARI refugee exemption',
-  'ARI refugee exemption inferred from the card',
-  'both refugee exemptions',
-];
-
 test.each(portugalCases.map((entry) => ({ name: entry[0], entry })))(
   'baseline pt / task 174 engine, old draft and share / $name',
-  ({ name, entry }) =>
-    replayLegacy(
-      pt,
-      entry,
-      inputs.portugal,
-      ptDirect,
-      noHousingUse.includes(name),
-    ),
+  ({ entry }) => replayLegacy(pt, entry, inputs.portugal, ptDirect),
 );
 
 test('baseline ie and pt / task 174 game saves and ending links', () => {
