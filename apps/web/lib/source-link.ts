@@ -42,6 +42,8 @@ export function isPdfSource(srcId: string, url: string) {
 function physicalPage(srcId: string, locator: string, url: string) {
   if (srcId === 'SRC-007' && /^EM\b/.test(locator)) return 13;
   if (srcId === 'SRC-115' && /^第69号(?:\s|$)/.test(locator)) return 7;
+  if (srcId === 'SRC-107' && locator === 'Nr. 18c.1.1.5, Druckseite 117')
+    return 116;
   if (srcId === 'SRC-120' && locator === 'art. 6(11)–(12)') return 3;
   // The Gazette locator can give the range for the whole PSTQ amendment.
   // Open the page where the first cited article starts instead.

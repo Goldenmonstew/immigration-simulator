@@ -187,6 +187,10 @@ const messages = {
     '入管庁 Q41 说明，日本語教育機関的留学生，无论学校类别，均不能通过家族滞在办理家属赴日。请按所读课程确认机构类别。',
     'ISA Q41 states that students at Japanese-language education institutions cannot bring family to Japan under Dependent status, regardless of school type. Check the classification of the sponsor’s course.',
   ],
+  'jp.form.familyStayHistoricalInstitutionHint': [
+    '请查当时适用的「留学」条文，确认担保人所读课程是否属于第1号イ或ロ。只知道学校名称时，可先保留机构类别，待核实后再选课程类别。',
+    'Check the Student criteria in force at the time to see whether the sponsor’s course fell within item 1(イ) or (ロ). If you only know the institution type, you can leave the course classification unconfirmed.',
+  ],
   'jp.field.familyStayJoining': [
     '家属是从境外申请赴日吗？',
     'Is the dependent applying to come to Japan from abroad?',
@@ -195,6 +199,14 @@ const messages = {
   'jp.option.japaneseLanguageInstitution': [
     '日本語教育機関',
     'Japanese-language education institution',
+  ],
+  'jp.option.historicalJapaneseCourseInScope': [
+    '已确认日语课程属于当时的「留学」第1号イ或ロ',
+    'Japanese-language course confirmed within the former Student item 1(イ) or (ロ)',
+  ],
+  'jp.option.historicalJapaneseCourseOutOfScope': [
+    '已确认日语课程不属于当时的「留学」第1号イ或ロ',
+    'Japanese-language course confirmed outside the former Student item 1(イ) or (ロ)',
   ],
   'jp.option.otherEducationInstitution': [
     '已确认属于家族滞在担保范围的其他教育机构或课程',

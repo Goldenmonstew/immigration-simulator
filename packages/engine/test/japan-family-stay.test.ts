@@ -491,15 +491,21 @@ test.each([
 );
 
 test.each([
-  ['2024-04-25', true, false, 'UNKNOWN'],
-  ['2024-04-25', undefined, true, 'UNKNOWN'],
+  ['2016-07-21', true, false, 'UNKNOWN'],
+  ['2016-07-22', true, false, 'NOT_MET'],
+  ['2023-07-31', true, false, 'NOT_MET'],
+  ['2023-08-01', true, false, 'NOT_MET'],
+  ['2024-04-25', true, false, 'NOT_MET'],
+  ['2024-04-25', undefined, true, 'NOT_MET'],
+  ['2024-04-25', false, false, 'UNKNOWN'],
+  ['2024-04-25', undefined, false, 'UNKNOWN'],
   ['2024-04-26', true, false, 'NOT_MET'],
   ['2024-04-26', undefined, true, 'NOT_MET'],
   [after, true, false, 'NOT_MET'],
   [after, false, false, 'UNKNOWN'],
   [after, undefined, false, 'UNKNOWN'],
 ] as const)(
-  'SRC-452 checks a confirmed non-I/Ro course on %s (entry %s, simultaneous COE %s)',
+  'SRC-724/725/452 check a confirmed non-I/Ro course on %s (entry %s, simultaneous COE %s)',
   (day, joiningFromAbroad, simultaneousCoe, expected) => {
     // A non-language general course at a specialized training college is Ha.
     const path = familyPath({
@@ -521,13 +527,23 @@ test.each([
     const [sponsor] = path.checks;
     expect(path.status).toBe(expected);
     expect(sponsor.status).toBe(expected);
-    expect(sponsor.sources).toContainEqual(
-      japanFamilyStay2027_04.studentSponsor.sources[1],
-    );
+    const sourceId =
+      day === '2016-07-21'
+        ? undefined
+        : day < '2023-08-01'
+          ? 'SRC-724'
+          : day < '2024-04-26'
+            ? 'SRC-725'
+            : 'SRC-452';
+    expect(
+      sponsor.sources.find(({ srcId }) =>
+        ['SRC-724', 'SRC-725', 'SRC-452'].includes(srcId),
+      )?.srcId,
+    ).toBe(sourceId);
     expect(sponsor.sources).not.toContainEqual(
       japanFamilyStay2027_04.studentSponsor.sources[0],
     );
-    expect(sponsor.explanation).toContain('landing criteria');
+    if (sourceId) expect(sponsor.explanation).toContain('landing criteria');
     if (day === after && !simultaneousCoe) {
       expect(sponsor.explanation.includes('applying in Japan')).toBe(
         joiningFromAbroad === false,
@@ -539,5 +555,52 @@ test.each([
     expect(sponsor.pendingDetails).toEqual(
       expected === 'UNKNOWN' ? ['PD-567'] : undefined,
     );
+  },
+);
+
+test.each([
+  ['2016-07-21', 'historicalJapaneseCourseInScope', true, false, 'UNKNOWN'],
+  ['2016-07-22', 'historicalJapaneseCourseInScope', undefined, false, 'MET'],
+  ['2024-04-25', 'japaneseLanguageInstitution', true, true, 'UNKNOWN'],
+  ['2024-04-25', 'historicalJapaneseCourseInScope', undefined, true, 'MET'],
+  ['2024-04-25', 'historicalJapaneseCourseOutOfScope', true, false, 'NOT_MET'],
+  [
+    '2024-04-25',
+    'historicalJapaneseCourseOutOfScope',
+    undefined,
+    true,
+    'NOT_MET',
+  ],
+  ['2024-04-25', 'historicalJapaneseCourseOutOfScope', false, false, 'UNKNOWN'],
+  [
+    '2024-04-25',
+    'historicalJapaneseCourseOutOfScope',
+    undefined,
+    false,
+    'UNKNOWN',
+  ],
+  ['2024-04-26', 'historicalJapaneseCourseInScope', true, true, 'UNKNOWN'],
+  ['2024-04-26', 'japaneseLanguageInstitution', true, true, 'NOT_MET'],
+] as const)(
+  'Student Japanese-language course on %s (%s, entry %s, joint COE %s)',
+  (day, institution, joiningFromAbroad, simultaneousCoe, expected) => {
+    const path = familyPath({
+      ...base,
+      simulationDate: day,
+      familyStay: {
+        selected: true,
+        simultaneousCoe,
+        sponsorStatus: 'familyStayStudent',
+        sponsorStatusOn: day,
+        intendedStatus: 'familyStayStudent',
+        intendedStatusOn: day,
+        studentInstitution: institution,
+        studentInstitutionOn: day,
+        studentInstitutionForIntended: simultaneousCoe,
+        joiningFromAbroad,
+        joiningForFilingOn: day,
+      },
+    });
+    expect(path.status).toBe(expected);
   },
 );

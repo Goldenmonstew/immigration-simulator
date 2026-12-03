@@ -50,9 +50,17 @@ afterEach(() => {
 });
 
 const locales = ['en', 'zh-CN'] as const;
+// Task 180 changes only this citation label in older German comparisons.
 const digest = (value: unknown) =>
   createHash('sha256')
-    .update(JSON.stringify(value ?? null))
+    .update(
+      JSON.stringify(value ?? null, (_, entry) =>
+        entry?.srcId === 'SRC-107' &&
+        entry.locator === 'Nr. 18c.1.1.5, Druckseite 116'
+          ? { ...entry, locator: 'Nr. 18c.1.1.5, Druckseite 117' }
+          : entry,
+      ),
+    )
     .digest('hex');
 
 function resultOutput(
