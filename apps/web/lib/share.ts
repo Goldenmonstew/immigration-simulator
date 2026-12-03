@@ -142,3 +142,25 @@ export function takeResultEdit(hash: string) {
   pendingEdit = undefined;
   return edit?.hash === hash ? edit.draft : undefined;
 }
+
+export function readResultEdit(hash: string): unknown {
+  const edit = window.history.state?.resultEdit;
+  return edit?.hash === hash ? edit.draft : undefined;
+}
+
+export function storeResultEdit<D extends CountryDraft>(
+  country: ShareModule<D>,
+  hash: string,
+  draft: D,
+) {
+  window.history.replaceState(
+    {
+      ...window.history.state,
+      resultEdit: {
+        hash,
+        draft: country.storedAnswers?.encode(draft) ?? draft,
+      },
+    },
+    '',
+  );
+}

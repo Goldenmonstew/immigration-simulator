@@ -17,10 +17,26 @@ import {
   rememberResultEdit,
   watchScenarioHash,
 } from '../lib/share';
-import { whatIfDraftHash } from '../lib/whatif';
+import { watchComparisonSnapshot, whatIfDraftHash } from '../lib/whatif';
+import { resultDeviceDay } from '../lib/storage';
 import styles from '../app/site.module.css';
 
 export { readPageResult };
+
+type DisplayedPage<D> = ResultPageState<D> & {
+  mock?: boolean;
+  localCompareHash?: string;
+};
+type DisplayedScenario<D> = { hash: string; source?: D | string };
+
+// Keep the last Japan result in this tab through a hidden route remount.
+let lastJapanResult:
+  | {
+      day?: string;
+      scenario: DisplayedScenario<CountryDraft>;
+      page: DisplayedPage<CountryDraft>;
+    }
+  | undefined;
 
 function localComparison<D extends CountryDraft, K>(
   country: CountryModule<D, K>,
@@ -41,12 +57,8 @@ export function ResultPage<D extends CountryDraft, K>({
 }) {
   const { t, locale } = useTranslation();
   const p = punct(locale);
-  const [page, setPage] = useState<
-    ResultPageState<D> & { mock?: boolean; localCompareHash?: string }
-  >();
-  const displayedScenario = useRef<{ hash: string; source?: D | string }>(
-    undefined,
-  );
+  const [page, setPage] = useState<DisplayedPage<D>>();
+  const displayedScenario = useRef<DisplayedScenario<D>>(undefined);
   const displayedComparison = useRef<string>(undefined);
   const updateComparison = useCallback(
     (next: ResultPageState<D>) => {
@@ -60,13 +72,12 @@ export function ResultPage<D extends CountryDraft, K>({
     [country],
   );
   useEffect(() => {
-    const hashTracked = !!country.scenarioLinks;
     const read = (linkHash?: string) => {
       const hash = linkHash ?? window.location.hash;
       const current = displayedScenario.current;
       // Repeated history events for the current URL do not refresh its result.
       if (linkHash !== undefined && current?.hash === hash) return;
-      const refresh = hashTracked && current && linkHash === undefined;
+      const refresh = country.id !== 'uk' && current && linkHash === undefined;
       const source = refresh
         ? current.source
         : new URLSearchParams(hash.slice(1)).get('s');
@@ -86,9 +97,7 @@ export function ResultPage<D extends CountryDraft, K>({
           refresh ? 'refresh' : 'result',
         );
         if (!refresh)
-          displayedScenario.current = hashTracked
-            ? { hash, source: source ?? next.draft }
-            : undefined;
+          displayedScenario.current = { hash, source: source ?? next.draft };
         if (refresh) {
           setPage((shown) => ({
             ...next,
@@ -100,14 +109,21 @@ export function ResultPage<D extends CountryDraft, K>({
         }
       }
     };
-    read();
-    if (!hashTracked) {
-      const openLocation = () => read(window.location.hash);
-      window.addEventListener('hashchange', openLocation);
-      return () => window.removeEventListener('hashchange', openLocation);
+    const previous = lastJapanResult;
+    if (
+      country.id === 'jp' &&
+      document.visibilityState !== 'visible' &&
+      previous?.scenario.hash === window.location.hash &&
+      previous.day !== resultDeviceDay(country)
+    ) {
+      displayedScenario.current = previous.scenario as DisplayedScenario<D>;
+      displayedComparison.current = previous.page.localCompareHash;
+      setPage(previous.page as DisplayedPage<D>);
+    } else {
+      read();
     }
-
     const stopWatching = watchScenarioHash(read);
+    if (country.id === 'uk') return stopWatching;
     let timer: number;
     const scheduleMidnight = () => {
       const now = new Date();
@@ -130,14 +146,34 @@ export function ResultPage<D extends CountryDraft, K>({
     };
   }, [country, locale, preview, updateComparison]);
 
+  useEffect(() => {
+    if (
+      country.id === 'jp' &&
+      document.visibilityState === 'visible' &&
+      page &&
+      displayedScenario.current
+    )
+      lastJapanResult = {
+        day: resultDeviceDay(country),
+        scenario: displayedScenario.current,
+        page,
+      };
+  }, [country, page]);
+
+  const localCompareHash = page?.localCompareHash;
+  useEffect(
+    () => watchComparisonSnapshot(country, localCompareHash),
+    [country, localCompareHash],
+  );
+
   const { draft, result, shared, backedUp, kept, mock, correction } =
     page ?? {};
   const principalResult = draft && country.principal?.(draft, locale);
   const scenarioHash = draft
     ? `#${shared ? 's' : 'draft'}=${encodeDraft(country, draft)}`
     : '';
-  const compareHash = page?.localCompareHash ?? scenarioHash;
-  const editHash = country.scenarioLinks ? scenarioHash : '';
+  const compareHash = localCompareHash ?? scenarioHash;
+  const editHash = country.id !== 'uk' || shared ? scenarioHash : '';
   const compareHref = countryPath(country.id, 'whatif') + compareHash;
   const editHref = countryPath(country.id, 'simulate') + editHash;
   const startEdit =
@@ -238,8 +274,7 @@ export function ResultPage<D extends CountryDraft, K>({
           draft={result ? draft : undefined}
           refreshKey={page}
           onLoad={(next) => {
-            if (country.scenarioLinks)
-              displayedScenario.current = next && { hash: '', source: next };
+            displayedScenario.current = next && { hash: '', source: next };
             const loaded = next ? readPageResult(country, locale, next) : {};
             updateComparison(loaded);
           }}

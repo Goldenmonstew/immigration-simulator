@@ -45,6 +45,7 @@ export function ukResult(result: SimulationResult, locale: Locale) {
 export const ukModule: CountryModule<Draft, WhatIf> = {
   id: 'uk',
   version: 1,
+  scenarioLinks: true,
   createDraft: () => createDraft(),
   activeAnswers: activeUkAnswers,
   validateStep,

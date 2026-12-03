@@ -1,8 +1,4 @@
 const messages = {
-  'jp.form.editResult': [
-    '正在编辑这份结果。点击「查看结果」后，修改会保存为本机草稿。',
-    'You are editing this result. Choose “View results” to save your changes as the draft on this device.',
-  ],
   'jp.form.revocationEvidenceUncovered': [
     '本组有已填答案不足以确认第二栏在当前日期的结果。可按当前日期重新作答。',
     'A saved answer in this section does not establish the result in the second column for the selected dates. You can answer again for these dates.',
