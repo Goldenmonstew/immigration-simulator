@@ -292,7 +292,7 @@ export function investmentResidence(
     'D02',
     foreignLaw('arts. 77(1)(d)–(f), 90-A(1)(a), pp65–66, 72'),
   );
-  const accommodation = () => housing(ctx, 'D02-HOUSING', [
+  const accommodation = housing(ctx, 'D02-HOUSING', [
     foreignLaw('arts. 77(1)(e), 78(2)(b)'),
     ariFaq('FAQ 12, 23'),
   ]);
@@ -369,9 +369,8 @@ export function investmentResidence(
       title,
       [
         resource,
-        // The art. 101(1)(a) housing standard replaces the general check for
-        // a family renewal under Lei 61/2025.
-        ...(familyRule.usesGeneralHousing ? [accommodation()] : []),
+        // Art. 78(2)(b) applies alongside the family conditions in art. 101.
+        accommodation,
         coverage,
         check(
           'D07',
@@ -519,7 +518,7 @@ export function investmentResidence(
             ),
       ),
       resource,
-      accommodation(),
+      accommodation,
       check(
         'D02-SOCIAL',
         compare(e?.socialRegistration, (value) => value !== 'missing'),

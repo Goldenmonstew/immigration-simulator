@@ -1989,47 +1989,75 @@ describe('D · investment residence', () => {
     );
   });
 
+  const permits = [
+    { kind: 'golden-visa' as const, from: '2024-01-23', to: '2026-12-31' },
+  ];
+  const familyEvidence = {
+    operation: 'renew' as const,
+    holder: 'family' as const,
+    relationshipContinues: true,
+    familyEvidenceAccepted: true,
+    filedBeforeFamilyRule: false,
+    familyRefugeeSponsor: {
+      recognised: false,
+      assessedOn: adult.simulationDate,
+    },
+    familyHousing: 'meets' as const,
+    familyMeasures: 'completed' as const,
+    familyKnowledgeAccepted: true,
+    familyMeansWithoutSupport: true,
+    maintenance: 'maintained' as const,
+    documentsReady: true,
+  };
+  const familyRenewalRequest = {
+    residence: resources,
+    investment: familyEvidence,
+    permits,
+    renewal,
+  };
+
+  test.each([
+    ['documented', 'MET'],
+    ['alternative-proof', 'UNKNOWN'],
+    ['none', 'NOT_MET'],
+    [undefined, 'UNKNOWN'],
+  ] as const)(
+    'art. 101(4) leaves general housing %s at %s in ARI family renewal',
+    (accommodation, status) => {
+      const request = {
+        ...familyRenewalRequest,
+        residence: { ...resources, accommodation },
+        investment: {
+          ...familyEvidence,
+          familyNotAttributable: true,
+          familyHousing: 'not-met' as const,
+          familyMeasures: 'not-completed' as const,
+        },
+      };
+      statuses(D, request, {
+        'D02-HOUSING': status,
+        'D08-FAMILY-HOUSING': 'MET',
+        'D08-FAMILY': 'MET',
+      });
+      expect(pathway(D, request).status).toBe(status);
+    },
+  );
+
   test('renewal preserves stay calculations but still requires continued investment and family eligibility', () => {
-    const permits = [
-      { kind: 'golden-visa' as const, from: '2024-01-23', to: '2026-12-31' },
-    ];
-    const evidence = {
-      operation: 'renew' as const,
-      holder: 'family' as const,
-      relationshipContinues: true,
-      familyEvidenceAccepted: true,
-      filedBeforeFamilyRule: false,
-      familyRefugeeSponsor: {
-        recognised: false,
-        assessedOn: adult.simulationDate,
-      },
-      familyHousing: 'meets' as const,
-      familyMeasures: 'completed' as const,
-      familyKnowledgeAccepted: true,
-      familyMeansWithoutSupport: true,
-      maintenance: 'maintained' as const,
-      documentsReady: true,
-    };
-    const request = {
-      residence: resources,
-      investment: evidence,
-      permits,
-      renewal,
-    };
+    const request = familyRenewalRequest;
+    const { investment: evidence } = request;
     const original = evaluatePortugal({ ...adult, ...request }).pathways[3];
     statuses(D, request, {
       'D07-WINDOW': 'MET',
       'D07-STAY': 'MET',
       D07: 'MET',
       D08: 'MET',
+      'D02-HOUSING': 'MET',
       'D08-CRIME': 'MET',
       'D08-GENERAL': 'MET',
       'D08-FAMILY': 'MET',
       'D08-FAMILY-HOUSING': 'MET',
     });
-    expect(pathway(D, request).checks.map(({ id }) => id)).not.toContain(
-      'PT-D02-HOUSING',
-    );
     statuses(
       D,
       { ...request, investment: { ...evidence, familyHousing: undefined } },
@@ -2041,7 +2069,10 @@ describe('D · investment residence', () => {
       residence: { ...resources, accommodation: 'none' as const },
     };
     expect(pathway(D, noProof).status).not.toBe('MET');
-    statuses(D, noProof, { 'D08-FAMILY-HOUSING': 'NOT_MET' });
+    statuses(D, noProof, {
+      'D02-HOUSING': 'NOT_MET',
+      'D08-FAMILY-HOUSING': 'NOT_MET',
+    });
     // An ARI family member holds a family reunification permit (art. 98).
     statuses(
       D,

@@ -4,6 +4,7 @@ import {
   ptFamilyRenewalEvidenceUse,
   ptInvestmentProcedure,
   ptLongTermProcedure,
+  ptPermanentProcedure,
   type PtFreeMovementEvidence,
   type PtFullRequest,
   type PtInvestment,
@@ -333,6 +334,7 @@ export interface PtSectionDraft {
   targets: readonly PtTarget[];
   route?: PtFullRequest['route'];
   permits?: PtFullRequest['permits'];
+  permanentOperation?: PtFullRequest['permanentOperation'];
   longTerm: PtLongTermEvidence;
   investment: PtInvestmentEvidence;
   renewal: PtRenewalEvidence;
@@ -341,6 +343,27 @@ export interface PtSectionDraft {
 
 const has = (target: PtTarget) => (draft: PtSectionDraft) =>
   draft.targets.includes(target);
+
+function usesAccommodation(draft: PtSectionDraft) {
+  if (draft.targets.includes('renewal')) return true;
+  if (draft.targets.includes('long-term')) {
+    const { operation } = ptLongTermProcedure(draft);
+    if (operation === 'grant' || operation === 'recover') return true;
+  }
+  const investment = draft.targets.includes('investment')
+    ? ptInvestmentProcedure(draft).operation
+    : undefined;
+  if (investment === 'grant' || investment === 'renew') return true;
+  // Conversion reads the permanent residence assessment.
+  const permanent = draft.targets.includes('permanent');
+  return (
+    (permanent || investment === 'convert') &&
+    ptPermanentProcedure({
+      ...draft,
+      permanentOperation: permanent ? draft.permanentOperation : undefined,
+    }).operation === 'grant'
+  );
+}
 
 export interface PortugalStep {
   title: Extract<keyof typeof ptFormZh, `pt.form.step${string}`>;
@@ -469,7 +492,9 @@ export const portugalSteps: PortugalStep[] = [
         id: 'resHome',
         path: ['residence'],
         fields: [
-          choice('accommodation', ['documented', 'alternative-proof', 'none']),
+          choice('accommodation', ['documented', 'alternative-proof', 'none'], {
+            show: usesAccommodation,
+          }),
           choice('healthCoverage', [
             'sns-proof',
             'valid-insurance',

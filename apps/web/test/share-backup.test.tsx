@@ -837,6 +837,7 @@ test.each(['renewal', 'investment'] as const)(
   (target) => {
     const ari = target === 'investment';
     const housing = ari ? 'PT-D02-HOUSING' : 'PT-E03';
+    const familyHousing = ari ? 'PT-D08-FAMILY-HOUSING' : 'PT-E06-FAMILY-HOUSING';
     const draft: PortugalDraft = {
       ...pt.createDraft(),
       completed: true,
@@ -863,8 +864,8 @@ test.each(['renewal', 'investment'] as const)(
         familyRefugeeSponsor: { recognised: true, assessedOn: '2026-11-23' },
       },
     };
-    // The old encoder included the accommodation answer before share filtering.
-    const legacy = encodeDraft({ ...pt, shareAnswers: undefined }, draft);
+    // A legacy link can already contain the general housing answer.
+    const legacy = encodeDraft({ ...pt, activeAnswers: undefined }, draft);
     location.href = new URL(
       `${countryPath('pt', 'result')}#s=${legacy}`,
       location,
@@ -877,9 +878,10 @@ test.each(['renewal', 'investment'] as const)(
     expect(decodeDraft(pt, legacy)?.residence.accommodation).toBe('documented');
     expect(
       decodeDraft(pt, encodeDraft(pt, draft))?.residence.accommodation,
-    ).toBe(ari ? undefined : 'documented');
+    ).toBe('documented');
     const before = readPageResult(pt, 'en', legacy, 'refresh').result;
-    expect(checkStatus(before, housing)).toBe(ari ? undefined : 'MET');
+    expect(checkStatus(before, housing)).toBe('MET');
+    expect(checkStatus(before, familyHousing)).toBe('MET');
     location.href = new URL(compare.props.href as string, location).href;
     const { lab, controls } = openComparison(pt);
     (controls().update as (patch: Partial<PortugalWhatIf>) => void)({
@@ -894,6 +896,7 @@ test.each(['renewal', 'investment'] as const)(
       'preview',
     ).result;
     expect(checkStatus(changed, housing)).toBe('MET');
+    expect(checkStatus(changed, familyHousing)).toBeUndefined();
   },
 );
 

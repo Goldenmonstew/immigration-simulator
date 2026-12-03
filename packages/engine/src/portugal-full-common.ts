@@ -116,7 +116,6 @@ export function ptFamilyRenewalEvidenceUse(
   return {
     applies,
     usesFilingVersion,
-    usesGeneralHousing: !ari || applies !== true,
     assessmentDate,
     refugee,
     requiresIntegration,

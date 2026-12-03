@@ -1,7 +1,4 @@
 import {
-  ptFamilyRenewalEvidenceUse,
-  ptLongTermProcedure,
-  ptPermanentProcedure,
   ptRefugeeSponsorOnDate,
   type PtFamilyRenewalEvidence,
   type PtFullRequest,
@@ -239,38 +236,6 @@ export function activePortugalAnswers(draft: PortugalDraft): PortugalDraft {
       });
     }
   }
-  return active;
-}
-
-function shareAccommodation(draft: PortugalDraft, forComparison: boolean) {
-  // Ordinary renewal always reads general housing. In a shared comparison,
-  // moving the date can put an ARI refugee answer outside its assessment date.
-  if (
-    draft.targets.includes('renewal') ||
-    !draft.targets.includes('investment') ||
-    ptFamilyRenewalEvidenceUse(draft, 'investment').refugee !== true ||
-    forComparison
-  )
-    return true;
-  if (
-    draft.targets.includes('permanent') &&
-    ptPermanentProcedure(draft).operation === 'grant'
-  )
-    return true;
-  if (draft.targets.includes('long-term')) {
-    const { operation } = ptLongTermProcedure(draft);
-    return operation === 'grant' || operation === 'recover';
-  }
-  return false;
-}
-
-export function sharePortugalAnswers(draft: PortugalDraft, forComparison = false) {
-  const active = activePortugalAnswers(draft);
-  if (
-    active.residence.accommodation !== undefined &&
-    !shareAccommodation(active, forComparison)
-  )
-    delete active.residence.accommodation;
   return active;
 }
 

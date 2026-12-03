@@ -1,6 +1,6 @@
 # 任务 181｜葡萄牙分享住房证据与葡爱官方依据复查
 
-第 1 节第 1、2 点关于普通续期住房过滤的历史记录，以本报告末尾的审核修正为准。
+第 1 节第 1、2 点及首轮审核修正中关于住房过滤的历史记录，以本报告末尾的审核修正为准。
 
 ## 1. 做了什么
 
@@ -53,3 +53,29 @@
 
 - 依统筹口径记录已知限制。仅选 ARI 家属续期、确认适用新规则且认可不可归责事由、担保人未确认是难民时，普通分享仍可能带入本次评估闲置的住房答案。手工构造的链接仍可用空字符串 `familyMeasures` 通过融入措施检查。
 - SRC-730 FAQ 的家庭团聚说明在 PDF 第 12 页，Q15 和 Q16 在第 13、14 页。审核未能独立复核第 233 号公报目录及全部 Dáil 日期检索，PD-555、PD-560、PD-584 保留挂起。
+
+## 审核修正（review181-2）
+
+### 1. 做了什么
+
+**建议的 commit　`Fix: 恢复葡萄牙 ARI 家属续期的一般住房检查（review181-2）`**（PROGRESS 2603）。
+
+- 枚举第 101(4) 条例外的两条续期路径。普通家庭团聚续期继续核对 `PT-E03`，ARI 家属续期恢复 `PT-D02-HOUSING`。AIMA 已认可不可归责事由时，第 101 条的特别检查为 `MET`，一般住房仍按实际证据判断。在适用的续期中，明确无住房会使一般住房检查与续期总评为 `NOT_MET`。缺答或替代证明待认可时，一般住房检查为 `UNKNOWN`。这是对主分支既有输出的有意更正，已更新葡萄牙基线及 PD-441。依据为 SRC-123 art. 78(2)(b)（PDF p66）、SRC-471 DR 84/2007 art. 63(1)(c)（PDF p22）、SRC-689 art. 101(1)–(4)（PDF p5）、SRC-481 FAQ 23 及 SRC-476 III.3(a)（PDF p2）。[外国人法](https://files.diariodarepublica.pt/1s/2022/08/16400/0000200137.pdf#page=66) · [实施条例](https://files.diariodarepublica.pt/1s/2024/01/01200/0000600050.pdf#page=22) · [Lei 61/2025](https://files.diariodarepublica.pt/1s/2025/10/20400/0000900017.pdf#page=5) · [AIMA ARI FAQ](https://aima.gov.pt/pt/a-aima/perguntas-frequentes-faqs/autorizacao-de-residencia-para-investimento-ari) · [AIMA 收费表](https://aima.gov.pt/media/pages/documents/dc677d0005-1772305205/tabela-de-taxas-e-demais-encargos-a-cobrar-pelos-procedimentos-administrativos.pdf#page=2)
+- 一般住房题的显隐、评估和分享共用所选手续的判断。两类家庭续期的分享保留一般住房答案。只选换卡、保留身份等无需一般住房的手续时，答案留在本机草稿，并可在日期改变推定手续后重新参与评估。
+- 本组文件为 `packages/engine/{src/portugal-full-{common,investment}.ts,test/portugal-full.test.ts}`、`apps/web/components/result-page.tsx`、`apps/web/lib/{portugal-draft,portugal-fields,portugal-module,portugal-whatif,whatif}.ts`、`apps/web/test/{portugal.test.tsx,share-backup.test.tsx,portugal-task164-compat.test.ts,ie-pt-task174-compat.test.ts}`、`apps/web/test/fixtures/{portugal-task164,ie-pt-task174}-main.json`、`docs/pending-details.md`、本报告及 `PROGRESS.md`。
+
+### 2. 怎么验证的
+
+- 四组 ARI 住房状态在修正前都复现 `PT-D02-HOUSING` 缺失。修正后，`pnpm --filter @uk-immigration/engine test test/portugal-full.test.ts` 通过 124 项。Web 定向测试通过 229 项，覆盖两类续期、担保人的是／否／缺答、所选手续的住房题显隐、两种分享读回及改期对比。五份已归档来源的 SHA-256 均与登记一致。
+- 从 `origin/main`（`224a464d`）的隔离副本生成 159 组葡萄牙和 5 组爱尔兰旧草稿与旧分享。生成文件已完整写出，采集测试因默认时限报超时。回读用例数与结构并逐项对照，1,640 次双语核对通过，覆盖直接评估、草稿、`#s=`、`#draft=` 和结果页。726 次差异限于恢复一般住房检查及其派生结果，159 份葡萄牙新分享载荷也通过对照。
+- `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 通过。含脚本测试共 12,396 项通过，1 项既有引擎测试跳过。
+- `pnpm --filter web... --workspace-concurrency=1 build` 通过，回读葡萄牙问卷、结果和对比页的静态 HTML。`git diff --check` 与 `node scripts/check-sensitive.mjs --all` 通过。
+
+### 3. 没做或没验证的
+
+- Git 暂存、提交及浏览器 e2e 由统筹执行。本轮沿用已归档的官方来源。
+
+### 4. 发现与建议
+
+- 旧 ARI 分享已滤掉住房答项时，恢复的 `PT-D02-HOUSING` 按缺答为 `UNKNOWN`。提供住房答项的新分享会携带评估实际使用的答案。
+- 按统筹口径记录已知限制。手工构造的链接仍接受空字符串 `familyMeasures`。SRC-730 FAQ 的家庭团聚说明在 PDF 第 12 页，Q15、Q16 在第 13、14 页，来源登记仍写第 10–12 页。第 233 号公报目录及全部 Dáil 日期检索尚未独立复核，PD-555、PD-560、PD-584 保留挂起。

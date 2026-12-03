@@ -373,19 +373,19 @@
       "name": "ari-family-renewal-post-reform",
       "link": "eyJjb3VudHJ5IjoicHQiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsInRhcmdldHMiOlsibmF0dXJhbGlzYXRpb24iLCJwZXJtYW5lbnQiLCJsb25nLXRlcm0iLCJpbnZlc3RtZW50IiwicmVuZXdhbCIsImZyZWUtbW92ZW1lbnQiLCJwYXJ0bmVyIl0sIm5hdGlvbmFsaXR5Ijp7fSwicmVzaWRlbmNlIjp7Im1lYW5zIjp7InJlZ2lvbiI6Im1haW5sYW5kIiwib3RoZXJBZHVsdHMiOjEsImRlcGVuZGFudENoaWxkcmVuIjoxLCJtb250aGx5RWxpZ2libGVFdXIiOjI4MDAsInN0YWJsZSI6dHJ1ZSwic29saWRhcml0eVJlbGlhbmNlIjpmYWxzZX0sImFjY29tbW9kYXRpb24iOiJkb2N1bWVudGVkIiwiaGVhbHRoQ292ZXJhZ2UiOiJzbnMtcHJvb2YiLCJ0YXgiOiJjb21wbGlhbnQiLCJzb2NpYWxTZWN1cml0eSI6ImNvbXBsaWFudCIsInRyYXZlbERvY3VtZW50VmFsaWQiOnRydWUsImNyaW1pbmFsUmVjb3JkQXZhaWxhYmxlIjp0cnVlfSwibG9uZ1Rlcm0iOnt9LCJpbnZlc3RtZW50Ijp7Im9wZXJhdGlvbiI6InJlbmV3IiwiaG9sZGVyIjoiZmFtaWx5IiwicmVsYXRpb25zaGlwQ29udGludWVzIjp0cnVlLCJmYW1pbHlFdmlkZW5jZUFjY2VwdGVkIjp0cnVlLCJmaWxlZEJlZm9yZUZhbWlseVJ1bGUiOmZhbHNlLCJmYW1pbHlIb3VzaW5nIjoibm90LW1ldCIsImZhbWlseU1lYXN1cmVzIjoiY29tcGxldGVkIiwiZmFtaWx5S25vd2xlZGdlQWNjZXB0ZWQiOnRydWUsImZhbWlseU1lYW5zV2l0aG91dFN1cHBvcnQiOmZhbHNlLCJtYWludGVuYW5jZSI6Im1haW50YWluZWQifSwicmVuZXdhbCI6eyJwdXJwb3NlIjoiZW1wbG95bWVudCIsInB1cnBvc2VFdmlkZW5jZSI6dHJ1ZX0sImZyZWVNb3ZlbWVudCI6e30sInBhcnRuZXIiOnt9LCJyb3V0ZSI6Im90aGVyIiwicGVybWl0cyI6W3sia2luZCI6InRlbXBvcmFyeSIsImZyb20iOiIyMDIwLTEwLTAxIiwidG8iOiIyMDI2LTEyLTIyIn1dLCJ0cmlwcyI6W3siZGVwYXJ0ZWQiOiIyMDI0LTAzLTAxIiwicmV0dXJuZWQiOiIyMDI0LTAzLTIxIn1dfX0",
       "local": [
-        "dea0f075962c82bf05cd99d401eef41a1b0b58d818924b6434759c3ca235bb15",
-        "3c6f00d77c102cf2a7911ffca76a2a1d5755ec3e2236b735fd34c843964e9b1c"
+        "49e8e092b247da2e8bd18c0e17b680fb48d4a82d2fadb3bfd96c047f3d38b6af",
+        "8f00dea133411c94cd58d9e1f19c6a4148aa0bb0fd6182bdb1dafce6f36e111c"
       ],
       "shared": [
-        "dea0f075962c82bf05cd99d401eef41a1b0b58d818924b6434759c3ca235bb15",
-        "3c6f00d77c102cf2a7911ffca76a2a1d5755ec3e2236b735fd34c843964e9b1c"
+        "49e8e092b247da2e8bd18c0e17b680fb48d4a82d2fadb3bfd96c047f3d38b6af",
+        "8f00dea133411c94cd58d9e1f19c6a4148aa0bb0fd6182bdb1dafce6f36e111c"
       ],
       "direct": [
         [
-          "c33bab4f07c795df7543546e05651728e2adc32dfa20195e12a1516d791009a0"
+          "488f67d54b7223bede32c2014e586148a6038ab0e57283056b8cd5dac98e7554"
         ],
         [
-          "a852e746872988f2de2a2e06455331e2b40bdf1d5bc806d987a0a882a562a5f1"
+          "68a51fad6d5501d0cf6cd15749d14073ab918544d01c3724d84c04f705e68a41"
         ]
       ]
     },
@@ -433,19 +433,19 @@
       "name": "both-renewals",
       "link": "eyJjb3VudHJ5IjoicHQiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsInRhcmdldHMiOlsibmF0dXJhbGlzYXRpb24iLCJwZXJtYW5lbnQiLCJsb25nLXRlcm0iLCJpbnZlc3RtZW50IiwicmVuZXdhbCIsImZyZWUtbW92ZW1lbnQiLCJwYXJ0bmVyIl0sIm5hdGlvbmFsaXR5Ijp7fSwicmVzaWRlbmNlIjp7Im1lYW5zIjp7InJlZ2lvbiI6Im1haW5sYW5kIiwib3RoZXJBZHVsdHMiOjEsImRlcGVuZGFudENoaWxkcmVuIjoxLCJtb250aGx5RWxpZ2libGVFdXIiOjI4MDAsInN0YWJsZSI6dHJ1ZSwic29saWRhcml0eVJlbGlhbmNlIjpmYWxzZX0sImFjY29tbW9kYXRpb24iOiJkb2N1bWVudGVkIiwiaGVhbHRoQ292ZXJhZ2UiOiJzbnMtcHJvb2YiLCJ0YXgiOiJjb21wbGlhbnQiLCJzb2NpYWxTZWN1cml0eSI6ImNvbXBsaWFudCIsInRyYXZlbERvY3VtZW50VmFsaWQiOnRydWUsImNyaW1pbmFsUmVjb3JkQXZhaWxhYmxlIjp0cnVlfSwibG9uZ1Rlcm0iOnt9LCJpbnZlc3RtZW50Ijp7Im9wZXJhdGlvbiI6InJlbmV3IiwiaG9sZGVyIjoiZmFtaWx5IiwicmVsYXRpb25zaGlwQ29udGludWVzIjp0cnVlLCJmYW1pbHlFdmlkZW5jZUFjY2VwdGVkIjp0cnVlLCJmaWxlZEJlZm9yZUZhbWlseVJ1bGUiOmZhbHNlLCJmYW1pbHlIb3VzaW5nIjoibm90LW1ldCIsImZhbWlseU1lYXN1cmVzIjoiY29tcGxldGVkIiwiZmFtaWx5S25vd2xlZGdlQWNjZXB0ZWQiOnRydWUsImZhbWlseU1lYW5zV2l0aG91dFN1cHBvcnQiOmZhbHNlLCJtYWludGVuYW5jZSI6Im1haW50YWluZWQifSwicmVuZXdhbCI6eyJmaWxlZE9uIjoiMjAyNS0xMC0yMyIsInB1cnBvc2UiOiJmYW1pbHktcmV1bmlmaWNhdGlvbiIsInB1cnBvc2VFdmlkZW5jZSI6dHJ1ZSwiZmFtaWx5SG91c2luZyI6Im5vdC1tZXQiLCJmYW1pbHlNZWFzdXJlcyI6ImNvbXBsZXRlZCIsImZhbWlseUtub3dsZWRnZUFjY2VwdGVkIjp0cnVlLCJmYW1pbHlNZWFuc1dpdGhvdXRTdXBwb3J0IjpmYWxzZX0sImZyZWVNb3ZlbWVudCI6e30sInBhcnRuZXIiOnt9LCJyb3V0ZSI6Im90aGVyIiwicGVybWl0cyI6W3sia2luZCI6InRlbXBvcmFyeSIsImZyb20iOiIyMDIwLTEwLTAxIiwidG8iOiIyMDI2LTEyLTIyIn1dLCJ0cmlwcyI6W3siZGVwYXJ0ZWQiOiIyMDI0LTAzLTAxIiwicmV0dXJuZWQiOiIyMDI0LTAzLTIxIn1dfX0",
       "local": [
-        "b17f18a23be929f594347c8af706077ab5ca8c617055414359270ac509f936a8",
-        "b7579bf2fa0f1220f50094aa07dcf66d84ebca99ed52c0788cf8db4e9b176ab8"
+        "528c27f04fb3ea00d6cbc26b85778363ed17eac0b9a740383c8cc48debffc53e",
+        "d10f7ebd86e2966e7251152c50bc42be8b857ddced3bbd23c6b9f81efc02e26a"
       ],
       "shared": [
-        "b17f18a23be929f594347c8af706077ab5ca8c617055414359270ac509f936a8",
-        "b7579bf2fa0f1220f50094aa07dcf66d84ebca99ed52c0788cf8db4e9b176ab8"
+        "528c27f04fb3ea00d6cbc26b85778363ed17eac0b9a740383c8cc48debffc53e",
+        "d10f7ebd86e2966e7251152c50bc42be8b857ddced3bbd23c6b9f81efc02e26a"
       ],
       "direct": [
         [
-          "5e00de1df81855b47f3f16c19856a992c35116c06ef54b6aac7fa5cabfa1e75d"
+          "6a124140a27869459f826474dc611084b89f5545a5e25c0e77469019f27b9f88"
         ],
         [
-          "214fcf6d1a3f138201c722e253106517112f8a3b9e646d0813a33406054f3945"
+          "ca0fd973f1f7d6918168b89e7040807d159518a25b14b0aa4bad0e0f22c9564f"
         ]
       ]
     },
@@ -453,19 +453,19 @@
       "name": "free-movement",
       "link": "eyJjb3VudHJ5IjoicHQiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsInRhcmdldHMiOlsibmF0dXJhbGlzYXRpb24iLCJwZXJtYW5lbnQiLCJsb25nLXRlcm0iLCJpbnZlc3RtZW50IiwicmVuZXdhbCIsImZyZWUtbW92ZW1lbnQiLCJwYXJ0bmVyIl0sIm5hdGlvbmFsaXR5Ijp7fSwicmVzaWRlbmNlIjp7Im1lYW5zIjp7InJlZ2lvbiI6Im1haW5sYW5kIiwib3RoZXJBZHVsdHMiOjEsImRlcGVuZGFudENoaWxkcmVuIjoxLCJtb250aGx5RWxpZ2libGVFdXIiOjI4MDAsInN0YWJsZSI6dHJ1ZSwic29saWRhcml0eVJlbGlhbmNlIjpmYWxzZX0sImFjY29tbW9kYXRpb24iOiJkb2N1bWVudGVkIiwiaGVhbHRoQ292ZXJhZ2UiOiJzbnMtcHJvb2YiLCJ0YXgiOiJjb21wbGlhbnQiLCJzb2NpYWxTZWN1cml0eSI6ImNvbXBsaWFudCIsInRyYXZlbERvY3VtZW50VmFsaWQiOnRydWUsImNyaW1pbmFsUmVjb3JkQXZhaWxhYmxlIjp0cnVlfSwibG9uZ1Rlcm0iOnt9LCJpbnZlc3RtZW50Ijp7Im9wZXJhdGlvbiI6InJlbmV3IiwiaG9sZGVyIjoiZmFtaWx5IiwicmVsYXRpb25zaGlwQ29udGludWVzIjp0cnVlLCJmYW1pbHlFdmlkZW5jZUFjY2VwdGVkIjp0cnVlLCJmaWxlZEJlZm9yZUZhbWlseVJ1bGUiOmZhbHNlLCJmYW1pbHlIb3VzaW5nIjoibm90LW1ldCIsImZhbWlseU1lYXN1cmVzIjoiY29tcGxldGVkIiwiZmFtaWx5S25vd2xlZGdlQWNjZXB0ZWQiOnRydWUsImZhbWlseU1lYW5zV2l0aG91dFN1cHBvcnQiOmZhbHNlLCJtYWludGVuYW5jZSI6Im1haW50YWluZWQifSwicmVuZXdhbCI6eyJmaWxlZE9uIjoiMjAyNS0xMC0yMyIsInB1cnBvc2UiOiJmYW1pbHktcmV1bmlmaWNhdGlvbiIsInB1cnBvc2VFdmlkZW5jZSI6dHJ1ZSwiZmFtaWx5SG91c2luZyI6Im5vdC1tZXQiLCJmYW1pbHlNZWFzdXJlcyI6ImNvbXBsZXRlZCIsImZhbWlseUtub3dsZWRnZUFjY2VwdGVkIjp0cnVlLCJmYW1pbHlNZWFuc1dpdGhvdXRTdXBwb3J0IjpmYWxzZX0sImZyZWVNb3ZlbWVudCI6e30sInBhcnRuZXIiOnt9LCJyb3V0ZSI6ImV1IiwicGVybWl0cyI6W3sia2luZCI6InRlbXBvcmFyeSIsImZyb20iOiIyMDIwLTEwLTAxIiwidG8iOiIyMDI2LTEyLTIyIn1dLCJ0cmlwcyI6W3siZGVwYXJ0ZWQiOiIyMDI0LTAzLTAxIiwicmV0dXJuZWQiOiIyMDI0LTAzLTIxIn1dfX0",
       "local": [
-        "3b6bb02c594a2b8c973b9a1d1978f193d133ef5e26fd4027548d159ee1a1d8ac",
-        "8ec4030b7b12553805bc20ba3658fda6155854bd97d3852459fe85b3c477e905"
+        "399222eb654de14587fee41cd04f579733446c783c6626fa14470250483d216a",
+        "7e2bfe39b89283edbaf733f78390bd69c4f6a52759235797539454d7636de0a6"
       ],
       "shared": [
-        "3b6bb02c594a2b8c973b9a1d1978f193d133ef5e26fd4027548d159ee1a1d8ac",
-        "8ec4030b7b12553805bc20ba3658fda6155854bd97d3852459fe85b3c477e905"
+        "399222eb654de14587fee41cd04f579733446c783c6626fa14470250483d216a",
+        "7e2bfe39b89283edbaf733f78390bd69c4f6a52759235797539454d7636de0a6"
       ],
       "direct": [
         [
-          "e5f8c3ac1fcddebeebacac22d9dc6bc6196b3988d605c51bcdecb9730ffe96f2"
+          "da066db7056527ba893faa578450b6a79cb0ab68b69f2d39e7385e3881c91a91"
         ],
         [
-          "4701fa2a81c1b53c388958ae4c9761adc5c10686b089ae422a6f6138d7ef9df6"
+          "9ad87dc91bd33b6b71502ff70a3843f2f5ccc1373e0fc95af0c9935d68ccb53e"
         ]
       ]
     },
@@ -502,10 +502,10 @@
       ],
       "direct": [
         [
-          "cd2c7e552f52e26288e588be31cfd1a6f235efe4ecb0599922519ff1a82ee6e8"
+          "d123069b156f39abc6507be309b4961d4d311cd0fd759338b3d1ab4960b7bee4"
         ],
         [
-          "e06445731db86c4b1dc68c8da5df4bde9442b2647cdb626b73dcc8dfa2c40a6a"
+          "f66ef742dbda0f0e3626a887444408fbb99766d4ae9eb11b3d6df45735e95434"
         ]
       ]
     },
@@ -513,19 +513,19 @@
       "name": "ARI refugee exemption",
       "link": "eyJjb3VudHJ5IjoicHQiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsInRhcmdldHMiOlsiaW52ZXN0bWVudCJdLCJuYXRpb25hbGl0eSI6e30sInJlc2lkZW5jZSI6eyJtZWFucyI6eyJyZWdpb24iOiJtYWlubGFuZCIsIm90aGVyQWR1bHRzIjoxLCJkZXBlbmRhbnRDaGlsZHJlbiI6MSwibW9udGhseUVsaWdpYmxlRXVyIjoyODAwLCJzdGFibGUiOnRydWUsInNvbGlkYXJpdHlSZWxpYW5jZSI6ZmFsc2V9LCJhY2NvbW1vZGF0aW9uIjoiZG9jdW1lbnRlZCIsImhlYWx0aENvdmVyYWdlIjoic25zLXByb29mIiwidGF4IjoiY29tcGxpYW50Iiwic29jaWFsU2VjdXJpdHkiOiJjb21wbGlhbnQiLCJ0cmF2ZWxEb2N1bWVudFZhbGlkIjp0cnVlLCJjcmltaW5hbFJlY29yZEF2YWlsYWJsZSI6dHJ1ZX0sImxvbmdUZXJtIjp7fSwiaW52ZXN0bWVudCI6eyJvcGVyYXRpb24iOiJyZW5ldyIsImhvbGRlciI6ImZhbWlseSIsInJlbGF0aW9uc2hpcENvbnRpbnVlcyI6dHJ1ZSwiZmFtaWx5RXZpZGVuY2VBY2NlcHRlZCI6dHJ1ZSwiZmlsZWRCZWZvcmVGYW1pbHlSdWxlIjpmYWxzZSwiZmFtaWx5TWVhc3VyZXMiOiJjb21wbGV0ZWQiLCJmYW1pbHlLbm93bGVkZ2VBY2NlcHRlZCI6dHJ1ZSwiZmFtaWx5UmVmdWdlZVNwb25zb3IiOnsicmVjb2duaXNlZCI6dHJ1ZSwiYXNzZXNzZWRPbiI6IjIwMjYtMTEtMjMifSwibWFpbnRlbmFuY2UiOiJtYWludGFpbmVkIn0sInJlbmV3YWwiOnt9LCJmcmVlTW92ZW1lbnQiOnt9LCJwYXJ0bmVyIjp7fSwicm91dGUiOiJvdGhlciIsInBlcm1pdHMiOlt7ImtpbmQiOiJ0ZW1wb3JhcnkiLCJmcm9tIjoiMjAyMC0xMC0wMSIsInRvIjoiMjAyNi0xMi0yMiJ9XSwidHJpcHMiOlt7ImRlcGFydGVkIjoiMjAyNC0wMy0wMSIsInJldHVybmVkIjoiMjAyNC0wMy0yMSJ9XX19",
       "local": [
-        "f9574e945e7384e16c0f3e997872a3b7a970ff109ebd0a137f66fdad1f0adfad",
-        "a52e472ca118c77fe0c57bf85cfe5e69eb123b64b69e0805c4dec47fdb0e4824"
+        "6bd97125b757b1142729ab89d630af3730ad18392cfe1b14b2a64f85acced989",
+        "e8bf8452cac54bbace53df3eedd8c99a2873a49aba3113329ffd14046bfa34a6"
       ],
       "shared": [
-        "f9574e945e7384e16c0f3e997872a3b7a970ff109ebd0a137f66fdad1f0adfad",
-        "a52e472ca118c77fe0c57bf85cfe5e69eb123b64b69e0805c4dec47fdb0e4824"
+        "6bd97125b757b1142729ab89d630af3730ad18392cfe1b14b2a64f85acced989",
+        "e8bf8452cac54bbace53df3eedd8c99a2873a49aba3113329ffd14046bfa34a6"
       ],
       "direct": [
         [
-          "cd2c7e552f52e26288e588be31cfd1a6f235efe4ecb0599922519ff1a82ee6e8"
+          "d123069b156f39abc6507be309b4961d4d311cd0fd759338b3d1ab4960b7bee4"
         ],
         [
-          "e06445731db86c4b1dc68c8da5df4bde9442b2647cdb626b73dcc8dfa2c40a6a"
+          "f66ef742dbda0f0e3626a887444408fbb99766d4ae9eb11b3d6df45735e95434"
         ]
       ]
     },
@@ -533,19 +533,19 @@
       "name": "ARI refugee exemption inferred from the card",
       "link": "eyJjb3VudHJ5IjoicHQiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOmZhbHNlLCJzaW11bGF0aW9uRGF0ZSI6IjIwMjYtMTEtMjMiLCJ0YXJnZXRzIjpbImludmVzdG1lbnQiXSwibmF0aW9uYWxpdHkiOnt9LCJyZXNpZGVuY2UiOnsibWVhbnMiOnsicmVnaW9uIjoibWFpbmxhbmQiLCJvdGhlckFkdWx0cyI6MSwiZGVwZW5kYW50Q2hpbGRyZW4iOjEsIm1vbnRobHlFbGlnaWJsZUV1ciI6MjgwMCwic3RhYmxlIjp0cnVlLCJzb2xpZGFyaXR5UmVsaWFuY2UiOmZhbHNlfSwiYWNjb21tb2RhdGlvbiI6ImRvY3VtZW50ZWQiLCJoZWFsdGhDb3ZlcmFnZSI6InNucy1wcm9vZiIsInRheCI6ImNvbXBsaWFudCIsInNvY2lhbFNlY3VyaXR5IjoiY29tcGxpYW50IiwidHJhdmVsRG9jdW1lbnRWYWxpZCI6dHJ1ZSwiY3JpbWluYWxSZWNvcmRBdmFpbGFibGUiOnRydWV9LCJsb25nVGVybSI6e30sImludmVzdG1lbnQiOnsiaG9sZGVyIjoiZmFtaWx5IiwicmVsYXRpb25zaGlwQ29udGludWVzIjp0cnVlLCJmYW1pbHlFdmlkZW5jZUFjY2VwdGVkIjp0cnVlLCJmaWxlZEJlZm9yZUZhbWlseVJ1bGUiOmZhbHNlLCJmYW1pbHlNZWFzdXJlcyI6ImNvbXBsZXRlZCIsImZhbWlseUtub3dsZWRnZUFjY2VwdGVkIjp0cnVlLCJmYW1pbHlSZWZ1Z2VlU3BvbnNvciI6eyJyZWNvZ25pc2VkIjp0cnVlLCJhc3Nlc3NlZE9uIjoiMjAyNi0xMS0yMyJ9fSwicmVuZXdhbCI6e30sImZyZWVNb3ZlbWVudCI6e30sInBhcnRuZXIiOnt9LCJyb3V0ZSI6Im90aGVyIiwicGVybWl0cyI6W3sia2luZCI6InRlbXBvcmFyeSIsImZyb20iOiIyMDIwLTEwLTAxIiwidG8iOiIyMDI2LTEyLTIyIn0seyJraW5kIjoiZ29sZGVuLXZpc2EiLCJmcm9tIjoiMjAyNC0wMS0yMyJ9XSwidHJpcHMiOlt7ImRlcGFydGVkIjoiMjAyNC0wMy0wMSIsInJldHVybmVkIjoiMjAyNC0wMy0yMSJ9XX19",
       "local": [
-        "e4acab6e876880307311f3c5afa3381dbe303699b6e6c03f0d556b022dafb31f",
-        "46a46f37d6b43424831811200ea4f48cdb9c0bf2d12d1f30daf314f8bb159b12"
+        "9cf7c1fa053ec534902a6b589dd76648cccb374f225e25afbdda21c6864f91b5",
+        "c3b09f28fed1eb88d80e7caa30d7893fca832418127d40e32eb3777889c15a71"
       ],
       "shared": [
-        "e4acab6e876880307311f3c5afa3381dbe303699b6e6c03f0d556b022dafb31f",
-        "46a46f37d6b43424831811200ea4f48cdb9c0bf2d12d1f30daf314f8bb159b12"
+        "9cf7c1fa053ec534902a6b589dd76648cccb374f225e25afbdda21c6864f91b5",
+        "c3b09f28fed1eb88d80e7caa30d7893fca832418127d40e32eb3777889c15a71"
       ],
       "direct": [
         [
-          "5fbc56b81c872bbfdf19378f6ed9787adc4fdc4d0d2f2e110504cc892ac4df25"
+          "7146e01121e976b5e5042c487abc4750f66884ddd5c2efd9447d562337df5d13"
         ],
         [
-          "d37b58faa0fbdf353676169f113f03492acc831a11f65b09b920b6e22bc74468"
+          "1695f2facdf8a4a843f0b134531d2459bd479744d4fb66d1e6f5c15b59586117"
         ]
       ]
     },
@@ -553,19 +553,19 @@
       "name": "both refugee exemptions",
       "link": "eyJjb3VudHJ5IjoicHQiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsInRhcmdldHMiOlsiaW52ZXN0bWVudCIsInJlbmV3YWwiXSwibmF0aW9uYWxpdHkiOnt9LCJyZXNpZGVuY2UiOnsibWVhbnMiOnsicmVnaW9uIjoibWFpbmxhbmQiLCJvdGhlckFkdWx0cyI6MSwiZGVwZW5kYW50Q2hpbGRyZW4iOjEsIm1vbnRobHlFbGlnaWJsZUV1ciI6MjgwMCwic3RhYmxlIjp0cnVlLCJzb2xpZGFyaXR5UmVsaWFuY2UiOmZhbHNlfSwiYWNjb21tb2RhdGlvbiI6ImRvY3VtZW50ZWQiLCJoZWFsdGhDb3ZlcmFnZSI6InNucy1wcm9vZiIsInRheCI6ImNvbXBsaWFudCIsInNvY2lhbFNlY3VyaXR5IjoiY29tcGxpYW50IiwidHJhdmVsRG9jdW1lbnRWYWxpZCI6dHJ1ZSwiY3JpbWluYWxSZWNvcmRBdmFpbGFibGUiOnRydWV9LCJsb25nVGVybSI6e30sImludmVzdG1lbnQiOnsib3BlcmF0aW9uIjoicmVuZXciLCJob2xkZXIiOiJmYW1pbHkiLCJyZWxhdGlvbnNoaXBDb250aW51ZXMiOnRydWUsImZhbWlseUV2aWRlbmNlQWNjZXB0ZWQiOnRydWUsImZpbGVkQmVmb3JlRmFtaWx5UnVsZSI6ZmFsc2UsImZhbWlseU1lYXN1cmVzIjoiY29tcGxldGVkIiwiZmFtaWx5S25vd2xlZGdlQWNjZXB0ZWQiOnRydWUsImZhbWlseVJlZnVnZWVTcG9uc29yIjp7InJlY29nbmlzZWQiOnRydWUsImFzc2Vzc2VkT24iOiIyMDI2LTExLTIzIn0sIm1haW50ZW5hbmNlIjoibWFpbnRhaW5lZCJ9LCJyZW5ld2FsIjp7ImZpbGVkT24iOiIyMDI1LTEwLTIzIiwicHVycG9zZSI6ImZhbWlseS1yZXVuaWZpY2F0aW9uIiwicHVycG9zZUV2aWRlbmNlIjp0cnVlLCJmYW1pbHlNZWFzdXJlcyI6ImNvbXBsZXRlZCIsImZhbWlseUtub3dsZWRnZUFjY2VwdGVkIjp0cnVlLCJmYW1pbHlSZWZ1Z2VlU3BvbnNvciI6eyJyZWNvZ25pc2VkIjp0cnVlLCJhc3Nlc3NlZE9uIjoiMjAyNS0xMC0yMyJ9fSwiZnJlZU1vdmVtZW50Ijp7fSwicGFydG5lciI6e30sInJvdXRlIjoib3RoZXIiLCJwZXJtaXRzIjpbeyJraW5kIjoidGVtcG9yYXJ5IiwiZnJvbSI6IjIwMjAtMTAtMDEiLCJ0byI6IjIwMjYtMTItMjIifV0sInRyaXBzIjpbeyJkZXBhcnRlZCI6IjIwMjQtMDMtMDEiLCJyZXR1cm5lZCI6IjIwMjQtMDMtMjEifV19fQ",
       "local": [
-        "78778c81e7d199b9c81b956a769de68826e6ca081132bdba402c72e79b1e2787",
-        "fefb2ca122bcd6f44c4a252bd26d0142816e02b01fc00f23ad06765d47190ef4"
+        "9e953d761041599ff669c5e6d6354460e366c08bd6abf1d6fdbc56e0375db52a",
+        "98519de2fc09a7de543146f54d395184d7b57df2dc1a5fb524fbba9763c6ffaa"
       ],
       "shared": [
-        "78778c81e7d199b9c81b956a769de68826e6ca081132bdba402c72e79b1e2787",
-        "fefb2ca122bcd6f44c4a252bd26d0142816e02b01fc00f23ad06765d47190ef4"
+        "9e953d761041599ff669c5e6d6354460e366c08bd6abf1d6fdbc56e0375db52a",
+        "98519de2fc09a7de543146f54d395184d7b57df2dc1a5fb524fbba9763c6ffaa"
       ],
       "direct": [
         [
-          "cd2c7e552f52e26288e588be31cfd1a6f235efe4ecb0599922519ff1a82ee6e8"
+          "d123069b156f39abc6507be309b4961d4d311cd0fd759338b3d1ab4960b7bee4"
         ],
         [
-          "e06445731db86c4b1dc68c8da5df4bde9442b2647cdb626b73dcc8dfa2c40a6a"
+          "f66ef742dbda0f0e3626a887444408fbb99766d4ae9eb11b3d6df45735e95434"
         ]
       ]
     },
@@ -582,10 +582,10 @@
       ],
       "direct": [
         [
-          "cd2c7e552f52e26288e588be31cfd1a6f235efe4ecb0599922519ff1a82ee6e8"
+          "d123069b156f39abc6507be309b4961d4d311cd0fd759338b3d1ab4960b7bee4"
         ],
         [
-          "e06445731db86c4b1dc68c8da5df4bde9442b2647cdb626b73dcc8dfa2c40a6a"
+          "f66ef742dbda0f0e3626a887444408fbb99766d4ae9eb11b3d6df45735e95434"
         ]
       ]
     },
@@ -593,19 +593,19 @@
       "name": "ordinary exemption alongside ARI without an exemption",
       "link": "eyJjb3VudHJ5IjoicHQiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMS0yMyIsInRhcmdldHMiOlsicmVuZXdhbCIsImludmVzdG1lbnQiXSwibmF0aW9uYWxpdHkiOnt9LCJyZXNpZGVuY2UiOnsibWVhbnMiOnsicmVnaW9uIjoibWFpbmxhbmQiLCJvdGhlckFkdWx0cyI6MSwiZGVwZW5kYW50Q2hpbGRyZW4iOjEsIm1vbnRobHlFbGlnaWJsZUV1ciI6MjgwMCwic3RhYmxlIjp0cnVlLCJzb2xpZGFyaXR5UmVsaWFuY2UiOmZhbHNlfSwiYWNjb21tb2RhdGlvbiI6ImRvY3VtZW50ZWQiLCJoZWFsdGhDb3ZlcmFnZSI6InNucy1wcm9vZiIsInRheCI6ImNvbXBsaWFudCIsInNvY2lhbFNlY3VyaXR5IjoiY29tcGxpYW50IiwidHJhdmVsRG9jdW1lbnRWYWxpZCI6dHJ1ZSwiY3JpbWluYWxSZWNvcmRBdmFpbGFibGUiOnRydWV9LCJsb25nVGVybSI6e30sImludmVzdG1lbnQiOnsib3BlcmF0aW9uIjoicmVuZXciLCJob2xkZXIiOiJmYW1pbHkiLCJyZWxhdGlvbnNoaXBDb250aW51ZXMiOnRydWUsImZhbWlseUV2aWRlbmNlQWNjZXB0ZWQiOnRydWUsImZpbGVkQmVmb3JlRmFtaWx5UnVsZSI6ZmFsc2UsImZhbWlseUhvdXNpbmciOiJub3QtbWV0IiwiZmFtaWx5TWVhc3VyZXMiOiJjb21wbGV0ZWQiLCJmYW1pbHlLbm93bGVkZ2VBY2NlcHRlZCI6dHJ1ZSwiZmFtaWx5TWVhbnNXaXRob3V0U3VwcG9ydCI6ZmFsc2UsIm1haW50ZW5hbmNlIjoibWFpbnRhaW5lZCJ9LCJyZW5ld2FsIjp7ImZpbGVkT24iOiIyMDI1LTEwLTIzIiwicHVycG9zZSI6ImZhbWlseS1yZXVuaWZpY2F0aW9uIiwicHVycG9zZUV2aWRlbmNlIjp0cnVlLCJmYW1pbHlNZWFzdXJlcyI6ImNvbXBsZXRlZCIsImZhbWlseUtub3dsZWRnZUFjY2VwdGVkIjp0cnVlLCJmYW1pbHlSZWZ1Z2VlU3BvbnNvciI6eyJyZWNvZ25pc2VkIjp0cnVlLCJhc3Nlc3NlZE9uIjoiMjAyNS0xMC0yMyJ9fSwiZnJlZU1vdmVtZW50Ijp7fSwicGFydG5lciI6e30sInJvdXRlIjoib3RoZXIiLCJwZXJtaXRzIjpbeyJraW5kIjoidGVtcG9yYXJ5IiwiZnJvbSI6IjIwMjAtMTAtMDEiLCJ0byI6IjIwMjYtMTItMjIifV0sInRyaXBzIjpbeyJkZXBhcnRlZCI6IjIwMjQtMDMtMDEiLCJyZXR1cm5lZCI6IjIwMjQtMDMtMjEifV19fQ",
       "local": [
-        "2678019b338e24dd7a874356fe922fc5f8e487fefe7ee799c2b823eb147a0e16",
-        "4e19276930c08f84d9d416333418dae8e772f9ac7d50c30e8bed0feacf033bf1"
+        "0f8df1876e48c66604ca8ac78f97cf854356243b26d0eae438f9cadd20bcc58a",
+        "2cfa2d281a6da80c0e1b4cdcac5efbf89f58de0a1fb786143dc9bd5ba09f3707"
       ],
       "shared": [
-        "2678019b338e24dd7a874356fe922fc5f8e487fefe7ee799c2b823eb147a0e16",
-        "4e19276930c08f84d9d416333418dae8e772f9ac7d50c30e8bed0feacf033bf1"
+        "0f8df1876e48c66604ca8ac78f97cf854356243b26d0eae438f9cadd20bcc58a",
+        "2cfa2d281a6da80c0e1b4cdcac5efbf89f58de0a1fb786143dc9bd5ba09f3707"
       ],
       "direct": [
         [
-          "f2df78aec35abb9a2f59b93a0384d09aed641d5c248a2add0a025318a0b7613b"
+          "a6e67e93c2668308e884a785852fc2df8545d566368135319cd2f0a83c79fc01"
         ],
         [
-          "7fcb01171e13332c23e2e50e7ee8e01dc6ec448fc1d496b7e1175ace02f55c6b"
+          "bf9cc17f0464db4950eca4b84506c1ed36133c7c9c44a779c2efad5a95307904"
         ]
       ]
     }

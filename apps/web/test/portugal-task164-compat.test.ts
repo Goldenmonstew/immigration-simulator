@@ -16,7 +16,8 @@ afterEach(() => vi.unstubAllGlobals());
 function fingerprint(result: CountryResult, changed: readonly string[]) {
   return result.columns[0].pathways.map((path) => {
     const changes = path.checks.some(
-      (check) => check.id !== 'PT-E03' && changed.includes(check.id),
+      ({ id }) =>
+        id !== 'PT-E03' && id !== 'PT-D02-HOUSING' && changed.includes(id),
     );
     const unchanged = {
       ...path,
@@ -55,7 +56,7 @@ function compareMain(
 
 // All stored answers, share fragments and fingerprints are from an isolated
 // export of origin/main. The only handwritten expectations are the changed
-// art. 101 check statuses and the restored ordinary renewal housing check.
+// art. 101 check statuses and the restored general renewal housing checks.
 test.each(baseline.cases)(
   'task 164 keeps every unaffected Portuguese check from origin/main: $name',
   ({ name, draft: captured, link, changed, main }) => {
