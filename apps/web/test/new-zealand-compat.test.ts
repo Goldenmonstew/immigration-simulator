@@ -99,6 +99,57 @@ test.each(inputs.cases)(
   },
 );
 
+test('task 179 changes only the checks that depend on resolving a second same-day departure', () => {
+  const draft = inputs.cases.find(
+    ({ name }) => name === 'mixed return records on one departure',
+  )!.draft as NzDraft;
+  const open = draft.answers.trips!.find(
+    ({ returned }) => returned === undefined,
+  )!;
+  const closed = { departed: open.departed, returned: open.departed };
+  const legacy = {
+    ...draft,
+    answers: { ...draft.answers, trips: [open, closed] },
+  };
+  const confirmed = {
+    ...draft,
+    answers: {
+      ...draft.answers,
+      trips: [{ ...open, laterSameDayDeparture: true }, closed],
+    },
+  };
+  const expectedStatuses = {
+    'NZ-P1-4': 'NOT_MET',
+    'NZ-P2-1': 'MET',
+    'NZ-P2-2': 'MET',
+    'NZ-P3-1-STATUS': 'UNKNOWN',
+    'NZ-P3-1-PRESENCE': 'MET',
+    'NZ-RV-FORMER': 'UNKNOWN',
+  };
+  for (const locale of ['en', 'zh-CN'] as const) {
+    const checks = (input: NzDraft) =>
+      nz.run(input, locale).columns[0].pathways.flatMap((path) => path.checks);
+    checkMixedReturns(nz.run(legacy, locale).columns[0].pathways);
+    const original = checks(legacy);
+    const updated = checks(confirmed);
+    const changed = updated.filter(({ id }) => id in expectedStatuses);
+    expect(
+      Object.fromEntries(changed.map(({ id, status }) => [id, status])),
+    ).toEqual(expectedStatuses);
+    for (const check of changed)
+      expect(check.pendingDetails ?? []).not.toContain('PD-563');
+    expect(updated.filter(({ id }) => !(id in expectedStatuses))).toEqual(
+      original.filter(({ id }) => !(id in expectedStatuses)),
+    );
+    const raw = encodeDraft(nz, confirmed);
+    for (const prefix of ['#s=', '#draft=']) {
+      const shared = linkedResultDraft(nz, prefix + raw)?.draft;
+      expect(shared?.completed).toBe(true);
+      expect(checks(shared!)).toEqual(updated);
+    }
+  }
+});
+
 const { noFamily } = inputs;
 test.each(noFamily.dates)(
   'baseline nz / family home after changing the application date to %s',

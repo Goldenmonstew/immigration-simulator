@@ -1945,6 +1945,37 @@ describe('task 161 Australian resident visas issued on arrival (RV2.5, RV3.20.1)
     expect(statuses(independentlyVerified)).toEqual(['MET', 'MET']);
   });
 
+  it('task 179 uses a confirmed second departure for visa grace and resident presence', () => {
+    const former = {
+      ...verified,
+      australianPrvGrantedOn: '2024-08-01',
+      australianPrvLapsedOn: '2026-11-04',
+      australianPrvVerifiedOn: '2026-11-04',
+    };
+    const departed = '2026-11-03';
+    const open = { departed };
+    const closed = { departed, returned: departed };
+    const later = { ...open, laterSameDayDeparture: true };
+    const reference = prv(former, { trips: [open] });
+    for (const id of ['NZ-P2-1', 'NZ-P2-2']) {
+      expect(check(reference, id).status).toBe('MET');
+      for (const trips of [
+        [open, closed],
+        [{ ...open, laterSameDayDeparture: false }, closed],
+        [later, { ...closed, returned: '2026-11-18' }],
+      ]) {
+        const unresolved = check(prv(former, { trips }), id);
+        expect(unresolved.status).toBe('UNKNOWN');
+        expect(unresolved.pendingDetails).toContain('PD-563');
+      }
+    }
+    for (const trips of [
+      [later, closed],
+      [closed, later],
+    ])
+      expect(prv(former, { trips })).toEqual(reference);
+  });
+
   it('requires evidence of the visa and the resident days, not merely a travel record (PD-545 and PD-546)', () => {
     const noVerification = prv(
       { ...verified, australianPrvVerifiedOn: undefined },

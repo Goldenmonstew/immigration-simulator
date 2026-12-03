@@ -56,6 +56,8 @@ export interface AuVisa {
   visitorWaiver?: 'not-waived' | 'waived-general' | 'waived-skilled';
   /** Date of the official waiver approval. */
   visitorWaiverDate?: IsoDate;
+  /** Lodgement dates for which the applicant confirmed no waiver was granted. */
+  visitorWaiverConfirmedOn?: IsoDate[];
 }
 
 /** Left Australia on `departed`, came back on `returned`. */

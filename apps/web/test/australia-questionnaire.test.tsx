@@ -10,7 +10,24 @@ import {
   type AustraliaDraft,
 } from '../lib/australia-draft';
 import { australiaModule as au } from '../lib/australia-module';
-import { withAustraliaPolicy } from '../lib/australia-fields';
+import {
+  citizenshipExemptionFields,
+  citizenshipFields,
+  employerCommonFields,
+  englishFields,
+  feeFields,
+  innovationFields,
+  nominationFields,
+  partnerApplicationField,
+  partnerFields,
+  publicInterestFields,
+  regionalFields,
+  rrvFields,
+  skillsFields,
+  step0Fields,
+  withAustraliaPolicy,
+  type AustraliaField,
+} from '../lib/australia-fields';
 import { decodeDraft, encodeDraft, linkedResultDraft } from '../lib/share';
 import { draftStorage } from '../lib/storage';
 
@@ -908,9 +925,10 @@ test('visitor fields use the same scope for the questionnaire, share and evaluat
   expect(check(previous)).toBe('MET');
   expect(check(editField(previous, dateId, '2026-11-28'))).toBe('NOT_MET');
 
-  const future = editField(original, 'au-simulationDate', '2026-12-02');
-  expect(future.visas).toEqual(original.visas);
-  expect(check(future)).toBe('NOT_MET');
+  const stored = au.decodeDraft(original)!;
+  const future = editField(stored, 'au-simulationDate', '2026-12-02');
+  expect(future.visas).toEqual(stored.visas);
+  expect(check(future)).toBe('UNKNOWN');
   expect(check(editField(future, 'au-simulationDate', '2026-12-01'))).toBe(
     'NOT_MET',
   );
@@ -1054,7 +1072,10 @@ test.each(['zh-CN', 'en'] as const)(
       t('au.form.noFurtherStayHint', locale),
       locale,
     );
-    const visitorHint = t('au.form.visitorWaiverHint', locale);
+    const visitorHint = t('au.form.visitorWaiverHint', locale).replace(
+      '{lodgementDate}',
+      datedVisitorDraft.simulationDate,
+    );
     expect(markup).toContain(summaryHint);
     expect(markup).toContain(visitorHint);
     for (const hint of [summaryHint, visitorHint]) {
@@ -1309,6 +1330,22 @@ test('editing the historical 820 date exposes and saves the needed visa evidence
   const shared = decodeDraft(au, encodeDraft(au, answered))!;
   expect(shared.noFurtherStay).toBeUndefined();
   expect(originalPartnerStatus(shared)).toBe('NOT_MET');
+  const stillHistorical = au.whatif!.apply(shared, {
+    ...au.whatif!.initial(shared),
+    simulationDate: '2026-12-06',
+  });
+  expect(originalPartnerStatus(stillHistorical)).toBe('NOT_MET');
+  const revised = editField(
+    answered,
+    'au-partnerApplication-lodged',
+    '2026-12-01',
+  );
+  expect(originalPartnerStatus(revised)).toBe('UNKNOWN');
+  expect(
+    originalPartnerStatus(
+      editField(revised, 'au-partnerApplication-lodged', '2026-11-30'),
+    ),
+  ).toBe('NOT_MET');
   const recent = editField(
     answered,
     'au-partnerApplication-lodged',
@@ -1323,3 +1360,229 @@ test('editing the historical 820 date exposes and saves the needed visa evidence
   );
   expect(restored.visas).toEqual(answered.visas);
 });
+
+function enumPaths(
+  fields: AustraliaField[],
+  prefix: string[] = [],
+): string[][] {
+  return fields.flatMap((field) => {
+    const path = [...prefix, field.name];
+    switch (field.type) {
+      case 'list':
+        return enumPaths(field.fields, [...path, '0']);
+      case 'group':
+        return enumPaths(field.fields, path);
+      case 'union-group':
+        return [path, ...enumPaths(field.fields, path)];
+      case 'boolean':
+      case 'pathway':
+      case 'choice':
+      case 'status-date':
+        return [path];
+      default:
+        return [];
+    }
+  });
+}
+
+const enumAnswerPaths = [
+  ...enumPaths([...step0Fields, partnerApplicationField]),
+  ...enumPaths(englishFields, ['english']),
+  ...enumPaths(feeFields, ['fees']),
+  ...enumPaths(employerCommonFields, ['employer']),
+  ...['AU-186-TRT', 'AU-186-DE'].flatMap((stream) =>
+    enumPaths(nominationFields, ['employer', 'nominations', stream]),
+  ),
+  ...enumPaths(skillsFields, ['skills']),
+  ...enumPaths(innovationFields, ['innovation']),
+  ...enumPaths(regionalFields, ['regional']),
+  ...enumPaths(partnerFields, ['partner']),
+  ...enumPaths(rrvFields, ['rrv']),
+  ...enumPaths(
+    [...citizenshipFields, ...citizenshipExemptionFields],
+    ['citizenship'],
+  ),
+  ...enumPaths(publicInterestFields, ['publicInterest']),
+  ['noTrips'],
+  ['secondInstalmentPaid'],
+];
+
+test.each(enumAnswerPaths.map((path) => ({ name: path.join('.'), path })))(
+  'task 179 rejects empty and unknown enum answer $name on both draft readers',
+  ({ path }) => {
+    for (const invalid of ['', 'unknown-answer']) {
+      const answers = path.reduceRight<unknown>(
+        (value, key) => (key === '0' ? [value] : { [key]: value }),
+        invalid,
+      ) as object;
+      const draft = { ...au.createDraft(), ...answers };
+      const link = Buffer.from(
+        JSON.stringify({ country: 'au', v: 1, draft }),
+      ).toString('base64url');
+      expect(au.decodeDraft(draft)).toBeUndefined();
+      expect(decodeDraft(au, link)).toBeUndefined();
+    }
+  },
+);
+
+test.each(['', 'unknown-answer'])(
+  'task 179 rejects legacy partner stream %j',
+  (partnerStream) => {
+    const legacy = {
+      simulationDate: '2026-12-02',
+      partner: true,
+      hongKong: false,
+      visas: [],
+      trips: [],
+      partnerStream,
+    };
+    expect(au.decodeDraft(legacy)).toBeUndefined();
+    expect(
+      decodeDraft(
+        au,
+        Buffer.from(JSON.stringify(legacy)).toString('base64url'),
+      ),
+    ).toBeUndefined();
+  },
+);
+
+test('task 179 keeps omitted stay and partner tariff answers unknown', () => {
+  const draft: AustraliaDraft = {
+    ...au.createDraft(),
+    simulationDate: '2026-11-29',
+    locationAtApplication: 'onshore',
+    permissibleOnshoreVisa: true,
+    firstArrival: '2025-01-01',
+    trips: [],
+    visas: [],
+  };
+  for (const [answers, id] of [
+    [{ ...draft, pathway: 'AU-186-DE' as const }, 'AU-lodgement-location'],
+    [
+      {
+        ...draft,
+        pathway: 'AU-PARTNER' as const,
+        partner: {
+          stream: 'onshore' as const,
+          onshoreStatus: 'substantive' as const,
+        },
+        fees: {
+          pacificRegionalPassport: false,
+          additionalAdults: 0,
+          additionalMinors: 0,
+        },
+      },
+      'AU-FEES-APPLICATION',
+    ],
+  ] as const) {
+    const shared = decodeDraft(au, encodeDraft(au, answers))!;
+    expect(status(shared, answers.pathway, id)).toBe('UNKNOWN');
+  }
+});
+
+test('task 179 compares a confirmed non-grant only on its lodgement date', () => {
+  const start: AustraliaDraft = {
+    version: 1,
+    step: 0,
+    completed: true,
+    simulationDate: '2026-12-02',
+    firstArrival: '2026-11-30',
+    trips: [],
+    pathway: 'AU-186-DE',
+    locationAtApplication: 'onshore',
+    permissibleOnshoreVisa: true,
+    noFurtherStay: 'clear',
+    visas: [
+      {
+        subclass: '601',
+        from: '2026-11-29',
+        visitorApplicationDate: '2026-11-28',
+      },
+    ],
+  };
+  const field = 'au-visas-0-visitorWaiver';
+  const confirmed = editField(start, field, 'not-waived');
+  const checks = (draft: AustraliaDraft) =>
+    au.run(draft, 'en').columns[0].pathways[0].checks;
+  const check = (draft: AustraliaDraft) =>
+    checks(draft).find(({ id }) => id === 'AU-lodgement-location');
+  expect(check(confirmed)?.status).toBe('NOT_MET');
+  const knobs = au.whatif!.initial(confirmed);
+  const changedDate = { ...knobs, simulationDate: '2026-12-03' };
+  const shifted = au.whatif!.apply(confirmed, changedDate);
+  expect(check(shifted)).toMatchObject({
+    status: 'UNKNOWN',
+    pendingDetails: ['PD-578'],
+    explanation: expect.stringContaining(changedDate.simulationDate),
+  });
+  const oldDraft = {
+    ...start,
+    visas: [{ ...start.visas![0], visitorWaiver: 'not-waived' as const }],
+  };
+  const oldLink = Buffer.from(
+    JSON.stringify({ country: 'au', v: 1, draft: oldDraft }),
+  ).toString('base64url');
+  const original = au.run(confirmed, 'en');
+  for (const value of [
+    oldDraft,
+    au.decodeDraft(oldDraft)!,
+    ...['#s=', '#draft='].map(
+      (prefix) => linkedResultDraft(au, prefix + oldLink)!.draft!,
+    ),
+  ]) {
+    expect(au.run(value, 'en')).toEqual(original);
+    expect(au.run(au.whatif!.apply(value, changedDate), 'en')).toEqual(
+      au.run(shifted, 'en'),
+    );
+  }
+  const withoutConfirmation = {
+    ...start,
+    simulationDate: changedDate.simulationDate,
+  };
+  const unaffected = (draft: AustraliaDraft) =>
+    checks(draft).filter(({ id }) => id !== 'AU-lodgement-location');
+  expect(unaffected(shifted)).toEqual(unaffected(withoutConfirmation));
+  for (const prefix of ['#s=', '#draft=']) {
+    const shared = linkedResultDraft(
+      au,
+      prefix + encodeDraft(au, shifted),
+    )!.draft!;
+    expect(check(shared)).toEqual(check(shifted));
+    const restored = au.whatif!.apply(shared, knobs);
+    expect(au.run(restored, 'en')).toEqual(original);
+  }
+  const markup = form(shifted);
+  expect(markup).toMatch(
+    /id="au-visas-0-visitorWaiver"[^>]*><option value="" selected=""/,
+  );
+  const reconfirmed = editField(shifted, field, 'not-waived');
+  expect(check(reconfirmed)?.status).toBe('NOT_MET');
+  expect(au.run(au.whatif!.apply(reconfirmed, knobs), 'en')).toEqual(original);
+});
+
+test.each(['zh-CN', 'en'] as const)(
+  'task 179 offers only the skilled waiver and matching hint offshore in %s',
+  (locale) => {
+    const markup = form(
+      {
+        ...datedVisitorDraft,
+        pathway: 'AU-858',
+        locationAtApplication: 'offshore',
+      },
+      undefined,
+      {},
+      locale,
+    );
+    const hint = markup.match(
+      /id="au-visas-0-visitorWaiver-hint"[^>]*>(.*?)<\/p>/,
+    )?.[1];
+    const select = markup.match(
+      /id="au-visas-0-visitorWaiver"[^>]*>(.*?)<\/select>/,
+    )?.[1];
+    expect(select).toContain('value="waived-skilled"');
+    expect(select).not.toContain('value="not-waived"');
+    expect(hint).toContain('2.05(4AA)');
+    expect(hint).not.toContain('2.05(4AB)');
+    expect(markup).not.toContain(t('au.option.visitor-waived-general', locale));
+  },
+);

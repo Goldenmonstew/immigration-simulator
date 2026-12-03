@@ -122,6 +122,7 @@ function visitorVisaUse(
     (visa.visitorWaiver === 'waived-general' ||
       visa.visitorWaiver === 'waived-skilled');
   return {
+    date,
     application,
     waiver,
     waiverAnswer,
@@ -147,7 +148,9 @@ export function australiaVisitorVisaFields(
     application: uses.some((use) => use.application),
     waiver: uses.some((use) => use.waiver),
     waiverAnswer: uses.some((use) => use.waiverAnswer),
-    askNotWaived: uses.some((use) => use.mandatory),
+    nonGrantDates: [
+      ...new Set(uses.filter((use) => use.mandatory).map((use) => use.date)),
+    ],
     skilledOnly:
       uses.some((use) => use.waiver) &&
       !uses.some((use) => use.waiverAtLodgement),
@@ -163,6 +166,8 @@ export function australiaActiveVisitorVisas(r: VisitorScope) {
     if (!application) delete row.visitorApplicationDate;
     if (!waiverAnswer) delete row.visitorWaiver;
     if (!waiverDate) delete row.visitorWaiverDate;
+    if (!waiverAnswer || row.visitorWaiver !== 'not-waived')
+      delete row.visitorWaiverConfirmedOn;
     return row;
   });
 }
@@ -180,6 +185,7 @@ function visitorHistory(
   let hasRecord = false;
   let possibleApproval = false;
   let missingWaiver = false;
+  let nonGrantNeedsReconfirmation = false;
   let possibleOtherCondition = false;
   for (const visa of r.visas ?? []) {
     const use = visitorVisaUse(r, visa, lodgement);
@@ -218,11 +224,13 @@ function visitorHistory(
       else possibleOtherCondition = true;
       possibleApproval ||= approved && (!evidence || evidence <= date);
       if (use.held === undefined) needsEvidence = true;
-      else if (
-        visa.visitorWaiver === 'not-waived' ||
-        (evidence && evidence > date)
-      )
-        blocked = true;
+      else if (visa.visitorWaiver === 'not-waived') {
+        // Old direct requests describe their own lodgement. Draft readers
+        // record that date before any comparison changes it.
+        if (visa.visitorWaiverConfirmedOn?.includes(date) !== false)
+          blocked = true;
+        else nonGrantNeedsReconfirmation = true;
+      } else if (evidence && evidence > date) blocked = true;
       else if (evidence && evidence < date) covered = true;
       else if (approved) needsEvidence = true;
       else missingWaiver = true;
@@ -241,6 +249,7 @@ function visitorHistory(
     hasRecord,
     possibleApproval,
     missingWaiver,
+    nonGrantNeedsReconfirmation,
     uniqueCondition: relevant === 1 && !possibleOtherCondition,
   };
 }
@@ -366,6 +375,7 @@ export function withNoFurtherStay(
     const waiting = condition === 'waiver-pending';
     const pendingBlocked =
       waiting &&
+      !history.nonGrantNeedsReconfirmation &&
       !history.possibleApproval &&
       ((!history.needsEvidence && !history.missingWaiver) ||
         history.uniqueCondition);
@@ -442,7 +452,8 @@ export function withNoFurtherStay(
     history.blocked ||
     history.needsEvidence ||
     history.missingWaiver ||
-    history.covered
+    history.covered ||
+    (history.nonGrantNeedsReconfirmation && check.status !== 'NOT_MET')
   ) {
     check.sources.push({
       srcId: 'SRC-681',
@@ -472,6 +483,13 @@ export function withNoFurtherStay(
     check.explanation += messages(
       ' 签证记录显示本次递交前已取得该访客签证的 8503 豁免。其他限制按各自证据核对。',
       ' The 8503 waiver for that visitor visa was granted before this lodgement. Other restrictions are checked separately.',
+    );
+  }
+  if (history.nonGrantNeedsReconfirmation && check.status !== 'NOT_MET') {
+    pending('PD-578');
+    check.explanation += messages(
+      `此前确认这份访客签证未获 8503 豁免的答复适用于其他日期。请重新确认在 ${lodgement.date} 递交时是否已有适用的正式豁免（PD-578）。`,
+      `The earlier confirmation that no 8503 waiver was granted for this visitor visa applies to another date. Confirm whether an applicable waiver had been formally granted by lodgement on ${lodgement.date} (PD-578).`,
     );
   }
   return check;

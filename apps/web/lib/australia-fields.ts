@@ -7,6 +7,7 @@ import {
   australiaPartnerStandardFeeField,
   australiaVisitorVisaFields,
   type AuFullPathId,
+  type AuVisa,
 } from '@uk-immigration/engine';
 import {
   auCharges,
@@ -52,6 +53,8 @@ export type AustraliaField = {
   | {
       type: 'choice';
       options: readonly AuOption[];
+      displayValue?: string;
+      hintDate?: string;
       /** Option labels that differ from the shared option text. */
       labels?: Partial<Record<AuOption, AuOption>>;
     }
@@ -60,6 +63,7 @@ export type AustraliaField = {
       type: 'list';
       fields: AustraliaField[];
       rowFields?: (row: object) => AustraliaField[];
+      editRow?: (row: object, name: string, value: unknown) => object;
     }
   | {
       type: 'union-group';
@@ -247,8 +251,16 @@ export function australiaStep0Fields(draft: AustraliaDraft): AustraliaField[] {
       return {
         ...field,
         rowFields(row) {
-          const { application, waiver, waiverDate, skilledOnly, askNotWaived } =
-            australiaVisitorVisaFields(draft, row);
+          const {
+            application,
+            waiver,
+            waiverDate,
+            skilledOnly,
+            nonGrantDates,
+          } = australiaVisitorVisaFields(draft, row);
+          const { visitorWaiver, visitorWaiverConfirmedOn } =
+            row as Partial<AuVisa>;
+          const date = nonGrantDates[0];
           return field.fields.flatMap((entry) => {
             if (entry.name === 'visitorApplicationDate')
               return application ? [entry] : [];
@@ -260,14 +272,47 @@ export function australiaStep0Fields(draft: AustraliaDraft): AustraliaField[] {
             return [
               {
                 ...entry,
+                hint: skilledOnly
+                  ? 'visitorWaiverSkilledHint'
+                  : date
+                    ? 'visitorWaiverHint'
+                    : 'visitorWaiverApprovalHint',
+                hintDate: date,
+                displayValue:
+                  visitorWaiver === 'not-waived' &&
+                  date &&
+                  visitorWaiverConfirmedOn?.includes(date) === false
+                    ? ''
+                    : undefined,
                 options: entry.options.filter((option) =>
                   skilledOnly
                     ? option === 'waived-skilled'
-                    : askNotWaived || option !== 'not-waived',
+                    : !!date || option !== 'not-waived',
                 ),
               },
             ];
           });
+        },
+        editRow(row, name, value) {
+          const next = { ...row, [name]: value };
+          if (value === undefined) delete next[name];
+          if (name !== 'visitorWaiver') return next;
+          const previous = row as Partial<AuVisa>;
+          if (value === 'not-waived') {
+            const { nonGrantDates } = australiaVisitorVisaFields(draft, row);
+            next.visitorWaiverConfirmedOn = [
+              ...new Set([
+                ...(previous.visitorWaiverConfirmedOn ?? []),
+                ...nonGrantDates.slice(0, 1),
+              ]),
+            ];
+          } else {
+            delete next.visitorWaiverConfirmedOn;
+            // A date attached to an old negative is not an approval date.
+            if (previous.visitorWaiver === 'not-waived')
+              delete next.visitorWaiverDate;
+          }
+          return next;
         },
       };
     });

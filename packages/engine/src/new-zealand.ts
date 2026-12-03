@@ -23,23 +23,56 @@ export type NzResidentCategory = (typeof NZ_RESIDENT_CATEGORIES)[number];
 export interface NzTrip {
   departed: IsoDate;
   returned?: IsoDate;
+  /** This trip began after a separate return on its departure date. */
+  laterSameDayDeparture?: boolean;
 }
 
 export function nzTripAwayOn({ departed, returned }: NzTrip, on: IsoDate) {
   return departed < on && (returned === undefined || on < returned);
 }
 
-export function nzMixedReturnDepartures(trips: readonly NzTrip[] = []) {
-  const returnedDepartures = new Set(
-    trips
-      .filter(({ returned }) => returned !== undefined)
-      .map(({ departed }) => departed),
+type TripDates = {
+  departed?: unknown;
+  returned?: unknown;
+  laterSameDayDeparture?: unknown;
+};
+
+export function nzLaterSameDayDepartureApplies(
+  trips: readonly TripDates[],
+  row: TripDates,
+) {
+  const { departed, returned, laterSameDayDeparture } = row;
+  return (
+    typeof departed === 'string' &&
+    departed !== '' &&
+    (returned === undefined || typeof laterSameDayDeparture === 'boolean') &&
+    trips.some(
+      (trip) =>
+        trip !== row &&
+        trip.departed === departed &&
+        trip.returned === departed,
+    )
   );
+}
+
+export function nzMixedReturnDepartures(trips: readonly NzTrip[] = []) {
+  const returnedDepartures = new Map<IsoDate, boolean>();
+  for (const { departed, returned } of trips) {
+    if (returned === undefined) continue;
+    returnedDepartures.set(
+      departed,
+      returned !== departed || returnedDepartures.get(departed) === true,
+    );
+  }
   return new Set(
     trips
       .filter(
-        ({ departed, returned }) =>
-          returned === undefined && returnedDepartures.has(departed),
+        (open) =>
+          open.returned === undefined &&
+          returnedDepartures.has(open.departed) &&
+          (returnedDepartures.get(open.departed) ||
+            open.laterSameDayDeparture !== true ||
+            !nzLaterSameDayDepartureApplies(trips, open)),
       )
       .map(({ departed }) => departed),
   );

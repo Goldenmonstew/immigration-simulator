@@ -1907,6 +1907,15 @@
 | 2613 | 分别核对 Student 账户证据窗口两端的规则及指引读法，只有资金结论出现分歧时才显示待确认。登记 SRC-740，增加日期边界、资金组合及分享回归。 | Student 资金引擎及参数、引擎和网页 Student 测试、`apps/web/lib/sources.ts`、`docs/{SOURCES,pending-details}.md`、任务 182 报告 |
 | 2614 | 对齐任务 178 的英国只读分享。回归验证打开链接保留本机草稿，从链接改期或切换申请类型时需补填新出现的证据。 | `apps/web/test/uk-student-funds.test.tsx`、`docs/tasks/reports/182-uk-student-funds-window.md` |
 
+## 2026-12-03 任务 179
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 2580 | 澳洲草稿及分享回读拒收空白和未知枚举，覆盖新旧格式与全部枚举答项。 | `apps/web/lib/australia-draft.ts`、`apps/web/test/australia-questionnaire.test.tsx` |
+| 2581 | 澳洲逐签证未获 8503 豁免答复按递交日核对，区分拟递交与历史配偶签，改期保留确认资料。 | 澳洲引擎、问卷、草稿与对比、`apps/web/test/australia-questionnaire.test.tsx`、`docs/pending-details.md` |
+| 2582 | 澳洲 8503 逐签证题按实际选项显示提示，覆盖境外仅询问技术类豁免的双语页面。 | `apps/web/lib/australia-fields.ts`、`apps/web/i18n/countries/australia-form.ts`、`apps/web/test/australia-questionnaire.test.tsx` |
+| 2583 | 新西兰区分当天返境后的第二次离境，对比页按已确认的顺序修改返境日，保留无法辨别的旧行程结果，核实 SRC-705 归档。 | 新西兰引擎、问卷、草稿、对比和测试、`docs/pending-details.md`、`docs/tasks/reports/{170-nz-draft-evidence,179-au-nz-limits}.md` |
+| 2584 | 合入含任务 177 的 main 时，保留旧兼容测试的删除，将新西兰同日二次离境断言迁入统一测试，重算并核对全部基线。 | `apps/web/test/{new-zealand-compat,new-zealand-task170-compat}.test.ts`、`docs/tasks/reports/179-au-nz-limits.md` |
 ## 2026-12-03 任务 180
 
 | # | 改动描述 | 涉及文件 |

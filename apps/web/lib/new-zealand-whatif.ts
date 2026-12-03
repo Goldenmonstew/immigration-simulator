@@ -1,5 +1,6 @@
 import {
   nzLocationOn,
+  nzLaterSameDayDepartureApplies,
   nzMixedReturnDepartures,
   type NzEnglishEvidence,
 } from '@uk-immigration/engine';
@@ -70,11 +71,16 @@ export const has = (draft: NzDraft, ...goals: NzGoal[]) =>
 // The trip with the latest departure is the one a return-date control changes.
 export function lastTripIndex(draft: NzDraft) {
   const trips = draft.answers.trips ?? [];
-  return trips.reduce(
-    (latest, trip, index) =>
-      latest < 0 || trip.departed >= trips[latest].departed ? index : latest,
-    -1,
-  );
+  const confirmedLater = (trip: (typeof trips)[number]) =>
+    trip.laterSameDayDeparture === true &&
+    nzLaterSameDayDepartureApplies(trips, trip);
+  return trips.reduce((latest, trip, index) => {
+    if (latest < 0 || trip.departed > trips[latest].departed) return index;
+    if (trip.departed < trips[latest].departed) return latest;
+    return confirmedLater(trips[latest]) && !confirmedLater(trip)
+      ? latest
+      : index;
+  }, -1);
 }
 
 // OET is assessed on its four grades, so a score control cannot change it.
