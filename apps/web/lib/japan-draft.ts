@@ -4,6 +4,7 @@ import {
   isJapanReturnComparison,
   japanFamilyStayInstitution,
   japanFamilyStayInstitutionCriteriaBinding,
+  japanFamilyStayInstitutionEvidence,
   japanFamilyStayJointCourseDecision,
   japanFamilyStayJoining,
   japanFamilyStayNeedsInstitutionReconfirmation,
@@ -526,7 +527,12 @@ export function shareJapanAnswers(draft: JapanDraft): JapanDraft {
   const pendingEvidence = japanFamilyStayPendingEvidence(active);
   const decisionOn = japanFamilyStayValidDecision(active);
   const oldInternChange = japanFamilyStayOldIntern(active);
-  const studentInstitution = japanFamilyStayInstitution(active);
+  const course = japanFamilyStayInstitutionEvidence(active);
+  // A versioned confirmation can be reused if the disposition date changes back.
+  const studentInstitution =
+    course?.studentInstitutionCriteriaOn !== undefined
+      ? course.studentInstitution
+      : japanFamilyStayInstitution(active);
   const joiningFromAbroad = japanFamilyStayJoining(active);
   return {
     ...active,
@@ -552,13 +558,7 @@ export function shareJapanAnswers(draft: JapanDraft): JapanDraft {
         studentInstitution,
         studentInstitutionOn: evidence.studentInstitutionOn,
         studentInstitutionForIntended: evidence.studentInstitutionForIntended,
-        ...(japanFamilyStayInstitutionCriteriaBinding(
-          active,
-          studentInstitution,
-        ) !== undefined &&
-          evidence.studentInstitutionCriteriaOn !== undefined && {
-            studentInstitutionCriteriaOn: evidence.studentInstitutionCriteriaOn,
-          }),
+        studentInstitutionCriteriaOn: evidence.studentInstitutionCriteriaOn,
       }),
       ...(joiningFromAbroad !== undefined && {
         joiningFromAbroad,

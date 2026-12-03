@@ -236,7 +236,7 @@ export function japanFamilyStayInstitutionOptions(req: FamilyStayRequest) {
 
 export function japanFamilyStayInstitution(req: FamilyStayRequest) {
   if (!japanFamilyStayAsksInstitution(req)) return undefined;
-  const evidence = datedStudentInstitution(req);
+  const evidence = japanFamilyStayInstitutionEvidence(req);
   return evidence &&
     !japanFamilyStayNeedsInstitutionReconfirmation(req) &&
     japanFamilyStayInstitutionOptions(req).some(
@@ -246,9 +246,10 @@ export function japanFamilyStayInstitution(req: FamilyStayRequest) {
     : undefined;
 }
 
-function datedStudentInstitution(req: FamilyStayRequest) {
+export function japanFamilyStayInstitutionEvidence(req: FamilyStayRequest) {
   const evidence = req.familyStay;
-  return evidence?.studentInstitutionOn === japanFamilyStaySponsorDate(req) &&
+  return japanFamilyStaySponsorOn(req) === studentSponsor.value.status &&
+    evidence?.studentInstitutionOn === japanFamilyStaySponsorDate(req) &&
     evidence.studentInstitutionForIntended ===
       (japanFamilyStaySponsorFields(req)?.status === 'intendedStatus')
     ? evidence
@@ -271,17 +272,20 @@ export function japanFamilyStayInstitutionCriteriaBinding(
 export function japanFamilyStayNeedsInstitutionReconfirmation(
   req: FamilyStayRequest,
 ) {
-  const evidence = datedStudentInstitution(req);
+  const evidence = japanFamilyStayInstitutionEvidence(req);
+  if (evidence?.studentInstitution === undefined) return false;
   // Unversioned answers previously used the filing date in these scenarios.
   const confirmedOn =
-    evidence?.studentInstitutionCriteriaOn ??
-    (studentCourseDecision(req) ? req.applicationDate : undefined);
-  return (
-    confirmedOn !== undefined &&
+    evidence.studentInstitutionCriteriaOn ??
+    (studentCourseDecision(req) &&
     japanFamilyStayInstitutionCriteriaBinding(
       req,
-      evidence?.studentInstitution,
-    ) !== undefined &&
+      evidence.studentInstitution,
+    ) !== undefined
+      ? req.applicationDate
+      : undefined);
+  return (
+    confirmedOn !== undefined &&
     studentCriteriaOn(confirmedOn) !== japanFamilyStayStudentCriteria(req)
   );
 }
