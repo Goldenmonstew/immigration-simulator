@@ -64,3 +64,26 @@
 ### 4. 发现与建议
 
 - 按统筹决定保留两项已知限制。改到另一天重算余额再改回原日时，原换汇确认可能被用于重算后的金额。ST 12.7 的决定日余额复核记录在 PD-592，结果页现有提示范围仍为递交日资金。
+
+## 合并 main（任务 178）
+
+### 1. 做了什么
+
+**建议的 commit `Test: 对齐英国 Student 资金测试与只读分享（任务 182）`**
+
+- `apps/web/test/uk-student-funds.test.tsx` 改用分享链接初始化编辑，并预存一份含隐藏证据的本机草稿。打开链接和编辑期间保留原草稿。提前 Student 递交日或切换为 entry clearance 后，新出现的证据题显示中英文补填提示。缺证据时为 `UNKNOWN`，补齐后恢复 `MET`。
+- `PROGRESS.md` 追加第 2614 项，同组包含本报告。
+
+### 2. 怎么验证的
+
+- 改动前定向复现了读取 `simulationDate` 的 TypeError。修正后，`VITEST_MAX_WORKERS=4 pnpm --filter web exec vitest run test/uk-student-funds.test.tsx test/share-backup.test.tsx` 的 80 项测试全部通过。
+- `pnpm baselines:update` 通过，重算后无基线差异。
+- `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 通过，12,393 项通过，1 项跳过。`git diff --check` 和 `node scripts/check-sensitive.mjs --all` 通过。
+
+### 3. 没做或没验证的
+
+浏览器 e2e、Git 暂存和提交由统筹执行。
+
+### 4. 发现与建议
+
+故障来自测试从本机存储读取分享答卷。任务 178 的编辑入口已能从分享链接取得所需答项，本次修正集中在回归测试和任务记录。

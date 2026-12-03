@@ -1,6 +1,6 @@
 import { Children, isValidElement, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { afterEach, expect, test, vi } from 'vitest';
+import { afterEach, assert, expect, test, vi } from 'vitest';
 import type {
   ImmigrationEpisode,
   UkStudentFundsAnswers,
@@ -319,17 +319,39 @@ test('Student share edits ask for newly relevant evidence without inheriting hid
     appliedOn: '2026-12-15',
     residenceFrom: '2025-12-15',
   });
-  const link = encodeDraft(uk, exempt);
-  expect(readPageResult(uk, 'en', link).draft?.completed).toBe(true);
-  const imported = draftStorage(uk).draft!;
-  expect(fee(imported)?.status).toBe('MET');
-  expect(imported.timeline.episodes[0].studentFunds?.cash).toBeUndefined();
+  const local = { ...exempt, simulationDate: '2026-12-03' };
+  draftStorage(uk, local);
+  const before = draftStorage(uk).draft;
+  assert(before);
+  expect(before.timeline.episodes[0].studentFunds).toEqual(
+    exempt.timeline.episodes[0].studentFunds,
+  );
+
+  const encoded = encodeDraft(uk, exempt);
+  const viewed = readPageResult(uk, 'en', encoded);
+  expect(viewed).toMatchObject({
+    shared: true,
+    kept: true,
+    draft: { completed: true, simulationDate: exempt.simulationDate },
+  });
+  expect(draftStorage(uk).draft).toEqual(before);
+
+  const shared = linkedResultDraft(uk, `#s=${encoded}`)?.draft;
+  assert(shared);
+  expect(fee(shared)?.status).toBe('MET');
+  expect(shared.timeline.episodes[0].studentFunds).toEqual({
+    applicationKind: 'permission-to-stay',
+    appliedOn: '2026-12-15',
+    residenceFrom: '2025-12-15',
+  });
   for (const edited of [
-    editAnswers(imported, { appliedOn: '2026-11-30' }),
-    editAnswers(imported, { applicationKind: 'entry-clearance' }),
+    editAnswers(shared, { appliedOn: '2026-11-30' }),
+    editAnswers(shared, { applicationKind: 'entry-clearance' }),
   ]) {
     expect(fee(edited)?.status).toBe('UNKNOWN');
     const row = edited.timeline.episodes[0];
+    expect(row.studentFunds?.studyType).toBeUndefined();
+    expect(row.studentFunds?.cash).toBeUndefined();
     expect(render(row)).toContain('fill in any newly shown questions');
     expect(render(row, 'zh-CN')).toContain('请补填新出现的资料');
     expect(render(row)).toContain('episode-0-student-studyType');
@@ -342,9 +364,10 @@ test('Student share edits ask for newly relevant evidence without inheriting hid
       )?.status,
     ).toBe('MET');
   }
+  expect(draftStorage(uk).draft).toEqual(before);
   expect(
     fee(
-      editAnswers(exempt, {
+      editAnswers(before, {
         appliedOn: '2026-11-30',
         cashAmountBasis: 'sterling',
       }),

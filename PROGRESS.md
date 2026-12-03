@@ -1905,6 +1905,8 @@
 | 2611 | 将账户外币折算绑定到所确认的递交日，改期保留原金额与确认，回切恢复使用。分享保留当前可见证据，分支切换后明确提示补填新出现的资料。 | 英国问卷、草稿与双语提示、英国 Student 资金引擎、参数及测试、`docs/pending-details.md` |
 | 2612 | 逐项复现任务 175 的已知限制，核对主分支旧输入、草稿、分享与游戏档案，记录验收和仍需个案核实的事项。 | `docs/tasks/reports/182-uk-student-funds-window.md`、`docs/pending-details.md` |
 | 2613 | 分别核对 Student 账户证据窗口两端的规则及指引读法，只有资金结论出现分歧时才显示待确认。登记 SRC-740，增加日期边界、资金组合及分享回归。 | Student 资金引擎及参数、引擎和网页 Student 测试、`apps/web/lib/sources.ts`、`docs/{SOURCES,pending-details}.md`、任务 182 报告 |
+| 2614 | 对齐任务 178 的英国只读分享。回归验证打开链接保留本机草稿，从链接改期或切换申请类型时需补填新出现的证据。 | `apps/web/test/uk-student-funds.test.tsx`、`docs/tasks/reports/182-uk-student-funds-window.md` |
+
 ## 2026-12-03 任务 180
 
 | # | 改动描述 | 涉及文件 |
