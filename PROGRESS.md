@@ -1897,6 +1897,15 @@
 | 2520 | 澳大利亚分享保留所选路径的日期费用证据，对比回到证据日恢复费用结论。补主分支旧输入、草稿、链接及游戏回归。 | `packages/engine/src/australia-fees.ts`、`apps/web/lib/australia-draft.ts`、`apps/web/test/{australia-questionnaire.test.tsx,australia-whatif.test.ts,australia-task173-compat.test.ts,fixtures/australia-task173-main.json}` |
 | 2521 | 统一澳大利亚双语豁免总题与逐签证题，说明正式决定、未获准及缺答，补来源定位与渲染回归。 | `apps/web/i18n/countries/australia-form.ts`、`apps/web/test/australia-questionnaire.test.tsx`、`docs/{SOURCES,pending-details}.md`、`docs/tasks/reports/173-au-share-waiver-wording.md` |
 
+## 2026-12-03 任务 178
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 2570 | 英国结果、对比和游戏结局分享只读打开。复用按链接编辑的流程，提交时备份当时的本机草稿，保留旧备份的载入和继续填写入口。 | `apps/web/{app/uk/simulate,components,i18n,lib,test}`、`apps/e2e/tests/{questionnaire,game}.spec.ts` |
+| 2571 | 结果与对比页定期续期当前引用的完整快照，恢复可见时立即续期，配额拒绝时以本标签页内存和标签页间广播保护刚读取的快照。 | `apps/web/components/{result-page,site-shell,whatif-lab}.tsx`、`apps/web/lib/whatif.ts`、`apps/web/test/share-backup.test.tsx`、`apps/e2e/tests/questionnaire.spec.ts` |
+| 2572 | 日本结果在隐藏标签页跨午夜重新挂接时保持前次显示，恢复可见后重新评估当前情景。 | `apps/web/components/result-page.tsx`、`apps/web/test/share-backup.test.tsx`、`apps/e2e/tests/japan.spec.ts`、`docs/tasks/reports/178-uk-share-readonly.md` |
+| 2573 | 英国旧分享链接的在线和首次离线 e2e 用例改用只读提示，继续校验跳转地址与两栏评估。 | `apps/e2e/tests/legacy-urls.spec.ts`、`docs/tasks/reports/178-uk-share-readonly.md` |
+
 ## 2026-12-03 任务 177
 
 | # | 改动描述 | 涉及文件 |

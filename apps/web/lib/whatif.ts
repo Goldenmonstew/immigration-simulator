@@ -77,19 +77,74 @@ function snapshotTime(snapshot: ComparisonSnapshot | undefined) {
   return Number.isFinite(savedAt) ? savedAt : 0;
 }
 
+const maxComparisonSnapshots = 6;
+// Allow time to switch tabs and open a displayed link. Expiry lets a closed
+// tab's snapshots be collected without waiting for an unload event.
+const comparisonReadGraceMs = 10 * 60 * 1000;
+const failedRenewals = new Map<string, number>();
+let renewalChannel: BroadcastChannel | undefined;
+
+export function listenForComparisonRenewals() {
+  if (
+    !renewalChannel &&
+    typeof window !== 'undefined' &&
+    window.BroadcastChannel
+  ) {
+    renewalChannel = new window.BroadcastChannel(
+      'immigration-comparison-renewals',
+    );
+    renewalChannel.onmessage = ({
+      data,
+    }: MessageEvent<{ key: string; at: number }>) => {
+      failedRenewals.set(
+        data.key,
+        Math.max(data.at, failedRenewals.get(data.key) ?? 0),
+      );
+    };
+  }
+  return renewalChannel;
+}
+
 function touchSnapshot(key: string, snapshot: ComparisonSnapshot, now: number) {
   if (snapshotTime(snapshot) >= now) return;
   try {
     localStorage.setItem(key, JSON.stringify({ ...snapshot, savedAt: now }));
   } catch {
-    // A failed timestamp write does not invalidate an otherwise readable draft.
+    // An old snapshot without a timestamp can be readable at full quota.
+    failedRenewals.set(key, now);
+    listenForComparisonRenewals()?.postMessage({ key, at: now });
   }
 }
 
-const maxComparisonSnapshots = 6;
-// Allow time to switch tabs and open a displayed link. Expiry lets a closed
-// tab's snapshots be collected without waiting for an unload event.
-const comparisonReadGraceMs = 10 * 60 * 1000;
+export function watchComparisonSnapshot(
+  country: ComparisonCountry,
+  hash?: string,
+) {
+  listenForComparisonRenewals();
+  if (!hash) return;
+  const id = comparisonId(hash);
+  if (!id) return;
+  const key = comparisonKey(country, id);
+  const encoded = new URLSearchParams(hash.slice(1)).get('draft');
+  const renew = () => {
+    try {
+      const snapshot = readSnapshot(key);
+      if (snapshot && snapshot.encoded === encoded)
+        touchSnapshot(key, snapshot, Date.now());
+    } catch {
+      // Site storage may have become unavailable while the page was open.
+    }
+  };
+  const visible = () => {
+    if (document.visibilityState === 'visible') renew();
+  };
+  const timer = window.setInterval(renew, comparisonReadGraceMs / 3);
+  document.addEventListener('visibilitychange', visible);
+  return () => {
+    window.clearInterval(timer);
+    document.removeEventListener('visibilitychange', visible);
+  };
+}
 
 // The URL carries only active answers and an opaque reference to this exact
 // local snapshot. A later questionnaire submission uses a different slot.
@@ -103,6 +158,8 @@ export function whatIfDraftHash<D extends CountryDraft, K>(
   try {
     const now = Date.now();
     const cutoff = now - comparisonReadGraceMs;
+    for (const [key, at] of failedRenewals)
+      if (at <= cutoff) failedRenewals.delete(key);
     const prefix = comparisonKey(country);
     const displayedId = comparisonId(displayedHash);
     const displayedKey = displayedId && comparisonKey(country, displayedId);
@@ -136,6 +193,7 @@ export function whatIfDraftHash<D extends CountryDraft, K>(
       (entry) =>
         entry.key !== key &&
         entry.key !== displayedKey &&
+        !failedRenewals.has(entry.key) &&
         entry.savedAt <= cutoff,
     );
     let count = snapshots.length;
@@ -144,7 +202,8 @@ export function whatIfDraftHash<D extends CountryDraft, K>(
       while (candidate < evictable.length) {
         const { key } = evictable[candidate++];
         // A different tab may have read the snapshot since the scan above.
-        if (snapshotTime(readSnapshot(key)) > cutoff) continue;
+        if (failedRenewals.has(key) || snapshotTime(readSnapshot(key)) > cutoff)
+          continue;
         localStorage.removeItem(key);
         return true;
       }
@@ -194,7 +253,7 @@ export function readWhatIfDraft<D extends CountryDraft, K>(
       const local = readStoredDraft(country, saved.draft);
       if (local) {
         touchSnapshot(key, saved, Date.now());
-        return { ...linked, draft: local };
+        return { ...linked, draft: local, snapshotHash: hash };
       }
     }
   } catch {

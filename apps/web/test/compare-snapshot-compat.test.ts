@@ -56,6 +56,12 @@ function resultOutput(
   encoded: string | null,
 ) {
   const { result, ...state } = readPageResult(country, locale, encoded);
+  if (country.id === 'uk' && encoded) {
+    expect(state.kept).toBe(true);
+    // The old fixture opens a share matching the local draft. Its only
+    // intentional output change is the notice that it is being viewed.
+    delete state.kept;
+  }
   expect(result?.columns.some(({ pathways }) => pathways.length)).toBe(true);
   return { state: digest(state), result: digest(result) };
 }

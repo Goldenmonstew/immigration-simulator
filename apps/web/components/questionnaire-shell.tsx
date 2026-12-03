@@ -16,6 +16,8 @@ import { countryPath } from '../lib/site-countries';
 import { draftStorage } from '../lib/storage';
 import {
   linkedResultDraft,
+  readResultEdit,
+  storeResultEdit,
   takeResultEdit,
   watchScenarioHash,
 } from '../lib/share';
@@ -50,12 +52,11 @@ export function QuestionnaireShell<D extends CountryDraft, K>({
   useEffect(() => {
     const open = (hash: string) => {
       const linked = country.scenarioLinks && linkedResultDraft(country, hash);
-      const savedEdit = linked && window.history.state?.resultEdit;
       // NZ local edits keep evidence from other assessment windows.
       const decodeEdit =
         (country.id === 'nz' && country.decodeStoredDraft) ||
         country.decodeDraft;
-      const resumed = savedEdit?.hash === hash && decodeEdit(savedEdit.draft);
+      const resumed = linked && decodeEdit(readResultEdit(hash));
       const stored = linked ? undefined : draftStorage(country);
       const restored = linked
         ? resumed || decodeEdit(takeResultEdit(hash)) || linked.draft
@@ -72,16 +73,7 @@ export function QuestionnaireShell<D extends CountryDraft, K>({
         next = { ...next, step: visible[0].step };
       if (linked) {
         next = { ...next, completed: false };
-        window.history.replaceState(
-          {
-            ...window.history.state,
-            resultEdit: {
-              hash,
-              draft: country.storedAnswers?.encode(next) ?? next,
-            },
-          },
-          '',
-        );
+        storeResultEdit(country, hash, next);
       }
       keepRejected.current = !!stored?.rejected;
       setEditHash(linked ? hash : undefined);
@@ -97,16 +89,7 @@ export function QuestionnaireShell<D extends CountryDraft, K>({
     if (!draft) return;
     if (editHash !== undefined) {
       if (window.history.state?.resultEdit?.hash !== editHash) return;
-      window.history.replaceState(
-        {
-          ...window.history.state,
-          resultEdit: {
-            hash: editHash,
-            draft: country.storedAnswers?.encode(draft) ?? draft,
-          },
-        },
-        '',
-      );
+      storeResultEdit(country, editHash, draft);
     } else if (keepRejected.current) {
       keepRejected.current = false;
     } else {
@@ -179,7 +162,7 @@ export function QuestionnaireShell<D extends CountryDraft, K>({
         <p role="status" className={available ? form.saved : site.notice}>
           {t(
             editHash !== undefined
-              ? 'jp.form.editResult'
+              ? 'form.editResult'
               : available
                 ? 'form.saved'
                 : 'form.storageUnavailable',

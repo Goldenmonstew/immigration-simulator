@@ -94,7 +94,9 @@ test('a saved What-if date change loads as completed while retaining the origina
     draft: shared,
     result: ukModule.run(shared, 'en'),
     shared: true,
+    kept: true,
   });
+  expect(draftStorage().draft).toEqual(adjusted);
   saveScenario('What-if', adjusted);
   const scenario = readScenarios().scenarios[0];
   expect(loadScenario(scenario)).toEqual({ ...adjusted, completed: true });
