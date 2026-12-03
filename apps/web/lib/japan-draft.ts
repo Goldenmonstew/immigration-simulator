@@ -4,6 +4,8 @@ import {
   isJapanReturnComparison,
   japanFamilyStayInstitution,
   japanFamilyStayInstitutionCriteriaBinding,
+  japanFamilyStayInstitutionEvidence,
+  japanFamilyStayJointCourseDecision,
   japanFamilyStayJoining,
   japanFamilyStayNeedsInstitutionReconfirmation,
   japanFamilyStayOldIntern,
@@ -12,6 +14,7 @@ import {
   japanFamilyStaySponsorFields,
   japanFamilyStaySponsorOn,
   japanFamilyStayStudentCriteria,
+  japanFamilyStayStudentCriteriaDate,
   japanFamilyStayValidDecision,
   japanOrdinaryFiling,
   japanRevocationAnswerKeys,
@@ -166,16 +169,28 @@ export function datedJapanAnswers(
     draft !== previous &&
     family?.studentInstitution !== undefined &&
     family.studentInstitutionCriteriaOn === undefined &&
-    (japanFamilyStayStudentCriteria(draft) !==
-      japanFamilyStayStudentCriteria(previous) ||
-      japanFamilyStayNeedsInstitutionReconfirmation(draft)) &&
-    japanFamilyStayInstitution(previous) === family.studentInstitution
+    family.studentInstitution === previous.familyStay?.studentInstitution
   ) {
-    // Preserve an unversioned confirmation under its original criteria before editing.
-    const date = japanFamilyStayInstitutionCriteriaBinding(
-      previous,
-      family.studentInstitution,
-    );
+    const jointCourseDecision = japanFamilyStayJointCourseDecision(draft);
+    // A legacy joint COE answer was confirmed under the filing-date criteria.
+    const leavingJointCourseDecision =
+      japanFamilyStayJointCourseDecision(previous) &&
+      !jointCourseDecision &&
+      japanFamilyStayNeedsInstitutionReconfirmation(previous);
+    const date = leavingJointCourseDecision
+      ? previous.applicationDate
+      : (japanFamilyStayStudentCriteria(draft) !==
+            japanFamilyStayStudentCriteria(previous) ||
+            japanFamilyStayNeedsInstitutionReconfirmation(draft)) &&
+          japanFamilyStayInstitution(previous) === family.studentInstitution
+        ? (japanFamilyStayInstitutionCriteriaBinding(
+            previous,
+            family.studentInstitution,
+          ) ??
+          (jointCourseDecision
+            ? japanFamilyStayStudentCriteriaDate(previous)
+            : undefined))
+        : undefined;
     if (date && validDate(date))
       draft = {
         ...draft,
@@ -512,7 +527,12 @@ export function shareJapanAnswers(draft: JapanDraft): JapanDraft {
   const pendingEvidence = japanFamilyStayPendingEvidence(active);
   const decisionOn = japanFamilyStayValidDecision(active);
   const oldInternChange = japanFamilyStayOldIntern(active);
-  const studentInstitution = japanFamilyStayInstitution(active);
+  const course = japanFamilyStayInstitutionEvidence(active);
+  // A versioned confirmation can be reused if the disposition date changes back.
+  const studentInstitution =
+    course?.studentInstitutionCriteriaOn !== undefined
+      ? course.studentInstitution
+      : japanFamilyStayInstitution(active);
   const joiningFromAbroad = japanFamilyStayJoining(active);
   return {
     ...active,
@@ -538,13 +558,7 @@ export function shareJapanAnswers(draft: JapanDraft): JapanDraft {
         studentInstitution,
         studentInstitutionOn: evidence.studentInstitutionOn,
         studentInstitutionForIntended: evidence.studentInstitutionForIntended,
-        ...(japanFamilyStayInstitutionCriteriaBinding(
-          active,
-          studentInstitution,
-        ) !== undefined &&
-          evidence.studentInstitutionCriteriaOn !== undefined && {
-            studentInstitutionCriteriaOn: evidence.studentInstitutionCriteriaOn,
-          }),
+        studentInstitutionCriteriaOn: evidence.studentInstitutionCriteriaOn,
       }),
       ...(joiningFromAbroad !== undefined && {
         joiningFromAbroad,

@@ -2005,3 +2005,9 @@
 | 2742 | 新西兰分享保留所选路径仍有的行程与申请人的同日再次离境确认，按原日期和返境情况恢复。 | `apps/web/lib/new-zealand-draft.ts`、`apps/web/test/new-zealand-questionnaire.test.tsx`、PD-563、任务 189 报告 |
 | 2743 | 审核修正（review189-1）：新西兰随同人的同日再次离境确认仅在联合 PRV 评估读取该成员行程时进入分享，问卷确认题共用该条件，本机草稿保留。 | `apps/web/app/new-zealand/simulate/{nz-fields,page}.tsx`、`apps/web/lib/new-zealand-{draft,fields}.ts`、`apps/web/test/new-zealand-questionnaire.test.tsx`、`packages/engine/src/{index,new-zealand-resident}.ts`、PD-563、任务 189 报告 |
 | 2744 | 审核修正（review189-2）：新西兰 PRV 分享按所选路径、随同关系及原申请角色保留随同人的日期确认，从已获批情景回拨到获批前可恢复评估。 | `apps/web/lib/new-zealand-draft.ts`、`apps/web/test/new-zealand-questionnaire.test.tsx`、PD-563、任务 189 报告 |
+## 2026-12-03 任务 187
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 2700 | 同时申请日本留学与家族滞在 COE 跨两次改定时，按已知处分日版复核课程，登记整体处分的过渡缺口，并验证旧档、分享与课程边界。 | 日本课程引擎、参数、问卷及分享测试，`docs/{SOURCES,pending-details}.md`、任务 187 报告 |
+| 2701 | 审核修正（review187-1）保留当前留学担保申请的课程确认及确认日期，跨省令版本时重新核实，分享回读后改回日期可恢复。 | `packages/engine/src/{index,japan-full-family-stay}.ts`、`apps/web/lib/japan-draft.ts`、`apps/web/test/japan-questionnaire.test.tsx`、任务 187 报告 |

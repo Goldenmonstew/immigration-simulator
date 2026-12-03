@@ -829,6 +829,10 @@ export const sourceUrls: Record<string, string> = {
     'https://laws.e-gov.go.jp/law/402M50000010016/20240426_506M60000010033',
   'SRC-742':
     'https://laws.e-gov.go.jp/law/402M50000010016/20260401_508M60000010012',
+  'SRC-760':
+    'https://laws.e-gov.go.jp/law/402M50000010016/20270401_507M60000010045',
+  'SRC-761':
+    'https://laws.e-gov.go.jp/law/507CO0000000341/20270401_000000000000000',
   'SRC-730':
     'https://aima.gov.pt/media/pages/documents/22249a7763-1752595470/modelo-1.pdf',
   'SRC-731':
