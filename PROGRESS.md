@@ -2128,3 +2128,4 @@
 | # | 改动描述 | 涉及文件 |
 | --- | --- | --- |
 | 2880 | 用户决定暂停使用 Codex：AGENTS.md 写明 2026-12-04 起实现与修复由 Claude Opus 子 agent 负责，代码只读审核与页面设计评审由 agy 的 Gemini 模型进行 | `AGENTS.md`、`PROGRESS.md` |
+| 2881 | 许可行改动路线时清空该行的 Tier 2 保留申请答案（`retainedTier2Application`），与 SOC、薪资、Row E 答项同属路线专属字段，主申请人与 principal 共用 `episode` 分支；只改递交日，或路线不变时改该行其他字段，照旧保留。补审核复现的中英、本机草稿、`#s` 与 `#draft` 回归（主申请人、principal 各一条），以及改递交日保留答案的回归。 | `apps/web/lib/questionnaire.ts`、`apps/web/test/uk-sw-settlement-191.test.tsx`、`docs/contracts.md`、`PROGRESS.md` |
