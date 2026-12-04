@@ -442,7 +442,8 @@ test.each(['zh-CN', 'en'] as const)(
 );
 
 // Task 194: SRC-811 Sch. 2 paras. 3(1), 14ZA(1) and SRC-781/782 Sch. 3
-// para. 15 limit each premium.
+// para. 15 limit each premium. review194-1: the limits apply only while the
+// maintenance basis decides the result, as in the engine and share filter.
 test.each(['zh-CN', 'en'] as const)(
   'family maintenance limits premium counts to the equivalent household in %s',
   (locale) => {
@@ -474,7 +475,22 @@ test.each(['zh-CN', 'en'] as const)(
         </LocaleContext>,
       );
     };
+    const premiumErrors = () =>
+      Object.fromEntries(
+        Object.entries(validateStep(draft)).filter(([id]) =>
+          id.startsWith('family-maintenance-premium-'),
+        ),
+      );
     try {
+      // The partner's earnings meet the ordinary financial requirement, so
+      // the maintenance counts are not read: neither step blocks.
+      expect(validateStep(draft)).toEqual({});
+      expect(validateStep({ ...draft, step: 8 })).toEqual({});
+      expect(render()).toContain('id="family-maintenance-premium-carer"');
+
+      draft.timeline.incomeYears = [
+        { taxYear: '2025-26', earnings: 20000, partnerEarnings: 0 },
+      ];
       expect(validateStep(draft)).toEqual({
         'family-maintenance-premium-family':
           'benefits.maintenance.premiumFamilyError',
@@ -483,6 +499,16 @@ test.each(['zh-CN', 'en'] as const)(
         'family-maintenance-premium-carer':
           'benefits.maintenance.premiumCarerError',
       });
+      draft.step = 8;
+      expect(premiumErrors()).toEqual({
+        'family-maintenance-premium-family':
+          'benefits.maintenance.premiumFamilyError',
+        'family-maintenance-premium-disabledChild':
+          'benefits.maintenance.premiumChildError',
+        'family-maintenance-premium-carer':
+          'benefits.maintenance.premiumCarerError',
+      });
+      draft.step = 5;
       const markup = render();
       const family = t('benefits.maintenance.premiumFamilyError', locale);
       const child = t('benefits.maintenance.premiumChildError', locale);

@@ -934,18 +934,21 @@ export function validateStep(draft: Draft): Errors {
         for (const tier of ['severeDisabilityLower', 'severeDisabilityHigher'])
           errors[`${prefix}premium-${tier}`] ??=
             'benefits.maintenance.severeDisabilityError';
-      for (const { premium, perChild } of excessPremiumCounts(
-        premiumCounts,
-        dependentChildren,
-      ))
-        errors[`${prefix}premium-${premium}`] ??=
-          premium === 'family'
-            ? 'benefits.maintenance.premiumFamilyError'
-            : premium === 'carer'
-              ? 'benefits.maintenance.premiumCarerError'
-              : perChild
-                ? 'benefits.maintenance.premiumChildError'
-                : 'benefits.maintenance.premiumOnceError';
+      // The engine reads the counts only when the maintenance basis decides
+      // the result, so the limits apply only then.
+      if (usesMaintenance)
+        for (const { premium, perChild } of excessPremiumCounts(
+          premiumCounts,
+          dependentChildren,
+        ))
+          errors[`${prefix}premium-${premium}`] ??=
+            premium === 'family'
+              ? 'benefits.maintenance.premiumFamilyError'
+              : premium === 'carer'
+                ? 'benefits.maintenance.premiumCarerError'
+                : perChild
+                  ? 'benefits.maintenance.premiumChildError'
+                  : 'benefits.maintenance.premiumOnceError';
     }
   };
   switch (draft.step) {

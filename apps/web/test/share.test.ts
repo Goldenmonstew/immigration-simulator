@@ -1234,6 +1234,46 @@ test.each(['en', 'zh-CN'] as const)(
   },
 );
 
+// review194-1: when savings meet the ordinary financial requirement the
+// maintenance counts are not read, so they neither block the questionnaire
+// nor travel in a link.
+test.each(['en', 'zh-CN'] as const)(
+  'family maintenance premium limits do not block when the ordinary requirement is met (%s)',
+  (locale) => {
+    const draft = maintenanceDraft({
+      applicationDate: '2026-10-01',
+      decisionDate: '2026-11-01',
+      adultCoupleWithOnlyChildDependants: true,
+      dependentChildren: 0,
+      premiumsConfirmed: true,
+      premiumCounts: { family: 2, carer: 3 },
+      weeklyNetIncome: 100,
+      weeklyHousing: 0,
+      weeklyCouncilTax: 0,
+      cashSavings: 0,
+      evidence: true,
+      accommodation: true,
+    });
+    draft.timeline.cashSavings = 50000;
+    expect(premiumErrors(draft)).toEqual({});
+    expect(premiumErrors({ ...draft, step: 5 })).toEqual({});
+    const checked = expectMaintenanceReadBack(draft, locale, {
+      applicationDate: '2026-10-01',
+      accommodation: true,
+    });
+    expect(checked.status).toBe('PASS');
+
+    draft.timeline.cashSavings = 0;
+    expect(premiumErrors(draft)).toEqual({
+      'family-maintenance-premium-family':
+        'benefits.maintenance.premiumFamilyError',
+      'family-maintenance-premium-carer':
+        'benefits.maintenance.premiumCarerError',
+    });
+    expect(maintenanceFinancial(draft, locale).status).toBe('UNKNOWN');
+  },
+);
+
 test('UK draft and share decoders reject invalid family maintenance answers', () => {
   const draft = createDraft();
   for (const familyMaintenance of [
