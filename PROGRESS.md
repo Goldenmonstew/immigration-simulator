@@ -2151,3 +2151,8 @@
 | 2883 | 删去一级来源表中 SRC-462 与 SRC-200 之间的空行，自 SRC-200 起的各行回到表格内；`parseRegister` 解析改前改后逐条相同（1,149 条快照、514 个 SRC 编号），一级来源节的 522 行全部在表格内。补任务 197 报告。 | `docs/SOURCES.md`、`docs/tasks/reports/197-uk-known-limits-2.md`、`PROGRESS.md` |
 | 2884 | 统筹决定：许可行改身份（主申请人与 dependant 互换）时也清空该行的 Tier 2 保留申请答案，与改路线同样处理，主申请人与 principal 共用 `episode` 分支的 `roleChanged` 清空项；身份不变时改该行其他字段照旧保留。补「先答是、改成 DEPENDANT 再改回 MAIN」的中英、本机草稿、`#s` 与 `#draft` 回归（主申请人、principal 各一条），结果与手动清空后相同；同步契约说明，任务报告补「第 1 轮收尾」。 | `apps/web/lib/questionnaire.ts`、`apps/web/test/uk-sw-settlement-191.test.tsx`、`docs/contracts.md`、`docs/tasks/reports/197-uk-known-limits-2.md`、`PROGRESS.md` |
 | 2885 | 按统筹归档的 DWP Decision Makers' Guide 第 23 章复核 PD-640：DMG 23052–23053、23180–23181、23184–23185 逐段核对并检索全章，没有一段直接写子女 enhanced disability premium 能否与 pensioner、enhanced pensioner、higher pensioner premium 同时适用；23053 的概括写法与 23181、23184 的结构指向不同读法，只能推断，仍为 `UNKNOWN`，代码未改。登记 SRC-812（GUIDANCE，archived），网页来源表同步补登地址，PD-640 写明核对的段落、检索范围与原因，补任务报告。 | `docs/SOURCES.md`、`apps/web/lib/sources.ts`、`docs/pending-details.md`、`docs/tasks/reports/197-uk-known-limits-2.md`、`PROGRESS.md` |
+## 2026-12-04 任务 201
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 2920 | 问卷页、结果页、对比页打开读不出的 `#s`／`#draft` 链接（格式不对、版本不符、被拒收）时，用现有状态提示的样式与位置说明这个分享链接无法读取，问卷另说明已改为显示空白问卷；问卷读取本机草稿被拒收时提示本机草稿无法读取、继续填写会覆盖它。读取规则与各页的回退行为不变；补英国、日本、美国三国问卷、结果、对比页与本机草稿的中英文回归（`#s`、`#draft` 各一组）。 | `apps/web/components/{questionnaire-shell,result-page,whatif-lab}.tsx`、`apps/web/app/uk/simulate/{form-kit,page}.tsx`、`apps/web/i18n/{zh-CN,en}.ts`、`apps/web/test/share-backup.test.tsx` |

@@ -27,6 +27,8 @@ type DisplayedPage<D> = ResultPageState<D> & {
   mock?: boolean;
   localCompareHash?: string;
   sharedCompareHash?: string;
+  // The link in the address shows neither a result nor a correction.
+  unreadable?: boolean;
 };
 type DisplayedScenario<D> = { hash: string; source?: D | string };
 
@@ -62,7 +64,7 @@ export function ResultPage<D extends CountryDraft, K>({
   const displayedScenario = useRef<DisplayedScenario<D>>(undefined);
   const displayedComparison = useRef<string>(undefined);
   const updateComparison = useCallback(
-    (next: ResultPageState<D>, source: D | string | null) => {
+    (next: DisplayedPage<D>, source: D | string | null) => {
       displayedComparison.current = localComparison(
         country,
         next,
@@ -112,17 +114,20 @@ export function ResultPage<D extends CountryDraft, K>({
           source,
           refresh ? 'refresh' : 'result',
         );
+        const unreadable =
+          typeof source === 'string' && !next.result && !next.correction;
         if (!refresh)
           displayedScenario.current = { hash, source: source ?? next.draft };
         if (refresh) {
           setPage((shown) => ({
             ...next,
+            unreadable,
             kept: shown?.kept,
             localCompareHash: shown?.localCompareHash,
             sharedCompareHash: shown?.sharedCompareHash,
           }));
         } else {
-          updateComparison(next, source);
+          updateComparison({ ...next, unreadable }, source);
         }
       }
     };
@@ -185,8 +190,16 @@ export function ResultPage<D extends CountryDraft, K>({
     [country, localCompareHash],
   );
 
-  const { draft, result, shared, backedUp, kept, mock, correction } =
-    page ?? {};
+  const {
+    draft,
+    result,
+    shared,
+    backedUp,
+    kept,
+    mock,
+    correction,
+    unreadable,
+  } = page ?? {};
   const principalResult = draft && country.principal?.(draft, locale);
   const scenarioHash = draft
     ? `#${shared ? 's' : 'draft'}=${encodeDraft(country, draft)}`
@@ -277,6 +290,11 @@ export function ResultPage<D extends CountryDraft, K>({
         </>
       ) : (
         <div className={styles.narrow}>
+          {unreadable && (
+            <p className={styles.notice} role="status">
+              {t('share.unreadable')}
+            </p>
+          )}
           <h1>{t('result.title')}</h1>
           <p>{correction ?? t('result.empty')}</p>
           <Link

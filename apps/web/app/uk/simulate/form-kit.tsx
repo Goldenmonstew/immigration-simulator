@@ -14,6 +14,7 @@ import type {
   ImmigrationEpisode,
   PersonTimeline,
 } from '@uk-immigration/engine';
+import type { TranslationKey } from '../../../i18n';
 import { useTranslation } from '../../../i18n/locale';
 import { countryPath } from '../../../lib/site-countries';
 import { punct } from '../../../i18n/punctuation';
@@ -70,6 +71,8 @@ export function useFormKit() {
   const [errors, setErrors] = useState<Errors>({});
   const [compactRoutes, setCompactRoutes] = useState(false);
   const [editHash, setEditHash] = useState<string>();
+  // Why the questionnaire opened blank: an unreadable link or saved draft.
+  const [notice, setNotice] = useState<TranslationKey>();
   const heading = useRef<HTMLHeadingElement>(null);
   // A saved draft that could not be read is kept until the user edits.
   const keepRejected = useRef(false);
@@ -105,6 +108,7 @@ export function useFormKit() {
           completed: false,
         };
         storeResultEdit(ukModule, hash, next);
+        setNotice(resumed || shared ? undefined : 'share.unreadableForm');
         dispatch({ type: 'restore', draft: next });
         setStorageAvailable(true);
       } else {
@@ -114,6 +118,7 @@ export function useFormKit() {
         if (next.completed && !restored.completed)
           setErrors(ukModule.validateStep(activePersonDraft(restored)));
         keepRejected.current = !!stored.rejected;
+        setNotice(stored.rejected ? 'form.draftUnreadable' : undefined);
         dispatch({ type: 'restore', draft: restored });
         setStorageAvailable(stored.available);
       }
@@ -265,6 +270,7 @@ export function useFormKit() {
     setReady,
     storageAvailable,
     editHash,
+    notice,
     screeningStopped,
     setStorageAvailable,
     errors,

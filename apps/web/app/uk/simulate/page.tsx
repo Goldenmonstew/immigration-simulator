@@ -26,6 +26,7 @@ export default function SimulatePage() {
     ready,
     storageAvailable,
     editHash,
+    notice,
     screeningStopped,
     errors,
     setErrors,
@@ -84,6 +85,11 @@ export default function SimulatePage() {
             <h1 ref={heading} tabIndex={-1}>
               {t(`step.${steps[active.step]}`)}
             </h1>
+            {notice && (
+              <p className={site.notice} role="status">
+                {t(notice)}
+              </p>
+            )}
             <p
               className={
                 storageAvailable

@@ -40,6 +40,7 @@ import {
 } from '../lib/storage';
 import { ukModule as uk } from '../lib/uk-module';
 import { countryPath } from '../lib/site-countries';
+import { unitedStatesSteps, type UsDraft } from '../lib/united-states-draft';
 import { unitedStatesModule as us } from '../lib/united-states-module';
 import { readWhatIfDraft, whatIfDraftHash } from '../lib/whatif';
 import nzLegacyInputs from './fixtures/new-zealand-legacy-inputs.json';
@@ -89,15 +90,17 @@ vi.mock('react', async (original) => {
     useMemo: (fn: () => unknown) => fn(),
   };
 });
+// Pages render in English unless a test switches the language.
+const language = vi.hoisted(() => ({ locale: 'en' as 'en' | 'zh-CN' }));
 vi.mock('../i18n/locale', async (original) => {
   const actual = await original<typeof import('../i18n/locale')>();
   const { t } = await import('../i18n');
   return {
     ...actual,
     useTranslation: () => ({
-      locale: 'en',
+      locale: language.locale,
       setLocale: () => {},
-      t: (key: Parameters<typeof t>[0]) => t(key, 'en'),
+      t: (key: Parameters<typeof t>[0]) => t(key, language.locale),
     }),
   };
 });
@@ -254,6 +257,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   for (const unmount of mounted) unmount();
+  language.locale = 'en';
   vi.useRealTimers();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
@@ -2362,6 +2366,238 @@ test.each([false, true])(
       remounted.settle();
       expect(pathway(remounted).summary).toContain(actual);
       expect(pathway(remounted).summary).not.toContain(planned);
+    }
+  },
+);
+
+// Task 201: each page says when a link or the saved draft cannot be read.
+type AnyCountry = CountryModule<CountryDraft, unknown>;
+const finishedJapan = (): JapanDraft => ({
+  ...jp.createDraft(),
+  completed: true,
+  simulationDate: '2026-11-21',
+  applicationDate: '2026-11-20',
+  stayStart: '2016-11-20',
+  permanentResidence: {
+    routes: [
+      {
+        route: 'general',
+        statusStart: '2018-11-01',
+        newStatusStart: '2018-11-01',
+      },
+    ],
+    evidence: {},
+  },
+  naturalisation: { routes: [], evidence: { livelihoodConfirmed: true } },
+});
+const finishedUs = (): UsDraft => ({
+  ...us.createDraft(),
+  completed: true,
+  simulationDate: '2026-11-21',
+  step: 10,
+  pathway: 'US-FAMILY',
+  family: { petitioner: 'lpr', relationship: 'spouse' },
+  admission: {
+    process: 'consular',
+    decisionOn: '2026-11-23',
+    petitionStatus: 'approved',
+    qualifyingBasis: 'cleared',
+    visaAtFiling: 'available',
+    visaAtDecision: 'available',
+    homeResidenceAtFiling: 'unmet',
+  },
+});
+const noticeCountries = [
+  {
+    country: uk as unknown as AnyCountry,
+    finished: otherDraft as () => CountryDraft,
+    questionnaire: () => mount(UkSimulatePage),
+  },
+  {
+    country: jp as unknown as AnyCountry,
+    finished: finishedJapan as () => CountryDraft,
+    questionnaire: () =>
+      mount(() =>
+        QuestionnaireShell({
+          country: jp,
+          steps: japanSteps,
+          children: () => null,
+        }),
+      ),
+  },
+  {
+    country: us as unknown as AnyCountry,
+    finished: finishedUs as () => CountryDraft,
+    questionnaire: () =>
+      mount(() =>
+        QuestionnaireShell({
+          country: us,
+          steps: unitedStatesSteps,
+          children: () => null,
+        }),
+      ),
+  },
+];
+// Malformed, from another version, and refused by the country's checks.
+function unreadableLinks(country: AnyCountry, draft: CountryDraft) {
+  const answers = country.storedAnswers?.encode(draft) ?? draft;
+  const link = (v: number, stored: object) =>
+    Buffer.from(
+      JSON.stringify({ country: country.id, v, draft: stored }),
+    ).toString('base64url');
+  return [
+    'not-a-link',
+    link(country.version + 1, answers),
+    link(country.version, { ...answers, step: -1 }),
+  ];
+}
+const statuses = (page: ReturnType<typeof mount>) =>
+  page
+    .find((element) => element.props.role === 'status')
+    .map((element) => element.props.children);
+function openComparisonView(country: AnyCountry) {
+  const route = WhatIfPageContent({ country });
+  const page = mount(() =>
+    (route.type as (props: typeof route.props) => ReactNode)(route.props),
+  );
+  page.settle();
+  const [comparison] = page.find((element) => element.type === WhatIfView);
+  page.unmount();
+  const view = mount(() =>
+    WhatIfView(comparison.props as Parameters<typeof WhatIfView>[0]),
+  );
+  view.settle();
+  return view;
+}
+
+test.each(['zh-CN', 'en'] as const)(
+  'the questionnaire says a #s or #draft link cannot be read and opens blank, and a valid link opens without it (UK, Japan, US, %s, task 201)',
+  (locale) => {
+    language.locale = locale;
+    const notice = t('share.unreadableForm', locale);
+    for (const { country, finished, questionnaire } of noticeCountries) {
+      location.pathname = countryPath(country.id, 'simulate');
+      for (const prefix of ['#s=', '#draft=']) {
+        for (const link of unreadableLinks(country, finished())) {
+          expect(
+            linkedResultDraft(country, prefix + link)?.draft,
+          ).toBeUndefined();
+          location.hash = prefix + link;
+          const page = questionnaire();
+          page.settle();
+          expect(statuses(page)).toEqual([
+            notice,
+            t('form.editResult', locale),
+          ]);
+          page.unmount();
+        }
+        const valid = prefix + encodeDraft(country, finished());
+        expect(linkedResultDraft(country, valid)?.draft).toBeDefined();
+        location.hash = valid;
+        const page = questionnaire();
+        page.settle();
+        expect(statuses(page)).toEqual([t('form.editResult', locale)]);
+        page.unmount();
+      }
+      expect(storage.size).toBe(0);
+    }
+  },
+);
+
+test.each(['zh-CN', 'en'] as const)(
+  'the result page says a #s link cannot be read, and a valid link shows its result without it (UK, Japan, US, %s, task 201)',
+  (locale) => {
+    language.locale = locale;
+    const notice = t('share.unreadable', locale);
+    for (const { country, finished } of noticeCountries) {
+      location.pathname = countryPath(country.id, 'result');
+      for (const link of unreadableLinks(country, finished())) {
+        expect(readPageResult(country, locale, link)).toEqual({});
+        location.hash = '#s=' + link;
+        const page = mount(() => ResultPage({ country }));
+        page.settle();
+        expect(statuses(page)).toEqual([notice]);
+        expect(
+          page.find(
+            (element) => element.props.children === t('result.empty', locale),
+          ),
+        ).toHaveLength(1);
+        page.unmount();
+      }
+      location.hash = '#s=' + encodeDraft(country, finished());
+      const page = mount(() => ResultPage({ country }));
+      page.settle();
+      expect(page.find((element) => element.type === ResultView)).toHaveLength(
+        1,
+      );
+      expect(statuses(page)).not.toContain(notice);
+      page.unmount();
+    }
+  },
+);
+
+test.each(['zh-CN', 'en'] as const)(
+  'the comparison page says a #s or #draft link cannot be read, and a valid link compares without it (UK, Japan, US, %s, task 201)',
+  (locale) => {
+    language.locale = locale;
+    const notice = t('share.unreadable', locale);
+    for (const { country, finished } of noticeCountries) {
+      location.pathname = countryPath(country.id, 'whatif');
+      for (const prefix of ['#s=', '#draft=']) {
+        for (const link of unreadableLinks(country, finished())) {
+          expect(readWhatIfDraft(country, prefix + link).draft).toBeUndefined();
+          location.hash = prefix + link;
+          const view = openComparisonView(country);
+          expect(statuses(view)).toEqual([notice]);
+          expect(
+            view.find(
+              (element) => element.props.children === t('whatif.empty', locale),
+            ),
+          ).toHaveLength(1);
+          view.unmount();
+        }
+        location.hash = prefix + encodeDraft(country, finished());
+        const view = openComparisonView(country);
+        expect(
+          view.find((element) => element.props.before !== undefined),
+        ).toHaveLength(1);
+        expect(statuses(view)).not.toContain(notice);
+        view.unmount();
+      }
+    }
+  },
+);
+
+test.each(['zh-CN', 'en'] as const)(
+  'the questionnaire says the saved draft cannot be read and keeps it until edited, and a readable draft opens without it (UK, Japan, US, %s, task 201)',
+  (locale) => {
+    language.locale = locale;
+    const notice = t('form.draftUnreadable', locale);
+    for (const { country, finished, questionnaire } of noticeCountries) {
+      location.pathname = countryPath(country.id, 'simulate');
+      const key = `${country.id}-immigration-draft-v${country.version}`;
+      const answers = country.storedAnswers?.encode(finished()) ?? finished();
+      for (const saved of [
+        '{broken',
+        JSON.stringify({ ...answers, step: -1 }),
+      ]) {
+        storage.set(key, saved);
+        expect(draftStorage(country)).toEqual({
+          draft: undefined,
+          available: true,
+          rejected: true,
+        });
+        const page = questionnaire();
+        page.settle();
+        expect(statuses(page)).toEqual([notice, t('form.saved', locale)]);
+        expect(storage.get(key)).toBe(saved);
+        page.unmount();
+      }
+      draftStorage(country, finished());
+      const page = questionnaire();
+      page.settle();
+      expect(statuses(page)).toEqual([t('form.saved', locale)]);
+      page.unmount();
     }
   },
 );

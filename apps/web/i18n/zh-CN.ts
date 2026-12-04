@@ -504,6 +504,10 @@ export const zhCN = {
   'share.manual': '无法自动复制，请手动复制下方链接。',
   'share.loaded': '已载入分享的情景，可修改输入',
   'share.viewing': '正在查看分享的情景，本机草稿未改动。',
+  'share.unreadable':
+    '这个分享链接无法读取（可能已被改动或来自不兼容的版本）。',
+  'share.unreadableForm':
+    '这个分享链接无法读取（可能已被改动或来自不兼容的版本），已改为显示空白问卷。',
   'share.backedUp':
     '原来的草稿已另存为“打开分享前的草稿”，可在“本机保存的情景”里载入。',
   'whatif.title': '情景实验室 · What-if',
@@ -567,6 +571,7 @@ export const zhCN = {
   'form.saved': '草稿自动保存在本机，输入不会上传。',
   'form.storageUnavailable':
     '无法使用本机存储。本次页面切换仍保留输入，但刷新或关闭页面后可能丢失。',
+  'form.draftUnreadable': '本机保存的草稿无法读取，继续填写会覆盖它。',
   'form.continue': '继续',
   'form.back': '返回',
   'form.results': '查看结果',

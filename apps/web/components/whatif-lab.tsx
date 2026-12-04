@@ -463,11 +463,14 @@ export function WhatIfView<D extends CountryDraft, K>({
   draft,
   target,
   resultHash = '',
+  linked,
 }: {
   country: CountryModule<D, K>;
   draft?: D;
   target?: WhatIfTarget;
   resultHash?: string;
+  // The address carries a scenario link.
+  linked?: boolean;
 }) {
   const { t, locale } = useTranslation();
   const page = draft && readPageResult(country, locale, draft);
@@ -477,6 +480,11 @@ export function WhatIfView<D extends CountryDraft, K>({
     return (
       <div className={site.narrow}>
         <h1>{t('whatif.title')}</h1>
+        {linked && !page?.correction && (
+          <p className={site.notice} role="status">
+            {t('share.unreadable')}
+          </p>
+        )}
         <p>{page?.correction ?? t('whatif.empty')}</p>
         <Link
           className={site.button}
@@ -541,14 +549,17 @@ function StoredWhatIfPage<D extends CountryDraft, K>({
     target?: WhatIfTarget;
     resultHash: string;
     snapshotHash?: string;
+    linked: boolean;
   }>();
   const loaded = useRef<CountryModule<D, K> | undefined>(undefined);
   useEffect(() => {
     const open = (hash: string) => {
       const url = new URL(window.location.href);
+      const params = new URLSearchParams(hash.slice(1));
       setPage({
         hash,
         ...readWhatIfDraft(country, hash),
+        linked: params.has('s') || params.has('draft'),
         target: takeWhatIfTarget(
           country.id,
           parseWhatIfFocus(
@@ -586,6 +597,7 @@ function StoredWhatIfPage<D extends CountryDraft, K>({
           draft={page.draft}
           target={page.target}
           resultHash={page.resultHash}
+          linked={page.linked}
         />
       ) : (
         <p role="status">{t('result.loading')}</p>
