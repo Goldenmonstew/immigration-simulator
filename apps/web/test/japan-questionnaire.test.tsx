@@ -5570,6 +5570,53 @@ test.each(['deemed', 'permit'] as const)(
   },
 );
 
+// The trip says the permit lapsed, while the ordinary permit record shows it
+// valid on return. The engine finds this only from the route's record.
+function contradictedPermitDraft(): JapanDraft {
+  const base = covidLandingDraft('permit');
+  const { departed, returned } = base.trips[0];
+  return {
+    ...base,
+    reentry: [{
+      route: 'ordinary',
+      departureOn: departed,
+      returnOn: returned,
+      stayIndefinite: true,
+      visits: 'multiple',
+      permitVoided: false,
+      permit: { effectiveOn: '2021-10-01', expiresOn: '2022-06-01', extensionApproved: false },
+    }],
+  };
+}
+
+test('Japan removing permanent residence fills no landing while the ordinary permit record contradicts the trip', () => {
+  stubLocalStorage();
+  let draft = contradictedPermitDraft();
+  const update = (patch: Partial<JapanDraft>) => {
+    draft = { ...draft, ...patch };
+  };
+  const locales = ['en', 'zh-CN'] as const;
+  const ids = ['jp.nat.general', 'jp.reentry.ordinary'];
+  const before = locales.map((locale) => jp.run(draft, locale));
+  const notices = ['Check both records', '请核对两处记录'];
+  locales.forEach((locale, i) => {
+    const returned = covidPathway(before[i], 'jp.reentry.ordinary')!.checks.find(
+      ({ id }) => id === 'jp.reentry.return-continuity',
+    )!;
+    expect(returned.status).toBe('UNKNOWN');
+    expect(returned.explanation).toContain(notices[i]);
+  });
+  toggleRoute(draft, update, 'jp-route-pr-general', false);
+  expect(draft.trips[0].newLandingOn).toBeUndefined();
+  expect(draft.trips[0].covidReentry).toEqual(contradictedPermitDraft().trips[0].covidReentry);
+  locales.forEach((locale, i) => {
+    const result = jp.run(draft, locale);
+    for (const id of ids) expect(covidPathway(result, id)).toEqual(covidPathway(before[i], id));
+  });
+  const local = readBackJapanDraft(draft);
+  expect(local.trips[0].newLandingOn).toBeUndefined();
+});
+
 test('Japan COVID re-entry leaves SRC-805 off a short return on the original permit', () => {
   const departed = '2020-03-01';
   const returned = '2020-06-01';

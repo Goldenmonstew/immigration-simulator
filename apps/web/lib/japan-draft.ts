@@ -351,7 +351,7 @@ function japanCovidHistoryTrips(draft: JapanDraft) {
     // As in the assessment, only agreeing answers for the trip infer a landing.
     return {
       trip: resolved,
-      infersLanding: !japanTripConflicts(trip, matches).length,
+      infersLanding: () => !japanTripConflicts(draft, trip, matches).length,
     };
   });
 }
@@ -367,7 +367,7 @@ export function japanCovidHistoryRows(draft: JapanDraft): boolean[] {
 export function withJapanCovidLanding(draft: JapanDraft): JapanDraft {
   if (draft.tripsForReentryOnly || japanHasCovidPrRoute(draft)) return draft;
   const landings = japanCovidHistoryTrips(draft).map((covered) =>
-    covered?.infersLanding
+    covered?.infersLanding()
       ? japanCovidVisaLandingOn(covered.trip, draft.simulationDate)
       : undefined,
   );
