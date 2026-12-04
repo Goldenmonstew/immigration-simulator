@@ -4998,24 +4998,58 @@ test.each([
   expect(spouse(linked)).toEqual(spouse(draft));
 });
 
-test('Japan COVID re-entry reports an ordinary permit conflicting with the known stay expiry', () => {
-  const departed = '2019-12-29';
-  const draft = covidReentryDraft();
-  draft.trips[0] = {
-    ...draft.trips[0],
-    departed,
-    stayExpiry: '2019-12-31',
-    renewalPending: false,
-    covidReentry: { ...covidConfirmation, forDepartureOn: departed, permitExpiredOn: '2020-01-15' },
-  };
-  expect(form(draft)).toContain('jp-trips-0-covidReentry-permitExpiredOn');
-  expect(jp.validateStep(draft)).toEqual({});
-  expect(covidPrCheck(draft)).toBe('UNKNOWN');
-  expect(jp.run(draft, 'en').columns[0].pathways[0].summary).toContain('Check your departure date and the expiry shown on the permit');
-  const linked = linkedResultDraft(jp, '#s=' + encodeDraft(jp, draft))?.draft;
-  assert(linked);
-  expect(covidPrCheck(linked)).toBe('UNKNOWN');
-});
+test.each([
+  ['pre-break start', '2017-06-01', '2023-06-01', '2023-04-30', '2027-06-01', 'UNKNOWN', undefined],
+  ['return-date start', '2020-04-01', '2020-04-01', '2020-03-20', '2029-01-01', 'UNKNOWN', undefined],
+  ['enough stay since return', '2020-04-01', '2020-04-01', '2020-03-20', '2030-04-01', 'MET', '2030-04-01'],
+  ['late visa application', '2023-06-01', '2023-06-01', '2023-05-01', '2029-01-01', 'NOT_MET', '2033-06-01'],
+] as const)(
+  'Japan COVID re-entry reports an ordinary permit conflicting with the known stay expiry (%s)',
+  (_, stayStart, returned, visaAppliedOn, simulationDate, expected, earliest) => {
+    const departed = '2019-12-29';
+    const draft = { ...covidReentryDraft(), stayStart, simulationDate };
+    const covidReentry = {
+      ...covidConfirmation,
+      forDepartureOn: departed,
+      forReturnOn: returned,
+      permitExpiredOn: '2020-01-15',
+      visaAppliedOn,
+    };
+    draft.trips[0] = {
+      ...draft.trips[0],
+      departed,
+      returned,
+      stayExpiry: '2019-12-31',
+      renewalPending: false,
+      covidReentry,
+    };
+    form(draft);
+    for (const name of ['visaReturn', 'permitExpiredOn', 'visaAppliedOn'])
+      expect(fields.has('jp-trips-0-covidReentry-' + name)).toBe(true);
+    expect(jp.validateStep(draft)).toEqual({});
+    const shared = encodeDraft(jp, draft);
+    const linkedDrafts = ['#s=', '#draft='].map((prefix) => {
+      const linked = linkedResultDraft(jp, prefix + shared)?.draft;
+      assert(linked);
+      expect(linked.trips[0].covidReentry).toEqual(covidReentry);
+      return linked;
+    });
+    for (const locale of ['en', 'zh-CN'] as const) {
+      const result = jp.run(draft, locale);
+      const path = result.columns[0].pathways.find(({ id }) => id === 'jp.pr.general')!;
+      const continuity = path.checks.find(({ id }) => id === 'jp.pr.continuous-stay')!;
+      expect(continuity.status).toBe(expected);
+      expect(path.timeEarliestDate).toBe(earliest);
+      expect(path.summary).toContain(locale === 'en'
+        ? 'Check your departure date and the expiry shown on the permit'
+        : '请核对出境日及证件上的届满日');
+      expect(path.summary).not.toContain(locale === 'en'
+        ? 'Enter the missing permit expiry or visa application date'
+        : '请补填缺少的许可届满日或签证申请日');
+      for (const linked of linkedDrafts) expect(jp.run(linked, locale)).toEqual(result);
+    }
+  },
+);
 
 test('Japan COVID re-entry questions and shares bind confirmations to the original trip', () => {
   let draft = covidReentryDraft();

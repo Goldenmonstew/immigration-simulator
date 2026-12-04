@@ -190,3 +190,30 @@
 ### 4. 发现与建议
 
 依照任务 189 起的分享设计，适用的永住路径保留时，链接可携带特例答复及其绑定日期。评估按当前行程核对日期，恢复原日期后可重新使用答复。
+
+## 审核修正（review193-5）
+
+### 1. 做了什么
+
+**建议的 commit** · `Fix: 修正返日起算时许可届满日冲突的永住结果（review193-5）`
+
+- 依据 SRC-116 Q58、Q60–61 和 SRC-805 第 1 页正文及对象段，返日起算、两项日期已填且许可届满日与已知记录冲突时，若中断前在留可能改变结论，连续在留为 `UNKNOWN`，时间条件的最早日期留空，并提示核对证件。返日后在留已达标或签证申请日已排除特例时，照常判定。更新 PD-635。
+- 审核复现从 `2020-04-01` 返日起算时，连续在留从 `NOT_MET` 改为 `UNKNOWN`，原显示的 `2030-04-01` 留空。扩充现有冲突回归，覆盖中断前起算、返日起算、返日后年限已足和签证申请超期。核对中英文结果、最早日期、核对提示以及 `#s`、`#draft` 两种分享入口的回读结果和原绑定日期。
+- 本组文件为 `packages/engine/src/japan.ts`、`apps/web/test/japan-questionnaire.test.tsx`、`docs/pending-details.md`、`docs/tasks/reports/193-jp-covid-reentry.md`、`PROGRESS.md` 第 2826 条。
+
+### 2. 怎么验证的
+
+- `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 通过。Vitest 通过 12,909 项、跳过 1 项，仓库脚本通过 34 项。
+- `pnpm --filter web exec vitest run --maxWorkers=4 test/japan-questionnaire.test.tsx -t 'COVID re-entry'` 通过 31 项。修复前，新增的返日起算用例复现 `NOT_MET`。
+- 从 `origin/main` 的 `1d5f9c96` 重新生成 20 组旧草稿和链接。直接评估、旧草稿回读以及 `#s`、`#draft` 两种入口的中英文完整结果均与主线一致。
+- `pnpm --filter web... --workspace-concurrency=1 build` 通过，生成 84 个静态页面，日本问卷页和结果页的导出 HTML 均存在且非空。
+- 复核 SRC-116 Q58、Q60–61 与 SRC-805 第 1 页，两份已归档快照的 SHA-256 均与来源登记一致。
+- `git diff --check` 和 `node scripts/check-sensitive.mjs --all` 通过。
+
+### 3. 没做或没验证的
+
+暂存、提交、浏览器验收和 E2E 由统筹执行。本轮复用已归档来源。
+
+### 4. 发现与建议
+
+无额外发现。
