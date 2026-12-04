@@ -37,6 +37,7 @@ import {
   changedJapanAnswer,
   hasJapanResidenceRoute,
   japanCovidHistoryRows,
+  japanCovidTrips,
   japanDepartureStatus,
   japanSteps,
   datedJapanAnswers,
@@ -200,8 +201,14 @@ function JapanStep({ draft: stored, errors, update: save }: StepProps) {
     draft.step === 3 && !japanRevocationExclusion(activePrEvidence)
       ? japanRevocationAnswersAsOf(activePrEvidence, draft)
       : activePrEvidence;
-  const { trips, reentry } = shareJapanTripAnswers(
+  const { trips } = shareJapanTripAnswers(
     active.trips,
+    active.reentry,
+    draft.simulationDate,
+  );
+  // Routes show the answers the assessment and the step check read.
+  const { reentry } = shareJapanTripAnswers(
+    japanCovidTrips(active, 'assessment'),
     active.reentry,
     draft.simulationDate,
   );
