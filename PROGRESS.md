@@ -2159,3 +2159,10 @@
 | 2921 | 全部国家问卷与对比页的日期输入加 `max`，年份限为四位：共享常量 `MAX_DATE`（9999-12-31，与 `validDate` 并列），美国的月份输入取 9999-12，爱尔兰的日期时间输入取 9999-12-31T23:59，数字与文本输入不变；读取规则不变。补遍历 12 国问卷各步（新草稿与各游戏角色草稿）与对比页的渲染回归，另补只在部分答案下出现的日期列表、带备选项的日期、月份、日期时间输入与对比页控件。报告写明各国读取五位年份日期的现有行为。 | `apps/web/lib/questionnaire.ts`、`apps/web/app/*/simulate/*`、`apps/web/app/*/whatif/controls.tsx`、`apps/web/test/date-input-max.test.tsx`、任务 201 报告 |
 | 2922 | 统筹修正：读不出的 `#s`／`#draft` 链接使问卷改为空白时，状态行不再写"正在编辑这份结果"，改按普通问卷的现有逻辑显示（存储可用时为"草稿自动保存在本机，输入不会上传"），读不出的提示照旧；合法链接照旧显示"正在编辑这份结果"，读取规则不变。问卷回归改为英国、日本、美国中英文各一条。 | `apps/web/components/questionnaire-shell.tsx`、`apps/web/app/uk/simulate/page.tsx`、`apps/web/test/share-backup.test.tsx`、任务 201 报告 |
 | 2923 | 统筹修正：链接读不出、问卷改为空白时，状态行改用新文案键 `form.saveOnResults`，只陈述实际保存方式：「点击「查看结果」后，填写的内容会保存为本机草稿。」（英文同义），不再写"草稿自动保存在本机"；存储不可用时照旧显示存储不可用的提示。"草稿自动保存在本机"与"正在编辑这份结果"的其他用法不变，读取规则不变。改写上一笔的 6 项问卷回归。 | `apps/web/i18n/{zh-CN,en}.ts`、`apps/web/components/questionnaire-shell.tsx`、`apps/web/app/uk/simulate/page.tsx`、`apps/web/test/share-backup.test.tsx`、任务 201 报告 |
+
+## 2026-12-04 任务 200
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 2910 | 统筹决定：许可行的起始日（`validFrom`）改动时也清空该行的 Tier 2 保留申请答案（`retainedTier2Application`），与改路线、改身份同样处理，主申请人与 principal 共用 `episode` 分支；保留申请题的提示照旧写明这段许可的起止日。只改结束日、递交日或该行其他字段（包括再次填入同一起始日）照旧保留。补「先答是、再改起始日」的中英、本机草稿、`#s` 与 `#draft` 回归（主申请人、principal 各一条），结果与手动清空后相同，提示显示新的起止日；另补只改结束日保留答案的回归。同步契约说明。 | `apps/web/lib/questionnaire.ts`、`apps/web/test/uk-sw-settlement-191.test.tsx`、`docs/contracts.md`、`PROGRESS.md` |
+| 2911 | 按 brief 在线只读核对 PD-640：legislation.gov.uk 上 SI 2000/2629 原文（made）reg. 2(c)(i) 的 para. 6(2) 与 regs. 3–5 给 Housing Benefit、Council Tax Benefit、JSA 写入的对应条文都只写 “in respect of a person”，没有出现 child 或 young person，Explanatory Note 也没有提到 pensioner premium 或子女；DMG 23180–23181 标注的 Memo DMG 3/22 已从 gov.uk 移除（已并入 DMG 各章），06/25 只以 PDF 发布，未获下载授权，没有打开。没有官方文字明确写到子女一项，仍为 `UNKNOWN`，代码未改，未登记新来源；PD-640 补核对的文件与条款，补任务报告。 | `docs/pending-details.md`、`docs/tasks/reports/200-uk-known-limits-3.md`、`PROGRESS.md` |
