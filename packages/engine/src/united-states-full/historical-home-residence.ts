@@ -185,7 +185,7 @@ export function historicalHomeResidence(
     if (srcId === 'SRC-800') return on >= law.federalMedicalServiceFrom;
     if (srcId === 'SRC-801') return on >= law.dhsFrom;
     if (srcId === 'SRC-802') {
-      if (locator.startsWith('37 FR 8099'))
+      if (locator.startsWith('37 FR 8099') || locator.startsWith('37 FR 8117'))
         return on >= law.firstSkillsListFrom;
       if (locator.startsWith('37 FR 17470'))
         return on >= law.consularCountryRuleClarifiedFrom;

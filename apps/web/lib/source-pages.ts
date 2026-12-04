@@ -1609,6 +1609,10 @@ export const sourcePages: Record<
       'https://www.govinfo.gov/content/pkg/FR-1972-04-25/pdf/FR-1972-04-25.pdf#page=49',
     ],
     [
+      /^37 FR 8117\b/,
+      'https://www.govinfo.gov/content/pkg/FR-1972-04-25/pdf/FR-1972-04-25.pdf#page=67',
+    ],
+    [
       /^37 FR 17470\b/,
       'https://www.govinfo.gov/content/pkg/FR-1972-08-29/pdf/FR-1972-08-29.pdf#page=18',
     ],

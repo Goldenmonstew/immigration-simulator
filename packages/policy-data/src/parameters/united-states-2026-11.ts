@@ -675,6 +675,7 @@ export const unitedStatesFullSources = {
     ),
     source('SRC-802', '37 FR 7156; former 22 CFR 41.65(b)'),
     source('SRC-802', '37 FR 8099; first Exchange-Visitor Skills List'),
+    source('SRC-802', '37 FR 8117 (PDF p67); first Skills List effective date'),
     source('SRC-802', '37 FR 17470–17471; former 22 CFR 41.65(b)–(c)'),
     source(
       'SRC-803',
@@ -1280,9 +1281,9 @@ export const unitedStatesFull2026_11 = {
     ),
     historicalHomeResidence: parameter(
       {
-        // SRC-796 §2; SRC-802, 37 FR 8099; SRC-797 §601(c), (f) and §307(q).
+        // SRC-796 §2; SRC-802, 37 FR 8117 (PDF p67); SRC-797 §601(c), (f) and §307(q).
         limitedScopeFrom: '1970-04-07',
-        firstSkillsListFrom: '1972-04-25',
+        firstSkillsListFrom: '1972-05-25',
         medicalScopeFrom: '1977-01-10',
         // SRC-653 §109(c), 75 Stat. 535 (p9).
         legacyExchangeActYear: 1948,

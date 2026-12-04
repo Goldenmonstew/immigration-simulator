@@ -100,3 +100,26 @@
 - 同时评估两版的条件是签发日未定，且日期下界落在 10949 期间。日期下界早于 10949 的旧历史场景沿用既有处理。
 - 10998 的生效日范围继续沿用 PD-235 的个案确认流程。国务院 10998 签证签发公告也写明生效日持有效签证者不受公告限制，可单独复核 PD-235。 [国务院 10998 签发公告](https://travel.state.gov/en/newsroom/visas/2026/suspension-of-visa-issuance-to-foreign-nationals-to-protect-the-security-of-the-united-states.html)
 - 多元化移民过渡例外仅登记覆盖限制。通过通用领事或调整身份入口填报这种历史申请时，仍会按一般规则评估。
+
+## 审核修正（review192-2）
+
+### 1. 做了什么
+
+- **建议的 commit `Fix: 校正首版技能清单生效日（review192-2）`**。首版 Skills List 自 1972-05-25 生效。SRC-802 保留 37 FR 8099（PDF p49）的清单起始页，并补上 37 FR 8117（PDF p67）的生效条款。回归验证清单生效前取得 J 身份时，旧答项留在本机且不随链接发送。生效后区分已列入、明确未列入和缺答。文件为 `packages/policy-data/src/parameters/united-states-2026-11.ts`、`packages/engine/src/united-states-full/historical-home-residence.ts`、`packages/engine/test/united-states-full.test.ts`、`apps/web/i18n/countries/united-states-form.ts`、`apps/web/lib/source-pages.ts`、`apps/web/test/united-states.test.tsx`、`apps/web/test/__snapshots__/source-page-links.test.ts.snap`、`docs/SOURCES.md`、`PROGRESS.md` 第 2807 条。 [清单起始页](https://www.govinfo.gov/content/pkg/FR-1972-04-25/pdf/FR-1972-04-25.pdf#page=49) · [生效条款](https://www.govinfo.gov/content/pkg/FR-1972-04-25/pdf/FR-1972-04-25.pdf#page=67)
+- **建议的 commit `Fix: 修正 10998 公告的生效日适用范围（review192-2）`**。确认生效时在美国境内或持有效美国签证，10998 单独评估及双版评估中的该分支均为 `MET`。不能确认范围或例外时保留 `UNKNOWN`。依据 SRC-280 §6(a) p10 及国务院签证签发说明，更新 PD-235／630。文件为 `packages/engine/src/united-states-full/admission.ts`、`packages/engine/test/united-states-full.test.ts`、`apps/web/i18n/countries/united-states-form.ts`、`apps/web/test/united-states.test.tsx`、`docs/pending-details.md`、`PROGRESS.md` 第 2808 条。 [10998 §6(a)](https://www.govinfo.gov/content/pkg/FR-2025-12-19/pdf/2025-23570.pdf#page=10) · [国务院签证签发说明](https://travel.state.gov/en/newsroom/visas/2026/suspension-of-visa-issuance-to-foreign-nationals-to-protect-the-security-of-the-united-states.html)
+- **建议的 commit `Fix: 比较 10949 生效日前后的未定签发条件（review192-2）`**。签发日期未定且下界早于 2025-06-09 时，问卷显示 10949 答项，链接采用同一显隐判断。结果同时说明生效日前及 10949 适用期间的条件。两种情况均通过时为 `MET`，结论不同或有一项待确认时为 `UNKNOWN`。依据 SRC-281 §8 p8，更新 PD-236，政策页同步说明两项公告修正。文件为 `packages/engine/src/united-states-full/admission.ts`、`packages/engine/test/united-states-full.test.ts`、`apps/web/i18n/countries/united-states.ts`、`apps/web/test/united-states.test.tsx`、`docs/pending-details.md`、`docs/tasks/reports/192-us-historical-rules.md`、`PROGRESS.md` 第 2809 条。共享文件按对应区块暂存。 [10949 §8](https://www.govinfo.gov/content/pkg/FR-2025-06-10/pdf/2025-10669.pdf#page=8)
+
+### 2. 怎么验证的
+
+- `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 通过。共 12,951 项测试通过，另有 1 项引擎测试按套件配置跳过。`pnpm build` 通过，生成美国问卷、政策及结果页。`git diff --check` 与 `node scripts/check-sensitive.mjs --all` 通过。
+- 从 `git archive origin/main`（`1d5f9c96`）运行 `<scratchpad>` 的回读测试，以主线代码生成 60 组旧草稿和分享链接，在当前版本以中英文对照 240 次。42 组完整结果一致。12 组仅排除入境公告检查及其汇总字段，另 6 组仅排除历史 212(e) 检查及其汇总字段，其余结果一致。
+- 美国来源链接基线从 221 条增至 222 条，新增条目直达 37 FR 8117（PDF p67）。复核 SRC-802 首版 Skills List、SRC-280 和 SRC-281 的已有 PDF 快照，SHA-256 均与登记一致。
+
+### 3. 没做或没验证的
+
+- Git 暂存、提交及浏览器 e2e 由统筹执行。国务院 10998 签发说明已核对官方正文，文件直连下载返回 HTTP 403。本轮复用已归档的 Federal Register 快照。
+
+### 4. 发现与建议
+
+- 签发日期未定且下界早于 10949 时，本轮比较无公告限制与 10949 两个阶段。跨至 10998 的条件由下界落在 10949 期间或填入对应签发日期时的评估覆盖。
+- 按既定设计，历史 212(e) 证据随链接带确认日期，日期改动后由引擎核对绑定。缺少 J 身份日期时，技能清单答项及部分豁免服务答项仍可填写和分享，相应事由或豁免资格需补齐身份日期后核实。多元化移民过渡例外仍按 PD-526 登记为覆盖限制。

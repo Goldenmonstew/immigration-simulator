@@ -784,7 +784,10 @@ export function entrySuspensionVersions(
 ): EntrySuspensionVersion[] {
   const on = entrySuspensionDate(request);
   if (on >= v.entrySuspension.value.effective) return ['entrySuspension'];
-  if (on < v.entrySuspension10949.value.effective) return [];
+  // SRC-281 §8: with no issuance date, a pre-10949 lower bound can
+  // still lead to issuance under 10949.
+  if (on < v.entrySuspension10949.value.effective)
+    return request.admission?.decisionOn ? [] : ['entrySuspension10949'];
   // SRC-280 §§6(c), 10: a lower bound in the 10949 window does not
   // rule out issuance under 10998 when the decision date is still open.
   return request.admission?.decisionOn
@@ -806,15 +809,10 @@ function entrySuspensionCheck(request: UsFullRequest) {
         true,
         s.entrySuspension,
         undefined,
-        a?.decisionOn
-          ? [
-              `签证核准早于公告生效日 ${effective}，不适用。`,
-              `The visa decision is before the proclamation takes effect on ${effective}, so it does not apply.`,
-            ]
-          : [
-              '按目前填写的日期，本次评估沿用此前规则。',
-              'Based on the dates entered so far, this assessment applies the earlier rules.',
-            ],
+        [
+          `签证核准早于公告生效日 ${effective}，不适用。`,
+          `The visa decision is before the proclamation takes effect on ${effective}, so it does not apply.`,
+        ],
         'NOT_APPLICABLE',
       ),
       applicable: false,
@@ -822,6 +820,22 @@ function entrySuspensionCheck(request: UsFullRequest) {
   const first = entrySuspensionUnder(a, version);
   if (!later) {
     const { proclamation } = v[version].value;
+    const firstEffective = v.entrySuspension10949.value.effective;
+    if (entrySuspensionDate(request) < firstEffective) {
+      return check(
+        'ENTRY-SUSPENSION',
+        `公告入境暂停（Proclamation ${proclamation}）`,
+        `Entry suspension under Proclamation ${proclamation}`,
+        first.answer === true ? true : undefined,
+        s[version],
+        first.pending ? ['PD-236', first.pending] : 'PD-236',
+        [
+          `签发日期待定。若在 ${firstEffective} 前签发，则不受这两份公告限制。若在 ${firstEffective} 当日或之后、10949 适用期间签发，${first.detail[0]}`,
+          `The visa issuance date is unknown. If issued before ${firstEffective}, neither proclamation restricts issuance. If issued on or after ${firstEffective} while 10949 applies, the following applies. ${first.detail[1]}`,
+        ],
+        'NOT_APPLICABLE',
+      );
+    }
     return check(
       'ENTRY-SUSPENSION',
       `公告入境暂停（Proclamation ${proclamation}）`,
@@ -874,11 +888,14 @@ function entrySuspensionUnder(
         : a?.entrySuspensionException
       : undefined;
   const scope = exception === 'in-us-or-visa-at-effective-date';
+  // SRC-281 §4(a) and SRC-280 §6(a) both require presence outside the
+  // United States and no valid visa at the applicable effective date.
+  const scopeClause = historical ? '§4(a)' : '§6(a)';
   const pending = exception === 'national-interest-pending';
   const answer: Answer =
     covered === false
       ? true
-      : covered !== true || pending || (scope && !historical)
+      : covered !== true || pending
         ? undefined
         : scope || exception === 'exception-applies'
           ? true
@@ -897,15 +914,10 @@ function entrySuspensionUnder(
             'You are not a national of a listed country and are not using travel documents issued or endorsed by the Palestinian Authority for this trip to the United States.',
           ]
       : scope
-        ? historical
-          ? [
-              '生效时身处美国境内或持有有效美国签证，因而不属于 §4(a) 的暂停范围。',
-              'Being in the United States or holding a valid U.S. visa at the effective date puts the applicant outside the scope of the suspension under §4(a).',
-            ]
-          : [
-              '公告只适用于生效日身处美国境外且没有有效签证的人，未写明此后另行申请移民签证时是否适用。须由领馆个案确认。',
-              'The proclamation applies to people outside the United States without a valid visa on the effective date. It does not say whether it applies to a later immigrant visa application. The consulate must confirm this for your case.',
-            ]
+        ? [
+            `生效时身处美国境内或持有有效美国签证，因而不属于 ${scopeClause} 的暂停范围。`,
+            `Being in the United States or holding a valid U.S. visa at the effective date puts the applicant outside the scope of the suspension under ${scopeClause}.`,
+          ]
         : pending
           ? [
               '司法部长或国务卿的个案国家利益例外仍待决定。',
@@ -932,12 +944,7 @@ function entrySuspensionUnder(
                 ];
   return {
     answer,
-    pending:
-      historical && answer === undefined
-        ? 'PD-630'
-        : scope && !historical
-          ? 'PD-235'
-          : undefined,
+    pending: historical && answer === undefined ? 'PD-630' : undefined,
     detail,
   };
 }

@@ -4,6 +4,7 @@ const { skillsListFrom, years } =
   unitedStatesFull2026_11.values.homeResidence.value;
 const suspension10949 =
   unitedStatesFull2026_11.values.entrySuspension10949.value;
+const suspension10998 = unitedStatesFull2026_11.values.entrySuspension.value;
 const historic212e =
   unitedStatesFull2026_11.values.historicalHomeResidence.value;
 
@@ -932,8 +933,8 @@ const messages = {
     'National of a country listed in Proclamation 10998',
   ],
   'us.field.entrySuspensionException': [
-    '适用的公告例外',
-    'Exception under the proclamation',
+    'Proclamation 10998 的适用范围与例外',
+    'Scope and exceptions under Proclamation 10998',
   ],
   'us.field.entrySuspension10949Exception': [
     'Proclamation 10949 的适用范围与例外',
@@ -1286,8 +1287,8 @@ const messages = {
     'Include direct or indirect funding of all or part of the program by a U.S. government agency or the government of the country of nationality or last residence. For J-2, answer for the corresponding J-1 program.',
   ],
   'us.hint.historicalListedSkill': [
-    `第一版技能清单于 ${historic212e.firstSkillsListFrom} 发布。按入境或取得 J 身份时对应国别及领域的当期清单回答，无法核实时留空。`,
-    `The first Skills List was published on ${historic212e.firstSkillsListFrom}. Use the country and field on the list applicable at admission or acquisition of J status. Leave this blank if you cannot verify it.`,
+    `第一版技能清单自 ${historic212e.firstSkillsListFrom} 生效。按入境或取得 J 身份时对应国别及领域的当期清单回答，无法核实时留空。`,
+    `The first Skills List took effect on ${historic212e.firstSkillsListFrom}. Use the country and field on the list applicable at admission or acquisition of J status. Leave this blank if you cannot verify it.`,
   ],
   'us.hint.historicalGraduateMedicalTraining': [
     `医学培训事由自 ${historic212e.medicalScopeFrom} 起适用。教学、观察或研究等是否涉及医学培训无法核实时，请留空。`,
@@ -1306,8 +1307,8 @@ const messages = {
     'Listed countries: Afghanistan, Angola, Antigua and Barbuda, Benin, Burkina Faso, Burma, Burundi, Chad, Republic of the Congo, Cote d’Ivoire, Cuba, Dominica, Equatorial Guinea, Eritrea, Gabon, The Gambia, Haiti, Iran, Laos, Libya, Malawi, Mali, Mauritania, Niger, Nigeria, Senegal, Sierra Leone, Somalia, South Sudan, Sudan, Syria, Tanzania, Togo, Tonga, Turkmenistan, Venezuela, Yemen, Zambia, Zimbabwe. Also choose “Yes” if you are using travel documents issued or endorsed by the Palestinian Authority for this trip to the United States. Answer for yourself; accompanying family members may have a different nationality, documents or exception and are assessed separately. Only membership of the list is asked, not your nationality. The answer stays on this device and in any share link you copy yourself.',
   ],
   'us.hint.entrySuspensionException': [
-    '公告的例外与不适用情形：§6(b)(i) 美国永久居民；§6(b)(ii) 双重国籍，以非受限国护照出行；§6(b)(iii) 持有效的 A-1、A-2、C-2、C-3、G-1 至 G-4、NATO-1 至 NATO-6 非移民签证出行，只适用于以这些签证出行，不适用于另办的移民签证；§6(b)(iv) 赴美参加世界杯、奥运会或国务卿认定的其他大型体育赛事的运动员、运动队成员、教练、必要支持人员及其直系亲属；§6(b)(v) 美国政府雇员特殊移民签证（INA 101(a)(27)(D)）；§6(b)(vi) 在伊朗受迫害的少数族裔或宗教少数群体的移民签证；§6(d)–(f) 已获司法部长、国务卿或国土安全部长的个案国家利益例外；§8(d) 已获美国庇护或已作为难民入境。符合任一项选“有适用的例外”，只记录是否有，不记录是哪一项。亲属移民签证已不再整体例外。§8(c) 只保护生效日前已签发的签证本身不被撤销，不是另办移民签证的例外。公告生效时身处美国境内或持有任何有效美国签证（包括 B 签等非移民签证），现在另办领馆移民签证，又没有上面任何一项例外时，选第三项，结论待领馆确认；同时符合上面某项例外时选“有适用的例外”。',
-    'Exceptions and exclusions in the proclamation: §6(b)(i) U.S. lawful permanent residents; §6(b)(ii) dual nationals travelling on a passport of a country not listed; §6(b)(iii) travelling on a valid A-1, A-2, C-2, C-3, G-1 to G-4 or NATO-1 to NATO-6 nonimmigrant visa, which covers travel on that visa only, not a separate immigrant visa; §6(b)(iv) an athlete or member of an athletic team, including coaches, necessary support staff and immediate relatives, travelling for the World Cup, the Olympics or another major sporting event the Secretary of State determines; §6(b)(v) special immigrant visas for U.S. Government employees (INA 101(a)(27)(D)); §6(b)(vi) immigrant visas for ethnic and religious minorities facing persecution in Iran; §6(d)–(f) a case-by-case national interest exception granted by the Attorney General, the Secretary of State or the Secretary of Homeland Security; §8(d) people granted asylum by the United States or refugees already admitted. If any applies, choose “An exception applies”; only that one applies is recorded, not which. Family-based immigrant visas are no longer a general exception. §8(c) protects only a visa issued before the effective date from being revoked; it is not an exception for a separate immigrant visa. If you were in the United States or held any valid U.S. visa (including a nonimmigrant visa such as a B visa) when the proclamation took effect, are now applying for an immigrant visa through a consulate, and none of the above applies, choose the third option; the consulate must confirm the outcome. If one of the above also applies, choose “An exception applies”.',
+    `公告的例外与不适用情形：§6(b)(i) 美国永久居民；§6(b)(ii) 双重国籍，以非受限国护照出行；§6(b)(iii) 持有效的 A-1、A-2、C-2、C-3、G-1 至 G-4、NATO-1 至 NATO-6 非移民签证出行，只适用于以这些签证出行，不适用于另办的移民签证；§6(b)(iv) 赴美参加世界杯、奥运会或国务卿认定的其他大型体育赛事的运动员、运动队成员、教练、必要支持人员及其直系亲属；§6(b)(v) 美国政府雇员特殊移民签证（INA 101(a)(27)(D)）；§6(b)(vi) 在伊朗受迫害的少数族裔或宗教少数群体的移民签证；§6(d)–(f) 已获司法部长、国务卿或国土安全部长的个案国家利益例外；§8(d) 已获美国庇护或已作为难民入境。符合任一项选“有适用的例外”，只记录是否有，不记录是哪一项。亲属移民签证已不再整体例外。§8(c) 只保护生效日前已签发的签证本身不被撤销，不是另办移民签证的例外。按 §6(a)，如确认公告在 ${suspension10998.effective} 生效时身处美国境内或持有有效美国签证，请选择生效日选项。无法确认范围或例外时请留空。`,
+    `Exceptions and exclusions in the proclamation: §6(b)(i) U.S. lawful permanent residents; §6(b)(ii) dual nationals travelling on a passport of a country not listed; §6(b)(iii) travelling on a valid A-1, A-2, C-2, C-3, G-1 to G-4 or NATO-1 to NATO-6 nonimmigrant visa, which covers travel on that visa only, not a separate immigrant visa; §6(b)(iv) an athlete or member of an athletic team, including coaches, necessary support staff and immediate relatives, travelling for the World Cup, the Olympics or another major sporting event the Secretary of State determines; §6(b)(v) special immigrant visas for U.S. Government employees (INA 101(a)(27)(D)); §6(b)(vi) immigrant visas for ethnic and religious minorities facing persecution in Iran; §6(d)–(f) a case-by-case national interest exception granted by the Attorney General, the Secretary of State or the Secretary of Homeland Security; §8(d) people granted asylum by the United States or refugees already admitted. If any applies, choose “An exception applies”; only that one applies is recorded, not which. Family-based immigrant visas are no longer a general exception. §8(c) protects only a visa issued before the effective date from being revoked; it is not an exception for a separate immigrant visa. Under §6(a), select the effective-date option if you can confirm you were in the United States or held a valid U.S. visa when this proclamation took effect on ${suspension10998.effective}. Leave the answer blank if you cannot confirm the scope or an exception.`,
   ],
   'us.hint.exchangeVisitor': [
     '曾以 J-1 交流访问者或其 J-2 配偶、子女身份入境，或入境后转为这一身份的，选“是”。只用于判断 INA 212(e) 的两年本国居住要求。',

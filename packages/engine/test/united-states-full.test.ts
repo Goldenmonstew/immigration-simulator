@@ -9260,7 +9260,7 @@ describe('task 147 Proclamation 10998 entry suspension', () => {
     expect(path(request).approvalStatus).toBe('FUTURE');
   });
 
-  test('an unanswered nationality or exception, or the effective-date scope, is to be confirmed', () => {
+  test('an unanswered nationality or exception is to be confirmed', () => {
     const blank: UsFullRequest = {
       ...decided,
       admission: { ...decided.admission, entrySuspensionCovered: undefined },
@@ -9268,11 +9268,15 @@ describe('task 147 Proclamation 10998 entry suspension', () => {
     expect(suspension(blank)!.status).toBe('UNKNOWN');
     expect(path(blank).approvalStatus).toBe('UNKNOWN');
     expect(suspension(covered({}))!.status).toBe('UNKNOWN');
+  });
+
+  test('10998 excludes applicants in the United States or holding a valid visa on its effective date', () => {
     const scope = suspension(
       covered({ entrySuspensionException: 'in-us-or-visa-at-effective-date' }),
     )!;
-    expect(scope.status).toBe('UNKNOWN');
-    expect(scope.pendingDetails).toContain('PD-235');
+    expect(scope.status).toBe('MET');
+    expect(scope.explanation).toContain('§6(a)');
+    expect(scope.pendingDetails).toBeUndefined();
   });
 
   test('Proclamation 10949 replaces the former bypass through December 31 (task 192)', () => {
@@ -9407,6 +9411,7 @@ describe('task 147 Proclamation 10998 entry suspension', () => {
   const exceptionCases = [
     ['exception-applies', 'MET'],
     ['no-exception', 'NOT_MET'],
+    ['in-us-or-visa-at-effective-date', 'MET'],
     [undefined, 'UNKNOWN'],
   ] as const;
   test.each(
@@ -9450,6 +9455,49 @@ describe('task 147 Proclamation 10998 entry suspension', () => {
       expect(check.explanation).toContain('on or after 2026-01-01 (10998)');
       expect(check.explanation).toContain(first.explanation);
       expect(check.explanation).toContain(next.explanation);
+    },
+  );
+
+  test.each([
+    [false, 'no-exception', 'MET'],
+    [undefined, 'exception-applies', 'UNKNOWN'],
+    ...exceptionCases.map(
+      ([exception, status]) => [true, exception, status] as const,
+    ),
+    [true, 'national-interest-pending', 'UNKNOWN'],
+  ] as const)(
+    'an undated issuance considers both sides of the 10949 start (%s / %s)',
+    (coveredBy10949, exception, duringStatus) => {
+      const request = {
+        ...covered({
+          interviewOn: '2025-06-06',
+          decisionOn: undefined,
+          entrySuspension10949Covered: coveredBy10949,
+          entrySuspension10949Exception: exception,
+          entrySuspensionException: 'no-exception',
+        }),
+        simulationDate: '2025-06-05',
+        locale: 'en' as const,
+      };
+      const on = (decisionOn: string) =>
+        suspension({
+          ...request,
+          admission: { ...request.admission, decisionOn },
+        })!;
+      expect(on('2025-06-08')).toMatchObject({
+        status: 'MET',
+        applicable: false,
+      });
+      const during = on('2025-06-09');
+      expect(during.status).toBe(duringStatus);
+      const check = suspension(request)!;
+      expect(check.status).toBe(duringStatus === 'MET' ? 'MET' : 'UNKNOWN');
+      expect(check.filingStatus).toBe('NOT_APPLICABLE');
+      if (duringStatus === 'MET') expect(check.pendingDetails).toBeUndefined();
+      else expect(check.pendingDetails).toContain('PD-236');
+      expect(check.explanation).toContain('before 2025-06-09');
+      expect(check.explanation).toContain('on or after 2025-06-09');
+      expect(check.explanation).toContain(during.explanation);
     },
   );
 
@@ -9506,8 +9554,8 @@ describe('task 147 Proclamation 10998 entry suspension', () => {
       admission: { ...request.admission, visaAtFiling: 'available' as const },
     };
     expect(suspension(authorized)).toMatchObject({
-      applicable: false,
-      status: 'MET',
+      status: 'UNKNOWN',
+      pendingDetails: ['PD-236'],
     });
   });
 
@@ -9581,9 +9629,7 @@ describe('task 147 Proclamation 10998 entry suspension', () => {
     ).toBe('2025-12-31');
   });
 
-  // review147-4 suggestion: without a decision date the earlier rules apply
-  // on the dates entered, not on a known approval date.
-  test('the earlier rules are explained by the dates entered when no decision date is given (review147-4)', () => {
+  test('without an issuance date the explanation does not assume earlier rules', () => {
     const undated: UsFullRequest = {
       ...covered({
         entrySuspensionException: 'no-exception',
@@ -9591,9 +9637,9 @@ describe('task 147 Proclamation 10998 entry suspension', () => {
       }),
       simulationDate: '2025-05-01',
     };
-    expect(suspension(undated)).toMatchObject({ applicable: false });
-    expect(suspension(undated)!.explanation).toBe(
-      'Based on the dates entered so far, this assessment applies the earlier rules.',
+    expect(suspension(undated)?.status).toBe('UNKNOWN');
+    expect(suspension(undated)?.explanation).toContain(
+      'visa issuance date is unknown',
     );
     const zh = evaluateUnitedStatesFull({
       ...undated,
@@ -9601,7 +9647,7 @@ describe('task 147 Proclamation 10998 entry suspension', () => {
     }).columns[0].pathways[0].checks.find(
       (item) => item.id === 'US-ENTRY-SUSPENSION',
     )!;
-    expect(zh.explanation).toBe('按目前填写的日期，本次评估沿用此前规则。');
+    expect(zh.explanation).toContain('签发日期待定');
     const dated: UsFullRequest = {
       ...undated,
       admission: { ...undated.admission, decisionOn: '2025-06-08' },
@@ -9609,6 +9655,10 @@ describe('task 147 Proclamation 10998 entry suspension', () => {
     expect(suspension(dated)!.explanation).toContain(
       'The visa decision is before the proclamation takes effect',
     );
+    expect(suspension(dated)).toMatchObject({
+      status: 'MET',
+      applicable: false,
+    });
   });
 
   // review147-4: the Palestinian Authority documents count only when used
@@ -10005,8 +10055,14 @@ describe('task 155 INA 212(e) two-year home residence requirement', () => {
   });
 
   test.each([
-    ['1972-04-24', '1972-04-24', true, false, 'MET'],
-    ['1972-04-25', '1972-04-25', true, false, 'NOT_MET'],
+    ['1972-04-25', '1972-04-25', true, false, 'MET'],
+    ['1972-05-10', '1972-05-20', undefined, false, 'MET'],
+    ['1972-05-24', '1972-05-24', true, false, 'MET'],
+    ['1972-05-24', '1972-05-25', true, false, 'MET'],
+    ['1972-05-25', '1972-05-25', true, false, 'NOT_MET'],
+    ['1972-05-25', '1972-05-25', false, false, 'MET'],
+    ['1972-05-25', '1972-05-25', undefined, false, 'UNKNOWN'],
+    ['1972-05-26', '1972-05-26', true, false, 'NOT_MET'],
     ['1977-01-09', '1978-02-01', false, true, 'MET'],
     ['1977-01-10', '1978-02-01', false, true, 'NOT_MET'],
     ['1977-01-10', '1977-01-10', false, true, 'NOT_MET'],
