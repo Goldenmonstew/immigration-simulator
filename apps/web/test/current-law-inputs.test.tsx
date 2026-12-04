@@ -425,11 +425,32 @@ test.each(['zh-CN', 'en'] as const)(
           : '递交前 12 个月内已收款期间的个人银行流水',
       );
       expect(maintenance).not.toMatch(/\{\w+Months\}/);
+      // Task 194: the hint follows the calculation, which applies SRC-811
+      // Sch. 2 paras. 5–6, and leaves only the para. 6(2) question (PD-640).
+      const premiumsHint = t('benefits.maintenance.premiumsHint', locale);
+      expect(premiumsHint).toContain(
+        locale === 'en'
+          ? 'Schedule 2 paragraphs 5–6, so you do not need to decide'
+          : '附表 2 第 5–6 段处理叠加，无需自行判断',
+      );
+      expect(premiumsHint).toContain(
+        locale === 'en' ? 'paragraph 6(2)' : '第 6(2) 段',
+      );
+      expect(premiumsHint).toContain('PD-640');
+      expect(maintenance).toContain(premiumsHint);
+      // Task 194: the partner's earnings meet the ordinary financial
+      // requirement, so the engine does not read the premiums and both
+      // severe disability rates no longer block either step.
+      expect(validateStep(draft)).toEqual({});
+      expect(validateStep({ ...draft, step: 8 })).toEqual({});
+      draft.timeline.incomeYears = [
+        { taxYear: '2025-26', earnings: 20000, partnerEarnings: 0 },
+      ];
       for (const tier of ['severeDisabilityLower', 'severeDisabilityHigher'])
         expect(validateStep(draft)[`family-maintenance-premium-${tier}`]).toBe(
           'benefits.maintenance.severeDisabilityError',
         );
-      expect(maintenance).toContain(
+      expect(render()).toContain(
         t('benefits.maintenance.severeDisabilityError', locale),
       );
       draft.timeline.familyMaintenance.premiumCounts!.severeDisabilityHigher = 0;

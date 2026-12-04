@@ -775,7 +775,7 @@ export const zhCN = {
     '按 Income Support 的受抚养子女口径计数，子女国籍不影响此项。没有该项时填 0。',
   'benefits.maintenance.premiums': '同等家庭适用的 Income Support premiums',
   'benefits.maintenance.premiumsHint':
-    '请核对各项资格及能否同时计入，并填入适用的家庭、养老金、残障及照顾者 premiums。',
+    '请填入满足资格条件的家庭、养老金、残障及照顾者 premiums。计算已按 Income Support Regulations 附表 2 第 5–6 段处理叠加，无需自行判断：不能同时适用的只计金额较高的一项，其余照常相加。第 6(2) 段是否涵盖子女的 enhanced disability premium 仍待确认（PD-640）。',
   'benefits.maintenance.premiumsConfirmed':
     '是否已经填入全部适用的 premiums，或确认没有适用项？',
   'benefits.maintenance.premium.family': 'Family premium 项数',

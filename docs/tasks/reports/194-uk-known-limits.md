@@ -161,7 +161,7 @@
 
 ### 1. 做了什么
 
-#### 本次文档提交 `Docs: 按归档快照复核 SRC-811 并删去一级来源表的空行（任务 194）`（统筹事项 1、4）
+#### `ed2a24de` `Docs: 按归档快照复核 SRC-811 并删去一级来源表的空行（任务 194）`（统筹事项 1、4）
 
 - 按私有快照库的 `policy-sources/2026-04-06-uk-income-support-regulations-schedule-2.html` 复核所引各段：Part II para. 3(1) 及 SI 2003/455 Sch. 1 para. 20(a) 的删除注记，Part III para. 5、para. 6(1)–(2) 及 para. 6(1)(c) 的删除注记、para. 14ZA(1)，以及 Part IV para. 15(6)–(8) 的 2026/27 周额。原文与审核修正时在线核对的内容一致，计算与引用不需改动。快照页面注明 “Point in time view as at 06/04/2026”，没有已知的未生效修订。
 - `docs/SOURCES.md` 的 SRC-811 行：快照列写文件名与 SHA-256，状态改为 `archived`；发布日、抓取日按其他行只写日期，即 2026-04-06 与 2026-12-04。标题中的 para. 15 改标为 Part IV，快照显示该段属于 Part IV。登记备注删去「待统筹归档」和拟用文件名，改为说明快照及复核范围，并补 SI 2003/455 删除注记的段落号。
@@ -169,15 +169,35 @@
 - 删去一级来源表中 SRC-810 与 SRC-805 之间的空行，SRC-805–809 回到表格内。
 - `PROGRESS.md` 第 2845 条。
 
+#### 本次提交 `Fix: 普通财务达标时两档 severe disability 同填不再阻止继续并改写 premiums 提示（任务 194）`（统筹事项 2、3、5）
+
+- 问卷：severe disability 高低两档同填的校验移入 `usesMaintenance` 判断，与项数上限共用同一条件，也与引擎是否调用 `familyMaintenance`、分享过滤是否保留供养答项的判断一致。普通财务口径已达标、供养分支不参与评估时，福利步骤与日期步骤都不再因两档同填阻止继续；供养参与评估时照旧报错，引擎照旧返回 `UNKNOWN`（PD-075、PD-621）。
+- 原因：普通财务口径已达标时，引擎不读取 premiums，结果只取决于普通财务口径，分享也只带递交日与住宿答案。原先的报错只阻止继续，与结果无关。既有输入、旧草稿与旧链接的结果不变，变化只在问卷是否阻止继续。
+- premiums 提示改为与现行计算一致，不再请用户判断能否同时计入。中文为「请填入满足资格条件的家庭、养老金、残障及照顾者 premiums。计算已按 Income Support Regulations 附表 2 第 5–6 段处理叠加，无需自行判断：不能同时适用的只计金额较高的一项，其余照常相加。第 6(2) 段是否涵盖子女的 enhanced disability premium 仍待确认（PD-640）。」英文为 “Enter the family, pensioner, disability and carer premiums whose qualifying conditions are met. The calculation already applies Income Support Regulations Schedule 2 paragraphs 5–6, so you do not need to decide which premiums can be combined: where two cannot both apply, only the higher counts, and the others are added as usual. Whether paragraph 6(2) covers a child’s enhanced disability premium is still to be confirmed (PD-640).”
+- pensioner premium 与子女 enhanced disability premium 同填仍返回 `UNKNOWN`（PD-075、PD-640），未新增来源。
+- `docs/pending-details.md`：PD-621 写明两档同填的校验同样只在供养参与评估时执行；PD-640 记下提示只注明此项待确认。
+- 改写的既有回归（主线）：Web `family maintenance always asks for amounts and translates evidence and premium guidance in %s`。主线草稿中申请人与伴侣的收入合计已满足普通财务要求，却断言福利步骤报两档冲突。按统筹决定，这种情形不再阻止继续，所以改为先断言福利步骤与日期步骤都没有错误；再把伴侣收入改为 0，使供养分支参与评估，断言两档冲突的错误与中英文案照旧出现，高档改为 0 后没有错误。另断言 premiums 提示的中英新措辞（附表 2 第 5–6 段、第 6(2) 段、PD-640）出现在页面上。字段与证据提示的原有断言不变。
+- 新增 Web `family maintenance severe disability rates do not block when the ordinary requirement is met (%s)`：储蓄满足普通财务要求时两档同填，福利步骤与日期步骤都没有错误，结果为 `PASS`，本机草稿与 `#s`、`#draft` 回读一致，分享只带递交日与住宿答案；储蓄改为 0 后两步都报两档冲突，结果为 `UNKNOWN`（PD-075、PD-621），中英说明在本机草稿与 `#s`、`#draft` 回读中一致，分享只带递交日、决定日、成年伴侣答案与两档项数。
+- `PROGRESS.md` 第 2846 条。
+
+本轮文件
+
+- `docs/{SOURCES,pending-details}.md`（SRC-811、PD-621、PD-640）、本报告、`PROGRESS.md` 第 2845–2846 条
+- `apps/web/lib/questionnaire.ts`、`apps/web/i18n/{en,zh-CN}.ts`、`apps/web/test/{current-law-inputs.test.tsx,share.test.ts}`
+
 ### 2. 怎么验证的
 
 - 复算快照 SHA-256 为 `573b56628def6339125c306fb5de85bf500c1503ec09e3a1c079a16203ae2ab3`，与登记一致。快照库中该文件的归档提交日期为 2026-12-04。
 - 用临时脚本调用 `packages/policy-data/scripts/check-sources.mjs` 的 `parseRegister` 解析改后的 `docs/SOURCES.md`：SRC-811 解析出一条快照，地址为时点版 URL，登记哈希与本地文件一致；SRC-805 的上一行是 SRC-810 行。
 - 文档提交前 `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 与 `pnpm --filter web build` 退出码 0：Vitest 通过 13,306 项、跳过 1 项，仓库脚本通过 34 项，静态页面 84 个。`git diff --check`、改动文件的 Prettier 检查与 `node scripts/check-sensitive.mjs --all` 通过，提交经过 `pre-commit` 与 `commit-msg` hook。
+- 修复提交：`apps/web` 的 `test/share.test.ts` 与 `test/current-law-inputs.test.tsx` 的供养用例通过 27 项。把 `apps/web/lib/questionnaire.ts` 临时换回 `ed2a24de` 的版本时，改写与新增的两个用例（中英共 4 项）全部失败，失败点是普通财务已达标时仍报两档冲突；换回本次改动后通过。
+- 修复提交前同一组命令退出码 0：Vitest 通过 13,308 项、跳过 1 项，仓库脚本通过 34 项，静态页面 84 个。`git diff --check`、改动文件的 Prettier 检查与敏感信息检查通过，提交经过 hook。
+- 来源链接、各国评估、旧档与游戏快照的基线测试均通过，没有快照差异，未运行 `pnpm baselines:update`。
 
 ### 3. 没做或没验证的
 
-- e2e、浏览器截图与视觉验收由统筹执行。未推送、未开 PR、未合并 main。
+- e2e、浏览器截图与视觉验收由统筹执行，新提示在页面上的排版未在浏览器中查看。未推送、未开 PR、未合并 main。
+- 没有另建 `origin/main` 检出来重生旧草稿和旧链接。两档同填的旧输入在普通财务达标时，主线的引擎同样不读取 premiums，结果与分享内容不变；未达标时与主线相同，仍为 `UNKNOWN`。
 
 ### 4. 发现与建议
 

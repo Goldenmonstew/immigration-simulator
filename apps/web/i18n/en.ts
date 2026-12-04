@@ -866,7 +866,7 @@ export const en: Record<keyof typeof zhCN, string> = {
   'benefits.maintenance.premiums':
     'Applicable Income Support premiums for the equivalent household',
   'benefits.maintenance.premiumsHint':
-    'Check which premiums apply. Include any applicable family, pensioner, disability and carer premiums after checking the qualifying conditions and which premiums may be combined.',
+    'Enter the family, pensioner, disability and carer premiums whose qualifying conditions are met. The calculation already applies Income Support Regulations Schedule 2 paragraphs 5–6, so you do not need to decide which premiums can be combined: where two cannot both apply, only the higher counts, and the others are added as usual. Whether paragraph 6(2) covers a child’s enhanced disability premium is still to be confirmed (PD-640).',
   'benefits.maintenance.premiumsConfirmed':
     'Have you checked the applicable premiums and entered them all, or confirmed that none apply?',
   'benefits.maintenance.premium.family': 'Family premium (count)',

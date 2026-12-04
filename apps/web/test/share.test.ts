@@ -1274,6 +1274,51 @@ test.each(['en', 'zh-CN'] as const)(
   },
 );
 
+// Task 194 wrap-up: the check that the lower and higher severe disability
+// rates are not both entered follows the same test as the count limits, so it
+// blocks only while the maintenance basis decides the result.
+test.each(['en', 'zh-CN'] as const)(
+  'family maintenance severe disability rates do not block when the ordinary requirement is met (%s)',
+  (locale) => {
+    const premiumCounts = {
+      severeDisabilityLower: 1,
+      severeDisabilityHigher: 1,
+    };
+    const draft = maintenanceDraft({ ...maintenanceAnswers, premiumCounts });
+    draft.timeline.cashSavings = 50000;
+    expect(premiumErrors(draft)).toEqual({});
+    expect(premiumErrors({ ...draft, step: 5 })).toEqual({});
+    const met = expectMaintenanceReadBack(draft, locale, {
+      applicationDate: maintenanceAnswers.applicationDate,
+      accommodation: true,
+    });
+    expect(met.status).toBe('PASS');
+
+    draft.timeline.cashSavings = 0;
+    const severeErrors = {
+      'family-maintenance-premium-severeDisabilityLower':
+        'benefits.maintenance.severeDisabilityError',
+      'family-maintenance-premium-severeDisabilityHigher':
+        'benefits.maintenance.severeDisabilityError',
+    };
+    expect(premiumErrors(draft)).toEqual(severeErrors);
+    expect(premiumErrors({ ...draft, step: 5 })).toEqual(severeErrors);
+    const unmet = expectMaintenanceReadBack(draft, locale, {
+      ...maintenanceAsked,
+      premiumCounts,
+    });
+    expect(unmet).toMatchObject({
+      status: 'UNKNOWN',
+      pendingDetails: ['PD-075', 'PD-621'],
+    });
+    expect(unmet.explanation).toContain(
+      locale === 'en'
+        ? 'Use only one severe disability premium rate for the couple.'
+        : '同一伴侣家庭的 severe disability premium 只能用一个档次。',
+    );
+  },
+);
+
 test('UK draft and share decoders reject invalid family maintenance answers', () => {
   const draft = createDraft();
   for (const familyMaintenance of [
