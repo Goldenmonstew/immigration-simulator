@@ -10,6 +10,7 @@ import {
 } from '../../../lib/malaysia-whatif';
 import type { WhatIfControlsProps } from '../../../lib/whatif';
 import styles from '../../uk/whatif/whatif.module.css';
+import { MAX_DATE } from '../../../lib/questionnaire';
 
 export function MalaysiaWhatIfControls({
   afterDraft,
@@ -65,6 +66,7 @@ export function MalaysiaWhatIfControls({
           onChange={(event) => update({ simulationDate: event.target.value })}
           aria-invalid={!!errors.date}
           aria-describedby={described('date', 'my-whatif-date-hint')}
+          max={MAX_DATE}
         />
         <p id="my-whatif-date-hint" className={styles.hint}>
           {t('my.whatif.dateHint')}
@@ -94,6 +96,7 @@ export function MalaysiaWhatIfControls({
             }
             aria-invalid={!!errors.prSince}
             aria-describedby={described('prSince', 'my-whatif-pr-since-hint')}
+            max={MAX_DATE}
           />
           <p id="my-whatif-pr-since-hint" className={styles.hint}>
             {t('my.whatif.prSinceHint')}

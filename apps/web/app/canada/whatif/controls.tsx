@@ -12,6 +12,7 @@ import {
 } from '../../../lib/canada-whatif';
 import type { WhatIfControlsProps } from '../../../lib/whatif';
 import styles from '../../uk/whatif/whatif.module.css';
+import { MAX_DATE } from '../../../lib/questionnaire';
 
 type NumberKnob = keyof typeof canadaNumberKnobs;
 
@@ -90,6 +91,7 @@ export function CanadaWhatIfControls({
           onChange={(event) => update({ simulationDate: event.target.value })}
           aria-invalid={errors.date ? true : undefined}
           aria-describedby={describedBy('date', 'ca-whatif-date-hint')}
+          max={MAX_DATE}
         />
         <p id="ca-whatif-date-hint" className={styles.hint}>
           {t('ca.whatif.dateHint')}
@@ -111,6 +113,7 @@ export function CanadaWhatIfControls({
                 onChange={(event) => update({ tripFrom: event.target.value })}
                 aria-invalid={errors.trip ? true : undefined}
                 aria-describedby={describedBy('trip')}
+                max={MAX_DATE}
               />
             </div>
             <div className={styles.field}>
@@ -122,6 +125,7 @@ export function CanadaWhatIfControls({
                 onChange={(event) => update({ tripTo: event.target.value })}
                 aria-invalid={errors.trip ? true : undefined}
                 aria-describedby={describedBy('trip')}
+                max={MAX_DATE}
               />
             </div>
             {error('trip')}

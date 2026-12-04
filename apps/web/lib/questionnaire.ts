@@ -733,6 +733,10 @@ export function validDate(value: string): boolean {
   );
 }
 
+// The last date with a four-digit year, the only years validDate accepts.
+// Date inputs take it as max: some browsers otherwise let the year run longer.
+export const MAX_DATE = '9999-12-31';
+
 export function ukStudentFundsInputErrors(value: object): Errors {
   const errors: Errors = {};
   for (const [key, answer] of Object.entries(value)) {

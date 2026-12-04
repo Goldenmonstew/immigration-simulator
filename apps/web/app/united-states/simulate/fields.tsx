@@ -8,6 +8,7 @@ import type { UsAnswers, UsField } from '../../../lib/united-states-fields';
 import { isRequired } from '../../../lib/united-states-draft';
 import form from '../../simulate/form.module.css';
 import site from '../../site.module.css';
+import { MAX_DATE } from '../../../lib/questionnaire';
 
 type Answers = Record<string, unknown>;
 
@@ -231,6 +232,13 @@ function Question({
               : 'date'
       }
       min={isNumber && !field.signed ? 0 : undefined}
+      max={
+        isNumber || field.type === 'text'
+          ? undefined
+          : field.type === 'month'
+            ? MAX_DATE.slice(0, 7)
+            : MAX_DATE
+      }
       step={isNumber ? (field.type === 'number' ? 'any' : 1) : undefined}
       value={alternative ? '' : String(value ?? '')}
       onChange={(event) => {
@@ -420,6 +428,7 @@ function Rows({
               }
               value={String(row ?? '')}
               onChange={(event) => replace(index, event.target.value)}
+              max={MAX_DATE}
             />
             {removeButton(index)}
           </Field>

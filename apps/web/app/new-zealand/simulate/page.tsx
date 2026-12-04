@@ -21,6 +21,7 @@ import { newZealandModule } from '../../../lib/new-zealand-module';
 import { Field } from '../../simulate/field';
 import form from '../../simulate/form.module.css';
 import { NzFields } from './nz-fields';
+import { MAX_DATE } from '../../../lib/questionnaire';
 
 interface StepProps {
   draft: NzDraft;
@@ -54,6 +55,7 @@ function Basics({ draft, errors, update }: StepProps) {
             );
             update({ answers, simulationDate });
           }}
+          max={MAX_DATE}
         />
       </Field>
       <fieldset

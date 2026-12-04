@@ -2156,3 +2156,4 @@
 | # | 改动描述 | 涉及文件 |
 | --- | --- | --- |
 | 2920 | 问卷页、结果页、对比页打开读不出的 `#s`／`#draft` 链接（格式不对、版本不符、被拒收）时，用现有状态提示的样式与位置说明这个分享链接无法读取，问卷另说明已改为显示空白问卷；问卷读取本机草稿被拒收时提示本机草稿无法读取、继续填写会覆盖它。读取规则与各页的回退行为不变；补英国、日本、美国三国问卷、结果、对比页与本机草稿的中英文回归（`#s`、`#draft` 各一组）。 | `apps/web/components/{questionnaire-shell,result-page,whatif-lab}.tsx`、`apps/web/app/uk/simulate/{form-kit,page}.tsx`、`apps/web/i18n/{zh-CN,en}.ts`、`apps/web/test/share-backup.test.tsx` |
+| 2921 | 全部国家问卷与对比页的日期输入加 `max`，年份限为四位：共享常量 `MAX_DATE`（9999-12-31，与 `validDate` 并列），美国的月份输入取 9999-12，爱尔兰的日期时间输入取 9999-12-31T23:59，数字与文本输入不变；读取规则不变。补遍历 12 国问卷各步（新草稿与各游戏角色草稿）与对比页的渲染回归，另补只在部分答案下出现的日期列表、带备选项的日期、月份、日期时间输入与对比页控件。报告写明各国读取五位年份日期的现有行为。 | `apps/web/lib/questionnaire.ts`、`apps/web/app/*/simulate/*`、`apps/web/app/*/whatif/controls.tsx`、`apps/web/test/date-input-max.test.tsx`、任务 201 报告 |

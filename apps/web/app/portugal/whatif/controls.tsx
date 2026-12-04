@@ -9,6 +9,7 @@ import {
 } from '../../../lib/portugal-whatif';
 import type { WhatIfControlsProps } from '../../../lib/whatif';
 import styles from '../../uk/whatif/whatif.module.css';
+import { MAX_DATE } from '../../../lib/questionnaire';
 
 export function PortugalWhatIfControls({
   afterDraft,
@@ -63,6 +64,7 @@ export function PortugalWhatIfControls({
               ? 'pt-whatif-date-hint date-error'
               : 'pt-whatif-date-hint'
           }
+          max={MAX_DATE}
         />
         <p id="pt-whatif-date-hint" className={styles.hint}>
           {t('pt.whatif.dateHint')}

@@ -6,6 +6,7 @@ import { useTranslation } from '../../../i18n/locale';
 import type { SpainField } from '../../../lib/spain-fields';
 import form from '../../simulate/form.module.css';
 import site from '../../site.module.css';
+import { MAX_DATE } from '../../../lib/questionnaire';
 
 export function updateAnswer<T extends object>(
   record: T,
@@ -162,6 +163,7 @@ function Question({
                     ),
                   )
                 }
+                max={MAX_DATE}
               />
             </Field>
             <button
@@ -313,6 +315,7 @@ function Question({
         {...props}
         type={isNumber ? 'number' : 'date'}
         min={isNumber ? (field.min ?? 0) : undefined}
+        max={isNumber ? undefined : MAX_DATE}
         step={isNumber ? (field.type === 'number' ? 'any' : 1) : undefined}
         required={required}
         value={String(value ?? '')}

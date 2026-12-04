@@ -21,7 +21,7 @@ import {
   type NzField,
   type NzOption,
 } from '../../../lib/new-zealand-fields';
-import { validDate } from '../../../lib/questionnaire';
+import { validDate, MAX_DATE } from '../../../lib/questionnaire';
 import { Field } from '../../simulate/field';
 import form from '../../simulate/form.module.css';
 import site from '../../site.module.css';
@@ -466,6 +466,7 @@ function Question({
           {...props}
           type={numeric ? 'number' : field.type === 'text' ? 'text' : 'date'}
           min={numeric ? 0 : undefined}
+          max={numeric || field.type === 'text' ? undefined : MAX_DATE}
           step={numeric ? 'any' : undefined}
           disabled={usesAlternative}
           value={usesAlternative ? '' : String(shown ?? '')}

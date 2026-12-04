@@ -27,6 +27,7 @@ import {
   stepSequence,
   draftReducer,
   shortCircuitKeys,
+  MAX_DATE,
 } from '../../../lib/questionnaire';
 import type { Draft, Errors, ScreeningKey } from '../../../lib/questionnaire';
 import {
@@ -245,6 +246,7 @@ export function useFormKit() {
         required={required}
         value={value}
         onChange={(event) => onChange(event.target.value)}
+        max={MAX_DATE}
       />
     </Field>
   );

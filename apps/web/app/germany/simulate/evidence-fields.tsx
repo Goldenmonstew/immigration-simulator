@@ -8,6 +8,7 @@ import { endDateRequired } from '../../../lib/germany-draft';
 import { optionKey, type GermanyField } from '../../../lib/germany-fields';
 import form from '../../simulate/form.module.css';
 import site from '../../site.module.css';
+import { MAX_DATE } from '../../../lib/questionnaire';
 
 export function updateAnswer<T extends object>(
   record: T,
@@ -384,6 +385,7 @@ function Question({
           type={inputType}
           placeholder={field.type === 'month' ? 'YYYY-MM' : undefined}
           min={isNumber ? 0 : undefined}
+          max={inputType === 'date' ? MAX_DATE : undefined}
           step={isNumber ? (field.type === 'number' ? 'any' : 1) : undefined}
           required={dynamicRequired && !usesAlternative}
           disabled={usesAlternative}

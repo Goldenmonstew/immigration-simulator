@@ -14,6 +14,7 @@ import {
 } from '../../../lib/germany-whatif';
 import type { WhatIfControlsProps } from '../../../lib/whatif';
 import styles from '../../uk/whatif/whatif.module.css';
+import { MAX_DATE } from '../../../lib/questionnaire';
 
 const germanLevels = ['none', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as const;
 type NumberKnob =
@@ -146,6 +147,7 @@ export function GermanyWhatIfControls({
               ? 'de-whatif-date-hint date-error'
               : 'de-whatif-date-hint'
           }
+          max={MAX_DATE}
         />
         <p id="de-whatif-date-hint">{t('de.whatif.dateHint')}</p>
         {error('date')}

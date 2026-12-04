@@ -7,6 +7,7 @@ import { useTranslation } from '../../../i18n/locale';
 import type { GreeceField } from '../../../lib/greece-fields';
 import form from '../../simulate/form.module.css';
 import site from '../../site.module.css';
+import { MAX_DATE } from '../../../lib/questionnaire';
 
 // Investor questions quote the zone list and cut-off from the policy parameters.
 const policyText = (text: string) =>
@@ -329,6 +330,7 @@ function Question({
           {...props}
           type={isNumber ? 'number' : 'date'}
           min={isNumber ? 0 : undefined}
+          max={isNumber ? undefined : MAX_DATE}
           step={isNumber ? (field.type === 'integer' ? 1 : 'any') : undefined}
           required={field.required && !usesAlternative}
           disabled={usesAlternative}
