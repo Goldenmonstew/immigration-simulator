@@ -220,11 +220,16 @@ function checkFields(
     const id = `${prefix}-${field.name}`;
     const value = record[field.name];
     if (value === undefined || value === '') {
-      if (
-        !submitting &&
-        !(field.type === 'choice' && field.rejectEmpty && value === '')
-      )
-        continue;
+      // The questionnaire writes a blank answer only while a date or number
+      // with alternatives is being entered, and as a new row of dates, which
+      // is checked below. Any other blank string is rejected on draft read,
+      // as on submission.
+      const entering =
+        !!field.alternatives &&
+        (field.type === 'date' ||
+          field.type === 'number' ||
+          field.type === 'integer');
+      if (!submitting && (value === undefined || entering)) continue;
       if (value === '') errors[id] = 'us.error.entered';
       else if (isRequired(field, draft) && field.type === 'group') {
         for (const child of field.fields)
@@ -250,7 +255,8 @@ function checkFields(
           const rowId = `${id}-${index}`;
           if (field.type === 'dates') {
             if (typeof row !== 'string') errors[id] = 'us.error.required';
-            else if (submitting && !validDate(row))
+            // A new row stays blank until its date is entered.
+            else if ((submitting || row !== '') && !validDate(row))
               errors[rowId] = 'us.error.date';
           } else if (field.type === 'list' && isRecord(row))
             checkFields(field.fields, row, rowId, draft, submitting, errors);

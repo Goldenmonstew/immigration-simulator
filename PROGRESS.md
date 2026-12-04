@@ -2134,3 +2134,20 @@
 | 2904 | 审核修正（review199-1 风险 1）：取消最后一条居留路线时，新冠特例推定的重新上陆日不复制到改了假设返日的对比路线（`isJapanReturnComparison` 且返日不同于行程），与引擎只在同一返日带入推定上陆日一致；推定日已写到行程后也按引擎的推定函数识别，本机草稿读回不再补到对比路线。行程上手填的上陆日照旧复制。两种许可下对比路线的结论取消前后相同，中英文、本机草稿与 `#s`、`#draft` 一致。 | `apps/web/lib/japan-draft.ts`、`apps/web/test/japan-questionnaire.test.tsx` |
 | 2905 | 审核修正（review199-1 风险 3）：从只靠上陆日匹配的路线改动或清空该日时，同趟记录里与改动前同日的显式上陆日（行程，以及另一条同趟路线）一并改动或清空，各处保持一致。 | `apps/web/app/japan/simulate/page.tsx`、`apps/web/test/japan-questionnaire.test.tsx`、任务 199 报告 |
 | 2906 | 审核修正（review199-1 追加）：引擎在共用行程答项时，新冠特例推定的那一天不共用给返日不同的对比路线，与补足共用同一函数 `japanCovidLandingWithheld`（替代问卷侧的 `japanCovidLandingOn`）；问卷显示与校验同样经由它。只取消永住、保留归化时特例题组隐藏，评估与分享只在这一类里保留该趟的特例答项，供引擎判断，本机草稿与 `#s`、`#draft` 一致。两种许可下对比路线结论在取消永住、再取消归化后都与取消前相同；差分探针确认与 origin/main 的新差异只在"推定日 + 返日不同的对比路线"。 | `packages/engine/src/{japan-trip-answers,index}.ts`、`apps/web/lib/japan-draft.ts`、`apps/web/app/japan/simulate/page.tsx`、引擎与 Web 测试、任务 199 报告 |
+## 2026-12-04 任务 198
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 2890 | 美国问卷全部选择题、审查结论下拉题与布尔题的空字符串在回读校验中一律拒收（任务 195 的整份拒收）：`#s`、`#draft`、本机草稿、已存情景与对比快照一致，删去原先只用于 10998／10949 例外题与 212(e) 历史核对三道选择题的 `rejectEmpty`。核对问卷、对比页、游戏、政策页示例与归档仓库各历史版本，均未把这些题存成空字符串；9,159 组合法旧草稿、链接、对比快照与游戏存档的回读输出与改动前一致。 | `apps/web/lib/united-states-{draft,fields}.ts`、`apps/web/test/united-states.test.tsx`、任务 198 报告 |
+| 2891 | 审核修正（review198-1）：空字符串拒收扩到其余全部字段（分组含带备选项的，以及日期、月份、金额、整数、文本、列表与日期列表），只保留问卷确实会写 `''` 的例外：带备选项的日期或数字在“填写”模式下的空值，以及日期列表的新行。逐类核对问卷、对比页、游戏、政策页示例、兼容夹具与各历史版本，没有其他字段写过 `''`。表驱动回归扩到 496 个答项路径，另补例外照旧读入的回归；合法旧数据回读与改动前一致。报告第 3 行改写 `rejectEmpty` 的来历。 | `apps/web/lib/united-states-draft.ts`、`apps/web/test/united-states.test.tsx`、任务 198 报告 |
+| 2892 | 审核修正（review198-2）：日期列表的行在读取时只能是新加还没填的空行或有效日期，`'not-a-date'`、`'2026-02-30'` 这类无效行与其他日期字段一样整份拒收；提交校验不变。两个日期列表只由问卷经日期控件写入，对比页、游戏、政策页示例与兼容夹具都不写。补两个日期列表无效行在 `#s`、`#draft`、本机草稿、情景与对比快照被拒收的回归，`businessDates` 的空行加入照旧读入的回归；合法旧数据回读与改动前一致。 | `apps/web/lib/united-states-draft.ts`、`apps/web/test/united-states.test.tsx`、任务 198 报告 |
+## 2026-12-04 任务 197
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 2880 | 用户决定暂停使用 Codex：AGENTS.md 写明 2026-12-04 起实现与修复由 Claude Opus 子 agent 负责，代码只读审核与页面设计评审由 agy 的 Gemini 模型进行 | `AGENTS.md`、`PROGRESS.md` |
+| 2881 | 许可行改动路线时清空该行的 Tier 2 保留申请答案（`retainedTier2Application`），与 SOC、薪资、Row E 答项同属路线专属字段，主申请人与 principal 共用 `episode` 分支；只改递交日，或路线不变时改该行其他字段，照旧保留。补审核复现的中英、本机草稿、`#s` 与 `#draft` 回归（主申请人、principal 各一条），以及改递交日保留答案的回归。 | `apps/web/lib/questionnaire.ts`、`apps/web/test/uk-sw-settlement-191.test.tsx`、`docs/contracts.md`、`PROGRESS.md` |
+| 2882 | 按归档的 SRC-811 快照与 SRC-781、SRC-782 复核 Schedule 2 paras. 6、13A 与 Part IV para. 15(8)：para. 6(2) 的 “a person” 按 13A(2)、15(8)(b) 的用法可包括子女，但该段未点明子女一项，现行 13A(1) 只列申请人和伴侣，原文不能单独确定。DWP Decision Makers' Guide 第 4 卷第 23 章只以 PDF 发布，未获下载授权，未核对。pensioner premium 与子女 enhanced disability premium 同填仍返回 `UNKNOWN`，核对过的条文与文件写入 PD-640。 | `docs/pending-details.md`、`PROGRESS.md` |
+| 2883 | 删去一级来源表中 SRC-462 与 SRC-200 之间的空行，自 SRC-200 起的各行回到表格内；`parseRegister` 解析改前改后逐条相同（1,149 条快照、514 个 SRC 编号），一级来源节的 522 行全部在表格内。补任务 197 报告。 | `docs/SOURCES.md`、`docs/tasks/reports/197-uk-known-limits-2.md`、`PROGRESS.md` |
+| 2884 | 统筹决定：许可行改身份（主申请人与 dependant 互换）时也清空该行的 Tier 2 保留申请答案，与改路线同样处理，主申请人与 principal 共用 `episode` 分支的 `roleChanged` 清空项；身份不变时改该行其他字段照旧保留。补「先答是、改成 DEPENDANT 再改回 MAIN」的中英、本机草稿、`#s` 与 `#draft` 回归（主申请人、principal 各一条），结果与手动清空后相同；同步契约说明，任务报告补「第 1 轮收尾」。 | `apps/web/lib/questionnaire.ts`、`apps/web/test/uk-sw-settlement-191.test.tsx`、`docs/contracts.md`、`docs/tasks/reports/197-uk-known-limits-2.md`、`PROGRESS.md` |
+| 2885 | 按统筹归档的 DWP Decision Makers' Guide 第 23 章复核 PD-640：DMG 23052–23053、23180–23181、23184–23185 逐段核对并检索全章，没有一段直接写子女 enhanced disability premium 能否与 pensioner、enhanced pensioner、higher pensioner premium 同时适用；23053 的概括写法与 23181、23184 的结构指向不同读法，只能推断，仍为 `UNKNOWN`，代码未改。登记 SRC-812（GUIDANCE，archived），网页来源表同步补登地址，PD-640 写明核对的段落、检索范围与原因，补任务报告。 | `docs/SOURCES.md`、`apps/web/lib/sources.ts`、`docs/pending-details.md`、`docs/tasks/reports/197-uk-known-limits-2.md`、`PROGRESS.md` |

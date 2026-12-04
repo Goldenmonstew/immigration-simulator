@@ -73,9 +73,6 @@ export type UsField = {
   | {
       type: 'choice';
       options: readonly UsOption[];
-      // A blank string is rejected on draft read as well as on submission,
-      // for enums whose blank answer the questionnaire has always omitted.
-      rejectEmpty?: true;
       radio?: true;
       // Field-specific wording for a shared option value.
       labels?: Partial<Record<UsOption, UsOption>>;
@@ -261,14 +258,12 @@ const historicalHomeResidenceFields: UsField[] = [
     {
       label: 'historical212eFinding',
       hint: 'historical212eFinding',
-      rejectEmpty: true,
     },
   ),
   date('waiverGrantedOn', {
     when: ({ record }) => historicalHomeResidenceUses(record).waiver,
   }),
   choice('waiverAuthority', ['attorney-general', 'homeland-security'], {
-    rejectEmpty: true,
     when: ({ record }) => historicalHomeResidenceUses(record).waiver,
   }),
   choice(
@@ -282,7 +277,6 @@ const historicalHomeResidenceFields: UsField[] = [
     ],
     {
       label: 'historical212eWaiverBasis',
-      rejectEmpty: true,
       when: ({ record }) => historicalHomeResidenceUses(record).waiver,
     },
   ),
@@ -958,7 +952,6 @@ export const processFields: UsField[] = [
     'entrySuspension10949Exception',
     [...suspensionExceptionOptions, 'national-interest-pending'],
     {
-      rejectEmpty: true,
       hint: 'entrySuspension10949Exception',
       when: (context) =>
         historicalSuspension(context) &&
@@ -970,7 +963,6 @@ export const processFields: UsField[] = [
     when: currentSuspension,
   }),
   choice('entrySuspensionException', suspensionExceptionOptions, {
-    rejectEmpty: true,
     hint: 'entrySuspensionException',
     when: (context) =>
       currentSuspension(context) &&
