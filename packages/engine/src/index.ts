@@ -29,7 +29,10 @@ export {
 } from './rules/current-law/student-funds';
 export { RULES } from './rules';
 export { withRuleSet } from './rule';
-export { conflictingSevereDisabilityPremiums } from './rules/current-law/family-maintenance';
+export {
+  conflictingSevereDisabilityPremiums,
+  excessPremiumCounts,
+} from './rules/current-law/family-maintenance';
 export {
   activeFamilyMaintenance,
   familyMaintenanceFields,

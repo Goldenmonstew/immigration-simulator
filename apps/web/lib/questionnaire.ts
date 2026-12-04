@@ -5,6 +5,7 @@ import {
   conflictingSevereDisabilityPremiums,
   evaluate,
   evaluateUkStudentFunds,
+  excessPremiumCounts,
   familyMaintenanceFields,
   hasFamilyPartnerFiveYear,
   hasSettledSkilledWorkerPartner,
@@ -488,7 +489,7 @@ export function activeUkAnswers(draft: Draft): Draft {
           settlement?.applies && settlement.current === episode
             ? activeSkilledWorkerRowE(timeline, episode, draft.simulationDate)
             : undefined,
-          settlement?.retainedTier2Grant === episode,
+          !!settlement?.retainedTier2Grants.includes(episode),
         ),
       ),
       incomeYears: timeline.incomeYears.filter((row) =>
@@ -928,13 +929,25 @@ export function validateStep(draft: Draft): Errors {
       familyMaintenanceInputErrors(visibleAnswers),
     ))
       errors[`${prefix}${key}`] = error;
-    if (
-      adultCoupleWithOnlyChildDependants === true &&
-      conflictingSevereDisabilityPremiums(premiumCounts)
-    ) {
-      for (const tier of ['severeDisabilityLower', 'severeDisabilityHigher'])
-        errors[`${prefix}premium-${tier}`] ??=
-          'benefits.maintenance.severeDisabilityError';
+    // The engine reads the counts only when the maintenance basis decides
+    // the result, so the rate and count checks apply only then.
+    if (adultCoupleWithOnlyChildDependants === true && usesMaintenance) {
+      if (conflictingSevereDisabilityPremiums(premiumCounts))
+        for (const tier of ['severeDisabilityLower', 'severeDisabilityHigher'])
+          errors[`${prefix}premium-${tier}`] ??=
+            'benefits.maintenance.severeDisabilityError';
+      for (const { premium, perChild } of excessPremiumCounts(
+        premiumCounts,
+        dependentChildren,
+      ))
+        errors[`${prefix}premium-${premium}`] ??=
+          premium === 'family'
+            ? 'benefits.maintenance.premiumFamilyError'
+            : premium === 'carer'
+              ? 'benefits.maintenance.premiumCarerError'
+              : perChild
+                ? 'benefits.maintenance.premiumChildError'
+                : 'benefits.maintenance.premiumOnceError';
     }
   };
   switch (draft.step) {

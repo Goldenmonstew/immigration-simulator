@@ -536,6 +536,56 @@ describe('SW 24.3 row E salary', () => {
     },
   );
 
+  // Task 194: SRC-792 Implementation (PDF pp. 4–5) sets no latest grant date,
+  // so a later post-closure grant can carry the retained application.
+  test('a later post-closure grant can be the retained Tier 2 application', () => {
+    const first: ImmigrationEpisode = {
+      ...tier2,
+      validFrom: '2021-01-15',
+      validTo: '2022-12-31',
+      retainedTier2Application: false,
+    };
+    const later: ImmigrationEpisode = {
+      ...tier2,
+      validFrom: '2023-01-01',
+      validTo: '2027-01-01',
+      socCode: '2114',
+      salary: 31500,
+      skilledWorkerRowE: {
+        date: filing,
+        qualifying: true,
+        eligiblePay: 31500,
+        weeklyHours: 25,
+        payPeriodsMet: true,
+      },
+    };
+    const ctx = {
+      simulationDate: filing,
+      locale: 'en' as const,
+      timeline: timeline({ episodes: [first, later] }),
+    };
+    const checks = () =>
+      [clSwSalary, clSwGoingRate].map((rule) => runRule(rule, ctx));
+    const statuses = () => checks().map((check) => check.status);
+    const closure = cl.values.skilledWorkerTier2ClosureDate.sources[0];
+    expect(statuses()).toEqual(['PASS', 'FAIL']);
+    later.retainedTier2Application = false;
+    expect(statuses()).toEqual(['PASS', 'FAIL']);
+    later.retainedTier2Application = true;
+    expect(statuses()).toEqual(['PASS', 'PASS']);
+    expect(checks()[0].explanation).toContain('SW 24.3 row E');
+    expect(checks()[1].sources).toContainEqual(closure);
+    // A CoS assigned after closure rules out a retained application.
+    later.sponsorshipCertificateDate = '2020-12-02';
+    expect(statuses()).toEqual(['PASS', 'FAIL']);
+    expect(checks()[1].sources).not.toContainEqual(closure);
+    later.sponsorshipCertificateDate = '2020-12-01';
+    expect(statuses()).toEqual(['PASS', 'PASS']);
+    first.retainedTier2Application = true;
+    later.retainedTier2Application = undefined;
+    expect(statuses()).toEqual(['PASS', 'PASS']);
+  });
+
   test('explicit Row E uses all sponsored hours beyond the general-salary cap', () => {
     const current: ImmigrationEpisode = {
       ...tier2,

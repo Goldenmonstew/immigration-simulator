@@ -63,23 +63,21 @@ export function rowEFields(
     ({ from, permission }) =>
       from >= runStart && from <= date && isSkilledWorker(permission),
   );
-  // SRC-792 Implementation preserves applications filed before the cutoff.
-  // Ask about the first grant starting on or after closure in this run.
-  const firstFromClosure = workPeriods.find(
-    ({ permission }) => permission.validFrom >= closure,
-  )?.permission;
   const inWindow = workPeriods.filter(({ to }) => to >= from);
-  const cosDate = firstFromClosure?.sponsorshipCertificateDate;
-  const retainedTier2Grant =
-    inWindow.some(({ permission }) => permission === firstFromClosure) &&
-    (cosDate === undefined || cosDate <= closure)
-      ? firstFromClosure
-      : undefined;
+  // SRC-792 Implementation preserves applications filed before the cutoff and
+  // sets no latest grant date or grant order. Ask about every grant in this
+  // run and window that started on or after closure, unless its CoS is later.
+  const retainedTier2Grants = [
+    ...new Set(inWindow.map(({ permission }) => permission)),
+  ].filter(
+    ({ validFrom, sponsorshipCertificateDate: cos }) =>
+      validFrom >= closure && (cos === undefined || cos <= closure),
+  );
   const qualifyingPeriods = inWindow.filter(
     ({ permission }) =>
       permission.validFrom < closure ||
-      (permission === retainedTier2Grant &&
-        permission.retainedTier2Application === true),
+      (permission.retainedTier2Application === true &&
+        retainedTier2Grants.includes(permission)),
   );
   const applies = qualifyingPeriods.length > 0;
   // A later window cannot add work already covered by a No. Check for newly
@@ -111,7 +109,7 @@ export function rowEFields(
     nationalRates.find(({ id }) => id === confirmed?.nationalPayRateId);
   return {
     applies,
-    retainedTier2Grant,
+    retainedTier2Grants,
     confirmed,
     qualifying,
     acceptsAllowances: qualifying && date < cutoff,

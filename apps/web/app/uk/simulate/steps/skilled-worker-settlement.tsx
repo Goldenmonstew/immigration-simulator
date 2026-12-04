@@ -149,7 +149,7 @@ export function SkilledWorkerRowEFields({
     principal ? form.draft.principalScreening : active.screening,
   );
   if (!fields) return null;
-  const asksRetained = fields.retainedTier2Grant === episode;
+  const asksRetained = fields.retainedTier2Grants.includes(episode);
   const asksSalary = fields.current === episode && fields.applies;
   if (!asksRetained && !asksSalary) return null;
   const { confirmed: evidence } = fields;

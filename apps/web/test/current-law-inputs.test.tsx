@@ -425,15 +425,161 @@ test.each(['zh-CN', 'en'] as const)(
           : '递交前 12 个月内已收款期间的个人银行流水',
       );
       expect(maintenance).not.toMatch(/\{\w+Months\}/);
+      // Task 194: the hint follows the calculation, which applies SRC-811
+      // Sch. 2 paras. 5–6, and leaves only the para. 6(2) question (PD-640).
+      const premiumsHint = t('benefits.maintenance.premiumsHint', locale);
+      expect(premiumsHint).toContain(
+        locale === 'en'
+          ? 'Schedule 2 paragraphs 5–6, so you do not need to decide'
+          : '附表 2 第 5–6 段处理叠加，无需自行判断',
+      );
+      expect(premiumsHint).toContain(
+        locale === 'en' ? 'paragraph 6(2)' : '第 6(2) 段',
+      );
+      expect(premiumsHint).toContain('PD-640');
+      expect(maintenance).toContain(premiumsHint);
+      // Task 194: the partner's earnings meet the ordinary financial
+      // requirement, so the engine does not read the premiums and both
+      // severe disability rates no longer block either step.
+      expect(validateStep(draft)).toEqual({});
+      expect(validateStep({ ...draft, step: 8 })).toEqual({});
+      draft.timeline.incomeYears = [
+        { taxYear: '2025-26', earnings: 20000, partnerEarnings: 0 },
+      ];
       for (const tier of ['severeDisabilityLower', 'severeDisabilityHigher'])
         expect(validateStep(draft)[`family-maintenance-premium-${tier}`]).toBe(
           'benefits.maintenance.severeDisabilityError',
         );
-      expect(maintenance).toContain(
+      expect(render()).toContain(
         t('benefits.maintenance.severeDisabilityError', locale),
       );
       draft.timeline.familyMaintenance.premiumCounts!.severeDisabilityHigher = 0;
       expect(validateStep(draft)).toEqual({});
+    } finally {
+      create.mockRestore();
+      state.mockRestore();
+    }
+  },
+);
+
+// Task 194: SRC-811 Sch. 2 paras. 3(1), 14ZA(1) and SRC-781/782 Sch. 3
+// para. 15 limit each premium. review194-1: the limits apply only while the
+// maintenance basis decides the result, as in the engine and share filter.
+test.each(['zh-CN', 'en'] as const)(
+  'family maintenance limits premium counts to the equivalent household in %s',
+  (locale) => {
+    const draft = { ...currentLawDraft(episodes[1]), step: 5 };
+    draft.timeline.partnerSpecifiedBenefit = true;
+    draft.timeline.familyMaintenance = {
+      applicationDate: draft.simulationDate,
+      adultCoupleWithOnlyChildDependants: true,
+      dependentChildren: 1,
+      premiumCounts: {
+        family: 2,
+        disabledChild: 2,
+        enhancedDisabledChild: 1,
+        carer: 3,
+      },
+    };
+    const create = vi
+      .spyOn(questionnaire, 'createDraft')
+      .mockReturnValue(draft);
+    const state = vi.spyOn(React, 'useState');
+    const render = () => {
+      state
+        .mockReturnValueOnce([true, vi.fn()])
+        .mockReturnValueOnce([true, vi.fn()])
+        .mockReturnValueOnce([validateStep(draft), vi.fn()]);
+      return renderToStaticMarkup(
+        <LocaleContext value={{ locale, setLocale: () => {} }}>
+          <SimulatePage />
+        </LocaleContext>,
+      );
+    };
+    const premiumErrors = () =>
+      Object.fromEntries(
+        Object.entries(validateStep(draft)).filter(([id]) =>
+          id.startsWith('family-maintenance-premium-'),
+        ),
+      );
+    try {
+      // The partner's earnings meet the ordinary financial requirement, so
+      // the maintenance counts are not read: neither step blocks.
+      expect(validateStep(draft)).toEqual({});
+      expect(validateStep({ ...draft, step: 8 })).toEqual({});
+      expect(render()).toContain('id="family-maintenance-premium-carer"');
+
+      draft.timeline.incomeYears = [
+        { taxYear: '2025-26', earnings: 20000, partnerEarnings: 0 },
+      ];
+      expect(validateStep(draft)).toEqual({
+        'family-maintenance-premium-family':
+          'benefits.maintenance.premiumFamilyError',
+        'family-maintenance-premium-disabledChild':
+          'benefits.maintenance.premiumChildError',
+        'family-maintenance-premium-carer':
+          'benefits.maintenance.premiumCarerError',
+      });
+      draft.step = 8;
+      expect(premiumErrors()).toEqual({
+        'family-maintenance-premium-family':
+          'benefits.maintenance.premiumFamilyError',
+        'family-maintenance-premium-disabledChild':
+          'benefits.maintenance.premiumChildError',
+        'family-maintenance-premium-carer':
+          'benefits.maintenance.premiumCarerError',
+      });
+      draft.step = 5;
+      const markup = render();
+      const family = t('benefits.maintenance.premiumFamilyError', locale);
+      const child = t('benefits.maintenance.premiumChildError', locale);
+      const carer = t('benefits.maintenance.premiumCarerError', locale);
+      expect(family).toContain(
+        locale === 'en'
+          ? 'at least one qualifying dependent child'
+          : '至少一名符合条件的受抚养子女',
+      );
+      expect(child).toContain(
+        locale === 'en' ? 'number of dependent children' : '受抚养子女数',
+      );
+      expect(carer).toContain(
+        locale === 'en' ? 'applicant and partner' : '申请人和伴侣',
+      );
+      for (const error of [family, child, carer])
+        expect(markup).toContain(error);
+      if (locale === 'en') expect(markup).not.toMatch(/[\u3400-\u9fff]/);
+
+      draft.timeline.familyMaintenance.dependentChildren = 2;
+      expect(Object.keys(validateStep(draft))).toEqual([
+        'family-maintenance-premium-family',
+        'family-maintenance-premium-carer',
+      ]);
+      draft.timeline.familyMaintenance.premiumCounts = {
+        family: 1,
+        disabledChild: 2,
+        enhancedDisabledChild: 1,
+        carer: 2,
+      };
+      expect(validateStep(draft)).toEqual({});
+      draft.timeline.familyMaintenance.dependentChildren = 0;
+      expect(validateStep(draft)).toEqual({
+        'family-maintenance-premium-family':
+          'benefits.maintenance.premiumFamilyError',
+        'family-maintenance-premium-disabledChild':
+          'benefits.maintenance.premiumChildError',
+        'family-maintenance-premium-enhancedDisabledChild':
+          'benefits.maintenance.premiumChildError',
+      });
+      draft.timeline.familyMaintenance.premiumCounts = { pensioner: 1 };
+      expect(validateStep(draft)).toEqual({});
+      draft.timeline.familyMaintenance.premiumCounts = { pensioner: 2 };
+      expect(validateStep(draft)).toEqual({
+        'family-maintenance-premium-pensioner':
+          'benefits.maintenance.premiumOnceError',
+      });
+      expect(t('benefits.maintenance.premiumOnceError', locale)).toContain(
+        locale === 'en' ? 'only once' : '只能计一次',
+      );
     } finally {
       create.mockRestore();
       state.mockRestore();

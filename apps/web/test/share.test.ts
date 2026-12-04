@@ -10,6 +10,7 @@ import {
   createDraft,
   draftReducer,
   runSimulation,
+  validateStep,
   visibleIncomeYears,
 } from '../lib/questionnaire';
 import { readPageResult } from '../lib/page-result';
@@ -18,6 +19,7 @@ import {
   MAX_LINK_LENGTH,
   MAX_LIST_ROWS,
   decodeDraft as decodeCountryDraft,
+  linkedResultDraft,
 } from '../lib/share';
 import { japanModule } from '../lib/japan-module';
 import { BEFORE_SHARE_ID, saveBeforeShare } from '../lib/storage';
@@ -977,6 +979,345 @@ test('family maintenance shares dated confirmations and reuses them only for the
     }
   }
 });
+
+// Task 194: a five-year partner whose partner receives a specified benefit,
+// with dated maintenance answers for the 2026-10-01 application.
+function maintenanceDraft(
+  answers: NonNullable<PersonTimeline['familyMaintenance']>,
+) {
+  const draft = createDraft();
+  draft.simulationDate = '2026-10-01';
+  draft.completed = true;
+  draft.step = 8;
+  draft.screening = { criminality: 'no', breach: 'no', debt: 'no' };
+  draft.timeline.episodes = [
+    {
+      route: 'FAMILY_PARTNER_OR_PARENT',
+      role: 'MAIN',
+      familyPermission: 'PARTNER_FIVE_YEAR',
+      validFrom: '2021-10-01',
+      validTo: '2027-06-01',
+    },
+  ];
+  draft.timeline.dateOfBirth = '1991-01-01';
+  draft.timeline.nationality = 'CHN';
+  draft.timeline.relationships = [
+    { type: 'PARTNER', otherPartyStatus: 'BRITISH_CITIZEN' },
+  ];
+  draft.timeline.partnerSpecifiedBenefit = true;
+  draft.timeline.familyMaintenance = answers;
+  return draft;
+}
+
+const maintenanceFinancial = (input: Draft, locale: 'en' | 'zh-CN') =>
+  runSimulation(activeUkAnswers(input), locale).byRuleSet[
+    'current-law-2026-11'
+  ]!.rules.find(({ id }) => id === 'CL-FAMILY-FINANCIAL')!;
+
+// The saved local draft and both #s and #draft links give the same result,
+// and a link carries only the answers that reproduce it.
+function expectMaintenanceReadBack(
+  draft: Draft,
+  locale: 'en' | 'zh-CN',
+  shared: PersonTimeline['familyMaintenance'],
+) {
+  const checked = maintenanceFinancial(draft, locale);
+  const saved = ukModule.decodeDraft(JSON.parse(JSON.stringify(draft)))!;
+  expect(saved.timeline.familyMaintenance).toEqual(
+    draft.timeline.familyMaintenance,
+  );
+  expect(maintenanceFinancial(saved, locale)).toEqual(checked);
+  for (const key of ['s', 'draft']) {
+    const linked = linkedResultDraft(
+      ukModule,
+      `#${key}=${encodeDraft(draft)}`,
+    )!.draft!;
+    expect(linked.timeline.familyMaintenance).toEqual(shared);
+    expect(maintenanceFinancial(linked, locale)).toEqual(checked);
+  }
+  return checked;
+}
+
+const premiumErrors = (draft: Draft) =>
+  Object.fromEntries(
+    Object.entries(validateStep(draft)).filter(([id]) =>
+      id.startsWith('family-maintenance-premium-'),
+    ),
+  );
+
+// Task 194: counts above the SRC-811 Sch. 2 and SRC-781/782 Sch. 3 para. 15
+// limits no longer raise the benchmark. Old drafts and links still load and
+// stay unknown.
+test.each(['en', 'zh-CN'] as const)(
+  'family maintenance keeps premium counts above the household limits unknown (%s)',
+  (locale) => {
+    const answers = {
+      applicationDate: '2026-10-01',
+      decisionDate: '2026-11-01',
+      adultCoupleWithOnlyChildDependants: true,
+      dependentChildren: 1,
+      premiumsConfirmed: true,
+      premiumCounts: { family: 2, disabledChild: 2, carer: 1 },
+      weeklyNetIncome: 500,
+      weeklyHousing: 0,
+      weeklyCouncilTax: 0,
+      cashSavings: 0,
+      evidence: true,
+      accommodation: true,
+    };
+    const draft = maintenanceDraft(answers);
+    const checked = expectMaintenanceReadBack(draft, locale, {
+      applicationDate: answers.applicationDate,
+      decisionDate: answers.decisionDate,
+      adultCoupleWithOnlyChildDependants: true,
+      dependentChildren: 1,
+      premiumCounts: { family: 2, disabledChild: 2 },
+    });
+    expect(checked).toMatchObject({
+      status: 'UNKNOWN',
+      pendingDetails: ['PD-075', 'PD-621'],
+    });
+    expect(checked.explanation).toContain(
+      locale === 'en'
+        ? 'family premium: 2 entered, at most 1; disabled child premium: 2 entered, at most 1'
+        : 'family premium 填了 2 项，最多 1 项；disabled child premium 填了 2 项，最多 1 项',
+    );
+    expect(checked.explanation).not.toContain('£');
+    expect(premiumErrors(draft)).toEqual({
+      'family-maintenance-premium-family':
+        'benefits.maintenance.premiumFamilyError',
+      'family-maintenance-premium-disabledChild':
+        'benefits.maintenance.premiumChildError',
+    });
+
+    answers.premiumCounts = { family: 1, disabledChild: 1, carer: 1 };
+    expect(maintenanceFinancial(draft, locale).status).toBe('PASS');
+  },
+);
+
+const maintenanceAnswers = {
+  applicationDate: '2026-10-01',
+  decisionDate: '2026-11-01',
+  adultCoupleWithOnlyChildDependants: true,
+  dependentChildren: 1,
+  premiumsConfirmed: true,
+  weeklyNetIncome: 1000,
+  weeklyHousing: 0,
+  weeklyCouncilTax: 0,
+  cashSavings: 0,
+  evidence: true,
+  accommodation: true,
+};
+
+// The answers a link keeps when only the premium counts decide the result.
+const maintenanceAsked = {
+  applicationDate: maintenanceAnswers.applicationDate,
+  decisionDate: maintenanceAnswers.decisionDate,
+  adultCoupleWithOnlyChildDependants: true,
+};
+
+// review194-1: SRC-811 Sch. 2 para. 14ZA(1) counts the carer premium for the
+// applicant and the partner, and para. 3(1) needs a child for the family
+// premium.
+test.each(['en', 'zh-CN'] as const)(
+  'family maintenance limits carer and family premiums in every read-back (%s)',
+  (locale) => {
+    const en = locale === 'en';
+    const carers = maintenanceDraft({
+      ...maintenanceAnswers,
+      premiumCounts: { carer: 3 },
+    });
+    const carer = expectMaintenanceReadBack(carers, locale, {
+      ...maintenanceAsked,
+      premiumCounts: { carer: 3 },
+    });
+    expect(carer).toMatchObject({
+      status: 'UNKNOWN',
+      pendingDetails: ['PD-075', 'PD-621'],
+    });
+    expect(carer.explanation).toContain(
+      en
+        ? 'carer premium: 3 entered, at most 2'
+        : 'carer premium 填了 3 项，最多 2 项',
+    );
+    expect(carer.sources).toContainEqual({
+      srcId: 'SRC-811',
+      locator: 'Sch. 2 para. 14ZA(1)',
+    });
+    expect(premiumErrors(carers)).toEqual({
+      'family-maintenance-premium-carer':
+        'benefits.maintenance.premiumCarerError',
+    });
+    carers.timeline.familyMaintenance!.premiumCounts = { carer: 2 };
+    expect(maintenanceFinancial(carers, locale).status).toBe('PASS');
+    expect(premiumErrors(carers)).toEqual({});
+
+    const childless = maintenanceDraft({
+      ...maintenanceAnswers,
+      dependentChildren: 0,
+      premiumCounts: { family: 1 },
+    });
+    const family = expectMaintenanceReadBack(childless, locale, {
+      ...maintenanceAsked,
+      dependentChildren: 0,
+      premiumCounts: { family: 1 },
+    });
+    expect(family).toMatchObject({
+      status: 'UNKNOWN',
+      pendingDetails: ['PD-075', 'PD-621'],
+    });
+    expect(family.explanation).toContain(
+      en
+        ? 'family premium: 1 entered, at most 0'
+        : 'family premium 填了 1 项，最多 0 项',
+    );
+    expect(premiumErrors(childless)).toEqual({
+      'family-maintenance-premium-family':
+        'benefits.maintenance.premiumFamilyError',
+    });
+    childless.timeline.familyMaintenance!.premiumCounts = {};
+    expect(maintenanceFinancial(childless, locale).status).toBe('PASS');
+  },
+);
+
+// review194-1: SRC-811 Sch. 2 paras. 5–6 count only the higher of
+// overlapping premiums, a change from origin/main, which added them up.
+test.each(['en', 'zh-CN'] as const)(
+  'family maintenance counts only the higher overlapping premium in every read-back (%s)',
+  (locale) => {
+    const en = locale === 'en';
+    // The review probe: £380 a week against £363.25 for the couple and the
+    // pensioner premium, where adding the disability premium gave £427.25.
+    const overlapAnswers = {
+      ...maintenanceAnswers,
+      dependentChildren: 0,
+      premiumCounts: { pensioner: 1, disability: 1 },
+      weeklyNetIncome: 380,
+    };
+    const overlapping = maintenanceDraft(overlapAnswers);
+    const overlap = expectMaintenanceReadBack(
+      overlapping,
+      locale,
+      overlapAnswers,
+    );
+    expect(overlap.status).toBe('PASS');
+    expect(overlap.explanation).toContain('£363.25');
+    expect(overlap.explanation).toContain(
+      en
+        ? 'the disability premium does not apply in addition to the pensioner premium'
+        : 'disability premium 不与 pensioner premium 叠加',
+    );
+    expect(overlap.sources).toContainEqual({
+      srcId: 'SRC-811',
+      locator: 'Sch. 2 paras. 5–6',
+    });
+    expect(premiumErrors(overlapping)).toEqual({});
+
+    // Para. 6(2) leaves open whether a child's enhanced disability premium
+    // applies with a pensioner premium (PD-640).
+    const unsettledDraft = maintenanceDraft({
+      ...maintenanceAnswers,
+      premiumCounts: { pensioner: 1, enhancedDisabledChild: 1, carer: 1 },
+    });
+    const unsettled = expectMaintenanceReadBack(unsettledDraft, locale, {
+      ...maintenanceAsked,
+      premiumCounts: { pensioner: 1, enhancedDisabledChild: 1 },
+    });
+    expect(unsettled).toMatchObject({
+      status: 'UNKNOWN',
+      pendingDetails: ['PD-075', 'PD-640'],
+    });
+    expect(unsettled.explanation).toContain(
+      en ? 'paragraph 6(2)' : '第 6(2) 段',
+    );
+    expect(premiumErrors(unsettledDraft)).toEqual({});
+  },
+);
+
+// review194-1: when savings meet the ordinary financial requirement the
+// maintenance counts are not read, so they neither block the questionnaire
+// nor travel in a link.
+test.each(['en', 'zh-CN'] as const)(
+  'family maintenance premium limits do not block when the ordinary requirement is met (%s)',
+  (locale) => {
+    const draft = maintenanceDraft({
+      applicationDate: '2026-10-01',
+      decisionDate: '2026-11-01',
+      adultCoupleWithOnlyChildDependants: true,
+      dependentChildren: 0,
+      premiumsConfirmed: true,
+      premiumCounts: { family: 2, carer: 3 },
+      weeklyNetIncome: 100,
+      weeklyHousing: 0,
+      weeklyCouncilTax: 0,
+      cashSavings: 0,
+      evidence: true,
+      accommodation: true,
+    });
+    draft.timeline.cashSavings = 50000;
+    expect(premiumErrors(draft)).toEqual({});
+    expect(premiumErrors({ ...draft, step: 5 })).toEqual({});
+    const checked = expectMaintenanceReadBack(draft, locale, {
+      applicationDate: '2026-10-01',
+      accommodation: true,
+    });
+    expect(checked.status).toBe('PASS');
+
+    draft.timeline.cashSavings = 0;
+    expect(premiumErrors(draft)).toEqual({
+      'family-maintenance-premium-family':
+        'benefits.maintenance.premiumFamilyError',
+      'family-maintenance-premium-carer':
+        'benefits.maintenance.premiumCarerError',
+    });
+    expect(maintenanceFinancial(draft, locale).status).toBe('UNKNOWN');
+  },
+);
+
+// Task 194 wrap-up: the check that the lower and higher severe disability
+// rates are not both entered follows the same test as the count limits, so it
+// blocks only while the maintenance basis decides the result.
+test.each(['en', 'zh-CN'] as const)(
+  'family maintenance severe disability rates do not block when the ordinary requirement is met (%s)',
+  (locale) => {
+    const premiumCounts = {
+      severeDisabilityLower: 1,
+      severeDisabilityHigher: 1,
+    };
+    const draft = maintenanceDraft({ ...maintenanceAnswers, premiumCounts });
+    draft.timeline.cashSavings = 50000;
+    expect(premiumErrors(draft)).toEqual({});
+    expect(premiumErrors({ ...draft, step: 5 })).toEqual({});
+    const met = expectMaintenanceReadBack(draft, locale, {
+      applicationDate: maintenanceAnswers.applicationDate,
+      accommodation: true,
+    });
+    expect(met.status).toBe('PASS');
+
+    draft.timeline.cashSavings = 0;
+    const severeErrors = {
+      'family-maintenance-premium-severeDisabilityLower':
+        'benefits.maintenance.severeDisabilityError',
+      'family-maintenance-premium-severeDisabilityHigher':
+        'benefits.maintenance.severeDisabilityError',
+    };
+    expect(premiumErrors(draft)).toEqual(severeErrors);
+    expect(premiumErrors({ ...draft, step: 5 })).toEqual(severeErrors);
+    const unmet = expectMaintenanceReadBack(draft, locale, {
+      ...maintenanceAsked,
+      premiumCounts,
+    });
+    expect(unmet).toMatchObject({
+      status: 'UNKNOWN',
+      pendingDetails: ['PD-075', 'PD-621'],
+    });
+    expect(unmet.explanation).toContain(
+      locale === 'en'
+        ? 'Use only one severe disability premium rate for the couple.'
+        : '同一伴侣家庭的 severe disability premium 只能用一个档次。',
+    );
+  },
+);
 
 test('UK draft and share decoders reject invalid family maintenance answers', () => {
   const draft = createDraft();

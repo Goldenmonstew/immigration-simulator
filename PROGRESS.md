@@ -2097,6 +2097,17 @@
 | 2810 | 审核修正（review192-3）按可能签发区间逐版评估公告，共用问卷与分享判断，并验证塞内加尔三时段回读。 | 美国入境引擎、引擎与 Web 测试、PD-236、任务 192 报告 |
 | 2811 | 审核修正（review192-4）统一领馆日期的双语标签、提示和日期错误文案，说明裁决与签发共用一个日期。 | 美国问卷、对比页、双语文案与 Web 测试、任务 192 报告 |
 
+## 2026-12-04 任务 194
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 2840 | Row E 保留申请改为逐段询问：连续期内与五年窗口重叠、关闭日或之后生效且 CoS 留空或不晚于关闭日的每段 Skilled Worker 类许可都是候选，任一段答「是」即进入 Row E 历史担保核对。留空或答「否」仍按普通工签，问卷、分享与引擎共用同一判断，中英提示不再限于首段。 | 英国 Row E 引擎与问卷、中英文案、引擎与 Web 回归、PD-626、契约文档、任务 191 报告 |
+| 2841 | 供养测算按 SRC-781、SRC-782 art. 20(4) 与 Schedule 3 para. 15 限制 premium 项数：家庭或伴侣的单项周额最多计一次，子女 premium 不超过受抚养子女数，上限及定位放入 policy-data。问卷对超出项报中英错误；旧草稿或旧链接超出时供养分支返回 `UNKNOWN` 并提示核对，分享只带超出项。carer premium 无法从已归档原文确定上限，登记 PD-640。 | 英国供养参数、引擎、问卷校验与中英文案、引擎与 Web 回归、PD-621／640、SOURCES 注记、任务 190 报告 |
+| 2842 | 审核修正（review194-1）：在线核对 Income Support Regulations Schedule 2 时点版（2026-04-06）并登记 SRC-811（待统筹归档快照）。carer premium 按 para. 14ZA(1) 与 Schedule 3 para. 15(7) 最多为申请人与伴侣两项；family premium 按 para. 3(1) 须有受抚养子女，没有时上限为 0。问卷报 family 与 carer 专用的中英错误，旧草稿和旧链接超出时为 `UNKNOWN`。 | 英国供养参数、引擎、问卷校验与中英文案、来源登记、引擎与 Web 回归、PD-621／640、SOURCES 注记、任务 190 报告 |
+| 2843 | 审核修正（review194-1）：按 SRC-811 Schedule 2 paras. 5–6 计算重叠 premium：pensioner 与 disability premium 只计较高一项，伴侣 enhanced disability premium 不与 pensioner premium 叠加，其余列明项目照常叠加，说明写出未计入的项目。修正主线把各项相加的原有错误，例如决定日 2026-11-01、无子女、每周可用 £380 时由 `FAIL`（£427.25）变为 `PASS`（£363.25）。pensioner premium 与子女 enhanced disability premium 同填时原文未定，返回 `UNKNOWN`，PD-640 只留此项。 | 英国供养参数、引擎、引擎与 Web 回归、PD-621／640、SOURCES 注记、任务 190 报告 |
+| 2844 | 审核修正（review194-1）：问卷的 premium 项数上限只在供养分支实际参与评估时校验，与引擎和分享过滤共用 `usesMaintenance`。普通财务口径已达标时，福利步骤与日期步骤都不再因项数阻止继续，分享仍只带递交日与住宿答案。severe disability 高低两档的既有校验不变。 | 英国问卷校验、Web 回归、PD-621 |
+| 2845 | 第 1 轮收尾：按统筹归档的 SRC-811 快照（Income Support Regulations Schedule 2 时点版）复核 para. 3(1)、paras. 5–6、14ZA(1) 与 Part IV para. 15，原文与此前在线核对一致；SRC-811 改为 `archived` 并登记文件名与 SHA-256，标题中的 para. 15 改标为 Part IV。删去一级来源表 SRC-810 与 SRC-805 之间的空行，SRC-805–809 回到表格内。 | 来源登记、任务 194 报告 |
+| 2846 | 第 1 轮收尾：severe disability 高低两档同填的问卷校验与项数上限共用 `usesMaintenance`，普通财务口径已达标时福利步骤与日期步骤都不再阻止继续，供养参与评估时照旧报错并返回 `UNKNOWN`。premiums 中英提示改为说明计算已按 SRC-811 Schedule 2 paras. 5–6 处理叠加，只注明 para. 6(2) 是否涵盖子女一项仍待确认（PD-640）。改写主线回归，补中英、本机草稿、`#s` 与 `#draft` 回归。 | 英国问卷校验与双语提示、Web 回归、PD-621、PD-640、任务 194 报告 |
 ## 2026-12-04 任务 196
 
 | # | 改动描述 | 涉及文件 |

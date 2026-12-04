@@ -40,9 +40,9 @@ export const en: Record<keyof typeof zhCN, string> = {
   'swRowE.retainedApplication':
     'Was this permission granted on a Tier 2 (General) application made before the route closed?',
   'swRowE.retainedHint':
-    'For the permission from {from} to {to}, check whether the application was actually submitted under the Tier 2 (General) rules before {time} UK time on {date} (HC 813). A Certificate of Sponsorship (CoS) issued before closure does not by itself show that the earlier rules applied. You can leave this blank for a Skilled Worker grant.',
+    'For the permission from {from} to {to}, check whether the application was actually submitted under the Tier 2 (General) rules before {time} UK time on {date} (HC 813). HC 813 sets no latest grant date, so check each permission in the qualifying period that started on or after that date, not just the first. A Certificate of Sponsorship (CoS) issued before closure does not by itself show that the earlier rules applied. You can leave this blank for a Skilled Worker grant.',
   'swRowE.principalRetainedHint':
-    'For the principal applicant’s permission from {from} to {to}, check whether the application was actually submitted under the Tier 2 (General) rules before {time} UK time on {date} (HC 813). A Certificate of Sponsorship (CoS) issued before closure does not by itself show that the earlier rules applied. You can leave this blank for a Skilled Worker grant.',
+    'For the principal applicant’s permission from {from} to {to}, check whether the application was actually submitted under the Tier 2 (General) rules before {time} UK time on {date} (HC 813). HC 813 sets no latest grant date, so check each of the principal applicant’s permissions in the qualifying period that started on or after that date, not just the first. A Certificate of Sponsorship (CoS) issued before closure does not by itself show that the earlier rules applied. You can leave this blank for a Skilled Worker grant.',
   'swRowE.qualifying':
     'Does the settlement qualifying period include sponsored Tier 2 (General) work in a listed occupation?',
   'swRowE.qualifyingHint':
@@ -866,7 +866,7 @@ export const en: Record<keyof typeof zhCN, string> = {
   'benefits.maintenance.premiums':
     'Applicable Income Support premiums for the equivalent household',
   'benefits.maintenance.premiumsHint':
-    'Check which premiums apply. Include any applicable family, pensioner, disability and carer premiums after checking the qualifying conditions and which premiums may be combined.',
+    'Enter the family, pensioner, disability and carer premiums whose qualifying conditions are met. The calculation already applies Income Support Regulations Schedule 2 paragraphs 5–6, so you do not need to decide which premiums can be combined: where two cannot both apply, only the higher counts, and the others are added as usual. Whether paragraph 6(2) covers a child’s enhanced disability premium is still to be confirmed (PD-640).',
   'benefits.maintenance.premiumsConfirmed':
     'Have you checked the applicable premiums and entered them all, or confirmed that none apply?',
   'benefits.maintenance.premium.family': 'Family premium (count)',
@@ -911,6 +911,14 @@ export const en: Record<keyof typeof zhCN, string> = {
   'benefits.maintenance.countError': 'Enter a whole number of 0 or more.',
   'benefits.maintenance.severeDisabilityError':
     'Choose either the lower or the higher severe disability premium rate for the couple.',
+  'benefits.maintenance.premiumOnceError':
+    'The equivalent household can include this premium only once.',
+  'benefits.maintenance.premiumChildError':
+    'This premium counts once for each qualifying dependent child, so it cannot be more than the number of dependent children entered.',
+  'benefits.maintenance.premiumFamilyError':
+    'The family premium needs at least one qualifying dependent child and counts only once. Enter 0 if there are no dependent children.',
+  'benefits.maintenance.premiumCarerError':
+    'The carer premium counts only once for each of the applicant and partner who qualifies.',
   'benefits.hint':
     'Enter any benefits or statutory payments received. Public funds are the benefits and services listed in the Immigration Rules, such as Universal Credit, Housing Benefit, Child Benefit and Personal Independence Payment. Statutory payments are paid by employers under the law, such as Statutory Maternity Pay and Statutory Sick Pay, and are not public funds. The reform column uses this definition as a modelling assumption; the final scope and exemptions are still to be set (PD-013). Leave the end date blank if it is still being received.',
   'benefits.item': 'Payment record',

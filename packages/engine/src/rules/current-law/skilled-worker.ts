@@ -196,10 +196,11 @@ function rowEStatus(
   const result = (status: RuleResult['status'], explanation: string) => ({
     status,
     explanation,
-    sources:
-      fields.retainedTier2Grant?.retainedTier2Application === true
-        ? [...sources, ...cl.values.skilledWorkerTier2ClosureDate.sources]
-        : sources,
+    sources: fields.retainedTier2Grants.some(
+      (grant) => grant.retainedTier2Application === true,
+    )
+      ? [...sources, ...cl.values.skilledWorkerTier2ClosureDate.sources]
+      : sources,
   });
   const { weeklyHours, payPeriodsMet } = answers;
   const allowances = fields.acceptsAllowances ? answers.eligibleAllowances : 0;

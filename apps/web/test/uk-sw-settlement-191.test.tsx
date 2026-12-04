@@ -488,9 +488,9 @@ test.each([
     ]) {
       const markup = renderToStaticMarkup(step);
       expect(markup.includes(`id="${retained}"`)).toBe(!knownTier2);
-      expect(markup.includes(`id="${prefix}-retained-application"`)).toBe(
-        knownTier2,
-      );
+      // Task 194: every post-closure grant in the window is asked, not only
+      // the first, so the 2022 grant is asked in both histories.
+      expect(markup).toContain(`id="${prefix}-retained-application"`);
       expect(markup.includes(`id="${prefix}-qualifying"`)).toBe(knownTier2);
       if (!knownTier2)
         expect(markup).toContain(
@@ -718,8 +718,11 @@ test('a blank questionnaire keeps ordinary Skilled Worker checks through renewal
     <DateStep form={kit()} />,
   ]) {
     const markup = renderToStaticMarkup(step);
+    // Task 194: each renewal is a separate candidate and stays optional.
     expect(markup.match(/id="episode-\d-row-e-retained-application"/g)).toEqual(
-      ['id="episode-0-row-e-retained-application"'],
+      [0, 1, 2].map(
+        (index) => `id="episode-${index}-row-e-retained-application"`,
+      ),
     );
     expect(markup).not.toContain('row-e-qualifying');
   }
@@ -949,8 +952,10 @@ test.each([
   },
 );
 
+// Task 194 rewrote the task 191 "only the first post-closure grant" case:
+// SRC-792 sets no latest grant date, so the later grant's answer is read too.
 test.each([true, false, undefined])(
-  'only the first post-closure grant uses the retained application answer (%s)',
+  'a later post-closure grant keeps its own retained application answer (%s)',
   (priorAnswer) => {
     const draft = basic();
     draft.simulationDate = '2026-12-03';
@@ -981,26 +986,130 @@ test.each([true, false, undefined])(
     ];
     const shared = readBack(draft);
     expect(getCheck(shared, 'CL-SW-SALARY')?.status).toBe('PASS');
-    expect(getCheck(shared, 'CL-SW-GOING-RATE')?.status).toBe(
-      priorAnswer ? 'PASS' : 'FAIL',
-    );
-    expect(shared.timeline.episodes[0].retainedTier2Application).toBe(
-      priorAnswer,
-    );
+    expect(getCheck(shared, 'CL-SW-GOING-RATE')?.status).toBe('PASS');
     expect(
-      shared.timeline.episodes[1].retainedTier2Application,
-    ).toBeUndefined();
-    expect(draft.timeline.episodes[1].retainedTier2Application).toBe(true);
+      shared.timeline.episodes.map((e) => e.retainedTier2Application),
+    ).toEqual([priorAnswer, true]);
 
     const child = minor();
     child.simulationDate = draft.simulationDate;
     child.principal!.episodes = draft.timeline.episodes;
-    expect(renderToStaticMarkup(<DateStep form={form(child)} />)).toContain(
-      'id="principal-episode-0-row-e-retained-application"',
-    );
+    const markup = renderToStaticMarkup(<DateStep form={form(child)} />);
+    for (const index of [0, 1])
+      expect(markup).toContain(
+        `id="principal-episode-${index}-row-e-retained-application"`,
+      );
     expect(
-      readBack(child).principal?.episodes[0].retainedTier2Application,
-    ).toBe(priorAnswer);
+      readBack(child).principal?.episodes.map(
+        (e) => e.retainedTier2Application,
+      ),
+    ).toEqual([priorAnswer, true]);
+  },
+);
+
+test.each(['en', 'zh-CN'] as const)(
+  'each post-closure grant asks its own retained application question (%s)',
+  (locale) => {
+    let draft = basic();
+    draft.simulationDate = '2026-12-03';
+    draft.timeline.dateOfBirth = '1981-11-01';
+    draft.timeline.episodes = [
+      {
+        route: 'SKILLED_WORKER',
+        role: 'MAIN',
+        validFrom: '2021-01-15',
+        validTo: '2022-12-31',
+      },
+      {
+        route: 'SKILLED_WORKER',
+        role: 'MAIN',
+        validFrom: '2023-01-01',
+        validTo: '2027-01-01',
+        socCode: '2114',
+        salary: 31500,
+      },
+    ];
+    const dispatch: FormKit['dispatch'] = (action) => {
+      draft = draftReducer(draft, action);
+    };
+    const kit = () => form(draft, locale, dispatch);
+    const fields = (index: number) =>
+      SkilledWorkerRowEFields({
+        form: kit(),
+        episode: draft.timeline.episodes[index],
+        index,
+      });
+    const retained = (index: number) =>
+      `episode-${index}-row-e-retained-application`;
+    const prefix = 'episode-1-row-e';
+    const asked = () =>
+      [<EpisodesStep form={kit()} />, <DateStep form={kit()} />].map((step) => {
+        const markup = renderToStaticMarkup(step);
+        return [0, 1].filter((index) =>
+          markup.includes(`id="${retained(index)}"`),
+        );
+      });
+    const results = (input: Draft) =>
+      ['CL-SW-SALARY', 'CL-SW-GOING-RATE'].map((id) =>
+        runSimulation(activeUkAnswers(input), locale).byRuleSet[
+          'current-law-2026-11'
+        ]!.rules.find((rule) => rule.id === id)!,
+      );
+    const statuses = () => results(draft).map(({ status }) => status);
+    const linked = () =>
+      ['s', 'draft'].map(
+        (key) =>
+          linkedResultDraft(ukModule, `#${key}=${encodeDraft(draft)}`)!.draft!,
+      );
+    const ordinary = ['PASS', 'FAIL'];
+
+    expect(asked()).toEqual([
+      [0, 1],
+      [0, 1],
+    ]);
+    expect(statuses()).toEqual(ordinary);
+    expect(changeField(fields(0), retained(0), 'no')).toBe(true);
+    expect(changeField(fields(1), retained(1), 'no')).toBe(true);
+    expect(statuses()).toEqual(ordinary);
+    expect(changeField(fields(1), retained(1), 'yes')).toBe(true);
+    expect(statuses()).toEqual(['UNKNOWN', 'UNKNOWN']);
+    for (const [field, value] of [
+      ['qualifying', 'yes'],
+      ['eligiblePay', '31500'],
+      ['weeklyHours', '25'],
+      ['periods', 'yes'],
+    ])
+      expect(changeField(fields(1), `${prefix}-${field}`, value)).toBe(true);
+    expect(validateStep({ ...draft, step: 8 })).toEqual({});
+    expect(statuses()).toEqual(['PASS', 'PASS']);
+    expect(results(draft)[0].explanation).toContain('SW 24.3 row E');
+    expect(results(draft)[1].sources).toContainEqual(
+      cl.values.skilledWorkerTier2ClosureDate.sources[0],
+    );
+    for (const shared of linked()) {
+      expect(
+        shared.timeline.episodes.map((e) => e.retainedTier2Application),
+      ).toEqual([false, true]);
+      expect(results(shared)).toEqual(results(draft));
+    }
+
+    // A CoS assigned after closure rules the later grant out, so its question
+    // is hidden and its saved answer stays only in the local draft.
+    dispatch({
+      type: 'episode',
+      index: 1,
+      patch: { sponsorshipCertificateDate: '2020-12-02' },
+    });
+    expect(asked()).toEqual([[0], [0]]);
+    expect(statuses()).toEqual(ordinary);
+    expect(draft.timeline.episodes[1].retainedTier2Application).toBe(true);
+    for (const shared of linked()) {
+      expect(
+        shared.timeline.episodes.map((e) => e.retainedTier2Application),
+      ).toEqual([false, undefined]);
+      expect(shared.timeline.episodes[1].skilledWorkerRowE).toBeUndefined();
+      expect(results(shared)).toEqual(results(draft));
+    }
   },
 );
 
@@ -1203,15 +1312,17 @@ test.each(legacy.cases)(
     expect(shared.completed).toBe(true);
 
     const knownTier2 = name === 'tier2-still-in-window';
-    const retainedIndex = [
-      'later-grant-with-new-cos',
-      'confirmed-post-closure-cos',
-      'every-grant-has-post-closure-cos',
-    ].includes(name)
-      ? -1
-      : name === 'tier2-outside-window' || knownTier2
-        ? 1
-        : 0;
+    // Task 194 asks every post-closure grant in the window whose CoS is blank
+    // or not after closure. Unlisted cases have one such grant, the first.
+    const retained: Record<string, number[]> = {
+      'tier2-outside-window': [1],
+      'tier2-still-in-window': [1],
+      'later-grant-with-old-cos': [0, 1],
+      'later-grant-with-new-cos': [1],
+      'confirmed-post-closure-cos': [],
+      'every-grant-has-post-closure-cos': [],
+      'ordinary-no-cos-renewals': [0, 1, 2],
+    };
     for (const locale of ['en', 'zh-CN'] as const) {
       for (const draft of [local, shared]) {
         const current = draft.timeline.episodes.length - 1;
@@ -1222,7 +1333,7 @@ test.each(legacy.cases)(
           );
           expect(
             fields.includes(`episode-${index}-row-e-retained-application`),
-          ).toBe(index === retainedIndex);
+          ).toBe((retained[name] ?? [0]).includes(index));
         }
         const ordinary = structuredClone(draft);
         if (knownTier2) {

@@ -226,7 +226,7 @@
 
 ### 4. 发现与建议
 
-- 同一档 premium 的项数及跨档叠加由用户核对。
+- 同一档 premium 的项数及跨档叠加由用户核对。任务 194 已按 SRC-811 Schedule 2 与 SRC-781、SRC-782 Schedule 3 para. 15 限制同一档的项数（family premium 须有受抚养子女，carer premium 最多为申请人与伴侣两项），跨档叠加按 SRC-811 paras. 5–6 只计较高一项（pensioner 与子女 enhanced disability premium 同填见 PD-640），见 `194-uk-known-limits.md`。
 - 路径仍匹配时，分享保留系于递交日的供养答项及绑定日期。改期仍可在日期步骤就地补答，空白题组可直接提交。
 
 ## 审核修正（review190-6）

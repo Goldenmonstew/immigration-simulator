@@ -1,3 +1,4 @@
+import { incomeSupportPeriods } from '@uk-immigration/policy-data';
 import { fixtures } from '@uk-immigration/policy-data/fixtures';
 import { describe, expect, test } from 'vitest';
 import { evaluate } from '../src/evaluate';
@@ -914,6 +915,247 @@ describe('family partner, 5-year route (SRC-024, SRC-025)', () => {
         }
       },
     );
+
+    // Task 194: SRC-781/782 art. 20(4) and Sch. 3 para. 15, SRC-780 pp7–8.
+    test.each(['2026-04-05', '2026-04-12'])(
+      'premium counts above the equivalent household limits stay unknown on %s',
+      (decisionDate) => {
+        const edit = {
+          decisionDate,
+          weeklyNetIncome: 1000,
+          dependentChildren: 1,
+        };
+        for (const premium of [
+          'family',
+          'pensioner',
+          'disability',
+          'enhancedDisability',
+          'severeDisabilityLower',
+          'severeDisabilityHigher',
+          'disabledChild',
+          'enhancedDisabledChild',
+        ] as const) {
+          expect(
+            financial({ ...edit, premiumCounts: { [premium]: 1 } }).status,
+          ).toBe('PASS');
+          const over = financial({ ...edit, premiumCounts: { [premium]: 2 } });
+          expect(over).toMatchObject({
+            status: 'UNKNOWN',
+            pendingDetails: ['PD-075', 'PD-621'],
+            explanation: expect.stringContaining('填了 2 项，最多 1 项'),
+          });
+          expect(over.explanation).not.toContain('£');
+          for (const srcId of ['SRC-781', 'SRC-782'])
+            expect(over.sources).toContainEqual(
+              expect.objectContaining({ srcId }),
+            );
+          expect(
+            financial({
+              ...edit,
+              premiumsConfirmed: undefined,
+              premiumCounts: { [premium]: 2 },
+            }),
+          ).toEqual(over);
+        }
+        const children = {
+          ...edit,
+          premiumCounts: { disabledChild: 2, enhancedDisabledChild: 2 },
+        };
+        expect(financial({ ...children, dependentChildren: 2 }).status).toBe(
+          'PASS',
+        );
+        expect(
+          financial({ ...children, dependentChildren: 0 }).explanation,
+        ).toContain(
+          'disabled child premium 填了 2 项，最多 0 项；enhanced disability premium for a child 填了 2 项，最多 0 项',
+        );
+        // review194-1: SRC-811 Sch. 2 para. 3(1) needs a child or young person
+        // for the family premium; para. 14ZA(1) with Sch. 3 para. 15(7) counts
+        // the carer premium for the applicant, the partner or both.
+        const childless = financial({
+          ...edit,
+          dependentChildren: 0,
+          premiumCounts: { family: 1 },
+        });
+        expect(childless).toMatchObject({
+          status: 'UNKNOWN',
+          pendingDetails: ['PD-075', 'PD-621'],
+          explanation: expect.stringContaining(
+            'family premium 填了 1 项，最多 0 项',
+          ),
+        });
+        expect(childless.sources).toContainEqual({
+          srcId: 'SRC-811',
+          locator: 'Sch. 2 para. 3(1)',
+        });
+        expect(
+          financial({ ...edit, dependentChildren: 0, premiumCounts: {} })
+            .status,
+        ).toBe('PASS');
+        expect(financial({ ...edit, premiumCounts: { carer: 2 } }).status).toBe(
+          'PASS',
+        );
+        const carers = financial({ ...edit, premiumCounts: { carer: 3 } });
+        expect(carers).toMatchObject({
+          status: 'UNKNOWN',
+          pendingDetails: ['PD-075', 'PD-621'],
+          explanation: expect.stringContaining(
+            'carer premium 填了 3 项，最多 2 项',
+          ),
+        });
+        expect(carers.sources).toContainEqual({
+          srcId: 'SRC-811',
+          locator: 'Sch. 2 para. 14ZA(1)',
+        });
+      },
+    );
+
+    // review194-1: SRC-811 Sch. 2 para. 5 counts only the higher of the
+    // pensioner and disability premiums; para. 6(1) lets the enhanced
+    // disability, severe disability, disabled child and carer premiums apply
+    // in addition, and para. 6(2) excludes the enhanced disability premium
+    // alongside a pensioner premium.
+    test.each([
+      ['2026-04-05', 'SRC-781'],
+      ['2026-04-12', 'SRC-782'],
+    ])(
+      'only the higher of overlapping premiums counts on %s',
+      (decisionDate, srcId) => {
+        const period = incomeSupportPeriods.find(
+          ({ from, until }) => from <= decisionDate && decisionDate < until,
+        )!;
+        const rates = period.premiums;
+        const pounds = (pence: number) => pence / 100;
+        const household = (
+          premiumCounts: FamilyMaintenanceAnswers['premiumCounts'],
+          baseline: number,
+          dependentChildren = 0,
+        ) => {
+          const edit = {
+            decisionDate,
+            dependentChildren,
+            premiumCounts,
+            weeklyHousing: 0,
+            weeklyCouncilTax: 0,
+            cashSavings: 0,
+          };
+          const exact = financial({
+            ...edit,
+            weeklyNetIncome: pounds(baseline),
+          });
+          expect(exact.status).toBe('PASS');
+          expect(
+            financial({ ...edit, weeklyNetIncome: pounds(baseline - 1) })
+              .status,
+          ).toBe('FAIL');
+          return exact;
+        };
+        const overlapSource = {
+          srcId: 'SRC-811',
+          locator: 'Sch. 2 paras. 5–6',
+        };
+
+        const pensionerOnly = period.couple + rates.pensioner;
+        const withDisability = household(
+          { pensioner: 1, disability: 1 },
+          pensionerOnly,
+        );
+        expect(withDisability.explanation).toContain(
+          'disability premium 不与 pensioner premium 叠加',
+        );
+        expect(withDisability.sources).toContainEqual(overlapSource);
+        expect(withDisability.sources).toContainEqual(
+          expect.objectContaining({ srcId }),
+        );
+        expect(
+          household({ pensioner: 1, enhancedDisability: 1 }, pensionerOnly)
+            .explanation,
+        ).toContain('enhanced disability premium 不与 pensioner premium 叠加');
+        expect(
+          household(
+            { pensioner: 1, disability: 1, enhancedDisability: 1 },
+            pensionerOnly,
+          ).explanation,
+        ).toContain(
+          'disability premium 不与 pensioner premium 叠加；enhanced disability premium 不与 pensioner premium 叠加',
+        );
+
+        const combinable = household(
+          { disability: 1, enhancedDisability: 1, carer: 2 },
+          period.couple +
+            rates.disability +
+            rates.enhancedDisability +
+            2 * rates.carer,
+        );
+        expect(combinable.explanation).not.toContain('叠加');
+        expect(combinable.sources).not.toContainEqual(overlapSource);
+        expect(
+          household(
+            {
+              family: 1,
+              pensioner: 1,
+              severeDisabilityLower: 1,
+              disabledChild: 1,
+              carer: 1,
+            },
+            period.couple +
+              period.child +
+              rates.family +
+              rates.pensioner +
+              rates.severeDisabilityLower +
+              rates.disabledChild +
+              rates.carer,
+            1,
+          ).explanation,
+        ).not.toContain('叠加');
+        household(
+          { disability: 1, disabledChild: 1, enhancedDisabledChild: 1 },
+          period.couple +
+            period.child +
+            rates.disability +
+            rates.disabledChild +
+            rates.enhancedDisabledChild,
+          1,
+        );
+
+        // Para. 6(2) speaks of an enhanced disability premium "in respect of
+        // a person"; whether a child's premium is excluded stays open.
+        const childPremium = {
+          decisionDate,
+          dependentChildren: 1,
+          premiumCounts: { pensioner: 1, enhancedDisabledChild: 1 },
+          weeklyNetIncome: 1000,
+        };
+        const unsettled = financial(childPremium);
+        expect(unsettled).toMatchObject({
+          status: 'UNKNOWN',
+          pendingDetails: ['PD-075', 'PD-640'],
+          explanation: expect.stringContaining('第 6(2) 段'),
+        });
+        expect(unsettled.explanation).not.toContain('£');
+        expect(unsettled.sources).toContainEqual({
+          srcId: 'SRC-811',
+          locator: 'Sch. 2 para. 6(2)',
+        });
+        expect(
+          financial({ ...childPremium, premiumsConfirmed: undefined }),
+        ).toEqual(unsettled);
+      },
+    );
+
+    test('review194-1 probe: pensioner and disability premiums no longer add up', () => {
+      const probe = financial({
+        decisionDate: '2026-11-01',
+        premiumCounts: { pensioner: 1, disability: 1 },
+        weeklyNetIncome: 380,
+        weeklyHousing: 0,
+        weeklyCouncilTax: 0,
+        cashSavings: 0,
+      });
+      expect(probe.status).toBe('PASS');
+      expect(probe.explanation).toContain('£363.25');
+      expect(probe.explanation).not.toContain('£427.25');
+    });
 
     test('adequate maintenance uses the decision date across the registered rate periods', () => {
       const lowerIncome = { weeklyNetIncome: 185 };

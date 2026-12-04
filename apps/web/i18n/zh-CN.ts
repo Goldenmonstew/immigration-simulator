@@ -33,9 +33,9 @@ export const zhCN = {
   'swRowE.retainedApplication':
     '这段许可是否基于 Tier 2 (General) 路线关闭前递交的申请获批？',
   'swRowE.retainedHint':
-    '这段许可从 {from} 至 {to}。请核对申请是否在英国时间 {date} {time} 前按 Tier 2 (General) 规则实际递交（HC 813）。关闭前签发的担保证明（CoS）本身不能证明申请适用旧规。普通 Skilled Worker 许可可留空。',
+    '这段许可从 {from} 至 {to}。请核对申请是否在英国时间 {date} {time} 前按 Tier 2 (General) 规则实际递交（HC 813）。HC 813 未规定最晚获批日，合格期内该日或之后生效的各段许可都要分别核对，不限于第一段。关闭前签发的担保证明（CoS）本身不能证明申请适用旧规。普通 Skilled Worker 许可可留空。',
   'swRowE.principalRetainedHint':
-    '主申请人的这段许可从 {from} 至 {to}。请核对申请是否在英国时间 {date} {time} 前按 Tier 2 (General) 规则实际递交（HC 813）。关闭前签发的担保证明（CoS）本身不能证明申请适用旧规。普通 Skilled Worker 许可可留空。',
+    '主申请人的这段许可从 {from} 至 {to}。请核对申请是否在英国时间 {date} {time} 前按 Tier 2 (General) 规则实际递交（HC 813）。HC 813 未规定最晚获批日，主申请人合格期内该日或之后生效的各段许可都要分别核对，不限于第一段。关闭前签发的担保证明（CoS）本身不能证明申请适用旧规。普通 Skilled Worker 许可可留空。',
   'swRowE.qualifying': '定居合格期是否包含指定的 Tier 2 (General) 担保工作？',
   'swRowE.qualifyingHint':
     '请按递交日 {date} 核对五年合格期内 Tier 2 (General) 的担保记录，以当时的 SOC 2010 代码确认职业。指定代码为 {codes}。',
@@ -775,7 +775,7 @@ export const zhCN = {
     '按 Income Support 的受抚养子女口径计数，子女国籍不影响此项。没有该项时填 0。',
   'benefits.maintenance.premiums': '同等家庭适用的 Income Support premiums',
   'benefits.maintenance.premiumsHint':
-    '请核对各项资格及能否同时计入，并填入适用的家庭、养老金、残障及照顾者 premiums。',
+    '请填入满足资格条件的家庭、养老金、残障及照顾者 premiums。计算已按 Income Support Regulations 附表 2 第 5–6 段处理叠加，无需自行判断：不能同时适用的只计金额较高的一项，其余照常相加。第 6(2) 段是否涵盖子女的 enhanced disability premium 仍待确认（PD-640）。',
   'benefits.maintenance.premiumsConfirmed':
     '是否已经填入全部适用的 premiums，或确认没有适用项？',
   'benefits.maintenance.premium.family': 'Family premium 项数',
@@ -815,6 +815,13 @@ export const zhCN = {
   'benefits.maintenance.countError': '请填大于或等于 0 的整数。',
   'benefits.maintenance.severeDisabilityError':
     '同一伴侣家庭的 severe disability premium 只能选择低档或高档之一。',
+  'benefits.maintenance.premiumOnceError': '同等家庭只能计一次这项 premium。',
+  'benefits.maintenance.premiumChildError':
+    '这项 premium 按每名符合条件的受抚养子女计一项，不能超过所填的受抚养子女数。',
+  'benefits.maintenance.premiumFamilyError':
+    'Family premium 须有至少一名符合条件的受抚养子女，且只计一次。没有受抚养子女时填 0。',
+  'benefits.maintenance.premiumCarerError':
+    'Carer premium 只为申请人和伴侣中符合条件的人各计一项。',
   'benefits.hint':
     '填写领取过的福利或法定支付。public funds 是移民规则列明的一组福利和服务，例如 Universal Credit（统一福利金）、Housing Benefit（住房补贴）、Child Benefit（儿童福利金）、Personal Independence Payment（个人独立生活补贴）。法定支付由雇主按法律发放，例如 Statutory Maternity Pay（法定产假工资）、Statutory Sick Pay（法定病假工资），不算 public funds。改革栏沿用这一范围是模拟假设，最终计入范围和豁免待政府明确（PD-013）。结束日期留空表示仍在领取。',
   'benefits.item': '领取记录',

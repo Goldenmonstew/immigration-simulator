@@ -21,6 +21,8 @@ export {
   familyMaintenanceSavingsWeeks,
   incomeSupportCoupleAdultAge,
   incomeSupportPeriods,
+  incomeSupportPremiumLimits,
+  incomeSupportPremiumOverlaps,
   incomeSupportPremiums,
   maintenanceBenefitBankStatementMonths,
   maintenanceStudyAwardTiming,
