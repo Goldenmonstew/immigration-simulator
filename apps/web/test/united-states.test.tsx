@@ -3122,6 +3122,48 @@ test('a blank answer is refused wherever a wrong-typed one is, except a date or 
   ]);
 });
 
+// Every reader refuses the draft; the local one stays until edited, and a
+// comparison snapshot holding it gives way to the link's own answers.
+const expectRefused = (answers: UsDraft, blank: UsDraft) => {
+  const storage = stubStorage();
+  expect(us.decodeDraft(blank)).toBeUndefined();
+  expect(readStoredDraft(us, blank)).toBeUndefined();
+  const link = handLink(blank);
+  for (const prefix of ['#s=', '#draft='])
+    expect(
+      linkedResultDraft(us, prefix + link, 'comparison')?.draft,
+    ).toBeUndefined();
+  for (const locale of ['zh-CN', 'en'] as const)
+    expect(readPageResult(us, locale, link)).toEqual({});
+  const json = JSON.stringify(blank);
+  storage.set('us-immigration-draft-v1', json);
+  expect(draftStorage(us)).toEqual({
+    draft: undefined,
+    available: true,
+    rejected: true,
+  });
+  for (const locale of ['zh-CN', 'en'] as const)
+    expect(readPageResult(us, locale)).toEqual({});
+  expect(storage.get('us-immigration-draft-v1')).toBe(json);
+  storage.set(
+    'us-immigration-scenarios-v1',
+    JSON.stringify([
+      { id: 'blank', name: 'Blank', savedAt: '2026-12-04', draft: blank },
+    ]),
+  );
+  const [scenario] = readScenarios(us).scenarios;
+  expect(scenario.invalid).toBe(true);
+  expect(loadScenario(us, scenario)).toBeUndefined();
+  const encoded = encodeDraft(us, answers);
+  storage.set(
+    `us-immigration-comparison-v1-${snapshotId}`,
+    JSON.stringify({ encoded, draft: blank }),
+  );
+  expect(
+    readWhatIfDraft(us, `#draft=${encoded}&compare=${snapshotId}`),
+  ).toEqual(linkedResultDraft(us, `#draft=${encoded}`, 'comparison'));
+};
+
 test.each(
   blankReach.flatMap(({ field, context }) =>
     context && !enteredAnswers.includes(field)
@@ -3131,47 +3173,27 @@ test.each(
 )(
   'a blank %s is refused from #s, #draft, the local draft, saved scenarios and comparison snapshots (%s, task 198)',
   (field, context) => {
-    const storage = stubStorage();
     const answers = blankContexts[context];
-    const blank = withAnswer(answers, field, '');
-    expect(us.decodeDraft(blank)).toBeUndefined();
-    expect(readStoredDraft(us, blank)).toBeUndefined();
-    const link = handLink(blank);
-    for (const prefix of ['#s=', '#draft='])
-      expect(
-        linkedResultDraft(us, prefix + link, 'comparison')?.draft,
-      ).toBeUndefined();
-    for (const locale of ['zh-CN', 'en'] as const)
-      expect(readPageResult(us, locale, link)).toEqual({});
-    // The local draft is neither read nor assessed, and stays until edited.
-    const json = JSON.stringify(blank);
-    storage.set('us-immigration-draft-v1', json);
-    expect(draftStorage(us)).toEqual({
-      draft: undefined,
-      available: true,
-      rejected: true,
-    });
-    for (const locale of ['zh-CN', 'en'] as const)
-      expect(readPageResult(us, locale)).toEqual({});
-    expect(storage.get('us-immigration-draft-v1')).toBe(json);
-    storage.set(
-      'us-immigration-scenarios-v1',
-      JSON.stringify([
-        { id: 'blank', name: 'Blank', savedAt: '2026-12-04', draft: blank },
-      ]),
-    );
-    const [scenario] = readScenarios(us).scenarios;
-    expect(scenario.invalid).toBe(true);
-    expect(loadScenario(us, scenario)).toBeUndefined();
-    // A comparison snapshot holding the blank gives way to the link's answers.
-    const encoded = encodeDraft(us, answers);
-    storage.set(
-      `us-immigration-comparison-v1-${snapshotId}`,
-      JSON.stringify({ encoded, draft: blank }),
-    );
-    expect(
-      readWhatIfDraft(us, `#draft=${encoded}&compare=${snapshotId}`),
-    ).toEqual(linkedResultDraft(us, `#draft=${encoded}`, 'comparison'));
+    expectRefused(answers, withAnswer(answers, field, ''));
+  },
+);
+
+// review198-2: a row of dates is blank until its date is entered, or a date.
+test.each(
+  [
+    'employment.permRecruitment.advertisementDates',
+    'employment.permRecruitment.notice.businessDates',
+  ].flatMap((field) =>
+    [['2026-01-05', 'not-a-date'], ['2026-02-30']].flatMap((rows) =>
+      [true, false].map((completed) => [field, rows, completed] as const),
+    ),
+  ),
+)(
+  'a %s list of %j is refused from #s, #draft, the local draft, saved scenarios and comparison snapshots (finished: %s, review198-2)',
+  (field, rows, completed) => {
+    const context = blankReach.find((reach) => reach.field === field)!.context!;
+    const answers = blankContexts[context];
+    expectRefused(answers, { ...withAnswer(answers, field, rows), completed });
   },
 );
 
@@ -3179,6 +3201,10 @@ test.each([
   ...enteredAnswers.map((field) => [field, ''] as const),
   [
     'employment.permRecruitment.advertisementDates',
+    ['2026-01-05', ''],
+  ] as const,
+  [
+    'employment.permRecruitment.notice.businessDates',
     ['2026-01-05', ''],
   ] as const,
 ])(

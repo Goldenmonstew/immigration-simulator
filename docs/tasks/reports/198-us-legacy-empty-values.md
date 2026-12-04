@@ -96,3 +96,38 @@
 ### 4. 发现与建议
 
 - 主线上，手工数据把 `trips` 写成 `''` 时，空值能通过行程步骤的回读校验，随后在后面步骤的显示条件里调用 `trips?.reduce` 抛出 TypeError。分享链接在解码边界被当作无法读取；本机草稿的读取异常则被当成存储不可用。旧链接夹具“family / adjustment planned paper receipt after travel”的草稿改成 `trips: ''` 即可复现。本轮在行程步骤直接拒收，不再抛错。两组探针（16 份测试草稿的全部答项、合法草稿的已答答项）在本轮代码下都没有发现读取抛错。
+
+## 审核修正（review198-2）
+
+第 2 轮审核（agy）通过。统筹决定合并前收掉风险 2（日期列表在非提交读取时放行任意字符串行）与建议 1（把 `businessDates` 的空行加入照旧读入的回归）。
+
+### 1. 做了什么
+
+**commit** · `Fix: 日期列表的无效行在读取时整份拒收（review198-2）`
+
+- `apps/web/lib/united-states-draft.ts`：`checkFields` 的 `case 'dates'` 在非提交读取时，行只能是 `''`（新加还没填日期的行）或有效日期。其他字符串（如 `'not-a-date'`、`'2026-02-30'`、`'2026-1-5'`）记 `us.error.date`，整份拒收，与其他日期字段对无效值的处理一致。提交校验照旧，空行与无效行都报 `us.error.date`。
+- 写入方核对：
+  - 两个日期列表 `employment.permRecruitment.advertisementDates` 与 `employment.permRecruitment.notice.businessDates` 只由问卷写入。`fields.tsx` 的 4 个版本都只经日期控件（`<input type="date">`）写行，加行时写 `''`。日期控件的值只会是空串或浏览器规范化的日期串，问卷不会写入 `'not-a-date'` 这类无效行（例外见第 4 小节）。
+  - 对比页旋钮、游戏与政策页示例都不引用这两个字段；5 份美国兼容夹具里没有日期列表的行。
+- 回归（`apps/web/test/united-states.test.tsx`）：
+  - 表驱动的拒收断言提取为 `expectRefused`，原 496 项的断言内容不变。
+  - 新增 `a %s list of %j is refused from #s, #draft, the local draft, saved scenarios and comparison snapshots (finished: %s, review198-2)` 8 项：两个日期列表各两组无效行（`['2026-01-05', 'not-a-date']`、`['2026-02-30']`），已完成与未完成各一份，在 `#s`、`#draft`、中英文结果页、本机草稿、已存情景与对比快照处都被拒收。
+  - 照旧读入的回归加入 `businessDates` 的 `['2026-01-05', '']`（建议 1），两个日期列表的有效行与空行都照旧读入，这组回归共 9 项。
+- `PROGRESS.md` 第 2892 条。
+
+### 2. 怎么验证的
+
+- `pnpm --filter web exec vitest run --maxWorkers=4 test/united-states.test.tsx -t 'task 19[58]|review198-2'`：524 项全部通过（任务 198 的 516 项与任务 195 的 8 项）。把源文件换回上一轮（`7880a298`）重跑，只有新增的 8 项无效行回归失败。
+- 主线对照：13,779 组输入用本轮代码回放，9,159 组合法输入的输出与 `origin/main` 全部一致。其中 1,138 组草稿带日期列表的行，379 组含空行。
+- 无效行另查（探针放在 `<scratchpad>`）：把这批合法草稿里 1,408 个日期列表的最后一行分别换成三种无效值，共 4,224 组。回读校验范围内的 528 组全部拒收，范围外的全部读入，与把整个列表换成错类型值的结果逐一相同，读取没有抛错。
+- `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && VITEST_MAX_WORKERS=4 pnpm test` 退出码 0。Vitest 通过 13,857 项、跳过 1 项（error-report 3、policy-data 69、引擎 7,661、游戏 1,632、Web 4,492），仓库脚本通过 34 项。既有基线与游戏旧存档回归全部通过，没有写入或改动快照。
+- `pnpm --filter web build` 退出码 0，生成 84 个静态页面。
+- `git diff --check` 与 `node scripts/check-sensitive.mjs --all` 通过，提交经 git hook 检查。
+
+### 3. 没做或没验证的
+
+- e2e 与浏览器验收由统筹进行；本轮不改页面与文案。
+
+### 4. 发现与建议
+
+- 日期控件的取值由浏览器决定。若某个浏览器允许在年份栏输入超过四位的年份，得到的值不符合 `validDate` 的四位年份格式。这类值在普通日期题里一直会在下次读取时整份拒收，现在日期列表的行也一样。这是既有的边界情况，本轮没有改动，也没有在浏览器里验证。

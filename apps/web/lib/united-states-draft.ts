@@ -255,7 +255,8 @@ function checkFields(
           const rowId = `${id}-${index}`;
           if (field.type === 'dates') {
             if (typeof row !== 'string') errors[id] = 'us.error.required';
-            else if (submitting && !validDate(row))
+            // A new row stays blank until its date is entered.
+            else if ((submitting || row !== '') && !validDate(row))
               errors[rowId] = 'us.error.date';
           } else if (field.type === 'list' && isRecord(row))
             checkFields(field.fields, row, rowId, draft, submitting, errors);
