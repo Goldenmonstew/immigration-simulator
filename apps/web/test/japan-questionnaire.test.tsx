@@ -5537,6 +5537,39 @@ test.each(['deemed', 'permit'] as const)(
   },
 );
 
+test.each(['deemed', 'permit'] as const)(
+  'Japan removing permanent residence fills no landing while the %s trip records disagree',
+  (departure) => {
+    stubLocalStorage();
+    const base = covidLandingDraft(departure, true);
+    // The history and the re-entry route give different expiry dates for the stay.
+    let draft: JapanDraft = {
+      ...base,
+      trips: [{ ...base.trips[0], stayExpiry: '2022-01-15' }],
+      reentry: [{ ...base.reentry[0], stayExpiresOn: '2022-01-16' }],
+    };
+    const update = (patch: Partial<JapanDraft>) => {
+      draft = { ...draft, ...patch };
+    };
+    const locales = ['en', 'zh-CN'] as const;
+    const before = locales.map((locale) =>
+      covidPathway(jp.run(draft, locale), 'jp.nat.general'),
+    );
+    expect(
+      before[0]!.checks.find(({ id }) => id === 'jp.nat.domicile-years')!.status,
+    ).toBe('UNKNOWN');
+    toggleRoute(draft, update, 'jp-route-pr-general', false);
+    // The assessment infers no landing from disagreeing records, nor does the form.
+    expect(draft.trips[0].newLandingOn).toBeUndefined();
+    expect(draft.trips[0].covidReentry).toEqual(base.trips[0].covidReentry);
+    locales.forEach((locale, i) =>
+      expect(covidPathway(jp.run(draft, locale), 'jp.nat.general')).toEqual(before[i]),
+    );
+    const local = readBackJapanDraft(draft);
+    expect(local.trips[0].newLandingOn).toBeUndefined();
+  },
+);
+
 test('Japan COVID re-entry leaves SRC-805 off a short return on the original permit', () => {
   const departed = '2020-03-01';
   const returned = '2020-06-01';

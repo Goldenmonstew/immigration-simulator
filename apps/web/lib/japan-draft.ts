@@ -8,6 +8,7 @@ import {
   japanCovidReentryReadsDates,
   japanCovidVisaLandingOn,
   japanHasCovidPrRoute,
+  japanTripConflicts,
   japanTripDeparture,
   japanTripDepartureConflict,
   japanTripOccurrences,
@@ -345,9 +346,13 @@ function japanCovidHistoryTrips(draft: JapanDraft) {
         ? undefined
         : japanTripDeparture(trip, matches),
     };
-    return japanCovidReentryApplies(resolved, draft.simulationDate)
-      ? resolved
-      : undefined;
+    if (!japanCovidReentryApplies(resolved, draft.simulationDate))
+      return undefined;
+    // As in the assessment, only agreeing answers for the trip infer a landing.
+    return {
+      trip: resolved,
+      infersLanding: !japanTripConflicts(trip, matches).length,
+    };
   });
 }
 
@@ -361,8 +366,10 @@ export function japanCovidHistoryRows(draft: JapanDraft): boolean[] {
 // confirmed visa landing stays on the trip as its explicit landing date.
 export function withJapanCovidLanding(draft: JapanDraft): JapanDraft {
   if (draft.tripsForReentryOnly || japanHasCovidPrRoute(draft)) return draft;
-  const landings = japanCovidHistoryTrips(draft).map(
-    (trip) => trip && japanCovidVisaLandingOn(trip, draft.simulationDate),
+  const landings = japanCovidHistoryTrips(draft).map((covered) =>
+    covered?.infersLanding
+      ? japanCovidVisaLandingOn(covered.trip, draft.simulationDate)
+      : undefined,
   );
   if (!landings.some(Boolean)) return draft;
   return {
