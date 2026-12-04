@@ -6071,6 +6071,95 @@ test('Japan removing permanent residence fills no landing while the ordinary per
   expect(local.trips[0].newLandingOn).toBeUndefined();
 });
 
+// The trip keeps an older concession answer next to an entered landing and
+// leaves the stay expiry blank. The compared route's expiry shows the permit
+// did not lapse within the concession window: a deemed permit still valid on
+// return, or an ordinary permit ending with a stay before the window.
+function sharedExpiryDraft(departure: 'deemed' | 'permit'): JapanDraft {
+  const base = covidLandingDraft(departure);
+  if (departure === 'deemed')
+    return {
+      ...base,
+      trips: [{ ...base.trips[0], newLandingOn: base.trips[0].returned }],
+      reentry: [{
+        ...comparedReturnDraft('deemed', false).reentry[0],
+        stayExpiresOn: '2022-06-01',
+      }],
+    };
+  const departed = '2019-06-01';
+  const returned = '2021-03-15';
+  const compared = comparedReturnDraft('permit', false).reentry[0];
+  assert(compared.route === 'ordinary');
+  return {
+    ...base,
+    trips: [{
+      ...base.trips[0],
+      departed,
+      returned,
+      recordedReturnOn: returned,
+      newLandingOn: returned,
+      covidReentry: {
+        forDepartureOn: departed,
+        forReturnOn: returned,
+        permitExpiredOn: '2019-11-30',
+        visaAppliedOn: '2021-02-01',
+        visaReturn: 'covid-valid-visa',
+      },
+    }],
+    reentry: [{
+      ...compared,
+      departureOn: departed,
+      returnOn: '2019-11-20',
+      comparisonHistoryReturnOn: returned,
+      stayExpiresOn: '2019-12-01',
+      timelyRenewalPending: false,
+      permit: { effectiveOn: '2019-05-01', expiresOn: '2019-11-30', extensionApproved: false },
+    }],
+  };
+}
+
+test.each(['deemed', 'permit'] as const)(
+  'Japan reads the %s trip with its compared route answers before keeping the entered landing back',
+  (departure) => {
+    stubLocalStorage();
+    const route = departure === 'permit' ? 'ordinary' : 'deemed';
+    const id = `jp.reentry.${route}`;
+    let draft = sharedExpiryDraft(departure);
+    const update = (patch: Partial<JapanDraft>) => {
+      draft = { ...draft, ...patch };
+    };
+    const { returned } = draft.trips[0];
+    const locales = ['en', 'zh-CN'] as const;
+    const before = locales.map((locale) => covidPathway(jp.run(draft, locale), id));
+    // The compared route takes the entered landing as it would on any trip.
+    expect(returnContinuity(jp.run(draft, 'en'), id)).toBe('UNKNOWN');
+    expect(form({ ...draft, step: 6 })).toMatch(
+      new RegExp(`id="jp-travel-${route}-newLandingOn"[^>]*value="${returned}"`),
+    );
+    readBackJapanDraft(draft);
+    const unchanged = () =>
+      locales.forEach((locale, i) =>
+        expect(covidPathway(jp.run(draft, locale), id)).toEqual(before[i]),
+      );
+
+    toggleRoute(draft, update, 'jp-route-pr-general', false);
+    unchanged();
+    readBackJapanDraft(draft);
+    // Without permanent residence, links leave out the answer that no longer applies.
+    const link = encodeDraft(jp, draft);
+    for (const prefix of ['#s=', '#draft=']) {
+      const linked = linkedResultDraft(jp, prefix + link)?.draft;
+      assert(linked);
+      expect(linked.trips[0].covidReentry).toBeUndefined();
+    }
+
+    toggleRoute(draft, update, 'jp-route-nat-general', false);
+    expect(draft.reentry[0].newLandingOn).toBe(returned);
+    unchanged();
+    readBackRouteDraft(draft);
+  },
+);
+
 test('Japan COVID re-entry leaves SRC-805 off a short return on the original permit', () => {
   const departed = '2020-03-01';
   const returned = '2020-06-01';

@@ -2151,3 +2151,9 @@
 | 2883 | 删去一级来源表中 SRC-462 与 SRC-200 之间的空行，自 SRC-200 起的各行回到表格内；`parseRegister` 解析改前改后逐条相同（1,149 条快照、514 个 SRC 编号），一级来源节的 522 行全部在表格内。补任务 197 报告。 | `docs/SOURCES.md`、`docs/tasks/reports/197-uk-known-limits-2.md`、`PROGRESS.md` |
 | 2884 | 统筹决定：许可行改身份（主申请人与 dependant 互换）时也清空该行的 Tier 2 保留申请答案，与改路线同样处理，主申请人与 principal 共用 `episode` 分支的 `roleChanged` 清空项；身份不变时改该行其他字段照旧保留。补「先答是、改成 DEPENDANT 再改回 MAIN」的中英、本机草稿、`#s` 与 `#draft` 回归（主申请人、principal 各一条），结果与手动清空后相同；同步契约说明，任务报告补「第 1 轮收尾」。 | `apps/web/lib/questionnaire.ts`、`apps/web/test/uk-sw-settlement-191.test.tsx`、`docs/contracts.md`、`docs/tasks/reports/197-uk-known-limits-2.md`、`PROGRESS.md` |
 | 2885 | 按统筹归档的 DWP Decision Makers' Guide 第 23 章复核 PD-640：DMG 23052–23053、23180–23181、23184–23185 逐段核对并检索全章，没有一段直接写子女 enhanced disability premium 能否与 pensioner、enhanced pensioner、higher pensioner premium 同时适用；23053 的概括写法与 23181、23184 的结构指向不同读法，只能推断，仍为 `UNKNOWN`，代码未改。登记 SRC-812（GUIDANCE，archived），网页来源表同步补登地址，PD-640 写明核对的段落、检索范围与原因，补任务报告。 | `docs/SOURCES.md`、`apps/web/lib/sources.ts`、`docs/pending-details.md`、`docs/tasks/reports/197-uk-known-limits-2.md`、`PROGRESS.md` |
+
+## 2026-12-04 任务 202
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 2930 | 判断新冠特例推定上陆日不给对比路线（`japanCovidLandingWithheld`）的三处调用，改用与评估相同、已合并同趟路线共用答项的行程：引擎共用答项时用已合并前 4 项的行程，取消最后一条居留路线时的补足用评估读到的行程，`japanCovidTrips` 用共用后的行程及其上陆日。行程留空在留期限、对比路线所填期限表明许可并未在特例期间失效时，对比路线照常读到手填上陆日（`UNKNOWN`），只留归化时链接也不再带出不适用的特例答项；两种许可下保留永住、只留归化、都不选时结论相同，中英文、本机草稿与 `#s`、`#draft` 回读一致。 | `packages/engine/src/japan-trip-answers.ts`、`apps/web/lib/japan-draft.ts`、引擎与 Web 测试 |

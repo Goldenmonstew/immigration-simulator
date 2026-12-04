@@ -3088,6 +3088,40 @@ describe('Japan COVID-era re-entry (PD-136)', () => {
     },
   );
 
+  test('reads the trip with its routes’ answers before keeping a landing from a compared return', () => {
+    // Only the compared route records the special status. Its two-year term
+    // covers the return, so the older concession answer no longer applies.
+    const trip = {
+      ...covidTrip,
+      departure: 'deemed',
+      reentryPermit: undefined,
+    } satisfies JpFullRequest['trips'][number];
+    const request: JpFullRequest = {
+      ...base,
+      naturalisation: { routes: [{ route: 'general' }] },
+      reentry: [{
+        route: 'deemed',
+        departureOn: trip.departed,
+        returnOn: '2023-04-01',
+        comparisonHistoryReturnOn: trip.returned,
+        specialPermanentResident: true,
+        stayIndefinite: true,
+        lawfulStatus: true,
+        passportValid: true,
+        residentCardOrCertificate: true,
+        formalPermitRequired: false,
+        declaredIntentAtDeparture: true,
+        permitVoided: false,
+      }],
+      trips: [trip],
+    };
+    // The entered landing is shared as with any trip outside the concession.
+    expect(japanTripOccurrences(request).reentry[0].newLandingOn).toBe(trip.returned);
+    const travel = evaluateJapanFull(request).columns[0].pathways[1];
+    expect(travel.id).toBe('jp.reentry.deemed');
+    expect(status(travel, 'return-continuity')).toBe('UNKNOWN');
+  });
+
   test.each<[string, Partial<NonNullable<JpFullRequest['trips'][number]['covidReentry']>> | undefined, string]>([
     ['no answer', undefined, 'UNKNOWN'],
     ['explicit negative', { visaReturn: 'not-both' }, 'NOT_MET'],

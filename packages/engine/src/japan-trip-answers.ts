@@ -215,10 +215,11 @@ export function shareJapanTripAnswers<T extends JpFullReentryRequest>(
       if (result[historyKey] !== answer)
         result = { ...result, [historyKey]: answer };
       for (const route of matches) {
+        // As in the assessment, the trip is read with the answers agreed so far.
         if (
           route[travelKey] === answer ||
           (historyKey === 'newLandingOn' &&
-            japanCovidLandingWithheld(trip, matches, route, answer, asOf))
+            japanCovidLandingWithheld(result, matches, route, answer, asOf))
         )
           continue;
         const i = routes.indexOf(route);
