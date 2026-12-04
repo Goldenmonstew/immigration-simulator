@@ -2123,6 +2123,17 @@
 | 2873 | 审核修正（review196-1 风险 1）：再入国步骤改动重新上陆日时，按编辑前的路线记录定位同趟行程并丢弃其隐藏的新冠答项；旧草稿里只靠重新上陆日与行程匹配的路线清空该日后，读取本机草稿不再补回。 | `apps/web/app/japan/simulate/page.tsx`、`apps/web/test/japan-questionnaire.test.tsx` |
 | 2874 | 审核修正（review196-1 风险 2）：取消永住补足重新上陆日前复用引擎的同趟答项冲突判断（导出 `japanTripConflicts`），冲突时不写入；报告补记风险 2 后半、风险 3 及路线评估后才发现的许可效力冲突为已知限制。 | `packages/engine/src/{index,japan-full}.ts`、`apps/web/lib/japan-draft.ts`、`apps/web/test/japan-questionnaire.test.tsx`、任务 196 报告 |
 
+## 2026-12-04 任务 199
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 2900 | 普通再入国许可的效力冲突（行程填的「返日时许可是否有效」与路线许可记录算出的相反）并入同趟冲突判断 `japanTripConflicts`，在路线评估前就能得出；引擎改为评估前统一判断，输出不变。取消永住补足重新上陆日前用同一函数，有这类冲突时不写入，冲突期间归化与再入国结论及本机草稿、`#s`、`#draft` 回读在取消前后一致。 | `packages/engine/src/japan-full.ts`、`apps/web/lib/japan-draft.ts`、引擎与 Web 测试 |
+| 2901 | 再入国路线没有返日、只靠重新上陆日与历史行程匹配时，从路线改动或清空该日，同样的改动写到匹配行程原有的显式日期上（按改动前的路线判定匹配），两处一致；两种许可、保留或取消永住，本机草稿与 `#s`、`#draft` 回读一致。 | `apps/web/app/japan/simulate/page.tsx`、`apps/web/test/japan-questionnaire.test.tsx` |
+| 2902 | 链接读取时不做取消永住后的补足：正常分享本就过滤掉没有永住路线时的隐藏确认，手工构造的 `#s`、`#draft` 链接也不再因隐藏答项补出重新上陆日，结果与同一草稿正常生成的链接相同；本机草稿仍按任务 196 补足。 | `apps/web/lib/japan-draft.ts`、`apps/web/test/japan-questionnaire.test.tsx` |
+| 2903 | 取消最后一条居留路线（永住或归化）使行程历史退出评估时，同趟历史行程自己的共用答项（在留届满日、续期待决、续期处分日、出境时的特別永住者身份、重新上陆日）写成该再入国路线的显式答项，路线该项留空且同趟记录无冲突（`japanTripConflicts`）时才写；本机草稿与已存方案读取时同样补足，链接不补。隐藏行程随路线编辑同步，清空的答项不会被补回。两种许可下再入国结论取消前后相同，中英文、本机草稿与 `#s`、`#draft` 回读一致。 | `apps/web/lib/japan-draft.ts`、`apps/web/app/japan/simulate/page.tsx`、`packages/engine/src/index.ts`、`apps/web/test/japan-questionnaire.test.tsx`、任务 199 报告 |
+| 2904 | 审核修正（review199-1 风险 1）：取消最后一条居留路线时，新冠特例推定的重新上陆日不复制到改了假设返日的对比路线（`isJapanReturnComparison` 且返日不同于行程），与引擎只在同一返日带入推定上陆日一致；推定日已写到行程后也按引擎的推定函数识别，本机草稿读回不再补到对比路线。行程上手填的上陆日照旧复制。两种许可下对比路线的结论取消前后相同，中英文、本机草稿与 `#s`、`#draft` 一致。 | `apps/web/lib/japan-draft.ts`、`apps/web/test/japan-questionnaire.test.tsx` |
+| 2905 | 审核修正（review199-1 风险 3）：从只靠上陆日匹配的路线改动或清空该日时，同趟记录里与改动前同日的显式上陆日（行程，以及另一条同趟路线）一并改动或清空，各处保持一致。 | `apps/web/app/japan/simulate/page.tsx`、`apps/web/test/japan-questionnaire.test.tsx`、任务 199 报告 |
+| 2906 | 审核修正（review199-1 追加）：引擎在共用行程答项时，新冠特例推定的那一天不共用给返日不同的对比路线，与补足共用同一函数 `japanCovidLandingWithheld`（替代问卷侧的 `japanCovidLandingOn`）；问卷显示与校验同样经由它。只取消永住、保留归化时特例题组隐藏，评估与分享只在这一类里保留该趟的特例答项，供引擎判断，本机草稿与 `#s`、`#draft` 一致。两种许可下对比路线结论在取消永住、再取消归化后都与取消前相同；差分探针确认与 origin/main 的新差异只在"推定日 + 返日不同的对比路线"。 | `packages/engine/src/{japan-trip-answers,index}.ts`、`apps/web/lib/japan-draft.ts`、`apps/web/app/japan/simulate/page.tsx`、引擎与 Web 测试、任务 199 报告 |
 ## 2026-12-04 任务 198
 
 | # | 改动描述 | 涉及文件 |

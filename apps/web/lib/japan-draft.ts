@@ -6,8 +6,10 @@ import {
   japanCovidReentryEvidence,
   japanCovidReentryNeedsSpecialStatus,
   japanCovidReentryReadsDates,
+  japanCovidLandingWithheld,
   japanCovidVisaLandingOn,
   japanHasCovidPrRoute,
+  japanTripAnswerFields,
   japanTripConflicts,
   japanTripDeparture,
   japanTripDepartureConflict,
@@ -351,7 +353,7 @@ function japanCovidHistoryTrips(draft: JapanDraft) {
     // As in the assessment, only agreeing answers for the trip infer a landing.
     return {
       trip: resolved,
-      infersLanding: !japanTripConflicts(trip, matches).length,
+      infersLanding: () => !japanTripConflicts(draft, trip, matches).length,
     };
   });
 }
@@ -364,10 +366,10 @@ export function japanCovidHistoryRows(draft: JapanDraft): boolean[] {
 
 // SRC-805 p1: once no permanent residence route reads the concession, a
 // confirmed visa landing stays on the trip as its explicit landing date.
-export function withJapanCovidLanding(draft: JapanDraft): JapanDraft {
+function withJapanCovidLanding(draft: JapanDraft): JapanDraft {
   if (draft.tripsForReentryOnly || japanHasCovidPrRoute(draft)) return draft;
   const landings = japanCovidHistoryTrips(draft).map((covered) =>
-    covered?.infersLanding
+    covered?.infersLanding()
       ? japanCovidVisaLandingOn(covered.trip, draft.simulationDate)
       : undefined,
   );
@@ -378,6 +380,51 @@ export function withJapanCovidLanding(draft: JapanDraft): JapanDraft {
       landings[i] ? { ...trip, newLandingOn: landings[i] } : trip,
     ),
   };
+}
+
+// Once no residence route keeps the trip history in the assessment, a route
+// for the same trip takes the history's own shared answers where it has none,
+// so its assessment stays the same. Disagreeing records share nothing.
+function withJapanTripAnswersOnRoutes(draft: JapanDraft): JapanDraft {
+  if (hasJapanResidenceRoute(draft)) return draft;
+  const { trips, reentry } = japanAssessmentItineraries(
+    clearUnconfirmedJapanDeclaration(draft),
+  );
+  const routes = draft.reentry.map((route) => {
+    const i = draft.trips.findIndex((trip) => sameJapanTrip(trip, route));
+    if (i < 0) return route;
+    const matches = reentry.filter((other) => sameJapanTrip(trips[i], other));
+    if (japanTripConflicts(draft, trips[i], matches).length) return route;
+    let next = route;
+    for (const [historyKey, travelKey] of japanTripAnswerFields) {
+      const answer = draft.trips[i][historyKey];
+      if (answer == null || route[travelKey] != null) continue;
+      // As in the assessment, a compared return does not take the landing the
+      // concession infers from the trip's own return.
+      if (
+        historyKey === 'newLandingOn' &&
+        japanCovidLandingWithheld(
+          draft.trips[i],
+          matches,
+          route,
+          answer,
+          draft.simulationDate,
+        )
+      )
+        continue;
+      next = { ...next, [travelKey]: answer };
+    }
+    return next;
+  });
+  return routes.some((route, i) => route !== draft.reentry[i])
+    ? { ...draft, reentry: routes }
+    : draft;
+}
+
+// After a route is removed, the remaining routes keep what they read before:
+// the concession landing and, without a residence route, the history answers.
+export function keepJapanRemovedAnswers(draft: JapanDraft): JapanDraft {
+  return withJapanTripAnswersOnRoutes(withJapanCovidLanding(draft));
 }
 
 // While no permanent residence route reads the concession, a landing date the
@@ -606,9 +653,21 @@ export function japanCovidTrips(
   const visible = keepDatedAnswers ? [] : japanCovidHistoryRows(draft);
   return draft.trips.map((trip, i) => {
     if (!trip.covidReentry) return trip;
+    // A hidden answer stays local, except where it keeps the landing it
+    // inferred from a compared return in the assessment and in links.
+    const matches = draft.reentry.filter((route) => sameJapanTrip(trip, route));
+    const withheld = matches.some((route) =>
+      japanCovidLandingWithheld(
+        trip,
+        matches,
+        route,
+        trip.newLandingOn,
+        draft.simulationDate,
+      ),
+    );
     const evidence = keepDatedAnswers
       ? trip.covidReentry
-      : visible[i]
+      : visible[i] || withheld
         ? japanCovidReentryEvidence(trip)
         : undefined;
     const result = { ...trip };
@@ -876,7 +935,11 @@ function checkStep(
   const { permanentResidence: pr, naturalisation: nat } = draft;
   const { trips, reentry } =
     checkActualDates && (step === 1 || step === 6)
-      ? shareJapanTripAnswers(japanCovidTrips(draft, 'assessment'), draft.reentry)
+      ? shareJapanTripAnswers(
+          japanCovidTrips(draft, 'assessment'),
+          draft.reentry,
+          draft.simulationDate,
+        )
       : draft;
   const asOf =
     checkActualDates && validDate(draft.simulationDate)
@@ -1098,6 +1161,7 @@ export function invalidJapanFactStep(draft: JapanDraft) {
 export function restoreStoredJapanDraft(
   draft: JapanDraft,
   forResult = false,
+  fromLink = false,
 ): JapanDraft {
   let confirmed = datedJapanAnswers(clearUnconfirmedJapanDeclaration(draft));
   // Older forms could store permit validity without recording the departure method.
@@ -1123,8 +1187,9 @@ export function restoreStoredJapanDraft(
     !hasJapanResidenceRoute(confirmed)
   )
     confirmed = { ...confirmed, step: 6 };
-  // Drafts saved after removing permanent residence kept only the hidden concession answer.
-  confirmed = withJapanCovidLanding(confirmed);
+  // Drafts saved after removing a route kept answers it no longer shows. A
+  // link shares no hidden answers, so none fills a gap.
+  if (!fromLink) confirmed = keepJapanRemovedAnswers(confirmed);
   // An unsubmitted questionnaire stays editable. A saved or shared result must
   // satisfy the same visible steps as a new submission, including old answers.
   if (!forResult && !confirmed.completed) return confirmed;
@@ -1226,7 +1291,7 @@ function readJapanDraft(
   // Validate containers before checking date relationships across their rows.
   if (titles.some((_, i) => Object.keys(checkStep(draft, i, false)).length))
     return undefined;
-  const restored = restoreStoredJapanDraft(draft, !!mode);
+  const restored = restoreStoredJapanDraft(draft, !!mode, !stored);
   if (!japanSteps(restored).some(({ step }) => step === restored.step))
     return undefined;
   if (

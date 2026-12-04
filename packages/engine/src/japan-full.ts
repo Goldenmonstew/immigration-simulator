@@ -28,6 +28,7 @@ import {
   japanTripDepartureConflict,
   japanTripOccurrences,
   sameJapanTrip,
+  type JpItineraries,
 } from './japan-trip-answers';
 
 export interface JpFullRequest extends JpFullContext {
@@ -84,8 +85,9 @@ function discrepancy(
 
 // Answers recorded differently for the same trip in the history and its routes.
 export function japanTripConflicts(
+  req: JpFullContext,
   trip: JpTrip,
-  routes: JpFullReentryRequest[],
+  routes: JpItineraries['reentry'],
 ) {
   const conflicts: JpTripConflict[] = [];
   for (const [historyKey, routeKey] of japanTripAnswerFields) {
@@ -123,6 +125,17 @@ export function japanTripConflicts(
     );
   if (japanTripDepartureConflict(trip, routes))
     conflicts.push(discrepancy('departure'));
+  // The permit record of the ordinary route used gives its own validity on return.
+  const method = japanTripDeparture(trip, routes);
+  const used = routes.find(
+    (route) => japanDepartureByRoute[route.route] === method,
+  );
+  if (used?.route === 'ordinary' && trip.reentryPermit !== undefined) {
+    const valid = assessJapanReentry(req, { ...used, returnOn: trip.returned })
+      .permitValidOnReturn;
+    if (valid !== undefined && valid !== trip.reentryPermit)
+      conflicts.push(discrepancy('reentryPermit'));
+  }
   return conflicts;
 }
 
@@ -144,7 +157,7 @@ export function evaluateJapanFull(
     const matches = itineraries.reentry.filter((route) =>
       sameJapanTrip(trip, route),
     );
-    const conflicts = japanTripConflicts(trip, matches);
+    const conflicts = japanTripConflicts(req, trip, matches);
     // SRC-110 art. 20(6), SRC-116 Q61: a pending decision date is unknown.
     if (trip.stayExpiry && trip.renewalPending && !trip.renewalDecisionOn)
       trip.renewalDecisionOn = null;
@@ -168,13 +181,6 @@ export function evaluateJapanFull(
         },
         { conflicts, departure: method, permitOnReturn: trip.reentryPermit },
       );
-      if (
-        used.route === 'ordinary' &&
-        trip.reentryPermit !== undefined &&
-        evidence.permitValidOnReturn !== undefined &&
-        trip.reentryPermit !== evidence.permitValidOnReturn
-      )
-        conflicts.push(discrepancy('reentryPermit'));
       trip.assessedReturn = {
         continued: evidence.validity,
         explanation: evidence.returnCheck.explanation,

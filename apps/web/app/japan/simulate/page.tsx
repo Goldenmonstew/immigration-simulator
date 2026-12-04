@@ -40,10 +40,10 @@ import {
   japanDepartureStatus,
   japanSteps,
   datedJapanAnswers,
+  keepJapanRemovedAnswers,
   ordinaryAnswersForDate,
   ordinaryFilingDays,
   residenceFilingDay,
-  withJapanCovidLanding,
   withJapanFilingDate,
   withoutHiddenJapanCovidAnswer,
   type JapanDraft,
@@ -203,6 +203,7 @@ function JapanStep({ draft: stored, errors, update: save }: StepProps) {
   const { trips, reentry } = shareJapanTripAnswers(
     active.trips,
     active.reentry,
+    draft.simulationDate,
   );
   const routes = { pr: pr.routes, nat: nat.routes, travel: active.reentry };
   const familyStay = japanFamilyStaySelected(draft);
@@ -251,7 +252,7 @@ function JapanStep({ draft: stored, errors, update: save }: StepProps) {
   // validates each selected route before any request is sent to the engine.
   const saveTravel = (records: Pick<JapanDraft, 'trips' | 'reentry'>) => {
     const { trips, reentry } = activeJapanAnswers({ ...draft, ...records });
-    update(residence ? { trips, reentry } : { reentry });
+    update({ trips: residence ? trips : records.trips, reentry });
   };
   const setRoutes = (
     group: RouteGroup,
@@ -260,15 +261,18 @@ function JapanStep({ draft: stored, errors, update: save }: StepProps) {
   ) => {
     if (group === 'pr')
       update(
-        withJapanCovidLanding({
+        keepJapanRemovedAnswers({
           ...draft,
           permanentResidence: { ...pr, routes: selected as typeof pr.routes },
         }),
       );
     else if (group === 'nat')
-      update({
-        naturalisation: { ...nat, routes: selected as typeof nat.routes },
-      });
+      update(
+        keepJapanRemovedAnswers({
+          ...draft,
+          naturalisation: { ...nat, routes: selected as typeof nat.routes },
+        }),
+      );
     else {
       const next = selected as typeof reentry;
       const travel = next.find((route) => route.route === edited?.route);
@@ -277,26 +281,40 @@ function JapanStep({ draft: stored, errors, update: save }: StepProps) {
       const before = active.reentry.find(
         (route) => route.route === edited?.route,
       );
-      const records =
+      const edit = (trips: JapanDraft['trips']) =>
         edited && travel
-          ? editJapanTripAnswer(active.trips, next, {
-              travel,
-              field: edited.field,
-            })
-          : { trips: active.trips, reentry: next };
-      saveTravel(
+          ? editJapanTripAnswer(trips, next, { travel, field: edited.field })
+          : { trips, reentry: next };
+      const records = edit(active.trips);
+      // Trips left out of the assessment still take the route's edits, so a
+      // cleared answer is not copied back to the route from the history.
+      const historyTrips = residence ? records.trips : edit(draft.trips).trips;
+      const matched =
         before && edited?.field === 'newLandingOn'
-          ? {
-              ...records,
-              // The landing date is shared with the matching history trip.
-              trips: records.trips.map((trip) =>
-                sameJapanTrip(trip, before)
-                  ? withoutHiddenJapanCovidAnswer(draft, trip)
-                  : trip,
-              ),
-            }
-          : records,
-      );
+          ? historyTrips.filter((trip) => sameJapanTrip(trip, before))
+          : [];
+      // The landing date is shared by the records for the trip. Those that
+      // held the edited date take the same edit, even when the new date no
+      // longer matches the route to the trip.
+      const relanded = <R extends { newLandingOn?: string }>(record: R) => {
+        if (!before?.newLandingOn || record.newLandingOn !== before.newLandingOn)
+          return record;
+        const synced = { ...record, newLandingOn: travel?.newLandingOn };
+        if (!synced.newLandingOn) delete synced.newLandingOn;
+        return synced;
+      };
+      saveTravel({
+        trips: historyTrips.map((trip) =>
+          matched.includes(trip)
+            ? relanded(withoutHiddenJapanCovidAnswer(draft, trip))
+            : trip,
+        ),
+        reentry: records.reentry.map((route) =>
+          matched.some((trip) => sameJapanTrip(trip, route))
+            ? relanded(route)
+            : route,
+        ),
+      });
     }
   };
   const routeQuestions = (group: RouteGroup) =>

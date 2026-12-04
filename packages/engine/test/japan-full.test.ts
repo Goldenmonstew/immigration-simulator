@@ -1,6 +1,11 @@
 import { describe, expect, test } from 'vitest';
 import { prEvidence } from './japan-pr-fixture';
-import { evaluateJapan, evaluateJapanFull, japanTripOccurrences } from '../src';
+import {
+  evaluateJapan,
+  evaluateJapanFull,
+  japanTripConflicts,
+  japanTripOccurrences,
+} from '../src';
 import type {
   JpFullNaturalisationRoute,
   JpFullPathway,
@@ -3009,6 +3014,77 @@ describe('Japan COVID-era re-entry (PD-136)', () => {
       const travel = reentry(reentryRoute, request);
       expect(travel).toEqual(reentry(reentryRoute, ordinary));
       expect(status(travel, 'return-continuity')).toBe('NOT_MET');
+    },
+  );
+
+  test.each([
+    ['valid on return', '2023-07-01', ['reentryPermit'], 'UNKNOWN'],
+    ['expired before return', '2023-04-30', [], 'NOT_MET'],
+  ] as const)(
+    'checks an ordinary permit record %s against the trip before inferring a visa landing',
+    (_, expiresOn, fields, returned) => {
+      const trip = { ...covidTrip, newLandingOn: undefined };
+      const request: JpFullRequest = {
+        ...base,
+        permanentResidence: { routes: [general] },
+        reentry: [{
+          route: 'ordinary',
+          departureOn: trip.departed,
+          returnOn: trip.returned,
+          stayIndefinite: true,
+          visits: 'multiple',
+          permitVoided: false,
+          permit: { effectiveOn: '2022-04-01', expiresOn, extensionApproved: false },
+        }],
+        trips: [trip],
+      };
+      // The trip says the permit lapsed; only the route's record can contradict it.
+      const itineraries = japanTripOccurrences(request);
+      const conflicts = japanTripConflicts(
+        request,
+        itineraries.trips[0],
+        itineraries.reentry,
+      );
+      expect(conflicts.map(({ field }) => field)).toEqual(fields);
+      const travel = evaluateJapanFull(request).columns[0].pathways[1];
+      expect(status(travel, 'return-continuity')).toBe(returned);
+      expect(condition(travel, 'return-continuity').explanation.includes(
+        'Check both records',
+      )).toBe(fields.length > 0);
+    },
+  );
+
+  test.each([
+    ['inferred by the concession', covidTrip.covidReentry, undefined, 'MET'],
+    ['entered without the concession', undefined, covidTrip.returned, 'UNKNOWN'],
+  ] as const)(
+    'shares a landing %s with a compared return only when entered',
+    (_, covidReentry, shared, returned) => {
+      const trip = { ...covidTrip, covidReentry };
+      // The comparison moved the return before the permit expired.
+      const compared = {
+        route: 'ordinary',
+        departureOn: trip.departed,
+        returnOn: '2023-04-01',
+        comparisonHistoryReturnOn: trip.returned,
+        stayIndefinite: true,
+        lawfulStatus: true,
+        passportOrApprovedAlternative: true,
+        residentCardOrCertificate: true,
+        visits: 'multiple',
+        permitVoided: false,
+        permit: { effectiveOn: '2022-04-01', expiresOn: '2023-04-30', extensionApproved: false },
+      } satisfies JpFullReentryRequest;
+      const request: JpFullRequest = {
+        ...base,
+        naturalisation: { routes: [{ route: 'general' }] },
+        reentry: [compared],
+        trips: [trip],
+      };
+      expect(japanTripOccurrences(request).reentry[0].newLandingOn).toBe(shared);
+      const travel = evaluateJapanFull(request).columns[0].pathways[1];
+      expect(travel.id).toBe('jp.reentry.ordinary');
+      expect(status(travel, 'return-continuity')).toBe(returned);
     },
   );
 
