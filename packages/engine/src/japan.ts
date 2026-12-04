@@ -346,9 +346,12 @@ function deemedReentryExpiryBounds(t: JpTrip) {
   const termEnd = addYears(t.departed, v.deemedReentryYears.value);
   const expiry = t.stayExpiry ?? t.reentryStayExpiry;
   const lastStay = latestStayLimit({ ...t, stayExpiry: expiry });
-  const firstStay = t.renewalPending && t.renewalDecisionOn ? lastStay : expiry;
+  // SRC-110 art. 26-2(2): an earlier stay expiry can end the permit.
+  // Without that date, departure and the statutory term bound the possibilities.
+  const firstStay =
+    (t.renewalPending && t.renewalDecisionOn ? lastStay : expiry) ?? t.departed;
   const ordinary = [
-    firstStay && firstStay < termEnd ? firstStay : termEnd,
+    firstStay < termEnd ? firstStay : termEnd,
     lastStay && lastStay < termEnd ? lastStay : termEnd,
   ] as const;
   return t.specialPermanentResident === false ? [ordinary] : [ordinary, special];

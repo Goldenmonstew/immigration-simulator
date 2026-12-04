@@ -2040,3 +2040,4 @@
 | # | 改动描述 | 涉及文件 |
 | --- | --- | --- |
 | 2827 | 审核修正（review193-6）：统一两种起点的续期证据判断，先用签证申请截止日排除特例，补连续在留、最早日期及分享回读组合回归。 | `packages/engine/src/japan.ts`、`apps/web/test/japan-questionnaire.test.tsx`、`docs/pending-details.md`、任务 193 报告 |
+| 2828 | 审核修正（review193-7）：在留期限未知时按可能区间核对みなし许可届满日，补法定上限前后返日的问卷、评估和分享回读回归。 | `packages/engine/{src/japan.ts,test/japan-full.test.ts}`、`apps/web/test/japan-questionnaire.test.tsx`、`docs/pending-details.md`、任务 193 报告 |

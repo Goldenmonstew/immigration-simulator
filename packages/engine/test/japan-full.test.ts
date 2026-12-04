@@ -3036,6 +3036,8 @@ describe('Japan COVID-era re-entry (PD-136)', () => {
           returned: '2023-06-01',
           departure: 'deemed',
           specialPermanentResident: false,
+          stayExpiry: '2023-05-01',
+          renewalPending: false,
         },
       ],
     });
@@ -3068,6 +3070,8 @@ describe('Japan COVID-era re-entry (PD-136)', () => {
         ...covidTrip,
         departure: 'deemed',
         specialPermanentResident: false,
+        stayExpiry: '2023-04-30',
+        renewalPending: false,
         covidReentry: { ...covidTrip.covidReentry, permitExpiredOn: '2023-04-29' },
       }],
     });
@@ -3089,6 +3093,8 @@ describe('Japan COVID-era re-entry (PD-136)', () => {
           ...covidTrip,
           departed,
           departure: 'deemed',
+          stayExpiry: '2023-04-30',
+          renewalPending: false,
           covidReentry: {
             ...covidTrip.covidReentry,
             forDepartureOn: departed,
