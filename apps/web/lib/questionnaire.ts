@@ -773,7 +773,8 @@ export function validateStep(draft: Draft): Errors {
       validDate(proposedDecision) &&
       proposedDecision < simulationDate
     )
-      errors[`${prefix}decisionDate`] = 'error.range';
+      errors[`${prefix}decisionDate`] =
+        'benefits.maintenance.decisionBeforeApplication';
     if (!confirmed) return;
     const {
       decisionDate,

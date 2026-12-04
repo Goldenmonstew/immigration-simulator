@@ -529,16 +529,18 @@ test.each<{
     expected: 'UNKNOWN',
     ordinaryReview: 'unknownAccommodation',
   },
-  ...['2026-11-05', '2026-11-25'].map((backdatedFiling) => ({
-    scenario: `the decision entered in benefits precedes the default date, final filing ${backdatedFiling}`,
-    principal: false,
-    expired: false,
-    stale: true,
-    child: false,
-    income: 10000,
-    expected: 'PASS',
-    backdatedFiling,
-  })),
+  ...[false, true].flatMap((principal) =>
+    ['2026-11-05', '2026-11-25'].map((backdatedFiling) => ({
+      scenario: `the ${principal ? 'principal' : 'applicant'} decision entered in benefits precedes the default date, final filing ${backdatedFiling}`,
+      principal,
+      expired: false,
+      stale: true,
+      child: false,
+      income: 10000,
+      expected: 'PASS',
+      backdatedFiling,
+    })),
+  ),
 ])(
   'family maintenance in questionnaire order: $scenario',
   ({
@@ -611,13 +613,16 @@ test.each<{
     const controls = new Map<string, Control>();
     let reviewedOn: string | undefined;
     const reviewState = vi.spyOn(React, 'useState');
-    const render = (step: 'income' | 'benefits' | 'relationships' | 'date') => {
+    const render = (
+      step: 'income' | 'benefits' | 'relationships' | 'date',
+      locale: FormKit['locale'] = 'en',
+    ) => {
       const active = activePersonDraft(draft);
       const errors = validateStep(active);
       const form = {
-        t: (key: keyof typeof en) => t(key, 'en'),
-        locale: 'en',
-        p: punct('en'),
+        t: (key: keyof typeof en) => t(key, locale),
+        locale,
+        p: punct(locale),
         draft,
         active,
         timeline: active.timeline,
@@ -663,7 +668,7 @@ test.each<{
             controls.set(item.props.id, item.props);
           if (
             item.type === 'button' &&
-            item.props.children === t('relationships.add', 'en')
+            item.props.children === t('relationships.add', locale)
           )
             controls.set('add-relationship', item.props);
           return React.cloneElement(item, {}, collect(item.props.children));
@@ -677,7 +682,11 @@ test.each<{
         }[step];
         return collect(Step({ form }));
       }
-      return renderToStaticMarkup(<Probe />);
+      return renderToStaticMarkup(
+        <LocaleContext value={{ locale, setLocale: () => {} }}>
+          <Probe />
+        </LocaleContext>,
+      );
     };
     const enter = (
       step: Parameters<typeof render>[0],
@@ -756,6 +765,19 @@ test.each<{
       const saved = person().familyMaintenance;
       const decisionId = `${prefix('date')}-decisionDate`;
       const decisionTooEarly = backdatedFiling && filingDate > decisionDate;
+      const expectDecisionError = () => {
+        for (const [locale, message] of [
+          ['en', 'The decision date cannot be before the application date.'],
+          ['zh-CN', '决定日不能早于递交日。'],
+        ] as const) {
+          const html = render('date', locale);
+          expect(html).toContain(`id="${decisionId}-error"`);
+          expect(html).toContain(`>${message}</p>`);
+        }
+        expect(validateStep(draft)).toEqual({
+          [decisionId]: 'benefits.maintenance.decisionBeforeApplication',
+        });
+      };
       enter('date', 'simulationDate', filingDate);
       expect(person().familyMaintenance).toBe(saved);
       if (ordinaryReview) expect(validateStep(draft)).toEqual({});
@@ -769,10 +791,7 @@ test.each<{
           runSimulation(draftReducer(draft, restoreDate), 'en'),
         );
       }
-      if (decisionTooEarly) {
-        expect(validateStep(draft)).toEqual({ [decisionId]: 'error.range' });
-        expect(render('date')).toContain(`id="${decisionId}-error"`);
-      }
+      if (decisionTooEarly) expectDecisionError();
       expect(
         render('date').includes(`id="${prefix('date')}-accommodation"`),
       ).toBe(expired || stale);
@@ -794,17 +813,13 @@ test.each<{
           if (!ordinaryReview)
             enter('date', `${prefix('date')}-evidence`, 'yes');
           if (decisionTooEarly) {
-            expect(validateStep(draft)).toEqual({
-              [decisionId]: 'error.range',
-            });
+            expectDecisionError();
             expect(financial()?.status).toBe('UNKNOWN');
             fill('date', filingDate);
           }
         } else {
           enter('date', 'family-maintenance-decisionDate', '2026-09-30');
-          expect(validateStep(draft)['family-maintenance-decisionDate']).toBe(
-            'error.range',
-          );
+          expectDecisionError();
           fill('date');
         }
         expect(render('date')).toContain(

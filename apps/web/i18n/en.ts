@@ -790,6 +790,8 @@ export const en: Record<keyof typeof zhCN, string> = {
     'The saved answers cover {date}. Review the amounts and decision date, and confirm the evidence and accommodation for the new application date.',
   'benefits.maintenance.principal': 'Principal applicant',
   'benefits.maintenance.decisionDate': 'Actual or expected decision date',
+  'benefits.maintenance.decisionBeforeApplication':
+    'The decision date cannot be before the application date.',
   'benefits.maintenance.adultCouple':
     'Does the comparison household consist of two adults aged {age} or over with no dependants other than qualifying children?',
   'benefits.maintenance.dependentChildren':

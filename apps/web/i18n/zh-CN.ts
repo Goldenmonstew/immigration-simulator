@@ -713,6 +713,7 @@ export const zhCN = {
     '已保存的答复对应 {date}。请核对金额和决定日，并为新的递交日重新确认材料和住宿。',
   'benefits.maintenance.principal': '主申请人',
   'benefits.maintenance.decisionDate': '实际或拟定决定日',
+  'benefits.maintenance.decisionBeforeApplication': '决定日不能早于递交日。',
   'benefits.maintenance.adultCouple':
     '比较家庭是否由两名年满 {age} 岁的伴侣组成，且除符合条件的受抚养子女外没有其他 dependants？',
   'benefits.maintenance.dependentChildren':

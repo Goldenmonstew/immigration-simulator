@@ -228,3 +228,27 @@
 
 - 同一档 premium 的项数及跨档叠加由用户核对。
 - 路径仍匹配时，分享保留系于递交日的供养答项及绑定日期。改期仍可在日期步骤就地补答，空白题组可直接提交。
+
+## 审核修正（review190-6）
+
+### 1. 做了什么
+
+**建议的 commit** `Fix: 明确供养决定日早于递交日的提示（review190-6）`
+
+- 「实际或拟定决定日」字段显示「决定日不能早于递交日。」英文为 “The decision date cannot be before the application date.” 福利页与递交日页共用字段和文案。先后比较仍在递交日步骤执行。
+- 涉及 `apps/web/lib/questionnaire.ts`、`apps/web/i18n/{en,zh-CN}.ts`、`apps/web/test/current-law-inputs.test.tsx`、`PROGRESS.md` 第 2769 条及本报告。
+
+### 2. 怎么验证的
+
+- 扩充问卷顺序回归，检查申请人和主申请人改期时的字段级双语文案，覆盖确认新日期前后、首次进入适用路径和更正后通过。修正前 3 个情形因渲染旧文案失败。
+- `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 通过。Vitest 通过 12,870 项，跳过 1 项既有引擎测试，仓库脚本通过 34 项。
+- 在 `<scratchpad>` 用 `origin/main`（`c5329b1a`）生成 32 组旧草稿及两种格式的旧链接。`pnpm exec vitest run --maxWorkers=1 test/legacy-probe.test.ts` 通过 192 次双语对照。旧链接重新编码一致，评估差异限于此前已记录的指定福利 `UNKNOWN` 说明、来源和汇总文字。
+- `git diff --check`、本次 TypeScript 文件的 Prettier 检查和 `node scripts/check-sensitive.mjs --all` 通过。
+
+### 3. 没做或没验证的
+
+- Git 暂存、提交、浏览器视觉验收和 e2e 由统筹执行。
+
+### 4. 发现与建议
+
+- 供养题组其余日期、金额和项数校验文案与对应字段含义一致。福利领取记录的开始及结束日期仍适用通用日期范围提示。
