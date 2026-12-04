@@ -8,6 +8,7 @@ import {
   japanCovidReentryReadsDates,
   japanCovidVisaLandingOn,
   japanHasCovidPrRoute,
+  japanTripAnswerFields,
   japanTripConflicts,
   japanTripDeparture,
   japanTripDepartureConflict,
@@ -364,7 +365,7 @@ export function japanCovidHistoryRows(draft: JapanDraft): boolean[] {
 
 // SRC-805 p1: once no permanent residence route reads the concession, a
 // confirmed visa landing stays on the trip as its explicit landing date.
-export function withJapanCovidLanding(draft: JapanDraft): JapanDraft {
+function withJapanCovidLanding(draft: JapanDraft): JapanDraft {
   if (draft.tripsForReentryOnly || japanHasCovidPrRoute(draft)) return draft;
   const landings = japanCovidHistoryTrips(draft).map((covered) =>
     covered?.infersLanding()
@@ -378,6 +379,38 @@ export function withJapanCovidLanding(draft: JapanDraft): JapanDraft {
       landings[i] ? { ...trip, newLandingOn: landings[i] } : trip,
     ),
   };
+}
+
+// Once no residence route keeps the trip history in the assessment, a route
+// for the same trip takes the history's own shared answers where it has none,
+// so its assessment stays the same. Disagreeing records share nothing.
+function withJapanTripAnswersOnRoutes(draft: JapanDraft): JapanDraft {
+  if (hasJapanResidenceRoute(draft)) return draft;
+  const { trips, reentry } = japanAssessmentItineraries(
+    clearUnconfirmedJapanDeclaration(draft),
+  );
+  const routes = draft.reentry.map((route) => {
+    const i = draft.trips.findIndex((trip) => sameJapanTrip(trip, route));
+    if (i < 0) return route;
+    const matches = reentry.filter((other) => sameJapanTrip(trips[i], other));
+    if (japanTripConflicts(draft, trips[i], matches).length) return route;
+    let next = route;
+    for (const [historyKey, travelKey] of japanTripAnswerFields) {
+      const answer = draft.trips[i][historyKey];
+      if (answer == null || route[travelKey] != null) continue;
+      next = { ...next, [travelKey]: answer };
+    }
+    return next;
+  });
+  return routes.some((route, i) => route !== draft.reentry[i])
+    ? { ...draft, reentry: routes }
+    : draft;
+}
+
+// After a route is removed, the remaining routes keep what they read before:
+// the concession landing and, without a residence route, the history answers.
+export function keepJapanRemovedAnswers(draft: JapanDraft): JapanDraft {
+  return withJapanTripAnswersOnRoutes(withJapanCovidLanding(draft));
 }
 
 // While no permanent residence route reads the concession, a landing date the
@@ -1124,9 +1157,9 @@ export function restoreStoredJapanDraft(
     !hasJapanResidenceRoute(confirmed)
   )
     confirmed = { ...confirmed, step: 6 };
-  // Drafts saved after removing permanent residence kept only the hidden
-  // concession answer. A link shares no hidden answers, so none fills a gap.
-  if (!fromLink) confirmed = withJapanCovidLanding(confirmed);
+  // Drafts saved after removing a route kept answers it no longer shows. A
+  // link shares no hidden answers, so none fills a gap.
+  if (!fromLink) confirmed = keepJapanRemovedAnswers(confirmed);
   // An unsubmitted questionnaire stays editable. A saved or shared result must
   // satisfy the same visible steps as a new submission, including old answers.
   if (!forResult && !confirmed.completed) return confirmed;

@@ -40,10 +40,10 @@ import {
   japanDepartureStatus,
   japanSteps,
   datedJapanAnswers,
+  keepJapanRemovedAnswers,
   ordinaryAnswersForDate,
   ordinaryFilingDays,
   residenceFilingDay,
-  withJapanCovidLanding,
   withJapanFilingDate,
   withoutHiddenJapanCovidAnswer,
   type JapanDraft,
@@ -251,7 +251,7 @@ function JapanStep({ draft: stored, errors, update: save }: StepProps) {
   // validates each selected route before any request is sent to the engine.
   const saveTravel = (records: Pick<JapanDraft, 'trips' | 'reentry'>) => {
     const { trips, reentry } = activeJapanAnswers({ ...draft, ...records });
-    update(residence ? { trips, reentry } : { reentry });
+    update({ trips: residence ? trips : records.trips, reentry });
   };
   const setRoutes = (
     group: RouteGroup,
@@ -260,15 +260,18 @@ function JapanStep({ draft: stored, errors, update: save }: StepProps) {
   ) => {
     if (group === 'pr')
       update(
-        withJapanCovidLanding({
+        keepJapanRemovedAnswers({
           ...draft,
           permanentResidence: { ...pr, routes: selected as typeof pr.routes },
         }),
       );
     else if (group === 'nat')
-      update({
-        naturalisation: { ...nat, routes: selected as typeof nat.routes },
-      });
+      update(
+        keepJapanRemovedAnswers({
+          ...draft,
+          naturalisation: { ...nat, routes: selected as typeof nat.routes },
+        }),
+      );
     else {
       const next = selected as typeof reentry;
       const travel = next.find((route) => route.route === edited?.route);
@@ -277,19 +280,20 @@ function JapanStep({ draft: stored, errors, update: save }: StepProps) {
       const before = active.reentry.find(
         (route) => route.route === edited?.route,
       );
-      const records =
+      const edit = (trips: JapanDraft['trips']) =>
         edited && travel
-          ? editJapanTripAnswer(active.trips, next, {
-              travel,
-              field: edited.field,
-            })
-          : { trips: active.trips, reentry: next };
+          ? editJapanTripAnswer(trips, next, { travel, field: edited.field })
+          : { trips, reentry: next };
+      const records = edit(active.trips);
+      // Trips left out of the assessment still take the route's edits, so a
+      // cleared answer is not copied back to the route from the history.
+      const historyTrips = residence ? records.trips : edit(draft.trips).trips;
       saveTravel(
         before && edited?.field === 'newLandingOn'
           ? {
-              ...records,
+              reentry: records.reentry,
               // The landing date is shared with the matching history trip.
-              trips: records.trips.map((trip) => {
+              trips: historyTrips.map((trip) => {
                 if (!sameJapanTrip(trip, before)) return trip;
                 const shared = withoutHiddenJapanCovidAnswer(draft, trip);
                 if (shared.newLandingOn === undefined) return shared;
@@ -300,7 +304,7 @@ function JapanStep({ draft: stored, errors, update: save }: StepProps) {
                 return synced;
               }),
             }
-          : records,
+          : { reentry: records.reentry, trips: historyTrips },
       );
     }
   };

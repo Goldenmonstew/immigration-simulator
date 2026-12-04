@@ -286,6 +286,7 @@ export {
   editJapanTripAnswer,
   isJapanReturnComparison,
   japanDepartureByRoute,
+  japanTripAnswerFields,
   japanTripDeparture,
   japanTripDepartureConflict,
   japanTripOccurrences,

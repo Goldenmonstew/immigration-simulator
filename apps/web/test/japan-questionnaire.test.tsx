@@ -5629,6 +5629,201 @@ test.each(['deemed', 'permit'] as const)(
   },
 );
 
+// Permanent residence with a re-entry route for the same trip and no
+// naturalisation: removing permanent residence leaves the history out.
+function sameTripRouteDraft(departure: 'deemed' | 'permit'): JapanDraft {
+  const base = covidLandingDraft(departure, true);
+  return {
+    ...base,
+    naturalisation: { routes: [], evidence: {} },
+    trips: [{ ...base.trips[0], stayExpiry: '2022-01-15', renewalPending: false }],
+  };
+}
+
+const returnContinuity = (result: ReturnType<typeof jp.run>, id: string) =>
+  covidPathway(result, id)!.checks.find(
+    (check) => check.id === 'jp.reentry.return-continuity',
+  )!.status;
+
+// Saves a draft without the trip history, reads it back and checks both share
+// links against it.
+function readBackRouteDraft(draft: JapanDraft) {
+  draftStorage(jp, draft);
+  const local = draftStorage(jp).draft;
+  assert(local);
+  expect(local.reentry).toEqual(draft.reentry);
+  const link = encodeDraft(jp, draft);
+  for (const locale of ['en', 'zh-CN'] as const) {
+    const result = jp.run(draft, locale);
+    expect(jp.run(local, locale)).toEqual(result);
+    for (const prefix of ['#s=', '#draft=']) {
+      const linked = linkedResultDraft(jp, prefix + link)?.draft;
+      assert(linked);
+      expect(linked.trips).toEqual([]);
+      expect(linked.reentry).toEqual(draft.reentry);
+      expect(jp.run(linked, locale)).toEqual(result);
+    }
+  }
+  return local;
+}
+
+const historyRemovals = (['deemed', 'permit'] as const).flatMap((departure) =>
+  [['pr'], ['pr', 'nat'], ['nat', 'pr']].map(
+    (removed) => [departure, removed.join(', ')] as const,
+  ),
+);
+
+test.each(historyRemovals)(
+  'Japan removing the last residence route gives the %s same-trip route the history answers it read (removed: %s)',
+  (departure, removed) => {
+    stubLocalStorage();
+    const route = departure === 'permit' ? 'ordinary' : 'deemed';
+    const id = `jp.reentry.${route}`;
+    const base = sameTripRouteDraft(departure);
+    let draft: JapanDraft = removed.includes('nat')
+      ? { ...base, naturalisation: covidLandingDraft(departure).naturalisation }
+      : base;
+    const update = (patch: Partial<JapanDraft>) => {
+      draft = { ...draft, ...patch };
+    };
+    const { returned } = draft.trips[0];
+    const locales = ['en', 'zh-CN'] as const;
+    const before = locales.map((locale) => covidPathway(jp.run(draft, locale), id));
+    expect(returnContinuity(jp.run(draft, 'en'), id)).toBe('NOT_MET');
+    for (const group of removed.split(', '))
+      toggleRoute(draft, update, `jp-route-${group}-general`, false);
+    expect(japanSteps(draft).map(({ step }) => step)).toEqual([0, 6]);
+    // The route keeps what it read from the history as its own answers.
+    expect(draft.reentry[0]).toEqual({
+      ...base.reentry[0],
+      stayExpiresOn: '2022-01-15',
+      timelyRenewalPending: false,
+      newLandingOn: returned,
+      ...(departure === 'deemed' && { specialPermanentResident: false }),
+    });
+    locales.forEach((locale, i) =>
+      expect(covidPathway(jp.run(draft, locale), id)).toEqual(before[i]),
+    );
+    readBackRouteDraft(draft);
+  },
+);
+
+test.each(['deemed', 'permit'] as const)(
+  'Japan local drafts saved with the %s history left out give the same-trip route its answers; links do not',
+  (departure) => {
+    stubLocalStorage();
+    const route = departure === 'permit' ? 'ordinary' : 'deemed';
+    const id = `jp.reentry.${route}`;
+    const selected = sameTripRouteDraft(departure);
+    const { returned } = selected.trips[0];
+    const locales = ['en', 'zh-CN'] as const;
+    const before = locales.map((locale) => covidPathway(jp.run(selected, locale), id));
+    // Saved before routes took the history answers on removal.
+    const saved: JapanDraft = {
+      ...selected,
+      permanentResidence: { routes: [], evidence: {} },
+    };
+    expect(returnContinuity(jp.run(saved, 'en'), id)).toBe('UNKNOWN');
+    localStorage.setItem(
+      'jp-immigration-draft-v1',
+      JSON.stringify(jp.storedAnswers!.encode(saved)),
+    );
+    const local = draftStorage(jp).draft;
+    assert(local);
+    expect(local.reentry[0]).toEqual({
+      ...selected.reentry[0],
+      stayExpiresOn: '2022-01-15',
+      timelyRenewalPending: false,
+      newLandingOn: returned,
+      ...(departure === 'deemed' && { specialPermanentResident: false }),
+    });
+    locales.forEach((locale, i) =>
+      expect(covidPathway(jp.run(local, locale), id)).toEqual(before[i]),
+    );
+    readBackRouteDraft(local);
+    // A hand-made link of the saved draft still reads the route alone.
+    const shared = encodeDraft(jp, saved);
+    const crafted = encodeDraft({ ...jp, activeAnswers: undefined }, saved);
+    for (const prefix of ['#s=', '#draft=']) {
+      const normal = linkedResultDraft(jp, prefix + shared)?.draft;
+      const linked = linkedResultDraft(jp, prefix + crafted)?.draft;
+      assert(normal && linked);
+      expect(linked).toEqual(normal);
+      expect(linked.reentry).toEqual(saved.reentry);
+      for (const locale of locales)
+        expect(jp.run(linked, locale)).toEqual(jp.run(saved, locale));
+    }
+  },
+);
+
+test.each([
+  ['copies no', 'contradicts', '2022-06-01', false],
+  ['copies', 'agrees with', '2022-01-15', true],
+] as const)(
+  'Japan removing permanent residence %s history answers to an ordinary route whose permit record %s the trip',
+  (_, __, expiresOn, copied) => {
+    stubLocalStorage();
+    const base = contradictedPermitDraft();
+    const route = base.reentry[0];
+    assert(route.route === 'ordinary');
+    let draft: JapanDraft = {
+      ...base,
+      naturalisation: { routes: [], evidence: {} },
+      trips: [{ ...base.trips[0], specialPermanentResident: false }],
+      reentry: [{ ...route, permit: { ...route.permit!, expiresOn } }],
+    };
+    const update = (patch: Partial<JapanDraft>) => {
+      draft = { ...draft, ...patch };
+    };
+    const original = draft.reentry[0];
+    const { returned } = draft.trips[0];
+    const locales = ['en', 'zh-CN'] as const;
+    const travel = (record: JapanDraft, locale: (typeof locales)[number]) =>
+      covidPathway(jp.run(record, locale), 'jp.reentry.ordinary');
+    const before = locales.map((locale) => travel(draft, locale));
+    toggleRoute(draft, update, 'jp-route-pr-general', false);
+    expect(draft.reentry[0]).toEqual(
+      copied
+        ? { ...original, specialPermanentResident: false, newLandingOn: returned }
+        : original,
+    );
+    expect(draft.trips[0].newLandingOn).toBe(copied ? returned : undefined);
+    // Agreeing records keep the route's assessment. While they contradict,
+    // the route reads only its own record, as it did before.
+    if (copied)
+      locales.forEach((locale, i) => expect(travel(draft, locale)).toEqual(before[i]));
+    const local = readBackRouteDraft(draft);
+    expect(local.trips[0].newLandingOn).toBe(draft.trips[0].newLandingOn);
+  },
+);
+
+test.each(['deemed', 'permit'] as const)(
+  'Japan clearing %s route answers copied from the left-out history does not copy them back',
+  (departure) => {
+    stubLocalStorage();
+    const route = departure === 'permit' ? 'ordinary' : 'deemed';
+    let draft = sameTripRouteDraft(departure);
+    const update = (patch: Partial<JapanDraft>) => {
+      draft = { ...draft, ...patch };
+    };
+    toggleRoute(draft, update, 'jp-route-pr-general', false);
+    expect(draft.reentry[0].stayExpiresOn).toBe('2022-01-15');
+    for (const name of ['stayExpiresOn', 'newLandingOn']) {
+      form({ ...draft, step: 6 }, update);
+      fields.get(`jp-travel-${route}-${name}`)!({ target: { value: '' } });
+    }
+    draft = { ...draft, step: 0 };
+    expect(draft.reentry[0].stayExpiresOn).toBeUndefined();
+    expect(draft.reentry[0].newLandingOn).toBeUndefined();
+    // The left-out trip takes the same edits, including the concession answer.
+    expect(draft.trips[0].stayExpiry).toBeUndefined();
+    expect(draft.trips[0].newLandingOn).toBeUndefined();
+    expect(draft.trips[0].covidReentry).toBeUndefined();
+    const local = readBackRouteDraft(draft);
+    expect(local.trips).toEqual(draft.trips);
+  },
+);
+
 test.each(['deemed', 'permit'] as const)(
   'Japan removing permanent residence fills no landing while the %s trip records disagree',
   (departure) => {
