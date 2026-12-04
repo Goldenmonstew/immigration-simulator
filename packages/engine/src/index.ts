@@ -29,8 +29,23 @@ export {
 } from './rules/current-law/student-funds';
 export { RULES } from './rules';
 export { withRuleSet } from './rule';
-export { hasSettledSkilledWorkerPartner } from './rules/current-law/shared';
+export { conflictingSevereDisabilityPremiums } from './rules/current-law/family-maintenance';
+export {
+  activeFamilyMaintenance,
+  familyMaintenanceFields,
+} from './rules/current-law/family';
+export {
+  hasFamilyPartnerFiveYear,
+  hasSettledSkilledWorkerPartner,
+  onSkilledWorkerChild,
+  skilledWorkerChildBirthFields,
+  usesSkilledWorkerChildBirth,
+} from './rules/current-law/shared';
 export { skilledWorkerApplication } from './rules/current-law/sw-application';
+export {
+  activeSkilledWorkerRowE,
+  skilledWorkerSettlementFields,
+} from './rules/current-law/skilled-worker';
 export type {
   SkilledWorkerApplication,
   SkilledWorkerApplicationResult,
@@ -395,7 +410,9 @@ export type { NzFamilyAnswers } from './new-zealand-family';
 
 export {
   entrySuspensionDate,
+  entrySuspensionVersions,
   evaluateUnitedStatesFull,
+  historicalHomeResidenceUses,
   isUsEb5Petition,
   isUsImmigrantPathway,
   usApplicationMethod,

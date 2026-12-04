@@ -11,6 +11,8 @@ import styles from '../../../simulate/form.module.css';
 import type { FormKit } from '../form-kit';
 import { Field } from '../../../simulate/field';
 import { sourceUrls } from '../../../../lib/sources';
+import { canChooseSettledWorkerChild } from '../../../../lib/questionnaire';
+import { SkilledWorkerRowEFields } from './skilled-worker-settlement';
 import { StudentFundsFields } from './student-funds';
 
 export function EpisodesStep({ form }: { form: FormKit }) {
@@ -30,6 +32,22 @@ export function EpisodesStep({ form }: { form: FormKit }) {
   return (
     <>
       <p>{t('episodes.hint')}</p>
+      {!form.editingPrincipal && canChooseSettledWorkerChild(form.draft) && (
+        <Field
+          id="sw-settled-child"
+          label={t('swChild.choose')}
+          hint={t('swChild.chooseHint')}
+        >
+          <input
+            {...fieldProps('sw-settled-child', true)}
+            type="checkbox"
+            checked={timeline.skilledWorkerSettledChild === true}
+            onChange={({ target }) =>
+              update({ skilledWorkerSettledChild: target.checked || undefined })
+            }
+          />
+        </Field>
+      )}
       {!timeline.episodes.length && (
         <p className={site.muted}>{t('episodes.empty')}</p>
       )}
@@ -424,9 +442,14 @@ export function EpisodesStep({ form }: { form: FormKit }) {
                   id={`${prefix}-salary`}
                   label={t('episodes.salary')}
                   error={errors[`${prefix}-salary`]}
+                  hint={
+                    episode.role === 'MAIN'
+                      ? t('episodes.settlementSalaryHint')
+                      : undefined
+                  }
                 >
                   <input
-                    {...fieldProps(`${prefix}-salary`)}
+                    {...fieldProps(`${prefix}-salary`, episode.role === 'MAIN')}
                     type="number"
                     inputMode="decimal"
                     min="0"
@@ -479,6 +502,11 @@ export function EpisodesStep({ form }: { form: FormKit }) {
                 )}
               </>
             )}
+            <SkilledWorkerRowEFields
+              form={form}
+              episode={episode}
+              index={index}
+            />
             {remove(`${t('episodes.item')} ${index + 1}`, () =>
               update({
                 episodes: timeline.episodes.filter((_, i) => i !== index),

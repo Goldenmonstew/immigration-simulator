@@ -15,6 +15,7 @@ import {
   episodeOn,
   currentResidence,
   nextPermissionFiling,
+  replaceSuperseded,
   settledBy,
 } from '../../residence';
 import type { CurrentResidence } from '../../residence';
@@ -23,6 +24,7 @@ import type { Lang } from '../../rule';
 import { gbp } from '../es-contribution';
 import type { Route } from '@uk-immigration/policy-data';
 import type {
+  FamilyMaintenanceAnswers,
   ImmigrationEpisode,
   IsoDate,
   PersonTimeline,
@@ -36,12 +38,14 @@ import {
   residencePending,
   RULE_SET,
   absenceAssumption,
+  isFiveYearPartnerGrant,
   minorOn,
   onFamilyChild,
   onFamilyPartner,
   onFamilyPartnerFiveYear,
   onFamilyPartnerTenYear,
 } from './shared';
+import { familyMaintenance } from './family-maintenance';
 import { principalApplicationDate } from './skilled-worker';
 import {
   DependantPathway,
@@ -155,11 +159,6 @@ export function familyFiveYearStart({
     (from, to) => countedGracePeriod(timeline, from, to),
   ).episodes[0].validFrom;
 }
-
-const isFiveYearPartnerGrant = (e: ImmigrationEpisode) =>
-  e.route === 'FAMILY_PARTNER_OR_PARENT' &&
-  e.role === 'MAIN' &&
-  e.familyPermission === 'PARTNER_FIVE_YEAR';
 
 /** Appendix FM R-ILRP.1.1(a), E-ILRP.1.2 and E-ILRP.1.3. */
 export function familyFiveYearFiling({
@@ -410,7 +409,9 @@ export const clFamilyRelationship = defineRule(
 );
 
 /** E-LTRP.3.1(a) or, transitionally, E-LTRP.3.7(a) capped by E-LTRP.3.8. */
-export function familyIncomeThreshold(ctx: RuleContext): {
+export function familyIncomeThreshold({
+  timeline,
+}: Pick<RuleContext, 'timeline'>): {
   threshold: number;
   transitional: boolean;
   children: number;
@@ -418,13 +419,13 @@ export function familyIncomeThreshold(ctx: RuleContext): {
   const v = cl.values;
   // E-LTRP.3.5–3.6 looks at the earlier successful application with the
   // same partner, including grants before a break in qualifying residence.
-  const transitional = ctx.timeline.episodes.some(
+  const transitional = timeline.episodes.some(
     (e) =>
       isFiveYearPartnerGrant(e) &&
       e.validFrom < v.familyPartnerTransitionalBefore.value,
   );
   // E-LTRP.3.7: a "child" is not a British citizen or settled.
-  const children = ctx.timeline.relationships.filter(
+  const children = timeline.relationships.filter(
     (r) => r.type === 'CHILD' && r.otherPartyStatus === 'OTHER',
   ).length;
   const threshold = transitional
@@ -437,6 +438,93 @@ export function familyIncomeThreshold(ctx: RuleContext): {
       )
     : v.familyPartnerMinimumIncome.value;
   return { threshold, transitional, children };
+}
+
+function familyOrdinaryFinances(timeline: PersonTimeline, date: IsoDate) {
+  const limits = familyIncomeThreshold({ timeline });
+  const base = cl.values.familyPartnerSavingsBase.value;
+  const [taxYear] = taxYearsBefore(date, 1);
+  const income = timeline.incomeYears.find((row) => row.taxYear === taxYear);
+  const total =
+    income &&
+    (income.earnings !== undefined || income.partnerEarnings !== undefined)
+      ? (income.earnings ?? 0) + (income.partnerEarnings ?? 0)
+      : undefined;
+  const gap = limits.threshold - (total ?? 0);
+  const needed = base + gap;
+  const savings = timeline.cashSavings;
+  const ordinaryBasis =
+    total !== undefined && total >= limits.threshold
+      ? 'income'
+      : savings !== undefined && savings >= needed
+        ? 'savings'
+        : undefined;
+  return {
+    ...limits,
+    base,
+    taxYear,
+    total,
+    gap,
+    needed,
+    savings,
+    ordinaryBasis,
+  };
+}
+
+export function familyMaintenanceFields(
+  timeline: PersonTimeline,
+  date: IsoDate,
+) {
+  const ordinary = familyOrdinaryFinances(timeline, date);
+  const applies =
+    timeline.partnerSpecifiedBenefit === true &&
+    onFamilyPartnerFiveYear(replaceSuperseded(timeline), date);
+  const answers = timeline.familyMaintenance;
+  return {
+    ordinary,
+    applies,
+    usesMaintenance: applies && !ordinary.ordinaryBasis,
+    confirmed:
+      applies && answers?.applicationDate === date ? answers : undefined,
+  };
+}
+
+function familyFinancialChecks(
+  ctx: Pick<RuleContext, 'timeline' | 'simulationDate' | 'locale'>,
+) {
+  const { timeline, simulationDate } = ctx;
+  const { ordinary, applies, usesMaintenance, confirmed } =
+    familyMaintenanceFields(timeline, simulationDate);
+  const benefitBasis = ordinary.transitional
+    ? 'E-LTRP.3.7(c)'
+    : 'E-LTRP.3.1(c)';
+  const maintenance = usesMaintenance
+    ? familyMaintenance(ctx, benefitBasis, confirmed)
+    : undefined;
+  const applicationDate = timeline.familyMaintenance?.applicationDate;
+  const accommodationAnswers =
+    applies && ordinary.ordinaryBasis && applicationDate
+      ? { applicationDate, accommodation: confirmed?.accommodation }
+      : undefined;
+  return { ordinary, maintenance, accommodationAnswers };
+}
+
+export function activeFamilyMaintenance(
+  timeline: PersonTimeline,
+  date: IsoDate,
+): FamilyMaintenanceAnswers | undefined {
+  const answers = timeline.familyMaintenance;
+  if (!answers?.applicationDate) return undefined;
+  if (answers.applicationDate !== date) {
+    // Keep the binding so the answers can be reassessed on their original date.
+    const { applies } = familyMaintenanceFields(timeline, date);
+    return applies ? answers : undefined;
+  }
+  const { maintenance, accommodationAnswers } = familyFinancialChecks({
+    timeline,
+    simulationDate: date,
+  });
+  return accommodationAnswers ?? maintenance?.usedAnswers;
 }
 
 export const clFamilyFinancial = defineRule(
@@ -469,9 +557,47 @@ export const clFamilyFinancial = defineRule(
       };
     }
     const v = cl.values;
-    const { threshold, transitional, children } = familyIncomeThreshold(ctx);
+    const { ordinary, maintenance, accommodationAnswers } =
+      familyFinancialChecks(ctx);
+    const accommodation = accommodationAnswers?.accommodation;
+    const {
+      threshold,
+      transitional,
+      children,
+      base,
+      taxYear,
+      total,
+      gap,
+      needed,
+      savings,
+      ordinaryBasis,
+    } = ordinary;
     const before = v.familyPartnerTransitionalBefore.value;
-    const base = v.familyPartnerSavingsBase.value;
+    const accommodationSource = {
+      srcId: 'SRC-024',
+      locator: 'E-ILRP.1.3(1A), E-LTRP.3.4, 3.9',
+    };
+    if (accommodation === false) {
+      return {
+        status: 'FAIL',
+        explanation: L(
+          '已确认住宿不满足要求（E-LTRP.3.4、3.9）。',
+          'You confirmed that the accommodation requirement is not met (E-LTRP.3.4 and 3.9).',
+        ),
+        sources: [accommodationSource],
+      };
+    }
+    if (accommodationAnswers && accommodation === undefined) {
+      return {
+        status: 'UNKNOWN',
+        explanation: L(
+          '普通财务门槛已达到。请核对本次递交的住宿条件及凭证（E-LTRP.3.4、3.9）。',
+          'The ordinary financial requirement is met. Confirm adequate accommodation and its evidence for this application (E-LTRP.3.4 and 3.9).',
+        ),
+        pendingDetails: ['PD-622'],
+        sources: [accommodationSource],
+      };
+    }
     const basis = transitional
       ? L(
           `过渡门槛（E-LTRP.3.5、E-LTRP.3.7(a)，${children} 名子女，最高 ${gbp(v.familyPartnerMinimumIncome.value)}）`,
@@ -483,16 +609,20 @@ export const clFamilyFinancial = defineRule(
         );
     // E-LTRP.3.1 / 3.7: income (a), savings (b) or the partner's benefit (c).
     const savingsBasis = transitional ? 'E-LTRP.3.7(b)' : 'E-LTRP.3.1(b)';
-    const benefitBasis = transitional ? 'E-LTRP.3.7(c)' : 'E-LTRP.3.1(c)';
     const assumptions = [
       L(
         `假设历次申请均与同一伴侣有关，以最早一段已申报的五年伴侣许可生效日近似首次成功申请的递交日。若在 ${before} 前递交并于当日或之后获批，仍可适用过渡门槛（E-LTRP.3.5–3.6）。子女按“关系”里身份为其他的子女计。`,
         `We assume the applications were with the same partner and use the start of the earliest recorded five-year partner grant to approximate the date of the first successful application. An application submitted before ${before} and granted on or after that date can still qualify for the transitional requirement (E-LTRP.3.5–3.6). We count children listed under relationships with another status.`,
       ),
-      L(
-        '储蓄按申报的合计现金储蓄计；Appendix FM-SE 的持有期与证据规则、E-LTRP.3.2 的收入与储蓄来源种类未核对；伴侣领取的福利按申报；住宿要求（E-LTRP.3.4、E-LTRP.3.9）与 EX.1 未建模。',
-        'Savings are the combined cash savings as declared; the holding period and evidence rules in Appendix FM-SE and the kinds of income and savings sources in E-LTRP.3.2 are not checked; any benefit the partner receives is taken as declared; the accommodation requirement (E-LTRP.3.4, E-LTRP.3.9) and EX.1 are not modelled.',
-      ),
+      accommodation === true
+        ? L(
+            '储蓄按申报的合计现金储蓄计；Appendix FM-SE 的持有期与证据规则、E-LTRP.3.2 的收入与储蓄来源种类未核对；伴侣领取的福利按申报；住宿按本次申请的合规确认处理；EX.1 未建模。',
+            'Savings are the combined cash savings as declared; the holding period and evidence rules in Appendix FM-SE and the kinds of income and savings sources in E-LTRP.3.2 are not checked; any benefit the partner receives is taken as declared; accommodation is taken as confirmed for this application; EX.1 is not modelled.',
+          )
+        : L(
+            '储蓄按申报的合计现金储蓄计；Appendix FM-SE 的持有期与证据规则、E-LTRP.3.2 的收入与储蓄来源种类未核对；伴侣领取的福利按申报；住宿要求（E-LTRP.3.4、E-LTRP.3.9）与 EX.1 未建模。',
+            'Savings are the combined cash savings as declared; the holding period and evidence rules in Appendix FM-SE and the kinds of income and savings sources in E-LTRP.3.2 are not checked; any benefit the partner receives is taken as declared; the accommodation requirement (E-LTRP.3.4, E-LTRP.3.9) and EX.1 are not modelled.',
+          ),
       // A transitional amount above £29,000 is capped (E-LTRP.3.8).
       ...(transitional && threshold === v.familyPartnerMinimumIncome.value
         ? [
@@ -503,27 +633,17 @@ export const clFamilyFinancial = defineRule(
           ]
         : []),
     ];
-    const [taxYear] = taxYearsBefore(ctx.simulationDate, 1);
-    const income = ctx.timeline.incomeYears.find((i) => i.taxYear === taxYear);
-    const total =
-      income &&
-      (income.earnings !== undefined || income.partnerEarnings !== undefined)
-        ? (income.earnings ?? 0) + (income.partnerEarnings ?? 0)
-        : undefined;
-    if (total !== undefined && total >= threshold) {
+    if (ordinaryBasis === 'income') {
       return {
         status: 'PASS',
         explanation: L(
-          `${taxYear} 纳税年度本人与伴侣收入合计 ${gbp(total)}，达到${basis}的 ${gbp(threshold)}。`,
-          `Combined earnings of the applicant and partner in the ${taxYear} tax year are ${gbp(total)}, which meets the ${gbp(threshold)} of ${basis}.`,
+          `${taxYear} 纳税年度本人与伴侣收入合计 ${gbp(total!)}，达到${basis}的 ${gbp(threshold)}。`,
+          `Combined earnings of the applicant and partner in the ${taxYear} tax year are ${gbp(total!)}, which meets the ${gbp(threshold)} of ${basis}.`,
         ),
         assumptions,
       };
     }
     // Savings make up the shortfall; without income, the whole threshold.
-    const gap = threshold - (total ?? 0);
-    const needed = base + gap;
-    const savings = ctx.timeline.cashSavings;
     const short =
       total === undefined
         ? L(
@@ -534,27 +654,17 @@ export const clFamilyFinancial = defineRule(
             `${taxYear} 纳税年度本人与伴侣收入合计 ${gbp(total)}，低于${basis}的 ${gbp(threshold)}，缺口 ${gbp(gap)}`,
             `Combined earnings of the applicant and partner in the ${taxYear} tax year are ${gbp(total)}, below the ${gbp(threshold)} of ${basis}: a shortfall of ${gbp(gap)}`,
           );
-    if (savings !== undefined && savings >= needed) {
+    if (ordinaryBasis === 'savings') {
       return {
         status: 'PASS',
         explanation: L(
-          `${short}；现金储蓄 ${gbp(savings)}，达到 ${gbp(base)} 加${total === undefined ? '整个门槛' : '缺口'}共 ${gbp(needed)}（${savingsBasis}；定居申请按 E-ILRP.1.3(1A) 不乘 2.5）。`,
-          `${short}; cash savings of ${gbp(savings)} meet ${gbp(base)} plus the ${total === undefined ? 'whole requirement' : 'shortfall'}, ${gbp(needed)} in all (${savingsBasis}; for settlement, E-ILRP.1.3(1A) disregards “2.5 times”).`,
+          `${short}；现金储蓄 ${gbp(savings!)}，达到 ${gbp(base)} 加${total === undefined ? '整个门槛' : '缺口'}共 ${gbp(needed)}（${savingsBasis}；定居申请按 E-ILRP.1.3(1A) 不乘 2.5）。`,
+          `${short}; cash savings of ${gbp(savings!)} meet ${gbp(base)} plus the ${total === undefined ? 'whole requirement' : 'shortfall'}, ${gbp(needed)} in all (${savingsBasis}; for settlement, E-ILRP.1.3(1A) disregards “2.5 times”).`,
         ),
         assumptions,
       };
     }
-    if (ctx.timeline.partnerSpecifiedBenefit) {
-      return {
-        status: 'UNKNOWN',
-        explanation: L(
-          `${short}；伴侣领取 E-LTRP.3.3(a) 所列福利（按申报），可改为证明伴侣能在不依赖 public funds 的情况下充分供养与安置其本人、申请人与 dependants（${benefitBasis}、E-LTRP.3.3(b)）。这一要求没有数字门槛，计算口径本工具未登记（PD-075）。`,
-          `${short}; the partner receives a benefit listed in E-LTRP.3.3(a), as declared, so the applicant can instead show that the partner can maintain and accommodate themselves, the applicant and any dependants adequately without recourse to public funds (${benefitBasis}, E-LTRP.3.3(b)). This requirement has no set figure, and how it is calculated is not registered in this tool (PD-075).`,
-        ),
-        pendingDetails: ['PD-075'],
-        assumptions,
-      };
-    }
+    if (maintenance) return maintenance.result;
     if (total === undefined) {
       return {
         status: 'UNKNOWN',

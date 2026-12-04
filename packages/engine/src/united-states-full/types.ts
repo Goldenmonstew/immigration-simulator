@@ -460,6 +460,34 @@ type UsI693Evidence = Pick<
   'medicalEvidence' | 'i693SignedOn' | 'i693LinkedToAnotherClosedCase'
 >;
 
+export interface UsHistoricalExchange {
+  /** Admission or acquisition for the J-1 program giving rise to the check. */
+  jStatusOn?: IsoDate;
+  governmentFunding?: boolean;
+  listedSkill?: boolean;
+  graduateMedicalTraining?: boolean;
+}
+
+export interface UsHistoricalHomeResidence {
+  confirmedOn?: IsoDate;
+  finding?:
+    | 'historical-home-country'
+    | 'historical-approved-third-country'
+    | 'historical-unapproved-third-country'
+    | 'historical-waiver'
+    | 'unmet'
+    | 'unsure';
+  waiverGrantedOn?: IsoDate;
+  waiverAuthority?: 'attorney-general' | 'homeland-security';
+  waiverBasis?:
+    | 'federal-agency'
+    | 'exceptional-hardship'
+    | 'persecution'
+    | 'home-government-no-objection'
+    | 'state-health-agency';
+  waiverServiceCompleted?: boolean;
+}
+
 export interface UsAdmissionAnswers {
   /** Bare prospective applications have no favourable discretionary finding yet. */
   process?: 'adjustment' | 'consular';
@@ -488,6 +516,11 @@ export interface UsAdmissionAnswers {
   /** Whether any Proclamation 10998 exception applies to a covered applicant, or the effective-date scope of PD-235 when none does. */
   entrySuspensionException?:
     'exception-applies' | 'no-exception' | 'in-us-or-visa-at-effective-date';
+  /** Proclamation 10949 findings, tied to that proclamation's fixed effective date. */
+  entrySuspension10949Covered?: boolean;
+  entrySuspension10949Exception?:
+    | UsAdmissionAnswers['entrySuspensionException']
+    | 'national-interest-pending';
   /** Ever admitted in, or acquired, J-1 or J-2 exchange visitor status. */
   exchangeVisitor?: boolean;
   /** Status at I-485 approval or immigrant visa issuance; "waived" leaves conditions unverified. */
@@ -503,6 +536,12 @@ export interface UsAdmissionAnswers {
   homeResidenceAtFiling?: UsAdmissionAnswers['homeResidence'];
   /** INA 212(e) status when the formal application is executed before a consular officer. */
   homeResidenceAtApplication?: UsAdmissionAnswers['homeResidence'];
+  /** Exchange status under the 1948 Act covered by the original 22 CFR 42.91(c). */
+  legacyExchangeVisitor?: boolean;
+  historicalExchange?: UsHistoricalExchange;
+  historicalHomeResidence?: UsHistoricalHomeResidence;
+  historicalHomeResidenceAtFiling?: UsHistoricalHomeResidence;
+  historicalHomeResidenceAtApplication?: UsHistoricalHomeResidence;
   /** Formal immigrant visa application at interview, when distinct from the decision date. */
   interviewOn?: IsoDate;
   /** Adjudication date to assess. INA 212(e) formal consular application requires interviewOn. */

@@ -11,8 +11,8 @@ export const SIMULATION_DATE = '2026-11-04';
 
 /**
  * A Skilled Worker since 2019-11-01 earning £60,000 who meets every
- * requirement under both rule sets on SIMULATION_DATE. Tests override one
- * field at a time.
+ * requirement under both rule sets on SIMULATION_DATE, with no listed Tier 2
+ * occupation in the qualifying period. Tests override one field at a time.
  */
 export function timeline(
   overrides: Partial<PersonTimeline> = {},
@@ -36,6 +36,7 @@ export function timeline(
         validTo: '2027-10-31',
         socCode: '2136',
         salary: 60000,
+        skilledWorkerRowE: { date: SIMULATION_DATE, qualifying: false },
       },
     ],
     absences: [],

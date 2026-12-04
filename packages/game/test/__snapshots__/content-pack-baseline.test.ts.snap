@@ -35,11 +35,11 @@ exports[`hong-kong-bno matches the pre-pack quarterly results, event sequence an
 
 exports[`skilled-worker matches the pre-pack quarterly results, event sequence and final save 1`] = `
 {
-  "assessments": "efdbe46d3dc823298cc57e5e8dda181e7ddbf0f78db34253aa0a857efb6dfa6a",
+  "assessments": "8d0e89fd74e9b68500285e0b8a0ba42435779086e5570d1ae634eaedfda58420",
   "ending": "timeout",
   "eventCount": 72,
   "events": "cb24979a377cacade869de44927b12c003af5feaaa1caea58d1e5c9c7c1d491a",
   "quarterCount": 40,
-  "state": "075d664c12dcb55692bf19cc5744ee85abdb9e394089dc233125ab487c512cfb",
+  "state": "0fb7f3261770750b1e0b7274c35223b3fabad31d3c98c074ca26958b38df1e3f",
 }
 `;

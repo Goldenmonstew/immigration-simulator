@@ -36,7 +36,7 @@ export const zhCN = {
     'I-526、I-526E、I-527 和 I-829 按邮戳日期适用新费率。首次递交 I-526E 的诚信基金费与申请费一并核对；区域中心另有按财政年度缴交的年费。',
   'us.policy.change.entrySuspension': 'Proclamation 10998 暂停入境',
   'us.policy.change.entrySuspension.summary':
-    '{count} 国国民及本次使用巴勒斯坦权力机构签发或背书的旅行证件赴美者暂停以移民身份入境，亲属移民签证不再整体例外。领馆移民签证按裁决日核对，未填裁决日时按已知的最早可能核准日核对，境内调整身份不受影响。',
+    '{count} 国国民及本次使用巴勒斯坦权力机构签发或背书的旅行证件赴美者在公告范围内暂停以移民身份入境，亲属移民签证不再整体例外。生效时在美国境内或持有有效美国签证的人不在本公告范围内。领馆移民签证按签发日期核对。签发日期未定时，以最早可能签发日为下界，按可能适用的规则比较条件。境内调整身份不受影响。',
   'us.policy.minAge': '年龄下限',
   'us.policy.minLprYears': '永居年数下限',
   'us.policy.periodStart': '开始日',
@@ -51,6 +51,8 @@ export const zhCN = {
   'us.whatif.date': '评估日期',
   'us.whatif.dateHint':
     '按这一天判断能否递交或返美。改动后请核对与日期有关的答案，例如面谈和裁决日。',
+  'us.whatif.consularDateHint':
+    '按这一天判断能否递交。改动后请核对面谈日和预计领馆裁决／签发日。',
   'us.whatif.noTrips': '假设没有出境记录',
   'us.whatif.returnOn': '最近一次返美日期',
   'us.whatif.noReturnTrip':
@@ -61,6 +63,7 @@ export const zhCN = {
   'us.error.required': '请回答这一项。',
   'us.error.entered': '请填写，或改选其他选项。',
   'us.error.date': '请填写有效日期。',
+  'us.error.visaDecisionDate': '请填写有效的预计领馆裁决／签发日。',
   'us.error.month': '请填写有效月份。',
   'us.error.number': '请填写零或正数。',
   'us.error.integer': '请填写整数。',
@@ -119,7 +122,7 @@ export const en: Record<keyof typeof zhCN, string> = {
     'New amounts apply by postmark date to Forms I-526, I-526E, I-527 and I-829. The initial I-526E Integrity Fund petition fee is assessed with the filing fee. Regional centers pay a separate annual fee by fiscal year.',
   'us.policy.change.entrySuspension': 'Proclamation 10998 entry suspension',
   'us.policy.change.entrySuspension.summary':
-    'Entry as immigrants is suspended for nationals of {count} countries and for people using travel documents issued or endorsed by the Palestinian Authority for this trip to the United States, and family-based visas are no longer a general exception. Consular immigrant visas are checked by decision date, or by the earliest possible approval date when no decision date is given; adjustment of status in the United States is not affected.',
+    'The proclamation suspends immigrant entry for covered nationals of {count} countries and people using travel documents issued or endorsed by the Palestinian Authority for this trip to the United States. Family-based visas are no longer a general exception. People in the United States or holding a valid U.S. visa when the proclamation took effect are outside its scope. The assessment uses the issuance date for consular immigrant visas. When the date is unknown, it uses the earliest possible issuance date as a lower bound and compares the applicable rules. Adjustment of status in the United States is unaffected.',
   'us.policy.minAge': 'Minimum age',
   'us.policy.minLprYears': 'Minimum years as a permanent resident',
   'us.policy.periodStart': 'Start',
@@ -134,6 +137,8 @@ export const en: Record<keyof typeof zhCN, string> = {
   'us.whatif.date': 'Assessment date',
   'us.whatif.dateHint':
     'Eligibility to file or return is tested on this date. Check date-related answers such as interview and decision dates after changing it.',
+  'us.whatif.consularDateHint':
+    'Eligibility to submit is tested on this date. After changing it, check the interview date and expected visa adjudication / issuance date.',
   'us.whatif.noTrips': 'Assume no trips abroad',
   'us.whatif.returnOn': 'Most recent return date',
   'us.whatif.noReturnTrip':
@@ -145,6 +150,8 @@ export const en: Record<keyof typeof zhCN, string> = {
   'us.error.required': 'Answer this question.',
   'us.error.entered': 'Enter a value, or choose another option.',
   'us.error.date': 'Enter a valid date.',
+  'us.error.visaDecisionDate':
+    'Enter a valid expected visa adjudication / issuance date.',
   'us.error.month': 'Enter a valid month.',
   'us.error.number': 'Enter zero or a positive number.',
   'us.error.integer': 'Enter a whole number.',

@@ -1,9 +1,8 @@
 import { PARAMETERS, RULE_SET_IDS } from '@uk-immigration/policy-data';
 import type { RuleSetId } from '@uk-immigration/policy-data';
 import { assess } from './aggregate';
-import { addDays } from './dates';
 import { adultIllegalEntry } from './rules/es-requirements';
-import { episodeOn } from './residence';
+import { episodeOn, replaceSuperseded } from './residence';
 import {
   esCurrentGroup,
   esRouteOn,
@@ -12,9 +11,12 @@ import {
 } from './rules/es-residence';
 import { textFor } from './rule';
 import { RULES } from './rules';
-import { hasSettledSkilledWorkerPartner } from './rules/current-law/shared';
+import {
+  hasSettledSkilledWorkerPartner,
+  usesSkilledWorkerChildBirth,
+  selectsSkilledWorkerSettledChild,
+} from './rules/current-law/shared';
 import type {
-  PersonTimeline,
   RuleContext,
   RuleSet,
   RuleSetRegistry,
@@ -113,24 +115,6 @@ function shortCircuitOf(ctx: RuleContext): ShortCircuit | undefined {
 }
 
 /** `registry` defaults to the production rule sets; tests pass their own (contracts §13.3). */
-/**
- * A further grant replaces the earlier permission (SRC-059): an earlier grant
- * ends the day before a later one starts and does not resume after it
- * (review33a-4).
- */
-function replaceSuperseded(timeline: PersonTimeline): PersonTimeline {
-  const episodes = timeline.episodes.map((e) => {
-    const next = timeline.episodes
-      .map((later) => later.validFrom)
-      .filter((from) => from > e.validFrom && from <= e.validTo)
-      .sort()[0];
-    return next ? { ...e, validTo: addDays(next, -1) } : e;
-  });
-  return episodes.every((e, i) => e === timeline.episodes[i])
-    ? timeline
-    : { ...timeline, episodes };
-}
-
 export function evaluate(
   request: SimulationRequest,
   registry: RuleSetRegistry = { ruleSets: RULE_SETS, rules: RULES },
@@ -147,7 +131,8 @@ export function evaluate(
     // The principal is assessed as a main applicant: their own principal, if
     // any, is not followed.
     ...(principal &&
-      episodeOn(timeline, simulationDate)?.role === 'DEPENDANT' && {
+      (episodeOn(timeline, simulationDate)?.role === 'DEPENDANT' ||
+        selectsSkilledWorkerSettledChild(timeline, simulationDate)) && {
         principal: {
           timeline: principal,
           result: evaluate(
@@ -165,28 +150,40 @@ export function evaluate(
   // The dependant's own short circuit first, then the principal's.
   const ownRisk = shortCircuitOf(ctx);
   const fromPrincipal = ctx.principal?.result.shortCircuit;
-  const assessPartnerIndependently =
+  const assessChildIndependently = usesSkilledWorkerChildBirth(
+    timeline,
+    principal,
+    simulationDate,
+  );
+  const assessDependantIndependently =
     (fromPrincipal?.reason === 'CRIMINALITY' ||
       fromPrincipal?.reason === 'IMMIGRATION_BREACH') &&
     ctx.principal &&
-    hasSettledSkilledWorkerPartner(
-      timeline,
-      ctx.principal.timeline,
-      simulationDate,
-    );
+    (assessChildIndependently ||
+      hasSettledSkilledWorkerPartner(
+        timeline,
+        ctx.principal.timeline,
+        simulationDate,
+      ));
   const shortCircuit =
     ownRisk ??
     (fromPrincipal && {
       ...fromPrincipal,
-      message: assessPartnerIndependently
-        ? textFor(ctx)(
-            '主申请人的筛查需要专业复核。现行 Skilled Worker 伴侣定居按伴侣本人评估（SW 38.1、39.1(b)）。',
-            'The principal applicant’s screening requires regulated review. Current Skilled Worker partner settlement is assessed on the partner’s own circumstances (SW 38.1 and 39.1(b)).',
-          )
-        : textFor(ctx)(
-            `主申请人：${fromPrincipal.message}`,
-            `Principal applicant: ${fromPrincipal.message}`,
-          ),
+      message:
+        assessDependantIndependently && assessChildIndependently
+          ? textFor(ctx)(
+              '主申请人的筛查需要专业复核。现行 Skilled Worker 子女定居按子女本人评估（SW 38.1、39.1(b)(ii)）。',
+              'The principal applicant’s screening requires regulated review. Current Skilled Worker child settlement is assessed on the child’s own circumstances (SW 38.1 and 39.1(b)(ii)).',
+            )
+          : assessDependantIndependently
+            ? textFor(ctx)(
+                '主申请人的筛查需要专业复核。现行 Skilled Worker 伴侣定居按伴侣本人评估（SW 38.1、39.1(b)）。',
+                'The principal applicant’s screening requires regulated review. Current Skilled Worker partner settlement is assessed on the partner’s own circumstances (SW 38.1 and 39.1(b)).',
+              )
+            : textFor(ctx)(
+                `主申请人：${fromPrincipal.message}`,
+                `Principal applicant: ${fromPrincipal.message}`,
+              ),
     });
   const byRuleSet: SimulationResult['byRuleSet'] = {};
   for (const id of ids) {
@@ -196,7 +193,7 @@ export function evaluate(
     const stopped =
       shortCircuit &&
       (kind === 'ANNOUNCED' ||
-        ((!assessPartnerIndependently || ownRisk) &&
+        ((!assessDependantIndependently || ownRisk) &&
           (shortCircuit.reason === 'CRIMINALITY' ||
             shortCircuit.reason === 'IMMIGRATION_BREACH')));
     const assessment = assess(kind, registry.rules[id], ctx);

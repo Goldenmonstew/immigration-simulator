@@ -11,6 +11,57 @@ import { zhCN as de } from './countries/germany';
 import { myZh as my } from './countries/malaysia';
 
 export const zhCN = {
+  'swChild.choose': '按已定居 Skilled Worker 的子女身份申请',
+  'swChild.chooseHint':
+    '即使没有 Skilled Worker 子女许可，也可选择此项并添加家长资料，以核对英国出生分支。',
+  'swChild.born': '子女是否在英国出生？',
+  'swChild.certificate':
+    '是否有注明 Skilled Worker 家长姓名并可提交的完整英国出生证明？',
+  'swChild.dependent': '子女是否没有独立生活？',
+  'swChild.care': '子女在英国是否有符合法律的照护及住宿安排？',
+  'swChild.otherParent': '另一位家长或获豁免的情形',
+  'swChild.parent.SETTLED_OR_BRITISH': '另一位家长已定居或为英国公民',
+  'swChild.parent.SETTLING_WITH_CHILD': '另一位家长将与子女同时获批定居',
+  'swChild.parent.SOLE_SURVIVING_OR_RESPONSIBILITY':
+    '主申请人是唯一在世的家长或承担唯一抚养责任',
+  'swChild.parent.SERIOUS_AND_COMPELLING': '须由审理人认定严重且令人信服的理由',
+  'swChild.parent.NONE': '以上情形均不适用',
+  'swSettlement.filingDate': '请按定居递交日 {date} 确认以下情况。',
+  'swSettlement.reviewDate':
+    '此前的答复对应其他日期。请按 {date} 重新确认以下情况，暂时无法确认的可留为未知。',
+  'swRowE.principal': '主申请人的定居薪资',
+  'swRowE.retainedApplication':
+    '这段许可是否基于 Tier 2 (General) 路线关闭前递交的申请获批？',
+  'swRowE.retainedHint':
+    '这段许可从 {from} 至 {to}。请核对申请是否在英国时间 {date} {time} 前按 Tier 2 (General) 规则实际递交（HC 813）。关闭前签发的担保证明（CoS）本身不能证明申请适用旧规。普通 Skilled Worker 许可可留空。',
+  'swRowE.principalRetainedHint':
+    '主申请人的这段许可从 {from} 至 {to}。请核对申请是否在英国时间 {date} {time} 前按 Tier 2 (General) 规则实际递交（HC 813）。关闭前签发的担保证明（CoS）本身不能证明申请适用旧规。普通 Skilled Worker 许可可留空。',
+  'swRowE.qualifying': '定居合格期是否包含指定的 Tier 2 (General) 担保工作？',
+  'swRowE.qualifyingHint':
+    '请按递交日 {date} 核对五年合格期内 Tier 2 (General) 的担保记录，以当时的 SOC 2010 代码确认职业。指定代码为 {codes}。',
+  'swRowE.transition':
+    '最近一次 Tier 2 (General) 的连续受担保职业（SW 14.5(c)）',
+  'swRowE.transitionHint':
+    '仅在最近一次 Tier 2 (General) 申请时使用该代码、随后持续为同一或对应职业受担保，并连续持 Tier 2 (General)／Skilled Worker 许可时选择代码。有条件不满足请选择否。',
+  'swRowE.weeklyHours': '每周担保工时',
+  'swRowE.eligiblePay': '该担保工作的可计年薪（英镑，全部担保工时）',
+  'swRowE.payHint':
+    '用担保方确认的基本税前年薪和同样计税及供款的保证收入，扣除 SW 14.2A 所列应扣款项。排除额外津贴。',
+  'swRowE.eligibleAllowances': '合资格的额外年度津贴（英镑）',
+  'swRowE.allowanceHint':
+    '没有符合规定的津贴时填 0。SW 14.5(a) 要求曾持有 Tier 2 (General) 许可、此后连续持有 Skilled Worker 许可，并继续为同一担保方工作。保证津贴须在许可全期支付，且同等情况下本地已定居人员也可获得。',
+  'swRowE.cappedPay': '按工时上限计算的一般门槛可计年薪（英镑）',
+  'swRowE.cappedHint':
+    '计入递交日符合要求的津贴，按 SW 14.3–14.3A 核算，并核对不规则工时例外。通常每周最多计入 {hours} 小时。',
+  'swRowE.sameSponsor': '是否继续为最近一次许可的担保方工作（Table 2a）？',
+  'swRowE.nationalPayRate': '适用的全国薪级',
+  'swRowE.nationalHint':
+    '按 Appendix Skilled Occupations 的 Tables 3–5 选择地区、岗位和薪级。',
+  'swRowE.nationalFte': '担保工作量占全职的比例',
+  'swRowE.fteHint': '填写担保方按适用全职薪级确认的比例。',
+  'swRowE.payPeriods': '工资是否满足 SW 14.3B 的支付周期要求？',
+  'swRowE.payPeriodsHint':
+    '按支付周期核对全部工时的 going rate、规定期间的薪资金额及不规则工资或扣款的担保记录。若正处于 SW 24.4(b) 规定的休假中，或在递交前一个月内从该类休假复工，请按担保方确认的复工薪资核对。若休假期间的薪资降低或为零，请向担保方核实休假日期，必要时查阅更早的 PAYE 记录。',
   'game.actionUnavailable': '现在还不能做这件事，请看看时间、地点和背包。',
   'game.abroad': '在国外',
   'game.abroadText': '出国期间，日子继续向前。处理收到的消息后，再继续旅程。',
@@ -682,6 +733,8 @@ export const zhCN = {
   'episodes.DEPENDANT': '随行家属（Dependant）',
   'episodes.soc': 'SOC 2020 岗位代码（可选）',
   'episodes.salary': '受担保年薪（GBP，可选）',
+  'episodes.settlementSalaryHint':
+    '如果你正处于 SW 24.4(b) 规定的休假中，或在定居递交前一个月内从该类休假复工，请填写担保方确认的复工薪资。',
   'absences.hint':
     '填写离开英国的起止日期。没有缺席可直接继续；已有记录可删除。',
   'absences.item': '缺席区间',
@@ -704,6 +757,64 @@ export const zhCN = {
     '收入不足时可用储蓄补足：至少 £{base} 加收入缺口（E-LTRP.3.1(b)；定居申请按 E-ILRP.1.3(1A) 不乘 2.5）；填 0 表示没有储蓄。',
   'benefits.partnerSpecifiedBenefit':
     "我的伴侣领取 E-LTRP.3.3(a) 列明的福利（如 Carer's Allowance、Personal Independence Payment、Disability Living Allowance、Attendance Allowance 等）",
+  'benefits.maintenance.title': '充分供养与住宿',
+  'benefits.maintenance.intro':
+    '请填写递交时的财务和住宿资料，以及决定日用于比较 Income Support 的家庭情况。不确定的项目可留空。',
+  'benefits.maintenance.applicationDate': '本组答复对应的递交日为 {date}。',
+  'benefits.maintenance.proposedDate': '新答复将用于 {date} 递交的申请。',
+  'benefits.maintenance.reviewDate':
+    '已保存的答复对应 {date}。请核对金额和决定日，并为新的递交日重新确认材料和住宿。',
+  'benefits.maintenance.principal': '主申请人',
+  'benefits.maintenance.decisionDate': '实际或拟定决定日',
+  'benefits.maintenance.decisionBeforeApplication': '决定日不能早于递交日。',
+  'benefits.maintenance.adultCouple':
+    '比较家庭是否由两名年满 {age} 岁的伴侣组成，且除符合条件的受抚养子女外没有其他 dependants？',
+  'benefits.maintenance.dependentChildren':
+    'Income Support 比较中可计的受抚养子女数',
+  'benefits.maintenance.childrenHint':
+    '按 Income Support 的受抚养子女口径计数，子女国籍不影响此项。没有该项时填 0。',
+  'benefits.maintenance.premiums': '同等家庭适用的 Income Support premiums',
+  'benefits.maintenance.premiumsHint':
+    '请核对各项资格及能否同时计入，并填入适用的家庭、养老金、残障及照顾者 premiums。',
+  'benefits.maintenance.premiumsConfirmed':
+    '是否已经填入全部适用的 premiums，或确认没有适用项？',
+  'benefits.maintenance.premium.family': 'Family premium 项数',
+  'benefits.maintenance.premium.pensioner': 'Pensioner premium 项数',
+  'benefits.maintenance.premium.disability': '伴侣 disability premium 项数',
+  'benefits.maintenance.premium.enhancedDisability':
+    '伴侣 enhanced disability premium 项数',
+  'benefits.maintenance.premium.severeDisabilityLower':
+    '伴侣 severe disability premium 低档项数',
+  'benefits.maintenance.premium.severeDisabilityHigher':
+    '伴侣 severe disability premium 高档项数',
+  'benefits.maintenance.premium.disabledChild':
+    '适用 disabled child premium 的子女数',
+  'benefits.maintenance.premium.enhancedDisabledChild':
+    '适用 enhanced disabled child premium 的子女数',
+  'benefits.maintenance.premium.carer': '适用 carer premium 的照顾者人数',
+  'benefits.maintenance.weeklyNetIncome': '当期可计每周净收入（£）',
+  'benefits.maintenance.weeklyNetIncomeHint':
+    '填有证据的税后及扣除 National Insurance 后净收入。浮动收入按周平均，仅纳入有权且已实领的福利。申请人工作收入仅在其身处英国且有工作许可时计入。第三方资助一般不计。Appendix FM-SE 第 1(b) 段允许计入有凭证的前伴侣给付（包括合规的子女抚养费）、与本科或研究生学习或研究相关的生活补助或津贴，以及仍与申请人在英国同住、按 Appendix FM 继续计入财务要求的已成年的受抚养子女收入。已获授但尚未开始支付的合规学习补助或津贴，可按 Appendix FM-SE 第 10(g) 和 20(f) 段，将年度金额视为在递交前 {lookbackMonths} 个月内已收到。发放方须证明年度金额、在递交后 {startMonths} 个月内开始支付，并从递交日或开始支付之日起至少支付 {minPaymentMonths} 个月或一个完整学年。若已开始支付，按 Appendix FM-SE 第 10(g)(ii) 段提供递交前 {lookbackMonths} 个月内已收款期间的个人银行流水，证明款项已存入收款人账户。学生贷款不计。符合条件的现金赠与填入合规储蓄。周等值向下舍入至便士。',
+  'benefits.maintenance.cashSavings': '可计为供养资金的合规现金储蓄（£）',
+  'benefits.maintenance.cashSavingsHint':
+    '按 Appendix FM-SE 第 11 和 11A 段取有凭证的合规金额。不依赖储蓄时填 0。',
+  'benefits.maintenance.weeklyHousing': '每周租金或按揭成本（£）',
+  'benefits.maintenance.weeklyHousingHint':
+    '按有凭证的住房成本填周等值并向下舍入至便士。没有该项时填 0。',
+  'benefits.maintenance.weeklyCouncilTax': '每周 Council Tax（£）',
+  'benefits.maintenance.weeklyCouncilTaxHint':
+    '按有凭证的应缴额填周等值并向下舍入至便士。无需缴纳填 0。',
+  'benefits.maintenance.evidence':
+    '能否提供本次申请采用充分供养口径所需的指定福利和财务证据？',
+  'benefits.maintenance.evidenceHint':
+    '核对载明当前金额的官方福利证明、申请前 {months} 个月内显示入账的银行账单，以及收入、储蓄和住房成本所需的证据。确认无法满足证据要求时选「否」。',
+  'benefits.maintenance.accommodation': '能否证明住宿满足要求？',
+  'benefits.maintenance.accommodationHint':
+    '家庭须合法拥有或居住，享有所需空间的专用权，并能在不依赖 public funds 的情况下获得合规住宿。住房须满足拥挤及公共卫生规定。仍待核对是否合规或是否有例外时可留空。',
+  'benefits.maintenance.moneyError': '请填大于或等于 0 的金额，最多两位小数。',
+  'benefits.maintenance.countError': '请填大于或等于 0 的整数。',
+  'benefits.maintenance.severeDisabilityError':
+    '同一伴侣家庭的 severe disability premium 只能选择低档或高档之一。',
   'benefits.hint':
     '填写领取过的福利或法定支付。public funds 是移民规则列明的一组福利和服务，例如 Universal Credit（统一福利金）、Housing Benefit（住房补贴）、Child Benefit（儿童福利金）、Personal Independence Payment（个人独立生活补贴）。法定支付由雇主按法律发放，例如 Statutory Maternity Pay（法定产假工资）、Statutory Sick Pay（法定病假工资），不算 public funds。改革栏沿用这一范围是模拟假设，最终计入范围和豁免待政府明确（PD-013）。结束日期留空表示仍在领取。',
   'benefits.item': '领取记录',

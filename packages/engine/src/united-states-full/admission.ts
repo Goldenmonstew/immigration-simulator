@@ -18,6 +18,10 @@ import {
 } from './check';
 import type { Answer } from './check';
 import {
+  historicalHomeResidence,
+  usesHistoricalHomeResidenceFinding,
+} from './historical-home-residence';
+import {
   multipleConvictionBar,
   partyCheck,
   pettyOffense,
@@ -718,9 +722,8 @@ function adjustmentBar(
   return all(other, status, any(employmentStatus, k));
 }
 
-// Proclamation 10998 suspends entry as immigrants for nationals of the listed
-// countries, without the former family exception. NVC submission is not
-// entry, so only the visa decision is assessed (SRC-280 §§2–6, 8, 10).
+// Both proclamations suspend entry as immigrants for listed nationals. NVC
+// submission is separate from visa issuance (SRC-281 §§2–4; SRC-280 §§2–6).
 type NvcDates = {
   simulationDate: IsoDate;
   admission?: Pick<
@@ -760,9 +763,7 @@ function pendingNvcOpening({ simulationDate, admission: a }: NvcDates) {
 // date or the interview, nor on or before a confirmed future NVC opening.
 // The opening, even on the simulation date, bounds the decision unless
 // submission is already authorized, whether or not the current
-// authorization was answered. The earliest
-// possible approval decides whether the proclamation applies; the
-// questionnaire uses the same date to decide whether to ask.
+// authorization was answered.
 export function entrySuspensionDate(request: NvcDates): IsoDate {
   const a = request.admission;
   const opening = pendingNvcOpening(request);
@@ -776,11 +777,44 @@ export function entrySuspensionDate(request: NvcDates): IsoDate {
   );
 }
 
+// Keep the registered versions in effective-date order (SRC-281 §8;
+// SRC-280 §§6(c), 10). Before the first version, no proclamation applies.
+const entrySuspensionVersionKeys = [
+  'entrySuspension10949',
+  'entrySuspension',
+] as const;
+type EntrySuspensionVersion = (typeof entrySuspensionVersionKeys)[number];
+const entrySuspensionTimeline = [undefined, ...entrySuspensionVersionKeys].map(
+  (version) => ({ version, from: version && v[version].value.effective }),
+);
+
+function entrySuspensionPeriods(request: NvcDates) {
+  const earliest = entrySuspensionDate(request);
+  // A supplied decision date keeps the existing single-date assessment.
+  const latest = request.admission?.decisionOn ? earliest : undefined;
+  return entrySuspensionTimeline.flatMap(({ version, from }, index) => {
+    const until = entrySuspensionTimeline[index + 1]?.from;
+    if ((until && earliest >= until) || (latest && from && latest < from))
+      return [];
+    return [{ version, from, until }];
+  });
+}
+
+export function entrySuspensionVersions(
+  request: NvcDates,
+): EntrySuspensionVersion[] {
+  return entrySuspensionPeriods(request).flatMap(({ version }) =>
+    version ? [version] : [],
+  );
+}
+
 function entrySuspensionCheck(request: UsFullRequest) {
   const check = checksFor(request);
   const a = request.admission;
   const { effective } = v.entrySuspension.value;
-  if (entrySuspensionDate(request) < effective)
+  const periods = entrySuspensionPeriods(request);
+  const [{ version }] = periods;
+  if (!version && periods.length === 1)
     return {
       ...check(
         'ENTRY-SUSPENSION',
@@ -789,62 +823,153 @@ function entrySuspensionCheck(request: UsFullRequest) {
         true,
         s.entrySuspension,
         undefined,
-        a?.decisionOn
-          ? [
-              `签证核准早于公告生效日 ${effective}，不适用。`,
-              `The visa decision is before the proclamation takes effect on ${effective}, so it does not apply.`,
-            ]
-          : [
-              '按目前填写的日期，本次评估沿用此前规则。',
-              'Based on the dates entered so far, this assessment applies the earlier rules.',
-            ],
+        [
+          `签证核准早于公告生效日 ${effective}，不适用。`,
+          `The visa decision is before the proclamation takes effect on ${effective}, so it does not apply.`,
+        ],
         'NOT_APPLICABLE',
       ),
       applicable: false,
     };
-  const exception = a?.entrySuspensionException;
-  const scope = exception === 'in-us-or-visa-at-effective-date';
-  const answer: Answer =
-    a?.entrySuspensionCovered === false
-      ? true
-      : a?.entrySuspensionCovered !== true || !exception || scope
-        ? undefined
-        : exception === 'exception-applies';
-  const detail: [string, string] =
-    a?.entrySuspensionCovered === false
-      ? [
-          '所填国籍不在公告所列国家之内，本次也不使用巴勒斯坦权力机构签发或背书的旅行证件赴美。',
-          'You are not a national of a listed country and are not using travel documents issued or endorsed by the Palestinian Authority for this trip to the United States.',
-        ]
-      : scope
-        ? [
-            '公告只适用于生效日身处美国境外且没有有效签证的人，未写明此后另行申请移民签证时是否适用。须由领馆个案确认。',
-            'The proclamation applies to people outside the United States without a valid visa on the effective date. It does not say whether it applies to a later immigrant visa application. The consulate must confirm this for your case.',
-          ]
-        : answer === true
-          ? [
-              '适用公告例外时不受暂停限制，由领馆或主管部门核实。',
-              'An applicable exception lifts the suspension, subject to confirmation by the consulate or the responsible department.',
-            ]
-          : answer === false
-            ? [
-                `自 ${effective} 起，公告所列国家的国民不能以移民身份入境，亲属移民签证也不再整体例外。可以照常向 NVC 递件，但签证须有适用例外或个案国家利益例外才能核准。`,
-                `From ${effective}, nationals of the listed countries cannot enter as immigrants, and family-based visas are no longer a general exception. You can still submit to NVC, but the visa needs an applicable exception or a case-by-case national interest exception.`,
-              ]
-            : [
-                '请确认是否为公告所列国家的国民，以及是否适用例外。',
-                'Confirm whether you are a national of a listed country and whether an exception applies.',
-              ];
+  if (version && periods.length === 1) {
+    const { proclamation } = v[version].value;
+    const { answer, pending, detail } = entrySuspensionUnder(a, version);
+    return check(
+      'ENTRY-SUSPENSION',
+      `公告入境暂停（Proclamation ${proclamation}）`,
+      `Entry suspension under Proclamation ${proclamation}`,
+      answer,
+      s[version],
+      pending,
+      detail,
+      'NOT_APPLICABLE',
+    );
+  }
+  const results = periods.map(({ version, from, until }) => {
+    if (!version) {
+      return {
+        answer: true,
+        detail: [
+          `若在 ${until} 前签发，公告不限制签发。`,
+          `If issued before ${until}, no proclamation restricts issuance.`,
+        ],
+      };
+    }
+    const { proclamation } = v[version].value;
+    const { answer, pending, detail } = entrySuspensionUnder(a, version);
+    const endZh = until ? `且早于 ${until}` : '';
+    const endEn = until ? ` and before ${until}` : '';
+    return {
+      answer,
+      pending,
+      proclamation,
+      sources: s[version],
+      detail: [
+        `若在 ${from} 当日或之后${endZh}签发（${proclamation}），${detail[0]}`,
+        `If issued on or after ${from}${endEn} (${proclamation}), the following applies. ${detail[1]}`,
+      ],
+    };
+  });
+  const [{ answer }] = results;
+  const proclamations = results.flatMap(({ proclamation }) =>
+    proclamation ? [proclamation] : [],
+  );
+  const sources = results.flatMap(({ sources }) => sources ?? []);
   return check(
     'ENTRY-SUSPENSION',
-    '公告入境暂停（Proclamation 10998）',
-    'Entry suspension under Proclamation 10998',
-    answer,
-    s.entrySuspension,
-    scope ? 'PD-235' : undefined,
-    detail,
+    `公告入境暂停（Proclamation ${proclamations.join('／')}）`,
+    `Entry suspension under Proclamation ${proclamations.join(' or ')}`,
+    results.every((period) => period.answer === answer) ? answer : undefined,
+    sources.filter(
+      ({ srcId, locator }, index) =>
+        sources.findIndex(
+          (source) => source.srcId === srcId && source.locator === locator,
+        ) === index,
+    ),
+    ['PD-236', ...results.flatMap(({ pending }) => (pending ? [pending] : []))],
+    [
+      `签发日期待定。${results.map(({ detail }) => detail[0]).join('')}`,
+      `The visa issuance date is unknown. ${results.map(({ detail }) => detail[1]).join(' ')}`,
+    ],
     'NOT_APPLICABLE',
   );
+}
+
+function entrySuspensionUnder(
+  a: UsAdmissionAnswers | undefined,
+  version: EntrySuspensionVersion,
+) {
+  const historical = version === 'entrySuspension10949';
+  const { effective } = v[version].value;
+  const covered = historical
+    ? a?.entrySuspension10949Covered
+    : a?.entrySuspensionCovered;
+  const exception =
+    covered === true
+      ? historical
+        ? a?.entrySuspension10949Exception
+        : a?.entrySuspensionException
+      : undefined;
+  const scope = exception === 'in-us-or-visa-at-effective-date';
+  // SRC-281 §4(a) and SRC-280 §6(a) both require presence outside the
+  // United States and no valid visa at the applicable effective date.
+  const scopeClause = historical ? '§4(a)' : '§6(a)';
+  const pending = exception === 'national-interest-pending';
+  const answer: Answer =
+    covered === false
+      ? true
+      : covered !== true || pending
+        ? undefined
+        : scope || exception === 'exception-applies'
+          ? true
+          : exception === 'no-exception'
+            ? false
+            : undefined;
+  const detail: [string, string] =
+    covered === false
+      ? historical
+        ? [
+            '所填国籍不在 Proclamation 10949 的完全或部分暂停名单之内。',
+            'You are not a national of a country on Proclamation 10949’s full or partial suspension list.',
+          ]
+        : [
+            '所填国籍不在公告所列国家之内，本次也不使用巴勒斯坦权力机构签发或背书的旅行证件赴美。',
+            'You are not a national of a listed country and are not using travel documents issued or endorsed by the Palestinian Authority for this trip to the United States.',
+          ]
+      : scope
+        ? [
+            `生效时身处美国境内或持有有效美国签证，因而不属于 ${scopeClause} 的暂停范围。`,
+            `Being in the United States or holding a valid U.S. visa at the effective date puts the applicant outside the scope of the suspension under ${scopeClause}.`,
+          ]
+        : pending
+          ? [
+              '司法部长或国务卿的个案国家利益例外仍待决定。',
+              'The case-by-case national interest exception from the Attorney General or the Secretary of State remains pending.',
+            ]
+          : answer === true
+            ? [
+                '适用公告例外时不受暂停限制，由领馆或主管部门核实。',
+                'An applicable exception lifts the suspension, subject to confirmation by the consulate or the responsible department.',
+              ]
+            : answer === false
+              ? historical
+                ? [
+                    '完全暂停和部分暂停名单均覆盖移民签证。可照常向 NVC 递件，签发须符合公告的类别例外或已获个案豁免。',
+                    'Both the full and partial suspensions cover immigrant visas. You can still submit to NVC. Issuance requires an applicable categorical exception or a granted case-by-case exception.',
+                  ]
+                : [
+                    `自 ${effective} 起，公告所列国家的国民不能以移民身份入境，亲属移民签证也不再整体例外。可以照常向 NVC 递件，但签证须有适用例外或个案国家利益例外才能核准。`,
+                    `From ${effective}, nationals of the listed countries cannot enter as immigrants, and family-based visas are no longer a general exception. You can still submit to NVC, but the visa needs an applicable exception or a case-by-case national interest exception.`,
+                  ]
+              : [
+                  '请确认是否为公告所列国家的国民，以及是否适用例外。',
+                  'Confirm whether you are a national of a listed country and whether an exception applies.',
+                ];
+  return {
+    answer,
+    pending: historical && answer === undefined ? 'PD-630' : undefined,
+    detail,
+  };
 }
 
 // SRC-309 requires I-485 eligibility at receipt and through adjudication.
@@ -878,6 +1003,7 @@ export function homeResidenceStages(
           title: ['领事正式申请时', 'at formal consular application'],
           on: invalidInterview ? undefined : interview,
           field: 'homeResidenceAtApplication' as const,
+          historicalField: 'historicalHomeResidenceAtApplication' as const,
         }
       : {
           id: 'HOME-RESIDENCE-212E-RECEIPT',
@@ -886,6 +1012,9 @@ export function homeResidenceStages(
           field: independentReceipt
             ? ('homeResidenceAtFiling' as const)
             : ('homeResidence' as const),
+          historicalField: independentReceipt
+            ? ('historicalHomeResidenceAtFiling' as const)
+            : ('historicalHomeResidence' as const),
         },
     {
       id: 'HOME-RESIDENCE-212E',
@@ -894,16 +1023,36 @@ export function homeResidenceStages(
         : ['I-485 核准时', 'at I-485 approval'],
       on: consular ? issuance : decision,
       field: 'homeResidence' as const,
+      historicalField: 'historicalHomeResidence' as const,
     },
   ];
-  return stages.flatMap(({ on, field, ...stage }) => {
+  return stages.flatMap(({ on, field, historicalField, ...stage }) => {
     const stageDate = on ?? request.simulationDate;
     if (stageDate < effective) return [];
     const historical = stageDate < currentTextFrom;
+    const original =
+      stageDate < v.historicalHomeResidence.value.limitedScopeFrom;
+    const legacyExchange = original && a?.exchangeVisitor !== true;
+    const usesHistoricalEvidence =
+      historical &&
+      on &&
+      (a?.exchangeVisitor === true ||
+        (legacyExchange && a?.legacyExchangeVisitor === true));
+    const historicalExchange = !!usesHistoricalEvidence && !original;
     return [
       {
         ...stage,
         historical,
+        stageDate,
+        legacyExchange,
+        historicalExchange,
+        usesHistoricalFinding:
+          !!usesHistoricalEvidence &&
+          usesHistoricalHomeResidenceFinding(
+            stageDate,
+            historicalExchange ? a?.historicalExchange : undefined,
+          ),
+        historicalField: usesHistoricalEvidence ? historicalField : undefined,
         answerField:
           a?.exchangeVisitor === true && on && !historical ? field : undefined,
       },
@@ -920,68 +1069,96 @@ function homeResidenceChecks(
   const a = request.admission;
   const { years } = v.homeResidence.value;
   const stages = homeResidenceStages(request, consular, timing);
-  return stages.map(({ id, title: [zh, en], historical, answerField }) => {
-    const status = answerField && a?.[answerField];
-    const answer: Answer =
-      a?.exchangeVisitor === false
+  return stages.map(
+    ({
+      id,
+      title: [zh, en],
+      historical,
+      stageDate,
+      legacyExchange,
+      historicalExchange,
+      historicalField,
+      usesHistoricalFinding,
+      answerField,
+    }) => {
+      const history = historical
+        ? historicalHomeResidence(
+            stageDate,
+            consular,
+            historicalExchange ? a?.historicalExchange : undefined,
+            usesHistoricalFinding && historicalField
+              ? a?.[historicalField]
+              : undefined,
+          )
+        : undefined;
+      const status = answerField && a?.[answerField];
+      const noExchange =
+        a?.exchangeVisitor === false &&
+        (!legacyExchange || a.legacyExchangeVisitor === false);
+      const answer: Answer = noExchange
         ? true
-        : !answerField
-          ? undefined
-          : status === 'unmet' || status === 'waiver-service-incomplete'
-            ? false
-            : status === 'not-subject' ||
-                status === 'fulfilled' ||
-                status === 'waiver-effective'
-              ? true
-              : undefined;
-    const formalApplication = id === 'HOME-RESIDENCE-212E-APPLICATION';
-    let detail: [string, string];
-    if (a?.exchangeVisitor === false) {
-      detail = [
-        '按所填资料，申请人未曾持 J 类身份。',
-        'The applicant reports no previous J status.',
-      ];
-    } else if (historical) {
-      detail = [
-        '当时的 INA 212(e) 适用版本待核实（PD-526）。',
-        'The version of INA 212(e) applicable at this stage needs confirmation (PD-526).',
-      ];
-    } else if (formalApplication) {
-      detail = [
-        '核对在领事官面前正式申请当时的资格。NVC 预处理可单独进行。若领事已拒签，后来取得豁免可供领事重新审查签发资格。',
-        'Check eligibility when the visa application was formally executed before a consular officer. NVC pre-processing can proceed separately. If the visa was refused, a later waiver may support consular reconsideration before issuance.',
-      ];
-    } else if (id === 'HOME-RESIDENCE-212E-RECEIPT') {
-      detail = [
-        '核对 USCIS 收件时是否已履行居住要求或持有效豁免。后来满足条件不能补足收件时的资格。',
-        'Confirm whether the home residence requirement was fulfilled or an effective waiver was in place at USCIS receipt. Later fulfilment cannot establish eligibility at receipt.',
-      ];
-    } else {
-      detail = [
-        `受约束的 J-1 及其 J-2 配偶或子女须在项目结束并离美后于适用本国累计居住并实际在场满 ${years} 年，或持有效豁免，才可按 INA 245 调整身份，或申请及取得移民签证及 H、L、K 签证。州卫生部门豁免须完成规定服务后才可申请永久居民身份或移民签证。政府外派服务等情形须个案确认。`,
-        `A subject J-1 exchange visitor and their J-2 spouse or child must complete ${years} years of residence and physical presence in the applicable home country in aggregate after the program ends and they leave the United States, or have an effective waiver, to adjust status under INA 245 or apply for or receive an immigrant visa or H, L or K visas. A state health department waiver requires completion of the prescribed service before applying for permanent residence or an immigrant visa. Government-directed service abroad or in the U.S. needs individual confirmation.`,
-      ];
-    }
-    return {
-      ...check(
-        id,
-        `${zh}的 INA 212(e) 本国居住要求`,
-        `INA 212(e) home residence requirement ${en}`,
-        answer,
-        historical
-          ? s.historicalHomeResidence
-          : consular
-            ? [...s.homeResidence, ...s.consularInterview]
-            : s.homeResidence,
-        historical ? 'PD-526' : 'PD-520',
-        detail,
-        id === 'HOME-RESIDENCE-212E-RECEIPT' ? undefined : 'NOT_APPLICABLE',
-      ),
-      // A consular refusal can be reconsidered on new evidence. The
-      // separate issuance result reflects eligibility at that later stage.
-      ...(formalApplication ? { informational: true as const } : {}),
-    };
-  });
+        : historical
+          ? historicalField && history?.answer
+          : !answerField
+            ? undefined
+            : status === 'unmet' || status === 'waiver-service-incomplete'
+              ? false
+              : status === 'not-subject' ||
+                  status === 'fulfilled' ||
+                  status === 'waiver-effective'
+                ? true
+                : undefined;
+      const formalApplication = id === 'HOME-RESIDENCE-212E-APPLICATION';
+      let detail: [string, string];
+      if (noExchange) {
+        detail = legacyExchange
+          ? [
+              '按所填资料，申请人没有符合当时条件的早期交流访问身份或 J 类身份。',
+              'The applicant reports no qualifying legacy exchange visitor status or previous J status.',
+            ]
+          : [
+              '按所填资料，申请人未曾持 J 类身份。',
+              'The applicant reports no previous J status.',
+            ];
+      } else if (history) {
+        detail = history.detail;
+      } else if (formalApplication) {
+        detail = [
+          '核对在领事官面前正式申请当时的资格。NVC 预处理可单独进行。若领事已拒签，后来取得豁免可供领事重新审查签发资格。',
+          'Check eligibility when the visa application was formally executed before a consular officer. NVC pre-processing can proceed separately. If the visa was refused, a later waiver may support consular reconsideration before issuance.',
+        ];
+      } else if (id === 'HOME-RESIDENCE-212E-RECEIPT') {
+        detail = [
+          '核对 USCIS 收件时是否已履行居住要求或持有效豁免。后来满足条件不能补足收件时的资格。',
+          'Confirm whether the home residence requirement was fulfilled or an effective waiver was in place at USCIS receipt. Later fulfilment cannot establish eligibility at receipt.',
+        ];
+      } else {
+        detail = [
+          `受约束的 J-1 及其 J-2 配偶或子女须在项目结束并离美后于适用本国累计居住并实际在场满 ${years} 年，或持有效豁免，才可按 INA 245 调整身份，或申请及取得移民签证及 H、L、K 签证。州卫生部门豁免须完成规定服务后才可申请永久居民身份或移民签证。政府外派服务等情形须个案确认。`,
+          `A subject J-1 exchange visitor and their J-2 spouse or child must complete ${years} years of residence and physical presence in the applicable home country in aggregate after the program ends and they leave the United States, or have an effective waiver, to adjust status under INA 245 or apply for or receive an immigrant visa or H, L or K visas. A state health department waiver requires completion of the prescribed service before applying for permanent residence or an immigrant visa. Government-directed service abroad or in the U.S. needs individual confirmation.`,
+        ];
+      }
+      return {
+        ...check(
+          id,
+          `${zh}的 INA 212(e) 本国居住要求`,
+          `INA 212(e) home residence requirement ${en}`,
+          answer,
+          history
+            ? history.sources
+            : consular
+              ? [...s.homeResidence, ...s.consularInterview]
+              : s.homeResidence,
+          history ? 'PD-526' : 'PD-520',
+          detail,
+          id === 'HOME-RESIDENCE-212E-RECEIPT' ? undefined : 'NOT_APPLICABLE',
+        ),
+        // A consular refusal can be reconsidered on new evidence. The
+        // separate issuance result reflects eligibility at that later stage.
+        ...(formalApplication ? { informational: true as const } : {}),
+      };
+    },
+  );
 }
 
 export function adjustmentChecks(

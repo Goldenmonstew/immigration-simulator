@@ -134,7 +134,7 @@
 |---|---|---|---|---|---|
 | PD-053 | qualifying residence 的连续性 | 原文只说哪些路线计入（p23）、哪些不计入（p24），以及保护 / 人权路线与工作 / 家庭路线切换时重新起算（p25）；没有说不计入路线上的时间或许可之间的空隙是"只扣除"还是"打断连续性"。 | p23–p25 | 合格期 = 截至申请日连续处于同一类计入路线的最后一段；中间夹有不计入路线（如 Student、Graduate）或许可之间空隙超过 1 天，都视为中断、从下一段起重新起算。若政府采用"只扣除"口径，日期可能提前。 | 原文未提及 |
 | PD-054 | Earned Settlement 的缺席口径 | 原文没有规定 Earned Settlement 下缺席多少天会打断连续居留。 | p22–p25 | 沿用现行 Appendix Continuous Residence CR 3.1（SRC-008）：任意 12 个月缺席不超过 180 天，超过则自该次缺席结束次日重新起算；缺席天数按含出境与入境当日计（偏保守）。CR 3.4 的可豁免缺席理由不建模。 | 原文未提及 |
-| PD-055 | dependant 随主申请人定居 | 同时到达的伴侣可与主申请人同时定居（须各自满足相关要求），后到的伴侣须完成同样的合格期；18 岁以下子女随父母定居并豁免收入、债务、英语、Life in the UK；18–24 岁保留 child-dependant 身份者须满足成人强制要求、不需个人收入；家庭符合资格时已满 25 岁者须独立符合资格。 | p29–p31 | **已建模**：Earned Settlement 的 `ES-DEPENDANT-PATHWAY` 见 `docs/contracts.md` §8；现行法律已注册 `CL-SW-PARTNER-5Y`、`CL-SW-CHILD`、`CL-HKBNO-DEPENDANT`、`CL-GT-DEPENDANT`、`CL-FAMILY-CHILD`（§9、§15、§16.5），Appendix Children 已登记为 SRC-018，Skilled Worker 主申请人已定居后的 SW 39.1(b)(i) 亦已支持。HK BN(O) 伴侣／成年子女按 `CL-HKBNO-RESIDENCE-5Y` 判断。缺少 `principal`／`dependantOf` 时仍可能信息不足；不递归评估主申请人本身也是 dependant 的情形。SW 39.1(b)(ii) 的英国出生子女分支仍未建模；Earned Settlement 主申请人已定居后的缺口见 PD-063，原文未定口径见 PD-056–PD-062。 | 原文规则已定；剩余为建模范围 |
+| PD-055 | dependant 随主申请人定居 | 同时到达的伴侣可与主申请人同时定居（须各自满足相关要求），后到的伴侣须完成同样的合格期；18 岁以下子女随父母定居并豁免收入、债务、英语、Life in the UK；18–24 岁保留 child-dependant 身份者须满足成人强制要求、不需个人收入；家庭符合资格时已满 25 岁者须独立符合资格。 | p29–p31 | **已建模**：Earned Settlement 的 `ES-DEPENDANT-PATHWAY` 见 `docs/contracts.md` §8；现行法律已注册 `CL-SW-PARTNER-5Y`、`CL-SW-CHILD`、`CL-HKBNO-DEPENDANT`、`CL-GT-DEPENDANT`、`CL-FAMILY-CHILD`（§9、§15、§16.5），Appendix Children 已登记为 SRC-018，Skilled Worker 主申请人已定居后的 SW 39.1(b)(i) 亦已支持。HK BN(O) 伴侣／成年子女按 `CL-HKBNO-RESIDENCE-5Y` 判断。缺少 `principal`／`dependantOf` 时仍可能信息不足；不递归评估主申请人本身也是 dependant 的情形。SW 39.1(b)(ii) 已由 `CL-SW-CHILD` 实现，含无当前 dependant 许可的入口、出生证件、年龄、照护及另一位家长的判断。测试 `UK-born child can settle without holding dependant permission`、`child evidence distinguishes no, missing, discretionary and dated answers`。剩余个案证据和裁量见 PD-625；Earned Settlement 主申请人已定居后的缺口见 PD-063，原文未定口径见 PD-056–PD-062。 | 原文规则已定；剩余为建模范围 |
 
 ## 四、家庭建模假设（任务 2.2 新增）
 
@@ -216,7 +216,7 @@ dependant 随主申请人定居（SRC-001 Ch.5）时，原文未规定、引擎�
 
 | ID | 事项 | 原文怎么说 | 出处 | 对引擎的影响 | 预计何时明确 |
 |---|---|---|---|---|---|
-| PD-075 | 伴侣领取特定福利时 adequate maintenance 的口径 | 伴侣当前领取指定福利时可走供养与安置证明分支。以当期可计每周净收入加合规储蓄的每周等值，扣除每周住房成本及 Council Tax，与决定日同等英国家庭的 Income Support 比较，等于基准也满足供养金额测试。 | SRC-024 E-LTRP.3.1(c)、3.3、3.4、3.7(c)、3.9、E-ILRP.1.3(1A)；SRC-053 ¶11–12B、¶18–20；SRC-054 p6–10、p12–19、p23–26 | **口径已明确，待实现（任务 39）**。`CL-FAMILY-FINANCIAL` 目前仍输出 `UNKNOWN`（PD-075）；建模需补足家庭资料、决定日费率、当前净收入、住房成本、合规储蓄及证据状态，另核住宿条件。详见 [任务 39 研究记录](research/2026-11-19-sources-batch-2.md#1-appendix-fm-的-adequate-maintenance)。 | 2026-11-19 已确认计算方法，待后续规则任务 |
+| PD-075 | 伴侣领取指定福利时的 adequate maintenance 及 accommodation | 当期可计每周净收入加合规储蓄的周等值，扣除每周住房成本及 Council Tax，与决定日同等英国家庭的 Income Support 比较。等于基准满足金额测试。另核指定福利及财务证据、住宿权属或专用空间、拥挤及公共卫生要求。 | SRC-024 E-LTRP.3.1(c)、3.3、3.4、3.7(c)、3.9、E-ILRP.1.3(1A)；SRC-053 ¶11–12B、¶18–20；SRC-054 pp9–10、12–19、22–26；SRC-780 至 SRC-783 | **任务 190 已实现 `CL-FAMILY-FINANCIAL` 的指定福利分支**。测试 `adequate maintenance compares weekly pence at and below the decision-day benchmark`、`adequate maintenance distinguishes missing confirmations from explicit no`。缺少可能改变结论的答项或改期后证据待复核时仍为 `UNKNOWN`。住宿依据自报的合规和证据结论，EX.1 或个案证据采纳待核时留空（PD-622）。费率和家庭档未定见 PD-620、PD-621。 | 2026-12-03 |
 
 ## 十一、预算提案与既有规则歧义（任务 12.2 新增）
 
@@ -228,7 +228,7 @@ dependant 随主申请人定居（SRC-001 Ch.5）时，原文未规定、引擎�
 | PD-077 | Graduate 大学例外的认定与申请边界 | 预算拟让高合规且就业结果良好的大学毕业生获得两年 Graduate 许可；未定义新条件、认定大学名单或适用申请日。 | SRC-032 §5.6 #access-to-talent、§7.9 Extending the graduate visa from 18 months to two years for eligible universities；SRC-034 GR 4.1、GR 8.1 | 预算例外资格及适用日为 `UNKNOWN`，不覆盖已入法的 GR 8.1：非博士在 2027-01-01 前申请两年、自该日起申请 18 个月，博士三年（SRC-034 GR 8.1）。现引擎未实现 Graduate 发签时长判断。 | 新例外确切实施日原文未提及 |
 | PD-078 | HPI 扩容后的名单、cap 与实施边界 | 预算拟扩大名单并按比例增加 cap。Home Office 书面答复明确，院校须在相关年份 THE、QS、ARWU 三个榜单中至少两个进入前 150。 | SRC-032 §5.6 #access-to-talent、§7.9 Expanding the High Potential Individual visa；SRC-058，40091 Answer ¶1 后的榜单及 ¶2；SRC-035 HPI 1.6A、5.1–5.3；SRC-036 正文首段与大学表 | 扩容名单、新申请 cap 和生效日为 `UNKNOWN`。现行 8,000 年度申请 cap（SRC-035 HPI 1.6A）和按学位授予日匹配年度名单（HPI 5.2）继续适用。现引擎不判断 HPI 入境／发签资格。 | 筛选方法已明确（SRC-058，2026-11-04）。正式扩容名单、新申请 cap 和生效日仍待公布。 |
 | PD-079 | 最长六个月 curtailment 的适用与分档 | 预算和议会答复拟让 highest skilled workers 获最长六个月找新工作的 curtailment 期间，时长取决于此前高薪岗位的工作年限；未给完整 eligible cohort、起算、分档或过渡。 | SRC-032 §7.9 Extending visa curtailment to six months；SRC-033，40064 Answer ¶9–10（Budget ¶6.95） | 资格、具体时长与边界为 `UNKNOWN`；不等同所有 Skilled Worker 自动享有六个月，不与 SRC-001 的 care worker 专门安排合并，现引擎不新增该判断。 | 计划 2027 年；确切日期与细节原文未提及（SRC-033 Answer ¶9–10） |
-| PD-080 | SW 24.3 row E 在 SW 14.5(c) 截止后的表格引用 | SW 24.3 row E 引用 SW 14.5(c) 的表，SW 24.4(a) 将 SW 14.1–14.5 用于定居薪资。Home Office 指引明确将 2026-12-01 前的申请日限制用于 settlement，并要求满足 SW 14.5(c) 的全部条件才能用该过渡安排。 | SRC-004 SW 14.5(c)(iii)、SW 24.3 row E、SW 24.4(a)；SRC-050 §13.5 `#transitional-arrangement-for-phd-level-roles`、§22.4 `#sponsorship-and-salary` 表后首段 | row E 未建模。将来建模时，2026-12-01 起递交的定居申请不得套用 SW 14.5(c) 过渡表，并须单独核查 row E 的其余 going rate 分支。 | 已关闭（过渡表适用截止日，SRC-050 §13.5、§22.4，2026-11-19 核对） |
+| PD-080 | SW 24.3 row E 在 SW 14.5(c) 截止后的表格引用 | SW 24.3 row E 引用 SW 14.5(c) 的表，SW 24.4(a) 将 SW 14.1–14.5 用于定居薪资。Home Office 指引明确将 2026-12-01 前的申请日限制用于 settlement，并要求满足 SW 14.5(c) 的全部条件才能用该过渡安排。 | SRC-004 SW 14.5(c)(iii)、SW 24.3 row E、SW 24.4(a)；SRC-050 §13.5 `#transitional-arrangement-for-phd-level-roles`、§22.4 `#sponsorship-and-salary` 表后首段 | 已实现 `CL-SW-SALARY`、`CL-SW-GOING-RATE`。2026-12-01 起按 Tables 2、2aa、2a、3、3a、4、5 核对适用 going rate；此前满足全部条件才用 SW 14.5(c) 全额表。测试 `uses full SW 14.5(c) rate for %s from %s only before the cutoff`、`Tables 3, 3a, 4 and 5 select the published rate and its own working basis`。未核实的定居递交日、担保工作和薪级资料见 PD-626。 | 已实现；递交日的个案证据须补齐 |
 
 ## 十二、Skilled Worker 新入职者期限（任务 32 新增）
 
@@ -708,15 +708,16 @@ dependant 随主申请人定居（SRC-001 Ch.5）时，原文未规定、引擎�
 
 | ID | 事项 | 原文与适用范围 | 出处 | 对引擎的影响 |
 |---|---|---|---|---|
-| PD-235 | 生效日在美国境内或持有有效签证者此后申请移民签证 | 公告只适用于生效日身处境外且没有有效签证的受限国国民，没写生效时已在美国境内或持有有效签证、后来另办领馆移民签证的人是否适用，也没写"有效签证"是否包括非移民签证。 | SRC-280 Proclamation 10998 §6(a) p10、§8(c) p12 | 领馆移民签证的受限国国民选择该情形时，入境暂停一项为 `UNKNOWN`，待领馆个案确认。预计何时明确：原文未提及。 |
-| PD-236 | 公告此前与此后的版本 | 公告自 2026-01-01 生效，取代 Proclamation 10949 的类别例外。国务卿每 180 天提交是否继续、终止或调整的报告。截至 2026-11-29 Federal Register 未见修改本公告的总统文件。 | SRC-280 Proclamation 10998 §6(c) p11、§7(a) p11、§10 p12；SRC-281 Proclamation 10949 §8 p8 | 最早可能核准日（裁决日、模拟日、面谈日中最晚者；已确认的未来 NVC 开放日（含与评估日同日）构成下界时按开放日次日计，NVC 已授权递件时不计）早于 2026-01-01 时不做本项检查，Proclamation 10949 自 2025-06-09 生效至 2025-12-31 的限制未建模。国别清单按本公告原文，后续调整须登记新来源后更新。预计何时明确：原文未提及。 |
+| PD-235 | Proclamation 10998 生效日范围与待确认事实 | §6(a) 要求生效时身处美国境外且无有效签证。国务院签发说明确认生效时持有效签证者不受该公告限制。§8(c) 同时保障生效前已签发的签证不会因公告被撤销。 | SRC-280 Proclamation 10998 §6(a) p10、§8(c) p12；[国务院签证签发说明](https://travel.state.gov/en/newsroom/visas/2026/suspension-of-visa-issuance-to-foreign-nationals-to-protect-the-security-of-the-united-states.html) 的适用范围段落 | 已确认生效时身处美国境内或持有效美国签证，`US-ENTRY-SUSPENSION` 为 `MET`。证据不足、无法确认范围或例外（含国家利益豁免待决定）时留空，评估为 `UNKNOWN`。 |
+| PD-236 | 公告此前与此后的版本 | SRC-281 适用 2025-06-09 至 2025-12-31。SRC-280 自 2026-01-01 生效并变更国别和类别例外。SRC-795 的 Federal Register 总统文件检索在这段期间找到 10949、10998 和沿用既有限制的难民接收决定。 | SRC-281 §§2–4、6、8 pp3–8；SRC-280 §§6(c)、7(a)、10 pp11–12；SRC-795 90 FR 49005–49006 及检索结果 | `US-ENTRY-SUSPENSION` 按已知日期判断。签发日期未定时，逐一评估与可能签发日期相交的时段。没有上界时评估到最后一个已登记的版本。下界早于 10949 时，比较无公告限制、10949 及 10998 三种情形。所有时段的结论一致且有足够证据时采用该结论，否则为 `UNKNOWN`，并列出各时段的条件。NVC 开放日不早于评估日且尚未确认授权提交时，以开放日的下一日约束下界。问卷和分享使用同一时段判断，再按公告分别确认名单覆盖和例外。签发暂停与 NVC 递件独立。测试 `an undated issuance before 10949 considers all periods` 和 `Senegal consular visa questions and share readback at issuance date`，塞内加尔见 SRC-280 §5(k) p9。10949 个案余项见 PD-630，10998 后续修改按新公告登记。 |
+| PD-630 | Proclamation 10949 的个案豁免与生效日范围 | §4(a) 同时要求生效时身处美国境外且无有效签证。已确认当时在美国境内或持有效签证者不在暂停范围内。§6(c) 规定此前签发的签证不会因公告被撤销。§4(c)–(d) 的国家利益豁免由司法部长或国务卿个案决定。 | SRC-281 §4(a)、(c)–(d) p7、§6(c) p8、国务院同期公告范围段落 | 确认生效时在美国境内或持有效签证、确定不在名单、符合类别例外或已获适用豁免时，`US-ENTRY-SUSPENSION` 为 `MET`。名单适用、确定满足两项范围条件且无例外时为 `NOT_MET`。适用事实缺少证据或个案豁免待决定时为 `UNKNOWN`。10998 的相应范围条件与待确认事实见 PD-235，各按其生效日判断。 |
 
 ## 美国 INA § 212(e)（任务 155）
 
 | ID | 事项 | 原文与适用范围 | 出处 | 对引擎的影响 |
 |---|---|---|---|---|
 | PD-520 | § 212(e) 的个案状态及各阶段证据 | 核实所属项目、适用技能清单、居住期、豁免批准与适用服务条件。I-485 分收件和核准，领事分正式申请和签发。项目结束后应本国政府要求在美国或第三国服务的时间可能计入，由国务院审核政府书面证明并个案认定。 | SRC-311 8 U.S.C. § 1182(e)、8 CFR § 212.7(c)(9)(iv)；SRC-309 8 CFR §§ 103.2(b)(1)、245.1(c)(2)；SRC-650 22 CFR § 40.202、9 FAM 302.13-2(B)(1)(c)–(d)；SRC-651 pp1–2；SRC-652 9 FAM 504.11-2(A)、504.11-4(B)–(C)；SRC-312 DOS Applicant Interview（Step 11）；SRC-659 Exchange Visitors not returning to their home countries | 各阶段缺证据时为 `UNKNOWN`。I-485 收件情况计入核准汇总。曾持 J 身份的个案缺少面谈日时，领事正式申请状态为 `UNKNOWN`，签发仍按有效裁决日独立评估。NVC 尚未确认授权且开放日不早于模拟日时，若面谈或签发日期不晚于开放日，无法确认 NVC 预处理已先完成，相关阶段为 `UNKNOWN`。签发前可重新审查是否已解除限制，NVC 预处理独立判断。 |
-| PD-526 | INA § 212(e) 的历史适用版本 | 1961-09-21 的原文提及 H 签证及经国务院认定的第三国居住。2006-06-15 生效的 22 CFR § 40.202 现行文本改列豁免机关。两个日期之间各版的适用范围、履行地及过渡规则尚未建模。 | SRC-653 § 109(b)–(c) pp8–9，批准日 p12；SRC-654 71 FR 34519、34521（PDF pp1、3） | 对可能涉及 J 身份的个案，期间落在 1961-09-21（含）至 2006-06-15（不含）的阶段为 `UNKNOWN`。 |
+| PD-526 | INA § 212(e) 的历史适用版本 | 1961 原文涵盖符合当时资格的 1948 交流访问身份，并包括国务卿认定的第三国居住。1970 改为资助或技能清单，删除一般第三国条款；1977 增加医学培训事由。其后按州／联邦医疗豁免及服务条件、领事居住地认定、ICA／USIA／国务院推荐及 INS／DHS 审批的历史日期判断。 | SRC-653 §109(b)–(c) pp8–9、批准日 p12、26 FR 9549–9550；SRC-796–804 的法条、Federal Register 与年度 22 CFR；SRC-654 71 FR 34519、34521 pp1、3；SRC-810 Pub. L. 101-649 §§132–133（物理 pp23–24）、Pub. L. 102-232 §302(b)(6)(E)(iii)（物理 p12）及 8 U.S.C. §1153 历史注释 | `US-HOME-RESIDENCE-212E`、`US-HOME-RESIDENCE-212E-RECEIPT`、`US-HOME-RESIDENCE-212E-APPLICATION` 分阶段读取规则与同日确认。测试 `historical scope uses the first Skills List and the medical transition`、`historical medical waivers respect the service and cohort transitions` 及 `historical 212(e) links retain dated stage evidence and reject invalid choices`。原始技能清单逐国逐专业匹配、多期或改变既有目标的项目、不同国籍与居住地的个案认定、旧第三国认定跨入新法后的效力、政府派驻折算、豁免条件或机关记录冲突仍需档案证据；无法确定时为 `UNKNOWN`。早期部分领事细则先后版本（含 K 首次适用日）待核，全站目前只对移民签证及适用的 I-485 执行历史检查。1990 年法案经修订的 §132(e) 对符合该过渡条款的签证申请及入境排除 INA §212(e) 限制，§133(2)(B) 允许符合条件的旧 NP-5 入选者获得过渡名额。模拟器没有这两条过渡路径，使用通用领事或调整身份路径时会按一般规则评估。 |
 
 ## 德国两州入籍时承认以色列生存权（任务 155）
 
@@ -853,6 +854,21 @@ dependant 随主申请人定居（SRC-001 Ch.5）时，原文未规定、引擎�
 | ID | 待确认项 | 原文定位 | 引擎处理 |
 |---|---|---|---|
 | PD-578 | 某次拟递交时确认未获 8503 豁免，改期后是否仍未获准。 | SRC-069 s 46(1A)(a)–(d)、SRC-680 vol 1 regs 2.05(4)、(4AA)、(4AB)；SRC-681 Check your visa、After you request a waiver。须核对本次递交时是否已有适用的正式决定，原文无法确定个案在另一日期的状态。 | 对同一签证按该次递交日核对确认。改期后若缺该日的决定性证据，受影响检查为 `UNKNOWN` 并提示重新确认。对比分享保留所选路径的带日期证据。改到获批前时，评估仍按当日适用的签证与证据核对，改回已确认的日期可恢复结论。分享按所选路径保留当前评估、对比起点及实际预计资格复核会用到的确认日期。同一签证获批与所选路径递交同日时，已有的当日确认及日期也随链接保留。日内先后无法确定时，受影响的检查仍为 `UNKNOWN`。历史 820 与拟递交共用日期时，任一所选路径仍用到便保留。本机草稿保留全部确认。已有可独立判断的限制继续生效。 |
+
+## 英国指定福利供养测算的待确认项（任务 190）
+
+| ID | 事项与原文定位 | 当前处理 |
+| --- | --- | --- |
+| PD-620 | SRC-054 p9 要求比较决定日费率。SRC-781、SRC-782 art. 1(3)(g) 在各领取人的首个 benefit week 生效。文书没有指定假设家庭的 benefit week 首日。SRC-783 的 2027/28 数字仍为提案。 | 改档起始日到全体周起点均完成切换前，以及登记的决定日期间之外，`CL-FAMILY-FINANCIAL` 的指定福利分支为 `UNKNOWN`。 |
+| PD-621 | SRC-054 pp9、11、14–15 按同等家庭比较；SRC-780 pp7–8 列个人项、子女项和多种 premiums。单凭领取的福利或移民问卷的亲属身份无法确定适用档、子女资格或 premiums 的叠加。SRC-781、SRC-782 Schedule 3 pp33–34 的 para. 15(5)(b)(i)–(ii) 对同一伴侣家庭规定互斥的 severe disability premium 档。 | 已覆盖成年伴侣与已核对适用档的受抚养子女。家庭档尚未核对、其他受抚养家庭结构、无法归类或同时填写 severe disability premium 的高低两档时，供养金额留待核对，返回 `UNKNOWN`。 |
+| PD-622 | SRC-024 E-ILRP.1.3(1A)、E-LTRP.3.1(c)、3.4、3.7(c)、3.9、EX.1 与 SRC-053 ¶D。SRC-054 pp22–26 要求按适用地区的住房规则核对房间、实际入住者和公共卫生。 | 供养分支按用户针对本次递交日确认的材料及住宿合规性判断。作答时绑定当前递交日。首次提交适用的供养题组时，即使全部留空也记录该递交日。改期后原答留在本机，日期步骤就地复核。证据答项只用于供养口径。住宿明确答否时两个口径均无法满足。已有带递交日的供养记录时，普通财务达标也须核对本次住宿，待确认或原确认日期不符时为 `UNKNOWN`。没有该记录的旧草稿与旧链接沿用原结果。工具无法自行审查文件、认定 EX.1、判断证据酌情接受或检验实际物业。供养口径的个案合规或例外待核时留空并保持 `UNKNOWN`（如周金额已独立不达标，则显示金额不达标）。 |
+
+## 英国 Skilled Worker 定居（任务 191）
+
+| ID | 事项与来源 | 当前结果与解锁条件 |
+|---|---|---|
+| PD-625 | 出生与主申请人定居发生在同一天的先后、另一位家长例外的裁量，以及成年申请人过期许可适用的 Exceptions for Overstayers。SRC-004 SW 39.1(b)(ii)；SRC-018 CHI 1.2(a)、CHI 4.3(b)。 | 若只知同日或需审理人行使裁量，`CL-SW-CHILD` 为 `UNKNOWN`。须核实实际先后、过期例外的个案事实或审理决定。另有已知不满足的独立条件时可判 `FAIL`。 |
+| PD-626 | 个案适用 Row E 的 Tier 2 (General) 合格期、SW 14.5(c) 的担保连续性、可计薪资、工时及薪级。SRC-004 SW 6.1、SW 14.1–14.5、SW 24.2–24.4；SRC-017 Tables 2–5；SRC-050 §13、§22.4–22.5；SRC-792 Implementation（物理 pp. 4–5）。 | 有合格期内的 Tier 2 担保记录时才核对 Row E。时间线将 Tier 2 (General) 与 Skilled Worker 合并。许可严格早于关闭日生效，或用户确认许可基于英国时间 2020-12-01 09:00 前按 Tier 2 (General) 规则实际递交的申请，才视为已知 Tier 2 历史。问卷仅在连续期内首段于关闭日或之后生效的 Skilled Worker 类许可仍落在五年窗口，且 CoS 签发日不晚于关闭日或未知时显示该选答题。关闭前签发的 CoS 本身不足以确认适用旧规。缺答与答否均按普通工签处理。HC 813 未规定最晚获批日，历史资料不全时可能漏识实际按旧规获批的许可。历史担保以当时的 SOC 2010 判断。职业变更或换码后以当前担保职业查 going rate，SW 14.5(c) 对照仅用于过渡表。若可选费率给出相同结论，缺连续担保证据不影响该结果。其余影响结论的工时、可计薪资、薪级、全职比例或支付周期缺答为 `UNKNOWN`。SW 14.3 的每周 48 小时参考点仅用于一般薪资；按 SW 14.4(d)，going rate 按全部实际工时折算。过渡期后低于一般门槛可以固定一般薪资结论，going rate 仍可能因兼职折算通过。已确认合格期无指定担保工作且更晚日期未加入新的 Tier 2 担保记录时，可沿用该确认。休假及近期复工按 SW 24.4(b) 采用担保方确认的复工薪资，并按 SRC-050 §22.5 核对休假日期及必要的更早 PAYE 记录。 |
 
 ## 日本 · 新冠期间再入国与连续在留（任务 193）
 

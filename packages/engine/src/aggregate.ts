@@ -41,7 +41,11 @@ import {
   skilledWorkerPartnerResidence,
   ukAncestryResidence,
 } from './rules/current-law';
-import { applicationPresence } from './rules/current-law/shared';
+import {
+  applicationPresence,
+  usesSkilledWorkerChildBirth,
+  selectsSkilledWorkerSettledChild,
+} from './rules/current-law/shared';
 import { familyFiveYearFiling } from './rules/current-law/family';
 import { adultChildResidence } from './rules/current-law/hong-kong-bno';
 import {
@@ -750,9 +754,15 @@ function assessCurrentLaw(
   const partner =
     ctx.principal !== undefined &&
     onSkilledWorkerPartner(ctx.timeline, ctx.simulationDate);
+  const childBirth = usesSkilledWorkerChildBirth(
+    ctx.timeline,
+    ctx.principal?.timeline,
+    ctx.simulationDate,
+  );
   const child =
-    ctx.principal !== undefined &&
-    onSkilledWorkerChild(ctx.timeline, ctx.simulationDate);
+    selectsSkilledWorkerSettledChild(ctx.timeline, ctx.simulationDate) ||
+    (ctx.principal !== undefined &&
+      onSkilledWorkerChild(ctx.timeline, ctx.simulationDate));
   const runs = (id: string) =>
     id === 'CL-SW-PARTNER-5Y'
       ? partner
@@ -810,10 +820,17 @@ function assessCurrentLaw(
         };
   };
   const rulesAtFiling = (ids: RuleId[], date: IsoDate) => {
+    const timeline = timelineAtFiling(ctx.timeline, date);
     const filing = {
       ...ctx,
       simulationDate: date,
-      timeline: earningsAtFiling(timelineAtFiling(ctx.timeline, date), date),
+      // A projected filing cannot reuse the questionnaire's dated confirmations.
+      timeline: earningsAtFiling(
+        date === ctx.simulationDate || !timeline.familyMaintenance
+          ? timeline
+          : { ...timeline, familyMaintenance: undefined },
+        date,
+      ),
     };
     return ids.map((id) =>
       runRule(
@@ -1050,14 +1067,16 @@ function assessCurrentLaw(
     ...(child
       ? [
           {
-            years: cl.values.skilledWorkerQualifyingYears.value,
+            years: childBirth
+              ? 0
+              : cl.values.skilledWorkerQualifyingYears.value,
             start:
               swChildDate &&
               addYears(
                 swChildDate,
                 -cl.values.skilledWorkerQualifyingYears.value,
               ),
-            applicationDate: swChildDate,
+            applicationDate: childBirth ? ctx.simulationDate : swChildDate,
             rules: pick('CL-SW-CHILD', 'CL-ENGLISH', 'CL-KOL'),
           },
         ]

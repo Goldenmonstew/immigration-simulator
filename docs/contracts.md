@@ -205,7 +205,7 @@ Earned Settlement 栏的 dependant 候选路径（只有一条）：
 
 | 行 | 条件（当前 Skilled Worker 段） | general salary | going rate 查表顺序 |
 |---|---|---|---|
-| E | Tier 2 (General) STEM 遗留，不建模（假设说明） | — | — |
+| E | 递交日已确认五年合格期含 SW 24.3 row E 所列的 Tier 2 (General) SOC 2010 担保工作 | 25,000 | 2026-12-01 前且满足 SW 14.5(c) 时查其全额表；其余查适用的 Tables 2、2aa、2a、3、3a、4、5（SRC-004、017、050） |
 | D | `socCode` 在 `nationalPayScaleOccupations`（Table 3），或 `immigrationSalaryList` 且满足 4.2(b) | 25,000 | Table 3 职业 → `UNKNOWN`（区分表内金额和 Table 4 / 5 薪级）；其余 `2` → `2aa` → `2a` |
 | C | 满足 4.2(b)：`socCode` 在 `healthAndCareAsheOccupations`（担保、雇用或服务安排按符合 SW A1.1(a)–(m) 假设），或首段连续 Skilled Worker 许可按旧规获批且申请日 < 2030-04-04 | 31,300 | `2` → `2aa` → `2a` |
 | B | `immigrationSalaryList` | 33,400 | `1` → `1a` |
@@ -214,7 +214,8 @@ Earned Settlement 栏的 dependant 候选路径（只有一条）：
 - `CL-SW-SALARY` 和 `CL-SW-GOING-RATE` 检查同一组可适用薪资行。缺证据而各行结论不一致时返回 `UNKNOWN`。所有可能的行都达到各自门槛时，薪资可以通过。
 - `ImmigrationEpisode.sponsorshipCertificateDate` 可记录该许可实际使用的 CoS 签发日。HC 590 Implementation 规定，使用分界前签发的 CoS 仍按旧规决定。分界前已开始的首段许可可确认旧规，分界后开始且没有该 CoS 日期时保留不确定性。
 - `ImmigrationEpisode.skilledWorkerSponsorshipException` 可记录已确认的 `OPTION_D`、`OPTION_I` 或 `TEMPORARY_SHORTAGE_LIST` 担保依据。Table 1a / 2aa 接受相应的例外，或 SW 6.1(d)–(e) 的连续许可条件。填报的有效 ISL 担保可以佐证对应附加表的使用。Table 2a 仍按 SW 6.1(f) 明示同一 sponsor 假设。
-- going rate 按标准工时的全额年薪比较（SW 14.4）；薪资用填报的 `salary`。Table 3 已直接列出金额的职业仍须确定岗位、地区及薪级。
+- A–D 沿用原标准工时全额与 `salary`。Row E 只在五年合格期内有已识别的 Tier 2 (General) 担保许可时询问历史担保职业。该段必须严格早于关闭日生效，或已确认是保留申请。历史 SOC 2010 用于判定 Row E，当前 SOC 用于查 going rate。薪资答项 `skilledWorkerRowE` 绑定递交日，按 SW 14.1–14.5 复核可计年薪、实际担保工时与支付周期。SW 14.3 的每周 48 小时参考点用于一般薪资，going rate 依 SW 14.4(d) 计入全部担保工时，全国薪级按适用表折算。缺答会改变该项结果时为 `UNKNOWN`。过渡期后，低于 Row E 一般门槛可直接判定一般薪资，going rate 仍可因兼职折算通过（PD-626）。
+- `retainedTier2Application` 记录单段许可是否基于 HC 813 关闭时点前递交的 Tier 2 (General) 申请。引擎、问卷校验和分享共同筛查连续期内第一段在关闭日或之后生效的 Skilled Worker 类许可。该段仍在五年窗口内，且 CoS 签发日不晚于关闭日或未知时可选答。关闭前签发的 CoS 本身不足以确认适用旧规。更晚生效的许可不使用此项。未作答与答「否」均按普通 Skilled Worker 处理。改递交日会重新判断合格期，原答项保留在本机草稿；Row E 路径仍适用时，旧日期的薪资答项连同绑定日期随链接保留。
 
 `CL-SW-RESIDENCE-5Y` 合并（SW 21.2）：连续期可由以下 `MAIN` 许可任意组合构成：`SKILLED_WORKER`、`GLOBAL_TALENT`、`INNOVATOR_FOUNDER`、`MINISTER_OF_RELIGION`、`INTERNATIONAL_SPORTSPERSON`、`SCALE_UP`。`Route` 里没有 Representative of an Overseas Business 与 Tier 1，不计（假设说明）；SW 21.2(i) 不建模。当前段仍须是 `SKILLED_WORKER`（`CL-SCOPE` 不变）。Skilled Worker 5 年候选的起点即这个合并起点；伴侣路径的"主申请人起点"随之改用合并起点。4.2(b)(ii) 与附加表的日期条件仍只看纯 Skilled Worker 段。
 
@@ -224,9 +225,9 @@ dependent child（`CL-SW-CHILD`，SRC-018 Appendix Children）：当前 episode 
 
 - 伴侣：起点 = 伴侣自己的连续 dependant 起点（不再受主申请人起点约束），满 5 年（SW 42.1）。
 - 子女：无居留年限要求，申请日即可（仍须满足 `CL-SW-CHILD`）。
-- `settled.route` 不是 `SKILLED_WORKER`，或 dependant 当时没有相应许可 → `FAIL`（不能按 SW 39.1(b)）。
+- `settled.route` 须是 `SKILLED_WORKER`。定居时没有相应许可的子女另可按 SW 39.1(b)(ii) 判断。
 - Earned Settlement 栏：原文没写已定居主申请人的 dependant 如何定居 → `ES-DEPENDANT-PATHWAY` 为 `UNKNOWN`（PD-063），不给年限与日期；dependant 没有其他 `FAIL`、也没有不带 PD 的 `UNKNOWN` 时结论为 `POTENTIALLY_ELIGIBLE`。
-- `settled.date` 晚于申请日时视为尚未定居（按 SW 39.1(a) 判断）。SW 39.1(b)(ii)（在英出生、主申请人定居前出生的子女）不建模。
+- `settled.date` 晚于申请日时视为尚未定居。SW 39.1(b)(ii) 适用时，支持无子女许可的专门入口，核对主申请人定居路线、实际在英国出生且早于定居、完整出生证件、CHI 1–2 和 CHI 4.3、英国境内递交（SRC-004 SW 37.2、39.1–39.4、41A.1；SRC-018、790）。照护、非独立生活和另一位家长按递交日确认。确知不满足为 `FAIL`，缺证据为 `UNKNOWN`（PD-625）。
 
 Earned Settlement 栏新规则 `ES-TRANSITIONAL-HEALTH-EDUCATION`（SRC-001 p44，§2.2）加入 5 年候选的"以下任一"：当前 `SKILLED_WORKER` 且 `socCode` 在 `healthEducationTransitionalExamples`、该职业连续段起点 < `whitePaperPublished` → `PASS`；首段入境早于截止点但该职业段晚于截止点 → `UNKNOWN`（PD-039）；`socCode` 在 `nationalPayScaleBelowRqf6Occupations` 但不在示例 → `UNKNOWN`（PD-038）；其余 `FAIL`。强制要求照常适用（假设说明）。
 

@@ -12,6 +12,69 @@ import { myEn as my } from './countries/malaysia';
 import type { zhCN } from './zh-CN';
 
 export const en: Record<keyof typeof zhCN, string> = {
+  'swChild.choose': 'Apply as the child of a settled Skilled Worker',
+  'swChild.chooseHint':
+    'Select this and add the parent’s details to check the UK-born child route, including if the child has never held Skilled Worker dependant permission.',
+  'swChild.born': 'Was the child born in the UK?',
+  'swChild.certificate':
+    'Is a full UK birth certificate naming the Skilled Worker parent available to submit?',
+  'swChild.dependent':
+    'Is the child still dependent and not leading an independent life?',
+  'swChild.care':
+    'Are there lawful and suitable care and accommodation arrangements for the child in the UK?',
+  'swChild.otherParent': 'Other parent’s status or exception',
+  'swChild.parent.SETTLED_OR_BRITISH':
+    'The other parent is settled or a British citizen',
+  'swChild.parent.SETTLING_WITH_CHILD':
+    'The other parent will be granted settlement at the same time as the child',
+  'swChild.parent.SOLE_SURVIVING_OR_RESPONSIBILITY':
+    'The principal is the sole surviving parent or has sole responsibility for the child’s upbringing',
+  'swChild.parent.SERIOUS_AND_COMPELLING':
+    'The decision maker would need to accept serious and compelling reasons',
+  'swChild.parent.NONE': 'None of these circumstances applies',
+  'swSettlement.filingDate':
+    'Confirm these details for the settlement filing date of {date}.',
+  'swSettlement.reviewDate':
+    'Your earlier answers were for a different date. Confirm the details below for {date}, or leave them unknown if you cannot confirm them yet.',
+  'swRowE.principal': 'Principal applicant’s settlement salary',
+  'swRowE.retainedApplication':
+    'Was this permission granted on a Tier 2 (General) application made before the route closed?',
+  'swRowE.retainedHint':
+    'For the permission from {from} to {to}, check whether the application was actually submitted under the Tier 2 (General) rules before {time} UK time on {date} (HC 813). A Certificate of Sponsorship (CoS) issued before closure does not by itself show that the earlier rules applied. You can leave this blank for a Skilled Worker grant.',
+  'swRowE.principalRetainedHint':
+    'For the principal applicant’s permission from {from} to {to}, check whether the application was actually submitted under the Tier 2 (General) rules before {time} UK time on {date} (HC 813). A Certificate of Sponsorship (CoS) issued before closure does not by itself show that the earlier rules applied. You can leave this blank for a Skilled Worker grant.',
+  'swRowE.qualifying':
+    'Does the settlement qualifying period include sponsored Tier 2 (General) work in a listed occupation?',
+  'swRowE.qualifyingHint':
+    'For filing on {date}, check the occupation in the Tier 2 (General) sponsorship records for the five-year qualifying period. Use the historical SOC 2010 code. The listed codes are {codes}.',
+  'swRowE.transition':
+    'Last Tier 2 (General) occupation held continuously under sponsorship (SW 14.5(c))',
+  'swRowE.transitionHint':
+    'Select a code only if it applied at your last Tier 2 (General) application and sponsored work in that occupation or its equivalent, and Tier 2 (General) / Skilled Worker permission, have both been continuous since. Choose No if a condition is unmet.',
+  'swRowE.weeklyHours': 'Sponsored weekly working hours',
+  'swRowE.eligiblePay':
+    'Eligible annual pay for this sponsored job (£, all sponsored hours)',
+  'swRowE.payHint':
+    'Use sponsor-confirmed gross basic pay and guaranteed payments with the same tax and contribution treatment, less applicable SW 14.2A deductions. Exclude additional allowances.',
+  'swRowE.eligibleAllowances': 'Eligible additional annual allowances (£)',
+  'swRowE.allowanceHint':
+    'Enter zero if none qualify. Under SW 14.5(a), you must have held Tier 2 (General) permission followed by continuous Skilled Worker permission and be continuing with the same sponsor. The guaranteed allowances must be payable throughout your permission and available to a local settled worker in similar circumstances.',
+  'swRowE.cappedPay':
+    'Eligible annual pay for the general threshold after applying the hours cap (£)',
+  'swRowE.cappedHint':
+    'Use eligible pay including any allowances that qualify on the filing date. Apply SW 14.3–14.3A, including the irregular-hours exception. Usually, up to {hours} hours per week count.',
+  'swRowE.sameSponsor':
+    'Will you continue working for the sponsor from your most recent permission (Table 2a)?',
+  'swRowE.nationalPayRate': 'Applicable national pay scale',
+  'swRowE.nationalHint':
+    'Select the nation, role and pay band in Tables 3–5 of Appendix Skilled Occupations.',
+  'swRowE.nationalFte': 'Sponsored workload as a fraction of full time',
+  'swRowE.fteHint':
+    'Use the fraction confirmed by the sponsor for the applicable full-time pay scale.',
+  'swRowE.payPeriods':
+    'Does the pay meet the pay-period requirements of SW 14.3B?',
+  'swRowE.payPeriodsHint':
+    'Check hourly going rates for each pay period, pay over the applicable reference period and sponsor evidence for any uneven pay or deductions. If you are on a qualifying absence under SW 24.4(b), or returned from one in the month before applying, use the return-to-work pay confirmed by your sponsor. Account for reduced or nil pay in the PAYE records by checking the absence dates with your sponsor and checking earlier PAYE records if needed.',
   'game.actionUnavailable':
     'This cannot be done now. Check the time, place and what you have.',
   'game.abroad': 'Away from town',
@@ -756,6 +819,8 @@ export const en: Record<keyof typeof zhCN, string> = {
   'episodes.DEPENDANT': 'Dependant',
   'episodes.soc': 'SOC 2020 occupation code (optional)',
   'episodes.salary': 'Sponsored annual salary (GBP, optional)',
+  'episodes.settlementSalaryHint':
+    'If you are on a qualifying absence under SW 24.4(b), or returned from one in the month before applying for settlement, enter the salary on return to work as confirmed by your sponsor.',
   'absences.hint':
     'Enter the dates you left and returned to the UK. Continue if you have no absences. You can remove existing entries.',
   'absences.item': 'Absence',
@@ -779,6 +844,73 @@ export const en: Record<keyof typeof zhCN, string> = {
     'Savings can cover an income shortfall: at least £{base} plus the shortfall (E-LTRP.3.1(b); settlement applications do not multiply by 2.5 under E-ILRP.1.3(1A)). Enter 0 if you have no savings.',
   'benefits.partnerSpecifiedBenefit':
     "My partner receives a benefit listed in E-LTRP.3.3(a) (such as Carer's Allowance, Personal Independence Payment, Disability Living Allowance or Attendance Allowance)",
+  'benefits.maintenance.title': 'Adequate maintenance and accommodation',
+  'benefits.maintenance.intro':
+    'Enter the financial and accommodation details for the application and the household details for the Income Support comparison on the decision date. Leave uncertain answers blank.',
+  'benefits.maintenance.applicationDate':
+    'These answers cover the application on {date}.',
+  'benefits.maintenance.proposedDate':
+    'New answers will apply to the application on {date}.',
+  'benefits.maintenance.reviewDate':
+    'The saved answers cover {date}. Review the amounts and decision date, and confirm the evidence and accommodation for the new application date.',
+  'benefits.maintenance.principal': 'Principal applicant',
+  'benefits.maintenance.decisionDate': 'Actual or expected decision date',
+  'benefits.maintenance.decisionBeforeApplication':
+    'The decision date cannot be before the application date.',
+  'benefits.maintenance.adultCouple':
+    'Does the comparison household consist of two adults aged {age} or over with no dependants other than qualifying children?',
+  'benefits.maintenance.dependentChildren':
+    'Number of dependent children included in the Income Support comparison',
+  'benefits.maintenance.childrenHint':
+    'Count qualifying dependent children regardless of citizenship. Enter 0 if none.',
+  'benefits.maintenance.premiums':
+    'Applicable Income Support premiums for the equivalent household',
+  'benefits.maintenance.premiumsHint':
+    'Check which premiums apply. Include any applicable family, pensioner, disability and carer premiums after checking the qualifying conditions and which premiums may be combined.',
+  'benefits.maintenance.premiumsConfirmed':
+    'Have you checked the applicable premiums and entered them all, or confirmed that none apply?',
+  'benefits.maintenance.premium.family': 'Family premium (count)',
+  'benefits.maintenance.premium.pensioner': 'Pensioner premium (count)',
+  'benefits.maintenance.premium.disability':
+    'Couple disability premium (count)',
+  'benefits.maintenance.premium.enhancedDisability':
+    'Couple enhanced disability premium (count)',
+  'benefits.maintenance.premium.severeDisabilityLower':
+    'Couple severe disability premium, lower rate (count)',
+  'benefits.maintenance.premium.severeDisabilityHigher':
+    'Couple severe disability premium, higher rate (count)',
+  'benefits.maintenance.premium.disabledChild':
+    'Disabled child premium (qualifying children)',
+  'benefits.maintenance.premium.enhancedDisabledChild':
+    'Enhanced disabled child premium (qualifying children)',
+  'benefits.maintenance.premium.carer': 'Carer premium (qualifying carers)',
+  'benefits.maintenance.weeklyNetIncome':
+    'Current qualifying weekly net income (£)',
+  'benefits.maintenance.weeklyNetIncomeHint':
+    'Use evidenced income after tax and National Insurance. Average variable income and include only benefits currently received and due. Include applicant earnings only if they are in the UK with permission to work. Third-party support generally does not count. Appendix FM-SE paragraph 1(b) allows evidenced maintenance from a former partner, including eligible child maintenance, maintenance grants or stipends for undergraduate or postgraduate study or research, and income from an adult dependent child who still lives in the UK household and counts under Appendix FM. If an eligible study maintenance grant or stipend has been awarded but has yet to start, Appendix FM-SE paragraphs 10(g) and 20(f) allow you to count the annual award as if received in the {lookbackMonths} months before applying. The award documentation must confirm the annual amount, payment starting within {startMonths} months of applying, and payment for at least {minPaymentMonths} months or a full academic year from the application or payment start date. This applies to grants and stipends. If payments have begun, Appendix FM-SE paragraph 10(g)(ii) requires personal bank statements covering the part of the {lookbackMonths} months before applying when payments were received, showing they went into the recipient’s account. Student loans are excluded. Enter eligible cash gifts under qualifying savings. Round weekly equivalents down to a penny.',
+  'benefits.maintenance.cashSavings':
+    'Qualifying cash savings for adequate maintenance (£)',
+  'benefits.maintenance.cashSavingsHint':
+    'Use the amount supported under Appendix FM-SE paragraphs 11 and 11A. Enter 0 if you rely on no savings.',
+  'benefits.maintenance.weeklyHousing': 'Weekly rent or mortgage costs (£)',
+  'benefits.maintenance.weeklyHousingHint':
+    'Use your evidenced weekly housing cost and round the weekly equivalent down to a penny. Enter 0 if there is no cost.',
+  'benefits.maintenance.weeklyCouncilTax': 'Weekly Council Tax (£)',
+  'benefits.maintenance.weeklyCouncilTaxHint':
+    'Use your evidenced weekly liability and round the weekly equivalent down to a penny. Enter 0 if nothing is due.',
+  'benefits.maintenance.evidence':
+    'Can you provide the required benefit and financial evidence for adequate maintenance on this application?',
+  'benefits.maintenance.evidenceHint':
+    'Check the official award letter with the current amount, a bank statement showing payment in the {months} months before application, and the specified evidence of income, savings and housing costs. Choose No only if the evidence requirement cannot be met.',
+  'benefits.maintenance.accommodation':
+    'Can you show that the accommodation meets the requirement?',
+  'benefits.maintenance.accommodationHint':
+    'The household must own or lawfully occupy the accommodation with exclusive use of the space it needs, without recourse to public funds. It must meet overcrowding and public health rules. Leave unsure if compliance or an exception still needs checking.',
+  'benefits.maintenance.moneyError':
+    'Enter an amount of 0 or more, to the nearest penny.',
+  'benefits.maintenance.countError': 'Enter a whole number of 0 or more.',
+  'benefits.maintenance.severeDisabilityError':
+    'Choose either the lower or the higher severe disability premium rate for the couple.',
   'benefits.hint':
     'Enter any benefits or statutory payments received. Public funds are the benefits and services listed in the Immigration Rules, such as Universal Credit, Housing Benefit, Child Benefit and Personal Independence Payment. Statutory payments are paid by employers under the law, such as Statutory Maternity Pay and Statutory Sick Pay, and are not public funds. The reform column uses this definition as a modelling assumption; the final scope and exemptions are still to be set (PD-013). Leave the end date blank if it is still being received.',
   'benefits.item': 'Payment record',

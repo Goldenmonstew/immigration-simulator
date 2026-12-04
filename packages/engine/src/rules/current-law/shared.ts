@@ -1,6 +1,10 @@
 import { currentLaw2026_11 as cl } from '@uk-immigration/policy-data';
 import { addDays, fullYears } from '../../dates';
-import { applicationLocationIssue, episodeOn } from '../../residence';
+import {
+  applicationLocationIssue,
+  episodeOn,
+  settledBy,
+} from '../../residence';
 import type { CurrentResidence } from '../../residence';
 import type { Lang } from '../../rule';
 import type { Route } from '@uk-immigration/policy-data';
@@ -25,6 +29,19 @@ export function lastPermissionBefore(
 
 export const isSkilledWorker = (e: ImmigrationEpisode) =>
   e.route === 'SKILLED_WORKER' && e.role === 'MAIN';
+
+// SW 21.2(a)–(h). Representative of an Overseas Business and Tier 1
+// are not in Route, and waiting time under SW 21.2(i) is not modelled.
+const SW_QUALIFYING_ROUTES: Route[] = [
+  'SKILLED_WORKER',
+  'GLOBAL_TALENT',
+  'INNOVATOR_FOUNDER',
+  'MINISTER_OF_RELIGION',
+  'INTERNATIONAL_SPORTSPERSON',
+  'SCALE_UP',
+];
+export const countsForSkilledWorker = (e: ImmigrationEpisode) =>
+  e.role === 'MAIN' && SW_QUALIFYING_ROUTES.includes(e.route);
 
 export function onSkilledWorker(
   timeline: PersonTimeline,
@@ -70,6 +87,14 @@ export const onFamilyPartnerTenYear = (
 ) =>
   onFamilyPartner(timeline, date) &&
   episodeOn(timeline, date)!.familyPermission === 'PARTNER_TEN_YEAR';
+
+export const isFiveYearPartnerGrant = (episode: ImmigrationEpisode) =>
+  episode.route === 'FAMILY_PARTNER_OR_PARENT' &&
+  episode.role === 'MAIN' &&
+  episode.familyPermission === 'PARTNER_FIVE_YEAR';
+
+export const hasFamilyPartnerFiveYear = (timeline: PersonTimeline) =>
+  timeline.episodes.some(isFiveYearPartnerGrant);
 
 /** Appendix FM partner on the 5-year route on the date. */
 export const onFamilyPartnerFiveYear = (
@@ -194,6 +219,59 @@ export function onSkilledWorkerChild(
     isSkilledWorkerDependant(current) &&
     current.dependantOf === 'PARENT'
   );
+}
+
+export function selectsSkilledWorkerSettledChild(
+  timeline: PersonTimeline,
+  date: IsoDate,
+): boolean {
+  return (
+    timeline.skilledWorkerSettledChild === true &&
+    !onSkilledWorkerChild(timeline, date)
+  );
+}
+
+/** SW 39.1(b)(ii) is an alternative to the permission held at P's settlement. */
+export function usesSkilledWorkerChildBirth(
+  timeline: PersonTimeline,
+  principal: PersonTimeline | undefined,
+  date: IsoDate,
+): boolean {
+  const settled = principal && settledBy(principal, date);
+  return (
+    settled?.route === 'SKILLED_WORKER' &&
+    settled.date !== '' &&
+    (timeline.skilledWorkerSettledChild === true ||
+      onSkilledWorkerChild(timeline, date)) &&
+    !(
+      onSkilledWorkerChild(timeline, date) &&
+      onSkilledWorkerChild(timeline, settled.date)
+    ) &&
+    (!timeline.dateOfBirth || timeline.dateOfBirth <= settled.date)
+  );
+}
+
+export function skilledWorkerChildBirthFields(
+  timeline: PersonTimeline,
+  principal: PersonTimeline | undefined,
+  date: IsoDate,
+) {
+  const birth = usesSkilledWorkerChildBirth(timeline, principal, date);
+  const evidence =
+    birth &&
+    timeline.skilledWorkerChildBirth?.bornInUk === true &&
+    !!timeline.dateOfBirth &&
+    timeline.dateOfBirth < principal!.settled!.date;
+  const filing = timeline.skilledWorkerChildBirth?.filing;
+  return {
+    birth,
+    evidence,
+    confirmedFiling: evidence && filing?.date === date ? filing : undefined,
+    care:
+      evidence &&
+      fullYears(timeline.dateOfBirth, date) <
+        cl.values.settlementMinorAge.value,
+  };
 }
 
 export const crResidenceSources = [

@@ -4,6 +4,8 @@ import {
   healthAndCareAsheOccupations,
   immigrationSalaryListOccupations,
   nationalPayScaleOccupations,
+  skilledWorkerTier2TransitionRates,
+  skilledWorkerNationalPaySource,
   table3DirectPayOccupations,
 } from '@uk-immigration/policy-data';
 import { fullYears } from '../../dates';
@@ -21,14 +23,21 @@ import { defineRule, runRule, textFor } from '../../rule';
 import type { Lang } from '../../rule';
 import { gbp } from '../es-contribution';
 import { clEnglish, clKol } from './english';
+import { skilledWorkerChildBirth } from './skilled-worker-child-birth';
+import {
+  filterRowEEvidence,
+  rowEFields,
+  rowEGoingRateTables,
+} from './skilled-worker-row-e';
 import {
   childFiling,
   jointApplication,
   noJointApplication,
 } from './dependants';
-import type { GoingRate, Route } from '@uk-immigration/policy-data';
+import type { GoingRate } from '@uk-immigration/policy-data';
 import type {
   ImmigrationEpisode,
+  PersonTimeline,
   IsoDate,
   RuleContext,
   RuleId,
@@ -42,28 +51,16 @@ import {
   residencePending,
   RULE_SET,
   absenceAssumption,
+  countsForSkilledWorker,
   isSkilledWorker,
   isSkilledWorkerDependant,
   isSkilledWorkerPartner,
   onSkilledWorker,
   onSkilledWorkerChild,
   onSkilledWorkerPartner,
+  usesSkilledWorkerChildBirth,
+  selectsSkilledWorkerSettledChild,
 } from './shared';
-
-// SW 21.2(a)–(h): permission (not as a dependant) on any combination of these
-// routes counts towards the 5 years. Representative of an Overseas Business
-// and Tier 1 are not in Route; SW 21.2(i) is not modelled.
-const SW_QUALIFYING_ROUTES: Route[] = [
-  'SKILLED_WORKER',
-  'GLOBAL_TALENT',
-  'INNOVATOR_FOUNDER',
-  'MINISTER_OF_RELIGION',
-  'INTERNATIONAL_SPORTSPERSON',
-  'SCALE_UP',
-];
-
-export const countsForSkilledWorker = (e: ImmigrationEpisode) =>
-  e.role === 'MAIN' && SW_QUALIFYING_ROUTES.includes(e.route);
 
 /**
  * Start of the continuous SW 21.2 period ending on the simulation date, while
@@ -142,7 +139,6 @@ export const clSwResidence5Y = defineRule(
   },
 );
 
-/** SW 24.3 row E (Tier 2 STEM) is outside the model. */
 type SalaryRow = 'A' | 'B' | 'C' | 'D';
 
 const SALARY_THRESHOLDS = {
@@ -151,6 +147,256 @@ const SALARY_THRESHOLDS = {
   C: cl.values.skilledWorkerSettlementSalaryRowC,
   D: cl.values.skilledWorkerSettlementSalaryRowD,
 };
+
+const rowESources = [
+  ...cl.values.skilledWorkerSettlementSalaryRowE.sources,
+  ...cl.values.skilledWorkerTier2SalaryTransitionBefore.sources,
+  skilledWorkerTier2TransitionRates.source,
+  { srcId: 'SRC-004', locator: 'SW 14.1–14.5, SW 24.4' },
+  { srcId: 'SRC-050', locator: '§22.4–22.5' },
+];
+
+const rowEHistorySources = [
+  ...cl.values.skilledWorkerSettlementRowEOccupations.sources,
+  ...cl.values.skilledWorkerTier2ClosureDate.sources,
+  { srcId: 'SRC-008', locator: 'CR 1.1' },
+];
+
+// Preserve equality at the published rate when proration introduces a
+// floating-point discrepancy smaller than a penny.
+const meetsRate = (pay: number, rate: number) =>
+  pay >= rate || rate - pay <= Number.EPSILON * rate;
+
+function belowRowEFloor(salary: number | undefined, date: IsoDate) {
+  return (
+    salary !== undefined &&
+    date >= cl.values.skilledWorkerTier2SalaryTransitionBefore.value &&
+    !meetsRate(salary, cl.values.skilledWorkerSettlementSalaryRowE.value)
+  );
+}
+
+function rowEStatus(
+  ctx: RuleContext,
+  facts: NonNullable<ReturnType<typeof settlementSalaryRows>>,
+  fields: ReturnType<typeof rowEFields>,
+  going: boolean,
+): RuleResult | undefined {
+  const { current, first, pre2024 } = facts;
+  if (!fields.qualifying) return undefined;
+  const answers = fields.confirmed!;
+  const L = textFor(ctx);
+  const sources = going
+    ? [
+        ...rowESources,
+        { srcId: 'SRC-004', locator: 'SW 6.1(d)–(f)' },
+        { srcId: 'SRC-017', locator: 'Tables 2, 2aa and 2a' },
+        skilledWorkerNationalPaySource,
+      ]
+    : rowESources;
+  const result = (status: RuleResult['status'], explanation: string) => ({
+    status,
+    explanation,
+    sources:
+      fields.retainedTier2Grant?.retainedTier2Application === true
+        ? [...sources, ...cl.values.skilledWorkerTier2ClosureDate.sources]
+        : sources,
+  });
+  const { weeklyHours, payPeriodsMet } = answers;
+  const allowances = fields.acceptsAllowances ? answers.eligibleAllowances : 0;
+  const eligiblePay =
+    answers.eligiblePay === undefined
+      ? undefined
+      : answers.eligiblePay + (allowances ?? 0);
+  const basis = cl.values.goingRateWeeklyHours.value;
+  let pay = eligiblePay;
+  let threshold: number = cl.values.skilledWorkerSettlementSalaryRowE.value;
+  let branch = 'SW 24.3 row E';
+  if (going) {
+    if (payPeriodsMet === false)
+      return result(
+        'FAIL',
+        L(
+          '申报的工资支付周期不满足 SW 14.3B。',
+          'The declared pay periods do not meet SW 14.3B.',
+        ),
+      );
+    const transitional = fields.rates.find(
+      (rate) => rate.previousSoc === answers.transitionSoc,
+    );
+    const pre2025 =
+      (first.sponsorshipCertificateDate ?? first.validFrom) <
+      cl.values.skilledWorkerPre2025RulesBefore.value;
+    const ashe = fields.ashe;
+    const openNationalPay =
+      current.socCode === cl.values.skilledWorkerTable3aOpenOccupation.value;
+    const national = fields.selectedNationalRate;
+    const needsOldRules = fields.national === '3a' || national?.pre2025Only;
+    const factor =
+      national?.basisHours !== undefined
+        ? weeklyHours === undefined
+          ? undefined
+          : weeklyHours / national.basisHours
+        : answers.nationalFte;
+    const table2aUnavailable =
+      fields.sameSponsor &&
+      (ctx.simulationDate >=
+        cl.values.skilledWorkerPre2024ApplicationsBefore.value ||
+        pre2024 === false ||
+        answers.sameSponsor === false);
+    if (table2aUnavailable)
+      return result(
+        'FAIL',
+        L(
+          '不满足 Appendix Skilled Occupations Table 2a 的旧规期限或同一担保方条件。',
+          'The earlier-rules deadline or same-sponsor requirement for Appendix Skilled Occupations Table 2a is not met.',
+        ),
+      );
+    const fallback =
+      national &&
+      factor !== undefined &&
+      (!needsOldRules || pre2025 || openNationalPay)
+        ? national.annual * factor
+        : !transitional &&
+            !fields.national &&
+            ashe &&
+            rateIsAvailable(ashe, facts) &&
+            (ashe.table !== '2a' || answers.sameSponsor === true) &&
+            weeklyHours
+          ? ashe.goingRate * (weeklyHours / basis)
+          : undefined;
+    const transitionRate =
+      transitional && weeklyHours
+        ? transitional.goingRate * (weeklyHours / basis)
+        : undefined;
+    const unresolvedTransition =
+      fields.rates.length > 0 && answers.transitionSoc === undefined;
+    if (
+      unresolvedTransition &&
+      weeklyHours &&
+      pay !== undefined &&
+      fallback !== undefined
+    ) {
+      // If every lawful rate yields the same result, missing history cannot change it.
+      const possible = [
+        fallback,
+        ...fields.rates.map((rate) => rate.goingRate * (weeklyHours / basis)),
+      ];
+      const status = salaryStatus(
+        possible.map((rate) => (meetsRate(pay!, rate) ? 'PASS' : 'FAIL')),
+      );
+      if (
+        (status === 'FAIL' && allowances !== undefined) ||
+        (status === 'PASS' && payPeriodsMet === true)
+      )
+        return result(
+          status,
+          L(
+            '按已填薪资，SW 14.5(c) 过渡表与普通表得出的结果相同。',
+            'On the declared pay, the SW 14.5(c) transition table and the ordinary table give the same result.',
+          ),
+        );
+    }
+    const chosenRate = unresolvedTransition
+      ? undefined
+      : transitional
+        ? transitionRate
+        : fallback;
+    if (chosenRate === undefined)
+      return result(
+        'UNKNOWN',
+        L(
+          '请确认当前 SOC、担保工时及适用表格所需资料。过渡期内还须核实 SW 14.5(c)；如适用全国薪级，请选择对应地区、岗位及薪级，并补充所需的全职比例。',
+          'Confirm the current SOC, sponsored hours and evidence required by the applicable table. During the transition, check SW 14.5(c). For national pay scales, select the nation, job and pay band, and provide the full-time equivalent where required.',
+        ),
+      );
+    threshold = chosenRate;
+    branch = transitional
+      ? 'SW 14.5(c)'
+      : national
+        ? `Appendix Skilled Occupations Table ${national.table} (${national.label[ctx.locale ?? 'zh-CN']})`
+        : `Appendix Skilled Occupations Table ${ashe!.table}`;
+  } else {
+    pay = fields.cappedPay
+      ? answers.cappedPay
+      : weeklyHours
+        ? eligiblePay
+        : undefined;
+    if (fields.cappedPay && eligiblePay !== undefined)
+      pay =
+        pay === undefined
+          ? eligiblePay < threshold
+            ? eligiblePay
+            : undefined
+          : Math.min(pay, eligiblePay);
+    // After the allowance transition neither deductions nor the hours cap
+    // can raise eligible pay above the sponsored salary.
+    if (
+      current.salary !== undefined &&
+      belowRowEFloor(current.salary, ctx.simulationDate)
+    )
+      pay = Math.min(eligiblePay ?? current.salary, current.salary);
+  }
+
+  if (pay === undefined)
+    return result(
+      'UNKNOWN',
+      L(
+        '请填写按 SW 14.1–14.5 计算的可计年薪及担保工时。',
+        'Enter eligible annual pay and sponsored hours under SW 14.1–14.5.',
+      ),
+    );
+  const met = meetsRate(pay, threshold);
+  if (!met && allowances === undefined)
+    return result(
+      'UNKNOWN',
+      L(
+        '请确认递交日可计入的 SW 14.5(a) 津贴金额。若没有合资格津贴，请填写 0。',
+        'Confirm the amount of eligible SW 14.5(a) allowances on the filing date. Enter zero if none qualify.',
+      ),
+    );
+  if (going && met && payPeriodsMet !== true)
+    return result(
+      'UNKNOWN',
+      L(
+        '须满足 SW 14.3B 按支付周期核查工资的条件。',
+        'The pay-period requirements in SW 14.3B must be met.',
+      ),
+    );
+  const minimum = gbp(threshold);
+  return result(
+    met ? 'PASS' : 'FAIL',
+    L(
+      `可计年薪 ${gbp(pay)}，${met ? '达到' : '低于'} ${branch} 门槛 ${minimum}。`,
+      `Eligible annual pay of ${gbp(pay)} ${met ? 'meets' : 'is below'} the ${branch} threshold of ${minimum}.`,
+    ),
+  );
+}
+
+function missingRowE(
+  ctx: RuleContext,
+  current: ImmigrationEpisode,
+  fields: ReturnType<typeof rowEFields>,
+  affected: boolean,
+): RuleResult | undefined {
+  if (!affected) return undefined;
+  const L = textFor(ctx);
+  if (!fields.applies || fields.confirmed?.qualifying === false)
+    return undefined;
+  return {
+    status: 'UNKNOWN',
+    explanation:
+      current.skilledWorkerRowE?.qualifying !== undefined && !fields.confirmed
+        ? L(
+            '请按本次定居递交日重新确认 row E 的合格期及薪资资料。',
+            'Confirm row E qualifying-period and pay evidence for this settlement filing date.',
+          )
+        : L(
+            '请确认定居合格期是否包含 row E 所列的 Tier 2 (General) 担保工作。',
+            'Confirm whether the settlement qualifying period included sponsored Tier 2 (General) work listed in row E.',
+          ),
+    sources: rowEHistorySources,
+  };
+}
 
 const inTable = (rows: { socCode: string }[], soc: string | undefined) =>
   soc !== undefined && rows.some((r) => r.socCode === soc);
@@ -282,12 +528,7 @@ function settlementSalaryRows({
     current.skilledWorkerSponsorshipException === 'OPTION_I';
   const optionWithoutCosDate = confirmedOption && removalUnknown(current);
   const lowerRows = ashe || transitional;
-  const assumptions = [
-    L(
-      'SW 24.3 row E（5 年期含 Tier 2 (General) 下的 STEM 类 SOC 2010 职业）未建模。',
-      'SW 24.3 row E (a 5-year period including STEM occupations under SOC 2010 on Tier 2 (General)) is not modelled.',
-    ),
-  ];
+  const assumptions: string[] = [];
   if (!table3 && isl !== false && current.immigrationSalaryList === undefined) {
     assumptions.push(
       sameJobAfterRemoval
@@ -351,6 +592,76 @@ function settlementSalaryRows({
   return { current, first, pre2024, table3, isl, rows, assumptions };
 }
 
+type SalaryFacts = NonNullable<ReturnType<typeof settlementSalaryRows>>;
+
+function settlementRowEFields(ctx: RuleContext, current: ImmigrationEpisode) {
+  return rowEFields(
+    ctx.timeline,
+    current,
+    ctx.simulationDate,
+    rowEGoingRateTables(current.socCode, ctx.simulationDate),
+    belowRowEFloor(current.salary, ctx.simulationDate),
+  );
+}
+
+export function skilledWorkerSettlementFields(
+  timeline: PersonTimeline,
+  simulationDate: IsoDate,
+) {
+  const ctx = { timeline, simulationDate };
+  const facts = settlementSalaryRows(ctx);
+  return (
+    facts && {
+      current: facts.current,
+      ...settlementRowEFields(ctx, facts.current),
+    }
+  );
+}
+
+export function activeSkilledWorkerRowE(
+  timeline: PersonTimeline,
+  episode: ImmigrationEpisode,
+  date: IsoDate,
+) {
+  const answer = episode.skilledWorkerRowE;
+  if (answer?.qualifying === undefined || episodeOn(timeline, date) !== episode)
+    return undefined;
+  const fields = skilledWorkerSettlementFields(timeline, answer.date);
+  return fields?.current === episode
+    ? filterRowEEvidence(answer, fields)
+    : undefined;
+}
+
+function settlementSalaryCheck(going: boolean) {
+  return (ctx: RuleContext) => {
+    const facts = settlementSalaryRows(ctx);
+    if (!facts) {
+      return {
+        status: 'FAIL' as const,
+        explanation: textFor(ctx)(
+          '当前不是 Skilled Worker 主申请人许可。',
+          'Current permission is not as a Skilled Worker main applicant.',
+        ),
+      };
+    }
+    const fields = settlementRowEFields(ctx, facts.current);
+    const confirmed = rowEStatus(ctx, facts, fields, going);
+    if (confirmed) return confirmed;
+    const ordinary = going
+      ? ordinaryGoingRate(ctx, facts)
+      : ordinarySalary(ctx, facts);
+    // Without Row E evidence, known Tier 2 work can change either check.
+    // The general salary floor can rule out a pass after the allowance cutoff.
+    // SW 14.4(d) uses all sponsored hours, so ordinary pay cannot clear it in advance.
+    const affected =
+      ordinary.status !== 'UNKNOWN' &&
+      (going ||
+        ordinary.status !== 'FAIL' ||
+        !belowRowEFloor(facts.current.salary, ctx.simulationDate));
+    return missingRowE(ctx, facts.current, fields, affected) ?? ordinary;
+  };
+}
+
 function salaryStatus(statuses: RuleResult['status'][]): RuleResult['status'] {
   return statuses.every((status) => status === statuses[0])
     ? statuses[0]
@@ -374,61 +685,56 @@ export const clSwSalary = defineRule(
     ],
     pendingDetails: [],
   },
-  (ctx) => {
-    const L = textFor(ctx);
-    const facts = settlementSalaryRows(ctx);
-    if (!facts) {
-      return {
-        status: 'FAIL',
-        explanation: L(
-          '当前不是 Skilled Worker 主申请人许可。',
-          'Current permission is not as a Skilled Worker main applicant.',
-        ),
-      };
-    }
-    const {
-      current: { salary, socCode },
-      rows,
-      assumptions,
-    } = facts;
-    if (salary === undefined) {
-      return {
-        status: 'UNKNOWN',
-        explanation: L(
-          '未填写当前 Skilled Worker 工作的年薪。',
-          'Salary for the current Skilled Worker job not provided.',
-        ),
-        assumptions,
-      };
-    }
-    const thresholds = rows
-      .map((row) => `row ${row}: ${gbp(SALARY_THRESHOLDS[row].value)}`)
-      .join(L('；', '; '));
-    const status = salaryStatus(
-      rows.map((row) =>
-        salary >= SALARY_THRESHOLDS[row].value ? 'PASS' : 'FAIL',
-      ),
-    );
-    if (status === 'UNKNOWN' || (!socCode && status === 'FAIL')) {
-      return {
-        status: 'UNKNOWN',
-        explanation: L(
-          `当前年薪 ${gbp(salary)}。核对职业代码、最近一次担保及旧规资格后，才能确定 SW 24.3 的一般薪资门槛（${thresholds}）。`,
-          `Current salary is ${gbp(salary)}. Check the occupation code, most recent sponsorship and transitional eligibility to determine the general salary threshold under SW 24.3 (${thresholds}).`,
-        ),
-        assumptions,
-      };
-    }
+  settlementSalaryCheck(false),
+);
+
+function ordinarySalary(
+  ctx: RuleContext,
+  facts: SalaryFacts,
+): Omit<RuleResult, 'sources'> {
+  const L = textFor(ctx);
+  const {
+    current: { salary, socCode },
+    rows,
+    assumptions,
+  } = facts;
+  if (salary === undefined) {
     return {
-      status,
+      status: 'UNKNOWN',
       explanation: L(
-        `当前年薪 ${gbp(salary)}，${status === 'PASS' ? '达到' : '低于'} SW 24.3 的一般薪资门槛（${thresholds}）。`,
-        `The current salary of ${gbp(salary)} ${status === 'PASS' ? 'meets' : 'is below'} the general salary threshold under SW 24.3 (${thresholds}).`,
+        '未填写当前 Skilled Worker 工作的年薪。',
+        'Salary for the current Skilled Worker job not provided.',
       ),
       assumptions,
     };
-  },
-);
+  }
+  const thresholds = rows
+    .map((row) => `row ${row}: ${gbp(SALARY_THRESHOLDS[row].value)}`)
+    .join(L('；', '; '));
+  const status = salaryStatus(
+    rows.map((row) =>
+      salary >= SALARY_THRESHOLDS[row].value ? 'PASS' : 'FAIL',
+    ),
+  );
+  if (status === 'UNKNOWN' || (!socCode && status === 'FAIL')) {
+    return {
+      status: 'UNKNOWN',
+      explanation: L(
+        `当前年薪 ${gbp(salary)}。核对职业代码、最近一次担保及旧规资格后，才能确定 SW 24.3 的一般薪资门槛（${thresholds}）。`,
+        `Current salary is ${gbp(salary)}. Check the occupation code, most recent sponsorship and transitional eligibility to determine the general salary threshold under SW 24.3 (${thresholds}).`,
+      ),
+      assumptions,
+    };
+  }
+  return {
+    status,
+    explanation: L(
+      `当前年薪 ${gbp(salary)}，${status === 'PASS' ? '达到' : '低于'} SW 24.3 的一般薪资门槛（${thresholds}）。`,
+      `The current salary of ${gbp(salary)} ${status === 'PASS' ? 'meets' : 'is below'} the general salary threshold under SW 24.3 (${thresholds}).`,
+    ),
+    assumptions,
+  };
+}
 
 // Going-rate tables for each SW 24.3 row, in lookup order (row D's Table 3
 // occupations use the national pay scales in Tables 3–5, not extracted).
@@ -473,117 +779,110 @@ export const clSwGoingRate = defineRule(
     ],
     pendingDetails: [],
   },
-  (ctx) => {
-    const L = textFor(ctx);
-    const facts = settlementSalaryRows(ctx);
-    if (!facts) {
-      return {
-        status: 'FAIL',
-        explanation: L(
-          '当前不是 Skilled Worker 主申请人许可。',
-          'Current permission is not as a Skilled Worker main applicant.',
-        ),
-      };
-    }
-    const {
-      current: { socCode, salary },
-      rows,
-      table3,
-    } = facts;
-    if (socCode === undefined) {
-      return {
-        status: 'UNKNOWN',
-        explanation: L(
-          '未填写当前 Skilled Worker 工作的 SOC 2020 职业代码，无法查 going rate。',
-          'SOC 2020 code for the current Skilled Worker job not provided, so the going rate cannot be looked up.',
-        ),
-      };
-    }
-    if (table3) {
-      const directlyListed = table3DirectPayOccupations[socCode];
-      const payBasis =
-        directlyListed === 'SOME_JOBS'
-          ? L(
-              '部分岗位由 Table 3 直接列金额，其余须查 Table 4',
-              'Table 3 lists amounts for some jobs; the others use Table 4',
-            )
-          : directlyListed === 'ALL_JOBS'
-            ? L(
-                'Table 3 按岗位、地区和薪级列出金额',
-                'Table 3 lists amounts by job, nation and grade',
-              )
-            : L(
-                '薪级须查 Table 4 / 5',
-                'The relevant pay band is in Table 4 / 5',
-              );
-      return {
-        status: 'UNKNOWN',
-        explanation: L(
-          `SOC ${socCode}：${payBasis}，本工具无法核对适用的 going rate（SRC-017 Tables 3–5）。`,
-          `SOC ${socCode}: ${payBasis}. This tool cannot check the applicable going rate (SRC-017 Tables 3–5).`,
-        ),
-      };
-    }
-    if (salary === undefined) {
-      return {
-        status: 'UNKNOWN',
-        explanation: L(
-          '未填写当前 Skilled Worker 工作的年薪。',
-          'Salary for the current Skilled Worker job not provided.',
-        ),
-      };
-    }
-    const assumptions = [
-      L(
-        `going rate 按每周 ${cl.values.goingRateWeeklyHours.value} 小时的全额年薪比较，未按实际工时折算（SW 14.4；SRC-017 Table 1 引言）。`,
-        `The going rate is compared as the full annual salary for a ${cl.values.goingRateWeeklyHours.value}-hour week, not pro-rated for actual hours (SW 14.4; SRC-017 Table 1 introduction).`,
-      ),
-    ];
-    const rates = rows.map((row) =>
-      GOING_RATE_TABLES[row]
-        .map((table) =>
-          goingRates.rows.find(
-            (r) => r.table === table && r.socCode === socCode,
-          ),
-        )
-        .find((rate) => rate && rateIsAvailable(rate, facts)),
-    );
-    if (rates.some((rate) => rate?.table === '2a')) {
-      assumptions.push(
-        L(
-          'Table 2a 还要求为同一 sponsor 工作（SW 6.1(f)），本工具未核对。',
-          'Table 2a also requires working for the same sponsor (SW 6.1(f)); this tool does not check this.',
-        ),
-      );
-    }
-    const status = salaryStatus(
-      rates.map((rate) =>
-        !rate ? 'UNKNOWN' : salary >= rate.goingRate ? 'PASS' : 'FAIL',
-      ),
-    );
-    const thresholds = rates
-      .flatMap((rate, index) =>
-        rate
-          ? [`row ${rows[index]}, Table ${rate.table}: ${gbp(rate.goingRate)}`]
-          : [],
-      )
-      .join(L('；', '; '));
+  settlementSalaryCheck(true),
+);
+
+function ordinaryGoingRate(
+  ctx: RuleContext,
+  facts: SalaryFacts,
+): Omit<RuleResult, 'sources'> {
+  const L = textFor(ctx);
+  const {
+    current: { socCode, salary },
+    rows,
+    table3,
+  } = facts;
+  if (socCode === undefined) {
     return {
-      status,
-      explanation:
-        status === 'UNKNOWN'
+      status: 'UNKNOWN',
+      explanation: L(
+        '未填写当前 Skilled Worker 工作的 SOC 2020 职业代码，无法查 going rate。',
+        'SOC 2020 code for the current Skilled Worker job not provided, so the going rate cannot be looked up.',
+      ),
+    };
+  }
+  if (table3) {
+    const directlyListed = table3DirectPayOccupations[socCode];
+    const payBasis =
+      directlyListed === 'SOME_JOBS'
+        ? L(
+            '部分岗位由 Table 3 直接列金额，其余须查 Table 4',
+            'Table 3 lists amounts for some jobs; the others use Table 4',
+          )
+        : directlyListed === 'ALL_JOBS'
           ? L(
-              `无法确定 SOC ${socCode} 适用的 going rate。请核对 SW 24.3 的薪资行、职业代码与许可记录；Table 1a / 2aa 可按旧规资格或适用的 Option D / I、Temporary Shortage List 担保例外（SW 6.1）。`,
-              `The going rate for SOC ${socCode} cannot be confirmed. Check the row under SW 24.3, the occupation and the permission history; Tables 1a / 2aa allow transitional eligibility or the applicable Option D / I or Temporary Shortage List sponsorship exception (SW 6.1).`,
+              'Table 3 按岗位、地区和薪级列出金额',
+              'Table 3 lists amounts by job, nation and grade',
             )
           : L(
-              `SOC ${socCode} 的 going rate（${thresholds}）；当前年薪 ${gbp(salary)}，${status === 'PASS' ? '已达到' : '低于要求'}。`,
-              `The going rate for SOC ${socCode} (${thresholds}); the current salary of ${gbp(salary)} ${status === 'PASS' ? 'meets it' : 'is below it'}.`,
-            ),
-      assumptions,
+              '薪级须查 Table 4 / 5',
+              'The relevant pay band is in Table 4 / 5',
+            );
+    return {
+      status: 'UNKNOWN',
+      explanation: L(
+        `SOC ${socCode}：${payBasis}，本工具无法核对适用的 going rate（SRC-017 Tables 3–5）。`,
+        `SOC ${socCode}: ${payBasis}. This tool cannot check the applicable going rate (SRC-017 Tables 3–5).`,
+      ),
     };
-  },
-);
+  }
+  if (salary === undefined) {
+    return {
+      status: 'UNKNOWN',
+      explanation: L(
+        '未填写当前 Skilled Worker 工作的年薪。',
+        'Salary for the current Skilled Worker job not provided.',
+      ),
+    };
+  }
+  const assumptions = [
+    L(
+      `going rate 按每周 ${cl.values.goingRateWeeklyHours.value} 小时的全额年薪比较，未按实际工时折算（SW 14.4；SRC-017 Table 1 引言）。`,
+      `The going rate is compared as the full annual salary for a ${cl.values.goingRateWeeklyHours.value}-hour week, not pro-rated for actual hours (SW 14.4; SRC-017 Table 1 introduction).`,
+    ),
+  ];
+  const rates = rows.map((row) =>
+    GOING_RATE_TABLES[row]
+      .map((table) =>
+        goingRates.rows.find((r) => r.table === table && r.socCode === socCode),
+      )
+      .find((rate) => rate && rateIsAvailable(rate, facts)),
+  );
+  if (rates.some((rate) => rate?.table === '2a')) {
+    assumptions.push(
+      L(
+        'Table 2a 还要求为同一 sponsor 工作（SW 6.1(f)），本工具未核对。',
+        'Table 2a also requires working for the same sponsor (SW 6.1(f)); this tool does not check this.',
+      ),
+    );
+  }
+  const status = salaryStatus(
+    rates.map((rate) =>
+      !rate ? 'UNKNOWN' : salary >= rate.goingRate ? 'PASS' : 'FAIL',
+    ),
+  );
+  const thresholds = rates
+    .flatMap((rate, index) =>
+      rate
+        ? [`row ${rows[index]}, Table ${rate.table}: ${gbp(rate.goingRate)}`]
+        : [],
+    )
+    .join(L('；', '; '));
+  return {
+    status,
+    explanation:
+      status === 'UNKNOWN'
+        ? L(
+            `无法确定 SOC ${socCode} 适用的 going rate。请核对 SW 24.3 的薪资行、职业代码与许可记录；Table 1a / 2aa 可按旧规资格或适用的 Option D / I、Temporary Shortage List 担保例外（SW 6.1）。`,
+            `The going rate for SOC ${socCode} cannot be confirmed. Check the row under SW 24.3, the occupation and the permission history; Tables 1a / 2aa allow transitional eligibility or the applicable Option D / I or Temporary Shortage List sponsorship exception (SW 6.1).`,
+          )
+        : L(
+            `SOC ${socCode} 的 going rate（${thresholds}）；当前年薪 ${gbp(salary)}，${status === 'PASS' ? '已达到' : '低于要求'}。`,
+            `The going rate for SOC ${socCode} (${thresholds}); the current salary of ${gbp(salary)} ${status === 'PASS' ? 'meets it' : 'is below it'}.`,
+          ),
+    assumptions,
+  };
+}
 
 /**
  * P's current-law result rests on the candidate whose residence rule is
@@ -617,7 +916,16 @@ export function skilledWorkerFiling(
     return effective && effective !== current;
   });
   const location = applicationLocationIssue(ctx.timeline, ctx.simulationDate);
-  if (!jointFrom && !newGrant && !location) return residence;
+  if (
+    !jointFrom &&
+    !newGrant &&
+    !location &&
+    !(
+      current?.skilledWorkerRowE?.qualifying === true &&
+      skilledWorkerSettlementFields(ctx.timeline, ctx.simulationDate)?.applies
+    )
+  )
+    return residence;
   // A date recovered from an uncertain departure needs every requirement.
   // Otherwise only a recorded grant's salary failing blocks the date: English
   // and Life in the UK can still be met by then (A6#6), and missing evidence
@@ -670,8 +978,8 @@ const pendingJoint = (
 
 /**
  * SW 39.1(b): P has settled. Met when P settled from Skilled Worker
- * permission and the dependant then held permission as P's partner or child
- * (SW 39.1(b)(ii), born in the UK before P settled, is not modelled).
+ * permission and the dependant then held permission as P's partner or child.
+ * The alternative in SW 39.1(b)(ii) is checked in the child rule.
  */
 function settledPrincipal(
   ctx: RuleContext,
@@ -983,7 +1291,11 @@ export const clSwChild = defineRule(
   (ctx) => {
     const { timeline, simulationDate, principal } = ctx;
     const L = textFor(ctx);
-    if (!onSkilledWorkerChild(timeline, simulationDate)) {
+    const currentChild = onSkilledWorkerChild(timeline, simulationDate);
+    if (
+      !currentChild &&
+      !selectsSkilledWorkerSettledChild(timeline, simulationDate)
+    ) {
       return {
         status: 'FAIL',
         explanation: L(
@@ -1001,7 +1313,45 @@ export const clSwChild = defineRule(
         ),
       };
     }
-    const settled = settledPrincipal(ctx);
+    const settled = currentChild ? settledPrincipal(ctx) : undefined;
+    if (
+      usesSkilledWorkerChildBirth(timeline, principal.timeline, simulationDate)
+    ) {
+      const verdict = skilledWorkerChildBirth(ctx);
+      // A failed birth branch cannot rule out unconfirmed permission at P's settlement.
+      return verdict.status === 'FAIL' && settled && settled.met === undefined
+        ? { ...verdict, status: 'UNKNOWN', explanation: settled.explanation }
+        : verdict;
+    }
+    if (!currentChild) {
+      const grant = settledBy(principal.timeline, simulationDate);
+      if (!grant?.date)
+        return {
+          status: 'UNKNOWN',
+          explanation: L(
+            '请填写主申请人的实际定居日期与路线（SW 39.1(b)(ii)）。',
+            'Enter the principal’s actual settlement date and route (SW 39.1(b)(ii)).',
+          ),
+        };
+      if (
+        grant.route === 'SKILLED_WORKER' &&
+        onSkilledWorkerChild(timeline, grant.date)
+      )
+        return {
+          status: 'UNKNOWN',
+          explanation: L(
+            '本人曾在主申请人定居时持有其子女许可。当前未持该许可，须按 SW 39.1(b)(i)、SW 39.2 与 CHI 1.2 单独核实。',
+            'The child held permission as the principal’s child at settlement. With no current permission as their child, check SW 39.1(b)(i), SW 39.2 and CHI 1.2 separately.',
+          ),
+        };
+      return {
+        status: 'FAIL',
+        explanation: L(
+          '申报的主申请人路线或子女出生日期不符合 SW 39.1(b)(ii)。',
+          'The declared principal’s route or the child’s birth date does not meet SW 39.1(b)(ii).',
+        ),
+      };
+    }
     const minor =
       fullYears(timeline.dateOfBirth, simulationDate) <
       cl.values.settlementMinorAge.value;
@@ -1022,12 +1372,7 @@ export const clSwChild = defineRule(
         '只看申请日当天的 Skilled Worker dependent child 许可，假设是同一主申请人的子女；另一位家长须同时获批定居、已定居或为英国公民，除非主申请人负唯一抚养责任等（CHI 4.3，经 SW 39.4），本工具未核对。',
         'Only the Skilled Worker dependent child permission on the date of application is checked, assuming the child is the same principal applicant’s; the other parent must be granted settlement at the same time, already be settled or be a British citizen, unless the principal applicant has sole responsibility or similar (CHI 4.3, via SW 39.4); this tool does not check this.',
       ),
-      settled
-        ? L(
-            '在英国出生、主申请人定居前出生的子女（SW 39.1(b)(ii)）未建模。',
-            'Children born in the UK before the principal applicant settled (SW 39.1(b)(ii)) are not modelled.',
-          )
-        : settledPrincipalAssumption(L),
+      ...(!settled ? [settledPrincipalAssumption(L)] : []),
     ];
     const age = minor
       ? L(

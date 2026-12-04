@@ -23,6 +23,7 @@ import {
   onSkilledWorkerChild,
   onSkilledWorkerPartner,
   onUkAncestry,
+  selectsSkilledWorkerSettledChild,
 } from './shared';
 import { ukAncestryResidence } from './ancestry';
 import { onFiveYearFamilyChild } from './family';
@@ -35,6 +36,11 @@ export function currentLawApplicationPresence(
   const { timeline, simulationDate } = ctx;
   const presence = applicationPresence(timeline, simulationDate, textFor(ctx));
   if (!presence) return undefined;
+  if (selectsSkilledWorkerSettledChild(timeline, simulationDate))
+    return {
+      ...presence,
+      sources: [{ srcId: 'SRC-004', locator: 'SW 37.2(d)' }],
+    };
   // STP 1.3 admits the last protection grant even after it has expired.
   if (onProtection(timeline, simulationDate)) {
     return {
@@ -108,6 +114,15 @@ export const clScope = defineRule(
     const L = textFor(ctx);
     const rn = (r: Route) => nameIn(L, routeNames[r]);
     const current = episodeOn(timeline, simulationDate);
+    if (selectsSkilledWorkerSettledChild(timeline, simulationDate)) {
+      return {
+        status: 'PASS',
+        explanation: L(
+          '按已定居 Skilled Worker 的子女分支评估（SW 39.1(b)、Appendix Children）。',
+          'Assessed as the child of an already settled Skilled Worker (SW 39.1(b), Appendix Children).',
+        ),
+      };
+    }
     if (onHongKongBno(timeline, simulationDate)) {
       return {
         status: 'PASS',

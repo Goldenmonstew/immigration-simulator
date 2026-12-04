@@ -11,7 +11,11 @@ import {
   clKol,
   clScope,
 } from '../src/rules/current-law';
-import type { ImmigrationEpisode, PersonTimeline } from '../src/types';
+import type {
+  FamilyMaintenanceAnswers,
+  ImmigrationEpisode,
+  PersonTimeline,
+} from '../src/types';
 import { run, timeline } from './helpers';
 
 // Current-law main applicants added in Phase 4.2 (contracts §12).
@@ -658,6 +662,283 @@ describe('family partner, 5-year route (SRC-024, SRC-025)', () => {
           '2026-11-04',
         ),
       ).toMatchObject({ outcome: 'POTENTIALLY_ELIGIBLE', pathwayYears: 5 });
+    });
+  });
+
+  describe('adequate maintenance and accommodation (PD-075)', () => {
+    const applicationDate = '2026-03-25';
+    const complete: FamilyMaintenanceAnswers = {
+      applicationDate,
+      decisionDate: '2026-04-12',
+      adultCoupleWithOnlyChildDependants: true,
+      dependentChildren: 0,
+      premiumsConfirmed: true,
+      weeklyNetIncome: 190.15,
+      cashSavings: 1040.51,
+      weeklyHousing: 50,
+      weeklyCouncilTax: 10,
+      evidence: true,
+      accommodation: true,
+    };
+    const financial = (
+      edit: Partial<FamilyMaintenanceAnswers> = {},
+      validFrom = '2021-03-25',
+      ordinary: Partial<PersonTimeline> = {},
+    ) =>
+      run(
+        clFamilyFinancial,
+        five(validFrom, {
+          incomeYears: [],
+          cashSavings: 0,
+          partnerSpecifiedBenefit: true,
+          familyMaintenance: { ...complete, ...edit },
+          ...ordinary,
+        }),
+        applicationDate,
+      );
+
+    test('adequate maintenance compares weekly pence at and below the decision-day benchmark', () => {
+      const exact = financial();
+      expect(exact.status).toBe('PASS');
+      expect(exact.explanation).toContain('£150.15');
+      expect(exact.explanation).toContain('£20.00');
+      expect(exact.sources.map(({ srcId }) => srcId)).toEqual([
+        'SRC-024',
+        'SRC-053',
+        'SRC-054',
+        'SRC-780',
+        'SRC-782',
+      ]);
+      expect(financial({ cashSavings: 1039.99 }).status).toBe('FAIL');
+      expect(financial({ weeklyCouncilTax: 10.01 }).status).toBe('FAIL');
+      expect(financial({}, '2024-04-11').status).toBe('PASS');
+    });
+
+    test('adequate maintenance counts the qualifying children and confirmed premiums', () => {
+      const household = {
+        dependentChildren: 1,
+        premiumCounts: { family: 1, carer: 1 },
+        weeklyHousing: 0,
+        weeklyCouncilTax: 0,
+        cashSavings: 0,
+      };
+      expect(financial({ ...household, weeklyNetIncome: 306.4 })).toMatchObject(
+        {
+          status: 'PASS',
+          explanation: expect.stringContaining('£306.40'),
+        },
+      );
+      expect(financial({ ...household, weeklyNetIncome: 306.39 }).status).toBe(
+        'FAIL',
+      );
+      expect(
+        financial({ adultCoupleWithOnlyChildDependants: false }),
+      ).toMatchObject({
+        status: 'UNKNOWN',
+        pendingDetails: ['PD-075', 'PD-621'],
+      });
+    });
+
+    test('adequate maintenance distinguishes missing confirmations from explicit no', () => {
+      for (const key of [
+        'decisionDate',
+        'dependentChildren',
+        'premiumsConfirmed',
+        'weeklyNetIncome',
+        'cashSavings',
+        'weeklyHousing',
+        'weeklyCouncilTax',
+        'evidence',
+        'accommodation',
+      ] as const) {
+        expect(financial({ [key]: undefined }).status).toBe('UNKNOWN');
+        for (const condition of ['evidence', 'accommodation'] as const)
+          expect(
+            financial({ [key]: undefined, [condition]: false }),
+          ).toMatchObject({
+            status: 'FAIL',
+            explanation: expect.stringContaining(
+              condition === 'accommodation' ? '住宿' : '证据',
+            ),
+          });
+      }
+      expect(financial({ premiumsConfirmed: false }).status).toBe('UNKNOWN');
+      expect(financial({ evidence: false }).status).toBe('FAIL');
+      expect(financial({ accommodation: false }).status).toBe('FAIL');
+      expect(
+        financial({ accommodation: undefined, cashSavings: 0 }).status,
+      ).toBe('FAIL');
+      expect(financial({ applicationDate: '2026-03-26' }).status).toBe(
+        'UNKNOWN',
+      );
+      expect(financial({ decisionDate: '2026-03-24' }).status).toBe('UNKNOWN');
+    });
+
+    test.each([
+      { incomeYears: [{ taxYear: '2024-25', earnings: 40000 }] },
+      {
+        incomeYears: [{ taxYear: '2024-25', earnings: 15000 }],
+        cashSavings: 35000,
+      },
+      { cashSavings: 50000 },
+    ])(
+      'dated accommodation remains independent of ordinary finances %j',
+      (ordinary) => {
+        const baseline = financial({}, undefined, {
+          ...ordinary,
+          partnerSpecifiedBenefit: undefined,
+        });
+        expect(baseline.status).toBe('PASS');
+        for (const familyMaintenance of [undefined, {}])
+          expect(
+            financial({}, undefined, { ...ordinary, familyMaintenance }),
+          ).toEqual(baseline);
+        for (const edit of [
+          { accommodation: undefined },
+          ...[false, true].map((accommodation) => ({
+            accommodation,
+            applicationDate: '2026-03-24',
+          })),
+        ])
+          expect(financial(edit, undefined, ordinary)).toMatchObject({
+            status: 'UNKNOWN',
+            pendingDetails: ['PD-622'],
+            sources: [
+              { srcId: 'SRC-024', locator: 'E-ILRP.1.3(1A), E-LTRP.3.4, 3.9' },
+            ],
+          });
+        expect(
+          financial(
+            { accommodation: false, decisionDate: undefined },
+            undefined,
+            ordinary,
+          ),
+        ).toMatchObject({
+          status: 'FAIL',
+          explanation: expect.stringContaining('住宿'),
+          sources: [
+            { srcId: 'SRC-024', locator: 'E-ILRP.1.3(1A), E-LTRP.3.4, 3.9' },
+          ],
+        });
+        expect(
+          financial(
+            { accommodation: true, evidence: false },
+            undefined,
+            ordinary,
+          ).status,
+        ).toBe('PASS');
+      },
+    );
+
+    test.each([
+      ['income', 40000, 0],
+      ['savings', 15000, 35000],
+      ['adequate maintenance', 15000, 0],
+    ] as const)(
+      'specified benefits keep %s independent of the other financial test',
+      (basis, earnings, cashSavings) => {
+        const ordinary = {
+          incomeYears: [{ taxYear: '2024-25', earnings }],
+          cashSavings,
+        };
+        const ordinaryPasses = basis !== 'adequate maintenance';
+        for (const [weeklyNetIncome, expected] of [
+          [190.15, 'PASS'],
+          [100, ordinaryPasses ? 'PASS' : 'FAIL'],
+          [undefined, ordinaryPasses ? 'PASS' : 'UNKNOWN'],
+        ] as const) {
+          expect(
+            financial({ weeklyNetIncome }, undefined, ordinary).status,
+          ).toBe(expected);
+          expect(
+            financial(
+              { weeklyNetIncome, accommodation: false },
+              undefined,
+              ordinary,
+            ).status,
+          ).toBe('FAIL');
+        }
+      },
+    );
+
+    test('an absence projection cannot borrow answers from a different simulated application', () => {
+      const person = five('2021-03-25', {
+        absences: [{ from: '2026-03-01', to: applicationDate }],
+        partnerSpecifiedBenefit: true,
+        incomeYears: [],
+        cashSavings: 0,
+      });
+      const simulationDate = '2026-03-15';
+      const local = { ...person, familyMaintenance: complete };
+      expect(currentLaw(local, simulationDate)).toEqual(
+        currentLaw(person, simulationDate),
+      );
+      expect(currentLaw(local, applicationDate)).toMatchObject({
+        outcome: 'LIKELY_ELIGIBLE',
+      });
+    });
+
+    test.each([
+      ['2026-04-05', 'SRC-781'],
+      ['2026-04-12', 'SRC-782'],
+    ])(
+      'severe disability premiums are alternative couple rates on %s',
+      (decisionDate, srcId) => {
+        for (const lower of [0, 1]) {
+          for (const higher of [0, 1]) {
+            const edit = {
+              decisionDate,
+              weeklyNetIncome: 500,
+              premiumCounts: {
+                severeDisabilityLower: lower,
+                severeDisabilityHigher: higher,
+              },
+            };
+            const checked = financial(edit);
+            if (lower && higher) {
+              expect(checked).toMatchObject({
+                status: 'UNKNOWN',
+                pendingDetails: ['PD-075', 'PD-621'],
+                explanation: expect.stringContaining('只能用一个档次'),
+              });
+              expect(checked.sources).toContainEqual(
+                expect.objectContaining({ srcId }),
+              );
+              expect(
+                financial({ ...edit, premiumsConfirmed: undefined }),
+              ).toEqual(checked);
+            } else {
+              expect(checked.status).toBe('PASS');
+            }
+          }
+        }
+      },
+    );
+
+    test('adequate maintenance uses the decision date across the registered rate periods', () => {
+      const lowerIncome = { weeklyNetIncome: 185 };
+      const old = financial({ ...lowerIncome, decisionDate: '2026-04-05' });
+      expect(old.status).toBe('PASS');
+      expect(old.explanation).toContain('£144.65');
+      expect(old.sources).toContainEqual(
+        expect.objectContaining({ srcId: 'SRC-781' }),
+      );
+      for (const decisionDate of [
+        '2026-04-06',
+        '2026-04-11',
+        '2027-04-01',
+        '2029-01-01',
+      ])
+        expect(financial({ ...lowerIncome, decisionDate })).toMatchObject({
+          status: 'UNKNOWN',
+          pendingDetails: ['PD-075', 'PD-620'],
+        });
+      expect(
+        financial({ ...lowerIncome, decisionDate: '2026-04-12' }).status,
+      ).toBe('FAIL');
+      expect(
+        financial({ ...lowerIncome, decisionDate: '2027-03-31' }).status,
+      ).toBe('FAIL');
     });
   });
 

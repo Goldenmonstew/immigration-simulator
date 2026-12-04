@@ -610,7 +610,7 @@ test('language replacement preserves timeline, random state, inventory and simul
     ...state,
     locale: 'en',
     result: evaluate({
-      timeline: state.timeline,
+      timeline: gameDraft(state).timeline,
       simulationDate: state.date,
       locale: 'en',
     }),

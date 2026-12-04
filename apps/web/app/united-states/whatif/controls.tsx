@@ -4,6 +4,7 @@ import type { TranslationKey } from '../../../i18n';
 import { useTranslation } from '../../../i18n/locale';
 import type { UsDraft } from '../../../lib/united-states-draft';
 import {
+  isConsular,
   isImmigrant,
   isNaturalization,
 } from '../../../lib/united-states-fields';
@@ -30,10 +31,15 @@ export function UnitedStatesWhatIfControls({
   errors,
 }: WhatIfControlsProps<UsDraft, UnitedStatesWhatIf>) {
   const { t } = useTranslation();
+  const consular = isConsular(afterDraft);
   const error = (key: string) =>
     errors[key] && (
       <p id={`us-whatif-${key}-error`} role="alert" className={styles.error}>
-        {t(errors[key])}
+        {t(
+          consular && key === 'decision' && errors[key] === 'us.error.date'
+            ? 'us.error.visaDecisionDate'
+            : errors[key],
+        )}
       </p>
     );
   const described = (key: string) =>
@@ -101,7 +107,7 @@ export function UnitedStatesWhatIfControls({
         ids.date,
         'date',
         'us.whatif.date',
-        'us.whatif.dateHint',
+        consular ? 'us.whatif.consularDateHint' : 'us.whatif.dateHint',
       )}
       <label className={styles.checkbox}>
         <input
@@ -150,7 +156,13 @@ export function UnitedStatesWhatIfControls({
             />
             {error('income')}
           </div>
-          {date('decisionOn', ids.decision, 'decision', 'us.whatif.decisionOn')}
+          {date(
+            'decisionOn',
+            ids.decision,
+            'decision',
+            consular ? 'us.field.visaDecisionOn' : 'us.whatif.decisionOn',
+            consular ? 'us.hint.visaDecisionOn' : undefined,
+          )}
           {select('visaAtDecision', ids.visa, 'us.field.visaAtDecision')}
         </>
       )}

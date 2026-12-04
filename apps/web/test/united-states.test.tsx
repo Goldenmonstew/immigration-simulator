@@ -569,10 +569,11 @@ test('the policy page lists every condition, United States sources only, under a
       // (task 155).
       return (
         (n >= 79 && n <= 82) ||
-        n === 280 ||
+        (n >= 280 && n <= 281) ||
         (n >= 290 && n <= 319) ||
         (n >= 650 && n <= 654) ||
-        n === 659
+        n === 659 ||
+        (n >= 795 && n <= 804)
       );
     }),
   ).toBe(true);
@@ -599,6 +600,77 @@ const immigrantDraft = (
   admission,
   ...extra,
 });
+
+test.each([
+  {
+    locale: 'zh-CN',
+    label: '预计领馆裁决／签发日',
+    hint: '模拟器用同一天核对领馆裁决条件和签发限制。',
+    error: '请填写有效的预计领馆裁决／签发日。',
+    adjustmentLabel: '预计裁决日',
+    adjustmentError: '预计裁决日不能早于 I-485 收件日。',
+  },
+  {
+    locale: 'en',
+    label: 'Expected visa adjudication / issuance date',
+    hint: 'The simulator uses the same date to check eligibility at adjudication and restrictions on visa issuance.',
+    error: 'Enter a valid expected visa adjudication / issuance date.',
+    adjustmentLabel: 'Expected decision date',
+    adjustmentError:
+      'The expected decision date cannot be before the I-485 receipt date.',
+  },
+] as const)(
+  'uses the consular date wording in the questionnaire and comparison ($locale)',
+  ({ locale, label, hint, error, adjustmentLabel, adjustmentError }) => {
+    const draft = immigrantDraft('US-FAMILY', {
+      process: 'consular',
+      visaDecisionOn: 'invalid',
+    });
+    const form = render(
+      <UsFields
+        fields={processFields}
+        values={draft.admission!}
+        prefix="us-admission"
+        draft={draft}
+        errors={us.validateStep(draft)}
+        change={() => {}}
+      />,
+      locale,
+    );
+    expect(form).toContain(
+      `for="us-admission-visaDecisionOn">${label}</label>`,
+    );
+    expect(form).toContain(hint);
+    expect(form).toContain(error);
+
+    const comparison = (afterDraft: UsDraft, decisionOn: string) => {
+      const knobs = { ...us.whatif.initial(afterDraft), decisionOn };
+      const changed = us.whatif.apply(afterDraft, knobs);
+      return render(
+        <UnitedStatesWhatIfControls
+          afterDraft={changed}
+          knobs={knobs}
+          errors={us.whatif.validate(changed, knobs)}
+          update={() => {}}
+        />,
+        locale,
+      );
+    };
+    const consular = comparison(draft, 'invalid');
+    expect(consular).toContain(`for="us-whatif-decision">${label}</label>`);
+    expect(consular).toContain(hint);
+    expect(consular).toContain(error);
+
+    const adjustment = comparison(
+      spouseAdjustment({ decisionOn: '2027-02-01' }),
+      '2026-09-30',
+    );
+    expect(adjustment).toContain(
+      `for="us-whatif-decision">${adjustmentLabel}</label>`,
+    );
+    expect(adjustment).toContain(adjustmentError);
+  },
+);
 
 test('questions are shown, kept and required where the engine reads them (review96-1)', () => {
   // A consular decision in a later month uses that month's chart (#1).
@@ -1272,7 +1344,9 @@ test('results show the approval stage and keep procedural notes out of the gaps 
 });
 
 test('an expected decision before the I-485 receipt is flagged (review96-2 suggestion 3)', () => {
-  const error = { 'us-admission-i485DecisionOn': 'us.error.decisionBeforeI485' };
+  const error = {
+    'us-admission-i485DecisionOn': 'us.error.decisionBeforeI485',
+  };
   // The I-485 receipt is 2026-10-01.
   const process = (decisionOn: string, extra: UsDraft['admission'] = {}) =>
     us.validateStep({
@@ -1745,10 +1819,15 @@ test.each(review166Inputs)(
     expect(pathway).toBeDefined();
     if (separate) {
       expect(pathway).toMatchObject({
-        status: 'MET', approvalStatus: 'MET',
-        earliestDate: '2026-11-30', approvalEarliestDate: '2026-11-30',
+        status: 'MET',
+        approvalStatus: 'MET',
+        earliestDate: '2026-11-30',
+        approvalEarliestDate: '2026-11-30',
       });
-      expect(pathway!.checks.find(({ id }) => id === 'US-TIME-CONDITIONS-FILING')?.status).toBe('MET');
+      expect(
+        pathway!.checks.find(({ id }) => id === 'US-TIME-CONDITIONS-FILING')
+          ?.status,
+      ).toBe('MET');
     }
     const fee = pathway!.checks.find(
       ({ id }) => id === 'US-C44-I829' || id === 'US-C44-EB5-PETITION',
@@ -1757,12 +1836,16 @@ test.each(review166Inputs)(
       const [old, current] = range;
       expect(fee).toMatchObject({
         status: 'UNKNOWN',
-        explanation: expect.stringMatching(new RegExp(`postmark.*USD ${old}.*USD ${current}`)),
+        explanation: expect.stringMatching(
+          new RegExp(`postmark.*USD ${old}.*USD ${current}`),
+        ),
       });
     } else if (ambiguous) {
       expect(fee).toMatchObject({
         status: 'UNKNOWN',
-        explanation: expect.stringMatching(/I-526E.*USD 7,775.*I-527.*USD 10,330/),
+        explanation: expect.stringMatching(
+          /I-526E.*USD 7,775.*I-527.*USD 10,330/,
+        ),
       });
       expect(fee?.explanation).toContain('USD 3,675');
     }
@@ -1777,7 +1860,11 @@ test('review166-1: the regional center amendment questions and share distinguish
   const legacy = decodeDraft(us, baseline.link)!;
   const draft: UsDraft = {
     ...legacy,
-    fees: { ...legacy.fees, eb5AmendmentForm: 'i527', eb5FilingOn: '2026-11-30' },
+    fees: {
+      ...legacy.fees,
+      eb5AmendmentForm: 'i527',
+      eb5FilingOn: '2026-11-30',
+    },
   };
   const fields = feeFields.filter(({ name }) =>
     name.startsWith('eb5Amendment'),
@@ -1903,14 +1990,20 @@ test.each(review1663Inputs)(
       expect(pathway.earliestDate).toBeUndefined();
       expect(pathway.approvalEarliestDate).toBeUndefined();
       if (name === 'mixed EB-5 and I-485 date')
-        expect(pathway.checks.find(({ id }) => id === 'US-C44-EB5-PETITION')).toMatchObject({
+        expect(
+          pathway.checks.find(({ id }) => id === 'US-C44-EB5-PETITION'),
+        ).toMatchObject({
           status: 'UNKNOWN',
           explanation: expect.stringMatching(/postmark.*USD 4,675.*USD 8,950/),
         });
       if (draft.fees?.hr1 === 'asylum-annual')
-        expect(pathway.checks.find(({ id }) => id === 'US-C44-HR1')).toMatchObject({
+        expect(
+          pathway.checks.find(({ id }) => id === 'US-C44-HR1'),
+        ).toMatchObject({
           status: 'UNKNOWN',
-          explanation: expect.stringMatching(/USCIS notice.*amount and due date/),
+          explanation: expect.stringMatching(
+            /USCIS notice.*amount and due date/,
+          ),
         });
     }
     expectBaseline({ saved: fingerprint(saved), shared: fingerprint(shared) });
@@ -2359,9 +2452,14 @@ test.each(['marriage', 'none'] as const)(
     const fee = (value: UsDraft) =>
       pathwayOf(value, 'en').checks.find(({ id }) => id === 'US-C44-HR1');
     const active = conditional === 'marriage';
-    for (const field of ['paroleGrantedOn', 'paroleAdjustmentReturn'] as const) {
+    for (const field of [
+      'paroleGrantedOn',
+      'paroleAdjustmentReturn',
+    ] as const) {
       expect(html.includes(`id="us-fees-${field}"`)).toBe(active);
-      expect(linked.fees?.[field]).toBe(active ? draft.fees?.[field] : undefined);
+      expect(linked.fees?.[field]).toBe(
+        active ? draft.fees?.[field] : undefined,
+      );
     }
     expect(fee(draft)?.status).toBe(active ? 'MET' : undefined);
     expect(fee(linked)).toEqual(fee(draft));
@@ -2547,9 +2645,12 @@ test('the entry suspension question asks only about the list and old drafts read
 test('the policy page shows the entry suspension rule, list and change (task 147)', () => {
   const html = render(<UnitedStatesPolicyPage />, 'en');
   expect(html).toContain('US-ENTRY-SUSPENSION');
-  expect(html).toContain('PD-235');
   expect(html).toContain('Proclamation 10998 entry suspension');
   expect(html).toContain('nationals of 39 countries');
+  expect(html).toContain(
+    'holding a valid U.S. visa when the proclamation took effect are outside its scope',
+  );
+  expect(html).toContain('earliest possible issuance date as a lower bound');
   expect(html).toContain('Zimbabwe');
 });
 
@@ -2697,7 +2798,10 @@ test('answers hidden by an earlier decision stay in the local draft (review166-3
   );
   const suspension = (draft: UsDraft) =>
     pathwayOf(draft).checks.find(({ id }) => id === 'US-ENTRY-SUSPENSION');
-  expect(suspension(saved)).toMatchObject({ applicable: false });
+  expect(suspension(saved)).toMatchObject({
+    status: 'UNKNOWN',
+    pendingDetails: ['PD-630'],
+  });
   expect(suspension(later)?.status).toBe('NOT_MET');
   const compare = us.whatif.apply(saved, {
     ...us.whatif.initial(saved),
@@ -2738,7 +2842,9 @@ test.each([undefined, 'unavailable', 'future-bulletin', 'available'] as const)(
       visaAtFiling,
       nvcFilingOpensOn: '2027-01-15',
     });
-    expect(us.decodeDraft(draft)?.admission?.nvcFilingOpensOn).toBe('2027-01-15');
+    expect(us.decodeDraft(draft)?.admission?.nvcFilingOpensOn).toBe(
+      '2027-01-15',
+    );
     const active = decodeDraft(us, encodeDraft(us, draft))!;
     expect(unitedStatesRequest(active, 'en').admission?.nvcFilingOpensOn).toBe(
       visaAtFiling === 'available' ? undefined : '2027-01-15',
@@ -2746,7 +2852,7 @@ test.each([undefined, 'unavailable', 'future-bulletin', 'available'] as const)(
   },
 );
 
-test('a visa held on the effective date is not an exception for a later immigrant visa (review147-2 #3)', () => {
+test('10998 excludes confirmed effective-date scope in single and dual assessments', () => {
   const hint = usFormEn['us.hint.entrySuspensionException'];
   expect(hint).toContain('§6(b)(iii) travelling on a valid A-1');
   expect(hint).toContain(
@@ -2755,29 +2861,44 @@ test('a visa held on the effective date is not an exception for a later immigran
   expect(usFormZh['us.hint.entrySuspensionException']).toContain(
     '§8(c) 只保护生效日前已签发的签证本身',
   );
-  // A listed national who held a B visa then applies for an immigrant visa
-  // chooses the effective-date option, which stays to be confirmed (PD-235).
-  const draft = immigrantDraft(
-    'US-FAMILY',
-    {
-      process: 'consular',
-      decisionOn: '2026-12-10',
-      entrySuspensionCovered: true,
-      entrySuspensionException: 'in-us-or-visa-at-effective-date',
-    },
-    { family: { petitioner: 'citizen', relationship: 'spouse' } },
-  );
-  const check = pathwayOf(draft, 'en').checks.find(
-    (item) => item.id === 'US-ENTRY-SUSPENSION',
-  )!;
-  expect(check.status).toBe('UNKNOWN');
-  expect(check.pendingDetails).toContain('PD-235');
+  expect(hint).toContain('Under §6(a), select the effective-date option');
+  const scope = 'in-us-or-visa-at-effective-date' as const;
+  for (const visaDecisionOn of ['2026-01-01', undefined]) {
+    const draft = immigrantDraft(
+      'US-FAMILY',
+      {
+        process: 'consular',
+        interviewOn: '2025-12-29',
+        visaDecisionOn,
+        entrySuspension10949Covered: true,
+        entrySuspension10949Exception: scope,
+        entrySuspensionCovered: true,
+        entrySuspensionException: scope,
+      },
+      { simulationDate: '2025-12-01' },
+    );
+    const linked = decodeDraft(us, encodeDraft(us, draft))!;
+    expect(linked.admission?.entrySuspensionException).toBe(scope);
+    expect(linked.admission?.entrySuspension10949Exception).toBe(
+      visaDecisionOn ? undefined : scope,
+    );
+    const check = pathwayOf(linked, 'en').checks.find(
+      (item) => item.id === 'US-ENTRY-SUSPENSION',
+    )!;
+    expect(check.status).toBe('MET');
+    expect(check.explanation).toContain('§6(a)');
+    expect(check.explanation.includes('§4(a)')).toBe(!visaDecisionOn);
+  }
 });
 
 test('moving the decision onto the effective date in the comparison shows the suspension as to be answered (review147-2 suggestion)', () => {
   const before = immigrantDraft(
     'US-FAMILY',
-    { process: 'consular', decisionOn: '2025-12-31' },
+    {
+      process: 'consular',
+      decisionOn: '2025-12-31',
+      entrySuspension10949Covered: false,
+    },
     {
       simulationDate: '2025-12-01',
       completed: true,
@@ -2916,7 +3037,8 @@ test('the INA 212(e) questions are asked only where the check applies and old dr
         family: { petitioner: 'citizen', relationship: 'spouse' },
       },
     );
-    const field = process === 'adjustment' ? 'i485DecisionOn' : 'visaDecisionOn';
+    const field =
+      process === 'adjustment' ? 'i485DecisionOn' : 'visaDecisionOn';
     const { decisionOn, ...admission } = saved.admission!;
     const migrated: UsDraft = {
       ...saved,
@@ -3086,9 +3208,14 @@ test.each(legacyImmigrantLinks)(
     };
     for (const [source, result] of Object.entries(results))
       expect(result?.columns[0].pathways[0], source).toBeDefined();
-    expectBaseline(Object.fromEntries(
-      Object.entries(results).map(([source, result]) => [source, fingerprint(result)]),
-    ));
+    expectBaseline(
+      Object.fromEntries(
+        Object.entries(results).map(([source, result]) => [
+          source,
+          fingerprint(result),
+        ]),
+      ),
+    );
   },
 );
 
@@ -3319,3 +3446,441 @@ test('INA 212(e) results link directly to the corresponding 8 CFR paragraphs (re
     );
   }
 });
+
+test('historical 10949 answers round-trip and stay separate from the 10998 answers', () => {
+  const before = immigrantDraft(
+    'US-FAMILY',
+    {
+      process: 'consular',
+      visaDecisionOn: '2025-12-31',
+      entrySuspension10949Covered: true,
+      entrySuspension10949Exception: 'exception-applies',
+      entrySuspensionCovered: true,
+      entrySuspensionException: 'no-exception',
+    },
+    { simulationDate: '2025-12-01' },
+  );
+  const check = (draft: UsDraft) =>
+    pathwayOf(draft, 'en').checks.find(
+      ({ id }) => id === 'US-ENTRY-SUSPENSION',
+    );
+  const shared = decodeDraft(us, encodeDraft(us, before))!;
+  expect(shared.admission).toMatchObject({
+    visaDecisionOn: '2025-12-31',
+    entrySuspension10949Covered: true,
+    entrySuspension10949Exception: 'exception-applies',
+  });
+  expect(shared.admission).not.toHaveProperty('entrySuspensionException');
+  expect(check(shared)).toMatchObject({
+    status: 'MET',
+    title: expect.stringContaining('10949'),
+  });
+  const after: UsDraft = {
+    ...before,
+    admission: { ...before.admission, visaDecisionOn: '2026-01-01' },
+  };
+  expect(us.activeAnswers!(after).admission).not.toHaveProperty(
+    'entrySuspension10949Exception',
+  );
+  expect(check(after)).toMatchObject({
+    status: 'NOT_MET',
+    title: expect.stringContaining('10998'),
+  });
+  const undated = {
+    ...before,
+    admission: {
+      ...before.admission,
+      visaDecisionOn: undefined,
+      interviewOn: '2025-12-29',
+    },
+  };
+  const beforeStart: UsDraft = {
+    ...before,
+    simulationDate: '2025-06-05',
+    admission: {
+      ...before.admission,
+      visaDecisionOn: '2025-06-08',
+      interviewOn: '2025-06-06',
+      entrySuspension10949Exception: 'no-exception',
+    },
+  };
+  const undatedBeforeStart: UsDraft = {
+    ...beforeStart,
+    admission: { ...beforeStart.admission, visaDecisionOn: undefined },
+  };
+  const versionFields = processFields.filter(({ name }) =>
+    name.startsWith('entrySuspension'),
+  );
+  for (const [draft, versions] of [
+    [beforeStart, []],
+    [undatedBeforeStart, ['entrySuspension10949', 'entrySuspension']],
+    [before, ['entrySuspension10949']],
+    [undated, ['entrySuspension10949', 'entrySuspension']],
+    [after, ['entrySuspension']],
+  ] as const) {
+    const html = render(
+      <UsFields
+        fields={versionFields}
+        values={draft.admission!}
+        draft={draft}
+        prefix="us-admission"
+        errors={{}}
+        change={() => {}}
+      />,
+      'en',
+    );
+    const linked = decodeDraft(us, encodeDraft(us, draft))!;
+    for (const version of [
+      'entrySuspension10949',
+      'entrySuspension',
+    ] as const) {
+      for (const suffix of ['Covered', 'Exception'] as const) {
+        const key = `${version}${suffix}` as const;
+        const visible = versions.some((item) => item === version);
+        expect(html.includes(`id="us-admission-${key}"`)).toBe(visible);
+        expect(linked.admission?.[key]).toBe(
+          visible ? draft.admission?.[key] : undefined,
+        );
+      }
+    }
+  }
+  expect(check(decodeDraft(us, encodeDraft(us, undated))!)).toMatchObject({
+    status: 'UNKNOWN',
+    pendingDetails: ['PD-236'],
+  });
+  expect(
+    us.decodeDraft(beforeStart)?.admission?.entrySuspension10949Exception,
+  ).toBe('no-exception');
+  expect(check(decodeDraft(us, encodeDraft(us, beforeStart))!)).toMatchObject({
+    status: 'MET',
+    applicable: false,
+  });
+  expect(
+    check(decodeDraft(us, encodeDraft(us, undatedBeforeStart))!),
+  ).toMatchObject({
+    status: 'UNKNOWN',
+    pendingDetails: ['PD-236'],
+    explanation: expect.stringContaining('before 2025-06-09'),
+  });
+  for (const invalid of ['', 'family-only']) {
+    const malformed = {
+      ...before,
+      admission: {
+        ...before.admission,
+        entrySuspension10949Exception: invalid as never,
+      },
+    };
+    expect(us.decodeDraft(malformed, true)).toBeUndefined();
+    expect(decodeDraft(us, encodeDraft(us, malformed))).toBeUndefined();
+  }
+});
+
+test.each([
+  [undefined, false, true, 'no-exception', 'UNKNOWN'],
+  ['2025-06-08', undefined, undefined, undefined, 'MET'],
+  ['2025-12-31', false, undefined, undefined, 'MET'],
+  ['2026-01-02', undefined, true, 'no-exception', 'NOT_MET'],
+] as const)(
+  'Senegal consular visa questions and share readback at issuance date %s',
+  (visaDecisionOn, earlierCovered, laterCovered, laterException, status) => {
+    // SRC-280 §5(k) lists Senegal; SRC-281 §§2–3 do not.
+    const draft = immigrantDraft(
+      'US-FAMILY',
+      {
+        process: 'consular',
+        visaDecisionOn,
+        entrySuspension10949Covered: false,
+        entrySuspension10949Exception: 'exception-applies',
+        entrySuspensionCovered: true,
+        entrySuspensionException: 'no-exception',
+      },
+      { simulationDate: '2025-06-05' },
+    );
+    const fields = processFields.filter(({ name }) =>
+      name.startsWith('entrySuspension'),
+    );
+    const html = render(
+      <UsFields
+        fields={fields}
+        values={draft.admission!}
+        draft={draft}
+        prefix="us-admission"
+        errors={{}}
+        change={() => {}}
+      />,
+      'en',
+    );
+    const linked = decodeDraft(us, encodeDraft(us, draft))!;
+    for (const [field, answer] of [
+      ['entrySuspension10949Covered', earlierCovered],
+      ['entrySuspension10949Exception', undefined],
+      ['entrySuspensionCovered', laterCovered],
+      ['entrySuspensionException', laterException],
+    ] as const) {
+      expect(html.includes(`id="us-admission-${field}"`)).toBe(
+        answer !== undefined,
+      );
+      expect(linked.admission?.[field]).toBe(answer);
+    }
+    expect(us.decodeDraft(draft)?.admission).toMatchObject({
+      entrySuspension10949Exception: 'exception-applies',
+      entrySuspensionException: 'no-exception',
+    });
+    const check = (input: UsDraft) =>
+      pathwayOf(input, 'en').checks.find(
+        ({ id }) => id === 'US-ENTRY-SUSPENSION',
+      );
+    expect(check(linked)?.status).toBe(status);
+    expect(check(linked)).toEqual(check(draft));
+  },
+);
+
+test('historical 212(e) links retain dated stage evidence and reject invalid choices', () => {
+  const draft = immigrantDraft(
+    'US-FAMILY',
+    {
+      process: 'adjustment',
+      exchangeVisitor: true,
+      i485FiledOn: '2004-04-01',
+      i485DecisionOn: '2004-08-01',
+      historicalExchange: { jStatusOn: '1990-01-01', governmentFunding: true },
+      historicalHomeResidenceAtFiling: {
+        confirmedOn: '2004-04-01',
+        finding: 'unmet',
+      },
+      historicalHomeResidence: {
+        confirmedOn: '2004-08-01',
+        finding: 'historical-waiver',
+        waiverGrantedOn: '2004-06-01',
+        waiverAuthority: 'homeland-security',
+        waiverBasis: 'exceptional-hardship',
+      },
+    },
+    { simulationDate: '2004-08-01' },
+  );
+  const shared = decodeDraft(us, encodeDraft(us, draft))!;
+  expect(shared.admission).toMatchObject(draft.admission!);
+  const html = render(
+    <ResultView country={us} result={us.run(shared, 'en')} draft={shared} />,
+    'en',
+  );
+  for (const [issue, page] of [
+    ['1972-04-11', 20],
+    ['1972-04-25', 49],
+    ['1972-08-29', 18],
+  ]) {
+    expect(html).toContain(
+      `href="https://www.govinfo.gov/content/pkg/FR-${issue}/pdf/FR-${issue}.pdf#page=${page}"`,
+    );
+  }
+  const find = (input: UsDraft, id: string) =>
+    pathwayOf(input, 'en').checks.find((check) => check.id === id);
+  expect(find(shared, 'US-HOME-RESIDENCE-212E-RECEIPT')?.status).toBe(
+    'NOT_MET',
+  );
+  expect(find(shared, 'US-HOME-RESIDENCE-212E')?.status).toBe('MET');
+  const moved = {
+    ...shared,
+    admission: { ...shared.admission, i485DecisionOn: '2004-08-02' },
+  };
+  expect(find(moved, 'US-HOME-RESIDENCE-212E')?.status).toBe('UNKNOWN');
+  const linkedAfterMove = decodeDraft(us, encodeDraft(us, moved))!;
+  expect(linkedAfterMove.admission?.historicalHomeResidence).toEqual(
+    draft.admission?.historicalHomeResidence,
+  );
+  expect(find(linkedAfterMove, 'US-HOME-RESIDENCE-212E')?.status).toBe(
+    'UNKNOWN',
+  );
+  expect(
+    find(
+      {
+        ...linkedAfterMove,
+        admission: {
+          ...linkedAfterMove.admission,
+          i485DecisionOn: '2004-08-01',
+        },
+      },
+      'US-HOME-RESIDENCE-212E',
+    )?.status,
+  ).toBe('MET');
+  const current = {
+    ...shared,
+    simulationDate: '2026-12-03',
+    admission: {
+      ...shared.admission,
+      i485DecisionOn: '2026-12-03',
+      homeResidence: 'unmet' as const,
+    },
+  };
+  expect(us.activeAnswers!(current).admission).not.toHaveProperty(
+    'historicalHomeResidence',
+  );
+  expect(find(current, 'US-HOME-RESIDENCE-212E')?.status).toBe('NOT_MET');
+  for (const field of ['finding', 'waiverAuthority', 'waiverBasis'] as const) {
+    for (const invalid of ['', 'waived']) {
+      const malformed = {
+        ...draft,
+        admission: {
+          ...draft.admission,
+          historicalHomeResidence: {
+            ...draft.admission!.historicalHomeResidence!,
+            [field]: invalid,
+          },
+        },
+      };
+      expect(us.decodeDraft(malformed, true)).toBeUndefined();
+      expect(decodeDraft(us, encodeDraft(us, malformed))).toBeUndefined();
+    }
+  }
+});
+
+const historicalGrounds = [
+  'governmentFunding',
+  'listedSkill',
+  'graduateMedicalTraining',
+] as const;
+
+test.each([
+  ['1972-05-24', '1972-05-24', false, 'MET'],
+  ['1972-05-24', '1972-05-25', false, 'MET'],
+  ['1972-05-25', '1972-05-25', true, 'NOT_MET'],
+  ['1972-05-26', '1972-05-26', true, 'NOT_MET'],
+] as const)(
+  'historical Skills List answer visibility and sharing follow the effective date (%s / %s)',
+  (jStatusOn, visaDecisionOn, visible, status) => {
+    const draft = immigrantDraft(
+      'US-FAMILY',
+      {
+        process: 'consular',
+        visaDecisionOn,
+        exchangeVisitor: true,
+        historicalExchange: {
+          jStatusOn,
+          governmentFunding: false,
+          listedSkill: true,
+        },
+        historicalHomeResidence: {
+          confirmedOn: visaDecisionOn,
+          finding: 'unmet',
+        },
+      },
+      { simulationDate: visaDecisionOn },
+    );
+    const html = render(
+      <UsFields
+        fields={processFields.filter(
+          ({ name }) => name === 'historicalExchange',
+        )}
+        values={draft.admission!}
+        draft={draft}
+        prefix="us-admission"
+        errors={{}}
+        change={() => {}}
+      />,
+      'en',
+    );
+    expect(
+      html.includes('id="us-admission-historicalExchange-listedSkill"'),
+    ).toBe(visible);
+    expect(
+      us.decodeDraft(draft)?.admission?.historicalExchange?.listedSkill,
+    ).toBe(true);
+    const linked = decodeDraft(us, encodeDraft(us, draft))!;
+    expect(linked.admission?.historicalExchange?.listedSkill).toBe(
+      visible ? true : undefined,
+    );
+    for (const candidate of [draft, linked]) {
+      const check = pathwayOf(candidate, 'en').checks.find(
+        ({ id }) => id === 'US-HOME-RESIDENCE-212E',
+      );
+      expect(check?.status).toBe(status);
+    }
+  },
+);
+
+test.each([
+  ['adjustment', 'historicalHomeResidenceAtFiling', 'RECEIPT'],
+  ['consular', 'historicalHomeResidenceAtApplication', 'APPLICATION'],
+] as const)(
+  'historical 212(e) %s omits unused residence evidence from questions and links',
+  (process, firstField, firstStage) => {
+    const firstDate = '2004-04-01';
+    const lastDate = '2004-08-01';
+    const fields = [firstField, 'historicalHomeResidence'] as const;
+    const noGrounds = {
+      jStatusOn: '2000-01-01',
+      governmentFunding: false,
+      listedSkill: false,
+      graduateMedicalTraining: false,
+    };
+    const admission: NonNullable<UsDraft['admission']> = {
+      process,
+      ...(process === 'adjustment'
+        ? { i485FiledOn: firstDate, i485DecisionOn: lastDate }
+        : { interviewOn: firstDate, visaDecisionOn: lastDate }),
+      exchangeVisitor: true,
+      historicalExchange: noGrounds,
+      [firstField]: { confirmedOn: firstDate, finding: 'unmet' },
+      historicalHomeResidence: {
+        confirmedOn: lastDate,
+        finding: 'unmet' as const,
+      },
+    };
+    const draft = immigrantDraft('US-FAMILY', admission, {
+      simulationDate: process === 'adjustment' ? lastDate : firstDate,
+    });
+    const cases = [
+      { grounds: noGrounds, visible: false, status: 'MET' },
+      ...historicalGrounds.flatMap((ground) =>
+        [true, undefined].map((answer) => ({
+          grounds: { ...noGrounds, [ground]: answer },
+          visible: true,
+          status: answer ? 'NOT_MET' : 'UNKNOWN',
+        })),
+      ),
+    ];
+    for (const { grounds, visible, status } of cases) {
+      const input = {
+        ...draft,
+        admission: { ...draft.admission, historicalExchange: grounds },
+      };
+      const stored = us.decodeDraft(input)!;
+      const linked = decodeDraft(us, encodeDraft(us, input))!;
+      const html = render(
+        <UsFields
+          fields={processFields.filter(({ name }) =>
+            fields.some((field) => field === name),
+          )}
+          values={input.admission}
+          draft={input}
+          prefix="us-admission"
+          errors={{}}
+          change={() => {}}
+        />,
+        'en',
+      );
+      for (const field of fields) {
+        expect(stored.admission?.[field]).toEqual(admission[field]);
+        expect(html.includes(`id="us-admission-${field}-finding"`)).toBe(
+          visible,
+        );
+        expect(linked.admission?.[field]).toEqual(
+          visible ? admission[field] : undefined,
+        );
+      }
+      expect(linked.admission?.historicalExchange).toEqual(
+        JSON.parse(JSON.stringify(grounds)),
+      );
+      for (const scenario of [input, linked]) {
+        const checks = pathwayOf(scenario, 'en').checks;
+        expect(
+          checks.find(({ id }) => id === `US-HOME-RESIDENCE-212E-${firstStage}`)
+            ?.status,
+        ).toBe(status);
+        expect(
+          checks.find(({ id }) => id === 'US-HOME-RESIDENCE-212E')?.status,
+        ).toBe(status);
+      }
+    }
+  },
+);

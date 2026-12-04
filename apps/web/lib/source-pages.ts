@@ -1581,6 +1581,12 @@ export const sourcePages: Record<
       'https://www.ecfr.gov/api/versioner/v1/full/2026-11-19/title-22.xml?section=41.63',
     ],
   ],
+  'SRC-653': [
+    [
+      undefined,
+      'https://www.govinfo.gov/content/pkg/FR-1961-10-10/pdf/FR-1961-10-10.pdf#page=23',
+    ],
+  ],
   'SRC-655': [
     [
       undefined,
@@ -1591,6 +1597,24 @@ export const sourcePages: Record<
     [
       undefined,
       'https://www.parlamentsdokumentation.brandenburg.de/parladoku/w8/plpr/19.pdf',
+    ],
+  ],
+  'SRC-802': [
+    [
+      /^37 FR 7156\b/,
+      'https://www.govinfo.gov/content/pkg/FR-1972-04-11/pdf/FR-1972-04-11.pdf#page=20',
+    ],
+    [
+      /^37 FR 8099\b/,
+      'https://www.govinfo.gov/content/pkg/FR-1972-04-25/pdf/FR-1972-04-25.pdf#page=49',
+    ],
+    [
+      /^37 FR 8117\b/,
+      'https://www.govinfo.gov/content/pkg/FR-1972-04-25/pdf/FR-1972-04-25.pdf#page=67',
+    ],
+    [
+      /^37 FR 17470\b/,
+      'https://www.govinfo.gov/content/pkg/FR-1972-08-29/pdf/FR-1972-08-29.pdf#page=18',
     ],
   ],
 };

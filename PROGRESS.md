@@ -2043,3 +2043,56 @@
 | 2828 | 审核修正（review193-7）：在留期限未知时按可能区间核对みなし许可届满日，补法定上限前后返日的问卷、评估和分享回读回归。 | `packages/engine/{src/japan.ts,test/japan-full.test.ts}`、`apps/web/test/japan-questionnaire.test.tsx`、`docs/pending-details.md`、任务 193 报告 |
 | 2829 | 审核修正（review193-8）：确认因新冠在许可届满后持有效签证返日时，永住评估以返日补足留空的重新上陆日，补双语提示和两种分享回读回归。 | `packages/engine/src/japan.ts`、`apps/web/{i18n/countries/japan-form.ts,lib/japan-fields.ts,test/japan-questionnaire.test.tsx}`、`docs/pending-details.md`、任务 193 报告 |
 | 2830 | 审核修正（review193-9）：在同趟行程中共用由持有效签证返日确认补足的重新上陆日，永住保留连续在留拟制，归化从实际返日重算，补两种分享入口及同趟再入国结果的回归。 | `packages/engine/{src/{index,japan,japan-full}.ts,test/japan-full.test.ts}`、`apps/web/{i18n/countries/japan-form.ts,lib/japan-draft.ts,test/japan-questionnaire.test.tsx}`、`docs/pending-details.md`、任务 193 报告 |
+## 2026-12-03 任务 191
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 2780 | 实现 Skilled Worker 英国出生子女在主申请人定居后申请的资格与证据，以及 row E 的过渡截止、一般薪资与普通 going rate 表。扩展双语问卷、旧档与分享验证。 | 英国现行规则引擎、政策参数与全国薪级数据、英国问卷和分享、PD-055 / PD-080 / PD-625 / PD-626、任务 191 报告 |
+| 2781 | 审核修正（review191-1）：在递交日步骤复核英国出生子女和 Row E 的带日期答项；按合格期内可能适用的 Tier 2 记录区分缺答与否，补双语复工薪资提示、旧草稿及分享回归。 | 英国问卷与双语提示、英国现行规则及政策参数、Web 和引擎回归、SRC-792、PD-626、任务 191 报告 |
+| 2782 | 审核修正（review191-2）：对可能改变 Row E 薪资结论的许可询问 HC 813 保留申请，统一评估、问卷及分享，补支付周期休假提示和空白问卷回归。 | 英国工签薪资引擎和参数、问卷及分享、Web 和引擎回归、SRC-050／SRC-792、PD-626、任务 191 报告 |
+| 2783 | 审核修正（review191-3）：用 SOC 2010／2020 对照筛查保留申请，分别核实历史工作与当前 going rate。覆盖 Row E 工时折算后由通过变失败的情形，并按检查比较缺答影响。重放主线旧草稿与旧分享。 | 英国工签薪资引擎、问卷和双语提示、Web 和引擎回归、SRC-004／SRC-792、PD-626、任务 191 报告 |
+
+## 2026-12-04 任务 191
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 2784 | 审核修正（review191-4）：按合格期内的许可与历史担保筛查 Row E，当前 SOC 用于选 going rate。回归覆盖研发经理换码、其他未列入过渡表的 SOC、缺答、明确答否和证据齐全。重放主线旧草稿与旧分享，更新实质缺答的评估基线，并保留英国游戏已有评估。 | 英国工签薪资引擎、Web 与引擎回归、旧草稿和分享样例及基线、政策示例与审阅材料、英国游戏适配和测试、SRC-004／SRC-017／SRC-792、PD-626、任务 191 报告 |
+| 2785 | 审核修正（review191-5）：分别筛查一般薪资与 going rate。普通高薪问卷无需补答，低于 Row E 一般门槛的兼职仍按实际担保工时核对 going rate。回放主线旧草稿、旧链接及 Skilled Worker 游戏存档与结局链接。 | 英国工签薪资引擎、Web 与引擎回归、政策示例及基线、SRC-004／SRC-017／SRC-792、PD-626、任务 191 报告 |
+| 2786 | 审核修正（review191-6）将 Tier 2 保留申请改为首段关闭后许可的可选答项。普通工签缺答沿用原结论；已知 Tier 2 担保才出现 Row E，going rate 使用全部工时。验证空白问卷、旧草稿及分享回读，撤回基线使用的预填否。 | 英国工签薪资、问卷与分享、Web 和引擎回归、英国游戏与政策示例、PD-626、任务 191 报告 |
+| 2787 | 审核修正（review191-7）按 HC 813 区分实际递交与 CoS 签发。关闭日生效许可按保留申请答项判断，CoS 仅用于筛题。补关闭日、旧 CoS、明确答否的链接回读及主线旧档回归。 | 英国工签 Row E 引擎、双语提示、Web 与引擎回归、契约、PD-626、任务 191 报告 |
+
+## 2026-12-03 任务 190
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 2760 | 实现 PD-075 的五年伴侣定居供养与住宿检查。按决定日 Income Support 费率计算，按递交日采用财务及住宿确认，保留带日期的双语问卷答项。登记 SRC-780 至 SRC-783 与 PD-620 至 PD-622，补旧档和分享回归。 | `packages/engine/src/rules/current-law/`、`packages/policy-data/src/parameters/uk-family-maintenance.ts`、`apps/web/app/uk/simulate/`、`apps/web/lib/{questionnaire,uk-draft}.ts`、双语文案、引擎及 Web 测试、`docs/{SOURCES,pending-details}.md`、`docs/tasks/reports/190-uk-family-maintenance.md` |
+| 2761 | 审核修正（review190-1）：普通财务达标时仍识别本次递交的住宿答否。指定福利分支优先识别证据和住宿答否；问卷和分享按当日许可及实际使用的答项处理。补全第三方资助例外提示、severe disability premium 互斥校验和回归用例。 | `packages/engine/src/{index.ts,rules/current-law/family*.ts}`、`packages/engine/test/current-law-routes.test.ts`、`apps/web/app/uk/simulate/steps/{benefits,family-maintenance}.tsx`、`apps/web/{i18n,lib/questionnaire.ts,test}`、`docs/{SOURCES,pending-details}.md`、任务 190 报告 |
+| 2762 | 审核修正（review190-1）：当前仍适用五年伴侣指定福利路径时，分享保留整组改期供养答项及绑定递交日。引擎按日期判断有效性，补链接回读、改回原日及路径不适用回归。 | `packages/engine/src/rules/current-law/family.ts`、`apps/web/test/share.test.ts`、`docs/tasks/reports/190-uk-family-maintenance.md` |
+| 2763 | 审核修正（review190-2）：指定福利适用时始终询问供养金额，作答自动绑定递交日，最后一步就地补答或重新确认。分享省略本次未采用的答项。补双语学习津贴提示和按问卷顺序的回归。 | 英国供养引擎、问卷及双语文案、供养参数、Web 和引擎测试、`docs/{SOURCES,pending-details}.md`、任务 190 报告 |
+| 2764 | 审核修正（review190-2）：五年伴侣指定福利路径仍适用时，改期分享保留整组供养答项及原绑定递交日。恢复链接回读、改回原日及路径过滤的回归。 | `packages/engine/src/rules/current-law/family.ts`、`apps/web/test/share.test.ts`、`docs/tasks/reports/190-uk-family-maintenance.md` |
+| 2765 | 审核修正（review190-3）：把供养决定日的先后校验移到递交日步骤，复用就地补答。补回溯申请、错误先后纠正和草稿及分享回读的回归。 | `apps/web/lib/questionnaire.ts`、`apps/web/test/{current-law-inputs.test.tsx,share.test.ts}` |
+| 2766 | 审核修正（review190-3）：按 SRC-053 ¶10(g)(ii) 补充已支付学习补助或津贴的个人银行流水双语提示。 | `apps/web/app/uk/simulate/steps/family-maintenance.tsx`、`apps/web/i18n/{en,zh-CN}.ts`、`apps/web/test/current-law-inputs.test.tsx`、`docs/SOURCES.md`、任务 190 报告 |
+| 2767 | 审核修正（review190-4）：递交日只校验供养口径采用的决定日。普通财务达标且已有绑定答项时，住宿待确认或绑定日期不符为 UNKNOWN。覆盖按步骤填写、日期切换、分享回读和旧档兼容。 | `apps/web/lib/questionnaire.ts`、`apps/web/test/{current-law-inputs.test.tsx,share.test.ts}`、`packages/engine/src/{index.ts,rules/current-law/family*.ts}`、`packages/engine/test/current-law-routes.test.ts`、`docs/pending-details.md`（PD-622）、任务 190 报告 |
+| 2768 | 审核修正（review190-5）：首次提交适用的供养题组时，全部留空也记录绑定递交日。住宿待确认在本机及分享回读时均为 UNKNOWN，旧档继续按既有规则读取。补问卷顺序回归。 | `apps/web/app/uk/simulate/form-kit.tsx`、`apps/web/test/current-law-inputs.test.tsx`、`docs/pending-details.md`（PD-622）、任务 190 报告 |
+| 2769 | 审核修正（review190-6）：供养决定日早于递交日时显示专用双语错误，并覆盖申请人及主申请人改期时的字段文案。 | `apps/web/lib/questionnaire.ts`、`apps/web/i18n/{en,zh-CN}.ts`、`apps/web/test/current-law-inputs.test.tsx`、任务 190 报告 |
+## 2026-12-03 任务 192
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 2800 | 启用 Proclamation 10949 期间的领事移民签发检查，按最早可能核准日切换到 10998，核对国别、例外和个案豁免。 | 美国参数、入境引擎、问卷与分享测试，SRC-281／795、PD-236／630 |
+| 2801 | 按历史版本评估 INA § 212(e) 的项目范围、居住及豁免证据，按阶段和日期使用户确认。 | 美国历史居住引擎、参数、问卷与分享测试，SRC-796–804、PD-526 |
+| 2802 | 登记原文快照与测试证据，更新美国政策页的来源链接基线。 | `apps/web/lib/{source-pages,sources,united-states-policy}.ts`、来源链接基线、任务 192 报告 |
+| 2803 | 审核修正（review192-1）按 10949 §4(a) 判定生效日范围，签发日期未定时同时评估切换日前后的公告。 | 美国入境引擎、问卷和测试、SRC-281、PD-236／630 |
+| 2804 | 审核修正（review192-1）历史 212(e) 已排除全部适用事由时，问卷和分享省略该阶段的居住证据。 | 美国历史居住引擎、Web 阶段回归 |
+| 2805 | 审核修正（review192-1）普通链接回读拒绝新增枚举的空串，保留缺答语义。 | 美国草稿校验、字段元数据、Web 分享回归 |
+| 2806 | 审核修正（review192-1）补齐 SRC-802 的三份原文入口，登记多元化移民过渡例外及覆盖限制。 | 美国来源参数与链接基线、SRC-802／810、PD-526、任务 192 报告 |
+
+## 2026-12-04 任务 192
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 2807 | 审核修正（review192-2）按 37 FR 8117 校正首版技能清单生效日，核对生效前后的引擎、问卷与分享。 | 美国历史居住参数与引擎、问卷、来源链接和测试、SRC-802 |
+| 2808 | 审核修正（review192-2）按 10998 §6(a) 处理生效日范围，单独及双版评估一致。 | 美国入境引擎、问卷和测试、PD-235／630 |
+| 2809 | 审核修正（review192-2）签发日期未定且下界早于 10949 时，比较无公告及 10949 条件。 | 美国入境引擎、政策页和测试、PD-236、任务 192 报告 |
+| 2810 | 审核修正（review192-3）按可能签发区间逐版评估公告，共用问卷与分享判断，并验证塞内加尔三时段回读。 | 美国入境引擎、引擎与 Web 测试、PD-236、任务 192 报告 |
+| 2811 | 审核修正（review192-4）统一领馆日期的双语标签、提示和日期错误文案，说明裁决与签发共用一个日期。 | 美国问卷、对比页、双语文案与 Web 测试、任务 192 报告 |

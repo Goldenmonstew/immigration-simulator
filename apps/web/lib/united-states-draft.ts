@@ -220,7 +220,11 @@ function checkFields(
     const id = `${prefix}-${field.name}`;
     const value = record[field.name];
     if (value === undefined || value === '') {
-      if (!submitting) continue;
+      if (
+        !submitting &&
+        !(field.type === 'choice' && field.rejectEmpty && value === '')
+      )
+        continue;
       if (value === '') errors[id] = 'us.error.entered';
       else if (isRequired(field, draft) && field.type === 'group') {
         for (const child of field.fields)
