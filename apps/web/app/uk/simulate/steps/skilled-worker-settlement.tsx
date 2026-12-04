@@ -218,7 +218,11 @@ export function SkilledWorkerRowEFields({
           'swRowE.qualifying',
           evidence?.qualifying,
           (qualifying) => patch({ qualifying }),
-          t('swRowE.qualifyingHint')
+          t(
+            fields.retainedTier2Grants.size || fields.retainedTier2Unconfirmed
+              ? 'swRowE.retainedQualifyingHint'
+              : 'swRowE.qualifyingHint',
+          )
             .replace('{date}', date)
             .replace(
               '{codes}',

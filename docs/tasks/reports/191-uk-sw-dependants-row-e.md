@@ -99,3 +99,31 @@
 ### 4. 发现与设计说明
 
 - 许可起止日无法证明历史申请日期及当时受担保的 SOC 2010，具体证据仍由当事人核实。新题按本轮限定的 SOC 和薪资范围触发。绑定递交日的既有答项继续随链接携带确认日期。新题记录的是单段许可的获批依据，随改期重新筛选，离开评估范围后其答案仍保存在本机。
+
+## 审核修正（review191-3）
+
+### 1. 做了什么
+
+建议的 commit 为 `Fix: 修正保留申请的历史职业筛查与 Row E 工时比较（review191-3）`。
+
+- 依 SRC-792 Implementation（PDF 物理 pp. 4–5）、SRC-004 SW 21.1–21.2、SW 24.3 row E 与 SRC-008 CR 1.1，沿用对合格期内主申请人许可的筛查。当前 SOC 命中历史清单或可经 SRC-004 SW 14.5(c) 的已有对照映射到清单时，可询问关闭前递交的保留申请。确认获批依据后另问合格期内是否有清单所列的历史 Tier 2 (General) 担保工作。已有带日期的 `qualifying` 记录这一确认，`transitionSoc` 继续记录过渡表所需的连续担保。
+- 按 SRC-004 SW 24.3、SW 24.4(a)、SW 14.4 和 SRC-017 Tables 2–5，确认 Row E 适用后用当前职业查表并按实际工时折算。A–D 与 Row E 任一方向的薪资差异都能触发筛查。缺答且结论可能变化的检查为 `UNKNOWN`，已有资料给出相同结论的检查沿用 A–D。问卷和分享共用引擎筛查。选择否时保留本机的旧证据。
+- 建议一并提交 `packages/engine/src/rules/current-law/skilled-worker{,-row-e}.ts`、`packages/engine/test/skilled-worker-settlement-191.test.ts`、`apps/web/app/uk/simulate/steps/skilled-worker-settlement.tsx`、`apps/web/i18n/{en,zh-CN}.ts`、`apps/web/test/uk-sw-settlement-191.test.tsx`、`apps/web/test/fixtures/uk-task191-main-inputs.json`、`docs/{SOURCES,contracts,pending-details}.md`、`PROGRESS.md`（2783）和本报告。
+
+### 2. 怎么验证的
+
+- 从空白问卷及引擎复现两例。历史 SOC 2010 2119 可映射到当前 SOC 2020 2162，按当前职业每周 27 小时折算到 £26,928，两项检查通过。当前 SOC 2114、年薪 £43,000、每周 40 小时的样例在 A–D 两项通过，确认 Row E 后一般薪资仍通过，going rate 门槛约 £44,266.67，检查失败。补测两项都相同和仅一项有差异的情况，以及从缺答到答否或答是、改期和链接回读。
+- 用 `origin/main`（`1d5f9c96`）实际重生原五组和新增六组旧草稿、旧链接及双语评估。原五组链接及评估指纹可重现。当前回归逐一重放 11 组，核对不受影响情形的完整评估，以及可能受 Row E 影响情形的两项薪资状态。明确有关闭后 CoS、当前职业无可用对照及关闭后年薪低于 Row E 门槛的样例均无新增保留申请题。
+- `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 通过，共 12,947 项通过、1 项跳过。现有评估和游戏快照无需更新。
+- `pnpm build` 通过，生成 84 个静态页面，确认英国问卷、结果页和政策页 HTML 均已生成。`git diff --check` 和 `node scripts/check-sensitive.mjs --all` 通过。
+- 回读 SRC-004 SW 14.4、SW 14.5(c) 和 SW 24.3–24.4、SRC-017 Table 2 的两个回归职业 going rate 及 SRC-792 PDF 物理 pp. 4–5。SRC-017、SRC-791 和 SRC-792 的 SHA-256 均与登记值一致。
+
+### 3. 没做或没验证的
+
+- 浏览器视觉验收、e2e、暂存、commit 和 push 由统筹处理。复用已归档官方快照。
+
+### 4. 发现与设计说明
+
+- 职业已变动、现有 SOC 对照无法从当前职业识别的保留申请仍须按历史担保记录核实，已更新 PD-626。确认属于保留申请后仍须独立核对历史职业。
+- 合格期内无 CoS 日期的关闭后许可仍可能触发筛查。取消 A–D 必须失败的限制后，原来薪资通过的 `new-worker` 和 `later-grant-with-new-cos` 样例也属于此情形，后者的最新一段许可缺 CoS 日期。已有证据可排除保留申请的对照样例输出一致。
+- 沿用任务 189 的分享设计。有效路径的带日期答项随链接保留绑定日期，改期由引擎重新判断；回到原日期时链接与本机草稿得到相同结论。

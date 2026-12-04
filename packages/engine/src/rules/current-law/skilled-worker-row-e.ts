@@ -20,6 +20,21 @@ const cutoff = cl.values.skilledWorkerTier2SalaryTransitionBefore.value;
 const closure = cl.values.skilledWorkerTier2ClosureDate.value;
 const asheTables = ['2', '2aa', '2a'];
 
+/** Screen with the current SOC. The applicant confirms the actual historical
+ * sponsorship separately under SW 24.3 row E. */
+export function couldMatchRowEOccupation(soc: string | undefined) {
+  const historicalCodes: readonly string[] =
+    cl.values.skilledWorkerSettlementRowEOccupations.value;
+  return (
+    soc !== undefined &&
+    (historicalCodes.includes(soc) ||
+      skilledWorkerTier2TransitionRates.rows.some(
+        ({ previousSoc, currentSocs }) =>
+          historicalCodes.includes(previousSoc) && currentSocs.includes(soc),
+      ))
+  );
+}
+
 export function rowEFields(
   timeline: PersonTimeline,
   episode: ImmigrationEpisode,
@@ -80,13 +95,17 @@ export function rowEFields(
   const retainedTier2Unconfirmed =
     !confirmedRetained &&
     retained.some((grant) => grant.retainedTier2Application === undefined);
+  const datedEvidence = skilledWorkerRowE?.date === date || carriesNo;
   const applies = materialRetained
-    ? confirmedRetained || qualifyingNo
+    ? confirmedRetained ||
+      qualifyingNo ||
+      // Previously supplied evidence can resolve a comparison even if the
+      // grant question is now unanswered. Keep it editable and shareable.
+      (retainedTier2Unconfirmed &&
+        datedEvidence &&
+        skilledWorkerRowE?.qualifying === true)
     : legacy.length > 0;
-  const confirmed =
-    applies && (skilledWorkerRowE?.date === date || carriesNo)
-      ? skilledWorkerRowE
-      : undefined;
+  const confirmed = applies && datedEvidence ? skilledWorkerRowE : undefined;
   const qualifying = confirmed?.qualifying === true;
   const rates = qualifying ? qualifiesForTransitionTable(socCode, date) : [];
   const national = !qualifying

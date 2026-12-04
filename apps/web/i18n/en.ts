@@ -47,6 +47,8 @@ export const en: Record<keyof typeof zhCN, string> = {
     'Does the settlement qualifying period include sponsored Tier 2 (General) work in a listed occupation?',
   'swRowE.qualifyingHint':
     'For filing on {date}, check the five-year qualifying period. The SOC 2010 codes are {codes}.',
+  'swRowE.retainedQualifyingHint':
+    'For filing on {date}, check the occupation in the Tier 2 (General) sponsorship records for the five-year qualifying period. Use the historical SOC 2010 code. The listed codes are {codes}.',
   'swRowE.transition':
     'Last Tier 2 (General) occupation held continuously under sponsorship (SW 14.5(c))',
   'swRowE.transitionHint':

@@ -24,7 +24,11 @@ import type { Lang } from '../../rule';
 import { gbp } from '../es-contribution';
 import { clEnglish, clKol } from './english';
 import { skilledWorkerChildBirth } from './skilled-worker-child-birth';
-import { filterRowEEvidence, rowEFields } from './skilled-worker-row-e';
+import {
+  couldMatchRowEOccupation,
+  filterRowEEvidence,
+  rowEFields,
+} from './skilled-worker-row-e';
 import {
   childFiling,
   jointApplication,
@@ -357,21 +361,25 @@ function missingRowE(
   current: ImmigrationEpisode,
   fields: ReturnType<typeof rowEFields>,
   status: RuleResult['status'],
+  rowE: RuleResult | undefined,
 ): RuleResult | undefined {
   const L = textFor(ctx);
-  if (fields.retainedTier2Unconfirmed && status === 'FAIL') {
+  if (fields.retainedTier2Unconfirmed) {
+    if (status === (rowE?.status ?? 'UNKNOWN')) return undefined;
     return {
       status: 'UNKNOWN',
       explanation: L(
         '请确认合格期内的许可是否基于关闭前递交的 Tier 2 (General) 申请获批。',
         'Confirm whether a permission in the qualifying period was granted on a Tier 2 (General) application made before the route closed.',
       ),
-      sources: rowEHistorySources,
+      sources: [
+        ...rowEHistorySources,
+        { srcId: 'SRC-004', locator: 'SW 14.4, SW 14.5(c), SW 24.4(a)' },
+      ],
     };
   }
   if (
     status === 'UNKNOWN' ||
-    (fields.retainedTier2Grants.size > 0 && status !== 'FAIL') ||
     !fields.applies ||
     fields.confirmed?.qualifying === false
   )
@@ -590,23 +598,34 @@ type SalaryFacts = NonNullable<ReturnType<typeof settlementSalaryRows>>;
 
 function settlementRowE(ctx: RuleContext, facts: SalaryFacts) {
   const { current } = facts;
-  return rowEFields(
+  const fields = rowEFields(
     ctx.timeline,
     current,
     ctx.simulationDate,
     () =>
-      cl.values.skilledWorkerSettlementRowEOccupations.value.some(
-        (soc) => soc === current.socCode,
-      ) &&
+      couldMatchRowEOccupation(current.socCode) &&
       current.salary !== undefined &&
       // After the allowance transition, eligible pay cannot exceed the
-      // sponsored gross salary. Row E still needs its own pay evidence.
+      // sponsored gross salary. Below the Row E floor, both paths fail the
+      // general threshold. Otherwise hours, eligible pay and pay periods can
+      // change either result, even when the ordinary rows pass.
       (ctx.simulationDate <
         cl.values.skilledWorkerTier2SalaryTransitionBefore.value ||
-        current.salary >= cl.values.skilledWorkerSettlementSalaryRowE.value) &&
-      (ordinarySalary(ctx, facts).status === 'FAIL' ||
-        ordinaryGoingRate(ctx, facts).status === 'FAIL'),
+        current.salary >= cl.values.skilledWorkerSettlementSalaryRowE.value),
   );
+  if (fields.retainedTier2Unconfirmed && fields.qualifying) {
+    const salary = ordinarySalary(ctx, facts).status;
+    const going = ordinaryGoingRate(ctx, facts).status;
+    if (
+      salary !== 'UNKNOWN' &&
+      going !== 'UNKNOWN' &&
+      rowEStatus(ctx, facts, fields, false)?.status === salary &&
+      rowEStatus(ctx, facts, fields, true)?.status === going
+    ) {
+      return { ...fields, retainedTier2Grants: new Set<ImmigrationEpisode>() };
+    }
+  }
+  return fields;
 }
 
 export function skilledWorkerSettlementFields(
@@ -646,11 +665,13 @@ function settlementSalaryCheck(going: boolean) {
     }
     const fields = settlementRowE(ctx, facts);
     const rowE = rowEStatus(ctx, facts, fields, going);
-    if (rowE) return rowE;
+    if (rowE && !fields.retainedTier2Unconfirmed) return rowE;
     const ordinary = going
       ? ordinaryGoingRate(ctx, facts)
       : ordinarySalary(ctx, facts);
-    return missingRowE(ctx, facts.current, fields, ordinary.status) ?? ordinary;
+    return (
+      missingRowE(ctx, facts.current, fields, ordinary.status, rowE) ?? ordinary
+    );
   };
 }
 

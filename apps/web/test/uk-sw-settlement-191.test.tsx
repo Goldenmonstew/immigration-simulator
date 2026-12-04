@@ -294,9 +294,46 @@ function changeField(node: ReactNode, id: string, value: string): boolean {
   return false;
 }
 
-test.each(['2020-12-01', '2021-01-15'])(
-  'a blank questionnaire can confirm a retained Tier 2 grant starting %s',
-  (start) => {
+test.each([
+  {
+    start: '2020-12-01',
+    soc: '2114',
+    pay: 30000,
+    hours: 25,
+    ordinary: 'FAIL',
+    rowEGoing: 'PASS',
+    rate: 41500,
+  },
+  {
+    start: '2021-01-15',
+    soc: '2114',
+    pay: 30000,
+    hours: 25,
+    ordinary: 'FAIL',
+    rowEGoing: 'PASS',
+    rate: 41500,
+  },
+  {
+    start: '2021-01-15',
+    soc: '2162',
+    pay: 30000,
+    hours: 27,
+    ordinary: 'FAIL',
+    rowEGoing: 'PASS',
+    rate: 37400,
+  },
+  {
+    start: '2021-01-15',
+    soc: '2114',
+    pay: 43000,
+    hours: 40,
+    ordinary: 'PASS',
+    rowEGoing: 'FAIL',
+    rate: 41500,
+  },
+])(
+  'a blank questionnaire can confirm a retained Tier 2 grant ($start, SOC $soc, $hours hours)',
+  ({ start, soc, pay, hours, ordinary, rowEGoing, rate }) => {
     let draft = createDraft();
     const filing = '2026-12-03';
     const dispatch: FormKit['dispatch'] = (action) => {
@@ -315,8 +352,8 @@ test.each(['2020-12-01', '2021-01-15'])(
     for (const [field, value] of [
       ['from', start],
       ['to', '2027-01-01'],
-      ['soc', '2114'],
-      ['salary', '30000'],
+      ['soc', soc],
+      ['salary', String(pay)],
     ])
       expect(changeField(step(), `episode-0-${field}`, value)).toBe(true);
 
@@ -350,13 +387,13 @@ test.each(['2020-12-01', '2021-01-15'])(
     });
 
     expect(changeField(fields(), retained, 'no')).toBe(true);
-    expect(statuses()).toEqual(['FAIL', 'FAIL']);
+    expect(statuses()).toEqual([ordinary, ordinary]);
     expect(checks()[0]?.explanation).toContain('row C');
     const decodedNo = readBack(draft);
     expect(decodedNo.timeline.episodes[0].retainedTier2Application).toBe(false);
     expect(checks(decodedNo).map((check) => check?.status)).toEqual([
-      'FAIL',
-      'FAIL',
+      ordinary,
+      ordinary,
     ]);
     expect(changeField(fields(), retained, '')).toBe(true);
     expect(statuses()).toEqual(['UNKNOWN', 'UNKNOWN']);
@@ -364,31 +401,54 @@ test.each(['2020-12-01', '2021-01-15'])(
     expect(changeField(fields(), retained, 'yes')).toBe(true);
     expect(draft.timeline.episodes[0].skilledWorkerRowE).toBeUndefined();
     expect(statuses()).toEqual(['UNKNOWN', 'UNKNOWN']);
+    for (const locale of ['en', 'zh-CN'] as const) {
+      const html = renderToStaticMarkup(
+        <EpisodesStep form={form(draft, locale)} />,
+      );
+      expect(html).toContain(
+        locale === 'en' ? 'historical SOC 2010 code' : '当时的 SOC 2010 代码',
+      );
+      expect(html).not.toContain(`id="${prefix}-transition"`);
+    }
     for (const [field, value] of [
       ['qualifying', 'yes'],
-      ['weeklyHours', '25'],
-      ['eligiblePay', '30000'],
+      ['weeklyHours', String(hours)],
+      ['eligiblePay', String(pay)],
       ['periods', 'yes'],
     ])
       expect(changeField(fields(), `${prefix}-${field}`, value)).toBe(true);
-    expect(statuses()).toEqual(['PASS', 'PASS']);
+    expect(statuses()).toEqual(['PASS', rowEGoing]);
     expect(checks()[0]?.explanation).toContain('SW 24.3 row E');
+    const prorated = rate * (hours / cl.values.goingRateWeeklyHours.value);
+    expect(checks()[1]?.explanation).toContain(
+      `£${prorated.toLocaleString('en-GB')}`,
+    );
     const shared = readBack(draft);
     expect(shared.timeline.episodes[0].retainedTier2Application).toBe(true);
     expect(checks(shared).map((check) => check?.status)).toEqual([
       'PASS',
-      'PASS',
+      rowEGoing,
     ]);
 
     dispatch({ type: 'date', date: '2026-12-15' });
     expect(statuses()).toEqual(['UNKNOWN', 'UNKNOWN']);
     expect(draft.timeline.episodes[0].retainedTier2Application).toBe(true);
     expect(draft.timeline.episodes[0].skilledWorkerRowE?.date).toBe(filing);
+    const movedFromLink = readBack(draft);
+    expect(checks(movedFromLink).map((check) => check?.status)).toEqual([
+      'UNKNOWN',
+      'UNKNOWN',
+    ]);
+    movedFromLink.simulationDate = filing;
+    expect(checks(movedFromLink).map((check) => check?.status)).toEqual([
+      'PASS',
+      rowEGoing,
+    ]);
     dispatch({ type: 'date', date: filing });
-    expect(statuses()).toEqual(['PASS', 'PASS']);
+    expect(statuses()).toEqual(['PASS', rowEGoing]);
 
     expect(changeField(fields(), `${prefix}-qualifying`, 'no')).toBe(true);
-    expect(statuses()).toEqual(['FAIL', 'FAIL']);
+    expect(statuses()).toEqual([ordinary, ordinary]);
     expect(renderToStaticMarkup(<EpisodesStep form={kit()} />)).not.toContain(
       `id="${retained}"`,
     );
@@ -407,10 +467,10 @@ test.each([
     visible: true,
   },
   {
-    name: 'both ordinary checks pass',
+    name: 'ordinary checks pass but the Row E hours and pay are not known',
     date: '2026-12-03',
     salary: 55000,
-    visible: false,
+    visible: true,
   },
   {
     name: 'pay is below the Row E floor',
@@ -432,7 +492,13 @@ test.each([
   },
   { name: 'SOC is absent', date: '2026-12-03', soc: '', visible: false },
   {
-    name: 'SOC is outside the requested list',
+    name: 'current SOC maps to a historical code on the list',
+    date: '2026-12-03',
+    soc: '2162',
+    visible: true,
+  },
+  {
+    name: 'current SOC is neither listed nor mapped',
     date: '2026-12-03',
     soc: '2134',
     visible: false,
@@ -519,6 +585,72 @@ test.each([
         },
       }),
     ).toBeUndefined();
+  },
+);
+
+test.each([
+  {
+    salary: 43000,
+    eligiblePay: 43000,
+    hours: 37.5,
+    expected: ['PASS', 'PASS'],
+  },
+  {
+    salary: 30000,
+    eligiblePay: 24000,
+    hours: 37.5,
+    expected: ['FAIL', 'FAIL'],
+  },
+  {
+    salary: 43000,
+    eligiblePay: 43000,
+    hours: 40,
+    expected: ['PASS', 'UNKNOWN'],
+  },
+  {
+    salary: 30000,
+    eligiblePay: 30000,
+    hours: 37.5,
+    expected: ['UNKNOWN', 'FAIL'],
+  },
+])(
+  'unanswered retained application changes only checks that disagree ($salary, $eligiblePay, $hours)',
+  ({ salary, eligiblePay, hours, expected }) => {
+    const draft = basic();
+    draft.simulationDate = '2026-12-03';
+    draft.timeline.episodes = [
+      {
+        route: 'SKILLED_WORKER',
+        role: 'MAIN',
+        validFrom: '2021-01-15',
+        validTo: '2027-01-01',
+        socCode: '2114',
+        salary,
+        skilledWorkerRowE: {
+          date: draft.simulationDate,
+          qualifying: true,
+          eligiblePay,
+          weeklyHours: hours,
+          payPeriodsMet: true,
+        },
+      },
+    ];
+    const shown = expected.includes('UNKNOWN');
+    expect(
+      salaryFields(draft).includes('episode-0-row-e-retained-application'),
+    ).toBe(shown);
+    expect(salaryFields(draft)).toContain('episode-0-row-e-weeklyHours');
+    const shared = readBack(draft);
+    expect(shared.timeline.episodes[0].skilledWorkerRowE).toEqual(
+      draft.timeline.episodes[0].skilledWorkerRowE,
+    );
+    for (const input of [draft, shared]) {
+      expect(
+        ['CL-SW-SALARY', 'CL-SW-GOING-RATE'].map(
+          (id) => getCheck(input, id)?.status,
+        ),
+      ).toEqual(expected);
+    }
   },
 );
 
@@ -758,7 +890,13 @@ test.each(legacy.cases)(
 
     const legacyPossible =
       name === 'tier2-still-in-window' || name === 'later-grant-with-old-cos';
-    const retainedPossible = name === 'tier2-outside-window';
+    const retainedPossible = [
+      'tier2-outside-window',
+      'new-worker',
+      'later-grant-with-new-cos',
+      'retained-mapped-soc',
+      'ordinary-passes-retained-possible',
+    ].includes(name);
     for (const locale of ['en', 'zh-CN'] as const) {
       for (const draft of [local, shared]) {
         const index = draft.timeline.episodes.length - 1;

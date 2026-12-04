@@ -445,6 +445,69 @@ describe('SW 24.3 row E salary', () => {
   });
 
   test.each([
+    {
+      socCode: '2162',
+      pay: 30000,
+      hours: 27,
+      ordinary: 'FAIL',
+      rowEGoing: 'PASS',
+    },
+    {
+      socCode: '2114',
+      pay: 43000,
+      hours: 40,
+      ordinary: 'PASS',
+      rowEGoing: 'FAIL',
+    },
+  ])(
+    'retained permission and listed Tier 2 work are independent of the current SOC rate ($socCode)',
+    ({ socCode, pay, hours, ordinary, rowEGoing }) => {
+      const prior: ImmigrationEpisode = {
+        ...tier2,
+        validFrom: '2021-01-15',
+        validTo: '2022-12-31',
+      };
+      const current: ImmigrationEpisode = {
+        ...tier2,
+        validFrom: '2023-01-01',
+        validTo: '2027-01-01',
+        sponsorshipCertificateDate: '2022-12-01',
+        socCode,
+        salary: pay,
+        skilledWorkerRowE: {
+          date: filing,
+          qualifying: true,
+          eligiblePay: pay,
+          weeklyHours: hours,
+          payPeriodsMet: true,
+        },
+      };
+      const ctx = {
+        simulationDate: filing,
+        locale: 'en' as const,
+        timeline: timeline({ episodes: [prior, current] }),
+      };
+      const statuses = () =>
+        [clSwSalary, clSwGoingRate].map((rule) => runRule(rule, ctx).status);
+      expect(statuses()).toEqual([
+        ordinary === 'PASS' ? 'PASS' : 'UNKNOWN',
+        'UNKNOWN',
+      ]);
+
+      prior.retainedTier2Application = false;
+      expect(statuses()).toEqual([ordinary, ordinary]);
+      prior.retainedTier2Application = true;
+      expect(statuses()).toEqual(['PASS', rowEGoing]);
+
+      current.skilledWorkerRowE!.qualifying = undefined;
+      current.skilledWorkerRowE!.transitionSoc = '2119';
+      expect(statuses()).toEqual(['UNKNOWN', 'UNKNOWN']);
+      current.skilledWorkerRowE!.qualifying = false;
+      expect(statuses()).toEqual([ordinary, ordinary]);
+    },
+  );
+
+  test.each([
     ['overlapping Tier 2', [tier2], 'UNKNOWN'],
     [
       'Tier 2 now outside the window',
