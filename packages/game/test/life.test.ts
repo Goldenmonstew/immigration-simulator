@@ -29,6 +29,7 @@ import {
   talk,
   tick,
   townsfolk,
+  ukGameDraft,
   water,
 } from '../src';
 import type { Channel, GameEvent, GameState, Npc, PlaceId } from '../src';
@@ -437,7 +438,7 @@ describe('actual travel, interrupted travel and financial boundaries', () => {
       );
       expect(state.result).toEqual(
         evaluate({
-          timeline: state.timeline,
+          timeline: ukGameDraft(state).timeline,
           simulationDate: state.date,
           locale: state.locale,
         }),

@@ -1,0 +1,879 @@
+{
+  "originMain": "c5329b1a",
+  "cases": [
+    {
+      "name": "new-worker",
+      "raw": {
+        "version": 1,
+        "step": 8,
+        "completed": true,
+        "simulationDate": "2026-12-03",
+        "screening": {
+          "criminality": "no",
+          "breach": "no",
+          "debt": "no"
+        },
+        "timeline": {
+          "dateOfBirth": "1985-01-01",
+          "nationality": "IND",
+          "episodes": [
+            {
+              "route": "SKILLED_WORKER",
+              "role": "MAIN",
+              "validFrom": "2023-01-01",
+              "validTo": "2029-11-30",
+              "socCode": "2114",
+              "salary": 55000
+            }
+          ],
+          "absences": [],
+          "incomeYears": [],
+          "benefits": [],
+          "relationships": [],
+          "criminalRecord": [],
+          "immigrationBreaches": [],
+          "english": {
+            "cefrLevel": "B2"
+          },
+          "lifeInTheUk": {
+            "passed": true
+          }
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoidWsiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo4LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMi0wMyIsInNjcmVlbmluZyI6eyJjcmltaW5hbGl0eSI6Im5vIiwiYnJlYWNoIjoibm8iLCJkZWJ0Ijoibm8ifSwidGltZWxpbmUiOnsiZGF0ZU9mQmlydGgiOiIxOTg1LTAxLTAxIiwibmF0aW9uYWxpdHkiOiJJTkQiLCJlcGlzb2RlcyI6W3sicm91dGUiOiJTS0lMTEVEX1dPUktFUiIsInJvbGUiOiJNQUlOIiwidmFsaWRGcm9tIjoiMjAyMy0wMS0wMSIsInZhbGlkVG8iOiIyMDI5LTExLTMwIiwic29jQ29kZSI6IjIxMTQiLCJzYWxhcnkiOjU1MDAwfV0sImFic2VuY2VzIjpbXSwiaW5jb21lWWVhcnMiOltdLCJiZW5lZml0cyI6W10sInJlbGF0aW9uc2hpcHMiOltdLCJjcmltaW5hbFJlY29yZCI6W10sImltbWlncmF0aW9uQnJlYWNoZXMiOltdLCJlbmdsaXNoIjp7ImNlZnJMZXZlbCI6IkIyIn0sImxpZmVJblRoZVVrIjp7InBhc3NlZCI6dHJ1ZX19fX0",
+      "expected": {
+        "en": {
+          "fingerprint": "24950be9c19ec2103dcf0da1441a634d598b2b4e8e36a187fc726875840f9f3b",
+          "statuses": [
+            "MET"
+          ]
+        },
+        "zh-CN": {
+          "fingerprint": "2975bff0b325f477653b33106d810c7e681095aa754f723b2e010b8d27abea55",
+          "statuses": [
+            "MET"
+          ]
+        }
+      }
+    },
+    {
+      "name": "tier2-outside-window",
+      "raw": {
+        "version": 1,
+        "step": 8,
+        "completed": true,
+        "simulationDate": "2026-12-03",
+        "screening": {
+          "criminality": "no",
+          "breach": "no",
+          "debt": "no"
+        },
+        "timeline": {
+          "dateOfBirth": "1985-01-01",
+          "nationality": "IND",
+          "episodes": [
+            {
+              "route": "SKILLED_WORKER",
+              "role": "MAIN",
+              "validFrom": "2020-11-15",
+              "validTo": "2021-12-02"
+            },
+            {
+              "route": "SKILLED_WORKER",
+              "role": "MAIN",
+              "validFrom": "2021-12-03",
+              "validTo": "2029-11-30",
+              "socCode": "2114",
+              "salary": 30000
+            }
+          ],
+          "absences": [],
+          "incomeYears": [],
+          "benefits": [],
+          "relationships": [],
+          "criminalRecord": [],
+          "immigrationBreaches": [],
+          "english": {
+            "cefrLevel": "B2"
+          },
+          "lifeInTheUk": {
+            "passed": true
+          }
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoidWsiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo4LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMi0wMyIsInNjcmVlbmluZyI6eyJjcmltaW5hbGl0eSI6Im5vIiwiYnJlYWNoIjoibm8iLCJkZWJ0Ijoibm8ifSwidGltZWxpbmUiOnsiZGF0ZU9mQmlydGgiOiIxOTg1LTAxLTAxIiwibmF0aW9uYWxpdHkiOiJJTkQiLCJlcGlzb2RlcyI6W3sicm91dGUiOiJTS0lMTEVEX1dPUktFUiIsInJvbGUiOiJNQUlOIiwidmFsaWRGcm9tIjoiMjAyMC0xMS0xNSIsInZhbGlkVG8iOiIyMDIxLTEyLTAyIn0seyJyb3V0ZSI6IlNLSUxMRURfV09SS0VSIiwicm9sZSI6Ik1BSU4iLCJ2YWxpZEZyb20iOiIyMDIxLTEyLTAzIiwidmFsaWRUbyI6IjIwMjktMTEtMzAiLCJzb2NDb2RlIjoiMjExNCIsInNhbGFyeSI6MzAwMDB9XSwiYWJzZW5jZXMiOltdLCJpbmNvbWVZZWFycyI6W10sImJlbmVmaXRzIjpbXSwicmVsYXRpb25zaGlwcyI6W10sImNyaW1pbmFsUmVjb3JkIjpbXSwiaW1taWdyYXRpb25CcmVhY2hlcyI6W10sImVuZ2xpc2giOnsiY2VmckxldmVsIjoiQjIifSwibGlmZUluVGhlVWsiOnsicGFzc2VkIjp0cnVlfX19fQ",
+      "expected": {
+        "en": {
+          "fingerprint": "3616e56c3b673615b4081647954b4774879dfdbf90c32d431cf208a1f8e883a3",
+          "statuses": [
+            "NOT_MET"
+          ]
+        },
+        "zh-CN": {
+          "fingerprint": "3074099b1a258efa7e461bf1c2e85909dda6d5f6e14817e225de68f6851c6367",
+          "statuses": [
+            "NOT_MET"
+          ]
+        }
+      }
+    },
+    {
+      "name": "tier2-still-in-window",
+      "raw": {
+        "version": 1,
+        "step": 8,
+        "completed": true,
+        "simulationDate": "2026-12-03",
+        "screening": {
+          "criminality": "no",
+          "breach": "no",
+          "debt": "no"
+        },
+        "timeline": {
+          "dateOfBirth": "1985-01-01",
+          "nationality": "IND",
+          "episodes": [
+            {
+              "route": "SKILLED_WORKER",
+              "role": "MAIN",
+              "validFrom": "2020-11-15",
+              "validTo": "2021-12-03"
+            },
+            {
+              "route": "SKILLED_WORKER",
+              "role": "MAIN",
+              "validFrom": "2021-12-04",
+              "validTo": "2029-11-30",
+              "socCode": "2114",
+              "salary": 30000
+            }
+          ],
+          "absences": [],
+          "incomeYears": [],
+          "benefits": [],
+          "relationships": [],
+          "criminalRecord": [],
+          "immigrationBreaches": [],
+          "english": {
+            "cefrLevel": "B2"
+          },
+          "lifeInTheUk": {
+            "passed": true
+          }
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoidWsiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo4LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMi0wMyIsInNjcmVlbmluZyI6eyJjcmltaW5hbGl0eSI6Im5vIiwiYnJlYWNoIjoibm8iLCJkZWJ0Ijoibm8ifSwidGltZWxpbmUiOnsiZGF0ZU9mQmlydGgiOiIxOTg1LTAxLTAxIiwibmF0aW9uYWxpdHkiOiJJTkQiLCJlcGlzb2RlcyI6W3sicm91dGUiOiJTS0lMTEVEX1dPUktFUiIsInJvbGUiOiJNQUlOIiwidmFsaWRGcm9tIjoiMjAyMC0xMS0xNSIsInZhbGlkVG8iOiIyMDIxLTEyLTAzIn0seyJyb3V0ZSI6IlNLSUxMRURfV09SS0VSIiwicm9sZSI6Ik1BSU4iLCJ2YWxpZEZyb20iOiIyMDIxLTEyLTA0IiwidmFsaWRUbyI6IjIwMjktMTEtMzAiLCJzb2NDb2RlIjoiMjExNCIsInNhbGFyeSI6MzAwMDB9XSwiYWJzZW5jZXMiOltdLCJpbmNvbWVZZWFycyI6W10sImJlbmVmaXRzIjpbXSwicmVsYXRpb25zaGlwcyI6W10sImNyaW1pbmFsUmVjb3JkIjpbXSwiaW1taWdyYXRpb25CcmVhY2hlcyI6W10sImVuZ2xpc2giOnsiY2VmckxldmVsIjoiQjIifSwibGlmZUluVGhlVWsiOnsicGFzc2VkIjp0cnVlfX19fQ",
+      "expected": {
+        "en": {
+          "fingerprint": "3616e56c3b673615b4081647954b4774879dfdbf90c32d431cf208a1f8e883a3",
+          "statuses": [
+            "NOT_MET"
+          ]
+        },
+        "zh-CN": {
+          "fingerprint": "3074099b1a258efa7e461bf1c2e85909dda6d5f6e14817e225de68f6851c6367",
+          "statuses": [
+            "NOT_MET"
+          ]
+        }
+      }
+    },
+    {
+      "name": "later-grant-with-old-cos",
+      "raw": {
+        "version": 1,
+        "step": 8,
+        "completed": true,
+        "simulationDate": "2026-12-03",
+        "screening": {
+          "criminality": "no",
+          "breach": "no",
+          "debt": "no"
+        },
+        "timeline": {
+          "dateOfBirth": "1985-01-01",
+          "nationality": "IND",
+          "episodes": [
+            {
+              "route": "SKILLED_WORKER",
+              "role": "MAIN",
+              "validFrom": "2021-12-03",
+              "validTo": "2025-12-02",
+              "sponsorshipCertificateDate": "2020-11-30"
+            },
+            {
+              "route": "SKILLED_WORKER",
+              "role": "MAIN",
+              "validFrom": "2025-12-03",
+              "validTo": "2029-11-30",
+              "socCode": "2114",
+              "salary": 55000
+            }
+          ],
+          "absences": [],
+          "incomeYears": [],
+          "benefits": [],
+          "relationships": [],
+          "criminalRecord": [],
+          "immigrationBreaches": [],
+          "english": {
+            "cefrLevel": "B2"
+          },
+          "lifeInTheUk": {
+            "passed": true
+          }
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoidWsiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo4LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMi0wMyIsInNjcmVlbmluZyI6eyJjcmltaW5hbGl0eSI6Im5vIiwiYnJlYWNoIjoibm8iLCJkZWJ0Ijoibm8ifSwidGltZWxpbmUiOnsiZGF0ZU9mQmlydGgiOiIxOTg1LTAxLTAxIiwibmF0aW9uYWxpdHkiOiJJTkQiLCJlcGlzb2RlcyI6W3sicm91dGUiOiJTS0lMTEVEX1dPUktFUiIsInJvbGUiOiJNQUlOIiwidmFsaWRGcm9tIjoiMjAyMS0xMi0wMyIsInZhbGlkVG8iOiIyMDI1LTEyLTAyIiwic3BvbnNvcnNoaXBDZXJ0aWZpY2F0ZURhdGUiOiIyMDIwLTExLTMwIn0seyJyb3V0ZSI6IlNLSUxMRURfV09SS0VSIiwicm9sZSI6Ik1BSU4iLCJ2YWxpZEZyb20iOiIyMDI1LTEyLTAzIiwidmFsaWRUbyI6IjIwMjktMTEtMzAiLCJzb2NDb2RlIjoiMjExNCIsInNhbGFyeSI6NTUwMDB9XSwiYWJzZW5jZXMiOltdLCJpbmNvbWVZZWFycyI6W10sImJlbmVmaXRzIjpbXSwicmVsYXRpb25zaGlwcyI6W10sImNyaW1pbmFsUmVjb3JkIjpbXSwiaW1taWdyYXRpb25CcmVhY2hlcyI6W10sImVuZ2xpc2giOnsiY2VmckxldmVsIjoiQjIifSwibGlmZUluVGhlVWsiOnsicGFzc2VkIjp0cnVlfX19fQ",
+      "expected": {
+        "en": {
+          "fingerprint": "aaf2533e13ba21d0bf1de7f194143b23bfb59b8eb7e98c4790b1f5fde1d103f0",
+          "statuses": [
+            "MET"
+          ]
+        },
+        "zh-CN": {
+          "fingerprint": "cc54d12d0a8df09522d06401419b1b8d03e8647a5c26c8f248d8494116b8410d",
+          "statuses": [
+            "MET"
+          ]
+        }
+      }
+    },
+    {
+      "name": "later-grant-with-new-cos",
+      "raw": {
+        "version": 1,
+        "step": 8,
+        "completed": true,
+        "simulationDate": "2026-12-03",
+        "screening": {
+          "criminality": "no",
+          "breach": "no",
+          "debt": "no"
+        },
+        "timeline": {
+          "dateOfBirth": "1985-01-01",
+          "nationality": "IND",
+          "episodes": [
+            {
+              "route": "SKILLED_WORKER",
+              "role": "MAIN",
+              "validFrom": "2021-12-03",
+              "validTo": "2025-12-02",
+              "sponsorshipCertificateDate": "2021-01-01"
+            },
+            {
+              "route": "SKILLED_WORKER",
+              "role": "MAIN",
+              "validFrom": "2025-12-03",
+              "validTo": "2029-11-30",
+              "socCode": "2114",
+              "salary": 55000
+            }
+          ],
+          "absences": [],
+          "incomeYears": [],
+          "benefits": [],
+          "relationships": [],
+          "criminalRecord": [],
+          "immigrationBreaches": [],
+          "english": {
+            "cefrLevel": "B2"
+          },
+          "lifeInTheUk": {
+            "passed": true
+          }
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoidWsiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo4LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMi0wMyIsInNjcmVlbmluZyI6eyJjcmltaW5hbGl0eSI6Im5vIiwiYnJlYWNoIjoibm8iLCJkZWJ0Ijoibm8ifSwidGltZWxpbmUiOnsiZGF0ZU9mQmlydGgiOiIxOTg1LTAxLTAxIiwibmF0aW9uYWxpdHkiOiJJTkQiLCJlcGlzb2RlcyI6W3sicm91dGUiOiJTS0lMTEVEX1dPUktFUiIsInJvbGUiOiJNQUlOIiwidmFsaWRGcm9tIjoiMjAyMS0xMi0wMyIsInZhbGlkVG8iOiIyMDI1LTEyLTAyIiwic3BvbnNvcnNoaXBDZXJ0aWZpY2F0ZURhdGUiOiIyMDIxLTAxLTAxIn0seyJyb3V0ZSI6IlNLSUxMRURfV09SS0VSIiwicm9sZSI6Ik1BSU4iLCJ2YWxpZEZyb20iOiIyMDI1LTEyLTAzIiwidmFsaWRUbyI6IjIwMjktMTEtMzAiLCJzb2NDb2RlIjoiMjExNCIsInNhbGFyeSI6NTUwMDB9XSwiYWJzZW5jZXMiOltdLCJpbmNvbWVZZWFycyI6W10sImJlbmVmaXRzIjpbXSwicmVsYXRpb25zaGlwcyI6W10sImNyaW1pbmFsUmVjb3JkIjpbXSwiaW1taWdyYXRpb25CcmVhY2hlcyI6W10sImVuZ2xpc2giOnsiY2VmckxldmVsIjoiQjIifSwibGlmZUluVGhlVWsiOnsicGFzc2VkIjp0cnVlfX19fQ",
+      "expected": {
+        "en": {
+          "fingerprint": "aaf2533e13ba21d0bf1de7f194143b23bfb59b8eb7e98c4790b1f5fde1d103f0",
+          "statuses": [
+            "MET"
+          ]
+        },
+        "zh-CN": {
+          "fingerprint": "cc54d12d0a8df09522d06401419b1b8d03e8647a5c26c8f248d8494116b8410d",
+          "statuses": [
+            "MET"
+          ]
+        }
+      }
+    },
+    {
+      "name": "confirmed-post-closure-cos",
+      "raw": {
+        "version": 1,
+        "step": 8,
+        "completed": true,
+        "simulationDate": "2026-12-03",
+        "screening": {
+          "criminality": "no",
+          "breach": "no",
+          "debt": "no"
+        },
+        "timeline": {
+          "dateOfBirth": "1985-01-01",
+          "nationality": "IND",
+          "episodes": [
+            {
+              "route": "SKILLED_WORKER",
+              "role": "MAIN",
+              "validFrom": "2023-01-01",
+              "validTo": "2029-11-30",
+              "socCode": "2114",
+              "salary": 55000,
+              "sponsorshipCertificateDate": "2022-12-01"
+            }
+          ],
+          "absences": [],
+          "incomeYears": [],
+          "benefits": [],
+          "relationships": [],
+          "criminalRecord": [],
+          "immigrationBreaches": [],
+          "english": {
+            "cefrLevel": "B2"
+          },
+          "lifeInTheUk": {
+            "passed": true
+          }
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoidWsiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo4LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMi0wMyIsInNjcmVlbmluZyI6eyJjcmltaW5hbGl0eSI6Im5vIiwiYnJlYWNoIjoibm8iLCJkZWJ0Ijoibm8ifSwidGltZWxpbmUiOnsiZGF0ZU9mQmlydGgiOiIxOTg1LTAxLTAxIiwibmF0aW9uYWxpdHkiOiJJTkQiLCJlcGlzb2RlcyI6W3sicm91dGUiOiJTS0lMTEVEX1dPUktFUiIsInJvbGUiOiJNQUlOIiwidmFsaWRGcm9tIjoiMjAyMy0wMS0wMSIsInZhbGlkVG8iOiIyMDI5LTExLTMwIiwic3BvbnNvcnNoaXBDZXJ0aWZpY2F0ZURhdGUiOiIyMDIyLTEyLTAxIiwic29jQ29kZSI6IjIxMTQiLCJzYWxhcnkiOjU1MDAwfV0sImFic2VuY2VzIjpbXSwiaW5jb21lWWVhcnMiOltdLCJiZW5lZml0cyI6W10sInJlbGF0aW9uc2hpcHMiOltdLCJjcmltaW5hbFJlY29yZCI6W10sImltbWlncmF0aW9uQnJlYWNoZXMiOltdLCJlbmdsaXNoIjp7ImNlZnJMZXZlbCI6IkIyIn0sImxpZmVJblRoZVVrIjp7InBhc3NlZCI6dHJ1ZX19fX0",
+      "expected": {
+        "en": {
+          "fingerprint": "24950be9c19ec2103dcf0da1441a634d598b2b4e8e36a187fc726875840f9f3b",
+          "statuses": [
+            "MET"
+          ]
+        },
+        "zh-CN": {
+          "fingerprint": "2975bff0b325f477653b33106d810c7e681095aa754f723b2e010b8d27abea55",
+          "statuses": [
+            "MET"
+          ]
+        }
+      }
+    },
+    {
+      "name": "unmapped-current-soc",
+      "raw": {
+        "version": 1,
+        "step": 8,
+        "completed": true,
+        "simulationDate": "2026-12-03",
+        "screening": {
+          "criminality": "no",
+          "breach": "no",
+          "debt": "no"
+        },
+        "timeline": {
+          "dateOfBirth": "1985-01-01",
+          "nationality": "IND",
+          "episodes": [
+            {
+              "route": "SKILLED_WORKER",
+              "role": "MAIN",
+              "validFrom": "2023-01-01",
+              "validTo": "2029-11-30",
+              "socCode": "2134",
+              "salary": 55000
+            }
+          ],
+          "absences": [],
+          "incomeYears": [],
+          "benefits": [],
+          "relationships": [],
+          "criminalRecord": [],
+          "immigrationBreaches": [],
+          "english": {
+            "cefrLevel": "B2"
+          },
+          "lifeInTheUk": {
+            "passed": true
+          }
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoidWsiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo4LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMi0wMyIsInNjcmVlbmluZyI6eyJjcmltaW5hbGl0eSI6Im5vIiwiYnJlYWNoIjoibm8iLCJkZWJ0Ijoibm8ifSwidGltZWxpbmUiOnsiZGF0ZU9mQmlydGgiOiIxOTg1LTAxLTAxIiwibmF0aW9uYWxpdHkiOiJJTkQiLCJlcGlzb2RlcyI6W3sicm91dGUiOiJTS0lMTEVEX1dPUktFUiIsInJvbGUiOiJNQUlOIiwidmFsaWRGcm9tIjoiMjAyMy0wMS0wMSIsInZhbGlkVG8iOiIyMDI5LTExLTMwIiwic29jQ29kZSI6IjIxMzQiLCJzYWxhcnkiOjU1MDAwfV0sImFic2VuY2VzIjpbXSwiaW5jb21lWWVhcnMiOltdLCJiZW5lZml0cyI6W10sInJlbGF0aW9uc2hpcHMiOltdLCJjcmltaW5hbFJlY29yZCI6W10sImltbWlncmF0aW9uQnJlYWNoZXMiOltdLCJlbmdsaXNoIjp7ImNlZnJMZXZlbCI6IkIyIn0sImxpZmVJblRoZVVrIjp7InBhc3NlZCI6dHJ1ZX19fX0",
+      "expected": {
+        "en": {
+          "fingerprint": "01b25b8e75fc7857c7b8e4da96fddb90ccfb779a28f51ecf2fdad9786f59b332",
+          "statuses": [
+            "MET"
+          ]
+        },
+        "zh-CN": {
+          "fingerprint": "f41b37a33c270d34d521e2584fb962e136e22997176346cdd8e9327cc7631b76",
+          "statuses": [
+            "MET"
+          ]
+        }
+      }
+    },
+    {
+      "name": "retained-mapped-soc",
+      "raw": {
+        "version": 1,
+        "step": 8,
+        "completed": true,
+        "simulationDate": "2026-12-03",
+        "screening": {
+          "criminality": "no",
+          "breach": "no",
+          "debt": "no"
+        },
+        "timeline": {
+          "dateOfBirth": "1985-01-01",
+          "nationality": "IND",
+          "episodes": [
+            {
+              "route": "SKILLED_WORKER",
+              "role": "MAIN",
+              "validFrom": "2021-01-15",
+              "validTo": "2029-11-30",
+              "socCode": "2162",
+              "salary": 30000
+            }
+          ],
+          "absences": [],
+          "incomeYears": [],
+          "benefits": [],
+          "relationships": [],
+          "criminalRecord": [],
+          "immigrationBreaches": [],
+          "english": {
+            "cefrLevel": "B2"
+          },
+          "lifeInTheUk": {
+            "passed": true
+          }
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoidWsiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo4LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMi0wMyIsInNjcmVlbmluZyI6eyJjcmltaW5hbGl0eSI6Im5vIiwiYnJlYWNoIjoibm8iLCJkZWJ0Ijoibm8ifSwidGltZWxpbmUiOnsiZGF0ZU9mQmlydGgiOiIxOTg1LTAxLTAxIiwibmF0aW9uYWxpdHkiOiJJTkQiLCJlcGlzb2RlcyI6W3sicm91dGUiOiJTS0lMTEVEX1dPUktFUiIsInJvbGUiOiJNQUlOIiwidmFsaWRGcm9tIjoiMjAyMS0wMS0xNSIsInZhbGlkVG8iOiIyMDI5LTExLTMwIiwic29jQ29kZSI6IjIxNjIiLCJzYWxhcnkiOjMwMDAwfV0sImFic2VuY2VzIjpbXSwiaW5jb21lWWVhcnMiOltdLCJiZW5lZml0cyI6W10sInJlbGF0aW9uc2hpcHMiOltdLCJjcmltaW5hbFJlY29yZCI6W10sImltbWlncmF0aW9uQnJlYWNoZXMiOltdLCJlbmdsaXNoIjp7ImNlZnJMZXZlbCI6IkIyIn0sImxpZmVJblRoZVVrIjp7InBhc3NlZCI6dHJ1ZX19fX0",
+      "expected": {
+        "en": {
+          "fingerprint": "4be3306bb39b0c4bef4bb20ad48e965df2eeca2bc0ac4515f1dd1d9aa17ce9f2",
+          "statuses": [
+            "NOT_MET"
+          ]
+        },
+        "zh-CN": {
+          "fingerprint": "bb0b9f0ddda621b4fe6224ebfed94972365b21b0e2e089995298f55b72f5085e",
+          "statuses": [
+            "NOT_MET"
+          ]
+        }
+      }
+    },
+    {
+      "name": "ordinary-passes-retained-possible",
+      "raw": {
+        "version": 1,
+        "step": 8,
+        "completed": true,
+        "simulationDate": "2026-12-03",
+        "screening": {
+          "criminality": "no",
+          "breach": "no",
+          "debt": "no"
+        },
+        "timeline": {
+          "dateOfBirth": "1985-01-01",
+          "nationality": "IND",
+          "episodes": [
+            {
+              "route": "SKILLED_WORKER",
+              "role": "MAIN",
+              "validFrom": "2021-01-15",
+              "validTo": "2029-11-30",
+              "socCode": "2114",
+              "salary": 43000
+            }
+          ],
+          "absences": [],
+          "incomeYears": [],
+          "benefits": [],
+          "relationships": [],
+          "criminalRecord": [],
+          "immigrationBreaches": [],
+          "english": {
+            "cefrLevel": "B2"
+          },
+          "lifeInTheUk": {
+            "passed": true
+          }
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoidWsiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo4LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMi0wMyIsInNjcmVlbmluZyI6eyJjcmltaW5hbGl0eSI6Im5vIiwiYnJlYWNoIjoibm8iLCJkZWJ0Ijoibm8ifSwidGltZWxpbmUiOnsiZGF0ZU9mQmlydGgiOiIxOTg1LTAxLTAxIiwibmF0aW9uYWxpdHkiOiJJTkQiLCJlcGlzb2RlcyI6W3sicm91dGUiOiJTS0lMTEVEX1dPUktFUiIsInJvbGUiOiJNQUlOIiwidmFsaWRGcm9tIjoiMjAyMS0wMS0xNSIsInZhbGlkVG8iOiIyMDI5LTExLTMwIiwic29jQ29kZSI6IjIxMTQiLCJzYWxhcnkiOjQzMDAwfV0sImFic2VuY2VzIjpbXSwiaW5jb21lWWVhcnMiOltdLCJiZW5lZml0cyI6W10sInJlbGF0aW9uc2hpcHMiOltdLCJjcmltaW5hbFJlY29yZCI6W10sImltbWlncmF0aW9uQnJlYWNoZXMiOltdLCJlbmdsaXNoIjp7ImNlZnJMZXZlbCI6IkIyIn0sImxpZmVJblRoZVVrIjp7InBhc3NlZCI6dHJ1ZX19fX0",
+      "expected": {
+        "en": {
+          "fingerprint": "9e89e0563bccf5a74834e21828577c8b17eab278193ee96ea0ea4c32ead1ecdd",
+          "statuses": [
+            "MET"
+          ]
+        },
+        "zh-CN": {
+          "fingerprint": "95d5f13377d7cd94461bd9ce7654078a8ad809c6124ec5f3b2daa58f48ac2763",
+          "statuses": [
+            "MET"
+          ]
+        }
+      }
+    },
+    {
+      "name": "every-grant-has-post-closure-cos",
+      "raw": {
+        "version": 1,
+        "step": 8,
+        "completed": true,
+        "simulationDate": "2026-12-03",
+        "screening": {
+          "criminality": "no",
+          "breach": "no",
+          "debt": "no"
+        },
+        "timeline": {
+          "dateOfBirth": "1985-01-01",
+          "nationality": "IND",
+          "episodes": [
+            {
+              "route": "SKILLED_WORKER",
+              "role": "MAIN",
+              "validFrom": "2021-12-03",
+              "validTo": "2025-12-02",
+              "sponsorshipCertificateDate": "2021-01-01"
+            },
+            {
+              "route": "SKILLED_WORKER",
+              "role": "MAIN",
+              "validFrom": "2025-12-03",
+              "validTo": "2029-11-30",
+              "socCode": "2114",
+              "salary": 55000,
+              "sponsorshipCertificateDate": "2025-11-01"
+            }
+          ],
+          "absences": [],
+          "incomeYears": [],
+          "benefits": [],
+          "relationships": [],
+          "criminalRecord": [],
+          "immigrationBreaches": [],
+          "english": {
+            "cefrLevel": "B2"
+          },
+          "lifeInTheUk": {
+            "passed": true
+          }
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoidWsiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo4LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMi0wMyIsInNjcmVlbmluZyI6eyJjcmltaW5hbGl0eSI6Im5vIiwiYnJlYWNoIjoibm8iLCJkZWJ0Ijoibm8ifSwidGltZWxpbmUiOnsiZGF0ZU9mQmlydGgiOiIxOTg1LTAxLTAxIiwibmF0aW9uYWxpdHkiOiJJTkQiLCJlcGlzb2RlcyI6W3sicm91dGUiOiJTS0lMTEVEX1dPUktFUiIsInJvbGUiOiJNQUlOIiwidmFsaWRGcm9tIjoiMjAyMS0xMi0wMyIsInZhbGlkVG8iOiIyMDI1LTEyLTAyIiwic3BvbnNvcnNoaXBDZXJ0aWZpY2F0ZURhdGUiOiIyMDIxLTAxLTAxIn0seyJyb3V0ZSI6IlNLSUxMRURfV09SS0VSIiwicm9sZSI6Ik1BSU4iLCJ2YWxpZEZyb20iOiIyMDI1LTEyLTAzIiwidmFsaWRUbyI6IjIwMjktMTEtMzAiLCJzcG9uc29yc2hpcENlcnRpZmljYXRlRGF0ZSI6IjIwMjUtMTEtMDEiLCJzb2NDb2RlIjoiMjExNCIsInNhbGFyeSI6NTUwMDB9XSwiYWJzZW5jZXMiOltdLCJpbmNvbWVZZWFycyI6W10sImJlbmVmaXRzIjpbXSwicmVsYXRpb25zaGlwcyI6W10sImNyaW1pbmFsUmVjb3JkIjpbXSwiaW1taWdyYXRpb25CcmVhY2hlcyI6W10sImVuZ2xpc2giOnsiY2VmckxldmVsIjoiQjIifSwibGlmZUluVGhlVWsiOnsicGFzc2VkIjp0cnVlfX19fQ",
+      "expected": {
+        "en": {
+          "fingerprint": "aaf2533e13ba21d0bf1de7f194143b23bfb59b8eb7e98c4790b1f5fde1d103f0",
+          "statuses": [
+            "MET"
+          ]
+        },
+        "zh-CN": {
+          "fingerprint": "cc54d12d0a8df09522d06401419b1b8d03e8647a5c26c8f248d8494116b8410d",
+          "statuses": [
+            "MET"
+          ]
+        }
+      }
+    },
+    {
+      "name": "below-row-e-floor",
+      "raw": {
+        "version": 1,
+        "step": 8,
+        "completed": true,
+        "simulationDate": "2026-12-03",
+        "screening": {
+          "criminality": "no",
+          "breach": "no",
+          "debt": "no"
+        },
+        "timeline": {
+          "dateOfBirth": "1985-01-01",
+          "nationality": "IND",
+          "episodes": [
+            {
+              "route": "SKILLED_WORKER",
+              "role": "MAIN",
+              "validFrom": "2023-01-01",
+              "validTo": "2029-11-30",
+              "socCode": "2114",
+              "salary": 24999
+            }
+          ],
+          "absences": [],
+          "incomeYears": [],
+          "benefits": [],
+          "relationships": [],
+          "criminalRecord": [],
+          "immigrationBreaches": [],
+          "english": {
+            "cefrLevel": "B2"
+          },
+          "lifeInTheUk": {
+            "passed": true
+          }
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoidWsiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo4LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMi0wMyIsInNjcmVlbmluZyI6eyJjcmltaW5hbGl0eSI6Im5vIiwiYnJlYWNoIjoibm8iLCJkZWJ0Ijoibm8ifSwidGltZWxpbmUiOnsiZGF0ZU9mQmlydGgiOiIxOTg1LTAxLTAxIiwibmF0aW9uYWxpdHkiOiJJTkQiLCJlcGlzb2RlcyI6W3sicm91dGUiOiJTS0lMTEVEX1dPUktFUiIsInJvbGUiOiJNQUlOIiwidmFsaWRGcm9tIjoiMjAyMy0wMS0wMSIsInZhbGlkVG8iOiIyMDI5LTExLTMwIiwic29jQ29kZSI6IjIxMTQiLCJzYWxhcnkiOjI0OTk5fV0sImFic2VuY2VzIjpbXSwiaW5jb21lWWVhcnMiOltdLCJiZW5lZml0cyI6W10sInJlbGF0aW9uc2hpcHMiOltdLCJjcmltaW5hbFJlY29yZCI6W10sImltbWlncmF0aW9uQnJlYWNoZXMiOltdLCJlbmdsaXNoIjp7ImNlZnJMZXZlbCI6IkIyIn0sImxpZmVJblRoZVVrIjp7InBhc3NlZCI6dHJ1ZX19fX0",
+      "expected": {
+        "en": {
+          "fingerprint": "b4256ddc91980bf16bffbbe7068104080c347c608d62cb1261cbf776583d7d1c",
+          "statuses": [
+            "NOT_MET"
+          ]
+        },
+        "zh-CN": {
+          "fingerprint": "a44d7c152acb2645e9d995f0b93a25113df2aea715519de27ef358beedc5df04",
+          "statuses": [
+            "NOT_MET"
+          ]
+        }
+      }
+    },
+    {
+      "name": "retained-r-and-d-manager",
+      "raw": {
+        "version": 1,
+        "step": 8,
+        "completed": true,
+        "simulationDate": "2026-12-03",
+        "screening": {
+          "criminality": "no",
+          "breach": "no",
+          "debt": "no"
+        },
+        "timeline": {
+          "dateOfBirth": "1985-01-01",
+          "nationality": "IND",
+          "episodes": [
+            {
+              "route": "SKILLED_WORKER",
+              "role": "MAIN",
+              "validFrom": "2021-01-15",
+              "validTo": "2027-01-01",
+              "socCode": "2161",
+              "salary": 30000
+            }
+          ],
+          "absences": [],
+          "incomeYears": [],
+          "benefits": [],
+          "relationships": [],
+          "criminalRecord": [],
+          "immigrationBreaches": [],
+          "english": {
+            "cefrLevel": "B2"
+          },
+          "lifeInTheUk": {
+            "passed": true
+          }
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoidWsiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo4LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMi0wMyIsInNjcmVlbmluZyI6eyJjcmltaW5hbGl0eSI6Im5vIiwiYnJlYWNoIjoibm8iLCJkZWJ0Ijoibm8ifSwidGltZWxpbmUiOnsiZGF0ZU9mQmlydGgiOiIxOTg1LTAxLTAxIiwibmF0aW9uYWxpdHkiOiJJTkQiLCJlcGlzb2RlcyI6W3sicm91dGUiOiJTS0lMTEVEX1dPUktFUiIsInJvbGUiOiJNQUlOIiwidmFsaWRGcm9tIjoiMjAyMS0wMS0xNSIsInZhbGlkVG8iOiIyMDI3LTAxLTAxIiwic29jQ29kZSI6IjIxNjEiLCJzYWxhcnkiOjMwMDAwfV0sImFic2VuY2VzIjpbXSwiaW5jb21lWWVhcnMiOltdLCJiZW5lZml0cyI6W10sInJlbGF0aW9uc2hpcHMiOltdLCJjcmltaW5hbFJlY29yZCI6W10sImltbWlncmF0aW9uQnJlYWNoZXMiOltdLCJlbmdsaXNoIjp7ImNlZnJMZXZlbCI6IkIyIn0sImxpZmVJblRoZVVrIjp7InBhc3NlZCI6dHJ1ZX19fX0",
+      "expected": {
+        "en": {
+          "fingerprint": "78fd286b711c61337fc286b654a9c99d65958285b678f8e7ab1ccf6116c81be4",
+          "statuses": [
+            "NOT_MET"
+          ]
+        },
+        "zh-CN": {
+          "fingerprint": "6b45c4bda02b457a528ca9a9b4f0b43c54e6999bc284caf7a84aa6adabeee61a",
+          "statuses": [
+            "NOT_MET"
+          ]
+        }
+      }
+    },
+    {
+      "name": "golden-clicks",
+      "raw": {
+        "version": 1,
+        "step": 8,
+        "completed": true,
+        "simulationDate": "2026-06-01",
+        "screening": {
+          "criminality": "no",
+          "breach": "no",
+          "debt": "no"
+        },
+        "timeline": {
+          "dateOfBirth": "1992-04-10",
+          "nationality": "IND",
+          "episodes": [
+            {
+              "route": "SKILLED_WORKER",
+              "role": "MAIN",
+              "validFrom": "2021-06-01",
+              "validTo": "2027-05-31",
+              "socCode": "2136",
+              "salary": 52000
+            }
+          ],
+          "absences": [],
+          "incomeYears": [
+            {
+              "taxYear": "2021-22",
+              "earnings": 52000
+            },
+            {
+              "taxYear": "2022-23",
+              "earnings": 52000
+            },
+            {
+              "taxYear": "2023-24",
+              "earnings": 52000
+            },
+            {
+              "taxYear": "2024-25",
+              "earnings": 52000
+            },
+            {
+              "taxYear": "2025-26",
+              "earnings": 52000
+            }
+          ],
+          "benefits": [],
+          "relationships": [],
+          "criminalRecord": [],
+          "immigrationBreaches": [],
+          "english": {
+            "cefrLevel": "B2"
+          },
+          "lifeInTheUk": {
+            "passed": true
+          }
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoidWsiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo4LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0wNi0wMSIsInNjcmVlbmluZyI6eyJjcmltaW5hbGl0eSI6Im5vIiwiYnJlYWNoIjoibm8iLCJkZWJ0Ijoibm8ifSwidGltZWxpbmUiOnsiZGF0ZU9mQmlydGgiOiIxOTkyLTA0LTEwIiwibmF0aW9uYWxpdHkiOiJJTkQiLCJlcGlzb2RlcyI6W3sicm91dGUiOiJTS0lMTEVEX1dPUktFUiIsInJvbGUiOiJNQUlOIiwidmFsaWRGcm9tIjoiMjAyMS0wNi0wMSIsInZhbGlkVG8iOiIyMDI3LTA1LTMxIiwic29jQ29kZSI6IjIxMzYiLCJzYWxhcnkiOjUyMDAwfV0sImFic2VuY2VzIjpbXSwiaW5jb21lWWVhcnMiOlt7InRheFllYXIiOiIyMDIxLTIyIiwiZWFybmluZ3MiOjUyMDAwfSx7InRheFllYXIiOiIyMDIyLTIzIiwiZWFybmluZ3MiOjUyMDAwfSx7InRheFllYXIiOiIyMDIzLTI0IiwiZWFybmluZ3MiOjUyMDAwfSx7InRheFllYXIiOiIyMDI0LTI1IiwiZWFybmluZ3MiOjUyMDAwfSx7InRheFllYXIiOiIyMDI1LTI2IiwiZWFybmluZ3MiOjUyMDAwfV0sImJlbmVmaXRzIjpbXSwicmVsYXRpb25zaGlwcyI6W10sImNyaW1pbmFsUmVjb3JkIjpbXSwiaW1taWdyYXRpb25CcmVhY2hlcyI6W10sImVuZ2xpc2giOnsiY2VmckxldmVsIjoiQjIifSwibGlmZUluVGhlVWsiOnsicGFzc2VkIjp0cnVlfX19fQ",
+      "expected": {
+        "en": {
+          "fingerprint": "878ab016c5951db4dadea2ae954a4d034df1dc3431622a347473da961f43a9d8",
+          "statuses": [
+            "LIKELY_ELIGIBLE",
+            "2026-06-01",
+            "LIKELY_ELIGIBLE",
+            "2026-06-01"
+          ]
+        },
+        "zh-CN": {
+          "fingerprint": "d9f41192f0d0559c7e7de9887d45e99b51714c13bd668398623e05ed9b82fecf",
+          "statuses": [
+            "LIKELY_ELIGIBLE",
+            "2026-06-01",
+            "LIKELY_ELIGIBLE",
+            "2026-06-01"
+          ]
+        }
+      }
+    },
+    {
+      "name": "ordinary-no-cos-renewals",
+      "raw": {
+        "version": 1,
+        "step": 8,
+        "completed": true,
+        "simulationDate": "2027-02-01",
+        "screening": {
+          "criminality": "no",
+          "breach": "no",
+          "debt": "no"
+        },
+        "timeline": {
+          "dateOfBirth": "1985-01-01",
+          "nationality": "IND",
+          "episodes": [
+            {
+              "route": "SKILLED_WORKER",
+              "role": "MAIN",
+              "validFrom": "2022-01-01",
+              "validTo": "2024-12-31",
+              "socCode": "2134",
+              "salary": 41500
+            },
+            {
+              "route": "SKILLED_WORKER",
+              "role": "MAIN",
+              "validFrom": "2025-01-01",
+              "validTo": "2026-12-31",
+              "socCode": "2134",
+              "salary": 41500
+            },
+            {
+              "route": "SKILLED_WORKER",
+              "role": "MAIN",
+              "validFrom": "2027-01-01",
+              "validTo": "2029-12-31",
+              "socCode": "2134",
+              "salary": 41500
+            }
+          ],
+          "absences": [],
+          "incomeYears": [],
+          "benefits": [],
+          "relationships": [],
+          "criminalRecord": [],
+          "immigrationBreaches": [],
+          "english": {
+            "cefrLevel": "B2"
+          },
+          "lifeInTheUk": {
+            "passed": true
+          }
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoidWsiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo4LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNy0wMi0wMSIsInNjcmVlbmluZyI6eyJjcmltaW5hbGl0eSI6Im5vIiwiYnJlYWNoIjoibm8iLCJkZWJ0Ijoibm8ifSwidGltZWxpbmUiOnsiZGF0ZU9mQmlydGgiOiIxOTg1LTAxLTAxIiwibmF0aW9uYWxpdHkiOiJJTkQiLCJlcGlzb2RlcyI6W3sicm91dGUiOiJTS0lMTEVEX1dPUktFUiIsInJvbGUiOiJNQUlOIiwidmFsaWRGcm9tIjoiMjAyMi0wMS0wMSIsInZhbGlkVG8iOiIyMDI0LTEyLTMxIiwic29jQ29kZSI6IjIxMzQiLCJzYWxhcnkiOjQxNTAwfSx7InJvdXRlIjoiU0tJTExFRF9XT1JLRVIiLCJyb2xlIjoiTUFJTiIsInZhbGlkRnJvbSI6IjIwMjUtMDEtMDEiLCJ2YWxpZFRvIjoiMjAyNi0xMi0zMSIsInNvY0NvZGUiOiIyMTM0Iiwic2FsYXJ5Ijo0MTUwMH0seyJyb3V0ZSI6IlNLSUxMRURfV09SS0VSIiwicm9sZSI6Ik1BSU4iLCJ2YWxpZEZyb20iOiIyMDI3LTAxLTAxIiwidmFsaWRUbyI6IjIwMjktMTItMzEiLCJzb2NDb2RlIjoiMjEzNCIsInNhbGFyeSI6NDE1MDB9XSwiYWJzZW5jZXMiOltdLCJpbmNvbWVZZWFycyI6W10sImJlbmVmaXRzIjpbXSwicmVsYXRpb25zaGlwcyI6W10sImNyaW1pbmFsUmVjb3JkIjpbXSwiaW1taWdyYXRpb25CcmVhY2hlcyI6W10sImVuZ2xpc2giOnsiY2VmckxldmVsIjoiQjIifSwibGlmZUluVGhlVWsiOnsicGFzc2VkIjp0cnVlfX19fQ",
+      "expected": {
+        "en": {
+          "fingerprint": "19f0eaee54e34d6c08ddc870598673c8e8694526871c6a4f23f5336d5d629950",
+          "statuses": [
+            "LIKELY_ELIGIBLE",
+            "INSUFFICIENT_INFORMATION"
+          ]
+        },
+        "zh-CN": {
+          "fingerprint": "8b540a1600e9a23af798bb0bd94b182e97d8378f8ed8a2c751e48f351e0c81b8",
+          "statuses": [
+            "LIKELY_ELIGIBLE",
+            "INSUFFICIENT_INFORMATION"
+          ]
+        }
+      }
+    }
+  ],
+  "gameEnding": {
+    "link": "eyJjb3VudHJ5IjoidWsiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAzNS0wMS0xNSIsInNjcmVlbmluZyI6eyJjcmltaW5hbGl0eSI6Im5vIiwiYnJlYWNoIjoibm8iLCJkZWJ0Ijoibm8ifSwidGltZWxpbmUiOnsiZGF0ZU9mQmlydGgiOiIxOTk1LTA4LTEyIiwibmF0aW9uYWxpdHkiOiJDSE4iLCJlcGlzb2RlcyI6W3sicm91dGUiOiJTS0lMTEVEX1dPUktFUiIsInJvbGUiOiJNQUlOIiwidmFsaWRGcm9tIjoiMjAyNC0wMS0xNSIsInZhbGlkVG8iOiIyMDI3LTAxLTE0Iiwic29jQ29kZSI6IjIxMzQiLCJzYWxhcnkiOjM4MDAwfSx7InJvdXRlIjoiU0tJTExFRF9XT1JLRVIiLCJyb2xlIjoiTUFJTiIsInZhbGlkRnJvbSI6IjIwMjctMDEtMTUiLCJ2YWxpZFRvIjoiMjAzMC0wMS0xNCIsInNvY0NvZGUiOiIyMTM0Iiwic2FsYXJ5IjozOTUyMH0seyJyb3V0ZSI6IlNLSUxMRURfV09SS0VSIiwicm9sZSI6Ik1BSU4iLCJ2YWxpZEZyb20iOiIyMDMwLTAxLTE1IiwidmFsaWRUbyI6IjIwMzEtMDQtMTQiLCJzb2NDb2RlIjoiMjEzNCIsInNhbGFyeSI6NDExMDF9LHsicm91dGUiOiJTS0lMTEVEX1dPUktFUiIsInJvbGUiOiJNQUlOIiwidmFsaWRGcm9tIjoiMjAzMS0wNC0xNSIsInZhbGlkVG8iOiIyMDM0LTA0LTE0Iiwic29jQ29kZSI6IjIxMzYiLCJzYWxhcnkiOjQ4MDAwfSx7InJvdXRlIjoiU0tJTExFRF9XT1JLRVIiLCJyb2xlIjoiTUFJTiIsInZhbGlkRnJvbSI6IjIwMzQtMDQtMTUiLCJ2YWxpZFRvIjoiMjAzNy0wNC0xNCIsInNvY0NvZGUiOiIyMTM2Iiwic2FsYXJ5Ijo0ODAwMH1dLCJhYnNlbmNlcyI6W3siZnJvbSI6IjIwMjUtMTAtMDUiLCJ0byI6IjIwMjUtMTAtMTQifSx7ImZyb20iOiIyMDI2LTAxLTA4IiwidG8iOiIyMDI2LTAxLTE0In0seyJmcm9tIjoiMjAyOS0wNi0xNSIsInRvIjoiMjAyOS0wNy0xNCJ9LHsiZnJvbSI6IjIwMzAtMDEtMDEiLCJ0byI6IjIwMzAtMDEtMTQifSx7ImZyb20iOiIyMDI5LTExLTE2IiwidG8iOiIyMDMwLTAxLTE0In0seyJmcm9tIjoiMjAzMS0xMi0xNyIsInRvIjoiMjAzMi0wNC0xNCJ9XSwiaW5jb21lWWVhcnMiOlt7InRheFllYXIiOiIyMDI3LTI4IiwiZWFybmluZ3MiOjM4MDAwfSx7InRheFllYXIiOiIyMDI4LTI5IiwiZWFybmluZ3MiOjM5NTIwfSx7InRheFllYXIiOiIyMDI5LTMwIiwiZWFybmluZ3MiOjM5NTIwfSx7InRheFllYXIiOiIyMDMwLTMxIiwiZWFybmluZ3MiOjQxMTAxfSx7InRheFllYXIiOiIyMDMxLTMyIiwiZWFybmluZ3MiOjU3MjAwfSx7InRheFllYXIiOiIyMDMyLTMzIiwiZWFybmluZ3MiOjU3MjAwfSx7InRheFllYXIiOiIyMDMzLTM0IiwiZWFybmluZ3MiOjQ4MDAwfV0sImJlbmVmaXRzIjpbXSwicmVsYXRpb25zaGlwcyI6W10sImVuZ2xpc2giOnsiY2VmckxldmVsIjoiQjEifSwiY3JpbWluYWxSZWNvcmQiOltdLCJpbW1pZ3JhdGlvbkJyZWFjaGVzIjpbXSwiZ292ZXJubWVudERlYnQiOnsib3V0c3RhbmRpbmciOmZhbHNlfX19fQ",
+    "expected": {
+      "en": {
+        "fingerprint": "b39f9a370413eee6c7ba11d7d52076ce516287a0116bb0cd993b44e95ccaa059",
+        "statuses": [
+          "LIKELY_NOT_ELIGIBLE",
+          null,
+          "LIKELY_NOT_ELIGIBLE",
+          null
+        ]
+      },
+      "zh-CN": {
+        "fingerprint": "264a0fd0e7a68f430da9a962e3544db0f94a3f55b5910b581c2781a4d19f0197",
+        "statuses": [
+          "LIKELY_NOT_ELIGIBLE",
+          null,
+          "LIKELY_NOT_ELIGIBLE",
+          null
+        ]
+      }
+    },
+    "saveFingerprint": "075d664c12dcb55692bf19cc5744ee85abdb9e394089dc233125ab487c512cfb"
+  }
+}

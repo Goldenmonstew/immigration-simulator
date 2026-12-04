@@ -13,6 +13,7 @@ import {
   newGame,
   progress,
   resolve,
+  ukGameDraft,
 } from '../src';
 import type { Effect, GameEvent, GameState, Text } from '../src';
 import { balance } from '../src/balance';
@@ -30,7 +31,7 @@ function clearEvents(s = newGame('skilled-worker', 1)): GameState {
 }
 function refreshed(s: GameState) {
   s.result = evaluate({
-    timeline: s.timeline,
+    timeline: ukGameDraft(s).timeline,
     simulationDate: s.date,
     locale: s.locale,
   });
@@ -75,7 +76,7 @@ function checkState(s: GameState) {
   expect(narrative(s).length).toBeLessThanOrEqual(12);
   expect(s.result).toEqual(
     evaluate({
-      timeline: s.timeline,
+      timeline: ukGameDraft(s).timeline,
       simulationDate: s.date,
       locale: s.locale,
     }),
@@ -314,7 +315,7 @@ describe('preserved engine and quarter behavior', () => {
     ]);
     expect(after.result).toEqual(
       evaluate({
-        timeline: after.timeline,
+        timeline: ukGameDraft(after).timeline,
         simulationDate: after.date,
         locale: after.locale,
       }),
@@ -365,6 +366,12 @@ describe('preserved engine and quarter behavior', () => {
     before.timeline.english = { cefrLevel: 'B2' };
     before.timeline.lifeInTheUk = { passed: true };
     refreshed(before);
+    expect(
+      before.timeline.episodes[0].retainedTier2Application,
+    ).toBeUndefined();
+    expect(
+      ukGameDraft(before).timeline.episodes[0].retainedTier2Application,
+    ).toBeUndefined();
     expect(before.result.byRuleSet[LAW]?.outcome).toBe('LIKELY_ELIGIBLE');
     const after = perform(before, 'settle');
     expect(after.ending).toBe('settled');

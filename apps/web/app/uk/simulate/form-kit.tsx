@@ -19,7 +19,7 @@ import { countryPath } from '../../../lib/site-countries';
 import { punct } from '../../../i18n/punctuation';
 import {
   activePersonDraft,
-  assessesSettledWorkerPartner,
+  assessesSettledWorkerDependant,
   currentEpisode,
   familyMaintenancePrincipal,
   needsPrincipal,
@@ -175,7 +175,7 @@ export function useFormKit() {
     } else dispatch({ type: 'screening', key, answer });
   };
   const independentPartnerScreening =
-    editingPrincipal && assessesSettledWorkerPartner(draft);
+    editingPrincipal && assessesSettledWorkerDependant(draft);
   const screeningStopped =
     active.step === 1 &&
     !independentPartnerScreening &&

@@ -27,6 +27,7 @@ import {
   onSkilledWorkerChild,
   onSkilledWorkerPartner,
   onUkAncestry,
+  usesSkilledWorkerChildBirth,
 } from './shared';
 import { onFiveYearFamilyChild } from './family';
 
@@ -64,6 +65,11 @@ function fifteenYearException(
     onFamilyChild(timeline, simulationDate) ||
     onSkilledWorkerPartner(timeline, simulationDate) ||
     onSkilledWorkerChild(timeline, simulationDate) ||
+    usesSkilledWorkerChildBirth(
+      timeline,
+      ctx.principal?.timeline,
+      simulationDate,
+    ) ||
     globalTalentDependant(timeline, simulationDate) !== undefined ||
     (current?.route === 'HONG_KONG_BNO' &&
       current.role === 'DEPENDANT' &&
@@ -185,7 +191,12 @@ export function settlementEnglish(
   // SW 44.1 covers a dependent partner and a dependent child.
   const partner =
     onSkilledWorkerPartner(timeline, simulationDate) ||
-    onSkilledWorkerChild(timeline, simulationDate);
+    onSkilledWorkerChild(timeline, simulationDate) ||
+    usesSkilledWorkerChildBirth(
+      timeline,
+      ctx.principal?.timeline,
+      simulationDate,
+    );
   const b2 =
     override === 'LONG_RESIDENCE'
       ? cl.values.longResidenceSettlementEnglish.value

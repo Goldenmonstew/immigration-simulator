@@ -37,8 +37,15 @@ export {
 export {
   hasFamilyPartnerFiveYear,
   hasSettledSkilledWorkerPartner,
+  onSkilledWorkerChild,
+  skilledWorkerChildBirthFields,
+  usesSkilledWorkerChildBirth,
 } from './rules/current-law/shared';
 export { skilledWorkerApplication } from './rules/current-law/sw-application';
+export {
+  activeSkilledWorkerRowE,
+  skilledWorkerSettlementFields,
+} from './rules/current-law/skilled-worker';
 export type {
   SkilledWorkerApplication,
   SkilledWorkerApplicationResult,

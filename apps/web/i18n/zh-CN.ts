@@ -11,6 +11,57 @@ import { zhCN as de } from './countries/germany';
 import { myZh as my } from './countries/malaysia';
 
 export const zhCN = {
+  'swChild.choose': '按已定居 Skilled Worker 的子女身份申请',
+  'swChild.chooseHint':
+    '即使没有 Skilled Worker 子女许可，也可选择此项并添加家长资料，以核对英国出生分支。',
+  'swChild.born': '子女是否在英国出生？',
+  'swChild.certificate':
+    '是否有注明 Skilled Worker 家长姓名并可提交的完整英国出生证明？',
+  'swChild.dependent': '子女是否没有独立生活？',
+  'swChild.care': '子女在英国是否有符合法律的照护及住宿安排？',
+  'swChild.otherParent': '另一位家长或获豁免的情形',
+  'swChild.parent.SETTLED_OR_BRITISH': '另一位家长已定居或为英国公民',
+  'swChild.parent.SETTLING_WITH_CHILD': '另一位家长将与子女同时获批定居',
+  'swChild.parent.SOLE_SURVIVING_OR_RESPONSIBILITY':
+    '主申请人是唯一在世的家长或承担唯一抚养责任',
+  'swChild.parent.SERIOUS_AND_COMPELLING': '须由审理人认定严重且令人信服的理由',
+  'swChild.parent.NONE': '以上情形均不适用',
+  'swSettlement.filingDate': '请按定居递交日 {date} 确认以下情况。',
+  'swSettlement.reviewDate':
+    '此前的答复对应其他日期。请按 {date} 重新确认以下情况，暂时无法确认的可留为未知。',
+  'swRowE.principal': '主申请人的定居薪资',
+  'swRowE.retainedApplication':
+    '这段许可是否基于 Tier 2 (General) 路线关闭前递交的申请获批？',
+  'swRowE.retainedHint':
+    '这段许可从 {from} 至 {to}。请核对申请是否在英国时间 {date} {time} 前按 Tier 2 (General) 规则实际递交（HC 813）。关闭前签发的担保证明（CoS）本身不能证明申请适用旧规。普通 Skilled Worker 许可可留空。',
+  'swRowE.principalRetainedHint':
+    '主申请人的这段许可从 {from} 至 {to}。请核对申请是否在英国时间 {date} {time} 前按 Tier 2 (General) 规则实际递交（HC 813）。关闭前签发的担保证明（CoS）本身不能证明申请适用旧规。普通 Skilled Worker 许可可留空。',
+  'swRowE.qualifying': '定居合格期是否包含指定的 Tier 2 (General) 担保工作？',
+  'swRowE.qualifyingHint':
+    '请按递交日 {date} 核对五年合格期内 Tier 2 (General) 的担保记录，以当时的 SOC 2010 代码确认职业。指定代码为 {codes}。',
+  'swRowE.transition':
+    '最近一次 Tier 2 (General) 的连续受担保职业（SW 14.5(c)）',
+  'swRowE.transitionHint':
+    '仅在最近一次 Tier 2 (General) 申请时使用该代码、随后持续为同一或对应职业受担保，并连续持 Tier 2 (General)／Skilled Worker 许可时选择代码。有条件不满足请选择否。',
+  'swRowE.weeklyHours': '每周担保工时',
+  'swRowE.eligiblePay': '该担保工作的可计年薪（英镑，全部担保工时）',
+  'swRowE.payHint':
+    '用担保方确认的基本税前年薪和同样计税及供款的保证收入，扣除 SW 14.2A 所列应扣款项。排除额外津贴。',
+  'swRowE.eligibleAllowances': '合资格的额外年度津贴（英镑）',
+  'swRowE.allowanceHint':
+    '没有符合规定的津贴时填 0。SW 14.5(a) 要求曾持有 Tier 2 (General) 许可、此后连续持有 Skilled Worker 许可，并继续为同一担保方工作。保证津贴须在许可全期支付，且同等情况下本地已定居人员也可获得。',
+  'swRowE.cappedPay': '按工时上限计算的一般门槛可计年薪（英镑）',
+  'swRowE.cappedHint':
+    '计入递交日符合要求的津贴，按 SW 14.3–14.3A 核算，并核对不规则工时例外。通常每周最多计入 {hours} 小时。',
+  'swRowE.sameSponsor': '是否继续为最近一次许可的担保方工作（Table 2a）？',
+  'swRowE.nationalPayRate': '适用的全国薪级',
+  'swRowE.nationalHint':
+    '按 Appendix Skilled Occupations 的 Tables 3–5 选择地区、岗位和薪级。',
+  'swRowE.nationalFte': '担保工作量占全职的比例',
+  'swRowE.fteHint': '填写担保方按适用全职薪级确认的比例。',
+  'swRowE.payPeriods': '工资是否满足 SW 14.3B 的支付周期要求？',
+  'swRowE.payPeriodsHint':
+    '按支付周期核对全部工时的 going rate、规定期间的薪资金额及不规则工资或扣款的担保记录。若正处于 SW 24.4(b) 规定的休假中，或在递交前一个月内从该类休假复工，请按担保方确认的复工薪资核对。若休假期间的薪资降低或为零，请向担保方核实休假日期，必要时查阅更早的 PAYE 记录。',
   'game.actionUnavailable': '现在还不能做这件事，请看看时间、地点和背包。',
   'game.abroad': '在国外',
   'game.abroadText': '出国期间，日子继续向前。处理收到的消息后，再继续旅程。',
@@ -682,6 +733,8 @@ export const zhCN = {
   'episodes.DEPENDANT': '随行家属（Dependant）',
   'episodes.soc': 'SOC 2020 岗位代码（可选）',
   'episodes.salary': '受担保年薪（GBP，可选）',
+  'episodes.settlementSalaryHint':
+    '如果你正处于 SW 24.4(b) 规定的休假中，或在定居递交前一个月内从该类休假复工，请填写担保方确认的复工薪资。',
   'absences.hint':
     '填写离开英国的起止日期。没有缺席可直接继续；已有记录可删除。',
   'absences.item': '缺席区间',

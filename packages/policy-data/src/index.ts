@@ -13,7 +13,10 @@ export { RULE_SET_IDS, RULE_SET_IDS_BY_COUNTRY } from './types';
 export { PARAMETERS, PARAMETERS_BY_COUNTRY } from './parameters';
 export { ROUTE_GROUPS, ROUTE_GROUP_SOURCES } from './routes';
 export type { Route, RouteGroup } from './routes';
-export { currentLaw2026_11 } from './parameters/current-law-2026-11';
+export {
+  currentLaw2026_11,
+  skilledWorkerTier2TransitionRates,
+} from './parameters/current-law-2026-11';
 export {
   familyMaintenanceSavingsWeeks,
   incomeSupportCoupleAdultAge,
@@ -118,3 +121,10 @@ export {
 } from './data/display-names';
 export type { DisplayName } from './data/display-names';
 export { settlementEnglishNationalities } from './data/settlement-english-nationalities';
+
+export {
+  isSkilledWorkerNationalRateId,
+  skilledWorkerNationalPaySource,
+  skilledWorkerNationalRates,
+} from './data/skilled-worker-national-pay';
+export type { SkilledWorkerNationalRate } from './data/skilled-worker-national-pay';

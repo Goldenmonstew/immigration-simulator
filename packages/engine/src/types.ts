@@ -57,6 +57,10 @@ export interface PersonTimeline {
    * (SW 39.1(b)). Missing = not settled.
    */
   settled?: { date: IsoDate; route: Route };
+  /** Explicit application as the child of an already settled Skilled Worker. */
+  skilledWorkerSettledChild?: boolean;
+  /** Evidence for SW 39.1(b)(ii) and Appendix Children. */
+  skilledWorkerChildBirth?: SkilledWorkerChildBirth;
   /**
    * Repayment of asylum support costs (SRC-001 p8 note 1, p39, p47).
    * NOT_REQUIRED = never received asylum support, or not required to repay;
@@ -105,6 +109,43 @@ export interface FamilyMaintenanceAnswers {
   accommodation?: boolean;
 }
 
+export interface SkilledWorkerChildBirth {
+  bornInUk?: boolean;
+  birthCertificate?: boolean;
+  filing?: {
+    date: IsoDate;
+    notIndependent?: boolean;
+    care?: boolean;
+    otherParent?:
+      | 'SETTLED_OR_BRITISH'
+      | 'SETTLING_WITH_CHILD'
+      | 'SOLE_SURVIVING_OR_RESPONSIBILITY'
+      | 'SERIOUS_AND_COMPELLING'
+      | 'NONE';
+  };
+}
+
+export interface SkilledWorkerRowE {
+  date: IsoDate;
+  /** Whether the qualifying period included sponsored Tier 2 work in a listed SOC 2010 code. */
+  qualifying?: boolean;
+  /** Last Tier 2 SOC when the SW 14.5(c) continuity conditions are all met, or false. */
+  transitionSoc?: string | false;
+  weeklyHours?: number;
+  /** Eligible annual pay for all sponsored hours, excluding SW 14.5(a) allowances. */
+  eligiblePay?: number;
+  /** Additional annual allowances confirmed to meet SW 14.5(a). */
+  eligibleAllowances?: number;
+  /** Eligible general-threshold pay with the SW 14.3 cap already applied, if required. */
+  cappedPay?: number;
+  payPeriodsMet?: boolean;
+  sameSponsor?: boolean;
+  /** The applicable role, band and administration in Appendix Skilled Occupations. */
+  nationalPayRateId?: string;
+  /** Sponsored workload as a fraction of the applicable full-time role. */
+  nationalFte?: number;
+}
+
 export interface UkStudentFundsAnswers {
   appliedOn?: IsoDate;
   applicationKind?: (typeof ukStudentFunds.exemptions.applicationKinds)[number];
@@ -136,6 +177,10 @@ export interface ImmigrationEpisode {
   socCode?: string;
   /** Sponsored salary in GBP per year. */
   salary?: number;
+  /** Dated settlement evidence for SW 24.3 row E, for this sponsored job. */
+  skilledWorkerRowE?: SkilledWorkerRowE;
+  /** This grant resulted from a Tier 2 (General) application retained by HC 813. */
+  retainedTier2Application?: boolean;
   /**
    * DEPENDANT only: the principal is this person's partner, or their parent
    * (this person is a child dependant). RELATIVE = Hong Kong BN(O) adult
