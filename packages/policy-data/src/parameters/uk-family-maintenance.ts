@@ -138,6 +138,28 @@ export const incomeSupportPremiumLimits: Record<
   },
 };
 
+// Income Support Schedule 2 paras. 5–6 (SRC-811). Para. 5: of the Part III
+// premiums a claimant qualifies for, only the highest weekly amount applies.
+// Para. 6(1) lets the severe disability, enhanced disability, disabled child
+// and carer premiums apply in addition. SI 2003/455 omits para. 6(1)(c), like
+// para. 3, only for specified purposes; this calculator counts the child
+// amounts and the family premium, so it follows the version that keeps them.
+// Para. 6(2) does not let an enhanced disability premium apply in addition to
+// a pensioner or higher pensioner premium. It speaks of a premium "in respect
+// of a person", so whether it reaches a child's premium stays open (PD-640).
+// The family premium is in Part II, outside para. 5.
+export const incomeSupportPremiumOverlaps: {
+  highestOnly: readonly IncomeSupportPremium[];
+  notWithPensioner: readonly IncomeSupportPremium[];
+  unsettledWithPensioner: readonly IncomeSupportPremium[];
+  sources: SourceRef[];
+} = {
+  highestOnly: ['pensioner', 'disability'],
+  notWithPensioner: ['enhancedDisability'],
+  unsettledWithPensioner: ['enhancedDisabledChild'],
+  sources: [{ srcId: 'SRC-811', locator: 'Sch. 2 paras. 5–6' }],
+};
+
 interface IncomeSupportPeriod {
   from: string;
   until: string;

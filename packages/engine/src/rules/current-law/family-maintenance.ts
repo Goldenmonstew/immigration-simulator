@@ -2,6 +2,7 @@ import {
   familyMaintenanceSavingsWeeks,
   incomeSupportPeriods,
   incomeSupportPremiumLimits,
+  incomeSupportPremiumOverlaps,
   incomeSupportPremiums,
 } from '@uk-immigration/policy-data';
 import type { IncomeSupportPremium } from '@uk-immigration/policy-data';
@@ -54,6 +55,36 @@ export function excessPremiumCounts(
         ]
       : [];
   });
+}
+
+/**
+ * Income Support Schedule 2 paras. 5–6: premiums that do not apply in
+ * addition to the higher premium they are entered with.
+ */
+function premiumOverlaps(
+  counts: FamilyMaintenanceAnswers['premiumCounts'],
+  rates: Record<IncomeSupportPremium, number>,
+) {
+  const entered = (premium: IncomeSupportPremium) =>
+    (counts?.[premium] ?? 0) > 0;
+  const { highestOnly, notWithPensioner, unsettledWithPensioner } =
+    incomeSupportPremiumOverlaps;
+  const competing = highestOnly.filter(entered);
+  const kept = competing.reduce<IncomeSupportPremium | undefined>(
+    (best, premium) =>
+      best !== undefined && rates[best] >= rates[premium] ? best : premium,
+    undefined,
+  );
+  if (kept === undefined) return { dropped: [], unsettled: [] };
+  const withPensioner = (premiums: readonly IncomeSupportPremium[]) =>
+    kept === 'pensioner' ? premiums.filter(entered) : [];
+  return {
+    dropped: [
+      ...competing.filter((premium) => premium !== kept),
+      ...withPensioner(notWithPensioner),
+    ].map((premium) => ({ premium, over: kept })),
+    unsettled: withPensioner(unsettledWithPensioner),
+  };
 }
 
 const premiumNames: Record<IncomeSupportPremium, string> = {
@@ -235,6 +266,25 @@ function assessDatedFamilyMaintenance(
       sources: [...sources, ...excess.flatMap((entry) => entry.sources)],
     });
   }
+  const overlaps = premiumOverlaps(premiumCounts, period.premiums);
+  if (
+    adultCoupleWithOnlyChildDependants === true &&
+    overlaps.unsettled.length
+  ) {
+    usedAnswers.premiumCounts = { pensioner: premiumCounts?.pensioner };
+    for (const premium of overlaps.unsettled)
+      usedAnswers.premiumCounts[premium] = premiumCounts?.[premium];
+    return finish({
+      ...unknown(
+        L(
+          'Income Support Regulations 附表 2 第 6(2) 段规定 enhanced disability premium 不与 pensioner premium 同时适用，原文未说明是否包括子女的 enhanced disability premium。两项同时填写时无法确定周基准（PD-640）。',
+          'Income Support Regulations Schedule 2 paragraph 6(2) stops an enhanced disability premium applying in addition to a pensioner premium, but does not say whether this covers a child’s enhanced disability premium. With both entered, the weekly amount cannot be settled (PD-640).',
+        ),
+        ['PD-075', 'PD-640'],
+      ),
+      sources: [...sources, { srcId: 'SRC-811', locator: 'Sch. 2 para. 6(2)' }],
+    });
+  }
   if (adultCoupleWithOnlyChildDependants === true) {
     usedAnswers.dependentChildren = dependentChildren;
     usedAnswers.premiumsConfirmed = premiumsConfirmed;
@@ -286,12 +336,15 @@ function assessDatedFamilyMaintenance(
   );
   const housing = pence(weeklyHousing) + pence(weeklyCouncilTax);
   const available = pence(weeklyNetIncome) + savingsPerWeek - housing;
+  const dropped = new Set(overlaps.dropped.map(({ premium }) => premium));
   const baseline =
     period.couple +
     dependentChildren * period.child +
     incomeSupportPremiums.reduce(
       (total, key) =>
-        total + (premiumCounts?.[key] ?? 0) * period.premiums[key],
+        dropped.has(key)
+          ? total
+          : total + (premiumCounts?.[key] ?? 0) * period.premiums[key],
       0,
     );
   const amountPasses = available >= baseline;
@@ -299,6 +352,12 @@ function assessDatedFamilyMaintenance(
     `每周净收入 ${money(pence(weeklyNetIncome))} 加合规储蓄周等值 ${money(savingsPerWeek)}，扣除住房成本和 Council Tax 共 ${money(housing)} 后余 ${money(available)}。${amountPasses ? '达到' : '低于'} ${decisionDate} 同等英国家庭的 Income Support 周基准 ${money(baseline)}。`,
     `Weekly net income of ${money(pence(weeklyNetIncome))} plus ${money(savingsPerWeek)} in weekly qualifying savings, less ${money(housing)} for housing and Council Tax, leaves ${money(available)}. This ${amountPasses ? 'meets' : 'is below'} the equivalent British household’s weekly Income Support amount of ${money(baseline)} on ${decisionDate}.`,
   );
+  const overlapNote = overlaps.dropped.length
+    ? L(
+        `按 Income Support Regulations 附表 2 第 5–6 段，${overlaps.dropped.map(({ premium, over }) => `${premiumNames[premium]} 不与 ${premiumNames[over]} 叠加`).join('；')}，周基准只计金额较高的一项。`,
+        `Under Income Support Regulations Schedule 2 paragraphs 5–6, the ${overlaps.dropped.map(({ premium, over }) => `${premiumNames[premium]} does not apply in addition to the ${premiumNames[over]}`).join(' and the ')}, so the weekly amount counts only the higher premium.`,
+      )
+    : undefined;
   const evidenceNote =
     evidence === true
       ? L(
@@ -326,12 +385,15 @@ function assessDatedFamilyMaintenance(
       : 'UNKNOWN';
   return finish({
     status,
-    explanation: `${comparison} ${evidenceNote} ${accommodationNote}`,
+    explanation: [comparison, overlapNote, evidenceNote, accommodationNote]
+      .filter(Boolean)
+      .join(' '),
     ...(status === 'UNKNOWN' && { pendingDetails: ['PD-075'] }),
     sources: [
       ...sources,
       { srcId: 'SRC-780', locator: 'pp7–8' },
       period.source,
+      ...(overlapNote ? incomeSupportPremiumOverlaps.sources : []),
     ],
   });
 }

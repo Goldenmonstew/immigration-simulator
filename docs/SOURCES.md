@@ -4019,6 +4019,7 @@ Details 列 C23（F2026C00596）。同日复取正文，SHA-256 与 SRC-209 快�
 - Part II para. 3(1)：family premium 的周额适用于至少一名成员是 child 或 young person 的家庭，(a)、(b) 两种情形都只有一个周额。SI 2003/455 “for specified purposes” 删去该段。本计算器按 SRC-054 计入子女额与 family premium，依据保留这些项目的版本。
 - Part III para. 14ZA(1)：carer premium 的条件是申请人或伴侣，或两人都有权领取 carer's allowance 或 carer support payment。合读 SRC-781、SRC-782 Schedule 3 para. 15(7)（p34）“in respect of each person”，成年伴侣家庭最多计两项。
 - Part III paras. 5–6、13A、14 与 para. 15 的条文一并核对：para. 5 规定满足多项 Part III premium 时只适用一项，金额不同取较高者；para. 6(1) 列出可另行叠加的 severe disability、enhanced disability、disabled child 与 carer premium；para. 6(2) 规定 enhanced disability premium 不与 pensioner 或 higher pensioner premium 同时适用。
+- 计算按 para. 5 只计 pensioner 与 disability premium 中金额较高的一项，按 para. 6(2) 不把伴侣的 enhanced disability premium 与 pensioner premium 叠加，其余列于 para. 6(1) 的项目照常叠加。para. 6(1)(c) 同样被 SI 2003/455 “for specified purposes” 删去，本计算器按保留子女额的版本让 disabled child premium 叠加。para. 6(2) 写的是 “in respect of a person”，原文未说明是否包括子女的 enhanced disability premium（PD-640）。
 
 ### SRC-790–791 英国 Skilled Worker 子女和 row E（任务 191）
 

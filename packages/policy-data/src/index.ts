@@ -22,6 +22,7 @@ export {
   incomeSupportCoupleAdultAge,
   incomeSupportPeriods,
   incomeSupportPremiumLimits,
+  incomeSupportPremiumOverlaps,
   incomeSupportPremiums,
   maintenanceBenefitBankStatementMonths,
   maintenanceStudyAwardTiming,

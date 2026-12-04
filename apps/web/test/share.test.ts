@@ -1180,6 +1180,60 @@ test.each(['en', 'zh-CN'] as const)(
   },
 );
 
+// review194-1: SRC-811 Sch. 2 paras. 5–6 count only the higher of
+// overlapping premiums, a change from origin/main, which added them up.
+test.each(['en', 'zh-CN'] as const)(
+  'family maintenance counts only the higher overlapping premium in every read-back (%s)',
+  (locale) => {
+    const en = locale === 'en';
+    // The review probe: £380 a week against £363.25 for the couple and the
+    // pensioner premium, where adding the disability premium gave £427.25.
+    const overlapAnswers = {
+      ...maintenanceAnswers,
+      dependentChildren: 0,
+      premiumCounts: { pensioner: 1, disability: 1 },
+      weeklyNetIncome: 380,
+    };
+    const overlapping = maintenanceDraft(overlapAnswers);
+    const overlap = expectMaintenanceReadBack(
+      overlapping,
+      locale,
+      overlapAnswers,
+    );
+    expect(overlap.status).toBe('PASS');
+    expect(overlap.explanation).toContain('£363.25');
+    expect(overlap.explanation).toContain(
+      en
+        ? 'the disability premium does not apply in addition to the pensioner premium'
+        : 'disability premium 不与 pensioner premium 叠加',
+    );
+    expect(overlap.sources).toContainEqual({
+      srcId: 'SRC-811',
+      locator: 'Sch. 2 paras. 5–6',
+    });
+    expect(premiumErrors(overlapping)).toEqual({});
+
+    // Para. 6(2) leaves open whether a child's enhanced disability premium
+    // applies with a pensioner premium (PD-640).
+    const unsettledDraft = maintenanceDraft({
+      ...maintenanceAnswers,
+      premiumCounts: { pensioner: 1, enhancedDisabledChild: 1, carer: 1 },
+    });
+    const unsettled = expectMaintenanceReadBack(unsettledDraft, locale, {
+      ...maintenanceAsked,
+      premiumCounts: { pensioner: 1, enhancedDisabledChild: 1 },
+    });
+    expect(unsettled).toMatchObject({
+      status: 'UNKNOWN',
+      pendingDetails: ['PD-075', 'PD-640'],
+    });
+    expect(unsettled.explanation).toContain(
+      en ? 'paragraph 6(2)' : '第 6(2) 段',
+    );
+    expect(premiumErrors(unsettledDraft)).toEqual({});
+  },
+);
+
 test('UK draft and share decoders reject invalid family maintenance answers', () => {
   const draft = createDraft();
   for (const familyMaintenance of [
