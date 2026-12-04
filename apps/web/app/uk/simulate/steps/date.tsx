@@ -1,14 +1,17 @@
 'use client';
 
 import {
+  familyMaintenancePrincipal,
   needsPrincipal,
   visibleIncomeYears,
 } from '../../../../lib/questionnaire';
 import site from '../../../site.module.css';
 import type { FormKit } from '../form-kit';
+import { FamilyMaintenanceFields } from './family-maintenance';
 
 export function DateStep({ form }: { form: FormKit }) {
   const { t, p, draft, dispatch, active, goTo, dateField } = form;
+  const maintenancePrincipal = familyMaintenancePrincipal(draft);
   return (
     <>
       <p>{t('date.hint')}</p>
@@ -17,6 +20,14 @@ export function DateStep({ form }: { form: FormKit }) {
         t('date.label'),
         draft.simulationDate,
         (date) => dispatch({ type: 'date', date }),
+      )}
+      <FamilyMaintenanceFields form={form} review />
+      {maintenancePrincipal && (
+        <FamilyMaintenanceFields
+          form={form}
+          review
+          principal={maintenancePrincipal}
+        />
       )}
       <p>
         {t('date.incomeWindow')}

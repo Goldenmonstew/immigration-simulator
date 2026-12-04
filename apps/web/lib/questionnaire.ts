@@ -1,11 +1,19 @@
 import {
+  activeFamilyMaintenance,
   activeUkStudentFunds,
+  conflictingSevereDisabilityPremiums,
   evaluate,
   evaluateUkStudentFunds,
+  familyMaintenanceFields,
+  hasFamilyPartnerFiveYear,
   hasSettledSkilledWorkerPartner,
   onProtection,
 } from '@uk-immigration/engine';
-import { ROUTE_GROUPS, ukStudentFunds } from '@uk-immigration/policy-data';
+import {
+  incomeSupportPremiums,
+  ROUTE_GROUPS,
+  ukStudentFunds,
+} from '@uk-immigration/policy-data';
 import type {
   IncomeYear,
   ImmigrationEpisode,
@@ -71,15 +79,6 @@ export function needsPrincipal(draft: Draft): boolean {
   return currentEpisode(draft)?.role === 'DEPENDANT';
 }
 
-export function hasFamilyPartnerFiveYear(timeline: PersonTimeline): boolean {
-  return timeline.episodes.some(
-    (episode) =>
-      episode.route === 'FAMILY_PARTNER_OR_PARENT' &&
-      episode.role === 'MAIN' &&
-      episode.familyPermission === 'PARTNER_FIVE_YEAR',
-  );
-}
-
 export function activePersonDraft(draft: Draft): Draft {
   return draft.principalStep === undefined
     ? draft
@@ -138,7 +137,7 @@ export function createDraft(): Draft {
 type Action =
   | { type: 'restore'; draft: Draft }
   | { type: 'step'; step: number }
-  | { type: 'timeline'; patch: Partial<PersonTimeline> }
+  | { type: 'timeline'; patch: Partial<PersonTimeline>; principal?: boolean }
   | { type: 'episode'; index: number; patch: Partial<ImmigrationEpisode> }
   | { type: 'screening'; key: ScreeningKey; answer: Screening[ScreeningKey] }
   | { type: 'date'; date: string }
@@ -195,14 +194,16 @@ export function draftReducer(state: Draft, action: Action): Draft {
         principalCompleted: action.completed ?? state.principalCompleted,
       };
     case 'timeline': {
+      const person =
+        editingPrincipal || action.principal ? 'principal' : 'timeline';
       const timeline = {
-        ...activePersonDraft(state).timeline,
+        ...state[person]!,
         ...action.patch,
       };
       return {
         ...state,
         completed: false,
-        [editingPrincipal ? 'principal' : 'timeline']: {
+        [person]: {
           ...timeline,
           ...(!hasFamilyPartnerFiveYear(timeline) && {
             cashSavings: undefined,
@@ -408,7 +409,7 @@ export function activeUkAnswers(draft: Draft): Draft {
     timeline: PersonTimeline,
     screening: Screening | undefined,
     principal: boolean,
-    assessesStudentFunds: boolean,
+    assessesPerson: boolean,
   ): PersonTimeline => {
     const {
       settled,
@@ -416,6 +417,7 @@ export function activeUkAnswers(draft: Draft): Draft {
       protectionStatusRevoked,
       cashSavings,
       partnerSpecifiedBenefit,
+      familyMaintenance,
       ...rest
     } = timeline;
     const partner = hasFamilyPartnerFiveYear(timeline);
@@ -425,7 +427,7 @@ export function activeUkAnswers(draft: Draft): Draft {
     return {
       ...rest,
       episodes: timeline.episodes.map((episode) =>
-        activeEpisode(episode, assessesStudentFunds),
+        activeEpisode(episode, assessesPerson),
       ),
       incomeYears: timeline.incomeYears.filter((row) =>
         years.includes(row.taxYear),
@@ -448,6 +450,10 @@ export function activeUkAnswers(draft: Draft): Draft {
           : undefined,
         cashSavings: partner ? cashSavings : undefined,
         partnerSpecifiedBenefit: partner ? partnerSpecifiedBenefit : undefined,
+        familyMaintenance:
+          assessesPerson && familyMaintenance
+            ? activeFamilyMaintenance(timeline, draft.simulationDate)
+            : undefined,
       }),
     };
   };
@@ -493,6 +499,12 @@ export function assessesSettledWorkerPartner(draft: Draft): boolean {
 
 function screeningRisk(screening?: Screening) {
   return shortCircuitKeys.some((key) => screening?.[key] === 'yes');
+}
+
+export function familyMaintenancePrincipal(draft: Draft) {
+  return needsPrincipal(draft) && !screeningRisk(draft.principalScreening)
+    ? draft.principal
+    : undefined;
 }
 
 function simulationScreening(draft: Draft) {
@@ -672,6 +684,58 @@ export function ukStudentFundsInputErrors(value: object): Errors {
   return errors;
 }
 
+export function familyMaintenanceInputErrors(value: object): Errors {
+  const errors: Errors = {};
+  const count = (input: unknown) =>
+    typeof input === 'number' && Number.isSafeInteger(input) && input >= 0;
+  for (const [key, answer] of Object.entries(value)) {
+    if (answer === undefined) continue;
+    switch (key) {
+      case 'applicationDate':
+      case 'decisionDate':
+        if (typeof answer !== 'string' || !validDate(answer))
+          errors[key] = 'error.date';
+        break;
+      case 'weeklyNetIncome':
+      case 'cashSavings':
+      case 'weeklyHousing':
+      case 'weeklyCouncilTax':
+        if (
+          typeof answer !== 'number' ||
+          answer < 0 ||
+          !Number.isSafeInteger(Math.round(answer * 100)) ||
+          Math.round(answer * 100) / 100 !== answer
+        )
+          errors[key] = 'benefits.maintenance.moneyError';
+        break;
+      case 'dependentChildren':
+        if (!count(answer)) errors[key] = 'benefits.maintenance.countError';
+        break;
+      case 'adultCoupleWithOnlyChildDependants':
+      case 'premiumsConfirmed':
+      case 'evidence':
+      case 'accommodation':
+        if (typeof answer !== 'boolean') errors[key] = 'error.required';
+        break;
+      case 'premiumCounts':
+        if (!answer || typeof answer !== 'object' || Array.isArray(answer)) {
+          errors[key] = 'error.required';
+          break;
+        }
+        for (const [premium, units] of Object.entries(answer)) {
+          if (!(incomeSupportPremiums as readonly string[]).includes(premium))
+            errors[key] = 'error.required';
+          else if (units !== undefined && !count(units))
+            errors[`premium-${premium}`] = 'benefits.maintenance.countError';
+        }
+        break;
+      default:
+        errors[key] = 'error.required';
+    }
+  }
+  return errors;
+}
+
 export function validateStep(draft: Draft): Errors {
   const errors: Errors = {};
   const date = (id: string, value: string) => {
@@ -692,7 +756,57 @@ export function validateStep(draft: Draft): Errors {
     if (value !== undefined && (!Number.isFinite(value) || value < 0))
       errors[id] = 'error.number';
   };
-  const { timeline } = draft;
+  const { timeline, simulationDate } = draft;
+  const validateMaintenance = (person: PersonTimeline, principal = false) => {
+    const { applies, confirmed, usesMaintenance } = familyMaintenanceFields(
+      person,
+      simulationDate,
+    );
+    if (!applies) return;
+    const prefix = `${principal ? 'principal-' : ''}family-maintenance-`;
+    const proposedDecision =
+      draft.step === 8 && usesMaintenance
+        ? activeFamilyMaintenance(person, simulationDate)?.decisionDate
+        : undefined;
+    if (
+      proposedDecision &&
+      validDate(proposedDecision) &&
+      proposedDecision < simulationDate
+    )
+      errors[`${prefix}decisionDate`] =
+        'benefits.maintenance.decisionBeforeApplication';
+    if (!confirmed) return;
+    const {
+      decisionDate,
+      adultCoupleWithOnlyChildDependants,
+      dependentChildren,
+      premiumsConfirmed,
+      premiumCounts,
+      ...visible
+    } = confirmed;
+    const visibleAnswers = {
+      ...visible,
+      decisionDate,
+      adultCoupleWithOnlyChildDependants,
+      ...(adultCoupleWithOnlyChildDependants === true && {
+        dependentChildren,
+        premiumsConfirmed,
+        premiumCounts,
+      }),
+    };
+    for (const [key, error] of Object.entries(
+      familyMaintenanceInputErrors(visibleAnswers),
+    ))
+      errors[`${prefix}${key}`] = error;
+    if (
+      adultCoupleWithOnlyChildDependants === true &&
+      conflictingSevereDisabilityPremiums(premiumCounts)
+    ) {
+      for (const tier of ['severeDisabilityLower', 'severeDisabilityHigher'])
+        errors[`${prefix}premium-${tier}`] ??=
+          'benefits.maintenance.severeDisabilityError';
+    }
+  };
   switch (draft.step) {
     case 0:
       date('dob', timeline.dateOfBirth);
@@ -753,6 +867,7 @@ export function validateStep(draft: Draft): Errors {
       });
       break;
     case 5:
+      validateMaintenance(timeline);
       timeline.benefits.forEach((benefit, i) =>
         range(`benefit-${i}`, benefit.from, benefit.to ?? '', true),
       );
@@ -764,6 +879,11 @@ export function validateStep(draft: Draft): Errors {
         timeline.dateOfBirth > draft.simulationDate
       )
         errors.simulationDate = 'error.dob';
+      if (validDate(simulationDate)) {
+        validateMaintenance(timeline);
+        const principal = familyMaintenancePrincipal(draft);
+        if (principal) validateMaintenance(principal, true);
+      }
       break;
     case 9:
       if (!draft.principalCompleted) errors.principal = 'principal.required';

@@ -4,7 +4,11 @@ import { Field } from '../../simulate/field';
 import { useRouter } from 'next/navigation';
 import { useEffect, useReducer, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import { onProtection } from '@uk-immigration/engine';
+import {
+  familyMaintenanceFields,
+  hasFamilyPartnerFiveYear,
+  onProtection,
+} from '@uk-immigration/engine';
 import type {
   ImmigrationBreach,
   ImmigrationEpisode,
@@ -17,7 +21,7 @@ import {
   activePersonDraft,
   assessesSettledWorkerPartner,
   currentEpisode,
-  hasFamilyPartnerFiveYear,
+  familyMaintenancePrincipal,
   needsPrincipal,
   stepSequence,
   draftReducer,
@@ -38,6 +42,19 @@ import {
 } from '../../../lib/storage';
 import { ukModule } from '../../../lib/uk-module';
 import styles from '../../simulate/form.module.css';
+
+function recordFamilyMaintenanceSubmission(
+  timeline: PersonTimeline,
+  date: string,
+): PersonTimeline {
+  if (
+    timeline.familyMaintenance ||
+    !familyMaintenanceFields(timeline, date).applies
+  )
+    return timeline;
+  // A date alone records that the group was submitted with its answers blank.
+  return { ...timeline, familyMaintenance: { applicationDate: date } };
+}
 
 export function useFormKit() {
   const { t, locale } = useTranslation();
@@ -179,11 +196,26 @@ export function useFormKit() {
       );
       return;
     }
+    const date = draft.simulationDate;
+    if (active.step === 5) {
+      const submitted = recordFamilyMaintenanceSubmission(timeline, date);
+      if (submitted !== timeline)
+        update({ familyMaintenance: submitted.familyMaintenance });
+    }
     if (position === sequence.length - 1) {
       if (editingPrincipal)
         dispatch({ type: 'principal-return', completed: true });
       else if (needsPrincipal(draft) && !draft.principalCompleted) goTo(9);
-      else finish(draft);
+      else {
+        const principal = familyMaintenancePrincipal(draft);
+        finish({
+          ...draft,
+          timeline: recordFamilyMaintenanceSubmission(timeline, date),
+          ...(principal && {
+            principal: recordFamilyMaintenanceSubmission(principal, date),
+          }),
+        });
+      }
     } else goTo(sequence[position + 1]);
   };
   const updateEpisode = (index: number, patch: Partial<ImmigrationEpisode>) =>

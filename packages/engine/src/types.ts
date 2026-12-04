@@ -1,5 +1,6 @@
 import type {
   CefrLevel,
+  IncomeSupportPremium,
   Route,
   RouteGroup,
   RuleSetId,
@@ -83,6 +84,25 @@ export interface PersonTimeline {
    * of the benefits listed in E-LTRP.3.3(a). Missing = no.
    */
   partnerSpecifiedBenefit?: boolean;
+  familyMaintenance?: FamilyMaintenanceAnswers;
+}
+
+export interface FamilyMaintenanceAnswers {
+  /** The application assessed by the evidence and accommodation answers. */
+  applicationDate?: IsoDate;
+  /** Income Support rates are looked up on the decision date. */
+  decisionDate?: IsoDate;
+  adultCoupleWithOnlyChildDependants?: boolean;
+  dependentChildren?: number;
+  /** Only read these amounts once the applicable premiums have been verified. */
+  premiumCounts?: Partial<Record<IncomeSupportPremium, number>>;
+  premiumsConfirmed?: boolean;
+  weeklyNetIncome?: number;
+  cashSavings?: number;
+  weeklyHousing?: number;
+  weeklyCouncilTax?: number;
+  evidence?: boolean;
+  accommodation?: boolean;
 }
 
 export interface UkStudentFundsAnswers {

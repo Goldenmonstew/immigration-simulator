@@ -2023,6 +2023,20 @@
 | 2700 | 同时申请日本留学与家族滞在 COE 跨两次改定时，按已知处分日版复核课程，登记整体处分的过渡缺口，并验证旧档、分享与课程边界。 | 日本课程引擎、参数、问卷及分享测试，`docs/{SOURCES,pending-details}.md`、任务 187 报告 |
 | 2701 | 审核修正（review187-1）保留当前留学担保申请的课程确认及确认日期，跨省令版本时重新核实，分享回读后改回日期可恢复。 | `packages/engine/src/{index,japan-full-family-stay}.ts`、`apps/web/lib/japan-draft.ts`、`apps/web/test/japan-questionnaire.test.tsx`、任务 187 报告 |
 
+## 2026-12-03 任务 190
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 2760 | 实现 PD-075 的五年伴侣定居供养与住宿检查。按决定日 Income Support 费率计算，按递交日采用财务及住宿确认，保留带日期的双语问卷答项。登记 SRC-780 至 SRC-783 与 PD-620 至 PD-622，补旧档和分享回归。 | `packages/engine/src/rules/current-law/`、`packages/policy-data/src/parameters/uk-family-maintenance.ts`、`apps/web/app/uk/simulate/`、`apps/web/lib/{questionnaire,uk-draft}.ts`、双语文案、引擎及 Web 测试、`docs/{SOURCES,pending-details}.md`、`docs/tasks/reports/190-uk-family-maintenance.md` |
+| 2761 | 审核修正（review190-1）：普通财务达标时仍识别本次递交的住宿答否。指定福利分支优先识别证据和住宿答否；问卷和分享按当日许可及实际使用的答项处理。补全第三方资助例外提示、severe disability premium 互斥校验和回归用例。 | `packages/engine/src/{index.ts,rules/current-law/family*.ts}`、`packages/engine/test/current-law-routes.test.ts`、`apps/web/app/uk/simulate/steps/{benefits,family-maintenance}.tsx`、`apps/web/{i18n,lib/questionnaire.ts,test}`、`docs/{SOURCES,pending-details}.md`、任务 190 报告 |
+| 2762 | 审核修正（review190-1）：当前仍适用五年伴侣指定福利路径时，分享保留整组改期供养答项及绑定递交日。引擎按日期判断有效性，补链接回读、改回原日及路径不适用回归。 | `packages/engine/src/rules/current-law/family.ts`、`apps/web/test/share.test.ts`、`docs/tasks/reports/190-uk-family-maintenance.md` |
+| 2763 | 审核修正（review190-2）：指定福利适用时始终询问供养金额，作答自动绑定递交日，最后一步就地补答或重新确认。分享省略本次未采用的答项。补双语学习津贴提示和按问卷顺序的回归。 | 英国供养引擎、问卷及双语文案、供养参数、Web 和引擎测试、`docs/{SOURCES,pending-details}.md`、任务 190 报告 |
+| 2764 | 审核修正（review190-2）：五年伴侣指定福利路径仍适用时，改期分享保留整组供养答项及原绑定递交日。恢复链接回读、改回原日及路径过滤的回归。 | `packages/engine/src/rules/current-law/family.ts`、`apps/web/test/share.test.ts`、`docs/tasks/reports/190-uk-family-maintenance.md` |
+| 2765 | 审核修正（review190-3）：把供养决定日的先后校验移到递交日步骤，复用就地补答。补回溯申请、错误先后纠正和草稿及分享回读的回归。 | `apps/web/lib/questionnaire.ts`、`apps/web/test/{current-law-inputs.test.tsx,share.test.ts}` |
+| 2766 | 审核修正（review190-3）：按 SRC-053 ¶10(g)(ii) 补充已支付学习补助或津贴的个人银行流水双语提示。 | `apps/web/app/uk/simulate/steps/family-maintenance.tsx`、`apps/web/i18n/{en,zh-CN}.ts`、`apps/web/test/current-law-inputs.test.tsx`、`docs/SOURCES.md`、任务 190 报告 |
+| 2767 | 审核修正（review190-4）：递交日只校验供养口径采用的决定日。普通财务达标且已有绑定答项时，住宿待确认或绑定日期不符为 UNKNOWN。覆盖按步骤填写、日期切换、分享回读和旧档兼容。 | `apps/web/lib/questionnaire.ts`、`apps/web/test/{current-law-inputs.test.tsx,share.test.ts}`、`packages/engine/src/{index.ts,rules/current-law/family*.ts}`、`packages/engine/test/current-law-routes.test.ts`、`docs/pending-details.md`（PD-622）、任务 190 报告 |
+| 2768 | 审核修正（review190-5）：首次提交适用的供养题组时，全部留空也记录绑定递交日。住宿待确认在本机及分享回读时均为 UNKNOWN，旧档继续按既有规则读取。补问卷顺序回归。 | `apps/web/app/uk/simulate/form-kit.tsx`、`apps/web/test/current-law-inputs.test.tsx`、`docs/pending-details.md`（PD-622）、任务 190 报告 |
+| 2769 | 审核修正（review190-6）：供养决定日早于递交日时显示专用双语错误，并覆盖申请人及主申请人改期时的字段文案。 | `apps/web/lib/questionnaire.ts`、`apps/web/i18n/{en,zh-CN}.ts`、`apps/web/test/current-law-inputs.test.tsx`、任务 190 报告 |
 ## 2026-12-03 任务 192
 
 | # | 改动描述 | 涉及文件 |

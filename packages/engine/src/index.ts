@@ -29,7 +29,15 @@ export {
 } from './rules/current-law/student-funds';
 export { RULES } from './rules';
 export { withRuleSet } from './rule';
-export { hasSettledSkilledWorkerPartner } from './rules/current-law/shared';
+export { conflictingSevereDisabilityPremiums } from './rules/current-law/family-maintenance';
+export {
+  activeFamilyMaintenance,
+  familyMaintenanceFields,
+} from './rules/current-law/family';
+export {
+  hasFamilyPartnerFiveYear,
+  hasSettledSkilledWorkerPartner,
+} from './rules/current-law/shared';
 export { skilledWorkerApplication } from './rules/current-law/sw-application';
 export type {
   SkilledWorkerApplication,

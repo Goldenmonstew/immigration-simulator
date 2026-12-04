@@ -7,6 +7,7 @@ import {
 import type { DraftReadMode } from './country-module';
 import {
   type Draft,
+  familyMaintenanceInputErrors,
   needsPrincipal,
   screeningKeys,
   shortCircuitKeys,
@@ -266,6 +267,14 @@ function validTimeline(value: unknown): boolean {
         timeline.cashSavings < 0)) ||
     (timeline.partnerSpecifiedBenefit !== undefined &&
       typeof timeline.partnerSpecifiedBenefit !== 'boolean') ||
+    !optional(
+      timeline.familyMaintenance,
+      (answer) =>
+        !!answer &&
+        typeof answer === 'object' &&
+        !Array.isArray(answer) &&
+        Object.keys(familyMaintenanceInputErrors(answer)).length === 0,
+    ) ||
     (exception !== undefined &&
       (!exception ||
         typeof exception.applicationDate !== 'string' ||

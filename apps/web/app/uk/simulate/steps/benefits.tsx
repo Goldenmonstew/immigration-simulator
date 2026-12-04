@@ -10,6 +10,7 @@ import site from '../../../site.module.css';
 import styles from '../../../simulate/form.module.css';
 import type { FormKit } from '../form-kit';
 import { Field } from '../../../simulate/field';
+import { FamilyMaintenanceFields } from './family-maintenance';
 
 export function BenefitsStep({ form }: { form: FormKit }) {
   const {
@@ -44,6 +45,7 @@ export function BenefitsStep({ form }: { form: FormKit }) {
           </label>
         </div>
       )}
+      <FamilyMaintenanceFields form={form} />
       {!timeline.benefits.length && (
         <p className={site.muted}>{t('benefits.empty')}</p>
       )}

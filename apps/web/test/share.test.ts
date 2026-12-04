@@ -21,6 +21,7 @@ import {
 } from '../lib/share';
 import { japanModule } from '../lib/japan-module';
 import { BEFORE_SHARE_ID, saveBeforeShare } from '../lib/storage';
+import { sourceLink } from '../lib/source-link';
 import { ukModule } from '../lib/uk-module';
 import {
   decodeDraft,
@@ -715,6 +716,295 @@ test('sharing rejects invalid savings and specified benefit values on either tim
       [key]: { ...draft.timeline, cashSavings: 'non-finite' },
     }).replace('"non-finite"', '1e400');
     expect(decodeDraft(btoa(nonFinite))).toBeUndefined();
+  }
+});
+
+test('family maintenance shares dated confirmations and reuses them only for the matching application', () => {
+  const draft = createDraft();
+  draft.simulationDate = '2026-10-01';
+  draft.completed = true;
+  draft.step = 8;
+  draft.screening = { criminality: 'no', breach: 'no', debt: 'no' };
+  draft.timeline.episodes = [
+    {
+      route: 'FAMILY_PARTNER_OR_PARENT',
+      role: 'MAIN',
+      familyPermission: 'PARTNER_FIVE_YEAR',
+      validFrom: '2021-10-01',
+      validTo: '2027-06-01',
+    },
+  ];
+  draft.timeline.dateOfBirth = '1991-01-01';
+  draft.timeline.nationality = 'CHN';
+  draft.timeline.relationships = [
+    { type: 'PARTNER', otherPartyStatus: 'BRITISH_CITIZEN' },
+  ];
+  draft.timeline.partnerSpecifiedBenefit = true;
+  const answers = {
+    applicationDate: draft.simulationDate,
+    decisionDate: '2026-11-01',
+    adultCoupleWithOnlyChildDependants: true,
+    dependentChildren: 0,
+    premiumsConfirmed: true,
+    premiumCounts: { carer: 0 },
+    weeklyNetIncome: 150.15,
+    weeklyHousing: 0,
+    weeklyCouncilTax: 0,
+    cashSavings: 0,
+    evidence: true,
+    accommodation: true,
+  };
+  const assessment = (input: Draft) =>
+    runSimulation(activeUkAnswers(input), 'en').byRuleSet[
+      'current-law-2026-11'
+    ]!;
+  const financial = (input: Draft) =>
+    assessment(input).rules.find(({ id }) => id === 'CL-FAMILY-FINANCIAL');
+  const legacy = decodeDraft(encodeDraft(draft))!;
+  expect(financial(legacy)).toMatchObject({
+    status: 'UNKNOWN',
+    pendingDetails: ['PD-075'],
+  });
+  const unaffectedRules = (input: Draft) =>
+    assessment(input).rules.filter(
+      ({ id }) => !['CL-FAMILY-FINANCIAL', 'CL-ENGLISH', 'CL-KOL'].includes(id),
+    );
+
+  const oldV1Link = (input: Draft) =>
+    Buffer.from(JSON.stringify({ country: 'uk', v: 1, draft: input })).toString(
+      'base64url',
+    );
+  for (const accommodation of [true, false, undefined]) {
+    const datedAnswers = { ...answers, accommodation };
+    draft.timeline.familyMaintenance = datedAnswers;
+    expectRoundTrip(draft);
+    const shared = decodeDraft(encodeDraft(draft))!;
+    expect(
+      ukModule.decodeDraft(JSON.parse(JSON.stringify(draft)))?.timeline
+        .familyMaintenance?.applicationDate,
+    ).toBe(answers.applicationDate);
+    expect(decodeDraft(oldV1Link(draft))).toEqual(shared);
+    expect(shared.timeline.familyMaintenance?.applicationDate).toBe(
+      draft.simulationDate,
+    );
+    expect(shared.timeline.familyMaintenance?.decisionDate).toBe(
+      accommodation === false ? undefined : answers.decisionDate,
+    );
+    expect(shared.timeline.familyMaintenance?.accommodation).toBe(
+      accommodation,
+    );
+    const status =
+      accommodation === true
+        ? 'PASS'
+        : accommodation === false
+          ? 'FAIL'
+          : 'UNKNOWN';
+    expect(financial(shared)?.status).toBe(status);
+    if (accommodation !== false) {
+      const rateSource = financial(shared)!.sources.find(
+        ({ srcId }) => srcId === 'SRC-782',
+      )!;
+      expect(sourceLink(rateSource, ukModule.policy.sourceUrls)).toBe(
+        'https://www.legislation.gov.uk/uksi/2026/148/pdfs/uksi_20260148_en.pdf#page=14',
+      );
+    }
+    expect(unaffectedRules(shared)).toEqual(unaffectedRules(legacy));
+
+    const moved = {
+      ...draftReducer(draft, { type: 'date', date: '2026-10-02' }),
+      completed: true,
+    };
+    expect(financial(moved)?.status).toBe('UNKNOWN');
+    expectRoundTrip(moved);
+    const link = encodeDraft(moved);
+    const sharedAfterMove = decodeDraft(link)!;
+    expect(sharedAfterMove.timeline.familyMaintenance).toEqual(datedAnswers);
+    const oldLink = oldV1Link(moved);
+    expect(decodeDraft(oldLink)).toEqual(sharedAfterMove);
+    expect(moved.timeline.familyMaintenance).toEqual(datedAnswers);
+    expect(financial(sharedAfterMove)).toEqual(financial(moved));
+    const restoreDate = {
+      type: 'date',
+      date: draft.simulationDate,
+    } as const;
+    const back = draftReducer(moved, restoreDate);
+    const sharedBack = draftReducer(sharedAfterMove, restoreDate);
+    expect(financial(back)?.status).toBe(status);
+    for (const locale of ['en', 'zh-CN'] as const) {
+      expect(readPageResult(ukModule, locale, link).result).toEqual(
+        ukModule.run(moved, locale),
+      );
+      expect(ukModule.run(sharedBack, locale)).toEqual(
+        ukModule.run(back, locale),
+      );
+      expect(ukModule.run(decodeDraft(oldLink)!, locale)).toEqual(
+        ukModule.run(moved, locale),
+      );
+    }
+  }
+
+  const applicationDate = answers.applicationDate;
+  const cases: {
+    edit: Partial<NonNullable<Draft['timeline']['familyMaintenance']>>;
+    timeline?: Partial<PersonTimeline>;
+    shared?: Draft['timeline']['familyMaintenance'];
+    status?: 'UNKNOWN';
+  }[] = [
+    {
+      edit: { accommodation: false, weeklyHousing: undefined },
+      shared: { applicationDate, accommodation: false },
+    },
+    {
+      edit: { evidence: false, accommodation: false, decisionDate: undefined },
+      shared: { applicationDate, evidence: false, accommodation: false },
+    },
+    {
+      edit: { decisionDate: undefined },
+      shared: { applicationDate },
+    },
+    {
+      edit: { decisionDate: '2026-09-30' },
+      shared: { applicationDate, decisionDate: '2026-09-30' },
+      status: 'UNKNOWN',
+    },
+    { edit: { applicationDate: undefined } },
+    {
+      edit: {
+        adultCoupleWithOnlyChildDependants: false,
+        premiumCounts: { carer: 1 },
+      },
+      shared: {
+        applicationDate,
+        decisionDate: answers.decisionDate,
+        adultCoupleWithOnlyChildDependants: false,
+      },
+    },
+    {
+      edit: {
+        premiumCounts: {
+          severeDisabilityLower: 1,
+          severeDisabilityHigher: 1,
+          carer: 1,
+        },
+      },
+      shared: {
+        applicationDate,
+        decisionDate: answers.decisionDate,
+        adultCoupleWithOnlyChildDependants: true,
+        premiumCounts: { severeDisabilityLower: 1, severeDisabilityHigher: 1 },
+      },
+    },
+    {
+      edit: { accommodation: false },
+      timeline: { incomeYears: [{ taxYear: '2025-26', earnings: 40000 }] },
+      shared: { applicationDate, accommodation: false },
+    },
+    {
+      edit: { evidence: false },
+      timeline: { cashSavings: 50000 },
+      shared: { applicationDate, accommodation: true },
+    },
+    {
+      edit: { accommodation: undefined },
+      timeline: { cashSavings: 50000 },
+      shared: { applicationDate },
+      status: 'UNKNOWN',
+    },
+  ];
+  for (const { edit, timeline, shared, status } of cases) {
+    const local = {
+      ...draft,
+      timeline: {
+        ...draft.timeline,
+        ...timeline,
+        familyMaintenance: { ...answers, ...edit },
+      },
+    };
+    expectRoundTrip(local);
+    const link = encodeDraft(local);
+    const payload = JSON.parse(Buffer.from(link, 'base64url').toString('utf8'));
+    expect(payload.draft.timeline.familyMaintenance).toEqual(shared);
+    const decoded = decodeDraft(link)!;
+    expect(runSimulation(decoded, 'en')).toEqual(runSimulation(local, 'en'));
+    if (status) {
+      const saved = ukModule.decodeDraft(JSON.parse(JSON.stringify(local)))!;
+      expect(saved.timeline.familyMaintenance).toEqual(
+        local.timeline.familyMaintenance,
+      );
+      expect(financial(saved)?.status).toBe(status);
+      expect(financial(decoded)?.status).toBe(status);
+    }
+  }
+
+  const [fiveYear] = draft.timeline.episodes;
+  const outsidePath: Partial<PersonTimeline>[] = [
+    { partnerSpecifiedBenefit: false },
+    { partnerSpecifiedBenefit: undefined },
+    { episodes: [{ ...fiveYear!, familyPermission: 'PARTNER_TEN_YEAR' }] },
+    { episodes: [{ ...fiveYear!, validTo: '2026-09-30' }] },
+    ...['2027-06-01', '2026-09-15'].map((validTo): Partial<PersonTimeline> => ({
+      episodes: [
+        fiveYear!,
+        {
+          route: 'SKILLED_WORKER',
+          role: 'MAIN',
+          validFrom: '2026-09-01',
+          validTo,
+        },
+      ],
+    })),
+  ];
+  for (const timeline of outsidePath) {
+    for (const simulationDate of [applicationDate, '2026-10-02']) {
+      const local = {
+        ...draft,
+        simulationDate,
+        timeline: {
+          ...draft.timeline,
+          ...timeline,
+          familyMaintenance: answers,
+        },
+      };
+      expectRoundTrip(local);
+      const link = encodeDraft(local);
+      const payload = JSON.parse(
+        Buffer.from(link, 'base64url').toString('utf8'),
+      );
+      expect(payload.draft.timeline).not.toHaveProperty('familyMaintenance');
+      const decoded = decodeDraft(link)!;
+      expect(decoded.timeline.familyMaintenance).toBeUndefined();
+      expect(runSimulation(decoded, 'en')).toEqual(runSimulation(local, 'en'));
+    }
+  }
+});
+
+test('UK draft and share decoders reject invalid family maintenance answers', () => {
+  const draft = createDraft();
+  for (const familyMaintenance of [
+    null,
+    [],
+    '',
+    { decisionDate: '2026-02-30' },
+    { applicationDate: '' },
+    { evidence: '' },
+    { premiumsConfirmed: '' },
+    { accommodation: 'maybe' },
+    { adultCoupleWithOnlyChildDependants: 1 },
+    { weeklyHousing: -1 },
+    { weeklyCouncilTax: '0' },
+    { weeklyNetIncome: 42.001 },
+    { dependentChildren: 1.5 },
+    { premiumCounts: { carer: -1 } },
+    { premiumCounts: { unknown: 1 } },
+  ]) {
+    for (const key of ['timeline', 'principal']) {
+      const value = {
+        ...draft,
+        [key]: { ...draft.timeline, familyMaintenance },
+      };
+      expect(ukModule.decodeDraft(value)).toBeUndefined();
+      expect(decodeDraft(btoa(JSON.stringify(value)))).toBeUndefined();
+    }
   }
 });
 
