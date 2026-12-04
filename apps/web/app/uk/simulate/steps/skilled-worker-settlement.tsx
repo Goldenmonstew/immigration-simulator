@@ -149,7 +149,7 @@ export function SkilledWorkerRowEFields({
     principal ? form.draft.principalScreening : active.screening,
   );
   if (!fields) return null;
-  const asksRetained = fields.retainedTier2Grants.has(episode);
+  const asksRetained = fields.retainedTier2Grant === episode;
   const asksSalary = fields.current === episode && fields.applies;
   if (!asksRetained && !asksSalary) return null;
   const { confirmed: evidence } = fields;
@@ -218,11 +218,7 @@ export function SkilledWorkerRowEFields({
           'swRowE.qualifying',
           evidence?.qualifying,
           (qualifying) => patch({ qualifying }),
-          t(
-            fields.retainedTier2Grants.size || fields.retainedTier2Unconfirmed
-              ? 'swRowE.retainedQualifyingHint'
-              : 'swRowE.qualifyingHint',
-          )
+          t('swRowE.qualifyingHint')
             .replace('{date}', date)
             .replace(
               '{codes}',

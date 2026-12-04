@@ -196,9 +196,10 @@ function rowEStatus(
   const result = (status: RuleResult['status'], explanation: string) => ({
     status,
     explanation,
-    sources: fields.retainedTier2Grants.size
-      ? [...sources, ...cl.values.skilledWorkerTier2ClosureDate.sources]
-      : sources,
+    sources:
+      fields.retainedTier2Grant?.retainedTier2Application === true
+        ? [...sources, ...cl.values.skilledWorkerTier2ClosureDate.sources]
+        : sources,
   });
   const { weeklyHours, payPeriodsMet } = answers;
   const allowances = fields.acceptsAllowances ? answers.eligibleAllowances : 0;
@@ -379,19 +380,6 @@ function missingRowE(
 ): RuleResult | undefined {
   if (!affected) return undefined;
   const L = textFor(ctx);
-  if (fields.retainedTier2Unconfirmed) {
-    return {
-      status: 'UNKNOWN',
-      explanation: L(
-        '请确认合格期内的许可是否基于关闭前递交的 Tier 2 (General) 申请获批。',
-        'Confirm whether a permission in the qualifying period was granted on a Tier 2 (General) application made before the route closed.',
-      ),
-      sources: [
-        ...rowEHistorySources,
-        { srcId: 'SRC-004', locator: 'SW 14.4, SW 14.5(c), SW 24.4(a)' },
-      ],
-    };
-  }
   if (!fields.applies || fields.confirmed?.qualifying === false)
     return undefined;
   return {
@@ -606,75 +594,14 @@ function settlementSalaryRows({
 
 type SalaryFacts = NonNullable<ReturnType<typeof settlementSalaryRows>>;
 
-function settlementRowE(ctx: RuleContext, facts: SalaryFacts) {
-  const { current } = facts;
-  const { salary } = current;
-  const ordinary = {
-    salary: ordinarySalary(ctx, facts),
-    going: ordinaryGoingRate(ctx, facts),
-  };
-  const belowFloor = belowRowEFloor(salary, ctx.simulationDate);
-  const tables = rowEGoingRateTables(current.socCode, ctx.simulationDate);
-  const annualRates = [...tables.rates, ...(tables.ashe ? [tables.ashe] : [])];
-  const canCheckGoing = tables.national !== undefined || annualRates.length > 0;
-  // Screen a possible retained grant using the declared pay and a working
-  // week up to the SW 14.3 benchmark. This is only for deciding what to ask.
-  // Once Row E is confirmed, SW 14.4 uses all actual sponsored hours.
-  const hoursFactor =
-    cl.values.skilledWorkerGeneralSalaryWeeklyHours.value /
-    cl.values.goingRateWeeklyHours.value;
-  const possibleImpact = {
-    salary:
-      salary !== undefined &&
-      ordinary.salary.status !== (belowFloor ? 'FAIL' : 'PASS'),
-    going:
-      salary !== undefined &&
-      canCheckGoing &&
-      (ordinary.going.status === 'PASS'
-        ? tables.national !== undefined ||
-          annualRates.some(
-            ({ goingRate }) => !meetsRate(salary, goingRate * hoursFactor),
-          )
-        : salary > 0 ||
-          ctx.simulationDate <
-            cl.values.skilledWorkerTier2SalaryTransitionBefore.value),
-  };
-  // Previously confirmed, dated evidence still needs to be checked against
-  // the filing date, even if the ordinary pay screen now gives matching results.
-  const hasDatedEvidence = current.skilledWorkerRowE?.qualifying === true;
-  const fields = rowEFields(
+function settlementRowEFields(ctx: RuleContext, current: ImmigrationEpisode) {
+  return rowEFields(
     ctx.timeline,
     current,
     ctx.simulationDate,
-    possibleImpact.salary || possibleImpact.going || hasDatedEvidence,
-    tables,
-    belowFloor,
+    rowEGoingRateTables(current.socCode, ctx.simulationDate),
+    belowRowEFloor(current.salary, ctx.simulationDate),
   );
-  const rowE = {
-    salary: rowEStatus(ctx, facts, fields, false),
-    going: rowEStatus(ctx, facts, fields, true),
-  };
-  const affected = {
-    salary: rowE.salary
-      ? rowE.salary.status !== ordinary.salary.status
-      : ordinary.salary.status !== 'UNKNOWN' &&
-        (possibleImpact.salary || (hasDatedEvidence && !belowFloor)),
-    going: rowE.going
-      ? rowE.going.status !== ordinary.going.status
-      : ordinary.going.status !== 'UNKNOWN' &&
-        (possibleImpact.going || hasDatedEvidence),
-  };
-  const questions =
-    fields.retainedTier2Unconfirmed &&
-    !affected.salary &&
-    !affected.going &&
-    // An ordinary UNKNOWN can still be resolved by confirming Row E and
-    // supplying the missing pay evidence.
-    !(possibleImpact.salary && ordinary.salary.status === 'UNKNOWN') &&
-    !(possibleImpact.going && ordinary.going.status === 'UNKNOWN')
-      ? { ...fields, retainedTier2Grants: new Set<ImmigrationEpisode>() }
-      : fields;
-  return { questions, ordinary, rowE, affected };
 }
 
 export function skilledWorkerSettlementFields(
@@ -684,7 +611,10 @@ export function skilledWorkerSettlementFields(
   const ctx = { timeline, simulationDate };
   const facts = settlementSalaryRows(ctx);
   return (
-    facts && { current: facts.current, ...settlementRowE(ctx, facts).questions }
+    facts && {
+      current: facts.current,
+      ...settlementRowEFields(ctx, facts.current),
+    }
   );
 }
 
@@ -714,14 +644,21 @@ function settlementSalaryCheck(going: boolean) {
         ),
       };
     }
-    const { questions, ordinary, rowE, affected } = settlementRowE(ctx, facts);
-    const check = going ? 'going' : 'salary';
-    const confirmed = rowE[check];
-    if (confirmed && !questions.retainedTier2Unconfirmed) return confirmed;
-    return (
-      missingRowE(ctx, facts.current, questions, affected[check]) ??
-      ordinary[check]
-    );
+    const fields = settlementRowEFields(ctx, facts.current);
+    const confirmed = rowEStatus(ctx, facts, fields, going);
+    if (confirmed) return confirmed;
+    const ordinary = going
+      ? ordinaryGoingRate(ctx, facts)
+      : ordinarySalary(ctx, facts);
+    // Without Row E evidence, known Tier 2 work can change either check.
+    // The general salary floor can rule out a pass after the allowance cutoff.
+    // SW 14.4(d) uses all sponsored hours, so ordinary pay cannot clear it in advance.
+    const affected =
+      ordinary.status !== 'UNKNOWN' &&
+      (going ||
+        ordinary.status !== 'FAIL' ||
+        !belowRowEFloor(facts.current.salary, ctx.simulationDate));
+    return missingRowE(ctx, facts.current, fields, affected) ?? ordinary;
   };
 }
 

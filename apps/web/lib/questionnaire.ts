@@ -485,10 +485,10 @@ export function activeUkAnswers(draft: Draft): Draft {
         activeEpisode(
           episode,
           assessesStudentFunds,
-          settlement?.current === episode
+          settlement?.applies && settlement.current === episode
             ? activeSkilledWorkerRowE(timeline, episode, draft.simulationDate)
             : undefined,
-          settlement?.retainedTier2Grants.has(episode) ?? false,
+          settlement?.retainedTier2Grant === episode,
         ),
       ),
       incomeYears: timeline.incomeYears.filter((row) =>

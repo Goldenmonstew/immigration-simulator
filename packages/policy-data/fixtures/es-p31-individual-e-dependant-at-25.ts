@@ -24,11 +24,7 @@ export const esP31IndividualEDependantAt25: Fixture = {
     simulationDate: '2026-04-06',
     principal: {
       ...p31Principal,
-      episodes: p31Principal.episodes.map((e) => ({
-        ...e,
-        salary: 30000,
-        retainedTier2Application: false,
-      })),
+      episodes: p31Principal.episodes.map((e) => ({ ...e, salary: 30000 })),
       incomeYears: TAX_YEARS.map((taxYear) => ({ taxYear, earnings: 30000 })),
     },
     timeline: {

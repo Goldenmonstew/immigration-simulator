@@ -366,10 +366,12 @@ describe('preserved engine and quarter behavior', () => {
     before.timeline.english = { cefrLevel: 'B2' };
     before.timeline.lifeInTheUk = { passed: true };
     refreshed(before);
-    expect(before.timeline.episodes[0].retainedTier2Application).toBeUndefined();
-    expect(ukGameDraft(before).timeline.episodes[0].retainedTier2Application).toBe(
-      false,
-    );
+    expect(
+      before.timeline.episodes[0].retainedTier2Application,
+    ).toBeUndefined();
+    expect(
+      ukGameDraft(before).timeline.episodes[0].retainedTier2Application,
+    ).toBeUndefined();
     expect(before.result.byRuleSet[LAW]?.outcome).toBe('LIKELY_ELIGIBLE');
     const after = perform(before, 'settle');
     expect(after.ending).toBe('settled');

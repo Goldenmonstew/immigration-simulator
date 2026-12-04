@@ -24,7 +24,6 @@ export const esP45IndividualACareWorkerEligible: Fixture = {
         {
           route: 'SKILLED_WORKER',
           role: 'MAIN',
-          retainedTier2Application: false,
           validFrom: '2023-04-06',
           validTo: '2026-04-05',
           socCode: '6135',
@@ -33,7 +32,6 @@ export const esP45IndividualACareWorkerEligible: Fixture = {
         {
           route: 'SKILLED_WORKER',
           role: 'MAIN',
-          retainedTier2Application: false,
           validFrom: '2026-04-06',
           validTo: '2029-04-05',
           socCode: '6135',

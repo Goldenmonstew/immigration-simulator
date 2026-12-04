@@ -2098,7 +2098,7 @@
           "CL-SCOPE": "PASS",
           "CL-SW-RESIDENCE-5Y": "PASS",
           "CL-SW-SALARY": "FAIL",
-          "CL-SW-GOING-RATE": "UNKNOWN",
+          "CL-SW-GOING-RATE": "FAIL",
           "CL-ENGLISH": "PASS",
           "CL-KOL": "PASS",
           "CL-LR-RESIDENCE-10Y": "FAIL"

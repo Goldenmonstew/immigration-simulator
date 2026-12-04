@@ -40,14 +40,12 @@ export const en: Record<keyof typeof zhCN, string> = {
   'swRowE.retainedApplication':
     'Was this permission granted on a Tier 2 (General) application made before the route closed?',
   'swRowE.retainedHint':
-    'For the permission from {from} to {to}, check whether the Tier 2 (General) application was made before {time} UK time on {date} (HC 813).',
+    'For the permission from {from} to {to}, check whether the Tier 2 (General) application was made before {time} UK time on {date} (HC 813). You can leave this blank for a Skilled Worker grant.',
   'swRowE.principalRetainedHint':
-    'For the principal applicant’s permission from {from} to {to}, check whether the Tier 2 (General) application was made before {time} UK time on {date} (HC 813).',
+    'For the principal applicant’s permission from {from} to {to}, check whether the Tier 2 (General) application was made before {time} UK time on {date} (HC 813). You can leave this blank for a Skilled Worker grant.',
   'swRowE.qualifying':
     'Does the settlement qualifying period include sponsored Tier 2 (General) work in a listed occupation?',
   'swRowE.qualifyingHint':
-    'For filing on {date}, check the five-year qualifying period. The SOC 2010 codes are {codes}.',
-  'swRowE.retainedQualifyingHint':
     'For filing on {date}, check the occupation in the Tier 2 (General) sponsorship records for the five-year qualifying period. Use the historical SOC 2010 code. The listed codes are {codes}.',
   'swRowE.transition':
     'Last Tier 2 (General) occupation held continuously under sponsorship (SW 14.5(c))',

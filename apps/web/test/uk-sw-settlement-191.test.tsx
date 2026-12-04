@@ -331,7 +331,7 @@ test('G-SW-5Y-ON-DAY completes the questionnaire without Row E answers', () => {
   ])
     expect(changeField(episodes(), `episode-0-${id}`, value)).toBe(true);
   expect(renderToStaticMarkup(<EpisodesStep form={kit()} />)).not.toContain(
-    'id="episode-0-row-e-',
+    'id="episode-0-row-e-qualifying"',
   );
   next(3);
   next(4);
@@ -352,7 +352,7 @@ test('G-SW-5Y-ON-DAY completes the questionnaire without Row E answers', () => {
     changeField(DateStep({ form: kit() }), 'simulationDate', '2026-06-01'),
   ).toBe(true);
   expect(renderToStaticMarkup(<DateStep form={kit()} />)).not.toContain(
-    'id="episode-0-row-e-',
+    'id="episode-0-row-e-qualifying"',
   );
   expect(validateStep(draft)).toEqual({});
   for (const { pathways } of ukModule.run(draft, 'zh-CN').columns)
@@ -364,6 +364,21 @@ test('G-SW-5Y-ON-DAY completes the questionnaire without Row E answers', () => {
   expect(draft.timeline.episodes[0].skilledWorkerRowE).toBeUndefined();
 });
 
+// Add a permission through the same controls used in the blank questionnaire.
+function enterPermission(
+  kit: () => FormKit,
+  index: number,
+  answers: string[][],
+) {
+  const step = () => EpisodesStep({ form: kit() });
+  const add = Children.toArray(step().props.children).at(-1);
+  if (!isValidElement<{ onClick: () => void }>(add))
+    throw new Error('Permission add button missing');
+  add.props.onClick();
+  for (const [field, value] of answers)
+    expect(changeField(step(), `episode-${index}-${field}`, value)).toBe(true);
+}
+
 test.each([
   {
     start: '2020-12-01',
@@ -372,6 +387,15 @@ test.each([
     hours: 25,
     ordinary: 'FAIL',
     rowEGoing: 'PASS',
+    rate: 41500,
+  },
+  {
+    start: '2020-11-30',
+    soc: '2114',
+    pay: 54000,
+    hours: 50,
+    ordinary: 'PASS',
+    rowEGoing: 'FAIL',
     rate: 41500,
   },
   {
@@ -423,7 +447,7 @@ test.each([
     rate: 41500,
   },
 ])(
-  'a blank questionnaire can confirm a retained Tier 2 grant ($start, SOC $soc, $hours hours)',
+  'a blank questionnaire uses known or confirmed Tier 2 history ($start, SOC $soc, $hours hours)',
   ({ start, soc, historicalSoc, pay, hours, ordinary, rowEGoing, rate }) => {
     let draft = createDraft();
     const filing = '2026-12-03';
@@ -436,71 +460,71 @@ test.each([
       patch: { dateOfBirth: '1981-11-01', nationality: 'IND' },
     });
     const kit = () => form(draft, 'en', dispatch);
-    const step = () => EpisodesStep({ form: kit() });
-    const add = Children.toArray(step().props.children).at(-1);
-    expect(isValidElement<{ onClick: () => void }>(add)).toBe(true);
-    if (isValidElement<{ onClick: () => void }>(add)) add.props.onClick();
-    for (const [field, value] of [
+    const closure = cl.values.skilledWorkerTier2ClosureDate.value;
+    const knownTier2 = start <= closure;
+    enterPermission(kit, 0, [
       ['from', start],
+      ['to', '2021-12-31'],
+    ]);
+    enterPermission(kit, 1, [
+      ['from', '2022-01-01'],
       ['to', '2027-01-01'],
       ['soc', soc],
       ['salary', String(pay)],
-    ])
-      expect(changeField(step(), `episode-0-${field}`, value)).toBe(true);
+    ]);
 
-    const fields = () =>
+    const fields = (index: number) =>
       SkilledWorkerRowEFields({
         form: kit(),
-        episode: draft.timeline.episodes[0],
-        index: 0,
+        episode: draft.timeline.episodes[index],
+        index,
       });
-    const prefix = 'episode-0-row-e';
-    const retained = `${prefix}-retained-application`;
+    const prefix = 'episode-1-row-e';
+    const retained = 'episode-0-row-e-retained-application';
     for (const step of [
       <EpisodesStep form={kit()} />,
       <DateStep form={kit()} />,
     ]) {
       const markup = renderToStaticMarkup(step);
-      expect(markup).toContain(`id="${retained}"`);
-      expect(markup).toContain(
-        `before ${cl.values.skilledWorkerTier2ClosureTime.value} UK time on ${cl.values.skilledWorkerTier2ClosureDate.value}`,
+      expect(markup.includes(`id="${retained}"`)).toBe(!knownTier2);
+      expect(markup.includes(`id="${prefix}-retained-application"`)).toBe(
+        knownTier2,
       );
-      expect(markup).not.toContain(`id="${prefix}-qualifying"`);
+      expect(markup.includes(`id="${prefix}-qualifying"`)).toBe(knownTier2);
+      if (!knownTier2)
+        expect(markup).toContain(
+          `before ${cl.values.skilledWorkerTier2ClosureTime.value} UK time on ${closure}`,
+        );
     }
     const checks = (input = draft) =>
       ['CL-SW-SALARY', 'CL-SW-GOING-RATE'].map((id) => getCheck(input, id));
     const statuses = () => checks().map((check) => check?.status);
     const belowFloor = pay < cl.values.skilledWorkerSettlementSalaryRowE.value;
-    const beforeEvidence = [
-      belowFloor ? 'FAIL' : ordinary === 'PASS' ? 'PASS' : 'UNKNOWN',
-      'UNKNOWN',
-    ];
+    const beforeEvidence = [belowFloor ? 'FAIL' : 'UNKNOWN', 'UNKNOWN'];
     const confirmed = [belowFloor ? 'FAIL' : 'PASS', rowEGoing];
-    const moved = [belowFloor ? 'FAIL' : 'UNKNOWN', 'UNKNOWN'];
     expect(getCheck(draft, 'CL-SW-RESIDENCE-5Y')?.status).toBe('PASS');
+    if (!knownTier2) {
+      const blank = checks();
+      expect(statuses()).toEqual([ordinary, ordinary]);
+      expect(checks(readBack(draft))).toEqual(blank);
+      expect(changeField(fields(0), retained, 'no')).toBe(true);
+      expect(checks()).toEqual(blank);
+      const decodedNo = readBack(draft);
+      expect(decodedNo.timeline.episodes[0].retainedTier2Application).toBe(
+        false,
+      );
+      expect(checks(decodedNo)).toEqual(blank);
+      expect(changeField(fields(0), retained, '')).toBe(true);
+      expect(checks()).toEqual(blank);
+      expect(changeField(fields(0), retained, 'yes')).toBe(true);
+    }
+    expect(draft.timeline.episodes[1].skilledWorkerRowE).toBeUndefined();
     expect(statuses()).toEqual(beforeEvidence);
     expect(checks(readBack(draft))).toEqual(checks());
     expect(checks()[1]?.sources).toContainEqual({
       srcId: 'SRC-792',
       locator: 'Implementation, PDF pp. 4–5',
     });
-
-    expect(changeField(fields(), retained, 'no')).toBe(true);
-    expect(statuses()).toEqual([ordinary, ordinary]);
-    expect(checks()[0]?.explanation).toContain('row C');
-    const decodedNo = readBack(draft);
-    expect(decodedNo.timeline.episodes[0].retainedTier2Application).toBe(false);
-    expect(checks(decodedNo).map((check) => check?.status)).toEqual([
-      ordinary,
-      ordinary,
-    ]);
-    expect(changeField(fields(), retained, '')).toBe(true);
-    expect(statuses()).toEqual(beforeEvidence);
-
-    expect(changeField(fields(), retained, 'yes')).toBe(true);
-    expect(draft.timeline.episodes[0].skilledWorkerRowE).toBeUndefined();
-    expect(statuses()).toEqual(beforeEvidence);
-    expect(checks(readBack(draft))).toEqual(checks());
     for (const locale of ['en', 'zh-CN'] as const) {
       const html = renderToStaticMarkup(
         <EpisodesStep form={form(draft, locale)} />,
@@ -511,13 +535,29 @@ test.each([
       if (historicalSoc) expect(html).toContain(historicalSoc);
       expect(html).not.toContain(`id="${prefix}-transition"`);
     }
-    for (const [field, value] of [
-      ['qualifying', 'yes'],
-      ['weeklyHours', String(hours)],
-      ['eligiblePay', String(pay)],
-      ['periods', 'yes'],
-    ])
-      expect(changeField(fields(), `${prefix}-${field}`, value)).toBe(true);
+    expect(changeField(fields(1), `${prefix}-qualifying`, 'yes')).toBe(true);
+    expect(changeField(fields(1), `${prefix}-eligiblePay`, String(pay))).toBe(
+      true,
+    );
+    expect(changeField(fields(1), `${prefix}-periods`, 'yes')).toBe(true);
+    expect(statuses()).toEqual(beforeEvidence);
+    expect(checks(readBack(draft))).toEqual(checks());
+
+    expect(changeField(fields(1), `${prefix}-weeklyHours`, String(hours))).toBe(
+      true,
+    );
+    const generalHours = cl.values.skilledWorkerGeneralSalaryWeeklyHours.value;
+    if (hours > generalHours) {
+      expect(statuses()).toEqual(['UNKNOWN', rowEGoing]);
+      expect(checks(readBack(draft))).toEqual(checks());
+      expect(
+        changeField(
+          fields(1),
+          `${prefix}-cappedPay`,
+          String((pay * generalHours) / hours),
+        ),
+      ).toBe(true);
+    }
     expect(statuses()).toEqual(confirmed);
     expect(checks()[0]?.explanation).toContain('SW 24.3 row E');
     expect(checks()[0]?.explanation).toContain('£25,000');
@@ -526,16 +566,19 @@ test.each([
       `£${prorated.toLocaleString('en-GB')}`,
     );
     const shared = readBack(draft);
-    expect(shared.timeline.episodes[0].retainedTier2Application).toBe(true);
-    expect(checks(shared).map((check) => check?.status)).toEqual(confirmed);
+    expect(shared.timeline.episodes[0].retainedTier2Application).toBe(
+      knownTier2 ? undefined : true,
+    );
+    expect(shared.timeline.episodes[1].skilledWorkerRowE?.weeklyHours).toBe(
+      hours,
+    );
     expect(checks(shared)).toEqual(checks());
 
     dispatch({ type: 'date', date: '2026-12-15' });
-    expect(statuses()).toEqual(moved);
-    expect(draft.timeline.episodes[0].retainedTier2Application).toBe(true);
-    expect(draft.timeline.episodes[0].skilledWorkerRowE?.date).toBe(filing);
+    expect(statuses()).toEqual(beforeEvidence);
+    expect(draft.timeline.episodes[1].skilledWorkerRowE?.date).toBe(filing);
     const movedFromLink = readBack(draft);
-    expect(checks(movedFromLink).map((check) => check?.status)).toEqual(moved);
+    expect(checks(movedFromLink)).toEqual(checks());
     movedFromLink.simulationDate = filing;
     expect(checks(movedFromLink).map((check) => check?.status)).toEqual(
       confirmed,
@@ -543,18 +586,60 @@ test.each([
     dispatch({ type: 'date', date: filing });
     expect(statuses()).toEqual(confirmed);
 
-    expect(changeField(fields(), `${prefix}-qualifying`, 'no')).toBe(true);
+    expect(changeField(fields(1), `${prefix}-qualifying`, 'no')).toBe(true);
     expect(statuses()).toEqual([ordinary, ordinary]);
-    expect(renderToStaticMarkup(<EpisodesStep form={kit()} />)).not.toContain(
-      `id="${retained}"`,
-    );
     expect(
-      readBack(draft).timeline.episodes[0].retainedTier2Application,
-    ).toBeUndefined();
+      renderToStaticMarkup(<EpisodesStep form={kit()} />).includes(
+        `id="${retained}"`,
+      ),
+    ).toBe(!knownTier2);
     expect(checks(readBack(draft))).toEqual(checks());
-    expect(draft.timeline.episodes[0].retainedTier2Application).toBe(true);
   },
 );
+
+test('a blank questionnaire keeps ordinary Skilled Worker checks through renewals without a CoS date', () => {
+  let draft = createDraft();
+  const dispatch: FormKit['dispatch'] = (action) => {
+    draft = draftReducer(draft, action);
+  };
+  dispatch({ type: 'date', date: '2027-02-01' });
+  dispatch({
+    type: 'timeline',
+    patch: { dateOfBirth: '1981-11-01', nationality: 'IND' },
+  });
+  const kit = () => form(draft, 'en', dispatch);
+  for (const [index, [from, to]] of [
+    ['2022-01-01', '2024-12-31'],
+    ['2025-01-01', '2026-12-31'],
+    ['2027-01-01', '2029-12-31'],
+  ].entries())
+    enterPermission(kit, index, [
+      ['from', from],
+      ['to', to],
+      ['soc', '2134'],
+      ['salary', '41500'],
+    ]);
+  for (const step of [
+    <EpisodesStep form={kit()} />,
+    <DateStep form={kit()} />,
+  ]) {
+    const markup = renderToStaticMarkup(step);
+    expect(markup.match(/id="episode-\d-row-e-retained-application"/g)).toEqual(
+      ['id="episode-0-row-e-retained-application"'],
+    );
+    expect(markup).not.toContain('row-e-qualifying');
+  }
+  for (const input of [draft, readBack(draft)]) {
+    expect(getCheck(input, 'CL-SW-RESIDENCE-5Y')?.status).toBe('PASS');
+    for (const id of ['CL-SW-SALARY', 'CL-SW-GOING-RATE'])
+      expect(getCheck(input, id)?.status).toBe('PASS');
+    for (const episode of input.timeline.episodes) {
+      expect(episode.sponsorshipCertificateDate).toBeUndefined();
+      expect(episode.retainedTier2Application).toBeUndefined();
+      expect(episode.skilledWorkerRowE).toBeUndefined();
+    }
+  }
+});
 
 test.each([
   {
@@ -564,19 +649,19 @@ test.each([
     visible: true,
   },
   {
-    name: 'the entered pay clears both ordinary checks and the Row E screen',
+    name: 'the entered pay clears both ordinary checks',
     date: '2026-12-03',
     salary: 55000,
-    visible: false,
+    visible: true,
   },
   {
-    name: 'pay reaches the 48-hour screening amount for SOC 2114',
+    name: 'pay reaches the rate at 48 hours for SOC 2114',
     date: '2026-12-03',
     salary: 53120,
-    visible: false,
+    visible: true,
   },
   {
-    name: 'pay is one pound below the 48-hour screening amount for SOC 2114',
+    name: 'pay is one pound below the rate at 48 hours for SOC 2114',
     date: '2026-12-03',
     salary: 53119,
     visible: true,
@@ -597,7 +682,7 @@ test.each([
     name: 'ordinary salary is absent',
     date: '2026-12-03',
     salary: undefined,
-    visible: false,
+    visible: true,
   },
   { name: 'SOC is absent', date: '2026-12-03', soc: '', visible: true },
   {
@@ -633,7 +718,7 @@ test.each([
     name: 'grant has a known post-closure CoS',
     date: '2026-12-03',
     cos: '2020-12-02',
-    visible: false,
+    visible: true,
   },
   {
     name: 'grant has a known pre-closure CoS',
@@ -670,7 +755,6 @@ test.each([
             ? '2021-12-04'
             : '2023-01-01',
       validTo: '2027-01-01',
-      retainedTier2Application: false,
       socCode: scenario.soc === undefined ? '2114' : scenario.soc || undefined,
       salary: 'salary' in scenario ? scenario.salary : 30000,
     };
@@ -714,16 +798,16 @@ test.each([
     salary: 43000,
     eligiblePay: 43000,
     hours: 40,
-    expected: ['PASS', 'UNKNOWN'],
+    expected: ['PASS', 'PASS'],
   },
   {
     salary: 30000,
     eligiblePay: 30000,
     hours: 37.5,
-    expected: ['UNKNOWN', 'FAIL'],
+    expected: ['FAIL', 'FAIL'],
   },
 ])(
-  'unanswered retained application changes only checks that disagree ($salary, $eligiblePay, $hours)',
+  'unanswered retained application ignores prefilled Row E evidence ($salary, $eligiblePay, $hours)',
   ({ salary, eligiblePay, hours, expected }) => {
     const draft = basic();
     draft.simulationDate = '2026-12-03';
@@ -744,15 +828,17 @@ test.each([
         },
       },
     ];
-    const shown = expected.includes('UNKNOWN');
-    expect(
-      salaryFields(draft).includes('episode-0-row-e-retained-application'),
-    ).toBe(shown);
-    expect(salaryFields(draft)).toContain('episode-0-row-e-weeklyHours');
-    const shared = readBack(draft);
-    expect(shared.timeline.episodes[0].skilledWorkerRowE).toEqual(
-      draft.timeline.episodes[0].skilledWorkerRowE,
+    expect(salaryFields(draft)).toContain(
+      'episode-0-row-e-retained-application',
     );
+    expect(salaryFields(draft)).not.toContain('episode-0-row-e-weeklyHours');
+    expect(
+      readBack(draft).timeline.episodes[0].skilledWorkerRowE,
+    ).toBeUndefined();
+    expect(draft.timeline.episodes[0].skilledWorkerRowE?.weeklyHours).toBe(
+      hours,
+    );
+    const shared = readBack(draft);
     for (const input of [draft, shared]) {
       expect(
         ['CL-SW-SALARY', 'CL-SW-GOING-RATE'].map(
@@ -764,7 +850,7 @@ test.each([
 );
 
 test.each([true, false, undefined])(
-  'a prior grant answer is read independently of the current grant answer (%s)',
+  'only the first post-closure grant uses the retained application answer (%s)',
   (priorAnswer) => {
     const draft = basic();
     draft.simulationDate = '2026-12-03';
@@ -783,7 +869,7 @@ test.each([true, false, undefined])(
         validTo: '2027-01-01',
         socCode: '2114',
         salary: 31500,
-        retainedTier2Application: false,
+        retainedTier2Application: true,
         skilledWorkerRowE: {
           date: draft.simulationDate,
           qualifying: true,
@@ -796,15 +882,15 @@ test.each([true, false, undefined])(
     const shared = readBack(draft);
     expect(getCheck(shared, 'CL-SW-SALARY')?.status).toBe('PASS');
     expect(getCheck(shared, 'CL-SW-GOING-RATE')?.status).toBe(
-      priorAnswer === undefined ? 'UNKNOWN' : priorAnswer ? 'PASS' : 'FAIL',
+      priorAnswer ? 'PASS' : 'FAIL',
     );
     expect(shared.timeline.episodes[0].retainedTier2Application).toBe(
       priorAnswer,
     );
-    expect(shared.timeline.episodes[1].retainedTier2Application).toBe(
-      priorAnswer === true ? undefined : false,
-    );
-    expect(draft.timeline.episodes[1].retainedTier2Application).toBe(false);
+    expect(
+      shared.timeline.episodes[1].retainedTier2Application,
+    ).toBeUndefined();
+    expect(draft.timeline.episodes[1].retainedTier2Application).toBe(true);
 
     const child = minor();
     child.simulationDate = draft.simulationDate;
@@ -925,6 +1011,22 @@ test.each(['en', 'zh-CN'] as const)(
   },
 );
 
+test('Row E evidence stays in the local draft when known Tier 2 work leaves the window', () => {
+  const original = worker();
+  const moved = draftReducer(original, { type: 'date', date: '2027-01-01' });
+  expect(salaryFields(moved)).not.toContain('episode-0-row-e-qualifying');
+  expect(moved.timeline.episodes[0].skilledWorkerRowE).toEqual(
+    original.timeline.episodes[0].skilledWorkerRowE,
+  );
+  expect(
+    readBack(moved).timeline.episodes[0].skilledWorkerRowE,
+  ).toBeUndefined();
+  expect(getCheck(moved, 'CL-SW-GOING-RATE')?.status).toBe('FAIL');
+  expect(
+    getCheck(draftReducer(moved, { type: 'date', date }), 'CL-SW-GOING-RATE'),
+  ).toEqual(getCheck(original, 'CL-SW-GOING-RATE'));
+});
+
 test('a saved Row E no remains confirmed on a later filing date', () => {
   const initial = worker();
   initial.timeline.episodes[0].skilledWorkerRowE!.qualifying = false;
@@ -992,7 +1094,7 @@ test.each(['en', 'zh-CN'] as const)(
 );
 
 test.each(legacy.cases)(
-  'matches origin/main old drafts and links except for material Row E uncertainty ($name)',
+  'matches origin/main old drafts and links except for missing evidence with known Tier 2 history ($name)',
   ({ name, raw, link, expected }) => {
     vi.stubGlobal('localStorage', { getItem: () => JSON.stringify(raw) });
     const local = draftStorage().draft!;
@@ -1000,47 +1102,40 @@ test.each(legacy.cases)(
     expect(local.completed).toBe(true);
     expect(shared.completed).toBe(true);
 
-    const legacyPossible = name === 'tier2-still-in-window';
-    const salaryUnknown = [
-      'tier2-outside-window',
-      'retained-mapped-soc',
-      'retained-r-and-d-manager',
+    const knownTier2 = [
+      'tier2-still-in-window',
+      'later-grant-with-old-cos',
     ].includes(name);
-    const onlyGoingUnknown = [
-      'ordinary-passes-retained-possible',
-      'below-row-e-floor',
-    ].includes(name);
-    const retainedPossible = salaryUnknown || onlyGoingUnknown;
+    const retainedIndex = [
+      'later-grant-with-new-cos',
+      'every-grant-has-post-closure-cos',
+      'ordinary-no-cos-renewals',
+    ].includes(name)
+      ? 0
+      : name === 'later-grant-with-old-cos'
+        ? -1
+        : raw.timeline.episodes.length - 1;
     for (const locale of ['en', 'zh-CN'] as const) {
       for (const draft of [local, shared]) {
-        const index = draft.timeline.episodes.length - 1;
-        expect(
-          salaryFields(draft, index).includes(
-            `episode-${index}-row-e-qualifying`,
-          ),
-        ).toBe(legacyPossible);
-        expect(
-          salaryFields(draft, index).includes(
-            `episode-${index}-row-e-retained-application`,
-          ),
-        ).toBe(retainedPossible);
-        if (legacyPossible || salaryUnknown)
-          expect(getCheck(draft, 'CL-SW-SALARY')?.status).toBe('UNKNOWN');
-        if (onlyGoingUnknown)
-          expect(getCheck(draft, 'CL-SW-SALARY')?.status).toBe(
-            name === 'below-row-e-floor' ? 'FAIL' : 'PASS',
+        const current = draft.timeline.episodes.length - 1;
+        for (const index of draft.timeline.episodes.keys()) {
+          const fields = salaryFields(draft, index);
+          expect(fields.includes(`episode-${index}-row-e-qualifying`)).toBe(
+            knownTier2 && index === current,
           );
-        if (legacyPossible || retainedPossible)
-          expect(getCheck(draft, 'CL-SW-GOING-RATE')?.status).toBe('UNKNOWN');
+          expect(
+            fields.includes(`episode-${index}-row-e-retained-application`),
+          ).toBe(index === retainedIndex);
+        }
         const ordinary = structuredClone(draft);
-        if (legacyPossible)
-          ordinary.timeline.episodes[index].skilledWorkerRowE = {
+        if (knownTier2) {
+          for (const id of ['CL-SW-SALARY', 'CL-SW-GOING-RATE'])
+            expect(getCheck(draft, id)?.status).toBe('UNKNOWN');
+          ordinary.timeline.episodes[current].skilledWorkerRowE = {
             date: ordinary.simulationDate,
             qualifying: false,
           };
-        if (retainedPossible)
-          for (const grant of ordinary.timeline.episodes)
-            grant.retainedTier2Application = false;
+        }
         expect(fingerprint(ukModule.run(ordinary, locale))).toBe(
           expected[locale].fingerprint,
         );

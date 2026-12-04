@@ -953,11 +953,8 @@ test('review33a-3 #5 five-year Appendix FM continues past a return in a permissi
 test('review33a-4 #1 the return date uses the new Skilled Worker salary for both filings', () => {
   const principal = timeline({
     episodes: [
-      permit('2021-11-24', {
-        validTo: '2026-11-04',
-        retainedTier2Application: false,
-      }),
-      permit('2026-11-05', { salary: 30000, retainedTier2Application: false }),
+      permit('2021-11-24', { validTo: '2026-11-04' }),
+      permit('2026-11-05', { salary: 30000 }),
     ],
     absences: [{ from: '2026-11-01', to: '2026-11-10' }],
   });

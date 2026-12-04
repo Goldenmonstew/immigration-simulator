@@ -48,79 +48,55 @@ export function rowEFields(
   timeline: PersonTimeline,
   episode: ImmigrationEpisode,
   date: IsoDate,
-  salaryCanChange: boolean,
   tables: ReturnType<typeof rowEGoingRateTables>,
   belowFloor: boolean,
 ) {
   const { skilledWorkerRowE } = episode;
   const from = addYears(date, -cl.values.skilledWorkerQualifyingYears.value);
-  // The timeline groups Tier 2 (General) and Skilled Worker together.
-  const possibleTier2 = (grant: ImmigrationEpisode) =>
-    isSkilledWorker(grant) &&
-    (!grant.sponsorshipCertificateDate ||
-      grant.sponsorshipCertificateDate <= closure);
-  const candidates = effectivePeriods(timeline).filter(
-    ({ from: start, to, permission }) =>
-      start <= date && to >= from && possibleTier2(permission),
+  const runStart = continuousRun(
+    timeline,
+    date,
+    countsForSkilledWorker,
+    (from, to) => countedGracePeriod(timeline, from, to),
+  ).episodes[0].validFrom;
+  const workPeriods = effectivePeriods(timeline).filter(
+    ({ from, permission }) =>
+      from >= runStart && from <= date && isSkilledWorker(permission),
   );
-  const runStart = candidates.length
-    ? continuousRun(timeline, date, countsForSkilledWorker, (from, to) =>
-        countedGracePeriod(timeline, from, to),
-      ).episodes[0].validFrom
-    : date;
-  const possible = candidates.filter(({ from }) => from >= runStart);
-  const legacy = possible.filter(
+  const hasOldCos = (grant: ImmigrationEpisode) =>
+    grant.sponsorshipCertificateDate !== undefined &&
+    grant.sponsorshipCertificateDate <= closure;
+  // SRC-792 Implementation preserves applications made before closure.
+  // Only the first post-closure grant in this run can be a retained application.
+  const firstAfterClosure = workPeriods.find(
+    ({ permission }) => permission.validFrom > closure,
+  )?.permission;
+  const inWindow = workPeriods.filter(({ to }) => to >= from);
+  const retainedTier2Grant = inWindow.some(
+    ({ permission }) =>
+      permission === firstAfterClosure && !hasOldCos(permission),
+  )
+    ? firstAfterClosure
+    : undefined;
+  const qualifyingPeriods = inWindow.filter(
     ({ permission }) =>
       permission.validFrom <= closure ||
-      permission.sponsorshipCertificateDate !== undefined,
+      hasOldCos(permission) ||
+      (permission === retainedTier2Grant &&
+        permission.retainedTier2Application === true),
   );
-  // SRC-792 Implementation retained pre-closure applications. A later
-  // permission start alone does not tell us when the application was made.
-  const materialRetained =
-    possible.length > 0 &&
-    legacy.every(
-      ({ permission }) =>
-        permission.validFrom === closure &&
-        !permission.sponsorshipCertificateDate,
-    ) &&
-    salaryCanChange;
-  const qualifyingPeriods = materialRetained ? possible : legacy;
-  // Later windows cannot add work already covered by a No. A newly
-  // effective grant can provide Tier 2 work outside that confirmation.
+  const applies = qualifyingPeriods.length > 0;
+  // A later window cannot add work already covered by a No. Check for newly
+  // effective grants that may supply Tier 2 work outside that confirmation.
   const carriesNo =
     skilledWorkerRowE?.qualifying === false &&
     skilledWorkerRowE.date >= closure &&
     skilledWorkerRowE.date < date &&
     qualifyingPeriods.every(({ from }) => from <= skilledWorkerRowE.date);
-  const qualifyingNo =
-    skilledWorkerRowE?.qualifying === false &&
-    (skilledWorkerRowE.date === date || carriesNo);
-  const retainedCandidates =
-    materialRetained && !qualifyingNo
-      ? possible.map(({ permission }) => permission)
-      : [];
-  const confirmedRetained = retainedCandidates.filter(
-    (grant) => grant.retainedTier2Application === true,
-  );
-  const retainedTier2Grants = new Set(
-    confirmedRetained.length ? confirmedRetained : retainedCandidates,
-  );
-  const retainedTier2Unconfirmed =
-    confirmedRetained.length === 0 &&
-    retainedCandidates.some(
-      (grant) => grant.retainedTier2Application === undefined,
-    );
-  const datedEvidence = skilledWorkerRowE?.date === date || carriesNo;
-  const applies = materialRetained
-    ? confirmedRetained.length > 0 ||
-      qualifyingNo ||
-      // Previously supplied evidence can resolve a comparison even if the
-      // grant question is now unanswered. Keep it editable and shareable.
-      (retainedTier2Unconfirmed &&
-        datedEvidence &&
-        skilledWorkerRowE?.qualifying === true)
-    : salaryCanChange && legacy.length > 0;
-  const confirmed = applies && datedEvidence ? skilledWorkerRowE : undefined;
+  const confirmed =
+    applies && (skilledWorkerRowE?.date === date || carriesNo)
+      ? skilledWorkerRowE
+      : undefined;
   const qualifying = confirmed?.qualifying === true;
   // SW 24.3 row E concerns actual Tier 2 work. The current SOC selects the
   // going rate only after the applicant confirms the historical sponsorship.
@@ -139,8 +115,7 @@ export function rowEFields(
     nationalRates.find(({ id }) => id === confirmed?.nationalPayRateId);
   return {
     applies,
-    retainedTier2Grants,
-    retainedTier2Unconfirmed,
+    retainedTier2Grant,
     confirmed,
     qualifying,
     acceptsAllowances: qualifying && date < cutoff,

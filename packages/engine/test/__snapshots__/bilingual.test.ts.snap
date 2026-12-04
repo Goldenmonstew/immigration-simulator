@@ -20921,23 +20921,34 @@ exports[`ES-OFFICIAL-P45-INDIVIDUAL-B default-locale output is unchanged 1`] = `
           "sources": [
             {
               "srcId": "SRC-004",
-              "locator": "SW 24.3 row E, SOC 2010"
-            },
-            {
-              "srcId": "SRC-792",
-              "locator": "Implementation, PDF pp. 4–5"
-            },
-            {
-              "srcId": "SRC-008",
-              "locator": "CR 1.1"
+              "locator": "SW 24.3"
             },
             {
               "srcId": "SRC-004",
-              "locator": "SW 14.4, SW 14.5(c), SW 24.4(a)"
+              "locator": "SW 6.1–6.1A, SW 11.1–11.3"
+            },
+            {
+              "srcId": "SRC-004",
+              "locator": "SW 14.4"
+            },
+            {
+              "srcId": "SRC-017",
+              "locator": "Tables 1, 1a, 2, 2aa, 2a, 2b; SOC 2020 rows; Going rate columns"
+            },
+            {
+              "srcId": "SRC-017",
+              "locator": "Table 3, going rate column"
+            },
+            {
+              "srcId": "SRC-019",
+              "locator": "Unnumbered introductory paragraph; occupation table; SOC 2020 rows"
             }
           ],
-          "status": "UNKNOWN",
-          "explanation": "请确认合格期内的许可是否基于关闭前递交的 Tier 2 (General) 申请获批。"
+          "status": "FAIL",
+          "explanation": "SOC 6135 的 going rate（row C, Table 2aa: £25,000；row D, Table 2aa: £25,000）；当前年薪 £20,000，低于要求。",
+          "assumptions": [
+            "going rate 按每周 37.5 小时的全额年薪比较，未按实际工时折算（SW 14.4；SRC-017 Table 1 引言）。"
+          ]
         },
         {
           "id": "CL-ENGLISH",
@@ -21148,6 +21159,7 @@ exports[`ES-OFFICIAL-P45-INDIVIDUAL-B default-locale output is unchanged 1`] = `
         "适用 Appendix Continuous Residence 的路线可在合格居留期满前最多 28 天递交（CR 1.1(b)）。估算使用已申报的许可。申请日超出最后一段已录入许可时，假设合格许可连续续接，亦假设递交时满足其余条件。问卷没有决定日供计算。",
         "连续期合并 SW 21.2 列出的 Skilled Worker、Global Talent、Innovator Founder、T2 Minister of Religion、International Sportsperson、Scale-up 主申请人许可；Representative of an Overseas Business 与 Tier 1 本工具无法填写，不计入；SW 21.2(i) 的等待决定期间未建模。",
         "最近一次许可的 ISL 资格待确认。请核对 CoS 签发日、岗位和工作地区，或确认最近一次许可的担保记录（SW 24.3 rows B/D，SRC-019）。",
+        "going rate 按每周 37.5 小时的全额年薪比较，未按实际工时折算（SW 14.4；SRC-017 Table 1 引言）。",
         "连续合法居留计入学生、毕业生等临时路线，不计访问、季节性工作者、乌克兰计划（LR 11.1(a)）；符合 CR 4.2 的已识别空档予以扣除。LR 11.2(a) 的 immigration bail 等未建模。",
         "最早可申请日期按\\"自 2023-04-06 起持续居留、收入等状况不变、其余要求届时仍满足\\"推算，不是对未来的保证。"
       ]

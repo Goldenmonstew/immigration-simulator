@@ -520,8 +520,8 @@ describe('SW 24.3 row E salary', () => {
         [clSwSalary, clSwGoingRate].map((rule) => runRule(rule, ctx).status);
       const belowFloor =
         pay < cl.values.skilledWorkerSettlementSalaryRowE.value;
-      const general = belowFloor || ordinary === 'PASS' ? ordinary : 'UNKNOWN';
-      expect(statuses()).toEqual([general, 'UNKNOWN']);
+      const general = belowFloor ? 'FAIL' : 'UNKNOWN';
+      expect(statuses()).toEqual([ordinary, ordinary]);
 
       prior.retainedTier2Application = false;
       expect(statuses()).toEqual([ordinary, ordinary]);
@@ -536,7 +536,7 @@ describe('SW 24.3 row E salary', () => {
     },
   );
 
-  test('explicit Row E uses all sponsored hours beyond the screening benchmark', () => {
+  test('explicit Row E uses all sponsored hours beyond the general-salary cap', () => {
     const current: ImmigrationEpisode = {
       ...tier2,
       validFrom: '2021-06-01',
@@ -551,6 +551,8 @@ describe('SW 24.3 row E salary', () => {
     };
     expect(runRule(clSwGoingRate, ctx).status).toBe('PASS');
     current.retainedTier2Application = true;
+    expect(runRule(clSwSalary, ctx).status).toBe('UNKNOWN');
+    expect(runRule(clSwGoingRate, ctx).status).toBe('UNKNOWN');
     current.skilledWorkerRowE = {
       date: filing,
       qualifying: true,
@@ -640,7 +642,6 @@ describe('SW 24.3 row E salary', () => {
                 validTo: '2027-01-01',
                 socCode: '2114',
                 salary: 30000,
-                retainedTier2Application: false,
                 skilledWorkerRowE: rowE,
               },
             ],

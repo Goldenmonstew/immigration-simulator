@@ -195,3 +195,45 @@
 
 - 普通薪资足以通过时，缺 Row E 薪资证据的 ASHE going rate 筛查采用已申报薪资和 SW 14.3 的每周 48 小时参考点。普通薪资输入无法核对更长工时、扣减或支付周期。已有 Row E 证据时按 SW 14.4 使用全部实际担保工时，超过 48 小时仍全数计入。该筛查假设已记录于 PD-626。
 - 绑日期的薪资及子女照护答项随适用路径分享，评估核对绑定日期。改期使历史许可移出合格期时，分享会省略该段未绑定日期的保留申请答案，从链接改回原日须重新确认。原答项仍保留在本机草稿。
+
+## 审核修正（review191-6）
+
+### 1. 做了什么
+
+**建议的 commit**
+
+`Fix: 按已知 Tier 2 历史核对 Row E 全部工时（review191-6）`
+
+- 保留申请改为首段关闭后许可的可选属性。问卷、分享和引擎共用五年窗口及同类许可顺序。Row E 只在窗口内有已识别的 Tier 2 (General) 担保时出现，独立核对历史 SOC 2010、一般薪资与当前职业的 going rate。
+- 去掉 going rate 的 48 小时筛查。一般薪资仍按 SW 14.3–14.3A 核对，going rate 按 SW 14.4(d) 计入全部实际担保工时。影响结论的 Row E 缺答为 `UNKNOWN`。过渡期后低于一般薪资门槛可固定该项为 `FAIL`，兼职仍可能满足 going rate。
+- 撤回黄金用例、政策示例、通用夹具和游戏转换层中为维持普通工签基线而加的 `retainedTier2Application: false`。对确有旧许可且用于测试其他规则的通用夹具，明确记录五年窗口内没有指定职业担保。黄金用例结论的 JSON 与 `origin/main` 一致。
+
+#### 涉及文件
+
+- `packages/engine/src/rules/current-law/{skilled-worker,skilled-worker-row-e}.ts`
+- `apps/web/app/uk/simulate/steps/skilled-worker-settlement.tsx`、`apps/web/i18n/{en,zh-CN}.ts`、`apps/web/lib/questionnaire.ts`
+- `packages/engine/test/{helpers.ts,residence-dates.test.ts,skilled-worker-settlement-191.test.ts,golden/cases.ts}`、`packages/engine/test/__snapshots__/{bilingual.test.ts.snap,golden-cases.json}`
+- `apps/web/test/uk-sw-settlement-191.test.tsx`、`apps/web/test/fixtures/uk-task191-main-inputs.json`、`apps/web/test/__snapshots__/{source-page-links,task175-compat}.test.ts.snap`
+- `packages/game/src/packs/uk/{assessment,rules}.ts`、`packages/game/test/game.test.ts`、`packages/policy-data/fixtures/{es-p31-individual-e-dependant-at-25,es-p45-individual-a-care-worker-eligible,es-p45-individual-c-care-worker-after-cutoff}.ts`
+- `docs/{contracts,pending-details}.md`、`docs/review/adviser-packet.md`、`PROGRESS.md`（2786）及本报告
+
+### 2. 怎么验证的
+
+- 从空白问卷录入已知 Tier 2 历史。SOC 2114、£54,000 的 going rate 在缺工时时为 `UNKNOWN`。填写每周 50 小时后，going rate 按约 £55,333.33 判为 `FAIL`。补齐一般薪资的限时工时可计金额后，一般薪资为 `PASS`。原问卷与分享回读结果一致。
+- 从空白问卷录入 2022 年起的普通工签、SOC 2134、£41,500 和两次续签，CoS 日期留空。只显示首段的保留申请可选题，两项薪资均为 `PASS`，分享回读一致。表驱动同时覆盖历史 SOC 换码、低于一般门槛但达到 going rate 的兼职、续签上已有的隐藏答案及改期。G-SW-5Y-ON-DAY 保留原内存问卷流程，两栏均为「可能符合条件」，最早日 2026-06-01。
+- 从 `origin/main`（`c5329b1a`）重新生成并回读 14 组旧草稿与分享链接，核对双语评估。12 组保持原结论；两组有已知 Tier 2 历史而缺 Row E 证据，薪资检查为 `UNKNOWN`，明确排除指定职业担保后恢复与主线一致。另对任务 169／175 英国旧分享做双语比对，核对 Skilled Worker 旧游戏结局链接。对比仅排除主线已过时的 Row E 未建模说明。
+- 核对 SRC-792、SRC-004 与 SRC-017 的归档条文及 SHA-256，三份快照均与登记一致。
+- `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 通过，12,965 项通过、1 项跳过。
+- `pnpm build` 通过，核实英国问卷、结果及政策页的静态 HTML 已生成。
+- `git diff --check` 与 `node scripts/check-sensitive.mjs --all` 通过。
+
+### 3. 没做或没验证的
+
+- 浏览器截图、e2e 和 Git 提交由统筹执行。本轮复用已有归档。
+
+### 4. 发现与建议
+
+- HC 813 保留关闭前实际递交的申请，未规定最晚获批日。时间线只有日期，按统筹决定用关闭日或之前的许可生效日、关闭日或之前的 CoS 或用户确认识别 Tier 2 担保。关闭后的首段仍在合格期内时才使用可选确认，续签不读取该字段。缺答与答否都按普通工签处理，是本次有意的例外。保留申请须由历史证据确认，不能仅从 CoS 缺失或获批较晚推定，因此留空维持主线的普通工签结论。依据 SRC-792 Implementation（PDF 物理 pp. 4–5）、SRC-004 SW 24.3 Row E。
+- 已确认历史担保后，当前 SOC 决定 going rate 表。48 小时口径只用于一般薪资，going rate 核对全部担保工时。依据 SRC-004 SW 14.3–14.4(d)、SW 24.4(a) 及 SRC-017 Tables 2–5。其余证据缺口见 PD-626。
+- 薪资和子女照护继续按递交日绑定。路径仍匹配时，分享携带绑定日期和原答案，改回原日可恢复已确认结论。历史 Tier 2 许可移出合格期时，Row E 答案从分享省略，本机草稿仍保留。
+- Table 2a 的同一担保方问题沿用既有选表逻辑。旧规期限已过或已知不符合旧规资格时，引擎可直接判定该项，问卷仍可能显示同一担保方问题。
