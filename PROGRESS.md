@@ -2122,3 +2122,9 @@
 | 2860 | 10998 例外题的空字符串按 10949 例外题的方式拒收，`#s`、`#draft` 链接与本机草稿一致；问卷从未写入该空值，4,032 组主线旧草稿与链接的回读结果不变。 | `apps/web/lib/united-states-fields.ts`、`apps/web/test/united-states.test.tsx`、任务 195 报告 |
 | 2873 | 审核修正（review196-1 风险 1）：再入国步骤改动重新上陆日时，按编辑前的路线记录定位同趟行程并丢弃其隐藏的新冠答项；旧草稿里只靠重新上陆日与行程匹配的路线清空该日后，读取本机草稿不再补回。 | `apps/web/app/japan/simulate/page.tsx`、`apps/web/test/japan-questionnaire.test.tsx` |
 | 2874 | 审核修正（review196-1 风险 2）：取消永住补足重新上陆日前复用引擎的同趟答项冲突判断（导出 `japanTripConflicts`），冲突时不写入；报告补记风险 2 后半、风险 3 及路线评估后才发现的许可效力冲突为已知限制。 | `packages/engine/src/{index,japan-full}.ts`、`apps/web/lib/japan-draft.ts`、`apps/web/test/japan-questionnaire.test.tsx`、任务 196 报告 |
+
+## 2026-12-04 任务 197
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 2880 | 用户决定暂停使用 Codex：AGENTS.md 写明 2026-12-04 起实现与修复由 Claude Opus 子 agent 负责，代码只读审核与页面设计评审由 agy 的 Gemini 模型进行 | `AGENTS.md`、`PROGRESS.md` |
