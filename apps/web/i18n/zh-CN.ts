@@ -577,6 +577,7 @@ export const zhCN = {
   'form.results': '查看结果',
   'form.editResult':
     '正在编辑这份结果。点击「查看结果」后，修改会保存为本机草稿。',
+  'form.saveOnResults': '点击「查看结果」后，填写的内容会保存为本机草稿。',
   'form.remove': '删除',
   'form.optional': '可选',
   'form.yes': '是',

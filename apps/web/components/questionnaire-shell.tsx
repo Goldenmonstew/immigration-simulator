@@ -176,12 +176,15 @@ export function QuestionnaireShell<D extends CountryDraft, K>({
         )}
         <p role="status" className={available ? form.saved : site.notice}>
           {t(
-            // A link that could not be read leaves no result to edit.
+            // A link that could not be read leaves no result to edit, and
+            // the answers are saved only on viewing the results.
             editHash !== undefined && notice !== 'share.unreadableForm'
               ? 'form.editResult'
-              : available
-                ? 'form.saved'
-                : 'form.storageUnavailable',
+              : !available
+                ? 'form.storageUnavailable'
+                : editHash !== undefined
+                  ? 'form.saveOnResults'
+                  : 'form.saved',
           )}
         </p>
         <form onSubmit={submit} noValidate autoComplete="off">

@@ -2470,8 +2470,8 @@ function openComparisonView(country: AnyCountry) {
   return view;
 }
 
-// An unreadable link opens a blank questionnaire with the new-draft status,
-// not the status for editing a result (2922).
+// An unreadable link opens a blank questionnaire whose status says when the
+// answers are saved, not that a result is being edited (2922, 2923).
 test.each(
   noticeCountries.flatMap((entry) =>
     (['zh-CN', 'en'] as const).map(
@@ -2479,11 +2479,12 @@ test.each(
     ),
   ),
 )(
-  'the questionnaire says a #s or #draft link cannot be read and opens blank without the editing status, and a valid link still edits its result (%s, %s, task 201)',
+  'the questionnaire says a #s or #draft link cannot be read, opens blank and says the answers are saved on viewing results, and a valid link still edits its result (%s, %s, task 201)',
   (_, locale, { country, finished, questionnaire }) => {
     language.locale = locale;
     const notice = t('share.unreadableForm', locale);
     const editing = t('form.editResult', locale);
+    const saved = t('form.saved', locale);
     location.pathname = countryPath(country.id, 'simulate');
     for (const prefix of ['#s=', '#draft=']) {
       for (const link of unreadableLinks(country, finished())) {
@@ -2493,8 +2494,12 @@ test.each(
         location.hash = prefix + link;
         const page = questionnaire();
         page.settle();
-        expect(statuses(page)).toEqual([notice, t('form.saved', locale)]);
+        expect(statuses(page)).toEqual([
+          notice,
+          t('form.saveOnResults', locale),
+        ]);
         expect(statuses(page)).not.toContain(editing);
+        expect(statuses(page)).not.toContain(saved);
         page.unmount();
       }
       const valid = prefix + encodeDraft(country, finished());

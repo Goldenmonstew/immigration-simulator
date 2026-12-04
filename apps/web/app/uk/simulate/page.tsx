@@ -101,10 +101,14 @@ export default function SimulatePage() {
               {t(
                 !storageAvailable
                   ? 'form.storageUnavailable'
-                  : // A link that could not be read leaves no result to edit.
-                    editHash !== undefined && notice !== 'share.unreadableForm'
-                    ? 'form.editResult'
-                    : 'form.saved',
+                  : editHash === undefined
+                    ? 'form.saved'
+                    : // A link that could not be read leaves no result to
+                      // edit, and the answers are saved only on viewing the
+                      // results.
+                      notice === 'share.unreadableForm'
+                      ? 'form.saveOnResults'
+                      : 'form.editResult',
               )}
             </p>
             <form onSubmit={submit} noValidate autoComplete="off">

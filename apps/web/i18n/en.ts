@@ -648,6 +648,8 @@ export const en: Record<keyof typeof zhCN, string> = {
   'form.results': 'View results',
   'form.editResult':
     'You are editing this result. Choose “View results” to save your changes as the draft on this device.',
+  'form.saveOnResults':
+    'Choose “View results” to save your answers as the draft on this device.',
   'form.remove': 'Remove',
   'form.optional': 'Optional',
   'form.yes': 'Yes',
