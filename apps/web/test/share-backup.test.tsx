@@ -3,6 +3,7 @@ import { afterEach, assert, beforeEach, expect, test, vi } from 'vitest';
 import type { CountryResult } from '@uk-immigration/engine';
 import { earnedSettlement2026_11 } from '@uk-immigration/policy-data';
 import UkSimulatePage from '../app/uk/simulate/page';
+import type { FormKit } from '../app/uk/simulate/form-kit';
 import { ResultPage } from '../components/result-page';
 import { ResultView } from '../components/result-view';
 import { QuestionnaireShell } from '../components/questionnaire-shell';
@@ -2407,35 +2408,55 @@ const finishedUs = (): UsDraft => ({
     homeResidenceAtFiling: 'unmet',
   },
 });
+// A mounted questionnaire, its draft, and an edit of its simulation date.
+function shellQuestionnaire<D extends CountryDraft, K>(
+  country: CountryModule<D, K>,
+  steps: (draft: D) => { step: number; title: never }[],
+) {
+  return () => {
+    const fields = vi.fn<
+      (props: { draft: D; update: (patch: Partial<D>) => void }) => null
+    >(() => null);
+    const page = mount(() =>
+      QuestionnaireShell({ country, steps, children: fields as never }),
+    );
+    return Object.assign(page, {
+      draft: () => fields.mock.lastCall![0].draft as CountryDraft,
+      edit: (patch: object) => {
+        fields.mock.lastCall![0].update(patch as Partial<D>);
+        page.settle();
+      },
+    });
+  };
+}
+function ukQuestionnaire() {
+  const page = mount(UkSimulatePage);
+  const form = () =>
+    page.find((element) => element.props.form !== undefined)[0].props
+      .form as FormKit;
+  return Object.assign(page, {
+    draft: () => form().draft as CountryDraft,
+    edit: ({ simulationDate }: { simulationDate: string }) => {
+      form().dispatch({ type: 'date', date: simulationDate });
+      page.settle();
+    },
+  });
+}
 const noticeCountries = [
   {
     country: uk as unknown as AnyCountry,
     finished: otherDraft as () => CountryDraft,
-    questionnaire: () => mount(UkSimulatePage),
+    questionnaire: ukQuestionnaire,
   },
   {
     country: jp as unknown as AnyCountry,
     finished: finishedJapan as () => CountryDraft,
-    questionnaire: () =>
-      mount(() =>
-        QuestionnaireShell({
-          country: jp,
-          steps: japanSteps,
-          children: () => null,
-        }),
-      ),
+    questionnaire: shellQuestionnaire(jp, japanSteps as never),
   },
   {
     country: us as unknown as AnyCountry,
     finished: finishedUs as () => CountryDraft,
-    questionnaire: () =>
-      mount(() =>
-        QuestionnaireShell({
-          country: us,
-          steps: unitedStatesSteps,
-          children: () => null,
-        }),
-      ),
+    questionnaire: shellQuestionnaire(us, unitedStatesSteps as never),
   },
 ];
 // Malformed, from another version, and refused by the country's checks.
@@ -2510,6 +2531,45 @@ test.each(
       expect(statuses(page)).toEqual([editing]);
       page.unmount();
     }
+    expect(storage.size).toBe(0);
+  },
+);
+
+// review201-1: answers this tab kept for an unreadable link, as a reload or
+// a second mount reads them back, do not make the link readable.
+test.each(
+  noticeCountries.flatMap((entry) =>
+    (['zh-CN', 'en'] as const).map(
+      (locale) => [entry.country.id, locale, entry] as const,
+    ),
+  ),
+)(
+  'reopening an unreadable #s or #draft link in the same tab keeps its notice and the answers entered (%s, %s, review201-1)',
+  (_, locale, { country, finished, questionnaire }) => {
+    language.locale = locale;
+    const notice = t('share.unreadableForm', locale);
+    location.pathname = countryPath(country.id, 'simulate');
+    for (const prefix of ['#s=', '#draft='])
+      for (const link of unreadableLinks(country, finished())) {
+        location.hash = prefix + link;
+        window.history.replaceState(undefined, '');
+        const first = questionnaire();
+        first.settle();
+        first.edit({ simulationDate: '2026-01-05' });
+        expect(window.history.state).toMatchObject({
+          resultEdit: { hash: location.hash },
+        });
+        first.unmount();
+        // A reload, or the second mount of React's strict mode.
+        const reopened = questionnaire();
+        reopened.settle();
+        expect(statuses(reopened)).toEqual([
+          notice,
+          t('form.saveOnResults', locale),
+        ]);
+        expect(reopened.draft().simulationDate).toBe('2026-01-05');
+        reopened.unmount();
+      }
     expect(storage.size).toBe(0);
   },
 );

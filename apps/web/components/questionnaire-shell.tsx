@@ -60,9 +60,13 @@ export function QuestionnaireShell<D extends CountryDraft, K>({
         (country.id === 'nz' && country.decodeStoredDraft) ||
         country.decodeDraft;
       const resumed = linked && decodeEdit(readResultEdit(hash));
+      // The link itself, or the draft its result page handed over. Answers
+      // this tab kept from an earlier visit do not make the link readable.
+      const shared =
+        linked && (decodeEdit(takeResultEdit(hash)) || linked.draft);
       const stored = linked ? undefined : draftStorage(country);
       const restored = linked
-        ? resumed || decodeEdit(takeResultEdit(hash)) || linked.draft
+        ? resumed || shared
         : country.id === 'nz'
           ? stored?.draft
           : country.decodeDraft(stored?.draft);
@@ -80,7 +84,7 @@ export function QuestionnaireShell<D extends CountryDraft, K>({
       }
       keepRejected.current = !!stored?.rejected;
       setNotice(
-        linked && !restored
+        linked && !shared
           ? 'share.unreadableForm'
           : stored?.rejected
             ? 'form.draftUnreadable'
@@ -176,15 +180,16 @@ export function QuestionnaireShell<D extends CountryDraft, K>({
         )}
         <p role="status" className={available ? form.saved : site.notice}>
           {t(
-            // A link that could not be read leaves no result to edit, and
-            // the answers are saved only on viewing the results.
-            editHash !== undefined && notice !== 'share.unreadableForm'
-              ? 'form.editResult'
-              : !available
-                ? 'form.storageUnavailable'
-                : editHash !== undefined
+            !available
+              ? 'form.storageUnavailable'
+              : editHash === undefined
+                ? 'form.saved'
+                : // A link that could not be read leaves no result to
+                  // edit, and the answers are saved only on viewing the
+                  // results.
+                  notice === 'share.unreadableForm'
                   ? 'form.saveOnResults'
-                  : 'form.saved',
+                  : 'form.editResult',
           )}
         </p>
         <form onSubmit={submit} noValidate autoComplete="off">

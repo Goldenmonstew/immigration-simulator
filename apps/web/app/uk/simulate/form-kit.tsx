@@ -109,7 +109,9 @@ export function useFormKit() {
           completed: false,
         };
         storeResultEdit(ukModule, hash, next);
-        setNotice(resumed || shared ? undefined : 'share.unreadableForm');
+        // Answers this tab kept from an earlier visit do not make the link
+        // readable.
+        setNotice(shared ? undefined : 'share.unreadableForm');
         dispatch({ type: 'restore', draft: next });
         setStorageAvailable(true);
       } else {
