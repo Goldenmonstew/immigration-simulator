@@ -3122,6 +3122,48 @@ describe('Japan COVID-era re-entry (PD-136)', () => {
     expect(status(travel, 'return-continuity')).toBe('UNKNOWN');
   });
 
+  test.each(['permit', 'deemed'] as const)(
+    'keeps the inferred %s landing off a comparison changed back to the actual return',
+    (departure) => {
+      const trip = {
+        ...covidTrip,
+        departure,
+        reentryPermit: departure === 'permit' ? false : undefined,
+        specialPermanentResident: false,
+        newLandingOn: undefined,
+      } satisfies JpFullRequest['trips'][number];
+      // The assumed return is the same date as the actual return.
+      const compared = {
+        route: departure === 'permit' ? 'ordinary' : 'deemed',
+        departureOn: trip.departed,
+        returnOn: trip.returned,
+        comparisonHistoryReturnOn: trip.returned,
+      } satisfies JpFullReentryRequest;
+      // Permanent residence infers the landing; without it, the landing is
+      // written to the trip.
+      const inferred = evaluateJapanFull({
+        ...base,
+        permanentResidence: { routes: [general] },
+        reentry: [compared],
+        trips: [trip],
+      }).columns[0].pathways[1];
+      const written: JpFullRequest = {
+        ...base,
+        naturalisation: { routes: [{ route: 'general' }] },
+        reentry: [compared],
+        trips: [{ ...trip, newLandingOn: trip.returned }],
+      };
+      expect(japanTripOccurrences(written).reentry[0].newLandingOn).toBeUndefined();
+      const travel = evaluateJapanFull(written).columns[0].pathways[1];
+      expect(travel).toEqual(inferred);
+      // The permit itself had lapsed before the assumed return.
+      expect(status(travel, 'return-continuity')).toBe('NOT_MET');
+      expect(condition(travel, 'return-continuity').explanation).not.toContain(
+        trip.returned,
+      );
+    },
+  );
+
   test.each<[string, Partial<NonNullable<JpFullRequest['trips'][number]['covidReentry']>> | undefined, string]>([
     ['no answer', undefined, 'UNKNOWN'],
     ['explicit negative', { visaReturn: 'not-both' }, 'NOT_MET'],

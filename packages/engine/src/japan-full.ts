@@ -22,6 +22,7 @@ import type {
 import { filingContext } from './japan-full-shared';
 import type { JpFullContext, JpFullResult } from './japan-full-shared';
 import {
+  japanCovidLandingWithheld,
   japanDepartureByRoute,
   japanTripAnswerFields,
   japanTripDeparture,
@@ -210,8 +211,17 @@ export function evaluateJapanFull(
         original.departure === 'permit' && sameReturn
           ? original.reentryPermit
           : undefined;
+      // The same test decides which routes take the landing once it is written.
       const assessedRoute =
-        visaLanding && !conflicts.length && sameReturn && route.occurrence.returned
+        visaLanding &&
+        !conflicts.length &&
+        !japanCovidLandingWithheld(
+          trip,
+          matches,
+          route,
+          visaLanding,
+          req.simulationDate,
+        )
           ? { ...route, newLandingOn: visaLanding }
           : route;
       travel.set(

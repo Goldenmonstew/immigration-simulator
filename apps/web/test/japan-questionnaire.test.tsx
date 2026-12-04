@@ -6160,6 +6160,59 @@ test.each(['deemed', 'permit'] as const)(
   },
 );
 
+// The comparison moved the return away and back to the actual return, so the
+// route still records it as an assumed return. The stay expiry is blank.
+function returnedComparisonDraft(departure: 'deemed' | 'permit'): JapanDraft {
+  const base = covidLandingDraft(departure);
+  return {
+    ...base,
+    reentry: [{
+      ...comparedReturnDraft(departure, false).reentry[0],
+      returnOn: base.trips[0].returned,
+    }],
+  };
+}
+
+const returnedComparisons = (['deemed', 'permit'] as const).flatMap((departure) =>
+  [['pr'], ['pr', 'nat']].map((removed) => [departure, removed.join(', ')] as const),
+);
+
+test.each(returnedComparisons)(
+  'Japan removing residence leaves the concession landing off a %s comparison changed back to the actual return (removed: %s)',
+  (departure, removed) => {
+    stubLocalStorage();
+    const route = departure === 'permit' ? 'ordinary' : 'deemed';
+    const id = `jp.reentry.${route}`;
+    const base = returnedComparisonDraft(departure);
+    let draft: JapanDraft = removed.includes('nat')
+      ? base
+      : { ...base, naturalisation: { routes: [], evidence: {} } };
+    const update = (patch: Partial<JapanDraft>) => {
+      draft = { ...draft, ...patch };
+    };
+    const { returned } = draft.trips[0];
+    const locales = ['en', 'zh-CN'] as const;
+    const before = locales.map((locale) => covidPathway(jp.run(draft, locale), id));
+    expect(returnContinuity(jp.run(draft, 'en'), id)).toBe(
+      departure === 'deemed' ? 'UNKNOWN' : 'NOT_MET',
+    );
+    for (const group of removed.split(', ')) {
+      toggleRoute(draft, update, `jp-route-${group}-general`, false);
+      // As in the assessment, only the actual return takes the landing.
+      expect(draft.trips[0].newLandingOn).toBe(returned);
+      expect(draft.reentry[0].newLandingOn).toBeUndefined();
+      expect(form({ ...draft, step: 6 })).toMatch(
+        new RegExp(`id="jp-travel-${route}-newLandingOn"[^>]*value=""`),
+      );
+      locales.forEach((locale, i) =>
+        expect(covidPathway(jp.run(draft, locale), id)).toEqual(before[i]),
+      );
+      if (draft.naturalisation.routes.length) readBackJapanDraft(draft);
+      else readBackRouteDraft(draft);
+    }
+  },
+);
+
 test('Japan COVID re-entry leaves SRC-805 off a short return on the original permit', () => {
   const departed = '2020-03-01';
   const returned = '2020-06-01';
