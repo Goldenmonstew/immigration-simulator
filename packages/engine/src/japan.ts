@@ -303,7 +303,7 @@ export function jpTripLapses(
   return previousStatus === true ? false : undefined;
 }
 
-/** Which completed trips can use the PR-only concession, before asking for its evidence. */
+/** Which completed trips may need the PR-only concession checked. */
 export function japanCovidReentryApplies(t: JpTrip, asOf: IsoDate): boolean {
   const { permitExpiryFrom, permitExpiryThrough } = v.covidPrContinuity.value;
   if (
@@ -316,10 +316,20 @@ export function japanCovidReentryApplies(t: JpTrip, asOf: IsoDate): boolean {
       .returned
   )
     return false;
-  if (t.departure === 'permit')
-    return (
-      t.reentryPermit !== true && latestPossibleReentry(t) >= permitExpiryFrom
-    );
+  if (t.departure === 'permit') {
+    if (t.reentryPermit === true || latestPossibleReentry(t) < permitExpiryFrom)
+      return false;
+    // SRC-116 Q58, Q60–61 and SRC-805 p1: even the latest permitted
+    // expiry must reach the start of the concession window.
+    if (covidOrdinaryPermitWithinStay(t, permitExpiryFrom) !== false)
+      return true;
+    // Keep conflicting evidence visible so the declared dates can be checked.
+    const evidence = japanCovidReentryEvidence(t);
+    const expiry = evidence?.permitExpiredOn;
+    return !!expiry &&
+      japanCovidReentryReadsDates(evidence?.visaReturn) &&
+      covidOrdinaryPermitWithinStay(t, expiry) === false;
+  }
   if (t.departure !== 'deemed') return false;
   return deemedReentryExpiryBounds(t).some(([earliest, latest]) =>
     latest >= permitExpiryFrom &&
@@ -1146,9 +1156,17 @@ export function evaluateJapanTimeline(
     const covidSources = v.covidPrContinuity.sources;
     const covidAnswerMissing = (t: JpTrip) =>
       japanCovidReentryEvidence(t)?.visaReturn === undefined;
+    const covidDatesMissing = (t: JpTrip) => {
+      const evidence = japanCovidReentryEvidence(t);
+      return !evidence?.permitExpiredOn || !evidence.visaAppliedOn;
+    };
     const covidAnswerPrompt = L(
       '请回答是否因新冠未能按期返日且持有效签证入境。若两项都是，请补填中断前的连续在留开始日（SRC-805）。',
       'Answer whether COVID prevented your timely return and whether you entered on a valid visa. If both are true, enter the start date of your unbroken stay before this break (SRC-805).',
+    );
+    const covidDatesPrompt = L(
+      '请补填缺少的许可届满日或签证申请日（SRC-805）。',
+      'Enter the missing permit expiry or visa application date (SRC-805).',
     );
     const prLapses = (d: IsoDate, t: Journey) =>
       covidTrips.includes(t)
@@ -1343,7 +1361,7 @@ export function evaluateJapanTimeline(
         lapses.get(t) !== false &&
         stay <= t.returned &&
         t.departed < req.stayStart && req.stayStart <= t.returned &&
-        (covidAnswerMissing(t) || confirmedBreaks.includes(t)),
+        (covidAnswerMissing(t) || covidDatesMissing(t) || confirmedBreaks.includes(t)),
       );
       const ifLapsed = affected.length
         ? prStayFrom(d, true, stay)
@@ -1407,10 +1425,12 @@ export function evaluateJapanTimeline(
                 need.text +
                 (possibleStarts.some(covidAnswerMissing)
                   ? L('。', '. ') + covidAnswerPrompt
-                  : L(
-                      '。请补填此次中断前在日本连续在留的开始日（SRC-805）',
-                      '. Enter the start of your unbroken stay in Japan before this break (SRC-805)',
-                    )),
+                  : possibleStarts.some(covidDatesMissing)
+                    ? L('。', '. ') + covidDatesPrompt
+                    : L(
+                        '。请补填此次中断前在日本连续在留的开始日（SRC-805）',
+                        '. Enter the start of your unbroken stay in Japan before this break (SRC-805)',
+                      )),
             };
         }
         if (ifLapsed === stay) return need;
@@ -1686,8 +1706,8 @@ export function evaluateJapanTimeline(
               '永住的新冠连续在留特例待确认。请核对未能按期返日的原因、许可有效期满日、用于本次入境的签证申请日和入境时的签证效力。历史版本或相互矛盾的记录需另行核对（PD-635）。',
               ' The COVID continuity concession for permanent residence is unconfirmed. Check why you could not return on time, when the permit expired, when you applied for the visa and whether it was valid on entry. Historical versions and conflicting records require confirmation (PD-635).',
             ) +
-            (needsPreBreakStart && covidAnswerMissing(t)
-              ? L('', ' ') + covidAnswerPrompt
+            (needsPreBreakStart
+              ? L('', ' ') + (covidAnswerMissing(t) ? covidAnswerPrompt : covidDatesPrompt)
               : '') +
             procedure;
     });

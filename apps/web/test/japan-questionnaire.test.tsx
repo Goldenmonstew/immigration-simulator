@@ -4854,13 +4854,19 @@ test('Japan COVID re-entry guides a return-date start back to the pre-break date
 });
 
 test.each([
-  ['2023-04-28', undefined, '2029-01-01', 'UNKNOWN', undefined],
-  ['2023-04-28', 'not-both', '2029-01-01', 'NOT_MET', '2033-05-15'],
-  ['2023-05-01', undefined, '2029-01-01', 'NOT_MET', '2033-05-15'],
-  ['2023-04-28', undefined, '2033-05-15', 'MET', '2033-05-15'],
+  ['2023-04-30', '2023-04-28', undefined, '2029-01-01', 'UNKNOWN', undefined],
+  ['2023-04-30', '2023-04-28', 'not-both', '2029-01-01', 'NOT_MET', '2033-05-15'],
+  ['2023-04-30', '2023-05-01', undefined, '2029-01-01', 'NOT_MET', '2033-05-15'],
+  ['2023-04-30', '2023-04-28', undefined, '2033-05-15', 'MET', '2033-05-15'],
+  ['2023-04-30', undefined, 'covid-valid-visa', '2029-01-01', 'UNKNOWN', undefined],
+  [undefined, '2023-04-28', 'covid-valid-visa', '2029-01-01', 'UNKNOWN', undefined],
+  [undefined, undefined, 'covid-valid-visa', '2029-01-01', 'UNKNOWN', undefined],
+  ['2023-05-01', undefined, 'covid-valid-visa', '2029-01-01', 'NOT_MET', '2033-05-15'],
+  [undefined, '2023-05-01', 'covid-valid-visa', '2029-01-01', 'NOT_MET', '2033-05-15'],
+  ['2023-04-30', undefined, 'covid-valid-visa', '2033-05-15', 'MET', '2033-05-15'],
 ] as const)(
-  'Japan COVID re-entry with a return-date start (visa applied %s, confirmed %s, simulated %s) is %s',
-  (visaAppliedOn, visaReturn, simulationDate, expected, earliest) => {
+  'Japan COVID re-entry with a return-date start (permit expired %s, visa applied %s, confirmed %s, simulated %s) is %s',
+  (permitExpiredOn, visaAppliedOn, visaReturn, simulationDate, expected, earliest) => {
     let draft: JapanDraft = {
       ...covidReentryDraft(),
       simulationDate,
@@ -4878,15 +4884,24 @@ test.each([
       draft = { ...draft, ...patch };
     };
     const prefix = 'jp-trips-0-covidReentry-';
-    const answers = { permitExpiredOn: '2023-04-30', visaAppliedOn, visaReturn };
+    const answers = { permitExpiredOn, visaAppliedOn, visaReturn };
     for (const [name, value] of Object.entries(answers)) {
       form(draft, update);
       expect(fields.has(prefix + name)).toBe(true);
       if (value !== undefined) fields.get(prefix + name)!({ target: { value } });
     }
+    form(draft);
+    expect(fields.has(prefix + 'visaReturn')).toBe(true);
+    for (const name of ['permitExpiredOn', 'visaAppliedOn'])
+      expect(fields.has(prefix + name)).toBe(visaReturn !== 'not-both');
     expect(jp.validateStep(draft)).toEqual({});
     const linked = linkedResultDraft(jp, '#s=' + encodeDraft(jp, draft))?.draft;
     assert(linked);
+    expect(linked.trips[0].covidReentry).toEqual({
+      forDepartureOn: draft.trips[0].departed,
+      forReturnOn: draft.trips[0].returned,
+      ...(visaReturn === 'not-both' ? { visaReturn } : answers),
+    });
     for (const locale of ['en', 'zh-CN'] as const) {
       const result = jp.run(draft, locale);
       const path = result.columns[0].pathways.find(
@@ -4900,12 +4915,57 @@ test.each([
       const prompt = locale === 'en'
         ? 'Answer whether COVID prevented your timely return'
         : '请回答是否因新冠未能按期返日';
+      const datesPrompt = locale === 'en'
+        ? 'Enter the missing permit expiry or visa application date'
+        : '请补填缺少的许可届满日或签证申请日';
       assert(path.summary);
-      expect(path.summary.includes(prompt)).toBe(expected === 'UNKNOWN');
+      expect(path.summary.includes(prompt)).toBe(expected === 'UNKNOWN' && visaReturn === undefined);
+      expect(path.summary.includes(datesPrompt)).toBe(expected === 'UNKNOWN' && visaReturn === 'covid-valid-visa');
       expect(jp.run(linked, locale)).toEqual(result);
     }
   },
 );
+
+test.each([
+  ['no pending renewal', '2019-12-31', false, undefined, false],
+  ['renewal decided before the window', '2019-12-15', true, '2019-12-31', false],
+  ['maximum special period before the window', '2019-10-31', undefined, undefined, false],
+  ['stay expiring at the start of the window', '2020-01-01', false, undefined, true],
+  ['possible special period reaching the window', '2019-12-31', undefined, undefined, true],
+  ['renewal decided at the start of the window', '2019-12-31', true, '2020-01-01', true],
+] as const)('Japan COVID re-entry uses the known stay limit (%s) for a blank concession group', (_, stayExpiry, renewalPending, renewalDecisionOn, visible) => {
+  const returned = '2020-04-01';
+  const draft: JapanDraft = {
+    ...covidReentryDraft(),
+    simulationDate: '2029-01-01',
+    stayStart: returned,
+    trips: [{
+      departed: stayExpiry === '2019-10-31' ? '2019-10-29' : '2019-12-29',
+      returned,
+      departure: 'permit',
+      reentryPermit: false,
+      stayExpiry,
+      renewalPending,
+      renewalDecisionOn,
+      newLandingOn: returned,
+    }],
+  };
+  form(draft);
+  for (const name of ['visaReturn', 'permitExpiredOn', 'visaAppliedOn'])
+    expect(fields.has('jp-trips-0-covidReentry-' + name)).toBe(visible);
+  expect(jp.validateStep(draft)).toEqual({});
+  const linked = linkedResultDraft(jp, '#s=' + encodeDraft(jp, draft))?.draft;
+  assert(linked);
+  expect(linked.trips[0].covidReentry).toBeUndefined();
+  for (const locale of ['en', 'zh-CN'] as const) {
+    const result = jp.run(draft, locale);
+    const path = result.columns[0].pathways.find(({ id }) => id === 'jp.pr.general')!;
+    const continuity = path.checks.find(({ id }) => id === 'jp.pr.continuous-stay')!;
+    expect(continuity.status).toBe(visible ? 'UNKNOWN' : 'NOT_MET');
+    expect(path.timeEarliestDate).toBe(visible ? undefined : '2030-04-01');
+    expect(jp.run(linked, locale)).toEqual(result);
+  }
+});
 
 test.each([
   ['2026-12-01', '2020-01-01'],
