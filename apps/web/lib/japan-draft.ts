@@ -6,6 +6,7 @@ import {
   japanCovidReentryEvidence,
   japanCovidReentryNeedsSpecialStatus,
   japanCovidReentryReadsDates,
+  japanHasCovidPrRoute,
   japanTripDeparture,
   japanTripDepartureConflict,
   japanTripOccurrences,
@@ -317,13 +318,6 @@ export function withJapanFilingDate(
 export function hasJapanResidenceRoute(draft: JapanDraft): boolean {
   return !!(
     draft.permanentResidence.routes.length || draft.naturalisation.routes.length
-  );
-}
-
-function japanHasCovidPrRoute(draft: JapanDraft) {
-  return (
-    !draft.tripsForReentryOnly &&
-    draft.permanentResidence.routes.some(({ route }) => route !== 'child-birth')
   );
 }
 

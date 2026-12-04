@@ -2940,6 +2940,40 @@ const covidTrip = {
 
 describe('Japan COVID-era re-entry (PD-136)', () => {
   test.each(['permit', 'deemed'] as const)(
+    'shares the inferred %s visa landing with a matching re-entry route',
+    (departure) => {
+      const trip = {
+        ...covidTrip,
+        departure,
+        reentryPermit: departure === 'permit' ? false : undefined,
+        specialPermanentResident: false,
+      };
+      const travelRoute = {
+        route: departure === 'permit' ? 'ordinary' : 'deemed',
+        departureOn: trip.departed,
+        returnOn: trip.returned,
+      } satisfies JpFullReentryRequest;
+      const request: JpFullRequest = {
+        ...base,
+        permanentResidence: { routes: [general] },
+        naturalisation: { routes: [{ route: 'general' }] },
+        reentry: [travelRoute],
+        trips: [trip],
+      };
+      const explicit = evaluateJapanFull(request);
+      const inferred = evaluateJapanFull({
+        ...request,
+        trips: [{ ...trip, newLandingOn: undefined }],
+      });
+      expect(inferred).toEqual(explicit);
+      const [permanentResidence, naturalisation, reentry] = inferred.columns[0].pathways;
+      expect(status(permanentResidence, 'continuous-stay')).toBe('MET');
+      expect(status(naturalisation, 'domicile-years')).toBe('NOT_MET');
+      expect(status(reentry, 'return-continuity')).toBe('NOT_MET');
+    },
+  );
+
+  test.each(['permit', 'deemed'] as const)(
     'counts a qualifying %s break for PR only, with a timely visa used after the deadline',
     (departure) => {
       const trip = { ...covidTrip, departure, specialPermanentResident: false };

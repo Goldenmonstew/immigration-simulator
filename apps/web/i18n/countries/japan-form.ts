@@ -278,8 +278,8 @@ const messages = {
     'Enter the application date for the visa used for this entry. The notice covers applications through {through}, inclusive.',
   ],
   'jp.form.covidLandingDate': [
-    '若两项都是，且未另填重新上陆日，永住评估以本趟返日日期作为重新上陆日。',
-    'If both are true and you leave the new landing date blank, the permanent residence assessment uses the return date as the landing date.',
+    '若两项都是，且未另填重新上陆日，各所选路径均以本趟返日日期作为重新上陆日。连续在留特例仅适用于永住。',
+    'If both are true and you leave the new landing date blank, each selected pathway uses the return date as the landing date. The continuity concession applies only to permanent residence.',
   ],
   'jp.form.noticeHint': [
     '已申报请填日期。明确尚未申报可勾选下方选项，其余情况留空。',

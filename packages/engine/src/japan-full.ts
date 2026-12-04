@@ -3,7 +3,7 @@ import {
   japanFull2026_11,
   japanRevocation2027_04,
 } from '@uk-immigration/policy-data';
-import type { JpTrip } from './japan';
+import { japanCovidVisaLandingOn, type JpTrip } from './japan';
 import { assessJapanNaturalisation } from './japan-full-naturalisation';
 import type { JpFullNaturalisationRequest } from './japan-full-naturalisation';
 import { assessJapanPr } from './japan-full-pr';
@@ -37,6 +37,15 @@ export interface JpFullRequest extends JpFullContext {
   permanentResidence?: JpFullPrRequest;
   naturalisation?: JpFullNaturalisationRequest;
   reentry?: JpFullReentryRequest[];
+}
+
+export function japanHasCovidPrRoute(
+  req: Pick<JpFullRequest, 'permanentResidence' | 'tripsForReentryOnly'>,
+) {
+  return (
+    !req.tripsForReentryOnly &&
+    !!req.permanentResidence?.routes.some(({ route }) => route !== 'child-birth')
+  );
 }
 
 const labels = {
@@ -125,6 +134,7 @@ export function evaluateJapanFull(
     ReturnType<typeof assessJapanReentry>['pathway']
   >();
   const conflictNotices: string[] = [];
+  const readsCovidEvidence = japanHasCovidPrRoute(req);
   const trips = itineraries.trips.map((original) => {
     const trip: JpTrip = { ...original, assessedReturn: undefined };
     const matches = itineraries.reentry.filter((route) =>
@@ -140,10 +150,18 @@ export function evaluateJapanFull(
       (route) => japanDepartureByRoute[route.route] === method,
     );
     trip.departure = method;
+    const visaLanding = readsCovidEvidence && !conflicts.length
+      ? japanCovidVisaLandingOn(trip, req.simulationDate)
+      : undefined;
     if (used) {
       const evidence = assessJapanReentry(
         req,
-        { ...used, returnOn: trip.returned, occurrence: original.occurrence },
+        {
+          ...used,
+          returnOn: trip.returned,
+          newLandingOn: visaLanding ?? used.newLandingOn,
+          occurrence: original.occurrence,
+        },
         { conflicts, departure: method, permitOnReturn: trip.reentryPermit },
       );
       if (
@@ -171,6 +189,8 @@ export function evaluateJapanFull(
       trip.assessedReturn = { explanation, conflicting: true };
       if (conflicts.some(({ field }) => field === 'departure'))
         trip.departure = undefined;
+    } else if (visaLanding) {
+      trip.newLandingOn = visaLanding;
     }
     for (const route of matches) {
       if (travel.has(route)) continue;
@@ -180,9 +200,13 @@ export function evaluateJapanFull(
         original.departure === 'permit' && sameReturn
           ? original.reentryPermit
           : undefined;
+      const assessedRoute =
+        visaLanding && !conflicts.length && sameReturn && route.occurrence.returned
+          ? { ...route, newLandingOn: visaLanding }
+          : route;
       travel.set(
         route,
-        assessJapanReentry(req, route, {
+        assessJapanReentry(req, assessedRoute, {
           conflicts,
           permitOnReturn: permit,
           departure: method,

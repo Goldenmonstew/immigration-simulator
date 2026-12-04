@@ -223,7 +223,7 @@ export type {
   JpResult,
   JpTrip,
 } from './japan';
-export { evaluateJapanFull } from './japan-full';
+export { evaluateJapanFull, japanHasCovidPrRoute } from './japan-full';
 export {
   japanFamilyStayAsksDecision,
   japanFamilyStayAsksInstitution,

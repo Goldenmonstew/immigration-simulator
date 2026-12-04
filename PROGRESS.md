@@ -2042,3 +2042,4 @@
 | 2827 | 审核修正（review193-6）：统一两种起点的续期证据判断，先用签证申请截止日排除特例，补连续在留、最早日期及分享回读组合回归。 | `packages/engine/src/japan.ts`、`apps/web/test/japan-questionnaire.test.tsx`、`docs/pending-details.md`、任务 193 报告 |
 | 2828 | 审核修正（review193-7）：在留期限未知时按可能区间核对みなし许可届满日，补法定上限前后返日的问卷、评估和分享回读回归。 | `packages/engine/{src/japan.ts,test/japan-full.test.ts}`、`apps/web/test/japan-questionnaire.test.tsx`、`docs/pending-details.md`、任务 193 报告 |
 | 2829 | 审核修正（review193-8）：确认因新冠在许可届满后持有效签证返日时，永住评估以返日补足留空的重新上陆日，补双语提示和两种分享回读回归。 | `packages/engine/src/japan.ts`、`apps/web/{i18n/countries/japan-form.ts,lib/japan-fields.ts,test/japan-questionnaire.test.tsx}`、`docs/pending-details.md`、任务 193 报告 |
+| 2830 | 审核修正（review193-9）：在同趟行程中共用由持有效签证返日确认补足的重新上陆日，永住保留连续在留拟制，归化从实际返日重算，补两种分享入口及同趟再入国结果的回归。 | `packages/engine/{src/{index,japan,japan-full}.ts,test/japan-full.test.ts}`、`apps/web/{i18n/countries/japan-form.ts,lib/japan-draft.ts,test/japan-questionnaire.test.tsx}`、`docs/pending-details.md`、任务 193 报告 |

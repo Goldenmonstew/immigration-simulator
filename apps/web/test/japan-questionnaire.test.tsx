@@ -5128,6 +5128,68 @@ test.each([
   check('NOT_MET', ordinaryEarliest);
 });
 
+test.each([false, true])(
+  'Japan PR and naturalisation use the same visa landing (recorded separately: %s)',
+  (recordedLanding) => {
+    const departed = '2021-11-01';
+    const returned = '2022-03-15';
+    const stayStart = '2015-06-01';
+    const covidReentry = {
+      forDepartureOn: departed,
+      forReturnOn: returned,
+      permitExpiredOn: '2022-01-15',
+      visaAppliedOn: '2022-02-20',
+      visaReturn: 'covid-valid-visa',
+    } as const;
+    const draft: JapanDraft = {
+      ...covidReentryDraft(),
+      simulationDate: '2026-12-04',
+      dateOfBirth: '1990-01-01',
+      stayStart,
+      permanentResidence: {
+        routes: [{ route: 'general', statusStart: stayStart, newStatusStart: stayStart }],
+        evidence: {},
+      },
+      naturalisation: { routes: [{ route: 'general', homeMajorityAge: 18 }], evidence: {} },
+      trips: [{
+        departed,
+        returned,
+        departure: 'deemed',
+        specialPermanentResident: false,
+        newLandingOn: recordedLanding ? returned : undefined,
+        covidReentry,
+      }],
+    };
+
+    form(draft);
+    expect(fields.has('jp-trips-0-covidReentry-visaReturn')).toBe(true);
+    expect(jp.validateStep(draft)).toEqual({});
+    const link = encodeDraft(jp, draft);
+    const linkedDrafts = ['#s=', '#draft='].map((prefix) => {
+      const linked = linkedResultDraft(jp, prefix + link)?.draft;
+      assert(linked);
+      expect(linked.trips[0].newLandingOn).toBe(draft.trips[0].newLandingOn);
+      expect(linked.trips[0].covidReentry).toEqual(covidReentry);
+      return linked;
+    });
+
+    for (const locale of ['en', 'zh-CN'] as const) {
+      const result = jp.run(draft, locale);
+      const paths = result.columns[0].pathways;
+      const pr = paths.find(({ id }) => id === 'jp.pr.general')!;
+      const nat = paths.find(({ id }) => id === 'jp.nat.general')!;
+      const continuity = pr.checks.find(({ id }) => id === 'jp.pr.continuous-stay')!;
+      const domicile = nat.checks.find(({ id }) => id === 'jp.nat.domicile-years')!;
+      expect(continuity.status).toBe('MET');
+      expect(continuity.sources.some(({ srcId }) => srcId === 'SRC-805')).toBe(true);
+      expect(domicile.status).toBe('NOT_MET');
+      expect(domicile.explanation).toContain(returned);
+      expect(domicile.sources.some(({ srcId }) => srcId === 'SRC-805')).toBe(false);
+      for (const linked of linkedDrafts) expect(jp.run(linked, locale)).toEqual(result);
+    }
+  },
+);
+
 const covidPermitCases = [
   ['ordinary: missing renewal decision', 'permit', '2020-01-15', '2019-12-31', true, undefined],
   ['ordinary: missing permit expiry', 'permit', undefined, '2019-12-31', true, '2020-01-15'],
