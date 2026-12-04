@@ -1144,6 +1144,12 @@ export function evaluateJapanTimeline(
         japanCovidReentryApplies(t, req.simulationDate),
     );
     const covidSources = v.covidPrContinuity.sources;
+    const covidAnswerMissing = (t: JpTrip) =>
+      japanCovidReentryEvidence(t)?.visaReturn === undefined;
+    const covidAnswerPrompt = L(
+      '请回答是否因新冠未能按期返日且持有效签证入境。若两项都是，请补填中断前的连续在留开始日（SRC-805）。',
+      'Answer whether COVID prevented your timely return and whether you entered on a valid visa. If both are true, enter the start date of your unbroken stay before this break (SRC-805).',
+    );
     const prLapses = (d: IsoDate, t: Journey) =>
       covidTrips.includes(t)
         ? jpPrTripLapses(t, d, req.simulationDate, lapses.get(t))
@@ -1333,9 +1339,11 @@ export function evaluateJapanTimeline(
       const ordinary = affected.length
         ? needsFrom(d, stayFrom(d, confirmedBreaks, stayFrom(d)))
         : current;
-      const missingStarts = confirmedBreaks.filter((t) =>
+      const missingStarts = affected.filter((t) =>
+        lapses.get(t) !== false &&
         stay <= t.returned &&
-        t.departed < req.stayStart && req.stayStart <= t.returned,
+        t.departed < req.stayStart && req.stayStart <= t.returned &&
+        (covidAnswerMissing(t) || confirmedBreaks.includes(t)),
       );
       const ifLapsed = affected.length
         ? prStayFrom(d, true, stay)
@@ -1395,10 +1403,14 @@ export function evaluateJapanTimeline(
               state: 'maybe',
               continuityUnconfirmed: true,
               missingPreBreakStarts: possibleStarts,
-              text: need.text + L(
-                '。请补填此次中断前在日本连续在留的开始日（SRC-805）',
-                '. Enter the start of your unbroken stay in Japan before this break (SRC-805)',
-              ),
+              text:
+                need.text +
+                (possibleStarts.some(covidAnswerMissing)
+                  ? L('。', '. ') + covidAnswerPrompt
+                  : L(
+                      '。请补填此次中断前在日本连续在留的开始日（SRC-805）',
+                      '. Enter the start of your unbroken stay in Japan before this break (SRC-805)',
+                    )),
             };
         }
         if (ifLapsed === stay) return need;
@@ -1616,10 +1628,13 @@ export function evaluateJapanTimeline(
       const deemed = covidPrDeeming(t, at);
       const expiry = japanCovidReentryEvidence(t)?.permitExpiredOn;
       const heading = L(`返日 ${t.returned}。`, ` Returned on ${t.returned}.`);
+      const needsPreBreakStart = assessmentNeeds.some((need) =>
+        need.missingPreBreakStarts?.includes(t),
+      );
       if (deemed === true && lapses.get(t) !== false)
         return (
           heading +
-          (assessmentNeeds.some((need) => need.missingPreBreakStarts?.includes(t))
+          (needsPreBreakStart
             ? L(
                 '此次行程符合永住的新冠特例。请将连续在留开始日改填为中断前的起点，以核对能接续的年限。',
                 ' This trip qualifies for the COVID concession for permanent residence. Enter your pre-break start date to assess how much residence can carry over.',
@@ -1671,6 +1686,9 @@ export function evaluateJapanTimeline(
               '永住的新冠连续在留特例待确认。请核对未能按期返日的原因、许可有效期满日、用于本次入境的签证申请日和入境时的签证效力。历史版本或相互矛盾的记录需另行核对（PD-635）。',
               ' The COVID continuity concession for permanent residence is unconfirmed. Check why you could not return on time, when the permit expired, when you applied for the visa and whether it was valid on entry. Historical versions and conflicting records require confirmation (PD-635).',
             ) +
+            (needsPreBreakStart && covidAnswerMissing(t)
+              ? L('', ' ') + covidAnswerPrompt
+              : '') +
             procedure;
     });
     pathways.push({

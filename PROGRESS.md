@@ -2031,3 +2031,4 @@
 | 2821 | 审核修正（review193-1）：明确特例使用中断前起点，核对许可法定届满边界，统一问卷、分享和评估的行程证据范围，并将 PD-636 扩至依赖指定资格期间的永住路径。 | 日本引擎、问卷、分享及回归测试，`docs/{SOURCES,pending-details}.md`、任务 193 报告 |
 | 2822 | 审核修正（review193-1）：在适用的永住路径和行程仍保留时随链接携带新冠答复与原绑定日期，恢复日期后与本机草稿评估一致。 | `apps/web/lib/japan-{draft,module}.ts`、`apps/web/test/japan-questionnaire.test.tsx`、任务 193 报告 |
 | 2823 | 审核修正（review193-2）：核对普通许可与已知在留期限，按认定日下限接续保护路径在留，起算日仅在影响判断时提示补填，保留日期绑定及旧档回归。 | 日本引擎、问卷及回归测试，`docs/{SOURCES,pending-details}.md`、任务 193 报告 |
+| 2824 | 审核修正（review193-3）：返日起算且缺少新冠返日确认时，仅在中断前期间可能改变结论时将连续在留判为待确认、留空最早日期并提示作答。 | `packages/engine/src/japan.ts`、`apps/web/test/japan-questionnaire.test.tsx`、`docs/pending-details.md`、任务 193 报告 |

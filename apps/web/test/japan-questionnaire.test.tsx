@@ -4854,6 +4854,60 @@ test('Japan COVID re-entry guides a return-date start back to the pre-break date
 });
 
 test.each([
+  ['2023-04-28', undefined, '2029-01-01', 'UNKNOWN', undefined],
+  ['2023-04-28', 'not-both', '2029-01-01', 'NOT_MET', '2033-05-15'],
+  ['2023-05-01', undefined, '2029-01-01', 'NOT_MET', '2033-05-15'],
+  ['2023-04-28', undefined, '2033-05-15', 'MET', '2033-05-15'],
+] as const)(
+  'Japan COVID re-entry with a return-date start (visa applied %s, confirmed %s, simulated %s) is %s',
+  (visaAppliedOn, visaReturn, simulationDate, expected, earliest) => {
+    let draft: JapanDraft = {
+      ...covidReentryDraft(),
+      simulationDate,
+      stayStart: '2023-05-15',
+      trips: [
+        {
+          departed: '2023-03-01',
+          returned: '2023-05-15',
+          departure: 'permit',
+          reentryPermit: false,
+        },
+      ],
+    };
+    const update = (patch: Partial<JapanDraft>) => {
+      draft = { ...draft, ...patch };
+    };
+    const prefix = 'jp-trips-0-covidReentry-';
+    const answers = { permitExpiredOn: '2023-04-30', visaAppliedOn, visaReturn };
+    for (const [name, value] of Object.entries(answers)) {
+      form(draft, update);
+      expect(fields.has(prefix + name)).toBe(true);
+      if (value !== undefined) fields.get(prefix + name)!({ target: { value } });
+    }
+    expect(jp.validateStep(draft)).toEqual({});
+    const linked = linkedResultDraft(jp, '#s=' + encodeDraft(jp, draft))?.draft;
+    assert(linked);
+    for (const locale of ['en', 'zh-CN'] as const) {
+      const result = jp.run(draft, locale);
+      const path = result.columns[0].pathways.find(
+        ({ id }) => id === 'jp.pr.general',
+      )!;
+      const continuity = path.checks.find(
+        ({ id }) => id === 'jp.pr.continuous-stay',
+      )!;
+      expect(continuity.status).toBe(expected);
+      expect(path.timeEarliestDate).toBe(earliest);
+      const prompt = locale === 'en'
+        ? 'Answer whether COVID prevented your timely return'
+        : '请回答是否因新冠未能按期返日';
+      assert(path.summary);
+      expect(path.summary.includes(prompt)).toBe(expected === 'UNKNOWN');
+      expect(jp.run(linked, locale)).toEqual(result);
+    }
+  },
+);
+
+test.each([
   ['2026-12-01', '2020-01-01'],
   ['2027-06-01', '2020-01-01'],
 ] as const)('Japan COVID re-entry keeps the history step open for a spouse with enough residence on %s', (simulationDate, marriedLifeFrom) => {
