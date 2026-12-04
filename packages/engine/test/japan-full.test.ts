@@ -3132,7 +3132,87 @@ describe('Japan COVID-era re-entry (PD-136)', () => {
     },
   );
 
-  test.each(['teijusha', 'refugee', 'hsp70', 'hsp80', 'j-skip', 'child'] as const)(
+  test.each([
+    ['at the original stay expiry', '2020-01-15', false, undefined, 'MET'],
+    ['past the original stay expiry', '2019-12-31', false, undefined, 'UNKNOWN'],
+    ['on the pending renewal decision date', '2019-12-31', true, '2020-01-15', 'MET'],
+    ['after the pending renewal decision', '2019-12-31', true, '2020-01-14', 'UNKNOWN'],
+    ['after the statutory special period', '2019-10-31', true, '2020-01-20', 'UNKNOWN'],
+    ['without a known renewal decision', '2019-12-31', true, undefined, 'UNKNOWN'],
+    ['without a renewal answer', '2019-12-31', undefined, undefined, 'UNKNOWN'],
+  ] as const)('checks ordinary permit expiry %s', (_, stayExpiry, renewalPending, renewalDecisionOn, expected) => {
+    const departed = '2019-10-29';
+    const result = pr(general, prEvidence, {
+      trips: [{
+        ...covidTrip,
+        departed,
+        stayExpiry,
+        renewalPending,
+        renewalDecisionOn,
+        covidReentry: {
+          ...covidTrip.covidReentry,
+          forDepartureOn: departed,
+          permitExpiredOn: '2020-01-15',
+        },
+      }],
+    });
+    expect(status(result, 'continuous-stay')).toBe(expected);
+    const check = condition(result, 'continuous-stay');
+    if (expected === 'UNKNOWN') {
+      expect(check.sources).toEqual(expect.arrayContaining(['Q58', 'Q60', 'Q61'].map((locator) =>
+        expect.objectContaining({ srcId: 'SRC-116', locator }),
+      )));
+      expect(result.summary).not.toContain('the break counts as continuous residence');
+      expect(result.summary).toContain(
+        renewalPending === undefined || (renewalPending && !renewalDecisionOn)
+          ? 'Check whether a timely renewal or change was pending'
+          : 'Check your departure date and the expiry shown on the permit',
+      );
+    }
+  });
+
+  test.each(['refugee', 'complementary-protection'] as const)(
+    'applies the COVID break to residence after %s recognition under both guidelines',
+    (protectionRecognition) => {
+      const selected = { route: 'refugee', statusStart: '2019-05-01' } as const;
+      const evidence = { ...prEvidence, protectionRecognition };
+      const request = { stayStart: '2017-06-01', trips: [covidTrip] };
+      for (const simulationDate of ['2024-05-01', '2027-06-01']) {
+        const accepted = pr(selected, evidence, { ...request, simulationDate });
+        expect(status(accepted, 'recognised-protection')).toBe('MET');
+        expect(status(accepted, 'continuous-stay')).toBe('MET');
+        expect(condition(accepted, 'continuous-stay').explanation).toContain('since 2019-05-01');
+        expect(accepted.pendingDetails).not.toContain('PD-636');
+
+        const interrupted = pr(selected, evidence, {
+          ...request,
+          simulationDate,
+          trips: [{
+            ...covidTrip,
+            covidReentry: { ...covidTrip.covidReentry, visaReturn: 'not-both' },
+          }],
+        });
+        expect(status(interrupted, 'recognised-protection')).toBe('MET');
+        expect(status(interrupted, 'continuous-stay')).toBe('NOT_MET');
+      }
+      const beforeAnniversary = pr(selected, evidence, { ...request, simulationDate: '2024-04-30' });
+      expect(status(beforeAnniversary, 'continuous-stay')).toBe('NOT_MET');
+      const laterStay = pr(selected, evidence, { ...request, stayStart: '2020-06-01', simulationDate: '2024-05-01' });
+      expect(status(laterStay, 'continuous-stay')).toBe('NOT_MET');
+      expect(condition(laterStay, 'continuous-stay').explanation).toContain('since 2020-06-01');
+      for (const [simulationDate, expected] of [['2024-04-30', 'NOT_MET'], ['2024-05-01', 'UNKNOWN']]) {
+        const returnStart = pr(selected, evidence, { ...request, stayStart: covidTrip.returned, simulationDate });
+        expect(status(returnStart, 'recognised-protection')).toBe('MET');
+        expect(status(returnStart, 'continuous-stay')).toBe(expected);
+        const explanation = condition(returnStart, 'continuous-stay').explanation;
+        const hint = 'Enter the start of your unbroken stay in Japan before this break';
+        if (expected === 'UNKNOWN') expect(explanation).toContain(hint);
+        else expect(explanation).not.toContain(hint);
+      }
+    },
+  );
+
+  test.each(['teijusha', 'hsp70', 'hsp80', 'j-skip', 'child'] as const)(
     'separates residence and qualification periods across a COVID break on %s',
     (route) => {
       const selected: JpFullPrRoute = route === 'child' || route === 'j-skip'

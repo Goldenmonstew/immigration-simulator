@@ -106,3 +106,35 @@
 #### 4. 发现与建议
 
 早期通知版本及指定资格期间接续的待确认事项仍见 PD-635、PD-636。
+
+## 审核修正（review193-2）
+
+### 1. 做了什么
+
+**建议的 commit** `Fix: 修正日本新冠永住连续在留的期限与起算（review193-2）`
+
+- 普通再入国许可届满日超过已知在留期限及可适用的特别期间时，提示日期冲突，特例待确认。届满日落在可能的特别期间内时，按期续期或变更及处分日期须有足够证据。沿用政策参数核对法定上限。依据 SRC-116 Q58、Q60–61 和 SRC-110 第20条第6项、第26条第3–5项，登记于 PD-635。
+- 难民与补完的保护路径按认定日与适用在留起点中较晚的一天计算连续在留。正式认定仍单独核对。符合 SRC-805 p1 的行程计入认定后的连续在留。依据 SRC-113 2(3)、SRC-114 第3节第3项，PD-636 收窄到确需接续指定资格或点数期间的情形。
+- 确认符合特例的行程后可继续填写问卷。返日后的在留年限已经达标时，连续在留为 `MET`。结果取决于中断前起点时，连续在留保持 `UNKNOWN`，结果页提示补填。回归保留此前的超长普通许可、返日后起点改正、模拟日回拨和日期还原用例。
+
+本组文件
+
+- `packages/engine/src/{index,japan}.ts`、`packages/engine/test/japan-full.test.ts`
+- `apps/web/app/japan/simulate/{evidence-fields,page}.tsx`、`apps/web/i18n/countries/japan-form.ts`、`apps/web/lib/{japan-draft,japan-fields}.ts`、`apps/web/test/japan-questionnaire.test.tsx`
+- `docs/{SOURCES,pending-details}.md`、本报告、`PROGRESS.md` 第 2823 条
+
+### 2. 怎么验证的
+
+- `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 退出码 0。Vitest 通过 12,890 项、跳过 1 项，仓库脚本通过 34 项。
+- `pnpm --filter web... --workspace-concurrency=1 build` 退出码 0。生成 84 个静态页面，日本问卷与结果页的导出 HTML 均存在且非空。
+- 从 `origin/main` 的 `1d5f9c96` 重新生成 17 组日本旧草稿和链接。比较直接评估、旧草稿回读、当前及旧版链接入口的中英完整结果，均与主线一致。
+- 在留期限问答、两版永住指南、入管法和新冠连续在留通知的 6 份归档快照已核对 SHA-256，均与来源登记一致。
+- `git diff --check` 和 `node scripts/check-sensitive.mjs --all` 通过。
+
+### 3. 没做或没验证的
+
+暂存、提交、浏览器视觉验收和 e2e 由统筹执行。本轮复用已归档来源。
+
+### 4. 发现与建议
+
+按统筹决定，既定设计允许分享链接携带特例答复和原绑定日期。改期后仅在当前行程可用且日期匹配时读取答复，恢复原日期后可重新生效。早期通知版本和接续指定资格期间的待确认事项分别见 PD-635、PD-636。

@@ -208,7 +208,6 @@ export {
   evaluateJapan,
   japanCovidReentryApplies,
   japanCovidReentryEvidence,
-  japanCovidReentryNeedsPreBreakStart,
   japanCovidReentryNeedsSpecialStatus,
   japanCovidReentryReadsDates,
   jpStayLimit,

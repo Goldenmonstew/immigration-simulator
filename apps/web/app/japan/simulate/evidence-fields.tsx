@@ -167,13 +167,8 @@ function Question({
     if (field.name === 'businessManager' && answers.kind !== 'businessManager')
       return null;
     return (
-      <fieldset id={covidGroup ? id : undefined} className={form.entry}>
+      <fieldset className={form.entry}>
         <legend>{label}</legend>
-        {covidGroup && (
-          errors[id]
-            ? <p className={form.error}>{t(errors[id])}</p>
-            : <p className={form.hint}>{t('jp.form.covidPreBreakStart')}</p>
-        )}
         {field.fields.some((child) => child.required) && (
           <p className={form.hint}>{t('jp.form.optionalGroup')}</p>
         )}

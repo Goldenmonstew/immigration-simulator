@@ -4,7 +4,6 @@ import {
   isJapanReturnComparison,
   japanCovidReentryApplies,
   japanCovidReentryEvidence,
-  japanCovidReentryNeedsPreBreakStart,
   japanCovidReentryNeedsSpecialStatus,
   japanCovidReentryReadsDates,
   japanTripDeparture,
@@ -321,7 +320,7 @@ export function hasJapanResidenceRoute(draft: JapanDraft): boolean {
   );
 }
 
-export function japanHasCovidPrRoute(draft: JapanDraft) {
+function japanHasCovidPrRoute(draft: JapanDraft) {
   return (
     !draft.tripsForReentryOnly &&
     draft.permanentResidence.routes.some(({ route }) => route !== 'child-birth')
@@ -1030,17 +1029,7 @@ function checkStep(
 }
 
 export function validateJapanStep(draft: JapanDraft) {
-  const errors = checkStep(draft, draft.step, true);
-  if (draft.step === 1 && validDate(draft.stayStart)) {
-    japanCovidHistoryTrips(activeJapanAnswers(draft)).forEach((trip, i) => {
-      if (
-        trip &&
-        japanCovidReentryNeedsPreBreakStart(trip, draft.stayStart, requestedDay(draft))
-      )
-        errors[`jp-trips-${i}-covidReentry`] ??= 'jp.form.covidPreBreakStart';
-    });
-  }
-  return errors;
+  return checkStep(draft, draft.step, true);
 }
 
 // Older local results and saved scenarios can be opened without questionnaire submission.
