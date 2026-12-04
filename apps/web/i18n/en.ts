@@ -915,6 +915,10 @@ export const en: Record<keyof typeof zhCN, string> = {
     'The equivalent household can include this premium only once.',
   'benefits.maintenance.premiumChildError':
     'This premium counts once for each qualifying dependent child, so it cannot be more than the number of dependent children entered.',
+  'benefits.maintenance.premiumFamilyError':
+    'The family premium needs at least one qualifying dependent child and counts only once. Enter 0 if there are no dependent children.',
+  'benefits.maintenance.premiumCarerError':
+    'The carer premium counts only once for each of the applicant and partner who qualifies.',
   'benefits.hint':
     'Enter any benefits or statutory payments received. Public funds are the benefits and services listed in the Immigration Rules, such as Universal Credit, Housing Benefit, Child Benefit and Personal Independence Payment. Statutory payments are paid by employers under the law, such as Statutory Maternity Pay and Statutory Sick Pay, and are not public funds. The reform column uses this definition as a modelling assumption; the final scope and exemptions are still to be set (PD-013). Leave the end date blank if it is still being received.',
   'benefits.item': 'Payment record',

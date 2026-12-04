@@ -968,11 +968,44 @@ describe('family partner, 5-year route (SRC-024, SRC-025)', () => {
         ).toContain(
           'disabled child premium 填了 2 项，最多 0 项；enhanced disability premium for a child 填了 2 项，最多 0 项',
         );
-        // Paragraph 14ZA is not archived, so the carer count stays
-        // user-verified (PD-640).
-        expect(financial({ ...edit, premiumCounts: { carer: 3 } }).status).toBe(
+        // review194-1: SRC-811 Sch. 2 para. 3(1) needs a child or young person
+        // for the family premium; para. 14ZA(1) with Sch. 3 para. 15(7) counts
+        // the carer premium for the applicant, the partner or both.
+        const childless = financial({
+          ...edit,
+          dependentChildren: 0,
+          premiumCounts: { family: 1 },
+        });
+        expect(childless).toMatchObject({
+          status: 'UNKNOWN',
+          pendingDetails: ['PD-075', 'PD-621'],
+          explanation: expect.stringContaining(
+            'family premium 填了 1 项，最多 0 项',
+          ),
+        });
+        expect(childless.sources).toContainEqual({
+          srcId: 'SRC-811',
+          locator: 'Sch. 2 para. 3(1)',
+        });
+        expect(
+          financial({ ...edit, dependentChildren: 0, premiumCounts: {} })
+            .status,
+        ).toBe('PASS');
+        expect(financial({ ...edit, premiumCounts: { carer: 2 } }).status).toBe(
           'PASS',
         );
+        const carers = financial({ ...edit, premiumCounts: { carer: 3 } });
+        expect(carers).toMatchObject({
+          status: 'UNKNOWN',
+          pendingDetails: ['PD-075', 'PD-621'],
+          explanation: expect.stringContaining(
+            'carer premium 填了 3 项，最多 2 项',
+          ),
+        });
+        expect(carers.sources).toContainEqual({
+          srcId: 'SRC-811',
+          locator: 'Sch. 2 para. 14ZA(1)',
+        });
       },
     );
 

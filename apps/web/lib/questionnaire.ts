@@ -938,9 +938,14 @@ export function validateStep(draft: Draft): Errors {
         premiumCounts,
         dependentChildren,
       ))
-        errors[`${prefix}premium-${premium}`] ??= perChild
-          ? 'benefits.maintenance.premiumChildError'
-          : 'benefits.maintenance.premiumOnceError';
+        errors[`${prefix}premium-${premium}`] ??=
+          premium === 'family'
+            ? 'benefits.maintenance.premiumFamilyError'
+            : premium === 'carer'
+              ? 'benefits.maintenance.premiumCarerError'
+              : perChild
+                ? 'benefits.maintenance.premiumChildError'
+                : 'benefits.maintenance.premiumOnceError';
     }
   };
   switch (draft.step) {

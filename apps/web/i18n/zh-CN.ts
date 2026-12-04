@@ -818,6 +818,10 @@ export const zhCN = {
   'benefits.maintenance.premiumOnceError': '同等家庭只能计一次这项 premium。',
   'benefits.maintenance.premiumChildError':
     '这项 premium 按每名符合条件的受抚养子女计一项，不能超过所填的受抚养子女数。',
+  'benefits.maintenance.premiumFamilyError':
+    'Family premium 须有至少一名符合条件的受抚养子女，且只计一次。没有受抚养子女时填 0。',
+  'benefits.maintenance.premiumCarerError':
+    'Carer premium 只为申请人和伴侣中符合条件的人各计一项。',
   'benefits.hint':
     '填写领取过的福利或法定支付。public funds 是移民规则列明的一组福利和服务，例如 Universal Credit（统一福利金）、Housing Benefit（住房补贴）、Child Benefit（儿童福利金）、Personal Independence Payment（个人独立生活补贴）。法定支付由雇主按法律发放，例如 Statutory Maternity Pay（法定产假工资）、Statutory Sick Pay（法定病假工资），不算 public funds。改革栏沿用这一范围是模拟假设，最终计入范围和豁免待政府明确（PD-013）。结束日期留空表示仍在领取。',
   'benefits.item': '领取记录',

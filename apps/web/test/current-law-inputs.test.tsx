@@ -441,7 +441,8 @@ test.each(['zh-CN', 'en'] as const)(
   },
 );
 
-// Task 194: SRC-781/782 art. 20(4) and Sch. 3 para. 15 limit each premium.
+// Task 194: SRC-811 Sch. 2 paras. 3(1), 14ZA(1) and SRC-781/782 Sch. 3
+// para. 15 limit each premium.
 test.each(['zh-CN', 'en'] as const)(
   'family maintenance limits premium counts to the equivalent household in %s',
   (locale) => {
@@ -476,24 +477,62 @@ test.each(['zh-CN', 'en'] as const)(
     try {
       expect(validateStep(draft)).toEqual({
         'family-maintenance-premium-family':
-          'benefits.maintenance.premiumOnceError',
+          'benefits.maintenance.premiumFamilyError',
         'family-maintenance-premium-disabledChild':
           'benefits.maintenance.premiumChildError',
+        'family-maintenance-premium-carer':
+          'benefits.maintenance.premiumCarerError',
       });
       const markup = render();
-      const once = t('benefits.maintenance.premiumOnceError', locale);
+      const family = t('benefits.maintenance.premiumFamilyError', locale);
       const child = t('benefits.maintenance.premiumChildError', locale);
-      expect(once).toContain(locale === 'en' ? 'only once' : '只能计一次');
+      const carer = t('benefits.maintenance.premiumCarerError', locale);
+      expect(family).toContain(
+        locale === 'en'
+          ? 'at least one qualifying dependent child'
+          : '至少一名符合条件的受抚养子女',
+      );
       expect(child).toContain(
         locale === 'en' ? 'number of dependent children' : '受抚养子女数',
       );
-      for (const error of [once, child]) expect(markup).toContain(error);
+      expect(carer).toContain(
+        locale === 'en' ? 'applicant and partner' : '申请人和伴侣',
+      );
+      for (const error of [family, child, carer])
+        expect(markup).toContain(error);
+      if (locale === 'en') expect(markup).not.toMatch(/[\u3400-\u9fff]/);
+
       draft.timeline.familyMaintenance.dependentChildren = 2;
       expect(Object.keys(validateStep(draft))).toEqual([
         'family-maintenance-premium-family',
+        'family-maintenance-premium-carer',
       ]);
-      draft.timeline.familyMaintenance.premiumCounts!.family = 1;
+      draft.timeline.familyMaintenance.premiumCounts = {
+        family: 1,
+        disabledChild: 2,
+        enhancedDisabledChild: 1,
+        carer: 2,
+      };
       expect(validateStep(draft)).toEqual({});
+      draft.timeline.familyMaintenance.dependentChildren = 0;
+      expect(validateStep(draft)).toEqual({
+        'family-maintenance-premium-family':
+          'benefits.maintenance.premiumFamilyError',
+        'family-maintenance-premium-disabledChild':
+          'benefits.maintenance.premiumChildError',
+        'family-maintenance-premium-enhancedDisabledChild':
+          'benefits.maintenance.premiumChildError',
+      });
+      draft.timeline.familyMaintenance.premiumCounts = { pensioner: 1 };
+      expect(validateStep(draft)).toEqual({});
+      draft.timeline.familyMaintenance.premiumCounts = { pensioner: 2 };
+      expect(validateStep(draft)).toEqual({
+        'family-maintenance-premium-pensioner':
+          'benefits.maintenance.premiumOnceError',
+      });
+      expect(t('benefits.maintenance.premiumOnceError', locale)).toContain(
+        locale === 'en' ? 'only once' : '只能计一次',
+      );
     } finally {
       create.mockRestore();
       state.mockRestore();
