@@ -2302,15 +2302,21 @@ test('deselecting residence gives the same shared and compared return assessment
   );
   fields.get('jp-travel-ordinary-intendsReturn')!({ target: { value: 'yes' } });
   expect(switched.trips).toEqual(selected.trips);
-  expect(switched.reentry).toEqual(fresh.reentry);
+  // The edit leaves the form as reading the local draft back gives it: the
+  // route takes the decision date the left-out history recorded (task 202).
+  const kept: JapanDraft = {
+    ...fresh,
+    reentry: [{ ...ordinary, renewalDecisionOn: '2026-11-20' }],
+  };
+  expect(switched.reentry).toEqual(kept.reentry);
   const encoded = encodeDraft(jp, switched);
   const payload = JSON.parse(
     atob(encoded.replaceAll('-', '+').replaceAll('_', '/')),
   );
-  expect(payload.draft).toEqual(jp.storedAnswers!.encode(fresh));
+  expect(payload.draft).toEqual(jp.storedAnswers!.encode(kept));
   const shared = decodeDraft(jp, encoded)!;
   const older = encodeDraft({ ...jp, activeAnswers: undefined }, switched);
-  expect(decodeDraft(jp, older)).toEqual(fresh);
+  expect(decodeDraft(jp, older)).toEqual(kept);
   const actual = path(shared);
   expect(continuity(shared)).toBe('MET');
   expect(actual.earliestDate).toBeUndefined();
@@ -2325,9 +2331,9 @@ test('deselecting residence gives the same shared and compared return assessment
   const compared = jp.whatif.apply(switched, knobs);
   expect(jp.whatif.validate(compared, knobs)).toEqual({});
   expect(decodeDraft(jp, encodeDraft(jp, compared))).toEqual({
-    ...fresh,
+    ...kept,
     reentry: [
-      { ...ordinary, returnOn: '2026-11-28', hypotheticalReturn: true },
+      { ...kept.reentry[0], returnOn: '2026-11-28', hypotheticalReturn: true },
     ],
   });
   expect(path(compared)).toEqual(path(jp.whatif.apply(fresh, knobs)));
@@ -6265,6 +6271,139 @@ test.each(['deemed', 'permit'] as const)(
       expect(covidPathway(jp.run(draft, locale), id)).toEqual(before[i]),
     );
     readBackJapanDraft(draft);
+  },
+);
+
+// The answers the left-out history gives a same-trip route (sameTripRouteDraft).
+function historyAnswers(departure: 'deemed' | 'permit') {
+  return {
+    stayExpiresOn: '2022-01-15',
+    timelyRenewalPending: false,
+    newLandingOn: '2022-03-15',
+    ...(departure === 'deemed' && { specialPermanentResident: false }),
+  };
+}
+
+const hiddenHistoryEdits = (['deemed', 'permit'] as const).flatMap((departure) =>
+  (
+    [
+      'correcting the answer that disagreed',
+      'moving the departure away and back',
+      'selecting another route for the trip',
+    ] as const
+  ).map((edit) => [departure, edit] as const),
+);
+
+test.each(hiddenHistoryEdits)(
+  'Japan gives a %s route the left-out history answers at once after %s',
+  (departure, edit) => {
+    stubLocalStorage();
+    const route = departure === 'permit' ? 'ordinary' : 'deemed';
+    const other = route === 'deemed' ? 'ordinary' : 'deemed';
+    const base = sameTripRouteDraft(departure);
+    const { departed, returned } = base.trips[0];
+    let draft: JapanDraft =
+      edit === 'correcting the answer that disagreed'
+        ? { ...base, reentry: [{ ...base.reentry[0], stayExpiresOn: '2022-01-16' }] }
+        : base;
+    const update = (patch: Partial<JapanDraft>) => {
+      draft = { ...draft, ...patch };
+    };
+    const set = (name: string, value: string, travel: string = route) => {
+      form({ ...draft, step: 6 }, update);
+      fields.get(`jp-travel-${travel}-${name}`)!({ target: { value } });
+    };
+    toggleRoute(draft, update, 'jp-route-pr-general', false);
+    let filled = route;
+    if (edit === 'correcting the answer that disagreed') {
+      // Disagreeing records share nothing until the route is corrected.
+      expect(draft.reentry[0].timelyRenewalPending).toBeUndefined();
+      set('stayExpiresOn', '2022-01-15');
+    } else if (edit === 'moving the departure away and back') {
+      set('departureOn', '2021-11-02');
+      expect(draft.reentry[0].timelyRenewalPending).toBeUndefined();
+      set('departureOn', departed);
+    } else {
+      toggleRoute(draft, update, `jp-route-travel-${other}`, true);
+      set('departureOn', departed, other);
+      set('returnOn', returned, other);
+      filled = other;
+    }
+    draft = { ...draft, step: 0 };
+    // The form already holds what reading the local draft back gives.
+    expect(draft.reentry.find((r) => r.route === filled)).toMatchObject(
+      historyAnswers(departure),
+    );
+    readBackRouteDraft(draft);
+  },
+);
+
+test.each(['deemed', 'permit'] as const)(
+  'Japan writes the %s visa landing at once after correcting the record that held it back without permanent residence',
+  (departure) => {
+    stubLocalStorage();
+    const route = departure === 'permit' ? 'ordinary' : 'deemed';
+    const base = covidLandingDraft(departure, true);
+    let draft: JapanDraft = {
+      ...base,
+      trips: [{ ...base.trips[0], stayExpiry: '2022-01-15' }],
+      reentry: [{ ...base.reentry[0], stayExpiresOn: '2022-01-16' }],
+    };
+    const update = (patch: Partial<JapanDraft>) => {
+      draft = { ...draft, ...patch };
+    };
+    toggleRoute(draft, update, 'jp-route-pr-general', false);
+    expect(draft.trips[0].newLandingOn).toBeUndefined();
+    form({ ...draft, step: 6 }, update);
+    fields.get(`jp-travel-${route}-stayExpiresOn`)!({ target: { value: '2022-01-15' } });
+    draft = { ...draft, step: 0 };
+    // Naturalisation still reads the trip, which takes the landing now.
+    expect(draft.trips[0].newLandingOn).toBe(draft.trips[0].returned);
+    const local = readBackJapanDraft(draft);
+    expect(local.trips).toEqual(draft.trips);
+  },
+);
+
+const hiddenSharedEdits = (['deemed', 'permit'] as const).flatMap((departure) =>
+  (
+    [
+      ['stayExpiresOn', '2022-01-20', '2022-01-20', 'stayExpiry'],
+      ['stayExpiresOn', '', undefined, 'stayExpiry'],
+      ['timelyRenewalPending', 'yes', true, 'renewalPending'],
+    ] as const
+  ).map((edit) => [departure, ...edit] as const),
+);
+
+test.each(hiddenSharedEdits)(
+  'Japan editing a shared answer on one %s route while the history is left out edits the other route too (%s "%s")',
+  (departure, name, value, answer, history) => {
+    stubLocalStorage();
+    const route = departure === 'permit' ? 'ordinary' : 'deemed';
+    const other = route === 'deemed' ? 'ordinary' : 'deemed';
+    const base = sameTripRouteDraft(departure);
+    const { departed, returned } = base.trips[0];
+    let draft: JapanDraft = {
+      ...base,
+      reentry: [
+        base.reentry[0],
+        other === 'deemed'
+          ? { route: other, departureOn: departed, returnOn: returned, alreadyDeparted: true }
+          : { route: other, departureOn: departed, returnOn: returned },
+      ],
+    };
+    const update = (patch: Partial<JapanDraft>) => {
+      draft = { ...draft, ...patch };
+    };
+    toggleRoute(draft, update, 'jp-route-pr-general', false);
+    expect(draft.reentry[1]).toMatchObject(historyAnswers(departure));
+    form({ ...draft, step: 6 }, update);
+    fields.get(`jp-travel-${route}-${name}`)!({ target: { value } });
+    draft = { ...draft, step: 0 };
+    // Both records for the trip held the same answer before the edit.
+    expect(draft.reentry.map((r) => r[name])).toEqual([answer, answer]);
+    // The left-out trip drops the replaced answer, so it is not copied back.
+    expect(draft.trips[0][history]).toBeUndefined();
+    readBackRouteDraft(draft);
   },
 );
 
