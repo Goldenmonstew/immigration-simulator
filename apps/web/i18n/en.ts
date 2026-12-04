@@ -40,9 +40,9 @@ export const en: Record<keyof typeof zhCN, string> = {
   'swRowE.retainedApplication':
     'Was this permission granted on a Tier 2 (General) application made before the route closed?',
   'swRowE.retainedHint':
-    'For the permission from {from} to {to}, check whether the application was actually submitted under the Tier 2 (General) rules before {time} UK time on {date} (HC 813). A Certificate of Sponsorship (CoS) issued before closure does not by itself show that the earlier rules applied. You can leave this blank for a Skilled Worker grant.',
+    'For the permission from {from} to {to}, check whether the application was actually submitted under the Tier 2 (General) rules before {time} UK time on {date} (HC 813). HC 813 sets no latest grant date, so check each permission in the qualifying period that started on or after that date, not just the first. A Certificate of Sponsorship (CoS) issued before closure does not by itself show that the earlier rules applied. You can leave this blank for a Skilled Worker grant.',
   'swRowE.principalRetainedHint':
-    'For the principal applicant’s permission from {from} to {to}, check whether the application was actually submitted under the Tier 2 (General) rules before {time} UK time on {date} (HC 813). A Certificate of Sponsorship (CoS) issued before closure does not by itself show that the earlier rules applied. You can leave this blank for a Skilled Worker grant.',
+    'For the principal applicant’s permission from {from} to {to}, check whether the application was actually submitted under the Tier 2 (General) rules before {time} UK time on {date} (HC 813). HC 813 sets no latest grant date, so check each of the principal applicant’s permissions in the qualifying period that started on or after that date, not just the first. A Certificate of Sponsorship (CoS) issued before closure does not by itself show that the earlier rules applied. You can leave this blank for a Skilled Worker grant.',
   'swRowE.qualifying':
     'Does the settlement qualifying period include sponsored Tier 2 (General) work in a listed occupation?',
   'swRowE.qualifyingHint':

@@ -488,7 +488,7 @@ export function activeUkAnswers(draft: Draft): Draft {
           settlement?.applies && settlement.current === episode
             ? activeSkilledWorkerRowE(timeline, episode, draft.simulationDate)
             : undefined,
-          settlement?.retainedTier2Grant === episode,
+          !!settlement?.retainedTier2Grants.includes(episode),
         ),
       ),
       incomeYears: timeline.incomeYears.filter((row) =>
