@@ -73,7 +73,8 @@ export type UsField = {
   | {
       type: 'choice';
       options: readonly UsOption[];
-      // New enum answers are omitted when blank, including on draft read.
+      // A blank string is rejected on draft read as well as on submission,
+      // for enums whose blank answer the questionnaire has always omitted.
       rejectEmpty?: true;
       radio?: true;
       // Field-specific wording for a shared option value.
@@ -969,6 +970,7 @@ export const processFields: UsField[] = [
     when: currentSuspension,
   }),
   choice('entrySuspensionException', suspensionExceptionOptions, {
+    rejectEmpty: true,
     hint: 'entrySuspensionException',
     when: (context) =>
       currentSuspension(context) &&

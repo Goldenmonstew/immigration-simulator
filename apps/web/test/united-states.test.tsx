@@ -25,7 +25,7 @@ import { UsFields, updateAnswer } from '../app/united-states/simulate/fields';
 import { t } from '../i18n';
 import { usFormEn, usFormZh } from '../i18n/countries/united-states-form';
 import { LocaleContext } from '../i18n/locale';
-import { decodeDraft, encodeDraft } from '../lib/share';
+import { decodeDraft, encodeDraft, linkedResultDraft } from '../lib/share';
 import type { UsDraft } from '../lib/united-states-draft';
 import {
   unitedStatesRequest,
@@ -51,7 +51,7 @@ import { sourceUrls } from '../lib/sources';
 import { gapRules } from '../lib/gap-summary';
 import { earliestLabelFor, pathwayDate } from '../lib/country-module';
 import { readPageResult } from '../lib/page-result';
-import { draftStorage } from '../lib/storage';
+import { draftStorage, readStoredDraft } from '../lib/storage';
 
 vi.mock('next/navigation', () => ({ usePathname: vi.fn(() => '/') }));
 afterEach(() => vi.unstubAllGlobals());
@@ -2762,6 +2762,126 @@ test('an unrecognised exception value reads the same way from local storage, the
     )?.status,
   ).toBe('MET');
 });
+
+// task 195: the 10998 exception, an older answer, refuses a blank string as
+// the 10949 exception does. The questionnaire has always omitted a blank one.
+const suspensionCases = {
+  entrySuspensionException: {
+    simulationDate: '2026-11-21',
+    admission: { visaDecisionOn: '2026-12-10', entrySuspensionCovered: true },
+  },
+  entrySuspension10949Exception: {
+    simulationDate: '2025-12-01',
+    admission: {
+      visaDecisionOn: '2025-12-31',
+      entrySuspension10949Covered: true,
+    },
+  },
+} as const;
+const suspensionDraft = (
+  field: keyof typeof suspensionCases,
+  exception: NonNullable<UsDraft['admission']>['entrySuspensionException'],
+  completed: boolean,
+) =>
+  immigrantDraft(
+    'US-FAMILY',
+    {
+      process: 'consular',
+      ...suspensionCases[field].admission,
+      [field]: exception,
+    },
+    {
+      simulationDate: suspensionCases[field].simulationDate,
+      completed,
+      family: { petitioner: 'citizen', relationship: 'spouse' },
+    },
+  );
+const stubStorage = () => {
+  const storage = new Map<string, string>();
+  vi.stubGlobal('localStorage', {
+    getItem: (key: string) => storage.get(key) ?? null,
+    setItem: (key: string, json: string) => storage.set(key, json),
+  });
+  return storage;
+};
+
+test.each([
+  ['entrySuspensionException', true],
+  ['entrySuspensionException', false],
+  ['entrySuspension10949Exception', true],
+  ['entrySuspension10949Exception', false],
+] as const)(
+  'a blank %s is refused from #s, #draft and the local draft (finished: %s, task 195)',
+  (field, completed) => {
+    const storage = stubStorage();
+    const blank = suspensionDraft(field, '' as never, completed);
+    const link = encodeDraft(us, blank);
+    // The question is shown, so the link carries the blank answer.
+    expect(
+      JSON.parse(Buffer.from(link, 'base64url').toString('utf8')).draft
+        .admission[field],
+    ).toBe('');
+    for (const prefix of ['#s=', '#draft='])
+      expect(
+        linkedResultDraft(us, prefix + link, 'comparison')?.draft,
+      ).toBeUndefined();
+    for (const locale of ['zh-CN', 'en'] as const)
+      expect(readPageResult(us, locale, link)).toEqual({});
+    expect(us.decodeDraft(blank)).toBeUndefined();
+    expect(readStoredDraft(us, blank)).toBeUndefined();
+    // The saved draft is neither read nor assessed, and stays until edited.
+    const json = JSON.stringify(blank);
+    storage.set('us-immigration-draft-v1', json);
+    expect(draftStorage(us)).toEqual({
+      draft: undefined,
+      available: true,
+      rejected: true,
+    });
+    for (const locale of ['zh-CN', 'en'] as const)
+      expect(readPageResult(us, locale)).toEqual({});
+    expect(storage.get('us-immigration-draft-v1')).toBe(json);
+  },
+);
+
+test.each([
+  [undefined, 'UNKNOWN'],
+  ['exception-applies', 'MET'],
+  ['no-exception', 'NOT_MET'],
+  ['in-us-or-visa-at-effective-date', 'MET'],
+] as const)(
+  'a 10998 exception of %s reads alike from #s, #draft and the local draft in both languages (task 195)',
+  (exception, status) => {
+    for (const completed of [true, false]) {
+      const storage = stubStorage();
+      const draft = suspensionDraft(
+        'entrySuspensionException',
+        exception,
+        completed,
+      );
+      const link = encodeDraft(us, draft);
+      storage.set('us-immigration-draft-v1', JSON.stringify(draft));
+      expect(draftStorage(us).draft).toEqual(draft);
+      const linked = ['#s=', '#draft='].map(
+        (prefix) => linkedResultDraft(us, prefix + link, 'comparison')?.draft,
+      );
+      for (const opened of linked) expect(opened).toEqual(draft);
+      for (const locale of ['zh-CN', 'en'] as const) {
+        const expected = us.run(draft, locale);
+        expect(
+          expected.columns[0].pathways[0].checks.find(
+            (check) => check.id === 'US-ENTRY-SUSPENSION',
+          )?.status,
+        ).toBe(status);
+        for (const opened of linked)
+          expect(us.run(opened!, locale)).toEqual(expected);
+        // Only a finished questionnaire is assessed on the result page.
+        const assessed = completed ? expected : undefined;
+        expect(readPageResult(us, locale).result).toEqual(assessed);
+        expect(readPageResult(us, locale, link).result).toEqual(assessed);
+      }
+    }
+  },
+);
 
 test('answers hidden by an earlier decision stay in the local draft (review166-3)', () => {
   const storage = new Map<string, string>();
