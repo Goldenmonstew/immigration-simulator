@@ -2129,3 +2129,4 @@
 | --- | --- | --- |
 | 2900 | 普通再入国许可的效力冲突（行程填的「返日时许可是否有效」与路线许可记录算出的相反）并入同趟冲突判断 `japanTripConflicts`，在路线评估前就能得出；引擎改为评估前统一判断，输出不变。取消永住补足重新上陆日前用同一函数，有这类冲突时不写入，冲突期间归化与再入国结论及本机草稿、`#s`、`#draft` 回读在取消前后一致。 | `packages/engine/src/japan-full.ts`、`apps/web/lib/japan-draft.ts`、引擎与 Web 测试 |
 | 2901 | 再入国路线没有返日、只靠重新上陆日与历史行程匹配时，从路线改动或清空该日，同样的改动写到匹配行程原有的显式日期上（按改动前的路线判定匹配），两处一致；两种许可、保留或取消永住，本机草稿与 `#s`、`#draft` 回读一致。 | `apps/web/app/japan/simulate/page.tsx`、`apps/web/test/japan-questionnaire.test.tsx` |
+| 2902 | 链接读取时不做取消永住后的补足：正常分享本就过滤掉没有永住路线时的隐藏确认，手工构造的 `#s`、`#draft` 链接也不再因隐藏答项补出重新上陆日，结果与同一草稿正常生成的链接相同；本机草稿仍按任务 196 补足。 | `apps/web/lib/japan-draft.ts`、`apps/web/test/japan-questionnaire.test.tsx` |

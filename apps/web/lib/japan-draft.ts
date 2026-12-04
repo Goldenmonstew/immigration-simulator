@@ -1098,6 +1098,7 @@ export function invalidJapanFactStep(draft: JapanDraft) {
 export function restoreStoredJapanDraft(
   draft: JapanDraft,
   forResult = false,
+  fromLink = false,
 ): JapanDraft {
   let confirmed = datedJapanAnswers(clearUnconfirmedJapanDeclaration(draft));
   // Older forms could store permit validity without recording the departure method.
@@ -1123,8 +1124,9 @@ export function restoreStoredJapanDraft(
     !hasJapanResidenceRoute(confirmed)
   )
     confirmed = { ...confirmed, step: 6 };
-  // Drafts saved after removing permanent residence kept only the hidden concession answer.
-  confirmed = withJapanCovidLanding(confirmed);
+  // Drafts saved after removing permanent residence kept only the hidden
+  // concession answer. A link shares no hidden answers, so none fills a gap.
+  if (!fromLink) confirmed = withJapanCovidLanding(confirmed);
   // An unsubmitted questionnaire stays editable. A saved or shared result must
   // satisfy the same visible steps as a new submission, including old answers.
   if (!forResult && !confirmed.completed) return confirmed;
@@ -1226,7 +1228,7 @@ function readJapanDraft(
   // Validate containers before checking date relationships across their rows.
   if (titles.some((_, i) => Object.keys(checkStep(draft, i, false)).length))
     return undefined;
-  const restored = restoreStoredJapanDraft(draft, !!mode);
+  const restored = restoreStoredJapanDraft(draft, !!mode, !stored);
   if (!japanSteps(restored).some(({ step }) => step === restored.step))
     return undefined;
   if (

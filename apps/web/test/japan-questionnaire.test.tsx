@@ -5583,6 +5583,53 @@ test.each(sharedLandingEdits)(
 );
 
 test.each(['deemed', 'permit'] as const)(
+  'Japan links without permanent residence fill no landing from a hidden %s concession answer',
+  (departure) => {
+    stubLocalStorage();
+    const base = covidLandingDraft(departure);
+    const { returned, covidReentry } = base.trips[0];
+    const draft: JapanDraft = {
+      ...base,
+      permanentResidence: { routes: [], evidence: {} },
+    };
+    const domicile = (result: ReturnType<typeof jp.run>) =>
+      covidPathway(result, 'jp.nat.general')!.checks.find(
+        ({ id }) => id === 'jp.nat.domicile-years',
+      )!.status;
+    // A lapsed permit breaks the domicile with or without the landing date.
+    const unfilled = departure === 'deemed' ? 'UNKNOWN' : 'NOT_MET';
+    // Sharing drops the hidden answer; a hand-made link can still carry it.
+    const shared = encodeDraft(jp, draft);
+    const crafted = encodeDraft({ ...jp, activeAnswers: undefined }, draft);
+    expect(linkedResultDraft(jp, '#s=' + shared)?.draft?.trips[0].covidReentry).toBeUndefined();
+    for (const prefix of ['#s=', '#draft=']) {
+      const normal = linkedResultDraft(jp, prefix + shared)?.draft;
+      const linked = linkedResultDraft(jp, prefix + crafted)?.draft;
+      assert(normal && linked);
+      expect(linked.trips[0].newLandingOn).toBeUndefined();
+      expect(linked).toEqual(normal);
+      for (const locale of ['en', 'zh-CN'] as const) {
+        const result = jp.run(linked, locale);
+        expect(domicile(result)).toBe(unfilled);
+        expect(result).toEqual(jp.run(normal, locale));
+      }
+    }
+    // A local draft in the same state still fills the landing (task 196).
+    localStorage.setItem(
+      'jp-immigration-draft-v1',
+      JSON.stringify(jp.storedAnswers!.encode(draft)),
+    );
+    const local = draftStorage(jp).draft;
+    assert(local);
+    expect(local.trips[0].newLandingOn).toBe(returned);
+    expect(local.trips[0].covidReentry).toEqual(covidReentry);
+    for (const locale of ['en', 'zh-CN'] as const)
+      expect(domicile(jp.run(local, locale))).toBe('NOT_MET');
+    readBackJapanDraft(local);
+  },
+);
+
+test.each(['deemed', 'permit'] as const)(
   'Japan removing permanent residence fills no landing while the %s trip records disagree',
   (departure) => {
     stubLocalStorage();
