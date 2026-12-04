@@ -29,7 +29,13 @@ export {
 } from './rules/current-law/student-funds';
 export { RULES } from './rules';
 export { withRuleSet } from './rule';
+export { conflictingSevereDisabilityPremiums } from './rules/current-law/family-maintenance';
 export {
+  activeFamilyMaintenance,
+  familyMaintenanceFields,
+} from './rules/current-law/family';
+export {
+  hasFamilyPartnerFiveYear,
   hasSettledSkilledWorkerPartner,
   onSkilledWorkerChild,
   skilledWorkerChildBirthFields,
@@ -398,7 +404,9 @@ export type { NzFamilyAnswers } from './new-zealand-family';
 
 export {
   entrySuspensionDate,
+  entrySuspensionVersions,
   evaluateUnitedStatesFull,
+  historicalHomeResidenceUses,
   isUsEb5Petition,
   isUsImmigrantPathway,
   usApplicationMethod,

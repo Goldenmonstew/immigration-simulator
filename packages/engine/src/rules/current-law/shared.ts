@@ -88,6 +88,14 @@ export const onFamilyPartnerTenYear = (
   onFamilyPartner(timeline, date) &&
   episodeOn(timeline, date)!.familyPermission === 'PARTNER_TEN_YEAR';
 
+export const isFiveYearPartnerGrant = (episode: ImmigrationEpisode) =>
+  episode.route === 'FAMILY_PARTNER_OR_PARENT' &&
+  episode.role === 'MAIN' &&
+  episode.familyPermission === 'PARTNER_FIVE_YEAR';
+
+export const hasFamilyPartnerFiveYear = (timeline: PersonTimeline) =>
+  timeline.episodes.some(isFiveYearPartnerGrant);
+
 /** Appendix FM partner on the 5-year route on the date. */
 export const onFamilyPartnerFiveYear = (
   timeline: PersonTimeline,

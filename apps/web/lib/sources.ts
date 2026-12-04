@@ -125,6 +125,14 @@ export const ukSourceUrls: Record<string, string> = {
     'https://www.gov.uk/government/publications/statement-of-changes-to-the-immigration-rules-hc-1333-14-october-2025/statement-of-changes-to-the-immigration-rules-hc-1333-14-october-2025-accessible-version',
   'SRC-740':
     'https://www.gov.uk/government/publications/financial-requirement-caseworker-guidance/financial-requirement-caseworker-guidance-accessible',
+  'SRC-780':
+    'https://assets.publishing.service.gov.uk/media/69931706ceeaa48d377f6bd5/Benefit-and-pension-rates-2026-2027.pdf',
+  'SRC-781':
+    'https://www.legislation.gov.uk/uksi/2025/295/pdfs/uksi_20250295_en.pdf',
+  'SRC-782':
+    'https://www.legislation.gov.uk/uksi/2026/148/pdfs/uksi_20260148_en.pdf',
+  'SRC-783':
+    'https://www.gov.uk/government/publications/benefit-and-pension-rates-2027-to-2028/proposed-benefit-and-pension-rates-2027-to-2028',
   'SRC-790':
     'https://www.gov.uk/government/publications/dependent-family-members-in-work-routes-immigration-staff-guidance/dependent-family-members-in-work-routes',
   'SRC-791':
@@ -820,8 +828,7 @@ export const sourceUrls: Record<string, string> = {
     'https://data.oireachtas.ie/akn/ie/debateRecord/dail/2022-03-08/writtens/mul@/dbsect_422.xml',
   'SRC-685':
     'https://enterprise.gov.ie/en/what-we-do/workplace-and-skills/employment-permits/latest-updates/archived-employment-permits-notices.html',
-  'SRC-686':
-    'https://emn.ie/wp-content/uploads/2022/07/ARM-2020-Ireland.pdf',
+  'SRC-686': 'https://emn.ie/wp-content/uploads/2022/07/ARM-2020-Ireland.pdf',
   'SRC-700':
     'https://www.legislation.gov.au/F2016L01779/asmade/2016-11-18/text/original/pdf',
   'SRC-705':
@@ -845,6 +852,28 @@ export const sourceUrls: Record<string, string> = {
     'https://files.diariodarepublica.pt/2s/2025/09/167000000/0002100023.pdf',
   'SRC-732':
     'https://data.oireachtas.ie/akn/ie/debateRecord/dail/2026-11-04/writtens/mul@/dbsect_114.xml',
+  'SRC-795':
+    'https://www.federalregister.gov/api/v1/documents.json?conditions%5Bterm%5D=%22Proclamation+10949%22&conditions%5Btype%5D%5B%5D=PRESDOCU&conditions%5Bpublication_date%5D%5Bgte%5D=2025-06-09&conditions%5Bpublication_date%5D%5Blte%5D=2025-12-31&per_page=100',
+  'SRC-796':
+    'https://www.govinfo.gov/content/pkg/STATUTE-84/pdf/STATUTE-84-Pg116.pdf',
+  'SRC-797':
+    'https://www.govinfo.gov/content/pkg/STATUTE-90/pdf/STATUTE-90-Pg2243.pdf',
+  'SRC-798':
+    'https://www.govinfo.gov/content/pkg/USCODE-2023-title22/html/USCODE-2023-title22-chap18-subchapV-sec1461.htm',
+  'SRC-799':
+    'https://www.govinfo.gov/content/pkg/STATUTE-108/pdf/STATUTE-108-Pg4305.pdf',
+  'SRC-800':
+    'https://www.govinfo.gov/content/pkg/PLAW-104publ208/pdf/PLAW-104publ208.pdf',
+  'SRC-801':
+    'https://www.govinfo.gov/content/pkg/PLAW-107publ296/pdf/PLAW-107publ296.pdf',
+  'SRC-802':
+    'https://www.govinfo.gov/content/pkg/FR-1972-04-11/pdf/FR-1972-04-11.pdf',
+  'SRC-803':
+    'https://www.govinfo.gov/content/pkg/FR-1987-11-05/pdf/FR-1987-11-05.pdf',
+  'SRC-804':
+    'https://www.govinfo.gov/content/pkg/FR-1991-07-02/pdf/FR-1991-07-02.pdf',
+  'SRC-810':
+    'https://www.congress.gov/101/statute/STATUTE-104/STATUTE-104-Pg4978.pdf',
 };
 
 export { sourcePages } from './source-pages';
