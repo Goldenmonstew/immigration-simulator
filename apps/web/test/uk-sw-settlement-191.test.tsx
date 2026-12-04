@@ -1251,50 +1251,76 @@ const retainedPeople = (['applicant', 'principal'] as const).flatMap((person) =>
   ),
 );
 
+// Answer "yes" for the later permission and reuse its row through `reuse`:
+// the same as clearing the answer by hand before the `refill` edits.
+function expectRetainedDropped(
+  person: 'applicant' | 'principal',
+  locale: Locale,
+  reuse: string[][],
+  refill: string[][],
+) {
+  const reused = retainedRow(person, locale);
+  const questions = [0, 1].map(
+    (index) => `id="${reused.prefix(index)}-retained-application"`,
+  );
+  expect(reused.asked()).toEqual(questions);
+  reused.answer(0, 'retained-application', 'no');
+  reused.answer(1, 'retained-application', 'yes');
+  expect(reused.statuses()).toEqual(['UNKNOWN', 'UNKNOWN']);
+
+  reused.edit(1, [...reuse, ...refill]);
+  const draft = reused.draft();
+  expect(reused.retained(draft)).toEqual([false, undefined]);
+  expect(reused.asked()).toEqual(questions);
+  expect(reused.statuses()).toEqual(['PASS', 'FAIL']);
+
+  const cleared = retainedRow(person, locale);
+  cleared.answer(0, 'retained-application', 'no');
+  cleared.answer(1, 'retained-application', 'yes');
+  cleared.answer(1, 'retained-application', '');
+  cleared.edit(1, refill);
+  expect(cleared.draft()).toEqual(draft);
+  expect(cleared.checks(cleared.draft())).toEqual(reused.checks(draft));
+
+  for (const read of reused.readBacks()) {
+    expect(reused.retained(read)).toEqual([false, undefined]);
+    expect(reused.checks(read)).toEqual(reused.checks(draft));
+  }
+}
+
 test.each(retainedPeople)(
   'the %s’s permission row switched to another route and back drops its retained application answer (%s)',
-  (person, locale) => {
-    const reused = retainedRow(person, locale);
-    const questions = [0, 1].map(
-      (index) => `id="${reused.prefix(index)}-retained-application"`,
-    );
-    expect(reused.asked()).toEqual(questions);
-    reused.answer(0, 'retained-application', 'no');
-    reused.answer(1, 'retained-application', 'yes');
-    expect(reused.statuses()).toEqual(['UNKNOWN', 'UNKNOWN']);
-
+  (person, locale) =>
     // The review's steps: the row becomes Global Talent, then a Skilled
     // Worker row again for a different permission in the same run.
-    const another = [
-      ['from', '2023-01-01'],
-      ['to', '2027-02-01'],
-      ['soc', '2114'],
-      ['salary', '31500'],
-    ];
-    reused.edit(1, [
-      ['route', 'GLOBAL_TALENT'],
-      ['route', 'SKILLED_WORKER'],
-      ...another,
-    ]);
-    const draft = reused.draft();
-    expect(reused.retained(draft)).toEqual([false, undefined]);
-    expect(reused.asked()).toEqual(questions);
-    expect(reused.statuses()).toEqual(['PASS', 'FAIL']);
+    expectRetainedDropped(
+      person,
+      locale,
+      [
+        ['route', 'GLOBAL_TALENT'],
+        ['route', 'SKILLED_WORKER'],
+      ],
+      [
+        ['from', '2023-01-01'],
+        ['to', '2027-02-01'],
+        ['soc', '2114'],
+        ['salary', '31500'],
+      ],
+    ),
+);
 
-    // The same as clearing the old answer by hand before reusing the row.
-    const cleared = retainedRow(person, locale);
-    cleared.answer(0, 'retained-application', 'no');
-    cleared.answer(1, 'retained-application', 'yes');
-    cleared.answer(1, 'retained-application', '');
-    cleared.edit(1, another);
-    expect(cleared.draft()).toEqual(draft);
-    expect(cleared.checks(cleared.draft())).toEqual(reused.checks(draft));
-
-    for (const read of reused.readBacks()) {
-      expect(reused.retained(read)).toEqual([false, undefined]);
-      expect(reused.checks(read)).toEqual(reused.checks(draft));
-    }
-  },
+test.each(retainedPeople)(
+  'the %s’s permission row switched to DEPENDANT and back to MAIN drops its retained application answer (%s)',
+  (person, locale) =>
+    expectRetainedDropped(
+      person,
+      locale,
+      [
+        ['role', 'DEPENDANT'],
+        ['role', 'MAIN'],
+      ],
+      [],
+    ),
 );
 
 test.each(retainedPeople)(
@@ -1313,9 +1339,11 @@ test.each(retainedPeople)(
     expect(kept.statuses()).toEqual(['PASS', 'PASS']);
 
     kept.dispatch({ type: 'date', date: '2026-12-15' });
-    // The route stays, so other fields of the same row keep the answer too.
+    // The route and role stay, so other fields of the same row keep the
+    // answer too.
     kept.edit(1, [
       ['route', 'SKILLED_WORKER'],
+      ['role', 'MAIN'],
       ['to', '2027-03-01'],
     ]);
     expect(kept.retained(kept.draft())).toEqual([false, true]);

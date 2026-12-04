@@ -7,7 +7,7 @@
 ### `13203676` `Fix: 许可行改动路线时清空 Tier 2 保留申请答案（任务 197）`（事项 1）
 
 - 问卷 `draftReducer` 的 `episode` 分支：`routeChanged` 时把 `retainedTier2Application` 与 `socCode`、`salary`、`immigrationSalaryList`、`skilledWorkerRowE` 一并清空。主申请人与 principal 的许可都经这条分支：principal 的许可行在编辑 principal 时的许可步骤里改路线，保留申请题在最终步骤以 `principal: true` 作答，一处改动两处生效。
-- 只改模拟递交日，或路线不变时改该行其他字段（包括再次选择同一路线、改结束日），答案照旧保留。改身份（MAIN 与 DEPENDANT 互换）不属于路线改动，照旧保留，见第 4 节。
+- 只改模拟递交日，或路线不变时改该行其他字段（包括再次选择同一路线、改结束日），答案照旧保留。改身份（MAIN 与 DEPENDANT 互换）不属于路线改动，本提交未处理；第 1 轮收尾按统筹决定一并清空。
 - 引擎、分享过滤与解码器未改。旧草稿与旧链接里已有的答案照旧读取，结果与主线相同。
 - `docs/contracts.md` 的 `retainedTier2Application` 说明补一句：此项属于该段许可本身，问卷改动该行的路线时随 `socCode`、`salary`、`skilledWorkerRowE` 一并清空，路线不变时改该行其他字段不影响此项。
 - 新增回归（`apps/web/test/uk-sw-settlement-191.test.tsx`，主申请人与 principal 各一组，每组中英两项）：
@@ -58,10 +58,42 @@
 - e2e、浏览器截图与视觉验收由统筹执行。事项 1 会改变问卷上可见的行为（路线往返后保留申请题显示为未答），未在浏览器中查看。未推送、未开 PR、未合并 main。
 - DWP Decision Makers' Guide 第 4 卷第 23 章没有读取，PD-640 仍为 `UNKNOWN`。没有使用 SRC-812–813 与 PD-641–642。
 - 没有另建 `origin/main` 检出。改递交日路径「结果与 origin/main 相同」的依据，是把 reducer 换回 HEAD 版本后同一组回归通过。
-- 改身份时的保留答案未处理（见第 4 节）。此前在路线往返中留下旧答案的旧草稿与旧链接照旧读取，解码器不清理，结果与主线相同。
+- 此前在路线往返中留下旧答案的旧草稿与旧链接照旧读取，解码器不清理，结果与主线相同。改身份的处理见第 1 轮收尾。
 
 ## 4. 发现与建议
 
-- 改身份也会复用许可行：Skilled Worker 行从 MAIN 改为 DEPENDANT 时，从属许可不问保留申请，答案隐藏但留在本机草稿；改回 MAIN 后旧答案重新生效。按统筹决定，本次只在路线改动时清空。若要一致，可在 `roleChanged` 时一并清空，与 `skilledWorkerRowE`、`immigrationSalaryList` 相同。
 - 要确定 PD-640，可经用户授权归档 DMG 第 4 卷第 23 章（<https://assets.publishing.service.gov.uk/media/69e0f95b98c6c9802f7ed9c7/dmg-Ch-23.pdf>，拟用文件名 `2026-04-22-uk-dmg-vol4-ch23.pdf`，归档时按 PDF 内的版本日核对），核对其中 enhanced disability premium 与 pensioner、higher pensioner premium 叠加的段落。指引写明子女一项也受 para. 6(2) 限制时，可把 `enhancedDisabledChild` 从 `incomeSupportPremiumOverlaps.unsettledWithPensioner` 移到 `notWithPensioner`；写明不受限制时，从 `unsettledWithPensioner` 移除，按 para. 6(1)(b) 叠加。两种情形都要相应改写引擎说明、premiums 提示与 PD-640。
 - 本计算器按 SRC-054 计入子女额，依据保留这些项目的版本。现行 para. 13A(1) 不再列子女，子女 enhanced disability premium 依据的 2000 年原文不在 SRC-811 快照里。若要从原文层面记录这一点，可考虑归档 SI 2000/2629 与 SI 2003/455 的原文页。
+
+## 第 1 轮收尾（统筹决定）
+
+统筹决定许可行改身份时也清空保留申请答案，与改路线同样处理。本轮仍在当前分支修改，未推送，未合并 main。
+
+### 1. 做了什么
+
+#### 本次提交 `Fix: 许可行改身份时同样清空 Tier 2 保留申请答案（任务 197）`
+
+- 问卷 `draftReducer` 的 `episode` 分支：`roleChanged` 时也清空 `retainedTier2Application`，与这条分支在改身份时已清空的 `skilledWorkerRowE`、`immigrationSalaryList` 相同；改路线时照旧清空。主申请人与 principal 的许可行共用这条分支。
+- 原因：Skilled Worker 行从 MAIN 改为 DEPENDANT 时，从属许可不问保留申请，答案隐藏但留在草稿里；改回 MAIN 后旧答案重新生效。现在改身份后，该行的保留申请题重新显示为未答。
+- 只改递交日，或路线与身份都不变时改该行其他字段（包括再次选择同一路线与同一身份、改结束日），答案照旧保留。引擎、分享过滤与解码器未改，旧草稿与旧链接里已有的答案照旧读取。
+- `docs/contracts.md` 的说明改为：问卷改动该行的路线时随 `socCode`、`salary`、`skilledWorkerRowE` 一并清空，改动该行的身份（主申请人与 dependant 互换）时随 `skilledWorkerRowE` 一并清空；路线与身份不变时改该行其他字段不影响此项。
+- 回归（`apps/web/test/uk-sw-settlement-191.test.tsx`）：
+  - 路线往返回归的步骤提取为 `expectRetainedDropped`，断言不变。
+  - 新增 `the %s’s permission row switched to DEPENDANT and back to MAIN drops its retained application answer (%s)`，主申请人与 principal 各一组，每组中英两项。第一段答「否」、第二段答「是」时，两项薪资为 `UNKNOWN / UNKNOWN`。把第二段改为 DEPENDANT 再改回 MAIN 后，第二段答案被清空，保留申请题重新显示为未答，两项薪资为 `PASS / FAIL`。另走一遍「先手动清空第二段答案」，草稿与结果都与前者相同。本机草稿、`#s`、`#draft` 回读都带第一段的「否」、不带第二段答案，结果与本机一致。
+  - 改递交日回归在许可步骤里另外重新选择同一身份（MAIN），答案照旧保留。
+- `PROGRESS.md` 第 2884 条。
+
+### 2. 怎么验证的
+
+- 把 `apps/web/lib/questionnaire.ts` 临时换回 `7b93d719` 的版本时，新增的身份往返 4 项全部失败，失败点是第二段仍带「是」；路线往返与改递交日的 8 项通过。换回本次改动后 12 项全部通过。
+- 提交前 `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 与 `pnpm --filter web build` 退出码 0：Vitest 通过 13,353 项、跳过 1 项（error-report 3、policy-data 69、engine 7,661、game 1,632、web 3,988，web 比上一轮多出新增的 4 项），仓库脚本 `node --test` 通过 34 项，静态页面 84 个。
+- `git diff --check`、改动文件的 Prettier 检查与 `node scripts/check-sensitive.mjs --all` 通过，提交经过 `pre-commit` 与 `commit-msg` hook。
+
+### 3. 没做或没验证的
+
+- e2e、浏览器截图与视觉验收由统筹执行。改身份后保留申请题重新显示为未答，未在浏览器中查看。未推送、未开 PR、未合并 main。
+- 此前在身份往返中留下旧答案的旧草稿与旧链接照旧读取，解码器不清理，结果与主线相同。
+
+### 4. 发现与建议
+
+- 无新增。
