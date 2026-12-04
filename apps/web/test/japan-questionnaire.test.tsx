@@ -6407,6 +6407,91 @@ test.each(hiddenSharedEdits)(
   },
 );
 
+// The what-if page moves the return of the route used for the trip once.
+function compareReturn(draft: JapanDraft, on: string) {
+  const route = draft.reentry[0].route;
+  return jp.whatif.apply(draft, {
+    ...jp.whatif.initial(draft),
+    returns: { [route]: on },
+  });
+}
+
+const actualLandings = (['deemed', 'permit'] as const).flatMap((departure) =>
+  (['entered with permanent residence', 'written on removing permanent residence'] as const).map(
+    (landing) => [departure, landing] as const,
+  ),
+);
+
+test.each(actualLandings)(
+  'Japan naturalisation keeps the actual %s landing when the comparison moves the return (landing %s)',
+  (departure, landing) => {
+    stubLocalStorage();
+    let draft = covidLandingDraft(departure, true);
+    const update = (patch: Partial<JapanDraft>) => {
+      draft = { ...draft, ...patch };
+    };
+    const { returned } = draft.trips[0];
+    if (landing === 'entered with permanent residence')
+      draft = { ...draft, trips: [{ ...draft.trips[0], newLandingOn: returned }] };
+    else toggleRoute(draft, update, 'jp-route-pr-general', false);
+    expect(draft.trips[0].newLandingOn).toBe(returned);
+    const locales = ['en', 'zh-CN'] as const;
+    const residence = (record: JapanDraft, locale: (typeof locales)[number]) =>
+      covidPathway(jp.run(record, locale), 'jp.nat.general');
+    const before = locales.map((locale) => residence(draft, locale));
+    expect(
+      before[0]!.checks.find(({ id }) => id === 'jp.nat.domicile-years')!.status,
+    ).toBe('NOT_MET');
+    // The compared return does not take the landing; the trip still reads it.
+    const compared = compareReturn(draft, '2022-01-10');
+    expect(compared.reentry[0].newLandingOn).toBeUndefined();
+    locales.forEach((locale, i) =>
+      expect(residence(compared, locale)).toEqual(before[i]),
+    );
+    readBackJapanDraft(compared);
+  },
+);
+
+test.each(['deemed', 'permit'] as const)(
+  'Japan permanent residence keeps the actual %s landing after a late visa application when the comparison moves the return',
+  (departure) => {
+    stubLocalStorage();
+    const base = covidReentryDraft();
+    const { departed, returned } = base.trips[0];
+    // A visa applied for after the deadline rules the concession out.
+    const draft: JapanDraft = {
+      ...base,
+      step: 0,
+      trips: [{
+        departed,
+        returned,
+        departure,
+        ...(departure === 'permit'
+          ? { reentryPermit: false }
+          : { specialPermanentResident: false }),
+        newLandingOn: returned,
+        covidReentry: { ...covidConfirmation, visaAppliedOn: '2023-05-01' },
+      }],
+      reentry: [
+        departure === 'permit'
+          ? { route: 'ordinary', departureOn: departed, returnOn: returned }
+          : { route: 'deemed', departureOn: departed, returnOn: returned, alreadyDeparted: true },
+      ],
+    };
+    const locales = ['en', 'zh-CN'] as const;
+    const residence = (record: JapanDraft, locale: (typeof locales)[number]) =>
+      covidPathway(jp.run(record, locale), 'jp.pr.general');
+    const before = locales.map((locale) => residence(draft, locale));
+    expect(covidPrCheck(draft)).toBe('NOT_MET');
+    const compared = compareReturn(draft, '2023-04-01');
+    expect(compared.reentry[0].newLandingOn).toBeUndefined();
+    locales.forEach((locale, i) =>
+      expect(residence(compared, locale)).toEqual(before[i]),
+    );
+    readBackJapanDraft(compared);
+  },
+);
+
 test('Japan COVID re-entry leaves SRC-805 off a short return on the original permit', () => {
   const departed = '2020-03-01';
   const returned = '2020-06-01';

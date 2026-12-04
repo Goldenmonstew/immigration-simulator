@@ -33,12 +33,12 @@
 - 改法（统筹决定）：两处用同一个判断。
   - `japanCovidLandingWithheld` 对所有对比路线（`isJapanReturnComparison`）都不给推定日，去掉 `route.returnOn === trip.returned` 的例外。
   - `evaluateJapanFull` 逐条路线带入推定日时，也改为调用这个函数。
-- 引擎输出不变。对与行程匹配、且行程已推定上陆日的路线，原条件与"不是对比路线"等价：
-  - 非对比路线与行程匹配，说明它的返日（只有上陆日时为上陆日）就是行程返日，出境和返日都已发生，occurrence 为"已返"；
-  - 对比路线带返日、或没有上陆日时，occurrence 恒为"未返"；
-  - 对比路线只有上陆日时，这一天会共用到行程，行程就不再推定。
+- 引擎输出：
+  - 逐条路线带入推定日的那一处改为调用同一函数，输出不变。对与行程匹配、且行程已推定上陆日的路线，原条件与"不是对比路线"等价：非对比路线与行程匹配，说明它的返日（只有上陆日时为上陆日）就是行程返日，出境和返日都已发生，occurrence 为"已返"；对比路线带返日、或没有上陆日时，occurrence 恒为"未返"；对比路线只有上陆日时，这一天会共用到行程，行程就不再推定。
+  - 共用答项那一处的输出有变化，这是本事项要的：行程上已有、且正是特例推定的那一天，不再共用给返日改回原返日的对比路线。
+  - 原报告这里写"引擎输出不变"，不准确。第 1 轮审核指出：这条对比路线是行程实际使用的路线时，引擎算本趟实际返日的连续性读的是路线的上陆日；路线不接收这一天后，归化住所年限由 `NOT_MET` 变为 `UNKNOWN`。这是任务 199 起对比路线不接收推定日时就有的问题，本事项把它扩大到返日改回原返日的路线，已在审核修正中改正，见第 1 节"审核修正（review202-1）"。
 
-  引擎全部测试与评估基线都通过；差分探针里也没有事项 2 以外的差异，见第 2 节。
+  引擎全部测试与评估基线都通过；差分探针没有发现四类情形以外的差异，见第 2 节。探针按场景把返日改回原返日一类的差异都归入事项 2，没有逐个核对差异出在哪条路径上，所以漏掉了归化结果的这一变化。
 - 回归，都覆盖两种许可：
   - 引擎 `keeps the inferred %s landing off a comparison changed back to the actual return`。只选归化、行程已写入推定日时，对比路线不接收这一天，路径与保留永住时引擎当场推定的结果完全相同。
   - Web `Japan removing residence leaves the concession landing off a %s comparison changed back to the actual return (removed: %s)`，两种许可 × 两种取消顺序（只取消永住；先永住后归化），共 4 行。用审核复现的短途行程，在留期限留空。每次取消后：行程得到推定日，对比路线没有；第 6 步显示为空；中英完整结果与取消前相同（みなし `UNKNOWN`，普通许可 `NOT_MET`）；本机草稿与 `#s`、`#draft` 回读一致。
@@ -83,6 +83,22 @@
   - `Japan editing a shared answer on one %s route while the history is left out edits the other route too (%s "%s")`，共 6 行：改在留届满日、清空在留届满日、续期待决改为"是"。两条同趟路线都得到改动后的答案，隐藏行程删除被取代的答案，读本机草稿不会补回。
 
 本组文件：`apps/web/app/japan/simulate/page.tsx`、`apps/web/test/japan-questionnaire.test.tsx`、本报告、`PROGRESS.md` 第 2933 条。
+
+### 审核修正（review202-1）
+
+第 1 轮审核（agy Gemini 4 Neon）判"需要修改"，指出问题 1–2、风险 1–3。统筹已把 main 合入分支（`5c47981e`），要求问题与风险都在本 PR 修完。各项单独提交，PROGRESS 第 2934 条起。
+
+#### 问题 1：本趟实际返日的连续性读行程的上陆日
+
+- 原因：`evaluateJapanFull` 用实际使用的路线评估本趟实际返日的连续性（`trip.assessedReturn`，永住和归化都读它），上陆日取的是 `visaLanding ?? used.newLandingOn`。实际使用的路线是对比路线、且不接收特例推定的那一天时，`used.newLandingOn` 为空。行程上已有这一天（手填，或取消永住时写入）时 `visaLanding` 也为空，于是这次评估没有上陆日，连续性由"中断"变为"不明"。`jpTripLapses` 优先读这个结果，不再回看行程的上陆日。
+- 后果：在对比页只改一次假设返日，归化住所年限就由 `NOT_MET` 变为 `UNKNOWN`；签证申请晚于 SRC-805 的截止日、特例不适用时，永住连续在留同样如此。对比返日提前的情形自任务 199 起就有，事项 2 把它扩大到返日改回原返日的路线。
+- 改法（按审核方向）：改为 `visaLanding ?? trip.newLandingOn`。行程无冲突时，`trip.newLandingOn` 已合并路线答项；对比路线的路径另行评估，只有出境与返日情况都与本趟相同时才复用这次结果，对比路线仍不会读到这一天；有冲突时，这次结果会被冲突说明覆盖。
+- 回归，都覆盖两种许可：
+  - 引擎 `keeps the actual %s landing for the trip when a compared return does not take it`：行程手填的上陆日就是推定的那一天，签证申请晚于截止日。实际路线与对比路线两种情形下，归化与永住的完整结果相同，归化住所年限与永住连续在留都是 `NOT_MET`。
+  - Web `Japan naturalisation keeps the actual %s landing when the comparison moves the return (landing %s)`，共 4 行：上陆日在保留永住时手填，或取消永住时写入。对比页改一次假设返日后，对比路线没有这一天，归化的中英完整结果与对比前相同（`NOT_MET`）；本机草稿与 `#s`、`#draft` 回读一致。
+  - Web `Japan permanent residence keeps the actual %s landing after a late visa application when the comparison moves the return`，共 2 行：签证于 2023-05-01 申请，晚于截止日 2023-04-30。对比页改一次假设返日后，永住的中英完整结果与对比前相同（连续在留 `NOT_MET`）；回读一致。
+  - 反向验证：换上修改前的 `japan-full.ts`，引擎 2 行与 Web 6 行都失败。
+- 事项 2 一节关于引擎输出的说明已按实际改写。
 
 ## 2. 怎么验证的
 

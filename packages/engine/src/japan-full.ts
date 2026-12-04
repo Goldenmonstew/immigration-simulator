@@ -172,12 +172,14 @@ export function evaluateJapanFull(
       ? japanCovidVisaLandingOn(trip, req.simulationDate)
       : undefined;
     if (used) {
+      // The trip's actual return reads the trip's landing, including one a
+      // compared return does not take.
       const evidence = assessJapanReentry(
         req,
         {
           ...used,
           returnOn: trip.returned,
-          newLandingOn: visaLanding ?? used.newLandingOn,
+          newLandingOn: visaLanding ?? trip.newLandingOn,
           occurrence: original.occurrence,
         },
         { conflicts, departure: method, permitOnReturn: trip.reentryPermit },
