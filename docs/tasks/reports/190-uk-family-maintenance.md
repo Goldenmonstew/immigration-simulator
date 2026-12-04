@@ -200,3 +200,31 @@
 
 - 同一档 premium 的项数及与其他档的叠加由用户核对。
 - 福利页继续提前收集供养资料，子女和递交日确认后再选择最终口径。路径仍匹配时，改期分享继续携带系于递交日的供养答项及绑定日期，评估按实际递交日判断有效性。
+
+## 审核修正（review190-5）
+
+### 1. 做了什么
+
+**建议的 commit** `Fix: 记录英国伴侣问卷首次提交的空白供养题组（review190-5）`
+
+- 福利页或递交日页首次成功提交适用的供养题组时，全部留空也会记录绑定递交日。提交沿用问卷显隐、分享过滤和引擎共用的适用判断。普通财务达标时，住宿待确认在本机和分享回读中均为 `UNKNOWN`，路线汇总为 `POTENTIALLY_ELIGIBLE`。缺少这条记录的旧档继续按旧口径读回。
+- SRC-024 E-ILRP.1.3(1A) 引用 E-LTRP，E-LTRP.3.4 规定住宿证据，E-LTRP.3.9 将该条件用于过渡门槛情形。按此更新 PD-622。 [Appendix FM](https://www.gov.uk/guidance/immigration-rules/immigration-rules-appendix-fm-family-members)
+- 涉及 `apps/web/app/uk/simulate/form-kit.tsx`、`apps/web/test/current-law-inputs.test.tsx`、`docs/pending-details.md`、`PROGRESS.md` 第 2768 条及本报告。
+
+### 2. 怎么验证的
+
+- 新增 5 组表驱动回归。使用问卷提交处理器验证 £40,000 年收入、指定福利、默认递交日和全默认供养题组，覆盖本机存储与中英文分享回读。另覆盖储蓄达标后改期及回拨、走充分供养口径、递交日首次进入路径和许可已失效。将新增收入用例对照修正前代码，确认它在绑定日期断言处失败。
+- `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 通过。Vitest 通过 12,868 项，跳过 1 项既有引擎测试，仓库脚本通过 34 项。
+- 在 `<scratchpad>` 用当前 `origin/main`（`c5329b1a`）生成 32 组旧草稿及两种格式的旧链接。`pnpm exec vitest run --maxWorkers=1 test/legacy-probe.test.ts` 完成 192 次双语对照，旧链接重新编码一致，结果差异限于任务 190 已记录的指定福利 `UNKNOWN` 说明、来源及汇总文字。
+- `pnpm --filter 'web...' --workspace-concurrency=1 build` 通过，生成 84 个静态页面，英国问卷和结果页的 HTML 均非空。
+- 核对 SRC-024 的归档条文，重算 SHA-256 与登记一致。
+- `git diff --check`、本次 TypeScript 文件的 Prettier 检查和 `node scripts/check-sensitive.mjs --all` 通过。
+
+### 3. 没做或没验证的
+
+- Git 暂存、提交、浏览器视觉验收和 e2e 由统筹执行。
+
+### 4. 发现与建议
+
+- 同一档 premium 的项数及跨档叠加由用户核对。
+- 路径仍匹配时，分享保留系于递交日的供养答项及绑定日期。改期仍可在日期步骤就地补答，空白题组可直接提交。
