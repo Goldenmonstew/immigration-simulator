@@ -95,7 +95,7 @@
 **建议的 commit** `Fix: 修正英国伴侣供养补答与递交日绑定（review190-2）`
 
 - 问卷、分享与引擎共用五年伴侣许可及指定福利的适用判断。福利页始终询问供养金额。答复自动绑定作答时生效的递交日，页面显示绑定日期。最后一步遇到本组首次适用或原答复日期不符时，就地补答或重新确认，步骤编号和已有 `applicationDate` 的读回兼容。适用范围涉及 `apps/web/app/uk/simulate/steps/{benefits,date,family-maintenance}.tsx`、`apps/web/lib/questionnaire.ts`。
-- 引擎同时核对普通财务与充分供养。普通口径达标时，供养金额留空仍可通过。本次递交的住宿明确答「否」时，两种口径均不通过。指定福利和财务材料的答复用于充分供养口径。分享只带本次评估采用的答项，改期前的答复仍存于本机草稿。预测未来递交时也按当前模拟申请的证据范围处理。依据 SRC-024 E-ILRP.1.3(1A)、E-LTRP.3.1、3.3–3.4、3.7、3.9 及 SRC-053 ¶12–12B，见 PD-075、PD-622。涉及 `packages/engine/src/{aggregate,evaluate,index,residence}.ts`、`packages/engine/src/rules/current-law/{family,family-maintenance}.ts`。
+- 引擎同时核对普通财务与充分供养。普通口径达标时，供养金额留空仍可通过。本次递交的住宿明确答「否」时，两种口径均不通过。指定福利和财务材料的答复用于充分供养口径。绑定日期与当前递交日一致时，分享按本次评估实际使用的答项过滤。改期后五年伴侣指定福利路径仍适用时，整组答复与原绑定递交日随链接保留。预测未来递交时也按当前模拟申请的证据范围处理。依据 SRC-024 E-ILRP.1.3(1A)、E-LTRP.3.1、3.3–3.4、3.7、3.9 及 SRC-053 ¶12–12B，见 PD-075、PD-622。涉及 `packages/engine/src/{aggregate,evaluate,index,residence}.ts`、`packages/engine/src/rules/current-law/{family,family-maintenance}.ts`。
 - 双语周净收入提示说明已授予而尚未开始支付的合规学习补助或津贴如何计入，并列出发放证明条件。依据 SRC-053 ¶10(g)(i)–(ii)、¶20(f) 和 SRC-054 p15。涉及 `apps/web/i18n/{en,zh-CN}.ts`、`packages/policy-data/src/{index.ts,parameters/uk-family-maintenance.ts}`。
 - 回归及记录涉及 `apps/web/test/{current-law-inputs.test.tsx,share.test.ts}`、`packages/engine/test/current-law-routes.test.ts`、`docs/{SOURCES,pending-details}.md`、`PROGRESS.md` 第 2763 条及本报告。
 
@@ -114,3 +114,28 @@
 ### 4. 发现与建议
 
 - 同一档 premium 的项数仍由用户核对。为新递交日作答时，旧金额与决定日会保留供复核，材料和住宿须针对新日期重新确认。
+
+### 恢复改期分享
+
+#### 1. 做了什么
+
+**建议的 commit** `Fix: 恢复系于递交日的供养答项随链接带上（review190-2）`
+
+- 当前递交日仍为五年伴侣许可且勾选指定福利时，改期分享携带整组供养答复和原绑定递交日。日期不符时充分供养评估为 `UNKNOWN`，改回原日后，分享回读和本机草稿的中英文完整结果一致。
+- 路径不适用时，问卷隐藏该组，分享省略该组。日期步骤继续支持就地补答和重新确认，确认后绑定新递交日，福利步骤继续询问供养金额。
+- 涉及 `packages/engine/src/rules/current-law/family.ts`、`apps/web/test/share.test.ts`、`PROGRESS.md` 第 2764 条及本报告。
+
+#### 2. 怎么验证的
+
+- `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 通过。Vitest 通过 12,859 项并跳过 1 项既有引擎测试，仓库脚本通过 34 项。
+- `pnpm --filter web exec vitest run --maxWorkers=4 test/share.test.ts test/current-law-inputs.test.tsx` 通过 85 项。恢复后的断言在修正前复现了答复丢失，修正后覆盖改期、新旧格式回读、改回原日以及路径不适用的组合。
+- 从 `origin/main`（`1d5f9c96`）生成 32 组旧情景，在 `<scratchpad>` 用 `pnpm exec vitest run --maxWorkers=1 test/legacy-probe.test.ts` 对本机草稿和两种旧链接共做 192 次中英文评估对照。旧链接重新编码一致，评估差异限于任务 190 已记录的指定福利 `UNKNOWN` 说明、来源及汇总文字。
+- `pnpm --filter web... --workspace-concurrency=1 build` 通过，生成 84 个静态页面，英国问卷和结果页 HTML 均存在且非空。`git diff --check`、本次 TypeScript 文件的 Prettier 检查及 `node scripts/check-sensitive.mjs --all` 通过。
+
+#### 3. 没做或没验证的
+
+- Git 暂存、提交及浏览器 e2e 由统筹执行。
+
+#### 4. 发现与建议
+
+- 上一轮生成且已省略这组答复的链接，需从仍保存答复的本机草稿重新分享。

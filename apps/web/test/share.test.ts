@@ -818,9 +818,9 @@ test('family maintenance shares dated confirmations and reuses them only for the
     expectRoundTrip(moved);
     const link = encodeDraft(moved);
     const sharedAfterMove = decodeDraft(link)!;
-    expect(sharedAfterMove.timeline.familyMaintenance).toBeUndefined();
+    expect(sharedAfterMove.timeline.familyMaintenance).toEqual(datedAnswers);
     const oldLink = oldV1Link(moved);
-    expect(decodeDraft(oldLink)?.timeline.familyMaintenance).toBeUndefined();
+    expect(decodeDraft(oldLink)).toEqual(sharedAfterMove);
     expect(moved.timeline.familyMaintenance).toEqual(datedAnswers);
     expect(financial(sharedAfterMove)).toEqual(financial(moved));
     const restoreDate = {
@@ -834,7 +834,9 @@ test('family maintenance shares dated confirmations and reuses them only for the
       expect(readPageResult(ukModule, locale, link).result).toEqual(
         ukModule.run(moved, locale),
       );
-      expect(financial(sharedBack)?.status).toBe('UNKNOWN');
+      expect(ukModule.run(sharedBack, locale)).toEqual(
+        ukModule.run(back, locale),
+      );
       expect(ukModule.run(decodeDraft(oldLink)!, locale)).toEqual(
         ukModule.run(moved, locale),
       );

@@ -497,7 +497,13 @@ export function activeFamilyMaintenance(
   timeline: PersonTimeline,
   date: IsoDate,
 ) {
-  if (!timeline.familyMaintenance) return undefined;
+  const answers = timeline.familyMaintenance;
+  if (!answers?.applicationDate) return undefined;
+  if (answers.applicationDate !== date) {
+    // Keep the binding so the answers can be reassessed on their original date.
+    const { applies } = familyMaintenanceFields(timeline, date);
+    return applies ? answers : undefined;
+  }
   const { ordinary, maintenance, accommodation } = familyFinancialChecks({
     timeline,
     simulationDate: date,
