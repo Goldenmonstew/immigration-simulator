@@ -289,11 +289,16 @@ function JapanStep({ draft: stored, errors, update: save }: StepProps) {
           ? {
               ...records,
               // The landing date is shared with the matching history trip.
-              trips: records.trips.map((trip) =>
-                sameJapanTrip(trip, before)
-                  ? withoutHiddenJapanCovidAnswer(draft, trip)
-                  : trip,
-              ),
+              trips: records.trips.map((trip) => {
+                if (!sameJapanTrip(trip, before)) return trip;
+                const shared = withoutHiddenJapanCovidAnswer(draft, trip);
+                if (shared.newLandingOn === undefined) return shared;
+                // An explicit date on the trip takes the same edit, even
+                // when the new date no longer matches the route to the trip.
+                const synced = { ...shared, newLandingOn: travel?.newLandingOn };
+                if (!synced.newLandingOn) delete synced.newLandingOn;
+                return synced;
+              }),
             }
           : records,
       );

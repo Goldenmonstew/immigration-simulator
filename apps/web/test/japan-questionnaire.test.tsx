@@ -5537,6 +5537,51 @@ test.each(['deemed', 'permit'] as const)(
   },
 );
 
+// Older drafts can hold the landing date both on the trip and on a route that
+// matches the trip by that date alone.
+const sharedLandingEdits = (['deemed', 'permit'] as const).flatMap((departure) =>
+  [true, false].flatMap((keepPr) =>
+    ['', '2022-03-20'].map((value) => [departure, keepPr, value] as const),
+  ),
+);
+
+test.each(sharedLandingEdits)(
+  'Japan editing a %s route landing that alone matched the trip edits the explicit landing on the trip too (permanent residence kept: %s, value "%s")',
+  (departure, keepPr, value) => {
+    stubLocalStorage();
+    const route = departure === 'permit' ? 'ordinary' : 'deemed';
+    const base = covidLandingDraft(departure);
+    const { departed, returned, covidReentry } = base.trips[0];
+    let draft: JapanDraft = {
+      ...base,
+      trips: [{ ...base.trips[0], newLandingOn: returned }],
+      reentry:
+        route === 'ordinary'
+          ? [{ route, departureOn: departed, newLandingOn: returned }]
+          : [{ route, departureOn: departed, newLandingOn: returned, alreadyDeparted: true }],
+    };
+    const update = (patch: Partial<JapanDraft>) => {
+      draft = { ...draft, ...patch };
+    };
+    if (!keepPr) toggleRoute(draft, update, 'jp-route-pr-general', false);
+    form({ ...draft, step: 6 }, update);
+    fields.get(`jp-travel-${route}-newLandingOn`)!({ target: { value } });
+    draft = { ...draft, step: 0 };
+    const landing = value || undefined;
+    expect(draft.reentry[0].newLandingOn).toBe(landing);
+    expect(draft.trips[0].newLandingOn).toBe(landing);
+    // The concession answer stays only while permanent residence shows it.
+    expect(draft.trips[0].covidReentry).toEqual(keepPr ? covidReentry : undefined);
+    expect(form({ ...draft, step: 1 })).toMatch(
+      new RegExp(`id="jp-trips-0-newLandingOn"[^>]*value="${value}"`),
+    );
+    const local = readBackJapanDraft(draft);
+    expect(local.trips[0].newLandingOn).toBe(landing);
+    expect(local.reentry[0].newLandingOn).toBe(landing);
+    expect(local.trips[0].covidReentry).toEqual(draft.trips[0].covidReentry);
+  },
+);
+
 test.each(['deemed', 'permit'] as const)(
   'Japan removing permanent residence fills no landing while the %s trip records disagree',
   (departure) => {
