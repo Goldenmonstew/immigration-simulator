@@ -9,6 +9,7 @@ import { DateStep } from '../app/uk/simulate/steps/date';
 import { FamilyMaintenanceFields } from '../app/uk/simulate/steps/family-maintenance';
 import { IncomeStep } from '../app/uk/simulate/steps/income';
 import { RelationshipsStep } from '../app/uk/simulate/steps/relationships';
+import { Field } from '../app/simulate/field';
 import { ResultView } from './uk-result-views';
 import { en } from '../i18n/en';
 import { t } from '../i18n';
@@ -415,6 +416,11 @@ test.each(['zh-CN', 'en'] as const)(
       expect(maintenance).toContain(
         locale === 'en' ? 'within 3 months of applying' : '递交后 3 个月内',
       );
+      expect(maintenance).toContain(
+        locale === 'en'
+          ? 'personal bank statements covering the part of the 12 months before applying'
+          : '递交前 12 个月内已收款期间的个人银行流水',
+      );
       expect(maintenance).not.toMatch(/\{\w+Months\}/);
       for (const tier of ['severeDisabilityLower', 'severeDisabilityHigher'])
         expect(validateStep(draft)[`family-maintenance-premium-${tier}`]).toBe(
@@ -433,7 +439,6 @@ test.each(['zh-CN', 'en'] as const)(
 );
 
 const maintenanceAnswers = [
-  ['decisionDate', '2026-12-01'],
   ['adultCoupleWithOnlyChildDependants', 'yes'],
   ['dependentChildren', '1'],
   ['premiumsConfirmed', 'yes'],
@@ -445,7 +450,16 @@ const maintenanceAnswers = [
   ['accommodation', 'yes'],
 ] as const;
 
-test.each([
+test.each<{
+  scenario: string;
+  principal: boolean;
+  expired: boolean;
+  stale: boolean;
+  child: boolean;
+  income: number;
+  expected: string;
+  backdatedFiling?: string;
+}>([
   {
     scenario: 'the final date enters the route',
     principal: false,
@@ -491,9 +505,19 @@ test.each([
     income: 40000,
     expected: 'FAIL',
   },
+  ...['2026-11-05', '2026-11-25'].map((backdatedFiling) => ({
+    scenario: `the decision entered in benefits precedes the default date, final filing ${backdatedFiling}`,
+    principal: false,
+    expired: false,
+    stale: true,
+    child: false,
+    income: 10000,
+    expected: 'PASS',
+    backdatedFiling,
+  })),
 ])(
   'family maintenance in questionnaire order: $scenario',
-  ({ principal, expired, stale, child, income, expected }) => {
+  ({ principal, expired, stale, child, income, expected, backdatedFiling }) => {
     let draft = currentLawDraft({
       ...episodes[1],
       validFrom: '2021-10-01',
@@ -518,11 +542,14 @@ test.each([
       principal && step === 'date'
         ? 'principal-family-maintenance'
         : 'family-maintenance';
-    const originalDate = draft.simulationDate;
-    const filingDate = expired || stale ? '2026-10-01' : originalDate;
     const dispatch: FormKit['dispatch'] = (action) => {
       draft = draftReducer(draft, action);
     };
+    if (backdatedFiling) dispatch({ type: 'date', date: '2026-12-04' });
+    const originalDate = draft.simulationDate;
+    const filingDate =
+      backdatedFiling ?? (expired || stale ? '2026-10-01' : originalDate);
+    const decisionDate = backdatedFiling ? '2026-11-20' : '2026-12-01';
     const update: FormKit['update'] = (patch) =>
       dispatch({ type: 'timeline', patch });
     type Control = {
@@ -543,6 +570,7 @@ test.each([
     const reviewState = vi.spyOn(React, 'useState');
     const render = (step: 'income' | 'benefits' | 'relationships' | 'date') => {
       const active = activePersonDraft(draft);
+      const errors = validateStep(active);
       const form = {
         t: (key: keyof typeof en) => t(key, 'en'),
         locale: 'en',
@@ -553,18 +581,20 @@ test.each([
         familyPartnerFiveYear: true,
         dispatch,
         update,
-        errors: validateStep(active),
+        errors,
         fieldProps: (id: string) => ({
           id,
           'aria-invalid': undefined,
           'aria-describedby': undefined,
         }),
-        dateField: (id, _label, value, onChange) => (
-          <input
-            id={id}
-            value={value}
-            onChange={(event) => onChange(event.target.value)}
-          />
+        dateField: (id, label, value, onChange) => (
+          <Field id={id} label={label} error={errors[id]}>
+            <input
+              id={id}
+              value={value}
+              onChange={(event) => onChange(event.target.value)}
+            />
+          </Field>
         ),
         amount: (value) => Number(value),
         remove: () => <></>,
@@ -623,7 +653,8 @@ test.each([
         },
       });
     };
-    const fill = (step: 'benefits' | 'date') => {
+    const fill = (step: 'benefits' | 'date', decision = decisionDate) => {
+      enter(step, `${prefix(step)}-decisionDate`, decision);
       for (const [field, value] of maintenanceAnswers)
         enter(step, `${prefix(step)}-${field}`, value);
     };
@@ -649,7 +680,7 @@ test.each([
         enter('benefits', 'family-maintenance-accommodation', 'no');
       } else if (!expired) {
         fill('benefits');
-        expect(financial()?.status).toBe('PASS');
+        expect(financial()?.status).toBe(backdatedFiling ? 'UNKNOWN' : 'PASS');
         if (child) expect(financial()?.explanation).toContain('tax year');
       }
       expect(validateStep(activePersonDraft(draft))).toEqual({});
@@ -666,8 +697,14 @@ test.each([
       if (principal) dispatch({ type: 'principal-return', completed: true });
       dispatch({ type: 'step', step: 8 });
       const saved = person().familyMaintenance;
+      const decisionId = `${prefix('date')}-decisionDate`;
+      const decisionTooEarly = backdatedFiling && filingDate > decisionDate;
       enter('date', 'simulationDate', filingDate);
       expect(person().familyMaintenance).toBe(saved);
+      if (decisionTooEarly) {
+        expect(validateStep(draft)).toEqual({ [decisionId]: 'error.range' });
+        expect(render('date')).toContain(`id="${decisionId}-error"`);
+      }
       expect(
         render('date').includes(`id="${prefix('date')}-accommodation"`),
       ).toBe(expired || stale);
@@ -680,13 +717,20 @@ test.each([
           enter('date', `${prefix('date')}-accommodation`, 'yes');
           expect(person().familyMaintenance).toMatchObject({
             applicationDate: filingDate,
-            decisionDate: '2026-12-01',
+            decisionDate,
             weeklyNetIncome: 250,
             evidence: undefined,
             accommodation: true,
           });
           expect(financial()?.status).toBe('UNKNOWN');
           enter('date', `${prefix('date')}-evidence`, 'yes');
+          if (decisionTooEarly) {
+            expect(validateStep(draft)).toEqual({
+              [decisionId]: 'error.range',
+            });
+            expect(financial()?.status).toBe('UNKNOWN');
+            fill('date', filingDate);
+          }
         } else {
           enter('date', 'family-maintenance-decisionDate', '2026-09-30');
           expect(validateStep(draft)['family-maintenance-decisionDate']).toBe(

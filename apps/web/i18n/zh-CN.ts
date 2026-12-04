@@ -740,7 +740,7 @@ export const zhCN = {
   'benefits.maintenance.premium.carer': '适用 carer premium 的照顾者人数',
   'benefits.maintenance.weeklyNetIncome': '当期可计每周净收入（£）',
   'benefits.maintenance.weeklyNetIncomeHint':
-    '填有证据的税后及扣除 National Insurance 后净收入。浮动收入按周平均，仅纳入有权且已实领的福利。申请人工作收入仅在其身处英国且有工作许可时计入。第三方资助一般不计。Appendix FM-SE 第 1(b) 段允许计入有凭证的前伴侣给付（包括合规的子女抚养费）、与本科或研究生学习或研究相关的生活补助或津贴，以及仍与申请人在英国同住、按 Appendix FM 继续计入财务要求的已成年的受抚养子女收入。已获授但尚未开始支付的合规学习补助或津贴，可按 Appendix FM-SE 第 10(g) 和 20(f) 段，将年度金额视为在递交前 {lookbackMonths} 个月内已收到。发放方须证明年度金额、在递交后 {startMonths} 个月内开始支付，并从递交日或开始支付之日起至少支付 {minPaymentMonths} 个月或一个完整学年。学生贷款不计。符合条件的现金赠与填入合规储蓄。周等值向下舍入至便士。',
+    '填有证据的税后及扣除 National Insurance 后净收入。浮动收入按周平均，仅纳入有权且已实领的福利。申请人工作收入仅在其身处英国且有工作许可时计入。第三方资助一般不计。Appendix FM-SE 第 1(b) 段允许计入有凭证的前伴侣给付（包括合规的子女抚养费）、与本科或研究生学习或研究相关的生活补助或津贴，以及仍与申请人在英国同住、按 Appendix FM 继续计入财务要求的已成年的受抚养子女收入。已获授但尚未开始支付的合规学习补助或津贴，可按 Appendix FM-SE 第 10(g) 和 20(f) 段，将年度金额视为在递交前 {lookbackMonths} 个月内已收到。发放方须证明年度金额、在递交后 {startMonths} 个月内开始支付，并从递交日或开始支付之日起至少支付 {minPaymentMonths} 个月或一个完整学年。若已开始支付，按 Appendix FM-SE 第 10(g)(ii) 段提供递交前 {lookbackMonths} 个月内已收款期间的个人银行流水，证明款项已存入收款人账户。学生贷款不计。符合条件的现金赠与填入合规储蓄。周等值向下舍入至便士。',
   'benefits.maintenance.cashSavings': '可计为供养资金的合规现金储蓄（£）',
   'benefits.maintenance.cashSavingsHint':
     '按 Appendix FM-SE 第 11 和 11A 段取有凭证的合规金额。不依赖储蓄时填 0。',

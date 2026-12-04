@@ -139,3 +139,35 @@
 #### 4. 发现与建议
 
 - 上一轮生成且已省略这组答复的链接，需从仍保存答复的本机草稿重新分享。
+
+## 审核修正（review190-3）
+
+### 1. 做了什么
+
+**建议的 commit** `Fix: 将供养决定日的先后校验移到递交日步骤（review190-3）`
+
+- 福利页校验本页输入的格式及约束。递交日步骤按所选日期及供养路径检查决定日，先后不符时在决定日字段提示，用户可以就地改填并确认原先保存的答复。SRC-054 pp9–10 仍用于按决定日选取 Income Support 费率。
+- 涉及 `apps/web/lib/questionnaire.ts`、`apps/web/test/{current-law-inputs.test.tsx,share.test.ts}` 和 `PROGRESS.md` 第 2765 条。
+
+**建议的 commit** `Docs: 补充已支付学习补助的银行流水提示（review190-3）`
+
+- 按 SRC-053 ¶10(g)(ii)，双语提示说明需要提供递交前 12 个月内已收款期间的个人银行流水，证明款项存入收款人账户。期间复用 `maintenanceStudyAwardTiming.lookbackMonths`。
+- 涉及 `apps/web/app/uk/simulate/steps/family-maintenance.tsx`、`apps/web/i18n/{en,zh-CN}.ts`、`apps/web/test/current-law-inputs.test.tsx` 的双语提示断言、`docs/SOURCES.md`、`PROGRESS.md` 第 2766 条及本报告。
+
+### 2. 怎么验证的
+
+- 顺序回归以 2026-12-04 为默认递交日，在福利页填写 2026-11-20 决定日。设 2026-11-05 为最终递交日并就地确认后，供养检查为 `PASS`。设 2026-11-25 时，递交日页面标出决定日错误，纠正后为 `PASS`。草稿和链接读回先后不符的答复时，供养检查仍为 `UNKNOWN`。
+- `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 通过。Vitest 通过 12,861 项，跳过 1 项既有引擎测试，仓库脚本通过 34 项。
+- 复跑 Web lint、typecheck 及 `pnpm --filter web exec vitest run --maxWorkers=4 test/current-law-inputs.test.tsx test/share.test.ts`，定向 87 项通过。`pnpm --filter web... --workspace-concurrency=1 build` 生成 84 个静态页面。英国问卷和结果 HTML 存在且非空。
+- 用 `origin/main`（`1d5f9c96`）生成 32 组旧情景，在 `<scratchpad>` 以 `pnpm exec vitest run --maxWorkers=1 test/legacy-probe.test.ts` 对本机草稿和两种旧链接进行 192 次中英文结果对照。旧链接重新编码一致，结果差异限于任务 190 已记录的指定福利 `UNKNOWN` 说明、来源及汇总文字。
+- 对照 SRC-053 归档的 ¶10(g)(ii) 原文，重算 SHA-256，与来源登记一致。
+- `git diff --check`、本次 TypeScript 文件的 Prettier 检查和 `node scripts/check-sensitive.mjs --all` 通过。
+
+### 3. 没做或没验证的
+
+- Git 暂存与提交、浏览器视觉验收及 e2e 由统筹执行。
+
+### 4. 发现与建议
+
+- 同一档 premium 的项数由用户核对。路径仍匹配时，分享继续携带系于递交日的供养答复及绑定日期，评估按实际递交日判断有效性。
+- 自查英国问卷在递交日前的日期校验。个人资料页的出生日期有当天上限，默认递交日就是当天。Student 资金答项用独立的递交日。

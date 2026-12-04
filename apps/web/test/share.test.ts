@@ -848,6 +848,7 @@ test('family maintenance shares dated confirmations and reuses them only for the
     edit: Partial<NonNullable<Draft['timeline']['familyMaintenance']>>;
     timeline?: Partial<PersonTimeline>;
     shared?: Draft['timeline']['familyMaintenance'];
+    status?: 'UNKNOWN';
   }[] = [
     {
       edit: { accommodation: false, weeklyHousing: undefined },
@@ -860,6 +861,11 @@ test('family maintenance shares dated confirmations and reuses them only for the
     {
       edit: { decisionDate: undefined },
       shared: { applicationDate },
+    },
+    {
+      edit: { decisionDate: '2026-09-30' },
+      shared: { applicationDate, decisionDate: '2026-09-30' },
+      status: 'UNKNOWN',
     },
     { edit: { applicationDate: undefined } },
     {
@@ -903,7 +909,7 @@ test('family maintenance shares dated confirmations and reuses them only for the
       timeline: { cashSavings: 50000 },
     },
   ];
-  for (const { edit, timeline, shared } of cases) {
+  for (const { edit, timeline, shared, status } of cases) {
     const local = {
       ...draft,
       timeline: {
@@ -918,6 +924,14 @@ test('family maintenance shares dated confirmations and reuses them only for the
     expect(payload.draft.timeline.familyMaintenance).toEqual(shared);
     const decoded = decodeDraft(link)!;
     expect(runSimulation(decoded, 'en')).toEqual(runSimulation(local, 'en'));
+    if (status) {
+      const saved = ukModule.decodeDraft(JSON.parse(JSON.stringify(local)))!;
+      expect(saved.timeline.familyMaintenance).toEqual(
+        local.timeline.familyMaintenance,
+      );
+      expect(financial(saved)?.status).toBe(status);
+      expect(financial(decoded)?.status).toBe(status);
+    }
   }
 
   const [fiveYear] = draft.timeline.episodes;

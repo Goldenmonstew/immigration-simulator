@@ -758,7 +758,20 @@ export function validateStep(draft: Draft): Errors {
   };
   const { timeline, simulationDate } = draft;
   const validateMaintenance = (person: PersonTimeline, principal = false) => {
-    const { confirmed } = familyMaintenanceFields(person, simulationDate);
+    const { applies, confirmed } = familyMaintenanceFields(
+      person,
+      simulationDate,
+    );
+    if (!applies) return;
+    const prefix = `${principal ? 'principal-' : ''}family-maintenance-`;
+    const savedDecision = person.familyMaintenance?.decisionDate;
+    if (
+      draft.step === 8 &&
+      savedDecision &&
+      validDate(savedDecision) &&
+      savedDecision < simulationDate
+    )
+      errors[`${prefix}decisionDate`] = 'error.range';
     if (!confirmed) return;
     const {
       decisionDate,
@@ -768,7 +781,6 @@ export function validateStep(draft: Draft): Errors {
       premiumCounts,
       ...visible
     } = confirmed;
-    const prefix = `${principal ? 'principal-' : ''}family-maintenance-`;
     const visibleAnswers = {
       ...visible,
       decisionDate,
@@ -783,8 +795,6 @@ export function validateStep(draft: Draft): Errors {
       familyMaintenanceInputErrors(visibleAnswers),
     ))
       errors[`${prefix}${key}`] = error;
-    if (decisionDate && decisionDate < simulationDate)
-      errors[`${prefix}decisionDate`] = 'error.range';
     if (
       adultCoupleWithOnlyChildDependants === true &&
       conflictingSevereDisabilityPremiums(premiumCounts)

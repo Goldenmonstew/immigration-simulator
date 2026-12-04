@@ -2032,3 +2032,5 @@
 | 2762 | 审核修正（review190-1）：当前仍适用五年伴侣指定福利路径时，分享保留整组改期供养答项及绑定递交日。引擎按日期判断有效性，补链接回读、改回原日及路径不适用回归。 | `packages/engine/src/rules/current-law/family.ts`、`apps/web/test/share.test.ts`、`docs/tasks/reports/190-uk-family-maintenance.md` |
 | 2763 | 审核修正（review190-2）：指定福利适用时始终询问供养金额，作答自动绑定递交日，最后一步就地补答或重新确认。分享省略本次未采用的答项。补双语学习津贴提示和按问卷顺序的回归。 | 英国供养引擎、问卷及双语文案、供养参数、Web 和引擎测试、`docs/{SOURCES,pending-details}.md`、任务 190 报告 |
 | 2764 | 审核修正（review190-2）：五年伴侣指定福利路径仍适用时，改期分享保留整组供养答项及原绑定递交日。恢复链接回读、改回原日及路径过滤的回归。 | `packages/engine/src/rules/current-law/family.ts`、`apps/web/test/share.test.ts`、`docs/tasks/reports/190-uk-family-maintenance.md` |
+| 2765 | 审核修正（review190-3）：把供养决定日的先后校验移到递交日步骤，复用就地补答。补回溯申请、错误先后纠正和草稿及分享回读的回归。 | `apps/web/lib/questionnaire.ts`、`apps/web/test/{current-law-inputs.test.tsx,share.test.ts}` |
+| 2766 | 审核修正（review190-3）：按 SRC-053 ¶10(g)(ii) 补充已支付学习补助或津贴的个人银行流水双语提示。 | `apps/web/app/uk/simulate/steps/family-maintenance.tsx`、`apps/web/i18n/{en,zh-CN}.ts`、`apps/web/test/current-law-inputs.test.tsx`、`docs/SOURCES.md`、任务 190 报告 |

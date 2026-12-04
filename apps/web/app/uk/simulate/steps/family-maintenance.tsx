@@ -72,7 +72,7 @@ export function FamilyMaintenanceFields({
       '{minPaymentMonths}',
       String(maintenanceStudyAwardTiming.minPaymentMonths),
     )
-    .replace(
+    .replaceAll(
       '{lookbackMonths}',
       String(maintenanceStudyAwardTiming.lookbackMonths),
     );
