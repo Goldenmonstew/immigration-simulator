@@ -2109,3 +2109,4 @@
 | # | 改动描述 | 涉及文件 |
 | --- | --- | --- |
 | 2860 | 10998 例外题的空字符串按 10949 例外题的方式拒收，`#s`、`#draft` 链接与本机草稿一致；问卷从未写入该空值，4,032 组主线旧草稿与链接的回读结果不变。 | `apps/web/lib/united-states-fields.ts`、`apps/web/test/united-states.test.tsx`、任务 195 报告 |
+| 2873 | 审核修正（review196-1 风险 1）：再入国步骤改动重新上陆日时，按编辑前的路线记录定位同趟行程并丢弃其隐藏的新冠答项；旧草稿里只靠重新上陆日与行程匹配的路线清空该日后，读取本机草稿不再补回。 | `apps/web/app/japan/simulate/page.tsx`、`apps/web/test/japan-questionnaire.test.tsx` |

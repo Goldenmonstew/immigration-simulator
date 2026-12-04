@@ -5480,6 +5480,63 @@ test.each(landingEdits)(
   },
 );
 
+function stubLocalStorage() {
+  const storage = new Map<string, string>();
+  vi.stubGlobal('localStorage', {
+    getItem: (key: string) => storage.get(key) ?? null,
+    setItem: (key: string, item: string) => storage.set(key, item),
+  });
+}
+
+// Saves the draft, reads it back and checks both share links against it.
+function readBackJapanDraft(draft: JapanDraft) {
+  draftStorage(jp, draft);
+  const local = draftStorage(jp).draft;
+  assert(local);
+  const link = encodeDraft(jp, draft);
+  for (const locale of ['en', 'zh-CN'] as const) {
+    const result = jp.run(draft, locale);
+    expect(jp.run(local, locale)).toEqual(result);
+    for (const prefix of ['#s=', '#draft=']) {
+      const linked = linkedResultDraft(jp, prefix + link)?.draft;
+      assert(linked);
+      expect(linked.trips[0].newLandingOn).toBe(local.trips[0].newLandingOn);
+      expect(jp.run(linked, locale)).toEqual(result);
+    }
+  }
+  return local;
+}
+
+test.each(['deemed', 'permit'] as const)(
+  'Japan clearing a %s route landing that alone matched the history trip drops the hidden concession answer',
+  (departure) => {
+    stubLocalStorage();
+    const route = departure === 'permit' ? 'ordinary' : 'deemed';
+    const base = covidLandingDraft(departure);
+    const { departed, returned } = base.trips[0];
+    // Older routes could match the trip by the landing date without a return date.
+    let draft: JapanDraft = {
+      ...base,
+      reentry:
+        route === 'ordinary'
+          ? [{ route, departureOn: departed, newLandingOn: returned }]
+          : [{ route, departureOn: departed, newLandingOn: returned, alreadyDeparted: true }],
+    };
+    const update = (patch: Partial<JapanDraft>) => {
+      draft = { ...draft, ...patch };
+    };
+    toggleRoute(draft, update, 'jp-route-pr-general', false);
+    form({ ...draft, step: 6 }, update);
+    fields.get(`jp-travel-${route}-newLandingOn`)!({ target: { value: '' } });
+    draft = { ...draft, step: 0 };
+    expect(draft.reentry[0].newLandingOn).toBeUndefined();
+    expect(draft.trips[0].covidReentry).toBeUndefined();
+    const local = readBackJapanDraft(draft);
+    expect(local.trips[0].newLandingOn).toBeUndefined();
+    expect(local.trips[0].covidReentry).toBeUndefined();
+  },
+);
+
 test('Japan COVID re-entry leaves SRC-805 off a short return on the original permit', () => {
   const departed = '2020-03-01';
   const returned = '2020-06-01';

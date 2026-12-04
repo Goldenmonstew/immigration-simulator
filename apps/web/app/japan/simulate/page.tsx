@@ -272,6 +272,11 @@ function JapanStep({ draft: stored, errors, update: save }: StepProps) {
     else {
       const next = selected as typeof reentry;
       const travel = next.find((route) => route.route === edited?.route);
+      // Older routes can match their trip by the landing date alone, so the
+      // trip is found from the route as recorded before the edit.
+      const before = active.reentry.find(
+        (route) => route.route === edited?.route,
+      );
       const records =
         edited && travel
           ? editJapanTripAnswer(active.trips, next, {
@@ -280,12 +285,12 @@ function JapanStep({ draft: stored, errors, update: save }: StepProps) {
             })
           : { trips: active.trips, reentry: next };
       saveTravel(
-        travel && edited?.field === 'newLandingOn'
+        before && edited?.field === 'newLandingOn'
           ? {
               ...records,
               // The landing date is shared with the matching history trip.
               trips: records.trips.map((trip) =>
-                sameJapanTrip(trip, travel)
+                sameJapanTrip(trip, before)
                   ? withoutHiddenJapanCovidAnswer(draft, trip)
                   : trip,
               ),
