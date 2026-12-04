@@ -2102,3 +2102,4 @@
 | # | 改动描述 | 涉及文件 |
 | --- | --- | --- |
 | 2870 | 取消永住使新冠特例组不再参与评估时，同趟答项已确认许可届满并持有效签证返日、重新上陆日留空的行程，把本趟返日写为显式重新上陆日；本机草稿读到同样状态时同样补足。保留归化时，归化及同趟再入国路径的结论和 `#s`／`#draft` 回读在取消前后一致，重选永住后结论还原。 | `apps/web/lib/japan-draft.ts`、`apps/web/app/japan/simulate/page.tsx`、`packages/engine/src/index.ts`、`apps/web/test/japan-questionnaire.test.tsx` |
+| 2871 | 新冠特例组提示凭原许可在届满前返日可留空（中英）；特例组未答或只填日期、原许可未失效的行程，永住连续在留不再附 SRC-805 及随附来源，状态与最早日期不变。 | `packages/engine/src/japan.ts`、`apps/web/{i18n/countries/japan-form.ts,lib/japan-fields.ts,app/japan/simulate/evidence-fields.tsx}`、引擎与 Web 测试、任务 196 报告 |

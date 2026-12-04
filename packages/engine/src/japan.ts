@@ -1396,7 +1396,12 @@ export function evaluateJapanTimeline(
       }
     };
     const needs = (d: IsoDate): Need[] => {
-      const affected = covidTrips.filter((t) => covidPrDeeming(t, d) !== null);
+      // A return that kept the previous status leaves nothing for SRC-805 to deem continuous.
+      const affected = covidTrips.filter((t) => {
+        const deemed = covidPrDeeming(t, d);
+        return deemed === true ||
+          (deemed === undefined && lapseWithoutConcession(t) !== false);
+      });
       const ordinaryStay = stayFrom(d);
       const stay = affected.length ? prStayFrom(d, false) : ordinaryStay;
       const current = needsFrom(d, stay);

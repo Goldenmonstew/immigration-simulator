@@ -55,10 +55,11 @@ function form(
   draft: JapanDraft,
   update: (patch: Partial<JapanDraft>) => void = () => {},
   errors = jp.validateStep(draft),
+  locale: 'en' | 'zh-CN' = 'en',
 ) {
   fields.clear();
   return renderToStaticMarkup(
-    <LocaleContext value={{ locale: 'en', setLocale: () => {} }}>
+    <LocaleContext value={{ locale, setLocale: () => {} }}>
       {JapanSimulatePage().props.children({
         draft,
         errors,
@@ -5386,6 +5387,55 @@ test.each([
     }
   },
 );
+
+test('Japan COVID re-entry leaves SRC-805 off a short return on the original permit', () => {
+  const departed = '2020-03-01';
+  const returned = '2020-06-01';
+  let draft: JapanDraft = {
+    ...covidReentryDraft(),
+    simulationDate: '2026-12-04',
+    trips: [{ departed, returned, departure: 'deemed', specialPermanentResident: false }],
+  };
+  const prefix = 'jp-trips-0-covidReentry-';
+  const edit = (name: string, value: string) => {
+    form(draft, (patch) => {
+      draft = { ...draft, ...patch };
+    });
+    fields.get(prefix + name)!({ target: { value } });
+  };
+  const check = (cited: boolean) => {
+    for (const locale of ['en', 'zh-CN'] as const) {
+      expect(form(draft, undefined, undefined, locale)).toContain(
+        t('jp.form.covidReentryHint', locale),
+      );
+      expect(fields.has(prefix + 'visaReturn')).toBe(true);
+    }
+    expect(jp.validateStep(draft)).toEqual({});
+    const link = encodeDraft(jp, draft);
+    for (const locale of ['en', 'zh-CN'] as const) {
+      const result = jp.run(draft, locale);
+      const path = covidPathway(result, 'jp.pr.general')!;
+      const continuity = path.checks.find(({ id }) => id === 'jp.pr.continuous-stay')!;
+      // The status and earliest date are those of the trip without the concession group.
+      expect([continuity.status, path.timeEarliestDate]).toEqual(['NOT_MET', '2027-06-01']);
+      expect(continuity.sources.some(({ srcId }) => srcId === 'SRC-805')).toBe(cited);
+      expect((path.summary ?? '').includes('SRC-805')).toBe(cited);
+      for (const share of ['#s=', '#draft=']) {
+        const linked = linkedResultDraft(jp, share + link)?.draft;
+        assert(linked);
+        expect(jp.run(linked, locale)).toEqual(result);
+      }
+    }
+  };
+
+  check(false);
+  edit('permitExpiredOn', '2020-04-01');
+  edit('visaAppliedOn', '2020-05-01');
+  check(false);
+  // A confirmed visa landing would restart the stay without the concession.
+  edit('visaReturn', 'covid-valid-visa');
+  check(true);
+});
 
 const covidPermitCases = [
   ['ordinary: missing renewal decision', 'permit', '2020-01-15', '2019-12-31', true, undefined],

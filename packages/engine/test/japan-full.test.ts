@@ -3056,6 +3056,53 @@ describe('Japan COVID-era re-entry (PD-136)', () => {
     }
   });
 
+  const shortReturn = {
+    departed: '2020-03-01',
+    returned: '2020-06-01',
+    departure: 'deemed',
+    specialPermanentResident: false,
+  } satisfies JpFullRequest['trips'][number];
+  const shortAnswers = {
+    forDepartureOn: shortReturn.departed,
+    forReturnOn: shortReturn.returned,
+    permitExpiredOn: '2020-04-01',
+    visaAppliedOn: '2020-05-01',
+  } as const;
+
+  test.each<[string, JpFullRequest['trips'][number], string, boolean]>([
+    ['a short return with the group unanswered', shortReturn, 'MET', false],
+    [
+      'a short return with dates alone',
+      { ...shortReturn, covidReentry: shortAnswers },
+      'MET',
+      false,
+    ],
+    [
+      'a confirmed visa landing',
+      {
+        ...shortReturn,
+        covidReentry: { ...shortAnswers, visaReturn: 'covid-valid-visa' },
+      },
+      'MET',
+      true,
+    ],
+    [
+      'a lapsed permit with the group unanswered',
+      { ...covidTrip, covidReentry: undefined },
+      'UNKNOWN',
+      true,
+    ],
+  ])('cites SRC-805 for continuous residence only where the concession counts: %s', (_, trip, expected, cited) => {
+    const result = pr(general, prEvidence, { trips: [trip] });
+    const continuity = condition(result, 'continuous-stay');
+    expect(continuity.status).toBe(expected);
+    expect(result.timeEarliestDate).toBe(
+      expected === 'MET' ? base.simulationDate : undefined,
+    );
+    expect(continuity.sources.some(({ srcId }) => srcId === 'SRC-805')).toBe(cited);
+    expect((result.summary ?? '').includes('SRC-805')).toBe(cited);
+  });
+
   test('preserves regular continuation after an approved extension and lapses outside the concession', () => {
     const extended = pr(general, prEvidence, {
       trips: [{ ...covidTrip, reentryPermit: true, newLandingOn: undefined }],
