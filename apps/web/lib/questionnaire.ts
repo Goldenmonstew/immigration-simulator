@@ -247,6 +247,9 @@ export function draftReducer(state: Draft, action: Action): Draft {
             const roleChanged =
               action.patch.role !== undefined &&
               action.patch.role !== episode.role;
+            const startChanged =
+              action.patch.validFrom !== undefined &&
+              action.patch.validFrom !== episode.validFrom;
             const previous = episode.studentFunds;
             const next = action.patch.studentFunds;
             return {
@@ -264,7 +267,8 @@ export function draftReducer(state: Draft, action: Action): Draft {
                   studentFunds: { ...next, cashAmountOn: previous.appliedOn },
                 }),
               // The retained Tier 2 answer belongs to this permission, like
-              // its Row E answers: a new route or role clears it (task 197).
+              // its Row E answers: a new route or role clears it (task 197),
+              // and so does a new start date (task 200).
               ...(routeChanged && {
                 socCode: undefined,
                 salary: undefined,
@@ -280,6 +284,7 @@ export function draftReducer(state: Draft, action: Action): Draft {
                 skilledWorkerRowE: undefined,
                 retainedTier2Application: undefined,
               }),
+              ...(startChanged && { retainedTier2Application: undefined }),
               ...('socCode' in action.patch &&
                 action.patch.socCode !== episode.socCode && {
                   skilledWorkerRowE: undefined,
