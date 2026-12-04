@@ -263,11 +263,14 @@ export function draftReducer(state: Draft, action: Action): Draft {
                 (next.cash ?? 0) > 0 && {
                   studentFunds: { ...next, cashAmountOn: previous.appliedOn },
                 }),
+              // The retained Tier 2 answer belongs to this permission, like
+              // its Row E answers: a new route or role clears it (task 197).
               ...(routeChanged && {
                 socCode: undefined,
                 salary: undefined,
                 immigrationSalaryList: undefined,
                 skilledWorkerRowE: undefined,
+                retainedTier2Application: undefined,
                 resettlementScheme: undefined,
                 sustainedActivity: undefined,
               }),
@@ -275,6 +278,7 @@ export function draftReducer(state: Draft, action: Action): Draft {
                 dependantOf: undefined,
                 immigrationSalaryList: undefined,
                 skilledWorkerRowE: undefined,
+                retainedTier2Application: undefined,
               }),
               ...('socCode' in action.patch &&
                 action.patch.socCode !== episode.socCode && {

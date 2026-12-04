@@ -1,7 +1,7 @@
 import { Children, isValidElement, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, test, vi } from 'vitest';
-import type { Locale } from '@uk-immigration/engine';
+import type { ImmigrationEpisode, Locale } from '@uk-immigration/engine';
 import { currentLaw2026_11 as cl } from '@uk-immigration/policy-data';
 import type { FormKit } from '../app/uk/simulate/form-kit';
 import { DateStep } from '../app/uk/simulate/steps/date';
@@ -15,11 +15,13 @@ import {
 import { t } from '../i18n';
 import { punct } from '../i18n/punctuation';
 import {
+  activePersonDraft,
   activeUkAnswers,
   createDraft,
   currentEpisode,
   draftReducer,
   needsPrincipal,
+  runPrincipalSimulation,
   screeningKeys,
   stepSequence,
   steps,
@@ -1109,6 +1111,253 @@ test.each(['en', 'zh-CN'] as const)(
       ).toEqual([false, undefined]);
       expect(shared.timeline.episodes[1].skilledWorkerRowE).toBeUndefined();
       expect(results(shared)).toEqual(results(draft));
+    }
+  },
+);
+
+// Task 197 (review194-2 risk 1): two Skilled Worker permissions after closure,
+// held by the applicant or by the principal applicant.
+function retainedRow(person: 'applicant' | 'principal', locale: Locale) {
+  const principal = person === 'principal';
+  const episodes: ImmigrationEpisode[] = [
+    {
+      route: 'SKILLED_WORKER',
+      role: 'MAIN',
+      validFrom: '2021-01-15',
+      validTo: '2022-12-31',
+    },
+    {
+      route: 'SKILLED_WORKER',
+      role: 'MAIN',
+      validFrom: '2023-01-01',
+      validTo: '2027-01-01',
+      socCode: '2114',
+      salary: 31500,
+    },
+  ];
+  let draft = basic();
+  draft.simulationDate = '2026-12-03';
+  draft.timeline.dateOfBirth = '1981-11-01';
+  if (principal) {
+    draft.timeline.episodes = [
+      {
+        route: 'SKILLED_WORKER',
+        role: 'DEPENDANT',
+        dependantOf: 'PARTNER',
+        validFrom: '2023-01-01',
+        validTo: '2027-01-01',
+      },
+    ];
+    draft.principal = { ...basic().timeline, dateOfBirth: '1981-11-01' };
+    draft.principal.episodes = episodes;
+    draft.principalScreening = draft.screening;
+    draft.principalCompleted = true;
+  } else draft.timeline.episodes = episodes;
+  const dispatch: FormKit['dispatch'] = (action) => {
+    draft = draftReducer(draft, action);
+  };
+  const kit = () => form(draft, locale, dispatch);
+  const owner = (input: Draft) =>
+    principal ? input.principal! : input.timeline;
+  const prefix = (index: number) =>
+    `${principal ? 'principal-' : ''}episode-${index}-row-e`;
+  // The settlement salary questions on the final step.
+  const answer = (index: number, field: string, value: string) =>
+    expect(
+      changeField(
+        SkilledWorkerRowEFields({
+          form: kit(),
+          episode: owner(draft).episodes[index],
+          index,
+          principal: principal ? draft.principal : undefined,
+        }),
+        `${prefix(index)}-${field}`,
+        value,
+      ),
+    ).toBe(true);
+  // The permission rows, edited where this person's permissions are entered.
+  const edit = (index: number, answers: string[][]) => {
+    if (principal) {
+      dispatch({ type: 'principal-start' });
+      dispatch({ type: 'step', step: 2 });
+    }
+    const step = () => {
+      const active = activePersonDraft(draft);
+      return EpisodesStep({
+        form: {
+          ...kit(),
+          active,
+          timeline: active.timeline,
+          editingPrincipal: principal,
+        },
+      });
+    };
+    for (const [field, value] of answers)
+      expect(changeField(step(), `episode-${index}-${field}`, value)).toBe(
+        true,
+      );
+    if (principal) dispatch({ type: 'principal-return', completed: true });
+  };
+  const checks = (input: Draft) => {
+    const active = activeUkAnswers(input);
+    const result = principal
+      ? runPrincipalSimulation(active, locale)!
+      : runSimulation(active, locale);
+    return ['CL-SW-SALARY', 'CL-SW-GOING-RATE'].map((id) =>
+      result.byRuleSet['current-law-2026-11']!.rules.find(
+        (rule) => rule.id === id,
+      )!,
+    );
+  };
+  const retained = (input: Draft) =>
+    owner(input).episodes.map((e) => e.retainedTier2Application);
+  // The local draft and both kinds of link, read back.
+  const readBacks = () => {
+    const storage = new Map<string, string>();
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => storage.get(key) ?? null,
+      setItem: (key: string, value: string) => storage.set(key, value),
+    });
+    draftStorage(draft);
+    return [
+      draftStorage().draft!,
+      ...['s', 'draft'].map(
+        (key) =>
+          linkedResultDraft(ukModule, `#${key}=${encodeDraft(draft)}`)!.draft!,
+      ),
+    ];
+  };
+  const asked = () =>
+    renderToStaticMarkup(<DateStep form={kit()} />).match(
+      /id="(?:principal-)?episode-\d-row-e-retained-application"/g,
+    );
+  return {
+    draft: () => draft,
+    dispatch,
+    answer,
+    edit,
+    checks,
+    statuses: (input = draft) => checks(input).map(({ status }) => status),
+    retained,
+    readBacks,
+    asked,
+    prefix,
+  };
+}
+
+const retainedPeople = (['applicant', 'principal'] as const).flatMap((person) =>
+  (['en', 'zh-CN'] as const).map(
+    (locale): ['applicant' | 'principal', Locale] => [person, locale],
+  ),
+);
+
+// Answer "yes" for the later permission and reuse its row through `reuse`:
+// the same as clearing the answer by hand before the `refill` edits.
+function expectRetainedDropped(
+  person: 'applicant' | 'principal',
+  locale: Locale,
+  reuse: string[][],
+  refill: string[][],
+) {
+  const reused = retainedRow(person, locale);
+  const questions = [0, 1].map(
+    (index) => `id="${reused.prefix(index)}-retained-application"`,
+  );
+  expect(reused.asked()).toEqual(questions);
+  reused.answer(0, 'retained-application', 'no');
+  reused.answer(1, 'retained-application', 'yes');
+  expect(reused.statuses()).toEqual(['UNKNOWN', 'UNKNOWN']);
+
+  reused.edit(1, [...reuse, ...refill]);
+  const draft = reused.draft();
+  expect(reused.retained(draft)).toEqual([false, undefined]);
+  expect(reused.asked()).toEqual(questions);
+  expect(reused.statuses()).toEqual(['PASS', 'FAIL']);
+
+  const cleared = retainedRow(person, locale);
+  cleared.answer(0, 'retained-application', 'no');
+  cleared.answer(1, 'retained-application', 'yes');
+  cleared.answer(1, 'retained-application', '');
+  cleared.edit(1, refill);
+  expect(cleared.draft()).toEqual(draft);
+  expect(cleared.checks(cleared.draft())).toEqual(reused.checks(draft));
+
+  for (const read of reused.readBacks()) {
+    expect(reused.retained(read)).toEqual([false, undefined]);
+    expect(reused.checks(read)).toEqual(reused.checks(draft));
+  }
+}
+
+test.each(retainedPeople)(
+  'the %s’s permission row switched to another route and back drops its retained application answer (%s)',
+  (person, locale) =>
+    // The review's steps: the row becomes Global Talent, then a Skilled
+    // Worker row again for a different permission in the same run.
+    expectRetainedDropped(
+      person,
+      locale,
+      [
+        ['route', 'GLOBAL_TALENT'],
+        ['route', 'SKILLED_WORKER'],
+      ],
+      [
+        ['from', '2023-01-01'],
+        ['to', '2027-02-01'],
+        ['soc', '2114'],
+        ['salary', '31500'],
+      ],
+    ),
+);
+
+test.each(retainedPeople)(
+  'the %s’s permission row switched to DEPENDANT and back to MAIN drops its retained application answer (%s)',
+  (person, locale) =>
+    expectRetainedDropped(
+      person,
+      locale,
+      [
+        ['role', 'DEPENDANT'],
+        ['role', 'MAIN'],
+      ],
+      [],
+    ),
+);
+
+test.each(retainedPeople)(
+  'moving the filing date keeps the %s’s retained application answer (%s)',
+  (person, locale) => {
+    const kept = retainedRow(person, locale);
+    kept.answer(0, 'retained-application', 'no');
+    kept.answer(1, 'retained-application', 'yes');
+    for (const [field, value] of [
+      ['qualifying', 'yes'],
+      ['eligiblePay', '31500'],
+      ['weeklyHours', '25'],
+      ['periods', 'yes'],
+    ])
+      kept.answer(1, field, value);
+    expect(kept.statuses()).toEqual(['PASS', 'PASS']);
+
+    kept.dispatch({ type: 'date', date: '2026-12-15' });
+    // The route and role stay, so other fields of the same row keep the
+    // answer too.
+    kept.edit(1, [
+      ['route', 'SKILLED_WORKER'],
+      ['role', 'MAIN'],
+      ['to', '2027-03-01'],
+    ]);
+    expect(kept.retained(kept.draft())).toEqual([false, true]);
+    expect(kept.statuses()).toEqual(['UNKNOWN', 'UNKNOWN']);
+    for (const read of kept.readBacks()) {
+      expect(kept.retained(read)).toEqual([false, true]);
+      expect(kept.checks(read)).toEqual(kept.checks(kept.draft()));
+    }
+
+    kept.dispatch({ type: 'date', date: '2026-12-03' });
+    expect(kept.statuses()).toEqual(['PASS', 'PASS']);
+    for (const read of kept.readBacks()) {
+      expect(kept.retained(read)).toEqual([false, true]);
+      expect(kept.checks(read)).toEqual(kept.checks(kept.draft()));
     }
   },
 );

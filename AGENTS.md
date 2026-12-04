@@ -4,7 +4,9 @@
 
 2026-11-28 起（用户决定）：Fable（Claude Code 主会话）只做统筹——拆任务、写 brief、派发、验收、开 PR 与合并、核对线上。实现与修复由 Claude Opus 子 agent、Codex gpt-6.2-sol 与 agy 负责；代码审核由 Codex gpt-6.2-sol 只读进行，页面设计评审由 agy 的 Gemini 模型进行。2026-11-24 至 11-27 额度用完期间由 Claude 子 agent 终审后合并的 PR，由 Codex／Gemini 补做复查，查出的问题另开 PR 修正。（沿革：11-16 至 11-23 Fable 实现、Codex 审核；11-23 起 Codex 与 agy 实现；11-24 至 11-27 Fable 与 Claude 子 agent 实现并终审。）
 
-main 受分支保护：所有改动走 PR。CI 的 `check` 与 `e2e` 通过、Codex 审核意见处理完后才合并；合并后自动走预发、冒烟、正式发布。
+2026-12-04 起（用户决定）：暂停使用 Codex，只用 Claude Opus 与 agy。实现与修复由 Claude Opus 子 agent 负责，代码只读审核与页面设计评审由 agy 的 Gemini 模型进行。恢复使用 Codex 前，下文给 Codex 的分工暂不适用。
+
+main 受分支保护：所有改动走 PR。CI 的 `check` 与 `e2e` 通过、审核意见处理完后才合并；合并后自动走预发、冒烟、正式发布。
 
 ## 角色与边界
 
