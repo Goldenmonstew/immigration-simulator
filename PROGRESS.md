@@ -2157,3 +2157,4 @@
 | # | 改动描述 | 涉及文件 |
 | --- | --- | --- |
 | 2910 | 统筹决定：许可行的起始日（`validFrom`）改动时也清空该行的 Tier 2 保留申请答案（`retainedTier2Application`），与改路线、改身份同样处理，主申请人与 principal 共用 `episode` 分支；保留申请题的提示照旧写明这段许可的起止日。只改结束日、递交日或该行其他字段（包括再次填入同一起始日）照旧保留。补「先答是、再改起始日」的中英、本机草稿、`#s` 与 `#draft` 回归（主申请人、principal 各一条），结果与手动清空后相同，提示显示新的起止日；另补只改结束日保留答案的回归。同步契约说明。 | `apps/web/lib/questionnaire.ts`、`apps/web/test/uk-sw-settlement-191.test.tsx`、`docs/contracts.md`、`PROGRESS.md` |
+| 2911 | 按 brief 在线只读核对 PD-640：legislation.gov.uk 上 SI 2000/2629 原文（made）reg. 2(c)(i) 的 para. 6(2) 与 regs. 3–5 给 Housing Benefit、Council Tax Benefit、JSA 写入的对应条文都只写 “in respect of a person”，没有出现 child 或 young person，Explanatory Note 也没有提到 pensioner premium 或子女；DMG 23180–23181 标注的 Memo DMG 3/22 已从 gov.uk 移除（已并入 DMG 各章），06/25 只以 PDF 发布，未获下载授权，没有打开。没有官方文字明确写到子女一项，仍为 `UNKNOWN`，代码未改，未登记新来源；PD-640 补核对的文件与条款，补任务报告。 | `docs/pending-details.md`、`docs/tasks/reports/200-uk-known-limits-3.md`、`PROGRESS.md` |
