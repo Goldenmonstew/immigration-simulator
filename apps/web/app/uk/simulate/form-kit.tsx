@@ -137,7 +137,11 @@ export function useFormKit() {
       if (readResultEdit(editHash) !== undefined)
         storeResultEdit(ukModule, editHash, draft);
     } else if (keepRejected.current) keepRejected.current = false;
-    else setStorageAvailable(draftStorage(ukModule, draft).available);
+    else {
+      setStorageAvailable(draftStorage(ukModule, draft).available);
+      // The unreadable saved draft is now replaced, or storage failed.
+      setNotice(undefined);
+    }
   }, [draft, editHash, ready]);
 
   useEffect(() => {

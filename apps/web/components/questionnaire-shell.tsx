@@ -108,6 +108,8 @@ export function QuestionnaireShell<D extends CountryDraft, K>({
       keepRejected.current = false;
     } else {
       setAvailable(draftStorage(country, draft).available);
+      // The unreadable saved draft is now replaced, or storage failed.
+      setNotice(undefined);
     }
   }, [country, draft, editHash]);
   useEffect(() => {

@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import type { CountryPathway, CountryResult } from '@uk-immigration/engine';
+import type { TranslationKey } from '../i18n';
 import { useTranslation } from '../i18n/locale';
 import { punct } from '../i18n/punctuation';
 import {
@@ -18,6 +19,7 @@ import { readPageResult } from '../lib/page-result';
 import { displayedColumns, resultRuleSets } from '../lib/policy';
 import { countryPath } from '../lib/site-countries';
 import { watchScenarioHash } from '../lib/share';
+import { draftStorage } from '../lib/storage';
 import {
   diffPathways,
   parseWhatIfFocus,
@@ -463,14 +465,15 @@ export function WhatIfView<D extends CountryDraft, K>({
   draft,
   target,
   resultHash = '',
-  linked,
+  notice,
 }: {
   country: CountryModule<D, K>;
   draft?: D;
   target?: WhatIfTarget;
   resultHash?: string;
-  // The address carries a scenario link.
-  linked?: boolean;
+  // Why there may be nothing to compare: the link in the address, or else
+  // the saved draft, could not be read.
+  notice?: TranslationKey;
 }) {
   const { t, locale } = useTranslation();
   const page = draft && readPageResult(country, locale, draft);
@@ -480,9 +483,9 @@ export function WhatIfView<D extends CountryDraft, K>({
     return (
       <div className={site.narrow}>
         <h1>{t('whatif.title')}</h1>
-        {linked && !page?.correction && (
+        {notice && !page?.correction && (
           <p className={site.notice} role="status">
-            {t('share.unreadable')}
+            {t(notice)}
           </p>
         )}
         <p>{page?.correction ?? t('whatif.empty')}</p>
@@ -549,7 +552,7 @@ function StoredWhatIfPage<D extends CountryDraft, K>({
     target?: WhatIfTarget;
     resultHash: string;
     snapshotHash?: string;
-    linked: boolean;
+    notice?: TranslationKey;
   }>();
   const loaded = useRef<CountryModule<D, K> | undefined>(undefined);
   useEffect(() => {
@@ -559,7 +562,12 @@ function StoredWhatIfPage<D extends CountryDraft, K>({
       setPage({
         hash,
         ...readWhatIfDraft(country, hash),
-        linked: params.has('s') || params.has('draft'),
+        notice:
+          params.has('s') || params.has('draft')
+            ? 'share.unreadable'
+            : draftStorage(country).rejected
+              ? 'form.draftUnreadable'
+              : undefined,
         target: takeWhatIfTarget(
           country.id,
           parseWhatIfFocus(
@@ -597,7 +605,7 @@ function StoredWhatIfPage<D extends CountryDraft, K>({
           draft={page.draft}
           target={page.target}
           resultHash={page.resultHash}
-          linked={page.linked}
+          notice={page.notice}
         />
       ) : (
         <p role="status">{t('result.loading')}</p>

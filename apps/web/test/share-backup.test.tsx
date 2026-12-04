@@ -2671,3 +2671,91 @@ test.each(['zh-CN', 'en'] as const)(
     }
   },
 );
+
+const countryLocales = noticeCountries.flatMap((entry) =>
+  (['zh-CN', 'en'] as const).map(
+    (locale) => [entry.country.id, locale, entry] as const,
+  ),
+);
+
+// review201-1 risk 3: the saved-draft notice stays only until a save.
+test.each(countryLocales)(
+  'the unreadable saved-draft notice goes once an edit replaces the draft, and a failed save shows only the storage notice (%s, %s, review201-1)',
+  (_, locale, { country, questionnaire }) => {
+    language.locale = locale;
+    location.pathname = countryPath(country.id, 'simulate');
+    const key = `${country.id}-immigration-draft-v${country.version}`;
+    storage.set(key, '{broken');
+    const page = questionnaire();
+    page.settle();
+    expect(statuses(page)).toEqual([
+      t('form.draftUnreadable', locale),
+      t('form.saved', locale),
+    ]);
+    expect(storage.get(key)).toBe('{broken');
+    page.edit({ simulationDate: '2026-01-05' });
+    expect(statuses(page)).toEqual([t('form.saved', locale)]);
+    expect(draftStorage(country).draft?.simulationDate).toBe('2026-01-05');
+    page.unmount();
+
+    storage.set(key, '{broken');
+    const failing = questionnaire();
+    failing.settle();
+    vi.spyOn(localStorage, 'setItem').mockImplementation(() => {
+      throw new DOMException('Full', 'QuotaExceededError');
+    });
+    failing.edit({ simulationDate: '2026-01-06' });
+    expect(statuses(failing)).toEqual([t('form.storageUnavailable', locale)]);
+    expect(storage.get(key)).toBe('{broken');
+    failing.unmount();
+  },
+);
+
+// review201-1 risk 4: without a link, the result and comparison pages say
+// when the saved draft cannot be read.
+test.each(countryLocales)(
+  'the result and comparison pages say the saved draft cannot be read, and a readable draft shows without it (%s, %s, review201-1)',
+  (_, locale, { country, finished }) => {
+    language.locale = locale;
+    const notice = t('form.draftUnreadable', locale);
+    const key = `${country.id}-immigration-draft-v${country.version}`;
+    const answers = country.storedAnswers?.encode(finished()) ?? finished();
+    for (const saved of ['{broken', JSON.stringify({ ...answers, step: -1 })]) {
+      storage.set(key, saved);
+      location.pathname = countryPath(country.id, 'result');
+      const page = mount(() => ResultPage({ country }));
+      page.settle();
+      expect(statuses(page)).toEqual([notice]);
+      expect(
+        page.find(
+          (element) => element.props.children === t('result.empty', locale),
+        ),
+      ).toHaveLength(1);
+      page.unmount();
+      location.pathname = countryPath(country.id, 'whatif');
+      const view = openComparisonView(country);
+      expect(statuses(view)).toEqual([notice]);
+      expect(
+        view.find(
+          (element) => element.props.children === t('whatif.empty', locale),
+        ),
+      ).toHaveLength(1);
+      view.unmount();
+      expect(storage.get(key)).toBe(saved);
+    }
+    draftStorage(country, finished());
+    location.pathname = countryPath(country.id, 'result');
+    const page = mount(() => ResultPage({ country }));
+    page.settle();
+    expect(page.find((element) => element.type === ResultView)).toHaveLength(1);
+    expect(statuses(page)).not.toContain(notice);
+    page.unmount();
+    location.pathname = countryPath(country.id, 'whatif');
+    const view = openComparisonView(country);
+    expect(
+      view.find((element) => element.props.before !== undefined),
+    ).toHaveLength(1);
+    expect(statuses(view)).not.toContain(notice);
+    view.unmount();
+  },
+);
