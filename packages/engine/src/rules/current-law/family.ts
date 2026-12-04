@@ -44,10 +44,8 @@ import {
   onFamilyPartnerTenYear,
 } from './shared';
 import {
-  assessDatedFamilyMaintenance,
   familyMaintenance,
-  familyMaintenanceForDate,
-  usesFamilyMaintenance,
+  familyMaintenanceFields,
 } from './family-maintenance';
 import { principalApplicationDate } from './skilled-worker';
 import {
@@ -474,30 +472,40 @@ function familyOrdinaryFinances(timeline: PersonTimeline, date: IsoDate) {
   };
 }
 
-export function familyMaintenanceMode(timeline: PersonTimeline, date: IsoDate) {
-  if (!usesFamilyMaintenance(timeline, date)) return undefined;
-  return familyOrdinaryFinances(timeline, date).ordinaryBasis
-    ? 'accommodation'
-    : 'maintenance';
+function familyFinancialChecks(
+  ctx: Pick<RuleContext, 'timeline' | 'simulationDate' | 'locale'>,
+) {
+  const { timeline, simulationDate } = ctx;
+  const ordinary = familyOrdinaryFinances(timeline, simulationDate);
+  const { applies, confirmed } = familyMaintenanceFields(
+    timeline,
+    simulationDate,
+  );
+  const benefitBasis = ordinary.transitional
+    ? 'E-LTRP.3.7(c)'
+    : 'E-LTRP.3.1(c)';
+  const maintenance = applies
+    ? familyMaintenance(ctx, benefitBasis, confirmed)
+    : undefined;
+  const accommodation = ordinary.ordinaryBasis
+    ? confirmed?.accommodation
+    : undefined;
+  return { ordinary, maintenance, accommodation };
 }
 
 export function activeFamilyMaintenance(
   timeline: PersonTimeline,
   date: IsoDate,
 ) {
-  const mode = familyMaintenanceMode(timeline, date);
-  const answers = timeline.familyMaintenance;
-  if (!mode || !answers?.applicationDate) return undefined;
-  // A dated group can become relevant again when the application date is restored.
-  if (answers.applicationDate !== date) return answers;
-  if (mode === 'accommodation') {
-    const { applicationDate, accommodation } = answers;
-    return accommodation === undefined
-      ? undefined
-      : { applicationDate, accommodation };
-  }
-  return assessDatedFamilyMaintenance(answers, { simulationDate: date })
-    .usedAnswers;
+  if (!timeline.familyMaintenance) return undefined;
+  const { ordinary, maintenance, accommodation } = familyFinancialChecks({
+    timeline,
+    simulationDate: date,
+  });
+  if (!ordinary.ordinaryBasis) return maintenance?.usedAnswers;
+  return accommodation === undefined
+    ? undefined
+    : { applicationDate: date, accommodation };
 }
 
 export const clFamilyFinancial = defineRule(
@@ -530,6 +538,7 @@ export const clFamilyFinancial = defineRule(
       };
     }
     const v = cl.values;
+    const { ordinary, maintenance, accommodation } = familyFinancialChecks(ctx);
     const {
       threshold,
       transitional,
@@ -541,17 +550,8 @@ export const clFamilyFinancial = defineRule(
       needed,
       savings,
       ordinaryBasis,
-    } = familyOrdinaryFinances(ctx.timeline, ctx.simulationDate);
+    } = ordinary;
     const before = v.familyPartnerTransitionalBefore.value;
-    const usesMaintenance = usesFamilyMaintenance(
-      ctx.timeline,
-      ctx.simulationDate,
-    );
-    const accommodation =
-      usesMaintenance && ordinaryBasis
-        ? familyMaintenanceForDate(ctx.timeline, ctx.simulationDate)
-            ?.accommodation
-        : undefined;
     const accommodationSource = {
       srcId: 'SRC-024',
       locator: 'E-ILRP.1.3(1A), E-LTRP.3.4, 3.9',
@@ -577,7 +577,6 @@ export const clFamilyFinancial = defineRule(
         );
     // E-LTRP.3.1 / 3.7: income (a), savings (b) or the partner's benefit (c).
     const savingsBasis = transitional ? 'E-LTRP.3.7(b)' : 'E-LTRP.3.1(b)';
-    const benefitBasis = transitional ? 'E-LTRP.3.7(c)' : 'E-LTRP.3.1(c)';
     const assumptions = [
       L(
         `假设历次申请均与同一伴侣有关，以最早一段已申报的五年伴侣许可生效日近似首次成功申请的递交日。若在 ${before} 前递交并于当日或之后获批，仍可适用过渡门槛（E-LTRP.3.5–3.6）。子女按“关系”里身份为其他的子女计。`,
@@ -633,9 +632,7 @@ export const clFamilyFinancial = defineRule(
         assumptions,
       };
     }
-    if (usesMaintenance) {
-      return familyMaintenance(ctx, benefitBasis);
-    }
+    if (maintenance) return maintenance.result;
     if (total === undefined) {
       return {
         status: 'UNKNOWN',

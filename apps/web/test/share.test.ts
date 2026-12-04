@@ -770,11 +770,20 @@ test('family maintenance shares dated confirmations and reuses them only for the
       ({ id }) => !['CL-FAMILY-FINANCIAL', 'CL-ENGLISH', 'CL-KOL'].includes(id),
     );
 
+  const oldV1Link = (input: Draft) =>
+    Buffer.from(JSON.stringify({ country: 'uk', v: 1, draft: input })).toString(
+      'base64url',
+    );
   for (const accommodation of [true, false, undefined]) {
     const datedAnswers = { ...answers, accommodation };
     draft.timeline.familyMaintenance = datedAnswers;
     expectRoundTrip(draft);
     const shared = decodeDraft(encodeDraft(draft))!;
+    expect(
+      ukModule.decodeDraft(JSON.parse(JSON.stringify(draft)))?.timeline
+        .familyMaintenance?.applicationDate,
+    ).toBe(answers.applicationDate);
+    expect(decodeDraft(oldV1Link(draft))).toEqual(shared);
     expect(shared.timeline.familyMaintenance?.applicationDate).toBe(
       draft.simulationDate,
     );
@@ -809,7 +818,9 @@ test('family maintenance shares dated confirmations and reuses them only for the
     expectRoundTrip(moved);
     const link = encodeDraft(moved);
     const sharedAfterMove = decodeDraft(link)!;
-    expect(sharedAfterMove.timeline.familyMaintenance).toEqual(datedAnswers);
+    expect(sharedAfterMove.timeline.familyMaintenance).toBeUndefined();
+    const oldLink = oldV1Link(moved);
+    expect(decodeDraft(oldLink)?.timeline.familyMaintenance).toBeUndefined();
     expect(moved.timeline.familyMaintenance).toEqual(datedAnswers);
     expect(financial(sharedAfterMove)).toEqual(financial(moved));
     const restoreDate = {
@@ -823,8 +834,9 @@ test('family maintenance shares dated confirmations and reuses them only for the
       expect(readPageResult(ukModule, locale, link).result).toEqual(
         ukModule.run(moved, locale),
       );
-      expect(ukModule.run(sharedBack, locale)).toEqual(
-        ukModule.run(back, locale),
+      expect(financial(sharedBack)?.status).toBe('UNKNOWN');
+      expect(ukModule.run(decodeDraft(oldLink)!, locale)).toEqual(
+        ukModule.run(moved, locale),
       );
     }
   }
@@ -912,28 +924,34 @@ test('family maintenance shares dated confirmations and reuses them only for the
     { partnerSpecifiedBenefit: undefined },
     { episodes: [{ ...fiveYear!, familyPermission: 'PARTNER_TEN_YEAR' }] },
     { episodes: [{ ...fiveYear!, validTo: '2026-09-30' }] },
-    {
+    ...['2027-06-01', '2026-09-15'].map((validTo): Partial<PersonTimeline> => ({
       episodes: [
         fiveYear!,
         {
           route: 'SKILLED_WORKER',
           role: 'MAIN',
           validFrom: '2026-09-01',
-          validTo: '2027-06-01',
+          validTo,
         },
       ],
-    },
+    })),
   ];
   for (const timeline of outsidePath) {
     for (const simulationDate of [applicationDate, '2026-10-02']) {
       const local = {
         ...draft,
         simulationDate,
-        timeline: { ...draft.timeline, ...timeline, familyMaintenance: answers },
+        timeline: {
+          ...draft.timeline,
+          ...timeline,
+          familyMaintenance: answers,
+        },
       };
       expectRoundTrip(local);
       const link = encodeDraft(local);
-      const payload = JSON.parse(Buffer.from(link, 'base64url').toString('utf8'));
+      const payload = JSON.parse(
+        Buffer.from(link, 'base64url').toString('utf8'),
+      );
       expect(payload.draft.timeline).not.toHaveProperty('familyMaintenance');
       const decoded = decodeDraft(link)!;
       expect(decoded.timeline.familyMaintenance).toBeUndefined();

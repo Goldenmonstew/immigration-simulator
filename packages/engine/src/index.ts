@@ -29,11 +29,11 @@ export {
 } from './rules/current-law/student-funds';
 export { RULES } from './rules';
 export { withRuleSet } from './rule';
-export { conflictingSevereDisabilityPremiums } from './rules/current-law/family-maintenance';
 export {
-  activeFamilyMaintenance,
-  familyMaintenanceMode,
-} from './rules/current-law/family';
+  conflictingSevereDisabilityPremiums,
+  familyMaintenanceFields,
+} from './rules/current-law/family-maintenance';
+export { activeFamilyMaintenance } from './rules/current-law/family';
 export {
   hasFamilyPartnerFiveYear,
   hasSettledSkilledWorkerPartner,

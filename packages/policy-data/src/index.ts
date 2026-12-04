@@ -20,6 +20,7 @@ export {
   incomeSupportPeriods,
   incomeSupportPremiums,
   maintenanceBenefitBankStatementMonths,
+  maintenanceStudyAwardTiming,
 } from './parameters/uk-family-maintenance';
 export type { IncomeSupportPremium } from './parameters/uk-family-maintenance';
 export { ukStudentFunds } from './parameters/uk-student-funds';

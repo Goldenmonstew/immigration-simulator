@@ -823,6 +823,54 @@ describe('family partner, 5-year route (SRC-024, SRC-025)', () => {
     );
 
     test.each([
+      ['income', 40000, 0],
+      ['savings', 15000, 35000],
+      ['adequate maintenance', 15000, 0],
+    ] as const)(
+      'specified benefits keep %s independent of the other financial test',
+      (basis, earnings, cashSavings) => {
+        const ordinary = {
+          incomeYears: [{ taxYear: '2024-25', earnings }],
+          cashSavings,
+        };
+        const ordinaryPasses = basis !== 'adequate maintenance';
+        for (const [weeklyNetIncome, expected] of [
+          [190.15, 'PASS'],
+          [100, ordinaryPasses ? 'PASS' : 'FAIL'],
+          [undefined, ordinaryPasses ? 'PASS' : 'UNKNOWN'],
+        ] as const) {
+          expect(
+            financial({ weeklyNetIncome }, undefined, ordinary).status,
+          ).toBe(expected);
+          expect(
+            financial(
+              { weeklyNetIncome, accommodation: false },
+              undefined,
+              ordinary,
+            ).status,
+          ).toBe('FAIL');
+        }
+      },
+    );
+
+    test('an absence projection cannot borrow answers from a different simulated application', () => {
+      const person = five('2021-03-25', {
+        absences: [{ from: '2026-03-01', to: applicationDate }],
+        partnerSpecifiedBenefit: true,
+        incomeYears: [],
+        cashSavings: 0,
+      });
+      const simulationDate = '2026-03-15';
+      const local = { ...person, familyMaintenance: complete };
+      expect(currentLaw(local, simulationDate)).toEqual(
+        currentLaw(person, simulationDate),
+      );
+      expect(currentLaw(local, applicationDate)).toMatchObject({
+        outcome: 'LIKELY_ELIGIBLE',
+      });
+    });
+
+    test.each([
       ['2026-04-05', 'SRC-781'],
       ['2026-04-12', 'SRC-782'],
     ])(

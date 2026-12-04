@@ -87,3 +87,30 @@
 #### 发现与建议
 
 - 由 `44bf6305` 生成且已省略供养答项的链接，需要从保有答复的本机草稿重新分享，才能在收件人改回原递交日时恢复原评估。
+
+## 审核修正（review190-2）
+
+### 1. 做了什么
+
+**建议的 commit** `Fix: 修正英国伴侣供养补答与递交日绑定（review190-2）`
+
+- 问卷、分享与引擎共用五年伴侣许可及指定福利的适用判断。福利页始终询问供养金额。答复自动绑定作答时生效的递交日，页面显示绑定日期。最后一步遇到本组首次适用或原答复日期不符时，就地补答或重新确认，步骤编号和已有 `applicationDate` 的读回兼容。适用范围涉及 `apps/web/app/uk/simulate/steps/{benefits,date,family-maintenance}.tsx`、`apps/web/lib/questionnaire.ts`。
+- 引擎同时核对普通财务与充分供养。普通口径达标时，供养金额留空仍可通过。本次递交的住宿明确答「否」时，两种口径均不通过。指定福利和财务材料的答复用于充分供养口径。分享只带本次评估采用的答项，改期前的答复仍存于本机草稿。预测未来递交时也按当前模拟申请的证据范围处理。依据 SRC-024 E-ILRP.1.3(1A)、E-LTRP.3.1、3.3–3.4、3.7、3.9 及 SRC-053 ¶12–12B，见 PD-075、PD-622。涉及 `packages/engine/src/{aggregate,evaluate,index,residence}.ts`、`packages/engine/src/rules/current-law/{family,family-maintenance}.ts`。
+- 双语周净收入提示说明已授予而尚未开始支付的合规学习补助或津贴如何计入，并列出发放证明条件。依据 SRC-053 ¶10(g)(i)–(ii)、¶20(f) 和 SRC-054 p15。涉及 `apps/web/i18n/{en,zh-CN}.ts`、`packages/policy-data/src/{index.ts,parameters/uk-family-maintenance.ts}`。
+- 回归及记录涉及 `apps/web/test/{current-law-inputs.test.tsx,share.test.ts}`、`packages/engine/test/current-law-routes.test.ts`、`docs/{SOURCES,pending-details}.md`、`PROGRESS.md` 第 2763 条及本报告。
+
+### 2. 怎么验证的
+
+- `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 通过。Vitest 通过 12,859 项，跳过 1 项既有引擎测试。仓库脚本通过 34 项。
+- `pnpm --filter web exec vitest run --maxWorkers=4 test/current-law-inputs.test.tsx test/share.test.ts` 通过 85 项。`pnpm --filter @uk-immigration/engine exec vitest run --maxWorkers=4 test/current-law-routes.test.ts` 通过 48 项。回归覆盖最后一步首次适用和重新确认、福利页后新增子女、普通收入达标时住宿答否，以及主申请人就地复核、旧链接回读、分享过滤和未来递交预测。
+- 用 `origin/main`（`1d5f9c96`）生成 32 份旧情景的本机草稿及两种链接格式，在 `<scratchpad>` 使用 `pnpm exec vitest run --maxWorkers=1 test/legacy-probe.test.ts` 进行 192 次中英文评估对照。未勾选指定福利的情景输出一致，指定福利旧情景的预期差异限于任务 190 已改变的 `UNKNOWN` 说明、来源及汇总文字。
+- `pnpm --filter web... --workspace-concurrency=1 build` 通过，生成 84 个静态页面。已确认英国问卷和结果 HTML 存在且非空。`git diff --check`、Prettier 和 `node scripts/check-sensitive.mjs --all` 均通过。
+- 核对已归档的 SRC-024、SRC-053、SRC-054 原文及 SHA-256，与来源登记一致。
+
+### 3. 没做或没验证的
+
+- Git 暂存与提交、浏览器视觉验收及 e2e 由统筹执行。本轮复用已登记的来源快照。
+
+### 4. 发现与建议
+
+- 同一档 premium 的项数仍由用户核对。为新递交日作答时，旧金额与决定日会保留供复核，材料和住宿须针对新日期重新确认。

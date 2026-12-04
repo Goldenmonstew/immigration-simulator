@@ -706,8 +706,12 @@ export const zhCN = {
     "我的伴侣领取 E-LTRP.3.3(a) 列明的福利（如 Carer's Allowance、Personal Independence Payment、Disability Living Allowance、Attendance Allowance 等）",
   'benefits.maintenance.title': '充分供养与住宿',
   'benefits.maintenance.intro':
-    '当前模拟递交日是 {date}。请填写递交时适用的证据，以及决定日用于比较 Income Support 的家庭情况。不确定的项目可留空。',
-  'benefits.maintenance.applicationDate': '本组答复对应的递交日',
+    '请填写递交时的财务和住宿资料，以及决定日用于比较 Income Support 的家庭情况。不确定的项目可留空。',
+  'benefits.maintenance.applicationDate': '本组答复对应的递交日为 {date}。',
+  'benefits.maintenance.proposedDate': '新答复将用于 {date} 递交的申请。',
+  'benefits.maintenance.reviewDate':
+    '已保存的答复对应 {date}。请核对金额和决定日，并为新的递交日重新确认材料和住宿。',
+  'benefits.maintenance.principal': '主申请人',
   'benefits.maintenance.decisionDate': '实际或拟定决定日',
   'benefits.maintenance.adultCouple':
     '比较家庭是否由两名年满 {age} 岁的伴侣组成，且除符合条件的受抚养子女外没有其他 dependants？',
@@ -736,7 +740,7 @@ export const zhCN = {
   'benefits.maintenance.premium.carer': '适用 carer premium 的照顾者人数',
   'benefits.maintenance.weeklyNetIncome': '当期可计每周净收入（£）',
   'benefits.maintenance.weeklyNetIncomeHint':
-    '填有证据的税后及扣除 National Insurance 后净收入。浮动收入按周平均，仅纳入有权且已实领的福利。申请人工作收入仅在其身处英国且有工作许可时计入。第三方资助一般不计。Appendix FM-SE 第 1(b) 段允许计入有凭证的前伴侣给付（包括合规的子女抚养费）、与本科或研究生学习或研究相关的生活补助或津贴，以及仍与申请人在英国同住、按 Appendix FM 继续计入财务要求的已成年的受抚养子女收入。符合条件的现金赠与填入合规储蓄。周等值向下舍入至便士。',
+    '填有证据的税后及扣除 National Insurance 后净收入。浮动收入按周平均，仅纳入有权且已实领的福利。申请人工作收入仅在其身处英国且有工作许可时计入。第三方资助一般不计。Appendix FM-SE 第 1(b) 段允许计入有凭证的前伴侣给付（包括合规的子女抚养费）、与本科或研究生学习或研究相关的生活补助或津贴，以及仍与申请人在英国同住、按 Appendix FM 继续计入财务要求的已成年的受抚养子女收入。已获授但尚未开始支付的合规学习补助或津贴，可按 Appendix FM-SE 第 10(g) 和 20(f) 段，将年度金额视为在递交前 {lookbackMonths} 个月内已收到。发放方须证明年度金额、在递交后 {startMonths} 个月内开始支付，并从递交日或开始支付之日起至少支付 {minPaymentMonths} 个月或一个完整学年。学生贷款不计。符合条件的现金赠与填入合规储蓄。周等值向下舍入至便士。',
   'benefits.maintenance.cashSavings': '可计为供养资金的合规现金储蓄（£）',
   'benefits.maintenance.cashSavingsHint':
     '按 Appendix FM-SE 第 11 和 11A 段取有凭证的合规金额。不依赖储蓄时填 0。',
@@ -746,13 +750,11 @@ export const zhCN = {
   'benefits.maintenance.weeklyCouncilTax': '每周 Council Tax（£）',
   'benefits.maintenance.weeklyCouncilTaxHint':
     '按有凭证的应缴额填周等值并向下舍入至便士。无需缴纳填 0。',
-  'benefits.maintenance.evidence': '能否提供本次申请所需的指定福利和财务证据？',
+  'benefits.maintenance.evidence':
+    '能否提供本次申请采用充分供养口径所需的指定福利和财务证据？',
   'benefits.maintenance.evidenceHint':
     '核对载明当前金额的官方福利证明、申请前 {months} 个月内显示入账的银行账单，以及收入、储蓄和住房成本所需的证据。确认无法满足证据要求时选「否」。',
   'benefits.maintenance.accommodation': '能否证明住宿满足要求？',
-  'benefits.maintenance.accommodationTitle': '定居申请的住宿要求',
-  'benefits.maintenance.accommodationIntro':
-    '请为 {date} 模拟递交的申请填写住宿情况。达到财务门槛后仍须满足住宿要求。',
   'benefits.maintenance.accommodationHint':
     '家庭须合法拥有或居住，享有所需空间的专用权，并能在不依赖 public funds 的情况下获得合规住宿。住房须满足拥挤及公共卫生规定。仍待核对是否合规或是否有例外时可留空。',
   'benefits.maintenance.moneyError': '请填大于或等于 0 的金额，最多两位小数。',

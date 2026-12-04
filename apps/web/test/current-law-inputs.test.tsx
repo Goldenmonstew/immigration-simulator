@@ -3,10 +3,17 @@ import * as React from 'react';
 import { expect, test, vi } from 'vitest';
 import * as engine from '@uk-immigration/engine';
 import SimulatePage from '../app/uk/simulate/page';
+import type { FormKit } from '../app/uk/simulate/form-kit';
+import { BenefitsStep } from '../app/uk/simulate/steps/benefits';
+import { DateStep } from '../app/uk/simulate/steps/date';
+import { FamilyMaintenanceFields } from '../app/uk/simulate/steps/family-maintenance';
+import { IncomeStep } from '../app/uk/simulate/steps/income';
+import { RelationshipsStep } from '../app/uk/simulate/steps/relationships';
 import { ResultView } from './uk-result-views';
 import { en } from '../i18n/en';
 import { t } from '../i18n';
 import { LocaleContext } from '../i18n/locale';
+import { punct } from '../i18n/punctuation';
 import {
   activePersonDraft,
   createDraft,
@@ -289,6 +296,10 @@ test.each(['zh-CN', 'en'] as const)(
       [{ ...episodes[1], validTo: '2025-01-01' }],
       [{ ...episodes[1], validTo: '2025-01-01' }, episodes[0]],
       [episodes[1], { ...episodes[0], validFrom: '2025-01-01' }],
+      [
+        episodes[1],
+        { ...episodes[0], validFrom: '2025-01-01', validTo: '2025-12-31' },
+      ],
       [{ ...episodes[1], route: 'SKILLED_WORKER' as const }],
       [{ ...episodes[1], role: 'DEPENDANT' as const }],
       ...(['PARTNER_TEN_YEAR', 'PARENT', undefined] as const).map(
@@ -317,7 +328,7 @@ test.each(['zh-CN', 'en'] as const)(
             },
           });
           draft = draftReducer(draft, { type: 'step', step });
-          const applicable = index < 4;
+          const applicable = index < 5;
           const evaluate = vi.spyOn(engine, 'evaluate');
           const create = vi
             .spyOn(questionnaire, 'createDraft')
@@ -364,7 +375,7 @@ test.each(['zh-CN', 'en'] as const)(
 );
 
 test.each(['zh-CN', 'en'] as const)(
-  'family maintenance shows only relevant financial fields and translates premium errors in %s',
+  'family maintenance always asks for amounts and translates evidence and premium guidance in %s',
   (locale) => {
     const draft = { ...currentLawDraft(episodes[1]), step: 5 };
     draft.timeline.partnerSpecifiedBenefit = true;
@@ -389,16 +400,22 @@ test.each(['zh-CN', 'en'] as const)(
       );
     };
     try {
-      const ordinary = render();
-      expect(ordinary).toContain('id="family-maintenance-accommodation"');
-      expect(ordinary).not.toContain('id="family-maintenance-weeklyNetIncome"');
-      expect(validateStep(draft)).toEqual({});
-      draft.timeline.incomeYears = [];
       const maintenance = render();
+      expect(maintenance).toContain('id="family-maintenance-accommodation"');
+      expect(maintenance).not.toContain(
+        'id="family-maintenance-applicationDate"',
+      );
       expect(maintenance).toContain('id="family-maintenance-weeklyNetIncome"');
       expect(maintenance).toContain(
         locale === 'en' ? 'eligible child maintenance' : '合规的子女抚养费',
       );
+      expect(maintenance).toContain(
+        locale === 'en' ? 'paragraphs 10(g) and 20(f)' : '第 10(g) 和 20(f) 段',
+      );
+      expect(maintenance).toContain(
+        locale === 'en' ? 'within 3 months of applying' : '递交后 3 个月内',
+      );
+      expect(maintenance).not.toMatch(/\{\w+Months\}/);
       for (const tier of ['severeDisabilityLower', 'severeDisabilityHigher'])
         expect(validateStep(draft)[`family-maintenance-premium-${tier}`]).toBe(
           'benefits.maintenance.severeDisabilityError',
@@ -411,6 +428,285 @@ test.each(['zh-CN', 'en'] as const)(
     } finally {
       create.mockRestore();
       state.mockRestore();
+    }
+  },
+);
+
+const maintenanceAnswers = [
+  ['decisionDate', '2026-12-01'],
+  ['adultCoupleWithOnlyChildDependants', 'yes'],
+  ['dependentChildren', '1'],
+  ['premiumsConfirmed', 'yes'],
+  ['weeklyNetIncome', '250'],
+  ['cashSavings', '0'],
+  ['weeklyHousing', '0'],
+  ['weeklyCouncilTax', '0'],
+  ['evidence', 'yes'],
+  ['accommodation', 'yes'],
+] as const;
+
+test.each([
+  {
+    scenario: 'the final date enters the route',
+    principal: false,
+    expired: true,
+    stale: false,
+    child: false,
+    income: 10000,
+    expected: 'PASS',
+  },
+  {
+    scenario: 'the final date needs reconfirmation',
+    principal: false,
+    expired: false,
+    stale: true,
+    child: false,
+    income: 10000,
+    expected: 'PASS',
+  },
+  {
+    scenario: 'the final date needs principal applicant reconfirmation',
+    principal: true,
+    expired: false,
+    stale: true,
+    child: false,
+    income: 10000,
+    expected: 'PASS',
+  },
+  {
+    scenario: 'a child added after benefits raises the threshold',
+    principal: false,
+    expired: false,
+    stale: false,
+    child: true,
+    income: 19000,
+    expected: 'PASS',
+  },
+  {
+    scenario: 'ordinary income cannot override accommodation no',
+    principal: false,
+    expired: false,
+    stale: false,
+    child: false,
+    income: 40000,
+    expected: 'FAIL',
+  },
+])(
+  'family maintenance in questionnaire order: $scenario',
+  ({ principal, expired, stale, child, income, expected }) => {
+    let draft = currentLawDraft({
+      ...episodes[1],
+      validFrom: '2021-10-01',
+      validTo: expired ? '2026-10-02' : episodes[1].validTo,
+    });
+    if (principal) {
+      const main = draft.timeline;
+      draft = currentLawDraft({
+        ...episodes[0],
+        role: 'DEPENDANT',
+        dependantOf: 'PARTNER',
+      });
+      draft = {
+        ...draft,
+        principal: main,
+        principalScreening: draft.screening,
+        principalStep: 0,
+      };
+    }
+    const person = () => (principal ? draft.principal! : draft.timeline);
+    const prefix = (step: 'benefits' | 'date') =>
+      principal && step === 'date'
+        ? 'principal-family-maintenance'
+        : 'family-maintenance';
+    const originalDate = draft.simulationDate;
+    const filingDate = expired || stale ? '2026-10-01' : originalDate;
+    const dispatch: FormKit['dispatch'] = (action) => {
+      draft = draftReducer(draft, action);
+    };
+    const update: FormKit['update'] = (patch) =>
+      dispatch({ type: 'timeline', patch });
+    type Control = {
+      id?: string;
+      children?: React.ReactNode;
+      onClick?: () => void;
+      onChange?: (event: {
+        target: {
+          value: string;
+          valueAsNumber: number;
+          checked: boolean;
+          validity: { badInput: boolean };
+        };
+      }) => void;
+    };
+    const controls = new Map<string, Control>();
+    let reviewedOn: string | undefined;
+    const reviewState = vi.spyOn(React, 'useState');
+    const render = (step: 'income' | 'benefits' | 'relationships' | 'date') => {
+      const active = activePersonDraft(draft);
+      const form = {
+        t: (key: keyof typeof en) => t(key, 'en'),
+        locale: 'en',
+        p: punct('en'),
+        draft,
+        active,
+        timeline: active.timeline,
+        familyPartnerFiveYear: true,
+        dispatch,
+        update,
+        errors: validateStep(active),
+        fieldProps: (id: string) => ({
+          id,
+          'aria-invalid': undefined,
+          'aria-describedby': undefined,
+        }),
+        dateField: (id, _label, value, onChange) => (
+          <input
+            id={id}
+            value={value}
+            onChange={(event) => onChange(event.target.value)}
+          />
+        ),
+        amount: (value) => Number(value),
+        remove: () => <></>,
+      } satisfies Partial<FormKit> as unknown as FormKit;
+      controls.clear();
+      const collect = (node: React.ReactNode): React.ReactNode =>
+        React.Children.map(node, (item) => {
+          if (!React.isValidElement<Control>(item)) return item;
+          if (item.type === FamilyMaintenanceFields) {
+            reviewState.mockReturnValueOnce([
+              reviewedOn,
+              (next: unknown) => {
+                reviewedOn = next as string;
+              },
+            ]);
+            return collect(
+              FamilyMaintenanceFields(
+                item.props as Parameters<typeof FamilyMaintenanceFields>[0],
+              ),
+            );
+          }
+          if (item.props.id && item.props.onChange)
+            controls.set(item.props.id, item.props);
+          if (
+            item.type === 'button' &&
+            item.props.children === t('relationships.add', 'en')
+          )
+            controls.set('add-relationship', item.props);
+          return React.cloneElement(item, {}, collect(item.props.children));
+        });
+      function Probe() {
+        const Step = {
+          income: IncomeStep,
+          benefits: BenefitsStep,
+          relationships: RelationshipsStep,
+          date: DateStep,
+        }[step];
+        return collect(Step({ form }));
+      }
+      return renderToStaticMarkup(<Probe />);
+    };
+    const enter = (
+      step: Parameters<typeof render>[0],
+      id: string,
+      value: string,
+    ) => {
+      render(step);
+      const change = controls.get(id)?.onChange;
+      expect(change, id).toBeDefined();
+      change!({
+        target: {
+          value,
+          valueAsNumber: Number(value),
+          checked: value === 'yes',
+          validity: { badInput: false },
+        },
+      });
+    };
+    const fill = (step: 'benefits' | 'date') => {
+      for (const [field, value] of maintenanceAnswers)
+        enter(step, `${prefix(step)}-${field}`, value);
+    };
+    const financial = () =>
+      (principal
+        ? runPrincipalSimulation(draft, 'en')
+        : runSimulation(draft, 'en')
+      )?.byRuleSet['current-law-2026-11']?.rules.find(
+        ({ id }) => id === 'CL-FAMILY-FINANCIAL',
+      );
+    try {
+      dispatch({ type: 'step', step: 4 });
+      enter('income', '2025-26-earnings', String(income));
+      enter('income', '2025-26-partner', '');
+      expect(validateStep(activePersonDraft(draft))).toEqual({});
+      dispatch({ type: 'step', step: 5 });
+      enter('benefits', 'partner-specified-benefit', 'yes');
+      expect(
+        render('benefits').includes('id="family-maintenance-weeklyNetIncome"'),
+      ).toBe(!expired);
+      if (income === 40000) {
+        expect(financial()?.status).toBe('PASS');
+        enter('benefits', 'family-maintenance-accommodation', 'no');
+      } else if (!expired) {
+        fill('benefits');
+        expect(financial()?.status).toBe('PASS');
+        if (child) expect(financial()?.explanation).toContain('tax year');
+      }
+      expect(validateStep(activePersonDraft(draft))).toEqual({});
+      dispatch({ type: 'step', step: 6 });
+      if (child) {
+        render('relationships');
+        controls.get('add-relationship')!.onClick!();
+        enter('relationships', 'relationship-1-type', 'CHILD');
+        enter('relationships', 'relationship-1-status', 'OTHER');
+        expect(financial()?.explanation).toContain('Income Support');
+      }
+      dispatch({ type: 'step', step: 7 });
+      expect(validateStep(activePersonDraft(draft))).toEqual({});
+      if (principal) dispatch({ type: 'principal-return', completed: true });
+      dispatch({ type: 'step', step: 8 });
+      const saved = person().familyMaintenance;
+      enter('date', 'simulationDate', filingDate);
+      expect(person().familyMaintenance).toBe(saved);
+      expect(
+        render('date').includes(`id="${prefix('date')}-accommodation"`),
+      ).toBe(expired || stale);
+      if (expired || stale) {
+        expect(financial()?.status).toBe('UNKNOWN');
+        if (stale) {
+          expect(render('date')).toContain(
+            `The saved answers cover ${originalDate}`,
+          );
+          enter('date', `${prefix('date')}-accommodation`, 'yes');
+          expect(person().familyMaintenance).toMatchObject({
+            applicationDate: filingDate,
+            decisionDate: '2026-12-01',
+            weeklyNetIncome: 250,
+            evidence: undefined,
+            accommodation: true,
+          });
+          expect(financial()?.status).toBe('UNKNOWN');
+          enter('date', `${prefix('date')}-evidence`, 'yes');
+        } else {
+          enter('date', 'family-maintenance-decisionDate', '2026-09-30');
+          expect(validateStep(draft)['family-maintenance-decisionDate']).toBe(
+            'error.range',
+          );
+          fill('date');
+        }
+        expect(render('date')).toContain(
+          `These answers cover the application on ${filingDate}`,
+        );
+      }
+      expect(person().familyMaintenance?.applicationDate).toBe(filingDate);
+      expect(validateStep(activePersonDraft(draft))).toEqual({});
+      expect(financial()?.status).toBe(expected);
+      if (principal) {
+        expect(draft.principalCompleted).toBe(true);
+        expect(draft.timeline.familyMaintenance).toBeUndefined();
+      }
+    } finally {
+      reviewState.mockRestore();
     }
   },
 );

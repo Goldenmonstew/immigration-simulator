@@ -12,6 +12,13 @@ export const maintenanceBenefitBankStatementMonths = {
   source: { srcId: 'SRC-053', locator: '¶12(ii)' },
 };
 
+export const maintenanceStudyAwardTiming = {
+  startMonths: 3,
+  minPaymentMonths: 12,
+  lookbackMonths: 12,
+  source: { srcId: 'SRC-053', locator: '¶10(g), ¶20(f)' },
+};
+
 export const incomeSupportCoupleAdultAge = {
   value: 18,
   source: {

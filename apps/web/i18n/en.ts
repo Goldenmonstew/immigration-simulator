@@ -781,9 +781,14 @@ export const en: Record<keyof typeof zhCN, string> = {
     "My partner receives a benefit listed in E-LTRP.3.3(a) (such as Carer's Allowance, Personal Independence Payment, Disability Living Allowance or Attendance Allowance)",
   'benefits.maintenance.title': 'Adequate maintenance and accommodation',
   'benefits.maintenance.intro':
-    'The current simulated application date is {date}. Record evidence for the application date and household details for the Income Support comparison on the decision date. Leave uncertain answers blank.',
+    'Enter the financial and accommodation details for the application and the household details for the Income Support comparison on the decision date. Leave uncertain answers blank.',
   'benefits.maintenance.applicationDate':
-    'Application date these answers cover',
+    'These answers cover the application on {date}.',
+  'benefits.maintenance.proposedDate':
+    'New answers will apply to the application on {date}.',
+  'benefits.maintenance.reviewDate':
+    'The saved answers cover {date}. Review the amounts and decision date, and confirm the evidence and accommodation for the new application date.',
+  'benefits.maintenance.principal': 'Principal applicant',
   'benefits.maintenance.decisionDate': 'Actual or expected decision date',
   'benefits.maintenance.adultCouple':
     'Does the comparison household consist of two adults aged {age} or over with no dependants other than qualifying children?',
@@ -815,7 +820,7 @@ export const en: Record<keyof typeof zhCN, string> = {
   'benefits.maintenance.weeklyNetIncome':
     'Current qualifying weekly net income (£)',
   'benefits.maintenance.weeklyNetIncomeHint':
-    'Use evidenced income after tax and National Insurance. Average variable income and include only benefits currently received and due. Include applicant earnings only if they are in the UK with permission to work. Third-party support generally does not count. Appendix FM-SE paragraph 1(b) allows evidenced maintenance from a former partner, including eligible child maintenance, maintenance grants or stipends for undergraduate or postgraduate study or research, and income from an adult dependent child who still lives in the UK household and counts under Appendix FM. Enter eligible cash gifts under qualifying savings. Round weekly equivalents down to a penny.',
+    'Use evidenced income after tax and National Insurance. Average variable income and include only benefits currently received and due. Include applicant earnings only if they are in the UK with permission to work. Third-party support generally does not count. Appendix FM-SE paragraph 1(b) allows evidenced maintenance from a former partner, including eligible child maintenance, maintenance grants or stipends for undergraduate or postgraduate study or research, and income from an adult dependent child who still lives in the UK household and counts under Appendix FM. If an eligible study maintenance grant or stipend has been awarded but has yet to start, Appendix FM-SE paragraphs 10(g) and 20(f) allow you to count the annual award as if received in the {lookbackMonths} months before applying. The award documentation must confirm the annual amount, payment starting within {startMonths} months of applying, and payment for at least {minPaymentMonths} months or a full academic year from the application or payment start date. This applies to grants and stipends. Student loans are excluded. Enter eligible cash gifts under qualifying savings. Round weekly equivalents down to a penny.',
   'benefits.maintenance.cashSavings':
     'Qualifying cash savings for adequate maintenance (£)',
   'benefits.maintenance.cashSavingsHint':
@@ -827,14 +832,11 @@ export const en: Record<keyof typeof zhCN, string> = {
   'benefits.maintenance.weeklyCouncilTaxHint':
     'Use your evidenced weekly liability and round the weekly equivalent down to a penny. Enter 0 if nothing is due.',
   'benefits.maintenance.evidence':
-    'Can you provide the required benefit and financial evidence for this application?',
+    'Can you provide the required benefit and financial evidence for adequate maintenance on this application?',
   'benefits.maintenance.evidenceHint':
     'Check the official award letter with the current amount, a bank statement showing payment in the {months} months before application, and the specified evidence of income, savings and housing costs. Choose No only if the evidence requirement cannot be met.',
   'benefits.maintenance.accommodation':
     'Can you show that the accommodation meets the requirement?',
-  'benefits.maintenance.accommodationTitle': 'Accommodation for settlement',
-  'benefits.maintenance.accommodationIntro':
-    'Record the accommodation answer for the simulated application on {date}. Meeting the financial threshold does not remove the accommodation requirement.',
   'benefits.maintenance.accommodationHint':
     'The household must own or lawfully occupy the accommodation with exclusive use of the space it needs, without recourse to public funds. It must meet overcrowding and public health rules. Leave unsure if compliance or an exception still needs checking.',
   'benefits.maintenance.moneyError':

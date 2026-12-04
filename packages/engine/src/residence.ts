@@ -23,6 +23,24 @@ export function episodeOn(
     .sort((a, b) => (a.validFrom < b.validFrom ? 1 : -1))[0];
 }
 
+/**
+ * A further grant replaces the earlier permission (SRC-059): an earlier grant
+ * ends the day before a later one starts and does not resume after it
+ * (review33a-4).
+ */
+export function replaceSuperseded(timeline: PersonTimeline): PersonTimeline {
+  const episodes = timeline.episodes.map((e) => {
+    const next = timeline.episodes
+      .map((later) => later.validFrom)
+      .filter((from) => from > e.validFrom && from <= e.validTo)
+      .sort()[0];
+    return next ? { ...e, validTo: addDays(next, -1) } : e;
+  });
+  return episodes.every((e, i) => e === timeline.episodes[i])
+    ? timeline
+    : { ...timeline, episodes };
+}
+
 /** The person's settlement, if granted on or before `date`. */
 export function settledBy(
   timeline: PersonTimeline,

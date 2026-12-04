@@ -4,6 +4,7 @@ import {
   incomeSupportPremiums,
 } from '@uk-immigration/policy-data';
 import { textFor } from '../../rule';
+import { replaceSuperseded } from '../../residence';
 import type {
   FamilyMaintenanceAnswers,
   IsoDate,
@@ -13,22 +14,19 @@ import type {
 } from '../../types';
 import { onFamilyPartnerFiveYear } from './shared';
 
-export function usesFamilyMaintenance(
-  timeline: PersonTimeline,
-  date: IsoDate,
-): boolean {
-  return (
-    timeline.partnerSpecifiedBenefit === true &&
-    onFamilyPartnerFiveYear(timeline, date)
-  );
-}
-
-export function familyMaintenanceForDate(
+export function familyMaintenanceFields(
   timeline: PersonTimeline,
   date: IsoDate,
 ) {
+  const applies =
+    timeline.partnerSpecifiedBenefit === true &&
+    onFamilyPartnerFiveYear(replaceSuperseded(timeline), date);
   const answers = timeline.familyMaintenance;
-  return answers?.applicationDate === date ? answers : undefined;
+  return {
+    applies,
+    confirmed:
+      applies && answers?.applicationDate === date ? answers : undefined,
+  };
 }
 
 // SRC-781 and SRC-782, Schedule 3, Income Support Schedule 2
@@ -60,13 +58,13 @@ const money = (pence: number) => `£${(pence / 100).toFixed(2)}`;
 
 /** Appendix FM settlement using the specified-benefit alternative. */
 export function familyMaintenance(
-  ctx: Pick<RuleContext, 'timeline' | 'simulationDate' | 'locale'>,
+  ctx: Pick<RuleContext, 'simulationDate' | 'locale'>,
   benefitBasis: string,
-): RuleResult {
+  answers: FamilyMaintenanceAnswers | undefined,
+): { result: RuleResult; usedAnswers?: FamilyMaintenanceAnswers } {
+  if (answers) return assessDatedFamilyMaintenance(answers, ctx);
   const L = textFor(ctx);
-  const answers = familyMaintenanceForDate(ctx.timeline, ctx.simulationDate);
-  if (answers) return assessDatedFamilyMaintenance(answers, ctx).result;
-  return {
+  const result: RuleResult = {
     status: 'UNKNOWN',
     explanation: L(
       `伴侣申报领取指定福利（${benefitBasis}、E-LTRP.3.3(b)）。请为本次模拟递交日填写供养与住宿资料。`,
@@ -75,9 +73,10 @@ export function familyMaintenance(
     pendingDetails: ['PD-075'],
     sources,
   };
+  return { result };
 }
 
-export function assessDatedFamilyMaintenance(
+function assessDatedFamilyMaintenance(
   answers: FamilyMaintenanceAnswers,
   ctx: Pick<RuleContext, 'locale' | 'simulationDate'>,
 ): { result: RuleResult; usedAnswers: FamilyMaintenanceAnswers } {

@@ -810,10 +810,17 @@ function assessCurrentLaw(
         };
   };
   const rulesAtFiling = (ids: RuleId[], date: IsoDate) => {
+    const timeline = timelineAtFiling(ctx.timeline, date);
     const filing = {
       ...ctx,
       simulationDate: date,
-      timeline: earningsAtFiling(timelineAtFiling(ctx.timeline, date), date),
+      // A projected filing cannot reuse the questionnaire's dated confirmations.
+      timeline: earningsAtFiling(
+        date === ctx.simulationDate || !timeline.familyMaintenance
+          ? timeline
+          : { ...timeline, familyMaintenance: undefined },
+        date,
+      ),
     };
     return ids.map((id) =>
       runRule(
