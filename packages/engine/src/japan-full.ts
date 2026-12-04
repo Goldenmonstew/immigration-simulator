@@ -82,7 +82,11 @@ function discrepancy(
   };
 }
 
-function tripConflicts(trip: JpTrip, routes: JpFullReentryRequest[]) {
+// Answers recorded differently for the same trip in the history and its routes.
+export function japanTripConflicts(
+  trip: JpTrip,
+  routes: JpFullReentryRequest[],
+) {
   const conflicts: JpTripConflict[] = [];
   for (const [historyKey, routeKey] of japanTripAnswerFields) {
     const answers = [
@@ -140,7 +144,7 @@ export function evaluateJapanFull(
     const matches = itineraries.reentry.filter((route) =>
       sameJapanTrip(trip, route),
     );
-    const conflicts = tripConflicts(trip, matches);
+    const conflicts = japanTripConflicts(trip, matches);
     // SRC-110 art. 20(6), SRC-116 Q61: a pending decision date is unknown.
     if (trip.stayExpiry && trip.renewalPending && !trip.renewalDecisionOn)
       trip.renewalDecisionOn = null;

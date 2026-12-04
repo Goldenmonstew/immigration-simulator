@@ -2108,3 +2108,17 @@
 | 2844 | 审核修正（review194-1）：问卷的 premium 项数上限只在供养分支实际参与评估时校验，与引擎和分享过滤共用 `usesMaintenance`。普通财务口径已达标时，福利步骤与日期步骤都不再因项数阻止继续，分享仍只带递交日与住宿答案。severe disability 高低两档的既有校验不变。 | 英国问卷校验、Web 回归、PD-621 |
 | 2845 | 第 1 轮收尾：按统筹归档的 SRC-811 快照（Income Support Regulations Schedule 2 时点版）复核 para. 3(1)、paras. 5–6、14ZA(1) 与 Part IV para. 15，原文与此前在线核对一致；SRC-811 改为 `archived` 并登记文件名与 SHA-256，标题中的 para. 15 改标为 Part IV。删去一级来源表 SRC-810 与 SRC-805 之间的空行，SRC-805–809 回到表格内。 | 来源登记、任务 194 报告 |
 | 2846 | 第 1 轮收尾：severe disability 高低两档同填的问卷校验与项数上限共用 `usesMaintenance`，普通财务口径已达标时福利步骤与日期步骤都不再阻止继续，供养参与评估时照旧报错并返回 `UNKNOWN`。premiums 中英提示改为说明计算已按 SRC-811 Schedule 2 paras. 5–6 处理叠加，只注明 para. 6(2) 是否涵盖子女一项仍待确认（PD-640）。改写主线回归，补中英、本机草稿、`#s` 与 `#draft` 回归。 | 英国问卷校验与双语提示、Web 回归、PD-621、PD-640、任务 194 报告 |
+## 2026-12-04 任务 196
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 2870 | 取消永住使新冠特例组不再参与评估时，同趟答项已确认许可届满并持有效签证返日、重新上陆日留空的行程，把本趟返日写为显式重新上陆日；本机草稿读到同样状态时同样补足。保留归化时，归化及同趟再入国路径的结论和 `#s`／`#draft` 回读在取消前后一致，重选永住后结论还原。 | `apps/web/lib/japan-draft.ts`、`apps/web/app/japan/simulate/page.tsx`、`packages/engine/src/index.ts`、`apps/web/test/japan-questionnaire.test.tsx` |
+| 2871 | 新冠特例组提示凭原许可在届满前返日可留空（中英）；特例组未答或只填日期、原许可未失效的行程，永住连续在留不再附 SRC-805 及随附来源，状态与最早日期不变。 | `packages/engine/src/japan.ts`、`apps/web/{i18n/countries/japan-form.ts,lib/japan-fields.ts,app/japan/simulate/evidence-fields.tsx}`、引擎与 Web 测试、任务 196 报告 |
+| 2872 | 统筹决定（任务 196 问题 3）：未选永住、特例组隐藏时，用户在行程历史或同趟再入国路线清空或改动重新上陆日，即丢弃该趟隐藏的新冠答项；读取本机草稿不再补回，重新选回永住时特例组为空白待答。 | `apps/web/lib/japan-draft.ts`、`apps/web/app/japan/simulate/page.tsx`、`apps/web/test/japan-questionnaire.test.tsx`、任务 196 报告 |
+## 2026-12-04 任务 195
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 2860 | 10998 例外题的空字符串按 10949 例外题的方式拒收，`#s`、`#draft` 链接与本机草稿一致；问卷从未写入该空值，4,032 组主线旧草稿与链接的回读结果不变。 | `apps/web/lib/united-states-fields.ts`、`apps/web/test/united-states.test.tsx`、任务 195 报告 |
+| 2873 | 审核修正（review196-1 风险 1）：再入国步骤改动重新上陆日时，按编辑前的路线记录定位同趟行程并丢弃其隐藏的新冠答项；旧草稿里只靠重新上陆日与行程匹配的路线清空该日后，读取本机草稿不再补回。 | `apps/web/app/japan/simulate/page.tsx`、`apps/web/test/japan-questionnaire.test.tsx` |
+| 2874 | 审核修正（review196-1 风险 2）：取消永住补足重新上陆日前复用引擎的同趟答项冲突判断（导出 `japanTripConflicts`），冲突时不写入；报告补记风险 2 后半、风险 3 及路线评估后才发现的许可效力冲突为已知限制。 | `packages/engine/src/{index,japan-full}.ts`、`apps/web/lib/japan-draft.ts`、`apps/web/test/japan-questionnaire.test.tsx`、任务 196 报告 |

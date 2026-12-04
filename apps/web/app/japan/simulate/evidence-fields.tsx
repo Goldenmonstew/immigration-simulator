@@ -169,6 +169,7 @@ function Question({
     return (
       <fieldset className={form.entry}>
         <legend>{label}</legend>
+        {hint && <p className={form.hint}>{hint}</p>}
         {field.fields.some((child) => child.required) && (
           <p className={form.hint}>{t('jp.form.optionalGroup')}</p>
         )}
