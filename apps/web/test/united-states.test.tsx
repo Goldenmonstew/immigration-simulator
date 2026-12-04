@@ -3442,7 +3442,7 @@ test('historical 10949 answers round-trip and stay separate from the 10998 answe
   );
   for (const [draft, versions] of [
     [beforeStart, []],
-    [undatedBeforeStart, ['entrySuspension10949']],
+    [undatedBeforeStart, ['entrySuspension10949', 'entrySuspension']],
     [before, ['entrySuspension10949']],
     [undated, ['entrySuspension10949', 'entrySuspension']],
     [after, ['entrySuspension']],
@@ -3503,6 +3503,66 @@ test('historical 10949 answers round-trip and stay separate from the 10998 answe
     expect(decodeDraft(us, encodeDraft(us, malformed))).toBeUndefined();
   }
 });
+
+test.each([
+  [undefined, false, true, 'no-exception', 'UNKNOWN'],
+  ['2025-06-08', undefined, undefined, undefined, 'MET'],
+  ['2025-12-31', false, undefined, undefined, 'MET'],
+  ['2026-01-02', undefined, true, 'no-exception', 'NOT_MET'],
+] as const)(
+  'Senegal consular visa questions and share readback at issuance date %s',
+  (visaDecisionOn, earlierCovered, laterCovered, laterException, status) => {
+    // SRC-280 §5(k) lists Senegal; SRC-281 §§2–3 do not.
+    const draft = immigrantDraft(
+      'US-FAMILY',
+      {
+        process: 'consular',
+        visaDecisionOn,
+        entrySuspension10949Covered: false,
+        entrySuspension10949Exception: 'exception-applies',
+        entrySuspensionCovered: true,
+        entrySuspensionException: 'no-exception',
+      },
+      { simulationDate: '2025-06-05' },
+    );
+    const fields = processFields.filter(({ name }) =>
+      name.startsWith('entrySuspension'),
+    );
+    const html = render(
+      <UsFields
+        fields={fields}
+        values={draft.admission!}
+        draft={draft}
+        prefix="us-admission"
+        errors={{}}
+        change={() => {}}
+      />,
+      'en',
+    );
+    const linked = decodeDraft(us, encodeDraft(us, draft))!;
+    for (const [field, answer] of [
+      ['entrySuspension10949Covered', earlierCovered],
+      ['entrySuspension10949Exception', undefined],
+      ['entrySuspensionCovered', laterCovered],
+      ['entrySuspensionException', laterException],
+    ] as const) {
+      expect(html.includes(`id="us-admission-${field}"`)).toBe(
+        answer !== undefined,
+      );
+      expect(linked.admission?.[field]).toBe(answer);
+    }
+    expect(us.decodeDraft(draft)?.admission).toMatchObject({
+      entrySuspension10949Exception: 'exception-applies',
+      entrySuspensionException: 'no-exception',
+    });
+    const check = (input: UsDraft) =>
+      pathwayOf(input, 'en').checks.find(
+        ({ id }) => id === 'US-ENTRY-SUSPENSION',
+      );
+    expect(check(linked)?.status).toBe(status);
+    expect(check(linked)).toEqual(check(draft));
+  },
+);
 
 test('historical 212(e) links retain dated stage evidence and reject invalid choices', () => {
   const draft = immigrantDraft(

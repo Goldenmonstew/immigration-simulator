@@ -9458,23 +9458,38 @@ describe('task 147 Proclamation 10998 entry suspension', () => {
     },
   );
 
-  test.each([
+  const earlierProclamationCases = [
     [false, 'no-exception', 'MET'],
     [undefined, 'exception-applies', 'UNKNOWN'],
     ...exceptionCases.map(
       ([exception, status]) => [true, exception, status] as const,
     ),
     [true, 'national-interest-pending', 'UNKNOWN'],
-  ] as const)(
-    'an undated issuance considers both sides of the 10949 start (%s / %s)',
-    (coveredBy10949, exception, duringStatus) => {
+  ] as const;
+  const laterProclamationCases = [
+    [false, 'no-exception', 'MET'],
+    [undefined, 'exception-applies', 'UNKNOWN'],
+    ...exceptionCases.map(
+      ([exception, status]) => [true, exception, status] as const,
+    ),
+  ] as const;
+  test.each(
+    earlierProclamationCases.flatMap((earlier) =>
+      laterProclamationCases.map((later) => ({ earlier, later })),
+    ),
+  )(
+    'an undated issuance before 10949 considers all periods ($earlier / $later)',
+    ({ earlier, later }) => {
+      const [coveredBy10949, earlierException, earlierStatus] = earlier;
+      const [coveredBy10998, laterException, laterStatus] = later;
       const request = {
         ...covered({
           interviewOn: '2025-06-06',
           decisionOn: undefined,
           entrySuspension10949Covered: coveredBy10949,
-          entrySuspension10949Exception: exception,
-          entrySuspensionException: 'no-exception',
+          entrySuspension10949Exception: earlierException,
+          entrySuspensionCovered: coveredBy10998,
+          entrySuspensionException: laterException,
         }),
         simulationDate: '2025-06-05',
         locale: 'en' as const,
@@ -9488,16 +9503,32 @@ describe('task 147 Proclamation 10998 entry suspension', () => {
         status: 'MET',
         applicable: false,
       });
-      const during = on('2025-06-09');
-      expect(during.status).toBe(duringStatus);
+      const first = on('2025-06-09');
+      const next = on('2026-01-01');
+      expect(first.status).toBe(earlierStatus);
+      expect(next.status).toBe(laterStatus);
       const check = suspension(request)!;
-      expect(check.status).toBe(duringStatus === 'MET' ? 'MET' : 'UNKNOWN');
+      const allMet = earlierStatus === 'MET' && laterStatus === 'MET';
+      expect(check.status).toBe(allMet ? 'MET' : 'UNKNOWN');
       expect(check.filingStatus).toBe('NOT_APPLICABLE');
-      if (duringStatus === 'MET') expect(check.pendingDetails).toBeUndefined();
-      else expect(check.pendingDetails).toContain('PD-236');
+      expect(check.pendingDetails).toEqual(
+        allMet
+          ? undefined
+          : earlierStatus === 'UNKNOWN'
+            ? ['PD-236', 'PD-630']
+            : ['PD-236'],
+      );
       expect(check.explanation).toContain('before 2025-06-09');
       expect(check.explanation).toContain('on or after 2025-06-09');
-      expect(check.explanation).toContain(during.explanation);
+      expect(check.explanation).toContain('before 2026-01-01 (10949)');
+      expect(check.explanation).toContain('on or after 2026-01-01 (10998)');
+      expect(check.explanation).toContain(first.explanation);
+      expect(check.explanation).toContain(next.explanation);
+      expect(check.sources.map(({ srcId }) => srcId)).toEqual([
+        'SRC-281',
+        'SRC-311',
+        'SRC-280',
+      ]);
     },
   );
 

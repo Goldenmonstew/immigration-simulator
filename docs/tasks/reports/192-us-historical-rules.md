@@ -123,3 +123,25 @@
 
 - 签发日期未定且下界早于 10949 时，本轮比较无公告限制与 10949 两个阶段。跨至 10998 的条件由下界落在 10949 期间或填入对应签发日期时的评估覆盖。
 - 按既定设计，历史 212(e) 证据随链接带确认日期，日期改动后由引擎核对绑定。缺少 J 身份日期时，技能清单答项及部分豁免服务答项仍可填写和分享，相应事由或豁免资格需补齐身份日期后核实。多元化移民过渡例外仍按 PD-526 登记为覆盖限制。
+
+## 审核修正（review192-3）
+
+### 1. 做了什么
+
+- **建议的 commit `Fix: 按全部可能签发时段评估美国入境公告（review192-3）`**。文件为 `packages/engine/src/united-states-full/admission.ts`、`packages/engine/test/united-states-full.test.ts`、`apps/web/test/united-states.test.tsx`、`docs/pending-details.md`、`docs/tasks/reports/192-us-historical-rules.md`、`PROGRESS.md` 第 2810 条。
+- 问卷、分享与引擎共用时段判断。签发日期留空时，从最早可能签发日评估到最后一个已登记的版本，可同时覆盖无公告、10949 和 10998。各时段的结论明确且一致时采用该结论，结论不一致或缺证据时为 `UNKNOWN`，说明列出各时段条件。填入签发日期时沿用单时段判断。PD-236 已同步更新。依据 SRC-281 §8 p8、SRC-280 §6(c) p11、§10 p12，塞内加尔依据 SRC-280 §5(k) p9。 [10949 生效条款](https://www.govinfo.gov/content/pkg/FR-2025-06-10/pdf/2025-10669.pdf#page=8) · [10998 生效条款](https://www.govinfo.gov/content/pkg/FR-2025-12-19/pdf/2025-23570.pdf#page=12) · [塞内加尔条款](https://www.govinfo.gov/content/pkg/FR-2025-12-19/pdf/2025-23570.pdf#page=9)
+
+### 2. 怎么验证的
+
+- `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 通过，共 12,990 项测试通过，1 项按套件配置跳过。`pnpm build` 通过，生成 84 个静态页面。`git diff --check` 和 `node scripts/check-sensitive.mjs --all` 通过。
+- 修复前复现了 10998 答项漏显。修复后，公告引擎定向测试通过 85 项，覆盖缺答、明确排除、例外和跨时段汇总。美国 Web 测试通过 171 项。塞内加尔个案回读在签发日留空、10949 期间签发、10998 生效后签发且无例外时分别为 `UNKNOWN`、`MET`、`NOT_MET`。明确在首份公告前签发的场景也通过。
+- 用 `origin/main`（`1d5f9c96`）生成 66 组旧草稿和分享链接，经 Vitest 在当前版本以中英文回放 264 次。45 组完整结果一致。另 15 组排除入境公告检查及其核准汇总，6 组排除历史 212(e) 检查及其相关汇总，其余结果一致。
+- 本轮沿用 SRC-280 和 SRC-281 的 Federal Register PDF，已核对两份 SHA-256 与登记一致。
+
+### 3. 没做或没验证的
+
+- Git 暂存、提交及浏览器 e2e 由统筹执行。
+
+### 4. 发现与建议
+
+- 历史 212(e) 证据按任务 189 的设计随链接带上绑定日期。日期不符而缺少有效证据时为 `UNKNOWN`，改回原日期即可按原证据评估。

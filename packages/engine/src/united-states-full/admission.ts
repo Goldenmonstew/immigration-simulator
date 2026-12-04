@@ -777,30 +777,44 @@ export function entrySuspensionDate(request: NvcDates): IsoDate {
   );
 }
 
-type EntrySuspensionVersion = 'entrySuspension10949' | 'entrySuspension';
+// Keep the registered versions in effective-date order (SRC-281 §8;
+// SRC-280 §§6(c), 10). Before the first version, no proclamation applies.
+const entrySuspensionVersionKeys = [
+  'entrySuspension10949',
+  'entrySuspension',
+] as const;
+type EntrySuspensionVersion = (typeof entrySuspensionVersionKeys)[number];
+const entrySuspensionTimeline = [undefined, ...entrySuspensionVersionKeys].map(
+  (version) => ({ version, from: version && v[version].value.effective }),
+);
+
+function entrySuspensionPeriods(request: NvcDates) {
+  const earliest = entrySuspensionDate(request);
+  // A supplied decision date keeps the existing single-date assessment.
+  const latest = request.admission?.decisionOn ? earliest : undefined;
+  return entrySuspensionTimeline.flatMap(({ version, from }, index) => {
+    const until = entrySuspensionTimeline[index + 1]?.from;
+    if ((until && earliest >= until) || (latest && from && latest < from))
+      return [];
+    return [{ version, from, until }];
+  });
+}
 
 export function entrySuspensionVersions(
   request: NvcDates,
 ): EntrySuspensionVersion[] {
-  const on = entrySuspensionDate(request);
-  if (on >= v.entrySuspension.value.effective) return ['entrySuspension'];
-  // SRC-281 §8: with no issuance date, a pre-10949 lower bound can
-  // still lead to issuance under 10949.
-  if (on < v.entrySuspension10949.value.effective)
-    return request.admission?.decisionOn ? [] : ['entrySuspension10949'];
-  // SRC-280 §§6(c), 10: a lower bound in the 10949 window does not
-  // rule out issuance under 10998 when the decision date is still open.
-  return request.admission?.decisionOn
-    ? ['entrySuspension10949']
-    : ['entrySuspension10949', 'entrySuspension'];
+  return entrySuspensionPeriods(request).flatMap(({ version }) =>
+    version ? [version] : [],
+  );
 }
 
 function entrySuspensionCheck(request: UsFullRequest) {
   const check = checksFor(request);
   const a = request.admission;
   const { effective } = v.entrySuspension.value;
-  const [version, later] = entrySuspensionVersions(request);
-  if (!version)
+  const periods = entrySuspensionPeriods(request);
+  const [{ version }] = periods;
+  if (!version && periods.length === 1)
     return {
       ...check(
         'ENTRY-SUSPENSION',
@@ -817,56 +831,65 @@ function entrySuspensionCheck(request: UsFullRequest) {
       ),
       applicable: false,
     };
-  const first = entrySuspensionUnder(a, version);
-  if (!later) {
+  if (version && periods.length === 1) {
     const { proclamation } = v[version].value;
-    const firstEffective = v.entrySuspension10949.value.effective;
-    if (entrySuspensionDate(request) < firstEffective) {
-      return check(
-        'ENTRY-SUSPENSION',
-        `公告入境暂停（Proclamation ${proclamation}）`,
-        `Entry suspension under Proclamation ${proclamation}`,
-        first.answer === true ? true : undefined,
-        s[version],
-        first.pending ? ['PD-236', first.pending] : 'PD-236',
-        [
-          `签发日期待定。若在 ${firstEffective} 前签发，则不受这两份公告限制。若在 ${firstEffective} 当日或之后、10949 适用期间签发，${first.detail[0]}`,
-          `The visa issuance date is unknown. If issued before ${firstEffective}, neither proclamation restricts issuance. If issued on or after ${firstEffective} while 10949 applies, the following applies. ${first.detail[1]}`,
-        ],
-        'NOT_APPLICABLE',
-      );
-    }
+    const { answer, pending, detail } = entrySuspensionUnder(a, version);
     return check(
       'ENTRY-SUSPENSION',
       `公告入境暂停（Proclamation ${proclamation}）`,
       `Entry suspension under Proclamation ${proclamation}`,
-      first.answer,
+      answer,
       s[version],
-      first.pending,
-      first.detail,
+      pending,
+      detail,
       'NOT_APPLICABLE',
     );
   }
-  const next = entrySuspensionUnder(a, later);
+  const results = periods.map(({ version, from, until }) => {
+    if (!version) {
+      return {
+        answer: true,
+        detail: [
+          `若在 ${until} 前签发，公告不限制签发。`,
+          `If issued before ${until}, no proclamation restricts issuance.`,
+        ],
+      };
+    }
+    const { proclamation } = v[version].value;
+    const { answer, pending, detail } = entrySuspensionUnder(a, version);
+    const endZh = until ? `且早于 ${until}` : '';
+    const endEn = until ? ` and before ${until}` : '';
+    return {
+      answer,
+      pending,
+      proclamation,
+      sources: s[version],
+      detail: [
+        `若在 ${from} 当日或之后${endZh}签发（${proclamation}），${detail[0]}`,
+        `If issued on or after ${from}${endEn} (${proclamation}), the following applies. ${detail[1]}`,
+      ],
+    };
+  });
+  const [{ answer }] = results;
+  const proclamations = results.flatMap(({ proclamation }) =>
+    proclamation ? [proclamation] : [],
+  );
+  const sources = results.flatMap(({ sources }) => sources ?? []);
   return check(
     'ENTRY-SUSPENSION',
-    '公告入境暂停（Proclamation 10949／10998）',
-    'Entry suspension under Proclamation 10949 or 10998',
-    first.answer === next.answer ? first.answer : undefined,
+    `公告入境暂停（Proclamation ${proclamations.join('／')}）`,
+    `Entry suspension under Proclamation ${proclamations.join(' or ')}`,
+    results.every((period) => period.answer === answer) ? answer : undefined,
+    sources.filter(
+      ({ srcId, locator }, index) =>
+        sources.findIndex(
+          (source) => source.srcId === srcId && source.locator === locator,
+        ) === index,
+    ),
+    ['PD-236', ...results.flatMap(({ pending }) => (pending ? [pending] : []))],
     [
-      ...s[version],
-      ...s[later].filter(
-        (nextSource) =>
-          !s[version].some(
-            ({ srcId, locator }) =>
-              srcId === nextSource.srcId && locator === nextSource.locator,
-          ),
-      ),
-    ],
-    ['PD-236', first.pending, next.pending].filter((id) => id !== undefined),
-    [
-      `签发日期待定。若在 ${effective} 前签发（10949），${first.detail[0]}若在 ${effective} 当日或之后签发（10998），${next.detail[0]}`,
-      `The visa issuance date is unknown. If issued before ${effective} (10949), the following applies. ${first.detail[1]} If issued on or after ${effective} (10998), the following applies. ${next.detail[1]}`,
+      `签发日期待定。${results.map(({ detail }) => detail[0]).join('')}`,
+      `The visa issuance date is unknown. ${results.map(({ detail }) => detail[1]).join(' ')}`,
     ],
     'NOT_APPLICABLE',
   );
