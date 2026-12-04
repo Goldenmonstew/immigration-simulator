@@ -5904,6 +5904,52 @@ test.each(comparedRemovals)(
   },
 );
 
+test.each(['deemed', 'permit'] as const)(
+  'Japan removing permanent residence, then naturalisation, keeps the %s compared return assessment',
+  (departure) => {
+    stubLocalStorage();
+    const route = departure === 'permit' ? 'ordinary' : 'deemed';
+    const id = `jp.reentry.${route}`;
+    let draft: JapanDraft = {
+      ...comparedReturnDraft(departure, false),
+      naturalisation: covidLandingDraft(departure).naturalisation,
+    };
+    const update = (patch: Partial<JapanDraft>) => {
+      draft = { ...draft, ...patch };
+    };
+    const { returned, covidReentry } = draft.trips[0];
+    const locales = ['en', 'zh-CN'] as const;
+    const before = locales.map((locale) => covidPathway(jp.run(draft, locale), id));
+    expect(returnContinuity(jp.run(draft, 'en'), id)).toBe('MET');
+    const unchanged = () =>
+      locales.forEach((locale, i) =>
+        expect(covidPathway(jp.run(draft, locale), id)).toEqual(before[i]),
+      );
+
+    // Naturalisation reads the landing written to the trip; the compared
+    // return still does not take it.
+    toggleRoute(draft, update, 'jp-route-pr-general', false);
+    expect(draft.trips[0].newLandingOn).toBe(returned);
+    expect(draft.reentry[0].newLandingOn).toBeUndefined();
+    unchanged();
+    const local = readBackJapanDraft(draft);
+    expect(local.trips[0].covidReentry).toEqual(covidReentry);
+    // The link carries the hidden answer that keeps the landing back.
+    const link = encodeDraft(jp, draft);
+    for (const prefix of ['#s=', '#draft=']) {
+      const linked = linkedResultDraft(jp, prefix + link)?.draft;
+      assert(linked);
+      expect(linked.trips[0].covidReentry).toEqual(covidReentry);
+    }
+
+    toggleRoute(draft, update, 'jp-route-nat-general', false);
+    expect(draft.reentry[0].newLandingOn).toBeUndefined();
+    expect(draft.reentry[0].stayExpiresOn).toBe('2022-01-15');
+    unchanged();
+    readBackRouteDraft(draft);
+  },
+);
+
 const sharedRouteLandings = (['deemed', 'permit'] as const).flatMap((departure) =>
   ['', '2022-03-20'].map((value) => [departure, value] as const),
 );

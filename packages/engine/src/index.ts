@@ -285,6 +285,7 @@ export {
 export {
   editJapanTripAnswer,
   isJapanReturnComparison,
+  japanCovidLandingWithheld,
   japanDepartureByRoute,
   japanTripAnswerFields,
   japanTripDeparture,

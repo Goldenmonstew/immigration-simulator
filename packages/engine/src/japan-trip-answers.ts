@@ -1,5 +1,5 @@
 import type { IsoDate } from './types';
-import type { JpTrip } from './japan';
+import { japanCovidVisaLandingOn, type JpTrip } from './japan';
 import type { JpFullReentryRequest } from './japan-full-reentry';
 
 export const japanDepartureByRoute = {
@@ -91,7 +91,11 @@ export function japanTripOccurrences(
   confirmation?: { route: JpFullReentryRequest; departed: boolean },
 ): JpItineraries {
   const routes = request.reentry ?? [];
-  const shared = shareJapanTripAnswers(request.trips, routes);
+  const shared = shareJapanTripAnswers(
+    request.trips,
+    routes,
+    request.simulationDate,
+  );
   const occurrences = new Map<string, JpTripOccurrence>();
   const occurrence = (
     departure?: IsoDate,
@@ -161,10 +165,38 @@ export const japanTripAnswerFields = [
   readonly [keyof JpTrip, keyof JpFullReentryRequest]
 >;
 
+/**
+ * SRC-805 p1: the landing the COVID concession infers belongs to the trip's
+ * own return. A route comparing a different return does not take it, also
+ * once the date is written to the trip.
+ */
+export function japanCovidLandingWithheld(
+  trip: JpTrip,
+  matches: JpFullReentryRequest[],
+  route: JpFullReentryRequest,
+  landing: unknown,
+  asOf: IsoDate,
+) {
+  if (
+    landing === undefined ||
+    !isJapanReturnComparison(route) ||
+    route.returnOn === trip.returned
+  )
+    return false;
+  const departure = japanTripDepartureConflict(trip, matches)
+    ? undefined
+    : japanTripDeparture(trip, matches);
+  return (
+    landing ===
+    japanCovidVisaLandingOn({ ...trip, departure, newLandingOn: undefined }, asOf)
+  );
+}
+
 /** Resolve agreed answers for display and assessment without modifying the entered records. */
 export function shareJapanTripAnswers<T extends JpFullReentryRequest>(
   trips: JpTrip[],
   routes: T[],
+  asOf: IsoDate,
 ) {
   const reentry = [...routes];
   const history = trips.map((trip) => {
@@ -183,7 +215,12 @@ export function shareJapanTripAnswers<T extends JpFullReentryRequest>(
       if (result[historyKey] !== answer)
         result = { ...result, [historyKey]: answer };
       for (const route of matches) {
-        if (route[travelKey] === answer) continue;
+        if (
+          route[travelKey] === answer ||
+          (historyKey === 'newLandingOn' &&
+            japanCovidLandingWithheld(trip, matches, route, answer, asOf))
+        )
+          continue;
         const i = routes.indexOf(route);
         reentry[i] = { ...reentry[i], [travelKey]: answer };
       }

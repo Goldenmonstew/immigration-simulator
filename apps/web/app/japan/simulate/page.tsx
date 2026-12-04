@@ -203,6 +203,7 @@ function JapanStep({ draft: stored, errors, update: save }: StepProps) {
   const { trips, reentry } = shareJapanTripAnswers(
     active.trips,
     active.reentry,
+    draft.simulationDate,
   );
   const routes = { pr: pr.routes, nat: nat.routes, travel: active.reentry };
   const familyStay = japanFamilyStaySelected(draft);
