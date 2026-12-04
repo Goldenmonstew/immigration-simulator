@@ -695,6 +695,112 @@
           ]
         }
       }
+    },
+    {
+      "name": "golden-clicks",
+      "raw": {
+        "version": 1,
+        "step": 8,
+        "completed": true,
+        "simulationDate": "2026-06-01",
+        "screening": {
+          "criminality": "no",
+          "breach": "no",
+          "debt": "no"
+        },
+        "timeline": {
+          "dateOfBirth": "1992-04-10",
+          "nationality": "IND",
+          "episodes": [
+            {
+              "route": "SKILLED_WORKER",
+              "role": "MAIN",
+              "validFrom": "2021-06-01",
+              "validTo": "2027-05-31",
+              "socCode": "2136",
+              "salary": 52000
+            }
+          ],
+          "absences": [],
+          "incomeYears": [
+            {
+              "taxYear": "2021-22",
+              "earnings": 52000
+            },
+            {
+              "taxYear": "2022-23",
+              "earnings": 52000
+            },
+            {
+              "taxYear": "2023-24",
+              "earnings": 52000
+            },
+            {
+              "taxYear": "2024-25",
+              "earnings": 52000
+            },
+            {
+              "taxYear": "2025-26",
+              "earnings": 52000
+            }
+          ],
+          "benefits": [],
+          "relationships": [],
+          "criminalRecord": [],
+          "immigrationBreaches": [],
+          "english": {
+            "cefrLevel": "B2"
+          },
+          "lifeInTheUk": {
+            "passed": true
+          }
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoidWsiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo4LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0wNi0wMSIsInNjcmVlbmluZyI6eyJjcmltaW5hbGl0eSI6Im5vIiwiYnJlYWNoIjoibm8iLCJkZWJ0Ijoibm8ifSwidGltZWxpbmUiOnsiZGF0ZU9mQmlydGgiOiIxOTkyLTA0LTEwIiwibmF0aW9uYWxpdHkiOiJJTkQiLCJlcGlzb2RlcyI6W3sicm91dGUiOiJTS0lMTEVEX1dPUktFUiIsInJvbGUiOiJNQUlOIiwidmFsaWRGcm9tIjoiMjAyMS0wNi0wMSIsInZhbGlkVG8iOiIyMDI3LTA1LTMxIiwic29jQ29kZSI6IjIxMzYiLCJzYWxhcnkiOjUyMDAwfV0sImFic2VuY2VzIjpbXSwiaW5jb21lWWVhcnMiOlt7InRheFllYXIiOiIyMDIxLTIyIiwiZWFybmluZ3MiOjUyMDAwfSx7InRheFllYXIiOiIyMDIyLTIzIiwiZWFybmluZ3MiOjUyMDAwfSx7InRheFllYXIiOiIyMDIzLTI0IiwiZWFybmluZ3MiOjUyMDAwfSx7InRheFllYXIiOiIyMDI0LTI1IiwiZWFybmluZ3MiOjUyMDAwfSx7InRheFllYXIiOiIyMDI1LTI2IiwiZWFybmluZ3MiOjUyMDAwfV0sImJlbmVmaXRzIjpbXSwicmVsYXRpb25zaGlwcyI6W10sImNyaW1pbmFsUmVjb3JkIjpbXSwiaW1taWdyYXRpb25CcmVhY2hlcyI6W10sImVuZ2xpc2giOnsiY2VmckxldmVsIjoiQjIifSwibGlmZUluVGhlVWsiOnsicGFzc2VkIjp0cnVlfX19fQ",
+      "expected": {
+        "en": {
+          "fingerprint": "878ab016c5951db4dadea2ae954a4d034df1dc3431622a347473da961f43a9d8",
+          "statuses": [
+            "LIKELY_ELIGIBLE",
+            "2026-06-01",
+            "LIKELY_ELIGIBLE",
+            "2026-06-01"
+          ]
+        },
+        "zh-CN": {
+          "fingerprint": "d9f41192f0d0559c7e7de9887d45e99b51714c13bd668398623e05ed9b82fecf",
+          "statuses": [
+            "LIKELY_ELIGIBLE",
+            "2026-06-01",
+            "LIKELY_ELIGIBLE",
+            "2026-06-01"
+          ]
+        }
+      }
     }
-  ]
+  ],
+  "gameEnding": {
+    "link": "eyJjb3VudHJ5IjoidWsiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjowLCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAzNS0wMS0xNSIsInNjcmVlbmluZyI6eyJjcmltaW5hbGl0eSI6Im5vIiwiYnJlYWNoIjoibm8iLCJkZWJ0Ijoibm8ifSwidGltZWxpbmUiOnsiZGF0ZU9mQmlydGgiOiIxOTk1LTA4LTEyIiwibmF0aW9uYWxpdHkiOiJDSE4iLCJlcGlzb2RlcyI6W3sicm91dGUiOiJTS0lMTEVEX1dPUktFUiIsInJvbGUiOiJNQUlOIiwidmFsaWRGcm9tIjoiMjAyNC0wMS0xNSIsInZhbGlkVG8iOiIyMDI3LTAxLTE0Iiwic29jQ29kZSI6IjIxMzQiLCJzYWxhcnkiOjM4MDAwfSx7InJvdXRlIjoiU0tJTExFRF9XT1JLRVIiLCJyb2xlIjoiTUFJTiIsInZhbGlkRnJvbSI6IjIwMjctMDEtMTUiLCJ2YWxpZFRvIjoiMjAzMC0wMS0xNCIsInNvY0NvZGUiOiIyMTM0Iiwic2FsYXJ5IjozOTUyMH0seyJyb3V0ZSI6IlNLSUxMRURfV09SS0VSIiwicm9sZSI6Ik1BSU4iLCJ2YWxpZEZyb20iOiIyMDMwLTAxLTE1IiwidmFsaWRUbyI6IjIwMzEtMDQtMTQiLCJzb2NDb2RlIjoiMjEzNCIsInNhbGFyeSI6NDExMDF9LHsicm91dGUiOiJTS0lMTEVEX1dPUktFUiIsInJvbGUiOiJNQUlOIiwidmFsaWRGcm9tIjoiMjAzMS0wNC0xNSIsInZhbGlkVG8iOiIyMDM0LTA0LTE0Iiwic29jQ29kZSI6IjIxMzYiLCJzYWxhcnkiOjQ4MDAwfSx7InJvdXRlIjoiU0tJTExFRF9XT1JLRVIiLCJyb2xlIjoiTUFJTiIsInZhbGlkRnJvbSI6IjIwMzQtMDQtMTUiLCJ2YWxpZFRvIjoiMjAzNy0wNC0xNCIsInNvY0NvZGUiOiIyMTM2Iiwic2FsYXJ5Ijo0ODAwMH1dLCJhYnNlbmNlcyI6W3siZnJvbSI6IjIwMjUtMTAtMDUiLCJ0byI6IjIwMjUtMTAtMTQifSx7ImZyb20iOiIyMDI2LTAxLTA4IiwidG8iOiIyMDI2LTAxLTE0In0seyJmcm9tIjoiMjAyOS0wNi0xNSIsInRvIjoiMjAyOS0wNy0xNCJ9LHsiZnJvbSI6IjIwMzAtMDEtMDEiLCJ0byI6IjIwMzAtMDEtMTQifSx7ImZyb20iOiIyMDI5LTExLTE2IiwidG8iOiIyMDMwLTAxLTE0In0seyJmcm9tIjoiMjAzMS0xMi0xNyIsInRvIjoiMjAzMi0wNC0xNCJ9XSwiaW5jb21lWWVhcnMiOlt7InRheFllYXIiOiIyMDI3LTI4IiwiZWFybmluZ3MiOjM4MDAwfSx7InRheFllYXIiOiIyMDI4LTI5IiwiZWFybmluZ3MiOjM5NTIwfSx7InRheFllYXIiOiIyMDI5LTMwIiwiZWFybmluZ3MiOjM5NTIwfSx7InRheFllYXIiOiIyMDMwLTMxIiwiZWFybmluZ3MiOjQxMTAxfSx7InRheFllYXIiOiIyMDMxLTMyIiwiZWFybmluZ3MiOjU3MjAwfSx7InRheFllYXIiOiIyMDMyLTMzIiwiZWFybmluZ3MiOjU3MjAwfSx7InRheFllYXIiOiIyMDMzLTM0IiwiZWFybmluZ3MiOjQ4MDAwfV0sImJlbmVmaXRzIjpbXSwicmVsYXRpb25zaGlwcyI6W10sImVuZ2xpc2giOnsiY2VmckxldmVsIjoiQjEifSwiY3JpbWluYWxSZWNvcmQiOltdLCJpbW1pZ3JhdGlvbkJyZWFjaGVzIjpbXSwiZ292ZXJubWVudERlYnQiOnsib3V0c3RhbmRpbmciOmZhbHNlfX19fQ",
+    "expected": {
+      "en": {
+        "fingerprint": "b39f9a370413eee6c7ba11d7d52076ce516287a0116bb0cd993b44e95ccaa059",
+        "statuses": [
+          "LIKELY_NOT_ELIGIBLE",
+          null,
+          "LIKELY_NOT_ELIGIBLE",
+          null
+        ]
+      },
+      "zh-CN": {
+        "fingerprint": "264a0fd0e7a68f430da9a962e3544db0f94a3f55b5910b581c2781a4d19f0197",
+        "statuses": [
+          "LIKELY_NOT_ELIGIBLE",
+          null,
+          "LIKELY_NOT_ELIGIBLE",
+          null
+        ]
+      }
+    },
+    "saveFingerprint": "075d664c12dcb55692bf19cc5744ee85abdb9e394089dc233125ab487c512cfb"
+  }
 }

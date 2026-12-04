@@ -3981,5 +3981,6 @@ Details 列 C23（F2026C00596）。同日复取正文，SHA-256 与 SRC-209 快�
 
 - HC 813 的 Implementation（PDF 物理 pp. 4–5）规定 Part 6A 和 Appendix Skilled Worker 的相关更改于 2020-12-01 09:00 生效，保留此前申请依 2020-11-30 规则审理。SRC-050 §2 Introduction 确认 Skilled Worker 替代 Tier 2 (General)。因此，关闭日是新申请的截止点，早于截止的申请可能在随后获批。Row E 核对合格期内的 Tier 2 担保工作，合读 SRC-004 SW 21.1–21.2、SW 24.3 row E 与 SRC-008 CR 1.1。
 - SRC-004 SW 24.3 row E 所列的是合格期内实际受 Tier 2 (General) 担保的 SOC 2010 职业，须按该段许可及当时的担保记录确认。A–D 各行以 Row E 不适用为条件。Row E 适用时，以当前担保职业查表，依 SW 24.4(a) 和 SW 14.4 按担保工时折算 going rate。符合过渡条件时按 SW 14.5(c) 的职业对照选 going rate。其他情形查 SRC-017 Tables 2–5，其中 Table 2 将研发经理的历史 SOC 2010 `2150` 对应到 SOC 2020 `2161`，全额 going rate 为 £40,000。
+- SRC-004 SW 14.3–14.3A 与 SW 24.4(a) 规定一般薪资的每周 48 小时参考点及不均匀工时例外。SW 14.4(a)、(d) 以 37.5 小时为 ASHE going rate 的基准，并按全部实际担保工时折算，超过 48 小时仍全数计入。
 - SRC-004 SW 24.4(b) 及 SRC-050 §22.5 `#assessing-salary` 末段规定休假或递交前一个月内从适用休假复工时，采用担保方确认的复工薪资。
 - SRC-050 §22.5 同时要求审理时考虑休假低薪或零薪对 PAYE 记录的影响，向担保方核实休假日期，并在必要时查看更早的 PAYE 记录。支付周期问项按该口径提示。

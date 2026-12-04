@@ -17,7 +17,6 @@ function permit(extra: Partial<ImmigrationEpisode> = {}): ImmigrationEpisode {
     role: 'MAIN',
     validFrom: '2021-10-01',
     validTo: '2032-01-01',
-    retainedTier2Application: false,
     socCode: '2136',
     salary: 60000,
     ...extra,

@@ -157,3 +157,41 @@
 ### 4. 发现与设计说明
 
 - 沿用绑定递交日的薪资与子女照护答项随链接携带的设计。修正前后均复现一项既有限制。若改期使获批依据已确认的历史许可移出合格期，分享会省略该段不绑定日期的保留申请答案，同时保留绑定原日的薪资答案。从该链接改回原日需要重新核实获批依据，本机草稿仍有原确认。
+
+## 审核修正（review191-5）
+
+### 1. 做了什么
+
+**建议的 commit**
+
+`Fix: 分开筛查 Row E 一般薪资与 going rate（review191-5）`
+
+- 一般薪资和 going rate 分别比较 A–D 与 Row E。问卷和分享使用引擎的同一判断。过渡期后，已申报薪资低于 £25,000 时，一般薪资可照常判为 `FAIL`，going rate 仍按实际担保工时核对。已有保留申请确认时，其他许可上无须再读的答案留在本机草稿。依据 SRC-004 SW 14.3–14.5、SW 24.3 Row E、SW 24.4(a)，SRC-017 Tables 2–5 及 SRC-792 Implementation（PDF 物理 pp. 4–5）。
+- 撤回黄金用例、政策示例和通用测试夹具中因过度询问而补的否定答项。测试明确针对普通许可，且 Row E 仍可能影响结论时，保留该许可事实。重算评估基线和顾问审阅材料。未确认的实质差异仍进入对应检查，包括任务 169／175 的旧工签结果，以及政策示例 P45-B 的 going rate。P45-B 的一般薪资与整体结论照常判定。
+
+#### 涉及文件
+
+- `packages/engine/src/rules/current-law/{skilled-worker,skilled-worker-row-e}.ts`
+- `packages/engine/test/{aggregate,current-law,current-law-33b,residence-dates,skilled-worker-settlement-191}.test.ts`、`helpers.ts`、`golden/cases.ts`、`__snapshots__/{bilingual.test.ts.snap,golden-cases.json}`
+- `packages/policy-data/fixtures/{es-p19-individual-a-public-service,es-p31-individual-b-partner-arrives-later,es-p31-individual-e-dependant-at-25,es-p45-individual-c-care-worker-after-cutoff,p31-principal}.ts`
+- `apps/web/test/uk-sw-settlement-191.test.tsx`、`fixtures/uk-task191-main-inputs.json`、`__snapshots__/{source-page-links,task175-compat}.test.ts.snap`
+- `docs/{SOURCES,contracts,pending-details}.md`、`docs/review/adviser-packet.md`、`PROGRESS.md`（2785）及本报告
+
+### 2. 怎么验证的
+
+- 用点选用例的同一组答项在内存中走完 G-SW-5Y-ON-DAY。许可和递交日步骤均无新增问题，两个栏位均为「可能符合条件」，最早日期为 2026-06-01。表驱动覆盖 48 小时筛查参考点两侧和实际工时超过该参考点的情形。
+- 对 `2150 → 2161`、£24,000、每周 20 小时的个案，从问卷填答到分享回读。缺答为 `FAIL / UNKNOWN`，明确答否按 A–D 为 `FAIL / FAIL`，证据齐全按 Row E 为 `FAIL / PASS`，going rate 约 £21,333.33（SRC-017 Table 2，SRC-004 SW 14.4）。复核同一岗位 £30,000、每周 25 小时的前轮用例，并覆盖 £43,000、每周 40 小时的 going rate 由通过变失败。
+- 和 `origin/main`（`1d5f9c96`）生成的 13 组旧草稿与分享链接对照，核对规定的实质缺答及已过时的 Row E 未建模说明。重放该提交生成的 Skilled Worker 旧存档，分别从旧链接和重新导出的链接回读，双语结果一致，两项薪资检查均通过。定向 Web 验证 246 项通过，含旧存档重放和对比基线。
+- `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 通过，共 12,961 项通过、1 项跳过。
+- `pnpm build` 通过，生成 84 个静态页面。英国问卷、结果和政策页的 HTML 产物均已生成。
+- `git diff --check` 与 `node scripts/check-sensitive.mjs --all` 通过。
+- 核对 SRC-004、SRC-017、SRC-792 归档条文和 SHA-256。三份快照与登记一致。
+
+### 3. 没做或没验证的
+
+- 浏览器视觉验收、e2e 和 Git 提交由统筹执行。本轮复用来源快照。
+
+### 4. 发现与设计说明
+
+- 普通薪资足以通过时，缺 Row E 薪资证据的 ASHE going rate 筛查采用已申报薪资和 SW 14.3 的每周 48 小时参考点。普通薪资输入无法核对更长工时、扣减或支付周期。已有 Row E 证据时按 SW 14.4 使用全部实际担保工时，超过 48 小时仍全数计入。该筛查假设已记录于 PD-626。
+- 绑日期的薪资及子女照护答项随适用路径分享，评估核对绑定日期。改期使历史许可移出合格期时，分享会省略该段未绑定日期的保留申请答案，从链接改回原日须重新确认。原答项仍保留在本机草稿。

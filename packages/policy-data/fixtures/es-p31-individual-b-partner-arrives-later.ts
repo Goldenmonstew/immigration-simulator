@@ -24,7 +24,6 @@ export const esP31IndividualBPartnerArrivesLater: Fixture = {
         {
           route: 'SKILLED_WORKER',
           role: 'MAIN',
-          retainedTier2Application: false,
           validFrom: '2021-04-06',
           validTo: '2024-04-05',
           salary: 60000,
@@ -32,7 +31,6 @@ export const esP31IndividualBPartnerArrivesLater: Fixture = {
         {
           route: 'SKILLED_WORKER',
           role: 'MAIN',
-          retainedTier2Application: false,
           validFrom: '2024-04-06',
           validTo: '2027-04-05',
           salary: 60000,

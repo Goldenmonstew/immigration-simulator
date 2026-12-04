@@ -27,7 +27,6 @@ const sw = (
   role: 'MAIN',
   validFrom,
   validTo,
-  retainedTier2Application: false,
   socCode,
   salary,
 });
@@ -61,6 +60,13 @@ const swFiveYears = person({
   episodes: [sw('2021-06-01', '2024-05-31'), sw('2024-06-01', '2027-05-31')],
   incomeYears: years(2021, 2025, 52000),
 });
+
+// The old-salary cutoff cases concern ordinary Skilled Worker grants.
+const oldSalaryGrants = [
+  sw('2024-01-15', '2027-01-14', 41000, '2134'),
+  sw('2027-01-15', '2030-01-14', 41000, '2134'),
+  sw('2030-01-15', '2033-01-14', 41000, '2134'),
+].map((grant) => ({ ...grant, retainedTier2Application: false }));
 
 export const goldenCases: GoldenCase[] = [
   {
@@ -135,10 +141,7 @@ export const goldenCases: GoldenCase[] = [
       timeline: person({
         dateOfBirth: '1996-03-02',
         nationality: 'CHN',
-        episodes: [
-          sw('2024-01-15', '2027-01-14', 41000, '2134'),
-          sw('2027-01-15', '2030-01-14', 41000, '2134'),
-        ],
+        episodes: oldSalaryGrants.slice(0, 2),
         incomeYears: years(2024, 2028, 41000),
       }),
     },
@@ -152,11 +155,7 @@ export const goldenCases: GoldenCase[] = [
       timeline: person({
         dateOfBirth: '1996-03-02',
         nationality: 'CHN',
-        episodes: [
-          sw('2024-01-15', '2027-01-14', 41000, '2134'),
-          sw('2027-01-15', '2030-01-14', 41000, '2134'),
-          sw('2030-01-15', '2033-01-14', 41000, '2134'),
-        ],
+        episodes: oldSalaryGrants,
         incomeYears: years(2024, 2029, 41000),
       }),
     },
@@ -172,7 +171,7 @@ export const goldenCases: GoldenCase[] = [
         episodes: [
           sw('2021-09-01', '2024-08-31', 25000, '6135'),
           sw('2024-09-01', '2027-08-31', 25000, '6135'),
-        ],
+        ].map((grant) => ({ ...grant, retainedTier2Application: false })),
         incomeYears: years(2021, 2025, 25000),
       }),
     },
@@ -227,7 +226,10 @@ export const goldenCases: GoldenCase[] = [
             validFrom: '2021-09-15',
             validTo: '2023-09-14',
           },
-          sw('2023-09-15', '2028-09-14', 48000, '2134'),
+          {
+            ...sw('2023-09-15', '2028-09-14', 48000, '2134'),
+            retainedTier2Application: false,
+          },
         ],
         incomeYears: years(2023, 2025, 48000),
       }),

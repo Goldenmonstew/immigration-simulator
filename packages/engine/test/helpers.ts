@@ -36,7 +36,6 @@ export function timeline(
         validTo: '2027-10-31',
         socCode: '2136',
         salary: 60000,
-        skilledWorkerRowE: { date: SIMULATION_DATE, qualifying: false },
       },
     ],
     absences: [],

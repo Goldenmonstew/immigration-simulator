@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest';
+import { currentLaw2026_11 as cl } from '@uk-immigration/policy-data';
 import { evaluate } from '../src/evaluate';
 import { runRule } from '../src/rule';
 import {
@@ -467,6 +468,13 @@ describe('SW 24.3 row E salary', () => {
       rowEGoing: 'PASS',
     },
     {
+      socCode: '2161',
+      pay: 24000,
+      hours: 20,
+      ordinary: 'FAIL',
+      rowEGoing: 'PASS',
+    },
+    {
       socCode: '2121',
       pay: 30000,
       hours: 25,
@@ -510,23 +518,53 @@ describe('SW 24.3 row E salary', () => {
       };
       const statuses = () =>
         [clSwSalary, clSwGoingRate].map((rule) => runRule(rule, ctx).status);
-      expect(statuses()).toEqual([
-        ordinary === 'PASS' ? 'PASS' : 'UNKNOWN',
-        'UNKNOWN',
-      ]);
+      const belowFloor =
+        pay < cl.values.skilledWorkerSettlementSalaryRowE.value;
+      const general = belowFloor || ordinary === 'PASS' ? ordinary : 'UNKNOWN';
+      expect(statuses()).toEqual([general, 'UNKNOWN']);
 
       prior.retainedTier2Application = false;
       expect(statuses()).toEqual([ordinary, ordinary]);
       prior.retainedTier2Application = true;
-      expect(statuses()).toEqual(['PASS', rowEGoing]);
+      expect(statuses()).toEqual([belowFloor ? 'FAIL' : 'PASS', rowEGoing]);
 
       current.skilledWorkerRowE!.qualifying = undefined;
       current.skilledWorkerRowE!.transitionSoc = '2119';
-      expect(statuses()).toEqual(['UNKNOWN', 'UNKNOWN']);
+      expect(statuses()).toEqual([general, 'UNKNOWN']);
       current.skilledWorkerRowE!.qualifying = false;
       expect(statuses()).toEqual([ordinary, ordinary]);
     },
   );
+
+  test('explicit Row E uses all sponsored hours beyond the screening benchmark', () => {
+    const current: ImmigrationEpisode = {
+      ...tier2,
+      validFrom: '2021-06-01',
+      validTo: '2027-05-31',
+      socCode: '2136',
+      salary: 52000,
+    };
+    const ctx = {
+      simulationDate: filing,
+      locale: 'en' as const,
+      timeline: timeline({ episodes: [current] }),
+    };
+    expect(runRule(clSwGoingRate, ctx).status).toBe('PASS');
+    current.retainedTier2Application = true;
+    current.skilledWorkerRowE = {
+      date: filing,
+      qualifying: true,
+      eligiblePay: 52000,
+      weeklyHours: 60,
+      cappedPay: 41600,
+      payPeriodsMet: true,
+    };
+    expect(runRule(clSwSalary, ctx).status).toBe('PASS');
+    expect(runRule(clSwGoingRate, ctx)).toMatchObject({
+      status: 'FAIL',
+      explanation: expect.stringContaining('£55,200'),
+    });
+  });
 
   test.each([
     ['overlapping Tier 2', [tier2], 'UNKNOWN'],

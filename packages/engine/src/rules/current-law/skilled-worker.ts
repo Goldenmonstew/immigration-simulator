@@ -24,7 +24,11 @@ import type { Lang } from '../../rule';
 import { gbp } from '../es-contribution';
 import { clEnglish, clKol } from './english';
 import { skilledWorkerChildBirth } from './skilled-worker-child-birth';
-import { filterRowEEvidence, rowEFields } from './skilled-worker-row-e';
+import {
+  filterRowEEvidence,
+  rowEFields,
+  rowEGoingRateTables,
+} from './skilled-worker-row-e';
 import {
   childFiling,
   jointApplication,
@@ -162,6 +166,14 @@ const rowEHistorySources = [
 // floating-point discrepancy smaller than a penny.
 const meetsRate = (pay: number, rate: number) =>
   pay >= rate || rate - pay <= Number.EPSILON * rate;
+
+function belowRowEFloor(salary: number | undefined, date: IsoDate) {
+  return (
+    salary !== undefined &&
+    date >= cl.values.skilledWorkerTier2SalaryTransitionBefore.value &&
+    !meetsRate(salary, cl.values.skilledWorkerSettlementSalaryRowE.value)
+  );
+}
 
 function rowEStatus(
   ctx: RuleContext,
@@ -315,6 +327,13 @@ function rowEStatus(
             ? eligiblePay
             : undefined
           : Math.min(pay, eligiblePay);
+    // After the allowance transition neither deductions nor the hours cap
+    // can raise eligible pay above the sponsored salary.
+    if (
+      current.salary !== undefined &&
+      belowRowEFloor(current.salary, ctx.simulationDate)
+    )
+      pay = Math.min(eligiblePay ?? current.salary, current.salary);
   }
 
   if (pay === undefined)
@@ -356,12 +375,11 @@ function missingRowE(
   ctx: RuleContext,
   current: ImmigrationEpisode,
   fields: ReturnType<typeof rowEFields>,
-  status: RuleResult['status'],
-  rowE: RuleResult | undefined,
+  affected: boolean,
 ): RuleResult | undefined {
+  if (!affected) return undefined;
   const L = textFor(ctx);
   if (fields.retainedTier2Unconfirmed) {
-    if (status === (rowE?.status ?? 'UNKNOWN')) return undefined;
     return {
       status: 'UNKNOWN',
       explanation: L(
@@ -374,11 +392,7 @@ function missingRowE(
       ],
     };
   }
-  if (
-    status === 'UNKNOWN' ||
-    !fields.applies ||
-    fields.confirmed?.qualifying === false
-  )
+  if (!fields.applies || fields.confirmed?.qualifying === false)
     return undefined;
   return {
     status: 'UNKNOWN',
@@ -594,33 +608,73 @@ type SalaryFacts = NonNullable<ReturnType<typeof settlementSalaryRows>>;
 
 function settlementRowE(ctx: RuleContext, facts: SalaryFacts) {
   const { current } = facts;
+  const { salary } = current;
+  const ordinary = {
+    salary: ordinarySalary(ctx, facts),
+    going: ordinaryGoingRate(ctx, facts),
+  };
+  const belowFloor = belowRowEFloor(salary, ctx.simulationDate);
+  const tables = rowEGoingRateTables(current.socCode, ctx.simulationDate);
+  const annualRates = [...tables.rates, ...(tables.ashe ? [tables.ashe] : [])];
+  const canCheckGoing = tables.national !== undefined || annualRates.length > 0;
+  // Screen a possible retained grant using the declared pay and a working
+  // week up to the SW 14.3 benchmark. This is only for deciding what to ask.
+  // Once Row E is confirmed, SW 14.4 uses all actual sponsored hours.
+  const hoursFactor =
+    cl.values.skilledWorkerGeneralSalaryWeeklyHours.value /
+    cl.values.goingRateWeeklyHours.value;
+  const possibleImpact = {
+    salary:
+      salary !== undefined &&
+      ordinary.salary.status !== (belowFloor ? 'FAIL' : 'PASS'),
+    going:
+      salary !== undefined &&
+      canCheckGoing &&
+      (ordinary.going.status === 'PASS'
+        ? tables.national !== undefined ||
+          annualRates.some(
+            ({ goingRate }) => !meetsRate(salary, goingRate * hoursFactor),
+          )
+        : salary > 0 ||
+          ctx.simulationDate <
+            cl.values.skilledWorkerTier2SalaryTransitionBefore.value),
+  };
+  // Previously confirmed, dated evidence still needs to be checked against
+  // the filing date, even if the ordinary pay screen now gives matching results.
+  const hasDatedEvidence = current.skilledWorkerRowE?.qualifying === true;
   const fields = rowEFields(
     ctx.timeline,
     current,
     ctx.simulationDate,
-    () =>
-      current.salary !== undefined &&
-      // After the allowance transition, eligible pay cannot exceed the
-      // sponsored gross salary. Below the Row E floor, both paths fail the
-      // general threshold. Otherwise hours, eligible pay and pay periods can
-      // change either result, even when the ordinary rows pass.
-      (ctx.simulationDate <
-        cl.values.skilledWorkerTier2SalaryTransitionBefore.value ||
-        current.salary >= cl.values.skilledWorkerSettlementSalaryRowE.value),
+    possibleImpact.salary || possibleImpact.going || hasDatedEvidence,
+    tables,
+    belowFloor,
   );
-  if (fields.retainedTier2Unconfirmed && fields.qualifying) {
-    const salary = ordinarySalary(ctx, facts).status;
-    const going = ordinaryGoingRate(ctx, facts).status;
-    if (
-      salary !== 'UNKNOWN' &&
-      going !== 'UNKNOWN' &&
-      rowEStatus(ctx, facts, fields, false)?.status === salary &&
-      rowEStatus(ctx, facts, fields, true)?.status === going
-    ) {
-      return { ...fields, retainedTier2Grants: new Set<ImmigrationEpisode>() };
-    }
-  }
-  return fields;
+  const rowE = {
+    salary: rowEStatus(ctx, facts, fields, false),
+    going: rowEStatus(ctx, facts, fields, true),
+  };
+  const affected = {
+    salary: rowE.salary
+      ? rowE.salary.status !== ordinary.salary.status
+      : ordinary.salary.status !== 'UNKNOWN' &&
+        (possibleImpact.salary || (hasDatedEvidence && !belowFloor)),
+    going: rowE.going
+      ? rowE.going.status !== ordinary.going.status
+      : ordinary.going.status !== 'UNKNOWN' &&
+        (possibleImpact.going || hasDatedEvidence),
+  };
+  const questions =
+    fields.retainedTier2Unconfirmed &&
+    !affected.salary &&
+    !affected.going &&
+    // An ordinary UNKNOWN can still be resolved by confirming Row E and
+    // supplying the missing pay evidence.
+    !(possibleImpact.salary && ordinary.salary.status === 'UNKNOWN') &&
+    !(possibleImpact.going && ordinary.going.status === 'UNKNOWN')
+      ? { ...fields, retainedTier2Grants: new Set<ImmigrationEpisode>() }
+      : fields;
+  return { questions, ordinary, rowE, affected };
 }
 
 export function skilledWorkerSettlementFields(
@@ -629,7 +683,9 @@ export function skilledWorkerSettlementFields(
 ) {
   const ctx = { timeline, simulationDate };
   const facts = settlementSalaryRows(ctx);
-  return facts && { current: facts.current, ...settlementRowE(ctx, facts) };
+  return (
+    facts && { current: facts.current, ...settlementRowE(ctx, facts).questions }
+  );
 }
 
 export function activeSkilledWorkerRowE(
@@ -658,14 +714,13 @@ function settlementSalaryCheck(going: boolean) {
         ),
       };
     }
-    const fields = settlementRowE(ctx, facts);
-    const rowE = rowEStatus(ctx, facts, fields, going);
-    if (rowE && !fields.retainedTier2Unconfirmed) return rowE;
-    const ordinary = going
-      ? ordinaryGoingRate(ctx, facts)
-      : ordinarySalary(ctx, facts);
+    const { questions, ordinary, rowE, affected } = settlementRowE(ctx, facts);
+    const check = going ? 'going' : 'salary';
+    const confirmed = rowE[check];
+    if (confirmed && !questions.retainedTier2Unconfirmed) return confirmed;
     return (
-      missingRowE(ctx, facts.current, fields, ordinary.status, rowE) ?? ordinary
+      missingRowE(ctx, facts.current, questions, affected[check]) ??
+      ordinary[check]
     );
   };
 }

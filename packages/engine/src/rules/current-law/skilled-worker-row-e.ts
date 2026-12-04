@@ -20,11 +20,37 @@ const cutoff = cl.values.skilledWorkerTier2SalaryTransitionBefore.value;
 const closure = cl.values.skilledWorkerTier2ClosureDate.value;
 const asheTables = ['2', '2aa', '2a'];
 
+export function rowEGoingRateTables(
+  socCode: string | undefined,
+  date: IsoDate,
+) {
+  const rates = qualifiesForTransitionTable(socCode, date);
+  const national = nationalPayScaleOccupations.rows.some(
+    (r) => r.socCode === socCode,
+  )
+    ? '3'
+    : nationalPayScaleBelowRqf6Occupations.occupations.some(
+          (r) => r.socCode === socCode,
+        )
+      ? '3a'
+      : undefined;
+  const ashe = asheTables
+    .map((table) =>
+      goingRates.rows.find(
+        (rate) => rate.table === table && rate.socCode === socCode,
+      ),
+    )
+    .find((rate) => rate !== undefined);
+  return { rates, national, ashe };
+}
+
 export function rowEFields(
   timeline: PersonTimeline,
   episode: ImmigrationEpisode,
   date: IsoDate,
-  couldUseRetainedGrant: () => boolean,
+  salaryCanChange: boolean,
+  tables: ReturnType<typeof rowEGoingRateTables>,
+  belowFloor: boolean,
 ) {
   const { skilledWorkerRowE } = episode;
   const from = addYears(date, -cl.values.skilledWorkerQualifyingYears.value);
@@ -57,7 +83,7 @@ export function rowEFields(
         permission.validFrom === closure &&
         !permission.sponsorshipCertificateDate,
     ) &&
-    couldUseRetainedGrant();
+    salaryCanChange;
   const qualifyingPeriods = materialRetained ? possible : legacy;
   // Later windows cannot add work already covered by a No. A newly
   // effective grant can provide Tier 2 work outside that confirmation.
@@ -69,51 +95,39 @@ export function rowEFields(
   const qualifyingNo =
     skilledWorkerRowE?.qualifying === false &&
     (skilledWorkerRowE.date === date || carriesNo);
-  const retainedTier2Grants =
+  const retainedCandidates =
     materialRetained && !qualifyingNo
-      ? new Set(possible.map(({ permission }) => permission))
-      : new Set<ImmigrationEpisode>();
-  const retained = [...retainedTier2Grants];
-  const confirmedRetained = retained.some(
+      ? possible.map(({ permission }) => permission)
+      : [];
+  const confirmedRetained = retainedCandidates.filter(
     (grant) => grant.retainedTier2Application === true,
   );
+  const retainedTier2Grants = new Set(
+    confirmedRetained.length ? confirmedRetained : retainedCandidates,
+  );
   const retainedTier2Unconfirmed =
-    !confirmedRetained &&
-    retained.some((grant) => grant.retainedTier2Application === undefined);
+    confirmedRetained.length === 0 &&
+    retainedCandidates.some(
+      (grant) => grant.retainedTier2Application === undefined,
+    );
   const datedEvidence = skilledWorkerRowE?.date === date || carriesNo;
   const applies = materialRetained
-    ? confirmedRetained ||
+    ? confirmedRetained.length > 0 ||
       qualifyingNo ||
       // Previously supplied evidence can resolve a comparison even if the
       // grant question is now unanswered. Keep it editable and shareable.
       (retainedTier2Unconfirmed &&
         datedEvidence &&
         skilledWorkerRowE?.qualifying === true)
-    : legacy.length > 0;
+    : salaryCanChange && legacy.length > 0;
   const confirmed = applies && datedEvidence ? skilledWorkerRowE : undefined;
   const qualifying = confirmed?.qualifying === true;
   // SW 24.3 row E concerns actual Tier 2 work. The current SOC selects the
   // going rate only after the applicant confirms the historical sponsorship.
   const { socCode } = episode;
-  const rates = qualifying ? qualifiesForTransitionTable(socCode, date) : [];
-  const national = !qualifying
-    ? undefined
-    : nationalPayScaleOccupations.rows.some((r) => r.socCode === socCode)
-      ? '3'
-      : nationalPayScaleBelowRqf6Occupations.occupations.some(
-            (r) => r.socCode === socCode,
-          )
-        ? '3a'
-        : undefined;
-  const ashe = qualifying
-    ? asheTables
-        .map((table) =>
-          goingRates.rows.find(
-            (rate) => rate.table === table && rate.socCode === socCode,
-          ),
-        )
-        .find((rate) => rate !== undefined)
-    : undefined;
+  const { rates, national, ashe } = qualifying
+    ? tables
+    : { rates: [], national: undefined, ashe: undefined };
   const fallback = !rates.some(
     (rate) => rate.previousSoc === confirmed?.transitionSoc,
   );
@@ -140,6 +154,7 @@ export function rowEFields(
     sameSponsor: qualifying && fallback && !national && ashe?.table === '2a',
     cappedPay:
       qualifying &&
+      !belowFloor &&
       (confirmed?.weeklyHours ?? 0) >
         cl.values.skilledWorkerGeneralSalaryWeeklyHours.value,
   };

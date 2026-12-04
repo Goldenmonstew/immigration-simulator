@@ -39,7 +39,6 @@ export const esP45IndividualCCareWorkerAfterCutoff: Fixture = {
         {
           route: 'SKILLED_WORKER',
           role: 'MAIN',
-          retainedTier2Application: false,
           validFrom: '2025-06-06',
           validTo: '2028-06-05',
           socCode: '6135',
