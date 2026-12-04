@@ -601,6 +601,77 @@ const immigrantDraft = (
   ...extra,
 });
 
+test.each([
+  {
+    locale: 'zh-CN',
+    label: '预计领馆裁决／签发日',
+    hint: '模拟器用同一天核对领馆裁决条件和签发限制。',
+    error: '请填写有效的预计领馆裁决／签发日。',
+    adjustmentLabel: '预计裁决日',
+    adjustmentError: '预计裁决日不能早于 I-485 收件日。',
+  },
+  {
+    locale: 'en',
+    label: 'Expected visa adjudication / issuance date',
+    hint: 'The simulator uses the same date to check eligibility at adjudication and restrictions on visa issuance.',
+    error: 'Enter a valid expected visa adjudication / issuance date.',
+    adjustmentLabel: 'Expected decision date',
+    adjustmentError:
+      'The expected decision date cannot be before the I-485 receipt date.',
+  },
+] as const)(
+  'uses the consular date wording in the questionnaire and comparison ($locale)',
+  ({ locale, label, hint, error, adjustmentLabel, adjustmentError }) => {
+    const draft = immigrantDraft('US-FAMILY', {
+      process: 'consular',
+      visaDecisionOn: 'invalid',
+    });
+    const form = render(
+      <UsFields
+        fields={processFields}
+        values={draft.admission!}
+        prefix="us-admission"
+        draft={draft}
+        errors={us.validateStep(draft)}
+        change={() => {}}
+      />,
+      locale,
+    );
+    expect(form).toContain(
+      `for="us-admission-visaDecisionOn">${label}</label>`,
+    );
+    expect(form).toContain(hint);
+    expect(form).toContain(error);
+
+    const comparison = (afterDraft: UsDraft, decisionOn: string) => {
+      const knobs = { ...us.whatif.initial(afterDraft), decisionOn };
+      const changed = us.whatif.apply(afterDraft, knobs);
+      return render(
+        <UnitedStatesWhatIfControls
+          afterDraft={changed}
+          knobs={knobs}
+          errors={us.whatif.validate(changed, knobs)}
+          update={() => {}}
+        />,
+        locale,
+      );
+    };
+    const consular = comparison(draft, 'invalid');
+    expect(consular).toContain(`for="us-whatif-decision">${label}</label>`);
+    expect(consular).toContain(hint);
+    expect(consular).toContain(error);
+
+    const adjustment = comparison(
+      spouseAdjustment({ decisionOn: '2027-02-01' }),
+      '2026-09-30',
+    );
+    expect(adjustment).toContain(
+      `for="us-whatif-decision">${adjustmentLabel}</label>`,
+    );
+    expect(adjustment).toContain(adjustmentError);
+  },
+);
+
 test('questions are shown, kept and required where the engine reads them (review96-1)', () => {
   // A consular decision in a later month uses that month's chart (#1).
   const consular = immigrantDraft(

@@ -145,3 +145,27 @@
 ### 4. 发现与建议
 
 - 历史 212(e) 证据按任务 189 的设计随链接带上绑定日期。日期不符而缺少有效证据时为 `UNKNOWN`，改回原日期即可按原证据评估。
+
+## 审核修正（review192-4）
+
+### 1. 做了什么
+
+- **建议的 commit `Fix: 统一领馆裁决与签发日期文案（review192-4）`**。问卷和对比页统一为「预计领馆裁决／签发日」和 “Expected visa adjudication / issuance date”，同步修改提示及日期格式错误文案，说明模型用同一个日期评估两个时点。
+- 文件为 `apps/web/app/united-states/simulate/fields.tsx`、`apps/web/app/united-states/whatif/controls.tsx`、`apps/web/i18n/countries/united-states-form.ts`、`apps/web/i18n/countries/united-states.ts`、`apps/web/test/united-states.test.tsx`、`PROGRESS.md`（2811）和本报告。
+- 公告按可能签发日评估（SRC-281 §8 p8、SRC-280 §6(c) p11 和 §10 p12），Final Action Dates 读取所填日期所在月（SRC-309，国务院 Visa Bulletin 的 Final Action Dates 说明），212(e) 用它核对签发阶段（SRC-650，22 CFR §40.202；SRC-652，9 FAM 504.11-2(A)）。C40 用同一天核对领馆裁决时非法居留禁令是否届满（SRC-311，8 U.S.C. §1182(a)(9)(B)(i)(I)–(II)；仓库 SRC-311 对照说明及引擎的面谈早于裁决回归）。因此文案同时保留裁决和签发两种用途。
+- 还核对了该日期在引擎内部的传递。它是整体核准阶段的日期，也用于该阶段的基础请愿及即时亲属判断、职业类持续支付能力，以及缺面谈日时部分既有准入和 I-864 检查的回退。212(e) 的正式申请阶段单独用有效面谈日。
+
+### 2. 怎么验证的
+
+- `pnpm --filter web exec vitest run --maxWorkers=4 test/united-states.test.tsx -t 'uses the consular date wording'` 通过两项双语回归，覆盖问卷及对比页的标签、提示、日期错误和 I-485 对照。
+- `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 通过，共 12,992 项测试通过，1 项按套件配置跳过。
+- 在 `<scratchpad>` 用 `origin/main`（`1d5f9c96`）生成 36 组本机旧草稿及分享链接，涵盖 Final Action Dates 月界、非法居留禁令届满、签发日留空及境内调整。以中英文经两个入口回放，144 次完整评估结果均一致。
+- `git diff --check` 和 `node scripts/check-sensitive.mjs --all` 通过。
+
+### 3. 没做或没验证的
+
+- 本轮交付限于文案和对应测试断言。浏览器 e2e、Git 暂存和提交由统筹执行。
+
+### 4. 发现与建议
+
+- 本轮无新增范围外建议。历史 212(e) 证据随链接带绑定日期，沿用报告中记录的既定设计。

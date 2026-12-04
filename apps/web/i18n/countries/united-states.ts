@@ -51,6 +51,8 @@ export const zhCN = {
   'us.whatif.date': '评估日期',
   'us.whatif.dateHint':
     '按这一天判断能否递交或返美。改动后请核对与日期有关的答案，例如面谈和裁决日。',
+  'us.whatif.consularDateHint':
+    '按这一天判断能否递交。改动后请核对面谈日和预计领馆裁决／签发日。',
   'us.whatif.noTrips': '假设没有出境记录',
   'us.whatif.returnOn': '最近一次返美日期',
   'us.whatif.noReturnTrip':
@@ -61,6 +63,7 @@ export const zhCN = {
   'us.error.required': '请回答这一项。',
   'us.error.entered': '请填写，或改选其他选项。',
   'us.error.date': '请填写有效日期。',
+  'us.error.visaDecisionDate': '请填写有效的预计领馆裁决／签发日。',
   'us.error.month': '请填写有效月份。',
   'us.error.number': '请填写零或正数。',
   'us.error.integer': '请填写整数。',
@@ -134,6 +137,8 @@ export const en: Record<keyof typeof zhCN, string> = {
   'us.whatif.date': 'Assessment date',
   'us.whatif.dateHint':
     'Eligibility to file or return is tested on this date. Check date-related answers such as interview and decision dates after changing it.',
+  'us.whatif.consularDateHint':
+    'Eligibility to submit is tested on this date. After changing it, check the interview date and expected visa adjudication / issuance date.',
   'us.whatif.noTrips': 'Assume no trips abroad',
   'us.whatif.returnOn': 'Most recent return date',
   'us.whatif.noReturnTrip':
@@ -145,6 +150,8 @@ export const en: Record<keyof typeof zhCN, string> = {
   'us.error.required': 'Answer this question.',
   'us.error.entered': 'Enter a value, or choose another option.',
   'us.error.date': 'Enter a valid date.',
+  'us.error.visaDecisionDate':
+    'Enter a valid expected visa adjudication / issuance date.',
   'us.error.month': 'Enter a valid month.',
   'us.error.number': 'Enter zero or a positive number.',
   'us.error.integer': 'Enter a whole number.',

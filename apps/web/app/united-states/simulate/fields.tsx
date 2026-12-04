@@ -243,7 +243,16 @@ function Question({
   );
   if (!field.alternatives)
     return (
-      <Field id={id} label={label} hint={hint} error={errors[id]}>
+      <Field
+        id={id}
+        label={label}
+        hint={hint}
+        error={
+          field.name === 'visaDecisionOn' && errors[id] === 'us.error.date'
+            ? 'us.error.visaDecisionDate'
+            : errors[id]
+        }
+      >
         {input}
       </Field>
     );

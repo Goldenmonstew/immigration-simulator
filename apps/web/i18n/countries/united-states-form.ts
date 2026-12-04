@@ -979,8 +979,8 @@ const messages = {
     'Expected I-485 approval date',
   ],
   'us.field.visaDecisionOn': [
-    '预计领馆裁决日',
-    'Expected consular decision date',
+    '预计领馆裁决／签发日',
+    'Expected visa adjudication / issuance date',
   ],
   'us.field.legalEntry': ['最近一次入境方式', 'Most recent entry'],
   'us.field.entryException': [
@@ -1475,8 +1475,8 @@ const messages = {
     'Use Final Action Dates for the month of the assessment date.',
   ],
   'us.hint.visaDecisionOn': [
-    '填写领馆面谈后的预计裁决日。',
-    'Enter the expected decision date after the consular interview.',
+    '填写领馆面谈后的预计日期。模拟器用同一天核对领馆裁决条件和签发限制。',
+    'Enter the expected date after the consular interview. The simulator uses the same date to check eligibility at adjudication and restrictions on visa issuance.',
   ],
   'us.hint.qualifyingViolationsDays': [
     '自相关合法入境起的失去身份、非法工作等违规天数，不重复计算。',
