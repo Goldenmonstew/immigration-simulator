@@ -5660,7 +5660,7 @@ function readBackRouteDraft(draft: JapanDraft) {
       const linked = linkedResultDraft(jp, prefix + link)?.draft;
       assert(linked);
       expect(linked.trips).toEqual([]);
-      expect(linked.reentry).toEqual(draft.reentry);
+      expect(linked.reentry).toEqual(jp.activeAnswers!(draft).reentry);
       expect(jp.run(linked, locale)).toEqual(result);
     }
   }
@@ -5821,6 +5821,127 @@ test.each(['deemed', 'permit'] as const)(
     expect(draft.trips[0].covidReentry).toBeUndefined();
     const local = readBackRouteDraft(draft);
     expect(local.trips).toEqual(draft.trips);
+  },
+);
+
+// The what-if page moved the return into the permit's validity. The route
+// still matches the trip through the original return date.
+function comparedReturnDraft(
+  departure: 'deemed' | 'permit',
+  entered: boolean,
+): JapanDraft {
+  const base = sameTripRouteDraft(departure);
+  const { departed, returned } = base.trips[0];
+  const compared = {
+    departureOn: departed,
+    returnOn: '2022-01-10',
+    comparisonHistoryReturnOn: returned,
+  };
+  // A landing entered on the trip replaces the concession answer.
+  const trip = { ...base.trips[0], newLandingOn: returned };
+  delete trip.covidReentry;
+  return {
+    ...base,
+    trips: entered ? [trip] : base.trips,
+    reentry:
+      departure === 'permit'
+        ? [{
+            route: 'ordinary',
+            ...compared,
+            lawfulStatus: true,
+            passportOrApprovedAlternative: true,
+            residentCardOrCertificate: true,
+            permitVoided: false,
+            visits: 'multiple',
+            permit: { effectiveOn: '2021-10-01', expiresOn: '2022-01-15', extensionApproved: false },
+          }]
+        : [{
+            route: 'deemed',
+            ...compared,
+            alreadyDeparted: true,
+            lawfulStatus: true,
+            originalStayMonths: 36,
+            temporaryVisitor: false,
+            passportValid: true,
+            residentCardOrCertificate: true,
+            formalPermitRequired: false,
+            permitVoided: false,
+            declaredIntentAtDeparture: true,
+            declarationForDepartureOn: departed,
+          }],
+  };
+}
+
+const comparedRemovals = (['deemed', 'permit'] as const).flatMap((departure) =>
+  (['inferred', 'entered'] as const).map((landing) => [departure, landing] as const),
+);
+
+test.each(comparedRemovals)(
+  'Japan removing permanent residence keeps the %s compared return assessment (trip landing %s)',
+  (departure, landing) => {
+    stubLocalStorage();
+    const route = departure === 'permit' ? 'ordinary' : 'deemed';
+    const id = `jp.reentry.${route}`;
+    const entered = landing === 'entered';
+    let draft = comparedReturnDraft(departure, entered);
+    const update = (patch: Partial<JapanDraft>) => {
+      draft = { ...draft, ...patch };
+    };
+    const { returned } = draft.trips[0];
+    const locales = ['en', 'zh-CN'] as const;
+    const before = locales.map((locale) => covidPathway(jp.run(draft, locale), id));
+    expect(returnContinuity(jp.run(draft, 'en'), id)).toBe(entered ? 'UNKNOWN' : 'MET');
+    toggleRoute(draft, update, 'jp-route-pr-general', false);
+    // The concession landing belongs to the actual return, not the compared
+    // one; a landing entered on the trip was shared with the route before.
+    expect(draft.reentry[0].newLandingOn).toBe(entered ? returned : undefined);
+    expect(draft.reentry[0].stayExpiresOn).toBe('2022-01-15');
+    locales.forEach((locale, i) =>
+      expect(covidPathway(jp.run(draft, locale), id)).toEqual(before[i]),
+    );
+    const local = readBackRouteDraft(draft);
+    expect(local.reentry[0].newLandingOn).toBe(draft.reentry[0].newLandingOn);
+  },
+);
+
+const sharedRouteLandings = (['deemed', 'permit'] as const).flatMap((departure) =>
+  ['', '2022-03-20'].map((value) => [departure, value] as const),
+);
+
+test.each(sharedRouteLandings)(
+  'Japan editing a %s route landing that alone matched the trip edits the same landing on the other route (value "%s")',
+  (departure, value) => {
+    stubLocalStorage();
+    const base = covidLandingDraft(departure);
+    const { departed, returned } = base.trips[0];
+    // Older drafts: the edited route has only the landing, the other route
+    // also records the return.
+    const ordinary = { route: 'ordinary', departureOn: departed } as const;
+    const deemed = { route: 'deemed', departureOn: departed, alreadyDeparted: true } as const;
+    const dated = { returnOn: returned, newLandingOn: returned };
+    let draft: JapanDraft = {
+      ...base,
+      trips: [{ ...base.trips[0], newLandingOn: returned }],
+      reentry:
+        departure === 'permit'
+          ? [{ ...ordinary, newLandingOn: returned }, { ...deemed, ...dated }]
+          : [{ ...deemed, newLandingOn: returned }, { ...ordinary, ...dated }],
+    };
+    const update = (patch: Partial<JapanDraft>) => {
+      draft = { ...draft, ...patch };
+    };
+    form({ ...draft, step: 6 }, update);
+    fields.get(`jp-travel-${draft.reentry[0].route}-newLandingOn`)!({ target: { value } });
+    draft = { ...draft, step: 0 };
+    const landing = value || undefined;
+    const landings = (record: JapanDraft) => [
+      record.trips[0].newLandingOn,
+      ...record.reentry.map((route) => route.newLandingOn),
+    ];
+    expect(landings(draft)).toEqual([landing, landing, landing]);
+    expect(draft.reentry[1].returnOn).toBe(returned);
+    const local = readBackJapanDraft(draft);
+    expect(landings(local)).toEqual(landings(draft));
   },
 );
 

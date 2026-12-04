@@ -288,24 +288,32 @@ function JapanStep({ draft: stored, errors, update: save }: StepProps) {
       // Trips left out of the assessment still take the route's edits, so a
       // cleared answer is not copied back to the route from the history.
       const historyTrips = residence ? records.trips : edit(draft.trips).trips;
-      saveTravel(
+      const matched =
         before && edited?.field === 'newLandingOn'
-          ? {
-              reentry: records.reentry,
-              // The landing date is shared with the matching history trip.
-              trips: historyTrips.map((trip) => {
-                if (!sameJapanTrip(trip, before)) return trip;
-                const shared = withoutHiddenJapanCovidAnswer(draft, trip);
-                if (shared.newLandingOn === undefined) return shared;
-                // An explicit date on the trip takes the same edit, even
-                // when the new date no longer matches the route to the trip.
-                const synced = { ...shared, newLandingOn: travel?.newLandingOn };
-                if (!synced.newLandingOn) delete synced.newLandingOn;
-                return synced;
-              }),
-            }
-          : { reentry: records.reentry, trips: historyTrips },
-      );
+          ? historyTrips.filter((trip) => sameJapanTrip(trip, before))
+          : [];
+      // The landing date is shared by the records for the trip. Those that
+      // held the edited date take the same edit, even when the new date no
+      // longer matches the route to the trip.
+      const relanded = <R extends { newLandingOn?: string }>(record: R) => {
+        if (!before?.newLandingOn || record.newLandingOn !== before.newLandingOn)
+          return record;
+        const synced = { ...record, newLandingOn: travel?.newLandingOn };
+        if (!synced.newLandingOn) delete synced.newLandingOn;
+        return synced;
+      };
+      saveTravel({
+        trips: historyTrips.map((trip) =>
+          matched.includes(trip)
+            ? relanded(withoutHiddenJapanCovidAnswer(draft, trip))
+            : trip,
+        ),
+        reentry: records.reentry.map((route) =>
+          matched.some((trip) => sameJapanTrip(trip, route))
+            ? relanded(route)
+            : route,
+        ),
+      });
     }
   };
   const routeQuestions = (group: RouteGroup) =>

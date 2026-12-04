@@ -363,6 +363,19 @@ export function japanCovidHistoryRows(draft: JapanDraft): boolean[] {
     : [];
 }
 
+// The landing the concession infers for a trip, also after it was written to
+// the trip as an explicit answer.
+function japanCovidLandingOn(draft: JapanDraft, index: number) {
+  const covered = japanCovidHistoryTrips(draft)[index];
+  return (
+    covered &&
+    japanCovidVisaLandingOn(
+      { ...covered.trip, newLandingOn: undefined },
+      draft.simulationDate,
+    )
+  );
+}
+
 // SRC-805 p1: once no permanent residence route reads the concession, a
 // confirmed visa landing stays on the trip as its explicit landing date.
 function withJapanCovidLanding(draft: JapanDraft): JapanDraft {
@@ -394,10 +407,20 @@ function withJapanTripAnswersOnRoutes(draft: JapanDraft): JapanDraft {
     if (i < 0) return route;
     const matches = reentry.filter((other) => sameJapanTrip(trips[i], other));
     if (japanTripConflicts(draft, trips[i], matches).length) return route;
+    // As in the assessment, the landing the concession infers from the trip's
+    // return does not apply to a different return being compared.
+    const compared =
+      isJapanReturnComparison(route) && route.returnOn !== draft.trips[i].returned;
     let next = route;
     for (const [historyKey, travelKey] of japanTripAnswerFields) {
       const answer = draft.trips[i][historyKey];
       if (answer == null || route[travelKey] != null) continue;
+      if (
+        compared &&
+        historyKey === 'newLandingOn' &&
+        answer === japanCovidLandingOn(draft, i)
+      )
+        continue;
       next = { ...next, [travelKey]: answer };
     }
     return next;
