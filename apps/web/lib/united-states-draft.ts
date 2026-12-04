@@ -220,11 +220,13 @@ function checkFields(
     const id = `${prefix}-${field.name}`;
     const value = record[field.name];
     if (value === undefined || value === '') {
-      if (
-        !submitting &&
-        !(field.type === 'choice' && field.rejectEmpty && value === '')
-      )
-        continue;
+      // The questionnaire stores a blank dropdown or yes/no answer as missing,
+      // so a blank string there is rejected on draft read as on submission.
+      const select =
+        field.type === 'choice' ||
+        field.type === 'review' ||
+        field.type === 'boolean';
+      if (!submitting && !(value === '' && select)) continue;
       if (value === '') errors[id] = 'us.error.entered';
       else if (isRequired(field, draft) && field.type === 'group') {
         for (const child of field.fields)

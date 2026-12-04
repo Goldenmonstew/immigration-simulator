@@ -19,6 +19,7 @@ import { GET as offlinePages } from '../app/offline-pages.json/route';
 import sitemap from '../app/sitemap';
 import Home from '../app/page';
 import { ResultView } from '../components/result-view';
+import { WhatIfView } from '../components/whatif-lab';
 import { SiteShell } from '../components/site-shell';
 import { UnitedStatesWhatIfControls } from '../app/united-states/whatif/controls';
 import { UsFields, updateAnswer } from '../app/united-states/simulate/fields';
@@ -45,13 +46,18 @@ import {
   unitedStatesModule as us,
 } from '../lib/united-states-module';
 import type { UnitedStatesWhatIf } from '../lib/united-states-whatif';
-import { diffPathways } from '../lib/whatif';
+import { diffPathways, readWhatIfDraft } from '../lib/whatif';
 import { japanModule } from '../lib/japan-module';
 import { sourceUrls } from '../lib/sources';
 import { gapRules } from '../lib/gap-summary';
 import { earliestLabelFor, pathwayDate } from '../lib/country-module';
 import { readPageResult } from '../lib/page-result';
-import { draftStorage, readStoredDraft } from '../lib/storage';
+import {
+  draftStorage,
+  loadScenario,
+  readScenarios,
+  readStoredDraft,
+} from '../lib/storage';
 
 vi.mock('next/navigation', () => ({ usePathname: vi.fn(() => '/') }));
 afterEach(() => vi.unstubAllGlobals());
@@ -2878,6 +2884,320 @@ test.each([
         const assessed = completed ? expected : undefined;
         expect(readPageResult(us, locale).result).toEqual(assessed);
         expect(readPageResult(us, locale, link).result).toEqual(assessed);
+      }
+    }
+  },
+);
+
+// task 198: every dropdown and yes/no question refuses a blank string on read,
+// as the 10998 exception does. The questionnaire, the comparison page and the
+// game have always stored a blank answer there as missing.
+const selectQuestions = () => {
+  const found = new Map<string, number[]>();
+  const walk = (fields: UsField[], path: string[], step: number) => {
+    for (const field of fields) {
+      const at = [...path, field.name];
+      if (field.type === 'group') walk(field.fields, at, step);
+      else if (field.type === 'list') walk(field.fields, [...at, '0'], step);
+      else if (['choice', 'review', 'boolean'].includes(field.type))
+        found.set(at.join('.'), [...(found.get(at.join('.')) ?? []), step]);
+    }
+  };
+  usStepDefinitions.forEach(({ sections }, step) =>
+    sections.forEach(({ path, fields }) => walk(fields, [...path], step)),
+  );
+  return [...found];
+};
+const withBlank = (draft: UsDraft, field: string) => {
+  const copy = structuredClone(draft) as unknown as Record<string, unknown>;
+  const path = field.split('.');
+  let record = copy;
+  path.slice(0, -1).forEach((key, index) => {
+    record[key] ??= /^\d+$/.test(path[index + 1]) ? [] : {};
+    record = record[key] as Record<string, unknown>;
+  });
+  record[path.at(-1)!] = '';
+  return copy as unknown as UsDraft;
+};
+const finished = (answers: Partial<UsDraft>): UsDraft => ({
+  ...us.createDraft(),
+  completed: true,
+  simulationDate: '2026-11-21',
+  ...answers,
+});
+const historicalWaiver = {
+  finding: 'historical-waiver',
+  waiverGrantedOn: '2004-03-01',
+  waiverAuthority: 'homeland-security',
+  waiverBasis: 'state-health-agency',
+} as const;
+// Between them these drafts show every such question an applicant can see.
+const blankContexts: Record<string, UsDraft> = {
+  marriageConditions: finished({
+    pathway: 'US-CONDITIONS',
+    conditional: 'marriage',
+    travel: { returnDocument: 'reentry-permit' },
+    admission: {
+      i485PendingEvents: [{ on: '2026-01-01', kind: 'admissibility' }],
+    },
+    fees: { relief: 'waiver', hr1: 'parole', paroleGrantedOn: '2026-01-01' },
+  }),
+  investorConditions: finished({
+    pathway: 'US-CONDITIONS',
+    conditional: 'investor',
+    travel: { returnDocument: 'continuous-journey' },
+  }),
+  spouse: finished({ pathway: 'US-SPOUSE' }),
+  travel: finished({ pathway: 'US-TRAVEL', travel: { returnDocument: 'sb1' } }),
+  employerAdjustment: finished({
+    pathway: 'US-EMPLOYMENT',
+    admission: {
+      process: 'adjustment',
+      i485PendingEvents: [
+        { on: '2026-01-01', kind: 'unauthorized-employment' },
+      ],
+    },
+    employment: { category: 'eb3' },
+    support: { exemption: 'widow' },
+    trips: [{ departed: '2026-01-05', returned: '2026-02-01' }],
+  }),
+  selfPetitionFiledByEmployer: finished({
+    pathway: 'US-EMPLOYMENT',
+    employment: { category: 'eb1a', i140SelfPetition: false },
+  }),
+  nationalInterest: finished({
+    pathway: 'US-EMPLOYMENT',
+    employment: { category: 'eb2-niw' },
+  }),
+  regionalInvestor: finished({
+    pathway: 'US-EMPLOYMENT',
+    employment: { category: 'eb5', investment: { regionalCenter: true } },
+    fees: { eb5Amendment: true },
+  }),
+  goldCard: finished({
+    pathway: 'US-EMPLOYMENT',
+    employment: { category: 'gold-card' },
+  }),
+  proclamation10998: finished({
+    pathway: 'US-FAMILY',
+    admission: {
+      process: 'consular',
+      visaDecisionOn: '2026-12-10',
+      entrySuspensionCovered: true,
+      exchangeVisitor: true,
+      interviewOn: '2026-11-25',
+    },
+  }),
+  proclamation10949: finished({
+    pathway: 'US-FAMILY',
+    simulationDate: '2025-12-01',
+    admission: {
+      process: 'consular',
+      visaDecisionOn: '2025-12-31',
+      entrySuspension10949Covered: true,
+    },
+  }),
+  historicalAdjustment: finished({
+    pathway: 'US-FAMILY',
+    simulationDate: '2004-08-01',
+    admission: {
+      process: 'adjustment',
+      exchangeVisitor: true,
+      i485FiledOn: '2004-04-01',
+      i485DecisionOn: '2004-08-01',
+      historicalExchange: { jStatusOn: '1990-01-01', governmentFunding: true },
+      historicalHomeResidenceAtFiling: historicalWaiver,
+      historicalHomeResidence: historicalWaiver,
+    },
+  }),
+  historicalConsular: finished({
+    pathway: 'US-FAMILY',
+    simulationDate: '2004-04-01',
+    admission: {
+      process: 'consular',
+      exchangeVisitor: true,
+      interviewOn: '2004-04-01',
+      visaDecisionOn: '2004-08-01',
+      historicalExchange: { jStatusOn: '1990-01-01', governmentFunding: true },
+      historicalHomeResidenceAtApplication: historicalWaiver,
+      historicalHomeResidence: historicalWaiver,
+    },
+  }),
+  legacyExchange: finished({
+    pathway: 'US-FAMILY',
+    simulationDate: '1968-04-01',
+    admission: { process: 'adjustment', exchangeVisitor: false },
+  }),
+  filedAdjustment: finished({
+    pathway: 'US-FAMILY',
+    admission: {
+      process: 'adjustment',
+      exchangeVisitor: true,
+      i485FiledOn: '2026-11-01',
+      i485DecisionOn: '2026-11-21',
+    },
+  }),
+};
+// The first draft whose questionnaire flags the blank answer, if any.
+const blankReach = selectQuestions().map(([field, steps]) => ({
+  field,
+  context: Object.keys(blankContexts).find((name) =>
+    steps.some(
+      (step) =>
+        us.validateStep({ ...withBlank(blankContexts[name], field), step })[
+          `us-${field.replaceAll('.', '-')}`
+        ] === 'us.error.entered',
+    ),
+  ),
+}));
+// A link built by hand, carrying the blank answer as it is.
+const handLink = (draft: UsDraft) =>
+  Buffer.from(JSON.stringify({ country: 'us', v: 1, draft })).toString(
+    'base64url',
+  );
+const snapshotId = '0b0c0d0e-0f10-4111-8121-314151617181';
+
+test('the task 198 drafts are read and show every dropdown and yes/no question but the return I-693 ones', () => {
+  for (const context of Object.values(blankContexts))
+    expect(us.decodeDraft(context)).toBeDefined();
+  // A returning resident files no I-485, so these are never asked.
+  expect(
+    blankReach.filter(({ context }) => !context).map(({ field }) => field),
+  ).toEqual([
+    'travel.admission.i693LinkedToAnotherClosedCase',
+    'travel.admission.i693AtFiling.medicalEvidence',
+    'travel.admission.i693AtFiling.i693LinkedToAnotherClosedCase',
+    'travel.admission.i693AtDecision.medicalEvidence',
+    'travel.admission.i693AtDecision.i693LinkedToAnotherClosedCase',
+  ]);
+});
+
+test.each(
+  blankReach.flatMap(({ field, context }) =>
+    context ? [[field, context] as const] : [],
+  ),
+)(
+  'a blank %s is refused from #s, #draft, the local draft, saved scenarios and comparison snapshots (%s, task 198)',
+  (field, context) => {
+    const storage = stubStorage();
+    const answers = blankContexts[context];
+    const blank = withBlank(answers, field);
+    expect(us.decodeDraft(blank)).toBeUndefined();
+    expect(readStoredDraft(us, blank)).toBeUndefined();
+    const link = handLink(blank);
+    for (const prefix of ['#s=', '#draft='])
+      expect(
+        linkedResultDraft(us, prefix + link, 'comparison')?.draft,
+      ).toBeUndefined();
+    for (const locale of ['zh-CN', 'en'] as const)
+      expect(readPageResult(us, locale, link)).toEqual({});
+    // The local draft is neither read nor assessed, and stays until edited.
+    const json = JSON.stringify(blank);
+    storage.set('us-immigration-draft-v1', json);
+    expect(draftStorage(us)).toEqual({
+      draft: undefined,
+      available: true,
+      rejected: true,
+    });
+    for (const locale of ['zh-CN', 'en'] as const)
+      expect(readPageResult(us, locale)).toEqual({});
+    expect(storage.get('us-immigration-draft-v1')).toBe(json);
+    storage.set(
+      'us-immigration-scenarios-v1',
+      JSON.stringify([
+        { id: 'blank', name: 'Blank', savedAt: '2026-12-04', draft: blank },
+      ]),
+    );
+    const [scenario] = readScenarios(us).scenarios;
+    expect(scenario.invalid).toBe(true);
+    expect(loadScenario(us, scenario)).toBeUndefined();
+    // A comparison snapshot holding the blank gives way to the link's answers.
+    const encoded = encodeDraft(us, answers);
+    storage.set(
+      `us-immigration-comparison-v1-${snapshotId}`,
+      JSON.stringify({ encoded, draft: blank }),
+    );
+    expect(
+      readWhatIfDraft(us, `#draft=${encoded}&compare=${snapshotId}`),
+    ).toEqual(linkedResultDraft(us, `#draft=${encoded}`, 'comparison'));
+  },
+);
+
+test.each([true, false])(
+  'nvcDs260, visaAtFiling, a yes/no and a review answer read alike when answered, and a blank one leaves the comparison empty (finished: %s, task 198)',
+  (completed) => {
+    const storage = stubStorage();
+    const draft = immigrantDraft(
+      'US-FAMILY',
+      {
+        process: 'consular',
+        visaDecisionOn: '2026-12-10',
+        nvcDs260: 'submitted',
+        visaAtFiling: 'available',
+        exchangeVisitor: false,
+        qualifyingBasis: 'cleared',
+      },
+      { completed, family: { petitioner: 'citizen', relationship: 'spouse' } },
+    );
+    const link = encodeDraft(us, draft);
+    storage.set('us-immigration-draft-v1', JSON.stringify(draft));
+    expect(draftStorage(us).draft).toEqual(draft);
+    const linked = ['#s=', '#draft='].map(
+      (prefix) => linkedResultDraft(us, prefix + link, 'comparison')?.draft,
+    );
+    for (const opened of linked) expect(opened).toEqual(draft);
+    for (const locale of ['zh-CN', 'en'] as const) {
+      const expected = us.run(draft, locale);
+      for (const opened of linked)
+        expect(us.run(opened!, locale)).toEqual(expected);
+      const assessed = completed ? expected : undefined;
+      expect(readPageResult(us, locale).result).toEqual(assessed);
+      expect(readPageResult(us, locale, link).result).toEqual(assessed);
+    }
+    const step = usStepDefinitions.findIndex(({ sections }) =>
+      sections.some(({ fields }) => fields === processFields),
+    );
+    for (const field of [
+      'nvcDs260',
+      'visaAtFiling',
+      'exchangeVisitor',
+      'qualifyingBasis',
+    ]) {
+      const blank = { ...withBlank(draft, `admission.${field}`), step };
+      // The link and snapshot the comparison page saved from a hand-made link.
+      const blankLink = handLink(blank);
+      storage.set(
+        `us-immigration-comparison-v1-${snapshotId}`,
+        JSON.stringify({ encoded: blankLink, draft: blank }),
+      );
+      const compared = readWhatIfDraft(
+        us,
+        `#draft=${blankLink}&compare=${snapshotId}`,
+      ).draft;
+      expect(compared).toBeUndefined();
+      // The questionnaire flags the same answer when the step is submitted.
+      const errors = us.validateStep(blank);
+      expect(errors[`us-admission-${field}`]).toBe('us.error.entered');
+      for (const locale of ['zh-CN', 'en'] as const) {
+        expect(
+          render(<WhatIfView country={us} draft={compared} />, locale),
+        ).toContain(t('whatif.empty', locale));
+        const form = render(
+          <UsFields
+            fields={processFields}
+            values={blank.admission!}
+            prefix="us-admission"
+            draft={blank}
+            errors={errors}
+            change={() => {}}
+          />,
+          locale,
+        );
+        expect(
+          form.match(
+            new RegExp(`id="us-admission-${field}-error"[^>]*>([^<]*)<`),
+          )?.[1],
+        ).toBe(t('us.error.entered', locale));
       }
     }
   },
