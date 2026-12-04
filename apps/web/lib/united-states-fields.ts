@@ -1,5 +1,6 @@
 import {
-  entrySuspensionDate,
+  entrySuspensionVersions,
+  historicalHomeResidenceUses,
   isUsEb5Petition,
   isUsImmigrantPathway,
   usApplicationMethod,
@@ -12,8 +13,8 @@ import {
   type UsAdmissionAnswers,
   type UsFullPathwayId,
   type UsFullRequest,
+  type UsHistoricalHomeResidence,
 } from '@uk-immigration/engine';
-import { unitedStatesFull2026_11 } from '@uk-immigration/policy-data';
 import type { usFormZh } from '../i18n/countries/united-states-form';
 
 type Suffix<P extends string> =
@@ -32,7 +33,12 @@ type Hint = Suffix<'hint'>;
 export interface UsAnswers extends Partial<
   Pick<
     UsFullRequest,
-    'simulationDate' | 'family' | 'employment' | 'trips' | 'fees' | 'conditional'
+    | 'simulationDate'
+    | 'family'
+    | 'employment'
+    | 'trips'
+    | 'fees'
+    | 'conditional'
   >
 > {
   pathway?: UsFullPathwayId;
@@ -67,6 +73,8 @@ export type UsField = {
   | {
       type: 'choice';
       options: readonly UsOption[];
+      // New enum answers are omitted when blank, including on draft read.
+      rejectEmpty?: true;
       radio?: true;
       // Field-specific wording for a shared option value.
       labels?: Partial<Record<UsOption, UsOption>>;
@@ -201,9 +209,7 @@ const forCategories =
 const employerCategories = ['eb1b', 'eb1c', 'eb2-perm', 'eb3'];
 const selfPetitionCategories = ['eb1a', 'eb2-niw'];
 const i140Categories = [...employerCategories, ...selfPetitionCategories];
-const onlyAdjustment = inDraft(
-  (draft) => isImmigrant(draft) && isI485(draft),
-);
+const onlyAdjustment = inDraft((draft) => isImmigrant(draft) && isI485(draft));
 const onlyConsular = inDraft(isConsular);
 const hasJobPortability = (context: FieldContext) =>
   forCategories(...employerCategories)(context) && onlyAdjustment(context);
@@ -211,7 +217,8 @@ const hasI140Category = forCategories(...i140Categories);
 const asksHomeResidence =
   (field: keyof ReturnType<typeof usHomeResidenceFields>) =>
   (context: FieldContext) => {
-    const { draft, record } = context;
+    const { draft } = context;
+    const record = (draft.admission ?? {}) as Record<string, unknown>;
     const { pathway, simulationDate, trips, fees, employment } = draft;
     if (!pathway || !simulationDate) return false;
     return usHomeResidenceFields({
@@ -235,6 +242,57 @@ const asksHomeResidence =
           : undefined,
     })[field];
   };
+const historicalHomeResidenceFields: UsField[] = [
+  date('confirmedOn', {
+    label: 'historical212eConfirmedOn',
+    hint: 'historical212eConfirmedOn',
+  }),
+  choice(
+    'finding',
+    [
+      'historical-home-country',
+      'historical-approved-third-country',
+      'historical-unapproved-third-country',
+      'historical-waiver',
+      'unmet',
+      'unsure',
+    ],
+    {
+      label: 'historical212eFinding',
+      hint: 'historical212eFinding',
+      rejectEmpty: true,
+    },
+  ),
+  date('waiverGrantedOn', {
+    when: ({ record }) => historicalHomeResidenceUses(record).waiver,
+  }),
+  choice('waiverAuthority', ['attorney-general', 'homeland-security'], {
+    rejectEmpty: true,
+    when: ({ record }) => historicalHomeResidenceUses(record).waiver,
+  }),
+  choice(
+    'waiverBasis',
+    [
+      'federal-agency',
+      'exceptional-hardship',
+      'persecution',
+      'home-government-no-objection',
+      'state-health-agency',
+    ],
+    {
+      label: 'historical212eWaiverBasis',
+      rejectEmpty: true,
+      when: ({ record }) => historicalHomeResidenceUses(record).waiver,
+    },
+  ),
+  bool('waiverServiceCompleted', {
+    when: ({ draft, record }) =>
+      historicalHomeResidenceUses(
+        record as UsHistoricalHomeResidence,
+        (draft.admission as UsAdmissionAnswers | undefined)?.historicalExchange,
+      ).service,
+  }),
+];
 const homeResidenceOptions = [
   'not-subject',
   'fulfilled',
@@ -244,17 +302,28 @@ const homeResidenceOptions = [
   'unmet',
   'unsure',
 ] as const;
-const suspensionMayApply = inDraft(
-  (draft) =>
-    isConsular(draft) &&
-    entrySuspensionDate({
-      simulationDate: String(get(draft, ['simulationDate'])),
-      admission: admissionWithDecision(
-        draft,
-        get(draft, ['admission']) as Record<string, unknown>,
-      ),
-    }) >= unitedStatesFull2026_11.values.entrySuspension.value.effective,
-);
+const usesSuspensionVersion = (
+  version: ReturnType<typeof entrySuspensionVersions>[number],
+) =>
+  inDraft(
+    (draft) =>
+      !!draft.simulationDate &&
+      isConsular(draft) &&
+      entrySuspensionVersions({
+        simulationDate: draft.simulationDate,
+        admission: admissionWithDecision(
+          draft,
+          get(draft, ['admission']) as Record<string, unknown>,
+        ),
+      }).includes(version),
+  );
+const currentSuspension = usesSuspensionVersion('entrySuspension');
+const historicalSuspension = usesSuspensionVersion('entrySuspension10949');
+const suspensionExceptionOptions = [
+  'exception-applies',
+  'no-exception',
+  'in-us-or-visa-at-effective-date',
+] as const;
 const onlyPathway =
   (...pathways: string[]) =>
   ({ draft }: FieldContext) =>
@@ -880,29 +949,69 @@ export const processFields: UsField[] = [
       when: onlyConsular,
     },
   ),
-  // Asks only whether the nationality is on the list and whether any
-  // exception applies, while the visa can be decided after the
-  // proclamation takes effect (SRC-280 §§2–6, 8, 10).
-  bool('entrySuspensionCovered', {
-    hint: 'entrySuspensionCovered',
-    when: suspensionMayApply,
+  bool('entrySuspension10949Covered', {
+    hint: 'entrySuspension10949Covered',
+    when: historicalSuspension,
   }),
   choice(
-    'entrySuspensionException',
-    ['exception-applies', 'no-exception', 'in-us-or-visa-at-effective-date'],
+    'entrySuspension10949Exception',
+    [...suspensionExceptionOptions, 'national-interest-pending'],
     {
-      hint: 'entrySuspensionException',
+      rejectEmpty: true,
+      hint: 'entrySuspension10949Exception',
       when: (context) =>
-        suspensionMayApply(context) &&
-        context.record.entrySuspensionCovered === true,
+        historicalSuspension(context) &&
+        context.record.entrySuspension10949Covered === true,
     },
   ),
+  bool('entrySuspensionCovered', {
+    hint: 'entrySuspensionCovered',
+    when: currentSuspension,
+  }),
+  choice('entrySuspensionException', suspensionExceptionOptions, {
+    hint: 'entrySuspensionException',
+    when: (context) =>
+      currentSuspension(context) &&
+      context.record.entrySuspensionCovered === true,
+  }),
   // INA 212(e) bars an immigrant visa and INA 245 adjustment for a subject
   // former J-1 or J-2 until the two-year requirement is met or waived
   // (SRC-311, SRC-309 8 CFR 245.1(c)(2), SRC-650).
   bool('exchangeVisitor', {
     hint: 'exchangeVisitor',
     when: asksHomeResidence('exchangeVisitor'),
+  }),
+  bool('legacyExchangeVisitor', {
+    hint: 'legacyExchangeVisitor',
+    when: asksHomeResidence('legacyExchangeVisitor'),
+  }),
+  group(
+    'historicalExchange',
+    [
+      date('jStatusOn', { hint: 'historicalJStatusOn' }),
+      bool('governmentFunding', { hint: 'historicalGovernmentFunding' }),
+      bool('listedSkill', {
+        hint: 'historicalListedSkill',
+        when: asksHomeResidence('historicalListedSkill'),
+      }),
+      bool('graduateMedicalTraining', {
+        hint: 'historicalGraduateMedicalTraining',
+        when: asksHomeResidence('historicalGraduateMedicalTraining'),
+      }),
+    ],
+    { when: asksHomeResidence('historicalExchange') },
+  ),
+  group('historicalHomeResidence', historicalHomeResidenceFields, {
+    label: 'homeResidence',
+    when: asksHomeResidence('historicalHomeResidence'),
+  }),
+  group('historicalHomeResidenceAtFiling', historicalHomeResidenceFields, {
+    label: 'homeResidenceAtFiling',
+    when: asksHomeResidence('historicalHomeResidenceAtFiling'),
+  }),
+  group('historicalHomeResidenceAtApplication', historicalHomeResidenceFields, {
+    label: 'homeResidenceAtApplication',
+    when: asksHomeResidence('historicalHomeResidenceAtApplication'),
   }),
   choice('homeResidence', homeResidenceOptions, {
     hint: 'homeResidence',
