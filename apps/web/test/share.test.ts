@@ -10,6 +10,7 @@ import {
   createDraft,
   draftReducer,
   runSimulation,
+  validateStep,
   visibleIncomeYears,
 } from '../lib/questionnaire';
 import { readPageResult } from '../lib/page-result';
@@ -18,6 +19,7 @@ import {
   MAX_LINK_LENGTH,
   MAX_LIST_ROWS,
   decodeDraft as decodeCountryDraft,
+  linkedResultDraft,
 } from '../lib/share';
 import { japanModule } from '../lib/japan-module';
 import { BEFORE_SHARE_ID, saveBeforeShare } from '../lib/storage';
@@ -977,6 +979,91 @@ test('family maintenance shares dated confirmations and reuses them only for the
     }
   }
 });
+
+// Task 194: counts above the SRC-781/782 Sch. 3 para. 15 limits no longer
+// raise the benchmark. Old drafts and links still load and stay unknown.
+test.each(['en', 'zh-CN'] as const)(
+  'family maintenance keeps premium counts above the household limits unknown (%s)',
+  (locale) => {
+    const draft = createDraft();
+    draft.simulationDate = '2026-10-01';
+    draft.completed = true;
+    draft.step = 8;
+    draft.screening = { criminality: 'no', breach: 'no', debt: 'no' };
+    draft.timeline.episodes = [
+      {
+        route: 'FAMILY_PARTNER_OR_PARENT',
+        role: 'MAIN',
+        familyPermission: 'PARTNER_FIVE_YEAR',
+        validFrom: '2021-10-01',
+        validTo: '2027-06-01',
+      },
+    ];
+    draft.timeline.dateOfBirth = '1991-01-01';
+    draft.timeline.nationality = 'CHN';
+    draft.timeline.relationships = [
+      { type: 'PARTNER', otherPartyStatus: 'BRITISH_CITIZEN' },
+    ];
+    draft.timeline.partnerSpecifiedBenefit = true;
+    const answers = {
+      applicationDate: draft.simulationDate,
+      decisionDate: '2026-11-01',
+      adultCoupleWithOnlyChildDependants: true,
+      dependentChildren: 1,
+      premiumsConfirmed: true,
+      premiumCounts: { family: 2, disabledChild: 2, carer: 1 },
+      weeklyNetIncome: 500,
+      weeklyHousing: 0,
+      weeklyCouncilTax: 0,
+      cashSavings: 0,
+      evidence: true,
+      accommodation: true,
+    };
+    draft.timeline.familyMaintenance = answers;
+    const financial = (input: Draft) =>
+      runSimulation(activeUkAnswers(input), locale).byRuleSet[
+        'current-law-2026-11'
+      ]!.rules.find(({ id }) => id === 'CL-FAMILY-FINANCIAL')!;
+    const checked = financial(draft);
+    expect(checked).toMatchObject({
+      status: 'UNKNOWN',
+      pendingDetails: ['PD-075', 'PD-621'],
+    });
+    expect(checked.explanation).toContain(
+      locale === 'en'
+        ? 'family premium: 2 entered, at most 1; disabled child premium: 2 entered, at most 1'
+        : 'family premium 填了 2 项，最多 1 项；disabled child premium 填了 2 项，最多 1 项',
+    );
+    expect(checked.explanation).not.toContain('£');
+    expect(validateStep(draft)).toMatchObject({
+      'family-maintenance-premium-family':
+        'benefits.maintenance.premiumOnceError',
+      'family-maintenance-premium-disabledChild':
+        'benefits.maintenance.premiumChildError',
+    });
+
+    const saved = ukModule.decodeDraft(JSON.parse(JSON.stringify(draft)))!;
+    expect(saved.timeline.familyMaintenance).toEqual(answers);
+    expect(financial(saved)).toEqual(checked);
+    for (const key of ['s', 'draft']) {
+      const linked = linkedResultDraft(
+        ukModule,
+        `#${key}=${encodeDraft(draft)}`,
+      )!.draft!;
+      expect(linked.timeline.familyMaintenance).toEqual({
+        applicationDate: answers.applicationDate,
+        decisionDate: answers.decisionDate,
+        adultCoupleWithOnlyChildDependants: true,
+        dependentChildren: 1,
+        premiumCounts: { family: 2, disabledChild: 2 },
+      });
+      expect(financial(linked)).toEqual(checked);
+    }
+
+    answers.premiumCounts = { family: 1, disabledChild: 1, carer: 1 };
+    expect(financial(draft).status).toBe('PASS');
+  },
+);
 
 test('UK draft and share decoders reject invalid family maintenance answers', () => {
   const draft = createDraft();

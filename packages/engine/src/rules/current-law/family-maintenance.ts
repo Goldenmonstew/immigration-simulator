@@ -1,8 +1,10 @@
 import {
   familyMaintenanceSavingsWeeks,
   incomeSupportPeriods,
+  incomeSupportPremiumLimits,
   incomeSupportPremiums,
 } from '@uk-immigration/policy-data';
+import type { IncomeSupportPremium } from '@uk-immigration/policy-data';
 import { textFor } from '../../rule';
 import type {
   FamilyMaintenanceAnswers,
@@ -20,6 +22,36 @@ export function conflictingSevereDisabilityPremiums(
     (counts?.severeDisabilityHigher ?? 0) > 0
   );
 }
+
+/** Premium counts above the limit for the equivalent household (PD-621). */
+export function excessPremiumCounts(
+  counts: FamilyMaintenanceAnswers['premiumCounts'],
+  dependentChildren: number | undefined,
+) {
+  return incomeSupportPremiums.flatMap((premium) => {
+    const limit = incomeSupportPremiumLimits[premium];
+    if (!limit) return [];
+    const perChild = limit.max === 'dependentChildren';
+    const max =
+      limit.max === 'dependentChildren' ? dependentChildren : limit.max;
+    const count = counts?.[premium] ?? 0;
+    return max !== undefined && count > max
+      ? [{ premium, count, max, perChild, sources: limit.sources }]
+      : [];
+  });
+}
+
+const premiumNames: Record<IncomeSupportPremium, string> = {
+  family: 'family premium',
+  pensioner: 'pensioner premium',
+  disability: 'disability premium',
+  enhancedDisability: 'enhanced disability premium',
+  severeDisabilityLower: 'severe disability premium (lower rate)',
+  severeDisabilityHigher: 'severe disability premium (higher rate)',
+  disabledChild: 'disabled child premium',
+  enhancedDisabledChild: 'enhanced disability premium for a child',
+  carer: 'carer premium',
+};
 
 const premiumSources = [
   { srcId: 'SRC-781', locator: 'pp33–34, Sch. 3, para. 15(5)(b)(i)–(ii)' },
@@ -151,6 +183,41 @@ function assessDatedFamilyMaintenance(
         ['PD-075', 'PD-621'],
       ),
       sources: [...sources, ...premiumSources],
+    });
+  }
+  const excess =
+    adultCoupleWithOnlyChildDependants === true
+      ? excessPremiumCounts(premiumCounts, dependentChildren)
+      : [];
+  if (excess.length > 0) {
+    // Share only what reproduces this result: the counts above their limit
+    // and, for a child premium, the number of dependent children.
+    usedAnswers.premiumCounts = {};
+    for (const { premium, count } of excess)
+      usedAnswers.premiumCounts[premium] = count;
+    if (excess.some(({ perChild }) => perChild))
+      usedAnswers.dependentChildren = dependentChildren;
+    const zh = excess
+      .map(
+        ({ premium, count, max }) =>
+          `${premiumNames[premium]} 填了 ${count} 项，最多 ${max} 项`,
+      )
+      .join('；');
+    const en = excess
+      .map(
+        ({ premium, count, max }) =>
+          `${premiumNames[premium]}: ${count} entered, at most ${max}`,
+      )
+      .join('; ');
+    return finish({
+      ...unknown(
+        L(
+          `同等家庭的 premium 项数超过上限（${zh}）。家庭或伴侣适用的 premium 只计一次，子女 premium 按每名符合条件的受抚养子女计一项。请核对项数后再比较供养金额（PD-621）。`,
+          `Premium counts exceed what the equivalent household can include (${en}). A premium for the family or the couple counts once, and a child premium once for each qualifying dependent child. Check the counts before the maintenance comparison (PD-621).`,
+        ),
+        ['PD-075', 'PD-621'],
+      ),
+      sources: [...sources, ...excess.flatMap((entry) => entry.sources)],
     });
   }
   if (adultCoupleWithOnlyChildDependants === true) {

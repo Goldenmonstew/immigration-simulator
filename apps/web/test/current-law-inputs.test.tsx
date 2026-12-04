@@ -441,6 +441,66 @@ test.each(['zh-CN', 'en'] as const)(
   },
 );
 
+// Task 194: SRC-781/782 art. 20(4) and Sch. 3 para. 15 limit each premium.
+test.each(['zh-CN', 'en'] as const)(
+  'family maintenance limits premium counts to the equivalent household in %s',
+  (locale) => {
+    const draft = { ...currentLawDraft(episodes[1]), step: 5 };
+    draft.timeline.partnerSpecifiedBenefit = true;
+    draft.timeline.familyMaintenance = {
+      applicationDate: draft.simulationDate,
+      adultCoupleWithOnlyChildDependants: true,
+      dependentChildren: 1,
+      premiumCounts: {
+        family: 2,
+        disabledChild: 2,
+        enhancedDisabledChild: 1,
+        carer: 3,
+      },
+    };
+    const create = vi
+      .spyOn(questionnaire, 'createDraft')
+      .mockReturnValue(draft);
+    const state = vi.spyOn(React, 'useState');
+    const render = () => {
+      state
+        .mockReturnValueOnce([true, vi.fn()])
+        .mockReturnValueOnce([true, vi.fn()])
+        .mockReturnValueOnce([validateStep(draft), vi.fn()]);
+      return renderToStaticMarkup(
+        <LocaleContext value={{ locale, setLocale: () => {} }}>
+          <SimulatePage />
+        </LocaleContext>,
+      );
+    };
+    try {
+      expect(validateStep(draft)).toEqual({
+        'family-maintenance-premium-family':
+          'benefits.maintenance.premiumOnceError',
+        'family-maintenance-premium-disabledChild':
+          'benefits.maintenance.premiumChildError',
+      });
+      const markup = render();
+      const once = t('benefits.maintenance.premiumOnceError', locale);
+      const child = t('benefits.maintenance.premiumChildError', locale);
+      expect(once).toContain(locale === 'en' ? 'only once' : '只能计一次');
+      expect(child).toContain(
+        locale === 'en' ? 'number of dependent children' : '受抚养子女数',
+      );
+      for (const error of [once, child]) expect(markup).toContain(error);
+      draft.timeline.familyMaintenance.dependentChildren = 2;
+      expect(Object.keys(validateStep(draft))).toEqual([
+        'family-maintenance-premium-family',
+      ]);
+      draft.timeline.familyMaintenance.premiumCounts!.family = 1;
+      expect(validateStep(draft)).toEqual({});
+    } finally {
+      create.mockRestore();
+      state.mockRestore();
+    }
+  },
+);
+
 const maintenanceAnswers = [
   ['adultCoupleWithOnlyChildDependants', 'yes'],
   ['dependentChildren', '1'],

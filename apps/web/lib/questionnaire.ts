@@ -5,6 +5,7 @@ import {
   conflictingSevereDisabilityPremiums,
   evaluate,
   evaluateUkStudentFunds,
+  excessPremiumCounts,
   familyMaintenanceFields,
   hasFamilyPartnerFiveYear,
   hasSettledSkilledWorkerPartner,
@@ -928,13 +929,18 @@ export function validateStep(draft: Draft): Errors {
       familyMaintenanceInputErrors(visibleAnswers),
     ))
       errors[`${prefix}${key}`] = error;
-    if (
-      adultCoupleWithOnlyChildDependants === true &&
-      conflictingSevereDisabilityPremiums(premiumCounts)
-    ) {
-      for (const tier of ['severeDisabilityLower', 'severeDisabilityHigher'])
-        errors[`${prefix}premium-${tier}`] ??=
-          'benefits.maintenance.severeDisabilityError';
+    if (adultCoupleWithOnlyChildDependants === true) {
+      if (conflictingSevereDisabilityPremiums(premiumCounts))
+        for (const tier of ['severeDisabilityLower', 'severeDisabilityHigher'])
+          errors[`${prefix}premium-${tier}`] ??=
+            'benefits.maintenance.severeDisabilityError';
+      for (const { premium, perChild } of excessPremiumCounts(
+        premiumCounts,
+        dependentChildren,
+      ))
+        errors[`${prefix}premium-${premium}`] ??= perChild
+          ? 'benefits.maintenance.premiumChildError'
+          : 'benefits.maintenance.premiumOnceError';
     }
   };
   switch (draft.step) {

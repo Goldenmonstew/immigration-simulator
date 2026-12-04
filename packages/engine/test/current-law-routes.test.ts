@@ -915,6 +915,67 @@ describe('family partner, 5-year route (SRC-024, SRC-025)', () => {
       },
     );
 
+    // Task 194: SRC-781/782 art. 20(4) and Sch. 3 para. 15, SRC-780 pp7–8.
+    test.each(['2026-04-05', '2026-04-12'])(
+      'premium counts above the equivalent household limits stay unknown on %s',
+      (decisionDate) => {
+        const edit = {
+          decisionDate,
+          weeklyNetIncome: 1000,
+          dependentChildren: 1,
+        };
+        for (const premium of [
+          'family',
+          'pensioner',
+          'disability',
+          'enhancedDisability',
+          'severeDisabilityLower',
+          'severeDisabilityHigher',
+          'disabledChild',
+          'enhancedDisabledChild',
+        ] as const) {
+          expect(
+            financial({ ...edit, premiumCounts: { [premium]: 1 } }).status,
+          ).toBe('PASS');
+          const over = financial({ ...edit, premiumCounts: { [premium]: 2 } });
+          expect(over).toMatchObject({
+            status: 'UNKNOWN',
+            pendingDetails: ['PD-075', 'PD-621'],
+            explanation: expect.stringContaining('填了 2 项，最多 1 项'),
+          });
+          expect(over.explanation).not.toContain('£');
+          for (const srcId of ['SRC-781', 'SRC-782'])
+            expect(over.sources).toContainEqual(
+              expect.objectContaining({ srcId }),
+            );
+          expect(
+            financial({
+              ...edit,
+              premiumsConfirmed: undefined,
+              premiumCounts: { [premium]: 2 },
+            }),
+          ).toEqual(over);
+        }
+        const children = {
+          ...edit,
+          premiumCounts: { disabledChild: 2, enhancedDisabledChild: 2 },
+        };
+        expect(financial({ ...children, dependentChildren: 2 }).status).toBe(
+          'PASS',
+        );
+        expect(
+          financial({ ...children, dependentChildren: 0 }).explanation,
+        ).toContain(
+          'disabled child premium 填了 2 项，最多 0 项；enhanced disability premium for a child 填了 2 项，最多 0 项',
+        );
+        // Paragraph 14ZA is not archived, so the carer count stays
+        // user-verified (PD-640).
+        expect(financial({ ...edit, premiumCounts: { carer: 3 } }).status).toBe(
+          'PASS',
+        );
+      },
+    );
+
     test('adequate maintenance uses the decision date across the registered rate periods', () => {
       const lowerIncome = { weeklyNetIncome: 185 };
       const old = financial({ ...lowerIncome, decisionDate: '2026-04-05' });

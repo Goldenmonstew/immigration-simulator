@@ -855,13 +855,14 @@ dependant 随主申请人定居（SRC-001 Ch.5）时，原文未规定、引擎�
 |---|---|---|---|
 | PD-578 | 某次拟递交时确认未获 8503 豁免，改期后是否仍未获准。 | SRC-069 s 46(1A)(a)–(d)、SRC-680 vol 1 regs 2.05(4)、(4AA)、(4AB)；SRC-681 Check your visa、After you request a waiver。须核对本次递交时是否已有适用的正式决定，原文无法确定个案在另一日期的状态。 | 对同一签证按该次递交日核对确认。改期后若缺该日的决定性证据，受影响检查为 `UNKNOWN` 并提示重新确认。对比分享保留所选路径的带日期证据。改到获批前时，评估仍按当日适用的签证与证据核对，改回已确认的日期可恢复结论。分享按所选路径保留当前评估、对比起点及实际预计资格复核会用到的确认日期。同一签证获批与所选路径递交同日时，已有的当日确认及日期也随链接保留。日内先后无法确定时，受影响的检查仍为 `UNKNOWN`。历史 820 与拟递交共用日期时，任一所选路径仍用到便保留。本机草稿保留全部确认。已有可独立判断的限制继续生效。 |
 
-## 英国指定福利供养测算的待确认项（任务 190）
+## 英国指定福利供养测算的待确认项（任务 190、194）
 
 | ID | 事项与原文定位 | 当前处理 |
 | --- | --- | --- |
 | PD-620 | SRC-054 p9 要求比较决定日费率。SRC-781、SRC-782 art. 1(3)(g) 在各领取人的首个 benefit week 生效。文书没有指定假设家庭的 benefit week 首日。SRC-783 的 2027/28 数字仍为提案。 | 改档起始日到全体周起点均完成切换前，以及登记的决定日期间之外，`CL-FAMILY-FINANCIAL` 的指定福利分支为 `UNKNOWN`。 |
-| PD-621 | SRC-054 pp9、11、14–15 按同等家庭比较；SRC-780 pp7–8 列个人项、子女项和多种 premiums。单凭领取的福利或移民问卷的亲属身份无法确定适用档、子女资格或 premiums 的叠加。SRC-781、SRC-782 Schedule 3 pp33–34 的 para. 15(5)(b)(i)–(ii) 对同一伴侣家庭规定互斥的 severe disability premium 档。 | 已覆盖成年伴侣与已核对适用档的受抚养子女。家庭档尚未核对、其他受抚养家庭结构、无法归类或同时填写 severe disability premium 的高低两档时，供养金额留待核对，返回 `UNKNOWN`。 |
+| PD-621 | SRC-054 pp9、11、14–15 按同等家庭比较；SRC-780 pp7–8 列个人项、子女项和多种 premiums。单凭领取的福利或移民问卷的亲属身份无法确定适用档、子女资格或 premiums 的叠加。SRC-781、SRC-782 Schedule 3 pp33–34 的 para. 15(5)(b)(i)–(ii) 对同一伴侣家庭规定互斥的 severe disability premium 档。SRC-781、SRC-782 p14 art. 20(4)（Income Support Schedule 2 para. 3 的 family premium）与 Schedule 3 para. 15(2)–(3)、15(4)(b)、15(5)(b)、15(8)(c)（pp33–35）为家庭或伴侣的单项周额；para. 15(6)、15(8)(a)（p34）按每名符合条件的子女计；SRC-780 pp7–8 按伴侣与子女分列相应费率。 | 已覆盖成年伴侣与已核对适用档的受抚养子女。家庭档尚未核对、其他受抚养家庭结构、无法归类或同时填写 severe disability premium 的高低两档时，供养金额留待核对，返回 `UNKNOWN`。任务 194 起，family、pensioner、disability、伴侣 enhanced disability 及 severe disability 各档在同等家庭中最多计一次，disabled child 与子女 enhanced disability premium 不超过受抚养子女数。问卷对超出的项数报错；旧草稿或旧链接超出时不计入基准，供养分支返回 `UNKNOWN` 并提示核对，分享只带超出项及所需子女数。carer premium 的人数见 PD-640。 |
 | PD-622 | SRC-024 E-ILRP.1.3(1A)、E-LTRP.3.1(c)、3.4、3.7(c)、3.9、EX.1 与 SRC-053 ¶D。SRC-054 pp22–26 要求按适用地区的住房规则核对房间、实际入住者和公共卫生。 | 供养分支按用户针对本次递交日确认的材料及住宿合规性判断。作答时绑定当前递交日。首次提交适用的供养题组时，即使全部留空也记录该递交日。改期后原答留在本机，日期步骤就地复核。证据答项只用于供养口径。住宿明确答否时两个口径均无法满足。已有带递交日的供养记录时，普通财务达标也须核对本次住宿，待确认或原确认日期不符时为 `UNKNOWN`。没有该记录的旧草稿与旧链接沿用原结果。工具无法自行审查文件、认定 EX.1、判断证据酌情接受或检验实际物业。供养口径的个案合规或例外待核时留空并保持 `UNKNOWN`（如周金额已独立不达标，则显示金额不达标）。 |
+| PD-640 | SRC-781、SRC-782 Schedule 3 para. 15(7)（p34）的 carer premium 按满足 paragraph 14ZA 条件的每一人计，已归档来源未载 para. 14ZA，无法确定同等家庭中可计几人。family premium 的子女条件（Schedule 2 para. 3）及 Schedule 2 Part III 关于多项 premium 能否同时适用的规定同样未归档。 | carer premium 不设项数上限，由用户核对后填写并确认 `premiumsConfirmed`；其余 premium 能否同时计入也由用户核对。归档 Income Support Regulations Schedule 2 Part III 原文后再确定 carer premium 上限与组合规则。 |
 
 ## 英国 Skilled Worker 定居（任务 191）
 

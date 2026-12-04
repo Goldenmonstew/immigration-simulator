@@ -41,6 +41,93 @@ export const incomeSupportPremiums = [
 
 export type IncomeSupportPremium = (typeof incomeSupportPremiums)[number];
 
+// Most premiums are one weekly amount for the claimant couple: the family
+// premium (Income Support Schedule 2 para. 3, as amended by art. 20(4)), the
+// pensioner premiums in para. 15(2)–(3) and the couple amounts in para.
+// 15(4)(b), 15(5)(b) and 15(8)(c). Paragraphs 15(6) and 15(8)(a) pay "in
+// respect of each child or young person", so at most once per dependent
+// child. The carer premium in para. 15(7) is paid for each person meeting
+// para. 14ZA, which the archived sources do not set out, so its count stays
+// user-verified (PD-640).
+export const incomeSupportPremiumLimits: Partial<
+  Record<
+    IncomeSupportPremium,
+    { max: number | 'dependentChildren'; sources: SourceRef[] }
+  >
+> = {
+  family: {
+    max: 1,
+    sources: [
+      { srcId: 'SRC-781', locator: 'p14, art. 20(4)' },
+      { srcId: 'SRC-782', locator: 'p14, art. 20(4)' },
+      { srcId: 'SRC-780', locator: 'p7, Income Support premiums, family' },
+    ],
+  },
+  pensioner: {
+    max: 1,
+    sources: [
+      { srcId: 'SRC-781', locator: 'p33, Sch. 3, para. 15(2)–(3)' },
+      { srcId: 'SRC-782', locator: 'p33, Sch. 3, para. 15(2)–(3)' },
+      { srcId: 'SRC-780', locator: 'p7, Income Support premiums, pensioner' },
+    ],
+  },
+  disability: {
+    max: 1,
+    sources: [
+      { srcId: 'SRC-781', locator: 'p33, Sch. 3, para. 15(4)(b)' },
+      { srcId: 'SRC-782', locator: 'p33, Sch. 3, para. 15(4)(b)' },
+      { srcId: 'SRC-780', locator: 'p8, Income Support premiums, disability' },
+    ],
+  },
+  enhancedDisability: {
+    max: 1,
+    sources: [
+      { srcId: 'SRC-781', locator: 'pp34–35, Sch. 3, para. 15(8)(c)' },
+      { srcId: 'SRC-782', locator: 'p34, Sch. 3, para. 15(8)(c)' },
+      {
+        srcId: 'SRC-780',
+        locator: 'p8, Income Support premiums, enhanced disability',
+      },
+    ],
+  },
+  severeDisabilityLower: {
+    max: 1,
+    sources: [
+      { srcId: 'SRC-781', locator: 'pp33–34, Sch. 3, para. 15(5)(b)(i)' },
+      { srcId: 'SRC-782', locator: 'pp33–34, Sch. 3, para. 15(5)(b)(i)' },
+      {
+        srcId: 'SRC-780',
+        locator: 'p8, Income Support premiums, severe disability',
+      },
+    ],
+  },
+  severeDisabilityHigher: {
+    max: 1,
+    sources: [
+      { srcId: 'SRC-781', locator: 'p34, Sch. 3, para. 15(5)(b)(ii)' },
+      { srcId: 'SRC-782', locator: 'p34, Sch. 3, para. 15(5)(b)(ii)' },
+      {
+        srcId: 'SRC-780',
+        locator: 'p8, Income Support premiums, severe disability',
+      },
+    ],
+  },
+  disabledChild: {
+    max: 'dependentChildren',
+    sources: [
+      { srcId: 'SRC-781', locator: 'p34, Sch. 3, para. 15(6)' },
+      { srcId: 'SRC-782', locator: 'p34, Sch. 3, para. 15(6)' },
+    ],
+  },
+  enhancedDisabledChild: {
+    max: 'dependentChildren',
+    sources: [
+      { srcId: 'SRC-781', locator: 'p34, Sch. 3, para. 15(8)(a)' },
+      { srcId: 'SRC-782', locator: 'p34, Sch. 3, para. 15(8)(a)' },
+    ],
+  },
+};
+
 interface IncomeSupportPeriod {
   from: string;
   until: string;

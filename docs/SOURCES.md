@@ -4007,6 +4007,7 @@ Details 列 C23（F2026C00596）。同日复取正文，SHA-256 与 SRC-209 快�
 - SRC-054 p9 指定使用决定日的 DWP Income Support 费率。本任务使用 SRC-780 pp7–8 的成年伴侣、受抚养子女和经确认的各项适用 premium，金额以便士登记，费率与 SRC-781、SRC-782 的 art. 20(3)–(5) 及附表核对。
 - 两项命令的 art. 1(3)(g) 以相应起始日当日或之后的首个 benefit week 首日生效。前几天可能因 benefit week 起点而采用不同年度的费率。确认所有周起点都完成切换后才采用新表。2027/28 费率仍为 SRC-783 所列提案，本工具登记范围截至 2027 年 3 月末。
 - SRC-781、SRC-782 的 Schedule 3 pp33–34（Income Support Regulations Schedule 2 para. 15(5)(b)(i)–(ii) 的替代表）对同一伴侣家庭按条件适用低档或高档，两档不能相加。
+- 任务 194 按条文确定各 premium 的项数上限：p14 art. 20(4) 修订的 family premium（Schedule 2 para. 3）及 Schedule 3 para. 15(2)–(3)、15(4)(b)、15(5)(b)、15(8)(c)（SRC-781 pp33–35、SRC-782 pp33–34）为家庭或伴侣的单项周额；para. 15(6)、15(8)(a)（p34）写明 “in respect of each child or young person”，按受抚养子女数封顶。para. 15(7) 的 carer premium 按满足 para. 14ZA 的每一人计，14ZA 未归档（PD-640）。SRC-780 p7 列 family 与 pensioner（仅伴侣）、p8 列伴侣 disability、enhanced disability、severe disability 两档及子女两项。
 - SRC-024 E-ILRP.1.3(1A) 引用 E-LTRP.3.4、3.9 的住宿要求，住宿条件独立于采用的财务口径。SRC-054 p15 与 SRC-053 ¶1(b)(i)–(iv)、¶10(d) 说明可计第三方资助的范围与抚养费证据，合规现金赠与计入储蓄。
 - 任务 190 审核修正（review190-2）。SRC-024 E-ILRP.1.3(1A)、E-LTRP.3.1(a)–(c)、3.3–3.4、3.7(a)–(c)、3.9 支持分别核对普通财务与充分供养口径，两种口径均适用住宿条件。SRC-053 ¶10(g)(i)–(ii) 规定学习补助或津贴的发放证明与凭证要求，¶20(f) 规定符合条件的未来给付可将年度金额视为在递交前 12 个月内已经收到。SRC-054 p15 将合规学习补助或津贴列为可计的第三方资助例外。
 - 任务 190 审核修正（review190-3）。SRC-053 ¶10(g)(ii) 要求提供递交前 12 个月内实际收到学习补助或津贴期间的个人银行流水，证明款项已存入收款人账户。双语问卷提示复用现有期间参数。

@@ -911,6 +911,10 @@ export const en: Record<keyof typeof zhCN, string> = {
   'benefits.maintenance.countError': 'Enter a whole number of 0 or more.',
   'benefits.maintenance.severeDisabilityError':
     'Choose either the lower or the higher severe disability premium rate for the couple.',
+  'benefits.maintenance.premiumOnceError':
+    'The equivalent household can include this premium only once.',
+  'benefits.maintenance.premiumChildError':
+    'This premium counts once for each qualifying dependent child, so it cannot be more than the number of dependent children entered.',
   'benefits.hint':
     'Enter any benefits or statutory payments received. Public funds are the benefits and services listed in the Immigration Rules, such as Universal Credit, Housing Benefit, Child Benefit and Personal Independence Payment. Statutory payments are paid by employers under the law, such as Statutory Maternity Pay and Statutory Sick Pay, and are not public funds. The reform column uses this definition as a modelling assumption; the final scope and exemptions are still to be set (PD-013). Leave the end date blank if it is still being received.',
   'benefits.item': 'Payment record',
