@@ -2101,7 +2101,7 @@
 
 | # | 改动描述 | 涉及文件 |
 | --- | --- | --- |
-| 2840 | Row E 保留申请改为逐段询问：连续期内与五年窗口重叠、关闭日或之后生效且 CoS 留空或不晚于关闭日的每段 Skilled Worker 类许可都是候选，任一段答「是」即适用 Row E。留空或答「否」仍按普通工签，问卷、分享与引擎共用同一判断，中英提示不再限于首段。 | 英国 Row E 引擎与问卷、中英文案、引擎与 Web 回归、PD-626、契约文档、任务 191 报告 |
+| 2840 | Row E 保留申请改为逐段询问：连续期内与五年窗口重叠、关闭日或之后生效且 CoS 留空或不晚于关闭日的每段 Skilled Worker 类许可都是候选，任一段答「是」即进入 Row E 历史担保核对。留空或答「否」仍按普通工签，问卷、分享与引擎共用同一判断，中英提示不再限于首段。 | 英国 Row E 引擎与问卷、中英文案、引擎与 Web 回归、PD-626、契约文档、任务 191 报告 |
 | 2841 | 供养测算按 SRC-781、SRC-782 art. 20(4) 与 Schedule 3 para. 15 限制 premium 项数：家庭或伴侣的单项周额最多计一次，子女 premium 不超过受抚养子女数，上限及定位放入 policy-data。问卷对超出项报中英错误；旧草稿或旧链接超出时供养分支返回 `UNKNOWN` 并提示核对，分享只带超出项。carer premium 无法从已归档原文确定上限，登记 PD-640。 | 英国供养参数、引擎、问卷校验与中英文案、引擎与 Web 回归、PD-621／640、SOURCES 注记、任务 190 报告 |
 | 2842 | 审核修正（review194-1）：在线核对 Income Support Regulations Schedule 2 时点版（2026-04-06）并登记 SRC-811（待统筹归档快照）。carer premium 按 para. 14ZA(1) 与 Schedule 3 para. 15(7) 最多为申请人与伴侣两项；family premium 按 para. 3(1) 须有受抚养子女，没有时上限为 0。问卷报 family 与 carer 专用的中英错误，旧草稿和旧链接超出时为 `UNKNOWN`。 | 英国供养参数、引擎、问卷校验与中英文案、来源登记、引擎与 Web 回归、PD-621／640、SOURCES 注记、任务 190 报告 |
 | 2843 | 审核修正（review194-1）：按 SRC-811 Schedule 2 paras. 5–6 计算重叠 premium：pensioner 与 disability premium 只计较高一项，伴侣 enhanced disability premium 不与 pensioner premium 叠加，其余列明项目照常叠加，说明写出未计入的项目。修正主线把各项相加的原有错误，例如决定日 2026-11-01、无子女、每周可用 £380 时由 `FAIL`（£427.25）变为 `PASS`（£363.25）。pensioner premium 与子女 enhanced disability premium 同填时原文未定，返回 `UNKNOWN`，PD-640 只留此项。 | 英国供养参数、引擎、引擎与 Web 回归、PD-621／640、SOURCES 注记、任务 190 报告 |
