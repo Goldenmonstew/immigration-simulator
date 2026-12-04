@@ -2889,26 +2889,26 @@ test.each([
   },
 );
 
-// task 198: every dropdown and yes/no question refuses a blank string on read,
-// as the 10998 exception does. The questionnaire, the comparison page and the
-// game have always stored a blank answer there as missing.
-const selectQuestions = () => {
-  const found = new Map<string, number[]>();
-  const walk = (fields: UsField[], path: string[], step: number) => {
+// task 198: a blank string is refused on read wherever an answer of the wrong
+// type is, as the 10998 exception's is. The questionnaire, the comparison
+// page and the game have only ever written one into a date or number with
+// alternatives while it is being entered, and into a new row of dates.
+const answerFields = (() => {
+  const found = new Map<string, UsField>();
+  const walk = (fields: UsField[], path: string[]) => {
     for (const field of fields) {
       const at = [...path, field.name];
-      if (field.type === 'group') walk(field.fields, at, step);
-      else if (field.type === 'list') walk(field.fields, [...at, '0'], step);
-      else if (['choice', 'review', 'boolean'].includes(field.type))
-        found.set(at.join('.'), [...(found.get(at.join('.')) ?? []), step]);
+      found.set(at.join('.'), field);
+      if (field.type === 'group') walk(field.fields, at);
+      else if (field.type === 'list') walk(field.fields, [...at, '0']);
     }
   };
-  usStepDefinitions.forEach(({ sections }, step) =>
-    sections.forEach(({ path, fields }) => walk(fields, [...path], step)),
+  usStepDefinitions.forEach(({ sections }) =>
+    sections.forEach(({ path, fields }) => walk(fields, [...path])),
   );
   return [...found];
-};
-const withBlank = (draft: UsDraft, field: string) => {
+})();
+const withAnswer = (draft: UsDraft, field: string, answer: unknown) => {
   const copy = structuredClone(draft) as unknown as Record<string, unknown>;
   const path = field.split('.');
   let record = copy;
@@ -2916,9 +2916,28 @@ const withBlank = (draft: UsDraft, field: string) => {
     record[key] ??= /^\d+$/.test(path[index + 1]) ? [] : {};
     record = record[key] as Record<string, unknown>;
   });
-  record[path.at(-1)!] = '';
+  record[path.at(-1)!] = answer;
   return copy as unknown as UsDraft;
 };
+// An answer of the wrong type, which every reader has always refused.
+const wrongTyped = ({ type }: UsField) =>
+  type === 'choice' || type === 'review'
+    ? '__unknown__'
+    : type === 'boolean' || type === 'number' || type === 'integer'
+      ? 'x'
+      : 5;
+const refused = (draft: UsDraft, field: string, answer: unknown) =>
+  !us.decodeDraft(withAnswer(draft, field, answer));
+// The dates and numbers with alternatives, read as before when blank.
+const enteredAnswers = [
+  'military.separatedOn',
+  'naturalization.aggravatedFelonyConvictedOn',
+  'travel.movedOn',
+  'travel.addressReportedOn',
+  'travel.replacementFiledOn',
+  'family.cspaAge',
+  'family.priorMarriageLprSince',
+];
 const finished = (answers: Partial<UsDraft>): UsDraft => ({
   ...us.createDraft(),
   completed: true,
@@ -2931,7 +2950,7 @@ const historicalWaiver = {
   waiverAuthority: 'homeland-security',
   waiverBasis: 'state-health-agency',
 } as const;
-// Between them these drafts show every such question an applicant can see.
+// Between them these drafts show every question an applicant can see.
 const blankContexts: Record<string, UsDraft> = {
   marriageConditions: finished({
     pathway: 'US-CONDITIONS',
@@ -2957,9 +2976,19 @@ const blankContexts: Record<string, UsDraft> = {
         { on: '2026-01-01', kind: 'unauthorized-employment' },
       ],
     },
-    employment: { category: 'eb3' },
-    support: { exemption: 'widow' },
+    employment: {
+      category: 'eb3',
+      permRecruitment: { notice: { method: 'union' } },
+    },
+    support: { exemption: 'quarters' },
     trips: [{ departed: '2026-01-05', returned: '2026-02-01' }],
+  }),
+  permPosting: finished({
+    pathway: 'US-EMPLOYMENT',
+    employment: {
+      category: 'eb3',
+      permRecruitment: { notice: { method: 'posting' } },
+    },
   }),
   selfPetitionFiledByEmployer: finished({
     pathway: 'US-EMPLOYMENT',
@@ -2968,6 +2997,7 @@ const blankContexts: Record<string, UsDraft> = {
   nationalInterest: finished({
     pathway: 'US-EMPLOYMENT',
     employment: { category: 'eb2-niw' },
+    fees: { hr1: 'tps' },
   }),
   regionalInvestor: finished({
     pathway: 'US-EMPLOYMENT',
@@ -3038,16 +3068,11 @@ const blankContexts: Record<string, UsDraft> = {
     },
   }),
 };
-// The first draft whose questionnaire flags the blank answer, if any.
-const blankReach = selectQuestions().map(([field, steps]) => ({
+// The first draft that refuses a wrong-typed answer to the question, if any.
+const blankReach = answerFields.map(([field, definition]) => ({
   field,
   context: Object.keys(blankContexts).find((name) =>
-    steps.some(
-      (step) =>
-        us.validateStep({ ...withBlank(blankContexts[name], field), step })[
-          `us-${field.replaceAll('.', '-')}`
-        ] === 'us.error.entered',
-    ),
+    refused(blankContexts[name], field, wrongTyped(definition)),
   ),
 }));
 // A link built by hand, carrying the blank answer as it is.
@@ -3057,31 +3082,58 @@ const handLink = (draft: UsDraft) =>
   );
 const snapshotId = '0b0c0d0e-0f10-4111-8121-314151617181';
 
-test('the task 198 drafts are read and show every dropdown and yes/no question but the return I-693 ones', () => {
+test('a blank answer is refused wherever a wrong-typed one is, except a date or number being entered (task 198)', () => {
+  // Of the answers with alternatives, only these are typed in; groups and
+  // reviews are chosen from a list.
+  expect(
+    answerFields
+      .filter(
+        ([, { type, alternatives }]) =>
+          alternatives && type !== 'group' && type !== 'review',
+      )
+      .map(([field]) => field),
+  ).toEqual(enteredAnswers);
   for (const context of Object.values(blankContexts))
     expect(us.decodeDraft(context)).toBeDefined();
+  const differing = answerFields.flatMap(([field, definition]) =>
+    Object.entries(blankContexts).flatMap(([name, context]) =>
+      refused(context, field, '') ===
+      (refused(context, field, wrongTyped(definition)) &&
+        !enteredAnswers.includes(field))
+        ? []
+        : [`${field} (${name})`],
+    ),
+  );
+  expect(differing).toEqual([]);
   // A returning resident files no I-485, so these are never asked.
   expect(
     blankReach.filter(({ context }) => !context).map(({ field }) => field),
   ).toEqual([
+    'travel.admission.i693SignedOn',
     'travel.admission.i693LinkedToAnotherClosedCase',
+    'travel.admission.i693AtFiling',
     'travel.admission.i693AtFiling.medicalEvidence',
+    'travel.admission.i693AtFiling.i693SignedOn',
     'travel.admission.i693AtFiling.i693LinkedToAnotherClosedCase',
+    'travel.admission.i693AtDecision',
     'travel.admission.i693AtDecision.medicalEvidence',
+    'travel.admission.i693AtDecision.i693SignedOn',
     'travel.admission.i693AtDecision.i693LinkedToAnotherClosedCase',
   ]);
 });
 
 test.each(
   blankReach.flatMap(({ field, context }) =>
-    context ? [[field, context] as const] : [],
+    context && !enteredAnswers.includes(field)
+      ? [[field, context] as const]
+      : [],
   ),
 )(
   'a blank %s is refused from #s, #draft, the local draft, saved scenarios and comparison snapshots (%s, task 198)',
   (field, context) => {
     const storage = stubStorage();
     const answers = blankContexts[context];
-    const blank = withBlank(answers, field);
+    const blank = withAnswer(answers, field, '');
     expect(us.decodeDraft(blank)).toBeUndefined();
     expect(readStoredDraft(us, blank)).toBeUndefined();
     const link = handLink(blank);
@@ -3120,6 +3172,52 @@ test.each(
     expect(
       readWhatIfDraft(us, `#draft=${encoded}&compare=${snapshotId}`),
     ).toEqual(linkedResultDraft(us, `#draft=${encoded}`, 'comparison'));
+  },
+);
+
+test.each([
+  ...enteredAnswers.map((field) => [field, ''] as const),
+  [
+    'employment.permRecruitment.advertisementDates',
+    ['2026-01-05', ''],
+  ] as const,
+])(
+  'an unfinished draft with %s of %j, as the questionnaire writes it, is still read from #s, #draft, the local draft, saved scenarios and comparison snapshots (task 198)',
+  (field, answer) => {
+    const storage = stubStorage();
+    const context = blankReach.find((reach) => reach.field === field)!.context!;
+    const answers = blankContexts[context];
+    // The blank is there only while the value is being typed.
+    const draft = { ...withAnswer(answers, field, answer), completed: false };
+    const read = us.decodeDraft(draft);
+    expect(read).toEqual(draft);
+    expect(readStoredDraft(us, draft)).toEqual(read);
+    const link = handLink(draft);
+    for (const prefix of ['#s=', '#draft='])
+      expect(
+        linkedResultDraft(us, prefix + link, 'comparison')?.draft,
+      ).toBeDefined();
+    storage.set('us-immigration-draft-v1', JSON.stringify(draft));
+    expect(draftStorage(us).draft).toEqual(read);
+    storage.set(
+      'us-immigration-scenarios-v1',
+      JSON.stringify([
+        { id: 'entered', name: 'Entered', savedAt: '2026-12-04', draft },
+      ]),
+    );
+    const [scenario] = readScenarios(us).scenarios;
+    expect(scenario.invalid).toBeUndefined();
+    expect(scenario.draft).toEqual(read);
+    const encoded = encodeDraft(us, answers);
+    const hash = `#draft=${encoded}&compare=${snapshotId}`;
+    storage.set(
+      `us-immigration-comparison-v1-${snapshotId}`,
+      JSON.stringify({ encoded, draft }),
+    );
+    expect(readWhatIfDraft(us, hash)).toMatchObject({
+      draft: read,
+      snapshotHash: hash,
+    });
   },
 );
 
@@ -3163,7 +3261,7 @@ test.each([true, false])(
       'exchangeVisitor',
       'qualifyingBasis',
     ]) {
-      const blank = { ...withBlank(draft, `admission.${field}`), step };
+      const blank = { ...withAnswer(draft, `admission.${field}`, ''), step };
       // The link and snapshot the comparison page saved from a hand-made link.
       const blankLink = handLink(blank);
       storage.set(

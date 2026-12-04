@@ -220,13 +220,16 @@ function checkFields(
     const id = `${prefix}-${field.name}`;
     const value = record[field.name];
     if (value === undefined || value === '') {
-      // The questionnaire stores a blank dropdown or yes/no answer as missing,
-      // so a blank string there is rejected on draft read as on submission.
-      const select =
-        field.type === 'choice' ||
-        field.type === 'review' ||
-        field.type === 'boolean';
-      if (!submitting && !(value === '' && select)) continue;
+      // The questionnaire writes a blank answer only while a date or number
+      // with alternatives is being entered, and as a new row of dates, which
+      // is checked below. Any other blank string is rejected on draft read,
+      // as on submission.
+      const entering =
+        !!field.alternatives &&
+        (field.type === 'date' ||
+          field.type === 'number' ||
+          field.type === 'integer');
+      if (!submitting && (value === undefined || entering)) continue;
       if (value === '') errors[id] = 'us.error.entered';
       else if (isRequired(field, draft) && field.type === 'group') {
         for (const child of field.fields)
