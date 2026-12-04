@@ -101,7 +101,8 @@ export default function SimulatePage() {
               {t(
                 !storageAvailable
                   ? 'form.storageUnavailable'
-                  : editHash !== undefined
+                  : // A link that could not be read leaves no result to edit.
+                    editHash !== undefined && notice !== 'share.unreadableForm'
                     ? 'form.editResult'
                     : 'form.saved',
               )}

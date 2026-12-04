@@ -176,7 +176,8 @@ export function QuestionnaireShell<D extends CountryDraft, K>({
         )}
         <p role="status" className={available ? form.saved : site.notice}>
           {t(
-            editHash !== undefined
+            // A link that could not be read leaves no result to edit.
+            editHash !== undefined && notice !== 'share.unreadableForm'
               ? 'form.editResult'
               : available
                 ? 'form.saved'

@@ -2470,37 +2470,42 @@ function openComparisonView(country: AnyCountry) {
   return view;
 }
 
-test.each(['zh-CN', 'en'] as const)(
-  'the questionnaire says a #s or #draft link cannot be read and opens blank, and a valid link opens without it (UK, Japan, US, %s, task 201)',
-  (locale) => {
+// An unreadable link opens a blank questionnaire with the new-draft status,
+// not the status for editing a result (2922).
+test.each(
+  noticeCountries.flatMap((entry) =>
+    (['zh-CN', 'en'] as const).map(
+      (locale) => [entry.country.id, locale, entry] as const,
+    ),
+  ),
+)(
+  'the questionnaire says a #s or #draft link cannot be read and opens blank without the editing status, and a valid link still edits its result (%s, %s, task 201)',
+  (_, locale, { country, finished, questionnaire }) => {
     language.locale = locale;
     const notice = t('share.unreadableForm', locale);
-    for (const { country, finished, questionnaire } of noticeCountries) {
-      location.pathname = countryPath(country.id, 'simulate');
-      for (const prefix of ['#s=', '#draft=']) {
-        for (const link of unreadableLinks(country, finished())) {
-          expect(
-            linkedResultDraft(country, prefix + link)?.draft,
-          ).toBeUndefined();
-          location.hash = prefix + link;
-          const page = questionnaire();
-          page.settle();
-          expect(statuses(page)).toEqual([
-            notice,
-            t('form.editResult', locale),
-          ]);
-          page.unmount();
-        }
-        const valid = prefix + encodeDraft(country, finished());
-        expect(linkedResultDraft(country, valid)?.draft).toBeDefined();
-        location.hash = valid;
+    const editing = t('form.editResult', locale);
+    location.pathname = countryPath(country.id, 'simulate');
+    for (const prefix of ['#s=', '#draft=']) {
+      for (const link of unreadableLinks(country, finished())) {
+        expect(
+          linkedResultDraft(country, prefix + link)?.draft,
+        ).toBeUndefined();
+        location.hash = prefix + link;
         const page = questionnaire();
         page.settle();
-        expect(statuses(page)).toEqual([t('form.editResult', locale)]);
+        expect(statuses(page)).toEqual([notice, t('form.saved', locale)]);
+        expect(statuses(page)).not.toContain(editing);
         page.unmount();
       }
-      expect(storage.size).toBe(0);
+      const valid = prefix + encodeDraft(country, finished());
+      expect(linkedResultDraft(country, valid)?.draft).toBeDefined();
+      location.hash = valid;
+      const page = questionnaire();
+      page.settle();
+      expect(statuses(page)).toEqual([editing]);
+      page.unmount();
     }
+    expect(storage.size).toBe(0);
   },
 );
 
