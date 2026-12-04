@@ -225,6 +225,7 @@ export {
   japanCovidReentryEvidence,
   japanCovidReentryNeedsSpecialStatus,
   japanCovidReentryReadsDates,
+  japanCovidVisaLandingOn,
   jpStayLimit,
 } from './japan';
 export type {
@@ -238,7 +239,11 @@ export type {
   JpResult,
   JpTrip,
 } from './japan';
-export { evaluateJapanFull, japanHasCovidPrRoute } from './japan-full';
+export {
+  evaluateJapanFull,
+  japanHasCovidPrRoute,
+  japanTripConflicts,
+} from './japan-full';
 export {
   japanFamilyStayAsksDecision,
   japanFamilyStayAsksInstitution,

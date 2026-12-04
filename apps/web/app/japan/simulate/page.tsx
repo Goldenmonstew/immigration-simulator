@@ -26,6 +26,7 @@ import {
   japanRevocationEvidenceKeys,
   japanRevocationExclusion,
   japanTalentHistoricalDate,
+  sameJapanTrip,
   shareJapanTripAnswers,
 } from '@uk-immigration/engine';
 import { QuestionnaireShell } from '../../../components/questionnaire-shell';
@@ -42,7 +43,9 @@ import {
   ordinaryAnswersForDate,
   ordinaryFilingDays,
   residenceFilingDay,
+  withJapanCovidLanding,
   withJapanFilingDate,
+  withoutHiddenJapanCovidAnswer,
   type JapanDraft,
 } from '../../../lib/japan-draft';
 import {
@@ -256,9 +259,12 @@ function JapanStep({ draft: stored, errors, update: save }: StepProps) {
     edited?: { route: string; field: string },
   ) => {
     if (group === 'pr')
-      update({
-        permanentResidence: { ...pr, routes: selected as typeof pr.routes },
-      });
+      update(
+        withJapanCovidLanding({
+          ...draft,
+          permanentResidence: { ...pr, routes: selected as typeof pr.routes },
+        }),
+      );
     else if (group === 'nat')
       update({
         naturalisation: { ...nat, routes: selected as typeof nat.routes },
@@ -266,13 +272,30 @@ function JapanStep({ draft: stored, errors, update: save }: StepProps) {
     else {
       const next = selected as typeof reentry;
       const travel = next.find((route) => route.route === edited?.route);
-      saveTravel(
+      // Older routes can match their trip by the landing date alone, so the
+      // trip is found from the route as recorded before the edit.
+      const before = active.reentry.find(
+        (route) => route.route === edited?.route,
+      );
+      const records =
         edited && travel
           ? editJapanTripAnswer(active.trips, next, {
               travel,
               field: edited.field,
             })
-          : { trips: active.trips, reentry: next },
+          : { trips: active.trips, reentry: next };
+      saveTravel(
+        before && edited?.field === 'newLandingOn'
+          ? {
+              ...records,
+              // The landing date is shared with the matching history trip.
+              trips: records.trips.map((trip) =>
+                sameJapanTrip(trip, before)
+                  ? withoutHiddenJapanCovidAnswer(draft, trip)
+                  : trip,
+              ),
+            }
+          : records,
       );
     }
   };
@@ -723,6 +746,11 @@ function JapanStep({ draft: stored, errors, update: save }: StepProps) {
                   recordedReturnOn: recordedReturnOn(trip.returned, draft),
                 };
               }
+              if (row?.field === 'newLandingOn')
+                next[row.index] = withoutHiddenJapanCovidAnswer(
+                  draft,
+                  next[row.index],
+                );
               saveTravel(
                 row
                   ? editJapanTripAnswer(next, active.reentry, {

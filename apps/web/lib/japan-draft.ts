@@ -6,7 +6,9 @@ import {
   japanCovidReentryEvidence,
   japanCovidReentryNeedsSpecialStatus,
   japanCovidReentryReadsDates,
+  japanCovidVisaLandingOn,
   japanHasCovidPrRoute,
+  japanTripConflicts,
   japanTripDeparture,
   japanTripDepartureConflict,
   japanTripOccurrences,
@@ -331,8 +333,8 @@ export function japanAssessmentItineraries(draft: JapanDraft) {
   );
 }
 
+// Trips the concession group covers once a permanent residence route reads it.
 function japanCovidHistoryTrips(draft: JapanDraft) {
-  if (!japanHasCovidPrRoute(draft)) return [];
   const { trips, reentry } = japanAssessmentItineraries(
     clearUnconfirmedJapanDeclaration(draft),
   );
@@ -344,14 +346,50 @@ function japanCovidHistoryTrips(draft: JapanDraft) {
         ? undefined
         : japanTripDeparture(trip, matches),
     };
-    return japanCovidReentryApplies(resolved, draft.simulationDate)
-      ? resolved
-      : undefined;
+    if (!japanCovidReentryApplies(resolved, draft.simulationDate))
+      return undefined;
+    // As in the assessment, only agreeing answers for the trip infer a landing.
+    return {
+      trip: resolved,
+      infersLanding: !japanTripConflicts(trip, matches).length,
+    };
   });
 }
 
 export function japanCovidHistoryRows(draft: JapanDraft): boolean[] {
-  return japanCovidHistoryTrips(draft).map(Boolean);
+  return japanHasCovidPrRoute(draft)
+    ? japanCovidHistoryTrips(draft).map(Boolean)
+    : [];
+}
+
+// SRC-805 p1: once no permanent residence route reads the concession, a
+// confirmed visa landing stays on the trip as its explicit landing date.
+export function withJapanCovidLanding(draft: JapanDraft): JapanDraft {
+  if (draft.tripsForReentryOnly || japanHasCovidPrRoute(draft)) return draft;
+  const landings = japanCovidHistoryTrips(draft).map((covered) =>
+    covered?.infersLanding
+      ? japanCovidVisaLandingOn(covered.trip, draft.simulationDate)
+      : undefined,
+  );
+  if (!landings.some(Boolean)) return draft;
+  return {
+    ...draft,
+    trips: draft.trips.map((trip, i) =>
+      landings[i] ? { ...trip, newLandingOn: landings[i] } : trip,
+    ),
+  };
+}
+
+// While no permanent residence route reads the concession, a landing date the
+// user clears or changes replaces the hidden answer, so it is not filled again.
+export function withoutHiddenJapanCovidAnswer(
+  draft: JapanDraft,
+  trip: JapanDraft['trips'][number],
+) {
+  if (!trip.covidReentry || japanHasCovidPrRoute(draft)) return trip;
+  const next = { ...trip };
+  delete next.covidReentry;
+  return next;
 }
 
 function hasRecordedJapanReturn(
@@ -1085,6 +1123,8 @@ export function restoreStoredJapanDraft(
     !hasJapanResidenceRoute(confirmed)
   )
     confirmed = { ...confirmed, step: 6 };
+  // Drafts saved after removing permanent residence kept only the hidden concession answer.
+  confirmed = withJapanCovidLanding(confirmed);
   // An unsubmitted questionnaire stays editable. A saved or shared result must
   // satisfy the same visible steps as a new submission, including old answers.
   if (!forResult && !confirmed.completed) return confirmed;

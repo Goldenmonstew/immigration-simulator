@@ -269,6 +269,10 @@ const messages = {
     '填写入管对这次续期或变更作出处分的日期。日期待确认时留空。',
     'Enter the date the immigration authority decided this renewal or change application. Leave it blank if the date is unconfirmed.',
   ],
+  'jp.form.covidReentryHint': [
+    '凭原再入国许可在许可届满前正常返日的，本组可直接留空。',
+    'If you returned on your original re-entry permit before it expired, you can leave this group blank.',
+  ],
   'jp.form.covidPermitExpiry': [
     '按证件或入管记录填写。普通许可获准延期的，填实际延期后的届满日。特例范围为 {from} 至 {through}，含首尾两日。',
     'Use the permit or immigration record. For an approved extension of an ordinary permit, use the extended expiry date. The concession covers expiry from {from} through {through}, inclusive.',
