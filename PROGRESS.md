@@ -2034,3 +2034,9 @@
 | 2824 | 审核修正（review193-3）：返日起算且缺少新冠返日确认时，仅在中断前期间可能改变结论时将连续在留判为待确认、留空最早日期并提示作答。 | `packages/engine/src/japan.ts`、`apps/web/test/japan-questionnaire.test.tsx`、`docs/pending-details.md`、任务 193 报告 |
 | 2825 | 审核修正（review193-4）：确认新冠返日但缺日期时按可适用性保留待确认，共用在留期限判断排除窗口前已届满的普通许可，并补问卷与分享回归。 | `packages/engine/src/japan.ts`、`apps/web/test/japan-questionnaire.test.tsx`、`docs/pending-details.md`、任务 193 报告 |
 | 2826 | 审核修正（review193-5）：返日起算且许可届满日冲突可能改变结论时，将连续在留判为待确认并留空最早日期，核对两种分享入口的回读结果。 | `packages/engine/src/japan.ts`、`apps/web/test/japan-questionnaire.test.tsx`、`docs/pending-details.md`、任务 193 报告 |
+
+## 2026-12-04 任务 193
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 2827 | 审核修正（review193-6）：统一两种起点的续期证据判断，先用签证申请截止日排除特例，补连续在留、最早日期及分享回读组合回归。 | `packages/engine/src/japan.ts`、`apps/web/test/japan-questionnaire.test.tsx`、`docs/pending-details.md`、任务 193 报告 |

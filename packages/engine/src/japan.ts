@@ -375,6 +375,10 @@ function covidOrdinaryPermitWithinStay(t: JpTrip, expiry: IsoDate) {
   return t.renewalPending === true && t.renewalDecisionOn ? true : undefined;
 }
 
+const covidOrdinaryPermitStayUnconfirmed = (t: JpTrip, expiry?: IsoDate) =>
+  t.departure === 'permit' && expiry !== undefined &&
+  covidOrdinaryPermitWithinStay(t, expiry) === undefined;
+
 const ordinaryPermitStaySources: SourceRef[] = [
   {
     srcId: 'SRC-116',
@@ -418,11 +422,6 @@ function covidPermitDateConflict(t: JpTrip, expiry: IsoDate) {
   );
 }
 
-function covidVisaAppliedTooLate(t: JpTrip, applied?: IsoDate) {
-  return applied !== undefined &&
-    (applied > v.covidPrContinuity.value.visaApplicationThrough || applied > t.returned);
-}
-
 // Null means the historical deeming is ruled out. Undefined means it is unconfirmed.
 function covidPrDeeming(t: JpTrip, filingOn: IsoDate) {
   const terms = v.covidPrContinuity.value;
@@ -431,20 +430,23 @@ function covidPrDeeming(t: JpTrip, filingOn: IsoDate) {
   const expiry = evidence?.permitExpiredOn;
   const applied = evidence?.visaAppliedOn;
   if (!japanCovidReentryReadsDates(evidence?.visaReturn)) return null;
+  // SRC-805 p1: a late visa application excludes the concession
+  // independently of whether the permit's expiry is known or disputed.
+  if (applied && (applied > terms.visaApplicationThrough || applied > t.returned))
+    return null;
   if (expiry && covidPermitDateConflict(t, expiry)) return undefined;
   if (
-    (expiry &&
-      (expiry < terms.permitExpiryFrom ||
-        expiry > terms.permitExpiryThrough ||
-        expiry >= t.returned)) ||
-    covidVisaAppliedTooLate(t, applied)
+    expiry &&
+    (expiry < terms.permitExpiryFrom ||
+      expiry > terms.permitExpiryThrough ||
+      expiry >= t.returned)
   )
     return null;
   if (
     evidence?.visaReturn !== 'covid-valid-visa' ||
     !expiry ||
     !applied ||
-    (t.departure === 'permit' && covidOrdinaryPermitWithinStay(t, expiry) === undefined) ||
+    covidOrdinaryPermitStayUnconfirmed(t, expiry) ||
     (japanCovidReentryNeedsSpecialStatus(t) &&
       t.specialPermanentResident === undefined) ||
     filingOn < terms.revisedNoticeOn ||
@@ -1165,9 +1167,13 @@ export function evaluateJapanTimeline(
       return !evidence?.permitExpiredOn || !evidence.visaAppliedOn;
     };
     const covidExpiryConflicts = (t: JpTrip) => {
-      const expiry = japanCovidReentryEvidence(t)?.permitExpiredOn;
-      return expiry !== undefined && covidPermitDateConflict(t, expiry);
+      const evidence = japanCovidReentryEvidence(t);
+      const expiry = evidence?.permitExpiredOn;
+      return japanCovidReentryReadsDates(evidence?.visaReturn) &&
+        expiry !== undefined && covidPermitDateConflict(t, expiry);
     };
+    const covidStayLimitUnconfirmed = (t: JpTrip) =>
+      covidOrdinaryPermitStayUnconfirmed(t, japanCovidReentryEvidence(t)?.permitExpiredOn);
     const covidAnswerPrompt = L(
       '请回答是否因新冠未能按期返日且持有效签证入境。若两项都是，请补填中断前的连续在留开始日（SRC-805）。',
       'Answer whether COVID prevented your timely return and whether you entered on a valid visa. If both are true, enter the start date of your unbroken stay before this break (SRC-805).',
@@ -1179,6 +1185,10 @@ export function evaluateJapanTimeline(
     const covidConflictPrompt = L(
       '所填许可届满日与许可期限、在留期限或同趟记录冲突。请核对出境日及证件上的届满日（SRC-110、SRC-442、SRC-116）。',
       'The expiry date conflicts with the permit term, period of stay or another trip record. Check your departure date and the expiry shown on the permit (SRC-110, SRC-442, SRC-116).',
+    );
+    const covidStayLimitPrompt = L(
+      '许可届满日晚于所填在留期限。请核对是否按期申请续期或变更，并补填缺少的入管处分日（SRC-110、SRC-116）。',
+      'The permit expiry is later than the declared period of stay. Check whether a timely renewal or change was pending and enter the decision date if missing (SRC-110, SRC-116).',
     );
     const prLapses = (d: IsoDate, t: Journey) =>
       covidTrips.includes(t)
@@ -1374,8 +1384,7 @@ export function evaluateJapanTimeline(
         stay <= t.returned &&
         t.departed < req.stayStart && req.stayStart <= t.returned &&
         (covidAnswerMissing(t) || covidDatesMissing(t) || confirmedBreaks.includes(t) ||
-          (covidExpiryConflicts(t) &&
-            !covidVisaAppliedTooLate(t, japanCovidReentryEvidence(t)?.visaAppliedOn))),
+          covidExpiryConflicts(t) || covidStayLimitUnconfirmed(t)),
       );
       const ifLapsed = affected.length
         ? prStayFrom(d, true, stay)
@@ -1441,10 +1450,12 @@ export function evaluateJapanTimeline(
                     ? L('。', '. ') + covidDatesPrompt
                     : possibleStarts.some(covidExpiryConflicts)
                       ? L('。', '. ') + covidConflictPrompt
-                      : L(
-                          '。请补填此次中断前在日本连续在留的开始日（SRC-805）',
-                          '. Enter the start of your unbroken stay in Japan before this break (SRC-805)',
-                        )),
+                      : possibleStarts.some(covidStayLimitUnconfirmed)
+                        ? L('。', '. ') + covidStayLimitPrompt
+                        : L(
+                            '。请补填此次中断前在日本连续在留的开始日（SRC-805）',
+                            '. Enter the start of your unbroken stay in Japan before this break (SRC-805)',
+                          )),
             };
         }
         if (ifLapsed === stay) return need;
@@ -1660,7 +1671,6 @@ export function evaluateJapanTimeline(
       : lapseNotes;
     const covidNotes = assessmentTrips.map((t) => {
       const deemed = covidPrDeeming(t, at);
-      const expiry = japanCovidReentryEvidence(t)?.permitExpiredOn;
       const heading = L(`返日 ${t.returned}。`, ` Returned on ${t.returned}.`);
       const needsPreBreakStart = assessmentNeeds.some((need) =>
         need.missingPreBreakStarts?.includes(t),
@@ -1691,16 +1701,12 @@ export function evaluateJapanTimeline(
         '简化在留資格認定証明書与原永住者的特别上陆许可，是当时重新入境的手续。永住计入中断须符合连续在留通知（SRC-805、SRC-806、SRC-807）。',
         ' The simplified Certificate of Eligibility and special landing permission for former permanent residents were procedures for entering Japan anew. Counting a break for permanent residence requires the separate continuity notice (SRC-805, SRC-806, SRC-807).',
       );
-      const permitIssue = covidExpiryConflicts(t)
-        ? L('', ' ') + covidConflictPrompt
-        : expiry && t.departure === 'permit' && covidOrdinaryPermitWithinStay(t, expiry) === undefined
-          ? L(
-              '许可届满日晚于所填在留期限。请核对是否按期申请续期或变更，以及入管处分日（SRC-110、SRC-116）。',
-              ' The permit expiry is later than the declared period of stay. Check whether a timely renewal or change was pending and when it was decided (SRC-110, SRC-116).',
-            )
-          : '';
+      const permitConflict = covidExpiryConflicts(t) ? L('', ' ') + covidConflictPrompt : '';
+      const permitIssue = permitConflict ||
+        (covidStayLimitUnconfirmed(t) ? L('', ' ') + covidStayLimitPrompt : '');
       return deemed === null
         ? heading +
+            permitConflict +
             procedure +
             (lapses.get(t) === true
               ? lapseNote(t)

@@ -217,3 +217,28 @@
 ### 4. 发现与建议
 
 无额外发现。
+
+## 审核修正（review193-6）
+
+### 1. 做了什么
+
+**建议的 commit** · `Fix: 统一日本新冠再入国特例的证据判断（review193-6）`
+
+- 普通许可届满日落在可能适用的续期特别期间内、处分日缺失且中断前在留可能改变结论时，两种起点均返回 `UNKNOWN`，最早日期留空，并提示补填处分日。依据 SRC-116 Q58、Q60–61 和 SRC-110 第20条第6项、第26条第3–5项，更新 PD-635。
+- 按 SRC-805 第 1 页正文及对象段，签证申请已超期时先排除新冠连续在留特例，再按通常在留规则评估。许可日期冲突仍有核对提示。覆盖两种起点、四种许可证据状态、三种签证日期状态以及返日后年限是否已足，共 48 组。
+- 本组文件为 `packages/engine/src/japan.ts`、`apps/web/test/japan-questionnaire.test.tsx`、`docs/pending-details.md`、`docs/tasks/reports/193-jp-covid-reentry.md`、`PROGRESS.md` 第 2827 条。
+
+### 2. 怎么验证的
+
+- `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 通过。Vitest 通过 12,957 项、跳过 1 项，仓库脚本通过 34 项。新增回归修复前有 5 项失败，完整验收中 48 组均通过，覆盖问卷显隐、中英文连续在留状态、最早日期及 `#s`、`#draft` 回读。
+- 用 `origin/main` 的 `c5329b1a` 重新生成 20 组日本旧草稿和链接。直接评估、旧草稿回读及两种链接入口的中英文完整结果均与主线一致。
+- `pnpm --filter web... --workspace-concurrency=1 build` 通过，生成 84 个静态页面。日本问卷与结果页的导出 HTML 均存在且非空。
+- 复核 SRC-805 第 1 页和 SRC-116 Q58、Q60–61，两份归档快照的 SHA-256 与登记一致。`git diff --check` 和 `node scripts/check-sensitive.mjs --all` 通过。
+
+### 3. 没做或没验证的
+
+暂存、提交、浏览器验收和 E2E 由统筹执行。本轮复用已归档来源。
+
+### 4. 发现与建议
+
+无额外发现。

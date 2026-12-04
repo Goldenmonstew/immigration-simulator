@@ -1,6 +1,6 @@
 import { Children, isValidElement, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { afterEach, assert, expect, test, vi } from 'vitest';
+import { afterEach, assert, describe, expect, test, vi } from 'vitest';
 import {
   evidenceDateOrders,
   prEvidence,
@@ -5050,6 +5050,86 @@ test.each([
     }
   },
 );
+
+const covidPermitCases = [
+  ['missing renewal decision', '2020-01-15', true, undefined],
+  ['missing permit expiry', undefined, true, '2020-01-15'],
+  ['conflicting permit expiry', '2020-01-15', false, undefined],
+  ['verified permit expiry', '2020-01-15', true, '2020-01-15'],
+] as const;
+const covidVisaCases = [
+  ['missing visa application date', undefined, '2020-04-01', '2030-04-01'],
+  ['timely visa application', '2020-03-20', '2020-04-01', '2030-04-01'],
+  ['late visa application', '2023-05-01', '2023-06-01', '2033-06-01'],
+] as const;
+
+describe.each(['pre-break start', 'return-date start'] as const)('Japan COVID re-entry with %s', (start) => {
+  describe.each(covidPermitCases)('%s', (permitCase, permitExpiredOn, renewalPending, renewalDecisionOn) => {
+    describe.each(covidVisaCases)('%s', (_, visaAppliedOn, returned, ordinaryEarliest) => {
+      test.each([false, true])('with enough residence since return: %s', (enough) => {
+        const departed = '2019-12-29';
+        const simulationDate = enough ? ordinaryEarliest : '2029-01-01';
+        const stayStart = start === 'pre-break start' ? '2017-06-01' : returned;
+        const covidReentry = {
+          forDepartureOn: departed,
+          forReturnOn: returned,
+          visaReturn: 'covid-valid-visa',
+          permitExpiredOn,
+          visaAppliedOn,
+        } as const;
+        const draft: JapanDraft = {
+          ...covidReentryDraft(),
+          stayStart,
+          simulationDate,
+          trips: [{
+            departed,
+            returned,
+            departure: 'permit',
+            reentryPermit: false,
+            stayExpiry: '2019-12-31',
+            renewalPending,
+            renewalDecisionOn,
+            covidReentry,
+          }],
+        };
+        const late = visaAppliedOn === '2023-05-01';
+        const qualifiesWithKnownStart =
+          permitCase === 'verified permit expiry' &&
+          visaAppliedOn === '2020-03-20' &&
+          start === 'pre-break start';
+        const expected = enough || qualifiesWithKnownStart ? 'MET' : late ? 'NOT_MET' : 'UNKNOWN';
+        const earliest = expected === 'MET' ? simulationDate : late ? ordinaryEarliest : undefined;
+
+        form(draft);
+        for (const name of ['visaReturn', 'permitExpiredOn', 'visaAppliedOn'])
+          expect(fields.has('jp-trips-0-covidReentry-' + name)).toBe(true);
+        expect(jp.validateStep(draft)).toEqual({});
+        const shared = encodeDraft(jp, draft);
+        const linkedDrafts = ['#s=', '#draft='].map((prefix) => {
+          const linked = linkedResultDraft(jp, prefix + shared)?.draft;
+          assert(linked);
+          expect(linked.trips[0].covidReentry).toEqual(covidReentry);
+          return linked;
+        });
+        for (const locale of ['en', 'zh-CN'] as const) {
+          const result = jp.run(draft, locale);
+          const path = result.columns[0].pathways.find(({ id }) => id === 'jp.pr.general')!;
+          const continuity = path.checks.find(({ id }) => id === 'jp.pr.continuous-stay')!;
+          expect([continuity.status, path.timeEarliestDate]).toEqual([expected, earliest]);
+          if (!enough && permitCase === 'missing renewal decision' && visaAppliedOn === '2020-03-20')
+            expect(path.summary).toContain(locale === 'en'
+              ? 'enter the decision date if missing'
+              : '补填缺少的入管处分日');
+          if (late)
+            expect(path.summary).not.toContain(locale === 'en'
+              ? 'continuity concession for permanent residence is unconfirmed'
+              : '永住的新冠连续在留特例待确认');
+          for (const linked of linkedDrafts) expect(jp.run(linked, locale)).toEqual(result);
+        }
+      });
+    });
+  });
+});
 
 test('Japan COVID re-entry questions and shares bind confirmations to the original trip', () => {
   let draft = covidReentryDraft();
