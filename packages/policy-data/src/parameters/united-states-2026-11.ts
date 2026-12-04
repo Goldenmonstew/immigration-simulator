@@ -585,6 +585,14 @@ export const unitedStatesFullSources = {
       'https://travel.state.gov/content/travel/en/us-visas/immigrate/the-immigrant-visa-process/step-10-prepare-for-the-interview/step-11-applicant-interview.html',
     ),
   ],
+  entrySuspension10949: [
+    source(
+      'SRC-281',
+      'Proclamation 10949 §§2–4, 6(c)–(d), 8; 90 FR 24499–24504 (PDF pp3–8)',
+      'https://www.govinfo.gov/content/pkg/FR-2025-06-10/pdf/2025-10669.pdf',
+    ),
+    usc('SRC-311', '1182', '(f)'),
+  ],
   entrySuspension: [
     source(
       'SRC-280',
@@ -639,6 +647,44 @@ export const unitedStatesFullSources = {
   ],
   historicalHomeResidence: [
     source('SRC-653', 'Pub. L. 87-256 § 109(b)–(c), 75 Stat. 534–535 (pp8–9)'),
+    source(
+      'SRC-653',
+      '26 FR 9549–9550; former 22 CFR 41.91(d), 42.91(c), effective date',
+      'https://www.govinfo.gov/content/pkg/FR-1961-10-10/pdf/FR-1961-10-10.pdf#page=23',
+    ),
+    source('SRC-796', 'Pub. L. 91-225 §2, 84 Stat. 116–117'),
+    source(
+      'SRC-797',
+      'Pub. L. 94-484 §601(c), (f); Pub. L. 95-83 §307(q); 43 FR 13504–13508, former 22 CFR 63.13(a)(8)–(9), 63.31(a)(1)',
+    ),
+    source(
+      'SRC-798',
+      'Reorg. Plan No. 2 of 1977 §7(a)(8), EO 12048 §§1, 9–10; Pub. L. 97-241 §303; Pub. L. 100-525 §9(i)(2); Pub. L. 105-277, div. G §§1301, 1311–1312',
+    ),
+    source(
+      'SRC-799',
+      'Pub. L. 103-416 §220(a)–(c), 108 Stat. 4319–4320; subsequent extensions to §220(c)',
+    ),
+    source(
+      'SRC-800',
+      'Pub. L. 104-208, div. C §622, 110 Stat. 3009-695–696; Pub. L. 107-273 §11018',
+    ),
+    source(
+      'SRC-801',
+      'Pub. L. 107-296 §§451, 471, 1512, 1517; 68 FR 10922–10924, I. Background',
+    ),
+    source('SRC-802', '37 FR 7156; former 22 CFR 41.65(b)'),
+    source('SRC-802', '37 FR 8099; first Exchange-Visitor Skills List'),
+    source('SRC-802', '37 FR 8117 (PDF p67); first Skills List effective date'),
+    source('SRC-802', '37 FR 17470–17471; former 22 CFR 41.65(b)–(c)'),
+    source(
+      'SRC-803',
+      '52 FR 42590, 42596, 42607–42608; 22 CFR 40.7(c), 41.62(c); 64 FR 54539–54540; 2006 annual CFR, 22 CFR 41.63',
+    ),
+    source(
+      'SRC-804',
+      '56 FR 30422, 30427, 22 CFR 40.102; 61 FR 59184, redesignation; 2006 annual CFR, 22 CFR 40.202',
+    ),
     source('SRC-654', '71 FR 34519, 34521 (pp1, 3), amendatory instruction 18'),
   ],
   adjustmentBars: [
@@ -760,7 +806,10 @@ export const unitedStatesFullSources = {
     source('SRC-319', '91 FR 22952 and 91 FR 62541, DATES and fee tables'),
   ],
   hr1AsylumAnnualFee: [
-    source('SRC-316', 'Form G-1055 edition 11/30/26, p19, I-589 Annual Asylum Fee'),
+    source(
+      'SRC-316',
+      'Form G-1055 edition 11/30/26, p19, I-589 Annual Asylum Fee',
+    ),
     source('SRC-319', '91 FR 22957–22959, section IV.C (Annual Asylum Fee)'),
   ],
   hr1ParoleFee: [
@@ -1118,10 +1167,61 @@ export const unitedStatesFull2026_11 = {
       },
       [...s.consularFee, ...s.ds117Fee],
     ),
+    // SRC-281 §§2–4, 6(d), 8; superseded from the SRC-280 §10 effective date.
+    entrySuspension10949: parameter(
+      {
+        proclamation: '10949',
+        effective: '2025-06-09',
+        full: [
+          'Afghanistan',
+          'Burma',
+          'Chad',
+          'Republic of the Congo',
+          'Equatorial Guinea',
+          'Eritrea',
+          'Haiti',
+          'Iran',
+          'Libya',
+          'Somalia',
+          'Sudan',
+          'Yemen',
+        ],
+        partial: [
+          'Burundi',
+          'Cuba',
+          'Laos',
+          'Sierra Leone',
+          'Togo',
+          'Turkmenistan',
+          'Venezuela',
+        ],
+        partialNonimmigrantVisas: ['B-1', 'B-2', 'B-1/B-2', 'F', 'M', 'J'],
+        diplomaticVisas: [
+          'A-1',
+          'A-2',
+          'C-2',
+          'C-3',
+          'G-1',
+          'G-2',
+          'G-3',
+          'G-4',
+          'NATO-1',
+          'NATO-2',
+          'NATO-3',
+          'NATO-4',
+          'NATO-5',
+          'NATO-6',
+        ],
+        familyVisas: ['IR-1', 'CR-1', 'IR-2', 'CR-2', 'IR-5'],
+        adoptionVisas: ['IR-3', 'IR-4', 'IH-3', 'IH-4'],
+      },
+      s.entrySuspension10949,
+    ),
     // Full and partial suspensions both cover entry as immigrants; partial
     // ones also cover B, F, M and J visas, except Turkmenistan (§5(n)).
     entrySuspension: parameter(
       {
+        proclamation: '10998',
         effective: '2026-01-01',
         full: [
           'Afghanistan',
@@ -1178,6 +1278,45 @@ export const unitedStatesFull2026_11 = {
         skillsListFrom: '2024-12-09',
       },
       [...s.homeResidence, ...s.historicalHomeResidence],
+    ),
+    historicalHomeResidence: parameter(
+      {
+        // SRC-796 §2; SRC-802, 37 FR 8117 (PDF p67); SRC-797 §601(c), (f) and §307(q).
+        limitedScopeFrom: '1970-04-07',
+        firstSkillsListFrom: '1972-05-25',
+        medicalScopeFrom: '1977-01-10',
+        // SRC-653 §109(c), 75 Stat. 535 (p9).
+        legacyExchangeActYear: 1948,
+        // SRC-653, 26 FR 9549, former 22 CFR 41.91(d) and 42.91(c).
+        legacyAcquiredAfter: '1956-06-04',
+        legacyExtensionAfter: '1956-09-20',
+        // SRC-798 Reorganization Plan, EO 12048, §303 and §§1301, 1311–1312.
+        icaFrom: '1978-04-01',
+        usiaFrom: '1982-08-24',
+        stateDepartmentFrom: '1999-10-01',
+        // SRC-801 §§451, 1512, 1517; 68 FR 10922.
+        dhsFrom: '2003-03-01',
+        // SRC-799 §220; SRC-800 §622 and retroactive extensions to §220(c).
+        federalMedicalServiceFrom: '1996-09-30',
+        stateWaiverVersions: [
+          { from: '2006-05-31', acquiredBefore: '2008-06-01' },
+          { from: '2004-05-31', acquiredBefore: '2006-06-01' },
+          { from: '2002-05-31', acquiredBefore: '2004-06-01' },
+          { from: '1996-09-30', acquiredBefore: '2002-06-01' },
+          { from: '1994-10-25', acquiredBefore: '1996-06-01' },
+        ],
+        // SRC-802, 37 FR 7156 and 17471; SRC-803, 52 FR 42590, 42596, 42607–42608.
+        consularCountryRuleFrom: '1972-04-11',
+        consularCountryRuleClarifiedFrom: '1972-08-29',
+        consularReorganizationFrom: '1987-11-29',
+        // SRC-804, 56 FR 30422, 30427; 61 FR 59184.
+        formerVisitorRuleFrom: '1991-06-01',
+        formerVisitorRenumberedFrom: '1996-11-21',
+        originalNonimmigrantVisas: ['H'],
+        amendedNonimmigrantVisas: ['H', 'L'],
+        consularNonimmigrantVisas: ['H', 'K', 'L'],
+      },
+      s.historicalHomeResidence,
     ),
     eb5Fees: parameter(
       {
