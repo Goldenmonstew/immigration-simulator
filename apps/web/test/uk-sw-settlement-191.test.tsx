@@ -1362,6 +1362,63 @@ test.each(retainedPeople)(
   },
 );
 
+// Task 200 (review197-1 risk 2): the row keeps its route and role but is
+// given the start date of another permission.
+test.each(retainedPeople)(
+  'the %s’s permission row given another start date drops its retained application answer (%s)',
+  (person, locale) => {
+    const from = '2022-12-15';
+    expectRetainedDropped(person, locale, [], [['from', from]]);
+
+    // The question asks about the permission the row now holds.
+    const row = retainedRow(person, locale);
+    row.edit(1, [['from', from]]);
+    expect(
+      renderToStaticMarkup(<DateStep form={form(row.draft(), locale)} />),
+    ).toContain(
+      t(
+        person === 'principal'
+          ? 'swRowE.principalRetainedHint'
+          : 'swRowE.retainedHint',
+        locale,
+      )
+        .replace('{from}', from)
+        .replace('{to}', '2027-01-01')
+        .replace('{date}', cl.values.skilledWorkerTier2ClosureDate.value)
+        .replace('{time}', cl.values.skilledWorkerTier2ClosureTime.value),
+    );
+  },
+);
+
+test.each(retainedPeople)(
+  'a new end date keeps the %s’s retained application answer (%s)',
+  (person, locale) => {
+    const kept = retainedRow(person, locale);
+    kept.answer(0, 'retained-application', 'no');
+    kept.answer(1, 'retained-application', 'yes');
+    for (const [field, value] of [
+      ['qualifying', 'yes'],
+      ['eligiblePay', '31500'],
+      ['weeklyHours', '25'],
+      ['periods', 'yes'],
+    ])
+      kept.answer(1, field, value);
+    expect(kept.statuses()).toEqual(['PASS', 'PASS']);
+
+    // The same start date entered again is not a new start date.
+    kept.edit(1, [
+      ['from', '2023-01-01'],
+      ['to', '2027-03-01'],
+    ]);
+    expect(kept.retained(kept.draft())).toEqual([false, true]);
+    expect(kept.statuses()).toEqual(['PASS', 'PASS']);
+    for (const read of kept.readBacks()) {
+      expect(kept.retained(read)).toEqual([false, true]);
+      expect(kept.checks(read)).toEqual(kept.checks(kept.draft()));
+    }
+  },
+);
+
 test.each(['en', 'zh-CN'] as const)(
   'the date step offers in-place confirmation of dated settlement answers (%s)',
   (locale) => {
