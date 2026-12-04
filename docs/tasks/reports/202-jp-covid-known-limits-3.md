@@ -100,6 +100,12 @@
   - 反向验证：换上修改前的 `japan-full.ts`，引擎 2 行与 Web 6 行都失败。
 - 事项 2 一节关于引擎输出的说明已按实际改写。
 
+#### 问题 2：模拟日期无效时不做补足
+
+- 原因：事项 4 把补足移进问卷的 `update` 后，每次编辑都会运行取消居留路线后的补足，其中同趟冲突判断会按模拟日期推算普通许可的窗口递交日。没有居留路线、隐藏行程为普通许可且已答返日时许可效力、同趟普通许可路线为窗口递交、未填申请日时，在第 0 步清空模拟日期会抛出 `RangeError: Invalid time value`，页面崩溃。读取模拟日期为空的本机草稿时，补足同样抛错；origin/main 也是这样，异常被本机存储读取的 `catch` 吞掉，退回内存里的旧草稿。
+- 改法（按审核方向）：`keepJapanRemovedAnswers` 在模拟日期无效时直接返回，补足及其调用的冲突判断都不运行。问卷与读回用同一函数，所以两边仍一致；填回有效日期后的下一次编辑或读回照常补足。
+- 回归 `Japan clears the simulation date and reads such a local draft with the %s history left out without failing`，共 2 行：取消永住后在第 0 步清空模拟日期，不报错，路线答项不变；把这份草稿存为本机草稿再读回，读到的就是它。反向验证：去掉这一判断，普通许可那行在清空日期时抛出同一异常；只测读回时，读到的是内存里的旧草稿，断言失败。
+
 ## 2. 怎么验证的
 
 - 四次提交前各跑一遍完整门禁，都设 `VITEST_MAX_WORKERS=4`：`pnpm lint`、`pnpm typecheck`、`pnpm test`、`pnpm --filter web build`，每步退出码都是 0。

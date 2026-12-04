@@ -2161,6 +2161,7 @@
 | 2932 | 再入国步骤显示路线答项时，行程先经与评估、提交校验相同的 `japanCovidTrips` 处理再共用，第 6 步显示与评估读到同样的上陆日。只留归化、行程上陆日留空、同趟另一条路线手填等于推定日的上陆日时，对比路线在显示、校验与评估中都不读这一天，两种许可下结论与取消永住前相同，中英文、本机草稿与 `#s`、`#draft` 回读一致。 | `apps/web/app/japan/simulate/page.tsx`、`apps/web/test/japan-questionnaire.test.tsx` |
 | 2933 | 问卷每次编辑后立即应用与读取本机草稿相同的补足（`keepJapanRemovedAnswers` 移入问卷的 `update`，取消永住、归化的入口随之不再单独调用）：行程隐藏期间改正同趟冲突、把路线日期改走再改回、新选同趟路线，以及只留归化时改正挡住推定上陆日的记录，问卷当即补足，与读回一致。行程隐藏期间在一条同趟路线上改动 5 项共用答项中的任一项，与上陆日同一规则：隐藏行程照旧删除被取代的答项，同趟、改动前同值的其他路线写入同样的改动。既有回归 `deselecting residence gives the same … fresh ordinary permit questionnaire` 按总原则改写存储答项的预期（路线得到隐藏行程的续期处分日），评估结果的比较不变。两种许可、中英文、本机草稿与 `#s`、`#draft` 回读一致。 | `apps/web/app/japan/simulate/page.tsx`、`apps/web/test/japan-questionnaire.test.tsx`、任务 202 报告 |
 | 2934 | 审核修正（review202-1 问题 1）：引擎算本趟实际返日的连续性时读行程的上陆日（`visaLanding ?? trip.newLandingOn`），不再读实际使用路线的上陆日；对比路线不接收特例推定日时，归化住所年限与特例不适用时的永住连续在留不再由 `NOT_MET` 变为 `UNKNOWN`。两种许可下，保留永住或取消永住、对比页改一次假设返日，归化与超期申请签证时的永住结论不变，中英文、本机草稿与 `#s`、`#draft` 回读一致；报告改正事项 2 关于引擎输出的说明。另在任务 202 与任务 200 小节之间补回空行。 | `packages/engine/src/japan-full.ts`、引擎与 Web 测试、任务 202 报告 |
+| 2935 | 审核修正（review202-1 问题 2）：模拟日期无效时不做取消居留路线后的补足，也不运行补足调用的同趟冲突判断。此前没有居留路线、隐藏行程为普通许可且同趟普通许可路线窗口递交时，在第 0 步清空模拟日期会抛出 `RangeError: Invalid time value`；读取模拟日期为空的本机草稿同样会在补足时抛错（origin/main 亦然，异常被本机存储读取吞掉后退回旧草稿）。补两种许可的回归：清空日期不报错、路线答项不变，读回的本机草稿就是这份草稿。 | `apps/web/lib/japan-draft.ts`、`apps/web/test/japan-questionnaire.test.tsx`、任务 202 报告 |
 
 ## 2026-12-04 任务 200
 

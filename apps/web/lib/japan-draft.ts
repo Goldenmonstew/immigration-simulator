@@ -425,6 +425,9 @@ function withJapanTripAnswersOnRoutes(draft: JapanDraft): JapanDraft {
 // After a route is removed, the remaining routes keep what they read before:
 // the concession landing and, without a residence route, the history answers.
 export function keepJapanRemovedAnswers(draft: JapanDraft): JapanDraft {
+  // The records are compared as of the simulation date, so none is filled
+  // until it is a valid date.
+  if (!validDate(draft.simulationDate)) return draft;
   return withJapanTripAnswersOnRoutes(withJapanCovidLanding(draft));
 }
 

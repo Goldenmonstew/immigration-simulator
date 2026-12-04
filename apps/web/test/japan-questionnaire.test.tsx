@@ -6492,6 +6492,39 @@ test.each(['deemed', 'permit'] as const)(
   },
 );
 
+test.each(['deemed', 'permit'] as const)(
+  'Japan clears the simulation date and reads such a local draft with the %s history left out without failing',
+  (departure) => {
+    stubLocalStorage();
+    const base = sameTripRouteDraft(departure);
+    // A counter filing day for the ordinary route depends on the simulation date.
+    let draft: JapanDraft = {
+      ...base,
+      reentry: base.reentry.map((route) =>
+        route.route === 'ordinary' ? { ...route, channel: 'counter' } : route,
+      ),
+    };
+    const update = (patch: Partial<JapanDraft>) => {
+      draft = { ...draft, ...patch };
+    };
+    toggleRoute(draft, update, 'jp-route-pr-general', false);
+    const filled = draft.reentry;
+    form({ ...draft, step: 0 }, update);
+    fields.get('jp-simulationDate')!({ target: { value: '' } });
+    expect(draft.simulationDate).toBe('');
+    // Without an assessment day nothing is compared or filled.
+    expect(draft.reentry).toEqual(filled);
+    localStorage.setItem(
+      'jp-immigration-draft-v1',
+      JSON.stringify(jp.storedAnswers!.encode(draft)),
+    );
+    const local = draftStorage(jp).draft;
+    assert(local);
+    expect(local.simulationDate).toBe('');
+    expect(local.reentry).toEqual(draft.reentry);
+  },
+);
+
 test('Japan COVID re-entry leaves SRC-805 off a short return on the original permit', () => {
   const departed = '2020-03-01';
   const returned = '2020-06-01';
