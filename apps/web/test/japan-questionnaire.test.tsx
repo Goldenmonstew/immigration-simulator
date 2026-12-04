@@ -5388,6 +5388,98 @@ test.each([
   },
 );
 
+const landingEdits = (['history', 'travel'] as const).flatMap((step) =>
+  (['deemed', 'permit'] as const).flatMap((departure) =>
+    ['', '2022-03-20'].map((value) => [step, departure, value] as const),
+  ),
+);
+
+test.each(landingEdits)(
+  'Japan editing a filled landing on the %s step without permanent residence drops the hidden concession answer (%s, value "%s")',
+  (step, departure, value) => {
+    const storage = new Map<string, string>();
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => storage.get(key) ?? null,
+      setItem: (key: string, item: string) => storage.set(key, item),
+    });
+    const route = departure === 'permit' ? 'ordinary' : 'deemed';
+    const edit = (
+      current: JapanDraft,
+      save: (patch: Partial<JapanDraft>) => void,
+    ) => {
+      form({ ...current, step: step === 'history' ? 1 : 6 }, save);
+      fields.get(
+        step === 'history'
+          ? 'jp-trips-0-newLandingOn'
+          : `jp-travel-${route}-newLandingOn`,
+      )!({ target: { value } });
+    };
+    const original = covidLandingDraft(departure, true);
+    const { covidReentry } = original.trips[0];
+    // While permanent residence shows the group, the answer stays with the trip.
+    let shown = original;
+    edit(shown, (patch) => {
+      shown = { ...shown, ...patch };
+    });
+    expect(shown.trips[0].covidReentry).toEqual(covidReentry);
+
+    let draft = original;
+    const update = (patch: Partial<JapanDraft>) => {
+      draft = { ...draft, ...patch };
+    };
+    toggleRoute(draft, update, 'jp-route-pr-general', false);
+    expect(draft.trips[0].newLandingOn).toBe(draft.trips[0].returned);
+    edit(draft, update);
+    draft = { ...draft, step: 0 };
+    const landing = value || undefined;
+    const answers = (record: JapanDraft) => [
+      record.trips[0].newLandingOn,
+      record.reentry[0].newLandingOn,
+    ];
+    expect(answers(draft)).toEqual(
+      step === 'history' ? [landing, undefined] : [undefined, landing],
+    );
+    expect(draft.trips[0].covidReentry).toBeUndefined();
+
+    // Reading the local draft keeps the edited date.
+    draftStorage(jp, draft);
+    const local = draftStorage(jp).draft;
+    assert(local);
+    expect(answers(local)).toEqual(answers(draft));
+    expect(local.trips[0].covidReentry).toBeUndefined();
+    const link = encodeDraft(jp, draft);
+    for (const locale of ['en', 'zh-CN'] as const) {
+      const result = jp.run(draft, locale);
+      expect(jp.run(local, locale)).toEqual(result);
+      for (const prefix of ['#s=', '#draft=']) {
+        const linked = linkedResultDraft(jp, prefix + link)?.draft;
+        assert(linked);
+        expect(answers(linked)).toEqual(answers(draft));
+        expect(jp.run(linked, locale)).toEqual(result);
+      }
+    }
+
+    // Permanent residence asks the concession group again from blank.
+    toggleRoute(draft, update, 'jp-route-pr-general', true);
+    for (const name of ['statusStart', 'newStatusStart']) {
+      form({ ...draft, step: 2 }, update);
+      fields.get('jp-pr-general-' + name)!({ target: { value: draft.stayStart } });
+    }
+    form({ ...draft, step: 1 });
+    expect(fields.has('jp-trips-0-covidReentry-visaReturn')).toBe(true);
+    expect(draft.trips[0].covidReentry).toBeUndefined();
+    const reselected = encodeDraft(jp, draft);
+    for (const locale of ['en', 'zh-CN'] as const) {
+      const result = jp.run(draft, locale);
+      for (const prefix of ['#s=', '#draft=']) {
+        const linked = linkedResultDraft(jp, prefix + reselected)?.draft;
+        assert(linked);
+        expect(jp.run(linked, locale)).toEqual(result);
+      }
+    }
+  },
+);
+
 test('Japan COVID re-entry leaves SRC-805 off a short return on the original permit', () => {
   const departed = '2020-03-01';
   const returned = '2020-06-01';

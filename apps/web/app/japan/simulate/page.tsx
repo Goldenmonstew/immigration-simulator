@@ -26,6 +26,7 @@ import {
   japanRevocationEvidenceKeys,
   japanRevocationExclusion,
   japanTalentHistoricalDate,
+  sameJapanTrip,
   shareJapanTripAnswers,
 } from '@uk-immigration/engine';
 import { QuestionnaireShell } from '../../../components/questionnaire-shell';
@@ -44,6 +45,7 @@ import {
   residenceFilingDay,
   withJapanCovidLanding,
   withJapanFilingDate,
+  withoutHiddenJapanCovidAnswer,
   type JapanDraft,
 } from '../../../lib/japan-draft';
 import {
@@ -270,13 +272,25 @@ function JapanStep({ draft: stored, errors, update: save }: StepProps) {
     else {
       const next = selected as typeof reentry;
       const travel = next.find((route) => route.route === edited?.route);
-      saveTravel(
+      const records =
         edited && travel
           ? editJapanTripAnswer(active.trips, next, {
               travel,
               field: edited.field,
             })
-          : { trips: active.trips, reentry: next },
+          : { trips: active.trips, reentry: next };
+      saveTravel(
+        travel && edited?.field === 'newLandingOn'
+          ? {
+              ...records,
+              // The landing date is shared with the matching history trip.
+              trips: records.trips.map((trip) =>
+                sameJapanTrip(trip, travel)
+                  ? withoutHiddenJapanCovidAnswer(draft, trip)
+                  : trip,
+              ),
+            }
+          : records,
       );
     }
   };
@@ -727,6 +741,11 @@ function JapanStep({ draft: stored, errors, update: save }: StepProps) {
                   recordedReturnOn: recordedReturnOn(trip.returned, draft),
                 };
               }
+              if (row?.field === 'newLandingOn')
+                next[row.index] = withoutHiddenJapanCovidAnswer(
+                  draft,
+                  next[row.index],
+                );
               saveTravel(
                 row
                   ? editJapanTripAnswer(next, active.reentry, {

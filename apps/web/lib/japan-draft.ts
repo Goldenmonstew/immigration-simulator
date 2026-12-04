@@ -373,6 +373,18 @@ export function withJapanCovidLanding(draft: JapanDraft): JapanDraft {
   };
 }
 
+// While no permanent residence route reads the concession, a landing date the
+// user clears or changes replaces the hidden answer, so it is not filled again.
+export function withoutHiddenJapanCovidAnswer(
+  draft: JapanDraft,
+  trip: JapanDraft['trips'][number],
+) {
+  if (!trip.covidReentry || japanHasCovidPrRoute(draft)) return trip;
+  const next = { ...trip };
+  delete next.covidReentry;
+  return next;
+}
+
 function hasRecordedJapanReturn(
   draft: JapanDraft,
   route: JapanDraft['reentry'][number],
