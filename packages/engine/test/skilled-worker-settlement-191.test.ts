@@ -584,6 +584,18 @@ describe('SW 24.3 row E salary', () => {
           sponsorshipCertificateDate: '2020-11-30',
         },
       ],
+      'FAIL',
+    ],
+    [
+      'late grant with a pre-closure CoS and a confirmed retained application',
+      [
+        {
+          ...tier2,
+          validFrom: '2021-01-01',
+          sponsorshipCertificateDate: '2020-11-30',
+          retainedTier2Application: true,
+        },
+      ],
       'UNKNOWN',
     ],
     [
@@ -593,6 +605,7 @@ describe('SW 24.3 row E salary', () => {
           ...tier2,
           validFrom: '2021-01-01',
           sponsorshipCertificateDate: '2020-12-02',
+          retainedTier2Application: true,
         },
       ],
       'FAIL',
@@ -604,6 +617,18 @@ describe('SW 24.3 row E salary', () => {
           ...tier2,
           validFrom: '2021-01-01',
           sponsorshipCertificateDate: '2020-12-01',
+        },
+      ],
+      'FAIL',
+    ],
+    [
+      'CoS on the closure day and a confirmed retained application',
+      [
+        {
+          ...tier2,
+          validFrom: '2021-01-01',
+          sponsorshipCertificateDate: '2020-12-01',
+          retainedTier2Application: true,
         },
       ],
       'UNKNOWN',

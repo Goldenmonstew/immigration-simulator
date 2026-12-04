@@ -63,25 +63,21 @@ export function rowEFields(
     ({ from, permission }) =>
       from >= runStart && from <= date && isSkilledWorker(permission),
   );
-  const hasOldCos = (grant: ImmigrationEpisode) =>
-    grant.sponsorshipCertificateDate !== undefined &&
-    grant.sponsorshipCertificateDate <= closure;
-  // SRC-792 Implementation preserves applications made before closure.
-  // Only the first post-closure grant in this run can be a retained application.
-  const firstAfterClosure = workPeriods.find(
-    ({ permission }) => permission.validFrom > closure,
+  // SRC-792 Implementation preserves applications filed before the cutoff.
+  // Ask about the first grant starting on or after closure in this run.
+  const firstFromClosure = workPeriods.find(
+    ({ permission }) => permission.validFrom >= closure,
   )?.permission;
   const inWindow = workPeriods.filter(({ to }) => to >= from);
-  const retainedTier2Grant = inWindow.some(
-    ({ permission }) =>
-      permission === firstAfterClosure && !hasOldCos(permission),
-  )
-    ? firstAfterClosure
-    : undefined;
+  const cosDate = firstFromClosure?.sponsorshipCertificateDate;
+  const retainedTier2Grant =
+    inWindow.some(({ permission }) => permission === firstFromClosure) &&
+    (cosDate === undefined || cosDate <= closure)
+      ? firstFromClosure
+      : undefined;
   const qualifyingPeriods = inWindow.filter(
     ({ permission }) =>
-      permission.validFrom <= closure ||
-      hasOldCos(permission) ||
+      permission.validFrom < closure ||
       (permission === retainedTier2Grant &&
         permission.retainedTier2Application === true),
   );

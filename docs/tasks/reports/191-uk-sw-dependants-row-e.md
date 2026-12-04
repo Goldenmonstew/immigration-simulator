@@ -1,5 +1,7 @@
 # 任务 191 · Skilled Worker 英国出生子女与定居薪资 row E
 
+Tier 2 (General) 的许可生效日与 CoS 判定以本报告的「审核修正（review191-7）」为准。
+
 ## 1. 做了什么
 
 建议的提交标题为 `Feat: 补齐 Skilled Worker 英国出生子女定居与薪资 E 行（任务 191）`。
@@ -233,7 +235,44 @@
 
 ### 4. 发现与建议
 
-- HC 813 保留关闭前实际递交的申请，未规定最晚获批日。时间线只有日期，按统筹决定用关闭日或之前的许可生效日、关闭日或之前的 CoS 或用户确认识别 Tier 2 担保。关闭后的首段仍在合格期内时才使用可选确认，续签不读取该字段。缺答与答否都按普通工签处理，是本次有意的例外。保留申请须由历史证据确认，不能仅从 CoS 缺失或获批较晚推定，因此留空维持主线的普通工签结论。依据 SRC-792 Implementation（PDF 物理 pp. 4–5）、SRC-004 SW 24.3 Row E。
+- HC 813 保留关闭前实际递交的申请，未规定最晚获批日。当轮用关闭日或之前的许可生效日、关闭日或之前的 CoS 或用户确认识别 Tier 2 担保。此处的生效日与 CoS 判定已由下方 review191-7 取代。可选题仍只在连续期内首段符合条件的许可上使用。缺答与答否都按普通工签处理，是本次有意的例外。保留申请须由历史证据确认，不能仅从 CoS 缺失或获批较晚推定，因此留空维持主线的普通工签结论。依据 SRC-792 Implementation（PDF 物理 pp. 4–5）、SRC-004 SW 24.3 Row E。
 - 已确认历史担保后，当前 SOC 决定 going rate 表。48 小时口径只用于一般薪资，going rate 核对全部担保工时。依据 SRC-004 SW 14.3–14.4(d)、SW 24.4(a) 及 SRC-017 Tables 2–5。其余证据缺口见 PD-626。
 - 薪资和子女照护继续按递交日绑定。路径仍匹配时，分享携带绑定日期和原答案，改回原日可恢复已确认结论。历史 Tier 2 许可移出合格期时，Row E 答案从分享省略，本机草稿仍保留。
 - Table 2a 的同一担保方问题沿用既有选表逻辑。旧规期限已过或已知不符合旧规资格时，引擎可直接判定该项，问卷仍可能显示同一担保方问题。
+
+## 审核修正（review191-7）
+
+### 1. 做了什么
+
+**建议的 commit**
+
+`Fix: 按实际递交确认 Tier 2 保留申请（review191-7）`
+
+- Row E 只把严格早于关闭日生效的许可，以及经确认按旧规递交的首段关闭日或之后生效的许可，视为已知 Tier 2 (General) 历史。CoS 晚于关闭日则隐藏保留申请题，CoS 不晚于关闭日或留空则可选答。问卷显隐、校验、分享和引擎沿用同一判断。留空和明确答「否」都走普通 Skilled Worker，链接保留明确答「否」。
+- 双语提示明确申请须在 2020-12-01 英国时间 09:00 前按 Tier 2 (General) 规则实际递交。关闭前签发的 CoS 可用于关闭后递交的 Skilled Worker 申请。依据 SRC-792 Implementation（PDF 物理 pp. 4–5）与 SRC-004 SW 24.3 Row E，HC 813 官方说明第 7.86 段用于交叉核对。
+- 同步 PD-626 和规则契约，在进度表登记 2787。
+
+#### 涉及文件
+
+- `packages/engine/src/rules/current-law/skilled-worker-row-e.ts`、`packages/engine/test/skilled-worker-settlement-191.test.ts`
+- `apps/web/i18n/{en,zh-CN}.ts`、`apps/web/test/uk-sw-settlement-191.test.tsx`
+- `docs/{contracts,pending-details}.md`、`PROGRESS.md` 及本报告
+
+### 2. 怎么验证的
+
+- `VITEST_MAX_WORKERS=4 pnpm exec vitest run apps/web/test/uk-sw-settlement-191.test.tsx packages/engine/test/skilled-worker-settlement-191.test.ts` 通过 99 项。覆盖许可关闭日前、当天及之后生效，CoS 关闭日前、当天、之后及留空的边界。
+- SOC 2114、£54,000、2026-12-03 递交的两组探针分别使用旧 CoS 的 2021-01-15 许可与关闭日生效许可。留空和答「否」的两项薪资均为 `PASS`，`#s` 和 `#draft` 回读保留明确答「否」。答「是」但缺薪资证据时，两项均为 `UNKNOWN`。确认历史担保并补齐每周 50 小时等资料后，Row E 一般薪资通过，going rate 失败。第六轮的已知 Tier 2 长工时和普通工签多次续签回归继续通过。
+- 核对 SRC-792 归档的 Implementation 及 SHA-256，另读取 HC 813 官方说明第 7.86 段。复用现有日期和时间参数及来源登记。
+- 用 `git archive origin/main`（`34754b51`）在 `<scratchpad>` 独立回读 14 组旧草稿、重生成链接并比较中英文结果。排除过时的 Row E 未建模说明后，双语指纹均与已存夹具一致。此次分支回读中，13 组结果与主线一致，含 `later-grant-with-old-cos`。余下 1 组确有 Tier 2 历史但证据不全，薪资仍按既定行为留待确认。两组边界探针在主线也均为 `PASS / PASS`，临时对照共 16 项通过。
+- `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 通过，13,124 项通过、1 项跳过。
+- `pnpm --filter 'web...' --workspace-concurrency=1 build` 通过，生成 84 个静态页面。已核对英国问卷、结果页和政策页的 HTML 产物。`git diff --check` 与 `node scripts/check-sensitive.mjs --all` 通过。
+
+### 3. 没做或没验证的
+
+- 浏览器截图、e2e 和 Git 提交由统筹执行。本轮复用现有来源登记。
+
+### 4. 发现与建议
+
+- 仅询问连续期内首段符合条件的关闭日或之后生效许可，留空按普通工签处理。这是问卷取舍。HC 813 未设最晚获批日，历史资料不全时，实际按旧规获批的许可可能漏掉 Row E。
+- 日期绑定答项在路径仍匹配时随链接携带原答案及日期。引擎按递交日核对，证据不足时输出 `UNKNOWN`，改回原日可恢复。历史许可移出合格期时，相关答项仍留在本机草稿。
+- Table 2a 的同一担保方题仍可能显示于旧规期限或资格已足以决定 going rate 的个案，沿用已登记的限制。

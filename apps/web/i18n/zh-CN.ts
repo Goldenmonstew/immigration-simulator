@@ -33,9 +33,9 @@ export const zhCN = {
   'swRowE.retainedApplication':
     '这段许可是否基于 Tier 2 (General) 路线关闭前递交的申请获批？',
   'swRowE.retainedHint':
-    '这段许可从 {from} 至 {to}。请核对 Tier 2 (General) 申请是否在英国时间 {date} {time} 前递交（HC 813）。普通 Skilled Worker 许可可留空。',
+    '这段许可从 {from} 至 {to}。请核对申请是否在英国时间 {date} {time} 前按 Tier 2 (General) 规则实际递交（HC 813）。关闭前签发的担保证明（CoS）本身不能证明申请适用旧规。普通 Skilled Worker 许可可留空。',
   'swRowE.principalRetainedHint':
-    '主申请人的这段许可从 {from} 至 {to}。请核对 Tier 2 (General) 申请是否在英国时间 {date} {time} 前递交（HC 813）。普通 Skilled Worker 许可可留空。',
+    '主申请人的这段许可从 {from} 至 {to}。请核对申请是否在英国时间 {date} {time} 前按 Tier 2 (General) 规则实际递交（HC 813）。关闭前签发的担保证明（CoS）本身不能证明申请适用旧规。普通 Skilled Worker 许可可留空。',
   'swRowE.qualifying': '定居合格期是否包含指定的 Tier 2 (General) 担保工作？',
   'swRowE.qualifyingHint':
     '请按递交日 {date} 核对五年合格期内 Tier 2 (General) 的担保记录，以当时的 SOC 2010 代码确认职业。指定代码为 {codes}。',
