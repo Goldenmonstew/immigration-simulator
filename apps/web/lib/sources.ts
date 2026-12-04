@@ -141,6 +141,8 @@ export const ukSourceUrls: Record<string, string> = {
     'https://assets.publishing.service.gov.uk/media/5f96d1b98fa8f543f2813d7d/CCS001_CCS1020373376-001_Statement_of_changes_in_Immigration_Rules__HC_813_Web_Accessible__1_.pdf',
   'SRC-811':
     'https://www.legislation.gov.uk/uksi/1987/1967/schedule/2/2026-04-06',
+  'SRC-812':
+    'https://assets.publishing.service.gov.uk/media/69e0f95b98c6c9802f7ed9c7/dmg-Ch-23.pdf',
 };
 
 export const sourceUrls: Record<string, string> = {

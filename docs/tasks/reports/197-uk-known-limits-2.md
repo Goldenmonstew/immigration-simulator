@@ -30,7 +30,7 @@
 | SRC-780 pp7–8 | 只列 enhanced disability 的单身、子女、伴侣三档周额。 | 没有关于叠加的说明。 |
 
 - 在线只读核对（未下载文件，未登记来源）：legislation.gov.uk 上 SI 2000/2629 原文（made）reg. 2(c) 插入的 para. 13A(1) 为 “(a) the claimant; or (b) a member of the claimant’s family, who is aged less than 60”，para. 6(2) 的措辞与现行相同。SI 2003/455 Sch. 1 para. 20(c)(i) 把 13A(1)(b) 的 “a member of the claimant’s family” 改为 “the claimant’s partner (if any)”。可见子女一项来自 2000 年原文，但两者都没有说明 6(2) 的范围。
-- DWP Decision Makers' Guide 第 4 卷第 23 章（Normal amount payable，Income Support 与 JSA 的适用额及 premiums）是可能写明这一点的官方指引。gov.uk 发布页显示第 4 卷的附件全部是 PDF，第 23 章 761 KB、188 页，2026-04-22 更新。读取须下载文件，未获用户本人授权，没有打开，也没有登记 SRC-812。
+- DWP Decision Makers' Guide 第 4 卷第 23 章（Normal amount payable，Income Support 与 JSA 的适用额及 premiums）是可能写明这一点的官方指引。gov.uk 发布页显示第 4 卷的附件全部是 PDF，第 23 章 761 KB、188 页，2026-04-22 更新。读取须下载文件，当时未获用户本人授权，没有打开，也没有登记 SRC-812；第 1 轮收尾按统筹归档的快照复核。
 - `docs/pending-details.md`：PD-640 写入上述核对的条文与文件、两种读法的差别和解锁条件，所在小节标题补任务 197。
 - `PROGRESS.md` 第 2882 条。
 
@@ -56,22 +56,22 @@
 ## 3. 没做或没验证的
 
 - e2e、浏览器截图与视觉验收由统筹执行。事项 1 会改变问卷上可见的行为（路线往返后保留申请题显示为未答），未在浏览器中查看。未推送、未开 PR、未合并 main。
-- DWP Decision Makers' Guide 第 4 卷第 23 章没有读取，PD-640 仍为 `UNKNOWN`。没有使用 SRC-812–813 与 PD-641–642。
+- 本轮没有读取 DWP Decision Makers' Guide 第 4 卷第 23 章。第 1 轮收尾按统筹归档的快照复核并登记为 SRC-812，PD-640 仍为 `UNKNOWN`。没有使用 SRC-813 与 PD-641–642。
 - 没有另建 `origin/main` 检出。改递交日路径「结果与 origin/main 相同」的依据，是把 reducer 换回 HEAD 版本后同一组回归通过。
 - 此前在路线往返中留下旧答案的旧草稿与旧链接照旧读取，解码器不清理，结果与主线相同。改身份的处理见第 1 轮收尾。
 
 ## 4. 发现与建议
 
-- 要确定 PD-640，可经用户授权归档 DMG 第 4 卷第 23 章（<https://assets.publishing.service.gov.uk/media/69e0f95b98c6c9802f7ed9c7/dmg-Ch-23.pdf>，拟用文件名 `2026-04-22-uk-dmg-vol4-ch23.pdf`，归档时按 PDF 内的版本日核对），核对其中 enhanced disability premium 与 pensioner、higher pensioner premium 叠加的段落。指引写明子女一项也受 para. 6(2) 限制时，可把 `enhancedDisabledChild` 从 `incomeSupportPremiumOverlaps.unsettledWithPensioner` 移到 `notWithPensioner`；写明不受限制时，从 `unsettledWithPensioner` 移除，按 para. 6(1)(b) 叠加。两种情形都要相应改写引擎说明、premiums 提示与 PD-640。
+- 要确定 PD-640，需要官方原文或 DWP 指引写明子女一项是否受 para. 6(2) 限制。DMG 第 4 卷第 23 章已由统筹归档为 SRC-812，复核后仍未写明，见第 1 轮收尾。写明子女一项也受限制时，可把 `enhancedDisabledChild` 从 `incomeSupportPremiumOverlaps.unsettledWithPensioner` 移到 `notWithPensioner`；写明不受限制时，从 `unsettledWithPensioner` 移除，按 para. 6(1)(b) 叠加。两种情形都要相应改写引擎说明、premiums 提示与 PD-640。
 - 本计算器按 SRC-054 计入子女额，依据保留这些项目的版本。现行 para. 13A(1) 不再列子女，子女 enhanced disability premium 依据的 2000 年原文不在 SRC-811 快照里。若要从原文层面记录这一点，可考虑归档 SI 2000/2629 与 SI 2003/455 的原文页。
 
 ## 第 1 轮收尾（统筹决定）
 
-统筹决定许可行改身份时也清空保留申请答案，与改路线同样处理。本轮仍在当前分支修改，未推送，未合并 main。
+统筹决定许可行改身份时也清空保留申请答案，与改路线同样处理；又经用户本人授权下载归档 DWP Decision Makers' Guide 第 23 章，交本任务按原文复核 PD-640。本轮仍在当前分支修改，未推送，未合并 main。
 
 ### 1. 做了什么
 
-#### 本次提交 `Fix: 许可行改身份时同样清空 Tier 2 保留申请答案（任务 197）`
+#### `fab4b5a3` `Fix: 许可行改身份时同样清空 Tier 2 保留申请答案（任务 197）`（统筹事项：改身份）
 
 - 问卷 `draftReducer` 的 `episode` 分支：`roleChanged` 时也清空 `retainedTier2Application`，与这条分支在改身份时已清空的 `skilledWorkerRowE`、`immigrationSalaryList` 相同；改路线时照旧清空。主申请人与 principal 的许可行共用这条分支。
 - 原因：Skilled Worker 行从 MAIN 改为 DEPENDANT 时，从属许可不问保留申请，答案隐藏但留在草稿里；改回 MAIN 后旧答案重新生效。现在改身份后，该行的保留申请题重新显示为未答。
@@ -83,17 +83,48 @@
   - 改递交日回归在许可步骤里另外重新选择同一身份（MAIN），答案照旧保留。
 - `PROGRESS.md` 第 2884 条。
 
+#### 本次提交 `Docs: 按 DMG 第 23 章复核 PD-640 并登记 SRC-812（任务 197）`（统筹事项：PD-640）
+
+按统筹归档的 `policy-sources/2026-04-16-uk-dmg-vol4-ch23.pdf`（物理页）逐段核对统筹列出的段落，并检索全章。DMG 以 PP、EPP、HPP、DP、EDP、DCP 简称 pensioner、enhanced pensioner、higher pensioner、disability、enhanced disability 与 disabled child premium。
+
+| 段落 | 快照所见 | 对 PD-640 的意义 |
+| --- | --- | --- |
+| 23047(4)（p18） | EDP 的费率取决于满足条件的是申请人还是家庭成员。 | 家庭成员也可有 EDP，未涉及 PP。 |
+| 23052（p18） | 申请人或 joint-claim couple 一方满足 PP、EPP、HPP、DP 中多项时只给最高一项，脚注 para. 5。 | 与 SRC-811 para. 5 相同。 |
+| 23053（pp18–19） | 以 “The claimant may be entitled to” 起句，列出可另行叠加的 premiums；第 3 项写 “DP at the enhanced rate (EDP) but not in addition to PP, EPP or HPP”，脚注 para. 6。 | 概括写 EDP，没有区分是谁的 EDP。可读作也涵盖子女一项，但未点明。 |
+| 23180（p49） | 只写 “See DMG 23052 for how the multiple premiums rule applies to EDP”。 | 没有另作说明。 |
+| 23181（pp49–50） | 第 2–5 项只写申请人和未达 state pension credit 领取年龄的伴侣；第 6 项写 “they are not entitled to PP, EPP or HPP”，脚注引 para. 13A(1)、13A(1ZA)(a)。 | 这项排除写在成人条件里。 |
+| 23184–23185（p50） | 子女 EDP 不适用的情形只有资本超过 £3,000 与长期住院（para. 13A(2)(a)）；计算子女收入时计入其 EDP，“in addition to the personal allowance and DCP”。 | 子女一节没有提 PP、EPP、HPP。 |
+| 23187（p51）、23285–23286（p76） | 子女死亡后的延续；长期住院后停发。 | 与叠加无关。 |
+
+- 全章没有一段直接写子女 EDP 能否与 PP、EPP、HPP 同时适用。23053 的概括写法可读作也涵盖子女一项；23181 把这项排除写在成人条件里，23184 列子女的排除情形时没有提 PP，又可读作子女一项不受限制。两种读法都只能从结构或沉默推断，按 brief 保持 `UNKNOWN`，引擎、问卷文案与参数未改。
+- `docs/SOURCES.md`：一级来源表在 SRC-811 之后登记 SRC-812（GUIDANCE，`archived`，发布日 2026-04-16，抓取日 2026-12-04，快照文件名与 SHA-256）。登记备注写明 PDF 元数据、物理页约定、简称、所引段落，以及未归档的 Memo DMG 3/22、06/25。
+- `apps/web/lib/sources.ts`：网页来源表须与一级来源表的编号一一对应（`apps/web/test/policy-page.test.tsx` 断言两边相同），补登 SRC-812 的地址。英国政策页的来源列表因此多出 SRC-812 一行，规则与结果不变。
+- `docs/pending-details.md`：PD-640 原先「DMG 未核对」一句改为上述核对的段落、检索范围和仍不能确定的原因。
+- `PROGRESS.md` 第 2885 条。
+
 ### 2. 怎么验证的
 
-- 把 `apps/web/lib/questionnaire.ts` 临时换回 `7b93d719` 的版本时，新增的身份往返 4 项全部失败，失败点是第二段仍带「是」；路线往返与改递交日的 8 项通过。换回本次改动后 12 项全部通过。
-- 提交前 `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 与 `pnpm --filter web build` 退出码 0：Vitest 通过 13,353 项、跳过 1 项（error-report 3、policy-data 69、engine 7,661、game 1,632、web 3,988，web 比上一轮多出新增的 4 项），仓库脚本 `node --test` 通过 34 项，静态页面 84 个。
-- `git diff --check`、改动文件的 Prettier 检查与 `node scripts/check-sensitive.mjs --all` 通过，提交经过 `pre-commit` 与 `commit-msg` hook。
+- 改身份（`fab4b5a3`）：
+  - 把 `apps/web/lib/questionnaire.ts` 临时换回 `7b93d719` 的版本时，新增的身份往返 4 项全部失败，失败点是第二段仍带「是」；路线往返与改递交日的 8 项通过。换回改动后 12 项全部通过。
+  - 提交前 `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 与 `pnpm --filter web build` 退出码 0：Vitest 通过 13,353 项、跳过 1 项（error-report 3、policy-data 69、engine 7,661、game 1,632、web 3,988，web 比上一轮多出新增的 4 项），仓库脚本 `node --test` 通过 34 项，静态页面 84 个。
+- PD-640（本次提交）：
+  - `shasum -a 256` 复算快照为 `174fce491e7a72ca89f2739a64ab4e2f3a0da6e33d9e48eaa5c33c7ff9a5f734`，与统筹给出的值一致。`pdfinfo` 显示标题 “DMG Chapter 23: Normal amount payable”、188 页、创建于 2026-04-15、修改于 2026-04-16。
+  - 用 `pdftotext -layout -f N -l N` 把 188 页逐页抽取到 `<scratchpad>`，按物理页核对上表各段。`pdfimages -list` 显示 PDF 没有图片，p27、p81、p182 为空白页，抽取不缺页。全章按 EDP、enhanced disability、PP、EPP、HPP、pensioner premium、in addition、highest、multiple premium 与 child 逐页检索。
+  - 用临时脚本调用 `packages/policy-data/scripts/check-sources.mjs` 的 `parseRegister` 解析改后的 `docs/SOURCES.md`：SRC-812 解析出一条快照，地址为登记的 PDF URL，登记哈希与本地文件一致。改前 1,149 条快照、514 个 SRC 编号，改后 1,150 条、515 个，一级来源节 523 行全部在表格内。
+  - 第一次跑门禁时 Web 的 `every displayed metadata source and route-group source has a registered clickable URL` 失败：一级来源表多了 SRC-812，网页来源表没有对应地址。补登后 `apps/web` 的 `test/policy-page.test.tsx` 与 `test/source-page-links.test.ts` 通过 93 项。
+  - 提交前同一组命令退出码 0：Vitest 通过 13,353 项、跳过 1 项（各包数字与改身份提交相同），仓库脚本 `node --test` 通过 34 项，静态页面 84 个。
+- 两次提交前 `git diff --check`、改动文件的 Prettier 检查与 `node scripts/check-sensitive.mjs --all` 通过，提交经过 `pre-commit` 与 `commit-msg` hook。
 
 ### 3. 没做或没验证的
 
 - e2e、浏览器截图与视觉验收由统筹执行。改身份后保留申请题重新显示为未答，未在浏览器中查看。未推送、未开 PR、未合并 main。
 - 此前在身份往返中留下旧答案的旧草稿与旧链接照旧读取，解码器不清理，结果与主线相同。
+- PD-640 仍为 `UNKNOWN`，引擎、问卷文案与参数未改。DMG 23180、23181 标注的 Memo DMG 3/22、06/25 没有归档，未核对。
+- 本任务没有下载任何文件，SRC-812 快照由统筹经用户本人授权下载归档。SRC-812 的发布日按 PDF 修改日与归档时服务器 `Last-Modified` 登记为 2026-04-16；事项 2 在线查看 gov.uk 发布页时记下的 2026-04-22 更新日未再核对。
+- 英国政策页新增的 SRC-812 来源行未在浏览器中查看。
 
 ### 4. 发现与建议
 
-- 无新增。
+- DMG 23181 的脚注与条目似有错位：第 6 项（不得同时有 PP、EPP、HPP）的脚注引 Income Support para. 13A(1)、13A(1ZA)(a)；23053 的脚注把 JSA Regulations Sch. 1 paras. 7、20C 与 Income Support para. 6 并列，而 paras. 7(2)、20C(2) 出现在 23181 第 2 项（伴侣未达 state pension credit 领取年龄）的脚注里。引用 DMG 时以正文为准。
+- 要确定 PD-640，仍需官方原文或 DWP 指引写明子女一项是否受 para. 6(2) 限制，届时的改法见第 4 节。
