@@ -2023,6 +2023,26 @@
 | 2700 | 同时申请日本留学与家族滞在 COE 跨两次改定时，按已知处分日版复核课程，登记整体处分的过渡缺口，并验证旧档、分享与课程边界。 | 日本课程引擎、参数、问卷及分享测试，`docs/{SOURCES,pending-details}.md`、任务 187 报告 |
 | 2701 | 审核修正（review187-1）保留当前留学担保申请的课程确认及确认日期，跨省令版本时重新核实，分享回读后改回日期可恢复。 | `packages/engine/src/{index,japan-full-family-stay}.ts`、`apps/web/lib/japan-draft.ts`、`apps/web/test/japan-questionnaire.test.tsx`、任务 187 报告 |
 
+## 2026-12-03 任务 193
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 2820 | 按入管厅通知核对新冠期间再入国许可届满和签证证据，计入符合条件的永住连续在留，并加入行程确认、分享过滤及回归覆盖。 | 日本引擎、政策参数、问卷及分享测试，`docs/{SOURCES,pending-details}.md`、任务 193 报告 |
+| 2821 | 审核修正（review193-1）：明确特例使用中断前起点，核对许可法定届满边界，统一问卷、分享和评估的行程证据范围，并将 PD-636 扩至依赖指定资格期间的永住路径。 | 日本引擎、问卷、分享及回归测试，`docs/{SOURCES,pending-details}.md`、任务 193 报告 |
+| 2822 | 审核修正（review193-1）：在适用的永住路径和行程仍保留时随链接携带新冠答复与原绑定日期，恢复日期后与本机草稿评估一致。 | `apps/web/lib/japan-{draft,module}.ts`、`apps/web/test/japan-questionnaire.test.tsx`、任务 193 报告 |
+| 2823 | 审核修正（review193-2）：核对普通许可与已知在留期限，按认定日下限接续保护路径在留，起算日仅在影响判断时提示补填，保留日期绑定及旧档回归。 | 日本引擎、问卷及回归测试，`docs/{SOURCES,pending-details}.md`、任务 193 报告 |
+| 2824 | 审核修正（review193-3）：返日起算且缺少新冠返日确认时，仅在中断前期间可能改变结论时将连续在留判为待确认、留空最早日期并提示作答。 | `packages/engine/src/japan.ts`、`apps/web/test/japan-questionnaire.test.tsx`、`docs/pending-details.md`、任务 193 报告 |
+| 2825 | 审核修正（review193-4）：确认新冠返日但缺日期时按可适用性保留待确认，共用在留期限判断排除窗口前已届满的普通许可，并补问卷与分享回归。 | `packages/engine/src/japan.ts`、`apps/web/test/japan-questionnaire.test.tsx`、`docs/pending-details.md`、任务 193 报告 |
+| 2826 | 审核修正（review193-5）：返日起算且许可届满日冲突可能改变结论时，将连续在留判为待确认并留空最早日期，核对两种分享入口的回读结果。 | `packages/engine/src/japan.ts`、`apps/web/test/japan-questionnaire.test.tsx`、`docs/pending-details.md`、任务 193 报告 |
+
+## 2026-12-04 任务 193
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 2827 | 审核修正（review193-6）：统一两种起点的续期证据判断，先用签证申请截止日排除特例，补连续在留、最早日期及分享回读组合回归。 | `packages/engine/src/japan.ts`、`apps/web/test/japan-questionnaire.test.tsx`、`docs/pending-details.md`、任务 193 报告 |
+| 2828 | 审核修正（review193-7）：在留期限未知时按可能区间核对みなし许可届满日，补法定上限前后返日的问卷、评估和分享回读回归。 | `packages/engine/{src/japan.ts,test/japan-full.test.ts}`、`apps/web/test/japan-questionnaire.test.tsx`、`docs/pending-details.md`、任务 193 报告 |
+| 2829 | 审核修正（review193-8）：确认因新冠在许可届满后持有效签证返日时，永住评估以返日补足留空的重新上陆日，补双语提示和两种分享回读回归。 | `packages/engine/src/japan.ts`、`apps/web/{i18n/countries/japan-form.ts,lib/japan-fields.ts,test/japan-questionnaire.test.tsx}`、`docs/pending-details.md`、任务 193 报告 |
+| 2830 | 审核修正（review193-9）：在同趟行程中共用由持有效签证返日确认补足的重新上陆日，永住保留连续在留拟制，归化从实际返日重算，补两种分享入口及同趟再入国结果的回归。 | `packages/engine/{src/{index,japan,japan-full}.ts,test/japan-full.test.ts}`、`apps/web/{i18n/countries/japan-form.ts,lib/japan-draft.ts,test/japan-questionnaire.test.tsx}`、`docs/pending-details.md`、任务 193 报告 |
 ## 2026-12-03 任务 191
 
 | # | 改动描述 | 涉及文件 |

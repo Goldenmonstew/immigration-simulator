@@ -198,6 +198,7 @@ export function scheduleFiling(
 export function pilotFor(
   req: JpFullContext,
   selection: { pr: JpPrRequest } | { naturalisation: JpNaturalisationRequest },
+  prResidenceOnly = false,
 ): PilotPathway {
   const { date } = filingContext(req);
   const defaults = {
@@ -208,13 +209,20 @@ export function pilotFor(
     { ...req, ...defaults, ...selection },
     false,
     date,
+    prResidenceOnly,
   );
   return result.pathways['pr' in selection ? 0 : 1];
 }
 
-export function continuity(req: JpFullContext, date: IsoDate) {
-  const lapsed = req.trips.filter((t) => jpTripLapses(t) === true);
-  const uncertain = req.trips.filter((t) => jpTripLapses(t) === undefined);
+export function continuity(
+  req: JpFullContext,
+  date: IsoDate,
+  lapseOf: (
+    trip: JpRequest['trips'][number],
+  ) => boolean | undefined = jpTripLapses,
+) {
+  const lapsed = req.trips.filter((t) => lapseOf(t) === true);
+  const uncertain = req.trips.filter((t) => lapseOf(t) === undefined);
   const latestReturn = (start: IsoDate, t: JpRequest['trips'][number]) =>
     t.departed < date && t.returned > start ? t.returned : start;
   const stay = lapsed.reduce(latestReturn, req.stayStart);

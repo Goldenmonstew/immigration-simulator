@@ -2,6 +2,14 @@ import {
   clearJapanPrFilingEvidence,
   clearJapanTalentMaintenance,
   isJapanReturnComparison,
+  japanCovidReentryApplies,
+  japanCovidReentryEvidence,
+  japanCovidReentryNeedsSpecialStatus,
+  japanCovidReentryReadsDates,
+  japanHasCovidPrRoute,
+  japanTripDeparture,
+  japanTripDepartureConflict,
+  japanTripOccurrences,
   japanFamilyStayInstitution,
   japanFamilyStayInstitutionCriteriaBinding,
   japanFamilyStayInstitutionEvidence,
@@ -313,6 +321,39 @@ export function hasJapanResidenceRoute(draft: JapanDraft): boolean {
   );
 }
 
+export function japanAssessmentItineraries(draft: JapanDraft) {
+  const deemed = draft.reentry.find((route) => route.route === 'deemed');
+  return japanTripOccurrences(
+    draft,
+    deemed?.departureOn
+      ? { route: deemed, departed: japanDepartureStatus(draft, deemed).departed }
+      : undefined,
+  );
+}
+
+function japanCovidHistoryTrips(draft: JapanDraft) {
+  if (!japanHasCovidPrRoute(draft)) return [];
+  const { trips, reentry } = japanAssessmentItineraries(
+    clearUnconfirmedJapanDeclaration(draft),
+  );
+  return trips.map((trip) => {
+    const matches = reentry.filter((route) => sameJapanTrip(trip, route));
+    const resolved = {
+      ...trip,
+      departure: japanTripDepartureConflict(trip, matches)
+        ? undefined
+        : japanTripDeparture(trip, matches),
+    };
+    return japanCovidReentryApplies(resolved, draft.simulationDate)
+      ? resolved
+      : undefined;
+  });
+}
+
+export function japanCovidHistoryRows(draft: JapanDraft): boolean[] {
+  return japanCovidHistoryTrips(draft).map(Boolean);
+}
+
 function hasRecordedJapanReturn(
   draft: JapanDraft,
   route: JapanDraft['reentry'][number],
@@ -518,8 +559,59 @@ export function activeJapanAnswers(draft: JapanDraft): JapanDraft {
   };
 }
 
+export function japanCovidTrips(
+  draft: JapanDraft,
+  scope: 'assessment' | 'share',
+) {
+  if (!draft.trips.some((trip) => trip.covidReentry)) return draft.trips;
+  const keepDatedAnswers = scope === 'share' && japanHasCovidPrRoute(draft);
+  const visible = keepDatedAnswers ? [] : japanCovidHistoryRows(draft);
+  return draft.trips.map((trip, i) => {
+    if (!trip.covidReentry) return trip;
+    const evidence = keepDatedAnswers
+      ? trip.covidReentry
+      : visible[i]
+        ? japanCovidReentryEvidence(trip)
+        : undefined;
+    const result = { ...trip };
+    if (
+      !evidence ||
+      (!evidence.visaReturn && !evidence.permitExpiredOn && !evidence.visaAppliedOn)
+    )
+      delete result.covidReentry;
+    else if (!japanCovidReentryReadsDates(evidence.visaReturn)) {
+      const { forDepartureOn, forReturnOn, visaReturn } = evidence;
+      result.covidReentry = { forDepartureOn, forReturnOn, visaReturn };
+    }
+    if (
+      trip.departure === 'permit' &&
+      !draft.reentry.some((route) => sameJapanTrip(trip, route))
+    ) {
+      // Status at departure may be needed again when the bound return is restored.
+      const original =
+        keepDatedAnswers && evidence?.forDepartureOn === trip.departed
+          ? {
+              ...trip,
+              returned: evidence.forReturnOn,
+              reentryPermit:
+                evidence.forReturnOn === trip.returned
+                  ? trip.reentryPermit
+                  : undefined,
+            }
+          : undefined;
+      const needsStatus = original
+        ? japanCovidReentryApplies(original, original.returned) &&
+          japanCovidReentryNeedsSpecialStatus(original)
+        : visible[i] && japanCovidReentryNeedsSpecialStatus(trip);
+      if (!needsStatus) delete result.specialPermanentResident;
+    }
+    return result;
+  });
+}
+
 export function shareJapanAnswers(draft: JapanDraft): JapanDraft {
   const active = activeJapanAnswers(draft);
+  active.trips = japanCovidTrips(active, 'share');
   const evidence = active.familyStay;
   const fields = japanFamilyStaySponsorFields(active);
   if (!evidence || !fields) return active;
@@ -617,7 +709,14 @@ function checkFields(
         });
         break;
       case 'group':
-        if (isRecord(value))
+        if (isRecord(value)) {
+          if (
+            field.name === 'covidReentry' &&
+            [value.forDepartureOn, value.forReturnOn].some(
+              (date) => typeof date !== 'string' || !validDate(date),
+            )
+          )
+            errors[id] = 'jp.error.date';
           checkFields(
             field.fields,
             value,
@@ -626,7 +725,7 @@ function checkFields(
             errors,
             simulationDate,
           );
-        else errors[id] = 'jp.form.required';
+        } else errors[id] = 'jp.form.required';
         break;
       case 'choice':
         if (!field.options.some((option) => value === option))
@@ -739,7 +838,7 @@ function checkStep(
   const { permanentResidence: pr, naturalisation: nat } = draft;
   const { trips, reentry } =
     checkActualDates && (step === 1 || step === 6)
-      ? shareJapanTripAnswers(draft.trips, draft.reentry)
+      ? shareJapanTripAnswers(japanCovidTrips(draft, 'assessment'), draft.reentry)
       : draft;
   const asOf =
     checkActualDates && validDate(draft.simulationDate)

@@ -99,6 +99,22 @@ const officeHolidays = [
 export const japan2026_11 = {
   asOf: '2026-11-22',
   values: {
+    covidPrContinuity: {
+      value: {
+        firstNoticeOn: '2020-08-05',
+        revisedNoticeOn: '2022-10-07',
+        permitExpiryFrom: '2020-01-01',
+        permitExpiryThrough: '2023-04-30',
+        visaApplicationThrough: '2023-04-30',
+      },
+      sources: [
+        {
+          srcId: 'SRC-805',
+          locator: '「継続在留要件」の取扱い p1, 本文・対象者・末段',
+          url: 'https://www.moj.go.jp/isa/content/930006016.pdf',
+        },
+      ],
+    },
     // Permanent residence applications from this date follow the 2026-10-01
     // guideline; earlier ones the 2026-02-24 one.
     newGuidelineFrom: {
@@ -544,7 +560,7 @@ export const japan2026_11 = {
   asOf: string;
   values: Record<
     string,
-    Parameter<number | string | string[] | Record<string, number>>
+    Parameter<number | string | string[] | Record<string, number | string>>
   >;
 };
 

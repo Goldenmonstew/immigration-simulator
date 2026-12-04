@@ -929,5 +929,5 @@ export function assessJapanReentry(
     L,
   );
   if (travelDate !== undefined) pathway.travelDate = travelDate;
-  return { pathway, permitValidOnReturn, validity, returnCheck };
+  return { pathway, permitValidOnReturn, validity, returnCheck, verifiedLimit };
 }

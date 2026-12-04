@@ -221,6 +221,10 @@ export {
   JP_NATURALISATION_ROUTES,
   JP_PR_ROUTES,
   evaluateJapan,
+  japanCovidReentryApplies,
+  japanCovidReentryEvidence,
+  japanCovidReentryNeedsSpecialStatus,
+  japanCovidReentryReadsDates,
   jpStayLimit,
 } from './japan';
 export type {
@@ -234,7 +238,7 @@ export type {
   JpResult,
   JpTrip,
 } from './japan';
-export { evaluateJapanFull } from './japan-full';
+export { evaluateJapanFull, japanHasCovidPrRoute } from './japan-full';
 export {
   japanFamilyStayAsksDecision,
   japanFamilyStayAsksInstitution,
@@ -274,6 +278,8 @@ export {
   editJapanTripAnswer,
   isJapanReturnComparison,
   japanDepartureByRoute,
+  japanTripDeparture,
+  japanTripDepartureConflict,
   japanTripOccurrences,
   japanTripReturnOn,
   sameJapanTrip,

@@ -281,6 +281,11 @@ export const sourceUrls: Record<string, string> = {
     'https://public-comment.e-gov.go.jp/pcm/1040?CLASSNAME=PCM1040&id=315000140&Mode=1',
   'SRC-116':
     'https://www.moj.go.jp/isa/immigration/procedures/sainyukoku_00002.html',
+  'SRC-805': 'https://www.moj.go.jp/isa/content/930006016.pdf',
+  'SRC-806': 'https://www.moj.go.jp/isa/content/930005852.pdf',
+  'SRC-807': 'https://www.moj.go.jp/isa/content/930006015.pdf',
+  'SRC-808': 'https://www.moj.go.jp/isa/content/001352482.pdf',
+  'SRC-809': 'https://www.moj.go.jp/isa/content/930005850.pdf',
   'SRC-117': 'https://www.moj.go.jp/MINJI/minji78.html',
   'SRC-118': 'https://www.moj.go.jp/hisho/kouhou/hisho08_00706.html',
   'SRC-119': 'https://www.moj.go.jp/isa/applications/procedures/16-4.html',
