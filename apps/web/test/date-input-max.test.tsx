@@ -34,7 +34,7 @@ import * as us from '../app/united-states/game/shell';
 import { LocaleContext } from '../i18n/locale';
 import type { CountryDraft, CountryModule } from '../lib/country-module';
 import * as questionnaire from '../lib/questionnaire';
-import { MAX_DATE } from '../lib/questionnaire';
+import { addsLongYear, MAX_DATE } from '../lib/questionnaire';
 import { ukModule } from '../lib/uk-module';
 
 vi.mock('react', { spy: true });
@@ -346,4 +346,38 @@ test('the date inputs only some answers bring up also stop at a four-digit year 
       new Set(types.split(' ')),
     );
   }
+});
+
+// review201-1 risk 2: a value some browsers write despite max.
+test('a newly written date, month or date and time with a year of more than four digits is found anywhere in a draft (review201-1)', () => {
+  const draft = {
+    simulationDate: '2026-01-05',
+    answers: { rows: ['2026-01-05', ''], month: '2026-01' },
+  };
+  for (const next of [
+    { ...draft, simulationDate: '12026-01-05' },
+    { ...draft, simulationDate: '275760-12-31' },
+    {
+      ...draft,
+      answers: { ...draft.answers, rows: ['2026-01-05', '12026-01-05'] },
+    },
+    { ...draft, answers: { ...draft.answers, month: '12026-01' } },
+    // Ireland keeps the first 16 characters of a date and time, then Z.
+    { ...draft, answers: { ...draft.answers, start: '12026-01-05T10:0Z' } },
+    { ...draft, answers: { ...draft.answers, added: [{ on: '12026-01-05' }] } },
+  ])
+    expect(addsLongYear(next, draft), JSON.stringify(next)).toBe(true);
+  for (const next of [
+    draft,
+    { ...draft, simulationDate: '2027-02-28' },
+    { ...draft, answers: { ...draft.answers, start: '2026-01-05T10:00Z' } },
+    // Not a date: a five-digit code with a suffix.
+    { ...draft, answers: { ...draft.answers, code: '12345-6789' } },
+  ])
+    expect(addsLongYear(next, draft), JSON.stringify(next)).toBe(false);
+  // A value already in the draft does not stop other answers being written.
+  const legacy = { ...draft, simulationDate: '12026-01-05' };
+  expect(
+    addsLongYear({ ...legacy, answers: { month: '2026-02' } }, legacy),
+  ).toBe(false);
 });

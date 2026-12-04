@@ -12,6 +12,7 @@ import {
 import type { TranslationKey } from '../i18n';
 import { useTranslation } from '../i18n/locale';
 import type { CountryDraft, CountryModule } from '../lib/country-module';
+import { addsLongYear } from '../lib/questionnaire';
 import { countryPath } from '../lib/site-countries';
 import { draftStorage } from '../lib/storage';
 import {
@@ -203,8 +204,11 @@ export function QuestionnaireShell<D extends CountryDraft, K>({
           {children({
             draft,
             errors,
-            update: (patch) =>
-              setDraft({ ...draft, ...patch, completed: false }),
+            update: (patch) => {
+              const next = { ...draft, ...patch, completed: false };
+              // A year of more than four digits is not written.
+              if (!addsLongYear(next, draft)) setDraft(next);
+            },
           })}
           <div className={site.actions}>
             <button className={site.button} type="submit">

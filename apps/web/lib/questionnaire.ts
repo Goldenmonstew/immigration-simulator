@@ -742,6 +742,23 @@ export function validDate(value: string): boolean {
 // Date inputs take it as max: some browsers otherwise let the year run longer.
 export const MAX_DATE = '9999-12-31';
 
+// A date, month or date and time whose year has more than four digits, which
+// some browsers still let an input write.
+const longYear = /^\d{5,}-(0[1-9]|1[0-2])(-|$)/;
+
+// Whether `next` holds such a value where `previous` did not. Questionnaires
+// do not make that write, so the answer keeps its previous value.
+export function addsLongYear(next: unknown, previous: unknown): boolean {
+  if (typeof next === 'string') return next !== previous && longYear.test(next);
+  if (!next || typeof next !== 'object' || next === previous) return false;
+  const before = (
+    previous && typeof previous === 'object' ? previous : {}
+  ) as Record<string, unknown>;
+  return Object.entries(next).some(([key, value]) =>
+    addsLongYear(value, before[key]),
+  );
+}
+
 export function ukStudentFundsInputErrors(value: object): Errors {
   const errors: Errors = {};
   for (const [key, answer] of Object.entries(value)) {

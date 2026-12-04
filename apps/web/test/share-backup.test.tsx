@@ -2,6 +2,17 @@ import { isValidElement, type ReactElement, type ReactNode } from 'react';
 import { afterEach, assert, beforeEach, expect, test, vi } from 'vitest';
 import type { CountryResult } from '@uk-immigration/engine';
 import { earnedSettlement2026_11 } from '@uk-immigration/policy-data';
+import AustraliaSimulatePage from '../app/australia/simulate/page';
+import CanadaSimulatePage from '../app/canada/simulate/page';
+import GermanySimulatePage from '../app/germany/simulate/page';
+import GreeceSimulatePage from '../app/greece/simulate/page';
+import IrelandSimulatePage from '../app/ireland/simulate/page';
+import JapanSimulatePage from '../app/japan/simulate/page';
+import MalaysiaSimulatePage from '../app/malaysia/simulate/page';
+import NewZealandSimulatePage from '../app/new-zealand/simulate/page';
+import PortugalSimulatePage from '../app/portugal/simulate/page';
+import SpainSimulatePage from '../app/spain/simulate/page';
+import UnitedStatesSimulatePage from '../app/united-states/simulate/page';
 import UkSimulatePage from '../app/uk/simulate/page';
 import type { FormKit } from '../app/uk/simulate/form-kit';
 import { ResultPage } from '../components/result-page';
@@ -2759,3 +2770,80 @@ test.each(countryLocales)(
     view.unmount();
   },
 );
+
+// review201-1 risk 2: each questionnaire writes no date whose year has more
+// than four digits, so the saved draft still reads.
+const shellPages = [
+  AustraliaSimulatePage,
+  CanadaSimulatePage,
+  GermanySimulatePage,
+  GreeceSimulatePage,
+  IrelandSimulatePage,
+  JapanSimulatePage,
+  MalaysiaSimulatePage,
+  NewZealandSimulatePage,
+  PortugalSimulatePage,
+  SpainSimulatePage,
+  UnitedStatesSimulatePage,
+].map((Page) => {
+  const { country, steps } = (
+    Page() as ReactElement<{
+      country: AnyCountry;
+      steps: (draft: CountryDraft) => { step: number; title: never }[];
+    }>
+  ).props;
+  return [country.id, country, shellQuestionnaire(country, steps)] as const;
+});
+test.each([
+  ['uk', uk as unknown as AnyCountry, ukQuestionnaire] as const,
+  ...shellPages,
+])(
+  'a %s date with a year of more than four digits is not written, and the saved draft still reads (review201-1)',
+  (_, country, questionnaire) => {
+    location.pathname = countryPath(country.id, 'simulate');
+    const key = `${country.id}-immigration-draft-v${country.version}`;
+    const page = questionnaire();
+    page.settle();
+    page.edit({ simulationDate: '2026-01-05' });
+    const saved = storage.get(key);
+    expect(saved).toContain('2026-01-05');
+    for (const simulationDate of ['12026-01-05', '275760-12-31']) {
+      page.edit({ simulationDate });
+      expect(page.draft().simulationDate).toBe('2026-01-05');
+      expect(storage.get(key)).toBe(saved);
+    }
+    const read = draftStorage(country);
+    expect(read.rejected).toBeUndefined();
+    expect(read.draft?.simulationDate).toBe('2026-01-05');
+    page.unmount();
+  },
+);
+
+test('a nested US date or month with a year of more than four digits is not written either (review201-1)', () => {
+  location.pathname = countryPath('us', 'simulate');
+  const page = shellQuestionnaire(us, unitedStatesSteps as never)();
+  page.settle();
+  const before = page.draft();
+  for (const patch of [
+    { admission: { process: 'consular', visaDecisionOn: '12026-01-05' } },
+    {
+      admission: {
+        visaAtFilingByMonth: [{ month: '12026-01', availability: 'available' }],
+      },
+    },
+    {
+      employment: { permRecruitment: { advertisementDates: ['12026-01-05'] } },
+    },
+  ]) {
+    page.edit(patch);
+    expect(page.draft()).toEqual(before);
+  }
+  page.edit({
+    admission: { process: 'consular', visaDecisionOn: '2026-01-05' },
+  });
+  expect(page.draft()).toMatchObject({
+    admission: { visaDecisionOn: '2026-01-05' },
+  });
+  expect(draftStorage(us).rejected).toBeUndefined();
+  page.unmount();
+});
