@@ -143,7 +143,7 @@
 
 ### 3. 没做或没验证的
 
-- SRC-811 的原文快照未下载、未归档，SHA-256 待统筹补登后改为 `archived`。
+- 本轮没有下载 SRC-811 原文。统筹随后按用户授权下载并归档快照，本 agent 在收尾时按快照复核所引各段，登记改为 `archived`，见下文「第 1 轮收尾」。
 - e2e、浏览器截图与视觉验收由统筹执行。未推送、未开 PR、未合并 main。
 - 没有另建 `origin/main` 检出来重生旧草稿和旧链接。paras. 5–6 有意改变主线结果，见上文。其余旧输入的一致性依据仓库内的任务 191 夹具、黄金用例、各国基线和既有供养分享回归。
 - 主申请人步骤的项数校验与申请人共用同一段代码，没有单独加回归。
@@ -154,3 +154,32 @@
 - pensioner premium 与子女 enhanced disability premium 同时适用时的处理（PD-640），可再查 DWP Decision Makers' Guide 的 Income Support 适用额章节确认，确认后改为按指引计算。
 - `docs/SOURCES.md` 一级来源表中 SRC-810 与 SRC-805 两行之间有空行，主线同样如此。空行之后的 SRC-805–809 在 Markdown 中不再属于表格。
 - 供养题组的 premiums 提示仍请用户自行核对「能否同时计入」。引擎已按 paras. 5–6 处理，提示可改为直接填写满足条件的各项。
+
+## 第 1 轮收尾（统筹决定）
+
+统筹归档了 SRC-811 快照，并对 severe disability 校验、premiums 提示和一级来源表的空行作出决定。本轮仍在当前分支修改，未合并 main。
+
+### 1. 做了什么
+
+#### 本次文档提交 `Docs: 按归档快照复核 SRC-811 并删去一级来源表的空行（任务 194）`（统筹事项 1、4）
+
+- 按私有快照库的 `policy-sources/2026-04-06-uk-income-support-regulations-schedule-2.html` 复核所引各段：Part II para. 3(1) 及 SI 2003/455 Sch. 1 para. 20(a) 的删除注记，Part III para. 5、para. 6(1)–(2) 及 para. 6(1)(c) 的删除注记、para. 14ZA(1)，以及 Part IV para. 15(6)–(8) 的 2026/27 周额。原文与审核修正时在线核对的内容一致，计算与引用不需改动。快照页面注明 “Point in time view as at 06/04/2026”，没有已知的未生效修订。
+- `docs/SOURCES.md` 的 SRC-811 行：快照列写文件名与 SHA-256，状态改为 `archived`；发布日、抓取日按其他行只写日期，即 2026-04-06 与 2026-12-04。标题中的 para. 15 改标为 Part IV，快照显示该段属于 Part IV。登记备注删去「待统筹归档」和拟用文件名，改为说明快照及复核范围，并补 SI 2003/455 删除注记的段落号。
+- 网页来源表 `apps/web/lib/sources.ts` 只登记地址，没有状态字段，无需同步。
+- 删去一级来源表中 SRC-810 与 SRC-805 之间的空行，SRC-805–809 回到表格内。
+- `PROGRESS.md` 第 2845 条。
+
+### 2. 怎么验证的
+
+- 复算快照 SHA-256 为 `573b56628def6339125c306fb5de85bf500c1503ec09e3a1c079a16203ae2ab3`，与登记一致。快照库中该文件的归档提交日期为 2026-12-04。
+- 用临时脚本调用 `packages/policy-data/scripts/check-sources.mjs` 的 `parseRegister` 解析改后的 `docs/SOURCES.md`：SRC-811 解析出一条快照，地址为时点版 URL，登记哈希与本地文件一致；SRC-805 的上一行是 SRC-810 行。
+- 文档提交前 `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 与 `pnpm --filter web build` 退出码 0：Vitest 通过 13,306 项、跳过 1 项，仓库脚本通过 34 项，静态页面 84 个。`git diff --check`、改动文件的 Prettier 检查与 `node scripts/check-sensitive.mjs --all` 通过，提交经过 `pre-commit` 与 `commit-msg` hook。
+
+### 3. 没做或没验证的
+
+- e2e、浏览器截图与视觉验收由统筹执行。未推送、未开 PR、未合并 main。
+
+### 4. 发现与建议
+
+- 一级来源表中 SRC-462 与 SRC-200 之间另有一个空行，主线同样如此。空行之后自 SRC-200 起的各行在 Markdown 中也不属于表格。本轮按统筹决定只删去 SRC-810 与 SRC-805 之间的空行。
+- 快照所示 para. 13A(1) 只列申请人和未达 state pension credit 领取年龄的伴侣，子女只出现在 para. 13A(1A)、13A(2)(a) 与 para. 15(8)(a)。子女 enhanced disability premium 所依据的 para. 13A(1) 文本不在这份快照里，确认 PD-640 时需要一并核对。
