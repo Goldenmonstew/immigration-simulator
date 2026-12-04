@@ -171,3 +171,32 @@
 
 - 同一档 premium 的项数由用户核对。路径仍匹配时，分享继续携带系于递交日的供养答复及绑定日期，评估按实际递交日判断有效性。
 - 自查英国问卷在递交日前的日期校验。个人资料页的出生日期有当天上限，默认递交日就是当天。Student 资金答项用独立的递交日。
+
+## 审核修正（review190-4）
+
+### 1. 做了什么
+
+**建议的 commit** `Fix: 统一供养决定日校验与住宿待确认处理（review190-4）`
+
+- 递交日步骤复用引擎选择财务口径和分享选取决定日的判断。普通收入或储蓄达标时，未采用的决定日留在本机草稿，递交不受该决定日影响。
+- 普通财务达标且已有绑定递交日的供养答项时，住宿待确认或原确认日期不符返回 `UNKNOWN`，明确答否返回 `FAIL`。同日分享保留绑定日期及住宿答项，待确认时仅需保留绑定日期。未填写新答项的旧档沿用原规则。SRC-024 E-ILRP.1.3(1A) 引用 E-LTRP 的资格条件，E-LTRP.3.4 规定住宿证据，E-LTRP.3.9 将其用于过渡情形。已更新 PD-622。 [Appendix FM](https://www.gov.uk/guidance/immigration-rules/immigration-rules-appendix-fm-family-members)
+- 涉及 `apps/web/lib/questionnaire.ts`、`apps/web/test/{current-law-inputs.test.tsx,share.test.ts}`、`packages/engine/src/index.ts`、`packages/engine/src/rules/current-law/{family,family-maintenance}.ts`、`packages/engine/test/current-law-routes.test.ts`、`docs/pending-details.md`、`PROGRESS.md` 第 2767 条及本报告。
+
+### 2. 怎么验证的
+
+- 新增两条按问卷顺序填写的回归。£40,000 年收入、福利页填 2026-12-18 决定日、最后选 2026-12-20 并确认住宿，递交日校验通过且五年伴侣路线为 `LIKELY_ELIGIBLE`。普通财务达标而本次住宿待确认时，检查为 `UNKNOWN`。两条均对照中英文分享回读与本机结果，改期用例还验证了回到原绑定日期的结果。
+- 引擎表驱动测试覆盖收入达标、储蓄补足缺口、纯储蓄达标三种口径，分别核对缺少新答项、住宿待确认、日期不符、明确答否及确认合规。
+- `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 通过。Vitest 通过 12,863 项，跳过 1 项既有引擎测试，仓库脚本通过 34 项。
+- `pnpm --filter web... --workspace-concurrency=1 build` 通过，生成 84 个静态页面。英国问卷和结果页的 `simulate.html`、`result.html` 均非空。
+- 从 `origin/main`（`1d5f9c96`）生成 32 组旧情景，在 `<scratchpad>` 以 `pnpm exec vitest run --maxWorkers=1 test/legacy-probe.test.ts` 对本机草稿和两种旧链接做 192 次双语对照。旧链接重新编码一致，结果差异限于任务 190 已记录的指定福利 `UNKNOWN` 说明、来源及汇总文字。
+- 核对 SRC-024 的归档条文，重算 SHA-256，与来源登记一致。
+- `git diff --check`、本次 TypeScript 文件的 Prettier 检查和 `node scripts/check-sensitive.mjs --all` 通过。
+
+### 3. 没做或没验证的
+
+- Git 暂存与提交、浏览器视觉验收及 e2e 由统筹执行。
+
+### 4. 发现与建议
+
+- 同一档 premium 的项数及与其他档的叠加由用户核对。
+- 福利页继续提前收集供养资料，子女和递交日确认后再选择最终口径。路径仍匹配时，改期分享继续携带系于递交日的供养答项及绑定日期，评估按实际递交日判断有效性。

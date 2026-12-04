@@ -758,18 +758,20 @@ export function validateStep(draft: Draft): Errors {
   };
   const { timeline, simulationDate } = draft;
   const validateMaintenance = (person: PersonTimeline, principal = false) => {
-    const { applies, confirmed } = familyMaintenanceFields(
+    const { applies, confirmed, usesMaintenance } = familyMaintenanceFields(
       person,
       simulationDate,
     );
     if (!applies) return;
     const prefix = `${principal ? 'principal-' : ''}family-maintenance-`;
-    const savedDecision = person.familyMaintenance?.decisionDate;
+    const proposedDecision =
+      draft.step === 8 && usesMaintenance
+        ? activeFamilyMaintenance(person, simulationDate)?.decisionDate
+        : undefined;
     if (
-      draft.step === 8 &&
-      savedDecision &&
-      validDate(savedDecision) &&
-      savedDecision < simulationDate
+      proposedDecision &&
+      validDate(proposedDecision) &&
+      proposedDecision < simulationDate
     )
       errors[`${prefix}decisionDate`] = 'error.range';
     if (!confirmed) return;

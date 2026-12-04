@@ -15,6 +15,7 @@ import {
   episodeOn,
   currentResidence,
   nextPermissionFiling,
+  replaceSuperseded,
   settledBy,
 } from '../../residence';
 import type { CurrentResidence } from '../../residence';
@@ -23,6 +24,7 @@ import type { Lang } from '../../rule';
 import { gbp } from '../es-contribution';
 import type { Route } from '@uk-immigration/policy-data';
 import type {
+  FamilyMaintenanceAnswers,
   ImmigrationEpisode,
   IsoDate,
   PersonTimeline,
@@ -43,10 +45,7 @@ import {
   onFamilyPartnerFiveYear,
   onFamilyPartnerTenYear,
 } from './shared';
-import {
-  familyMaintenance,
-  familyMaintenanceFields,
-} from './family-maintenance';
+import { familyMaintenance } from './family-maintenance';
 import { principalApplicationDate } from './skilled-worker';
 import {
   DependantPathway,
@@ -472,31 +471,48 @@ function familyOrdinaryFinances(timeline: PersonTimeline, date: IsoDate) {
   };
 }
 
+export function familyMaintenanceFields(
+  timeline: PersonTimeline,
+  date: IsoDate,
+) {
+  const ordinary = familyOrdinaryFinances(timeline, date);
+  const applies =
+    timeline.partnerSpecifiedBenefit === true &&
+    onFamilyPartnerFiveYear(replaceSuperseded(timeline), date);
+  const answers = timeline.familyMaintenance;
+  return {
+    ordinary,
+    applies,
+    usesMaintenance: applies && !ordinary.ordinaryBasis,
+    confirmed:
+      applies && answers?.applicationDate === date ? answers : undefined,
+  };
+}
+
 function familyFinancialChecks(
   ctx: Pick<RuleContext, 'timeline' | 'simulationDate' | 'locale'>,
 ) {
   const { timeline, simulationDate } = ctx;
-  const ordinary = familyOrdinaryFinances(timeline, simulationDate);
-  const { applies, confirmed } = familyMaintenanceFields(
-    timeline,
-    simulationDate,
-  );
+  const { ordinary, applies, usesMaintenance, confirmed } =
+    familyMaintenanceFields(timeline, simulationDate);
   const benefitBasis = ordinary.transitional
     ? 'E-LTRP.3.7(c)'
     : 'E-LTRP.3.1(c)';
-  const maintenance = applies
+  const maintenance = usesMaintenance
     ? familyMaintenance(ctx, benefitBasis, confirmed)
     : undefined;
-  const accommodation = ordinary.ordinaryBasis
-    ? confirmed?.accommodation
-    : undefined;
-  return { ordinary, maintenance, accommodation };
+  const applicationDate = timeline.familyMaintenance?.applicationDate;
+  const accommodationAnswers =
+    applies && ordinary.ordinaryBasis && applicationDate
+      ? { applicationDate, accommodation: confirmed?.accommodation }
+      : undefined;
+  return { ordinary, maintenance, accommodationAnswers };
 }
 
 export function activeFamilyMaintenance(
   timeline: PersonTimeline,
   date: IsoDate,
-) {
+): FamilyMaintenanceAnswers | undefined {
   const answers = timeline.familyMaintenance;
   if (!answers?.applicationDate) return undefined;
   if (answers.applicationDate !== date) {
@@ -504,14 +520,11 @@ export function activeFamilyMaintenance(
     const { applies } = familyMaintenanceFields(timeline, date);
     return applies ? answers : undefined;
   }
-  const { ordinary, maintenance, accommodation } = familyFinancialChecks({
+  const { maintenance, accommodationAnswers } = familyFinancialChecks({
     timeline,
     simulationDate: date,
   });
-  if (!ordinary.ordinaryBasis) return maintenance?.usedAnswers;
-  return accommodation === undefined
-    ? undefined
-    : { applicationDate: date, accommodation };
+  return accommodationAnswers ?? maintenance?.usedAnswers;
 }
 
 export const clFamilyFinancial = defineRule(
@@ -544,7 +557,9 @@ export const clFamilyFinancial = defineRule(
       };
     }
     const v = cl.values;
-    const { ordinary, maintenance, accommodation } = familyFinancialChecks(ctx);
+    const { ordinary, maintenance, accommodationAnswers } =
+      familyFinancialChecks(ctx);
+    const accommodation = accommodationAnswers?.accommodation;
     const {
       threshold,
       transitional,
@@ -569,6 +584,17 @@ export const clFamilyFinancial = defineRule(
           '已确认住宿不满足要求（E-LTRP.3.4、3.9）。',
           'You confirmed that the accommodation requirement is not met (E-LTRP.3.4 and 3.9).',
         ),
+        sources: [accommodationSource],
+      };
+    }
+    if (accommodationAnswers && accommodation === undefined) {
+      return {
+        status: 'UNKNOWN',
+        explanation: L(
+          '普通财务门槛已达到。请核对本次递交的住宿条件及凭证（E-LTRP.3.4、3.9）。',
+          'The ordinary financial requirement is met. Confirm adequate accommodation and its evidence for this application (E-LTRP.3.4 and 3.9).',
+        ),
+        pendingDetails: ['PD-622'],
         sources: [accommodationSource],
       };
     }

@@ -782,23 +782,31 @@ describe('family partner, 5-year route (SRC-024, SRC-025)', () => {
       },
       { cashSavings: 50000 },
     ])(
-      'definite non-compliant accommodation overrides ordinary finances %j',
+      'dated accommodation remains independent of ordinary finances %j',
       (ordinary) => {
         const baseline = financial({}, undefined, {
           ...ordinary,
           partnerSpecifiedBenefit: undefined,
         });
         expect(baseline.status).toBe('PASS');
-        expect(
-          financial({ accommodation: undefined }, undefined, ordinary),
-        ).toEqual(baseline);
-        expect(
-          financial(
-            { accommodation: false, applicationDate: '2026-03-24' },
-            undefined,
-            ordinary,
-          ),
-        ).toEqual(baseline);
+        for (const familyMaintenance of [undefined, {}])
+          expect(
+            financial({}, undefined, { ...ordinary, familyMaintenance }),
+          ).toEqual(baseline);
+        for (const edit of [
+          { accommodation: undefined },
+          ...[false, true].map((accommodation) => ({
+            accommodation,
+            applicationDate: '2026-03-24',
+          })),
+        ])
+          expect(financial(edit, undefined, ordinary)).toMatchObject({
+            status: 'UNKNOWN',
+            pendingDetails: ['PD-622'],
+            sources: [
+              { srcId: 'SRC-024', locator: 'E-ILRP.1.3(1A), E-LTRP.3.4, 3.9' },
+            ],
+          });
         expect(
           financial(
             { accommodation: false, decisionDate: undefined },

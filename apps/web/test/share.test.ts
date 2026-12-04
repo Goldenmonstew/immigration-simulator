@@ -907,6 +907,8 @@ test('family maintenance shares dated confirmations and reuses them only for the
     {
       edit: { accommodation: undefined },
       timeline: { cashSavings: 50000 },
+      shared: { applicationDate },
+      status: 'UNKNOWN',
     },
   ];
   for (const { edit, timeline, shared, status } of cases) {

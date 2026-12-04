@@ -4,30 +4,11 @@ import {
   incomeSupportPremiums,
 } from '@uk-immigration/policy-data';
 import { textFor } from '../../rule';
-import { replaceSuperseded } from '../../residence';
 import type {
   FamilyMaintenanceAnswers,
-  IsoDate,
-  PersonTimeline,
   RuleContext,
   RuleResult,
 } from '../../types';
-import { onFamilyPartnerFiveYear } from './shared';
-
-export function familyMaintenanceFields(
-  timeline: PersonTimeline,
-  date: IsoDate,
-) {
-  const applies =
-    timeline.partnerSpecifiedBenefit === true &&
-    onFamilyPartnerFiveYear(replaceSuperseded(timeline), date);
-  const answers = timeline.familyMaintenance;
-  return {
-    applies,
-    confirmed:
-      applies && answers?.applicationDate === date ? answers : undefined,
-  };
-}
 
 // SRC-781 and SRC-782, Schedule 3, Income Support Schedule 2
 // paragraph 15(5)(b)(i)–(ii): alternative rates for the same couple.

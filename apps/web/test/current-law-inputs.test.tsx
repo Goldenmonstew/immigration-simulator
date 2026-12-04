@@ -25,6 +25,7 @@ import {
   validateStep,
 } from '../lib/questionnaire';
 import * as questionnaire from '../lib/questionnaire';
+import { decodeDraft, encodeDraft } from './uk-scenarios';
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock('react', { spy: true });
@@ -459,6 +460,7 @@ test.each<{
   income: number;
   expected: string;
   backdatedFiling?: string;
+  ordinaryReview?: 'unusedDecision' | 'unknownAccommodation';
 }>([
   {
     scenario: 'the final date enters the route',
@@ -505,6 +507,26 @@ test.each<{
     income: 40000,
     expected: 'FAIL',
   },
+  {
+    scenario: 'ordinary income allows filing after an unused decision date',
+    principal: false,
+    expired: false,
+    stale: true,
+    child: false,
+    income: 40000,
+    expected: 'PASS',
+    ordinaryReview: 'unusedDecision',
+  },
+  {
+    scenario: 'ordinary income leaves unconfirmed accommodation unknown',
+    principal: false,
+    expired: false,
+    stale: false,
+    child: false,
+    income: 40000,
+    expected: 'UNKNOWN',
+    ordinaryReview: 'unknownAccommodation',
+  },
   ...['2026-11-05', '2026-11-25'].map((backdatedFiling) => ({
     scenario: `the decision entered in benefits precedes the default date, final filing ${backdatedFiling}`,
     principal: false,
@@ -517,7 +539,16 @@ test.each<{
   })),
 ])(
   'family maintenance in questionnaire order: $scenario',
-  ({ principal, expired, stale, child, income, expected, backdatedFiling }) => {
+  ({
+    principal,
+    expired,
+    stale,
+    child,
+    income,
+    expected,
+    backdatedFiling,
+    ordinaryReview,
+  }) => {
     let draft = currentLawDraft({
       ...episodes[1],
       validFrom: '2021-10-01',
@@ -545,11 +576,21 @@ test.each<{
     const dispatch: FormKit['dispatch'] = (action) => {
       draft = draftReducer(draft, action);
     };
-    if (backdatedFiling) dispatch({ type: 'date', date: '2026-12-04' });
+    if (backdatedFiling || ordinaryReview)
+      dispatch({ type: 'date', date: '2026-12-04' });
     const originalDate = draft.simulationDate;
     const filingDate =
-      backdatedFiling ?? (expired || stale ? '2026-10-01' : originalDate);
-    const decisionDate = backdatedFiling ? '2026-11-20' : '2026-12-01';
+      backdatedFiling ??
+      (ordinaryReview === 'unusedDecision'
+        ? '2026-12-20'
+        : expired || stale
+          ? '2026-10-01'
+          : originalDate);
+    const decisionDate = ordinaryReview
+      ? '2026-12-18'
+      : backdatedFiling
+        ? '2026-11-20'
+        : '2026-12-01';
     const update: FormKit['update'] = (patch) =>
       dispatch({ type: 'timeline', patch });
     type Control = {
@@ -653,10 +694,18 @@ test.each<{
         },
       });
     };
-    const fill = (step: 'benefits' | 'date', decision = decisionDate) => {
+    const fill = (
+      step: 'benefits' | 'date',
+      decision = decisionDate,
+      accommodation = 'yes',
+    ) => {
       enter(step, `${prefix(step)}-decisionDate`, decision);
       for (const [field, value] of maintenanceAnswers)
-        enter(step, `${prefix(step)}-${field}`, value);
+        enter(
+          step,
+          `${prefix(step)}-${field}`,
+          field === 'accommodation' ? accommodation : value,
+        );
     };
     const financial = () =>
       (principal
@@ -675,7 +724,13 @@ test.each<{
       expect(
         render('benefits').includes('id="family-maintenance-weeklyNetIncome"'),
       ).toBe(!expired);
-      if (income === 40000) {
+      if (ordinaryReview) {
+        fill(
+          'benefits',
+          decisionDate,
+          ordinaryReview === 'unknownAccommodation' ? '' : 'yes',
+        );
+      } else if (income === 40000) {
         expect(financial()?.status).toBe('PASS');
         enter('benefits', 'family-maintenance-accommodation', 'no');
       } else if (!expired) {
@@ -701,6 +756,17 @@ test.each<{
       const decisionTooEarly = backdatedFiling && filingDate > decisionDate;
       enter('date', 'simulationDate', filingDate);
       expect(person().familyMaintenance).toBe(saved);
+      if (ordinaryReview) expect(validateStep(draft)).toEqual({});
+      if (ordinaryReview === 'unusedDecision') {
+        const shared = decodeDraft(encodeDraft(draft))!;
+        expect(shared.timeline.familyMaintenance).toEqual(saved);
+        expect(validateStep(shared)).toEqual({});
+        expect(runSimulation(shared, 'en')).toEqual(runSimulation(draft, 'en'));
+        const restoreDate = { type: 'date', date: originalDate } as const;
+        expect(runSimulation(draftReducer(shared, restoreDate), 'en')).toEqual(
+          runSimulation(draftReducer(draft, restoreDate), 'en'),
+        );
+      }
       if (decisionTooEarly) {
         expect(validateStep(draft)).toEqual({ [decisionId]: 'error.range' });
         expect(render('date')).toContain(`id="${decisionId}-error"`);
@@ -722,8 +788,9 @@ test.each<{
             evidence: undefined,
             accommodation: true,
           });
-          expect(financial()?.status).toBe('UNKNOWN');
-          enter('date', `${prefix('date')}-evidence`, 'yes');
+          expect(financial()?.status).toBe(ordinaryReview ? 'PASS' : 'UNKNOWN');
+          if (!ordinaryReview)
+            enter('date', `${prefix('date')}-evidence`, 'yes');
           if (decisionTooEarly) {
             expect(validateStep(draft)).toEqual({
               [decisionId]: 'error.range',
@@ -745,6 +812,26 @@ test.each<{
       expect(person().familyMaintenance?.applicationDate).toBe(filingDate);
       expect(validateStep(activePersonDraft(draft))).toEqual({});
       expect(financial()?.status).toBe(expected);
+      if (ordinaryReview) {
+        expect(person().familyMaintenance?.decisionDate).toBe(decisionDate);
+        const completed = { ...draft, completed: true };
+        const shared = decodeDraft(encodeDraft(completed))!;
+        expect(shared.timeline.familyMaintenance).toEqual({
+          applicationDate: filingDate,
+          ...(ordinaryReview === 'unusedDecision' && { accommodation: true }),
+        });
+        expect(validateStep(shared)).toEqual({});
+        for (const locale of ['en', 'zh-CN'] as const) {
+          const assessed = runSimulation(completed, locale);
+          expect(runSimulation(shared, locale)).toEqual(assessed);
+          const currentLaw = assessed.byRuleSet['current-law-2026-11'];
+          if (ordinaryReview === 'unknownAccommodation') {
+            expect(currentLaw?.outcome).not.toBe('LIKELY_ELIGIBLE');
+          } else {
+            expect(currentLaw?.outcome).toBe('LIKELY_ELIGIBLE');
+          }
+        }
+      }
       if (principal) {
         expect(draft.principalCompleted).toBe(true);
         expect(draft.timeline.familyMaintenance).toBeUndefined();
