@@ -5081,7 +5081,9 @@ test.each([
     fields.get(prefix + name)!({ target: { value } });
   };
   const check = (expected: string, earliest?: string) => {
-    form(draft);
+    const page = form(draft);
+    expect(page).toContain('If you went through landing procedures again on this return');
+    expect(page).toContain('uses the return date as the landing date');
     expect(fields.has(prefix + 'visaReturn')).toBe(true);
     for (const name of ['permitExpiredOn', 'visaAppliedOn'])
       expect(fields.has(prefix + name)).toBe(draft.trips[0].covidReentry?.visaReturn !== 'not-both');
@@ -5091,6 +5093,7 @@ test.each([
       const linked = linkedResultDraft(jp, prefix + link)?.draft;
       assert(linked);
       expect(linked.trips[0].stayExpiry).toBeUndefined();
+      expect(linked.trips[0].newLandingOn).toBe(draft.trips[0].newLandingOn);
       const answers = draft.trips[0].covidReentry;
       expect(linked.trips[0].covidReentry).toEqual(answers?.visaReturn === 'not-both'
         ? { forDepartureOn: departed, forReturnOn: returned, visaReturn: 'not-both' }
@@ -5116,6 +5119,9 @@ test.each([
   for (const name of names) edit(name, confirmation[name]);
   expect(draft.trips[0].covidReentry).toEqual(confirmation);
   check('MET', concessionEarliest);
+  draft.trips[0].newLandingOn = undefined;
+  check('MET', concessionEarliest);
+  draft.trips[0].newLandingOn = returned;
   edit('visaReturn', 'not-both');
   expect(readStoredDraft(jp, jp.storedAnswers!.encode(draft))?.trips[0].covidReentry)
     .toEqual({ ...confirmation, visaReturn: 'not-both' });
@@ -5131,6 +5137,11 @@ const covidPermitCases = [
   ['deemed: conflicting permit expiry', 'deemed', '2020-12-30', undefined, undefined, undefined],
   ['deemed: verified permit expiry', 'deemed', '2020-01-15', undefined, undefined, undefined],
 ] as const;
+const covidPermitAndLandingCases = covidPermitCases.flatMap((permitCase) =>
+  (permitCase[1] === 'deemed' ? [true, false] : [false]).map((recordedLanding) =>
+    [permitCase, recordedLanding] as const,
+  ),
+);
 const covidVisaCases = [
   ['missing visa application date', undefined, '2020-04-01', '2030-04-01'],
   ['timely visa application', '2020-03-20', '2020-04-01', '2030-04-01'],
@@ -5138,7 +5149,7 @@ const covidVisaCases = [
 ] as const;
 
 describe.each(['pre-break start', 'return-date start'] as const)('Japan COVID re-entry with %s', (start) => {
-  describe.each(covidPermitCases)('%s', (permitCase, departure, permitExpiredOn, stayExpiry, renewalPending, renewalDecisionOn) => {
+  describe.each(covidPermitAndLandingCases)('%s and recorded landing: %s', ([permitCase, departure, permitExpiredOn, stayExpiry, renewalPending, renewalDecisionOn], recordedLanding) => {
     describe.each(covidVisaCases)('%s', (_, visaAppliedOn, returned, ordinaryEarliest) => {
       test.each([false, true])('with enough residence since return: %s', (enough) => {
         const departed = '2019-12-29';
@@ -5161,7 +5172,7 @@ describe.each(['pre-break start', 'return-date start'] as const)('Japan COVID re
             departure,
             reentryPermit: departure === 'permit' ? false : undefined,
             specialPermanentResident: departure === 'deemed' ? false : undefined,
-            newLandingOn: departure === 'deemed' ? returned : undefined,
+            newLandingOn: recordedLanding ? returned : undefined,
             stayExpiry,
             renewalPending,
             renewalDecisionOn,
@@ -5184,6 +5195,7 @@ describe.each(['pre-break start', 'return-date start'] as const)('Japan COVID re
         const linkedDrafts = ['#s=', '#draft='].map((prefix) => {
           const linked = linkedResultDraft(jp, prefix + shared)?.draft;
           assert(linked);
+          expect(linked.trips[0].newLandingOn).toBe(draft.trips[0].newLandingOn);
           expect(linked.trips[0].covidReentry).toEqual(covidReentry);
           return linked;
         });

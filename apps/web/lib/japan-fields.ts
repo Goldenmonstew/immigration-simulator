@@ -184,7 +184,10 @@ export const tripFields = [
   group('covidReentry', [
     date('permitExpiredOn', false, 'permitExpiredOn', 'covidPermitExpiry'),
     actualDate('visaAppliedOn', false, 'visaAppliedOn', 'covidVisaDeadline'),
-    choice('visaReturn', ['covid-valid-visa', 'not-both']),
+    {
+      ...choice('visaReturn', ['covid-valid-visa', 'not-both']),
+      hint: 'covidLandingDate',
+    },
   ]),
 ];
 export const tripList = {

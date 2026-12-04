@@ -277,6 +277,10 @@ const messages = {
     '填用于本次入境的签证申请日。通知的截止日为 {through}，含当天。',
     'Enter the application date for the visa used for this entry. The notice covers applications through {through}, inclusive.',
   ],
+  'jp.form.covidLandingDate': [
+    '若两项都是，且未另填重新上陆日，永住评估以本趟返日日期作为重新上陆日。',
+    'If both are true and you leave the new landing date blank, the permanent residence assessment uses the return date as the landing date.',
+  ],
   'jp.form.noticeHint': [
     '已申报请填日期。明确尚未申报可勾选下方选项，其余情况留空。',
     'Enter the date if filed. Tick the box if you know it remains unreported. Otherwise leave it blank.',
@@ -1115,8 +1119,8 @@ const messages = {
     'Have you obtained a certificate of re-entry permit validity?',
   ],
   'jp.field.newLandingOn': [
-    '如果本次返日以新身份上陆，实际重新上陆日期是哪一天？',
-    'If you landed under a new status on this return, on what date did you land?',
+    '如果本次返日是重新办理上陆手续，实际重新上陆日期是哪一天？',
+    'If you went through landing procedures again on this return, what was the actual landing date?',
   ],
   'jp.field.covidReentry': [
     '永住的新冠连续在留特例',

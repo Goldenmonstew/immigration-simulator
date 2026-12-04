@@ -459,18 +459,29 @@ function covidPrDeeming(t: JpTrip, filingOn: IsoDate) {
   return true;
 }
 
-/** PR guidelines can deem residence continuous even though the old status lapsed. */
-export function jpPrTripLapses(
+// SRC-805 p1 describes a break followed by entry on a valid visa. The
+// date-bound confirmation supplies the landing date when it was left blank.
+function covidVisaLanding(t: JpTrip) {
+  return !t.newLandingOn && !t.assessedReturn?.conflicting &&
+    japanCovidReentryEvidence(t)?.visaReturn === 'covid-valid-visa';
+}
+
+function lapseAfterCovidDeeming(
   t: JpTrip,
   filingOn: IsoDate,
-  asOf: IsoDate,
-  lapse = jpTripLapses(t),
+  lapse: boolean | undefined,
 ) {
-  if (!japanCovidReentryApplies(t, asOf)) return lapse;
   const deemed = covidPrDeeming(t, filingOn);
   if (deemed === true) return lapse === false ? undefined : false;
   if (deemed === undefined && lapse !== false) return undefined;
   return lapse;
+}
+
+/** PR guidelines can deem residence continuous even though the old status lapsed. */
+export function jpPrTripLapses(t: JpTrip, filingOn: IsoDate, asOf: IsoDate) {
+  const lapse = jpTripLapses(t);
+  if (!japanCovidReentryApplies(t, asOf)) return lapse;
+  return lapseAfterCovidDeeming(t, filingOn, covidVisaLanding(t) ? true : lapse);
 }
 
 const metOf = (state: Verdict) =>
@@ -744,7 +755,7 @@ export function evaluateJapanTimeline(
       ` The applicable deemed re-entry period is at most ${count(years, 'year')}.`,
     );
   };
-  const lapseNote = (t: Journey) => {
+  const lapseNote = (t: Journey, reason = lapseReason(t)) => {
     const restart = !t.occurrence.returned
       ? L(
           `若按计划于 ${t.returned} 返日，连续在留将从该日重新起算。`,
@@ -754,7 +765,7 @@ export function evaluateJapanTimeline(
           `连续在留从返日的 ${t.returned} 重新起算。`,
           ` The unbroken stay restarted on return on ${t.returned}.`,
         );
-    return departureNote(t) + lapseReason(t) + restart;
+    return departureNote(t) + reason + restart;
   };
   const continuitySources: SourceRef[] = [];
   if (journeys.some((trip) => trip.departure === 'refugee-travel-document'))
@@ -865,7 +876,7 @@ export function evaluateJapanTimeline(
     return lapseNotes;
   };
   const lapseNotes = [
-    ...lapsed.map(lapseNote),
+    ...lapsed.map((t) => lapseNote(t)),
     ...uncertainTrips.flatMap(uncertainTripNotes),
   ];
   const projection = L(
@@ -1162,6 +1173,17 @@ export function evaluateJapanTimeline(
       (!legacyTimeOnly || t.covidReentry) &&
         japanCovidReentryApplies(t, req.simulationDate),
     );
+    const visaLandings = covidTrips.filter(covidVisaLanding);
+    const lapseWithoutConcession = (t: Journey) =>
+      visaLandings.includes(t) ? true : lapses.get(t);
+    const prLapsed = journeys.filter((t) => lapseWithoutConcession(t) === true);
+    const prUncertain = uncertainTrips.filter((t) => !visaLandings.includes(t));
+    const prLapseNote = (t: Journey) => visaLandings.includes(t)
+      ? lapseNote(t, L(
+          '本次在再入国许可届满后持有效签证入境（SRC-805）。',
+          ' You entered on a valid visa after the re-entry permission expired (SRC-805).',
+        ))
+      : lapseNote(t);
     const covidSources = v.covidPrContinuity.sources;
     const covidAnswerMissing = (t: JpTrip) =>
       japanCovidReentryEvidence(t)?.visaReturn === undefined;
@@ -1195,8 +1217,8 @@ export function evaluateJapanTimeline(
     );
     const prLapses = (d: IsoDate, t: Journey) =>
       covidTrips.includes(t)
-        ? jpPrTripLapses(t, d, req.simulationDate, lapses.get(t))
-        : lapses.get(t);
+        ? lapseAfterCovidDeeming(t, d, lapseWithoutConcession(t))
+        : lapseWithoutConcession(t);
     const prStayFrom = (
       d: IsoDate,
       possibleLapse: boolean,
@@ -1374,16 +1396,17 @@ export function evaluateJapanTimeline(
     };
     const needs = (d: IsoDate): Need[] => {
       const affected = covidTrips.filter((t) => covidPrDeeming(t, d) !== null);
-      const stay = affected.length ? prStayFrom(d, false) : stayFrom(d);
+      const ordinaryStay = stayFrom(d, prLapsed);
+      const stay = affected.length ? prStayFrom(d, false) : ordinaryStay;
       const current = needsFrom(d, stay);
       const confirmedBreaks = affected.filter((t) =>
-        lapses.get(t) !== false && covidPrDeeming(t, d) === true,
+        lapseWithoutConcession(t) !== false && covidPrDeeming(t, d) === true,
       );
       const ordinary = affected.length
-        ? needsFrom(d, stayFrom(d, confirmedBreaks, stayFrom(d)))
+        ? needsFrom(d, stayFrom(d, confirmedBreaks, ordinaryStay))
         : current;
       const missingStarts = affected.filter((t) =>
-        lapses.get(t) !== false &&
+        lapseWithoutConcession(t) !== false &&
         stay <= t.returned &&
         t.departed < req.stayStart && req.stayStart <= t.returned &&
         (covidAnswerMissing(t) || covidDatesMissing(t) || confirmedBreaks.includes(t) ||
@@ -1391,7 +1414,7 @@ export function evaluateJapanTimeline(
       );
       const ifLapsed = affected.length
         ? prStayFrom(d, true, stay)
-        : stayFrom(d, uncertainTrips, stay);
+        : stayFrom(d, prUncertain, stay);
       const afterLapse = needsFrom(d, ifLapsed);
       const needsPermitSources = affected.some((t) =>
         covidExpiryConflicts(t) || japanCovidReentryNeedsSpecialStatus(t),
@@ -1662,12 +1685,12 @@ export function evaluateJapanTimeline(
       (t) =>
         t.returned <= at &&
         at >= v.covidPrContinuity.value.firstNoticeOn &&
-        (lapses.get(t) !== false || covidPrDeeming(t, at) === true),
+        (lapseWithoutConcession(t) !== false || covidPrDeeming(t, at) === true),
     );
-    const ordinaryNotes = assessmentTrips.length
+    const ordinaryNotes = assessmentTrips.length || visaLandings.length
       ? [
-          ...lapsed.filter((t) => !assessmentTrips.includes(t)).map(lapseNote),
-          ...uncertainTrips
+          ...prLapsed.filter((t) => !assessmentTrips.includes(t)).map(prLapseNote),
+          ...prUncertain
             .filter((t) => !assessmentTrips.includes(t))
             .flatMap(uncertainTripNotes),
         ]
@@ -1678,7 +1701,7 @@ export function evaluateJapanTimeline(
       const needsPreBreakStart = assessmentNeeds.some((need) =>
         need.missingPreBreakStarts?.includes(t),
       );
-      if (deemed === true && lapses.get(t) !== false)
+      if (deemed === true && lapseWithoutConcession(t) !== false)
         return (
           heading +
           (needsPreBreakStart
@@ -1711,8 +1734,8 @@ export function evaluateJapanTimeline(
         ? heading +
             permitConflict +
             procedure +
-            (lapses.get(t) === true
-              ? lapseNote(t)
+            (lapseWithoutConcession(t) === true
+              ? prLapseNote(t)
               : uncertainTripNotes(t).join(''))
         : heading +
             permitIssue +
