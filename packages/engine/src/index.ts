@@ -225,6 +225,7 @@ export {
   japanCovidReentryEvidence,
   japanCovidReentryNeedsSpecialStatus,
   japanCovidReentryReadsDates,
+  japanCovidVisaLandingOn,
   jpStayLimit,
 } from './japan';
 export type {

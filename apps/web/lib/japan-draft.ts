@@ -6,6 +6,7 @@ import {
   japanCovidReentryEvidence,
   japanCovidReentryNeedsSpecialStatus,
   japanCovidReentryReadsDates,
+  japanCovidVisaLandingOn,
   japanHasCovidPrRoute,
   japanTripDeparture,
   japanTripDepartureConflict,
@@ -331,8 +332,8 @@ export function japanAssessmentItineraries(draft: JapanDraft) {
   );
 }
 
+// Trips the concession group covers once a permanent residence route reads it.
 function japanCovidHistoryTrips(draft: JapanDraft) {
-  if (!japanHasCovidPrRoute(draft)) return [];
   const { trips, reentry } = japanAssessmentItineraries(
     clearUnconfirmedJapanDeclaration(draft),
   );
@@ -351,7 +352,25 @@ function japanCovidHistoryTrips(draft: JapanDraft) {
 }
 
 export function japanCovidHistoryRows(draft: JapanDraft): boolean[] {
-  return japanCovidHistoryTrips(draft).map(Boolean);
+  return japanHasCovidPrRoute(draft)
+    ? japanCovidHistoryTrips(draft).map(Boolean)
+    : [];
+}
+
+// SRC-805 p1: once no permanent residence route reads the concession, a
+// confirmed visa landing stays on the trip as its explicit landing date.
+export function withJapanCovidLanding(draft: JapanDraft): JapanDraft {
+  if (draft.tripsForReentryOnly || japanHasCovidPrRoute(draft)) return draft;
+  const landings = japanCovidHistoryTrips(draft).map(
+    (trip) => trip && japanCovidVisaLandingOn(trip, draft.simulationDate),
+  );
+  if (!landings.some(Boolean)) return draft;
+  return {
+    ...draft,
+    trips: draft.trips.map((trip, i) =>
+      landings[i] ? { ...trip, newLandingOn: landings[i] } : trip,
+    ),
+  };
 }
 
 function hasRecordedJapanReturn(
@@ -1085,6 +1104,8 @@ export function restoreStoredJapanDraft(
     !hasJapanResidenceRoute(confirmed)
   )
     confirmed = { ...confirmed, step: 6 };
+  // Drafts saved after removing permanent residence kept only the hidden concession answer.
+  confirmed = withJapanCovidLanding(confirmed);
   // An unsubmitted questionnaire stays editable. A saved or shared result must
   // satisfy the same visible steps as a new submission, including old answers.
   if (!forResult && !confirmed.completed) return confirmed;

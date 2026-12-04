@@ -42,6 +42,7 @@ import {
   ordinaryAnswersForDate,
   ordinaryFilingDays,
   residenceFilingDay,
+  withJapanCovidLanding,
   withJapanFilingDate,
   type JapanDraft,
 } from '../../../lib/japan-draft';
@@ -256,9 +257,12 @@ function JapanStep({ draft: stored, errors, update: save }: StepProps) {
     edited?: { route: string; field: string },
   ) => {
     if (group === 'pr')
-      update({
-        permanentResidence: { ...pr, routes: selected as typeof pr.routes },
-      });
+      update(
+        withJapanCovidLanding({
+          ...draft,
+          permanentResidence: { ...pr, routes: selected as typeof pr.routes },
+        }),
+      );
     else if (group === 'nat')
       update({
         naturalisation: { ...nat, routes: selected as typeof nat.routes },
