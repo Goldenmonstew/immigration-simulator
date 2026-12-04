@@ -2122,3 +2122,14 @@
 | 2860 | 10998 例外题的空字符串按 10949 例外题的方式拒收，`#s`、`#draft` 链接与本机草稿一致；问卷从未写入该空值，4,032 组主线旧草稿与链接的回读结果不变。 | `apps/web/lib/united-states-fields.ts`、`apps/web/test/united-states.test.tsx`、任务 195 报告 |
 | 2873 | 审核修正（review196-1 风险 1）：再入国步骤改动重新上陆日时，按编辑前的路线记录定位同趟行程并丢弃其隐藏的新冠答项；旧草稿里只靠重新上陆日与行程匹配的路线清空该日后，读取本机草稿不再补回。 | `apps/web/app/japan/simulate/page.tsx`、`apps/web/test/japan-questionnaire.test.tsx` |
 | 2874 | 审核修正（review196-1 风险 2）：取消永住补足重新上陆日前复用引擎的同趟答项冲突判断（导出 `japanTripConflicts`），冲突时不写入；报告补记风险 2 后半、风险 3 及路线评估后才发现的许可效力冲突为已知限制。 | `packages/engine/src/{index,japan-full}.ts`、`apps/web/lib/japan-draft.ts`、`apps/web/test/japan-questionnaire.test.tsx`、任务 196 报告 |
+
+## 2026-12-04 任务 197
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 2880 | 用户决定暂停使用 Codex：AGENTS.md 写明 2026-12-04 起实现与修复由 Claude Opus 子 agent 负责，代码只读审核与页面设计评审由 agy 的 Gemini 模型进行 | `AGENTS.md`、`PROGRESS.md` |
+| 2881 | 许可行改动路线时清空该行的 Tier 2 保留申请答案（`retainedTier2Application`），与 SOC、薪资、Row E 答项同属路线专属字段，主申请人与 principal 共用 `episode` 分支；只改递交日，或路线不变时改该行其他字段，照旧保留。补审核复现的中英、本机草稿、`#s` 与 `#draft` 回归（主申请人、principal 各一条），以及改递交日保留答案的回归。 | `apps/web/lib/questionnaire.ts`、`apps/web/test/uk-sw-settlement-191.test.tsx`、`docs/contracts.md`、`PROGRESS.md` |
+| 2882 | 按归档的 SRC-811 快照与 SRC-781、SRC-782 复核 Schedule 2 paras. 6、13A 与 Part IV para. 15(8)：para. 6(2) 的 “a person” 按 13A(2)、15(8)(b) 的用法可包括子女，但该段未点明子女一项，现行 13A(1) 只列申请人和伴侣，原文不能单独确定。DWP Decision Makers' Guide 第 4 卷第 23 章只以 PDF 发布，未获下载授权，未核对。pensioner premium 与子女 enhanced disability premium 同填仍返回 `UNKNOWN`，核对过的条文与文件写入 PD-640。 | `docs/pending-details.md`、`PROGRESS.md` |
+| 2883 | 删去一级来源表中 SRC-462 与 SRC-200 之间的空行，自 SRC-200 起的各行回到表格内；`parseRegister` 解析改前改后逐条相同（1,149 条快照、514 个 SRC 编号），一级来源节的 522 行全部在表格内。补任务 197 报告。 | `docs/SOURCES.md`、`docs/tasks/reports/197-uk-known-limits-2.md`、`PROGRESS.md` |
+| 2884 | 统筹决定：许可行改身份（主申请人与 dependant 互换）时也清空该行的 Tier 2 保留申请答案，与改路线同样处理，主申请人与 principal 共用 `episode` 分支的 `roleChanged` 清空项；身份不变时改该行其他字段照旧保留。补「先答是、改成 DEPENDANT 再改回 MAIN」的中英、本机草稿、`#s` 与 `#draft` 回归（主申请人、principal 各一条），结果与手动清空后相同；同步契约说明，任务报告补「第 1 轮收尾」。 | `apps/web/lib/questionnaire.ts`、`apps/web/test/uk-sw-settlement-191.test.tsx`、`docs/contracts.md`、`docs/tasks/reports/197-uk-known-limits-2.md`、`PROGRESS.md` |
+| 2885 | 按统筹归档的 DWP Decision Makers' Guide 第 23 章复核 PD-640：DMG 23052–23053、23180–23181、23184–23185 逐段核对并检索全章，没有一段直接写子女 enhanced disability premium 能否与 pensioner、enhanced pensioner、higher pensioner premium 同时适用；23053 的概括写法与 23181、23184 的结构指向不同读法，只能推断，仍为 `UNKNOWN`，代码未改。登记 SRC-812（GUIDANCE，archived），网页来源表同步补登地址，PD-640 写明核对的段落、检索范围与原因，补任务报告。 | `docs/SOURCES.md`、`apps/web/lib/sources.ts`、`docs/pending-details.md`、`docs/tasks/reports/197-uk-known-limits-2.md`、`PROGRESS.md` |
