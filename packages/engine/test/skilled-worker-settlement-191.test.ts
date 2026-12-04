@@ -459,6 +459,27 @@ describe('SW 24.3 row E salary', () => {
       ordinary: 'PASS',
       rowEGoing: 'FAIL',
     },
+    {
+      socCode: '2161',
+      pay: 30000,
+      hours: 25,
+      ordinary: 'FAIL',
+      rowEGoing: 'PASS',
+    },
+    {
+      socCode: '2121',
+      pay: 30000,
+      hours: 25,
+      ordinary: 'FAIL',
+      rowEGoing: 'PASS',
+    },
+    {
+      socCode: '2134',
+      pay: 30000,
+      hours: 25,
+      ordinary: 'FAIL',
+      rowEGoing: 'PASS',
+    },
   ])(
     'retained permission and listed Tier 2 work are independent of the current SOC rate ($socCode)',
     ({ socCode, pay, hours, ordinary, rowEGoing }) => {

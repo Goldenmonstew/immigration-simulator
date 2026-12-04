@@ -24,6 +24,7 @@ const episode = (
   role: 'MAIN',
   validFrom: '2019-11-01',
   validTo: '2027-10-31',
+  retainedTier2Application: false,
   salary: 60000,
   ...extra,
 });

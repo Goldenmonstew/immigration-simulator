@@ -20,6 +20,7 @@ const permit = (
   role: 'MAIN',
   validFrom,
   validTo: '2032-12-31',
+  retainedTier2Application: false,
   socCode: '2136',
   salary: 60000,
   ...extra,

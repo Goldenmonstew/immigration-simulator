@@ -29,6 +29,22 @@ export function episodeAt(state: GameState, date = state.date) {
     .sort((a, c) => c.validFrom.localeCompare(a.validFrom))[0];
 }
 
+// The UK game depicts Skilled Worker grants under the new route. Old game
+// saves record these fictional grants without a retained Tier 2 answer.
+export function ukGameTimeline(timeline: GameState['timeline']) {
+  return {
+    ...timeline,
+    episodes: timeline.episodes.map((episode) =>
+      episode.route === 'SKILLED_WORKER' &&
+      episode.role === 'MAIN' &&
+      episode.sponsorshipCertificateDate === undefined &&
+      episode.retainedTier2Application === undefined
+        ? { ...episode, retainedTier2Application: false }
+        : episode,
+    ),
+  };
+}
+
 /** Remaining calendar months rounded down; zero on the last valid day. */
 function visaMonthsLeft(state: GameState): number {
   const episode = episodeAt(state);
@@ -102,7 +118,11 @@ function progress(state: GameState): Progress<RuleSetId, DecisionOutcome> {
 
 export const ukRules: UkRules = {
   evaluate: ({ date, timeline, locale }) =>
-    evaluate({ simulationDate: date, timeline, locale }),
+    evaluate({
+      simulationDate: date,
+      timeline: ukGameTimeline(timeline),
+      locale,
+    }),
   progress,
   endingForResult(result) {
     if (result.shortCircuit?.reason === 'CRIMINALITY') return 'criminal';

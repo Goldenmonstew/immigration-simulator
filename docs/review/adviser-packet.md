@@ -79,8 +79,8 @@ How to read a result:
 Application date: 2026-06-01.
 
 - Born 1992-04-10 (aged 34 on the application date), nationality IND.
-- Permission: SKILLED_WORKER from 2021-06-01 to 2024-05-31, salary £52,000 — role MAIN, socCode 2136.
-- Permission: SKILLED_WORKER from 2024-06-01 to 2027-05-31, salary £52,000 — role MAIN, socCode 2136.
+- Permission: SKILLED_WORKER from 2021-06-01 to 2024-05-31, salary £52,000 — role MAIN, retainedTier2Application false, socCode 2136.
+- Permission: SKILLED_WORKER from 2024-06-01 to 2027-05-31, salary £52,000 — role MAIN, retainedTier2Application false, socCode 2136.
 - No absences from the UK.
 - Income: 2021-22 £52,000; 2022-23 £52,000; 2023-24 £52,000; 2024-25 £52,000; 2025-26 £52,000. Tax years not listed: not provided.
 - English: cefrLevel B2. Life in the UK test: passed true.
@@ -149,8 +149,8 @@ Assumptions:
 Application date: 2026-05-31.
 
 - Born 1992-04-10 (aged 34 on the application date), nationality IND.
-- Permission: SKILLED_WORKER from 2021-06-01 to 2024-05-31, salary £52,000 — role MAIN, socCode 2136.
-- Permission: SKILLED_WORKER from 2024-06-01 to 2027-05-31, salary £52,000 — role MAIN, socCode 2136.
+- Permission: SKILLED_WORKER from 2021-06-01 to 2024-05-31, salary £52,000 — role MAIN, retainedTier2Application false, socCode 2136.
+- Permission: SKILLED_WORKER from 2024-06-01 to 2027-05-31, salary £52,000 — role MAIN, retainedTier2Application false, socCode 2136.
 - No absences from the UK.
 - Income: 2021-22 £52,000; 2022-23 £52,000; 2023-24 £52,000; 2024-25 £52,000; 2025-26 £52,000. Tax years not listed: not provided.
 - English: cefrLevel B2. Life in the UK test: passed true.
@@ -224,8 +224,8 @@ Assumptions:
 Application date: 2026-06-01.
 
 - Born 1992-04-10 (aged 34 on the application date), nationality IND.
-- Permission: SKILLED_WORKER from 2021-06-01 to 2024-05-31, salary £52,000 — role MAIN, socCode 2136.
-- Permission: SKILLED_WORKER from 2024-06-01 to 2027-05-31, salary £52,000 — role MAIN, socCode 2136.
+- Permission: SKILLED_WORKER from 2021-06-01 to 2024-05-31, salary £52,000 — role MAIN, retainedTier2Application false, socCode 2136.
+- Permission: SKILLED_WORKER from 2024-06-01 to 2027-05-31, salary £52,000 — role MAIN, retainedTier2Application false, socCode 2136.
 - Absences: 2023-01-10 to 2023-07-28.
 - Income: 2021-22 £52,000; 2022-23 £52,000; 2023-24 £52,000; 2024-25 £52,000; 2025-26 £52,000. Tax years not listed: not provided.
 - English: cefrLevel B2. Life in the UK test: passed true.
@@ -304,8 +304,8 @@ Assumptions:
 Application date: 2026-06-01.
 
 - Born 1992-04-10 (aged 34 on the application date), nationality IND.
-- Permission: SKILLED_WORKER from 2021-06-01 to 2024-05-31, salary £52,000 — role MAIN, socCode 2136.
-- Permission: SKILLED_WORKER from 2024-06-01 to 2027-05-31, salary £52,000 — role MAIN, socCode 2136.
+- Permission: SKILLED_WORKER from 2021-06-01 to 2024-05-31, salary £52,000 — role MAIN, retainedTier2Application false, socCode 2136.
+- Permission: SKILLED_WORKER from 2024-06-01 to 2027-05-31, salary £52,000 — role MAIN, retainedTier2Application false, socCode 2136.
 - No absences from the UK.
 - Income: 2021-22 £52,000; 2022-23 £52,000; 2023-24 £52,000; 2024-25 £52,000; 2025-26 £52,000. Tax years not listed: not provided.
 - English: not provided. Life in the UK test: not provided.
@@ -362,8 +362,8 @@ Assumptions:
 Application date: 2027-03-25.
 
 - Born 1992-04-10 (aged 34 on the application date), nationality IND.
-- Permission: SKILLED_WORKER from 2022-03-01 to 2025-02-28, salary £52,000 — role MAIN, socCode 2136.
-- Permission: SKILLED_WORKER from 2025-03-01 to 2028-02-28, salary £52,000 — role MAIN, socCode 2136.
+- Permission: SKILLED_WORKER from 2022-03-01 to 2025-02-28, salary £52,000 — role MAIN, retainedTier2Application false, socCode 2136.
+- Permission: SKILLED_WORKER from 2025-03-01 to 2028-02-28, salary £52,000 — role MAIN, retainedTier2Application false, socCode 2136.
 - No absences from the UK.
 - Income: 2021-22 £52,000; 2022-23 £52,000; 2023-24 £52,000; 2024-25 £52,000; 2025-26 £52,000. Tax years not listed: not provided.
 - English: cefrLevel B1. Life in the UK test: passed true.
@@ -423,8 +423,8 @@ Assumptions:
 Application date: 2027-03-26.
 
 - Born 1992-04-10 (aged 34 on the application date), nationality IND.
-- Permission: SKILLED_WORKER from 2022-03-01 to 2025-02-28, salary £52,000 — role MAIN, socCode 2136.
-- Permission: SKILLED_WORKER from 2025-03-01 to 2028-02-28, salary £52,000 — role MAIN, socCode 2136.
+- Permission: SKILLED_WORKER from 2022-03-01 to 2025-02-28, salary £52,000 — role MAIN, retainedTier2Application false, socCode 2136.
+- Permission: SKILLED_WORKER from 2025-03-01 to 2028-02-28, salary £52,000 — role MAIN, retainedTier2Application false, socCode 2136.
 - No absences from the UK.
 - Income: 2021-22 £52,000; 2022-23 £52,000; 2023-24 £52,000; 2024-25 £52,000; 2025-26 £52,000. Tax years not listed: not provided.
 - English: cefrLevel B1. Life in the UK test: passed true.
@@ -479,8 +479,8 @@ Assumptions:
 Application date: 2029-01-15.
 
 - Born 1996-03-02 (aged 32 on the application date), nationality CHN.
-- Permission: SKILLED_WORKER from 2024-01-15 to 2027-01-14, salary £41,000 — role MAIN, socCode 2134.
-- Permission: SKILLED_WORKER from 2027-01-15 to 2030-01-14, salary £41,000 — role MAIN, socCode 2134.
+- Permission: SKILLED_WORKER from 2024-01-15 to 2027-01-14, salary £41,000 — role MAIN, retainedTier2Application false, socCode 2134.
+- Permission: SKILLED_WORKER from 2027-01-15 to 2030-01-14, salary £41,000 — role MAIN, retainedTier2Application false, socCode 2134.
 - No absences from the UK.
 - Income: 2024-25 £41,000; 2025-26 £41,000; 2026-27 £41,000; 2027-28 £41,000; 2028-29 £41,000. Tax years not listed: not provided.
 - English: cefrLevel B2. Life in the UK test: passed true.
@@ -554,9 +554,9 @@ Assumptions:
 Application date: 2030-04-04.
 
 - Born 1996-03-02 (aged 34 on the application date), nationality CHN.
-- Permission: SKILLED_WORKER from 2024-01-15 to 2027-01-14, salary £41,000 — role MAIN, socCode 2134.
-- Permission: SKILLED_WORKER from 2027-01-15 to 2030-01-14, salary £41,000 — role MAIN, socCode 2134.
-- Permission: SKILLED_WORKER from 2030-01-15 to 2033-01-14, salary £41,000 — role MAIN, socCode 2134.
+- Permission: SKILLED_WORKER from 2024-01-15 to 2027-01-14, salary £41,000 — role MAIN, retainedTier2Application false, socCode 2134.
+- Permission: SKILLED_WORKER from 2027-01-15 to 2030-01-14, salary £41,000 — role MAIN, retainedTier2Application false, socCode 2134.
+- Permission: SKILLED_WORKER from 2030-01-15 to 2033-01-14, salary £41,000 — role MAIN, retainedTier2Application false, socCode 2134.
 - No absences from the UK.
 - Income: 2024-25 £41,000; 2025-26 £41,000; 2026-27 £41,000; 2027-28 £41,000; 2028-29 £41,000; 2029-30 £41,000. Tax years not listed: not provided.
 - English: cefrLevel B2. Life in the UK test: passed true.
@@ -631,8 +631,8 @@ Assumptions:
 Application date: 2026-09-01.
 
 - Born 1992-04-10 (aged 34 on the application date), nationality NGA.
-- Permission: SKILLED_WORKER from 2021-09-01 to 2024-08-31, salary £25,000 — role MAIN, socCode 6135.
-- Permission: SKILLED_WORKER from 2024-09-01 to 2027-08-31, salary £25,000 — role MAIN, socCode 6135.
+- Permission: SKILLED_WORKER from 2021-09-01 to 2024-08-31, salary £25,000 — role MAIN, retainedTier2Application false, socCode 6135.
+- Permission: SKILLED_WORKER from 2024-09-01 to 2027-08-31, salary £25,000 — role MAIN, retainedTier2Application false, socCode 6135.
 - No absences from the UK.
 - Income: 2021-22 £25,000; 2022-23 £25,000; 2023-24 £25,000; 2024-25 £25,000; 2025-26 £25,000. Tax years not listed: not provided.
 - English: cefrLevel B2. Life in the UK test: passed true.
@@ -701,7 +701,7 @@ Application date: 2026-11-16.
 - Born 1998-07-01 (aged 28 on the application date), nationality MYS.
 - Permission: STUDENT from 2019-09-15 to 2022-09-14 — role MAIN.
 - Permission: GRADUATE from 2022-09-15 to 2024-09-14 — role MAIN.
-- Permission: SKILLED_WORKER from 2024-09-15 to 2027-09-14, salary £45,000 — role MAIN, socCode 2134.
+- Permission: SKILLED_WORKER from 2024-09-15 to 2027-09-14, salary £45,000 — role MAIN, retainedTier2Application false, socCode 2134.
 - No absences from the UK.
 - Income: 2024-25 £45,000; 2025-26 £45,000. Tax years not listed: not provided.
 - English: cefrLevel B2. Life in the UK test: passed true.
@@ -781,7 +781,7 @@ Application date: 2026-09-15.
 - Born 1997-11-20 (aged 28 on the application date), nationality PAK.
 - Permission: STUDENT from 2016-09-15 to 2021-09-14 — role MAIN.
 - Permission: GRADUATE from 2021-09-15 to 2023-09-14 — role MAIN.
-- Permission: SKILLED_WORKER from 2023-09-15 to 2028-09-14, salary £48,000 — role MAIN, socCode 2134.
+- Permission: SKILLED_WORKER from 2023-09-15 to 2028-09-14, salary £48,000 — role MAIN, retainedTier2Application false, socCode 2134.
 - No absences from the UK.
 - Income: 2023-24 £48,000; 2024-25 £48,000; 2025-26 £48,000. Tax years not listed: not provided.
 - English: cefrLevel B2. Life in the UK test: passed true.
@@ -1232,8 +1232,8 @@ Application date: 2026-06-01.
 Principal (the person they are a dependant of):
 
 - Born 1992-04-10 (aged 34 on the application date), nationality IND.
-- Permission: SKILLED_WORKER from 2021-06-01 to 2024-05-31, salary £52,000 — role MAIN, socCode 2136.
-- Permission: SKILLED_WORKER from 2024-06-01 to 2027-05-31, salary £52,000 — role MAIN, socCode 2136.
+- Permission: SKILLED_WORKER from 2021-06-01 to 2024-05-31, salary £52,000 — role MAIN, retainedTier2Application false, socCode 2136.
+- Permission: SKILLED_WORKER from 2024-06-01 to 2027-05-31, salary £52,000 — role MAIN, retainedTier2Application false, socCode 2136.
 - No absences from the UK.
 - Income: 2021-22 £52,000; 2022-23 £52,000; 2023-24 £52,000; 2024-25 £52,000; 2025-26 £52,000. Tax years not listed: not provided.
 - English: cefrLevel B2. Life in the UK test: passed true.
@@ -1303,8 +1303,8 @@ Application date: 2026-06-01.
 Principal (the person they are a dependant of):
 
 - Born 1992-04-10 (aged 34 on the application date), nationality IND.
-- Permission: SKILLED_WORKER from 2021-06-01 to 2024-05-31, salary £52,000 — role MAIN, socCode 2136.
-- Permission: SKILLED_WORKER from 2024-06-01 to 2027-05-31, salary £52,000 — role MAIN, socCode 2136.
+- Permission: SKILLED_WORKER from 2021-06-01 to 2024-05-31, salary £52,000 — role MAIN, retainedTier2Application false, socCode 2136.
+- Permission: SKILLED_WORKER from 2024-06-01 to 2027-05-31, salary £52,000 — role MAIN, retainedTier2Application false, socCode 2136.
 - No absences from the UK.
 - Income: 2021-22 £52,000; 2022-23 £52,000; 2023-24 £52,000; 2024-25 £52,000; 2025-26 £52,000. Tax years not listed: not provided.
 - English: cefrLevel B2. Life in the UK test: passed true.
@@ -1364,8 +1364,8 @@ Assumptions:
 Application date: 2026-06-01.
 
 - Born 1960-03-01 (aged 66 on the application date), nationality IND.
-- Permission: SKILLED_WORKER from 2021-06-01 to 2024-05-31, salary £52,000 — role MAIN, socCode 2136.
-- Permission: SKILLED_WORKER from 2024-06-01 to 2027-05-31, salary £52,000 — role MAIN, socCode 2136.
+- Permission: SKILLED_WORKER from 2021-06-01 to 2024-05-31, salary £52,000 — role MAIN, retainedTier2Application false, socCode 2136.
+- Permission: SKILLED_WORKER from 2024-06-01 to 2027-05-31, salary £52,000 — role MAIN, retainedTier2Application false, socCode 2136.
 - No absences from the UK.
 - Income: 2021-22 £52,000; 2022-23 £52,000; 2023-24 £52,000; 2024-25 £52,000; 2025-26 £52,000. Tax years not listed: not provided.
 - English: not provided. Life in the UK test: not provided.
@@ -1433,8 +1433,8 @@ Assumptions:
 Application date: 2026-06-01.
 
 - Born 1992-04-10 (aged 34 on the application date), nationality IND.
-- Permission: SKILLED_WORKER from 2021-06-01 to 2024-05-31, salary £52,000 — role MAIN, socCode 2136.
-- Permission: SKILLED_WORKER from 2024-06-01 to 2027-05-31, salary £52,000 — role MAIN, socCode 2136.
+- Permission: SKILLED_WORKER from 2021-06-01 to 2024-05-31, salary £52,000 — role MAIN, retainedTier2Application false, socCode 2136.
+- Permission: SKILLED_WORKER from 2024-06-01 to 2027-05-31, salary £52,000 — role MAIN, retainedTier2Application false, socCode 2136.
 - No absences from the UK.
 - Income: 2021-22 £52,000; 2022-23 £52,000; 2023-24 £52,000; 2024-25 £52,000; 2025-26 £52,000. Tax years not listed: not provided.
 - English: cefrLevel B2. Life in the UK test: passed true.
@@ -1491,8 +1491,8 @@ Assumptions:
 Application date: 2026-06-01.
 
 - Born 1992-04-10 (aged 34 on the application date), nationality IND.
-- Permission: SKILLED_WORKER from 2021-06-01 to 2024-05-31, salary £52,000 — role MAIN, socCode 2136.
-- Permission: SKILLED_WORKER from 2024-06-01 to 2027-05-31, salary £52,000 — role MAIN, socCode 2136.
+- Permission: SKILLED_WORKER from 2021-06-01 to 2024-05-31, salary £52,000 — role MAIN, retainedTier2Application false, socCode 2136.
+- Permission: SKILLED_WORKER from 2024-06-01 to 2027-05-31, salary £52,000 — role MAIN, retainedTier2Application false, socCode 2136.
 - No absences from the UK.
 - Income: 2021-22 £52,000; 2022-23 £52,000; 2023-24 £52,000; 2024-25 £52,000; 2025-26 £52,000. Tax years not listed: not provided.
 - English: cefrLevel B2. Life in the UK test: passed true.
@@ -1567,8 +1567,8 @@ Assumptions:
 Application date: 2026-06-01.
 
 - Born 1992-04-10 (aged 34 on the application date), nationality IND.
-- Permission: SKILLED_WORKER from 2021-06-01 to 2024-05-31, salary £52,000 — role MAIN, socCode 2136.
-- Permission: SKILLED_WORKER from 2024-06-01 to 2027-05-31, salary £52,000 — role MAIN, socCode 2136.
+- Permission: SKILLED_WORKER from 2021-06-01 to 2024-05-31, salary £52,000 — role MAIN, retainedTier2Application false, socCode 2136.
+- Permission: SKILLED_WORKER from 2024-06-01 to 2027-05-31, salary £52,000 — role MAIN, retainedTier2Application false, socCode 2136.
 - No absences from the UK.
 - Income: 2021-22 £52,000; 2022-23 £52,000; 2023-24 £52,000; 2024-25 £52,000; 2025-26 £52,000. Tax years not listed: not provided.
 - English: cefrLevel B2. Life in the UK test: passed true.
@@ -1864,8 +1864,8 @@ Assumptions:
 Application date: 2026-11-04.
 
 - Born 1988-04-12 (aged 38 on the application date), nationality IND.
-- Permission: SKILLED_WORKER from 2021-04-06 to 2024-04-05, salary £42,000 — role MAIN, socCode 2461.
-- Permission: SKILLED_WORKER from 2024-04-06 to 2027-04-05, salary £42,000 — role MAIN, socCode 2461.
+- Permission: SKILLED_WORKER from 2021-04-06 to 2024-04-05, salary £42,000 — role MAIN, retainedTier2Application false, socCode 2461.
+- Permission: SKILLED_WORKER from 2024-04-06 to 2027-04-05, salary £42,000 — role MAIN, retainedTier2Application false, socCode 2461.
 - No absences from the UK.
 - Income: 2021-22 £42,000; 2022-23 £42,000; 2023-24 £42,000; 2024-25 £42,000; 2025-26 £42,000. Tax years not listed: not provided.
 - English: cefrLevel B2. Life in the UK test: passed true.
@@ -1998,8 +1998,8 @@ Application date: 2026-04-06.
 Principal (the person they are a dependant of):
 
 - Born 1986-09-20 (aged 39 on the application date), nationality IND.
-- Permission: SKILLED_WORKER from 2021-04-06 to 2024-04-05, salary £55,000 — role MAIN, socCode 2136.
-- Permission: SKILLED_WORKER from 2024-04-06 to 2027-04-05, salary £55,000 — role MAIN, socCode 2136.
+- Permission: SKILLED_WORKER from 2021-04-06 to 2024-04-05, salary £55,000 — role MAIN, retainedTier2Application false, socCode 2136.
+- Permission: SKILLED_WORKER from 2024-04-06 to 2027-04-05, salary £55,000 — role MAIN, retainedTier2Application false, socCode 2136.
 - No absences from the UK.
 - Income: 2021-22 £55,000; 2022-23 £55,000; 2023-24 £55,000; 2024-25 £55,000; 2025-26 £55,000. Tax years not listed: not provided.
 - English: cefrLevel B2. Life in the UK test: passed true.
@@ -2060,8 +2060,8 @@ Assumptions:
 Application date: 2026-04-06.
 
 - Born 1988-04-12 (aged 37 on the application date), nationality IND.
-- Permission: SKILLED_WORKER from 2021-04-06 to 2024-04-05, salary £60,000 — role MAIN.
-- Permission: SKILLED_WORKER from 2024-04-06 to 2027-04-05, salary £60,000 — role MAIN.
+- Permission: SKILLED_WORKER from 2021-04-06 to 2024-04-05, salary £60,000 — role MAIN, retainedTier2Application false.
+- Permission: SKILLED_WORKER from 2024-04-06 to 2027-04-05, salary £60,000 — role MAIN, retainedTier2Application false.
 - No absences from the UK.
 - Income: 2021-22 £60,000; 2022-23 £60,000; 2023-24 £60,000; 2024-25 £60,000; 2025-26 £60,000. Tax years not listed: not provided.
 - English: cefrLevel B2. Life in the UK test: passed true.
@@ -2138,8 +2138,8 @@ Application date: 2026-04-06.
 Principal (the person they are a dependant of):
 
 - Born 1986-09-20 (aged 39 on the application date), nationality IND.
-- Permission: SKILLED_WORKER from 2021-04-06 to 2024-04-05, salary £55,000 — role MAIN, socCode 2136.
-- Permission: SKILLED_WORKER from 2024-04-06 to 2027-04-05, salary £55,000 — role MAIN, socCode 2136.
+- Permission: SKILLED_WORKER from 2021-04-06 to 2024-04-05, salary £55,000 — role MAIN, retainedTier2Application false, socCode 2136.
+- Permission: SKILLED_WORKER from 2024-04-06 to 2027-04-05, salary £55,000 — role MAIN, retainedTier2Application false, socCode 2136.
 - No absences from the UK.
 - Income: 2021-22 £55,000; 2022-23 £55,000; 2023-24 £55,000; 2024-25 £55,000; 2025-26 £55,000. Tax years not listed: not provided.
 - English: cefrLevel B2. Life in the UK test: passed true.
@@ -2213,8 +2213,8 @@ Application date: 2026-04-06.
 Principal (the person they are a dependant of):
 
 - Born 1986-09-20 (aged 39 on the application date), nationality IND.
-- Permission: SKILLED_WORKER from 2021-04-06 to 2024-04-05, salary £55,000 — role MAIN, socCode 2136.
-- Permission: SKILLED_WORKER from 2024-04-06 to 2027-04-05, salary £55,000 — role MAIN, socCode 2136.
+- Permission: SKILLED_WORKER from 2021-04-06 to 2024-04-05, salary £55,000 — role MAIN, retainedTier2Application false, socCode 2136.
+- Permission: SKILLED_WORKER from 2024-04-06 to 2027-04-05, salary £55,000 — role MAIN, retainedTier2Application false, socCode 2136.
 - No absences from the UK.
 - Income: 2021-22 £55,000; 2022-23 £55,000; 2023-24 £55,000; 2024-25 £55,000; 2025-26 £55,000. Tax years not listed: not provided.
 - English: cefrLevel B2. Life in the UK test: passed true.
@@ -2284,8 +2284,8 @@ Application date: 2026-04-06.
 Principal (the person they are a dependant of):
 
 - Born 1986-09-20 (aged 39 on the application date), nationality IND.
-- Permission: SKILLED_WORKER from 2021-04-06 to 2024-04-05, salary £55,000 — role MAIN, socCode 2136.
-- Permission: SKILLED_WORKER from 2024-04-06 to 2027-04-05, salary £55,000 — role MAIN, socCode 2136.
+- Permission: SKILLED_WORKER from 2021-04-06 to 2024-04-05, salary £55,000 — role MAIN, retainedTier2Application false, socCode 2136.
+- Permission: SKILLED_WORKER from 2024-04-06 to 2027-04-05, salary £55,000 — role MAIN, retainedTier2Application false, socCode 2136.
 - No absences from the UK.
 - Income: 2021-22 £55,000; 2022-23 £55,000; 2023-24 £55,000; 2024-25 £55,000; 2025-26 £55,000. Tax years not listed: not provided.
 - English: cefrLevel B2. Life in the UK test: passed true.
@@ -2356,8 +2356,8 @@ Application date: 2026-04-06.
 Principal (the person they are a dependant of):
 
 - Born 1986-09-20 (aged 39 on the application date), nationality IND.
-- Permission: SKILLED_WORKER from 2021-04-06 to 2024-04-05, salary £30,000 — role MAIN, socCode 2136.
-- Permission: SKILLED_WORKER from 2024-04-06 to 2027-04-05, salary £30,000 — role MAIN, socCode 2136.
+- Permission: SKILLED_WORKER from 2021-04-06 to 2024-04-05, salary £30,000 — role MAIN, retainedTier2Application false, socCode 2136.
+- Permission: SKILLED_WORKER from 2024-04-06 to 2027-04-05, salary £30,000 — role MAIN, retainedTier2Application false, socCode 2136.
 - No absences from the UK.
 - Income: 2021-22 £30,000; 2022-23 £30,000; 2023-24 £30,000; 2024-25 £30,000; 2025-26 £30,000. Tax years not listed: not provided.
 - English: cefrLevel B2. Life in the UK test: passed true.
@@ -2678,8 +2678,8 @@ Assumptions:
 Application date: 2028-04-06.
 
 - Born 1988-04-12 (aged 39 on the application date), nationality IND.
-- Permission: SKILLED_WORKER from 2023-04-06 to 2026-04-05, salary £30,000 — role MAIN, socCode 6135.
-- Permission: SKILLED_WORKER from 2026-04-06 to 2029-04-05, salary £30,000 — role MAIN, socCode 6135.
+- Permission: SKILLED_WORKER from 2023-04-06 to 2026-04-05, salary £30,000 — role MAIN, retainedTier2Application false, socCode 6135.
+- Permission: SKILLED_WORKER from 2026-04-06 to 2029-04-05, salary £30,000 — role MAIN, retainedTier2Application false, socCode 6135.
 - No absences from the UK.
 - Income: 2023-24 £30,000; 2024-25 £30,000; 2025-26 £30,000; 2026-27 £30,000; 2027-28 £30,000. Tax years not listed: not provided.
 - English: cefrLevel B2. Life in the UK test: passed true.
@@ -2825,10 +2825,10 @@ Application date: 2035-06-06.
 
 - Born 1988-04-12 (aged 47 on the application date), nationality IND.
 - Permission: GRADUATE from 2024-06-06 to 2025-06-05 — role MAIN.
-- Permission: SKILLED_WORKER from 2025-06-06 to 2028-06-05, salary £30,000 — role MAIN, socCode 6135.
-- Permission: SKILLED_WORKER from 2028-06-06 to 2031-06-05, salary £30,000 — role MAIN, socCode 6135.
-- Permission: SKILLED_WORKER from 2031-06-06 to 2034-06-05, salary £30,000 — role MAIN, socCode 6135.
-- Permission: SKILLED_WORKER from 2034-06-06 to 2037-06-05, salary £30,000 — role MAIN, socCode 6135.
+- Permission: SKILLED_WORKER from 2025-06-06 to 2028-06-05, salary £30,000 — role MAIN, retainedTier2Application false, socCode 6135.
+- Permission: SKILLED_WORKER from 2028-06-06 to 2031-06-05, salary £30,000 — role MAIN, retainedTier2Application false, socCode 6135.
+- Permission: SKILLED_WORKER from 2031-06-06 to 2034-06-05, salary £30,000 — role MAIN, retainedTier2Application false, socCode 6135.
+- Permission: SKILLED_WORKER from 2034-06-06 to 2037-06-05, salary £30,000 — role MAIN, retainedTier2Application false, socCode 6135.
 - No absences from the UK.
 - Income: 2028-29 £30,000; 2029-30 £30,000; 2030-31 £30,000; 2031-32 £30,000; 2032-33 £30,000; 2033-34 £30,000; 2034-35 £30,000. Tax years not listed: not provided.
 - English: cefrLevel B2. Life in the UK test: passed true.

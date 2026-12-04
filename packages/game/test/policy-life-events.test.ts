@@ -9,6 +9,7 @@ import {
   sleep,
   talk,
   tick,
+  ukGameDraft,
 } from '../src';
 import type { GameEvent, GameState, PlaceId } from '../src';
 import { lifeEvents } from '../src/events/life';
@@ -298,7 +299,7 @@ describe('12.4 interrupted earnings', () => {
       expect(after.result).toEqual(
         evaluate({
           simulationDate: after.date,
-          timeline: expected,
+          timeline: ukGameDraft({ ...before, timeline: expected }).timeline,
           locale: after.locale,
         }),
       );

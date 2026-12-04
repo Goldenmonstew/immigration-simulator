@@ -27,6 +27,7 @@ const sw = (
   role: 'MAIN',
   validFrom,
   validTo,
+  retainedTier2Application: false,
   socCode,
   salary,
 });

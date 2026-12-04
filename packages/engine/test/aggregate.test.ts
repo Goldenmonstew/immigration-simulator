@@ -24,6 +24,7 @@ const sw = (
   role: 'MAIN',
   validFrom,
   validTo: '2029-12-31',
+  retainedTier2Application: false,
   socCode: '2136',
   salary: 60000,
   ...extra,

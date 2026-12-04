@@ -39,6 +39,7 @@ export const esP45IndividualCCareWorkerAfterCutoff: Fixture = {
         {
           route: 'SKILLED_WORKER',
           role: 'MAIN',
+          retainedTier2Application: false,
           validFrom: '2025-06-06',
           validTo: '2028-06-05',
           socCode: '6135',
@@ -47,6 +48,7 @@ export const esP45IndividualCCareWorkerAfterCutoff: Fixture = {
         {
           route: 'SKILLED_WORKER',
           role: 'MAIN',
+          retainedTier2Application: false,
           validFrom: '2028-06-06',
           validTo: '2031-06-05',
           socCode: '6135',
@@ -55,6 +57,7 @@ export const esP45IndividualCCareWorkerAfterCutoff: Fixture = {
         {
           route: 'SKILLED_WORKER',
           role: 'MAIN',
+          retainedTier2Application: false,
           validFrom: '2031-06-06',
           validTo: '2034-06-05',
           socCode: '6135',
@@ -63,6 +66,7 @@ export const esP45IndividualCCareWorkerAfterCutoff: Fixture = {
         {
           route: 'SKILLED_WORKER',
           role: 'MAIN',
+          retainedTier2Application: false,
           validFrom: '2034-06-06',
           validTo: '2037-06-05',
           socCode: '6135',

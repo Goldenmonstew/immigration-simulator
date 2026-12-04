@@ -640,6 +640,61 @@
           ]
         }
       }
+    },
+    {
+      "name": "retained-r-and-d-manager",
+      "raw": {
+        "version": 1,
+        "step": 8,
+        "completed": true,
+        "simulationDate": "2026-12-03",
+        "screening": {
+          "criminality": "no",
+          "breach": "no",
+          "debt": "no"
+        },
+        "timeline": {
+          "dateOfBirth": "1985-01-01",
+          "nationality": "IND",
+          "episodes": [
+            {
+              "route": "SKILLED_WORKER",
+              "role": "MAIN",
+              "validFrom": "2021-01-15",
+              "validTo": "2027-01-01",
+              "socCode": "2161",
+              "salary": 30000
+            }
+          ],
+          "absences": [],
+          "incomeYears": [],
+          "benefits": [],
+          "relationships": [],
+          "criminalRecord": [],
+          "immigrationBreaches": [],
+          "english": {
+            "cefrLevel": "B2"
+          },
+          "lifeInTheUk": {
+            "passed": true
+          }
+        }
+      },
+      "link": "eyJjb3VudHJ5IjoidWsiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo4LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMi0wMyIsInNjcmVlbmluZyI6eyJjcmltaW5hbGl0eSI6Im5vIiwiYnJlYWNoIjoibm8iLCJkZWJ0Ijoibm8ifSwidGltZWxpbmUiOnsiZGF0ZU9mQmlydGgiOiIxOTg1LTAxLTAxIiwibmF0aW9uYWxpdHkiOiJJTkQiLCJlcGlzb2RlcyI6W3sicm91dGUiOiJTS0lMTEVEX1dPUktFUiIsInJvbGUiOiJNQUlOIiwidmFsaWRGcm9tIjoiMjAyMS0wMS0xNSIsInZhbGlkVG8iOiIyMDI3LTAxLTAxIiwic29jQ29kZSI6IjIxNjEiLCJzYWxhcnkiOjMwMDAwfV0sImFic2VuY2VzIjpbXSwiaW5jb21lWWVhcnMiOltdLCJiZW5lZml0cyI6W10sInJlbGF0aW9uc2hpcHMiOltdLCJjcmltaW5hbFJlY29yZCI6W10sImltbWlncmF0aW9uQnJlYWNoZXMiOltdLCJlbmdsaXNoIjp7ImNlZnJMZXZlbCI6IkIyIn0sImxpZmVJblRoZVVrIjp7InBhc3NlZCI6dHJ1ZX19fX0",
+      "expected": {
+        "en": {
+          "fingerprint": "78fd286b711c61337fc286b654a9c99d65958285b678f8e7ab1ccf6116c81be4",
+          "statuses": [
+            "NOT_MET"
+          ]
+        },
+        "zh-CN": {
+          "fingerprint": "6b45c4bda02b457a528ca9a9b4f0b43c54e6999bc284caf7a84aa6adabeee61a",
+          "statuses": [
+            "NOT_MET"
+          ]
+        }
+      }
     }
   ]
 }

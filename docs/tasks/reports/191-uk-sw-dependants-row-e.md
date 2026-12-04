@@ -127,3 +127,33 @@
 - 职业已变动、现有 SOC 对照无法从当前职业识别的保留申请仍须按历史担保记录核实，已更新 PD-626。确认属于保留申请后仍须独立核对历史职业。
 - 合格期内无 CoS 日期的关闭后许可仍可能触发筛查。取消 A–D 必须失败的限制后，原来薪资通过的 `new-worker` 和 `later-grant-with-new-cos` 样例也属于此情形，后者的最新一段许可缺 CoS 日期。已有证据可排除保留申请的对照样例输出一致。
 - 沿用任务 189 的分享设计。有效路径的带日期答项随链接保留绑定日期，改期由引擎重新判断；回到原日期时链接与本机草稿得到相同结论。
+
+## 审核修正（review191-4）
+
+### 1. 做了什么
+
+建议的 commit 为 `Fix: 按历史担保筛查 Row E 保留申请（review191-4）`。
+
+- 依据 SRC-004 SW 21.1–21.2、SW 24.3 Row E、SW 24.4(a)、SRC-008 CR 1.1 和 SRC-792 Implementation（PDF 物理 pp. 4–5），在合格期内按许可记录筛查保留申请，再由申请人核实实际受 Tier 2 (General) 担保时的 SOC 2010 职业。问卷、分享与引擎复用该筛查。当前 SOC 用于选择 Row E 的 going rate，按 SW 14.4 折算工时。补充了 SRC-017 Table 2 对研发经理 `2150 → 2161` 的定位，并更新 PD-626。
+- 引擎和测试文件为 `packages/engine/src/rules/current-law/skilled-worker{,-row-e}.ts`、`packages/engine/test/{aggregate,current-law,current-law-33b,residence-dates,skilled-worker-settlement-191}.test.ts`、`packages/engine/test/golden/cases.ts`。
+- Web 回归及基线为 `apps/web/test/uk-sw-settlement-191.test.tsx`、`apps/web/test/fixtures/uk-task191-main-inputs.json`、`apps/web/test/__snapshots__/{source-page-links,task175-compat}.test.ts.snap`。
+- 既有政策示例的许可假设补入 `packages/policy-data/fixtures/{es-p19-individual-a-public-service,es-p31-individual-b-partner-arrives-later,es-p45-individual-a-care-worker-eligible,es-p45-individual-c-care-worker-after-cutoff,p31-principal}.ts`。文档文件为 `docs/{SOURCES,contracts,pending-details}.md`、`docs/review/adviser-packet.md`、`PROGRESS.md`（2784）及本报告。
+- 英国游戏评估和导出共用游戏内已知的许可事实。游戏脚本中的 Skilled Worker 获批依据明确为普通申请，保存中的时间线保留原结构。文件为 `packages/game/src/packs/uk/{assessment,rules}.ts`、`packages/game/test/{game,life,life-in-the-uk,policy-life-events}.test.ts`、`apps/web/test/game-page.test.tsx`。
+
+### 2. 怎么验证的
+
+- 从空白问卷填写研发经理个案。关闭前递交的申请于 2021 年 1 月获批，拟于 2026-12-03 申请定居，年薪 £30,000、每周 25 小时。验证许可步骤、递交日步骤、评估和分享回读。少了保留申请确认或历史担保确认时，两项检查为 `UNKNOWN`。明确答「否」时按 A–D 评估。证据齐全时两项均为 `PASS`，门槛分别为 £25,000 和约 £26,666.67。表驱动覆盖当前 SOC `2121`、`2134`、`2161` 和未填当前 SOC 的筛查场景。
+- 从 `origin/main`（`1d5f9c96`）重生 12 组旧草稿、旧链接及双语结果。兼容测试按原有口径省去主线已过时的 Row E 未建模说明，逐一核对无需补答或已明确排除 Row E 时的完整评估。原样回读新增筛查的 `2134` 和 `2161` 样例时，两项薪资因缺少历史记录确认而为 `UNKNOWN`。
+- 对假设持普通 Skilled Worker 许可的既有测试和政策示例，把获批依据写成明确答「否」，保留原评估和测试目标。核对生成的审阅材料，只增加该项许可信息。任务 169 和 175 的旧数据维持原载荷。核对受影响的 5 条英国评估基线，覆盖中英文。原样回读的两项薪资为 `UNKNOWN`，明确答「否」后与上轮基线一致。
+- 游戏定向测试 85 项、Web 定向测试 337 项通过，覆盖英国游戏结局导出、存档回读、问卷及旧链接。四个英国角色的季度评估、事件序列和最终存档指纹均与原基线一致，Skilled Worker 样例仍为 40 个季度、72 个事件及 `timeout` 结局。
+- `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 通过，共 12,952 项通过、1 项跳过。`git diff --check` 和 `node scripts/check-sensitive.mjs --all` 通过。
+- `pnpm build` 通过，生成 84 个静态页面。核对英国问卷、结果页和政策页的 HTML 产物均已生成。
+- 核对 SRC-004、SRC-017、SRC-792 归档条文及 SHA-256，均与来源登记一致。
+
+### 3. 没做或没验证的
+
+- 浏览器视觉验收、e2e 和提交由统筹处理。复用已归档的官方来源。
+
+### 4. 发现与设计说明
+
+- 沿用绑定递交日的薪资与子女照护答项随链接携带的设计。修正前后均复现一项既有限制。若改期使获批依据已确认的历史许可移出合格期，分享会省略该段不绑定日期的保留申请答案，同时保留绑定原日的薪资答案。从该链接改回原日需要重新核实获批依据，本机草稿仍有原确认。

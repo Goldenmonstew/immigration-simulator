@@ -24,11 +24,7 @@ import type { Lang } from '../../rule';
 import { gbp } from '../es-contribution';
 import { clEnglish, clKol } from './english';
 import { skilledWorkerChildBirth } from './skilled-worker-child-birth';
-import {
-  couldMatchRowEOccupation,
-  filterRowEEvidence,
-  rowEFields,
-} from './skilled-worker-row-e';
+import { filterRowEEvidence, rowEFields } from './skilled-worker-row-e';
 import {
   childFiling,
   jointApplication,
@@ -603,7 +599,6 @@ function settlementRowE(ctx: RuleContext, facts: SalaryFacts) {
     current,
     ctx.simulationDate,
     () =>
-      couldMatchRowEOccupation(current.socCode) &&
       current.salary !== undefined &&
       // After the allowance transition, eligible pay cannot exceed the
       // sponsored gross salary. Below the Row E floor, both paths fail the

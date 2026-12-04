@@ -323,6 +323,17 @@ test.each([
     rate: 37400,
   },
   {
+    // SRC-017 Table 2 maps the same R&D manager role from SOC 2010 2150.
+    start: '2021-01-15',
+    soc: '2161',
+    historicalSoc: '2150',
+    pay: 30000,
+    hours: 25,
+    ordinary: 'FAIL',
+    rowEGoing: 'PASS',
+    rate: 40000,
+  },
+  {
     start: '2021-01-15',
     soc: '2114',
     pay: 43000,
@@ -333,7 +344,7 @@ test.each([
   },
 ])(
   'a blank questionnaire can confirm a retained Tier 2 grant ($start, SOC $soc, $hours hours)',
-  ({ start, soc, pay, hours, ordinary, rowEGoing, rate }) => {
+  ({ start, soc, historicalSoc, pay, hours, ordinary, rowEGoing, rate }) => {
     let draft = createDraft();
     const filing = '2026-12-03';
     const dispatch: FormKit['dispatch'] = (action) => {
@@ -381,6 +392,10 @@ test.each([
     const statuses = () => checks().map((check) => check?.status);
     expect(getCheck(draft, 'CL-SW-RESIDENCE-5Y')?.status).toBe('PASS');
     expect(statuses()).toEqual(['UNKNOWN', 'UNKNOWN']);
+    expect(checks(readBack(draft)).map((check) => check?.status)).toEqual([
+      'UNKNOWN',
+      'UNKNOWN',
+    ]);
     expect(checks()[0]?.sources).toContainEqual({
       srcId: 'SRC-792',
       locator: 'Implementation, PDF pp. 4–5',
@@ -401,6 +416,10 @@ test.each([
     expect(changeField(fields(), retained, 'yes')).toBe(true);
     expect(draft.timeline.episodes[0].skilledWorkerRowE).toBeUndefined();
     expect(statuses()).toEqual(['UNKNOWN', 'UNKNOWN']);
+    expect(checks(readBack(draft)).map((check) => check?.status)).toEqual([
+      'UNKNOWN',
+      'UNKNOWN',
+    ]);
     for (const locale of ['en', 'zh-CN'] as const) {
       const html = renderToStaticMarkup(
         <EpisodesStep form={form(draft, locale)} />,
@@ -408,6 +427,7 @@ test.each([
       expect(html).toContain(
         locale === 'en' ? 'historical SOC 2010 code' : '当时的 SOC 2010 代码',
       );
+      if (historicalSoc) expect(html).toContain(historicalSoc);
       expect(html).not.toContain(`id="${prefix}-transition"`);
     }
     for (const [field, value] of [
@@ -419,6 +439,7 @@ test.each([
       expect(changeField(fields(), `${prefix}-${field}`, value)).toBe(true);
     expect(statuses()).toEqual(['PASS', rowEGoing]);
     expect(checks()[0]?.explanation).toContain('SW 24.3 row E');
+    expect(checks()[0]?.explanation).toContain('£25,000');
     const prorated = rate * (hours / cl.values.goingRateWeeklyHours.value);
     expect(checks()[1]?.explanation).toContain(
       `£${prorated.toLocaleString('en-GB')}`,
@@ -429,6 +450,7 @@ test.each([
       'PASS',
       rowEGoing,
     ]);
+    expect(checks(shared)).toEqual(checks());
 
     dispatch({ type: 'date', date: '2026-12-15' });
     expect(statuses()).toEqual(['UNKNOWN', 'UNKNOWN']);
@@ -455,6 +477,7 @@ test.each([
     expect(
       readBack(draft).timeline.episodes[0].retainedTier2Application,
     ).toBeUndefined();
+    expect(checks(readBack(draft))).toEqual(checks());
     expect(draft.timeline.episodes[0].retainedTier2Application).toBe(true);
   },
 );
@@ -490,7 +513,7 @@ test.each([
     salary: undefined,
     visible: false,
   },
-  { name: 'SOC is absent', date: '2026-12-03', soc: '', visible: false },
+  { name: 'SOC is absent', date: '2026-12-03', soc: '', visible: true },
   {
     name: 'current SOC maps to a historical code on the list',
     date: '2026-12-03',
@@ -501,7 +524,7 @@ test.each([
     name: 'current SOC is neither listed nor mapped',
     date: '2026-12-03',
     soc: '2134',
-    visible: false,
+    visible: true,
   },
   {
     name: 'grant has left the five-year window',
@@ -895,6 +918,8 @@ test.each(legacy.cases)(
       'new-worker',
       'later-grant-with-new-cos',
       'retained-mapped-soc',
+      'retained-r-and-d-manager',
+      'unmapped-current-soc',
       'ordinary-passes-retained-possible',
     ].includes(name);
     for (const locale of ['en', 'zh-CN'] as const) {
@@ -913,11 +938,19 @@ test.each(legacy.cases)(
         if (legacyPossible || retainedPossible) {
           for (const id of ['CL-SW-SALARY', 'CL-SW-GOING-RATE'])
             expect(getCheck(draft, id)?.status).toBe('UNKNOWN');
-        } else {
-          expect(fingerprint(ukModule.run(draft, locale))).toBe(
-            expected[locale].fingerprint,
-          );
         }
+        const ordinary = structuredClone(draft);
+        if (legacyPossible)
+          ordinary.timeline.episodes[index].skilledWorkerRowE = {
+            date: ordinary.simulationDate,
+            qualifying: false,
+          };
+        if (retainedPossible)
+          for (const grant of ordinary.timeline.episodes)
+            grant.retainedTier2Application = false;
+        expect(fingerprint(ukModule.run(ordinary, locale))).toBe(
+          expected[locale].fingerprint,
+        );
       }
     }
   },

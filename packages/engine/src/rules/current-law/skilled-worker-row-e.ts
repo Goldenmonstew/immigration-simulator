@@ -20,28 +20,13 @@ const cutoff = cl.values.skilledWorkerTier2SalaryTransitionBefore.value;
 const closure = cl.values.skilledWorkerTier2ClosureDate.value;
 const asheTables = ['2', '2aa', '2a'];
 
-/** Screen with the current SOC. The applicant confirms the actual historical
- * sponsorship separately under SW 24.3 row E. */
-export function couldMatchRowEOccupation(soc: string | undefined) {
-  const historicalCodes: readonly string[] =
-    cl.values.skilledWorkerSettlementRowEOccupations.value;
-  return (
-    soc !== undefined &&
-    (historicalCodes.includes(soc) ||
-      skilledWorkerTier2TransitionRates.rows.some(
-        ({ previousSoc, currentSocs }) =>
-          historicalCodes.includes(previousSoc) && currentSocs.includes(soc),
-      ))
-  );
-}
-
 export function rowEFields(
   timeline: PersonTimeline,
   episode: ImmigrationEpisode,
   date: IsoDate,
   couldUseRetainedGrant: () => boolean,
 ) {
-  const { socCode, skilledWorkerRowE } = episode;
+  const { skilledWorkerRowE } = episode;
   const from = addYears(date, -cl.values.skilledWorkerQualifyingYears.value);
   // The timeline groups Tier 2 (General) and Skilled Worker together.
   const possibleTier2 = (grant: ImmigrationEpisode) =>
@@ -107,6 +92,9 @@ export function rowEFields(
     : legacy.length > 0;
   const confirmed = applies && datedEvidence ? skilledWorkerRowE : undefined;
   const qualifying = confirmed?.qualifying === true;
+  // SW 24.3 row E concerns actual Tier 2 work. The current SOC selects the
+  // going rate only after the applicant confirms the historical sponsorship.
+  const { socCode } = episode;
   const rates = qualifying ? qualifiesForTransitionTable(socCode, date) : [];
   const national = !qualifying
     ? undefined

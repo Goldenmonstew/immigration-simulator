@@ -9,6 +9,7 @@ import {
   sleep,
   talk,
   tick,
+  ukGameDraft,
 } from '../src';
 import { commonEvents } from '../src/events/common';
 import { locationActions } from '../src/locations';
@@ -57,7 +58,7 @@ describe('10.5 Life in the UK action', () => {
       expect(after.result).toEqual(
         evaluate({
           simulationDate: after.date,
-          timeline: after.timeline,
+          timeline: ukGameDraft(after).timeline,
           locale: after.locale,
         }),
       );
