@@ -24,8 +24,10 @@ import {
   canadaRequest,
   canadaStepErrors,
   createCanadaDraft,
+  isRecord,
   restoreCanadaDraft,
   sectionId,
+  taxAnswers,
   withAnswersAt,
   type CanadaDraft,
 } from './canada-draft';
@@ -321,8 +323,6 @@ interface Context {
 
 type Write = (value: unknown) => CanadaDraft;
 
-const isRecord = (value: unknown): value is Answers =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
 const blank = (value: Value) => value === null || value === '';
 const option = (value: string, label: string, group?: string): Option => ({
   value,
@@ -370,8 +370,6 @@ function base(ctx: Context, id: string, label: string, required?: boolean) {
     ...(error && { error: say(error, ctx.locale) }),
   };
 }
-
-const taxAnswers = ['filed', 'not-required', 'not-filed', 'uncertain'];
 
 function recordQuestions(
   ctx: Context,

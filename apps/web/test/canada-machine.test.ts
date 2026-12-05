@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { expect, test, vi } from 'vitest';
 import { t } from '../i18n';
 import type { CanadaDraft } from '../lib/canada-draft';
+import { canadaGoals } from '../lib/canada-fields';
 import { canadaMachine as machine } from '../lib/canada-machine';
 import { canadaModule } from '../lib/canada-module';
 import type { Question, QuestionSection } from '../lib/machine';
@@ -893,4 +894,60 @@ test('stored drafts restore intact, partly or not at all, listing dropped answer
       status: 'unreadable',
       dropped: [],
     });
+});
+
+test('every step, section, question and option has its text in both languages', () => {
+  const draft: CanadaDraft = {
+    ...create(),
+    goals: canadaGoals,
+    answers: {
+      trips: [{}] as never,
+      residence: { history: { convictions: [''] } },
+      federal: {
+        members: [{}] as never,
+        principal: { exam: { instructionExtension: { until: '' } } },
+      },
+      pnp: {
+        stream: 'ontario-workforce',
+        mode: 'enhanced',
+        ontario: { recentGraduate: {} as never, work: [{}] as never },
+      },
+      quebec: { familyValues: [{}] as never },
+      family: { quebec: true },
+    },
+  };
+  const texts = (question: Question): string[] => [
+    question.label,
+    ...(question.hint ? [question.hint] : []),
+    ...('options' in question && question.options
+      ? question.options.flatMap(({ label, group }) => [
+          label,
+          ...(group ? [group] : []),
+        ])
+      : []),
+    ...(question.type === 'group' || question.type === 'set'
+      ? question.children.flatMap(texts)
+      : question.type === 'list'
+        ? question.rows.flatMap(texts)
+        : []),
+  ];
+  for (const locale of ['zh-CN', 'en'] as const)
+    for (const step of machine.steps(draft, locale, today)) {
+      const shown = [
+        step.title,
+        ...(step.hint ? [step.hint] : []),
+        ...machine
+          .getQuestions(draft, step.step, locale, today)
+          .flatMap((section) => [
+            ...(section.title ? [section.title] : []),
+            ...(section.hint ? [section.hint] : []),
+            ...section.questions.flatMap(texts),
+          ]),
+      ];
+      for (const text of shown) {
+        expect(typeof text, `${locale} step ${step.step}`).toBe('string');
+        expect(text.trim(), `${locale} step ${step.step}`).not.toBe('');
+      }
+      if (locale === 'en') expect(shown.join('\n')).not.toMatch(/[㐀-鿿]/);
+    }
 });

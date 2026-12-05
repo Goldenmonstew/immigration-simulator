@@ -155,7 +155,7 @@ export function withAnswersAt<T extends object>(
 
 export const sectionId = (path: string[]) => ['ca', ...path].join('-');
 
-function isRecord(value: unknown): value is Answers {
+export function isRecord(value: unknown): value is Answers {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
@@ -298,7 +298,7 @@ const strict: Reject = () => {
   throw new Error('Invalid Canada answer');
 };
 
-const taxAnswers = ['filed', 'not-required', 'not-filed', 'uncertain'];
+export const taxAnswers = ['filed', 'not-required', 'not-filed', 'uncertain'];
 
 function cleanField(
   field: CanadaField,
