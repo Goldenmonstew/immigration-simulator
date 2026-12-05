@@ -165,7 +165,7 @@ Earned Settlement 栏的 dependant 候选路径（只有一条）：
 | 子女，18–24 岁 | criminality、debt、B2、KOL | 豁免（p29） | p29–p30 |
 | 子女，家庭首次符合资格日（主申请人合格期起点 + 其年限）已满 25 岁 | 不能作为 dependant 定居，`ES-DEPENDANT-PATHWAY` 为 `FAIL`，须独立符合资格或转入自己的路线；`assumptions` 声明对情况使其不合理者（包括残障青年）的保障范围待定（任务 205）；已申报身心状况豁免最低收入（`earningsExemptHealth`）时为 `UNKNOWN`（PD-651，review205-1） | — | p30、p31 Individual E；SRC-813 Recommendation 8 Response p16；PD-060、PD-651 |
 
-年龄分支：是否满 18 岁按申请日（`simulationDate`）；25 岁按家庭首次符合资格日（PD-060）。家庭首次符合资格日未满 25 岁、申请日已满 25 岁且家庭尚未定居时，`ES-DEPENDANT-PATHWAY` 为 `UNKNOWN`（PD-060；SRC-813 Recommendation 8 Response p16，review205-1）。
+年龄分支：是否满 18 岁按申请日（`simulationDate`）；25 岁按家庭首次符合资格日（PD-060）。家庭首次符合资格日未满 25 岁、申请日已满 25 岁且家庭尚未定居时，`ES-DEPENDANT-PATHWAY` 为 `UNKNOWN`（PD-060；SRC-813 Recommendation 8 Response p16，review205-1），并照常合并 public funds、breach、身心状况豁免与主申请人的待定项（PD-062、PD-013、PD-014、PD-651，review205-2）。
 
 现行法律栏：Skilled Worker 主申请人的 dependent partner（当前 episode `SKILLED_WORKER` + `DEPENDANT` + `dependantOf = 'PARTNER'`，且有 `principal`）进入 `CL-SCOPE`。候选路径 = `CL-SW-PARTNER-5Y` + `CL-ENGLISH` + `CL-KOL`，5 年，起点 = max(伴侣连续 dependant 许可的起点, 主申请人连续 Skilled Worker 期的起点)，即不早于主申请人满 5 年（SW 39.1(a)、SW 42.1、SW 43.1）；没有薪资要求；英语 2027-03-26 前 B1、此后 B2（SW 44.1），KOL 按 SW 45.1。主申请人该栏没有 Skilled Worker 5 年路径（`pathwayYears` 不是 5）时：其结论为 `LIKELY_NOT_ELIGIBLE` → `FAIL`，否则 `UNKNOWN`。Long Residence 候选照常。dependent child 与主申请人已定居（SW 39.1(b)）见 §9（Phase 2.5）。
 

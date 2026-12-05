@@ -539,3 +539,101 @@ describe('ES-DEPENDANT-PATHWAY: unsettled while the family is not yet due', () =
     );
   });
 });
+
+// Review205-2 risk 3: the two age-25 UNKNOWN branches carry the other
+// pending details that apply to the same dependant.
+describe('ES-DEPENDANT-PATHWAY: age 25 with other pending details', () => {
+  const adult = {
+    english: { cefrLevel: 'B2' as const },
+    lifeInTheUk: { passed: true as const },
+    governmentDebt: { outstanding: false },
+  };
+  const assess = (
+    dependant: Partial<PersonTimeline>,
+    locale: 'zh-CN' | 'en',
+    principal = timeline(),
+  ) =>
+    pathwayOf(
+      evaluate({
+        timeline: timeline({ ...child('1999-11-02'), ...adult, ...dependant }),
+        simulationDate: SIMULATION_DATE,
+        principal,
+        locale,
+      }).byRuleSet['earned-settlement-2026-11']!,
+    );
+
+  test.each(['zh-CN', 'en'] as const)(
+    'review205-2: 25 on the family date with a health exemption keeps the principal’s pending details (%s)',
+    (locale) => {
+      // The principal is only potentially eligible on combined earnings
+      // (PD-010), qualifying from 2016-11-04: the family is due 2026-11-04.
+      const principal = timeline({
+        episodes: [{ ...timeline().episodes[1], validFrom: '2016-11-04' }],
+        incomeYears: timeline().incomeYears.map((year, index) => ({
+          ...year,
+          earnings: 9000,
+          ...(index >= 2 && { partnerEarnings: 16142 }),
+        })),
+      });
+      const rule = assess(
+        { dateOfBirth: '1999-01-01', earningsExemptHealth: true },
+        locale,
+        principal,
+      );
+      expect(rule.status).toBe('UNKNOWN');
+      // The principal's own pending details include PD-010 and PD-011.
+      expect(rule.pendingDetails).toEqual(['PD-651', 'PD-010', 'PD-011']);
+    },
+  );
+
+  test.each(['zh-CN', 'en'] as const)(
+    'review205-2: 25 only on the application date still reports public funds use (%s)',
+    (locale) => {
+      const rule = assess(
+        {
+          benefits: [
+            {
+              benefitType: 'UNIVERSAL_CREDIT',
+              from: '2025-01-01',
+              to: '2025-03-31',
+            },
+          ],
+        },
+        locale,
+      );
+      expect(rule.status).toBe('UNKNOWN');
+      expect(rule.pendingDetails).toEqual(['PD-060', 'PD-062']);
+      expect(rule.sources).toContainEqual({
+        srcId: 'SRC-813',
+        locator: 'Appendix 4, Recommendation 8 Response, p16',
+      });
+      expect(rule.explanation).toContain(
+        locale === 'en'
+          ? 'the response does not say which date applies. They have used public funds or have a qualifying breach as an adult.'
+          : '原文未说明按哪一天。本人用过 public funds 或成年后有 qualifying breach。',
+      );
+    },
+  );
+
+  test.each(['zh-CN', 'en'] as const)(
+    'review205-2: 25 only on the application date with a health exemption adds PD-651 (%s)',
+    (locale) => {
+      const rule = assess({ earningsExemptHealth: true }, locale);
+      expect(rule.status).toBe('UNKNOWN');
+      expect(rule.pendingDetails).toEqual(['PD-060', 'PD-651']);
+      expect(rule.explanation).toContain(
+        locale === 'en'
+          ? 'if the age on the application date applies, the safeguards in p30 and the government response to Recommendation 8 (SRC-813) have not been published either (PD-651)'
+          : '按申请日年龄判断时，p30 与 SRC-813 对 Recommendation 8 的回应所说的保障范围也未公布（PD-651）',
+      );
+    },
+  );
+
+  test('review205-2: 25 only on the application date with a breach adds PD-062', () => {
+    const rule = assess(
+      { immigrationBreaches: [{ type: 'OVERSTAYING', date: '2022-01-01' }] },
+      'en',
+    );
+    expect(rule.pendingDetails).toEqual(['PD-060', 'PD-062']);
+  });
+});

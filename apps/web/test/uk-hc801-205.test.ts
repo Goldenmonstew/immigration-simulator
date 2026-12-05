@@ -334,3 +334,31 @@ test.each(locales)(
     expect(page).toContain(note);
   },
 );
+
+// Review205-2 risk 3: 25 only on the application date, and public funds
+// used as an adult: both pending details are reported (PD-060, PD-062).
+test.each(locales)(
+  'review205-2: a child who turned 25 after the family became eligible and used public funds (%s)',
+  (locale) => {
+    const draft: Draft = {
+      ...base('2027-04-01'),
+      ...structuredClone(individualD.request),
+      simulationDate: '2027-04-01',
+    };
+    draft.timeline.dateOfBirth = '2001-05-01';
+    draft.timeline.benefits = [
+      { benefitType: 'UNIVERSAL_CREDIT', from: '2025-01-01', to: '2025-03-31' },
+    ];
+    draft.principalScreening = { ...draft.screening };
+    draft.principalCompleted = true;
+    const { rule, page } = readBacks(draft, 'ES-DEPENDANT-PATHWAY', locale);
+    expect(rule.status).toBe('UNKNOWN');
+    expect(rule.pendingDetails).toEqual(['PD-060', 'PD-062']);
+    const text =
+      locale === 'en'
+        ? 'They have used public funds or have a qualifying breach as an adult.'
+        : '本人用过 public funds 或成年后有 qualifying breach。';
+    expect(rule.explanation).toContain(text);
+    expect(page).toContain(text);
+  },
+);
