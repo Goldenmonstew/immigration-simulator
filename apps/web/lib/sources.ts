@@ -143,6 +143,8 @@ export const ukSourceUrls: Record<string, string> = {
     'https://www.legislation.gov.uk/uksi/1987/1967/schedule/2/2026-04-06',
   'SRC-812':
     'https://assets.publishing.service.gov.uk/media/69e0f95b98c6c9802f7ed9c7/dmg-Ch-23.pdf',
+  'SRC-813':
+    'https://committees.parliament.uk/publications/56172/standard/pdf/',
 };
 
 export const sourceUrls: Record<string, string> = {
