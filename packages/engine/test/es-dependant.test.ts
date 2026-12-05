@@ -683,3 +683,57 @@ describe('ES-DEPENDANT-PATHWAY: age 25 with other pending details', () => {
     expect(rule.pendingDetails).toEqual(['PD-060', 'PD-062']);
   });
 });
+
+// Review205-3 suggestion 2: the Chinese explanation joins the public funds
+// sentence without a half-width space, and a breach with a pending public
+// funds detail cites the public funds sources too.
+describe('ES-DEPENDANT-PATHWAY: public funds sentence and sources', () => {
+  const principalUsed = timeline({
+    benefits: [
+      { benefitType: 'UNIVERSAL_CREDIT', from: '2025-01-01', to: '2025-03-31' },
+    ],
+  });
+  const assess = (dependant: Partial<PersonTimeline>, locale: 'zh-CN' | 'en') =>
+    pathwayOf(
+      evaluate({
+        timeline: timeline({ ...PARTNER, ...dependant }),
+        simulationDate: SIMULATION_DATE,
+        principal: principalUsed,
+        locale,
+      }).byRuleSet['earned-settlement-2026-11']!,
+    );
+
+  test.each(['zh-CN', 'en'] as const)(
+    'review205-3: the principal’s public funds sentence is joined in the locale’s style (%s)',
+    (locale) => {
+      const rule = assess({}, locale);
+      expect(rule).toMatchObject({
+        status: 'UNKNOWN',
+        pendingDetails: ['PD-014'],
+      });
+      if (locale === 'en')
+        expect(rule.explanation).toContain(
+          'relevant requirements. The recorded principal received public funds',
+        );
+      else {
+        expect(rule.explanation).toContain(
+          '即可一同定居。本人未领取 public funds，但已录入的主申请人在回看期内领过。',
+        );
+        expect(rule.explanation).not.toMatch(/。 /);
+      }
+    },
+  );
+
+  test('review205-3: a breach with the principal’s public funds detail cites the public funds sources', () => {
+    const rule = assess(
+      { immigrationBreaches: [{ type: 'OVERSTAYING', date: '2022-01-01' }] },
+      'en',
+    );
+    expect(rule.status).toBe('UNKNOWN');
+    expect(rule.pendingDetails).toEqual(['PD-062', 'PD-014']);
+    expect(rule.sources).toContainEqual({
+      srcId: 'SRC-006',
+      locator: '#benefits-open-to-new-claims',
+    });
+  });
+});

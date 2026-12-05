@@ -424,3 +424,41 @@ test.each(locales)(
     });
   },
 );
+
+// Review205-3 suggestion 2: the Chinese explanation joins the principal's
+// public funds sentence without a half-width space.
+test.each(locales)(
+  'review205-3: a partner whose principal used public funds (%s)',
+  (locale) => {
+    const draft = base('2026-11-04');
+    draft.timeline.dateOfBirth = '1990-06-01';
+    draft.timeline.episodes = [
+      {
+        route: 'SKILLED_WORKER',
+        role: 'DEPENDANT',
+        validFrom: '2019-11-01',
+        validTo: '2027-10-31',
+        dependantOf: 'PARTNER',
+      },
+    ];
+    draft.timeline.relationships = [
+      { type: 'PARTNER', otherPartyStatus: 'OTHER' },
+    ];
+    const principal = skilledWorker();
+    principal.timeline.benefits = [
+      { benefitType: 'UNIVERSAL_CREDIT', from: '2025-01-01', to: '2025-03-31' },
+    ];
+    draft.principal = principal.timeline;
+    draft.principalScreening = { ...draft.screening };
+    draft.principalCompleted = true;
+    const { rule, page } = readBacks(draft, 'ES-DEPENDANT-PATHWAY', locale);
+    expect(rule.status).toBe('UNKNOWN');
+    expect(rule.pendingDetails).toEqual(['PD-014']);
+    const text =
+      locale === 'en'
+        ? 'relevant requirements. The recorded principal received public funds'
+        : '即可一同定居。本人未领取 public funds';
+    expect(rule.explanation).toContain(text);
+    expect(page).toContain(text);
+  },
+);

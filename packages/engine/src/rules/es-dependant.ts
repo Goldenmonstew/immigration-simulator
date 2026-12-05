@@ -332,7 +332,10 @@ export const esDependantPathway = defineRule(
             `${explanation}本人用过 public funds 或成年后有 qualifying breach。原文未说明这是否让 dependant 本人另走 ${fallback} 年路径。`,
             `${explanation} They have used public funds or have a qualifying breach as an adult. The response does not say whether this puts the dependant on a ${fallback}-year pathway of their own.`,
           ),
-          sources,
+          // A pending public funds exemption cites its own sources too.
+          sources: fundsPending.length
+            ? [...sources, ...funds.sources]
+            : sources,
           pendingDetails: [
             ...new Set([
               ...ageDetails,
@@ -347,7 +350,10 @@ export const esDependantPathway = defineRule(
       if (fundsPending.length > 0) {
         return {
           status: 'UNKNOWN',
-          explanation: `${explanation} ${funds.explanation}`,
+          explanation: L(
+            `${explanation}${funds.explanation}`,
+            `${explanation} ${funds.explanation}`,
+          ),
           sources: [...sources, ...funds.sources],
           pendingDetails: [
             ...new Set([...ageDetails, ...fundsPending, ...pendingDetails]),
