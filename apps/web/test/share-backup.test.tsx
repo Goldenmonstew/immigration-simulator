@@ -52,6 +52,7 @@ import { canadaQuestionnaireSteps } from '../lib/canada-draft';
 import {
   deleteScenario,
   draftStorage,
+  forgetDraft,
   readScenarios,
   saveBeforeShare,
   saveDraftFromShare,
@@ -3335,6 +3336,12 @@ test.each(countryLocales)(
   },
 );
 
+// The text of each status line, with any parts joined.
+const statusTexts = (page: ReturnType<typeof mount>) =>
+  statuses(page).map((children) =>
+    [children].flat().filter((part) => typeof part === 'string').join(''),
+  );
+
 // Answers from a link that could not be saved open as that link, beside the
 // unchanged local draft; the questionnaire said storage was unavailable.
 function openUnsavedResult(
@@ -3355,11 +3362,7 @@ function openUnsavedResult(
     completed: true,
     simulationDate: form.draft().simulationDate,
   });
-  expect(
-    statuses(result.page).map((children) =>
-      [children].flat().filter((part) => typeof part === 'string').join(''),
-    ),
-  ).toEqual([t('share.viewing', locale)]);
+  expect(statusTexts(result.page)).toEqual([t('share.viewing', locale)]);
   return result;
 }
 
@@ -3497,11 +3500,9 @@ test.each(countryLocales)(
     if (country.id === 'uk') draftStorage(country, finished());
     const shared = '#s=' + encodeDraft(country, finished());
     const { page, scenarios } = openSavedResult(country, shared);
-    expect(
-      statuses(page).map((children) =>
-        [children].flat().filter((part) => typeof part === 'string').join(''),
-      ),
-    ).toEqual([t(country.id === 'uk' ? 'share.viewing' : 'share.loaded', locale)]);
+    expect(statusTexts(page)).toEqual([
+      t(country.id === 'uk' ? 'share.viewing' : 'share.loaded', locale),
+    ]);
     const local = draftStorage(country).draft!;
     expect(local).toMatchObject({ completed: true });
     const [edit] = page.find(
@@ -3526,6 +3527,42 @@ test.each(countryLocales)(
     });
     expect(storage.has(scenariosKeyOf(country))).toBe(false);
     expect(storage.get(draftKeyOf(country))).not.toContain('beforeShareCommit');
+  },
+);
+
+// review203-2 risk 1: answers edited from a link that could not be loaded
+// are kept in memory only once written, so with nothing saved and every
+// write refused the edited result still opens beside no saved draft.
+test.each(countryLocales)(
+  'when storage holds no draft and refuses writes, a %s link edited from its result page opens the edit as a link beside no saved draft (%s, review203-2)',
+  (_, locale, { country, finished, questionnaire }) => {
+    language.locale = locale;
+    // A new page: nothing saved and nothing in memory.
+    forgetDraft(country);
+    vi.spyOn(localStorage, 'setItem').mockImplementation(() => {
+      throw new DOMException('Full', 'QuotaExceededError');
+    });
+    const shared = openSavedResult(
+      country,
+      '#s=' + encodeDraft(country, finished()),
+    );
+    expect(statusTexts(shared.page)).toEqual([t('share.viewing', locale)]);
+    const [edit] = shared.page.find(
+      (element) => element.props.children === t('result.edit', locale),
+    );
+    const href = edit.props.href as string;
+    (edit.props.onNavigate as () => void)();
+    shared.scenarios.unmount();
+    shared.page.unmount();
+    openLink(country, href.slice(href.indexOf('#')));
+    const form = questionnaire();
+    form.settle();
+    form.edit({ simulationDate: '2026-11-22' });
+    expect(form.draft().simulationDate).toBe('2026-11-22');
+    const { page, scenarios } = openUnsavedResult(country, locale, form);
+    expect(storage.size).toBe(0);
+    scenarios.unmount();
+    page.unmount();
   },
 );
 

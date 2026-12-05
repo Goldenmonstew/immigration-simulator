@@ -136,6 +136,24 @@ function draftJSON<D extends CountryDraft>(
   );
 }
 
+// Write a new local draft. A previous share is settled before its marker is
+// replaced; if storage still refuses the cleanup, the evidence is carried
+// with the new draft.
+function writeDraft<D extends CountryDraft>(
+  country: DraftModule<D>,
+  key: string,
+  saved: string | null,
+  next: D,
+) {
+  const { beforeShareCommit } = parseMainDraft(saved);
+  const keepCommit =
+    beforeShareCommit && !readScenarioEntries(country, { recover: true });
+  localStorage.setItem(
+    key,
+    draftJSON(country, next, keepCommit ? beforeShareCommit : undefined),
+  );
+}
+
 function cacheDraft(key: string, draft: CountryDraft) {
   memoryDrafts.set(key, draft);
   memoryResults.delete(key);
@@ -160,18 +178,11 @@ export function draftStorage<D extends CountryDraft>(
   let available = true;
   try {
     const saved = localStorage.getItem(key);
-    const { answers: stored, beforeShareCommit } = parseMainDraft(saved);
     if (next) {
-      // Settle a previous share before replacing its marker. If storage
-      // still refuses the cleanup, carry the evidence with the edited draft.
-      const keepCommit =
-        beforeShareCommit && !readScenarioEntries(country, { recover: true });
-      localStorage.setItem(
-        key,
-        draftJSON(country, next, keepCommit ? beforeShareCommit : undefined),
-      );
+      writeDraft(country, key, saved, next);
       return { draft, available };
     }
+    const { answers: stored, beforeShareCommit } = parseMainDraft(saved);
     if (saved !== null) {
       // Broken JSON, another version or an invalid draft is not assessed,
       // nor replaced by an older draft held in memory.
@@ -560,24 +571,22 @@ export function saveDraftFromShare<D extends CountryDraft>(
       completed: true,
     });
   const linked = hash && linkedResultDraft(country, hash)?.draft;
-  // The link holds the local draft's own answers, as when editing that
-  // draft's result or a link the result page just loaded: save as any edit.
-  if (
-    previous.draft &&
-    linked &&
-    answers(linked) === answers(previous.draft)
-  )
-    return draftStorage(country, next).available;
   const draftKey = storageKey(country, 'draft');
   const scenariosKey = storageKey(country, 'scenarios');
   try {
-    const nextJSON = draftJSON(country, next);
-    // Nothing readable to keep: a draft that cannot be read is replaced.
-    if (!previous.draft) {
-      localStorage.setItem(draftKey, nextJSON);
+    // Nothing readable to keep, or the link holds the local draft's own
+    // answers (editing that draft's result, or a link the result page just
+    // loaded): replace the draft as any edit does. Answers are kept in
+    // memory only once written.
+    if (
+      !previous.draft ||
+      (linked && answers(linked) === answers(previous.draft))
+    ) {
+      writeDraft(country, draftKey, localStorage.getItem(draftKey), next);
       cacheDraft(draftKey, next);
       return true;
     }
+    const nextJSON = draftJSON(country, next);
     const original = readScenarioEntries(country, { recover: true });
     if (!original) return false;
 
