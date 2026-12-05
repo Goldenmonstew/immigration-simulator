@@ -360,4 +360,72 @@ describe('ES-TRANSITIONAL-HEALTH-EDUCATION', () => {
       expect(cos.explanation).toContain('SW 1.2(d)');
     },
   );
+
+  // Review205-2 risk 4: without the current SOC, a first Skilled Worker
+  // permission held as a dependant or in a known occupation outside Table 3a
+  // shows the move into this job came after the cut-off.
+  test.each(['zh-CN', 'en'] as const)(
+    'review205-2: a missing SOC after a first permission in another occupation or as a dependant fails (%s)',
+    (locale) => {
+      const missing = { socCode: undefined, salary: 24000 };
+      const dependantFirst = inLocale(
+        [
+          job('2025-05-12', '6131', {
+            role: 'DEPENDANT',
+            dependantOf: 'PARTNER',
+            socCode: undefined,
+            salary: undefined,
+            validTo: '2025-12-31',
+          }),
+          job('2026-01-01', '6131', missing),
+        ],
+        locale,
+      );
+      const otherSoc = inLocale(
+        [
+          job('2025-05-12', '2136', { validTo: '2025-12-31' }),
+          job('2026-01-01', '6131', missing),
+        ],
+        locale,
+      );
+      for (const rule of [dependantFirst, otherSoc]) {
+        expect(rule.status).toBe('FAIL');
+        expect(rule.explanation).toContain(
+          locale === 'en'
+            ? 'came to the UK on 2025-05-12 on another route, in another occupation or as a dependant'
+            : '2025-05-12 起才来英，来英时的许可是其他路线、其他职业或 dependant 身份',
+        );
+      }
+      const cos = inLocale(
+        [
+          job('2025-06-01', '6131', {
+            ...missing,
+            sponsorshipCertificateDate: '2025-05-20',
+          }),
+        ],
+        locale,
+      );
+      expect(cos.status).toBe('FAIL');
+      expect(cos.explanation).toContain('SW 1.2(d)');
+      expect(cos.sources).toContainEqual(REC_16);
+    },
+  );
+
+  test('review205-2: a missing SOC after a first permission that may be this job still asks for it', () => {
+    const missing = { socCode: undefined };
+    for (const first of ['6131', '6133', undefined]) {
+      const rule = inLocale(
+        [
+          job('2025-05-12', first ?? '6131', {
+            socCode: first,
+            validTo: '2025-12-31',
+          }),
+          job('2026-01-01', '6131', missing),
+        ],
+        'en',
+      );
+      expect(rule.status).toBe('UNKNOWN');
+      expect(rule.explanation).toContain('SOC 2020');
+    }
+  });
 });

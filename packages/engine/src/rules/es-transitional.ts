@@ -222,25 +222,57 @@ export const esTransitionalHealthEducation = defineRule(
       !!e.sponsorshipCertificateDate && e.sponsorshipCertificateDate >= cutoff;
     const mayPredateCutoff = (first: ImmigrationEpisode) =>
       first.validFrom === arrived && !cosAfterCutoff(first);
+    // Without the current SOC: a first Skilled Worker permission in a known
+    // occupation outside Table 3a cannot be this job, so moving into it came
+    // after the cut-off (review205-2).
+    const mayBeThisJob = (first: ImmigrationEpisode) =>
+      mayPredateCutoff(first) &&
+      (!first.socCode ||
+        inList(
+          nationalPayScaleBelowRqf6Occupations.occupations,
+          first.socCode,
+        ));
     if (
       current?.route === 'SKILLED_WORKER' &&
       current.role === 'MAIN' &&
-      !soc &&
-      (arrived < cutoff ||
-        mayPredateCutoff(
-          continuousRun(
-            timeline,
-            simulationDate,
-            (e) => e.route === 'SKILLED_WORKER',
-          ).episodes[0],
-        ))
+      !soc
     ) {
+      const swFirst = continuousRun(
+        timeline,
+        simulationDate,
+        (e) => e.route === 'SKILLED_WORKER' && e.role === 'MAIN',
+      ).episodes[0];
+      if (arrived < cutoff || mayBeThisJob(swFirst)) {
+        return {
+          status: 'UNKNOWN',
+          explanation: L(
+            '请补充当前担保岗位的 SOC 2020 代码，以判断能否适用医疗或教育岗位过渡安排。',
+            'Provide the SOC 2020 code of the current sponsored job to assess the health or education transitional arrangement.',
+          ),
+        };
+      }
+      const cos =
+        swFirst.validFrom === arrived && cosAfterCutoff(swFirst)
+          ? swFirst.sponsorshipCertificateDate
+          : undefined;
       return {
-        status: 'UNKNOWN',
-        explanation: L(
-          '请补充当前担保岗位的 SOC 2020 代码，以判断能否适用医疗或教育岗位过渡安排。',
-          'Provide the SOC 2020 code of the current sponsored job to assess the health or education transitional arrangement.',
-        ),
+        status: 'FAIL',
+        explanation: cos
+          ? L(
+              `当前担保岗位未填 SOC 2020 代码，但即使属该过渡安排的职业，也是截止点 ${cutoff} 之后才进入该路线：这段许可的 CoS 于 ${cos} 签发，申请不可能早于截止点（SRC-004 SW 1.2(d)）。不适用该过渡安排。`,
+              `The SOC 2020 code of the current sponsored job is missing, but even if it is an occupation in this arrangement, the route was entered after the ${cutoff} cut-off: the CoS for this permission was issued on ${cos}, so the application cannot predate the cut-off (SRC-004 SW 1.2(d)). The transitional arrangement does not apply.`,
+            )
+          : L(
+              `当前担保岗位未填 SOC 2020 代码，但即使属该过渡安排的职业，也是截止点 ${cutoff} 之后才进入该路线：${arrived} 起才来英，来英时的许可是其他路线、其他职业或 dependant 身份。不适用该过渡安排。`,
+              `The SOC 2020 code of the current sponsored job is missing, but even if it is an occupation in this arrangement, the route was entered after the ${cutoff} cut-off: came to the UK on ${arrived} on another route, in another occupation or as a dependant. The transitional arrangement does not apply.`,
+            ),
+        ...(cos && {
+          sources: [
+            { srcId: 'SRC-001', locator: 'p44' },
+            { srcId: 'SRC-004', locator: 'SW 1.2(d)' },
+            RESPONSE_REC_16,
+          ],
+        }),
       };
     }
     if (
@@ -272,7 +304,8 @@ export const esTransitionalHealthEducation = defineRule(
     const first = continuousRun(
       timeline,
       simulationDate,
-      (e) => e.route === 'SKILLED_WORKER' && e.socCode === soc,
+      (e) =>
+        e.route === 'SKILLED_WORKER' && e.role === 'MAIN' && e.socCode === soc,
     ).episodes[0];
     const inJob = first.validFrom;
     const assumptions = [

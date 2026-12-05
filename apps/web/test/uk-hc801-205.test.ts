@@ -362,3 +362,33 @@ test.each(locales)(
     expect(page).toContain(text);
   },
 );
+
+// Review205-2 risk 4: a missing SOC after a first Skilled Worker permission
+// held as a dependant no longer asks for the SOC; the move came after the
+// cut-off.
+test.each(locales)(
+  'review205-2: a missing SOC after arriving as a dependant after the cut-off (%s)',
+  (locale) => {
+    const { rule, page } = readBacks(
+      nursingAuxiliary([
+        job('2025-05-12', {
+          role: 'DEPENDANT',
+          dependantOf: 'PARTNER',
+          socCode: undefined,
+          salary: undefined,
+          validTo: '2025-12-31',
+        }),
+        job('2026-01-01', { socCode: undefined, salary: 24000 }),
+      ]),
+      'ES-TRANSITIONAL-HEALTH-EDUCATION',
+      locale,
+    );
+    expect(rule.status).toBe('FAIL');
+    const text =
+      locale === 'en'
+        ? 'came to the UK on 2025-05-12 on another route, in another occupation or as a dependant'
+        : '2025-05-12 起才来英，来英时的许可是其他路线、其他职业或 dependant 身份';
+    expect(rule.explanation).toContain(text);
+    expect(page).toContain(text);
+  },
+);
