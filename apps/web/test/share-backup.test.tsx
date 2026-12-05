@@ -3056,3 +3056,47 @@ test('a US month typed into a text box is written only once whole or cleared, wi
   expect(t('us.error.monthFormat', 'en')).toBe('Enter the month as YYYY-MM.');
   question.unmount();
 });
+
+// A US list remounts its rows when it grows or shrinks, so a row moved up does
+// not show month text typed in another row but not yet written (review201-4).
+test('US list rows take new keys when a row is removed, so the row moved up starts without unwritten text (review201-4)', () => {
+  const field = {
+    name: 'byMonth',
+    label: 'month',
+    type: 'list',
+    fields: [{ name: 'month', label: 'month', type: 'month', required: true }],
+  };
+  const rowKeys = (rows: object[]) => {
+    const question = mount(() => {
+      const [element] = UsFields({
+        fields: [field] as never,
+        values: { byMonth: rows },
+        prefix: 'us',
+        draft: us.createDraft(),
+        errors: {},
+        change: () => {},
+      }) as unknown as ReactElement<object>[];
+      return (element.type as (props: object) => ReactNode)(element.props);
+    });
+    question.settle();
+    const [list] = question.find(
+      (element) =>
+        element.props.field === field && typeof element.type === 'function',
+    );
+    question.unmount();
+    const shown = mount(() =>
+      (list.type as (props: object) => ReactNode)(list.props),
+    );
+    shown.settle();
+    const keys = shown
+      .find((element) => element.type === 'fieldset')
+      .map((element) => element.key);
+    shown.unmount();
+    return keys;
+  };
+  const before = rowKeys([{ month: '2026-01' }, { month: '2026-02' }]);
+  const after = rowKeys([{ month: '2026-02' }]);
+  expect(before).toEqual(['2-0', '2-1']);
+  expect(after).toEqual(['1-0']);
+  expect(before).not.toContain(after[0]);
+});

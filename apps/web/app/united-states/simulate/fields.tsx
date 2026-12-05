@@ -407,11 +407,14 @@ function Rows({
       {t('us.form.remove')}
     </button>
   );
+  // Rows remount when the list grows or shrinks, so a row moved up does not
+  // keep text typed in another row but not yet written.
+  const rowKey = (index: number) => `${rows.length}-${index}`;
   return (
     <>
       {rows.map((row, index) =>
         field.type === 'list' ? (
-          <fieldset key={index} className={form.entry}>
+          <fieldset key={rowKey(index)} className={form.entry}>
             <legend>
               {label} {index + 1}
             </legend>
@@ -432,7 +435,7 @@ function Rows({
           </fieldset>
         ) : (
           <Field
-            key={index}
+            key={rowKey(index)}
             id={id + '-' + index}
             label={`${label} ${index + 1}`}
             error={errors[id + '-' + index]}

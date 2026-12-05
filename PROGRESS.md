@@ -2167,6 +2167,7 @@
 | 2929 | 审核修正（review201-3 风险 1、2）：`keepFourDigitYears` 先读输入框的 HTML `type` 属性，不支持月份输入的浏览器把美国月份框显示成文本框时仍按月份检查；每次草稿变更后（改选备选项、删行、换步或其他正常变更），`form.yearDigits` 提示只在其日期类输入框仍显示且可用时保留（`withoutHiddenYearErrors`，12 国问卷外壳与英国各一处），顶部"请检查标出的字段"随之收起。读取规则不变。补降级月份框与英国、日本、美国提示收起的回归。报告补"审核修正（review201-3）"一节。 | `apps/web/lib/questionnaire.ts`、`apps/web/components/questionnaire-shell.tsx`、`apps/web/app/uk/simulate/form-kit.tsx`、`apps/web/test/share-backup.test.tsx`、任务 201 报告 |
 | 2950 | 审核修正（review201-4 风险 1）：「年份只能是四位数」只说明拦下的那一次输入，表单里下一次写入草稿（删行、改其他题、换步等）就收起全部年份提示，取代上一轮按输入框是否仍显示来判断的 `withoutHiddenYearErrors`（改为 `withoutYearErrors`，不再查页面）；多行列表删掉带提示的靠前一行后，提示不再留在前移到同一 id 的下一行旁。`keepFourDigitYears` 只负责拦下与提示。补英国、日本、美国与美国行程删行的回归，改写上两轮两处"有效值自行清除提示"的断言与上一轮的输入框隐藏回归。 | `apps/web/lib/questionnaire.ts`、`apps/web/components/questionnaire-shell.tsx`、`apps/web/app/uk/simulate/form-kit.tsx`、`apps/web/test/share-backup.test.tsx` |
 | 2951 | 审核修正（review201-4 风险 2，main 既有）：美国月份题在把月份框显示成文本框的浏览器里，正在输入的文字留在该题本地，只有整月（`YYYY-MM`，与读取共用 `usMonth`）或清空时才写入草稿，未输完的值不再存下后整份拒收；输入中在该题旁提示「请按 YYYY-MM 填写月份。」（中英）。支持月份输入的浏览器只给出整月或空值，照旧立即写入。补逐字输入、输完、清空的回归。报告补"审核修正（review201-4）"一节。 | `apps/web/app/united-states/simulate/fields.tsx`、`apps/web/lib/united-states-draft.ts`、`apps/web/i18n/countries/united-states.ts`、`apps/web/test/share-backup.test.tsx`、任务 201 报告 |
+| 2952 | 统筹追加（review201-4 第 3 节遗留）：美国列表各行的 key 改为"行数-下标"，列表行数变化时各行重新挂载，删掉前面一行后前移上来的行不再显示另一行未写入的月份文字；只改美国列表的渲染处。补行 key 随删行变化的回归。 | `apps/web/app/united-states/simulate/fields.tsx`、`apps/web/test/share-backup.test.tsx`、任务 201 报告 |
 
 ## 2026-12-04 任务 200
 
