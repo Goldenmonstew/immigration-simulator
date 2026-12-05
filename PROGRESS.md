@@ -2212,3 +2212,4 @@
 | # | 改动描述 | 涉及文件 |
 | --- | --- | --- |
 | 2970 | 审核建议（review201-6 建议 1）：美国月份题在不支持 `type="month"` 的浏览器里降级为文本框，框里留着未输完的文字（如 `2026-0`、`2026-13`）时点「继续」或「查看结果」，提交照旧被 `us.error.required` 拦下，题旁改为显示格式提示 `us.error.monthFormat`（「请按 YYYY-MM 填写月份。」），不再是「请回答这一项。」；清空后提交仍为「请回答这一项。」，`form.yearDigits`、`us.error.duplicate` 等其他错误照旧优先。错误本身、顶部摘要、跳转与 `aria-invalid`、`aria-describedby` 不变，未输完的文字照旧不写入草稿。补中英文回归（经问卷外壳真实提交；本机草稿与 `#s`、`#draft` 都不带未输完的文字）。 | `apps/web/app/united-states/simulate/fields.tsx`、`apps/web/test/share-backup.test.tsx`、`PROGRESS.md` |
+| 2971 | 审核建议（review200-1 建议 1，只补测试）：英国许可行改起始日清空 Tier 2 保留申请答案的回归补两条断言——目标行原答「否」（`false`）改起始日后同样清空为 `undefined`；改回原起始日 `2023-01-01` 后，原答「是」或「否」都不恢复，本机草稿与 `#s`、`#draft` 读回一致。主申请人与 principal、中英文；断言全部通过，产品行为与任务 200 报告一致，产品代码未改。 | `apps/web/test/uk-sw-settlement-191.test.tsx`、`PROGRESS.md` |
