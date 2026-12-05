@@ -205,7 +205,7 @@ export const esTransitionalHealthEducation = defineRule(
       { srcId: 'SRC-012', locator: 'cover' },
       ...nationalPayScaleBelowRqf6Occupations.sources,
     ],
-    pendingDetails: ['PD-038', 'PD-039', 'PD-650'],
+    pendingDetails: ['PD-036', 'PD-038', 'PD-039', 'PD-650'],
   },
   ({ timeline, simulationDate, locale }) => {
     const L = textFor({ locale });
@@ -213,11 +213,27 @@ export const esTransitionalHealthEducation = defineRule(
     const soc = current?.socCode;
     const cutoff = es.values.whitePaperPublished.value;
     const arrived = timeline.episodes.map((e) => e.validFrom).sort()[0];
+    // SRC-813 Recommendation 16 Response (p21): "entered or switched into"
+    // the route before the cut-off, the care worker wording. As in that rule
+    // (PD-036), a first permission starting on or after the cut-off may
+    // follow an application made before it, unless its CoS was assigned on
+    // or after the cut-off (SRC-004 SW 1.2(d)) (PD-650).
+    const cosAfterCutoff = (e: ImmigrationEpisode) =>
+      !!e.sponsorshipCertificateDate && e.sponsorshipCertificateDate >= cutoff;
+    const mayPredateCutoff = (first: ImmigrationEpisode) =>
+      first.validFrom === arrived && !cosAfterCutoff(first);
     if (
       current?.route === 'SKILLED_WORKER' &&
       current.role === 'MAIN' &&
       !soc &&
-      arrived < cutoff
+      (arrived < cutoff ||
+        mayPredateCutoff(
+          continuousRun(
+            timeline,
+            simulationDate,
+            (e) => e.route === 'SKILLED_WORKER',
+          ).episodes[0],
+        ))
     ) {
       return {
         status: 'UNKNOWN',
@@ -253,11 +269,12 @@ export const esTransitionalHealthEducation = defineRule(
         pendingDetails: ['PD-038'],
       };
     }
-    const inJob = continuousRun(
+    const first = continuousRun(
       timeline,
       simulationDate,
       (e) => e.route === 'SKILLED_WORKER' && e.socCode === soc,
-    ).episodes[0].validFrom;
+    ).episodes[0];
+    const inJob = first.validFrom;
     const assumptions = [
       L(
         `截止点取 Immigration White Paper 的发布日 ${cutoff}；职业按 SOC 2020 ${EXAMPLES.map((o) => o.socCode).join(' / ')} 认定，"来到英国"按最早一段许可的起始日判断（PD-038、PD-039）。`,
@@ -284,28 +301,61 @@ export const esTransitionalHealthEducation = defineRule(
         ],
       };
     }
-    return arrived < cutoff
-      ? {
-          status: 'UNKNOWN',
-          explanation: L(
-            `${arrived} 起在英，早于截止点 ${cutoff}，但自 ${inJob} 起才从事 SOC ${soc}。p44 以截止前"来到英国"为条件，SRC-813 对 Recommendation 4、16 的回应则写截止前"加入"或"进入或转入"该路线，两处对截止前来英、截止后才转入该职业的人结论不同，是否适用未定。`,
-            `In the UK since ${arrived}, before the cut-off of ${cutoff}, but in SOC ${soc} only since ${inJob}. p44 requires having come to the UK before the cut-off, while the government responses to Recommendations 4 and 16 (SRC-813) refer to having joined, or entered or switched into, the route before it. The two differ for someone who came before the cut-off but moved into the occupation after it, so whether the arrangement applies is not settled.`,
-          ),
-          sources: [
-            ...esTransitionalHealthEducation.meta.sources,
-            RESPONSE_REC_4,
-            RESPONSE_REC_16,
-          ],
-          pendingDetails: ['PD-039', 'PD-650'],
-          assumptions,
-        }
-      : {
-          status: 'FAIL',
-          explanation: L(
-            `${arrived} 起才来英，不早于 White Paper 发布日 ${cutoff}，不适用过渡安排，走标准 Earned Settlement 路径。`,
-            `Came to the UK on ${arrived}, not before the White Paper publication date of ${cutoff}: the transitional arrangement does not apply, and the standard Earned Settlement pathways are used.`,
-          ),
-          assumptions,
-        };
+    if (arrived < cutoff) {
+      return {
+        status: 'UNKNOWN',
+        explanation: L(
+          `${arrived} 起在英，早于截止点 ${cutoff}，但自 ${inJob} 起才从事 SOC ${soc}。p44 以截止前"来到英国"为条件，SRC-813 对 Recommendation 4、16 的回应则写截止前"加入"或"进入或转入"该路线，两处对截止前来英、截止后才转入该职业的人结论不同，是否适用未定。`,
+          `In the UK since ${arrived}, before the cut-off of ${cutoff}, but in SOC ${soc} only since ${inJob}. p44 requires having come to the UK before the cut-off, while the government responses to Recommendations 4 and 16 (SRC-813) refer to having joined, or entered or switched into, the route before it. The two differ for someone who came before the cut-off but moved into the occupation after it, so whether the arrangement applies is not settled.`,
+        ),
+        sources: [
+          ...esTransitionalHealthEducation.meta.sources,
+          RESPONSE_REC_4,
+          RESPONSE_REC_16,
+        ],
+        pendingDetails: ['PD-039', 'PD-650'],
+        assumptions,
+      };
+    }
+    if (first.validFrom !== arrived) {
+      return {
+        status: 'FAIL',
+        explanation: L(
+          `${arrived} 起才来英，不早于 White Paper 发布日 ${cutoff}，不适用过渡安排，走标准 Earned Settlement 路径。`,
+          `Came to the UK on ${arrived}, not before the White Paper publication date of ${cutoff}: the transitional arrangement does not apply, and the standard Earned Settlement pathways are used.`,
+        ),
+        assumptions,
+      };
+    }
+    // SW 1.2(d): the CoS is issued before the application.
+    if (cosAfterCutoff(first)) {
+      return {
+        status: 'FAIL',
+        explanation: L(
+          `SOC ${soc} 许可的 CoS 于 ${first.sponsorshipCertificateDate} 签发，申请不可能早于截止点 ${cutoff}（SRC-004 SW 1.2(d)）。截止前"来到英国"（p44）与截止前"进入或转入"该路线（SRC-813 对 Recommendation 16 的回应）都不满足，不适用过渡安排。`,
+          `The CoS for the SOC ${soc} permission was issued on ${first.sponsorshipCertificateDate}, so the application cannot predate the ${cutoff} cut-off (SRC-004 SW 1.2(d)). Neither coming to the UK before the cut-off (p44) nor entering or switching into the route before it (government response to Recommendation 16, SRC-813) is met, so the transitional arrangement does not apply.`,
+        ),
+        sources: [
+          { srcId: 'SRC-001', locator: 'p44' },
+          { srcId: 'SRC-004', locator: 'SW 1.2(d)' },
+          RESPONSE_REC_16,
+        ],
+        assumptions,
+      };
+    }
+    return {
+      status: 'UNKNOWN',
+      explanation: L(
+        `SOC ${soc} 的 Skilled Worker 许可自 ${inJob} 起，位于截止点 ${cutoff} 当日或之后，此前没有其他许可。按 p44 的截止前"来到英国"不适用；SRC-813 对 Recommendation 16 的回应写截止前"进入或转入"该路线，仅凭许可日期无法排除在截止前申请，跨截止点时以申请、获批还是入境日为准未定，与 care worker 同一口径（PD-036）。`,
+        `Skilled Worker permission in SOC ${soc} starts on ${inJob}, on or after the ${cutoff} cut-off, with no earlier permission. Under p44 (came to the UK before the cut-off) the arrangement would not apply, but the government response to Recommendation 16 (SRC-813) refers to entering or switching into the route before the cut-off. That date alone cannot rule out an application before it, and which date governs across the cut-off (application, grant or arrival) remains unsettled, as for care workers (PD-036).`,
+      ),
+      sources: [
+        ...esTransitionalHealthEducation.meta.sources,
+        RESPONSE_REC_4,
+        RESPONSE_REC_16,
+      ],
+      pendingDetails: ['PD-036', 'PD-650'],
+      assumptions,
+    };
   },
 );

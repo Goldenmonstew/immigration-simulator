@@ -195,3 +195,34 @@ test.each(locales)(
     );
   },
 );
+
+// Review205-1 risk 2: a first permission in the job on or after the cut-off
+// follows the care worker rule (PD-036, PD-650). The questionnaire has no CoS
+// date input; older drafts and game links can carry one.
+test.each(locales)(
+  'review205-1: a nursing auxiliary whose first permission starts after the cut-off (%s)',
+  (locale) => {
+    const { rule, page } = readBacks(
+      nursingAuxiliary([job('2025-06-01')]),
+      'ES-TRANSITIONAL-HEALTH-EDUCATION',
+      locale,
+    );
+    expect(rule.status).toBe('UNKNOWN');
+    expect(rule.pendingDetails).toEqual(['PD-036', 'PD-650']);
+    const text =
+      locale === 'en'
+        ? 'which date governs across the cut-off (application, grant or arrival) remains unsettled, as for care workers (PD-036)'
+        : '跨截止点时以申请、获批还是入境日为准未定，与 care worker 同一口径（PD-036）';
+    expect(rule.explanation).toContain(text);
+    expect(page).toContain(text);
+    const withCos = readBacks(
+      nursingAuxiliary([
+        job('2025-06-01', { sponsorshipCertificateDate: '2025-05-20' }),
+      ]),
+      'ES-TRANSITIONAL-HEALTH-EDUCATION',
+      locale,
+    ).rule;
+    expect(withCos.status).toBe('FAIL');
+    expect(withCos.explanation).toContain('SW 1.2(d)');
+  },
+);

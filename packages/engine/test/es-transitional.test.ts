@@ -178,9 +178,17 @@ describe('ES-TRANSITIONAL-HEALTH-EDUCATION', () => {
     expect(at([job('2024-03-01', '6112')]).status).toBe('PASS');
   });
 
-  test('cut-off: 2025-05-11 applies, 2025-05-12 does not', () => {
+  test('cut-off: 2025-05-11 applies; a first permission from 2025-05-12 is pending unless its CoS is later (review205-1)', () => {
     expect(at([job('2025-05-11')]).status).toBe('PASS');
-    expect(at([job('2025-05-12')], '2030-06-01').status).toBe('FAIL');
+    expect(at([job('2025-05-12')])).toMatchObject({
+      status: 'UNKNOWN',
+      pendingDetails: ['PD-036', 'PD-650'],
+    });
+    expect(
+      at([
+        job('2025-05-12', '6131', { sponsorshipCertificateDate: '2025-05-12' }),
+      ]).status,
+    ).toBe('FAIL');
   });
 
   test('in the UK before the cut-off but in the job only after it is pending (PD-039, PD-650)', () => {
@@ -263,7 +271,18 @@ describe('ES-TRANSITIONAL-HEALTH-EDUCATION', () => {
 
   test('task 205: both documents agree when the job began before the cut-off or the person came after it', () => {
     expect(inLocale([job('2025-05-11')], 'en').status).toBe('PASS');
-    const after = inLocale([job('2025-05-12')], 'en', '2030-06-01');
+    // Came on another route after the cut-off, then moved into the job.
+    const after = inLocale(
+      [
+        job('2025-06-01', '6131', {
+          route: 'STUDENT',
+          socCode: undefined,
+          validTo: '2025-12-31',
+        }),
+        job('2026-01-01'),
+      ],
+      'en',
+    );
     expect(after.status).toBe('FAIL');
     expect(after.pendingDetails).toBeUndefined();
     expect(after.sources).toEqual(esTransitionalHealthEducation.meta.sources);
@@ -277,8 +296,68 @@ describe('ES-TRANSITIONAL-HEALTH-EDUCATION', () => {
     // RQF 6+ Table 3 nurse and a care worker are not this arrangement.
     expect(at([job('2024-03-01', '2231')]).status).toBe('FAIL');
     expect(at([job('2024-03-01', '6135')]).status).toBe('FAIL');
-    expect(at([job('2025-05-12', '6131', { socCode: undefined })]).status).toBe(
-      'FAIL',
-    );
+    // Review205-1 risk 2: without a SOC code, a first Skilled Worker
+    // permission from the cut-off could still be this arrangement.
+    expect(
+      at([job('2025-05-12', '6131', { socCode: undefined })]).explanation,
+    ).toContain('SOC 2020');
+    expect(
+      at([
+        job('2025-05-12', '6131', {
+          socCode: undefined,
+          sponsorshipCertificateDate: '2025-05-20',
+        }),
+      ]).status,
+    ).toBe('FAIL');
   });
+
+  // Review205-1 risk 2: SRC-813 Recommendation 16 Response (p21) uses the
+  // care worker wording, "entered or switched into" the route.
+  test.each(['zh-CN', 'en'] as const)(
+    'review205-1: a first permission in the job on or after the cut-off follows the care worker rule (%s)',
+    (locale) => {
+      const direct = inLocale([job('2025-06-01')], locale);
+      expect(direct).toMatchObject({
+        status: 'UNKNOWN',
+        pendingDetails: ['PD-036', 'PD-650'],
+      });
+      expect(direct.sources).toEqual([
+        ...esTransitionalHealthEducation.meta.sources,
+        REC_4,
+        REC_16,
+      ]);
+      expect(direct.explanation).toContain(
+        locale === 'en'
+          ? 'That date alone cannot rule out an application before it, and which date governs across the cut-off (application, grant or arrival) remains unsettled, as for care workers (PD-036).'
+          : '仅凭许可日期无法排除在截止前申请，跨截止点时以申请、获批还是入境日为准未定，与 care worker 同一口径（PD-036）',
+      );
+      // A CoS before the cut-off does not settle it; one on or after does.
+      expect(
+        inLocale(
+          [
+            job('2025-06-01', '6131', {
+              sponsorshipCertificateDate: '2025-05-01',
+            }),
+          ],
+          locale,
+        ).status,
+      ).toBe('UNKNOWN');
+      const cos = inLocale(
+        [
+          job('2025-06-01', '6131', {
+            sponsorshipCertificateDate: '2025-05-20',
+          }),
+        ],
+        locale,
+      );
+      expect(cos.status).toBe('FAIL');
+      expect(cos.pendingDetails).toBeUndefined();
+      expect(cos.sources).toEqual([
+        { srcId: 'SRC-001', locator: 'p44' },
+        { srcId: 'SRC-004', locator: 'SW 1.2(d)' },
+        REC_16,
+      ]);
+      expect(cos.explanation).toContain('SW 1.2(d)');
+    },
+  );
 });
