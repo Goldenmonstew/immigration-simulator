@@ -611,6 +611,37 @@ test('active answers drop the step, completion and hidden answers, with sorted k
   );
 });
 
+// review204-1 problem 6: hidden answers leave no empty records behind.
+test('active answers leave out records that only hold hidden answers', () => {
+  const draft: CanadaDraft = {
+    ...create(),
+    goals: ['CA-CITIZENSHIP', 'CA-QC-PSTQ'],
+    answers: {
+      // Only tax years outside the signing window.
+      residence: { taxYears: { 2001: 'filed' } },
+      // A licence answer hidden once the order document was cleared.
+      quebec: { french: { licenceNoExpiry: true } },
+      pnp: { ontario: { recentGraduate: {} as never } },
+    },
+  };
+  expect(JSON.stringify(machine.activeAnswers(draft))).toBe(
+    JSON.stringify(machine.activeAnswers({ ...draft, answers: {} })),
+  );
+  // A group marked as applying is still an answer.
+  expect(
+    machine.activeAnswers({
+      ...draft,
+      goals: ['CA-PNP'],
+      answers: {
+        pnp: {
+          stream: 'ontario-workforce',
+          ontario: { recentGraduate: {} as never },
+        },
+      },
+    }),
+  ).toMatchObject({ answers: { pnp: { ontario: { recentGraduate: {} } } } });
+});
+
 // Ready to sign once the residence days are met on 2026-12-31.
 function filingReady(): CanadaDraft {
   return {

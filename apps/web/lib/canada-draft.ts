@@ -86,16 +86,28 @@ function activeRecord(fields: CanadaField[], record: Answers, goals: string[]) {
   return active;
 }
 
-function activeValue(field: CanadaField, value: unknown, goals: string[]) {
-  if (field.type === 'group' && isRecord(value))
-    return activeRecord(field.fields, value, goals);
+function activeValue(
+  field: CanadaField,
+  value: unknown,
+  goals: string[],
+): unknown {
+  if (field.type === 'group' && isRecord(value)) {
+    const record = activeRecord(field.fields, value, goals);
+    // A group left with only hidden answers is unanswered; for a group that
+    // may not apply, an empty record still means it applies.
+    return field.allowFalse || Object.keys(record).length ? record : undefined;
+  }
   if (field.type === 'list' && Array.isArray(value))
     return value.map((row: Answers) => activeRecord(field.fields, row, goals));
   if (field.type === 'routes' && isRecord(value)) {
     const routes: Answers = {};
-    for (const route of goals)
-      if (value[route] !== undefined)
-        routes[route] = activeValue(field.field, value[route], goals);
+    for (const route of goals) {
+      const answer =
+        value[route] === undefined
+          ? undefined
+          : activeValue(field.field, value[route], goals);
+      if (answer !== undefined) routes[route] = answer;
+    }
     return Object.keys(routes).length ? routes : undefined;
   }
   return value;
@@ -121,10 +133,10 @@ export function activeCanadaAnswers(draft: CanadaDraft): CanadaDraft {
     const kept = Object.fromEntries(
       Object.entries(taxYears).filter(([year]) => shown.includes(year)),
     );
-    answers = withAnswersAt(answers, ['residence'], {
-      ...answersAt(answers, ['residence']),
-      taxYears: Object.keys(kept).length ? kept : undefined,
-    });
+    const residence: Answers = { ...answersAt(answers, ['residence']) };
+    if (Object.keys(kept).length) residence.taxYears = kept;
+    else delete residence.taxYears;
+    answers = withAnswersAt(answers, ['residence'], residence);
   }
   return { ...draft, answers };
 }
