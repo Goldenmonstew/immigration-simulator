@@ -676,14 +676,18 @@ export function japanCovidTrips(
     )
       ? shared[i].newLandingOn
       : undefined;
-    const withheld = matches.some((route) =>
-      japanCovidLandingWithheld(
-        shared[i],
-        matches,
-        route,
-        landing,
-        draft.simulationDate,
-      ),
+    // As when the answers are shared, a route that records the landing
+    // itself is not kept from it.
+    const withheld = matches.some(
+      (route) =>
+        route.newLandingOn !== landing &&
+        japanCovidLandingWithheld(
+          shared[i],
+          matches,
+          route,
+          landing,
+          draft.simulationDate,
+        ),
     );
     const evidence = keepDatedAnswers
       ? trip.covidReentry

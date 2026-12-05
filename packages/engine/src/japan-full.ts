@@ -22,6 +22,7 @@ import type {
 import { filingContext } from './japan-full-shared';
 import type { JpFullContext, JpFullResult } from './japan-full-shared';
 import {
+  isJapanReturnComparison,
   japanCovidLandingWithheld,
   japanDepartureByRoute,
   japanTripAnswerFields,
@@ -189,8 +190,10 @@ export function evaluateJapanFull(
         explanation: evidence.returnCheck.explanation,
         permitExpiresOn: evidence.verifiedLimit,
       };
+      // A comparison is assessed on its own, without the trip's landing.
       if (
         !conflicts.length &&
+        !isJapanReturnComparison(used) &&
         original.occurrence.returned === used.occurrence.returned &&
         trip.returned === (used.returnOn ?? used.newLandingOn)
       )
