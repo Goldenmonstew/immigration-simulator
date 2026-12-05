@@ -629,6 +629,52 @@ describe('ES-DEPENDANT-PATHWAY: age 25 with other pending details', () => {
     },
   );
 
+  // Review205-3 risk 1: 25 on the family date with a health exemption goes
+  // through the public funds and breach checks too.
+  test.each(['zh-CN', 'en'] as const)(
+    'review205-3: 25 on the family date with a health exemption keeps public funds and breach details (%s)',
+    (locale) => {
+      const health = { dateOfBirth: '1999-01-01', earningsExemptHealth: true };
+      const funds = assess(
+        {
+          ...health,
+          benefits: [
+            {
+              benefitType: 'UNIVERSAL_CREDIT',
+              from: '2025-01-01',
+              to: '2025-03-31',
+            },
+          ],
+        },
+        locale,
+      );
+      expect(funds.status).toBe('UNKNOWN');
+      expect(funds.pendingDetails).toEqual(['PD-651', 'PD-013']);
+      expect(funds.sources).toContainEqual({
+        srcId: 'SRC-813',
+        locator: 'Appendix 4, Recommendation 8 Response, p16',
+      });
+      expect(funds.sources).toContainEqual({
+        srcId: 'SRC-001',
+        locator: 'p18, Public Funds',
+      });
+      const breach = assess(
+        {
+          ...health,
+          immigrationBreaches: [{ type: 'OVERSTAYING', date: '2022-01-01' }],
+        },
+        locale,
+      );
+      expect(breach.status).toBe('UNKNOWN');
+      expect(breach.pendingDetails).toEqual(['PD-651', 'PD-062']);
+      expect(breach.explanation).toContain(
+        locale === 'en'
+          ? 'their scope and conditions have not been published (PD-651). They have used public funds or have a qualifying breach as an adult.'
+          : '范围与条件未公布（PD-651）。本人用过 public funds 或成年后有 qualifying breach。',
+      );
+    },
+  );
+
   test('review205-2: 25 only on the application date with a breach adds PD-062', () => {
     const rule = assess(
       { immigrationBreaches: [{ type: 'OVERSTAYING', date: '2022-01-01' }] },

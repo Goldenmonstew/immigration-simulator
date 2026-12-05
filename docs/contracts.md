@@ -163,7 +163,7 @@ Earned Settlement 栏的 dependant 候选路径（只有一条）：
 | 伴侣 | criminality、debt、B2、KOL | 最低收入（个人或家庭口径，假设，见 PD） | p29、p46 |
 | 子女，18 岁以下 | 只有 criminality（与 suitability） | 豁免 | p29 |
 | 子女，18–24 岁 | criminality、debt、B2、KOL | 豁免（p29） | p29–p30 |
-| 子女，家庭首次符合资格日（主申请人合格期起点 + 其年限）已满 25 岁 | 不能作为 dependant 定居，`ES-DEPENDANT-PATHWAY` 为 `FAIL`，须独立符合资格或转入自己的路线；`assumptions` 声明对情况使其不合理者（包括残障青年）的保障范围待定（任务 205）；已申报身心状况豁免最低收入（`earningsExemptHealth`）时为 `UNKNOWN`（PD-651，review205-1） | — | p30、p31 Individual E；SRC-813 Recommendation 8 Response p16；PD-060、PD-651 |
+| 子女，家庭首次符合资格日（主申请人合格期起点 + 其年限）已满 25 岁 | 不能作为 dependant 定居，`ES-DEPENDANT-PATHWAY` 为 `FAIL`，须独立符合资格或转入自己的路线；`assumptions` 声明对情况使其不合理者（包括残障青年）的保障范围待定（任务 205）；已申报身心状况豁免最低收入（`earningsExemptHealth`）时为 `UNKNOWN`（PD-651，review205-1），并照常合并 public funds、breach 与主申请人的待定项（review205-2、review205-3） | — | p30、p31 Individual E；SRC-813 Recommendation 8 Response p16；PD-060、PD-651 |
 
 年龄分支：是否满 18 岁按申请日（`simulationDate`）；25 岁按家庭首次符合资格日（PD-060）。家庭首次符合资格日未满 25 岁、申请日已满 25 岁且家庭尚未定居时，`ES-DEPENDANT-PATHWAY` 为 `UNKNOWN`（PD-060；SRC-813 Recommendation 8 Response p16，review205-1），并照常合并 public funds、breach、身心状况豁免与主申请人的待定项（PD-062、PD-013、PD-014、PD-651，review205-2）。
 

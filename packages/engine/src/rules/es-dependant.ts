@@ -256,46 +256,39 @@ export const esDependantPathway = defineRule(
         );
       }
       const independentAge = es.values.independentAge.value;
+      // SRC-813 Recommendation 8 Response (p16): "From the age of 25, those
+      // who have not settled with their family". By the application date the
+      // child may already be over the age, unlike on the family's date (PD-060).
+      // The public funds and breach checks below still apply (review205-2,
+      // review205-3).
+      const ageNow = fullYears(timeline.dateOfBirth, simulationDate);
       if (age >= independentAge) {
-        const explanation = L(
+        explanation = L(
           `家庭 ${familyEligible} 符合定居资格时已满 ${age} 岁（${independentAge} 岁及以上），不能作为 dependant 随家庭定居；须独立满足某条定居路径的全部强制与资格要求，或转入自己的移民路线。`,
           `Aged ${age} when the family becomes eligible for settlement on ${familyEligible} (${independentAge} or over), so cannot settle with the family as a dependant; they must independently meet every mandatory and qualifying requirement of a settlement pathway, or switch to an immigration route of their own.`,
         );
         // A declared health condition is the kind of circumstance the
         // safeguards may cover (SRC-813 Recommendation 8 Response, p16).
-        if (timeline.earningsExemptHealth) {
+        if (!timeline.earningsExemptHealth) {
           return {
-            status: 'UNKNOWN',
-            explanation:
-              explanation +
-              L(
-                `已申报因身心状况无法满足最低收入要求。p30 与 SRC-813 对 Recommendation 8 的回应说，对情况使这一要求不合理者（包括残障青年）有适当保障，范围与条件未公布（PD-651）。`,
-                ` A physical or mental condition that prevents meeting the minimum earnings requirement has been declared. p30 and the government response to Recommendation 8 (SRC-813) refer to appropriate safeguards where circumstances make this unreasonable, including for disabled young adults; their scope and conditions have not been published (PD-651).`,
-              ),
+            status: 'FAIL',
+            explanation,
             sources: [...esDependantPathway.meta.sources, RESPONSE_REC_8],
-            pendingDetails: [...new Set(['PD-651', ...pendingDetails])],
-            assumptions,
+            assumptions: [
+              ...assumptions,
+              L(
+                `${independentAge} 岁及以上一般须独立满足定居要求或转入自己的路线；p30 与 SRC-813 对 Recommendation 8 的回应另说，对情况使这一要求不合理者（包括残障青年）有适当保障，范围与条件未公布。未申报身心状况豁免时按一般规则判断，问卷不采集其他相关情况（PD-651）。`,
+                `From ${independentAge}, a young adult is normally expected to qualify independently or move onto a route of their own. p30 and the government response to Recommendation 8 (SRC-813) also refer to appropriate safeguards where circumstances make this unreasonable, including for disabled young adults; their scope and conditions have not been published. Without a declared health exemption the general rule is applied, and the questionnaire does not collect other such circumstances (PD-651).`,
+              ),
+            ],
           };
         }
-        return {
-          status: 'FAIL',
-          explanation,
-          sources: [...esDependantPathway.meta.sources, RESPONSE_REC_8],
-          assumptions: [
-            ...assumptions,
-            L(
-              `${independentAge} 岁及以上一般须独立满足定居要求或转入自己的路线；p30 与 SRC-813 对 Recommendation 8 的回应另说，对情况使这一要求不合理者（包括残障青年）有适当保障，范围与条件未公布。未申报身心状况豁免时按一般规则判断，问卷不采集其他相关情况（PD-651）。`,
-              `From ${independentAge}, a young adult is normally expected to qualify independently or move onto a route of their own. p30 and the government response to Recommendation 8 (SRC-813) also refer to appropriate safeguards where circumstances make this unreasonable, including for disabled young adults; their scope and conditions have not been published. Without a declared health exemption the general rule is applied, and the questionnaire does not collect other such circumstances (PD-651).`,
-            ),
-          ],
-        };
-      }
-      // SRC-813 Recommendation 8 Response (p16): "From the age of 25, those
-      // who have not settled with their family". By the application date the
-      // child may already be over the age, unlike on the family's date (PD-060).
-      // The public funds and breach checks below still apply (review205-2).
-      const ageNow = fullYears(timeline.dateOfBirth, simulationDate);
-      if (ageNow >= independentAge) {
+        explanation += L(
+          `已申报因身心状况无法满足最低收入要求。p30 与 SRC-813 对 Recommendation 8 的回应说，对情况使这一要求不合理者（包括残障青年）有适当保障，范围与条件未公布（PD-651）。`,
+          ` A physical or mental condition that prevents meeting the minimum earnings requirement has been declared. p30 and the government response to Recommendation 8 (SRC-813) refer to appropriate safeguards where circumstances make this unreasonable, including for disabled young adults; their scope and conditions have not been published (PD-651).`,
+        );
+        ageDetails.push('PD-651');
+      } else if (ageNow >= independentAge) {
         explanation = L(
           `家庭 ${familyEligible} 符合定居资格时 ${age} 岁，未满 ${independentAge} 岁；申请日 ${simulationDate} 已满 ${ageNow} 岁，家庭尚未定居。本工具按家庭首次符合资格日计算年龄（PD-060），但 SRC-813 对 Recommendation 8 的回应写"从 ${independentAge} 岁起，未随家庭定居者"一般须独立申请；按申请日计算则不能随家庭定居，原文未说明按哪一天。`,
           `Aged ${age} when the family becomes eligible for settlement on ${familyEligible}, under ${independentAge}, but ${ageNow} on the application date of ${simulationDate}, with the family not yet settled. This tool takes the age on the family’s first eligible date (PD-060), while the government response to Recommendation 8 (SRC-813) says that “from the age of ${independentAge}, those who have not settled with their family” are normally expected to qualify independently. Taken on the application date, they could not settle with the family; the response does not say which date applies.`,
@@ -321,8 +314,8 @@ export const esDependantPathway = defineRule(
         );
       }
     }
-    // Over the age on the application date only (PD-060): SRC-813
-    // Recommendation 8 Response, p16.
+    // Pending on the age of 25 (PD-060, PD-651): SRC-813 Recommendation 8
+    // Response, p16.
     const sources = ageDetails.length
       ? [...esDependantPathway.meta.sources, RESPONSE_REC_8]
       : esDependantPathway.meta.sources;
