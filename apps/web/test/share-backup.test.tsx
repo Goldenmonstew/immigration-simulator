@@ -3294,18 +3294,31 @@ test.each(countryLocales)(
 );
 
 test.each(countryLocales)(
-  'finishing a %s questionnaire from a link replaces a local draft that cannot be read, with no backup, and opens the result (%s, task 203)',
+  'a %s questionnaire opened from a link says the local draft cannot be read, and finishing it replaces that draft with no backup and opens the result (%s, task 203)',
   (_, locale, { country, finished, questionnaire }) => {
     language.locale = locale;
+    const rejected = t('form.draftUnreadable', locale);
     for (const prefix of ['#s=', '#draft=']) {
       storage.clear();
       storage.set(draftKeyOf(country), '{broken');
       expect(draftStorage(country).rejected).toBe(true);
+      for (const link of unreadableLinks(country, finished())) {
+        openLink(country, prefix + link);
+        const form = questionnaire();
+        form.settle();
+        expect(statuses(form)).toEqual([
+          t('share.unreadableForm', locale),
+          rejected,
+          t('form.saveOnResults', locale),
+        ]);
+        form.unmount();
+      }
       openLink(country, prefix + encodeDraft(country, finished()));
       const form = questionnaire();
       form.settle();
+      expect(statuses(form)).toEqual([rejected, t('form.editResult', locale)]);
+      expect(storage.get(draftKeyOf(country))).toBe('{broken');
       expect(complete(form)).toBe(countryPath(country.id, 'result'));
-      expect(statuses(form)).toEqual([t('form.editResult', locale)]);
       form.unmount();
       const saved = draftStorage(country).draft;
       expect(saved).toMatchObject({

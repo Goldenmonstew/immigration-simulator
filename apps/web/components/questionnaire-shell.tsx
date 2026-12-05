@@ -47,8 +47,10 @@ export function QuestionnaireShell<D extends CountryDraft, K>({
   const [available, setAvailable] = useState(true);
   const [editHash, setEditHash] = useState<string>();
   const [errors, setErrors] = useState<Errors>({});
-  // Why the questionnaire opened blank: an unreadable link or saved draft.
+  // Why the questionnaire opened blank: the link could not be read.
   const [notice, setNotice] = useState<TranslationKey>();
+  // The saved draft could not be read; saving the answers replaces it.
+  const [draftRejected, setDraftRejected] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   // A saved draft that could not be read is kept until the user edits.
   const keepRejected = useRef(false);
@@ -66,12 +68,12 @@ export function QuestionnaireShell<D extends CountryDraft, K>({
       // this tab kept from an earlier visit do not make the link readable.
       const shared =
         linked && (decodeEdit(takeResultEdit(hash)) || linked.draft);
-      const stored = linked ? undefined : draftStorage(country);
+      const stored = draftStorage(country);
       const restored = linked
         ? resumed || shared
         : country.id === 'nz'
-          ? stored?.draft
-          : country.decodeDraft(stored?.draft);
+          ? stored.draft
+          : country.decodeDraft(stored.draft);
       let next = restored ?? country.createDraft();
       // Reopening a result starts at the first step for editing.
       const visible = steps(next);
@@ -84,17 +86,12 @@ export function QuestionnaireShell<D extends CountryDraft, K>({
         next = { ...next, completed: false };
         storeResultEdit(country, hash, next);
       }
-      keepRejected.current = !!stored?.rejected;
-      setNotice(
-        linked && !shared
-          ? 'share.unreadableForm'
-          : stored?.rejected
-            ? 'form.draftUnreadable'
-            : undefined,
-      );
+      keepRejected.current = !!stored.rejected;
+      setNotice(linked && !shared ? 'share.unreadableForm' : undefined);
+      setDraftRejected(!!stored.rejected);
       setEditHash(linked ? hash : undefined);
       setDraft(next);
-      setAvailable((stored ?? draftStorage(country)).available);
+      setAvailable(stored.available);
       setErrors({});
     };
     open(window.location.hash);
@@ -111,7 +108,7 @@ export function QuestionnaireShell<D extends CountryDraft, K>({
     } else {
       setAvailable(draftStorage(country, draft).available);
       // The unreadable saved draft is now replaced, or storage failed.
-      setNotice(undefined);
+      setDraftRejected(false);
     }
   }, [country, draft, editHash]);
   useEffect(() => {
@@ -197,6 +194,11 @@ export function QuestionnaireShell<D extends CountryDraft, K>({
         {notice && (
           <p role="status" className={site.notice}>
             {t(notice)}
+          </p>
+        )}
+        {draftRejected && (
+          <p role="status" className={site.notice}>
+            {t('form.draftUnreadable')}
           </p>
         )}
         <p role="status" className={available ? form.saved : site.notice}>
