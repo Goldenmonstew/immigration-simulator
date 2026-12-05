@@ -457,6 +457,7 @@ export const zhCN = {
     '保护类路线的结论只反映已公布的政策框架；Article 31 保障、路线推出前已有时间是否计入、偿还与 public funds 细则等尚未公布，请连同待定事项阅读。',
   'result.loading': '正在读取本机情景…',
   'result.empty': '还没有可显示的模拟结果。请先填写问卷。',
+  'result.draftUnreadable': '本机保存的草稿无法读取，重新填写问卷会覆盖它。',
   'result.edit': '修改输入',
   'result.mock': '开发预览：以下为虚构示例，不是对你的输入作出的判断。',
   'result.shortCircuit': '这个情景需要受监管的建议',

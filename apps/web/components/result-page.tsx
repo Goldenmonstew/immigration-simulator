@@ -126,7 +126,7 @@ export function ResultPage<D extends CountryDraft, K>({
             : typeof source === 'string'
               ? 'share.unreadable'
               : source === null && draftStorage(country).rejected
-                ? 'form.draftUnreadable'
+                ? 'result.draftUnreadable'
                 : undefined;
         if (!refresh)
           displayedScenario.current = { hash, source: source ?? next.draft };
@@ -317,7 +317,10 @@ export function ResultPage<D extends CountryDraft, K>({
           refreshKey={page}
           onLoad={(next) => {
             displayedScenario.current = next && { hash: '', source: next };
-            const loaded = next ? readPageResult(country, locale, next) : {};
+            // A scenario that cannot be loaded keeps the notice shown.
+            const loaded = next
+              ? readPageResult(country, locale, next)
+              : { notice: page.notice };
             updateComparison(loaded, next ?? null);
           }}
         />

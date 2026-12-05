@@ -2735,7 +2735,8 @@ test.each(countryLocales)(
   'the result and comparison pages say the saved draft cannot be read, and a readable draft shows without it (%s, %s, review201-1)',
   (_, locale, { country, finished }) => {
     language.locale = locale;
-    const notice = t('form.draftUnreadable', locale);
+    // review201-2: worded for these pages.
+    const notice = t('result.draftUnreadable', locale);
     const key = `${country.id}-immigration-draft-v${country.version}`;
     const answers = country.storedAnswers?.encode(finished()) ?? finished();
     for (const saved of ['{broken', JSON.stringify({ ...answers, step: -1 })]) {
@@ -2885,3 +2886,34 @@ test('a Canadian trip can be removed while a later saved trip still has a five-d
   expect(JSON.parse(storage.get(key)!).answers.trips).toEqual([legacy]);
   page.unmount();
 });
+
+// review201-2 risk 2: loading a saved scenario that cannot be read keeps the
+// notice; loading one that can be read replaces the page as before.
+test.each(countryLocales)(
+  'a saved scenario that cannot be loaded keeps the unreadable-draft notice on the result page (%s, %s, review201-2)',
+  (_, locale, { country, finished }) => {
+    language.locale = locale;
+    const notice = t('result.draftUnreadable', locale);
+    storage.set(
+      `${country.id}-immigration-draft-v${country.version}`,
+      '{broken',
+    );
+    location.pathname = countryPath(country.id, 'result');
+    const page = mount(() => ResultPage({ country }));
+    page.settle();
+    expect(statuses(page)).toEqual([notice]);
+    const load = (draft?: CountryDraft) => {
+      const [scenarios] = page.find(
+        (element) => element.type === SavedScenarios,
+      );
+      (scenarios.props.onLoad as (draft?: CountryDraft) => void)(draft);
+      page.settle();
+    };
+    load(undefined);
+    expect(statuses(page)).toEqual([notice]);
+    load(finished());
+    expect(page.find((element) => element.type === ResultView)).toHaveLength(1);
+    expect(statuses(page)).not.toContain(notice);
+    page.unmount();
+  },
+);

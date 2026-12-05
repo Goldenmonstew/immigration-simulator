@@ -566,7 +566,7 @@ function StoredWhatIfPage<D extends CountryDraft, K>({
           params.has('s') || params.has('draft')
             ? 'share.unreadable'
             : draftStorage(country).rejected
-              ? 'form.draftUnreadable'
+              ? 'result.draftUnreadable'
               : undefined,
         target: takeWhatIfTarget(
           country.id,
