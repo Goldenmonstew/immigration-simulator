@@ -889,11 +889,83 @@ test('stored drafts restore intact, partly or not at all, listing dropped answer
     { country: 'ca', draft: { ...draft, version: 2 } },
     { country: 'ca', draft: { ...draft, scope: ['CA-MADE-UP'] } },
     { country: 'ca', draft: { ...draft, scope: [] } },
+    // Without a record of answers there is nothing to restore.
+    { country: 'ca', draft: { version: 1 } },
+    { country: 'ca', draft: { ...draft, answers: 'x' } },
   ])
     expect(machine.decodeStoredDraft(value, today)).toEqual({
       status: 'unreadable',
       dropped: [],
     });
+});
+
+// review204-1 problems 1, 2 and 5, risks 1–3.
+test('a restored list, set, group or route answer whose every entry was dropped is unanswered', () => {
+  const restore = (answers: object, extra: object = {}) =>
+    machine.decodeStoredDraft(
+      {
+        country: 'ca',
+        draft: {
+          ...create(),
+          goals: canadaGoals,
+          answers,
+          ...extra,
+        },
+      },
+      today,
+    );
+  // Unreadable rows are not a confirmation that there are none.
+  expect(
+    restore({ trips: ['x'], family: { province: { sponsoredGroups: ['x'] } } }),
+  ).toMatchObject({
+    status: 'partial',
+    draft: { answers: {} },
+    dropped: ['ca-trips-0', 'ca-family-province-sponsoredGroups-0'],
+  });
+  expect(restore({ trips: [] }).draft?.answers).toEqual({ trips: [] });
+  expect(
+    restore({
+      residence: {
+        card: { kind: 'made-up' },
+        taxYears: { '20x6': 'filed' },
+        history: { convictions: ['2020-01-01', 5] },
+      },
+      federal: { applications: { 'CA-RESIDENCY': {} } },
+    }),
+  ).toMatchObject({
+    draft: {
+      answers: { residence: { history: { convictions: ['2020-01-01'] } } },
+    },
+    dropped: [
+      'ca-residence-card-kind',
+      'ca-residence-taxYears-20x6',
+      'ca-residence-history-convictions-1',
+      'ca-federal-applications-CA-RESIDENCY',
+    ],
+  });
+  // A group that applies stays applying when its details are dropped.
+  expect(
+    restore({
+      pnp: { ontario: { recentGraduate: { graduation: 1 } } },
+    }).draft?.answers,
+  ).toEqual({ pnp: { ontario: { recentGraduate: {} } } });
+  // A scope fixes the goals: other goals are corrected and listed.
+  expect(
+    restore({}, { goals: ['CA-PNP'], scope: ['CA-CITIZENSHIP'] }),
+  ).toMatchObject({
+    status: 'partial',
+    draft: { goals: ['CA-CITIZENSHIP'], scope: ['CA-CITIZENSHIP'] },
+    dropped: ['ca-goals'],
+  });
+  // Repeated goals are read the same way strictly and leniently.
+  expect(
+    restore({ trips: ['x'] }, { goals: ['CA-PNP', 'CA-PNP'] }).dropped,
+  ).toEqual(['ca-trips-0']);
+  // Share links and the web's own drafts never carry a scope.
+  expect(canadaModule.decodeDraft({ ...create(['CA-CITIZENSHIP']) })).toEqual({
+    ...create(),
+    goals: ['CA-CITIZENSHIP'],
+  });
 });
 
 test('every step, section, question and option has its text in both languages', () => {
