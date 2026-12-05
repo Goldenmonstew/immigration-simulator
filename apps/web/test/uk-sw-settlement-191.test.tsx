@@ -1387,6 +1387,29 @@ test.each(retainedPeople)(
         .replace('{date}', cl.values.skilledWorkerTier2ClosureDate.value)
         .replace('{time}', cl.values.skilledWorkerTier2ClosureTime.value),
     );
+
+    // Task 204 (review200-1 suggestion 1): a "no" is dropped as well, and
+    // changing back to the earlier start date does not bring either back.
+    for (const answer of ['no', 'yes']) {
+      const changed = retainedRow(person, locale);
+      changed.answer(0, 'retained-application', 'no');
+      changed.answer(1, 'retained-application', answer);
+      expect(changed.retained(changed.draft())).toEqual([
+        false,
+        answer === 'yes',
+      ]);
+      changed.edit(1, [['from', from]]);
+      expect(changed.retained(changed.draft())).toEqual([false, undefined]);
+      changed.edit(1, [['from', '2023-01-01']]);
+      const { episodes } =
+        person === 'principal'
+          ? changed.draft().principal!
+          : changed.draft().timeline;
+      expect(episodes[1].validFrom).toBe('2023-01-01');
+      expect(changed.retained(changed.draft())).toEqual([false, undefined]);
+      for (const read of changed.readBacks())
+        expect(changed.retained(read)).toEqual([false, undefined]);
+    }
   },
 );
 

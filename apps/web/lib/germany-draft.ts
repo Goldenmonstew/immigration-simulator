@@ -25,7 +25,7 @@ import {
   tripFields,
   type GermanyField,
 } from './germany-fields';
-import { today, validDate } from './questionnaire';
+import { today, validDate } from './dates';
 
 export interface GermanyDraft
   extends CountryDraft, Omit<DeFullRequest, 'locale' | 'routes'> {

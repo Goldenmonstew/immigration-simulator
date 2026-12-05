@@ -14,7 +14,7 @@ import {
 } from '../../../lib/germany-whatif';
 import type { WhatIfControlsProps } from '../../../lib/whatif';
 import styles from '../../uk/whatif/whatif.module.css';
-import { MAX_DATE } from '../../../lib/questionnaire';
+import { MAX_DATE } from '../../../lib/dates';
 
 const germanLevels = ['none', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as const;
 type NumberKnob =

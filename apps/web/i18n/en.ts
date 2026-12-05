@@ -10,8 +10,10 @@ import { en as jp } from './countries/japan';
 import { en as de } from './countries/germany';
 import { myEn as my } from './countries/malaysia';
 import type { zhCN } from './zh-CN';
+import { machineEn } from './machine';
 
 export const en: Record<keyof typeof zhCN, string> = {
+  ...machineEn,
   'swChild.choose': 'Apply as the child of a settled Skilled Worker',
   'swChild.chooseHint':
     'Select this and add the parent’s details to check the UK-born child route, including if the child has never held Skilled Worker dependant permission.',
@@ -349,7 +351,6 @@ export const en: Record<keyof typeof zhCN, string> = {
   'site.chinese': 'Chinese',
   'policyPage.pathways': 'Assessment pathways',
   'country.timeConditions': 'Time requirements',
-  'country.timeDate': 'Date based on time requirements alone',
   'country.departure': 'Departure date',
   'country.returnDeadline': 'Return deadline',
   'country.check.requirement': 'Requirement',
@@ -475,7 +476,6 @@ export const en: Record<keyof typeof zhCN, string> = {
   'result.pathway': 'Pathway duration',
   'result.routeGroup': 'Route group',
   'result.years': 'years',
-  'result.earliest': 'Earliest projected application date',
   'result.completion': 'Conditional completion date',
   'result.reassessment': 'Shorter pathways reassessed from',
   'result.basis': 'Based on the {years}-year pathway ({route})',
@@ -601,29 +601,14 @@ export const en: Record<keyof typeof zhCN, string> = {
   'benefits.publicFunds': 'Public funds',
   'benefits.notPublicFunds': 'Not public funds',
   'site.language': 'Language',
-  'pilot.entryTitle': 'Other countries',
   ...au,
-  'pilot.resultTitle': 'Results',
-  'pilot.policyAsOf': 'Based on official sources checked on {date}.',
   'country.status.MET': 'Requirements met',
   'country.status.FUTURE': 'Requirements met from {date}',
   'country.status.NOT_MET': 'Requirements not met',
   'country.status.UNKNOWN': 'Undetermined',
   'country.status.NOT_APPLICABLE': 'Does not apply',
-  'pilot.status.MET': 'Time requirements met on the simulation date',
-  'pilot.status.FUTURE': 'Time requirements met from {date}',
-  'pilot.status.NOT_MET': 'Not met with your record',
-  'pilot.status.UNKNOWN': 'Cannot be confirmed yet (see the notes below)',
-  'pilot.status.NOT_APPLICABLE': 'Does not apply',
-  'pilot.checks': 'Checks on the simulation date',
-  'pilot.met': 'Met',
-  'pilot.notMet': 'Not met',
-  'pilot.unknownCheck': 'Not known',
   'pilot.notChecked': 'Not checked',
-  'pilot.assumptions': 'Assumptions',
   'pilot.pending': 'Pending details',
-  'pilot.disclaimer':
-    'These dates follow the time requirements written in the law only. This is not immigration or legal advice; check the immigration authority’s records and official pages before you apply.',
   ...de,
   ...my,
   ...gr,
@@ -655,8 +640,6 @@ export const en: Record<keyof typeof zhCN, string> = {
     'Choose “View results” to save your answers as the draft on this device.',
   'form.remove': 'Remove',
   'form.optional': 'Optional',
-  'form.yes': 'Yes',
-  'form.no': 'No',
   'form.choose': 'Select an option',
   'step.basic': 'About you',
   'step.screening': 'Check if you need professional advice',

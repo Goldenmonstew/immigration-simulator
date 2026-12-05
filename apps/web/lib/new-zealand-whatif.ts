@@ -13,7 +13,7 @@ import {
   type NzDraft,
   type NzGoal,
 } from './new-zealand-draft';
-import { validDate } from './questionnaire';
+import { validDate } from './dates';
 import type { CountryWhatIf } from './whatif';
 
 export interface NzWhatIf {

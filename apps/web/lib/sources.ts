@@ -6,6 +6,16 @@ export const sourceArchiveUrls: Record<string, string> = {
     'https://web.archive.org/web/20260521205136id_/https://examenes.cervantes.es/sites/default/files/ic-tabla-precios-dele-2026.pdf',
 };
 
+/**
+ * Registered sources published by non-government bodies, cited only beside an
+ * official source (docs/SOURCES.md). A result marks them as secondary. Each
+ * country reviews its own sources when it moves to a questionnaire machine.
+ */
+export const secondarySources: ReadonlySet<string> = new Set([
+  // IELTS score guidance, published by the test owners.
+  'SRC-229',
+]);
+
 // URLs transcribed from docs/SOURCES.md, including UK advice and background sources.
 export const ukSourceUrls: Record<string, string> = {
   'SRC-001':

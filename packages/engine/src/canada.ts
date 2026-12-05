@@ -1,4 +1,4 @@
-import { canada2026_11 as ca } from '@uk-immigration/policy-data';
+import { canada2026_11 as ca } from '@uk-immigration/policy-data/canada';
 import { addDays, addYears, fullYears } from './dates';
 import { Days, HORIZON_YEARS, afterYears } from './pilot';
 import type { PilotPathway, PilotResult, PilotStatus } from './pilot';

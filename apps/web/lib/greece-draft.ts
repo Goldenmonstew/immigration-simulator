@@ -20,7 +20,7 @@ import {
   workSections,
   type GreeceField,
 } from './greece-fields';
-import { today, validDate } from './questionnaire';
+import { today, validDate } from './dates';
 
 type Nationality = NonNullable<GrFullRequest['nationality']>;
 type Posting = NonNullable<Nationality['diplomaticSpouse']>;

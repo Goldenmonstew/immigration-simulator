@@ -1,7 +1,7 @@
 import type { Locale, MyFullRequest } from '@uk-immigration/engine';
 import type { TranslationKey } from '../i18n';
 import type { CountryDraft, DraftReadMode } from './country-module';
-import { today, validDate } from './questionnaire';
+import { today, validDate } from './dates';
 import {
   MY_NATIONALITIES,
   MY_TARGETS,

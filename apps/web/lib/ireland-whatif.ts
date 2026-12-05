@@ -7,7 +7,7 @@ import {
   withIrelandFilingDate,
   type IrelandDraft,
 } from './ireland-draft';
-import { validDate } from './questionnaire';
+import { validDate } from './dates';
 import type { CountryWhatIf } from './whatif';
 
 export interface IrelandWhatIf {

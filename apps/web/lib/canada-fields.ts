@@ -1,5 +1,5 @@
 import type { CaFullPathwayId, CaFullRequest } from '@uk-immigration/engine';
-import { canadaFull2026_11 } from '@uk-immigration/policy-data';
+import { canadaFull2026_11 } from '@uk-immigration/policy-data/canada';
 import type { caFormZh } from '../i18n/countries/canada-form';
 
 type Suffix<P extends string> =

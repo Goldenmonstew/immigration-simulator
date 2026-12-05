@@ -1,4 +1,4 @@
-import { canadaFull2026_11 as ca } from '@uk-immigration/policy-data';
+import { canadaFull2026_11 as ca } from '@uk-immigration/policy-data/canada';
 import type {
   CountryColumn,
   CountryPathway,

@@ -9,7 +9,7 @@ import type { UsAnswers, UsField } from '../../../lib/united-states-fields';
 import { isRequired, usMonth } from '../../../lib/united-states-draft';
 import form from '../../simulate/form.module.css';
 import site from '../../site.module.css';
-import { MAX_DATE } from '../../../lib/questionnaire';
+import { MAX_DATE } from '../../../lib/dates';
 
 type Answers = Record<string, unknown>;
 
@@ -69,12 +69,16 @@ function Question({
   const option = (name: string) => t(`us.option.${name}` as TranslationKey);
   const typing =
     field.type === 'month' && value === undefined ? typedMonth : undefined;
-  // The field's error, shown beside it and announced with its control.
+  // The field's error, shown beside it and announced with its control. A
+  // month left as partial text still notes the format when submitted
+  // unanswered; any other message comes first.
   const error =
     field.name === 'visaDecisionOn' && errors[id] === 'us.error.date'
       ? 'us.error.visaDecisionDate'
-      : (errors[id] ??
-        (typing === undefined ? undefined : 'us.error.monthFormat'));
+      : typing !== undefined &&
+          (errors[id] === undefined || errors[id] === 'us.error.required')
+        ? 'us.error.monthFormat'
+        : errors[id];
   const describedBy =
     [hint && id + '-hint', error && id + '-error'].filter(Boolean).join(' ') ||
     undefined;

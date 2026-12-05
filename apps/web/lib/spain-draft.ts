@@ -14,7 +14,7 @@ import {
 import { spainFull2026_11 } from '@uk-immigration/policy-data';
 import type { TranslationKey } from '../i18n';
 import type { CountryDraft, DraftReadMode } from './country-module';
-import { today, validDate } from './questionnaire';
+import { today, validDate } from './dates';
 import {
   spainFreeMovementSections,
   spainHistoryFields,

@@ -2,7 +2,7 @@ import { CanadaWhatIfControls } from '../app/canada/whatif/controls';
 import type { TranslationKey } from '../i18n';
 import type { CanadaDraft } from './canada-draft';
 import { maxLevel } from './canada-fields';
-import { validDate } from './questionnaire';
+import { validDate } from './dates';
 import type { CountryWhatIf } from './whatif';
 
 type TestOutcome = NonNullable<

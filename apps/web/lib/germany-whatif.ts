@@ -13,7 +13,7 @@ import {
   validateGermanyStep,
   type GermanyDraft,
 } from './germany-draft';
-import { validDate } from './questionnaire';
+import { validDate } from './dates';
 import type { CountryWhatIf } from './whatif';
 
 export type GermanyWhatIfLevel = CefrLevel | 'none';

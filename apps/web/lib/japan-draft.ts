@@ -48,7 +48,7 @@ import {
 import { readJapanAnswers } from './japan-stored-answers';
 import type { TranslationKey } from '../i18n';
 import type { CountryDraft, DraftReadMode } from './country-module';
-import { today, validDate } from './questionnaire';
+import { today, validDate } from './dates';
 import {
   basicFields,
   familyStayFields,

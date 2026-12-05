@@ -9,8 +9,10 @@ import { zhCN as pt } from './countries/portugal';
 import { zhCN as jp } from './countries/japan';
 import { zhCN as de } from './countries/germany';
 import { myZh as my } from './countries/malaysia';
+import { machineZh } from './machine';
 
 export const zhCN = {
+  ...machineZh,
   'swChild.choose': '按已定居 Skilled Worker 的子女身份申请',
   'swChild.chooseHint':
     '即使没有 Skilled Worker 子女许可，也可选择此项并添加家长资料，以核对英国出生分支。',
@@ -312,7 +314,6 @@ export const zhCN = {
   'site.chinese': '中文',
   'policyPage.pathways': '评估路径',
   'country.timeConditions': '时间条件',
-  'country.timeDate': '仅按时间条件推算的日期',
   'country.departure': '出境日',
   'country.returnDeadline': '返日期限',
   'country.check.requirement': '申请条件',
@@ -388,29 +389,14 @@ export const zhCN = {
   'home.disclaimerTitle': '使用说明与免责说明',
   'home.disclaimer':
     '根据你填写的信息，这些规则可能与你有关。本模拟器提供一般政策信息与假设情景模拟，不判定你的法律移民身份，不构成移民或法律意见，也不保证申请结果。',
-  'pilot.entryTitle': '其他国家',
   ...au,
-  'pilot.resultTitle': '计算结果',
-  'pilot.policyAsOf': '依据核对至 {date} 的官方来源。',
   'country.status.MET': '已满足条件',
   'country.status.FUTURE': '最早 {date} 满足条件',
   'country.status.NOT_MET': '未满足条件',
   'country.status.UNKNOWN': '无法确定',
   'country.status.NOT_APPLICABLE': '不适用',
-  'pilot.status.MET': '模拟日已满足时间条件',
-  'pilot.status.FUTURE': '最早 {date} 满足时间条件',
-  'pilot.status.NOT_MET': '按现有记录无法满足',
-  'pilot.status.UNKNOWN': '待确认（见下方说明）',
-  'pilot.status.NOT_APPLICABLE': '不适用',
-  'pilot.checks': '模拟日的检查',
-  'pilot.met': '满足',
-  'pilot.notMet': '未满足',
-  'pilot.unknownCheck': '待确认',
   'pilot.notChecked': '未检查的条件',
-  'pilot.assumptions': '假设',
   'pilot.pending': '待定细节',
-  'pilot.disclaimer':
-    '结果只是按法规写明的时间条件推算，不是移民或法律建议；申请前请以移民部门的记录和官方页面为准。',
   ...de,
   ...my,
   ...gr,
@@ -468,7 +454,6 @@ export const zhCN = {
   'result.pathway': '路径所需年限',
   'result.routeGroup': '路线分组',
   'result.years': '年',
-  'result.earliest': '最早可申请日期（推算）',
   'result.completion': '条件满期日',
   'result.reassessment': '可重评较短路径',
   'result.basis': '结论依据：{years} 年路径（{route}）',
@@ -582,8 +567,6 @@ export const zhCN = {
   'form.saveOnResults': '点击「查看结果」后，填写的内容会保存为本机草稿。',
   'form.remove': '删除',
   'form.optional': '可选',
-  'form.yes': '是',
-  'form.no': '否',
   'form.choose': '请选择',
   'form.unknown': '未填 / 不确定',
   'form.fixErrors': '请检查标出的字段。',
