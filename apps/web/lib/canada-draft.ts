@@ -267,9 +267,10 @@ function checkFields(
   }
 }
 
+// A step the draft does not show has nothing to check.
 export function canadaStepErrors(draft: CanadaDraft, stepNumber: number) {
   const errors: Errors = {};
-  const step = canadaSteps.find((item) => item.step === stepNumber);
+  const step = canadaStepsFor(draft).find((item) => item.step === stepNumber);
   if (!step) return errors;
   if (step.step === 0) {
     if (!validDate(draft.simulationDate))

@@ -52,9 +52,9 @@
 | `resume(draft, today)` | 草稿 | 重新打开编辑：已完成或当前步不可见时回到第一步 |
 | `advance(draft, locale, today)` | `{ draft, errors, done }` | 校验当前步后前进；最后一步重新检查全部可见步骤，停在第一个有错的步骤；全部通过时 `completed: true`、`done: true` |
 | `back(draft, today)`、`goTo(draft, step, today)` | 草稿 | 后退；跳到某个可见步骤，不可见的步骤不跳 |
-| `getQuestions(draft, step, locale, today)` | `QuestionSection[]` | 该步的分段和题目树，含当前校验错误 |
+| `getQuestions(draft, step, locale, today)` | `QuestionSection[]` | 该步的分段和题目树，含当前校验错误；草稿不显示的步骤返回空数组 |
 | `applyEdit(draft, action, today)` | 草稿 | 编辑动作；联动、清空和多层答案写回都在这里完成，草稿 `completed` 变为 `false` |
-| `validateStep(draft, step, locale, today)` | `{ [questionId]: message }` | 本地化的错误 |
+| `validateStep(draft, step, locale, today)` | `{ [questionId]: message }` | 本地化的错误；草稿不显示的步骤没有错误 |
 | `activeAnswers(draft)` | `{ answers, goals, simulationDate }` | 规范化答案：去掉步骤、完成标记和隐藏答案，对象键按字母排序，可直接序列化后求摘要；只翻页不会改变它 |
 | `run(draft, locale, today)` | `MachineResult` | 结果，见第 6 节 |
 | `encodeStoredDraft(draft)` | `{ country: 'ca', draft }` | 本地保存的形状 |
@@ -79,7 +79,7 @@ interface QuestionSection extends SectionView { questions: Question[] }
 |---|---|---|---|
 | `boolean` | `'yes'`、`'no'`，或 `options` 里的其他值（如加拿大的 `'not-required'`，表示该条件不适用） | `options` | `set` 选项值，`null` 清空 |
 | `choice` | 选项值 | `options` | 同上 |
-| `multiChoice` | 选项值数组 | `options`（可带 `group` 分组标题） | `set` 整个数组 |
+| `multiChoice` | 选项值数组 | `options`（可带 `group` 分组标题） | `set` 整个数组，`null` 清空；含未知选项时不改 |
 | `date` | `YYYY-MM-DD` | `max`（`9999-12-31`） | `set` 字符串，空串或 `null` 清空 |
 | `text` | 字符串 | | `set` 字符串，前后空格去掉，只剩空白即清空 |
 | `number` | 数字 | `integer`、`min`、`max?` | `set` 数字或数字字符串，空串或 `null` 清空；非有限数不接受 |
@@ -113,7 +113,7 @@ type EditAction =
   | { type: 'switchGroup'; id: string; option: string | null };
 ```
 
-- 未知或当前不显示的题目、题目不接受的值：返回原草稿，不报错。
+- 未知或当前不显示的题目（包括草稿不显示的步骤上的题目）、题目不接受的值：返回原草稿，不报错。
 - 清空最后一个答案时，空的记录和上层对象一并去掉，引擎读为未答。
 - 删掉列表的最后一行，列表回到未答，不是"确认没有"。
 - 可不适用的组再次选"适用"不会清掉已填的详情；组标为适用后清空全部详情仍算适用（空对象）。

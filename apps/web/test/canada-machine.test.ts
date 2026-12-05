@@ -134,6 +134,18 @@ test('a scoped draft asks no route question and covers only its routes', () => {
   expect(result.columns[0].pathways.map(({ id }) => id)).toEqual([
     'CA-CITIZENSHIP',
   ]);
+  // Steps outside the scope have no questions, errors or edits, even when
+  // the draft was left on one (review204-1 problem 3).
+  const quebec = { ...draft, step: 8 };
+  expect(machine.getQuestions(quebec, 8, 'en', today)).toEqual([]);
+  expect(machine.validateStep(quebec, 8, 'en', today)).toEqual({});
+  expect(
+    machine.applyEdit(
+      quebec,
+      { type: 'set', id: 'ca-quebec-stream', value: 'high' },
+      today,
+    ),
+  ).toBe(quebec);
   expect(() => create(['CA-MADE-UP' as never])).toThrow();
   expect(() => create([])).toThrow();
   expect(machine.scopes('zh-CN')[1]).toEqual({
@@ -527,6 +539,14 @@ test('edits write answers back, clear blanks and leave hidden or unknown questio
       value: ['CA-PNP', 'CA-RESIDENCY'],
     }).goals,
   ).toEqual(['CA-RESIDENCY', 'CA-PNP']);
+  // Null clears the routes; an unknown route leaves them unchanged
+  // (review204-1 problem 4).
+  expect(
+    edit(draft, { type: 'set', id: 'ca-goals', value: null }).goals,
+  ).toEqual([]);
+  expect(
+    edit(draft, { type: 'set', id: 'ca-goals', value: ['CA-MADE-UP'] }),
+  ).toBe(draft);
   // Unknown questions, hidden questions and values a question cannot take.
   for (const action of [
     { type: 'set', id: 'ca-made-up', value: 'x' },

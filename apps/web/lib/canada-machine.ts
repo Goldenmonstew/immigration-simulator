@@ -21,6 +21,7 @@ import {
   activeCanadaAnswers,
   answersAt,
   CANADA_DRAFT_VERSION,
+  canadaGoalList,
   canadaRequest,
   canadaStepErrors,
   createCanadaDraft,
@@ -33,7 +34,6 @@ import {
 } from './canada-draft';
 import {
   canadaGoals,
-  canadaSteps,
   canadaStepsFor,
   equitySharePercent,
   fieldText,
@@ -773,12 +773,11 @@ function startQuestions(ctx: Context): Question[] {
   ];
   if (draft.scope) return questions;
   handle(ctx, 'ca-goals', {
-    set: (next) =>
-      Array.isArray(next)
-        ? edited(draft, {
-            goals: canadaGoals.filter((goal) => next.includes(goal)),
-          })
-        : undefined,
+    set: (next) => {
+      // Null clears the routes; an unknown route leaves them unchanged.
+      const goals = next === null ? [] : canadaGoalList(next);
+      return goals && edited(draft, { goals });
+    },
   });
   questions.push({
     ...base(ctx, 'ca-goals', text('ca.form.goals'), true),
@@ -826,7 +825,7 @@ function stepSections(
   locale: Locale,
   ctx?: Context,
 ) {
-  const step = canadaSteps.find((item) => item.step === stepNumber);
+  const step = canadaStepsFor(draft).find((item) => item.step === stepNumber);
   if (!step) return [];
   const sections = visibleSections(step, draft);
   // Later steps fold their sections when there are several.
@@ -874,11 +873,7 @@ function getQuestions(
 function applyEdit(draft: CanadaDraft, action: EditAction): CanadaDraft {
   const handlers = new Map<string, Handlers>();
   const ctx: Context = { draft, locale: 'en', errors: {}, handlers };
-  const steps = new Set([
-    ...canadaStepsFor(draft).map(({ step }) => step),
-    draft.step,
-  ]);
-  for (const step of steps)
+  for (const { step } of canadaStepsFor(draft))
     for (const { questions } of stepSections(draft, step, 'en', ctx))
       questions();
   const handler = handlers.get(action.id);
