@@ -8,29 +8,15 @@ import {
 import { canadaFull2026_11 as ca } from '@uk-immigration/policy-data';
 import { t, type TranslationKey } from '../i18n';
 import { canadaGoals } from './canada-fields';
-import {
-  withPolicySources,
-  type PolicyParameterValue,
-  type PolicyRuleSet,
-} from './policy';
+import { canadaRuleSets } from './canada-rule-sets';
+import { withPolicySources, type PolicyParameterValue } from './policy';
 
 function title(key: TranslationKey) {
   return { 'zh-CN': t(key), en: t(key, 'en') };
 }
 
 const v = ca.values;
-const set: PolicyRuleSet = {
-  id: ca.ruleSetId,
-  title: title('ca.policy.title'),
-  kind: 'LAW',
-  status: 'CURRENT_LAW',
-  sources: [
-    { srcId: 'SRC-075', locator: 'IRPA s.28' },
-    { srcId: 'SRC-074', locator: 'Citizenship Act s.5' },
-    { srcId: 'SRC-260', locator: 'Citizenship Act; Citizenship Regulations' },
-    { srcId: 'SRC-261', locator: 'IRPA; IRPR' },
-  ],
-};
+const [set] = canadaRuleSets;
 
 // A PR date one residence window before the policy date.
 const windowBefore =
