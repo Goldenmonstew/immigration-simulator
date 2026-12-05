@@ -758,34 +758,22 @@ export function keepFourDigitYears(
   setErrors: (update: (errors: Errors) => Errors) => void,
 ) {
   const input = event.target as HTMLInputElement;
-  const { value, id } = input;
   if (!dateInputTypes.includes(givenType(input))) return;
-  const tooLong = /^\d{5,}-/.test(value);
-  if (tooLong) event.stopPropagation();
-  setErrors((errors) => {
-    if (tooLong) return { ...errors, [id]: 'form.yearDigits' };
-    if (errors[id] !== 'form.yearDigits') return errors;
-    const rest = { ...errors };
-    delete rest[id];
-    return rest;
-  });
+  if (!/^\d{5,}-/.test(input.value)) return;
+  event.stopPropagation();
+  setErrors((errors) => ({ ...errors, [input.id]: 'form.yearDigits' }));
 }
 
-// After each change to the draft, a year message stays only while its date
-// input is still shown and enabled: choosing an alternative, removing the row
-// or leaving the step takes it away.
-export function withoutHiddenYearErrors(errors: Errors): Errors {
-  const hidden = Object.keys(errors).filter((id) => {
-    if (errors[id] !== 'form.yearDigits') return false;
-    const input = document.getElementById(id) as HTMLInputElement | null;
-    return (
-      !input || input.disabled || !dateInputTypes.includes(givenType(input))
-    );
-  });
-  if (!hidden.length) return errors;
-  const rest = { ...errors };
-  for (const id of hidden) delete rest[id];
-  return rest;
+// A year message explains only the change it stopped. The next change written
+// to the draft, such as removing a row or answering another question, takes
+// every such message away.
+export function withoutYearErrors(errors: Errors): Errors {
+  const kept = Object.entries(errors).filter(
+    ([, key]) => key !== 'form.yearDigits',
+  );
+  return kept.length === Object.keys(errors).length
+    ? errors
+    : Object.fromEntries(kept);
 }
 
 export function ukStudentFundsInputErrors(value: object): Errors {

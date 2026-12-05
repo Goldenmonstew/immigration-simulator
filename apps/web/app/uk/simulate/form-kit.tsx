@@ -28,7 +28,7 @@ import {
   draftReducer,
   shortCircuitKeys,
   MAX_DATE,
-  withoutHiddenYearErrors,
+  withoutYearErrors,
 } from '../../../lib/questionnaire';
 import type { Draft, Errors, ScreeningKey } from '../../../lib/questionnaire';
 import {
@@ -149,7 +149,7 @@ export function useFormKit() {
     if (ready) heading.current?.focus();
   }, [draft.step, draft.principalStep, ready]);
   useEffect(() => {
-    if (ready) setErrors(withoutHiddenYearErrors);
+    if (ready) setErrors(withoutYearErrors);
   }, [draft, ready]);
 
   const update = (patch: Partial<PersonTimeline>) =>

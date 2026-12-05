@@ -1,11 +1,12 @@
 'use client';
 
+import { useState } from 'react';
 import { usParoleAdjustmentReturnAnswer } from '@uk-immigration/engine';
 import { Field } from '../../simulate/field';
 import type { TranslationKey } from '../../../i18n';
 import { useTranslation } from '../../../i18n/locale';
 import type { UsAnswers, UsField } from '../../../lib/united-states-fields';
-import { isRequired } from '../../../lib/united-states-draft';
+import { isRequired, usMonth } from '../../../lib/united-states-draft';
 import form from '../../simulate/form.module.css';
 import site from '../../site.module.css';
 import { MAX_DATE } from '../../../lib/questionnaire';
@@ -52,6 +53,13 @@ function Question({
   change,
 }: FieldsProps & { field: UsField }) {
   const { t } = useTranslation();
+  // A browser without month inputs shows a month question as a text box.
+  // What is typed there stays in the field until it is a whole month or
+  // cleared, and only then is written.
+  const [typedMonth, setTypedMonth] = useState<{
+    text: string;
+    from: unknown;
+  }>();
   const id = prefix + '-' + field.name;
   const value =
     field.name === 'paroleAdjustmentReturn'
@@ -219,6 +227,10 @@ function Question({
   }
 
   const isNumber = field.type === 'number' || field.type === 'integer';
+  const typing =
+    field.type === 'month' && typedMonth && typedMonth.from === value
+      ? typedMonth.text
+      : undefined;
   const input = (
     <input
       {...control}
@@ -240,9 +252,14 @@ function Question({
             : MAX_DATE
       }
       step={isNumber ? (field.type === 'number' ? 'any' : 1) : undefined}
-      value={alternative ? '' : String(value ?? '')}
+      value={alternative ? '' : (typing ?? String(value ?? ''))}
       onChange={(event) => {
         const text = event.target.value;
+        if (field.type === 'month') {
+          const whole = text === '' || usMonth.test(text);
+          setTypedMonth(whole ? undefined : { text, from: value });
+          if (!whole) return;
+        }
         if (field.alternatives)
           set(isNumber && text !== '' ? Number(text) : text);
         else set(text === '' ? undefined : isNumber ? Number(text) : text);
@@ -258,7 +275,8 @@ function Question({
         error={
           field.name === 'visaDecisionOn' && errors[id] === 'us.error.date'
             ? 'us.error.visaDecisionDate'
-            : errors[id]
+            : (errors[id] ??
+              (typing === undefined ? undefined : 'us.error.monthFormat'))
         }
       >
         {input}

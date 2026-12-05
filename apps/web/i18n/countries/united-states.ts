@@ -65,6 +65,7 @@ export const zhCN = {
   'us.error.date': '请填写有效日期。',
   'us.error.visaDecisionDate': '请填写有效的预计领馆裁决／签发日。',
   'us.error.month': '请填写有效月份。',
+  'us.error.monthFormat': '请按 YYYY-MM 填写月份。',
   'us.error.number': '请填写零或正数。',
   'us.error.integer': '请填写整数。',
   'us.error.order': '这个日期不能早于开始的日期。',
@@ -153,6 +154,7 @@ export const en: Record<keyof typeof zhCN, string> = {
   'us.error.visaDecisionDate':
     'Enter a valid expected visa adjudication / issuance date.',
   'us.error.month': 'Enter a valid month.',
+  'us.error.monthFormat': 'Enter the month as YYYY-MM.',
   'us.error.number': 'Enter zero or a positive number.',
   'us.error.integer': 'Enter a whole number.',
   'us.error.order': 'This date cannot be before the start date.',

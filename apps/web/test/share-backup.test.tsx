@@ -14,6 +14,8 @@ import PortugalSimulatePage from '../app/portugal/simulate/page';
 import SpainSimulatePage from '../app/spain/simulate/page';
 import UnitedStatesSimulatePage from '../app/united-states/simulate/page';
 import UkSimulatePage from '../app/uk/simulate/page';
+import { UsFields } from '../app/united-states/simulate/fields';
+import { Field } from '../app/simulate/field';
 import type { FormKit } from '../app/uk/simulate/form-kit';
 import { ResultPage } from '../components/result-page';
 import { ResultView } from '../components/result-view';
@@ -2841,8 +2843,9 @@ test.each(writeCountries)(
     expect(page.draft().simulationDate).toBe('2026-01-05');
     expect(storage.get(key)).toBe(saved);
     expect(draftStorage(country).rejected).toBeUndefined();
-    // A four-digit year goes on to the field and clears the message.
+    // A four-digit year goes on to the field, whose write clears the message.
     expect(change(page, { type: 'date', value: '2026-02-01', id })).toBe(false);
+    page.edit({ simulationDate: '2026-02-01' });
     expect(page.errors()).toEqual({});
     page.unmount();
   },
@@ -2933,6 +2936,7 @@ test('a month box a browser shows as text is still checked by the type the page 
   expect(change(page, { ...shownAs('month'), value: '12026-01' })).toBe(true);
   expect(page.errors()).toEqual({ [id]: 'form.yearDigits' });
   expect(change(page, { ...shownAs('month'), value: '2026-01' })).toBe(false);
+  page.edit({ simulationDate: '2026-01-05' });
   expect(page.errors()).toEqual({});
   // A real text box keeps its free text.
   expect(change(page, { ...shownAs('text'), value: '12345-01' })).toBe(false);
@@ -2940,52 +2944,115 @@ test('a month box a browser shows as text is still checked by the type the page 
   page.unmount();
 });
 
-// review201-3 risk 2: after a change to the draft, a year message stays only
-// while its date input is shown and enabled.
+// Every id is a shown, enabled date input, as a row moved up to the id of a
+// removed one, or another question, still is.
+function datesShown() {
+  vi.spyOn(document, 'getElementById').mockImplementation(
+    () =>
+      ({
+        type: 'date',
+        getAttribute: () => 'date',
+        disabled: false,
+      }) as unknown as HTMLElement,
+  );
+}
+
+// review201-4 risk 1: a year message explains only the change it stopped;
+// the next change written to the draft takes every such message away.
 test.each(noticeCountries.map((entry) => [entry.country.id, entry] as const))(
-  'a %s year message goes once an alternative replaces or disables its input or its row is removed, and stays while the input is shown (review201-3)',
+  'the next change written to the %s draft clears every year message (review201-4)',
   (_, { country, questionnaire }) => {
     location.pathname = countryPath(country.id, 'simulate');
     const page = questionnaire();
     page.settle();
-    const elements: Record<string, object | null> = {};
-    vi.spyOn(document, 'getElementById').mockImplementation(
-      (id) => (elements[id] ?? null) as HTMLElement | null,
+    datesShown();
+    const ids = ['0-from', '1-from', 'other'].map(
+      (name) => `${country.id}-${name}`,
     );
-    const dateInput = (disabled = false) => ({
-      type: 'date',
-      getAttribute: () => 'date',
-      disabled,
-    });
-    const [shown, replaced, disabled, removed] = [
-      'shown',
-      'replaced',
-      'disabled',
-      'removed',
-    ].map((name) => `${country.id}-${name}`);
-    for (const id of [shown, replaced, disabled, removed]) {
-      elements[id] = dateInput();
+    for (const id of ids)
       expect(change(page, { type: 'date', value: '12026-01-05', id })).toBe(
         true,
       );
-    }
-    expect(Object.keys(page.errors())).toEqual([
-      shown,
-      replaced,
-      disabled,
-      removed,
-    ]);
-    // Choosing an alternative: the US shows its select under the field id,
-    // Australia disables the date input; removing a row takes the input away.
-    elements[replaced] = {
-      type: 'select-one',
-      getAttribute: () => null,
-      disabled: false,
-    };
-    elements[disabled] = dateInput(true);
-    elements[removed] = null;
+    expect(Object.keys(page.errors())).toEqual(ids);
     page.edit({ simulationDate: '2026-01-05' });
-    expect(page.errors()).toEqual({ [shown]: 'form.yearDigits' });
+    expect(page.errors()).toEqual({});
     page.unmount();
   },
 );
+
+test('removing an earlier US trip whose date was stopped clears the message instead of leaving it on the trip moved up (review201-4)', () => {
+  location.pathname = countryPath('us', 'simulate');
+  const later = { departed: '2025-03-01', returned: '2025-03-10' };
+  storage.set(
+    'us-immigration-draft-v1',
+    JSON.stringify({
+      ...us.createDraft(),
+      trips: [{ departed: '2024-01-01', returned: '2024-01-10' }, later],
+    }),
+  );
+  const page = shellQuestionnaire(us, unitedStatesSteps as never)();
+  page.settle();
+  datesShown();
+  // The first trip's departure keeps its date; the message is beside it.
+  const id = 'us-trips-0-departed';
+  expect(change(page, { type: 'date', value: '12024-01-01', id })).toBe(true);
+  expect(page.errors()).toEqual({ [id]: 'form.yearDigits' });
+  // Removing the first trip moves the second up to the same id.
+  page.edit({ trips: [later] });
+  expect(page.draft()).toMatchObject({ trips: [later] });
+  expect(page.errors()).toEqual({});
+  page.unmount();
+});
+
+// review201-4 risk 2: a browser without month inputs shows the US month
+// question as a text box. What is typed is written only as a whole month or
+// when cleared; meanwhile the field notes the format.
+test('a US month typed into a text box is written only once whole or cleared, with a format note meanwhile (review201-4)', () => {
+  let month: string | undefined;
+  const change = vi.fn((_: string, next: unknown) => {
+    month = next as string | undefined;
+  });
+  const question = mount(() => {
+    const [element] = UsFields({
+      fields: [
+        { name: 'month', label: 'month', type: 'month', required: true },
+      ] as never,
+      values: { month },
+      prefix: 'us-row',
+      draft: us.createDraft(),
+      errors: {},
+      change,
+    }) as unknown as ReactElement<object>[];
+    return (element.type as (props: object) => ReactNode)(element.props);
+  });
+  question.settle();
+  const input = () =>
+    question.find((element) => element.type === 'input')[0].props;
+  const note = () =>
+    question.find((element) => element.type === Field)[0].props.error;
+  const type = (value: string) => {
+    (input().onChange as (event: object) => void)({ target: { value } });
+    question.settle();
+  };
+  for (const partial of ['2', '2026', '2026-', '2026-1', '2026-13']) {
+    type(partial);
+    expect(input().value).toBe(partial);
+    expect(note()).toBe('us.error.monthFormat');
+  }
+  expect(change).not.toHaveBeenCalled();
+  type('2026-11');
+  expect(change).toHaveBeenLastCalledWith('month', '2026-11');
+  expect(input().value).toBe('2026-11');
+  expect(note()).toBeUndefined();
+  type('');
+  expect(change).toHaveBeenLastCalledWith('month', undefined);
+  expect(input().value).toBe('');
+  expect(note()).toBeUndefined();
+  // A browser with month inputs only ever gives whole months, written at once.
+  type('2027-02');
+  expect(change).toHaveBeenLastCalledWith('month', '2027-02');
+  expect(change).toHaveBeenCalledTimes(3);
+  expect(t('us.error.monthFormat', 'zh-CN')).toBe('请按 YYYY-MM 填写月份。');
+  expect(t('us.error.monthFormat', 'en')).toBe('Enter the month as YYYY-MM.');
+  question.unmount();
+});
