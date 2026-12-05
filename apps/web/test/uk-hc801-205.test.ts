@@ -1,5 +1,6 @@
 import { afterEach, expect, test, vi } from 'vitest';
 import type { ImmigrationEpisode, Locale } from '@uk-immigration/engine';
+import { esP31IndividualDYoungAdultDependant as individualD } from '../../../packages/policy-data/fixtures/es-p31-individual-d-young-adult-dependant';
 import { esP31IndividualEDependantAt25 as individualE } from '../../../packages/policy-data/fixtures/es-p31-individual-e-dependant-at-25';
 import { readPageResult } from '../lib/page-result';
 import { activeUkAnswers, createDraft } from '../lib/questionnaire';
@@ -157,5 +158,40 @@ test.each(locales)(
         : '对情况使这一要求不合理者（包括残障青年）有适当保障';
     expect(rule.assumptions?.join('')).toContain(text);
     expect(page).toContain(text);
+  },
+);
+
+// Review205-1 risk 3: 24 when the family first became eligible (2026-04-06)
+// but 25 on the application date, with the family not yet settled (PD-060;
+// SRC-813 Recommendation 8 Response, p16).
+test.each(locales)(
+  'review205-1: a child dependant who turned 25 after the family became eligible (%s)',
+  (locale) => {
+    const draft: Draft = {
+      ...base('2027-04-01'),
+      ...structuredClone(individualD.request),
+      simulationDate: '2027-04-01',
+    };
+    draft.timeline.dateOfBirth = '2001-05-01';
+    draft.principalScreening = { ...draft.screening };
+    draft.principalCompleted = true;
+    const { rule, page } = readBacks(draft, 'ES-DEPENDANT-PATHWAY', locale);
+    expect(rule.status).toBe('UNKNOWN');
+    expect(rule.pendingDetails).toEqual(['PD-060']);
+    expect(rule.sources).toContainEqual({
+      srcId: 'SRC-813',
+      locator: 'Appendix 4, Recommendation 8 Response, p16',
+    });
+    const text =
+      locale === 'en'
+        ? 'Aged 24 when the family becomes eligible for settlement on 2026-04-06, under 25, but 25 on the application date of 2027-04-01'
+        : '家庭 2026-04-06 符合定居资格时 24 岁，未满 25 岁；申请日 2027-04-01 已满 25 岁';
+    expect(rule.explanation).toContain(text);
+    expect(page).toContain(text);
+    // Born 2002-04-02: 25 only the day after applying, so unchanged.
+    draft.timeline.dateOfBirth = '2002-04-02';
+    expect(readBacks(draft, 'ES-DEPENDANT-PATHWAY', locale).rule.status).toBe(
+      'PASS',
+    );
   },
 );

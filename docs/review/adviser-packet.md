@@ -2404,7 +2404,7 @@ Assumptions:
 - The dependant’s pathway and date follow from the principal applicant’s Earned Settlement assessment on the same application date; see the principal applicant’s own result for their rules.
 - Age “when the family becomes eligible for settlement” is taken on the date the principal applicant first completes their pathway (2031-04-06), not the actual application date (PD-060).
 - Assessed against one principal applicant only, assuming the other parent settles at the same time or is the principal applicant’s accompanying partner (PD-061).
-- From 25, a young adult is normally expected to qualify independently or move onto a route of their own. p30 and the government response to Recommendation 8 (SRC-813) also refer to appropriate safeguards where circumstances make this unreasonable, including for disabled young adults; their scope and conditions have not been published, and this tool does not collect those circumstances (PD-651).
+- From 25, a young adult is normally expected to qualify independently or move onto a route of their own. p30 and the government response to Recommendation 8 (SRC-813) also refer to appropriate safeguards where circumstances make this unreasonable, including for disabled young adults; their scope and conditions have not been published. Without a declared health exemption the general rule is applied, and the questionnaire does not collect other such circumstances (PD-651).
 
 > **Reviewer:** ☐ Agree ☐ Disagree — expected outcome: ________ — deciding paragraph: ________
 

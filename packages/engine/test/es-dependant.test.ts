@@ -263,7 +263,7 @@ describe('ES-DEPENDANT-PATHWAY: children', () => {
     expect(a.assumptions.join('')).toContain('PD-059');
   });
 
-  test('25 on the day the family became eligible fails; 24 that day does not', () => {
+  test('25 on the day the family became eligible fails; 24 that day and still 24 when applying does not', () => {
     // The family became eligible on 2024-11-01 (PD-060).
     const adult = {
       english: { cefrLevel: 'B2' as const },
@@ -275,7 +275,9 @@ describe('ES-DEPENDANT-PATHWAY: children', () => {
     expect(pathwayOf(at25).explanation).toContain('须独立满足');
     expect(at25.outcome).toBe('LIKELY_NOT_ELIGIBLE');
     expect(at25.assumptions.join('')).toContain('PD-060');
-    expect(es({ ...child('1999-11-02'), ...adult }).outcome).toBe(
+    // Review205-1 risk 3: 24 on that day but 25 or over on the application
+    // date is pending; see the task 205 tests below.
+    expect(es({ ...child('2001-11-05'), ...adult }).outcome).toBe(
       'LIKELY_ELIGIBLE',
     );
   });
@@ -311,10 +313,92 @@ describe('ES-DEPENDANT-PATHWAY: children', () => {
           : '对情况使这一要求不合理者（包括残障青年）有适当保障',
       );
       expect(at25.assumptions.join('')).toContain('PD-651');
-      const at24 = assess('1999-11-02');
+      const at24 = assess('2001-11-05');
       expect(at24.outcome).toBe('LIKELY_ELIGIBLE');
       expect(pathwayOf(at24).sources).not.toContainEqual(rec8);
       expect(at24.assumptions.join('')).not.toContain('PD-651');
+    },
+  );
+
+  // Review205-1 risk 1: a declared health condition is the kind of
+  // circumstance the Recommendation 8 safeguards may cover (PD-651).
+  test.each(['zh-CN', 'en'] as const)(
+    'review205-1: at 25 with a declared health exemption the dependant pathway is pending (%s)',
+    (locale) => {
+      const assess = (earningsExemptHealth?: boolean) =>
+        evaluate({
+          timeline: timeline({
+            ...child('1999-11-01'),
+            english: { cefrLevel: 'B2' },
+            lifeInTheUk: { passed: true },
+            governmentDebt: { outstanding: false },
+            ...(earningsExemptHealth !== undefined && { earningsExemptHealth }),
+          }),
+          simulationDate: SIMULATION_DATE,
+          principal: timeline(),
+          locale,
+        }).byRuleSet['earned-settlement-2026-11']!;
+      const health = assess(true);
+      const rule = pathwayOf(health);
+      expect(rule).toMatchObject({
+        status: 'UNKNOWN',
+        pendingDetails: ['PD-651'],
+      });
+      expect(rule.sources).toContainEqual({
+        srcId: 'SRC-813',
+        locator: 'Appendix 4, Recommendation 8 Response, p16',
+      });
+      expect(rule.explanation).toContain(
+        locale === 'en'
+          ? 'A physical or mental condition that prevents meeting the minimum earnings requirement has been declared.'
+          : '已申报因身心状况无法满足最低收入要求。',
+      );
+      expect(health.outcome).not.toBe('LIKELY_NOT_ELIGIBLE');
+      for (const declared of [false, undefined]) {
+        const plain = assess(declared);
+        expect(pathwayOf(plain).status).toBe('FAIL');
+        expect(plain.outcome).toBe('LIKELY_NOT_ELIGIBLE');
+      }
+    },
+  );
+
+  // Review205-1 risk 3: SRC-813 Recommendation 8 Response (p16), "From the
+  // age of 25, those who have not settled with their family" (PD-060).
+  test.each(['zh-CN', 'en'] as const)(
+    'review205-1: under 25 when the family became eligible but 25 or over when applying is pending (%s)',
+    (locale) => {
+      const assess = (dateOfBirth: string) =>
+        evaluate({
+          timeline: timeline({
+            ...child(dateOfBirth),
+            english: { cefrLevel: 'B2' },
+            lifeInTheUk: { passed: true },
+            governmentDebt: { outstanding: false },
+          }),
+          simulationDate: SIMULATION_DATE,
+          principal: timeline(),
+          locale,
+        }).byRuleSet['earned-settlement-2026-11']!;
+      // 24 on 2024-11-01; 27 on 2026-11-04.
+      const later = assess('1999-11-02');
+      const rule = pathwayOf(later);
+      expect(rule).toMatchObject({
+        status: 'UNKNOWN',
+        pendingDetails: ['PD-060'],
+      });
+      expect(rule.sources).toContainEqual({
+        srcId: 'SRC-813',
+        locator: 'Appendix 4, Recommendation 8 Response, p16',
+      });
+      expect(rule.explanation).toContain(
+        locale === 'en'
+          ? '“from the age of 25, those who have not settled with their family”'
+          : '"从 25 岁起，未随家庭定居者"',
+      );
+      expect(later.outcome).toBe('POTENTIALLY_ELIGIBLE');
+      // 25 on the application date itself; a day younger is not affected.
+      expect(pathwayOf(assess('2001-11-04')).status).toBe('UNKNOWN');
+      expect(pathwayOf(assess('2001-11-05')).status).toBe('PASS');
     },
   );
 });
