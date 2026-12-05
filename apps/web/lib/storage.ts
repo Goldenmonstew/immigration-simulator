@@ -35,6 +35,11 @@ const memoryResults = new Map<
   }
 >();
 
+// Answers that could not be saved are not kept as this tab's draft.
+export function forgetDraft(country: StorageCountry) {
+  memoryDrafts.delete(storageKey(country, 'draft'));
+}
+
 // Checking for an existing draft must not restore or migrate its contents.
 export function hasDraft(country: StorageCountry) {
   const key = storageKey(country, 'draft');

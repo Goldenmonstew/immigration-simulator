@@ -3463,6 +3463,29 @@ test.each(countryLocales)(
   },
 );
 
+// review203-1 risk 1: with nothing saved and every write refused, the
+// answers left in this tab's memory are not taken for a saved draft.
+test.each(countryLocales)(
+  'when storage holds no draft and refuses writes, finishing a %s questionnaire without a link opens this result as a link beside no saved draft (%s, review203-1)',
+  (_, locale, { country, finished, questionnaire }) => {
+    language.locale = locale;
+    draftStorage(country, finished());
+    location.pathname = countryPath(country.id, 'simulate');
+    location.hash = '';
+    const form = questionnaire();
+    form.settle();
+    storage.delete(draftKeyOf(country));
+    expect(storage.size).toBe(0);
+    vi.spyOn(localStorage, 'setItem').mockImplementation(() => {
+      throw new DOMException('Full', 'QuotaExceededError');
+    });
+    const { page, scenarios } = openUnsavedResult(country, locale, form);
+    expect(storage.size).toBe(0);
+    scenarios.unmount();
+    page.unmount();
+  },
+);
+
 // Editing a finished result outside the UK opens the questionnaire through
 // the local draft's own #draft link; that edit replaces the draft as any edit
 // does, as editing a UK result without a link does.

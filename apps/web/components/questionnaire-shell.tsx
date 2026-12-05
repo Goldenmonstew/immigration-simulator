@@ -14,7 +14,11 @@ import { useTranslation } from '../i18n/locale';
 import type { CountryDraft, CountryModule } from '../lib/country-module';
 import { keepFourDigitYears, withoutYearErrors } from '../lib/questionnaire';
 import { countryPath } from '../lib/site-countries';
-import { draftStorage, saveDraftFromShare } from '../lib/storage';
+import {
+  draftStorage,
+  forgetDraft,
+  saveDraftFromShare,
+} from '../lib/storage';
 import {
   encodeDraft,
   linkedResultDraft,
@@ -160,7 +164,9 @@ export function QuestionnaireShell<D extends CountryDraft, K>({
           );
     setAvailable(saved);
     // Answers that could not be saved open as a link, shown beside the
-    // unchanged local draft.
+    // unchanged local draft. Without a link they were this tab's draft; the
+    // result page must not take them for a saved one.
+    if (!saved && editHash === undefined) forgetDraft(country);
     router.push(
       countryPath(country.id, 'result') +
         (saved ? '' : `#s=${encodeDraft(country, completed)}`),
