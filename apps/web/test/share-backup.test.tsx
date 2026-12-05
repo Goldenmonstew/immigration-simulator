@@ -14,7 +14,7 @@ import PortugalSimulatePage from '../app/portugal/simulate/page';
 import SpainSimulatePage from '../app/spain/simulate/page';
 import UnitedStatesSimulatePage from '../app/united-states/simulate/page';
 import UkSimulatePage from '../app/uk/simulate/page';
-import { UsFields } from '../app/united-states/simulate/fields';
+import { UsFields, updateAnswer } from '../app/united-states/simulate/fields';
 import { Field } from '../app/simulate/field';
 import type { FormKit } from '../app/uk/simulate/form-kit';
 import { ResultPage } from '../components/result-page';
@@ -61,6 +61,7 @@ import {
 import { ukModule as uk } from '../lib/uk-module';
 import { countryPath } from '../lib/site-countries';
 import { unitedStatesSteps, type UsDraft } from '../lib/united-states-draft';
+import { usStepDefinitions, type UsField } from '../lib/united-states-fields';
 import { unitedStatesModule as us } from '../lib/united-states-module';
 import { readWhatIfDraft, whatIfDraftHash } from '../lib/whatif';
 import nzLegacyInputs from './fixtures/new-zealand-legacy-inputs.json';
@@ -3120,6 +3121,179 @@ test('a US month row left unanswered stops the questionnaire at that month (revi
     ],
   ]);
 });
+
+// Task 204 (review201-6 suggestion 1): a month text box submitted with partial
+// text is stopped as unanswered, but the field keeps noting the format, as the
+// box is not empty. An emptied box asks for an answer; a year or duplicate
+// message still comes first. The error itself, the summary and the jump to the
+// field are unchanged, and the partial text is never saved or shared.
+test.each(['en', 'zh-CN'] as const)(
+  'a US month text box submitted with partial text keeps the format note in %s (task 204)',
+  (locale) => {
+    language.locale = locale;
+    location.pathname = countryPath('us', 'simulate');
+    vi.stubGlobal('requestAnimationFrame', (run: () => void) => run());
+    const jump = vi.spyOn(document, 'getElementById');
+    const step = usStepDefinitions.findIndex(({ sections }) =>
+      sections.some(({ fields }) =>
+        fields.some(({ name }) => name === 'visaAtDecisionByMonth'),
+      ),
+    );
+    const table = usStepDefinitions[step].sections
+      .flatMap(({ fields }) => fields)
+      .find(({ name }) => name === 'visaAtDecisionByMonth') as UsField & {
+      fields: UsField[];
+    };
+    const monthField = table.fields.filter(({ name }) => name === 'month');
+    const kept = { month: '2026-01', availability: 'unavailable' };
+    const unanswered = { availability: 'unavailable' };
+    const finished = finishedUs();
+    storage.set(
+      'us-immigration-draft-v1',
+      JSON.stringify({
+        ...finished,
+        completed: false,
+        step,
+        admission: {
+          ...finished.admission,
+          visaAtDecisionByMonth: [kept, unanswered],
+        },
+      }),
+    );
+    type Shown = {
+      draft: UsDraft;
+      errors: Record<string, TranslationKey>;
+    };
+    let latest: Shown | undefined;
+    const rowsOf = (draft: UsDraft) =>
+      draft.admission!.visaAtDecisionByMonth as Record<string, unknown>[];
+    // Each row's month question, as the US step renders it.
+    const page = mount(() =>
+      QuestionnaireShell({
+        country: us,
+        steps: unitedStatesSteps,
+        children: ({ draft, errors, update }) => {
+          latest = { draft, errors };
+          return rowsOf(draft).map((row, index) => {
+            const [element] = UsFields({
+              fields: monthField,
+              values: row,
+              prefix: `us-admission-visaAtDecisionByMonth-${index}`,
+              draft,
+              errors,
+              change: (name, value) =>
+                update({
+                  admission: {
+                    ...draft.admission,
+                    visaAtDecisionByMonth: rowsOf(draft).map((other, i) =>
+                      i === index ? updateAnswer(other, name, value) : other,
+                    ),
+                  },
+                } as Partial<UsDraft>),
+            }) as unknown as ReactElement<object>[];
+            return (element.type as (props: object) => ReactNode)(
+              element.props,
+            );
+          });
+        },
+      }),
+    );
+    page.settle();
+    const id = 'us-admission-visaAtDecisionByMonth-1-month';
+    const input = () =>
+      page.find(
+        (element) => element.type === 'input' && element.props.id === id,
+      )[0].props;
+    // The text shown beside the field.
+    const note = () => {
+      const [field] = page.find(
+        (element) => element.type === Field && element.props.id === id,
+      );
+      const view = mount(() => Field(field.props as never));
+      view.settle();
+      const [shown] = view.find(
+        (element) => element.props.id === `${id}-error`,
+      );
+      view.unmount();
+      return shown?.props.children;
+    };
+    const type = (value: string) => {
+      (input().onChange as (event: object) => void)({ target: { value } });
+      page.settle();
+    };
+    const submit = () => {
+      jump.mockClear();
+      const [form] = page.find((element) => element.type === 'form');
+      (form.props.onSubmit as (event: object) => void)({ preventDefault() {} });
+      page.settle();
+    };
+    const summary = () =>
+      page.find((element) => element.props.role === 'alert')[0]?.props.children;
+    const [monthFormat, required] = {
+      en: ['Enter the month as YYYY-MM.', 'Answer this question.'],
+      'zh-CN': ['请按 YYYY-MM 填写月份。', '请回答这一项。'],
+    }[locale];
+    // The submission stops at the unanswered month and jumps to it, as before.
+    const expectStopped = (shown: string) => {
+      expect(latest!.errors).toEqual({ [id]: 'us.error.required' });
+      expect(push).not.toHaveBeenCalled();
+      expect(jump).toHaveBeenCalledWith(id);
+      expect(summary()).toBe(t('form.fixErrors', locale));
+      expect(note()).toBe(shown);
+      expect(input()['aria-invalid']).toBe(true);
+      expect(input()['aria-describedby']).toBe(`${id}-error`);
+    };
+
+    type('2026-0');
+    expect(note()).toBe(monthFormat);
+    submit();
+    expectStopped(monthFormat);
+    expect(input().value).toBe('2026-0');
+    // The partial text is not in the saved draft or in either link.
+    const answers = [kept, unanswered];
+    expect(
+      (draftStorage(us).draft as UsDraft).admission?.visaAtDecisionByMonth,
+    ).toEqual(answers);
+    for (const key of ['s', 'draft'])
+      expect(
+        linkedResultDraft(us, `#${key}=${encodeDraft(us, latest!.draft)}`)
+          ?.draft?.admission?.visaAtDecisionByMonth,
+      ).toEqual(answers);
+    // Another partial text keeps the note; an emptied box asks for an answer.
+    type('2026-13');
+    submit();
+    expectStopped(monthFormat);
+    type('');
+    expect(note()).toBe(required);
+    submit();
+    expectStopped(required);
+
+    // A year of more than four digits is noted first.
+    type('2026-0');
+    expect(note()).toBe(monthFormat);
+    expect(
+      change(page, {
+        type: 'text',
+        getAttribute: (name: string) => (name === 'type' ? 'month' : null),
+        id,
+        value: '12026-0',
+      } as ChangedInput),
+    ).toBe(true);
+    expect(latest!.errors).toEqual({ [id]: 'form.yearDigits' });
+    expect(note()).toBe(t('form.yearDigits', locale));
+
+    // A repeated month is noted first, also once changed into partial text.
+    type('2026-01');
+    expect(latest!.errors).toEqual({});
+    submit();
+    expect(latest!.errors).toEqual({ [id]: 'us.error.duplicate' });
+    type('2026-0');
+    expect(note()).toBe(t('us.error.duplicate', locale));
+    submit();
+    expectStopped(monthFormat);
+    page.unmount();
+  },
+);
 
 // A US list remounts its rows when it grows or shrinks, so a row moved up does
 // not show month text typed in another row but not yet written (review201-4).
