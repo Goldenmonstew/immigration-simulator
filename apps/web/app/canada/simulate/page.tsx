@@ -41,8 +41,11 @@ function CanadaStep({
   const step = canadaMachine
     .steps(draft, locale, day)
     .find((item) => item.step === draft.step);
-  const dispatch = (action: EditAction) =>
-    update(canadaMachine.applyEdit(draft, action, day));
+  // An edit the machine does not take leaves the draft as it is.
+  const dispatch = (action: EditAction) => {
+    const next = canadaMachine.applyEdit(draft, action, day);
+    if (next !== draft) update(next);
+  };
   return (
     <>
       {step?.hint && <p className={form.hint}>{step.hint}</p>}

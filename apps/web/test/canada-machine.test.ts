@@ -375,6 +375,41 @@ test('questions use the standard types with their labels, values and states', ()
   });
 });
 
+// review204-1 problem 7: hidden answers do not make a container answered.
+test('a container is answered only when a question it shows is', () => {
+  const draft: CanadaDraft = {
+    ...create(),
+    goals: ['CA-CITIZENSHIP', 'CA-QC-PSTQ'],
+    answers: {
+      residence: { taxYears: { 2001: 'filed' } },
+      quebec: {
+        french: { licenceNoExpiry: true },
+        familyValues: [{}],
+      },
+    },
+  };
+  expect(find(questions(draft, 3), 'ca-residence-taxYears')?.state).toBe(
+    'unanswered',
+  );
+  const quebec = questions(draft, 8);
+  expect(find(quebec, 'ca-quebec-french')?.state).toBe('unanswered');
+  expect(find(quebec, 'ca-quebec-familyValues')?.state).toBe('answered');
+  expect(find(quebec, 'ca-quebec-familyValues-0')?.state).toBe('unanswered');
+  const scores = {
+    ...draft,
+    goals: ['CA-PNP' as const],
+    answers: {
+      pnp: {
+        stream: 'ontario-workforce' as const,
+        ontario: { language: { scores: [null, null, null, null] } as never },
+      },
+    },
+  } as CanadaDraft;
+  expect(
+    find(questions(scores, 6), 'ca-pnp-ontario-language-scores')?.state,
+  ).toBe('unanswered');
+});
+
 test('edits write answers back, clear blanks and leave hidden or unknown questions alone', () => {
   const edit = (
     draft: CanadaDraft,

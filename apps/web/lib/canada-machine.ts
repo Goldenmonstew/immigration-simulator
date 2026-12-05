@@ -354,6 +354,11 @@ function readNumber(value: Value, blankValue: null | undefined) {
 
 const stateOf = (value: unknown): AnswerState =>
   value === undefined || value === '' ? 'unanswered' : 'answered';
+// A container is answered when a question it shows is.
+const shownState = (children: Question[]): AnswerState =>
+  children.some((child) => child.state !== 'unanswered')
+    ? 'answered'
+    : 'unanswered';
 const listState = (value: unknown): AnswerState =>
   !Array.isArray(value) ? 'unanswered' : value.length ? 'answered' : 'none';
 
@@ -573,7 +578,7 @@ function fieldQuestions(
           type: 'set',
           hint: text('ca.form.tupleHint'),
           children,
-          state: stateOf(value),
+          state: shownState(children),
         },
       ];
     }
@@ -615,7 +620,7 @@ function fieldQuestions(
           label: text('ca.section.taxYears'),
           type: 'set',
           children,
-          state: Object.keys(answers).length ? 'answered' : 'unanswered',
+          state: shownState(children),
         },
       ];
     }
@@ -635,6 +640,16 @@ function fieldQuestions(
                     : write({})
                   : undefined,
         });
+      // Clearing every detail of a group marked as applying keeps it applying.
+      const children = open
+        ? recordQuestions(
+            ctx,
+            field.fields,
+            applies ? (value as Answers) : undefined,
+            id,
+            (next) => write(next ?? (field.allowFalse ? {} : undefined)),
+          )
+        : [];
       return [
         {
           ...question,
@@ -654,17 +669,15 @@ function fieldQuestions(
             field.fields.some((child) => child.required) && {
               hint: text('ca.form.optionalGroup'),
             }),
-          // Clearing every detail of a group marked as applying keeps it applying.
-          children: open
-            ? recordQuestions(
-                ctx,
-                field.fields,
-                applies ? (value as Answers) : undefined,
-                id,
-                (next) => write(next ?? (field.allowFalse ? {} : undefined)),
-              )
-            : [],
-          state: value === false ? 'none' : applies ? 'answered' : 'unanswered',
+          children,
+          // Whether a group applies is itself an answer.
+          state: !field.allowFalse
+            ? shownState(children)
+            : value === false
+              ? 'none'
+              : applies
+                ? 'answered'
+                : 'unanswered',
         },
       ];
     }
@@ -710,14 +723,18 @@ function fieldQuestions(
           };
         }
         handle(ctx, rowId, { remove: () => remove(index) });
-        const record = isRecord(row) ? row : {};
+        const children = recordQuestions(
+          ctx,
+          fields,
+          isRecord(row) ? row : {},
+          rowId,
+          (next) => replace(index, next ?? {}),
+        );
         return {
           ...base(ctx, rowId, rowLabel),
           type: 'group',
-          children: recordQuestions(ctx, fields, record, rowId, (next) =>
-            replace(index, next ?? {}),
-          ),
-          state: Object.keys(record).length ? 'answered' : 'unanswered',
+          children,
+          state: shownState(children),
         };
       });
       return [

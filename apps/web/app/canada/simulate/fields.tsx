@@ -1,5 +1,6 @@
 'use client';
 
+import { Fragment } from 'react';
 import type { TranslationKey } from '../../../i18n';
 import { useTranslation } from '../../../i18n/locale';
 import type { EditAction, Option, Question } from '../../../lib/machine';
@@ -141,9 +142,8 @@ function MachineQuestion({
               {t(errors[id])}
             </p>
           )}
-          {grouped(question.options).map(({ legend, options }) => (
-            <fieldset key={legend} className={form.fieldset}>
-              <legend className={form.legend}>{legend}</legend>
+          {grouped(question.options).map(({ legend, options }, index) => {
+            const boxes = (
               <div className={form.checkboxes}>
                 {options.map((option) => (
                   <label key={option.value}>
@@ -165,8 +165,16 @@ function MachineQuestion({
                   </label>
                 ))}
               </div>
-            </fieldset>
-          ))}
+            );
+            return legend ? (
+              <fieldset key={legend} className={form.fieldset}>
+                <legend className={form.legend}>{legend}</legend>
+                {boxes}
+              </fieldset>
+            ) : (
+              <Fragment key={index}>{boxes}</Fragment>
+            );
+          })}
         </fieldset>
       );
     case 'date':
