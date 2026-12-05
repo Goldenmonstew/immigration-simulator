@@ -2170,6 +2170,21 @@
 | 2952 | 统筹追加（review201-4 第 3 节遗留）：美国列表各行的 key 改为"行数-下标"，列表行数变化时各行重新挂载，删掉前面一行后前移上来的行不再显示另一行未写入的月份文字；只改美国列表的渲染处。补行 key 随删行变化的回归。 | `apps/web/app/united-states/simulate/fields.tsx`、`apps/web/test/share-backup.test.tsx`、任务 201 报告 |
 | 2953 | 审核修正（review201-5 风险 1、2，建议 1）：美国月份题显示成文本框时，输入的文字不是整月也不是空就把该题写为未答（`undefined`），整月照旧写入、清空照旧写空：把已有整月改成未输完的文字后提交，按必填拦下，刷新后该题为空，不再沿用旧月份。这次写入同时按上一轮规则收起年份提示，文字不再是超长年份时改显示格式提示。该题的错误只算一次，同时用于 `Field` 与输入框的 `aria-invalid`、`aria-describedby`。补回归，改写上一轮"未输完的文字不写入"的断言。 | `apps/web/app/united-states/simulate/fields.tsx`、`apps/web/test/share-backup.test.tsx`、任务 201 报告 |
 
+## 2026-12-04 任务 202
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 2930 | 判断新冠特例推定上陆日不给对比路线（`japanCovidLandingWithheld`）的三处调用，改用与评估相同、已合并同趟路线共用答项的行程：引擎共用答项时用已合并前 4 项的行程，取消最后一条居留路线时的补足用评估读到的行程，`japanCovidTrips` 用共用后的行程及其上陆日。行程留空在留期限、对比路线所填期限表明许可并未在特例期间失效时，对比路线照常读到手填上陆日（`UNKNOWN`），只留归化时链接也不再带出不适用的特例答项；两种许可下保留永住、只留归化、都不选时结论相同，中英文、本机草稿与 `#s`、`#draft` 回读一致。 | `packages/engine/src/japan-trip-answers.ts`、`apps/web/lib/japan-draft.ts`、引擎与 Web 测试 |
+| 2931 | 补足是否把新冠特例推定上陆日给某条路线，与引擎评估时是否把推定日带入该路线，改为同一个判断：`japanCovidLandingWithheld` 对所有对比路线（含把假设返日改回原返日的）都不给推定日，引擎评估逐条路线带入推定日时也调用它（输出不变，原条件对同趟路线与之等价）。对比页把假设返日改走再改回原返日后取消永住或再取消归化，该路线不再得到推定日，两种许可下结论与取消前相同，中英文、本机草稿与 `#s`、`#draft` 回读一致。 | `packages/engine/src/{japan-trip-answers,japan-full}.ts`、引擎与 Web 测试 |
+| 2932 | 再入国步骤显示路线答项时，行程先经与评估、提交校验相同的 `japanCovidTrips` 处理再共用，第 6 步显示与评估读到同样的上陆日。只留归化、行程上陆日留空、同趟另一条路线手填等于推定日的上陆日时，对比路线在显示、校验与评估中都不读这一天，两种许可下结论与取消永住前相同，中英文、本机草稿与 `#s`、`#draft` 回读一致。 | `apps/web/app/japan/simulate/page.tsx`、`apps/web/test/japan-questionnaire.test.tsx` |
+| 2933 | 问卷每次编辑后立即应用与读取本机草稿相同的补足（`keepJapanRemovedAnswers` 移入问卷的 `update`，取消永住、归化的入口随之不再单独调用）：行程隐藏期间改正同趟冲突、把路线日期改走再改回、新选同趟路线，以及只留归化时改正挡住推定上陆日的记录，问卷当即补足，与读回一致。行程隐藏期间在一条同趟路线上改动 5 项共用答项中的任一项，与上陆日同一规则：隐藏行程照旧删除被取代的答项，同趟、改动前同值的其他路线写入同样的改动。既有回归 `deselecting residence gives the same … fresh ordinary permit questionnaire` 按总原则改写存储答项的预期（路线得到隐藏行程的续期处分日），评估结果的比较不变。两种许可、中英文、本机草稿与 `#s`、`#draft` 回读一致。 | `apps/web/app/japan/simulate/page.tsx`、`apps/web/test/japan-questionnaire.test.tsx`、任务 202 报告 |
+| 2934 | 审核修正（review202-1 问题 1）：引擎算本趟实际返日的连续性时读行程的上陆日（`visaLanding ?? trip.newLandingOn`），不再读实际使用路线的上陆日；对比路线不接收特例推定日时，归化住所年限与特例不适用时的永住连续在留不再由 `NOT_MET` 变为 `UNKNOWN`。两种许可下，保留永住或取消永住、对比页改一次假设返日，归化与超期申请签证时的永住结论不变，中英文、本机草稿与 `#s`、`#draft` 回读一致；报告改正事项 2 关于引擎输出的说明。另在任务 202 与任务 200 小节之间补回空行。 | `packages/engine/src/japan-full.ts`、引擎与 Web 测试、任务 202 报告 |
+| 2935 | 审核修正（review202-1 问题 2）：模拟日期无效时不做取消居留路线后的补足，也不运行补足调用的同趟冲突判断。此前没有居留路线、隐藏行程为普通许可且同趟普通许可路线窗口递交时，在第 0 步清空模拟日期会抛出 `RangeError: Invalid time value`；读取模拟日期为空的本机草稿同样会在补足时抛错（origin/main 亦然，异常被本机存储读取吞掉后退回旧草稿）。补两种许可的回归：清空日期不报错、路线答项不变，读回的本机草稿就是这份草稿。 | `apps/web/lib/japan-draft.ts`、`apps/web/test/japan-questionnaire.test.tsx`、任务 202 报告 |
+| 2936 | 审核修正（review202-1 风险 1）：取消最后一条居留路线时的补足判断对比路线是否不接收推定上陆日，读行程时不带评估算出的出境与返日情况（`occurrence`），按行程自己的日期判断，与引擎共用答项时相同。没有居留路线后，未答是否已出境与みなし声明、路线自己也没有记录返日的旧みなし对比路线，原先被当作行程尚未返回，误得到推定上陆日；现在不得到。补两种许可的回归，本机草稿与 `#s`、`#draft` 回读一致。 | `apps/web/lib/japan-draft.ts`、`apps/web/test/japan-questionnaire.test.tsx`、任务 202 报告 |
+| 2937 | 审核修正（review202-1 风险 2）：`japanCovidTrips` 判断是否保留隐藏的特例答项时，只用同趟记录实际共用的上陆日；行程与同趟路线的上陆日不一致时不共用，也就不必为对比路线保留答项。只留归化、三条同趟记录的上陆日不一致且另有对比路线时，`#s`、`#draft` 不再多带一份未参与评估的特例答项，评估结论不变。补两种许可的回归，中英文、本机草稿与链接回读一致。 | `apps/web/lib/japan-draft.ts`、`apps/web/test/japan-questionnaire.test.tsx`、任务 202 报告 |
+| 2938 | 审核修正（review202-1 风险 3）：没有居留路线时，在一条同趟路线上改动共用答项，隐藏行程上与改动前同值的答项一律删除，不写入新值；改后仍与行程匹配的路线原本就是这样，现在改后不再匹配的路线（例如改了上陆日、转为假设返日的对比路线）也一样。同趟、改动前同值的其他路线照旧写入同样的改动；行程显示时不变。补两种许可的回归，本机草稿与 `#s`、`#draft` 回读一致。 | `apps/web/app/japan/simulate/page.tsx`、`apps/web/test/japan-questionnaire.test.tsx`、任务 202 报告 |
+| 2939 | 审核修正（review202-2 风险 1、2）：引擎复用本趟实际返日的评估结果时排除对比路线（`!isJapanReturnComparison(used)`），出境未确认、对比返日改回原返日时，对比路线不再带上行程的上陆日；`japanCovidTrips` 判断是否为对比路线保留特例答项时，排除自己已记录同一上陆日的路线，与 `shareJapanTripAnswers` 一致，只留归化时链接不再多带特例答项。补引擎与 Web 回归（两种许可），差分探针矩阵 8,640 个状态在引擎改动前后 0 差异；报告事项 4 标题改为提交号。 | `packages/engine/src/japan-full.ts`、`apps/web/lib/japan-draft.ts`、引擎与 Web 测试、任务 202 报告 |
+
 ## 2026-12-04 任务 200
 
 | # | 改动描述 | 涉及文件 |

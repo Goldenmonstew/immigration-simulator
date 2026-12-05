@@ -400,11 +400,14 @@ function withJapanTripAnswersOnRoutes(draft: JapanDraft): JapanDraft {
       const answer = draft.trips[i][historyKey];
       if (answer == null || route[travelKey] != null) continue;
       // As in the assessment, a compared return does not take the landing the
-      // concession infers from the trip's own return.
+      // concession infers from the trip's own return, read with the answers
+      // its routes share. The trip's own dates show the return, as when the
+      // answers are shared: without a residence route the routes alone may
+      // no longer confirm the departure.
       if (
         historyKey === 'newLandingOn' &&
         japanCovidLandingWithheld(
-          draft.trips[i],
+          { ...trips[i], occurrence: undefined },
           matches,
           route,
           answer,
@@ -424,6 +427,9 @@ function withJapanTripAnswersOnRoutes(draft: JapanDraft): JapanDraft {
 // After a route is removed, the remaining routes keep what they read before:
 // the concession landing and, without a residence route, the history answers.
 export function keepJapanRemovedAnswers(draft: JapanDraft): JapanDraft {
+  // The records are compared as of the simulation date, so none is filled
+  // until it is a valid date.
+  if (!validDate(draft.simulationDate)) return draft;
   return withJapanTripAnswersOnRoutes(withJapanCovidLanding(draft));
 }
 
@@ -651,19 +657,37 @@ export function japanCovidTrips(
   if (!draft.trips.some((trip) => trip.covidReentry)) return draft.trips;
   const keepDatedAnswers = scope === 'share' && japanHasCovidPrRoute(draft);
   const visible = keepDatedAnswers ? [] : japanCovidHistoryRows(draft);
+  // The assessment reads each trip with the answers its routes share.
+  const shared = shareJapanTripAnswers(
+    draft.trips,
+    draft.reentry,
+    draft.simulationDate,
+  ).trips;
   return draft.trips.map((trip, i) => {
     if (!trip.covidReentry) return trip;
     // A hidden answer stays local, except where it keeps the landing it
     // inferred from a compared return in the assessment and in links.
     const matches = draft.reentry.filter((route) => sameJapanTrip(trip, route));
-    const withheld = matches.some((route) =>
-      japanCovidLandingWithheld(
-        trip,
-        matches,
-        route,
-        trip.newLandingOn,
-        draft.simulationDate,
-      ),
+    // Disagreeing landings are not shared, so none is kept back from a route.
+    const landing = matches.every(
+      (route) =>
+        route.newLandingOn == null ||
+        route.newLandingOn === shared[i].newLandingOn,
+    )
+      ? shared[i].newLandingOn
+      : undefined;
+    // As when the answers are shared, a route that records the landing
+    // itself is not kept from it.
+    const withheld = matches.some(
+      (route) =>
+        route.newLandingOn !== landing &&
+        japanCovidLandingWithheld(
+          shared[i],
+          matches,
+          route,
+          landing,
+          draft.simulationDate,
+        ),
     );
     const evidence = keepDatedAnswers
       ? trip.covidReentry

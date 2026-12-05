@@ -3088,6 +3088,150 @@ describe('Japan COVID-era re-entry (PD-136)', () => {
     },
   );
 
+  test('reads the trip with its routes’ answers before keeping a landing from a compared return', () => {
+    // Only the compared route records the special status. Its two-year term
+    // covers the return, so the older concession answer no longer applies.
+    const trip = {
+      ...covidTrip,
+      departure: 'deemed',
+      reentryPermit: undefined,
+    } satisfies JpFullRequest['trips'][number];
+    const request: JpFullRequest = {
+      ...base,
+      naturalisation: { routes: [{ route: 'general' }] },
+      reentry: [{
+        route: 'deemed',
+        departureOn: trip.departed,
+        returnOn: '2023-04-01',
+        comparisonHistoryReturnOn: trip.returned,
+        specialPermanentResident: true,
+        stayIndefinite: true,
+        lawfulStatus: true,
+        passportValid: true,
+        residentCardOrCertificate: true,
+        formalPermitRequired: false,
+        declaredIntentAtDeparture: true,
+        permitVoided: false,
+      }],
+      trips: [trip],
+    };
+    // The entered landing is shared as with any trip outside the concession.
+    expect(japanTripOccurrences(request).reentry[0].newLandingOn).toBe(trip.returned);
+    const travel = evaluateJapanFull(request).columns[0].pathways[1];
+    expect(travel.id).toBe('jp.reentry.deemed');
+    expect(status(travel, 'return-continuity')).toBe('UNKNOWN');
+  });
+
+  test.each(['permit', 'deemed'] as const)(
+    'keeps the inferred %s landing off a comparison changed back to the actual return',
+    (departure) => {
+      const trip = {
+        ...covidTrip,
+        departure,
+        reentryPermit: departure === 'permit' ? false : undefined,
+        specialPermanentResident: false,
+        newLandingOn: undefined,
+      } satisfies JpFullRequest['trips'][number];
+      // The assumed return is the same date as the actual return.
+      const compared = {
+        route: departure === 'permit' ? 'ordinary' : 'deemed',
+        departureOn: trip.departed,
+        returnOn: trip.returned,
+        comparisonHistoryReturnOn: trip.returned,
+      } satisfies JpFullReentryRequest;
+      // Permanent residence infers the landing; without it, the landing is
+      // written to the trip.
+      const inferred = evaluateJapanFull({
+        ...base,
+        permanentResidence: { routes: [general] },
+        reentry: [compared],
+        trips: [trip],
+      }).columns[0].pathways[1];
+      const written: JpFullRequest = {
+        ...base,
+        naturalisation: { routes: [{ route: 'general' }] },
+        reentry: [compared],
+        trips: [{ ...trip, newLandingOn: trip.returned }],
+      };
+      expect(japanTripOccurrences(written).reentry[0].newLandingOn).toBeUndefined();
+      const travel = evaluateJapanFull(written).columns[0].pathways[1];
+      expect(travel).toEqual(inferred);
+      // The permit itself had lapsed before the assumed return.
+      expect(status(travel, 'return-continuity')).toBe('NOT_MET');
+      expect(condition(travel, 'return-continuity').explanation).not.toContain(
+        trip.returned,
+      );
+    },
+  );
+
+  test.each(['permit', 'deemed'] as const)(
+    'keeps the actual %s landing for the trip when a compared return does not take it',
+    (departure) => {
+      // The landing entered on the trip is the day the concession infers. The
+      // late visa application rules the PR concession out.
+      const trip = {
+        ...covidTrip,
+        departure,
+        reentryPermit: departure === 'permit' ? false : undefined,
+        specialPermanentResident: false,
+        covidReentry: { ...covidTrip.covidReentry, visaAppliedOn: '2023-05-01' },
+      } satisfies JpFullRequest['trips'][number];
+      const actual = {
+        route: departure === 'permit' ? 'ordinary' : 'deemed',
+        departureOn: trip.departed,
+        returnOn: trip.returned,
+      } satisfies JpFullReentryRequest;
+      const compared = {
+        ...actual,
+        returnOn: '2023-04-01',
+        comparisonHistoryReturnOn: trip.returned,
+      } satisfies JpFullReentryRequest;
+      const [residence, permanent] = [actual, compared].map((route) => {
+        const request = { trips: [trip], reentry: [route] };
+        return [nat(undefined, undefined, request), pr(undefined, undefined, request)];
+      });
+      expect(permanent).toEqual(residence);
+      expect(status(residence[0], 'domicile-years')).toBe('NOT_MET');
+      expect(status(residence[1], 'continuous-stay')).toBe('NOT_MET');
+    },
+  );
+
+  test.each(['permit', 'deemed'] as const)(
+    'keeps the trip’s %s landing off a comparison changed back to the return when departure is unconfirmed',
+    (departure) => {
+      const trip = {
+        ...covidTrip,
+        departure,
+        reentryPermit: departure === 'permit' ? false : undefined,
+        specialPermanentResident: false,
+      } satisfies JpFullRequest['trips'][number];
+      // The comparison used for the trip moved the return away and back.
+      const compared = {
+        route: departure === 'permit' ? 'ordinary' : 'deemed',
+        departureOn: trip.departed,
+        returnOn: trip.returned,
+        comparisonHistoryReturnOn: trip.returned,
+      } satisfies JpFullReentryRequest;
+      // Neither the trip nor the comparison has a confirmed return.
+      const travel = (landing?: string) => {
+        const request: JpFullRequest = {
+          ...base,
+          naturalisation: { routes: [{ route: 'general' }] },
+          reentry: [compared],
+          trips: [{ ...trip, newLandingOn: landing }],
+        };
+        const itineraries = japanTripOccurrences(request, {
+          route: compared,
+          departed: false,
+        });
+        expect(itineraries.trips[0].occurrence.returned).toBe(false);
+        return evaluateJapanFull(request, itineraries).columns[0].pathways[1];
+      };
+      // The landing the concession infers stays with the trip.
+      expect(travel(trip.returned)).toEqual(travel());
+    },
+  );
+
   test.each<[string, Partial<NonNullable<JpFullRequest['trips'][number]['covidReentry']>> | undefined, string]>([
     ['no answer', undefined, 'UNKNOWN'],
     ['explicit negative', { visaReturn: 'not-both' }, 'NOT_MET'],

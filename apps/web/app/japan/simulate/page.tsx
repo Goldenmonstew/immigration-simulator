@@ -26,6 +26,7 @@ import {
   japanRevocationEvidenceKeys,
   japanRevocationExclusion,
   japanTalentHistoricalDate,
+  japanTripAnswerFields,
   sameJapanTrip,
   shareJapanTripAnswers,
 } from '@uk-immigration/engine';
@@ -37,6 +38,7 @@ import {
   changedJapanAnswer,
   hasJapanResidenceRoute,
   japanCovidHistoryRows,
+  japanCovidTrips,
   japanDepartureStatus,
   japanSteps,
   datedJapanAnswers,
@@ -184,12 +186,16 @@ function JapanStep({ draft: stored, errors, update: save }: StepProps) {
   const { t } = useTranslation();
   const residence = hasJapanResidenceRoute(draft);
   const residenceDay = residence ? residenceFilingDay(draft) : undefined;
+  // Each edit leaves the form as reading the saved draft back gives it,
+  // including the answers kept from a route no longer selected.
   const update = (patch: Partial<JapanDraft>) =>
-    save({
-      ...draft,
-      ...(residence && { residenceEvidenceOn: residenceDay }),
-      ...patch,
-    });
+    save(
+      keepJapanRemovedAnswers({
+        ...draft,
+        ...(residence && { residenceEvidenceOn: residenceDay }),
+        ...patch,
+      }),
+    );
   const pr = draft.permanentResidence;
   const nat = draft.naturalisation;
   const routeLabel = (group: RouteGroup, route: string) =>
@@ -200,8 +206,14 @@ function JapanStep({ draft: stored, errors, update: save }: StepProps) {
     draft.step === 3 && !japanRevocationExclusion(activePrEvidence)
       ? japanRevocationAnswersAsOf(activePrEvidence, draft)
       : activePrEvidence;
-  const { trips, reentry } = shareJapanTripAnswers(
+  const { trips } = shareJapanTripAnswers(
     active.trips,
+    active.reentry,
+    draft.simulationDate,
+  );
+  // Routes show the answers the assessment and the step check read.
+  const { reentry } = shareJapanTripAnswers(
+    japanCovidTrips(active, 'assessment'),
     active.reentry,
     draft.simulationDate,
   );
@@ -260,19 +272,13 @@ function JapanStep({ draft: stored, errors, update: save }: StepProps) {
     edited?: { route: string; field: string },
   ) => {
     if (group === 'pr')
-      update(
-        keepJapanRemovedAnswers({
-          ...draft,
-          permanentResidence: { ...pr, routes: selected as typeof pr.routes },
-        }),
-      );
+      update({
+        permanentResidence: { ...pr, routes: selected as typeof pr.routes },
+      });
     else if (group === 'nat')
-      update(
-        keepJapanRemovedAnswers({
-          ...draft,
-          naturalisation: { ...nat, routes: selected as typeof nat.routes },
-        }),
-      );
+      update({
+        naturalisation: { ...nat, routes: selected as typeof nat.routes },
+      });
     else {
       const next = selected as typeof reentry;
       const travel = next.find((route) => route.route === edited?.route);
@@ -289,29 +295,44 @@ function JapanStep({ draft: stored, errors, update: save }: StepProps) {
       // Trips left out of the assessment still take the route's edits, so a
       // cleared answer is not copied back to the route from the history.
       const historyTrips = residence ? records.trips : edit(draft.trips).trips;
+      const [historyKey, travelKey] =
+        japanTripAnswerFields.find(([, key]) => key === edited?.field) ?? [];
       const matched =
-        before && edited?.field === 'newLandingOn'
+        before && travelKey
           ? historyTrips.filter((trip) => sameJapanTrip(trip, before))
           : [];
-      // The landing date is shared by the records for the trip. Those that
-      // held the edited date take the same edit, even when the new date no
-      // longer matches the route to the trip.
-      const relanded = <R extends { newLandingOn?: string }>(record: R) => {
-        if (!before?.newLandingOn || record.newLandingOn !== before.newLandingOn)
-          return record;
-        const synced = { ...record, newLandingOn: travel?.newLandingOn };
-        if (!synced.newLandingOn) delete synced.newLandingOn;
-        return synced;
-      };
+      // The shared answers are recorded for the trip. Records for it that
+      // held the edited answer take the same edit, even when a new landing
+      // date no longer matches the route to the trip. A left-out trip drops
+      // the answer the edit replaced, as it does for a route still matching
+      // it, so the route keeps the new answer.
+      const previous = travelKey && before?.[travelKey];
+      const answer = travelKey && travel?.[travelKey];
+      const synced = <R extends object>(
+        record: R,
+        key: string | undefined,
+        value: unknown,
+      ) =>
+        !key ||
+        previous === undefined ||
+        (record as Record<string, unknown>)[key] !== previous
+          ? record
+          : updateAnswer(record, key, value);
       saveTravel({
         trips: historyTrips.map((trip) =>
           matched.includes(trip)
-            ? relanded(withoutHiddenJapanCovidAnswer(draft, trip))
+            ? synced(
+                travelKey === 'newLandingOn'
+                  ? withoutHiddenJapanCovidAnswer(draft, trip)
+                  : trip,
+                historyKey,
+                residence ? answer : undefined,
+              )
             : trip,
         ),
         reentry: records.reentry.map((route) =>
           matched.some((trip) => sameJapanTrip(trip, route))
-            ? relanded(route)
+            ? synced(route, travelKey, answer)
             : route,
         ),
       });

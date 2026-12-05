@@ -22,6 +22,8 @@ import type {
 import { filingContext } from './japan-full-shared';
 import type { JpFullContext, JpFullResult } from './japan-full-shared';
 import {
+  isJapanReturnComparison,
+  japanCovidLandingWithheld,
   japanDepartureByRoute,
   japanTripAnswerFields,
   japanTripDeparture,
@@ -171,12 +173,14 @@ export function evaluateJapanFull(
       ? japanCovidVisaLandingOn(trip, req.simulationDate)
       : undefined;
     if (used) {
+      // The trip's actual return reads the trip's landing, including one a
+      // compared return does not take.
       const evidence = assessJapanReentry(
         req,
         {
           ...used,
           returnOn: trip.returned,
-          newLandingOn: visaLanding ?? used.newLandingOn,
+          newLandingOn: visaLanding ?? trip.newLandingOn,
           occurrence: original.occurrence,
         },
         { conflicts, departure: method, permitOnReturn: trip.reentryPermit },
@@ -186,8 +190,10 @@ export function evaluateJapanFull(
         explanation: evidence.returnCheck.explanation,
         permitExpiresOn: evidence.verifiedLimit,
       };
+      // A comparison is assessed on its own, without the trip's landing.
       if (
         !conflicts.length &&
+        !isJapanReturnComparison(used) &&
         original.occurrence.returned === used.occurrence.returned &&
         trip.returned === (used.returnOn ?? used.newLandingOn)
       )
@@ -210,8 +216,17 @@ export function evaluateJapanFull(
         original.departure === 'permit' && sameReturn
           ? original.reentryPermit
           : undefined;
+      // The same test decides which routes take the landing once it is written.
       const assessedRoute =
-        visaLanding && !conflicts.length && sameReturn && route.occurrence.returned
+        visaLanding &&
+        !conflicts.length &&
+        !japanCovidLandingWithheld(
+          trip,
+          matches,
+          route,
+          visaLanding,
+          req.simulationDate,
+        )
           ? { ...route, newLandingOn: visaLanding }
           : route;
       travel.set(
