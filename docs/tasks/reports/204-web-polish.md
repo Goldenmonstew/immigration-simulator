@@ -51,8 +51,34 @@
 
 ## 4. 发现与建议
 
-- 删除 `app/pilot/` 后不再有使用者的项（未删，留待统筹决定）：
+- 删除 `app/pilot/` 后不再有使用者的项（当时未删，留待统筹决定；其中的文案键已按统筹决定删除，见文末"统筹追加"）：
   - i18n 键（`apps/web/i18n/en.ts`、`zh-CN.ts` 各一份）：`pilot.resultTitle`、`pilot.policyAsOf`、`pilot.status.MET`、`pilot.status.FUTURE`、`pilot.status.NOT_MET`、`pilot.status.UNKNOWN`、`pilot.status.NOT_APPLICABLE`、`pilot.checks`、`pilot.met`、`pilot.notMet`、`pilot.unknownCheck`、`pilot.assumptions`、`pilot.disclaimer`。`pilot.notChecked`、`pilot.pending` 仍被结果页等使用。
   - 引擎入口 `packages/engine/src/index.ts` 对 `PilotResult` 类型的再导出：web 与其他包不再从 `@uk-immigration/engine` 引用它；引擎内部各国结果类型仍从 `./pilot` 直接使用，`pilot.ts` 本身不受影响。
   - 删除前就已无人使用：`pilot.entryTitle`（两种语言），与本次删除无关。
 - `docs/tasks/phase-18-plan.md` 第 5 行写着结果组件"已抽到 `apps/web/app/pilot/`"，现在这个目录已不存在。它是第 18 阶段的历史计划，本任务未改；若希望文档不留过时路径，可另加一句注记。
+
+## 统筹追加：删除无人使用的 `pilot.*` 文案键
+
+统筹认可上面三个提交后追加：删除第 4 节列出的 `pilot.*` 文案键，含删除 `app/pilot/` 前就已无人使用的 `pilot.entryTitle`。引擎 `PilotResult` 再导出与 `docs/tasks/phase-18-plan.md` 按统筹要求不动。
+
+### 做了什么
+
+- 本次提交 `Chore: 删除已无人使用的 pilot.* 文案键（任务 204 统筹追加）`：`apps/web/i18n/en.ts` 与 `zh-CN.ts` 各删除 14 个键——`pilot.entryTitle`、`pilot.resultTitle`、`pilot.policyAsOf`、`pilot.status.MET`、`pilot.status.FUTURE`、`pilot.status.NOT_MET`、`pilot.status.UNKNOWN`、`pilot.status.NOT_APPLICABLE`、`pilot.checks`、`pilot.met`、`pilot.notMet`、`pilot.unknownCheck`、`pilot.assumptions`、`pilot.disclaimer`。保留仍在使用的 `pilot.notChecked`（结果页）与 `pilot.pending`（结果页、政策页、差距摘要与 4 份测试）。
+- 删除前的引用核对（`git grep`，全库已跟踪文件，不含两份词典本身）：
+  - 逐个键名搜索：代码、测试、`apps/e2e`、`scripts` 都没有以文案键形式出现。唯一的同名文字是引擎里名为 `pilot` 的变量的属性访问（`pilot.checks`、`pilot.status`、`pilot.assumptions`，见 `packages/engine/src/japan-full-*.ts`、`portugal-full-*.ts`、`spain-*.ts` 与 `packages/engine/test/greece-full.test.ts`），不是文案键，与词典无关。
+  - 动态拼接：apps 与 scripts 里没有以 `pilot.` 开头的模板字符串或 `'pilot.' +` 拼接（以 `pilot.` 开头的字面量只有上面保留的两个键），没有 `'pilot'` 字面量作键名前缀，也没有 `${…}.status.`、`${…}.met` 这类可能拼出这些键名的写法。原来唯一的动态键 `pilot.status.${pathway.status}` 在已删除的 `pilot-result.tsx` 里。
+  - 文档里只有历史报告提到 `pilot.disclaimer`（任务 119 报告）与本报告，未改。
+- `PROGRESS.md` 第 2973 条。
+
+### 怎么验证的
+
+- `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 与 `pnpm --filter web build` 退出码为 0：error-report 3、policy-data 69、engine 7,672（另 1 项跳过）、game 1,632、web 87 个文件 4,747 项、`scripts/` 的 node 测试 34 项全部通过；`TranslationKey` 由 `zh-CN.ts` 的键推出（`keyof typeof zhCN`），typecheck 通过即说明没有代码以静态键名再用这些键。构建仍为 84 个静态页，`out` 下 82 个 HTML 的列表与删除 `app/pilot/` 前逐行相同。
+- 两份词典的改动 Prettier 检查通过；提交通过 git hook，`node scripts/check-sensitive.mjs --all` 退出码为 0。
+
+### 没做或没验证的
+
+- 引擎 `PilotResult` 再导出与第 18 阶段计划按统筹要求未动。
+
+### 发现与建议
+
+- 无。
