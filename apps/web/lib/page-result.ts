@@ -3,6 +3,7 @@ import type { CountryDraft, CountryModule } from './country-module';
 import { decodeDraft } from './share';
 import {
   draftStorage,
+  forgetDraft,
   getRememberedResult,
   hasDraft,
   rememberResult,
@@ -78,10 +79,11 @@ export function readPageResult<D extends CountryDraft, K>(
       saveBeforeShare(country, t('scenarios.beforeShare', locale), local);
     // Without a backup the local draft stays, as when a link opens beside it;
     // a link whose draft cannot be saved is not loaded either.
-    const imported =
-      replacing &&
-      (!local || backedUp) &&
-      draftStorage(country, draft).available;
+    const loading = replacing && (!local || backedUp);
+    const imported = loading && draftStorage(country, draft).available;
+    // Nor is it kept in memory as the local draft while storage can be read;
+    // when it cannot, memory is all this tab has.
+    if (loading && !imported && stored?.available) forgetDraft(country);
     if (!cached && (importing || source === null))
       rememberResult(country, draft, result, locale, deviceDay);
     // Opened beside a local draft it did not replace. A link with the local

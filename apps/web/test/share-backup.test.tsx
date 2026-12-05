@@ -3654,6 +3654,62 @@ test.each(['zh-CN', 'en'] as const)(
   },
 );
 
+// review203-3 risk 1: a link the result page could not save is not kept in
+// memory as the local draft while storage can be read, so reopening it, or
+// finishing it unchanged, still shows it beside no saved draft. When storage
+// cannot be read at all, memory keeps it as before.
+test.each(countryLocales)(
+  'when storage holds no draft and refuses writes, a %s link reopened on the result page or finished unchanged still shows beside no saved draft (%s, review203-3)',
+  (_, locale, { country, finished, questionnaire }) => {
+    language.locale = locale;
+    // A new page: nothing saved and nothing in memory.
+    forgetDraft(country);
+    vi.spyOn(localStorage, 'setItem').mockImplementation(() => {
+      throw new DOMException('Full', 'QuotaExceededError');
+    });
+    const hash = '#s=' + encodeDraft(country, finished());
+    for (const opening of ['first', 'again']) {
+      const { page, scenarios } = openSavedResult(country, hash);
+      expect(statusTexts(page), opening).toEqual([t('share.viewing', locale)]);
+      scenarios.unmount();
+      page.unmount();
+    }
+    const shared = openSavedResult(country, hash);
+    const [edit] = shared.page.find(
+      (element) => element.props.children === t('result.edit', locale),
+    );
+    const href = edit.props.href as string;
+    (edit.props.onNavigate as () => void)();
+    shared.scenarios.unmount();
+    shared.page.unmount();
+    openLink(country, href.slice(href.indexOf('#')));
+    const form = questionnaire();
+    form.settle();
+    const { page, scenarios } = openUnsavedResult(country, locale, form);
+    scenarios.unmount();
+    page.unmount();
+    expect(storage.size).toBe(0);
+
+    const refuse = () => {
+      throw new DOMException('Denied', 'SecurityError');
+    };
+    vi.stubGlobal('localStorage', {
+      getItem: refuse,
+      setItem: refuse,
+      removeItem: refuse,
+    });
+    forgetDraft(country);
+    const unreadable = openSavedResult(country, hash);
+    expect(statusTexts(unreadable.page)).toEqual([t('share.viewing', locale)]);
+    unreadable.scenarios.unmount();
+    unreadable.page.unmount();
+    // The UK result page never loads a link as the local draft.
+    expect(draftStorage(country).draft?.simulationDate).toBe(
+      country.id === 'uk' ? undefined : finished().simulationDate,
+    );
+  },
+);
+
 // Editing a finished result outside the UK opens the questionnaire through
 // the local draft's own #draft link; that edit replaces the draft as any edit
 // does, as editing a UK result without a link does.
