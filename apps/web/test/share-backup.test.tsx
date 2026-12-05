@@ -3165,6 +3165,16 @@ const draftKeyOf = (country: AnyCountry) =>
   `${country.id}-immigration-draft-v${country.version}`;
 const scenariosKeyOf = (country: AnyCountry) =>
   `${country.id}-immigration-scenarios-v${country.version}`;
+// A readable local draft, not yet finished.
+function localDraft(country: AnyCountry) {
+  draftStorage(country, {
+    ...country.createDraft(),
+    simulationDate: '2026-01-05',
+  });
+  const local = draftStorage(country).draft;
+  expect(local).toBeDefined();
+  return local!;
+}
 // "Continue" on each step, then "View results".
 function complete(country: AnyCountry, page: ReturnType<typeof mount>) {
   for (let i = 0; i < 20 && !push.mock.calls.length; i++) {
@@ -3196,6 +3206,86 @@ function openLink(country: AnyCountry, hash: string) {
   location.hash = hash;
   window.history.replaceState(undefined, '');
 }
+
+test.each(countryLocales)(
+  'finishing a %s questionnaire opened from a #s or #draft link keeps the local draft as the backup, which the result page restores (%s, task 203)',
+  (_, locale, { country, finished, questionnaire }) => {
+    language.locale = locale;
+    const name = t('scenarios.beforeShare', locale);
+    for (const prefix of ['#s=', '#draft=']) {
+      storage.clear();
+      const local = localDraft(country);
+      openLink(country, prefix + encodeDraft(country, finished()));
+      const form = questionnaire();
+      form.settle();
+      expect(statuses(form)).toEqual([t('form.editResult', locale)]);
+      complete(country, form);
+      expect(statuses(form)).toEqual([t('form.editResult', locale)]);
+      form.unmount();
+      const saved = draftStorage(country).draft;
+      expect(saved).toMatchObject({
+        completed: true,
+        simulationDate: finished().simulationDate,
+      });
+      expect(
+        readScenarios(country).scenarios.map(({ id, name, draft }) => ({
+          id,
+          name,
+          draft,
+        })),
+      ).toEqual([{ id: 'before-share', name, draft: local }]);
+
+      const { page, scenarios, shown } = openSavedResult(country);
+      expect(shown()).toEqual(saved);
+      const restore = scenarios.find(
+        (element) =>
+          element.props['aria-label'] ===
+          `${t('scenarios.continue', locale)} ${name}`,
+      );
+      expect(restore).toHaveLength(1);
+      expect(restore[0].props.href).toBe(countryPath(country.id, 'simulate'));
+      (restore[0].props.onClick as () => void)();
+      expect(draftStorage(country).draft).toEqual(local);
+      scenarios.unmount();
+      page.unmount();
+    }
+  },
+);
+
+test.each(countryLocales)(
+  'finishing a %s questionnaire from a link without a local draft saves it with no backup (%s, task 203)',
+  async (_, locale, { country, finished }) => {
+    language.locale = locale;
+    for (const prefix of ['#s=', '#draft=']) {
+      storage.clear();
+      // A new page holds no draft in memory either.
+      vi.resetModules();
+      const steps = (
+        { jp: japanSteps, us: unitedStatesSteps } as Record<string, unknown>
+      )[country.id];
+      const Page = steps
+        ? (await import('../components/questionnaire-shell'))
+            .QuestionnaireShell
+        : (await import('../app/uk/simulate/page')).default;
+      openLink(country, prefix + encodeDraft(country, finished()));
+      const form = mount(() =>
+        (Page as (props: object) => ReactNode)({
+          country,
+          steps,
+          children: () => null,
+        }),
+      );
+      form.settle();
+      complete(country, form);
+      form.unmount();
+      expect(JSON.parse(storage.get(draftKeyOf(country))!)).toMatchObject({
+        completed: true,
+        simulationDate: finished().simulationDate,
+      });
+      expect(storage.has(scenariosKeyOf(country))).toBe(false);
+    }
+  },
+);
 
 test.each(countryLocales)(
   'finishing a %s questionnaire from a link replaces a local draft that cannot be read, with no backup, and opens the result (%s, task 203)',
@@ -3275,5 +3365,77 @@ test.each(countryLocales)(
       page.unmount();
     }
     expect(storage.size).toBe(0);
+  },
+);
+
+// Editing a finished result outside the UK opens the questionnaire through
+// the local draft's own #draft link; that edit replaces the draft as any edit
+// does, as editing a UK result without a link does.
+test.each(countryLocales)(
+  'editing the %s local draft through its own #draft link saves the edit with no backup (%s, task 203)',
+  (_, locale, { country, finished, questionnaire }) => {
+    language.locale = locale;
+    draftStorage(country, finished());
+    const local = draftStorage(country).draft!;
+    const hash = `#draft=${encodeDraft(country, local)}`;
+    const { page, scenarios } = openSavedResult(country);
+    const [edit] = page.find(
+      (element) => element.props.children === t('result.edit', locale),
+    );
+    if (country.id === 'uk') {
+      // A UK result is edited without a link; its #draft link still counts.
+      expect(edit.props.href).toBe(countryPath('uk', 'simulate'));
+    } else {
+      expect(edit.props.href).toBe(countryPath(country.id, 'simulate') + hash);
+      (edit.props.onNavigate as () => void)();
+    }
+    scenarios.unmount();
+    page.unmount();
+    openLink(country, hash);
+    const form = questionnaire();
+    form.settle();
+    complete(country, form);
+    form.unmount();
+    expect(draftStorage(country).draft).toMatchObject({
+      completed: true,
+      simulationDate: local.simulationDate,
+    });
+    expect(storage.has(scenariosKeyOf(country))).toBe(false);
+    expect(storage.get(draftKeyOf(country))).not.toContain('beforeShareCommit');
+  },
+);
+
+test.each(
+  shellPages.filter(([id]) => id !== 'jp' && id !== 'us'),
+)(
+  'finishing a %s questionnaire opened from a link keeps the local draft as the backup (task 203)',
+  (_, country, questionnaire) => {
+    vi.spyOn(country, 'validateStep').mockReturnValue({});
+    const local = localDraft(country);
+    const shared = { ...country.createDraft(), simulationDate: '2026-02-01' };
+    openLink(country, '#s=' + encodeDraft(country, shared));
+    const form = questionnaire();
+    form.settle();
+    expect(statuses(form)).toEqual([t('form.editResult', 'en')]);
+    complete(country, form);
+    form.unmount();
+    // Stored as given: the answers are not a real finished questionnaire.
+    expect(JSON.parse(storage.get(draftKeyOf(country))!)).toMatchObject({
+      completed: true,
+      simulationDate: '2026-02-01',
+    });
+    expect(
+      readScenarios(country).scenarios.map(({ id, name, draft }) => ({
+        id,
+        name,
+        draft,
+      })),
+    ).toEqual([
+      {
+        id: 'before-share',
+        name: t('scenarios.beforeShare', 'en'),
+        draft: local,
+      },
+    ]);
   },
 );

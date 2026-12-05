@@ -3,7 +3,7 @@ import type { CountryDraft, CountryModule } from './country-module';
 
 import { isStorageQuotaError } from './comparison-storage';
 import { today } from './questionnaire';
-import { withinSizeLimits } from './share';
+import { encodeDraft, withinSizeLimits } from './share';
 
 type DraftModule<D extends CountryDraft> = Pick<
   CountryModule<D, never>,
@@ -14,6 +14,8 @@ type DraftModule<D extends CountryDraft> = Pick<
   | 'decodeStoredDraft'
   | 'restoreStoredDraft'
   | 'storedAnswers'
+  | 'activeAnswers'
+  | 'shareAnswers'
   | 'incompleteResultMessage'
 >;
 type StorageCountry = Pick<DraftModule<CountryDraft>, 'id' | 'version'>;
@@ -536,12 +538,13 @@ function replaceBeforeShareAndWriteDraft<D extends CountryDraft>(
   }
 }
 
-// Answers finished from a link replace the local draft, which is first kept
-// as the backup scenario.
+// Answers finished from a link (`hash`) replace the local draft, which is
+// first kept as the backup scenario.
 export function saveDraftFromShare<D extends CountryDraft>(
   country: DraftModule<D>,
   name: string,
   next: D,
+  hash?: string,
 ) {
   const previous = draftStorage(country);
   const draftKey = storageKey(country, 'draft');
@@ -551,8 +554,13 @@ export function saveDraftFromShare<D extends CountryDraft>(
     cacheDraft(draftKey, next);
     return false;
   }
-  // Nothing readable to keep: save as any edit is saved.
-  if (!previous.draft) return draftStorage(country, next).available;
+  // Nothing readable to keep, or the link edits the local draft itself:
+  // save as any edit is saved.
+  if (
+    !previous.draft ||
+    hash === `#draft=${encodeDraft(country, previous.draft)}`
+  )
+    return draftStorage(country, next).available;
   try {
     const nextJSON = draftJSON(country, next);
     const original = readScenarioEntries(country, { recover: true });

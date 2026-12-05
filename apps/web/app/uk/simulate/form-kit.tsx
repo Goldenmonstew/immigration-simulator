@@ -174,7 +174,12 @@ export function useFormKit() {
     setStorageAvailable(
       editHash === undefined
         ? draftStorage(ukModule, completed).available
-        : saveDraftFromShare(ukModule, t('scenarios.beforeShare'), completed),
+        : saveDraftFromShare(
+            ukModule,
+            t('scenarios.beforeShare'),
+            completed,
+            editHash,
+          ),
     );
     rememberResult(ukModule, completed, result, locale);
     dispatch({ type: 'restore', draft: completed });

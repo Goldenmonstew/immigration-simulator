@@ -14,7 +14,7 @@ import { useTranslation } from '../i18n/locale';
 import type { CountryDraft, CountryModule } from '../lib/country-module';
 import { keepFourDigitYears, withoutYearErrors } from '../lib/questionnaire';
 import { countryPath } from '../lib/site-countries';
-import { draftStorage } from '../lib/storage';
+import { draftStorage, saveDraftFromShare } from '../lib/storage';
 import {
   linkedResultDraft,
   readResultEdit,
@@ -152,7 +152,16 @@ export function QuestionnaireShell<D extends CountryDraft, K>({
     }
     const completed = { ...draft, completed: true };
     // The result opens even if the save fails.
-    setAvailable(draftStorage(country, completed).available);
+    setAvailable(
+      editHash === undefined
+        ? draftStorage(country, completed).available
+        : saveDraftFromShare(
+            country,
+            t('scenarios.beforeShare'),
+            completed,
+            editHash,
+          ),
+    );
     router.push(countryPath(country.id, 'result'));
   };
   return (
