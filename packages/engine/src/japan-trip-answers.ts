@@ -167,8 +167,9 @@ export const japanTripAnswerFields = [
 
 /**
  * SRC-805 p1: the landing the COVID concession infers belongs to the trip's
- * own return. A route comparing a different return does not take it, also
- * once the date is written to the trip.
+ * actual return. A route comparing an assumed return does not take it, even
+ * on the same date, also once the date is written to the trip. The assessment
+ * and the answers kept on removing a route use this one test.
  */
 export function japanCovidLandingWithheld(
   trip: JpTrip,
@@ -177,12 +178,7 @@ export function japanCovidLandingWithheld(
   landing: unknown,
   asOf: IsoDate,
 ) {
-  if (
-    landing === undefined ||
-    !isJapanReturnComparison(route) ||
-    route.returnOn === trip.returned
-  )
-    return false;
+  if (landing === undefined || !isJapanReturnComparison(route)) return false;
   const departure = japanTripDepartureConflict(trip, matches)
     ? undefined
     : japanTripDeparture(trip, matches);
@@ -215,10 +211,11 @@ export function shareJapanTripAnswers<T extends JpFullReentryRequest>(
       if (result[historyKey] !== answer)
         result = { ...result, [historyKey]: answer };
       for (const route of matches) {
+        // As in the assessment, the trip is read with the answers agreed so far.
         if (
           route[travelKey] === answer ||
           (historyKey === 'newLandingOn' &&
-            japanCovidLandingWithheld(trip, matches, route, answer, asOf))
+            japanCovidLandingWithheld(result, matches, route, answer, asOf))
         )
           continue;
         const i = routes.indexOf(route);
