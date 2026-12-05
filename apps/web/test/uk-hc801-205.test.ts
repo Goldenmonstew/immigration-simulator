@@ -1,5 +1,6 @@
 import { afterEach, expect, test, vi } from 'vitest';
 import type { ImmigrationEpisode, Locale } from '@uk-immigration/engine';
+import { esP31IndividualEDependantAt25 as individualE } from '../../../packages/policy-data/fixtures/es-p31-individual-e-dependant-at-25';
 import { readPageResult } from '../lib/page-result';
 import { activeUkAnswers, createDraft } from '../lib/questionnaire';
 import type { Draft } from '../lib/questionnaire';
@@ -8,7 +9,7 @@ import { ukModule } from '../lib/uk-module';
 import { draftStorage, encodeDraft, runSimulation } from './uk-scenarios';
 
 // Task 205: the government response to the Home Affairs Committee (SRC-813)
-// changes two Earned Settlement results. Each is read back from the local
+// changes three Earned Settlement results. Each is read back from the local
 // draft and from `#s` and `#draft` links in both languages.
 
 afterEach(() => vi.unstubAllGlobals());
@@ -128,6 +129,32 @@ test.each(locales)(
       locale === 'en'
         ? 'the government response to Recommendation 4 (SRC-813) states that this group must meet the strengthened minimum requirements'
         : 'SRC-813 对 Recommendation 4 的回应写明这一群体须满足 Earned Settlement 普遍适用的强化最低要求';
+    expect(rule.assumptions?.join('')).toContain(text);
+    expect(page).toContain(text);
+  },
+);
+
+test.each(locales)(
+  'a child dependant aged 25 when the family becomes eligible (%s)',
+  (locale) => {
+    // SRC-001 p31 Individual E: the family completes a 10-year pathway when
+    // the child is 30.
+    const draft: Draft = {
+      ...base(individualE.request.simulationDate),
+      ...structuredClone(individualE.request),
+    };
+    draft.principalScreening = { ...draft.screening };
+    draft.principalCompleted = true;
+    const { rule, page } = readBacks(draft, 'ES-DEPENDANT-PATHWAY', locale);
+    expect(rule.status).toBe('FAIL');
+    expect(rule.sources).toContainEqual({
+      srcId: 'SRC-813',
+      locator: 'Appendix 4, Recommendation 8 Response, p16',
+    });
+    const text =
+      locale === 'en'
+        ? 'appropriate safeguards where circumstances make this unreasonable, including for disabled young adults'
+        : '对情况使这一要求不合理者（包括残障青年）有适当保障';
     expect(rule.assumptions?.join('')).toContain(text);
     expect(page).toContain(text);
   },

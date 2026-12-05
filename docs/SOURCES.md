@@ -4034,9 +4034,10 @@ Details 列 C23（F2026C00596）。同日复取正文，SHA-256 与 SRC-209 快�
 - 快照由统筹经用户授权归档：取自 Parliament Committees API 的文件接口 https://committees-api.parliament.uk/api/Publications/56172/Document/316721/OriginalFormat （返回 JSON，`data` 字段为 base64，解码即本 PDF），网页地址为 https://committees.parliament.uk/publications/56172/standard/pdf/ 。PDF 共 22 页（`pdfinfo`），248,662 字节，文档属性作者为 Home Affairs Committee，创建与修改时间均为 2026-12-02。
 - p2 出版说明：2026-12-01 下议院下令印行，2026-12-04 发布。p4 说明委员会 Sixth Report of Session 2024–26（HC 1409）于 2026-03-13 发布，政府回应于 2026-11-30 收到，附于其后。
 - 页码约定：`p<N>` 按 PDF 物理页序，逐页用 `pdftotext -f N -l N` 取，不按换页符计数。p1–p3 为封面、委员名单与出版信息，没有印刷页码；p4 起页脚印刷页码 = PDF 页序 − 3（p4 印 1，p22 印 19）。
-- 结构：p4 为 Third Special Report 说明与 Appendix 1（部长 2026-11-02 致委员会主席的信，附政府咨询回应，即 SRC-001）；p5–p6 为 Appendix 2（委员会主席 2026-11-18 致部长的信）；p7–p8 为 Appendix 3（部长 2026-11-30 致委员会主席的信）；p9–p22 为 Appendix 4 政府回应：Introduction p9–p10；Recommendation 1 p11；2 p11–p12；3 p12；4 p12–p13；5 p13–p14；6 p14–p15；7 p15；8 p15–p16；9 p16–p17；10 p17；11 p18；12 p18；13 p19；14 p19–p20；15 p20；16 p21–p22；17 p22。每条先列委员会建议（粗体），后接 “Response:”。
+- 结构：p4 为 Third Special Report 说明与 Appendix 1（部长 2026-11-02 致委员会主席的信，附政府咨询回应，即 SRC-001）；p5–p6 为 Appendix 2（委员会主席 2026-11-18 致部长的信）；p7–p8 为 Appendix 3（部长 2026-11-30 致委员会主席的信）；p9–p22 为 Appendix 4 政府回应：Introduction p9–p10；Recommendation 1 p11；2 p11–p12；3 p12；4 p12–p13；5 p13–p14；6 p14–p15；7 p15；8 p15–p16；9 p16–p17；10 p17；11 p18；12 p18；13 p19；14 p19–p20；15 p20；16 p21–p22；17 p22。每条先列委员会建议原文，后接 “Response:”。
 - 引用格式：`Appendix 4, Recommendation N Response, p<N>`（回应正文所在页），Introduction 写 `Appendix 4, Introduction, p<N>`。
-- 来源性质：Appendix 4 的 “Response” 是政府对委员会报告的正式书面回应，代表政府立场，与 SRC-001 同为 POLICY 级，不是 Immigration Rules，具体条件与生效日仍以届时的 Statement of Changes 与指引为准。各条粗体的 Recommendation 是委员会的建议，不是政府立场。Appendix 1、3 为部长信，只概括政府立场。Appendix 2 为委员会主席的信，只是提问与催促，不能作为规则依据。
+- 来源性质：Appendix 4 的 “Response” 是政府对委员会报告的正式书面回应，代表政府立场，与 SRC-001 同为 POLICY 级，不是 Immigration Rules，具体条件与生效日仍以届时的 Statement of Changes 与指引为准。各条 “Response:” 之前的 Recommendation 原文是委员会的建议，不是政府立场。Appendix 1、3 为部长信，只概括政府立场。Appendix 2 为委员会主席的信，只是提问与催促，不能作为规则依据。
+- 任务 205 逐条对照 17 条回应与 Introduction 的结论见 `docs/tasks/reports/205-uk-hc801-response.md`。新登记的冲突与待定事项：PD-650（RQF6 以下医疗 / 教育过渡群体的时间条件，SRC-001 p44 与 Recommendation 4、16 Response 写法冲突）、PD-651（25 岁及以上 dependant 的保障措施与残障青年，Recommendation 8 Response）。
 
 ### SRC-790–791 英国 Skilled Worker 子女和 row E（任务 191）
 

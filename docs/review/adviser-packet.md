@@ -2394,7 +2394,7 @@ Outcome **LIKELY_NOT_ELIGIBLE**; route group CORE_PERMISSION.
 
 Failing or unknown checks:
 
-- `ES-DEPENDANT-PATHWAY` Settle with the principal applicant (dependant) — **FAIL**. Aged 30 when the family becomes eligible for settlement on 2031-04-06 (25 or over), so cannot settle with the family as a dependant; they must independently meet every mandatory and qualifying requirement of a settlement pathway, or switch to an immigration route of their own. _(SRC-001 p29; SRC-001 p30; SRC-001 p31)_
+- `ES-DEPENDANT-PATHWAY` Settle with the principal applicant (dependant) — **FAIL**. Aged 30 when the family becomes eligible for settlement on 2031-04-06 (25 or over), so cannot settle with the family as a dependant; they must independently meet every mandatory and qualifying requirement of a settlement pathway, or switch to an immigration route of their own. _(SRC-001 p29; SRC-001 p30; SRC-001 p31; SRC-813 Appendix 4, Recommendation 8 Response, p16)_
 
 Assumptions:
 
@@ -2404,6 +2404,7 @@ Assumptions:
 - The dependant’s pathway and date follow from the principal applicant’s Earned Settlement assessment on the same application date; see the principal applicant’s own result for their rules.
 - Age “when the family becomes eligible for settlement” is taken on the date the principal applicant first completes their pathway (2031-04-06), not the actual application date (PD-060).
 - Assessed against one principal applicant only, assuming the other parent settles at the same time or is the principal applicant’s accompanying partner (PD-061).
+- From 25, a young adult is normally expected to qualify independently or move onto a route of their own. p30 and the government response to Recommendation 8 (SRC-813) also refer to appropriate safeguards where circumstances make this unreasonable, including for disabled young adults; their scope and conditions have not been published, and this tool does not collect those circumstances (PD-651).
 
 > **Reviewer:** ☐ Agree ☐ Disagree — expected outcome: ________ — deciding paragraph: ________
 
@@ -3858,3 +3859,4 @@ Assumptions:
 - **SRC-053**: Immigration Rules Appendix FM-SE: family members specified evidence，HC 1691 — https://www.gov.uk/guidance/immigration-rules/immigration-rules-appendix-fm-se-family-members-specified-evidence
 - **SRC-054**: Family Migration: Appendix FM, Appendix Adoption, Appendix Child Relative (Sponsor with protection), Adult Dependent Relative and Appendix Armed Forces – adequate maintenance and accommodation，v14.0 — https://assets.publishing.service.gov.uk/media/6b004d8a8d5e3dc4db765728/Family_Migration_-_Appendix_FM__Appendix_Adoption__Appendix_Child_Relative__Sponsor_with_protection___Adult_Dependent_Relative_and_Appendix_Armed_Forces_-_Adequate_maintenance_and_accommodation__1_.pdf
 - **SRC-057**: Home Office Continuous residence caseworker guidance，v10.0 — https://www.gov.uk/government/publications/continuous-residence-caseworker-guidance/continuous-residence-guidance-accessible-version
+- **SRC-813**: Home Affairs Committee · Earned Settlement: Examining the Government's proposed reforms: Government Response，Third Special Report of Session 2026–27，HC 801（22 页；Appendix 4 为政府对 Sixth Report of Session 2024–26，HC 1409 的 Recommendation 1–17 逐条回应） — https://committees.parliament.uk/publications/56172/standard/pdf/

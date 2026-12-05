@@ -279,6 +279,44 @@ describe('ES-DEPENDANT-PATHWAY: children', () => {
       'LIKELY_ELIGIBLE',
     );
   });
+
+  // SRC-001 p30 and SRC-813 Appendix 4, Recommendation 8 Response, p16.
+  test.each(['zh-CN', 'en'] as const)(
+    'task 205: at 25 the failure notes the safeguards that remain undefined (PD-651, %s)',
+    (locale) => {
+      const adult = {
+        english: { cefrLevel: 'B2' as const },
+        lifeInTheUk: { passed: true as const },
+        governmentDebt: { outstanding: false },
+      };
+      const assess = (dateOfBirth: string) =>
+        evaluate({
+          timeline: timeline({ ...child(dateOfBirth), ...adult }),
+          simulationDate: SIMULATION_DATE,
+          principal: timeline(),
+          locale,
+        }).byRuleSet['earned-settlement-2026-11']!;
+      const rec8 = {
+        srcId: 'SRC-813',
+        locator: 'Appendix 4, Recommendation 8 Response, p16',
+      };
+      const at25 = assess('1999-11-01');
+      const rule = pathwayOf(at25);
+      expect(at25.outcome).toBe('LIKELY_NOT_ELIGIBLE');
+      expect(rule.status).toBe('FAIL');
+      expect(rule.sources).toContainEqual(rec8);
+      expect(rule.assumptions!.join('')).toContain(
+        locale === 'en'
+          ? 'appropriate safeguards where circumstances make this unreasonable, including for disabled young adults'
+          : '对情况使这一要求不合理者（包括残障青年）有适当保障',
+      );
+      expect(at25.assumptions.join('')).toContain('PD-651');
+      const at24 = assess('1999-11-02');
+      expect(at24.outcome).toBe('LIKELY_ELIGIBLE');
+      expect(pathwayOf(at24).sources).not.toContainEqual(rec8);
+      expect(at24.assumptions.join('')).not.toContain('PD-651');
+    },
+  );
 });
 
 describe('ES-DEPENDANT-PATHWAY: settled principal (PD-063)', () => {

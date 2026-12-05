@@ -17636,6 +17636,10 @@ exports[`ES-OFFICIAL-P31-INDIVIDUAL-E default-locale output is unchanged 1`] = `
             {
               "srcId": "SRC-001",
               "locator": "p31"
+            },
+            {
+              "srcId": "SRC-813",
+              "locator": "Appendix 4, Recommendation 8 Response, p16"
             }
           ],
           "status": "FAIL",
@@ -17643,7 +17647,8 @@ exports[`ES-OFFICIAL-P31-INDIVIDUAL-E default-locale output is unchanged 1`] = `
           "assumptions": [
             "dependant 的路径年限与日期按主申请人在同一申请日的 Earned Settlement 评估结果推出；主申请人自己的规则明细见其本人的结果。",
             "\\"家庭符合定居资格时\\"的年龄按主申请人首次满期之日（2031-04-06）计算，不按实际申请日（PD-060）。",
-            "只按一位主申请人评估，假设另一位家长同时定居或就是主申请人的随行伴侣（PD-061）。"
+            "只按一位主申请人评估，假设另一位家长同时定居或就是主申请人的随行伴侣（PD-061）。",
+            "25 岁及以上一般须独立满足定居要求或转入自己的路线；p30 与 SRC-813 对 Recommendation 8 的回应另说，对情况使这一要求不合理者（包括残障青年）有适当保障，范围与条件未公布，本工具也不采集这类情况（PD-651）。"
           ]
         }
       ],
@@ -17653,7 +17658,8 @@ exports[`ES-OFFICIAL-P31-INDIVIDUAL-E default-locale output is unchanged 1`] = `
         "当前以父母的 dependant 身份持证，即视为\\"保留 child-dependant 身份\\"（retain child-dependant status）；原文未说明认定标准（PD-059）。",
         "dependant 的路径年限与日期按主申请人在同一申请日的 Earned Settlement 评估结果推出；主申请人自己的规则明细见其本人的结果。",
         "\\"家庭符合定居资格时\\"的年龄按主申请人首次满期之日（2031-04-06）计算，不按实际申请日（PD-060）。",
-        "只按一位主申请人评估，假设另一位家长同时定居或就是主申请人的随行伴侣（PD-061）。"
+        "只按一位主申请人评估，假设另一位家长同时定居或就是主申请人的随行伴侣（PD-061）。",
+        "25 岁及以上一般须独立满足定居要求或转入自己的路线；p30 与 SRC-813 对 Recommendation 8 的回应另说，对情况使这一要求不合理者（包括残障青年）有适当保障，范围与条件未公布，本工具也不采集这类情况（PD-651）。"
       ],
       "routeGroup": "CORE_PERMISSION"
     }

@@ -130,6 +130,7 @@ export const esDependantPathway = defineRule(
       'PD-061',
       'PD-062',
       'PD-063',
+      'PD-651',
     ],
   },
   (ctx) => {
@@ -254,7 +255,20 @@ export const esDependantPathway = defineRule(
             `家庭 ${familyEligible} 符合定居资格时已满 ${age} 岁（${es.values.independentAge.value} 岁及以上），不能作为 dependant 随家庭定居；须独立满足某条定居路径的全部强制与资格要求，或转入自己的移民路线。`,
             `Aged ${age} when the family becomes eligible for settlement on ${familyEligible} (${es.values.independentAge.value} or over), so cannot settle with the family as a dependant; they must independently meet every mandatory and qualifying requirement of a settlement pathway, or switch to an immigration route of their own.`,
           ),
-          assumptions,
+          sources: [
+            ...esDependantPathway.meta.sources,
+            {
+              srcId: 'SRC-813',
+              locator: 'Appendix 4, Recommendation 8 Response, p16',
+            },
+          ],
+          assumptions: [
+            ...assumptions,
+            L(
+              `${es.values.independentAge.value} 岁及以上一般须独立满足定居要求或转入自己的路线；p30 与 SRC-813 对 Recommendation 8 的回应另说，对情况使这一要求不合理者（包括残障青年）有适当保障，范围与条件未公布，本工具也不采集这类情况（PD-651）。`,
+              `From ${es.values.independentAge.value}, a young adult is normally expected to qualify independently or move onto a route of their own. p30 and the government response to Recommendation 8 (SRC-813) also refer to appropriate safeguards where circumstances make this unreasonable, including for disabled young adults; their scope and conditions have not been published, and this tool does not collect those circumstances (PD-651).`,
+            ),
+          ],
         };
       }
       if (isAdultOn(timeline, simulationDate)) {
