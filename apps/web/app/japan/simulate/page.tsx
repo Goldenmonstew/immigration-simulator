@@ -303,16 +303,21 @@ function JapanStep({ draft: stored, errors, update: save }: StepProps) {
           : [];
       // The shared answers are recorded for the trip. Records for it that
       // held the edited answer take the same edit, even when a new landing
-      // date no longer matches the route to the trip. A left-out trip has
-      // already dropped an answer the edit replaced.
+      // date no longer matches the route to the trip. A left-out trip drops
+      // the answer the edit replaced, as it does for a route still matching
+      // it, so the route keeps the new answer.
       const previous = travelKey && before?.[travelKey];
       const answer = travelKey && travel?.[travelKey];
-      const synced = <R extends object>(record: R, key?: string) =>
+      const synced = <R extends object>(
+        record: R,
+        key: string | undefined,
+        value: unknown,
+      ) =>
         !key ||
         previous === undefined ||
         (record as Record<string, unknown>)[key] !== previous
           ? record
-          : updateAnswer(record, key, answer);
+          : updateAnswer(record, key, value);
       saveTravel({
         trips: historyTrips.map((trip) =>
           matched.includes(trip)
@@ -321,12 +326,13 @@ function JapanStep({ draft: stored, errors, update: save }: StepProps) {
                   ? withoutHiddenJapanCovidAnswer(draft, trip)
                   : trip,
                 historyKey,
+                residence ? answer : undefined,
               )
             : trip,
         ),
         reentry: records.reentry.map((route) =>
           matched.some((trip) => sameJapanTrip(trip, route))
-            ? synced(route, travelKey)
+            ? synced(route, travelKey, answer)
             : route,
         ),
       });

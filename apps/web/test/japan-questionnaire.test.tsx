@@ -6587,6 +6587,44 @@ test.each(['deemed', 'permit'] as const)(
   },
 );
 
+// A landing entered on the trip without the concession reaches both routes
+// once the history is left out.
+function enteredLandingDraft(departure: 'deemed' | 'permit'): JapanDraft {
+  const base = comparedReturnDraft(departure, true);
+  const other = comparedReturnDraft(departure === 'permit' ? 'deemed' : 'permit', true).reentry[0];
+  return {
+    ...base,
+    reentry: [
+      sameTripRouteDraft(departure).reentry[0],
+      other.route === 'deemed' ? { ...other, declaredIntentAtDeparture: false } : other,
+    ],
+  };
+}
+
+test.each(['deemed', 'permit'] as const)(
+  'Japan editing the landing on a %s trip comparison while the history is left out drops it from the trip',
+  (departure) => {
+    stubLocalStorage();
+    let draft = enteredLandingDraft(departure);
+    const update = (patch: Partial<JapanDraft>) => {
+      draft = { ...draft, ...patch };
+    };
+    const { returned } = draft.trips[0];
+    toggleRoute(draft, update, 'jp-route-pr-general', false);
+    expect(draft.reentry.map((route) => route.newLandingOn)).toEqual([returned, returned]);
+    form({ ...draft, step: 6 }, update);
+    fields.get(`jp-travel-${draft.reentry[1].route}-newLandingOn`)!({
+      target: { value: '2022-03-20' },
+    });
+    draft = { ...draft, step: 0 };
+    // The routes that held the date take the edit; the left-out trip drops
+    // the replaced answer instead of taking a date other than its return.
+    expect(draft.reentry.map((route) => route.newLandingOn)).toEqual(['2022-03-20', '2022-03-20']);
+    expect(draft.trips[0].newLandingOn).toBeUndefined();
+    readBackRouteDraft(draft);
+  },
+);
+
 test('Japan COVID re-entry leaves SRC-805 off a short return on the original permit', () => {
   const departed = '2020-03-01';
   const returned = '2020-06-01';
