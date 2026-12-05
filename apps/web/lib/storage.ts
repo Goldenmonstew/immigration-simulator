@@ -3,7 +3,7 @@ import type { CountryDraft, CountryModule } from './country-module';
 
 import { isStorageQuotaError } from './comparison-storage';
 import { today } from './questionnaire';
-import { encodeDraft, withinSizeLimits } from './share';
+import { linkedResultDraft, withinSizeLimits } from './share';
 
 type DraftModule<D extends CountryDraft> = Pick<
   CountryModule<D, never>,
@@ -15,7 +15,6 @@ type DraftModule<D extends CountryDraft> = Pick<
   | 'restoreStoredDraft'
   | 'storedAnswers'
   | 'activeAnswers'
-  | 'shareAnswers'
   | 'incompleteResultMessage'
 >;
 type StorageCountry = Pick<DraftModule<CountryDraft>, 'id' | 'version'>;
@@ -553,10 +552,20 @@ export function saveDraftFromShare<D extends CountryDraft>(
 ) {
   const previous = draftStorage(country);
   if (!previous.available) return false;
-  // The link edits the local draft itself: save as any edit is saved.
+  // The answers assessed; step and completion are not answers.
+  const answers = (draft: D) =>
+    JSON.stringify({
+      ...(country.activeAnswers?.(draft) ?? draft),
+      step: 0,
+      completed: true,
+    });
+  const linked = hash && linkedResultDraft(country, hash)?.draft;
+  // The link holds the local draft's own answers, as when editing that
+  // draft's result or a link the result page just loaded: save as any edit.
   if (
     previous.draft &&
-    hash === `#draft=${encodeDraft(country, previous.draft)}`
+    linked &&
+    answers(linked) === answers(previous.draft)
   )
     return draftStorage(country, next).available;
   const draftKey = storageKey(country, 'draft');

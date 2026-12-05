@@ -3486,6 +3486,49 @@ test.each(countryLocales)(
   },
 );
 
+// review203-1 risk 2: a link holding the local draft's own answers, such as
+// one the result page has just loaded as the local draft, is edited like
+// that draft; a link with other answers still keeps a backup.
+test.each(countryLocales)(
+  'editing a %s link that holds the local draft’s own answers saves the edit with no backup (%s, review203-1)',
+  (_, locale, { country, finished, questionnaire }) => {
+    language.locale = locale;
+    // The UK result page never loads a link as the local draft.
+    if (country.id === 'uk') draftStorage(country, finished());
+    const shared = '#s=' + encodeDraft(country, finished());
+    const { page, scenarios } = openSavedResult(country, shared);
+    expect(
+      statuses(page).map((children) =>
+        [children].flat().filter((part) => typeof part === 'string').join(''),
+      ),
+    ).toEqual([t(country.id === 'uk' ? 'share.viewing' : 'share.loaded', locale)]);
+    const local = draftStorage(country).draft!;
+    expect(local).toMatchObject({ completed: true });
+    const [edit] = page.find(
+      (element) => element.props.children === t('result.edit', locale),
+    );
+    const href = edit.props.href as string;
+    expect(href.startsWith(countryPath(country.id, 'simulate') + '#s=')).toBe(
+      true,
+    );
+    (edit.props.onNavigate as () => void)();
+    scenarios.unmount();
+    page.unmount();
+    openLink(country, href.slice(href.indexOf('#')));
+    const form = questionnaire();
+    form.settle();
+    expect(statuses(form)).toEqual([t('form.editResult', locale)]);
+    expect(complete(form)).toBe(countryPath(country.id, 'result'));
+    form.unmount();
+    expect(draftStorage(country).draft).toMatchObject({
+      completed: true,
+      simulationDate: local.simulationDate,
+    });
+    expect(storage.has(scenariosKeyOf(country))).toBe(false);
+    expect(storage.get(draftKeyOf(country))).not.toContain('beforeShareCommit');
+  },
+);
+
 // Editing a finished result outside the UK opens the questionnaire through
 // the local draft's own #draft link; that edit replaces the draft as any edit
 // does, as editing a UK result without a link does.
