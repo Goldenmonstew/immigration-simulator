@@ -11,21 +11,10 @@ import {
 import { canadaMachine } from '../../../lib/canada-machine';
 import { canadaModule } from '../../../lib/canada-module';
 import { today } from '../../../lib/dates';
-import type { EditAction, Question } from '../../../lib/machine';
+import type { EditAction } from '../../../lib/machine';
 import form from '../../simulate/form.module.css';
 import styles from '../../japan/simulate/questionnaire.module.css';
 import { MachineQuestions } from './fields';
-
-// A question's id and the ids of the questions inside it.
-function questionIds(question: Question): string[] {
-  const inner =
-    question.type === 'group' || question.type === 'set'
-      ? question.children
-      : question.type === 'list'
-        ? question.rows
-        : [];
-  return [question.id, ...inner.flatMap(questionIds)];
-}
 
 function CanadaStep({
   draft,
@@ -71,8 +60,12 @@ function CanadaStep({
                 {fields}
               </section>
             );
-          const ids = section.questions.flatMap(questionIds);
-          const hasError = Object.keys(errors).some((key) => ids.includes(key));
+          // Errors from the last check keep the section open, also for a
+          // row removed since then.
+          const ids = section.questions.map(({ id }) => id);
+          const hasError = Object.keys(errors).some((key) =>
+            ids.some((id) => key === id || key.startsWith(`${id}-`)),
+          );
           return (
             <details
               key={section.id}
