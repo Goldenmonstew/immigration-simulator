@@ -3566,6 +3566,94 @@ test.each(countryLocales)(
   },
 );
 
+// review203-2 risk 2: an Australian link leaves out a visitor confirmation
+// date the assessment does not use, which the local draft keeps; the answers
+// are compared as a link carries them, so editing the local draft through its
+// own #draft link still makes no backup.
+test.each(['zh-CN', 'en'] as const)(
+  'editing an Australian partner draft through its own #draft link, which leaves out an unused confirmation date, makes no backup (%s, review203-2)',
+  (locale) => {
+    language.locale = locale;
+    const [, au, questionnaire] = shellPages.find(([id]) => id === 'au')!;
+    vi.spyOn(au, 'validateStep').mockReturnValue({});
+    const date = '2026-12-03';
+    draftStorage(au, {
+      ...au.createDraft(),
+      completed: true,
+      simulationDate: date,
+      pathway: 'AU-PARTNER',
+      firstArrival: '2020-01-01',
+      trips: [],
+      locationAtApplication: 'onshore',
+      permissibleOnshoreVisa: true,
+      noFurtherStay: 'waiver-pending',
+      partnerApplication: { stream: 'onshore', lodged: '2026-12-01' },
+      partner: { stream: 'onshore', onshoreStatus: 'substantive' },
+      visas: [
+        {
+          subclass: '601',
+          from: '2026-11-29',
+          visitorApplicationDate: '2026-11-28',
+          visitorWaiver: 'not-waived',
+          visitorWaiverConfirmedOn: [date],
+        },
+      ],
+    } as CountryDraft);
+    type Visas = { visas?: { visitorWaiverConfirmedOn?: string[] }[] };
+    const local = draftStorage(au).draft!;
+    expect((local as Visas).visas?.[0].visitorWaiverConfirmedOn).toEqual([
+      date,
+    ]);
+    const hash = `#draft=${encodeDraft(au, local)}`;
+    expect(
+      (decodeDraft(au, hash.slice('#draft='.length)) as Visas).visas?.[0]
+        .visitorWaiverConfirmedOn ?? [],
+    ).toEqual([]);
+    const { page, scenarios } = openSavedResult(au);
+    const [edit] = page.find(
+      (element) => element.props.children === t('result.edit', locale),
+    );
+    expect(edit.props.href).toBe(countryPath('au', 'simulate') + hash);
+    (edit.props.onNavigate as () => void)();
+    scenarios.unmount();
+    page.unmount();
+    openLink(au, hash);
+    const form = questionnaire();
+    form.settle();
+    expect(complete(form)).toBe(countryPath('au', 'result'));
+    form.unmount();
+    expect(storage.has(scenariosKeyOf(au))).toBe(false);
+    expect(storage.get(draftKeyOf(au))).not.toContain('beforeShareCommit');
+  },
+);
+
+// review203-2 risk 2: a link holding the local draft's answers with its
+// fields written in another order is the same answers.
+test.each(['zh-CN', 'en'] as const)(
+  'a UK #s link with the local draft’s answers in another field order makes no backup (%s, review203-2)',
+  (locale) => {
+    language.locale = locale;
+    draftStorage(uk, otherDraft());
+    const local = draftStorage(uk).draft!;
+    const reordered = Object.fromEntries(
+      Object.entries(local).reverse(),
+    ) as Draft;
+    const encoded = encodeDraft(uk, reordered);
+    expect(encoded).not.toBe(encodeDraft(uk, local));
+    openLink(uk as unknown as AnyCountry, '#s=' + encoded);
+    const form = ukQuestionnaire();
+    form.settle();
+    expect(statuses(form)).toEqual([t('form.editResult', locale)]);
+    expect(complete(form)).toBe(countryPath('uk', 'result'));
+    form.unmount();
+    expect(draftStorage(uk).draft).toMatchObject({
+      completed: true,
+      timeline: local.timeline,
+    });
+    expect(storage.has('uk-immigration-scenarios-v1')).toBe(false);
+  },
+);
+
 // Editing a finished result outside the UK opens the questionnaire through
 // the local draft's own #draft link; that edit replaces the draft as any edit
 // does, as editing a UK result without a link does.

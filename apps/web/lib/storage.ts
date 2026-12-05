@@ -15,6 +15,7 @@ type DraftModule<D extends CountryDraft> = Pick<
   | 'restoreStoredDraft'
   | 'storedAnswers'
   | 'activeAnswers'
+  | 'shareAnswers'
   | 'incompleteResultMessage'
 >;
 type StorageCountry = Pick<DraftModule<CountryDraft>, 'id' | 'version'>;
@@ -563,13 +564,26 @@ export function saveDraftFromShare<D extends CountryDraft>(
 ) {
   const previous = draftStorage(country);
   if (!previous.available) return false;
-  // The answers assessed; step and completion are not answers.
+  // The answers a link carries, as `encodeDraft` takes them, in any field
+  // order; step and completion are not answers.
   const answers = (draft: D) =>
-    JSON.stringify({
-      ...(country.activeAnswers?.(draft) ?? draft),
-      step: 0,
-      completed: true,
-    });
+    JSON.stringify(
+      {
+        ...(country.shareAnswers?.(draft) ??
+          country.activeAnswers?.(draft) ??
+          draft),
+        step: 0,
+        completed: true,
+      },
+      (_, value) =>
+        value && typeof value === 'object' && !Array.isArray(value)
+          ? Object.fromEntries(
+              Object.keys(value)
+                .sort()
+                .map((key) => [key, value[key]]),
+            )
+          : value,
+    );
   const linked = hash && linkedResultDraft(country, hash)?.draft;
   const draftKey = storageKey(country, 'draft');
   const scenariosKey = storageKey(country, 'scenarios');
