@@ -12,7 +12,7 @@ import {
 import { Field } from '../../simulate/field';
 import form from '../../simulate/form.module.css';
 import site from '../../site.module.css';
-import { MAX_DATE } from '../../../lib/questionnaire';
+import { MAX_DATE } from '../../../lib/dates';
 
 type Answers = Record<string, unknown>;
 type Errors = Record<string, TranslationKey>;

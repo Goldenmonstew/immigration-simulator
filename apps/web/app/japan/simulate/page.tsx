@@ -70,7 +70,7 @@ import {
   type JapanField,
 } from '../../../lib/japan-fields';
 import { japanModule } from '../../../lib/japan-module';
-import { today, validDate } from '../../../lib/questionnaire';
+import { today, validDate } from '../../../lib/dates';
 import form from '../../simulate/form.module.css';
 import styles from './questionnaire.module.css';
 import { EvidenceFields, updateAnswer } from './evidence-fields';

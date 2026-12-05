@@ -16,7 +16,7 @@ import {
 } from '../../../lib/spain-whatif';
 import type { WhatIfControlsProps } from '../../../lib/whatif';
 import styles from '../../uk/whatif/whatif.module.css';
-import { MAX_DATE } from '../../../lib/questionnaire';
+import { MAX_DATE } from '../../../lib/dates';
 
 const examHint = 'es-whatif-exam-hint';
 const resourcesHint = 'es-whatif-resources-hint';

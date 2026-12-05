@@ -2,7 +2,7 @@ import type { CountryResult, Locale } from '@uk-immigration/engine';
 import type { CountryDraft, CountryModule } from './country-module';
 
 import { isStorageQuotaError } from './comparison-storage';
-import { today } from './questionnaire';
+import { today } from './dates';
 import { linkedResultDraft, withinSizeLimits } from './share';
 
 type DraftModule<D extends CountryDraft> = Pick<

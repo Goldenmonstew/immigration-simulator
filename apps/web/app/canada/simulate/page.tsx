@@ -24,7 +24,7 @@ import { Field } from '../../simulate/field';
 import form from '../../simulate/form.module.css';
 import styles from '../../japan/simulate/questionnaire.module.css';
 import { CanadaFields } from './fields';
-import { MAX_DATE } from '../../../lib/questionnaire';
+import { MAX_DATE } from '../../../lib/dates';
 
 const sectionHints: Partial<Record<CanadaSectionTitle, TranslationKey>> = {
   trips: 'ca.form.tripsHint',

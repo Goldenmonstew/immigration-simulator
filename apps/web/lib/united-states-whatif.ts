@@ -4,7 +4,7 @@ import type {
 } from '@uk-immigration/engine';
 import { UnitedStatesWhatIfControls } from '../app/united-states/whatif/controls';
 import type { TranslationKey } from '../i18n';
-import { validDate } from './questionnaire';
+import { validDate } from './dates';
 import {
   activeUnitedStatesAnswers,
   invalidUnitedStatesStep,

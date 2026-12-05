@@ -15,7 +15,7 @@ import {
   type CanadaDraftShape,
   type CanadaField,
 } from './canada-fields';
-import { today, validDate } from './questionnaire';
+import { today, validDate } from './dates';
 
 export interface CanadaDraft extends CountryDraft, CanadaDraftShape {}
 type Errors = Record<string, TranslationKey>;

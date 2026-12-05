@@ -30,7 +30,7 @@ import {
   step0Fields,
   type AustraliaField,
 } from './australia-fields';
-import { today, validDate } from './questionnaire';
+import { today, validDate } from './dates';
 
 export interface AustraliaDraft
   extends CountryDraft, Omit<AuFullRequest, 'locale'> {

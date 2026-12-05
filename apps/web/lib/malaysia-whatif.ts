@@ -6,7 +6,7 @@ import {
   validateMalaysiaStep,
   type MalaysiaDraft,
 } from './malaysia-draft';
-import { validDate } from './questionnaire';
+import { validDate } from './dates';
 import type { CountryWhatIf } from './whatif';
 
 export interface MalaysiaWhatIf {
