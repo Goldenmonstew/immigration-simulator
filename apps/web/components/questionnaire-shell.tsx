@@ -12,7 +12,10 @@ import {
 import type { TranslationKey } from '../i18n';
 import { useTranslation } from '../i18n/locale';
 import type { CountryDraft, CountryModule } from '../lib/country-module';
-import { keepFourDigitYears } from '../lib/questionnaire';
+import {
+  keepFourDigitYears,
+  withoutHiddenYearErrors,
+} from '../lib/questionnaire';
 import { countryPath } from '../lib/site-countries';
 import { draftStorage } from '../lib/storage';
 import {
@@ -116,6 +119,7 @@ export function QuestionnaireShell<D extends CountryDraft, K>({
   useEffect(() => {
     heading.current?.focus();
   }, [draft?.step]);
+  useEffect(() => setErrors(withoutHiddenYearErrors), [draft]);
 
   if (!draft)
     return (

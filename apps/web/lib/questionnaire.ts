@@ -742,6 +742,12 @@ export function validDate(value: string): boolean {
 // Date inputs take it as max: some browsers otherwise let the year run longer.
 export const MAX_DATE = '9999-12-31';
 
+const dateInputTypes = ['date', 'month', 'datetime-local'];
+// The type the page gave an input: a browser without month inputs shows one
+// as a text box and reports its type as text.
+const givenType = (input: HTMLInputElement) =>
+  input.getAttribute?.('type') ?? input.type;
+
 // Some browsers still let a date, month or date-and-time input take a year
 // of more than four digits. Each questionnaire form checks those inputs'
 // changes before the field's own handler: such a value is not written, the
@@ -751,8 +757,9 @@ export function keepFourDigitYears(
   event: { target: EventTarget; stopPropagation(): void },
   setErrors: (update: (errors: Errors) => Errors) => void,
 ) {
-  const { type, value, id } = event.target as HTMLInputElement;
-  if (!['date', 'month', 'datetime-local'].includes(type)) return;
+  const input = event.target as HTMLInputElement;
+  const { value, id } = input;
+  if (!dateInputTypes.includes(givenType(input))) return;
   const tooLong = /^\d{5,}-/.test(value);
   if (tooLong) event.stopPropagation();
   setErrors((errors) => {
@@ -762,6 +769,23 @@ export function keepFourDigitYears(
     delete rest[id];
     return rest;
   });
+}
+
+// After each change to the draft, a year message stays only while its date
+// input is still shown and enabled: choosing an alternative, removing the row
+// or leaving the step takes it away.
+export function withoutHiddenYearErrors(errors: Errors): Errors {
+  const hidden = Object.keys(errors).filter((id) => {
+    if (errors[id] !== 'form.yearDigits') return false;
+    const input = document.getElementById(id) as HTMLInputElement | null;
+    return (
+      !input || input.disabled || !dateInputTypes.includes(givenType(input))
+    );
+  });
+  if (!hidden.length) return errors;
+  const rest = { ...errors };
+  for (const id of hidden) delete rest[id];
+  return rest;
 }
 
 export function ukStudentFundsInputErrors(value: object): Errors {

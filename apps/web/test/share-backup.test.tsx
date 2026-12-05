@@ -2917,3 +2917,75 @@ test.each(countryLocales)(
     page.unmount();
   },
 );
+
+// review201-3 risk 1: a browser without month inputs shows the US month
+// question as a text box, but the page still gave it type month.
+test('a month box a browser shows as text is still checked by the type the page gave it (review201-3)', () => {
+  location.pathname = countryPath('us', 'simulate');
+  const page = shellQuestionnaire(us, unitedStatesSteps as never)();
+  page.settle();
+  const id = 'us-admission-visaAtFilingByMonth-0-month';
+  const shownAs = (given: string) => ({
+    type: 'text',
+    getAttribute: (name: string) => (name === 'type' ? given : null),
+    id,
+  });
+  expect(change(page, { ...shownAs('month'), value: '12026-01' })).toBe(true);
+  expect(page.errors()).toEqual({ [id]: 'form.yearDigits' });
+  expect(change(page, { ...shownAs('month'), value: '2026-01' })).toBe(false);
+  expect(page.errors()).toEqual({});
+  // A real text box keeps its free text.
+  expect(change(page, { ...shownAs('text'), value: '12345-01' })).toBe(false);
+  expect(page.errors()).toEqual({});
+  page.unmount();
+});
+
+// review201-3 risk 2: after a change to the draft, a year message stays only
+// while its date input is shown and enabled.
+test.each(noticeCountries.map((entry) => [entry.country.id, entry] as const))(
+  'a %s year message goes once an alternative replaces or disables its input or its row is removed, and stays while the input is shown (review201-3)',
+  (_, { country, questionnaire }) => {
+    location.pathname = countryPath(country.id, 'simulate');
+    const page = questionnaire();
+    page.settle();
+    const elements: Record<string, object | null> = {};
+    vi.spyOn(document, 'getElementById').mockImplementation(
+      (id) => (elements[id] ?? null) as HTMLElement | null,
+    );
+    const dateInput = (disabled = false) => ({
+      type: 'date',
+      getAttribute: () => 'date',
+      disabled,
+    });
+    const [shown, replaced, disabled, removed] = [
+      'shown',
+      'replaced',
+      'disabled',
+      'removed',
+    ].map((name) => `${country.id}-${name}`);
+    for (const id of [shown, replaced, disabled, removed]) {
+      elements[id] = dateInput();
+      expect(change(page, { type: 'date', value: '12026-01-05', id })).toBe(
+        true,
+      );
+    }
+    expect(Object.keys(page.errors())).toEqual([
+      shown,
+      replaced,
+      disabled,
+      removed,
+    ]);
+    // Choosing an alternative: the US shows its select under the field id,
+    // Australia disables the date input; removing a row takes the input away.
+    elements[replaced] = {
+      type: 'select-one',
+      getAttribute: () => null,
+      disabled: false,
+    };
+    elements[disabled] = dateInput(true);
+    elements[removed] = null;
+    page.edit({ simulationDate: '2026-01-05' });
+    expect(page.errors()).toEqual({ [shown]: 'form.yearDigits' });
+    page.unmount();
+  },
+);
