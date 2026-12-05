@@ -1,65 +1,35 @@
 'use client';
 
+import { Fragment } from 'react';
 import type { TranslationKey } from '../../../i18n';
 import { useTranslation } from '../../../i18n/locale';
-import type { CanadaDraft } from '../../../lib/canada-draft';
-import {
-  fieldText,
-  initialPrGoals,
-  taxYearRange,
-  type CanadaField,
-} from '../../../lib/canada-fields';
+import type { EditAction, Option, Question } from '../../../lib/machine';
 import { Field } from '../../simulate/field';
 import form from '../../simulate/form.module.css';
 import site from '../../site.module.css';
-import { MAX_DATE } from '../../../lib/questionnaire';
 
-type Answers = Record<string, unknown>;
+// Renders the questions the Canada machine returns (lib/canada-machine.ts)
+// and hands every edit back to it as an action.
+
 type Errors = Record<string, TranslationKey>;
+type Dispatch = (action: EditAction) => void;
 
-interface FieldsProps {
-  fields: CanadaField[];
-  values: Answers | undefined;
-  id: string;
+interface Props {
   errors: Errors;
-  draft: CanadaDraft;
-  change: (next: Answers | undefined) => void;
+  dispatch: Dispatch;
 }
 
-// Blank answers are removed so the engine reads them as unanswered.
-function withAnswer(record: Answers, name: string, value: unknown) {
-  const next = { ...record, [name]: value };
-  if (value === undefined) delete next[name];
-  return Object.keys(next).length ? next : undefined;
-}
-
-export function CanadaFields(props: FieldsProps) {
-  const record = props.values ?? {};
-  const shown = props.fields.filter(
-    (field) => !field.shownWhen || field.shownWhen(record),
-  );
-  return shown.map((field) => (
-    <Question
-      key={field.name}
-      field={field}
-      value={record[field.name]}
-      id={`${props.id}-${field.name}`}
-      errors={props.errors}
-      draft={props.draft}
-      set={(value) => props.change(withAnswer(record, field.name, value))}
-    />
+export function MachineQuestions({
+  questions,
+  ...props
+}: Props & { questions: Question[] }) {
+  return questions.map((question) => (
+    <MachineQuestion key={question.id} question={question} {...props} />
   ));
 }
 
-interface QuestionProps {
-  field: CanadaField;
-  value: unknown;
-  id: string;
-  errors: Errors;
-  draft: CanadaDraft;
-  set: (value: unknown) => void;
-  label?: string;
-}
+const shownLabel = (question: Question) =>
+  question.label + (question.required ? ' *' : '');
 
 function inputProps(id: string, errors: Errors, hint?: boolean) {
   return {
@@ -77,19 +47,17 @@ function Choice({
   label,
   value,
   options,
-  optionLabel,
   required,
   errors,
   set,
 }: {
   id: string;
   label: string;
-  value: unknown;
-  options: readonly string[];
-  optionLabel: (option: string) => string;
+  value?: string;
+  options: Option[];
   required?: boolean;
   errors: Errors;
-  set: (value: string | undefined) => void;
+  set: (value: string | null) => void;
 }) {
   const { t } = useTranslation();
   return (
@@ -97,13 +65,13 @@ function Choice({
       <select
         {...inputProps(id, errors)}
         required={required}
-        value={String(value ?? '')}
-        onChange={(event) => set(event.target.value || undefined)}
+        value={value ?? ''}
+        onChange={(event) => set(event.target.value || null)}
       >
         <option value="">{t(required ? 'form.choose' : 'form.unknown')}</option>
         {options.map((option) => (
-          <option key={option} value={option}>
-            {optionLabel(option)}
+          <option key={option.value} value={option.value}>
+            {option.label}
           </option>
         ))}
       </select>
@@ -111,147 +79,55 @@ function Choice({
   );
 }
 
-function Question({
-  field,
-  value,
-  id,
-  errors,
-  draft,
-  set,
-  label: shownLabel,
-}: QuestionProps) {
+// Options under their group headings, in order.
+function grouped(options: Option[]) {
+  const groups: { legend?: string; options: Option[] }[] = [];
+  for (const option of options) {
+    const last = groups.at(-1);
+    if (last && last.legend === option.group) last.options.push(option);
+    else groups.push({ legend: option.group, options: [option] });
+  }
+  return groups;
+}
+
+// Existing links and tests address the route boxes as ca-goal-<route>.
+const checkboxId = (id: string, value: string) =>
+  `${id === 'ca-goals' ? 'ca-goal' : id}-${value}`;
+
+function Remove({ label, onClick }: { label: string; onClick: () => void }) {
   const { t } = useTranslation();
-  const label =
-    (shownLabel ?? fieldText(t(`ca.field.${field.label}` as TranslationKey))) +
-    (field.required ? ' *' : '');
-  // An emptied record falls back to `empty`, e.g. {} keeps "applies".
-  const nested = (
-    fields: CanadaField[],
-    record: unknown,
-    key: string,
-    empty?: Answers,
-  ) => (
-    <CanadaFields
-      fields={fields}
-      values={record as Answers | undefined}
-      id={key}
-      errors={errors}
-      draft={draft}
-      change={(next) => set(next ?? empty)}
-    />
+  return (
+    <button type="button" className={form.remove} onClick={onClick}>
+      {t('ca.form.remove')} · {label}
+    </button>
   );
-  switch (field.type) {
+}
+
+function MachineQuestion({
+  question,
+  errors,
+  dispatch,
+}: Props & { question: Question }) {
+  const { t } = useTranslation();
+  const { id } = question;
+  const label = shownLabel(question);
+  const set = (value: string | readonly string[] | null) =>
+    dispatch({ type: 'set', id, value });
+  switch (question.type) {
     case 'boolean':
+    case 'choice':
       return (
         <Choice
           id={id}
           label={label}
-          value={
-            value === true
-              ? 'yes'
-              : value === false
-                ? 'no'
-                : value === 'not-required'
-                  ? value
-                  : ''
-          }
-          options={
-            field.notRequired ? ['yes', 'no', 'not-required'] : ['yes', 'no']
-          }
-          optionLabel={(option) =>
-            option === 'not-required'
-              ? t(`ca.option.${field.label}.not-required` as TranslationKey)
-              : t(option === 'yes' ? 'form.yes' : 'form.no')
-          }
-          required={field.required}
+          value={question.value}
+          options={question.options}
+          required={question.required}
           errors={errors}
-          set={(answer) =>
-            set(
-              answer === undefined || answer === 'not-required'
-                ? answer
-                : answer === 'yes',
-            )
-          }
+          set={set}
         />
       );
-    case 'choice':
-    case 'extension': {
-      const until = field.type === 'extension' && typeof value === 'object';
-      return (
-        <>
-          <Choice
-            id={id}
-            label={label}
-            value={until ? 'until' : value}
-            options={field.options}
-            optionLabel={(option) =>
-              t(`ca.option.${field.set}.${option}` as TranslationKey)
-            }
-            required={field.required}
-            errors={errors}
-            set={(answer) =>
-              set(
-                field.type === 'extension' && answer === 'until'
-                  ? { until: '' }
-                  : answer,
-              )
-            }
-          />
-          {until && (
-            <Field
-              id={`${id}-until`}
-              label={`${t('ca.field.extensionUntil')} *`}
-              error={errors[`${id}-until`]}
-            >
-              <input
-                {...inputProps(`${id}-until`, errors)}
-                type="date"
-                required
-                value={(value as { until: string }).until}
-                onChange={(event) => set({ until: event.target.value })}
-                max={MAX_DATE}
-              />
-            </Field>
-          )}
-        </>
-      );
-    }
-    case 'date':
-    case 'text':
-    case 'number':
-    case 'integer': {
-      const numeric = field.type === 'number' || field.type === 'integer';
-      return (
-        <Field id={id} label={label} error={errors[id]}>
-          <input
-            {...inputProps(id, errors)}
-            type={numeric ? 'number' : field.type}
-            min={numeric ? 0 : undefined}
-            max={
-              numeric ? field.max : field.type === 'date' ? MAX_DATE : undefined
-            }
-            step={numeric ? (field.type === 'integer' ? 1 : 'any') : undefined}
-            required={field.required}
-            value={String(value ?? '')}
-            onChange={(event) => {
-              const text = event.target.value;
-              // Codes and timestamps are compared exactly.
-              set(
-                text.trim() === ''
-                  ? undefined
-                  : numeric
-                    ? Number(text)
-                    : text.trim(),
-              );
-            }}
-          />
-        </Field>
-      );
-    }
-    case 'tuple': {
-      const items = (value ?? Array(field.size).fill(null)) as (
-        number | null
-      )[];
+    case 'multiChoice':
       return (
         <fieldset
           id={id}
@@ -261,222 +137,167 @@ function Question({
           aria-describedby={errors[id] ? `${id}-error` : undefined}
         >
           <legend className={form.legend}>{label}</legend>
-          <p className={form.hint}>{t('ca.form.tupleHint')}</p>
           {errors[id] && (
             <p id={`${id}-error`} className={form.error}>
               {t(errors[id])}
             </p>
           )}
-          {items.map((item, index) => {
-            const key = `${id}-${index}`;
-            return (
-              <Field
-                key={index}
-                id={key}
-                label={t(
-                  field.size === 7
-                    ? (`ca.form.weekday${index}` as TranslationKey)
-                    : 'ca.form.score',
-                ).replace('{n}', String(index + 1))}
-                error={errors[key]}
-              >
-                <input
-                  {...inputProps(key, errors)}
-                  type="number"
-                  min={0}
-                  max={field.max}
-                  step="any"
-                  value={item ?? ''}
-                  onChange={(event) => {
-                    const next = items.map((old, i) =>
-                      i === index
-                        ? event.target.value
-                          ? Number(event.target.value)
-                          : null
-                        : old,
-                    );
-                    set(
-                      next.every((entry) => entry === null) ? undefined : next,
-                    );
-                  }}
-                />
-              </Field>
+          {grouped(question.options).map(({ legend, options }, index) => {
+            const boxes = (
+              <div className={form.checkboxes}>
+                {options.map((option) => (
+                  <label key={option.value}>
+                    <input
+                      type="checkbox"
+                      id={checkboxId(id, option.value)}
+                      checked={question.value.includes(option.value)}
+                      onChange={(event) =>
+                        set(
+                          event.target.checked
+                            ? [...question.value, option.value]
+                            : question.value.filter(
+                                (value) => value !== option.value,
+                              ),
+                        )
+                      }
+                    />
+                    {option.label}
+                  </label>
+                ))}
+              </div>
+            );
+            return legend ? (
+              <fieldset key={legend} className={form.fieldset}>
+                <legend className={form.legend}>{legend}</legend>
+                {boxes}
+              </fieldset>
+            ) : (
+              <Fragment key={index}>{boxes}</Fragment>
             );
           })}
         </fieldset>
       );
-    }
-    case 'taxYears': {
-      const answers = (value ?? {}) as Record<string, string>;
+    case 'date':
+    case 'text':
+    case 'number': {
+      const numeric = question.type === 'number';
       return (
-        <fieldset className={form.fieldset}>
-          <legend className={form.legend}>{t('ca.section.taxYears')}</legend>
-          {taxYearRange(draft).map((year) => (
-            <Choice
-              key={year}
-              id={`${id}-${year}`}
-              label={t('ca.field.taxYears').replace('{year}', String(year))}
-              value={answers[year]}
-              options={['filed', 'not-required', 'not-filed', 'uncertain']}
-              optionLabel={(option) =>
-                t(`ca.option.taxAnswer.${option}` as TranslationKey)
-              }
-              errors={errors}
-              set={(answer) => set(withAnswer(answers, String(year), answer))}
-            />
-          ))}
-        </fieldset>
+        <Field id={id} label={label} hint={question.hint} error={errors[id]}>
+          <input
+            {...inputProps(id, errors, !!question.hint)}
+            type={question.type}
+            min={numeric ? question.min : undefined}
+            max={question.type === 'text' ? undefined : question.max}
+            step={numeric ? (question.integer ? 1 : 'any') : undefined}
+            required={question.required}
+            value={String(question.value ?? '')}
+            onChange={(event) => set(event.target.value)}
+          />
+        </Field>
       );
     }
-    case 'group': {
-      const applies = value !== undefined && value !== false;
+    case 'set':
+      return (
+        <fieldset
+          id={id}
+          className={form.fieldset}
+          tabIndex={-1}
+          aria-invalid={errors[id] ? true : undefined}
+          aria-describedby={errors[id] ? `${id}-error` : undefined}
+        >
+          <legend className={form.legend}>{label}</legend>
+          {question.hint && <p className={form.hint}>{question.hint}</p>}
+          {errors[id] && (
+            <p id={`${id}-error`} className={form.error}>
+              {t(errors[id])}
+            </p>
+          )}
+          <MachineQuestions
+            questions={question.children}
+            errors={errors}
+            dispatch={dispatch}
+          />
+        </fieldset>
+      );
+    case 'group':
       return (
         <fieldset className={form.entry}>
           <legend>{label}</legend>
-          {field.allowFalse && (
+          {question.options && (
             <Choice
               id={id}
               label={label}
-              value={value === false ? 'no' : applies ? 'yes' : ''}
-              options={['no', 'yes']}
-              optionLabel={(option) =>
-                t(
-                  option === 'yes'
-                    ? 'ca.form.applies'
-                    : 'ca.form.notApplicable',
-                )
-              }
+              value={question.value}
+              options={question.options}
               errors={errors}
-              set={(answer) =>
-                set(answer === 'no' ? false : answer === 'yes' ? {} : undefined)
-              }
+              set={(option) => dispatch({ type: 'switchGroup', id, option })}
             />
           )}
-          {(!field.allowFalse || applies) && (
-            <>
-              {field.fields.some((child) => child.required) && (
-                <p className={form.hint}>{t('ca.form.optionalGroup')}</p>
-              )}
-              {nested(
-                field.fields,
-                applies ? value : undefined,
-                id,
-                field.allowFalse ? {} : undefined,
-              )}
-            </>
-          )}
+          {question.hint && <p className={form.hint}>{question.hint}</p>}
+          <MachineQuestions
+            questions={question.children}
+            errors={errors}
+            dispatch={dispatch}
+          />
         </fieldset>
       );
-    }
     case 'list':
-    case 'dates': {
-      const rows = (value ?? []) as unknown[];
-      const remove = (index: number) =>
-        set(
-          rows.length === 1
-            ? undefined
-            : rows.filter((_, other) => other !== index),
-        );
-      const replace = (index: number, row: unknown) =>
-        set(rows.map((old, other) => (other === index ? row : old)));
       return (
         <fieldset className={form.fieldset}>
           <legend className={form.legend}>{label}</legend>
-          {rows.map((row, index) => {
-            const key = `${id}-${index}`;
-            const name = `${label} ${index + 1}`;
-            return field.type === 'list' ? (
-              <fieldset key={index} className={form.entry}>
-                <legend>{name}</legend>
-                <CanadaFields
-                  fields={field.fields}
-                  values={row as Answers}
-                  id={key}
+          {question.rows.map((row) => {
+            const remove = () => dispatch({ type: 'removeRow', id: row.id });
+            return row.type === 'group' ? (
+              <fieldset key={row.id} className={form.entry}>
+                <legend>{row.label}</legend>
+                <MachineQuestions
+                  questions={row.children}
                   errors={errors}
-                  draft={draft}
-                  change={(next) => replace(index, next ?? {})}
+                  dispatch={dispatch}
                 />
-                <button
-                  type="button"
-                  className={form.remove}
-                  onClick={() => remove(index)}
-                >
-                  {t('ca.form.remove')} · {name}
-                </button>
+                <Remove label={row.label} onClick={remove} />
               </fieldset>
             ) : (
-              <div key={index}>
-                <Field id={key} label={name} error={errors[key]}>
-                  <input
-                    {...inputProps(key, errors)}
-                    type="date"
-                    value={row as string}
-                    onChange={(event) => replace(index, event.target.value)}
-                    max={MAX_DATE}
-                  />
-                </Field>
-                <button
-                  type="button"
-                  className={form.remove}
-                  onClick={() => remove(index)}
-                >
-                  {t('ca.form.remove')} · {name}
-                </button>
+              <div key={row.id}>
+                <MachineQuestion
+                  question={row}
+                  errors={errors}
+                  dispatch={dispatch}
+                />
+                <Remove label={row.label} onClick={remove} />
               </div>
             );
           })}
-          {Array.isArray(value) && !rows.length && (
-            <p>{t('ca.form.emptyConfirmed')}</p>
-          )}
+          {question.state === 'none' && <p>{t('ca.form.emptyConfirmed')}</p>}
           <div className={site.actions}>
             <button
               type="button"
               className={site.secondary}
-              onClick={() => set([...rows, field.type === 'list' ? {} : ''])}
+              onClick={() => dispatch({ type: 'addRow', id })}
             >
               {t('ca.form.add')} · {label}
             </button>
-            {!rows.length && !(field.type === 'list' && field.nonEmpty) && (
+            {!question.rows.length && question.canConfirmNone && (
               <button
                 type="button"
                 className={form.copyRow}
-                onClick={() => set(value === undefined ? [] : undefined)}
+                onClick={() =>
+                  dispatch({
+                    type: 'confirmNone',
+                    id,
+                    none: question.state !== 'none',
+                  })
+                }
               >
                 {t(
-                  value === undefined
-                    ? 'ca.form.noRecords'
-                    : 'ca.form.resetRecords',
+                  question.state === 'none'
+                    ? 'ca.form.resetRecords'
+                    : 'ca.form.noRecords',
                 )}
               </button>
             )}
           </div>
         </fieldset>
       );
-    }
-    case 'routes': {
-      const answers = (value ?? {}) as Answers;
-      const routes = initialPrGoals.filter((goal) =>
-        draft.goals.includes(goal),
-      );
-      return routes.map((route) => {
-        const routeLabel = t(`ca.goal.${route}`);
-        return (
-          <Question
-            key={route}
-            field={field.field}
-            value={answers[route]}
-            id={`${id}-${route}`}
-            errors={errors}
-            draft={draft}
-            label={
-              field.field.type === 'group'
-                ? routeLabel
-                : `${fieldText(t(`ca.field.${field.label}` as TranslationKey))} · ${routeLabel}`
-            }
-            set={(answer) => set(withAnswer(answers, route, answer))}
-          />
-        );
-      });
-    }
   }
 }

@@ -5,7 +5,6 @@ import { beforeAll, expect, test, vi } from 'vitest';
 import AustraliaSimulatePage from '../app/australia/simulate/page';
 import { EvidenceFields as AustraliaFields } from '../app/australia/simulate/evidence-fields';
 import CanadaSimulatePage from '../app/canada/simulate/page';
-import { CanadaFields } from '../app/canada/simulate/fields';
 import GermanySimulatePage from '../app/germany/simulate/page';
 import GreeceSimulatePage from '../app/greece/simulate/page';
 import IrelandSimulatePage from '../app/ireland/simulate/page';
@@ -232,29 +231,19 @@ test('the date inputs only some answers bring up also stop at a four-digit year 
       'au-confirmed au-status',
     ],
     [
-      render(
-        <CanadaFields
-          {...none}
-          fields={
-            [
-              {
-                name: 'extension',
-                label: 'simulationDate',
-                type: 'extension',
-                options: ['until'],
-                set: 'extension',
-              },
-              { name: 'rows', label: 'simulationDate', type: 'dates' },
-            ] as never
-          }
-          values={{ extension: { until: '' }, rows: [''] }}
-          id="ca"
-          draft={country('ca').module.createDraft() as never}
-          change={() => {}}
-        />,
-      ),
+      // An extension until a date and a row of dates (convictions).
+      questionnaireSteps(CanadaSimulatePage, {
+        ...country('ca').module.createDraft(),
+        goals: ['CA-CITIZENSHIP', 'CA-PNP'],
+        answers: {
+          federal: {
+            principal: { exam: { instructionExtension: { until: '' } } },
+          },
+          residence: { history: { convictions: [''] } },
+        },
+      } as CountryDraft).join(''),
       'date',
-      'ca-extension-until ca-rows-0',
+      'ca-federal-principal-exam-instructionExtension-until ca-residence-history-convictions-0',
     ],
     [
       render(

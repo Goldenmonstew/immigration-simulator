@@ -15,22 +15,39 @@ import {
   type CanadaDraftShape,
   type CanadaField,
 } from './canada-fields';
-import { today, validDate } from './questionnaire';
+import { today, validDate } from './dates';
+import type { Restored } from './machine';
 
-export interface CanadaDraft extends CountryDraft, CanadaDraftShape {}
+export interface CanadaDraft extends CountryDraft, CanadaDraftShape {
+  /** Routes a scoped draft is locked to; its goals are always these. */
+  scope?: CaFullPathwayId[];
+}
 type Errors = Record<string, TranslationKey>;
 type Answers = Record<string, unknown>;
 
 export const CANADA_DRAFT_VERSION = 1;
 
-export function createCanadaDraft(): CanadaDraft {
+// Goals in questionnaire order, or undefined if any is not a Canadian route.
+export function canadaGoalList(value: unknown) {
+  if (!Array.isArray(value)) return undefined;
+  const goals = canadaGoals.filter((goal) => value.includes(goal));
+  return goals.length === new Set(value).size ? goals : undefined;
+}
+
+export function createCanadaDraft(
+  date = today(),
+  scope?: readonly CaFullPathwayId[],
+): CanadaDraft {
+  const goals = scope && canadaGoalList(scope);
+  if (scope && !goals?.length) throw new Error('Invalid Canada scope');
   return {
     version: CANADA_DRAFT_VERSION,
     step: 0,
     completed: false,
-    simulationDate: today(),
-    goals: [],
+    simulationDate: date,
+    goals: goals ?? [],
     answers: {},
+    ...(goals && { scope: goals }),
   };
 }
 
@@ -69,16 +86,28 @@ function activeRecord(fields: CanadaField[], record: Answers, goals: string[]) {
   return active;
 }
 
-function activeValue(field: CanadaField, value: unknown, goals: string[]) {
-  if (field.type === 'group' && isRecord(value))
-    return activeRecord(field.fields, value, goals);
+function activeValue(
+  field: CanadaField,
+  value: unknown,
+  goals: string[],
+): unknown {
+  if (field.type === 'group' && isRecord(value)) {
+    const record = activeRecord(field.fields, value, goals);
+    // A group left with only hidden answers is unanswered; for a group that
+    // may not apply, an empty record still means it applies.
+    return field.allowFalse || Object.keys(record).length ? record : undefined;
+  }
   if (field.type === 'list' && Array.isArray(value))
     return value.map((row: Answers) => activeRecord(field.fields, row, goals));
   if (field.type === 'routes' && isRecord(value)) {
     const routes: Answers = {};
-    for (const route of goals)
-      if (value[route] !== undefined)
-        routes[route] = activeValue(field.field, value[route], goals);
+    for (const route of goals) {
+      const answer =
+        value[route] === undefined
+          ? undefined
+          : activeValue(field.field, value[route], goals);
+      if (answer !== undefined) routes[route] = answer;
+    }
     return Object.keys(routes).length ? routes : undefined;
   }
   return value;
@@ -104,10 +133,10 @@ export function activeCanadaAnswers(draft: CanadaDraft): CanadaDraft {
     const kept = Object.fromEntries(
       Object.entries(taxYears).filter(([year]) => shown.includes(year)),
     );
-    answers = withAnswersAt(answers, ['residence'], {
-      ...answersAt(answers, ['residence']),
-      taxYears: Object.keys(kept).length ? kept : undefined,
-    });
+    const residence: Answers = { ...answersAt(answers, ['residence']) };
+    if (Object.keys(kept).length) residence.taxYears = kept;
+    else delete residence.taxYears;
+    answers = withAnswersAt(answers, ['residence'], residence);
   }
   return { ...draft, answers };
 }
@@ -138,7 +167,7 @@ export function withAnswersAt<T extends object>(
 
 export const sectionId = (path: string[]) => ['ca', ...path].join('-');
 
-function isRecord(value: unknown): value is Answers {
+export function isRecord(value: unknown): value is Answers {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
@@ -250,9 +279,10 @@ function checkFields(
   }
 }
 
-export function validateCanadaStep(draft: CanadaDraft): Errors {
+// A step the draft does not show has nothing to check.
+export function canadaStepErrors(draft: CanadaDraft, stepNumber: number) {
   const errors: Errors = {};
-  const step = canadaSteps.find((item) => item.step === draft.step);
+  const step = canadaStepsFor(draft).find((item) => item.step === stepNumber);
   if (!step) return errors;
   if (step.step === 0) {
     if (!validDate(draft.simulationDate))
@@ -270,104 +300,170 @@ export function validateCanadaStep(draft: CanadaDraft): Errors {
   return errors;
 }
 
-// Share links and stored drafts are external input: keep only typed answers.
-function invalid(): never {
-  throw new Error('Invalid Canada answer');
-}
+export const validateCanadaStep = (draft: CanadaDraft) =>
+  canadaStepErrors(draft, draft.step);
 
-function cleanField(field: CanadaField, value: unknown): unknown {
+// Share links and stored drafts are external input: keep only typed answers.
+// A strict read rejects the draft at the first malformed answer. A lenient
+// read (drafts the iOS app stored) drops that answer and lists its id; a
+// record, list or set whose every answer was dropped is left unanswered.
+interface Reader {
+  reject(id: string): undefined;
+  dropped: Set<string>;
+}
+const strict: Reader = {
+  reject() {
+    throw new Error('Invalid Canada answer');
+  },
+  dropped: new Set(),
+};
+
+export const taxAnswers = ['filed', 'not-required', 'not-filed', 'uncertain'];
+
+// Kept only if something is left, or nothing was given.
+const leftOrBlank = <T extends object>(kept: T, given: object) =>
+  Object.keys(kept).length || !Object.keys(given).length ? kept : undefined;
+
+function cleanField(
+  field: CanadaField,
+  value: unknown,
+  id: string,
+  read: Reader,
+): unknown {
   if (value === undefined) return undefined;
   switch (field.type) {
     case 'boolean':
       return typeof value === 'boolean' ||
         (field.notRequired && value === 'not-required')
         ? value
-        : invalid();
+        : read.reject(id);
     case 'date':
     case 'text':
-      return typeof value === 'string' ? value : invalid();
+      return typeof value === 'string' ? value : read.reject(id);
     case 'number':
     case 'integer':
       return typeof value === 'number' && Number.isFinite(value)
         ? value
-        : invalid();
+        : read.reject(id);
     case 'choice':
-      return field.options.includes(value as string) ? value : invalid();
+      return field.options.includes(value as string) ? value : read.reject(id);
     case 'extension':
       if (isRecord(value) && typeof value.until === 'string')
         return { until: value.until };
       return value !== 'until' && field.options.includes(value as string)
         ? value
-        : invalid();
+        : read.reject(id);
     case 'tuple':
       if (
         !Array.isArray(value) ||
         value.length !== field.size ||
-        !value.every((item) => item === null || typeof item === 'number')
-      )
-        invalid();
-      return blankTuple(field, value) ? undefined : value;
-    case 'dates':
-      return Array.isArray(value) &&
-        value.every((item) => typeof item === 'string')
-        ? value
-        : invalid();
-    case 'taxYears':
-      if (!isRecord(value)) invalid();
-      for (const [year, answer] of Object.entries(value))
-        if (
-          !/^\d{4}$/.test(year) ||
-          !['filed', 'not-required', 'not-filed', 'uncertain'].includes(
-            answer as string,
-          )
+        !value.every(
+          (item) =>
+            item === null ||
+            (typeof item === 'number' && Number.isFinite(item)),
         )
-          invalid();
-      return value;
-    case 'group':
+      )
+        return read.reject(id);
+      return blankTuple(field, value) ? undefined : value;
+    case 'dates': {
+      if (!Array.isArray(value)) return read.reject(id);
+      const dates = value.filter(
+        (item, index) =>
+          typeof item === 'string' || read.reject(`${id}-${index}`),
+      );
+      return leftOrBlank(dates, value);
+    }
+    case 'taxYears': {
+      if (!isRecord(value)) return read.reject(id);
+      const years: Answers = {};
+      for (const [year, answer] of Object.entries(value))
+        if (/^\d{4}$/.test(year) && taxAnswers.includes(answer as string))
+          years[year] = answer;
+        else read.reject(`${id}-${year}`);
+      return leftOrBlank(years, value);
+    }
+    case 'group': {
       if (value === false && field.allowFalse) return false;
-      return cleanRecord(field.fields, value);
-    case 'list':
-      if (!Array.isArray(value)) invalid();
-      return field.nonEmpty && !value.length
-        ? undefined
-        : value.map((row) => cleanRecord(field.fields, row));
+      const dropped = read.dropped.size;
+      const record = cleanRecord(field.fields, value, id, read);
+      // Details dropped from a group that applies leave it applying.
+      return field.allowFalse || read.dropped.size === dropped
+        ? record
+        : record && leftOrBlank(record, value as Answers);
+    }
+    case 'list': {
+      if (!Array.isArray(value)) return read.reject(id);
+      if (field.nonEmpty && !value.length) return undefined;
+      const rows: Answers[] = [];
+      value.forEach((row, index) => {
+        const cleaned = cleanRecord(field.fields, row, `${id}-${index}`, read);
+        if (cleaned) rows.push(cleaned);
+      });
+      // Rows that could not be read are not a confirmation of none.
+      return leftOrBlank(rows, value);
+    }
     case 'routes': {
-      if (!isRecord(value)) invalid();
+      if (!isRecord(value)) return read.reject(id);
       const routes: Answers = {};
       for (const [route, answer] of Object.entries(value)) {
-        if (!(initialPrGoals as readonly string[]).includes(route)) invalid();
-        const cleaned = cleanField(field.field, answer);
+        if (!(initialPrGoals as readonly string[]).includes(route)) {
+          read.reject(`${id}-${route}`);
+          continue;
+        }
+        const cleaned = cleanField(field.field, answer, `${id}-${route}`, read);
         if (cleaned !== undefined) routes[route] = cleaned;
       }
-      return routes;
+      return leftOrBlank(routes, value);
     }
   }
 }
 
-function cleanRecord(fields: CanadaField[], value: unknown): Answers {
-  if (!isRecord(value)) invalid();
+function cleanRecord(
+  fields: CanadaField[],
+  value: unknown,
+  id: string,
+  read: Reader,
+): Answers | undefined {
+  if (!isRecord(value)) return read.reject(id);
   const record: Answers = {};
   for (const field of fields) {
-    const cleaned = cleanField(field, value[field.name]);
+    const cleaned = cleanField(
+      field,
+      value[field.name],
+      `${id}-${field.name}`,
+      read,
+    );
     if (cleaned !== undefined) record[field.name] = cleaned;
   }
   return record;
 }
 
-function cleanAnswers(value: unknown): CanadaDraft['answers'] {
-  if (!isRecord(value)) invalid();
+function cleanAnswers(value: Answers, read: Reader): CanadaDraft['answers'] {
   let answers: Answers = {};
   for (const step of canadaSteps)
     for (const section of step.sections) {
       const source = answersAt(value, section.path);
       if (source === undefined) continue;
+      const cleaned = cleanRecord(
+        section.fields,
+        source,
+        sectionId(section.path),
+        read,
+      );
+      if (!cleaned) continue;
       answers = withAnswersAt(answers, section.path, {
         ...answersAt(answers, section.path),
-        ...cleanRecord(section.fields, source),
+        ...cleaned,
       });
     }
   return answers;
 }
+
+// A finished draft must still pass every step it shows.
+const failsStep = (draft: CanadaDraft) =>
+  canadaStepsFor(draft).some(
+    ({ step }) => Object.keys(canadaStepErrors(draft, step)).length > 0,
+  );
 
 export function decodeCanadaDraft(value: unknown): CanadaDraft | undefined {
   if (
@@ -376,13 +472,14 @@ export function decodeCanadaDraft(value: unknown): CanadaDraft | undefined {
     !canadaSteps.some(({ step }) => step === value.step) ||
     typeof value.completed !== 'boolean' ||
     typeof value.simulationDate !== 'string' ||
-    !Array.isArray(value.goals) ||
-    value.goals.some((goal) => !canadaGoals.includes(goal as CaFullPathwayId))
+    !isRecord(value.answers)
   )
     return undefined;
+  const goals = canadaGoalList(value.goals);
+  if (!goals) return undefined;
   let answers: CanadaDraft['answers'];
   try {
-    answers = cleanAnswers(value.answers);
+    answers = cleanAnswers(value.answers, strict);
   } catch {
     return undefined;
   }
@@ -391,19 +488,69 @@ export function decodeCanadaDraft(value: unknown): CanadaDraft | undefined {
     step: value.step as number,
     completed: value.completed,
     simulationDate: value.simulationDate,
-    goals: canadaGoals.filter((goal) =>
-      (value.goals as string[]).includes(goal),
-    ),
+    goals,
     answers,
   };
-  // A finished draft must still pass every step it shows.
+  return draft.completed && failsStep(draft) ? undefined : draft;
+}
+
+const sameGoals = (a: readonly string[], b: readonly string[]) =>
+  a.length === b.length && a.every((goal, index) => goal === b[index]);
+
+/**
+ * Read a draft the iOS app stored. Unlike share links, it keeps its scope.
+ * Answers that no longer fit are dropped and listed, and a finished draft
+ * that fails a step is reopened. Nothing is restored from another version,
+ * an invalid scope or answers that are not a record.
+ */
+export function restoreCanadaDraft(
+  value: unknown,
+  date: string,
+): Restored<CanadaDraft> {
+  const scope =
+    isRecord(value) && value.scope !== undefined
+      ? canadaGoalList(value.scope)
+      : undefined;
   if (
-    draft.completed &&
-    canadaStepsFor(draft).some(
-      ({ step }) =>
-        Object.keys(validateCanadaStep({ ...draft, step })).length > 0,
-    )
+    !isRecord(value) ||
+    value.version !== CANADA_DRAFT_VERSION ||
+    !isRecord(value.answers) ||
+    (value.scope !== undefined && !scope?.length)
   )
-    return undefined;
-  return draft;
+    return { status: 'unreadable', dropped: [] };
+  const scoped = (draft: CanadaDraft) => ({
+    ...draft,
+    ...(scope && { goals: scope, scope }),
+  });
+  const intact = decodeCanadaDraft(value);
+  if (intact && (!scope || sameGoals(intact.goals, scope)))
+    return { status: 'intact', draft: scoped(intact), dropped: [] };
+  const read: Reader = {
+    dropped: new Set(),
+    reject(id) {
+      this.dropped.add(id);
+      return undefined;
+    },
+  };
+  const listed = canadaGoalList(value.goals);
+  if (!listed || (scope && !sameGoals(listed, scope))) read.reject('ca-goals');
+  const draft = scoped({
+    version: CANADA_DRAFT_VERSION,
+    step: canadaSteps.some(({ step }) => step === value.step)
+      ? (value.step as number)
+      : 0,
+    completed: value.completed === true,
+    simulationDate:
+      typeof value.simulationDate === 'string'
+        ? value.simulationDate
+        : (read.reject('ca-simulationDate') ?? date),
+    goals:
+      listed ??
+      canadaGoals.filter(
+        (goal) => Array.isArray(value.goals) && value.goals.includes(goal),
+      ),
+    answers: cleanAnswers(value.answers, read),
+  });
+  if (draft.completed && failsStep(draft)) draft.completed = false;
+  return { status: 'partial', draft, dropped: [...read.dropped] };
 }

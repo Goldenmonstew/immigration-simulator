@@ -1,5 +1,5 @@
 import { earnedSettlement2026_11 as es } from '@uk-immigration/policy-data';
-import type { RouteGroup } from '@uk-immigration/policy-data';
+import type { RouteGroup, SourceRef } from '@uk-immigration/policy-data';
 import { addYears, fullYears } from '../dates';
 import { episodeOn, restartAfterAbsences, settledBy } from '../residence';
 import { defineRule, textFor } from '../rule';
@@ -104,6 +104,11 @@ export function esDependantSettlement(
   };
 }
 
+const RESPONSE_REC_8: SourceRef = {
+  srcId: 'SRC-813',
+  locator: 'Appendix 4, Recommendation 8 Response, p16',
+};
+
 const principalAssumption = (L: Lang) =>
   L(
     'dependant 的路径年限与日期按主申请人在同一申请日的 Earned Settlement 评估结果推出；主申请人自己的规则明细见其本人的结果。',
@@ -130,6 +135,7 @@ export const esDependantPathway = defineRule(
       'PD-061',
       'PD-062',
       'PD-063',
+      'PD-651',
     ],
   },
   (ctx) => {
@@ -202,6 +208,8 @@ export const esDependantPathway = defineRule(
     const { years, start, familyEligible, joinedLater, pendingDetails } =
       settlement;
     const assumptions = [principalAssumption(L)];
+    // Pending details from the age on the application date (PD-060, PD-651).
+    const ageDetails: string[] = [];
     let explanation: string;
     if (episode.dependantOf === 'PARTNER') {
       assumptions.push(
@@ -247,17 +255,53 @@ export const esDependantPathway = defineRule(
           ),
         );
       }
-      if (age >= es.values.independentAge.value) {
-        return {
-          status: 'FAIL',
-          explanation: L(
-            `家庭 ${familyEligible} 符合定居资格时已满 ${age} 岁（${es.values.independentAge.value} 岁及以上），不能作为 dependant 随家庭定居；须独立满足某条定居路径的全部强制与资格要求，或转入自己的移民路线。`,
-            `Aged ${age} when the family becomes eligible for settlement on ${familyEligible} (${es.values.independentAge.value} or over), so cannot settle with the family as a dependant; they must independently meet every mandatory and qualifying requirement of a settlement pathway, or switch to an immigration route of their own.`,
-          ),
-          assumptions,
-        };
-      }
-      if (isAdultOn(timeline, simulationDate)) {
+      const independentAge = es.values.independentAge.value;
+      // SRC-813 Recommendation 8 Response (p16): "From the age of 25, those
+      // who have not settled with their family". By the application date the
+      // child may already be over the age, unlike on the family's date (PD-060).
+      // The public funds and breach checks below still apply (review205-2,
+      // review205-3).
+      const ageNow = fullYears(timeline.dateOfBirth, simulationDate);
+      if (age >= independentAge) {
+        explanation = L(
+          `家庭 ${familyEligible} 符合定居资格时已满 ${age} 岁（${independentAge} 岁及以上），不能作为 dependant 随家庭定居；须独立满足某条定居路径的全部强制与资格要求，或转入自己的移民路线。`,
+          `Aged ${age} when the family becomes eligible for settlement on ${familyEligible} (${independentAge} or over), so cannot settle with the family as a dependant; they must independently meet every mandatory and qualifying requirement of a settlement pathway, or switch to an immigration route of their own.`,
+        );
+        // A declared health condition is the kind of circumstance the
+        // safeguards may cover (SRC-813 Recommendation 8 Response, p16).
+        if (!timeline.earningsExemptHealth) {
+          return {
+            status: 'FAIL',
+            explanation,
+            sources: [...esDependantPathway.meta.sources, RESPONSE_REC_8],
+            assumptions: [
+              ...assumptions,
+              L(
+                `${independentAge} 岁及以上一般须独立满足定居要求或转入自己的路线；p30 与 SRC-813 对 Recommendation 8 的回应另说，对情况使这一要求不合理者（包括残障青年）有适当保障，范围与条件未公布。未申报身心状况豁免时按一般规则判断，问卷不采集其他相关情况（PD-651）。`,
+                `From ${independentAge}, a young adult is normally expected to qualify independently or move onto a route of their own. p30 and the government response to Recommendation 8 (SRC-813) also refer to appropriate safeguards where circumstances make this unreasonable, including for disabled young adults; their scope and conditions have not been published. Without a declared health exemption the general rule is applied, and the questionnaire does not collect other such circumstances (PD-651).`,
+              ),
+            ],
+          };
+        }
+        explanation += L(
+          `已申报因身心状况无法满足最低收入要求。p30 与 SRC-813 对 Recommendation 8 的回应说，对情况使这一要求不合理者（包括残障青年）有适当保障，范围与条件未公布（PD-651）。`,
+          ` A physical or mental condition that prevents meeting the minimum earnings requirement has been declared. p30 and the government response to Recommendation 8 (SRC-813) refer to appropriate safeguards where circumstances make this unreasonable, including for disabled young adults; their scope and conditions have not been published (PD-651).`,
+        );
+        ageDetails.push('PD-651');
+      } else if (ageNow >= independentAge) {
+        explanation = L(
+          `家庭 ${familyEligible} 符合定居资格时 ${age} 岁，未满 ${independentAge} 岁；申请日 ${simulationDate} 已满 ${ageNow} 岁，家庭尚未定居。本工具按家庭首次符合资格日计算年龄（PD-060），但 SRC-813 对 Recommendation 8 的回应写"从 ${independentAge} 岁起，未随家庭定居者"一般须独立申请；按申请日计算则不能随家庭定居，原文未说明按哪一天。`,
+          `Aged ${age} when the family becomes eligible for settlement on ${familyEligible}, under ${independentAge}, but ${ageNow} on the application date of ${simulationDate}, with the family not yet settled. This tool takes the age on the family’s first eligible date (PD-060), while the government response to Recommendation 8 (SRC-813) says that “from the age of ${independentAge}, those who have not settled with their family” are normally expected to qualify independently. Taken on the application date, they could not settle with the family; the response does not say which date applies.`,
+        );
+        ageDetails.push('PD-060');
+        if (timeline.earningsExemptHealth) {
+          explanation += L(
+            `已申报因身心状况无法满足最低收入要求，按申请日年龄判断时，p30 与 SRC-813 对 Recommendation 8 的回应所说的保障范围也未公布（PD-651）。`,
+            ` A physical or mental condition that prevents meeting the minimum earnings requirement has been declared; if the age on the application date applies, the safeguards in p30 and the government response to Recommendation 8 (SRC-813) have not been published either (PD-651).`,
+          );
+          ageDetails.push('PD-651');
+        }
+      } else if (isAdultOn(timeline, simulationDate)) {
         explanation = L(
           `${es.values.adultAge.value} 至 ${es.values.independentAge.value - 1} 岁保留 child-dependant 身份，随家庭定居（主申请人 ${years} 年路径，${familyEligible} 满期）；须满足成人强制要求（犯罪记录、政府债务、B2 英语、Life in the UK），不需个人收入。`,
           `Aged ${es.values.adultAge.value} to ${es.values.independentAge.value - 1} and retaining child-dependant status, so settles with the family (principal applicant’s ${years}-year pathway, completed on ${familyEligible}); the adult mandatory requirements apply (criminality, government debt, B2 English, Life in the UK), but not individual earnings.`,
@@ -270,6 +314,11 @@ export const esDependantPathway = defineRule(
         );
       }
     }
+    // Pending on the age of 25 (PD-060, PD-651): SRC-813 Recommendation 8
+    // Response, p16.
+    const sources = ageDetails.length
+      ? [...esDependantPathway.meta.sources, RESPONSE_REC_8]
+      : esDependantPathway.meta.sources;
     if (isAdultOn(timeline, simulationDate)) {
       const funds = esPublicFunds.evaluate(ctx);
       const fundsPending = (funds.pendingDetails ?? []).filter(
@@ -283,8 +332,17 @@ export const esDependantPathway = defineRule(
             `${explanation}本人用过 public funds 或成年后有 qualifying breach。原文未说明这是否让 dependant 本人另走 ${fallback} 年路径。`,
             `${explanation} They have used public funds or have a qualifying breach as an adult. The response does not say whether this puts the dependant on a ${fallback}-year pathway of their own.`,
           ),
+          // A pending public funds exemption cites its own sources too.
+          sources: fundsPending.length
+            ? [...sources, ...funds.sources]
+            : sources,
           pendingDetails: [
-            ...new Set(['PD-062', ...fundsPending, ...pendingDetails]),
+            ...new Set([
+              ...ageDetails,
+              'PD-062',
+              ...fundsPending,
+              ...pendingDetails,
+            ]),
           ],
           assumptions,
         };
@@ -292,12 +350,26 @@ export const esDependantPathway = defineRule(
       if (fundsPending.length > 0) {
         return {
           status: 'UNKNOWN',
-          explanation: `${explanation} ${funds.explanation}`,
-          sources: [...esDependantPathway.meta.sources, ...funds.sources],
-          pendingDetails: [...new Set([...fundsPending, ...pendingDetails])],
+          explanation: L(
+            `${explanation}${funds.explanation}`,
+            `${explanation} ${funds.explanation}`,
+          ),
+          sources: [...sources, ...funds.sources],
+          pendingDetails: [
+            ...new Set([...ageDetails, ...fundsPending, ...pendingDetails]),
+          ],
           assumptions,
         };
       }
+    }
+    if (ageDetails.length > 0) {
+      return {
+        status: 'UNKNOWN',
+        explanation,
+        sources,
+        pendingDetails: [...new Set([...ageDetails, ...pendingDetails])],
+        assumptions,
+      };
     }
     if (pendingDetails.length > 0) {
       return {

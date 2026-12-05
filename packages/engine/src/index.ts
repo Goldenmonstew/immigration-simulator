@@ -38,12 +38,19 @@ export {
   familyMaintenanceFields,
 } from './rules/current-law/family';
 export {
+  countsForSkilledWorker,
   hasFamilyPartnerFiveYear,
   hasSettledSkilledWorkerPartner,
   onSkilledWorkerChild,
   skilledWorkerChildBirthFields,
   usesSkilledWorkerChildBirth,
 } from './rules/current-law/shared';
+// The iOS app reads the same residence runs as the UK rules.
+export {
+  continuousRun,
+  countedGracePeriod,
+  replaceSuperseded,
+} from './residence';
 export { skilledWorkerApplication } from './rules/current-law/sw-application';
 export {
   activeSkilledWorkerRowE,

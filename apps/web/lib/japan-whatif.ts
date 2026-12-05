@@ -11,7 +11,7 @@ import {
   withJapanFilingDate,
   type JapanDraft,
 } from './japan-draft';
-import { validDate } from './questionnaire';
+import { validDate } from './dates';
 import type { CountryWhatIf } from './whatif';
 
 type ReentryRoute = JpFullReentryRequest['route'];

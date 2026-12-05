@@ -342,7 +342,11 @@ function protectionCandidates(
   return candidates.map((c) => ({ ...c, start, possibleStart }));
 }
 
-/** `rules` with `id` failed for want of time, until `earliestDate`. */
+/**
+ * `rules` with `id` failed for want of time, until `earliestDate`. A rule
+ * that is itself unsettled stays `UNKNOWN` with its pending details; only
+ * the note on the date is added (review205-2).
+ */
 function showProjected(
   rules: RuleOutcome[],
   id: string,
@@ -352,7 +356,11 @@ function showProjected(
   return decision.projectedFrom
     ? rules.map((r) =>
         r.id === id
-          ? { ...r, status: 'FAIL' as const, explanation: r.explanation + note }
+          ? {
+              ...r,
+              status: r.status === 'UNKNOWN' ? r.status : ('FAIL' as const),
+              explanation: r.explanation + note,
+            }
           : r,
       )
     : rules;
@@ -502,8 +510,9 @@ function assessEarnedSettlement(
   ];
   const { start, possibleStart } = esQualifyingResidence(ctx) ?? {};
   // Family and Private Life only qualifies for the 10 and 20-year pathways
-  // (p23); so does the Article 8 based 10-year Appendix FM partner route
-  // (p23 note 9 excludes Article 8 cases from core permission).
+  // (p23; SRC-813 Recommendation 13 Response, p19); so does the Article 8
+  // based 10-year Appendix FM partner route (p23 note 9 excludes Article 8
+  // cases from core permission).
   const shortPathways =
     !groups.includes('FAMILY_AND_PRIVATE_LIFE') &&
     !(

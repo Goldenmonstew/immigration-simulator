@@ -6,6 +6,16 @@ export const sourceArchiveUrls: Record<string, string> = {
     'https://web.archive.org/web/20260521205136id_/https://examenes.cervantes.es/sites/default/files/ic-tabla-precios-dele-2026.pdf',
 };
 
+/**
+ * Registered sources published by non-government bodies, cited only beside an
+ * official source (docs/SOURCES.md). A result marks them as secondary. Each
+ * country reviews its own sources when it moves to a questionnaire machine.
+ */
+export const secondarySources: ReadonlySet<string> = new Set([
+  // IELTS score guidance, published by the test owners.
+  'SRC-229',
+]);
+
 // URLs transcribed from docs/SOURCES.md, including UK advice and background sources.
 export const ukSourceUrls: Record<string, string> = {
   'SRC-001':
@@ -143,6 +153,8 @@ export const ukSourceUrls: Record<string, string> = {
     'https://www.legislation.gov.uk/uksi/1987/1967/schedule/2/2026-04-06',
   'SRC-812':
     'https://assets.publishing.service.gov.uk/media/69e0f95b98c6c9802f7ed9c7/dmg-Ch-23.pdf',
+  'SRC-813':
+    'https://committees.parliament.uk/publications/56172/standard/pdf/',
 };
 
 export const sourceUrls: Record<string, string> = {

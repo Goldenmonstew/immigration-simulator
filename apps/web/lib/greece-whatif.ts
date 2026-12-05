@@ -8,7 +8,7 @@ import {
   validateGreeceStep,
   type GreeceDraft,
 } from './greece-draft';
-import { validDate } from './questionnaire';
+import { validDate } from './dates';
 import type { CountryWhatIf } from './whatif';
 
 export const greekLevels = [

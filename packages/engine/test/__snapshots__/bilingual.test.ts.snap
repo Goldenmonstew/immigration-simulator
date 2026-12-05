@@ -10729,10 +10729,14 @@ exports[`ES-OFFICIAL-INDIVIDUAL-C default-locale output is unchanged 1`] = `
             {
               "srcId": "SRC-001",
               "locator": "p29"
+            },
+            {
+              "srcId": "SRC-813",
+              "locator": "Appendix 4, Recommendation 3 Response, p12"
             }
           ],
           "status": "UNKNOWN",
-          "explanation": "2019-20 至 2025-26 这 7 个 tax year 中，有 0 年收入达到 £12,571，需要 5 年。若可合计伴侣收入，部分年份可达 £25,142。合计须符合 eligible couple 条件，关系真实且持续，并且只有一方依赖另一方的收入（PD-010）。",
+          "explanation": "2019-20 至 2025-26 这 7 个 tax year 中，有 0 年收入达到 £12,571，需要 5 年。若可合计伴侣收入，部分年份可达 £25,142。合计须符合 eligible couple 条件，关系真实且持续，并且只有一方依赖另一方的收入。SRC-813 对 Recommendation 3 的回应另说，按收入取得的路径主申请人仍须达到相应的个人门槛，未写明是否包括最低收入门槛（PD-010）。",
           "pendingDetails": [
             "PD-010"
           ],
@@ -11540,12 +11544,16 @@ exports[`ES-OFFICIAL-INDIVIDUAL-D default-locale output is unchanged 1`] = `
             {
               "srcId": "SRC-006",
               "locator": "#contributory-benefits-and-statutory-payments"
+            },
+            {
+              "srcId": "SRC-813",
+              "locator": "Appendix 4, Recommendation 12 Response, p18"
             }
           ],
           "status": "FAIL",
           "explanation": "2021-11-04 以来领取过 Universal Credit，属 public funds。短于 20 年的路径要求申请前 5 年未使用 specified public funds。若此后不再使用，自 2028-10-01 起回看期内不再有 public funds，可按较短路径重新评估。",
           "assumptions": [
-            "specified public funds 先按现行 public funds 定义（SRC-006）判断；政府将另定纳入范围与弱势群体的保障或豁免（PD-013）。"
+            "specified public funds 先按现行 public funds 定义（SRC-006）判断；政府将另定纳入范围与弱势群体的保障或豁免。SRC-813 对 Recommendation 12 的回应说，获准使用 public funds 的情形（如为防止赤贫或保护儿童福利）可能适用豁免与保障，条件未公布，问卷不问是否获准（PD-013）。"
           ]
         },
         {
@@ -11673,7 +11681,7 @@ exports[`ES-OFFICIAL-INDIVIDUAL-D default-locale output is unchanged 1`] = `
         "\\"无政府债务\\"按用户申报判断；正在按还款计划偿还的非 asylum support 债务是否满足要求，原文未说明（PD-018）。",
         "收入按英国 tax year 的税前收入汇总，各年统一按现行门槛比较。以申请日前的完整 tax year 为基准，若回看边界上的收入归属能改变结论，则保留待定（PD-005 / PD-006 / PD-007）。",
         "最低收入按 p16 与 Table 1 的\\"申请前 7 年中 5 年\\"计算；p15 另有\\"至少 3 年\\"的说法（PD-041）。",
-        "specified public funds 先按现行 public funds 定义（SRC-006）判断；政府将另定纳入范围与弱势群体的保障或豁免（PD-013）。"
+        "specified public funds 先按现行 public funds 定义（SRC-006）判断；政府将另定纳入范围与弱势群体的保障或豁免。SRC-813 对 Recommendation 12 的回应说，获准使用 public funds 的情形（如为防止赤贫或保护儿童福利）可能适用豁免与保障，条件未公布，问卷不问是否获准（PD-013）。"
       ],
       "pathwayCompletionDate": "2035-06-01",
       "publicFundsReassessmentDate": "2028-10-01",
@@ -17636,6 +17644,10 @@ exports[`ES-OFFICIAL-P31-INDIVIDUAL-E default-locale output is unchanged 1`] = `
             {
               "srcId": "SRC-001",
               "locator": "p31"
+            },
+            {
+              "srcId": "SRC-813",
+              "locator": "Appendix 4, Recommendation 8 Response, p16"
             }
           ],
           "status": "FAIL",
@@ -17643,7 +17655,8 @@ exports[`ES-OFFICIAL-P31-INDIVIDUAL-E default-locale output is unchanged 1`] = `
           "assumptions": [
             "dependant 的路径年限与日期按主申请人在同一申请日的 Earned Settlement 评估结果推出；主申请人自己的规则明细见其本人的结果。",
             "\\"家庭符合定居资格时\\"的年龄按主申请人首次满期之日（2031-04-06）计算，不按实际申请日（PD-060）。",
-            "只按一位主申请人评估，假设另一位家长同时定居或就是主申请人的随行伴侣（PD-061）。"
+            "只按一位主申请人评估，假设另一位家长同时定居或就是主申请人的随行伴侣（PD-061）。",
+            "25 岁及以上一般须独立满足定居要求或转入自己的路线；p30 与 SRC-813 对 Recommendation 8 的回应另说，对情况使这一要求不合理者（包括残障青年）有适当保障，范围与条件未公布。未申报身心状况豁免时按一般规则判断，问卷不采集其他相关情况（PD-651）。"
           ]
         }
       ],
@@ -17653,7 +17666,8 @@ exports[`ES-OFFICIAL-P31-INDIVIDUAL-E default-locale output is unchanged 1`] = `
         "当前以父母的 dependant 身份持证，即视为\\"保留 child-dependant 身份\\"（retain child-dependant status）；原文未说明认定标准（PD-059）。",
         "dependant 的路径年限与日期按主申请人在同一申请日的 Earned Settlement 评估结果推出；主申请人自己的规则明细见其本人的结果。",
         "\\"家庭符合定居资格时\\"的年龄按主申请人首次满期之日（2031-04-06）计算，不按实际申请日（PD-060）。",
-        "只按一位主申请人评估，假设另一位家长同时定居或就是主申请人的随行伴侣（PD-061）。"
+        "只按一位主申请人评估，假设另一位家长同时定居或就是主申请人的随行伴侣（PD-061）。",
+        "25 岁及以上一般须独立满足定居要求或转入自己的路线；p30 与 SRC-813 对 Recommendation 8 的回应另说，对情况使这一要求不合理者（包括残障青年）有适当保障，范围与条件未公布。未申报身心状况豁免时按一般规则判断，问卷不采集其他相关情况（PD-651）。"
       ],
       "routeGroup": "CORE_PERMISSION"
     }

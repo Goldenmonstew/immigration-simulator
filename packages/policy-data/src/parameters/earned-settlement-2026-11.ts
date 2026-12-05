@@ -25,6 +25,10 @@ export const earnedSettlement2026_11 = {
       sources: [
         { srcId: 'SRC-001', locator: 'p30' },
         { srcId: 'SRC-001', locator: 'p31' },
+        {
+          srcId: 'SRC-813',
+          locator: 'Appendix 4, Recommendation 8 Response, p16',
+        },
       ],
     },
 
@@ -35,6 +39,10 @@ export const earnedSettlement2026_11 = {
       sources: [
         { srcId: 'SRC-001', locator: 'p15' },
         { srcId: 'SRC-001', locator: 'p21' },
+        {
+          srcId: 'SRC-813',
+          locator: 'Appendix 4, Recommendation 16 Response, pp21–22',
+        },
       ],
     },
     settlementEnglishLevel: {
@@ -57,7 +65,11 @@ export const earnedSettlement2026_11 = {
         { srcId: 'SRC-001', locator: 'p46' },
       ],
     },
-    // Also the minimum for the 20-year pathway (p46).
+    // Also the minimum for the 20-year pathway (p46). Set at the point where
+    // National Insurance contributions start (SRC-813 Recommendation 2
+    // Response; p17, p52), though p15 links it to income tax and has not been
+    // corrected. If the two part before the rules, the Statement of Changes
+    // decides (PD-042).
     earningsThresholdMinimum: {
       value: 12571,
       sources: [
@@ -65,12 +77,27 @@ export const earnedSettlement2026_11 = {
         { srcId: 'SRC-001', locator: 'p38' },
         { srcId: 'SRC-001', locator: 'p46' },
         { srcId: 'SRC-001', locator: 'p47' },
+        {
+          srcId: 'SRC-813',
+          locator: 'Appendix 4, Recommendation 2 Response, pp11–12',
+        },
+        {
+          srcId: 'SRC-813',
+          locator: 'Appendix 4, Recommendation 3 Response, p12',
+        },
       ],
     },
-    // Couples combining earnings; meets the minimum only (p17).
+    // Couples combining earnings; meets the minimum only (p17). Twice the
+    // individual threshold (SRC-813 Recommendation 3 Response).
     householdEarningsThreshold: {
       value: 25142,
-      sources: [{ srcId: 'SRC-001', locator: 'p17' }],
+      sources: [
+        { srcId: 'SRC-001', locator: 'p17' },
+        {
+          srcId: 'SRC-813',
+          locator: 'Appendix 4, Recommendation 3 Response, p12',
+        },
+      ],
     },
 
     bestYears3Year: {
@@ -108,6 +135,10 @@ export const earnedSettlement2026_11 = {
       sources: [
         { srcId: 'SRC-001', locator: 'p18' },
         { srcId: 'SRC-001', locator: 'p46' },
+        {
+          srcId: 'SRC-813',
+          locator: 'Appendix 4, Recommendation 12 Response, p18',
+        },
       ],
     },
 
@@ -124,6 +155,10 @@ export const earnedSettlement2026_11 = {
       sources: [
         { srcId: 'SRC-001', locator: 'p42' },
         { srcId: 'SRC-012', locator: 'cover' },
+        {
+          srcId: 'SRC-813',
+          locator: 'Appendix 4, Recommendation 16 Response, p21',
+        },
       ],
     },
 
@@ -152,6 +187,10 @@ export const earnedSettlement2026_11 = {
       sources: [
         { srcId: 'SRC-001', locator: 'p15' },
         { srcId: 'SRC-001', locator: 'p46' },
+        {
+          srcId: 'SRC-813',
+          locator: 'Appendix 4, Recommendation 4 Response, p13',
+        },
       ],
     },
     pathwayYears10: {
@@ -159,6 +198,14 @@ export const earnedSettlement2026_11 = {
       sources: [
         { srcId: 'SRC-001', locator: 'p15' },
         { srcId: 'SRC-001', locator: 'p46' },
+        {
+          srcId: 'SRC-813',
+          locator: 'Appendix 4, Recommendation 4 Response, p13',
+        },
+        {
+          srcId: 'SRC-813',
+          locator: 'Appendix 4, Recommendation 13 Response, p19',
+        },
       ],
     },
     // Public funds use (p18) or a qualifying immigration breach (p13).
@@ -169,6 +216,10 @@ export const earnedSettlement2026_11 = {
         { srcId: 'SRC-001', locator: 'p18' },
         { srcId: 'SRC-001', locator: 'p39' },
         { srcId: 'SRC-001', locator: 'p46' },
+        {
+          srcId: 'SRC-813',
+          locator: 'Appendix 4, Recommendation 13 Response, p19',
+        },
       ],
     },
 

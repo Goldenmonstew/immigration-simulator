@@ -24,7 +24,7 @@ import {
   type IrelandFields,
   type IrelandStages,
 } from './ireland-fields';
-import { today, validDate } from './questionnaire';
+import { today, validDate } from './dates';
 
 export interface IrelandDraft
   extends

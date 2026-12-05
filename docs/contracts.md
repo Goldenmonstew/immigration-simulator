@@ -155,7 +155,7 @@ Earned Settlement 栏的 dependant 候选路径（只有一条）：
 - 年限 = 主申请人该栏的 `pathwayYears`；`routeGroup` = 主申请人的。
 - `earliestDate` = max(主申请人的定居时点, dependant 自己的 dependant 居留起点 + 年限)。同时到达 → 与主申请人同日。伴侣自己的起点取当前连续 partner dependant 合格许可段，排除此前的主申请人许可及其他 dependant 身份，居留缺席仍按现有规则检查（p29、p31 Individual B；PD-057）。子女随主申请人的时点。
 - 主申请人该栏：`LIKELY_ELIGIBLE` 或带日期的 `LIKELY_NOT_ELIGIBLE` → 按上面取年限与时点；`POTENTIALLY_ELIGIBLE` → 同样取年限，`ES-DEPENDANT-PATHWAY` 为 `UNKNOWN` 并带上主申请人的 `pendingDetails`（dependant 也是 `POTENTIALLY_ELIGIBLE`）；强制要求不满足、没有日期的 `LIKELY_NOT_ELIGIBLE` → `FAIL`；`INSUFFICIENT_INFORMATION`、`REQUIRES_REGULATED_REVIEW` → `UNKNOWN`（不带 PD）。
-- 居留不够时（主申请人尚未满期，或伴侣后到）由 `ES-DEPENDANT-PATHWAY` 显示为 `FAIL` 并写明可申请日期（主申请人用 `ES-RESIDENCE`）。
+- 居留不够时（主申请人尚未满期，或伴侣后到）由 `ES-DEPENDANT-PATHWAY` 显示为 `FAIL` 并写明可申请日期（主申请人用 `ES-RESIDENCE`）。该规则本身为 `UNKNOWN`（如 PD-062、PD-651）时保持 `UNKNOWN` 并保留其待定项，只追加"截至申请日尚未满期"的说明（review205-2）；现行法律栏投影时的 `CL-SW-PARTNER-5Y`、`CL-SW-CHILD` 同样处理。
 - 规则通过 `RuleContext.principal`（`{ timeline, result }`，`evaluate` 先算好）读取主申请人的时间线与结果；只在当前 episode 为 `DEPENDANT` 且请求带 `principal` 时设置。
 
 | 身份（按年龄与 `dependantOf`） | 适用的强制要求 | 收入 | 来源 |
@@ -163,9 +163,9 @@ Earned Settlement 栏的 dependant 候选路径（只有一条）：
 | 伴侣 | criminality、debt、B2、KOL | 最低收入（个人或家庭口径，假设，见 PD） | p29、p46 |
 | 子女，18 岁以下 | 只有 criminality（与 suitability） | 豁免 | p29 |
 | 子女，18–24 岁 | criminality、debt、B2、KOL | 豁免（p29） | p29–p30 |
-| 子女，家庭首次符合资格日（主申请人合格期起点 + 其年限）已满 25 岁 | 不能作为 dependant 定居，`ES-DEPENDANT-PATHWAY` 为 `FAIL`，须独立符合资格或转入自己的路线 | — | p30、p31 Individual E；PD-060 |
+| 子女，家庭首次符合资格日（主申请人合格期起点 + 其年限）已满 25 岁 | 不能作为 dependant 定居，`ES-DEPENDANT-PATHWAY` 为 `FAIL`，须独立符合资格或转入自己的路线；`assumptions` 声明对情况使其不合理者（包括残障青年）的保障范围待定（任务 205）；已申报身心状况豁免最低收入（`earningsExemptHealth`）时为 `UNKNOWN`（PD-651，review205-1），并照常合并 public funds、breach 与主申请人的待定项（review205-2、review205-3） | — | p30、p31 Individual E；SRC-813 Recommendation 8 Response p16；PD-060、PD-651 |
 
-年龄分支：是否满 18 岁按申请日（`simulationDate`）；25 岁按家庭首次符合资格日（PD-060）。
+年龄分支：是否满 18 岁按申请日（`simulationDate`）；25 岁按家庭首次符合资格日（PD-060）。家庭首次符合资格日未满 25 岁、申请日已满 25 岁且家庭尚未定居时，`ES-DEPENDANT-PATHWAY` 为 `UNKNOWN`（PD-060；SRC-813 Recommendation 8 Response p16，review205-1），并照常合并 public funds、breach、身心状况豁免与主申请人的待定项（PD-062、PD-013、PD-014、PD-651，review205-2）。
 
 现行法律栏：Skilled Worker 主申请人的 dependent partner（当前 episode `SKILLED_WORKER` + `DEPENDANT` + `dependantOf = 'PARTNER'`，且有 `principal`）进入 `CL-SCOPE`。候选路径 = `CL-SW-PARTNER-5Y` + `CL-ENGLISH` + `CL-KOL`，5 年，起点 = max(伴侣连续 dependant 许可的起点, 主申请人连续 Skilled Worker 期的起点)，即不早于主申请人满 5 年（SW 39.1(a)、SW 42.1、SW 43.1）；没有薪资要求；英语 2027-03-26 前 B1、此后 B2（SW 44.1），KOL 按 SW 45.1。主申请人该栏没有 Skilled Worker 5 年路径（`pathwayYears` 不是 5）时：其结论为 `LIKELY_NOT_ELIGIBLE` → `FAIL`，否则 `UNKNOWN`。Long Residence 候选照常。dependent child 与主申请人已定居（SW 39.1(b)）见 §9（Phase 2.5）。
 
@@ -229,7 +229,7 @@ dependent child（`CL-SW-CHILD`，SRC-018 Appendix Children）：当前 episode 
 - Earned Settlement 栏：原文没写已定居主申请人的 dependant 如何定居 → `ES-DEPENDANT-PATHWAY` 为 `UNKNOWN`（PD-063），不给年限与日期；dependant 没有其他 `FAIL`、也没有不带 PD 的 `UNKNOWN` 时结论为 `POTENTIALLY_ELIGIBLE`。
 - `settled.date` 晚于申请日时视为尚未定居。SW 39.1(b)(ii) 适用时，支持无子女许可的专门入口，核对主申请人定居路线、实际在英国出生且早于定居、完整出生证件、CHI 1–2 和 CHI 4.3、英国境内递交（SRC-004 SW 37.2、39.1–39.4、41A.1；SRC-018、790）。照护、非独立生活和另一位家长按递交日确认。确知不满足为 `FAIL`，缺证据为 `UNKNOWN`（PD-625）。
 
-Earned Settlement 栏新规则 `ES-TRANSITIONAL-HEALTH-EDUCATION`（SRC-001 p44，§2.2）加入 5 年候选的"以下任一"：当前 `SKILLED_WORKER` 且 `socCode` 在 `healthEducationTransitionalExamples`、该职业连续段起点 < `whitePaperPublished` → `PASS`；首段入境早于截止点但该职业段晚于截止点 → `UNKNOWN`（PD-039）；`socCode` 在 `nationalPayScaleBelowRqf6Occupations` 但不在示例 → `UNKNOWN`（PD-038）；其余 `FAIL`。强制要求照常适用（假设说明）。
+Earned Settlement 栏新规则 `ES-TRANSITIONAL-HEALTH-EDUCATION`（SRC-001 p44，§2.2）加入 5 年候选的"以下任一"：当前 `SKILLED_WORKER` 且 `socCode` 在 `healthEducationTransitionalExamples`、该职业连续段起点 < `whitePaperPublished` → `PASS`；首段入境早于截止点但该职业段晚于截止点 → `UNKNOWN`（PD-039；任务 205 起另引 SRC-813 Recommendation 4、16 Response 与 PD-650，SRC-001 p44 与 SRC-813 的时间条件写法冲突）；`socCode` 在 `nationalPayScaleBelowRqf6Occupations` 但不在示例 → `UNKNOWN`（PD-038）；首段入境不早于截止点时按 `ES-TRANSITIONAL-CARE-WORKER` 的口径（review205-1）：首段许可即为该职业、CoS 签发日不早于截止点 → `FAIL`（SW 1.2(d)），首段许可即为该职业而无此 CoS 日 → `UNKNOWN`（PD-036、PD-650），先走其他路线 → `FAIL`；当前 Skilled Worker 许可缺 SOC 而可能属第二种情形时请补 SOC（首段主申请许可已知为 Table 3a 以外职业或之前只以 dependant 身份持有时不请补，为 `FAIL`，review205-2）；连续许可只算 `role = 'MAIN'`；能确定截止后才进入该路线的 `FAIL` 先于示例职业（PD-038）检查（review205-3）；其余 `FAIL`。强制要求照常适用（`PASS` 的假设说明 SRC-813 Recommendation 4 Response 已写明，并引该处）。
 
 §2.3 前 2024-04 群体：不改年限，也不是规则；Earned Settlement 栏在当前 `SKILLED_WORKER` 段且连续 Skilled Worker 段起点 < `preApril2024CohortBefore` 时，在 `assumptions` 加一句"可按旧薪资条件续签至 2035（p44），本工具按标准路径计算定居年限"。
 
@@ -1008,3 +1008,7 @@ PD-075 登记到 `docs/pending-details.md` 新的第十节"现行法律栏家庭
 - 输出：`optionA`、`optionE` 各自的 `status` 与说明，`status` 在任一档 `PASS` 时为 `PASS`，`grantedUntil` 为 CoS 结束后 14 天（SW 18.1）。
 - Option A：年薪不低于 SW 4.2 Option A 的门槛，且不低于 SRC-017 Table 1 的 going rate（按每周工时相对 37.5 小时折算）。
 - Option E：年薪不低于新入职者门槛与 SRC-017 Table 1 公布的 Option E 列（going rate 的 70%，含每小时最低额，按工时折算）；SW 12.2(f) 最近一次非访客许可为 Graduate，已到期的须距申请日不足 2 年；SW 12.3 获批后 Graduate 与 Skilled Worker 许可的实际有效期间合计不超过 4 年（空档不计，决定日仍有效的许可在决定日截断）。section 3C 延续期计入与否、或有空档时合计与上限只差一天以内，为 `UNKNOWN`（PD-081）。CoS 缺起止日期时合计为 `UNKNOWN`。
+
+## 21. 无头问卷状态机（任务 206）
+
+各国问卷整理成不依赖 React、what-if 与浏览器 API 的状态机，网页与 iOS App 共用：取题、编辑、校验、导航、规范化答案、结果加工（规则集状态、带类型与回写标志的日期、结构化来源）和本地存取都在状态机里。契约函数、参数与 JSON 形状见 [questionnaire-machine.md](questionnaire-machine.md)；类型以 `apps/web/lib/machine.ts` 为准。加拿大第一个迁入（`apps/web/lib/canada-machine.ts`），并提供按国家的子路径 `@uk-immigration/engine/canada` 与 `@uk-immigration/policy-data/canada`。

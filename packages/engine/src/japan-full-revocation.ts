@@ -23,6 +23,17 @@ import { japanRevocationEvidenceKeys } from './japan-full-pr';
 import { textFor } from './rule';
 
 type ReformDates = Pick<JpFullContext, 'simulationDate' | 'applicationDate'>;
+
+// The current-law column keeps its pathway; this column works on a copy.
+// The copy is written out because JavaScriptCore has no structuredClone.
+function copyPlain<T>(value: T): T {
+  if (Array.isArray(value)) return value.map(copyPlain) as T;
+  if (typeof value === 'object' && value !== null)
+    return Object.fromEntries(
+      Object.entries(value).map(([key, item]) => [key, copyPlain(item)]),
+    ) as T;
+  return value;
+}
 type ReformAnswerKey = (typeof japanRevocationEvidenceKeys)[number];
 
 // Act No. 60 of 2024, Immigration Control Act art. 22-4(1)(viii) and (ix)
@@ -474,7 +485,7 @@ function withJapanRevocation(
       true,
     );
 
-  const filing = structuredClone(pathway);
+  const filing = copyPlain(pathway);
   const { filingsFrom, pendingOn } = full.incomeReview.value;
   const requirements = check(
     'jp.pr.reform-requirements',

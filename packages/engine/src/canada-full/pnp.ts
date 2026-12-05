@@ -1,7 +1,7 @@
 import {
   canadaFull2026_11 as ca,
   canadaSourcePages as pages,
-} from '@uk-immigration/policy-data';
+} from '@uk-immigration/policy-data/canada';
 import { addDays, addYears } from '../dates';
 import type { IsoDate } from '../types';
 import {

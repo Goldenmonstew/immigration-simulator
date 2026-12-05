@@ -2111,3 +2111,28 @@ storedReadbackCases(ca, residencyDraft, {
     draft.goals = ['CA-RESIDENCY', 'CA-X'];
   },
 });
+
+// Errors from the last check keep their section open, also after the row
+// they were on is removed (as the page did before the questionnaire machine).
+test('a folded section stays open while the last check reported errors in it', () => {
+  const draft: CanadaDraft = {
+    ...ca.createDraft(),
+    step: 1,
+    goals: ['CA-CITIZENSHIP'],
+    answers: {},
+  };
+  const section = (title: string, errors: Record<string, TranslationKey>) =>
+    new RegExp(`<details open=""[^>]*><summary>${title}</summary>`).test(
+      form(draft, () => {}, errors),
+    );
+  const trips = t('ca.section.trips');
+  expect(section(trips, {})).toBe(false);
+  expect(section(trips, { 'ca-trips-0-departed': 'ca.error.required' })).toBe(
+    true,
+  );
+  expect(
+    section(t('ca.section.temporaryPeriods'), {
+      'ca-trips-0-departed': 'ca.error.required',
+    }),
+  ).toBe(false);
+});

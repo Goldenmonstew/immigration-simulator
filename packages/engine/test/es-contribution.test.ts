@@ -8,6 +8,7 @@ import {
   esPublicFunds,
   esPublicService,
 } from '../src/rules/es-contribution';
+import { runRule } from '../src/rule';
 import type { ImmigrationEpisode, IncomeYear } from '../src/types';
 import { asDependant, run, SIMULATION_DATE, timeline } from './helpers';
 
@@ -151,6 +152,33 @@ describe('ES-EARNINGS-10Y', () => {
     ).toBe('PASS');
   });
 
+  // Review205-1 risk 4 and suggestion 4: SRC-813 Recommendation 3 Response
+  // (p12) on the principal's individual threshold.
+  test.each(['zh-CN', 'en'] as const)(
+    'review205-1: combined earnings note the principal threshold in Recommendation 3 (%s)',
+    (locale) => {
+      const incomeYears = LAST_SEVEN.map((taxYear, index) => ({
+        taxYear,
+        earnings: 9000,
+        ...(index >= 2 && { partnerEarnings: 16142 }),
+      }));
+      const rule = runRule(esEarnings10Y, {
+        timeline: timeline({ incomeYears }),
+        simulationDate: SIMULATION_DATE,
+        locale,
+      });
+      expect(rule).toMatchObject({
+        status: 'UNKNOWN',
+        pendingDetails: ['PD-010'],
+      });
+      expect(rule.explanation).toContain(
+        locale === 'en'
+          ? 'The government response to Recommendation 3 (SRC-813) adds that where access to a pathway is based on earnings, the principal applicant must still meet the relevant individual threshold, without saying whether this includes the minimum earnings threshold (PD-010).'
+          : 'SRC-813 对 Recommendation 3 的回应另说，按收入取得的路径主申请人仍须达到相应的个人门槛，未写明是否包括最低收入门槛（PD-010）。',
+      );
+    },
+  );
+
   test('age 65 and the health exemption pass without income', () => {
     expect(
       run(esEarnings10Y, { incomeYears: [], dateOfBirth: '1961-11-04' }).status,
@@ -275,6 +303,26 @@ describe('ES-PUBLIC-FUNDS', () => {
     expect(result.status).toBe('FAIL');
     expect(result.explanation).toContain('2028-10-01');
   });
+
+  // Review205-1 risk 4: SRC-813 Recommendation 12 Response (p18).
+  test.each(['zh-CN', 'en'] as const)(
+    'review205-1: the public funds assumption names permitted access (%s)',
+    (locale) => {
+      const rule = runRule(esPublicFunds, {
+        timeline: timeline({
+          benefits: [benefit('UNIVERSAL_CREDIT', '2023-01-01', '2023-09-30')],
+        }),
+        simulationDate: SIMULATION_DATE,
+        locale,
+      });
+      expect(rule.status).toBe('FAIL');
+      expect(rule.assumptions?.join('')).toContain(
+        locale === 'en'
+          ? 'exemptions and safeguards may apply where access to public funds was permitted, such as to prevent destitution or protect a child’s welfare; the conditions have not been published'
+          : '获准使用 public funds 的情形（如为防止赤贫或保护儿童福利）可能适用豁免与保障，条件未公布',
+      );
+    },
+  );
 
   test('use ending the day before the 5-year window passes; on its first day fails', () => {
     // Window for 2026-11-04 starts 2021-11-04.
@@ -458,4 +506,71 @@ test('review33e-1 #2 and review33e-2: one year short is left open for the unreco
       ],
     }).status,
   ).toBe('PASS');
+});
+
+// Review205-2 suggestion 1: results whose text cites SRC-813 also list it.
+describe('SRC-813 cited in results (review205-2)', () => {
+  const REC_3 = {
+    srcId: 'SRC-813',
+    locator: 'Appendix 4, Recommendation 3 Response, p12',
+  };
+  const REC_12 = {
+    srcId: 'SRC-813',
+    locator: 'Appendix 4, Recommendation 12 Response, p18',
+  };
+  const benefit = (benefitType: string, from: string, to?: string) => ({
+    benefitType,
+    from,
+    to,
+  });
+
+  test.each(['zh-CN', 'en'] as const)(
+    'review205-2: combined earnings pending on PD-010 cite Recommendation 3 (%s)',
+    (locale) => {
+      const incomeYears = LAST_SEVEN.map((taxYear, index) => ({
+        taxYear,
+        earnings: 9000,
+        ...(index >= 2 && { partnerEarnings: 16142 }),
+      }));
+      const rule = runRule(esEarnings10Y, {
+        timeline: timeline({ incomeYears }),
+        simulationDate: SIMULATION_DATE,
+        locale,
+      });
+      expect(rule.sources).toEqual([...esEarnings10Y.meta.sources, REC_3]);
+      // Without combined earnings the sources are unchanged.
+      expect(
+        runRule(esEarnings10Y, {
+          timeline: timeline(),
+          simulationDate: SIMULATION_DATE,
+          locale,
+        }).sources,
+      ).toEqual(esEarnings10Y.meta.sources);
+    },
+  );
+
+  test.each(['zh-CN', 'en'] as const)(
+    'review205-2: benefits in the lookback cite Recommendation 12 (%s)',
+    (locale) => {
+      const at = (benefits: ReturnType<typeof benefit>[]) =>
+        runRule(esPublicFunds, {
+          timeline: timeline({ benefits }),
+          simulationDate: SIMULATION_DATE,
+          locale,
+        });
+      const used = at([
+        benefit('UNIVERSAL_CREDIT', '2023-01-01', '2023-09-30'),
+      ]);
+      expect(used.status).toBe('FAIL');
+      expect(used.sources).toEqual([...esPublicFunds.meta.sources, REC_12]);
+      const statutory = at([
+        benefit('STATUTORY_MATERNITY_PAY', '2023-01-01', '2023-09-30'),
+      ]);
+      expect(statutory.status).toBe('PASS');
+      expect(statutory.sources).toContainEqual(REC_12);
+      const none = at([]);
+      expect(none.status).toBe('PASS');
+      expect(none.sources).toEqual(esPublicFunds.meta.sources);
+    },
+  );
 });
