@@ -2206,3 +2206,9 @@
 | 2967 | 审核修正（review203-2 风险 1，建议 1）：`saveDraftFromShare` 中"链接里的答案与本机草稿相同"的直写分支不再经 `draftStorage(country, next)`（它在写入前就把答案放进内存），改与"没有可读本机草稿"的分支合为一处：先结算上一次分享的标记并写入（抽出 `writeDraft`，`draftStorage` 写入时同用，行为不变），写入成功后才放进内存。存储为空且写入全部失败时，从结果页 `#s=` 点「修改输入」改答再提交，结果页横幅为「正在查看分享的情景，本机草稿未改动。」，不再是"已载入分享的情景"。补英国、日本、美国中英文回归。 | `apps/web/lib/storage.ts`、`apps/web/test/share-backup.test.tsx`、`PROGRESS.md` |
 | 2968 | 审核修正（review203-2 风险 2，建议 2）：判断"链接里的答案与本机草稿相同"时两边按链接带的答案归一化（`shareAnswers ?? activeAnswers`，与 `encodeDraft` 相同），并按键排序后序列化比较，不受字段写入顺序影响；澳大利亚链接略去评估不用的访客签确认日期时，编辑本机草稿自己的 `#draft` 链接不再另存备份，答案相同而字段顺序不同的 `#s` 链接也不备份。补澳大利亚 `AU-PARTNER` 与英国字段顺序不同的中英文回归；报告补"审核修正（review203-2）"一节。 | `apps/web/lib/storage.ts`、`apps/web/test/share-backup.test.tsx`、`docs/tasks/reports/203-web-share-draft-backup.md`、`PROGRESS.md` |
 | 2969 | 审核修正（review203-3 风险 1，origin/main 既有）：结果页导入 `#s=` 链接而写入失败、存储仍可读时，不再把这份答案留作本标签页的内存草稿（`readPageResult` 写入失败后用 `forgetDraft` 去掉），与 2965、2967 同一规则；存储整体读不出时内存行为不变。存储为空、写入全部失败时，重复打开 `result#s=A`，或从它点「修改输入」不改答直接提交，横幅都为「正在查看分享的情景，本机草稿未改动。」。补英国、日本、美国中英文回归；报告补"审核修正（review203-3）"一节。 | `apps/web/lib/page-result.ts`、`apps/web/test/share-backup.test.tsx`、`docs/tasks/reports/203-web-share-draft-backup.md`、`PROGRESS.md` |
+
+## 2026-12-05 任务 204
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 2970 | 审核建议（review201-6 建议 1）：美国月份题在不支持 `type="month"` 的浏览器里降级为文本框，框里留着未输完的文字（如 `2026-0`、`2026-13`）时点「继续」或「查看结果」，提交照旧被 `us.error.required` 拦下，题旁改为显示格式提示 `us.error.monthFormat`（「请按 YYYY-MM 填写月份。」），不再是「请回答这一项。」；清空后提交仍为「请回答这一项。」，`form.yearDigits`、`us.error.duplicate` 等其他错误照旧优先。错误本身、顶部摘要、跳转与 `aria-invalid`、`aria-describedby` 不变，未输完的文字照旧不写入草稿。补中英文回归（经问卷外壳真实提交；本机草稿与 `#s`、`#draft` 都不带未输完的文字）。 | `apps/web/app/united-states/simulate/fields.tsx`、`apps/web/test/share-backup.test.tsx`、`PROGRESS.md` |
