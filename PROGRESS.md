@@ -2212,3 +2212,4 @@
 | # | 改动描述 | 涉及文件 |
 | --- | --- | --- |
 | 2970 | 引擎去掉 `structuredClone`：日本 2027-04 撤销栏复制当前法栏的永住路径时改用显式深拷贝（`copyPlain`，只复制数组与普通对象，保留值为 `undefined` 的键），iOS 的 JavaScriptCore 没有 `structuredClone`；回归测试在去掉 `structuredClone` 时评估并确认两栏不共用对象（旧代码下该测试失败） | `packages/engine/src/japan-full-revocation.ts`、`packages/engine/test/japan-revocation.test.ts` |
+| 2971 | 引擎包入口公开导出 `continuousRun`、`countedGracePeriod`、`replaceSuperseded`（`residence.ts`）与 `countsForSkilledWorker`（`rules/current-law/shared.ts`），iOS App 不再直接 import 引擎内部模块；测试确认入口导出的就是内部同一函数 | `packages/engine/src/index.ts`、`packages/engine/test/index.test.ts` |
