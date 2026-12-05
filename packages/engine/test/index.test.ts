@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import { dirname, join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { expect, test } from 'vitest';
 import { ENGINE_VERSION, getEngineVersion } from '../src/index';
 
@@ -13,4 +16,29 @@ test('exports the residence helpers the iOS app reads from the package entry', a
   expect(entry.countedGracePeriod).toBe(residence.countedGracePeriod);
   expect(entry.replaceSuperseded).toBe(residence.replaceSuperseded);
   expect(entry.countsForSkilledWorker).toBe(shared.countsForSkilledWorker);
+});
+
+// The iOS app bundles one country at a time from the per-country entries.
+test('the Canada entry reaches only Canada and shared modules', () => {
+  const src = fileURLToPath(new URL('../src/', import.meta.url));
+  const seen = new Set<string>();
+  const packages = new Set<string>();
+  const visit = (file: string) => {
+    if (seen.has(file)) return;
+    seen.add(file);
+    const code = readFileSync(join(src, file), 'utf8');
+    for (const [, type, from] of code.matchAll(
+      /^(?:import|export)\s+(type\s+)?[^;]*?from\s+'([^']+)';/gms,
+    )) {
+      if (type) continue;
+      if (from.startsWith('.'))
+        visit(relative(src, join(src, dirname(file), `${from}.ts`)));
+      else packages.add(from);
+    }
+  };
+  visit('canada-full/index.ts');
+  expect([...packages]).toEqual(['@uk-immigration/policy-data/canada']);
+  expect(
+    [...seen].filter((file) => !file.startsWith('canada-full/')).sort(),
+  ).toEqual(['canada.ts', 'dates.ts', 'pilot.ts', 'rule.ts']);
 });

@@ -1,7 +1,5 @@
-import {
-  canadaFull2026_11 as ca,
-  type SourceRef,
-} from '@uk-immigration/policy-data';
+import type { SourceRef } from '@uk-immigration/policy-data';
+import { canadaFull2026_11 as ca } from '@uk-immigration/policy-data/canada';
 import type { CaPathway, CaRequest } from '../canada';
 import type { CountryCheck } from '../country-result';
 import { fullYears } from '../dates';
