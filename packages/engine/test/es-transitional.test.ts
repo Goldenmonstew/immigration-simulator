@@ -388,14 +388,19 @@ describe('ES-TRANSITIONAL-HEALTH-EDUCATION', () => {
         ],
         locale,
       );
-      for (const rule of [dependantFirst, otherSoc]) {
-        expect(rule.status).toBe('FAIL');
-        expect(rule.explanation).toContain(
-          locale === 'en'
-            ? 'came to the UK on 2025-05-12 on another route, in another occupation or as a dependant'
-            : '2025-05-12 起才来英，来英时的许可是其他路线、其他职业或 dependant 身份',
-        );
-      }
+      // Review205-3 risk 2a: the explanation states the actual reason.
+      expect(dependantFirst.status).toBe('FAIL');
+      expect(dependantFirst.explanation).toContain(
+        locale === 'en'
+          ? 'the earliest permission started on 2025-05-12, not before the cut-off, and the current continuous Skilled Worker permission as main applicant only began on 2026-01-01'
+          : '最早一段许可自 2025-05-12 起，不早于截止点，当前这段连续的 Skilled Worker 主申请许可到 2026-01-01 才开始',
+      );
+      expect(otherSoc.status).toBe('FAIL');
+      expect(otherSoc.explanation).toContain(
+        locale === 'en'
+          ? 'the earliest permission started on 2025-05-12, not before the cut-off, in SOC 2136, outside Table 3a, and the current job came later'
+          : '最早一段许可自 2025-05-12 起，不早于截止点，当时的职业为 SOC 2136，不属 Table 3a，当前岗位是之后才转入的',
+      );
       const cos = inLocale(
         [
           job('2025-06-01', '6131', {
@@ -428,4 +433,90 @@ describe('ES-TRANSITIONAL-HEALTH-EDUCATION', () => {
       expect(rule.explanation).toContain('SOC 2020');
     }
   });
+
+  // Review205-3 risk 2a: a break in permission after the cut-off, then a
+  // Skilled Worker permission without SOC.
+  test.each(['zh-CN', 'en'] as const)(
+    'review205-3: a missing SOC after a break in permission names the real reason (%s)',
+    (locale) => {
+      const rule = inLocale(
+        [
+          job('2025-05-12', '6131', { validTo: '2025-08-31' }),
+          job('2025-11-01', '6131', { socCode: undefined }),
+        ],
+        locale,
+      );
+      expect(rule.status).toBe('FAIL');
+      expect(rule.explanation).toContain(
+        locale === 'en'
+          ? 'the current continuous Skilled Worker permission as main applicant only began on 2025-11-01'
+          : '当前这段连续的 Skilled Worker 主申请许可到 2025-11-01 才开始',
+      );
+      expect(rule.explanation).not.toContain(
+        locale === 'en' ? 'as a dependant' : 'dependant 身份',
+      );
+      // The same with the SOC filled in.
+      expect(
+        inLocale(
+          [
+            job('2025-05-12', '6131', { validTo: '2025-08-31' }),
+            job('2025-11-01'),
+          ],
+          locale,
+        ).status,
+      ).toBe('FAIL');
+    },
+  );
+
+  // Review205-3 risk 2b: entering the route after the cut-off fails before
+  // the occupation examples are checked (PD-038).
+  test.each(['zh-CN', 'en'] as const)(
+    'review205-3: a Table 3a occupation outside the examples entered after the cut-off fails (%s)',
+    (locale) => {
+      const cos = (socCode: string | undefined) =>
+        inLocale(
+          [
+            job('2025-06-01', '6131', {
+              socCode,
+              sponsorshipCertificateDate: '2025-05-20',
+            }),
+          ],
+          locale,
+        );
+      // Missing SOC and 6133 now agree.
+      expect(cos(undefined).status).toBe('FAIL');
+      expect(cos('6133')).toMatchObject({ status: 'FAIL' });
+      expect(cos('6133').pendingDetails).toBeUndefined();
+      expect(cos('6133').explanation).toContain('SW 1.2(d)');
+      const later = inLocale(
+        [
+          job('2025-06-01', '6131', {
+            route: 'STUDENT',
+            socCode: undefined,
+            validTo: '2025-12-31',
+          }),
+          job('2026-01-01', '6133'),
+        ],
+        locale,
+      );
+      expect(later.status).toBe('FAIL');
+      // Not settled by the dates: the occupation examples still decide.
+      for (const episodes of [
+        [job('2025-06-01', '6133')],
+        [job('2024-03-01', '6133')],
+        [
+          job('2023-09-01', '6131', {
+            route: 'STUDENT',
+            socCode: undefined,
+            validTo: '2025-05-31',
+          }),
+          job('2025-06-01', '6133'),
+        ],
+      ])
+        expect(inLocale(episodes, locale)).toMatchObject({
+          status: 'UNKNOWN',
+          pendingDetails: ['PD-038'],
+        });
+    },
+  );
 });

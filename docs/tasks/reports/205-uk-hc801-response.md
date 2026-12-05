@@ -221,7 +221,7 @@ CoS 日在截止点当日或之后、先以 Student 或其他职业来英再转�
 
 | 提交 | 56 个 golden 与 fixture（中英） | 定制探针与其他基线 |
 | --- | --- | --- |
-| `4bfc9687` | 不变 | 48 种随行探针（3 种主申请人 × 8 种随行人 × 2 个申请日）中 2 种变化：主申请人 2029-01-01 满期时，已满 25 岁且申报身心状况豁免的子女（PD-651）与成年后用过 public funds 的子女（PD-062），`ES-DEPENDANT-PATHWAY` 由被覆写的 `FAIL` 回到 `UNKNOWN`，结论、年限、日期不变；现行法律栏无变化。Web 与游戏基线不变 |
+| `4bfc9687` | 不变 | 48 种随行探针（3 种主申请人 × 8 种随行人 × 2 个申请日）中 2 种变化：主申请人 2029-01-01 满期时，已满 25 岁且申报身心状况豁免的子女（PD-651）与成年后用过 public funds 的子女（PD-062），`ES-DEPENDANT-PATHWAY` 由被覆写的 `FAIL` 回到 `UNKNOWN`，结论、年限、日期不变；48 种随行探针中现行法律栏无变化，但 `CL-SW-PARTNER-5Y`、`CL-SW-CHILD` 在投影的联合申请日本身有待定项（`UNKNOWN`）时，同样保持 `UNKNOWN` 而不被覆写为 `FAIL`。Web 与游戏基线不变 |
 | `2a735c71` | 不变 | 48 种随行探针不变；变化只在新增回归覆盖的组合，只多待定项与解释句，状态仍为 `UNKNOWN`。Web 与游戏基线不变 |
 | `986203e4` | 不变 | 104 种许可探针中 8 种由请补 SOC 的 `UNKNOWN` 改为 `FAIL`（2025-05-12 起先持 Skilled Worker dependant 或 SOC 2136、2026-01-01 转入未填 SOC 的主申请许可，£24,000 薪资）；其中 £26,000 收入、2027-01-01 申请的 2 种，Earned Settlement 投影由 5 年变回 10 年（2030-05-12 → 2035-05-12）。另 8 种原已 `FAIL` 的缺 SOC 情形（CoS 日 2025-05-20、先持 Student）只改解释。Web 与游戏基线不变 |
 | 本次提交 | G-UNIVERSAL-CREDIT、ES-OFFICIAL-INDIVIDUAL-C、ES-OFFICIAL-INDIVIDUAL-D 只多 SRC-813 出处，去掉新出处后与改动前逐字相同 | 引擎快照与审阅包只有这几例的出处；游戏内容包 hong-kong-bno、family-partner 的摘要变化，逐季输出去掉新出处后逐字相同，事件与结局不变；Web 基线不变 |
@@ -241,4 +241,52 @@ CoS 日在截止点当日或之后、先以 Student 或其他职业来英再转�
 
 - 风险 2 按统筹决定不改。
 - 风险 1 的已申报身心状况情形只能经引擎触发（网页问卷不采集该项）；问卷未加题。
+- 未在浏览器里查看；e2e 与推送由统筹执行。
+
+## 审核修正（review205-3）
+
+第 3 轮审核（agy）结论"通过"，统筹另跑 e2e 208 项通过。统筹决定修风险 1、2 与建议 1、2；风险 3（网页不采集 CoS 日、截止后起始的健康 / 教育岗位按 5 年投影）仍为既定设计，不改。PROGRESS 第 2992–2994 条，没有新登记 PD。
+
+### 1. 做了什么
+
+#### `a915e27a` `Fix: 家庭符合资格时已满 25 岁且申报身心状况的分支照常经 public funds 与 breach 检查（review205-3）`（风险 1）
+
+- "家庭符合资格日已满 25 岁 + 申报身心状况豁免"的分支与"申请日才满 25 岁"的分支对称：设定解释与 PD-651 后不再提前返回，照常经 public funds 与 breach 检查，合并 PD-062、PD-013、PD-014 与 `ES-PUBLIC-FUNDS` 的出处，再合并主申请人的待定项；结论仍为 `UNKNOWN`。未申报身心状况豁免的 25 岁以上照旧 `FAIL`。
+- PD-651、契约同步。网页问卷不采集该项，只补引擎回归 `review205-3: 25 on the family date with a health exemption keeps public funds and breach details`（中英，改动前的代码上失败 2 项）。
+- 这次提交前的 `pnpm baselines:update` 在 Web 阶段有一项日本兼容测试（`baseline jp / … / game ending: engineer`）在脚本默认的 5 秒超时下失败，后续引擎、游戏两步因此没有跑；随后的完整门禁（60 秒超时）全部通过，说明引擎、游戏与 Web 基线都没有变化。
+
+#### `39a36ea8` `Fix: 随行申请的 public funds 待定句按语言拼接，breach 叠加待定时合并其出处（review205-3）`（建议 2）
+
+- `ES-DEPENDANT-PATHWAY` 把 `ES-PUBLIC-FUNDS` 的待定句接在解释后面时按语言拼接：中文直接相接，英文照旧空一格。全部 Earned Settlement 与现行法律规则里只有这一处用半角空格拼接解释。
+- 成年后有 breach 且 public funds 同时待定（PD-013、PD-014）时，出处一并合并 `ES-PUBLIC-FUNDS` 的出处。
+- 回归：引擎 `review205-3: the principal’s public funds sentence is joined in the locale’s style`（中英）、`a breach with the principal’s public funds detail cites the public funds sources`（改动前的代码上失败 2 项）；网页 `review205-3: a partner whose principal used public funds`（中英，本机草稿、`#s`、`#draft`）。
+
+#### 本次提交 `Fix: RQF6 以下医疗与教育过渡的截止后进入先于示例职业判断，缺 SOC 时写实际原因，补 review205-3 报告`（风险 2、建议 1）
+
+- 风险 2a：缺 SOC 而判 `FAIL` 的解释不再统一写"来英时是其他路线、其他职业或 dependant 身份"，改按实际原因写：首段 Skilled Worker 主申请许可就是来英时的第一段许可、职业已知且不属 Table 3a 时，写"最早一段许可自某日起、不早于截止点，当时的职业为 SOC xxxx，不属 Table 3a，当前岗位是之后才转入的"；否则写"最早一段许可自某日起、不早于截止点，当前这段连续的 Skilled Worker 主申请许可到某日才开始"（覆盖许可断档、先持 dependant、先持 Student 等情形）。CoS 一句不变。
+- 风险 2b：已能确定截止后才进入该路线时（最早一段许可不早于截止点，且该职业的连续主申请许可不是首段，或首段的 CoS 签发日不早于截止点），先给出 `FAIL`，再检查是否为原文举例的职业（PD-038）。这样缺 SOC 与补填 6133 等非示例职业的结论一致。日期定不了的组合（首段即为该职业而无截止后 CoS 日、截止前来英、截止前已在该职业）照旧先按示例职业判断。
+- 建议 1：本报告 review205-2 差分表 `4bfc9687` 一行改为"48 种随行探针中现行法律栏无变化"，并写明 `CL-SW-PARTNER-5Y`、`CL-SW-CHILD` 在投影的联合申请日本身有待定项时同样保持 `UNKNOWN`。
+- PD-650、契约同步。回归：引擎 `review205-3: a missing SOC after a break in permission names the real reason`、`a Table 3a occupation outside the examples entered after the cut-off fails`（各中英）；改写 review205-2 的一条（缺 SOC 两例的期望改为新解释）；网页 `review205-3: after-the-cut-off entry with a non-example occupation or a break`（中英，本机草稿、`#s`、`#draft`），并改写 review205-2 网页回归的期望解释。
+- 本报告这一节；PROGRESS 第 2994 条。
+
+### 2. 差分结论
+
+| 提交 | 56 个 golden 与 fixture（中英） | 定制探针与其他基线 |
+| --- | --- | --- |
+| `a915e27a` | 不变 | 48 种随行探针不变；变化只在新增回归覆盖的组合（只多待定项、出处与解释句，状态仍为 `UNKNOWN`）。Web 与游戏基线不变 |
+| `39a36ea8` | 不变 | 48 种随行探针、Web 与游戏基线不变；变化只在中文解释含 public funds 待定句的随行申请（如主申请人领过 public funds 的伴侣，PD-014）及 breach 叠加 public funds 待定时的出处 |
+| 本次提交 | 不变 | 136 种许可探针（34 种许可组合 × 两种收入 × 两个申请日）中 12 种由 `UNKNOWN`（PD-038）改为 `FAIL`，都是"截止后进入 + 非示例职业"：先持 Student 自 2025-06-01、2026-01-01 转入 SOC 6133；SOC 6133 自 2025-06-01 起而 CoS 日为 2025-05-20；SOC 6133 自 2025-05-12 起、断档后 2025-11-01 重获 6133。其中 £26,000 收入、2027-01-01 申请的 3 种，Earned Settlement 投影由 5 年变为 10 年（2031-01-01 → 2036-01-01、2030-06-01 → 2035-06-01、2030-11-01 → 2035-11-01）。另 16 种原已 `FAIL` 的缺 SOC 情形（断档后重获、先持 dependant、先持 SOC 2136、先持 Student）只改解释。其余 108 种不变；Web 与游戏基线不变 |
+
+### 3. 怎么验证的
+
+- 每个提交前 `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && VITEST_MAX_WORKERS=4 pnpm test` 与 `pnpm --filter web build` 退出码 0，error-report 3、policy-data 69、game 1,632、`node --test` 34、静态页面 84 个：
+  - `a915e27a`：engine 7,710（跳过 1）、web 4,765。
+  - `39a36ea8`：engine 7,713、web 4,767。
+  - 本次提交：engine 7,717、web 4,769。
+- 每个提交前跑 `pnpm baselines:update` 与 `golden.test.ts -u`（第一个提交的超时见上），均无基线变化；`git diff --check`、`node scripts/check-sensitive.mjs --all` 通过，提交经过 `pre-commit` 与 `commit-msg` hook。
+
+### 4. 没做或没验证的
+
+- 风险 3 按统筹决定不改。
+- 风险 1 与 2b 中带 CoS 日的组合只能经引擎或带这些字段的旧草稿、游戏存档触发；网页问卷不采集身心状况豁免最低收入与 CoS 日，问卷未加题。
 - 未在浏览器里查看；e2e 与推送由统筹执行。

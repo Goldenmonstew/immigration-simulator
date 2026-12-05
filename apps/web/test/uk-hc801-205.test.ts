@@ -386,8 +386,8 @@ test.each(locales)(
     expect(rule.status).toBe('FAIL');
     const text =
       locale === 'en'
-        ? 'came to the UK on 2025-05-12 on another route, in another occupation or as a dependant'
-        : '2025-05-12 起才来英，来英时的许可是其他路线、其他职业或 dependant 身份';
+        ? 'the earliest permission started on 2025-05-12, not before the cut-off, and the current continuous Skilled Worker permission as main applicant only began on 2026-01-01'
+        : '最早一段许可自 2025-05-12 起，不早于截止点，当前这段连续的 Skilled Worker 主申请许可到 2026-01-01 才开始';
     expect(rule.explanation).toContain(text);
     expect(page).toContain(text);
   },
@@ -458,6 +458,44 @@ test.each(locales)(
       locale === 'en'
         ? 'relevant requirements. The recorded principal received public funds'
         : '即可一同定居。本人未领取 public funds';
+    expect(rule.explanation).toContain(text);
+    expect(page).toContain(text);
+  },
+);
+
+// Review205-3 risk 2: entering the route after the cut-off fails before the
+// occupation examples, and a break in permission is named as such.
+test.each(locales)(
+  'review205-3: after-the-cut-off entry with a non-example occupation or a break (%s)',
+  (locale) => {
+    const nonExample = readBacks(
+      nursingAuxiliary([
+        job('2025-06-01', {
+          route: 'STUDENT',
+          socCode: undefined,
+          salary: undefined,
+          validTo: '2025-12-31',
+        }),
+        job('2026-01-01', { socCode: '6133' }),
+      ]),
+      'ES-TRANSITIONAL-HEALTH-EDUCATION',
+      locale,
+    ).rule;
+    expect(nonExample.status).toBe('FAIL');
+    expect(nonExample.pendingDetails).toBeUndefined();
+    const { rule, page } = readBacks(
+      nursingAuxiliary([
+        job('2025-05-12', { validTo: '2025-08-31' }),
+        job('2025-11-01', { socCode: undefined }),
+      ]),
+      'ES-TRANSITIONAL-HEALTH-EDUCATION',
+      locale,
+    );
+    expect(rule.status).toBe('FAIL');
+    const text =
+      locale === 'en'
+        ? 'the current continuous Skilled Worker permission as main applicant only began on 2025-11-01'
+        : '当前这段连续的 Skilled Worker 主申请许可到 2025-11-01 才开始';
     expect(rule.explanation).toContain(text);
     expect(page).toContain(text);
   },

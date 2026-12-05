@@ -262,10 +262,15 @@ export const esTransitionalHealthEducation = defineRule(
               `当前担保岗位未填 SOC 2020 代码，但即使属该过渡安排的职业，也是截止点 ${cutoff} 之后才进入该路线：这段许可的 CoS 于 ${cos} 签发，申请不可能早于截止点（SRC-004 SW 1.2(d)）。不适用该过渡安排。`,
               `The SOC 2020 code of the current sponsored job is missing, but even if it is an occupation in this arrangement, the route was entered after the ${cutoff} cut-off: the CoS for this permission was issued on ${cos}, so the application cannot predate the cut-off (SRC-004 SW 1.2(d)). The transitional arrangement does not apply.`,
             )
-          : L(
-              `当前担保岗位未填 SOC 2020 代码，但即使属该过渡安排的职业，也是截止点 ${cutoff} 之后才进入该路线：${arrived} 起才来英，来英时的许可是其他路线、其他职业或 dependant 身份。不适用该过渡安排。`,
-              `The SOC 2020 code of the current sponsored job is missing, but even if it is an occupation in this arrangement, the route was entered after the ${cutoff} cut-off: came to the UK on ${arrived} on another route, in another occupation or as a dependant. The transitional arrangement does not apply.`,
-            ),
+          : swFirst.validFrom === arrived
+            ? L(
+                `当前担保岗位未填 SOC 2020 代码，但即使属该过渡安排的职业，也是截止点 ${cutoff} 之后才进入该路线：最早一段许可自 ${arrived} 起，不早于截止点，当时的职业为 SOC ${swFirst.socCode}，不属 Table 3a，当前岗位是之后才转入的。不适用该过渡安排。`,
+                `The SOC 2020 code of the current sponsored job is missing, but even if it is an occupation in this arrangement, the route was entered after the ${cutoff} cut-off: the earliest permission started on ${arrived}, not before the cut-off, in SOC ${swFirst.socCode}, outside Table 3a, and the current job came later. The transitional arrangement does not apply.`,
+              )
+            : L(
+                `当前担保岗位未填 SOC 2020 代码，但即使属该过渡安排的职业，也是截止点 ${cutoff} 之后才进入该路线：最早一段许可自 ${arrived} 起，不早于截止点，当前这段连续的 Skilled Worker 主申请许可到 ${swFirst.validFrom} 才开始。不适用该过渡安排。`,
+                `The SOC 2020 code of the current sponsored job is missing, but even if it is an occupation in this arrangement, the route was entered after the ${cutoff} cut-off: the earliest permission started on ${arrived}, not before the cut-off, and the current continuous Skilled Worker permission as main applicant only began on ${swFirst.validFrom}. The transitional arrangement does not apply.`,
+              ),
         ...(cos && {
           sources: [
             { srcId: 'SRC-001', locator: 'p44' },
@@ -288,19 +293,6 @@ export const esTransitionalHealthEducation = defineRule(
         ),
       };
     }
-    const examples = EXAMPLES.map((o) =>
-      L(`${o.title}（${o.socCode}）`, `${o.title} (${o.socCode})`),
-    ).join(L('、', ' and '));
-    if (!inList(EXAMPLES, soc)) {
-      return {
-        status: 'UNKNOWN',
-        explanation: L(
-          `SOC ${soc} 属 Table 3a 的 RQF6 以下国家薪级职业，但原文只举了 ${examples} 两例，是否适用未定。`,
-          `SOC ${soc} is a national pay scale occupation below RQF 6 in Table 3a, but the response only gives ${examples} as examples; whether the arrangement applies is not settled.`,
-        ),
-        pendingDetails: ['PD-038'],
-      };
-    }
     const first = continuousRun(
       timeline,
       simulationDate,
@@ -314,6 +306,47 @@ export const esTransitionalHealthEducation = defineRule(
         `The cut-off is taken as the Immigration White Paper publication date, ${cutoff}; the occupation is judged by SOC 2020 ${EXAMPLES.map((o) => o.socCode).join(' / ')}, and “came to the UK” by the start of the earliest permission (PD-038, PD-039).`,
       ),
     ];
+    // Entering the route after the cut-off settles the case before the
+    // occupation examples (review205-3): neither document applies.
+    if (arrived >= cutoff && first.validFrom !== arrived) {
+      return {
+        status: 'FAIL',
+        explanation: L(
+          `${arrived} 起才来英，不早于 White Paper 发布日 ${cutoff}，不适用过渡安排，走标准 Earned Settlement 路径。`,
+          `Came to the UK on ${arrived}, not before the White Paper publication date of ${cutoff}: the transitional arrangement does not apply, and the standard Earned Settlement pathways are used.`,
+        ),
+        assumptions,
+      };
+    }
+    // SW 1.2(d): the CoS is issued before the application.
+    if (arrived >= cutoff && cosAfterCutoff(first)) {
+      return {
+        status: 'FAIL',
+        explanation: L(
+          `SOC ${soc} 许可的 CoS 于 ${first.sponsorshipCertificateDate} 签发，申请不可能早于截止点 ${cutoff}（SRC-004 SW 1.2(d)）。截止前"来到英国"（p44）与截止前"进入或转入"该路线（SRC-813 对 Recommendation 16 的回应）都不满足，不适用过渡安排。`,
+          `The CoS for the SOC ${soc} permission was issued on ${first.sponsorshipCertificateDate}, so the application cannot predate the ${cutoff} cut-off (SRC-004 SW 1.2(d)). Neither coming to the UK before the cut-off (p44) nor entering or switching into the route before it (government response to Recommendation 16, SRC-813) is met, so the transitional arrangement does not apply.`,
+        ),
+        sources: [
+          { srcId: 'SRC-001', locator: 'p44' },
+          { srcId: 'SRC-004', locator: 'SW 1.2(d)' },
+          RESPONSE_REC_16,
+        ],
+        assumptions,
+      };
+    }
+    const examples = EXAMPLES.map((o) =>
+      L(`${o.title}（${o.socCode}）`, `${o.title} (${o.socCode})`),
+    ).join(L('、', ' and '));
+    if (!inList(EXAMPLES, soc)) {
+      return {
+        status: 'UNKNOWN',
+        explanation: L(
+          `SOC ${soc} 属 Table 3a 的 RQF6 以下国家薪级职业，但原文只举了 ${examples} 两例，是否适用未定。`,
+          `SOC ${soc} is a national pay scale occupation below RQF 6 in Table 3a, but the response only gives ${examples} as examples; whether the arrangement applies is not settled.`,
+        ),
+        pendingDetails: ['PD-038'],
+      };
+    }
     if (inJob < cutoff) {
       return {
         status: 'PASS',
@@ -347,32 +380,6 @@ export const esTransitionalHealthEducation = defineRule(
           RESPONSE_REC_16,
         ],
         pendingDetails: ['PD-039', 'PD-650'],
-        assumptions,
-      };
-    }
-    if (first.validFrom !== arrived) {
-      return {
-        status: 'FAIL',
-        explanation: L(
-          `${arrived} 起才来英，不早于 White Paper 发布日 ${cutoff}，不适用过渡安排，走标准 Earned Settlement 路径。`,
-          `Came to the UK on ${arrived}, not before the White Paper publication date of ${cutoff}: the transitional arrangement does not apply, and the standard Earned Settlement pathways are used.`,
-        ),
-        assumptions,
-      };
-    }
-    // SW 1.2(d): the CoS is issued before the application.
-    if (cosAfterCutoff(first)) {
-      return {
-        status: 'FAIL',
-        explanation: L(
-          `SOC ${soc} 许可的 CoS 于 ${first.sponsorshipCertificateDate} 签发，申请不可能早于截止点 ${cutoff}（SRC-004 SW 1.2(d)）。截止前"来到英国"（p44）与截止前"进入或转入"该路线（SRC-813 对 Recommendation 16 的回应）都不满足，不适用过渡安排。`,
-          `The CoS for the SOC ${soc} permission was issued on ${first.sponsorshipCertificateDate}, so the application cannot predate the ${cutoff} cut-off (SRC-004 SW 1.2(d)). Neither coming to the UK before the cut-off (p44) nor entering or switching into the route before it (government response to Recommendation 16, SRC-813) is met, so the transitional arrangement does not apply.`,
-        ),
-        sources: [
-          { srcId: 'SRC-001', locator: 'p44' },
-          { srcId: 'SRC-004', locator: 'SW 1.2(d)' },
-          RESPONSE_REC_16,
-        ],
         assumptions,
       };
     }
