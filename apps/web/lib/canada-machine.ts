@@ -485,7 +485,7 @@ function fieldQuestions(
         handle(ctx, `${id}-until`, {
           set: (next) =>
             next === null || typeof next === 'string'
-              ? write({ until: next ?? '' })
+              ? write({ until: next?.trim() ?? '' })
               : undefined,
         });
         questions.push({
@@ -711,7 +711,7 @@ function fieldQuestions(
             remove: () => remove(index),
             set: (next) =>
               next === null || typeof next === 'string'
-                ? replace(index, next ?? '')
+                ? replace(index, next?.trim() ?? '')
                 : undefined,
           });
           return {
@@ -775,7 +775,7 @@ function startQuestions(ctx: Context): Question[] {
   handle(ctx, 'ca-simulationDate', {
     set: (next) =>
       next === null || typeof next === 'string'
-        ? edited(draft, { simulationDate: next ?? '' })
+        ? edited(draft, { simulationDate: next?.trim() ?? '' })
         : undefined,
   });
   const questions: Question[] = [

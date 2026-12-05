@@ -574,6 +574,11 @@ test('edits write answers back, clear blanks and leave hidden or unknown questio
       value: ['CA-PNP', 'CA-RESIDENCY'],
     }).goals,
   ).toEqual(['CA-RESIDENCY', 'CA-PNP']);
+  // Dates drop surrounding spaces too (review204-2 suggestion 1).
+  expect(
+    edit(draft, { type: 'set', id: 'ca-simulationDate', value: ' 2026-01-02 ' })
+      .simulationDate,
+  ).toBe('2026-01-02');
   // Null clears the routes; an unknown route leaves them unchanged
   // (review204-1 problem 4).
   expect(

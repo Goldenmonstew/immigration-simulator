@@ -162,10 +162,11 @@ export function sourceView(
     locator,
     ...(url && { url }),
     ...(archive && { officialUrl: link }),
-    kind: url?.startsWith('https://web.archive.org/')
-      ? 'archive'
-      : secondarySources.has(srcId)
-        ? 'secondary'
-        : 'official',
+    kind:
+      archive || url?.startsWith('https://web.archive.org/')
+        ? 'archive'
+        : secondarySources.has(srcId)
+          ? 'secondary'
+          : 'official',
   };
 }
