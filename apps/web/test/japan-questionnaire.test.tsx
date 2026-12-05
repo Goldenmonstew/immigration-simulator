@@ -6525,6 +6525,41 @@ test.each(['deemed', 'permit'] as const)(
   },
 );
 
+// An older deemed comparison left its departure and declaration unanswered
+// and kept no return of its own; only the trip records the return.
+function unconfirmedComparisonDraft(departure: 'deemed' | 'permit'): JapanDraft {
+  const base = sameTripRouteDraft(departure);
+  const compared = comparedReturnDraft('deemed', false).reentry[0];
+  assert(compared.route === 'deemed');
+  const route = { ...compared, alreadyDeparted: null };
+  delete route.declaredIntentAtDeparture;
+  delete route.declarationForDepartureOn;
+  return {
+    ...base,
+    naturalisation: covidLandingDraft(departure).naturalisation,
+    reentry: [route],
+  };
+}
+
+test.each(['deemed', 'permit'] as const)(
+  'Japan removing every residence route keeps the inferred landing off an unconfirmed deemed comparison of the %s trip',
+  (departure) => {
+    stubLocalStorage();
+    let draft = unconfirmedComparisonDraft(departure);
+    const update = (patch: Partial<JapanDraft>) => {
+      draft = { ...draft, ...patch };
+    };
+    const { returned } = draft.trips[0];
+    toggleRoute(draft, update, 'jp-route-pr-general', false);
+    expect(draft.trips[0].newLandingOn).toBe(returned);
+    toggleRoute(draft, update, 'jp-route-nat-general', false);
+    // The trip's own dates show the return, as when the answers are shared.
+    expect(draft.reentry[0].newLandingOn).toBeUndefined();
+    expect(draft.reentry[0].stayExpiresOn).toBe('2022-01-15');
+    readBackRouteDraft(draft);
+  },
+);
+
 test('Japan COVID re-entry leaves SRC-805 off a short return on the original permit', () => {
   const departed = '2020-03-01';
   const returned = '2020-06-01';

@@ -106,6 +106,12 @@
 - 改法（按审核方向）：`keepJapanRemovedAnswers` 在模拟日期无效时直接返回，补足及其调用的冲突判断都不运行。问卷与读回用同一函数，所以两边仍一致；填回有效日期后的下一次编辑或读回照常补足。
 - 回归 `Japan clears the simulation date and reads such a local draft with the %s history left out without failing`，共 2 行：取消永住后在第 0 步清空模拟日期，不报错，路线答项不变；把这份草稿存为本机草稿再读回，读到的就是它。反向验证：去掉这一判断，普通许可那行在清空日期时抛出同一异常；只测读回时，读到的是内存里的旧草稿，断言失败。
 
+#### 风险 1：补足判断不给推定日时，按行程自己的日期判断是否已返
+
+- 原因：事项 1 让取消最后一条居留路线时的补足传评估读到的行程 `trips[i]`，它带有评估算出的出境与返日情况（`occurrence`）。没有居留路线时，这一情况只看路线：みなし路线未答是否已出境、未答出境时声明、路线自己也没有记录返日时，行程被当作尚未返回，特例不适用，推定的上陆日于是被复制到对比路线。origin/main 传的是原始行程，没有这一情况，不复制。
+- 改法（审核建议 1）：传给 `japanCovidLandingWithheld` 时去掉 `occurrence`，按行程自己的日期判断，与引擎共用答项时相同。冲突判断仍用 `trips[i]`。
+- 回归 `Japan removing every residence route keeps the inferred landing off an unconfirmed deemed comparison of the %s trip`，共 2 行：这样一条旧みなし对比路线，先取消永住（行程写入推定日），再取消归化；对比路线不得到推定日，照常得到在留届满日；回读一致。反向验证：改动前两行都在对比路线得到 2022-03-15 处失败。
+
 ## 2. 怎么验证的
 
 - 四次提交前各跑一遍完整门禁，都设 `VITEST_MAX_WORKERS=4`：`pnpm lint`、`pnpm typecheck`、`pnpm test`、`pnpm --filter web build`，每步退出码都是 0。

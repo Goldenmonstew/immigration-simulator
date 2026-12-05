@@ -401,11 +401,13 @@ function withJapanTripAnswersOnRoutes(draft: JapanDraft): JapanDraft {
       if (answer == null || route[travelKey] != null) continue;
       // As in the assessment, a compared return does not take the landing the
       // concession infers from the trip's own return, read with the answers
-      // its routes share.
+      // its routes share. The trip's own dates show the return, as when the
+      // answers are shared: without a residence route the routes alone may
+      // no longer confirm the departure.
       if (
         historyKey === 'newLandingOn' &&
         japanCovidLandingWithheld(
-          trips[i],
+          { ...trips[i], occurrence: undefined },
           matches,
           route,
           answer,
