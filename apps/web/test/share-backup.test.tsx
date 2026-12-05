@@ -24,7 +24,7 @@ import { SavedScenarios } from '../components/saved-scenarios';
 import { ShareLink } from '../components/share-link';
 import { SiteShell } from '../components/site-shell';
 import { WhatIfPageContent, WhatIfView } from '../components/whatif-lab';
-import { t } from '../i18n';
+import { t, type TranslationKey } from '../i18n';
 import type { CountryDraft, CountryModule } from '../lib/country-module';
 import { japanSteps, type JapanDraft } from '../lib/japan-draft';
 import { japanModule as jp } from '../lib/japan-module';
@@ -40,6 +40,7 @@ import {
   createDraft,
   draftReducer,
   visibleIncomeYears,
+  withoutYearErrors,
   type Draft,
 } from '../lib/questionnaire';
 import { decodeDraft, encodeDraft, linkedResultDraft } from '../lib/share';
@@ -3004,14 +3005,19 @@ test('removing an earlier US trip whose date was stopped clears the message inst
   page.unmount();
 });
 
-// review201-4 risk 2: a browser without month inputs shows the US month
-// question as a text box. What is typed is written only as a whole month or
-// when cleared; meanwhile the field notes the format.
-test('a US month typed into a text box is written only once whole or cleared, with a format note meanwhile (review201-4)', () => {
+// review201-4 risk 2 and review201-5: a browser without month inputs shows
+// the US month question as a text box. The answer is the month once the text
+// is a whole month, and unanswered until then; meanwhile the field notes the
+// format, and its input points to that note.
+test('a US month typed into a text box is the answer once whole and unanswered until then, with a format note meanwhile (review201-4, review201-5)', () => {
   let month: string | undefined;
+  let errors: Record<string, TranslationKey> = {};
   const change = vi.fn((_: string, next: unknown) => {
     month = next as string | undefined;
+    // As in the questionnaire, a write clears the year messages.
+    errors = withoutYearErrors(errors);
   });
+  const id = 'us-row-month';
   const question = mount(() => {
     const [element] = UsFields({
       fields: [
@@ -3020,7 +3026,7 @@ test('a US month typed into a text box is written only once whole or cleared, wi
       values: { month },
       prefix: 'us-row',
       draft: us.createDraft(),
-      errors: {},
+      errors,
       change,
     }) as unknown as ReactElement<object>[];
     return (element.type as (props: object) => ReactNode)(element.props);
@@ -3034,27 +3040,78 @@ test('a US month typed into a text box is written only once whole or cleared, wi
     (input().onChange as (event: object) => void)({ target: { value } });
     question.settle();
   };
+  const expectPartial = (text: string) => {
+    expect(month).toBeUndefined();
+    expect(input().value).toBe(text);
+    expect(note()).toBe('us.error.monthFormat');
+    expect(input()['aria-invalid']).toBe(true);
+    expect(input()['aria-describedby']).toBe(`${id}-error`);
+  };
   for (const partial of ['2', '2026', '2026-', '2026-1', '2026-13']) {
     type(partial);
-    expect(input().value).toBe(partial);
-    expect(note()).toBe('us.error.monthFormat');
+    expectPartial(partial);
   }
-  expect(change).not.toHaveBeenCalled();
-  type('2026-11');
-  expect(change).toHaveBeenLastCalledWith('month', '2026-11');
-  expect(input().value).toBe('2026-11');
+  // Partial text is never written, only an unanswered month.
+  expect(change.mock.calls.map(([, next]) => next)).toEqual(
+    Array(5).fill(undefined),
+  );
+  type('2026-01');
+  expect(change).toHaveBeenLastCalledWith('month', '2026-01');
+  expect(input().value).toBe('2026-01');
   expect(note()).toBeUndefined();
+  expect(input()['aria-invalid']).toBeUndefined();
+  // review201-5 risk 1: a whole month changed into partial text is no longer
+  // the answer, so the draft does not keep the old month.
+  type('2026-0');
+  expectPartial('2026-0');
+  type('2026-02');
+  expect(month).toBe('2026-02');
   type('');
   expect(change).toHaveBeenLastCalledWith('month', undefined);
   expect(input().value).toBe('');
   expect(note()).toBeUndefined();
+  // review201-5 risk 2: after a year message, text that is no longer a year
+  // of more than four digits shows the format note instead.
+  errors = { [id]: 'form.yearDigits' };
+  question.settle();
+  expect(note()).toBe('form.yearDigits');
+  type('12026');
+  expect(errors).toEqual({});
+  expectPartial('12026');
   // A browser with month inputs only ever gives whole months, written at once.
   type('2027-02');
   expect(change).toHaveBeenLastCalledWith('month', '2027-02');
-  expect(change).toHaveBeenCalledTimes(3);
   expect(t('us.error.monthFormat', 'zh-CN')).toBe('请按 YYYY-MM 填写月份。');
   expect(t('us.error.monthFormat', 'en')).toBe('Enter the month as YYYY-MM.');
   question.unmount();
+});
+
+// review201-5 risk 1: a month left unanswered by partial text stops the
+// questionnaire at that required month, where the old month would have passed.
+test('a US month row left unanswered stops the questionnaire at that month (review201-5)', () => {
+  const draft = (row: object): UsDraft => {
+    const finished = finishedUs();
+    return {
+      ...finished,
+      admission: {
+        ...finished.admission,
+        visaAtDecisionByMonth: [{ availability: 'unavailable', ...row }],
+      },
+    } as UsDraft;
+  };
+  const monthErrors = (answers: UsDraft) =>
+    unitedStatesSteps(answers).flatMap(({ step }) =>
+      Object.entries(us.validateStep({ ...answers, step })).filter(([key]) =>
+        key.endsWith('visaAtDecisionByMonth-0-month'),
+      ),
+    );
+  expect(monthErrors(draft({ month: '2026-12' }))).toEqual([]);
+  expect(monthErrors(draft({}))).toEqual([
+    [
+      expect.stringContaining('visaAtDecisionByMonth-0-month'),
+      'us.error.required',
+    ],
+  ]);
 });
 
 // A US list remounts its rows when it grows or shrinks, so a row moved up does

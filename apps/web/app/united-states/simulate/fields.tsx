@@ -54,12 +54,9 @@ function Question({
 }: FieldsProps & { field: UsField }) {
   const { t } = useTranslation();
   // A browser without month inputs shows a month question as a text box.
-  // What is typed there stays in the field until it is a whole month or
-  // cleared, and only then is written.
-  const [typedMonth, setTypedMonth] = useState<{
-    text: string;
-    from: unknown;
-  }>();
+  // What is typed there stays in the field; the answer is the month once it
+  // is whole, and unanswered until then.
+  const [typedMonth, setTypedMonth] = useState<string>();
   const id = prefix + '-' + field.name;
   const value =
     field.name === 'paroleAdjustmentReturn'
@@ -70,13 +67,20 @@ function Question({
   const label = t(`us.field.${field.label}`) + (required ? ' *' : '');
   const hint = field.hint && t(`us.hint.${field.hint}`);
   const option = (name: string) => t(`us.option.${name}` as TranslationKey);
+  const typing =
+    field.type === 'month' && value === undefined ? typedMonth : undefined;
+  // The field's error, shown beside it and announced with its control.
+  const error =
+    field.name === 'visaDecisionOn' && errors[id] === 'us.error.date'
+      ? 'us.error.visaDecisionDate'
+      : (errors[id] ??
+        (typing === undefined ? undefined : 'us.error.monthFormat'));
   const describedBy =
-    [hint && id + '-hint', errors[id] && id + '-error']
-      .filter(Boolean)
-      .join(' ') || undefined;
+    [hint && id + '-hint', error && id + '-error'].filter(Boolean).join(' ') ||
+    undefined;
   const control = {
     id,
-    'aria-invalid': errors[id] ? (true as const) : undefined,
+    'aria-invalid': error ? (true as const) : undefined,
     'aria-describedby': describedBy,
   };
   const alternative =
@@ -227,10 +231,6 @@ function Question({
   }
 
   const isNumber = field.type === 'number' || field.type === 'integer';
-  const typing =
-    field.type === 'month' && typedMonth && typedMonth.from === value
-      ? typedMonth.text
-      : undefined;
   const input = (
     <input
       {...control}
@@ -257,8 +257,9 @@ function Question({
         const text = event.target.value;
         if (field.type === 'month') {
           const whole = text === '' || usMonth.test(text);
-          setTypedMonth(whole ? undefined : { text, from: value });
-          if (!whole) return;
+          setTypedMonth(whole ? undefined : text);
+          // Text that is not yet a month leaves the question unanswered.
+          if (!whole) return set(undefined);
         }
         if (field.alternatives)
           set(isNumber && text !== '' ? Number(text) : text);
@@ -268,17 +269,7 @@ function Question({
   );
   if (!field.alternatives)
     return (
-      <Field
-        id={id}
-        label={label}
-        hint={hint}
-        error={
-          field.name === 'visaDecisionOn' && errors[id] === 'us.error.date'
-            ? 'us.error.visaDecisionDate'
-            : (errors[id] ??
-              (typing === undefined ? undefined : 'us.error.monthFormat'))
-        }
-      >
+      <Field id={id} label={label} hint={hint} error={error}>
         {input}
       </Field>
     );
