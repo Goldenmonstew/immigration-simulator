@@ -67,7 +67,9 @@ export const earnedSettlement2026_11 = {
     },
     // Also the minimum for the 20-year pathway (p46). Set at the point where
     // National Insurance contributions start (SRC-813 Recommendation 2
-    // Response; p52), though p15 links it to income tax (PD-042).
+    // Response; p17, p52), though p15 links it to income tax and has not been
+    // corrected. If the two part before the rules, the Statement of Changes
+    // decides (PD-042).
     earningsThresholdMinimum: {
       value: 12571,
       sources: [

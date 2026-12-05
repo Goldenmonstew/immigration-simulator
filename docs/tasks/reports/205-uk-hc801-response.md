@@ -34,7 +34,7 @@
 - `docs/pending-details.md`：新增小节"英国 HC 801 政府回应对照（任务 205）"与 PD-650；PD-039 补 SRC-813 并指向 PD-650。`docs/transitional-arrangements.md` §2.2 两行、§4.1、§4.2 第 2b 行与 `docs/contracts.md` §9 同步。
 - PROGRESS 第 2982 条。
 
-### 本次提交 `Fix: 25 岁及以上子女的结果说明保障措施待定（PD-651），补任务 205 报告`（事项 2：仍未写明，新登记）
+### `06b537b3` `Fix: 25 岁及以上子女的结果说明保障措施待定（PD-651），补任务 205 报告`（事项 2：仍未写明，新登记）
 
 - `ES-DEPENDANT-PATHWAY`（`packages/engine/src/rules/es-dependant.ts`）：家庭首次符合资格时已满 25 岁的子女仍为 `FAIL`。`assumptions` 加一条：一般须独立满足定居要求或转入自己的路线；p30 与 Rec 8 的回应另说，对情况使这一要求不合理者（包括残障青年）有适当保障，范围与条件未公布，本工具也不采集这类情况（PD-651）。结果出处加 `SRC-813 Appendix 4, Recommendation 8 Response, p16`，规则元数据 `pendingDetails` 加 PD-651。
 - `docs/pending-details.md` 新增 PD-651，PD-060 补 SRC-813；`docs/contracts.md` §8 的 25 岁一行同步。
@@ -48,20 +48,20 @@
 | Introduction，p9–p10 | 框架按贡献决定定居年限；不满足强制犯罪要求者不能定居；护工有针对性过渡；HK BN(O) 留在框架外、按现行安排定居，但须满足新的强制犯罪与英语要求；分阶段实施，先发布政策细节、Rules 与指引 | `transitional-arrangements.md` §3.1；`ES-ROUTE-GROUP` 框架外解释；PD-001 | 与 SRC-001 p25、p8–p10 一致 | §3.1、PD-001 补出处，行为不变 |
 | Rec 1，p11 | 豁免与保障包括部分残障者、超过领取养老金年龄者与其他特定弱势者；eligible couples 可合并收入 | PD-009、PD-010；`ES-EARNINGS-10Y` | 一致；豁免范围仍未写明 | PD-009、PD-010 补出处，保持原处理 |
 | Rec 2，pp11–12 | 最低经济贡献要求按个人开始缴纳 NICs 的那一点设定；门槛参考 MAC 分析后确定 | PD-042；`earningsThresholdMinimum` | 更明确：个人门槛挂钩 NICs，与 SRC-001 p52、p17 一致（p15 写所得税） | PD-042 写明已由 SRC-813 确定，参数出处与注释补 SRC-813；数值相同，结论不变 |
-| Rec 3，p12 | 家庭门槛 £25,142 为个人 £12,571 的两倍；按收入取得路径时主申请人仍须达到相应的个人门槛；双方都须完成适用的合格期 | PD-010、PD-056、PD-057；`householdEarningsThreshold`；`ES-EARNINGS-10Y`、`ES-EARNINGS-3Y/5Y` | 数字与 3、5 年只看本人收入一致；"主申请人的个人门槛"是否包括最低收入要求仍未写明 | PD-010、PD-057 补出处；主申请人只靠合计时仍 `UNKNOWN`；参数补出处 |
-| Rec 4，p13 | 不实施 RQF 6 以下的 15 年路径；达不到 5 年门槛者一般走 10 年；RQF 6 及以上合格卫生与教育公共服务岗位 5 年；White Paper 前加入这些路线的护工与 RQF 6 以下卫生、教育公共部门工作者保留 5 年，须满足薪资、担保、雇佣要求与强化最低要求 | §1、§2.1、§2.2；`ES-PUBLIC-SERVICE`、`ES-TRANSITIONAL-HEALTH-EDUCATION`；PD-012、PD-038、PD-039 | 15 年、10 年、RQF 6+ 5 年一致；RQF 6 以下群体须满足强化最低要求由引擎假设变为原文明写（更明确）；"加入这些路线"与 SRC-001 p44 的"来到英国"冲突 | 引擎改动见第 1 节 `b049337e`；新登记 PD-650 |
+| Rec 3，p12 | 家庭门槛 £25,142 为个人 £12,571 的两倍；按收入取得路径时主申请人仍须达到相应的个人门槛；双方都须完成适用的合格期 | PD-010、PD-056、PD-057；`householdEarningsThreshold`；`ES-EARNINGS-10Y`、`ES-EARNINGS-3Y/5Y` | 数字与 3、5 年只看本人收入一致；"主申请人的个人门槛"是否包括最低收入要求仍未写明 | PD-010、PD-057 补出处；主申请人只靠合计时仍 `UNKNOWN`；参数补出处；review205-1 起结果解释写明这一未明之处（`e375b65a`） |
+| Rec 4，p13 | 不实施 RQF 6 以下的 15 年路径；达不到 5 年门槛者一般走 10 年；RQF 6 及以上合格卫生与教育公共服务岗位 5 年；White Paper 前加入这些路线的护工与 RQF 6 以下卫生、教育公共部门工作者保留 5 年，须满足薪资、担保、雇佣要求与强化最低要求 | §1、§2.1、§2.2；`ES-PUBLIC-SERVICE`、`ES-TRANSITIONAL-HEALTH-EDUCATION`；PD-012、PD-038、PD-039 | 15 年、10 年、RQF 6+ 5 年一致；RQF 6 以下群体须满足强化最低要求由引擎假设变为原文明写（更明确）；"加入这些路线"与 SRC-001 p44 的"来到英国"冲突 | 引擎改动见第 1 节 `b049337e`；新登记 PD-650；review205-1 起截止点后起始的第一段许可按护工规则口径（`455d1ffd`） |
 | Rec 5，pp13–14 | 不改变担保原则；研究方便更换担保方；与 Fair Work Agency 合作 | 无对应规则 | 无规则内容 | 不处理 |
 | Rec 6，pp14–15 | 不对护工实施 15 年；White Paper 前进入或转入的护工满足薪资、担保、雇佣与强化最低要求时保留 5 年；2027-02-01 起担保执照被撤销而失业的护工有 120 天找工作、再 60 天处理签证 | `ES-TRANSITIONAL-CARE-WORKER`；§2.1；PD-036、PD-037；`whitePaperPublished` | 与 SRC-001 p42–p43 一致；PD-036、PD-037 仍未写明 | 出处补 SRC-813，行为不变 |
 | Rec 7，p15 | 已关闭海外招聘护工，境内转换的过渡期 2028 年结束；继续评估影响 | 现行法 Immigration Salary List 6135、6136 的 `removalDate` 2028-07-22 | 年份一致，不涉及定居规则 | 不处理 |
-| Rec 8，pp15–16 | 在英长大的儿童与青年留在现行安排，2027 年发布指引；18–24 岁保留 child-dependant 身份者随家庭定居，须满足成人强制要求、免个人收入；25 岁起一般须独立申请，对情况使其不合理者有适当保障；照顾残障儿童与青年 | PD-026、PD-027、PD-055、PD-059、PD-060；`ES-DEPENDANT-PATHWAY`、`ES-EARNINGS-10Y`；`independentAge` | 18–24 岁一致；PD-027 补 2027 时间点；25 岁以上的保障与残障青年仍未写明 | PD-026、PD-027、PD-059、PD-060 补出处；25 岁以上的改动见第 1 节本次提交；新登记 PD-651 |
+| Rec 8，p16 | 在英长大的儿童与青年留在现行安排，2027 年发布指引；18–24 岁保留 child-dependant 身份者随家庭定居，须满足成人强制要求、免个人收入；25 岁起一般须独立申请，对情况使其不合理者有适当保障；照顾残障儿童与青年 | PD-026、PD-027、PD-055、PD-059、PD-060；`ES-DEPENDANT-PATHWAY`、`ES-EARNINGS-10Y`；`independentAge` | 18–24 岁一致；PD-027 补 2027 时间点；25 岁以上的保障与残障青年仍未写明 | PD-026、PD-027、PD-059、PD-060 补出处；25 岁以上的改动见第 1 节 `06b537b3`；新登记 PD-651；review205-1 起已申报身心状况、申请日已满 25 岁两种情形为 `UNKNOWN`（`01530919`） |
 | Rec 9，p17 | 子女不因一方父母先定居而自动定居，按适用于其本人的规定处理 | PD-061；`ES-DEPENDANT-PATHWAY` | 与 SRC-001 p31 Individual D 一致 | PD-061 补出处，假设不变 |
 | Rec 10，p17 | home fee status：与教育部及各地政府继续研究 | 无对应规则 | 无规则内容 | 不处理 |
 | Rec 11，p18 | 将发布经济与平等影响评估（含对儿童的影响）；对弱势家庭有适当保障 | PD-002、PD-013 | 一致 | 出处补 |
-| Rec 12，p18 | 3、5、10 年路径一般须证明申请前 5 年未使用 public funds；违反 NRPF 条件按现行 Rules 处理；获准使用的情形（包括防止赤贫、保护儿童福利）适用适当豁免与保障 | `ES-PUBLIC-FUNDS`；`publicFundsLookbackYears`；PD-013、PD-004 | 回看期与适用路径一致；豁免范围仍未写明；实施前的申领是否计入仍未逐项写明 | PD-013、PD-004 补出处，保持原处理 |
+| Rec 12，p18 | 3、5、10 年路径一般须证明申请前 5 年未使用 public funds；违反 NRPF 条件按现行 Rules 处理；获准使用的情形（包括防止赤贫、保护儿童福利）适用适当豁免与保障 | `ES-PUBLIC-FUNDS`；`publicFundsLookbackYears`；PD-013、PD-004 | 回看期与适用路径一致；豁免范围仍未写明；实施前的申领是否计入仍未逐项写明 | PD-013、PD-004 补出处，结论不变；review205-1 起结果假设写明获准使用的方向（`e375b65a`） |
 | Rec 13，p19 | Family and Private Life 10 年，有违规的 20 年，不适用 3、5 年加速路径；技术细节在指引中说明 | `aggregate.ts` 的 `shortPathways`；`pathwayYears10`、`pathwayYears20`；PD-001 | 与 SRC-001 p23–p24 一致 | 注释与参数补出处，行为不变 |
 | Rec 14，pp19–20 | 符合条件的儿童与青年留在现行安排，本阶段不纳入 Earned Settlement，2027 年发布指引 | PD-027；§3.3 | 一致；补时间点 | PD-027 "预计何时明确"补 2027 |
 | Rec 15，p20 | 子女入籍登记费的减免；2026 年 4 月从 £1,214 降至 £1,000 | 无对应规则（入籍费不在英国引擎范围） | 无规则内容 | 不处理 |
-| Rec 16，pp21–22 | 不按抵达日期豁免；申请一般按递交与决定时有效的 Rules 审理；护工与 RQF 6 以下合格卫生、教育公共服务工作者在 White Paper 前进入或转入路线的保留 5 年；2024 年 4 月前的 Skilled Worker 可按现有条件续签至 2035；丧偶伴侣、家暴受害者与特定弱势儿童和青年留在现行安排，安排正在复审；65 岁及以上与因身心状况无法满足者免英语与 Life in the UK；儿童、65 岁及以上与因身心状况无法满足者免最低收入 | §1、§2.1–§2.3、§3.3；PD-004、PD-009、PD-027、PD-036、PD-038、PD-039、PD-040、PD-051；`exemptionAge`；`ES-ENGLISH-B2`、`ES-KOL`、`ES-EARNINGS-10Y` | 除 RQF 6 以下群体的时间条件外均一致 | 出处补；PD-650 |
+| Rec 16，pp21–22 | 不按抵达日期豁免；申请一般按递交与决定时有效的 Rules 审理；护工与 RQF 6 以下合格卫生、教育公共服务工作者在 White Paper 前进入或转入路线的保留 5 年；2024 年 4 月前的 Skilled Worker 可按现有条件续签至 2035；丧偶伴侣、家暴受害者与特定弱势儿童和青年留在现行安排，安排正在复审；65 岁及以上与因身心状况无法满足者免英语与 Life in the UK；儿童、65 岁及以上与因身心状况无法满足者免最低收入 | §1、§2.1–§2.3、§3.3；PD-004、PD-009、PD-027、PD-036、PD-038、PD-039、PD-040、PD-051；`exemptionAge`；`ES-ENGLISH-B2`、`ES-KOL`、`ES-EARNINGS-10Y` | 除 RQF 6 以下群体的时间条件外均一致 | 出处补；PD-650；review205-1 见 Rec 4 一行 |
 | Rec 17，p22 | 分阶段实施：第一阶段 2026 年 12 月提交 Rules、2027 年 1 月生效，2027、2028 年继续修改 | PD-003；`aggregate.ts` 的 Earned Settlement 时间表假设 | 与 SRC-003 一致，仍无具体生效日 | PD-003 补出处与时间点，引擎文案不变 |
 | Appendix 1，p4；Appendix 3，pp7–8 | 部长信：最终模型已于 2026-11-02 公布（SRC-001）；不实施 15 年、保留现有护工 5 年、为儿童青年与弱势者设保障 | — | 概括，与上列一致 | 不另作依据 |
 | Appendix 2，pp5–6 | 委员会主席追问回应延迟及儿童、public funds 豁免等问题 | — | 只是提问 | 不作规则依据 |
@@ -80,8 +80,8 @@
 - 改动前基线：`apps/web` 与 `packages/engine` 各跑一次完整测试。engine 78 个文件 7,672 项通过；web 那次没带项目的 `--testTimeout=60000`，`portugal.test.tsx` 一项在 5 秒默认超时下失败，与本任务无关，之后各次门禁按项目脚本运行，均通过。
 - 差分：在 `<scratchpad>` 用临时测试把 56 个 golden 用例与英国 fixture 各按中英两种语言跑一遍、存成 JSON（临时测试未提交）。改动前后比较：
   - 第三个提交后 112 份输出与改动前逐字相同（没有用例走到 RQF6 以下医疗 / 教育的两个改动分支）。
-  - 本次提交后只有 `ES-OFFICIAL-P31-INDIVIDUAL-E` 的中英两份变化；去掉新增的 SRC-813 出处与含 PD-651 的假设后，与改动前逐字相同。
-- 基线：`pnpm baselines:update` 在第二个提交只改了 `baseline uk / source link targets`（274 → 282），本次提交只改了 `bilingual.test.ts.snap` 中 Individual E 的出处与假设；`golden.test.ts -u` 只改了 `docs/review/adviser-packet.md` 中 Individual E 一条的出处、假设与来源清单，`golden-cases.json` 未变。其余英国引擎快照、Web 旧草稿 / 旧链接与各国 compat 基线、游戏内容包基线均未变。
+  - 第四个提交（`06b537b3`）后只有 `ES-OFFICIAL-P31-INDIVIDUAL-E` 的中英两份变化；去掉新增的 SRC-813 出处与含 PD-651 的假设后，与改动前逐字相同。
+- 基线：`pnpm baselines:update` 在第二个提交只改了 `baseline uk / source link targets`（274 → 282），第四个提交只改了 `bilingual.test.ts.snap` 中 Individual E 的出处与假设；`golden.test.ts -u` 只改了 `docs/review/adviser-packet.md` 中 Individual E 一条的出处、假设与来源清单，`golden-cases.json` 未变。其余英国引擎快照、Web 旧草稿 / 旧链接与各国 compat 基线、游戏内容包基线均未变。
 - 新增回归：
   - `packages/engine/test/es-transitional.test.ts`：`task 205: the government response says joined the route, p44 says came to the UK`（中英）、`task 205: the government response confirms the strengthened minimum requirements`（中英）、`task 205: both documents agree when the job began before the cut-off or the person came after it`。改写一条既有回归：`in the UK before the cut-off but in the job only after it is pending` 的 `pendingDetails` 期望由 `['PD-039']` 改为 `['PD-039', 'PD-650']`，测试名补 PD-650。
   - `packages/engine/test/es-dependant.test.ts`：`task 205: at 25 the failure notes the safeguards that remain undefined (PD-651)`（中英；24 岁那天照旧随家庭定居、不带这条假设与出处）。
@@ -89,7 +89,7 @@
 - 每个提交前 `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && VITEST_MAX_WORKERS=4 pnpm test` 与 `pnpm --filter web build` 退出码 0（门禁日志在 `<scratchpad>/t205/`）：
   - 第一、二个提交：error-report 3、policy-data 69、engine 7,672（跳过 1）、game 1,632、web 4,745，`node --test` 34，静态页面 84 个。
   - 第三个提交：engine 7,677、web 4,749，其余相同。
-  - 本次提交：engine 7,679、web 4,751，其余相同。
+  - 第四个提交：engine 7,679、web 4,751，其余相同。
 - 每个提交前 `git diff --check` 与 `node scripts/check-sensitive.mjs --all` 通过，提交经过仓库的 `pre-commit` 与 `commit-msg` hook。
 
 ## 3. 没做或没验证的
@@ -110,3 +110,77 @@
 - Rec 7 说境内转入护工路线的过渡期 2028 年结束，与现行法数据里 SOC 6135、6136 的 Immigration Salary List `removalDate` 2028-07-22 一致，不涉及定居规则，未改。
 - Rec 15 说 2026 年 4 月子女入籍登记费由 £1,214 降至 £1,000；英国部分没有入籍费用的建模，未登记。
 - PD-042 已由 SRC-813 写明挂钩 NICs，但 SRC-001 p15 的所得税说法没有正式更正；Statement of Changes 出来后可关闭这一条。
+
+## 审核修正（review205-1）
+
+第 1 轮审核（agy）结论"通过"，统筹另跑 e2e 208 项通过。统筹按用户"能修的都修完"的要求，决定在同一分支修掉风险 1–5 与建议 1–4。PROGRESS 第 2984–2987 条，没有新登记 PD。
+
+### 1. 做了什么
+
+#### `01530919` `Fix: 25 岁边界按 Recommendation 8 对已申报身心状况与申请日已满 25 岁两种情形输出 UNKNOWN（review205-1）`（风险 1、3）
+
+- 风险 1：家庭首次符合资格时已满 25 岁的子女，时间线带 `earningsExemptHealth: true`（申报因身心状况无法满足最低收入要求）时，`ES-DEPENDANT-PATHWAY` 由 `FAIL` 改为 `UNKNOWN`（PD-651，出处加 SRC-813 Rec 8 p16），与 `ES-PUBLIC-FUNDS` 对同一申报改为 `UNKNOWN`（PD-013）的做法一致。只改引擎，网页问卷不采集这一项，网页结果不变。其余 25 岁以上仍 `FAIL`，假设里原来的"本工具也不采集这类情况"改为"未申报身心状况豁免时按一般规则判断，问卷不采集其他相关情况"。
+- 风险 3：子女在家庭首次符合资格日未满 25 岁、在申请日（`simulationDate`）已满 25 岁时，由 `PASS` 改为 `UNKNOWN`（PD-060）。走到这一步时主申请人尚未定居（已定居的在前面按 PD-063 处理），即子女"尚未随家庭定居"。解释引 Rec 8 Response p16 的"From the age of 25, those who have not settled with their family"。其余情形仍按 PD-060 的家庭首次符合资格日口径。
+- PD-060、PD-651 与契约 §8 同步。
+- 回归：引擎 `review205-1: at 25 with a declared health exemption the dependant pathway is pending`、`review205-1: under 25 when the family became eligible but 25 or over when applying is pending`（各中英两项）；网页 `review205-1: a child dependant who turned 25 after the family became eligible`（中英，本机草稿、`#s`、`#draft` 读回相同，结果页带新解释）。改写两条既有回归的对照年龄：`25 on the day the family became eligible fails; …` 与任务 205 的 `at 25 the failure notes …` 原来用"家庭符合资格日 24 岁"的子女验证仍可随家庭定居，但这名子女在申请日 2026-11-04 已 27 岁，按风险 3 现为 `UNKNOWN`；改用申请日仍 24 岁的出生日 2001-11-05，原意不变。
+
+#### `455d1ffd` `Fix: RQF6 以下医疗与教育过渡在截止点后起始的许可改用护工规则口径（review205-1）`（风险 2）
+
+- 输入核对：两条规则读同一份时间线的许可行。护工规则排除"截止前申请"的证据是许可行上的 CoS 签发日 `sponsorshipCertificateDate`（SRC-004 SW 1.2(d)：CoS 在申请前签发），健康 / 教育规则可以直接读到，无须新输入。网页问卷不采集 CoS 签发日（只有旧草稿与游戏存档可能带），所以在网页上，第一段许可就是该职业、起始日不早于截止点的人一律为 `UNKNOWN`。
+- 新口径（最早一段许可不早于截止点时）：
+  - 第一段许可就是该职业，CoS 签发日不早于截止点 → `FAIL`，解释引 SW 1.2(d)，出处为 SRC-001 p44、SRC-004 SW 1.2(d)、SRC-813 Rec 16 p21。
+  - 第一段许可就是该职业，没有这样的 CoS 日期 → `UNKNOWN`（PD-036、PD-650）：p44 的"来到英国"不满足，Rec 16 的"进入或转入"只凭许可起始日无法排除截止前申请，与护工规则的 PD-036 同一口径。
+  - 先以其他路线或其他职业来英、之后才转入该职业 → 仍 `FAIL`。护工规则不区分这一情形；这里两份文件都不适用（截止后才来英，也只能在截止后才转入），所以不改为 `UNKNOWN`。
+  - 当前 Skilled Worker 许可未填 SOC、且可能属第二种情形时，由 `FAIL` 改为请补 SOC 的 `UNKNOWN`（原来只在最早许可早于截止点时请补）。
+- 规则元数据加 PD-036。PD-036、PD-650、过渡安排 §2.2 与 §4.1、契约 §9 同步。
+- 回归：引擎 `review205-1: a first permission in the job on or after the cut-off follows the care worker rule`（中英）；网页 `review205-1: a nursing auxiliary whose first permission starts after the cut-off`（中英，含带 CoS 日的读回，本机草稿、`#s`、`#draft` 结果相同）。改写两条既有回归：`cut-off: 2025-05-11 applies, 2025-05-12 does not` 与任务 205 的 `both documents agree …` 原来在 2030-06-01 评估一段 2029-12-31 到期的许可，当天没有当前许可，`FAIL` 来自"当前不是该职业"，没有测到截止点；改为在许可有效期内评估，并按新口径断言。另一条把"截止日起始、缺 SOC"的期望由 `FAIL` 改为请补 SOC，并补"带截止后 CoS 日"为 `FAIL`。
+
+#### `e375b65a` `Fix: public funds 与家庭合并收入的待定说明补 Recommendation 12、3（review205-1）`（风险 4、建议 4）
+
+- `ES-PUBLIC-FUNDS` 的 PD-013 假设补：SRC-813 Rec 12 Response（p18）说获准使用 public funds 的情形（如为防止赤贫或保护儿童福利）可能适用豁免与保障，条件未公布，问卷不问是否获准。
+- `ES-EARNINGS-10Y` 因可合计伴侣收入而待定（PD-010）时，解释补：Rec 3 Response（p12）说按收入取得的路径主申请人仍须达到相应的个人门槛，未写明是否包括最低收入门槛。
+- 中英同改，结论不变，问卷不加题。PD-010、PD-013 同步。
+- 回归：引擎各中英两项，网页 `review205-1: the public funds and combined earnings notes`（中英，本机草稿、`#s`、`#draft`）。
+
+#### 本次提交 `Docs: PD-042 改回以 Statement of Changes 为准，同步 PD-051、过渡安排与报告页码（review205-1）`（风险 5、建议 1–3）
+
+- 风险 5：PD-042 的"对引擎的影响"改为：SRC-813 Rec 2 Response 确认最低门槛按 NICs 起缴点设定，与 SRC-001 p17、p52 一致，p15 的所得税表述未正式更正；两门槛现为同一数值，引擎不分支；若生效前脱钩，以 Statement of Changes 为准，受影响的收入判断输出 `UNKNOWN`。删去"不再需要为两种税种分离时另设 `UNKNOWN`"。参数注释同步。
+- 建议 1：过渡安排 §4.1 第 2b 步"强化最低要求按假设适用"改为"由 SRC-813 Rec 4 写明"。
+- 建议 2：本报告对照表 Rec 8 一行的页码改为 p16（Response 所在页）。
+- 建议 3：PD-051 末列补"丧偶伴侣的安排正在复审（SRC-813 Rec 16 Response，p21），未给时间"，与 PD-027 一致。
+- 对照表 Rec 3、4、8、12、16 的"处理"一列注明本轮改动与提交号。
+
+### 2. 差分结论
+
+用临时测试（未提交）在每个提交前后比较 56 个 golden 与英国 fixture 用例的中英输出，风险 2 另用定制探针：
+
+| 提交 | golden 与 fixture | 定制探针或其他基线 |
+| --- | --- | --- |
+| `01530919` | 只有 Individual E 的 PD-651 假设文字变化（中英） | 两种新 `UNKNOWN` 情形没有用例覆盖，由新增回归验证；Web 与游戏基线不变 |
+| `455d1ffd` | 全部不变 | 19 种许可组合 × 两种收入（£60,000、£26,000）× 两个申请日（2027-01-01、2031-01-01）共 76 种，24 种的规则由 `FAIL` 变 `UNKNOWN`，其余 52 种不变 |
+| `e375b65a` | G-UNIVERSAL-CREDIT、ES-OFFICIAL-INDIVIDUAL-C、ES-OFFICIAL-INDIVIDUAL-D 只差这两句（中英） | 游戏内容包 hong-kong-bno、family-partner 的逐季输出把两句换回原文后逐字相同，事件与结局不变；Web 基线不变 |
+| 本次提交 | 只改文档与参数注释 | 不变 |
+
+由 `FAIL` 变 `UNKNOWN` 的情形，逐条：
+
+1. 25 岁及以上子女 dependant、已申报身心状况豁免最低收入（只有引擎输入）：`ES-DEPENDANT-PATHWAY` `FAIL` → `UNKNOWN`（PD-651），结论不再是 `LIKELY_NOT_ELIGIBLE`。
+2. 家庭首次符合资格日未满 25 岁、申请日已满 25 岁的子女 dependant：`PASS` → `UNKNOWN`（PD-060），结论由 `LIKELY_ELIGIBLE` 变为 `POTENTIALLY_ELIGIBLE`。
+3. 第一段许可就是 SOC 6131 或 6112、起始日为 2025-05-12、2025-06-01 或 2026-01-01，没有 CoS 日或 CoS 日早于截止点（探针 5 种组合 × 2 收入 × 2 申请日 = 20 种）：`ES-TRANSITIONAL-HEALTH-EDUCATION` `FAIL` → `UNKNOWN`（PD-036、PD-650）。其中按 £26,000 收入、2027-01-01 申请的 5 种，Earned Settlement 投影由 10 年（2035–2036 年）变为 5 年（2030–2031 年），结论仍为 `LIKELY_NOT_ELIGIBLE`；按 £60,000 收入的本来就是 5 年收入路径，结论、年限、日期不变；2031-01-01 申请的因收入年度不全，本来就是 `INSUFFICIENT_INFORMATION`。
+4. 第一段许可是未填 SOC 的 Skilled Worker、起始日 2025-06-01、无 CoS 日（4 种）：`FAIL` → 请补 SOC 的 `UNKNOWN`，结论、年限、日期不变（护工规则本来就在这种情形下请补 SOC）。
+
+CoS 日在截止点当日或之后、先以 Student 或其他职业来英再转入、SOC 不在 Table 3a 或不是示例职业的组合，结果都不变。
+
+### 3. 怎么验证的
+
+- 每个提交前 `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && VITEST_MAX_WORKERS=4 pnpm test` 与 `pnpm --filter web build` 退出码 0，error-report 3、policy-data 69、game 1,632、`node --test` 34、静态页面 84 个：
+  - `01530919`：engine 7,683（跳过 1）、web 4,753。
+  - `455d1ffd`：engine 7,685、web 4,755。
+  - `e375b65a`：engine 7,689、web 4,757。
+  - 本次提交：数字与 `e375b65a` 相同（只改文档与注释）。
+- 每个提交前跑 `pnpm baselines:update` 与 `golden.test.ts -u`，只提交上表所列的基线变化；`git diff --check`、`node scripts/check-sensitive.mjs --all` 通过，提交经过 `pre-commit` 与 `commit-msg` hook。
+
+### 4. 没做或没验证的
+
+- 按统筹决定没有加问卷题：身心状况豁免最低收入、public funds 是否获准、CoS 签发日在网页上都不采集。
+- 风险 1 与风险 2 中带 CoS 日的 `FAIL` 只能经引擎或带这些字段的旧草稿、游戏存档触发。
+- 未在浏览器里查看；e2e 与推送由统筹执行。
