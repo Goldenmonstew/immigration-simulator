@@ -444,3 +444,98 @@ describe('ES-DEPENDANT-PATHWAY: settled principal (PD-063)', () => {
     expect(pathwayOf(es(PARTNER, later)).status).toBe('PASS');
   });
 });
+
+// Review205-2 risk 1: a dependant pathway that is itself unsettled stays
+// UNKNOWN while the family's date is projected; only the date note is added.
+describe('ES-DEPENDANT-PATHWAY: unsettled while the family is not yet due', () => {
+  // Qualifying from 2024-01-01: the family is eligible on 2029-01-01.
+  const principal = timeline({
+    episodes: [
+      {
+        route: 'SKILLED_WORKER',
+        role: 'MAIN',
+        validFrom: '2024-01-01',
+        validTo: '2031-12-31',
+        socCode: '2136',
+        salary: 60000,
+        skilledWorkerRowE: { date: SIMULATION_DATE, qualifying: false },
+      },
+    ],
+  });
+  const assess = (dependant: Partial<PersonTimeline>, locale: 'zh-CN' | 'en') =>
+    evaluate({
+      timeline: timeline({
+        episodes: [
+          {
+            route: 'SKILLED_WORKER',
+            role: 'DEPENDANT',
+            validFrom: '2024-01-01',
+            validTo: '2031-12-31',
+            dependantOf: 'PARENT',
+          },
+        ],
+        incomeYears: [],
+        ...dependant,
+      }),
+      simulationDate: SIMULATION_DATE,
+      principal,
+      locale,
+    }).byRuleSet['earned-settlement-2026-11']!;
+
+  test.each(['zh-CN', 'en'] as const)(
+    'review205-2: 25 or over with a declared health exemption stays UNKNOWN (PD-651, %s)',
+    (locale) => {
+      const result = assess(
+        { dateOfBirth: '2003-01-01', earningsExemptHealth: true },
+        locale,
+      );
+      expect(result).toMatchObject({
+        outcome: 'LIKELY_NOT_ELIGIBLE',
+        pathwayYears: 5,
+        earliestDate: '2029-01-01',
+      });
+      expect(pathwayOf(result)).toMatchObject({
+        status: 'UNKNOWN',
+        pendingDetails: ['PD-651'],
+      });
+      expect(pathwayOf(result).explanation).toContain(
+        locale === 'en'
+          ? 'Not yet completed by 2026-11-04.'
+          : '截至 2026-11-04 尚未满期。',
+      );
+    },
+  );
+
+  test.each(['zh-CN', 'en'] as const)(
+    'review205-2: an adult child who used public funds stays UNKNOWN (PD-062, %s)',
+    (locale) => {
+      const result = assess(
+        {
+          dateOfBirth: '2005-01-01',
+          benefits: [
+            {
+              benefitType: 'UNIVERSAL_CREDIT',
+              from: '2025-01-01',
+              to: '2025-03-31',
+            },
+          ],
+        },
+        locale,
+      );
+      expect(result.earliestDate).toBe('2029-01-01');
+      expect(pathwayOf(result)).toMatchObject({
+        status: 'UNKNOWN',
+        pendingDetails: ['PD-062'],
+      });
+    },
+  );
+
+  test('review205-2: a dependant pathway that would pass still shows as not yet due', () => {
+    const result = assess({ dateOfBirth: '2012-01-01' }, 'en');
+    expect(result.earliestDate).toBe('2029-01-01');
+    expect(pathwayOf(result).status).toBe('FAIL');
+    expect(pathwayOf(result).explanation).toContain(
+      'Not yet completed by 2026-11-04.',
+    );
+  });
+});

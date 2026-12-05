@@ -288,3 +288,49 @@ test.each(locales)(
     expect(coupleResult.page).toContain(coupleText);
   },
 );
+
+// Review205-2 risk 1: while the family is not yet due, an unsettled
+// dependant pathway stays UNKNOWN; only the date note is added.
+test.each(locales)(
+  'review205-2: an adult child who used public funds before the family is due (%s)',
+  (locale) => {
+    const draft = base('2026-11-04');
+    draft.timeline.dateOfBirth = '2005-01-01';
+    draft.timeline.episodes = [
+      {
+        route: 'SKILLED_WORKER',
+        role: 'DEPENDANT',
+        validFrom: '2024-01-01',
+        validTo: '2031-12-31',
+        dependantOf: 'PARENT',
+      },
+    ];
+    draft.timeline.relationships = [
+      { type: 'PARENT', otherPartyStatus: 'OTHER' },
+    ];
+    draft.timeline.benefits = [
+      { benefitType: 'UNIVERSAL_CREDIT', from: '2025-01-01', to: '2025-03-31' },
+    ];
+    const principal = skilledWorker();
+    principal.timeline.dateOfBirth = '1975-01-01';
+    principal.timeline.episodes = [
+      job('2024-01-01', {
+        socCode: '2136',
+        salary: 60000,
+        validTo: '2031-12-31',
+      }),
+    ];
+    draft.principal = principal.timeline;
+    draft.principalScreening = { ...draft.screening };
+    draft.principalCompleted = true;
+    const { rule, page } = readBacks(draft, 'ES-DEPENDANT-PATHWAY', locale);
+    expect(rule.status).toBe('UNKNOWN');
+    expect(rule.pendingDetails).toEqual(['PD-062']);
+    const note =
+      locale === 'en'
+        ? 'Not yet completed by 2026-11-04.'
+        : '截至 2026-11-04 尚未满期。';
+    expect(rule.explanation).toContain(note);
+    expect(page).toContain(note);
+  },
+);
