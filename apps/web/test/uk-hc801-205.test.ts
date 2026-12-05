@@ -1,0 +1,134 @@
+import { afterEach, expect, test, vi } from 'vitest';
+import type { ImmigrationEpisode, Locale } from '@uk-immigration/engine';
+import { readPageResult } from '../lib/page-result';
+import { activeUkAnswers, createDraft } from '../lib/questionnaire';
+import type { Draft } from '../lib/questionnaire';
+import { linkedResultDraft } from '../lib/share';
+import { ukModule } from '../lib/uk-module';
+import { draftStorage, encodeDraft, runSimulation } from './uk-scenarios';
+
+// Task 205: the government response to the Home Affairs Committee (SRC-813)
+// changes two Earned Settlement results. Each is read back from the local
+// draft and from `#s` and `#draft` links in both languages.
+
+afterEach(() => vi.unstubAllGlobals());
+
+const ES = 'earned-settlement-2026-11';
+const locales = ['en', 'zh-CN'] as const;
+
+function base(simulationDate: string): Draft {
+  const draft = createDraft();
+  draft.simulationDate = simulationDate;
+  draft.completed = true;
+  draft.screening = { criminality: 'no', breach: 'no', debt: 'no' };
+  draft.timeline.nationality = 'IND';
+  draft.timeline.english = { cefrLevel: 'B2' };
+  draft.timeline.lifeInTheUk = { passed: true };
+  return draft;
+}
+
+const job = (
+  validFrom: string,
+  extra: Partial<ImmigrationEpisode> = {},
+): ImmigrationEpisode => ({
+  route: 'SKILLED_WORKER',
+  role: 'MAIN',
+  validFrom,
+  validTo: '2029-12-31',
+  socCode: '6131',
+  salary: 26000,
+  ...extra,
+});
+
+function nursingAuxiliary(episodes: ImmigrationEpisode[]): Draft {
+  const draft = base('2029-03-01');
+  draft.timeline.dateOfBirth = '1990-01-15';
+  draft.timeline.episodes = episodes;
+  return draft;
+}
+
+/** The rule as assessed from a local draft, a `#s` link and a `#draft` link. */
+function readBacks(draft: Draft, id: string, locale: Locale) {
+  const storage = new Map<string, string>();
+  vi.stubGlobal('localStorage', {
+    getItem: (key: string) => storage.get(key) ?? null,
+    setItem: (key: string, value: string) => storage.set(key, value),
+    removeItem: (key: string) => storage.delete(key),
+  });
+  draftStorage(draft);
+  const local = draftStorage().draft!;
+  const encoded = encodeDraft(draft);
+  const linked = ['s', 'draft'].map(
+    (key) => linkedResultDraft(ukModule, `#${key}=${encoded}`)!.draft!,
+  );
+  const rules = [draft, local, ...linked].map((answers) =>
+    runSimulation(activeUkAnswers(answers), locale).byRuleSet[ES]!.rules.find(
+      (rule) => rule.id === id,
+    )!,
+  );
+  for (const rule of rules.slice(1)) expect(rule).toEqual(rules[0]);
+  const page = JSON.stringify(readPageResult(ukModule, locale, encoded).result);
+  return { rule: rules[0], page };
+}
+
+test.each(locales)(
+  'health and education transitional: arrived before the cut-off, joined the job after it (%s)',
+  (locale) => {
+    const draft = nursingAuxiliary([
+      job('2023-09-01', {
+        route: 'STUDENT',
+        socCode: undefined,
+        salary: undefined,
+        validTo: '2025-05-31',
+      }),
+      job('2025-06-01'),
+    ]);
+    const { rule, page } = readBacks(
+      draft,
+      'ES-TRANSITIONAL-HEALTH-EDUCATION',
+      locale,
+    );
+    expect(rule.status).toBe('UNKNOWN');
+    expect(rule.pendingDetails).toEqual(['PD-039', 'PD-650']);
+    expect(rule.sources).toEqual(
+      expect.arrayContaining([
+        {
+          srcId: 'SRC-813',
+          locator: 'Appendix 4, Recommendation 4 Response, p13',
+        },
+        {
+          srcId: 'SRC-813',
+          locator: 'Appendix 4, Recommendation 16 Response, p21',
+        },
+      ]),
+    );
+    const text =
+      locale === 'en'
+        ? 'refer to having joined, or entered or switched into, the route before it'
+        : 'SRC-813 对 Recommendation 4、16 的回应则写截止前"加入"或"进入或转入"该路线';
+    expect(rule.explanation).toContain(text);
+    expect(page).toContain('PD-650');
+  },
+);
+
+test.each(locales)(
+  'health and education transitional: the job began before the cut-off (%s)',
+  (locale) => {
+    const { rule, page } = readBacks(
+      nursingAuxiliary([job('2024-03-01')]),
+      'ES-TRANSITIONAL-HEALTH-EDUCATION',
+      locale,
+    );
+    expect(rule.status).toBe('PASS');
+    expect(rule.sources).toContainEqual({
+      srcId: 'SRC-813',
+      locator: 'Appendix 4, Recommendation 4 Response, p13',
+    });
+    const text =
+      locale === 'en'
+        ? 'the government response to Recommendation 4 (SRC-813) states that this group must meet the strengthened minimum requirements'
+        : 'SRC-813 对 Recommendation 4 的回应写明这一群体须满足 Earned Settlement 普遍适用的强化最低要求';
+    expect(rule.assumptions?.join('')).toContain(text);
+    expect(page).toContain(text);
+  },
+);

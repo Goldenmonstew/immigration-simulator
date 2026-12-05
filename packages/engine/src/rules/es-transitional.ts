@@ -4,6 +4,7 @@ import {
   healthEducationTransitionalExamples,
   nationalPayScaleBelowRqf6Occupations,
 } from '@uk-immigration/policy-data';
+import type { SourceRef } from '@uk-immigration/policy-data';
 import { continuousRun, episodeOn } from '../residence';
 import { defineRule, textFor } from '../rule';
 import type { ImmigrationEpisode } from '../types';
@@ -180,6 +181,17 @@ const inList = (list: { socCode: string }[], soc: string | undefined) =>
 
 const EXAMPLES = healthEducationTransitionalExamples.occupations;
 
+// The government response to the Home Affairs Committee (SRC-813) on this
+// cohort.
+const RESPONSE_REC_4: SourceRef = {
+  srcId: 'SRC-813',
+  locator: 'Appendix 4, Recommendation 4 Response, p13',
+};
+const RESPONSE_REC_16: SourceRef = {
+  srcId: 'SRC-813',
+  locator: 'Appendix 4, Recommendation 16 Response, p21',
+};
+
 export const esTransitionalHealthEducation = defineRule(
   {
     id: 'ES-TRANSITIONAL-HEALTH-EDUCATION',
@@ -193,7 +205,7 @@ export const esTransitionalHealthEducation = defineRule(
       { srcId: 'SRC-012', locator: 'cover' },
       ...nationalPayScaleBelowRqf6Occupations.sources,
     ],
-    pendingDetails: ['PD-038', 'PD-039'],
+    pendingDetails: ['PD-038', 'PD-039', 'PD-650'],
   },
   ({ timeline, simulationDate, locale }) => {
     const L = textFor({ locale });
@@ -259,11 +271,15 @@ export const esTransitionalHealthEducation = defineRule(
           `自 ${inJob} 起以 SOC ${soc} 持 Skilled Worker 签证，早于 White Paper 发布日 ${cutoff}，保留 5 年合格期；仍须满足犯罪记录、B2 英语等强化最低要求。`,
           `Has held a Skilled Worker visa in SOC ${soc} since ${inJob}, before the White Paper publication date of ${cutoff}: the 5-year qualifying period is retained. The strengthened minimum requirements, such as criminality and B2 English, still apply.`,
         ),
+        sources: [
+          ...esTransitionalHealthEducation.meta.sources,
+          RESPONSE_REC_4,
+        ],
         assumptions: [
           ...assumptions,
           L(
-            'p44 本节未提强化最低要求；按 Table 1"强制要求适用于所有路径"（p46）处理。"满足签证要求"本工具未核实。',
-            'p44 does not mention the strengthened minimum requirements; they are applied following Table 1, “all mandatory requirements apply to all settlement pathways” (p46). Whether the visa requirements are met is not checked by this tool.',
+            'p44 本节未提强化最低要求；SRC-813 对 Recommendation 4 的回应写明这一群体须满足 Earned Settlement 普遍适用的强化最低要求，与 Table 1"强制要求适用于所有路径"（p46）一致。同一回应提到的薪资、担保与雇佣要求，以及 p44 的"满足签证要求"，本工具未核实。',
+            'p44 does not mention the strengthened minimum requirements; the government response to Recommendation 4 (SRC-813) states that this group must meet the strengthened minimum requirements that apply generally under Earned Settlement, consistent with Table 1, “all mandatory requirements apply to all settlement pathways” (p46). The salary, sponsorship and employment requirements in that response, and whether the visa requirements in p44 are met, are not checked by this tool.',
           ),
         ],
       };
@@ -272,10 +288,15 @@ export const esTransitionalHealthEducation = defineRule(
       ? {
           status: 'UNKNOWN',
           explanation: L(
-            `${arrived} 起在英，早于截止点 ${cutoff}，但自 ${inJob} 起才从事 SOC ${soc}；截止前来英、截止后才转入该职业是否适用未定。`,
-            `In the UK since ${arrived}, before the cut-off of ${cutoff}, but in SOC ${soc} only since ${inJob}; whether the arrangement applies to someone who came before the cut-off but moved into the occupation after it is not settled.`,
+            `${arrived} 起在英，早于截止点 ${cutoff}，但自 ${inJob} 起才从事 SOC ${soc}。p44 以截止前"来到英国"为条件，SRC-813 对 Recommendation 4、16 的回应则写截止前"加入"或"进入或转入"该路线，两处对截止前来英、截止后才转入该职业的人结论不同，是否适用未定。`,
+            `In the UK since ${arrived}, before the cut-off of ${cutoff}, but in SOC ${soc} only since ${inJob}. p44 requires having come to the UK before the cut-off, while the government responses to Recommendations 4 and 16 (SRC-813) refer to having joined, or entered or switched into, the route before it. The two differ for someone who came before the cut-off but moved into the occupation after it, so whether the arrangement applies is not settled.`,
           ),
-          pendingDetails: ['PD-039'],
+          sources: [
+            ...esTransitionalHealthEducation.meta.sources,
+            RESPONSE_REC_4,
+            RESPONSE_REC_16,
+          ],
+          pendingDetails: ['PD-039', 'PD-650'],
           assumptions,
         }
       : {
