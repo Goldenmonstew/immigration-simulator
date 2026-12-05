@@ -34,7 +34,8 @@ import * as us from '../app/united-states/game/shell';
 import { LocaleContext } from '../i18n/locale';
 import type { CountryDraft, CountryModule } from '../lib/country-module';
 import * as questionnaire from '../lib/questionnaire';
-import { addsLongYear, MAX_DATE } from '../lib/questionnaire';
+import { MAX_DATE } from '../lib/questionnaire';
+import { t } from '../i18n';
 import { ukModule } from '../lib/uk-module';
 
 vi.mock('react', { spy: true });
@@ -98,15 +99,16 @@ beforeAll(async () => {
     for (const { id } of game.characters) await game.loadCharacter(id);
 });
 
-const render = (node: ReactNode) =>
+const render = (node: ReactNode, locale: 'en' | 'zh-CN' = 'en') =>
   renderToStaticMarkup(
-    <LocaleContext value={{ locale: 'en', setLocale: () => {} }}>
+    <LocaleContext value={{ locale, setLocale: () => {} }}>
       {node}
     </LocaleContext>,
   );
 
-// The UK questionnaire keeps its draft in its own form state.
-function ukSteps(draft: CountryDraft) {
+type Errors = Record<string, never>;
+// The UK questionnaire keeps its draft and errors in its own form state.
+function ukSteps(draft: CountryDraft, errors: Errors, locale: 'en' | 'zh-CN') {
   return questionnaire
     .stepSequence(draft as questionnaire.Draft)
     .map((step) => {
@@ -114,20 +116,31 @@ function ukSteps(draft: CountryDraft) {
         ...(draft as questionnaire.Draft),
         step,
       });
-      vi.spyOn(React, 'useState').mockReturnValueOnce([true, vi.fn()]);
+      vi.spyOn(React, 'useState')
+        .mockReturnValueOnce([true, vi.fn()])
+        .mockReturnValueOnce([true, vi.fn()])
+        .mockReturnValueOnce([errors, vi.fn()]);
       try {
-        return render(<UkSimulatePage />);
+        return render(<UkSimulatePage />, locale);
       } finally {
         vi.restoreAllMocks();
       }
     });
 }
 
-function questionnaireSteps(Page: () => ReactElement, draft: CountryDraft) {
-  if (Page === UkSimulatePage) return ukSteps(draft);
+function questionnaireSteps(
+  Page: () => ReactElement,
+  draft: CountryDraft,
+  errors: Errors = {},
+  locale: 'en' | 'zh-CN' = 'en',
+) {
+  if (Page === UkSimulatePage) return ukSteps(draft, errors, locale);
   const { steps, children } = (Page() as unknown as Shell).props;
   return steps(draft).map(({ step }) =>
-    render(children({ draft: { ...draft, step }, errors: {}, update() {} })),
+    render(
+      children({ draft: { ...draft, step }, errors, update() {} }),
+      locale,
+    ),
   );
 }
 
@@ -348,36 +361,26 @@ test('the date inputs only some answers bring up also stop at a four-digit year 
   }
 });
 
-// review201-1 risk 2: a value some browsers write despite max.
-test('a newly written date, month or date and time with a year of more than four digits is found anywhere in a draft (review201-1)', () => {
-  const draft = {
-    simulationDate: '2026-01-05',
-    answers: { rows: ['2026-01-05', ''], month: '2026-01' },
-  };
-  for (const next of [
-    { ...draft, simulationDate: '12026-01-05' },
-    { ...draft, simulationDate: '275760-12-31' },
-    {
-      ...draft,
-      answers: { ...draft.answers, rows: ['2026-01-05', '12026-01-05'] },
-    },
-    { ...draft, answers: { ...draft.answers, month: '12026-01' } },
-    // Ireland keeps the first 16 characters of a date and time, then Z.
-    { ...draft, answers: { ...draft.answers, start: '12026-01-05T10:0Z' } },
-    { ...draft, answers: { ...draft.answers, added: [{ on: '12026-01-05' }] } },
-  ])
-    expect(addsLongYear(next, draft), JSON.stringify(next)).toBe(true);
-  for (const next of [
-    draft,
-    { ...draft, simulationDate: '2027-02-28' },
-    { ...draft, answers: { ...draft.answers, start: '2026-01-05T10:00Z' } },
-    // Not a date: a five-digit code with a suffix.
-    { ...draft, answers: { ...draft.answers, code: '12345-6789' } },
-  ])
-    expect(addsLongYear(next, draft), JSON.stringify(next)).toBe(false);
-  // A value already in the draft does not stop other answers being written.
-  const legacy = { ...draft, simulationDate: '12026-01-05' };
-  expect(
-    addsLongYear({ ...legacy, answers: { month: '2026-02' } }, legacy),
-  ).toBe(false);
-});
+// review201-2: a year stopped for having more than four digits is explained
+// beside its field, through the field errors each questionnaire already shows.
+test.each(countries.map((entry) => [entry.module.id, entry] as const))(
+  'the four-digit year message shows beside a %s date field in Chinese and English (review201-2)',
+  (_, { Page, module }) => {
+    const draft = module.createDraft();
+    const step = questionnaireSteps(Page, draft).findIndex(
+      (html) => dateInputs(html).length > 0,
+    );
+    const [{ id }] = dateInputs(questionnaireSteps(Page, draft)[step]);
+    for (const locale of ['zh-CN', 'en'] as const) {
+      const html = questionnaireSteps(
+        Page,
+        draft,
+        { [id!]: 'form.yearDigits' as never },
+        locale,
+      )[step];
+      expect(
+        html.match(new RegExp(`id="${id}-error"[^>]*>([^<]*)<`))?.[1],
+      ).toBe(t('form.yearDigits', locale));
+    }
+  },
+);

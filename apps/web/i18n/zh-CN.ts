@@ -572,6 +572,7 @@ export const zhCN = {
   'form.storageUnavailable':
     '无法使用本机存储。本次页面切换仍保留输入，但刷新或关闭页面后可能丢失。',
   'form.draftUnreadable': '本机保存的草稿无法读取，继续填写会覆盖它。',
+  'form.yearDigits': '年份只能是四位数。',
   'form.continue': '继续',
   'form.back': '返回',
   'form.results': '查看结果',

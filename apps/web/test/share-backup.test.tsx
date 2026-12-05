@@ -42,6 +42,10 @@ import {
 } from '../lib/questionnaire';
 import { decodeDraft, encodeDraft, linkedResultDraft } from '../lib/share';
 import { spainModule as es } from '../lib/spain-module';
+import { germanyModule as de } from '../lib/germany-module';
+import { canadaModule as ca } from '../lib/canada-module';
+import { germanySteps } from '../lib/germany-draft';
+import { canadaQuestionnaireSteps } from '../lib/canada-draft';
 import {
   deleteScenario,
   draftStorage,
@@ -2433,6 +2437,8 @@ function shellQuestionnaire<D extends CountryDraft, K>(
     );
     return Object.assign(page, {
       draft: () => fields.mock.lastCall![0].draft as CountryDraft,
+      errors: () =>
+        (fields.mock.lastCall![0] as unknown as { errors: object }).errors,
       edit: (patch: object) => {
         fields.mock.lastCall![0].update(patch as Partial<D>);
         page.settle();
@@ -2447,6 +2453,7 @@ function ukQuestionnaire() {
       .form as FormKit;
   return Object.assign(page, {
     draft: () => form().draft as CountryDraft,
+    errors: () => form().errors as object,
     edit: ({ simulationDate }: { simulationDate: string }) => {
       form().dispatch({ type: 'date', date: simulationDate });
       page.settle();
@@ -2771,8 +2778,20 @@ test.each(countryLocales)(
   },
 );
 
-// review201-1 risk 2: each questionnaire writes no date whose year has more
-// than four digits, so the saved draft still reads.
+// review201-2: the questionnaire form checks each change of a date, month or
+// date-and-time input before the field's own handler runs, as React calls
+// capture handlers first; a stopped change never reaches the field.
+type ChangedInput = { type: string; value: string; id: string };
+function change(page: ReturnType<typeof mount>, target: ChangedInput) {
+  const [form] = page.find((element) => element.type === 'form');
+  let stopped = false;
+  (form.props.onChangeCapture as (event: object) => void)({
+    target,
+    stopPropagation: () => (stopped = true),
+  });
+  page.settle();
+  return stopped;
+}
 const shellPages = [
   AustraliaSimulatePage,
   CanadaSimulatePage,
@@ -2794,11 +2813,13 @@ const shellPages = [
   ).props;
   return [country.id, country, shellQuestionnaire(country, steps)] as const;
 });
-test.each([
+const writeCountries = [
   ['uk', uk as unknown as AnyCountry, ukQuestionnaire] as const,
   ...shellPages,
-])(
-  'a %s date with a year of more than four digits is not written, and the saved draft still reads (review201-1)',
+];
+
+test.each(writeCountries)(
+  'a %s date, month or date and time with a year of more than four digits is stopped with a message on its field, and the saved draft still reads (review201-2)',
   (_, country, questionnaire) => {
     location.pathname = countryPath(country.id, 'simulate');
     const key = `${country.id}-immigration-draft-v${country.version}`;
@@ -2806,44 +2827,61 @@ test.each([
     page.settle();
     page.edit({ simulationDate: '2026-01-05' });
     const saved = storage.get(key);
-    expect(saved).toContain('2026-01-05');
-    for (const simulationDate of ['12026-01-05', '275760-12-31']) {
-      page.edit({ simulationDate });
-      expect(page.draft().simulationDate).toBe('2026-01-05');
-      expect(storage.get(key)).toBe(saved);
+    const id = `${country.id}-answer`;
+    for (const [type, value] of [
+      ['date', '12026-01-05'],
+      ['date', '275760-12-31'],
+      ['month', '12026-01'],
+      ['datetime-local', '12026-01-05T10:00'],
+    ]) {
+      expect(change(page, { type, value, id }), `${type} ${value}`).toBe(true);
+      expect(page.errors()).toEqual({ [id]: 'form.yearDigits' });
     }
-    const read = draftStorage(country);
-    expect(read.rejected).toBeUndefined();
-    expect(read.draft?.simulationDate).toBe('2026-01-05');
+    expect(page.draft().simulationDate).toBe('2026-01-05');
+    expect(storage.get(key)).toBe(saved);
+    expect(draftStorage(country).rejected).toBeUndefined();
+    // A four-digit year goes on to the field and clears the message.
+    expect(change(page, { type: 'date', value: '2026-02-01', id })).toBe(false);
+    expect(page.errors()).toEqual({});
     page.unmount();
   },
 );
 
-test('a nested US date or month with a year of more than four digits is not written either (review201-1)', () => {
-  location.pathname = countryPath('us', 'simulate');
-  const page = shellQuestionnaire(us, unitedStatesSteps as never)();
+test('free text shaped like a long year is not checked, so a German job id 12345-01 is saved (review201-2)', () => {
+  location.pathname = countryPath('de', 'simulate');
+  const page = shellQuestionnaire(de as never, germanySteps as never)();
   page.settle();
-  const before = page.draft();
-  for (const patch of [
-    { admission: { process: 'consular', visaDecisionOn: '12026-01-05' } },
-    {
-      admission: {
-        visaAtFilingByMonth: [{ month: '12026-01', availability: 'available' }],
-      },
-    },
-    {
-      employment: { permRecruitment: { advertisementDates: ['12026-01-05'] } },
-    },
-  ]) {
-    page.edit(patch);
-    expect(page.draft()).toEqual(before);
-  }
+  const id = 'de-route-R03-blueCard-employment-0-jobId';
+  expect(change(page, { type: 'text', value: '12345-01', id })).toBe(false);
+  expect(page.errors()).toEqual({});
   page.edit({
-    admission: { process: 'consular', visaDecisionOn: '2026-01-05' },
+    mobility: { blueCard: { employment: [{ jobId: '12345-01' }] } },
   });
-  expect(page.draft()).toMatchObject({
-    admission: { visaDecisionOn: '2026-01-05' },
+  expect(storage.get('de-immigration-draft-v1')).toContain(
+    '"jobId":"12345-01"',
+  );
+  expect(draftStorage(de).draft?.mobility?.blueCard).toMatchObject({
+    employment: [{ jobId: '12345-01' }],
   });
-  expect(draftStorage(us).rejected).toBeUndefined();
+  page.unmount();
+});
+
+test('a Canadian trip can be removed while a later saved trip still has a five-digit year (review201-2)', () => {
+  location.pathname = countryPath('ca', 'simulate');
+  const key = 'ca-immigration-draft-v1';
+  const legacy = { departed: '12026-01-01', returned: '12026-01-10' };
+  const draft = {
+    ...ca.createDraft(),
+    answers: {
+      trips: [{ departed: '2024-01-01', returned: '2024-01-10' }, legacy],
+    },
+  };
+  storage.set(key, JSON.stringify(draft));
+  expect(draftStorage(ca).rejected).toBeUndefined();
+  const page = shellQuestionnaire(ca, canadaQuestionnaireSteps as never)();
+  page.settle();
+  page.edit({ answers: { trips: [legacy] } });
+  expect(page.draft()).toMatchObject({ answers: { trips: [legacy] } });
+  expect(JSON.parse(storage.get(key)!).answers.trips).toEqual([legacy]);
   page.unmount();
 });

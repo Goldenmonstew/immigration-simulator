@@ -643,6 +643,7 @@ export const en: Record<keyof typeof zhCN, string> = {
     'Storage is unavailable. Your inputs are kept while you navigate, but may be lost if you refresh or close the page.',
   'form.draftUnreadable':
     'The draft saved on this device could not be read. Continuing to fill in the questionnaire will overwrite it.',
+  'form.yearDigits': 'The year can only have four digits.',
   'form.continue': 'Continue',
   'form.back': 'Back',
   'form.results': 'View results',

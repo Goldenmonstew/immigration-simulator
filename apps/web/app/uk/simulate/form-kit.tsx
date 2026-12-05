@@ -28,7 +28,6 @@ import {
   draftReducer,
   shortCircuitKeys,
   MAX_DATE,
-  addsLongYear,
 } from '../../../lib/questionnaire';
 import type { Draft, Errors, ScreeningKey } from '../../../lib/questionnaire';
 import {
@@ -59,18 +58,12 @@ function recordFamilyMaintenanceSubmission(
   return { ...timeline, familyMaintenance: { applicationDate: date } };
 }
 
-// A year of more than four digits is not written: the draft stays as it was.
-function writeDraft(draft: Draft, action: Parameters<typeof draftReducer>[1]) {
-  const next = draftReducer(draft, action);
-  return action.type !== 'restore' && addsLongYear(next, draft) ? draft : next;
-}
-
 export function useFormKit() {
   const { t, locale } = useTranslation();
   const p = punct(locale);
   const router = useRouter();
   const [draft, dispatch] = useReducer(
-    writeDraft,
+    draftReducer,
     undefined,
     ukModule.createDraft,
   );
