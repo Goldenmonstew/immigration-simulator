@@ -8,6 +8,7 @@ import {
   sourceDocumentUrl,
   sourceLink,
   sourceLocatorPage,
+  sourceView,
 } from '../lib/source-link';
 import { readPageResult } from '../lib/page-result';
 import { sourceArchiveUrls, sourcePages, sourceUrls } from '../lib/sources';
@@ -615,4 +616,32 @@ test('PDF detection reads the URL string without the URL object', () => {
   } finally {
     vi.unstubAllGlobals();
   }
+});
+
+test('a source view gives the link to open and says whether it is official, archived or secondary', () => {
+  expect(
+    sourceView({ srcId: 'SRC-074', locator: 'Citizenship Act s.5' }),
+  ).toEqual({
+    srcId: 'SRC-074',
+    locator: 'Citizenship Act s.5',
+    url: sourceUrls['SRC-074'],
+    kind: 'official',
+  });
+  // The DELE fee table's official URL is inactive: open the archived copy.
+  const official = sourceUrls['SRC-336'];
+  expect(sourceView({ srcId: 'SRC-336', locator: 'p1' })).toEqual({
+    srcId: 'SRC-336',
+    locator: 'p1',
+    url: `${sourceArchiveUrls[official]}#page=1`,
+    officialUrl: `${official}#page=1`,
+    kind: 'archive',
+  });
+  expect(
+    sourceView({ srcId: 'SRC-229', locator: 'Overall band score' }),
+  ).toMatchObject({ url: sourceUrls['SRC-229'], kind: 'secondary' });
+  expect(sourceView({ srcId: 'SRC-999', locator: 'p1' })).toEqual({
+    srcId: 'SRC-999',
+    locator: 'p1',
+    kind: 'official',
+  });
 });
