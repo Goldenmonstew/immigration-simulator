@@ -14,6 +14,7 @@ import {
 } from '../../../lib/ireland-whatif';
 import type { WhatIfControlsProps } from '../../../lib/whatif';
 import styles from '../../uk/whatif/whatif.module.css';
+import { MAX_DATE } from '../../../lib/questionnaire';
 
 export function IrelandWhatIfControls({
   afterDraft,
@@ -55,6 +56,7 @@ export function IrelandWhatIfControls({
         onChange={(e) => update({ [knob]: e.target.value || undefined })}
         aria-invalid={!!errors[field]}
         aria-describedby={described(field, hint && `${ids[field]}-hint`)}
+        max={MAX_DATE}
       />
       {hint && (
         <p id={`${ids[field]}-hint`} className={styles.hint}>
@@ -75,6 +77,7 @@ export function IrelandWhatIfControls({
           onChange={(e) => update({ simulationDate: e.target.value })}
           aria-invalid={!!errors.date}
           aria-describedby={described('date', 'ie-whatif-date-hint')}
+          max={MAX_DATE}
         />
         <p id="ie-whatif-date-hint" className={styles.hint}>
           {t('ie.whatif.dateHint')}

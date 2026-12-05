@@ -12,6 +12,7 @@ import {
 import { Field } from '../../simulate/field';
 import form from '../../simulate/form.module.css';
 import site from '../../site.module.css';
+import { MAX_DATE } from '../../../lib/questionnaire';
 
 type Answers = Record<string, unknown>;
 type Errors = Record<string, TranslationKey>;
@@ -208,6 +209,7 @@ function Question({
                 required
                 value={(value as { until: string }).until}
                 onChange={(event) => set({ until: event.target.value })}
+                max={MAX_DATE}
               />
             </Field>
           )}
@@ -225,7 +227,9 @@ function Question({
             {...inputProps(id, errors)}
             type={numeric ? 'number' : field.type}
             min={numeric ? 0 : undefined}
-            max={numeric ? field.max : undefined}
+            max={
+              numeric ? field.max : field.type === 'date' ? MAX_DATE : undefined
+            }
             step={numeric ? (field.type === 'integer' ? 1 : 'any') : undefined}
             required={field.required}
             value={String(value ?? '')}
@@ -408,6 +412,7 @@ function Question({
                     type="date"
                     value={row as string}
                     onChange={(event) => replace(index, event.target.value)}
+                    max={MAX_DATE}
                   />
                 </Field>
                 <button

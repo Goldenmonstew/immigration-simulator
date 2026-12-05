@@ -12,6 +12,7 @@ import {
   type Errors,
   validateStep,
   visibleIncomeYears,
+  MAX_DATE,
 } from '../../../lib/questionnaire';
 import type { CountryWhatIf, WhatIfControlsProps } from '../../../lib/whatif';
 import {
@@ -55,6 +56,7 @@ export function UkWhatIfControls({
           aria-invalid={!!dateError}
           aria-describedby={dateError ? 'whatif-date-error' : undefined}
           onChange={(event) => update({ simulationDate: event.target.value })}
+          max={MAX_DATE}
         />
         {dateError && (
           <p id="whatif-date-error" role="alert" className={styles.error}>
@@ -254,6 +256,7 @@ export function UkWhatIfControls({
                   trip: { ...whatIf.trip!, from: event.target.value },
                 })
               }
+              max={MAX_DATE}
             />
           </div>
           <div className={styles.field}>
@@ -267,6 +270,7 @@ export function UkWhatIfControls({
                   trip: { ...whatIf.trip!, to: event.target.value },
                 })
               }
+              max={MAX_DATE}
             />
           </div>
           <p className={site.muted} role="status">

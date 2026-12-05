@@ -1,7 +1,7 @@
 'use client';
 
 import { countryPath } from '../../../lib/site-countries';
-import { steps } from '../../../lib/questionnaire';
+import { keepFourDigitYears, steps } from '../../../lib/questionnaire';
 import site from '../../site.module.css';
 import styles from '../../simulate/form.module.css';
 import { useFormKit } from './form-kit';
@@ -26,6 +26,7 @@ export default function SimulatePage() {
     ready,
     storageAvailable,
     editHash,
+    notice,
     screeningStopped,
     errors,
     setErrors,
@@ -84,6 +85,11 @@ export default function SimulatePage() {
             <h1 ref={heading} tabIndex={-1}>
               {t(`step.${steps[active.step]}`)}
             </h1>
+            {notice && (
+              <p className={site.notice} role="status">
+                {t(notice)}
+              </p>
+            )}
             <p
               className={
                 storageAvailable
@@ -95,12 +101,22 @@ export default function SimulatePage() {
               {t(
                 !storageAvailable
                   ? 'form.storageUnavailable'
-                  : editHash !== undefined
-                    ? 'form.editResult'
-                    : 'form.saved',
+                  : editHash === undefined
+                    ? 'form.saved'
+                    : // A link that could not be read leaves no result to
+                      // edit, and the answers are saved only on viewing the
+                      // results.
+                      notice === 'share.unreadableForm'
+                      ? 'form.saveOnResults'
+                      : 'form.editResult',
               )}
             </p>
-            <form onSubmit={submit} noValidate autoComplete="off">
+            <form
+              onSubmit={submit}
+              onChangeCapture={(event) => keepFourDigitYears(event, setErrors)}
+              noValidate
+              autoComplete="off"
+            >
               {Object.keys(errors).length > 0 && (
                 <div role="alert" className={styles.errorSummary}>
                   <p>{t('form.fixErrors')}</p>

@@ -14,6 +14,7 @@ import type {
   ImmigrationEpisode,
   PersonTimeline,
 } from '@uk-immigration/engine';
+import type { TranslationKey } from '../../../i18n';
 import { useTranslation } from '../../../i18n/locale';
 import { countryPath } from '../../../lib/site-countries';
 import { punct } from '../../../i18n/punctuation';
@@ -26,6 +27,8 @@ import {
   stepSequence,
   draftReducer,
   shortCircuitKeys,
+  MAX_DATE,
+  withoutYearErrors,
 } from '../../../lib/questionnaire';
 import type { Draft, Errors, ScreeningKey } from '../../../lib/questionnaire';
 import {
@@ -70,6 +73,8 @@ export function useFormKit() {
   const [errors, setErrors] = useState<Errors>({});
   const [compactRoutes, setCompactRoutes] = useState(false);
   const [editHash, setEditHash] = useState<string>();
+  // Why the questionnaire opened blank: an unreadable link or saved draft.
+  const [notice, setNotice] = useState<TranslationKey>();
   const heading = useRef<HTMLHeadingElement>(null);
   // A saved draft that could not be read is kept until the user edits.
   const keepRejected = useRef(false);
@@ -105,6 +110,9 @@ export function useFormKit() {
           completed: false,
         };
         storeResultEdit(ukModule, hash, next);
+        // Answers this tab kept from an earlier visit do not make the link
+        // readable.
+        setNotice(shared ? undefined : 'share.unreadableForm');
         dispatch({ type: 'restore', draft: next });
         setStorageAvailable(true);
       } else {
@@ -114,6 +122,7 @@ export function useFormKit() {
         if (next.completed && !restored.completed)
           setErrors(ukModule.validateStep(activePersonDraft(restored)));
         keepRejected.current = !!stored.rejected;
+        setNotice(stored.rejected ? 'form.draftUnreadable' : undefined);
         dispatch({ type: 'restore', draft: restored });
         setStorageAvailable(stored.available);
       }
@@ -129,12 +138,19 @@ export function useFormKit() {
       if (readResultEdit(editHash) !== undefined)
         storeResultEdit(ukModule, editHash, draft);
     } else if (keepRejected.current) keepRejected.current = false;
-    else setStorageAvailable(draftStorage(ukModule, draft).available);
+    else {
+      setStorageAvailable(draftStorage(ukModule, draft).available);
+      // The unreadable saved draft is now replaced, or storage failed.
+      setNotice(undefined);
+    }
   }, [draft, editHash, ready]);
 
   useEffect(() => {
     if (ready) heading.current?.focus();
   }, [draft.step, draft.principalStep, ready]);
+  useEffect(() => {
+    if (ready) setErrors(withoutYearErrors);
+  }, [draft, ready]);
 
   const update = (patch: Partial<PersonTimeline>) =>
     dispatch({ type: 'timeline', patch });
@@ -240,6 +256,7 @@ export function useFormKit() {
         required={required}
         value={value}
         onChange={(event) => onChange(event.target.value)}
+        max={MAX_DATE}
       />
     </Field>
   );
@@ -265,6 +282,7 @@ export function useFormKit() {
     setReady,
     storageAvailable,
     editHash,
+    notice,
     screeningStopped,
     setStorageAvailable,
     errors,

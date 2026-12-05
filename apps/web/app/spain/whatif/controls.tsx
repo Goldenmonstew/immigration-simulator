@@ -16,6 +16,7 @@ import {
 } from '../../../lib/spain-whatif';
 import type { WhatIfControlsProps } from '../../../lib/whatif';
 import styles from '../../uk/whatif/whatif.module.css';
+import { MAX_DATE } from '../../../lib/questionnaire';
 
 const examHint = 'es-whatif-exam-hint';
 const resourcesHint = 'es-whatif-resources-hint';
@@ -98,6 +99,7 @@ export function SpainWhatIfControls({
               ? 'es-whatif-date-hint date-error'
               : 'es-whatif-date-hint'
           }
+          max={MAX_DATE}
         />
         <p id="es-whatif-date-hint" className={styles.hint}>
           {t('es.whatif.dateHint')}

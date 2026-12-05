@@ -462,6 +462,8 @@ export const en: Record<keyof typeof zhCN, string> = {
   'result.loading': 'Reading the scenario on this device…',
   'result.empty':
     'There is no simulation result yet. Please complete the questionnaire.',
+  'result.draftUnreadable':
+    'The draft saved on this device could not be read. Filling in the questionnaire again will overwrite it.',
   'result.edit': 'Edit inputs',
   'result.mock':
     'Development preview: fictional examples, not an assessment of your inputs.',
@@ -515,6 +517,10 @@ export const en: Record<keyof typeof zhCN, string> = {
   'share.loaded': 'Shared scenario loaded. You can edit the inputs.',
   'share.viewing':
     'Viewing a shared scenario. Your draft on this device is unchanged.',
+  'share.unreadable':
+    'This share link could not be read. It may have been changed, or it may come from an incompatible version.',
+  'share.unreadableForm':
+    'This share link could not be read, so a blank questionnaire is shown instead. It may have been changed, or it may come from an incompatible version.',
   'share.backedUp':
     'Your previous draft was saved as “Draft before opening a link”; you can load it from Saved scenarios on this device.',
   'whatif.title': 'Scenario lab · What-if',
@@ -637,11 +643,16 @@ export const en: Record<keyof typeof zhCN, string> = {
     'Your draft is saved on this device. Your inputs are not uploaded.',
   'form.storageUnavailable':
     'Storage is unavailable. Your inputs are kept while you navigate, but may be lost if you refresh or close the page.',
+  'form.draftUnreadable':
+    'The draft saved on this device could not be read. Continuing to fill in the questionnaire will overwrite it.',
+  'form.yearDigits': 'The year can only have four digits.',
   'form.continue': 'Continue',
   'form.back': 'Back',
   'form.results': 'View results',
   'form.editResult':
     'You are editing this result. Choose “View results” to save your changes as the draft on this device.',
+  'form.saveOnResults':
+    'Choose “View results” to save your answers as the draft on this device.',
   'form.remove': 'Remove',
   'form.optional': 'Optional',
   'form.yes': 'Yes',

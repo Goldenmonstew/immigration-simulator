@@ -7,6 +7,7 @@ import { PrincipalAssessment, ResultView } from './result-view';
 import { ResultScenarioHash } from './gap-summary';
 import { ShareLink } from './share-link';
 import { SavedScenarios } from './saved-scenarios';
+import type { TranslationKey } from '../i18n';
 import { useTranslation } from '../i18n/locale';
 import { countryPath } from '../lib/site-countries';
 import { punct } from '../i18n/punctuation';
@@ -18,7 +19,11 @@ import {
   watchScenarioHash,
 } from '../lib/share';
 import { watchComparisonSnapshot, whatIfDraftHash } from '../lib/whatif';
-import { matchesStoredDraft, resultDeviceDay } from '../lib/storage';
+import {
+  draftStorage,
+  matchesStoredDraft,
+  resultDeviceDay,
+} from '../lib/storage';
 import styles from '../app/site.module.css';
 
 export { readPageResult };
@@ -27,6 +32,9 @@ type DisplayedPage<D> = ResultPageState<D> & {
   mock?: boolean;
   localCompareHash?: string;
   sharedCompareHash?: string;
+  // Why the page shows neither a result nor a correction: the link in the
+  // address, or else the saved draft, could not be read.
+  notice?: TranslationKey;
 };
 type DisplayedScenario<D> = { hash: string; source?: D | string };
 
@@ -62,7 +70,7 @@ export function ResultPage<D extends CountryDraft, K>({
   const displayedScenario = useRef<DisplayedScenario<D>>(undefined);
   const displayedComparison = useRef<string>(undefined);
   const updateComparison = useCallback(
-    (next: ResultPageState<D>, source: D | string | null) => {
+    (next: DisplayedPage<D>, source: D | string | null) => {
       displayedComparison.current = localComparison(
         country,
         next,
@@ -112,17 +120,26 @@ export function ResultPage<D extends CountryDraft, K>({
           source,
           refresh ? 'refresh' : 'result',
         );
+        const notice: TranslationKey | undefined =
+          next.result || next.correction
+            ? undefined
+            : typeof source === 'string'
+              ? 'share.unreadable'
+              : source === null && draftStorage(country).rejected
+                ? 'result.draftUnreadable'
+                : undefined;
         if (!refresh)
           displayedScenario.current = { hash, source: source ?? next.draft };
         if (refresh) {
           setPage((shown) => ({
             ...next,
+            notice,
             kept: shown?.kept,
             localCompareHash: shown?.localCompareHash,
             sharedCompareHash: shown?.sharedCompareHash,
           }));
         } else {
-          updateComparison(next, source);
+          updateComparison({ ...next, notice }, source);
         }
       }
     };
@@ -185,7 +202,7 @@ export function ResultPage<D extends CountryDraft, K>({
     [country, localCompareHash],
   );
 
-  const { draft, result, shared, backedUp, kept, mock, correction } =
+  const { draft, result, shared, backedUp, kept, mock, correction, notice } =
     page ?? {};
   const principalResult = draft && country.principal?.(draft, locale);
   const scenarioHash = draft
@@ -277,6 +294,11 @@ export function ResultPage<D extends CountryDraft, K>({
         </>
       ) : (
         <div className={styles.narrow}>
+          {notice && (
+            <p className={styles.notice} role="status">
+              {t(notice)}
+            </p>
+          )}
           <h1>{t('result.title')}</h1>
           <p>{correction ?? t('result.empty')}</p>
           <Link
@@ -295,7 +317,10 @@ export function ResultPage<D extends CountryDraft, K>({
           refreshKey={page}
           onLoad={(next) => {
             displayedScenario.current = next && { hash: '', source: next };
-            const loaded = next ? readPageResult(country, locale, next) : {};
+            // A scenario that cannot be loaded keeps the notice shown.
+            const loaded = next
+              ? readPageResult(country, locale, next)
+              : { notice: page.notice };
             updateComparison(loaded, next ?? null);
           }}
         />

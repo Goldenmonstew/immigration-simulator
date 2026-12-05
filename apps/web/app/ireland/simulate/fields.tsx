@@ -16,6 +16,7 @@ import type { IrelandField, IrelandFields } from '../../../lib/ireland-fields';
 import { Field } from '../../simulate/field';
 import form from '../../simulate/form.module.css';
 import site from '../../site.module.css';
+import { MAX_DATE } from '../../../lib/questionnaire';
 
 type Answers = Record<string, unknown>;
 interface FieldsProps {
@@ -265,6 +266,7 @@ function Question({
                 id={`${id}-${i}`}
                 type={isDate ? 'date' : 'number'}
                 min={isDate ? undefined : 0}
+                max={isDate ? MAX_DATE : undefined}
                 step={isDate ? undefined : 'any'}
                 value={String(item)}
                 aria-invalid={errors[`${id}-${i}`] ? true : undefined}
@@ -397,7 +399,13 @@ function Question({
                 : 'date'
           }
           min={isNumber ? 0 : undefined}
-          max={field.max}
+          max={
+            isNumber
+              ? field.max
+              : field.type === 'datetime'
+                ? `${MAX_DATE}T23:59`
+                : MAX_DATE
+          }
           step={isNumber ? (field.type === 'integer' ? 1 : 'any') : undefined}
           value={text}
           onChange={(event) => {

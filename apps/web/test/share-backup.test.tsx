@@ -2,7 +2,21 @@ import { isValidElement, type ReactElement, type ReactNode } from 'react';
 import { afterEach, assert, beforeEach, expect, test, vi } from 'vitest';
 import type { CountryResult } from '@uk-immigration/engine';
 import { earnedSettlement2026_11 } from '@uk-immigration/policy-data';
+import AustraliaSimulatePage from '../app/australia/simulate/page';
+import CanadaSimulatePage from '../app/canada/simulate/page';
+import GermanySimulatePage from '../app/germany/simulate/page';
+import GreeceSimulatePage from '../app/greece/simulate/page';
+import IrelandSimulatePage from '../app/ireland/simulate/page';
+import JapanSimulatePage from '../app/japan/simulate/page';
+import MalaysiaSimulatePage from '../app/malaysia/simulate/page';
+import NewZealandSimulatePage from '../app/new-zealand/simulate/page';
+import PortugalSimulatePage from '../app/portugal/simulate/page';
+import SpainSimulatePage from '../app/spain/simulate/page';
+import UnitedStatesSimulatePage from '../app/united-states/simulate/page';
 import UkSimulatePage from '../app/uk/simulate/page';
+import { UsFields } from '../app/united-states/simulate/fields';
+import { Field } from '../app/simulate/field';
+import type { FormKit } from '../app/uk/simulate/form-kit';
 import { ResultPage } from '../components/result-page';
 import { ResultView } from '../components/result-view';
 import { QuestionnaireShell } from '../components/questionnaire-shell';
@@ -10,7 +24,7 @@ import { SavedScenarios } from '../components/saved-scenarios';
 import { ShareLink } from '../components/share-link';
 import { SiteShell } from '../components/site-shell';
 import { WhatIfPageContent, WhatIfView } from '../components/whatif-lab';
-import { t } from '../i18n';
+import { t, type TranslationKey } from '../i18n';
 import type { CountryDraft, CountryModule } from '../lib/country-module';
 import { japanSteps, type JapanDraft } from '../lib/japan-draft';
 import { japanModule as jp } from '../lib/japan-module';
@@ -26,10 +40,15 @@ import {
   createDraft,
   draftReducer,
   visibleIncomeYears,
+  withoutYearErrors,
   type Draft,
 } from '../lib/questionnaire';
 import { decodeDraft, encodeDraft, linkedResultDraft } from '../lib/share';
 import { spainModule as es } from '../lib/spain-module';
+import { germanyModule as de } from '../lib/germany-module';
+import { canadaModule as ca } from '../lib/canada-module';
+import { germanySteps } from '../lib/germany-draft';
+import { canadaQuestionnaireSteps } from '../lib/canada-draft';
 import {
   deleteScenario,
   draftStorage,
@@ -40,6 +59,7 @@ import {
 } from '../lib/storage';
 import { ukModule as uk } from '../lib/uk-module';
 import { countryPath } from '../lib/site-countries';
+import { unitedStatesSteps, type UsDraft } from '../lib/united-states-draft';
 import { unitedStatesModule as us } from '../lib/united-states-module';
 import { readWhatIfDraft, whatIfDraftHash } from '../lib/whatif';
 import nzLegacyInputs from './fixtures/new-zealand-legacy-inputs.json';
@@ -89,15 +109,17 @@ vi.mock('react', async (original) => {
     useMemo: (fn: () => unknown) => fn(),
   };
 });
+// Pages render in English unless a test switches the language.
+const language = vi.hoisted(() => ({ locale: 'en' as 'en' | 'zh-CN' }));
 vi.mock('../i18n/locale', async (original) => {
   const actual = await original<typeof import('../i18n/locale')>();
   const { t } = await import('../i18n');
   return {
     ...actual,
     useTranslation: () => ({
-      locale: 'en',
+      locale: language.locale,
       setLocale: () => {},
-      t: (key: Parameters<typeof t>[0]) => t(key, 'en'),
+      t: (key: Parameters<typeof t>[0]) => t(key, language.locale),
     }),
   };
 });
@@ -254,6 +276,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   for (const unmount of mounted) unmount();
+  language.locale = 'en';
   vi.useRealTimers();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
@@ -2365,3 +2388,772 @@ test.each([false, true])(
     }
   },
 );
+
+// Task 201: each page says when a link or the saved draft cannot be read.
+type AnyCountry = CountryModule<CountryDraft, unknown>;
+const finishedJapan = (): JapanDraft => ({
+  ...jp.createDraft(),
+  completed: true,
+  simulationDate: '2026-11-21',
+  applicationDate: '2026-11-20',
+  stayStart: '2016-11-20',
+  permanentResidence: {
+    routes: [
+      {
+        route: 'general',
+        statusStart: '2018-11-01',
+        newStatusStart: '2018-11-01',
+      },
+    ],
+    evidence: {},
+  },
+  naturalisation: { routes: [], evidence: { livelihoodConfirmed: true } },
+});
+const finishedUs = (): UsDraft => ({
+  ...us.createDraft(),
+  completed: true,
+  simulationDate: '2026-11-21',
+  step: 10,
+  pathway: 'US-FAMILY',
+  family: { petitioner: 'lpr', relationship: 'spouse' },
+  admission: {
+    process: 'consular',
+    decisionOn: '2026-11-23',
+    petitionStatus: 'approved',
+    qualifyingBasis: 'cleared',
+    visaAtFiling: 'available',
+    visaAtDecision: 'available',
+    homeResidenceAtFiling: 'unmet',
+  },
+});
+// A mounted questionnaire, its draft, and an edit of its simulation date.
+function shellQuestionnaire<D extends CountryDraft, K>(
+  country: CountryModule<D, K>,
+  steps: (draft: D) => { step: number; title: never }[],
+) {
+  return () => {
+    const fields = vi.fn<
+      (props: { draft: D; update: (patch: Partial<D>) => void }) => null
+    >(() => null);
+    const page = mount(() =>
+      QuestionnaireShell({ country, steps, children: fields as never }),
+    );
+    return Object.assign(page, {
+      draft: () => fields.mock.lastCall![0].draft as CountryDraft,
+      errors: () =>
+        (fields.mock.lastCall![0] as unknown as { errors: object }).errors,
+      edit: (patch: object) => {
+        fields.mock.lastCall![0].update(patch as Partial<D>);
+        page.settle();
+      },
+    });
+  };
+}
+function ukQuestionnaire() {
+  const page = mount(UkSimulatePage);
+  const form = () =>
+    page.find((element) => element.props.form !== undefined)[0].props
+      .form as FormKit;
+  return Object.assign(page, {
+    draft: () => form().draft as CountryDraft,
+    errors: () => form().errors as object,
+    edit: ({ simulationDate }: { simulationDate: string }) => {
+      form().dispatch({ type: 'date', date: simulationDate });
+      page.settle();
+    },
+  });
+}
+const noticeCountries = [
+  {
+    country: uk as unknown as AnyCountry,
+    finished: otherDraft as () => CountryDraft,
+    questionnaire: ukQuestionnaire,
+  },
+  {
+    country: jp as unknown as AnyCountry,
+    finished: finishedJapan as () => CountryDraft,
+    questionnaire: shellQuestionnaire(jp, japanSteps as never),
+  },
+  {
+    country: us as unknown as AnyCountry,
+    finished: finishedUs as () => CountryDraft,
+    questionnaire: shellQuestionnaire(us, unitedStatesSteps as never),
+  },
+];
+// Malformed, from another version, and refused by the country's checks.
+function unreadableLinks(country: AnyCountry, draft: CountryDraft) {
+  const answers = country.storedAnswers?.encode(draft) ?? draft;
+  const link = (v: number, stored: object) =>
+    Buffer.from(
+      JSON.stringify({ country: country.id, v, draft: stored }),
+    ).toString('base64url');
+  return [
+    'not-a-link',
+    link(country.version + 1, answers),
+    link(country.version, { ...answers, step: -1 }),
+  ];
+}
+const statuses = (page: ReturnType<typeof mount>) =>
+  page
+    .find((element) => element.props.role === 'status')
+    .map((element) => element.props.children);
+function openComparisonView(country: AnyCountry) {
+  const route = WhatIfPageContent({ country });
+  const page = mount(() =>
+    (route.type as (props: typeof route.props) => ReactNode)(route.props),
+  );
+  page.settle();
+  const [comparison] = page.find((element) => element.type === WhatIfView);
+  page.unmount();
+  const view = mount(() =>
+    WhatIfView(comparison.props as Parameters<typeof WhatIfView>[0]),
+  );
+  view.settle();
+  return view;
+}
+
+// An unreadable link opens a blank questionnaire whose status says when the
+// answers are saved, not that a result is being edited (2922, 2923).
+test.each(
+  noticeCountries.flatMap((entry) =>
+    (['zh-CN', 'en'] as const).map(
+      (locale) => [entry.country.id, locale, entry] as const,
+    ),
+  ),
+)(
+  'the questionnaire says a #s or #draft link cannot be read, opens blank and says the answers are saved on viewing results, and a valid link still edits its result (%s, %s, task 201)',
+  (_, locale, { country, finished, questionnaire }) => {
+    language.locale = locale;
+    const notice = t('share.unreadableForm', locale);
+    const editing = t('form.editResult', locale);
+    const saved = t('form.saved', locale);
+    location.pathname = countryPath(country.id, 'simulate');
+    for (const prefix of ['#s=', '#draft=']) {
+      for (const link of unreadableLinks(country, finished())) {
+        expect(
+          linkedResultDraft(country, prefix + link)?.draft,
+        ).toBeUndefined();
+        location.hash = prefix + link;
+        const page = questionnaire();
+        page.settle();
+        expect(statuses(page)).toEqual([
+          notice,
+          t('form.saveOnResults', locale),
+        ]);
+        expect(statuses(page)).not.toContain(editing);
+        expect(statuses(page)).not.toContain(saved);
+        page.unmount();
+      }
+      const valid = prefix + encodeDraft(country, finished());
+      expect(linkedResultDraft(country, valid)?.draft).toBeDefined();
+      location.hash = valid;
+      const page = questionnaire();
+      page.settle();
+      expect(statuses(page)).toEqual([editing]);
+      page.unmount();
+    }
+    expect(storage.size).toBe(0);
+  },
+);
+
+// review201-1: answers this tab kept for an unreadable link, as a reload or
+// a second mount reads them back, do not make the link readable.
+test.each(
+  noticeCountries.flatMap((entry) =>
+    (['zh-CN', 'en'] as const).map(
+      (locale) => [entry.country.id, locale, entry] as const,
+    ),
+  ),
+)(
+  'reopening an unreadable #s or #draft link in the same tab keeps its notice and the answers entered (%s, %s, review201-1)',
+  (_, locale, { country, finished, questionnaire }) => {
+    language.locale = locale;
+    const notice = t('share.unreadableForm', locale);
+    location.pathname = countryPath(country.id, 'simulate');
+    for (const prefix of ['#s=', '#draft='])
+      for (const link of unreadableLinks(country, finished())) {
+        location.hash = prefix + link;
+        window.history.replaceState(undefined, '');
+        const first = questionnaire();
+        first.settle();
+        first.edit({ simulationDate: '2026-01-05' });
+        expect(window.history.state).toMatchObject({
+          resultEdit: { hash: location.hash },
+        });
+        first.unmount();
+        // A reload, or the second mount of React's strict mode.
+        const reopened = questionnaire();
+        reopened.settle();
+        expect(statuses(reopened)).toEqual([
+          notice,
+          t('form.saveOnResults', locale),
+        ]);
+        expect(reopened.draft().simulationDate).toBe('2026-01-05');
+        reopened.unmount();
+      }
+    expect(storage.size).toBe(0);
+  },
+);
+
+test.each(['zh-CN', 'en'] as const)(
+  'the result page says a #s link cannot be read, and a valid link shows its result without it (UK, Japan, US, %s, task 201)',
+  (locale) => {
+    language.locale = locale;
+    const notice = t('share.unreadable', locale);
+    for (const { country, finished } of noticeCountries) {
+      location.pathname = countryPath(country.id, 'result');
+      for (const link of unreadableLinks(country, finished())) {
+        expect(readPageResult(country, locale, link)).toEqual({});
+        location.hash = '#s=' + link;
+        const page = mount(() => ResultPage({ country }));
+        page.settle();
+        expect(statuses(page)).toEqual([notice]);
+        expect(
+          page.find(
+            (element) => element.props.children === t('result.empty', locale),
+          ),
+        ).toHaveLength(1);
+        page.unmount();
+      }
+      location.hash = '#s=' + encodeDraft(country, finished());
+      const page = mount(() => ResultPage({ country }));
+      page.settle();
+      expect(page.find((element) => element.type === ResultView)).toHaveLength(
+        1,
+      );
+      expect(statuses(page)).not.toContain(notice);
+      page.unmount();
+    }
+  },
+);
+
+test.each(['zh-CN', 'en'] as const)(
+  'the comparison page says a #s or #draft link cannot be read, and a valid link compares without it (UK, Japan, US, %s, task 201)',
+  (locale) => {
+    language.locale = locale;
+    const notice = t('share.unreadable', locale);
+    for (const { country, finished } of noticeCountries) {
+      location.pathname = countryPath(country.id, 'whatif');
+      for (const prefix of ['#s=', '#draft=']) {
+        for (const link of unreadableLinks(country, finished())) {
+          expect(readWhatIfDraft(country, prefix + link).draft).toBeUndefined();
+          location.hash = prefix + link;
+          const view = openComparisonView(country);
+          expect(statuses(view)).toEqual([notice]);
+          expect(
+            view.find(
+              (element) => element.props.children === t('whatif.empty', locale),
+            ),
+          ).toHaveLength(1);
+          view.unmount();
+        }
+        location.hash = prefix + encodeDraft(country, finished());
+        const view = openComparisonView(country);
+        expect(
+          view.find((element) => element.props.before !== undefined),
+        ).toHaveLength(1);
+        expect(statuses(view)).not.toContain(notice);
+        view.unmount();
+      }
+    }
+  },
+);
+
+test.each(['zh-CN', 'en'] as const)(
+  'the questionnaire says the saved draft cannot be read and keeps it until edited, and a readable draft opens without it (UK, Japan, US, %s, task 201)',
+  (locale) => {
+    language.locale = locale;
+    const notice = t('form.draftUnreadable', locale);
+    for (const { country, finished, questionnaire } of noticeCountries) {
+      location.pathname = countryPath(country.id, 'simulate');
+      const key = `${country.id}-immigration-draft-v${country.version}`;
+      const answers = country.storedAnswers?.encode(finished()) ?? finished();
+      for (const saved of [
+        '{broken',
+        JSON.stringify({ ...answers, step: -1 }),
+      ]) {
+        storage.set(key, saved);
+        expect(draftStorage(country)).toEqual({
+          draft: undefined,
+          available: true,
+          rejected: true,
+        });
+        const page = questionnaire();
+        page.settle();
+        expect(statuses(page)).toEqual([notice, t('form.saved', locale)]);
+        expect(storage.get(key)).toBe(saved);
+        page.unmount();
+      }
+      draftStorage(country, finished());
+      const page = questionnaire();
+      page.settle();
+      expect(statuses(page)).toEqual([t('form.saved', locale)]);
+      page.unmount();
+    }
+  },
+);
+
+const countryLocales = noticeCountries.flatMap((entry) =>
+  (['zh-CN', 'en'] as const).map(
+    (locale) => [entry.country.id, locale, entry] as const,
+  ),
+);
+
+// review201-1 risk 3: the saved-draft notice stays only until a save.
+test.each(countryLocales)(
+  'the unreadable saved-draft notice goes once an edit replaces the draft, and a failed save shows only the storage notice (%s, %s, review201-1)',
+  (_, locale, { country, questionnaire }) => {
+    language.locale = locale;
+    location.pathname = countryPath(country.id, 'simulate');
+    const key = `${country.id}-immigration-draft-v${country.version}`;
+    storage.set(key, '{broken');
+    const page = questionnaire();
+    page.settle();
+    expect(statuses(page)).toEqual([
+      t('form.draftUnreadable', locale),
+      t('form.saved', locale),
+    ]);
+    expect(storage.get(key)).toBe('{broken');
+    page.edit({ simulationDate: '2026-01-05' });
+    expect(statuses(page)).toEqual([t('form.saved', locale)]);
+    expect(draftStorage(country).draft?.simulationDate).toBe('2026-01-05');
+    page.unmount();
+
+    storage.set(key, '{broken');
+    const failing = questionnaire();
+    failing.settle();
+    vi.spyOn(localStorage, 'setItem').mockImplementation(() => {
+      throw new DOMException('Full', 'QuotaExceededError');
+    });
+    failing.edit({ simulationDate: '2026-01-06' });
+    expect(statuses(failing)).toEqual([t('form.storageUnavailable', locale)]);
+    expect(storage.get(key)).toBe('{broken');
+    failing.unmount();
+  },
+);
+
+// review201-1 risk 4: without a link, the result and comparison pages say
+// when the saved draft cannot be read.
+test.each(countryLocales)(
+  'the result and comparison pages say the saved draft cannot be read, and a readable draft shows without it (%s, %s, review201-1)',
+  (_, locale, { country, finished }) => {
+    language.locale = locale;
+    // review201-2: worded for these pages.
+    const notice = t('result.draftUnreadable', locale);
+    const key = `${country.id}-immigration-draft-v${country.version}`;
+    const answers = country.storedAnswers?.encode(finished()) ?? finished();
+    for (const saved of ['{broken', JSON.stringify({ ...answers, step: -1 })]) {
+      storage.set(key, saved);
+      location.pathname = countryPath(country.id, 'result');
+      const page = mount(() => ResultPage({ country }));
+      page.settle();
+      expect(statuses(page)).toEqual([notice]);
+      expect(
+        page.find(
+          (element) => element.props.children === t('result.empty', locale),
+        ),
+      ).toHaveLength(1);
+      page.unmount();
+      location.pathname = countryPath(country.id, 'whatif');
+      const view = openComparisonView(country);
+      expect(statuses(view)).toEqual([notice]);
+      expect(
+        view.find(
+          (element) => element.props.children === t('whatif.empty', locale),
+        ),
+      ).toHaveLength(1);
+      view.unmount();
+      expect(storage.get(key)).toBe(saved);
+    }
+    draftStorage(country, finished());
+    location.pathname = countryPath(country.id, 'result');
+    const page = mount(() => ResultPage({ country }));
+    page.settle();
+    expect(page.find((element) => element.type === ResultView)).toHaveLength(1);
+    expect(statuses(page)).not.toContain(notice);
+    page.unmount();
+    location.pathname = countryPath(country.id, 'whatif');
+    const view = openComparisonView(country);
+    expect(
+      view.find((element) => element.props.before !== undefined),
+    ).toHaveLength(1);
+    expect(statuses(view)).not.toContain(notice);
+    view.unmount();
+  },
+);
+
+// review201-2: the questionnaire form checks each change of a date, month or
+// date-and-time input before the field's own handler runs, as React calls
+// capture handlers first; a stopped change never reaches the field.
+type ChangedInput = { type: string; value: string; id: string };
+function change(page: ReturnType<typeof mount>, target: ChangedInput) {
+  const [form] = page.find((element) => element.type === 'form');
+  let stopped = false;
+  (form.props.onChangeCapture as (event: object) => void)({
+    target,
+    stopPropagation: () => (stopped = true),
+  });
+  page.settle();
+  return stopped;
+}
+const shellPages = [
+  AustraliaSimulatePage,
+  CanadaSimulatePage,
+  GermanySimulatePage,
+  GreeceSimulatePage,
+  IrelandSimulatePage,
+  JapanSimulatePage,
+  MalaysiaSimulatePage,
+  NewZealandSimulatePage,
+  PortugalSimulatePage,
+  SpainSimulatePage,
+  UnitedStatesSimulatePage,
+].map((Page) => {
+  const { country, steps } = (
+    Page() as ReactElement<{
+      country: AnyCountry;
+      steps: (draft: CountryDraft) => { step: number; title: never }[];
+    }>
+  ).props;
+  return [country.id, country, shellQuestionnaire(country, steps)] as const;
+});
+const writeCountries = [
+  ['uk', uk as unknown as AnyCountry, ukQuestionnaire] as const,
+  ...shellPages,
+];
+
+test.each(writeCountries)(
+  'a %s date, month or date and time with a year of more than four digits is stopped with a message on its field, and the saved draft still reads (review201-2)',
+  (_, country, questionnaire) => {
+    location.pathname = countryPath(country.id, 'simulate');
+    const key = `${country.id}-immigration-draft-v${country.version}`;
+    const page = questionnaire();
+    page.settle();
+    page.edit({ simulationDate: '2026-01-05' });
+    const saved = storage.get(key);
+    const id = `${country.id}-answer`;
+    for (const [type, value] of [
+      ['date', '12026-01-05'],
+      ['date', '275760-12-31'],
+      ['month', '12026-01'],
+      ['datetime-local', '12026-01-05T10:00'],
+    ]) {
+      expect(change(page, { type, value, id }), `${type} ${value}`).toBe(true);
+      expect(page.errors()).toEqual({ [id]: 'form.yearDigits' });
+    }
+    expect(page.draft().simulationDate).toBe('2026-01-05');
+    expect(storage.get(key)).toBe(saved);
+    expect(draftStorage(country).rejected).toBeUndefined();
+    // A four-digit year goes on to the field, whose write clears the message.
+    expect(change(page, { type: 'date', value: '2026-02-01', id })).toBe(false);
+    page.edit({ simulationDate: '2026-02-01' });
+    expect(page.errors()).toEqual({});
+    page.unmount();
+  },
+);
+
+test('free text shaped like a long year is not checked, so a German job id 12345-01 is saved (review201-2)', () => {
+  location.pathname = countryPath('de', 'simulate');
+  const page = shellQuestionnaire(de as never, germanySteps as never)();
+  page.settle();
+  const id = 'de-route-R03-blueCard-employment-0-jobId';
+  expect(change(page, { type: 'text', value: '12345-01', id })).toBe(false);
+  expect(page.errors()).toEqual({});
+  page.edit({
+    mobility: { blueCard: { employment: [{ jobId: '12345-01' }] } },
+  });
+  expect(storage.get('de-immigration-draft-v1')).toContain(
+    '"jobId":"12345-01"',
+  );
+  expect(draftStorage(de).draft?.mobility?.blueCard).toMatchObject({
+    employment: [{ jobId: '12345-01' }],
+  });
+  page.unmount();
+});
+
+test('a Canadian trip can be removed while a later saved trip still has a five-digit year (review201-2)', () => {
+  location.pathname = countryPath('ca', 'simulate');
+  const key = 'ca-immigration-draft-v1';
+  const legacy = { departed: '12026-01-01', returned: '12026-01-10' };
+  const draft = {
+    ...ca.createDraft(),
+    answers: {
+      trips: [{ departed: '2024-01-01', returned: '2024-01-10' }, legacy],
+    },
+  };
+  storage.set(key, JSON.stringify(draft));
+  expect(draftStorage(ca).rejected).toBeUndefined();
+  const page = shellQuestionnaire(ca, canadaQuestionnaireSteps as never)();
+  page.settle();
+  page.edit({ answers: { trips: [legacy] } });
+  expect(page.draft()).toMatchObject({ answers: { trips: [legacy] } });
+  expect(JSON.parse(storage.get(key)!).answers.trips).toEqual([legacy]);
+  page.unmount();
+});
+
+// review201-2 risk 2: loading a saved scenario that cannot be read keeps the
+// notice; loading one that can be read replaces the page as before.
+test.each(countryLocales)(
+  'a saved scenario that cannot be loaded keeps the unreadable-draft notice on the result page (%s, %s, review201-2)',
+  (_, locale, { country, finished }) => {
+    language.locale = locale;
+    const notice = t('result.draftUnreadable', locale);
+    storage.set(
+      `${country.id}-immigration-draft-v${country.version}`,
+      '{broken',
+    );
+    location.pathname = countryPath(country.id, 'result');
+    const page = mount(() => ResultPage({ country }));
+    page.settle();
+    expect(statuses(page)).toEqual([notice]);
+    const load = (draft?: CountryDraft) => {
+      const [scenarios] = page.find(
+        (element) => element.type === SavedScenarios,
+      );
+      (scenarios.props.onLoad as (draft?: CountryDraft) => void)(draft);
+      page.settle();
+    };
+    load(undefined);
+    expect(statuses(page)).toEqual([notice]);
+    load(finished());
+    expect(page.find((element) => element.type === ResultView)).toHaveLength(1);
+    expect(statuses(page)).not.toContain(notice);
+    page.unmount();
+  },
+);
+
+// review201-3 risk 1: a browser without month inputs shows the US month
+// question as a text box, but the page still gave it type month.
+test('a month box a browser shows as text is still checked by the type the page gave it (review201-3)', () => {
+  location.pathname = countryPath('us', 'simulate');
+  const page = shellQuestionnaire(us, unitedStatesSteps as never)();
+  page.settle();
+  const id = 'us-admission-visaAtFilingByMonth-0-month';
+  const shownAs = (given: string) => ({
+    type: 'text',
+    getAttribute: (name: string) => (name === 'type' ? given : null),
+    id,
+  });
+  expect(change(page, { ...shownAs('month'), value: '12026-01' })).toBe(true);
+  expect(page.errors()).toEqual({ [id]: 'form.yearDigits' });
+  expect(change(page, { ...shownAs('month'), value: '2026-01' })).toBe(false);
+  page.edit({ simulationDate: '2026-01-05' });
+  expect(page.errors()).toEqual({});
+  // A real text box keeps its free text.
+  expect(change(page, { ...shownAs('text'), value: '12345-01' })).toBe(false);
+  expect(page.errors()).toEqual({});
+  page.unmount();
+});
+
+// Every id is a shown, enabled date input, as a row moved up to the id of a
+// removed one, or another question, still is.
+function datesShown() {
+  vi.spyOn(document, 'getElementById').mockImplementation(
+    () =>
+      ({
+        type: 'date',
+        getAttribute: () => 'date',
+        disabled: false,
+      }) as unknown as HTMLElement,
+  );
+}
+
+// review201-4 risk 1: a year message explains only the change it stopped;
+// the next change written to the draft takes every such message away.
+test.each(noticeCountries.map((entry) => [entry.country.id, entry] as const))(
+  'the next change written to the %s draft clears every year message (review201-4)',
+  (_, { country, questionnaire }) => {
+    location.pathname = countryPath(country.id, 'simulate');
+    const page = questionnaire();
+    page.settle();
+    datesShown();
+    const ids = ['0-from', '1-from', 'other'].map(
+      (name) => `${country.id}-${name}`,
+    );
+    for (const id of ids)
+      expect(change(page, { type: 'date', value: '12026-01-05', id })).toBe(
+        true,
+      );
+    expect(Object.keys(page.errors())).toEqual(ids);
+    page.edit({ simulationDate: '2026-01-05' });
+    expect(page.errors()).toEqual({});
+    page.unmount();
+  },
+);
+
+test('removing an earlier US trip whose date was stopped clears the message instead of leaving it on the trip moved up (review201-4)', () => {
+  location.pathname = countryPath('us', 'simulate');
+  const later = { departed: '2025-03-01', returned: '2025-03-10' };
+  storage.set(
+    'us-immigration-draft-v1',
+    JSON.stringify({
+      ...us.createDraft(),
+      trips: [{ departed: '2024-01-01', returned: '2024-01-10' }, later],
+    }),
+  );
+  const page = shellQuestionnaire(us, unitedStatesSteps as never)();
+  page.settle();
+  datesShown();
+  // The first trip's departure keeps its date; the message is beside it.
+  const id = 'us-trips-0-departed';
+  expect(change(page, { type: 'date', value: '12024-01-01', id })).toBe(true);
+  expect(page.errors()).toEqual({ [id]: 'form.yearDigits' });
+  // Removing the first trip moves the second up to the same id.
+  page.edit({ trips: [later] });
+  expect(page.draft()).toMatchObject({ trips: [later] });
+  expect(page.errors()).toEqual({});
+  page.unmount();
+});
+
+// review201-4 risk 2 and review201-5: a browser without month inputs shows
+// the US month question as a text box. The answer is the month once the text
+// is a whole month, and unanswered until then; meanwhile the field notes the
+// format, and its input points to that note.
+test('a US month typed into a text box is the answer once whole and unanswered until then, with a format note meanwhile (review201-4, review201-5)', () => {
+  let month: string | undefined;
+  let errors: Record<string, TranslationKey> = {};
+  const change = vi.fn((_: string, next: unknown) => {
+    month = next as string | undefined;
+    // As in the questionnaire, a write clears the year messages.
+    errors = withoutYearErrors(errors);
+  });
+  const id = 'us-row-month';
+  const question = mount(() => {
+    const [element] = UsFields({
+      fields: [
+        { name: 'month', label: 'month', type: 'month', required: true },
+      ] as never,
+      values: { month },
+      prefix: 'us-row',
+      draft: us.createDraft(),
+      errors,
+      change,
+    }) as unknown as ReactElement<object>[];
+    return (element.type as (props: object) => ReactNode)(element.props);
+  });
+  question.settle();
+  const input = () =>
+    question.find((element) => element.type === 'input')[0].props;
+  const note = () =>
+    question.find((element) => element.type === Field)[0].props.error;
+  const type = (value: string) => {
+    (input().onChange as (event: object) => void)({ target: { value } });
+    question.settle();
+  };
+  const expectPartial = (text: string) => {
+    expect(month).toBeUndefined();
+    expect(input().value).toBe(text);
+    expect(note()).toBe('us.error.monthFormat');
+    expect(input()['aria-invalid']).toBe(true);
+    expect(input()['aria-describedby']).toBe(`${id}-error`);
+  };
+  for (const partial of ['2', '2026', '2026-', '2026-1', '2026-13']) {
+    type(partial);
+    expectPartial(partial);
+  }
+  // Partial text is never written, only an unanswered month.
+  expect(change.mock.calls.map(([, next]) => next)).toEqual(
+    Array(5).fill(undefined),
+  );
+  type('2026-01');
+  expect(change).toHaveBeenLastCalledWith('month', '2026-01');
+  expect(input().value).toBe('2026-01');
+  expect(note()).toBeUndefined();
+  expect(input()['aria-invalid']).toBeUndefined();
+  // review201-5 risk 1: a whole month changed into partial text is no longer
+  // the answer, so the draft does not keep the old month.
+  type('2026-0');
+  expectPartial('2026-0');
+  type('2026-02');
+  expect(month).toBe('2026-02');
+  type('');
+  expect(change).toHaveBeenLastCalledWith('month', undefined);
+  expect(input().value).toBe('');
+  expect(note()).toBeUndefined();
+  // review201-5 risk 2: after a year message, text that is no longer a year
+  // of more than four digits shows the format note instead.
+  errors = { [id]: 'form.yearDigits' };
+  question.settle();
+  expect(note()).toBe('form.yearDigits');
+  type('12026');
+  expect(errors).toEqual({});
+  expectPartial('12026');
+  // A browser with month inputs only ever gives whole months, written at once.
+  type('2027-02');
+  expect(change).toHaveBeenLastCalledWith('month', '2027-02');
+  expect(t('us.error.monthFormat', 'zh-CN')).toBe('请按 YYYY-MM 填写月份。');
+  expect(t('us.error.monthFormat', 'en')).toBe('Enter the month as YYYY-MM.');
+  question.unmount();
+});
+
+// review201-5 risk 1: a month left unanswered by partial text stops the
+// questionnaire at that required month, where the old month would have passed.
+test('a US month row left unanswered stops the questionnaire at that month (review201-5)', () => {
+  const draft = (row: object): UsDraft => {
+    const finished = finishedUs();
+    return {
+      ...finished,
+      admission: {
+        ...finished.admission,
+        visaAtDecisionByMonth: [{ availability: 'unavailable', ...row }],
+      },
+    } as UsDraft;
+  };
+  const monthErrors = (answers: UsDraft) =>
+    unitedStatesSteps(answers).flatMap(({ step }) =>
+      Object.entries(us.validateStep({ ...answers, step })).filter(([key]) =>
+        key.endsWith('visaAtDecisionByMonth-0-month'),
+      ),
+    );
+  expect(monthErrors(draft({ month: '2026-12' }))).toEqual([]);
+  expect(monthErrors(draft({}))).toEqual([
+    [
+      expect.stringContaining('visaAtDecisionByMonth-0-month'),
+      'us.error.required',
+    ],
+  ]);
+});
+
+// A US list remounts its rows when it grows or shrinks, so a row moved up does
+// not show month text typed in another row but not yet written (review201-4).
+test('US list rows take new keys when a row is removed, so the row moved up starts without unwritten text (review201-4)', () => {
+  const field = {
+    name: 'byMonth',
+    label: 'month',
+    type: 'list',
+    fields: [{ name: 'month', label: 'month', type: 'month', required: true }],
+  };
+  const rowKeys = (rows: object[]) => {
+    const question = mount(() => {
+      const [element] = UsFields({
+        fields: [field] as never,
+        values: { byMonth: rows },
+        prefix: 'us',
+        draft: us.createDraft(),
+        errors: {},
+        change: () => {},
+      }) as unknown as ReactElement<object>[];
+      return (element.type as (props: object) => ReactNode)(element.props);
+    });
+    question.settle();
+    const [list] = question.find(
+      (element) =>
+        element.props.field === field && typeof element.type === 'function',
+    );
+    question.unmount();
+    const shown = mount(() =>
+      (list.type as (props: object) => ReactNode)(list.props),
+    );
+    shown.settle();
+    const keys = shown
+      .find((element) => element.type === 'fieldset')
+      .map((element) => element.key);
+    shown.unmount();
+    return keys;
+  };
+  const before = rowKeys([{ month: '2026-01' }, { month: '2026-02' }]);
+  const after = rowKeys([{ month: '2026-02' }]);
+  expect(before).toEqual(['2-0', '2-1']);
+  expect(after).toEqual(['1-0']);
+  expect(before).not.toContain(after[0]);
+});

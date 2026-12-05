@@ -8,6 +8,7 @@ import {
 } from '../../../lib/australia-whatif';
 import type { WhatIfControlsProps } from '../../../lib/whatif';
 import styles from '../../uk/whatif/whatif.module.css';
+import { MAX_DATE } from '../../../lib/questionnaire';
 
 const healthOptions = [
   'cleared',
@@ -56,6 +57,7 @@ export function AustraliaWhatIfControls({
               ? 'au-whatif-date-hint date-error'
               : 'au-whatif-date-hint'
           }
+          max={MAX_DATE}
         />
         <p id="au-whatif-date-hint">{t('au.whatif.dateHint')}</p>
         {error('date')}

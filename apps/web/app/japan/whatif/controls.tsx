@@ -10,6 +10,7 @@ import {
 } from '../../../lib/japan-whatif';
 import type { WhatIfControlsProps } from '../../../lib/whatif';
 import styles from '../../uk/whatif/whatif.module.css';
+import { MAX_DATE } from '../../../lib/questionnaire';
 
 export function JapanWhatIfControls({
   afterDraft,
@@ -93,6 +94,7 @@ export function JapanWhatIfControls({
               ? 'jp-whatif-date-hint date-error'
               : 'jp-whatif-date-hint'
           }
+          max={MAX_DATE}
         />
         <p id="jp-whatif-date-hint">
           {filingEvidence && t('jp.whatif.dateEvidence')}
@@ -157,6 +159,7 @@ export function JapanWhatIfControls({
             }
             aria-invalid={!!errors[route]}
             aria-describedby={errors[route] ? `${route}-error` : undefined}
+            max={MAX_DATE}
           />
           {error(route)}
         </div>

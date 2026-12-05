@@ -1,13 +1,15 @@
 'use client';
 
+import { useState } from 'react';
 import { usParoleAdjustmentReturnAnswer } from '@uk-immigration/engine';
 import { Field } from '../../simulate/field';
 import type { TranslationKey } from '../../../i18n';
 import { useTranslation } from '../../../i18n/locale';
 import type { UsAnswers, UsField } from '../../../lib/united-states-fields';
-import { isRequired } from '../../../lib/united-states-draft';
+import { isRequired, usMonth } from '../../../lib/united-states-draft';
 import form from '../../simulate/form.module.css';
 import site from '../../site.module.css';
+import { MAX_DATE } from '../../../lib/questionnaire';
 
 type Answers = Record<string, unknown>;
 
@@ -51,6 +53,10 @@ function Question({
   change,
 }: FieldsProps & { field: UsField }) {
   const { t } = useTranslation();
+  // A browser without month inputs shows a month question as a text box.
+  // What is typed there stays in the field; the answer is the month once it
+  // is whole, and unanswered until then.
+  const [typedMonth, setTypedMonth] = useState<string>();
   const id = prefix + '-' + field.name;
   const value =
     field.name === 'paroleAdjustmentReturn'
@@ -61,13 +67,20 @@ function Question({
   const label = t(`us.field.${field.label}`) + (required ? ' *' : '');
   const hint = field.hint && t(`us.hint.${field.hint}`);
   const option = (name: string) => t(`us.option.${name}` as TranslationKey);
+  const typing =
+    field.type === 'month' && value === undefined ? typedMonth : undefined;
+  // The field's error, shown beside it and announced with its control.
+  const error =
+    field.name === 'visaDecisionOn' && errors[id] === 'us.error.date'
+      ? 'us.error.visaDecisionDate'
+      : (errors[id] ??
+        (typing === undefined ? undefined : 'us.error.monthFormat'));
   const describedBy =
-    [hint && id + '-hint', errors[id] && id + '-error']
-      .filter(Boolean)
-      .join(' ') || undefined;
+    [hint && id + '-hint', error && id + '-error'].filter(Boolean).join(' ') ||
+    undefined;
   const control = {
     id,
-    'aria-invalid': errors[id] ? (true as const) : undefined,
+    'aria-invalid': error ? (true as const) : undefined,
     'aria-describedby': describedBy,
   };
   const alternative =
@@ -231,10 +244,23 @@ function Question({
               : 'date'
       }
       min={isNumber && !field.signed ? 0 : undefined}
+      max={
+        isNumber || field.type === 'text'
+          ? undefined
+          : field.type === 'month'
+            ? MAX_DATE.slice(0, 7)
+            : MAX_DATE
+      }
       step={isNumber ? (field.type === 'number' ? 'any' : 1) : undefined}
-      value={alternative ? '' : String(value ?? '')}
+      value={alternative ? '' : (typing ?? String(value ?? ''))}
       onChange={(event) => {
         const text = event.target.value;
+        if (field.type === 'month') {
+          const whole = text === '' || usMonth.test(text);
+          setTypedMonth(whole ? undefined : text);
+          // Text that is not yet a month leaves the question unanswered.
+          if (!whole) return set(undefined);
+        }
         if (field.alternatives)
           set(isNumber && text !== '' ? Number(text) : text);
         else set(text === '' ? undefined : isNumber ? Number(text) : text);
@@ -243,16 +269,7 @@ function Question({
   );
   if (!field.alternatives)
     return (
-      <Field
-        id={id}
-        label={label}
-        hint={hint}
-        error={
-          field.name === 'visaDecisionOn' && errors[id] === 'us.error.date'
-            ? 'us.error.visaDecisionDate'
-            : errors[id]
-        }
-      >
+      <Field id={id} label={label} hint={hint} error={error}>
         {input}
       </Field>
     );
@@ -381,11 +398,14 @@ function Rows({
       {t('us.form.remove')}
     </button>
   );
+  // Rows remount when the list grows or shrinks, so a row moved up does not
+  // keep text typed in another row but not yet written.
+  const rowKey = (index: number) => `${rows.length}-${index}`;
   return (
     <>
       {rows.map((row, index) =>
         field.type === 'list' ? (
-          <fieldset key={index} className={form.entry}>
+          <fieldset key={rowKey(index)} className={form.entry}>
             <legend>
               {label} {index + 1}
             </legend>
@@ -406,7 +426,7 @@ function Rows({
           </fieldset>
         ) : (
           <Field
-            key={index}
+            key={rowKey(index)}
             id={id + '-' + index}
             label={`${label} ${index + 1}`}
             error={errors[id + '-' + index]}
@@ -420,6 +440,7 @@ function Rows({
               }
               value={String(row ?? '')}
               onChange={(event) => replace(index, event.target.value)}
+              max={MAX_DATE}
             />
             {removeButton(index)}
           </Field>

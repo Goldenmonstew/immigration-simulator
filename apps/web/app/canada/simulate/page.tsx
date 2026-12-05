@@ -24,6 +24,7 @@ import { Field } from '../../simulate/field';
 import form from '../../simulate/form.module.css';
 import styles from '../../japan/simulate/questionnaire.module.css';
 import { CanadaFields } from './fields';
+import { MAX_DATE } from '../../../lib/questionnaire';
 
 const sectionHints: Partial<Record<CanadaSectionTitle, TranslationKey>> = {
   trips: 'ca.form.tripsHint',
@@ -76,6 +77,7 @@ function CanadaStep({
               onChange={(event) =>
                 update({ simulationDate: event.target.value })
               }
+              max={MAX_DATE}
             />
           </Field>
           <fieldset

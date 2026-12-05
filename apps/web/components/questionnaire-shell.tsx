@@ -12,6 +12,7 @@ import {
 import type { TranslationKey } from '../i18n';
 import { useTranslation } from '../i18n/locale';
 import type { CountryDraft, CountryModule } from '../lib/country-module';
+import { keepFourDigitYears, withoutYearErrors } from '../lib/questionnaire';
 import { countryPath } from '../lib/site-countries';
 import { draftStorage } from '../lib/storage';
 import {
@@ -45,6 +46,8 @@ export function QuestionnaireShell<D extends CountryDraft, K>({
   const [available, setAvailable] = useState(true);
   const [editHash, setEditHash] = useState<string>();
   const [errors, setErrors] = useState<Errors>({});
+  // Why the questionnaire opened blank: an unreadable link or saved draft.
+  const [notice, setNotice] = useState<TranslationKey>();
   const heading = useRef<HTMLHeadingElement>(null);
   // A saved draft that could not be read is kept until the user edits.
   const keepRejected = useRef(false);
@@ -58,9 +61,13 @@ export function QuestionnaireShell<D extends CountryDraft, K>({
         (country.id === 'nz' && country.decodeStoredDraft) ||
         country.decodeDraft;
       const resumed = linked && decodeEdit(readResultEdit(hash));
+      // The link itself, or the draft its result page handed over. Answers
+      // this tab kept from an earlier visit do not make the link readable.
+      const shared =
+        linked && (decodeEdit(takeResultEdit(hash)) || linked.draft);
       const stored = linked ? undefined : draftStorage(country);
       const restored = linked
-        ? resumed || decodeEdit(takeResultEdit(hash)) || linked.draft
+        ? resumed || shared
         : country.id === 'nz'
           ? stored?.draft
           : country.decodeDraft(stored?.draft);
@@ -77,6 +84,13 @@ export function QuestionnaireShell<D extends CountryDraft, K>({
         storeResultEdit(country, hash, next);
       }
       keepRejected.current = !!stored?.rejected;
+      setNotice(
+        linked && !shared
+          ? 'share.unreadableForm'
+          : stored?.rejected
+            ? 'form.draftUnreadable'
+            : undefined,
+      );
       setEditHash(linked ? hash : undefined);
       setDraft(next);
       setAvailable(stored?.available ?? true);
@@ -95,11 +109,14 @@ export function QuestionnaireShell<D extends CountryDraft, K>({
       keepRejected.current = false;
     } else {
       setAvailable(draftStorage(country, draft).available);
+      // The unreadable saved draft is now replaced, or storage failed.
+      setNotice(undefined);
     }
   }, [country, draft, editHash]);
   useEffect(() => {
     heading.current?.focus();
   }, [draft?.step]);
+  useEffect(() => setErrors(withoutYearErrors), [draft]);
 
   if (!draft)
     return (
@@ -160,16 +177,31 @@ export function QuestionnaireShell<D extends CountryDraft, K>({
         <h1 ref={heading} tabIndex={-1}>
           {t(sequence[position].title)}
         </h1>
+        {notice && (
+          <p role="status" className={site.notice}>
+            {t(notice)}
+          </p>
+        )}
         <p role="status" className={available ? form.saved : site.notice}>
           {t(
-            editHash !== undefined
-              ? 'form.editResult'
-              : available
+            !available
+              ? 'form.storageUnavailable'
+              : editHash === undefined
                 ? 'form.saved'
-                : 'form.storageUnavailable',
+                : // A link that could not be read leaves no result to
+                  // edit, and the answers are saved only on viewing the
+                  // results.
+                  notice === 'share.unreadableForm'
+                  ? 'form.saveOnResults'
+                  : 'form.editResult',
           )}
         </p>
-        <form onSubmit={submit} noValidate autoComplete="off">
+        <form
+          onSubmit={submit}
+          onChangeCapture={(event) => keepFourDigitYears(event, setErrors)}
+          noValidate
+          autoComplete="off"
+        >
           {Object.keys(errors).length > 0 && (
             <p role="alert" className={form.errorSummary}>
               {t('form.fixErrors')}

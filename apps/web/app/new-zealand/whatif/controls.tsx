@@ -11,6 +11,7 @@ import {
 } from '../../../lib/new-zealand-whatif';
 import type { WhatIfControlsProps } from '../../../lib/whatif';
 import styles from '../../uk/whatif/whatif.module.css';
+import { MAX_DATE } from '../../../lib/questionnaire';
 
 const citizenshipEnglish = [
   'evidenced',
@@ -80,6 +81,7 @@ export function NzWhatIfControls({
           onChange={(event) => update({ date: event.target.value })}
           aria-invalid={errors.date ? true : undefined}
           aria-describedby={described('date', true)}
+          max={MAX_DATE}
         />
         {error('date')}
       </div>
@@ -106,6 +108,7 @@ export function NzWhatIfControls({
             }
             aria-invalid={errors.lastReturn ? true : undefined}
             aria-describedby={described('lastReturn')}
+            max={MAX_DATE}
           />
           {error('lastReturn')}
         </div>

@@ -8,6 +8,7 @@ import { ukStudentFunds } from '@uk-immigration/policy-data';
 import type { TranslationKey } from '../../../../i18n';
 import { Field } from '../../../simulate/field';
 import type { FormKit } from '../form-kit';
+import { MAX_DATE } from '../../../../lib/questionnaire';
 
 export function StudentFundsFields({
   form,
@@ -103,6 +104,7 @@ export function StudentFundsFields({
           type="date"
           value={answers[key] ?? ''}
           onChange={(event) => change(key, event.target.value || undefined)}
+          max={MAX_DATE}
         />
       </Field>
     );

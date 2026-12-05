@@ -738,6 +738,44 @@ export function validDate(value: string): boolean {
   );
 }
 
+// The last date with a four-digit year, the only years validDate accepts.
+// Date inputs take it as max: some browsers otherwise let the year run longer.
+export const MAX_DATE = '9999-12-31';
+
+const dateInputTypes = ['date', 'month', 'datetime-local'];
+// The type the page gave an input: a browser without month inputs shows one
+// as a text box and reports its type as text.
+const givenType = (input: HTMLInputElement) =>
+  input.getAttribute?.('type') ?? input.type;
+
+// Some browsers still let a date, month or date-and-time input take a year
+// of more than four digits. Each questionnaire form checks those inputs'
+// changes before the field's own handler: such a value is not written, the
+// answer keeps its previous value, and the field says why. Other inputs,
+// such as free text, are not checked.
+export function keepFourDigitYears(
+  event: { target: EventTarget; stopPropagation(): void },
+  setErrors: (update: (errors: Errors) => Errors) => void,
+) {
+  const input = event.target as HTMLInputElement;
+  if (!dateInputTypes.includes(givenType(input))) return;
+  if (!/^\d{5,}-/.test(input.value)) return;
+  event.stopPropagation();
+  setErrors((errors) => ({ ...errors, [input.id]: 'form.yearDigits' }));
+}
+
+// A year message explains only the change it stopped. The next change written
+// to the draft, such as removing a row or answering another question, takes
+// every such message away.
+export function withoutYearErrors(errors: Errors): Errors {
+  const kept = Object.entries(errors).filter(
+    ([, key]) => key !== 'form.yearDigits',
+  );
+  return kept.length === Object.keys(errors).length
+    ? errors
+    : Object.fromEntries(kept);
+}
+
 export function ukStudentFundsInputErrors(value: object): Errors {
   const errors: Errors = {};
   for (const [key, answer] of Object.entries(value)) {

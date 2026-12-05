@@ -16,6 +16,7 @@ import {
 } from '../../../lib/united-states-whatif';
 import type { WhatIfControlsProps } from '../../../lib/whatif';
 import styles from '../../uk/whatif/whatif.module.css';
+import { MAX_DATE } from '../../../lib/questionnaire';
 
 type Choice = 'english' | 'civics' | 'visaAtDecision';
 const choices: Record<Choice, readonly string[]> = {
@@ -95,6 +96,7 @@ export function UnitedStatesWhatIfControls({
           [hint && `${id}-hint`, described(key)].filter(Boolean).join(' ') ||
           undefined
         }
+        max={MAX_DATE}
       />
       {error(key)}
     </div>

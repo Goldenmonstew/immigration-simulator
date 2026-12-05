@@ -60,6 +60,9 @@ type Errors = Record<string, TranslationKey>;
 const isRecord = (value: unknown): value is Answers =>
   !!value && typeof value === 'object' && !Array.isArray(value);
 
+// A whole month as the month questions write it.
+export const usMonth = /^\d{4}-(0[1-9]|1[0-2])$/;
+
 export function createUnitedStatesDraft(): UsDraft {
   return { version: 1, step: 0, completed: false, simulationDate: today() };
 }
@@ -278,7 +281,7 @@ function checkFields(
         if (typeof value !== 'string') errors[id] = 'us.error.required';
         break;
       case 'month':
-        if (typeof value !== 'string' || !/^\d{4}-(0[1-9]|1[0-2])$/.test(value))
+        if (typeof value !== 'string' || !usMonth.test(value))
           errors[id] = 'us.error.month';
         break;
       case 'date':

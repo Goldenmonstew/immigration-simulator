@@ -10,6 +10,7 @@ import {
 } from '../../../lib/australia-fields';
 import form from '../../simulate/form.module.css';
 import site from '../../site.module.css';
+import { MAX_DATE } from '../../../lib/questionnaire';
 
 export function updateAnswer<T extends object>(
   record: T,
@@ -396,6 +397,7 @@ function Question({
             disabled={isNull}
             value={isNull ? '' : String(value ?? '')}
             onChange={(e) => set(e.target.value || undefined)}
+            max={MAX_DATE}
           />
         </Field>
         <div className={form.checkboxes}>
@@ -435,6 +437,7 @@ function Question({
             disabled={!!literalValue}
             value={literalValue ? '' : String(value ?? '')}
             onChange={(e) => set(e.target.value || undefined)}
+            max={MAX_DATE}
           />
         </Field>
         <div className={form.checkboxes}>
@@ -460,6 +463,7 @@ function Question({
         {...props}
         type={isNumber ? 'number' : 'date'}
         min={isNumber ? 0 : undefined}
+        max={isNumber ? undefined : MAX_DATE}
         step={isNumber ? (field.type === 'number' ? 'any' : 1) : undefined}
         required={required}
         value={value === undefined ? '' : String(value)}

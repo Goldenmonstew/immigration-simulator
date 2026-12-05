@@ -13,6 +13,7 @@ import {
 } from '../../../lib/greece-whatif';
 import type { WhatIfControlsProps } from '../../../lib/whatif';
 import styles from '../../uk/whatif/whatif.module.css';
+import { MAX_DATE } from '../../../lib/questionnaire';
 
 type Amount =
   | 'netEur'
@@ -90,6 +91,7 @@ export function GreeceWhatIfControls({
             knobs.answered.blueCardYears && `${ids.date}-blue-card-hint`,
             errors.date && 'date-error',
           )}
+          max={MAX_DATE}
         />
         {knobs.answered.familyYears && (
           <p id={`${ids.date}-hint`} className={styles.hint}>

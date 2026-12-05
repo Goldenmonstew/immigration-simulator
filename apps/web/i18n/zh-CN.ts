@@ -457,6 +457,7 @@ export const zhCN = {
     '保护类路线的结论只反映已公布的政策框架；Article 31 保障、路线推出前已有时间是否计入、偿还与 public funds 细则等尚未公布，请连同待定事项阅读。',
   'result.loading': '正在读取本机情景…',
   'result.empty': '还没有可显示的模拟结果。请先填写问卷。',
+  'result.draftUnreadable': '本机保存的草稿无法读取，重新填写问卷会覆盖它。',
   'result.edit': '修改输入',
   'result.mock': '开发预览：以下为虚构示例，不是对你的输入作出的判断。',
   'result.shortCircuit': '这个情景需要受监管的建议',
@@ -504,6 +505,10 @@ export const zhCN = {
   'share.manual': '无法自动复制，请手动复制下方链接。',
   'share.loaded': '已载入分享的情景，可修改输入',
   'share.viewing': '正在查看分享的情景，本机草稿未改动。',
+  'share.unreadable':
+    '这个分享链接无法读取（可能已被改动或来自不兼容的版本）。',
+  'share.unreadableForm':
+    '这个分享链接无法读取（可能已被改动或来自不兼容的版本），已改为显示空白问卷。',
   'share.backedUp':
     '原来的草稿已另存为“打开分享前的草稿”，可在“本机保存的情景”里载入。',
   'whatif.title': '情景实验室 · What-if',
@@ -567,11 +572,14 @@ export const zhCN = {
   'form.saved': '草稿自动保存在本机，输入不会上传。',
   'form.storageUnavailable':
     '无法使用本机存储。本次页面切换仍保留输入，但刷新或关闭页面后可能丢失。',
+  'form.draftUnreadable': '本机保存的草稿无法读取，继续填写会覆盖它。',
+  'form.yearDigits': '年份只能是四位数。',
   'form.continue': '继续',
   'form.back': '返回',
   'form.results': '查看结果',
   'form.editResult':
     '正在编辑这份结果。点击「查看结果」后，修改会保存为本机草稿。',
+  'form.saveOnResults': '点击「查看结果」后，填写的内容会保存为本机草稿。',
   'form.remove': '删除',
   'form.optional': '可选',
   'form.yes': '是',
