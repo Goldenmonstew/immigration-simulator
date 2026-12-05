@@ -6560,6 +6560,33 @@ test.each(['deemed', 'permit'] as const)(
   },
 );
 
+test.each(['deemed', 'permit'] as const)(
+  'Japan links without permanent residence leave out the %s concession answer when the trip records disagree about the landing',
+  (departure) => {
+    stubLocalStorage();
+    const base = siblingLandingDraft(departure);
+    const { returned } = base.trips[0];
+    // The trip has the concession's landing; the route used gives another day.
+    const draft: JapanDraft = {
+      ...base,
+      permanentResidence: { routes: [], evidence: {} },
+      trips: [{ ...base.trips[0], newLandingOn: returned }],
+      reentry: [{ ...base.reentry[0], newLandingOn: '2022-03-20' }, base.reentry[1]],
+    };
+    const link = encodeDraft(jp, draft);
+    for (const prefix of ['#s=', '#draft=']) {
+      const linked = linkedResultDraft(jp, prefix + link)?.draft;
+      assert(linked);
+      expect(linked.trips[0].covidReentry).toBeUndefined();
+    }
+    // Disagreeing landings are not shared, so the answer changes no result.
+    const without = { ...draft, trips: [{ ...draft.trips[0], covidReentry: undefined }] };
+    for (const locale of ['en', 'zh-CN'] as const)
+      expect(jp.run(draft, locale)).toEqual(jp.run(without, locale));
+    readBackJapanDraft(draft);
+  },
+);
+
 test('Japan COVID re-entry leaves SRC-805 off a short return on the original permit', () => {
   const departed = '2020-03-01';
   const returned = '2020-06-01';

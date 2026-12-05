@@ -668,12 +668,20 @@ export function japanCovidTrips(
     // A hidden answer stays local, except where it keeps the landing it
     // inferred from a compared return in the assessment and in links.
     const matches = draft.reentry.filter((route) => sameJapanTrip(trip, route));
+    // Disagreeing landings are not shared, so none is kept back from a route.
+    const landing = matches.every(
+      (route) =>
+        route.newLandingOn == null ||
+        route.newLandingOn === shared[i].newLandingOn,
+    )
+      ? shared[i].newLandingOn
+      : undefined;
     const withheld = matches.some((route) =>
       japanCovidLandingWithheld(
         shared[i],
         matches,
         route,
-        shared[i].newLandingOn,
+        landing,
         draft.simulationDate,
       ),
     );

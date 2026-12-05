@@ -112,6 +112,12 @@
 - 改法（审核建议 1）：传给 `japanCovidLandingWithheld` 时去掉 `occurrence`，按行程自己的日期判断，与引擎共用答项时相同。冲突判断仍用 `trips[i]`。
 - 回归 `Japan removing every residence route keeps the inferred landing off an unconfirmed deemed comparison of the %s trip`，共 2 行：这样一条旧みなし对比路线，先取消永住（行程写入推定日），再取消归化；对比路线不得到推定日，照常得到在留届满日；回读一致。反向验证：改动前两行都在对比路线得到 2022-03-15 处失败。
 
+#### 风险 2：上陆日不一致时不为对比路线保留特例答项
+
+- 原因：`japanCovidTrips` 用共用后行程的上陆日判断是否为对比路线保留隐藏的特例答项。同趟记录的上陆日不一致时，引擎不共用上陆日，但共用后的行程仍是自己原来的那一天，判断于是成立，链接多带一份未参与评估的特例答项。
+- 改法：只有行程与同趟路线的上陆日一致（或路线留空）时，才拿共用的那一天判断；不一致时视为没有可共用的上陆日。
+- 回归 `Japan links without permanent residence leave out the %s concession answer when the trip records disagree about the landing`，共 2 行：只留归化，行程为推定的那一天，实际使用的路线填了另一天，另有对比路线。两种链接都不带特例答项；带与不带这份答项的中英结果相同；回读一致。反向验证：改动前两行都在链接带出特例答项处失败。
+
 ## 2. 怎么验证的
 
 - 四次提交前各跑一遍完整门禁，都设 `VITEST_MAX_WORKERS=4`：`pnpm lint`、`pnpm typecheck`、`pnpm test`、`pnpm --filter web build`，每步退出码都是 0。
