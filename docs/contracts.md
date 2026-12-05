@@ -1008,3 +1008,7 @@ PD-075 登记到 `docs/pending-details.md` 新的第十节"现行法律栏家庭
 - 输出：`optionA`、`optionE` 各自的 `status` 与说明，`status` 在任一档 `PASS` 时为 `PASS`，`grantedUntil` 为 CoS 结束后 14 天（SW 18.1）。
 - Option A：年薪不低于 SW 4.2 Option A 的门槛，且不低于 SRC-017 Table 1 的 going rate（按每周工时相对 37.5 小时折算）。
 - Option E：年薪不低于新入职者门槛与 SRC-017 Table 1 公布的 Option E 列（going rate 的 70%，含每小时最低额，按工时折算）；SW 12.2(f) 最近一次非访客许可为 Graduate，已到期的须距申请日不足 2 年；SW 12.3 获批后 Graduate 与 Skilled Worker 许可的实际有效期间合计不超过 4 年（空档不计，决定日仍有效的许可在决定日截断）。section 3C 延续期计入与否、或有空档时合计与上限只差一天以内，为 `UNKNOWN`（PD-081）。CoS 缺起止日期时合计为 `UNKNOWN`。
+
+## 21. 无头问卷状态机（任务 204）
+
+各国问卷整理成不依赖 React、what-if 与浏览器 API 的状态机，网页与 iOS App 共用：取题、编辑、校验、导航、规范化答案、结果加工（规则集状态、带类型与回写标志的日期、结构化来源）和本地存取都在状态机里。契约函数、参数与 JSON 形状见 [questionnaire-machine.md](questionnaire-machine.md)；类型以 `apps/web/lib/machine.ts` 为准。加拿大第一个迁入（`apps/web/lib/canada-machine.ts`），并提供按国家的子路径 `@uk-immigration/engine/canada` 与 `@uk-immigration/policy-data/canada`。
