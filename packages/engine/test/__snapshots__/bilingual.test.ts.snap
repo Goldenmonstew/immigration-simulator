@@ -10729,6 +10729,10 @@ exports[`ES-OFFICIAL-INDIVIDUAL-C default-locale output is unchanged 1`] = `
             {
               "srcId": "SRC-001",
               "locator": "p29"
+            },
+            {
+              "srcId": "SRC-813",
+              "locator": "Appendix 4, Recommendation 3 Response, p12"
             }
           ],
           "status": "UNKNOWN",
@@ -11540,6 +11544,10 @@ exports[`ES-OFFICIAL-INDIVIDUAL-D default-locale output is unchanged 1`] = `
             {
               "srcId": "SRC-006",
               "locator": "#contributory-benefits-and-statutory-payments"
+            },
+            {
+              "srcId": "SRC-813",
+              "locator": "Appendix 4, Recommendation 12 Response, p18"
             }
           ],
           "status": "FAIL",

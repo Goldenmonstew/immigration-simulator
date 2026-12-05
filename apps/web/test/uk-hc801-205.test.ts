@@ -392,3 +392,35 @@ test.each(locales)(
     expect(page).toContain(text);
   },
 );
+
+// Review205-2 suggestion 1: the results citing Recommendations 12 and 3 list
+// SRC-813 among their sources.
+test.each(locales)(
+  'review205-2: the public funds and combined earnings results cite SRC-813 (%s)',
+  (locale) => {
+    const funds = skilledWorker();
+    funds.timeline.benefits = [
+      { benefitType: 'UNIVERSAL_CREDIT', from: '2023-01-01', to: '2023-09-30' },
+    ];
+    expect(
+      readBacks(funds, 'ES-PUBLIC-FUNDS', locale).rule.sources,
+    ).toContainEqual({
+      srcId: 'SRC-813',
+      locator: 'Appendix 4, Recommendation 12 Response, p18',
+    });
+    const couple = skilledWorker();
+    couple.timeline.incomeYears = couple.timeline.incomeYears.map(
+      (year, index) => ({
+        ...year,
+        earnings: 9000,
+        ...(index >= 2 && { partnerEarnings: 16142 }),
+      }),
+    );
+    expect(
+      readBacks(couple, 'ES-EARNINGS-10Y', locale).rule.sources,
+    ).toContainEqual({
+      srcId: 'SRC-813',
+      locator: 'Appendix 4, Recommendation 3 Response, p12',
+    });
+  },
+);

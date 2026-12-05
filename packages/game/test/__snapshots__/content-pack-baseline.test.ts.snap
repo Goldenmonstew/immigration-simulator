@@ -2,12 +2,12 @@
 
 exports[`family-partner matches the pre-pack quarterly results, event sequence and final save 1`] = `
 {
-  "assessments": "48d3aaf65022c9a77aab6685fd73a6d892ebba748322e920b8fe2854702b905c",
+  "assessments": "39865f2250b0a2bb2e280cc12722ec9b141eed2ad02f82aea8c2b8ce585e1c58",
   "ending": "overstayed",
   "eventCount": 53,
   "events": "f3e89ca0dec3a6a6452fec2e7dec1f3281d8dfcc7834925a3f559e0090429223",
   "quarterCount": 26,
-  "state": "3cf7b9bcf848ffdad1144f9852649dabfa6c0f970fd9277380dbcfccd1777f2a",
+  "state": "f221a62ddf786cbf2d1496f3a116c3ae930b787b4b5738bf32064658e29e1ff2",
 }
 `;
 
@@ -24,12 +24,12 @@ exports[`graduate matches the pre-pack quarterly results, event sequence and fin
 
 exports[`hong-kong-bno matches the pre-pack quarterly results, event sequence and final save 1`] = `
 {
-  "assessments": "17e66bad429d785b6657965b21413930d2cdea3d7aaaca582a7aa3fdaae2ca9e",
+  "assessments": "0ff4edd9e501daa2a4470b8cc65f7b27f41c0cdb4e47c66e22b2b5c52ff0128e",
   "ending": "timeout",
   "eventCount": 84,
   "events": "70265ec50e6fe1608f7119389e6d2a72e310e9112ce37c15ef169e421a060411",
   "quarterCount": 40,
-  "state": "94c8e36a0876027dfcf61da59896598324c7266ffc26a83c305f53b4315344f8",
+  "state": "fdea969190afc74b9b2eb43f666ba2b9358c9aab01cc68319ceefc8a1648e397",
 }
 `;
 

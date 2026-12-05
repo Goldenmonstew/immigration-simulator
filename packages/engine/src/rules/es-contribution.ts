@@ -166,9 +166,21 @@ function bestYears(
     status,
     explanation,
     withPartner,
+    householdMatters,
     ...(!inputMissing && pendingDetails.length > 0 && { pendingDetails }),
   } as const;
 }
+
+// The government response to the Home Affairs Committee (SRC-813), cited
+// where the result text refers to it (review205-2).
+const RESPONSE_REC_3: SourceRef = {
+  srcId: 'SRC-813',
+  locator: 'Appendix 4, Recommendation 3 Response, p12',
+};
+const RESPONSE_REC_12: SourceRef = {
+  srcId: 'SRC-813',
+  locator: 'Appendix 4, Recommendation 12 Response, p18',
+};
 
 function earningsRule(
   id: string,
@@ -287,7 +299,7 @@ export const esEarnings10Y = defineRule(
         ],
       };
     }
-    const { withPartner, ...result } = bestYears(
+    const { withPartner, householdMatters, ...result } = bestYears(
       ctx,
       es.values.earningsThresholdMinimum.value,
       es.values.bestYears10Year.value,
@@ -308,7 +320,13 @@ export const esEarnings10Y = defineRule(
         ),
       );
     }
-    return { ...result, assumptions };
+    return {
+      ...result,
+      ...(householdMatters && {
+        sources: [...esEarnings10Y.meta.sources, RESPONSE_REC_3],
+      }),
+      assumptions,
+    };
   },
 );
 
@@ -512,6 +530,9 @@ export const esPublicFunds = defineRule(
             )}.`,
           )
         : '';
+    // The PD-013 assumption cites Recommendation 12 (SRC-813).
+    const withRec12 = (sources: SourceRef[]) =>
+      inWindow.length > 0 ? [...sources, RESPONSE_REC_12] : sources;
     if (used.length > 0) {
       const names = namesOf(
         used.map((b) => b.benefitType),
@@ -524,10 +545,10 @@ export const esPublicFunds = defineRule(
             `回看期内领过 ${names}。已申报影响最低收入的身心状况，是否适用 public funds 的弱势群体豁免尚待公布（PD-013）。`,
             `Received ${names} in the lookback period. A health condition affecting minimum earnings has been declared, and the public funds exemption criteria for vulnerable groups are still to be published (PD-013).`,
           ),
-          sources: [
+          sources: withRec12([
             { srcId: 'SRC-001', locator: 'p18, Public Funds' },
             { srcId: 'SRC-041', locator: 'p4, questions 8–9' },
-          ],
+          ]),
           pendingDetails: pws ? ['PD-013', 'PD-031'] : ['PD-013'],
           assumptions,
         };
@@ -553,12 +574,14 @@ export const esPublicFunds = defineRule(
                 ` If they are not used again, the lookback contains no public funds from ${clears}, and the shorter pathways can be reassessed.`,
               )) +
           ignoredNote,
-        ...(pws && {
-          sources: [
-            { srcId: 'SRC-001', locator: 'p39' },
-            { srcId: 'SRC-006', locator: '#benefits-open-to-new-claims' },
-          ],
-        }),
+        sources: withRec12(
+          pws
+            ? [
+                { srcId: 'SRC-001', locator: 'p39' },
+                { srcId: 'SRC-006', locator: '#benefits-open-to-new-claims' },
+              ]
+            : esPublicFunds.meta.sources,
+        ),
         assumptions: [
           ...assumptions,
           ...(pws
@@ -585,6 +608,7 @@ export const esPublicFunds = defineRule(
             L,
           )}. Whether it counts as public funds cannot be determined.${ignoredNote}`,
         ),
+        sources: withRec12(esPublicFunds.meta.sources),
         pendingDetails: ['PD-013'],
         assumptions,
       };
@@ -628,6 +652,7 @@ export const esPublicFunds = defineRule(
             `申报记录没有覆盖自 ${from} 起的整个回看期。正文按申请日前 ${years} 年检查福利，案例 D 则要求连续在 qualifying route 上，具体口径尚待明确（PD-047）。`,
             `The recorded qualifying permissions do not cover the entire lookback from ${from}. The main text checks the ${years} years before applying, while Individual D calls for continuous time on a qualifying route. The precise requirement is still open (PD-047).`,
           ) + ignoredNote,
+        sources: withRec12(esPublicFunds.meta.sources),
         pendingDetails: ['PD-047'],
         assumptions,
       };
@@ -638,6 +663,7 @@ export const esPublicFunds = defineRule(
         `申请前 ${years} 年内未领取 public funds。${ignoredNote}`,
         `No public funds received in the ${years} years before applying.${ignoredNote}`,
       ),
+      sources: withRec12(esPublicFunds.meta.sources),
       assumptions,
     };
   },

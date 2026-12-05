@@ -184,3 +184,61 @@ CoS 日在截止点当日或之后、先以 Student 或其他职业来英再转�
 - 按统筹决定没有加问卷题：身心状况豁免最低收入、public funds 是否获准、CoS 签发日在网页上都不采集。
 - 风险 1 与风险 2 中带 CoS 日的 `FAIL` 只能经引擎或带这些字段的旧草稿、游戏存档触发。
 - 未在浏览器里查看；e2e 与推送由统筹执行。
+
+## 审核修正（review205-2）
+
+第 2 轮审核（agy）结论"通过"，统筹另跑 e2e 208 项通过。统筹决定修风险 1、3、4 与建议 1、2；风险 2（网页不采集 CoS 日、截止后起始的健康 / 教育岗位按 5 年投影）与护工规则既有行为一致，属既定设计，不改。PROGRESS 第 2988–2991 条，没有新登记 PD。
+
+### 1. 做了什么
+
+#### `4bfc9687` `Fix: 投影日期时保持被投影规则本身的 UNKNOWN（review205-2）`（风险 1）
+
+- `aggregate.ts` 的 `showProjected()` 只在这三处调用：`ES-DEPENDANT-PATHWAY`（随行申请）、`ES-RESIDENCE`（主申请人；该规则本身为 `UNKNOWN` 时原本就不调用）、现行法律栏的 `CL-SW-PARTNER-5Y`、`CL-SW-CHILD`。改为：被投影的规则本身为 `UNKNOWN` 时保持 `UNKNOWN`、保留 `pendingDetails`，只追加"截至申请日尚未满期"的说明；原为 `PASS` 或 `FAIL` 的照旧显示为 `FAIL`。投影的结论、年限与日期由 `decide()` 先算好，不受影响。
+- 契约 §8 同步。
+- 回归：引擎 `review205-2: 25 or over with a declared health exemption stays UNKNOWN`、`review205-2: an adult child who used public funds stays UNKNOWN`（各中英）与 `a dependant pathway that would pass still shows as not yet due`；网页 `review205-2: an adult child who used public funds before the family is due`（中英，本机草稿、`#s`、`#draft`）。新回归在改动前的代码上失败 4 项。
+
+#### `2a735c71` `Fix: 25 岁两条 UNKNOWN 分支合并伴随待定项（review205-2）`（风险 3、建议 2 的一半）
+
+- 家庭符合资格时已满 25 岁、申报身心状况豁免的分支：`pendingDetails` 由 `['PD-651']` 改为 `['PD-651', …主申请人的待定项]`（去重）。
+- 家庭符合资格时未满 25 岁、申请日已满 25 岁的分支不再提前返回，改为设定解释后照常走 public funds 与 breach 检查：用过 public funds 或成年后有 breach 时合并 PD-062 并续写原有句子；public funds 待定时合并 PD-013、PD-014；申报身心状况豁免时加 PD-651 并补一句；最后合并主申请人的待定项。结论仍为 `UNKNOWN`，出处仍含 SRC-813 Rec 8 p16。选这一写法是因为它复用已有的检查和解释句，不另抄一份判断。
+- PD-060、PD-651 与契约同步。
+- 回归：引擎 4 组（中英共 7 项，在改动前的代码上全部失败）；网页 `review205-2: a child who turned 25 after the family became eligible and used public funds`（中英）。
+
+#### `986203e4` `Fix: RQF6 以下医疗与教育过渡只算主申请许可，缺 SOC 时按已知首段判断（review205-2）`（风险 4、建议 2 的另一半）
+
+- 两处 `continuousRun` 的回调加 `e.role === 'MAIN'`，与 `isCareWorker` 一致。职业许可那一处原本就要求 SOC 相同，dependant 许可没有 SOC，实际不受影响。
+- 缺 SOC 入口：连续主申请许可的首段已知为 Table 3a 以外的职业（如 2136），或之前只以 dependant 身份持有、截止后才有主申请许可时，不再请补 SOC，改为 `FAIL`，解释写明"即使属该职业，也是截止点之后才进入该路线"及原因（截止后才来英，来英时为其他路线、其他职业或 dependant；或这段许可的 CoS 签发日不早于截止点，SW 1.2(d)）。首段为 Table 3a 职业或同样未填 SOC 时照旧请补。原来缺 SOC 而已为 `FAIL` 的情形，解释由"当前不是该职业的 Skilled Worker 签证"改为上述原因。
+- PD-650、契约同步。
+- 回归：引擎 `review205-2: a missing SOC after a first permission in another occupation or as a dependant fails`（中英）、`a missing SOC after a first permission that may be this job still asks for it`；网页 `review205-2: a missing SOC after arriving as a dependant after the cut-off`（中英）。
+
+#### 本次提交 `Fix: 引 SRC-813 Rec 3、Rec 12 的结果在出处中列出，补 review205-2 报告`（建议 1）
+
+- `ES-EARNINGS-10Y` 因可合计伴侣收入而待定（解释含 Rec 3 一句）时，结果出处加 `SRC-813 Appendix 4, Recommendation 3 Response, p12`；`ES-PUBLIC-FUNDS` 带 PD-013 假设（回看期内有任何申报福利）的各分支，出处加 `SRC-813 Appendix 4, Recommendation 12 Response, p18`。只多出处，结论与文字不变。
+- PD-010、PD-013 同步。回归：引擎 `review205-2: combined earnings pending on PD-010 cite Recommendation 3`、`benefits in the lookback cite Recommendation 12`（各中英，含不带这两句时出处不变的对照）；网页 `review205-2: the public funds and combined earnings results cite SRC-813`（中英，本机草稿、`#s`、`#draft`）。
+- 本报告这一节；PROGRESS 第 2991 条。
+
+### 2. 差分结论
+
+| 提交 | 56 个 golden 与 fixture（中英） | 定制探针与其他基线 |
+| --- | --- | --- |
+| `4bfc9687` | 不变 | 48 种随行探针（3 种主申请人 × 8 种随行人 × 2 个申请日）中 2 种变化：主申请人 2029-01-01 满期时，已满 25 岁且申报身心状况豁免的子女（PD-651）与成年后用过 public funds 的子女（PD-062），`ES-DEPENDANT-PATHWAY` 由被覆写的 `FAIL` 回到 `UNKNOWN`，结论、年限、日期不变；现行法律栏无变化。Web 与游戏基线不变 |
+| `2a735c71` | 不变 | 48 种随行探针不变；变化只在新增回归覆盖的组合，只多待定项与解释句，状态仍为 `UNKNOWN`。Web 与游戏基线不变 |
+| `986203e4` | 不变 | 104 种许可探针中 8 种由请补 SOC 的 `UNKNOWN` 改为 `FAIL`（2025-05-12 起先持 Skilled Worker dependant 或 SOC 2136、2026-01-01 转入未填 SOC 的主申请许可，£24,000 薪资）；其中 £26,000 收入、2027-01-01 申请的 2 种，Earned Settlement 投影由 5 年变回 10 年（2030-05-12 → 2035-05-12）。另 8 种原已 `FAIL` 的缺 SOC 情形（CoS 日 2025-05-20、先持 Student）只改解释。Web 与游戏基线不变 |
+| 本次提交 | G-UNIVERSAL-CREDIT、ES-OFFICIAL-INDIVIDUAL-C、ES-OFFICIAL-INDIVIDUAL-D 只多 SRC-813 出处，去掉新出处后与改动前逐字相同 | 引擎快照与审阅包只有这几例的出处；游戏内容包 hong-kong-bno、family-partner 的摘要变化，逐季输出去掉新出处后逐字相同，事件与结局不变；Web 基线不变 |
+
+结论变化只在原本为 `UNKNOWN` 被投影覆写的两种随行情形（状态改回 `UNKNOWN`，结论不变），以及缺 SOC 而已知首段在截止后转入的 8 种探针（`UNKNOWN` → `FAIL`，其中 2 种投影 5 → 10 年）。
+
+### 3. 怎么验证的
+
+- 每个提交前 `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && VITEST_MAX_WORKERS=4 pnpm test` 与 `pnpm --filter web build` 退出码 0，error-report 3、policy-data 69、game 1,632、`node --test` 34、静态页面 84 个：
+  - `4bfc9687`：engine 7,694（跳过 1）、web 4,759。
+  - `2a735c71`：engine 7,701、web 4,761。
+  - `986203e4`：engine 7,704、web 4,763。
+  - 本次提交：engine 7,708、web 4,765。
+- 每个提交前跑 `pnpm baselines:update` 与 `golden.test.ts -u`，只提交上表所列的变化；`git diff --check`、`node scripts/check-sensitive.mjs --all` 通过，提交经过 `pre-commit` 与 `commit-msg` hook。
+
+### 4. 没做或没验证的
+
+- 风险 2 按统筹决定不改。
+- 风险 1 的已申报身心状况情形只能经引擎触发（网页问卷不采集该项）；问卷未加题。
+- 未在浏览器里查看；e2e 与推送由统筹执行。

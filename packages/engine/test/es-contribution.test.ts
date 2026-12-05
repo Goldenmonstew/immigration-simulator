@@ -507,3 +507,70 @@ test('review33e-1 #2 and review33e-2: one year short is left open for the unreco
     }).status,
   ).toBe('PASS');
 });
+
+// Review205-2 suggestion 1: results whose text cites SRC-813 also list it.
+describe('SRC-813 cited in results (review205-2)', () => {
+  const REC_3 = {
+    srcId: 'SRC-813',
+    locator: 'Appendix 4, Recommendation 3 Response, p12',
+  };
+  const REC_12 = {
+    srcId: 'SRC-813',
+    locator: 'Appendix 4, Recommendation 12 Response, p18',
+  };
+  const benefit = (benefitType: string, from: string, to?: string) => ({
+    benefitType,
+    from,
+    to,
+  });
+
+  test.each(['zh-CN', 'en'] as const)(
+    'review205-2: combined earnings pending on PD-010 cite Recommendation 3 (%s)',
+    (locale) => {
+      const incomeYears = LAST_SEVEN.map((taxYear, index) => ({
+        taxYear,
+        earnings: 9000,
+        ...(index >= 2 && { partnerEarnings: 16142 }),
+      }));
+      const rule = runRule(esEarnings10Y, {
+        timeline: timeline({ incomeYears }),
+        simulationDate: SIMULATION_DATE,
+        locale,
+      });
+      expect(rule.sources).toEqual([...esEarnings10Y.meta.sources, REC_3]);
+      // Without combined earnings the sources are unchanged.
+      expect(
+        runRule(esEarnings10Y, {
+          timeline: timeline(),
+          simulationDate: SIMULATION_DATE,
+          locale,
+        }).sources,
+      ).toEqual(esEarnings10Y.meta.sources);
+    },
+  );
+
+  test.each(['zh-CN', 'en'] as const)(
+    'review205-2: benefits in the lookback cite Recommendation 12 (%s)',
+    (locale) => {
+      const at = (benefits: ReturnType<typeof benefit>[]) =>
+        runRule(esPublicFunds, {
+          timeline: timeline({ benefits }),
+          simulationDate: SIMULATION_DATE,
+          locale,
+        });
+      const used = at([
+        benefit('UNIVERSAL_CREDIT', '2023-01-01', '2023-09-30'),
+      ]);
+      expect(used.status).toBe('FAIL');
+      expect(used.sources).toEqual([...esPublicFunds.meta.sources, REC_12]);
+      const statutory = at([
+        benefit('STATUTORY_MATERNITY_PAY', '2023-01-01', '2023-09-30'),
+      ]);
+      expect(statutory.status).toBe('PASS');
+      expect(statutory.sources).toContainEqual(REC_12);
+      const none = at([]);
+      expect(none.status).toBe('PASS');
+      expect(none.sources).toEqual(esPublicFunds.meta.sources);
+    },
+  );
+});
