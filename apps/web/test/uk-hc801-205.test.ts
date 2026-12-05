@@ -226,3 +226,65 @@ test.each(locales)(
     expect(withCos.explanation).toContain('SW 1.2(d)');
   },
 );
+
+// Review205-1 risk 4 and suggestion 4: the public funds and combined
+// earnings texts cite SRC-813 Recommendations 12 and 3.
+function skilledWorker(): Draft {
+  const draft = base('2026-11-04');
+  draft.timeline.dateOfBirth = '1990-01-15';
+  draft.timeline.episodes = [
+    job('2019-11-01', {
+      socCode: '2136',
+      salary: 60000,
+      validTo: '2027-10-31',
+    }),
+  ];
+  draft.timeline.relationships = [
+    { type: 'PARTNER', otherPartyStatus: 'OTHER' },
+  ];
+  draft.timeline.incomeYears = [
+    '2019-20',
+    '2020-21',
+    '2021-22',
+    '2022-23',
+    '2023-24',
+    '2024-25',
+    '2025-26',
+  ].map((taxYear) => ({ taxYear, earnings: 60000 }));
+  return draft;
+}
+
+test.each(locales)(
+  'review205-1: the public funds and combined earnings notes (%s)',
+  (locale) => {
+    const funds = skilledWorker();
+    funds.timeline.benefits = [
+      { benefitType: 'UNIVERSAL_CREDIT', from: '2023-01-01', to: '2023-09-30' },
+    ];
+    const fundsText =
+      locale === 'en'
+        ? 'exemptions and safeguards may apply where access to public funds was permitted, such as to prevent destitution or protect a child’s welfare'
+        : '获准使用 public funds 的情形（如为防止赤贫或保护儿童福利）可能适用豁免与保障';
+    const fundsResult = readBacks(funds, 'ES-PUBLIC-FUNDS', locale);
+    expect(fundsResult.rule.status).toBe('FAIL');
+    expect(fundsResult.rule.assumptions?.join('')).toContain(fundsText);
+    expect(fundsResult.page).toContain(fundsText);
+
+    const couple = skilledWorker();
+    couple.timeline.incomeYears = couple.timeline.incomeYears.map(
+      (year, index) => ({
+        ...year,
+        earnings: 9000,
+        ...(index >= 2 && { partnerEarnings: 16142 }),
+      }),
+    );
+    const coupleText =
+      locale === 'en'
+        ? 'the principal applicant must still meet the relevant individual threshold, without saying whether this includes the minimum earnings threshold (PD-010)'
+        : '按收入取得的路径主申请人仍须达到相应的个人门槛，未写明是否包括最低收入门槛（PD-010）';
+    const coupleResult = readBacks(couple, 'ES-EARNINGS-10Y', locale);
+    expect(coupleResult.rule.status).toBe('UNKNOWN');
+    expect(coupleResult.rule.explanation).toContain(coupleText);
+    expect(coupleResult.page).toContain(coupleText);
+  },
+);
