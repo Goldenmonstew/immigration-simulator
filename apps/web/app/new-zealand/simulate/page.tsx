@@ -21,7 +21,7 @@ import { newZealandModule } from '../../../lib/new-zealand-module';
 import { Field } from '../../simulate/field';
 import form from '../../simulate/form.module.css';
 import { NzFields } from './nz-fields';
-import { MAX_DATE } from '../../../lib/questionnaire';
+import { MAX_DATE } from '../../../lib/dates';
 
 interface StepProps {
   draft: NzDraft;

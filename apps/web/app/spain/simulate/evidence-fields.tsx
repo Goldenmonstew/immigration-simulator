@@ -6,7 +6,7 @@ import { useTranslation } from '../../../i18n/locale';
 import type { SpainField } from '../../../lib/spain-fields';
 import form from '../../simulate/form.module.css';
 import site from '../../site.module.css';
-import { MAX_DATE } from '../../../lib/questionnaire';
+import { MAX_DATE } from '../../../lib/dates';
 
 export function updateAnswer<T extends object>(
   record: T,

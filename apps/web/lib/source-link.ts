@@ -1,5 +1,10 @@
 import type { SourceRef } from '@uk-immigration/policy-data';
-import { sourcePages, sourceUrls } from './sources';
+import {
+  secondarySources,
+  sourceArchiveUrls,
+  sourcePages,
+  sourceUrls,
+} from './sources';
 
 // The INZ manual uses its fragment as the document address.
 export function sourceDocumentUrl(url: string) {
@@ -20,8 +25,15 @@ export function sourceLocatorPage(locator: string) {
   );
 }
 
+// The path of an absolute URL, read from the string: the iOS app's
+// JavaScriptCore has no URL object.
+function urlPath(url: string) {
+  const rest = url.replace(/^[a-z][a-z\d+.-]*:\/\/[^/?#]*/i, '');
+  return rest.split(/[?#]/, 1)[0] || '/';
+}
+
 export function isPdfSource(srcId: string, url: string) {
-  const path = new URL(url).pathname;
+  const path = urlPath(url);
   return (
     /(?:\.pdf|\/pdf)\/?$/i.test(path) ||
     /\/TXT\/PDF\//i.test(path) ||
@@ -117,4 +129,44 @@ export function sourceLink(
     return url;
   const page = physicalPage(srcId, locator, url);
   return page === undefined ? url : `${url}#page=${page}`;
+}
+
+/** The archived copy for a link whose official URL no longer works. */
+export function archivedLink(url: string) {
+  const [original, fragment] = url.split('#', 2);
+  const archive = sourceArchiveUrls[original];
+  return archive && (fragment ? `${archive}#${fragment}` : archive);
+}
+
+/** A cited source with its link resolved, as a result shows it. */
+export interface SourceView {
+  srcId: string;
+  locator: string;
+  /** The link to open: the archived copy when the official URL is inactive. */
+  url?: string;
+  /** The inactive official URL that `url` replaces. */
+  officialUrl?: string;
+  kind: 'official' | 'archive' | 'secondary';
+}
+
+export function sourceView(
+  source: SourceRef,
+  urls: Readonly<Record<string, string>> = {},
+): SourceView {
+  const { srcId, locator } = source;
+  const link = sourceLink(source, urls);
+  const archive = link && archivedLink(link);
+  const url = archive || link;
+  return {
+    srcId,
+    locator,
+    ...(url && { url }),
+    ...(archive && { officialUrl: link }),
+    kind:
+      archive || url?.startsWith('https://web.archive.org/')
+        ? 'archive'
+        : secondarySources.has(srcId)
+          ? 'secondary'
+          : 'official',
+  };
 }

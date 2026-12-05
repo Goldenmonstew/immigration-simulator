@@ -30,6 +30,10 @@ import type {
 import { t, type TranslationKey } from '../i18n';
 import { displayedRuleSets, policyAsOf } from './uk-policy';
 import { countries } from './country-names';
+import { MAX_DATE, today, validDate } from './dates';
+
+// Existing UK pages and tests import these from the questionnaire.
+export { MAX_DATE, today, validDate };
 
 export const steps = [
   'basic',
@@ -106,11 +110,6 @@ export function activePersonDraft(draft: Draft): Draft {
 export function stepSequence(draft: Draft): number[] {
   if (draft.principalStep !== undefined) return [0, 1, 2, 3, 4, 5, 6, 7];
   return [0, 1, 2, ...(needsPrincipal(draft) ? [9] : []), 3, 4, 5, 6, 7, 8];
-}
-
-export function today(): string {
-  const date = new Date();
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 }
 
 export function taxYearsBefore(date: string): string[] {
@@ -729,18 +728,6 @@ export type Errors = Record<string, TranslationKey>;
 
 const validNationality = (code: string) =>
   countries().some((c) => c.code === code);
-
-export function validDate(value: string): boolean {
-  return (
-    /^\d{4}-\d{2}-\d{2}$/.test(value) &&
-    Number.isFinite(Date.parse(value)) &&
-    new Date(value).toISOString().slice(0, 10) === value
-  );
-}
-
-// The last date with a four-digit year, the only years validDate accepts.
-// Date inputs take it as max: some browsers otherwise let the year run longer.
-export const MAX_DATE = '9999-12-31';
 
 const dateInputTypes = ['date', 'month', 'datetime-local'];
 // The type the page gave an input: a browser without month inputs shows one

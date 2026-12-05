@@ -10,8 +10,10 @@ import { en as jp } from './countries/japan';
 import { en as de } from './countries/germany';
 import { myEn as my } from './countries/malaysia';
 import type { zhCN } from './zh-CN';
+import { machineEn } from './machine';
 
 export const en: Record<keyof typeof zhCN, string> = {
+  ...machineEn,
   'swChild.choose': 'Apply as the child of a settled Skilled Worker',
   'swChild.chooseHint':
     'Select this and add the parent’s details to check the UK-born child route, including if the child has never held Skilled Worker dependant permission.',
@@ -349,7 +351,6 @@ export const en: Record<keyof typeof zhCN, string> = {
   'site.chinese': 'Chinese',
   'policyPage.pathways': 'Assessment pathways',
   'country.timeConditions': 'Time requirements',
-  'country.timeDate': 'Date based on time requirements alone',
   'country.departure': 'Departure date',
   'country.returnDeadline': 'Return deadline',
   'country.check.requirement': 'Requirement',
@@ -475,7 +476,6 @@ export const en: Record<keyof typeof zhCN, string> = {
   'result.pathway': 'Pathway duration',
   'result.routeGroup': 'Route group',
   'result.years': 'years',
-  'result.earliest': 'Earliest projected application date',
   'result.completion': 'Conditional completion date',
   'result.reassessment': 'Shorter pathways reassessed from',
   'result.basis': 'Based on the {years}-year pathway ({route})',
@@ -640,8 +640,6 @@ export const en: Record<keyof typeof zhCN, string> = {
     'Choose “View results” to save your answers as the draft on this device.',
   'form.remove': 'Remove',
   'form.optional': 'Optional',
-  'form.yes': 'Yes',
-  'form.no': 'No',
   'form.choose': 'Select an option',
   'step.basic': 'About you',
   'step.screening': 'Check if you need professional advice',

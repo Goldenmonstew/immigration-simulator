@@ -8,7 +8,7 @@ import { endDateRequired } from '../../../lib/germany-draft';
 import { optionKey, type GermanyField } from '../../../lib/germany-fields';
 import form from '../../simulate/form.module.css';
 import site from '../../site.module.css';
-import { MAX_DATE } from '../../../lib/questionnaire';
+import { MAX_DATE } from '../../../lib/dates';
 
 export function updateAnswer<T extends object>(
   record: T,

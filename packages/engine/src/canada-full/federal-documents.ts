@@ -1,4 +1,4 @@
-import { canadaFull2026_11 as ca } from '@uk-immigration/policy-data';
+import { canadaFull2026_11 as ca } from '@uk-immigration/policy-data/canada';
 import { addDays, addMonths, addYears, fullYears } from '../dates';
 import type { InitialPrRoute } from './federal';
 import { all } from './shared';

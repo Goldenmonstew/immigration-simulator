@@ -8,6 +8,7 @@ import {
   sourceDocumentUrl,
   sourceLink,
   sourceLocatorPage,
+  sourceView,
 } from '../lib/source-link';
 import { readPageResult } from '../lib/page-result';
 import { sourceArchiveUrls, sourcePages, sourceUrls } from '../lib/sources';
@@ -597,4 +598,50 @@ test.each<[SourceRef, string]>([
   ],
 ])('$0 resolves to $1', (source, expectedSuffix) => {
   expect(sourceLink(source, {})?.endsWith(expectedSuffix)).toBe(true);
+});
+
+// The iOS app's JavaScriptCore has no URL object.
+test('PDF detection reads the URL string without the URL object', () => {
+  vi.stubGlobal('URL', undefined);
+  try {
+    expect(isPdfSource('SRC-001', sourceUrls['SRC-001'])).toBe(true);
+    expect(isPdfSource('SRC-004', sourceUrls['SRC-004'])).toBe(false);
+    expect(isPdfSource('SRC-X', 'https://example.org/a.pdf?x=1#page=2')).toBe(
+      true,
+    );
+    expect(isPdfSource('SRC-X', 'https://example.org')).toBe(false);
+    expect(sourceLink({ srcId: 'SRC-001', locator: 'p16' }, {})).toBe(
+      `${sourceUrls['SRC-001']}#page=16`,
+    );
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
+
+test('a source view gives the link to open and says whether it is official, archived or secondary', () => {
+  expect(
+    sourceView({ srcId: 'SRC-074', locator: 'Citizenship Act s.5' }),
+  ).toEqual({
+    srcId: 'SRC-074',
+    locator: 'Citizenship Act s.5',
+    url: sourceUrls['SRC-074'],
+    kind: 'official',
+  });
+  // The DELE fee table's official URL is inactive: open the archived copy.
+  const official = sourceUrls['SRC-336'];
+  expect(sourceView({ srcId: 'SRC-336', locator: 'p1' })).toEqual({
+    srcId: 'SRC-336',
+    locator: 'p1',
+    url: `${sourceArchiveUrls[official]}#page=1`,
+    officialUrl: `${official}#page=1`,
+    kind: 'archive',
+  });
+  expect(
+    sourceView({ srcId: 'SRC-229', locator: 'Overall band score' }),
+  ).toMatchObject({ url: sourceUrls['SRC-229'], kind: 'secondary' });
+  expect(sourceView({ srcId: 'SRC-999', locator: 'p1' })).toEqual({
+    srcId: 'SRC-999',
+    locator: 'p1',
+    kind: 'official',
+  });
 });

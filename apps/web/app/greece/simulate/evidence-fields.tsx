@@ -7,7 +7,7 @@ import { useTranslation } from '../../../i18n/locale';
 import type { GreeceField } from '../../../lib/greece-fields';
 import form from '../../simulate/form.module.css';
 import site from '../../site.module.css';
-import { MAX_DATE } from '../../../lib/questionnaire';
+import { MAX_DATE } from '../../../lib/dates';
 
 // Investor questions quote the zone list and cut-off from the policy parameters.
 const policyText = (text: string) =>

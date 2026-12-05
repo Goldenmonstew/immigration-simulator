@@ -8,7 +8,7 @@ import {
   validatePortugalStep,
   type PortugalDraft,
 } from './portugal-draft';
-import { validDate } from './questionnaire';
+import { validDate } from './dates';
 import type { CountryWhatIf } from './whatif';
 
 export interface PortugalWhatIf {

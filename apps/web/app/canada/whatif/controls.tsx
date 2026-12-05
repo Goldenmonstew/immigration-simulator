@@ -12,7 +12,7 @@ import {
 } from '../../../lib/canada-whatif';
 import type { WhatIfControlsProps } from '../../../lib/whatif';
 import styles from '../../uk/whatif/whatif.module.css';
-import { MAX_DATE } from '../../../lib/questionnaire';
+import { MAX_DATE } from '../../../lib/dates';
 
 type NumberKnob = keyof typeof canadaNumberKnobs;
 

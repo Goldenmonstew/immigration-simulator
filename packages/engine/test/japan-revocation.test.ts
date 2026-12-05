@@ -1,4 +1,4 @@
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import {
   japanFull2026_11,
   japanRevocation2027_04,
@@ -635,3 +635,17 @@ test.each([
     }
   },
 );
+
+test('the reform column copies the filing assessment without structuredClone, which JavaScriptCore lacks', () => {
+  vi.stubGlobal('structuredClone', undefined);
+  try {
+    const [current, next] = run(prEvidence).columns.map((c) => c.pathways[0]);
+    expect(next.checks.slice(0, current.checks.length)).toEqual(current.checks);
+    // The reform column holds its own copies, not the current-law objects.
+    expect(next.checks[0]).not.toBe(current.checks[0]);
+    expect(next.checks[0].sources).not.toBe(current.checks[0].sources);
+    expect(next.assumptions).not.toBe(current.assumptions);
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});

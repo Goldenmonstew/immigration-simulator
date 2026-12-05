@@ -16,7 +16,7 @@ import {
   type SpainDraft,
 } from './spain-draft';
 import { cefrLevels } from './spain-fields';
-import { validDate } from './questionnaire';
+import { validDate } from './dates';
 import type { CountryWhatIf } from './whatif';
 
 export interface SpainWhatIf {

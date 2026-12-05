@@ -21,7 +21,7 @@ import {
   validateAustraliaStep,
   type AustraliaDraft,
 } from './australia-draft';
-import { validDate } from './questionnaire';
+import { validDate } from './dates';
 import type { CountryWhatIf } from './whatif';
 
 type HealthStatus = NonNullable<

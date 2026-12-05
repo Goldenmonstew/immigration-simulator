@@ -21,7 +21,7 @@ import {
   type NzField,
   type NzOption,
 } from '../../../lib/new-zealand-fields';
-import { validDate, MAX_DATE } from '../../../lib/questionnaire';
+import { validDate, MAX_DATE } from '../../../lib/dates';
 import { Field } from '../../simulate/field';
 import form from '../../simulate/form.module.css';
 import site from '../../site.module.css';

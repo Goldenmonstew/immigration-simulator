@@ -9,8 +9,10 @@ import { zhCN as pt } from './countries/portugal';
 import { zhCN as jp } from './countries/japan';
 import { zhCN as de } from './countries/germany';
 import { myZh as my } from './countries/malaysia';
+import { machineZh } from './machine';
 
 export const zhCN = {
+  ...machineZh,
   'swChild.choose': '按已定居 Skilled Worker 的子女身份申请',
   'swChild.chooseHint':
     '即使没有 Skilled Worker 子女许可，也可选择此项并添加家长资料，以核对英国出生分支。',
@@ -312,7 +314,6 @@ export const zhCN = {
   'site.chinese': '中文',
   'policyPage.pathways': '评估路径',
   'country.timeConditions': '时间条件',
-  'country.timeDate': '仅按时间条件推算的日期',
   'country.departure': '出境日',
   'country.returnDeadline': '返日期限',
   'country.check.requirement': '申请条件',
@@ -453,7 +454,6 @@ export const zhCN = {
   'result.pathway': '路径所需年限',
   'result.routeGroup': '路线分组',
   'result.years': '年',
-  'result.earliest': '最早可申请日期（推算）',
   'result.completion': '条件满期日',
   'result.reassessment': '可重评较短路径',
   'result.basis': '结论依据：{years} 年路径（{route}）',
@@ -567,8 +567,6 @@ export const zhCN = {
   'form.saveOnResults': '点击「查看结果」后，填写的内容会保存为本机草稿。',
   'form.remove': '删除',
   'form.optional': '可选',
-  'form.yes': '是',
-  'form.no': '否',
   'form.choose': '请选择',
   'form.unknown': '未填 / 不确定',
   'form.fixErrors': '请检查标出的字段。',
