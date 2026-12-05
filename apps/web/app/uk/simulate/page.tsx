@@ -27,6 +27,7 @@ export default function SimulatePage() {
     storageAvailable,
     editHash,
     notice,
+    draftRejected,
     screeningStopped,
     errors,
     setErrors,
@@ -88,6 +89,11 @@ export default function SimulatePage() {
             {notice && (
               <p className={site.notice} role="status">
                 {t(notice)}
+              </p>
+            )}
+            {draftRejected && (
+              <p className={site.notice} role="status">
+                {t('form.draftUnreadable')}
               </p>
             )}
             <p

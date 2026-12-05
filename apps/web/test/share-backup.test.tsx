@@ -52,6 +52,7 @@ import { canadaQuestionnaireSteps } from '../lib/canada-draft';
 import {
   deleteScenario,
   draftStorage,
+  forgetDraft,
   readScenarios,
   saveBeforeShare,
   saveDraftFromShare,
@@ -812,7 +813,13 @@ test.each([
         { id: 'before-share', draft: local },
       ]);
     } else {
-      expect(push).not.toHaveBeenCalled();
+      // Task 203: a failed save still opens this result, as a link.
+      const [[opened]] = push.mock.calls as string[][];
+      const link = `${countryPath('uk', 'result')}#s=`;
+      expect(opened.startsWith(link)).toBe(true);
+      expect(decodeDraft(uk, opened.slice(link.length))).toEqual(
+        decodeDraft(uk, encodeDraft(uk, shared)),
+      );
       expect(formStatus('form.storageUnavailable')).toHaveLength(1);
       expect(draftStorage(uk).draft).toEqual(local);
       expect(storage.get(scenarioKey)).toBe(previousScenarios);
@@ -3157,3 +3164,620 @@ test('US list rows take new keys when a row is removed, so the row moved up star
   expect(after).toEqual(['1-0']);
   expect(before).not.toContain(after[0]);
 });
+
+// Task 203: finishing a questionnaire opened from a link keeps the local
+// draft it replaces as the backup scenario, in every country.
+const draftKeyOf = (country: AnyCountry) =>
+  `${country.id}-immigration-draft-v${country.version}`;
+const scenariosKeyOf = (country: AnyCountry) =>
+  `${country.id}-immigration-scenarios-v${country.version}`;
+// A readable local draft, not yet finished.
+function localDraft(country: AnyCountry) {
+  draftStorage(country, {
+    ...country.createDraft(),
+    simulationDate: '2026-01-05',
+  });
+  const local = draftStorage(country).draft;
+  expect(local).toBeDefined();
+  return local!;
+}
+// "Continue" on each step, then "View results"; returns the page opened.
+function complete(page: ReturnType<typeof mount>) {
+  for (let i = 0; i < 20 && !push.mock.calls.length; i++) {
+    const [form] = page.find((element) => element.type === 'form');
+    (form.props.onSubmit as (event: object) => void)({ preventDefault() {} });
+    page.settle();
+  }
+  expect(push).toHaveBeenCalledTimes(1);
+  return push.mock.calls[0][0] as string;
+}
+// The result page the questionnaire goes to, with its saved scenarios.
+function openSavedResult(country: AnyCountry, hash = '') {
+  location.pathname = countryPath(country.id, 'result');
+  location.hash = hash;
+  const page = mount(() => ResultPage({ country }));
+  page.settle();
+  const scenarios = mount(() => {
+    const [props] = page.find((element) => element.type === SavedScenarios);
+    const inner = SavedScenarios(props.props as never) as ReactElement<object>;
+    return (inner.type as (props: object) => ReactNode)(inner.props);
+  });
+  scenarios.settle();
+  const shown = () =>
+    page.find((element) => element.type === ResultView)[0]?.props.draft;
+  return { page, scenarios, shown };
+}
+function openLink(country: AnyCountry, hash: string) {
+  push.mockClear();
+  location.pathname = countryPath(country.id, 'simulate');
+  location.hash = hash;
+  window.history.replaceState(undefined, '');
+}
+
+test.each(countryLocales)(
+  'finishing a %s questionnaire opened from a #s or #draft link keeps the local draft as the backup, which the result page restores (%s, task 203)',
+  (_, locale, { country, finished, questionnaire }) => {
+    language.locale = locale;
+    const name = t('scenarios.beforeShare', locale);
+    for (const prefix of ['#s=', '#draft=']) {
+      storage.clear();
+      const local = localDraft(country);
+      openLink(country, prefix + encodeDraft(country, finished()));
+      const form = questionnaire();
+      form.settle();
+      expect(statuses(form)).toEqual([t('form.editResult', locale)]);
+      expect(complete(form)).toBe(countryPath(country.id, 'result'));
+      expect(statuses(form)).toEqual([t('form.editResult', locale)]);
+      form.unmount();
+      const saved = draftStorage(country).draft;
+      expect(saved).toMatchObject({
+        completed: true,
+        simulationDate: finished().simulationDate,
+      });
+      expect(
+        readScenarios(country).scenarios.map(({ id, name, draft }) => ({
+          id,
+          name,
+          draft,
+        })),
+      ).toEqual([{ id: 'before-share', name, draft: local }]);
+
+      const { page, scenarios, shown } = openSavedResult(country);
+      expect(shown()).toEqual(saved);
+      const restore = scenarios.find(
+        (element) =>
+          element.props['aria-label'] ===
+          `${t('scenarios.continue', locale)} ${name}`,
+      );
+      expect(restore).toHaveLength(1);
+      expect(restore[0].props.href).toBe(countryPath(country.id, 'simulate'));
+      (restore[0].props.onClick as () => void)();
+      expect(draftStorage(country).draft).toEqual(local);
+      scenarios.unmount();
+      page.unmount();
+    }
+  },
+);
+
+test.each(countryLocales)(
+  'finishing a %s questionnaire from a link without a local draft saves it with no backup (%s, task 203)',
+  async (_, locale, { country, finished }) => {
+    language.locale = locale;
+    for (const prefix of ['#s=', '#draft=']) {
+      storage.clear();
+      // A new page holds no draft in memory either.
+      vi.resetModules();
+      const steps = (
+        { jp: japanSteps, us: unitedStatesSteps } as Record<string, unknown>
+      )[country.id];
+      const Page = steps
+        ? (await import('../components/questionnaire-shell'))
+            .QuestionnaireShell
+        : (await import('../app/uk/simulate/page')).default;
+      openLink(country, prefix + encodeDraft(country, finished()));
+      const form = mount(() =>
+        (Page as (props: object) => ReactNode)({
+          country,
+          steps,
+          children: () => null,
+        }),
+      );
+      form.settle();
+      expect(complete(form)).toBe(countryPath(country.id, 'result'));
+      form.unmount();
+      expect(JSON.parse(storage.get(draftKeyOf(country))!)).toMatchObject({
+        completed: true,
+        simulationDate: finished().simulationDate,
+      });
+      expect(storage.has(scenariosKeyOf(country))).toBe(false);
+    }
+  },
+);
+
+test.each(countryLocales)(
+  'a %s questionnaire opened from a link says the local draft cannot be read, and finishing it replaces that draft with no backup and opens the result (%s, task 203)',
+  (_, locale, { country, finished, questionnaire }) => {
+    language.locale = locale;
+    const rejected = t('form.draftUnreadable', locale);
+    for (const prefix of ['#s=', '#draft=']) {
+      storage.clear();
+      storage.set(draftKeyOf(country), '{broken');
+      expect(draftStorage(country).rejected).toBe(true);
+      for (const link of unreadableLinks(country, finished())) {
+        openLink(country, prefix + link);
+        const form = questionnaire();
+        form.settle();
+        expect(statuses(form)).toEqual([
+          t('share.unreadableForm', locale),
+          rejected,
+          t('form.saveOnResults', locale),
+        ]);
+        form.unmount();
+      }
+      openLink(country, prefix + encodeDraft(country, finished()));
+      const form = questionnaire();
+      form.settle();
+      expect(statuses(form)).toEqual([rejected, t('form.editResult', locale)]);
+      expect(storage.get(draftKeyOf(country))).toBe('{broken');
+      expect(complete(form)).toBe(countryPath(country.id, 'result'));
+      form.unmount();
+      const saved = draftStorage(country).draft;
+      expect(saved).toMatchObject({
+        completed: true,
+        simulationDate: finished().simulationDate,
+      });
+      expect(storage.has(scenariosKeyOf(country))).toBe(false);
+      const { page, scenarios, shown } = openSavedResult(country);
+      expect(shown()).toEqual(saved);
+      expect(statuses(page)).toEqual([]);
+      scenarios.unmount();
+      page.unmount();
+    }
+  },
+);
+
+// The text of each status line, with any parts joined.
+const statusTexts = (page: ReturnType<typeof mount>) =>
+  statuses(page).map((children) =>
+    [children].flat().filter((part) => typeof part === 'string').join(''),
+  );
+
+// Answers from a link that could not be saved open as that link, beside the
+// unchanged local draft; the questionnaire said storage was unavailable.
+function openUnsavedResult(
+  country: AnyCountry,
+  locale: 'zh-CN' | 'en',
+  form: ReturnType<typeof mount> & { draft: () => CountryDraft },
+) {
+  const opened = complete(form);
+  expect(statuses(form)).toContain(t('form.storageUnavailable', locale));
+  const answers = encodeDraft(country, { ...form.draft(), completed: true });
+  form.unmount();
+  expect(opened).toBe(countryPath(country.id, 'result') + '#s=' + answers);
+  const result = openSavedResult(country, '#s=' + answers);
+  expect(result.shown()).toEqual(
+    decodeDraft(country, answers, 'show-correction', 'comparison'),
+  );
+  expect(result.shown()).toMatchObject({
+    completed: true,
+    simulationDate: form.draft().simulationDate,
+  });
+  expect(statusTexts(result.page)).toEqual([t('share.viewing', locale)]);
+  return result;
+}
+
+test.each(countryLocales)(
+  'without storage, a %s questionnaire opened from a link says so, and finishing it opens its result as a link with the viewing and storage notices (%s, task 203)',
+  (_, locale, { country, finished, questionnaire }) => {
+    language.locale = locale;
+    const refuse = () => {
+      throw new DOMException('Denied', 'SecurityError');
+    };
+    vi.stubGlobal('localStorage', {
+      get length() {
+        return refuse();
+      },
+      key: refuse,
+      getItem: refuse,
+      setItem: refuse,
+      removeItem: refuse,
+    });
+    const unavailable = t('form.storageUnavailable', locale);
+    for (const link of unreadableLinks(country, finished())) {
+      openLink(country, '#s=' + link);
+      const form = questionnaire();
+      form.settle();
+      expect(statuses(form)).toEqual([
+        t('share.unreadableForm', locale),
+        unavailable,
+      ]);
+      form.unmount();
+    }
+    for (const prefix of ['#s=', '#draft=']) {
+      openLink(country, prefix + encodeDraft(country, finished()));
+      const form = questionnaire();
+      form.settle();
+      expect(statuses(form)).toEqual([unavailable]);
+      const { page, scenarios } = openUnsavedResult(country, locale, form);
+      expect(
+        scenarios.find(
+          (element) =>
+            element.props.children === t('scenarios.unavailable', locale),
+        ),
+      ).toHaveLength(1);
+      scenarios.unmount();
+      page.unmount();
+    }
+    expect(storage.size).toBe(0);
+  },
+);
+
+test.each(countryLocales)(
+  'when storage refuses writes, finishing a %s questionnaire from a link keeps the local draft and opens this result as a link (%s, task 203)',
+  (_, locale, { country, finished, questionnaire }) => {
+    language.locale = locale;
+    for (const prefix of ['#s=', '#draft=']) {
+      storage.clear();
+      vi.restoreAllMocks();
+      const local = localDraft(country);
+      const before = new Map(storage);
+      vi.spyOn(localStorage, 'setItem').mockImplementation(() => {
+        throw new DOMException('Full', 'QuotaExceededError');
+      });
+      openLink(country, prefix + encodeDraft(country, finished()));
+      const form = questionnaire();
+      form.settle();
+      expect(statuses(form)).toEqual([t('form.editResult', locale)]);
+      const { page, scenarios } = openUnsavedResult(country, locale, form);
+      expect(statuses(form)).toEqual([t('form.storageUnavailable', locale)]);
+      expect(storage).toEqual(before);
+      expect(draftStorage(country).draft).toEqual(local);
+      expect(readScenarios(country).scenarios).toEqual([]);
+      scenarios.unmount();
+      page.unmount();
+    }
+  },
+);
+
+test.each(countryLocales)(
+  'when storage refuses writes, finishing a %s questionnaire without a link keeps the old local draft and opens this result as a link (%s, task 203)',
+  (_, locale, { country, finished, questionnaire }) => {
+    language.locale = locale;
+    const old = localDraft(country);
+    const oldDraft = storage.get(draftKeyOf(country));
+    draftStorage(country, finished());
+    location.pathname = countryPath(country.id, 'simulate');
+    location.hash = '';
+    const form = questionnaire();
+    form.settle();
+    expect(statuses(form)).toEqual([t('form.saved', locale)]);
+    // Storage still holds the old draft; this tab's answers no longer save.
+    storage.set(draftKeyOf(country), oldDraft!);
+    const before = new Map(storage);
+    vi.spyOn(localStorage, 'setItem').mockImplementation(() => {
+      throw new DOMException('Full', 'QuotaExceededError');
+    });
+    const { page, scenarios } = openUnsavedResult(country, locale, form);
+    expect(statuses(form)).toEqual([t('form.storageUnavailable', locale)]);
+    expect(storage).toEqual(before);
+    expect(draftStorage(country).draft).toEqual(old);
+    scenarios.unmount();
+    page.unmount();
+  },
+);
+
+// review203-1 risk 1: with nothing saved and every write refused, the
+// answers left in this tab's memory are not taken for a saved draft.
+test.each(countryLocales)(
+  'when storage holds no draft and refuses writes, finishing a %s questionnaire without a link opens this result as a link beside no saved draft (%s, review203-1)',
+  (_, locale, { country, finished, questionnaire }) => {
+    language.locale = locale;
+    draftStorage(country, finished());
+    location.pathname = countryPath(country.id, 'simulate');
+    location.hash = '';
+    const form = questionnaire();
+    form.settle();
+    storage.delete(draftKeyOf(country));
+    expect(storage.size).toBe(0);
+    vi.spyOn(localStorage, 'setItem').mockImplementation(() => {
+      throw new DOMException('Full', 'QuotaExceededError');
+    });
+    const { page, scenarios } = openUnsavedResult(country, locale, form);
+    expect(storage.size).toBe(0);
+    scenarios.unmount();
+    page.unmount();
+  },
+);
+
+// review203-1 risk 2: a link holding the local draft's own answers, such as
+// one the result page has just loaded as the local draft, is edited like
+// that draft; a link with other answers still keeps a backup.
+test.each(countryLocales)(
+  'editing a %s link that holds the local draft’s own answers saves the edit with no backup (%s, review203-1)',
+  (_, locale, { country, finished, questionnaire }) => {
+    language.locale = locale;
+    // The UK result page never loads a link as the local draft.
+    if (country.id === 'uk') draftStorage(country, finished());
+    const shared = '#s=' + encodeDraft(country, finished());
+    const { page, scenarios } = openSavedResult(country, shared);
+    expect(statusTexts(page)).toEqual([
+      t(country.id === 'uk' ? 'share.viewing' : 'share.loaded', locale),
+    ]);
+    const local = draftStorage(country).draft!;
+    expect(local).toMatchObject({ completed: true });
+    const [edit] = page.find(
+      (element) => element.props.children === t('result.edit', locale),
+    );
+    const href = edit.props.href as string;
+    expect(href.startsWith(countryPath(country.id, 'simulate') + '#s=')).toBe(
+      true,
+    );
+    (edit.props.onNavigate as () => void)();
+    scenarios.unmount();
+    page.unmount();
+    openLink(country, href.slice(href.indexOf('#')));
+    const form = questionnaire();
+    form.settle();
+    expect(statuses(form)).toEqual([t('form.editResult', locale)]);
+    expect(complete(form)).toBe(countryPath(country.id, 'result'));
+    form.unmount();
+    expect(draftStorage(country).draft).toMatchObject({
+      completed: true,
+      simulationDate: local.simulationDate,
+    });
+    expect(storage.has(scenariosKeyOf(country))).toBe(false);
+    expect(storage.get(draftKeyOf(country))).not.toContain('beforeShareCommit');
+  },
+);
+
+// review203-2 risk 1: answers edited from a link that could not be loaded
+// are kept in memory only once written, so with nothing saved and every
+// write refused the edited result still opens beside no saved draft.
+test.each(countryLocales)(
+  'when storage holds no draft and refuses writes, a %s link edited from its result page opens the edit as a link beside no saved draft (%s, review203-2)',
+  (_, locale, { country, finished, questionnaire }) => {
+    language.locale = locale;
+    // A new page: nothing saved and nothing in memory.
+    forgetDraft(country);
+    vi.spyOn(localStorage, 'setItem').mockImplementation(() => {
+      throw new DOMException('Full', 'QuotaExceededError');
+    });
+    const shared = openSavedResult(
+      country,
+      '#s=' + encodeDraft(country, finished()),
+    );
+    expect(statusTexts(shared.page)).toEqual([t('share.viewing', locale)]);
+    const [edit] = shared.page.find(
+      (element) => element.props.children === t('result.edit', locale),
+    );
+    const href = edit.props.href as string;
+    (edit.props.onNavigate as () => void)();
+    shared.scenarios.unmount();
+    shared.page.unmount();
+    openLink(country, href.slice(href.indexOf('#')));
+    const form = questionnaire();
+    form.settle();
+    form.edit({ simulationDate: '2026-11-22' });
+    expect(form.draft().simulationDate).toBe('2026-11-22');
+    const { page, scenarios } = openUnsavedResult(country, locale, form);
+    expect(storage.size).toBe(0);
+    scenarios.unmount();
+    page.unmount();
+  },
+);
+
+// review203-2 risk 2: an Australian link leaves out a visitor confirmation
+// date the assessment does not use, which the local draft keeps; the answers
+// are compared as a link carries them, so editing the local draft through its
+// own #draft link still makes no backup.
+test.each(['zh-CN', 'en'] as const)(
+  'editing an Australian partner draft through its own #draft link, which leaves out an unused confirmation date, makes no backup (%s, review203-2)',
+  (locale) => {
+    language.locale = locale;
+    const [, au, questionnaire] = shellPages.find(([id]) => id === 'au')!;
+    vi.spyOn(au, 'validateStep').mockReturnValue({});
+    const date = '2026-12-03';
+    draftStorage(au, {
+      ...au.createDraft(),
+      completed: true,
+      simulationDate: date,
+      pathway: 'AU-PARTNER',
+      firstArrival: '2020-01-01',
+      trips: [],
+      locationAtApplication: 'onshore',
+      permissibleOnshoreVisa: true,
+      noFurtherStay: 'waiver-pending',
+      partnerApplication: { stream: 'onshore', lodged: '2026-12-01' },
+      partner: { stream: 'onshore', onshoreStatus: 'substantive' },
+      visas: [
+        {
+          subclass: '601',
+          from: '2026-11-29',
+          visitorApplicationDate: '2026-11-28',
+          visitorWaiver: 'not-waived',
+          visitorWaiverConfirmedOn: [date],
+        },
+      ],
+    } as CountryDraft);
+    type Visas = { visas?: { visitorWaiverConfirmedOn?: string[] }[] };
+    const local = draftStorage(au).draft!;
+    expect((local as Visas).visas?.[0].visitorWaiverConfirmedOn).toEqual([
+      date,
+    ]);
+    const hash = `#draft=${encodeDraft(au, local)}`;
+    expect(
+      (decodeDraft(au, hash.slice('#draft='.length)) as Visas).visas?.[0]
+        .visitorWaiverConfirmedOn ?? [],
+    ).toEqual([]);
+    const { page, scenarios } = openSavedResult(au);
+    const [edit] = page.find(
+      (element) => element.props.children === t('result.edit', locale),
+    );
+    expect(edit.props.href).toBe(countryPath('au', 'simulate') + hash);
+    (edit.props.onNavigate as () => void)();
+    scenarios.unmount();
+    page.unmount();
+    openLink(au, hash);
+    const form = questionnaire();
+    form.settle();
+    expect(complete(form)).toBe(countryPath('au', 'result'));
+    form.unmount();
+    expect(storage.has(scenariosKeyOf(au))).toBe(false);
+    expect(storage.get(draftKeyOf(au))).not.toContain('beforeShareCommit');
+  },
+);
+
+// review203-2 risk 2: a link holding the local draft's answers with its
+// fields written in another order is the same answers.
+test.each(['zh-CN', 'en'] as const)(
+  'a UK #s link with the local draft’s answers in another field order makes no backup (%s, review203-2)',
+  (locale) => {
+    language.locale = locale;
+    draftStorage(uk, otherDraft());
+    const local = draftStorage(uk).draft!;
+    const reordered = Object.fromEntries(
+      Object.entries(local).reverse(),
+    ) as Draft;
+    const encoded = encodeDraft(uk, reordered);
+    expect(encoded).not.toBe(encodeDraft(uk, local));
+    openLink(uk as unknown as AnyCountry, '#s=' + encoded);
+    const form = ukQuestionnaire();
+    form.settle();
+    expect(statuses(form)).toEqual([t('form.editResult', locale)]);
+    expect(complete(form)).toBe(countryPath('uk', 'result'));
+    form.unmount();
+    expect(draftStorage(uk).draft).toMatchObject({
+      completed: true,
+      timeline: local.timeline,
+    });
+    expect(storage.has('uk-immigration-scenarios-v1')).toBe(false);
+  },
+);
+
+// review203-3 risk 1: a link the result page could not save is not kept in
+// memory as the local draft while storage can be read, so reopening it, or
+// finishing it unchanged, still shows it beside no saved draft. When storage
+// cannot be read at all, memory keeps it as before.
+test.each(countryLocales)(
+  'when storage holds no draft and refuses writes, a %s link reopened on the result page or finished unchanged still shows beside no saved draft (%s, review203-3)',
+  (_, locale, { country, finished, questionnaire }) => {
+    language.locale = locale;
+    // A new page: nothing saved and nothing in memory.
+    forgetDraft(country);
+    vi.spyOn(localStorage, 'setItem').mockImplementation(() => {
+      throw new DOMException('Full', 'QuotaExceededError');
+    });
+    const hash = '#s=' + encodeDraft(country, finished());
+    for (const opening of ['first', 'again']) {
+      const { page, scenarios } = openSavedResult(country, hash);
+      expect(statusTexts(page), opening).toEqual([t('share.viewing', locale)]);
+      scenarios.unmount();
+      page.unmount();
+    }
+    const shared = openSavedResult(country, hash);
+    const [edit] = shared.page.find(
+      (element) => element.props.children === t('result.edit', locale),
+    );
+    const href = edit.props.href as string;
+    (edit.props.onNavigate as () => void)();
+    shared.scenarios.unmount();
+    shared.page.unmount();
+    openLink(country, href.slice(href.indexOf('#')));
+    const form = questionnaire();
+    form.settle();
+    const { page, scenarios } = openUnsavedResult(country, locale, form);
+    scenarios.unmount();
+    page.unmount();
+    expect(storage.size).toBe(0);
+
+    const refuse = () => {
+      throw new DOMException('Denied', 'SecurityError');
+    };
+    vi.stubGlobal('localStorage', {
+      getItem: refuse,
+      setItem: refuse,
+      removeItem: refuse,
+    });
+    forgetDraft(country);
+    const unreadable = openSavedResult(country, hash);
+    expect(statusTexts(unreadable.page)).toEqual([t('share.viewing', locale)]);
+    unreadable.scenarios.unmount();
+    unreadable.page.unmount();
+    // The UK result page never loads a link as the local draft.
+    expect(draftStorage(country).draft?.simulationDate).toBe(
+      country.id === 'uk' ? undefined : finished().simulationDate,
+    );
+  },
+);
+
+// Editing a finished result outside the UK opens the questionnaire through
+// the local draft's own #draft link; that edit replaces the draft as any edit
+// does, as editing a UK result without a link does.
+test.each(countryLocales)(
+  'editing the %s local draft through its own #draft link saves the edit with no backup (%s, task 203)',
+  (_, locale, { country, finished, questionnaire }) => {
+    language.locale = locale;
+    draftStorage(country, finished());
+    const local = draftStorage(country).draft!;
+    const hash = `#draft=${encodeDraft(country, local)}`;
+    const { page, scenarios } = openSavedResult(country);
+    const [edit] = page.find(
+      (element) => element.props.children === t('result.edit', locale),
+    );
+    if (country.id === 'uk') {
+      // A UK result is edited without a link; its #draft link still counts.
+      expect(edit.props.href).toBe(countryPath('uk', 'simulate'));
+    } else {
+      expect(edit.props.href).toBe(countryPath(country.id, 'simulate') + hash);
+      (edit.props.onNavigate as () => void)();
+    }
+    scenarios.unmount();
+    page.unmount();
+    openLink(country, hash);
+    const form = questionnaire();
+    form.settle();
+    expect(complete(form)).toBe(countryPath(country.id, 'result'));
+    form.unmount();
+    expect(draftStorage(country).draft).toMatchObject({
+      completed: true,
+      simulationDate: local.simulationDate,
+    });
+    expect(storage.has(scenariosKeyOf(country))).toBe(false);
+    expect(storage.get(draftKeyOf(country))).not.toContain('beforeShareCommit');
+  },
+);
+
+test.each(
+  shellPages.filter(([id]) => id !== 'jp' && id !== 'us'),
+)(
+  'finishing a %s questionnaire opened from a link keeps the local draft as the backup (task 203)',
+  (_, country, questionnaire) => {
+    vi.spyOn(country, 'validateStep').mockReturnValue({});
+    const local = localDraft(country);
+    const shared = { ...country.createDraft(), simulationDate: '2026-02-01' };
+    openLink(country, '#s=' + encodeDraft(country, shared));
+    const form = questionnaire();
+    form.settle();
+    expect(statuses(form)).toEqual([t('form.editResult', 'en')]);
+    expect(complete(form)).toBe(countryPath(country.id, 'result'));
+    form.unmount();
+    // Stored as given: the answers are not a real finished questionnaire.
+    expect(JSON.parse(storage.get(draftKeyOf(country))!)).toMatchObject({
+      completed: true,
+      simulationDate: '2026-02-01',
+    });
+    expect(
+      readScenarios(country).scenarios.map(({ id, name, draft }) => ({
+        id,
+        name,
+        draft,
+      })),
+    ).toEqual([
+      {
+        id: 'before-share',
+        name: t('scenarios.beforeShare', 'en'),
+        draft: local,
+      },
+    ]);
+  },
+);

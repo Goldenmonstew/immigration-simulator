@@ -32,6 +32,7 @@ import {
 } from '../../../lib/questionnaire';
 import type { Draft, Errors, ScreeningKey } from '../../../lib/questionnaire';
 import {
+  encodeDraft,
   linkedResultDraft,
   readResultEdit,
   storeResultEdit,
@@ -73,8 +74,10 @@ export function useFormKit() {
   const [errors, setErrors] = useState<Errors>({});
   const [compactRoutes, setCompactRoutes] = useState(false);
   const [editHash, setEditHash] = useState<string>();
-  // Why the questionnaire opened blank: an unreadable link or saved draft.
+  // Why the questionnaire opened blank: the link could not be read.
   const [notice, setNotice] = useState<TranslationKey>();
+  // The saved draft could not be read; saving the answers replaces it.
+  const [draftRejected, setDraftRejected] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   // A saved draft that could not be read is kept until the user edits.
   const keepRejected = useRef(false);
@@ -110,11 +113,13 @@ export function useFormKit() {
           completed: false,
         };
         storeResultEdit(ukModule, hash, next);
+        const stored = draftStorage(ukModule);
         // Answers this tab kept from an earlier visit do not make the link
         // readable.
         setNotice(shared ? undefined : 'share.unreadableForm');
+        setDraftRejected(!!stored.rejected);
         dispatch({ type: 'restore', draft: next });
-        setStorageAvailable(true);
+        setStorageAvailable(stored.available);
       } else {
         const stored = draftStorage(ukModule);
         const next = stored.draft ?? ukModule.createDraft();
@@ -122,7 +127,8 @@ export function useFormKit() {
         if (next.completed && !restored.completed)
           setErrors(ukModule.validateStep(activePersonDraft(restored)));
         keepRejected.current = !!stored.rejected;
-        setNotice(stored.rejected ? 'form.draftUnreadable' : undefined);
+        setNotice(undefined);
+        setDraftRejected(!!stored.rejected);
         dispatch({ type: 'restore', draft: restored });
         setStorageAvailable(stored.available);
       }
@@ -141,7 +147,7 @@ export function useFormKit() {
     else {
       setStorageAvailable(draftStorage(ukModule, draft).available);
       // The unreadable saved draft is now replaced, or storage failed.
-      setNotice(undefined);
+      setDraftRejected(false);
     }
   }, [draft, editHash, ready]);
 
@@ -173,12 +179,21 @@ export function useFormKit() {
     const saved =
       editHash === undefined
         ? draftStorage(ukModule, completed).available
-        : saveDraftFromShare(ukModule, t('scenarios.beforeShare'), completed);
+        : saveDraftFromShare(
+            ukModule,
+            t('scenarios.beforeShare'),
+            completed,
+            editHash,
+          );
     setStorageAvailable(saved);
-    if (editHash !== undefined && !saved) return;
     rememberResult(ukModule, completed, result, locale);
     dispatch({ type: 'restore', draft: completed });
-    router.push(countryPath('uk', 'result'));
+    // Answers that could not be saved open as a link, shown beside the
+    // unchanged local draft.
+    router.push(
+      countryPath('uk', 'result') +
+        (saved ? '' : `#s=${encodeDraft(ukModule, completed)}`),
+    );
   };
   const screen = (key: ScreeningKey, answer: 'yes' | 'no') => {
     if (
@@ -283,6 +298,7 @@ export function useFormKit() {
     storageAvailable,
     editHash,
     notice,
+    draftRejected,
     screeningStopped,
     setStorageAvailable,
     errors,
