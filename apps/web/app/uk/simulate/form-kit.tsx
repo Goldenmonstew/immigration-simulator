@@ -114,7 +114,7 @@ export function useFormKit() {
         // readable.
         setNotice(shared ? undefined : 'share.unreadableForm');
         dispatch({ type: 'restore', draft: next });
-        setStorageAvailable(true);
+        setStorageAvailable(draftStorage(ukModule).available);
       } else {
         const stored = draftStorage(ukModule);
         const next = stored.draft ?? ukModule.createDraft();
@@ -170,12 +170,12 @@ export function useFormKit() {
   const finish = (value: Draft) => {
     const completed = { ...value, completed: true };
     const result = ukModule.run(completed, locale);
-    const saved =
+    // The result opens even if the save fails.
+    setStorageAvailable(
       editHash === undefined
         ? draftStorage(ukModule, completed).available
-        : saveDraftFromShare(ukModule, t('scenarios.beforeShare'), completed);
-    setStorageAvailable(saved);
-    if (editHash !== undefined && !saved) return;
+        : saveDraftFromShare(ukModule, t('scenarios.beforeShare'), completed),
+    );
     rememberResult(ukModule, completed, result, locale);
     dispatch({ type: 'restore', draft: completed });
     router.push(countryPath('uk', 'result'));

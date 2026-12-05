@@ -536,22 +536,25 @@ function replaceBeforeShareAndWriteDraft<D extends CountryDraft>(
   }
 }
 
+// Answers finished from a link replace the local draft, which is first kept
+// as the backup scenario.
 export function saveDraftFromShare<D extends CountryDraft>(
   country: DraftModule<D>,
   name: string,
   next: D,
 ) {
   const previous = draftStorage(country);
-  if (!previous.available || previous.rejected) return false;
   const draftKey = storageKey(country, 'draft');
   const scenariosKey = storageKey(country, 'scenarios');
+  if (!previous.available) {
+    // The answers stay in memory, as when any save fails.
+    cacheDraft(draftKey, next);
+    return false;
+  }
+  // Nothing readable to keep: save as any edit is saved.
+  if (!previous.draft) return draftStorage(country, next).available;
   try {
     const nextJSON = draftJSON(country, next);
-    if (!previous.draft) {
-      localStorage.setItem(draftKey, nextJSON);
-      cacheDraft(draftKey, next);
-      return true;
-    }
     const original = readScenarioEntries(country, { recover: true });
     if (!original) return false;
 

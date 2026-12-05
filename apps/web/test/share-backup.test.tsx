@@ -812,7 +812,8 @@ test.each([
         { id: 'before-share', draft: local },
       ]);
     } else {
-      expect(push).not.toHaveBeenCalled();
+      // Task 203: a failed save still opens the result.
+      expect(push).toHaveBeenCalledWith(countryPath('uk', 'result'));
       expect(formStatus('form.storageUnavailable')).toHaveLength(1);
       expect(draftStorage(uk).draft).toEqual(local);
       expect(storage.get(scenarioKey)).toBe(previousScenarios);
@@ -3157,3 +3158,122 @@ test('US list rows take new keys when a row is removed, so the row moved up star
   expect(after).toEqual(['1-0']);
   expect(before).not.toContain(after[0]);
 });
+
+// Task 203: finishing a questionnaire opened from a link keeps the local
+// draft it replaces as the backup scenario, in every country.
+const draftKeyOf = (country: AnyCountry) =>
+  `${country.id}-immigration-draft-v${country.version}`;
+const scenariosKeyOf = (country: AnyCountry) =>
+  `${country.id}-immigration-scenarios-v${country.version}`;
+// "Continue" on each step, then "View results".
+function complete(country: AnyCountry, page: ReturnType<typeof mount>) {
+  for (let i = 0; i < 20 && !push.mock.calls.length; i++) {
+    const [form] = page.find((element) => element.type === 'form');
+    (form.props.onSubmit as (event: object) => void)({ preventDefault() {} });
+    page.settle();
+  }
+  expect(push.mock.calls).toEqual([[countryPath(country.id, 'result')]]);
+}
+// The result page the questionnaire goes to, with its saved scenarios.
+function openSavedResult(country: AnyCountry) {
+  location.pathname = countryPath(country.id, 'result');
+  location.hash = '';
+  const page = mount(() => ResultPage({ country }));
+  page.settle();
+  const scenarios = mount(() => {
+    const [props] = page.find((element) => element.type === SavedScenarios);
+    const inner = SavedScenarios(props.props as never) as ReactElement<object>;
+    return (inner.type as (props: object) => ReactNode)(inner.props);
+  });
+  scenarios.settle();
+  const shown = () =>
+    page.find((element) => element.type === ResultView)[0]?.props.draft;
+  return { page, scenarios, shown };
+}
+function openLink(country: AnyCountry, hash: string) {
+  push.mockClear();
+  location.pathname = countryPath(country.id, 'simulate');
+  location.hash = hash;
+  window.history.replaceState(undefined, '');
+}
+
+test.each(countryLocales)(
+  'finishing a %s questionnaire from a link replaces a local draft that cannot be read, with no backup, and opens the result (%s, task 203)',
+  (_, locale, { country, finished, questionnaire }) => {
+    language.locale = locale;
+    for (const prefix of ['#s=', '#draft=']) {
+      storage.clear();
+      storage.set(draftKeyOf(country), '{broken');
+      expect(draftStorage(country).rejected).toBe(true);
+      openLink(country, prefix + encodeDraft(country, finished()));
+      const form = questionnaire();
+      form.settle();
+      complete(country, form);
+      expect(statuses(form)).toEqual([t('form.editResult', locale)]);
+      form.unmount();
+      const saved = draftStorage(country).draft;
+      expect(saved).toMatchObject({
+        completed: true,
+        simulationDate: finished().simulationDate,
+      });
+      expect(storage.has(scenariosKeyOf(country))).toBe(false);
+      const { page, scenarios, shown } = openSavedResult(country);
+      expect(shown()).toEqual(saved);
+      expect(statuses(page)).toEqual([]);
+      scenarios.unmount();
+      page.unmount();
+    }
+  },
+);
+
+test.each(countryLocales)(
+  'without storage, a %s questionnaire opened from a link says so, and finishing it opens its result with the storage notice (%s, task 203)',
+  (_, locale, { country, finished, questionnaire }) => {
+    language.locale = locale;
+    const refuse = () => {
+      throw new DOMException('Denied', 'SecurityError');
+    };
+    vi.stubGlobal('localStorage', {
+      get length() {
+        return refuse();
+      },
+      key: refuse,
+      getItem: refuse,
+      setItem: refuse,
+      removeItem: refuse,
+    });
+    const unavailable = t('form.storageUnavailable', locale);
+    for (const link of unreadableLinks(country, finished())) {
+      openLink(country, '#s=' + link);
+      const form = questionnaire();
+      form.settle();
+      expect(statuses(form)).toEqual([
+        t('share.unreadableForm', locale),
+        unavailable,
+      ]);
+      form.unmount();
+    }
+    for (const prefix of ['#s=', '#draft=']) {
+      openLink(country, prefix + encodeDraft(country, finished()));
+      const form = questionnaire();
+      form.settle();
+      expect(statuses(form)).toEqual([unavailable]);
+      complete(country, form);
+      expect(statuses(form)).toEqual([unavailable]);
+      const answers = { ...form.draft(), completed: true };
+      form.unmount();
+      // The result read from memory is this one.
+      const { page, scenarios, shown } = openSavedResult(country);
+      expect(shown()).toEqual(answers);
+      expect(
+        scenarios.find(
+          (element) =>
+            element.props.children === t('scenarios.unavailable', locale),
+        ),
+      ).toHaveLength(1);
+      scenarios.unmount();
+      page.unmount();
+    }
+    expect(storage.size).toBe(0);
+  },
+);

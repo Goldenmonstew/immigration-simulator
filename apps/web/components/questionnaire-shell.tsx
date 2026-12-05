@@ -93,7 +93,7 @@ export function QuestionnaireShell<D extends CountryDraft, K>({
       );
       setEditHash(linked ? hash : undefined);
       setDraft(next);
-      setAvailable(stored?.available ?? true);
+      setAvailable((stored ?? draftStorage(country)).available);
       setErrors({});
     };
     open(window.location.hash);
@@ -151,7 +151,8 @@ export function QuestionnaireShell<D extends CountryDraft, K>({
       return;
     }
     const completed = { ...draft, completed: true };
-    draftStorage(country, completed);
+    // The result opens even if the save fails.
+    setAvailable(draftStorage(country, completed).available);
     router.push(countryPath(country.id, 'result'));
   };
   return (
