@@ -188,13 +188,11 @@ export function useFormKit() {
     setStorageAvailable(saved);
     rememberResult(ukModule, completed, result, locale);
     dispatch({ type: 'restore', draft: completed });
-    // Answers from a link that could not be saved open as a link, shown
-    // beside the unchanged local draft.
+    // Answers that could not be saved open as a link, shown beside the
+    // unchanged local draft.
     router.push(
       countryPath('uk', 'result') +
-        (saved || editHash === undefined
-          ? ''
-          : `#s=${encodeDraft(ukModule, completed)}`),
+        (saved ? '' : `#s=${encodeDraft(ukModule, completed)}`),
     );
   };
   const screen = (key: ScreeningKey, answer: 'yes' | 'no') => {

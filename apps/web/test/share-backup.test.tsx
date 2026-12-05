@@ -3436,6 +3436,33 @@ test.each(countryLocales)(
   },
 );
 
+test.each(countryLocales)(
+  'when storage refuses writes, finishing a %s questionnaire without a link keeps the old local draft and opens this result as a link (%s, task 203)',
+  (_, locale, { country, finished, questionnaire }) => {
+    language.locale = locale;
+    const old = localDraft(country);
+    const oldDraft = storage.get(draftKeyOf(country));
+    draftStorage(country, finished());
+    location.pathname = countryPath(country.id, 'simulate');
+    location.hash = '';
+    const form = questionnaire();
+    form.settle();
+    expect(statuses(form)).toEqual([t('form.saved', locale)]);
+    // Storage still holds the old draft; this tab's answers no longer save.
+    storage.set(draftKeyOf(country), oldDraft!);
+    const before = new Map(storage);
+    vi.spyOn(localStorage, 'setItem').mockImplementation(() => {
+      throw new DOMException('Full', 'QuotaExceededError');
+    });
+    const { page, scenarios } = openUnsavedResult(country, locale, form);
+    expect(statuses(form)).toEqual([t('form.storageUnavailable', locale)]);
+    expect(storage).toEqual(before);
+    expect(draftStorage(country).draft).toEqual(old);
+    scenarios.unmount();
+    page.unmount();
+  },
+);
+
 // Editing a finished result outside the UK opens the questionnaire through
 // the local draft's own #draft link; that edit replaces the draft as any edit
 // does, as editing a UK result without a link does.

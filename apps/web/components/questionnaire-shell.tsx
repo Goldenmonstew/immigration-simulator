@@ -159,13 +159,11 @@ export function QuestionnaireShell<D extends CountryDraft, K>({
             editHash,
           );
     setAvailable(saved);
-    // Answers from a link that could not be saved open as a link, shown
-    // beside the unchanged local draft.
+    // Answers that could not be saved open as a link, shown beside the
+    // unchanged local draft.
     router.push(
       countryPath(country.id, 'result') +
-        (saved || editHash === undefined
-          ? ''
-          : `#s=${encodeDraft(country, completed)}`),
+        (saved ? '' : `#s=${encodeDraft(country, completed)}`),
     );
   };
   return (
