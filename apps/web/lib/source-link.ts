@@ -20,8 +20,15 @@ export function sourceLocatorPage(locator: string) {
   );
 }
 
+// The path of an absolute URL, read from the string: the iOS app's
+// JavaScriptCore has no URL object.
+function urlPath(url: string) {
+  const rest = url.replace(/^[a-z][a-z\d+.-]*:\/\/[^/?#]*/i, '');
+  return rest.split(/[?#]/, 1)[0] || '/';
+}
+
 export function isPdfSource(srcId: string, url: string) {
-  const path = new URL(url).pathname;
+  const path = urlPath(url);
   return (
     /(?:\.pdf|\/pdf)\/?$/i.test(path) ||
     /\/TXT\/PDF\//i.test(path) ||

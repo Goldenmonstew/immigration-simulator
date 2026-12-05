@@ -598,3 +598,21 @@ test.each<[SourceRef, string]>([
 ])('$0 resolves to $1', (source, expectedSuffix) => {
   expect(sourceLink(source, {})?.endsWith(expectedSuffix)).toBe(true);
 });
+
+// The iOS app's JavaScriptCore has no URL object.
+test('PDF detection reads the URL string without the URL object', () => {
+  vi.stubGlobal('URL', undefined);
+  try {
+    expect(isPdfSource('SRC-001', sourceUrls['SRC-001'])).toBe(true);
+    expect(isPdfSource('SRC-004', sourceUrls['SRC-004'])).toBe(false);
+    expect(isPdfSource('SRC-X', 'https://example.org/a.pdf?x=1#page=2')).toBe(
+      true,
+    );
+    expect(isPdfSource('SRC-X', 'https://example.org')).toBe(false);
+    expect(sourceLink({ srcId: 'SRC-001', locator: 'p16' }, {})).toBe(
+      `${sourceUrls['SRC-001']}#page=16`,
+    );
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
