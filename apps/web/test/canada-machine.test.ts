@@ -135,7 +135,7 @@ test('a scoped draft asks no route question and covers only its routes', () => {
     'CA-CITIZENSHIP',
   ]);
   // Steps outside the scope have no questions, errors or edits, even when
-  // the draft was left on one (review204-1 problem 3).
+  // the draft was left on one (review206-1 problem 3).
   const quebec = { ...draft, step: 8 };
   expect(machine.getQuestions(quebec, 8, 'en', today)).toEqual([]);
   expect(machine.validateStep(quebec, 8, 'en', today)).toEqual({});
@@ -375,7 +375,7 @@ test('questions use the standard types with their labels, values and states', ()
   });
 });
 
-// review204-1 problem 7: hidden answers do not make a container answered.
+// review206-1 problem 7: hidden answers do not make a container answered.
 test('a container is answered only when a question it shows is', () => {
   const draft: CanadaDraft = {
     ...create(),
@@ -574,13 +574,13 @@ test('edits write answers back, clear blanks and leave hidden or unknown questio
       value: ['CA-PNP', 'CA-RESIDENCY'],
     }).goals,
   ).toEqual(['CA-RESIDENCY', 'CA-PNP']);
-  // Dates drop surrounding spaces too (review204-2 suggestion 1).
+  // Dates drop surrounding spaces too (review206-2 suggestion 1).
   expect(
     edit(draft, { type: 'set', id: 'ca-simulationDate', value: ' 2026-01-02 ' })
       .simulationDate,
   ).toBe('2026-01-02');
   // Null clears the routes; an unknown route leaves them unchanged
-  // (review204-1 problem 4).
+  // (review206-1 problem 4).
   expect(
     edit(draft, { type: 'set', id: 'ca-goals', value: null }).goals,
   ).toEqual([]);
@@ -651,7 +651,7 @@ test('active answers drop the step, completion and hidden answers, with sorted k
   );
 });
 
-// review204-1 problem 6: hidden answers leave no empty records behind.
+// review206-1 problem 6: hidden answers leave no empty records behind.
 test('active answers leave out records that only hold hidden answers', () => {
   const draft: CanadaDraft = {
     ...create(),
@@ -990,7 +990,7 @@ test('stored drafts restore intact, partly or not at all, listing dropped answer
     });
 });
 
-// review204-1 problems 1, 2 and 5, risks 1–3.
+// review206-1 problems 1, 2 and 5, risks 1–3.
 test('a restored list, set, group or route answer whose every entry was dropped is unanswered', () => {
   const restore = (answers: object, extra: object = {}) =>
     machine.decodeStoredDraft(
