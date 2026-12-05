@@ -80,7 +80,7 @@ interface QuestionSection extends SectionView { questions: Question[] }
 | `boolean` | `'yes'`、`'no'`，或 `options` 里的其他值（如加拿大的 `'not-required'`，表示该条件不适用） | `options` | `set` 选项值，`null` 清空 |
 | `choice` | 选项值 | `options` | 同上 |
 | `multiChoice` | 选项值数组 | `options`（可带 `group` 分组标题） | `set` 整个数组，`null` 清空；含未知选项时不改 |
-| `date` | `YYYY-MM-DD` | `max`（`9999-12-31`） | `set` 字符串，空串或 `null` 清空 |
+| `date` | `YYYY-MM-DD` | `max`（`9999-12-31`） | `set` 字符串，前后空格去掉，空串、纯空白或 `null` 清空 |
 | `text` | 字符串 | | `set` 字符串，前后空格去掉，只剩空白即清空 |
 | `number` | 数字 | `integer`、`min`、`max?` | `set` 数字或数字字符串，空串或 `null` 清空；非有限数不接受 |
 | `group` | 可不适用的组为 `'yes'`/`'no'` | `children`；可不适用的组另有 `options` | `switchGroup` |
