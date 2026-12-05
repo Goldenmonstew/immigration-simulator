@@ -32,6 +32,7 @@ import {
 } from '../../../lib/questionnaire';
 import type { Draft, Errors, ScreeningKey } from '../../../lib/questionnaire';
 import {
+  encodeDraft,
   linkedResultDraft,
   readResultEdit,
   storeResultEdit,
@@ -170,8 +171,7 @@ export function useFormKit() {
   const finish = (value: Draft) => {
     const completed = { ...value, completed: true };
     const result = ukModule.run(completed, locale);
-    // The result opens even if the save fails.
-    setStorageAvailable(
+    const saved =
       editHash === undefined
         ? draftStorage(ukModule, completed).available
         : saveDraftFromShare(
@@ -179,11 +179,18 @@ export function useFormKit() {
             t('scenarios.beforeShare'),
             completed,
             editHash,
-          ),
-    );
+          );
+    setStorageAvailable(saved);
     rememberResult(ukModule, completed, result, locale);
     dispatch({ type: 'restore', draft: completed });
-    router.push(countryPath('uk', 'result'));
+    // Answers from a link that could not be saved open as a link, shown
+    // beside the unchanged local draft.
+    router.push(
+      countryPath('uk', 'result') +
+        (saved || editHash === undefined
+          ? ''
+          : `#s=${encodeDraft(ukModule, completed)}`),
+    );
   };
   const screen = (key: ScreeningKey, answer: 'yes' | 'no') => {
     if (

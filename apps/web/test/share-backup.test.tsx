@@ -812,8 +812,13 @@ test.each([
         { id: 'before-share', draft: local },
       ]);
     } else {
-      // Task 203: a failed save still opens the result.
-      expect(push).toHaveBeenCalledWith(countryPath('uk', 'result'));
+      // Task 203: a failed save still opens this result, as a link.
+      const [[opened]] = push.mock.calls as string[][];
+      const link = `${countryPath('uk', 'result')}#s=`;
+      expect(opened.startsWith(link)).toBe(true);
+      expect(decodeDraft(uk, opened.slice(link.length))).toEqual(
+        decodeDraft(uk, encodeDraft(uk, shared)),
+      );
       expect(formStatus('form.storageUnavailable')).toHaveLength(1);
       expect(draftStorage(uk).draft).toEqual(local);
       expect(storage.get(scenarioKey)).toBe(previousScenarios);
@@ -3175,19 +3180,20 @@ function localDraft(country: AnyCountry) {
   expect(local).toBeDefined();
   return local!;
 }
-// "Continue" on each step, then "View results".
-function complete(country: AnyCountry, page: ReturnType<typeof mount>) {
+// "Continue" on each step, then "View results"; returns the page opened.
+function complete(page: ReturnType<typeof mount>) {
   for (let i = 0; i < 20 && !push.mock.calls.length; i++) {
     const [form] = page.find((element) => element.type === 'form');
     (form.props.onSubmit as (event: object) => void)({ preventDefault() {} });
     page.settle();
   }
-  expect(push.mock.calls).toEqual([[countryPath(country.id, 'result')]]);
+  expect(push).toHaveBeenCalledTimes(1);
+  return push.mock.calls[0][0] as string;
 }
 // The result page the questionnaire goes to, with its saved scenarios.
-function openSavedResult(country: AnyCountry) {
+function openSavedResult(country: AnyCountry, hash = '') {
   location.pathname = countryPath(country.id, 'result');
-  location.hash = '';
+  location.hash = hash;
   const page = mount(() => ResultPage({ country }));
   page.settle();
   const scenarios = mount(() => {
@@ -3219,7 +3225,7 @@ test.each(countryLocales)(
       const form = questionnaire();
       form.settle();
       expect(statuses(form)).toEqual([t('form.editResult', locale)]);
-      complete(country, form);
+      expect(complete(form)).toBe(countryPath(country.id, 'result'));
       expect(statuses(form)).toEqual([t('form.editResult', locale)]);
       form.unmount();
       const saved = draftStorage(country).draft;
@@ -3276,7 +3282,7 @@ test.each(countryLocales)(
         }),
       );
       form.settle();
-      complete(country, form);
+      expect(complete(form)).toBe(countryPath(country.id, 'result'));
       form.unmount();
       expect(JSON.parse(storage.get(draftKeyOf(country))!)).toMatchObject({
         completed: true,
@@ -3298,7 +3304,7 @@ test.each(countryLocales)(
       openLink(country, prefix + encodeDraft(country, finished()));
       const form = questionnaire();
       form.settle();
-      complete(country, form);
+      expect(complete(form)).toBe(countryPath(country.id, 'result'));
       expect(statuses(form)).toEqual([t('form.editResult', locale)]);
       form.unmount();
       const saved = draftStorage(country).draft;
@@ -3316,8 +3322,36 @@ test.each(countryLocales)(
   },
 );
 
+// Answers from a link that could not be saved open as that link, beside the
+// unchanged local draft; the questionnaire said storage was unavailable.
+function openUnsavedResult(
+  country: AnyCountry,
+  locale: 'zh-CN' | 'en',
+  form: ReturnType<typeof mount> & { draft: () => CountryDraft },
+) {
+  const opened = complete(form);
+  expect(statuses(form)).toContain(t('form.storageUnavailable', locale));
+  const answers = encodeDraft(country, { ...form.draft(), completed: true });
+  form.unmount();
+  expect(opened).toBe(countryPath(country.id, 'result') + '#s=' + answers);
+  const result = openSavedResult(country, '#s=' + answers);
+  expect(result.shown()).toEqual(
+    decodeDraft(country, answers, 'show-correction', 'comparison'),
+  );
+  expect(result.shown()).toMatchObject({
+    completed: true,
+    simulationDate: form.draft().simulationDate,
+  });
+  expect(
+    statuses(result.page).map((children) =>
+      [children].flat().filter((part) => typeof part === 'string').join(''),
+    ),
+  ).toEqual([t('share.viewing', locale)]);
+  return result;
+}
+
 test.each(countryLocales)(
-  'without storage, a %s questionnaire opened from a link says so, and finishing it opens its result with the storage notice (%s, task 203)',
+  'without storage, a %s questionnaire opened from a link says so, and finishing it opens its result as a link with the viewing and storage notices (%s, task 203)',
   (_, locale, { country, finished, questionnaire }) => {
     language.locale = locale;
     const refuse = () => {
@@ -3348,13 +3382,7 @@ test.each(countryLocales)(
       const form = questionnaire();
       form.settle();
       expect(statuses(form)).toEqual([unavailable]);
-      complete(country, form);
-      expect(statuses(form)).toEqual([unavailable]);
-      const answers = { ...form.draft(), completed: true };
-      form.unmount();
-      // The result read from memory is this one.
-      const { page, scenarios, shown } = openSavedResult(country);
-      expect(shown()).toEqual(answers);
+      const { page, scenarios } = openUnsavedResult(country, locale, form);
       expect(
         scenarios.find(
           (element) =>
@@ -3365,6 +3393,33 @@ test.each(countryLocales)(
       page.unmount();
     }
     expect(storage.size).toBe(0);
+  },
+);
+
+test.each(countryLocales)(
+  'when storage refuses writes, finishing a %s questionnaire from a link keeps the local draft and opens this result as a link (%s, task 203)',
+  (_, locale, { country, finished, questionnaire }) => {
+    language.locale = locale;
+    for (const prefix of ['#s=', '#draft=']) {
+      storage.clear();
+      vi.restoreAllMocks();
+      const local = localDraft(country);
+      const before = new Map(storage);
+      vi.spyOn(localStorage, 'setItem').mockImplementation(() => {
+        throw new DOMException('Full', 'QuotaExceededError');
+      });
+      openLink(country, prefix + encodeDraft(country, finished()));
+      const form = questionnaire();
+      form.settle();
+      expect(statuses(form)).toEqual([t('form.editResult', locale)]);
+      const { page, scenarios } = openUnsavedResult(country, locale, form);
+      expect(statuses(form)).toEqual([t('form.storageUnavailable', locale)]);
+      expect(storage).toEqual(before);
+      expect(draftStorage(country).draft).toEqual(local);
+      expect(readScenarios(country).scenarios).toEqual([]);
+      scenarios.unmount();
+      page.unmount();
+    }
   },
 );
 
@@ -3394,7 +3449,7 @@ test.each(countryLocales)(
     openLink(country, hash);
     const form = questionnaire();
     form.settle();
-    complete(country, form);
+    expect(complete(form)).toBe(countryPath(country.id, 'result'));
     form.unmount();
     expect(draftStorage(country).draft).toMatchObject({
       completed: true,
@@ -3417,7 +3472,7 @@ test.each(
     const form = questionnaire();
     form.settle();
     expect(statuses(form)).toEqual([t('form.editResult', 'en')]);
-    complete(country, form);
+    expect(complete(form)).toBe(countryPath(country.id, 'result'));
     form.unmount();
     // Stored as given: the answers are not a real finished questionnaire.
     expect(JSON.parse(storage.get(draftKeyOf(country))!)).toMatchObject({

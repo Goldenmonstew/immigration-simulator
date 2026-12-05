@@ -547,22 +547,23 @@ export function saveDraftFromShare<D extends CountryDraft>(
   hash?: string,
 ) {
   const previous = draftStorage(country);
-  const draftKey = storageKey(country, 'draft');
-  const scenariosKey = storageKey(country, 'scenarios');
-  if (!previous.available) {
-    // The answers stay in memory, as when any save fails.
-    cacheDraft(draftKey, next);
-    return false;
-  }
-  // Nothing readable to keep, or the link edits the local draft itself:
-  // save as any edit is saved.
+  if (!previous.available) return false;
+  // The link edits the local draft itself: save as any edit is saved.
   if (
-    !previous.draft ||
+    previous.draft &&
     hash === `#draft=${encodeDraft(country, previous.draft)}`
   )
     return draftStorage(country, next).available;
+  const draftKey = storageKey(country, 'draft');
+  const scenariosKey = storageKey(country, 'scenarios');
   try {
     const nextJSON = draftJSON(country, next);
+    // Nothing readable to keep: a draft that cannot be read is replaced.
+    if (!previous.draft) {
+      localStorage.setItem(draftKey, nextJSON);
+      cacheDraft(draftKey, next);
+      return true;
+    }
     const original = readScenarioEntries(country, { recover: true });
     if (!original) return false;
 

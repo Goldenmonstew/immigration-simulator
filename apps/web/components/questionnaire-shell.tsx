@@ -16,6 +16,7 @@ import { keepFourDigitYears, withoutYearErrors } from '../lib/questionnaire';
 import { countryPath } from '../lib/site-countries';
 import { draftStorage, saveDraftFromShare } from '../lib/storage';
 import {
+  encodeDraft,
   linkedResultDraft,
   readResultEdit,
   storeResultEdit,
@@ -151,8 +152,7 @@ export function QuestionnaireShell<D extends CountryDraft, K>({
       return;
     }
     const completed = { ...draft, completed: true };
-    // The result opens even if the save fails.
-    setAvailable(
+    const saved =
       editHash === undefined
         ? draftStorage(country, completed).available
         : saveDraftFromShare(
@@ -160,9 +160,16 @@ export function QuestionnaireShell<D extends CountryDraft, K>({
             t('scenarios.beforeShare'),
             completed,
             editHash,
-          ),
+          );
+    setAvailable(saved);
+    // Answers from a link that could not be saved open as a link, shown
+    // beside the unchanged local draft.
+    router.push(
+      countryPath(country.id, 'result') +
+        (saved || editHash === undefined
+          ? ''
+          : `#s=${encodeDraft(country, completed)}`),
     );
-    router.push(countryPath(country.id, 'result'));
   };
   return (
     <main id="main" className={site.main}>
