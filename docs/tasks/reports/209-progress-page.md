@@ -48,13 +48,13 @@
 
 ## 2. 怎么验证的
 
-由统筹运行门禁（build、typecheck、lint、test、e2e）。实现时没有构建或运行测试。
+统筹在 401a7394 前运行完整门禁（lint、typecheck、test、web build 退出码 0，网页测试 4,918 项），e2e 243 项通过。
 
 ## 3. 没做或没验证的
 
 - 没有构建、运行单测或 e2e，也没有在浏览器里看过页面与手机布局；以上断言（包括英国、日本、美国真实草稿是否产生日期、预算项）未经运行确认。
 - “点‘知道了’后消失”在单测里通过调用按钮所用的 `acknowledgeChanges` 后重读验证，没有模拟点击。
-- 时间线里递交或出行日期按结果页 `pathwayDate` 的规则取：`travelDate === null`（如美国已完成返程）时不列 `earliestDate`，与结果页一致；摘要里仍比较这三个原始字段。
+- 时间线里递交或出行日期按结果页 `pathwayDate` 的规则取：`travelDate === null`（如美国已完成返程）时不列 `earliestDate`，与结果页一致；摘要里仍比较这三个原始字段（审核修正后改为只比较页面显示的日期，见下节）。
 - 不做账号、后端、通知、提醒、分享或日记；其他页面不显示进度。
 
 ## 4. 发现与建议（范围外，不实现）
@@ -62,3 +62,46 @@
 - 页头多了一个链接，`site.spec.ts` 的桌面截图 `home.png`、`simulate-step-1.png` 的页头会变化，CI 比对可能超出 1% 阈值，需要按 `e2e-baselines.yml` 重新生成基线。
 - `/progress` 一次导入 12 国模块，页面脚本会比单个国家页大，可在门禁的构建输出里留意体积。
 - 页面没有沿用结果页的“设备日期跨过午夜时重算”（日本结果依赖设备日期）；页面重新打开或切换语言时会重算。
+
+## 审核修正（review209-1）
+
+按统筹决定修掉审核列出的风险 1–7 与建议 1–3（风险 8 为门禁说明，由统筹处理）。未构建、未运行测试、未提交，由统筹运行门禁并提交。没有新增政策数字、日期或来源。
+
+### 改动（PROGRESS 3034–3037）
+
+1. **余量项（风险 1、3）**：`progressChecks` 只收 `kind === 'budget'` 且 `applicable !== false` 的项；每项写成“路径名：**标题**”，路径名与时间线同一取法（`pathwayName`，多栏含栏目标题）；有 `check.fee` 时写出金额。金额写法原在 `result-view.tsx` 的 `RuleGroups` 里，抽成导出组件 `CheckFee({ fee })`，结果页改为 `{rule.fee && <CheckFee fee={rule.fee} />}`，输出的 HTML 与原来逐字相同；本页复用它，没有另写格式。
+2. **待定细节（风险 2）**：PD 取每条路径的 `pendingDetails` 与该路径各检查项 `pendingDetails` 的并集，用 `Set` 去重并保持出现顺序。英国（PD 只挂在检查项上）因此显示 PD。
+3. **待确认计数（风险 4 第二点）**：与结果页“还缺什么”（`GapSummary`）同一口径——只在结果页会列出缺口的路径上计数（状态不是需专业复核、未生效、不适用、可能符合、已满足），复用 `lib/gap-summary.ts` 的 `gapRules`（按 `decidedBy` 与 `kind` 取缺口），取其中状态为 UNKNOWN 的条件；同一路径 id + 检查 id 跨栏只计一次。文案改为“待确认的条件 N 项”（`progress.toConfirm`，英文 “N requirement(s) still to be confirmed”），删去 `progress.unknownChecks`。`GapSummary` 里“哪些路径列缺口”的状态判断写在组件内部、且不在授权文件内，本页在 `lib/progress.ts` 按同样的状态列表写了一份。
+4. **核对日期（风险 4 第一点）**：`PolicyStatus` 的判断抽成导出函数 `policyCheckDates(policy, result, asOf)`（`PolicyStatus` 改用它，渲染不变）。卡片按本结果显示的规则集写核对日期：日期相同写一行“政策核对截至 日期”，不同则逐个写“政策核对截至 日期 · 规则集标题”，与结果页相同。摘要的 `policy` 改存 `{ ruleSetId: asOf }`（显示的日期），比较时按规则集逐个比较（两边都有的规则集），提示写成“规则集标题：政策核对日期从 X 变为 Y”。
+5. **页面显示的日期（风险 5、风险 6 第二、三点，建议 3）**：新增 `shownDates`，取结果页实际显示的日期与文案键——主日期按 `pathwayDate`（`travelDate === null` 时没有；结果页在没有 `earliestDate` 时以 `pathwayCompletionDate` 代替主日期，这里同样处理），结果页“还缺什么”列出的 `pathwayCompletionDate`（`result.completion`），`timeEarliestDate`（`country.timeDate`），`publicFundsReassessmentDate`（`result.reassessment`）。时间线与摘要都用它：摘要每条路径存这些 `{ label, date }`，比较时按文案键逐个比较日期，所以日期变化和种类变化（如出境日改为返日期限）都会提示；美国已完成返程时摘要里没有主日期，改模拟日期不再误报。同一路径同一天的多个日期合并为一项，列出各自说明（用 `punct` 的顿号/逗号连接）。
+6. **消失的路径（风险 6 第一点）**：摘要每条路径另存保存时的显示名 `name`（只用于显示，不参与比较），消失的路径用它，不再显示内部 ID。新增与状态、日期变化也直接用摘要里的当前名称。
+7. **修正提示（风险 6 第四点）**：`readPageResult` 返回 `correction`（结果页第 303 行显示的同一文字）而没有结果时，本页在提示区显示“国名：修正提示 修改输入”（链到该国问卷），不再静默跳过。注意：与结果页一致，有 `incompleteResultMessage` 的 8 国（澳大利亚、西班牙、希腊、爱尔兰、葡萄牙、日本、德国、马来西亚）中尚未完成的问卷草稿也会显示“请完成问卷”类提示；英国、美国、新西兰、加拿大没有这一提示，未完成草稿仍不显示。
+8. **写入失败（风险 7）**：首次存摘要失败时 `loadProgress` 把 `available` 置为 `false`；`ProgressPage` 在 `saveNote`、`acknowledgeChanges` 返回 `false` 时把页面状态改为存储不可用（显示现有 `form.storageUnavailable`，备注框禁用），“知道了”失败时保留变化列表。
+9. **今天（建议 1）**：天数为 0 时显示“今天” / “today”（新键 `progress.today`）。
+10. **样式（建议 2）**：`.progressNote` 加 `resize: vertical`；提示、卡片列表与空状态放进页顶的 `.narrow` 容器，与简介、页底隐私段同宽；`@media screen and (max-width: 600px)` 下 `.progressCard` 内边距 20px。
+
+摘要格式不兼容第一版（本页未发布）：旧格式没有 `policy` 字段，读取时视为没有摘要，直接存下新格式且不显示变化。
+
+### 测试（`apps/web/test/progress-page.test.tsx`）
+
+原有用例按新口径改写：
+
+- 英国、美国、日本三份草稿（中英文）：核对日期改为按 `policyDates` 断言（一行或逐个规则集）；时间线断言合并后的说明列表；相对天数含“今天”；余量项断言“路径名：标题”与金额；待确认与 PD 改为不加守卫地断言“显示与否 = 数量是否大于 0”；英国明确断言 PD 非空且英国路径本身没有 `pendingDetails`（PD 来自检查项）；另断言没有修正提示。
+- 构造的两栏结果（中英文）：改为六项时间线逐字断言——返日期限、时间条件日期、当天两个日期合并为一项并显示“今天”、递交日期、重评日期、满年限日期；无日期一行；余量项带路径名与金额（`CheckFee` 输出含两个金额），不适用的余量项不显示；`information` 类 UNKNOWN 不计入、跨栏同一检查只计一次（计 1）；PD 为路径与检查项并集（PD-012、PD-013）。原“不适用的 UNKNOWN 不计数”的断言按结果页口径删去（`gapRules` 不按 `applicable` 过滤）。
+- 空状态：状态对象多了 `corrections: []`。
+- 摘要变化（中英文）：改为修改一个规则集的核对日期、第一条路径的状态与第一个显示日期，去掉第二条路径并加一条已消失的路径；断言五条变化（政策带规则集标题、状态、日期带文案键、新增、消失的路径显示保存的名称而不是 ID），不确认再打开仍显示，“知道了”后消失。
+
+新增：
+
+- 马来西亚（中英文）：逐个规则集写核对日期且不出现单行写法；按规则集的政策变化提示；带 `fee` 的余量项都写出金额（断言至少有一项）。
+- 美国已完成返程：两次模拟日期的结果 `travelDate` 都为 null，摘要比较没有日期变化。
+- 修正提示（中英文）：澳大利亚刚开始的问卷草稿显示 `au.result.finishQuestionnaire` 与“修改输入”链接，不出卡片、不算拒收。
+- 写入失败（中英文）：存储可读但拒绝写入时，首次摘要未写入，页面显示存储提示、备注框禁用，`saveNote` 与 `acknowledgeChanges` 返回 `false`。
+
+`ProgressPage` 在写入失败与“知道了”失败时的界面状态更新（保留变化列表）没有在单测里模拟点击，只测了 `lib` 的返回值与首次写入失败的路径。
+
+### 需要统筹在门禁里留意
+
+- 结果页与 `PolicyStatus` 的渲染应逐字不变（`CheckFee`、`policyCheckDates` 只是抽出）：各国结果页快照、`country-about-pages.test.tsx`、`page.test.tsx` 等。
+- 新单测依赖的真实结果：马来西亚上述草稿有带 `fee` 的余量项且两个规则集日期不同；美国已返程草稿 `travelDate` 为 null；英国检查项上有 PD；澳大利亚空草稿能读回并给出完成问卷提示。
+- e2e 未改；`/progress` 的空状态与英国卡片的 axe 检查仍由 `a11y.spec.ts` 与 `progress.spec.ts` 覆盖。

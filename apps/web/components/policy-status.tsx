@@ -25,6 +25,28 @@ export function RuleSetStatus({ ruleSet }: { ruleSet: PolicyRuleSet }) {
   return ruleSetStatusText(ruleSet, locale);
 }
 
+// The policy check dates for the rule sets a page shows: one date when they
+// were all checked on the same date (`asOf`), otherwise each rule set's own,
+// as the about page gives them.
+export function policyCheckDates(
+  policy: CountryPolicy,
+  result: CountryResult | undefined,
+  asOf: string,
+) {
+  const { parameters } = policy;
+  const ruleSets = resultRuleSets(policy, result);
+  const eachDate =
+    ruleSets.length > 1 &&
+    new Set(ruleSets.map((ruleSet) => parameters[ruleSet.id].asOf)).size > 1;
+  return {
+    eachDate,
+    dates: ruleSets.map((ruleSet) => ({
+      ruleSet,
+      asOf: eachDate ? parameters[ruleSet.id].asOf : asOf,
+    })),
+  };
+}
+
 export function PolicyStatus({
   country,
   asOf,
@@ -35,22 +57,13 @@ export function PolicyStatus({
   result?: CountryResult;
 }) {
   const { t, locale } = useTranslation();
-  const { parameters } = country.policy;
-  const ruleSets = resultRuleSets(country.policy, result);
-  // Rule sets shown here that were checked on different dates each show
-  // their own date, as the about page does.
-  const eachDate =
-    ruleSets.length > 1 &&
-    new Set(ruleSets.map((ruleSet) => parameters[ruleSet.id].asOf)).size > 1;
+  const { eachDate, dates } = policyCheckDates(country.policy, result, asOf);
   return (
     <section className={styles.policy} aria-label={t('policy.asOf')}>
       {eachDate ? (
-        ruleSets.map((ruleSet) => (
+        dates.map(({ ruleSet, asOf: date }) => (
           <p key={ruleSet.id}>
-            {t('policy.asOf')}{' '}
-            <time dateTime={parameters[ruleSet.id].asOf}>
-              {parameters[ruleSet.id].asOf}
-            </time>
+            {t('policy.asOf')} <time dateTime={date}>{date}</time>
             {' · '}
             {ruleSetTitle(ruleSet, locale)}
           </p>
@@ -61,7 +74,7 @@ export function PolicyStatus({
         </p>
       )}
       <div className={styles.badges}>
-        {ruleSets.map((ruleSet) => (
+        {dates.map(({ ruleSet }) => (
           <span
             key={ruleSet.id}
             className={`${styles.badge} ${ruleSet.kind === 'ANNOUNCED' ? styles.announced : ''}`}

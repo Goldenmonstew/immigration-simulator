@@ -426,6 +426,7 @@
   font: inherit;
   padding: 8px;
   border: 2px solid #0b0c0c;
+  resize: vertical;
 }
 .notice {
   border-left: 5px solid #1d70b8;
@@ -593,6 +594,9 @@
     gap: 16px;
   }
   .countryCard {
+    padding: 20px;
+  }
+  .progressCard {
     padding: 20px;
   }
   .countryCardHeader h3 {

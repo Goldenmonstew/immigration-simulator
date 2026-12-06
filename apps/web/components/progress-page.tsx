@@ -3,23 +3,22 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import type { CountryPathway } from '@uk-immigration/engine';
-import { withCount, type TranslationKey } from '../i18n';
+import { withCount } from '../i18n';
 import { useTranslation } from '../i18n/locale';
 import { punct } from '../i18n/punctuation';
-import { earliestLabelFor, pathwayTitle } from '../lib/country-module';
+import { pathwayTitle } from '../lib/country-module';
 import { today } from '../lib/dates';
+import { ruleSetTitle } from '../lib/policy';
 import {
   acknowledgeChanges,
   daysFrom,
   loadProgress,
-  pathwayName,
+  policyDates,
   progressChecks,
   progressModule,
   progressTimeline,
   saveNote,
-  summaryDate,
   type CountryProgress,
-  type DateField,
   type PathwaySummary,
   type ProgressState,
   type SummaryChange,
@@ -29,6 +28,7 @@ import {
   siteCountries,
   type CountryId,
 } from '../lib/site-countries';
+import { CheckFee } from './result-view';
 import site from '../app/site.module.css';
 import resultStyles from '../app/uk/result/result.module.css';
 
@@ -50,56 +50,41 @@ function StatusBadge({ pathway }: { pathway: CountryPathway }) {
 }
 
 function ChangeList({ country }: { country: CountryProgress }) {
-  const { t } = useTranslation();
-  const { result } = country;
-  const name = (summary: PathwaySummary) => {
-    const column = result.columns.find(({ id }) => id === summary.column);
-    const pathway = column?.pathways.find(({ id }) => id === summary.id);
-    return column && pathway
-      ? pathwayName(column, pathway, result.columns.length)
-      : summary.id;
+  const { t, locale } = useTranslation();
+  const { policy } = progressModule(country.id);
+  const ruleSet = (id: string) => {
+    const set = [...policy.displayedRuleSets, ...policy.ruleSets].find(
+      (item) => item.id === id,
+    );
+    return set ? ruleSetTitle(set, locale) : id;
   };
   // A saved status reads as the result page words it, with its saved date.
   const status = ({ status, earliestDate }: PathwaySummary) =>
     pathwayTitle({ status, earliestDate } as CountryPathway, t);
-  const date = (summary: PathwaySummary, field: DateField) =>
-    summaryDate(summary, field) ?? t('progress.noDate');
-  const label = (
-    field: DateField,
-    from: PathwaySummary,
-    to: PathwaySummary,
-  ): TranslationKey =>
-    field === 'earliestDate'
-      ? earliestLabelFor(
-          { id: to.id } as CountryPathway,
-          progressModule(country.id).earliestLabel,
-        )
-      : field === 'timeEarliestDate'
-        ? 'country.timeDate'
-        : (`country.${(to.travelDate ?? from.travelDate)!.kind}` as const);
   const text = (change: SummaryChange) => {
     switch (change.kind) {
       case 'policy':
         return t('progress.change.policy')
+          .replace('{ruleSet}', ruleSet(change.ruleSet))
           .replace('{from}', change.from)
           .replace('{to}', change.to);
       case 'status':
         return t('progress.change.status')
-          .replace('{pathway}', name(change.to))
+          .replace('{pathway}', change.to.name)
           .replace('{from}', status(change.from))
           .replace('{to}', status(change.to));
       case 'date':
         return t('progress.change.date')
-          .replace('{pathway}', name(change.to))
-          .replace('{label}', t(label(change.field, change.from, change.to)))
-          .replace('{from}', date(change.from, change.field))
-          .replace('{to}', date(change.to, change.field));
+          .replace('{pathway}', change.pathway.name)
+          .replace('{label}', t(change.label))
+          .replace('{from}', change.from ?? t('progress.noDate'))
+          .replace('{to}', change.to ?? t('progress.noDate'));
       case 'added':
-        return t('progress.change.added').replace('{pathway}', name(change.to));
+        return t('progress.change.added').replace('{pathway}', change.to.name);
       case 'removed':
         return t('progress.change.removed').replace(
           '{pathway}',
-          name(change.from),
+          change.from.name,
         );
     }
   };
@@ -128,9 +113,11 @@ function CountryCard({
   const { t, locale } = useTranslation();
   const p = punct(locale);
   const { id, draft, result } = country;
+  const countryModule = progressModule(id);
   const name = t(countryName(id));
-  const { items, undated } = progressTimeline(progressModule(id), result);
-  const { budget, unknown, pending } = progressChecks(result);
+  const policy = policyDates(countryModule, result);
+  const { items, undated } = progressTimeline(countryModule, result);
+  const { budget, toConfirm, pending } = progressChecks(result);
   const heading = `progress-${id}`;
   const note = `progress-note-${id}`;
   return (
@@ -150,11 +137,23 @@ function CountryCard({
         </div>
       )}
       <p className={site.muted}>
-        {t('progress.simulatedOn').replace('{date}', draft.simulationDate)} ·{' '}
-        {t('policy.asOf')}
-        {p.colon}
-        <time dateTime={result.policyAsOf}>{result.policyAsOf}</time>
+        {t('progress.simulatedOn').replace('{date}', draft.simulationDate)}
       </p>
+      {/* The policy check dates as the result page shows them. */}
+      {policy.eachDate ? (
+        policy.dates.map(({ ruleSet, asOf }) => (
+          <p key={ruleSet.id} className={site.muted}>
+            {t('policy.asOf')} <time dateTime={asOf}>{asOf}</time>
+            {' · '}
+            {ruleSetTitle(ruleSet, locale)}
+          </p>
+        ))
+      ) : (
+        <p className={site.muted}>
+          {t('policy.asOf')}{' '}
+          <time dateTime={result.policyAsOf}>{result.policyAsOf}</time>
+        </p>
+      )}
       <div className={`${site.actions} ${site.topActions}`}>
         <Link
           className={site.secondary}
@@ -184,14 +183,16 @@ function CountryCard({
                 return (
                   <li key={index}>
                     <time dateTime={item.date}>{item.date}</time> ·{' '}
-                    {t(item.label)}
+                    {item.labels.map((label) => t(label)).join(p.list)}
                     {p.colon}
                     <strong>{item.name}</strong>{' '}
                     <StatusBadge pathway={item.pathway} />{' '}
                     <span className={site.muted}>
-                      {days < 0
-                        ? withCount(t('progress.daysAgo'), 'days', -days)
-                        : withCount(t('progress.daysLeft'), 'days', days)}
+                      {days === 0
+                        ? t('progress.today')
+                        : days < 0
+                          ? withCount(t('progress.daysAgo'), 'days', -days)
+                          : withCount(t('progress.daysLeft'), 'days', days)}
                     </span>
                   </li>
                 );
@@ -207,21 +208,24 @@ function CountryCard({
           )}
         </>
       )}
-      {(budget.length > 0 || unknown > 0 || pending.length > 0) && (
+      {(budget.length > 0 || toConfirm > 0 || pending.length > 0) && (
         <>
           <h3>{t('progress.checksTitle')}</h3>
           {budget.length > 0 && (
             <ul>
-              {budget.map(({ key, check }) => (
+              {budget.map(({ key, name, check }) => (
                 <li key={key}>
+                  {name}
+                  {p.colon}
                   <strong>{check.title}</strong>
                   <p>{check.explanation}</p>
+                  {check.fee && <CheckFee fee={check.fee} />}
                 </li>
               ))}
             </ul>
           )}
-          {unknown > 0 && (
-            <p>{withCount(t('progress.unknownChecks'), 'count', unknown)}</p>
+          {toConfirm > 0 && (
+            <p>{withCount(t('progress.toConfirm'), 'count', toConfirm)}</p>
           )}
           {pending.length > 0 && (
             <p>
@@ -271,62 +275,81 @@ export function ProgressView({
       <div className={site.narrow}>
         <h1>{t('site.progress')}</h1>
         <p className={site.lead}>{t('progress.intro')}</p>
+        {!state ? (
+          <p role="status">{t('result.loading')}</p>
+        ) : (
+          <>
+            {!state.available && (
+              <p className={`${site.notice} ${site.warning}`} role="status">
+                {t('form.storageUnavailable')}
+              </p>
+            )}
+            {state.rejected.map((id) => (
+              <p key={id} className={site.notice} role="status">
+                {t(countryName(id))}
+                {p.colon}
+                {t('result.draftUnreadable')}
+              </p>
+            ))}
+            {state.corrections.map(({ id, message }) => {
+              const name = t(countryName(id));
+              return (
+                <p key={id} className={site.notice} role="status">
+                  {name}
+                  {p.colon}
+                  {message}{' '}
+                  <Link
+                    href={countryPath(id, 'simulate')}
+                    aria-label={t('progress.editAria').replace(
+                      '{country}',
+                      name,
+                    )}
+                  >
+                    {t('result.edit')}
+                  </Link>
+                </p>
+              );
+            })}
+            {state.countries.length ? (
+              state.countries.map((country) => (
+                <CountryCard
+                  key={country.id}
+                  country={country}
+                  today={today}
+                  available={state.available}
+                  onNote={onNote}
+                  onAcknowledge={onAcknowledge}
+                />
+              ))
+            ) : (
+              <section aria-labelledby="progress-empty">
+                <h2 id="progress-empty">{t('progress.emptyTitle')}</h2>
+                <p>{t('progress.empty')}</p>
+                <ul className={site.countryNotes}>
+                  {siteCountries.map(({ id, nameKey }) => {
+                    const name = t(nameKey);
+                    return (
+                      <li key={id}>
+                        {name}
+                        {p.colon}
+                        <Link
+                          href={countryPath(id, 'simulate')}
+                          aria-label={t('progress.startAria').replace(
+                            '{country}',
+                            name,
+                          )}
+                        >
+                          {t('home.start')}
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            )}
+          </>
+        )}
       </div>
-      {!state ? (
-        <p role="status">{t('result.loading')}</p>
-      ) : (
-        <>
-          {!state.available && (
-            <p className={`${site.notice} ${site.warning}`} role="status">
-              {t('form.storageUnavailable')}
-            </p>
-          )}
-          {state.rejected.map((id) => (
-            <p key={id} className={site.notice} role="status">
-              {t(countryName(id))}
-              {p.colon}
-              {t('result.draftUnreadable')}
-            </p>
-          ))}
-          {state.countries.length ? (
-            state.countries.map((country) => (
-              <CountryCard
-                key={country.id}
-                country={country}
-                today={today}
-                available={state.available}
-                onNote={onNote}
-                onAcknowledge={onAcknowledge}
-              />
-            ))
-          ) : (
-            <section className={site.narrow} aria-labelledby="progress-empty">
-              <h2 id="progress-empty">{t('progress.emptyTitle')}</h2>
-              <p>{t('progress.empty')}</p>
-              <ul className={site.countryNotes}>
-                {siteCountries.map(({ id, nameKey }) => {
-                  const name = t(nameKey);
-                  return (
-                    <li key={id}>
-                      {name}
-                      {p.colon}
-                      <Link
-                        href={countryPath(id, 'simulate')}
-                        aria-label={t('progress.startAria').replace(
-                          '{country}',
-                          name,
-                        )}
-                      >
-                        {t('home.start')}
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
-          )}
-        </>
-      )}
       <section
         className={`${site.narrow} ${site.section}`}
         aria-labelledby="progress-privacy"
@@ -344,11 +367,17 @@ export function ProgressPage() {
   useEffect(() => {
     setState(loadProgress(locale));
   }, [locale]);
-  const update = (id: CountryId, change: Partial<CountryProgress>) =>
+  // A refused write turns the page to the storage notice and disables notes.
+  const update = (
+    id: CountryId,
+    change: Partial<CountryProgress>,
+    saved: boolean,
+  ) =>
     setState(
       (shown) =>
         shown && {
           ...shown,
+          available: shown.available && saved,
           countries: shown.countries.map((country) =>
             country.id === id ? { ...country, ...change } : country,
           ),
@@ -358,14 +387,12 @@ export function ProgressPage() {
     <ProgressView
       state={state}
       today={today()}
-      onNote={(id, note) => {
-        saveNote(id, note);
-        update(id, { note });
-      }}
+      onNote={(id, note) => update(id, { note }, saveNote(id, note))}
       onAcknowledge={(id) => {
         const country = state?.countries.find((item) => item.id === id);
-        if (country) acknowledgeChanges(id, country.summary);
-        update(id, { changes: [] });
+        const saved = !!country && acknowledgeChanges(id, country.summary);
+        // The changes stay listed when they could not be confirmed.
+        update(id, saved ? { changes: [] } : {}, saved);
       }}
     />
   );

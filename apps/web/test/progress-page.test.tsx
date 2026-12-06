@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import type { CountryResult } from '@uk-immigration/engine';
+import type { CountryCheck, CountryResult } from '@uk-immigration/engine';
 import ProgressRoute, { metadata } from '../app/progress/page';
 import HubPage from '../app/page';
 import { GET as offlinePages } from '../app/offline-pages.json/route';
@@ -8,26 +8,34 @@ import sitemap from '../app/sitemap';
 import site from '../app/site.module.css';
 import resultStyles from '../app/uk/result/result.module.css';
 import { ProgressView } from '../components/progress-page';
+import { CheckFee } from '../components/result-view';
 import { SiteShell } from '../components/site-shell';
 import { t, withCount, type TranslationKey } from '../i18n';
 import { LocaleContext } from '../i18n/locale';
 import { punct } from '../i18n/punctuation';
+import { australiaModule as au } from '../lib/australia-module';
 import { pathwayTitle } from '../lib/country-module';
 import type { JapanDraft } from '../lib/japan-draft';
 import { japanModule as jp } from '../lib/japan-module';
+import type { MalaysiaDraft } from '../lib/malaysia-draft';
+import { malaysiaModule as my } from '../lib/malaysia-module';
+import { ruleSetTitle } from '../lib/policy';
 import {
   acknowledgeChanges,
+  compareSummaries,
   daysFrom,
   loadProgress,
   noteKey,
-  pathwayName,
+  policyDates,
   progressChecks,
   progressModule,
   progressTimeline,
   saveNote,
   summarize,
   summaryKey,
+  type CountryProgress,
   type ProgressState,
+  type ShownDate,
 } from '../lib/progress';
 import { createDraft, type Draft } from '../lib/questionnaire';
 import { encodeDraft } from '../lib/share';
@@ -35,6 +43,7 @@ import {
   countryPath,
   siteCountries,
   sitePagePaths,
+  type CountryId,
 } from '../lib/site-countries';
 import { draftStorage, forgetDraft } from '../lib/storage';
 import { ukModule as uk } from '../lib/uk-module';
@@ -49,13 +58,14 @@ type Locale = (typeof locales)[number];
 const today = '2026-12-06';
 
 const storage = new Map<string, string>();
+const workingStorage = {
+  getItem: (key: string) => storage.get(key) ?? null,
+  setItem: (key: string, value: string) => void storage.set(key, value),
+  removeItem: (key: string) => void storage.delete(key),
+};
 beforeEach(() => {
   storage.clear();
-  vi.stubGlobal('localStorage', {
-    getItem: (key: string) => storage.get(key) ?? null,
-    setItem: (key: string, value: string) => void storage.set(key, value),
-    removeItem: (key: string) => void storage.delete(key),
-  });
+  vi.stubGlobal('localStorage', workingStorage);
   vi.useFakeTimers({ now: new Date(`${today}T12:00:00Z`), toFake: ['Date'] });
   // Each test starts without a draft kept in this tab.
   for (const { id } of siteCountries) forgetDraft(progressModule(id));
@@ -121,6 +131,41 @@ const finishedUs = (): UsDraft => ({
     homeResidenceAtFiling: 'unmet',
   },
 });
+// A green card holder who has already returned from a trip.
+const returnedUs = (simulationDate: string): UsDraft => ({
+  version: 1,
+  step: 13,
+  completed: true,
+  simulationDate,
+  pathway: 'US-TRAVEL',
+  dateOfBirth: '1990-05-01',
+  permanentResident: '2022-03-01',
+  conditional: 'none',
+  trips: [{ departed: '2026-11-01', returned: '2026-11-15' }],
+  travel: {
+    registration: 'registered',
+    carryingEvidence: true,
+    movedOn: 'no-move',
+    cardExpiresOn: '2032-03-01',
+    otherReplacementGround: false,
+    admissionTriggers: 'none',
+    deportability: 'cleared',
+    returnDocument: 'green-card',
+    documentValidAtReturn: true,
+    abandonment: 'cleared',
+    feeForm: 'ar11',
+  },
+  fees: { relief: 'none' },
+});
+// Naturalisation and an Employment Pass, assessed in two rule sets.
+const malaysiaDraft = (): MalaysiaDraft => ({
+  ...my.createDraft(),
+  completed: true,
+  simulationDate: '2026-12-02',
+  targets: ['cit-naturalisation', 'pass-employment'],
+  nationality: 'CN',
+  dateOfBirth: '1985-06-01',
+});
 
 function saveDrafts() {
   draftStorage(uk, finishedUk());
@@ -142,21 +187,55 @@ function render(state: ProgressState | undefined, locale: Locale) {
   );
 }
 
+const fee = (check: CountryCheck, locale: Locale) =>
+  renderToStaticMarkup(
+    <LocaleContext value={{ locale, setLocale: () => {} }}>
+      <CheckFee fee={check.fee!} />
+    </LocaleContext>,
+  );
+
 const relative = (date: string, locale: Locale) => {
   const days = daysFrom(today, date);
-  return days < 0
-    ? withCount(t('progress.daysAgo', locale), 'days', -days)
-    : withCount(t('progress.daysLeft', locale), 'days', days);
+  return days === 0
+    ? t('progress.today', locale)
+    : days < 0
+      ? withCount(t('progress.daysAgo', locale), 'days', -days)
+      : withCount(t('progress.daysLeft', locale), 'days', days);
 };
 
+// A card for a result assessed outside storage.
+function stateOf(
+  id: CountryId,
+  result: CountryResult,
+  simulationDate: string,
+  changes: CountryProgress['changes'] = [],
+): ProgressState {
+  return {
+    countries: [
+      {
+        id,
+        draft: { version: 1, step: 0, completed: true, simulationDate },
+        result,
+        summary: summarize(progressModule(id), result),
+        changes,
+        note: '',
+      },
+    ],
+    rejected: [],
+    corrections: [],
+    available: true,
+  };
+}
+
 test.each(locales)(
-  'finished UK, US and Japan drafts each get a card with links, a dated timeline and open items in %s',
+  'finished UK, US and Japan drafts each get a card with links, policy dates, a dated timeline and open items in %s',
   (locale) => {
     saveDrafts();
     const state = loadProgress(locale);
     // Countries follow the site order.
     expect(state.countries.map(({ id }) => id)).toEqual(['uk', 'us', 'jp']);
     expect(state.rejected).toEqual([]);
+    expect(state.corrections).toEqual([]);
     expect(state.available).toBe(true);
     const page = render(state, locale);
     const p = punct(locale);
@@ -166,6 +245,7 @@ test.each(locales)(
     let dated = 0;
     state.countries.forEach((country, index) => {
       const { id, draft, result } = country;
+      const countryModule = progressModule(id);
       const card = cards[index];
       const name = t(
         siteCountries.find((item) => item.id === id)!.nameKey,
@@ -178,9 +258,17 @@ test.each(locales)(
           draft.simulationDate,
         ),
       );
-      expect(card).toContain(
-        `${t('policy.asOf', locale)}${p.colon}<time dateTime="${result.policyAsOf}">${result.policyAsOf}</time>`,
-      );
+      // Policy check dates as on the result page.
+      const policy = policyDates(countryModule, result);
+      if (policy.eachDate)
+        for (const { ruleSet, asOf } of policy.dates)
+          expect(card).toContain(
+            `${t('policy.asOf', locale)} <time dateTime="${asOf}">${asOf}</time> · ${html(ruleSetTitle(ruleSet, locale))}</p>`,
+          );
+      else
+        expect(card).toContain(
+          `${t('policy.asOf', locale)} <time dateTime="${result.policyAsOf}">${result.policyAsOf}</time></p>`,
+        );
       // The result page and questionnaire, without a share link.
       expect(card).toContain(`href="${countryPath(id, 'result')}"`);
       expect(card).toContain(`href="${countryPath(id, 'simulate')}"`);
@@ -188,9 +276,9 @@ test.each(locales)(
       expect(card).toContain(`>${t('result.edit', locale)}</a>`);
       expect(card).not.toMatch(/#(s|draft)=/);
 
-      // Every date of the result, earliest first, with its pathway, status
-      // and the days from today.
-      const { items, undated } = progressTimeline(progressModule(id), result);
+      // Every shown date, earliest first, with its pathway, status and the
+      // days from today.
+      const { items, undated } = progressTimeline(countryModule, result);
       const dates = [...card.matchAll(/<li><time dateTime="([^"]+)">/g)].map(
         (match) => match[1],
       );
@@ -198,7 +286,9 @@ test.each(locales)(
       expect(dates).toEqual([...dates].sort());
       dated += dates.length;
       for (const item of items) {
-        expect(card).toContain(`<strong>${html(item.name)}</strong>`);
+        expect(card).toContain(
+          `${item.labels.map(tr).join(p.list)}${p.colon}<strong>${html(item.name)}</strong>`,
+        );
         expect(card).toContain(html(pathwayTitle(item.pathway, tr)));
         expect(card).toContain(relative(item.date, locale));
       }
@@ -209,19 +299,32 @@ test.each(locales)(
           ),
         );
 
-      const { budget, unknown, pending } = progressChecks(result);
-      for (const { check } of budget) {
-        expect(card).toContain(`<strong>${html(check.title)}</strong>`);
-        expect(card).toContain(`<p>${html(check.explanation)}</p>`);
+      const { budget, toConfirm, pending } = progressChecks(result);
+      for (const { name, check } of budget) {
+        expect(card).toContain(
+          `${html(name)}${p.colon}<strong>${html(check.title)}</strong><p>${html(check.explanation)}</p>`,
+        );
+        if (check.fee) expect(card).toContain(fee(check, locale));
       }
-      if (unknown)
-        expect(card).toContain(
-          withCount(t('progress.unknownChecks', locale), 'count', unknown),
-        );
-      if (pending.length)
-        expect(card).toContain(
+      expect(
+        card.includes(
+          `<p>${withCount(t('progress.toConfirm', locale), 'count', toConfirm)}</p>`,
+        ),
+      ).toBe(toConfirm > 0);
+      expect(
+        card.includes(
           `<a href="${countryPath(id, 'policy')}#rules-heading">${pending.join(p.list)}</a>`,
-        );
+        ),
+      ).toBe(pending.length > 0);
+      // The UK gives pending details on its checks only.
+      if (id === 'uk') {
+        expect(pending.length).toBeGreaterThan(0);
+        expect(
+          result.columns.every(({ pathways }) =>
+            pathways.every((pathway) => !pathway.pendingDetails?.length),
+          ),
+        ).toBe(true);
+      }
       expect(card).toMatch(
         new RegExp(`<textarea id="progress-note-${id}"[^>]*></textarea>`),
       );
@@ -233,7 +336,17 @@ test.each(locales)(
   },
 );
 
-// A result with two columns, every kind of date, a fee budget and open items.
+// A result with two columns, every kind of shown date, fee budgets and open
+// items. The amounts and PD numbers are placeholders.
+const openCheck: CountryCheck = {
+  id: 'OPEN',
+  title: 'Open check',
+  explanation: 'Not yet known.',
+  sources: [],
+  status: 'UNKNOWN',
+  kind: 'requirement',
+  pendingDetails: ['PD-013'],
+};
 const sample: CountryResult = {
   policyAsOf: '2026-11-01',
   columns: [
@@ -257,22 +370,25 @@ const sample: CountryResult = {
               sources: [],
               status: 'MET',
               kind: 'budget',
+              fee: { currency: 'USD', amount: 100, possibleReducedAmount: 50 },
             },
             {
-              id: 'OPEN',
-              title: 'Open check',
-              explanation: 'Not yet known.',
-              sources: [],
-              status: 'UNKNOWN',
-              kind: 'requirement',
-            },
-            {
-              id: 'SKIPPED',
-              title: 'Skipped check',
+              id: 'NO-FEE',
+              title: 'Fee that does not apply',
               explanation: 'Does not apply.',
               sources: [],
-              status: 'UNKNOWN',
+              status: 'MET',
+              kind: 'budget',
               applicable: false,
+            },
+            openCheck,
+            {
+              id: 'INFO',
+              title: 'Information',
+              explanation: 'Not a requirement.',
+              sources: [],
+              status: 'UNKNOWN',
+              kind: 'information',
             },
           ],
         },
@@ -284,6 +400,24 @@ const sample: CountryResult = {
           assumptions: [],
           checks: [],
         },
+        {
+          id: 'TODAY',
+          title: 'Today pathway',
+          status: 'UNKNOWN',
+          earliestDate: today,
+          timeEarliestDate: today,
+          assumptions: [],
+          checks: [],
+        },
+        {
+          id: 'SETTLEMENT',
+          title: 'Settlement',
+          status: 'LIKELY_NOT_ELIGIBLE',
+          pathwayCompletionDate: '2028-01-01',
+          publicFundsReassessmentDate: '2027-06-01',
+          assumptions: [],
+          checks: [],
+        },
       ],
     },
     {
@@ -291,11 +425,12 @@ const sample: CountryResult = {
       title: 'Column B',
       pathways: [
         {
-          id: 'UNDATED',
-          title: 'Undated',
-          status: 'NOT_MET',
+          // The same pathway and check assessed again in another column.
+          id: 'US-NATURALIZATION',
+          title: 'Naturalization',
+          status: 'UNKNOWN',
           assumptions: [],
-          checks: [],
+          checks: [openCheck],
         },
       ],
     },
@@ -303,84 +438,149 @@ const sample: CountryResult = {
 };
 
 test.each(locales)(
-  'the timeline sorts every date and counts days from the device date in %s',
+  'the timeline sorts every shown date, joins a pathway’s dates on one day and counts days from the device date in %s',
   (locale) => {
     const p = punct(locale);
-    const state: ProgressState = {
-      countries: [
-        {
-          id: 'us',
-          draft: {
-            version: 1,
-            step: 0,
-            completed: true,
-            simulationDate: '2026-11-21',
-          },
-          result: sample,
-          summary: summarize(sample),
-          changes: [],
-          note: '',
-        },
-      ],
-      rejected: [],
-      available: true,
-    };
-    const page = render(state, locale);
+    const page = render(stateOf('us', sample, '2026-11-21'), locale);
     const badge = (tone: string, status: string) =>
       `<span class="${site.badge} ${tone}">${status}</span>`;
     const line = (
       date: string,
-      label: string,
+      labels: string[],
       name: string,
       status: string,
       after: string,
     ) =>
-      `<li><time dateTime="${date}">${date}</time> · ${label}${p.colon}<strong>${name}</strong> ${status} <span class="${site.muted}">${after}</span></li>`;
+      `<li><time dateTime="${date}">${date}</time> · ${labels.join(p.list)}${p.colon}<strong>${name}</strong> ${status} <span class="${site.muted}">${after}</span></li>`;
+    const future = badge(
+      resultStyles.unknown,
+      t('country.status.FUTURE', locale).replace('{date}', '2027-03-01'),
+    );
+    const notEligible = badge(
+      resultStyles.failure,
+      t('outcome.LIKELY_NOT_ELIGIBLE', locale),
+    );
+    const after = (days: number) =>
+      withCount(t('progress.daysLeft', locale), 'days', days);
     expect(page).toContain(
       `<ol class="${site.progressTimeline}">${[
         line(
           '2026-11-30',
-          t('country.returnDeadline', locale),
+          [t('country.returnDeadline', locale)],
           'Column A · Travel',
           badge(resultStyles.success, t('country.status.MET', locale)),
           withCount(t('progress.daysAgo', locale), 'days', 6),
         ),
         line(
           '2026-12-01',
-          t('country.timeDate', locale),
+          [t('country.timeDate', locale)],
           'Column A · Naturalization',
-          badge(
-            resultStyles.unknown,
-            t('country.status.FUTURE', locale).replace('{date}', '2027-03-01'),
-          ),
+          future,
           withCount(t('progress.daysAgo', locale), 'days', 5),
         ),
         line(
+          today,
+          [t('result.earliest', locale), t('country.timeDate', locale)],
+          'Column A · Today pathway',
+          badge(resultStyles.unknown, t('country.status.UNKNOWN', locale)),
+          t('progress.today', locale),
+        ),
+        line(
           '2027-03-01',
-          t('us.result.filingDate', locale),
+          [t('us.result.filingDate', locale)],
           'Column A · Naturalization',
-          badge(
-            resultStyles.unknown,
-            t('country.status.FUTURE', locale).replace('{date}', '2027-03-01'),
-          ),
-          withCount(t('progress.daysLeft', locale), 'days', 85),
+          future,
+          after(85),
+        ),
+        line(
+          '2027-06-01',
+          [t('result.reassessment', locale)],
+          'Column A · Settlement',
+          notEligible,
+          after(177),
+        ),
+        line(
+          '2028-01-01',
+          [t('result.completion', locale)],
+          'Column A · Settlement',
+          notEligible,
+          after(391),
         ),
       ].join(
         '',
-      )}</ol><p>${t('progress.noDate', locale)}${p.colon}Column B · Undated</p>`,
+      )}</ol><p>${t('progress.noDate', locale)}${p.colon}Column B · Naturalization</p>`,
     );
+    // Fee budgets show their pathway and amount; one that does not apply is
+    // left out.
+    const [feeCheck] = sample.columns[0].pathways[0].checks;
+    expect(fee(feeCheck, locale)).toContain('USD 100');
+    expect(fee(feeCheck, locale)).toContain('USD 50');
     expect(page).toContain(
-      `<h3>${t('progress.checksTitle', locale)}</h3><ul><li><strong>Filing fee</strong><p>Budget for the filing fee.</p></li></ul>`,
+      `<h3>${t('progress.checksTitle', locale)}</h3><ul><li>Column A · Naturalization${p.colon}<strong>Filing fee</strong><p>Budget for the filing fee.</p>${fee(feeCheck, locale)}</li></ul>`,
     );
-    // Checks that do not apply are not counted as open.
+    expect(page).not.toContain('Fee that does not apply');
+    // Requirements still to be confirmed: not information, and the check
+    // assessed again in column B counts once.
     expect(page).toContain(
-      `<p>${withCount(t('progress.unknownChecks', locale), 'count', 1)}</p>`,
+      `<p>${withCount(t('progress.toConfirm', locale), 'count', 1)}</p>`,
     );
+    // Pending details of the pathway, then of its checks, once each.
     expect(page).toContain(
-      `<p>${t('pilot.pending', locale)}${p.colon}<a href="/united-states/policy#rules-heading">PD-012</a></p>`,
+      `<p>${t('pilot.pending', locale)}${p.colon}<a href="/united-states/policy#rules-heading">PD-012${p.list}PD-013</a></p>`,
     );
   },
 );
+
+test.each(locales)(
+  'Malaysia shows each rule set’s check date and its fee amounts, and a policy change names the rule set in %s',
+  (locale) => {
+    const result = my.run(malaysiaDraft(), locale);
+    const policy = policyDates(my, result);
+    expect(policy.eachDate).toBe(true);
+    const summary = summarize(my, result);
+    const [first] = policy.dates;
+    const previous = structuredClone(summary);
+    previous.policy[first.ruleSet.id] = '2000-01-01';
+    const changes = compareSummaries(previous, summary);
+    expect(changes).toEqual([
+      {
+        kind: 'policy',
+        ruleSet: first.ruleSet.id,
+        from: '2000-01-01',
+        to: first.asOf,
+      },
+    ]);
+    const page = render(stateOf('my', result, '2026-12-02', changes), locale);
+    for (const { ruleSet, asOf } of policy.dates)
+      expect(page).toContain(
+        `<p class="${site.muted}">${t('policy.asOf', locale)} <time dateTime="${asOf}">${asOf}</time> · ${html(ruleSetTitle(ruleSet, locale))}</p>`,
+      );
+    expect(page).not.toContain(
+      `<time dateTime="${result.policyAsOf}">${result.policyAsOf}</time></p>`,
+    );
+    expect(page).toContain(
+      `<li>${html(
+        t('progress.change.policy', locale)
+          .replace('{ruleSet}', ruleSetTitle(first.ruleSet, locale))
+          .replace('{from}', '2000-01-01')
+          .replace('{to}', first.asOf),
+      )}</li>`,
+    );
+    const { budget } = progressChecks(result);
+    const withFee = budget.filter(({ check }) => check.fee);
+    expect(withFee.length).toBeGreaterThan(0);
+    for (const { check } of withFee) expect(page).toContain(fee(check, locale));
+  },
+);
+
+test('a completed US return keeps no hidden date, so another simulation date is no change', () => {
+  const before = us.run(returnedUs('2026-11-21'), 'en');
+  const after = us.run(returnedUs('2026-11-28'), 'en');
+  for (const result of [before, after])
+    expect(result.columns[0].pathways[0].travelDate).toBeNull();
+  const changes = compareSummaries(summarize(us, before), summarize(us, after));
+  expect(changes.filter(({ kind }) => kind === 'date')).toEqual([]);
+});
 
 test.each(locales)(
   'a saved draft that cannot be read shows the existing notice, no card, and stays as saved in %s',
@@ -402,12 +602,33 @@ test.each(locales)(
 );
 
 test.each(locales)(
+  'a saved draft the result page asks to finish or correct shows that notice instead of a card in %s',
+  (locale) => {
+    draftStorage(au, au.createDraft());
+    const state = loadProgress(locale);
+    const message = t('au.result.finishQuestionnaire', locale);
+    expect(state.corrections).toEqual([{ id: 'au', message }]);
+    expect(state.countries).toEqual([]);
+    expect(state.rejected).toEqual([]);
+    const name = t('au.name', locale);
+    expect(render(state, locale)).toContain(
+      `<p class="${site.notice}" role="status">${name}${punct(locale).colon}${html(message)} <a aria-label="${t('progress.editAria', locale).replace('{country}', name)}" href="${countryPath('au', 'simulate')}">${t('result.edit', locale)}</a></p>`,
+    );
+  },
+);
+
+test.each(locales)(
   'without a finished draft the page explains itself and links to every questionnaire in %s',
   (locale) => {
-    // A questionnaire that has only been started is not shown either.
+    // A UK questionnaire that has only been started is not shown either.
     draftStorage(uk, createDraft());
     const state = loadProgress(locale);
-    expect(state).toEqual({ countries: [], rejected: [], available: true });
+    expect(state).toEqual({
+      countries: [],
+      rejected: [],
+      corrections: [],
+      available: true,
+    });
     const page = render(state, locale);
     const p = punct(locale);
     expect(page).not.toContain('<article');
@@ -465,6 +686,33 @@ test('without storage, notes are disabled and the existing storage notice is sho
 });
 
 test.each(locales)(
+  'a refused write turns the page to the storage notice in %s',
+  (locale) => {
+    draftStorage(uk, finishedUk());
+    // Storage can be read, but refuses every write (for example when full).
+    vi.stubGlobal('localStorage', {
+      ...workingStorage,
+      setItem() {
+        throw new DOMException('Full', 'QuotaExceededError');
+      },
+    });
+    const state = loadProgress(locale);
+    expect(state.countries.map(({ id }) => id)).toEqual(['uk']);
+    // The first summary could not be stored.
+    expect(storage.has(summaryKey('uk'))).toBe(false);
+    expect(state.available).toBe(false);
+    const page = render(state, locale);
+    expect(page).toContain(
+      `<p class="${site.notice} ${site.warning}" role="status">${t('form.storageUnavailable', locale)}</p>`,
+    );
+    expect(page).toMatch(/<textarea id="progress-note-uk"[^>]*disabled=""/);
+    // Saving a note and confirming changes report the refusal.
+    expect(saveNote('uk', 'x')).toBe(false);
+    expect(acknowledgeChanges('uk', state.countries[0].summary)).toBe(false);
+  },
+);
+
+test.each(locales)(
   'changes since the last confirmation are listed until acknowledged in %s',
   (locale) => {
     draftStorage(uk, finishedUk());
@@ -479,12 +727,28 @@ test.each(locales)(
       t('progress.changesTitle', locale),
     );
 
-    // The confirmed summary had an earlier policy check date, another status
-    // and another date on the first pathway.
+    // The confirmed summary had an earlier check date for one rule set,
+    // another status and another date on the first pathway, lacked the
+    // second pathway and had one that is gone now.
     const saved = JSON.parse(storage.get(summaryKey('uk'))!);
-    saved.policyAsOf = '2000-01-01';
-    saved.pathways[0].status = 'REQUIRES_REGULATED_REVIEW';
-    saved.pathways[0].earliestDate = '2000-02-01';
+    const [ruleSetId] = Object.keys(saved.policy);
+    saved.policy[ruleSetId] = '2000-01-01';
+    const [firstPathway, secondPathway] = saved.pathways;
+    firstPathway.status = 'REQUIRES_REGULATED_REVIEW';
+    const shown = firstPathway.dates as ShownDate[];
+    const label = shown[0]?.label ?? 'result.earliest';
+    const shownDate = shown[0]?.date;
+    firstPathway.dates = [{ label, date: '2000-02-01' }, ...shown.slice(1)];
+    saved.pathways = [
+      firstPathway,
+      {
+        column: 'OLD',
+        id: 'OLD',
+        name: 'Saved pathway name',
+        status: 'MET',
+        dates: [],
+      },
+    ];
     storage.set(summaryKey('uk'), JSON.stringify(saved));
 
     const second = loadProgress(locale);
@@ -493,41 +757,66 @@ test.each(locales)(
       'policy',
       'status',
       'date',
+      'added',
+      'removed',
     ]);
     const { result } = second.countries[0];
-    const [column] = result.columns;
-    const [pathway] = column.pathways;
-    const name = pathwayName(column, pathway, result.columns.length);
+    const [pathway] = result.columns[0].pathways;
     const page = render(second, locale);
+    const item = (text: string) => `<li>${html(text)}</li>`;
     expect(page).toContain(`<h3>${t('progress.changesTitle', locale)}</h3>`);
     expect(page).toContain(
-      `<li>${t('progress.change.policy', locale)
-        .replace('{from}', '2000-01-01')
-        .replace('{to}', result.policyAsOf)}</li>`,
+      item(
+        t('progress.change.policy', locale)
+          .replace(
+            '{ruleSet}',
+            ruleSetTitle(
+              uk.policy.displayedRuleSets.find(({ id }) => id === ruleSetId)!,
+              locale,
+            ),
+          )
+          .replace('{from}', '2000-01-01')
+          .replace('{to}', second.countries[0].summary.policy[ruleSetId]),
+      ),
     );
     expect(page).toContain(
-      `<li>${html(
+      item(
         t('progress.change.status', locale)
-          .replace('{pathway}', name)
+          .replace('{pathway}', firstPathway.name)
           .replace('{from}', t('outcome.REQUIRES_REGULATED_REVIEW', locale))
           .replace(
             '{to}',
             pathwayTitle(pathway, (key) => t(key, locale)),
           ),
-      )}</li>`,
+      ),
     );
     expect(page).toContain(
-      `<li>${html(
+      item(
         t('progress.change.date', locale)
-          .replace('{pathway}', name)
-          .replace('{label}', t('result.earliest', locale))
+          .replace('{pathway}', firstPathway.name)
+          .replace('{label}', t(label, locale))
           .replace('{from}', '2000-02-01')
-          .replace(
-            '{to}',
-            pathway.earliestDate ?? t('progress.noDate', locale),
-          ),
-      )}</li>`,
+          .replace('{to}', shownDate ?? t('progress.noDate', locale)),
+      ),
     );
+    expect(page).toContain(
+      item(
+        t('progress.change.added', locale).replace(
+          '{pathway}',
+          secondPathway.name,
+        ),
+      ),
+    );
+    // A pathway no longer in the result keeps the name it was saved with.
+    expect(page).toContain(
+      item(
+        t('progress.change.removed', locale).replace(
+          '{pathway}',
+          'Saved pathway name',
+        ),
+      ),
+    );
+    expect(page).not.toContain('>OLD<');
     expect(page).toContain(`>${t('progress.acknowledge', locale)}</button>`);
     // Reopening without confirming still shows the changes.
     expect(loadProgress(locale).countries[0].changes).toEqual(changes);
