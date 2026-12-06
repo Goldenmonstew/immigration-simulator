@@ -297,6 +297,7 @@ export const en: Record<keyof typeof zhCN, string> = {
   'about.country.description':
     'How the {country} simulator works: the result columns, sources and policy check date, what pending details mean, and how your inputs are stored.',
   'about.country.columnsTitle': 'Understanding the result columns',
+  'about.country.columnTitle': 'Understanding the result column',
   'about.country.law':
     'This column uses the government documents registered in this project for this rule set to assess potentially relevant conditions on the simulation date.',
   'about.country.announced':

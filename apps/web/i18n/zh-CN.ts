@@ -265,6 +265,7 @@ export const zhCN = {
   'about.country.description':
     '{country}模拟器的方法说明：如何理解结果栏目、数据来源与政策核对日期、待定事项的含义，以及输入如何保存。',
   'about.country.columnsTitle': '如何理解结果的栏目',
+  'about.country.columnTitle': '如何理解结果这一栏',
   'about.country.law':
     '这一栏依据本项目为该规则集登记的政府文件，评估模拟日期下可能适用的条件。',
   'about.country.announced':

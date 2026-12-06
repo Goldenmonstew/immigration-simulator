@@ -82,7 +82,13 @@ export function AboutPage({
       {/* As wide as the result columns it explains; a single rule set gets
           one column, as on the policy page. */}
       <section className={site.section} aria-labelledby="about-columns">
-        <h2 id="about-columns">{t(text.columnsTitle)}</h2>
+        <h2 id="about-columns">
+          {t(
+            country.id !== 'uk' && displayedRuleSets.length === 1
+              ? 'about.country.columnTitle'
+              : text.columnsTitle,
+          )}
+        </h2>
         <div
           className={
             displayedRuleSets.length === 1

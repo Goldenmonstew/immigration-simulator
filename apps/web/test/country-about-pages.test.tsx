@@ -205,11 +205,19 @@ describe.each(siteCountries.map((country) => [country.id, country] as const))(
             ),
           );
           for (const key of [
-            'about.country.columnsTitle',
             'about.country.informationGaps',
             'about.country.sources',
           ] as const)
             expect(main).toContain(t(key, locale));
+          // One rule set gets a singular section title.
+          expect(main).toContain(
+            `<h2 id="about-columns">${t(
+              policy.displayedRuleSets.length === 1
+                ? 'about.country.columnTitle'
+                : 'about.country.columnsTitle',
+              locale,
+            )}</h2>`,
+          );
           for (const key of ukOnly) expect(main).not.toContain(t(key, locale));
           // The scope text appears once, after the cards and before the
           // information gaps note, spaced from the cards.
