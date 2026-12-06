@@ -2259,3 +2259,9 @@
 | 3005 | 任务 206 报告 `docs/tasks/reports/206-state-machine-canada.md`（按提交列出改动、导出的函数与 JSON 形状、验证、没做或没验证的、范围外建议）；契约文档的日期题编辑说明补上去空格（review206-3 建议 1）。agy 只读审核 4 轮：第 1 轮需要修改（已改）、第 2 轮通过、第 3 轮指出报告描述问题（已改）、第 4 轮通过 | `docs/tasks/reports/204-state-machine-canada.md`、`docs/questionnaire-machine.md` |
 | 3006 | U1 改记为任务 206：开工时与 #72 同时取了 204，任务 205 也已被英国 HC801 分支占用（行号 2980–2987）。报告改名 `206-state-machine-canada.md`，审核编号 review204-N 改为 review206-N（测试注释、报告），契约文档与 `contracts.md` §21 标题改为任务 206，本节标题与行号顺延为 2988–3005，并移到 #72 的任务 204 一节之后、补上两节间的空行；此前提交信息里的"任务 204""review204-N"不改写历史，报告里注明。合并 main 进本分支（`f9eb45b5`）后按规定跑 `pnpm baselines:update`，基线没有变化 | `PROGRESS.md`、`docs/tasks/reports/206-state-machine-canada.md`、`docs/questionnaire-machine.md`、`docs/contracts.md`、`apps/web/test/canada-machine.test.ts` |
 | 3007 | U1（任务 206）合并进本地 main：在主检出以 `--no-ff` 合并 `claude/state-machine-canada-fd3909`，合并提交 `bc22cc3f`，树与分支终版 `cd032998` 相同。合并后在 main 上：网页单测 88 个文件、4,768 项通过；引擎测试 78 个文件、7,675 项通过（1 项原本就跳过）；`pnpm -r --workspace-concurrency=1 typecheck` 退出码 0。未推送 | `PROGRESS.md` |
+
+## 2026-12-06 任务 207
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 3008 | Dependabot #3（low，GHSA-3924-r96c-gp9w）：锁文件里的传递依赖 `minimatch` 由 11.0.9 升到 11.0.10，只改它的版本与完整性校验值（6 行）；引入它的 `@eslint/config-array@0.23.7`、`@typescript-eslint/typescript-estree@8.73.0`、`eslint@10.15.0` 声明的范围（`^11.0.5`、`^11.0.1`）已允许 11.0.10，`package.json` 不变，未用 `pnpm.overrides`。`pnpm update -r minimatch` 会连带把 vite 的 `rolldown`、`postcss` 等改到新版本，故没有采用。分配的行号 3000–3004 已被 main 上任务 206 占用，本行顺延为 3008 | `pnpm-lock.yaml`、`docs/tasks/reports/207-deps-minimatch.md` |
