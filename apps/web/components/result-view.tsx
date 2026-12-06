@@ -486,6 +486,27 @@ function PathwayAssessment<D extends CountryDraft, K>({
   );
 }
 
+// A check's fee amount, as the result page and My progress show it.
+export function CheckFee({ fee }: { fee: NonNullable<CountryCheck['fee']> }) {
+  const { t, locale } = useTranslation();
+  const p = punct(locale);
+  return (
+    <p>
+      {t('country.fee')}
+      {p.colon}
+      {fee.currency} {fee.amount.toLocaleString(locale)}
+      {fee.possibleReducedAmount !== undefined && (
+        <>
+          {' '}
+          · {t('country.reducedFee')}
+          {p.colon}
+          {fee.currency} {fee.possibleReducedAmount.toLocaleString(locale)}
+        </>
+      )}
+    </p>
+  );
+}
+
 function RuleGroups({
   sourceUrls,
   rules: all,
@@ -549,22 +570,7 @@ function RuleGroups({
                   </span>
                 )}
                 <p>{rule.explanation}</p>
-                {rule.fee && (
-                  <p>
-                    {t('country.fee')}
-                    {p.colon}
-                    {rule.fee.currency} {rule.fee.amount.toLocaleString(locale)}
-                    {rule.fee.possibleReducedAmount !== undefined && (
-                      <>
-                        {' '}
-                        · {t('country.reducedFee')}
-                        {p.colon}
-                        {rule.fee.currency}{' '}
-                        {rule.fee.possibleReducedAmount.toLocaleString(locale)}
-                      </>
-                    )}
-                  </p>
-                )}
+                {rule.fee && <CheckFee fee={rule.fee} />}
                 <details className={styles.sourceDetails}>
                   <summary>
                     {t('result.sources')}

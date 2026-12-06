@@ -55,6 +55,7 @@ const pagesByCountry: Partial<Record<CountryId, string[]>> = {
 
 export const sitePagePaths = [
   '/',
+  '/progress',
   ...siteCountries.flatMap(({ id }) =>
     (pagesByCountry[id] ?? ['']).map((sub) => countryPath(id, sub)),
   ),

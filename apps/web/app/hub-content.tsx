@@ -93,6 +93,9 @@ export default function HubContent() {
         <section className={styles.section} aria-labelledby="hub-before">
           <h2 id="hub-before">{t('hub.beforeTitle')}</h2>
           <p>{t('hub.prepare')}</p>
+          <p>
+            <Link href="/progress">{t('hub.progress')}</Link>
+          </p>
           <p className={styles.notice}>{t('hub.privacy')}</p>
         </section>
         <section

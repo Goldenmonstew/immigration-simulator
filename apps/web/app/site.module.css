@@ -401,6 +401,33 @@
 .countryNotes li + li {
   margin-top: 8px;
 }
+/* My progress: one card per country with a saved result. */
+.progressCard {
+  border: 1px solid #b1b4b6;
+  border-top: 4px solid #1d70b8;
+  padding: 24px;
+  margin-top: 32px;
+  min-width: 0;
+}
+.progressTimeline {
+  padding-left: 1.25em;
+}
+.progressTimeline li + li {
+  margin-top: 8px;
+}
+.progressNoteLabel {
+  display: block;
+  margin-top: 24px;
+  font-weight: 700;
+}
+.progressNote {
+  display: block;
+  width: 100%;
+  font: inherit;
+  padding: 8px;
+  border: 2px solid #0b0c0c;
+  resize: vertical;
+}
 .notice {
   border-left: 5px solid #1d70b8;
   padding: 16px 20px;
@@ -569,6 +596,9 @@
   .countryCard {
     padding: 20px;
   }
+  .progressCard {
+    padding: 20px;
+  }
   .countryCardHeader h3 {
     font-size: 20px;
   }
@@ -596,7 +626,7 @@
 }
 
 /* Phones: brand and languages on the first row, the links on their own row. */
-@media screen and (max-width: 440px) {
+@media screen and (max-width: 540px) {
   .headerInner {
     grid-template-columns: minmax(0, 1fr) auto;
     row-gap: 0;

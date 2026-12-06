@@ -109,6 +109,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
               )}
               <Link href={policyLink}>{t('site.policy')}</Link>
               <Link href={aboutLink}>{t('site.about')}</Link>
+              <Link href="/progress">{t('site.progress')}</Link>
             </nav>
           )}
           <div
