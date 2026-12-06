@@ -524,9 +524,15 @@ describe.each(eachDateCountries.map((id) => [id] as const))(
       test.each(['zh-CN', 'en'] as const)(
         'show one line when the result shows one rule set in %s',
         (locale) => {
-          for (const columns of [[first], []]) {
-            const status = renderStatus(policy, columns, firstAsOf, locale);
-            expect(status).toContain(singleLine(locale, firstAsOf));
+          const [, second] = policy.displayedRuleSets;
+          const secondAsOf = policy.parameters[second.id].asOf;
+          for (const [columns, asOf] of [
+            [[first], firstAsOf],
+            [[second], secondAsOf],
+            [[], firstAsOf],
+          ] as const) {
+            const status = renderStatus(policy, [...columns], asOf, locale);
+            expect(status).toContain(singleLine(locale, asOf));
             expect(status.split('<time ')).toHaveLength(2);
           }
         },
