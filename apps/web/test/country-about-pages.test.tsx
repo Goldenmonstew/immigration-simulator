@@ -207,6 +207,14 @@ describe.each(siteCountries.map((country) => [country.id, country] as const))(
           expect(main).toContain(
             `<p class="${site.narrow} ${site.afterCards}">${scope}</p>`,
           );
+          // The United States also lists what is out of scope, as on its
+          // home page; no other country has such a text.
+          const outOfScope = `<p class="${site.narrow}">${t('us.outOfScope', locale)}</p>`;
+          if (id === 'us')
+            expect(main).toContain(
+              `<p class="${site.narrow} ${site.afterCards}">${scope}</p>${outOfScope}`,
+            );
+          else expect(main).not.toContain(t('us.outOfScope', locale));
           const scopeAt = main.indexOf(scope);
           expect(scopeAt).toBeGreaterThan(main.lastIndexOf('</article>'));
           expect(scopeAt).toBeLessThan(

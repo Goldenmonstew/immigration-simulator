@@ -23,6 +23,7 @@ function aboutText(id: CountryId) {
       lawScope: 'about.currentLawScope',
       announcedScope: 'about.reformScope',
       scope: undefined,
+      outOfScope: undefined,
       informationGaps: 'about.informationGaps',
       sources: 'about.sources',
     } as const;
@@ -33,6 +34,8 @@ function aboutText(id: CountryId) {
     lawScope: undefined,
     announcedScope: undefined,
     scope: `${id}.scope` as TranslationKey,
+    // As in the United States home page's scope.
+    outOfScope: id === 'us' ? 'us.outOfScope' : undefined,
     informationGaps: 'about.country.informationGaps',
     sources: 'about.country.sources',
   } as const;
@@ -110,6 +113,9 @@ export function AboutPage({
           <p className={`${site.narrow} ${site.afterCards}`}>
             {t(text.scope)}
           </p>
+        )}
+        {text.outOfScope && (
+          <p className={site.narrow}>{t(text.outOfScope)}</p>
         )}
         <p className={`${site.notice} ${site.narrow}`}>
           {t(text.informationGaps)}
