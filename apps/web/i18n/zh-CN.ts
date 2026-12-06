@@ -365,6 +365,9 @@ export const zhCN = {
   'hub.playGame': '人生模拟',
   'hub.calculateAria': '{country}：开始计算',
   'hub.playGameAria': '{country}：人生模拟',
+  'hub.countryNotesTitle': '各国政策依据与方法说明',
+  'hub.policyAria': '{country}：政策依据',
+  'hub.aboutAria': '{country}：方法说明',
   'hub.beforeTitle': '开始前',
   'hub.prepare':
     '准备你的签证或居留许可起止日期、出入境记录，以及与所选国家相关的收入、语言、社保或考试信息。只有问卷中标为可选的项目可以留空，其余项目均为必填。',

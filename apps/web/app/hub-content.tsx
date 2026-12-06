@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import type { TranslationKey } from '../i18n';
 import { useTranslation } from '../i18n/locale';
+import { punct } from '../i18n/punctuation';
 import { countryPath, siteCountries } from '../lib/site-countries';
 import styles from './site.module.css';
 
@@ -16,6 +17,7 @@ const badgeKeys = [
 
 export default function HubContent() {
   const { t, locale } = useTranslation();
+  const p = punct(locale);
   return (
     <main id="main" className={styles.main}>
       <div className={styles.hubHero}>
@@ -29,7 +31,10 @@ export default function HubContent() {
           ))}
         </ul>
       </div>
-      <section className={styles.countrySection} aria-labelledby="hub-countries">
+      <section
+        className={styles.countrySection}
+        aria-labelledby="hub-countries"
+      >
         <h2 id="hub-countries">{t('hub.countriesTitle')}</h2>
         <div className={styles.countryGrid}>
           {siteCountries.map(({ id, nameKey, hasGame }) => {
@@ -96,15 +101,37 @@ export default function HubContent() {
           aria-labelledby="hub-disclaimer"
         >
           <h2 id="hub-disclaimer">{t('hub.disclaimerTitle')}</h2>
-          <p>
-            {t('hub.disclaimer')}{' '}
-            <Link href={countryPath('uk', 'about')}>{t('about.link')}</Link>
-          </p>
+          <p>{t('hub.disclaimer')}</p>
           {locale === 'zh-CN' && (
             <p lang="en" className={styles.muted}>
               {t('hub.disclaimerEnglish')}
             </p>
           )}
+          <h3 id="country-notes">{t('hub.countryNotesTitle')}</h3>
+          <ul>
+            {siteCountries.map(({ id, nameKey }) => {
+              const name = t(nameKey);
+              return (
+                <li key={id}>
+                  {name}
+                  {p.colon}
+                  <Link
+                    href={countryPath(id, 'policy')}
+                    aria-label={t('hub.policyAria').replace('{country}', name)}
+                  >
+                    {t('site.policy')}
+                  </Link>
+                  {' · '}
+                  <Link
+                    href={countryPath(id, 'about')}
+                    aria-label={t('hub.aboutAria').replace('{country}', name)}
+                  >
+                    {t('site.about')}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
         </section>
       </div>
     </main>

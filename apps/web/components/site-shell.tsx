@@ -5,11 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect } from 'react';
 import type { ReactNode } from 'react';
 import { useTranslation } from '../i18n/locale';
-import {
-  countryPath,
-  siteCountries,
-  sitePagePaths,
-} from '../lib/site-countries';
+import { countryPath, siteCountries } from '../lib/site-countries';
 import { buildVersion, feedbackUrl } from '../lib/report';
 import { listenForComparisonRenewals } from '../lib/whatif';
 import styles from '../app/site.module.css';
@@ -37,13 +33,13 @@ export function SiteShell({ children }: { children: ReactNode }) {
   const currentCountry = siteCountries.find(
     (country) => country.slug === firstSegment,
   );
-  const policyPage = countryPath(currentCountry?.id ?? 'uk', 'policy');
-  const policyLink = sitePagePaths.includes(policyPage)
-    ? policyPage
-    : countryPath('uk', 'policy');
+  // Without a country, both go to the hub's list of countries' pages.
+  const policyLink = currentCountry
+    ? countryPath(currentCountry.id, 'policy')
+    : '/#country-notes';
   const aboutLink = currentCountry
     ? countryPath(currentCountry.id, 'about')
-    : '/#about';
+    : '/#country-notes';
   const languages = [
     ['zh-CN', t('site.chinese'), t('site.chineseShort')],
     ['en', 'English', 'EN'],

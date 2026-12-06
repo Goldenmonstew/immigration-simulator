@@ -402,6 +402,9 @@ export const en: Record<keyof typeof zhCN, string> = {
   'hub.playGame': 'Life game',
   'hub.calculateAria': '{country}: Start calculator',
   'hub.playGameAria': '{country}: Life game',
+  'hub.countryNotesTitle': 'Policy and method notes by country',
+  'hub.policyAria': '{country}: Policy',
+  'hub.aboutAria': '{country}: About',
   'hub.beforeTitle': 'Before you start',
   'hub.prepare':
     'Have your visa or residence permit dates and travel record ready, along with any income, language, contribution or test details relevant to the country. Only items marked as optional in the questionnaire may be left blank. All other items are required.',
