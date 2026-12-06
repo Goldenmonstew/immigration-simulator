@@ -78,6 +78,7 @@ const ukOnly = [
   'about.reformScope',
   'about.informationGaps',
   'about.sources',
+  'about.sharePrivacy',
 ] as const;
 
 // The result page notes that describe each country's second column.
@@ -191,12 +192,13 @@ describe.each(siteCountries.map((country) => [country.id, country] as const))(
           'about.limits',
           'about.pending',
           'about.localPrivacy',
-          'about.sharePrivacy',
           'about.analyticsPrivacy',
           'about.feedbackIntro',
           'about.feedbackPrivacy',
         ] as const)
           expect(main).toContain(t(key, locale));
+        if (id === 'uk')
+          expect(main).toContain(`<p>${t('about.sharePrivacy', locale)}</p>`);
         if (id !== 'uk') {
           expect(main).toContain(
             t('about.country.title', locale).replace(
@@ -207,6 +209,7 @@ describe.each(siteCountries.map((country) => [country.id, country] as const))(
           for (const key of [
             'about.country.informationGaps',
             'about.country.sources',
+            'about.country.sharePrivacy',
           ] as const)
             expect(main).toContain(t(key, locale));
           // One rule set gets a singular section title.
@@ -240,6 +243,8 @@ describe.each(siteCountries.map((country) => [country.id, country] as const))(
             main.indexOf(t('about.country.informationGaps', locale)),
           );
           expect(main).not.toContain('/uk/');
+          // The share note does not mention a principal applicant.
+          expect(main).not.toMatch(/主申请人|principal applicant/);
         }
         // Countries whose result page shows only the columns that apply to
         // the chosen pathways say so below the cards.

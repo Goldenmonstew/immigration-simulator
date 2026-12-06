@@ -276,6 +276,8 @@ export const zhCN = {
     '政策数字、规则与来源定位来自本项目为这个国家登记的政府文件。核对日期表示这份模型采用的资料截至何时，不是对政府网站的实时同步。',
   'about.country.resultRuleSets':
     '结果页按所选路径显示相应的栏目；规则集不适用于所选路径时，不显示这一栏。',
+  'about.country.sharePrivacy':
+    '分享链接包含参与这次评估的输入。获得链接的人可以读取并载入这些输入，因此只发给你信任的人。',
   'result.print': '打印或保存为 PDF',
   'scenarios.title': '本机保存的情景',
   'scenarios.privacy':

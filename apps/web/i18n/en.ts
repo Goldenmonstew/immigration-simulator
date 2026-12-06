@@ -308,6 +308,8 @@ export const en: Record<keyof typeof zhCN, string> = {
     'Policy figures, rules and source references come from government documents registered in this project for this country. The check date describes the material used by this model; it is not a live feed from government websites.',
   'about.country.resultRuleSets':
     'The result page shows the columns for the pathways you choose. If a rule set does not apply to the chosen pathway, its column is not shown.',
+  'about.country.sharePrivacy':
+    'A share link contains the inputs used in this assessment. Anyone with the link can read and load those inputs, so share it only with people you trust.',
   'result.print': 'Print or save as PDF',
   'scenarios.title': 'Saved scenarios on this device',
   'scenarios.privacy':

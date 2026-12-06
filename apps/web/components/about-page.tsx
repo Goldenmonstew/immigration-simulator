@@ -26,6 +26,7 @@ function aboutText(id: CountryId) {
       outOfScope: undefined,
       informationGaps: 'about.informationGaps',
       sources: 'about.sources',
+      sharePrivacy: 'about.sharePrivacy',
     } as const;
   return {
     columnsTitle: 'about.country.columnsTitle',
@@ -38,6 +39,7 @@ function aboutText(id: CountryId) {
     outOfScope: id === 'us' ? 'us.outOfScope' : undefined,
     informationGaps: 'about.country.informationGaps',
     sources: 'about.country.sources',
+    sharePrivacy: 'about.country.sharePrivacy',
   } as const;
 }
 
@@ -191,7 +193,7 @@ export function AboutPage({
         <section className={site.section} aria-labelledby="about-privacy">
           <h2 id="about-privacy">{t('about.privacyTitle')}</h2>
           <p>{t('about.localPrivacy')}</p>
-          <p>{t('about.sharePrivacy')}</p>
+          <p>{t(text.sharePrivacy)}</p>
           <p>{t('about.analyticsPrivacy')}</p>
         </section>
         <section className={site.section} aria-labelledby="about-feedback">
