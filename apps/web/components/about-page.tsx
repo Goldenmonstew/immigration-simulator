@@ -132,13 +132,9 @@ export function AboutPage({
           ))}
         </div>
         {text.scope && (
-          <p className={`${site.narrow} ${site.afterCards}`}>
-            {t(text.scope)}
-          </p>
+          <p className={`${site.narrow} ${site.afterCards}`}>{t(text.scope)}</p>
         )}
-        {text.outOfScope && (
-          <p className={site.narrow}>{t(text.outOfScope)}</p>
-        )}
+        {text.outOfScope && <p className={site.narrow}>{t(text.outOfScope)}</p>}
         {country.policy.useResultRuleSets && (
           <p className={site.narrow}>{t('about.country.resultRuleSets')}</p>
         )}
@@ -160,20 +156,18 @@ export function AboutPage({
           <ul>
             {displayedRuleSets.map((ruleSet) => (
               <li key={ruleSet.id}>
-                {ruleSetTitle(ruleSet, locale)}
-                {p.colon}
-                <code>{ruleSet.id}</code>
                 {!policyAsOf && (
                   <>
-                    {p.openParen}
-                    {t('policy.asOf')}
-                    {p.colon}
+                    {t('policy.asOf')}{' '}
                     <time dateTime={parameters[ruleSet.id].asOf}>
                       {parameters[ruleSet.id].asOf}
                     </time>
-                    {p.closeParen}
+                    {' · '}
                   </>
                 )}
+                {ruleSetTitle(ruleSet, locale)}
+                {p.colon}
+                <code>{ruleSet.id}</code>
               </li>
             ))}
           </ul>

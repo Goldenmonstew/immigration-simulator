@@ -89,7 +89,7 @@ Fable 在浏览器里验收后，认可首页清单与结果页免责链接改�
 
 ### 1. 做了什么（按 commit 列）
 
-已提交的风险 1–4 修正：
+风险 1–4 修正：
 
 - `7dda5ece` Fix: 别国方法说明页范围段落与卡片之间留出间距（风险 1、建议 1，PROGRESS 3017）。卡片下方的 `<id>.scope` 段落加 `afterCards` 样式（`.body .afterCards { margin-top: 24px }`，与英国页卡片下方 notice 的间距相同）。英国页不出这一段，快照不变。
 - `65a7b140` Fix: 美国方法说明页在范围之后显示排除范围（风险 2、建议 4 后半，PROGRESS 3018）。`us.scope` 之后接 `us.outOfScope`，与美国首页"建模范围"一致；其他国家首页没有排除范围文案，不加。
@@ -98,23 +98,51 @@ Fable 在浏览器里验收后，认可首页清单与结果页免责链接改�
 - `6f434b33` Fix: 只有一个规则集的国家方法说明页小节标题用单数说法（风险 3 第三点，PROGRESS 3021）。新键 `about.country.columnTitle`；日本、爱尔兰、马来西亚仍用复数标题，英国仍用原键（快照不变）。
 - `27ef48b4` Fix: 别国方法说明页的分享隐私说明不再提主申请人（风险 4，PROGRESS 3022）。别国改用新键 `about.country.sharePrivacy`；英国仍用 `about.sharePrivacy` 原文（快照不变）。
 
-本轮剩下的三处修正（由统筹审 diff、跑门禁后提交）：
+`4a0513ef` Fix: 三国首页逐个规则集核对日期、首页清单间距与 11 国首页免责链（PROGRESS 3023–3025）。实现者改了可写的文件，各国首页部分由统筹按下面的写法补齐，跑完门禁后一并提交：
 
-- 三国首页核对日期逐个写出（PROGRESS 3023）。`components/policy-status.tsx` 的 `PolicyStatus` 加可选参数 `ruleSetDates`。传入且所显示规则集的 `asOf` 不同时，每个规则集写一段"规则集标题（政策核对截至：日期）"（英文 "Title (Policy checked as of: date)"）：标题用 `ruleSetTitle`，日期取 `country.policy.parameters[ruleSet.id].asOf`，括号与冒号用 `punct`，与方法说明页的写法相同；日期相同或不传参数时仍是原来的单行"政策核对截至 日期"。只有日本、爱尔兰、马来西亚首页传这个参数；结果页（`result-view.tsx`）、情景对比页（`whatif-lab.tsx`）、英国与其余 8 国首页不传，渲染不变。
+- 三国首页核对日期逐个写出（PROGRESS 3023；参数与写法已在第 2 轮审核后改掉，见"审核修正（review208-2）"）。`components/policy-status.tsx` 的 `PolicyStatus` 加可选参数 `ruleSetDates`。传入且所显示规则集的 `asOf` 不同时，每个规则集写一段"规则集标题（政策核对截至：日期）"（英文 "Title (Policy checked as of: date)"）：标题用 `ruleSetTitle`，日期取 `country.policy.parameters[ruleSet.id].asOf`，括号与冒号用 `punct`，与方法说明页的写法相同；日期相同或不传参数时仍是原来的单行"政策核对截至 日期"。只有日本、爱尔兰、马来西亚首页传这个参数；结果页（`result-view.tsx`）、情景对比页（`whatif-lab.tsx`）、英国与其余 8 国首页不传，渲染不变。
 - 首页清单间距（PROGRESS 3024）。`app/hub-content.tsx` 的 `#country-notes` 清单 `ul` 加 `className={styles.countryNotes}`；`app/site.module.css` 加 `.countryNotes li + li { margin-top: 8px; }`，只作用于这份清单。
 - 11 国首页免责说明链到方法说明页（PROGRESS 3025）。英国以外 11 国首页的 `home.disclaimer` 段落末尾与英国首页一样加 `{' '}<Link href={countryPath('<id>', 'about')}>{t('about.link')}</Link>`。
 - 测试（`test/country-about-pages.test.tsx`）：12 国 × 中英文渲染首页，取顶部 `PolicyStatus` 一节：日本、爱尔兰、马来西亚先断言两个规则集日期不同，再断言没有单行写法、每个规则集一段"标题（政策核对截至：日期）"、共两个 `<time>`；英国（日期取 `policyAsOf`）与其余 8 国（取第一个规则集的 `asOf`）断言单行且只有一个 `<time>`。日期都从参数读取，没有日期字面量。12 国免责说明段落断言为"`home.disclaimer` + 指向 `/<country>/about` 的 `about.link` 链接"。首页中英文断言清单 `ul` 带 `countryNotes` 类、样式表有 `.countryNotes li + li` 规则。
 
 ### 2. 怎么验证的（命令与结果）
 
-- 风险 1–4 的六个提交各自附了测试（见 PROGRESS 3017–3022），提交时由当时的实现者跑门禁并通过 git hook；本轮没有重跑。
-- 本轮三处修正没有构建、没有运行测试，门禁由统筹运行。
+- 风险 1–4 的六个提交各自附了测试（见 PROGRESS 3017–3022），提交时由当时的实现者跑门禁并通过 git hook。
+- `4a0513ef` 提交前，统筹在工作目录根跑完整门禁：lint、typecheck、test、web build 退出码均为 0，网页测试 4,895 项全部通过。
 
 ### 3. 没做或没验证的
 
-- 本轮可写的文件不含各国首页（`app/<slug>/<slug>-content.tsx`），所以第 1 项在日本、爱尔兰、马来西亚首页传入 `ruleSetDates`、第 3 项在 11 国首页加链接这两处改动由统筹按上面的写法补上；补上之前，新增的首页测试会失败。
-- 没有在浏览器里看三国首页逐项日期与首页清单间距的排版，视觉验收留给统筹。
+- 三国首页逐项日期与首页清单间距的排版，视觉验收由统筹在浏览器里做。
 
 ### 4. 发现与建议（范围外，没实现）
 
 - 无新增。
+
+## 审核修正（review208-2）
+
+第 2 轮审核结论为通过，提了风险 1–3 与建议 1–3。本轮按统筹决定处理风险 1–3 与建议 1、3；建议 2 不改。没有新增政策数字、日期、来源或文案键。
+
+### 1. 做了什么
+
+- 核对日期一律按显示的规则集判断（风险 1、2，PROGRESS 3026）。`components/policy-status.tsx` 的 `PolicyStatus` 去掉 `ruleSetDates` 参数，总是按本页显示的规则集 `resultRuleSets(country.policy, result)` 判断（有结果时按结果，没有时就是 `displayedRuleSets`，与下方徽标同一组规则集）：这些规则集的 `asOf` 相同时仍是原来的单行（日期取传入的 `asOf`），不同时逐个写出。只显示一个规则集（或没有）时不读取 `parameters`。于是日本、爱尔兰、马来西亚的首页、结果页、情景对比页口径一致；日本结果只按所选路径显示一栏时为单行。三国首页（`app/japan/japan-content.tsx`、`app/ireland/ireland-content.tsx`、`app/malaysia/malaysia-content.tsx`）去掉 `ruleSetDates` 属性。英国与其余 8 国的规则集只有一个或日期相同，渲染与 origin/main 相同。
+- 不再出现相邻括号（建议 1，PROGRESS 3027）。逐个写出时，`PolicyStatus` 每段写成"政策核对截至 日期 · 规则集标题"（英文 "Policy checked as of date · title"）；方法说明页来源清单每项写成"政策核对截至 日期 · 规则集标题：`id`"。原来的"标题（政策核对截至：日期）"在爱尔兰、马来西亚以括号结尾的标题后面会出现"）（"或 ") ("。单行写法不变，英国页快照不变。
+- 测试（`test/country-about-pages.test.tsx`）：
+  - 三国首页中英文：先断言两个规则集日期不同，再断言没有单行写法、每个规则集一段"日期 · 标题"、这一节不出现"）（"或 ") ("、共两个 `<time>`。英国与其余 8 国首页断言规则集日期相同、单行且只有一个 `<time>`。
+  - 三国结果页与情景对比页：直接渲染 `PolicyStatus` 并传入该国的结果（每个显示的规则集一栏），中英文断言与首页相同的逐个写法；日本结果只有第一栏或没有栏目时断言单行。
+  - 方法说明页：日期不同的国家，来源清单每项按"政策核对截至 日期 · 标题：`id`"断言，来源一节不出现相邻括号。
+  - 日期都从参数读取，没有日期字面量。
+- 报告（风险 3、建议 3）："审核修正（review208-1）"一节改为最终状态，补记 `4a0513ef` 与门禁结果。
+
+### 2. 怎么验证的
+
+- 实现者没有构建、没有运行测试；门禁由统筹在提交前运行。
+- 代码里确认：`PolicyStatus` 的调用点只剩 `country`、`asOf`、`result` 三个参数，全库没有其他地方用 `ruleSetDates`；只有日本带 `useResultRuleSets`，所以爱尔兰、马来西亚的结果页与情景对比页总是显示两个规则集。
+
+### 3. 没做或没验证的
+
+- 建议 2（日本方法说明页第二张卡片两段结果页说明的收尾重复）不改：卡片原样复用结果页已在用的说明，改写就要新写政策描述。
+- 没有在浏览器里看三国首页、结果页、情景对比页与方法说明页的新写法，视觉验收留给统筹。
+
+### 4. 发现与建议（范围外，没实现）
+
+- `test/rule-set-columns.test.tsx` 用模拟数据给英国加了一个核对日期更晚的未来版本规则集，与现行规则同时显示；在这个模拟里，英国结果页、情景对比页与首页顶部也会逐个写出两个日期（与方法说明页已有的做法一致），该测试只断言较晚的日期出现，写法上仍应通过。以后英国真的出现这种版本时，顶部会变成两行。

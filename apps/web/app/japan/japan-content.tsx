@@ -17,7 +17,6 @@ export default function JapanContent() {
       <PolicyStatus
         country={japanModule}
         asOf={policy.parameters[policy.displayedRuleSets[0].id].asOf}
-        ruleSetDates
       />
       <div className={styles.homeHero}>
         <div className={styles.narrow}>

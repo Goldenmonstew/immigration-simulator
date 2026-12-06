@@ -3,12 +3,13 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, test, vi } from 'vitest';
 import type { Metadata } from 'next';
 import type { ComponentType } from 'react';
-import { ruleSetStatusText } from '../components/policy-status';
+import type { CountryResult } from '@uk-immigration/engine';
+import { PolicyStatus, ruleSetStatusText } from '../components/policy-status';
 import { SiteShell } from '../components/site-shell';
 import { t, type TranslationKey } from '../i18n';
 import { LocaleContext } from '../i18n/locale';
 import { punct } from '../i18n/punctuation';
-import type { CountryPolicy } from '../lib/policy';
+import type { CountryPolicy, PolicyRuleSet } from '../lib/policy';
 import { policyAsOf, ruleSetTitle } from '../lib/policy';
 import {
   countryPath,
@@ -102,6 +103,35 @@ const secondColumnNotes: Partial<Record<CountryId, TranslationKey[]>> = {
   my: ['my.result.amendmentNotice'],
 };
 
+// Two brackets side by side, as when a check date in brackets followed a
+// rule set title ending in a bracket.
+const adjacentBrackets = /）（|\) \(/;
+
+// The one-line check date, and the line for each rule set when the rule sets
+// shown were checked on different dates.
+function singleLine(locale: 'zh-CN' | 'en', asOf: string) {
+  return `<p>${t('policy.asOf', locale)} <time dateTime="${asOf}">${asOf}</time></p>`;
+}
+function ruleSetLines(
+  policy: CountryPolicy,
+  ruleSets: PolicyRuleSet[],
+  locale: 'zh-CN' | 'en',
+) {
+  return ruleSets.map((ruleSet) => {
+    const asOf = policy.parameters[ruleSet.id].asOf;
+    return `<p>${t('policy.asOf', locale)} <time dateTime="${asOf}">${asOf}</time> · ${ruleSetTitle(ruleSet, locale)}</p>`;
+  });
+}
+
+// The policy check section at the top of home, result and What-if pages.
+function policyStatus(html: string, locale: 'zh-CN' | 'en') {
+  const start = html.indexOf(
+    `<section class="${site.policy}" aria-label="${t('policy.asOf', locale)}">`,
+  );
+  expect(start).toBeGreaterThan(-1);
+  return html.slice(start, html.indexOf('</section>', start));
+}
+
 function render(path: string, Page: ComponentType, locale: 'zh-CN' | 'en') {
   pathname.value = path;
   return renderToStaticMarkup(
@@ -188,12 +218,16 @@ describe.each(siteCountries.map((country) => [country.id, country] as const))(
           );
           expect(main.split('<time ')).toHaveLength(2);
         } else {
+          // Each rule set as "check date · title: id".
           expect(main).not.toContain(asOfLine);
           policy.displayedRuleSets.forEach((ruleSet, index) =>
             expect(main).toContain(
-              `<code>${ruleSet.id}</code>${p.openParen}${t('policy.asOf', locale)}${p.colon}<time dateTime="${asOfs[index]}">${asOfs[index]}</time>${p.closeParen}</li>`,
+              `<li>${t('policy.asOf', locale)} <time dateTime="${asOfs[index]}">${asOfs[index]}</time> · ${ruleSetTitle(ruleSet, locale)}${p.colon}<code>${ruleSet.id}</code></li>`,
             ),
           );
+          expect(
+            main.match(/<h2 id="about-sources"[\s\S]*?<\/ul>/)![0],
+          ).not.toMatch(adjacentBrackets);
         }
         expect(main).toContain(
           `href="${policyPath}">${t('about.policyLink', locale)}</a>`,
@@ -385,8 +419,8 @@ const homes: Record<CountryId, ComponentType> = {
   my: MalaysiaHome,
 };
 
-// Countries whose home page lists each rule set's check date.
-const eachDateHomes: CountryId[] = ['jp', 'ie', 'my'];
+// Countries whose displayed rule sets were checked on different dates.
+const eachDateCountries: CountryId[] = ['jp', 'ie', 'my'];
 
 describe.each(siteCountries.map((country) => [country.id] as const))(
   '%s home page',
@@ -397,31 +431,29 @@ describe.each(siteCountries.map((country) => [country.id] as const))(
       'shows the policy check date and links the disclaimer to the about page in %s',
       (locale) => {
         const html = render(countryPath(id), homes[id], locale);
-        const start = html.indexOf(
-          `<section class="${site.policy}" aria-label="${t('policy.asOf', locale)}">`,
-        );
-        expect(start).toBeGreaterThan(-1);
-        const status = html.slice(start, html.indexOf('</section>', start));
-        const singleLine = `<p>${t('policy.asOf', locale)} <time `;
+        const status = policyStatus(html, locale);
         const asOfs = policy.displayedRuleSets.map(
           (ruleSet) => policy.parameters[ruleSet.id].asOf,
         );
-        if (eachDateHomes.includes(id)) {
-          // Each rule set with its own date, written as on the about page.
+        if (eachDateCountries.includes(id)) {
+          // Each rule set as "check date · title", with no brackets side
+          // by side.
           expect(new Set(asOfs).size).toBe(asOfs.length);
-          expect(status).not.toContain(singleLine);
-          const p = punct(locale);
-          policy.displayedRuleSets.forEach((ruleSet, index) =>
-            expect(status).toContain(
-              `<p>${ruleSetTitle(ruleSet, locale)}${p.openParen}${t('policy.asOf', locale)}${p.colon}<time dateTime="${asOfs[index]}">${asOfs[index]}</time>${p.closeParen}</p>`,
-            ),
-          );
+          // The single line ends with the date; each rule set line ends with its title.
+          expect(status).not.toContain('</time></p>');
+          for (const line of ruleSetLines(
+            policy,
+            policy.displayedRuleSets,
+            locale,
+          ))
+            expect(status).toContain(line);
+          expect(status).not.toMatch(adjacentBrackets);
           expect(status.split('<time ')).toHaveLength(asOfs.length + 1);
         } else {
           // One line, as before.
-          const asOf = id === 'uk' ? policyAsOf : asOfs[0];
+          expect(new Set(asOfs).size).toBe(1);
           expect(status).toContain(
-            `${singleLine}dateTime="${asOf}">${asOf}</time></p>`,
+            singleLine(locale, id === 'uk' ? policyAsOf : asOfs[0]),
           );
           expect(status.split('<time ')).toHaveLength(2);
         }
@@ -430,6 +462,75 @@ describe.each(siteCountries.map((country) => [country.id] as const))(
         );
       },
     );
+  },
+);
+
+// The result and What-if pages pass their result to the policy check
+// section, which follows the rule sets that result shows.
+function renderStatus(
+  policy: CountryPolicy,
+  columns: PolicyRuleSet[],
+  policyAsOf: string,
+  locale: 'zh-CN' | 'en',
+) {
+  const result: CountryResult = {
+    policyAsOf,
+    columns: columns.map(({ id }) => ({ id, title: id, pathways: [] })),
+  };
+  return policyStatus(
+    renderToStaticMarkup(
+      <LocaleContext value={{ locale, setLocale: () => {} }}>
+        <PolicyStatus country={{ policy }} asOf={policyAsOf} result={result} />
+      </LocaleContext>,
+    ),
+    locale,
+  );
+}
+
+describe.each(eachDateCountries.map((id) => [id] as const))(
+  '%s result and What-if pages',
+  (id) => {
+    const { policy } = pages[id];
+    const [first] = policy.displayedRuleSets;
+    const firstAsOf = policy.parameters[first.id].asOf;
+
+    test.each(['zh-CN', 'en'] as const)(
+      'show each rule set check date like the home page in %s',
+      (locale) => {
+        const status = renderStatus(
+          policy,
+          policy.displayedRuleSets,
+          firstAsOf,
+          locale,
+        );
+        // The single line ends with the date; each rule set line ends with its title.
+        expect(status).not.toContain('</time></p>');
+        for (const line of ruleSetLines(
+          policy,
+          policy.displayedRuleSets,
+          locale,
+        ))
+          expect(status).toContain(line);
+        expect(status).not.toMatch(adjacentBrackets);
+        expect(status.split('<time ')).toHaveLength(
+          policy.displayedRuleSets.length + 1,
+        );
+      },
+    );
+
+    // Japan shows only the columns of the chosen pathways; with one column
+    // there is one rule set and one check date.
+    if (id === 'jp')
+      test.each(['zh-CN', 'en'] as const)(
+        'show one line when the result shows one rule set in %s',
+        (locale) => {
+          for (const columns of [[first], []]) {
+            const status = renderStatus(policy, columns, firstAsOf, locale);
+            expect(status).toContain(singleLine(locale, firstAsOf));
+            expect(status.split('<time ')).toHaveLength(2);
+          }
+        },
+      );
   },
 );
 
