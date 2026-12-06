@@ -11,8 +11,9 @@ import { countryPath, type CountryId } from '../lib/site-countries';
 import site from '../app/site.module.css';
 import styles from '../app/uk/policy/policy.module.css';
 
-// The UK keeps its own wording, which names UK rules; other countries use
-// wording about the site's method and their own scope text.
+// The UK keeps its own wording, which names UK rules and gives each card its
+// own scope; other countries use wording about the site's method and show
+// their one scope text once, below the cards.
 function aboutText(id: CountryId) {
   if (id === 'uk')
     return {
@@ -21,16 +22,17 @@ function aboutText(id: CountryId) {
       ANNOUNCED: 'about.reforms',
       lawScope: 'about.currentLawScope',
       announcedScope: 'about.reformScope',
+      scope: undefined,
       informationGaps: 'about.informationGaps',
       sources: 'about.sources',
     } as const;
-  const scope = `${id}.scope` as TranslationKey;
   return {
     columnsTitle: 'about.country.columnsTitle',
     LAW: 'about.country.law',
     ANNOUNCED: 'about.country.announced',
-    lawScope: scope,
-    announcedScope: scope,
+    lawScope: undefined,
+    announcedScope: undefined,
+    scope: `${id}.scope` as TranslationKey,
     informationGaps: 'about.country.informationGaps',
     sources: 'about.country.sources',
   } as const;
@@ -83,14 +85,19 @@ export function AboutPage({
                 </p>
               )}
               <p>{t(text[ruleSet.kind])}</p>
-              <p>
-                {t(
-                  ruleSet.kind === 'LAW' ? text.lawScope : text.announcedScope,
-                )}
-              </p>
+              {text.lawScope && (
+                <p>
+                  {t(
+                    ruleSet.kind === 'LAW'
+                      ? text.lawScope
+                      : text.announcedScope,
+                  )}
+                </p>
+              )}
             </article>
           ))}
         </div>
+        {text.scope && <p className={site.narrow}>{t(text.scope)}</p>}
         <p className={`${site.notice} ${site.narrow}`}>
           {t(text.informationGaps)}
         </p>

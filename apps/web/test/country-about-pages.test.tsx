@@ -138,7 +138,9 @@ describe.each(siteCountries.map((country) => [country.id, country] as const))(
                 locale,
               ),
             );
-            expect(card).toContain(t(`${id}.scope` as TranslationKey, locale));
+            expect(card).not.toContain(
+              t(`${id}.scope` as TranslationKey, locale),
+            );
           }
           expect(main).toContain(`<code>${ruleSet.id}</code>`);
         });
@@ -178,6 +180,15 @@ describe.each(siteCountries.map((country) => [country.id, country] as const))(
           ] as const)
             expect(main).toContain(t(key, locale));
           for (const key of ukOnly) expect(main).not.toContain(t(key, locale));
+          // The scope text appears once, after the cards and before the
+          // information gaps note.
+          const scope = t(`${id}.scope` as TranslationKey, locale);
+          expect(main.split(scope)).toHaveLength(2);
+          const scopeAt = main.indexOf(scope);
+          expect(scopeAt).toBeGreaterThan(main.lastIndexOf('</article>'));
+          expect(scopeAt).toBeLessThan(
+            main.indexOf(t('about.country.informationGaps', locale)),
+          );
           expect(main).not.toContain('/uk/');
         }
         // The header and footer point to this country's pages.
@@ -233,5 +244,23 @@ describe.each(siteCountries.map((country) => [country.id, country] as const))(
       });
       expect(description).toContain(name);
     });
+  },
+);
+
+// Japan, Ireland and Malaysia show two rule sets that share one scope text.
+describe.each(['jp', 'ie', 'my'] as const)(
+  '%s about page with two rule sets',
+  (id) => {
+    const { page, policy } = pages[id];
+    test.each(['zh-CN', 'en'] as const)(
+      'shows the scope text once in %s',
+      (locale) => {
+        expect(policy.displayedRuleSets).toHaveLength(2);
+        const main = render(countryPath(id, 'about'), page.default, locale);
+        expect(
+          main.split(t(`${id}.scope` as TranslationKey, locale)),
+        ).toHaveLength(2);
+      },
+    );
   },
 );
