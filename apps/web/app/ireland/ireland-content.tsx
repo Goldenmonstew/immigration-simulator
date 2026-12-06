@@ -57,7 +57,10 @@ export default function IrelandContent() {
         </section>
         <section className={styles.section}>
           <h2>{t('home.disclaimerTitle')}</h2>
-          <p>{t('home.disclaimer')}</p>
+          <p>
+            {t('home.disclaimer')}{' '}
+            <Link href={countryPath('ie', 'about')}>{t('about.link')}</Link>
+          </p>
         </section>
       </div>
     </main>

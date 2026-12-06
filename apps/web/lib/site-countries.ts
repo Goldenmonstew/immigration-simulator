@@ -37,9 +37,9 @@ export function countryPath(
   return '/' + [slug, sub.replace(/^\/+/, '')].filter(Boolean).join('/');
 }
 
-const calculatorPages = ['', 'simulate', 'result', 'whatif', 'policy'];
+const calculatorPages = ['', 'simulate', 'result', 'whatif', 'policy', 'about'];
 const pagesByCountry: Partial<Record<CountryId, string[]>> = {
-  uk: [...calculatorPages, 'about', 'game'],
+  uk: [...calculatorPages, 'game'],
   es: [...calculatorPages, 'game'],
   au: [...calculatorPages, 'game'],
   ie: [...calculatorPages, 'game'],

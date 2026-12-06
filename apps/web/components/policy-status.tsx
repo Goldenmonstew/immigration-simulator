@@ -5,6 +5,7 @@ import { t as translate } from '../i18n';
 import { useTranslation } from '../i18n/locale';
 import {
   resultRuleSets,
+  ruleSetTitle,
   type CountryPolicy,
   type PolicyRuleSet,
 } from '../lib/policy';
@@ -33,14 +34,34 @@ export function PolicyStatus({
   asOf: string;
   result?: CountryResult;
 }) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
+  const { parameters } = country.policy;
+  const ruleSets = resultRuleSets(country.policy, result);
+  // Rule sets shown here that were checked on different dates each show
+  // their own date, as the about page does.
+  const eachDate =
+    ruleSets.length > 1 &&
+    new Set(ruleSets.map((ruleSet) => parameters[ruleSet.id].asOf)).size > 1;
   return (
     <section className={styles.policy} aria-label={t('policy.asOf')}>
-      <p>
-        {t('policy.asOf')} <time dateTime={asOf}>{asOf}</time>
-      </p>
+      {eachDate ? (
+        ruleSets.map((ruleSet) => (
+          <p key={ruleSet.id}>
+            {t('policy.asOf')}{' '}
+            <time dateTime={parameters[ruleSet.id].asOf}>
+              {parameters[ruleSet.id].asOf}
+            </time>
+            {' · '}
+            {ruleSetTitle(ruleSet, locale)}
+          </p>
+        ))
+      ) : (
+        <p>
+          {t('policy.asOf')} <time dateTime={asOf}>{asOf}</time>
+        </p>
+      )}
       <div className={styles.badges}>
-        {resultRuleSets(country.policy, result).map((ruleSet) => (
+        {ruleSets.map((ruleSet) => (
           <span
             key={ruleSet.id}
             className={`${styles.badge} ${ruleSet.kind === 'ANNOUNCED' ? styles.announced : ''}`}

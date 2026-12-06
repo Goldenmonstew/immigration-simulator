@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { RULES, RULE_SETS } from '@uk-immigration/engine';
 import {
   currentLaw2026_11,
@@ -19,6 +19,8 @@ import { australiaModule } from '../lib/australia-module';
 import { japanModule } from '../lib/japan-module';
 import { sourceUrls } from '../lib/sources';
 import { ukModule } from '../lib/uk-module';
+
+vi.mock('next/navigation', () => ({ usePathname: () => '/uk/policy' }));
 
 const parameterSets = [currentLaw2026_11, earnedSettlement2026_11];
 const render = (locale: 'zh-CN' | 'en' = 'zh-CN') =>

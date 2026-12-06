@@ -293,6 +293,23 @@ export const en: Record<keyof typeof zhCN, string> = {
   'about.feedbackLink': 'Give feedback on GitHub',
   'about.feedbackPrivacy':
     'GitHub issues are public. Do not post share links, personal information or document details.',
+  'about.country.title': '{country}: how this simulator works',
+  'about.country.description':
+    'How the {country} simulator works: the result columns, sources and policy check date, what pending details mean, and how your inputs are stored.',
+  'about.country.columnsTitle': 'Understanding the result columns',
+  'about.country.columnTitle': 'Understanding the result column',
+  'about.country.law':
+    'This column uses the government documents registered in this project for this rule set to assess potentially relevant conditions on the simulation date.',
+  'about.country.announced':
+    'This column uses government documents that have been published but are not in force. This does not mean the provisions have taken effect or will necessarily take this form.',
+  'about.country.informationGaps':
+    'Missing required inputs may produce an undetermined result. Unresolved policy details may also leave a rule UNKNOWN. Read the outcome and rule details together; unknown does not mean met or not met.',
+  'about.country.sources':
+    'Policy figures, rules and source references come from government documents registered in this project for this country. The check date describes the material used by this model; it is not a live feed from government websites.',
+  'about.country.resultRuleSets':
+    'The result page shows the columns for the pathways you choose. If a rule set does not apply to the chosen pathway, its column is not shown.',
+  'about.country.sharePrivacy':
+    'A share link contains the inputs used in this assessment. Anyone with the link can read and load those inputs, so share it only with people you trust.',
   'result.print': 'Print or save as PDF',
   'scenarios.title': 'Saved scenarios on this device',
   'scenarios.privacy':
@@ -390,6 +407,9 @@ export const en: Record<keyof typeof zhCN, string> = {
   'hub.playGame': 'Life game',
   'hub.calculateAria': '{country}: Start calculator',
   'hub.playGameAria': '{country}: Life game',
+  'hub.countryNotesTitle': 'Policy and method notes by country',
+  'hub.policyAria': '{country}: Policy',
+  'hub.aboutAria': '{country}: About',
   'hub.beforeTitle': 'Before you start',
   'hub.prepare':
     'Have your visa or residence permit dates and travel record ready, along with any income, language, contribution or test details relevant to the country. Only items marked as optional in the questionnaire may be left blank. All other items are required.',

@@ -397,6 +397,10 @@
   background: #ebd8b5;
   color: #2b2118;
 }
+/* Room between the home page's country links for tapping on a phone. */
+.countryNotes li + li {
+  margin-top: 8px;
+}
 .notice {
   border-left: 5px solid #1d70b8;
   padding: 16px 20px;
@@ -405,6 +409,10 @@
 /* Outranks the .body p margin reset when the notice follows a button or card. */
 .body .notice {
   margin: 24px 0;
+}
+/* Text right below a row of cards, spaced like a notice there. */
+.body .afterCards {
+  margin-top: 24px;
 }
 .notice p:last-child {
   margin-bottom: 0;

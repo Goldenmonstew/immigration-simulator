@@ -13,7 +13,11 @@ import { LocaleContext } from '../i18n/locale';
 import { routeGroupNames } from '../i18n/routes';
 import { policyAsOf } from '../lib/policy';
 import { mockResults } from '../lib/mock-results';
-import { countryPath, siteCountries } from '../lib/site-countries';
+import {
+  countryPath,
+  siteCountries,
+  sitePagePaths,
+} from '../lib/site-countries';
 import { sourceUrls } from '../lib/sources';
 import { createDraft, runSimulation } from '../lib/questionnaire';
 
@@ -48,15 +52,32 @@ test.each(['zh-CN', 'en'] as const)(
       expect(html).toContain(t(key, locale));
     }
     expect(html).not.toContain(t('site.allCountries', locale));
-    // Outside the UK pages the method link goes to the hub's usage section.
-    expect(html.match(/<a href="\/#about">/g)).toHaveLength(2);
-    expect(html).not.toContain(
-      `href="/uk/about">${t('site.about', locale)}</a>`,
+    // Without a country, the header and footer policy and method links go to
+    // the hub's list of every country's pages.
+    expect(html.match(/<a href="\/#country-notes">/g)).toHaveLength(4);
+    expect(html).not.toMatch(/<a href="\/uk\/(policy|about)">/);
+    expect(html).not.toContain(t('about.link', locale));
+    const about = html.match(/<section id="about"[\s\S]*?<\/section>/)![0];
+    expect(about).toContain(
+      `<h3 id="country-notes">${t('hub.countryNotesTitle', locale)}</h3>`,
     );
-    expect(html).toContain('<section id="about"');
-    expect(html).toContain(
-      `<a href="/uk/about">${t('about.link', locale)}</a>`,
-    );
+    const items = about.match(/<li>[\s\S]*?<\/li>/g)!;
+    expect(items).toHaveLength(siteCountries.length);
+    siteCountries.forEach(({ id, nameKey }, index) => {
+      const name = t(nameKey, locale);
+      const links = [
+        ['policy', 'hub.policyAria', 'site.policy'],
+        ['about', 'hub.aboutAria', 'site.about'],
+      ] as const;
+      expect(items[index].startsWith(`<li>${name}`)).toBe(true);
+      for (const [page, aria, label] of links) {
+        const path = countryPath(id, page);
+        expect(sitePagePaths).toContain(path);
+        expect(items[index]).toContain(
+          `<a aria-label="${t(aria, locale).replace('{country}', name)}" href="${path}">${t(label, locale)}</a>`,
+        );
+      }
+    });
     if (locale === 'zh-CN') {
       expect(html).toContain(t('hub.disclaimerEnglish', locale));
     } else {

@@ -1,5 +1,9 @@
 import { expect, test } from '@playwright/test';
-import { countryPath, sitePagePaths } from '../../web/lib/site-countries';
+import {
+  countryPath,
+  siteCountries,
+  sitePagePaths,
+} from '../../web/lib/site-countries';
 import { completedDraft as draft } from './helpers';
 
 test(
@@ -39,7 +43,10 @@ test(
   },
 );
 
-for (const path of ['/uk/policy', '/uk/about']) {
+for (const path of siteCountries.flatMap(({ id }) => [
+  countryPath(id, 'policy'),
+  countryPath(id, 'about'),
+])) {
   test(`${path} renders`, async ({ page }) => {
     await page.goto(path);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
