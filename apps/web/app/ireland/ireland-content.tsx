@@ -17,6 +17,7 @@ export default function IrelandContent() {
       <PolicyStatus
         country={irelandModule}
         asOf={policy.parameters[policy.displayedRuleSets[0].id].asOf}
+        ruleSetDates
       />
       <div className={styles.homeHero}>
         <div className={styles.narrow}>
@@ -57,7 +58,10 @@ export default function IrelandContent() {
         </section>
         <section className={styles.section}>
           <h2>{t('home.disclaimerTitle')}</h2>
-          <p>{t('home.disclaimer')}</p>
+          <p>
+            {t('home.disclaimer')}{' '}
+            <Link href={countryPath('ie', 'about')}>{t('about.link')}</Link>
+          </p>
         </section>
       </div>
     </main>

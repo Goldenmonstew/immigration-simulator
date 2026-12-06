@@ -108,7 +108,7 @@ export default function HubContent() {
             </p>
           )}
           <h3 id="country-notes">{t('hub.countryNotesTitle')}</h3>
-          <ul>
+          <ul className={styles.countryNotes}>
             {siteCountries.map(({ id, nameKey }) => {
               const name = t(nameKey);
               return (

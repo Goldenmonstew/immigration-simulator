@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, test, vi } from 'vitest';
 import type { Metadata } from 'next';
@@ -8,7 +9,7 @@ import { t, type TranslationKey } from '../i18n';
 import { LocaleContext } from '../i18n/locale';
 import { punct } from '../i18n/punctuation';
 import type { CountryPolicy } from '../lib/policy';
-import { ruleSetTitle } from '../lib/policy';
+import { policyAsOf, ruleSetTitle } from '../lib/policy';
 import {
   countryPath,
   siteCountries,
@@ -32,6 +33,19 @@ import * as jp from '../app/japan/about/page';
 import * as de from '../app/germany/about/page';
 import * as my from '../app/malaysia/about/page';
 import UkAboutPage from '../app/uk/about/page';
+import HubPage from '../app/page';
+import UkHome from '../app/uk/page';
+import AustraliaHome from '../app/australia/page';
+import NewZealandHome from '../app/new-zealand/page';
+import CanadaHome from '../app/canada/page';
+import UnitedStatesHome from '../app/united-states/page';
+import SpainHome from '../app/spain/page';
+import GreeceHome from '../app/greece/page';
+import IrelandHome from '../app/ireland/page';
+import PortugalHome from '../app/portugal/page';
+import JapanHome from '../app/japan/page';
+import GermanyHome from '../app/germany/page';
+import MalaysiaHome from '../app/malaysia/page';
 import { PolicyPage } from '../components/policy-page';
 import { australiaModule } from '../lib/australia-module';
 import { canadaModule } from '../lib/canada-module';
@@ -353,5 +367,81 @@ describe.each(['jp', 'ie', 'my'] as const)(
         expect(main.split('<time ')).toHaveLength(3);
       },
     );
+  },
+);
+
+const homes: Record<CountryId, ComponentType> = {
+  uk: UkHome,
+  au: AustraliaHome,
+  nz: NewZealandHome,
+  ca: CanadaHome,
+  us: UnitedStatesHome,
+  es: SpainHome,
+  gr: GreeceHome,
+  ie: IrelandHome,
+  pt: PortugalHome,
+  jp: JapanHome,
+  de: GermanyHome,
+  my: MalaysiaHome,
+};
+
+// Countries whose home page lists each rule set's check date.
+const eachDateHomes: CountryId[] = ['jp', 'ie', 'my'];
+
+describe.each(siteCountries.map((country) => [country.id] as const))(
+  '%s home page',
+  (id) => {
+    const { policy } = pages[id];
+
+    test.each(['zh-CN', 'en'] as const)(
+      'shows the policy check date and links the disclaimer to the about page in %s',
+      (locale) => {
+        const html = render(countryPath(id), homes[id], locale);
+        const start = html.indexOf(
+          `<section class="${site.policy}" aria-label="${t('policy.asOf', locale)}">`,
+        );
+        expect(start).toBeGreaterThan(-1);
+        const status = html.slice(start, html.indexOf('</section>', start));
+        const singleLine = `<p>${t('policy.asOf', locale)} <time `;
+        const asOfs = policy.displayedRuleSets.map(
+          (ruleSet) => policy.parameters[ruleSet.id].asOf,
+        );
+        if (eachDateHomes.includes(id)) {
+          // Each rule set with its own date, written as on the about page.
+          expect(new Set(asOfs).size).toBe(asOfs.length);
+          expect(status).not.toContain(singleLine);
+          const p = punct(locale);
+          policy.displayedRuleSets.forEach((ruleSet, index) =>
+            expect(status).toContain(
+              `<p>${ruleSetTitle(ruleSet, locale)}${p.openParen}${t('policy.asOf', locale)}${p.colon}<time dateTime="${asOfs[index]}">${asOfs[index]}</time>${p.closeParen}</p>`,
+            ),
+          );
+          expect(status.split('<time ')).toHaveLength(asOfs.length + 1);
+        } else {
+          // One line, as before.
+          const asOf = id === 'uk' ? policyAsOf : asOfs[0];
+          expect(status).toContain(
+            `${singleLine}dateTime="${asOf}">${asOf}</time></p>`,
+          );
+          expect(status.split('<time ')).toHaveLength(2);
+        }
+        expect(html).toContain(
+          `<p>${t('home.disclaimer', locale)} <a href="${countryPath(id, 'about')}">${t('about.link', locale)}</a></p>`,
+        );
+      },
+    );
+  },
+);
+
+test.each(['zh-CN', 'en'] as const)(
+  'the hub country notes list is spaced for tapping in %s',
+  (locale) => {
+    const html = render('/', HubPage, locale);
+    expect(html).toContain(
+      `<h3 id="country-notes">${t('hub.countryNotesTitle', locale)}</h3><ul class="${site.countryNotes}">`,
+    );
+    expect(
+      readFileSync(new URL('../app/site.module.css', import.meta.url), 'utf8'),
+    ).toContain('.countryNotes li + li {');
   },
 );

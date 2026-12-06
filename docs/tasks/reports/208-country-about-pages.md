@@ -81,4 +81,40 @@ Fable 在浏览器里验收后，认可首页清单与结果页免责链接改�
 
 ### 4. 发现与建议（范围外，没实现）
 
-- 日本、爱尔兰、马来西亚的首页 `PolicyStatus` 仍只显示第一个规则集的 `asOf`，与方法说明页的逐项日期口径不同；要不要让首页也逐项写出，留待决定。
+- 日本、爱尔兰、马来西亚的首页 `PolicyStatus` 仍只显示第一个规则集的 `asOf`，与方法说明页的逐项日期口径不同；要不要让首页也逐项写出，留待决定。（第 1 轮审核后已改为逐项写出，见"审核修正（review208-1）"。）
+
+## 审核修正（review208-1）
+
+第 1 轮审核提出的风险 1–4 与建议，分两批处理。没有新增政策数字、日期或来源；新增文案键只描述本站做法。
+
+### 1. 做了什么（按 commit 列）
+
+已提交的风险 1–4 修正：
+
+- `7dda5ece` Fix: 别国方法说明页范围段落与卡片之间留出间距（风险 1、建议 1，PROGRESS 3017）。卡片下方的 `<id>.scope` 段落加 `afterCards` 样式（`.body .afterCards { margin-top: 24px }`，与英国页卡片下方 notice 的间距相同）。英国页不出这一段，快照不变。
+- `65a7b140` Fix: 美国方法说明页在范围之后显示排除范围（风险 2、建议 4 后半，PROGRESS 3018）。`us.scope` 之后接 `us.outOfScope`，与美国首页"建模范围"一致；其他国家首页没有排除范围文案，不加。
+- `7f055223` Fix: 方法说明页说明结果栏目按所选路径显示（风险 3 第一点，PROGRESS 3019）。国家模块带 `useResultRuleSets` 时（目前只有日本），卡片下方加通用说明（新键 `about.country.resultRuleSets`，中英文）。
+- `48b06e05` Fix: 日本、爱尔兰、马来西亚第二个规则集卡片复用结果页的栏目说明（风险 3 第二点，PROGRESS 3020）。第二张卡片改用结果页已有的说明：日本 `jp.result.reformNotice` 与 `jp.result.familyStayReformNotice`，爱尔兰 `ie.result.draftBillNotice`，马来西亚 `my.result.amendmentNotice`；其余卡片仍用通用句。
+- `6f434b33` Fix: 只有一个规则集的国家方法说明页小节标题用单数说法（风险 3 第三点，PROGRESS 3021）。新键 `about.country.columnTitle`；日本、爱尔兰、马来西亚仍用复数标题，英国仍用原键（快照不变）。
+- `27ef48b4` Fix: 别国方法说明页的分享隐私说明不再提主申请人（风险 4，PROGRESS 3022）。别国改用新键 `about.country.sharePrivacy`；英国仍用 `about.sharePrivacy` 原文（快照不变）。
+
+本轮剩下的三处修正（由统筹审 diff、跑门禁后提交）：
+
+- 三国首页核对日期逐个写出（PROGRESS 3023）。`components/policy-status.tsx` 的 `PolicyStatus` 加可选参数 `ruleSetDates`。传入且所显示规则集的 `asOf` 不同时，每个规则集写一段"规则集标题（政策核对截至：日期）"（英文 "Title (Policy checked as of: date)"）：标题用 `ruleSetTitle`，日期取 `country.policy.parameters[ruleSet.id].asOf`，括号与冒号用 `punct`，与方法说明页的写法相同；日期相同或不传参数时仍是原来的单行"政策核对截至 日期"。只有日本、爱尔兰、马来西亚首页传这个参数；结果页（`result-view.tsx`）、情景对比页（`whatif-lab.tsx`）、英国与其余 8 国首页不传，渲染不变。
+- 首页清单间距（PROGRESS 3024）。`app/hub-content.tsx` 的 `#country-notes` 清单 `ul` 加 `className={styles.countryNotes}`；`app/site.module.css` 加 `.countryNotes li + li { margin-top: 8px; }`，只作用于这份清单。
+- 11 国首页免责说明链到方法说明页（PROGRESS 3025）。英国以外 11 国首页的 `home.disclaimer` 段落末尾与英国首页一样加 `{' '}<Link href={countryPath('<id>', 'about')}>{t('about.link')}</Link>`。
+- 测试（`test/country-about-pages.test.tsx`）：12 国 × 中英文渲染首页，取顶部 `PolicyStatus` 一节：日本、爱尔兰、马来西亚先断言两个规则集日期不同，再断言没有单行写法、每个规则集一段"标题（政策核对截至：日期）"、共两个 `<time>`；英国（日期取 `policyAsOf`）与其余 8 国（取第一个规则集的 `asOf`）断言单行且只有一个 `<time>`。日期都从参数读取，没有日期字面量。12 国免责说明段落断言为"`home.disclaimer` + 指向 `/<country>/about` 的 `about.link` 链接"。首页中英文断言清单 `ul` 带 `countryNotes` 类、样式表有 `.countryNotes li + li` 规则。
+
+### 2. 怎么验证的（命令与结果）
+
+- 风险 1–4 的六个提交各自附了测试（见 PROGRESS 3017–3022），提交时由当时的实现者跑门禁并通过 git hook；本轮没有重跑。
+- 本轮三处修正没有构建、没有运行测试，门禁由统筹运行。
+
+### 3. 没做或没验证的
+
+- 本轮可写的文件不含各国首页（`app/<slug>/<slug>-content.tsx`），所以第 1 项在日本、爱尔兰、马来西亚首页传入 `ruleSetDates`、第 3 项在 11 国首页加链接这两处改动由统筹按上面的写法补上；补上之前，新增的首页测试会失败。
+- 没有在浏览器里看三国首页逐项日期与首页清单间距的排版，视觉验收留给统筹。
+
+### 4. 发现与建议（范围外，没实现）
+
+- 无新增。
