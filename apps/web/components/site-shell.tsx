@@ -41,9 +41,9 @@ export function SiteShell({ children }: { children: ReactNode }) {
   const policyLink = sitePagePaths.includes(policyPage)
     ? policyPage
     : countryPath('uk', 'policy');
-  // The about page describes the UK model; elsewhere the hub's usage section.
-  const aboutLink =
-    currentCountry?.id === 'uk' ? countryPath('uk', 'about') : '/#about';
+  const aboutLink = currentCountry
+    ? countryPath(currentCountry.id, 'about')
+    : '/#about';
   const languages = [
     ['zh-CN', t('site.chinese'), t('site.chineseShort')],
     ['en', 'English', 'EN'],

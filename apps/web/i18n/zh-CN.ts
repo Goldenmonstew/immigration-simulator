@@ -261,6 +261,18 @@ export const zhCN = {
   'about.feedbackLink': '在 GitHub 提交反馈',
   'about.feedbackPrivacy':
     'GitHub issue 是公开的，请不要贴分享链接、个人信息或证件细节。',
+  'about.country.title': '{country}：这个模拟器如何工作',
+  'about.country.description':
+    '{country}模拟器的方法说明：如何理解结果栏目、数据来源与政策核对日期、待定事项的含义，以及输入如何保存。',
+  'about.country.columnsTitle': '如何理解结果的栏目',
+  'about.country.law':
+    '这一栏依据本项目为该规则集登记的政府文件，评估模拟日期下可能适用的条件。',
+  'about.country.announced':
+    '这一栏依据已公布、尚未生效的政府文件。它不代表这些规定已经实施，也不代表将来一定按此实施。',
+  'about.country.informationGaps':
+    '必要输入缺失时，结果可能显示“无法确定”。政策细节未定也可能让某条规则保持 UNKNOWN；请同时阅读结论与规则明细，不要把未知当作满足或不满足。',
+  'about.country.sources':
+    '政策数字、规则与来源定位来自本项目为这个国家登记的政府文件。核对日期表示这份模型采用的资料截至何时，不是对政府网站的实时同步。',
   'result.print': '打印或保存为 PDF',
   'scenarios.title': '本机保存的情景',
   'scenarios.privacy':

@@ -2265,3 +2265,9 @@
 | # | 改动描述 | 涉及文件 |
 | --- | --- | --- |
 | 3008 | Dependabot #3（low，GHSA-3924-r96c-gp9w）：锁文件里的传递依赖 `minimatch` 由 11.0.9 升到 11.0.10，只改它的版本与完整性校验值（6 行）；引入它的 `@eslint/config-array@0.23.7`、`@typescript-eslint/typescript-estree@8.73.0`、`eslint@10.15.0` 声明的范围（`^11.0.5`、`^11.0.1`）已允许 11.0.10，`package.json` 不变，未用 `pnpm.overrides`。`pnpm update -r minimatch` 会连带把 vite 的 `rolldown`、`postcss` 等改到新版本，故没有采用。分配的行号 3000–3004 已被 main 上任务 206 占用，本行顺延为 3008 | `pnpm-lock.yaml`、`docs/tasks/reports/207-deps-minimatch.md` |
+
+## 2026-12-06 任务 208
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 3010 | 方法说明页抽成按国家模块渲染的共用组件 `AboutPage`（参照 `PolicyPage` 接收 `country`），英国页改用它，渲染出的中英文 HTML 与 origin/main 逐字相同（改动前先拍的快照）；其余 11 国各加 `/<country>/about`，小节与英国页相同，规则集卡片按 `displayedRuleSets` 出、标题与状态徽标同政策依据页，卡片的范围文字复用 `<id>.scope`，核对日期取所显示规则集 `asOf` 的最晚一个（与英国 `policyAsOf` 同一算法），链到该国政策依据页与 `#rules-heading`；英国专用文案（Immigration Rules、Earned Settlement、"两栏""信息不足"）不给别国用，新增 `about.country.*` 通用文案（只描述本站做法）；页面 metadata 按国家给出。`pagesByCountry` 给 11 国加 `about`，离线页清单、站点地图、`sitePagePaths` 各多 11 页；各国页头与页脚的"方法说明"链到该国方法说明页；结果页免责说明原来只在有方法说明页时链过去、否则链政策依据页，现在 12 国都有，去掉另一分支，11 国改链各自方法说明页 | `apps/web/components/about-page.tsx`、`apps/web/app/*/about/*`、`apps/web/i18n/zh-CN.ts`、`apps/web/i18n/en.ts`、`apps/web/lib/site-countries.ts`、`apps/web/components/site-shell.tsx`、`apps/web/components/result-view.tsx`、`apps/web/test/country-about-pages.test.tsx`、`apps/web/test/__snapshots__/country-about-pages.test.tsx.snap`、`apps/web/test/canada.test.tsx`、`apps/web/test/country-views.test.tsx`、`apps/web/test/spain-links.test.tsx`、`apps/e2e/tests/site.spec.ts` |

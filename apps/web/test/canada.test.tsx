@@ -1530,7 +1530,9 @@ test.each(['zh-CN', 'en'] as const)(
     expect(html).toContain('2027-06-01');
     expect(html).toContain(`href="${sourceUrls['SRC-075']}"`);
     expect(html).toContain('href="/canada/whatif?focus=date"');
-    expect(html).toContain('href="/canada/policy"');
+    expect(html).toContain(
+      `<a href="/canada/about">${t('about.link', locale)}</a>`,
+    );
     const lab = render(
       <WhatIfView country={ca} draft={draft} target={{ focus: 'date' }} />,
       locale,

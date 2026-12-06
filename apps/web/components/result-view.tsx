@@ -12,7 +12,7 @@ import type {
 import type { TranslationKey } from '../i18n';
 import { useTranslation } from '../i18n/locale';
 import { displayedColumns, resultRuleSets } from '../lib/policy';
-import { countryPath, sitePagePaths } from '../lib/site-countries';
+import { countryPath } from '../lib/site-countries';
 import { sourceUrls as registeredSources } from '../lib/sources';
 import { sourceLink } from '../lib/source-link';
 import { SourceCitation } from './source-citation';
@@ -147,13 +147,7 @@ export function ResultView<D extends CountryDraft, K>({
       )}
       <p className={`${site.muted} ${site.noPrint}`}>
         {t('home.disclaimer')}{' '}
-        {sitePagePaths.includes(countryPath(country.id, 'about')) ? (
-          <Link href={countryPath(country.id, 'about')}>{t('about.link')}</Link>
-        ) : (
-          <Link href={countryPath(country.id, 'policy')}>
-            {t('site.policy')}
-          </Link>
-        )}
+        <Link href={countryPath(country.id, 'about')}>{t('about.link')}</Link>
       </p>
     </>
   );

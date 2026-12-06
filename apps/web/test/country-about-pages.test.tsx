@@ -1,0 +1,237 @@
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, test, vi } from 'vitest';
+import type { Metadata } from 'next';
+import type { ComponentType } from 'react';
+import { ruleSetStatusText } from '../components/policy-status';
+import { SiteShell } from '../components/site-shell';
+import { t, type TranslationKey } from '../i18n';
+import { LocaleContext } from '../i18n/locale';
+import type { CountryPolicy } from '../lib/policy';
+import { ruleSetTitle } from '../lib/policy';
+import {
+  countryPath,
+  siteCountries,
+  sitePagePaths,
+  type CountryId,
+} from '../lib/site-countries';
+import { GET as offlinePages } from '../app/offline-pages.json/route';
+import sitemap from '../app/sitemap';
+import site from '../app/site.module.css';
+import policyStyles from '../app/uk/policy/policy.module.css';
+import * as uk from '../app/uk/about/page';
+import * as au from '../app/australia/about/page';
+import * as nz from '../app/new-zealand/about/page';
+import * as ca from '../app/canada/about/page';
+import * as us from '../app/united-states/about/page';
+import * as es from '../app/spain/about/page';
+import * as gr from '../app/greece/about/page';
+import * as ie from '../app/ireland/about/page';
+import * as pt from '../app/portugal/about/page';
+import * as jp from '../app/japan/about/page';
+import * as de from '../app/germany/about/page';
+import * as my from '../app/malaysia/about/page';
+import UkAboutPage from '../app/uk/about/page';
+import { PolicyPage } from '../components/policy-page';
+import { australiaModule } from '../lib/australia-module';
+import { canadaModule } from '../lib/canada-module';
+import { germanyModule } from '../lib/germany-module';
+import { greeceModule } from '../lib/greece-module';
+import { irelandModule } from '../lib/ireland-module';
+import { japanModule } from '../lib/japan-module';
+import { malaysiaModule } from '../lib/malaysia-module';
+import { newZealandModule } from '../lib/new-zealand-module';
+import { portugalModule } from '../lib/portugal-module';
+import { spainModule } from '../lib/spain-module';
+import { ukModule } from '../lib/uk-module';
+import { unitedStatesModule } from '../lib/united-states-module';
+
+const pathname = vi.hoisted(() => ({ value: '/' }));
+vi.mock('next/navigation', () => ({ usePathname: () => pathname.value }));
+
+const pages: Record<
+  CountryId,
+  {
+    page: { default: ComponentType; metadata: Metadata };
+    policy: CountryPolicy;
+  }
+> = {
+  uk: { page: uk, policy: ukModule.policy },
+  au: { page: au, policy: australiaModule.policy },
+  nz: { page: nz, policy: newZealandModule.policy },
+  ca: { page: ca, policy: canadaModule.policy },
+  us: { page: us, policy: unitedStatesModule.policy },
+  es: { page: es, policy: spainModule.policy },
+  gr: { page: gr, policy: greeceModule.policy },
+  ie: { page: ie, policy: irelandModule.policy },
+  pt: { page: pt, policy: portugalModule.policy },
+  jp: { page: jp, policy: japanModule.policy },
+  de: { page: de, policy: germanyModule.policy },
+  my: { page: my, policy: malaysiaModule.policy },
+};
+
+const ukOnly = [
+  'about.columnsTitle',
+  'about.currentLaw',
+  'about.currentLawScope',
+  'about.reforms',
+  'about.reformScope',
+  'about.informationGaps',
+  'about.sources',
+] as const;
+
+function render(path: string, Page: ComponentType, locale: 'zh-CN' | 'en') {
+  pathname.value = path;
+  return renderToStaticMarkup(
+    <LocaleContext value={{ locale, setLocale: () => {} }}>
+      <SiteShell>
+        <Page />
+      </SiteShell>
+    </LocaleContext>,
+  );
+}
+
+// The snapshot was taken from the UK page before it moved to the shared
+// component; the UK page must keep rendering the same text and structure.
+test.each(['zh-CN', 'en'] as const)(
+  'the UK about page renders as before in %s',
+  (locale) => {
+    expect(
+      renderToStaticMarkup(
+        <LocaleContext value={{ locale, setLocale: () => {} }}>
+          <UkAboutPage />
+        </LocaleContext>,
+      ),
+    ).toMatchSnapshot();
+  },
+);
+
+describe.each(siteCountries.map((country) => [country.id, country] as const))(
+  '%s about page',
+  (id, { nameKey }) => {
+    const { page, policy } = pages[id];
+    const about = countryPath(id, 'about');
+    const policyPath = countryPath(id, 'policy');
+
+    test.each(['zh-CN', 'en'] as const)(
+      'renders its rule sets, check date and policy links in %s',
+      (locale) => {
+        const html = render(about, page.default, locale);
+        const main = html.match(/<main[\s\S]*<\/main>/)![0];
+        const cards = main.match(/<article\b[\s\S]*?<\/article>/g)!;
+        expect(cards).toHaveLength(policy.displayedRuleSets.length);
+        policy.displayedRuleSets.forEach((ruleSet, index) => {
+          const card = cards[index];
+          expect(card).toContain(`<h3>${ruleSetTitle(ruleSet, locale)}</h3>`);
+          expect(card).toContain(ruleSetStatusText(ruleSet, locale));
+          expect(card.includes(policyStyles.announcedCard)).toBe(
+            ruleSet.kind === 'ANNOUNCED',
+          );
+          expect(card.includes(site.announced)).toBe(
+            ruleSet.kind === 'ANNOUNCED',
+          );
+          if (id !== 'uk') {
+            expect(card).toContain(
+              t(
+                ruleSet.kind === 'LAW'
+                  ? 'about.country.law'
+                  : 'about.country.announced',
+                locale,
+              ),
+            );
+            expect(card).toContain(t(`${id}.scope` as TranslationKey, locale));
+          }
+          expect(main).toContain(`<code>${ruleSet.id}</code>`);
+        });
+        const asOf = policy.displayedRuleSets
+          .map((ruleSet) => policy.parameters[ruleSet.id].asOf)
+          .sort()
+          .at(-1);
+        expect(main).toContain(`dateTime="${asOf}">${asOf}</time>`);
+        expect(main).toContain(
+          `href="${policyPath}">${t('about.policyLink', locale)}</a>`,
+        );
+        expect(main).toContain(
+          `href="${policyPath}#rules-heading">${t('about.pendingLink', locale)}</a>`,
+        );
+        for (const key of [
+          'about.intro',
+          'about.limits',
+          'about.pending',
+          'about.localPrivacy',
+          'about.sharePrivacy',
+          'about.analyticsPrivacy',
+          'about.feedbackIntro',
+          'about.feedbackPrivacy',
+        ] as const)
+          expect(main).toContain(t(key, locale));
+        if (id !== 'uk') {
+          expect(main).toContain(
+            t('about.country.title', locale).replace(
+              '{country}',
+              t(nameKey, locale),
+            ),
+          );
+          for (const key of [
+            'about.country.columnsTitle',
+            'about.country.informationGaps',
+            'about.country.sources',
+          ] as const)
+            expect(main).toContain(t(key, locale));
+          for (const key of ukOnly) expect(main).not.toContain(t(key, locale));
+          expect(main).not.toContain('/uk/');
+        }
+        // The header and footer point to this country's pages.
+        const nav = html.match(/<nav[\s\S]*?<\/nav>/)![0];
+        const footer = html.match(/<footer[\s\S]*?<\/footer>/)![0];
+        for (const links of [nav, footer]) {
+          expect(links).toContain(
+            `href="${policyPath}">${t('site.policy', locale)}</a>`,
+          );
+          expect(links).toContain(
+            `href="${about}">${t('site.about', locale)}</a>`,
+          );
+        }
+        if (locale === 'en')
+          expect(html).not.toMatch(/[\u3400-\u9fff：、（）]/);
+      },
+    );
+
+    test('the policy page it links to has the rules list', () => {
+      expect(sitePagePaths).toContain(policyPath);
+      expect(
+        renderToStaticMarkup(<PolicyPage country={{ id, policy }} />),
+      ).toContain('id="rules-heading"');
+    });
+
+    test('is listed for offline use and in the sitemap', async () => {
+      expect(sitePagePaths).toContain(about);
+      expect(await offlinePages().json()).toContain(about);
+      expect(sitemap().map(({ url }) => new URL(url).pathname)).toContain(
+        about,
+      );
+    });
+
+    test('exports social metadata naming the country', () => {
+      if (id === 'uk') {
+        expect(page.metadata.description).toBe(t('about.intro'));
+        expect(page.metadata.openGraph).toMatchObject({
+          title: t('about.title'),
+          type: 'website',
+        });
+        return;
+      }
+      const name = t(nameKey);
+      const description = t('about.country.description').replace(
+        '{country}',
+        name,
+      );
+      expect(page.metadata.description).toBe(description);
+      expect(page.metadata.openGraph).toMatchObject({
+        title: t('about.country.title').replace('{country}', name),
+        description,
+        type: 'website',
+      });
+      expect(description).toContain(name);
+    });
+  },
+);

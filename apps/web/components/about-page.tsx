@@ -1,0 +1,148 @@
+'use client';
+
+import Link from 'next/link';
+import { ruleSetStatusText } from './policy-status';
+import type { TranslationKey } from '../i18n';
+import { useTranslation } from '../i18n/locale';
+import { punct } from '../i18n/punctuation';
+import { feedbackUrl } from '../lib/report';
+import { ruleSetTitle, type CountryPolicy } from '../lib/policy';
+import { countryPath, type CountryId } from '../lib/site-countries';
+import site from '../app/site.module.css';
+import styles from '../app/uk/policy/policy.module.css';
+
+// The UK keeps its own wording, which names UK rules; other countries use
+// wording about the site's method and their own scope text.
+function aboutText(id: CountryId) {
+  if (id === 'uk')
+    return {
+      columnsTitle: 'about.columnsTitle',
+      LAW: 'about.currentLaw',
+      ANNOUNCED: 'about.reforms',
+      lawScope: 'about.currentLawScope',
+      announcedScope: 'about.reformScope',
+      informationGaps: 'about.informationGaps',
+      sources: 'about.sources',
+    } as const;
+  const scope = `${id}.scope` as TranslationKey;
+  return {
+    columnsTitle: 'about.country.columnsTitle',
+    LAW: 'about.country.law',
+    ANNOUNCED: 'about.country.announced',
+    lawScope: scope,
+    announcedScope: scope,
+    informationGaps: 'about.country.informationGaps',
+    sources: 'about.country.sources',
+  } as const;
+}
+
+export function AboutPage({
+  country,
+}: {
+  country: { id: CountryId; policy: CountryPolicy };
+}) {
+  const { t, locale } = useTranslation();
+  const p = punct(locale);
+  const { displayedRuleSets, parameters } = country.policy;
+  const text = aboutText(country.id);
+  const policyAsOf = displayedRuleSets
+    .map((ruleSet) => parameters[ruleSet.id].asOf)
+    .sort()
+    .at(-1)!;
+  const policyPath = countryPath(country.id, 'policy');
+  return (
+    <main id="main" className={site.main}>
+      <div className={site.narrow}>
+        <h1>
+          {country.id === 'uk'
+            ? t('about.title')
+            : t('about.country.title').replace(
+                '{country}',
+                t(`${country.id}.name`),
+              )}
+        </h1>
+        <p className={site.lead}>{t('about.intro')}</p>
+        <p className={site.notice}>{t('about.limits')}</p>
+      </div>
+      {/* As wide as the two result columns it explains. */}
+      <section className={site.section} aria-labelledby="about-columns">
+        <h2 id="about-columns">{t(text.columnsTitle)}</h2>
+        <div className={styles.ruleSets}>
+          {displayedRuleSets.map((ruleSet) => (
+            <article
+              key={ruleSet.id}
+              className={`${styles.card} ${ruleSet.kind === 'ANNOUNCED' ? styles.announcedCard : ''}`}
+            >
+              <h3>{ruleSetTitle(ruleSet, locale)}</h3>
+              {ruleSetStatusText(ruleSet, locale) !==
+                ruleSetTitle(ruleSet, locale) && (
+                <p
+                  className={`${site.badge} ${ruleSet.kind === 'ANNOUNCED' ? site.announced : ''}`}
+                >
+                  {ruleSetStatusText(ruleSet, locale)}
+                </p>
+              )}
+              <p>{t(text[ruleSet.kind])}</p>
+              <p>
+                {t(
+                  ruleSet.kind === 'LAW' ? text.lawScope : text.announcedScope,
+                )}
+              </p>
+            </article>
+          ))}
+        </div>
+        <p className={`${site.notice} ${site.narrow}`}>
+          {t(text.informationGaps)}
+        </p>
+      </section>
+      <div className={site.narrow}>
+        <section className={site.section} aria-labelledby="about-sources">
+          <h2 id="about-sources">{t('about.sourcesTitle')}</h2>
+          <p>{t(text.sources)}</p>
+          <p>
+            {t('policy.asOf')}
+            {p.colon}
+            <time dateTime={policyAsOf}>{policyAsOf}</time>
+          </p>
+          <ul>
+            {displayedRuleSets.map((ruleSet) => (
+              <li key={ruleSet.id}>
+                {ruleSetTitle(ruleSet, locale)}
+                {p.colon}
+                <code>{ruleSet.id}</code>
+              </li>
+            ))}
+          </ul>
+          <p>
+            <Link href={policyPath}>{t('about.policyLink')}</Link>
+          </p>
+        </section>
+        <section className={site.section} aria-labelledby="about-pending">
+          <h2 id="about-pending">{t('about.pendingTitle')}</h2>
+          <p>{t('about.pending')}</p>
+          <p>
+            <Link href={`${policyPath}#rules-heading`}>
+              {t('about.pendingLink')}
+            </Link>
+          </p>
+        </section>
+        <section className={site.section} aria-labelledby="about-privacy">
+          <h2 id="about-privacy">{t('about.privacyTitle')}</h2>
+          <p>{t('about.localPrivacy')}</p>
+          <p>{t('about.sharePrivacy')}</p>
+          <p>{t('about.analyticsPrivacy')}</p>
+        </section>
+        <section className={site.section} aria-labelledby="about-feedback">
+          <h2 id="about-feedback">{t('about.feedbackTitle')}</h2>
+          <p>{t('about.feedbackIntro')}</p>
+          <p>
+            <a href={feedbackUrl} target="_blank" rel="noreferrer">
+              {t('about.feedbackLink')}
+            </a>
+          </p>
+          <p className={site.notice}>{t('about.feedbackPrivacy')}</p>
+        </section>
+      </div>
+    </main>
+  );
+}

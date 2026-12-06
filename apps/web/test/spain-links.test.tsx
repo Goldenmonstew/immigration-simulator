@@ -86,7 +86,9 @@ test.each(['zh-CN', 'en'] as const)(
           </SiteShell>
         </LocaleContext>,
       );
-      expect(html).toContain(`href="/#about">${t('site.about', locale)}</a>`);
+      expect(html).toContain(
+        `href="/spain/about">${t('site.about', locale)}</a>`,
+      );
       expect(html).not.toContain('href="/uk/about"');
       const scenario = ['simulate', 'result', 'whatif'].includes(page);
       expect(html.includes(`<button type="button" class="${site.skip}">`)).toBe(

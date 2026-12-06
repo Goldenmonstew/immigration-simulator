@@ -293,6 +293,18 @@ export const en: Record<keyof typeof zhCN, string> = {
   'about.feedbackLink': 'Give feedback on GitHub',
   'about.feedbackPrivacy':
     'GitHub issues are public. Do not post share links, personal information or document details.',
+  'about.country.title': '{country}: how this simulator works',
+  'about.country.description':
+    'How the {country} simulator works: the result columns, sources and policy check date, what pending details mean, and how your inputs are stored.',
+  'about.country.columnsTitle': 'Understanding the result columns',
+  'about.country.law':
+    'This column uses the government documents registered in this project for this rule set to assess potentially relevant conditions on the simulation date.',
+  'about.country.announced':
+    'This column uses government documents that have been published but are not in force. This does not mean the provisions have taken effect or will necessarily take this form.',
+  'about.country.informationGaps':
+    'Missing required inputs may produce an undetermined result. Unresolved policy details may also leave a rule UNKNOWN. Read the outcome and rule details together; unknown does not mean met or not met.',
+  'about.country.sources':
+    'Policy figures, rules and source references come from government documents registered in this project for this country. The check date describes the material used by this model; it is not a live feed from government websites.',
   'result.print': 'Print or save as PDF',
   'scenarios.title': 'Saved scenarios on this device',
   'scenarios.privacy':
