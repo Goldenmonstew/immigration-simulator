@@ -201,9 +201,12 @@ describe.each(siteCountries.map((country) => [country.id, country] as const))(
             expect(main).toContain(t(key, locale));
           for (const key of ukOnly) expect(main).not.toContain(t(key, locale));
           // The scope text appears once, after the cards and before the
-          // information gaps note.
+          // information gaps note, spaced from the cards.
           const scope = t(`${id}.scope` as TranslationKey, locale);
           expect(main.split(scope)).toHaveLength(2);
+          expect(main).toContain(
+            `<p class="${site.narrow} ${site.afterCards}">${scope}</p>`,
+          );
           const scopeAt = main.indexOf(scope);
           expect(scopeAt).toBeGreaterThan(main.lastIndexOf('</article>'));
           expect(scopeAt).toBeLessThan(

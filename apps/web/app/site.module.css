@@ -406,6 +406,10 @@
 .body .notice {
   margin: 24px 0;
 }
+/* Text right below a row of cards, spaced like a notice there. */
+.body .afterCards {
+  margin-top: 24px;
+}
 .notice p:last-child {
   margin-bottom: 0;
 }

@@ -106,7 +106,11 @@ export function AboutPage({
             </article>
           ))}
         </div>
-        {text.scope && <p className={site.narrow}>{t(text.scope)}</p>}
+        {text.scope && (
+          <p className={`${site.narrow} ${site.afterCards}`}>
+            {t(text.scope)}
+          </p>
+        )}
         <p className={`${site.notice} ${site.narrow}`}>
           {t(text.informationGaps)}
         </p>
