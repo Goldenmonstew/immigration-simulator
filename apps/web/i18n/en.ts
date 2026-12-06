@@ -1074,4 +1074,35 @@ export const en: Record<keyof typeof zhCN, string> = {
   'game.unmuted': 'Sound on',
   'game.continueFast': 'Continue the routine after this event',
   'game.eventResult': 'What happened next',
+  'site.progress': 'My progress',
+  'hub.progress':
+    'My progress: the questionnaire drafts saved in this browser for every country',
+  'progress.intro':
+    'A summary of the questionnaire drafts saved in this browser for each country: each is recalculated with the current policy, its pathway dates are listed in date order, and changes are flagged after a policy update.',
+  'progress.simulatedOn': 'Calculated for the simulation date {date}',
+  'progress.viewResultAria': '{country}: View results',
+  'progress.editAria': '{country}: Edit inputs',
+  'progress.timeline': 'Timeline',
+  'progress.daysLeft': 'in {days} day{days:s}',
+  'progress.daysAgo': '{days} day{days:s} ago',
+  'progress.noDate': 'No date yet',
+  'progress.checksTitle': 'Fee budget and items to confirm',
+  'progress.unknownChecks': '{count} check{count:s} undetermined',
+  'progress.note': 'Notes',
+  'progress.noteHint':
+    'Notes are saved as you type, only in this browser, and are not included in share links or saved scenarios.',
+  'progress.changesTitle': 'Changes since you last confirmed',
+  'progress.acknowledge': 'Got it',
+  'progress.change.policy': 'Policy check date: {from} → {to}',
+  'progress.change.status': '{pathway}: status changed from “{from}” to “{to}”',
+  'progress.change.date': '{pathway}: {label} changed from {from} to {to}',
+  'progress.change.added': '{pathway}: new in the result',
+  'progress.change.removed': '{pathway}: no longer in the result',
+  'progress.emptyTitle': 'No finished drafts in this browser yet',
+  'progress.empty':
+    'This page brings together the drafts saved from each country’s questionnaire. Once you finish a questionnaire, its draft is saved in this browser and shown here.',
+  'progress.startAria': '{country}: Start simulation',
+  'progress.privacyTitle': 'How this page stores your data',
+  'progress.privacy':
+    'Everything on this page is calculated and stored only in this browser and is never uploaded. Others using a shared device may see it. Clearing your browser data deletes your notes and confirmed summaries.',
 };
