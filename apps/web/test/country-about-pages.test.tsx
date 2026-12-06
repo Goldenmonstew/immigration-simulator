@@ -80,6 +80,13 @@ const ukOnly = [
   'about.sources',
 ] as const;
 
+// The result page notes that describe each country's second column.
+const secondColumnNotes: Partial<Record<CountryId, TranslationKey[]>> = {
+  jp: ['jp.result.reformNotice', 'jp.result.familyStayReformNotice'],
+  ie: ['ie.result.draftBillNotice'],
+  my: ['my.result.amendmentNotice'],
+};
+
 function render(path: string, Page: ComponentType, locale: 'zh-CN' | 'en') {
   pathname.value = path;
   return renderToStaticMarkup(
@@ -137,14 +144,18 @@ describe.each(siteCountries.map((country) => [country.id, country] as const))(
             ruleSet.kind === 'ANNOUNCED',
           );
           if (id !== 'uk') {
-            expect(card).toContain(
-              t(
-                ruleSet.kind === 'LAW'
-                  ? 'about.country.law'
-                  : 'about.country.announced',
-                locale,
-              ),
+            const generic = t(
+              ruleSet.kind === 'LAW'
+                ? 'about.country.law'
+                : 'about.country.announced',
+              locale,
             );
+            const notes = index === 1 ? secondColumnNotes[id] : undefined;
+            if (notes) {
+              for (const key of notes)
+                expect(card).toContain(`<p>${t(key, locale)}</p>`);
+              expect(card).not.toContain(generic);
+            } else expect(card).toContain(`<p>${generic}</p>`);
             expect(card).not.toContain(
               t(`${id}.scope` as TranslationKey, locale),
             );

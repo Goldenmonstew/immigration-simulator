@@ -41,6 +41,14 @@ function aboutText(id: CountryId) {
   } as const;
 }
 
+// Notes already shown on the result page that describe a country's second
+// column; its card uses them instead of the generic wording.
+const secondColumnNotes: Partial<Record<CountryId, TranslationKey[]>> = {
+  jp: ['jp.result.reformNotice', 'jp.result.familyStayReformNotice'],
+  ie: ['ie.result.draftBillNotice'],
+  my: ['my.result.amendmentNotice'],
+};
+
 export function AboutPage({
   country,
 }: {
@@ -82,7 +90,7 @@ export function AboutPage({
               : styles.ruleSets
           }
         >
-          {displayedRuleSets.map((ruleSet) => (
+          {displayedRuleSets.map((ruleSet, index) => (
             <article
               key={ruleSet.id}
               className={`${styles.card} ${ruleSet.kind === 'ANNOUNCED' ? styles.announcedCard : ''}`}
@@ -96,7 +104,13 @@ export function AboutPage({
                   {ruleSetStatusText(ruleSet, locale)}
                 </p>
               )}
-              <p>{t(text[ruleSet.kind])}</p>
+              {(
+                (index === 1 && secondColumnNotes[country.id]) || [
+                  text[ruleSet.kind],
+                ]
+              ).map((key) => (
+                <p key={key}>{t(key)}</p>
+              ))}
               {text.lawScope && (
                 <p>
                   {t(
