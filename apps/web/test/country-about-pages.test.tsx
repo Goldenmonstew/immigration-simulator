@@ -6,6 +6,7 @@ import { ruleSetStatusText } from '../components/policy-status';
 import { SiteShell } from '../components/site-shell';
 import { t, type TranslationKey } from '../i18n';
 import { LocaleContext } from '../i18n/locale';
+import { punct } from '../i18n/punctuation';
 import type { CountryPolicy } from '../lib/policy';
 import { ruleSetTitle } from '../lib/policy';
 import {
@@ -144,11 +145,24 @@ describe.each(siteCountries.map((country) => [country.id, country] as const))(
           }
           expect(main).toContain(`<code>${ruleSet.id}</code>`);
         });
-        const asOf = policy.displayedRuleSets
-          .map((ruleSet) => policy.parameters[ruleSet.id].asOf)
-          .sort()
-          .at(-1);
-        expect(main).toContain(`dateTime="${asOf}">${asOf}</time>`);
+        const asOfs = policy.displayedRuleSets.map(
+          (ruleSet) => policy.parameters[ruleSet.id].asOf,
+        );
+        const p = punct(locale);
+        const asOfLine = `<p>${t('policy.asOf', locale)}${p.colon}`;
+        if (new Set(asOfs).size === 1) {
+          expect(main).toContain(
+            `${asOfLine}<time dateTime="${asOfs[0]}">${asOfs[0]}</time></p>`,
+          );
+          expect(main.split('<time ')).toHaveLength(2);
+        } else {
+          expect(main).not.toContain(asOfLine);
+          policy.displayedRuleSets.forEach((ruleSet, index) =>
+            expect(main).toContain(
+              `<code>${ruleSet.id}</code>${p.openParen}${t('policy.asOf', locale)}${p.colon}<time dateTime="${asOfs[index]}">${asOfs[index]}</time>${p.closeParen}</li>`,
+            ),
+          );
+        }
         expect(main).toContain(
           `href="${policyPath}">${t('about.policyLink', locale)}</a>`,
         );
@@ -247,7 +261,8 @@ describe.each(siteCountries.map((country) => [country.id, country] as const))(
   },
 );
 
-// Japan, Ireland and Malaysia show two rule sets that share one scope text.
+// Japan, Ireland and Malaysia show two rule sets that share one scope text
+// and were checked on different dates.
 describe.each(['jp', 'ie', 'my'] as const)(
   '%s about page with two rule sets',
   (id) => {
@@ -260,6 +275,26 @@ describe.each(['jp', 'ie', 'my'] as const)(
         expect(
           main.split(t(`${id}.scope` as TranslationKey, locale)),
         ).toHaveLength(2);
+      },
+    );
+    test.each(['zh-CN', 'en'] as const)(
+      'gives each rule set its own check date in %s',
+      (locale) => {
+        const [first, second] = policy.displayedRuleSets.map(
+          (ruleSet) => policy.parameters[ruleSet.id].asOf,
+        );
+        expect(first).not.toBe(second);
+        const main = render(countryPath(id, 'about'), page.default, locale);
+        const items = main
+          .match(/<h2 id="about-sources"[\s\S]*?<\/ul>/)![0]
+          .match(/<li>[\s\S]*?<\/li>/g)!;
+        expect(items).toHaveLength(2);
+        expect(items[0]).toContain(`<time dateTime="${first}">${first}</time>`);
+        expect(items[1]).toContain(
+          `<time dateTime="${second}">${second}</time>`,
+        );
+        expect(items.join('')).toContain(t('policy.asOf', locale));
+        expect(main.split('<time ')).toHaveLength(3);
       },
     );
   },

@@ -47,10 +47,12 @@ export function AboutPage({
   const p = punct(locale);
   const { displayedRuleSets, parameters } = country.policy;
   const text = aboutText(country.id);
-  const policyAsOf = displayedRuleSets
-    .map((ruleSet) => parameters[ruleSet.id].asOf)
-    .sort()
-    .at(-1)!;
+  // One check date when the rule sets share it; otherwise each rule set
+  // shows its own.
+  const asOfDates = new Set(
+    displayedRuleSets.map((ruleSet) => parameters[ruleSet.id].asOf),
+  );
+  const policyAsOf = asOfDates.size === 1 ? [...asOfDates][0] : undefined;
   const policyPath = countryPath(country.id, 'policy');
   return (
     <main id="main" className={site.main}>
@@ -106,17 +108,30 @@ export function AboutPage({
         <section className={site.section} aria-labelledby="about-sources">
           <h2 id="about-sources">{t('about.sourcesTitle')}</h2>
           <p>{t(text.sources)}</p>
-          <p>
-            {t('policy.asOf')}
-            {p.colon}
-            <time dateTime={policyAsOf}>{policyAsOf}</time>
-          </p>
+          {policyAsOf && (
+            <p>
+              {t('policy.asOf')}
+              {p.colon}
+              <time dateTime={policyAsOf}>{policyAsOf}</time>
+            </p>
+          )}
           <ul>
             {displayedRuleSets.map((ruleSet) => (
               <li key={ruleSet.id}>
                 {ruleSetTitle(ruleSet, locale)}
                 {p.colon}
                 <code>{ruleSet.id}</code>
+                {!policyAsOf && (
+                  <>
+                    {p.openParen}
+                    {t('policy.asOf')}
+                    {p.colon}
+                    <time dateTime={parameters[ruleSet.id].asOf}>
+                      {parameters[ruleSet.id].asOf}
+                    </time>
+                    {p.closeParen}
+                  </>
+                )}
               </li>
             ))}
           </ul>
