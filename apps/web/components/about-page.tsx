@@ -68,10 +68,17 @@ export function AboutPage({
         <p className={site.lead}>{t('about.intro')}</p>
         <p className={site.notice}>{t('about.limits')}</p>
       </div>
-      {/* As wide as the two result columns it explains. */}
+      {/* As wide as the result columns it explains; a single rule set gets
+          one column, as on the policy page. */}
       <section className={site.section} aria-labelledby="about-columns">
         <h2 id="about-columns">{t(text.columnsTitle)}</h2>
-        <div className={styles.ruleSets}>
+        <div
+          className={
+            displayedRuleSets.length === 1
+              ? `${styles.ruleSets} ${styles.singleRuleSet}`
+              : styles.ruleSets
+          }
+        >
           {displayedRuleSets.map((ruleSet) => (
             <article
               key={ruleSet.id}

@@ -120,6 +120,12 @@ describe.each(siteCountries.map((country) => [country.id, country] as const))(
         const main = html.match(/<main[\s\S]*<\/main>/)![0];
         const cards = main.match(/<article\b[\s\S]*?<\/article>/g)!;
         expect(cards).toHaveLength(policy.displayedRuleSets.length);
+        // One rule set gets the single-column layout, as on the policy page.
+        expect(main).toContain(
+          policy.displayedRuleSets.length === 1
+            ? `<div class="${policyStyles.ruleSets} ${policyStyles.singleRuleSet}"><article`
+            : `<div class="${policyStyles.ruleSets}"><article`,
+        );
         policy.displayedRuleSets.forEach((ruleSet, index) => {
           const card = cards[index];
           expect(card).toContain(`<h3>${ruleSetTitle(ruleSet, locale)}</h3>`);
