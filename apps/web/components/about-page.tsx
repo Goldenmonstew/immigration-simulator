@@ -117,6 +117,9 @@ export function AboutPage({
         {text.outOfScope && (
           <p className={site.narrow}>{t(text.outOfScope)}</p>
         )}
+        {country.policy.useResultRuleSets && (
+          <p className={site.narrow}>{t('about.country.resultRuleSets')}</p>
+        )}
         <p className={`${site.notice} ${site.narrow}`}>
           {t(text.informationGaps)}
         </p>

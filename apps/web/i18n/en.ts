@@ -305,6 +305,8 @@ export const en: Record<keyof typeof zhCN, string> = {
     'Missing required inputs may produce an undetermined result. Unresolved policy details may also leave a rule UNKNOWN. Read the outcome and rule details together; unknown does not mean met or not met.',
   'about.country.sources':
     'Policy figures, rules and source references come from government documents registered in this project for this country. The check date describes the material used by this model; it is not a live feed from government websites.',
+  'about.country.resultRuleSets':
+    'The result page shows the columns for the pathways you choose. If a rule set does not apply to the chosen pathway, its column is not shown.',
   'result.print': 'Print or save as PDF',
   'scenarios.title': 'Saved scenarios on this device',
   'scenarios.privacy':

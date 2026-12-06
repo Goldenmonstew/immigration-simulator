@@ -222,6 +222,18 @@ describe.each(siteCountries.map((country) => [country.id, country] as const))(
           );
           expect(main).not.toContain('/uk/');
         }
+        // Countries whose result page shows only the columns that apply to
+        // the chosen pathways say so below the cards.
+        const resultRuleSets = t('about.country.resultRuleSets', locale);
+        if (policy.useResultRuleSets) {
+          const noteAt = main.indexOf(
+            `<p class="${site.narrow}">${resultRuleSets}</p>`,
+          );
+          expect(noteAt).toBeGreaterThan(main.lastIndexOf('</article>'));
+          expect(noteAt).toBeLessThan(
+            main.indexOf(t('about.country.informationGaps', locale)),
+          );
+        } else expect(main).not.toContain(resultRuleSets);
         // The header and footer point to this country's pages.
         const nav = html.match(/<nav[\s\S]*?<\/nav>/)![0];
         const footer = html.match(/<footer[\s\S]*?<\/footer>/)![0];
@@ -284,6 +296,9 @@ describe.each(['jp', 'ie', 'my'] as const)(
   '%s about page with two rule sets',
   (id) => {
     const { page, policy } = pages[id];
+    test('only Japan shows the columns by the chosen pathways', () => {
+      expect(!!policy.useResultRuleSets).toBe(id === 'jp');
+    });
     test.each(['zh-CN', 'en'] as const)(
       'shows the scope text once in %s',
       (locale) => {

@@ -273,6 +273,8 @@ export const zhCN = {
     '必要输入缺失时，结果可能显示“无法确定”。政策细节未定也可能让某条规则保持 UNKNOWN；请同时阅读结论与规则明细，不要把未知当作满足或不满足。',
   'about.country.sources':
     '政策数字、规则与来源定位来自本项目为这个国家登记的政府文件。核对日期表示这份模型采用的资料截至何时，不是对政府网站的实时同步。',
+  'about.country.resultRuleSets':
+    '结果页按所选路径显示相应的栏目；规则集不适用于所选路径时，不显示这一栏。',
   'result.print': '打印或保存为 PDF',
   'scenarios.title': '本机保存的情景',
   'scenarios.privacy':
