@@ -419,6 +419,8 @@ const sample: CountryResult = {
               status: 'MET',
               kind: 'budget',
               applicable: false,
+              // Left out of the pending details: the check does not apply.
+              pendingDetails: ['PD-999'],
             },
             openCheck,
             {
