@@ -5,7 +5,6 @@ import type {
   CountryResult,
   Locale,
 } from '@uk-immigration/engine';
-import { policyCheckDates } from '../components/policy-status';
 import type { TranslationKey } from '../i18n';
 import { australiaModule } from './australia-module';
 import { canadaModule } from './canada-module';
@@ -23,7 +22,7 @@ import { japanModule } from './japan-module';
 import { malaysiaModule } from './malaysia-module';
 import { newZealandModule } from './new-zealand-module';
 import { readPageResult } from './page-result';
-import type { CountryPolicy } from './policy';
+import { policyCheckDates, type CountryPolicy } from './policy';
 import { portugalModule } from './portugal-module';
 import { siteCountries, type CountryId } from './site-countries';
 import { spainModule } from './spain-module';
@@ -364,12 +363,15 @@ export function progressChecks(result: CountryResult) {
         : [],
     ),
   ).size;
-  // Pending details of each pathway and of its checks, in order of appearance.
+  // Pending details of each pathway and of its checks that apply, in order
+  // of appearance.
   const pending = [
     ...new Set(
       pathways.flatMap(({ pathway }) => [
         ...(pathway.pendingDetails ?? []),
-        ...pathway.checks.flatMap((check) => check.pendingDetails ?? []),
+        ...pathway.checks.flatMap((check) =>
+          check.applicable === false ? [] : (check.pendingDetails ?? []),
+        ),
       ]),
     ),
   ];

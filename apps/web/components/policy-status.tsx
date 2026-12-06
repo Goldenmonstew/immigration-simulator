@@ -4,7 +4,7 @@ import type { CountryResult, Locale } from '@uk-immigration/engine';
 import { t as translate } from '../i18n';
 import { useTranslation } from '../i18n/locale';
 import {
-  resultRuleSets,
+  policyCheckDates,
   ruleSetTitle,
   type CountryPolicy,
   type PolicyRuleSet,
@@ -23,28 +23,6 @@ export function ruleSetStatusText(ruleSet: PolicyRuleSet, locale: Locale) {
 export function RuleSetStatus({ ruleSet }: { ruleSet: PolicyRuleSet }) {
   const { locale } = useTranslation();
   return ruleSetStatusText(ruleSet, locale);
-}
-
-// The policy check dates for the rule sets a page shows: one date when they
-// were all checked on the same date (`asOf`), otherwise each rule set's own,
-// as the about page gives them.
-export function policyCheckDates(
-  policy: CountryPolicy,
-  result: CountryResult | undefined,
-  asOf: string,
-) {
-  const { parameters } = policy;
-  const ruleSets = resultRuleSets(policy, result);
-  const eachDate =
-    ruleSets.length > 1 &&
-    new Set(ruleSets.map((ruleSet) => parameters[ruleSet.id].asOf)).size > 1;
-  return {
-    eachDate,
-    dates: ruleSets.map((ruleSet) => ({
-      ruleSet,
-      asOf: eachDate ? parameters[ruleSet.id].asOf : asOf,
-    })),
-  };
 }
 
 export function PolicyStatus({

@@ -48,12 +48,13 @@
 
 ## 2. 怎么验证的
 
-统筹在 401a7394 前运行完整门禁（lint、typecheck、test、web build 退出码 0，网页测试 4,918 项），e2e 243 项通过。
+统筹在 401a7394 前运行完整门禁（lint、typecheck、test、web build 退出码 0，网页测试 4,918 项），e2e 243 项通过。审核修正（review209-1）后统筹再次运行门禁通过并提交 3197bb90，e2e 243 项通过。实现者本人没有构建或运行测试，门禁与 e2e 均由统筹运行。
 
 ## 3. 没做或没验证的
 
-- 没有构建、运行单测或 e2e，也没有在浏览器里看过页面与手机布局；以上断言（包括英国、日本、美国真实草稿是否产生日期、预算项）未经运行确认。
-- “点‘知道了’后消失”在单测里通过调用按钮所用的 `acknowledgeChanges` 后重读验证，没有模拟点击。
+- 门禁与 e2e 由统筹运行（见第 2 节）；实现者没有在浏览器里看过页面与手机布局。
+- 已消失路径的名称按保存摘要时的界面语言显示（review209-2 风险 1）：在一种语言下确认摘要、路径随后消失、再用另一种语言打开时，“不再出现在结果中”一条的路径名是先前语言的名称，点“知道了”后消失。统筹决定不改：要保存两种语言的名称，就得在每次打开页面时把 12 国各多算一遍，代价大于这个跨语言且路径消失的少见情形。
+- “点‘知道了’后消失”在单测里通过调用按钮所用的 `acknowledgeChanges` 后重读验证；写入失败时的点击与输入见“审核修正（review209-2）”。
 - 时间线里递交或出行日期按结果页 `pathwayDate` 的规则取：`travelDate === null`（如美国已完成返程）时不列 `earliestDate`，与结果页一致；摘要里仍比较这三个原始字段（审核修正后改为只比较页面显示的日期，见下节）。
 - 不做账号、后端、通知、提醒、分享或日记；其他页面不显示进度。
 
@@ -105,3 +106,18 @@
 - 结果页与 `PolicyStatus` 的渲染应逐字不变（`CheckFee`、`policyCheckDates` 只是抽出）：各国结果页快照、`country-about-pages.test.tsx`、`page.test.tsx` 等。
 - 新单测依赖的真实结果：马来西亚上述草稿有带 `fee` 的余量项且两个规则集日期不同；美国已返程草稿 `travelDate` 为 null；英国检查项上有 PD；澳大利亚空草稿能读回并给出完成问卷提示。
 - e2e 未改；`/progress` 的空状态与英国卡片的 axe 检查仍由 `a11y.spec.ts` 与 `progress.spec.ts` 覆盖。
+
+## 审核修正（review209-2）
+
+第 2 轮审核结论“通过”。按统筹决定修以下各项，未构建、未运行测试、未提交，由统筹运行门禁与 e2e 并提交。没有新增政策数字、日期或来源。
+
+1. **风险 2（PD 汇总）**：`progressChecks` 汇总检查项的 `pendingDetails` 时跳过 `applicable === false` 的检查项；路径自身的 `pendingDetails` 照旧全部列出，仍去重并保持出现顺序。现有引擎不在不适用检查项上挂 PD，当前显示不变。
+2. **风险 3（组件交互单测）**：`progress-page.test.tsx` 新增中英文各一组：
+   - 摘要有变化时，存储改为拒绝写入后点击卡片里的“知道了”按钮（取渲染出的按钮的 `onClick` 调用）：变化列表仍在，页顶显示 `form.storageUnavailable`，备注框禁用，已确认摘要未被改写。
+   - 存储改为拒绝写入后在备注框输入（调用渲染出的文本框的 `onChange`）：显示存储不可用提示，备注框禁用，备注键未写入。
+   - 写法：测试文件里 mock `react` 的 `useState`/`useEffect` 与 `useTranslation`，只在测试挂载 `ProgressPage` 时由测试代答（状态存在测试里，打开页面的 effect 跑一次），其余渲染仍用 React 本身；拒绝写入沿用现有测试里让 `localStorage.setItem` 抛 `QuotaExceededError` 的写法。审核指出的“写入失败时未保存的输入仍写进组件状态”保持不变：随后文本框即被禁用并显示存储提示。
+3. **建议 1（模块分层）**：纯数据函数 `policyCheckDates` 从 `components/policy-status.tsx` 移到 `lib/policy.ts`，`PolicyStatus` 与 `lib/progress.ts` 都从 `lib/policy.ts` 导入，函数体不变，行为不变。
+4. **建议 2（报告）**：第 2 节补记 3197bb90 的门禁与 e2e；第 3 节删去过时的“没有构建、运行单测或 e2e”一句，改为门禁与 e2e 由统筹运行，并写入风险 1 不改的说明。
+5. **风险 1（不改）**：已消失路径的名称按保存摘要时的界面语言显示，统筹决定不改，原因见第 3 节。
+
+需要统筹留意：新增的两组交互单测在文件级 mock 了 `react` 与 `../i18n/locale`（未挂载时回落到原实现），同文件其余用例（`renderToStaticMarkup`、`SiteShell`、首页）应不受影响；`PolicyStatus` 改为从 `lib/policy.ts` 导入后渲染应逐字不变（`country-about-pages.test.tsx` 等）。

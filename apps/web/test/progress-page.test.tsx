@@ -1,3 +1,4 @@
+import { isValidElement, type ReactElement, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import type { CountryCheck, CountryResult } from '@uk-immigration/engine';
@@ -7,7 +8,7 @@ import { GET as offlinePages } from '../app/offline-pages.json/route';
 import sitemap from '../app/sitemap';
 import site from '../app/site.module.css';
 import resultStyles from '../app/uk/result/result.module.css';
-import { ProgressView } from '../components/progress-page';
+import { ProgressPage, ProgressView } from '../components/progress-page';
 import { CheckFee } from '../components/result-view';
 import { SiteShell } from '../components/site-shell';
 import { t, withCount, type TranslationKey } from '../i18n';
@@ -53,6 +54,43 @@ import { unitedStatesModule as us } from '../lib/united-states-module';
 const pathname = vi.hoisted(() => ({ value: '/progress' }));
 vi.mock('next/navigation', () => ({ usePathname: () => pathname.value }));
 
+// The hooks of a ProgressPage mounted by a test are answered here; every
+// other render uses React's own.
+const hooks = vi.hoisted(() => ({
+  current: undefined as
+    | {
+        state(initial: unknown): [unknown, (next: unknown) => void];
+        effect(fn: () => void): void;
+      }
+    | undefined,
+  locale: 'zh-CN' as 'zh-CN' | 'en',
+}));
+vi.mock('react', async (original) => {
+  const actual = await original<typeof import('react')>();
+  return {
+    ...actual,
+    useState: (initial: unknown) =>
+      hooks.current ? hooks.current.state(initial) : actual.useState(initial),
+    useEffect: (fn: () => void, deps?: unknown[]) =>
+      hooks.current ? hooks.current.effect(fn) : actual.useEffect(fn, deps),
+  };
+});
+vi.mock('../i18n/locale', async (original) => {
+  const actual = await original<typeof import('../i18n/locale')>();
+  const { t } = await import('../i18n');
+  return {
+    ...actual,
+    useTranslation: () =>
+      hooks.current
+        ? {
+            locale: hooks.locale,
+            setLocale: () => {},
+            t: (key: Parameters<typeof t>[0]) => t(key, hooks.locale),
+          }
+        : actual.useTranslation(),
+  };
+});
+
 const locales = ['zh-CN', 'en'] as const;
 type Locale = (typeof locales)[number];
 const today = '2026-12-06';
@@ -71,6 +109,7 @@ beforeEach(() => {
   for (const { id } of siteCountries) forgetDraft(progressModule(id));
 });
 afterEach(() => {
+  hooks.current = undefined;
   vi.useRealTimers();
   vi.unstubAllGlobals();
 });
@@ -709,6 +748,159 @@ test.each(locales)(
     // Saving a note and confirming changes report the refusal.
     expect(saveNote('uk', 'x')).toBe(false);
     expect(acknowledgeChanges('uk', state.countries[0].summary)).toBe(false);
+  },
+);
+
+type Element = ReactElement<Record<string, unknown>>;
+function findAll(
+  node: ReactNode,
+  match: (element: Element) => boolean,
+  found: Element[] = [],
+) {
+  if (Array.isArray(node)) node.forEach((item) => findAll(item, match, found));
+  else if (isValidElement<Record<string, unknown>>(node)) {
+    if (match(node)) found.push(node);
+    findAll(node.props.children as ReactNode, match, found);
+  }
+  return found;
+}
+
+// ProgressPage outside React: its state is kept here, and its effect runs
+// once after the first render, as when the page opens.
+function mountProgressPage(locale: Locale) {
+  hooks.locale = locale;
+  const states: unknown[] = [];
+  const effects: (() => void)[] = [];
+  let tree = undefined as unknown as ReactElement<
+    Parameters<typeof ProgressView>[0]
+  >;
+  const rerender = () => {
+    let index = 0;
+    hooks.current = {
+      state(initial) {
+        const i = index++;
+        if (!(i in states))
+          states[i] =
+            typeof initial === 'function'
+              ? (initial as () => unknown)()
+              : initial;
+        return [
+          states[i],
+          (next) => {
+            states[i] =
+              typeof next === 'function'
+                ? (next as (value: unknown) => unknown)(states[i])
+                : next;
+          },
+        ];
+      },
+      effect(fn) {
+        effects.push(fn);
+      },
+    };
+    try {
+      tree = ProgressPage() as typeof tree;
+    } finally {
+      hooks.current = undefined;
+    }
+  };
+  rerender();
+  effects.splice(0).forEach((fn) => fn());
+  rerender();
+  return {
+    rerender,
+    html: () =>
+      renderToStaticMarkup(
+        <LocaleContext value={{ locale, setLocale: () => {} }}>
+          {tree}
+        </LocaleContext>,
+      ),
+    // The "Got it" button and the note box of the first card, as rendered.
+    controls() {
+      hooks.current = {
+        state: () => {
+          throw new Error('The view keeps no state');
+        },
+        effect: () => {},
+      };
+      try {
+        const view = ProgressView(tree.props);
+        const [card] = findAll(
+          view,
+          (element) => 'country' in element.props && 'onNote' in element.props,
+        );
+        const inner = (card.type as (props: object) => ReactNode)(card.props);
+        return {
+          button: findAll(inner, (element) => element.type === 'button')[0],
+          textarea: findAll(inner, (element) => element.type === 'textarea')[0],
+        };
+      } finally {
+        hooks.current = undefined;
+      }
+    },
+  };
+}
+
+const refuseWrites = () =>
+  vi.stubGlobal('localStorage', {
+    ...workingStorage,
+    setItem() {
+      throw new DOMException('Full', 'QuotaExceededError');
+    },
+  });
+
+test.each(locales)(
+  'when “Got it” cannot be saved, the changes stay listed with the storage notice and notes are disabled in %s',
+  (locale) => {
+    draftStorage(uk, finishedUk());
+    loadProgress(locale);
+    const saved = JSON.parse(storage.get(summaryKey('uk'))!);
+    const [ruleSetId] = Object.keys(saved.policy);
+    saved.policy[ruleSetId] = '2000-01-01';
+    storage.set(summaryKey('uk'), JSON.stringify(saved));
+    const notice = `<p class="${site.notice} ${site.warning}" role="status">${t('form.storageUnavailable', locale)}</p>`;
+
+    const page = mountProgressPage(locale);
+    expect(page.html()).toContain(
+      `<h3>${t('progress.changesTitle', locale)}</h3>`,
+    );
+    expect(page.html()).not.toContain(notice);
+    expect(page.html()).not.toMatch(/<textarea[^>]*disabled/);
+
+    refuseWrites();
+    const { button } = page.controls();
+    expect(button.props.children).toBe(t('progress.acknowledge', locale));
+    (button.props.onClick as () => void)();
+    page.rerender();
+    const html = page.html();
+    expect(html).toContain(`<h3>${t('progress.changesTitle', locale)}</h3>`);
+    expect(html).toContain(notice);
+    expect(html).toMatch(/<textarea id="progress-note-uk"[^>]*disabled=""/);
+    expect(JSON.parse(storage.get(summaryKey('uk'))!).policy[ruleSetId]).toBe(
+      '2000-01-01',
+    );
+  },
+);
+
+test.each(locales)(
+  'when a note cannot be saved, the storage notice is shown and notes are disabled in %s',
+  (locale) => {
+    draftStorage(uk, finishedUk());
+    const notice = `<p class="${site.notice} ${site.warning}" role="status">${t('form.storageUnavailable', locale)}</p>`;
+    const page = mountProgressPage(locale);
+    expect(page.html()).not.toContain(notice);
+    expect(page.html()).not.toMatch(/<textarea[^>]*disabled/);
+
+    refuseWrites();
+    const { textarea } = page.controls();
+    (textarea.props.onChange as (event: { target: { value: string } }) => void)(
+      { target: { value: 'Call the employer' } },
+    );
+    page.rerender();
+    const html = page.html();
+    expect(html).toContain(notice);
+    expect(html).toMatch(/<textarea id="progress-note-uk"[^>]*disabled=""/);
+    expect(storage.has(noteKey('uk'))).toBe(false);
   },
 );
 

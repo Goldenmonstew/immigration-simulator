@@ -99,5 +99,27 @@ export function resultRuleSets(policy: CountryPolicy, result?: CountryResult) {
   );
 }
 
+// The policy check dates for the rule sets a page shows: one date when they
+// were all checked on the same date (`asOf`), otherwise each rule set's own,
+// as the about page gives them.
+export function policyCheckDates(
+  policy: CountryPolicy,
+  result: CountryResult | undefined,
+  asOf: string,
+) {
+  const { parameters } = policy;
+  const ruleSets = resultRuleSets(policy, result);
+  const eachDate =
+    ruleSets.length > 1 &&
+    new Set(ruleSets.map((ruleSet) => parameters[ruleSet.id].asOf)).size > 1;
+  return {
+    eachDate,
+    dates: ruleSets.map((ruleSet) => ({
+      ruleSet,
+      asOf: eachDate ? parameters[ruleSet.id].asOf : asOf,
+    })),
+  };
+}
+
 // Existing UK questionnaire, about and game consumers.
 export { allRuleSets, displayedRuleSets, policyAsOf } from './uk-policy';
