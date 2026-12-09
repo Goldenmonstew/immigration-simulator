@@ -15,10 +15,8 @@ import {
   createGermanyDraft,
   type GermanyDraft,
 } from '../../../lib/germany-draft';
-import {
-  classifyGermanyChecks,
-  germanyModule,
-} from '../../../lib/germany-module';
+import { classifyGermanyChecks } from '../../../lib/germany-machine';
+import { germanyModule } from '../../../lib/germany-module';
 import { encodeDraft } from '../../../lib/share';
 import { countryPath } from '../../../lib/site-countries';
 import { lapsedBy } from '../../game-shell/session';
