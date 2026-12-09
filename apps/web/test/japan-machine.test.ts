@@ -149,8 +149,11 @@ test('the system clock does not change any output', () => {
     vi.setSystemTime(new Date(clock));
     try {
       const created = machine.createDraft({ today });
+      // A simulation date after both dates, so a clock read would decide
+      // whether the return is recorded and whether the departure has passed.
       const draft = {
         ...generalPr(prEvidence, {
+          simulationDate: '2027-06-01',
           trips: [{ departed: '2026-11-20', returned: '2026-12-20' }],
           reentry: [
             {
