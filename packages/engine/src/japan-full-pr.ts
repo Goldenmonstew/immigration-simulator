@@ -374,6 +374,31 @@ const newStatus = (status: JpPrStatusEvidence | undefined) =>
 const notYetCreated = (status: JpPrStatusEvidence | undefined, date: IsoDate) =>
   newStatus(status) && date < full.longestPeriod.value.newStatusesFrom;
 
+/** Whether a status of residence is held on the filing date (art. 20(6), 22). */
+export function japanPrStatusValid(
+  status: JpPrStatusEvidence | undefined,
+  date: IsoDate,
+) {
+  if (notYetCreated(status, date)) return false;
+  return (
+    (status?.kind === 'temporary-visitor' && status.fitsCurrentCriteria !== true
+      ? undefined
+      : status?.valid) ??
+    (status?.kind === 'none'
+      ? false
+      : status?.kind === 'temporary-visitor'
+        ? undefined
+        : status?.expiresOn && date > status.expiresOn
+          ? status.timelyRenewalPending === false ||
+            date > addMonths(status.expiresOn, old.renewalPendingMonths.value)
+            ? false
+            : undefined
+          : status?.expiresOn
+            ? true
+            : undefined)
+  );
+}
+
 function longestPeriod(status: JpPrStatusEvidence | undefined, date: IsoDate) {
   if (!status) return undefined;
   if (notYetCreated(status, date)) return false;
@@ -644,25 +669,7 @@ function assessJapanPrOnDate(
     e.internationalProtectionConfirmed,
   );
   const status = e.status;
-  const ineligibleStatus = status?.kind === 'none' ? true : undefined;
-  const validStatus = notYetCreated(status, date)
-    ? false
-    : ((status?.kind === 'temporary-visitor' &&
-      status.fitsCurrentCriteria !== true
-        ? undefined
-        : status?.valid) ??
-      (ineligibleStatus
-        ? false
-        : status?.kind === 'temporary-visitor'
-          ? undefined
-          : status?.expiresOn && date > status.expiresOn
-            ? status.timelyRenewalPending === false ||
-              date > addMonths(status.expiresOn, old.renewalPendingMonths.value)
-              ? false
-              : undefined
-            : status?.expiresOn
-              ? true
-              : undefined));
+  const validStatus = japanPrStatusValid(status, date);
   const prDoesNotApply =
     e.japaneseCitizen === true ||
     status?.kind === 'permanent' ||

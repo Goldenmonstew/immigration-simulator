@@ -716,6 +716,32 @@ test('a structural barrier on the time-only date stops it being written back', (
     writeBack: false,
     blockedBy: ['jp.pr.lawful-filing-status'],
   });
+  // Being in Japan that day is arranged for the filing, not a barrier: an
+  // answer that the applicant is abroad on the evidence day does not block it.
+  const evidenceDay = (evidence: object) =>
+    blocked(
+      generalPr(evidence, {
+        stayStart: '2016-01-01',
+        applicationDate: '2027-06-01',
+      }),
+    )[0];
+  const held = { kind: 'engineer', valid: true };
+  expect(evidenceDay({ status: held })).toMatchObject({
+    date: '2027-06-01',
+    writeBack: true,
+  });
+  expect(evidenceDay({ status: held, inJapan: false })).toMatchObject({
+    date: '2027-06-01',
+    writeBack: true,
+    blockedBy: [],
+  });
+  // A status answered as not held that day still blocks it.
+  expect(
+    evidenceDay({ status: { kind: 'engineer', valid: false }, inJapan: false }),
+  ).toMatchObject({
+    writeBack: false,
+    blockedBy: ['jp.pr.lawful-filing-status'],
+  });
   // The family relationship the spouse route rests on.
   expect(
     blocked({

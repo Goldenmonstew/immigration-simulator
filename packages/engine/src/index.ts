@@ -307,6 +307,7 @@ export { nextCounterFilingDay } from './japan-full-shared';
 export {
   clearJapanPrFilingEvidence,
   clearJapanTalentMaintenance,
+  japanPrStatusValid,
   japanTalentHistoricalDate,
 } from './japan-full-pr';
 export type {

@@ -10,6 +10,7 @@ import type {
   Locale,
 } from '@uk-immigration/engine';
 import {
+  clearJapanPrFilingEvidence,
   editJapanTripAnswer,
   evaluateJapanFull,
   isJapanReturnComparison,
@@ -35,6 +36,7 @@ import {
   japanFamilyStaySponsorFields,
   japanFamilyStaySponsorOn,
   japanFamilyStayStudentCriteria,
+  japanPrStatusValid,
   japanRevocationAnswersAsOf,
   japanRevocationEvidenceDay,
   japanRevocationEvidenceKeys,
@@ -354,6 +356,17 @@ function blockersOn(
     confirmed.applicationDate ??
     confirmed.simulationDate;
   const status = pr.evidence.status;
+  const evidence = status
+    ? { ...pr.evidence, status: { ...status, expiresOn: undefined } }
+    : pr.evidence;
+  // Being in Japan that day is arranged for the filing: only a status of
+  // residence not held blocks it.
+  const noStatus =
+    japanPrStatusValid(
+      (date === evidenceOn ? evidence : clearJapanPrFilingEvidence(evidence))
+        .status,
+      date,
+    ) === false;
   const assessed = evaluateJapanFull(
     {
       ...confirmed,
@@ -363,9 +376,7 @@ function blockersOn(
       permanentResidence: {
         routes:
           group === 'pr' ? pr.routes.filter((r) => r.route === route) : [],
-        evidence: status
-          ? { ...pr.evidence, status: { ...status, expiresOn: undefined } }
-          : pr.evidence,
+        evidence,
       },
       naturalisation: {
         ...nat,
@@ -379,7 +390,12 @@ function blockersOn(
   return (
     assessed.columns[0]?.pathways.find(({ id }) => id === pathway)?.checks ?? []
   )
-    .filter((check) => ids.includes(check.id) && check.status === 'NOT_MET')
+    .filter(
+      (check) =>
+        ids.includes(check.id) &&
+        check.status === 'NOT_MET' &&
+        (check.id !== 'jp.pr.lawful-filing-status' || noStatus),
+    )
     .map(({ id }) => id);
 }
 
