@@ -3,7 +3,7 @@ import {
   japanFamilyStay2027_04,
   japanFull2026_11,
   japanRevocation2027_04,
-} from '@uk-immigration/policy-data';
+} from '@uk-immigration/policy-data/japan';
 import { t, type TranslationKey } from '../i18n';
 import {
   prRouteFields,

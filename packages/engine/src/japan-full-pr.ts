@@ -1,4 +1,4 @@
-import { japanImmigrationGuidance } from '@uk-immigration/policy-data';
+import { japanImmigrationGuidance } from '@uk-immigration/policy-data/japan';
 import { addDays, addMonths, addYears, daysBetween } from './dates';
 import {
   ageAtLeast,

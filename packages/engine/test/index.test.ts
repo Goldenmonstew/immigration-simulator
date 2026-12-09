@@ -19,7 +19,7 @@ test('exports the residence helpers the iOS app reads from the package entry', a
 });
 
 // The iOS app bundles one country at a time from the per-country entries.
-test('the Canada entry reaches only Canada and shared modules', () => {
+function valueImports(entry: string) {
   const src = fileURLToPath(new URL('../src/', import.meta.url));
   const seen = new Set<string>();
   const packages = new Set<string>();
@@ -36,9 +36,38 @@ test('the Canada entry reaches only Canada and shared modules', () => {
       else packages.add(from);
     }
   };
-  visit('canada-full/index.ts');
-  expect([...packages]).toEqual(['@uk-immigration/policy-data/canada']);
-  expect(
-    [...seen].filter((file) => !file.startsWith('canada-full/')).sort(),
-  ).toEqual(['canada.ts', 'dates.ts', 'pilot.ts', 'rule.ts']);
+  visit(entry);
+  return { seen: [...seen].sort(), packages: [...packages] };
+}
+
+test('the Canada entry reaches only Canada and shared modules', () => {
+  const { seen, packages } = valueImports('canada-full/index.ts');
+  expect(packages).toEqual(['@uk-immigration/policy-data/canada']);
+  expect(seen.filter((file) => !file.startsWith('canada-full/'))).toEqual([
+    'canada.ts',
+    'dates.ts',
+    'pilot.ts',
+    'rule.ts',
+  ]);
+});
+
+test('the Japan entry reaches only Japan and shared modules', () => {
+  const { seen, packages } = valueImports('japan-entry.ts');
+  expect(packages).toEqual(['@uk-immigration/policy-data/japan']);
+  expect(seen).toEqual([
+    'dates.ts',
+    'japan-entry.ts',
+    'japan-full-family-stay.ts',
+    'japan-full-naturalisation.ts',
+    'japan-full-pr.ts',
+    'japan-full-reentry.ts',
+    'japan-full-revocation.ts',
+    'japan-full-shared.ts',
+    'japan-full-talent.ts',
+    'japan-full.ts',
+    'japan-trip-answers.ts',
+    'japan.ts',
+    'pilot.ts',
+    'rule.ts',
+  ]);
 });

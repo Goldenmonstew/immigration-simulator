@@ -2305,3 +2305,9 @@
 | 3038 | 审核修正（review209-2 风险 2、建议 1）：汇总检查项的 `pendingDetails` 时跳过 `applicable === false` 的检查项（路径自身的 PD 照旧）；纯数据函数 `policyCheckDates` 从 `components/policy-status.tsx` 移到 `lib/policy.ts`，`PolicyStatus` 与 `lib/progress.ts` 都从 `lib/policy.ts` 导入，行为不变 | `apps/web/lib/progress.ts`、`apps/web/lib/policy.ts`、`apps/web/components/policy-status.tsx` |
 | 3039 | 审核修正（review209-2 风险 3、建议 2）：组件交互单测（中英文）——存储拒绝写入时点“知道了”，变化列表保留、显示 `form.storageUnavailable`、备注框禁用、已确认摘要不变；输入备注写入失败时显示存储提示、备注框禁用、备注键未写入（测试文件里 mock `react` 的 `useState`/`useEffect` 与 `useTranslation`，只在挂载 `ProgressPage` 时代答）。报告第 2、3 节更新，新增“审核修正（review209-2）”一节；风险 1（已消失路径名称按保存时语言显示）按统筹决定不改，写入“没做”一节 | `apps/web/test/progress-page.test.tsx`、`docs/tasks/reports/209-progress-page.md` |
 | 3040 | 审核修正（review209-3 建议 1）：测试里不适用的余量检查项加占位 PD 编号，断言它不出现在待定细节链接中，直接覆盖按 `applicable === false` 过滤 PD 的分支 | `apps/web/test/progress-page.test.tsx`、`docs/tasks/reports/209-progress-page.md`、`PROGRESS.md` |
+
+## 2026-12-09 任务 213（日本问卷迁入无头问卷状态机）
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 3400 | 引擎与政策参数补日本子路径：`@uk-immigration/engine/japan`（新入口 `src/japan-entry.ts`，转导出包入口里的全部日本导出）与 `@uk-immigration/policy-data/japan`（新入口 `src/parameters/japan.ts`，转导出三份日本参数与 `japanImmigrationGuidance`），文件不搬家；日本引擎模块的参数改从子路径导入（`SourceRef` 仍从包入口做类型导入）；网页日本模块（草稿、字段、模块、政策、what-if、问卷页）改从两个子路径做值导入。单独打包日本入口只含 17 个日本与共享模块（300 KB，原经包入口 132 个、1.22 MB），两个请求的结果逐字节相同。测试：引擎入口测试沿值导入核对日本入口只到达日本模块与 `dates`、`pilot`、`rule` | `packages/engine/package.json`、`packages/engine/src/japan-entry.ts`、`packages/engine/src/japan*.ts`、`packages/engine/test/index.test.ts`、`packages/policy-data/package.json`、`packages/policy-data/src/parameters/japan.ts`、`apps/web/lib/japan-*.ts`、`apps/web/app/japan/simulate/*.tsx`、`apps/web/app/japan/whatif/controls.tsx` |

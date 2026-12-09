@@ -1,12 +1,12 @@
+import type { Locale } from '@uk-immigration/engine';
 import {
   evaluateJapanFull,
   isJapanReturnComparison,
-  type Locale,
-} from '@uk-immigration/engine';
+} from '@uk-immigration/engine/japan';
 import {
   japanFull2026_11,
   japanRevocation2027_04,
-} from '@uk-immigration/policy-data';
+} from '@uk-immigration/policy-data/japan';
 import { t } from '../i18n';
 import type { CountryModule } from './country-module';
 import {

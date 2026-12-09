@@ -29,7 +29,7 @@ import {
   japanTripAnswerFields,
   sameJapanTrip,
   shareJapanTripAnswers,
-} from '@uk-immigration/engine';
+} from '@uk-immigration/engine/japan';
 import { QuestionnaireShell } from '../../../components/questionnaire-shell';
 import type { TranslationKey } from '../../../i18n';
 import { useTranslation } from '../../../i18n/locale';

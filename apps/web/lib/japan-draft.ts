@@ -44,7 +44,7 @@ import {
   type JpFullReentryRequest,
   type JpPrCommonEvidence,
   type JpNaturalisationEvidence,
-} from '@uk-immigration/engine';
+} from '@uk-immigration/engine/japan';
 import { readJapanAnswers } from './japan-stored-answers';
 import type { TranslationKey } from '../i18n';
 import type { CountryDraft, DraftReadMode } from './country-module';

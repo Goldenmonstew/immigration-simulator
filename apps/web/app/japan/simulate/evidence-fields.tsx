@@ -5,8 +5,11 @@ import {
   japanCovidReentryNeedsSpecialStatus,
   japanCovidReentryReadsDates,
   type JpTrip,
-} from '@uk-immigration/engine';
-import { japan2026_11, japanFull2026_11 } from '@uk-immigration/policy-data';
+} from '@uk-immigration/engine/japan';
+import {
+  japan2026_11,
+  japanFull2026_11,
+} from '@uk-immigration/policy-data/japan';
 import { Field } from '../../simulate/field';
 import type { TranslationKey } from '../../../i18n';
 import { useTranslation } from '../../../i18n/locale';

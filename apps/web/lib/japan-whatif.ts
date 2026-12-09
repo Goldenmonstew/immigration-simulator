@@ -1,7 +1,7 @@
 import {
   japanTripReturnOn,
   type JpFullReentryRequest,
-} from '@uk-immigration/engine';
+} from '@uk-immigration/engine/japan';
 import { JapanWhatIfControls } from '../app/japan/whatif/controls';
 import type { TranslationKey } from '../i18n';
 import {

@@ -1,6 +1,6 @@
 'use client';
 
-import { japanFamilyStaySelected } from '@uk-immigration/engine';
+import { japanFamilyStaySelected } from '@uk-immigration/engine/japan';
 import { useTranslation } from '../../../i18n/locale';
 import type { TranslationKey } from '../../../i18n';
 import type { JapanDraft } from '../../../lib/japan-draft';
