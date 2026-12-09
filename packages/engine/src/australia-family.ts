@@ -1,7 +1,7 @@
 import {
   auFamilyParameters as f,
   australia2026_11,
-} from '@uk-immigration/policy-data';
+} from '@uk-immigration/policy-data/australia';
 import type { AuCitizenshipResidence, AuRequest } from './australia';
 import { checker, withNoFurtherStay } from './australia-check';
 import type { AuFullPathId, AuFullRequest } from './australia-full';

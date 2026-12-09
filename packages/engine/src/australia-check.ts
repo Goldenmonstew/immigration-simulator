@@ -1,4 +1,4 @@
-import { auPublicCriteria } from '@uk-immigration/policy-data';
+import { auPublicCriteria } from '@uk-immigration/policy-data/australia';
 import type { AuVisa } from './australia';
 import type { CountryCheck } from './country-result';
 import type { AuFullPathId, AuFullRequest } from './australia-full';

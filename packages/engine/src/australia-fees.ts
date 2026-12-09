@@ -2,7 +2,7 @@ import {
   auCharges as charges,
   auPublicCriteria,
   australiaFull2026_11,
-} from '@uk-immigration/policy-data';
+} from '@uk-immigration/policy-data/australia';
 import { australiaNamedPathways, checker } from './australia-check';
 import type { AuFullPathId, AuFullRequest } from './australia-full';
 import { functionalEnglish } from './australia-skilled';

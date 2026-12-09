@@ -1,7 +1,7 @@
 import {
   australiaFull2026_11 as policy,
   auRegionalParameters as regional,
-} from '@uk-immigration/policy-data';
+} from '@uk-immigration/policy-data/australia';
 import {
   evaluateAustraliaTimeline,
   type AuCitizenshipResidence,
