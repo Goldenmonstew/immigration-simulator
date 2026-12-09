@@ -32,8 +32,8 @@ exports[`baseline ie / engine, old draft and share / all pathways with non-LTR C
 {
   "direct": {
     "en": [
-      "188f5892d54bd8822ebddb7daed9604f2e1cc5fb966bda581873d546ddbd27b2",
-      "91c2dee205f83d87735cd20bf6e312a2fdd2a0510f2bf56983c843b5c7dfb477",
+      "9a2d8063457a476232ad115eaec41ab981f25b338f120aa66ee5bcdff77cecc8",
+      "a910ec35e6c8d25eab3f009d0b940fac019369d2a258c1f870475b2a129891e8",
       "9f1bb3f903a247c581f1250376219ccd9c32dc40a5f4708a9cdaad8cc1fb6090",
       "1681edc27c11ed63480f8cbeacb54758c9d9cf2cdb0b3bcab401b9f656be683e",
       "0b402a16743f6af8cb749c3a5861094c54ff2ffb687341fa20886166cdd2ff3c",
@@ -50,8 +50,8 @@ exports[`baseline ie / engine, old draft and share / all pathways with non-LTR C
       "078852ac1a76dc8345ebab71ea608dbf0f1bb14e7943d6a41805acf11909117d",
     ],
     "zh-CN": [
-      "9451d59a8cf67bd176d2af3f21c25c228d79b7761a98f96dc531cef66b69e205",
-      "bd0cd1805adcdb6c58eafbba3995e24b2d93b536e1b3e75d0f27ecba4f1d3841",
+      "0237264468d50d9e351863fda29b6aa9e9537978417cbe5e11dd266a5cc5652d",
+      "fc40556c1869e57b9b6f2038055284cf4fa897f772b5c12e4d20e9dbc94fbb5c",
       "6e1783529af3485d1b34fe72425a818f73012e0087ba3931d4ab714221339c53",
       "a4d87df01561a2ed06a853f7825548a8ae920bf90804a7d94d9b60328a49f0de",
       "9eabaacdcf1473dec61d1a67989544e5635e54cf503f6ac55cc742810f16b0f0",
@@ -70,16 +70,16 @@ exports[`baseline ie / engine, old draft and share / all pathways with non-LTR C
   },
   "encoded": "37521de3883c5a64229b3ff604b03bccf6076ad8591e9aae535eb873c0a85ffd",
   "legacy": {
-    "en": "1517d261618b1fbf58b824b0595a02a5e62cd57c7be2241a25a0e9b257c29bca",
-    "zh-CN": "68b6b60098d7df30b6653d1d8ac6b865ffa39bf7c7727c9c6e9e0ad60bf1f2c9",
+    "en": "a57bc6eb30c9539fcb44ba8ec9c81e2be50f15ebf54518cf9bcb089f1d51f7e9",
+    "zh-CN": "0e1334720ddad2e1a6a71bf29aefc14be28fd339ab84af34a052d1ca7429649a",
   },
   "saved": {
-    "en": "1517d261618b1fbf58b824b0595a02a5e62cd57c7be2241a25a0e9b257c29bca",
-    "zh-CN": "68b6b60098d7df30b6653d1d8ac6b865ffa39bf7c7727c9c6e9e0ad60bf1f2c9",
+    "en": "a57bc6eb30c9539fcb44ba8ec9c81e2be50f15ebf54518cf9bcb089f1d51f7e9",
+    "zh-CN": "0e1334720ddad2e1a6a71bf29aefc14be28fd339ab84af34a052d1ca7429649a",
   },
   "shared": {
-    "en": "1517d261618b1fbf58b824b0595a02a5e62cd57c7be2241a25a0e9b257c29bca",
-    "zh-CN": "68b6b60098d7df30b6653d1d8ac6b865ffa39bf7c7727c9c6e9e0ad60bf1f2c9",
+    "en": "a57bc6eb30c9539fcb44ba8ec9c81e2be50f15ebf54518cf9bcb089f1d51f7e9",
+    "zh-CN": "0e1334720ddad2e1a6a71bf29aefc14be28fd339ab84af34a052d1ca7429649a",
   },
 }
 `;
@@ -88,8 +88,8 @@ exports[`baseline ie / engine, old draft and share / denied automatic extension 
 {
   "direct": {
     "en": [
-      "c82f469fb3828a756b2e3ff11d3a5bf1b9010015012b278bf5954328b944e93e",
-      "988b529c02c5f7dcce06884f8300c8aff7f0f21f71fe571ad63d58d780c1315e",
+      "d16fe9ba71267074132d9dc9ff14f29243fe09264d9b958818d52af97f4d7a45",
+      "c1a8e3ad5355f73ee0ebf00f708becf5d82795bd1e414b49cd9068ac967cf53b",
       "6e45390da414d875372f5f112f7c49c3848656fb6265c3b5697c8aa64e441352",
       "1681edc27c11ed63480f8cbeacb54758c9d9cf2cdb0b3bcab401b9f656be683e",
       "0b402a16743f6af8cb749c3a5861094c54ff2ffb687341fa20886166cdd2ff3c",
@@ -98,7 +98,7 @@ exports[`baseline ie / engine, old draft and share / denied automatic extension 
       "324b24e49a4fb83cd73fc6e751dd93de0b2ac82c05a72d54de5b5db28ea86527",
       "676693fa2d0edbab462c28f6d8144d3bba88d7685b1e846d10e9ef5c75c5778c",
       "d1a68d79c1316098158af9afcaac5d10d2799e730ea95f84c3e5bc38a0ff4119",
-      "6b6dfd12f3043b86d1dd9fba4a29bfae17baf9313287ef991c42acf862a53053",
+      "54c54f8c9ff57f1f4e60bd314e38616d32734841b1b86ff065624c84d5e70a3a",
       "8f5e82e819dde921dd01e3ffa3c6cb2f0222a4566e4a64e7e2e04991ed5f15c9",
       "0470994259c36119e36844912fa349f620cb2a6f005f40a38daa4889720c1827",
       "7597073a9ba083e4fd9ca8915aa4c808dbecc3b463c24b3c21bdc3a7a3d61e1c",
@@ -106,8 +106,8 @@ exports[`baseline ie / engine, old draft and share / denied automatic extension 
       "078852ac1a76dc8345ebab71ea608dbf0f1bb14e7943d6a41805acf11909117d",
     ],
     "zh-CN": [
-      "4a34945c4976e86cb24f767f33d33490c54957c76c6075e1c0620d3f84027224",
-      "1ddfb817d2a46ba997fd5d04ff1ab57487afb9d9560fafbb160f16ea2bf1ab3d",
+      "dad393b7df984586bc9758704b6dfcfa92aa079cc564fb5b274e2210733e3881",
+      "f617bc4cd78fe02185d5f86a56d42b2848c94316e7a4f7ce7ec0e4e70f4bfea7",
       "0b29d320d486342afeea72ea010a16596448015704bd1b3f277fe0c4d91a608d",
       "a4d87df01561a2ed06a853f7825548a8ae920bf90804a7d94d9b60328a49f0de",
       "9eabaacdcf1473dec61d1a67989544e5635e54cf503f6ac55cc742810f16b0f0",
@@ -116,7 +116,7 @@ exports[`baseline ie / engine, old draft and share / denied automatic extension 
       "d567be6ce146d30f20b5d206e5fabfd171ffc9c7c5c6c07005e8dc9fc5ab367e",
       "bd96e8099cccdbc64975236d4885ab7b3bda754993d477e13ba6edb37ae73fcf",
       "9c4055d14dd8d9e01817ddaab7e4e2dccb90b6a01040aee92b9fbe40383182b0",
-      "745e67664fb6d0e32395c38c0e0f3f71bbe6387e6c79eb7d4d5b94098898729f",
+      "ad0b9777ba34e51e72356e7470536d02258237369c5190f180f54cb220bb9592",
       "6abb64f693da1e97786a084065de14ec377e5dc3d90629d3cef8d5dee45fc950",
       "678277da4b53cde6134875d8d50689b2ddc27aa2c7f06f3db548c3467b2a9cc3",
       "0d725a5cecfeae058e68c99dd0b5c3af0e3307423f3d5c06c29280ea2601bfb2",
@@ -126,16 +126,16 @@ exports[`baseline ie / engine, old draft and share / denied automatic extension 
   },
   "encoded": "4e0dcdf84b7edcb086129ddffd921174269ff0081f87732960c301b2f6791dae",
   "legacy": {
-    "en": "1f7077a5d2d5e8e5a171df92899e48ed3b26b4e674ee3a213dc80e439d517dac",
-    "zh-CN": "4378d1111bea403850fd4850597c40764a4f4d180a42e38a317c2177ba72fc76",
+    "en": "96449245e7be086d48bcbe6d06718bbe788a6ac438f0d9909e3800f260808050",
+    "zh-CN": "63041b4077dfcc524f8d746b5c9a78ccbc5bb4f375278b432cc3c5c9ed78849e",
   },
   "saved": {
-    "en": "1f7077a5d2d5e8e5a171df92899e48ed3b26b4e674ee3a213dc80e439d517dac",
-    "zh-CN": "4378d1111bea403850fd4850597c40764a4f4d180a42e38a317c2177ba72fc76",
+    "en": "96449245e7be086d48bcbe6d06718bbe788a6ac438f0d9909e3800f260808050",
+    "zh-CN": "63041b4077dfcc524f8d746b5c9a78ccbc5bb4f375278b432cc3c5c9ed78849e",
   },
   "shared": {
-    "en": "1f7077a5d2d5e8e5a171df92899e48ed3b26b4e674ee3a213dc80e439d517dac",
-    "zh-CN": "4378d1111bea403850fd4850597c40764a4f4d180a42e38a317c2177ba72fc76",
+    "en": "96449245e7be086d48bcbe6d06718bbe788a6ac438f0d9909e3800f260808050",
+    "zh-CN": "63041b4077dfcc524f8d746b5c9a78ccbc5bb4f375278b432cc3c5c9ed78849e",
   },
 }
 `;
@@ -225,8 +225,8 @@ exports[`baseline ie / engine, old draft and share / old family history with a l
 exports[`baseline ie and pt / task 174 game saves and ending links 1`] = `
 {
   "ie": {
-    "en": "8bfe4c4e424f6bd7a0b292af9c6793b606eeb4cbdae31c3813487c5eabe9d5ab",
-    "zh-CN": "314bf79ea76880db2b4fa924c9e0dd4da3f39ea19d259d9d0123a5f1a2051e15",
+    "en": "5eb699d09279c53c5c92c0236ec1381dd9a0e0e5b9c6d01719e91b758335783e",
+    "zh-CN": "27a5aaed8b21615e075e76aac4c971c16b6de8bb368381ae7789b0534c507e5f",
   },
   "pt": {
     "en": "62d4611d8af107657223fd321b6d9ce17911ac46e46cb9b0a01e0488786fb79b",

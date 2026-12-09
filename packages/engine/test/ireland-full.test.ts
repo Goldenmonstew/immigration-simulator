@@ -1,5 +1,9 @@
 import { describe, expect, test } from 'vitest';
-import { evaluateIreland, evaluateIrelandFull } from '../src';
+import {
+  evaluateIreland,
+  evaluateIrelandDraftBill,
+  evaluateIrelandFull,
+} from '../src';
 import type {
   CountryCheck,
   IeStamp4Route,
@@ -4072,4 +4076,121 @@ test('Stamp 5 counts a scheme Stamp 4 from the recorded registration even for a 
     )?.status;
   expect(run('2034-10-15')).not.toBe('MET');
   expect(run('2036-01-04')).toBe('MET');
+});
+
+// Task 212: as for Canada, the current law column gives the timing alone where
+// other requirements change the outcome. The draft bill column always does.
+describe('current law timing beside the outcome', () => {
+  const clock = {
+    permissions: [{ kind: 'stamp1-csep', from: '2025-09-10' }],
+    employmentStart: '2025-09-10',
+  } satisfies Partial<IrelandFullRequest>;
+  const recent = {
+    permissions: [{ kind: 'stamp4', from: '2022-06-01' }],
+  } satisfies Partial<IrelandFullRequest>;
+
+  test('a date ahead is given where other requirements are open or not met', () => {
+    expect(
+      result('IE-STAMP4-21', {
+        ...clock,
+        work: { ...work, employerLetterOn: undefined },
+      }),
+    ).toMatchObject({
+      status: 'UNKNOWN',
+      timeStatus: 'FUTURE',
+      timeEarliestDate: '2027-06-10',
+    });
+    expect(
+      result('IE-STAMP4-21', {
+        ...clock,
+        work: { ...work, permissionRevoked: true },
+      }),
+    ).toMatchObject({
+      status: 'NOT_MET',
+      timeStatus: 'FUTURE',
+      timeEarliestDate: '2027-06-10',
+    });
+    expect(
+      result('IE-NATURALISATION', { ...recent, currentLocation: 'elsewhere' }),
+    ).toMatchObject({
+      status: 'NOT_MET',
+      timeStatus: 'FUTURE',
+      timeEarliestDate: '2027-06-02',
+    });
+  });
+
+  test('timing already met is given without a date', () => {
+    const waiting = result('IE-STAMP4-21', {
+      permissions: [{ kind: 'stamp1-csep', from: '2024-09-10' }],
+      employmentStart: '2024-09-10',
+      registration: { ...registration, irpExpiresOn: '2027-06-30' },
+      work,
+    });
+    expect(waiting).toMatchObject({
+      status: 'FUTURE',
+      earliestDate: '2027-04-07',
+      timeStatus: 'MET',
+    });
+    expect(waiting).not.toHaveProperty('timeEarliestDate');
+    const open = result('IE-NATURALISATION', {
+      citizenship: { entitlement: 'none' },
+    });
+    expect(open).toMatchObject({ status: 'UNKNOWN', timeStatus: 'MET' });
+    expect(open).not.toHaveProperty('timeEarliestDate');
+  });
+
+  test('nothing is added where the timing decides the outcome or adds nothing', () => {
+    const expectNone = (
+      pathway: ReturnType<typeof result>,
+      status: string,
+    ) => {
+      expect(pathway.status).toBe(status);
+      expect(pathway).not.toHaveProperty('timeStatus');
+      expect(pathway).not.toHaveProperty('timeEarliestDate');
+    };
+    // The projection carries the same date.
+    const projected = result('IE-STAMP4-21', { ...clock, work });
+    expect(projected.earliestDate).toBe('2027-06-10');
+    expectNone(projected, 'FUTURE');
+    // Not met because of the time requirement itself.
+    expectNone(
+      result('IE-STAMP4-57', { ...clock, work: { ...work, basis: 'gep' } }),
+      'NOT_MET',
+    );
+    // Met, not applicable, or a pathway without a time requirement.
+    expectNone(
+      result('IE-NATURALISATION', { citizenship: naturalisationFacts }),
+      'MET',
+    );
+    expectNone(
+      result('IE-NATURALISATION', {
+        ...recent,
+        citizenship: { entitlement: 'already-citizen' },
+      }),
+      'NOT_APPLICABLE',
+    );
+    expectNone(
+      result('IE-LTR-PRINCIPAL', {
+        registration: { ...registration, stage: 'first' },
+        ltr: {
+          registeredPeriods: [{ from: '2023-01-01', basis: 'gep', evidence: true }],
+        },
+      }),
+      'NOT_MET',
+    );
+  });
+
+  test('the draft bill column still dates its timing when it is already met', () => {
+    expect(
+      evaluateIrelandDraftBill({
+        ...base,
+        registration,
+        pathways: ['IE-NATURALISATION'],
+      }).columns[0].pathways[0],
+    ).toMatchObject({
+      status: 'UNKNOWN',
+      timeStatus: 'MET',
+      timeEarliestDate: day,
+    });
+  });
 });
