@@ -511,6 +511,20 @@ test('edits write answers back with the linked changes the questionnaire makes',
     expect(edit(draft, action), action.id).toBe(draft);
 });
 
+// The web writes only true or false: clearing the single box unticks it.
+test('clearing the re-entry-only box unticks it and keeps it shown', () => {
+  const reentryOnly = generalPr({}, { step: 1, tripsForReentryOnly: true });
+  const cleared = edit(reentryOnly, set('jp-tripsForReentryOnly', null));
+  expect(cleared.tripsForReentryOnly).toBe(false);
+  expect(find(questions(cleared), 'jp-tripsForReentryOnly')).toMatchObject({
+    type: 'multiChoice',
+    value: [],
+  });
+  expect(
+    edit(cleared, set('jp-tripsForReentryOnly', ['yes'])).tripsForReentryOnly,
+  ).toBe(true);
+});
+
 test('validation messages follow the locale and the web keeps their keys', () => {
   const draft = { ...generalPr(), simulationDate: '2026-02-30' };
   expect(machine.validateStep(draft, 0, 'zh-CN', today)).toEqual({

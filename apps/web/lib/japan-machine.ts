@@ -1521,11 +1521,12 @@ function historyQuestions(ctx: Context): Question[] {
   const { draft, active, today } = ctx;
   const text = (key: string) => say(key, ctx.locale);
   const reentryOnly = draft.tripsForReentryOnly;
+  // A single box: clearing it unticks it and keeps the question shown.
   if (reentryOnly !== undefined)
     handle(ctx, 'jp-tripsForReentryOnly', {
       set: (next) =>
         next === null
-          ? ctx.update({ tripsForReentryOnly: undefined })
+          ? ctx.update({ tripsForReentryOnly: false })
           : Array.isArray(next) && next.every((item) => item === 'yes')
             ? ctx.update({ tripsForReentryOnly: next.length > 0 })
             : undefined,
