@@ -68,14 +68,14 @@
 
 两栏：现行法栏 `CURRENT_LAW`，App 对其日期开提醒；2027 年新法栏 `IN_FORCE_FUTURE_VERSION`（2027-04-01 生效），不提醒。第二栏的永住路径是现行栏同一份递交评估的副本，日期与回写判断相同；获批后才适用的取消事由（`afterApproval`）不阻断回写。
 
-阻断项按日期当天核对（照加拿大）：以该日期为递交日、只评该路线再算一次（不评第二栏与家族滞在），取现行栏的检查项，有 `NOT_MET` 即阻断；按另一递交日作答的答案在那一天读为待确认；现持在留资格的到期日在那一天不计（续期是准备事项）。每项的理由与 SRC 定位见契约第 9.6 节。
+阻断项按日期当天核对（照加拿大）：以该日期为递交日、只评该路线再算一次（不评第二栏与家族滞在），取现行栏的检查项，有 `NOT_MET` 即阻断；按另一递交日作答的答案在那一天读为待确认；现持在留资格的到期日在任何一天都不计（续期是准备事项）；`jp.pr.lawful-filing-status` 只看是否持有在留资格，在境与否不阻断（review213-1）。每项的理由与 SRC 定位见契约第 9.6 节。
 
 ### 1.3 导出的函数与 JSON 形状
 
 | 模块 | 导出 |
 |---|---|
-| `apps/web/lib/japan-machine.ts` | `japanMachine`（`country`、`version`、`scopes`、`createDraft`、`steps`、`resume`、`advance`、`back`、`goTo`、`getQuestions`、`applyEdit`、`validateStep`、`activeAnswers`、`run`、`encodeStoredDraft`、`decodeStoredDraft`），以及网页与游戏用的 `japanResult`、`japanFactCorrection`、`japanResultNotices`，阻断项清单 `japanBlockers` |
-| `@uk-immigration/engine/japan` | 包入口里的全部日本导出（`evaluateJapanFull`、各类日本 helper 与类型） |
+| `apps/web/lib/japan-machine.ts` | `japanMachine`（`country`、`version`、`scopes`、`createDraft`、`steps`、`resume`、`advance`、`back`、`goTo`、`getQuestions`、`applyEdit`、`validateStep`、`activeAnswers`、`run`、`encodeStoredDraft`、`decodeStoredDraft`），以及网页与游戏用的 `japanResult`、`japanFactCorrection`、`japanResultNotices`，阻断项清单 `japanBlockers`，金额格式化 `formatCheckAmounts`（review213-1，供测试） |
+| `@uk-immigration/engine/japan` | 包入口里的全部日本导出（`evaluateJapanFull`、各类日本 helper 与类型；review213-1 新增 `japanPrStatusValid`） |
 | `@uk-immigration/policy-data/japan` | `japan2026_11`、`japanFull2026_11`、`japanImmigrationGuidance`、`japanRevocation2027_04`、`japanFamilyStay2027_04`、`japanFamilyStayIntendedOptions`、`japanFamilyStaySponsorOptions` |
 | `apps/web/lib/japan-rule-sets.ts` | `japanRuleSets` |
 | `apps/web/lib/japan-draft.ts` | 新增 `japanScopes`、`japanScopeList`、`JapanScope`、`japanStepErrors`、`restoreJapanDraft` |
@@ -118,8 +118,8 @@
 - 单国打包：见 `2a2266be`；状态机连同 App 的桥单独打包只有日本与共享模块（见下面的耗时一节）。
 
 - 新旧问卷页对照（临时测试，不提交）：把改动前的日本问卷页（`page.tsx`、`evidence-fields.tsx`，取 `24584633`，与 main 只差显式传入 `today`，行为相同）放在临时目录，与新页面在 23 份草稿上对照：新建草稿、城镇游戏的两个角色、新冠特例行程 5 份（みなし与普通许可、有无同一行程的再入国路线、旧版确认）、撤销栏证据（含日期记录）、家族滞在 6 份（处分窗口内待决、已决、同时申请 COE、改日后需重新确认、留学课程、施行前）、只有再入国路线、"行程只用于再入国"两份、みなし已出境、出境日在未来却答已出境、覆盖全部 13 条永住、4 条归化、3 条再入国路线与家族滞在的综合草稿。覆盖 445 个不同的表单元素 ID。
-  - DOM：全部可见步骤、中英文、有无错误各渲染一次（672 次，336 对），属性排序、去掉 React 文本分隔注释后 190 对逐字节相同，其余差异只有五类：路线题标签后加 " *"（该题必填）；删除按钮带上行名（共享渲染器的写法，如"删除这条记录 · 出境记录 1"）；撤销栏"答案不足以确认第二栏"的提示从分段末尾移到分段开头（作为分段提示）；"行程只用于再入国"的勾选框多了 ID `jp-tripsForReentryOnly-yes`；以及出境日在未来却答"已出境"、没有传入错误时，新页面按当前草稿的校验显示"当天是否已经出境？"（原页面要等上次提交的错误）。
-  - 处理函数：拦截 JSX 运行时，把两页的全部输入框、下拉框、勾选框与按钮按元素 ID（没有 ID 的按其前一个 ID 与类别）配对，逐一触发（下拉框逐个选项，日期框 4 个值，数字框 5 个值，勾选框翻转，按钮点击），有无错误各一遍，共 15,199 次，合并补丁后的草稿全部相同；没有配对的只有上一条所说的"当天是否已经出境？"。
+  - DOM：全部可见步骤、中英文、有无错误各渲染一次（672 次，336 对），属性排序、去掉 React 文本分隔注释后 190 对逐字节相同。审核修正（review213-1）后保留的差异只有三类：路线题标签后加 " *"（该题必填）；删除按钮带上行名（共享渲染器的写法，如"删除这条记录 · 出境记录 1"）；"行程只用于再入国"的勾选框多了 ID `jp-tripsForReentryOnly-yes`。首次对照时另有两类（撤销栏提示移到分段开头、"当天是否已经出境？"按当前校验显示），已在 review213-1 改回原样，由单测核对（见下文"审核修正"一节；对照脚本是临时的，修正后没有重跑）。
+  - 处理函数：拦截 JSX 运行时，把两页的全部输入框、下拉框、勾选框与按钮按元素 ID（没有 ID 的按其前一个 ID 与类别）配对，逐一触发（下拉框逐个选项，日期框 4 个值，数字框 5 个值，勾选框翻转，按钮点击），有无错误各一遍，共 15,199 次，合并补丁后的草稿全部相同；首次对照时没有配对的只有"当天是否已经出境？"（review213-1 已改回原页面的显示条件）。
 - 加拿大问卷页：用改动前后的共享渲染器，在 3 份构造草稿与城镇游戏角色的全部可见步骤、中英文、有无错误下渲染，逐字节相同（临时测试，不提交）。
 - 浏览器复查：本机静态服务打开构建产物的 `/japan/simulate`：路线分组两列紧凑排列、标签带 " *"；勾选一般永住后出现在留开始日，前进到出境记录；添加一行、空着提交，错误显示在字段旁并聚焦第一个错误，删除按钮为"删除这条记录 · 出境记录 1"；第 2 步勾选"尚未持有符合条件的资格"后输入框禁用，"与旧指南的起点相同"把旧版起点填入；第 3 步两个可折叠分段；本机草稿随编辑保存，控制台无错误。
 
@@ -155,7 +155,22 @@ bun 把 iOS App 的桥（App 仓库的 `engine-machine.template.ts`，与加拿�
 3. 综合草稿关 JIT 的 `run` 约 0.6–0.7 秒，主要是引擎逐日推算年限（10 年视野）。若 App 允许在一个范围里勾很多条路线，可考虑分批评估或在后台线程运行。
 4. 状态机经 `source-link.ts` 带上全部国家的来源表（`sources.ts`、`source-pages.ts` 约 120 KB），经 `i18n/countries/japan.ts` 带上城镇游戏文案（约 6 KB），同任务 206 的建议，可在更多国家迁入后按国家拆分。
 5. `jp.pr.retention`（已持永住者在 2027 栏的维持）以 `jp.pr.` 开头，划入永住范围；它不给日期，只是说明。若永住模板不该显示已持永住者的维持评估，可在 App 侧按路径 ID 隐藏。
-6. 原问卷页的"当天是否已经出境？"按上次提交的错误显示，状态机按当前草稿的校验；两者只在"出境日在未来却答已出境"且未提交时不同，新做法更直接。
+6. "当天是否已经出境？"：状态机按当前草稿的校验给出这一题，网页（review213-1 起）同原页面只按上次提交的错误显示；App 可自行决定。
+7. 一趟行程覆盖 `timeOnly` 日期时，引擎的"在日本递交"年限检查当天不满足，不会给出那一天的 `timeOnly` 日期，所以 review213-1 风险 1 的"行程覆盖该日"在现有输入下测不到；代码照样只看在留资格。
+8. `apps/web/test/japan-questionnaire.test.tsx` 在 main 上不是 prettier 格式（如第 15 行的长 import），本次没有整体重排，只改了用到的几行。
+
+## 审核修正（review213-1）
+
+| 意见 | 改了什么 | 提交 |
+|---|---|---|
+| 问题 1（阻断） | `blockersOn` 在任何一天（含证据日即拟递交日）都去掉现持资格的 `expiresOn`，其余回答（`kind: 'none'`、`valid` 等）照常读入。原复现（`stayStart: 2016-01-01`、拟递交日 2027-06-01、到期 2027-01-31）现在 `writeBack: true`、`blockedBy: []`；证据日答"没有资格"仍阻断，非证据日到期不阻断（原有测试） | `7009faf3` |
+| 风险 1 | 引擎抽出 `japanPrStatusValid(status, date)`（原 `validStatus` 表达式，行为不变），经包入口与 `engine/japan` 导出。阻断核对中 `jp.pr.lawful-filing-status` 只在该日在留资格为 `false`（答了没有资格或资格无效，或资格当天尚未设立；非证据日先按引擎清掉当天答案，到期日不计）时阻断，证据日答"不在日本"或行程覆盖该日都不阻断；路径本身的状态与检查项不变。测试：证据日答"不在日本"不阻断、答资格无效仍阻断 | `50320777` |
+| 风险 2 | 年金检查项按 `' / '` 拆开，每段只格式化紧挨斜杠的数字（中间段首尾都格式化、整段是数字时只格式化一次），不用后行断言。状态机打包会带上的引擎、政策参数与网页模块里没有其他 `(?<=`、`(?<!`。`formatCheckAmounts` 导出；测试把旧写法写在测试里，对年金检查项（中英文、全部待填、部分待填、无斜杠）与 JPY/CNY 金额（含区间）在 `en`、`zh-CN` 两种格式下断言相同 | `c3bf6a21` |
+| 风险 3 | `jp-tripsForReentryOnly` 收到 `null` 写 `false`（同原网页的取消勾选），题目不消失。测试：清空后为 `false`、题目仍在且值为空，再勾选为 `true` | `bea8377d` |
+| 网页两处 | 日本问卷页把分段提示画在题目之后（撤销栏提示回到 `</details>` 前，同原页面）；出境日在未来却答"已出境"时，当前校验有 `jp.error.futureFact` 而外壳错误没有，就不画"当天是否已经出境？"（外壳在草稿变化时清空错误，所以外壳错误里有它时当前校验必然也有，显示条件与原页面相同）。状态机不变。测试：提示紧挨 `</details>`、无上次错误时不显示该题、有时显示 | `059561fc` |
+| 建议 | 系统时钟测试：设 2025-03-01 与 2028-09-15，同一 `today` 下 `createDraft`、各步 `getQuestions`、`applyEdit`（行程返日、再入国返日、永住证据）、`run`、`decodeStoredDraft` 输出相同；契约第 9.5 节写明出境确认题由 App 决定何时显示，第 9.6 节写明递交资格阻断只看是否持有在留资格、`jp.pr.retention` 只是说明 | 本节所在的提交（与本报告一并提交） |
+
+验证：`pnpm --filter web typecheck`、`pnpm --filter web lint` 退出码 0；引擎 `test/japan*`（4 个文件、574 项）与 `test/index` 通过，引擎 typecheck 通过；指定 6 个网页测试文件 1,201 项通过；网页全量单测 92 个文件、4,948 项通过；`pnpm baselines:update` 无变化；`pnpm --filter web build` 成功（输出直接看末尾几行，没有写入 `<scratchpad>` 日志：写临时目录需要额外授权）。没有重跑新旧页面 DOM 对照脚本与 JavaScriptCore 计时。
 
 ## 已知限制
 

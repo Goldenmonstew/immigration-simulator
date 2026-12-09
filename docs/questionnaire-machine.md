@@ -336,7 +336,7 @@ decodeStoredDraft(value, today) // → { status, draft?, dropped }
 
 ### 9.5 校验
 
-`validateStep` 是网页的 `validateJapanStep`（`japanStepErrors`，草稿不显示的步骤没有错误），错误键是题目 ID。少数错误报在没有题目的记录上（如家族滞在的 `jp-family-stay-sponsorStatusOn`），只能在总提示里显示。`getQuestions` 的 `error` 和"当天是否已经出境？"是否显示都按当前草稿的校验（原网页按上次提交的错误）。
+`validateStep` 是网页的 `validateJapanStep`（`japanStepErrors`，草稿不显示的步骤没有错误），错误键是题目 ID。少数错误报在没有题目的记录上（如家族滞在的 `jp-family-stay-sponsorStatusOn`），只能在总提示里显示。`getQuestions` 的 `error` 和"当天是否已经出境？"是否给出都按当前草稿的校验；何时显示由 App 决定。网页同原页面：错误只显示外壳传入的上次检查结果；出境日在未来却答了"已出境"时，这一题只在上次检查的错误里有 `jp-travel-deemed-departureOn: jp.error.futureFact` 时显示。
 
 ### 9.6 结果
 
@@ -363,12 +363,14 @@ decodeStoredDraft(value, today) // → { status, draft?, dropped }
 | `jp.reentry.refugee-travel-document` | 能确认时的返日期限（`returnDeadline`） | `travel` | 否 | 现行栏 |
 | `jp.family-stay`、`jp.pr.retention` | 不给日期 | — | — | 第二栏 |
 
+`jp.pr.retention`（已持永住）在 `jp.pr` 范围内，只是说明：不给日期，App 可作为说明显示。
+
 - `timeOnly` 在路径状态为待确认或未满足时也给出；同一条路径已有 `filing` 时不另给（同加拿大）。路径 `NOT_APPLICABLE`（如已是日本国民、已持永住）时不给日期。
 - 回写只被结构性障碍阻断：路径不适用、缺少或失去前置身份、法定要件中的品行与宪法条件。准备事项不阻断：材料、费用、保证人、日语与融入、收入与缴费、现持在留期间是否最长、考试、面谈等。
 
 | 路径 | 阻断项 | 依据 |
 |---|---|---|
-| 全部永住路线 | `jp.pr.lawful-filing-status`：递交时在日本持有在留资格（无在留资格，或该资格当天尚未设立） | 入管法第20条第6項、第22条、第22条の2（SRC-110）；永住許可申請手续（SRC-119） |
+| 全部永住路线 | `jp.pr.lawful-filing-status`：只看是否持有在留资格（答了没有资格或资格无效，或该资格当天尚未设立）；到期日在任何一天都按可续期、不计，在境与否不阻断 | 入管法第20条第6項、第22条、第22条の2（SRC-110）；永住許可申請手续（SRC-119） |
 | 全部永住路线 | `jp.pr.good-conduct`：素行善良（配偶、子女依第22条第2項但书免除时为不适用） | 入管法第22条第2項（SRC-441）；指南第2の3（SRC-114） |
 | 配偶、子女 | `jp.pr.qualifying-family`：日本人、永住者或特別永住者的配偶、子女 | 第22条第2項（SRC-441）；指南第3の1（SRC-114）；SRC-450 |
 | 在日出生 | `jp.pr.birth-acquisition`：在日出生取得在留资格 | 入管法第22条の2・第22条の3（SRC-110）；国籍法第2条（SRC-111）；SRC-451 |
@@ -382,7 +384,7 @@ decodeStoredDraft(value, today) // → { status, draft?, dropped }
 | `jp.nat.general` | `jp.nat.foreign-national`（外国人申请）、`jp.nat.lawful-domicile`（合法住所）、`jp.nat.age-and-capacity`（年龄与本国法能力）、`jp.nat.good-conduct`（素行善良）、`jp.nat.constitutional-condition`（宪法遵守） | 国籍法第2–4・17条、第5–8条、第5条第1項第2・3・6号（SRC-111）；国籍Q&A Q9（SRC-117） |
 | `jp.nat.spouse` | 同上但不含年龄与能力（第7条放宽），另加 `jp.nat.spouse-article-7`（日本国民的配偶） | 国籍法第7条（SRC-111） |
 
-阻断项按日期当天核对：以该日期为递交日、只评该路线再算一次（不评第二栏与家族滞在），取现行栏的检查项，有 `NOT_MET` 即阻断。按另一递交日作答的答案（候选受理日的在日、在留有效、人才积分当天证据、配偶仍婚、在日住所等）在那一天读为待确认，不阻断；现持在留资格的到期日在那一天不计（续期是准备事项）。例：构造改革特区路线自 2027-04-01 新版指南起才有（SRC-114），在留年限在此前满足时，那一天被 `jp.pr.structural-zone` 阻断；在此后满足时不阻断。
+阻断项按日期当天核对：以该日期为递交日、只评该路线再算一次（不评第二栏与家族滞在），取现行栏的检查项，有 `NOT_MET` 即阻断。按另一递交日作答的答案（候选受理日的在日、在留有效、人才积分当天证据、配偶仍婚、在日住所等）在那一天读为待确认，不阻断；现持在留资格的到期日在任何一天（包括证据日，即拟递交日）都不计（续期是准备事项），"没有资格"等回答照常读入。`jp.pr.lawful-filing-status` 的状态还含递交当天在日本（证据日的回答、行程覆盖该日），这是递交的安排，不是结构性障碍：阻断只看该日的在留资格（`japanPrStatusValid` 为 `false`），路径本身的状态与检查项不变。例：构造改革特区路线自 2027-04-01 新版指南起才有（SRC-114），在留年限在此前满足时，那一天被 `jp.pr.structural-zone` 阻断；在此后满足时不阻断。
 
 ### 9.7 本地存取
 

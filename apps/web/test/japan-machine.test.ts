@@ -142,6 +142,48 @@ test('every function works without browser globals', () => {
   }
 });
 
+// The machine reads the day from its `today` argument, never the clock.
+test('the system clock does not change any output', () => {
+  const outputs = (clock: string) => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(clock));
+    try {
+      const created = machine.createDraft({ today });
+      const draft = {
+        ...generalPr(prEvidence, {
+          trips: [{ departed: '2026-11-20', returned: '2026-12-20' }],
+          reentry: [
+            {
+              route: 'deemed',
+              departureOn: '2026-12-05',
+              alreadyDeparted: null,
+            },
+          ],
+        }),
+        step: 1,
+      } as JapanDraft;
+      const edited = edit(
+        draft,
+        set('jp-trips-0-returned', '2026-12-03'),
+        set('jp-travel-deemed-returnOn', '2026-12-08'),
+        set('jp-pr-inJapan', 'no'),
+      );
+      expect(edited.trips[0].returned).toBe('2026-12-03');
+      expect(edited.reentry[0].returnOn).toBe('2026-12-08');
+      return JSON.stringify([
+        created,
+        [0, 1, 2, 3, 4, 6].map((step) => questions(edited, step)),
+        edited,
+        machine.run(edited, 'en', today),
+        machine.decodeStoredDraft(machine.encodeStoredDraft(edited), today),
+      ]);
+    } finally {
+      vi.useRealTimers();
+    }
+  };
+  expect(outputs('2025-03-01T12:00:00Z')).toBe(outputs('2028-09-15T12:00:00Z'));
+});
+
 test('a scope asks only for its routes and covers only its steps and pathways', () => {
   const draft = create(['jp.pr']);
   expect(draft).toMatchObject({ simulationDate: today, scope: ['jp.pr'] });
