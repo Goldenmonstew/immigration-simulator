@@ -2305,3 +2305,9 @@
 | 3038 | 审核修正（review209-2 风险 2、建议 1）：汇总检查项的 `pendingDetails` 时跳过 `applicable === false` 的检查项（路径自身的 PD 照旧）；纯数据函数 `policyCheckDates` 从 `components/policy-status.tsx` 移到 `lib/policy.ts`，`PolicyStatus` 与 `lib/progress.ts` 都从 `lib/policy.ts` 导入，行为不变 | `apps/web/lib/progress.ts`、`apps/web/lib/policy.ts`、`apps/web/components/policy-status.tsx` |
 | 3039 | 审核修正（review209-2 风险 3、建议 2）：组件交互单测（中英文）——存储拒绝写入时点“知道了”，变化列表保留、显示 `form.storageUnavailable`、备注框禁用、已确认摘要不变；输入备注写入失败时显示存储提示、备注框禁用、备注键未写入（测试文件里 mock `react` 的 `useState`/`useEffect` 与 `useTranslation`，只在挂载 `ProgressPage` 时代答）。报告第 2、3 节更新，新增“审核修正（review209-2）”一节；风险 1（已消失路径名称按保存时语言显示）按统筹决定不改，写入“没做”一节 | `apps/web/test/progress-page.test.tsx`、`docs/tasks/reports/209-progress-page.md` |
 | 3040 | 审核修正（review209-3 建议 1）：测试里不适用的余量检查项加占位 PD 编号，断言它不出现在待定细节链接中，直接覆盖按 `applicable === false` 过滤 PD 的分支 | `apps/web/test/progress-page.test.tsx`、`docs/tasks/reports/209-progress-page.md`、`PROGRESS.md` |
+
+## 2026-12-09 任务 211
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 3200 | 德国引擎给出"仅按时间条件"的状态与日期：`evaluateGermanyFull` 为 R01–R08、R05-fast、R15 计算时间条件（本路径 `timing` 的时间规则，加 R01 的 DE-C05、R02 的 DE-C17、R03 的 DE-C19-months 累计月数）的状态——都在模拟日满足为 `MET`（无日期），否则有晚于模拟日的日期为 `FUTURE`（`timeEarliestDate` 即现有 `date`，时间规则或月数待确认时没有日期）；只在路径未定（不是 MET、NOT_APPLICABLE）且状态或日期与路径不同时给出 `timeStatus`/`timeEarliestDate`，与加拿大 `timeDiffers` 同一口径（路径 FUTURE 时两者相同不给；不能满足的路径本身 NOT_MET，待确认的已列为缺口，都不给）。按本路径特殊期间、缩短档或版本核定（`changed`）时不用试点日期：R07 已确认的计入起点不足 5 年时给出满期日（把 `citizenshipTimeOverride` 里的 `due` 抽成 `naturalisationDue`，§ 10 Abs. 1 Satz 1 StAG，SRC-101；文书待核时不给），其余情形只在模拟日已满足时给 `MET`。不改路径状态、`earliestDate`、`summary`、检查项与政策参数。测试：新增 `germany-time-only.test.ts`——10 条路径各一例未来日期与已满足、月数未填、路径已定与 R00、无时间规则的路径不给、各 `changed` 情形、中英文一致，以及按种子生成的性质测试（其他条件改为满足后路径 FUTURE 时 `earliestDate` 等于原 `timeEarliestDate`，路径 MET 时原为 `MET`，其余不给） | `packages/engine/src/germany-full.ts`、`packages/engine/src/germany-citizenship.ts`、`packages/engine/test/germany-time-only.test.ts`、`PROGRESS.md` |

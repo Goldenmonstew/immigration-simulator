@@ -16,6 +16,7 @@ import {
   citizenshipChecks,
   citizenshipTimeOverride,
   citizenshipAdvisoryIds,
+  naturalisationDue,
   type DeCitizenshipAnswers,
 } from './germany-citizenship';
 import {
@@ -356,7 +357,14 @@ function timeCheck(
         ...(conflict || needsDocument ? ['PD-353'] : []),
       ]),
     ];
-  return { rule, old, changed };
+  // The override answers for the simulation date only. A confirmed counted
+  // residence it finds too short completes the general period on its
+  // anniversary (§ 10 Abs. 1 Satz 1 StAG, SRC-101).
+  const due =
+    route === 'R07' && override === false && !needsDocument
+      ? naturalisationDue(req)
+      : undefined;
+  return { rule, old, changed, due };
 }
 
 function currentTitleCheck(
@@ -682,6 +690,26 @@ export function evaluateGermanyFull(input: DeFullRequest): CountryResult {
             'The forecast assumes contributions are confirmed after each payroll month closes and the job still meets the applicable pay threshold on the decision date.',
           ),
         );
+      // Time conditions alone: the `timing` rule and the months the timeline
+      // projects, on their own sources (AufenthG, SRC-100; StAG, SRC-101).
+      // As for Canada, shown while the route is open and only where they
+      // differ from it. Met on the simulation date counts first, as for the
+      // route itself. An unmet time condition leaves the route NOT_MET too
+      // and an unknown one is listed as a gap, so neither is shown. A
+      // special period, tier or version (`changed`) dates only a confirmed
+      // § 10 StAG period.
+      const timeDate = time?.changed ? time.due : date;
+      const timeStatus =
+        !time ||
+        route === 'R00' ||
+        status === 'MET' ||
+        status === 'NOT_APPLICABLE'
+          ? undefined
+          : checks.every((c) => !timeOnly.has(c.id) || c.status === 'MET')
+            ? 'MET'
+            : timeDate && timeDate > req.simulationDate
+              ? 'FUTURE'
+              : undefined;
       return {
         id: 'DE-' + route,
         title: L(routes[route][0], routes[route][1]),
@@ -694,6 +722,12 @@ export function evaluateGermanyFull(input: DeFullRequest): CountryResult {
           : status === 'FUTURE'
             ? { earliestDate: date }
             : {}),
+        // A FUTURE route's date is `date`.
+        ...(timeStatus &&
+          (timeStatus !== status || timeDate !== date) && {
+            timeStatus,
+            ...(timeStatus === 'FUTURE' && { timeEarliestDate: timeDate }),
+          }),
         ...(date && date > req.simulationDate && !time?.changed
           ? {
               summary: L(

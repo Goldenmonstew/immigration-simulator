@@ -1,0 +1,748 @@
+import { describe, expect, test } from 'vitest';
+import {
+  addDays,
+  evaluateGermanyFull,
+  type CountryPathway,
+  type DeFullRequest,
+  type DeFullRoute,
+  type DePermitKind,
+  type IsoDate,
+} from '../src';
+import type { DeCitizenshipAnswers } from '../src/germany-citizenship';
+import type { DeCommonAnswers } from '../src/germany-full-common';
+import type { DeMobilityAnswers } from '../src/germany-mobility';
+
+// Task 211: the time conditions alone (`timeStatus`, `timeEarliestDate`).
+
+const day = '2026-11-23';
+const evidence: DeCommonAnswers = {
+  identityEstablished: true,
+  nationalityEstablishedOrNotRequired: true,
+  capableOrRepresented: true,
+  passport: 'valid',
+  evidenceAndAttendance: true,
+  entry: 'required-visa-and-disclosed',
+  security: 'no-known-ground',
+  benefits: 'none-or-permitted',
+  household: {
+    members: ['single'],
+    countableMonthlyIncome: 1243,
+    warmRent: 550,
+    additionalNeeds: 50,
+    uncoveredPremiums: 80,
+    sustainable: true,
+    scopeAndDeductionsConfirmed: true,
+  },
+  insurance: ['statutory', 'family'],
+  employmentAuthorisedOrNotRequired: true,
+  permanentProfessionalPermissionOrNotRequired: true,
+  provenGerman: 'B1',
+  orientationScore: 15,
+  housing: {
+    qualityAndOccupancyConfirmed: true,
+    localMinimumM2: 46,
+    usableM2: 46,
+  },
+  address: 'registered',
+  transition: 'ordinary',
+};
+const blueEvidence: DeCommonAnswers = {
+  identityEstablished: true,
+  nationalityEstablishedOrNotRequired: true,
+  capableOrRepresented: true,
+  passport: 'valid',
+  entry: 'required-visa-and-disclosed',
+  livelihoodConfirmed: true,
+  insurance: ['statutory'],
+  security: 'no-known-ground',
+  employmentAuthorisedOrNotRequired: true,
+  permanentProfessionalPermissionOrNotRequired: true,
+  knowledgeEvidence: 'school',
+  housing: { authorityAccepted: true },
+};
+const blueCard: NonNullable<DeMobilityAnswers['blueCard']> = {
+  cardHeldAtDecision: true,
+  fastTrack: true,
+  language: 'B1',
+  genuineEmployment: true,
+  jobInGermanyMatchesQualification: true,
+  requiredLicencesHeld: true,
+  noExclusionUnder19f: true,
+  contractMonths: 6,
+  qualification: 'academic',
+  recognisedQualification: true,
+  isco: '2411',
+  jobChangeDecision: 'clear',
+  renewal: false,
+  applicationOn: day,
+  degreeOn: '2015-01-01',
+  employmentAgencyApproved: false,
+  countableAnnualGross: 50700,
+};
+const standard: DeCitizenshipAnswers = {
+  applicationOn: '2026-01-01',
+  foreignNationalOrStateless: true,
+  identityAndNationalityEstablished: true,
+  canActWithoutGuardian: true,
+  lawfulHabitualResidence: true,
+  currentTitle: 'blue-card',
+  constitutionalAndLoyaltyDeclaration: true,
+  historicalResponsibilityDeclaration: true,
+  sustainableHouseholdSupport: true,
+  withoutSgbIIorXII: true,
+  incomeException: 'none',
+  languageException: 'none',
+  germanEvidence: 'B1',
+  knowledge: { kind: 'lid', correct: 17 },
+  criminalRecord: { kind: 'none' },
+  exclusionReview: 'cleared',
+  naturalisationBar: { kind: 'none' },
+  solemnDeclaration: true,
+  certificateHandedOver: true,
+};
+const spouse = {
+  status: 'continuing',
+  recognisedGermanRelationship: true,
+  genuineFamilyLife: true,
+} as const;
+const refugee = {
+  protectionTitle: 'section25-refugee',
+  bamfNotice: 'confirmed-none',
+  refugeeIncome: {
+    ordinaryDecision: 'accepted',
+    acceleratedDecision: 'accepted',
+  },
+} as const;
+
+/** One permit from `from` and its reviewed document, without trips. */
+const held = (kind: DePermitKind, from: IsoDate) => ({
+  firstEntry: from,
+  permits: [{ kind, from }],
+  trips: [],
+  mobility: {
+    titles: [{ kind, validTo: null, noOtherLossEvent: true, trips: [] }],
+  },
+});
+
+const timed = [
+  'R01',
+  'R02',
+  'R03',
+  'R04',
+  'R05',
+  'R05-fast',
+  'R06',
+  'R07',
+  'R08',
+  'R15',
+] as const;
+type Timed = (typeof timed)[number];
+
+/** Every condition but time met, with the timeline starting on `from`. */
+const others: Record<Timed, (from: IsoDate) => DeFullRequest> = {
+  R01: (from) => ({
+    simulationDate: day,
+    contributionMonths: 60,
+    common: evidence,
+    ...held('other', from),
+  }),
+  R02: (from) => ({
+    simulationDate: day,
+    contributionMonths: 36,
+    trainedInGermany: false,
+    common: evidence,
+    settlement: { skilledQualification: true, currentSkilledPost: 'qualified' },
+    ...held('skilled', from),
+  }),
+  R03: (from) => ({
+    simulationDate: day,
+    firstEntry: from,
+    permits: [{ kind: 'blue-card', from }],
+    trips: [],
+    blueCardEmploymentMonths: 18,
+    common: blueEvidence,
+    mobility: { blueCard },
+  }),
+  R04: (from) => ({
+    simulationDate: day,
+    common: evidence,
+    settlement: {
+      germanFamilyBasis: 'spouse',
+      germanFamilyLifeInGermany: true,
+    },
+    ...held('german-family', from),
+  }),
+  R05: (from) => ({
+    simulationDate: day,
+    common: evidence,
+    settlement: refugee,
+    ...held('protection', from),
+  }),
+  'R05-fast': (from) => ({
+    simulationDate: day,
+    common: { ...evidence, provenGerman: 'C1' },
+    settlement: refugee,
+    ...held('protection', from),
+  }),
+  R06: (from) => ({
+    simulationDate: day,
+    contributionMonths: 60,
+    common: evidence,
+    settlement: {
+      euExcludedStatus: 'none',
+      euRegularIncome: true,
+      euTaxDutiesFulfilled: true,
+      euWorkLicences: 'satisfied',
+      euCareCover: 'statutory',
+    },
+    ...held('other', from),
+  }),
+  R07: (from) => ({
+    simulationDate: day,
+    birthDate: '1990-06-20',
+    citizenship: { ...standard, countedResidenceSince: from },
+    ...held('blue-card', from),
+  }),
+  R08: (from) => ({
+    simulationDate: day,
+    birthDate: '1990-06-20',
+    marriedOn: '2023-01-01',
+    citizenship: { ...standard, spouse },
+    ...held('blue-card', from),
+  }),
+  R15: (from) => ({
+    simulationDate: day,
+    contributionMonths: 60,
+    common: evidence,
+    settlement: {
+      formerFamilyLifeEnded: '2025-01-01',
+      formerSpousePermanentTitle: 'settlement',
+      formerSpouseMaintenance: 'own-funds-enforceable-and-sufficient',
+    },
+    ...held('other', from),
+  }),
+};
+// Five-year routes start on 2022-05-01, three-year routes on 2024-05-01:
+// both meet their time rule on 2027-05-01. The Blue Card's 18 of 21 months
+// are complete on 2027-02-23.
+const projected: Record<Timed, [IsoDate, IsoDate]> = {
+  R01: ['2022-05-01', '2027-05-01'],
+  R02: ['2024-05-01', '2027-05-01'],
+  R03: ['2024-08-01', '2027-02-23'],
+  R04: ['2024-05-01', '2027-05-01'],
+  R05: ['2022-05-01', '2027-05-01'],
+  'R05-fast': ['2024-05-01', '2027-05-01'],
+  R06: ['2022-05-01', '2027-05-01'],
+  R07: ['2022-05-01', '2027-05-01'],
+  R08: ['2024-05-01', '2027-05-01'],
+  R15: ['2022-05-01', '2027-05-01'],
+};
+
+/** Another condition unmet, or awaiting confirmation. */
+function unmet(req: DeFullRequest): DeFullRequest {
+  return req.citizenship
+    ? {
+        ...req,
+        citizenship: {
+          ...req.citizenship,
+          criminalRecord: { kind: 'bar-confirmed' },
+        },
+      }
+    : { ...req, common: { ...req.common, security: 'refusal-ground' } };
+}
+function unconfirmed(req: DeFullRequest): DeFullRequest {
+  return req.citizenship
+    ? {
+        ...req,
+        citizenship: {
+          ...req.citizenship,
+          criminalRecord: { kind: 'pending-proceedings' },
+        },
+      }
+    : { ...req, common: { ...req.common, security: 'investigation' } };
+}
+
+const run = (route: DeFullRoute, req: DeFullRequest) =>
+  evaluateGermanyFull({ ...req, routes: [route] }).columns[0].pathways[0];
+const timeOf = ({ timeStatus, timeEarliestDate }: CountryPathway) => ({
+  timeStatus,
+  timeEarliestDate,
+});
+const none = { timeStatus: undefined, timeEarliestDate: undefined };
+
+describe('German time conditions alone', () => {
+  test.each(timed)(
+    '%s gives the projected time date while another condition is unmet or unconfirmed',
+    (route) => {
+      const [from, date] = projected[route];
+      const req = others[route](from);
+      // Other conditions met: the route itself is FUTURE, so nothing more shows.
+      const settled = run(route, req);
+      expect(settled).toMatchObject({ status: 'FUTURE', earliestDate: date });
+      expect(timeOf(settled)).toEqual(none);
+      for (const open of [unmet(req), unconfirmed(req)]) {
+        const path = run(route, open);
+        expect(path.status).toBe('NOT_MET');
+        expect(path.earliestDate).toBeUndefined();
+        expect(timeOf(path)).toEqual({
+          timeStatus: 'FUTURE',
+          timeEarliestDate: date,
+        });
+      }
+    },
+  );
+
+  test('projected contribution months set the time date', () => {
+    const req = { ...others.R01('2021-05-01'), contributionMonths: 59 };
+    expect(run('R01', req)).toMatchObject({
+      status: 'FUTURE',
+      earliestDate: '2026-12-23',
+    });
+    expect(timeOf(run('R01', unmet(req)))).toEqual({
+      timeStatus: 'FUTURE',
+      timeEarliestDate: '2026-12-23',
+    });
+  });
+
+  test.each(timed)(
+    '%s time conditions met on the simulation date show as met, without a date',
+    (route) => {
+      const req = {
+        ...others[route]('2021-05-01'),
+        ...(route === 'R03' && { blueCardEmploymentMonths: 21 }),
+      };
+      expect(run(route, req)).toMatchObject({
+        status: 'MET',
+        earliestDate: day,
+      });
+      expect(timeOf(run(route, req))).toEqual(none);
+      const failed = run(route, unmet(req));
+      expect(failed.status).toBe('NOT_MET');
+      expect(timeOf(failed)).toEqual({ timeStatus: 'MET' });
+      const open = run(route, unconfirmed(req));
+      expect(open.status).toBe('UNKNOWN');
+      expect(timeOf(open)).toEqual({ timeStatus: 'MET' });
+    },
+  );
+
+  test('months not entered give no time date', () => {
+    for (const from of ['2022-05-01', '2021-05-01']) {
+      const path = run(
+        'R01',
+        unmet({ ...others.R01(from), contributionMonths: undefined }),
+      );
+      expect(path.checks.find((c) => c.id === 'DE-C05')?.status).toBe(
+        'UNKNOWN',
+      );
+      expect(timeOf(path)).toEqual(none);
+    }
+    const skilled = run(
+      'R02',
+      unmet({ ...others.R02('2024-05-01'), contributionMonths: undefined }),
+    );
+    expect(skilled.checks.find((c) => c.id === 'DE-C17')?.status).toBe(
+      'UNKNOWN',
+    );
+    expect(timeOf(skilled)).toEqual(none);
+    const blue = run(
+      'R03',
+      unmet({
+        ...others.R03('2024-08-01'),
+        blueCardEmploymentMonths: undefined,
+      }),
+    );
+    expect(blue.checks.find((c) => c.id === 'DE-C19-months')?.status).toBe(
+      'UNKNOWN',
+    );
+    expect(timeOf(blue)).toEqual(none);
+  });
+
+  test('settled routes, R00 and routes without a time rule show nothing', () => {
+    // NOT_APPLICABLE: a Section 5 permit settles under § 26, not § 9.
+    const section5 = run(
+      'R01',
+      unmet({
+        ...others.R01('2022-05-01'),
+        ...held('subsidiary', '2022-05-01'),
+      }),
+    );
+    expect(section5.status).toBe('NOT_APPLICABLE');
+    expect(timeOf(section5)).toEqual(none);
+    // R00 is open with its time rule met when another title fact is unmet.
+    const travel = run('R00', {
+      ...others.R01('2021-05-01'),
+      mobility: {
+        titles: [
+          {
+            kind: 'other',
+            noOtherLossEvent: false,
+            validTo: '2027-02-01',
+            trips: [],
+          },
+        ],
+      },
+    });
+    expect(travel.status).toBe('NOT_MET');
+    expect(travel.checks.find((c) => c.id === 'DE-C63-time')?.status).toBe(
+      'MET',
+    );
+    expect(timeOf(travel)).toEqual(none);
+    const all = evaluateGermanyFull(unconfirmed(others.R01('2021-05-01')))
+      .columns[0].pathways;
+    for (const path of all) {
+      if (path.id === 'DE-R00' || timed.some((r) => 'DE-' + r === path.id))
+        continue;
+      expect(['NOT_MET', 'UNKNOWN'], path.id).toContain(path.status);
+      expect(timeOf(path), path.id).toEqual(none);
+    }
+  });
+
+  test('both locales give the same time fields', () => {
+    const cases: [DeFullRoute, DeFullRequest][] = [
+      ...timed.map((route): [DeFullRoute, DeFullRequest] => [
+        route,
+        unconfirmed(others[route](projected[route][0])),
+      ]),
+      ['R01', unmet(others.R01('2021-05-01'))],
+      ['R07', swiss('2022-05-01')],
+    ];
+    for (const [route, req] of cases) {
+      const zh = run(route, req);
+      expect(zh.timeStatus, route).toBeDefined();
+      expect(timeOf(run(route, { ...req, locale: 'en' }))).toEqual(timeOf(zh));
+    }
+  });
+});
+
+// A § 10 applicant with an independent Swiss right and no German permits.
+function swiss(countedResidenceSince: IsoDate): DeFullRequest {
+  return {
+    simulationDate: day,
+    birthDate: '1990-06-20',
+    citizenship: {
+      ...standard,
+      currentTitle: 'swiss-agreement',
+      countedResidenceSince,
+    },
+  };
+}
+
+// A seven-month trip on a title that lapses after six months; the reviewed
+// document records an approved later return, so the title was retained.
+const retainedTrip = { departed: '2023-01-01', returned: '2023-08-01' };
+const retained = (kind: DePermitKind): Partial<DeFullRequest> => ({
+  firstEntry: '2021-11-23',
+  permits: [{ kind, from: '2021-11-23' }],
+  trips: [retainedTrip],
+  mobility: {
+    titles: [
+      {
+        kind,
+        validTo: null,
+        noOtherLossEvent: true,
+        trips: [
+          {
+            ...retainedTrip,
+            nonTemporary: false,
+            approvedReturnBy: '2023-09-01',
+            exception: 'none',
+          },
+        ],
+      },
+    ],
+  },
+});
+// Two reviewed cards of one kind that cannot be told apart.
+const twoCards: DeMobilityAnswers = {
+  titles: [
+    {
+      kind: 'blue-card',
+      noOtherLossEvent: true,
+      trips: [],
+      validTo: '2027-07-31',
+    },
+    {
+      kind: 'blue-card',
+      noOtherLossEvent: true,
+      trips: [],
+      validTo: '2028-01-01',
+    },
+  ],
+};
+
+describe('time conditions assessed by a special period, tier or version', () => {
+  test('R02 before the 2024 version, or with the training question open, gives none', () => {
+    const before = run(
+      'R02',
+      unmet({
+        ...others.R02('2021-05-01'),
+        simulationDate: '2024-02-29',
+      }),
+    );
+    expect(before.checks[0].status).toBe('UNKNOWN');
+    expect(timeOf(before)).toEqual(none);
+    // Two years and a half: met with German training, not without.
+    const training = run(
+      'R02',
+      unmet({ ...others.R02('2024-05-01'), trainedInGermany: undefined }),
+    );
+    expect(training.checks[0].status).toBe('UNKNOWN');
+    expect(timeOf(training)).toEqual(none);
+  });
+
+  test('R03 card decision: met months show as met; the permit timeline gives no date', () => {
+    // The permit record ended before the simulation date; the decision
+    // confirms a current card.
+    const expired = (months: number) =>
+      unmet({
+        ...others.R03('2024-08-01'),
+        permits: [{ kind: 'blue-card', from: '2024-08-01', to: '2026-10-01' }],
+        blueCardEmploymentMonths: months,
+      });
+    const met = run('R03', expired(24));
+    expect(met.checks[0].status).toBe('MET');
+    expect(timeOf(met)).toEqual({ timeStatus: 'MET' });
+    const short = run('R03', expired(18));
+    expect(short.checks.find((c) => c.id === 'DE-C19-months')?.status).toBe(
+      'NOT_MET',
+    );
+    expect(timeOf(short)).toEqual(none);
+    // No permit record at all.
+    const card = run(
+      'R03',
+      unmet({
+        ...others.R03('2024-08-01'),
+        permits: undefined,
+        blueCardEmploymentMonths: 24,
+      }),
+    );
+    expect(timeOf(card)).toEqual({ timeStatus: 'MET' });
+  });
+
+  test('R06 EU mobility: a met mobility clock shows as met; the domestic date is not given', () => {
+    const euMobility = {
+      personalScope: true,
+      immediatelyPriorOtherStateBlueCard: true,
+      germanBlueSince: '2024-11-23',
+      periods: [
+        {
+          kind: 'other-eu-blue' as const,
+          from: '2021-11-23',
+          until: '2024-11-23',
+        },
+        { kind: 'german-blue' as const, from: '2024-11-23', until: day },
+      ],
+    };
+    const base = others.R06('2022-05-01');
+    const mobile = (facts: typeof euMobility) => ({
+      ...base,
+      settlement: { ...base.settlement, euMobility: facts },
+    });
+    // With the other conditions met the route is MET; nothing more shows.
+    expect(run('R06', mobile(euMobility)).status).toBe('MET');
+    expect(timeOf(run('R06', mobile(euMobility)))).toEqual(none);
+    expect(timeOf(run('R06', unmet(mobile(euMobility))))).toEqual({
+      timeStatus: 'MET',
+    });
+    // German Blue Card one day short of two years: the domestic clock alone
+    // would give 2027-05-01, but the mobility clock may be met earlier.
+    const later = mobile({ ...euMobility, germanBlueSince: '2024-11-24' });
+    expect(run('R06', later).status).toBe('NOT_MET');
+    expect(timeOf(run('R06', unmet(later)))).toEqual(none);
+  });
+
+  test('R07 confirmed counted residence outside the permit timeline is met on its anniversary', () => {
+    // § 10 Abs. 1 Satz 1 StAG: five years from 2022-05-01.
+    for (const req of [swiss('2022-05-01'), unmet(swiss('2022-05-01'))]) {
+      const path = run('R07', req);
+      expect(path.status).toBe('NOT_MET');
+      expect(path.earliestDate).toBeUndefined();
+      expect(timeOf(path)).toEqual({
+        timeStatus: 'FUTURE',
+        timeEarliestDate: '2027-05-01',
+      });
+    }
+    expect(timeOf(run('R07', unmet(swiss('2021-11-23'))))).toEqual({
+      timeStatus: 'MET',
+    });
+    // PD-129: an accelerated application still pending.
+    const pending = unmet(swiss('2022-05-01'));
+    const old = run('R07', {
+      ...pending,
+      citizenship: {
+        ...pending.citizenship,
+        historicAcceleratedApplicationPending: true,
+        applicationOn: '2025-01-01',
+      },
+    });
+    expect(old.checks[0].status).toBe('UNKNOWN');
+    expect(timeOf(old)).toEqual(none);
+  });
+
+  test('R08 spouse rules: only a period met on the simulation date shows', () => {
+    const spouseRoute = (
+      marriedOn: IsoDate,
+      answers: DeCitizenshipAnswers['spouse'],
+      countedResidenceSince: IsoDate,
+    ) =>
+      run(
+        'R08',
+        unmet({
+          ...others.R08('2024-05-01'),
+          marriedOn,
+          citizenship: {
+            ...standard,
+            countedResidenceSince,
+            spouse: { ...spouse, ...answers },
+          },
+        }),
+      );
+    // § 9 Abs. 1 Satz 2 StAG: public-interest shortening after three years
+    // of marriage.
+    const shortened = spouseRoute(
+      '2023-11-23',
+      { publicInterestShortening: 'accepted' },
+      '2025-01-01',
+    );
+    expect(timeOf(shortened)).toEqual({ timeStatus: 'MET' });
+    for (const answers of [
+      { publicInterestShortening: 'accepted' as const },
+      { publicInterestShortening: 'pending' as const },
+    ]) {
+      const path = spouseRoute('2023-11-24', answers, '2025-01-01');
+      expect(path.checks[0].status).not.toBe('MET');
+      expect(timeOf(path)).toEqual(none);
+    }
+    // § 9 Abs. 2 StAG: marriage years stop when the spouse dies.
+    const died = { status: 'died' as const, endedOn: '2025-09-12' };
+    expect(timeOf(spouseRoute('2023-09-12', died, '2018-01-01'))).toEqual({
+      timeStatus: 'MET',
+    });
+    const short = spouseRoute('2023-09-13', died, '2018-01-01');
+    expect(short.checks[0].status).toBe('NOT_MET');
+    expect(timeOf(short)).toEqual(none);
+  });
+
+  test('a retained title after a long absence leaves the time open unless a confirmed period decides it', () => {
+    const settlement = run(
+      'R01',
+      unmet({ ...others.R01('2021-11-23'), ...retained('other') }),
+    );
+    expect(settlement.checks[0]).toMatchObject({
+      status: 'UNKNOWN',
+      pendingDetails: expect.arrayContaining(['PD-353']),
+    });
+    expect(timeOf(settlement)).toEqual(none);
+    const naturalisation = (countedResidenceSince?: IsoDate) =>
+      run(
+        'R07',
+        unmet({
+          ...others.R07('2021-11-23'),
+          ...retained('other'),
+          citizenship: {
+            ...standard,
+            currentTitle: 'other-eligible',
+            countedResidenceSince,
+          },
+        }),
+      );
+    expect(timeOf(naturalisation())).toEqual(none);
+    expect(timeOf(naturalisation('2023-08-01'))).toEqual({
+      timeStatus: 'FUTURE',
+      timeEarliestDate: '2028-08-01',
+    });
+    expect(timeOf(naturalisation('2021-11-23'))).toEqual({
+      timeStatus: 'MET',
+    });
+  });
+
+  test('a document still to be identified leaves the time open', () => {
+    const settlement = run(
+      'R01',
+      unmet({
+        ...others.R01('2022-05-01'),
+        mobility: {
+          titles: twoCards.titles!.map((t) => ({
+            ...t,
+            kind: 'other' as const,
+          })),
+        },
+      }),
+    );
+    expect(settlement.checks[0].status).toBe('UNKNOWN');
+    expect(timeOf(settlement)).toEqual(none);
+    // Without trips there is no permit timeline, so the confirmed period
+    // alone would give 2027-05-01; the unidentified card leaves it open.
+    const one = { ...others.R07('2022-05-01'), trips: undefined };
+    expect(timeOf(run('R07', unmet(one)))).toEqual({
+      timeStatus: 'FUTURE',
+      timeEarliestDate: '2027-05-01',
+    });
+    const path = run('R07', unmet({ ...one, mobility: twoCards }));
+    expect(path.checks[0].status).toBe('UNKNOWN');
+    expect(timeOf(path)).toEqual(none);
+  });
+});
+
+// Mulberry32, as in random.test.ts: each case is reproducible from its seed.
+function integers(seed: number) {
+  let state = seed;
+  return (min: number, max: number) => {
+    state = (state + 0x6d2b79f5) | 0;
+    let value = Math.imul(state ^ (state >>> 15), state | 1);
+    value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
+    const r = ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+    return min + Math.floor(r * (max - min + 1));
+  };
+}
+
+describe('the time fields agree with the route once the other conditions are met', () => {
+  test.each(timed.map((route, i) => [route, 0x211de + i] as const))(
+    '%s (seed %i)',
+    (route, seed) => {
+      const int = integers(seed);
+      const seen = new Set<string>();
+      for (let i = 0; i < 10; i++) {
+        // Starts two to seven years back, one band a case; months and
+        // marriages below or above their threshold in turn.
+        const from = addDays(day, -365 * (2 + (i % 5)) - int(0, 364));
+        const enough = i % 2 === 0;
+        const req: DeFullRequest = {
+          ...others[route](from),
+          ...(route === 'R01' && {
+            contributionMonths: enough ? int(60, 66) : int(50, 59),
+          }),
+          ...(route === 'R02' && {
+            contributionMonths: enough ? int(36, 42) : int(28, 35),
+          }),
+          ...(route === 'R03' && {
+            blueCardEmploymentMonths: enough ? int(21, 28) : int(12, 20),
+          }),
+          ...(route === 'R08' && {
+            marriedOn: addDays(day, enough ? -int(760, 1000) : -int(400, 700)),
+          }),
+        };
+        const fixed = run(route, req);
+        const expected =
+          fixed.status === 'FUTURE'
+            ? { timeStatus: 'FUTURE', timeEarliestDate: fixed.earliestDate }
+            : fixed.status === 'MET'
+              ? { timeStatus: 'MET' }
+              : none;
+        const open = unconfirmed(req);
+        const results = [
+          run(route, unmet(req)),
+          run(route, open),
+          run(route, { ...open, locale: 'en' }),
+        ];
+        expect(results[0].status).toBe('NOT_MET');
+        for (const path of results) {
+          expect(['NOT_MET', 'UNKNOWN']).toContain(path.status);
+          expect(timeOf(path), JSON.stringify(req)).toEqual(expected);
+        }
+        seen.add(fixed.status);
+      }
+      expect([...seen].sort()).toEqual(['FUTURE', 'MET']);
+    },
+  );
+});
