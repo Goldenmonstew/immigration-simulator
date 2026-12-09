@@ -191,12 +191,16 @@ function checkView(check: CountryCheck): CheckView {
   };
 }
 
-// The barriers on a time-only date: the pathway's checks for that day.
+// The barriers on a time-only date: the pathway's checks for that day. The
+// date holds only if every time check of the pathway is met on it too (a
+// visa that expires first fails a "held at lodgement" check).
 function barriersOn(request: AuFullRequest, id: AuFullPathId, date: string) {
   return projectAustraliaPathway(request, id, date)
     .checks.filter(
       (check) =>
-        australiaBarriers[id].includes(check.id) && check.status === 'NOT_MET',
+        (australiaBarriers[id].includes(check.id) ||
+          australiaTimeCheck(check.id)) &&
+        check.status === 'NOT_MET',
     )
     .map(({ id }) => id);
 }
