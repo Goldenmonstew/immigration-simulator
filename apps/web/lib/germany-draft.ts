@@ -281,7 +281,7 @@ export function activeGermanyAnswers(draft: GermanyDraft): GermanyDraft {
 
 type Errors = Record<string, TranslationKey>;
 
-function isRecord(value: unknown): value is Record<string, unknown> {
+export function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
@@ -885,8 +885,12 @@ function readExpulsionInterest(draft: GermanyDraft): GermanyDraft {
   };
 }
 
+/** Answers to earlier wordings, read as the current questions. */
+export const readEarlierAnswers = (stored: GermanyDraft) =>
+  readExpulsionInterest(readLivelihood(stored));
+
 export function readGermanyAnswers(stored: GermanyDraft): GermanyDraft {
-  const draft = readExpulsionInterest(readLivelihood(stored));
+  const draft = readEarlierAnswers(stored);
   if (draft.answerFormat !== 'explicit') return draft;
   return {
     ...draft,
