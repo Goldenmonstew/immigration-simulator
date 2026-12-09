@@ -1,4 +1,5 @@
 import {
+  australiaTimeCheck,
   evaluateAustraliaFull,
   type CountryCheck,
   type CountryResult,
@@ -25,12 +26,7 @@ function checkKind(id: string): CountryCheck['kind'] {
   if (id.startsWith('AU-FEES-')) return 'budget';
   if (id === 'AU-CIT-pledge') return 'afterApproval';
   if (id.startsWith('AU-RRV-option-')) return 'alternative';
-  if (
-    id.includes('-time-') ||
-    id === 'AU-PARTNER-time' ||
-    id === 'AU-regional-lock'
-  )
-    return 'time';
+  if (australiaTimeCheck(id)) return 'time';
   return 'requirement';
 }
 

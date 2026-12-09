@@ -689,6 +689,32 @@ function eligibilityCheck(check: CountryCheck) {
   );
 }
 
+/** Checks the result page groups as time requirements. */
+export const australiaTimeCheck = (id: string) =>
+  id.includes('-time-') ||
+  id === 'AU-PARTNER-time' ||
+  id === 'AU-regional-lock';
+
+// The time requirements alone: met, met on the latest day the unmet ones
+// fall due, or not met. Nothing when any is unknown or there are none.
+function timeOf(
+  checks: CountryCheck[],
+  dueOf: (check: CountryCheck) => IsoDate | undefined,
+  date: IsoDate,
+): Pick<CountryPathway, 'timeStatus' | 'timeEarliestDate'> | undefined {
+  const time = checks.filter((check) => australiaTimeCheck(check.id));
+  if (!time.length || time.some((check) => check.status === 'UNKNOWN'))
+    return undefined;
+  const dues = time.filter((check) => check.status === 'NOT_MET').map(dueOf);
+  if (!dues.length) return { timeStatus: 'MET' };
+  const latest = dues.every((due) => due !== undefined)
+    ? (dues as IsoDate[]).sort().at(-1)
+    : undefined;
+  return latest && latest > date
+    ? { timeStatus: 'FUTURE', timeEarliestDate: latest }
+    : { timeStatus: 'NOT_MET' };
+}
+
 // The request for one pathway lodged on a later date. Visitor visa evidence is
 // read for that pathway at the original lodgement; other named pathways are
 // not carried over.
@@ -828,7 +854,8 @@ function assess(
     const unknown = decisive.some((c) => c.status === 'UNKNOWN');
     const pilotDue =
       trusted?.status === 'FUTURE' ? trusted.earliestDate : undefined;
-    const dates = failed.map((c) => {
+    // When an unmet check is projected to be met.
+    const dueOf = (c: CountryCheck) => {
       if (c.id === 'AU-PARTNER-time') return partnerWaitDate(r);
       if (c.id === 'AU-regional-lock') return lock?.due;
       if (
@@ -840,7 +867,8 @@ function assess(
           r.citizenship?.permanentAtDecision === true)
       )
         return pilotDue;
-    });
+    };
+    const dates = failed.map(dueOf);
     const due = dates.every((date) => date !== undefined)
       ? dates.sort().at(-1)
       : undefined;
@@ -858,6 +886,13 @@ function assess(
         .status;
       status = then === 'MET' ? 'FUTURE' : then;
     }
+    // Shown when other requirements change the outcome; an unknown time
+    // requirement is already listed as a gap.
+    const time = timeOf(checks, dueOf, r.simulationDate);
+    const timeDiffers =
+      time &&
+      (time.timeStatus !== status ||
+        time.timeEarliestDate !== (status === 'FUTURE' ? due : undefined));
     const generalResidence =
       id === 'AU-CITIZENSHIP' &&
       r.dateOfBirth !== undefined &&
@@ -907,6 +942,7 @@ function assess(
         : status === 'FUTURE'
           ? { earliestDate: due }
           : {}),
+      ...(timeDiffers && time),
       ...(pendingDetails.length ? { pendingDetails } : {}),
     };
   });

@@ -68,6 +68,7 @@ export {
 export {
   AU_FULL_PATHWAYS,
   australiaPathwaySet,
+  australiaTimeCheck,
   evaluateAustraliaFull,
 } from './australia-full';
 export {
