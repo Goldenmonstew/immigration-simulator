@@ -1128,7 +1128,7 @@ test('naturalisation template: barriers as answered, age on the date and the dra
   expect(pathwayOf(both, 'IE-DRAFT-NOT-COVERED', 1).dates).toEqual([]);
 });
 
-test('LTR template: filing dates for the application, renewals never written back', () => {
+test('LTR template: the projected 60 months are written back unless a barrier stands, renewals never', () => {
   const principal = (ltr: object, answers: Partial<IrelandDraft> = {}) =>
     draftOf(['IE-LTR-PRINCIPAL'], {
       dateOfBirth: '1985-01-01',
@@ -1155,28 +1155,47 @@ test('LTR template: filing dates for the application, renewals never written bac
     status: 'MET',
     dates: [date('filing', today, true)],
   });
-  // Short of the 60 months with everything else met: the projected day.
-  expect(
-    pathwayOf(
-      principal({
-        registeredPeriods: [{ from: '2023-01-01', basis: 'gep', evidence: true }],
-      }),
-      'IE-LTR-PRINCIPAL',
-    ),
-  ).toMatchObject({
+  // Short of the 60 months with everything else met: the projected day is
+  // the filing date.
+  const ongoing = {
+    registeredPeriods: [{ from: '2023-01-01', basis: 'gep', evidence: true }],
+  };
+  expect(pathwayOf(principal(ongoing), 'IE-LTR-PRINCIPAL')).toMatchObject({
     status: 'FUTURE',
     dates: [date('filing', '2028-01-01', true)],
   });
+  // Residence and application evidence still to prepare (C04) does not
+  // block the time-only date.
+  expect(
+    pathwayOf(
+      principal({ ...ongoing, residenceAndApplicationEvidence: false }),
+      'IE-LTR-PRINCIPAL',
+    ),
+  ).toMatchObject({
+    status: 'NOT_MET',
+    timeStatus: 'FUTURE',
+    dates: [date('timeOnly', '2028-01-01', true)],
+  });
+  // Not employed in the State (C03) or not disclosing (C06) does.
+  expect(
+    pathwayOf(
+      principal({ ...ongoing, employment: 'self-employed' }),
+      'IE-LTR-PRINCIPAL',
+    ).dates,
+  ).toMatchObject([date('timeOnly', '2028-01-01', false, ['IE-C03'])]);
+  expect(
+    pathwayOf(
+      principal({
+        ...ongoing,
+        character: { record: 'none', disclosed: false },
+      }),
+      'IE-LTR-PRINCIPAL',
+    ).dates,
+  ).toMatchObject([date('timeOnly', '2028-01-01', false, ['IE-C06'])]);
   // The months met, another requirement not: no date of its own.
-  for (const ltr of [
-    { employment: 'self-employed' },
-    { character: { record: 'none', disclosed: false } },
-  ])
-    expect(pathwayOf(principal(ltr), 'IE-LTR-PRINCIPAL')).toMatchObject({
-      status: 'NOT_MET',
-      timeStatus: 'MET',
-      dates: [],
-    });
+  expect(
+    pathwayOf(principal({ employment: 'self-employed' }), 'IE-LTR-PRINCIPAL'),
+  ).toMatchObject({ status: 'NOT_MET', timeStatus: 'MET', dates: [] });
   const renewal = principal(
     { maintenance: { previousGrantYearsEvidence: true } },
     {

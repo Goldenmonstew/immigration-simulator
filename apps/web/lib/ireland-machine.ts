@@ -208,6 +208,12 @@ const blockers: Partial<Record<IrelandFullPathwayId, string[]>> = {
   // A non-EEA applicant filing lawfully in the State (B24; SRC-097
   // Eligibility, SRC-383 s5) without a compliance or character bar (B25).
   'IE-STAMP5': ['IE-B24', 'IE-B25'],
+  // Employed in the State on valid permission and able to stay so (C03;
+  // SRC-398 Eligibility and application form p1), without a character bar
+  // (C06; SRC-398 Eligibility and conviction or pending trial FAQs). C04
+  // also covers the residence and application evidence, and C05 benefits
+  // that are judged again on filing, so neither blocks.
+  'IE-LTR-PRINCIPAL': ['IE-C03', 'IE-C06'],
 };
 // The draft bill also bars a Schedule 1 offence (SRC-098 Head 5 subhead
 // 1(c), Head 6 subhead 5, Schedule 1).
