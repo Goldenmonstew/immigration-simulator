@@ -643,6 +643,29 @@ test('the time-only date is given and written back while other conditions are un
       }),
     )[0].pathways[0].dates[0],
   ).toMatchObject({ writeBack: true, blockedBy: [] });
+  // So it is on the evidence day itself (the proposed filing date), while
+  // an answer that there is no status still blocks that day.
+  const onEvidenceDay = (status: object) =>
+    pathways(
+      generalPr(
+        { status },
+        { stayStart: '2016-01-01', applicationDate: '2027-06-01' },
+      ),
+    )[0].pathways[0].dates[0];
+  expect(
+    onEvidenceDay({ kind: 'engineer', expiresOn: '2027-01-31' }),
+  ).toMatchObject({
+    type: 'timeOnly',
+    date: '2027-06-01',
+    writeBack: true,
+    blockedBy: [],
+  });
+  expect(onEvidenceDay({ kind: 'none' })).toMatchObject({
+    type: 'timeOnly',
+    date: '2027-06-01',
+    writeBack: false,
+    blockedBy: ['jp.pr.lawful-filing-status'],
+  });
   // Naturalisation gives it too.
   const naturalisation: JapanDraft = {
     ...create(),

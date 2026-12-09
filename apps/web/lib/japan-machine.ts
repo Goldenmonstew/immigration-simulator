@@ -335,8 +335,8 @@ export function japanBlockers(pathway: string): string[] {
 
 // The barriers on a date: the pathway's route assessed again with that day
 // as the filing date. Answers given for another filing day are unknown on
-// it. A later day reads the current status as renewed: its expiry is
-// preparation, not a lost status.
+// it. Any day, the evidence day included, reads the current status as
+// renewed: its expiry is preparation, not a lost status.
 function blockersOn(
   confirmed: JapanDraft,
   itineraries: ReturnType<typeof japanAssessmentItineraries>,
@@ -363,10 +363,9 @@ function blockersOn(
       permanentResidence: {
         routes:
           group === 'pr' ? pr.routes.filter((r) => r.route === route) : [],
-        evidence:
-          status && date !== evidenceOn
-            ? { ...pr.evidence, status: { ...status, expiresOn: undefined } }
-            : pr.evidence,
+        evidence: status
+          ? { ...pr.evidence, status: { ...status, expiresOn: undefined } }
+          : pr.evidence,
       },
       naturalisation: {
         ...nat,
