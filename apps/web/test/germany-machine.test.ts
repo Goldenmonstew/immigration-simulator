@@ -1225,38 +1225,190 @@ test('a statutory bar or a lost status on the residence-only date blocks writing
   });
 });
 
-// AufenthG § 31 Abs. 3: the marital community has to have ended. A barrier
+// AufenthG § 18c Abs. 2 Satz 1: a Blue Card on the decision date. A barrier
 // that has gone by the residence-only date does not block it.
 test('a barrier that ends before the residence-only date does not block it', () => {
-  const ending = (formerFamilyLifeEnded: string) =>
-    timeline({
-      routes: ['R15'],
-      settlement: {
-        formerFamilyLifeEnded,
-        formerSpousePermanentTitle: 'settlement',
-      },
-    });
-  const later = pathways(ending('2027-03-01'))[0];
-  // Still married on the simulation date, so the route is not met.
-  expect(later.checks.find(({ id }) => id === 'DE-C42-family')?.status).toBe(
-    'NOT_MET',
-  );
-  expect(later.dates).toEqual([
-    expect.objectContaining({
+  // A skilled worker since 2022 whose Blue Card takes effect after the
+  // simulation date; 27 months of Blue Card employment from then.
+  const later = timeline({
+    routes: ['R03'],
+    firstEntry: '2022-01-03',
+    permits: [
+      { kind: 'skilled', from: '2022-01-03' },
+      { kind: 'blue-card', from: '2027-01-04' },
+    ],
+    blueCardEmploymentMonths: 0,
+  });
+  const [r03] = pathways(later);
+  // No Blue Card on the simulation date, so the route is not met.
+  expect(r03.checks.find(({ id }) => id === 'DE-C19')?.status).toBe('NOT_MET');
+  expect(r03.dates).toEqual([
+    {
       type: 'timeOnly',
-      date: '2028-01-02',
+      date: '2029-04-04',
+      label: t('country.timeDate', 'en'),
       writeBack: true,
       blockedBy: [],
-    }),
+    },
   ]);
-  expect(pathways(ending('2029-03-01'))[0].dates).toEqual([
+  // With the card held on that day, an exclusion still blocks it.
+  expect(
+    pathways({ ...later, common: { security: 'refusal-ground' } })[0].dates,
+  ).toEqual([
     expect.objectContaining({
-      date: '2028-01-02',
+      date: '2029-04-04',
       writeBack: false,
-      blockedBy: ['DE-C42-family'],
+      blockedBy: ['DE-C06'],
     }),
   ]);
 });
+
+// The routes whose questions hold every list, with a row in each so that an
+// edit can reach them. Resident since 2010, so the time requirements are met
+// and no date is assessed again.
+function everyList(): GermanyDraft {
+  return {
+    ...create(),
+    simulationDate: '2026-11-23',
+    routes: ['R00', 'R02', 'R03', 'R06', 'R07', 'R08', 'R11', 'R18'],
+    firstEntry: '2010-01-01',
+    permits: [{ kind: 'skilled', from: '2010-01-01' }],
+    trips: [{ departed: '2023-01-01', returned: '2023-02-01' }],
+    common: {
+      household: { members: ['single'] },
+      housing: { householdAges: [5] },
+    },
+    settlement: {
+      euMobility: {
+        periods: [{ kind: 'study', from: '2019-01-01', until: '2020-01-01' }],
+      },
+      childJudgments: [
+        { kind: 'fine', judgmentDate: '2022-01-01', amount: 30 },
+      ],
+    },
+    mobility: {
+      titles: [
+        {
+          kind: 'skilled',
+          trips: [
+            { departed: '2023-01-01', outsideArea: [{ from: '2023-02-01' }] },
+          ],
+        },
+      ],
+      blueCard: {
+        employment: [{ firstMonth: '2023-01', lastMonth: '2023-06' }],
+      },
+      freedom: {
+        periods: [{ from: '2015-01-01' }],
+        importantAbsences: [{ months: 6 }],
+        subsequentTrips: [{ departed: '2024-01-01' }],
+        annualOrdinaryAbsenceMonths: [2],
+      },
+    },
+    citizenship: {
+      criminalRecord: {
+        kind: 'mixed-sentences',
+        fineDayRates: [10],
+        prisonDays: 20,
+      },
+    },
+  };
+}
+
+// The app may assess a draft before it is finished (task 211, round 2).
+test('an unfinished draft is assessed without the answers its steps would reject, so run never throws', () => {
+  // A document added without its kind leaves retention unanswered.
+  const r00 = edit(create(['DE-R00']), { type: 'addRow', id: 'de-titles' });
+  expect(pathways(r00)).toEqual([
+    expect.objectContaining({ id: 'DE-R00', status: 'UNKNOWN' }),
+  ]);
+  const draft = everyList();
+  const all = machine
+    .steps(draft, 'en', today)
+    .flatMap(({ step }) => machine.getQuestions(draft, step, 'en', today))
+    .flatMap((section) => section.questions)
+    .flatMap(function walk(question): Question[] {
+      const inner =
+        question.type === 'group' || question.type === 'set'
+          ? question.children
+          : question.type === 'list'
+            ? question.rows
+            : [];
+      return [question, ...inner.flatMap(walk)];
+    });
+  const actions: EditAction[] = [
+    // A new row in every list, and the second permit without its start.
+    ...all
+      .filter(({ type }) => type === 'list')
+      .map(({ id }) => ({ type: 'addRow', id }) as const),
+    // Every row removed, such as the day rates of a fine.
+    ...all
+      .flatMap((question) => (question.type === 'list' ? question.rows : []))
+      .map(({ id }) => ({ type: 'removeRow', id }) as const),
+    // Every required kind or answer cleared, such as a document without its
+    // kind.
+    ...all.filter(({ required }) => required).map(({ id }) => set(id, null)),
+    // A record started without its required answers, such as a first
+    // skilled worker permit without its application date.
+    ...all
+      .filter((question) => question.type === 'group' && question.hint)
+      .flatMap((group) =>
+        group.type === 'group'
+          ? group.children
+              .filter(
+                ({ required, state }) => !required && state === 'unanswered',
+              )
+              .slice(0, 1)
+          : [],
+      )
+      .map((question) =>
+        set(
+          question.id,
+          question.type === 'number'
+            ? 1
+            : question.type === 'boolean' || question.type === 'choice'
+              ? question.options[0].value
+              : '2024-01-01',
+        ),
+      ),
+    set('de-nat-criminalRecord-kind', 'fines'),
+    // Dates and months that cannot be read, at the top, in a row and in a
+    // record.
+    ...[
+      'de-simulationDate',
+      'de-firstEntry',
+      'de-birthDate',
+      'de-trips-0-departed',
+      'de-titles-0-trips-0-outsideArea-0-from',
+      'de-route-R03-blueCard-employment-0-firstMonth',
+      'de-route-R03-blueCard-employmentStartedOn',
+      'de-nat-R08-spouse-endedOn',
+    ].map((id) => set(id, 'x')),
+  ];
+  expect(actions.length).toBeGreaterThan(40);
+  for (const action of actions) {
+    const next = edit(draft, action);
+    expect(
+      () => machine.run(next, 'en', today),
+      JSON.stringify(action),
+    ).not.toThrow();
+  }
+  // An unreadable simulation date is assessed as today.
+  const retained: GermanyDraft = {
+    ...create(['DE-R00']),
+    firstEntry: '2020-01-01',
+    permits: [{ kind: 'skilled', from: '2020-01-01' }],
+    trips: [],
+    mobility: {
+      titles: [
+        { kind: 'skilled', validTo: null, noOtherLossEvent: true, trips: [] },
+      ],
+    },
+  };
+  expect(
+    pathways(edit(retained, set('de-simulationDate', null)))[0].dates,
+  ).toEqual([expect.objectContaining({ type: 'obligationMet', date: today })]);
+}, 30_000);
 
 test('a retention date is shown only, and routes without a timeline give no date', () => {
   const draft: GermanyDraft = {

@@ -135,6 +135,39 @@ const classified = (request: DeFullRequest) =>
 export const germanyResult = (draft: GermanyDraft, locale: Locale) =>
   classified(germanyRequest(draft, locale));
 
+// The app may assess a draft before it is finished. An answer the draft's
+// steps would reject on continuing (a blank required answer, an invalid
+// date, month or number, a row or record left incomplete) is left out with
+// the whole answer it belongs to, so a list or group is read as unanswered,
+// and an unreadable simulation date is today. A finished draft has nothing
+// to leave out.
+function assessed(
+  draft: GermanyDraft,
+  locale: Locale,
+  today: string,
+): DeFullRequest {
+  const request = germanyRequest(draft, locale) as DeFullRequest & Answers;
+  if (!validDate(request.simulationDate)) request.simulationDate = today;
+  for (const step of sequence(draft)) {
+    const errors = Object.keys(germanyStepErrors(draft, step));
+    if (!errors.length) continue;
+    for (const { fields, prefix, home } of stepSections(draft, step, locale))
+      for (const { name } of fields) {
+        const id = `${prefix}-${name}`;
+        if (
+          name === 'simulationDate' ||
+          !errors.some((key) => key === id || key.startsWith(`${id}-`))
+        )
+          continue;
+        const at = homeOf(name, home);
+        if (at)
+          request[at] = { ...(request[at] as Answers), [name]: undefined };
+        else request[name] = undefined;
+      }
+  }
+  return request;
+}
+
 // The routes whose dates come from the residence timeline (the engine's
 // `timing`). Retention under § 51 (R00) is kept rather than applied for, so
 // its dates are shown only; R09–R14 and R16–R18 give no date.
@@ -294,8 +327,12 @@ function pathwayView(
   };
 }
 
-function run(draft: GermanyDraft, locale: Locale): MachineResult {
-  const request = germanyRequest(draft, locale);
+function run(
+  draft: GermanyDraft,
+  locale: Locale,
+  today: string,
+): MachineResult {
+  const request = assessed(draft, locale, today);
   const result = classified(request);
   return {
     policyAsOf: result.policyAsOf,
