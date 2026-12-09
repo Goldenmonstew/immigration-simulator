@@ -1059,7 +1059,22 @@ test('the result gives the rule set, typed dates and structured checks', () => {
     status: 'MET',
     dates: [{ type: 'requirementsMet', date: '2026-11-23', writeBack: true }],
   });
-  expect(r07).toMatchObject({ id: 'DE-R07', status: 'NOT_MET', dates: [] });
+  // Five years of residence from the first entry on 2022-05-23 (StAG § 10
+  // Abs. 1 Satz 1); the other requirements are still open.
+  expect(r07).toMatchObject({
+    id: 'DE-R07',
+    status: 'NOT_MET',
+    timeStatus: 'FUTURE',
+    dates: [
+      {
+        type: 'timeOnly',
+        date: '2027-05-23',
+        label: t('country.timeDate'),
+        writeBack: true,
+        blockedBy: [],
+      },
+    ],
+  });
   const kinds = Object.fromEntries(
     [...r01.checks, ...r07.checks].map(({ id, kind }) => [id, kind]),
   );
@@ -1096,6 +1111,151 @@ test('the result gives the rule set, typed dates and structured checks', () => {
       ]),
     ]);
   expect(shown(result.columns[0].pathways as never)).toEqual(shown(web));
+});
+
+// Entered on 2023-01-02 with a skilled worker permit and no trips; the
+// other requirements are left open.
+const timeline = (patch: Partial<GermanyDraft> = {}): GermanyDraft => ({
+  ...create(),
+  simulationDate: '2026-11-23',
+  firstEntry: '2023-01-02',
+  permits: [{ kind: 'skilled', from: '2023-01-02' }],
+  trips: [],
+  contributionMonths: 46,
+  ...patch,
+});
+const dateOf = (draft: GermanyDraft, id: string) =>
+  pathways(draft).find((pathway) => pathway.id === id)!.dates;
+
+test('both templates give a residence-only date, written back without a structural barrier', () => {
+  const settled = timeline({
+    routes: ['R01', 'R02', 'R03', 'R06'],
+    scope: settlement,
+  });
+  // Five years for R06 (AufenthG § 9a Abs. 2 Nr. 1); R01 also needs 60
+  // months of contributions, 14 more after the simulation date.
+  expect(
+    pathways(settled).map(({ id, status, timeStatus, dates }) => [
+      id,
+      status,
+      timeStatus,
+      dates,
+    ]),
+  ).toEqual([
+    [
+      'DE-R01',
+      'NOT_MET',
+      'FUTURE',
+      [
+        {
+          type: 'timeOnly',
+          date: '2028-01-23',
+          label: t('country.timeDate', 'en'),
+          writeBack: true,
+          blockedBy: [],
+        },
+      ],
+    ],
+    // The time requirements are already met: no date to write back.
+    ['DE-R02', 'UNKNOWN', 'MET', []],
+    ['DE-R03', 'NOT_MET', undefined, []],
+    [
+      'DE-R06',
+      'NOT_MET',
+      'FUTURE',
+      [
+        expect.objectContaining({
+          type: 'timeOnly',
+          date: '2028-01-02',
+          writeBack: true,
+        }),
+      ],
+    ],
+  ]);
+  expect(
+    dateOf(timeline({ routes: ['R07'], scope: naturalisation }), 'DE-R07'),
+  ).toEqual([
+    {
+      type: 'timeOnly',
+      date: '2028-01-02',
+      label: t('country.timeDate', 'en'),
+      writeBack: true,
+      blockedBy: [],
+    },
+  ]);
+});
+
+test('a statutory bar or a lost status on the residence-only date blocks writing it back', () => {
+  // StAG § 11 exclusion, and a security refusal ground (AufenthG § 5).
+  expect(
+    dateOf(
+      timeline({
+        routes: ['R07'],
+        citizenship: { exclusionReview: 'excluded' },
+      }),
+      'DE-R07',
+    ),
+  ).toEqual([
+    expect.objectContaining({
+      type: 'timeOnly',
+      date: '2028-01-02',
+      writeBack: false,
+      blockedBy: ['DE-C53'],
+    }),
+  ]);
+  expect(
+    dateOf(
+      timeline({ routes: ['R06'], common: { security: 'refusal-ground' } }),
+      'DE-R06',
+    ),
+  ).toEqual([
+    expect.objectContaining({ writeBack: false, blockedBy: ['DE-C06'] }),
+  ]);
+  // DE-C46 blocks only for an applicant who is not a foreign national or
+  // stateless; missing identity evidence is preparation.
+  const identity = (citizenship: GermanyDraft['citizenship']) =>
+    dateOf(timeline({ routes: ['R07'], citizenship }), 'DE-R07')[0];
+  expect(identity({ identityAndNationalityEstablished: false })).toMatchObject({
+    writeBack: true,
+    blockedBy: [],
+  });
+  expect(identity({ foreignNationalOrStateless: false })).toMatchObject({
+    writeBack: false,
+    blockedBy: ['DE-C46'],
+  });
+});
+
+// AufenthG § 31 Abs. 3: the marital community has to have ended. A barrier
+// that has gone by the residence-only date does not block it.
+test('a barrier that ends before the residence-only date does not block it', () => {
+  const ending = (formerFamilyLifeEnded: string) =>
+    timeline({
+      routes: ['R15'],
+      settlement: {
+        formerFamilyLifeEnded,
+        formerSpousePermanentTitle: 'settlement',
+      },
+    });
+  const later = pathways(ending('2027-03-01'))[0];
+  // Still married on the simulation date, so the route is not met.
+  expect(later.checks.find(({ id }) => id === 'DE-C42-family')?.status).toBe(
+    'NOT_MET',
+  );
+  expect(later.dates).toEqual([
+    expect.objectContaining({
+      type: 'timeOnly',
+      date: '2028-01-02',
+      writeBack: true,
+      blockedBy: [],
+    }),
+  ]);
+  expect(pathways(ending('2029-03-01'))[0].dates).toEqual([
+    expect.objectContaining({
+      date: '2028-01-02',
+      writeBack: false,
+      blockedBy: ['DE-C42-family'],
+    }),
+  ]);
 });
 
 test('a retention date is shown only, and routes without a timeline give no date', () => {
