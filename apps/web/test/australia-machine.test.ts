@@ -1616,6 +1616,20 @@ test.each([
   },
 );
 
+test('a transit visa bars the partner time-only date', () => {
+  const transit = partner({ onshoreStatus: 'transit' });
+  expect(
+    machine
+      .run(transit, 'en', today)
+      .columns[0].pathways[0].checks.find(
+        ({ id }) => id === 'AU-PARTNER-onshore-status',
+      )?.status,
+  ).toBe('NOT_MET');
+  expect(dates(transit)[0].dates).toEqual([
+    timeOnly('2026-11-01', ['AU-PARTNER-onshore-status']),
+  ]);
+});
+
 test('the skilled template dates each pathway, checking age on the day the lock ends', () => {
   expect(dates(skilled())).toEqual([
     {

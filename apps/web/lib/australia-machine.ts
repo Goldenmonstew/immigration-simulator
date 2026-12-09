@@ -159,6 +159,8 @@ export const australiaBarriers: Record<AuFullPathId, readonly string[]> = {
     'AU-PARTNER-humanitarian-bar',
     'AU-PARTNER-temporary-stage',
     'AU-PARTNER-continuity',
+    // A transit visa, or 8503 without a waiver, bars a valid onshore 820.
+    'AU-PARTNER-onshore-status',
   ],
   'AU-858': commonBarriers,
   // No time-only date: residence days are one of several return bases.
