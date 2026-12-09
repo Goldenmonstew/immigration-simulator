@@ -6,7 +6,10 @@ import type { TranslationKey } from '../../../i18n';
 import { useTranslation } from '../../../i18n/locale';
 import { today } from '../../../lib/dates';
 import { irelandSteps, type IrelandDraft } from '../../../lib/ireland-draft';
-import { irelandMachine } from '../../../lib/ireland-machine';
+import {
+  irelandMachine,
+  irelandSectionFieldIds,
+} from '../../../lib/ireland-machine';
 import { irelandModule } from '../../../lib/ireland-module';
 import type { EditAction } from '../../../lib/machine';
 import form from '../../simulate/form.module.css';
@@ -51,8 +54,8 @@ function IrelandStep({ draft, errors, update }: StepProps) {
           if (!section.title)
             return <Fragment key={section.id}>{fields}</Fragment>;
           // Errors from the last check keep the section open, also for a
-          // row removed since then.
-          const ids = section.questions.map(({ id }) => id);
+          // row removed or a question hidden since then.
+          const ids = irelandSectionFieldIds(draft.step, section.id);
           const open = Object.keys(errors).some((key) =>
             ids.some((id) => key === id || key.startsWith(`${id}-`)),
           );

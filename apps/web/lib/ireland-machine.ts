@@ -1042,6 +1042,20 @@ function sectionQuestions(ctx: Context, section: SectionTable): Question[] {
 const sectionKey = ({ title, path: [group] }: SectionTable) =>
   group === 'eu' || group === 'wa' ? `${group}-${title}` : title;
 
+/**
+ * The question id of every field in a folded section, hidden ones included.
+ * Errors from the last check under any of them keep the section open, also
+ * after a changed answer hides the question, as the page did before.
+ */
+export function irelandSectionFieldIds(step: number, id: string): string[] {
+  const section = (sectionTables[step] ?? []).find(
+    (item) => sectionKey(item) === id,
+  );
+  if (!section) return [];
+  const prefix = ['ie', ...section.path].join('-');
+  return Object.keys(section.fields).map((name) => `${prefix}-${name}`);
+}
+
 function sectionTitle({ title, path: [group] }: SectionTable, locale: Locale) {
   const name = say(`ie.form.section.${title}`, locale);
   return group === 'eu' || group === 'wa'

@@ -2939,3 +2939,38 @@ storedReadbackCases(ie, () => structuredClone(naturalisationDraft), {
     (draft.citizenship as Record<string, unknown>).draftWelfare = 'sometimes';
   },
 });
+
+// Errors from the last check keep their section open, also after a changed
+// answer hides the question they were on, as the page did before the
+// questionnaire machine (review212-1 risk 6).
+test('a folded section stays open while the last check reported errors in it', () => {
+  const draft: IrelandDraft = {
+    version: 1,
+    step: 5,
+    completed: false,
+    simulationDate: day,
+    pathways: ['IE-LTR-PRINCIPAL'],
+    currentLocation: 'state',
+    permissions: [],
+    trips: [],
+  };
+  const page = (errors: Record<string, TranslationKey>) =>
+    render(
+      IrelandSimulatePage().props.children({ draft, errors, update: () => {} }),
+    );
+  const ltrOpen = (errors: Record<string, TranslationKey>) =>
+    new RegExp(
+      `<details open=""[^>]*><summary>${t('ie.form.section.ltr')}</summary>`,
+    ).test(page(errors));
+  expect(ltrOpen({})).toBe(false);
+  // The family questions are hidden without the family pathway.
+  const hidden: Record<string, TranslationKey> = {
+    'ie-ltr-family-principalHoldsLtr': 'ie.error.required',
+  };
+  expect(page(hidden)).not.toContain('ie-ltr-family-principalHoldsLtr');
+  expect(ltrOpen(hidden)).toBe(true);
+  expect(
+    ltrOpen({ 'ie-ltr-registeredPeriods-0-from': 'ie.error.required' }),
+  ).toBe(true);
+  expect(ltrOpen({ 'ie-stamp5-renewal': 'ie.error.required' })).toBe(false);
+});
