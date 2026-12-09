@@ -1,0 +1,135 @@
+# 任务 212 报告：爱尔兰问卷迁入无头问卷状态机
+
+分支 `claude/212-state-machine-ie-04e250`（从 main `b1b63622` 建）。把爱尔兰整份问卷（16 条路径、7 步）迁入无头问卷状态机，网页问卷页改为按状态机渲染，外观与行为不变；照任务 206（加拿大）的契约与做法。没有新增政策数字、SRC 或 PD 编号；引擎只改了现行法栏的时间字段（统筹决定，见第 `bf543966` 条）。契约见 [docs/questionnaire-machine.md](../../questionnaire-machine.md) 的"爱尔兰（任务 212）"一节。
+
+合入 main 的提交号：（待统筹补）
+
+## 1. 做了什么（按提交列）
+
+### `2b5df1a9` `Feat: 引擎与政策参数提供爱尔兰子路径导出`
+
+- 新增 `@uk-immigration/engine/ireland`（`src/ireland-full/index.ts`，另转导出 `IE_PERMISSION_KINDS`、`LTR_RENEWAL_GAP_ANSWERS`、`ltrCovidCoverage`、`ltrDependentResidenceStart`、`ltrEvidenceScopes`、`ltrRenewalGapEvidence` 与 `IePermission`、`IePermissionKind`、`IeTrip` 类型）与 `@uk-immigration/policy-data/ireland`（新入口 `src/parameters/ireland.ts`，只转导出 `ireland-2026-11.ts` 与 `ireland-general-scheme-2026.ts`）。爱尔兰引擎（`ireland.ts`、`ireland-full/*`）的参数改从子路径取；包入口 `src/index.ts` 的导出不变。两个 `package.json` 的 `exports` 各只加 `./ireland` 一行；没有加 `"sideEffects": false`（理由同任务 206）。
+- 单国打包（bun，与 App 构建脚本相同的软链方式）：以爱尔兰引擎为入口，改动前经包入口带上 157 个包内模块、1.14 MB；改动后 15 个（8 个 `ireland-full` 模块、`ireland.ts`、`dates`、`pilot`、`rule`、参数入口与两个参数文件）、265 KB。4 份请求（全部路径的一般入籍、就业升级、LTR 与 Stamp 5、EU／WA）在两种语言、两栏下的 16 个结果，改动前后逐字节相同。
+- 守护测试 `packages/engine/test/index.test.ts`：沿值导入核对爱尔兰入口只到达上述模块。
+
+### `bf543966` `Feat: 爱尔兰现行法栏给出只按时间条件的状态与日期`
+
+- `evaluateIrelandFull` 在现行法栏也给出 `timeStatus`／`timeEarliestDate`，条件与加拿大 `presentCanadaResult` 一致：路径不是 `MET`／`NOT_APPLICABLE`、时间条件不是 `UNKNOWN`，且状态或日期与路径不同时才给；日期只在时间条件尚未满足（`FUTURE`）时给，已满足时只给状态。修法草案栏照旧总是给出。只有调用 `a.time()` 的路径有时间条件：一般入籍、配偶入籍、就业 Stamp 4 升级、Stamp 5 首次申请。
+- 引擎新测试 4 项。`pnpm baselines:update` 只改了爱尔兰 6 个快照条目，按用例说明见第 2 节。
+
+### `32fe513d` `Refactor: 爱尔兰规则集元数据与政策 changelog 分开`
+
+- 新建 `lib/ireland-rule-sets.ts`：现行法栏（`ie.current-law-2026-11`，`LAW`／`CURRENT_LAW`）与修法草案栏（`ie.general-scheme-2026-09`，`ANNOUNCED`／`ANNOUNCED_NOT_IN_FORCE`，没有生效日）的 ID、标题、`kind`、`status` 与来源，以及两栏时间检查项的短标题（原在 `ireland-policy.ts`，结果加工也要用，状态机不能引入政策页模块）；只依赖爱尔兰词典。`ireland-policy.ts` 引用它再加参数、条件与 changelog。改动前后 `irelandPolicy` 对象与中英文政策页 HTML 逐字节相同。
+
+### `2f5bac31` `Feat: 爱尔兰无头问卷状态机`
+
+- `lib/ireland-machine.ts`：`irelandMachine`（`ie`、第 1 版）。草稿沿用 `IrelandDraft`，只新增可选 `scope`；题目按原问卷页的步骤与分段给出，显示条件、联动、作废与写回全部在状态机里（改评估日期清掉草案福利与债务答案、答这两题记下 `draftSelfSufficiencyDate`、删最后一行或取消最后一项回到未答、组清空即去掉、LTR 三种带日期答案写回结构化对象）。
+- `run`、`irelandResult`、`presentIrelandResult` 从 `ireland-module.ts` 移入（文案改用国家词典加 `i18n/machine.ts`），日期逐个给类型、回写与阻断项；网页 `irelandModule.run` 调同一个函数，城镇游戏经模块转导出照常用。
+- `ireland-draft.ts`：`createIrelandDraft(date, scope)`、`irelandPathwayList`、按步骤校验 `irelandStepErrors`（草稿不显示的步骤没有错误；网页 `validateIrelandStep` 调它）、宽松恢复 `restoreIrelandDraft`（与严格读取共用类型检查）；严格读取 `decodeIrelandDraft` 去掉 `scope`。
+- `machine.ts` 只做增量扩展：`FieldType` 加 `datetime`；选择题 `blankLabel?`；多选与日期题 `canConfirmNone?`；组的 `requiredHint?`；列表行可为 `number`；`confirmNone` 的注释扩到带 `canConfirmNone` 的题。
+- 爱尔兰草稿、字段与三个词典文件改从 `/ireland` 子路径取引擎与参数；`ie.form.pathways` 去掉文案里的"*"（必填星号改由渲染加，与加拿大一致），旧页面在这一提交里暂在图例后补上，下一提交删掉。
+- 新测试 `apps/web/test/ireland-machine.test.ts` 19 项。
+
+### `775aab3e` `Refactor: 爱尔兰问卷页改用状态机渲染`
+
+- `app/ireland/simulate/page.tsx` 按 `steps`、`getQuestions` 渲染，编辑都交给 `applyEdit`，原样返回同一草稿时不调 `update`；答案在草稿顶层，状态机去掉的键以 `undefined` 写进补丁（外壳按 `{ ...draft, ...patch }` 合并）。`fields.tsx` 只按标准字段类型渲染，保留原页面的 DOM 结构（组、记录列表、日期与数值行、多选的"确认没有"、依亲居住的勾选框、选路径的分组复选框 `ie-pathway-<路径>`）。`QuestionnaireShell` 用法不变。
+- 测试只改引用了被删组件的三处，断言不变：`ireland.test.tsx` 的"取消最后一项"改为在问卷页上勾选；`ireland-ltr-compat.test.tsx` 的 `markup` 改为渲染问卷页第 5 步；`date-input-max.test.tsx` 改为按问卷页渲染带警方证明日期行与 WA 起始时间的草稿（ID 换成页面上的 `ie-family-application-policeCertificates-issueDates-0`、`ie-wa-wa-relevantStart`）。
+
+### `12feab94` `Docs: 无头问卷状态机契约补爱尔兰`
+
+- 字段类型表加增量字段；新增"爱尔兰（任务 212）"一节（模块与导入、scope、模板、步骤与题目、结果、日期类型与回写、阻断项、本地存取）。加拿大原文只改了共用的字段类型表。
+
+### 本报告的提交 `Docs: 任务 212 报告`
+
+### 1.1 可作 scope 的值与名称，App 模板建议
+
+`scopes(locale)` 按评估顺序列出 16 条路径（名称取 `IRELAND_FULL_PATHWAY_TITLES`），任意非空、无重复的组合都可作 scope（存为评估顺序），无效或为空时 `createDraft` 抛错：`IE-NATURALISATION` 一般入籍、`IE-SPOUSE` 爱尔兰公民配偶／民事伴侣入籍、`IE-MINOR-BORN-IN-STATE` 在共和国出生的未成年人入籍、`IE-MINOR-NATURALISED-PARENT` 已入籍父母为子女申请入籍、`IE-IRISH-ASSOCIATIONS` Irish descent／Irish associations 入籍、`IE-PROTECTION` 难民或无国籍人入籍、`IE-PUBLIC-SERVICE` 境外爱尔兰公共服务人员入籍、`IE-STAMP4-21` 就业类 Stamp 4（CSEP、研究员、多地点 GEP 医师）、`IE-STAMP4-57` 就业类 Stamp 4（GEP、ICT）、`IE-STAMP4-INDEPENDENT-FAMILY` 家庭团聚转独立 Stamp 4、`IE-STAMP5` Stamp 5、`IE-STAMP4-IRISH-FAMILY` 爱尔兰公民伴侣直接家庭 Stamp 4、`IE-LTR-PRINCIPAL` LTR 主申请人、`IE-LTR-FAMILY` LTR 家属、`IE-EU-PERMANENT` EU Treaty Rights 永久居留、`IE-WA-PERMANENT` Withdrawal Agreement 永久居留。
+
+| App 模板 | 建议的 scope | 步骤 | 理由 |
+|---|---|---|---|
+| 就业 Stamp 4 | `['IE-STAMP4-21', 'IE-STAMP4-57']` | 0、1、3 | 两条路径同一组题，按所持许可（`work.basis`）与许可记录区分：持 CSEP 一类许可时，57 个月一条的 B03 与它自己的受雇时间都不满足、没有日期，反之亦然；用户不必先知道自己属于哪一组 |
+| 长期居留 | `['IE-LTR-PRINCIPAL']` | 0、1、5 | `IE-LTR-FAMILY` 是另一位申请人（主申请人须已持 LTR Stamp 4，C07），题目（`ltr.family`）也只对它显示，并入只会多出一组不相干的题和一条待确认的路径；家属可单独用 `['IE-LTR-FAMILY']` |
+| 一般入籍 | `['IE-NATURALISATION']` | 0、1、2 | 结果连同修法草案栏（两栏总有） |
+
+### 1.2 各 scope 的日期类型、回写与阻断项
+
+| scope 中的路径 | 日期 | 类型 | 回写 |
+|---|---|---|---|
+| 申请类（入籍各路径；就业 Stamp 4 升级；家庭转独立 Stamp 4、爱尔兰公民伴侣申请；Stamp 5、LTR 首次申请；EU／WA 永久居留证明） | 路径 `MET`（评估日）或 `FUTURE` 的最早日期，全部已评估条件在那天满足（含 IRP 续期开放日、下次续期、返爱日） | `filing` | 是 |
+| `IE-NATURALISATION`、`IE-SPOUSE`、`IE-STAMP4-21`／`57`（升级）、`IE-STAMP5`（首次申请） | 只按居住、受雇或合格许可时间推算、尚未到的日期 | `timeOnly` | 是，除非被阻断 |
+| `IE-STAMP4-21`／`57`、两条家庭路径的首次登记（阶段选"已获批，评估首次登记"） | 首次登记可办理的日期 | `approval` | 否 |
+| 各路径的续期阶段 | IRP 续期开放日或评估日 | `renewalWindow` | 否 |
+| 其余入籍路径、LTR、家庭、EU／WA | 引擎不推算未来的时间条件，只有上一行的 `filing` | — | — |
+| 不适用的路径；草案栏"本栏未评估""草案未涉及"两行 | 不给日期 | — | — |
+
+| 路径 | 阻断项（`timeOnly` 那天有 `NOT_MET` 即不回写） | 依据 |
+|---|---|---|
+| `IE-NATURALISATION`、`IE-SPOUSE` | `IE-A01`（按那一天的年龄）、`IE-A02`、`IE-A04`；草案栏另加 `IE-DRAFT-OFFENCES` | SRC-091 ss14、15(1)(a)–(c)、15A(1)(a)–(b)、(e)–(f)；SRC-098 Head 5 subhead 1(c)、Head 6 subhead 5、Schedule 1 |
+| `IE-STAMP4-21`、`IE-STAMP4-57` | `IE-B03`、`IE-B05` | SRC-096 Stamp 4 upgrades: Eligibility criteria；SRC-383 s4(6)；SRC-394 |
+| `IE-STAMP5` | `IE-B24`、`IE-B25` | SRC-097 Eligibility；SRC-383 s5 |
+
+- 与统筹初步建议的差别（逐项核对 `NOT_MET` 条件后定稿）：
+  - 配偶入籍不加 `IE-A13`：它同时核对关系（配偶或民事伴侣、对方是爱尔兰公民、获承认、同住）与配偶法定声明、共同住址证明的月数和份数，后两者是准备事项，按规则不能阻断。代价是关系本身不合格时不阻断 `timeOnly`（路径状态仍是 `NOT_MET`）。
+  - LTR 不列阻断项：`C01`（60 个月合格登记）与 `C07`（家属同期居住）本身就是 LTR 的时间条件，引擎按评估日核对、不推算满期日，所以 LTR 没有 `timeOnly`，`filing` 那天全部条件又已满足，阻断项不起作用。`C03`、`C06` 不满足时路径 `NOT_MET`、没有日期。
+  - 增加 Stamp 5 的 `IE-B24`、`IE-B25`：它也有 `timeOnly`。
+- 按日期当天核对：引擎按评估日判断，把评估日挪到未来会让 IRP、许可记录过期而误判，所以只有年龄随日期重算：`IE-A01` 在评估日不满足时，按那一天再评估一次该路径（同一栏），到那天已成年就不阻断；身份、品格、禁令按现有答案判断。
+- 时间条件在评估日已满足时不另给 `timeOnly`（同加拿大）。修法草案栏同样归类，实际只有 `timeOnly`（草案新增标准尚未规定，路径最多待确认）；该栏 `ruleSet.status` 为 `ANNOUNCED_NOT_IN_FORCE`，App 只对现行法栏开提醒（已写进契约）。
+
+### 1.3 关 JIT 的 JavaScriptCore 耗时
+
+bun 把状态机打成单文件（iife，browser 目标；29 个输入、0.60 MB），在 `jsc --useJIT=false` 里运行。草稿取每个 scope 的全部题目都已作答（用 `ireland.test.tsx` 里每题作答的草稿生成器），先调用一次预热，取题、编辑、校验各 15 次，计算 7 次，单位毫秒（中位数／最大值）：
+
+| 草稿 | 取题（最重的一步） | 编辑（`applyEdit`） | 校验（全部可见步骤） | 计算（`run`） |
+|---|---|---|---|---|
+| 全部 16 条路径 | 0.4／0.6（第 6 步） | 1.0／2.5 | 0.4／0.4 | 764／774 |
+| 就业 Stamp 4 模板 | 0.1／0.1（第 3 步） | 0.1／0.1 | 0.0／0.1 | 138／142 |
+| 长期居留模板 | 0.1／0.1（第 5 步） | 0.1／0.1 | 0.1／0.1 | 0.1／0.2 |
+| 一般入籍模板 | 0.2／0.3（第 2 步） | 0.2／0.2 | 0.1／0.1 | 120／123 |
+| 一般入籍，未成年（按日期重算 A01） | 0.2／0.2 | 0.2／0.2 | 0.1／0.1 | 172／180 |
+
+同一脚本前一次运行，全部路径的计算中位数 885–951 ms、最大 1,216 ms（本机同时有其他会话）。开 JIT 时全部路径计算约 174 ms，就业与入籍模板约 25–31 ms。计算时间几乎都花在引擎的居住天数推算上（一般入籍、配偶入籍、Stamp 4 与 Stamp 5 的逐日计时）；LTR 不逐日计时。
+
+### 1.4 网页可见的变化
+
+- 问卷页：没有变化（新旧页面 DOM 逐字节相同，见第 2 节）。
+- 结果页的现行法栏（第 `bf543966` 条，统筹决定）：一般入籍、配偶入籍、就业 Stamp 4 升级、Stamp 5 在其他条件未定或不满足、而时间条件的结论或日期与路径不同时，像加拿大一样多一行"时间条件"（如"最早 2027-06-02 满足条件"或"已满足条件"），尚未满足时再多一行"仅按时间条件推算的日期"。例：2022-06-01 起持 Stamp 4、评估日 2026-11-23、材料未备齐的一般入籍，路径"无法确定"，时间条件"最早 2027-06-02 满足条件"，推算日期 2027-06-02。修法草案栏不变。
+- "我的进度"页：这些路径的时间线多一行"仅按时间条件推算的日期"；已存过摘要的爱尔兰草稿第一次打开时会把它列为变化。
+- 对比页：任一侧有这一日期时多一行"仅按时间条件推算的日期"。
+- 城镇游戏的爱尔兰结果同样多出时间条件一行（例：GEP 角色的一般入籍 2028-07-04、就业 Stamp 4 2028-04-03）。
+
+## 2. 怎么验证的
+
+- 验收命令（全部完成后各跑一次，看退出码）：`pnpm lint` 0；`pnpm typecheck` 0；`VITEST_MAX_WORKERS=4 pnpm test` 0（网页 92 个文件 4,948 项、引擎 7,725 项（1 项原本跳过）、游戏 1,632 项、政策参数 69 项、`apps/error-report` 3 项、`node --test scripts/` 34 项）；`pnpm --filter web build` 0。
+- 相关单测（每个提交前）：`VITEST_MAX_WORKERS=4 pnpm --filter web exec vitest run --testTimeout=60000` 跑 `ireland-machine`、`ireland`、`ireland-ltr-compat`、`ie-pt-task174-compat`、`date-input-max`、`ireland-game`、`share-backup`、`canada-machine`、`compare-snapshot-compat`、`source-page-links`、`progress-page` 等，全部通过（状态机提交时 12 个文件 636 项，页面提交时 10 个文件 585 项）；`pnpm --filter @uk-immigration/engine test` 7,725 项通过（1 项原本跳过），`pnpm --filter @uk-immigration/policy-data test` 69 项通过；游戏包 1,632 项通过。
+- 基线：引擎改动后 `pnpm baselines:update`，只改了爱尔兰 6 个快照条目，其他国家没有变化。为确认差异只来自新增字段，在临时 setup 文件里把现行法栏的 `timeStatus`／`timeEarliestDate` 去掉，再对旧快照跑这三个测试文件，140 项全部通过。按用例：
+  - `source-page-links` 的一般入籍档案（2025-11-21、2026-12-02、2027-07-01 三个日期，中英文）与 `compare-snapshot-compat` 的爱尔兰用例：`IE-NATURALISATION` 待确认，时间条件已满足（`timeStatus: 'MET'`，不带日期）。
+  - `source-page-links` 的 task169 存档（2026-03-10）与 `ie-pt-task174-compat` 的游戏 GEP 角色存档（同一草稿）：一般入籍时间条件 `FUTURE 2028-07-04`，就业 Stamp 4（57 个月）`FUTURE 2028-04-03`。
+  - `ie-pt-task174-compat`"全部路径（非 LTR 的新冠历史）"（2026-12-01）：一般入籍与配偶入籍 `MET`；"新冠延期被拒后的长空档"（2023-03-02）：一般入籍 `MET`、配偶入籍 `FUTURE 2023-07-01`、Stamp 5 `FUTURE 2030-06-01`。另三个 LTR 用例没有变化。
+- 新旧问卷页对照（临时测试，不提交）：把 `main` 的问卷页放在临时目录（只把 `ie.form.pathways` 的图例补上"*"，并共用同一 CSS 模块，类名才一致），与新页面比较：
+  - DOM：20 份草稿（新建、全部路径空白、6 份全路径作答或部分作答、LTR 新冠延期／续期空档／续期、家庭四种阶段、EU 与 WA、空行与"确认没有"、2 个游戏角色）的全部可见步骤、中英文、有无错误，共 348 次渲染，逐字节相同（不需要排序属性）。
+  - 处理函数：沿元素树逐一触发全部输入框、下拉框、勾选框与按钮的处理函数（值取浏览器能给出且与当前值不同的），共 10,787 次，合并补丁后的草稿 JSON（含键顺序）全部相同，两边控件清单也相同。
+  - 浏览器给不出的输入另跑一遍：数字框收到非数字（旧代码存入 `NaN`，现在不改）或纯空白（旧代码存入 0，现在清空）、日期带首尾空格（旧代码原样存入，现在去掉）、重填同一评估日期（旧代码把草稿改为未完成，现在不变）。下拉框重选同一项两边一样。
+- 新增测试的改坏验证：
+  - 引擎守护测试：把一个爱尔兰模块改回包入口导入、或引入 `country-result`，测试失败。
+  - 现行法栏时间字段：旧代码下 4 项中 2 项失败；改成像草案栏一样总是给出时另 2 项失败。
+  - 状态机 9 处：去掉 A04 阻断、不按阶段区分日期类型、不按日期重算年龄、引入 `i18n/index.ts`、取消最后一项时留下空数组、改评估日期不清福利答案、被丢空的列表记成"确认没有"、不适用的路径也给日期、时间条件已满足仍给 `timeOnly`，各有测试失败。
+- JavaScriptCore：见 1.3；另在 jsc 里核对了各草稿的结果与 Node 下一致（路径状态、检查项数、日期）。
+- 每次提交都经过仓库的敏感信息检查钩子。
+
+## 3. 没做或没验证的
+
+- e2e 由统筹在开 PR 前跑，我没有跑。
+- 没有在 iPhone 或 App 里运行；只在 Node 里去掉浏览器全局对象运行，并在 macOS 的 `jsc` 里关 JIT 运行 bun 打包的状态机。App 侧的入口模板（`engine-ie.template.ts`）是 App 仓库的改动，没有写。
+- 网页的问卷外壳仍按原算法导航，校验用返回文案键的 `validateIrelandStep`（与 `validateStep` 同一份校验）；结果页仍渲染 `CountryResult`（由同一个 `irelandResult` 产生），没有改为渲染 `run` 的契约结果，两者的检查项由测试核对一致。
+- `decodeStoredDraft` 的 `migrated` 不会出现（只有第 1 版草稿格式）。
+- 网页外观没有逐步截图：新旧页面 DOM 逐字节相同，交互靠处理函数对照与现有测试。浏览器里只抽查了一遍：本地静态服务打开构建产物 `/ireland/simulate`，勾选一般入籍、继续、空着提交（两个列表报错，焦点落到第一个错误 `ie-permissions`）、添加并填写一条许可（本机草稿随之写入）、添加再删除出境记录（回到未答）、确认没有、在草案题回答福利（`draftSelfSufficiencyDate` 随之记下），查看结果：现行法栏出现"时间条件 最早 2027-06-02 满足条件"与推算日期，控制台没有错误。
+
+## 4. 发现与建议（范围外，不实现）
+
+1. **LTR 没有年限满期日。** 引擎按评估日核对 C01（60 个月合格登记）与 C07（家属同期居住），不推算何时满 60 个月，所以长期居留模板只在评估日全部条件已满足时有一个 `filing` 日期，熬年限的用户没有可回写的日期。建议另开任务，在引擎里按现有登记推算满期日（与就业 Stamp 4 的受雇时间同样用 `a.time()`），须附 SRC 定位与测试。其余入籍路径（未成年、Irish associations、难民、公共服务）与家庭、EU／WA 也不推算。
+2. **A13 把关系与准备事项合在一起。** 配偶入籍的关系不合格（事实伴侣、已结束、对方不是爱尔兰公民等）因此不能作为阻断项。建议在引擎里把配偶法定声明与共同住址证明拆成单独的检查项，A13 只留关系本身，再把它列入阻断项。
+3. **草案栏对不适用的路径也给时间字段。** 例如已是爱尔兰公民时，现行法栏是"不适用"且没有时间行，草案栏仍给 `timeStatus`／`timeEarliestDate`（原有行为），网页草案栏会显示一行时间条件。状态机对不适用的路径不给日期；引擎可在草案栏同样略过。
+4. **"我的进度"页会把新出现的时间日期报为变化。** 已保存了摘要的爱尔兰草稿，在本改动上线后第一次打开时，会把现行法栏新增的 `timeEarliestDate` 列为变化（这是统筹决定的网页变化，提醒一下用户可能看到"变化"）。
+5. **单国打包还能再瘦身。** 状态机经 `source-link.ts` 带上全部国家的来源表，经词典带上城镇游戏文案，打包 0.60 MB（引擎部分 265 KB）。同任务 206 建议 2，可在更多国家迁入后按国家拆分来源表。
+6. **全部路径一次计算在关 JIT 时约 0.8–1.2 秒。** App 的三个模板在 0.2 秒以内；若将来允许 App 选很多路径，可考虑只评估需要的栏，或把逐日计时改为按段计算。
+7. **网页本机草稿仍用严格读取。** 与任务 206 建议 3 相同：`restoreIrelandDraft` 已能宽松恢复，网页可另开任务改用；严格读取也保留了未知键（例如旧档的 `ltr.registeredMonths`），宽松恢复与之一致，不影响评估。
