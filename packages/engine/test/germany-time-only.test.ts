@@ -897,6 +897,36 @@ describe('an unanswered question taken as the longer period', () => {
     );
     expect(timeOf(between)).toEqual(none);
     expect(between.assumptions).toEqual([]);
+    // A Blue Card from 2027-03-01: the months count from it, so 18 set the
+    // date on the longer period; 30 are enough on either tier and the card
+    // sets it.
+    const later = (months: number) =>
+      run(
+        'R03',
+        unmet({
+          ...open(months),
+          permits: [
+            { kind: 'other', from: '2024-08-01', to: '2027-02-28' },
+            { kind: 'blue-card', from: '2027-03-01' },
+          ],
+          mobility: {
+            blueCard: {
+              ...open(months).mobility!.blueCard!,
+              cardHeldAtDecision: undefined,
+            },
+          },
+        }),
+      );
+    expect(timeOf(later(18))).toEqual({
+      timeStatus: 'FUTURE',
+      timeEarliestDate: '2027-12-01',
+    });
+    expect(later(18).assumptions).toContainEqual(longer);
+    expect(timeOf(later(30))).toEqual({
+      timeStatus: 'FUTURE',
+      timeEarliestDate: '2027-03-01',
+    });
+    expect(later(30).assumptions).not.toContainEqual(longer);
   });
 });
 

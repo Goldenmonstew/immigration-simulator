@@ -734,7 +734,8 @@ export function evaluateGermanyFull(input: DeFullRequest): CountryResult {
           );
         // An unanswered question that would shorten the period is taken as
         // no: German training or study (§ 18c Abs. 1 Satz 2 AufenthG), German
-        // at B1 for the Blue Card (§ 18c Abs. 2 Satz 3), SRC-100.
+        // at B1 for the Blue Card (§ 18c Abs. 2 Satz 3), SRC-100. The Blue
+        // Card months set the date only while short on either tier.
         if (route === 'R02' && req.trainedInGermany === undefined)
           assumptions.push(
             L(
@@ -742,7 +743,11 @@ export function evaluateGermanyFull(input: DeFullRequest): CountryResult {
               `Whether you completed vocational training or a degree in Germany was not answered, so the date uses the longer periods: ${p.skilledYears.value} years holding the permit and ${p.skilledContributionMonths.value} months of contributions. After training or a degree in Germany they are ${p.skilledTrainedYears.value} years and ${p.skilledTrainedContributionMonths.value} months, so answering may bring the date forward.`,
             ),
           );
-        if (route === 'R03' && blueTier(req) === undefined)
+        if (
+          route === 'R03' &&
+          blueTier(req) === undefined &&
+          checks.some((c) => c.id === 'DE-C19-months' && c.status === 'NOT_MET')
+        )
           assumptions.push(
             L(
               `未确定蓝卡的德语档位（没有 B1 证明），日期按较长的 ${p.blueCardMonths.value} 个月就业推算；有 B1 德语的为 ${p.blueCardB1Months.value} 个月，回答后日期可能提前。`,
