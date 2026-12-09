@@ -992,6 +992,8 @@ export const deFormZh = {
     '其他欧盟成员国签发的学习目的居留许可期间（按一半计入，§ 9b Abs. 2 Satz 1 Nr. 2 Buchst. c、Satz 2）',
   'de.option.euPeriod.protection':
     '在其他欧盟成员国享有国际保护身份的期间（§ 9b Abs. 2 Satz 1 Nr. 2 Buchst. d）',
+  // Read with the questionnaire by the result column's rule set.
+  'de.policy.title': '德国现行法律',
 } as const;
 
 export const deFormEn: Record<keyof typeof deFormZh, string> = {
@@ -2214,4 +2216,5 @@ export const deFormEn: Record<keyof typeof deFormZh, string> = {
     'Study residence title issued by another member state (counts at half, § 9b Abs. 2 Satz 1 Nr. 2 lit. c, Satz 2)',
   'de.option.euPeriod.protection':
     'International protection status in another member state (§ 9b Abs. 2 Satz 1 Nr. 2 lit. d)',
+  'de.policy.title': 'Current German law',
 };

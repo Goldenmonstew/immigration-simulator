@@ -10,7 +10,6 @@ const brandenburgMonthAndYear = new Intl.DateTimeFormat('en-GB', {
 }).format(new Date(`${brandenburgStart}-01T00:00:00Z`));
 
 export const zhCN = {
-  'de.policy.title': '德国现行法律',
   'de.policy.pageTitle': '德国政策依据',
   'de.policy.skilledChange': '技术人员定居年限与养老缴费期下调',
   'de.policy.skilledSummary':
@@ -58,7 +57,6 @@ export const zhCN = {
 } as const;
 
 export const en: Record<keyof typeof zhCN, string> = {
-  'de.policy.title': 'Current German law',
   'de.policy.pageTitle': 'Policy basis for Germany',
   'de.policy.skilledChange':
     'Reduced residence and pension periods for skilled worker settlement',
