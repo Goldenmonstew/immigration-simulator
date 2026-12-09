@@ -1,4 +1,4 @@
-import { irelandFull2026_11 as full } from '@uk-immigration/policy-data';
+import { irelandFull2026_11 as full } from '@uk-immigration/policy-data/ireland';
 import type { CountryCheck, CountryPathway } from '../country-result';
 import { addDays, addMonths, daysBetween } from '../dates';
 import { permissionValidity as permissionTimeline } from '../ireland';

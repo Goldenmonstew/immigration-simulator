@@ -3,7 +3,7 @@ import {
   irelandLtrTimelineSources,
   irelandLtrRenewalGapSource,
   irelandLtrPendingRenewalSource,
-} from '@uk-immigration/policy-data';
+} from '@uk-immigration/policy-data/ireland';
 import { addDays } from '../dates';
 import { covidPermissionExpiry } from '../ireland';
 import type { IsoDate } from '../types';

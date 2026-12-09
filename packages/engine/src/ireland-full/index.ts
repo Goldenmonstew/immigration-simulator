@@ -1,4 +1,4 @@
-import { irelandFull2026_11 } from '@uk-immigration/policy-data';
+import { irelandFull2026_11 } from '@uk-immigration/policy-data/ireland';
 import type { CountryResult } from '../country-result';
 import {
   IE_DRAFT_BILL_CLOCK,
@@ -516,6 +516,17 @@ function evaluate(request: IrelandFullRequest, draftBill: boolean): CountryResul
   };
 }
 
+// The per-country entry (@uk-immigration/engine/ireland) also gives the
+// permission kinds and the LTR evidence helpers the questionnaire uses.
+export { IE_PERMISSION_KINDS } from '../ireland';
+export type { IePermission, IePermissionKind, IeTrip } from '../ireland';
+export {
+  LTR_RENEWAL_GAP_ANSWERS,
+  ltrCovidCoverage,
+  ltrDependentResidenceStart,
+  ltrEvidenceScopes,
+  ltrRenewalGapEvidence,
+} from './ltr';
 export { IRELAND_CONDITION_IDS, irelandCondition } from './conditions';
 export type { IrelandConditionId } from './conditions';
 export type {

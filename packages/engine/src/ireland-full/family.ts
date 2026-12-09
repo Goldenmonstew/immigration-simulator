@@ -1,4 +1,4 @@
-import { irelandFull2026_11 as full } from '@uk-immigration/policy-data';
+import { irelandFull2026_11 as full } from '@uk-immigration/policy-data/ireland';
 import { addDays, addMonths } from '../dates';
 import type { IePathway } from '../ireland';
 import { afterYears } from '../pilot';

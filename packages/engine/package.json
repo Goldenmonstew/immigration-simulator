@@ -5,7 +5,8 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./canada": "./src/canada-full/index.ts"
+    "./canada": "./src/canada-full/index.ts",
+    "./ireland": "./src/ireland-full/index.ts"
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
