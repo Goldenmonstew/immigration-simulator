@@ -255,3 +255,23 @@
 6. `run` 对没有路径的草稿仍让引擎评估全部 20 条路径再过滤（为与网页的 `germanyResult` 共用一份评估）；App 草稿都锁定范围，影响不大。
 7. 状态机经 `source-link.ts` 带上全部国家的来源表（`sources.ts`、`source-pages.ts`），与加拿大相同，单国打包还能再瘦身（任务 206 报告第 4 节第 2 条）。
 8. `de.error.months` 在全站词典里没有被引用，可以清理。
+
+## 5. 当前进度与下一步（2026-12-09 按用户要求暂停）
+
+**已完成（全部在本地分支 `claude/211-state-machine-de-3bec03`，未推送、未开 PR）**
+
+- 状态机与网页两轮（见第 1 节）；引擎两轮，第二轮在 `claude/211-state-machine-de-engine` 上完成后由统筹合入（`df6b2b19`），第 1 节尚未逐条补写，要点如下：
+  - `927bff02` `Fix: R07 满期日遇计划中超过 § 12b 上限的出境时不给`：按已确认计入起点给出的满期日（`naturalisationDue`）遇模拟日之后、满期日之前出发且超过 StAG § 12b Abs. 1 Satz 1 上限（参数 `naturalisationAbsenceMonths`）的出境时不给。
+  - `59468c14` `Fix: 给出时间条件日期时附推算前提，未答问题按较长期限推算时写明`：给出 `timeEarliestDate` 时 `assumptions` 附与路径 FUTURE 时相同的推算前提；R07 满期日另写一句依据；R02 未答在德培训、R03 蓝卡档位未定而按较长期限算出日期时加一句说明。
+  - `bb7a357b` `Fix: 蓝卡档位未定时只在就业月数决定日期时写明较长期限`。
+  - `2d6d2266` `Test: 时间条件性质测试扩到多张许可、空档与出境`；`66fcdda3` 基线（`source-page-links` 德国一条，原因是该草稿 R03 附上推算前提）。
+- 合入后核对：引擎 `index`、`germany-time-only`、`germany-full` 104 项，网页德国、来源链接、对照快照、"我的进度"、加拿大状态机、日期上限、游戏草稿 347 项，全部通过。两个子 agent 各自最后一次全量门禁退出码 0；合入后的全量门禁还没跑。
+- 审核：引擎部分由 Claude Opus 子 agent 只读审核一轮（agy 额度用完期间代替），结论"通过"，所列风险 1、5 及 2 的说明已在引擎第二轮修正；风险 2（未答问题沿用较长期限）与 3（R07 走满期日时即使其他条件满足路径仍为 NOT_MET）是既有口径，记为已知限制。状态机与网页部分尚未审核。
+
+**下一步**
+
+1. 用 `claude-api --read-only` 只读审核状态机与网页部分（给代码与需求，不给统筹结论）；按审核意见修正，可修的风险也修。
+2. 把 `origin/main` 合进分支，运行 `pnpm baselines:update`，解决与澳、爱、日、新各分支在 `machine.ts`、契约文档、两个 `package.json` 的 `exports`、`packages/engine/test/index.test.ts`、`PROGRESS.md` 上的冲突。
+3. 全量门禁、`pnpm --filter web build`、全量 e2e 各跑一次；浏览器里看 `/germany/simulate` 各步、结果页新出现的"时间条件"一行与推算前提、"我的进度"页。
+4. 推分支、开 PR、等 CI 的 `check` 与 `e2e`。
+5. agy 额度恢复后（约 12-12 晚）做一轮 Gemini 正式审核，通过后合并，核对线上德国问卷，在本报告补合入 main 的提交号、审核记录，并按第 1 节格式补写引擎第二轮。
