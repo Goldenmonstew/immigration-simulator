@@ -469,6 +469,9 @@ function principalResidence(a: IrelandAssessment, data: IrelandLtr) {
   // undated, as on the residence clocks.
   const short = met === false && !pendingRenewal;
   const reached = short ? reachedOn(certain, a.day) : undefined;
+  // Counting unconfirmed time too may get there sooner. Only said; the date
+  // and status stay those of the time counted for certain.
+  const sooner = reached && reachedOn([...possible, ...gap.possible], a.day);
   const unconfirmed = short && !reached && registeredMonths(
     [...possible, ...gap.possible],
     addMonths(a.day, p.months),
@@ -486,7 +489,12 @@ function principalResidence(a: IrelandAssessment, data: IrelandLtr) {
       ? a.L(
           ` 按所填登记计算（未填结束日的视为继续），最早 ${reached} 满 ${p.months} 个月。`,
           ` Counting the registration as entered, with no end date taken as continuing, the ${p.months} months are complete on ${reached}.`,
-        )
+        ) + (sooner && sooner < reached
+          ? a.L(
+              ` 算上尚未确认的登记、延期或空档，最早可能在 ${sooner} 满足。`,
+              ` Counting registration, extensions or gaps not yet confirmed as well, they may be complete as early as ${sooner}.`,
+            )
+          : '')
       : unconfirmed
         ? a.L(
             ` 日后只有算上尚未确认的登记、延期或空档才可能满 ${p.months} 个月，结果待确认。`,

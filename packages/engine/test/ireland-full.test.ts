@@ -4317,6 +4317,37 @@ describe('LTR registration months projected', () => {
     expect(dated).not.toContain(end);
   });
 
+  // review212-1 risk 3: unconfirmed time that would get there sooner is
+  // mentioned; the date and status stay those of the time counted for certain.
+  test('a sooner date with unconfirmed time is mentioned without changing the result', () => {
+    const withUnconfirmed = principal([
+      { from: '2018-01-01', to: '2018-12-31', basis: 'gep' },
+      ...ongoing,
+    ]);
+    expect(withUnconfirmed).toMatchObject({
+      status: 'FUTURE',
+      earliestDate: '2028-01-01',
+    });
+    expect(c01(withUnconfirmed)).toMatchObject({ status: 'NOT_MET', kind: 'time' });
+    expect(c01(withUnconfirmed)?.explanation).toContain(
+      'they may be complete as early as 2027-01-01',
+    );
+    expect(
+      principal(
+        [{ from: '2018-01-01', to: '2018-12-31', basis: 'gep' }, ...ongoing],
+        {},
+        { locale: 'zh-CN' },
+      ).checks.find((check) => check.id === 'IE-C01')?.explanation,
+    ).toContain('最早可能在 2027-01-01 满足');
+    // Nothing unconfirmed, or nothing sooner: not said.
+    expect(c01(principal([...ongoing]))?.explanation).not.toContain('as early as');
+    const overlapping = c01(
+      principal([{ from: '2023-06-01', to: '2023-06-30', basis: 'gep' }, ...ongoing]),
+    )?.explanation;
+    expect(overlapping).toContain('complete on 2028-01-01');
+    expect(overlapping).not.toContain('as early as');
+  });
+
   test('partial months of split periods count only once they certainly make a month', () => {
     // 24 months and 18 days, then a registration from 2023-01-20: from
     // 2025-12-30 the days might make up the last month, from 2026-01-02
