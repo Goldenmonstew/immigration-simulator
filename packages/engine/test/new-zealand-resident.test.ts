@@ -2268,4 +2268,72 @@ describe('the date the time requirements alone are met', () => {
       '2027-11-01',
     ]);
   });
+
+  describe('a joint application', () => {
+    const application = {
+      firstArrival: '2026-03-01',
+      residentVisa: { granted: '2026-03-01', category: 'general' as const },
+      trips: [],
+      prv: prvReady,
+      travel: { currentlyInNz: true, restrictedEntry: false },
+    };
+    type Included = NonNullable<
+      NonNullable<NzFullRequest['common']>['dependants']
+    >[number];
+    const partner: Included = {
+      relation: 'partner',
+      residenceFiling: base.common?.residenceFiling,
+      partnershipRequirementsMet: true,
+      identityDocuments: true,
+      character: 'clear',
+      dateOfBirth: '1992-05-01',
+      prvApplication: application,
+    };
+    const joint = (member: Included) =>
+      prv(
+        { conditions: 'outstanding' },
+        { ...recent, common: { ...base.common, dependants: [member] } },
+      );
+
+    it('takes the latest date of everyone assessed in their own right', () => {
+      const alone = prv(prvReady, {
+        ...application,
+        dateOfBirth: partner.dateOfBirth,
+      });
+      expect(alone.status).toBe('FUTURE');
+      expect(alone.earliestDate! > '2027-11-01').toBe(true);
+      expect(time(joint(partner))).toEqual([
+        'NOT_MET',
+        undefined,
+        'FUTURE',
+        alone.earliestDate,
+      ]);
+    });
+
+    it('is not given when a member’s own date is unknown', () => {
+      const unclear = joint({
+        ...partner,
+        prvApplication: {
+          ...application,
+          linkedToJointPrincipal: false,
+          prv: { ...prvReady, role: 'linked' },
+        },
+      });
+      expect(check(unclear, 'NZ-P2-PARTNER').status).toBe('UNKNOWN');
+      expect(unclear.timeEarliestDate).toBeUndefined();
+    });
+
+    it('keeps the principal’s date for a member linked to the principal', () => {
+      const linked = joint({
+        ...partner,
+        prvApplication: {
+          ...application,
+          linkedToJointPrincipal: true,
+          prv: { ...prvReady, role: 'linked' },
+        },
+      });
+      expect(check(linked, 'NZ-P2-PARTNER').status).toBe('MET');
+      expect(linked.timeEarliestDate).toBe('2027-11-01');
+    });
+  });
 });

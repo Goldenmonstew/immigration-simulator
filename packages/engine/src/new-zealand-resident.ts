@@ -1466,7 +1466,10 @@ function assessPrv(
     mainApplicant ? australianPrvEvidence(ctx, answers, record) : undefined,
     answeredOn,
   );
-  return explainTripConflict(ctx, record, path);
+  return {
+    path: explainTripConflict(ctx, record, path),
+    timeDate: prvTimeDateOf(ctx, answers, record, projection, path),
+  };
 }
 
 function australianPrvEvidence(
@@ -1523,20 +1526,56 @@ function includedPrv(ctx: NzContext, member: NzDependantAnswers, date: string) {
   );
 }
 
+// A joint application can be filed for its time requirements once everyone
+// assessed in their own right meets theirs: the latest of the principal's
+// date and each such member's own date or MET today. Linked members follow
+// the principal and do not move it (RV1.20).
 function jointPrvPath(
   ctx: NzContext,
   resident: NzResidentAnswers,
   principal: CountryPathway,
+  principalTimeDate: string | undefined,
 ): CountryPathway {
   if (principal.status === 'NOT_APPLICABLE') return principal;
   const members = (ctx.answers.dependants ?? []).filter(
     (person) => nzJointPrvIncludesMember(person.relation),
   );
-  const filing = ctx.residenceFilingChecks('permanent');
-
-  const individual = members.map((member) =>
-    includedPrv(ctx, member, ctx.date),
+  const assessed = members.map((member) => includedPrv(ctx, member, ctx.date));
+  const dates = assessed.map((own) =>
+    !own || own.path.status === 'MET'
+      ? ctx.date
+      : own.path.status === 'FUTURE'
+        ? own.path.earliestDate
+        : own.timeDate,
   );
+  const timeDate =
+    principalTimeDate && dates.every((date) => date)
+      ? dates.reduce<string>(
+          (latest, date) => (date! > latest ? date! : latest),
+          principalTimeDate,
+        )
+      : undefined;
+  return withTimeDate(
+    ctx,
+    jointPrvResult(
+      ctx,
+      resident,
+      principal,
+      members,
+      assessed.map((own) => own?.path),
+    ),
+    timeDate,
+  );
+}
+
+function jointPrvResult(
+  ctx: NzContext,
+  resident: NzResidentAnswers,
+  principal: CountryPathway,
+  members: NzDependantAnswers[],
+  individual: (CountryPathway | undefined)[],
+): CountryPathway {
+  const filing = ctx.residenceFilingChecks('permanent');
   const firstPartner = members.findIndex(
     (member) => member.relation === 'partner',
   );
@@ -1625,8 +1664,8 @@ function jointPrvPath(
     ctx.answers,
   );
   const projected = [
-    assessPrv(later, resident, true, ctx.date),
-    ...members.map((member) => includedPrv(ctx, member, date)),
+    assessPrv(later, resident, true, ctx.date).path,
+    ...members.map((member) => includedPrv(ctx, member, date)?.path),
   ];
   if (!allDatesKnown || projected.some((result) => result?.status !== 'MET')) {
     // Once any child ages out or a resident's expiry grace ends, waiting longer cannot help.
@@ -2270,21 +2309,17 @@ export function residentPathways(
   const australian = australianPrvEvidence(ctx, answers, record);
   const explain = (path: CountryPathway) =>
     explainTripConflict(ctx, record, path);
-  const prvTimeDate = prvTimeDateOf(ctx, answers, record, pilot, permanent);
   return [
     explain(travelPath(ctx, answers, record, permanent, find('NZ-TRAVEL'))),
-    withTimeDate(
+    jointPrvPath(
       ctx,
-      jointPrvPath(
-        ctx,
-        answers,
-        explain(
-          australian === undefined
-            ? permanent
-            : prvPath(ctx, answers, record, undefined, australian),
-        ),
+      answers,
+      explain(
+        australian === undefined
+          ? permanent
+          : prvPath(ctx, answers, record, undefined, australian),
       ),
-      prvTimeDate,
+      prvTimeDateOf(ctx, answers, record, pilot, permanent),
     ),
     explain(
       citizenshipPath(
