@@ -3,6 +3,7 @@ import {
   AU_PERMANENT_SUBCLASSES,
   AU_TEMPORARY_SUBCLASSES,
   australiaGeneralNoFurtherStayField,
+  australiaPathwaySet,
   australiaPaperReturnFeeFields,
   australiaPartnerStandardFeeField,
   australiaVisitorVisaFields,
@@ -323,12 +324,16 @@ export function australiaStep0Fields(draft: AustraliaDraft): AustraliaField[] {
 export function australiaHistoricalPartnerVisaFields(draft: AustraliaDraft) {
   const application = draft.partnerApplication;
   if (
-    (draft.pathway && draft.pathway !== 'AU-PARTNER') ||
+    !australiaPathwaySet(draft).includes('AU-PARTNER') ||
     application?.stream !== 'onshore' ||
     application.lodged >= draft.simulationDate
   )
     return [];
-  const partnerDraft = { ...draft, pathway: 'AU-PARTNER' as const };
+  const partnerDraft = {
+    ...draft,
+    pathway: 'AU-PARTNER' as const,
+    pathways: undefined,
+  };
   if (
     !(draft.visas ?? []).some((row) => {
       const fields = australiaVisitorVisaFields(partnerDraft, row);
@@ -811,8 +816,9 @@ export function withAustraliaPolicy(text: string, locale: 'zh-CN' | 'en') {
 }
 
 /** The s22(2) question applies only while citizenship is assessed. */
-export const assessesCitizenship = (pathway?: string) =>
-  !pathway || pathway === 'AU-CITIZENSHIP';
+export const assessesCitizenship = (
+  draft: Pick<AustraliaDraft, 'pathway' | 'pathways'>,
+) => australiaPathwaySet(draft).includes('AU-CITIZENSHIP');
 export const citizenshipExemptionField = 'bornInAustraliaOrFormerCitizen';
 /** Asked next to the first arrival date and stored with the citizenship answers. */
 export const citizenshipExemptionFields: AustraliaField[] = [

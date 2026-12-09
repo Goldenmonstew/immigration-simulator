@@ -3,7 +3,7 @@ import {
   auPublicCriteria,
   australiaFull2026_11,
 } from '@uk-immigration/policy-data';
-import { checker } from './australia-check';
+import { australiaNamedPathways, checker } from './australia-check';
 import type { AuFullPathId, AuFullRequest } from './australia-full';
 import { functionalEnglish } from './australia-skilled';
 import type { CountryCheck } from './country-result';
@@ -144,11 +144,14 @@ function citizenshipBudget(r: AuFullRequest) {
 }
 
 export function australiaPaperReturnFeeFields(
-  r: Pick<AuFullRequest, 'pathway' | 'fees' | 'rrv' | 'simulationDate'>,
+  r: Pick<
+    AuFullRequest,
+    'pathway' | 'pathways' | 'fees' | 'rrv' | 'simulationDate'
+  >,
 ) {
+  const named = australiaNamedPathways(r);
   const method =
-    (!r.pathway || r.pathway === 'AU-RRV') &&
-    r.rrv?.status !== 'former-citizen';
+    (!named || named.includes('AU-RRV')) && r.rrv?.status !== 'former-citizen';
   const exemption = method && r.fees?.paperReturnApplication === true;
   return {
     method,
@@ -300,13 +303,19 @@ function primarySecondInstalment(
 export function australiaPartnerStandardFeeField(
   r: Pick<
     AuFullRequest,
-    'pathway' | 'fees' | 'partner' | 'partnerApplication' | 'simulationDate'
+    | 'pathway'
+    | 'pathways'
+    | 'fees'
+    | 'partner'
+    | 'partnerApplication'
+    | 'simulationDate'
   >,
 ) {
   const date = r.partnerApplication?.lodged ?? r.simulationDate;
   const stream = r.partnerApplication?.stream ?? r.partner?.stream;
+  const named = australiaNamedPathways(r);
   const field =
-    !r.pathway || r.pathway === 'AU-PARTNER'
+    !named || named.includes('AU-PARTNER')
       ? stream === 'offshore'
         ? 'partnerOffshoreStandardFeeConfirmedOn'
         : stream === 'onshore' && r.fees?.partnerCategory === 'ordinary'

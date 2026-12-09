@@ -82,8 +82,7 @@ function AustraliaStep({ draft, errors, update }: StepProps) {
         <section className={styles.section}>
           <EvidenceFields
             fields={step0Fields.slice(0, firstArrivalEnd).map((field) =>
-              field.name === 'firstArrival' &&
-              !assessesCitizenship(draft.pathway)
+              field.name === 'firstArrival' && !assessesCitizenship(draft)
                 ? // Other pathways need the date when trips are entered.
                   { ...field, hint: undefined }
                 : field,
@@ -93,7 +92,7 @@ function AustraliaStep({ draft, errors, update }: StepProps) {
             errors={errors}
             change={changeStep0}
           />
-          {assessesCitizenship(draft.pathway) && (
+          {assessesCitizenship(draft) && (
             <EvidenceFields
               fields={citizenshipExemptionFields}
               values={draft.citizenship ?? {}}

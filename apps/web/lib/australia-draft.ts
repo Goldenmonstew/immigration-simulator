@@ -4,8 +4,10 @@ import {
   australiaGeneralNoFurtherStayField,
   australiaPaperReturnFeeFields,
   australiaPartnerStandardFeeField,
+  australiaPathwaySet,
   australiaVisitorVisaFields,
   evaluateAustraliaFull,
+  type AuFullPathId,
   type AuFullRequest,
   type AuSubclass,
 } from '@uk-immigration/engine';
@@ -58,20 +60,22 @@ const stepTitles = [
   'au.form.step6',
 ] as const;
 
+// The pathways whose answers each step after the basics asks for.
+const stepPathways: Record<number, AuFullPathId[]> = {
+  2: ['AU-186-TRT', 'AU-186-DE'],
+  3: ['AU-189-PT', 'AU-190', 'AU-858'],
+  4: ['AU-191', 'AU-191-HK'],
+  5: ['AU-PARTNER', 'AU-RRV'],
+};
+
 export function australiaSteps(draft: AustraliaDraft) {
-  const p = draft.pathway;
-  return stepTitles.flatMap((title, step) => {
-    const enabled =
-      step === 0 ||
-      step === 1 ||
-      step === 6 ||
-      !p ||
-      (step === 2 && (p === 'AU-186-TRT' || p === 'AU-186-DE')) ||
-      (step === 3 && (p === 'AU-189-PT' || p === 'AU-190' || p === 'AU-858')) ||
-      (step === 4 && (p === 'AU-191' || p === 'AU-191-HK')) ||
-      (step === 5 && (p === 'AU-PARTNER' || p === 'AU-RRV'));
-    return enabled ? [{ step, title }] : [];
-  });
+  const assessed = australiaPathwaySet(draft);
+  return stepTitles.flatMap((title, step) =>
+    !stepPathways[step] ||
+    stepPathways[step].some((id) => assessed.includes(id))
+      ? [{ step, title }]
+      : [],
+  );
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -94,7 +98,7 @@ export function activeAustraliaAnswers(draft: AustraliaDraft): AustraliaDraft {
     if (!visible.has(Number(step))) for (const key of keys) delete next[key];
   if (!australiaGeneralNoFurtherStayField(draft)) delete next.noFurtherStay;
   if (
-    !assessesCitizenship(draft.pathway) &&
+    !assessesCitizenship(draft) &&
     isRecord(next.citizenship) &&
     citizenshipExemptionField in next.citizenship
   ) {
@@ -371,13 +375,13 @@ export function checkAustraliaStep(
   };
   // s22(2): someone born in Australia may have no first arrival.
   const bornInAustralia =
-    assessesCitizenship(draft.pathway) &&
+    assessesCitizenship(draft) &&
     isRecord(draft.citizenship) &&
     draft.citizenship[citizenshipExemptionField] === 'born-in-australia';
   switch (step) {
     case 0:
       checkFields(step0Fields, draft, 'au', submitting, errors);
-      if (isRecord(draft.citizenship) && assessesCitizenship(draft.pathway))
+      if (isRecord(draft.citizenship) && assessesCitizenship(draft))
         checkFields(
           citizenshipExemptionFields,
           draft.citizenship,
