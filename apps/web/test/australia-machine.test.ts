@@ -1616,6 +1616,73 @@ test.each([
   },
 );
 
+// australia-check.ts withNoFurtherStay: with the general 8503 answer blank, no
+// per-visa evidence and no combined lodgement on another day, a visa pathway
+// reads partner.noFurtherStay. A scope with the partner or Resident Return
+// pathway keeps that answer, so its other visa pathways may differ from
+// themselves alone; nothing else differs.
+test('only the partner 8503 fallback makes a pathway differ from itself alone', () => {
+  const base = {
+    ...employerTrt(),
+    noFurtherStay: undefined,
+    partner: { noFurtherStay: 'barred' },
+  } as AustraliaDraft;
+  const trt = (draft: AustraliaDraft, scope: AuFullPathId[]) =>
+    machine
+      .run({ ...draft, scope }, 'en', today)
+      .columns[0].pathways.find(({ id }) => id === 'AU-186-TRT')!;
+  const alone = trt(base, ['AU-186-TRT']);
+  const location = (pathway: typeof alone) =>
+    pathway.checks.find(({ id }) => id === 'AU-lodgement-location')!.status;
+  for (const other of ['AU-PARTNER', 'AU-RRV'] as const) {
+    const withOther = trt(base, ['AU-186-TRT', other]);
+    expect([location(alone), location(withOther)], other).toEqual([
+      'UNKNOWN',
+      'NOT_MET',
+    ]);
+    expect(
+      withOther.checks.filter(({ id }) => id !== 'AU-lodgement-location'),
+      other,
+    ).toEqual(
+      alone.checks.filter(({ id }) => id !== 'AU-lodgement-location'),
+    );
+    // Without the fallback the pathway is the same byte for byte: the general
+    // answer given, or the combined lodgement on another day.
+    for (const draft of [
+      { ...base, noFurtherStay: 'barred' },
+      {
+        ...base,
+        partnerApplication: { lodged: '2026-10-01', stream: 'onshore' },
+      },
+    ] as AustraliaDraft[])
+      expect(JSON.stringify(trt(draft, ['AU-186-TRT', other])), other).toBe(
+        JSON.stringify(trt(draft, ['AU-186-TRT'])),
+      );
+  }
+  // A scope without either pathway assesses each as on its own.
+  const scope: AuFullPathId[] = [
+    'AU-186-TRT',
+    'AU-186-DE',
+    'AU-189-PT',
+    'AU-190',
+    'AU-191',
+    'AU-858',
+    'AU-CITIZENSHIP',
+  ];
+  const together = machine.run({ ...base, scope }, 'en', today).columns[0]
+    .pathways;
+  for (const pathway of together)
+    expect(JSON.stringify(pathway), pathway.id).toBe(
+      JSON.stringify(
+        machine.run(
+          { ...base, scope: [pathway.id as AuFullPathId] },
+          'en',
+          today,
+        ).columns[0].pathways[0],
+      ),
+    );
+});
+
 test('a transit visa bars the partner time-only date', () => {
   const transit = partner({ onshoreStatus: 'transit' });
   expect(
