@@ -88,8 +88,12 @@ interface StepProps {
 }
 
 // A return set for today can still be a plan. Only a past entry is evidence by itself.
-function recordedReturnOn(date: string | undefined, draft: JapanDraft) {
-  return date && date < today() && date <= draft.simulationDate
+function recordedReturnOn(
+  date: string | undefined,
+  draft: JapanDraft,
+  today: string,
+) {
+  return date && date < today && date <= draft.simulationDate
     ? date
     : undefined;
 }
@@ -100,10 +104,11 @@ function editTravelField(
   key: string,
   value: unknown,
   displayed: JapanDraft['reentry'][number],
+  today: string,
 ) {
   const next = updateAnswer(route, key, value);
   if (key === 'returnOn') {
-    next.recordedReturnOn = recordedReturnOn(next.returnOn, draft);
+    next.recordedReturnOn = recordedReturnOn(next.returnOn, draft, today);
     delete next.hypotheticalReturn;
   }
   const departureChanged =
@@ -183,6 +188,7 @@ function editTravelField(
 
 function JapanStep({ draft: stored, errors, update: save }: StepProps) {
   const draft = datedJapanAnswers(stored);
+  const day = today();
   const { t } = useTranslation();
   const residence = hasJapanResidenceRoute(draft);
   const residenceDay = residence ? residenceFilingDay(draft) : undefined;
@@ -190,11 +196,14 @@ function JapanStep({ draft: stored, errors, update: save }: StepProps) {
   // including the answers kept from a route no longer selected.
   const update = (patch: Partial<JapanDraft>) =>
     save(
-      keepJapanRemovedAnswers({
-        ...draft,
-        ...(residence && { residenceEvidenceOn: residenceDay }),
-        ...patch,
-      }),
+      keepJapanRemovedAnswers(
+        {
+          ...draft,
+          ...(residence && { residenceEvidenceOn: residenceDay }),
+          ...patch,
+        },
+        day,
+      ),
     );
   const pr = draft.permanentResidence;
   const nat = draft.naturalisation;
@@ -213,7 +222,7 @@ function JapanStep({ draft: stored, errors, update: save }: StepProps) {
   );
   // Routes show the answers the assessment and the step check read.
   const { reentry } = shareJapanTripAnswers(
-    japanCovidTrips(active, 'assessment'),
+    japanCovidTrips(active, 'assessment', day),
     active.reentry,
     draft.simulationDate,
   );
@@ -349,7 +358,7 @@ function JapanStep({ draft: stored, errors, update: save }: StepProps) {
           : undefined;
       const departure =
         route.route === 'deemed'
-          ? japanDepartureStatus(draft, route)
+          ? japanDepartureStatus(draft, route, day)
           : undefined;
       return (
         <section key={route.route} className={styles.section}>
@@ -412,6 +421,7 @@ function JapanStep({ draft: stored, errors, update: save }: StepProps) {
                         key,
                         value,
                         reentry[index],
+                        day,
                       );
                     return updateAnswer(r, key, value);
                   }),
@@ -517,6 +527,7 @@ function JapanStep({ draft: stored, errors, update: save }: StepProps) {
                     draft,
                     dates.applicationDate,
                     dates.simulationDate,
+                    day,
                   ),
                 );
               } else
@@ -771,7 +782,7 @@ function JapanStep({ draft: stored, errors, update: save }: StepProps) {
           )}
           <EvidenceFields
             fields={[tripList]}
-            covidHistoryRows={japanCovidHistoryRows(active)}
+            covidHistoryRows={japanCovidHistoryRows(active, day)}
             values={{ trips: active.trips }}
             displayValues={{ trips }}
             prefix="jp"
@@ -782,7 +793,7 @@ function JapanStep({ draft: stored, errors, update: save }: StepProps) {
                 const trip = next[row.index];
                 next[row.index] = {
                   ...trip,
-                  recordedReturnOn: recordedReturnOn(trip.returned, draft),
+                  recordedReturnOn: recordedReturnOn(trip.returned, draft, day),
                 };
               }
               if (row?.field === 'newLandingOn')

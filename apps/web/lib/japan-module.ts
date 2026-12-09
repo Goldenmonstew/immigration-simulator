@@ -25,6 +25,7 @@ import {
   validateJapanStep,
   type JapanDraft,
 } from './japan-draft';
+import { today } from './dates';
 import { readJapanAnswers, storeJapanAnswers } from './japan-stored-answers';
 import { japanPolicy } from './japan-policy';
 import { japanWhatIf, type JapanWhatIf } from './japan-whatif';
@@ -43,8 +44,8 @@ function formatCheckAmounts(
   );
 }
 
-function factCorrection(draft: JapanDraft, locale: Locale) {
-  const invalid = invalidJapanFactStep(draft);
+function factCorrection(draft: JapanDraft, locale: Locale, today: string) {
+  const invalid = invalidJapanFactStep(draft, today);
   if (invalid)
     return {
       reason: invalid.reason,
@@ -56,14 +57,21 @@ function factCorrection(draft: JapanDraft, locale: Locale) {
 }
 
 function run(draft: JapanDraft, locale: Locale) {
-  const active = clearUnconfirmedJapanDeclaration(activeJapanAnswers(draft));
-  const confirmed = { ...active, trips: japanCovidTrips(active, 'assessment') };
-  const shortCircuit = factCorrection(confirmed, locale);
+  const day = today();
+  const active = clearUnconfirmedJapanDeclaration(
+    activeJapanAnswers(draft),
+    day,
+  );
+  const confirmed = {
+    ...active,
+    trips: japanCovidTrips(active, 'assessment', day),
+  };
+  const shortCircuit = factCorrection(confirmed, locale, day);
   if (shortCircuit)
     return { policyAsOf: japanFull2026_11.asOf, columns: [], shortCircuit };
   const deemed = confirmed.reentry.find((route) => route.route === 'deemed');
-  const departure = deemed && japanDepartureStatus(confirmed, deemed);
-  const itineraries = japanAssessmentItineraries(confirmed);
+  const departure = deemed && japanDepartureStatus(confirmed, deemed, day);
+  const itineraries = japanAssessmentItineraries(confirmed, day);
   const result = evaluateJapanFull({ ...confirmed, locale }, itineraries);
   const formatter = new Intl.NumberFormat(locale);
   // The reform column repeats the permanent residence filing assessment.
@@ -126,16 +134,19 @@ export const japanModule: CountryModule<JapanDraft, JapanWhatIf> = {
   id: 'jp',
   version: 1,
   scenarioLinks: true,
-  createDraft: createJapanDraft,
+  // The web passes the device's date where the draft rules need it.
+  createDraft: () => createJapanDraft(today()),
   storedAnswers: { encode: storeJapanAnswers, decode: readJapanAnswers },
   activeAnswers: shareJapanAnswers,
-  restoreStoredDraft: restoreStoredJapanDraft,
-  validateStep: validateJapanStep,
-  decodeDraft: decodeJapanDraft,
-  decodeStoredDraft: decodeStoredJapanDraft,
+  restoreStoredDraft: (draft, forResult = false) =>
+    restoreStoredJapanDraft(draft, forResult, false, today()),
+  validateStep: (draft) => validateJapanStep(draft, today()),
+  decodeDraft: (value, mode = false) => decodeJapanDraft(value, mode, today()),
+  decodeStoredDraft: (value, mode = false) =>
+    decodeStoredJapanDraft(value, mode, today()),
   incompleteResultMessage(draft, locale) {
     return (
-      factCorrection(draft, locale)?.message ??
+      factCorrection(draft, locale, today())?.message ??
       t('jp.result.finishQuestionnaire', locale)
     );
   },

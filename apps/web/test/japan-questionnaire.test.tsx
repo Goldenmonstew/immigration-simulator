@@ -11,6 +11,7 @@ import { WhatIfView } from '../components/whatif-lab';
 import { readPageResult } from '../lib/page-result';
 import { t } from '../i18n';
 import { LocaleContext } from '../i18n/locale';
+import { today } from '../lib/dates';
 import { japanSteps, withJapanFilingDate, type JapanDraft } from '../lib/japan-draft';
 import { japanOptionLabel, prStatusSections } from '../lib/japan-fields';
 import {
@@ -6897,7 +6898,7 @@ test.each([
 ])('Japan COVID re-entry hides inactive answers on an assessment %s', (_, asOf) => {
   const draft = covidReentryDraft();
   draft.trips[0].covidReentry = covidConfirmation;
-  const earlier = withJapanFilingDate(draft, undefined, asOf);
+  const earlier = withJapanFilingDate(draft, undefined, asOf, today());
   expect(form(earlier)).not.toContain('jp-trips-0-covidReentry-visaReturn');
   expect(jp.validateStep(earlier)).toEqual({});
   const shared = linkedResultDraft(jp, '#s=' + encodeDraft(jp, earlier))?.draft;
@@ -6916,7 +6917,7 @@ test.each([
       expect(evaluateJapanFull({ ...restored, locale })).toEqual(
         evaluateJapanFull({ ...withoutEvidence, locale }),
       );
-      expect(jp.run(withJapanFilingDate(restored, undefined, draft.simulationDate), locale))
+      expect(jp.run(withJapanFilingDate(restored, undefined, draft.simulationDate, today()), locale))
         .toEqual(jp.run(draft, locale));
     }
   }
@@ -6942,7 +6943,7 @@ test('Japan COVID re-entry asks for special status only when the ordinary permit
   expect(covidPrCheck(draft)).toBe('MET');
   const active = decodeDraft(jp, encodeDraft(jp, draft), true);
   expect(active?.trips[0].specialPermanentResident).toBe(true);
-  const beforeReturn = withJapanFilingDate(draft, undefined, '2023-04-29');
+  const beforeReturn = withJapanFilingDate(draft, undefined, '2023-04-29', today());
   const differentReturn = {
     ...draft,
     trips: [{ ...draft.trips[0], returned: '2023-06-02', reentryPermit: true }],
@@ -6955,6 +6956,7 @@ test('Japan COVID re-entry asks for special status only when the ordinary permit
       { ...shared, trips: [{ ...shared.trips[0], returned: '2023-06-01', reentryPermit: false }] },
       undefined,
       draft.simulationDate,
+      today(),
     );
     expect(jp.run(back, 'en')).toEqual(jp.run(draft, 'en'));
   }
