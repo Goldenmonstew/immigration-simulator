@@ -137,9 +137,9 @@ export type NzResult = PilotResult<NzPathwayId>;
  * resident visa (RV2.5, RV2.5.1), and presence for citizenship (s8(2)(b)).
  * `prvTaxDate` counts the parts at the tax residence route's days (RV2.5.5).
  * `prvHeldDate` is the first date on which the days on the visa and since the
- * first resident day alone are met (RV2.5(a)(i), (b)), for commitment shown
- * by investment or a business. None is given past an expiry of the resident
- * visa (PD-088).
+ * first resident day alone are met (RV2.5(a)(i), (b); the 5 years for a
+ * Religious Worker, SRC-073), for commitment shown by investment or a
+ * business. None is given past an expiry of the resident visa (PD-088).
  */
 export interface NzTimeline {
   result: NzResult;
@@ -447,7 +447,12 @@ export function newZealandTimeline(
       const stuck = blocked(earliest);
       if (!stuck) prvTimeDate = earliest;
       if (!blocked(tax)) prvTaxDate = tax;
-      const held = firstDate((d) => d >= heldFrom && d >= firstDayFrom);
+      const held = firstDate(
+        (d) =>
+          d >= heldFrom &&
+          d >= firstDayFrom &&
+          (!religiousFrom || d >= religiousFrom),
+      );
       if (!blocked(held)) prvHeldDate = held;
       // Parent and Religious Worker visas carry s49(1) conditions that must
       // be met and removed first (RV2.5(d); SRC-073).

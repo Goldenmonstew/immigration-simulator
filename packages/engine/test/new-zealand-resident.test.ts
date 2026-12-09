@@ -2234,6 +2234,28 @@ describe('the date the time requirements alone are met', () => {
     ).toBe('MET');
   });
 
+  it('waits for a Religious Worker’s 5 years with commitment shown by investment', () => {
+    // SRC-073: a permanent resident visa 5 years after the first resident day.
+    const invest: Prv = {
+      otherCommitments: ['investment'],
+      qualifyingNzInvestmentNzd: 1_000_000,
+      investmentMonthsAfterGrant: 24,
+    };
+    const religious: Partial<NzFullRequest> = {
+      ...recent,
+      residentVisa: { granted: '2025-11-01', category: 'religious-worker' },
+    };
+    const path = prv({ ...invest, conditions: 'confirmed' }, religious);
+    expect(check(path, 'NZ-P2-2').status).toBe('MET');
+    expect(time(path)).toEqual(['NOT_MET', undefined, 'FUTURE', '2030-11-01']);
+    const on = (simulationDate: string) =>
+      prv(
+        { ...invest, conditions: 'confirmed' },
+        { ...religious, simulationDate },
+      ).status;
+    expect([on('2030-10-31'), on('2030-11-01')]).toEqual(['NOT_MET', 'MET']);
+  });
+
   // Resident since 2025-06-01, 730 days on the visa from 2027-06-01, with a
   // trip entered from tomorrow.
   const mid: Partial<NzFullRequest> = {
