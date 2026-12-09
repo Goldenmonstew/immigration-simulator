@@ -13,11 +13,15 @@
 | 加拿大引擎（按国家） | `@uk-immigration/engine/canada`（`packages/engine/src/canada-full/index.ts`） |
 | 加拿大参数（按国家） | `@uk-immigration/policy-data/canada`（`packages/policy-data/src/parameters/canada-2026-11.ts`） |
 | 居住期 helper | 引擎包入口导出的 `continuousRun`、`countedGracePeriod`、`replaceSuperseded`、`countsForSkilledWorker` |
+| 德国状态机（任务 211） | `apps/web/lib/germany-machine.ts` 导出的 `germanyMachine` |
+| 德国引擎（按国家） | `@uk-immigration/engine/germany`（`packages/engine/src/germany-index.ts`） |
+| 德国参数（按国家） | `@uk-immigration/policy-data/germany`（`packages/policy-data/src/parameters/germany-2026-11.ts`） |
 
 - 加拿大状态机的值导入只到达加拿大的引擎、参数、词典（`i18n/countries/canada*.ts`、`i18n/machine.ts`）与几个共享纯模块（`lib/dates.ts`、`lib/source-link.ts`、`lib/sources.ts`、`lib/source-pages.ts`、`lib/machine.ts`），不经 `lib/questionnaire.ts`、`i18n/index.ts`、what-if 或 React。`apps/web/test/canada-machine.test.ts` 第一项测试沿值导入核对这张清单；新增依赖要在测试里显式列出。
 - 不用 `URL`、`URLSearchParams`、`structuredClone`、`window`（JavaScriptCore 没有）；测试在去掉这四个全局对象时跑一遍各函数。
 - 引擎与政策参数包没有声明 `"sideEffects": false`（会改变网页的构建产物，见任务报告），改为提供按国家的子路径。加拿大引擎从子路径取参数，以 `@uk-immigration/engine/canada` 为入口单独打包时只含加拿大引擎、加拿大参数和 `dates`、`pilot`、`rule` 三个共享模块；`packages/engine/test/index.test.ts` 核对这一范围。
 - `today` 一律由调用方传入（`YYYY-MM-DD`，设备本地日期）。加拿大用它做新草稿的评估日期和读不出的评估日期的回退值，其余函数不读当前时间。用到文案的函数另收 `locale`（`'zh-CN' | 'en'`）。
+- 德国：状态机的值导入只到达德国引擎与参数的子路径、德国问卷词典 `i18n/countries/germany-form.ts`（状态机用到的校验文案 `de.error.*`、日期文案 `de.result.earliest` 与栏标题 `de.policy.title` 也在这里，全站词典的键与文案不变）、`i18n/machine.ts`，以及 `lib/dates.ts`、`lib/source-link.ts`、`lib/sources.ts`、`lib/source-pages.ts`、`lib/machine.ts`、`lib/germany-draft.ts`、`lib/germany-fields.ts`、`lib/germany-rule-sets.ts`；`apps/web/test/germany-machine.test.ts` 第一项测试核对这张清单。德国引擎各模块从子路径取参数；以 `@uk-immigration/engine/germany` 为入口单独打包时只含德国引擎、德国参数和 `dates`、`pilot`、`rule`（`packages/engine/test/index.test.ts`）。`today` 只用作新草稿的模拟日期和读不出的模拟日期的回退值；草稿与字段模块不读当前时间。
 
 ## 2. 草稿与范围
 
@@ -38,6 +42,34 @@
 - `answers` 按引擎请求的键组织（`CaFullRequest`），隐藏起来的答案也留在草稿里，重新显示时还能看到；评估、校验和规范化答案只看可见部分。
 - `scope`（可选）：新建时传入，把草稿锁定到一个或几个目标。锁定后 `goals` 恒等于 `scope`，第 0 步不问选目标的题，步骤、分段和结果都按范围裁剪。`scopes(locale)` 列出可用的值和名称。加拿大的目标就是路径：`CA-RESIDENCY`、`CA-CITIZENSHIP`、`CA-CIT-MINOR-52`、`CA-EE-FSW`、`CA-EE-CEC`、`CA-EE-FST`、`CA-PNP`、`CA-QC-PSTQ`、`CA-AIP`、`CA-FAMILY`。
 - 例：`CA-CITIZENSHIP` 的范围只有第 0 步（日期、身份）、第 1 步（出境记录、成为永久居民前的身份、入籍居住计入与排除）和第 3 步（入籍条件）。
+
+### 德国草稿与范围（任务 211）
+
+德国的形状（`GermanyDraft`，草稿格式版本仍为 1）：
+
+```json
+{
+  "version": 1,
+  "answerFormat": "explicit",
+  "step": 0,
+  "completed": false,
+  "simulationDate": "2026-12-09",
+  "routes": ["R01", "R02", "R03", "R06"],
+  "common": {},
+  "settlement": {},
+  "mobility": {},
+  "citizenship": {},
+  "fees": {},
+  "scope": ["DE-R01", "DE-R02", "DE-R03", "DE-R06"]
+}
+```
+
+- 答案按引擎请求（`DeFullRequest`）存放：`firstEntry`、`birthDate`、`permits`、`trips`、`contributionMonths`、`trainedInGermany`、`blueCardEmploymentMonths`、`germanB1`、`germanC1`、`marriedOn`、`spouseGermanSince` 在草稿根；逐份文书 `titles`、蓝卡 `blueCard`、自由流动 `freedom` 在 `mobility`；其余在 `common`、`settlement`、`citizenship`、`fees`。分段顶层隐藏起来的答案留在草稿里；评估、校验和规范化答案只看可见部分（`activeGermanyAnswers`）。
+- 范围值是结果里的路径 ID：`DE-R00`…`DE-R18` 与 `DE-R05-fast`，共 20 个，任意非空子集都可以；为空、含未知或重复值时 `createDraft` 抛错。`scope` 原样保存；`routes` 是范围对应的路径（`R01` 等），按 `DE_FULL_ROUTES` 排序，锁定后不变，第 0 步不问选路径的题。`scopes(locale)` 按 `DE_FULL_ROUTES` 列出 20 个，名称用 `de.route.<route>`。
+- 未锁定范围时，选路径的多选题按勾选先后保存路径，结果里的路径顺序随之，与原网页相同。
+- App 的两个模板：
+  - 定居许可 `["DE-R01", "DE-R02", "DE-R03", "DE-R06"]`（一般、技术人员、欧盟蓝卡定居，并入欧盟长期居留）：第 0、1、2 步，第 3 步的 R02、R03、R06 分段（R01 没有专用题），第 5 步。
+  - 入籍 `["DE-R07"]`（一般入籍 5 年；StAG § 10 Abs. 3 的 3 年加速档已删除，引擎只按删除前提出、仍未决的旧申请处理，见参数 `turboAbolishedFrom` 与 PD-129）：第 0、1、4、5 步，不问定居通用条件和 R08、R16、R17 的专用题。
 
 ## 3. 函数
 
@@ -61,6 +93,8 @@
 | `decodeStoredDraft(value, today)` | `{ status, draft?, dropped }` | 宽松恢复，见第 7 节 |
 
 网页的 `canadaModule`（`lib/canada-module.ts`）建立在同一份实现上：新建草稿、结果加工都调用状态机，问卷页 `app/canada/simulate` 按 `steps` 与 `getQuestions` 渲染，编辑都经 `applyEdit`。网页为了沿用各国共用的问卷外壳，校验仍用返回文案键的 `validateCanadaStep`，与 `validateStep` 是同一份校验。
+
+德国的 `germanyMachine` 满足 `QuestionnaireMachine<GermanyDraft, GermanyPathwayId>`（`country: 'de'`）。网页的 `germanyModule`（`lib/germany-module.ts`）新建草稿与结果加工（`germanyResult`）都调用它，问卷页 `app/germany/simulate` 按 `steps` 与 `getQuestions` 渲染，编辑都经 `applyEdit`；校验仍用返回文案键的 `validateGermanyStep`，与 `validateStep` 用的 `germanyStepErrors` 是同一份提交时的校验。网页的分享链接、本机草稿与保存的方案照旧用 `activeGermanyAnswers`、`storeGermanyAnswers` 与严格读取 `decodeGermanyDraft`。
 
 ## 4. 步骤、分段与题目
 
@@ -86,6 +120,9 @@ interface QuestionSection extends SectionView { questions: Question[] }
 | `group` | 可不适用的组为 `'yes'`/`'no'` | `children`；可不适用的组另有 `options` | `switchGroup` |
 | `set` | — | `children`：一组同类答案（逐年报税、成绩、每周各天工时） | 对子项 `set` |
 | `list` | — | `rows`：每行是 `group`（一条记录）或 `date`；`canConfirmNone` | `addRow`、`removeRow`、`confirmNone` |
+| `month`（任务 211） | `YYYY-MM` | | `set` 字符串，前后空格去掉，空串或 `null` 清空 |
+| `date` 的 `alternative`（任务 211） | 选了它时等于 `alternative.value` | `alternative`：代替日期的答案（`Option`），如德国的"已确认有效期覆盖模拟日""无延期决定"；草稿里存 `null` | `set` `alternative.value` 选它，日期字符串填日期，`null` 清空 |
+| `list` 的数字行、选项行（任务 211） | 每行一个数字或一个选项 | 行的类型是 `number` 或 `choice`；数字行新建时为空（草稿里 `null`），选项行新建时取第一个选项、没有空选项 | 对行 `set`（选项行不接受空值）；`addRow`、`removeRow` |
 
 所有题目共有：`id`、`label`、`hint?`、`required`、`state`、`error?`。
 
@@ -101,6 +138,13 @@ interface QuestionSection extends SectionView { questions: Question[] }
 - 字段：`<分段>-<字段>`，组内 `<组>-<字段>`，列表行 `<列表>-<序号>`，行内 `<列表>-<序号>-<字段>`；成绩等数值组 `<字段>-<序号>`；逐年报税 `<字段>-<年份>`；"延至某日"的日期 `<字段>-until`；按路径重复的题 `<字段>-<路径 ID>`，例如 `ca-federal-applications-CA-PNP-signed`。
 
 ID 由状态机给出，App 不要自己拼，也不要反解析（路径 ID 本身带 `-`）。
+
+### 德国的步骤、分段与题目（任务 211）
+
+- 步骤沿用 `germanySteps`，标题 `de.form.step0`…`step5`，各步提示 `de.form.optional`。分段：第 0 步 `scenario`（无标题：模拟日期、首次入境日、出生日期，未锁定范围时再加选路径的多选题 `de-routes`，选项按定居、入籍、许可存续与自由流动分组）；第 1 步 `history`（无标题，提示 `de.form.historyHint`：许可、出境与逐份文书）；第 2 步四个可折叠分段 `commonIdentity`、`commonLivelihood`、`commonPensionWork`、`commonLanguageHousing`；第 3 步每条有专用题的路径一个分段（`id` 为路径，标题 `de.route.<路径>`，不折叠，R05 与 R05-fast 共用 `R05`）；第 4 步可折叠的 `natIdentity`、`natLivelihood`、`natLanguageConduct`，再加 R08、R16、R17 各自的分段（不折叠）；第 5 步 `fees`（无标题，提示 `de.form.feesHint`）。
+- 题目 ID 与网页表单元素 ID、校验错误键相同：`de-<字段>`（第 0、1 步，如 `de-simulationDate`、`de-permits-0-kind`、`de-titles-0-trips-0-outsideArea-0-from`）、`de-common-<字段>`、`de-route-<路径>-<字段>`、`de-nat-<字段>`、`de-nat-<R08|R16|R17>-<字段>`、`de-fees-<字段>`；组内 `<组>-<字段>`，列表行 `<列表>-<序号>`。网页把路径勾选框写作 `de-route-<路径>`。
+- `required` 与网页的星号一致：许可的到期日在求职许可、机会卡与后续机会卡时必填；选路径的题网页不标星号，`required` 为 `false`，校验仍要求至少选一条。组里有必填项时组的 `hint` 为 `de.form.optionalGroup`。
+- 编辑：清空草稿根上的答案时设为 `undefined`（网页按补丁合并草稿，这样也能清掉），模拟日期清空存 `''`；文本按原样保存，空串清空（网页逐键写回，去空格会吞掉词间空格）；组与列表行内编辑后，`when` 不再成立的子题从该记录删除，组清空后去掉；新许可行为 `{ "kind": "skilled" }`，其余记录行为 `{}`；逐份文书 `titles` 不能确认没有（没有文书会使依赖许可的路径都判为不满足），已是空列表时可以恢复为未答；选项列表没有行即未答，不提供"确认没有"。
 
 ### 编辑动作
 
@@ -122,6 +166,8 @@ type EditAction =
 ## 5. 校验
 
 `validateStep` 与 `advance` 的错误都是 `{ [questionId]: message }`。规则：必填、日期有效（四位年份）、非负数、整数、上限、结束日不早于开始日（`from`/`to`、`from`/`until`、`departed`/`returned`、`issued`/`expires` 等），只查可见的题。必填的数值组全空时报在组上，部分填写时报在第一个空项上。
+
+德国用 `germanyStepErrors(draft, step)`（`lib/germany-draft.ts`），即网页提交时的校验：另有年月格式、已发生事项不晚于模拟日、考试题数 0–33、求职许可与机会卡的到期日；数字列表的空行报在列表上。草稿不显示的步骤没有错误。
 
 ## 6. 结果（`run`）
 
@@ -201,6 +247,37 @@ interface SourceView {
 
 阻断项按日期当天核对：例如定罪禁项看签署日前四年（Citizenship Act s.22(2)，SRC-260），评估日在禁期内、到居住天数满足日已过禁期时，不阻断那一天。
 
+德国（任务 211）：只有现行法一栏（`de.current-law-2026-11`，`CURRENT_LAW`），规则集元数据来自 `lib/germany-rule-sets.ts`。结果只含草稿 `routes` 的路径；检查项 `kind` 与网页结果页相同（`classifyGermanyChecks`：费用为 `budget`，庄严声明与证书为 `afterApproval`，程序性说明为 `information`，年限项为 `time`）。德国没有短路，`resultNotes` 为空。
+
+| 情形 | 类型 | 文案 | 回写 |
+|---|---|---|---|
+| R01–R08（含 R05-fast）、R15 的路径 `MET`（`earliestDate` 为模拟日）或 `FUTURE`（`earliestDate`） | `requirementsMet` | `de.result.earliest` | 是 |
+| 上述路径给出 `timeEarliestDate`（只按时间条件，其他条件未满足或待确认） | `timeOnly` | `country.timeDate` | 按那一天核对本路径的阻断项，有 `NOT_MET` 即否 |
+| R00 的 `earliestDate`（及 `timeEarliestDate`） | `obligationMet` | `de.result.earliest`（及 `country.timeDate`） | 否 |
+| R09–R14、R16–R18 | 不给日期 | — | — |
+
+"按那一天核对"：照加拿大，用同一份答案、`simulationDate` 为该日期、`routes` 只含该路径重算一次引擎，读下表列出的检查项。只收结构性障碍：缺少或失去前置身份，以及法定禁令；生计、保险、养老月数、语言、知识考试、住房、证件与身份证明、声明、费用、尚待机关决定的事项、就业许可等准备事项不阻断，`UNKNOWN` 也不阻断。AufenthG 为 SRC-100，StAG 为 SRC-101。
+
+| 路径 | 阻断项 |
+|---|---|
+| 各定居路径（R01–R06、R15） | `DE-C06` 安全方面的拒绝理由与驱逐利益（AufenthG §§ 5 Abs. 1 Nr. 2, Abs. 4, 9 Abs. 2 Nr. 4, 9a Abs. 2 Nr. 5, 54）；`DE-C63-current` 本路径所依赖的许可仍有效（AufenthG §§ 51 Abs. 1–4, 7, 9–10, 81 Abs. 4） |
+| R03 | 另加 `DE-C19` 决定日仍持有效蓝卡（AufenthG § 18c Abs. 2 Satz 1） |
+| R04 | 另加 `DE-C22` 与德国公民的亲属关系及在德实际家庭生活（AufenthG § 28 Abs. 1–3） |
+| R05、R05-fast | 另加 `DE-C24-title` 现持保护或重新安置许可且没有撤回事由（AufenthG §§ 26 Abs. 3 Sätze 1, 3, 6, 104 Abs. 5）、`DE-C24-notice` BAMF 没有发出所列的剥夺、废止或撤回通知（AufenthG § 26 Abs. 3 Satz 1 Nr. 2, Satz 3 Nr. 2） |
+| R06 | 另加 `DE-C27` 不属于欧盟长期居留排除的身份（AufenthG § 9a Abs. 3） |
+| R15 | 另加 `DE-C42-family` 夫妻共同生活已结束且原配偶持指定永久许可（AufenthG §§ 28 Abs. 3, 31 Abs. 3） |
+| R07 | `DE-C46` 外国人或无国籍人（StAG §§ 8 Abs. 1, 10 Abs. 1 Satz 1）；`DE-C47` 合法惯常居住与可入籍的居留身份（StAG § 10 Abs. 1 Satz 1 Nr. 2）；`DE-C52` 超出 StAG § 12a 的刑事记录（StAG §§ 8 Abs. 1 Nr. 2, 10 Abs. 1 Satz 1 Nr. 5, 12a）；`DE-C53` StAG § 11 排除事由与安全核查；`DE-C53-bar` 入籍禁止期（StAG § 35a，生效日见 SRC-150）；`DE-C63-current` |
+| R08 | R07 各项，另加 `DE-C56` 与德国公民的婚姻或登记伴侣关系及家庭生活（StAG § 9 Abs. 1）、`DE-C57` 关系因死亡或依法终结后的例外（StAG § 9 Abs. 2） |
+
+混有结构性与准备性事实的检查项，按它 `NOT_MET` 的原因判断：
+
+- `DE-C46` 同时核对国籍、身份证明与行为能力或代理；只有回答不是外国人或无国籍人（`foreignNationalOrStateless` 为否）时阻断，身份证明与代理属于准备事项。
+- `DE-C06-authority` 与 `DE-C06` 在同样情形下为 `NOT_MET`，前者是程序性说明，只列 `DE-C06`。
+- `DE-C56` 的 `NOT_MET` 也可能来自机关拒绝不计长期分居期间的决定；分居影响的是与德国公民的共同生活，按结构性处理。
+- `DE-C21-job`（岗位、合同、执业许可与 § 19f 排除）、`DE-C02`（入境签证）按准备事项处理，不列入。
+
+阻断项按日期当天核对：例如原配偶的共同生活在模拟日之后才结束时，`DE-C42-family` 在模拟日为 `NOT_MET`，到只按时间推算的日期已结束，就不阻断那一天。
+
 ## 7. 本地存取
 
 ```ts
@@ -219,6 +296,22 @@ decodeStoredDraft(value, today) // → { status, draft?, dropped }
 - 一个列表、日期列表、逐年报税、按路径重复的题或普通组，里面的内容全部被丢弃时回到未答，不会变成"确认没有"或空记录；可不适用的组仍算"适用"。
 - 范围以草稿里的 `scope` 为准：`goals` 与范围不一致时改为范围并列入 `dropped`（`ca-goals`）。
 - 网页的分享链接和本机草稿仍用严格读取（`decodeCanadaDraft`）：有一处不合即整份不读，已完成但过不了校验的草稿也不读；严格读取不保留 `scope`，带范围的链接在网页上按普通草稿打开。没有范围的草稿，严格读取通过时宽松读取必定是 `intact`。
+
+德国（任务 211）：`encodeStoredDraft(draft)` 给出 `{ country: 'de', draft }`，`draft` 与网页本机保存的形状相同（`storeGermanyAnswers`：各段里待答的是否题写为 `null`，数字列表的空行不存），所以网页存的草稿经 `decodeStoredDraft` 读出为 `intact`。
+
+| 情形 | `status` | `dropped` |
+|---|---|---|
+| 严格读取（`decodeGermanyDraft`）通过，没有旧版答案，范围与 `routes` 一致 | `intact` | 空 |
+| 没有版本号的旧时间线草稿，按 `migrateLegacyGermanyDraft` 换写 | `migrated`（换写后已完成却过不了现在校验而改回未完成时为 `partial`） | 空；旧迁移本来就略去读不了的行或数值，不逐项列出 |
+| 旧版生计题（`livelihoodConfirmed`）、§ 51 旧题（`noListedExpulsionInterest`）答"是"，换写为现在的题 | `migrated` | 空 |
+| 上述旧题答"否"，读作未答 | `partial` | `de-common-livelihoodAuthority`、`de-titles-<n>-noDisqualifyingExpulsionInterest` |
+| 类型不对、选项不存在、读不了的行或列表项、无效日期 | `partial` | 按题目列出（列表行与列表项为 `<列表>-<序号>`）；模拟日期读不出时用 `today` 并列入 `de-simulationDate` |
+| 已完成但过不了现在的校验 | `partial`，改回未完成并停在第一个有错的步骤 | 可以为空 |
+| 有 `scope` 但 `routes` 与范围不一致 | `partial`，`routes` 改为范围 | `de-routes` |
+| 不是德国草稿、版本不认识、答案格式不认识、五段中有不是对象的、范围无效 | `unreadable` | 空 |
+
+- 一个组、列表或选项/数字列表，里面的内容全部被丢弃时回到未答，不会变成"确认没有"。宽松读取只保留问卷里有的题目；草稿不显示的步骤也一并读取，留作隐藏答案。
+- 网页的分享链接与本机草稿仍用严格读取，严格读取不保留 `scope`。
 
 ## 8. 迁入其他国家时
 

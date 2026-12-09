@@ -156,11 +156,12 @@ const datedRoutes: DeFullRoute[] = [
 // knowledge tests, housing, documents and identity evidence, declarations,
 // fees, decisions still pending and work authorisation are preparation and
 // never block a date. AufenthG is SRC-100, StAG SRC-101.
-// The title relied on is still in force (AufenthG §§ 51 Abs. 1–4, 9–10,
+// The title relied on is still in force (AufenthG §§ 51 Abs. 1–4, 7, 9–10,
 // 81 Abs. 4).
 const titleHeld = 'DE-C63-current';
 // A refusal ground or expulsion interest on security grounds (AufenthG
-// §§ 5 Abs. 1 Nr. 2, Abs. 4, 9 Abs. 2 Satz 1 Nr. 4, 54).
+// §§ 5 Abs. 1 Nr. 2, Abs. 4, 9 Abs. 2 Nr. 4, 9a Abs. 2 Nr. 5, 54). Its
+// procedural twin DE-C06-authority fails on the same answers.
 const security = 'DE-C06';
 const naturalisation = [
   // A foreign national or stateless person (StAG §§ 8 Abs. 1, 10 Abs. 1
@@ -169,13 +170,13 @@ const naturalisation = [
   // Lawful habitual residence and a title that qualifies (StAG § 10 Abs. 1
   // Satz 1 Nr. 2).
   'DE-C47',
-  // Convictions beyond those StAG § 12a disregards (StAG § 10 Abs. 1 Satz 1
-  // Nr. 5, § 12a).
+  // Convictions beyond those StAG § 12a disregards (StAG §§ 8 Abs. 1 Nr. 2,
+  // 10 Abs. 1 Satz 1 Nr. 5, 12a).
   'DE-C52',
   // The exclusion grounds of StAG § 11 and the security review.
   'DE-C53',
   // The bar after a withdrawn naturalisation or a finding of deception
-  // (StAG § 35a).
+  // (StAG § 35a; in force from the date in SRC-150).
   'DE-C53-bar',
 ];
 const blockers: Partial<Record<DeFullRoute, string[]>> = {
@@ -183,21 +184,24 @@ const blockers: Partial<Record<DeFullRoute, string[]>> = {
   R02: [security, titleHeld],
   // A Blue Card on the decision date (AufenthG § 18c Abs. 2 Satz 1).
   R03: [security, 'DE-C19', titleHeld],
-  // Family life with the German citizen (AufenthG § 28 Abs. 1–2).
+  // Family life with the German citizen (AufenthG § 28 Abs. 1–3).
   R04: [security, 'DE-C22', titleHeld],
-  // A protection or resettlement title that is not withdrawn, and no BAMF
-  // notice of deprivation, revocation or withdrawal (AufenthG § 26 Abs. 3
-  // Satz 1 Nr. 1–2, Satz 3 Nr. 1–2).
+  // A protection or resettlement title without withdrawal grounds (AufenthG
+  // §§ 26 Abs. 3 Sätze 1, 3, 6, 104 Abs. 5), and no BAMF notice of
+  // deprivation, revocation or withdrawal (§ 26 Abs. 3 Satz 1 Nr. 2, Satz 3
+  // Nr. 2).
   R05: [security, 'DE-C24-title', 'DE-C24-notice', titleHeld],
   'R05-fast': [security, 'DE-C24-title', 'DE-C24-notice', titleHeld],
-  // Not an excluded status (AufenthG § 9a Abs. 3).
+  // Not an excluded status (AufenthG § 9a Abs. 3 Nr. 1–5).
   R06: [security, 'DE-C27', titleHeld],
   R07: [...naturalisation, titleHeld],
-  // The marriage or partnership with a German citizen and family life, or
-  // the exception after it ended (StAG § 9 Abs. 1–2).
+  // The marriage or partnership with a German citizen and family life (StAG
+  // § 9 Abs. 1), or the exception after it ended (§ 9 Abs. 2). A refused
+  // decision on prolonged separation also fails DE-C56: it bears on that
+  // family life.
   R08: [...naturalisation, 'DE-C56', 'DE-C57', titleHeld],
   // The marital community has ended and the former spouse holds a permanent
-  // title (AufenthG § 31 Abs. 3).
+  // title (AufenthG §§ 28 Abs. 3, 31 Abs. 3).
   R15: [security, 'DE-C42-family', titleHeld],
 };
 // DE-C46 also covers identity evidence and capacity, which are preparation:
