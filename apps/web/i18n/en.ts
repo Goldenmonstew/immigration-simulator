@@ -368,8 +368,6 @@ export const en: Record<keyof typeof zhCN, string> = {
   'site.chinese': 'Chinese',
   'policyPage.pathways': 'Assessment pathways',
   'country.timeConditions': 'Time requirements',
-  'country.departure': 'Departure date',
-  'country.returnDeadline': 'Return deadline',
   'country.check.requirement': 'Requirement',
   'country.check.factor': 'Assessment factor',
   'country.check.information': 'Procedural information',

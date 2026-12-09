@@ -36,7 +36,8 @@ export type FieldType =
   | 'number'
   | 'group'
   | 'set'
-  | 'list';
+  | 'list'
+  | 'note';
 
 /**
  * `unanswered`: left blank. `answered`: has a value. `none`: the user
@@ -90,6 +91,8 @@ export type Question = QuestionBase &
         /** Whether `confirmNone` applies: some lists always have a row. */
         canConfirmNone: boolean;
       }
+    /** Text shown among the questions. It takes no answer. */
+    | { type: 'note' }
   );
 
 export interface SectionView {
@@ -315,4 +318,24 @@ export function sortedKeys<T>(value: T): T {
       .sort()
       .map((key) => [key, sortedKeys((value as Record<string, unknown>)[key])]),
   ) as T;
+}
+
+// ---------- Additions for Japan (task 213) ----------
+
+/** Optional parts some questions carry (merged into QuestionBase). */
+interface QuestionBase {
+  /**
+   * `date` and `number`: a checkbox that answers with a stated alternative
+   * instead of a value, such as "none yet" or "indefinite". `set` its
+   * `value` to choose it; `null` clears the question. While `chosen`, the
+   * question has no `value`.
+   */
+  alternative?: { value: string; label: string; chosen: boolean };
+  /** A button that copies another answer into this one: `set` its `value`. */
+  copy?: { label: string; value: string };
+  /**
+   * `multiChoice`: the web shows the option groups compactly, in columns
+   * on wide screens. The app may ignore it.
+   */
+  compact?: boolean;
 }
