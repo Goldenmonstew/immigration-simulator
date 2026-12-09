@@ -431,7 +431,10 @@ test('the PRV base commitment can confirm that no family members are included', 
   });
   // Yearly lists cannot be confirmed empty: an empty year list proves nothing.
   const sponsors = form(
-    withAnswers(draft, { family: { parent: { sponsors: [{}] } } }),
+    {
+      ...withAnswers(draft, { family: { parent: { sponsors: [{}] } } }),
+      goals: ['prv', 'parent'],
+    },
     'parent',
   );
   expect(

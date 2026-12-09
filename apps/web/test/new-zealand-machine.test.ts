@@ -620,10 +620,11 @@ test('edits write answers back, drop hidden answers and leave unknown questions 
   const typed = edit(draft, set('nz-skilled-job-occupationCode', ' 261313 '));
   expect(typed.completed).toBe(false);
   expect(typed.answers.skilled?.job?.occupationCode).toBe('261313');
-  // Clearing the only answer drops the empty records.
+  // Clearing the only answer leaves the question's record empty, which the
+  // engine reads as unanswered.
   expect(
     edit(typed, set('nz-skilled-job-occupationCode', '  ')).answers,
-  ).toEqual({});
+  ).toEqual({ skilled: { job: {} } });
   expect(
     edit(draft, set('nz-resident-travel-currentlyInNz', 'no')).answers.resident
       ?.travel,
@@ -653,9 +654,9 @@ test('edits write answers back, drop hidden answers and leave unknown questions 
     edit(english, set('nz-common-english-method', 'none')).answers.common
       ?.english,
   ).toEqual({ method: 'none' });
-  expect(edit(english, set('nz-common-english-method', null)).answers).toEqual(
-    {},
-  );
+  expect(edit(english, set('nz-common-english-method', null)).answers).toEqual({
+    common: { english: {} },
+  });
   // Four scores: all blank is no answer.
   const scores = edit(
     draft,
@@ -678,9 +679,9 @@ test('edits write answers back, drop hidden answers and leave unknown questions 
     edit(draft, set(entry, 'not-yet'), set(entry, ' 2026-01-02 ')).answers
       .resident?.travel,
   ).toEqual({ firstResidentEntry: '2026-01-02' });
-  expect(edit(draft, set(entry, 'not-yet'), set(entry, null)).answers).toEqual(
-    {},
-  );
+  expect(edit(draft, set(entry, 'not-yet'), set(entry, null)).answers).toEqual({
+    resident: { travel: {} },
+  });
   const parentEntry = 'nz-resident-travel-parentFirstEntry';
   expect(
     edit(draft, set(parentEntry, '2027-01-01')).answers.resident?.travel,

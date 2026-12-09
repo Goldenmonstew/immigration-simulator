@@ -54,6 +54,7 @@ import {
   restoreNzDraft,
   withNzSimulationDate,
   withoutHidden,
+  withRecordAt,
   type NzDraft,
   type NzGoal,
   type NzPathwayId,
@@ -406,23 +407,6 @@ function editTripRow(row: Answers, next: Answers, shown: boolean | undefined) {
   if (Object.keys(history).length) next.laterSameDayDeparture = history;
   else delete next.laterSameDayDeparture;
   return next;
-}
-
-// Replace the record at a path, dropping empty records so blank stays
-// unanswered.
-function withAnswersAt(
-  answers: Answers,
-  path: string[],
-  record: Answers,
-): Answers {
-  if (!path.length) return record;
-  const [key, ...rest] = path;
-  const current = answers[key];
-  const next = withAnswersAt(isRecord(current) ? current : {}, rest, record);
-  const copy = { ...answers };
-  if (Object.keys(next).length) copy[key] = next;
-  else delete copy[key];
-  return copy;
 }
 
 // The questions of one level, with the answers a change hides dropped
@@ -920,9 +904,11 @@ function stepSections(
                       section.fields,
                       recordAt(draft.answers, section.path),
                       ['nz', ...section.path].join('-'),
+                      // A section's record stays, even empty; the engine
+                      // reads an empty record as unanswered.
                       (record) =>
                         edited(draft, {
-                          answers: withAnswersAt(
+                          answers: withRecordAt(
                             draft.answers,
                             section.path,
                             record,
