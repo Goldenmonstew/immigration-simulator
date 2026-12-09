@@ -1534,7 +1534,8 @@ function includedPrv(ctx: NzContext, member: NzDependantAnswers, date: string) {
 // A joint application can be filed for its time requirements once everyone
 // assessed in their own right meets theirs: the latest of the principal's
 // date and each such member's own date or MET today. Linked members follow
-// the principal and do not move it (RV1.20).
+// their original principal and do not move it, whatever their other answers
+// (RV1.20).
 function jointPrvPath(
   ctx: NzContext,
   resident: NzResidentAnswers,
@@ -1546,8 +1547,10 @@ function jointPrvPath(
     (person) => nzJointPrvIncludesMember(person.relation),
   );
   const assessed = members.map((member) => includedPrv(ctx, member, ctx.date));
-  const dates = assessed.map((own) =>
-    !own || own.path.status === 'MET'
+  const dates = assessed.map((own, index) =>
+    !own ||
+    own.path.status === 'MET' ||
+    isLinkedPrv({}, members[index].prvApplication?.prv ?? {})
       ? ctx.date
       : own.path.status === 'FUTURE'
         ? own.path.earliestDate

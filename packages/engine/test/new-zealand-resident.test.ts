@@ -2376,8 +2376,40 @@ describe('the date the time requirements alone are met', () => {
       ]);
     });
 
+    it('takes a member’s own date while their other requirements are open', () => {
+      const alone = prv(prvReady, {
+        ...application,
+        dateOfBirth: partner.dateOfBirth,
+      }).earliestDate;
+      for (const own of [
+        { conditions: 'outstanding' },
+        { deportationLiability: undefined },
+      ] as const) {
+        const path = joint({
+          ...partner,
+          prvApplication: { ...application, prv: { ...prvReady, ...own } },
+        });
+        expect(check(path, 'NZ-P2-PARTNER').status).not.toBe('MET');
+        expect(path.timeEarliestDate).toBe(alone);
+      }
+    });
+
     it('is not given when a member’s own date is unknown', () => {
       const unclear = joint({
+        ...partner,
+        prvApplication: {
+          ...application,
+          prv: { ...prvReady, category: 'migrant-investor' },
+        },
+      });
+      expect(check(unclear, 'NZ-P2-PARTNER').status).not.toBe('MET');
+      expect(unclear.timeEarliestDate).toBeUndefined();
+    });
+
+    it('keeps the principal’s date for a linked member with answers open', () => {
+      // Linked members follow their original principal and are not assessed
+      // on their own days (RV1.20).
+      const other = joint({
         ...partner,
         prvApplication: {
           ...application,
@@ -2385,8 +2417,18 @@ describe('the date the time requirements alone are met', () => {
           prv: { ...prvReady, role: 'linked' },
         },
       });
-      expect(check(unclear, 'NZ-P2-PARTNER').status).toBe('UNKNOWN');
-      expect(unclear.timeEarliestDate).toBeUndefined();
+      expect(check(other, 'NZ-P2-PARTNER').status).toBe('UNKNOWN');
+      expect(other.timeEarliestDate).toBe('2027-11-01');
+      const pending = joint({
+        ...partner,
+        prvApplication: {
+          ...application,
+          linkedToJointPrincipal: true,
+          prv: { ...prvReady, role: 'linked', deportationLiability: undefined },
+        },
+      });
+      expect(check(pending, 'NZ-P2-PARTNER').status).toBe('UNKNOWN');
+      expect(pending.timeEarliestDate).toBe('2027-11-01');
     });
 
     it('keeps the principal’s date for a member linked to the principal', () => {
