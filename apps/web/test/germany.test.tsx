@@ -6,7 +6,6 @@ import { germanyFull2026_11 } from '@uk-immigration/policy-data';
 import GermanyPage from '../app/germany/page';
 import GermanyPolicyPage from '../app/germany/policy/page';
 import GermanySimulatePage from '../app/germany/simulate/page';
-import { EvidenceFields } from '../app/germany/simulate/evidence-fields';
 import { GET as offlinePages } from '../app/offline-pages.json/route';
 import sitemap from '../app/sitemap';
 import { ResultView } from '../components/result-view';
@@ -2438,23 +2437,19 @@ test('the policy page cites the Israel recognition sources for DE-C48 (task 155)
 });
 
 test('the existing German declaration question explains Israel and still reads old answers (task 155)', () => {
-  const fields = citizenshipSectionsFor(
-    ['R07'],
-    sampleDraft(),
-  ).natIdentity.filter(
-    ({ name }) => name === 'historicalResponsibilityDeclaration',
-  );
-  const html = renderToStaticMarkup(
+  const page = renderToStaticMarkup(
     <LocaleContext value={{ locale: 'en', setLocale: () => {} }}>
-      <EvidenceFields
-        fields={fields}
-        values={{}}
-        prefix="nat"
-        errors={{}}
-        change={() => {}}
-      />
+      {GermanySimulatePage().props.children({
+        draft: { ...sampleDraft(), routes: ['R07'], step: 4 },
+        errors: {},
+        update: () => {},
+      })}
     </LocaleContext>,
   );
+  // The hint of the declaration question on the citizenship step.
+  const html = page.match(
+    /<p id="de-nat-historicalResponsibilityDeclaration-hint"[^>]*>(.*?)<\/p>/,
+  )![1];
   expect(html).toContain('recognition of Israel’s security and right to exist');
   expect(html).toContain('peaceful coexistence among peoples');
   expect(html).toContain('prohibition on waging a war of aggression');
