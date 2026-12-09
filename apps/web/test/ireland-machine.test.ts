@@ -77,8 +77,9 @@ test('the Ireland machine imports only Irish and shared pure modules', () => {
     if (seen.has(file)) return;
     seen.add(file);
     const code = readFileSync(join(web, file), 'utf8');
+    // Also side-effect imports (`import './x'`), re-exports and import().
     for (const [, type, from] of code.matchAll(
-      /^(?:import|export)\s+(type\s+)?[^;]*?from\s+'([^']+)';/gms,
+      /(?:^(?:import|export)\s+(type\s+)?(?:[^;]*?\bfrom\s*)?|\bimport\(\s*)['"]([^'"]+)['"]/gms,
     )) {
       if (type) continue;
       if (from.startsWith('.'))
