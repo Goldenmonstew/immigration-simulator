@@ -4,17 +4,21 @@ import {
   australiaGeneralNoFurtherStayField,
   australiaPaperReturnFeeFields,
   australiaPartnerStandardFeeField,
-  australiaPathwaySet,
   australiaVisitorVisaFields,
   evaluateAustraliaFull,
   type AuFullPathId,
   type AuFullRequest,
   type AuSubclass,
-} from '@uk-immigration/engine';
+  type Locale,
+} from '@uk-immigration/engine/australia';
 import type { TranslationKey } from '../i18n';
 import type { CountryDraft, DraftReadMode } from './country-module';
 import {
   assessesCitizenship,
+  australiaDraftPathways,
+  australiaFieldShown,
+  australiaScoped,
+  australiaStepRecords,
   citizenshipExemptionField,
   citizenshipExemptionFields,
   citizenshipFields,
@@ -23,6 +27,7 @@ import {
   feeFields,
   innovationFields,
   nominationFields,
+  nominationStreams,
   partnerApplicationField,
   partnerFields,
   publicInterestFields,
@@ -33,20 +38,41 @@ import {
   type AustraliaField,
 } from './australia-fields';
 import { today, validDate } from './dates';
+import type { Restored } from './machine';
 
 export interface AustraliaDraft
-  extends CountryDraft, Omit<AuFullRequest, 'locale'> {
+  extends CountryDraft, Omit<AuFullRequest, 'locale' | 'pathways'> {
   noTrips?: boolean;
   /** The original lodgement date of visitor evidence kept by a comparison. */
   visitorEvidenceFrom?: string;
+  /**
+   * Pathways a scoped draft is locked to (the iOS app's templates): it asks
+   * no pathway question and shows, checks and assesses only their answers.
+   */
+  scope?: AuFullPathId[];
 }
 
-export function createAustraliaDraft(): AustraliaDraft {
+export const AUSTRALIA_DRAFT_VERSION = 1;
+
+/** Distinct Australian pathways in assessment order, or undefined. */
+export function australiaScopeList(value: unknown): AuFullPathId[] | undefined {
+  if (!Array.isArray(value) || !value.length) return undefined;
+  const ids = AU_FULL_PATHWAYS.filter((id) => value.includes(id));
+  return ids.length === value.length ? ids : undefined;
+}
+
+export function createAustraliaDraft(
+  date = today(),
+  scope?: readonly AuFullPathId[],
+): AustraliaDraft {
+  const pathways = scope && australiaScopeList(scope);
+  if (scope && !pathways) throw new Error('Invalid Australia scope');
   return {
-    version: 1,
+    version: AUSTRALIA_DRAFT_VERSION,
     step: 0,
     completed: false,
-    simulationDate: today(),
+    simulationDate: date,
+    ...(pathways && { scope: pathways }),
   };
 }
 
@@ -68,18 +94,107 @@ const stepPathways: Record<number, AuFullPathId[]> = {
   5: ['AU-PARTNER', 'AU-RRV'],
 };
 
+// A scoped draft shows a step when one of its pathways reads an answer there.
+const scopedStep = (scope: readonly AuFullPathId[], step: number) =>
+  australiaStepRecords.some(
+    (records) =>
+      records.step === step &&
+      records.fields.some((field) =>
+        australiaFieldShown(scope, [...records.record, field.name]),
+      ),
+  );
+
 export function australiaSteps(draft: AustraliaDraft) {
-  const assessed = australiaPathwaySet(draft);
+  const { scope } = draft;
+  const assessed = australiaDraftPathways(draft);
   return stepTitles.flatMap((title, step) =>
-    !stepPathways[step] ||
-    stepPathways[step].some((id) => assessed.includes(id))
+    (
+      scope
+        ? scopedStep(scope, step)
+        : !stepPathways[step] ||
+          stepPathways[step].some((id) => assessed.includes(id))
+    )
       ? [{ step, title }]
       : [],
   );
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
+export function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+type Answers = Record<string, unknown>;
+
+/** The record at a path of the draft; [] is the draft itself. */
+export function answersAt(draft: object, path: readonly string[]) {
+  let record: unknown = draft;
+  for (const key of path) record = isRecord(record) ? record[key] : undefined;
+  return isRecord(record) ? record : undefined;
+}
+
+/** Replace the record at a path, dropping empty records so blank stays unanswered. */
+export function withAnswersAt<T extends object>(
+  draft: T,
+  path: readonly string[],
+  record: Answers | undefined,
+): T {
+  if (!path.length) return { ...record } as T;
+  const [key, ...rest] = path;
+  const next = rest.length
+    ? withAnswersAt(answersAt(draft, [key]) ?? {}, rest, record)
+    : record;
+  const copy = { ...draft } as Answers;
+  if (next && Object.keys(next).length) copy[key] = next;
+  else delete copy[key];
+  return copy as T;
+}
+
+function shownRecord(
+  source: Answers,
+  fields: AustraliaField[],
+  path: string[],
+  scope: readonly AuFullPathId[],
+) {
+  const kept: Answers = {};
+  for (const field of fields) {
+    const fieldPath = [...path, field.name];
+    const value = source[field.name];
+    if (value === undefined || !australiaFieldShown(scope, fieldPath)) continue;
+    if (field.type === 'group' && isRecord(value)) {
+      const record = shownRecord(value, field.fields, fieldPath, scope);
+      if (Object.keys(record).length) kept[field.name] = record;
+    } else if (field.type === 'union-group' && isRecord(value))
+      kept[field.name] = shownRecord(value, field.fields, fieldPath, scope);
+    else kept[field.name] = value;
+  }
+  return kept;
+}
+
+/**
+ * The answers a scoped draft shows: those its pathways read. Its pathways
+ * replace the pathway question; other keys are left out.
+ */
+export function scopedAnswers(draft: AustraliaDraft): AustraliaDraft {
+  const { scope = [] } = draft;
+  const { version, step, completed, simulationDate, noTrips } = draft;
+  let next: AustraliaDraft = {
+    version,
+    step,
+    completed,
+    simulationDate,
+    scope,
+    ...(noTrips !== undefined && { noTrips }),
+  };
+  for (const { record, fields } of australiaStepRecords) {
+    const source = answersAt(draft, record);
+    if (!source) continue;
+    next = withAnswersAt(next, record, {
+      ...answersAt(next, record),
+      ...shownRecord(source, fields, record, scope),
+    });
+  }
+  delete next.pathway;
+  return { ...next, version, step, completed, simulationDate, scope };
 }
 
 // Answers on steps hidden by the selected pathway stay in the local draft.
@@ -91,12 +206,13 @@ const stepAnswers: Record<number, (keyof AustraliaDraft)[]> = {
 };
 
 export function activeAustraliaAnswers(draft: AustraliaDraft): AustraliaDraft {
+  const request = australiaScoped(draft);
   const visible = new Set(australiaSteps(draft).map(({ step }) => step));
   const next = { ...draft };
   delete next.visitorEvidenceFrom;
   for (const [step, keys] of Object.entries(stepAnswers))
     if (!visible.has(Number(step))) for (const key of keys) delete next[key];
-  if (!australiaGeneralNoFurtherStayField(draft)) delete next.noFurtherStay;
+  if (!australiaGeneralNoFurtherStayField(request)) delete next.noFurtherStay;
   if (
     !assessesCitizenship(draft) &&
     isRecord(next.citizenship) &&
@@ -107,10 +223,10 @@ export function activeAustraliaAnswers(draft: AustraliaDraft): AustraliaDraft {
     next.citizenship = citizenship;
   }
   if (Array.isArray(next.visas))
-    next.visas = australiaActiveVisitorVisas(draft);
+    next.visas = australiaActiveVisitorVisas(request);
   if (next.fees) {
-    const paper = australiaPaperReturnFeeFields(draft);
-    const { evidenceField } = australiaPartnerStandardFeeField(draft);
+    const paper = australiaPaperReturnFeeFields(request);
+    const { evidenceField } = australiaPartnerStandardFeeField(request);
     const fees = { ...next.fees };
     const paperEvidence = fees.paperReturnChargeExemption;
     // Keep evidence for this pathway so a shared comparison can return to its date.
@@ -127,7 +243,20 @@ export function activeAustraliaAnswers(draft: AustraliaDraft): AustraliaDraft {
       delete fees.partnerOffshoreStandardFeeConfirmedOn;
     next.fees = Object.keys(fees).length ? fees : undefined;
   }
-  return next;
+  return draft.scope ? scopedAnswers(next) : next;
+}
+
+/** The engine request for the answers a draft assesses. */
+export function australiaRequest(
+  draft: AustraliaDraft,
+  locale: Locale,
+): AuFullRequest {
+  const active = activeAustraliaAnswers(draft);
+  return {
+    ...australiaScoped(active),
+    trips: active.noTrips ? [] : active.trips,
+    locale,
+  };
 }
 
 export function comparisonAustraliaAnswers(
@@ -137,7 +266,7 @@ export function comparisonAustraliaAnswers(
   const from = draft.visitorEvidenceFrom;
   if (next.visas && from && from !== draft.simulationDate) {
     next.visitorEvidenceFrom = from;
-    next.visas = australiaActiveVisitorVisas(draft, from);
+    next.visas = australiaActiveVisitorVisas(australiaScoped(draft), from);
   }
   return next;
 }
@@ -161,7 +290,11 @@ function sharedVisitorConfirmationDates({
         dates[index].add(visa.from);
     });
   };
-  const request = { ...draft, visas, trips: draft.noTrips ? [] : draft.trips };
+  const request = {
+    ...australiaScoped(draft),
+    visas,
+    trips: draft.noTrips ? [] : draft.trips,
+  };
   collect(request);
   // A projected eligibility check can also read a dated answer.
   if (
@@ -222,12 +355,16 @@ export function bindLegacyVisitorNonGrants(draft: AustraliaDraft) {
   return draft.visas?.map((visa) => {
     if (visa.visitorWaiver !== 'not-waived' || visa.visitorWaiverConfirmedOn)
       return visa;
-    const dates = australiaVisitorVisaFields(draft, visa).nonGrantDates.filter(
-      validDate,
-    );
+    const dates = australiaVisitorVisaFields(
+      australiaScoped(draft),
+      visa,
+    ).nonGrantDates.filter(validDate);
     return { ...visa, visitorWaiverConfirmedOn: dates };
   });
 }
+
+type Shown = (path: string[]) => boolean;
+const everyField: Shown = () => true;
 
 function checkFields(
   fields: AustraliaField[],
@@ -235,10 +372,15 @@ function checkFields(
   prefix: string,
   required: boolean,
   errors: Errors,
+  path: string[] = [],
+  shown = everyField,
 ) {
   const answers = record as Record<string, unknown>;
   for (const field of fields) {
     const id = `${prefix}-${field.name}`;
+    const fieldPath = [...path, field.name];
+    // A scoped draft does not ask what its pathways do not read.
+    if (!shown(fieldPath)) continue;
     const value = answers[field.name];
     if (
       value === undefined ||
@@ -325,13 +467,29 @@ function checkFields(
         break;
       case 'group':
         if (isRecord(value))
-          checkFields(field.fields, value, id, required, errors);
+          checkFields(
+            field.fields,
+            value,
+            id,
+            required,
+            errors,
+            fieldPath,
+            shown,
+          );
         else errors[id] = 'au.form.required';
         break;
       case 'union-group':
         if (field.literals.some((lit) => lit === value)) break;
         if (isRecord(value))
-          checkFields(field.fields, value, id, required, errors);
+          checkFields(
+            field.fields,
+            value,
+            id,
+            required,
+            errors,
+            fieldPath,
+            shown,
+          );
         else errors[id] = 'au.form.required';
         break;
       case 'list':
@@ -341,7 +499,15 @@ function checkFields(
         }
         value.forEach((row, i) => {
           if (isRecord(row))
-            checkFields(field.fields, row, `${id}-${i}`, required, errors);
+            checkFields(
+              field.fields,
+              row,
+              `${id}-${i}`,
+              required,
+              errors,
+              fieldPath,
+              shown,
+            );
           else errors[id] = 'au.form.required';
         });
         break;
@@ -350,10 +516,14 @@ function checkFields(
 }
 
 export function checkAustraliaStep(
-  draft: AustraliaDraft,
+  input: AustraliaDraft,
   step: number,
   submitting: boolean,
 ): Errors {
+  // A scoped draft checks only the answers its pathways read.
+  const { scope } = input;
+  const draft = scope ? scopedAnswers(input) : input;
+  const shown: Shown = (path) => australiaFieldShown(scope, path);
   const errors: Errors = {};
   // Date order is checked on submission; an unfinished draft can hold a
   // temporary reversal and still be restored.
@@ -380,7 +550,7 @@ export function checkAustraliaStep(
     draft.citizenship[citizenshipExemptionField] === 'born-in-australia';
   switch (step) {
     case 0:
-      checkFields(step0Fields, draft, 'au', submitting, errors);
+      checkFields(step0Fields, draft, 'au', submitting, errors, [], shown);
       if (isRecord(draft.citizenship) && assessesCitizenship(draft))
         checkFields(
           citizenshipExemptionFields,
@@ -388,6 +558,8 @@ export function checkAustraliaStep(
           'au-citizenship',
           submitting,
           errors,
+          ['citizenship'],
+          shown,
         );
       order('au-dateOfBirth', draft.dateOfBirth, draft.simulationDate);
       order(
@@ -438,6 +610,8 @@ export function checkAustraliaStep(
             'au-english',
             submitting,
             errors,
+            ['english'],
+            shown,
           );
       }
       if (
@@ -448,7 +622,16 @@ export function checkAustraliaStep(
       }
       if (draft.fees !== undefined) {
         if (!isRecord(draft.fees)) errors['au-fees'] = 'au.form.required';
-        else checkFields(feeFields, draft.fees, 'au-fees', submitting, errors);
+        else
+          checkFields(
+            feeFields,
+            draft.fees,
+            'au-fees',
+            submitting,
+            errors,
+            ['fees'],
+            shown,
+          );
       }
       break;
     case 2:
@@ -462,6 +645,8 @@ export function checkAustraliaStep(
             'au-employer',
             submitting,
             errors,
+            ['employer'],
+            shown,
           );
           order(
             'au-employer-assessment-expires',
@@ -473,7 +658,7 @@ export function checkAustraliaStep(
             if (!isRecord(noms))
               errors['au-employer-nominations'] = 'au.form.required';
             else {
-              for (const stream of ['AU-186-TRT', 'AU-186-DE'] as const) {
+              for (const stream of nominationStreams) {
                 const nom = noms[stream];
                 if (nom !== undefined) {
                   const prefix = `au-employer-nominations-${stream}`;
@@ -485,6 +670,8 @@ export function checkAustraliaStep(
                       prefix,
                       submitting,
                       errors,
+                      ['employer', 'nominations', stream],
+                      shown,
                     );
                     order(`${prefix}-approved`, nom.lodged, nom.approved);
                   }
@@ -505,6 +692,8 @@ export function checkAustraliaStep(
             'au-skills',
             submitting,
             errors,
+            ['skills'],
+            shown,
           );
           order(
             'au-skills-assessment-expires',
@@ -532,6 +721,8 @@ export function checkAustraliaStep(
             'au-innovation',
             submitting,
             errors,
+            ['innovation'],
+            shown,
           );
           if (isRecord(draft.innovation.invitation)) {
             order(
@@ -554,11 +745,21 @@ export function checkAustraliaStep(
             'au-regional',
             submitting,
             errors,
+            ['regional'],
+            shown,
           );
       }
       break;
     case 5: {
-      checkFields([partnerApplicationField], draft, 'au', submitting, errors);
+      checkFields(
+        [partnerApplicationField],
+        draft,
+        'au',
+        submitting,
+        errors,
+        [],
+        shown,
+      );
       if (draft.partner !== undefined) {
         if (!isRecord(draft.partner)) errors['au-partner'] = 'au.form.required';
         else
@@ -568,11 +769,22 @@ export function checkAustraliaStep(
             'au-partner',
             submitting,
             errors,
+            ['partner'],
+            shown,
           );
       }
       if (draft.rrv !== undefined) {
         if (!isRecord(draft.rrv)) errors['au-rrv'] = 'au.form.required';
-        else checkFields(rrvFields, draft.rrv, 'au-rrv', submitting, errors);
+        else
+          checkFields(
+            rrvFields,
+            draft.rrv,
+            'au-rrv',
+            submitting,
+            errors,
+            ['rrv'],
+            shown,
+          );
       }
       break;
     }
@@ -587,6 +799,8 @@ export function checkAustraliaStep(
             'au-citizenship',
             submitting,
             errors,
+            ['citizenship'],
+            shown,
           );
       }
       if (draft.publicInterest !== undefined) {
@@ -599,6 +813,8 @@ export function checkAustraliaStep(
             'au-publicInterest',
             submitting,
             errors,
+            ['publicInterest'],
+            shown,
           );
       }
       break;
@@ -727,8 +943,19 @@ export function decodeAustraliaDraft(
     const migrated = migrateLegacyAuForm(value);
     return migrated && decodeAustraliaDraft(migrated, mode);
   }
+  // Share links and web drafts are not scoped: a scoped draft opens as a
+  // plain one.
+  const draft = { ...value };
+  delete draft.scope;
+  return readDraft(draft, mode);
+}
+
+function readDraft(
+  value: Answers,
+  mode: DraftReadMode,
+): AustraliaDraft | undefined {
   if (
-    value.version !== 1 ||
+    value.version !== AUSTRALIA_DRAFT_VERSION ||
     typeof value.step !== 'number' ||
     !Number.isInteger(value.step) ||
     value.step < 0 ||
@@ -766,4 +993,277 @@ export function decodeAustraliaDraft(
   }
 
   return restored;
+}
+
+// A lenient read (drafts the iOS app stored) drops each answer the strict
+// read would reject, by question id. A list, group or year list whose every
+// entry was dropped is left unanswered, not confirmed empty.
+interface Reader {
+  dropped: Set<string>;
+  reject(id: string): undefined;
+}
+
+// Kept only if something is left, or nothing was given.
+const leftOrBlank = <T extends object>(kept: T, given: object) =>
+  Object.keys(kept).length || !Object.keys(given).length ? kept : undefined;
+
+// Types whose blank answer the strict read rejects.
+const noBlank = new Set([
+  'pathway',
+  'boolean',
+  'choice',
+  'status-date',
+  'union-group',
+]);
+
+function cleanField(
+  field: AustraliaField,
+  value: unknown,
+  id: string,
+  read: Reader,
+): unknown {
+  if (value === undefined) return undefined;
+  if (value === '')
+    return noBlank.has(field.type) ? read.reject(id) : undefined;
+  const date = typeof value === 'string' && validDate(value);
+  switch (field.type) {
+    case 'pathway':
+      return typeof value === 'string' && allPathways.has(value)
+        ? value
+        : read.reject(id);
+    case 'boolean':
+      return typeof value === 'boolean' ? value : read.reject(id);
+    case 'choice':
+      return field.options.some((option) => option === value)
+        ? value
+        : read.reject(id);
+    case 'date':
+      return date ? value : read.reject(id);
+    case 'null-date':
+      return value === null || date ? value : read.reject(id);
+    case 'status-date':
+      return date || field.literals.some((literal) => literal === value)
+        ? value
+        : read.reject(id);
+    case 'number':
+    case 'integer':
+      return typeof value === 'number' && Number.isFinite(value)
+        ? value
+        : read.reject(id);
+    case 'scores':
+      if (
+        !Array.isArray(value) ||
+        value.length !== 4 ||
+        !value.every(
+          (n) => n === null || (typeof n === 'number' && Number.isFinite(n)),
+        )
+      )
+        return read.reject(id);
+      return value.some((n) => n !== null) ? value : undefined;
+    case 'year-list': {
+      if (!Array.isArray(value)) return read.reject(id);
+      const years = value.filter(
+        (year, index) =>
+          year === null ||
+          (typeof year === 'number' && Number.isSafeInteger(year)) ||
+          read.reject(`${id}-${index}`),
+      );
+      return leftOrBlank(years, value);
+    }
+    case 'group': {
+      if (!isRecord(value)) return read.reject(id);
+      return leftOrBlank(cleanRecord(field.fields, value, id, read), value);
+    }
+    case 'union-group':
+      if (field.literals.some((literal) => literal === value)) return value;
+      // Details chosen and left blank are still details.
+      return isRecord(value)
+        ? cleanRecord(field.fields, value, id, read)
+        : read.reject(id);
+    case 'list': {
+      if (!Array.isArray(value)) return read.reject(id);
+      const rows: Answers[] = [];
+      value.forEach((row, index) => {
+        const rowId = `${id}-${index}`;
+        if (!isRecord(row)) return read.reject(rowId);
+        const cleaned = cleanRecord(field.fields, row, rowId, read);
+        // The lodgement dates a visitor visa's non-grant was confirmed for.
+        const confirmed = row.visitorWaiverConfirmedOn;
+        if (confirmed !== undefined) {
+          if (
+            Array.isArray(confirmed) &&
+            confirmed.every((day) => typeof day === 'string' && validDate(day))
+          )
+            cleaned.visitorWaiverConfirmedOn = confirmed;
+          else read.reject(`${rowId}-visitorWaiver`);
+        }
+        rows.push(cleaned);
+      });
+      return leftOrBlank(rows, value);
+    }
+  }
+}
+
+function cleanRecord(
+  fields: AustraliaField[],
+  value: Answers,
+  prefix: string,
+  read: Reader,
+) {
+  const record: Answers = {};
+  for (const field of fields) {
+    const cleaned = cleanField(
+      field,
+      value[field.name],
+      `${prefix}-${field.name}`,
+      read,
+    );
+    if (cleaned !== undefined) record[field.name] = cleaned;
+  }
+  return record;
+}
+
+function cleanDraft(
+  value: Answers,
+  scope: AuFullPathId[] | undefined,
+  today: string,
+  read: Reader,
+): AustraliaDraft {
+  const step = value.step;
+  const day = value.simulationDate;
+  let draft: AustraliaDraft = {
+    version: AUSTRALIA_DRAFT_VERSION,
+    step:
+      typeof step === 'number' &&
+      Number.isInteger(step) &&
+      step >= 0 &&
+      step < stepTitles.length
+        ? step
+        : 0,
+    completed: value.completed === true,
+    simulationDate:
+      typeof day === 'string' && (!day || validDate(day))
+        ? day
+        : (read.reject('au-simulationDate') ?? today),
+    ...(scope && { scope }),
+  };
+  if (value.noTrips !== undefined) {
+    if (typeof value.noTrips === 'boolean') draft.noTrips = value.noTrips;
+    else read.reject('au-noTrips');
+  }
+  if (
+    typeof value.visitorEvidenceFrom === 'string' &&
+    validDate(value.visitorEvidenceFrom)
+  )
+    draft.visitorEvidenceFrom = value.visitorEvidenceFrom;
+  // A scoped draft asks no pathway question.
+  if (value.pathway !== undefined) {
+    if (
+      !scope &&
+      typeof value.pathway === 'string' &&
+      allPathways.has(value.pathway)
+    )
+      draft.pathway = value.pathway as AuFullPathId;
+    else read.reject('au-pathway');
+  }
+  for (const { record, fields } of australiaStepRecords) {
+    // A record that is not one is dropped at its first level.
+    let source: unknown = value;
+    for (
+      let depth = 0;
+      depth < record.length && source !== undefined;
+      depth++
+    ) {
+      if (!isRecord(source)) {
+        source = undefined;
+        break;
+      }
+      source = source[record[depth]];
+      if (source !== undefined && !isRecord(source)) {
+        read.reject(['au', ...record.slice(0, depth + 1)].join('-'));
+        source = undefined;
+      }
+    }
+    if (!isRecord(source)) continue;
+    const cleaned = cleanRecord(
+      fields.filter(
+        ({ name }) =>
+          record.length || !['simulationDate', 'pathway'].includes(name),
+      ),
+      source,
+      ['au', ...record].join('-'),
+      read,
+    );
+    draft = record.length
+      ? withAnswersAt(draft, record, {
+          ...answersAt(draft, record),
+          ...cleaned,
+        })
+      : { ...draft, ...cleaned };
+  }
+  // An empty nomination list confirms there are none.
+  const nominations = answersAt(value, ['employer', 'nominations']);
+  if (nominations && !Object.keys(nominations).length)
+    draft = {
+      ...draft,
+      employer: { ...draft.employer, nominations: {} },
+    };
+  return draft;
+}
+
+// A finished draft must still pass every step it shows.
+const failsStep = (draft: AustraliaDraft) =>
+  australiaSteps(draft).some(
+    ({ step }) => Object.keys(checkAustraliaStep(draft, step, true)).length > 0,
+  );
+
+/**
+ * Read a draft the iOS app stored. Unlike share links, it keeps its scope.
+ * Answers that no longer fit are dropped and listed by question id, and a
+ * finished draft that fails a step it shows is reopened. The earlier
+ * unversioned form converts as on the web. Nothing is restored from another
+ * version or an invalid scope.
+ */
+export function restoreAustraliaDraft(
+  value: unknown,
+  today: string,
+): Restored<AustraliaDraft> {
+  if (!isRecord(value)) return { status: 'unreadable', dropped: [] };
+  if (!('version' in value)) {
+    const migrated = migrateLegacyAuForm(value);
+    if (!migrated) return { status: 'unreadable', dropped: [] };
+    const restored = restoreAustraliaDraft(migrated, today);
+    return restored.status === 'intact'
+      ? { ...restored, status: 'migrated' }
+      : restored;
+  }
+  const scope =
+    value.scope === undefined ? undefined : australiaScopeList(value.scope);
+  if (
+    value.version !== AUSTRALIA_DRAFT_VERSION ||
+    (value.scope !== undefined && !scope)
+  )
+    return { status: 'unreadable', dropped: [] };
+  const read: Reader = {
+    dropped: new Set(),
+    reject(id) {
+      this.dropped.add(id);
+      return undefined;
+    },
+  };
+  const draft = cleanDraft(value, scope, today, read);
+  const unscoped = { ...value };
+  delete unscoped.scope;
+  const intact =
+    !read.dropped.size &&
+    readDraft({ ...unscoped, ...(scope && { scope }) }, false);
+  if (intact) return { status: 'intact', draft: intact, dropped: [] };
+  if (draft.completed && failsStep(draft)) draft.completed = false;
+  return {
+    status: 'partial',
+    draft: draft.visas
+      ? { ...draft, visas: bindLegacyVisitorNonGrants(draft) }
+      : draft,
+    dropped: [...read.dropped],
+  };
 }

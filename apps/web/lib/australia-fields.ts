@@ -9,12 +9,12 @@ import {
   australiaVisitorVisaFields,
   type AuFullPathId,
   type AuVisa,
-} from '@uk-immigration/engine';
+} from '@uk-immigration/engine/australia';
 import {
   auCharges,
   auPublicCriteria,
   australia2026_11,
-} from '@uk-immigration/policy-data';
+} from '@uk-immigration/policy-data/australia';
 import type { auFormZh } from '../i18n/countries/australia-form';
 import type { AustraliaDraft } from './australia-draft';
 
@@ -244,7 +244,8 @@ export const step0Fields: AustraliaField[] = [
 ];
 
 export function australiaStep0Fields(draft: AustraliaDraft): AustraliaField[] {
-  const showNoFurtherStay = australiaGeneralNoFurtherStayField(draft);
+  const request = australiaScoped(draft);
+  const showNoFurtherStay = australiaGeneralNoFurtherStayField(request);
   return step0Fields
     .filter(({ name }) => name !== 'noFurtherStay' || showNoFurtherStay)
     .map((field) => {
@@ -258,7 +259,7 @@ export function australiaStep0Fields(draft: AustraliaDraft): AustraliaField[] {
             waiverDate,
             skilledOnly,
             checkedNonGrantDates,
-          } = australiaVisitorVisaFields(draft, row);
+          } = australiaVisitorVisaFields(request, row);
           const { visitorWaiver, visitorWaiverConfirmedOn } =
             row as Partial<AuVisa>;
           const date = checkedNonGrantDates[0];
@@ -300,7 +301,7 @@ export function australiaStep0Fields(draft: AustraliaDraft): AustraliaField[] {
           const previous = row as Partial<AuVisa>;
           if (value === 'not-waived') {
             const { checkedNonGrantDates } = australiaVisitorVisaFields(
-              draft,
+              request,
               row,
             );
             next.visitorWaiverConfirmedOn = [
@@ -324,19 +325,24 @@ export function australiaStep0Fields(draft: AustraliaDraft): AustraliaField[] {
 export function australiaHistoricalPartnerVisaFields(draft: AustraliaDraft) {
   const application = draft.partnerApplication;
   if (
-    !australiaPathwaySet(draft).includes('AU-PARTNER') ||
+    !australiaDraftPathways(draft).includes('AU-PARTNER') ||
     application?.stream !== 'onshore' ||
     application.lodged >= draft.simulationDate
   )
     return [];
+  // The evidence for the original combined lodgement, read for the partner
+  // pathway alone.
   const partnerDraft = {
     ...draft,
     pathway: 'AU-PARTNER' as const,
-    pathways: undefined,
+    scope: undefined,
   };
   if (
     !(draft.visas ?? []).some((row) => {
-      const fields = australiaVisitorVisaFields(partnerDraft, row);
+      const fields = australiaVisitorVisaFields(
+        australiaScoped(partnerDraft),
+        row,
+      );
       return fields.application || (fields.waiver && !fields.skilledOnly);
     })
   )
@@ -427,17 +433,21 @@ export const feeFields: AustraliaField[] = [
     'partnerOffshoreStandardFeeConfirmedOn',
     'partnerStandardFeeConfirmedOnHint',
   ),
-  group('citizenship', [
-    choice('concessionCard', ['none', 'holder', 'listed-dependant']),
-    bool('includedWithResponsibleParent'),
-    integer('qualifyingPermanentForcesDays'),
-    bool('otherExemption'),
-    statusDate('previousApplicationWithTest', ['none']),
-  ]),
+  group(
+    'citizenship',
+    [
+      choice('concessionCard', ['none', 'holder', 'listed-dependant']),
+      bool('includedWithResponsibleParent'),
+      integer('qualifyingPermanentForcesDays'),
+      bool('otherExemption'),
+      statusDate('previousApplicationWithTest', ['none']),
+    ],
+    'citizenshipFees',
+  ),
 ];
 
 export function australiaVisibleFeeFields(draft: AustraliaDraft) {
-  const paper = australiaPaperReturnFeeFields(draft);
+  const paper = australiaPaperReturnFeeFields(australiaScoped(draft));
   return feeFields.filter(({ name }) => {
     if (name === 'paperReturnApplication') return paper.method;
     if (name === 'paperReturnChargeExemption') return paper.exemption;
@@ -451,7 +461,7 @@ export function australiaVisibleFeeFields(draft: AustraliaDraft) {
 }
 
 export function australiaPartnerFeeFields(draft: AustraliaDraft) {
-  const { field } = australiaPartnerStandardFeeField(draft);
+  const { field } = australiaPartnerStandardFeeField(australiaScoped(draft));
   return feeFields.filter(({ name }) => name === field);
 }
 
@@ -817,8 +827,8 @@ export function withAustraliaPolicy(text: string, locale: 'zh-CN' | 'en') {
 
 /** The s22(2) question applies only while citizenship is assessed. */
 export const assessesCitizenship = (
-  draft: Pick<AustraliaDraft, 'pathway' | 'pathways'>,
-) => australiaPathwaySet(draft).includes('AU-CITIZENSHIP');
+  draft: Pick<AustraliaDraft, 'pathway' | 'scope'>,
+) => australiaDraftPathways(draft).includes('AU-CITIZENSHIP');
 export const citizenshipExemptionField = 'bornInAustraliaOrFormerCitizen';
 /** Asked next to the first arrival date and stored with the citizenship answers. */
 export const citizenshipExemptionFields: AustraliaField[] = [
@@ -831,3 +841,214 @@ export const citizenshipExemptionFields: AustraliaField[] = [
     hint: 'bornInAustraliaOrFormerCitizenHint',
   },
 ];
+
+/**
+ * The draft as the engine reads it: a scoped draft assesses its scope, and
+ * any other draft the pathway it names (`pathways` is never read from it).
+ */
+export function australiaScoped<T extends Pick<AustraliaDraft, 'scope'>>(
+  draft: T,
+) {
+  return { ...draft, pathways: draft.scope };
+}
+
+/** The pathways a draft assesses, in assessment order. */
+export function australiaDraftPathways(
+  draft: Pick<AustraliaDraft, 'pathway' | 'scope'>,
+) {
+  return australiaPathwaySet(australiaScoped(draft));
+}
+
+export const secondInstalmentField: AustraliaField = bool(
+  'secondInstalmentPaid',
+);
+export const nominationStreams = ['AU-186-TRT', 'AU-186-DE'] as const;
+
+/**
+ * Every answer the questionnaire asks for, by step: where its record sits in
+ * the draft and its fields. A scoped draft shows, checks and assesses only
+ * the fields its pathways read (australiaFieldShown).
+ */
+export const australiaStepRecords: {
+  step: number;
+  record: string[];
+  fields: AustraliaField[];
+}[] = [
+  { step: 0, record: [], fields: step0Fields },
+  { step: 0, record: ['citizenship'], fields: citizenshipExemptionFields },
+  { step: 1, record: ['english'], fields: englishFields },
+  { step: 1, record: [], fields: [secondInstalmentField] },
+  { step: 1, record: ['fees'], fields: feeFields },
+  { step: 2, record: ['employer'], fields: employerCommonFields },
+  ...nominationStreams.map((stream) => ({
+    step: 2,
+    record: ['employer', 'nominations', stream],
+    fields: nominationFields,
+  })),
+  { step: 3, record: ['skills'], fields: skillsFields },
+  { step: 3, record: ['innovation'], fields: innovationFields },
+  { step: 4, record: ['regional'], fields: regionalFields },
+  { step: 5, record: [], fields: [partnerApplicationField] },
+  { step: 5, record: ['partner'], fields: partnerFields },
+  { step: 5, record: ['rrv'], fields: rrvFields },
+  { step: 6, record: ['citizenship'], fields: citizenshipFields },
+  { step: 6, record: ['publicInterest'], fields: publicInterestFields },
+];
+
+const all = AU_FULL_PATHWAYS;
+const except = (...ids: AuFullPathId[]) =>
+  all.filter((id) => !ids.includes(id));
+const visa = except('AU-CITIZENSHIP');
+const employer: AuFullPathId[] = ['AU-186-TRT', 'AU-186-DE'];
+const points: AuFullPathId[] = ['AU-189-PT', 'AU-190'];
+const hongKong: AuFullPathId[] = ['AU-189-HK', 'AU-191-HK'];
+// The pathways with a second instalment (all but 191 and partner) and the
+// English evidence that can discharge it.
+const instalment: AuFullPathId[] = [
+  ...employer,
+  ...points,
+  ...hongKong,
+  'AU-858',
+];
+const publicInterest = except('AU-RRV', 'AU-CITIZENSHIP');
+
+/**
+ * Which pathways' assessment reads each answer, from the engine code
+ * (australia-full, -check, -common, -fees, -skilled, -family and the
+ * timeline). Keys are answer paths without row numbers; an unlisted field
+ * follows its record or group. A field shows in a scoped draft only when one
+ * of its pathways reads it. The web keeps every answer of a step it shows
+ * (no scope), so steps 2–5 list only the pathways that step is shown for:
+ * the partner answers the Resident Return visa reads are the general 8503
+ * answer's fallback (australia-check withNoFurtherStay).
+ */
+export const australiaFieldPathways: Readonly<
+  Record<string, readonly AuFullPathId[]>
+> = {
+  simulationDate: all,
+  pathway: all,
+  // Age is read by every pathway but the Resident Return visa.
+  dateOfBirth: except('AU-RRV'),
+  // Last entry for visitor visas (8503) and the time records.
+  firstArrival: all,
+  'citizenship.bornInAustraliaOrFormerCitizen': ['AU-CITIZENSHIP'],
+  locationAtApplication: visa,
+  locationAtDecision: all,
+  permissibleOnshoreVisa: [...employer, ...points, 'AU-858'],
+  noFurtherStay: visa,
+  // 190 is a class listed in reg 2.12, which section 48 never bars.
+  section48History: except('AU-190', 'AU-CITIZENSHIP'),
+  regionalLockException: ['AU-186-DE', ...points, 'AU-858'],
+  visaCompliance: ['AU-191', ...hongKong],
+  sponsoredFullTime: ['AU-186-TRT'],
+  hongKongPassport: hongKong,
+  hongKongPrimaryVisaTerms: hongKong,
+  visas: all,
+  trips: all,
+  english: instalment,
+  'english.functionalApplicationDate': [...employer, ...hongKong, 'AU-858'],
+  secondInstalmentPaid: [...employer, ...hongKong, 'AU-858'],
+  'fees.pacificRegionalPassport': visa,
+  'fees.additionalAdults': publicInterest,
+  'fees.additionalMinors': publicInterest,
+  'fees.chargeablePrimaryApplicant': employer,
+  'fees.chargeableAdditionalAdults': instalment,
+  'fees.additionalInstalmentsPaid': instalment,
+  'fees.religiousNominationExemption': employer,
+  'fees.employerAnnualTurnover': employer,
+  // Direct Entry always pays the nomination charge.
+  'fees.regionalPosition': ['AU-186-TRT'],
+  'fees.paperReturnApplication': ['AU-RRV'],
+  'fees.paperReturnChargeExemption': ['AU-RRV'],
+  'fees.partnerCategory': ['AU-PARTNER'],
+  'fees.partnerOnshoreStandardFeeConfirmedOn': ['AU-PARTNER'],
+  'fees.partnerOffshoreStandardFeeConfirmedOn': ['AU-PARTNER'],
+  'fees.citizenship': ['AU-CITIZENSHIP'],
+  'employer.exemption': employer,
+  'employer.sponsorshipConduct': employer,
+  'employer.trtPrimaryVisa': ['AU-186-TRT'],
+  'employer.trtOccupationMatches': ['AU-186-TRT'],
+  'employer.trtSkillsDemonstration': ['AU-186-TRT'],
+  'employer.csolOccupation': ['AU-186-DE'],
+  'employer.assessment': ['AU-186-DE'],
+  'employer.fullTimeExperienceYears': ['AU-186-DE'],
+  // A stream missing from a list that has any record has no nomination, so
+  // each stream reads whether the other has a record.
+  'employer.nominations': employer,
+  'skills.invitations': points,
+  'skills.invitations.AU-189-PT': ['AU-189-PT'],
+  'skills.invitations.AU-190': ['AU-190'],
+  'skills.occupationList': points,
+  'skills.occupationInInvitation': points,
+  'skills.occupationInInvitation.AU-189-PT': ['AU-189-PT'],
+  'skills.occupationInInvitation.AU-190': ['AU-190'],
+  'skills.assessment': points,
+  'skills.nomination': ['AU-190'],
+  'skills.points': points,
+  innovation: ['AU-858'],
+  'regional.assessmentYears': ['AU-191'],
+  'regional.disputedAssessment': ['AU-191'],
+  'regional.regionalCondition': ['AU-191'],
+  'regional.changeNotice': ['AU-191'],
+  'regional.evidenceAndInterview': ['AU-191'],
+  'regional.hongKongOnlySince': ['AU-191-HK'],
+  'regional.hongKongRegionalException': ['AU-191-HK'],
+  partnerApplication: ['AU-PARTNER', 'AU-RRV'],
+  'partnerApplication.stream': ['AU-PARTNER'],
+  'partnerApplication.longTermRelationship': ['AU-PARTNER'],
+  partner: ['AU-PARTNER'],
+  'partner.noFurtherStay': ['AU-PARTNER', 'AU-RRV'],
+  rrv: ['AU-RRV'],
+  citizenship: ['AU-CITIZENSHIP'],
+  'publicInterest.officialPassport': visa,
+  'publicInterest.passportException': visa,
+  'publicInterest.character': visa,
+  'publicInterest.prisonSentenceMonths': visa,
+  'publicInterest.returnBan5001': visa,
+  'publicInterest.removedOn': publicInterest,
+  'publicInterest.removalWaiver': publicInterest,
+  'publicInterest.health': publicInterest,
+  'publicInterest.policeDocuments': publicInterest,
+  'publicInterest.securityAndForeignPolicy': publicInterest,
+  'publicInterest.commonwealthDebt': publicInterest,
+  'publicInterest.valuesSigned': publicInterest,
+  'publicInterest.noOtherApplicantOfValuesAge': publicInterest,
+  'publicInterest.integrity': publicInterest,
+  'publicInterest.childInterestsSatisfied': publicInterest,
+  'publicInterest.temporaryInsurance': publicInterest,
+  'publicInterest.criticalTechnology': except(
+    'AU-190',
+    'AU-PARTNER',
+    'AU-RRV',
+    'AU-CITIZENSHIP',
+  ),
+  'publicInterest.permanentSettlementAndSupport': ['AU-PARTNER', 'AU-858'],
+  'publicInterest.settlementWithoutUndueDifficulty': except(
+    'AU-PARTNER',
+    'AU-RRV',
+    'AU-CITIZENSHIP',
+  ),
+  // The 189 Hong Kong stream and partner visas have no 5010 criterion.
+  'publicInterest.sponsoredStudy': except(
+    'AU-189-HK',
+    'AU-PARTNER',
+    'AU-RRV',
+    'AU-CITIZENSHIP',
+  ),
+};
+
+/** The pathways that read an answer: its own entry, else its record's. */
+export function australiaFieldReaders(path: readonly string[]) {
+  for (let end = path.length; end > 0; end--) {
+    const readers = australiaFieldPathways[path.slice(0, end).join('.')];
+    if (readers) return readers;
+  }
+}
+
+/** Whether a draft scoped to these pathways shows an answer. */
+export const australiaFieldShown = (
+  scope: readonly AuFullPathId[] | undefined,
+  path: readonly string[],
+) =>
+  !scope ||
+  (australiaFieldReaders(path) ?? all).some((id) => scope.includes(id));

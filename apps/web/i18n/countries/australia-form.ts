@@ -176,6 +176,7 @@ export const auFormZh = {
     '确认适用一般费档的境外合并递交日',
   'au.form.partnerStandardFeeConfirmedOnHint':
     '确认该次申请适用一般费档时填合并递交日。请先排除 subclass 445 免缴、境内历史过渡费档及其他特殊递交类别（SRC-680 Schedule 1 items 1124B、1129）。已合并递交后进入永久阶段无需再次缴纳同一申请费。',
+  'au.field.citizenshipFees': '入籍申请费用',
   'au.field.concessionCard': '入籍申请人的优惠卡资格',
   'au.field.includedWithResponsibleParent':
     '未满 16 岁子女是否随父母同表递交入籍',
@@ -200,6 +201,7 @@ export const auFormZh = {
   'au.field.expires': '评估函注明的到期日（未注明可留空）',
   'au.field.fullTimeExperienceYears':
     '186 DE：提名职业相应技能水平的全职相关工作经验年数',
+  'au.field.nominations': '186 雇主提名记录',
   'au.field.status': '状态',
   'au.field.lodged': '递交日期',
   'au.field.approved': '批准日期',
@@ -814,6 +816,7 @@ export const auFormEn: Record<keyof typeof auFormZh, string> = {
     'Offshore combined lodgement date for which the standard tariff is confirmed',
   'au.form.partnerStandardFeeConfirmedOnHint':
     'Enter the combined lodgement date if the standard tariff applies. First rule out the subclass 445 exemption, historical onshore tariffs and other special lodgement categories (SRC-680 Schedule 1 items 1124B and 1129). An already combined application does not incur the same application charge again at the permanent stage.',
+  'au.field.citizenshipFees': 'Citizenship application fee',
   'au.field.concessionCard': 'Citizenship fee concession card eligibility',
   'au.field.includedWithResponsibleParent':
     'Child under 16 included on a responsible parent’s citizenship form',
@@ -842,6 +845,7 @@ export const auFormEn: Record<keyof typeof auFormZh, string> = {
   'au.field.expires': 'Expiry date stated on the assessment (optional)',
   'au.field.fullTimeExperienceYears':
     '186 DE: years of relevant full-time experience at the required skill level',
+  'au.field.nominations': 'Subclass 186 nominations',
   'au.field.status': 'Status',
   'au.field.lodged': 'Lodgement date',
   'au.field.approved': 'Approval date',
