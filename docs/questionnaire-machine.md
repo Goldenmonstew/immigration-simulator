@@ -13,11 +13,15 @@
 | 加拿大引擎（按国家） | `@uk-immigration/engine/canada`（`packages/engine/src/canada-full/index.ts`） |
 | 加拿大参数（按国家） | `@uk-immigration/policy-data/canada`（`packages/policy-data/src/parameters/canada-2026-11.ts`） |
 | 居住期 helper | 引擎包入口导出的 `continuousRun`、`countedGracePeriod`、`replaceSuperseded`、`countsForSkilledWorker` |
+| 新西兰状态机 | `apps/web/lib/new-zealand-machine.ts` 导出的 `newZealandMachine` |
+| 新西兰引擎（按国家） | `@uk-immigration/engine/new-zealand`（`packages/engine/src/new-zealand-entry.ts`，另导出网页草稿与字段用到的新西兰 helper） |
+| 新西兰参数（按国家） | `@uk-immigration/policy-data/new-zealand`（`packages/policy-data/src/parameters/new-zealand-2026-11.ts`） |
 
 - 加拿大状态机的值导入只到达加拿大的引擎、参数、词典（`i18n/countries/canada*.ts`、`i18n/machine.ts`）与几个共享纯模块（`lib/dates.ts`、`lib/source-link.ts`、`lib/sources.ts`、`lib/source-pages.ts`、`lib/machine.ts`），不经 `lib/questionnaire.ts`、`i18n/index.ts`、what-if 或 React。`apps/web/test/canada-machine.test.ts` 第一项测试沿值导入核对这张清单；新增依赖要在测试里显式列出。
 - 不用 `URL`、`URLSearchParams`、`structuredClone`、`window`（JavaScriptCore 没有）；测试在去掉这四个全局对象时跑一遍各函数。
 - 引擎与政策参数包没有声明 `"sideEffects": false`（会改变网页的构建产物，见任务报告），改为提供按国家的子路径。加拿大引擎从子路径取参数，以 `@uk-immigration/engine/canada` 为入口单独打包时只含加拿大引擎、加拿大参数和 `dates`、`pilot`、`rule` 三个共享模块；`packages/engine/test/index.test.ts` 核对这一范围。
 - `today` 一律由调用方传入（`YYYY-MM-DD`，设备本地日期）。加拿大用它做新草稿的评估日期和读不出的评估日期的回退值，其余函数不读当前时间。用到文案的函数另收 `locale`（`'zh-CN' | 'en'`）。
+- 新西兰同样：状态机的值导入只到达新西兰的引擎、参数、词典（`i18n/countries/new-zealand*.ts`、`i18n/machine.ts`）与上面几个共享纯模块，`apps/web/test/new-zealand-machine.test.ts` 第一项测试核对；新西兰引擎各模块从参数子路径取参数，以 `@uk-immigration/engine/new-zealand` 为入口单独打包时只含新西兰入口与六个引擎模块、新西兰参数和 `dates`、`pilot`、`rule`，`packages/engine/test/index.test.ts` 核对。`today` 的用法与加拿大相同。
 
 ## 2. 草稿与范围
 
@@ -38,6 +42,24 @@
 - `answers` 按引擎请求的键组织（`CaFullRequest`），隐藏起来的答案也留在草稿里，重新显示时还能看到；评估、校验和规范化答案只看可见部分。
 - `scope`（可选）：新建时传入，把草稿锁定到一个或几个目标。锁定后 `goals` 恒等于 `scope`，第 0 步不问选目标的题，步骤、分段和结果都按范围裁剪。`scopes(locale)` 列出可用的值和名称。加拿大的目标就是路径：`CA-RESIDENCY`、`CA-CITIZENSHIP`、`CA-CIT-MINOR-52`、`CA-EE-FSW`、`CA-EE-CEC`、`CA-EE-FST`、`CA-PNP`、`CA-QC-PSTQ`、`CA-AIP`、`CA-FAMILY`。
 - 例：`CA-CITIZENSHIP` 的范围只有第 0 步（日期、身份）、第 1 步（出境记录、成为永久居民前的身份、入籍居住计入与排除）和第 3 步（入籍条件）。
+
+新西兰的草稿（`NzDraft`）形状相同，`goals` 是问卷的目标键，`scope` 是引擎路径 ID：
+
+```json
+{
+  "version": 1,
+  "step": 0,
+  "completed": false,
+  "simulationDate": "2026-12-09",
+  "goals": ["smc", "green"],
+  "answers": {},
+  "scope": ["NZ-SMC", "NZ-GREEN-LIST"]
+}
+```
+
+- 范围的值：`NZ-TRAVEL`（`travel`）、`NZ-PRV`（`prv`）、`NZ-CITIZENSHIP`（`citizenship`）、`NZ-SMC`（`smc`）、`NZ-GREEN-LIST`（`green`）、`NZ-SECTOR`（`sector`）、`NZ-P7`（`partner`）、`NZ-P8`（`parent`）、`NZ-P9`（`investor`）、`NZ-P10`（`religious`）。`scope` 按问卷顺序保存（App 按集合比较），锁定后 `goals` 恒为对应的目标键；步骤、分段与结果按目标裁剪。
+- 例：`['NZ-SMC', 'NZ-GREEN-LIST']` 问第 0 步、工作岗位、技术移民、绿名单、递交、健康、英语与随行家属；绿名单的 Straight to Residence 与 Work to Residence 是同一条引擎路径，层级照常问。`['NZ-PRV']` 问第 0 步、居民签证与出入境、旅行条件、永久居民签证、递交、健康与随行家属；`['NZ-CITIZENSHIP']` 问第 0 步、居民签证与出入境、旅行条件、永久居民签证（三条居民路径共用一份记录）、入籍和递交（只问费用）。
+- `answers` 按引擎请求的键组织（`NzFullRequest`）。与原网页一样，某个分段的答案全部清空后，该分段路径上留一个空对象；引擎、校验与规范化答案都读作未答。
 
 ## 3. 函数
 
@@ -62,6 +84,8 @@
 
 网页的 `canadaModule`（`lib/canada-module.ts`）建立在同一份实现上：新建草稿、结果加工都调用状态机，问卷页 `app/canada/simulate` 按 `steps` 与 `getQuestions` 渲染，编辑都经 `applyEdit`。网页为了沿用各国共用的问卷外壳，校验仍用返回文案键的 `validateCanadaStep`，与 `validateStep` 是同一份校验。
 
+`newZealandMachine` 满足 `QuestionnaireMachine<NzDraft, NzPathwayId>`，函数同上表（`country` 为 `'nz'`，`encodeStoredDraft` 给出 `{ country: 'nz', draft }`）。`newZealandModule`（`lib/new-zealand-module.ts`）同样调用状态机新建草稿与加工结果，问卷页 `app/new-zealand/simulate` 按 `steps` 与 `getQuestions` 渲染（渲染器 `questions.tsx` 输出与原组件相同的标记），编辑都经 `applyEdit`；校验仍用返回文案键的 `validateNzStep`，与 `validateStep` 同一份。
+
 ## 4. 步骤、分段与题目
 
 ```ts
@@ -72,6 +96,7 @@ interface QuestionSection extends SectionView { questions: Question[] }
 
 - 第 0 步的第一个分段 `id: 'scenario'` 没有标题，放评估日期 `ca-simulationDate` 和（未锁定范围时）选目标的 `ca-goals`。
 - `collapsible`：网页在第 0 步以外、分段多于一个时把分段折起，有错误时展开。App 可以不理会。
+- 新西兰：第 0 步的 `hint` 是问卷说明，第一个分段 `scenario` 放 `nz-simulationDate` 和（未锁定范围时）`nz-goals`。分段都没有标题、不折叠，ID 为 `<步骤键>-<序号>`（如 `prv-1`）；整组可留空的分段（英语）有 `hint`。`QuestionSection` 可带 `notice`：所答的所在地与出入境记录对不上时，"居民签证与出入境"步骤放在 `resident.travel` 分段末尾，"递交"步骤放在 `common.residenceFiling` 分段末尾（网页为 `role="status"`）。
 
 ### 标准字段类型
 
@@ -87,7 +112,17 @@ interface QuestionSection extends SectionView { questions: Question[] }
 | `set` | — | `children`：一组同类答案（逐年报税、成绩、每周各天工时） | 对子项 `set` |
 | `list` | — | `rows`：每行是 `group`（一条记录）或 `date`；`canConfirmNone` | `addRow`、`removeRow`、`confirmNone` |
 
-所有题目共有：`id`、`label`、`hint?`、`required`、`state`、`error?`。
+所有题目共有：`id`、`label`、`hint?`、`required`、`state`、`error?`，新西兰另有 `windowNotice?`（见下）。
+
+新西兰在上表之外追加的字段形态（类型定义只追加可选属性和编辑动作，加拿大的 JSON 不变）：
+
+| 形态 | 题目 | 编辑 |
+|---|---|---|
+| 值列表 | `list` 带 `rowType: 'number'`，行是 `number` 题（`<列表>-<序号>`）；`canConfirmNone` 只在可以确认没有的列表为真（如安家承诺的随行家属在境天数），逐年天数不能确认为空 | `addRow` 加一个空值；`set` 行（空串或 `null` 留空这一项）；`removeRow`，删掉最后一个值回到未答；`confirmNone` |
+| 日期或固定选项、数字或固定选项 | `date` 或 `number` 带 `alternative: { value, label, chosen }`，如尚未以居民身份入境（`not-yet`，存为 `null`）、父母已完成首次入境（`completed`）、无固定期限（`indefinite`）；选了固定选项时没有 `value`、`state` 为 `answered` | `set` 选项值即选它；`set` 日期或数字改回填写；`null` 清空 |
+| 多选的"以上都没有" | `multiChoice` 带 `canConfirmNone: true`；确认没有时值为空数组、`state: 'none'` | `confirmNone` 为真时取代已选项，为假时改回未答；`set` 空数组即清空 |
+| 按区间作答的题 | 任何题可带 `windowNotice`：答案按另一个区间（原评估日或记录的事件日）作答，提示原区间的截止日 | `confirmWindow`：确认仍按当前区间作答，重新标注区间；改答案也按当前区间，但改值列表或记录列表的其中一项时保留原区间，确认后才换。两项税务答案按区间各留一份，改评估日时换回该区间的答案 |
+| 四项一组 | 现有 `set`：成绩的子题为 `number`，OET 等级的子题为 `choice`（A、B、C+、C、D、E），子题 ID `<字段>-0`…`-3` | 对子项 `set`；四项全空即未答 |
 
 - `state`：`unanswered`（未答）、`answered`（已答）、`none`（确认没有：列表确认没有记录，或可不适用的组选了"不适用"）。布尔题答"否"是 `answered`，值为 `'no'`。组、数值组、逐年报税和列表的行，按它显示出来的子题判断：有子题已答才算已答，隐藏的旧答案不算；可不适用的组选了"适用"本身就是已答。
 - `required` 的题目，网页在标签后加 ` *`。组里有必填项时，组的 `hint` 说明"填了这一组的任一项时，标 * 的项目必填"。
@@ -102,6 +137,8 @@ interface QuestionSection extends SectionView { questions: Question[] }
 
 ID 由状态机给出，App 不要自己拼，也不要反解析（路径 ID 本身带 `-`）。
 
+新西兰的题目 ID 同样是网页元素 ID：`nz-` 加答案路径，如 `nz-resident-travel-currentlyInNz`、`nz-trips-0-departed`、`nz-common-dependants-0-prvApplication-trips-1-laterSameDayDeparture`；选目标为 `nz-goals`（网页的勾选框为 `nz-goal-<目标>`）。
+
 ### 编辑动作
 
 ```ts
@@ -110,7 +147,8 @@ type EditAction =
   | { type: 'addRow'; id: string }                    // 列表 ID
   | { type: 'removeRow'; id: string }                 // 行 ID
   | { type: 'confirmNone'; id: string; none: boolean } // 列表没有行时：确认没有 / 改回未答
-  | { type: 'switchGroup'; id: string; option: string | null };
+  | { type: 'switchGroup'; id: string; option: string | null }
+  | { type: 'confirmWindow'; id: string };             // 新西兰：确认答案按当前区间
 ```
 
 - 未知或当前不显示的题目（包括草稿不显示的步骤上的题目）、题目不接受的值：返回原草稿，不报错。
@@ -118,10 +156,13 @@ type EditAction =
 - 删掉列表的最后一行，列表回到未答，不是"确认没有"。
 - 可不适用的组再次选"适用"不会清掉已填的详情；组标为适用后清空全部详情仍算适用（空对象）。
 - 数值组全部清空即为未答。
+- 新西兰：随答案隐藏的题目，其答案在同一次编辑里去掉（个别题目隐藏后保留答案，例如未主张的承诺途径的证据）；普通组清空即删除；改出境日时，"同日再次出境"的答案按原出境日保留，改回原日期时恢复；新西兰没有可不适用的组，`switchGroup` 不改草稿。
 
 ## 5. 校验
 
 `validateStep` 与 `advance` 的错误都是 `{ [questionId]: message }`。规则：必填、日期有效（四位年份）、非负数、整数、上限、结束日不早于开始日（`from`/`to`、`from`/`until`、`departed`/`returned`、`issued`/`expires` 等），只查可见的题。必填的数值组全空时报在组上，部分填写时报在第一个空项上。
+
+新西兰另查：填了一组里的任一项时组内必填项、四项一组须填齐或全空、未返境的行程之后不能有更晚的出境、同一离境日同时有返境与未返境的记录（可答"同日再次出境"）、首次入境早于出生日期、永久居民签证早于居民签证，以及前后步骤互相矛盾的答案（所在地、递交时的签证、驱逐责任），报在后一步的题目上。
 
 ## 6. 结果（`run`）
 
@@ -201,6 +242,27 @@ interface SourceView {
 
 阻断项按日期当天核对：例如定罪禁项看签署日前四年（Citizenship Act s.22(2)，SRC-260），评估日在禁期内、到居住天数满足日已过禁期时，不阻断那一天。
 
+### 新西兰
+
+一栏 `nz.current-law`（`CURRENT_LAW`），规则集元数据来自 `lib/new-zealand-rule-sets.ts`；没有短路；引擎引用的来源都是政府来源。检查项的 `kind` 与网页结果相同：费用与征费为 `budget`，不决定结论的宣誓与投资者获批后的条件为 `afterApproval`，较长旅行条件的依据为 `alternative`，其他不决定结论的条件为 `information`，其余为 `requirement` 或 `time`（只有这两类是缺口）；路径不另给 `decidedBy`。
+
+| 路径 | 日期 | 类型 | 回写 |
+|---|---|---|---|
+| `NZ-PRV`、`NZ-CITIZENSHIP` | 全部条件满足（`MET` 当天或 `FUTURE` 推算日） | `filing` | 是 |
+| `NZ-PRV`、`NZ-CITIZENSHIP` | 年限满期日（`timeStatus: 'FUTURE'`，其他条件未满足或待确认） | `timeOnly` | 按那一天核对下列结构性障碍，有 `NOT_MET` 即阻断 |
+| `NZ-SMC`、`NZ-GREEN-LIST`、`NZ-SECTOR`、`NZ-P7`、`NZ-P8`、`NZ-P10`，以及申请居民签证或 Business Investor 工签的 `NZ-P9` | `MET` 当天 | `filing` | 是 |
+| `NZ-P9`：Active Investor Plus 的投资条件目标 | `MET` 当天（获签后的投资条件已满足） | `obligationMet` | 否 |
+| `NZ-TRAVEL` | 计划首次居民入境日（`FUTURE`）与 `MET` 当天 | `travel` | 否 |
+
+年限满期日只按时间条件推算，日期取引擎已有的推算：永久居民签证为标准在境推算（持签与首次居民入境满 730 天、两个区间各 184 天，SRC-072 RV2.5、RV2.5.1），入籍为在境达标日（SRC-070 s8(2)(b)），澳大利亚依据从首次到埠获发居民签证之日起算。时间已满足、或路径已是 `MET`/`FUTURE` 时不给；投资类、随同者、澳大利亚到埠居民签、已失效的签证和失效之后（PD-088）没有这项推算；以其他承诺方式满足天数时不给；同表永久居民签证只给主申请人自己的日期。
+
+结构性障碍（只有这些阻断回写）：
+
+- `NZ-PRV`：`NZ-P2-6` 原申请身份与首次居民入境（SRC-072 RV1.5(d)、RV1.20）、`NZ-P2-5` 驱逐责任与入境禁令（SRC-230 RV2.1(b)–(d)）、`NZ-RESIDENCE-FILING` 递交资格（SRC-071 s71、s150、s75A）、`NZ-C2` 未获特别指令的法定品格禁令或被拒的品格豁免（SRC-240 A5.5–A5.20）、`NZ-RV-FORMER` 前居民的不利记录（签证已失效时才有，SRC-230 RV1.25）。
+- `NZ-CITIZENSHIP`：`NZ-P3-1-STATUS` 无限期居留权与签证条件已满足或取消（SRC-070 s8(2)(a)、s8(3)）、`NZ-P3-3` s9A 定罪禁止期与针对申请人本人仍有效的保护令（SRC-231 pp12–17）。
+
+身份文件、费用、体检与警方证明、英语、居住意图、公民考试、承诺证据与永久居民签证的附加条件（`NZ-P2-4`）是准备事项，不阻断。按那一天核对：以年限满期日为评估日重算一次，只读该路径的阻断项；例如 s9A 非监禁定罪禁止期为 3 年，评估日在禁期内、到年限满期日已过禁期时，不阻断那一天。
+
 ## 7. 本地存取
 
 ```ts
@@ -219,6 +281,12 @@ decodeStoredDraft(value, today) // → { status, draft?, dropped }
 - 一个列表、日期列表、逐年报税、按路径重复的题或普通组，里面的内容全部被丢弃时回到未答，不会变成"确认没有"或空记录；可不适用的组仍算"适用"。
 - 范围以草稿里的 `scope` 为准：`goals` 与范围不一致时改为范围并列入 `dropped`（`ca-goals`）。
 - 网页的分享链接和本机草稿仍用严格读取（`decodeCanadaDraft`）：有一处不合即整份不读，已完成但过不了校验的草稿也不读；严格读取不保留 `scope`，带范围的链接在网页上按普通草稿打开。没有范围的草稿，严格读取通过时宽松读取必定是 `intact`。
+
+新西兰（`{ country: 'nz', draft }`）：
+
+- `intact`：本机草稿的严格读取（`decodeStoredNzDraft`：保留隐藏答案与区间历史，旧答案按 `upgradeAnswers` 升级，旧答案的区间按原评估日标注）通过，且目标与范围一致。
+- `partial`：丢弃以题目为单位，结构检查与严格读取相同（值的类型不对、选项不存在、区间截止日不是日期）；组或列表本身不是对象或数组时整题丢弃，列表某一行不是对象时只丢该行（如 `nz-trips-1`），全部行被丢弃时回到未答；评估日期读不出时用 `today` 并列入 `nz-simulationDate`，目标读不出或与范围不一致时列入 `nz-goals`；已完成但过不了校验时改回未完成（与严格读取一样，同一离境日返境记录冲突不算）。与严格读取一样，草稿不显示的答案不检查。
+- `unreadable` 与加拿大相同。网页的分享链接与本机草稿仍用严格读取（`decodeNzDraft`、`decodeStoredNzDraft`），行为不变，不保留 `scope`。
 
 ## 8. 迁入其他国家时
 
