@@ -20,11 +20,11 @@ import {
   type IrelandDraft,
 } from './ireland-draft';
 import { WORK_PATHS } from './ireland-fields';
+import { irelandPolicy } from './ireland-policy';
 import {
   irelandDraftTimeRuleTitles,
-  irelandPolicy,
   irelandTimeRuleTitles,
-} from './ireland-policy';
+} from './ireland-rule-sets';
 import { irelandWhatIf, type IrelandWhatIf } from './ireland-whatif';
 
 const draftBillPaths: readonly IrelandFullPathwayId[] =
