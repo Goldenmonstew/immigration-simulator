@@ -26,6 +26,7 @@ import {
 } from './germany-settlement';
 import {
   blueCardTimeInputs,
+  blueTier,
   mobilityChecks,
   naturalisationTitleLosses,
   retainedTitle,
@@ -36,6 +37,7 @@ import {
 import { commonChecks, type DeCommonAnswers } from './germany-full-common';
 import { feeChecks, type DeFeeAnswers } from './germany-fees';
 import { all, any, check, src } from './germany-full-shared';
+import { addMonths } from './dates';
 import { textFor } from './rule';
 import type { IsoDate } from './types';
 
@@ -359,10 +361,22 @@ function timeCheck(
     ];
   // The override answers for the simulation date only. A confirmed counted
   // residence it finds too short completes the general period on its
-  // anniversary (§ 10 Abs. 1 Satz 1 StAG, SRC-101).
-  const due =
+  // anniversary (§ 10 Abs. 1 Satz 1 StAG, SRC-101), unless a planned absence
+  // longer than § 12b Abs. 1 Satz 1 StAG allows leaves before it and
+  // interrupts habitual residence.
+  const anniversary =
     route === 'R07' && override === false && !needsDocument
       ? naturalisationDue(req)
+      : undefined;
+  const due =
+    anniversary &&
+    !req.trips?.some(
+      (t) =>
+        t.departed > req.simulationDate &&
+        t.departed < anniversary &&
+        t.returned > addMonths(t.departed, p.naturalisationAbsenceMonths.value),
+    )
+      ? anniversary
       : undefined;
   return { rule, old, changed, due };
 }
@@ -676,20 +690,6 @@ export function evaluateGermanyFull(input: DeFullRequest): CountryResult {
           ...(uncertainDeparture ? ['PD-353'] : []),
         ]),
       ];
-      const assumptions: string[] = [];
-      if (status === 'FUTURE')
-        assumptions.push(...(time?.old?.assumptions ?? []));
-      if (
-        status === 'FUTURE' &&
-        route === 'R03' &&
-        req.mobility?.blueCard?.employment
-      )
-        assumptions.push(
-          L(
-            '按月填报时，预测以相应工资月结束后确认同期缴费为前提，且决定日仍须受雇并达到届时适用的工资线。',
-            'The forecast assumes contributions are confirmed after each payroll month closes and the job still meets the applicable pay threshold on the decision date.',
-          ),
-        );
       // Time conditions alone: the `timing` rule and the months the timeline
       // projects, on their own sources (AufenthG, SRC-100; StAG, SRC-101).
       // As for Canada, shown while the route is open and only where they
@@ -710,6 +710,51 @@ export function evaluateGermanyFull(input: DeFullRequest): CountryResult {
             : timeDate && timeDate > req.simulationDate
               ? 'FUTURE'
               : undefined;
+      // A FUTURE route's date is `date`.
+      const timeShown =
+        !!timeStatus && (timeStatus !== status || timeDate !== date);
+      // The assumptions behind the date shown, the route's or the time
+      // conditions'.
+      const assumptions: string[] = [];
+      if (status === 'FUTURE' || (timeShown && timeStatus === 'FUTURE')) {
+        if (time?.changed)
+          assumptions.push(
+            L(
+              `日期为已确认的计入起点满 ${p.naturalisationYears.value.general} 年之日（§ 10 Abs. 1 Satz 1 StAG），假设此后惯常居住不中断，单次出境不超过 ${p.naturalisationAbsenceMonths.value} 个月（§ 12b Abs. 1 Satz 1 StAG）。`,
+              `The date is ${p.naturalisationYears.value.general} years from the confirmed start of counted residence (§ 10 Abs. 1 Satz 1 StAG), assuming habitual residence is not interrupted by an absence of more than ${p.naturalisationAbsenceMonths.value} months (§ 12b Abs. 1 Satz 1 StAG).`,
+            ),
+          );
+        else assumptions.push(...(time?.old?.assumptions ?? []));
+        if (route === 'R03' && req.mobility?.blueCard?.employment)
+          assumptions.push(
+            L(
+              '按月填报时，预测以相应工资月结束后确认同期缴费为前提，且决定日仍须受雇并达到届时适用的工资线。',
+              'The forecast assumes contributions are confirmed after each payroll month closes and the job still meets the applicable pay threshold on the decision date.',
+            ),
+          );
+        // An unanswered question that would shorten the period is taken as
+        // no: German training or study (§ 18c Abs. 1 Satz 2 AufenthG), German
+        // at B1 for the Blue Card (§ 18c Abs. 2 Satz 3), SRC-100. The Blue
+        // Card months set the date only while short on either tier.
+        if (route === 'R02' && req.trainedInGermany === undefined)
+          assumptions.push(
+            L(
+              `未回答是否在德国完成职业培训或学业，日期按较长的期限推算：持证 ${p.skilledYears.value} 年、缴费 ${p.skilledContributionMonths.value} 个月；在德国完成的为 ${p.skilledTrainedYears.value} 年、${p.skilledTrainedContributionMonths.value} 个月，回答后日期可能提前。`,
+              `Whether you completed vocational training or a degree in Germany was not answered, so the date uses the longer periods: ${p.skilledYears.value} years holding the permit and ${p.skilledContributionMonths.value} months of contributions. After training or a degree in Germany they are ${p.skilledTrainedYears.value} years and ${p.skilledTrainedContributionMonths.value} months, so answering may bring the date forward.`,
+            ),
+          );
+        if (
+          route === 'R03' &&
+          blueTier(req) === undefined &&
+          checks.some((c) => c.id === 'DE-C19-months' && c.status === 'NOT_MET')
+        )
+          assumptions.push(
+            L(
+              `未确定蓝卡的德语档位（没有 B1 证明），日期按较长的 ${p.blueCardMonths.value} 个月就业推算；有 B1 德语的为 ${p.blueCardB1Months.value} 个月，回答后日期可能提前。`,
+              `The German level for the Blue Card tier is not established (no B1 evidence), so the date uses the longer ${p.blueCardMonths.value} months of employment. With German at B1 it is ${p.blueCardB1Months.value} months, so answering may bring the date forward.`,
+            ),
+          );
+      }
       return {
         id: 'DE-' + route,
         title: L(routes[route][0], routes[route][1]),
@@ -722,12 +767,10 @@ export function evaluateGermanyFull(input: DeFullRequest): CountryResult {
           : status === 'FUTURE'
             ? { earliestDate: date }
             : {}),
-        // A FUTURE route's date is `date`.
-        ...(timeStatus &&
-          (timeStatus !== status || timeDate !== date) && {
-            timeStatus,
-            ...(timeStatus === 'FUTURE' && { timeEarliestDate: timeDate }),
-          }),
+        ...(timeShown && {
+          timeStatus,
+          ...(timeStatus === 'FUTURE' && { timeEarliestDate: timeDate }),
+        }),
         ...(date && date > req.simulationDate && !time?.changed
           ? {
               summary: L(

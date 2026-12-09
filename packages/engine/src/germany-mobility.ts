@@ -756,7 +756,7 @@ function blueLanguage(req: DeFullRequest): string | undefined {
     : undefined;
 }
 
-function blueTier(req: DeFullRequest): Answer {
+export function blueTier(req: DeFullRequest): Answer {
   const selected = req.mobility?.blueCard?.fastTrack;
   if (selected !== undefined) return selected;
   const level = blueLanguage(req);
