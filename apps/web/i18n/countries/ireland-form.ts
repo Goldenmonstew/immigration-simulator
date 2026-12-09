@@ -1,7 +1,7 @@
 import {
   irelandFull2026_11,
   irelandGeneralScheme2026,
-} from '@uk-immigration/policy-data';
+} from '@uk-immigration/policy-data/ireland';
 
 // Questionnaire wording for Ireland: ie.field.<label>, ie.hint.<hint> and
 // ie.option.<label>.<value> follow lib/ireland-fields.ts.
@@ -65,7 +65,7 @@ const messages = {
     '按欧盟自由流动规定（S.I. 548/2015）或 Withdrawal Agreement（S.I. 728/2020）填写居住活动、出境与证件。两条路径分开作答。',
     'Enter residence activities, absences and documents under the free movement regulations (S.I. 548/2015) or the Withdrawal Agreement (S.I. 728/2020). Each pathway has its own answers.',
   ],
-  'ie.form.pathways': ['要核对的路径 *', 'Pathways to check *'],
+  'ie.form.pathways': ['要核对的路径', 'Pathways to check'],
   'ie.form.group.naturalisation': ['入籍', 'Naturalisation'],
   'ie.form.group.stamps': [
     'Stamp 4／5 与 Long Term Residency',

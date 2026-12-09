@@ -1,6 +1,6 @@
 // Ireland's town game: `ie.game.*` recipes and wording that replaces the
 // shared game strings (see gameKey in app/game-shell/game-ui.tsx).
-import { irelandFull2026_11 } from '@uk-immigration/policy-data';
+import { irelandFull2026_11 } from '@uk-immigration/policy-data/ireland';
 
 const weeks = irelandFull2026_11.registration.value.earlyRenewalWeeks;
 export const ieGameZh = {

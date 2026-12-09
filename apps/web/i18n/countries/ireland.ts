@@ -2,7 +2,7 @@ import {
   ireland2026_11,
   irelandFull2026_11,
   irelandGeneralScheme2026,
-} from '@uk-immigration/policy-data';
+} from '@uk-immigration/policy-data/ireland';
 import { ieFormEn, ieFormZh } from './ireland-form';
 import { ieGameEn, ieGameZh } from './ireland-game';
 

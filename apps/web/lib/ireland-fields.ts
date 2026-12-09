@@ -1,4 +1,7 @@
-import { IE_PERMISSION_KINDS, LTR_RENEWAL_GAP_ANSWERS } from '@uk-immigration/engine';
+import {
+  IE_PERMISSION_KINDS,
+  LTR_RENEWAL_GAP_ANSWERS,
+} from '@uk-immigration/engine/ireland';
 import type {
   IePermission,
   IeTrip,
@@ -17,7 +20,7 @@ import type {
   IrelandWcatt,
   IrelandWorkPermit,
   IrelandWorkUpgrade,
-} from '@uk-immigration/engine';
+} from '@uk-immigration/engine/ireland';
 
 // Every question maps onto one property of the engine request. The record key
 // is the property name; labels default to it (ie.field.<label>), options use

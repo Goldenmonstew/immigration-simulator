@@ -150,7 +150,7 @@ function IrelandStep({ draft, errors, update }: StepProps) {
           aria-invalid={pathwayError ? true : undefined}
           aria-describedby={pathwayError ? 'ie-pathways-error' : undefined}
         >
-          <legend className={form.legend}>{t('ie.form.pathways')}</legend>
+          <legend className={form.legend}>{t('ie.form.pathways')} *</legend>
           {pathwayError && (
             <p id="ie-pathways-error" className={form.error}>
               {t(pathwayError)}
