@@ -70,6 +70,7 @@ export {
   australiaPathwaySet,
   australiaTimeCheck,
   evaluateAustraliaFull,
+  projectAustraliaPathway,
 } from './australia-full';
 export {
   australiaActiveVisitorVisas,

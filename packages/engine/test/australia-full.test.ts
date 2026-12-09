@@ -8,6 +8,7 @@ import {
   AU_FULL_PATHWAYS,
   evaluateAustralia,
   evaluateAustraliaFull,
+  projectAustraliaPathway,
   type AuFullPathId,
   type AuFullRequest,
 } from '../src';
@@ -1664,5 +1665,48 @@ describe('the time requirements alone (task 210)', () => {
       expect(pathway.timeStatus).toBeUndefined();
       expect(pathway.timeEarliestDate).toBeUndefined();
     }
+  });
+
+  test('a pathway projected to a later day is assessed alone, as the projected date is rechecked', () => {
+    const lock = (pathway: ReturnType<typeof projectAustraliaPathway>) =>
+      pathway.checks.find(({ id }) => id === 'AU-regional-lock')?.status;
+    const due = projectAustraliaPathway(nominated, 'AU-190', '2026-12-01');
+    expect(due).toMatchObject({ id: 'AU-190', status: 'MET' });
+    expect(lock(due)).toBe('MET');
+    // Named pathways are not carried over to the projected day.
+    expect(
+      projectAustraliaPathway(
+        { ...nominated, pathways: ['AU-858', 'AU-190'] },
+        'AU-190',
+        '2026-12-01',
+      ),
+    ).toEqual(due);
+    const expired = projectAustraliaPathway(
+      {
+        ...nominated,
+        skills: {
+          ...nominatedSkills,
+          invitations: {
+            'AU-190': {
+              ...nominatedSkills.invitations['AU-190'],
+              deadline: '2026-11-30',
+            },
+          },
+        },
+      },
+      'AU-190',
+      '2026-12-01',
+    );
+    expect(expired.status).toBe('NOT_MET');
+    expect(lock(expired)).toBe('MET');
+    expect(
+      expired.checks.find(({ id }) => id === 'AU-190-invitation')?.status,
+    ).toBe('NOT_MET');
+    // The day a projected date is rechecked on.
+    let projected: AuFullRequest | undefined;
+    evaluateAustraliaFull({ ...nominated, pathway: 'AU-190' }, (request) => {
+      projected = request;
+    });
+    expect(projected?.simulationDate).toBe('2026-12-01');
   });
 });

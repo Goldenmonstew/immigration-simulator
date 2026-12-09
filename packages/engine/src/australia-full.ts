@@ -731,27 +731,43 @@ function projectedRequest(
   };
 }
 
+// Resolve the original and proposed lodgements before projecting a future date.
+function prepared(r: AuFullRequest): AuFullRequest {
+  const sameLodgement =
+    !r.partnerApplication || r.partnerApplication.lodged === r.simulationDate;
+  return {
+    ...r,
+    partner: {
+      ...r.partner,
+      section48History:
+        r.partner?.section48History ??
+        (sameLodgement ? r.section48History : undefined),
+    },
+  };
+}
+
 export function evaluateAustraliaFull(
   r: AuFullRequest,
   onProjection?: (request: AuFullRequest) => void,
 ): CountryResult {
-  // Resolve the original and proposed lodgements before projecting a future date.
-  const sameLodgement =
-    !r.partnerApplication || r.partnerApplication.lodged === r.simulationDate;
+  return assess(prepared(r), true, r.simulationDate, onProjection);
+}
+
+/**
+ * One pathway's checks on a later lodgement day, as a projected date is
+ * rechecked: answers given for the simulation date, visitor visa evidence for
+ * that pathway at the original lodgement.
+ */
+export function projectAustraliaPathway(
+  r: AuFullRequest,
+  id: AuFullPathId,
+  date: IsoDate,
+): CountryPathway {
   return assess(
-    {
-      ...r,
-      partner: {
-        ...r.partner,
-        section48History:
-          r.partner?.section48History ??
-          (sameLodgement ? r.section48History : undefined),
-      },
-    },
-    true,
+    projectedRequest(prepared(r), id, date),
+    false,
     r.simulationDate,
-    onProjection,
-  );
+  ).columns[0].pathways[0];
 }
 
 function assess(
