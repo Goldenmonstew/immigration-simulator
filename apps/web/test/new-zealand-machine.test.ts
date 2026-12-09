@@ -1,0 +1,1491 @@
+import { readFileSync } from 'node:fs';
+import { dirname, join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { expect, test, vi } from 'vitest';
+import { t } from '../i18n';
+import type { EditAction, Question, QuestionSection } from '../lib/machine';
+import {
+  nzGoals,
+  nzStepDefinitions,
+  type NzDraft,
+  type NzPathwayId,
+} from '../lib/new-zealand-draft';
+import { newZealandMachine as machine } from '../lib/new-zealand-machine';
+import { newZealandModule } from '../lib/new-zealand-module';
+import { sourceUrls } from '../lib/sources';
+
+const today = '2026-11-23';
+const create = (scope?: NzPathwayId[]) => machine.createDraft({ today, scope });
+const stepOf = (key: string) =>
+  nzStepDefinitions.findIndex((item) => item.key === key);
+
+function find(sections: QuestionSection[] | Question[], id: string) {
+  const all = (sections as (QuestionSection | Question)[]).flatMap(
+    function walk(item: QuestionSection | Question): Question[] {
+      if ('questions' in item) return item.questions.flatMap(walk);
+      const inner =
+        item.type === 'group' || item.type === 'set'
+          ? item.children
+          : item.type === 'list'
+            ? item.rows
+            : [];
+      return [item, ...inner.flatMap(walk)];
+    },
+  );
+  return all.find((question) => question.id === id);
+}
+
+const questions = (
+  draft: NzDraft,
+  key: string,
+  locale: 'zh-CN' | 'en' = 'en',
+) => machine.getQuestions(draft, stepOf(key), locale, today);
+
+const edit = (draft: NzDraft, ...actions: EditAction[]) =>
+  actions.reduce(
+    (next, action) => machine.applyEdit(next, action, today),
+    draft,
+  );
+const set = (
+  id: string,
+  value: Extract<EditAction, { type: 'set' }>['value'],
+) => ({ type: 'set', id, value }) as const;
+
+const prv = {
+  australianPrvBasis: 'other',
+  role: 'principal',
+  conditions: 'none',
+  deportationLiability: 'none',
+  furtherPoliceEvidence: 'not-requested',
+  otherCommitments: [] as never[],
+} as const;
+const citizenship = {
+  fullCapacity: true,
+  character: 'clear',
+  foreignPoliceEvidence: 'not-requested',
+  understandsResponsibilities: true,
+  english: 'evidenced',
+  residenceIntent: 'nz-or-realm',
+  identityDocumentsAndWitness: true,
+  oath: 'willing',
+  presenceException: 'none',
+  feeCategory: 'standard',
+} as const;
+const common: NonNullable<NzDraft['answers']['common']> = {
+  requiredFeePaid: true,
+  identityDocuments: true,
+  character: 'clear',
+  dependants: [],
+  residenceFiling: {
+    currentVisa: 'other-eligible-temporary-or-resident',
+    statutoryBar: 'none',
+    atImmigrationControlArea: false,
+    hasOmittedRelationshipVisaDependant: false,
+  },
+};
+
+// A resident since `granted` with every other answer ready, assessed for the
+// permanent resident visa and citizenship.
+function resident(
+  granted = '2020-01-01',
+  answers: { prv?: object; citizenship?: object } = {},
+): NzDraft {
+  return {
+    ...create(),
+    goals: ['prv', 'citizenship'],
+    answers: {
+      dateOfBirth: '1990-01-01',
+      firstArrival: granted,
+      residentVisa: { granted, category: 'general' },
+      trips: [],
+      resident: {
+        travel: {
+          currentlyInNz: true,
+          restrictedEntry: false,
+          firstEntryClass: 'standard',
+        },
+        prv: { ...prv, ...answers.prv },
+        citizenship: { ...citizenship, ...answers.citizenship },
+      },
+      common,
+    },
+  };
+}
+
+// The machine runs in the iOS app's JavaScriptCore: no React, what-if,
+// browser API or other country, and no URL or structuredClone.
+test('the New Zealand machine imports only New Zealand and shared pure modules', () => {
+  const web = fileURLToPath(new URL('..', import.meta.url));
+  const seen = new Set<string>();
+  const packages = new Set<string>();
+  const visit = (file: string) => {
+    if (seen.has(file)) return;
+    seen.add(file);
+    const code = readFileSync(join(web, file), 'utf8');
+    for (const [, type, from] of code.matchAll(
+      /^(?:import|export)\s+(type\s+)?[^;]*?from\s+'([^']+)';/gms,
+    )) {
+      if (type) continue;
+      if (from.startsWith('.'))
+        visit(relative(web, join(web, dirname(file), `${from}.ts`)));
+      else packages.add(from);
+    }
+  };
+  visit('lib/new-zealand-machine.ts');
+  expect([...packages].sort()).toEqual([
+    '@uk-immigration/engine/new-zealand',
+    '@uk-immigration/policy-data/new-zealand',
+  ]);
+  expect([...seen].sort()).toEqual([
+    'i18n/countries/new-zealand-form.ts',
+    'i18n/countries/new-zealand-game.ts',
+    'i18n/countries/new-zealand.ts',
+    'i18n/machine.ts',
+    'lib/dates.ts',
+    'lib/machine.ts',
+    'lib/new-zealand-draft.ts',
+    'lib/new-zealand-fields.ts',
+    'lib/new-zealand-machine.ts',
+    'lib/new-zealand-rule-sets.ts',
+    'lib/source-link.ts',
+    'lib/source-pages.ts',
+    'lib/sources.ts',
+  ]);
+});
+
+test('every function works without browser globals', () => {
+  for (const name of ['window', 'URL', 'URLSearchParams', 'structuredClone'])
+    vi.stubGlobal(name, undefined);
+  try {
+    let draft = create(['NZ-PRV']);
+    draft = edit(draft, set('nz-dateOfBirth', '1990-01-01'));
+    expect(machine.steps(draft, 'en', today)).not.toHaveLength(0);
+    expect(machine.getQuestions(draft, 0, 'en', today)).not.toHaveLength(0);
+    expect(machine.advance(draft, 'en', today).draft.step).toBe(
+      stepOf('history'),
+    );
+    const result = machine.run(
+      resident('2025-11-01', { prv: { conditions: 'outstanding' } }),
+      'en',
+      today,
+    );
+    expect(result.columns[0].pathways[0].checks[0].sources[0].url).toMatch(
+      /^https:\/\//,
+    );
+    expect(result.columns[0].pathways[0].dates[0].type).toBe('timeOnly');
+    const stored = machine.encodeStoredDraft(draft);
+    expect(machine.decodeStoredDraft(stored, today).status).toBe('intact');
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
+
+const keys = (draft: NzDraft) =>
+  machine
+    .steps(draft, 'en', today)
+    .map(({ step }) => nzStepDefinitions[step].key);
+
+test('scopes lock the pathways, ask no goal question and trim the steps and result', () => {
+  expect(machine.scopes('zh-CN')).toHaveLength(10);
+  expect(machine.scopes('zh-CN')[1]).toEqual({
+    id: 'NZ-PRV',
+    label: t('nz.goal.prv'),
+  });
+  expect(machine.scopes('en').map(({ id }) => id)).toEqual([
+    'NZ-TRAVEL',
+    'NZ-PRV',
+    'NZ-CITIZENSHIP',
+    'NZ-SMC',
+    'NZ-GREEN-LIST',
+    'NZ-SECTOR',
+    'NZ-P7',
+    'NZ-P8',
+    'NZ-P9',
+    'NZ-P10',
+  ]);
+  // The app's templates: skilled residence, permanent residence, citizenship.
+  const skilled = create(['NZ-SMC', 'NZ-GREEN-LIST']);
+  expect(skilled).toEqual({
+    version: 1,
+    step: 0,
+    completed: false,
+    simulationDate: today,
+    goals: ['smc', 'green'],
+    answers: {},
+    scope: ['NZ-SMC', 'NZ-GREEN-LIST'],
+  });
+  expect(keys(skilled)).toEqual([
+    'basics',
+    'job',
+    'smc',
+    'green',
+    'filing',
+    'health',
+    'english',
+    'family',
+  ]);
+  // Straight to Residence and Work to Residence are one engine pathway: the
+  // tier is asked as usual.
+  expect(
+    find(questions(skilled, 'green'), 'nz-skilled-green-tier'),
+  ).toMatchObject({ type: 'choice', state: 'unanswered' });
+  expect(keys(create(['NZ-PRV']))).toEqual([
+    'basics',
+    'history',
+    'travel',
+    'prv',
+    'filing',
+    'health',
+    'family',
+  ]);
+  expect(keys(create(['NZ-CITIZENSHIP']))).toEqual([
+    'basics',
+    'history',
+    'travel',
+    'prv',
+    'citizenship',
+    'filing',
+  ]);
+  // A scope is kept in questionnaire order; the app compares it as a set.
+  const both = create(['NZ-CITIZENSHIP', 'NZ-PRV']);
+  expect(both).toMatchObject({
+    goals: ['prv', 'citizenship'],
+    scope: ['NZ-PRV', 'NZ-CITIZENSHIP'],
+  });
+  expect(keys(both)).toContain('family');
+  const pathways = (draft: NzDraft) =>
+    machine.run(draft, 'en', today).columns[0].pathways.map(({ id }) => id);
+  const filled = resident();
+  expect(pathways({ ...filled, ...skilled, answers: filled.answers })).toEqual([
+    'NZ-SMC',
+    'NZ-GREEN-LIST',
+  ]);
+  expect(pathways({ ...filled, ...both, answers: filled.answers })).toEqual([
+    'NZ-PRV',
+    'NZ-CITIZENSHIP',
+  ]);
+  const citizen = { ...filled, ...create(['NZ-CITIZENSHIP']) };
+  expect(pathways({ ...citizen, answers: filled.answers })).toEqual([
+    'NZ-CITIZENSHIP',
+  ]);
+  // Without the goal question, the goals cannot change.
+  const start = questions(both, 'basics');
+  expect(find(start, 'nz-simulationDate')).toBeDefined();
+  expect(find(start, 'nz-goals')).toBeUndefined();
+  expect(edit(both, set('nz-goals', ['smc']))).toBe(both);
+  // Steps outside the scope have no questions, errors or edits.
+  const away = { ...both, step: stepOf('smc') };
+  expect(machine.getQuestions(away, stepOf('smc'), 'en', today)).toEqual([]);
+  expect(machine.validateStep(away, stepOf('smc'), 'en', today)).toEqual({});
+  expect(edit(away, set('nz-skilled-smc-route', 'points'))).toBe(away);
+  expect(() => create(['NZ-MADE-UP' as never])).toThrow();
+  expect(() => create([])).toThrow();
+});
+
+test('steps give titles and hints, and move forward, back and to a step', () => {
+  const draft = { ...create(), goals: ['citizenship' as const] };
+  const steps = machine.steps(draft, 'zh-CN', today);
+  expect(steps.map(({ title }) => title)).toEqual(
+    ['basics', 'history', 'travel', 'prv', 'citizenship', 'filing'].map((key) =>
+      t(`nz.step.${key}` as never),
+    ),
+  );
+  // The first step starts with its hint, the assessment date and the goals.
+  expect(steps[0]).toEqual({
+    step: 0,
+    title: t('nz.step.basics'),
+    hint: t('nz.form.basicsHint'),
+    sections: [
+      { id: 'scenario', collapsible: false },
+      { id: 'basics-0', collapsible: false },
+    ],
+  });
+  expect(steps[1].sections).toEqual([
+    { id: 'history-0', collapsible: false },
+    { id: 'history-1', collapsible: false },
+  ]);
+  // An answer group such as English can be left blank.
+  expect(
+    machine
+      .steps({ ...draft, goals: ['smc'] }, 'zh-CN', today)
+      .find(({ step }) => step === stepOf('english'))?.sections,
+  ).toEqual([
+    {
+      id: 'english-0',
+      hint: t('nz.form.optionalGroup'),
+      collapsible: false,
+    },
+    { id: 'english-1', collapsible: false },
+  ]);
+
+  const blank = { ...draft, goals: [], simulationDate: '' };
+  expect(machine.advance(blank, 'zh-CN', today)).toEqual({
+    draft: blank,
+    errors: {
+      'nz-simulationDate': t('nz.error.date'),
+      'nz-goals': t('nz.form.goalError'),
+    },
+    done: false,
+  });
+  const second = machine.advance(draft, 'en', today);
+  expect(second).toEqual({
+    draft: { ...draft, step: stepOf('history') },
+    errors: {},
+    done: false,
+  });
+  expect(machine.back(second.draft, today).step).toBe(0);
+  expect(machine.back(draft, today)).toBe(draft);
+  expect(machine.goTo(draft, stepOf('filing'), today).step).toBe(
+    stepOf('filing'),
+  );
+  // Not a step this draft shows.
+  expect(machine.goTo(draft, stepOf('smc'), today)).toBe(draft);
+
+  // The last step checks every earlier step again.
+  const last = {
+    ...draft,
+    step: stepOf('filing'),
+    answers: { trips: [{ departed: '2024-02-10', returned: '2024-01-10' }] },
+  };
+  expect(machine.advance(last, 'en', today)).toEqual({
+    draft: { ...last, step: stepOf('history') },
+    errors: { 'nz-trips-0-returned': t('nz.error.order', 'en') },
+    done: false,
+  });
+  const valid = { ...last, answers: {} };
+  expect(machine.advance(valid, 'en', today)).toEqual({
+    draft: { ...valid, completed: true },
+    errors: {},
+    done: true,
+  });
+  // A finished draft reopens at its first step.
+  expect(machine.resume({ ...valid, completed: true }, today).step).toBe(0);
+  expect(machine.resume(second.draft, today)).toBe(second.draft);
+});
+
+test('questions use the standard types with their labels, values and states', () => {
+  const draft: NzDraft = {
+    ...create(),
+    goals: ['prv', 'smc', 'parent', 'religious'],
+    simulationDate: today,
+    answers: {
+      residentVisa: { granted: '2020-01-01' } as never,
+      trips: [],
+      resident: {
+        travel: {
+          currentlyInNz: true,
+          firstResidentEntry: null,
+          parentFirstEntry: { deadline: '2027-01-01' },
+        },
+        prv: {
+          role: 'principal',
+          otherCommitments: ['tax', 'base'],
+          // Answered for the window to 2026-10-23.
+          taxResidenceConfirmedForWholePeriod: true,
+          taxResidencePeriodEnd: '2026-10-23',
+          includedFamilyDaysInTwoYears: [],
+        },
+      },
+      skilled: {
+        job: { occupationCode: '261313' },
+        smc: { registrationPoints: 0 },
+      },
+      family: {
+        religious: { offerYears: 'indefinite' },
+        parent: {
+          sponsors: [{ nzDaysInEachPriorYear: [185, null] as never }],
+          applicantEnglish: {
+            method: 'test',
+            skills: [7, null, null, null],
+          } as never,
+        },
+      },
+      common: {
+        english: {
+          method: 'test',
+          test: 'oet',
+          grades: ['B', null, null, null] as never,
+        },
+      },
+    },
+  };
+  const start = questions(draft, 'basics');
+  expect(find(start, 'nz-simulationDate')).toMatchObject({
+    type: 'date',
+    label: t('nz.f.simulationDate', 'en'),
+    required: true,
+    value: today,
+    max: '9999-12-31',
+    state: 'answered',
+  });
+  const goals = find(start, 'nz-goals');
+  expect(goals).toMatchObject({
+    type: 'multiChoice',
+    label: t('nz.goal.legend', 'en'),
+    required: true,
+    value: ['prv', 'smc', 'parent', 'religious'],
+    state: 'answered',
+  });
+  expect(goals?.type === 'multiChoice' && goals.options[0]).toEqual({
+    value: 'travel',
+    label: t('nz.goal.travel', 'en'),
+    group: t('nz.goal.resident', 'en'),
+  });
+  expect(goals?.type === 'multiChoice' && goals.canConfirmNone).toBeUndefined();
+
+  const history = questions(draft, 'history');
+  // A group with required answers says they apply once any is given.
+  expect(find(history, 'nz-residentVisa')).toMatchObject({
+    type: 'group',
+    label: t('nz.f.residentVisa', 'en'),
+    hint: t('nz.form.optionalGroup', 'en'),
+    state: 'answered',
+  });
+  expect(find(history, 'nz-residentVisa-category')).toMatchObject({
+    type: 'choice',
+    required: true,
+    state: 'unanswered',
+    error: t('nz.form.required', 'en'),
+  });
+  expect(find(history, 'nz-trips')).toMatchObject({
+    type: 'list',
+    hint: t('nz.h.trips', 'en'),
+    rows: [],
+    canConfirmNone: true,
+    state: 'none',
+  });
+  expect(find(history, 'nz-resident-travel-currentlyInNz')).toMatchObject({
+    type: 'boolean',
+    options: [
+      { value: 'yes', label: 'Yes' },
+      { value: 'no', label: 'No' },
+    ],
+    value: 'yes',
+    state: 'answered',
+  });
+  // A date or a fixed answer: "not yet" is chosen.
+  expect(find(history, 'nz-resident-travel-firstResidentEntry')).toEqual({
+    id: 'nz-resident-travel-firstResidentEntry',
+    label: t('nz.f.firstResidentEntry', 'en'),
+    required: false,
+    hint: t('nz.h.firstResidentEntry', 'en'),
+    type: 'date',
+    max: '9999-12-31',
+    alternative: {
+      value: 'not-yet',
+      label: t('nz.form.alternative.firstResidentEntry', 'en'),
+      chosen: true,
+    },
+    state: 'answered',
+  });
+  expect(find(history, 'nz-resident-travel-parentFirstEntry')).toMatchObject({
+    type: 'date',
+    value: '2027-01-01',
+    alternative: { value: 'completed', chosen: false },
+  });
+
+  const evidence = questions(draft, 'prv');
+  // "None of these" can be confirmed for the claimed commitments.
+  expect(find(evidence, 'nz-resident-prv-otherCommitments')).toMatchObject({
+    type: 'multiChoice',
+    value: ['tax', 'base'],
+    canConfirmNone: true,
+    state: 'answered',
+  });
+  // An answer for an earlier window asks to be confirmed for this one.
+  expect(
+    find(evidence, 'nz-resident-prv-taxResidenceConfirmedForWholePeriod'),
+  ).toMatchObject({
+    type: 'boolean',
+    value: 'yes',
+    windowNotice: t('nz.form.previousWindow', 'en').replace(
+      '{date}',
+      '2026-10-23',
+    ),
+  });
+  // A value list that can be confirmed empty.
+  expect(
+    find(evidence, 'nz-resident-prv-includedFamilyDaysInTwoYears'),
+  ).toMatchObject({
+    type: 'list',
+    rowType: 'number',
+    rows: [],
+    canConfirmNone: true,
+    state: 'none',
+  });
+
+  expect(
+    find(questions(draft, 'job'), 'nz-skilled-job-occupationCode'),
+  ).toMatchObject({ type: 'text', value: '261313', state: 'answered' });
+  // Number options read back as their text.
+  const points = find(
+    questions(draft, 'smc'),
+    'nz-skilled-smc-registrationPoints',
+  );
+  expect(points).toMatchObject({
+    type: 'choice',
+    value: '0',
+    state: 'answered',
+  });
+  expect(points?.type === 'choice' && points.options[1]).toEqual({
+    value: '3',
+    label: t('nz.o.regPoints.3', 'en'),
+  });
+
+  const parent = questions(draft, 'parent');
+  // Yearly values cannot be confirmed empty.
+  expect(
+    find(parent, 'nz-family-parent-sponsors-0-nzDaysInEachPriorYear'),
+  ).toMatchObject({
+    type: 'list',
+    rowType: 'number',
+    canConfirmNone: false,
+    state: 'answered',
+    rows: [
+      {
+        id: 'nz-family-parent-sponsors-0-nzDaysInEachPriorYear-0',
+        label: t('nz.form.value', 'en').replace('{n}', '1'),
+        type: 'number',
+        value: 185,
+        state: 'answered',
+      },
+      {
+        id: 'nz-family-parent-sponsors-0-nzDaysInEachPriorYear-1',
+        type: 'number',
+        state: 'unanswered',
+      },
+    ],
+  });
+  // Four test scores, numbers or OET grades.
+  expect(
+    find(parent, 'nz-family-parent-applicantEnglish-skills'),
+  ).toMatchObject({
+    type: 'set',
+    state: 'answered',
+    children: [
+      { label: t('nz.form.skill.0', 'en'), type: 'number', value: 7 },
+      { type: 'number', state: 'unanswered' },
+      {},
+      {},
+    ],
+  });
+  expect(
+    find(questions(draft, 'religious'), 'nz-family-religious-offerYears'),
+  ).toMatchObject({
+    type: 'number',
+    alternative: { value: 'indefinite', chosen: true },
+    state: 'answered',
+  });
+  const grades = find(questions(draft, 'english'), 'nz-common-english-grades');
+  expect(grades).toMatchObject({
+    type: 'set',
+    error: t('nz.form.tupleError', 'en'),
+    children: [{ type: 'choice', value: 'B' }, { state: 'unanswered' }, {}, {}],
+  });
+  expect(
+    grades?.type === 'set' &&
+      grades.children[0].type === 'choice' &&
+      grades.children[0].options.map(({ value }) => value),
+  ).toEqual(['A', 'B', 'C+', 'C', 'D', 'E']);
+});
+
+test('the location answers that disagree with the trips are noted after the questions that ask them', () => {
+  const draft: NzDraft = {
+    ...resident(),
+    goals: ['prv'],
+    answers: {
+      ...resident().answers,
+      trips: [{ departed: '2026-11-03', returned: '2026-12-02' }],
+    },
+  };
+  const notice = `${t('nz.warning.inNzDuringTrip', 'en')} ${t('nz.warning.locationPriority', 'en')}`;
+  expect(questions(draft, 'history').map((section) => section.notice)).toEqual([
+    undefined,
+    notice,
+  ]);
+  expect(
+    machine.getQuestions(draft, stepOf('history'), 'zh-CN', today)[1].notice,
+  ).toBe(
+    `${t('nz.warning.inNzDuringTrip')} ${t('nz.warning.locationPriority')}`,
+  );
+  expect(questions(resident(), 'history')[1].notice).toBeUndefined();
+});
+
+test('edits write answers back, drop hidden answers and leave unknown questions alone', () => {
+  const draft: NzDraft = {
+    ...create(),
+    completed: true,
+    goals: ['prv', 'smc', 'religious'],
+  };
+  const typed = edit(draft, set('nz-skilled-job-occupationCode', ' 261313 '));
+  expect(typed.completed).toBe(false);
+  expect(typed.answers.skilled?.job?.occupationCode).toBe('261313');
+  // Clearing the only answer drops the empty records.
+  expect(
+    edit(typed, set('nz-skilled-job-occupationCode', '  ')).answers,
+  ).toEqual({});
+  expect(
+    edit(draft, set('nz-resident-travel-currentlyInNz', 'no')).answers.resident
+      ?.travel,
+  ).toEqual({ currentlyInNz: false });
+  expect(
+    edit(draft, set('nz-skilled-job-hourlyPay', '37.5')).answers.skilled?.job
+      ?.hourlyPay,
+  ).toBe(37.5);
+  // Number options are stored as numbers, zero included.
+  expect(
+    edit(draft, set('nz-skilled-smc-registrationPoints', '0')).answers.skilled
+      ?.smc?.registrationPoints,
+  ).toBe(0);
+  // Clearing the method drops the test answers it showed, and the group.
+  const english = edit(
+    draft,
+    set('nz-common-english-method', 'test'),
+    set('nz-common-english-test', 'ielts'),
+    set('nz-common-english-score', 7),
+  );
+  expect(english.answers.common?.english).toEqual({
+    method: 'test',
+    test: 'ielts',
+    score: 7,
+  });
+  expect(
+    edit(english, set('nz-common-english-method', 'none')).answers.common
+      ?.english,
+  ).toEqual({ method: 'none' });
+  expect(edit(english, set('nz-common-english-method', null)).answers).toEqual(
+    {},
+  );
+  // Four scores: all blank is no answer.
+  const scores = edit(
+    draft,
+    set('nz-common-english-method', 'test'),
+    set('nz-common-english-grades-1', 'C+'),
+  );
+  expect(scores.answers.common?.english).toEqual({
+    method: 'test',
+    grades: [null, 'C+', null, null],
+  });
+  expect(
+    edit(scores, set('nz-common-english-grades-1', '')).answers.common?.english,
+  ).toEqual({ method: 'test' });
+  // A date or a fixed answer.
+  const entry = 'nz-resident-travel-firstResidentEntry';
+  expect(edit(draft, set(entry, 'not-yet')).answers.resident?.travel).toEqual({
+    firstResidentEntry: null,
+  });
+  expect(
+    edit(draft, set(entry, 'not-yet'), set(entry, ' 2026-01-02 ')).answers
+      .resident?.travel,
+  ).toEqual({ firstResidentEntry: '2026-01-02' });
+  expect(edit(draft, set(entry, 'not-yet'), set(entry, null)).answers).toEqual(
+    {},
+  );
+  const parentEntry = 'nz-resident-travel-parentFirstEntry';
+  expect(
+    edit(draft, set(parentEntry, '2027-01-01')).answers.resident?.travel,
+  ).toEqual({ parentFirstEntry: { deadline: '2027-01-01' } });
+  expect(
+    edit(draft, set(parentEntry, 'completed')).answers.resident?.travel,
+  ).toEqual({ parentFirstEntry: 'completed' });
+  const offer = 'nz-family-religious-offerYears';
+  expect(edit(draft, set(offer, 'indefinite')).answers.family).toEqual({
+    religious: { offerYears: 'indefinite' },
+  });
+  expect(edit(draft, set(offer, '5')).answers.family).toEqual({
+    religious: { offerYears: 5 },
+  });
+  // Lists: add, edit, remove; removing the last row leaves the list
+  // unanswered; "no records" only for a list without rows.
+  const trips = edit(
+    draft,
+    { type: 'addRow', id: 'nz-trips' },
+    set('nz-trips-0-departed', '2025-01-01'),
+    { type: 'addRow', id: 'nz-trips' },
+  );
+  expect(trips.answers.trips).toEqual([{ departed: '2025-01-01' }, {}]);
+  expect(
+    edit(trips, { type: 'removeRow', id: 'nz-trips-0' }).answers.trips,
+  ).toEqual([{}]);
+  expect(
+    edit(
+      trips,
+      { type: 'removeRow', id: 'nz-trips-0' },
+      { type: 'removeRow', id: 'nz-trips-0' },
+    ).answers,
+  ).not.toHaveProperty('trips');
+  expect(edit(trips, { type: 'confirmNone', id: 'nz-trips', none: true })).toBe(
+    trips,
+  );
+  const none = edit(draft, { type: 'confirmNone', id: 'nz-trips', none: true });
+  expect(none.answers.trips).toEqual([]);
+  expect(
+    edit(none, { type: 'confirmNone', id: 'nz-trips', none: false }).answers,
+  ).not.toHaveProperty('trips');
+  // Goals and the assessment date.
+  expect(edit(draft, set('nz-goals', ['smc', 'prv'])).goals).toEqual([
+    'prv',
+    'smc',
+  ]);
+  expect(edit(draft, set('nz-goals', null)).goals).toEqual([]);
+  expect(edit(draft, set('nz-goals', ['made-up']))).toBe(draft);
+  expect(
+    edit(draft, set('nz-simulationDate', ' 2026-01-02 ')).simulationDate,
+  ).toBe('2026-01-02');
+  // Unknown questions, hidden questions and values a question cannot take.
+  for (const action of [
+    set('nz-made-up', 'x'),
+    set('nz-family-partner-goal', 'resident'),
+    set('nz-skilled-smc-route', 'made-up'),
+    set('nz-skilled-job-hourlyPay', 'forty'),
+    set('nz-resident-travel-currentlyInNz', 'maybe'),
+    { type: 'removeRow', id: 'nz-trips-0' },
+    { type: 'confirmWindow', id: 'nz-resident-prv-role' },
+    { type: 'switchGroup', id: 'nz-residentVisa', option: 'no' },
+  ] as EditAction[])
+    expect(edit(draft, action), action.id).toBe(draft);
+});
+
+test('value lists and "none of these" write back as the questionnaire did', () => {
+  const draft: NzDraft = {
+    ...create(),
+    goals: ['prv', 'parent'],
+    answers: {
+      resident: { prv: { role: 'principal', otherCommitments: ['base'] } },
+    },
+  };
+  const id = 'nz-resident-prv-includedFamilyDaysInTwoYears';
+  const added = edit(draft, { type: 'addRow', id });
+  expect(added.answers.resident?.prv?.includedFamilyDaysInTwoYears).toEqual([
+    null,
+  ]);
+  // The window is the assessment date once a value is given.
+  const typed = edit(added, set(`${id}-0`, '184'));
+  expect(typed.answers.resident?.prv).toMatchObject({
+    includedFamilyDaysInTwoYears: [184],
+    includedFamilyDaysPeriodEnd: today,
+  });
+  expect(
+    edit(typed, set(`${id}-0`, '')).answers.resident?.prv
+      ?.includedFamilyDaysInTwoYears,
+  ).toEqual([null]);
+  const removed = edit(typed, { type: 'removeRow', id: `${id}-0` });
+  expect(removed.answers.resident?.prv).not.toHaveProperty(
+    'includedFamilyDaysInTwoYears',
+  );
+  const empty = edit(draft, { type: 'confirmNone', id, none: true });
+  expect(empty.answers.resident?.prv?.includedFamilyDaysInTwoYears).toEqual([]);
+  expect(
+    edit(empty, { type: 'confirmNone', id, none: false }).answers.resident?.prv,
+  ).not.toHaveProperty('includedFamilyDaysInTwoYears');
+  // A yearly list cannot be confirmed empty.
+  const sponsors = edit(draft, {
+    type: 'addRow',
+    id: 'nz-family-parent-sponsors',
+  });
+  const yearly = 'nz-family-parent-sponsors-0-nzDaysInEachPriorYear';
+  expect(edit(sponsors, { type: 'confirmNone', id: yearly, none: true })).toBe(
+    sponsors,
+  );
+  expect(
+    edit(sponsors, { type: 'addRow', id: yearly }).answers.family?.parent
+      ?.sponsors,
+  ).toEqual([
+    { nzDaysInEachPriorYear: [null], nzDaysInEachPriorYearPeriodEnd: today },
+  ]);
+
+  // "None of these" replaces any choice; options keep their order.
+  const commitments = 'nz-resident-prv-otherCommitments';
+  const chosen = edit(draft, set(commitments, ['base', 'tax']));
+  expect(chosen.answers.resident?.prv?.otherCommitments).toEqual([
+    'tax',
+    'base',
+  ]);
+  const confirmed = edit(chosen, {
+    type: 'confirmNone',
+    id: commitments,
+    none: true,
+  });
+  expect(confirmed.answers.resident?.prv?.otherCommitments).toEqual([]);
+  expect(find(questions(confirmed, 'prv'), commitments)).toMatchObject({
+    value: [],
+    state: 'none',
+  });
+  expect(
+    edit(confirmed, { type: 'confirmNone', id: commitments, none: false })
+      .answers.resident?.prv,
+  ).not.toHaveProperty('otherCommitments');
+  // Unticking the last option leaves the question unanswered.
+  expect(
+    edit(chosen, set(commitments, [])).answers.resident?.prv,
+  ).not.toHaveProperty('otherCommitments');
+  expect(edit(chosen, set(commitments, ['made-up']))).toBe(chosen);
+  // Answers for a commitment no longer claimed are hidden but kept.
+  const base = edit(
+    draft,
+    set('nz-resident-prv-homePurchasedOn', '2021-01-01'),
+    set(commitments, ['tax']),
+  );
+  expect(base.answers.resident?.prv).toMatchObject({
+    otherCommitments: ['tax'],
+    homePurchasedOn: '2021-01-01',
+  });
+  expect(
+    find(questions(base, 'prv'), 'nz-resident-prv-homePurchasedOn'),
+  ).toBeUndefined();
+});
+
+test('answers for an earlier window are kept per window and confirmed for the new one (RV2.5.5, RV2.5.20)', () => {
+  const draft: NzDraft = {
+    ...create(),
+    goals: ['prv'],
+    answers: {
+      resident: {
+        prv: {
+          role: 'principal',
+          otherCommitments: ['tax', 'base'],
+          taxResidenceConfirmedForWholePeriod: true,
+          taxResidencePeriodEnd: today,
+          includedFamilyDaysInTwoYears: [184, 184],
+          includedFamilyDaysPeriodEnd: today,
+        },
+      },
+    },
+  };
+  const later = '2026-12-23';
+  const tax = 'nz-resident-prv-taxResidenceConfirmedForWholePeriod';
+  const days = 'nz-resident-prv-includedFamilyDaysInTwoYears';
+  const moved = edit(draft, set('nz-simulationDate', later));
+  expect(moved.answers).toEqual(draft.answers);
+  const notice = t('nz.form.previousWindow', 'en').replace('{date}', today);
+  expect(find(questions(moved, 'prv'), tax)?.windowNotice).toBe(notice);
+  expect(find(questions(moved, 'prv'), days)?.windowNotice).toBe(notice);
+  // A new answer for the new window keeps the earlier one apart.
+  const answered = edit(moved, set(tax, 'no'));
+  expect(answered.answers.resident?.prv).toMatchObject({
+    taxResidenceConfirmedForWholePeriod: false,
+    taxResidencePeriodEnd: later,
+    taxResidenceConfirmedForWholePeriodByWindow: { [today]: true },
+  });
+  // Moving back restores the earlier window's answer.
+  expect(
+    edit(answered, set('nz-simulationDate', today)).answers.resident?.prv,
+  ).toMatchObject({
+    taxResidenceConfirmedForWholePeriod: true,
+    taxResidencePeriodEnd: today,
+    taxResidenceConfirmedForWholePeriodByWindow: { [later]: false },
+  });
+  // Editing part of a list keeps its window until it is confirmed.
+  const edited = edit(moved, set(`${days}-0`, '160'));
+  expect(edited.answers.resident?.prv).toMatchObject({
+    includedFamilyDaysInTwoYears: [160, 184],
+    includedFamilyDaysPeriodEnd: today,
+  });
+  expect(
+    edit(edited, { type: 'confirmWindow', id: days }).answers.resident?.prv,
+  ).toMatchObject({
+    includedFamilyDaysInTwoYears: [160, 184],
+    includedFamilyDaysPeriodEnd: later,
+  });
+  const confirmed = edit(moved, { type: 'confirmWindow', id: tax });
+  expect(confirmed.answers.resident?.prv).toMatchObject({
+    taxResidenceConfirmedForWholePeriod: true,
+    taxResidencePeriodEnd: later,
+  });
+  expect(find(questions(confirmed, 'prv'), tax)).not.toHaveProperty(
+    'windowNotice',
+  );
+  // Confirming applies only to an answer for another window.
+  expect(edit(confirmed, { type: 'confirmWindow', id: tax })).toBe(confirmed);
+});
+
+test('a later same-day departure is answered for its departure day', () => {
+  const day = '2026-05-01';
+  const other = '2026-06-01';
+  const draft: NzDraft = {
+    ...create(),
+    goals: ['prv'],
+    answers: {
+      trips: [{ departed: day, returned: day }, { departed: day }],
+    },
+  };
+  const question = 'nz-trips-1-laterSameDayDeparture';
+  const shown = (input: NzDraft) => find(questions(input, 'history'), question);
+  expect(shown(draft)).toMatchObject({ type: 'boolean', state: 'unanswered' });
+  const yes = edit(draft, set(question, 'yes'));
+  expect(yes.answers.trips?.[1]).toEqual({
+    departed: day,
+    laterSameDayDeparture: { [day]: true },
+  });
+  // Moving both trips to another day reopens the question and keeps the
+  // answer for the first day.
+  const move = (input: NzDraft, date: string) =>
+    edit(
+      input,
+      set('nz-trips-0-departed', date),
+      set('nz-trips-0-returned', date),
+      set('nz-trips-1-departed', date),
+    );
+  const moved = move(yes, other);
+  expect(shown(moved)).toMatchObject({ state: 'unanswered' });
+  expect(moved.answers.trips?.[1]).toEqual({
+    departed: other,
+    laterSameDayDeparture: { [day]: true },
+  });
+  const no = edit(moved, set(question, 'no'));
+  expect(no.answers.trips?.[1].laterSameDayDeparture).toEqual({
+    [day]: true,
+    [other]: false,
+  });
+  expect(shown(move(no, day))).toMatchObject({ value: 'yes' });
+  // An older answer saved without a day is bound to the saved departure.
+  const legacy: NzDraft = {
+    ...draft,
+    answers: {
+      trips: [
+        { departed: day, returned: day },
+        { departed: day, laterSameDayDeparture: true },
+      ],
+    },
+  };
+  expect(shown(legacy)).toMatchObject({ value: 'yes' });
+  expect(move(legacy, other).answers.trips?.[1].laterSameDayDeparture).toEqual({
+    [day]: true,
+  });
+});
+
+test('validation messages follow the locale', () => {
+  const draft = { ...create(), simulationDate: '2026-02-30' };
+  expect(machine.validateStep(draft, 0, 'zh-CN', today)).toEqual({
+    'nz-simulationDate': t('nz.error.date'),
+    'nz-goals': t('nz.form.goalError'),
+  });
+  expect(machine.validateStep(draft, 0, 'en', today)).toEqual({
+    'nz-simulationDate': t('nz.error.date', 'en'),
+    'nz-goals': t('nz.form.goalError', 'en'),
+  });
+  // The web keeps the message keys.
+  expect(newZealandModule.validateStep(draft)).toEqual({
+    'nz-simulationDate': 'nz.error.date',
+    'nz-goals': 'nz.form.goalError',
+  });
+});
+
+test('active answers drop the step, completion and hidden answers, with sorted keys', () => {
+  const draft: NzDraft = {
+    ...resident(),
+    step: 3,
+    completed: true,
+    goals: ['citizenship'],
+    answers: {
+      ...resident().answers,
+      skilled: { job: { hourlyPay: 40 } },
+    },
+  };
+  const active = machine.activeAnswers(draft) as {
+    answers: NzDraft['answers'];
+  };
+  expect(Object.keys(active)).toEqual(['answers', 'goals', 'simulationDate']);
+  expect(active).toMatchObject({
+    goals: ['citizenship'],
+    simulationDate: today,
+  });
+  // Citizenship reads only the fee from the filing step.
+  expect(active.answers.common).toEqual({ requiredFeePaid: true });
+  expect(active.answers).not.toHaveProperty('skilled');
+  const reordered: NzDraft = {
+    ...draft,
+    step: 0,
+    completed: false,
+    answers: {
+      common: draft.answers.common,
+      resident: draft.answers.resident,
+      trips: [],
+      residentVisa: draft.answers.residentVisa,
+      firstArrival: draft.answers.firstArrival,
+      dateOfBirth: draft.answers.dateOfBirth,
+    },
+  };
+  expect(JSON.stringify(machine.activeAnswers(reordered))).toBe(
+    JSON.stringify(active),
+  );
+});
+
+const pathway = (draft: NzDraft, id: string, locale: 'zh-CN' | 'en' = 'en') =>
+  machine
+    .run(draft, locale, today)
+    .columns[0].pathways.find((item) => item.id === id)!;
+
+test('the result gives the column status, typed dates and structured checks', () => {
+  const draft = resident('2025-11-01');
+  const result = machine.run(draft, 'zh-CN', today);
+  expect(result.policyAsOf).toBe(
+    newZealandModule.run(draft, 'zh-CN').policyAsOf,
+  );
+  expect(result.resultNotes).toEqual([]);
+  expect(result.columns[0]).toMatchObject({
+    id: 'nz.current-law',
+    title: t('nz.policy.title'),
+    ruleSet: { id: 'nz.current-law', kind: 'LAW', status: 'CURRENT_LAW' },
+  });
+  // Ready once the visa has been held 730 days (RV2.5).
+  expect(pathway(draft, 'NZ-PRV', 'zh-CN')).toMatchObject({
+    status: 'FUTURE',
+    dates: [
+      {
+        type: 'filing',
+        date: '2027-11-01',
+        label: t('result.earliest'),
+        writeBack: true,
+        blockedBy: [],
+      },
+    ],
+  });
+  expect(pathway(draft, 'NZ-PRV').timeStatus).toBeUndefined();
+  expect(pathway(resident(), 'NZ-PRV').dates).toEqual([
+    {
+      type: 'filing',
+      date: today,
+      label: t('result.earliest', 'en'),
+      writeBack: true,
+      blockedBy: [],
+    },
+  ]);
+  const presence = pathway(draft, 'NZ-CITIZENSHIP').checks.find(
+    ({ id }) => id === 'NZ-P3-1-PRESENCE',
+  )!;
+  expect(presence).toMatchObject({ kind: 'time', applicable: true });
+  expect(presence.sources[0]).toEqual({
+    srcId: 'SRC-070',
+    locator: 's8(2)(b)(i)',
+    url: sourceUrls['SRC-070'],
+    kind: 'official',
+  });
+  // The machine presents what the web shows.
+  for (const id of ['NZ-PRV', 'NZ-CITIZENSHIP']) {
+    const web = newZealandModule
+      .run(draft, 'zh-CN')
+      .columns[0].pathways.find((item) => item.id === id)!;
+    const shown = pathway(draft, id, 'zh-CN');
+    expect(shown.timeStatus).toBe(web.timeStatus);
+    expect(
+      shown.checks.map(({ id, status, kind, explanation }) => [
+        id,
+        status,
+        kind,
+        explanation,
+      ]),
+    ).toEqual(
+      web.checks.map(({ id, status, kind, explanation }) => [
+        id,
+        status,
+        kind,
+        explanation,
+      ]),
+    );
+  }
+});
+
+test('a time-only date is written back unless a structural barrier stands on that day', () => {
+  // Conditions still to meet are not a barrier to a permanent resident visa
+  // on that day; they are to citizenship (s8(3)).
+  const conditions = resident('2025-11-01', {
+    prv: { conditions: 'outstanding' },
+  });
+  expect(pathway(conditions, 'NZ-PRV')).toMatchObject({
+    status: 'NOT_MET',
+    timeStatus: 'FUTURE',
+    dates: [
+      {
+        type: 'timeOnly',
+        date: '2027-11-01',
+        label: t('country.timeDate', 'en'),
+        writeBack: true,
+        blockedBy: [],
+      },
+    ],
+  });
+  expect(pathway(conditions, 'NZ-CITIZENSHIP').dates).toEqual([
+    {
+      type: 'timeOnly',
+      date: '2030-06-29',
+      label: t('country.timeDate', 'en'),
+      writeBack: false,
+      blockedBy: ['NZ-P3-1-STATUS'],
+    },
+  ]);
+  // Deportation liability bars the application and its lodgement (RV2.1,
+  // s71).
+  expect(
+    pathway(
+      resident('2025-11-01', { prv: { deportationLiability: 'liable' } }),
+      'NZ-PRV',
+    ).dates[0],
+  ).toMatchObject({
+    writeBack: false,
+    blockedBy: ['NZ-P2-5', 'NZ-RESIDENCE-FILING'],
+  });
+});
+
+// Citizenship Act s9A: a non-custodial conviction bars a grant for three
+// years, so the bar is judged on the date itself.
+test('a barrier that ends before the time-only date does not block it', () => {
+  const convicted = (on: string) =>
+    pathway(
+      resident('2024-01-01', {
+        citizenship: { lastNonCustodialConvictionOn: on },
+      }),
+      'NZ-CITIZENSHIP',
+    );
+  expect(convicted('2026-01-01').dates).toEqual([
+    {
+      type: 'timeOnly',
+      date: '2028-08-28',
+      label: t('country.timeDate', 'en'),
+      writeBack: false,
+      blockedBy: ['NZ-P3-3'],
+    },
+  ]);
+  const lapsed = convicted('2024-06-01');
+  expect(lapsed.checks.find(({ id }) => id === 'NZ-P3-3')?.status).toBe(
+    'NOT_MET',
+  );
+  expect(lapsed.dates[0]).toMatchObject({ writeBack: true, blockedBy: [] });
+});
+
+test('travel and investment-condition dates are shown but never written back', () => {
+  const travel: NzDraft = {
+    ...create(),
+    goals: ['travel'],
+    answers: {
+      dateOfBirth: '1990-01-01',
+      firstArrival: today,
+      residentVisa: { granted: today, category: 'general' },
+      trips: [],
+      resident: {
+        travel: {
+          grantLocation: 'onshore',
+          currentlyInNz: true,
+          restrictedEntry: false,
+          action: 'initial',
+          passportCoversInitialConditions: true,
+        },
+      },
+      common: { requiredFeePaid: true },
+    },
+  };
+  expect(pathway(travel, 'NZ-TRAVEL', 'zh-CN')).toMatchObject({
+    status: 'MET',
+    dates: [
+      {
+        type: 'travel',
+        date: today,
+        label: t('nz.result.earliest'),
+        writeBack: false,
+        blockedBy: [],
+      },
+    ],
+  });
+  // Active Investor Plus conditions met after the resident visa (BN; SRC-244).
+  const investor: NzDraft = {
+    ...create(),
+    goals: ['investor'],
+    answers: {
+      dateOfBirth: '1980-01-01',
+      family: {
+        investment: {
+          route: 'active',
+          active: {
+            category: 'growth',
+            goal: 'investment-conditions',
+            nominatedFunds: 5_000_000,
+            totalInvested: 5_000_000,
+            qualifyingInvestments: 'accepted',
+            qualifyingPhilanthropy: 0,
+            cleanFundsAndTransfer: 'accepted',
+            fitAndProper: 'accepted',
+            approvalInPrinciple: '2023-01-01',
+            allInvestmentsCompleted: '2023-03-01',
+            transferEvidenceFiled: '2023-04-01',
+            currentContactDetailsProvided: true,
+            residentDaysDuringInvestment: 200,
+            retainedHoldingsAndUpdatedAddress: true,
+            interimEvidenceAndQuestionnaire: '2025-04-01',
+            finalEvidenceAndQuestionnaire: '2026-04-01',
+          },
+        },
+      },
+      common: {
+        requiredFeePaid: true,
+        identityDocuments: true,
+        character: 'clear',
+        health: 'clear',
+        dependants: [],
+        levyBasis: 'ordinary',
+        evidence: {
+          medical: { issued: '2026-11-01', limited: false },
+          xray: { issued: '2026-11-01' },
+          pregnant: false,
+          consecutiveMonthsInTbRiskCountries: 0,
+          freshMedicalRequested: false,
+          freshXrayRequested: false,
+          policeCountriesComplete: true,
+          police: [{ issued: '2026-11-01' }],
+        },
+      },
+    },
+  };
+  expect(pathway(investor, 'NZ-P9', 'zh-CN')).toMatchObject({
+    status: 'MET',
+    dates: [
+      {
+        type: 'obligationMet',
+        date: today,
+        label: t('nz.result.earliest'),
+        writeBack: false,
+        blockedBy: [],
+      },
+    ],
+  });
+  // Applying for the resident visa itself is a filing.
+  const applying = structuredClone(investor);
+  applying.answers.family!.investment!.active!.goal = 'resident';
+  expect(
+    pathway(applying, 'NZ-P9').dates.map(({ type }) => type),
+  ).not.toContain('obligationMet');
+});
+
+test('stored drafts restore intact, partly or not at all, listing dropped answers', () => {
+  const draft: NzDraft = {
+    ...create(['NZ-PRV']),
+    step: stepOf('history'),
+    answers: {
+      trips: [{ departed: '2024-01-01', returned: '2024-02-01' }],
+      resident: { prv: { role: 'principal' } },
+    },
+  };
+  const stored = JSON.parse(JSON.stringify(machine.encodeStoredDraft(draft)));
+  expect(machine.decodeStoredDraft(stored, today)).toEqual({
+    status: 'intact',
+    draft,
+    dropped: [],
+  });
+  const damaged = {
+    ...stored,
+    draft: {
+      ...stored.draft,
+      simulationDate: 20261123,
+      answers: {
+        trips: [{ departed: 1 }, 'x', { departed: '2024-03-01' }],
+        residentVisa: 'x',
+        resident: {
+          travel: { currentlyInNz: 'yes', firstResidentEntry: null },
+          prv: {
+            role: 'boss',
+            otherCommitments: ['tax', 'base', 'made-up'],
+            includedFamilyDaysInTwoYears: [184, '160'],
+            taxResidenceConfirmedForWholePeriod: true,
+            taxResidencePeriodEnd: 'soon',
+          },
+        },
+        common: { dependants: ['x'], convictions: 'none' },
+      },
+    },
+  };
+  expect(machine.decodeStoredDraft(damaged, today)).toEqual({
+    status: 'partial',
+    draft: {
+      ...draft,
+      simulationDate: today,
+      answers: {
+        trips: [{}, { departed: '2024-03-01' }],
+        resident: { travel: { firstResidentEntry: null } },
+      },
+    },
+    // In questionnaire order.
+    dropped: [
+      'nz-simulationDate',
+      'nz-residentVisa',
+      'nz-trips-0-departed',
+      'nz-trips-1',
+      'nz-resident-travel-currentlyInNz',
+      'nz-resident-prv-role',
+      'nz-resident-prv-otherCommitments',
+      'nz-resident-prv-taxResidenceConfirmedForWholePeriod',
+      'nz-resident-prv-includedFamilyDaysInTwoYears',
+      'nz-common-convictions',
+      'nz-common-dependants-0',
+    ],
+  });
+  // A finished draft that fails a step it shows is reopened, not rejected.
+  const finished = {
+    ...stored,
+    draft: { ...stored.draft, completed: true, answers: { trips: [{}] } },
+  };
+  expect(newZealandModule.decodeDraft(finished.draft)).toBeUndefined();
+  expect(machine.decodeStoredDraft(finished, today)).toMatchObject({
+    status: 'partial',
+    draft: { completed: false, answers: { trips: [{}] } },
+    dropped: [],
+  });
+  // A scope fixes the goals: other goals are corrected and listed.
+  expect(
+    machine.decodeStoredDraft(
+      { ...stored, draft: { ...stored.draft, goals: ['partner'] } },
+      today,
+    ),
+  ).toMatchObject({
+    status: 'partial',
+    draft: { goals: ['prv'], scope: ['NZ-PRV'] },
+    dropped: ['nz-goals'],
+  });
+  for (const value of [
+    null,
+    draft,
+    { country: 'ca', draft },
+    { country: 'nz', draft: { ...draft, version: 2 } },
+    { country: 'nz', draft: { ...draft, scope: ['NZ-MADE-UP'] } },
+    { country: 'nz', draft: { ...draft, scope: [] } },
+    // Without a record of answers there is nothing to restore.
+    { country: 'nz', draft: { version: 1 } },
+    { country: 'nz', draft: { ...draft, answers: 'x' } },
+  ])
+    expect(machine.decodeStoredDraft(value, today)).toEqual({
+      status: 'unreadable',
+      dropped: [],
+    });
+  // Share links and the web's own drafts never carry a scope.
+  expect(newZealandModule.decodeDraft(create(['NZ-PRV']))).toEqual({
+    ...create(),
+    goals: ['prv'],
+  });
+});
+
+test('a restored list whose every row was dropped is unanswered, not confirmed empty', () => {
+  const restore = (answers: object) =>
+    machine.decodeStoredDraft(
+      { country: 'nz', draft: { ...create(), goals: nzGoals, answers } },
+      today,
+    );
+  expect(restore({ trips: ['x'], common: { convictions: [5] } })).toMatchObject(
+    {
+      status: 'partial',
+      draft: { answers: {} },
+      dropped: ['nz-trips-0', 'nz-common-convictions-0'],
+    },
+  );
+  expect(restore({ trips: [] }).draft?.answers).toEqual({ trips: [] });
+  // A group left without answers is unanswered too.
+  expect(restore({ residentVisa: { category: 'x' } })).toMatchObject({
+    draft: { answers: {} },
+    dropped: ['nz-residentVisa-category'],
+  });
+});
+
+test('every step, section, question and option has its text in both languages', () => {
+  const draft: NzDraft = {
+    ...create(),
+    goals: nzGoals,
+    answers: {
+      trips: [
+        { departed: '2026-05-01', returned: '2026-05-01' },
+        { departed: '2026-05-01' },
+      ],
+      resident: {
+        travel: { currentlyInNz: true },
+        prv: {
+          otherCommitments: [
+            'tax',
+            'investment',
+            'legacy-investment',
+            'business',
+            'base',
+          ],
+          australianPrvBasis: 'on-arrival',
+          includedFamilyDaysInTwoYears: [184],
+          taxResidenceConfirmedForWholePeriod: true,
+          taxResidencePeriodEnd: '2026-01-01',
+        },
+        citizenship: {
+          australianBasis: 'australian-citizen',
+          presenceException: 'exceptional',
+        },
+      },
+      skilled: {
+        green: { periods: [{}] as never },
+        sector: { category: 'transport' },
+      },
+      family: {
+        parent: {
+          children: [{}],
+          sponsors: [{ nzDaysInEachPriorYear: [1] }],
+          incomePeriods: [{}] as never,
+          applicantEnglish: { method: 'test' } as never,
+          partnerEnglish: { method: 'test' } as never,
+        },
+        investment: {
+          route: 'business',
+          business: { experience: [{}] as never },
+        },
+      },
+      common: {
+        english: { method: 'test' } as never,
+        convictions: [{}] as never,
+        evidence: { police: [{}] },
+        residenceFiling: { dependentChildrenUnlawfullyInNz: [{}] },
+        dependants: [
+          {
+            relation: 'partner',
+            prvApplication: {
+              trips: [{}] as never,
+              prv: { role: 'independent' },
+            },
+          },
+        ],
+      },
+    },
+  };
+  const texts = (question: Question): string[] => [
+    question.label,
+    ...(question.hint ? [question.hint] : []),
+    ...(question.windowNotice ? [question.windowNotice] : []),
+    ...('options' in question && question.options
+      ? question.options.flatMap(({ label, group }) => [
+          label,
+          ...(group ? [group] : []),
+        ])
+      : []),
+    ...((question.type === 'date' || question.type === 'number') &&
+    question.alternative
+      ? [question.alternative.label]
+      : []),
+    ...(question.type === 'group' || question.type === 'set'
+      ? question.children.flatMap(texts)
+      : question.type === 'list'
+        ? question.rows.flatMap(texts)
+        : []),
+  ];
+  for (const locale of ['zh-CN', 'en'] as const) {
+    const steps = machine.steps(draft, locale, today);
+    expect(steps).toHaveLength(nzStepDefinitions.length);
+    for (const step of steps) {
+      const shown = [
+        step.title,
+        ...(step.hint ? [step.hint] : []),
+        ...machine
+          .getQuestions(draft, step.step, locale, today)
+          .flatMap((section) => [
+            ...(section.title ? [section.title] : []),
+            ...(section.hint ? [section.hint] : []),
+            ...(section.notice ? [section.notice] : []),
+            ...section.questions.flatMap(texts),
+          ]),
+      ];
+      for (const text of shown) {
+        expect(typeof text, `${locale} step ${step.step}`).toBe('string');
+        expect(text.trim(), `${locale} step ${step.step}`).not.toBe('');
+      }
+      if (locale === 'en') expect(shown.join('\n')).not.toMatch(/[㐀-鿿]/);
+    }
+  }
+});

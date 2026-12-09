@@ -1,3 +1,4 @@
+import type { Locale } from '@uk-immigration/engine';
 import {
   nzAlreadyHoldsPrv,
   nzAustralianPrvApplies,
@@ -9,13 +10,13 @@ import {
   nzTripAwayOn,
   nzTravelUsesPrvCommitments,
   nzWindowMatches,
-  type Locale,
   type NzFullRequest,
   type NzTrip,
-} from '@uk-immigration/engine';
+} from '@uk-immigration/engine/new-zealand';
 import type { TranslationKey } from '../i18n';
 import type { CountryDraft } from './country-module';
 import { today, validDate } from './dates';
+import type { Restored } from './machine';
 import {
   australianPrvFields,
   citizenshipFields,
@@ -55,7 +56,7 @@ export const nzGoalGroups = {
 } as const;
 export type NzGoal = (typeof nzGoalGroups)[keyof typeof nzGoalGroups][number];
 export const nzGoals: NzGoal[] = Object.values(nzGoalGroups).flat();
-export const nzGoalPathways: Record<NzGoal, string> = {
+export const nzGoalPathways = {
   travel: 'NZ-TRAVEL',
   prv: 'NZ-PRV',
   citizenship: 'NZ-CITIZENSHIP',
@@ -66,13 +67,16 @@ export const nzGoalPathways: Record<NzGoal, string> = {
   parent: 'NZ-P8',
   investor: 'NZ-P9',
   religious: 'NZ-P10',
-};
+} as const satisfies Record<NzGoal, string>;
+export type NzPathwayId = (typeof nzGoalPathways)[NzGoal];
 
 export type NzAnswers = Omit<NzFullRequest, 'simulationDate' | 'locale'>;
 export interface NzDraft extends CountryDraft {
   version: 1;
   goals: NzGoal[];
   answers: NzAnswers;
+  /** Pathways a scoped draft is locked to; its goals are always theirs. */
+  scope?: NzPathwayId[];
 }
 
 type Record_ = Record<string, unknown>;
@@ -275,18 +279,32 @@ export function nzSteps(draft: Pick<NzDraft, 'goals'>) {
     .map(({ step, title }) => ({ step, title }));
 }
 
-export function createNzDraft(): NzDraft {
+// The goals of pathway ids in questionnaire order, or undefined if any is
+// not a New Zealand pathway.
+export function nzScopeGoals(value: unknown) {
+  if (!Array.isArray(value)) return undefined;
+  const goals = nzGoals.filter((goal) => value.includes(nzGoalPathways[goal]));
+  return goals.length === new Set(value).size ? goals : undefined;
+}
+
+export function createNzDraft(
+  date = today(),
+  scope?: readonly NzPathwayId[],
+): NzDraft {
+  const goals = scope && nzScopeGoals(scope);
+  if (scope && !goals?.length) throw new Error('Invalid New Zealand scope');
   return {
     version: 1,
     step: 0,
     completed: false,
-    simulationDate: today(),
-    goals: [],
+    simulationDate: date,
+    goals: goals ?? [],
     answers: {},
+    ...(goals && { scope: goals.map((goal) => nzGoalPathways[goal]) }),
   };
 }
 
-const isRecord = (value: unknown): value is Record_ =>
+export const isRecord = (value: unknown): value is Record_ =>
   value !== null && typeof value === 'object' && !Array.isArray(value);
 
 function validNzTrips(rows: unknown[]): NzTrip[] {
@@ -796,8 +814,15 @@ function checkStep(draft: NzDraft, step: number, validate: boolean) {
   return errors;
 }
 
+// A step the draft does not show has nothing to check.
+export function nzStepErrors(draft: NzDraft, step: number) {
+  return nzSteps(draft).some((item) => item.step === step)
+    ? checkStep(draft, step, true)
+    : {};
+}
+
 export function validateNzStep(draft: NzDraft) {
-  return checkStep(draft, draft.step, true);
+  return nzStepErrors(draft, draft.step);
 }
 
 export function nzLocationWarning(draft: NzDraft): TranslationKey | undefined {
@@ -951,21 +976,143 @@ function decodeNzDraftValue(
     keepHidden ? undefined : draft.simulationDate,
     keepHidden ? true : nzSharedDependantTripConfirmation(draft.goals),
   ) as NzAnswers;
-  // Old completed drafts and links can contain mixed return records.
-  // Keep them readable so the engine can explain the conflict.
-  if (
-    draft.completed &&
-    nzSteps(draft).some(({ step }) =>
-      Object.values(checkStep(draft, step, true)).some(
-        (issue) => issue !== 'nz.error.mixedTripReturn',
-      ),
-    )
-  )
-    return undefined;
+  if (draft.completed && failsStep(draft)) return undefined;
   return restoreStoredNzDraft(draft);
 }
+
+// A finished draft must still pass every step it shows. Old completed drafts
+// and links can contain mixed return records: they stay readable so the
+// engine can explain the conflict.
+const failsStep = (draft: NzDraft) =>
+  nzSteps(draft).some(({ step }) =>
+    Object.values(checkStep(draft, step, true)).some(
+      (issue) => issue !== 'nz.error.mixedTripReturn',
+    ),
+  );
 
 export const decodeNzDraft = (value: unknown) =>
   decodeNzDraftValue(value, false);
 export const decodeStoredNzDraft = (value: unknown) =>
   decodeNzDraftValue(value, true);
+
+// The lenient read keeps what the strict read would, dropping each answer it
+// would reject instead of the whole draft. Answers use the strict structure
+// check, except that a group, list or list row is dropped only when it is
+// not a record or array itself (or its window end is not a date), and a list
+// whose every row was dropped is left unanswered, not confirmed empty.
+function readable(
+  fields: NzField[],
+  record: Record_,
+  prefix: string,
+  dropped: string[],
+): Record_ {
+  const kept = { ...record };
+  for (const field of fields) {
+    const id = `${prefix}-${field.name}`;
+    const value = record[field.name];
+    if (value === undefined || !visible(field, record)) continue;
+    const drop = () => {
+      delete kept[field.name];
+      if (field.windowEnd) delete kept[field.windowEnd];
+      dropped.push(id);
+    };
+    if (field.type !== 'group' && field.type !== 'list') {
+      const errors: Errors = {};
+      checkFields([field], record, prefix, errors, false);
+      if (Object.keys(errors).length) drop();
+      continue;
+    }
+    const windowEnd = nzFieldWindowEnd(field, value);
+    const end = windowEnd && record[windowEnd];
+    if (
+      (end !== undefined && (typeof end !== 'string' || !validDate(end))) ||
+      (field.type === 'group' ? !isRecord(value) : !Array.isArray(value))
+    )
+      drop();
+    else if (field.type === 'group')
+      kept[field.name] = readable(field.fields, value as Record_, id, dropped);
+    else {
+      const rows = (value as unknown[]).flatMap((row, index) => {
+        if (isRecord(row))
+          return [readable(field.fields, row, `${id}-${index}`, dropped)];
+        dropped.push(`${id}-${index}`);
+        return [];
+      });
+      if (rows.length || !(value as unknown[]).length) kept[field.name] = rows;
+      else delete kept[field.name];
+    }
+  }
+  return kept;
+}
+
+const sameGoals = (a: readonly string[], b: readonly string[]) =>
+  a.length === b.length && a.every((goal, index) => goal === b[index]);
+
+/**
+ * Read a draft the iOS app stored. Unlike share links and the web's own
+ * drafts, it keeps its scope. Answers that no longer fit are dropped and
+ * listed by question, and a finished draft that fails a step is reopened.
+ * Nothing is restored from another version, an invalid scope or answers that
+ * are not a record.
+ */
+export function restoreNzDraft(
+  value: unknown,
+  date: string,
+): Restored<NzDraft> {
+  const scope =
+    isRecord(value) && value.scope !== undefined
+      ? nzScopeGoals(value.scope)
+      : undefined;
+  if (
+    !isRecord(value) ||
+    value.version !== 1 ||
+    !isRecord(value.answers) ||
+    (value.scope !== undefined && !scope?.length)
+  )
+    return { status: 'unreadable', dropped: [] };
+  const scoped = (draft: NzDraft): NzDraft =>
+    scope
+      ? {
+          ...draft,
+          goals: scope,
+          scope: scope.map((goal) => nzGoalPathways[goal]),
+        }
+      : draft;
+  const intact = decodeStoredNzDraft(value);
+  if (intact && (!scope || sameGoals(intact.goals, scope)))
+    return { status: 'intact', draft: scoped(intact), dropped: [] };
+  const dropped: string[] = [];
+  const simulationDate =
+    typeof value.simulationDate === 'string' ? value.simulationDate : date;
+  if (simulationDate !== value.simulationDate)
+    dropped.push('nz-simulationDate');
+  const listed =
+    Array.isArray(value.goals) &&
+    value.goals.every((goal) => nzGoals.includes(goal))
+      ? nzGoals.filter((goal) => (value.goals as unknown[]).includes(goal))
+      : undefined;
+  if (!listed || (scope && !sameGoals(listed, scope))) dropped.push('nz-goals');
+  const answers = readable(tree, upgradeAnswers(value.answers), 'nz', dropped);
+  const step = value.step as number;
+  const draft = scoped({
+    version: 1,
+    step:
+      Number.isInteger(step) && step >= 0 && step < nzStepDefinitions.length
+        ? step
+        : 0,
+    completed: value.completed === true,
+    simulationDate,
+    goals:
+      listed ??
+      nzGoals.filter(
+        (goal) => Array.isArray(value.goals) && value.goals.includes(goal),
+      ),
+    answers: prune(tree, answers, true) as NzAnswers,
+  });
+  if (draft.completed && failsStep(draft)) draft.completed = false;
+  return {
+    status: 'partial',
+    draft: restoreStoredNzDraft(draft),
+    dropped,
+  };
+}
