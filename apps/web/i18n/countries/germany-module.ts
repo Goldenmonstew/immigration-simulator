@@ -10,7 +10,6 @@ const brandenburgMonthAndYear = new Intl.DateTimeFormat('en-GB', {
 }).format(new Date(`${brandenburgStart}-01T00:00:00Z`));
 
 export const zhCN = {
-  'de.policy.title': '德国现行法律',
   'de.policy.pageTitle': '德国政策依据',
   'de.policy.skilledChange': '技术人员定居年限与养老缴费期下调',
   'de.policy.skilledSummary':
@@ -54,11 +53,9 @@ export const zhCN = {
   'de.whatif.invalidSalary': '请填写不小于 0 的年薪金额（欧元）。',
   'de.result.finishQuestionnaire':
     '请返回问卷，完成所选路径的必填项目后再查看结果。',
-  'de.result.earliest': '预计满足评估条件的日期',
 } as const;
 
 export const en: Record<keyof typeof zhCN, string> = {
-  'de.policy.title': 'Current German law',
   'de.policy.pageTitle': 'Policy basis for Germany',
   'de.policy.skilledChange':
     'Reduced residence and pension periods for skilled worker settlement',
@@ -113,7 +110,6 @@ export const en: Record<keyof typeof zhCN, string> = {
     'Enter an annual salary amount in EUR of 0 or more.',
   'de.result.finishQuestionnaire':
     'Return to the questionnaire and complete the required fields for your selected pathways to see your result.',
-  'de.result.earliest': 'Projected date the assessed requirements are met',
 };
 
 export const germanyConditionTitles = {

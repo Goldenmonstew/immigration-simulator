@@ -1,4 +1,4 @@
-import { germanyFull2026_11 as policy } from '@uk-immigration/policy-data';
+import { germanyFull2026_11 as policy } from '@uk-immigration/policy-data/germany';
 import type {
   CountryCheck,
   CountryPathway,

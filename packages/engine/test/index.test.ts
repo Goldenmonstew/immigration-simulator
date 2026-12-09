@@ -42,3 +42,34 @@ test('the Canada entry reaches only Canada and shared modules', () => {
     [...seen].filter((file) => !file.startsWith('canada-full/')).sort(),
   ).toEqual(['canada.ts', 'dates.ts', 'pilot.ts', 'rule.ts']);
 });
+
+test('the Germany entry reaches only Germany and shared modules', async () => {
+  const src = fileURLToPath(new URL('../src/', import.meta.url));
+  const seen = new Set<string>();
+  const packages = new Set<string>();
+  const visit = (file: string) => {
+    if (seen.has(file)) return;
+    seen.add(file);
+    const code = readFileSync(join(src, file), 'utf8');
+    for (const [, type, from] of code.matchAll(
+      /^(?:import|export)\s+(type\s+)?[^;]*?from\s+'([^']+)';/gms,
+    )) {
+      if (type) continue;
+      if (from.startsWith('.'))
+        visit(relative(src, join(src, dirname(file), `${from}.ts`)));
+      else packages.add(from);
+    }
+  };
+  visit('germany-index.ts');
+  expect([...packages]).toEqual(['@uk-immigration/policy-data/germany']);
+  expect(
+    [...seen].filter((file) => !file.startsWith('germany')).sort(),
+  ).toEqual(['dates.ts', 'pilot.ts', 'rule.ts']);
+  // The entry gives the same functions as the package entry.
+  const entry = await import('../src/index');
+  const germany = await import('../src/germany-index');
+  expect(germany.evaluateGermanyFull).toBe(entry.evaluateGermanyFull);
+  expect(germany.historicalResponsibilityApplies).toBe(
+    entry.historicalResponsibilityApplies,
+  );
+});

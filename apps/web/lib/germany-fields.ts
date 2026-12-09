@@ -5,8 +5,8 @@ import {
   type DeFullRequest,
   type DeFullRoute,
   type DePermitKind,
-} from '@uk-immigration/engine';
-import { germanyFull2026_11 } from '@uk-immigration/policy-data';
+} from '@uk-immigration/engine/germany';
+import { germanyFull2026_11 } from '@uk-immigration/policy-data/germany';
 import type { deFormZh } from '../i18n/countries/germany-form';
 
 type Suffix<P extends string> =

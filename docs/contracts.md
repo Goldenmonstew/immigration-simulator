@@ -1012,3 +1012,5 @@ PD-075 登记到 `docs/pending-details.md` 新的第十节"现行法律栏家庭
 ## 21. 无头问卷状态机（任务 206）
 
 各国问卷整理成不依赖 React、what-if 与浏览器 API 的状态机，网页与 iOS App 共用：取题、编辑、校验、导航、规范化答案、结果加工（规则集状态、带类型与回写标志的日期、结构化来源）和本地存取都在状态机里。契约函数、参数与 JSON 形状见 [questionnaire-machine.md](questionnaire-machine.md)；类型以 `apps/web/lib/machine.ts` 为准。加拿大第一个迁入（`apps/web/lib/canada-machine.ts`），并提供按国家的子路径 `@uk-immigration/engine/canada` 与 `@uk-immigration/policy-data/canada`。
+
+- 德国（任务 211）：`apps/web/lib/germany-machine.ts`，子路径 `@uk-immigration/engine/germany` 与 `@uk-immigration/policy-data/germany`。

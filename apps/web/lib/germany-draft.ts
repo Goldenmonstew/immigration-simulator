@@ -5,7 +5,7 @@ import {
   type DeFullRequest,
   type DeFullRoute,
   type DePermitKind,
-} from '@uk-immigration/engine';
+} from '@uk-immigration/engine/germany';
 import type { TranslationKey } from '../i18n';
 import type { CountryDraft, DraftReadMode } from './country-module';
 import {
@@ -25,27 +25,49 @@ import {
   tripFields,
   type GermanyField,
 } from './germany-fields';
-import { today, validDate } from './dates';
+import { validDate } from './dates';
+
+/** A route's pathway id in the result, which scopes a draft. */
+export type GermanyPathwayId = `DE-${DeFullRoute}`;
 
 export interface GermanyDraft
   extends CountryDraft, Omit<DeFullRequest, 'locale' | 'routes'> {
   answerFormat?: 'explicit';
   routes: DeFullRoute[];
+  /** Pathways a scoped draft is locked to; its routes are always these. */
+  scope?: GermanyPathwayId[];
 }
 
-export function createGermanyDraft(): GermanyDraft {
+// The routes of a scope in questionnaire order, or undefined unless it is a
+// non-empty list of distinct pathway ids.
+export function germanyScopeRoutes(scope: unknown) {
+  if (!Array.isArray(scope) || new Set(scope).size !== scope.length)
+    return undefined;
+  const routes = DE_FULL_ROUTES.filter((route) =>
+    scope.includes(`DE-${route}`),
+  );
+  return routes.length && routes.length === scope.length ? routes : undefined;
+}
+
+export function createGermanyDraft(
+  date: string,
+  scope?: readonly GermanyPathwayId[],
+): GermanyDraft {
+  const routes = scope && germanyScopeRoutes(scope);
+  if (scope && !routes) throw new Error('Invalid Germany scope');
   return {
     version: 1,
     answerFormat: 'explicit',
     step: 0,
     completed: false,
-    simulationDate: today(),
-    routes: [],
+    simulationDate: date,
+    routes: routes ?? [],
     common: {},
     settlement: {},
     mobility: {},
     citizenship: {},
     fees: {},
+    ...(scope && { scope: [...scope] }),
   };
 }
 
@@ -259,7 +281,7 @@ export function activeGermanyAnswers(draft: GermanyDraft): GermanyDraft {
 
 type Errors = Record<string, TranslationKey>;
 
-function isRecord(value: unknown): value is Record<string, unknown> {
+export function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
@@ -605,6 +627,13 @@ export function validateGermanyStep(draft: GermanyDraft) {
   return checkStep(draft, draft.step, true);
 }
 
+/** A step's errors on continuing; a step the draft does not show has none. */
+export function germanyStepErrors(draft: GermanyDraft, step: number) {
+  return germanySteps(draft).some((item) => item.step === step)
+    ? checkStep(draft, step, true)
+    : {};
+}
+
 // Migrate legacy time-only DeForm / DeRequest drafts into full GermanyDrafts.
 function migrateLegacyGermanyDraft(
   raw: Record<string, unknown>,
@@ -691,7 +720,7 @@ function migrateLegacyGermanyDraft(
   const germanB1 = typeof raw.germanB1 === 'boolean' ? raw.germanB1 : undefined;
   const germanC1 = typeof raw.germanC1 === 'boolean' ? raw.germanC1 : undefined;
   return {
-    ...createGermanyDraft(),
+    ...createGermanyDraft(raw.simulationDate),
     // Earlier forms had no completion flag; an explicit one keeps its meaning.
     completed: raw.completed !== false,
     simulationDate: raw.simulationDate,
@@ -752,7 +781,9 @@ function mapAnswers(
       Array.isArray(value)
     ) {
       // Unfinished empty rows are not saved; a list of them reads as unanswered.
-      const filled = value.filter((item) => !Number.isNaN(item));
+      const filled = value.filter(
+        (item) => item !== null && !Number.isNaN(item),
+      );
       result[key] = filled.length || !value.length ? filled : undefined;
     } else if (field.type === 'group' && isRecord(value)) {
       const group = mapAnswers(value, field.fields, writing);
@@ -854,8 +885,12 @@ function readExpulsionInterest(draft: GermanyDraft): GermanyDraft {
   };
 }
 
+/** Answers to earlier wordings, read as the current questions. */
+export const readEarlierAnswers = (stored: GermanyDraft) =>
+  readExpulsionInterest(readLivelihood(stored));
+
 export function readGermanyAnswers(stored: GermanyDraft): GermanyDraft {
-  const draft = readExpulsionInterest(readLivelihood(stored));
+  const draft = readEarlierAnswers(stored);
   if (draft.answerFormat !== 'explicit') return draft;
   return {
     ...draft,
@@ -939,7 +974,11 @@ export function decodeGermanyDraft(
     return migrated && restoreStoredGermanyDraft(migrated);
   }
   if (!hasDraftShape(value)) return undefined;
-  const decoded = readGermanyAnswers(value as unknown as GermanyDraft);
+  // A share link or the web's own draft is never scoped.
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { scope, ...decoded } = readGermanyAnswers(
+    value as unknown as GermanyDraft,
+  );
   const steps = germanySteps(decoded);
   if (!steps.some(({ step }) => step === decoded.step)) return undefined;
   const requireComplete = mode === true || decoded.completed;
@@ -957,13 +996,13 @@ export function decodeGermanyDraft(
   return decoded;
 }
 
+/** Undefined when a share link would reject the saved draft: start over. */
 export function restoreStoredGermanyDraft(
   draft: GermanyDraft,
   forResult = false,
-): GermanyDraft {
-  // A saved draft that a share link would reject starts over.
+): GermanyDraft | undefined {
   if (!hasDraftShape(draft as unknown as Record<string, unknown>))
-    return createGermanyDraft();
+    return undefined;
   const steps = germanySteps(draft);
   for (const { step } of steps) {
     const errors = checkStep(draft, step, draft.completed || forResult);
