@@ -62,18 +62,39 @@ test('the questionnaire page hands each edit to the machine, which writes it whe
   expect(update).not.toHaveBeenCalled();
 });
 
+const open = (
+  errors: Record<string, TranslationKey>,
+  at: GermanyDraft = draft,
+) =>
+  [
+    ...form(at, () => {}, errors).matchAll(
+      /<details([^>]*)><summary>([^<]*)<\/summary>/g,
+    ),
+  ]
+    .filter(([, attributes]) => attributes.includes('open=""'))
+    .map(([, , title]) => title);
+
 test('a folded section stays open while the last check reported errors in it', () => {
-  const open = (errors: Record<string, TranslationKey>) =>
-    [
-      ...form(draft, () => {}, errors).matchAll(
-        /<details([^>]*)><summary>([^<]*)<\/summary>/g,
-      ),
-    ]
-      .filter(([, attributes]) => attributes.includes('open=""'))
-      .map(([, , title]) => title);
   expect(open({})).toEqual([]);
   // Also for a row removed since the check; other sections stay folded.
   expect(open({ 'de-common-household-members-2': 'de.form.required' })).toEqual(
     [t('de.form.commonLivelihood')],
   );
+});
+
+// The section the user is editing stays open when the edit hides the
+// question the last check reported, as the page did before the machine.
+test('a folded section stays open for an error on a question an edit has since hidden', () => {
+  const nat: GermanyDraft = {
+    ...draft,
+    routes: ['R07'],
+    step: 4,
+    citizenship: {
+      incomeException: 'none',
+      fullTime: { monthsInWindow: -1 },
+    },
+  };
+  expect(
+    open({ 'de-nat-fullTime-monthsInWindow': 'de.form.integerError' }, nat),
+  ).toEqual([t('de.form.natLivelihood')]);
 });

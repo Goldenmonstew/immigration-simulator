@@ -6,7 +6,10 @@ import type { TranslationKey } from '../../../i18n';
 import { useTranslation } from '../../../i18n/locale';
 import { today } from '../../../lib/dates';
 import { germanySteps, type GermanyDraft } from '../../../lib/germany-draft';
-import { germanyMachine } from '../../../lib/germany-machine';
+import {
+  germanyMachine,
+  germanySectionQuestionIds,
+} from '../../../lib/germany-machine';
 import { germanyModule } from '../../../lib/germany-module';
 import type { EditAction } from '../../../lib/machine';
 import form from '../../simulate/form.module.css';
@@ -25,6 +28,7 @@ function GermanyStep({ draft, errors, update }: StepProps) {
   const step = germanyMachine
     .steps(draft, locale, day)
     .find((item) => item.step === draft.step);
+  const sectionIds = germanySectionQuestionIds(draft, draft.step);
   // An edit the machine does not take leaves the draft as it is.
   const dispatch = (action: EditAction) => {
     const next = germanyMachine.applyEdit(draft, action, day);
@@ -56,8 +60,8 @@ function GermanyStep({ draft, errors, update }: StepProps) {
               </section>
             );
           // Errors from the last check keep the section open, also for a
-          // row removed since then.
-          const ids = section.questions.map(({ id }) => id);
+          // row removed or a question hidden since then.
+          const ids = sectionIds[section.id];
           const hasError = Object.keys(errors).some((key) =>
             ids.some((id) => key === id || key.startsWith(`${id}-`)),
           );

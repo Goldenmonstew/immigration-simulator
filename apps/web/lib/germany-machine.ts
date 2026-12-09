@@ -964,6 +964,24 @@ function sectionQuestions(ctx: Context, section: Section): Question[] {
     : questions;
 }
 
+/**
+ * The ids of every question at the top of each section of a step, shown or
+ * not. The web keeps a folded section open while the last check reported an
+ * error under one of them, also after an edit has hidden that question. Not
+ * part of the machine contract; the app can ignore it.
+ */
+export function germanySectionQuestionIds(
+  draft: GermanyDraft,
+  step: number,
+): Record<string, string[]> {
+  return Object.fromEntries(
+    stepSections(draft, step, 'en').map(({ view, fields, prefix }) => [
+      view.id,
+      fields.map(({ name }) => `${prefix}-${name}`),
+    ]),
+  );
+}
+
 function getQuestions(
   draft: GermanyDraft,
   step: number,

@@ -144,6 +144,7 @@ ID 由状态机给出，App 不要自己拼，也不要反解析（路径 ID 本
 - 步骤沿用 `germanySteps`，标题 `de.form.step0`…`step5`，各步提示 `de.form.optional`。分段：第 0 步 `scenario`（无标题：模拟日期、首次入境日、出生日期，未锁定范围时再加选路径的多选题 `de-routes`，选项按定居、入籍、许可存续与自由流动分组）；第 1 步 `history`（无标题，提示 `de.form.historyHint`：许可、出境与逐份文书）；第 2 步四个可折叠分段 `commonIdentity`、`commonLivelihood`、`commonPensionWork`、`commonLanguageHousing`；第 3 步每条有专用题的路径一个分段（`id` 为路径，标题 `de.route.<路径>`，不折叠，R05 与 R05-fast 共用 `R05`）；第 4 步可折叠的 `natIdentity`、`natLivelihood`、`natLanguageConduct`，再加 R08、R16、R17 各自的分段（不折叠）；第 5 步 `fees`（无标题，提示 `de.form.feesHint`）。
 - 题目 ID 与网页表单元素 ID、校验错误键相同：`de-<字段>`（第 0、1 步，如 `de-simulationDate`、`de-permits-0-kind`、`de-titles-0-trips-0-outsideArea-0-from`）、`de-common-<字段>`、`de-route-<路径>-<字段>`、`de-nat-<字段>`、`de-nat-<R08|R16|R17>-<字段>`、`de-fees-<字段>`；组内 `<组>-<字段>`，列表行 `<列表>-<序号>`。网页把路径勾选框写作 `de-route-<路径>`。
 - `required` 与网页的星号一致：许可的到期日在求职许可、机会卡与后续机会卡时必填；选路径的题网页不标星号，`required` 为 `false`，校验仍要求至少选一条。组里有必填项时组的 `hint` 为 `de.form.optionalGroup`。
+- 折叠分段的展开：网页另用德国状态机自己导出的 `germanySectionQuestionIds(draft, step)`（不属于契约，App 可以不理会），得到各分段顶层全部题目的 ID（含当前隐藏的）；上次检查的错误落在其中任一题之下时分段保持展开，与原页面相同，改答案把报错的题隐藏后分段也不会突然收起。
 - 编辑：清空草稿根上的答案时设为 `undefined`（网页按补丁合并草稿，这样也能清掉），模拟日期清空存 `''`；文本按原样保存，空串清空（网页逐键写回，去空格会吞掉词间空格）；组与列表行内编辑后，`when` 不再成立的子题从该记录删除，组清空后去掉；新许可行为 `{ "kind": "skilled" }`，其余记录行为 `{}`；逐份文书 `titles` 不能确认没有（没有文书会使依赖许可的路径都判为不满足），已是空列表时可以恢复为未答；选项列表没有行即未答，不提供"确认没有"。
 
 ### 编辑动作
