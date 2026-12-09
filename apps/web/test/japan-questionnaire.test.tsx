@@ -89,6 +89,9 @@ function toggleRoute(
       )
         return;
       if (child.props.id === id) toggle = child.props.onChange;
+      // The shared question components draw the route boxes.
+      else if (typeof child.type === 'function')
+        find((child.type as (props: object) => ReactNode)(child.props));
       else find(child.props.children);
     });
   }
