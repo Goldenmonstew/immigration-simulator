@@ -1129,6 +1129,12 @@ test('a departure explicitly recorded as completed must have occurred by the sim
       reentry: [{ ...draft.reentry[0], alreadyDeparted: false }],
     }),
   ).toEqual({});
+  // The departure question returns only with the error of the last check.
+  const departed = 'jp-travel-deemed-alreadyDeparted';
+  form(draft, undefined, {});
+  expect(fields.has(departed)).toBe(false);
+  form(draft);
+  expect(fields.has(departed)).toBe(true);
 });
 
 test('a comparison can retain the original planned return only as a valid date', () => {
@@ -3309,8 +3315,9 @@ test.each(recordsWithoutItem9Ground)(
         applicationDate: earlierReformDay,
       });
       assertReformChecks(jp.run(earlier, 'en'), noItem8);
+      // At the end of the section, as on the original page.
       expect(form({ ...earlier, step: 3 })).toContain(
-        t('jp.form.revocationEvidenceUncovered', 'en'),
+        t('jp.form.revocationEvidenceUncovered', 'en') + '</p></details>',
       );
     }
     assertReformChecks(jp.run(rewound, 'en'), pending);

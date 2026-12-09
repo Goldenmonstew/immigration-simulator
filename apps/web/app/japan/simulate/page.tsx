@@ -5,7 +5,11 @@ import { QuestionnaireShell } from '../../../components/questionnaire-shell';
 import type { TranslationKey } from '../../../i18n';
 import { useTranslation } from '../../../i18n/locale';
 import { today } from '../../../lib/dates';
-import { japanSteps, type JapanDraft } from '../../../lib/japan-draft';
+import {
+  japanStepErrors,
+  japanSteps,
+  type JapanDraft,
+} from '../../../lib/japan-draft';
 import { japanMachine } from '../../../lib/japan-machine';
 import { japanModule } from '../../../lib/japan-module';
 import type { EditAction } from '../../../lib/machine';
@@ -26,6 +30,9 @@ const texts: MachineTexts = {
   resetRecords: 'jp.form.resetRecords',
   emptyConfirmed: 'jp.form.emptyConfirmed',
 };
+
+const departureId = 'jp-travel-deemed-departureOn';
+const departedId = 'jp-travel-deemed-alreadyDeparted';
 
 function JapanStep({
   draft,
@@ -56,19 +63,27 @@ function JapanStep({
           Object.entries(errors).filter(([id]) => id !== 'jp-routes'),
         )
       : errors;
+  // A future departure answered as already made asks again only once the
+  // last check has reported it; the machine asks while the draft fails.
+  const futureFact = 'jp.error.futureFact';
+  const hideDeparted =
+    japanStepErrors(draft, draft.step, day)[departureId] === futureFact &&
+    errors[departureId] !== futureFact;
   return (
     <>
       {step?.hint && <p className={form.hint}>{step.hint}</p>}
       {sections.map((section, index) => {
         const fields = (
           <>
-            {section.hint && <p className={form.hint}>{section.hint}</p>}
             <MachineQuestions
-              questions={section.questions}
+              questions={section.questions.filter(
+                ({ id }) => !hideDeparted || id !== departedId,
+              )}
               errors={shown}
               dispatch={dispatch}
               texts={texts}
             />
+            {section.hint && <p className={form.hint}>{section.hint}</p>}
           </>
         );
         // The questions at the top of a step stand alone; a later untitled
