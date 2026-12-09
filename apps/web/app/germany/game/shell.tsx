@@ -69,7 +69,7 @@ export function itemIcon(id: string) {
 /** The game timeline as a completed questionnaire for the result page. */
 export function gameDraft(state: DeState): GermanyDraft {
   return {
-    ...createGermanyDraft(),
+    ...createGermanyDraft(state.date),
     ...structuredClone(deGame.timelineOn(state.timeline, state.date)),
     simulationDate: state.date,
     step: 5,

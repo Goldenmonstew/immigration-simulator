@@ -28,6 +28,7 @@ import { citizenshipSectionsFor } from '../lib/germany-fields';
 import { gapRules } from '../lib/gap-summary';
 import { readPageResult } from '../lib/page-result';
 import { decodeDraft, encodeDraft, linkedResultDraft } from '../lib/share';
+import { today } from '../lib/dates';
 import { draftStorage, readScenarios, saveScenario } from '../lib/storage';
 import { ukModule } from '../lib/uk-module';
 
@@ -42,7 +43,7 @@ afterEach(() => {
 
 function sampleDraft(): GermanyDraft {
   return {
-    ...createGermanyDraft(),
+    ...createGermanyDraft(today()),
     step: 5,
     completed: true,
     simulationDate: '2026-11-23',
@@ -191,7 +192,7 @@ test('versioned Germany drafts round-trip, preserve pending null booleans, and m
 });
 
 test('step validation enforces route selection, first entry, § 20 / § 20a permit expiry dates, date order, and score ranges', () => {
-  const fresh = createGermanyDraft();
+  const fresh = createGermanyDraft(today());
   expect(validateGermanyStep(fresh)).toEqual({
     'de-routes': 'de.form.routeError',
   });
@@ -413,7 +414,7 @@ test('run produces MET, FUTURE, and UNKNOWN pathways and What-if knobs update st
 
 test('Germany policy page renders rule set, pathways, and only Germany-cited official sources', () => {
   const allRoutesDraft: GermanyDraft = {
-    ...createGermanyDraft(),
+    ...createGermanyDraft(today()),
     simulationDate: '2026-11-23',
     firstEntry: '2021-01-01',
     routes: [
@@ -573,7 +574,7 @@ test('migrated legacy drafts are checked step by step and reopen at the failing 
 });
 
 test('residence history lists start unanswered so "no trips" differs from "not sure" (review100-1 #2)', () => {
-  const fresh = createGermanyDraft();
+  const fresh = createGermanyDraft(today());
   expect(fresh.permits).toBeUndefined();
   expect(fresh.trips).toBeUndefined();
 
@@ -640,7 +641,7 @@ test('each route and group shows its own field and option wording (review100-1 #
     renderToStaticMarkup(
       <LocaleContext value={{ locale, setLocale: () => {} }}>
         {GermanySimulatePage().props.children({
-          draft: { ...createGermanyDraft(), ...draft } as GermanyDraft,
+          draft: { ...createGermanyDraft(today()), ...draft } as GermanyDraft,
           errors: {},
           update: () => {},
         })}
@@ -925,7 +926,7 @@ test('answers hidden by deselected routes or earlier choices are not assessed or
 
   // Stored answers only write each object's own fields.
   const minimal: GermanyDraft = {
-    ...createGermanyDraft(),
+    ...createGermanyDraft(today()),
     simulationDate: '2026-11-23',
     completed: true,
     step: 5,
@@ -1032,7 +1033,7 @@ test('What-if validates facts against the new date and each knob changes only it
 
   // Blue Card months keep the itemised employment, so the job check is unchanged.
   const blue: GermanyDraft = {
-    ...createGermanyDraft(),
+    ...createGermanyDraft(today()),
     completed: true,
     step: 3,
     simulationDate: '2026-11-23',
@@ -1226,7 +1227,7 @@ test('a German share link keeps the local draft, and result, edit and comparison
     setItem: (key: string, json: string) => storage.set(key, json),
   });
   const local: GermanyDraft = {
-    ...createGermanyDraft(),
+    ...createGermanyDraft(today()),
     simulationDate: '2026-10-01',
     routes: ['R07'],
   };
@@ -1544,7 +1545,7 @@ test('the per-document review cannot be confirmed empty, which would mark every 
       <LocaleContext value={{ locale: 'zh-CN', setLocale: () => {} }}>
         {GermanySimulatePage().props.children({
           draft: {
-            ...createGermanyDraft(),
+            ...createGermanyDraft(today()),
             routes: ['R01'],
             step: 1,
             ...draft,
@@ -1740,7 +1741,7 @@ test('same-named application dates, months and § 9b period options use their ow
     renderToStaticMarkup(
       <LocaleContext value={{ locale, setLocale: () => {} }}>
         {GermanySimulatePage().props.children({
-          draft: { ...createGermanyDraft(), ...draft } as GermanyDraft,
+          draft: { ...createGermanyDraft(today()), ...draft } as GermanyDraft,
           errors: {},
           update: () => {},
         })}

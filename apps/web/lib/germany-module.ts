@@ -19,6 +19,7 @@ import {
 } from './germany-draft';
 import { germanyPolicy } from './germany-policy';
 import { germanyWhatIf, type GermanyWhatIf } from './germany-whatif';
+import { today } from './dates';
 
 // Fees, the solemn declaration and certificate after approval, and the
 // procedural notes that do not decide a pathway are shown apart; only
@@ -72,10 +73,12 @@ export const germanyModule: CountryModule<GermanyDraft, GermanyWhatIf> = {
   id: 'de',
   version: 1,
   scenarioLinks: true,
-  createDraft: createGermanyDraft,
+  createDraft: () => createGermanyDraft(today()),
   storedAnswers: { encode: storeGermanyAnswers, decode: readGermanyAnswers },
   activeAnswers: activeGermanyAnswers,
-  restoreStoredDraft: restoreStoredGermanyDraft,
+  // A saved draft that a share link would reject starts over.
+  restoreStoredDraft: (draft, forResult) =>
+    restoreStoredGermanyDraft(draft, forResult) ?? createGermanyDraft(today()),
   validateStep: validateGermanyStep,
   decodeDraft: decodeGermanyDraft,
   incompleteResultMessage(_draft, locale) {
