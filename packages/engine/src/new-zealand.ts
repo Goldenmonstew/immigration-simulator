@@ -135,13 +135,16 @@ export type NzResult = PilotResult<NzPathwayId>;
  * time requirements alone are met, whatever the other requirements: days on
  * the visa, since the first resident day and in each part for a permanent
  * resident visa (RV2.5, RV2.5.1), and presence for citizenship (s8(2)(b)).
+ * `prvTaxDate` counts the parts at the tax residence route's days (RV2.5.5).
  * `prvHeldDate` is the first date on which the days on the visa and since the
  * first resident day alone are met (RV2.5(a)(i), (b)), for commitment shown
- * another way. None is given past an expiry of the resident visa (PD-088).
+ * by investment or a business. None is given past an expiry of the resident
+ * visa (PD-088).
  */
 export interface NzTimeline {
   result: NzResult;
   prvTimeDate?: IsoDate;
+  prvTaxDate?: IsoDate;
   prvHeldDate?: IsoDate;
   citizenshipTimeDate?: IsoDate;
 }
@@ -266,6 +269,7 @@ export function newZealandTimeline(
   const pathways: NzPathway[] = [];
   const hasPrv = !!prv && prv <= sim;
   let prvTimeDate: IsoDate | undefined;
+  let prvTaxDate: IsoDate | undefined;
   let prvHeldDate: IsoDate | undefined;
   let citizenshipTimeDate: IsoDate | undefined;
 
@@ -442,6 +446,7 @@ export function newZealandTimeline(
       const tax = firstDate(ok(v.prvTaxPortionDays.value));
       const stuck = blocked(earliest);
       if (!stuck) prvTimeDate = earliest;
+      if (!blocked(tax)) prvTaxDate = tax;
       const held = firstDate((d) => d >= heldFrom && d >= firstDayFrom);
       if (!blocked(held)) prvHeldDate = held;
       // Parent and Religious Worker visas carry s49(1) conditions that must
@@ -770,6 +775,7 @@ export function newZealandTimeline(
   return {
     result: { policyAsOf: nz.asOf, pathways },
     prvTimeDate,
+    prvTaxDate,
     prvHeldDate,
     citizenshipTimeDate,
   };

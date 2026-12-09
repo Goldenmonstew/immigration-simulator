@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { addDays } from '../src/dates';
 import {
   evaluateNewZealand,
   type NzRequest,
@@ -2231,6 +2232,71 @@ describe('the date the time requirements alone are met', () => {
     expect(
       prv({}, { ...away, simulationDate: standard.timeEarliestDate }).status,
     ).toBe('MET');
+  });
+
+  // Resident since 2025-06-01, 730 days on the visa from 2027-06-01, with a
+  // trip entered from tomorrow.
+  const mid: Partial<NzFullRequest> = {
+    simulationDate: '2026-12-09',
+    firstArrival: '2025-06-01',
+    residentVisa: { granted: '2025-06-01', category: 'general' },
+  };
+  const metOn = (
+    pr: Prv,
+    req: Partial<NzFullRequest>,
+    simulationDate: string,
+  ) =>
+    ['NZ-P2-1', 'NZ-P2-2'].map(
+      (id) => check(prv(pr, { ...req, simulationDate }), id).status,
+    );
+
+  it('keeps the standard date when the days in each part are met today', () => {
+    // The days in each part are counted back from the application date, so
+    // the trip from tomorrow moves them (RV2.5.1).
+    const req = {
+      ...mid,
+      trips: [
+        { departed: '2026-06-01', returned: '2026-07-31' },
+        { departed: '2026-12-10', returned: '2027-05-20' },
+      ],
+    };
+    const path = prv({ conditions: 'outstanding' }, req);
+    expect(check(path, 'NZ-P2-1').status).toBe('NOT_MET');
+    expect(check(path, 'NZ-P2-2').status).toBe('MET');
+    expect(metOn({}, req, '2027-06-01')[1]).not.toBe('MET');
+    const date = path.timeEarliestDate!;
+    expect(date > '2027-06-01').toBe(true);
+    expect(prv({}, { ...req, simulationDate: date }).earliestDate).toBe(date);
+    expect(metOn({}, req, date)).toEqual(['MET', 'MET']);
+  });
+
+  it('counts the parts at the tax route’s days when tax residence shows commitment', () => {
+    const tax: Prv = {
+      otherCommitments: ['tax'],
+      taxResidenceConfirmedForWholePeriod: true,
+      treatyResidentElsewhere: false,
+    };
+    const req = {
+      ...mid,
+      trips: [
+        { departed: '2025-08-01', returned: '2026-04-01' },
+        { departed: '2026-06-01', returned: '2026-12-01' },
+        { departed: '2026-12-10', returned: '2027-05-20' },
+      ],
+    };
+    const path = prv({ ...tax, conditions: 'outstanding' }, req);
+    expect(check(path, 'NZ-P2-1').status).toBe('NOT_MET');
+    expect(check(path, 'NZ-P2-2').status).toBe('MET');
+    // Under the tax route's days only after the trip.
+    expect(metOn(tax, req, '2027-06-01')).toEqual(['MET', 'NOT_MET']);
+    const date = path.timeEarliestDate!;
+    expect(date > '2027-06-01').toBe(true);
+    expect(metOn(tax, req, addDays(date, -1))).toEqual(['MET', 'NOT_MET']);
+    expect(metOn(tax, req, date)).toEqual(['MET', 'MET']);
+    // The ordinary days come later still.
+    expect(
+      prv({ conditions: 'outstanding' }, req).timeEarliestDate! > date,
+    ).toBe(true);
   });
 
   it('is not given without the standard projection', () => {

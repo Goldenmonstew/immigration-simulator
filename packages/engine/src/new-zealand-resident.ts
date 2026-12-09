@@ -1010,23 +1010,28 @@ function commitmentMet(
   counts: CommitmentCounts | undefined,
   legacyDaysMet?: boolean,
   answeredOn = on,
+  // Only these ways, leaving out the days in each part (the projected dates
+  // count those).
+  only?: readonly string[],
 ) {
   const inWindow = <K extends keyof typeof nzPrvWindowEnds>(key: K) =>
     nzWindowMatches(pr[nzPrvWindowEnds[key]], on, answeredOn)
       ? pr[key]
       : undefined;
-  const ordinary =
-    legacyDaysMet ??
-    all(
-      atLeast(counts?.[0], time.prvPortionDays.value),
-      atLeast(counts?.[1], time.prvPortionDays.value),
-    );
+  const ordinary = only
+    ? false
+    : (legacyDaysMet ??
+      all(
+        atLeast(counts?.[0], time.prvPortionDays.value),
+        atLeast(counts?.[1], time.prvPortionDays.value),
+      ));
   const alternatives = pr.otherCommitments?.map((method) => {
+    if (only && !only.includes(method)) return false;
     switch (method) {
       case 'tax':
         return all(
-          atLeast(counts?.[0], time.prvTaxPortionDays.value),
-          atLeast(counts?.[1], time.prvTaxPortionDays.value),
+          only ? true : atLeast(counts?.[0], time.prvTaxPortionDays.value),
+          only ? true : atLeast(counts?.[1], time.prvTaxPortionDays.value),
           inWindow('taxResidenceConfirmedForWholePeriod'),
           not(inWindow('treatyResidentElsewhere')),
         );
@@ -1468,7 +1473,7 @@ function assessPrv(
   );
   return {
     path: explainTripConflict(ctx, record, path),
-    timeDate: prvTimeDateOf(ctx, answers, record, projection, path),
+    timeDate: prvTimeDateOf(ctx, answers, record, projection, path, answeredOn),
   };
 }
 
@@ -2255,15 +2260,19 @@ function standardProjection(ctx: NzContext, record: ResidentRecord) {
 
 // Only the standard projection (RV2.5, RV2.5.1) gives a date for the time
 // requirements alone: investors, linked applicants, residents on arrival from
-// Australia and an expired visa have none. With commitment already shown
-// another way (RV2.5.5–RV2.5.20), only the days on the visa and since the
-// first resident day remain (RV2.5(a)(i), (b)).
+// Australia and an expired visa have none. With commitment shown by
+// investment or a business (RV2.5.10–RV2.5.15), only the days on the visa and
+// since the first resident day remain (RV2.5(a)(i), (b)); confirmed tax
+// residence counts the parts at its own days (RV2.5.5). The days in each part
+// are counted back from the application date, so a base or the ordinary days
+// met today still take the standard date.
 function prvTimeDateOf(
   ctx: NzContext,
   answers: NzResidentAnswers,
   record: ResidentRecord,
   projection: NzTimeline | undefined,
   path: CountryPathway,
+  answeredOn = ctx.date,
 ) {
   const pr = answers.prv ?? {};
   if (
@@ -2278,9 +2287,22 @@ function prvTimeDateOf(
   const shown = status('NZ-P2-2');
   if (!held || !shown) return undefined;
   if (held === 'MET' && shown === 'MET') return ctx.date;
-  return shown === 'MET'
+  const shownBy = (ways: string[]) =>
+    shown === 'MET' &&
+    commitmentMet(
+      pr,
+      record.first,
+      ctx.date,
+      undefined,
+      undefined,
+      answeredOn,
+      ways,
+    ) === true;
+  return shownBy(['investment', 'business', 'legacy-investment'])
     ? projection?.prvHeldDate
-    : projection?.prvTimeDate;
+    : shownBy(['tax'])
+      ? projection?.prvTaxDate
+      : projection?.prvTimeDate;
 }
 
 // A pathway that other requirements keep from a date also shows the later
