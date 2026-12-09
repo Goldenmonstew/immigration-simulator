@@ -1180,17 +1180,18 @@ test('the nomination list is confirmed empty, filled by stream and cleared back'
   ).toBe('UNKNOWN');
   // An approved nomination reads as approved, not as the English test option.
   for (const locale of ['zh-CN', 'en'] as const) {
-    const status = find(
-      questions(base, 2, locale),
-      `${id}-AU-186-TRT-status`,
-    );
+    const status = find(questions(base, 2, locale), `${id}-AU-186-TRT-status`);
     expect(
       status && 'options' in status
         ? status.options?.find(({ value }) => value === 'approved')?.label
         : undefined,
     ).toBe(t('au.option.nomination-approved', locale));
     const english = find(
-      questions({ ...base, english: { test: {} } }, 1, locale),
+      questions(
+        { ...base, english: { test: {} } } as never as AustraliaDraft,
+        1,
+        locale,
+      ),
       'au-english-test-format',
     );
     expect(
