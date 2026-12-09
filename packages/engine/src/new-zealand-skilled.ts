@@ -1,4 +1,4 @@
-import { nzSkilledParameters as v } from '@uk-immigration/policy-data';
+import { nzSkilledParameters as v } from '@uk-immigration/policy-data/new-zealand';
 import { addDays, addMonths } from './dates';
 import type { CountryPathway } from './country-result';
 import {

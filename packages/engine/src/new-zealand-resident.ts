@@ -1,8 +1,8 @@
+import type { SourceRef } from '@uk-immigration/policy-data';
 import {
   newZealand2026_11,
   nzResidentParameters as p,
-  type SourceRef,
-} from '@uk-immigration/policy-data';
+} from '@uk-immigration/policy-data/new-zealand';
 import type { CountryCheck, CountryPathway } from './country-result';
 import { addDays, addMonths, addYears, daysBetween } from './dates';
 import {

@@ -1,4 +1,4 @@
-import { newZealand2026_11 as nz } from '@uk-immigration/policy-data';
+import { newZealand2026_11 as nz } from '@uk-immigration/policy-data/new-zealand';
 import { addDays, addYears } from './dates';
 import { Days, HORIZON_YEARS, afterYears } from './pilot';
 import type { PilotPathway, PilotResult, PilotStatus } from './pilot';
