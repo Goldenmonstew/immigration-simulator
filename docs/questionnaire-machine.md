@@ -12,6 +12,9 @@
 | 加拿大状态机 | `apps/web/lib/canada-machine.ts` 导出的 `canadaMachine` |
 | 加拿大引擎（按国家） | `@uk-immigration/engine/canada`（`packages/engine/src/canada-full/index.ts`） |
 | 加拿大参数（按国家） | `@uk-immigration/policy-data/canada`（`packages/policy-data/src/parameters/canada-2026-11.ts`） |
+| 澳大利亚状态机 | `apps/web/lib/australia-machine.ts` 导出的 `australiaMachine`（见第 9 节） |
+| 澳大利亚引擎（按国家） | `@uk-immigration/engine/australia`（`packages/engine/src/australia-index.ts`） |
+| 澳大利亚参数（按国家） | `@uk-immigration/policy-data/australia`（`packages/policy-data/src/parameters/australia-2026-11.ts`） |
 | 居住期 helper | 引擎包入口导出的 `continuousRun`、`countedGracePeriod`、`replaceSuperseded`、`countsForSkilledWorker` |
 
 - 加拿大状态机的值导入只到达加拿大的引擎、参数、词典（`i18n/countries/canada*.ts`、`i18n/machine.ts`）与几个共享纯模块（`lib/dates.ts`、`lib/source-link.ts`、`lib/sources.ts`、`lib/source-pages.ts`、`lib/machine.ts`），不经 `lib/questionnaire.ts`、`i18n/index.ts`、what-if 或 React。`apps/web/test/canada-machine.test.ts` 第一项测试沿值导入核对这张清单；新增依赖要在测试里显式列出。
@@ -226,3 +229,125 @@ decodeStoredDraft(value, today) // → { status, draft?, dropped }
 - 字段类型不够用时在 `machine.ts` 扩展，不要在国家模块里自定义渲染约定。
 - 规则集元数据拆到 `<国家>-rule-sets.ts`；给引擎与参数补 `/<国家>` 子路径，单独打包时只含该国与共享模块。
 - 结果里的日期逐个给出类型和回写判断，阻断项按国家显式列出。
+
+## 9. 澳大利亚（任务 210）
+
+`australiaMachine` 满足 `QuestionnaireMachine<AustraliaDraft, AuFullPathId>`，`country: 'au'`，草稿格式版本 `1`。网页 `australiaModule` 的新建草稿与结果加工调用它，问卷页 `app/australia/simulate` 按 `steps`、`getQuestions` 渲染，编辑都经 `applyEdit`。
+
+- 值导入只到达澳大利亚引擎与参数的子路径、`lib/{australia-machine,australia-draft,australia-fields,australia-rule-sets,machine,dates,source-link,sources,source-pages}.ts`、`i18n/countries/australia*.ts` 与 `i18n/machine.ts`；`apps/web/test/australia-machine.test.ts` 第一项测试核对这张清单。以 `@uk-immigration/engine/australia` 为入口单独打包时只含 7 个澳大利亚引擎模块、澳大利亚参数和 `dates`、`pilot`、`rule`。
+- 规则集元数据在 `lib/australia-rule-sets.ts`（一栏，`au.current-law-2026-11`，`CURRENT_LAW`）。
+
+### 9.1 草稿与范围
+
+草稿是扁平对象，答案就是引擎请求的键（`AuFullRequest` 去掉 `locale` 与 `pathways`），另有 `version`、`step`、`completed`，以及网页对比页才有的 `noTrips`、`visitorEvidenceFrom`：
+
+```json
+{
+  "version": 1,
+  "step": 0,
+  "completed": false,
+  "simulationDate": "2026-12-09",
+  "scope": ["AU-189-PT", "AU-190"],
+  "visas": [{ "subclass": "491", "from": "2023-12-01" }],
+  "skills": { "invitations": { "AU-190": "awaiting" } }
+}
+```
+
+可作 `scope` 的值（`scopes(locale)` 给出中英文名称）：
+
+| 值 | 名称 |
+|---|---|
+| `AU-186-TRT` | 雇主担保永久居留（186 临时居留过渡） |
+| `AU-186-DE` | 雇主担保永久居留（186 直接申请） |
+| `AU-189-PT` | 独立技术移民（189 打分类） |
+| `AU-190` | 州或领地提名技术移民（190） |
+| `AU-191` | 偏远地区永久居留（191 临时签证转永居） |
+| `AU-189-HK` | 独立技术移民（189 香港类别） |
+| `AU-191-HK` | 偏远地区永久居留（191 香港类别） |
+| `AU-PARTNER` | 配偶移民（820 → 801 或 309 → 100） |
+| `AU-858` | 国家创新签证（858） |
+| `AU-RRV` | 居民返程签证（155 或 157） |
+| `AU-CITIZENSHIP` | 授予澳大利亚公民身份 |
+
+推荐的 App 模板：
+
+| 模板 | `scope` |
+|---|---|
+| 雇主担保 186 TRT | `['AU-186-TRT']` |
+| 191 | `['AU-191']` |
+| 配偶 820/801 | `['AU-PARTNER']` |
+| 技术移民 189/190 | `['AU-189-PT', 'AU-190']` |
+| 入籍 | `['AU-CITIZENSHIP']` |
+
+191 不带 191 香港类别：两者的前置签证不同（491/494 与香港特区或 BN(O) 护照加 457/482/485），适用人群不重叠。香港护照持有人可另建 `['AU-189-HK', 'AU-191-HK']`。
+
+- `createDraft({ today, scope })`：范围是非空、无重复的路径子集，按上表顺序保存；无效或为空时抛错。新草稿的评估日期就是 `today`。
+- 有范围的草稿不问 `au-pathway`，评估集合就是范围（引擎请求的 `pathways`）。步骤、分段、题目、校验、规范化答案与结果都按范围裁剪：一个字段只在范围内至少一条路径读它时显示。"字段 → 读它的路径"对照表是 `lib/australia-fields.ts` 的 `australiaFieldPathways`，键为不带行号的答案路径，没列的子字段随所在记录或组。对照按网页的读法整理：网页一条路径的草稿保留它所显示步骤的全部答案，所以第 2–5 步只列这一步对应的路径。几处要注意：
+  - 居民返程签证读配偶记录里的两项：没有逐签证证据、一般 8503 题未答时，引擎用 `partner.noFurtherStay` 代替，`partnerApplication.lodged` 决定是否同一递交日（`australia-check.ts` 的 `withNoFurtherStay`）。所以 `['AU-RRV']` 的第 5 步显示这两题。
+  - 186 TRT 与直接申请都显示两类提名：提名清单里有任一记录时，没列的类别按"没有提名"处理。
+  - 190 不读 `section48History`（SN 类列在 reg 2.12，境内递交不受 s 48 限制）。
+- 没有范围的草稿就是网页草稿：第 0 步可选单条路径或全部，步骤按所选路径裁剪，步骤内不裁剪。网页不会产生带范围的草稿；分享链接与网页本机草稿用严格读取（`decodeAustraliaDraft`），不保留 `scope`。
+
+多条路径的范围：
+
+- 显示的步骤、分段与字段是各路径的并集；访客签证每行显示哪些证据题，按范围内各路径的递交日与豁免范围取并集（不带范围、评估全部路径时仍只用 858 与配偶两个上下文）；一般 8503 题在范围含配偶以外的签证路径时显示，只有配偶时按配偶递交日的规则判断。
+- 评估时引擎请求带 `pathways: scope`。每条路径的结果与它单独作范围时逐字节相同；满期日复核只评当条路径。
+
+### 9.2 题目 ID
+
+与网页表单元素 ID 相同：`au-` 加答案路径，以 `-` 连接。顶层答案 `au-<字段>`（如 `au-firstArrival`、`au-visas-0-subclass`），记录内 `au-<记录>-<字段>`（如 `au-fees-additionalAdults`、`au-skills-invitations-AU-190-issued`），成绩 `au-english-test-components-<0–3>`（听、读、写、说），财年 `au-regional-assessmentYears-<i>`。
+
+- 第 5 步重复显示的 820 历史签证证据（同一份 `visas`，按原合并递交日读）用 `au-partnerHistory-visas-<i>-<字段>`，不与第 0 步的 `au-visas-<i>-<字段>` 冲突；编辑写回同一份 `visas`。
+- 186 提名清单 `au-employer-nominations`，两类提名 `au-employer-nominations-AU-186-TRT`、`au-employer-nominations-AU-186-DE`。
+- 网页对比页带来的"没有离境记录"假设 `au-noTrips`（只在草稿有 `noTrips` 时显示）。
+
+### 9.3 字段类型扩展
+
+`machine.ts` 增量加了两个可选字段；其余用现有类型表达。
+
+| 情形 | 题目 JSON | 编辑 |
+|---|---|---|
+| 可"确认没有"的日期（引擎值 `null`）与带状态的日期（日期或 `none`/`never`/`ongoing`） | `type: 'date'`，新增 `alternatives: Option[]`；`value` 是日期或其中一个选项值，例如 `{ "type": "date", "value": "none", "alternatives": [{ "value": "none", "label": "确认无此记录（或不符合该项期间）" }] }` | `set` 选项值即选它（可"确认没有"的日期存 `null`，带状态的日期存该值），`set` 日期字符串即填日期，`null` 或空串清空。选了选项时 `state` 为 `answered` |
+| 可确认为空的记录（186 提名清单） | `type: 'group'`，新增 `canConfirmNone: true`；`state` 为 `none`（已确认没有提名）、`answered`（有任一类提名记录）或 `unanswered` | `confirmNone` `true` 写入空清单，`false` 清空；清单里已有记录时不接受 |
+| 带字面答案的组（英语学历、考试、邀请、入籍考试、最近刑期等） | `type: 'group'`，`options` 是字面答案加 `details`（"填写具体情况"），选 `details` 时才有 `children` | `switchGroup` 选项值；再次选 `details` 保留已填详情；`null` 清空 |
+| 成绩四元组 | `type: 'set'`，4 个 `number` 子题 | 对子题 `set`；四项都清空即未答 |
+| 财年列表 | `type: 'list'`，行是 `number`（`integer`，`min` 1900，`max` 2100），空行值为空 | `addRow` 加空行，对行 `set`，`removeRow`；`confirmNone` |
+| 评估范围 `au-pathway` | `type: 'choice'`，第一个选项值为空串，名称是"同时评估全部 11 条路径" | 选空串即清空（评估全部） |
+| 对比页假设 `au-noTrips` | `type: 'multiChoice'`，只有一个选项 `yes` | `set` `['yes']` 或 `[]`；`null` 撤回假设 |
+
+删掉列表最后一行时回到未答，不是"确认没有"；清空组或记录的最后一项时去掉空记录。
+
+### 9.4 校验
+
+`validateStep` 用网页同一份校验（`checkAustraliaStep`）：必填、日期有效、非负数与整数、财年为四位年份、结束日不早于开始日、出生与首次入境、出境不早于首次入境等。有范围的草稿只查范围显示的字段：例如 `['AU-RRV']` 不查出生日期，配偶合并申请只查递交日。草稿不显示的步骤没有错误。
+
+### 9.5 结果与日期
+
+`run` 只含范围（或网页所选路径）内的路径。`resultNotes` 是 `au.result.timing` 的说明。检查项的 `kind` 同网页：费用 `budget`，入籍宣誓 `afterApproval`，返程签证的几种依据 `alternative`，时间检查项 `time`，其余 `requirement`。
+
+引擎给每条路径补了只按时间条件的状态（`timeStatus`、`timeEarliestDate`）。时间检查项就是 `kind: 'time'` 的项：`<路径>-time-*`、`AU-CIT-time-*`、`AU-PARTNER-time`、`AU-regional-lock`。全部满足为 `MET`（不给日期），有待确认时不给，有不满足且都能给出满期日时为 `FUTURE`（取最晚者），其余为 `NOT_MET`；只在与路径状态或日期不同时给出。
+
+| 路径 | 日期 | 类型 | 回写 |
+|---|---|---|---|
+| 全部 11 条 | 路径 `MET` 或 `FUTURE` 时的 `earliestDate`："预计满足评估条件的日期"，递交时和决定时的已评估条件都满足，不是可递交日 | `requirementsMet` | 是 |
+| `AU-186-TRT` | 持 457/482（含相关过桥签证）与担保全职受雇的年限、递交时持签（`AU-186-TRT-time-*`，SRC-200 186.226–186.227） | `timeOnly` | 按那一天核对通用阻断项与 `AU-186-TRT-primary-visa`（SRC-064 Eligibility → Have this visa）、`AU-186-TRT-age`（SRC-203 ss 5–6） |
+| `AU-186-DE`、`AU-189-PT`、`AU-190`、`AU-858` | 前置偏远地区签证锁定期满日（`AU-regional-lock`，SRC-200 186.232A、189.224A、190.215A、858.213） | `timeOnly` | 通用阻断项与各自的 `-age`：`AU-186-DE-age`（SRC-203 ss 5–6）、`AU-189-PT-age`（SRC-200 vol 1 Sch 1 item 1137(4B)）、`AU-190-age`（item 1138(4)）；858 只有通用阻断项 |
+| `AU-191` | 持当前 491/494 满 3 年（`AU-191-time-held`，SRC-200 Sch 1 item 1139(3)(c)） | `timeOnly` | 通用阻断项与 `AU-stream-open`（item 1139(3)(ba)）、`AU-prior-visa-compliance`（191.221(1)）、`AU-191-regional-activity`（191.221(2)–(3)，Sch 8 condition 8579）、`AU-191-change-notice`（191.221(1)，condition 8578）、`AU-191-evidence`（191.221(1)，conditions 8580–8581） |
+| `AU-189-HK`、`AU-191-HK` | 持签、连续通常居住（191 香港类别另有只在指定地区）满期（`AU-189-HK-time-*`、`AU-191-HK-time-*`，SRC-200 items 1137(4L)(e)、1139(3)(ca)，189.242，191.231(2)、191.232） | `timeOnly` | 通用阻断项与 `AU-stream-open`（items 1137(4L)(b)、1139(3)(bb)(i)）、`AU-prior-visa-compliance`（189.241、191.231(1)）、`AU-HK-passport`、`AU-HK-primary-visa`（items 1137(4L)(e), (4M)、1139(3)(ca), (3A)） |
+| `AU-PARTNER` | 永久阶段等待期满日（`AU-PARTNER-time`，SRC-200 reg 1.03、801.221(2)(d)、100.221(2)(c)）；尚未合并递交时另有锁定期满日（`AU-regional-lock`，Sch 1 item 1214C(3)(h)） | `timeOnly` | 通用阻断项与 `AU-PARTNER-relationship`（regs 2.03A(2)–(5)、309.211、820.211）、`-sponsor-status`（309.211–213、820.211(2)）、`-sponsor-offences`（regs 1.20KB–1.20KD）、`-sponsorship-history`（reg 1.20J）、`-parent-visa`（reg 1.20KA）、`-humanitarian-bar`（309.212、820.211(2B)）、`-temporary-stage`（801.221、100.221）、`-continuity`（801.221(2)–(6AB)、100.221、100.226） |
+| `AU-CITIZENSHIP` | 一般居住要求满足日（`AU-CIT-time-*`，SRC-061 s 22(1)–(1B)） | `timeOnly` | `AU-CIT-pr`（SRC-061 ss 5(1)、21(2)(b)）、`-security`（s 24(4)–(4D)）、`-criminal-bars`（s 24(6)）、`-prior-cessation`（s 24(7)）、`-character`（s 21(2)(h)）、`-identity`（s 24(3)）、`-confinement`（s 22(1C), (5A)：收容期不计入居住，时间日期没有扣除它，那一天不满足时不能回写） |
+| `AU-RRV` | 不给 `timeOnly`：155 的居住天数只是几种返澳依据之一 | — | — |
+
+- 通用阻断项（路径含这些检查项时）：`AU-PIC-CHARACTER`（法定品格测试不合格，SRC-211 s 501(1), (6)–(7A)；SRC-200 Sch 4 PIC 4001）、`AU-PIC-SECURITY`（PIC 4002–4003）、`AU-PIC-INTEGRITY`（PIC 4020(1)–(4) 期限内的拒签及身份问题）、`AU-RETURN-5001`、`AU-RETURN-5002`、`AU-RETURN-5010`（Sch 5 cls 5001、5002、5010）、`AU-lodgement-s48`（SRC-069 ss 46、48；SRC-200 reg 2.12）。入籍路径没有这些检查项。
+- 不阻断：体检、警方证明、联邦债务、价值观声明、护照、递交与批签地点（含 8503）、费用与第二期费用、英语、考试、职业评估、邀请、提名、关系证据、尚未结束的财年与评税通知、宣誓。
+- 191 的变更通知与核查面谈：191.221(1) 要求实质遵守前置签证的条件（8579 除外），条件 8578、8580、8581 都在其中；确认"存在未获豁免的违反条件行为"与 `AU-prior-visa-compliance` 一样是已发生、等待也不能补正的法定不符，所以阻断；轻微违规是待确认，不阻断。
+- 阻断项用 `projectAustraliaPathway(request, id, date)` 按那一天核对（单条路径，评估日改为该日，回答日期仍为原评估日，与引擎的满期日复核同一做法）：例如入籍的严重刑期释放后两年禁期在评估日未过、到居住满足日已过时，不阻断那一天；189/190 仍在等邀请时，在锁定期满日前满 45 岁即按那一天阻断。
+
+### 9.6 本地存取
+
+`encodeStoredDraft` 给出 `{ country: 'au', draft }`。`decodeStoredDraft`：
+
+- `intact`：逐项合乎题目，且按当前版本严格读取（有范围时按范围校验）通过；保留 `scope`。
+- `migrated`：旧版无版本号的单页表单，与网页同一方法无损转换。
+- `partial`：丢弃的答案以题目为单位列在 `dropped`（类型不对、选项不存在、日期无效、列表某行不是记录、财年某行不是整数等；评估日期读不出时用 `today` 并列 `au-simulationDate`；有范围的草稿带 `pathway` 时去掉并列 `au-pathway`）。列表、财年列表或组的内容全部被丢弃时回到未答；空的提名清单仍是"确认没有"。已完成的草稿过不了现在的校验时改回未完成。
+- `unreadable`：不是澳大利亚草稿、版本不认识、范围无效（空、有重复或不认识的路径），没有恢复任何内容。
