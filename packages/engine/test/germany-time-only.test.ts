@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import {
   addDays,
+  evaluateGermany,
   evaluateGermanyFull,
   type CountryPathway,
   type DeFullRequest,
@@ -281,6 +282,7 @@ describe('German time conditions alone', () => {
       const settled = run(route, req);
       expect(settled).toMatchObject({ status: 'FUTURE', earliestDate: date });
       expect(timeOf(settled)).toEqual(none);
+      expect(settled.assumptions).not.toEqual([]);
       for (const open of [unmet(req), unconfirmed(req)]) {
         const path = run(route, open);
         expect(path.status).toBe('NOT_MET');
@@ -289,6 +291,8 @@ describe('German time conditions alone', () => {
           timeStatus: 'FUTURE',
           timeEarliestDate: date,
         });
+        // The date rests on the same assumptions as the FUTURE route's.
+        expect(path.assumptions).toEqual(settled.assumptions);
       }
     },
   );
@@ -323,6 +327,9 @@ describe('German time conditions alone', () => {
       const open = run(route, unconfirmed(req));
       expect(open.status).toBe('UNKNOWN');
       expect(timeOf(open)).toEqual({ timeStatus: 'MET' });
+      // Nothing is projected, so there is nothing to assume.
+      expect(failed.assumptions).toEqual([]);
+      expect(open.assumptions).toEqual([]);
     },
   );
 
@@ -562,7 +569,16 @@ describe('time conditions assessed by a special period, tier or version', () => 
         timeStatus: 'FUTURE',
         timeEarliestDate: '2027-05-01',
       });
+      // The date's basis: the confirmed start and no interruption after it.
+      expect(path.assumptions).toEqual([
+        expect.stringMatching(/已确认的计入起点.*§ 12b Abs\. 1 Satz 1 StAG/),
+      ]);
     }
+    expect(
+      run('R07', { ...swiss('2022-05-01'), locale: 'en' }).assumptions,
+    ).toEqual([
+      expect.stringMatching(/confirmed start of counted residence.*§ 12b/),
+    ]);
     expect(timeOf(run('R07', unmet(swiss('2021-11-23'))))).toEqual({
       timeStatus: 'MET',
     });
@@ -742,6 +758,143 @@ describe('a planned absence before the anniversary of a confirmed § 10 period',
     expect(timeOf(conflict())).toEqual(anniversary);
     expect(timeOf(conflict(longTrip))).toEqual(none);
     expect(timeOf(conflict(shortTrip))).toEqual(anniversary);
+  });
+});
+
+// A payslip a month: 20 of 21 months confirmed, the 21st closes on
+// 2026-11-30 (germany-mobility.test.ts).
+const payroll: DeFullRequest = {
+  ...others.R03('2024-08-01'),
+  blueCardEmploymentMonths: undefined,
+  mobility: {
+    blueCard: {
+      ...blueCard,
+      employment: [
+        {
+          firstMonth: '2025-02',
+          startedOn: '2025-02-15',
+          lastMonth: '2026-10',
+          payBand: 'standard',
+          countableAnnualGross: 51000,
+          qualifyingWork: true,
+          pensionForSameMonths: true,
+        },
+      ],
+    },
+  },
+};
+
+describe('assumptions behind a projected date', () => {
+  test('a FUTURE route keeps the timeline assumptions', () => {
+    const path = run('R01', others.R01('2022-05-01'));
+    const timeline = evaluateGermany({
+      simulationDate: day,
+      firstEntry: '2022-05-01',
+      permits: [{ kind: 'other', from: '2022-05-01' }],
+      trips: [],
+      settlementRoute: 'general',
+      naturalisationRoute: 'general',
+      contributionMonths: 60,
+    }).pathways.find((p) => p.id === 'DE-SETTLEMENT')!;
+    expect(path.status).toBe('FUTURE');
+    expect(path.assumptions).toEqual(timeline.assumptions);
+  });
+
+  test('the Blue Card payroll sentence goes with the time date too', () => {
+    const settled = run('R03', payroll);
+    expect(settled).toMatchObject({
+      status: 'FUTURE',
+      earliestDate: '2026-12-01',
+    });
+    expect(settled.assumptions.at(-1)).toContain('按月填报时');
+    const path = run('R03', unmet(payroll));
+    expect(timeOf(path)).toEqual({
+      timeStatus: 'FUTURE',
+      timeEarliestDate: '2026-12-01',
+    });
+    expect(path.assumptions).toEqual(settled.assumptions);
+  });
+});
+
+describe('an unanswered question taken as the longer period', () => {
+  const longer = expect.stringContaining('回答后日期可能提前');
+
+  test('R02 training or a degree in Germany', () => {
+    // A year and a half of skilled permits: two years after German training,
+    // three without.
+    const skilled = (trainedInGermany?: boolean) => ({
+      ...others.R02('2025-05-01'),
+      trainedInGermany,
+    });
+    const open = run('R02', skilled());
+    expect(open).toMatchObject({
+      status: 'FUTURE',
+      earliestDate: '2028-05-01',
+    });
+    expect(open.assumptions.at(-1)).toEqual(
+      expect.stringContaining('未回答是否在德国完成职业培训或学业'),
+    );
+    const path = run('R02', unmet(skilled()));
+    expect(timeOf(path)).toEqual({
+      timeStatus: 'FUTURE',
+      timeEarliestDate: '2028-05-01',
+    });
+    expect(path.assumptions).toEqual(open.assumptions);
+    expect(
+      run('R02', { ...skilled(), locale: 'en' }).assumptions.at(-1),
+    ).toContain('answering may bring the date forward');
+    for (const [answer, date] of [
+      [false, '2028-05-01'],
+      [true, '2027-05-01'],
+    ] as const) {
+      const answered = run('R02', skilled(answer));
+      expect(answered).toMatchObject({ status: 'FUTURE', earliestDate: date });
+      expect(answered.assumptions).not.toContainEqual(longer);
+    }
+    // Two years and a half: the readings disagree today, so no date at all.
+    const both = run(
+      'R02',
+      unmet({ ...others.R02('2024-05-01'), trainedInGermany: undefined }),
+    );
+    expect(timeOf(both)).toEqual(none);
+    expect(both.assumptions).toEqual([]);
+  });
+
+  test('R03 Blue Card tier without B1 evidence', () => {
+    const open = (months: number): DeFullRequest => ({
+      ...others.R03('2024-08-01'),
+      blueCardEmploymentMonths: months,
+      mobility: {
+        blueCard: {
+          ...blueCard,
+          fastTrack: undefined,
+          language: undefined,
+          languageWaiverAcceptedForTier: true,
+        },
+      },
+    });
+    const path = run('R03', open(18));
+    expect(path).toMatchObject({
+      status: 'FUTURE',
+      earliestDate: '2027-08-23',
+    });
+    expect(path.assumptions.at(-1)).toEqual(
+      expect.stringContaining('未确定蓝卡的德语档位'),
+    );
+    expect(run('R03', unmet(open(18))).assumptions).toEqual(path.assumptions);
+    expect(
+      run('R03', { ...open(18), locale: 'en' }).assumptions.at(-1),
+    ).toContain('answering may bring the date forward');
+    const b1 = run('R03', others.R03('2024-08-01'));
+    expect(b1).toMatchObject({ status: 'FUTURE', earliestDate: '2027-02-23' });
+    expect(b1.assumptions).not.toContainEqual(longer);
+    // 24 months meet the B1 tier only, so the months are open: no date.
+    const between = run('R03', unmet(open(24)));
+    expect(between.checks.find((c) => c.id === 'DE-C19-months')?.status).toBe(
+      'UNKNOWN',
+    );
+    expect(timeOf(between)).toEqual(none);
+    expect(between.assumptions).toEqual([]);
   });
 });
 
