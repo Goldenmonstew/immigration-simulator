@@ -1643,9 +1643,7 @@ test('only the partner 8503 fallback makes a pathway differ from itself alone', 
     expect(
       withOther.checks.filter(({ id }) => id !== 'AU-lodgement-location'),
       other,
-    ).toEqual(
-      alone.checks.filter(({ id }) => id !== 'AU-lodgement-location'),
-    );
+    ).toEqual(alone.checks.filter(({ id }) => id !== 'AU-lodgement-location'));
     // Without the fallback the pathway is the same byte for byte: the general
     // answer given, or the combined lodgement on another day.
     for (const draft of [
@@ -2205,16 +2203,64 @@ test.each(
           ).columns[0].pathways[0],
         ),
       );
-    // Hidden answers can be anything: the scoped result stays the same.
-    const varied = answerLeaves.reduce<AustraliaDraft>(
-      (draft, { path, values }) =>
-        australiaFieldShown(scope, path)
-          ? draft
-          : setAt(draft, path, values.at(-1)),
-      scoped,
+  },
+);
+
+// The same for a scope of several pathways: on a web draft for every pathway,
+// which keeps every answer, assessed for the scope's pathways only, no answer
+// the scope hides changes any of their results.
+const unscoped = (draft: AustraliaDraft) => ({
+  ...draft,
+  scope: undefined,
+  pathway: undefined,
+});
+const requestFor = (draft: AustraliaDraft, scope: AuFullPathId[]) => ({
+  ...australiaRequest(unscoped(draft), 'en'),
+  pathways: scope,
+});
+test.each(
+  (
+    [
+      ['AU-189-PT', 'AU-190'],
+      ['AU-186-TRT', 'AU-PARTNER'],
+    ] as AuFullPathId[][]
+  ).flatMap((scope) =>
+    baseDrafts.flatMap(([name, draft]) =>
+      // One test per step that hides answers, to keep each one short.
+      [
+        ...new Set(
+          answerLeaves
+            .filter(({ path }) => !australiaFieldShown(scope, path))
+            .map(({ step }) => step),
+        ),
+      ].map((step) => [scope.join(' + '), name, step, scope, draft] as const),
+    ),
+  ),
+)(
+  'answers hidden from a %s draft never change its results (%s, step %i)',
+  (_, __, step, scope, base) => {
+    const expected = JSON.stringify(
+      evaluateAustraliaFull(requestFor(base, scope)),
     );
-    expect(JSON.stringify(machine.run(varied, 'en', today))).toBe(
-      JSON.stringify(machine.run(scoped, 'en', today)),
-    );
+    const asked = JSON.stringify(requestFor(base, scope));
+    let varied = 0;
+    for (const leaf of answerLeaves) {
+      const { path, values } = leaf;
+      if (leaf.step !== step || australiaFieldShown(scope, path)) continue;
+      const given = JSON.stringify(valueAt(base, path));
+      const others = values.filter((value) => JSON.stringify(value) !== given);
+      for (const value of given === undefined
+        ? new Set([others[0], others.at(-1)])
+        : [others.at(given === JSON.stringify(values[0]) ? -1 : 0)]) {
+        const request = requestFor(setAt(base, path, value), scope);
+        if (JSON.stringify(request) === asked) continue;
+        varied++;
+        expect(
+          JSON.stringify(evaluateAustraliaFull(request)),
+          `${path.join('.')} = ${JSON.stringify(value)}`,
+        ).toBe(expected);
+      }
+    }
+    expect(varied).toBeGreaterThan(0);
   },
 );
