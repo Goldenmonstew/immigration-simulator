@@ -73,9 +73,7 @@ export const auFormZh = {
   'au.form.noTripsAssumed':
     '按没有离境记录评估（来自对比页的假设），上面的出境记录暂不计入。取消勾选后按所填记录评估。',
   'au.form.nominationsHint':
-    '按提名书所列类别填写。确认没有提名时可点击“确认无提名记录”；已填写其中一类提名而另一类留空时，未填类别按无提名处理。',
-  'au.form.noNominations': '确认无 186 雇主提名记录',
-  'au.form.resetNominations': '提名情况改为未确认',
+    '按提名书所列类别填写。没有任何提名记录时可点击“确认无记录”；已填写其中一类提名而另一类留空时，未填类别按无提名处理。',
 
   'au.section.english': '英语语言证据（护照、学历与考试）',
   'au.section.fees': '申请人家庭、雇主与入籍费用',
@@ -692,9 +690,7 @@ export const auFormEn: Record<keyof typeof auFormZh, string> = {
   'au.form.noTripsAssumed':
     'Assess as if there were no trips (an assumption from the comparison page); the trips above are not counted. Untick to use them.',
   'au.form.nominationsHint':
-    'Enter nominations by the stream named in the nomination. Click “Confirm no 186 nominations” if none exist; if one stream is filled and the other is left blank, the blank stream is treated as having no nomination.',
-  'au.form.noNominations': 'Confirm no 186 nominations',
-  'au.form.resetNominations': 'Reset nomination status to unconfirmed',
+    'Enter nominations by the stream named in the nomination. Click “Confirm no records” if there are no nominations at all; if one stream is filled and the other is left blank, the blank stream is treated as having no nomination.',
 
   'au.section.english': 'English language evidence (passport, education, test)',
   'au.section.fees': 'Applicant family, employer and citizenship charges',

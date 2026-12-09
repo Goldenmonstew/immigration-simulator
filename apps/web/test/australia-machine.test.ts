@@ -1178,6 +1178,14 @@ test('the nomination list is confirmed empty, filled by stream and cleared back'
         ({ id }) => id === 'AU-186-TRT-nomination',
       )?.status,
   ).toBe('UNKNOWN');
+  // The section hint names the button the list shows.
+  for (const locale of ['zh-CN', 'en'] as const)
+    expect(
+      machine
+        .steps(base, locale, today)
+        .find(({ step }) => step === 2)
+        ?.sections.find(({ id }) => id === 'nominations')?.hint,
+    ).toContain(t('au.form.noRecords', locale));
 });
 
 test('partner fee confirmations and visible fee fields follow the combined lodgement', () => {
