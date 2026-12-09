@@ -323,6 +323,35 @@ test('the naturalisation template asks only for ordinary naturalisation', () => 
   });
 });
 
+test('each template runs end to end: answered, advanced through its steps and assessed for its pathways only', () => {
+  for (const scope of [settlement, naturalisation]) {
+    let draft = edit(
+      create(scope),
+      set('de-simulationDate', '2026-11-23'),
+      set('de-firstEntry', '2022-05-23'),
+      { type: 'addRow', id: 'de-permits' },
+      set('de-permits-0-from', '2022-05-23'),
+      { type: 'confirmNone', id: 'de-trips', none: true },
+    );
+    const visited: number[] = [];
+    for (let done = false; !done;) {
+      visited.push(draft.step);
+      const next = machine.advance(draft, 'en', today);
+      expect(next.errors, String(scope)).toEqual({});
+      ({ draft, done } = next);
+    }
+    expect(visited).toEqual(
+      machine.steps(draft, 'en', today).map(({ step }) => step),
+    );
+    expect(draft.completed).toBe(true);
+    const [column] = machine.run(draft, 'en', today).columns;
+    expect(column.pathways.map(({ id }) => id)).toEqual(scope);
+    for (const { dates } of column.pathways)
+      for (const { type } of dates)
+        expect(['requirementsMet', 'timeOnly']).toContain(type);
+  }
+});
+
 test('steps give titles, sections and hints, and move forward, back and to a step', () => {
   const draft: GermanyDraft = { ...create(), routes: ['R03', 'R07'] };
   const steps = machine.steps(draft, 'zh-CN', today);
