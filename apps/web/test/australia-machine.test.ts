@@ -1178,6 +1178,29 @@ test('the nomination list is confirmed empty, filled by stream and cleared back'
         ({ id }) => id === 'AU-186-TRT-nomination',
       )?.status,
   ).toBe('UNKNOWN');
+  // An approved nomination reads as approved, not as the English test option.
+  for (const locale of ['zh-CN', 'en'] as const) {
+    const status = find(
+      questions(base, 2, locale),
+      `${id}-AU-186-TRT-status`,
+    );
+    expect(
+      status && 'options' in status
+        ? status.options?.find(({ value }) => value === 'approved')?.label
+        : undefined,
+    ).toBe(t('au.option.nomination-approved', locale));
+    const english = find(
+      questions({ ...base, english: { test: {} } }, 1, locale),
+      'au-english-test-format',
+    );
+    expect(
+      english && 'options' in english
+        ? english.options?.find(({ value }) => value === 'approved')?.label
+        : undefined,
+    ).toBe(t('au.option.approved', locale));
+  }
+  expect(t('au.option.nomination-approved')).toBe('已获批准');
+  expect(t('au.option.nomination-approved', 'en')).toBe('Approved');
   // The section hint names the button the list shows.
   for (const locale of ['zh-CN', 'en'] as const)
     expect(

@@ -472,7 +472,11 @@ const assessmentGroup = group('assessment', [
 ]);
 
 export const nominationFields: AustraliaField[] = [
-  choice('status', ['pending', 'approved', 'withdrawn', 'refused']),
+  {
+    ...choice('status', ['pending', 'approved', 'withdrawn', 'refused']),
+    // The shared "approved" option is the English test sitting.
+    labels: { approved: 'nomination-approved' },
+  },
   date('lodged'),
   date('approved'),
   bool('positionAvailable'),

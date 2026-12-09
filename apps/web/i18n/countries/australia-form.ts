@@ -525,6 +525,7 @@ export const auFormZh = {
   'au.option.awaiting': '等待结果 / 等待邀请或审理中',
   'au.option.pending': '已递交，审理待决',
   'au.option.withdrawn': '已撤回',
+  'au.option.nomination-approved': '已获批准',
   'au.option.refused': '已被拒绝 / 未获认可',
   'au.option.unregulated': '该岗位在工作所在地无需法定执业牌照',
   'au.option.licensed-or-eligible': '已持有或有资格取得规定牌照/注册',
@@ -1237,6 +1238,7 @@ export const auFormEn: Record<keyof typeof auFormZh, string> = {
   'au.option.awaiting': 'Awaiting outcome / invitation / assessment',
   'au.option.pending': 'Lodged and pending decision',
   'au.option.withdrawn': 'Withdrawn',
+  'au.option.nomination-approved': 'Approved',
   'au.option.refused': 'Refused / not accepted',
   'au.option.unregulated':
     'Occupation does not require mandatory licensing where performed',
