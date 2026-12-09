@@ -2206,6 +2206,33 @@ describe('the date the time requirements alone are met', () => {
     ).toBeUndefined();
   });
 
+  it('follows only the days on the visa once commitment is shown another way', () => {
+    // A long trip this year pushes the standard route back, but investment
+    // already shows commitment (RV2.5.10), so only RV2.5(a)(i), (b) remain.
+    const away: Partial<NzFullRequest> = {
+      ...recent,
+      trips: [{ departed: '2026-01-10', returned: '2026-09-01' }],
+    };
+    const invest: Prv = {
+      otherCommitments: ['investment'],
+      qualifyingNzInvestmentNzd: 1_000_000,
+      investmentMonthsAfterGrant: 24,
+    };
+    const path = prv({ ...invest, conditions: 'outstanding' }, away);
+    expect(check(path, 'NZ-P2-2').status).toBe('MET');
+    expect(time(path)).toEqual(['NOT_MET', undefined, 'FUTURE', '2027-11-01']);
+    const on = (simulationDate: string) =>
+      check(prv(invest, { ...away, simulationDate }), 'NZ-P2-1').status;
+    expect([on('2027-10-31'), on('2027-11-01')]).toEqual(['NOT_MET', 'MET']);
+    // Without another way, the standard route keeps its later date.
+    const standard = prv({ conditions: 'outstanding' }, away);
+    expect(check(standard, 'NZ-P2-2').status).not.toBe('MET');
+    expect(standard.timeEarliestDate! > '2027-11-01').toBe(true);
+    expect(
+      prv({}, { ...away, simulationDate: standard.timeEarliestDate }).status,
+    ).toBe('MET');
+  });
+
   it('is not given without the standard projection', () => {
     for (const evidence of [
       { category: 'migrant-investor' },

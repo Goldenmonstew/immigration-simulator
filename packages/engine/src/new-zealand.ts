@@ -135,11 +135,14 @@ export type NzResult = PilotResult<NzPathwayId>;
  * time requirements alone are met, whatever the other requirements: days on
  * the visa, since the first resident day and in each part for a permanent
  * resident visa (RV2.5, RV2.5.1), and presence for citizenship (s8(2)(b)).
- * Neither is given past an expiry of the resident visa (PD-088).
+ * `prvHeldDate` is the first date on which the days on the visa and since the
+ * first resident day alone are met (RV2.5(a)(i), (b)), for commitment shown
+ * another way. None is given past an expiry of the resident visa (PD-088).
  */
 export interface NzTimeline {
   result: NzResult;
   prvTimeDate?: IsoDate;
+  prvHeldDate?: IsoDate;
   citizenshipTimeDate?: IsoDate;
 }
 
@@ -263,6 +266,7 @@ export function newZealandTimeline(
   const pathways: NzPathway[] = [];
   const hasPrv = !!prv && prv <= sim;
   let prvTimeDate: IsoDate | undefined;
+  let prvHeldDate: IsoDate | undefined;
   let citizenshipTimeDate: IsoDate | undefined;
 
   // ---------- Travel conditions ----------
@@ -438,6 +442,8 @@ export function newZealandTimeline(
       const tax = firstDate(ok(v.prvTaxPortionDays.value));
       const stuck = blocked(earliest);
       if (!stuck) prvTimeDate = earliest;
+      const held = firstDate((d) => d >= heldFrom && d >= firstDayFrom);
+      if (!blocked(held)) prvHeldDate = held;
       // Parent and Religious Worker visas carry s49(1) conditions that must
       // be met and removed first (RV2.5(d); SRC-073).
       // Conditions must be met and removed before a permanent resident visa
@@ -764,6 +770,7 @@ export function newZealandTimeline(
   return {
     result: { policyAsOf: nz.asOf, pathways },
     prvTimeDate,
+    prvHeldDate,
     citizenshipTimeDate,
   };
 }

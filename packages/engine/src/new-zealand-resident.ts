@@ -20,6 +20,7 @@ import {
   nzMixedReturnDepartures,
   nzTripAwayOn,
   type NzPathway,
+  type NzTimeline,
   type NzTrip,
 } from './new-zealand';
 import { Days, HORIZON_YEARS, afterYears } from './pilot';
@@ -2213,6 +2214,36 @@ function standardProjection(ctx: NzContext, record: ResidentRecord) {
     : undefined;
 }
 
+// Only the standard projection (RV2.5, RV2.5.1) gives a date for the time
+// requirements alone: investors, linked applicants, residents on arrival from
+// Australia and an expired visa have none. With commitment already shown
+// another way (RV2.5.5–RV2.5.20), only the days on the visa and since the
+// first resident day remain (RV2.5(a)(i), (b)).
+function prvTimeDateOf(
+  ctx: NzContext,
+  answers: NzResidentAnswers,
+  record: ResidentRecord,
+  projection: NzTimeline | undefined,
+  path: CountryPathway,
+) {
+  const pr = answers.prv ?? {};
+  if (
+    australianPrvEvidence(ctx, answers, record) !== undefined ||
+    isInvestorPrv(ctx.time, pr) ||
+    isLinkedPrv(ctx.time, pr) ||
+    record.expired !== false
+  )
+    return undefined;
+  const status = (id: string) => path.checks.find((c) => c.id === id)?.status;
+  const held = status('NZ-P2-1');
+  const shown = status('NZ-P2-2');
+  if (!held || !shown) return undefined;
+  if (held === 'MET' && shown === 'MET') return ctx.date;
+  return shown === 'MET'
+    ? projection?.prvHeldDate
+    : projection?.prvTimeDate;
+}
+
 // A pathway that other requirements keep from a date also shows the later
 // date its time requirements alone are met.
 function withTimeDate(
@@ -2239,22 +2270,7 @@ export function residentPathways(
   const australian = australianPrvEvidence(ctx, answers, record);
   const explain = (path: CountryPathway) =>
     explainTripConflict(ctx, record, path);
-  const pr = answers.prv ?? {};
-  // Only the standard projection (RV2.5, RV2.5.1) gives a date for days
-  // alone: investors, linked applicants, residents on arrival from Australia
-  // and an expired visa have none. It is the principal's own date, and none
-  // when the days are met another way (RV2.5.5–RV2.5.20).
-  const prvTimeDate =
-    australian === undefined &&
-    !isInvestorPrv(ctx.time, pr) &&
-    !isLinkedPrv(ctx.time, pr) &&
-    record.expired === false &&
-    permanent.checks.some(
-      ({ id, status }) =>
-        (id === 'NZ-P2-1' || id === 'NZ-P2-2') && status !== 'MET',
-    )
-      ? pilot?.prvTimeDate
-      : undefined;
+  const prvTimeDate = prvTimeDateOf(ctx, answers, record, pilot, permanent);
   return [
     explain(travelPath(ctx, answers, record, permanent, find('NZ-TRAVEL'))),
     withTimeDate(
