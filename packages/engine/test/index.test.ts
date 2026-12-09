@@ -45,24 +45,38 @@ test('the Canada entry reaches only Canada and shared modules', () => {
 
 test('the New Zealand entry reaches only New Zealand and shared modules', () => {
   const src = fileURLToPath(new URL('../src/', import.meta.url));
+  // The parameter file behind the policy-data subpath is followed too.
+  const subpaths: Record<string, string> = {
+    '@uk-immigration/policy-data/new-zealand': fileURLToPath(
+      new URL(
+        '../../policy-data/src/parameters/new-zealand-2026-11.ts',
+        import.meta.url,
+      ),
+    ),
+  };
   const seen = new Set<string>();
   const packages = new Set<string>();
   const visit = (file: string) => {
     if (seen.has(file)) return;
     seen.add(file);
-    const code = readFileSync(join(src, file), 'utf8');
+    const code = readFileSync(file, 'utf8');
+    // Side-effect imports are followed; a dynamic import fails.
+    expect(code, file).not.toMatch(/\bimport\s*\(/);
     for (const [, type, from] of code.matchAll(
-      /^(?:import|export)\s+(type\s+)?[^;]*?from\s+'([^']+)';/gms,
+      /^(?:import|export)\s+(type\s+)?(?:[^;]*?from\s+)?'([^']+)';/gms,
     )) {
       if (type) continue;
-      if (from.startsWith('.'))
-        visit(relative(src, join(src, dirname(file), `${from}.ts`)));
-      else packages.add(from);
+      if (from.startsWith('.')) visit(join(dirname(file), `${from}.ts`));
+      else {
+        packages.add(from);
+        if (subpaths[from]) visit(subpaths[from]);
+      }
     }
   };
-  visit('new-zealand-entry.ts');
+  visit(join(src, 'new-zealand-entry.ts'));
   expect([...packages]).toEqual(['@uk-immigration/policy-data/new-zealand']);
-  expect([...seen].sort()).toEqual([
+  expect([...seen].map((file) => relative(src, file)).sort()).toEqual([
+    '../../policy-data/src/parameters/new-zealand-2026-11.ts',
     'dates.ts',
     'new-zealand-checks.ts',
     'new-zealand-entry.ts',
