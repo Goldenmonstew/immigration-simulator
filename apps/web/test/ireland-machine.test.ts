@@ -457,6 +457,23 @@ const ltrTimelines = (): IrelandDraft =>
     },
   });
 
+// review212-1 risks 1 and 2: the principal's registration says what the
+// projected date needs; the family timelines keep the shared end date hint.
+test('LTR registration hints say what the projected date counts', () => {
+  const sections = questions(ltrTimelines());
+  const hint = (id: string) => find(sections, id)?.hint;
+  expect(hint('ie-ltr-registeredPeriods-1-to')).toBe(t('ie.hint.ltrTo', 'en'));
+  expect(hint('ie-ltr-registeredPeriods-1-evidence')).toBe(
+    t('ie.hint.grantEvidence', 'en'),
+  );
+  expect(hint('ie-ltr-registeredPeriods')).toBe(
+    t('ie.hint.registeredPeriods', 'en'),
+  );
+  expect(t('ie.hint.registeredPeriods')).toContain('结束日留空');
+  for (const timeline of ['principalQualifyingPeriods', 'dependentRegisteredPeriods'])
+    expect(hint(`ie-ltr-family-${timeline}-1-to`)).toBe(t('ie.hint.to', 'en'));
+});
+
 test('LTR dated answers name their dates and write the dates they answer', () => {
   const draft = ltrTimelines();
   const covid = 'ie-ltr-registeredPeriods-0-covidExtensionEvidence';
