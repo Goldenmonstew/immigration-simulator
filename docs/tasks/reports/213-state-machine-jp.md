@@ -4,6 +4,25 @@
 
 合入 main 的提交号：待合并后补。
 
+## 当前进度与下一步（2026-12-09 按用户要求暂停）
+
+已完成，都在本地分支 `claude/213-state-machine-jp-060561`，没有推送、没有开 PR：
+
+- 实现 7 个提交（`2a2266be`…`78896387`）。
+- Claude Opus 只读审核：第 1 轮"需要修改"，审核修正 6 个提交（`7009faf3`…`f4cceaf3`）；第 2 轮"通过"，两条建议在 `6148c451` 处理。
+- 修正后重跑新旧问卷页对照，只剩三类保留差异。
+- 全量 e2e：在当前代码的构建上 243 项全部通过。此时 origin/main 仍是 `b1b63622`，分支没有合并过 main。
+
+下一步：
+
+1. `git fetch origin && git merge origin/main`（不 rebase）。另外四国的状态机分支可能已改了 `apps/web/lib/machine.ts`、`apps/web/app/canada/simulate/fields.tsx` 与契约文档，冲突按增量保留双方。然后跑 `pnpm baselines:update`。
+2. 跑引擎全量单测：审核修正改了 `packages/engine/src/japan-full-pr.ts`（抽出并导出 `japanPrStatusValid`），之后只跑了引擎的日本测试与入口测试。再跑网页全量单测与 `pnpm --filter web build`；合并 main 后要再跑一次全量 e2e。
+3. 推送分支、开 PR。PR 说明列出网页可见的三处变化：路线题标签后的 " *"、删除按钮带行名、"行程只用于再入国"勾选框的 ID。
+4. agy（Gemini）正式审核（额度约 12-12 晚恢复），改到通过。
+5. CI 的 `check` 与 `e2e` 通过后合并，核对线上 `/japan/simulate`，补上面的合入提交号。
+
+新旧页面对照与 JavaScriptCore 计时的临时脚本在 `<scratchpad>/t213/`（`harness/`、`compare/`、`jsc/`），没有提交；临时目录约三天后可能被系统清理。
+
 ## 1. 做了什么
 
 ### `2a2266be` `Feat: 引擎与政策参数提供日本子路径导出`
