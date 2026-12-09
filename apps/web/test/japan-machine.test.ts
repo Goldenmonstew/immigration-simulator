@@ -6,7 +6,10 @@ import { expect, test, vi } from 'vitest';
 import { prEvidence } from '../../../packages/engine/test/japan-pr-fixture';
 import { t } from '../i18n';
 import type { JapanDraft } from '../lib/japan-draft';
-import { japanMachine as machine } from '../lib/japan-machine';
+import {
+  formatCheckAmounts,
+  japanMachine as machine,
+} from '../lib/japan-machine';
 import { japanModule } from '../lib/japan-module';
 import type { EditAction, Question, QuestionSection } from '../lib/machine';
 
@@ -617,6 +620,64 @@ test('the result gives column statuses, typed dates and structured checks', () =
       explanation,
     ]),
   );
+});
+
+// The grouping without a lookbehind (JavaScriptCore before iOS 16.4) gives
+// what the lookbehind gave.
+test('amounts are grouped as with the lookbehind', () => {
+  const lookbehind = (
+    id: string,
+    text: string,
+    formatter: Intl.NumberFormat,
+  ) => {
+    const group = (amount: string) => formatter.format(Number(amount));
+    if (id === 'jp.pr.projected-pension')
+      return text.replace(/\d+(?= \/ )|(?<= \/ )\d+/g, group);
+    return text.replace(/\b(?:JPY|CNY) \d+(?:–\d+)?/g, (amounts) =>
+      amounts.replace(/\d+/g, group),
+    );
+  };
+  const cases: [string, string][] = [
+    [
+      'jp.pr.projected-pension',
+      'The reference assumes 40 years of pension coverage. Applicant pension, spouse pension and sustained assets in JPY: 1800000 / 900000 / 25000000. The comparison method requires confirmation.',
+    ],
+    [
+      'jp.pr.projected-pension',
+      'The reference assumes 40 years of pension coverage. Applicant pension, spouse pension and sustained assets in JPY: unreported / 1200000 / unreported. The comparison method requires confirmation.',
+    ],
+    [
+      'jp.pr.projected-pension',
+      '对照参保 40 年的参考水准。本人、配偶预计年金及可证明长期资产金额（JPY）分别为 2400000 / 待填 / 1000，官方比较函数有待确认。',
+    ],
+    [
+      'jp.pr.projected-pension',
+      '对照参保 40 年的参考水准。本人、配偶预计年金及可证明长期资产金额（JPY）分别为 待填 / 待填 / 待填，官方比较函数有待确认。',
+    ],
+    ['jp.pr.projected-pension', 'No amounts 1234567 here.'],
+    [
+      'jp.pr.approval-fee',
+      'Permanent residence fee JPY 10000 by revenue stamp; from 2027 JPY 100000–300000 (about CNY 5000–15000).',
+    ],
+    [
+      'jp.pr.income',
+      '已填写的可计入年收入 JPY 3000000（部分成员收入未确认）。',
+    ],
+  ];
+  for (const locale of ['en', 'zh-CN'])
+    for (const [id, text] of cases) {
+      const formatter = new Intl.NumberFormat(locale);
+      expect(formatCheckAmounts(id, text, formatter)).toBe(
+        lookbehind(id, text, formatter),
+      );
+    }
+  expect(
+    formatCheckAmounts(
+      'jp.pr.projected-pension',
+      cases[0][1],
+      new Intl.NumberFormat('en'),
+    ),
+  ).toContain('1,800,000 / 900,000 / 25,000,000.');
 });
 
 test('the time-only date is given and written back while other conditions are unmet', () => {

@@ -133,15 +133,30 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 
 // ---------- Results ----------
 
-function formatCheckAmounts(
+/** Amounts grouped as the result page shows them. */
+export function formatCheckAmounts(
   id: string,
   text: string,
   formatter: Intl.NumberFormat,
 ) {
   const group = (amount: string) => formatter.format(Number(amount));
-  // The pension check labels three slash-separated amounts with one currency.
-  if (id === 'jp.pr.projected-pension')
-    return text.replace(/\d+(?= \/ )|(?<= \/ )\d+/g, group);
+  // The pension check labels three slash-separated amounts with one currency:
+  // the number on each side of a " / ". No lookbehind, which JavaScriptCore
+  // before iOS 16.4 cannot parse.
+  if (id === 'jp.pr.projected-pension') {
+    const parts = text.split(' / ');
+    const last = parts.length - 1;
+    return parts
+      .map((part, i) =>
+        last === 0
+          ? part
+          : part.replace(
+              i === 0 ? /\d+$/ : i === last ? /^\d+/ : /^\d+|\d+$/g,
+              group,
+            ),
+      )
+      .join(' / ');
+  }
   return text.replace(/\b(?:JPY|CNY) \d+(?:–\d+)?/g, (amounts) =>
     amounts.replace(/\d+/g, group),
   );
