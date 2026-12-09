@@ -37,7 +37,7 @@ import {
   step0Fields,
   type AustraliaField,
 } from './australia-fields';
-import { today, validDate } from './dates';
+import { validDate } from './dates';
 import type { Restored } from './machine';
 
 export interface AustraliaDraft
@@ -62,7 +62,7 @@ export function australiaScopeList(value: unknown): AuFullPathId[] | undefined {
 }
 
 export function createAustraliaDraft(
-  date = today(),
+  date: string,
   scope?: readonly AuFullPathId[],
 ): AustraliaDraft {
   const pathways = scope && australiaScopeList(scope);

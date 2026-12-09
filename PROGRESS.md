@@ -2326,3 +2326,4 @@
 | 3113 | review210-1：186 提名分段的提示 `au.form.nominationsHint`（中英文）改为提到实际按钮"确认无记录 / Confirm no records"；删去不再引用的 `au.form.noNominations`、`au.form.resetNominations`；测试核对提示含按钮文案 | `apps/web/i18n/countries/australia-form.ts`、`apps/web/test/australia-machine.test.ts`、`PROGRESS.md` |
 | 3114 | review210-1：186 提名"状态"的 `approved` 选项改用自己的文案 `au.option.nomination-approved`（"已获批准 / Approved"，经字段表的 `labels`），英语考试形式的 `approved` 不变；测试覆盖两处 | `apps/web/lib/australia-fields.ts`、`apps/web/i18n/countries/australia-form.ts`、`apps/web/test/australia-machine.test.ts`、`PROGRESS.md` |
 | 3115 | review210-1：3112–3114 新增测试的类型（英语考试组用 `as never` 构造）与格式修正 | `apps/web/test/australia-machine.test.ts`、`PROGRESS.md` |
+| 3116 | review210-1：`createAustraliaDraft` 去掉读真实今天的默认参数 `date = today()`，评估日期必须传入；状态机照旧传 `today`，网页模块经状态机传 `today()`，城镇游戏的 `gameDraft` 传游戏的评估日 | `apps/web/lib/australia-draft.ts`、`apps/web/app/australia/game/shell.tsx`、`PROGRESS.md` |
