@@ -2109,3 +2109,136 @@ describe('task 161 Australian resident visas issued on arrival (RV2.5, RV3.20.1)
     },
   );
 });
+
+// Task 214: a pathway that other requirements keep from a date also shows
+// the date its time requirements alone are met, from the projections the
+// engine already makes (RV2.5, RV2.5.1; Citizenship Act s8(2)(b)).
+describe('the date the time requirements alone are met', () => {
+  // Resident since 2025-11-01: 730 days on the visa from 2027-11-01, and
+  // 240 days in the earliest of the five years from 2030-06-29.
+  const recent: Partial<NzFullRequest> = {
+    firstArrival: '2025-11-01',
+    residentVisa: { granted: '2025-11-01', category: 'general' },
+  };
+  const time = (path: ReturnType<typeof pathway>) => [
+    path.status,
+    path.earliestDate,
+    path.timeStatus,
+    path.timeEarliestDate,
+  ];
+
+  it('is given while other requirements are unmet or open', () => {
+    expect(time(prv({ conditions: 'outstanding' }, recent))).toEqual([
+      'NOT_MET',
+      undefined,
+      'FUTURE',
+      '2027-11-01',
+    ]);
+    expect(time(prv({ otherCommitments: undefined }, recent))).toEqual([
+      'NOT_MET',
+      undefined,
+      'FUTURE',
+      '2027-11-01',
+    ]);
+    // The test date for a projected filing is not yet announced (PD-224).
+    expect(time(citizen({}, recent))).toEqual([
+      'NOT_MET',
+      undefined,
+      'FUTURE',
+      '2030-06-29',
+    ]);
+    // A Parent visa's conditions keep the pilot's own date hidden.
+    expect(
+      time(
+        prv(
+          { conditions: undefined },
+          {
+            ...recent,
+            residentVisa: { granted: '2025-11-01', category: 'parent' },
+          },
+        ),
+      ),
+    ).toEqual(['NOT_MET', undefined, 'FUTURE', '2027-11-01']);
+    // From the first resident visa on arrival for an Australian basis.
+    expect(
+      time(
+        citizen(
+          {
+            australianBasis: 'australian-citizen',
+            firstAustralianResidentVisaOn: '2025-11-01',
+          },
+          recent,
+        ),
+      ),
+    ).toEqual(['NOT_MET', undefined, 'FUTURE', '2030-06-29']);
+  });
+
+  it('is not repeated when it is the projected filing date, nor given once met', () => {
+    expect(time(prv({}, recent))).toEqual([
+      'FUTURE',
+      '2027-11-01',
+      undefined,
+      undefined,
+    ]);
+    // Resident since 2020: the days are met, other answers are open.
+    expect(time(prv({ deportationLiability: undefined }))).toEqual([
+      'UNKNOWN',
+      undefined,
+      undefined,
+      undefined,
+    ]);
+    expect(time(citizen({ english: undefined }))).toEqual([
+      'UNKNOWN',
+      undefined,
+      undefined,
+      undefined,
+    ]);
+    // A presence exception already met.
+    expect(
+      citizen(
+        {
+          presenceException: 'realm',
+          specialPresenceAcceptedByDia: true,
+          english: 'insufficient',
+        },
+        recent,
+      ).timeEarliestDate,
+    ).toBeUndefined();
+  });
+
+  it('is not given without the standard projection', () => {
+    for (const evidence of [
+      { category: 'migrant-investor' },
+      { role: 'linked' },
+      // An unconfirmed basis may be a resident visa on arrival.
+      { australianPrvBasis: undefined },
+      { expiredOn: '2026-10-01', formerResidentIssue: 'none' },
+    ] as const)
+      expect(prv(evidence, recent).timeEarliestDate).toBeUndefined();
+    // A trip over the end of the travel conditions ends the visa first
+    // (PD-088).
+    const lapse: Partial<NzFullRequest> = {
+      ...recent,
+      travelConditionsEnd: '2027-01-01',
+      trips: [{ departed: '2026-12-20', returned: '2027-02-01' }],
+    };
+    expect(prv({}, lapse).timeEarliestDate).toBeUndefined();
+    expect(citizen({}, lapse).timeEarliestDate).toBeUndefined();
+  });
+
+  it('gives a joint application the principal’s own date', () => {
+    const joint = prv(
+      { conditions: 'outstanding' },
+      {
+        ...recent,
+        common: { ...base.common, dependants: [{ relation: 'partner' }] },
+      },
+    );
+    expect(time(joint)).toEqual([
+      'NOT_MET',
+      undefined,
+      'FUTURE',
+      '2027-11-01',
+    ]);
+  });
+});

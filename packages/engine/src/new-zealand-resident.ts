@@ -16,7 +16,7 @@ import {
   type NzDependantAnswers,
 } from './new-zealand-checks';
 import {
-  evaluateNewZealandTime,
+  newZealandTimeline,
   nzMixedReturnDepartures,
   nzTripAwayOn,
   type NzPathway,
@@ -1461,7 +1461,7 @@ function assessPrv(
     ctx,
     answers,
     record,
-    projection?.pathways.find((p) => p.id === 'NZ-PRV'),
+    projection?.result.pathways.find((p) => p.id === 'NZ-PRV'),
     mainApplicant ? australianPrvEvidence(ctx, answers, record) : undefined,
     answeredOn,
   );
@@ -1848,6 +1848,7 @@ function citizenshipPath(
   a: NzResidentAnswers,
   r: ResidentRecord,
   old?: NzPathway,
+  presenceDate?: string,
 ) {
   const c = a.citizenship ?? {};
   const dob = ctx.time.dateOfBirth;
@@ -2160,6 +2161,15 @@ function citizenshipPath(
     checks,
     ['NZ-P3-7-OATH', 'NZ-P3-7-FEE'],
   );
+  // The date presence alone is met (s8(2)(b)), on the same count as the
+  // projected date: from the first resident visa on arrival for an
+  // Australian basis, otherwise the standard projection.
+  const timeDate =
+    presence === true
+      ? undefined
+      : australian
+        ? onArrival?.earliest
+        : presenceDate;
   if (
     (australian
       ? projected !== undefined
@@ -2187,16 +2197,34 @@ function citizenshipPath(
           ]
         : old!.assumptions,
     };
-  return {
-    ...path,
-    ...(path.status === 'MET' ? { earliestDate: ctx.date } : {}),
-  };
+  return withTimeDate(
+    ctx,
+    {
+      ...path,
+      ...(path.status === 'MET' ? { earliestDate: ctx.date } : {}),
+    },
+    timeDate,
+  );
 }
 
 function standardProjection(ctx: NzContext, record: ResidentRecord) {
   return ctx.history && record.standardTimeline && record.first
-    ? evaluateNewZealandTime(ctx.history, record.first)
+    ? newZealandTimeline(ctx.history, record.first)
     : undefined;
+}
+
+// A pathway that other requirements keep from a date also shows the later
+// date its time requirements alone are met.
+function withTimeDate(
+  ctx: NzContext,
+  path: CountryPathway,
+  date: string | undefined,
+): CountryPathway {
+  return date &&
+    date > ctx.date &&
+    (path.status === 'NOT_MET' || path.status === 'UNKNOWN')
+    ? { ...path, timeStatus: 'FUTURE', timeEarliestDate: date }
+    : path;
 }
 
 export function residentPathways(
@@ -2206,22 +2234,50 @@ export function residentPathways(
   const record = residentRecord(ctx, answers);
   const pilot = standardProjection(ctx, record);
   const find = (id: NzPathway['id']) =>
-    pilot?.pathways.find((item) => item.id === id);
+    pilot?.result.pathways.find((item) => item.id === id);
   const permanent = prvPath(ctx, answers, record, find('NZ-PRV'));
   const australian = australianPrvEvidence(ctx, answers, record);
   const explain = (path: CountryPathway) =>
     explainTripConflict(ctx, record, path);
+  const pr = answers.prv ?? {};
+  // Only the standard projection (RV2.5, RV2.5.1) gives a date for days
+  // alone: investors, linked applicants, residents on arrival from Australia
+  // and an expired visa have none. It is the principal's own date, and none
+  // when the days are met another way (RV2.5.5–RV2.5.20).
+  const prvTimeDate =
+    australian === undefined &&
+    !isInvestorPrv(ctx.time, pr) &&
+    !isLinkedPrv(ctx.time, pr) &&
+    record.expired === false &&
+    permanent.checks.some(
+      ({ id, status }) =>
+        (id === 'NZ-P2-1' || id === 'NZ-P2-2') && status !== 'MET',
+    )
+      ? pilot?.prvTimeDate
+      : undefined;
   return [
     explain(travelPath(ctx, answers, record, permanent, find('NZ-TRAVEL'))),
-    jointPrvPath(
+    withTimeDate(
       ctx,
-      answers,
-      explain(
-        australian === undefined
-          ? permanent
-          : prvPath(ctx, answers, record, undefined, australian),
+      jointPrvPath(
+        ctx,
+        answers,
+        explain(
+          australian === undefined
+            ? permanent
+            : prvPath(ctx, answers, record, undefined, australian),
+        ),
+      ),
+      prvTimeDate,
+    ),
+    explain(
+      citizenshipPath(
+        ctx,
+        answers,
+        record,
+        find('NZ-CITIZENSHIP'),
+        pilot?.citizenshipTimeDate,
       ),
     ),
-    explain(citizenshipPath(ctx, answers, record, find('NZ-CITIZENSHIP'))),
   ];
 }
