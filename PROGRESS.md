@@ -2327,3 +2327,4 @@
 | 3114 | review210-1：186 提名"状态"的 `approved` 选项改用自己的文案 `au.option.nomination-approved`（"已获批准 / Approved"，经字段表的 `labels`），英语考试形式的 `approved` 不变；测试覆盖两处 | `apps/web/lib/australia-fields.ts`、`apps/web/i18n/countries/australia-form.ts`、`apps/web/test/australia-machine.test.ts`、`PROGRESS.md` |
 | 3115 | review210-1：3112–3114 新增测试的类型（英语考试组用 `as never` 构造）与格式修正 | `apps/web/test/australia-machine.test.ts`、`PROGRESS.md` |
 | 3116 | review210-1：`createAustraliaDraft` 去掉读真实今天的默认参数 `date = today()`，评估日期必须传入；状态机照旧传 `today`，网页模块经状态机传 `today()`，城镇游戏的 `gameDraft` 传游戏的评估日 | `apps/web/lib/australia-draft.ts`、`apps/web/app/australia/game/shell.tsx`、`PROGRESS.md` |
+| 3117 | review210-1 报告：新增"审核修正（review210-1）"一节逐条写明处理与提交；改正第 11 行 `australiaNamedPathways` 的说法；第 1.2 节补配偶 `-onshore-status` 与时间检查项阻断；第 2 节更新测试数与多路径裁剪测试、`--testTimeout` 说明；第 3 节补两条已知限制；第 4 节第 3 条改为旧键已删除 | `docs/tasks/reports/210-state-machine-au.md`、`PROGRESS.md` |

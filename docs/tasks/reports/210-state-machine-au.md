@@ -8,7 +8,7 @@
 
 ### `9fb54603` `Feat: 澳大利亚引擎支持多路径范围（pathways），网页改按路径集合判断`
 
-- `AuFullRequest` 新增可选 `pathways?: AuFullPathId[]`：非空时取代 `pathway`。导出 `australiaPathwaySet(r)`（按评估顺序给出被评估的路径），引擎内部另有 `australiaNamedPathways(r)`（未指定时为全部）。
+- `AuFullRequest` 新增可选 `pathways?: AuFullPathId[]`：非空时取代 `pathway`。导出 `australiaPathwaySet(r)`（按评估顺序给出被评估的路径），引擎内部另有 `australiaNamedPathways(r)`（给出 `pathways` 或 `pathway` 指定的路径，都未指定时为 `undefined`；"未指定即全部"是 `australiaPathwaySet` 的行为）。
 - 改用路径集合的地方：`assess` 的 `ids`；`australiaVisitorVisaFields`（指定路径时按各路径的递交日与豁免范围取并集，全部路径仍只用 858 与配偶两个上下文）；`australiaActiveVisitorVisas`（经前者）；`australiaGeneralNoFurtherStayField`（含配偶以外的签证路径即显示，只有入籍不显示，只有配偶时照旧按配偶递交日判断）；`australiaPaperReturnFeeFields`、`australiaPartnerStandardFeeField`。
 - 满期日复核改为 `projectedRequest(r, id, date)`：`pathway: id`、`pathways: undefined`，访客签证按该路径在原递交日取，不继承外层 `pathways`。
 - 网页：`australiaSteps` 按路径集合判断第 2–5 步；`assessesCitizenship(draft)`、820 历史签证证据（`australiaHistoricalPartnerVisaFields`）与 what-if 的英语考试日期改按集合判断。现有草稿行为不变。
@@ -97,9 +97,11 @@
 |---|---|---|
 | 186 TRT | `AU-186-TRT-time-held`/`-work`/`-current` 的满期日 | 通用 + `AU-186-TRT-primary-visa`、`AU-186-TRT-age` |
 | 191 | `AU-191-time-held`（持当前 491/494 满 3 年） | 通用 + `AU-stream-open`、`AU-prior-visa-compliance`、`AU-191-regional-activity`、`AU-191-change-notice`、`AU-191-evidence` |
-| 配偶 | `AU-PARTNER-time`（永久阶段等待期）；未合并递交时另有 `AU-regional-lock` | 通用 + `AU-PARTNER-relationship`、`-sponsor-status`、`-sponsor-offences`、`-sponsorship-history`、`-parent-visa`、`-humanitarian-bar`、`-temporary-stage`、`-continuity` |
+| 配偶 | `AU-PARTNER-time`（永久阶段等待期）；未合并递交时另有 `AU-regional-lock` | 通用 + `AU-PARTNER-relationship`、`-sponsor-status`、`-sponsor-offences`、`-sponsorship-history`、`-parent-visa`、`-humanitarian-bar`、`-temporary-stage`、`-continuity`、`-onshore-status`（review210-1 补） |
 | 189/190 | `AU-regional-lock`（前置偏远地区签证锁定期满日） | 通用 + `AU-189-PT-age` / `AU-190-age` |
 | 入籍 | `AU-CIT-time-*`（一般居住要求满足日） | `AU-CIT-pr`、`-security`、`-criminal-bars`、`-prior-cessation`、`-character`、`-identity`、`-confinement` |
+
+此外，路径自身的时间检查项（`kind: 'time'`）那一天任一为 `NOT_MET` 也不回写并列入 `blockedBy`（review210-1）。
 
 其余路径：186 DE、858 为锁定期满日（186 DE 加 `AU-186-DE-age`，858 只有通用），189/191 香港类别为持签与通常居住满期（加 `AU-stream-open`、`AU-prior-visa-compliance`、`AU-HK-passport`、`AU-HK-primary-visa`），RRV 不给 `timeOnly`。各项的 SRC 定位见契约第 9.5 节。
 
@@ -110,15 +112,15 @@
 
 ## 2. 怎么验证的
 
-- 新测试 `apps/web/test/australia-machine.test.ts`（78 项）：
+- 新测试 `apps/web/test/australia-machine.test.ts`（初版 78 项，review210-1 后 122 项）与 `apps/web/test/australia-machine-time-barrier.test.ts`（1 项，review210-1 新增）：
   - 依赖图只到澳大利亚引擎与参数的子路径、14 个列出的网页文件；去掉 `window`、`URL`、`URLSearchParams`、`structuredClone` 后各函数照常运行。
   - 范围（单路径、多路径、无效范围抛错：空、未知、重复）、新草稿用传入的 `today`、范围外的步骤没有题目、错误与编辑。
   - 5 个推荐模板逐步逐分段列出全部题目 ID；有范围的步骤都在网页同一路径显示的步骤内；每个字段都在对照表里有条目；`['AU-RRV']` 只显示配偶的两项。
   - 各标准类型与扩展的题目形状、`state`；全草稿题目 ID 唯一（含 820 历史证据）；各控件的编辑写回与隐藏、未知题目、不接受的值原样返回；访客签证行的确认日期联动；186 提名清单；配偶费用确认；校验文案中英文与范围内校验；规范化答案（与网页一致、键排序、翻页不变、范围裁剪）。
   - 结果：栏、检查项 `kind` 与来源、`requirementsMet`；4 个单路径模板各有可回写与被阻断的 `timeOnly`，189/190 两条路径各自的日期与在锁定期满日前满 45 岁按那一天阻断；入籍刑期两年禁期在评估日未过、到满足日已过时不阻断，晚半年释放则阻断；配偶担保间隔同理；阻断项清单不含准备事项；RRV 不给 `timeOnly`。
   - 宽松恢复的 `intact`、`migrated`、`partial`（丢弃清单、改回未完成、空提名清单保留）、`unreadable`；严格读取去掉 `scope`；中英文文案完整（全部路径与 11 条单路径范围）。
-  - 裁剪正确性：11 条单路径 × 3 份基础草稿（全部答案按两种取值各一份，带临时签证或永居史；另一份几乎不答，触发回退读法）。把网页该路径显示的步骤里、范围隐藏的每个字段逐一改成另一取值（空白时改成两端取值），断言网页该路径的评估结果不变（请求本身不变的跳过）；有范围草稿的 `australiaResult` 与 `run` 与网页同一路径草稿逐字节相同；规范化答案不含隐藏字段。5 个模板 × 3 份草稿：每条路径与单独作范围时逐字节相同，隐藏字段全改值后结果不变。这组测试找出了两处对照表遗漏：TRT 与 DE 互相读对方提名记录是否存在、RRV 读配偶的两项回退答案（见第 4 节），已改正。
-  - 本机负载很高（load average 60–100）时单项最长 7.9 秒（RRV、永居史），其余在 5 秒以内。
+  - 裁剪正确性：11 条单路径 × 3 份基础草稿（全部答案按两种取值各一份，带临时签证或永居史；另一份几乎不答，触发回退读法）。把网页该路径显示的步骤里、范围隐藏的每个字段逐一改成另一取值（空白时改成两端取值），断言网页该路径的评估结果不变（请求本身不变的跳过）；有范围草稿的 `australiaResult` 与 `run` 与网页同一路径草稿逐字节相同；规范化答案不含隐藏字段。5 个模板 × 3 份草稿：每条路径与单独作范围时逐字节相同（这几个模板不含配偶与返程签证同其他签证路径的组合，所以没有碰到下面的例外）。多路径范围（review210-1 改写）：`['AU-189-PT','AU-190']` 与 `['AU-186-TRT','AU-PARTNER']` × 3 份草稿，在没有范围、按 `pathways: S` 评估的全部路径草稿上逐个改 S 隐藏的字段，断言 S 内各路径结果不变（`varied > 0` 守护，按步骤拆成 42 项）。多路径范围与单独作范围的唯一差异是配偶 8503 回退（见契约第 9.1 节），有专门测试固定。这组测试找出了两处对照表遗漏：TRT 与 DE 互相读对方提名记录是否存在、RRV 读配偶的两项回退答案（见第 4 节），已改正。
+  - 本机负载很高（load average 60–100）时单项最长 7.9 秒（RRV、永居史），其余在 5 秒以内。超过 vitest 默认的 5 秒，所以单独跑这个文件要像 `pnpm --filter web test` 一样加 `--testTimeout=60000`。
 - 引擎：`packages/engine/test/australia-scope.test.ts`（11 条路径在 5 份请求上 `pathways: [X]` 与 `pathway: X` 的结果及 5 个辅助函数逐字节相同；多路径、全部路径中每条路径与单独评估相同；投影只带单条路径；访客签证上下文与一般 8503 题）；`australia-full.test.ts` 新增时间日期各分支与投影函数；`index.test.ts` 新增澳大利亚入口的值导入范围与包入口导出相同。
 - 新旧页面对照（临时测试，没有提交）：把 `main` 的问卷页、`evidence-fields.tsx`、`australia-fields.ts`、`australia-draft.ts` 放在临时目录，与新页面比较。6 份构造草稿（空白、几乎全部答案、820 历史证据、带日期的访客签证、对比页假设、返程签证纸质递交）与 2 份游戏角色草稿（护士与毕业生），在全部可见步骤、中英文、有无错误下各渲染 148 次，属性排序、去掉文本分隔注释后只有这些差异：
   1. 186 提名：原来提示与按钮在两个带 `h2` 的分段之前，现在是"186 雇主提名记录"字段组（legend），两类提名为其中的子组；确认按钮用通用的"确认无记录 / 改为未确认"，并且只在没有提名记录时出现（原来有记录时显示"提名情况改为未确认"，点了会清掉记录）。
@@ -154,13 +156,33 @@
   - 范围草稿的校验与规范化答案只按对照表裁剪；访客签证证据题、一般 8503 题等动态隐藏的字段照旧由原有规则处理（网页本来就这样）。
   - 宽松恢复会丢掉草稿里不属于任何题目的旧键（例如很早的 `hongKong`）；App 草稿不会有。
   - `scope` 重复时判为无效（加拿大会去重后接受）。
+  - 多路径范围含 `AU-PARTNER` 或 `AU-RRV` 时，其他签证路径可能经引擎的配偶 8503 回退与单独作范围时不同（契约第 9.1 节，review210-1）。
+  - `timeOnly` 按那一天核对路径自身时间检查项是保护性核对：现有引擎给出的日期本来都满足，只用替换的投影测过（review210-1）。
 - 删除列表最后一行改为回到未答，网页上的操作与原来不同（见第 2 节对照）。
 
 ## 4. 发现与建议（范围外，不实现）
 
 1. 居民返程签证读配偶记录：没有逐签证访客证据、一般 8503 题未答且没有不同日期的合并递交时，签证路径的 8503 检查用 `partner.noFurtherStay` 代替（`australia-check.ts` `withNoFurtherStay`，注释说明是为旧版输入）。网页只在第 5 步保留配偶记录，所以只有 RRV 受影响，状态机为此在 RRV 范围的第 5 步显示"已递交的合并配偶申请（递交日）"与"原合并递交时的 8503 状态"两题。若这一回退只为旧草稿，可考虑在引擎里限定为配偶路径（规则语义改动，需按规定审核），RRV 模板即可去掉这两题。
 2. 186 TRT 与直接申请互相读对方提名记录是否存在（清单里有任一记录即视为完整清单），所以两个模板都显示两类提名。若 App 只想问本类提名，可让"确认没有"之外再有"只有另一类提名"的答法，或在引擎里把每类提名改为独立的"有 / 没有"答案（规则语义改动）。
-3. 旧页面"提名情况改为未确认"在已有提名记录时会一并清掉记录；新页面在有记录时不提供这个按钮，要逐项清空。旧键 `au.form.noNominations`、`au.form.resetNominations` 已不再使用，没有删除。
+3. 旧页面"提名情况改为未确认"在已有提名记录时会一并清掉记录；新页面在有记录时不提供这个按钮，要逐项清空。旧键 `au.form.noNominations`、`au.form.resetNominations` 已在 review210-1 删除，提示改为提到实际的"确认无记录"按钮。
 4. App 的规则版本归类：澳大利亚包含 `packages/engine/src/(australia.*|dates|pilot|rule).ts`、`packages/policy-data/src/parameters/australia-2026-11.ts` 与 `apps/web/lib/(australia-(machine|draft|fields|rule-sets)|machine|dates).ts`；其余为词典与来源表（App 已按"各国都不计入"处理）。
 5. 引擎时间线每次评估都推算全部路径的时间（含入籍逐日判断），永居史的单路径评估在测试里约 30 ms；关 JIT 后全部路径约 57 ms。若 iPhone 上嫌慢，可只为评估集合内的路径推算时间线。
 6. 网页本机草稿仍用严格读取，一处不合即整份不读；`restoreAustraliaDraft` 已能宽松恢复，网页可另开任务改用。
+
+## 审核修正（review210-1）
+
+| # | 意见 | 处理 | 提交 |
+|---|---|---|---|
+| 1 | 风险 1：多路径范围"逐字节相同"的说法不准 | 不改引擎。契约第 9.1 节写明例外：`withNoFurtherStay` 对配偶以外的签证路径有回退，一般 8503 题未答、没有逐签证访客证据、没有合并配偶申请或其递交日就是评估日时读 `partner.noFurtherStay`；范围含 `AU-PARTNER` 或 `AU-RRV` 时这一题保留，所以其他签证路径可能与单独作范围时不同（`AU-RRV` 也保留这一题，审核只提到配偶，一并写明）。测试固定：`['AU-186-TRT', X]`（X 为配偶或返程签证）与 `['AU-186-TRT']` 只在 `AU-lodgement-location` 上不同（待确认 → 不满足），一般题已答或合并申请在别的日子递交时逐字节相同；由 186 TRT、186 DE、189、190、191、858 与入籍组成、不含这两条路径的范围里，每条路径与单独作范围时逐字节相同 | `9c5bdc07` |
+| 2 | 风险 2：配偶阻断项缺 `AU-PARTNER-onshore-status` | 加入配偶阻断清单。该项在境内递交持 771 过境签证时不满足（SRC-200 820.211(1), (2)(d)、Sch 3）；它也经 `withNoFurtherStay` 带境内递交时未获豁免的 8503（SRC-069 s 41(2)(a), (2A)），同样是有效递交的法定障碍。契约按路径的阻断表与"不阻断"一行同步；测试覆盖过境签证 | `05bbebd1` |
+| 3 | 风险 3：路径自身的时间检查项也应阻断 | `timeOnly` 按那一天核对时，`kind: 'time'` 的检查项为 `NOT_MET` 也阻断并列入 `blockedBy`。现有引擎的 186 TRT 日期本来就要求当天仍持 457/482（`australia.ts` 的 `ready(d)` 含 `holds(d)`；482 早于满期日到期时引擎不给日期），真实输入构造不出审核举的例子，所以新测试文件替换投影函数，让 `AU-186-TRT-time-current` 当天不满足，核对不回写；准备事项当天不满足仍不阻断 | `ac799199` |
+| 4 | 风险 5：多路径裁剪断言不会失败 | 改为与单路径同等做法（见第 2 节），去掉原断言。临时把可见判断改成只看范围第一条路径时 42 项中 11 项失败，说明测试能发现漏显示的字段。本机单项最长约 3 秒 | `ee7516c5` |
+| 5 | 建议 1：报告第 11 行 | 改正（`australiaNamedPathways` 未指定时为 `undefined`） | 本报告 |
+| 6 | 建议 2 + 浏览器复查：提名提示与按钮不一致 | `au.form.nominationsHint` 中英文改为提到"确认无记录 / Confirm no records"，删去 `au.form.noNominations`、`au.form.resetNominations`；测试核对提示含按钮文案 | `0daf0cce` |
+| 7 | 浏览器复查：提名状态"已批准"显示成英语考试文案 | 新键 `au.option.nomination-approved`（"已获批准 / Approved"），经字段表 `labels` 只用于提名状态；英语考试形式不变；测试覆盖两处 | `7f0ccf4c` |
+| 8 | 建议 3：`createAustraliaDraft` 默认读真实今天 | 去掉默认参数，评估日期必须传入。状态机照旧传 `today`；网页模块经状态机传 `today()`；城镇游戏的 `gameDraft` 原来调用时不传参数、随后覆盖 `simulationDate`，现在直接传游戏的评估日 | `4279be31` |
+
+另有 `f2d707a4`：修正第 6、7 条新增测试的类型与格式。
+
+验证（逐个运行，vitest 用 `--maxWorkers=4 --testTimeout=60000`）：`pnpm --filter web exec vitest run test/australia-machine.test.ts test/australia-machine-time-barrier.test.ts test/australia-questionnaire.test.tsx test/australia.test.tsx test/canada-machine.test.ts` 5 个文件 399 项通过；`pnpm --filter web typecheck`、`pnpm --filter web lint` 通过。没有改引擎，没有跑引擎测试；全量门禁、基线与 e2e 由统筹跑。不加 `--testTimeout` 时，负载高的本机上原有的单路径裁剪测试（RRV、永居史）会超过 vitest 默认的 5 秒。
+
