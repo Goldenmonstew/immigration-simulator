@@ -421,6 +421,10 @@ function principalResidence(a: IrelandAssessment, data: IrelandLtr) {
   let specialStatus: boolean | undefined;
   let special = false;
   let consideredExtensions = false;
+  // Why no date can be projected: evidence left blank, or an end date ahead
+  // given for registration that may well continue.
+  let evidenceBlank = false;
+  let endsAhead = false;
   const timeline = data.registeredPeriods ?? [];
   for (const period of timeline) {
     if (
@@ -430,6 +434,10 @@ function principalResidence(a: IrelandAssessment, data: IrelandLtr) {
     )
       continue;
     const { from, evidence } = principalPeriodFacts(data, period);
+    // A Multi-Site doctor or uncertain basis stays unconfirmed either way.
+    evidenceBlank ||= period.evidence === undefined && evidence === undefined &&
+      period.basis !== 'multi-site-doctor' && period.basis !== 'uncertain';
+    endsAhead ||= evidence !== false && !!period.to && period.to >= a.day;
     special ||= period.basis === 'public-sho-registrar' ||
       period.basis === 'multi-site-doctor';
     if (period.basis === 'hosting' || period.basis === 'hosting-stamp4')
@@ -484,7 +492,19 @@ function principalResidence(a: IrelandAssessment, data: IrelandLtr) {
             ` 日后只有算上尚未确认的登记、延期或空档才可能满 ${p.months} 个月，结果待确认。`,
             ` Only registration, extensions or gaps not yet confirmed could make up the ${p.months} months later, so the result is unknown.`,
           )
-        : ''),
+        : '') +
+    (short && !reached && evidenceBlank
+      ? a.L(
+          ' 有登记未答是否有该许可及对应 Stamp／IRP 的证明，只算作未确认时段，不用于推算日期；有证明的请答「是」。',
+          ' Registration with no answer on evidence of the grant and matching stamp or IRP counts only as unconfirmed time and is not used for the date. Answer Yes where you have the evidence.',
+        )
+      : '') +
+    (short && !reached && endsAhead
+      ? a.L(
+          ' 有登记填了尚未到来的结束日，只算到该日；仍在持续的登记把结束日留空，才会按继续登记推算日期。',
+          ' Registration with an end date still ahead counts only up to that day. Leave the end date blank for registration that is still continuing to have the date projected.',
+        )
+      : ''),
     ['PD-335', ...(consideredExtensions || pendingRenewal ? ['PD-555'] : [])],
     reached,
   );

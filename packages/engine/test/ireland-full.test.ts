@@ -4282,6 +4282,41 @@ describe('LTR registration months projected', () => {
     ).toMatchObject({ status: 'UNKNOWN' });
   });
 
+  // review212-1 risks 1 and 2: without a date, say when blank evidence or an
+  // end date still ahead is why.
+  test('without a date, blank evidence or an end date ahead is named as the reason', () => {
+    const evidence = 'Answer Yes where you have the evidence';
+    const end = 'Leave the end date blank';
+    const explanation = (periods: IrelandLtr['registeredPeriods']) =>
+      c01(principal(periods))?.explanation;
+    expect(explanation([{ from: '2023-01-01', basis: 'gep' }])).toContain(evidence);
+    expect(
+      principal([{ from: '2023-01-01', basis: 'gep' }], {}, { locale: 'zh-CN' })
+        .checks.find((check) => check.id === 'IE-C01')?.explanation,
+    ).toContain('请答「是」');
+    // Yes would not confirm these bases either.
+    for (const basis of ['multi-site-doctor', 'uncertain'] as const)
+      expect(explanation([{ from: '2023-01-01', basis }])).not.toContain(evidence);
+    const ahead = explanation([
+      { from: '2022-01-01', to: '2026-12-30', basis: 'gep', evidence: true },
+    ]);
+    expect(ahead).toContain(end);
+    expect(ahead).not.toContain(evidence);
+    expect(
+      principal([{ from: '2022-01-01', to: '2026-12-30', basis: 'gep', evidence: true }], {}, {
+        locale: 'zh-CN',
+      }).checks.find((check) => check.id === 'IE-C01')?.explanation,
+    ).toContain('结束日留空');
+    // An end date already past is not a registration still going on.
+    expect(
+      explanation([{ from: '2022-01-01', to: '2026-06-30', basis: 'gep', evidence: true }]),
+    ).not.toContain(end);
+    // With a date projected, neither is said.
+    const dated = explanation([...ongoing]);
+    expect(dated).not.toContain(evidence);
+    expect(dated).not.toContain(end);
+  });
+
   test('partial months of split periods count only once they certainly make a month', () => {
     // 24 months and 18 days, then a registration from 2023-01-20: from
     // 2025-12-30 the days might make up the last month, from 2026-01-02
