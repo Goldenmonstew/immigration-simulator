@@ -6,11 +6,13 @@ import {
   type CountryPathway,
   type DeFullRequest,
   type DeFullRoute,
+  type DePermit,
   type DePermitKind,
   type DeTrip,
   type IsoDate,
 } from '../src';
 import type { DeCitizenshipAnswers } from '../src/germany-citizenship';
+import { daysBetween } from '../src/dates';
 import type { DeCommonAnswers } from '../src/germany-full-common';
 import type { DeMobilityAnswers } from '../src/germany-mobility';
 
@@ -910,32 +912,102 @@ function integers(seed: number) {
   };
 }
 
+/**
+ * The first five cases hold one permit, starting two to seven years back,
+ * one band each. The rest split the time since the start over up to three
+ * permits, some with a gap between them, add a short trip in the past and a
+ * planned trip of up to ten months, and leave the questions that shorten a
+ * period unanswered at times. Months and marriages fall below or above
+ * their threshold in turn.
+ */
+function generated(
+  route: Timed,
+  int: (min: number, max: number) => number,
+  i: number,
+): DeFullRequest {
+  const from = addDays(day, -365 * (2 + (i % 5)) - int(0, 364));
+  const enough = i % 2 === 0;
+  const req: DeFullRequest = {
+    ...others[route](from),
+    ...(route === 'R01' && {
+      contributionMonths: enough ? int(60, 66) : int(50, 59),
+    }),
+    ...(route === 'R02' && {
+      contributionMonths: enough ? int(36, 42) : int(28, 35),
+    }),
+    ...(route === 'R03' && {
+      blueCardEmploymentMonths: enough ? int(27, 30) : int(12, 20),
+    }),
+    ...(route === 'R08' && {
+      marriedOn: addDays(day, enough ? -int(760, 1000) : -int(400, 700)),
+    }),
+  };
+  if (i < 5) return req;
+  const kind = req.permits![0].kind;
+  const span = daysBetween(from, day);
+  const cuts = [...new Set([int(90, span - 90), int(90, span - 90)])]
+    .sort((a, b) => a - b)
+    .slice(0, int(0, 2));
+  const permits: DePermit[] = [];
+  let start = from;
+  for (const cut of cuts) {
+    const next = addDays(from, cut);
+    const gap = int(0, 1)
+      ? int(1, Math.min(60, daysBetween(start, next) - 1))
+      : 0;
+    permits.push({ kind, from: start, to: addDays(next, -1 - gap) });
+    start = next;
+  }
+  permits.push({ kind, from: start });
+  const left = addDays(from, int(30, span - 60));
+  const leaving = addDays(day, int(10, 200));
+  const trips: DeTrip[] = [
+    ...(int(0, 1)
+      ? [{ departed: left, returned: addDays(left, int(1, 40)) }]
+      : []),
+    ...(int(0, 1)
+      ? [{ departed: leaving, returned: addDays(leaving, int(10, 300)) }]
+      : []),
+  ];
+  return {
+    ...req,
+    permits,
+    trips,
+    ...(route === 'R02' && {
+      trainedInGermany: [undefined, true, false][int(0, 2)],
+    }),
+    mobility:
+      route === 'R03'
+        ? {
+            blueCard: int(0, 1)
+              ? blueCard
+              : {
+                  ...blueCard,
+                  fastTrack: undefined,
+                  language: undefined,
+                  languageWaiverAcceptedForTier: true,
+                },
+          }
+        : {
+            titles: permits.map((permit) => ({
+              kind,
+              from: permit.from,
+              validTo: permit.to ?? null,
+              noOtherLossEvent: true,
+              trips: [],
+            })),
+          },
+  };
+}
+
 describe('the time fields agree with the route once the other conditions are met', () => {
   test.each(timed.map((route, i) => [route, 0x211de + i] as const))(
     '%s (seed %i)',
     (route, seed) => {
       const int = integers(seed);
       const seen = new Set<string>();
-      for (let i = 0; i < 10; i++) {
-        // Starts two to seven years back, one band a case; months and
-        // marriages below or above their threshold in turn.
-        const from = addDays(day, -365 * (2 + (i % 5)) - int(0, 364));
-        const enough = i % 2 === 0;
-        const req: DeFullRequest = {
-          ...others[route](from),
-          ...(route === 'R01' && {
-            contributionMonths: enough ? int(60, 66) : int(50, 59),
-          }),
-          ...(route === 'R02' && {
-            contributionMonths: enough ? int(36, 42) : int(28, 35),
-          }),
-          ...(route === 'R03' && {
-            blueCardEmploymentMonths: enough ? int(21, 28) : int(12, 20),
-          }),
-          ...(route === 'R08' && {
-            marriedOn: addDays(day, enough ? -int(760, 1000) : -int(400, 700)),
-          }),
-        };
+      for (let i = 0; i < 12; i++) {
+        const req = generated(route, int, i);
         const fixed = run(route, req);
         const expected =
           fixed.status === 'FUTURE'
@@ -950,13 +1022,16 @@ describe('the time fields agree with the route once the other conditions are met
           run(route, { ...open, locale: 'en' }),
         ];
         expect(results[0].status).toBe('NOT_MET');
-        for (const path of results) {
+        for (const [n, path] of results.entries()) {
           expect(['NOT_MET', 'UNKNOWN']).toContain(path.status);
           expect(timeOf(path), JSON.stringify(req)).toEqual(expected);
+          // A time date rests on the FUTURE route's assumptions.
+          if (n < 2) expect(path.assumptions).toEqual(fixed.assumptions);
         }
         seen.add(fixed.status);
       }
-      expect([...seen].sort()).toEqual(['FUTURE', 'MET']);
+      expect(seen).toContain('FUTURE');
+      expect(seen).toContain('MET');
     },
   );
 });
