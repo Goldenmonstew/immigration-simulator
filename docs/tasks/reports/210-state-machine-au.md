@@ -186,3 +186,27 @@
 
 验证（逐个运行，vitest 用 `--maxWorkers=4 --testTimeout=60000`）：`pnpm --filter web exec vitest run test/australia-machine.test.ts test/australia-machine-time-barrier.test.ts test/australia-questionnaire.test.tsx test/australia.test.tsx test/canada-machine.test.ts` 5 个文件 399 项通过；`pnpm --filter web typecheck`、`pnpm --filter web lint` 通过。没有改引擎，没有跑引擎测试；全量门禁、基线与 e2e 由统筹跑。不加 `--testTimeout` 时，负载高的本机上原有的单路径裁剪测试（RRV、永居史）会超过 vitest 默认的 5 秒。
 
+
+## 审核（第 2 轮）与统筹验收
+
+- 只读审核用 Claude Opus 5.5 headless（API 额度），不给实现者与统筹的结论：第 1 轮"通过"，5 项风险、3 条建议，连同统筹浏览器复查的两处文案问题都已修正（见上一节）；第 2 轮核对 8 项修正后"通过"，没有问题。
+- 第 2 轮的两条风险记为已知限制，不改代码：
+  1. 配偶阻断项里经 `AU-PARTNER-onshore-status` 带入的 8503 只在已合并递交后起作用（未递交时 `partnerWaitDate` 为空，不会有 `timeOnly`）。将来引擎若对尚未递交的申请也给等待期日期，要重新判断未获豁免的 8503 是否仍算结构性障碍（s 41(2A) 的豁免可在递交前申请）。
+  2. 入籍的 `AU-CIT-time-*` 在投影当天由引擎重新计算，日期取 pilot 的 `earliestDate`；两者一致靠现有模板测试保证，没有逐分支核对。
+- 统筹验收（提交 `09147ead`，未合入 main，main 当时为 `b1b63622`）：
+  - `pnpm lint`、`pnpm typecheck`、`pnpm test` 退出码 0：引擎 7,740 项（1 项原本跳过）、政策参数 69 项、游戏 1,632 项、网页 5,052 项、`apps/error-report` 3 项、`node --test scripts/` 34 项。
+  - `pnpm baselines:update` 后没有任何快照变化。
+  - `next build` 通过；e2e（`playwright test`）243 项全部通过。
+  - 浏览器复查（本地构建）：第 0 步文本与线上页逐字相同；按 186 TRT 走完 4 步到结果页，控制台无错误；482 自 2025-06-01 起的草稿在结果页显示"仅按时间条件推算的日期 2027-06-01"；提名组"确认无记录 / 改为未确认"可用。
+- API 花费：审核第 1 轮 4.09 美元、修正 3.95 美元、审核第 2 轮 1.00 美元，合计 9.04 美元（实现由会话内子 agent 完成，不计在内）。
+
+## 当前进度与下一步（2026-12-09 按用户要求暂停）
+
+停在：本地验收全部通过之后。分支 `claude/210-state-machine-au-cb3411` 只在本机，没有推送，没有 PR。
+
+接着做：
+
+1. 把 `origin/main` 合进分支（不 rebase）。其他国家（德、爱、日、新）的状态机若已先合入，`apps/web/lib/machine.ts`、`docs/questionnaire-machine.md`、两个包的 `package.json` 子路径导出、`packages/engine/test/index.test.ts`、`PROGRESS.md` 可能冲突，都按追加合并；合并后跑 `pnpm baselines:update`，按国家核对差异。
+2. agy Gemini 正式只读审核（`AGENTS.md` 规定；agy 额度约 2026-12-12 晚恢复），有问题照改。
+3. 推分支、开 PR，CI 的 `check` 与 `e2e` 通过后合并。
+4. 核对线上 `/australia/simulate` 可用，在本报告开头填合入 main 的提交号。

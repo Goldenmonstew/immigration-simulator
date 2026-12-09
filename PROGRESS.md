@@ -2328,3 +2328,4 @@
 | 3115 | review210-1：3112–3114 新增测试的类型（英语考试组用 `as never` 构造）与格式修正 | `apps/web/test/australia-machine.test.ts`、`PROGRESS.md` |
 | 3116 | review210-1：`createAustraliaDraft` 去掉读真实今天的默认参数 `date = today()`，评估日期必须传入；状态机照旧传 `today`，网页模块经状态机传 `today()`，城镇游戏的 `gameDraft` 传游戏的评估日 | `apps/web/lib/australia-draft.ts`、`apps/web/app/australia/game/shell.tsx`、`PROGRESS.md` |
 | 3117 | review210-1 报告：新增"审核修正（review210-1）"一节逐条写明处理与提交；改正第 11 行 `australiaNamedPathways` 的说法；第 1.2 节补配偶 `-onshore-status` 与时间检查项阻断；第 2 节更新测试数与多路径裁剪测试、`--testTimeout` 说明；第 3 节补两条已知限制；第 4 节第 3 条改为旧键已删除 | `docs/tasks/reports/210-state-machine-au.md`、`PROGRESS.md` |
+| 3118 | 任务 210 暂停记录：报告补第 2 轮审核结论与两条已知限制、统筹验收结果（门禁、基线无变化、构建、e2e 243 项、浏览器复查）、API 花费，以及"当前进度与下一步"（未推送；待合入 origin/main、agy Gemini 正式审核、开 PR、合并、核对线上） | `docs/tasks/reports/210-state-machine-au.md`、`PROGRESS.md` |
