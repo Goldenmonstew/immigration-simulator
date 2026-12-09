@@ -4,7 +4,7 @@ import {
   evaluateIrelandFull,
   type IrelandLtr,
 } from '@uk-immigration/engine';
-import { IrelandFieldsView } from '../app/ireland/simulate/fields';
+import IrelandSimulatePage from '../app/ireland/simulate/page';
 import { LocaleContext } from '../i18n/locale';
 import {
   IRELAND_PATHWAYS,
@@ -12,7 +12,6 @@ import {
   withIrelandFilingDate,
   type IrelandDraft,
 } from '../lib/ireland-draft';
-import { ltrFields } from '../lib/ireland-fields';
 import { irelandModule as ie } from '../lib/ireland-module';
 import { decodeDraft, encodeDraft, linkedResultDraft } from '../lib/share';
 import { draftStorage } from '../lib/storage';
@@ -179,17 +178,15 @@ const answered: IrelandDraft = {
   },
 };
 
+// The Stamp 5 and LTR step of the questionnaire.
 const markup = (draft: IrelandDraft, locale: 'en' | 'zh-CN') =>
   renderToStaticMarkup(
     <LocaleContext value={{ locale, setLocale: () => {} }}>
-      <IrelandFieldsView
-        fields={ltrFields}
-        values={{ ...draft.ltr }}
-        prefix="ie-ltr"
-        errors={{}}
-        draft={draft}
-        change={() => {}}
-      />
+      {IrelandSimulatePage().props.children({
+        draft: { ...draft, step: 5 },
+        errors: {},
+        update: () => {},
+      })}
     </LocaleContext>,
   );
 

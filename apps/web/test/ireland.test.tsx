@@ -10,7 +10,6 @@ import {
 } from '@uk-immigration/engine';
 import IrelandPage from '../app/ireland/page';
 import IrelandPolicyPage from '../app/ireland/policy/page';
-import { toggleOption } from '../app/ireland/simulate/fields';
 import IrelandSimulatePage from '../app/ireland/simulate/page';
 import { IrelandWhatIfControls } from '../app/ireland/whatif/controls';
 import { GET as offlinePages } from '../app/offline-pages.json/route';
@@ -1952,6 +1951,51 @@ test(
 );
 
 test('clearing the last ticked option returns a multiple choice to unanswered', () => {
+  // Tick or untick a waived condition on the questionnaire page.
+  const toggleOption = (
+    chosen: ('continuous' | 'prior')[] | undefined,
+    option: string,
+    checked: boolean,
+  ) => {
+    const draft: IrelandDraft = {
+      ...ie.createDraft(),
+      step: 2,
+      pathways: ['IE-PROTECTION'],
+      citizenship: { protection: { waivedResidenceConditions: chosen } },
+    };
+    let next = draft;
+    const id = `ie-citizenship-protection-waivedResidenceConditions-${option}`;
+    function find(node: ReactNode): boolean {
+      let found = false;
+      Children.forEach(node, (child) => {
+        if (found || !isValidElement<Record<string, never>>(child)) return;
+        const { type, props } = child;
+        if (props.id === id) {
+          (props.onChange as (event: object) => void)({ target: { checked } });
+          found = true;
+        } else if (typeof type === 'function')
+          found = find((type as (props: object) => ReactNode)(props));
+        else found = find(props.children);
+      });
+      return found;
+    }
+    function Probe() {
+      expect(
+        find(
+          IrelandSimulatePage().props.children({
+            draft,
+            errors: {},
+            update: (patch: Partial<IrelandDraft>) => {
+              next = { ...draft, ...patch, completed: false };
+            },
+          }),
+        ),
+      ).toBe(true);
+      return null;
+    }
+    render(<Probe />);
+    return next.citizenship?.protection?.waivedResidenceConditions;
+  };
   expect(toggleOption(undefined, 'prior', true)).toEqual(['prior']);
   expect(toggleOption([], 'prior', true)).toEqual(['prior']);
   expect(toggleOption(['continuous', 'prior'], 'prior', false)).toEqual([
