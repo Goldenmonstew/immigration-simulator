@@ -1,7 +1,7 @@
 import {
   germany2026_11,
   germanyFull2026_11,
-} from '@uk-immigration/policy-data';
+} from '@uk-immigration/policy-data/germany';
 import type { CefrLevel } from '@uk-immigration/policy-data';
 import type { CountryCheck } from './country-result';
 import { addDays, addYears, daysBetween, fullYears } from './dates';

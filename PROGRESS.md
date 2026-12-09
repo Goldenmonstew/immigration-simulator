@@ -2305,3 +2305,9 @@
 | 3038 | 审核修正（review209-2 风险 2、建议 1）：汇总检查项的 `pendingDetails` 时跳过 `applicable === false` 的检查项（路径自身的 PD 照旧）；纯数据函数 `policyCheckDates` 从 `components/policy-status.tsx` 移到 `lib/policy.ts`，`PolicyStatus` 与 `lib/progress.ts` 都从 `lib/policy.ts` 导入，行为不变 | `apps/web/lib/progress.ts`、`apps/web/lib/policy.ts`、`apps/web/components/policy-status.tsx` |
 | 3039 | 审核修正（review209-2 风险 3、建议 2）：组件交互单测（中英文）——存储拒绝写入时点“知道了”，变化列表保留、显示 `form.storageUnavailable`、备注框禁用、已确认摘要不变；输入备注写入失败时显示存储提示、备注框禁用、备注键未写入（测试文件里 mock `react` 的 `useState`/`useEffect` 与 `useTranslation`，只在挂载 `ProgressPage` 时代答）。报告第 2、3 节更新，新增“审核修正（review209-2）”一节；风险 1（已消失路径名称按保存时语言显示）按统筹决定不改，写入“没做”一节 | `apps/web/test/progress-page.test.tsx`、`docs/tasks/reports/209-progress-page.md` |
 | 3040 | 审核修正（review209-3 建议 1）：测试里不适用的余量检查项加占位 PD 编号，断言它不出现在待定细节链接中，直接覆盖按 `applicable === false` 过滤 PD 的分支 | `apps/web/test/progress-page.test.tsx`、`docs/tasks/reports/209-progress-page.md`、`PROGRESS.md` |
+
+## 2026-12-09 任务 211
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 3210 | 引擎与政策参数新增德国子路径：`@uk-immigration/engine/germany`（新入口 `src/germany-index.ts`，导出 `evaluateGermanyFull`、`DE_FULL_ROUTES`、`DE_PROCEDURE_CHECKS`、`DE_PERMIT_KINDS`、`DE_UNLIMITED_KINDS`、`historicalResponsibilityApplies` 及类型）与 `@uk-immigration/policy-data/germany`（`parameters/germany-2026-11.ts`）；德国引擎 7 个模块的参数改从子路径导入，只改导入行，包入口导出不变。测试：以 `/germany` 入口沿值导入只到达德国引擎、德国参数与 `dates`、`pilot`、`rule`，且与包入口是同一函数（把一个模块改回包入口导入时该测试失败）。bun 单国打包（与 App 构建脚本同法）：经包入口 158 个输入文件、1.19 MB，经子路径 14 个、249 KB，5 个请求的结果与改动前的包入口打包逐字节相同 | `packages/engine/package.json`、`packages/policy-data/package.json`、`packages/engine/src/germany-index.ts`、`packages/engine/src/germany*.ts`、`packages/engine/test/index.test.ts` |
