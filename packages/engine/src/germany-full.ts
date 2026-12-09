@@ -36,6 +36,7 @@ import {
 import { commonChecks, type DeCommonAnswers } from './germany-full-common';
 import { feeChecks, type DeFeeAnswers } from './germany-fees';
 import { all, any, check, src } from './germany-full-shared';
+import { addMonths } from './dates';
 import { textFor } from './rule';
 import type { IsoDate } from './types';
 
@@ -359,10 +360,22 @@ function timeCheck(
     ];
   // The override answers for the simulation date only. A confirmed counted
   // residence it finds too short completes the general period on its
-  // anniversary (§ 10 Abs. 1 Satz 1 StAG, SRC-101).
-  const due =
+  // anniversary (§ 10 Abs. 1 Satz 1 StAG, SRC-101), unless a planned absence
+  // longer than § 12b Abs. 1 Satz 1 StAG allows leaves before it and
+  // interrupts habitual residence.
+  const anniversary =
     route === 'R07' && override === false && !needsDocument
       ? naturalisationDue(req)
+      : undefined;
+  const due =
+    anniversary &&
+    !req.trips?.some(
+      (t) =>
+        t.departed > req.simulationDate &&
+        t.departed < anniversary &&
+        t.returned > addMonths(t.departed, p.naturalisationAbsenceMonths.value),
+    )
+      ? anniversary
       : undefined;
   return { rule, old, changed, due };
 }

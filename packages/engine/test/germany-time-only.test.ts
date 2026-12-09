@@ -6,6 +6,7 @@ import {
   type DeFullRequest,
   type DeFullRoute,
   type DePermitKind,
+  type DeTrip,
   type IsoDate,
 } from '../src';
 import type { DeCitizenshipAnswers } from '../src/germany-citizenship';
@@ -681,6 +682,66 @@ describe('time conditions assessed by a special period, tier or version', () => 
     const path = run('R07', unmet({ ...one, mobility: twoCards }));
     expect(path.checks[0].status).toBe('UNKNOWN');
     expect(timeOf(path)).toEqual(none);
+  });
+});
+
+// Planned after the simulation date: eight months abroad, over the six of
+// § 12b Abs. 1 Satz 1 StAG, or two.
+const longTrip = { departed: '2027-01-10', returned: '2027-09-10' };
+const shortTrip = { departed: '2027-01-10', returned: '2027-03-10' };
+
+describe('a planned absence before the anniversary of a confirmed § 10 period', () => {
+  test('one over the § 12b limit leaves the date open; a shorter one keeps it', () => {
+    const abroad = (trip: DeTrip) =>
+      run(
+        'R07',
+        unmet({
+          ...swiss('2022-05-01'),
+          firstEntry: '2020-01-01',
+          trips: [trip],
+        }),
+      );
+    const away = abroad(longTrip);
+    expect(away.checks[0].status).toBe('NOT_MET');
+    expect(timeOf(away)).toEqual(none);
+    expect(away.assumptions).toEqual([]);
+    const anniversary = {
+      timeStatus: 'FUTURE',
+      timeEarliestDate: '2027-05-01',
+    };
+    expect(timeOf(abroad(shortTrip))).toEqual(anniversary);
+    // Leaving on the anniversary or later does not touch it, and the
+    // confirmed period already covers absences up to the simulation date.
+    expect(
+      timeOf(abroad({ departed: '2027-05-01', returned: '2028-01-01' })),
+    ).toEqual(anniversary);
+    expect(
+      timeOf(abroad({ departed: '2026-01-10', returned: '2026-09-10' })),
+    ).toEqual(anniversary);
+  });
+
+  test('the same holds after a retained title', () => {
+    const conflict = (...planned: DeTrip[]) =>
+      run(
+        'R07',
+        unmet({
+          ...others.R07('2021-11-23'),
+          ...retained('other'),
+          trips: [retainedTrip, ...planned],
+          citizenship: {
+            ...standard,
+            currentTitle: 'other-eligible',
+            countedResidenceSince: '2023-08-01',
+          },
+        }),
+      );
+    const anniversary = {
+      timeStatus: 'FUTURE',
+      timeEarliestDate: '2028-08-01',
+    };
+    expect(timeOf(conflict())).toEqual(anniversary);
+    expect(timeOf(conflict(longTrip))).toEqual(none);
+    expect(timeOf(conflict(shortTrip))).toEqual(anniversary);
   });
 });
 
