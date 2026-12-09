@@ -254,6 +254,7 @@ interface SourceView {
 |---|---|---|---|
 | R01–R08（含 R05-fast）、R15 的路径 `MET`（`earliestDate` 为模拟日）或 `FUTURE`（`earliestDate`） | `requirementsMet` | `de.result.earliest` | 是 |
 | 上述路径给出 `timeEarliestDate`（只按时间条件，其他条件未满足或待确认） | `timeOnly` | `country.timeDate` | 按那一天核对本路径的阻断项，有 `NOT_MET` 即否 |
+| 上述路径的时间条件在模拟日已满足（`timeStatus` 为 `MET`，引擎不给 `timeEarliestDate`） | 不给日期，只给 `timeStatus` | — | — |
 | R00 的 `earliestDate`（及 `timeEarliestDate`） | `obligationMet` | `de.result.earliest`（及 `country.timeDate`） | 否 |
 | R09–R14、R16–R18 | 不给日期 | — | — |
 
