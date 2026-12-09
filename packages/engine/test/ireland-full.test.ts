@@ -4157,7 +4157,7 @@ describe('current law timing beside the outcome', () => {
       result('IE-STAMP4-57', { ...clock, work: { ...work, basis: 'gep' } }),
       'NOT_MET',
     );
-    // Met, not applicable, or a pathway without a time requirement.
+    // Met, not applicable, or a registration that ended short of the months.
     expectNone(
       result('IE-NATURALISATION', { citizenship: naturalisationFacts }),
       'MET',
@@ -4173,7 +4173,9 @@ describe('current law timing beside the outcome', () => {
       result('IE-LTR-PRINCIPAL', {
         registration: { ...registration, stage: 'first' },
         ltr: {
-          registeredPeriods: [{ from: '2023-01-01', basis: 'gep', evidence: true }],
+          registeredPeriods: [
+            { from: '2020-01-01', to: '2023-12-31', basis: 'gep', evidence: true },
+          ],
         },
       }),
       'NOT_MET',
@@ -4191,6 +4193,114 @@ describe('current law timing beside the outcome', () => {
       status: 'UNKNOWN',
       timeStatus: 'MET',
       timeEarliestDate: day,
+    });
+  });
+});
+
+// Task 212 round 1: LTR counts 60 months of qualifying registration (C01;
+// SRC-398 Conditions and Eligibility, ltr.months). Short of them, the first
+// day the registration counted for certain gets there, each period carrying
+// on as entered, as the other Irish clocks assume.
+describe('LTR registration months projected', () => {
+  const id = 'IE-LTR-PRINCIPAL';
+  const principal = (
+    registeredPeriods: IrelandLtr['registeredPeriods'],
+    rest: Partial<IrelandLtr> = {},
+    request: Partial<IrelandFullRequest> = {},
+  ) =>
+    result(id, {
+      registration: { ...registration, stage: 'first' },
+      ltr: { ...ltr, maintenance: undefined, registeredPeriods, ...rest },
+      ...request,
+    });
+  const ongoing = [{ from: '2023-01-01', basis: 'gep', evidence: true }] as const;
+  const c01 = (pathway: ReturnType<typeof result>) => checkOf(pathway.checks, 'C01');
+
+  test('an ongoing registration short of 60 months is projected; others met, the pathway waits for it', () => {
+    const projected = principal([...ongoing]);
+    expect(projected).toMatchObject({
+      status: 'FUTURE',
+      earliestDate: '2028-01-01',
+    });
+    expect(projected).not.toHaveProperty('timeStatus');
+    expect(c01(projected)).toMatchObject({ status: 'NOT_MET', kind: 'time' });
+    expect(c01(projected)?.explanation).toContain(
+      'the 60 months are complete on 2028-01-01',
+    );
+    expect(principal([...ongoing], {}, { locale: 'zh-CN' }).checks.find(
+      (check) => check.id === 'IE-C01',
+    )?.explanation).toContain('最早 2028-01-01 满 60 个月');
+    // Met registration is a time requirement too.
+    expect(
+      c01(principal([{ from: '2019-01-01', basis: 'gep', evidence: true }])),
+    ).toMatchObject({ status: 'MET', kind: 'time' });
+  });
+
+  test('with other requirements open or not met, the date is the timing alone', () => {
+    expect(principal([...ongoing], { employment: 'self-employed' })).toMatchObject({
+      status: 'NOT_MET',
+      earliestDate: undefined,
+      timeStatus: 'FUTURE',
+      timeEarliestDate: '2028-01-01',
+    });
+    expect(
+      principal([...ongoing], { residenceAndApplicationEvidence: undefined }),
+    ).toMatchObject({
+      status: 'UNKNOWN',
+      timeStatus: 'FUTURE',
+      timeEarliestDate: '2028-01-01',
+    });
+  });
+
+  test('an end date stops the count, so the months may not be reached', () => {
+    const until = (to: string) =>
+      principal([{ from: '2022-01-01', to, basis: 'gep', evidence: true }]);
+    expect(until('2027-03-31')).toMatchObject({
+      status: 'FUTURE',
+      earliestDate: '2027-01-01',
+    });
+    const ended = until('2026-06-30');
+    expect(ended).toMatchObject({ status: 'NOT_MET', earliestDate: undefined });
+    expect(ended).not.toHaveProperty('timeStatus');
+    expect(c01(ended)?.explanation).not.toContain('complete on');
+    expect(until('2026-12-30')).toMatchObject({ status: 'NOT_MET' });
+  });
+
+  test('time only unconfirmed records would make up stays unknown and undated', () => {
+    const unconfirmed = principal([{ from: '2023-01-01', basis: 'gep' }]);
+    expect(unconfirmed).toMatchObject({ status: 'UNKNOWN', earliestDate: undefined });
+    expect(unconfirmed).not.toHaveProperty('timeStatus');
+    expect(c01(unconfirmed)).toMatchObject({
+      status: 'UNKNOWN',
+      explanation: expect.stringContaining(
+        'Only registration, extensions or gaps not yet confirmed',
+      ),
+    });
+    // Unconfirmed time that is enough already: unknown as before.
+    expect(
+      c01(principal([{ from: '2019-01-01', basis: 'gep' }])),
+    ).toMatchObject({ status: 'UNKNOWN' });
+  });
+
+  test('partial months of split periods count only once they certainly make a month', () => {
+    // 24 months and 18 days, then a registration from 2023-01-20: from
+    // 2025-12-30 the days might make up the last month, from 2026-01-02
+    // they certainly do.
+    const split = result(id, {
+      simulationDate: '2025-12-01',
+      registration: { ...registration, stage: 'first' },
+      ltr: {
+        ...ltr,
+        maintenance: undefined,
+        registeredPeriods: [
+          { from: '2017-01-15', to: '2019-02-01', basis: 'gep', evidence: true },
+          { from: '2023-01-20', basis: 'gep', evidence: true },
+        ],
+      },
+    });
+    expect(split).toMatchObject({
+      status: 'FUTURE',
+      earliestDate: '2026-01-02',
     });
   });
 });

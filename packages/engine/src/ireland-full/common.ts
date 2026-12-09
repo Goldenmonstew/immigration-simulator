@@ -83,10 +83,8 @@ export function assessment(day: IsoDate, locale: Locale | undefined) {
   const requirementStatuses: CountryCheck['status'][] = [];
   let readyOn = day;
   let timeResult:
-    | Pick<
-        IePathway,
-        'status' | 'earliestDate' | 'summary' | 'assumptions' | 'pendingDetails'
-      >
+    | (Pick<IePathway, 'status' | 'earliestDate' | 'pendingDetails'> &
+        Partial<Pick<IePathway, 'summary' | 'assumptions'>>)
     | undefined;
 
   function recordRequirement(status: CountryCheck['status'], availableOn?: IsoDate) {
@@ -181,6 +179,39 @@ export function assessment(day: IsoDate, locale: Locale | undefined) {
     }
   }
 
+  /**
+   * A time requirement assessed in place rather than by a clock (LTR
+   * registration months): it waits for the day it is reached on, as a
+   * clock's projection does, and gives the timing.
+   */
+  function timeRequirement(
+    id: IrelandConditionId,
+    met: boolean | undefined,
+    explanation: string,
+    pendingDetails: string[],
+    reachedOn?: IsoDate,
+  ) {
+    const check = add(
+      id,
+      met,
+      explanation,
+      pendingDetails,
+      reachedOn ? { availableOn: reachedOn } : true,
+    );
+    check.kind = 'time';
+    timeResult = {
+      status: met
+        ? 'MET'
+        : reachedOn
+          ? 'FUTURE'
+          : met === false
+            ? 'NOT_MET'
+            : 'UNKNOWN',
+      earliestDate: met ? day : reachedOn,
+    };
+    return check;
+  }
+
   function finish(
     id: string,
     title: string,
@@ -225,7 +256,7 @@ export function assessment(day: IsoDate, locale: Locale | undefined) {
     );
   }
 
-  return { L, day, add, time, finish, timing };
+  return { L, day, add, time, timeRequirement, finish, timing };
 }
 
 export type IrelandAssessment = ReturnType<typeof assessment>;

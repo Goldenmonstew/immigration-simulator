@@ -1128,7 +1128,7 @@ test('naturalisation template: barriers as answered, age on the date and the dra
   expect(pathwayOf(both, 'IE-DRAFT-NOT-COVERED', 1).dates).toEqual([]);
 });
 
-test('LTR template: a filing date only once every condition is met, renewals never written back', () => {
+test('LTR template: filing dates for the application, renewals never written back', () => {
   const principal = (ltr: object, answers: Partial<IrelandDraft> = {}) =>
     draftOf(['IE-LTR-PRINCIPAL'], {
       dateOfBirth: '1985-01-01',
@@ -1155,17 +1155,26 @@ test('LTR template: a filing date only once every condition is met, renewals nev
     status: 'MET',
     dates: [date('filing', today, true)],
   });
-  // The engine counts LTR registration on the assessment day only, so a
-  // shortfall or a barrier gives no date to write back.
+  // Short of the 60 months with everything else met: the projected day.
+  expect(
+    pathwayOf(
+      principal({
+        registeredPeriods: [{ from: '2023-01-01', basis: 'gep', evidence: true }],
+      }),
+      'IE-LTR-PRINCIPAL',
+    ),
+  ).toMatchObject({
+    status: 'FUTURE',
+    dates: [date('filing', '2028-01-01', true)],
+  });
+  // The months met, another requirement not: no date of its own.
   for (const ltr of [
-    {
-      registeredPeriods: [{ from: '2023-01-01', basis: 'gep', evidence: true }],
-    },
     { employment: 'self-employed' },
     { character: { record: 'none', disclosed: false } },
   ])
     expect(pathwayOf(principal(ltr), 'IE-LTR-PRINCIPAL')).toMatchObject({
       status: 'NOT_MET',
+      timeStatus: 'MET',
       dates: [],
     });
   const renewal = principal(

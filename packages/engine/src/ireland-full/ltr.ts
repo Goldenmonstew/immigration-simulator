@@ -4,7 +4,7 @@ import {
   irelandLtrRenewalGapSource,
   irelandLtrPendingRenewalSource,
 } from '@uk-immigration/policy-data/ireland';
-import { addDays } from '../dates';
+import { addDays, addMonths, daysBetween } from '../dates';
 import { covidPermissionExpiry } from '../ireland';
 import type { IsoDate } from '../types';
 import { all, character, mergePeriods, permissionValidity, registeredMonths } from './common';
@@ -390,6 +390,29 @@ function pendingRenewalDetail(
       );
 }
 
+/**
+ * The first day the registration counted for certain reaches the LTR months
+ * (SRC-398 Conditions and Eligibility; ltr.months), if each period carries
+ * on as entered: one without an end continues and one with an end stops
+ * there, as the other Irish clocks assume. Partial months of split periods
+ * count once they certainly make up a month.
+ */
+function reachedOn(certain: readonly IrelandResidencePeriod[], day: IsoDate) {
+  const reached = (date: IsoDate) =>
+    registeredMonths(certain, date, p.months) === true;
+  // Every period counted started before the assessment day, so the months
+  // are reached within that many months if at all.
+  let late = addMonths(day, p.months);
+  if (!reached(late)) return undefined;
+  let early = day;
+  while (daysBetween(early, late) > 1) {
+    const middle = addDays(early, Math.floor(daysBetween(early, late) / 2));
+    if (reached(middle)) late = middle;
+    else early = middle;
+  }
+  return late;
+}
+
 function principalResidence(a: IrelandAssessment, data: IrelandLtr) {
   const certain: IrelandResidencePeriod[] = [];
   const possible: IrelandResidencePeriod[] = [];
@@ -432,15 +455,38 @@ function principalResidence(a: IrelandAssessment, data: IrelandLtr) {
     : reckonableMonths(certain, possible, a.day);
   const pendingRenewal = met === false && gap.possible.length > 0 &&
     registeredMonths([...possible, ...gap.possible], a.day, p.months) !== false;
-  const residenceCheck = a.add(
+  // Short on the assessment day with nothing left to confirm: the day the
+  // registration counted for certain gets there. Time that only unconfirmed
+  // registration, extensions or a gap would make up later stays unknown and
+  // undated, as on the residence clocks.
+  const short = met === false && !pendingRenewal;
+  const reached = short ? reachedOn(certain, a.day) : undefined;
+  const unconfirmed = short && !reached && registeredMonths(
+    [...possible, ...gap.possible],
+    addMonths(a.day, p.months),
+    p.months,
+  ) !== false;
+  const residenceCheck = a.timeRequirement(
     'C01',
-    pendingRenewal ? undefined : met,
+    pendingRenewal || unconfirmed ? undefined : met,
     a.L(
       `须累计 ${p.months} 个月合格 Stamp 1／4 登记；按 IRP 或护照章有效期去重，空档不计。ICT、家庭等基础不可替代合格就业许可（PD-335）。`,
       `Accumulate ${p.months} months of qualifying Stamp 1 or 4 registration, deduplicating IRP or stamp periods and excluding gaps. ICT, family and other excluded bases do not substitute for employment permission (PD-335).`,
     ) + covidDetail(a, consideredExtensions) +
-    pendingRenewalDetail(a, pendingRenewal, gap.excluded, gap.receipt),
+    pendingRenewalDetail(a, pendingRenewal, gap.excluded, gap.receipt) +
+    (reached
+      ? a.L(
+          ` 按所填登记计算（未填结束日的视为继续），最早 ${reached} 满 ${p.months} 个月。`,
+          ` Counting the registration as entered, with no end date taken as continuing, the ${p.months} months are complete on ${reached}.`,
+        )
+      : unconfirmed
+        ? a.L(
+            ` 日后只有算上尚未确认的登记、延期或空档才可能满 ${p.months} 个月，结果待确认。`,
+            ` Only registration, extensions or gaps not yet confirmed could make up the ${p.months} months later, so the result is unknown.`,
+          )
+        : ''),
     ['PD-335', ...(consideredExtensions || pendingRenewal ? ['PD-555'] : [])],
+    reached,
   );
   if (consideredExtensions)
     residenceCheck.sources = [
