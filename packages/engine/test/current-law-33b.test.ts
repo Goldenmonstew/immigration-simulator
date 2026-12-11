@@ -37,8 +37,10 @@ function current(
 }
 
 test('A1#2 ISL uses the latest permission CoS, excluding the removal date and unconfirmed job criteria', () => {
+  // Task 215: a grant from 2026-12-31 assessed before HC 791 deletes the
+  // list on 2027-01-01.
   const latest = permit({
-    validFrom: '2027-01-01',
+    validFrom: '2026-12-31',
     socCode: '2112',
     salary: 41000,
   });
@@ -46,10 +48,16 @@ test('A1#2 ISL uses the latest permission CoS, excluding the removal date and un
   const options = (sponsorshipCertificateDate?: string, socCode = '2112') => ({
     episodes: [previous, { ...latest, sponsorshipCertificateDate, socCode }],
   });
-  const filing = '2027-01-01';
+  const filing = '2026-12-31';
   expect(run(clSwSalary, options('2026-12-30'), filing)).toMatchObject({
     status: 'PASS',
     explanation: expect.stringContaining('row B'),
+  });
+  // Filed from the deletion date, SW 11.1 read by the filing date needs a
+  // previous Skilled Worker grant on the list, which there is not (PD-655).
+  expect(run(clSwSalary, options('2026-12-30'), '2027-01-01')).toMatchObject({
+    status: 'UNKNOWN',
+    pendingDetails: ['PD-655'],
   });
   expect(run(clSwGoingRate, options('2026-12-30'), filing).status).toBe('PASS');
   expect(run(clSwSalary, options('2026-12-31'), filing).status).toBe('FAIL');

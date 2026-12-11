@@ -553,7 +553,7 @@ describe('Immigration Salary List deleted from 2027-01-01 (APP SW9, SW14–SW15,
       expect(rule(unknown, 'CL-SW-SALARY')?.assumptions?.join('')).toContain(
         locale === 'en'
           ? 'after HC 791 deleted Appendix Immigration Salary List'
-          : 'HC 791 已删除 Appendix Immigration Salary List',
+          : 'HC 791 删除 Appendix Immigration Salary List 之后获批',
       );
     },
   );
@@ -763,4 +763,95 @@ describe('review215-1: the 10-year period with other routes (PD-652)', () => {
       expect(withTalent.decidedBy).not.toContain('CL-SW-RESIDENCE-10Y');
     },
   );
+});
+
+describe('review215-1: Immigration Salary List readings (PD-655, PD-656)', () => {
+  const salary = (
+    episodes: ImmigrationEpisode[],
+    date: string,
+    locale: Locale = 'en',
+  ) =>
+    rule(
+      current(
+        { episodes, skilledWorkerFiveYear: { date, refused: false } },
+        date,
+        locale,
+      ),
+      'CL-SW-SALARY',
+    );
+
+  test.each(['zh-CN', 'en'] as const)(
+    '%s: an ISL grant with no earlier one on the list, filed after the deletion, differs by reading (PD-655)',
+    (locale) => {
+      const episodes = [
+        sw('2025-06-01', '2028-05-31', 36000, '2136', {
+          sponsorshipCertificateDate: '2025-05-15',
+        }),
+        sw('2028-06-01', '2031-05-31', 36000, '2112', {
+          sponsorshipCertificateDate: '2026-11-01',
+        }),
+      ];
+      // Before the deletion only the earlier rules apply.
+      const earlier = salary(
+        [
+          episodes[0],
+          {
+            ...episodes[1],
+            validFrom: '2026-12-01',
+            sponsorshipCertificateDate: '2026-11-01',
+          },
+        ],
+        '2026-12-15',
+        locale,
+      );
+      expect(earlier).toMatchObject({
+        status: 'PASS',
+        explanation: expect.stringContaining('row B'),
+      });
+      const after = salary(episodes, '2029-01-01', locale);
+      expect(after).toMatchObject({
+        status: 'UNKNOWN',
+        pendingDetails: ['PD-655'],
+      });
+      expect(after?.assumptions?.join('')).toContain('PD-655');
+    },
+  );
+
+  test('a continuation of a continuation after the deletion is unsettled (PD-656)', () => {
+    const episodes = [
+      sw('2024-06-01', '2027-01-31', 36000, '2112', {
+        sponsorshipCertificateDate: '2024-05-01',
+      }),
+      sw('2027-02-01', '2029-01-31', 36000, '2112', {
+        sponsorshipCertificateDate: '2027-01-15',
+      }),
+      sw('2029-02-01', '2032-01-31', 36000, '2112', {
+        sponsorshipCertificateDate: '2029-01-15',
+      }),
+    ];
+    const result = salary(episodes, '2029-06-01');
+    expect(result).toMatchObject({
+      status: 'UNKNOWN',
+      pendingDetails: ['PD-656'],
+    });
+    expect(result?.assumptions?.join('')).toContain('PD-656');
+  });
+
+  // Suggestion 5 not adopted: SRC-004 SW 1.2(d) bounds the CoS by the date
+  // of application, not by the grant, so the CoS date is not inferred.
+  test('a care worker renewal after 2028-07-22 with no CoS date stays to be confirmed', () => {
+    const result = salary(
+      [
+        sw('2022-09-01', '2025-08-31', 26000, '6135', {
+          sponsorshipCertificateDate: '2022-08-01',
+        }),
+        sw('2025-09-01', '2028-08-31', 26000, '6135'),
+        sw('2028-09-01', '2031-08-31', 26000, '6135'),
+      ],
+      '2029-01-01',
+    );
+    expect(result?.status).toBe('UNKNOWN');
+    expect(result?.pendingDetails).toBeUndefined();
+    expect(result?.assumptions?.join('')).toContain('CoS issue date');
+  });
 });

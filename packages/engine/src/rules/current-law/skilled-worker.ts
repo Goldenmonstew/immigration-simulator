@@ -465,6 +465,14 @@ function wasSponsoredOnIsl(
     return episode.immigrationSalaryList;
   }
   if (underHc791SalaryList(episode)) return hc791SalaryList(episode, previous);
+  return earlierSalaryList(episode, previous);
+}
+
+/** The list conditions for a CoS issued before the HC 791 deletion. */
+function earlierSalaryList(
+  episode: ImmigrationEpisode,
+  previous?: ImmigrationEpisode,
+): boolean | undefined {
   // Options D and I are the points for a job on the Immigration Salary List
   // (SW 4.2), so a confirmed one settles it (review33b-1), unless they come
   // from the SW 11.2 continuation after removal, where the SW 24.3 salary row
@@ -514,6 +522,34 @@ const underHc791SalaryList = (episode: ImmigrationEpisode) =>
   episode.sponsorshipCertificateDate >=
     cl.values.skilledWorkerIslDeletedFrom.value;
 
+/** A grant that may have been made after the deletion (CoS, or start without one). */
+const afterSalaryListDeletion = (episode: ImmigrationEpisode) =>
+  (episode.sponsorshipCertificateDate ?? episode.validFrom) >=
+  cl.values.skilledWorkerIslDeletedFrom.value;
+
+/**
+ * The SW 24.3 rows for these facts: rows B and D need a job meeting the list
+ * conditions (`isl`), rows C and D SW 4.2(b) (`lowerRows`), and Table 3
+ * health and education jobs row D.
+ */
+function salaryRowsFor(
+  table3: boolean,
+  lowerRows: boolean | undefined,
+  isl: boolean | undefined,
+): SalaryRow[] {
+  if (table3) return ['D'];
+  const rows: SalaryRow[] = [];
+  if (lowerRows !== true) {
+    if (isl !== true) rows.push('A');
+    if (isl !== false) rows.push('B');
+  }
+  if (lowerRows !== false) {
+    if (isl !== true) rows.push('C');
+    if (isl !== false) rows.push('D');
+  }
+  return rows;
+}
+
 /**
  * HC 791 SW 11.1–11.2 (SRC-814 APP SW9), which SW 24.3 rows B and D now
  * refer to (APP SW14–SW15): a care worker job meets SW 11.2, as its grant
@@ -536,7 +572,15 @@ function hc791SalaryList(
     episode.skilledWorkerSponsorshipException === 'OPTION_I'
   )
     return true;
-  const before = previous ? wasSponsoredOnIsl(previous) : false;
+  // A previous grant made after the deletion was not literally "listed in
+  // Appendix Immigration Salary List under the applicable rules at that time"
+  // (SW 11.1(a)); whether a chain of continuations counts is unsettled
+  // (PD-656).
+  const before = !previous
+    ? false
+    : afterSalaryListDeletion(previous)
+      ? undefined
+      : wasSponsoredOnIsl(previous);
   if (before === false) return false;
   return before &&
     entries.some(
@@ -581,8 +625,32 @@ function settlementSalaryRows({
   const table3 = inTable(nationalPayScaleOccupations.rows, soc);
   const ashe = inTable(healthAndCareAsheOccupations.occupations, soc);
   const previous = run.filter((e) => e.validFrom < current.validFrom).at(-1);
-  const isl = wasSponsoredOnIsl(current, previous);
-  const hc791List = isl === undefined && underHc791SalaryList(current);
+  // HC 791's transitional provision turns on the CoS of a permission
+  // application; a settlement application has none. Read by the latest
+  // grant's CoS (as above), or by this application's date (PD-655).
+  const byCos = wasSponsoredOnIsl(current, previous);
+  const byFiling =
+    current.immigrationSalaryList === undefined &&
+    simulationDate >= cl.values.skilledWorkerIslDeletedFrom.value &&
+    !afterSalaryListDeletion(current)
+      ? hc791SalaryList(current, previous)
+      : byCos;
+  const isl = byCos === byFiling ? byCos : undefined;
+  const chain =
+    current.immigrationSalaryList === undefined &&
+    !!previous &&
+    afterSalaryListDeletion(previous) &&
+    !cl.values.skilledWorkerCareOccupations.value.includes(soc ?? '') &&
+    (underHc791SalaryList(current) || byFiling !== byCos);
+  const islPending = [
+    ...(byCos !== undefined && byFiling !== undefined && byCos !== byFiling
+      ? ['PD-655']
+      : []),
+    ...(isl === undefined && chain ? ['PD-656'] : []),
+  ];
+  const hc791List =
+    isl === undefined &&
+    (underHc791SalaryList(current) || islPending.length > 0);
   const sameJobAfterRemoval =
     isl === undefined &&
     !hc791List &&
@@ -598,10 +666,25 @@ function settlementSalaryRows({
   if (!table3 && isl !== false && current.immigrationSalaryList === undefined) {
     assumptions.push(
       hc791List
-        ? L(
-            `最近一次许可的 CoS 于 ${current.sponsorshipCertificateDate} 签发，HC 791 已删除 Appendix Immigration Salary List。按 SW 11.1，须岗位曾在清单上、上一段 Skilled Worker 许可按清单岗位担保，SW 24.3 才按 rows B／D 计；这一点待确认（SRC-814 APP SW9、APP SW14–SW15）。`,
-            `The CoS for the latest grant was issued on ${current.sponsorshipCertificateDate}, after HC 791 deleted Appendix Immigration Salary List. Under SW 11.1, SW 24.3 uses rows B / D only if the job was once on the list and the previous Skilled Worker grant was sponsored on it; this is to be confirmed (SRC-814 APP SW9, APP SW14–SW15).`,
-          )
+        ? [
+            islPending.includes('PD-655')
+              ? L(
+                  `最近一次许可在 ${cl.values.skilledWorkerIslDeletedFrom.value} 前按清单判断，而本次定居申请在该日或之后递交。按 CoS 签发日分界沿用当时的判断；按递交日分界则适用 HC 791 的 SW 11.1，须上一段 Skilled Worker 许可按清单岗位担保。原文未说定居申请按哪一种，两者结论不同（PD-655）。`,
+                  `The latest grant was assessed on the list before ${cl.values.skilledWorkerIslDeletedFrom.value}, but this settlement application is made on or after that date. Divided by the CoS date, that assessment stands; divided by the application date, HC 791 SW 11.1 applies and needs the previous Skilled Worker grant sponsored on the list. HC 791 does not say which applies to settlement, and the results differ (PD-655).`,
+                )
+              : L(
+                  `最近一次许可在 HC 791 删除 Appendix Immigration Salary List 之后获批（或无法排除）。按 SW 11.1，须岗位曾在清单上、上一段 Skilled Worker 许可按清单岗位担保，SW 24.3 才按 rows B／D 计；这一点待确认（SRC-814 APP SW9、APP SW14–SW15）。`,
+                  `The latest grant was made after HC 791 deleted Appendix Immigration Salary List (or this cannot be ruled out). Under SW 11.1, SW 24.3 uses rows B / D only if the job was once on the list and the previous Skilled Worker grant was sponsored on it; this is to be confirmed (SRC-814 APP SW9, APP SW14–SW15).`,
+                ),
+            ...(islPending.includes('PD-656')
+              ? [
+                  L(
+                    `上一段许可也在删除清单之后获批；它是否算"按当时规则列在清单上的岗位"（SW 11.1(a)），原文未写明（PD-656）。`,
+                    ` The previous grant was also made after the deletion; whether it counts as a job "listed in Appendix Immigration Salary List under the applicable rules at that time" (SW 11.1(a)) is not stated (PD-656).`,
+                  ),
+                ]
+              : []),
+          ].join('')
         : sameJobAfterRemoval
           ? L(
               `SOC ${soc} 在最近一次许可的 CoS 签发当日或之前已移出 ISL，上一段许可是同一 SOC。若上一段按当时的 ISL（或旧 Shortage Occupation List）担保、这次是同一 sponsor 的同一岗位续签，SW 11.2 视为满足 Option D／I 的清单条件；问卷没有 sponsor 信息，这一点和 SW 24.3 是否按 ISL 薪资行计都待确认。`,
@@ -649,25 +732,15 @@ function settlementSalaryRows({
           ),
     );
   }
-  const rows: SalaryRow[] = table3 ? ['D'] : [];
-  if (!table3) {
-    if (lowerRows !== true) {
-      if (isl !== true) rows.push('A');
-      if (isl !== false) rows.push('B');
-    }
-    if (lowerRows !== false) {
-      if (isl !== true) rows.push('C');
-      if (isl !== false) rows.push('D');
-    }
-  }
   return {
     current,
     first,
     pre2024,
     table3,
     isl,
+    islPending,
     lowerRows,
-    rows,
+    rows: salaryRowsFor(table3, lowerRows, isl),
     assumptions,
   };
 }
@@ -749,9 +822,21 @@ function settlementSalary(
   const fields = settlementRowEFields(ctx, facts.current);
   const confirmed = rowEStatus(ctx, facts, fields, going);
   if (confirmed) return confirmed;
-  const ordinary = going
-    ? ordinaryGoingRate(ctx, facts)
-    : ordinarySalary(ctx, facts);
+  const check = going ? ordinaryGoingRate : ordinarySalary;
+  let ordinary = check(ctx, facts);
+  // Unknown only because the list readings differ (PD-655, PD-656).
+  if (ordinary.status === 'UNKNOWN' && facts.islPending.length) {
+    const [listed, unlisted] = [true, false].map(
+      (isl) =>
+        check(ctx, {
+          ...facts,
+          isl,
+          rows: salaryRowsFor(facts.table3, facts.lowerRows, isl),
+        }).status,
+    );
+    if (listed !== 'UNKNOWN' && unlisted !== 'UNKNOWN' && listed !== unlisted)
+      ordinary = { ...ordinary, pendingDetails: facts.islPending };
+  }
   // Without Row E evidence, known Tier 2 work can change either check.
   // The general salary floor can rule out a pass after the allowance cutoff.
   // SW 14.4(d) uses all sponsored hours, so ordinary pay cannot clear it in advance.
@@ -784,7 +869,7 @@ export const clSwSalary = defineRule(
       { srcId: 'SRC-017', locator: 'Table 3' },
       immigrationSalaryListOccupations.source,
     ],
-    pendingDetails: [],
+    pendingDetails: ['PD-655', 'PD-656'],
   },
   settlementSalaryCheck(false),
 );
@@ -878,7 +963,7 @@ export const clSwGoingRate = defineRule(
       { srcId: 'SRC-017', locator: 'Table 3, going rate column' },
       immigrationSalaryListOccupations.source,
     ],
-    pendingDetails: [],
+    pendingDetails: ['PD-655', 'PD-656'],
   },
   settlementSalaryCheck(true),
 );
