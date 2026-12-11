@@ -11,6 +11,10 @@ import { en as de } from './countries/germany';
 import { myEn as my } from './countries/malaysia';
 import type { zhCN } from './zh-CN';
 import { machineEn } from './machine';
+import { currentLaw2026_11 } from '@uk-immigration/policy-data';
+
+const hc791From =
+  currentLaw2026_11.values.skilledWorkerEarnedSettlementFrom.value;
 
 export const en: Record<keyof typeof zhCN, string> = {
   ...machineEn,
@@ -766,6 +770,7 @@ export const en: Record<keyof typeof zhCN, string> = {
     'Do you need to repay asylum support costs?',
   'result.protectionNotice':
     'Protection route conclusions reflect only the published policy framework. Article 31 safeguards, whether time before the routes launch will count, and repayment and public funds details have not yet been published. Read these conclusions alongside the pending details.',
+  'result.swHc791Notice': `Under Statement of Changes HC 791, Skilled Worker settlement applications made on or after ${hc791From} are subject to its new requirements (SRC-814 Implementation, p6).`,
   'episodes.hint':
     'Enter the start and end dates of each grant of immigration permission. Leave the list empty if you have none.',
   'episodes.item': 'Permission period',

@@ -49,10 +49,13 @@ import {
 import { familyFiveYearFiling } from './rules/current-law/family';
 import { adultChildResidence } from './rules/current-law/hong-kong-bno';
 import {
+  clSwGoingRate,
+  clSwSalary,
   pendingOnJointDay,
   SALARY_RULES,
   skilledWorkerFiling,
   skilledWorkerFiveYearReformed,
+  skilledWorkerResidence,
   underEarnedSettlementRules,
 } from './rules/current-law/skilled-worker';
 import { currentLawApplicationPresence } from './rules/current-law/scope';
@@ -757,13 +760,32 @@ function assessCurrentLaw(
     (skilledWorkerFiveYearReformed(ctx) ||
       (!!swFiling?.applicationDate &&
         underEarnedSettlementRules(swFiling.applicationDate)));
-  const swTenFiling = swReformed
-    ? skilledWorkerFiling(
-        ctx,
-        undefined,
-        cl.values.skilledWorkerQualifyingYearsTen.value,
-      )
-    : undefined;
+  // A 5-year filing before the reform date that fails the earlier salary
+  // rules (review215-1): settlement after 10 years under HC 791 remains.
+  const swOldSalaryFails =
+    sw &&
+    !swReformed &&
+    (swFiling === undefined
+      ? !!skilledWorkerResidence(ctx)?.applicationDate
+      : !!swFiling.applicationDate &&
+        !swFiling.requirements &&
+        [clSwSalary, clSwGoingRate].some(
+          (rule) => runRule(rule, ctx).status === 'FAIL',
+        ));
+  const swTenYears = cl.values.skilledWorkerQualifyingYearsTen.value;
+  const swTenFiling =
+    swReformed || swOldSalaryFails
+      ? skilledWorkerFiling(ctx, undefined, swTenYears)
+      : undefined;
+  const swTenDate = (
+    swTenFiling ??
+    (swOldSalaryFails
+      ? skilledWorkerResidence(ctx, undefined, swTenYears)
+      : undefined)
+  )?.applicationDate;
+  const swTen =
+    swReformed ||
+    (swOldSalaryFails && !!swTenDate && underEarnedSettlementRules(swTenDate));
   const lrResidence = longResidence(ctx);
   const swPartnerResidence = skilledWorkerPartnerResidence(ctx);
   const swChildDate = skilledWorkerChildFiling(ctx)?.applicationDate;
@@ -794,7 +816,8 @@ function assessCurrentLaw(
       onSkilledWorkerChild(ctx.timeline, ctx.simulationDate));
   // The HC 791 rules only for a 5-year filing under HC 791.
   const runs = (id: string) =>
-    (swReformed || !HC791_RULES.includes(id)) &&
+    (!HC791_RULES.includes(id) ||
+      (id === 'CL-SW-RESIDENCE-10Y' ? swTen : swReformed)) &&
     (id === 'CL-SW-PARTNER-5Y'
       ? partner
       : id === 'CL-SW-CHILD'
@@ -925,10 +948,10 @@ function assessCurrentLaw(
           },
         ]
       : []),
-    ...(swReformed
+    ...(swTen
       ? [
           {
-            years: cl.values.skilledWorkerQualifyingYearsTen.value,
+            years: swTenYears,
             start: swTenFiling?.start,
             applicationDate: swTenFiling?.applicationDate,
             rules: [

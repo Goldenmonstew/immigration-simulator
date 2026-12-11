@@ -10,6 +10,10 @@ import { zhCN as jp } from './countries/japan';
 import { zhCN as de } from './countries/germany';
 import { myZh as my } from './countries/malaysia';
 import { machineZh } from './machine';
+import { currentLaw2026_11 } from '@uk-immigration/policy-data';
+
+const hc791From =
+  currentLaw2026_11.values.skilledWorkerEarnedSettlementFrom.value;
 
 export const zhCN = {
   ...machineZh,
@@ -474,6 +478,7 @@ export const zhCN = {
   'result.intro': '以下展示可能相关的规则与信息缺口，请连同来源和假设阅读。',
   'result.protectionNotice':
     '保护类路线的结论只反映已公布的政策框架；Article 31 保障、路线推出前已有时间是否计入、偿还与 public funds 细则等尚未公布，请连同待定事项阅读。',
+  'result.swHc791Notice': `Statement of Changes HC 791 规定，${hc791From} 起递交的 Skilled Worker 定居申请适用其新条件（SRC-814 Implementation，p6）。`,
   'result.loading': '正在读取本机情景…',
   'result.empty': '还没有可显示的模拟结果。请先填写问卷。',
   'result.draftUnreadable': '本机保存的草稿无法读取，重新填写问卷会覆盖它。',

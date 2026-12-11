@@ -104,13 +104,13 @@
       "link": "eyJjb3VudHJ5IjoidWsiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo4LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMi0wMyIsInNjcmVlbmluZyI6eyJjcmltaW5hbGl0eSI6Im5vIiwiYnJlYWNoIjoibm8iLCJkZWJ0Ijoibm8ifSwidGltZWxpbmUiOnsiZGF0ZU9mQmlydGgiOiIxOTg1LTAxLTAxIiwibmF0aW9uYWxpdHkiOiJJTkQiLCJlcGlzb2RlcyI6W3sicm91dGUiOiJTS0lMTEVEX1dPUktFUiIsInJvbGUiOiJNQUlOIiwidmFsaWRGcm9tIjoiMjAyMC0xMS0xNSIsInZhbGlkVG8iOiIyMDIxLTEyLTAyIn0seyJyb3V0ZSI6IlNLSUxMRURfV09SS0VSIiwicm9sZSI6Ik1BSU4iLCJ2YWxpZEZyb20iOiIyMDIxLTEyLTAzIiwidmFsaWRUbyI6IjIwMjktMTEtMzAiLCJzb2NDb2RlIjoiMjExNCIsInNhbGFyeSI6MzAwMDB9XSwiYWJzZW5jZXMiOltdLCJpbmNvbWVZZWFycyI6W10sImJlbmVmaXRzIjpbXSwicmVsYXRpb25zaGlwcyI6W10sImNyaW1pbmFsUmVjb3JkIjpbXSwiaW1taWdyYXRpb25CcmVhY2hlcyI6W10sImVuZ2xpc2giOnsiY2VmckxldmVsIjoiQjIifSwibGlmZUluVGhlVWsiOnsicGFzc2VkIjp0cnVlfX19fQ",
       "expected": {
         "en": {
-          "fingerprint": "5de82a45e1bff4430e7c12e59b7a9d9a03674355a71c39725483fedda7c2c70a",
+          "fingerprint": "838d15dbb04024944832eb048a559a4f2905dca911b58c353caa3e38e8c1967f",
           "statuses": [
             "NOT_MET"
           ]
         },
         "zh-CN": {
-          "fingerprint": "d0467289dea3c2072da49d46203a57da7b02a74bc52ff9b9037d74576fb86f42",
+          "fingerprint": "f9e6af35cb316974d3cfc9ac1f7049912117abb370dde02551e84bf6cd9efa60",
           "statuses": [
             "NOT_MET"
           ]
@@ -165,13 +165,13 @@
       "link": "eyJjb3VudHJ5IjoidWsiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo4LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMi0wMyIsInNjcmVlbmluZyI6eyJjcmltaW5hbGl0eSI6Im5vIiwiYnJlYWNoIjoibm8iLCJkZWJ0Ijoibm8ifSwidGltZWxpbmUiOnsiZGF0ZU9mQmlydGgiOiIxOTg1LTAxLTAxIiwibmF0aW9uYWxpdHkiOiJJTkQiLCJlcGlzb2RlcyI6W3sicm91dGUiOiJTS0lMTEVEX1dPUktFUiIsInJvbGUiOiJNQUlOIiwidmFsaWRGcm9tIjoiMjAyMC0xMS0xNSIsInZhbGlkVG8iOiIyMDIxLTEyLTAzIn0seyJyb3V0ZSI6IlNLSUxMRURfV09SS0VSIiwicm9sZSI6Ik1BSU4iLCJ2YWxpZEZyb20iOiIyMDIxLTEyLTA0IiwidmFsaWRUbyI6IjIwMjktMTEtMzAiLCJzb2NDb2RlIjoiMjExNCIsInNhbGFyeSI6MzAwMDB9XSwiYWJzZW5jZXMiOltdLCJpbmNvbWVZZWFycyI6W10sImJlbmVmaXRzIjpbXSwicmVsYXRpb25zaGlwcyI6W10sImNyaW1pbmFsUmVjb3JkIjpbXSwiaW1taWdyYXRpb25CcmVhY2hlcyI6W10sImVuZ2xpc2giOnsiY2VmckxldmVsIjoiQjIifSwibGlmZUluVGhlVWsiOnsicGFzc2VkIjp0cnVlfX19fQ",
       "expected": {
         "en": {
-          "fingerprint": "5de82a45e1bff4430e7c12e59b7a9d9a03674355a71c39725483fedda7c2c70a",
+          "fingerprint": "838d15dbb04024944832eb048a559a4f2905dca911b58c353caa3e38e8c1967f",
           "statuses": [
             "NOT_MET"
           ]
         },
         "zh-CN": {
-          "fingerprint": "d0467289dea3c2072da49d46203a57da7b02a74bc52ff9b9037d74576fb86f42",
+          "fingerprint": "f9e6af35cb316974d3cfc9ac1f7049912117abb370dde02551e84bf6cd9efa60",
           "statuses": [
             "NOT_MET"
           ]
@@ -455,13 +455,13 @@
       "link": "eyJjb3VudHJ5IjoidWsiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo4LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMi0wMyIsInNjcmVlbmluZyI6eyJjcmltaW5hbGl0eSI6Im5vIiwiYnJlYWNoIjoibm8iLCJkZWJ0Ijoibm8ifSwidGltZWxpbmUiOnsiZGF0ZU9mQmlydGgiOiIxOTg1LTAxLTAxIiwibmF0aW9uYWxpdHkiOiJJTkQiLCJlcGlzb2RlcyI6W3sicm91dGUiOiJTS0lMTEVEX1dPUktFUiIsInJvbGUiOiJNQUlOIiwidmFsaWRGcm9tIjoiMjAyMS0wMS0xNSIsInZhbGlkVG8iOiIyMDI5LTExLTMwIiwic29jQ29kZSI6IjIxNjIiLCJzYWxhcnkiOjMwMDAwfV0sImFic2VuY2VzIjpbXSwiaW5jb21lWWVhcnMiOltdLCJiZW5lZml0cyI6W10sInJlbGF0aW9uc2hpcHMiOltdLCJjcmltaW5hbFJlY29yZCI6W10sImltbWlncmF0aW9uQnJlYWNoZXMiOltdLCJlbmdsaXNoIjp7ImNlZnJMZXZlbCI6IkIyIn0sImxpZmVJblRoZVVrIjp7InBhc3NlZCI6dHJ1ZX19fX0",
       "expected": {
         "en": {
-          "fingerprint": "21b575a43805ec601a4fda01a577add206baa9b79d51ef6a15de7246608ca09c",
+          "fingerprint": "a85e00a8e64ae4c4833367d6a1bb11344f31f39de210873fd7f9a732c33f1206",
           "statuses": [
             "NOT_MET"
           ]
         },
         "zh-CN": {
-          "fingerprint": "0307407e874cd79b13546d9f7d00d59c663cb201fe56daf4d238d350808c6c2a",
+          "fingerprint": "aa13b58a4fac9f328706c19aa9b4920451f24a92cb163b4c02f720ba1138b035",
           "statuses": [
             "NOT_MET"
           ]
@@ -683,13 +683,13 @@
       "link": "eyJjb3VudHJ5IjoidWsiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo4LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMi0wMyIsInNjcmVlbmluZyI6eyJjcmltaW5hbGl0eSI6Im5vIiwiYnJlYWNoIjoibm8iLCJkZWJ0Ijoibm8ifSwidGltZWxpbmUiOnsiZGF0ZU9mQmlydGgiOiIxOTg1LTAxLTAxIiwibmF0aW9uYWxpdHkiOiJJTkQiLCJlcGlzb2RlcyI6W3sicm91dGUiOiJTS0lMTEVEX1dPUktFUiIsInJvbGUiOiJNQUlOIiwidmFsaWRGcm9tIjoiMjAyMS0wMS0xNSIsInZhbGlkVG8iOiIyMDI3LTAxLTAxIiwic29jQ29kZSI6IjIxNjEiLCJzYWxhcnkiOjMwMDAwfV0sImFic2VuY2VzIjpbXSwiaW5jb21lWWVhcnMiOltdLCJiZW5lZml0cyI6W10sInJlbGF0aW9uc2hpcHMiOltdLCJjcmltaW5hbFJlY29yZCI6W10sImltbWlncmF0aW9uQnJlYWNoZXMiOltdLCJlbmdsaXNoIjp7ImNlZnJMZXZlbCI6IkIyIn0sImxpZmVJblRoZVVrIjp7InBhc3NlZCI6dHJ1ZX19fX0",
       "expected": {
         "en": {
-          "fingerprint": "c77463a76f94f2b6e0cb80b2e9cd77e270d1cab6382666d170ce30bec8329bf0",
+          "fingerprint": "3bfb75d36e71f48715df84c45dd3ff96337cb406fcac4352962c6e4d9ae42e89",
           "statuses": [
             "NOT_MET"
           ]
         },
         "zh-CN": {
-          "fingerprint": "18abd8e576d19a391fdd3568d1a7278d78ecda6b4aa005d3bab1a1d24605e20a",
+          "fingerprint": "f23620864cf4771504f03dfea23b2aa483213eb13b8b4616f5df80a785ca5f78",
           "statuses": [
             "NOT_MET"
           ]

@@ -855,3 +855,41 @@ describe('review215-1: Immigration Salary List readings (PD-655, PD-656)', () =>
     expect(result?.assumptions?.join('')).toContain('CoS issue date');
   });
 });
+
+describe('review215-1: the HC 791 10-year period after an earlier-rules salary failure', () => {
+  test.each(['zh-CN', 'en'] as const)(
+    '%s: a 5-year filing before %s failing the salary still gets the 10-year candidate',
+    (locale) => {
+      const episodes = [sw('2022-01-10', '2027-03-31', 25000)];
+      const failing = current({ episodes }, '2027-01-10', locale);
+      expect(rule(failing, 'CL-SW-SALARY')?.status).toBe('FAIL');
+      const ten = rule(failing, 'CL-SW-RESIDENCE-10Y');
+      expect(ten?.status).toBe('FAIL');
+      expect(ten?.explanation).toContain('SW 21.4');
+      // The 10-year salary under SW 24.3 fails too, so Long Residence decides.
+      expect(failing.pathwayYears).toBe(10);
+      // A passing earlier-rules filing is unchanged: no 10-year rule.
+      const passing = current(
+        { episodes: [sw('2022-01-10', '2027-03-31', 45000)] },
+        '2027-01-10',
+        locale,
+      );
+      expect(passing).toMatchObject({
+        outcome: 'LIKELY_ELIGIBLE',
+        pathwayYears: 5,
+        earliestDate: '2027-01-10',
+      });
+      expect(rule(passing, 'CL-SW-RESIDENCE-10Y')).toBeUndefined();
+    },
+  );
+
+  test('so does a projected one, seen from before the filing', () => {
+    const a = current(
+      { episodes: [sw('2022-01-10', '2027-03-31', 25000)] },
+      '2026-12-11',
+      'en',
+    );
+    expect(rule(a, 'CL-SW-RESIDENCE-10Y')?.status).toBe('FAIL');
+    expect(rule(a, 'CL-SW-FIVE-YEAR')).toBeUndefined();
+  });
+});

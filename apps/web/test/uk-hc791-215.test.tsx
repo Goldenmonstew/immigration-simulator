@@ -8,7 +8,9 @@ import {
 import type { FormKit } from '../app/uk/simulate/form-kit';
 import { DateStep } from '../app/uk/simulate/steps/date';
 import { SkilledWorkerFiveYearFields } from '../app/uk/simulate/steps/skilled-worker-settlement';
+import { ResultView } from '../components/result-view';
 import { t } from '../i18n';
+import { LocaleContext } from '../i18n/locale';
 import { punct } from '../i18n/punctuation';
 import { readPageResult } from '../lib/page-result';
 import {
@@ -436,3 +438,48 @@ test('the policy changelog gives HC 791 its effective date in both languages', (
   expect(entry.summaryEn).toContain(`applications from ${FROM}`);
   expect(entry.sources.map((source) => source.srcId)).toContain('SRC-814');
 });
+
+test.each(locales)(
+  'review215-1: the result page notes HC 791 when the Skilled Worker filing is before %s only (%s)',
+  (locale) => {
+    const notice = t('result.swHc791Notice', locale);
+    expect(notice).toContain(FROM);
+    expect(notice).toContain('HC 791');
+    expect(notice).toContain('SRC-814 Implementation');
+    const shown = (draft: Draft) => {
+      const encoded = encodeDraft(draft);
+      const pages = [
+        readPageResult(ukModule, locale, draft),
+        ...['s', 'draft'].map((key) =>
+          readPageResult(
+            ukModule,
+            locale,
+            linkedResultDraft(ukModule, `#${key}=${encoded}`)!.draft!,
+          ),
+        ),
+        readPageResult(ukModule, locale, encoded),
+      ];
+      const seen = pages.map(({ result }) =>
+        renderToStaticMarkup(
+          <LocaleContext value={{ locale, setLocale: () => {} }}>
+            <ResultView country={ukModule} result={result!} draft={draft} />
+          </LocaleContext>,
+        ).includes(notice.slice(0, 40)),
+      );
+      expect(new Set(seen).size).toBe(1);
+      return seen[0];
+    };
+    // 5 years complete on 2027-01-10: the earliest filing is before FROM.
+    const early = base('2026-12-11');
+    early.timeline.episodes = [job('2022-01-10', '2027-03-31', 45000)];
+    expect(shown(early)).toBe(true);
+    // Filing from FROM is already under HC 791.
+    expect(shown(worker('2027-06-30'))).toBe(false);
+    // Not a Skilled Worker 5-year filing (a partner, or earlier Long Residence).
+    const partner = base('2026-12-11');
+    partner.timeline.episodes = [
+      { ...job('2022-01-10', '2027-03-31', 45000), role: 'DEPENDANT' },
+    ];
+    expect(shown(partner)).toBe(false);
+  },
+);
