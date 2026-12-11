@@ -1765,6 +1765,10 @@ function jointPrvPath(
       date >= p.commitmentSuspendedFrom.value &&
       !!prv.otherCommitments?.some(suspendable) &&
       commitment(principal) === 'MET' &&
+      // ...and the projection fails on it: reassessed on the projected date
+      // the principal's commitment is not met either.
+      !!projected[0] &&
+      commitment(projected[0]) !== 'MET' &&
       commitment(
         assessPrv(
           ctx,

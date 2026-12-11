@@ -2454,6 +2454,37 @@ describe('task 216 (review216-2): joint applications with a partner or child who
     },
   );
 
+  it.each(['zh-CN', 'en'] as const)(
+    'review216-3: keeps the generic projection text when the principal meets the days again by the projected date (%s)',
+    (locale) => {
+      // Away 2025-01-01 to 2025-10-01: too few days on 2026-11-23, so the
+      // investment carries the commitment today, but none of the absence
+      // falls in the two years before 2027-11-01.
+      const trips = [{ departed: '2025-01-01', returned: '2025-10-01' }];
+      const members = [partner('2025-11-01'), child];
+      expect(check(joint({}, members, trips), 'NZ-P2-2').status).toBe(
+        'NOT_MET',
+      );
+      const path = joint(invest, members, trips, locale);
+      expect(check(path, 'NZ-P2-2').status).toBe('MET');
+      expect(path.status).toBe('UNKNOWN');
+      expect(path.earliestDate).toBeUndefined();
+      const forecast = check(path, 'NZ-P2-JOINT-DATE');
+      expect(forecast.status).toBe('UNKNOWN');
+      expect(forecast.explanation).toBe(
+        locale === 'en'
+          ? 'The evidence does not establish that all applicants qualify together on 2027-11-01.'
+          : '根据所填资料，无法确认所有申请人在 2027-11-01 同时满足永居条件。',
+      );
+      expect(forecast.sources).not.toContainEqual({
+        srcId: 'SRC-072',
+        locator: 'RV2.5 Note',
+      });
+      // Filed from 2027-05-30, the earlier-filing readings are not listed.
+      expect(readings(path)).toEqual({ notes: [], pds: [], onCheck: [] });
+    },
+  );
+
   it('drops the readings when the principal also meets the days and the joint filing falls from 2027-05-30', () => {
     // In New Zealand throughout: the days route carries the commitment.
     const future = joint(invest, [partner('2025-11-01')], []);
