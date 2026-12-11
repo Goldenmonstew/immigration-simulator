@@ -2354,7 +2354,9 @@ test.each([
       const compared = beforeGrant(shared);
       for (const locale of ['en', 'zh-CN'] as const) {
         expect(nz.run(shared, locale)).toEqual(nz.run(local, locale));
-        expect(nz.run(compared, locale)).toEqual(nz.run(localBeforeGrant, locale));
+        expect(nz.run(compared, locale)).toEqual(
+          nz.run(localBeforeGrant, locale),
+        );
       }
     }
   },
@@ -2376,3 +2378,103 @@ test.each(['', 'yes', { '2026-05-01': '' }, { '': true }])(
     expect(decodeDraft(nz, link)).toBeUndefined();
   },
 );
+
+describe('task 216: investment and business commitments after RV2.5 effective 30/11/2026', () => {
+  const invest = {
+    otherCommitments: ['investment'],
+    qualifyingNzInvestmentNzd: 1_000_000,
+    investmentMonthsAfterGrant: 24,
+  };
+  const business = {
+    otherCommitments: ['business'],
+    businessFoundedOrPurchased: true,
+    successfulBusinessMonthsImmediatelyBeforeApplication: 12,
+    goingConcernAccountsCertified: true,
+  };
+  // Too few resident days in the earlier 12-month portion, so the claimed
+  // commitment decides NZ-P2-2. Each grant date falls on a day in New Zealand.
+  const draftFor = (
+    commitment: object,
+    simulationDate: string,
+    granted: string,
+  ) => {
+    const start = residentDraft(['prv']);
+    return withAnswers(
+      { ...start, simulationDate },
+      {
+        firstArrival: '2019-01-01',
+        residentVisa: { granted, category: 'general' },
+        travelConditionsEnd: '2030-01-01',
+        trips: [
+          { departed: '2025-06-01', returned: '2026-01-01' },
+          { departed: '2026-12-15', returned: '2027-05-01' },
+        ],
+        resident: {
+          ...start.answers.resident,
+          prv: { ...prv, ...commitment },
+        },
+      },
+    );
+  };
+
+  test.each([
+    ['investment', '2027-05-29', '2020-01-01', 'MET', invest],
+    ['investment', '2027-05-29', '2026-11-30', 'NOT_MET', invest],
+    ['investment', '2027-05-30', '2020-01-01', 'NOT_MET', invest],
+    ['business', '2027-05-29', '2026-11-29', 'MET', business],
+    ['business', '2027-05-29', '2026-11-30', 'NOT_MET', business],
+    ['business', '2027-05-30', '2020-01-01', 'NOT_MET', business],
+  ])(
+    '%s filed %s with a resident visa granted %s is %s in the local draft and #s/#draft links',
+    (_, simulationDate, granted, expected, commitment) => {
+      const local = readStoredDraft(
+        nz,
+        JSON.parse(
+          JSON.stringify(draftFor(commitment, simulationDate, granted)),
+        ),
+      )!;
+      const encoded = encodeDraft(nz, local);
+      const inputs = [
+        local,
+        ...['#s=', '#draft='].flatMap((prefix) => [
+          linkedResultDraft(nz, prefix + encoded)!.draft!,
+          readWhatIfDraft(nz, prefix + encoded).draft!,
+        ]),
+      ];
+      for (const locale of ['zh-CN', 'en'] as const)
+        for (const input of inputs) {
+          const check = nz
+            .run(input, locale)
+            .columns[0].pathways.find(({ id }) => id === 'NZ-PRV')!
+            .checks.find(({ id }) => id === 'NZ-P2-2')!;
+          expect(check.status).toBe(expected);
+          expect(check.explanation).toContain(
+            locale === 'en'
+              ? 'approved before 2026-11-30'
+              : '2026-11-30 前获批居民签证',
+          );
+          expect(check.explanation).toContain(
+            locale === 'en'
+              ? 'made on or after 2027-05-30'
+              : '2027-05-30 起递交的申请不能再用',
+          );
+        }
+    },
+  );
+
+  test('an old draft without the resident visa grant date is not assessed, and the engine leaves it UNKNOWN', () => {
+    const draft = draftFor(invest, '2027-05-29', '2020-01-01');
+    const old = withAnswers(draft, { residentVisa: { category: 'general' } });
+    expect(
+      readStoredDraft(nz, JSON.parse(JSON.stringify(old))),
+    ).toBeUndefined();
+    expect(decodeDraft(nz, encodeDraft(nz, old))).toBeUndefined();
+    for (const locale of ['zh-CN', 'en'] as const) {
+      const check = nz
+        .run(old, locale)
+        .columns[0].pathways.find(({ id }) => id === 'NZ-PRV')!
+        .checks.find(({ id }) => id === 'NZ-P2-2')!;
+      expect(check.status).toBe('UNKNOWN');
+    }
+  });
+});

@@ -1261,6 +1261,93 @@ describe('permanent residence', () => {
     ])
       expect(check(prv(v, limited), 'NZ-P2-2').status).toBe('NOT_MET');
   });
+  describe('task 216: RV2.5 as effective 30/11/2026 (SRC-072, SRC-071 s72(1))', () => {
+    const invest: Prv = {
+      otherCommitments: ['investment'],
+      qualifyingNzInvestmentNzd: 1_000_000,
+      investmentMonthsAfterGrant: 24,
+    };
+    const business: Prv = {
+      otherCommitments: ['business'],
+      businessFoundedOrPurchased: true,
+      successfulBusinessMonthsImmediatelyBeforeApplication: 12,
+      goingConcernAccountsCertified: true,
+    };
+    const legacy: Prv = {
+      otherCommitments: ['legacy-investment'],
+      oldBusinessInvestorConditionsMet: true,
+    };
+    // Away for most of both 12-month portions before either date, so the
+    // days routes fail and the claimed commitment decides NZ-P2-2.
+    const at = (
+      simulationDate: string,
+      granted: string | null = base.residentVisa!.granted,
+    ): Partial<NzFullRequest> => ({
+      simulationDate,
+      travelConditionsEnd: '2030-01-01',
+      trips: [
+        { departed: '2025-06-01', returned: '2026-01-01' },
+        { departed: '2026-02-01', returned: '2027-05-01' },
+      ],
+      residentVisa: granted ? { granted, category: 'general' } : undefined,
+    });
+    const status = (pr: Prv, req: Partial<NzFullRequest>) =>
+      check(prv(pr, req), 'NZ-P2-2').status;
+
+    it('counts investment and business only for resident visas approved before 2026-11-30', () => {
+      for (const pr of [invest, business]) {
+        expect(status(pr, at('2027-05-29', '2026-11-29'))).toBe('MET');
+        expect(status(pr, at('2027-05-29', '2026-11-30'))).toBe('NOT_MET');
+      }
+      // RV2.5.10(a)(i) has no approval date condition.
+      expect(status(legacy, at('2027-05-29', '2026-11-30'))).toBe('MET');
+    });
+
+    it('suspends RV2.5.10 and RV2.5.15 for applications made from 2027-05-30', () => {
+      for (const pr of [invest, business, legacy]) {
+        expect(status(pr, at('2027-05-29'))).toBe('MET');
+        const from = check(prv(pr, at('2027-05-30')), 'NZ-P2-2');
+        expect(from.status).toBe('NOT_MET');
+        expect(from.pendingDetails).toBeUndefined();
+      }
+    });
+
+    it('leaves an old draft without a resident visa grant date UNKNOWN', () => {
+      for (const pr of [invest, business])
+        expect(status(pr, at('2027-05-29', null))).toBe('UNKNOWN');
+      expect(status(legacy, at('2027-05-29', null))).toBe('MET');
+    });
+
+    it('states both dates in Chinese and English', () => {
+      const zh = check(prv(invest, at('2027-05-29', '2026-11-30')), 'NZ-P2-2');
+      expect(zh.explanation).toContain('2026-11-30 前获批居民签证');
+      expect(zh.explanation).toContain('2027-05-30 起递交的申请不能再用');
+      expect(zh.sources).toEqual(
+        expect.arrayContaining([
+          { srcId: 'SRC-072', locator: 'RV2.5.10(a)(ii); RV2.5.15(a)' },
+          { srcId: 'SRC-072', locator: 'RV2.5 Note' },
+          {
+            srcId: 'SRC-071',
+            locator: 's72(1); s4 residence class visa',
+          },
+        ]),
+      );
+      const en = check(
+        prv(invest, { ...at('2027-05-29', '2026-11-30'), locale: 'en' }),
+        'NZ-P2-2',
+      );
+      expect(en.explanation).toContain('approved before 2026-11-30');
+      expect(en.explanation).toContain('made on or after 2027-05-30');
+      const pilot = (locale: 'zh-CN' | 'en') =>
+        evaluateNewZealand({ ...base, locale } as NzRequest)
+          .pathways.find((p) => p.id === 'NZ-PRV')!
+          .notChecked.join(' ');
+      expect(pilot('zh-CN')).toContain('2026-11-30 前获批居民签证');
+      expect(pilot('en')).toContain(
+        'not for applications made on or after 2027-05-30',
+      );
+    });
+  });
   it.each(Object.entries(nzPrvWindowEnds))(
     'checks the window of %s independently (SRC-676 RV2.5.5, RV2.5.15 and RV2.5.20)',
     (name, windowEnd) => {

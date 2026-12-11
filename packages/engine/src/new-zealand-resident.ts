@@ -1005,6 +1005,7 @@ function travelPath(
 function commitmentMet(
   pr: PrvEvidence,
   first: string | undefined,
+  granted: string | undefined,
   on: string,
   counts: CommitmentCounts | undefined,
   legacyDaysMet?: boolean,
@@ -1014,6 +1015,15 @@ function commitmentMet(
     nzWindowMatches(pr[nzPrvWindowEnds[key]], on, answeredOn)
       ? pr[key]
       : undefined;
+  // RV2.5 Note: RV2.5.10 and RV2.5.15 are suspended for applications made
+  // from this date (decided under the instructions then applicable, SRC-071
+  // s72(1)). RV2.5.10(a)(ii) and RV2.5.15(a) also need a resident visa
+  // approved before the earlier date.
+  const available = on < p.commitmentSuspendedFrom.value;
+  const approvedInTime =
+    granted === undefined
+      ? undefined
+      : granted < p.commitmentApprovedBefore.value;
   const ordinary =
     legacyDaysMet ??
     all(
@@ -1030,14 +1040,18 @@ function commitmentMet(
           not(inWindow('treatyResidentElsewhere')),
         );
       case 'legacy-investment':
-        return pr.oldBusinessInvestorConditionsMet;
+        return all(available, pr.oldBusinessInvestorConditionsMet);
       case 'investment':
         return all(
+          available,
+          approvedInTime,
           atLeast(pr.qualifyingNzInvestmentNzd, commitment.investmentNzd),
           atLeast(pr.investmentMonthsAfterGrant, commitment.investmentMonths),
         );
       case 'business':
         return all(
+          available,
+          approvedInTime,
           any(
             pr.businessFoundedOrPurchased,
             atLeast(pr.businessSharePercent, commitment.businessSharePercent),
@@ -1351,6 +1365,7 @@ function prvPath(
           commitmentMet(
             pr,
             australian === undefined ? r.first : australian?.first,
+            ctx.time.residentVisa?.granted,
             ctx.date,
             counts,
             australian === undefined ? legacyDaysMet : undefined,
@@ -1358,11 +1373,13 @@ function prvPath(
           ),
           [
             ...ref('SRC-072', 'RV2.5.1–RV2.5.20; RV1.15.5, RV1.15.10'),
+            ...p.commitmentApprovedBefore.sources,
+            ...p.commitmentSuspendedFrom.sources,
             ...ref('SRC-247', 'Becoming a New Zealand tax resident'),
             ...(australian === undefined ? [] : ref('SRC-679', 'RV1.15.5')),
           ],
-          `两个区间各需 ${time.prvPortionDays.value} 天（${details ?? '待填写'}）。${australian === undefined ? '' : '可合计各张居民签证下已核实的实际在境日。'}未达时可选择税务居民、投资、经营或安家，以 IRD 证明、合规投资、认证账目或家庭及工作证据核对。`,
-          `Each portion needs ${time.prvPortionDays.value} resident days (${details ?? 'unknown'}). ${australian === undefined ? '' : 'Verified days physically in New Zealand as a resident can count across visas. '}Alternative evidence is confirmed tax residence, qualifying investment, certified business accounts, or family and work/home records.`,
+          `两个区间各需 ${time.prvPortionDays.value} 天（${details ?? '待填写'}）。${australian === undefined ? '' : '可合计各张居民签证下已核实的实际在境日。'}未达时可选择税务居民、投资、经营或安家，以 IRD 证明、合规投资、认证账目或家庭及工作证据核对。投资和经营只适用于 ${p.commitmentApprovedBefore.value} 前获批居民签证的人；${p.commitmentSuspendedFrom.value} 起递交的申请不能再用投资（含旧商业投资类别）或经营方式，此前递交的按递交时的条文审理。`,
+          `Each portion needs ${time.prvPortionDays.value} resident days (${details ?? 'unknown'}). ${australian === undefined ? '' : 'Verified days physically in New Zealand as a resident can count across visas. '}Alternative evidence is confirmed tax residence, qualifying investment, certified business accounts, or family and work/home records. Investment and business count only if your resident visa was approved before ${p.commitmentApprovedBefore.value}. Applications made on or after ${p.commitmentSuspendedFrom.value} can no longer rely on investment (including the former Business Investor category) or a business; earlier applications are decided under the instructions in force when they were made.`,
           australian !== undefined && (!counts || counts.includes(undefined))
             ? 'PD-546'
             : 'PD-222',
@@ -1528,8 +1545,8 @@ function jointPrvPath(
   principal: CountryPathway,
 ): CountryPathway {
   if (principal.status === 'NOT_APPLICABLE') return principal;
-  const members = (ctx.answers.dependants ?? []).filter(
-    (person) => nzJointPrvIncludesMember(person.relation),
+  const members = (ctx.answers.dependants ?? []).filter((person) =>
+    nzJointPrvIncludesMember(person.relation),
   );
   const filing = ctx.residenceFilingChecks('permanent');
 
