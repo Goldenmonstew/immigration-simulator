@@ -290,6 +290,9 @@ describe('CL-SW-GOING-RATE', () => {
               salary: 55000,
             }),
           ],
+          // Task 215: HC 791 asks about a refusal since 2027-01-27; at
+          // £55,000 settlement after 5 years is under SW 23A.3 row D.
+          skilledWorkerFiveYear: { date: '2030-03-01', refused: false },
         }),
         simulationDate: '2030-03-01',
       }).byRuleSet['current-law-2026-11']!;

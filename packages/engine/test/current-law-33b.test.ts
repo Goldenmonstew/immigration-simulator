@@ -528,7 +528,12 @@ test('review33b-2 a joint forecast keeps the date while the principal’s B2 is 
   expect(
     onTheDay.rules.find((r) => r.id === 'CL-SW-PARTNER-5Y')?.status,
   ).not.toBe('PASS');
-  const qualified = timeline({ ...principal, english: { cefrLevel: 'B2' } });
+  // Task 215: on a day after 2027-01-27 HC 791 also asks about a refusal.
+  const qualified = timeline({
+    ...principal,
+    english: { cefrLevel: 'B2' },
+    skilledWorkerFiveYear: { date: '2027-05-04', refused: false },
+  });
   expect(current(partner, '2027-05-04', qualified).outcome).toBe(
     'LIKELY_ELIGIBLE',
   );

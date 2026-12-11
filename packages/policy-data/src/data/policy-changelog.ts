@@ -1,5 +1,9 @@
 import type { SourceRef } from '../types';
+import { currentLaw2026_11 } from '../parameters/current-law-2026-11';
 import { ukStudentFunds } from '../parameters/uk-student-funds';
+
+const hc791 = currentLaw2026_11.values;
+const pounds = (value: number) => `£${value.toLocaleString('en-GB')}`;
 
 export interface PolicyChange {
   /** YYYY-MM-DD */
@@ -100,6 +104,20 @@ export const policyChangelog: PolicyChange[] = [
       { srcId: 'SRC-001', locator: 'p46' },
       { srcId: 'SRC-002', locator: 'col 593' },
       { srcId: 'SRC-003', locator: 'cols 1423–1424' },
+    ],
+  },
+  {
+    date: hc791.skilledWorkerEarnedSettlementFrom.value,
+    title:
+      'Statement of Changes HC 791（2026-12-10 提交）：Skilled Worker 定居一般改为 10 年，5 年只保留给一次性的特定情形',
+    summary: `${hc791.skilledWorkerEarnedSettlementFrom.value} 起递交的 Skilled Worker 定居申请，合格期一般为 ${hc791.skilledWorkerQualifyingYearsTen.value} 年。担保方支付至少 ${pounds(hc791.skilledWorkerFiveYearSalary.value)}、合格期全部为 Appendix Skilled Occupations Table 3 职业，或合格期含 ${hc791.skilledWorkerTransitionalApplicationsBefore.value} 前申请获批许可的 care worker 与 Table 3a 职业，仍可按 ${hc791.skilledWorkerQualifyingYears.value} 年申请；除 Table 3 职业外须在满 ${hc791.skilledWorkerQualifyingYears.value} 年后 ${hc791.skilledWorkerOneOffWindowDays.value} 天内（或 ${hc791.skilledWorkerEarnedSettlementFrom.value} 当日所持许可到期前）申请，且此前未有该日起的定居申请被拒。`,
+    titleEn:
+      'Statement of Changes HC 791 (laid 2026-12-10): Skilled Worker settlement generally moves to 10 years, with 5 years kept as a one-off in specified cases',
+    summaryEn: `For Skilled Worker settlement applications from ${hc791.skilledWorkerEarnedSettlementFrom.value}, the qualifying period is generally ${hc791.skilledWorkerQualifyingYearsTen.value} years. A salary of at least ${pounds(hc791.skilledWorkerFiveYearSalary.value)} from the sponsor, a period entirely in Appendix Skilled Occupations Table 3 jobs, or care work and Table 3a jobs including a grant applied for before ${hc791.skilledWorkerTransitionalApplicationsBefore.value}, still allows ${hc791.skilledWorkerQualifyingYears.value} years. Except for Table 3 jobs, the application must be made within ${hc791.skilledWorkerOneOffWindowDays.value} days of completing ${hc791.skilledWorkerQualifyingYears.value} years (or before the permission held on ${hc791.skilledWorkerEarnedSettlementFrom.value} expires), with no refused settlement application made on or after that date.`,
+    sources: [
+      ...hc791.skilledWorkerEarnedSettlementFrom.sources,
+      { srcId: 'SRC-814', locator: 'APP SW10–SW13, pp15–19' },
+      { srcId: 'SRC-815', locator: '§5.1–5.14, pp2–4' },
     ],
   },
   {

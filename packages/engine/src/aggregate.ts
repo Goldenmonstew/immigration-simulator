@@ -50,7 +50,10 @@ import { familyFiveYearFiling } from './rules/current-law/family';
 import { adultChildResidence } from './rules/current-law/hong-kong-bno';
 import {
   pendingOnJointDay,
+  SALARY_RULES,
   skilledWorkerFiling,
+  skilledWorkerFiveYearReformed,
+  underEarnedSettlementRules,
 } from './rules/current-law/skilled-worker';
 import { currentLawApplicationPresence } from './rules/current-law/scope';
 import { publicFundsClearDate } from './rules/es-contribution';
@@ -706,6 +709,9 @@ function publicFundsReassessment({ timeline, simulationDate }: RuleContext) {
   return lastUse && publicFundsClearDate(lastUse, years);
 }
 
+// Current-law Skilled Worker rules that apply to filings from the HC 791 date.
+const HC791_RULES = ['CL-SW-FIVE-YEAR', 'CL-SW-ONE-OFF', 'CL-SW-RESIDENCE-10Y'];
+
 const clBaseAssumption = (L: Lang) =>
   L(
     '现行规则只建模 Skilled Worker 主申请人及其 dependent partner / child（Appendix Skilled Worker、Appendix Children）、Hong Kong BN(O) 主申请人及其 dependant（Appendix Hong Kong British National (Overseas)）、Global Talent 主申请人及其 dependent partner / child（Appendix Global Talent）、Appendix FM 伴侣（10 年路线按 Appendix Settlement Family Life，5 年路线按 Appendix FM）及其子女（10 年路线按 Appendix Settlement Family Life，5 年路线按 Immigration Rules Part 8 第 298 段）、持 refugee status 或 humanitarian protection 的主申请人（Appendix Settlement Protection）、UK Ancestry 主申请人（Appendix UK Ancestry）、Innovator Founder 主申请人（Appendix Innovator Founder）、Private Life 主申请人（Appendix Private Life）与 Long Residence（Appendix Long Residence）；Part Suitability、STP 2.1 的 suitability、担保方仍获批准（SW 24.1–24.2）等其他要求未建模。',
@@ -744,6 +750,20 @@ function assessCurrentLaw(
   const ancestry = ukAncestryResidence(ctx);
   const innovator = innovatorFounderResidence(ctx);
   const swFiling = skilledWorkerFiling(ctx);
+  // HC 791 decides the 5-year filing: SW 23A.3 and the one-off window
+  // instead of SW 24.3, with 10 years as the other Skilled Worker period.
+  const swReformed =
+    sw &&
+    (skilledWorkerFiveYearReformed(ctx) ||
+      (!!swFiling?.applicationDate &&
+        underEarnedSettlementRules(swFiling.applicationDate)));
+  const swTenFiling = swReformed
+    ? skilledWorkerFiling(
+        ctx,
+        undefined,
+        cl.values.skilledWorkerQualifyingYearsTen.value,
+      )
+    : undefined;
   const lrResidence = longResidence(ctx);
   const swPartnerResidence = skilledWorkerPartnerResidence(ctx);
   const swChildDate = skilledWorkerChildFiling(ctx)?.applicationDate;
@@ -772,8 +792,10 @@ function assessCurrentLaw(
     selectsSkilledWorkerSettledChild(ctx.timeline, ctx.simulationDate) ||
     (ctx.principal !== undefined &&
       onSkilledWorkerChild(ctx.timeline, ctx.simulationDate));
+  // The HC 791 rules only for a 5-year filing under HC 791.
   const runs = (id: string) =>
-    id === 'CL-SW-PARTNER-5Y'
+    (swReformed || !HC791_RULES.includes(id)) &&
+    (id === 'CL-SW-PARTNER-5Y'
       ? partner
       : id === 'CL-SW-CHILD'
         ? child
@@ -803,7 +825,7 @@ function assessCurrentLaw(
                                 ? innovator
                                 : id === 'CL-PRIVATE-LIFE-RESIDENCE'
                                   ? privateLife !== undefined
-                                  : true;
+                                  : true);
   const rules = [
     { ...scope, ...location },
     ...others
@@ -888,12 +910,34 @@ function assessCurrentLaw(
             // Salary checks come from the filing date; English and Life in
             // the UK are rechecked for the projected date below (A6#6).
             rules: [
-              ...(swFiling?.requirements?.filter(
-                (r) => r.id === 'CL-SW-SALARY' || r.id === 'CL-SW-GOING-RATE',
-              ) ?? pick('CL-SW-SALARY', 'CL-SW-GOING-RATE')),
+              ...(swFiling?.requirements?.filter((r) =>
+                SALARY_RULES.includes(r.id),
+              ) ??
+                (swReformed
+                  ? pick('CL-SW-FIVE-YEAR')
+                  : pick('CL-SW-SALARY', 'CL-SW-GOING-RATE'))),
+              // The window and a refusal as of the simulation date; a later
+              // filing is held to the window in skilledWorkerFiling.
+              ...(swReformed ? pick('CL-SW-ONE-OFF') : []),
               ...pick('CL-ENGLISH', 'CL-KOL'),
             ],
             residence: 'CL-SW-RESIDENCE-5Y',
+          },
+        ]
+      : []),
+    ...(swReformed
+      ? [
+          {
+            years: cl.values.skilledWorkerQualifyingYearsTen.value,
+            start: swTenFiling?.start,
+            applicationDate: swTenFiling?.applicationDate,
+            rules: [
+              ...(swTenFiling?.requirements?.filter((r) =>
+                SALARY_RULES.includes(r.id),
+              ) ?? pick('CL-SW-SALARY', 'CL-SW-GOING-RATE')),
+              ...pick('CL-ENGLISH', 'CL-KOL'),
+            ],
+            residence: 'CL-SW-RESIDENCE-10Y',
           },
         ]
       : []),
@@ -1126,7 +1170,11 @@ function assessCurrentLaw(
         const date = dueOf(candidate);
         if (!date || date <= ctx.simulationDate) return [];
         let checked = candidate;
-        if (!ctx.principal && candidate.residence !== 'CL-SW-RESIDENCE-5Y') {
+        if (
+          !ctx.principal &&
+          candidate.residence !== 'CL-SW-RESIDENCE-5Y' &&
+          candidate.residence !== 'CL-SW-RESIDENCE-10Y'
+        ) {
           // Residence has already checked presence on the filing date. Verify the
           // other rules on its effective grant, preserving today's displayed results.
           const ids = candidate.rules

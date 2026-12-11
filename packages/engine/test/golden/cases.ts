@@ -61,6 +61,26 @@ const swFiveYears = person({
   incomeYears: years(2021, 2025, 52000),
 });
 
+/** A Skilled Worker completing 5 years on 2027-01-26 (task 215). */
+const hc791Worker = (salary: number) =>
+  person({
+    episodes: [
+      sw('2022-01-26', '2025-01-25', salary),
+      sw('2025-01-26', '2028-01-25', salary),
+    ],
+  });
+
+/** 5 years completed in 2026; the permission held on 2027-01-27 ends 2027-06-30. */
+const hc791Window = (date: string) =>
+  person({
+    episodes: [
+      sw('2021-01-01', '2024-06-30', 60000),
+      sw('2024-07-01', '2027-06-30', 60000),
+      sw('2027-07-01', '2030-06-30', 60000),
+    ],
+    skilledWorkerFiveYear: { date, refused: false },
+  });
+
 export const goldenCases: GoldenCase[] = [
   {
     id: 'G-SW-5Y-ON-DAY',
@@ -96,7 +116,7 @@ export const goldenCases: GoldenCase[] = [
   {
     id: 'G-SW-B1-DAY-BEFORE-B2',
     title:
-      'Skilled Worker since 2022-03-01 with B1 English, applies on 2027-03-25 (the day before the B2 requirement)',
+      'Skilled Worker since 2022-03-01 with B1 English, applies on 2027-03-25 (the day before the B2 requirement), no refusal since 2027-01-27',
     request: {
       simulationDate: '2027-03-25',
       timeline: person({
@@ -106,13 +126,14 @@ export const goldenCases: GoldenCase[] = [
         ],
         incomeYears: years(2021, 2025, 52000),
         english: { cefrLevel: 'B1' },
+        skilledWorkerFiveYear: { date: '2027-03-25', refused: false },
       }),
     },
   },
   {
     id: 'G-SW-B1-ON-B2-DATE',
     title:
-      'Same Skilled Worker with B1 English, applies on 2027-03-26 (the day the B2 requirement starts)',
+      'Same Skilled Worker with B1 English, applies on 2027-03-26 (the day the B2 requirement starts), no refusal since 2027-01-27',
     request: {
       simulationDate: '2027-03-26',
       timeline: person({
@@ -122,6 +143,7 @@ export const goldenCases: GoldenCase[] = [
         ],
         incomeYears: years(2021, 2025, 52000),
         english: { cefrLevel: 'B1' },
+        skilledWorkerFiveYear: { date: '2027-03-26', refused: false },
       }),
     },
   },
@@ -457,6 +479,107 @@ export const goldenCases: GoldenCase[] = [
             to: '2023-10-31',
           },
         ],
+      },
+    },
+  },
+  // HC 791 (task 215): Skilled Worker settlement from 2027-01-27.
+  {
+    id: 'G-SW-HC791-DAY-BEFORE',
+    title:
+      'Skilled Worker since 2022-01-26 on £45,000 (SOC 2136), applies 2027-01-26, the day before HC 791',
+    request: { simulationDate: '2027-01-26', timeline: hc791Worker(45000) },
+  },
+  {
+    id: 'G-SW-HC791-ON-DAY',
+    title: 'Same Skilled Worker on £45,000, applies 2027-01-27 (HC 791)',
+    request: { simulationDate: '2027-01-27', timeline: hc791Worker(45000) },
+  },
+  {
+    id: 'G-SW-HC791-50271',
+    title: 'Same Skilled Worker on £50,271, applies 2027-01-27',
+    request: { simulationDate: '2027-01-27', timeline: hc791Worker(50271) },
+  },
+  {
+    id: 'G-SW-HC791-50270',
+    title: 'Same Skilled Worker on £50,270, applies 2027-01-27',
+    request: { simulationDate: '2027-01-27', timeline: hc791Worker(50270) },
+  },
+  {
+    id: 'G-SW-HC791-NURSE',
+    title:
+      'Registered nurse (SOC 2231, Table 3) since 2022-02-15 on £31,000, applies 2027-02-15',
+    request: {
+      simulationDate: '2027-02-15',
+      timeline: person({
+        episodes: [
+          sw('2022-02-15', '2025-02-14', 31000, '2231'),
+          sw('2025-02-15', '2028-02-14', 31000, '2231'),
+        ],
+        skilledWorkerFiveYear: { date: '2027-02-15', refused: false },
+      }),
+    },
+  },
+  {
+    id: 'G-SW-HC791-CARE-TRANSITIONAL',
+    title:
+      'Care worker (SOC 6135) since 2023-03-01 on £28,000, applies 2028-03-01 with £25,000 earnings from the sponsor',
+    request: {
+      simulationDate: '2028-03-01',
+      timeline: person({
+        episodes: [
+          sw('2023-03-01', '2026-02-28', 28000, '6135'),
+          sw('2026-03-01', '2029-02-28', 28000, '6135'),
+        ],
+        skilledWorkerFiveYear: {
+          date: '2028-03-01',
+          refused: false,
+          careEarnings: true,
+        },
+      }),
+    },
+  },
+  {
+    id: 'G-SW-HC791-CARE-AFTER-CUTOFF',
+    title:
+      'Care worker (SOC 6135) whose first Skilled Worker CoS was issued on 2025-06-01, on £28,000; applies 2026-12-11',
+    request: {
+      simulationDate: '2026-12-11',
+      timeline: person({
+        episodes: [
+          {
+            ...sw('2025-07-01', '2028-06-30', 28000, '6135'),
+            sponsorshipCertificateDate: '2025-06-01',
+          },
+        ],
+      }),
+    },
+  },
+  {
+    id: 'G-SW-HC791-WINDOW-OPEN',
+    title:
+      'Skilled Worker since 2021-01-01 on £60,000; permission held on 2027-01-27 expires 2027-06-30; applies 2027-06-30',
+    request: {
+      simulationDate: '2027-06-30',
+      timeline: hc791Window('2027-06-30'),
+    },
+  },
+  {
+    id: 'G-SW-HC791-WINDOW-MISSED',
+    title: 'Same Skilled Worker, renewed, applies 2027-09-01',
+    request: {
+      simulationDate: '2027-09-01',
+      timeline: hc791Window('2027-09-01'),
+    },
+  },
+  {
+    id: 'G-SW-HC791-NO-REFUSAL-ANSWER',
+    title:
+      'Same Skilled Worker applying 2027-06-30 without answering the refusal question (an earlier draft)',
+    request: {
+      simulationDate: '2027-06-30',
+      timeline: {
+        ...hc791Window('2027-06-30'),
+        skilledWorkerFiveYear: undefined,
       },
     },
   },

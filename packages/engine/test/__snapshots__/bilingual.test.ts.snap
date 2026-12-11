@@ -15374,12 +15374,12 @@ exports[`ES-OFFICIAL-P31-INDIVIDUAL-B-PARTNER default-locale output is unchanged
   "byRuleSet": {
     "current-law-2026-11": {
       "outcome": "LIKELY_NOT_ELIGIBLE",
-      "pathwayYears": 5,
-      "earliestDate": "2028-03-09",
+      "pathwayYears": 10,
+      "earliestDate": "2033-03-09",
       "decidedBy": [
-        "CL-SW-PARTNER-5Y",
         "CL-ENGLISH",
-        "CL-KOL"
+        "CL-KOL",
+        "CL-LR-RESIDENCE-10Y"
       ],
       "rules": [
         {
@@ -15484,7 +15484,7 @@ exports[`ES-OFFICIAL-P31-INDIVIDUAL-B-PARTNER default-locale output is unchanged
             }
           ],
           "status": "FAIL",
-          "explanation": "与主申请人一同定居：按本人与主申请人各自的 5 年合格期，可从 2028-03-09 起一同申请（SW 39.1(a)、SW 42.1）。截至 2026-04-06 尚未满期。",
+          "explanation": "按已申报的许可和行程，无法给出双方都满足条件的同一天申请日。",
           "assumptions": [
             "只计连续的 Skilled Worker dependent partner 许可，假设填报的伴侣许可都属于同一主申请人；Appendix Relationship with Partner（SW 39.3）未核对。",
             "主申请人尚未定居时，只判断与主申请人同时获批（SW 39.1(a)）；若其已定居，须在主申请人信息里填写定居日期与路线（SW 39.1(b)）。"
@@ -15572,7 +15572,7 @@ exports[`ES-OFFICIAL-P31-INDIVIDUAL-B-PARTNER default-locale output is unchanged
             }
           ],
           "status": "PASS",
-          "explanation": "按预计申请日 2028-03-09 判断：英语 B2，达到定居要求的 B2。"
+          "explanation": "按预计申请日 2033-03-09 判断：英语 B2，达到定居要求的 B2 (LR 13.1(b))。"
         },
         {
           "id": "CL-KOL",
@@ -15652,7 +15652,7 @@ exports[`ES-OFFICIAL-P31-INDIVIDUAL-B-PARTNER default-locale output is unchanged
             }
           ],
           "status": "PASS",
-          "explanation": "按预计申请日 2028-03-09 判断：已通过 Life in the UK 考试。"
+          "explanation": "按预计申请日 2033-03-09 判断：已通过 Life in the UK 考试 (LR 14.1)。"
         },
         {
           "id": "CL-LR-RESIDENCE-10Y",
@@ -20051,6 +20051,105 @@ exports[`ES-OFFICIAL-P45-INDIVIDUAL-A default-locale output is unchanged 1`] = `
           ]
         },
         {
+          "id": "CL-SW-FIVE-YEAR",
+          "title": "Skilled Worker 5 年定居的依据与薪资（HC 791）",
+          "sources": [
+            {
+              "srcId": "SRC-814",
+              "locator": "APP SW11, SW 21.1–21.4, pp16–17"
+            },
+            {
+              "srcId": "SRC-814",
+              "locator": "APP SW12, SW 23A.1–23A.7, pp17–19"
+            },
+            {
+              "srcId": "SRC-814",
+              "locator": "Implementation, p6"
+            },
+            {
+              "srcId": "SRC-815",
+              "locator": "§5.3–5.10, p3"
+            },
+            {
+              "srcId": "SRC-017",
+              "locator": "Tables 1, 1a, 2, 2aa, 2a, 2b; SOC 2020 rows; Going rate columns"
+            },
+            {
+              "srcId": "SRC-017",
+              "locator": "Tables 3 and 3a"
+            }
+          ],
+          "status": "UNKNOWN",
+          "explanation": "row A，过渡安排下的 care worker（SW 21.2(b)(i)）：年薪 £30,000，达到一般薪资门槛 £25,000，going rate（Table 2aa）£25,000，截至 2028-04-06 的 12 个月内来自担保方的收入是否达到 £25,000 待确认（SW 23A.5–23A.7）。",
+          "assumptions": [
+            "2027-01-27 起递交的申请，5 年合格期只适用于 SW 23A.3 所列情形，其余为 10 年（SW 21.1）。SW 23A.1–23A.2 的担保方要求本工具未核对；going rate 按每周 37.5 小时的全额年薪比较。",
+            "care worker 按 Health and Care ASHE salary job 查 Table 2aa（SW 4.2(b)(i)），假设其担保、雇用或服务安排符合 SW A1.1(a)–(m)。"
+          ]
+        },
+        {
+          "id": "CL-SW-ONE-OFF",
+          "title": "Skilled Worker 5 年定居的一次性申请机会（HC 791）",
+          "sources": [
+            {
+              "srcId": "SRC-814",
+              "locator": "APP SW10, SW 19.2(e)–(f), pp15–16"
+            },
+            {
+              "srcId": "SRC-814",
+              "locator": "APP SW11, SW 21.3, p16"
+            },
+            {
+              "srcId": "SRC-814",
+              "locator": "Implementation, p6"
+            },
+            {
+              "srcId": "SRC-815",
+              "locator": "§5.11–5.13, pp3–4"
+            }
+          ],
+          "status": "UNKNOWN",
+          "explanation": "5 年合格期于 2028-04-06 满期，2027-01-27 当日持有的许可于 2029-04-05 到期，须在此前申请（SW 19.2(e)(ii)(2)–(3)）；申请日 2028-04-06 在期限内；须确认 2027-01-27 起递交的 Skilled Worker 定居申请是否被拒过（SW 19.2(e)(i)）。",
+          "assumptions": [
+            "期限不因 Part Suitability 对逾期居留的豁免而延长（SW 19.2(f)）。"
+          ]
+        },
+        {
+          "id": "CL-SW-RESIDENCE-10Y",
+          "title": "Skilled Worker 定居的 10 年连续合格居留（HC 791）",
+          "sources": [
+            {
+              "srcId": "SRC-814",
+              "locator": "APP SW11, SW 21.1(b), SW 21.4, pp16–17"
+            },
+            {
+              "srcId": "SRC-814",
+              "locator": "APP SW13, SW 24.1 heading, p19"
+            },
+            {
+              "srcId": "SRC-814",
+              "locator": "Implementation, p6"
+            },
+            {
+              "srcId": "SRC-004",
+              "locator": "SW 22.1"
+            },
+            {
+              "srcId": "SRC-008",
+              "locator": "CR 1.1, CR 3.1–3.2, CR 4.1(d)–4.3"
+            },
+            {
+              "srcId": "SRC-057",
+              "locator": "Count whole days"
+            }
+          ],
+          "status": "FAIL",
+          "explanation": "自 2023-04-06 起连续持可计入 Skilled Worker 定居的许可（SW 21.1(b)），预计 2033-04-06 满 10 年，按 CR 1.1 最早于 2033-03-09 满足申请的居留年限条件。",
+          "assumptions": [
+            "连续期合并 SW 21.2 列出的 Skilled Worker、Global Talent、Innovator Founder、T2 Minister of Religion、International Sportsperson、Scale-up 主申请人许可；Representative of an Overseas Business 与 Tier 1 本工具无法填写，不计入；SW 21.2(i) 的等待决定期间未建模。",
+            "2027-01-27 起递交、不适用 SW 23A.3 的申请须满 10 年（SW 21.1(b)），薪资按 SW 24.3。HC 791 只对 SW 23A.3 rows C、D 写明连续期可由哪些路线组成（SW 21.4），10 年合格期未写明；这里沿用 SW 21.4 所列路线（PD-652）。"
+          ]
+        },
+        {
           "id": "CL-SW-SALARY",
           "title": "Skilled Worker 定居薪资（general salary）",
           "sources": [
@@ -20086,7 +20185,8 @@ exports[`ES-OFFICIAL-P45-INDIVIDUAL-A default-locale output is unchanged 1`] = `
           "status": "UNKNOWN",
           "explanation": "当前年薪 £30,000。核对职业代码、最近一次担保及旧规资格后，才能确定 SW 24.3 的一般薪资门槛（row C: £31,300；row D: £25,000）。",
           "assumptions": [
-            "最近一次许可的 ISL 资格待确认。请核对 CoS 签发日、岗位和工作地区，或确认最近一次许可的担保记录（SW 24.3 rows B/D，SRC-019）。"
+            "最近一次许可的 ISL 资格待确认。请核对 CoS 签发日、岗位和工作地区，或确认最近一次许可的担保记录（SW 24.3 rows B/D，SRC-019）。",
+            "2027-01-27 起递交的申请，SW 24.3 只用于满 10 年的定居（SRC-814 APP SW13）；5 年的薪资要求见 SW 23A.3。"
           ]
         },
         {
@@ -20121,7 +20221,8 @@ exports[`ES-OFFICIAL-P45-INDIVIDUAL-A default-locale output is unchanged 1`] = `
           "status": "PASS",
           "explanation": "SOC 6135 的 going rate（row C, Table 2aa: £25,000；row D, Table 2aa: £25,000）；当前年薪 £30,000，已达到。",
           "assumptions": [
-            "going rate 按每周 37.5 小时的全额年薪比较，未按实际工时折算（SW 14.4；SRC-017 Table 1 引言）。"
+            "going rate 按每周 37.5 小时的全额年薪比较，未按实际工时折算（SW 14.4；SRC-017 Table 1 引言）。",
+            "2027-01-27 起递交的申请，SW 24.3 只用于满 10 年的定居（SRC-814 APP SW13）；5 年的薪资要求见 SW 23A.3。"
           ]
         },
         {
@@ -20332,7 +20433,12 @@ exports[`ES-OFFICIAL-P45-INDIVIDUAL-A default-locale output is unchanged 1`] = `
         "现行规则只建模 Skilled Worker 主申请人及其 dependent partner / child（Appendix Skilled Worker、Appendix Children）、Hong Kong BN(O) 主申请人及其 dependant（Appendix Hong Kong British National (Overseas)）、Global Talent 主申请人及其 dependent partner / child（Appendix Global Talent）、Appendix FM 伴侣（10 年路线按 Appendix Settlement Family Life，5 年路线按 Appendix FM）及其子女（10 年路线按 Appendix Settlement Family Life，5 年路线按 Immigration Rules Part 8 第 298 段）、持 refugee status 或 humanitarian protection 的主申请人（Appendix Settlement Protection）、UK Ancestry 主申请人（Appendix UK Ancestry）、Innovator Founder 主申请人（Appendix Innovator Founder）、Private Life 主申请人（Appendix Private Life）与 Long Residence（Appendix Long Residence）；Part Suitability、STP 2.1 的 suitability、担保方仍获批准（SW 24.1–24.2）等其他要求未建模。",
         "适用 Appendix Continuous Residence 的路线可在合格居留期满前最多 28 天递交（CR 1.1(b)）。估算使用已申报的许可。申请日超出最后一段已录入许可时，假设合格许可连续续接，亦假设递交时满足其余条件。问卷没有决定日供计算。",
         "连续期合并 SW 21.2 列出的 Skilled Worker、Global Talent、Innovator Founder、T2 Minister of Religion、International Sportsperson、Scale-up 主申请人许可；Representative of an Overseas Business 与 Tier 1 本工具无法填写，不计入；SW 21.2(i) 的等待决定期间未建模。",
+        "2027-01-27 起递交的申请，5 年合格期只适用于 SW 23A.3 所列情形，其余为 10 年（SW 21.1）。SW 23A.1–23A.2 的担保方要求本工具未核对；going rate 按每周 37.5 小时的全额年薪比较。",
+        "care worker 按 Health and Care ASHE salary job 查 Table 2aa（SW 4.2(b)(i)），假设其担保、雇用或服务安排符合 SW A1.1(a)–(m)。",
+        "期限不因 Part Suitability 对逾期居留的豁免而延长（SW 19.2(f)）。",
+        "2027-01-27 起递交、不适用 SW 23A.3 的申请须满 10 年（SW 21.1(b)），薪资按 SW 24.3。HC 791 只对 SW 23A.3 rows C、D 写明连续期可由哪些路线组成（SW 21.4），10 年合格期未写明；这里沿用 SW 21.4 所列路线（PD-652）。",
         "最近一次许可的 ISL 资格待确认。请核对 CoS 签发日、岗位和工作地区，或确认最近一次许可的担保记录（SW 24.3 rows B/D，SRC-019）。",
+        "2027-01-27 起递交的申请，SW 24.3 只用于满 10 年的定居（SRC-814 APP SW13）；5 年的薪资要求见 SW 23A.3。",
         "going rate 按每周 37.5 小时的全额年薪比较，未按实际工时折算（SW 14.4；SRC-017 Table 1 引言）。",
         "连续合法居留计入学生、毕业生等临时路线，不计访问、季节性工作者、乌克兰计划（LR 11.1(a)）；符合 CR 4.2 的已识别空档予以扣除。LR 11.2(a) 的 immigration bail 等未建模。"
       ]
@@ -20865,6 +20971,105 @@ exports[`ES-OFFICIAL-P45-INDIVIDUAL-B default-locale output is unchanged 1`] = `
           ]
         },
         {
+          "id": "CL-SW-FIVE-YEAR",
+          "title": "Skilled Worker 5 年定居的依据与薪资（HC 791）",
+          "sources": [
+            {
+              "srcId": "SRC-814",
+              "locator": "APP SW11, SW 21.1–21.4, pp16–17"
+            },
+            {
+              "srcId": "SRC-814",
+              "locator": "APP SW12, SW 23A.1–23A.7, pp17–19"
+            },
+            {
+              "srcId": "SRC-814",
+              "locator": "Implementation, p6"
+            },
+            {
+              "srcId": "SRC-815",
+              "locator": "§5.3–5.10, p3"
+            },
+            {
+              "srcId": "SRC-017",
+              "locator": "Tables 1, 1a, 2, 2aa, 2a, 2b; SOC 2020 rows; Going rate columns"
+            },
+            {
+              "srcId": "SRC-017",
+              "locator": "Tables 3 and 3a"
+            }
+          ],
+          "status": "FAIL",
+          "explanation": "row A，过渡安排下的 care worker（SW 21.2(b)(i)）：年薪 £20,000，低于一般薪资门槛 £25,000，going rate（Table 2aa）£25,000，截至 2028-04-06 的 12 个月内来自担保方的收入是否达到 £25,000 待确认（SW 23A.5–23A.7）。",
+          "assumptions": [
+            "2027-01-27 起递交的申请，5 年合格期只适用于 SW 23A.3 所列情形，其余为 10 年（SW 21.1）。SW 23A.1–23A.2 的担保方要求本工具未核对；going rate 按每周 37.5 小时的全额年薪比较。",
+            "care worker 按 Health and Care ASHE salary job 查 Table 2aa（SW 4.2(b)(i)），假设其担保、雇用或服务安排符合 SW A1.1(a)–(m)。"
+          ]
+        },
+        {
+          "id": "CL-SW-ONE-OFF",
+          "title": "Skilled Worker 5 年定居的一次性申请机会（HC 791）",
+          "sources": [
+            {
+              "srcId": "SRC-814",
+              "locator": "APP SW10, SW 19.2(e)–(f), pp15–16"
+            },
+            {
+              "srcId": "SRC-814",
+              "locator": "APP SW11, SW 21.3, p16"
+            },
+            {
+              "srcId": "SRC-814",
+              "locator": "Implementation, p6"
+            },
+            {
+              "srcId": "SRC-815",
+              "locator": "§5.11–5.13, pp3–4"
+            }
+          ],
+          "status": "UNKNOWN",
+          "explanation": "5 年合格期于 2028-04-06 满期，2027-01-27 当日持有的许可于 2029-04-05 到期，须在此前申请（SW 19.2(e)(ii)(2)–(3)）；申请日 2028-04-06 在期限内；须确认 2027-01-27 起递交的 Skilled Worker 定居申请是否被拒过（SW 19.2(e)(i)）。",
+          "assumptions": [
+            "期限不因 Part Suitability 对逾期居留的豁免而延长（SW 19.2(f)）。"
+          ]
+        },
+        {
+          "id": "CL-SW-RESIDENCE-10Y",
+          "title": "Skilled Worker 定居的 10 年连续合格居留（HC 791）",
+          "sources": [
+            {
+              "srcId": "SRC-814",
+              "locator": "APP SW11, SW 21.1(b), SW 21.4, pp16–17"
+            },
+            {
+              "srcId": "SRC-814",
+              "locator": "APP SW13, SW 24.1 heading, p19"
+            },
+            {
+              "srcId": "SRC-814",
+              "locator": "Implementation, p6"
+            },
+            {
+              "srcId": "SRC-004",
+              "locator": "SW 22.1"
+            },
+            {
+              "srcId": "SRC-008",
+              "locator": "CR 1.1, CR 3.1–3.2, CR 4.1(d)–4.3"
+            },
+            {
+              "srcId": "SRC-057",
+              "locator": "Count whole days"
+            }
+          ],
+          "status": "FAIL",
+          "explanation": "自 2023-04-06 起连续持可计入 Skilled Worker 定居的许可（SW 21.1(b)），预计 2033-04-06 满 10 年，按 CR 1.1 最早于 2033-03-09 满足申请的居留年限条件。",
+          "assumptions": [
+            "连续期合并 SW 21.2 列出的 Skilled Worker、Global Talent、Innovator Founder、T2 Minister of Religion、International Sportsperson、Scale-up 主申请人许可；Representative of an Overseas Business 与 Tier 1 本工具无法填写，不计入；SW 21.2(i) 的等待决定期间未建模。",
+            "2027-01-27 起递交、不适用 SW 23A.3 的申请须满 10 年（SW 21.1(b)），薪资按 SW 24.3。HC 791 只对 SW 23A.3 rows C、D 写明连续期可由哪些路线组成（SW 21.4），10 年合格期未写明；这里沿用 SW 21.4 所列路线（PD-652）。"
+          ]
+        },
+        {
           "id": "CL-SW-SALARY",
           "title": "Skilled Worker 定居薪资（general salary）",
           "sources": [
@@ -20900,7 +21105,8 @@ exports[`ES-OFFICIAL-P45-INDIVIDUAL-B default-locale output is unchanged 1`] = `
           "status": "FAIL",
           "explanation": "当前年薪 £20,000，低于 SW 24.3 的一般薪资门槛（row C: £31,300；row D: £25,000）。",
           "assumptions": [
-            "最近一次许可的 ISL 资格待确认。请核对 CoS 签发日、岗位和工作地区，或确认最近一次许可的担保记录（SW 24.3 rows B/D，SRC-019）。"
+            "最近一次许可的 ISL 资格待确认。请核对 CoS 签发日、岗位和工作地区，或确认最近一次许可的担保记录（SW 24.3 rows B/D，SRC-019）。",
+            "2027-01-27 起递交的申请，SW 24.3 只用于满 10 年的定居（SRC-814 APP SW13）；5 年的薪资要求见 SW 23A.3。"
           ]
         },
         {
@@ -20935,7 +21141,8 @@ exports[`ES-OFFICIAL-P45-INDIVIDUAL-B default-locale output is unchanged 1`] = `
           "status": "FAIL",
           "explanation": "SOC 6135 的 going rate（row C, Table 2aa: £25,000；row D, Table 2aa: £25,000）；当前年薪 £20,000，低于要求。",
           "assumptions": [
-            "going rate 按每周 37.5 小时的全额年薪比较，未按实际工时折算（SW 14.4；SRC-017 Table 1 引言）。"
+            "going rate 按每周 37.5 小时的全额年薪比较，未按实际工时折算（SW 14.4；SRC-017 Table 1 引言）。",
+            "2027-01-27 起递交的申请，SW 24.3 只用于满 10 年的定居（SRC-814 APP SW13）；5 年的薪资要求见 SW 23A.3。"
           ]
         },
         {
@@ -21146,7 +21353,12 @@ exports[`ES-OFFICIAL-P45-INDIVIDUAL-B default-locale output is unchanged 1`] = `
         "现行规则只建模 Skilled Worker 主申请人及其 dependent partner / child（Appendix Skilled Worker、Appendix Children）、Hong Kong BN(O) 主申请人及其 dependant（Appendix Hong Kong British National (Overseas)）、Global Talent 主申请人及其 dependent partner / child（Appendix Global Talent）、Appendix FM 伴侣（10 年路线按 Appendix Settlement Family Life，5 年路线按 Appendix FM）及其子女（10 年路线按 Appendix Settlement Family Life，5 年路线按 Immigration Rules Part 8 第 298 段）、持 refugee status 或 humanitarian protection 的主申请人（Appendix Settlement Protection）、UK Ancestry 主申请人（Appendix UK Ancestry）、Innovator Founder 主申请人（Appendix Innovator Founder）、Private Life 主申请人（Appendix Private Life）与 Long Residence（Appendix Long Residence）；Part Suitability、STP 2.1 的 suitability、担保方仍获批准（SW 24.1–24.2）等其他要求未建模。",
         "适用 Appendix Continuous Residence 的路线可在合格居留期满前最多 28 天递交（CR 1.1(b)）。估算使用已申报的许可。申请日超出最后一段已录入许可时，假设合格许可连续续接，亦假设递交时满足其余条件。问卷没有决定日供计算。",
         "连续期合并 SW 21.2 列出的 Skilled Worker、Global Talent、Innovator Founder、T2 Minister of Religion、International Sportsperson、Scale-up 主申请人许可；Representative of an Overseas Business 与 Tier 1 本工具无法填写，不计入；SW 21.2(i) 的等待决定期间未建模。",
+        "2027-01-27 起递交的申请，5 年合格期只适用于 SW 23A.3 所列情形，其余为 10 年（SW 21.1）。SW 23A.1–23A.2 的担保方要求本工具未核对；going rate 按每周 37.5 小时的全额年薪比较。",
+        "care worker 按 Health and Care ASHE salary job 查 Table 2aa（SW 4.2(b)(i)），假设其担保、雇用或服务安排符合 SW A1.1(a)–(m)。",
+        "期限不因 Part Suitability 对逾期居留的豁免而延长（SW 19.2(f)）。",
+        "2027-01-27 起递交、不适用 SW 23A.3 的申请须满 10 年（SW 21.1(b)），薪资按 SW 24.3。HC 791 只对 SW 23A.3 rows C、D 写明连续期可由哪些路线组成（SW 21.4），10 年合格期未写明；这里沿用 SW 21.4 所列路线（PD-652）。",
         "最近一次许可的 ISL 资格待确认。请核对 CoS 签发日、岗位和工作地区，或确认最近一次许可的担保记录（SW 24.3 rows B/D，SRC-019）。",
+        "2027-01-27 起递交的申请，SW 24.3 只用于满 10 年的定居（SRC-814 APP SW13）；5 年的薪资要求见 SW 23A.3。",
         "going rate 按每周 37.5 小时的全额年薪比较，未按实际工时折算（SW 14.4；SRC-017 Table 1 引言）。",
         "连续合法居留计入学生、毕业生等临时路线，不计访问、季节性工作者、乌克兰计划（LR 11.1(a)）；符合 CR 4.2 的已识别空档予以扣除。LR 11.2(a) 的 immigration bail 等未建模。",
         "最早可申请日期按\\"自 2023-04-06 起持续居留、收入等状况不变、其余要求届时仍满足\\"推算，不是对未来的保证。"
@@ -21702,6 +21914,104 @@ exports[`ES-OFFICIAL-P45-INDIVIDUAL-C default-locale output is unchanged 1`] = `
           ]
         },
         {
+          "id": "CL-SW-FIVE-YEAR",
+          "title": "Skilled Worker 5 年定居的依据与薪资（HC 791）",
+          "sources": [
+            {
+              "srcId": "SRC-814",
+              "locator": "APP SW11, SW 21.1–21.4, pp16–17"
+            },
+            {
+              "srcId": "SRC-814",
+              "locator": "APP SW12, SW 23A.1–23A.7, pp17–19"
+            },
+            {
+              "srcId": "SRC-814",
+              "locator": "Implementation, p6"
+            },
+            {
+              "srcId": "SRC-815",
+              "locator": "§5.3–5.10, p3"
+            },
+            {
+              "srcId": "SRC-017",
+              "locator": "Tables 1, 1a, 2, 2aa, 2a, 2b; SOC 2020 rows; Going rate columns"
+            },
+            {
+              "srcId": "SRC-017",
+              "locator": "Tables 3 and 3a"
+            }
+          ],
+          "status": "FAIL",
+          "explanation": "row C，满足 SW 4.2(b)：年薪 £30,000，低于一般薪资门槛 £50,271，going rate（Table 2aa）£25,000。",
+          "assumptions": [
+            "2027-01-27 起递交的申请，5 年合格期只适用于 SW 23A.3 所列情形，其余为 10 年（SW 21.1）。SW 23A.1–23A.2 的担保方要求本工具未核对；going rate 按每周 37.5 小时的全额年薪比较。"
+          ]
+        },
+        {
+          "id": "CL-SW-ONE-OFF",
+          "title": "Skilled Worker 5 年定居的一次性申请机会（HC 791）",
+          "sources": [
+            {
+              "srcId": "SRC-814",
+              "locator": "APP SW10, SW 19.2(e)–(f), pp15–16"
+            },
+            {
+              "srcId": "SRC-814",
+              "locator": "APP SW11, SW 21.3, p16"
+            },
+            {
+              "srcId": "SRC-814",
+              "locator": "Implementation, p6"
+            },
+            {
+              "srcId": "SRC-815",
+              "locator": "§5.11–5.13, pp3–4"
+            }
+          ],
+          "status": "FAIL",
+          "explanation": "5 年合格期于 2030-06-06 满期，须在满期后 28 天内、即 2030-07-04 前申请（SW 19.2(e)(ii)(1)）；申请日 2035-06-06 已过期限；须确认 2027-01-27 起递交的 Skilled Worker 定居申请是否被拒过（SW 19.2(e)(i)）。之后可按 10 年合格期申请（SW 21.1(b)）。",
+          "assumptions": [
+            "期限不因 Part Suitability 对逾期居留的豁免而延长（SW 19.2(f)）。"
+          ]
+        },
+        {
+          "id": "CL-SW-RESIDENCE-10Y",
+          "title": "Skilled Worker 定居的 10 年连续合格居留（HC 791）",
+          "sources": [
+            {
+              "srcId": "SRC-814",
+              "locator": "APP SW11, SW 21.1(b), SW 21.4, pp16–17"
+            },
+            {
+              "srcId": "SRC-814",
+              "locator": "APP SW13, SW 24.1 heading, p19"
+            },
+            {
+              "srcId": "SRC-814",
+              "locator": "Implementation, p6"
+            },
+            {
+              "srcId": "SRC-004",
+              "locator": "SW 22.1"
+            },
+            {
+              "srcId": "SRC-008",
+              "locator": "CR 1.1, CR 3.1–3.2, CR 4.1(d)–4.3"
+            },
+            {
+              "srcId": "SRC-057",
+              "locator": "Count whole days"
+            }
+          ],
+          "status": "PASS",
+          "explanation": "自 2025-06-06 起连续持可计入 Skilled Worker 定居的许可（SW 21.1(b)），已满 10 年。",
+          "assumptions": [
+            "连续期合并 SW 21.2 列出的 Skilled Worker、Global Talent、Innovator Founder、T2 Minister of Religion、International Sportsperson、Scale-up 主申请人许可；Representative of an Overseas Business 与 Tier 1 本工具无法填写，不计入；SW 21.2(i) 的等待决定期间未建模。",
+            "2027-01-27 起递交、不适用 SW 23A.3 的申请须满 10 年（SW 21.1(b)），薪资按 SW 24.3。HC 791 只对 SW 23A.3 rows C、D 写明连续期可由哪些路线组成（SW 21.4），10 年合格期未写明；这里沿用 SW 21.4 所列路线（PD-652）。"
+          ]
+        },
+        {
           "id": "CL-SW-SALARY",
           "title": "Skilled Worker 定居薪资（general salary）",
           "sources": [
@@ -21738,7 +22048,8 @@ exports[`ES-OFFICIAL-P45-INDIVIDUAL-C default-locale output is unchanged 1`] = `
           "explanation": "当前年薪 £30,000。核对职业代码、最近一次担保及旧规资格后，才能确定 SW 24.3 的一般薪资门槛（row C: £31,300；row D: £25,000）。",
           "assumptions": [
             "最近一次许可的 ISL 资格待确认。请核对 CoS 签发日、岗位和工作地区，或确认最近一次许可的担保记录（SW 24.3 rows B/D，SRC-019）。",
-            "SOC 6135 属 Health and Care ASHE 职业列表，按 SW A1.1(a)–(m) 假设其担保、雇用或服务安排符合要求。"
+            "SOC 6135 属 Health and Care ASHE 职业列表，按 SW A1.1(a)–(m) 假设其担保、雇用或服务安排符合要求。",
+            "2027-01-27 起递交的申请，SW 24.3 只用于满 10 年的定居（SRC-814 APP SW13）；5 年的薪资要求见 SW 23A.3。"
           ]
         },
         {
@@ -21773,7 +22084,8 @@ exports[`ES-OFFICIAL-P45-INDIVIDUAL-C default-locale output is unchanged 1`] = `
           "status": "PASS",
           "explanation": "SOC 6135 的 going rate（row C, Table 2aa: £25,000；row D, Table 2aa: £25,000）；当前年薪 £30,000，已达到。",
           "assumptions": [
-            "going rate 按每周 37.5 小时的全额年薪比较，未按实际工时折算（SW 14.4；SRC-017 Table 1 引言）。"
+            "going rate 按每周 37.5 小时的全额年薪比较，未按实际工时折算（SW 14.4；SRC-017 Table 1 引言）。",
+            "2027-01-27 起递交的申请，SW 24.3 只用于满 10 年的定居（SRC-814 APP SW13）；5 年的薪资要求见 SW 23A.3。"
           ]
         },
         {
@@ -21984,8 +22296,12 @@ exports[`ES-OFFICIAL-P45-INDIVIDUAL-C default-locale output is unchanged 1`] = `
         "现行规则只建模 Skilled Worker 主申请人及其 dependent partner / child（Appendix Skilled Worker、Appendix Children）、Hong Kong BN(O) 主申请人及其 dependant（Appendix Hong Kong British National (Overseas)）、Global Talent 主申请人及其 dependent partner / child（Appendix Global Talent）、Appendix FM 伴侣（10 年路线按 Appendix Settlement Family Life，5 年路线按 Appendix FM）及其子女（10 年路线按 Appendix Settlement Family Life，5 年路线按 Immigration Rules Part 8 第 298 段）、持 refugee status 或 humanitarian protection 的主申请人（Appendix Settlement Protection）、UK Ancestry 主申请人（Appendix UK Ancestry）、Innovator Founder 主申请人（Appendix Innovator Founder）、Private Life 主申请人（Appendix Private Life）与 Long Residence（Appendix Long Residence）；Part Suitability、STP 2.1 的 suitability、担保方仍获批准（SW 24.1–24.2）等其他要求未建模。",
         "适用 Appendix Continuous Residence 的路线可在合格居留期满前最多 28 天递交（CR 1.1(b)）。估算使用已申报的许可。申请日超出最后一段已录入许可时，假设合格许可连续续接，亦假设递交时满足其余条件。问卷没有决定日供计算。",
         "连续期合并 SW 21.2 列出的 Skilled Worker、Global Talent、Innovator Founder、T2 Minister of Religion、International Sportsperson、Scale-up 主申请人许可；Representative of an Overseas Business 与 Tier 1 本工具无法填写，不计入；SW 21.2(i) 的等待决定期间未建模。",
+        "2027-01-27 起递交的申请，5 年合格期只适用于 SW 23A.3 所列情形，其余为 10 年（SW 21.1）。SW 23A.1–23A.2 的担保方要求本工具未核对；going rate 按每周 37.5 小时的全额年薪比较。",
+        "期限不因 Part Suitability 对逾期居留的豁免而延长（SW 19.2(f)）。",
+        "2027-01-27 起递交、不适用 SW 23A.3 的申请须满 10 年（SW 21.1(b)），薪资按 SW 24.3。HC 791 只对 SW 23A.3 rows C、D 写明连续期可由哪些路线组成（SW 21.4），10 年合格期未写明；这里沿用 SW 21.4 所列路线（PD-652）。",
         "最近一次许可的 ISL 资格待确认。请核对 CoS 签发日、岗位和工作地区，或确认最近一次许可的担保记录（SW 24.3 rows B/D，SRC-019）。",
         "SOC 6135 属 Health and Care ASHE 职业列表，按 SW A1.1(a)–(m) 假设其担保、雇用或服务安排符合要求。",
+        "2027-01-27 起递交的申请，SW 24.3 只用于满 10 年的定居（SRC-814 APP SW13）；5 年的薪资要求见 SW 23A.3。",
         "going rate 按每周 37.5 小时的全额年薪比较，未按实际工时折算（SW 14.4；SRC-017 Table 1 引言）。",
         "连续合法居留计入学生、毕业生等临时路线，不计访问、季节性工作者、乌克兰计划（LR 11.1(a)）；符合 CR 4.2 的已识别空档予以扣除。LR 11.2(a) 的 immigration bail 等未建模。"
       ]

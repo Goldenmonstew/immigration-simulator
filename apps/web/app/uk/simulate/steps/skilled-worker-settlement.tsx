@@ -5,11 +5,15 @@ import type {
   ImmigrationEpisode,
   PersonTimeline,
   SkilledWorkerChildBirth,
+  SkilledWorkerFiveYear,
   SkilledWorkerRowE,
 } from '@uk-immigration/engine';
 import { currentLaw2026_11 as cl } from '@uk-immigration/policy-data';
 import type { TranslationKey } from '../../../../i18n';
-import { skilledWorkerSettlementQuestions } from '../../../../lib/questionnaire';
+import {
+  skilledWorkerFiveYearQuestions,
+  skilledWorkerSettlementQuestions,
+} from '../../../../lib/questionnaire';
 import { Field } from '../../../simulate/field';
 import type { FormKit } from '../form-kit';
 
@@ -23,9 +27,14 @@ function yesNo(
   value: boolean | undefined,
   set: (value: boolean | undefined) => void,
   hint?: string,
+  values: Record<string, string> = {},
 ) {
+  const text = Object.entries(values).reduce(
+    (result, [name, value]) => result.replace(`{${name}}`, value),
+    form.t(label),
+  );
   return (
-    <Field id={id} label={form.t(label)} hint={hint}>
+    <Field id={id} label={text} hint={hint}>
       <select
         {...form.fieldProps(id, !!hint)}
         value={answerValue(value)}
@@ -125,6 +134,87 @@ export function SkilledWorkerChildBirthFields({ form }: { form: FormKit }) {
           </Field>
         </>
       )}
+    </>
+  );
+}
+
+const pounds = (value: number) => value.toLocaleString('en-GB');
+
+/** HC 791 settlement after 5 years, answered for the simulation date. */
+export function SkilledWorkerFiveYearFields({
+  form,
+  principal,
+}: {
+  form: FormKit;
+  principal?: PersonTimeline;
+}) {
+  const { t, active, dispatch } = form;
+  const date = active.simulationDate;
+  const timeline = principal ?? active.timeline;
+  const fields = skilledWorkerFiveYearQuestions(
+    timeline,
+    date,
+    principal ? form.draft.principalScreening : active.screening,
+  );
+  if (!fields) return null;
+  const answers = fields.confirmed;
+  const patch = (change: Partial<SkilledWorkerFiveYear>) =>
+    dispatch({
+      type: 'timeline',
+      principal: !!principal,
+      patch: { skilledWorkerFiveYear: { ...answers, date, ...change } },
+    });
+  const prefix = `${principal ? 'principal-' : ''}sw-five-year`;
+  const from = cl.values.skilledWorkerEarnedSettlementFrom.value;
+  const cutoff = cl.values.skilledWorkerTransitionalApplicationsBefore.value;
+  return (
+    <>
+      {principal && <p>{t('swFiveYear.principal')}</p>}
+      <p>
+        {t(
+          timeline.skilledWorkerFiveYear && !answers
+            ? 'swSettlement.reviewDate'
+            : 'swSettlement.filingDate',
+        ).replace('{date}', date)}
+      </p>
+      {fields.refused &&
+        yesNo(
+          form,
+          `${prefix}-refused`,
+          'swFiveYear.refused',
+          answers?.refused,
+          (refused) => patch({ refused }),
+          t('swFiveYear.refusedHint')
+            .replace('{from}', from)
+            .replace(
+              '{salary}',
+              pounds(cl.values.skilledWorkerFiveYearSalary.value),
+            ),
+          { from },
+        )}
+      {fields.appliedBefore &&
+        yesNo(
+          form,
+          `${prefix}-applied-before`,
+          'swFiveYear.appliedBefore',
+          answers?.appliedBefore,
+          (appliedBefore) => patch({ appliedBefore }),
+          t('swFiveYear.appliedBeforeHint').replace('{cutoff}', cutoff),
+          { cutoff },
+        )}
+      {fields.careEarnings &&
+        yesNo(
+          form,
+          `${prefix}-care-earnings`,
+          'swFiveYear.careEarnings',
+          answers?.careEarnings,
+          (careEarnings) => patch({ careEarnings }),
+          t('swFiveYear.careEarningsHint'),
+          {
+            date,
+            earnings: pounds(cl.values.skilledWorkerCareEarnings.value),
+          },
+        )}
     </>
   );
 }

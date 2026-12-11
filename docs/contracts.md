@@ -767,6 +767,7 @@ export const currentLaw2027_01 = {
 | 候选 | 一并列入的居留规则 |
 |---|---|
 | Skilled Worker 5 年 | `CL-SW-RESIDENCE-5Y` |
+| Skilled Worker 10 年（HC 791，§22） | `CL-SW-RESIDENCE-10Y` |
 | HK BN(O) 本人 5 年（主申请人、伴侣、已满 18 岁的子女）；adult dependant relative | `CL-HKBNO-RESIDENCE-5Y` |
 | Global Talent 主申请人（背书已填） | `CL-GT-RESIDENCE` |
 | 家庭伴侣 5 年 / 10 年（`familyPermission` 已填） | `CL-FAMILY-RESIDENCE` |
@@ -799,7 +800,7 @@ export const currentLaw2027_01 = {
 
 | dependant | 主申请人时点成立的条件：主申请人现行法律栏的 `decidedBy` 含 |
 |---|---|
-| Skilled Worker 的伴侣、子女（`principalSkilledWorkerStart`） | `CL-SW-RESIDENCE-5Y` |
+| Skilled Worker 的伴侣、子女（`principalSkilledWorkerStart`） | `CL-SW-RESIDENCE-5Y`；HC 791 下按 10 年定居时为 `CL-SW-RESIDENCE-10Y`（§22） |
 | HK BN(O) 未满 18 岁的子女、adult dependant relative | `CL-HKBNO-RESIDENCE-5Y` |
 | Global Talent 的伴侣、子女 | `CL-GT-RESIDENCE` |
 | 家庭 10 年路线的子女（主申请人为 `PARTNER_TEN_YEAR`） | `CL-FAMILY-RESIDENCE` |
@@ -1012,3 +1013,16 @@ PD-075 登记到 `docs/pending-details.md` 新的第十节"现行法律栏家庭
 ## 21. 无头问卷状态机（任务 206）
 
 各国问卷整理成不依赖 React、what-if 与浏览器 API 的状态机，网页与 iOS App 共用：取题、编辑、校验、导航、规范化答案、结果加工（规则集状态、带类型与回写标志的日期、结构化来源）和本地存取都在状态机里。契约函数、参数与 JSON 形状见 [questionnaire-machine.md](questionnaire-machine.md)；类型以 `apps/web/lib/machine.ts` 为准。加拿大第一个迁入（`apps/web/lib/canada-machine.ts`），并提供按国家的子路径 `@uk-immigration/engine/canada` 与 `@uk-immigration/policy-data/canada`。
+
+## 22. Statement of Changes HC 791：Skilled Worker 定居的 5 年与 10 年（任务 215）
+
+- 依据 SRC-814（规则正文）与 SRC-815（EM，只作解释）。递交日不早于 `skilledWorkerEarnedSettlementFrom`（2027-01-27，Implementation p6）的 Skilled Worker 主申请人定居申请按新条件判断；更早的递交日按原 SW 24.3，结果与此前一致。递交日指 `simulationDate`，或模拟日尚未满 5 年时 CR 1.1 推算出的申请日。
+- 现行法律规则集不另设版本：参数文件加 `skilledWorkerEarnedSettlementFrom`、`skilledWorkerQualifyingYearsTen`、`skilledWorkerFiveYearSalary`、`skilledWorkerTransitionalSalary`、`skilledWorkerCareEarnings`、`skilledWorkerTransitionalApplicationsBefore`、`skilledWorkerTransitionalCareOccupations`、`skilledWorkerOneOffWindowDays`，规则按递交日分支（同 HC 1691 的 B2 英语写法）。英国只显示两栏，新增 `IN_FORCE_FUTURE_VERSION` 规则集会替换改革栏（`uk-policy.ts`），所以不用。
+- 新规则（只在 5 年递交日适用 HC 791 时运行与显示）：
+  - `CL-SW-FIVE-YEAR`：按 SW 21.2–21.4 与 SW 23A.3 选行并核对薪资。row A：合格期全为 Skilled Worker、最近一段为 care worker（SOC 2020 6135、6136）、之前为 care worker 或 Table 3／3a 卫生教育职业，且合格期含 2025-05-12 前申请获批的许可（SW 21.2(a)）→ 年薪 £25,000、Table 2aa（或 1a）going rate、申请前 12 个月来自担保方的收入 £25,000。row B：合格期全为 Table 3 职业（SW 21.3，不要求 21.2(a)），或全为 Table 3a 职业且满足 21.2(a) → 年薪 £25,000，going rate 按全国薪级，本工具 `UNKNOWN`。其余为 row C（满足 SW 4.2(b)，Tables 2–2a）或 row D（Tables 1–1a），年薪 £50,271；Table 3 职业的 going rate `UNKNOWN`。合格期按递交日前 5 年与连续期起点中较晚者截取。21.2(a) 由许可起始日早于截止日（是），或 CoS 签发日、紧接其前的许可起始日不早于截止日（否）推定；都推不出时读问卷答项，缺答 `UNKNOWN`。可能的行结论不一致时 `UNKNOWN`。
+  - `CL-SW-ONE-OFF`：SW 19.2(e)–(f)。合格期全为 Table 3 职业时不适用。期限 = 5 年合格期满期日 + 28 天；若满期日不晚于 2027-01-27 当日所持许可（按已录入许可，不含推算的续签）的到期日，期限取该到期日与前者中较晚者。递交日晚于期限为 `FAIL`。模拟日晚于 2027-01-27 时须回答此前是否有该日起递交的 Skilled Worker 定居申请被拒：是为 `FAIL`，缺答 `UNKNOWN`；模拟日不晚于该日时不可能已被拒。
+  - `CL-SW-RESIDENCE-10Y`：只用于展示，SW 21.1(b) 的 10 年连续期，路线沿用 SW 21.4（PD-652）。
+- 候选：5 年候选在 HC 791 下为 `CL-SW-FIVE-YEAR` + `CL-SW-ONE-OFF` + 英语 + Life in the UK；另加 10 年候选（`CL-SW-RESIDENCE-10Y`）= `CL-SW-SALARY` + `CL-SW-GOING-RATE`（SW 24.3，HC 791 起只用于 10 年，APP SW13）+ 英语 + Life in the UK。`skilledWorkerFiling(ctx, jointFrom, years)` 在 5 年递交日检查 SW 23A.3，并把晚于一次性期限的递交日排除；10 年同 5 年旧写法。
+- dependant：主申请人结论依据 `CL-SW-RESIDENCE-10Y` 时，伴侣、子女的同时申请日按主申请人 10 年递交日计算。主申请人未定居时只判断同时申请（SW 39.1(a)）；一次性期限过后主申请人不能再按 5 年与之同时申请。
+- 字段：`PersonTimeline.skilledWorkerFiveYear = { date, refused?, appliedBefore?, careEarnings? }`，按问卷递交日绑定（任务 189 的写法），引擎只读 `date` 等于递交日的答项。`skilledWorkerFiveYearFields(timeline, date)` 是问卷显隐、分享过滤（`activeSkilledWorkerFiveYear`）与引擎共用的判断：主申请人当前为 Skilled Worker、递交日不早于 2027-01-27；`refused` 在递交日晚于 2027-01-27 时问；`appliedBefore`、`careEarnings` 只在递交日当天已满 5 年、相应的过渡行可能适用时问。问卷在日期一步显示（主申请人另显示一组），分享校验只接受布尔值与有效日期。
+

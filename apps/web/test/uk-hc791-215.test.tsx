@@ -1,0 +1,359 @@
+import { renderToStaticMarkup } from 'react-dom/server';
+import { afterEach, expect, test, vi } from 'vitest';
+import type { ImmigrationEpisode, Locale } from '@uk-immigration/engine';
+import {
+  currentLaw2026_11 as cl,
+  policyChangelog,
+} from '@uk-immigration/policy-data';
+import type { FormKit } from '../app/uk/simulate/form-kit';
+import { DateStep } from '../app/uk/simulate/steps/date';
+import { SkilledWorkerFiveYearFields } from '../app/uk/simulate/steps/skilled-worker-settlement';
+import { t } from '../i18n';
+import { punct } from '../i18n/punctuation';
+import { readPageResult } from '../lib/page-result';
+import {
+  activeUkAnswers,
+  createDraft,
+  currentEpisode,
+  draftReducer,
+} from '../lib/questionnaire';
+import type { Draft } from '../lib/questionnaire';
+import { linkedResultDraft } from '../lib/share';
+import { ukModule } from '../lib/uk-module';
+import {
+  decodeDraft,
+  draftStorage,
+  encodeDraft,
+  runSimulation,
+} from './uk-scenarios';
+
+// Task 215: Statement of Changes HC 791 (SRC-814) for Skilled Worker
+// settlement from 2027-01-27, with the date-bound questions on the date step.
+
+afterEach(() => vi.unstubAllGlobals());
+
+const CL = 'current-law-2026-11';
+const FROM = cl.values.skilledWorkerEarnedSettlementFrom.value;
+const locales = ['en', 'zh-CN'] as const;
+
+const job = (
+  validFrom: string,
+  validTo: string,
+  salary: number,
+  socCode = '2136',
+): ImmigrationEpisode => ({
+  route: 'SKILLED_WORKER',
+  role: 'MAIN',
+  validFrom,
+  validTo,
+  socCode,
+  salary,
+});
+
+function base(simulationDate: string): Draft {
+  const draft = createDraft();
+  draft.simulationDate = simulationDate;
+  draft.completed = true;
+  draft.screening = { criminality: 'no', breach: 'no', debt: 'no' };
+  draft.timeline.dateOfBirth = '1990-01-15';
+  draft.timeline.nationality = 'IND';
+  draft.timeline.english = { cefrLevel: 'B2' };
+  draft.timeline.lifeInTheUk = { passed: true };
+  return draft;
+}
+
+/** 5 years completed in 2026; the permission held on 2027-01-27 ends 2027-06-30. */
+function worker(simulationDate = '2027-06-30'): Draft {
+  const draft = base(simulationDate);
+  draft.timeline.episodes = [
+    job('2021-01-01', '2024-06-30', 60000),
+    job('2024-07-01', '2027-06-30', 60000),
+    job('2027-07-01', '2030-06-30', 60000),
+  ];
+  return draft;
+}
+
+/** A care worker from before 2025-05-12, completing 5 years on 2028-03-01. */
+function careWorker(): Draft {
+  const draft = base('2028-03-01');
+  draft.timeline.episodes = [
+    job('2023-03-01', '2026-02-28', 28000, '6135'),
+    job('2026-03-01', '2029-02-28', 28000, '6135'),
+  ];
+  return draft;
+}
+
+function form(draft: Draft, locale: Locale = 'en', dispatch = vi.fn()) {
+  return {
+    draft,
+    active: draft,
+    timeline: draft.timeline,
+    current: currentEpisode(draft),
+    locale,
+    t: (key: Parameters<typeof t>[0]) => t(key, locale),
+    p: punct(locale),
+    dispatch,
+    update: (patch) => dispatch({ type: 'timeline', patch }),
+    updateEpisode: (index, patch) =>
+      dispatch({ type: 'episode', index, patch }),
+    amount: (value) => (value ? Number(value) : undefined),
+    dateField: (id, _label, value, change) => (
+      <input
+        id={id}
+        value={value}
+        onChange={(event) => change(event.target.value)}
+      />
+    ),
+    goTo: vi.fn(),
+    errors: {},
+    remove: (label) => <button>{label}</button>,
+    fieldProps: (id: string, hasHint = false) => ({
+      id,
+      'aria-invalid': undefined,
+      'aria-describedby': hasHint ? `${id}-hint` : undefined,
+    }),
+  } satisfies Partial<FormKit> as unknown as FormKit;
+}
+
+/** The rules as assessed from the draft, the local draft and `#s` / `#draft` links. */
+function readBacks(draft: Draft, locale: Locale, ids: string[]) {
+  const storage = new Map<string, string>();
+  vi.stubGlobal('localStorage', {
+    getItem: (key: string) => storage.get(key) ?? null,
+    setItem: (key: string, value: string) => storage.set(key, value),
+    removeItem: (key: string) => storage.delete(key),
+  });
+  draftStorage(draft);
+  const local = draftStorage().draft!;
+  const encoded = encodeDraft(draft);
+  const linked = ['s', 'draft'].map(
+    (key) => linkedResultDraft(ukModule, `#${key}=${encoded}`)!.draft!,
+  );
+  const results = [draft, local, ...linked].map((answers) => {
+    const column = runSimulation(activeUkAnswers(answers), locale).byRuleSet[
+      CL
+    ]!;
+    return {
+      outcome: column.outcome,
+      pathwayYears: column.pathwayYears,
+      rules: ids.map((id) => column.rules.find((rule) => rule.id === id)),
+    };
+  });
+  for (const result of results.slice(1)) expect(result).toEqual(results[0]);
+  for (const answers of [local, ...linked])
+    expect(answers.timeline.skilledWorkerFiveYear).toEqual(
+      draft.timeline.skilledWorkerFiveYear,
+    );
+  const page = JSON.stringify(readPageResult(ukModule, locale, encoded).result);
+  return { ...results[0], page };
+}
+
+test.each(locales)(
+  'a refusal answer is read back from the local draft, #s and #draft (%s)',
+  (locale) => {
+    const answered = worker();
+    answered.timeline.skilledWorkerFiveYear = {
+      date: '2027-06-30',
+      refused: false,
+    };
+    const pass = readBacks(answered, locale, ['CL-SW-ONE-OFF']);
+    expect(pass).toMatchObject({ outcome: 'LIKELY_ELIGIBLE', pathwayYears: 5 });
+    expect(pass.rules[0]?.status).toBe('PASS');
+    expect(pass.page).toContain(
+      locale === 'en'
+        ? 'the permission held on 2027-01-27 expires on 2027-06-30'
+        : '2027-01-27 当日持有的许可于 2027-06-30 到期',
+    );
+
+    const refused = worker();
+    refused.timeline.skilledWorkerFiveYear = {
+      date: '2027-06-30',
+      refused: true,
+    };
+    const fail = readBacks(refused, locale, ['CL-SW-ONE-OFF']);
+    expect(fail).toMatchObject({
+      outcome: 'LIKELY_NOT_ELIGIBLE',
+      pathwayYears: 10,
+    });
+    expect(fail.rules[0]?.status).toBe('FAIL');
+  },
+);
+
+test.each(locales)(
+  'an earlier draft without the answer is UNKNOWN after the reform date (%s)',
+  (locale) => {
+    const old = readBacks(worker(), locale, ['CL-SW-ONE-OFF']);
+    expect(old.outcome).toBe('INSUFFICIENT_INFORMATION');
+    expect(old.rules[0]).toMatchObject({
+      status: 'UNKNOWN',
+      explanation: expect.stringContaining(
+        locale === 'en' ? 'is to be confirmed' : '须确认',
+      ),
+    });
+    // On the reform date itself no refusal can have happened yet.
+    const onTheDay = readBacks(worker(FROM), locale, ['CL-SW-ONE-OFF']);
+    expect(onTheDay.outcome).toBe('LIKELY_ELIGIBLE');
+  },
+);
+
+test.each(locales)(
+  'care worker earnings and the 10-year fallback read back the same (%s)',
+  (locale) => {
+    const draft = careWorker();
+    draft.timeline.skilledWorkerFiveYear = {
+      date: '2028-03-01',
+      refused: false,
+      careEarnings: true,
+    };
+    const met = readBacks(draft, locale, ['CL-SW-FIVE-YEAR']);
+    expect(met).toMatchObject({ outcome: 'LIKELY_ELIGIBLE', pathwayYears: 5 });
+    draft.timeline.skilledWorkerFiveYear.careEarnings = false;
+    const short = readBacks(draft, locale, ['CL-SW-FIVE-YEAR']);
+    expect(short).toMatchObject({
+      outcome: 'LIKELY_NOT_ELIGIBLE',
+      pathwayYears: 10,
+    });
+    expect(short.rules[0]?.explanation).toContain(
+      locale === 'en' ? 'do not reach £25,000' : '未达到 £25,000',
+    );
+  },
+);
+
+test('the date step asks only on the applicable path and binds answers to the date', () => {
+  const ids = (draft: Draft, locale: Locale = 'en') =>
+    [
+      ...renderToStaticMarkup(<DateStep form={form(draft, locale)} />).matchAll(
+        /<select id="(sw-five-year-[a-z-]+)"/g,
+      ),
+    ].map((match) => match[1]);
+  expect(ids(worker('2026-12-11'))).toEqual([]);
+  expect(ids(worker(FROM))).toEqual([]);
+  expect(ids(worker())).toEqual(['sw-five-year-refused']);
+  expect(ids(careWorker())).toEqual([
+    'sw-five-year-refused',
+    'sw-five-year-care-earnings',
+  ]);
+  const markup = renderToStaticMarkup(
+    <DateStep form={form(careWorker(), 'zh-CN')} />,
+  );
+  expect(markup).toContain(`${FROM} 当日或之后递交的 Skilled Worker 定居申请`);
+  expect(markup).toContain('截至递交日 2028-03-01 的 12 个月里');
+  expect(markup).toContain('£50,271');
+
+  const dispatch = vi.fn();
+  const element = SkilledWorkerFiveYearFields({
+    form: form(careWorker(), 'en', dispatch),
+  });
+  const select = (function find(
+    node: unknown,
+  ): { props: Record<string, unknown> } | undefined {
+    if (!node || typeof node !== 'object') return undefined;
+    const props = (node as { props?: Record<string, unknown> }).props;
+    if (props?.id === 'sw-five-year-care-earnings' && props.onChange)
+      return node as { props: Record<string, unknown> };
+    const children = props?.children;
+    for (const child of Array.isArray(children) ? children : [children]) {
+      const found = find(child);
+      if (found) return found;
+    }
+    return undefined;
+  })(element);
+  expect(select).toBeDefined();
+  (select!.props.onChange as (event: unknown) => void)({
+    target: { value: 'yes' },
+  });
+  expect(dispatch).toHaveBeenCalledWith({
+    type: 'timeline',
+    principal: false,
+    patch: {
+      skilledWorkerFiveYear: { date: '2028-03-01', careEarnings: true },
+    },
+  });
+});
+
+test('a moved simulation date keeps the answers with their date and asks again', () => {
+  const draft = worker();
+  draft.timeline.skilledWorkerFiveYear = { date: '2027-06-30', refused: false };
+  const moved = draftReducer(draft, { type: 'date', date: '2027-06-01' });
+  const shared = decodeDraft(encodeDraft(moved))!;
+  expect(activeUkAnswers(shared).timeline.skilledWorkerFiveYear).toEqual({
+    date: '2027-06-30',
+    refused: false,
+  });
+  expect(
+    runSimulation(activeUkAnswers(shared), 'en').byRuleSet[CL]!.rules.find(
+      (rule) => rule.id === 'CL-SW-ONE-OFF',
+    )?.status,
+  ).toBe('UNKNOWN');
+  expect(renderToStaticMarkup(<DateStep form={form(shared)} />)).toContain(
+    'Your earlier answers were for a different date.',
+  );
+  // Before the reform date the question is not asked and nothing is shared.
+  const earlier = draftReducer(draft, { type: 'date', date: '2026-12-11' });
+  expect(
+    activeUkAnswers(earlier).timeline.skilledWorkerFiveYear,
+  ).toBeUndefined();
+});
+
+test('the share boundary rejects malformed answers', () => {
+  const draft = worker();
+  const encode = (value: unknown) =>
+    btoa(JSON.stringify(value))
+      .replaceAll('+', '-')
+      .replaceAll('/', '_')
+      .replace(/=+$/, '');
+  const withAnswer = (answer: unknown) =>
+    encode({
+      ...draft,
+      timeline: { ...draft.timeline, skilledWorkerFiveYear: answer },
+    });
+  expect(
+    decodeDraft(withAnswer({ date: '2027-06-30', refused: false })),
+  ).toBeDefined();
+  expect(decodeDraft(withAnswer({ refused: false }))).toBeUndefined();
+  expect(
+    decodeDraft(withAnswer({ date: '2027-06-30', refused: 'no' })),
+  ).toBeUndefined();
+  expect(
+    decodeDraft(withAnswer({ date: '2027-06-30', careEarnings: '' })),
+  ).toBeUndefined();
+  expect(decodeDraft(withAnswer(null))).toBeUndefined();
+});
+
+test('the principal’s answers are asked and shared for a Skilled Worker principal', () => {
+  const principal = worker().timeline;
+  const draft = base('2027-06-30');
+  draft.timeline.episodes = [
+    {
+      route: 'SKILLED_WORKER',
+      role: 'DEPENDANT',
+      dependantOf: 'PARTNER',
+      validFrom: '2021-01-01',
+      validTo: '2030-06-30',
+    },
+  ];
+  draft.principal = {
+    ...principal,
+    skilledWorkerFiveYear: { date: '2027-06-30', refused: false },
+  };
+  draft.principalScreening = draft.screening;
+  draft.principalCompleted = true;
+  const markup = renderToStaticMarkup(<DateStep form={form(draft)} />);
+  expect(markup).toContain('id="principal-sw-five-year-refused"');
+  expect(markup).toContain('Principal applicant’s settlement under HC 791');
+  expect(activeUkAnswers(draft).principal?.skilledWorkerFiveYear).toEqual({
+    date: '2027-06-30',
+    refused: false,
+  });
+  const column = runSimulation(activeUkAnswers(draft), 'en').byRuleSet[CL]!;
+  expect(column).toMatchObject({ outcome: 'LIKELY_ELIGIBLE' });
+  expect(column.decidedBy).toContain('CL-SW-PARTNER-5Y');
+});
+
+test('the policy changelog gives HC 791 its effective date in both languages', () => {
+  const entry = policyChangelog.find((change) => change.date === FROM)!;
+  expect(entry.title).toContain('HC 791');
+  expect(entry.summary).toContain('£50,271');
+  expect(entry.summaryEn).toContain(`applications from ${FROM}`);
+  expect(entry.sources.map((source) => source.srcId)).toContain('SRC-814');
+});

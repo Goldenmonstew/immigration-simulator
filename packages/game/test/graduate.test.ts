@@ -22,6 +22,7 @@ import {
 import { graduate, graduateRecruitment } from '../src/characters/graduate';
 import { graduateHeartEvents } from '../src/characters/graduate-flatmate';
 import { extensionCost } from '../src/locations';
+import { settlementNotRefused } from '../src/packs/uk/rules';
 import { clear, completeQuarter, drain } from './helpers';
 
 const restore = (state: GameState): GameState =>
@@ -212,9 +213,10 @@ describe('13.2 Graduate character and engine integration', () => {
         (year) => year.earnings === graduateSalaries.agreed,
       ),
     ).toBe(true);
+    // The game answers the HC 791 refusal question (task 215).
     expect(after.result).toEqual(
       evaluate({
-        timeline: after.timeline,
+        timeline: settlementNotRefused(after.timeline, after.date),
         simulationDate: after.date,
         locale: after.locale,
       }),
@@ -398,6 +400,9 @@ describe('13.2 Graduate character and engine integration', () => {
     const timeline = structuredClone(state.timeline);
     timeline.lifeInTheUk = { passed: true };
     timeline.episodes.at(-1)!.validTo = '2040-01-01'; // Test fixture covering both assessment dates.
+    // Task 215: from 2027-01-27 settlement after 5 years needs a salary of at
+    // least £50,271 (HC 791, SW 23A.3 row D) instead of the offered salary.
+    timeline.episodes.at(-1)!.salary = values.skilledWorkerFiveYearSalary.value;
     for (const [date, sw, lr] of [
       ['2031-11-16', 'FAIL', 'FAIL'],
       [swEligibility.toISOString().slice(0, 10), 'PASS', 'FAIL'],
@@ -419,7 +424,7 @@ describe('13.2 Graduate character and engine integration', () => {
     };
     eligible.result = evaluate({
       simulationDate: eligible.date,
-      timeline,
+      timeline: settlementNotRefused(timeline, eligible.date),
       locale: eligible.locale,
     });
     const settled = doActivity(atVisa(eligible), 'settle');

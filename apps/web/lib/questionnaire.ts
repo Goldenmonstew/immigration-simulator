@@ -1,5 +1,6 @@
 import {
   activeFamilyMaintenance,
+  activeSkilledWorkerFiveYear,
   activeSkilledWorkerRowE,
   activeUkStudentFunds,
   conflictingSevereDisabilityPremiums,
@@ -12,6 +13,7 @@ import {
   onSkilledWorkerChild,
   onProtection,
   skilledWorkerChildBirthFields,
+  skilledWorkerFiveYearFields,
   skilledWorkerSettlementFields,
   usesSkilledWorkerChildBirth,
 } from '@uk-immigration/engine';
@@ -463,6 +465,7 @@ export function activeUkAnswers(draft: Draft): Draft {
       partnerSpecifiedBenefit,
       skilledWorkerSettledChild,
       skilledWorkerChildBirth,
+      skilledWorkerFiveYear,
       familyMaintenance,
       ...rest
     } = timeline;
@@ -533,6 +536,15 @@ export function activeUkAnswers(draft: Draft): Draft {
               })
             : undefined,
         settled: principal ? settled : undefined,
+        skilledWorkerFiveYear:
+          skilledWorkerFiveYear &&
+          skilledWorkerFiveYearQuestions(
+            timeline,
+            draft.simulationDate,
+            screening,
+          )
+            ? activeSkilledWorkerFiveYear(timeline, draft.simulationDate)
+            : undefined,
         asylumSupportRepayment: protectionRoute
           ? asylumSupportRepayment
           : undefined,
@@ -611,6 +623,23 @@ export function skilledWorkerSettlementQuestions(
   )
     return undefined;
   return skilledWorkerSettlementFields(timeline, date);
+}
+
+/** The HC 791 questions on the date step, with the guards of the row E ones. */
+export function skilledWorkerFiveYearQuestions(
+  timeline: PersonTimeline,
+  date: string,
+  screening?: Screening,
+) {
+  if (
+    screeningRisk(screening) ||
+    !validDate(date) ||
+    timeline.episodes.some(
+      ({ validFrom, validTo }) => !validDate(validFrom) || !validDate(validTo),
+    )
+  )
+    return undefined;
+  return skilledWorkerFiveYearFields(timeline, date);
 }
 
 export function familyMaintenancePrincipal(draft: Draft) {

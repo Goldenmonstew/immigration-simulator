@@ -1,7 +1,8 @@
 import type { ParameterSet } from '../types';
 
 // Immigration Rules in force (SRC-004 Appendix Skilled Worker, version
-// 2026-10-08).
+// 2026-10-08), with the Skilled Worker settlement changes laid in HC 791
+// (SRC-814) from 2027-01-27.
 export const currentLaw2026_11 = {
   ruleSetId: 'current-law-2026-11',
   asOf: '2026-11-04',
@@ -178,7 +179,79 @@ export const currentLaw2026_11 = {
 
     skilledWorkerQualifyingYears: {
       value: 5,
-      sources: [{ srcId: 'SRC-004', locator: 'SW 21.1' }],
+      sources: [
+        { srcId: 'SRC-004', locator: 'SW 21.1' },
+        { srcId: 'SRC-814', locator: 'APP SW11, SW 21.1(a), p16' },
+      ],
+    },
+
+    // HC 791 (SRC-814): Skilled Worker settlement applications made on or
+    // after this date are decided under SW 19.2(e)–(f), SW 21.1–21.4 and
+    // SW 23A; earlier ones under the rules in force on the day before.
+    skilledWorkerEarnedSettlementFrom: {
+      value: '2027-01-27',
+      sources: [
+        { srcId: 'SRC-814', locator: 'Implementation, p6' },
+        { srcId: 'SRC-814', locator: 'APP SW10, SW 19.2(e)(i)–(ii), p15' },
+        { srcId: 'SRC-815', locator: '§5.14, p4; §6.7, p10' },
+      ],
+    },
+    // SW 21.1(b): 10 years where SW 23A.3 does not apply.
+    skilledWorkerQualifyingYearsTen: {
+      value: 10,
+      sources: [{ srcId: 'SRC-814', locator: 'APP SW11, SW 21.1(b), p16' }],
+    },
+    // GBP per year, SW 23A.3 rows C and D: the general salary for settlement
+    // after 5 years without a transitional basis.
+    skilledWorkerFiveYearSalary: {
+      value: 50271,
+      sources: [
+        { srcId: 'SRC-814', locator: 'APP SW12, SW 23A.3 rows C and D, p18' },
+        { srcId: 'SRC-815', locator: '§5.4, p3' },
+      ],
+    },
+    // GBP per year, SW 23A.3 rows A (care workers) and B (Table 3 or 3a).
+    skilledWorkerTransitionalSalary: {
+      value: 25000,
+      sources: [
+        {
+          srcId: 'SRC-814',
+          locator: 'APP SW12, SW 23A.3 rows A and B, pp17–18',
+        },
+      ],
+    },
+    // GBP, SW 23A.3 row A: earnings from the sponsor in the 12 months ending
+    // on the date of application (SW 23A.5–23A.7).
+    skilledWorkerCareEarnings: {
+      value: 25000,
+      sources: [
+        { srcId: 'SRC-814', locator: 'APP SW12, SW 23A.3 row A, pp17–18' },
+        { srcId: 'SRC-814', locator: 'APP SW12, SW 23A.5–23A.7, p19' },
+        { srcId: 'SRC-815', locator: '§5.8, p3' },
+      ],
+    },
+    // SW 21.2(a): the 5-year period of rows A and B must include permission
+    // granted on an application made before this date (not under SW 21.3).
+    skilledWorkerTransitionalApplicationsBefore: {
+      value: '2025-05-12',
+      sources: [
+        { srcId: 'SRC-814', locator: 'APP SW11, SW 21.2(a), SW 21.3, p16' },
+        { srcId: 'SRC-815', locator: '§5.7, p3' },
+      ],
+    },
+    // SW 21.2(b)(i): SOC 2020 codes of the care worker last granted
+    // permission (the SOC 2010 codes 6145 and 6146 cannot be entered).
+    skilledWorkerTransitionalCareOccupations: {
+      value: ['6135', '6136'],
+      sources: [{ srcId: 'SRC-814', locator: 'APP SW11, SW 21.2(b)(i), p16' }],
+    },
+    // SW 19.2(e)(ii)(1): days after completing the 5-year period.
+    skilledWorkerOneOffWindowDays: {
+      value: 28,
+      sources: [
+        { srcId: 'SRC-814', locator: 'APP SW10, SW 19.2(e)(ii)(1), p15' },
+        { srcId: 'SRC-815', locator: '§5.12, p4' },
+      ],
     },
 
     // GBP per year, general salary threshold for permission (SW 4.2 Option A)

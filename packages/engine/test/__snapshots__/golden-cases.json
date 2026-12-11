@@ -134,14 +134,17 @@
         "earliestDate": "2028-06-30",
         "decidedBy": [
           "CL-SW-RESIDENCE-5Y",
-          "CL-SW-SALARY",
-          "CL-SW-GOING-RATE",
+          "CL-SW-FIVE-YEAR",
+          "CL-SW-ONE-OFF",
           "CL-ENGLISH",
           "CL-KOL"
         ],
         "rules": {
           "CL-SCOPE": "PASS",
           "CL-SW-RESIDENCE-5Y": "FAIL",
+          "CL-SW-FIVE-YEAR": "PASS",
+          "CL-SW-ONE-OFF": "PASS",
+          "CL-SW-RESIDENCE-10Y": "FAIL",
           "CL-SW-SALARY": "PASS",
           "CL-SW-GOING-RATE": "PASS",
           "CL-ENGLISH": "PASS",
@@ -229,7 +232,7 @@
     }
   },
   "G-SW-B1-DAY-BEFORE-B2": {
-    "title": "Skilled Worker since 2022-03-01 with B1 English, applies on 2027-03-25 (the day before the B2 requirement)",
+    "title": "Skilled Worker since 2022-03-01 with B1 English, applies on 2027-03-25 (the day before the B2 requirement), no refusal since 2027-01-27",
     "columns": {
       "current-law-2026-11": {
         "outcome": "LIKELY_ELIGIBLE",
@@ -237,14 +240,17 @@
         "earliestDate": "2027-03-25",
         "decidedBy": [
           "CL-SW-RESIDENCE-5Y",
-          "CL-SW-SALARY",
-          "CL-SW-GOING-RATE",
+          "CL-SW-FIVE-YEAR",
+          "CL-SW-ONE-OFF",
           "CL-ENGLISH",
           "CL-KOL"
         ],
         "rules": {
           "CL-SCOPE": "PASS",
           "CL-SW-RESIDENCE-5Y": "PASS",
+          "CL-SW-FIVE-YEAR": "PASS",
+          "CL-SW-ONE-OFF": "PASS",
+          "CL-SW-RESIDENCE-10Y": "FAIL",
           "CL-SW-SALARY": "PASS",
           "CL-SW-GOING-RATE": "PASS",
           "CL-ENGLISH": "PASS",
@@ -278,13 +284,16 @@
     }
   },
   "G-SW-B1-ON-B2-DATE": {
-    "title": "Same Skilled Worker with B1 English, applies on 2027-03-26 (the day the B2 requirement starts)",
+    "title": "Same Skilled Worker with B1 English, applies on 2027-03-26 (the day the B2 requirement starts), no refusal since 2027-01-27",
     "columns": {
       "current-law-2026-11": {
         "outcome": "LIKELY_NOT_ELIGIBLE",
         "rules": {
           "CL-SCOPE": "PASS",
           "CL-SW-RESIDENCE-5Y": "PASS",
+          "CL-SW-FIVE-YEAR": "PASS",
+          "CL-SW-ONE-OFF": "PASS",
+          "CL-SW-RESIDENCE-10Y": "FAIL",
           "CL-SW-SALARY": "PASS",
           "CL-SW-GOING-RATE": "PASS",
           "CL-ENGLISH": "FAIL",
@@ -321,11 +330,11 @@
     "title": "Skilled Worker since 2024-01-15 on £41,000, applies 2029-01-15 (old-salary window open)",
     "columns": {
       "current-law-2026-11": {
-        "outcome": "LIKELY_ELIGIBLE",
-        "pathwayYears": 5,
-        "earliestDate": "2029-01-15",
+        "outcome": "LIKELY_NOT_ELIGIBLE",
+        "pathwayYears": 10,
+        "earliestDate": "2033-12-18",
         "decidedBy": [
-          "CL-SW-RESIDENCE-5Y",
+          "CL-SW-RESIDENCE-10Y",
           "CL-SW-SALARY",
           "CL-SW-GOING-RATE",
           "CL-ENGLISH",
@@ -334,6 +343,9 @@
         "rules": {
           "CL-SCOPE": "PASS",
           "CL-SW-RESIDENCE-5Y": "PASS",
+          "CL-SW-FIVE-YEAR": "FAIL",
+          "CL-SW-ONE-OFF": "UNKNOWN",
+          "CL-SW-RESIDENCE-10Y": "FAIL",
           "CL-SW-SALARY": "PASS",
           "CL-SW-GOING-RATE": "PASS",
           "CL-ENGLISH": "PASS",
@@ -395,6 +407,9 @@
         "rules": {
           "CL-SCOPE": "PASS",
           "CL-SW-RESIDENCE-5Y": "PASS",
+          "CL-SW-FIVE-YEAR": "FAIL",
+          "CL-SW-ONE-OFF": "FAIL",
+          "CL-SW-RESIDENCE-10Y": "FAIL",
           "CL-SW-SALARY": "FAIL",
           "CL-SW-GOING-RATE": "FAIL",
           "CL-ENGLISH": "PASS",
@@ -500,18 +515,19 @@
     "columns": {
       "current-law-2026-11": {
         "outcome": "LIKELY_NOT_ELIGIBLE",
-        "pathwayYears": 5,
+        "pathwayYears": 10,
         "earliestDate": "2029-08-18",
         "decidedBy": [
-          "CL-SW-RESIDENCE-5Y",
-          "CL-SW-SALARY",
-          "CL-SW-GOING-RATE",
           "CL-ENGLISH",
-          "CL-KOL"
+          "CL-KOL",
+          "CL-LR-RESIDENCE-10Y"
         ],
         "rules": {
           "CL-SCOPE": "PASS",
           "CL-SW-RESIDENCE-5Y": "FAIL",
+          "CL-SW-FIVE-YEAR": "FAIL",
+          "CL-SW-ONE-OFF": "PASS",
+          "CL-SW-RESIDENCE-10Y": "FAIL",
           "CL-SW-SALARY": "PASS",
           "CL-SW-GOING-RATE": "UNKNOWN",
           "CL-ENGLISH": "PASS",
@@ -573,6 +589,9 @@
         "rules": {
           "CL-SCOPE": "PASS",
           "CL-SW-RESIDENCE-5Y": "FAIL",
+          "CL-SW-FIVE-YEAR": "FAIL",
+          "CL-SW-ONE-OFF": "PASS",
+          "CL-SW-RESIDENCE-10Y": "FAIL",
           "CL-SW-SALARY": "PASS",
           "CL-SW-GOING-RATE": "PASS",
           "CL-ENGLISH": "PASS",
@@ -1243,6 +1262,547 @@
       }
     }
   },
+  "G-SW-HC791-DAY-BEFORE": {
+    "title": "Skilled Worker since 2022-01-26 on £45,000 (SOC 2136), applies 2027-01-26, the day before HC 791",
+    "columns": {
+      "current-law-2026-11": {
+        "outcome": "LIKELY_ELIGIBLE",
+        "pathwayYears": 5,
+        "earliestDate": "2027-01-26",
+        "decidedBy": [
+          "CL-SW-RESIDENCE-5Y",
+          "CL-SW-SALARY",
+          "CL-SW-GOING-RATE",
+          "CL-ENGLISH",
+          "CL-KOL"
+        ],
+        "rules": {
+          "CL-SCOPE": "PASS",
+          "CL-SW-RESIDENCE-5Y": "PASS",
+          "CL-SW-SALARY": "PASS",
+          "CL-SW-GOING-RATE": "PASS",
+          "CL-ENGLISH": "PASS",
+          "CL-KOL": "PASS",
+          "CL-LR-RESIDENCE-10Y": "FAIL"
+        }
+      },
+      "earned-settlement-2026-11": {
+        "outcome": "INSUFFICIENT_INFORMATION",
+        "routeGroup": "CORE_PERMISSION",
+        "rules": {
+          "ES-CRIMINALITY": "PASS",
+          "ES-DEBT": "PASS",
+          "ES-ENGLISH-B2": "PASS",
+          "ES-KOL": "PASS",
+          "ES-ROUTE-GROUP": "PASS",
+          "ES-RESIDENCE": "PASS",
+          "ES-EARNINGS-3Y": "UNKNOWN",
+          "ES-EARNINGS-5Y": "UNKNOWN",
+          "ES-EARNINGS-10Y": "UNKNOWN",
+          "ES-BRITISH-CONNECTION": "FAIL",
+          "ES-PUBLIC-FUNDS": "PASS",
+          "ES-BREACH": "PASS",
+          "ES-ASYLUM-SUPPORT": "PASS",
+          "ES-TRANSITIONAL-CARE-WORKER": "FAIL",
+          "ES-TRANSITIONAL-HEALTH-EDUCATION": "FAIL",
+          "ES-PUBLIC-SERVICE": "FAIL",
+          "ES-HIGHEST-TALENT": "UNKNOWN PD-011"
+        }
+      }
+    }
+  },
+  "G-SW-HC791-ON-DAY": {
+    "title": "Same Skilled Worker on £45,000, applies 2027-01-27 (HC 791)",
+    "columns": {
+      "current-law-2026-11": {
+        "outcome": "LIKELY_NOT_ELIGIBLE",
+        "pathwayYears": 10,
+        "earliestDate": "2031-12-29",
+        "decidedBy": [
+          "CL-SW-RESIDENCE-10Y",
+          "CL-SW-SALARY",
+          "CL-SW-GOING-RATE",
+          "CL-ENGLISH",
+          "CL-KOL"
+        ],
+        "rules": {
+          "CL-SCOPE": "PASS",
+          "CL-SW-RESIDENCE-5Y": "PASS",
+          "CL-SW-FIVE-YEAR": "FAIL",
+          "CL-SW-ONE-OFF": "PASS",
+          "CL-SW-RESIDENCE-10Y": "FAIL",
+          "CL-SW-SALARY": "PASS",
+          "CL-SW-GOING-RATE": "PASS",
+          "CL-ENGLISH": "PASS",
+          "CL-KOL": "PASS",
+          "CL-LR-RESIDENCE-10Y": "FAIL"
+        }
+      },
+      "earned-settlement-2026-11": {
+        "outcome": "INSUFFICIENT_INFORMATION",
+        "routeGroup": "CORE_PERMISSION",
+        "rules": {
+          "ES-CRIMINALITY": "PASS",
+          "ES-DEBT": "PASS",
+          "ES-ENGLISH-B2": "PASS",
+          "ES-KOL": "PASS",
+          "ES-ROUTE-GROUP": "PASS",
+          "ES-RESIDENCE": "PASS",
+          "ES-EARNINGS-3Y": "UNKNOWN",
+          "ES-EARNINGS-5Y": "UNKNOWN",
+          "ES-EARNINGS-10Y": "UNKNOWN",
+          "ES-BRITISH-CONNECTION": "FAIL",
+          "ES-PUBLIC-FUNDS": "PASS",
+          "ES-BREACH": "PASS",
+          "ES-ASYLUM-SUPPORT": "PASS",
+          "ES-TRANSITIONAL-CARE-WORKER": "FAIL",
+          "ES-TRANSITIONAL-HEALTH-EDUCATION": "FAIL",
+          "ES-PUBLIC-SERVICE": "FAIL",
+          "ES-HIGHEST-TALENT": "UNKNOWN PD-011"
+        }
+      }
+    }
+  },
+  "G-SW-HC791-50271": {
+    "title": "Same Skilled Worker on £50,271, applies 2027-01-27",
+    "columns": {
+      "current-law-2026-11": {
+        "outcome": "LIKELY_ELIGIBLE",
+        "pathwayYears": 5,
+        "earliestDate": "2027-01-27",
+        "decidedBy": [
+          "CL-SW-RESIDENCE-5Y",
+          "CL-SW-FIVE-YEAR",
+          "CL-SW-ONE-OFF",
+          "CL-ENGLISH",
+          "CL-KOL"
+        ],
+        "rules": {
+          "CL-SCOPE": "PASS",
+          "CL-SW-RESIDENCE-5Y": "PASS",
+          "CL-SW-FIVE-YEAR": "PASS",
+          "CL-SW-ONE-OFF": "PASS",
+          "CL-SW-RESIDENCE-10Y": "FAIL",
+          "CL-SW-SALARY": "PASS",
+          "CL-SW-GOING-RATE": "PASS",
+          "CL-ENGLISH": "PASS",
+          "CL-KOL": "PASS",
+          "CL-LR-RESIDENCE-10Y": "FAIL"
+        }
+      },
+      "earned-settlement-2026-11": {
+        "outcome": "INSUFFICIENT_INFORMATION",
+        "routeGroup": "CORE_PERMISSION",
+        "rules": {
+          "ES-CRIMINALITY": "PASS",
+          "ES-DEBT": "PASS",
+          "ES-ENGLISH-B2": "PASS",
+          "ES-KOL": "PASS",
+          "ES-ROUTE-GROUP": "PASS",
+          "ES-RESIDENCE": "PASS",
+          "ES-EARNINGS-3Y": "UNKNOWN",
+          "ES-EARNINGS-5Y": "UNKNOWN",
+          "ES-EARNINGS-10Y": "UNKNOWN",
+          "ES-BRITISH-CONNECTION": "FAIL",
+          "ES-PUBLIC-FUNDS": "PASS",
+          "ES-BREACH": "PASS",
+          "ES-ASYLUM-SUPPORT": "PASS",
+          "ES-TRANSITIONAL-CARE-WORKER": "FAIL",
+          "ES-TRANSITIONAL-HEALTH-EDUCATION": "FAIL",
+          "ES-PUBLIC-SERVICE": "FAIL",
+          "ES-HIGHEST-TALENT": "UNKNOWN PD-011"
+        }
+      }
+    }
+  },
+  "G-SW-HC791-50270": {
+    "title": "Same Skilled Worker on £50,270, applies 2027-01-27",
+    "columns": {
+      "current-law-2026-11": {
+        "outcome": "LIKELY_NOT_ELIGIBLE",
+        "pathwayYears": 10,
+        "earliestDate": "2031-12-29",
+        "decidedBy": [
+          "CL-SW-RESIDENCE-10Y",
+          "CL-SW-SALARY",
+          "CL-SW-GOING-RATE",
+          "CL-ENGLISH",
+          "CL-KOL"
+        ],
+        "rules": {
+          "CL-SCOPE": "PASS",
+          "CL-SW-RESIDENCE-5Y": "PASS",
+          "CL-SW-FIVE-YEAR": "FAIL",
+          "CL-SW-ONE-OFF": "PASS",
+          "CL-SW-RESIDENCE-10Y": "FAIL",
+          "CL-SW-SALARY": "PASS",
+          "CL-SW-GOING-RATE": "PASS",
+          "CL-ENGLISH": "PASS",
+          "CL-KOL": "PASS",
+          "CL-LR-RESIDENCE-10Y": "FAIL"
+        }
+      },
+      "earned-settlement-2026-11": {
+        "outcome": "INSUFFICIENT_INFORMATION",
+        "routeGroup": "CORE_PERMISSION",
+        "rules": {
+          "ES-CRIMINALITY": "PASS",
+          "ES-DEBT": "PASS",
+          "ES-ENGLISH-B2": "PASS",
+          "ES-KOL": "PASS",
+          "ES-ROUTE-GROUP": "PASS",
+          "ES-RESIDENCE": "PASS",
+          "ES-EARNINGS-3Y": "UNKNOWN",
+          "ES-EARNINGS-5Y": "UNKNOWN",
+          "ES-EARNINGS-10Y": "UNKNOWN",
+          "ES-BRITISH-CONNECTION": "FAIL",
+          "ES-PUBLIC-FUNDS": "PASS",
+          "ES-BREACH": "PASS",
+          "ES-ASYLUM-SUPPORT": "PASS",
+          "ES-TRANSITIONAL-CARE-WORKER": "FAIL",
+          "ES-TRANSITIONAL-HEALTH-EDUCATION": "FAIL",
+          "ES-PUBLIC-SERVICE": "FAIL",
+          "ES-HIGHEST-TALENT": "UNKNOWN PD-011"
+        }
+      }
+    }
+  },
+  "G-SW-HC791-NURSE": {
+    "title": "Registered nurse (SOC 2231, Table 3) since 2022-02-15 on £31,000, applies 2027-02-15",
+    "columns": {
+      "current-law-2026-11": {
+        "outcome": "INSUFFICIENT_INFORMATION",
+        "rules": {
+          "CL-SCOPE": "PASS",
+          "CL-SW-RESIDENCE-5Y": "PASS",
+          "CL-SW-FIVE-YEAR": "UNKNOWN",
+          "CL-SW-ONE-OFF": "PASS",
+          "CL-SW-RESIDENCE-10Y": "FAIL",
+          "CL-SW-SALARY": "PASS",
+          "CL-SW-GOING-RATE": "UNKNOWN",
+          "CL-ENGLISH": "PASS",
+          "CL-KOL": "PASS",
+          "CL-LR-RESIDENCE-10Y": "FAIL"
+        }
+      },
+      "earned-settlement-2026-11": {
+        "outcome": "LIKELY_ELIGIBLE",
+        "routeGroup": "CORE_PERMISSION",
+        "pathwayYears": 5,
+        "earliestDate": "2027-02-15",
+        "decidedBy": [
+          "ES-CRIMINALITY",
+          "ES-DEBT",
+          "ES-ENGLISH-B2",
+          "ES-KOL",
+          "ES-ROUTE-GROUP",
+          "ES-RESIDENCE",
+          "ES-PUBLIC-FUNDS",
+          "ES-BREACH",
+          "ES-ASYLUM-SUPPORT",
+          "ES-PUBLIC-SERVICE"
+        ],
+        "rules": {
+          "ES-CRIMINALITY": "PASS",
+          "ES-DEBT": "PASS",
+          "ES-ENGLISH-B2": "PASS",
+          "ES-KOL": "PASS",
+          "ES-ROUTE-GROUP": "PASS",
+          "ES-RESIDENCE": "PASS",
+          "ES-EARNINGS-3Y": "UNKNOWN",
+          "ES-EARNINGS-5Y": "UNKNOWN",
+          "ES-EARNINGS-10Y": "UNKNOWN",
+          "ES-BRITISH-CONNECTION": "FAIL",
+          "ES-PUBLIC-FUNDS": "PASS",
+          "ES-BREACH": "PASS",
+          "ES-ASYLUM-SUPPORT": "PASS",
+          "ES-TRANSITIONAL-CARE-WORKER": "FAIL",
+          "ES-TRANSITIONAL-HEALTH-EDUCATION": "FAIL",
+          "ES-PUBLIC-SERVICE": "PASS",
+          "ES-HIGHEST-TALENT": "UNKNOWN PD-011"
+        }
+      }
+    }
+  },
+  "G-SW-HC791-CARE-TRANSITIONAL": {
+    "title": "Care worker (SOC 6135) since 2023-03-01 on £28,000, applies 2028-03-01 with £25,000 earnings from the sponsor",
+    "columns": {
+      "current-law-2026-11": {
+        "outcome": "LIKELY_ELIGIBLE",
+        "pathwayYears": 5,
+        "earliestDate": "2028-03-01",
+        "decidedBy": [
+          "CL-SW-RESIDENCE-5Y",
+          "CL-SW-FIVE-YEAR",
+          "CL-SW-ONE-OFF",
+          "CL-ENGLISH",
+          "CL-KOL"
+        ],
+        "rules": {
+          "CL-SCOPE": "PASS",
+          "CL-SW-RESIDENCE-5Y": "PASS",
+          "CL-SW-FIVE-YEAR": "PASS",
+          "CL-SW-ONE-OFF": "PASS",
+          "CL-SW-RESIDENCE-10Y": "FAIL",
+          "CL-SW-SALARY": "UNKNOWN",
+          "CL-SW-GOING-RATE": "PASS",
+          "CL-ENGLISH": "PASS",
+          "CL-KOL": "PASS",
+          "CL-LR-RESIDENCE-10Y": "FAIL"
+        }
+      },
+      "earned-settlement-2026-11": {
+        "outcome": "LIKELY_ELIGIBLE",
+        "routeGroup": "CORE_PERMISSION",
+        "pathwayYears": 5,
+        "earliestDate": "2028-03-01",
+        "decidedBy": [
+          "ES-CRIMINALITY",
+          "ES-DEBT",
+          "ES-ENGLISH-B2",
+          "ES-KOL",
+          "ES-ROUTE-GROUP",
+          "ES-RESIDENCE",
+          "ES-PUBLIC-FUNDS",
+          "ES-BREACH",
+          "ES-ASYLUM-SUPPORT",
+          "ES-TRANSITIONAL-CARE-WORKER"
+        ],
+        "rules": {
+          "ES-CRIMINALITY": "PASS",
+          "ES-DEBT": "PASS",
+          "ES-ENGLISH-B2": "PASS",
+          "ES-KOL": "PASS",
+          "ES-ROUTE-GROUP": "PASS",
+          "ES-RESIDENCE": "PASS",
+          "ES-EARNINGS-3Y": "UNKNOWN",
+          "ES-EARNINGS-5Y": "UNKNOWN",
+          "ES-EARNINGS-10Y": "UNKNOWN",
+          "ES-BRITISH-CONNECTION": "FAIL",
+          "ES-PUBLIC-FUNDS": "PASS",
+          "ES-BREACH": "PASS",
+          "ES-ASYLUM-SUPPORT": "PASS",
+          "ES-TRANSITIONAL-CARE-WORKER": "PASS",
+          "ES-TRANSITIONAL-HEALTH-EDUCATION": "FAIL",
+          "ES-PUBLIC-SERVICE": "FAIL",
+          "ES-HIGHEST-TALENT": "UNKNOWN PD-011"
+        }
+      }
+    }
+  },
+  "G-SW-HC791-CARE-AFTER-CUTOFF": {
+    "title": "Care worker (SOC 6135) whose first Skilled Worker CoS was issued on 2025-06-01, on £28,000; applies 2026-12-11",
+    "columns": {
+      "current-law-2026-11": {
+        "outcome": "LIKELY_NOT_ELIGIBLE",
+        "pathwayYears": 10,
+        "earliestDate": "2035-06-03",
+        "decidedBy": [
+          "CL-SW-RESIDENCE-10Y",
+          "CL-SW-SALARY",
+          "CL-SW-GOING-RATE",
+          "CL-ENGLISH",
+          "CL-KOL"
+        ],
+        "rules": {
+          "CL-SCOPE": "PASS",
+          "CL-SW-RESIDENCE-5Y": "FAIL",
+          "CL-SW-FIVE-YEAR": "FAIL",
+          "CL-SW-ONE-OFF": "PASS",
+          "CL-SW-RESIDENCE-10Y": "FAIL",
+          "CL-SW-SALARY": "UNKNOWN",
+          "CL-SW-GOING-RATE": "PASS",
+          "CL-ENGLISH": "PASS",
+          "CL-KOL": "PASS",
+          "CL-LR-RESIDENCE-10Y": "FAIL"
+        }
+      },
+      "earned-settlement-2026-11": {
+        "outcome": "LIKELY_NOT_ELIGIBLE",
+        "routeGroup": "CORE_PERMISSION",
+        "pathwayYears": 3,
+        "earliestDate": "2028-07-01",
+        "decidedBy": [
+          "ES-CRIMINALITY",
+          "ES-DEBT",
+          "ES-ENGLISH-B2",
+          "ES-KOL",
+          "ES-ROUTE-GROUP",
+          "ES-RESIDENCE",
+          "ES-EARNINGS-3Y",
+          "ES-PUBLIC-FUNDS",
+          "ES-BREACH",
+          "ES-ASYLUM-SUPPORT"
+        ],
+        "rules": {
+          "ES-CRIMINALITY": "PASS",
+          "ES-DEBT": "PASS",
+          "ES-ENGLISH-B2": "PASS",
+          "ES-KOL": "PASS",
+          "ES-ROUTE-GROUP": "PASS",
+          "ES-RESIDENCE": "FAIL",
+          "ES-EARNINGS-3Y": "UNKNOWN",
+          "ES-EARNINGS-5Y": "UNKNOWN",
+          "ES-EARNINGS-10Y": "UNKNOWN",
+          "ES-BRITISH-CONNECTION": "FAIL",
+          "ES-PUBLIC-FUNDS": "PASS",
+          "ES-BREACH": "PASS",
+          "ES-ASYLUM-SUPPORT": "PASS",
+          "ES-TRANSITIONAL-CARE-WORKER": "FAIL",
+          "ES-TRANSITIONAL-HEALTH-EDUCATION": "FAIL",
+          "ES-PUBLIC-SERVICE": "FAIL",
+          "ES-HIGHEST-TALENT": "UNKNOWN PD-011"
+        }
+      }
+    }
+  },
+  "G-SW-HC791-WINDOW-OPEN": {
+    "title": "Skilled Worker since 2021-01-01 on £60,000; permission held on 2027-01-27 expires 2027-06-30; applies 2027-06-30",
+    "columns": {
+      "current-law-2026-11": {
+        "outcome": "LIKELY_ELIGIBLE",
+        "pathwayYears": 5,
+        "earliestDate": "2027-06-30",
+        "decidedBy": [
+          "CL-SW-RESIDENCE-5Y",
+          "CL-SW-FIVE-YEAR",
+          "CL-SW-ONE-OFF",
+          "CL-ENGLISH",
+          "CL-KOL"
+        ],
+        "rules": {
+          "CL-SCOPE": "PASS",
+          "CL-SW-RESIDENCE-5Y": "PASS",
+          "CL-SW-FIVE-YEAR": "PASS",
+          "CL-SW-ONE-OFF": "PASS",
+          "CL-SW-RESIDENCE-10Y": "FAIL",
+          "CL-SW-SALARY": "PASS",
+          "CL-SW-GOING-RATE": "PASS",
+          "CL-ENGLISH": "PASS",
+          "CL-KOL": "PASS",
+          "CL-LR-RESIDENCE-10Y": "FAIL"
+        }
+      },
+      "earned-settlement-2026-11": {
+        "outcome": "INSUFFICIENT_INFORMATION",
+        "routeGroup": "CORE_PERMISSION",
+        "rules": {
+          "ES-CRIMINALITY": "PASS",
+          "ES-DEBT": "PASS",
+          "ES-ENGLISH-B2": "PASS",
+          "ES-KOL": "PASS",
+          "ES-ROUTE-GROUP": "PASS",
+          "ES-RESIDENCE": "PASS",
+          "ES-EARNINGS-3Y": "UNKNOWN",
+          "ES-EARNINGS-5Y": "UNKNOWN",
+          "ES-EARNINGS-10Y": "UNKNOWN",
+          "ES-BRITISH-CONNECTION": "FAIL",
+          "ES-PUBLIC-FUNDS": "PASS",
+          "ES-BREACH": "PASS",
+          "ES-ASYLUM-SUPPORT": "PASS",
+          "ES-TRANSITIONAL-CARE-WORKER": "FAIL",
+          "ES-TRANSITIONAL-HEALTH-EDUCATION": "FAIL",
+          "ES-PUBLIC-SERVICE": "FAIL",
+          "ES-HIGHEST-TALENT": "UNKNOWN PD-011"
+        }
+      }
+    }
+  },
+  "G-SW-HC791-WINDOW-MISSED": {
+    "title": "Same Skilled Worker, renewed, applies 2027-09-01",
+    "columns": {
+      "current-law-2026-11": {
+        "outcome": "LIKELY_NOT_ELIGIBLE",
+        "pathwayYears": 10,
+        "earliestDate": "2030-12-04",
+        "decidedBy": [
+          "CL-SW-RESIDENCE-10Y",
+          "CL-SW-SALARY",
+          "CL-SW-GOING-RATE",
+          "CL-ENGLISH",
+          "CL-KOL"
+        ],
+        "rules": {
+          "CL-SCOPE": "PASS",
+          "CL-SW-RESIDENCE-5Y": "PASS",
+          "CL-SW-FIVE-YEAR": "PASS",
+          "CL-SW-ONE-OFF": "FAIL",
+          "CL-SW-RESIDENCE-10Y": "FAIL",
+          "CL-SW-SALARY": "PASS",
+          "CL-SW-GOING-RATE": "PASS",
+          "CL-ENGLISH": "PASS",
+          "CL-KOL": "PASS",
+          "CL-LR-RESIDENCE-10Y": "FAIL"
+        }
+      },
+      "earned-settlement-2026-11": {
+        "outcome": "INSUFFICIENT_INFORMATION",
+        "routeGroup": "CORE_PERMISSION",
+        "rules": {
+          "ES-CRIMINALITY": "PASS",
+          "ES-DEBT": "PASS",
+          "ES-ENGLISH-B2": "PASS",
+          "ES-KOL": "PASS",
+          "ES-ROUTE-GROUP": "PASS",
+          "ES-RESIDENCE": "PASS",
+          "ES-EARNINGS-3Y": "UNKNOWN",
+          "ES-EARNINGS-5Y": "UNKNOWN",
+          "ES-EARNINGS-10Y": "UNKNOWN",
+          "ES-BRITISH-CONNECTION": "FAIL",
+          "ES-PUBLIC-FUNDS": "PASS",
+          "ES-BREACH": "PASS",
+          "ES-ASYLUM-SUPPORT": "PASS",
+          "ES-TRANSITIONAL-CARE-WORKER": "FAIL",
+          "ES-TRANSITIONAL-HEALTH-EDUCATION": "FAIL",
+          "ES-PUBLIC-SERVICE": "FAIL",
+          "ES-HIGHEST-TALENT": "UNKNOWN PD-011"
+        }
+      }
+    }
+  },
+  "G-SW-HC791-NO-REFUSAL-ANSWER": {
+    "title": "Same Skilled Worker applying 2027-06-30 without answering the refusal question (an earlier draft)",
+    "columns": {
+      "current-law-2026-11": {
+        "outcome": "INSUFFICIENT_INFORMATION",
+        "rules": {
+          "CL-SCOPE": "PASS",
+          "CL-SW-RESIDENCE-5Y": "PASS",
+          "CL-SW-FIVE-YEAR": "PASS",
+          "CL-SW-ONE-OFF": "UNKNOWN",
+          "CL-SW-RESIDENCE-10Y": "FAIL",
+          "CL-SW-SALARY": "PASS",
+          "CL-SW-GOING-RATE": "PASS",
+          "CL-ENGLISH": "PASS",
+          "CL-KOL": "PASS",
+          "CL-LR-RESIDENCE-10Y": "FAIL"
+        }
+      },
+      "earned-settlement-2026-11": {
+        "outcome": "INSUFFICIENT_INFORMATION",
+        "routeGroup": "CORE_PERMISSION",
+        "rules": {
+          "ES-CRIMINALITY": "PASS",
+          "ES-DEBT": "PASS",
+          "ES-ENGLISH-B2": "PASS",
+          "ES-KOL": "PASS",
+          "ES-ROUTE-GROUP": "PASS",
+          "ES-RESIDENCE": "PASS",
+          "ES-EARNINGS-3Y": "UNKNOWN",
+          "ES-EARNINGS-5Y": "UNKNOWN",
+          "ES-EARNINGS-10Y": "UNKNOWN",
+          "ES-BRITISH-CONNECTION": "FAIL",
+          "ES-PUBLIC-FUNDS": "PASS",
+          "ES-BREACH": "PASS",
+          "ES-ASYLUM-SUPPORT": "PASS",
+          "ES-TRANSITIONAL-CARE-WORKER": "FAIL",
+          "ES-TRANSITIONAL-HEALTH-EDUCATION": "FAIL",
+          "ES-PUBLIC-SERVICE": "FAIL",
+          "ES-HIGHEST-TALENT": "UNKNOWN PD-011"
+        }
+      }
+    }
+  },
   "ES-OFFICIAL-INDIVIDUAL-C": {
     "title": "Individual C: combined household income",
     "columns": {
@@ -1631,12 +2191,12 @@
     "columns": {
       "current-law-2026-11": {
         "outcome": "LIKELY_NOT_ELIGIBLE",
-        "pathwayYears": 5,
-        "earliestDate": "2028-03-09",
+        "pathwayYears": 10,
+        "earliestDate": "2033-03-09",
         "decidedBy": [
-          "CL-SW-PARTNER-5Y",
           "CL-ENGLISH",
-          "CL-KOL"
+          "CL-KOL",
+          "CL-LR-RESIDENCE-10Y"
         ],
         "rules": {
           "CL-SCOPE": "PASS",
@@ -2036,6 +2596,9 @@
         "rules": {
           "CL-SCOPE": "PASS",
           "CL-SW-RESIDENCE-5Y": "PASS",
+          "CL-SW-FIVE-YEAR": "UNKNOWN",
+          "CL-SW-ONE-OFF": "UNKNOWN",
+          "CL-SW-RESIDENCE-10Y": "FAIL",
           "CL-SW-SALARY": "UNKNOWN",
           "CL-SW-GOING-RATE": "PASS",
           "CL-ENGLISH": "PASS",
@@ -2097,6 +2660,9 @@
         "rules": {
           "CL-SCOPE": "PASS",
           "CL-SW-RESIDENCE-5Y": "PASS",
+          "CL-SW-FIVE-YEAR": "FAIL",
+          "CL-SW-ONE-OFF": "UNKNOWN",
+          "CL-SW-RESIDENCE-10Y": "FAIL",
           "CL-SW-SALARY": "FAIL",
           "CL-SW-GOING-RATE": "FAIL",
           "CL-ENGLISH": "PASS",
@@ -2158,6 +2724,9 @@
         "rules": {
           "CL-SCOPE": "PASS",
           "CL-SW-RESIDENCE-5Y": "PASS",
+          "CL-SW-FIVE-YEAR": "FAIL",
+          "CL-SW-ONE-OFF": "FAIL",
+          "CL-SW-RESIDENCE-10Y": "PASS",
           "CL-SW-SALARY": "UNKNOWN",
           "CL-SW-GOING-RATE": "PASS",
           "CL-ENGLISH": "PASS",

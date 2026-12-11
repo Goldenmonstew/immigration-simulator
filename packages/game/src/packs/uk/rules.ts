@@ -19,6 +19,18 @@ export type UkRules = EvaluationAdapter<
   FestivalId
 >;
 
+/**
+ * A game ends when settlement is granted, so no settlement application has
+ * been refused: the HC 791 question for the simulation date (SW 19.2(e)(i)).
+ */
+export const settlementNotRefused = (
+  timeline: GameState['timeline'],
+  date: IsoDate,
+): GameState['timeline'] => ({
+  ...timeline,
+  skilledWorkerFiveYear: { date, refused: false },
+});
+
 function taxYearOf(date: IsoDate) {
   const year = Number(date.slice(0, 4)) - (date.slice(5) < '04-06' ? 1 : 0);
   return `${year}-${String((year + 1) % 100).padStart(2, '0')}`;
@@ -102,7 +114,11 @@ function progress(state: GameState): Progress<RuleSetId, DecisionOutcome> {
 
 export const ukRules: UkRules = {
   evaluate: ({ date, timeline, locale }) =>
-    evaluate({ simulationDate: date, timeline, locale }),
+    evaluate({
+      simulationDate: date,
+      timeline: settlementNotRefused(timeline, date),
+      locale,
+    }),
   progress,
   endingForResult(result) {
     if (result.shortCircuit?.reason === 'CRIMINALITY') return 'criminal';
