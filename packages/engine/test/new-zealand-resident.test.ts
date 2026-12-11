@@ -1318,6 +1318,40 @@ describe('permanent residence', () => {
       expect(status(legacy, at('2027-05-29', null))).toBe('MET');
     });
 
+    it('states in the result assumptions how an application made before the suspension is read (PD-660)', () => {
+      const note = (path: ReturnType<typeof prv>) =>
+        path.assumptions.filter((text) => text.includes('PD-660'));
+      for (const pr of [invest, business, legacy]) {
+        const before = prv(pr, at('2027-05-29'));
+        expect(before.status).toBe('MET');
+        expect(note(before)).toEqual([
+          '投资与经营方式按递交时适用的条文判断（SRC-071 s72(1)）：2027-05-30 前递交的申请按暂停前的条文核对。递交时适用的 RV2.5 本身已写明这两种方式自 2027-05-30 起暂停，原文没有直说此前递交、该日及以后才决定的申请能否仍用投资或经营方式（PD-660）。',
+        ]);
+        expect(
+          note(prv(pr, { ...at('2027-05-29'), locale: 'en' }))[0],
+        ).toContain(
+          'does not say expressly whether an application made earlier but decided on or after that date can still rely on investment or a business (PD-660)',
+        );
+        // Also when the result is not met for another reason.
+        expect(note(prv(pr, at('2027-05-29', '2026-11-30')))).toHaveLength(1);
+        // From the suspension date the reading is not open.
+        expect(note(prv(pr, at('2027-05-30')))).toEqual([]);
+      }
+      expect(note(prv({}, at('2027-05-29')))).toEqual([]);
+      expect(
+        note(
+          prv(
+            {
+              otherCommitments: ['tax'],
+              taxResidenceConfirmedForWholePeriod: true,
+              treatyResidentElsewhere: false,
+            },
+            at('2027-05-29'),
+          ),
+        ),
+      ).toEqual([]);
+    });
+
     it('states both dates in Chinese and English', () => {
       const zh = check(prv(invest, at('2027-05-29', '2026-11-30')), 'NZ-P2-2');
       // The approval date limits only the newer investment route and

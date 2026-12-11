@@ -2443,11 +2443,21 @@ describe('task 216: investment and business commitments after RV2.5 effective 30
       ];
       for (const locale of ['zh-CN', 'en'] as const)
         for (const input of inputs) {
-          const check = nz
+          const path = nz
             .run(input, locale)
-            .columns[0].pathways.find(({ id }) => id === 'NZ-PRV')!
-            .checks.find(({ id }) => id === 'NZ-P2-2')!;
+            .columns[0].pathways.find(({ id }) => id === 'NZ-PRV')!;
+          const check = path.checks.find(({ id }) => id === 'NZ-P2-2')!;
           expect(check.status).toBe(expected);
+          // PD-660: stated for applications made before the suspension.
+          expect(
+            path.assumptions.some((text) =>
+              text.includes(
+                locale === 'en'
+                  ? 'an application made before 2027-05-30 is checked against the instructions before the suspension'
+                  : '2027-05-30 前递交的申请按暂停前的条文核对',
+              ),
+            ),
+          ).toBe(simulationDate < '2027-05-30');
           expect(check.explanation).toContain(
             locale === 'en'
               ? 'The newer investment route (RV2.5.10(a)(ii)) and business (RV2.5.15) count only if your resident visa was approved before 2026-11-30'
@@ -2461,6 +2471,16 @@ describe('task 216: investment and business commitments after RV2.5 effective 30
         }
     },
   );
+
+  test('the result page lists how the claimed commitment was read', () => {
+    const draft = draftFor(invest, '2027-05-29', '2020-01-01');
+    const html = renderToStaticMarkup(
+      <ResultView country={nz} result={nz.run(draft, 'zh-CN')} draft={draft} />,
+    );
+    expect(html).toContain(
+      '原文没有直说此前递交、该日及以后才决定的申请能否仍用投资或经营方式（PD-660）',
+    );
+  });
 
   test('an old draft without the resident visa grant date is not assessed, and the engine leaves it UNKNOWN', () => {
     const draft = draftFor(invest, '2027-05-29', '2020-01-01');

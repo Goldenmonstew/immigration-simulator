@@ -1092,6 +1092,26 @@ function commitmentMet(
   return any(ordinary, ...(alternatives ?? [undefined]));
 }
 
+// How the result reads RV2.5.10 and RV2.5.15 where the instructions leave
+// the case open, stated when a claimed commitment depends on it.
+function commitmentAssumptions(ctx: NzContext, pr: PrvEvidence) {
+  const claimed = (...methods: Commitment[]) =>
+    methods.some((method) => pr.otherCommitments?.includes(method));
+  const suspended = p.commitmentSuspendedFrom.value;
+  const notes: string[] = [];
+  if (
+    claimed('investment', 'legacy-investment', 'business') &&
+    ctx.date < suspended
+  )
+    notes.push(
+      ctx.L(
+        `投资与经营方式按递交时适用的条文判断（SRC-071 s72(1)）：${suspended} 前递交的申请按暂停前的条文核对。递交时适用的 RV2.5 本身已写明这两种方式自 ${suspended} 起暂停，原文没有直说此前递交、该日及以后才决定的申请能否仍用投资或经营方式（PD-660）。`,
+        `Investment and business are assessed under the instructions in force when the application is made (SRC-071 s72(1)): an application made before ${suspended} is checked against the instructions before the suspension. The RV2.5 in force at that time already says both routes are suspended from ${suspended}, and it does not say expressly whether an application made earlier but decided on or after that date can still rely on investment or a business (PD-660).`,
+      ),
+    );
+  return notes;
+}
+
 function attachedConditions(
   ctx: NzContext,
   a: PrvEvidence,
@@ -1463,6 +1483,12 @@ function prvPath(
   return {
     ...path,
     ...(path.status === 'MET' ? { earliestDate: ctx.date } : {}),
+    assumptions: [
+      ...path.assumptions,
+      ...(checks.some((check) => check.id === 'NZ-P2-2')
+        ? commitmentAssumptions(ctx, pr)
+        : []),
+    ],
   };
 }
 
@@ -1601,13 +1627,23 @@ function jointPrvPath(
         }
       : check;
   });
-  const joint = ctx.path(
+  const jointPath = ctx.path(
     principal.id,
     '永久居民签证',
     'Permanent Resident Visa',
     [...principal.checks, ...filing, ...memberChecks],
     ['NZ-P2-7'],
   );
+  // Keep how the principal's claimed commitments were read in every outcome.
+  const joint = {
+    ...jointPath,
+    assumptions: [
+      ...jointPath.assumptions,
+      ...(principal.checks.some((check) => check.id === 'NZ-P2-2')
+        ? commitmentAssumptions(ctx, resident.prv ?? {})
+        : []),
+    ],
+  };
   const results = [principal, ...individual];
   if (
     filing.some((condition) => condition.status === 'NOT_MET') ||
