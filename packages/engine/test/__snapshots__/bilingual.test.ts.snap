@@ -15612,10 +15612,10 @@ exports[`ES-OFFICIAL-P31-INDIVIDUAL-B-PARTNER default-locale output is unchanged
             }
           ],
           "status": "FAIL",
-          "explanation": "主申请人按 5 年最早可于 2026-04-06 申请定居；HC 791 起，5 年申请须在一次性期限内递交（SW 19.2(e)），无法等到伴侣满期再同日申请。主申请人先定居、伴侣当时持有其 dependent partner 许可的，可在本人满 5 年后于 2028-03-09 申请（SW 39.1(b)、SW 42.1）。截至 2026-04-06 尚未满期。",
+          "explanation": "主申请人按 5 年最早可于 2026-04-06 申请定居；在伴侣满 5 年的日期同日申请，不能满足 HC 791 的条件（SW 39.1(a)）。主申请人先定居、伴侣当时持有其 dependent partner 许可的，可在本人满 5 年后于 2028-03-09 申请（SW 39.1(b)、SW 42.1）。截至 2026-04-06 尚未满期。",
           "assumptions": [
             "只计连续的 Skilled Worker dependent partner 许可，假设填报的伴侣许可都属于同一主申请人；Appendix Relationship with Partner（SW 39.3）未核对。",
-            "假设主申请人自 2026-04-06 起、在其 5 年申请期限内递交定居申请，并在伴侣递交前获批（SW 39.1(b)）。"
+            "假设主申请人自 2026-04-06 起递交定居申请，在伴侣持有其 dependent partner 许可期间获批，且早于伴侣递交（SW 39.1(b)）。"
           ]
         },
         {
@@ -15826,7 +15826,7 @@ exports[`ES-OFFICIAL-P31-INDIVIDUAL-B-PARTNER default-locale output is unchanged
         "现行规则只建模 Skilled Worker 主申请人及其 dependent partner / child（Appendix Skilled Worker、Appendix Children）、Hong Kong BN(O) 主申请人及其 dependant（Appendix Hong Kong British National (Overseas)）、Global Talent 主申请人及其 dependent partner / child（Appendix Global Talent）、Appendix FM 伴侣（10 年路线按 Appendix Settlement Family Life，5 年路线按 Appendix FM）及其子女（10 年路线按 Appendix Settlement Family Life，5 年路线按 Immigration Rules Part 8 第 298 段）、持 refugee status 或 humanitarian protection 的主申请人（Appendix Settlement Protection）、UK Ancestry 主申请人（Appendix UK Ancestry）、Innovator Founder 主申请人（Appendix Innovator Founder）、Private Life 主申请人（Appendix Private Life）与 Long Residence（Appendix Long Residence）；Part Suitability、STP 2.1 的 suitability、担保方仍获批准（SW 24.1–24.2）等其他要求未建模。",
         "适用 Appendix Continuous Residence 的路线可在合格居留期满前最多 28 天递交（CR 1.1(b)）。估算使用已申报的许可。申请日超出最后一段已录入许可时，假设合格许可连续续接，亦假设递交时满足其余条件。问卷没有决定日供计算。",
         "只计连续的 Skilled Worker dependent partner 许可，假设填报的伴侣许可都属于同一主申请人；Appendix Relationship with Partner（SW 39.3）未核对。",
-        "假设主申请人自 2026-04-06 起、在其 5 年申请期限内递交定居申请，并在伴侣递交前获批（SW 39.1(b)）。",
+        "假设主申请人自 2026-04-06 起递交定居申请，在伴侣持有其 dependent partner 许可期间获批，且早于伴侣递交（SW 39.1(b)）。",
         "连续合法居留计入学生、毕业生等临时路线，不计访问、季节性工作者、乌克兰计划（LR 11.1(a)）；符合 CR 4.2 的已识别空档予以扣除。LR 11.2(a) 的 immigration bail 等未建模。",
         "最早可申请日期按\\"自 2023-04-06 起持续居留、收入等状况不变、其余要求届时仍满足\\"推算，不是对未来的保证。"
       ]
@@ -22749,28 +22749,12 @@ exports[`ES-OFFICIAL-P45-INDIVIDUAL-C default-locale output is unchanged 1`] = `
               "locator": "p42"
             },
             {
-              "srcId": "SRC-001",
-              "locator": "p43"
-            },
-            {
-              "srcId": "SRC-012",
-              "locator": "cover"
-            },
-            {
-              "srcId": "SRC-001",
-              "locator": "p42"
-            },
-            {
-              "srcId": "SRC-004",
-              "locator": "SW 6.1B"
-            },
-            {
               "srcId": "SRC-814",
               "locator": "APP SW11, SW 21.2, p16"
             }
           ],
-          "status": "UNKNOWN",
-          "explanation": "连续 Skilled Worker 许可自 2025-06-06 起，位于截止点 2025-05-12 当日或之后。SRC-814 SW 21.2(a) 以截止前递交的申请为准，仅凭许可起始日无法确定申请是否早于截止点。",
+          "status": "FAIL",
+          "explanation": "5 年合格期（2030-06-06 起）内最早的许可自 2028-06-06 起，紧接其前的许可自 2025-06-06 起，都不早于截止点 2025-05-12，申请不可能早于截止点，不属过渡群体（SRC-814 SW 21.2(a)）。",
           "assumptions": [
             "截止点取 Immigration White Paper 的发布日 2025-05-12（PD-035）。按 SRC-814 SW 21.2(a)–(b)(i)：当前为 care worker（SOC 2020 6135 / 6136），此前连续的 Skilled Worker 许可为 care worker 或 Table 3／3a 卫生教育职业，且其中有截止前递交申请获批的许可。"
           ]
@@ -22895,7 +22879,7 @@ exports[`ES-OFFICIAL-P45-INDIVIDUAL-C default-locale output is unchanged 1`] = `
         {
           "years": 5,
           "entry": "ES-TRANSITIONAL-CARE-WORKER",
-          "status": "UNKNOWN",
+          "status": "FAIL",
           "ruleIds": [
             "ES-TRANSITIONAL-CARE-WORKER"
           ]

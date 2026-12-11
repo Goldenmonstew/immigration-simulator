@@ -590,3 +590,78 @@ describe('ES-TRANSITIONAL-HEALTH-EDUCATION', () => {
     },
   );
 });
+
+// Review215-2 risk 4: SW 21.2(a) looks at the 5-year qualifying period, as
+// CL-SW-FIVE-YEAR does, not at the first grant of a longer continuous run.
+// Suggestion 4: an open result names the CoS date the user can add.
+describe('review215-2: the SW 21.2(a) window and the CoS hint', () => {
+  const grant = (
+    validFrom: string,
+    validTo: string,
+    socCode: string,
+    extra: Partial<ImmigrationEpisode> = {},
+  ): ImmigrationEpisode => ({
+    route: 'SKILLED_WORKER',
+    role: 'MAIN',
+    validFrom,
+    validTo,
+    socCode,
+    salary: 26000,
+    ...extra,
+  });
+  // In the job since 2019, renewed from the cut-off day.
+  const long = (socCode: string, cos?: string) => [
+    grant('2019-01-01', '2025-05-11', socCode),
+    grant('2025-05-12', '2031-05-11', socCode, {
+      ...(cos ? { sponsorshipCertificateDate: cos } : {}),
+    }),
+  ];
+  const WINDOW = {
+    'zh-CN': '5 年合格期（2026-01-01 起）内最早的许可自 2025-05-12 起',
+    en: 'The earliest permission in the 5-year qualifying period (from 2026-01-01) starts on 2025-05-12',
+  };
+  const HINT = {
+    'zh-CN': '可补填 2025-05-12 起那段许可的 CoS 签发日',
+    en: 'You can add the CoS issue date for the permission from 2025-05-12',
+  };
+
+  for (const [name, rule, socCode] of [
+    ['ES-TRANSITIONAL-CARE-WORKER', esTransitionalCareWorker, '6135'],
+    ['ES-TRANSITIONAL-HEALTH-EDUCATION', esTransitionalHealthEducation, '6131'],
+  ] as const) {
+    test.each(['zh-CN', 'en'] as const)(
+      `${name}: grants before the 5-year period do not count (%s)`,
+      (locale) => {
+        const at = (episodes: ImmigrationEpisode[], simulationDate: string) =>
+          runRule(rule, {
+            timeline: timeline({ episodes }),
+            simulationDate,
+            locale,
+          });
+        // The 2019 grant is still within the 5 years to 2029-01-01.
+        expect(at(long(socCode, '2025-05-12'), '2029-01-01').status).toBe(
+          'PASS',
+        );
+        // From 2026-01-01 only the 2025-05-12 grant is in the period; its
+        // CoS on the cut-off day rules out an earlier application.
+        const late = at(long(socCode, '2025-05-12'), '2031-01-01');
+        expect(pd(late)).toMatchObject({ status: 'FAIL', ...NO_PD });
+        expect(late.explanation).toContain(WINDOW[locale]);
+        expect(late.explanation).toContain('SW 1.2(d)');
+        // Without the CoS date it is open, and the hint names the grant.
+        const open = at(long(socCode), '2031-01-01');
+        expect(pd(open)).toMatchObject({ status: 'UNKNOWN', ...NO_PD });
+        expect(open.explanation).toContain(WINDOW[locale]);
+        expect(open.explanation).toContain(HINT[locale]);
+        // A single grant from the cut-off day: the hint, without the window.
+        const single = at(
+          [grant('2025-05-12', '2030-05-11', socCode)],
+          '2029-01-01',
+        );
+        expect(single.status).toBe('UNKNOWN');
+        expect(single.explanation).toContain(HINT[locale]);
+        expect(single.explanation).not.toContain(WINDOW[locale]);
+      },
+    );
+  }
+});
