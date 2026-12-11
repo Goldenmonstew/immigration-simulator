@@ -2306,3 +2306,101 @@ describe('task 161 Australian resident visas issued on arrival (RV2.5, RV3.20.1)
     },
   );
 });
+
+describe('task 216 (review216-2): joint applications whose principal claims investment or business', () => {
+  type Included = NonNullable<
+    NonNullable<NzFullRequest['common']>['dependants']
+  >[number];
+  const application = (granted: string) => ({
+    firstArrival: granted,
+    residentVisa: { granted, category: 'general' as const },
+    trips: [],
+    prv: prvReady,
+    travel: { currentlyInNz: true, restrictedEntry: false },
+  });
+  const partner = (granted: string): Included => ({
+    relation: 'partner',
+    residenceFiling: base.common?.residenceFiling,
+    partnershipRequirementsMet: true,
+    identityDocuments: true,
+    character: 'clear',
+    dateOfBirth: '1992-05-01',
+    prvApplication: application(granted),
+  });
+  const invest: Prv = {
+    otherCommitments: ['investment'],
+    qualifyingNzInvestmentNzd: 1_000_000,
+    investmentMonthsAfterGrant: 24,
+  };
+  const business: Prv = {
+    otherCommitments: ['business'],
+    businessFoundedOrPurchased: true,
+    successfulBusinessMonthsImmediatelyBeforeApplication: 12,
+    goingConcernAccountsCertified: true,
+  };
+  const legacy: Prv = {
+    otherCommitments: ['legacy-investment'],
+    oldBusinessInvestorConditionsMet: true,
+  };
+  // Away for most of each 12-month portion up to 2027-11-01, so the
+  // principal shows commitment only through the claimed route.
+  const away = [
+    { departed: '2024-12-01', returned: '2025-10-01' },
+    { departed: '2025-12-01', returned: '2026-10-01' },
+  ];
+  const joint = (
+    pr: Prv,
+    members: Included[],
+    trips: NzTrip[] = away,
+    locale: 'zh-CN' | 'en' = 'zh-CN',
+  ) =>
+    prv(pr, {
+      firstArrival: '2018-01-01',
+      residentVisa: { granted: '2018-01-01', category: 'general' },
+      travelConditionsEnd: '2030-01-01',
+      trips,
+      locale,
+      common: { ...base.common, dependants: members },
+    });
+  const readings = (path: ReturnType<typeof prv>) => ({
+    notes: path.assumptions.filter((text) => /PD-66[01]/.test(text)),
+    pds: (path.pendingDetails ?? []).filter((pd) => /^PD-66[01]$/.test(pd)),
+    onCheck: (check(path, 'NZ-P2-2').pendingDetails ?? []).filter((pd) =>
+      /^PD-66[01]$/.test(pd),
+    ),
+  });
+
+  it.each(['zh-CN', 'en'] as const)(
+    'explains a projected joint date from 2027-05-30 by the suspension, without the earlier-filing reading (%s)',
+    (locale) => {
+      for (const pr of [invest, business, legacy]) {
+        const path = joint(pr, [partner('2025-11-01')], away, locale);
+        expect(path.status).toBe('UNKNOWN');
+        expect(path.earliestDate).toBeUndefined();
+        expect(check(path, 'NZ-P2-2').status).toBe('MET');
+        const forecast = check(path, 'NZ-P2-JOINT-DATE');
+        expect(forecast.status).toBe('UNKNOWN');
+        expect(forecast.explanation).toBe(
+          locale === 'en'
+            ? 'By 2027-11-01, the principal applicant shows commitment only through investment (including the former Business Investor category) or a business, which cannot be used for applications made on or after 2027-05-30, so it cannot be established that all applicants qualify together on that date.'
+            : '到 2027-11-01，主申请人只靠投资（含旧商业投资类别）或经营方式表明对新西兰的承诺，这些方式在 2027-05-30 起递交的申请中不能再用，所以无法确认所有申请人在该日同时满足永居条件。',
+        );
+        expect(forecast.sources).toEqual(
+          expect.arrayContaining([{ srcId: 'SRC-072', locator: 'RV2.5 Note' }]),
+        );
+        expect(readings(path)).toEqual({ notes: [], pds: [], onCheck: [] });
+      }
+    },
+  );
+
+  it('drops the readings when the principal also meets the days and the joint filing falls from 2027-05-30', () => {
+    // In New Zealand throughout: the days route carries the commitment.
+    const future = joint(invest, [partner('2025-11-01')], []);
+    expect(future.status).toBe('FUTURE');
+    expect(future.earliestDate).toBe('2027-11-01');
+    expect(readings(future)).toEqual({ notes: [], pds: [], onCheck: [] });
+    expect(future.checks.some(({ id }) => id === 'NZ-P2-JOINT-DATE')).toBe(
+      false,
+    );
+  });
+});

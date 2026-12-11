@@ -1668,14 +1668,38 @@ function jointPrvPath(
     ['NZ-P2-7'],
   );
   // Keep how the principal's claimed commitments were read in every outcome.
+  const prv = resident.prv ?? {};
+  const readings = principal.checks.some((check) => check.id === 'NZ-P2-2')
+    ? commitmentReadings(ctx, prv)
+    : [];
   const joint = {
     ...jointPath,
     assumptions: [
       ...jointPath.assumptions,
-      ...(principal.checks.some((check) => check.id === 'NZ-P2-2')
-        ? commitmentReadings(ctx, resident.prv ?? {}).map(({ text }) => text)
-        : []),
+      ...readings.map(({ text }) => text),
     ],
+  };
+  // A joint application made on a projected date from the suspension on is
+  // not read as an earlier filing: drop those readings and their details.
+  const filedOn = (path: CountryPathway, on: string): CountryPathway => {
+    if (!readings.length || commitmentReadings(ctx, prv, on).length)
+      return path;
+    const texts = readings.map(({ text }) => text);
+    const pds = readings.map(({ pd }) => pd);
+    const without = (list?: string[]) => {
+      const kept = list?.filter((pd) => !pds.includes(pd));
+      return kept?.length ? kept : undefined;
+    };
+    return {
+      ...path,
+      assumptions: path.assumptions.filter((text) => !texts.includes(text)),
+      checks: path.checks.map((check) =>
+        check.id === 'NZ-P2-2'
+          ? { ...check, pendingDetails: without(check.pendingDetails) }
+          : check,
+      ),
+      pendingDetails: without(path.pendingDetails) ?? [],
+    };
   };
   const results = [principal, ...individual];
   if (
@@ -1727,6 +1751,36 @@ function jointPrvPath(
             c.status === 'NOT_MET',
         ),
     );
+    // RV2.5 Note: the principal shows commitment only through routes that
+    // cannot be used for an application made on the projected date.
+    const suspendable = (method: Commitment) =>
+      method === 'investment' ||
+      method === 'legacy-investment' ||
+      method === 'business';
+    const commitment = (path: CountryPathway) =>
+      path.checks.find((check) => check.id === 'NZ-P2-2')?.status;
+    const suspendedOnly =
+      !agedOut &&
+      !pastGrace &&
+      date >= p.commitmentSuspendedFrom.value &&
+      !!prv.otherCommitments?.some(suspendable) &&
+      commitment(principal) === 'MET' &&
+      commitment(
+        assessPrv(
+          ctx,
+          {
+            ...resident,
+            prv: {
+              ...prv,
+              otherCommitments: prv.otherCommitments!.filter(
+                (method) => !suspendable(method),
+              ),
+            },
+          },
+          true,
+        ),
+      ) !== 'MET';
+    const suspended = p.commitmentSuspendedFrom.value;
     const forecast = ctx.check(
       'NZ-P2-JOINT-DATE',
       '预测日的同表申请资格',
@@ -1735,42 +1789,53 @@ function jointPrvPath(
       [
         ...ref('SRC-230', 'R2.1.30–35'),
         ...ref('SRC-072', 'RV1.20, RV2.5, RV2.10'),
+        ...(suspendedOnly ? p.commitmentSuspendedFrom.sources : []),
       ],
       agedOut
         ? `到 ${date}，已有子女不符合该年龄段的随行条件。`
         : pastGrace
           ? `到 ${date}，先达标的申请人已超过签证失效宽限期。`
-          : `根据所填资料，无法确认所有申请人在 ${date} 同时满足永居条件。`,
+          : suspendedOnly
+            ? `到 ${date}，主申请人只靠投资（含旧商业投资类别）或经营方式表明对新西兰的承诺，这些方式在 ${suspended} 起递交的申请中不能再用，所以无法确认所有申请人在该日同时满足永居条件。`
+            : `根据所填资料，无法确认所有申请人在 ${date} 同时满足永居条件。`,
       agedOut
         ? `By ${date}, a child no longer meets the inclusion requirements for their age.`
         : pastGrace
           ? `By ${date}, an applicant who qualified earlier is outside the visa expiry grace period.`
-          : `The evidence does not establish that all applicants qualify together on ${date}.`,
+          : suspendedOnly
+            ? `By ${date}, the principal applicant shows commitment only through investment (including the former Business Investor category) or a business, which cannot be used for applications made on or after ${suspended}, so it cannot be established that all applicants qualify together on that date.`
+            : `The evidence does not establish that all applicants qualify together on ${date}.`,
       'PD-222',
     );
-    return {
-      ...joint,
-      checks: [...joint.checks, forecast],
-      decidedBy: [...(joint.decidedBy ?? []), forecast.id],
-      pendingDetails: [
-        ...new Set([
-          ...(joint.pendingDetails ?? []),
-          ...(forecast.pendingDetails ?? []),
-        ]),
-      ],
-      summary: forecast.explanation,
-      status: forecast.status,
-      earliestDate: undefined,
-    };
+    return filedOn(
+      {
+        ...joint,
+        checks: [...joint.checks, forecast],
+        decidedBy: [...(joint.decidedBy ?? []), forecast.id],
+        pendingDetails: [
+          ...new Set([
+            ...(joint.pendingDetails ?? []),
+            ...(forecast.pendingDetails ?? []),
+          ]),
+        ],
+        summary: forecast.explanation,
+        status: forecast.status,
+        earliestDate: undefined,
+      },
+      date,
+    );
   }
-  return {
-    ...joint,
-    status: 'FUTURE',
-    earliestDate: date,
-    assumptions: [
-      ...new Set(results.flatMap((result) => result?.assumptions ?? [])),
-    ],
-  };
+  return filedOn(
+    {
+      ...joint,
+      status: 'FUTURE',
+      earliestDate: date,
+      assumptions: [
+        ...new Set(results.flatMap((result) => result?.assumptions ?? [])),
+      ],
+    },
+    date,
+  );
 }
 
 // The s9A conviction bars and a protection order against the applicant are
