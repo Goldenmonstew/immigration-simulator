@@ -386,6 +386,24 @@ describe('preserved engine and quarter behavior', () => {
       false,
     );
   });
+  test('review215-1: only a Skilled Worker the engine asks about carries the HC 791 refusal answer', () => {
+    const worker = clearEvents();
+    worker.date = '2029-01-15';
+    worker.timeline.episodes[0].validTo = '2032-01-14';
+    expect(ukGameDraft(worker).timeline.skilledWorkerFiveYear).toEqual({
+      date: '2029-01-15',
+      refused: false,
+    });
+    // On the reform date itself no refusal can exist, so nothing is written.
+    worker.date =
+      currentLaw2026_11.values.skilledWorkerEarnedSettlementFrom.value;
+    expect(ukGameDraft(worker).timeline.skilledWorkerFiveYear).toBeUndefined();
+    for (const id of ['hong-kong-bno', 'family-partner']) {
+      const other = clearEvents(newGame(id, 1));
+      other.date = '2029-01-15';
+      expect(ukGameDraft(other).timeline.skilledWorkerFiveYear).toBeUndefined();
+    }
+  });
   test('leaving and a declared conviction reach their distinct endings', () => {
     const before = clearEvents();
     const left = perform(before, 'leave');

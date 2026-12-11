@@ -155,6 +155,10 @@ export const ukSourceUrls: Record<string, string> = {
     'https://assets.publishing.service.gov.uk/media/69e0f95b98c6c9802f7ed9c7/dmg-Ch-23.pdf',
   'SRC-813':
     'https://committees.parliament.uk/publications/56172/standard/pdf/',
+  'SRC-814':
+    'https://assets.publishing.service.gov.uk/media/6b1a786e03ce23c9c0f8b32b/E03741972__HC_791__-_Immigration_Rules_Changes__Web_Accessible_.pdf',
+  'SRC-815':
+    'https://assets.publishing.service.gov.uk/media/6b1a797a9155be4b7811ed0a/E03741972__HC_791__-_EXPLANATORY_MEMORANDUM__Web_Accessible_.pdf',
 };
 
 export const sourceUrls: Record<string, string> = {

@@ -61,6 +61,8 @@ export interface PersonTimeline {
   skilledWorkerSettledChild?: boolean;
   /** Evidence for SW 39.1(b)(ii) and Appendix Children. */
   skilledWorkerChildBirth?: SkilledWorkerChildBirth;
+  /** HC 791 settlement after 5 years, answered for the application on `date`. */
+  skilledWorkerFiveYear?: SkilledWorkerFiveYear;
   /**
    * Repayment of asylum support costs (SRC-001 p8 note 1, p39, p47).
    * NOT_REQUIRED = never received asylum support, or not required to repay;
@@ -123,6 +125,16 @@ export interface SkilledWorkerChildBirth {
       | 'SERIOUS_AND_COMPELLING'
       | 'NONE';
   };
+}
+
+export interface SkilledWorkerFiveYear {
+  date: IsoDate;
+  /** SW 19.2(e)(i): refused settlement as a Skilled Worker on an application made on or after 2027-01-27. */
+  refused?: boolean;
+  /** SW 21.2(a): the 5-year period includes permission granted on an application made before 2025-05-12. */
+  appliedBefore?: boolean;
+  /** SW 23A.3 row A, SW 23A.5–23A.7: earnings of at least £25,000 from the sponsor in the 12 months ending on `date`. */
+  careEarnings?: boolean;
 }
 
 export interface SkilledWorkerRowE {
