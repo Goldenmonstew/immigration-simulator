@@ -5,6 +5,7 @@ import {
   nzWindowMatches,
   type NzTrip,
 } from '@uk-immigration/engine';
+import { nzResidentParameters } from '@uk-immigration/policy-data';
 import type { TranslationKey } from '../../../i18n';
 import { nzFormZh } from '../../../i18n/countries/new-zealand-form';
 import { useTranslation } from '../../../i18n/locale';
@@ -40,6 +41,16 @@ interface FieldsProps {
 const key = (text: string) => text as TranslationKey;
 const hintFor = (label: string) =>
   Object.hasOwn(nzFormZh, `nz.h.${label}`) ? key(`nz.h.${label}`) : undefined;
+// Dates in hints come from the policy parameters.
+const hintDates = {
+  '{approvedBefore}': nzResidentParameters.commitmentApprovedBefore.value,
+  '{suspendedFrom}': nzResidentParameters.commitmentSuspendedFrom.value,
+};
+const withDates = (text: string) =>
+  Object.entries(hintDates).reduce(
+    (filled, [token, date]) => filled.replaceAll(token, date),
+    text,
+  );
 const optionKey = (field: { set?: string }, option: NzOption) =>
   key(`nz.o.${field.set ? field.set + '.' : ''}${option}`);
 
@@ -84,7 +95,7 @@ function Question({
   const value = values[field.name];
   const label = t(key(`nz.f.${field.label}`));
   const hintKey = hintFor(field.label);
-  const hint = hintKey && t(hintKey);
+  const hint = hintKey && withDates(t(hintKey));
   const error = errors[id];
   const windowDate = nzFieldWindowDate(field, values, simulationDate);
   const windowEnd = nzFieldWindowEnd(field, value);

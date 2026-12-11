@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
+import { nzResidentParameters } from '@uk-immigration/policy-data';
 import { afterEach, expect, test, vi } from 'vitest';
 import { storedReadbackCases } from './readback-cases';
 import NewZealandPage from '../app/new-zealand/page';
@@ -27,6 +28,7 @@ import {
 import type { NzField } from '../lib/new-zealand-fields';
 import { newZealandModule as nz } from '../lib/new-zealand-module';
 import { readPageResult } from '../lib/page-result';
+import { progressChecks } from '../lib/progress';
 import { decodeDraft, encodeDraft, linkedResultDraft } from '../lib/share';
 import { draftStorage, readScenarios } from '../lib/storage';
 import { ukModule } from '../lib/uk-module';
@@ -418,6 +420,82 @@ test.each(['zh-CN', 'en'] as const)(
     expect(history).toContain(t('nz.h.trips', locale));
   },
 );
+
+test.each(['zh-CN', 'en'] as const)(
+  'task 216: the commitment question states both dates from the parameters and which grant date is used (%s)',
+  (locale) => {
+    const draft = residentDraft();
+    const html = render(
+      NewZealandSimulatePage().props.children({
+        draft: {
+          ...draft,
+          step: nzStepDefinitions.findIndex(({ key }) => key === 'prv'),
+        },
+        errors: {},
+        update: () => {},
+      }),
+      locale,
+    );
+    const hint = html.match(
+      /<p id="[^"]*-otherCommitments-hint"[^>]*>([^<]*)<\/p>/,
+    )?.[1];
+    const approvedBefore = nzResidentParameters.commitmentApprovedBefore.value;
+    const suspendedFrom = nzResidentParameters.commitmentSuspendedFrom.value;
+    expect(approvedBefore).toBe('2026-11-30');
+    expect(suspendedFrom).toBe('2027-05-30');
+    expect(hint).toContain(
+      locale === 'en'
+        ? 'The newer investment route (RV2.5.10(a)(ii)) and business count only for a resident visa approved before 2026-11-30; this calculator uses the date granted entered under Resident visa. Applications made on or after 2027-05-30 can no longer use investment (including the former Business Investor category) or business.'
+        : '新投资方式（RV2.5.10(a)(ii)）和经营方式只适用于 2026-11-30 前获批的居民签证，按「居民签证（Resident Visa）」一项填写的获批日期判断；2027-05-30 起递交的申请不能再用投资（含旧商业投资类别）或经营方式。',
+    );
+    // The text itself holds placeholders, not dates.
+    const text = t('nz.h.otherCommitments' as TranslationKey, locale);
+    expect(text).toContain('{approvedBefore}');
+    expect(text).toContain('{suspendedFrom}');
+    expect(text).not.toMatch(/\d{4}-\d{2}-\d{2}/);
+    expect(hint).not.toContain('{');
+  },
+);
+
+test('task 216: the policy page and the progress summary list PD-660 and PD-661 for the commitment check', () => {
+  const rules = nz.policy.rules['nz.current-law'];
+  const pending = (id: string) =>
+    rules.find((rule) => rule.id === id)!.pendingDetails;
+  // review216-3: the sample adds only PD-660 and PD-661, on NZ-P2-2.
+  expect(pending('NZ-P2-2')).toEqual(['PD-546', 'PD-660', 'PD-661']);
+  expect(pending('NZ-P2-1')).toEqual(['PD-545']);
+  const html = render(<NewZealandPolicyPage />, 'en');
+  for (const pd of ['PD-660', 'PD-661']) expect(html).toContain(pd);
+
+  const start = residentDraft();
+  const draft: NzDraft = {
+    ...start,
+    answers: {
+      ...start.answers,
+      resident: {
+        ...start.answers.resident,
+        prv: {
+          ...start.answers.resident!.prv,
+          otherCommitments: ['investment'],
+          qualifyingNzInvestmentNzd: 1_000_000,
+          investmentMonthsAfterGrant: 24,
+        },
+      },
+    },
+  };
+  for (const locale of ['zh-CN', 'en'] as const) {
+    const result = nz.run(draft, locale);
+    const prv = result.columns[0].pathways.find(({ id }) => id === 'NZ-PRV')!;
+    expect(prv.checks.find(({ id }) => id === 'NZ-P2-2')!.status).toBe('MET');
+    expect(progressChecks(result).pending).toEqual(
+      expect.arrayContaining(['PD-660', 'PD-661']),
+    );
+  }
+  // Nothing claimed: neither is listed.
+  expect(progressChecks(nz.run(residentDraft(), 'en')).pending).not.toContain(
+    'PD-660',
+  );
+});
 
 test('the policy page lists every pathway and condition with New Zealand sources only', () => {
   const engine = ['checks', 'resident', 'skilled', 'family'].flatMap((file) =>
