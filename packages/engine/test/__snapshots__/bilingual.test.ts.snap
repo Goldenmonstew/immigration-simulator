@@ -2455,6 +2455,10 @@ exports[`CL-FAMILY-FIVE-YEAR-PARTNER-BENEFIT default-locale output is unchanged 
             {
               "srcId": "SRC-004",
               "locator": "SW 6.1B"
+            },
+            {
+              "srcId": "SRC-814",
+              "locator": "APP SW11, SW 21.2, p16"
             }
           ],
           "status": "FAIL",
@@ -2483,6 +2487,10 @@ exports[`CL-FAMILY-FIVE-YEAR-PARTNER-BENEFIT default-locale output is unchanged 
             {
               "srcId": "SRC-017",
               "locator": "Table 3a"
+            },
+            {
+              "srcId": "SRC-814",
+              "locator": "APP SW11, SW 21.2, p16"
             }
           ],
           "status": "FAIL",
@@ -3272,6 +3280,10 @@ exports[`CL-FAMILY-FIVE-YEAR-SAVINGS-PASS default-locale output is unchanged 1`]
             {
               "srcId": "SRC-004",
               "locator": "SW 6.1B"
+            },
+            {
+              "srcId": "SRC-814",
+              "locator": "APP SW11, SW 21.2, p16"
             }
           ],
           "status": "FAIL",
@@ -3300,6 +3312,10 @@ exports[`CL-FAMILY-FIVE-YEAR-SAVINGS-PASS default-locale output is unchanged 1`]
             {
               "srcId": "SRC-017",
               "locator": "Table 3a"
+            },
+            {
+              "srcId": "SRC-814",
+              "locator": "APP SW11, SW 21.2, p16"
             }
           ],
           "status": "FAIL",
@@ -4088,6 +4104,10 @@ exports[`CL-FAMILY-FIVE-YEAR-SAVINGS-SHORT default-locale output is unchanged 1`
             {
               "srcId": "SRC-004",
               "locator": "SW 6.1B"
+            },
+            {
+              "srcId": "SRC-814",
+              "locator": "APP SW11, SW 21.2, p16"
             }
           ],
           "status": "FAIL",
@@ -4116,6 +4136,10 @@ exports[`CL-FAMILY-FIVE-YEAR-SAVINGS-SHORT default-locale output is unchanged 1`
             {
               "srcId": "SRC-017",
               "locator": "Table 3a"
+            },
+            {
+              "srcId": "SRC-814",
+              "locator": "APP SW11, SW 21.2, p16"
             }
           ],
           "status": "FAIL",
@@ -4891,6 +4915,10 @@ exports[`CL-FAMILY-PARTNER-FIVE-YEARS default-locale output is unchanged 1`] = `
             {
               "srcId": "SRC-004",
               "locator": "SW 6.1B"
+            },
+            {
+              "srcId": "SRC-814",
+              "locator": "APP SW11, SW 21.2, p16"
             }
           ],
           "status": "FAIL",
@@ -4919,6 +4947,10 @@ exports[`CL-FAMILY-PARTNER-FIVE-YEARS default-locale output is unchanged 1`] = `
             {
               "srcId": "SRC-017",
               "locator": "Table 3a"
+            },
+            {
+              "srcId": "SRC-814",
+              "locator": "APP SW11, SW 21.2, p16"
             }
           ],
           "status": "FAIL",
@@ -6187,6 +6219,10 @@ exports[`CL-GLOBAL-TALENT-THREE-YEARS default-locale output is unchanged 1`] = `
             {
               "srcId": "SRC-004",
               "locator": "SW 6.1B"
+            },
+            {
+              "srcId": "SRC-814",
+              "locator": "APP SW11, SW 21.2, p16"
             }
           ],
           "status": "FAIL",
@@ -6215,6 +6251,10 @@ exports[`CL-GLOBAL-TALENT-THREE-YEARS default-locale output is unchanged 1`] = `
             {
               "srcId": "SRC-017",
               "locator": "Table 3a"
+            },
+            {
+              "srcId": "SRC-814",
+              "locator": "APP SW11, SW 21.2, p16"
             }
           ],
           "status": "FAIL",
@@ -7448,6 +7488,10 @@ exports[`CL-HKBNO-FIVE-YEARS default-locale output is unchanged 1`] = `
             {
               "srcId": "SRC-004",
               "locator": "SW 6.1B"
+            },
+            {
+              "srcId": "SRC-814",
+              "locator": "APP SW11, SW 21.2, p16"
             }
           ],
           "status": "FAIL",
@@ -7476,6 +7520,10 @@ exports[`CL-HKBNO-FIVE-YEARS default-locale output is unchanged 1`] = `
             {
               "srcId": "SRC-017",
               "locator": "Table 3a"
+            },
+            {
+              "srcId": "SRC-814",
+              "locator": "APP SW11, SW 21.2, p16"
             }
           ],
           "status": "FAIL",
@@ -8160,6 +8208,10 @@ exports[`CL-INNOVATOR-FOUNDER-THREE-YEARS default-locale output is unchanged 1`]
             {
               "srcId": "SRC-004",
               "locator": "SW 6.1B"
+            },
+            {
+              "srcId": "SRC-814",
+              "locator": "APP SW11, SW 21.2, p16"
             }
           ],
           "status": "FAIL",
@@ -8188,6 +8240,10 @@ exports[`CL-INNOVATOR-FOUNDER-THREE-YEARS default-locale output is unchanged 1`]
             {
               "srcId": "SRC-017",
               "locator": "Table 3a"
+            },
+            {
+              "srcId": "SRC-814",
+              "locator": "APP SW11, SW 21.2, p16"
             }
           ],
           "status": "FAIL",
@@ -8874,6 +8930,10 @@ exports[`CL-PRIVATE-LIFE-YOUNG-ADULT-FIVE-YEARS default-locale output is unchang
             {
               "srcId": "SRC-004",
               "locator": "SW 6.1B"
+            },
+            {
+              "srcId": "SRC-814",
+              "locator": "APP SW11, SW 21.2, p16"
             }
           ],
           "status": "FAIL",
@@ -8902,6 +8962,10 @@ exports[`CL-PRIVATE-LIFE-YOUNG-ADULT-FIVE-YEARS default-locale output is unchang
             {
               "srcId": "SRC-017",
               "locator": "Table 3a"
+            },
+            {
+              "srcId": "SRC-814",
+              "locator": "APP SW11, SW 21.2, p16"
             }
           ],
           "status": "FAIL",
@@ -10122,6 +10186,10 @@ exports[`CL-UK-ANCESTRY-FIVE-YEARS default-locale output is unchanged 1`] = `
             {
               "srcId": "SRC-004",
               "locator": "SW 6.1B"
+            },
+            {
+              "srcId": "SRC-814",
+              "locator": "APP SW11, SW 21.2, p16"
             }
           ],
           "status": "FAIL",
@@ -10150,6 +10218,10 @@ exports[`CL-UK-ANCESTRY-FIVE-YEARS default-locale output is unchanged 1`] = `
             {
               "srcId": "SRC-017",
               "locator": "Table 3a"
+            },
+            {
+              "srcId": "SRC-814",
+              "locator": "APP SW11, SW 21.2, p16"
             }
           ],
           "status": "FAIL",
@@ -10845,6 +10917,10 @@ exports[`ES-OFFICIAL-INDIVIDUAL-C default-locale output is unchanged 1`] = `
             {
               "srcId": "SRC-004",
               "locator": "SW 6.1B"
+            },
+            {
+              "srcId": "SRC-814",
+              "locator": "APP SW11, SW 21.2, p16"
             }
           ],
           "status": "FAIL",
@@ -10873,6 +10949,10 @@ exports[`ES-OFFICIAL-INDIVIDUAL-C default-locale output is unchanged 1`] = `
             {
               "srcId": "SRC-017",
               "locator": "Table 3a"
+            },
+            {
+              "srcId": "SRC-814",
+              "locator": "APP SW11, SW 21.2, p16"
             }
           ],
           "status": "FAIL",
@@ -11611,6 +11691,10 @@ exports[`ES-OFFICIAL-INDIVIDUAL-D default-locale output is unchanged 1`] = `
             {
               "srcId": "SRC-004",
               "locator": "SW 6.1B"
+            },
+            {
+              "srcId": "SRC-814",
+              "locator": "APP SW11, SW 21.2, p16"
             }
           ],
           "status": "FAIL",
@@ -11639,6 +11723,10 @@ exports[`ES-OFFICIAL-INDIVIDUAL-D default-locale output is unchanged 1`] = `
             {
               "srcId": "SRC-017",
               "locator": "Table 3a"
+            },
+            {
+              "srcId": "SRC-814",
+              "locator": "APP SW11, SW 21.2, p16"
             }
           ],
           "status": "FAIL",
@@ -12343,6 +12431,10 @@ exports[`ES-OFFICIAL-P16-MATERNITY-BEST-YEARS default-locale output is unchanged
             {
               "srcId": "SRC-004",
               "locator": "SW 6.1B"
+            },
+            {
+              "srcId": "SRC-814",
+              "locator": "APP SW11, SW 21.2, p16"
             }
           ],
           "status": "FAIL",
@@ -12371,6 +12463,10 @@ exports[`ES-OFFICIAL-P16-MATERNITY-BEST-YEARS default-locale output is unchanged
             {
               "srcId": "SRC-017",
               "locator": "Table 3a"
+            },
+            {
+              "srcId": "SRC-814",
+              "locator": "APP SW11, SW 21.2, p16"
             }
           ],
           "status": "FAIL",
@@ -13164,6 +13260,10 @@ exports[`ES-OFFICIAL-P19-INDIVIDUAL-A default-locale output is unchanged 1`] = `
             {
               "srcId": "SRC-004",
               "locator": "SW 6.1B"
+            },
+            {
+              "srcId": "SRC-814",
+              "locator": "APP SW11, SW 21.2, p16"
             }
           ],
           "status": "FAIL",
@@ -13192,6 +13292,10 @@ exports[`ES-OFFICIAL-P19-INDIVIDUAL-A default-locale output is unchanged 1`] = `
             {
               "srcId": "SRC-017",
               "locator": "Table 3a"
+            },
+            {
+              "srcId": "SRC-814",
+              "locator": "APP SW11, SW 21.2, p16"
             }
           ],
           "status": "FAIL",
@@ -13903,6 +14007,10 @@ exports[`ES-OFFICIAL-P19-INDIVIDUAL-B default-locale output is unchanged 1`] = `
             {
               "srcId": "SRC-004",
               "locator": "SW 6.1B"
+            },
+            {
+              "srcId": "SRC-814",
+              "locator": "APP SW11, SW 21.2, p16"
             }
           ],
           "status": "FAIL",
@@ -13931,6 +14039,10 @@ exports[`ES-OFFICIAL-P19-INDIVIDUAL-B default-locale output is unchanged 1`] = `
             {
               "srcId": "SRC-017",
               "locator": "Table 3a"
+            },
+            {
+              "srcId": "SRC-814",
+              "locator": "APP SW11, SW 21.2, p16"
             }
           ],
           "status": "FAIL",
@@ -15276,6 +15388,10 @@ exports[`ES-OFFICIAL-P31-INDIVIDUAL-B default-locale output is unchanged 1`] = `
             {
               "srcId": "SRC-004",
               "locator": "SW 6.1B"
+            },
+            {
+              "srcId": "SRC-814",
+              "locator": "APP SW11, SW 21.2, p16"
             }
           ],
           "status": "UNKNOWN",
@@ -15304,6 +15420,10 @@ exports[`ES-OFFICIAL-P31-INDIVIDUAL-B default-locale output is unchanged 1`] = `
             {
               "srcId": "SRC-017",
               "locator": "Table 3a"
+            },
+            {
+              "srcId": "SRC-814",
+              "locator": "APP SW11, SW 21.2, p16"
             }
           ],
           "status": "UNKNOWN",
@@ -20758,12 +20878,16 @@ exports[`ES-OFFICIAL-P45-INDIVIDUAL-A default-locale output is unchanged 1`] = `
             {
               "srcId": "SRC-004",
               "locator": "SW 6.1B"
+            },
+            {
+              "srcId": "SRC-814",
+              "locator": "APP SW11, SW 21.2, p16"
             }
           ],
           "status": "PASS",
           "explanation": "自 2023-04-06 起在截止点 2025-05-12 前进入 care worker 路线，薪资 £30,000 达到 £25,000，保留 5 年合格期；仍须满足犯罪记录、B2 英语等强化最低要求。",
           "assumptions": [
-            "截止点取 Immigration White Paper 的发布日 2025-05-12（PD-035）；截止前开始的连续 care worker 许可用起始日近似判断，职业按 SOC 2020 6135 / 6136 认定（PD-036）。",
+            "截止点取 Immigration White Paper 的发布日 2025-05-12（PD-035）。按 SRC-814 SW 21.2(a)–(b)(i)：当前为 care worker（SOC 2020 6135 / 6136），此前连续的 Skilled Worker 许可为 care worker 或 Table 3／3a 卫生教育职业，且其中有截止前递交申请获批的许可。",
             "过渡安排另要求满足担保与雇佣要求（p42），本工具未核实。"
           ]
         },
@@ -20790,6 +20914,10 @@ exports[`ES-OFFICIAL-P45-INDIVIDUAL-A default-locale output is unchanged 1`] = `
             {
               "srcId": "SRC-017",
               "locator": "Table 3a"
+            },
+            {
+              "srcId": "SRC-814",
+              "locator": "APP SW11, SW 21.2, p16"
             }
           ],
           "status": "FAIL",
@@ -20846,7 +20974,7 @@ exports[`ES-OFFICIAL-P45-INDIVIDUAL-A default-locale output is unchanged 1`] = `
         "\\"无政府债务\\"按用户申报判断；正在按还款计划偿还的非 asylum support 债务是否满足要求，原文未说明（PD-018）。",
         "收入按英国 tax year 的税前收入汇总，各年统一按现行门槛比较。以申请日前的完整 tax year 为基准，若回看边界上的收入归属能改变结论，则保留待定（PD-005 / PD-006 / PD-007）。",
         "最低收入按 p16 与 Table 1 的\\"申请前 7 年中 5 年\\"计算；p15 另有\\"至少 3 年\\"的说法（PD-041）。",
-        "截止点取 Immigration White Paper 的发布日 2025-05-12（PD-035）；截止前开始的连续 care worker 许可用起始日近似判断，职业按 SOC 2020 6135 / 6136 认定（PD-036）。",
+        "截止点取 Immigration White Paper 的发布日 2025-05-12（PD-035）。按 SRC-814 SW 21.2(a)–(b)(i)：当前为 care worker（SOC 2020 6135 / 6136），此前连续的 Skilled Worker 许可为 care worker 或 Table 3／3a 卫生教育职业，且其中有截止前递交申请获批的许可。",
         "过渡安排另要求满足担保与雇佣要求（p42），本工具未核实。"
       ],
       "shorterPathwaysNotUsed": [
@@ -21672,7 +21800,7 @@ exports[`ES-OFFICIAL-P45-INDIVIDUAL-B default-locale output is unchanged 1`] = `
           "status": "FAIL",
           "explanation": "薪资 £20,000 低于过渡安排要求的 £25,000，满 5 年时不能凭此定居。仅限从事该行业真实工作，才可再申请一次 5 年 Health and Care 签证，之后可再申请定居（p43；p45 案例 B）。",
           "assumptions": [
-            "截止点取 Immigration White Paper 的发布日 2025-05-12（PD-035）；截止前开始的连续 care worker 许可用起始日近似判断，职业按 SOC 2020 6135 / 6136 认定（PD-036）。"
+            "截止点取 Immigration White Paper 的发布日 2025-05-12（PD-035）。按 SRC-814 SW 21.2(a)–(b)(i)：当前为 care worker（SOC 2020 6135 / 6136），此前连续的 Skilled Worker 许可为 care worker 或 Table 3／3a 卫生教育职业，且其中有截止前递交申请获批的许可。"
           ]
         },
         {
@@ -21698,6 +21826,10 @@ exports[`ES-OFFICIAL-P45-INDIVIDUAL-B default-locale output is unchanged 1`] = `
             {
               "srcId": "SRC-017",
               "locator": "Table 3a"
+            },
+            {
+              "srcId": "SRC-814",
+              "locator": "APP SW11, SW 21.2, p16"
             }
           ],
           "status": "FAIL",
@@ -21753,7 +21885,7 @@ exports[`ES-OFFICIAL-P45-INDIVIDUAL-B default-locale output is unchanged 1`] = `
         "\\"无政府债务\\"按用户申报判断；正在按还款计划偿还的非 asylum support 债务是否满足要求，原文未说明（PD-018）。",
         "收入按英国 tax year 的税前收入汇总，各年统一按现行门槛比较。以申请日前的完整 tax year 为基准，若回看边界上的收入归属能改变结论，则保留待定（PD-005 / PD-006 / PD-007）。",
         "最低收入按 p16 与 Table 1 的\\"申请前 7 年中 5 年\\"计算；p15 另有\\"至少 3 年\\"的说法（PD-041）。",
-        "截止点取 Immigration White Paper 的发布日 2025-05-12（PD-035）；截止前开始的连续 care worker 许可用起始日近似判断，职业按 SOC 2020 6135 / 6136 认定（PD-036）。",
+        "截止点取 Immigration White Paper 的发布日 2025-05-12（PD-035）。按 SRC-814 SW 21.2(a)–(b)(i)：当前为 care worker（SOC 2020 6135 / 6136），此前连续的 Skilled Worker 许可为 care worker 或 Table 3／3a 卫生教育职业，且其中有截止前递交申请获批的许可。",
         "最早可申请日期按\\"自 2023-04-06 起持续居留、收入等状况不变、其余要求届时仍满足\\"推算，不是对未来的保证。"
       ],
       "shorterPathwaysNotUsed": [
@@ -22631,15 +22763,16 @@ exports[`ES-OFFICIAL-P45-INDIVIDUAL-C default-locale output is unchanged 1`] = `
             {
               "srcId": "SRC-004",
               "locator": "SW 6.1B"
+            },
+            {
+              "srcId": "SRC-814",
+              "locator": "APP SW11, SW 21.2, p16"
             }
           ],
           "status": "UNKNOWN",
-          "explanation": "care worker 许可从 2025-06-06 起，位于截止点 2025-05-12 当日或之后。仅凭许可日期无法排除在截止前申请；跨截止点时以申请、获批还是入境日为准仍待公布。",
-          "pendingDetails": [
-            "PD-036"
-          ],
+          "explanation": "连续 Skilled Worker 许可自 2025-06-06 起，位于截止点 2025-05-12 当日或之后。SRC-814 SW 21.2(a) 以截止前递交的申请为准，仅凭许可起始日无法确定申请是否早于截止点。",
           "assumptions": [
-            "截止点取 Immigration White Paper 的发布日 2025-05-12（PD-035）；截止前开始的连续 care worker 许可用起始日近似判断，职业按 SOC 2020 6135 / 6136 认定（PD-036）。"
+            "截止点取 Immigration White Paper 的发布日 2025-05-12（PD-035）。按 SRC-814 SW 21.2(a)–(b)(i)：当前为 care worker（SOC 2020 6135 / 6136），此前连续的 Skilled Worker 许可为 care worker 或 Table 3／3a 卫生教育职业，且其中有截止前递交申请获批的许可。"
           ]
         },
         {
@@ -22665,6 +22798,10 @@ exports[`ES-OFFICIAL-P45-INDIVIDUAL-C default-locale output is unchanged 1`] = `
             {
               "srcId": "SRC-017",
               "locator": "Table 3a"
+            },
+            {
+              "srcId": "SRC-814",
+              "locator": "APP SW11, SW 21.2, p16"
             }
           ],
           "status": "FAIL",
@@ -22720,7 +22857,7 @@ exports[`ES-OFFICIAL-P45-INDIVIDUAL-C default-locale output is unchanged 1`] = `
         "此前在\\"毕业生\\"路线的时间不计入定居；本工具假设不计入路线的时间同时打断连续居留，而不只是从合格期中扣除（PD-053）。",
         "收入按英国 tax year 的税前收入汇总，各年统一按现行门槛比较。以申请日前的完整 tax year 为基准，若回看边界上的收入归属能改变结论，则保留待定（PD-005 / PD-006 / PD-007）。",
         "最低收入按 p16 与 Table 1 的\\"申请前 7 年中 5 年\\"计算；p15 另有\\"至少 3 年\\"的说法（PD-041）。",
-        "截止点取 Immigration White Paper 的发布日 2025-05-12（PD-035）；截止前开始的连续 care worker 许可用起始日近似判断，职业按 SOC 2020 6135 / 6136 认定（PD-036）。"
+        "截止点取 Immigration White Paper 的发布日 2025-05-12（PD-035）。按 SRC-814 SW 21.2(a)–(b)(i)：当前为 care worker（SOC 2020 6135 / 6136），此前连续的 Skilled Worker 许可为 care worker 或 Table 3／3a 卫生教育职业，且其中有截止前递交申请获批的许可。"
       ],
       "shorterPathwaysNotUsed": [
         {

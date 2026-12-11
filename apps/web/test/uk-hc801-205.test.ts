@@ -90,26 +90,22 @@ test.each(locales)(
       'ES-TRANSITIONAL-HEALTH-EDUCATION',
       locale,
     );
+    // Review215-1 (decision 4): HC 791 SW 21.2(a) settles the p44 / SRC-813
+    // conflict by the application date (PD-039, PD-650 closed). The switch
+    // application's date is unknown, so the result stays UNKNOWN, now citing
+    // SRC-814 instead of the two documents.
     expect(rule.status).toBe('UNKNOWN');
-    expect(rule.pendingDetails).toEqual(['PD-039', 'PD-650']);
-    expect(rule.sources).toEqual(
-      expect.arrayContaining([
-        {
-          srcId: 'SRC-813',
-          locator: 'Appendix 4, Recommendation 4 Response, p13',
-        },
-        {
-          srcId: 'SRC-813',
-          locator: 'Appendix 4, Recommendation 16 Response, p21',
-        },
-      ]),
-    );
+    expect(rule.pendingDetails).toBeUndefined();
+    expect(rule.sources).toContainEqual({
+      srcId: 'SRC-814',
+      locator: 'APP SW11, SW 21.2, p16',
+    });
     const text =
       locale === 'en'
-        ? 'refer to having joined, or entered or switched into, the route before it'
-        : 'SRC-813 对 Recommendation 4、16 的回应则写截止前"加入"或"进入或转入"该路线';
+        ? 'SRC-814 SW 21.2(a) turns on an application made before the cut-off'
+        : 'SRC-814 SW 21.2(a) 以截止前递交的申请为准';
     expect(rule.explanation).toContain(text);
-    expect(page).toContain('PD-650');
+    expect(page).toContain(text);
   },
 );
 
@@ -207,12 +203,14 @@ test.each(locales)(
       'ES-TRANSITIONAL-HEALTH-EDUCATION',
       locale,
     );
+    // Review215-1 (decision 4): the application date governs (SRC-814 SW
+    // 21.2(a)), so PD-036 and PD-650 no longer apply; still UNKNOWN.
     expect(rule.status).toBe('UNKNOWN');
-    expect(rule.pendingDetails).toEqual(['PD-036', 'PD-650']);
+    expect(rule.pendingDetails).toBeUndefined();
     const text =
       locale === 'en'
-        ? 'which date governs across the cut-off (application, grant or arrival) remains unsettled, as for care workers (PD-036)'
-        : '跨截止点时以申请、获批还是入境日为准未定，与 care worker 同一口径（PD-036）';
+        ? 'the permission start date alone cannot show whether it was'
+        : '仅凭许可起始日无法确定申请是否早于截止点';
     expect(rule.explanation).toContain(text);
     expect(page).toContain(text);
     const withCos = readBacks(
@@ -498,5 +496,34 @@ test.each(locales)(
         : '当前这段连续的 Skilled Worker 主申请许可到 2025-11-01 才开始';
     expect(rule.explanation).toContain(text);
     expect(page).toContain(text);
+  },
+);
+
+// Review215-1 (decision 4): HC 791 (SRC-814 SW 21.2(b)) names the whole of
+// Table 3a, and lets a care worker's earlier jobs be Table 3 / 3a jobs.
+test.each(locales)(
+  'review215-1: another Table 3a job and a care worker who started in one keep 5 years (%s)',
+  (locale) => {
+    const other = readBacks(
+      nursingAuxiliary([job('2024-03-01', { socCode: '6133' })]),
+      'ES-TRANSITIONAL-HEALTH-EDUCATION',
+      locale,
+    );
+    expect(other.rule.status).toBe('PASS');
+    expect(other.rule.pendingDetails).toBeUndefined();
+    const care = readBacks(
+      nursingAuxiliary([
+        job('2024-03-01', { validTo: '2025-08-31' }),
+        job('2025-09-01', { socCode: '6135', salary: 26000 }),
+      ]),
+      'ES-TRANSITIONAL-CARE-WORKER',
+      locale,
+    );
+    expect(care.rule.status).toBe('PASS');
+    expect(care.rule.sources).toContainEqual({
+      srcId: 'SRC-814',
+      locator: 'APP SW11, SW 21.2, p16',
+    });
+    expect(care.page).toContain('SRC-814');
   },
 );

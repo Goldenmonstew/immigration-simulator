@@ -6,7 +6,7 @@
 >
 > 交叉印证（任务 205）：SRC-813，HC 801 所附政府对内政委员会 Earned Settlement 报告的书面回应（2026-11-30 送达）。下文写作 `SRC-813 Rec N pN`，指 Appendix 4 中 Recommendation N 的 Response 及其 PDF 页序；`p<N>` 不带编号时仍指 SRC-001。
 >
-> 落地对照（任务 215）：SRC-814，Statement of Changes HC 791（2026-12-10 提交议会）把本文件第 2 节的 Skilled Worker 部分写进 Appendix Skilled Worker，2027-01-27 起递交的定居申请适用；SRC-815 为其 Explanatory Memorandum。各小节末行写明落地后的条文；现行法律栏按 SRC-814 建模（`docs/contracts.md` §22），Earned Settlement 栏未改，理由见 `docs/tasks/reports/215-uk-hc791.md`。
+> 落地对照（任务 215）：SRC-814，Statement of Changes HC 791（2026-12-10 提交议会）把本文件第 2 节的 Skilled Worker 部分写进 Appendix Skilled Worker，2027-01-27 起递交的定居申请适用；SRC-815 为其 Explanatory Memorandum。各小节末行写明落地后的条文；现行法律栏按 SRC-814 建模（`docs/contracts.md` §22）。Earned Settlement 栏的 2a、2b 群体认定自审核修正 review215-1（统筹决定 4）起也按 SW 21.2 判断（下面步骤 2），PD-036、PD-038、PD-039、PD-650 就此关闭；其余部分未改，理由见 `docs/tasks/reports/215-uk-hc791.md`。
 >
 > 登记日期：2026-11-04。维护：Opus（规则语义）。相关未定事项见 `docs/pending-details.md`（下文以 `PD-xxx` 引用）。
 
@@ -137,16 +137,16 @@
            结束 (同时提示: 若用户也可能符合第 2 节或标准路径, 作为参考结论列出)
 
 步骤 2  过渡群体 (§2)
-        2a care worker: 进入/转入日 < 截止点 (PD-035) 且日期不跨截止点 (PD-036)
+        2a care worker (SRC-814 SW 21.2(a)–(b)(i)): 当前为 care worker, 此前连续许可为 care worker 或 Table 3/3a 职业,
+             连续期首段 < 截止点 (PD-035); 首段 >= 截止点时 CoS 日或紧接其前的许可起始日 >= 截止点 → 不适用, 否则 UNKNOWN
              满足 £25,000 + 担保 + 雇佣要求 且 强化最低要求 → 5 年 (p42)
              否则 → 不能 5 年定居; 提示二次 5 年 Health and Care 签证 (p43);
                     之后的定居年限 → 假设 "总计 10 年", 条件 UNKNOWN (PD-046)
              附加提示: 2027-02-01 起担保撤销宽限 120 + 60 天 (p43; 范围 PD-037)
-        2b RQF6 以下国家薪级医疗/教育: 来英日 < 截止点 且 职业在清单内 (PD-038) 且 满足签证要求
+        2b RQF6 以下国家薪级医疗/教育 (SRC-814 SW 21.2(a)、(b)(ii)): 连续 Table 3a 职业许可首段 < 截止点
              → 5 年 (p44); 强化最低要求由 SRC-813 Rec 4 写明 (§2.2)
-             职业不在已知举例中 → UNKNOWN; 截止后才转入 → UNKNOWN (PD-039, PD-650)
-             来英日 >= 截止点: 第一段许可即该职业且 CoS 日 >= 截止点 → 不适用 (SW 1.2(d));
-                 第一段许可即该职业、无此 CoS 日 → UNKNOWN (PD-036, PD-650); 先走其他路线 → 不适用
+             首段 >= 截止点: CoS 日 >= 截止点 (SW 1.2(d)) 或紧接其前的许可起始日 >= 截止点 → 不适用;
+                 来英日 >= 截止点且先走其他路线 → 不适用; 其余 → UNKNOWN (申请日未知)
         2c 2024-04 前 Skilled Worker: 只输出 "可按旧薪资条件续签至 2035" (p44)
              不改变定居年限 → 继续步骤 3
         命中 2a/2b 且结论确定 → 同时运行步骤 3, 取两者中较短且确定的结论, 并说明依据
@@ -183,7 +183,7 @@
 | 1b | 属丧偶伴侣、UASC、LA care 儿童、在英长大青年、家暴受害者 | 现行安排（立即 / 5 年 / bespoke） | 强化要求"在适当情况下" → `UNKNOWN`（PD-027） | p26；p33–p35 |
 | 2a | care worker，截止点前进入 / 转入，满足 £25,000 + 担保 + 雇佣 + 强化最低要求 | 5 年 | 截止日来源（PD-035） | p42 |
 | 2a | 同上但不满足条件 | 不能凭满 5 年定居；仅限该行业真实工作，可申请一次额外的 5 年 Health and Care 签证 | 之后定居年限待确认（PD-046） | p43；p45 案例 B |
-| 2b | RQF6 以下国家薪级医疗 / 教育，截止点前来英，满足签证要求 | 5 年 | 强化要求由 SRC-813 写明；职业清单（PD-038）；截止前来英、截止后才转入的时间条件冲突（PD-039、PD-650） | p44；SRC-813 Rec 4 p13、Rec 16 p21 |
+| 2b | RQF6 以下国家薪级医疗 / 教育，截止点前申请获批 Table 3a 职业的 Skilled Worker 许可 | 5 年 | 强化要求由 SRC-813 写明；职业清单与时间条件由 SRC-814 SW 21.2 写明（PD-038、PD-039、PD-650 已关闭） | p44；SRC-813 Rec 4 p13；SRC-814 APP SW11, SW 21.2, p16 |
 | 2c | 2024-04 前 Skilled Worker | 可按旧条件续签至 2035 | 定居年限走标准路径 | p44 |
 | 3 | 以上均不命中 | 标准路径 3 / 5 / 10 / 20 年 | 见 `pending-details.md` 各条 | p16；p18；p46 |
 
