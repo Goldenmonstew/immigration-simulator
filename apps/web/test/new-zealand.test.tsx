@@ -419,6 +419,32 @@ test.each(['zh-CN', 'en'] as const)(
   },
 );
 
+test.each(['zh-CN', 'en'] as const)(
+  'task 216: the commitment question says which grant date the approval condition uses (%s)',
+  (locale) => {
+    const draft = residentDraft();
+    const html = render(
+      NewZealandSimulatePage().props.children({
+        draft: {
+          ...draft,
+          step: nzStepDefinitions.findIndex(({ key }) => key === 'prv'),
+        },
+        errors: {},
+        update: () => {},
+      }),
+      locale,
+    );
+    const hint = html.match(
+      /<p id="[^"]*-otherCommitments-hint"[^>]*>([^<]*)<\/p>/,
+    )?.[1];
+    expect(hint).toContain(
+      locale === 'en'
+        ? 'For the approval date condition on the newer investment route and business, this calculator uses the date granted entered under Resident visa.'
+        : '新投资方式和经营方式的获批日条件，按「居民签证（Resident Visa）」一项填写的获批日期判断。',
+    );
+  },
+);
+
 test('the policy page lists every pathway and condition with New Zealand sources only', () => {
   const engine = ['checks', 'resident', 'skilled', 'family'].flatMap((file) =>
     readFileSync(

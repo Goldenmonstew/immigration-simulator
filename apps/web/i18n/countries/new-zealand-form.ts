@@ -479,7 +479,7 @@ export const nzFormZh = {
   'nz.h.citizenshipCharacter':
     '保护令只算法院针对你本人签发的；你是受保护的一方时不要选。',
   'nz.h.otherCommitments':
-    '多选。不勾选表示未回答；确认只按在境天数申请时，勾选「都不主张」。',
+    '多选。不勾选表示未回答；确认只按在境天数申请时，勾选「都不主张」。新投资方式和经营方式的获批日条件，按「居民签证（Resident Visa）」一项填写的获批日期判断。',
   'nz.h.monthsInWindow': '只计这段工作落在回溯期内、且与其他记录不重叠的月数。',
   'nz.h.timesActedAsPartner':
     '每一次获批的居民签证申请都算：担保伴侣获批；本人作为伴侣类主申请人获批；本人作为主申请人获批且申请含随行伴侣；本人作为随行伴侣（副申请人）获批。获得居民签证后按 RV 办理的申请不计。',
@@ -1298,7 +1298,7 @@ export const nzFormEn: Record<keyof typeof nzFormZh, string> = {
   'nz.h.citizenshipCharacter':
     'Only a protection order a court made against you counts. Do not choose it if the order protects you.',
   'nz.h.otherCommitments':
-    'Choose any that apply. Nothing ticked means not answered; tick “None claimed” if you rely on days in New Zealand only.',
+    'Choose any that apply. Nothing ticked means not answered; tick “None claimed” if you rely on days in New Zealand only. For the approval date condition on the newer investment route and business, this calculator uses the date granted entered under Resident visa.',
   'nz.h.monthsInWindow':
     'Count only months of this work inside the lookback period that do not overlap other entries.',
   'nz.h.timesActedAsPartner':

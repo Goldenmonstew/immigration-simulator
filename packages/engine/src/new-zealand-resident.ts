@@ -1109,6 +1109,14 @@ function commitmentAssumptions(ctx: NzContext, pr: PrvEvidence) {
         `Investment and business are assessed under the instructions in force when the application is made (SRC-071 s72(1)): an application made before ${suspended} is checked against the instructions before the suspension. The RV2.5 in force at that time already says both routes are suspended from ${suspended}, and it does not say expressly whether an application made earlier but decided on or after that date can still rely on investment or a business (PD-660).`,
       ),
     );
+  // The approval date only matters while the routes are open.
+  if (claimed('investment', 'business') && ctx.date < suspended)
+    notes.push(
+      ctx.L(
+        '新投资方式与经营的获批日界限按问卷「居民签证（Resident Visa）」一项填写的获批日期判断。持有过多张居民签证，或签证的批准（approved）与签发（granted）不在同一天时，原文没有说明以哪一天为准（PD-661）。',
+        'The approval date limit for the newer investment route and business uses the date granted entered under Resident visa in the questionnaire. The instructions do not say which date applies if you have held more than one resident visa, or if a visa was approved and granted on different days (PD-661).',
+      ),
+    );
   return notes;
 }
 

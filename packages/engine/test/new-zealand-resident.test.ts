@@ -1352,6 +1352,30 @@ describe('permanent residence', () => {
       ).toEqual([]);
     });
 
+    it('states in the result assumptions which grant date the approval limit uses (PD-661)', () => {
+      const note = (path: ReturnType<typeof prv>) =>
+        path.assumptions.filter((text) => text.includes('PD-661'));
+      for (const pr of [invest, business]) {
+        for (const granted of ['2026-11-29', '2026-11-30']) {
+          const path = prv(pr, at('2027-05-29', granted));
+          expect(check(path, 'NZ-P2-2').status).toBe(
+            granted < '2026-11-30' ? 'MET' : 'NOT_MET',
+          );
+          expect(note(path)).toEqual([
+            '新投资方式与经营的获批日界限按问卷「居民签证（Resident Visa）」一项填写的获批日期判断。持有过多张居民签证，或签证的批准（approved）与签发（granted）不在同一天时，原文没有说明以哪一天为准（PD-661）。',
+          ]);
+        }
+        expect(
+          note(prv(pr, { ...at('2027-05-29'), locale: 'en' }))[0],
+        ).toContain(
+          'uses the date granted entered under Resident visa in the questionnaire',
+        );
+        expect(note(prv(pr, at('2027-05-30')))).toEqual([]);
+      }
+      // The former Business Investor route has no approval date limit.
+      expect(note(prv(legacy, at('2027-05-29')))).toEqual([]);
+    });
+
     it('states both dates in Chinese and English', () => {
       const zh = check(prv(invest, at('2027-05-29', '2026-11-30')), 'NZ-P2-2');
       // The approval date limits only the newer investment route and

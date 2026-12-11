@@ -2458,6 +2458,16 @@ describe('task 216: investment and business commitments after RV2.5 effective 30
               ),
             ),
           ).toBe(simulationDate < '2027-05-30');
+          // PD-661: which grant date the approval limit uses.
+          expect(
+            path.assumptions.some((text) =>
+              text.includes(
+                locale === 'en'
+                  ? 'uses the date granted entered under Resident visa in the questionnaire'
+                  : '按问卷「居民签证（Resident Visa）」一项填写的获批日期判断',
+              ),
+            ),
+          ).toBe(simulationDate < '2027-05-30');
           expect(check.explanation).toContain(
             locale === 'en'
               ? 'The newer investment route (RV2.5.10(a)(ii)) and business (RV2.5.15) count only if your resident visa was approved before 2026-11-30'
