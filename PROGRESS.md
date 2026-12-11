@@ -2305,3 +2305,8 @@
 | 3038 | 审核修正（review209-2 风险 2、建议 1）：汇总检查项的 `pendingDetails` 时跳过 `applicable === false` 的检查项（路径自身的 PD 照旧）；纯数据函数 `policyCheckDates` 从 `components/policy-status.tsx` 移到 `lib/policy.ts`，`PolicyStatus` 与 `lib/progress.ts` 都从 `lib/policy.ts` 导入，行为不变 | `apps/web/lib/progress.ts`、`apps/web/lib/policy.ts`、`apps/web/components/policy-status.tsx` |
 | 3039 | 审核修正（review209-2 风险 3、建议 2）：组件交互单测（中英文）——存储拒绝写入时点“知道了”，变化列表保留、显示 `form.storageUnavailable`、备注框禁用、已确认摘要不变；输入备注写入失败时显示存储提示、备注框禁用、备注键未写入（测试文件里 mock `react` 的 `useState`/`useEffect` 与 `useTranslation`，只在挂载 `ProgressPage` 时代答）。报告第 2、3 节更新，新增“审核修正（review209-2）”一节；风险 1（已消失路径名称按保存时语言显示）按统筹决定不改，写入“没做”一节 | `apps/web/test/progress-page.test.tsx`、`docs/tasks/reports/209-progress-page.md` |
 | 3040 | 审核修正（review209-3 建议 1）：测试里不适用的余量检查项加占位 PD 编号，断言它不出现在待定细节链接中，直接覆盖按 `applicable === false` 过滤 PD 的分支 | `apps/web/test/progress-page.test.tsx`、`docs/tasks/reports/209-progress-page.md`、`PROGRESS.md` |
+## 2026-12-11 任务 215
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 3100 | 登记 SRC-814（Statement of Changes HC 791，24 页）与 SRC-815（其 Explanatory Memorandum，14 页）：一级来源表两行（LAW，archived，快照与 sha256）、登记备注（页码换算、Implementation 各批生效日与条目、各改动所在页、row C 抽取重复与原文笔误照录、来源性质）；英国来源表补两条地址。 | `docs/SOURCES.md`、`apps/web/lib/sources.ts`、`PROGRESS.md` |
