@@ -558,3 +558,27 @@ describe('Immigration Salary List deleted from 2027-01-01 (APP SW9, SW14–SW15,
     },
   );
 });
+
+describe('review215-1: paragraph numbers and sources', () => {
+  test.each(['zh-CN', 'en'] as const)(
+    '%s: HC 791 filings cite SW 21.4 and SW 21.4(i); earlier ones SW 21.2',
+    (locale) => {
+      const before = current(completesBefore(60000), DAY_BEFORE, locale);
+      const on = current(completesBefore(60000), FROM, locale);
+      const text = (a: SettlementAssessment, id: string) => {
+        const r = rule(a, id)!;
+        return r.explanation + (r.assumptions ?? []).join(' ');
+      };
+      expect(text(before, 'CL-SW-RESIDENCE-5Y')).toContain('SW 21.2(i)');
+      expect(text(before, 'CL-SW-RESIDENCE-5Y')).not.toContain('SW 21.4');
+      for (const id of ['CL-SW-RESIDENCE-5Y', 'CL-SW-RESIDENCE-10Y']) {
+        expect(text(on, id)).toContain('SW 21.4(i)');
+        expect(text(on, id)).not.toContain('SW 21.2');
+      }
+      expect(rule(on, 'CL-SW-RESIDENCE-5Y')?.sources).toContainEqual({
+        srcId: 'SRC-814',
+        locator: 'APP SW11, SW 21.1(a), SW 21.4, pp16–17',
+      });
+    },
+  );
+});

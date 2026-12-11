@@ -230,6 +230,15 @@ export const currentLaw2026_11 = {
         { srcId: 'SRC-815', locator: '§5.8, p3' },
       ],
     },
+    // Months ending on the date of application over which the row A
+    // earnings are counted (SW 23A.5, adjusted under SW 23A.7).
+    skilledWorkerCareEarningsMonths: {
+      value: 12,
+      sources: [
+        { srcId: 'SRC-814', locator: 'APP SW12, SW 23A.5, SW 23A.7, p19' },
+        { srcId: 'SRC-815', locator: '§5.8, p3' },
+      ],
+    },
     // SW 21.2(a): the 5-year period of rows A and B must include permission
     // granted on an application made before this date (not under SW 21.3).
     skilledWorkerTransitionalApplicationsBefore: {

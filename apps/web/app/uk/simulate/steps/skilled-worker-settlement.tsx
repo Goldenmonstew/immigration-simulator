@@ -30,7 +30,7 @@ function yesNo(
   values: Record<string, string> = {},
 ) {
   const text = Object.entries(values).reduce(
-    (result, [name, value]) => result.replace(`{${name}}`, value),
+    (result, [name, value]) => result.replaceAll(`{${name}}`, value),
     form.t(label),
   );
   return (
@@ -165,8 +165,21 @@ export function SkilledWorkerFiveYearFields({
       patch: { skilledWorkerFiveYear: { ...answers, date, ...change } },
     });
   const prefix = `${principal ? 'principal-' : ''}sw-five-year`;
-  const from = cl.values.skilledWorkerEarnedSettlementFrom.value;
-  const cutoff = cl.values.skilledWorkerTransitionalApplicationsBefore.value;
+  const values = {
+    from: cl.values.skilledWorkerEarnedSettlementFrom.value,
+    cutoff: cl.values.skilledWorkerTransitionalApplicationsBefore.value,
+    date,
+    five: String(cl.values.skilledWorkerQualifyingYears.value),
+    ten: String(cl.values.skilledWorkerQualifyingYearsTen.value),
+    months: String(cl.values.skilledWorkerCareEarningsMonths.value),
+    salary: pounds(cl.values.skilledWorkerFiveYearSalary.value),
+    earnings: pounds(cl.values.skilledWorkerCareEarnings.value),
+  };
+  const hint = (key: TranslationKey) =>
+    Object.entries(values).reduce(
+      (text, [name, value]) => text.replaceAll(`{${name}}`, value),
+      t(key),
+    );
   return (
     <>
       {principal && <p>{t('swFiveYear.principal')}</p>}
@@ -184,13 +197,8 @@ export function SkilledWorkerFiveYearFields({
           'swFiveYear.refused',
           answers?.refused,
           (refused) => patch({ refused }),
-          t('swFiveYear.refusedHint')
-            .replace('{from}', from)
-            .replace(
-              '{salary}',
-              pounds(cl.values.skilledWorkerFiveYearSalary.value),
-            ),
-          { from },
+          hint('swFiveYear.refusedHint'),
+          values,
         )}
       {fields.appliedBefore &&
         yesNo(
@@ -199,8 +207,8 @@ export function SkilledWorkerFiveYearFields({
           'swFiveYear.appliedBefore',
           answers?.appliedBefore,
           (appliedBefore) => patch({ appliedBefore }),
-          t('swFiveYear.appliedBeforeHint').replace('{cutoff}', cutoff),
-          { cutoff },
+          hint('swFiveYear.appliedBeforeHint'),
+          values,
         )}
       {fields.careEarnings &&
         yesNo(
@@ -209,11 +217,8 @@ export function SkilledWorkerFiveYearFields({
           'swFiveYear.careEarnings',
           answers?.careEarnings,
           (careEarnings) => patch({ careEarnings }),
-          t('swFiveYear.careEarningsHint'),
-          {
-            date,
-            earnings: pounds(cl.values.skilledWorkerCareEarnings.value),
-          },
+          hint('swFiveYear.careEarningsHint'),
+          values,
         )}
     </>
   );

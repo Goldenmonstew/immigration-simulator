@@ -92,26 +92,38 @@ export const clSwResidence5Y = defineRule(
       { srcId: 'SRC-004', locator: 'SW 21.1' },
       { srcId: 'SRC-004', locator: 'SW 21.2' },
       { srcId: 'SRC-004', locator: 'SW 22.1' },
+      { srcId: 'SRC-814', locator: 'APP SW11, SW 21.1(a), SW 21.4, pp16–17' },
       ...crResidenceSources,
     ],
     pendingDetails: [],
   },
-  (ctx) => swResidence(ctx, cl.values.skilledWorkerQualifyingYears.value),
+  (ctx) =>
+    swResidence(
+      ctx,
+      cl.values.skilledWorkerQualifyingYears.value,
+      [],
+      onSkilledWorker(ctx.timeline, ctx.simulationDate) &&
+        skilledWorkerFiveYearReformed(ctx),
+    ),
 );
 
-/** SW 21.1 and SW 22.1 over `years`, on the SW 21.2 routes (SW 21.4 under HC 791). */
+/**
+ * SW 21.1 and SW 22.1 over `years`, on the SW 21.2 routes, which HC 791
+ * renumbers SW 21.4 (`hc791`).
+ */
 function swResidence(
   ctx: RuleContext,
   years: number,
   notes: string[] = [],
-  paragraph = 'SW 21.2',
+  hc791 = false,
 ): Omit<RuleResult, 'sources'> {
   const L = textFor(ctx);
   const residence = skilledWorkerResidence(ctx, undefined, years);
+  const paragraph = hc791 ? 'SW 21.4' : 'SW 21.2';
   const assumptions = [
     L(
-      '连续期合并 SW 21.2 列出的 Skilled Worker、Global Talent、Innovator Founder、T2 Minister of Religion、International Sportsperson、Scale-up 主申请人许可；Representative of an Overseas Business 与 Tier 1 本工具无法填写，不计入；SW 21.2(i) 的等待决定期间未建模。',
-      'The continuous period combines main applicant permission on the routes listed in SW 21.2: Skilled Worker, Global Talent, Innovator Founder, T2 Minister of Religion, International Sportsperson and Scale-up. Representative of an Overseas Business and Tier 1 cannot be entered in this tool and are not counted; time awaiting a decision under SW 21.2(i) is not modelled.',
+      `连续期合并 ${paragraph} 列出的 Skilled Worker、Global Talent、Innovator Founder、T2 Minister of Religion、International Sportsperson、Scale-up 主申请人许可；Representative of an Overseas Business 与 Tier 1 本工具无法填写，不计入；${paragraph}(i) 的等待决定期间未建模。`,
+      `The continuous period combines main applicant permission on the routes listed in ${paragraph}: Skilled Worker, Global Talent, Innovator Founder, T2 Minister of Religion, International Sportsperson and Scale-up. Representative of an Overseas Business and Tier 1 cannot be entered in this tool and are not counted; time awaiting a decision under ${paragraph}(i) is not modelled.`,
     ),
     ...notes,
     ...(ctx.timeline.absences.length > 0 ? [absenceAssumption(L)] : []),
@@ -711,8 +723,8 @@ function settlementSalaryCheck(going: boolean) {
           assumptions: [
             ...(result.assumptions ?? []),
             textFor(ctx)(
-              `${REFORM_FROM} 起递交的申请，SW 24.3 只用于满 10 年的定居（SRC-814 APP SW13）；5 年的薪资要求见 SW 23A.3。`,
-              `For applications from ${REFORM_FROM}, SW 24.3 applies to settlement after 10 years only (SRC-814 APP SW13); SW 23A.3 sets the salary for 5 years.`,
+              `${REFORM_FROM} 起递交的申请，SW 24.3 只用于满 ${TEN} 年的定居（SRC-814 APP SW13）；${FIVE} 年的薪资要求见 SW 23A.3。`,
+              `For applications from ${REFORM_FROM}, SW 24.3 applies to settlement after ${TEN} years only (SRC-814 APP SW13); SW 23A.3 sets the salary for ${FIVE} years.`,
             ),
           ],
         }
@@ -976,6 +988,9 @@ function ordinaryGoingRate(
 // ---------- HC 791: settlement after 5 or 10 years (SRC-814) ----------
 
 const REFORM_FROM = cl.values.skilledWorkerEarnedSettlementFrom.value;
+const FIVE = cl.values.skilledWorkerQualifyingYears.value;
+const TEN = cl.values.skilledWorkerQualifyingYearsTen.value;
+const MONTHS = cl.values.skilledWorkerCareEarningsMonths.value;
 
 /** HC 791 decides a Skilled Worker settlement application made on `date`. */
 export const underEarnedSettlementRules = (date: IsoDate) =>
@@ -1221,12 +1236,12 @@ function fiveYearRow(
     parts.push(
       earnings === undefined
         ? L(
-            `截至 ${date} 的 12 个月内来自担保方的收入是否达到 ${amount} 待确认（SW 23A.5–23A.7）`,
-            `whether earnings from the sponsor in the 12 months to ${date} reach ${amount} is to be confirmed (SW 23A.5–23A.7)`,
+            `截至 ${date} 的 ${MONTHS} 个月内来自担保方的收入是否达到 ${amount} 待确认（SW 23A.5–23A.7）`,
+            `whether earnings from the sponsor in the ${MONTHS} months to ${date} reach ${amount} is to be confirmed (SW 23A.5–23A.7)`,
           )
         : L(
-            `截至 ${date} 的 12 个月内来自担保方的收入${earnings ? '达到' : '未达到'} ${amount}（SW 23A.5–23A.7）`,
-            `earnings from the sponsor in the 12 months to ${date} ${earnings ? 'reach' : 'do not reach'} ${amount} (SW 23A.5–23A.7)`,
+            `截至 ${date} 的 ${MONTHS} 个月内来自担保方的收入${earnings ? '达到' : '未达到'} ${amount}（SW 23A.5–23A.7）`,
+            `earnings from the sponsor in the ${MONTHS} months to ${date} ${earnings ? 'reach' : 'do not reach'} ${amount} (SW 23A.5–23A.7)`,
           ),
     );
   }
@@ -1251,16 +1266,16 @@ const notOnSkilledWorker = (L: Lang) => ({
 const beforeReform = (L: Lang, date: IsoDate) => ({
   status: 'PASS' as const,
   explanation: L(
-    `申请日 ${date} 早于 ${REFORM_FROM}，按此前的 Rules 审理，不适用 HC 791 的 5 年条件（SRC-814 Implementation）。`,
-    `The application on ${date} is before ${REFORM_FROM} and is decided under the earlier rules, so the HC 791 conditions for 5 years do not apply (SRC-814 Implementation).`,
+    `申请日 ${date} 早于 ${REFORM_FROM}，按此前的 Rules 审理，不适用 HC 791 的 ${FIVE} 年条件（SRC-814 Implementation）。`,
+    `The application on ${date} is before ${REFORM_FROM} and is decided under the earlier rules, so the HC 791 conditions for ${FIVE} years do not apply (SRC-814 Implementation).`,
   ),
 });
 
 const noFiveYearDate = (L: Lang) => ({
   status: 'FAIL' as const,
   explanation: L(
-    '按已申报的许可和行程，无法给出 5 年合格期的申请日。',
-    'The recorded permissions and travel do not support an application date for a 5-year qualifying period.',
+    `按已申报的许可和行程，无法给出 ${FIVE} 年合格期的申请日。`,
+    `The recorded permissions and travel do not support an application date for a ${FIVE}-year qualifying period.`,
   ),
 });
 
@@ -1268,9 +1283,8 @@ export const clSwFiveYear = defineRule(
   {
     id: 'CL-SW-FIVE-YEAR',
     ruleSetId: RULE_SET,
-    title: 'Skilled Worker 5 年定居的依据与薪资（HC 791）',
-    titleEn:
-      'Basis and salary for Skilled Worker settlement after 5 years (HC 791)',
+    title: `Skilled Worker ${FIVE} 年定居的依据与薪资（HC 791）`,
+    titleEn: `Basis and salary for Skilled Worker settlement after ${FIVE} years (HC 791)`,
     sources: [
       hc791('APP SW11, SW 21.1–21.4, pp16–17'),
       hc791('APP SW12, SW 23A.1–23A.7, pp17–19'),
@@ -1314,8 +1328,8 @@ export const clSwFiveYear = defineRule(
             )),
       assumptions: [
         L(
-          `${REFORM_FROM} 起递交的申请，5 年合格期只适用于 SW 23A.3 所列情形，其余为 10 年（SW 21.1）。SW 23A.1–23A.2 的担保方要求本工具未核对；going rate 按每周 ${cl.values.goingRateWeeklyHours.value} 小时的全额年薪比较。`,
-          `For applications from ${REFORM_FROM}, the 5-year qualifying period applies only in the cases in SW 23A.3, and 10 years otherwise (SW 21.1). The sponsor requirements in SW 23A.1–23A.2 are not checked; the going rate is compared as the full annual salary for a ${cl.values.goingRateWeeklyHours.value}-hour week.`,
+          `${REFORM_FROM} 起递交的申请，${FIVE} 年合格期只适用于 SW 23A.3 所列情形，其余为 ${TEN} 年（SW 21.1）。SW 23A.1–23A.2 的担保方要求本工具未核对；going rate 按每周 ${cl.values.goingRateWeeklyHours.value} 小时的全额年薪比较。`,
+          `For applications from ${REFORM_FROM}, the ${FIVE}-year qualifying period applies only in the cases in SW 23A.3, and ${TEN} years otherwise (SW 21.1). The sponsor requirements in SW 23A.1–23A.2 are not checked; the going rate is compared as the full annual salary for a ${cl.values.goingRateWeeklyHours.value}-hour week.`,
         ),
         ...(rows.includes('A')
           ? [
@@ -1383,9 +1397,8 @@ export const clSwOneOff = defineRule(
   {
     id: 'CL-SW-ONE-OFF',
     ruleSetId: RULE_SET,
-    title: 'Skilled Worker 5 年定居的一次性申请机会（HC 791）',
-    titleEn:
-      'One-off opportunity for Skilled Worker settlement after 5 years (HC 791)',
+    title: `Skilled Worker ${FIVE} 年定居的一次性申请机会（HC 791）`,
+    titleEn: `One-off opportunity for Skilled Worker settlement after ${FIVE} years (HC 791)`,
     sources: [
       hc791('APP SW10, SW 19.2(e)–(f), pp15–16'),
       hc791('APP SW11, SW 21.3, p16'),
@@ -1432,14 +1445,14 @@ export const clSwOneOff = defineRule(
         );
     const parts = [
       L(
-        `5 年合格期于 ${residence.completion} 满期，${window}；${date === ctx.simulationDate ? '申请日' : '预计申请日'} ${date} ${late ? '已过期限' : '在期限内'}`,
-        `The 5-year qualifying period completes on ${residence.completion}, and ${window}; the ${date === ctx.simulationDate ? '' : 'projected '}application on ${date} is ${late ? 'after the deadline' : 'in time'}`,
+        `${FIVE} 年合格期于 ${residence.completion} 满期，${window}；${date === ctx.simulationDate ? '申请日' : '预计申请日'} ${date} ${late ? '已过期限' : '在期限内'}`,
+        `The ${FIVE}-year qualifying period completes on ${residence.completion}, and ${window}; the ${date === ctx.simulationDate ? '' : 'projected '}application on ${date} is ${late ? 'after the deadline' : 'in time'}`,
       ),
       ...(refused === true
         ? [
             L(
-              `已有 ${REFORM_FROM} 起递交的 Skilled Worker 定居申请被拒，不能再按 5 年申请（SW 19.2(e)(i)）`,
-              `a Skilled Worker settlement application made on or after ${REFORM_FROM} has been refused, so a 5-year application is no longer possible (SW 19.2(e)(i))`,
+              `已有 ${REFORM_FROM} 起递交的 Skilled Worker 定居申请被拒，不能再按 ${FIVE} 年申请（SW 19.2(e)(i)）`,
+              `a Skilled Worker settlement application made on or after ${REFORM_FROM} has been refused, so a ${FIVE}-year application is no longer possible (SW 19.2(e)(i))`,
             ),
           ]
         : refused === undefined
@@ -1468,8 +1481,8 @@ export const clSwOneOff = defineRule(
           ? L(`若${exempt}。`, ` Unless ${exempt}.`)
           : failed
             ? L(
-                '之后可按 10 年合格期申请（SW 21.1(b)）。',
-                ' Settlement after 10 years remains possible (SW 21.1(b)).',
+                `之后可按 ${TEN} 年合格期申请（SW 21.1(b)）。`,
+                ` Settlement after ${TEN} years remains possible (SW 21.1(b)).`,
               )
             : ''),
       assumptions: [
@@ -1486,8 +1499,8 @@ export const clSwResidence10Y = defineRule(
   {
     id: 'CL-SW-RESIDENCE-10Y',
     ruleSetId: RULE_SET,
-    title: 'Skilled Worker 定居的 10 年连续合格居留（HC 791）',
-    titleEn: `${cl.values.skilledWorkerQualifyingYearsTen.value} years of continuous qualifying residence for Skilled Worker settlement (HC 791)`,
+    title: `Skilled Worker 定居的 ${TEN} 年连续合格居留（HC 791）`,
+    titleEn: `${TEN} years of continuous qualifying residence for Skilled Worker settlement (HC 791)`,
     sources: [
       hc791('APP SW11, SW 21.1(b), SW 21.4, pp16–17'),
       hc791('APP SW13, SW 24.1 heading, p19'),
@@ -1503,11 +1516,11 @@ export const clSwResidence10Y = defineRule(
       cl.values.skilledWorkerQualifyingYearsTen.value,
       [
         textFor(ctx)(
-          `${REFORM_FROM} 起递交、不适用 SW 23A.3 的申请须满 10 年（SW 21.1(b)），薪资按 SW 24.3。HC 791 只对 SW 23A.3 rows C、D 写明连续期可由哪些路线组成（SW 21.4），10 年合格期未写明；这里沿用 SW 21.4 所列路线（PD-652）。`,
-          `Applications from ${REFORM_FROM} to which SW 23A.3 does not apply need 10 years (SW 21.1(b)), with salary under SW 24.3. HC 791 states the routes that make up the continuous period only for rows C and D of SW 23A.3 (SW 21.4), not for the 10-year period; the SW 21.4 routes are used here (PD-652).`,
+          `${REFORM_FROM} 起递交、不适用 SW 23A.3 的申请须满 ${TEN} 年（SW 21.1(b)），薪资按 SW 24.3。HC 791 只对 SW 23A.3 rows C、D 写明连续期可由哪些路线组成（SW 21.4），${TEN} 年合格期未写明；这里沿用 SW 21.4 所列路线（PD-652）。`,
+          `Applications from ${REFORM_FROM} to which SW 23A.3 does not apply need ${TEN} years (SW 21.1(b)), with salary under SW 24.3. HC 791 states the routes that make up the continuous period only for rows C and D of SW 23A.3 (SW 21.4), not for the ${TEN}-year period; the SW 21.4 routes are used here (PD-652).`,
         ),
       ],
-      'SW 21.1(b)',
+      true,
     ),
 );
 

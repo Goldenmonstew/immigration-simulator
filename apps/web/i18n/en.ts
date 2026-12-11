@@ -42,15 +42,15 @@ export const en: Record<keyof typeof zhCN, string> = {
   'swFiveYear.refused':
     'Has a Skilled Worker settlement application made on or after {from} been refused?',
   'swFiveYear.refusedHint':
-    'Applications from {from} are decided under Statement of Changes HC 791: generally 10 years, with 5 years in cases such as a salary of at least £{salary}. Once a settlement application on that basis is refused, a 5-year application is no longer possible (SW 19.2(e)(i)).',
+    'Applications from {from} are decided under Statement of Changes HC 791: generally {ten} years, with {five} years in cases such as a salary of at least £{salary}. Once any Skilled Worker settlement application made on or after {from} has been refused, a {five}-year application is no longer possible (SW 19.2(e)(i)).',
   'swFiveYear.appliedBefore':
-    'Was any Skilled Worker permission in the last 5 years granted on an application made before {cutoff}?',
+    'Was any Skilled Worker permission in the last {five} years granted on an application made before {cutoff}?',
   'swFiveYear.appliedBeforeHint':
     'The transitional arrangement for care workers and Appendix Skilled Occupations Table 3a jobs needs the period to include a grant applied for before {cutoff} (SW 21.2(a)). Asked only when the permission start and Certificate of Sponsorship (CoS) dates do not settle it.',
   'swFiveYear.careEarnings':
-    'In the 12 months to the filing date of {date}, did you earn at least £{earnings} from your sponsor?',
+    'In the {months} months to the filing date of {date}, did you earn at least £{earnings} from your sponsor?',
   'swFiveYear.careEarningsHint':
-    'Count earnings as in SW 23A.5–23A.7. Unpaid absence or reduced pay for a reason in Part Suitability SUI 36.1, such as maternity or sick leave, adjusts the period under those paragraphs.',
+    'Count earnings as in SW 23A.5–23A.7. Unpaid absence or reduced pay in those {months} months for a reason in Part Suitability SUI 36.1, such as maternity or sick leave, adjusts the period under those paragraphs.',
   'swRowE.principal': 'Principal applicant’s settlement salary',
   'swRowE.retainedApplication':
     'Was this permission granted on a Tier 2 (General) application made before the route closed?',

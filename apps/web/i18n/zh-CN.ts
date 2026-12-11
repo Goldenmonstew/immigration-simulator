@@ -35,15 +35,15 @@ export const zhCN = {
   'swFiveYear.refused':
     '{from} 当日或之后递交的 Skilled Worker 定居申请是否被拒过？',
   'swFiveYear.refusedHint':
-    '{from} 起递交的申请按 Statement of Changes HC 791 审理：一般须满 10 年，薪资至少 £{salary} 等情形可按 5 年申请。按 5 年申请的定居一旦被拒，就不能再按 5 年申请（SW 19.2(e)(i)）。',
+    '{from} 起递交的申请按 Statement of Changes HC 791 审理：一般须满 {ten} 年，薪资至少 £{salary} 等情形可按 {five} 年申请。{from} 起递交的任何 Skilled Worker 定居申请被拒后，就不能再按 {five} 年申请（SW 19.2(e)(i)）。',
   'swFiveYear.appliedBefore':
-    '最近 5 年内的 Skilled Worker 许可中，是否有一段是在 {cutoff} 之前递交申请获批的？',
+    '最近 {five} 年内的 Skilled Worker 许可中，是否有一段是在 {cutoff} 之前递交申请获批的？',
   'swFiveYear.appliedBeforeHint':
     'care worker 与 Appendix Skilled Occupations Table 3a 职业的过渡安排要求合格期包含 {cutoff} 前申请获批的许可（SW 21.2(a)）。许可起始日与担保证明（CoS）签发日无法确定时才问。',
   'swFiveYear.careEarnings':
-    '截至递交日 {date} 的 12 个月里，你从担保方取得的收入是否至少 £{earnings}？',
+    '截至递交日 {date} 的 {months} 个月里，你从担保方取得的收入是否至少 £{earnings}？',
   'swFiveYear.careEarningsHint':
-    '按 SW 23A.5–23A.7 计；12 个月内因 Part Suitability SUI 36.1 所列原因（如产假、病假）无薪或减薪的，按该条调整计算期间。',
+    '按 SW 23A.5–23A.7 计；这 {months} 个月内因 Part Suitability SUI 36.1 所列原因（如产假、病假）无薪或减薪的，按该条调整计算期间。',
   'swRowE.principal': '主申请人的定居薪资',
   'swRowE.retainedApplication':
     '这段许可是否基于 Tier 2 (General) 路线关闭前递交的申请获批？',

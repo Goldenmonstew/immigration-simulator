@@ -239,6 +239,19 @@ test('the date step asks only on the applicable path and binds answers to the da
   expect(markup).toContain(`${FROM} 当日或之后递交的 Skilled Worker 定居申请`);
   expect(markup).toContain('截至递交日 2028-03-01 的 12 个月里');
   expect(markup).toContain('£50,271');
+  // review215-1: SW 19.2(e)(i) covers any refused Skilled Worker settlement
+  // application made from the reform date; the numbers come from parameters.
+  expect(markup).toContain(
+    `一般须满 10 年，薪资至少 £50,271 等情形可按 5 年申请。${FROM} 起递交的任何 Skilled Worker 定居申请被拒后`,
+  );
+  expect(markup).not.toMatch(/\{(five|ten|months|from|salary)\}/);
+  const english = renderToStaticMarkup(<DateStep form={form(careWorker())} />);
+  expect(english).toContain(
+    `Once any Skilled Worker settlement application made on or after ${FROM} has been refused, a 5-year application is no longer possible`,
+  );
+  expect(english).toContain(
+    'In the 12 months to the filing date of 2028-03-01',
+  );
 
   const dispatch = vi.fn();
   const element = SkilledWorkerFiveYearFields({
