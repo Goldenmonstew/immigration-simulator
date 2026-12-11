@@ -1574,10 +1574,11 @@ export const clSwResidence10Y = defineRule(
     ],
     pendingDetails: ['PD-652'],
   },
-  (ctx) =>
-    swResidence(
+  (ctx) => {
+    const L = textFor(ctx);
+    const result = swResidence(
       ctx,
-      cl.values.skilledWorkerQualifyingYearsTen.value,
+      TEN,
       [
         textFor(ctx)(
           `${REFORM_FROM} 起递交、不适用 SW 23A.3 的申请须满 ${TEN} 年（SW 21.1(b)），薪资按 SW 24.3。HC 791 只对 SW 23A.3 rows C、D 写明连续期可由哪些路线组成（SW 21.4），${TEN} 年合格期未写明；这里沿用 SW 21.4 所列路线（PD-652）。`,
@@ -1585,7 +1586,40 @@ export const clSwResidence10Y = defineRule(
         ),
       ],
       true,
-    ),
+    );
+    // PD-652: Skilled Worker time alone is not in doubt; other SW 21.4
+    // routes are, where counting them changes the application date.
+    const routes = skilledWorkerResidence(ctx, undefined, TEN);
+    if (!routes) return result;
+    const own = currentResidence(
+      ctx.timeline,
+      ctx.simulationDate,
+      isSkilledWorker,
+      TEN,
+      { appliesOn: isSkilledWorker },
+    );
+    if (own?.applicationDate === routes.applicationDate) return result;
+    return {
+      ...result,
+      status: 'UNKNOWN',
+      pendingDetails: ['PD-652'],
+      explanation:
+        result.explanation +
+        (own?.applicationDate
+          ? L(
+              `只计 Skilled Worker 许可时，最早于 ${own.applicationDate} 满足 ${TEN} 年。`,
+              ` Counting Skilled Worker permission only, ${TEN} years are met from ${own.applicationDate}.`,
+            )
+          : L(
+              `只计 Skilled Worker 许可时，按已申报的许可无法满 ${TEN} 年。`,
+              ` Counting Skilled Worker permission only, the recorded permissions do not reach ${TEN} years.`,
+            )) +
+        L(
+          `其他 SW 21.4 路线是否计入 ${TEN} 年合格期原文未写明，结论因此不同（PD-652）。`,
+          ` HC 791 does not say whether the other SW 21.4 routes count towards the ${TEN}-year period, and the result depends on it (PD-652).`,
+        ),
+    };
+  },
 );
 
 /**

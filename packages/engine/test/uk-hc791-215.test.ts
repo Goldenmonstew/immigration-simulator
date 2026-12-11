@@ -702,3 +702,65 @@ describe('review215-1: readings of rows A and B (PD-653, PD-654)', () => {
     },
   );
 });
+
+describe('review215-1: the 10-year period with other routes (PD-652)', () => {
+  const gt = (validFrom: string, validTo: string): ImmigrationEpisode => ({
+    route: 'GLOBAL_TALENT',
+    role: 'MAIN',
+    validFrom,
+    validTo,
+    globalTalentEndorsement: 'RESEARCH_BODY',
+  });
+
+  test.each(['zh-CN', 'en'] as const)(
+    '%s: Skilled Worker time alone is judged as before; Global Talent time that moves the date is UNKNOWN',
+    (locale) => {
+      const swOnly = current(
+        {
+          episodes: [
+            sw('2018-01-01', '2022-12-31', 45000),
+            sw('2023-01-01', '2029-12-31', 45000),
+          ],
+          skilledWorkerFiveYear: { date: '2028-01-02', refused: false },
+        },
+        '2028-01-02',
+        locale,
+      );
+      expect(rule(swOnly, 'CL-SW-RESIDENCE-10Y')).toMatchObject({
+        status: 'PASS',
+      });
+      expect(
+        rule(swOnly, 'CL-SW-RESIDENCE-10Y')?.pendingDetails,
+      ).toBeUndefined();
+      expect(swOnly).toMatchObject({
+        outcome: 'LIKELY_ELIGIBLE',
+        pathwayYears: 10,
+      });
+
+      const withTalent = current(
+        {
+          episodes: [
+            gt('2018-01-01', '2019-12-31'),
+            sw('2020-01-01', '2024-12-31', 45000),
+            sw('2025-01-01', '2030-12-31', 45000),
+          ],
+          skilledWorkerFiveYear: { date: '2028-01-02', refused: false },
+        },
+        '2028-01-02',
+        locale,
+      );
+      expect(rule(withTalent, 'CL-SW-RESIDENCE-10Y')).toMatchObject({
+        status: 'UNKNOWN',
+        pendingDetails: ['PD-652'],
+        explanation: expect.stringContaining('PD-652'),
+      });
+      // Long Residence counts the Global Talent time and decides here.
+      expect(withTalent).toMatchObject({
+        outcome: 'LIKELY_ELIGIBLE',
+        pathwayYears: 10,
+      });
+      expect(withTalent.decidedBy).toContain('CL-LR-RESIDENCE-10Y');
+      expect(withTalent.decidedBy).not.toContain('CL-SW-RESIDENCE-10Y');
+    },
+  );
+});

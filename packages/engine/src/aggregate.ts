@@ -936,6 +936,10 @@ function assessCurrentLaw(
                 SALARY_RULES.includes(r.id),
               ) ?? pick('CL-SW-SALARY', 'CL-SW-GOING-RATE')),
               ...pick('CL-ENGLISH', 'CL-KOL'),
+              // Unsettled routes in the period (PD-652) keep it open.
+              ...pick('CL-SW-RESIDENCE-10Y').filter(
+                (r) => r.status === 'UNKNOWN',
+              ),
             ],
             residence: 'CL-SW-RESIDENCE-10Y',
           },
