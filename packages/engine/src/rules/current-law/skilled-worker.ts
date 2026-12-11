@@ -1044,9 +1044,9 @@ const every3 = (
 /**
  * SW 23A.3 rows. B3 = the whole period in Table 3 jobs (SW 21.3); B3A = the
  * whole period in Table 3a jobs under the transitional arrangement
- * (SW 21.2(b)(ii)).
+ * (SW 21.2(b)(ii)); BM = row B for a period mixing the two (PD-654).
  */
-type FiveYearRow = 'A' | 'B3' | 'B3A' | 'C' | 'D';
+type FiveYearRow = 'A' | 'B3' | 'B3A' | 'BM' | 'C' | 'D';
 
 /**
  * SW 21.2–21.4 and SW 23A.3: the rows that can apply to a 5-year filing on
@@ -1106,16 +1106,31 @@ function fiveYearRows(filing: RuleContext, facts: SalaryFacts) {
   const rowA = and3(careJobs, before);
   const rowB3 = and3(allSkilledWorker, every3(period, table3));
   const rowB3a = and3(table3aJobs, before);
+  // Table 3 and Table 3a jobs in one period are literally neither SW 21.3
+  // nor SW 21.2(b)(ii) (PD-654): row B stays possible.
+  const mixed =
+    rowB3 === false &&
+    table3aJobs === false &&
+    and3(
+      allSkilledWorker,
+      every3(period, (soc) => table3(soc) || table3a(soc)),
+    ) === true;
   const rows: FiveYearRow[] = [];
   if (rowA !== false) rows.push('A');
   if (rowB3 !== false) rows.push('B3');
   if (rowB3a !== false) rows.push('B3A');
+  if (mixed) rows.push('BM');
   if (rowA !== true && rowB3 !== true && rowB3a !== true) {
     if (facts.lowerRows !== false) rows.push('C');
     if (facts.lowerRows !== true) rows.push('D');
   }
   return {
     rows,
+    mixed,
+    // The jobs of SW 21.2(b) without the SW 21.2(a) application date: rows
+    // C and D apply only if rows A and B are read to require it (PD-653).
+    afterCutoff:
+      before === false && (careJobs === true || table3aJobs === true),
     applicationUnknown:
       before === undefined && (rows.includes('A') || rows.includes('B3A')),
     asksApplied:
@@ -1135,6 +1150,10 @@ const ROW_BASIS: Record<FiveYearRow, [string, string]> = {
   B3A: [
     'row B，过渡安排下合格期全部为 Table 3a 职业（SW 21.2(b)(ii)）',
     'row B, the whole period in Table 3a jobs under the transitional arrangement (SW 21.2(b)(ii))',
+  ],
+  BM: [
+    'row B 待定，合格期混有 Table 3 与 Table 3a 职业，字面上不属 SW 21.3 或 SW 21.2(b)(ii)（PD-654）',
+    'row B to be confirmed, as the period mixes Table 3 and Table 3a jobs, literally neither SW 21.3 nor SW 21.2(b)(ii) (PD-654)',
   ],
   C: ['row C，满足 SW 4.2(b)', 'row C, meets SW 4.2(b)'],
   D: ['row D，其余情形', 'row D, all other cases'],
@@ -1187,6 +1206,7 @@ function fiveYearRow(
   if (
     row === 'B3' ||
     row === 'B3A' ||
+    row === 'BM' ||
     (row !== 'A' && inTable(nationalPayScaleOccupations.rows, socCode))
   ) {
     statuses.push('UNKNOWN');
@@ -1293,7 +1313,7 @@ export const clSwFiveYear = defineRule(
       goingRates.source,
       { srcId: 'SRC-017', locator: 'Tables 3 and 3a' },
     ],
-    pendingDetails: [],
+    pendingDetails: ['PD-653', 'PD-654'],
   },
   (ctx) => {
     const L = textFor(ctx);
@@ -1304,10 +1324,22 @@ export const clSwFiveYear = defineRule(
     if (!underEarnedSettlementRules(date)) return beforeReform(L, date);
     if (!residence?.applicationDate) return noFiveYearDate(L);
     const facts = settlementSalaryRows(filing)!;
-    const { rows, applicationUnknown } = fiveYearRows(filing, facts);
+    const { rows, applicationUnknown, mixed, afterCutoff } = fiveYearRows(
+      filing,
+      facts,
+    );
     const results = rows.map((row) => fiveYearRow(row, filing, facts, L));
-    const status = salaryStatus(results.map((r) => r.status));
     const cutoff = cl.values.skilledWorkerTransitionalApplicationsBefore.value;
+    const rowsStatus = salaryStatus(results.map((r) => r.status));
+    // PD-653: read the other way, the SW 21.2(b) jobs make rows A and B the
+    // relevant rows, which fail SW 21.2(a), so only a pass is in doubt.
+    const doubtful = afterCutoff && rowsStatus === 'PASS';
+    const status = doubtful ? 'UNKNOWN' : rowsStatus;
+    const pending = doubtful
+      ? ['PD-653']
+      : mixed && rowsStatus === 'UNKNOWN'
+        ? ['PD-654']
+        : [];
     const projected =
       date === ctx.simulationDate
         ? ''
@@ -1325,7 +1357,14 @@ export const clSwFiveYear = defineRule(
           : L(
               `职业或过渡资格未能确定，可能适用：${texts.join('；')}。`,
               `The occupation or transitional eligibility is unconfirmed. Possible rows: ${texts.join('; ')}.`,
-            )),
+            )) +
+        (afterCutoff && rowsStatus !== 'FAIL'
+          ? L(
+              `合格期为 SW 21.2(b) 所列职业，但不含 ${cutoff} 前申请获批的许可（SW 21.2(a)）。若 rows A、B 只看职业条件，它们仍是适用的行、因 SW 21.2(a) 不满足而不能按 ${FIVE} 年申请；若以 SW 21.2(a) 为前提，则按上面的 rows C、D 判断。原文两种读法结论不同（PD-653）。`,
+              ` The period is in the jobs of SW 21.2(b) but includes no grant applied for before ${cutoff} (SW 21.2(a)). If rows A and B turn on the jobs alone, they remain the relevant rows and SW 21.2(a) bars the ${FIVE}-year route; if they require SW 21.2(a), rows C and D above apply. The two readings differ here (PD-653).`,
+            )
+          : ''),
+      ...(pending.length && { pendingDetails: pending }),
       assumptions: [
         L(
           `${REFORM_FROM} 起递交的申请，${FIVE} 年合格期只适用于 SW 23A.3 所列情形，其余为 ${TEN} 年（SW 21.1）。SW 23A.1–23A.2 的担保方要求本工具未核对；going rate 按每周 ${cl.values.goingRateWeeklyHours.value} 小时的全额年薪比较。`,
@@ -1416,7 +1455,9 @@ function missesOneOffWindow(
   return (
     filing.simulationDate >
       oneOffDeadline(timeline, residence.completion).date &&
-    !fiveYearRows(filing, facts).rows.includes('B3')
+    !fiveYearRows(filing, facts).rows.some(
+      (row) => row === 'B3' || row === 'BM',
+    )
   );
 }
 
@@ -1485,9 +1526,11 @@ export const clSwOneOff = defineRule(
             ]
           : []),
     ];
+    // SW 21.3 may exempt a Table 3 period or a mixed one (PD-654).
+    const mayBeExempt = rows.includes('B3') || rows.includes('BM');
     const failed = late || refused === true;
     const status: RuleResult['status'] =
-      failed && rows.includes('B3')
+      failed && mayBeExempt
         ? 'UNKNOWN'
         : failed
           ? 'FAIL'
@@ -1498,7 +1541,7 @@ export const clSwOneOff = defineRule(
       status,
       explanation:
         L(`${parts.join('；')}。`, `${parts.join('; ')}.`) +
-        (rows.includes('B3') && failed
+        (mayBeExempt && failed
           ? L(`若${exempt}。`, ` Unless ${exempt}.`)
           : failed
             ? L(

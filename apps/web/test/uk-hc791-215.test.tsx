@@ -315,6 +315,41 @@ test.each(locales)(
   },
 );
 
+test.each(locales)(
+  'review215-1: an after-cut-off care worker on £55,000 and a mixed Table 3 / 3a period read back as UNKNOWN (%s)',
+  (locale) => {
+    const care = base('2030-07-01');
+    care.timeline.episodes = [
+      {
+        ...job('2025-07-01', '2028-06-30', 55000, '6135'),
+        sponsorshipCertificateDate: '2025-06-01',
+      },
+      job('2028-07-01', '2031-06-30', 55000, '6135'),
+    ];
+    care.timeline.skilledWorkerFiveYear = {
+      date: '2030-07-01',
+      refused: false,
+    };
+    const doubtful = readBacks(care, locale, ['CL-SW-FIVE-YEAR']);
+    expect(doubtful.rules[0]).toMatchObject({
+      status: 'UNKNOWN',
+      pendingDetails: ['PD-653'],
+    });
+    const mixed = base('2027-06-01');
+    mixed.timeline.episodes = [
+      job('2022-03-01', '2025-02-28', 35000, '6131'),
+      job('2025-03-01', '2028-02-29', 35000, '2237'),
+    ];
+    mixed.timeline.skilledWorkerFiveYear = {
+      date: '2027-06-01',
+      refused: false,
+    };
+    expect(
+      readBacks(mixed, locale, ['CL-SW-FIVE-YEAR']).rules[0],
+    ).toMatchObject({ status: 'UNKNOWN', pendingDetails: ['PD-654'] });
+  },
+);
+
 test('a moved simulation date keeps the answers with their date and asks again', () => {
   const draft = worker();
   draft.timeline.skilledWorkerFiveYear = { date: '2027-06-30', refused: false };

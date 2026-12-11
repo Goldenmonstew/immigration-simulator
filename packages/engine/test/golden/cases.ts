@@ -587,6 +587,39 @@ export const goldenCases: GoldenCase[] = [
     },
   },
   {
+    id: 'G-SW-HC791-CARE-AFTER-CUTOFF-HIGH',
+    title:
+      'Care worker (SOC 6135) whose first Skilled Worker CoS was issued on 2025-06-01, on £55,000; applies 2030-07-01 (PD-653)',
+    request: {
+      simulationDate: '2030-07-01',
+      timeline: person({
+        episodes: [
+          {
+            ...sw('2025-07-01', '2028-06-30', 55000, '6135'),
+            sponsorshipCertificateDate: '2025-06-01',
+          },
+          sw('2028-07-01', '2031-06-30', 55000, '6135'),
+        ],
+        skilledWorkerFiveYear: { date: '2030-07-01', refused: false },
+      }),
+    },
+  },
+  {
+    id: 'G-SW-HC791-MIXED-TABLE-3-3A',
+    title:
+      'Nursing assistant (Table 3a) 2022–2025, then registered nurse (Table 3), on £35,000; applies 2027-06-01 (PD-654)',
+    request: {
+      simulationDate: '2027-06-01',
+      timeline: person({
+        episodes: [
+          sw('2022-03-01', '2025-02-28', 35000, '6131'),
+          sw('2025-03-01', '2028-02-29', 35000, '2237'),
+        ],
+        skilledWorkerFiveYear: { date: '2027-06-01', refused: false },
+      }),
+    },
+  },
+  {
     id: 'G-SW-HC791-WINDOW-OPEN',
     title:
       'Skilled Worker since 2021-01-01 on £60,000; permission held on 2027-01-27 expires 2027-06-30; applies 2027-06-30',

@@ -643,3 +643,62 @@ describe('review215-1: the refusal is asked only where it is read', () => {
     });
   });
 });
+
+describe('review215-1: readings of rows A and B (PD-653, PD-654)', () => {
+  // A care worker whose first Skilled Worker CoS was issued after the cut-off.
+  const lateCare = (salary: number) => ({
+    episodes: [
+      sw('2025-07-01', '2028-06-30', salary, '6135', {
+        sponsorshipCertificateDate: '2025-06-01',
+      }),
+      sw('2028-07-01', '2031-06-30', salary, '6135'),
+    ],
+    skilledWorkerFiveYear: { date: '2030-07-01', refused: false },
+  });
+
+  test.each(['zh-CN', 'en'] as const)(
+    '%s: at £50,271 or more the two readings differ, below they agree',
+    (locale) => {
+      const high = current(lateCare(55000), '2030-07-01', locale);
+      expect(rule(high, 'CL-SW-FIVE-YEAR')).toMatchObject({
+        status: 'UNKNOWN',
+        pendingDetails: ['PD-653'],
+        explanation: expect.stringContaining('PD-653'),
+      });
+      expect(high).toMatchObject({
+        outcome: 'POTENTIALLY_ELIGIBLE',
+        pathwayYears: 5,
+      });
+      const low = current(lateCare(30000), '2030-07-01', locale);
+      expect(rule(low, 'CL-SW-FIVE-YEAR')).toMatchObject({ status: 'FAIL' });
+      expect(rule(low, 'CL-SW-FIVE-YEAR')?.pendingDetails).toBeUndefined();
+    },
+  );
+
+  // A nursing assistant (Table 3a) who became a registered nurse (Table 3).
+  const mixed = (salary: number) => ({
+    episodes: [
+      sw('2022-03-01', '2025-02-28', salary, '6131'),
+      sw('2025-03-01', '2028-02-29', salary, '2237'),
+    ],
+    skilledWorkerFiveYear: { date: '2027-06-01', refused: false },
+  });
+
+  test.each(['zh-CN', 'en'] as const)(
+    '%s: a period mixing Table 3 and Table 3a jobs is UNKNOWN, not FAIL',
+    (locale) => {
+      const a = current(mixed(35000), '2027-06-01', locale);
+      expect(rule(a, 'CL-SW-FIVE-YEAR')).toMatchObject({
+        status: 'UNKNOWN',
+        pendingDetails: ['PD-654'],
+        explanation: expect.stringContaining('PD-654'),
+      });
+      expect(a.outcome).not.toBe('LIKELY_NOT_ELIGIBLE');
+      // Below £25,000 no reading passes.
+      expect(
+        rule(current(mixed(24000), '2027-06-01', locale), 'CL-SW-FIVE-YEAR')
+          ?.status,
+      ).toBe('FAIL');
+    },
+  );
+});
