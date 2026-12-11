@@ -203,7 +203,7 @@ export const sourceUrls: Record<string, string> = {
   'SRC-083': 'https://www.boe.es/buscar/act.php?id=BOE-A-2024-24099',
   'SRC-084': 'https://www.boe.es/buscar/act.php?id=BOE-A-1889-4763',
   'SRC-085':
-    'https://administracion.gob.es/pag_Home/Tu-espacio-europeo/derechos-obligaciones/ciudadanos/residencia/obtencion-nacionalidad',
+    'https://administracion.gob.es/tu-espacio-europeo/derechos-obligaciones/ciudadanos/residencia/obtencion-nacionalidad',
   'SRC-086':
     'https://ia37rg02wpsa01.blob.core.windows.net/fek/01/2023/20230100081.pdf',
   'SRC-087':

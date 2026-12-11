@@ -1005,6 +1005,7 @@ function travelPath(
 function commitmentMet(
   pr: PrvEvidence,
   first: string | undefined,
+  granted: string | undefined,
   on: string,
   counts: CommitmentCounts | undefined,
   legacyDaysMet?: boolean,
@@ -1014,6 +1015,15 @@ function commitmentMet(
     nzWindowMatches(pr[nzPrvWindowEnds[key]], on, answeredOn)
       ? pr[key]
       : undefined;
+  // RV2.5 Note: RV2.5.10 and RV2.5.15 are suspended for applications made
+  // from this date (decided under the instructions then applicable, SRC-071
+  // s72(1)). RV2.5.10(a)(ii) and RV2.5.15(a) also need a resident visa
+  // approved before the earlier date.
+  const available = on < p.commitmentSuspendedFrom.value;
+  const approvedInTime =
+    granted === undefined
+      ? undefined
+      : granted < p.commitmentApprovedBefore.value;
   const ordinary =
     legacyDaysMet ??
     all(
@@ -1030,14 +1040,18 @@ function commitmentMet(
           not(inWindow('treatyResidentElsewhere')),
         );
       case 'legacy-investment':
-        return pr.oldBusinessInvestorConditionsMet;
+        return all(available, pr.oldBusinessInvestorConditionsMet);
       case 'investment':
         return all(
+          available,
+          approvedInTime,
           atLeast(pr.qualifyingNzInvestmentNzd, commitment.investmentNzd),
           atLeast(pr.investmentMonthsAfterGrant, commitment.investmentMonths),
         );
       case 'business':
         return all(
+          available,
+          approvedInTime,
           any(
             pr.businessFoundedOrPurchased,
             atLeast(pr.businessSharePercent, commitment.businessSharePercent),
@@ -1076,6 +1090,56 @@ function commitmentMet(
     }
   });
   return any(ordinary, ...(alternatives ?? [undefined]));
+}
+
+// How the result reads RV2.5.10 and RV2.5.15 where the instructions leave
+// the case open, for an application made on `on`: stated in the assumptions
+// and listed as pending details of NZ-P2-2 when a claimed commitment depends
+// on it.
+function commitmentReadings(
+  ctx: NzContext,
+  pr: PrvEvidence,
+  on = ctx.date,
+): { pd: string; text: string }[] {
+  const claimed = (...methods: Commitment[]) =>
+    methods.some((method) => pr.otherCommitments?.includes(method));
+  const suspended = p.commitmentSuspendedFrom.value;
+  const notes: { pd: string; text: string }[] = [];
+  if (claimed('investment', 'legacy-investment', 'business') && on < suspended)
+    notes.push({
+      pd: 'PD-660',
+      text: ctx.L(
+        `投资与经营方式按递交时适用的条文判断（SRC-071 s72(1)）：${suspended} 前递交的申请按暂停前的条文核对。递交时适用的 RV2.5 本身已写明这两种方式自 ${suspended} 起暂停，原文没有直说此前递交、该日及以后才决定的申请能否仍用投资或经营方式（PD-660）。`,
+        `Investment and business are assessed under the instructions in force when the application is made (SRC-071 s72(1)): an application made before ${suspended} is checked against the instructions before the suspension. The RV2.5 in force at that time already says both routes are suspended from ${suspended}, and it does not say expressly whether an application made earlier but decided on or after that date can still rely on investment or a business (PD-660).`,
+      ),
+    });
+  // The approval date only matters while the routes are open.
+  if (claimed('investment', 'business') && on < suspended)
+    notes.push({
+      pd: 'PD-661',
+      text: ctx.L(
+        '新投资方式与经营的获批日界限按问卷「居民签证（Resident Visa）」一项填写的获批日期判断。持有过多张居民签证，或签证的批准（approved）与签发（granted）不在同一天时，原文没有说明以哪一天为准（PD-661）。',
+        'The approval date limit for the newer investment route and business uses the date granted entered under Resident visa in the questionnaire. The instructions do not say which date applies if you have held more than one resident visa, or if a visa was approved and granted on different days (PD-661).',
+      ),
+    });
+  return notes;
+}
+
+// The readings' pending details on NZ-P2-2, whatever its status.
+function withCommitmentReadings(
+  check: CountryCheck,
+  readings: { pd: string }[],
+): CountryCheck {
+  if (!readings.length) return check;
+  return {
+    ...check,
+    pendingDetails: [
+      ...new Set([
+        ...(check.pendingDetails ?? []),
+        ...readings.map(({ pd }) => pd),
+      ]),
+    ],
+  };
 }
 
 function attachedConditions(
@@ -1344,28 +1408,34 @@ function prvPath(
           ? counts.map((days) => days ?? ctx.L('待确认', 'unknown')).join(', ')
           : undefined);
       checks.push(
-        ctx.check(
-          'NZ-P2-2',
-          '对新西兰的五种承诺证明',
-          'Five ways to show commitment',
-          commitmentMet(
-            pr,
-            australian === undefined ? r.first : australian?.first,
-            ctx.date,
-            counts,
-            australian === undefined ? legacyDaysMet : undefined,
-            answeredOn,
+        withCommitmentReadings(
+          ctx.check(
+            'NZ-P2-2',
+            '对新西兰的五种承诺证明',
+            'Five ways to show commitment',
+            commitmentMet(
+              pr,
+              australian === undefined ? r.first : australian?.first,
+              ctx.time.residentVisa?.granted,
+              ctx.date,
+              counts,
+              australian === undefined ? legacyDaysMet : undefined,
+              answeredOn,
+            ),
+            [
+              ...ref('SRC-072', 'RV2.5.1–RV2.5.20; RV1.15.5, RV1.15.10'),
+              ...p.commitmentApprovedBefore.sources,
+              ...p.commitmentSuspendedFrom.sources,
+              ...ref('SRC-247', 'Becoming a New Zealand tax resident'),
+              ...(australian === undefined ? [] : ref('SRC-679', 'RV1.15.5')),
+            ],
+            `两个区间各需 ${time.prvPortionDays.value} 天（${details ?? '待填写'}）。${australian === undefined ? '' : '可合计各张居民签证下已核实的实际在境日。'}未达时可选择税务居民、投资、经营或安家，以 IRD 证明、合规投资、认证账目或家庭及工作证据核对。新投资方式（RV2.5.10(a)(ii)）和经营（RV2.5.15）只适用于 ${p.commitmentApprovedBefore.value} 前获批居民签证的人；${p.commitmentSuspendedFrom.value} 起递交的申请不能再用投资（含旧商业投资类别）或经营方式，此前递交的按递交时的条文审理。`,
+            `Each portion needs ${time.prvPortionDays.value} resident days (${details ?? 'unknown'}). ${australian === undefined ? '' : 'Verified days physically in New Zealand as a resident can count across visas. '}Alternative evidence is confirmed tax residence, qualifying investment, certified business accounts, or family and work/home records. The newer investment route (RV2.5.10(a)(ii)) and business (RV2.5.15) count only if your resident visa was approved before ${p.commitmentApprovedBefore.value}. Applications made on or after ${p.commitmentSuspendedFrom.value} can no longer rely on investment (including the former Business Investor category) or a business; earlier applications are decided under the instructions in force when they were made.`,
+            australian !== undefined && (!counts || counts.includes(undefined))
+              ? 'PD-546'
+              : 'PD-222',
           ),
-          [
-            ...ref('SRC-072', 'RV2.5.1–RV2.5.20; RV1.15.5, RV1.15.10'),
-            ...ref('SRC-247', 'Becoming a New Zealand tax resident'),
-            ...(australian === undefined ? [] : ref('SRC-679', 'RV1.15.5')),
-          ],
-          `两个区间各需 ${time.prvPortionDays.value} 天（${details ?? '待填写'}）。${australian === undefined ? '' : '可合计各张居民签证下已核实的实际在境日。'}未达时可选择税务居民、投资、经营或安家，以 IRD 证明、合规投资、认证账目或家庭及工作证据核对。`,
-          `Each portion needs ${time.prvPortionDays.value} resident days (${details ?? 'unknown'}). ${australian === undefined ? '' : 'Verified days physically in New Zealand as a resident can count across visas. '}Alternative evidence is confirmed tax residence, qualifying investment, certified business accounts, or family and work/home records.`,
-          australian !== undefined && (!counts || counts.includes(undefined))
-            ? 'PD-546'
-            : 'PD-222',
+          commitmentReadings(ctx, pr),
         ),
       );
     }
@@ -1446,6 +1516,12 @@ function prvPath(
   return {
     ...path,
     ...(path.status === 'MET' ? { earliestDate: ctx.date } : {}),
+    assumptions: [
+      ...path.assumptions,
+      ...(checks.some((check) => check.id === 'NZ-P2-2')
+        ? commitmentReadings(ctx, pr).map(({ text }) => text)
+        : []),
+    ],
   };
 }
 
@@ -1528,8 +1604,8 @@ function jointPrvPath(
   principal: CountryPathway,
 ): CountryPathway {
   if (principal.status === 'NOT_APPLICABLE') return principal;
-  const members = (ctx.answers.dependants ?? []).filter(
-    (person) => nzJointPrvIncludesMember(person.relation),
+  const members = (ctx.answers.dependants ?? []).filter((person) =>
+    nzJointPrvIncludesMember(person.relation),
   );
   const filing = ctx.residenceFilingChecks('permanent');
 
@@ -1584,13 +1660,47 @@ function jointPrvPath(
         }
       : check;
   });
-  const joint = ctx.path(
+  const jointPath = ctx.path(
     principal.id,
     '永久居民签证',
     'Permanent Resident Visa',
     [...principal.checks, ...filing, ...memberChecks],
     ['NZ-P2-7'],
   );
+  // Keep how the principal's claimed commitments were read in every outcome.
+  const prv = resident.prv ?? {};
+  const readings = principal.checks.some((check) => check.id === 'NZ-P2-2')
+    ? commitmentReadings(ctx, prv)
+    : [];
+  const joint = {
+    ...jointPath,
+    assumptions: [
+      ...jointPath.assumptions,
+      ...readings.map(({ text }) => text),
+    ],
+  };
+  // A joint application made on a projected date from the suspension on is
+  // not read as an earlier filing: drop those readings and their details.
+  const filedOn = (path: CountryPathway, on: string): CountryPathway => {
+    if (!readings.length || commitmentReadings(ctx, prv, on).length)
+      return path;
+    const texts = readings.map(({ text }) => text);
+    const pds = readings.map(({ pd }) => pd);
+    const without = (list?: string[]) => {
+      const kept = list?.filter((pd) => !pds.includes(pd));
+      return kept?.length ? kept : undefined;
+    };
+    return {
+      ...path,
+      assumptions: path.assumptions.filter((text) => !texts.includes(text)),
+      checks: path.checks.map((check) =>
+        check.id === 'NZ-P2-2'
+          ? { ...check, pendingDetails: without(check.pendingDetails) }
+          : check,
+      ),
+      pendingDetails: without(path.pendingDetails) ?? [],
+    };
+  };
   const results = [principal, ...individual];
   if (
     filing.some((condition) => condition.status === 'NOT_MET') ||
@@ -1641,6 +1751,40 @@ function jointPrvPath(
             c.status === 'NOT_MET',
         ),
     );
+    // RV2.5 Note: the principal shows commitment only through routes that
+    // cannot be used for an application made on the projected date.
+    const suspendable = (method: Commitment) =>
+      method === 'investment' ||
+      method === 'legacy-investment' ||
+      method === 'business';
+    const commitment = (path: CountryPathway) =>
+      path.checks.find((check) => check.id === 'NZ-P2-2')?.status;
+    const suspendedOnly =
+      !agedOut &&
+      !pastGrace &&
+      date >= p.commitmentSuspendedFrom.value &&
+      !!prv.otherCommitments?.some(suspendable) &&
+      commitment(principal) === 'MET' &&
+      // ...and the projection fails on it: reassessed on the projected date
+      // the principal's commitment is not met either.
+      !!projected[0] &&
+      commitment(projected[0]) !== 'MET' &&
+      commitment(
+        assessPrv(
+          ctx,
+          {
+            ...resident,
+            prv: {
+              ...prv,
+              otherCommitments: prv.otherCommitments!.filter(
+                (method) => !suspendable(method),
+              ),
+            },
+          },
+          true,
+        ),
+      ) !== 'MET';
+    const suspended = p.commitmentSuspendedFrom.value;
     const forecast = ctx.check(
       'NZ-P2-JOINT-DATE',
       '预测日的同表申请资格',
@@ -1649,42 +1793,53 @@ function jointPrvPath(
       [
         ...ref('SRC-230', 'R2.1.30–35'),
         ...ref('SRC-072', 'RV1.20, RV2.5, RV2.10'),
+        ...(suspendedOnly ? p.commitmentSuspendedFrom.sources : []),
       ],
       agedOut
         ? `到 ${date}，已有子女不符合该年龄段的随行条件。`
         : pastGrace
           ? `到 ${date}，先达标的申请人已超过签证失效宽限期。`
-          : `根据所填资料，无法确认所有申请人在 ${date} 同时满足永居条件。`,
+          : suspendedOnly
+            ? `到 ${date}，主申请人只靠投资（含旧商业投资类别）或经营方式表明对新西兰的承诺，这些方式在 ${suspended} 起递交的申请中不能再用，所以无法确认所有申请人在该日同时满足永居条件。`
+            : `根据所填资料，无法确认所有申请人在 ${date} 同时满足永居条件。`,
       agedOut
         ? `By ${date}, a child no longer meets the inclusion requirements for their age.`
         : pastGrace
           ? `By ${date}, an applicant who qualified earlier is outside the visa expiry grace period.`
-          : `The evidence does not establish that all applicants qualify together on ${date}.`,
+          : suspendedOnly
+            ? `By ${date}, the principal applicant shows commitment only through investment (including the former Business Investor category) or a business, which cannot be used for applications made on or after ${suspended}, so it cannot be established that all applicants qualify together on that date.`
+            : `The evidence does not establish that all applicants qualify together on ${date}.`,
       'PD-222',
     );
-    return {
-      ...joint,
-      checks: [...joint.checks, forecast],
-      decidedBy: [...(joint.decidedBy ?? []), forecast.id],
-      pendingDetails: [
-        ...new Set([
-          ...(joint.pendingDetails ?? []),
-          ...(forecast.pendingDetails ?? []),
-        ]),
-      ],
-      summary: forecast.explanation,
-      status: forecast.status,
-      earliestDate: undefined,
-    };
+    return filedOn(
+      {
+        ...joint,
+        checks: [...joint.checks, forecast],
+        decidedBy: [...(joint.decidedBy ?? []), forecast.id],
+        pendingDetails: [
+          ...new Set([
+            ...(joint.pendingDetails ?? []),
+            ...(forecast.pendingDetails ?? []),
+          ]),
+        ],
+        summary: forecast.explanation,
+        status: forecast.status,
+        earliestDate: undefined,
+      },
+      date,
+    );
   }
-  return {
-    ...joint,
-    status: 'FUTURE',
-    earliestDate: date,
-    assumptions: [
-      ...new Set(results.flatMap((result) => result?.assumptions ?? [])),
-    ],
-  };
+  return filedOn(
+    {
+      ...joint,
+      status: 'FUTURE',
+      earliestDate: date,
+      assumptions: [
+        ...new Set(results.flatMap((result) => result?.assumptions ?? [])),
+      ],
+    },
+    date,
+  );
 }
 
 // The s9A conviction bars and a protection order against the applicant are

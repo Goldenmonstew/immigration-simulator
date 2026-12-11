@@ -986,6 +986,108 @@ test('review120-4: the imi.gov.my clock rule only blanks a real weekday, date an
       url,
     ),
   ).toBe('markup-only');
+  // Task 216: the Malay pages print Malay month names.
+  expect(
+    status(
+      clock('Selasa : Disember 01, 2026 - 3.37 pm'),
+      clock('Jumaat : Disember 11, 2026 - 3.27 pm'),
+      url,
+    ),
+  ).toBe('markup-only');
+  expect(
+    status(
+      clock('Isnin : Mac 02, 2026 - 9.05 am'),
+      clock('Khamis : Ogos 20, 2026 - 11.40 am'),
+      url,
+    ),
+  ).toBe('markup-only');
+  expect(
+    status(
+      clock('Jumaat : Disember 11, 2026 - 3.27 pm'),
+      clock('Jumaat : Notis 11, 2026 - 3.27 pm'),
+      url,
+    ),
+  ).toBe('changed');
+});
+
+test('task 216: the USCIS Policy Manual "Current as of" date is a rendered date', () => {
+  const chapter = (label, date, rule = 'Rule') =>
+    page(
+      `<div class="current-date"><span class="current-date__label">${label}</span><span class="current-date__value"> ${date}</span></div><p>${rule}</p>`,
+    );
+  const url = 'https://www.uscis.gov/policy-manual/volume-12-part-d-chapter-3';
+  expect(
+    status(
+      chapter('Current as of', 'November 20, 2026'),
+      chapter('Current as of', 'December 09, 2026'),
+      url,
+    ),
+  ).toBe('markup-only');
+  // The label, the rest of the page and other sites still count.
+  for (const [before, after, at] of [
+    [
+      chapter('Current as of', 'November 20, 2026'),
+      chapter('Archived as of', 'November 20, 2026'),
+      url,
+    ],
+    [
+      chapter('Current as of', 'November 20, 2026'),
+      chapter('Current as of', 'December 09, 2026', 'Changed rule'),
+      url,
+    ],
+    [
+      page('<p>Effective November 20, 2026</p>'),
+      page('<p>Effective December 09, 2026</p>'),
+      url,
+    ],
+    [
+      chapter('Current as of', 'November 20, 2026'),
+      chapter('Current as of', 'December 09, 2026'),
+      'https://example.gov/x',
+    ],
+  ])
+    expect(status(before, after, at)).toBe('changed');
+});
+
+test('task 216: the irishstatutebook.ie "Updated to" line is a rendered date', () => {
+  const lead = (inner) =>
+    `<div class="outline-lead"><h3 class="post2006"><b>${inner}</b></h3></div>`;
+  const updated = (date, act, si) =>
+    lead(
+      `<span>Updated to ${date}</span><span>(Act No. ${act} of 2026 and S.I. No. ${si} of 2026)</span>`,
+    );
+  const title = (number) =>
+    lead(
+      `<span>Employment Permits Act 2024</span><span>No. ${number} of 2024</span>`,
+    );
+  const url = 'https://www.irishstatutebook.ie/eli/isbc/2024_17.html';
+  expect(
+    status(
+      page(updated('27 November 2026', 38, 601) + title(17)),
+      page(updated('7 December 2026', 38, 637) + title(17)),
+      url,
+    ),
+  ).toBe('markup-only');
+  for (const [before, after, at] of [
+    // An Act's own title and number in another div.outline-lead.
+    [
+      page(updated('27 November 2026', 38, 601) + title(17)),
+      page(updated('27 November 2026', 38, 601) + title(18)),
+      url,
+    ],
+    // The same wording outside div.outline-lead.
+    [
+      page('<p>Updated to 27 November 2026</p>'),
+      page('<p>Updated to 7 December 2026</p>'),
+      url,
+    ],
+    [
+      page(updated('27 November 2026', 38, 601)),
+      page(updated('7 December 2026', 38, 637)),
+      'https://example.gov/x',
+    ],
+  ])
+    expect(status(before, after, at)).toBe('changed');
 });
 
 test('review120-4: entities are decoded once; &amp;euro; is not €', () => {
