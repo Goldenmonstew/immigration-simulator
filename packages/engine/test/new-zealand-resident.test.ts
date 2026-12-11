@@ -1320,8 +1320,15 @@ describe('permanent residence', () => {
 
     it('states both dates in Chinese and English', () => {
       const zh = check(prv(invest, at('2027-05-29', '2026-11-30')), 'NZ-P2-2');
-      expect(zh.explanation).toContain('2026-11-30 前获批居民签证');
-      expect(zh.explanation).toContain('2027-05-30 起递交的申请不能再用');
+      // The approval date limits only the newer investment route and
+      // business, not the former Business Investor category (RV2.5.10(a)(i)).
+      expect(zh.explanation).toContain(
+        '新投资方式（RV2.5.10(a)(ii)）和经营（RV2.5.15）只适用于 2026-11-30 前获批居民签证的人',
+      );
+      expect(zh.explanation).toContain(
+        '2027-05-30 起递交的申请不能再用投资（含旧商业投资类别）或经营方式',
+      );
+      expect(zh.explanation).not.toContain('投资和经营只适用于');
       expect(zh.sources).toEqual(
         expect.arrayContaining([
           { srcId: 'SRC-072', locator: 'RV2.5.10(a)(ii); RV2.5.15(a)' },
@@ -1336,15 +1343,21 @@ describe('permanent residence', () => {
         prv(invest, { ...at('2027-05-29', '2026-11-30'), locale: 'en' }),
         'NZ-P2-2',
       );
-      expect(en.explanation).toContain('approved before 2026-11-30');
-      expect(en.explanation).toContain('made on or after 2027-05-30');
+      expect(en.explanation).toContain(
+        'The newer investment route (RV2.5.10(a)(ii)) and business (RV2.5.15) count only if your resident visa was approved before 2026-11-30',
+      );
+      expect(en.explanation).toContain(
+        'made on or after 2027-05-30 can no longer rely on investment (including the former Business Investor category)',
+      );
       const pilot = (locale: 'zh-CN' | 'en') =>
         evaluateNewZealand({ ...base, locale } as NzRequest)
           .pathways.find((p) => p.id === 'NZ-PRV')!
           .notChecked.join(' ');
-      expect(pilot('zh-CN')).toContain('2026-11-30 前获批居民签证');
+      expect(pilot('zh-CN')).toContain(
+        '新投资方式 RV2.5.10(a)(ii) 和经营 RV2.5.15 只适用于 2026-11-30 前获批居民签证的人，2027-05-30 起递交的申请不能再用投资或经营',
+      );
       expect(pilot('en')).toContain(
-        'not for applications made on or after 2027-05-30',
+        'the newer investment route RV2.5.10(a)(ii) and business RV2.5.15 only for resident visas approved before 2026-11-30, and no investment or business for applications made on or after 2027-05-30',
       );
     });
   });

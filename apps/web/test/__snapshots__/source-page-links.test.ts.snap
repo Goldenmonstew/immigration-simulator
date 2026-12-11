@@ -298,16 +298,16 @@ exports[`baseline my / source link targets 1`] = `
 exports[`baseline nz / old draft and share assessment / nz 1`] = `
 {
   "legacyComparison": {
-    "en": "43538f5b9945a62dc47827a06c44dbb0fdf2945c71eae089a6b8e27088ff2ce4",
-    "zh-CN": "b712024ccb32e4d28ebf84cb0797e3aba0134de0e2751921d5f609b55f8c99be",
+    "en": "188c3ddbf89e6af1639031fcc5602e150a2b2f86e1c0775d3ec007559b393d27",
+    "zh-CN": "29bc6f8050e4f389923808988cdae557c74157398a41e87ab41ca0e72063fd59",
   },
   "saved": {
-    "en": "43538f5b9945a62dc47827a06c44dbb0fdf2945c71eae089a6b8e27088ff2ce4",
-    "zh-CN": "b712024ccb32e4d28ebf84cb0797e3aba0134de0e2751921d5f609b55f8c99be",
+    "en": "188c3ddbf89e6af1639031fcc5602e150a2b2f86e1c0775d3ec007559b393d27",
+    "zh-CN": "29bc6f8050e4f389923808988cdae557c74157398a41e87ab41ca0e72063fd59",
   },
   "shared": {
-    "en": "43538f5b9945a62dc47827a06c44dbb0fdf2945c71eae089a6b8e27088ff2ce4",
-    "zh-CN": "b712024ccb32e4d28ebf84cb0797e3aba0134de0e2751921d5f609b55f8c99be",
+    "en": "188c3ddbf89e6af1639031fcc5602e150a2b2f86e1c0775d3ec007559b393d27",
+    "zh-CN": "29bc6f8050e4f389923808988cdae557c74157398a41e87ab41ca0e72063fd59",
   },
 }
 `;

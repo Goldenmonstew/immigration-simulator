@@ -2450,8 +2450,8 @@ describe('task 216: investment and business commitments after RV2.5 effective 30
           expect(check.status).toBe(expected);
           expect(check.explanation).toContain(
             locale === 'en'
-              ? 'approved before 2026-11-30'
-              : '2026-11-30 前获批居民签证',
+              ? 'The newer investment route (RV2.5.10(a)(ii)) and business (RV2.5.15) count only if your resident visa was approved before 2026-11-30'
+              : '新投资方式（RV2.5.10(a)(ii)）和经营（RV2.5.15）只适用于 2026-11-30 前获批居民签证的人',
           );
           expect(check.explanation).toContain(
             locale === 'en'
