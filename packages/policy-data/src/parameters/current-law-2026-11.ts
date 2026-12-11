@@ -239,11 +239,15 @@ export const currentLaw2026_11 = {
         { srcId: 'SRC-815', locator: '§5.7, p3' },
       ],
     },
-    // SW 21.2(b)(i): SOC 2020 codes of the care worker last granted
-    // permission (the SOC 2010 codes 6145 and 6146 cannot be entered).
-    skilledWorkerTransitionalCareOccupations: {
+    // SOC 2020 care worker codes: the last granted permission under
+    // SW 21.2(b)(i) and the jobs SW 11.2 keeps under SW 6.1B (the SOC 2010
+    // codes 6145 and 6146 cannot be entered).
+    skilledWorkerCareOccupations: {
       value: ['6135', '6136'],
-      sources: [{ srcId: 'SRC-814', locator: 'APP SW11, SW 21.2(b)(i), p16' }],
+      sources: [
+        { srcId: 'SRC-814', locator: 'APP SW11, SW 21.2(b)(i), p16' },
+        { srcId: 'SRC-814', locator: 'APP SW9, SW 11.2, p15' },
+      ],
     },
     // SW 19.2(e)(ii)(1): days after completing the 5-year period.
     skilledWorkerOneOffWindowDays: {
@@ -354,9 +358,33 @@ export const currentLaw2026_11 = {
         { srcId: 'SRC-060', locator: 'Implementation' },
       ],
     },
+    // HC 791 replaced 4 April 2030 for applications from 2027-01-27; every
+    // earlier application was before either date.
     skilledWorkerPre2024ApplicationsBefore: {
-      value: '2030-04-04',
-      sources: [{ srcId: 'SRC-004', locator: 'SW 4.2(b)(ii)' }],
+      value: '2035-04-04',
+      sources: [
+        { srcId: 'SRC-004', locator: 'SW 4.2(b)(ii)' },
+        { srcId: 'SRC-814', locator: 'APP SW2, SW 4.2(b)(ii), p13' },
+        { srcId: 'SRC-814', locator: 'APP SO1, Table 2a, p20' },
+        { srcId: 'SRC-814', locator: 'Implementation, p6' },
+      ],
+    },
+    // HC 791 deletes Appendix Immigration Salary List. For a CoS issued from
+    // this date, SW 11.1 counts a job that was on the list when the previous
+    // grant was sponsored on it, and SW 11.2 a care worker job meeting
+    // SW 6.1B; SW 24.3 rows B and D refer to both.
+    skilledWorkerIslDeletedFrom: {
+      value: '2027-01-01',
+      sources: [
+        { srcId: 'SRC-814', locator: 'Implementation, p5' },
+        { srcId: 'SRC-814', locator: 'APP SW9, SW 11.1–11.2, p15' },
+        {
+          srcId: 'SRC-814',
+          locator: 'APP SW14–SW15, SW 24.3 rows B and D, pp19–20',
+        },
+        { srcId: 'SRC-814', locator: 'APP ISL1, p21' },
+        { srcId: 'SRC-815', locator: '§5.22–5.24, pp5–6; §6.6, p10' },
+      ],
     },
     // Tables 1a, 2aa and 3a of Appendix Skilled Occupations only apply to
     // those granted Skilled Worker permission under the rules before this

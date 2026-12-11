@@ -362,8 +362,8 @@ exports[`baseline uk / old draft and share assessment / uk 1`] = `
 
 exports[`baseline uk / source link targets 1`] = `
 {
-  "count": 309,
-  "sha256": "1196052b43de9b04fe6399bd1b4841d6e5225a0f5c4656f285d9f09c72ba7983",
+  "count": 319,
+  "sha256": "5480ef4163030dc0333ac76a28e521823eb2f05ff38397647f1ba0038fb44dd4",
 }
 `;
 

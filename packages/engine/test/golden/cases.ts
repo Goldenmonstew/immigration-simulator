@@ -61,6 +61,20 @@ const swFiveYears = person({
   incomeYears: years(2021, 2025, 52000),
 });
 
+/** Skilled Worker since 2024-01-15 on £41,000 (SOC 2134), renewed to 2036. */
+const pre2024Ten = (date: string) =>
+  person({
+    dateOfBirth: '1996-03-02',
+    nationality: 'CHN',
+    episodes: [
+      sw('2024-01-15', '2027-01-14', 41000, '2134'),
+      sw('2027-01-15', '2030-01-14', 41000, '2134'),
+      sw('2030-01-15', '2033-01-14', 41000, '2134'),
+      sw('2033-01-15', '2036-01-14', 41000, '2134'),
+    ],
+    skilledWorkerFiveYear: { date, refused: false },
+  });
+
 /** A Skilled Worker completing 5 years on 2027-01-26 (task 215). */
 const hc791Worker = (salary: number) =>
   person({
@@ -167,7 +181,7 @@ export const goldenCases: GoldenCase[] = [
   {
     id: 'G-SW-PRE-2024-SALARY-AFTER-CUTOFF',
     title:
-      'Same Skilled Worker on £41,000, applies 2030-04-04 (the day the old-salary window closes)',
+      'Same Skilled Worker on £41,000, applies 2030-04-04 (the old-salary deadline before HC 791 moved it to 2035-04-04)',
     request: {
       simulationDate: '2030-04-04',
       timeline: person({
@@ -180,6 +194,24 @@ export const goldenCases: GoldenCase[] = [
         ],
         incomeYears: years(2024, 2029, 41000),
       }),
+    },
+  },
+  {
+    id: 'G-SW-PRE-2024-SALARY-2035-DAY-BEFORE',
+    title:
+      'Same Skilled Worker on £41,000 with 10 years, applies 2035-04-03 (the day before the HC 791 deadline)',
+    request: {
+      simulationDate: '2035-04-03',
+      timeline: pre2024Ten('2035-04-03'),
+    },
+  },
+  {
+    id: 'G-SW-PRE-2024-SALARY-2035',
+    title:
+      'Same Skilled Worker on £41,000 with 10 years, applies 2035-04-04 (the HC 791 deadline)',
+    request: {
+      simulationDate: '2035-04-04',
+      timeline: pre2024Ten('2035-04-04'),
     },
   },
   {

@@ -497,3 +497,64 @@ describe('questions and sharing', () => {
     expect(activeSkilledWorkerFiveYear(facts, '2026-12-11')).toBeUndefined();
   });
 });
+
+describe('Immigration Salary List deleted from 2027-01-01 (APP SW9, SW14–SW15, ISL1)', () => {
+  test('a care worker job still counts for SW 24.3 rows B and D after its list entry (SW 11.2)', () => {
+    const care = (cos: string) =>
+      current(
+        {
+          episodes: [
+            sw('2022-09-01', '2025-08-31', 26000, '6135', {
+              sponsorshipCertificateDate: '2022-08-01',
+            }),
+            sw('2025-09-01', '2028-08-31', 26000, '6135'),
+            sw('2028-09-01', '2031-08-31', 26000, '6135', {
+              sponsorshipCertificateDate: cos,
+            }),
+          ],
+          skilledWorkerFiveYear: { date: '2029-01-01', refused: false },
+        },
+        '2029-01-01',
+        'en',
+      );
+    expect(rule(care('2028-08-01'), 'CL-SW-SALARY')).toMatchObject({
+      status: 'PASS',
+      explanation: expect.stringContaining('row D: £25,000'),
+    });
+  });
+
+  test.each(['zh-CN', 'en'] as const)(
+    '%s: a listed job continued with a CoS from 2027-01-01 counts when the previous grant was on the list (SW 11.1)',
+    (locale) => {
+      const before = sw('2024-06-01', '2027-01-14', 41000, '2112', {
+        sponsorshipCertificateDate: '2024-05-01',
+      });
+      const after = (previous: ImmigrationEpisode) =>
+        current(
+          {
+            episodes: [
+              previous,
+              sw('2027-01-15', '2030-01-14', 41000, '2112', {
+                sponsorshipCertificateDate: '2027-01-10',
+              }),
+            ],
+          },
+          '2027-01-20',
+          locale,
+        );
+      expect(rule(after(before), 'CL-SW-SALARY')?.explanation).toContain(
+        'row B',
+      );
+      const unknown = after({
+        ...before,
+        socCode: '2111',
+        sponsorshipCertificateDate: undefined,
+      });
+      expect(rule(unknown, 'CL-SW-SALARY')?.assumptions?.join('')).toContain(
+        locale === 'en'
+          ? 'after HC 791 deleted Appendix Immigration Salary List'
+          : 'HC 791 已删除 Appendix Immigration Salary List',
+      );
+    },
+  );
+});
