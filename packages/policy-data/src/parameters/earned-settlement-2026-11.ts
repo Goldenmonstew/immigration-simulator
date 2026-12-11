@@ -4,7 +4,7 @@ import type { ParameterSet } from '../types';
 // are physical PDF pages. Not in force.
 export const earnedSettlement2026_11 = {
   ruleSetId: 'earned-settlement-2026-11',
-  asOf: '2026-11-04',
+  asOf: '2026-12-11',
   values: {
     // Breaches and criminality count from this age (p12, p13); younger
     // applicants are exempt from earnings, English and Life in the UK (p15, p21).

@@ -2,7 +2,7 @@
 
 exports[`CL-FAMILY-CHILD-TEN-YEAR default-locale output is unchanged 1`] = `
 "{
-  "policyAsOf": "2026-11-04",
+  "policyAsOf": "2026-12-11",
   "byRuleSet": {
     "current-law-2026-11": {
       "outcome": "LIKELY_ELIGIBLE",
@@ -586,7 +586,7 @@ exports[`CL-FAMILY-CHILD-TEN-YEAR default-locale output is unchanged 1`] = `
 
 exports[`CL-FAMILY-FIVE-YEAR-ADULT-CHILD-ENGLISH default-locale output is unchanged 1`] = `
 "{
-  "policyAsOf": "2026-11-04",
+  "policyAsOf": "2026-12-11",
   "byRuleSet": {
     "current-law-2026-11": {
       "outcome": "INSUFFICIENT_INFORMATION",
@@ -1159,7 +1159,7 @@ exports[`CL-FAMILY-FIVE-YEAR-ADULT-CHILD-ENGLISH default-locale output is unchan
 
 exports[`CL-FAMILY-FIVE-YEAR-CHILD-PROJECTED default-locale output is unchanged 1`] = `
 "{
-  "policyAsOf": "2026-11-04",
+  "policyAsOf": "2026-12-11",
   "byRuleSet": {
     "current-law-2026-11": {
       "outcome": "LIKELY_NOT_ELIGIBLE",
@@ -1748,7 +1748,7 @@ exports[`CL-FAMILY-FIVE-YEAR-CHILD-PROJECTED default-locale output is unchanged 
 
 exports[`CL-FAMILY-FIVE-YEAR-PARTNER-BENEFIT default-locale output is unchanged 1`] = `
 "{
-  "policyAsOf": "2026-11-04",
+  "policyAsOf": "2026-12-11",
   "byRuleSet": {
     "current-law-2026-11": {
       "outcome": "POTENTIALLY_ELIGIBLE",
@@ -2549,7 +2549,7 @@ exports[`CL-FAMILY-FIVE-YEAR-PARTNER-BENEFIT default-locale output is unchanged 
 
 exports[`CL-FAMILY-FIVE-YEAR-SAVINGS-PASS default-locale output is unchanged 1`] = `
 "{
-  "policyAsOf": "2026-11-04",
+  "policyAsOf": "2026-12-11",
   "byRuleSet": {
     "current-law-2026-11": {
       "outcome": "LIKELY_ELIGIBLE",
@@ -3374,7 +3374,7 @@ exports[`CL-FAMILY-FIVE-YEAR-SAVINGS-PASS default-locale output is unchanged 1`]
 
 exports[`CL-FAMILY-FIVE-YEAR-SAVINGS-SHORT default-locale output is unchanged 1`] = `
 "{
-  "policyAsOf": "2026-11-04",
+  "policyAsOf": "2026-12-11",
   "byRuleSet": {
     "current-law-2026-11": {
       "outcome": "LIKELY_NOT_ELIGIBLE",
@@ -4198,7 +4198,7 @@ exports[`CL-FAMILY-FIVE-YEAR-SAVINGS-SHORT default-locale output is unchanged 1`
 
 exports[`CL-FAMILY-PARTNER-FIVE-YEARS default-locale output is unchanged 1`] = `
 "{
-  "policyAsOf": "2026-11-04",
+  "policyAsOf": "2026-12-11",
   "byRuleSet": {
     "current-law-2026-11": {
       "outcome": "LIKELY_ELIGIBLE",
@@ -4999,7 +4999,7 @@ exports[`CL-FAMILY-PARTNER-FIVE-YEARS default-locale output is unchanged 1`] = `
 
 exports[`CL-GLOBAL-TALENT-PARTNER-FIVE-YEARS default-locale output is unchanged 1`] = `
 "{
-  "policyAsOf": "2026-11-04",
+  "policyAsOf": "2026-12-11",
   "byRuleSet": {
     "current-law-2026-11": {
       "outcome": "LIKELY_ELIGIBLE",
@@ -5594,7 +5594,7 @@ exports[`CL-GLOBAL-TALENT-PARTNER-FIVE-YEARS default-locale output is unchanged 
 
 exports[`CL-GLOBAL-TALENT-THREE-YEARS default-locale output is unchanged 1`] = `
 "{
-  "policyAsOf": "2026-11-04",
+  "policyAsOf": "2026-12-11",
   "byRuleSet": {
     "current-law-2026-11": {
       "outcome": "LIKELY_ELIGIBLE",
@@ -6318,7 +6318,7 @@ exports[`CL-GLOBAL-TALENT-THREE-YEARS default-locale output is unchanged 1`] = `
 
 exports[`CL-HKBNO-CHILD-WITH-PARENT default-locale output is unchanged 1`] = `
 "{
-  "policyAsOf": "2026-11-04",
+  "policyAsOf": "2026-12-11",
   "byRuleSet": {
     "current-law-2026-11": {
       "outcome": "LIKELY_ELIGIBLE",
@@ -6877,7 +6877,7 @@ exports[`CL-HKBNO-CHILD-WITH-PARENT default-locale output is unchanged 1`] = `
 
 exports[`CL-HKBNO-FIVE-YEARS default-locale output is unchanged 1`] = `
 "{
-  "policyAsOf": "2026-11-04",
+  "policyAsOf": "2026-12-11",
   "byRuleSet": {
     "current-law-2026-11": {
       "outcome": "LIKELY_ELIGIBLE",
@@ -7575,7 +7575,7 @@ exports[`CL-HKBNO-FIVE-YEARS default-locale output is unchanged 1`] = `
 
 exports[`CL-INNOVATOR-FOUNDER-THREE-YEARS default-locale output is unchanged 1`] = `
 "{
-  "policyAsOf": "2026-11-04",
+  "policyAsOf": "2026-12-11",
   "byRuleSet": {
     "current-law-2026-11": {
       "outcome": "INSUFFICIENT_INFORMATION",
@@ -8307,7 +8307,7 @@ exports[`CL-INNOVATOR-FOUNDER-THREE-YEARS default-locale output is unchanged 1`]
 
 exports[`CL-PRIVATE-LIFE-YOUNG-ADULT-FIVE-YEARS default-locale output is unchanged 1`] = `
 "{
-  "policyAsOf": "2026-11-04",
+  "policyAsOf": "2026-12-11",
   "byRuleSet": {
     "current-law-2026-11": {
       "outcome": "LIKELY_ELIGIBLE",
@@ -9014,7 +9014,7 @@ exports[`CL-PRIVATE-LIFE-YOUNG-ADULT-FIVE-YEARS default-locale output is unchang
 
 exports[`CL-REFUGEE-FIVE-YEARS default-locale output is unchanged 1`] = `
 "{
-  "policyAsOf": "2026-11-04",
+  "policyAsOf": "2026-12-11",
   "byRuleSet": {
     "current-law-2026-11": {
       "outcome": "LIKELY_ELIGIBLE",
@@ -9559,7 +9559,7 @@ exports[`CL-REFUGEE-FIVE-YEARS default-locale output is unchanged 1`] = `
 
 exports[`CL-UK-ANCESTRY-FIVE-YEARS default-locale output is unchanged 1`] = `
 "{
-  "policyAsOf": "2026-11-04",
+  "policyAsOf": "2026-12-11",
   "byRuleSet": {
     "current-law-2026-11": {
       "outcome": "LIKELY_ELIGIBLE",
@@ -10270,7 +10270,7 @@ exports[`CL-UK-ANCESTRY-FIVE-YEARS default-locale output is unchanged 1`] = `
 
 exports[`ES-OFFICIAL-INDIVIDUAL-C default-locale output is unchanged 1`] = `
 "{
-  "policyAsOf": "2026-11-04",
+  "policyAsOf": "2026-12-11",
   "byRuleSet": {
     "current-law-2026-11": {
       "outcome": "LIKELY_ELIGIBLE",
@@ -11051,7 +11051,7 @@ exports[`ES-OFFICIAL-INDIVIDUAL-C default-locale output is unchanged 1`] = `
 
 exports[`ES-OFFICIAL-INDIVIDUAL-D default-locale output is unchanged 1`] = `
 "{
-  "policyAsOf": "2026-11-04",
+  "policyAsOf": "2026-12-11",
   "byRuleSet": {
     "current-law-2026-11": {
       "outcome": "LIKELY_ELIGIBLE",
@@ -11790,7 +11790,7 @@ exports[`ES-OFFICIAL-INDIVIDUAL-D default-locale output is unchanged 1`] = `
 
 exports[`ES-OFFICIAL-P16-MATERNITY-BEST-YEARS default-locale output is unchanged 1`] = `
 "{
-  "policyAsOf": "2026-11-04",
+  "policyAsOf": "2026-12-11",
   "byRuleSet": {
     "current-law-2026-11": {
       "outcome": "LIKELY_ELIGIBLE",
@@ -12565,7 +12565,7 @@ exports[`ES-OFFICIAL-P16-MATERNITY-BEST-YEARS default-locale output is unchanged
 
 exports[`ES-OFFICIAL-P19-INDIVIDUAL-A default-locale output is unchanged 1`] = `
 "{
-  "policyAsOf": "2026-11-04",
+  "policyAsOf": "2026-12-11",
   "byRuleSet": {
     "current-law-2026-11": {
       "outcome": "INSUFFICIENT_INFORMATION",
@@ -13370,7 +13370,7 @@ exports[`ES-OFFICIAL-P19-INDIVIDUAL-A default-locale output is unchanged 1`] = `
 
 exports[`ES-OFFICIAL-P19-INDIVIDUAL-B default-locale output is unchanged 1`] = `
 "{
-  "policyAsOf": "2026-11-04",
+  "policyAsOf": "2026-12-11",
   "byRuleSet": {
     "current-law-2026-11": {
       "outcome": "INSUFFICIENT_INFORMATION",
@@ -14102,7 +14102,7 @@ exports[`ES-OFFICIAL-P19-INDIVIDUAL-B default-locale output is unchanged 1`] = `
 
 exports[`ES-OFFICIAL-P31-INDIVIDUAL-A default-locale output is unchanged 1`] = `
 "{
-  "policyAsOf": "2026-11-04",
+  "policyAsOf": "2026-12-11",
   "byRuleSet": {
     "current-law-2026-11": {
       "outcome": "LIKELY_ELIGIBLE",
@@ -14688,7 +14688,7 @@ exports[`ES-OFFICIAL-P31-INDIVIDUAL-A default-locale output is unchanged 1`] = `
 
 exports[`ES-OFFICIAL-P31-INDIVIDUAL-B default-locale output is unchanged 1`] = `
 "{
-  "policyAsOf": "2026-11-04",
+  "policyAsOf": "2026-12-11",
   "byRuleSet": {
     "current-law-2026-11": {
       "outcome": "INSUFFICIENT_INFORMATION",
@@ -15498,7 +15498,7 @@ exports[`ES-OFFICIAL-P31-INDIVIDUAL-B default-locale output is unchanged 1`] = `
 
 exports[`ES-OFFICIAL-P31-INDIVIDUAL-B-PARTNER default-locale output is unchanged 1`] = `
 "{
-  "policyAsOf": "2026-11-04",
+  "policyAsOf": "2026-12-11",
   "byRuleSet": {
     "current-law-2026-11": {
       "outcome": "LIKELY_NOT_ELIGIBLE",
@@ -16088,7 +16088,7 @@ exports[`ES-OFFICIAL-P31-INDIVIDUAL-B-PARTNER default-locale output is unchanged
 
 exports[`ES-OFFICIAL-P31-INDIVIDUAL-C default-locale output is unchanged 1`] = `
 "{
-  "policyAsOf": "2026-11-04",
+  "policyAsOf": "2026-12-11",
   "byRuleSet": {
     "current-law-2026-11": {
       "outcome": "LIKELY_ELIGIBLE",
@@ -16666,7 +16666,7 @@ exports[`ES-OFFICIAL-P31-INDIVIDUAL-C default-locale output is unchanged 1`] = `
 
 exports[`ES-OFFICIAL-P31-INDIVIDUAL-D default-locale output is unchanged 1`] = `
 "{
-  "policyAsOf": "2026-11-04",
+  "policyAsOf": "2026-12-11",
   "byRuleSet": {
     "current-law-2026-11": {
       "outcome": "LIKELY_ELIGIBLE",
@@ -17239,7 +17239,7 @@ exports[`ES-OFFICIAL-P31-INDIVIDUAL-D default-locale output is unchanged 1`] = `
 
 exports[`ES-OFFICIAL-P31-INDIVIDUAL-E default-locale output is unchanged 1`] = `
 "{
-  "policyAsOf": "2026-11-04",
+  "policyAsOf": "2026-12-11",
   "byRuleSet": {
     "current-law-2026-11": {
       "outcome": "LIKELY_NOT_ELIGIBLE",
@@ -17805,7 +17805,7 @@ exports[`ES-OFFICIAL-P31-INDIVIDUAL-E default-locale output is unchanged 1`] = `
 
 exports[`ES-OFFICIAL-P40-INDIVIDUAL-A default-locale output is unchanged 1`] = `
 "{
-  "policyAsOf": "2026-11-04",
+  "policyAsOf": "2026-12-11",
   "byRuleSet": {
     "current-law-2026-11": {
       "outcome": "LIKELY_ELIGIBLE",
@@ -18342,7 +18342,7 @@ exports[`ES-OFFICIAL-P40-INDIVIDUAL-A default-locale output is unchanged 1`] = `
 
 exports[`ES-OFFICIAL-P40-INDIVIDUAL-B default-locale output is unchanged 1`] = `
 "{
-  "policyAsOf": "2026-11-04",
+  "policyAsOf": "2026-12-11",
   "byRuleSet": {
     "current-law-2026-11": {
       "outcome": "LIKELY_NOT_ELIGIBLE",
@@ -18927,7 +18927,7 @@ exports[`ES-OFFICIAL-P40-INDIVIDUAL-B default-locale output is unchanged 1`] = `
 
 exports[`ES-OFFICIAL-P40-INDIVIDUAL-C default-locale output is unchanged 1`] = `
 "{
-  "policyAsOf": "2026-11-04",
+  "policyAsOf": "2026-12-11",
   "byRuleSet": {
     "current-law-2026-11": {
       "outcome": "LIKELY_NOT_ELIGIBLE",
@@ -19516,7 +19516,7 @@ exports[`ES-OFFICIAL-P40-INDIVIDUAL-C default-locale output is unchanged 1`] = `
 
 exports[`ES-OFFICIAL-P40-INDIVIDUAL-D default-locale output is unchanged 1`] = `
 "{
-  "policyAsOf": "2026-11-04",
+  "policyAsOf": "2026-12-11",
   "byRuleSet": {
     "current-law-2026-11": {
       "outcome": "LIKELY_NOT_ELIGIBLE",
@@ -20070,7 +20070,7 @@ exports[`ES-OFFICIAL-P40-INDIVIDUAL-D default-locale output is unchanged 1`] = `
 
 exports[`ES-OFFICIAL-P45-INDIVIDUAL-A default-locale output is unchanged 1`] = `
 "{
-  "policyAsOf": "2026-11-04",
+  "policyAsOf": "2026-12-11",
   "byRuleSet": {
     "current-law-2026-11": {
       "outcome": "INSUFFICIENT_INFORMATION",
@@ -20995,7 +20995,7 @@ exports[`ES-OFFICIAL-P45-INDIVIDUAL-A default-locale output is unchanged 1`] = `
 
 exports[`ES-OFFICIAL-P45-INDIVIDUAL-B default-locale output is unchanged 1`] = `
 "{
-  "policyAsOf": "2026-11-04",
+  "policyAsOf": "2026-12-11",
   "byRuleSet": {
     "current-law-2026-11": {
       "outcome": "LIKELY_NOT_ELIGIBLE",
@@ -21946,7 +21946,7 @@ exports[`ES-OFFICIAL-P45-INDIVIDUAL-B default-locale output is unchanged 1`] = `
 
 exports[`ES-OFFICIAL-P45-INDIVIDUAL-C default-locale output is unchanged 1`] = `
 "{
-  "policyAsOf": "2026-11-04",
+  "policyAsOf": "2026-12-11",
   "byRuleSet": {
     "current-law-2026-11": {
       "outcome": "LIKELY_ELIGIBLE",

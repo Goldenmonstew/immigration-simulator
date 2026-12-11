@@ -5,7 +5,7 @@ import type { ParameterSet } from '../types';
 // (SRC-814) from 2027-01-27.
 export const currentLaw2026_11 = {
   ruleSetId: 'current-law-2026-11',
-  asOf: '2026-11-04',
+  asOf: '2026-12-11',
   values: {
     familyLifeHistoricAbsencesBefore: {
       value: '2022-06-20',

@@ -1,6 +1,6 @@
 # Settlement simulator — review packet for a regulated adviser
 
-Generated from the engine's golden cases. Policy checked up to 2026-11-04. 70 cases.
+Generated from the engine's golden cases. Policy checked up to 2026-12-11. 70 cases.
 
 This is an educational simulator, not advice. We would like a regulated adviser (OISC or a solicitor) to check whether its conclusions are right. For each case below please mark **Agree** or **Disagree**; when you disagree, give the outcome you expect and the paragraph of the Immigration Rules (or the CP 1707 page for the Earned Settlement column) that decides it.
 
