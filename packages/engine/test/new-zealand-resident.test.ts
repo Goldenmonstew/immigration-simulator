@@ -2307,7 +2307,7 @@ describe('task 161 Australian resident visas issued on arrival (RV2.5, RV3.20.1)
   );
 });
 
-describe('task 216 (review216-2): joint applications whose principal claims investment or business', () => {
+describe('task 216 (review216-2): joint applications with a partner or child whose principal claims investment or business', () => {
   type Included = NonNullable<
     NonNullable<NzFullRequest['common']>['dependants']
   >[number];
@@ -2327,6 +2327,16 @@ describe('task 216 (review216-2): joint applications whose principal claims inve
     dateOfBirth: '1992-05-01',
     prvApplication: application(granted),
   });
+  const child: Included = {
+    relation: 'child',
+    residenceFiling: base.common?.residenceFiling,
+    dateOfBirth: '2017-02-01',
+    identityDocuments: true,
+    character: 'clear',
+    single: true,
+    relocationAuthority: 'right-evidenced',
+    prvApplication: undefined,
+  };
   const invest: Prv = {
     otherCommitments: ['investment'],
     qualifyingNzInvestmentNzd: 1_000_000,
@@ -2369,6 +2379,57 @@ describe('task 216 (review216-2): joint applications whose principal claims inve
       /^PD-66[01]$/.test(pd),
     ),
   });
+
+  it.each(['zh-CN', 'en'] as const)(
+    'states the readings once in not met, unknown and future outcomes filed before 2027-05-30 (%s)',
+    (locale) => {
+      for (const [pr, projected] of [
+        [invest, 'FUTURE'],
+        // Business evidence is dated to the answer, so the projected
+        // date is left open (PD-222) but still filed before 2027-05-30.
+        [business, 'UNKNOWN'],
+      ] as const) {
+        const outcomes: [string, ReturnType<typeof prv>][] = [
+          [
+            'NOT_MET',
+            joint(
+              pr,
+              [
+                {
+                  ...partner('2025-04-01'),
+                  prvApplication: {
+                    ...application('2025-04-01'),
+                    prv: { ...prvReady, conditions: 'breached' },
+                  },
+                },
+              ],
+              away,
+              locale,
+            ),
+          ],
+          ['UNKNOWN', joint(pr, [child], away, locale)],
+          [projected, joint(pr, [partner('2025-04-01')], away, locale)],
+        ];
+        for (const [status, path] of outcomes) {
+          expect(path.status, status).toBe(status);
+          expect(check(path, 'NZ-P2-2').status, status).toBe('MET');
+          const { notes, pds, onCheck } = readings(path);
+          expect(notes, status).toHaveLength(2);
+          expect(notes[0]).toContain('PD-660');
+          expect(notes[1]).toContain('PD-661');
+          expect(new Set(path.assumptions).size).toBe(path.assumptions.length);
+          expect(pds, status).toEqual(['PD-660', 'PD-661']);
+          expect(onCheck, status).toEqual(['PD-660', 'PD-661']);
+        }
+        if (projected === 'FUTURE')
+          expect(outcomes[2][1].earliestDate).toBe('2027-04-01');
+        else
+          expect(
+            check(outcomes[2][1], 'NZ-P2-JOINT-DATE').explanation,
+          ).not.toMatch(/只靠投资|only through investment/);
+      }
+    },
+  );
 
   it.each(['zh-CN', 'en'] as const)(
     'explains a projected joint date from 2027-05-30 by the suspension, without the earlier-filing reading (%s)',
