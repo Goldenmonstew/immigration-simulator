@@ -582,3 +582,64 @@ describe('review215-1: paragraph numbers and sources', () => {
     },
   );
 });
+
+describe('review215-1: the refusal is asked only where it is read', () => {
+  const answered = (
+    episodes: ImmigrationEpisode[],
+    date: string,
+    refused: boolean,
+  ) =>
+    timeline({
+      incomeYears: [],
+      episodes,
+      skilledWorkerFiveYear: { date, refused },
+    });
+  const nurse = [
+    sw('2022-02-15', '2025-02-14', 31000, '2231'),
+    sw('2025-02-15', '2028-02-14', 31000, '2231'),
+  ];
+  const late = [
+    sw('2021-01-01', '2024-06-30', 60000),
+    sw('2024-07-01', '2027-06-30', 60000),
+    sw('2027-07-01', '2030-06-30', 60000),
+  ];
+
+  test.each([
+    ['a period entirely in Table 3 jobs (SW 21.3)', nurse, '2027-02-15'],
+    ['an application after the one-off deadline', late, '2027-09-01'],
+  ] as const)(
+    '%s: not asked, not shared, and the answer cannot change the result',
+    (_, episodes, date) => {
+      for (const refused of [true, false]) {
+        const facts = answered([...episodes], date, refused);
+        expect(skilledWorkerFiveYearFields(facts, date)?.refused ?? false).toBe(
+          false,
+        );
+        expect(activeSkilledWorkerFiveYear(facts, date)).toBeUndefined();
+      }
+      const results = [true, false].map(
+        (refused) =>
+          evaluate({
+            timeline: answered([...episodes], date, refused),
+            simulationDate: date,
+            locale: 'en',
+          }).byRuleSet['current-law-2026-11'],
+      );
+      expect(results[0]).toEqual(results[1]);
+      expect(
+        results[0]!.rules.find((r) => r.id === 'CL-SW-ONE-OFF')?.explanation,
+      ).not.toContain('refused');
+    },
+  );
+
+  test('inside the window it is asked and read', () => {
+    const facts = answered([...late], '2027-06-30', true);
+    expect(skilledWorkerFiveYearFields(facts, '2027-06-30')?.refused).toBe(
+      true,
+    );
+    expect(activeSkilledWorkerFiveYear(facts, '2027-06-30')).toEqual({
+      date: '2027-06-30',
+      refused: true,
+    });
+  });
+});

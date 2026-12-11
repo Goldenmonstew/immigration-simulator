@@ -116,7 +116,7 @@ function form(draft: Draft, locale: Locale = 'en', dispatch = vi.fn()) {
 }
 
 /** The rules as assessed from the draft, the local draft and `#s` / `#draft` links. */
-function readBacks(draft: Draft, locale: Locale, ids: string[]) {
+function readBacks(draft: Draft, locale: Locale, ids: string[], shared = true) {
   const storage = new Map<string, string>();
   vi.stubGlobal('localStorage', {
     getItem: (key: string) => storage.get(key) ?? null,
@@ -140,9 +140,9 @@ function readBacks(draft: Draft, locale: Locale, ids: string[]) {
     };
   });
   for (const result of results.slice(1)) expect(result).toEqual(results[0]);
-  for (const answers of [local, ...linked])
+  for (const answers of linked)
     expect(answers.timeline.skilledWorkerFiveYear).toEqual(
-      draft.timeline.skilledWorkerFiveYear,
+      shared ? draft.timeline.skilledWorkerFiveYear : undefined,
     );
   const page = JSON.stringify(readPageResult(ukModule, locale, encoded).result);
   return { ...results[0], page };
@@ -283,6 +283,37 @@ test('the date step asks only on the applicable path and binds answers to the da
     },
   });
 });
+
+test.each(locales)(
+  'review215-1: the refusal is not asked or shared where it cannot change the result (%s)',
+  (locale) => {
+    const nurse = base('2027-02-15');
+    nurse.timeline.episodes = [
+      job('2022-02-15', '2025-02-14', 31000, '2231'),
+      job('2025-02-15', '2028-02-14', 31000, '2231'),
+    ];
+    const late = worker('2027-09-01');
+    for (const draft of [nurse, late]) {
+      const markup = renderToStaticMarkup(
+        <DateStep form={form(draft, locale)} />,
+      );
+      expect(markup).not.toContain('sw-five-year-refused');
+      const answers = [true, false].map((refused) => {
+        const answered = structuredClone(draft);
+        answered.timeline.skilledWorkerFiveYear = {
+          date: draft.simulationDate,
+          refused,
+        };
+        expect(
+          activeUkAnswers(answered).timeline.skilledWorkerFiveYear,
+        ).toBeUndefined();
+        const read = readBacks(answered, locale, ['CL-SW-ONE-OFF'], false);
+        return { outcome: read.outcome, rules: read.rules };
+      });
+      expect(answers[0]).toEqual(answers[1]);
+    }
+  },
+);
 
 test('a moved simulation date keeps the answers with their date and asks again', () => {
   const draft = worker();

@@ -1376,6 +1376,33 @@ function oneOffDeadline(timeline: PersonTimeline, completion: IsoDate) {
 }
 
 /**
+ * The SW 19.2(e) facts for the 5-year filing seen from `ctx` (on Skilled
+ * Worker, under HC 791). The refusal answer is read only where it can
+ * change the result: not for a period entirely in Table 3 jobs (SW 21.3),
+ * not after the deadline, and only for a simulation date after the reform
+ * date, before which no application made on or after it can be refused.
+ */
+function oneOffFacts(ctx: RuleContext) {
+  const { filing, residence } = atFiveYearFiling(ctx);
+  const date = filing.simulationDate;
+  if (!underEarnedSettlementRules(date) || !residence?.applicationDate)
+    return { date, residence };
+  const { rows } = fiveYearRows(filing, settlementSalaryRows(filing)!);
+  const exempt = rows.length === 1 && rows[0] === 'B3';
+  const deadline = oneOffDeadline(ctx.timeline, residence.completion);
+  const late = date > deadline.date;
+  return {
+    date,
+    residence,
+    rows,
+    exempt,
+    deadline,
+    late,
+    readsRefusal: ctx.simulationDate > REFORM_FROM && !exempt && !late,
+  };
+}
+
+/**
  * Not within the SW 19.2(e)(ii) window: applying after the deadline on a
  * basis that cannot be SW 21.3. `timeline` is as recorded, before any
  * renewal is assumed.
@@ -1411,29 +1438,23 @@ export const clSwOneOff = defineRule(
     const L = textFor(ctx);
     if (!onSkilledWorker(ctx.timeline, ctx.simulationDate))
       return notOnSkilledWorker(L);
-    const { filing, residence } = atFiveYearFiling(ctx);
-    const date = filing.simulationDate;
+    const facts = oneOffFacts(ctx);
+    const { date, residence, rows, deadline, late } = facts;
     if (!underEarnedSettlementRules(date)) return beforeReform(L, date);
-    if (!residence?.applicationDate) return noFiveYearDate(L);
-    const facts = settlementSalaryRows(filing)!;
-    const { rows } = fiveYearRows(filing, facts);
+    if (!residence?.applicationDate || !rows || !deadline)
+      return noFiveYearDate(L);
     const exempt = L(
       '合格期全部为 Table 3 职业时，不受这一期限限制（SW 21.3、SW 19.2(e)）',
       'a period entirely in Table 3 jobs is not subject to this (SW 21.3, SW 19.2(e))',
     );
-    if (rows.length === 1 && rows[0] === 'B3')
+    if (facts.exempt)
       return {
         status: 'PASS',
         explanation: L(`${exempt}。`, `As ${exempt}.`),
       };
-    const deadline = oneOffDeadline(ctx.timeline, residence.completion);
-    const late = date > deadline.date;
-    // Only an application made on or after the reform date, before the
-    // simulation date, can have been refused.
-    const refused =
-      ctx.simulationDate > REFORM_FROM
-        ? fiveYearAnswers(ctx.timeline, ctx.simulationDate)?.refused
-        : false;
+    const refused = facts.readsRefusal
+      ? fiveYearAnswers(ctx.timeline, ctx.simulationDate)?.refused
+      : false;
     const window = deadline.held
       ? L(
           `${REFORM_FROM} 当日持有的许可于 ${deadline.date} 到期，须在此前申请（SW 19.2(e)(ii)(2)–(3)）`,
@@ -1526,8 +1547,9 @@ export const clSwResidence10Y = defineRule(
 
 /**
  * The HC 791 questions for an application on `date` (questionnaire, sharing
- * and engine): a refusal since the reform date, and, when the 5-year period
- * is complete, the SW 21.2(a) application date and the row A earnings.
+ * and engine): a refusal since the reform date where CL-SW-ONE-OFF reads it
+ * (oneOffFacts), and, when the 5-year period is complete, the SW 21.2(a)
+ * application date and the row A earnings.
  */
 export function skilledWorkerFiveYearFields(
   timeline: PersonTimeline,
@@ -1541,7 +1563,7 @@ export function skilledWorkerFiveYearFields(
       ? fiveYearRows(ctx, settlementSalaryRows(ctx)!)
       : undefined;
   const fields = {
-    refused: date > REFORM_FROM,
+    refused: !!oneOffFacts(ctx).readsRefusal,
     appliedBefore: !!basis?.asksApplied,
     careEarnings: !!basis?.rows.includes('A'),
   };

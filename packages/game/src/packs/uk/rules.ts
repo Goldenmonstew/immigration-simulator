@@ -1,5 +1,6 @@
 import {
   evaluate,
+  skilledWorkerFiveYearFields,
   type DecisionOutcome,
   type ImmigrationEpisode,
   type RuleSetId,
@@ -21,15 +22,16 @@ export type UkRules = EvaluationAdapter<
 
 /**
  * A game ends when settlement is granted, so no settlement application has
- * been refused: the HC 791 question for the simulation date (SW 19.2(e)(i)).
+ * been refused. Answer the HC 791 question (SW 19.2(e)(i)) where the engine
+ * reads it for the simulation date: a Skilled Worker main applicant.
  */
 export const settlementNotRefused = (
   timeline: GameState['timeline'],
   date: IsoDate,
-): GameState['timeline'] => ({
-  ...timeline,
-  skilledWorkerFiveYear: { date, refused: false },
-});
+): GameState['timeline'] =>
+  skilledWorkerFiveYearFields(timeline, date)?.refused
+    ? { ...timeline, skilledWorkerFiveYear: { date, refused: false } }
+    : timeline;
 
 function taxYearOf(date: IsoDate) {
   const year = Number(date.slice(0, 4)) - (date.slice(5) < '04-06' ? 1 : 0);
