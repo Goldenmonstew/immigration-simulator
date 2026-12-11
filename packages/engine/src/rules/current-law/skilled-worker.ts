@@ -2010,7 +2010,10 @@ export function skilledWorkerPartnerResidence(
   ctx: RuleContext,
   counts = isSkilledWorkerPartner,
 ):
-  | (CurrentResidence & { principal?: { requirements?: RuleOutcome[] } })
+  | (CurrentResidence & {
+      principal?: { requirements?: RuleOutcome[] };
+      principalSettles?: IsoDate;
+    })
   | undefined {
   const { timeline, simulationDate } = ctx;
   if (!ctx.principal || !onSkilledWorkerPartner(timeline, simulationDate)) {
@@ -2030,19 +2033,32 @@ export function skilledWorkerPartnerResidence(
       cl.values.skilledWorkerQualifyingYears.value,
       { notBefore, appliesOn: isSkilledWorkerPartner },
     );
-  return settled
-    ? ownFrom()
-    : jointApplication(principalDate!, ownFrom, (notBefore) =>
-        skilledWorkerFiling(
-          {
-            timeline: ctx.principal!.timeline,
-            simulationDate,
-            locale: ctx.locale,
-          },
-          notBefore,
-          route.years,
-        ),
-      );
+  if (settled) return ownFrom();
+  const joint = jointApplication(principalDate!, ownFrom, (notBefore) =>
+    skilledWorkerFiling(
+      {
+        timeline: ctx.principal!.timeline,
+        simulationDate,
+        locale: ctx.locale,
+      },
+      notBefore,
+      route.years,
+    ),
+  );
+  if (joint || route.years !== FIVE) return joint;
+  // HC 791: P's 5-year filing must fall within the SW 19.2(e) window, so a
+  // later joint day may not exist. P then settles first and the partner,
+  // holding partner permission at the time, applies under SW 39.1(b)
+  // (review215-1, decision 5).
+  const own = ownFrom();
+  const then = episodeOn(timeline, principalDate!);
+  return own?.applicationDate &&
+    underEarnedSettlementRules(own.applicationDate) &&
+    own.applicationDate > principalDate! &&
+    then &&
+    counts(then)
+    ? { ...own, principalSettles: principalDate }
+    : undefined;
 }
 
 export const clSwPartner5Y = defineRule(
@@ -2083,15 +2099,17 @@ export const clSwPartner5Y = defineRule(
       };
     }
     const settled = settledPrincipal(ctx);
+    const residence = skilledWorkerPartnerResidence(ctx);
     const assumptions = [
       L(
         `只计连续的 Skilled Worker dependent partner 许可，假设填报的伴侣许可都属于同一主申请人；Appendix Relationship with Partner（SW 39.3）未核对。`,
         'Only continuous Skilled Worker dependent partner permission is counted, assuming the declared partner permissions were with the same principal applicant; Appendix Relationship with Partner (SW 39.3) is not checked.',
       ),
-      ...(settled ? [] : [settledPrincipalAssumption(L)]),
+      ...(settled || residence?.principalSettles
+        ? []
+        : [settledPrincipalAssumption(L)]),
       ...(timeline.absences.length > 0 ? [absenceAssumption(L)] : []),
     ];
-    const residence = skilledWorkerPartnerResidence(ctx);
     const applicationDate = residence?.applicationDate;
     if (!applicationDate || applicationDate > simulationDate) {
       const possible = skilledWorkerPartnerResidence(
@@ -2148,6 +2166,40 @@ export const clSwPartner5Y = defineRule(
       )
         ? noJointApplication(L, assumptions)
         : withoutPrincipalPathway(ctx, 'dependent partner', assumptions);
+    }
+    if (residence.principalSettles) {
+      const settles = residence.principalSettles;
+      const p = principal.result.byRuleSet[RULE_SET]!;
+      const open =
+        p.outcome === 'LIKELY_ELIGIBLE'
+          ? []
+          : p.rules.filter(
+              (r) => p.decidedBy?.includes(r.id) && r.status !== 'PASS',
+            );
+      assumptions.push(
+        L(
+          `假设主申请人自 ${settles} 起、在其 ${years} 年申请期限内递交定居申请，并在伴侣递交前获批（SW 39.1(b)）。`,
+          `This assumes the principal applicant applies for settlement after ${years} years from ${settles}, before their deadline to do so, and is granted it before the partner applies (SW 39.1(b)).`,
+        ),
+      );
+      const text = L(
+        `主申请人按 ${years} 年最早可于 ${settles} 申请定居；HC 791 起，${years} 年申请须在一次性期限内递交（SW 19.2(e)），无法等到伴侣满期再同日申请。主申请人先定居、伴侣当时持有其 dependent partner 许可的，可在本人满 ${years} 年后于 ${residence.applicationDate} 申请（SW 39.1(b)、SW 42.1）`,
+        `The principal applicant can apply for settlement after ${years} years from ${settles}. Under HC 791, such an application must be made within the one-off window (SW 19.2(e)), so they cannot wait to apply on the same day as the partner. If the principal settles first while the partner holds permission as their dependent partner, the partner can apply from ${residence.applicationDate} once their own ${years} years are complete (SW 39.1(b), SW 42.1)`,
+      );
+      return open.length
+        ? {
+            status: 'UNKNOWN',
+            explanation: L(
+              `${text}；前提是主申请人的${open.map((r) => `「${r.title}」`).join('')}得到满足或确认。`,
+              `${text}, if the principal applicant’s ${open.map((r) => `“${r.title}”`).join(', ')} can be met or confirmed.`,
+            ),
+            assumptions,
+          }
+        : {
+            status: 'PASS',
+            explanation: L(`${text}。`, `${text}.`),
+            assumptions,
+          };
     }
     const pending = pendingOnJointDay(residence);
     if (pending.length)

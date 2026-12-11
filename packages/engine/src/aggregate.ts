@@ -1136,7 +1136,8 @@ function assessCurrentLaw(
             // Keep the joint date while the principal only has evidence
             // to confirm on that day.
             ...((pick('CL-SW-PARTNER-5Y')[0].status === 'PASS' ||
-              pendingOnJointDay(swPartnerResidence).length > 0) && {
+              pendingOnJointDay(swPartnerResidence).length > 0 ||
+              !!swPartnerResidence?.principalSettles) && {
               start: swPartnerResidence?.start,
               applicationDate: swPartnerResidence?.applicationDate,
             }),

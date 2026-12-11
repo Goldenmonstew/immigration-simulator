@@ -13,6 +13,7 @@ import type {
   SettlementAssessment,
 } from '../src/types';
 import { timeline } from './helpers';
+import { esP31IndividualBPartnerJoinsLater as p31b } from '../../policy-data/fixtures/es-p31-individual-b-partner-joins-later';
 
 // Task 215: Statement of Changes HC 791 (SRC-814) for Skilled Worker
 // settlement applications from 2027-01-27.
@@ -891,5 +892,44 @@ describe('review215-1: the HC 791 10-year period after an earlier-rules salary f
     );
     expect(rule(a, 'CL-SW-RESIDENCE-10Y')?.status).toBe('FAIL');
     expect(rule(a, 'CL-SW-FIVE-YEAR')).toBeUndefined();
+  });
+});
+
+describe('review215-1: the partner after the principal settles within the window (SW 39.1(b))', () => {
+  const run = (
+    locale: Locale,
+    partner = p31b.request.timeline,
+    simulationDate = p31b.request.simulationDate,
+  ) =>
+    evaluate({ ...p31b.request, timeline: partner, simulationDate, locale })
+      .byRuleSet['current-law-2026-11']!;
+
+  test.each(['zh-CN', 'en'] as const)(
+    '%s: P31-B applies on their own date, not via Long Residence',
+    (locale) => {
+      const a = run(locale);
+      expect(a).toMatchObject({
+        outcome: 'LIKELY_NOT_ELIGIBLE',
+        pathwayYears: 5,
+        earliestDate: '2028-03-09',
+      });
+      expect(a.decidedBy).toContain('CL-SW-PARTNER-5Y');
+      expect(rule(a, 'CL-SW-PARTNER-5Y')?.explanation).toContain('SW 39.1(b)');
+    },
+  );
+
+  test.each([
+    ['before the reform date', '2021-10-06', '2026-09-08'],
+    ['within the principal’s window', '2022-03-06', '2027-02-06'],
+  ])('a joint day %s is unchanged (SW 39.1(a))', (_, from, date) => {
+    const partner = {
+      ...p31b.request.timeline,
+      episodes: [{ ...p31b.request.timeline.episodes[0], validFrom: from }],
+    };
+    const a = run('en', partner);
+    expect(a).toMatchObject({ pathwayYears: 5, earliestDate: date });
+    const text = rule(a, 'CL-SW-PARTNER-5Y')?.explanation;
+    expect(text).toContain('SW 39.1(a)');
+    expect(text).not.toContain('SW 39.1(b)');
   });
 });

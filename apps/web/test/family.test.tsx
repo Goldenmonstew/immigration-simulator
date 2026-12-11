@@ -184,20 +184,15 @@ test.each([together, later])(
     const draft = familyDraft(fixture);
     const result = runSimulation(draft);
     const expected = { outcome: fixture.expected.outcome, pathwayYears: 5 };
-    // Task 215: the principal completed 5 years on 2026-04-06 and, under HC
-    // 791 (SW 19.2(e)(ii)(3)), must apply before the permission held on
-    // 2027-01-27 expires (2027-04-05). A joint application on 2028-03-09 is
-    // therefore not possible and the later partner falls back to Long
-    // Residence, unless the principal's settlement is recorded (SW 39.1(b)).
-    expect(result.byRuleSet['current-law-2026-11']).toMatchObject(
-      fixture === together
-        ? { ...expected, earliestDate: '2026-04-06' }
-        : {
-            outcome: fixture.expected.outcome,
-            pathwayYears: 10,
-            earliestDate: '2033-03-09',
-          },
-    );
+    // Task 215: under HC 791 (SW 19.2(e)(ii)(3)) the principal, who completed
+    // 5 years on 2026-04-06, must apply before the permission held on
+    // 2027-01-27 expires (2027-04-05), so no joint day 2028-03-09 exists. The
+    // principal settles first and the partner applies on their own date
+    // under SW 39.1(b) (review215-1, decision 5), as before task 215.
+    expect(result.byRuleSet['current-law-2026-11']).toMatchObject({
+      ...expected,
+      earliestDate: fixture === together ? '2026-04-06' : '2028-03-09',
+    });
     expect(result.byRuleSet['earned-settlement-2026-11']).toMatchObject({
       ...expected,
       earliestDate: fixture === together ? '2026-04-06' : '2028-04-06',
