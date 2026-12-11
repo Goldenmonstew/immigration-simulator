@@ -1376,6 +1376,45 @@ describe('permanent residence', () => {
       expect(note(prv(legacy, at('2027-05-29')))).toEqual([]);
     });
 
+    it('lists PD-660 and PD-661 on NZ-P2-2 and the pathway exactly when the assumptions state them', () => {
+      const pds = (path: ReturnType<typeof prv>) => ({
+        check: check(path, 'NZ-P2-2').pendingDetails ?? [],
+        path: path.pendingDetails ?? [],
+        notes: ['PD-660', 'PD-661'].filter((pd) =>
+          path.assumptions.some((text) => text.includes(pd)),
+        ),
+      });
+      const cases: [Prv, Partial<NzFullRequest>, string, string[]][] = [
+        [invest, at('2027-05-29'), 'MET', ['PD-660', 'PD-661']],
+        [
+          business,
+          at('2027-05-29', '2026-11-30'),
+          'NOT_MET',
+          ['PD-660', 'PD-661'],
+        ],
+        [legacy, at('2027-05-29'), 'MET', ['PD-660']],
+        [invest, at('2027-05-30'), 'NOT_MET', []],
+        [{}, at('2027-05-29'), 'NOT_MET', []],
+      ];
+      for (const [pr, req, status, expected] of cases) {
+        const path = prv(pr, req);
+        // The status follows the answers alone.
+        expect(check(path, 'NZ-P2-2').status).toBe(status);
+        const { check: onCheck, path: onPath, notes } = pds(path);
+        expect(notes).toEqual(expected);
+        expect(
+          onCheck.filter((pd) => pd === 'PD-660' || pd === 'PD-661'),
+        ).toEqual(expected);
+        for (const pd of expected) expect(onPath).toContain(pd);
+      }
+      // A met check keeps its status with the pending details listed.
+      const met = prv(invest, at('2027-05-29'));
+      expect(check(met, 'NZ-P2-2')).toMatchObject({
+        status: 'MET',
+        pendingDetails: ['PD-660', 'PD-661'],
+      });
+    });
+
     it('states both dates in Chinese and English', () => {
       const zh = check(prv(invest, at('2027-05-29', '2026-11-30')), 'NZ-P2-2');
       // The approval date limits only the newer investment route and

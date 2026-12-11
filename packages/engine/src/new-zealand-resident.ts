@@ -1093,31 +1093,53 @@ function commitmentMet(
 }
 
 // How the result reads RV2.5.10 and RV2.5.15 where the instructions leave
-// the case open, stated when a claimed commitment depends on it.
-function commitmentAssumptions(ctx: NzContext, pr: PrvEvidence) {
+// the case open, for an application made on `on`: stated in the assumptions
+// and listed as pending details of NZ-P2-2 when a claimed commitment depends
+// on it.
+function commitmentReadings(
+  ctx: NzContext,
+  pr: PrvEvidence,
+  on = ctx.date,
+): { pd: string; text: string }[] {
   const claimed = (...methods: Commitment[]) =>
     methods.some((method) => pr.otherCommitments?.includes(method));
   const suspended = p.commitmentSuspendedFrom.value;
-  const notes: string[] = [];
-  if (
-    claimed('investment', 'legacy-investment', 'business') &&
-    ctx.date < suspended
-  )
-    notes.push(
-      ctx.L(
+  const notes: { pd: string; text: string }[] = [];
+  if (claimed('investment', 'legacy-investment', 'business') && on < suspended)
+    notes.push({
+      pd: 'PD-660',
+      text: ctx.L(
         `投资与经营方式按递交时适用的条文判断（SRC-071 s72(1)）：${suspended} 前递交的申请按暂停前的条文核对。递交时适用的 RV2.5 本身已写明这两种方式自 ${suspended} 起暂停，原文没有直说此前递交、该日及以后才决定的申请能否仍用投资或经营方式（PD-660）。`,
         `Investment and business are assessed under the instructions in force when the application is made (SRC-071 s72(1)): an application made before ${suspended} is checked against the instructions before the suspension. The RV2.5 in force at that time already says both routes are suspended from ${suspended}, and it does not say expressly whether an application made earlier but decided on or after that date can still rely on investment or a business (PD-660).`,
       ),
-    );
+    });
   // The approval date only matters while the routes are open.
-  if (claimed('investment', 'business') && ctx.date < suspended)
-    notes.push(
-      ctx.L(
+  if (claimed('investment', 'business') && on < suspended)
+    notes.push({
+      pd: 'PD-661',
+      text: ctx.L(
         '新投资方式与经营的获批日界限按问卷「居民签证（Resident Visa）」一项填写的获批日期判断。持有过多张居民签证，或签证的批准（approved）与签发（granted）不在同一天时，原文没有说明以哪一天为准（PD-661）。',
         'The approval date limit for the newer investment route and business uses the date granted entered under Resident visa in the questionnaire. The instructions do not say which date applies if you have held more than one resident visa, or if a visa was approved and granted on different days (PD-661).',
       ),
-    );
+    });
   return notes;
+}
+
+// The readings' pending details on NZ-P2-2, whatever its status.
+function withCommitmentReadings(
+  check: CountryCheck,
+  readings: { pd: string }[],
+): CountryCheck {
+  if (!readings.length) return check;
+  return {
+    ...check,
+    pendingDetails: [
+      ...new Set([
+        ...(check.pendingDetails ?? []),
+        ...readings.map(({ pd }) => pd),
+      ]),
+    ],
+  };
 }
 
 function attachedConditions(
@@ -1386,31 +1408,34 @@ function prvPath(
           ? counts.map((days) => days ?? ctx.L('待确认', 'unknown')).join(', ')
           : undefined);
       checks.push(
-        ctx.check(
-          'NZ-P2-2',
-          '对新西兰的五种承诺证明',
-          'Five ways to show commitment',
-          commitmentMet(
-            pr,
-            australian === undefined ? r.first : australian?.first,
-            ctx.time.residentVisa?.granted,
-            ctx.date,
-            counts,
-            australian === undefined ? legacyDaysMet : undefined,
-            answeredOn,
+        withCommitmentReadings(
+          ctx.check(
+            'NZ-P2-2',
+            '对新西兰的五种承诺证明',
+            'Five ways to show commitment',
+            commitmentMet(
+              pr,
+              australian === undefined ? r.first : australian?.first,
+              ctx.time.residentVisa?.granted,
+              ctx.date,
+              counts,
+              australian === undefined ? legacyDaysMet : undefined,
+              answeredOn,
+            ),
+            [
+              ...ref('SRC-072', 'RV2.5.1–RV2.5.20; RV1.15.5, RV1.15.10'),
+              ...p.commitmentApprovedBefore.sources,
+              ...p.commitmentSuspendedFrom.sources,
+              ...ref('SRC-247', 'Becoming a New Zealand tax resident'),
+              ...(australian === undefined ? [] : ref('SRC-679', 'RV1.15.5')),
+            ],
+            `两个区间各需 ${time.prvPortionDays.value} 天（${details ?? '待填写'}）。${australian === undefined ? '' : '可合计各张居民签证下已核实的实际在境日。'}未达时可选择税务居民、投资、经营或安家，以 IRD 证明、合规投资、认证账目或家庭及工作证据核对。新投资方式（RV2.5.10(a)(ii)）和经营（RV2.5.15）只适用于 ${p.commitmentApprovedBefore.value} 前获批居民签证的人；${p.commitmentSuspendedFrom.value} 起递交的申请不能再用投资（含旧商业投资类别）或经营方式，此前递交的按递交时的条文审理。`,
+            `Each portion needs ${time.prvPortionDays.value} resident days (${details ?? 'unknown'}). ${australian === undefined ? '' : 'Verified days physically in New Zealand as a resident can count across visas. '}Alternative evidence is confirmed tax residence, qualifying investment, certified business accounts, or family and work/home records. The newer investment route (RV2.5.10(a)(ii)) and business (RV2.5.15) count only if your resident visa was approved before ${p.commitmentApprovedBefore.value}. Applications made on or after ${p.commitmentSuspendedFrom.value} can no longer rely on investment (including the former Business Investor category) or a business; earlier applications are decided under the instructions in force when they were made.`,
+            australian !== undefined && (!counts || counts.includes(undefined))
+              ? 'PD-546'
+              : 'PD-222',
           ),
-          [
-            ...ref('SRC-072', 'RV2.5.1–RV2.5.20; RV1.15.5, RV1.15.10'),
-            ...p.commitmentApprovedBefore.sources,
-            ...p.commitmentSuspendedFrom.sources,
-            ...ref('SRC-247', 'Becoming a New Zealand tax resident'),
-            ...(australian === undefined ? [] : ref('SRC-679', 'RV1.15.5')),
-          ],
-          `两个区间各需 ${time.prvPortionDays.value} 天（${details ?? '待填写'}）。${australian === undefined ? '' : '可合计各张居民签证下已核实的实际在境日。'}未达时可选择税务居民、投资、经营或安家，以 IRD 证明、合规投资、认证账目或家庭及工作证据核对。新投资方式（RV2.5.10(a)(ii)）和经营（RV2.5.15）只适用于 ${p.commitmentApprovedBefore.value} 前获批居民签证的人；${p.commitmentSuspendedFrom.value} 起递交的申请不能再用投资（含旧商业投资类别）或经营方式，此前递交的按递交时的条文审理。`,
-          `Each portion needs ${time.prvPortionDays.value} resident days (${details ?? 'unknown'}). ${australian === undefined ? '' : 'Verified days physically in New Zealand as a resident can count across visas. '}Alternative evidence is confirmed tax residence, qualifying investment, certified business accounts, or family and work/home records. The newer investment route (RV2.5.10(a)(ii)) and business (RV2.5.15) count only if your resident visa was approved before ${p.commitmentApprovedBefore.value}. Applications made on or after ${p.commitmentSuspendedFrom.value} can no longer rely on investment (including the former Business Investor category) or a business; earlier applications are decided under the instructions in force when they were made.`,
-          australian !== undefined && (!counts || counts.includes(undefined))
-            ? 'PD-546'
-            : 'PD-222',
+          commitmentReadings(ctx, pr),
         ),
       );
     }
@@ -1494,7 +1519,7 @@ function prvPath(
     assumptions: [
       ...path.assumptions,
       ...(checks.some((check) => check.id === 'NZ-P2-2')
-        ? commitmentAssumptions(ctx, pr)
+        ? commitmentReadings(ctx, pr).map(({ text }) => text)
         : []),
     ],
   };
@@ -1648,7 +1673,7 @@ function jointPrvPath(
     assumptions: [
       ...jointPath.assumptions,
       ...(principal.checks.some((check) => check.id === 'NZ-P2-2')
-        ? commitmentAssumptions(ctx, resident.prv ?? {})
+        ? commitmentReadings(ctx, resident.prv ?? {}).map(({ text }) => text)
         : []),
     ],
   };

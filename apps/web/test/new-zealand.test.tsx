@@ -28,6 +28,7 @@ import {
 import type { NzField } from '../lib/new-zealand-fields';
 import { newZealandModule as nz } from '../lib/new-zealand-module';
 import { readPageResult } from '../lib/page-result';
+import { progressChecks } from '../lib/progress';
 import { decodeDraft, encodeDraft, linkedResultDraft } from '../lib/share';
 import { draftStorage, readScenarios } from '../lib/storage';
 import { ukModule } from '../lib/uk-module';
@@ -455,6 +456,46 @@ test.each(['zh-CN', 'en'] as const)(
     expect(hint).not.toContain('{');
   },
 );
+
+test('task 216: the policy page and the progress summary list PD-660 and PD-661 for the commitment check', () => {
+  const rule = nz.policy.rules['nz.current-law'].find(
+    ({ id }) => id === 'NZ-P2-2',
+  )!;
+  expect(rule.pendingDetails).toEqual(
+    expect.arrayContaining(['PD-222', 'PD-660', 'PD-661']),
+  );
+  const html = render(<NewZealandPolicyPage />, 'en');
+  for (const pd of ['PD-660', 'PD-661']) expect(html).toContain(pd);
+
+  const start = residentDraft();
+  const draft: NzDraft = {
+    ...start,
+    answers: {
+      ...start.answers,
+      resident: {
+        ...start.answers.resident,
+        prv: {
+          ...start.answers.resident!.prv,
+          otherCommitments: ['investment'],
+          qualifyingNzInvestmentNzd: 1_000_000,
+          investmentMonthsAfterGrant: 24,
+        },
+      },
+    },
+  };
+  for (const locale of ['zh-CN', 'en'] as const) {
+    const result = nz.run(draft, locale);
+    const prv = result.columns[0].pathways.find(({ id }) => id === 'NZ-PRV')!;
+    expect(prv.checks.find(({ id }) => id === 'NZ-P2-2')!.status).toBe('MET');
+    expect(progressChecks(result).pending).toEqual(
+      expect.arrayContaining(['PD-660', 'PD-661']),
+    );
+  }
+  // Nothing claimed: neither is listed.
+  expect(progressChecks(nz.run(residentDraft(), 'en')).pending).not.toContain(
+    'PD-660',
+  );
+});
 
 test('the policy page lists every pathway and condition with New Zealand sources only', () => {
   const engine = ['checks', 'resident', 'skilled', 'family'].flatMap((file) =>

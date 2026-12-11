@@ -106,6 +106,14 @@ const requests: NzFullRequest[] = [
     simulationDate: date,
     skilled: { smc: { route: 'trades' }, green: { tier: 'straight' } },
   },
+  // Investment and business commitments claimed before the suspension
+  // (PD-660, PD-661).
+  {
+    simulationDate: date,
+    resident: {
+      prv: { ...ready, otherCommitments: ['investment', 'business'] },
+    },
+  },
   // The older child ages out by the projected date.
   joint({}),
   // A younger child: the common date cannot be confirmed (PD-222).
