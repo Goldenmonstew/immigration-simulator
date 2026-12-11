@@ -458,12 +458,12 @@ test.each(['zh-CN', 'en'] as const)(
 );
 
 test('task 216: the policy page and the progress summary list PD-660 and PD-661 for the commitment check', () => {
-  const rule = nz.policy.rules['nz.current-law'].find(
-    ({ id }) => id === 'NZ-P2-2',
-  )!;
-  expect(rule.pendingDetails).toEqual(
-    expect.arrayContaining(['PD-222', 'PD-660', 'PD-661']),
-  );
+  const rules = nz.policy.rules['nz.current-law'];
+  const pending = (id: string) =>
+    rules.find((rule) => rule.id === id)!.pendingDetails;
+  // review216-3: the sample adds only PD-660 and PD-661, on NZ-P2-2.
+  expect(pending('NZ-P2-2')).toEqual(['PD-546', 'PD-660', 'PD-661']);
+  expect(pending('NZ-P2-1')).toEqual(['PD-545']);
   const html = render(<NewZealandPolicyPage />, 'en');
   for (const pd of ['PD-660', 'PD-661']) expect(html).toContain(pd);
 

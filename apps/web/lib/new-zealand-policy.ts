@@ -106,12 +106,18 @@ const requests: NzFullRequest[] = [
     simulationDate: date,
     skilled: { smc: { route: 'trades' }, green: { tier: 'straight' } },
   },
-  // Investment and business commitments claimed before the suspension
-  // (PD-660, PD-661).
+  // A resident of three years, in New Zealand throughout, who also claims
+  // the investment and business commitments before the suspension: NZ-P2-2
+  // is met and lists only PD-660 and PD-661 besides the other samples.
   {
     simulationDate: date,
+    dateOfBirth: '1990-01-01',
+    ...recent,
+    firstArrival: '2023-11-01',
+    residentVisa: { granted: '2023-11-01', category: 'general' },
     resident: {
       prv: { ...ready, otherCommitments: ['investment', 'business'] },
+      travel: { ...onshore, firstEntryClass: 'standard' },
     },
   },
   // The older child ages out by the projected date.
