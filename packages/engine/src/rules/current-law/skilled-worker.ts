@@ -871,8 +871,20 @@ function settlementSalary(
           }),
         pendingDetails: facts.islPending,
       };
-    else if (decided && ordinary.status !== listed.status) ordinary = listed;
-    else if (!decided) ordinary = merged;
+    // The readings agree: say so rather than give one side's row basis
+    // (review215-3 decision 6).
+    else if (decided)
+      ordinary = {
+        ...listed,
+        explanation:
+          listed.explanation === unlisted.explanation
+            ? listed.explanation
+            : L(
+                `各读法结论相同。按清单岗位：${listed.explanation}不按清单岗位：${unlisted.explanation}`,
+                `All readings give the same result. As a list job: ${listed.explanation} Otherwise: ${unlisted.explanation}`,
+              ),
+      };
+    else ordinary = merged;
     if (facts.islPending.includes('PD-655'))
       ordinary = {
         ...ordinary,

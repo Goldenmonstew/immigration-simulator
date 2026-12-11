@@ -1046,3 +1046,37 @@ describe('review215-3 decisions 1–2: a "yes" or "no" is read the three ways (P
     },
   );
 });
+
+describe('review215-3 decision 6: agreeing readings are explained neutrally', () => {
+  test.each(['zh-CN', 'en'] as const)(
+    '%s: both row bases are shown, not only the list rows',
+    (locale) => {
+      // A single listed grant on £60,000: every reading passes.
+      const result = rule(
+        current(
+          {
+            episodes: [
+              sw('2026-06-01', '2031-05-31', 60000, '2112', {
+                sponsorshipCertificateDate: '2026-05-01',
+              }),
+            ],
+          },
+          '2029-01-01',
+          locale,
+        ),
+        'CL-SW-SALARY',
+      );
+      expect(result?.status).toBe('PASS');
+      expect(result?.pendingDetails).toBeUndefined();
+      const text = result?.explanation ?? '';
+      expect(text).toContain(
+        locale === 'en'
+          ? 'All readings give the same result. As a list job:'
+          : '各读法结论相同。按清单岗位：',
+      );
+      expect(text).toContain(locale === 'en' ? 'Otherwise:' : '不按清单岗位：');
+      expect(text).toContain('row A');
+      expect(text).toContain('row B');
+    },
+  );
+});
