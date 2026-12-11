@@ -483,3 +483,47 @@ test.each(locales)(
     expect(shown(partner)).toBe(false);
   },
 );
+
+test.each(locales)(
+  'review215-3 decisions 1–2: a "yes" or "no" to the list question reads back the three ways (%s)',
+  (locale) => {
+    const grant = (
+      validFrom: string,
+      validTo: string,
+      extra: Partial<ImmigrationEpisode>,
+    ): ImmigrationEpisode => ({
+      ...job(validFrom, validTo, 36000, '2112'),
+      ...extra,
+    });
+    const salary = (
+      previous: Partial<ImmigrationEpisode>,
+      answer?: boolean,
+    ) => {
+      const draft = base('2028-06-01');
+      draft.timeline.episodes = [
+        grant('2024-06-01', '2026-05-31', {
+          sponsorshipCertificateDate: '2024-05-01',
+          ...previous,
+        }),
+        grant('2026-06-01', '2029-05-31', {
+          sponsorshipCertificateDate: '2026-05-01',
+          immigrationSalaryList: answer,
+        }),
+      ];
+      return readBacks(draft, locale, ['CL-SW-SALARY']).rules[0];
+    };
+    // Decision 1: the previous grant's list status cannot be established.
+    for (const answer of [true, undefined])
+      expect(salary({ socCode: undefined }, answer)).toMatchObject({
+        status: 'UNKNOWN',
+        pendingDetails: ['PD-655'],
+      });
+    // Decision 2: a "no", with the previous grant sponsored on the list.
+    expect(salary({ immigrationSalaryList: true }, false)).toMatchObject({
+      status: 'UNKNOWN',
+      pendingDetails: ['PD-655'],
+    });
+    const hint = t('episodes.immigrationSalaryListHint', locale);
+    expect(hint).toContain(locale === 'en' ? '"yes" or "no"' : '“是”或“否”');
+  },
+);

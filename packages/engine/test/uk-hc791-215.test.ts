@@ -933,3 +933,116 @@ describe('review215-1: the partner after the principal settles within the window
     expect(text).not.toContain('SW 39.1(b)');
   });
 });
+
+describe('review215-3 decisions 1–2: a "yes" or "no" is read the three ways (PD-655)', () => {
+  // Grants under the 2024 rules (row A £41,700, row B £33,400); the latest
+  // grant's CoS is before the deletion, the filing after it.
+  const latest = (pay: number, answer?: boolean, socCode = '2112') =>
+    sw('2026-06-01', '2029-05-31', pay, socCode, {
+      sponsorshipCertificateDate: '2026-05-01',
+      immigrationSalaryList: answer,
+    });
+  const salaryAt = (episodes: ImmigrationEpisode[], locale: Locale) =>
+    rule(current({ episodes }, '2028-06-01', locale), 'CL-SW-SALARY');
+  const OPEN = {
+    'zh-CN': '按第三种读法，上一段许可是否按清单岗位担保无法确定',
+    en: 'Under the third reading, whether the previous grant was sponsored on the list cannot be established',
+  };
+
+  test.each(['zh-CN', 'en'] as const)(
+    '%s: decision 1, a "yes" with the previous grant’s list status unknown is open, as when blank',
+    (locale) => {
+      // No SOC for the previous grant, so the third reading is open.
+      const unknownPrevious = sw('2024-06-01', '2026-05-31', 36000, '2112', {
+        socCode: undefined,
+        sponsorshipCertificateDate: '2024-05-01',
+      });
+      for (const answer of [true, undefined]) {
+        const between = salaryAt(
+          [unknownPrevious, latest(36000, answer)],
+          locale,
+        );
+        expect(between).toMatchObject({
+          status: 'UNKNOWN',
+          pendingDetails: ['PD-655'],
+        });
+        expect(between?.assumptions?.join('')).toContain(OPEN[locale]);
+        const high = salaryAt([unknownPrevious, latest(60000, answer)], locale);
+        expect(high?.status).toBe('PASS');
+        expect(high?.pendingDetails).toBeUndefined();
+      }
+      // With SW 4.2(b)(ii) also open (no CoS date for the first grant), one
+      // list reading is itself open: the rows merge as for a blank answer.
+      const open = (answer?: boolean) =>
+        salaryAt(
+          [
+            { ...unknownPrevious, sponsorshipCertificateDate: undefined },
+            latest(36000, answer),
+          ],
+          locale,
+        );
+      expect(open(true)).toMatchObject({
+        status: 'UNKNOWN',
+        pendingDetails: ['PD-655'],
+      });
+      expect(open(true)?.explanation).toBe(open(undefined)?.explanation);
+    },
+  );
+
+  test.each(['zh-CN', 'en'] as const)(
+    '%s: decision 2, a "no" is checked under the third reading too',
+    (locale) => {
+      // The previous grant was sponsored on the list, in the same SOC.
+      const listedPrevious = sw('2024-06-01', '2026-05-31', 36000, '2112', {
+        sponsorshipCertificateDate: '2024-05-01',
+        immigrationSalaryList: true,
+      });
+      expect(
+        salaryAt([listedPrevious, latest(36000, false)], locale),
+      ).toMatchObject({ status: 'UNKNOWN', pendingDetails: ['PD-655'] });
+      for (const [pay, status] of [
+        [60000, 'PASS'],
+        [20000, 'FAIL'],
+      ] as const) {
+        const result = salaryAt([listedPrevious, latest(pay, false)], locale);
+        expect(result?.status).toBe(status);
+        expect(result?.pendingDetails).toBeUndefined();
+      }
+      // A job never on the list: every reading says no.
+      const unlisted = salaryAt(
+        [
+          sw('2024-06-01', '2026-05-31', 36000, '2136', {
+            sponsorshipCertificateDate: '2024-05-01',
+          }),
+          latest(36000, false, '2136'),
+        ],
+        locale,
+      );
+      expect(unlisted?.status).toBe('FAIL');
+      expect(unlisted?.pendingDetails).toBeUndefined();
+      // A "no" for a care worker job is not taken to meet SW 6.1B (SW 11.2).
+      const care = salaryAt(
+        [
+          sw('2024-06-01', '2026-05-31', 30000, '6135', {
+            sponsorshipCertificateDate: '2024-05-01',
+            immigrationSalaryList: true,
+          }),
+          latest(30000, false, '6135'),
+        ],
+        locale,
+      );
+      expect(care?.pendingDetails).toBeUndefined();
+      // Before the deletion a "no" stands.
+      const before = rule(
+        current(
+          { episodes: [listedPrevious, latest(36000, false)] },
+          '2026-12-01',
+          locale,
+        ),
+        'CL-SW-SALARY',
+      );
+      expect(before?.status).toBe('FAIL');
+      expect(before?.pendingDetails).toBeUndefined();
+    },
+  );
+});

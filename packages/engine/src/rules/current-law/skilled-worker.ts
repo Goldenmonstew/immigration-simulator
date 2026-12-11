@@ -631,29 +631,36 @@ function settlementSalaryRows({
   // SW 11.1(a)'s "most recent permission" being the latest grant itself,
   // assessed under the rules at that time, which gives the same; or by this
   // application's date with the previous grant as "most recent", as if the
-  // latest grant were made under HC 791. A "yes" answer is a fact about the
-  // latest grant and is read the same three ways for SW 24.3
-  // (settlementSalary; review215-2 risk 2); elsewhere it stands.
+  // latest grant were made under HC 791. A "yes" or "no" answer is a fact
+  // about the latest grant and is read the same three ways for SW 24.3
+  // (settlementSalary; review215-2 risk 2, review215-3 decision 2);
+  // elsewhere it stands. Where the third reading cannot be established it
+  // stays open, as when the question is left blank (review215-3 decision 1).
+  // A "no" for a care worker job is not taken to meet SW 6.1B, so SW 11.2 is
+  // not assumed for it.
   const answered = current.immigrationSalaryList;
   const byCos = wasSponsoredOnIsl(current, previous);
+  const careJob = cl.values.skilledWorkerCareOccupations.value.includes(
+    soc ?? '',
+  );
   const reread =
-    answered !== false &&
     simulationDate >= cl.values.skilledWorkerIslDeletedFrom.value &&
     !afterSalaryListDeletion(current);
-  const byFiling = reread
-    ? (hc791SalaryList(current, previous) ?? (answered ? byCos : undefined))
-    : byCos;
+  const byFiling = !reread
+    ? byCos
+    : answered === false && careJob
+      ? false
+      : hc791SalaryList(current, previous);
   const isl = answered ?? (byCos === byFiling ? byCos : undefined);
   const chain =
     answered === undefined &&
     !!previous &&
     afterSalaryListDeletion(previous) &&
-    !cl.values.skilledWorkerCareOccupations.value.includes(soc ?? '') &&
+    !careJob &&
     (underHc791SalaryList(current) || byFiling !== byCos);
+  // PD-655: the readings differ, or the third is open while the first is not.
   const islPending = [
-    ...(byCos !== undefined && byFiling !== undefined && byCos !== byFiling
-      ? ['PD-655']
-      : []),
+    ...(byCos !== undefined && byFiling !== byCos ? ['PD-655'] : []),
     ...(isl === undefined && chain ? ['PD-656'] : []),
   ];
   const hc791List =
@@ -748,6 +755,8 @@ function settlementSalaryRows({
     table3,
     isl,
     islPending,
+    // The third reading cannot be established (review215-3 decision 1).
+    thirdReadingOpen: islPending.includes('PD-655') && byFiling === undefined,
     lowerRows,
     rows: salaryRowsFor(table3, lowerRows, isl),
     assumptions,
@@ -834,10 +843,12 @@ function settlementSalary(
   const check = going ? ordinaryGoingRate : ordinarySalary;
   let ordinary = check(ctx, facts);
   // Each list reading is assessed (PD-655, PD-656): UNKNOWN only where their
-  // results differ, otherwise their common result (review215-2 risk 1).
+  // results may differ, otherwise their common result (review215-2 risk 1).
+  // Where one side is itself open, the rows are merged as for a blank answer
+  // (review215-3 decision 1).
   if (facts.islPending.length) {
     const L = textFor(ctx);
-    const [listed, unlisted] = [true, false].map((isl) =>
+    const [listed, unlisted, merged] = [true, false, undefined].map((isl) =>
       check(ctx, {
         ...facts,
         isl,
@@ -846,26 +857,38 @@ function settlementSalary(
     );
     const decided =
       listed.status !== 'UNKNOWN' && unlisted.status !== 'UNKNOWN';
-    const differ = decided && listed.status !== unlisted.status;
+    const differ = listed.status !== unlisted.status;
     if (differ)
       ordinary = {
-        ...ordinary,
+        ...(decided ? ordinary : merged),
         status: 'UNKNOWN',
-        ...(ordinary.status !== 'UNKNOWN' && {
-          explanation: L(
-            `按清单岗位：${listed.explanation}不按清单岗位：${unlisted.explanation}`,
-            `As a list job: ${listed.explanation} Otherwise: ${unlisted.explanation}`,
-          ),
-        }),
+        ...(decided &&
+          ordinary.status !== 'UNKNOWN' && {
+            explanation: L(
+              `按清单岗位：${listed.explanation}不按清单岗位：${unlisted.explanation}`,
+              `As a list job: ${listed.explanation} Otherwise: ${unlisted.explanation}`,
+            ),
+          }),
         pendingDetails: facts.islPending,
       };
     else if (decided && ordinary.status !== listed.status) ordinary = listed;
+    else if (!decided) ordinary = merged;
     if (facts.islPending.includes('PD-655'))
       ordinary = {
         ...ordinary,
         assumptions: [
           ...(ordinary.assumptions ?? []),
-          salaryListReadings(L, differ ? 'differ' : decided ? 'agree' : 'open'),
+          salaryListReadings(
+            L,
+            differ
+              ? decided
+                ? 'differ'
+                : 'maybe'
+              : decided
+                ? 'agree'
+                : 'open',
+            facts.thirdReadingOpen,
+          ),
         ],
       };
   }
@@ -881,18 +904,32 @@ function settlementSalary(
 }
 
 /** The three PD-655 readings of the list deletion for a settlement application. */
-function salaryListReadings(L: Lang, results: 'differ' | 'agree' | 'open') {
+function salaryListReadings(
+  L: Lang,
+  results: 'differ' | 'maybe' | 'agree' | 'open',
+  thirdOpen: boolean,
+) {
   const deleted = cl.values.skilledWorkerIslDeletedFrom.value;
   return (
     L(
       `最近一次许可的 CoS 在 ${deleted} 前签发，本次定居申请在该日或之后递交。HC 791 的过渡规定按许可申请的 CoS 签发日分界，定居申请没有 CoS，可有三种读法：按最近一次许可的 CoS 签发日分界，沿用当时的判断；在定居申请当日套用 HC 791 的 SW 11.1，"最近一次许可"即这段许可本身，按当时的规则看它是否在清单上，结论同前；把"最近一次许可"读作这段许可之前的上一段 Skilled Worker 许可，则须上一段按清单岗位担保。原文未说定居申请按哪一种（SRC-814 Implementation p5、APP SW9）。`,
       `The CoS for the latest grant was issued before ${deleted}, and this settlement application is made on or after that date. HC 791's transitional provision divides applications by the CoS date; a settlement application has none, so there are three readings: by the CoS date of the latest grant, the earlier assessment stands; applying HC 791 SW 11.1 on the date of the settlement application, the "most recent permission" is the latest grant itself, judged on the list under the rules at that time, which gives the same; reading "most recent permission" as the Skilled Worker grant before the latest one, that grant must have been sponsored on the list. HC 791 does not say which applies to settlement (SRC-814 Implementation p5, APP SW9).`,
     ) +
-    (results === 'differ'
-      ? L(
-          '各读法结论不同（PD-655）。',
-          ' The readings give different results (PD-655).',
-        )
+    (results === 'differ' || results === 'maybe'
+      ? thirdOpen
+        ? L(
+            '按第三种读法，上一段许可是否按清单岗位担保无法确定，各读法结论可能不同（PD-655）。',
+            ' Under the third reading, whether the previous grant was sponsored on the list cannot be established, so the readings may give different results (PD-655).',
+          )
+        : results === 'maybe'
+          ? L(
+              '各读法结论可能不同（PD-655）。',
+              ' The readings may give different results (PD-655).',
+            )
+          : L(
+              '各读法结论不同（PD-655）。',
+              ' The readings give different results (PD-655).',
+            )
       : results === 'agree'
         ? L(
             '各读法结论相同，按该结论。',
