@@ -2116,6 +2116,7 @@ export function skilledWorkerPartnerResidence(
   | (CurrentResidence & {
       principal?: { requirements?: RuleOutcome[] };
       principalSettles?: IsoDate;
+      principalWindow?: boolean;
     })
   | undefined {
   const { timeline, simulationDate } = ctx;
@@ -2163,6 +2164,17 @@ export function skilledWorkerPartnerResidence(
   )
     return undefined;
   const principalTimeline = ctx.principal!.timeline;
+  // SW 19.2(e) binds P only for a 5-year filing under HC 791 that is not
+  // SW 21.3: a filing before the HC 791 date, or a period entirely in
+  // Table 3 jobs, has no window to cut the check short (review215-3
+  // decision 4).
+  const bound =
+    underEarnedSettlementRules(principalDate!) &&
+    !oneOffFacts({
+      timeline: principalTimeline,
+      simulationDate,
+      locale: ctx.locale,
+    }).exempt;
   const completion = skilledWorkerResidence({
     timeline: principalTimeline,
     simulationDate,
@@ -2170,11 +2182,18 @@ export function skilledWorkerPartnerResidence(
   const deadline = completion
     ? oneOffDeadline(principalTimeline, completion).date
     : principalDate!;
-  const last = deadline > principalDate! ? deadline : principalDate!;
+  const last = !bound
+    ? undefined
+    : deadline > principalDate!
+      ? deadline
+      : principalDate!;
   return timeline.episodes.some(
-    (e) => counts(e) && e.validFrom <= last && e.validTo >= principalDate!,
+    (e) =>
+      counts(e) &&
+      e.validTo >= principalDate! &&
+      (last === undefined || e.validFrom <= last),
   )
-    ? { ...own, principalSettles: principalDate }
+    ? { ...own, principalSettles: principalDate, principalWindow: bound }
     : undefined;
 }
 
@@ -2296,8 +2315,8 @@ export const clSwPartner5Y = defineRule(
       // Review215-2 suggestion 2: no joint day may be because of the window
       // or because P's salary fails SW 23A.3 on the partner's date, so the
       // reason is put neutrally; the window is named only when P's earliest
-      // filing is itself under HC 791.
-      const windowed = underEarnedSettlementRules(settles);
+      // filing is itself under HC 791 and not SW 21.3 (review215-3 decision 4).
+      const windowed = residence.principalWindow;
       assumptions.push(
         windowed
           ? L(

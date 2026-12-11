@@ -256,11 +256,13 @@ describe('review215-2 risk 3 and suggestion 2: the partner under SW 39.1(b)', ()
       const within = partnerRule(locale, gap('2026-05-01'), '2026-01-15');
       expect(within?.status).not.toBe('FAIL');
       expect(within?.explanation).toContain('SW 39.1(b)');
-      // After the window has closed, the principal cannot settle while the
-      // partner holds the permission.
+      // Review215-3 decision 4: the principal's earliest filing (2026-03-09)
+      // is under the earlier rules, which have no SW 19.2(e) window, so a
+      // partner permission from after 2027-04-05 still counts (review215-2
+      // expected FAIL here).
       const after = partnerRule(locale, gap('2027-06-01'), '2026-01-15');
-      expect(after?.status).toBe('FAIL');
-      expect(after?.explanation).not.toContain('SW 39.1(b)');
+      expect(after?.status).not.toBe('FAIL');
+      expect(after?.explanation).toContain('SW 39.1(b)');
     },
   );
 

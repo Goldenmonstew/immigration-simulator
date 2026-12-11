@@ -1080,3 +1080,58 @@ describe('review215-3 decision 6: agreeing readings are explained neutrally', ()
     },
   );
 });
+
+describe('review215-3 decision 4: the window bounds the partner only where it binds the principal', () => {
+  const partner = (validFrom: string, validTo: string): ImmigrationEpisode => ({
+    ...p31b.request.timeline.episodes[0],
+    validFrom,
+    validTo,
+  });
+  // The principal completes 5 years on 2027-08-01 and can apply from
+  // 2027-07-04 under HC 791, by 2027-08-29 (SW 19.2(e)(ii)(1)).
+  const principal = (socCode: string): PersonTimeline =>
+    timeline({
+      incomeYears: [],
+      episodes: [
+        sw('2022-08-01', '2025-07-31', 55000, socCode, {
+          sponsorshipCertificateDate: '2022-07-01',
+        }),
+        sw('2025-08-01', '2027-07-31', 55000, socCode, {
+          sponsorshipCertificateDate: '2025-07-01',
+        }),
+      ],
+      skilledWorkerFiveYear: { date: '2027-03-01', refused: false },
+    });
+  // The partner's permission lapses on 2027-06-30; a new one starts on
+  // 2027-10-01, after the window.
+  const partnerRule = (locale: Locale, socCode: string) =>
+    rule(
+      evaluate({
+        ...p31b.request,
+        principal: principal(socCode),
+        timeline: {
+          ...p31b.request.timeline,
+          episodes: [
+            partner('2023-01-01', '2027-06-30'),
+            partner('2027-10-01', '2033-09-30'),
+          ],
+        },
+        simulationDate: '2027-03-01',
+        locale,
+      }).byRuleSet['current-law-2026-11']!,
+      'CL-SW-PARTNER-5Y',
+    );
+
+  test.each(['zh-CN', 'en'] as const)(
+    '%s: a principal bound by the window: no partner permission in it, no SW 39.1(b)',
+    (locale) => {
+      const bound = partnerRule(locale, '2136');
+      expect(bound?.status).toBe('FAIL');
+      expect(bound?.explanation).not.toContain('SW 39.1(b)');
+      // A principal in a Table 3 job (SW 21.3) has no window and can still
+      // apply on the partner's date (SW 39.1(a)).
+      const exempt = partnerRule(locale, '2231');
+      expect(exempt?.status).not.toBe('FAIL');
+    },
+  );
+});
