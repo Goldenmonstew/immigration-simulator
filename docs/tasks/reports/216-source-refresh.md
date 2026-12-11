@@ -15,7 +15,7 @@
   - `investment`、`legacy-investment`、`business` 在递交日（模拟日）不早于 2027-05-30 时为不满足；`legacy-investment`（RV2.5.10(a)(i)）不受获批日限制；
   - NZ-P2-2 的来源加上述三条定位，中英文说明末尾写出两个日期与"此前递交的按递交时的条文审理"。
 - 试点 NZ-PRV 的未核对项（`packages/engine/src/new-zealand.ts`，triage 所指 358–359 行）中英文写出两个日期，日期取自参数。
-- **与任务说明不同的取舍（需统筹确认）**：任务说明要求"暂停按递交日还是决定日算原文没写，跨越 2027-05-30 的情形输出 UNKNOWN 并登记 PD"。核对已归档的 SRC-071（Immigration Act 2009，2026-07-10 版全文 PDF）后发现 p90 `s72(1)` 规定居民类签证申请的决定须按递交时适用的 residence instructions 作出，p35 `s4` 的 residence class visa 包括永久居民签证。据此，2027-05-30 前递交的申请按暂停前的条文审理，该日及以后递交的不能再用这两种方式，不存在"递交在前、决定在后"无法判断的情形。因此按递交日实现，没有输出该项 UNKNOWN，也没有登记 PD（PD-660–669 未使用）。若统筹仍要求按 UNKNOWN 处理，只需把 `commitmentMet()` 中 `available` 的判断改为三值即可。
+- **与任务说明不同的取舍（统筹已在第 1 轮认可，残留歧义见文末 PD-660）**：任务说明要求"暂停按递交日还是决定日算原文没写，跨越 2027-05-30 的情形输出 UNKNOWN 并登记 PD"。核对已归档的 SRC-071（Immigration Act 2009，2026-07-10 版全文 PDF）后发现 p90 `s72(1)` 规定居民类签证申请的决定须按递交时适用的 residence instructions 作出，p35 `s4` 的 residence class visa 包括永久居民签证。据此，2027-05-30 前递交的申请按暂停前的条文审理，该日及以后递交的不能再用这两种方式，不存在"递交在前、决定在后"无法判断的情形。因此按递交日实现，没有输出该项 UNKNOWN，也没有登记 PD（PD-660–669 未使用）。若统筹仍要求按 UNKNOWN 处理，只需把 `commitmentMet()` 中 `available` 的判断改为三值即可。
 - 获批日的读法：原文写 "approved a resident visa"，引擎用已有输入 `residentVisa.granted`（任务说明指定）。旧草稿或问卷缺获批日时，投资、经营为 UNKNOWN；网页问卷中获批日是必填项，缺获批日的本机草稿与链接本来就不评估（测试已覆盖）。
 - 测试：
   - `packages/engine/test/new-zealand-resident.test.ts` 新增 4 项：获批日 2026-11-29／2026-11-30 前后（投资、经营；旧商业投资不受限）；递交日 2027-05-29／2027-05-30 前后（三种方式，且不带 PD）；缺获批日为 UNKNOWN；中英文说明、来源定位与试点未核对项文字。
@@ -70,7 +70,7 @@ triage 对上述各项"不影响模型"的结论经对照成立：用 `check-sou
 
 ## 2. 怎么验证的
 
-- 完整门禁两次，退出码均为 0：`VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && VITEST_MAX_WORKERS=4 pnpm test && pnpm --filter web build`。第一次在新西兰改动之后（第 1 个 commit 之前），第二次在全部改动之后（第 4 个 commit 之前）。第 2、3 个 commit 只改登记表与来源链接，提交前另跑了 policy-data 全部测试和读取登记表的 web、engine 测试（`source-page-links`、`policy-page`、`canada`、`spain-full`、`canada-*-full`、`malaysia-full`、`golden`）。第二次结果：web 7,724 项通过、1 项跳过；engine 4,936 项；game 1,632 项；policy-data 71 项；error-report 3 项；仓库脚本 34 项；web 构建生成 96 个静态页面。
+- 完整门禁两次，退出码均为 0：`VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && VITEST_MAX_WORKERS=4 pnpm test && pnpm --filter web build`。第一次在新西兰改动之后（第 1 个 commit 之前），第二次在全部改动之后（第 4 个 commit 之前）。第 2、3 个 commit 只改登记表与来源链接，提交前另跑了 policy-data 全部测试和读取登记表的 web、engine 测试（`source-page-links`、`policy-page`、`canada`、`spain-full`、`canada-*-full`、`malaysia-full`、`golden`）。第二次结果：engine 7,724 项通过、1 项跳过；web 4,936 项；game 1,632 项；policy-data 71 项；error-report 3 项；仓库脚本 34 项；web 构建生成 96 个静态页面。
 - `pnpm baselines:update` 两次。只有本任务能解释的基线变化：新西兰 compat 与来源链接（第 1 个 commit），西班牙来源链接 hash（第 3 个 commit，SRC-085 地址）。
 - 新西兰差分：临时把 `apps/web/test/baseline.ts` 的 `fingerprint` 输入写到 `<scratchpad>`，分别用 origin/main 的三个新西兰源文件与本分支运行 `new-zealand-compat.test.ts`、`source-page-links.test.ts`（之后已恢复原文件）。210 个基线值中 120 个相同，89 个只差 NZ-P2-2 新增的说明文字、来源和试点未核对项文字，1 个是来源链接目标清单（新增 3 个目标）。**所有新西兰旧草稿、分享链接、游戏存档与改期用例的路径状态、检查项状态、最早日期与 PD 都没有变化**；现有 fixtures 没有投资、经营承诺的用例，engine 的 golden 与双语快照不含新西兰。
 - 每周来源检查（本工作目录只读运行 `node packages/policy-data/scripts/check-sources.mjs --markup-details`，两次都在 2026-12-11 本机）：
@@ -93,16 +93,48 @@ triage 对上述各项"不影响模型"的结论经对照成立：用 `check-sou
   - 今天新出现、不在分拣清单里的 2 项：SRC-266（迪拜警方页本次返回英文版，快照为阿拉伯文版，同一地址按请求返回不同语言；分拣时与快照一致）；SRC-339（cgpj 站点导航中 "Publicaciones" 与 "Normativa y jurisprudencia" 两项对调）。两项都是在内存里比较可见文字得出的，没有保存页面。
 - 抓取失败 22 项（laws-lois TLS、ecfr 503、make-it-in-germany 人机验证、bverwg 403、ird 503、jpn TLS、web.archive.org 429、govinfo 超时、aima TLS），与本任务无关；分拣中的 D 类 SRC-247、SRC-435 今天仍无法比较。
 - 没有在浏览器里做视觉验收（新西兰只改结果说明文字，没有改版面）；没有跑 e2e；没有 push、没有开 PR，按约定交统筹。
-- 没有新增 SRC 或 PD；PD-660–669 未使用。
+- 没有新增 SRC；第 1 轮审核后登记了 PD-660、PD-661（见文末）。
 
 ## 4. 发现与建议（范围外，没有实现）
 
-1. 新西兰暂停日的取舍：见第 1 节，按 SRC-071 `s72(1)` 以递交日判断，请统筹确认是否接受，或仍按任务说明改为 UNKNOWN。
-2. 多张居民签证：RV2.5.15(a) 写的是 "approved a resident visa under any category, before 30 November 2026"。引擎只有一张居民签证的获批日（`residentVisa.granted`）。凭澳大利亚身份每次到埠获发居民签证的人，以及按 RV4 重新获签的人，若在问卷里填的是最近一张签证的获批日，可能在其实有更早获批的居民签证时被判不满足；测试与问卷提示目前把它当作首次获批日。是否需要在提示里写明"填最早一张居民签证的获批日"，或单独登记 PD，需要统筹决定。原文 "approved" 与 "granted" 是否可能不同日（R5.45 Approval in principle），也未核实。
-3. 问卷 `otherCommitments` 的提示可以写出两个日期（需要从参数插值，避免在文案里写裸日期）。
+1. 新西兰暂停日的取舍：见第 1 节，按 SRC-071 `s72(1)` 以递交日判断（第 1 轮已认可，并登记 PD-660）。
+2. 多张居民签证：RV2.5.15(a) 写的是 "approved a resident visa under any category, before 30 November 2026"。引擎只有一张居民签证的获批日（`residentVisa.granted`）。凭澳大利亚身份每次到埠获发居民签证的人，以及按 RV4 重新获签的人，若在问卷里填的是最近一张签证的获批日，可能在其实有更早获批的居民签证时被判不满足；测试与问卷提示目前把它当作首次获批日。第 1 轮已登记 PD-661，并在结果假设与问卷提示写明本站的取法。原文 "approved" 与 "granted" 是否可能不同日（R5.45 Approval in principle），也未核实。
+3. 问卷 `otherCommitments` 的提示写出两个日期：第 1 轮已实现（从参数插值）。
 4. SRC-082：`packages/policy-data/src/parameters/united-states-2026-11.ts` 的 `onlineFiling` 定位仍写 "Fill Out Form Online (N-400)"，新页面已改名为 "Fill Out and File a Form Online Using a Guided Workflow"，可在下次改美国参数时一并更新定位。
 5. SRC-244：可按 triage 建议在 NZ-P9-1 的提示补 Build-to-Rent 自住排除，在 NZ-P9-1-FUNDS 补"提名资金须真实打算变现并投向认可投资"。
-6. SRC-676–679 的状态列写的是 `captured`，不是登记表约定的 `archived`，可统一。
+6. SRC-676–679 的状态列 `captured`：第 1 轮已统一为 `archived`。
 7. SRC-452 仍登记不带版本号的现行版 API 地址（triage 建议改为带版本号）。保留现状的理由：每周检查需要在下一次修订时报变化；带版本号的 SRC-440 则会在被取代后停止反映现行版。
 8. www.gov.uk、www.irishimmigration.ie、www.govt.nz、www.ontario.ca、www.uscis.gov 的快照每次比较都只能得到 markup-only；若希望"刷新后变 unchanged"作为验收口径，需要接受这一类站点的 markup-only。
 9. 下次刷新快照时可一并处理：上面 8 页 USCIS Policy Manual 侧栏、33 项 A 类、SRC-085、SRC-271，以及 uscode.house.gov 节点切分的比较方式。
+
+## 审核修正（review216-1）
+
+第 1 轮：e2e 243 项通过；只读审核结论"通过"。统筹认可按 SRC-071 `s72(1)` 以递交日判断暂停。本轮按审核的风险与建议修正，判定不变。
+
+### 1. 做了什么（按 commit 列）
+
+- `d82c4539` Fix（PROGRESS 3135，建议 1）：NZ-P2-2 说明与试点 NZ-PRV 未核对项改为"新投资方式（RV2.5.10(a)(ii)）和经营（RV2.5.15）只适用于 2026-11-30 前获批居民签证的人"，不再暗示旧 Business Investor（RV2.5.10(a)(i)）也受获批日限制；暂停一句仍写"不能再用投资（含旧商业投资类别）或经营方式"。中英文，日期取参数。
+- `41d35185` Fix（PROGRESS 3136，风险 1）：登记 PD-660——2027-05-30 前递交、之后才决定的申请，递交时适用的 RV2.5 本身已写有 "suspended from 30 May 2027"，原文没有直说能否仍用投资或经营。主张投资、旧商业投资或经营且递交日早于 2027-05-30 时，NZ-PRV 的结果假设（`assumptions`）写明这一读法（中英文，日期取参数）。`jointPrvPath` 原先在不满足或待定的结局只带健康筛查假设，现在各种结局都保留这条假设。结论不变。
+- `9b25e63a` Fix（PROGRESS 3137，风险 2）：登记 PD-661——持有过多张居民签证、或批准（approved）与签发（granted）不同日时以哪一天为准，原文未说明。主张新投资方式或经营且递交日早于暂停日时，结果假设写明"按问卷「居民签证（Resident Visa）」一项填写的获批日期判断"；问卷 `otherCommitments` 提示写明本站用这一日期（只写本站做法）。判定不变。
+- `059a3584` Feat（PROGRESS 3138，风险 3、建议 4）：`otherCommitments` 提示写出新投资方式与经营的获批日界限和投资、经营的暂停日。文案只含 `{approvedBefore}`、`{suspendedFrom}` 占位，`apps/web/app/new-zealand/simulate/nz-fields.tsx` 渲染提示时从 `nzResidentParameters` 填入，不写裸日期。
+- `2a40fba5` Docs（PROGRESS 3139，建议 2、3）：SRC-071 登记行标题补 s4 residence class visa 定义与 s72(1)；SRC-676–679 状态列由 `captured` 统一为 `archived`。
+- 本节随报告 commit 提交（PROGRESS 3140）。
+
+### 2. 怎么验证的
+
+- 测试：
+  - 引擎 `new-zealand-resident.test.ts` 改写措辞断言，新增 PD-660、PD-661 两项。断言中英文假设全文或关键句；满足与不满足（获批日在界限后）时都带假设；暂停日起与未主张投资、经营时不带；旧商业投资不带 PD-661。
+  - 网页 `new-zealand-questionnaire.test.tsx` 的 6 组本机草稿、`#s`、`#draft`（结果页与对比页读法）中英文逐一断言两条假设随递交日出现或不出现，并新增结果页渲染断言。
+  - `new-zealand.test.tsx` 新增问卷"永居"步骤中英文渲染断言：提示写出参数中的两个日期与获批日期的取法，文案本身只含占位符、不含日期。
+- 每个 commit 前：`pnpm lint`、`pnpm typecheck`、新西兰引擎与网页测试、`pnpm baselines:update`。只有第一个 commit 有基线变化（新西兰 compat 与来源链接的 nz 项，只是说明文字）；其余 commit 没有基线变化，现有 fixtures 没有主张投资或经营的用例。
+- 全部修正之后跑完整门禁：`VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && VITEST_MAX_WORKERS=4 pnpm test && pnpm --filter web build`，退出码 0：engine 7,726 项通过、1 项跳过（新增 2 项）；web 4,939 项（新增 3 项）；game 1,632 项；policy-data 71 项；error-report 3 项；仓库脚本 34 项；web 构建生成 96 个静态页面。（本报告第 2 节原把 engine 与 web 的测试数写反，已更正）。
+- 登记表本地一致性：1,155 个快照文件都在、sha256 一致；policy-data 71 项、`source-page-links` 与 `policy-page` 95 项测试通过。
+
+### 3. 没做或没验证的
+
+- 没有在浏览器里做视觉验收，也没有重跑 e2e（只改结果说明、结果假设与一条问卷提示的文字），交统筹。
+- 没有 push。
+
+### 4. 发现与建议
+
+- 问卷其他提示目前没有占位符；`withDates` 只替换这两个日期占位符。以后若有提示要引用参数，可沿用同一做法。
