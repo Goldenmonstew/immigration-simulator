@@ -1023,6 +1023,35 @@ test('active answers drop the step, completion, scope and hidden answers, with s
   });
 });
 
+// An empty group is unanswered, before storing and after restoring: a group
+// holding only an empty number row is stored without it and read back empty
+// or not at all, also when the draft is read leniently (here a finished
+// draft without its first entry date, reopened).
+test('active answers are the same after the draft is stored and restored', () => {
+  const ages = edit(create(settlement), {
+    type: 'addRow',
+    id: 'de-common-housing-householdAges',
+  });
+  const absences = edit(create(['DE-R18']), {
+    type: 'addRow',
+    id: 'de-route-R18-freedom-annualOrdinaryAbsenceMonths',
+  });
+  for (const [draft, status] of [
+    [ages, 'intact'],
+    [{ ...ages, completed: true }, 'partial'],
+    [absences, 'intact'],
+  ] as const) {
+    const restored = machine.decodeStoredDraft(
+      JSON.parse(JSON.stringify(machine.encodeStoredDraft(draft))),
+      today,
+    );
+    expect(restored).toMatchObject({ status, dropped: [] });
+    expect(JSON.stringify(machine.activeAnswers(restored.draft!))).toBe(
+      JSON.stringify(machine.activeAnswers(draft)),
+    );
+  }
+});
+
 test('the result gives the rule set, typed dates and structured checks', () => {
   const result = machine.run(sampleDraft(), 'zh-CN', today);
   expect(result.policyAsOf).toBe(

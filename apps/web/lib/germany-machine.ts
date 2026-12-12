@@ -1047,13 +1047,14 @@ function applyEdit(draft: GermanyDraft, action: EditAction): GermanyDraft {
 // ---------- Normalised answers ----------
 
 // Without undefined answers, and without the empty rows of a number list: a
-// list of only empty rows is unanswered, and so is a group it leaves empty,
-// as when the group's last answer is cleared. The draft's own records stay.
-function normalised(value: unknown, depth = 0): unknown {
+// list of only empty rows is unanswered, and so is an empty group, as when
+// the group's last answer is cleared or a stored draft is read back without
+// its empty rows and pending answers. The sections and list rows stay.
+function normalised(value: unknown, depth = 0, listRow = false): unknown {
   if (Array.isArray(value)) {
     const rows = value
       .filter((row) => row !== null && !Number.isNaN(row))
-      .map((row) => normalised(row, depth + 1));
+      .map((row) => normalised(row, depth + 1, true));
     return rows.length || !value.length ? rows : undefined;
   }
   if (!isRecord(value)) return value;
@@ -1062,7 +1063,7 @@ function normalised(value: unknown, depth = 0): unknown {
     const next = normalised(item, depth + 1);
     if (next !== undefined) record[key] = next;
   }
-  return depth < 2 || Object.keys(record).length || !Object.keys(value).length
+  return depth < 2 || listRow || Object.keys(record).length
     ? record
     : undefined;
 }
