@@ -1,8 +1,8 @@
+import type { SourceRef } from '@uk-immigration/policy-data';
 import {
   newZealand2026_11,
   nzResidentParameters as p,
-  type SourceRef,
-} from '@uk-immigration/policy-data';
+} from '@uk-immigration/policy-data/new-zealand';
 import type { CountryCheck, CountryPathway } from './country-result';
 import { addDays, addMonths, addYears, daysBetween } from './dates';
 import {
@@ -16,10 +16,11 @@ import {
   type NzDependantAnswers,
 } from './new-zealand-checks';
 import {
-  evaluateNewZealandTime,
+  newZealandTimeline,
   nzMixedReturnDepartures,
   nzTripAwayOn,
   type NzPathway,
+  type NzTimeline,
   type NzTrip,
 } from './new-zealand';
 import { Days, HORIZON_YEARS, afterYears } from './pilot';
@@ -1010,6 +1011,9 @@ function commitmentMet(
   counts: CommitmentCounts | undefined,
   legacyDaysMet?: boolean,
   answeredOn = on,
+  // Only these ways, leaving out the days in each part (the projected dates
+  // count those).
+  only?: readonly string[],
 ) {
   const inWindow = <K extends keyof typeof nzPrvWindowEnds>(key: K) =>
     nzWindowMatches(pr[nzPrvWindowEnds[key]], on, answeredOn)
@@ -1024,18 +1028,20 @@ function commitmentMet(
     granted === undefined
       ? undefined
       : granted < p.commitmentApprovedBefore.value;
-  const ordinary =
-    legacyDaysMet ??
-    all(
-      atLeast(counts?.[0], time.prvPortionDays.value),
-      atLeast(counts?.[1], time.prvPortionDays.value),
-    );
+  const ordinary = only
+    ? false
+    : (legacyDaysMet ??
+      all(
+        atLeast(counts?.[0], time.prvPortionDays.value),
+        atLeast(counts?.[1], time.prvPortionDays.value),
+      ));
   const alternatives = pr.otherCommitments?.map((method) => {
+    if (only && !only.includes(method)) return false;
     switch (method) {
       case 'tax':
         return all(
-          atLeast(counts?.[0], time.prvTaxPortionDays.value),
-          atLeast(counts?.[1], time.prvTaxPortionDays.value),
+          only ? true : atLeast(counts?.[0], time.prvTaxPortionDays.value),
+          only ? true : atLeast(counts?.[1], time.prvTaxPortionDays.value),
           inWindow('taxResidenceConfirmedForWholePeriod'),
           not(inWindow('treatyResidentElsewhere')),
         );
@@ -1159,6 +1165,16 @@ function attachedConditions(
       : ctx.time.conditions === 'met' && forCitizenship
         ? true
         : undefined;
+}
+
+// SRC-073: a Religious Worker gets a permanent resident visa only 5 years
+// after their first day in New Zealand as a resident.
+function religiousYearsPending(ctx: NzContext, r: ResidentRecord) {
+  return (
+    ctx.time.residentVisa?.category === 'religious-worker' &&
+    !!r.first &&
+    ctx.date < afterYears(r.first, time.religiousWorkerYears.value)
+  );
 }
 
 function australianPrvTimeline(
@@ -1440,12 +1456,7 @@ function prvPath(
       );
     }
     let conditions = attachedConditions(ctx, pr, false);
-    if (
-      ctx.time.residentVisa?.category === 'religious-worker' &&
-      r.first &&
-      ctx.date < afterYears(r.first, time.religiousWorkerYears.value)
-    )
-      conditions = false;
+    if (religiousYearsPending(ctx, r)) conditions = false;
     checks.push(
       ctx.check(
         'NZ-P2-4',
@@ -1537,11 +1548,14 @@ function assessPrv(
     ctx,
     answers,
     record,
-    projection?.pathways.find((p) => p.id === 'NZ-PRV'),
+    projection?.result.pathways.find((p) => p.id === 'NZ-PRV'),
     mainApplicant ? australianPrvEvidence(ctx, answers, record) : undefined,
     answeredOn,
   );
-  return explainTripConflict(ctx, record, path);
+  return {
+    path: explainTripConflict(ctx, record, path),
+    timeDate: prvTimeDateOf(ctx, answers, record, projection, path, answeredOn),
+  };
 }
 
 function australianPrvEvidence(
@@ -1598,20 +1612,103 @@ function includedPrv(ctx: NzContext, member: NzDependantAnswers, date: string) {
   );
 }
 
+// The principal and the given members assessed for a joint application made
+// on `date`, with the answers read as given.
+function jointPrvOn(
+  ctx: NzContext,
+  resident: NzResidentAnswers,
+  members: NzDependantAnswers[],
+  date: string,
+) {
+  const later = createNzContext(
+    { ...ctx.time, simulationDate: date },
+    ctx.answers,
+  );
+  return [
+    assessPrv(later, resident, true, ctx.date).path,
+    ...members.map((member) => includedPrv(ctx, member, date)?.path),
+  ];
+}
+
+// A joint application can be filed for its time requirements once everyone
+// assessed in their own right meets theirs: the latest of the principal's
+// date and each such member's own date or MET today. Linked members follow
+// their original principal and do not move it, whatever their other answers
+// (RV1.20). An own date can rest on investment or a business before their
+// suspension (RV2.5 Note), or on parts counted back from that date
+// (RV2.5.1), so with members assessed in their own right the latest date is
+// given only if the principal and each of them still meet the time
+// requirements on it; no later date is looked for.
 function jointPrvPath(
   ctx: NzContext,
   resident: NzResidentAnswers,
   principal: CountryPathway,
+  principalTimeDate: string | undefined,
 ): CountryPathway {
   if (principal.status === 'NOT_APPLICABLE') return principal;
   const members = (ctx.answers.dependants ?? []).filter((person) =>
     nzJointPrvIncludesMember(person.relation),
   );
-  const filing = ctx.residenceFilingChecks('permanent');
-
-  const individual = members.map((member) =>
-    includedPrv(ctx, member, ctx.date),
+  const assessed = members.map((member) => includedPrv(ctx, member, ctx.date));
+  const inOwnRight = assessed.map(
+    (own, index) =>
+      !!own && !isLinkedPrv({}, members[index].prvApplication?.prv ?? {}),
   );
+  const dates = assessed.map((own, index) =>
+    !own || !inOwnRight[index] || own.path.status === 'MET'
+      ? ctx.date
+      : own.path.status === 'FUTURE'
+        ? own.path.earliestDate
+        : own.timeDate,
+  );
+  const jointDate =
+    principalTimeDate && dates.every((date) => date)
+      ? dates.reduce<string>(
+          (latest, date) => (date! > latest ? date! : latest),
+          principalTimeDate,
+        )
+      : undefined;
+  // NZ-P2-1 (RV2.5(a)(i), (b)) and NZ-P2-2 (RV2.5.1–RV2.5.20), or NZ-P2-3
+  // for investors (RV2.10).
+  const timeMet = (path: CountryPathway | undefined) => {
+    const time = path?.checks.filter(({ id }) =>
+      ['NZ-P2-1', 'NZ-P2-2', 'NZ-P2-3'].includes(id),
+    );
+    return !!time?.length && time.every(({ status }) => status === 'MET');
+  };
+  const timeDate =
+    jointDate &&
+    (jointDate <= ctx.date ||
+      !inOwnRight.includes(true) ||
+      jointPrvOn(
+        ctx,
+        resident,
+        members.filter((_, index) => inOwnRight[index]),
+        jointDate,
+      ).every(timeMet))
+      ? jointDate
+      : undefined;
+  return withTimeDate(
+    ctx,
+    jointPrvResult(
+      ctx,
+      resident,
+      principal,
+      members,
+      assessed.map((own) => own?.path),
+    ),
+    timeDate,
+  );
+}
+
+function jointPrvResult(
+  ctx: NzContext,
+  resident: NzResidentAnswers,
+  principal: CountryPathway,
+  members: NzDependantAnswers[],
+  individual: (CountryPathway | undefined)[],
+): CountryPathway {
+  const filing = ctx.residenceFilingChecks('permanent');
   const firstPartner = members.findIndex(
     (member) => member.relation === 'partner',
   );
@@ -1729,14 +1826,7 @@ function jointPrvPath(
   }
 
   // Recheck the whole application on the first date everyone could file together.
-  const later = createNzContext(
-    { ...ctx.time, simulationDate: date },
-    ctx.answers,
-  );
-  const projected = [
-    assessPrv(later, resident, true, ctx.date),
-    ...members.map((member) => includedPrv(ctx, member, date)),
-  ];
+  const projected = jointPrvOn(ctx, resident, members, date);
   if (!allDatesKnown || projected.some((result) => result?.status !== 'MET')) {
     // Once any child ages out or a resident's expiry grace ends, waiting longer cannot help.
     const agedOut = projected[0]?.checks.some(
@@ -1782,7 +1872,7 @@ function jointPrvPath(
             },
           },
           true,
-        ),
+        ).path,
       ) !== 'MET';
     const suspended = p.commitmentSuspendedFrom.value;
     const forecast = ctx.check(
@@ -2003,6 +2093,7 @@ function citizenshipPath(
   a: NzResidentAnswers,
   r: ResidentRecord,
   old?: NzPathway,
+  presenceDate?: string,
 ) {
   const c = a.citizenship ?? {};
   const dob = ctx.time.dateOfBirth;
@@ -2315,6 +2406,15 @@ function citizenshipPath(
     checks,
     ['NZ-P3-7-OATH', 'NZ-P3-7-FEE'],
   );
+  // The date presence alone is met (s8(2)(b)), on the same count as the
+  // projected date: from the first resident visa on arrival for an
+  // Australian basis, otherwise the standard projection.
+  const timeDate =
+    presence === true
+      ? undefined
+      : australian
+        ? onArrival?.earliest
+        : presenceDate;
   if (
     (australian
       ? projected !== undefined
@@ -2342,16 +2442,90 @@ function citizenshipPath(
           ]
         : old!.assumptions,
     };
-  return {
-    ...path,
-    ...(path.status === 'MET' ? { earliestDate: ctx.date } : {}),
-  };
+  return withTimeDate(
+    ctx,
+    {
+      ...path,
+      ...(path.status === 'MET' ? { earliestDate: ctx.date } : {}),
+    },
+    timeDate,
+  );
 }
 
 function standardProjection(ctx: NzContext, record: ResidentRecord) {
   return ctx.history && record.standardTimeline && record.first
-    ? evaluateNewZealandTime(ctx.history, record.first)
+    ? newZealandTimeline(ctx.history, record.first)
     : undefined;
+}
+
+// Only the standard projection (RV2.5, RV2.5.1) gives a date for the time
+// requirements alone: investors, linked applicants, residents on arrival from
+// Australia and an expired visa have none. With commitment shown by
+// investment or a business (RV2.5.10–RV2.5.15), only the days on the visa and
+// since the first resident day remain (RV2.5(a)(i), (b)); confirmed tax
+// residence counts the parts at its own days (RV2.5.5). The days in each part
+// are counted back from the application date, so a base or the ordinary days
+// met today still take the standard date.
+function prvTimeDateOf(
+  ctx: NzContext,
+  answers: NzResidentAnswers,
+  record: ResidentRecord,
+  projection: NzTimeline | undefined,
+  path: CountryPathway,
+  answeredOn = ctx.date,
+) {
+  const pr = answers.prv ?? {};
+  if (
+    australianPrvEvidence(ctx, answers, record) !== undefined ||
+    isInvestorPrv(ctx.time, pr) ||
+    isLinkedPrv(ctx.time, pr) ||
+    record.expired !== false
+  )
+    return undefined;
+  const status = (id: string) => path.checks.find((c) => c.id === id)?.status;
+  const held = status('NZ-P2-1');
+  const shown = status('NZ-P2-2');
+  if (!held || !shown) return undefined;
+  // A Religious Worker's 5 years are not in either check; the projected
+  // dates below include them.
+  if (held === 'MET' && shown === 'MET' && !religiousYearsPending(ctx, record))
+    return ctx.date;
+  const shownBy = (ways: string[]) =>
+    shown === 'MET' &&
+    commitmentMet(
+      pr,
+      record.first,
+      ctx.time.residentVisa?.granted,
+      ctx.date,
+      undefined,
+      undefined,
+      answeredOn,
+      ways,
+    ) === true;
+  // Investment and business must still be open on the date applied for
+  // (RV2.5 Note; SRC-071 s72(1)).
+  const heldDate = projection?.prvHeldDate;
+  return heldDate &&
+    heldDate < p.commitmentSuspendedFrom.value &&
+    shownBy(['investment', 'business', 'legacy-investment'])
+    ? heldDate
+    : shownBy(['tax'])
+      ? projection?.prvTaxDate
+      : projection?.prvTimeDate;
+}
+
+// A pathway that other requirements keep from a date also shows the later
+// date its time requirements alone are met.
+function withTimeDate(
+  ctx: NzContext,
+  path: CountryPathway,
+  date: string | undefined,
+): CountryPathway {
+  return date &&
+    date > ctx.date &&
+    (path.status === 'NOT_MET' || path.status === 'UNKNOWN')
+    ? { ...path, timeStatus: 'FUTURE', timeEarliestDate: date }
+    : path;
 }
 
 export function residentPathways(
@@ -2361,7 +2535,7 @@ export function residentPathways(
   const record = residentRecord(ctx, answers);
   const pilot = standardProjection(ctx, record);
   const find = (id: NzPathway['id']) =>
-    pilot?.pathways.find((item) => item.id === id);
+    pilot?.result.pathways.find((item) => item.id === id);
   const permanent = prvPath(ctx, answers, record, find('NZ-PRV'));
   const australian = australianPrvEvidence(ctx, answers, record);
   const explain = (path: CountryPathway) =>
@@ -2376,7 +2550,16 @@ export function residentPathways(
           ? permanent
           : prvPath(ctx, answers, record, undefined, australian),
       ),
+      prvTimeDateOf(ctx, answers, record, pilot, permanent),
     ),
-    explain(citizenshipPath(ctx, answers, record, find('NZ-CITIZENSHIP'))),
+    explain(
+      citizenshipPath(
+        ctx,
+        answers,
+        record,
+        find('NZ-CITIZENSHIP'),
+        pilot?.citizenshipTimeDate,
+      ),
+    ),
   ];
 }

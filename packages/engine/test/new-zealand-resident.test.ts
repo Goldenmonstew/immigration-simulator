@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { addDays } from '../src/dates';
 import {
   evaluateNewZealand,
   type NzRequest,
@@ -2307,6 +2308,505 @@ describe('task 161 Australian resident visas issued on arrival (RV2.5, RV3.20.1)
   );
 });
 
+// Task 214: a pathway that other requirements keep from a date also shows
+// the date its time requirements alone are met, from the projections the
+// engine already makes (RV2.5, RV2.5.1; Citizenship Act s8(2)(b)).
+describe('the date the time requirements alone are met', () => {
+  // Resident since 2025-11-01: 730 days on the visa from 2027-11-01, and
+  // 240 days in the earliest of the five years from 2030-06-29.
+  const recent: Partial<NzFullRequest> = {
+    firstArrival: '2025-11-01',
+    residentVisa: { granted: '2025-11-01', category: 'general' },
+  };
+  const time = (path: ReturnType<typeof pathway>) => [
+    path.status,
+    path.earliestDate,
+    path.timeStatus,
+    path.timeEarliestDate,
+  ];
+
+  it('is given while other requirements are unmet or open', () => {
+    expect(time(prv({ conditions: 'outstanding' }, recent))).toEqual([
+      'NOT_MET',
+      undefined,
+      'FUTURE',
+      '2027-11-01',
+    ]);
+    expect(time(prv({ otherCommitments: undefined }, recent))).toEqual([
+      'NOT_MET',
+      undefined,
+      'FUTURE',
+      '2027-11-01',
+    ]);
+    // The test date for a projected filing is not yet announced (PD-224).
+    expect(time(citizen({}, recent))).toEqual([
+      'NOT_MET',
+      undefined,
+      'FUTURE',
+      '2030-06-29',
+    ]);
+    // A Parent visa's conditions keep the pilot's own date hidden.
+    expect(
+      time(
+        prv(
+          { conditions: undefined },
+          {
+            ...recent,
+            residentVisa: { granted: '2025-11-01', category: 'parent' },
+          },
+        ),
+      ),
+    ).toEqual(['NOT_MET', undefined, 'FUTURE', '2027-11-01']);
+    // From the first resident visa on arrival for an Australian basis.
+    expect(
+      time(
+        citizen(
+          {
+            australianBasis: 'australian-citizen',
+            firstAustralianResidentVisaOn: '2025-11-01',
+          },
+          recent,
+        ),
+      ),
+    ).toEqual(['NOT_MET', undefined, 'FUTURE', '2030-06-29']);
+  });
+
+  it('is not repeated when it is the projected filing date, nor given once met', () => {
+    expect(time(prv({}, recent))).toEqual([
+      'FUTURE',
+      '2027-11-01',
+      undefined,
+      undefined,
+    ]);
+    // Resident since 2020: the days are met, other answers are open.
+    expect(time(prv({ deportationLiability: undefined }))).toEqual([
+      'UNKNOWN',
+      undefined,
+      undefined,
+      undefined,
+    ]);
+    expect(time(citizen({ english: undefined }))).toEqual([
+      'UNKNOWN',
+      undefined,
+      undefined,
+      undefined,
+    ]);
+    // A presence exception already met.
+    expect(
+      citizen(
+        {
+          presenceException: 'realm',
+          specialPresenceAcceptedByDia: true,
+          english: 'insufficient',
+        },
+        recent,
+      ).timeEarliestDate,
+    ).toBeUndefined();
+  });
+
+  it('follows only the days on the visa once commitment is shown another way', () => {
+    // A long trip this year pushes the standard route back, but investment
+    // already shows commitment (RV2.5.10), so only RV2.5(a)(i), (b) remain.
+    // Granted early enough that the visa days are met before investment is
+    // suspended for new applications (RV2.5 Note, 2027-05-30).
+    const away: Partial<NzFullRequest> = {
+      firstArrival: '2025-05-01',
+      residentVisa: { granted: '2025-05-01', category: 'general' },
+      trips: [{ departed: '2026-03-01', returned: '2026-10-31' }],
+    };
+    const invest: Prv = {
+      otherCommitments: ['investment'],
+      qualifyingNzInvestmentNzd: 1_000_000,
+      investmentMonthsAfterGrant: 24,
+    };
+    const path = prv({ ...invest, conditions: 'outstanding' }, away);
+    expect(check(path, 'NZ-P2-2').status).toBe('MET');
+    expect(time(path)).toEqual(['NOT_MET', undefined, 'FUTURE', '2027-05-01']);
+    const on = (simulationDate: string) =>
+      check(prv(invest, { ...away, simulationDate }), 'NZ-P2-1').status;
+    expect([on('2027-04-30'), on('2027-05-01')]).toEqual(['NOT_MET', 'MET']);
+    // Without another way, the standard route keeps its later date.
+    const standard = prv({ conditions: 'outstanding' }, away);
+    expect(check(standard, 'NZ-P2-2').status).not.toBe('MET');
+    expect(standard.timeEarliestDate! > '2027-05-01').toBe(true);
+    expect(
+      prv({}, { ...away, simulationDate: standard.timeEarliestDate }).status,
+    ).toBe('MET');
+    // Visa days met only after the suspension: investment cannot be used for
+    // an application made then, so the standard route's date applies.
+    const late: Partial<NzFullRequest> = {
+      ...recent,
+      trips: [{ departed: '2026-01-10', returned: '2026-09-01' }],
+    };
+    const suspended = prv({ ...invest, conditions: 'outstanding' }, late);
+    expect(check(suspended, 'NZ-P2-2').status).toBe('MET');
+    expect(suspended.timeEarliestDate).toBe(
+      prv({ conditions: 'outstanding' }, late).timeEarliestDate,
+    );
+    expect(suspended.timeEarliestDate! > '2027-11-01').toBe(true);
+  });
+
+  it('waits for a Religious Worker’s 5 years with commitment shown by investment', () => {
+    // SRC-073: a permanent resident visa 5 years after the first resident day.
+    // Resident since 2022-03-01, so the 5 years end on 2027-03-01, before
+    // investment is suspended (RV2.5 Note, 2027-05-30), and the date follows
+    // the days on the visa alone.
+    const invest: Prv = {
+      otherCommitments: ['investment'],
+      qualifyingNzInvestmentNzd: 1_000_000,
+      investmentMonthsAfterGrant: 24,
+    };
+    const religious: Partial<NzFullRequest> = {
+      simulationDate: '2023-06-01',
+      firstArrival: '2022-03-01',
+      residentVisa: { granted: '2022-03-01', category: 'religious-worker' },
+    };
+    const path = prv({ ...invest, conditions: 'confirmed' }, religious);
+    expect(check(path, 'NZ-P2-1').status).toBe('NOT_MET');
+    expect(check(path, 'NZ-P2-2').status).toBe('MET');
+    expect(time(path)).toEqual(['NOT_MET', undefined, 'FUTURE', '2027-03-01']);
+    const on = (simulationDate: string) =>
+      prv(
+        { ...invest, conditions: 'confirmed' },
+        { ...religious, simulationDate },
+      ).status;
+    expect([on('2027-02-28'), on('2027-03-01')]).toEqual(['NOT_MET', 'MET']);
+  });
+
+  // review214-3: resident since 2023-06-01 on a Religious Worker visa, so the
+  // days on the visa and in each part are met today and the 5 years on
+  // 2028-06-01 (SRC-073).
+  const religiousSince2023: Partial<NzFullRequest> = {
+    firstArrival: '2023-06-01',
+    residentVisa: { granted: '2023-06-01', category: 'religious-worker' },
+  };
+
+  it('waits for a Religious Worker’s 5 years when the days and commitment are met today', () => {
+    const path = prv({ conditions: 'confirmed' }, religiousSince2023);
+    expect(['NZ-P2-1', 'NZ-P2-2'].map((id) => check(path, id).status)).toEqual([
+      'MET',
+      'MET',
+    ]);
+    expect(time(path)).toEqual(['NOT_MET', undefined, 'FUTURE', '2028-06-01']);
+    const on = (simulationDate: string) =>
+      prv(
+        { conditions: 'confirmed' },
+        { ...religiousSince2023, simulationDate },
+      ).status;
+    expect([on('2028-05-31'), on('2028-06-01')]).toEqual(['NOT_MET', 'MET']);
+  });
+
+  // Resident since 2025-06-01, 730 days on the visa from 2027-06-01, with a
+  // trip entered from tomorrow.
+  const mid: Partial<NzFullRequest> = {
+    simulationDate: '2026-12-09',
+    firstArrival: '2025-06-01',
+    residentVisa: { granted: '2025-06-01', category: 'general' },
+  };
+  const metOn = (
+    pr: Prv,
+    req: Partial<NzFullRequest>,
+    simulationDate: string,
+  ) =>
+    ['NZ-P2-1', 'NZ-P2-2'].map(
+      (id) => check(prv(pr, { ...req, simulationDate }), id).status,
+    );
+
+  it('keeps the standard date when the days in each part are met today', () => {
+    // The days in each part are counted back from the application date, so
+    // the trip from tomorrow moves them (RV2.5.1).
+    const req = {
+      ...mid,
+      trips: [
+        { departed: '2026-06-01', returned: '2026-07-31' },
+        { departed: '2026-12-10', returned: '2027-05-20' },
+      ],
+    };
+    const path = prv({ conditions: 'outstanding' }, req);
+    expect(check(path, 'NZ-P2-1').status).toBe('NOT_MET');
+    expect(check(path, 'NZ-P2-2').status).toBe('MET');
+    expect(metOn({}, req, '2027-06-01')[1]).not.toBe('MET');
+    const date = path.timeEarliestDate!;
+    expect(date > '2027-06-01').toBe(true);
+    expect(prv({}, { ...req, simulationDate: date }).earliestDate).toBe(date);
+    expect(metOn({}, req, date)).toEqual(['MET', 'MET']);
+  });
+
+  it('counts the parts at the tax route’s days when tax residence shows commitment', () => {
+    const tax: Prv = {
+      otherCommitments: ['tax'],
+      taxResidenceConfirmedForWholePeriod: true,
+      treatyResidentElsewhere: false,
+    };
+    const req = {
+      ...mid,
+      trips: [
+        { departed: '2025-08-01', returned: '2026-04-01' },
+        { departed: '2026-06-01', returned: '2026-12-01' },
+        { departed: '2026-12-10', returned: '2027-05-20' },
+      ],
+    };
+    const path = prv({ ...tax, conditions: 'outstanding' }, req);
+    expect(check(path, 'NZ-P2-1').status).toBe('NOT_MET');
+    expect(check(path, 'NZ-P2-2').status).toBe('MET');
+    // Under the tax route's days only after the trip.
+    expect(metOn(tax, req, '2027-06-01')).toEqual(['MET', 'NOT_MET']);
+    const date = path.timeEarliestDate!;
+    expect(date > '2027-06-01').toBe(true);
+    expect(metOn(tax, req, addDays(date, -1))).toEqual(['MET', 'NOT_MET']);
+    expect(metOn(tax, req, date)).toEqual(['MET', 'MET']);
+    // The ordinary days come later still.
+    expect(
+      prv({ conditions: 'outstanding' }, req).timeEarliestDate! > date,
+    ).toBe(true);
+  });
+
+  it('is not given without the standard projection', () => {
+    for (const evidence of [
+      { category: 'migrant-investor' },
+      { role: 'linked' },
+      // An unconfirmed basis may be a resident visa on arrival.
+      { australianPrvBasis: undefined },
+      { expiredOn: '2026-10-01', formerResidentIssue: 'none' },
+    ] as const)
+      expect(prv(evidence, recent).timeEarliestDate).toBeUndefined();
+    // A trip over the end of the travel conditions ends the visa first
+    // (PD-088).
+    const lapse: Partial<NzFullRequest> = {
+      ...recent,
+      travelConditionsEnd: '2027-01-01',
+      trips: [{ departed: '2026-12-20', returned: '2027-02-01' }],
+    };
+    expect(prv({}, lapse).timeEarliestDate).toBeUndefined();
+    expect(citizen({}, lapse).timeEarliestDate).toBeUndefined();
+  });
+
+  it('gives a joint application the principal’s own date', () => {
+    const joint = prv(
+      { conditions: 'outstanding' },
+      {
+        ...recent,
+        common: { ...base.common, dependants: [{ relation: 'partner' }] },
+      },
+    );
+    expect(time(joint)).toEqual(['NOT_MET', undefined, 'FUTURE', '2027-11-01']);
+  });
+
+  describe('a joint application', () => {
+    const application = {
+      firstArrival: '2026-03-01',
+      residentVisa: { granted: '2026-03-01', category: 'general' as const },
+      trips: [],
+      prv: prvReady,
+      travel: { currentlyInNz: true, restrictedEntry: false },
+    };
+    type Included = NonNullable<
+      NonNullable<NzFullRequest['common']>['dependants']
+    >[number];
+    const partner: Included = {
+      relation: 'partner',
+      residenceFiling: base.common?.residenceFiling,
+      partnershipRequirementsMet: true,
+      identityDocuments: true,
+      character: 'clear',
+      dateOfBirth: '1992-05-01',
+      prvApplication: application,
+    };
+    const joint = (member: Included) =>
+      prv(
+        { conditions: 'outstanding' },
+        { ...recent, common: { ...base.common, dependants: [member] } },
+      );
+
+    it('takes the latest date of everyone assessed in their own right', () => {
+      const alone = prv(prvReady, {
+        ...application,
+        dateOfBirth: partner.dateOfBirth,
+      });
+      expect(alone.status).toBe('FUTURE');
+      expect(alone.earliestDate! > '2027-11-01').toBe(true);
+      expect(time(joint(partner))).toEqual([
+        'NOT_MET',
+        undefined,
+        'FUTURE',
+        alone.earliestDate,
+      ]);
+    });
+
+    it('takes a member’s own date while their other requirements are open', () => {
+      const alone = prv(prvReady, {
+        ...application,
+        dateOfBirth: partner.dateOfBirth,
+      }).earliestDate;
+      for (const own of [
+        { conditions: 'outstanding' },
+        { deportationLiability: undefined },
+      ] as const) {
+        const path = joint({
+          ...partner,
+          prvApplication: { ...application, prv: { ...prvReady, ...own } },
+        });
+        expect(check(path, 'NZ-P2-PARTNER').status).not.toBe('MET');
+        expect(path.timeEarliestDate).toBe(alone);
+      }
+    });
+
+    it('is not given when a member’s own date is unknown', () => {
+      const unclear = joint({
+        ...partner,
+        prvApplication: {
+          ...application,
+          prv: { ...prvReady, category: 'migrant-investor' },
+        },
+      });
+      expect(check(unclear, 'NZ-P2-PARTNER').status).not.toBe('MET');
+      expect(unclear.timeEarliestDate).toBeUndefined();
+    });
+
+    it('keeps the principal’s date for a linked member with answers open', () => {
+      // Linked members follow their original principal and are not assessed
+      // on their own days (RV1.20).
+      const other = joint({
+        ...partner,
+        prvApplication: {
+          ...application,
+          linkedToJointPrincipal: false,
+          prv: { ...prvReady, role: 'linked' },
+        },
+      });
+      expect(check(other, 'NZ-P2-PARTNER').status).toBe('UNKNOWN');
+      expect(other.timeEarliestDate).toBe('2027-11-01');
+      const pending = joint({
+        ...partner,
+        prvApplication: {
+          ...application,
+          linkedToJointPrincipal: true,
+          prv: { ...prvReady, role: 'linked', deportationLiability: undefined },
+        },
+      });
+      expect(check(pending, 'NZ-P2-PARTNER').status).toBe('UNKNOWN');
+      expect(pending.timeEarliestDate).toBe('2027-11-01');
+    });
+
+    it('keeps the principal’s date for a member linked to the principal', () => {
+      const linked = joint({
+        ...partner,
+        prvApplication: {
+          ...application,
+          linkedToJointPrincipal: true,
+          prv: { ...prvReady, role: 'linked' },
+        },
+      });
+      expect(check(linked, 'NZ-P2-PARTNER').status).toBe('MET');
+      expect(linked.timeEarliestDate).toBe('2027-11-01');
+    });
+
+    // review214-3: the latest date is checked again for everyone assessed in
+    // their own right.
+    const grantedOn = (granted: string) => ({
+      ...application,
+      firstArrival: granted,
+      residentVisa: { granted, category: 'general' as const },
+    });
+
+    it('is not given when an own date rests on investment and the joint date falls after its suspension', () => {
+      // The principal's own date rests on investment (RV2.5.10) before it is
+      // suspended (RV2.5 Note, 2027-05-30); by the partner's date the
+      // principal's days in each part are short (RV2.5.1).
+      const invest: Prv = {
+        otherCommitments: ['investment'],
+        qualifyingNzInvestmentNzd: 1_000_000,
+        investmentMonthsAfterGrant: 24,
+      };
+      const principal: Partial<NzFullRequest> = {
+        firstArrival: '2025-01-01',
+        residentVisa: { granted: '2025-01-01', category: 'general' },
+        trips: [{ departed: '2025-03-01', returned: '2026-02-15' }],
+      };
+      const own = grantedOn('2025-07-01');
+      expect(
+        prv({ ...invest, conditions: 'outstanding' }, principal)
+          .timeEarliestDate,
+      ).toBe('2027-01-01');
+      expect(
+        prv(prvReady, { ...own, dateOfBirth: partner.dateOfBirth })
+          .earliestDate,
+      ).toBe('2027-07-01');
+      expect(
+        check(
+          prv(invest, { ...principal, simulationDate: '2027-07-01' }),
+          'NZ-P2-2',
+        ).status,
+      ).toBe('NOT_MET');
+      const path = prv(
+        { ...invest, conditions: 'outstanding' },
+        {
+          ...principal,
+          common: {
+            ...base.common,
+            dependants: [{ ...partner, prvApplication: own }],
+          },
+        },
+      );
+      expect(check(path, 'NZ-P2-2').status).toBe('MET');
+      expect(time(path)).toEqual(['NOT_MET', undefined, undefined, undefined]);
+    });
+
+    it('is not given when the days in each part are short on the joint date', () => {
+      // The days in each part are counted back from the application date
+      // (RV2.5.1): met on the principal's own date, not on the partner's.
+      const req = {
+        ...mid,
+        trips: [
+          { departed: '2026-06-01', returned: '2026-07-31' },
+          { departed: '2026-12-10', returned: '2027-05-20' },
+        ],
+      };
+      const own = grantedOn('2026-05-25');
+      const alone = prv({ conditions: 'outstanding' }, req).timeEarliestDate!;
+      const later = prv(prvReady, {
+        ...own,
+        dateOfBirth: partner.dateOfBirth,
+      }).earliestDate!;
+      expect(later > alone).toBe(true);
+      expect(metOn({}, req, alone)).toEqual(['MET', 'MET']);
+      expect(metOn({}, req, later)).toEqual(['MET', 'NOT_MET']);
+      const path = prv(
+        { conditions: 'outstanding' },
+        {
+          ...req,
+          common: {
+            ...base.common,
+            dependants: [{ ...partner, prvApplication: own }],
+          },
+        },
+      );
+      expect(time(path)).toEqual(['NOT_MET', undefined, undefined, undefined]);
+    });
+
+    it('takes a Religious Worker principal’s 5 years, not their days met today', () => {
+      const own = prv(prvReady, {
+        ...application,
+        dateOfBirth: partner.dateOfBirth,
+      }).earliestDate!;
+      expect(own < '2028-06-01').toBe(true);
+      const path = prv(
+        { conditions: 'confirmed' },
+        {
+          ...religiousSince2023,
+          common: { ...base.common, dependants: [partner] },
+        },
+      );
+      expect(time(path)).toEqual([
+        'NOT_MET',
+        undefined,
+        'FUTURE',
+        '2028-06-01',
+      ]);
+    });
+  });
+});
+
 describe('task 216 (review216-2): joint applications with a partner or child whose principal claims investment or business', () => {
   type Included = NonNullable<
     NonNullable<NzFullRequest['common']>['dependants']
@@ -2450,6 +2950,10 @@ describe('task 216 (review216-2): joint applications with a partner or child who
           expect.arrayContaining([{ srcId: 'SRC-072', locator: 'RV2.5 Note' }]),
         );
         expect(readings(path)).toEqual({ notes: [], pds: [], onCheck: [] });
+        // review214-3: nor is 2027-11-01 given for the time requirements
+        // alone, as the principal's commitment is not met on it.
+        expect(path.timeStatus).toBeUndefined();
+        expect(path.timeEarliestDate).toBeUndefined();
       }
     },
   );

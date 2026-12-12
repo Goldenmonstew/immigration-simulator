@@ -1,4 +1,4 @@
-import { newZealandFull2026_11 } from '@uk-immigration/policy-data';
+import { newZealandFull2026_11 } from '@uk-immigration/policy-data/new-zealand';
 import type { CountryResult } from './country-result';
 import {
   createNzContext,

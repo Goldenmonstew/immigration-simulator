@@ -4,7 +4,7 @@ import {
   nzLaterSameDayDepartureApplies,
   nzPrvFamilyDaysAreWindowed,
   nzPrvWindowEnds,
-} from '@uk-immigration/engine';
+} from '@uk-immigration/engine/new-zealand';
 // Questions mirror the request read by evaluateNewZealandFull. Each name is the
 // request key at its position; the label key nz.f.<label> defaults to that name.
 type Label = string;

@@ -1,7 +1,7 @@
 import {
   newZealand2026_11 as nz,
   nzResidentParameters,
-} from '@uk-immigration/policy-data';
+} from '@uk-immigration/policy-data/new-zealand';
 import { addDays, addYears } from './dates';
 import { Days, HORIZON_YEARS, afterYears } from './pilot';
 import type { PilotPathway, PilotResult, PilotStatus } from './pilot';
@@ -133,6 +133,25 @@ export type NzPathwayId = 'NZ-TRAVEL' | 'NZ-PRV' | 'NZ-CITIZENSHIP';
 export type NzPathway = PilotPathway<NzPathwayId>;
 export type NzResult = PilotResult<NzPathwayId>;
 
+/**
+ * The pilot result, and the first dates from the simulation date on which the
+ * time requirements alone are met, whatever the other requirements: days on
+ * the visa, since the first resident day and in each part for a permanent
+ * resident visa (RV2.5, RV2.5.1), and presence for citizenship (s8(2)(b)).
+ * `prvTaxDate` counts the parts at the tax residence route's days (RV2.5.5).
+ * `prvHeldDate` is the first date on which the days on the visa and since the
+ * first resident day alone are met (RV2.5(a)(i), (b); the 5 years for a
+ * Religious Worker, SRC-073), for commitment shown by investment or a
+ * business. None is given past an expiry of the resident visa (PD-088).
+ */
+export interface NzTimeline {
+  result: NzResult;
+  prvTimeDate?: IsoDate;
+  prvTaxDate?: IsoDate;
+  prvHeldDate?: IsoDate;
+  citizenshipTimeDate?: IsoDate;
+}
+
 const v = nz.values;
 const approvedBefore = nzResidentParameters.commitmentApprovedBefore.value;
 const suspendedFrom = nzResidentParameters.commitmentSuspendedFrom.value;
@@ -149,14 +168,14 @@ export function evaluateNewZealand(req: NzRequest): NzResult {
     granted < req.firstArrival
       ? req.firstArrival
       : (abroadAtGrant?.returned ?? granted);
-  return evaluateNewZealandTime(req, firstDay, true);
+  return newZealandTimeline(req, firstDay, true).result;
 }
 
-export function evaluateNewZealandTime(
+export function newZealandTimeline(
   req: NzRequest,
   firstDay: IsoDate,
   assumesOnshoreDepartureGrant = false,
-): NzResult {
+): NzTimeline {
   const L = textFor(req);
   const sim = req.simulationDate;
   const granted = req.residentVisa.granted;
@@ -254,6 +273,10 @@ export function evaluateNewZealandTime(
   );
   const pathways: NzPathway[] = [];
   const hasPrv = !!prv && prv <= sim;
+  let prvTimeDate: IsoDate | undefined;
+  let prvTaxDate: IsoDate | undefined;
+  let prvHeldDate: IsoDate | undefined;
+  let citizenshipTimeDate: IsoDate | undefined;
 
   // ---------- Travel conditions ----------
   {
@@ -427,6 +450,15 @@ export function evaluateNewZealandTime(
       const earliest = firstDate(ok(need));
       const tax = firstDate(ok(v.prvTaxPortionDays.value));
       const stuck = blocked(earliest);
+      if (!stuck) prvTimeDate = earliest;
+      if (!blocked(tax)) prvTaxDate = tax;
+      const held = firstDate(
+        (d) =>
+          d >= heldFrom &&
+          d >= firstDayFrom &&
+          (!religiousFrom || d >= religiousFrom),
+      );
+      if (!blocked(held)) prvHeldDate = held;
       // Parent and Religious Worker visas carry s49(1) conditions that must
       // be met and removed first (RV2.5(d); SRC-073).
       // Conditions must be met and removed before a permanent resident visa
@@ -629,6 +661,7 @@ export function evaluateNewZealandTime(
             );
           })
         : earliest;
+      if (!blocked(presence)) citizenshipTimeDate = presence;
       const c = counts(sim, sums.resident);
       pathways.push({
         id: 'NZ-CITIZENSHIP',
@@ -749,5 +782,11 @@ export function evaluateNewZealandTime(
     }
   }
 
-  return { policyAsOf: nz.asOf, pathways };
+  return {
+    result: { policyAsOf: nz.asOf, pathways },
+    prvTimeDate,
+    prvTaxDate,
+    prvHeldDate,
+    citizenshipTimeDate,
+  };
 }
