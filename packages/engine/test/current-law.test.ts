@@ -172,10 +172,15 @@ describe('CL-SW-SALARY', () => {
   });
 
   test('row B: Immigration Salary List lowers it to £33,400', () => {
+    // Filed before HC 791 deletes the list (2027-01-01).
     const isl = { immigrationSalaryList: true };
-    expect(at(33400, isl)).toMatchObject({ status: 'PASS' });
-    expect(at(33400, isl).explanation).toContain('row B');
-    expect(at(33399, isl).status).toBe('FAIL');
+    expect(at(33400, isl, '2026-12-01')).toMatchObject({ status: 'PASS' });
+    expect(at(33400, isl, '2026-12-01').explanation).toContain('row B');
+    expect(at(33399, isl, '2026-12-01').status).toBe('FAIL');
+    // Filed after the deletion with a single list permission, the readings of
+    // the transitional provision differ (task 215, PD-655).
+    expect(at(33400, isl)).toMatchObject({ status: 'UNKNOWN' });
+    expect(at(33400, isl).pendingDetails).toContain('PD-655');
   });
 
   test('row C: SW 4.2(b)(ii) before 2024-04-04, or a Health and Care ASHE job', () => {
@@ -290,6 +295,9 @@ describe('CL-SW-GOING-RATE', () => {
               salary: 55000,
             }),
           ],
+          // Task 215: HC 791 asks about a refusal since 2027-01-27; at
+          // £55,000 settlement after 5 years is under SW 23A.3 row D.
+          skilledWorkerFiveYear: { date: '2030-03-01', refused: false },
         }),
         simulationDate: '2030-03-01',
       }).byRuleSet['current-law-2026-11']!;

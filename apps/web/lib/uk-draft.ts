@@ -142,6 +142,13 @@ const childBirth = (value: unknown) =>
       ),
   );
 
+const fiveYear = (value: unknown) =>
+  obj(value) &&
+  filingDate(value.date) &&
+  optional(value.refused, bool) &&
+  optional(value.appliedBefore, bool) &&
+  optional(value.careEarnings, bool);
+
 const transitionSocs = skilledWorkerTier2TransitionRates.rows.map(
   ({ previousSoc }) => previousSoc,
 );
@@ -222,6 +229,7 @@ function validTimeline(value: unknown): boolean {
     ) ||
     !optional(timeline.skilledWorkerSettledChild, bool) ||
     !optional(timeline.skilledWorkerChildBirth, childBirth) ||
+    !optional(timeline.skilledWorkerFiveYear, fiveYear) ||
     (timeline.settled !== undefined &&
       (!dateField((timeline.settled as Row)?.date) ||
         !route((timeline.settled as Row)?.route)))

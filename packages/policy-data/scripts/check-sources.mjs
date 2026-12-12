@@ -228,7 +228,28 @@ const renderedElements = [
     tag: 'p',
     match: (tag) => hasClass(tag, 'sfcd-date'),
     pattern:
-      /\b(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|Isnin|Selasa|Rabu|Khamis|Jumaat|Sabtu|Ahad) : (?:January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}, \d{4} - \d{1,2}\.\d{2} [ap]m\b/g,
+      /\b(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|Isnin|Selasa|Rabu|Khamis|Jumaat|Sabtu|Ahad) : (?:January|February|March|April|May|June|July|August|September|October|November|December|Januari|Februari|Mac|Mei|Jun|Julai|Ogos|Oktober|Disember) \d{1,2}, \d{4} - \d{1,2}\.\d{2} [ap]m\b/g,
+  },
+  // USCIS Policy Manual: "Current as of <date>" above each chapter.
+  {
+    hosts: ['www.uscis.gov'],
+    tag: 'span',
+    match: (tag) => hasClass(tag, 'current-date__value'),
+    pattern: /[A-Z][a-z]+ \d{1,2}, \d{4}/g,
+  },
+  // irishstatutebook.ie legislation directories: "Updated to <date> (Act
+  // No. <n> of <year> and S.I. No. <n> of <year>)", the site-wide
+  // consolidation point; the div.outline-lead holding an Act's own title
+  // and number still counts.
+  {
+    hosts: ['www.irishstatutebook.ie'],
+    tag: 'div',
+    match: (tag) => hasClass(tag, 'outline-lead'),
+    text: /Updated to \d/,
+    pattern: new RegExp(
+      `(?<=Updated to )${day}|(?<=No\\. )\\d+ of \\d{4}`,
+      'g',
+    ),
   },
   // Visitor counters and the site-wide "Last updated".
   {

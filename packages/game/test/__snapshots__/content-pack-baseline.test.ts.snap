@@ -2,44 +2,44 @@
 
 exports[`family-partner matches the pre-pack quarterly results, event sequence and final save 1`] = `
 {
-  "assessments": "39865f2250b0a2bb2e280cc12722ec9b141eed2ad02f82aea8c2b8ce585e1c58",
+  "assessments": "4d6411445ddc61a6d185e8f5e04ab9e095465987a06c73eed6b514a4e71f1294",
   "ending": "overstayed",
   "eventCount": 53,
   "events": "f3e89ca0dec3a6a6452fec2e7dec1f3281d8dfcc7834925a3f559e0090429223",
   "quarterCount": 26,
-  "state": "f221a62ddf786cbf2d1496f3a116c3ae930b787b4b5738bf32064658e29e1ff2",
+  "state": "d0151842b41744f74adf32cfbc8dafea2f8a0a27b6f84f6b3bcd3b4462df7da4",
 }
 `;
 
 exports[`graduate matches the pre-pack quarterly results, event sequence and final save 1`] = `
 {
-  "assessments": "c63badc1ad5590d8da08bc618c1e22e732e4ef86113bcc4781ddfad450ccaee2",
+  "assessments": "8c76acf21ce74d81bc39f889614f025137275cd02d64e8c3fa464ef055a3e7bc",
   "ending": "overstayed",
   "eventCount": 17,
   "events": "3cb51c4797b0c3c22c869573b69c2f4db219fe4071b2aafd441be82a699375f2",
   "quarterCount": 8,
-  "state": "91424ae832629d58ddf2a9e7f9042699c42af5b9855de8cc2046566d14a09997",
+  "state": "0bf90799f2a7b64b0ff3a2ec2b1b98762763ebc96d43b47d529aad3af1d18b1f",
 }
 `;
 
 exports[`hong-kong-bno matches the pre-pack quarterly results, event sequence and final save 1`] = `
 {
-  "assessments": "0ff4edd9e501daa2a4470b8cc65f7b27f41c0cdb4e47c66e22b2b5c52ff0128e",
+  "assessments": "eb0b094df8ae825c4988ec5a49d4f9b30f2a5ef8391da0849af3696c61d59ea5",
   "ending": "timeout",
   "eventCount": 84,
   "events": "70265ec50e6fe1608f7119389e6d2a72e310e9112ce37c15ef169e421a060411",
   "quarterCount": 40,
-  "state": "fdea969190afc74b9b2eb43f666ba2b9358c9aab01cc68319ceefc8a1648e397",
+  "state": "123e1d864528358be47d1a892b6ea349a106362ce120dd3b67feebcea9121557",
 }
 `;
 
 exports[`skilled-worker matches the pre-pack quarterly results, event sequence and final save 1`] = `
 {
-  "assessments": "8d0e89fd74e9b68500285e0b8a0ba42435779086e5570d1ae634eaedfda58420",
+  "assessments": "6d6ac8a7495ae6af765eb7978df84d1fee69ff5ccc1f1533e0197bb9b361ea18",
   "ending": "timeout",
   "eventCount": 72,
   "events": "cb24979a377cacade869de44927b12c003af5feaaa1caea58d1e5c9c7c1d491a",
   "quarterCount": 40,
-  "state": "0fb7f3261770750b1e0b7274c35223b3fabad31d3c98c074ca26958b38df1e3f",
+  "state": "191708a4bb51f8b5a4c18a4c141566e918d83cdb8c1c4f880e4f49af4d33d370",
 }
 `;
