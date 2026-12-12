@@ -1167,6 +1167,16 @@ function attachedConditions(
         : undefined;
 }
 
+// SRC-073: a Religious Worker gets a permanent resident visa only 5 years
+// after their first day in New Zealand as a resident.
+function religiousYearsPending(ctx: NzContext, r: ResidentRecord) {
+  return (
+    ctx.time.residentVisa?.category === 'religious-worker' &&
+    !!r.first &&
+    ctx.date < afterYears(r.first, time.religiousWorkerYears.value)
+  );
+}
+
 function australianPrvTimeline(
   ctx: NzContext,
   pr: PrvEvidence,
@@ -1446,12 +1456,7 @@ function prvPath(
       );
     }
     let conditions = attachedConditions(ctx, pr, false);
-    if (
-      ctx.time.residentVisa?.category === 'religious-worker' &&
-      r.first &&
-      ctx.date < afterYears(r.first, time.religiousWorkerYears.value)
-    )
-      conditions = false;
+    if (religiousYearsPending(ctx, r)) conditions = false;
     checks.push(
       ctx.check(
         'NZ-P2-4',
@@ -2481,7 +2486,10 @@ function prvTimeDateOf(
   const held = status('NZ-P2-1');
   const shown = status('NZ-P2-2');
   if (!held || !shown) return undefined;
-  if (held === 'MET' && shown === 'MET') return ctx.date;
+  // A Religious Worker's 5 years are not in either check; the projected
+  // dates below include them.
+  if (held === 'MET' && shown === 'MET' && !religiousYearsPending(ctx, record))
+    return ctx.date;
   const shownBy = (ways: string[]) =>
     shown === 'MET' &&
     commitmentMet(

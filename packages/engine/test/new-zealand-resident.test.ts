@@ -2468,6 +2468,29 @@ describe('the date the time requirements alone are met', () => {
     expect([on('2030-10-31'), on('2030-11-01')]).toEqual(['NOT_MET', 'MET']);
   });
 
+  // review214-3: resident since 2023-06-01 on a Religious Worker visa, so the
+  // days on the visa and in each part are met today and the 5 years on
+  // 2028-06-01 (SRC-073).
+  const religiousSince2023: Partial<NzFullRequest> = {
+    firstArrival: '2023-06-01',
+    residentVisa: { granted: '2023-06-01', category: 'religious-worker' },
+  };
+
+  it('waits for a Religious Worker’s 5 years when the days and commitment are met today', () => {
+    const path = prv({ conditions: 'confirmed' }, religiousSince2023);
+    expect(['NZ-P2-1', 'NZ-P2-2'].map((id) => check(path, id).status)).toEqual([
+      'MET',
+      'MET',
+    ]);
+    expect(time(path)).toEqual(['NOT_MET', undefined, 'FUTURE', '2028-06-01']);
+    const on = (simulationDate: string) =>
+      prv(
+        { conditions: 'confirmed' },
+        { ...religiousSince2023, simulationDate },
+      ).status;
+    expect([on('2028-05-31'), on('2028-06-01')]).toEqual(['NOT_MET', 'MET']);
+  });
+
   // Resident since 2025-06-01, 730 days on the visa from 2027-06-01, with a
   // trip entered from tomorrow.
   const mid: Partial<NzFullRequest> = {
@@ -2754,6 +2777,27 @@ describe('the date the time requirements alone are met', () => {
         },
       );
       expect(time(path)).toEqual(['NOT_MET', undefined, undefined, undefined]);
+    });
+
+    it('takes a Religious Worker principal’s 5 years, not their days met today', () => {
+      const own = prv(prvReady, {
+        ...application,
+        dateOfBirth: partner.dateOfBirth,
+      }).earliestDate!;
+      expect(own < '2028-06-01').toBe(true);
+      const path = prv(
+        { conditions: 'confirmed' },
+        {
+          ...religiousSince2023,
+          common: { ...base.common, dependants: [partner] },
+        },
+      );
+      expect(time(path)).toEqual([
+        'NOT_MET',
+        undefined,
+        'FUTURE',
+        '2028-06-01',
+      ]);
     });
   });
 });
