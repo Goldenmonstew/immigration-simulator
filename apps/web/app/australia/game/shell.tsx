@@ -77,7 +77,7 @@ export function itemIcon(id: string) {
 /** The game timeline as a completed questionnaire for the result page. */
 export function gameDraft(state: AuState): AustraliaDraft {
   return {
-    ...createAustraliaDraft(),
+    ...createAustraliaDraft(auGame.assessedOn(state)),
     ...auGame.answersAt(state.timeline, state.date),
     simulationDate: auGame.assessedOn(state),
     step: 6,

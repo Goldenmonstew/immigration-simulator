@@ -1,4 +1,4 @@
-import { australiaSkilledParameters } from '@uk-immigration/policy-data';
+import { australiaSkilledParameters } from '@uk-immigration/policy-data/australia';
 import { checker } from './australia-check';
 import type { AuFullPathId, AuFullRequest } from './australia-full';
 import type { CountryCheck } from './country-result';

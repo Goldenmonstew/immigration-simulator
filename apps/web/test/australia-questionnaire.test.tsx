@@ -468,7 +468,7 @@ test('each income year row keeps a blank entry and announces its own error', () 
     au.validateStep({ ...draft, regional: { assessmentYears: [2024, 1800] } }),
   );
   expect(html).toContain(
-    'id="au-regional-assessmentYears-1" type="number" min="1900" max="2100" step="1" aria-invalid="true" aria-describedby="au-regional-assessmentYears-1-error"',
+    'id="au-regional-assessmentYears-1" aria-invalid="true" aria-describedby="au-regional-assessmentYears-1-error" type="number" min="1900" max="2100" step="1"',
   );
   expect(html).toContain(`<p id="au-regional-assessmentYears-1-error" class="`);
   expect(html).not.toContain('au-regional-assessmentYears-0-error');
@@ -1314,15 +1314,22 @@ test('editing the historical 820 date exposes and saves the needed visa evidence
     partnerApplication: { stream: 'onshore', lodged: '2026-12-05' },
     visas: [{ subclass: '601', from: '2026-11-29', to: '2026-11-30' }],
   };
-  const field = 'au-visas-0-visitorApplicationDate';
-  expect(form({ ...start, step: 0 })).not.toContain(field);
+  // The 820 history repeats the visa records on this step under its own ids.
+  const field = 'au-partnerHistory-visas-0-visitorApplicationDate';
+  expect(form({ ...start, step: 0 })).not.toContain(
+    'au-visas-0-visitorApplicationDate',
+  );
   const historical = editField(
     start,
     'au-partnerApplication-lodged',
     '2026-11-30',
   );
   const applied = editField(historical, field, '2026-11-28');
-  const answered = editField(applied, 'au-visas-0-visitorWaiver', 'not-waived');
+  const answered = editField(
+    applied,
+    'au-partnerHistory-visas-0-visitorWaiver',
+    'not-waived',
+  );
   expect(au.validateStep(answered)).toEqual({});
   form({ ...answered, step: 0 });
   expect(fields.has('au-noFurtherStay')).toBe(false);
@@ -1656,7 +1663,7 @@ test('task 185 shares only the selected lodgement confirmations and keeps both l
   };
   const historical = editField(
     { ...start, step: 5 },
-    'au-visas-0-visitorWaiver',
+    'au-partnerHistory-visas-0-visitorWaiver',
     'not-waived',
   );
   const both = editField(
@@ -1873,7 +1880,9 @@ test.each([
     );
     expect(payload.draft).not.toHaveProperty('visitorEvidenceFrom');
     const shared = decodeDraft(au, encoded)!;
-    expect(status(shared, 'AU-186-DE', 'AU-lodgement-location')).toBe('UNKNOWN');
+    expect(status(shared, 'AU-186-DE', 'AU-lodgement-location')).toBe(
+      'UNKNOWN',
+    );
     for (const locale of ['en', 'zh-CN'] as const) {
       expect(au.run(shared, locale)).toEqual(au.run(local, locale));
     }

@@ -73,9 +73,7 @@ export const auFormZh = {
   'au.form.noTripsAssumed':
     '按没有离境记录评估（来自对比页的假设），上面的出境记录暂不计入。取消勾选后按所填记录评估。',
   'au.form.nominationsHint':
-    '按提名书所列类别填写。确认没有提名时可点击“确认无提名记录”；已填写其中一类提名而另一类留空时，未填类别按无提名处理。',
-  'au.form.noNominations': '确认无 186 雇主提名记录',
-  'au.form.resetNominations': '提名情况改为未确认',
+    '按提名书所列类别填写。没有任何提名记录时可点击“确认无记录”；已填写其中一类提名而另一类留空时，未填类别按无提名处理。',
 
   'au.section.english': '英语语言证据（护照、学历与考试）',
   'au.section.fees': '申请人家庭、雇主与入籍费用',
@@ -176,6 +174,7 @@ export const auFormZh = {
     '确认适用一般费档的境外合并递交日',
   'au.form.partnerStandardFeeConfirmedOnHint':
     '确认该次申请适用一般费档时填合并递交日。请先排除 subclass 445 免缴、境内历史过渡费档及其他特殊递交类别（SRC-680 Schedule 1 items 1124B、1129）。已合并递交后进入永久阶段无需再次缴纳同一申请费。',
+  'au.field.citizenshipFees': '入籍申请费用',
   'au.field.concessionCard': '入籍申请人的优惠卡资格',
   'au.field.includedWithResponsibleParent':
     '未满 16 岁子女是否随父母同表递交入籍',
@@ -200,6 +199,7 @@ export const auFormZh = {
   'au.field.expires': '评估函注明的到期日（未注明可留空）',
   'au.field.fullTimeExperienceYears':
     '186 DE：提名职业相应技能水平的全职相关工作经验年数',
+  'au.field.nominations': '186 雇主提名记录',
   'au.field.status': '状态',
   'au.field.lodged': '递交日期',
   'au.field.approved': '批准日期',
@@ -525,6 +525,7 @@ export const auFormZh = {
   'au.option.awaiting': '等待结果 / 等待邀请或审理中',
   'au.option.pending': '已递交，审理待决',
   'au.option.withdrawn': '已撤回',
+  'au.option.nomination-approved': '已获批准',
   'au.option.refused': '已被拒绝 / 未获认可',
   'au.option.unregulated': '该岗位在工作所在地无需法定执业牌照',
   'au.option.licensed-or-eligible': '已持有或有资格取得规定牌照/注册',
@@ -690,9 +691,7 @@ export const auFormEn: Record<keyof typeof auFormZh, string> = {
   'au.form.noTripsAssumed':
     'Assess as if there were no trips (an assumption from the comparison page); the trips above are not counted. Untick to use them.',
   'au.form.nominationsHint':
-    'Enter nominations by the stream named in the nomination. Click “Confirm no 186 nominations” if none exist; if one stream is filled and the other is left blank, the blank stream is treated as having no nomination.',
-  'au.form.noNominations': 'Confirm no 186 nominations',
-  'au.form.resetNominations': 'Reset nomination status to unconfirmed',
+    'Enter nominations by the stream named in the nomination. Click “Confirm no records” if there are no nominations at all; if one stream is filled and the other is left blank, the blank stream is treated as having no nomination.',
 
   'au.section.english': 'English language evidence (passport, education, test)',
   'au.section.fees': 'Applicant family, employer and citizenship charges',
@@ -814,6 +813,7 @@ export const auFormEn: Record<keyof typeof auFormZh, string> = {
     'Offshore combined lodgement date for which the standard tariff is confirmed',
   'au.form.partnerStandardFeeConfirmedOnHint':
     'Enter the combined lodgement date if the standard tariff applies. First rule out the subclass 445 exemption, historical onshore tariffs and other special lodgement categories (SRC-680 Schedule 1 items 1124B and 1129). An already combined application does not incur the same application charge again at the permanent stage.',
+  'au.field.citizenshipFees': 'Citizenship application fee',
   'au.field.concessionCard': 'Citizenship fee concession card eligibility',
   'au.field.includedWithResponsibleParent':
     'Child under 16 included on a responsible parent’s citizenship form',
@@ -842,6 +842,7 @@ export const auFormEn: Record<keyof typeof auFormZh, string> = {
   'au.field.expires': 'Expiry date stated on the assessment (optional)',
   'au.field.fullTimeExperienceYears':
     '186 DE: years of relevant full-time experience at the required skill level',
+  'au.field.nominations': 'Subclass 186 nominations',
   'au.field.status': 'Status',
   'au.field.lodged': 'Lodgement date',
   'au.field.approved': 'Approval date',
@@ -1237,6 +1238,7 @@ export const auFormEn: Record<keyof typeof auFormZh, string> = {
   'au.option.awaiting': 'Awaiting outcome / invitation / assessment',
   'au.option.pending': 'Lodged and pending decision',
   'au.option.withdrawn': 'Withdrawn',
+  'au.option.nomination-approved': 'Approved',
   'au.option.refused': 'Refused / not accepted',
   'au.option.unregulated':
     'Occupation does not require mandatory licensing where performed',

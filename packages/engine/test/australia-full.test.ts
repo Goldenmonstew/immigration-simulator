@@ -8,6 +8,7 @@ import {
   AU_FULL_PATHWAYS,
   evaluateAustralia,
   evaluateAustraliaFull,
+  projectAustraliaPathway,
   type AuFullPathId,
   type AuFullRequest,
 } from '../src';
@@ -1554,3 +1555,158 @@ test.each([
       expect(check.pendingDetails).toContain('PD-550');
   },
 );
+
+describe('the time requirements alone (task 210)', () => {
+  const nominated: AuFullRequest = {
+    ...solo,
+    visas: [{ subclass: '491', from: '2023-12-01' }],
+    permissibleOnshoreVisa: true,
+    regionalLockException: 'none',
+    english: { passport: 'GB', test: 'none' },
+    fees: { additionalAdults: 0, additionalMinors: 0 },
+    skills: nominatedSkills,
+  };
+
+  test('a time date shows only where other requirements change the outcome', () => {
+    const future = path('AU-190', nominated);
+    expect(future).toMatchObject({
+      status: 'FUTURE',
+      earliestDate: '2026-12-01',
+    });
+    expect(future.timeStatus).toBeUndefined();
+    expect(future.timeEarliestDate).toBeUndefined();
+    // The invitation runs out before the regional lock ends.
+    const expired = path('AU-190', {
+      ...nominated,
+      skills: {
+        ...nominatedSkills,
+        invitations: {
+          'AU-190': {
+            ...nominatedSkills.invitations['AU-190'],
+            deadline: '2026-11-30',
+          },
+        },
+      },
+    });
+    expect(expired).toMatchObject({
+      status: 'NOT_MET',
+      timeStatus: 'FUTURE',
+      timeEarliestDate: '2026-12-01',
+    });
+    expect(expired.earliestDate).toBeUndefined();
+    // An unknown requirement on that day leaves the outcome unknown.
+    expect(
+      path('AU-190', {
+        ...nominated,
+        publicInterest: { ...nominated.publicInterest, health: undefined },
+      }),
+    ).toMatchObject({
+      status: 'UNKNOWN',
+      timeStatus: 'FUTURE',
+      timeEarliestDate: '2026-12-01',
+    });
+  });
+
+  test('met time requirements show beside an unknown or unmet outcome, with no date', () => {
+    expect(path('AU-191', solo)).toMatchObject({
+      status: 'MET',
+      earliestDate: date,
+    });
+    expect(path('AU-191', solo).timeStatus).toBeUndefined();
+    for (const [change, status] of [
+      [{ health: undefined }, 'UNKNOWN'],
+      [{ character: 'statutory-failure' }, 'NOT_MET'],
+    ] as const) {
+      const pathway = path('AU-191', {
+        ...solo,
+        publicInterest: { ...solo.publicInterest, ...change },
+      });
+      expect(pathway).toMatchObject({ status, timeStatus: 'MET' });
+      expect(pathway.timeEarliestDate).toBeUndefined();
+    }
+  });
+
+  test('the latest wait among unmet time requirements, and none when one has no date or is unknown', () => {
+    const partner = combinedPartner('onshore');
+    const waiting = {
+      ...partner,
+      simulationDate: '2026-06-01',
+      partner: { ...partner.partner, continuingSponsorship: true },
+    };
+    expect(path('AU-PARTNER', waiting)).toMatchObject({
+      status: 'FUTURE',
+      earliestDate: '2026-11-01',
+    });
+    expect(path('AU-PARTNER', waiting).timeStatus).toBeUndefined();
+    const ended = path('AU-PARTNER', {
+      ...waiting,
+      partner: { ...waiting.partner, relationship: 'none' },
+    });
+    expect(ended).toMatchObject({
+      status: 'NOT_MET',
+      timeStatus: 'FUTURE',
+      timeEarliestDate: '2026-11-01',
+    });
+    // A regional lock that cannot end before the combined lodgement has no
+    // date, so the time requirements are not met.
+    const locked = path('AU-PARTNER', {
+      ...waiting,
+      visas: [{ subclass: '491', from: '2024-06-01' }],
+      partner: { ...waiting.partner, relationship: 'none' },
+    });
+    expect(
+      locked.checks.find(({ id }) => id === 'AU-regional-lock')?.status,
+    ).toBe('NOT_MET');
+    expect(locked).toMatchObject({ status: 'NOT_MET' });
+    expect(locked.timeStatus).toBeUndefined();
+    // Without visa or travel records the time requirements are unknown.
+    for (const id of ['AU-191', 'AU-CITIZENSHIP'] as const) {
+      const pathway = path(id, { ...solo, visas: undefined, trips: undefined });
+      expect(pathway.timeStatus).toBeUndefined();
+      expect(pathway.timeEarliestDate).toBeUndefined();
+    }
+  });
+
+  test('a pathway projected to a later day is assessed alone, as the projected date is rechecked', () => {
+    const lock = (pathway: ReturnType<typeof projectAustraliaPathway>) =>
+      pathway.checks.find(({ id }) => id === 'AU-regional-lock')?.status;
+    const due = projectAustraliaPathway(nominated, 'AU-190', '2026-12-01');
+    expect(due).toMatchObject({ id: 'AU-190', status: 'MET' });
+    expect(lock(due)).toBe('MET');
+    // Named pathways are not carried over to the projected day.
+    expect(
+      projectAustraliaPathway(
+        { ...nominated, pathways: ['AU-858', 'AU-190'] },
+        'AU-190',
+        '2026-12-01',
+      ),
+    ).toEqual(due);
+    const expired = projectAustraliaPathway(
+      {
+        ...nominated,
+        skills: {
+          ...nominatedSkills,
+          invitations: {
+            'AU-190': {
+              ...nominatedSkills.invitations['AU-190'],
+              deadline: '2026-11-30',
+            },
+          },
+        },
+      },
+      'AU-190',
+      '2026-12-01',
+    );
+    expect(expired.status).toBe('NOT_MET');
+    expect(lock(expired)).toBe('MET');
+    expect(
+      expired.checks.find(({ id }) => id === 'AU-190-invitation')?.status,
+    ).toBe('NOT_MET');
+    // The day a projected date is rechecked on.
+    let projected: AuFullRequest | undefined;
+    evaluateAustraliaFull({ ...nominated, pathway: 'AU-190' }, (request) => {
+      projected = request;
+    });
+    expect(projected?.simulationDate).toBe('2026-12-01');
+  });
+});

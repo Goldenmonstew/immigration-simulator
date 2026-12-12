@@ -18,8 +18,8 @@ test('exports the residence helpers the iOS app reads from the package entry', a
   expect(entry.countsForSkilledWorker).toBe(shared.countsForSkilledWorker);
 });
 
-// The iOS app bundles one country at a time from the per-country entries.
-test('the Canada entry reaches only Canada and shared modules', () => {
+// The modules and packages an entry reaches through value imports.
+function reached(entry: string) {
   const src = fileURLToPath(new URL('../src/', import.meta.url));
   const seen = new Set<string>();
   const packages = new Set<string>();
@@ -36,9 +36,34 @@ test('the Canada entry reaches only Canada and shared modules', () => {
       else packages.add(from);
     }
   };
-  visit('canada-full/index.ts');
-  expect([...packages]).toEqual(['@uk-immigration/policy-data/canada']);
+  visit(entry);
+  return { files: [...seen], packages: [...packages] };
+}
+
+// The iOS app bundles one country at a time from the per-country entries.
+test('the Canada entry reaches only Canada and shared modules', () => {
+  const { files, packages } = reached('canada-full/index.ts');
+  expect(packages).toEqual(['@uk-immigration/policy-data/canada']);
   expect(
-    [...seen].filter((file) => !file.startsWith('canada-full/')).sort(),
+    files.filter((file) => !file.startsWith('canada-full/')).sort(),
   ).toEqual(['canada.ts', 'dates.ts', 'pilot.ts', 'rule.ts']);
+});
+
+test('the Australia entry reaches only Australia and shared modules', () => {
+  const { files, packages } = reached('australia-index.ts');
+  expect(packages).toEqual(['@uk-immigration/policy-data/australia']);
+  expect(files.filter((file) => !file.startsWith('australia')).sort()).toEqual([
+    'dates.ts',
+    'pilot.ts',
+    'rule.ts',
+  ]);
+});
+
+test('the package entry exports the Australia entry unchanged', async () => {
+  const entry: Record<string, unknown> = await import('../src/index');
+  const australia: Record<string, unknown> =
+    await import('../src/australia-index');
+  expect(Object.keys(australia).length).toBeGreaterThan(0);
+  for (const [name, value] of Object.entries(australia))
+    expect(entry[name], name).toBe(value);
 });

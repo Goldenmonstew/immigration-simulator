@@ -1,4 +1,4 @@
-import { auPublicCriteria } from '@uk-immigration/policy-data';
+import { auPublicCriteria } from '@uk-immigration/policy-data/australia';
 import type { AuVisa } from './australia';
 import type { CountryCheck } from './country-result';
 import type { AuFullPathId, AuFullRequest } from './australia-full';
@@ -7,9 +7,21 @@ import type { IsoDate, Locale } from './types';
 
 const visitor = auPublicCriteria.visitorNoFurtherStay;
 
+/**
+ * The pathways a request names: `pathways` when it has any, else `pathway`.
+ * Undefined means every pathway is assessed.
+ */
+export function australiaNamedPathways(
+  r: Pick<AuFullRequest, 'pathway' | 'pathways'>,
+): readonly AuFullPathId[] | undefined {
+  if (r.pathways?.length) return r.pathways;
+  return r.pathway ? [r.pathway] : undefined;
+}
+
 type VisitorScope = Pick<
   AuFullRequest,
   | 'pathway'
+  | 'pathways'
   | 'locationAtApplication'
   | 'partnerApplication'
   | 'partner'
@@ -141,7 +153,9 @@ export function australiaVisitorVisaFields(
 ) {
   // Combining all routes needs at most these contexts. All other substantive
   // routes share the general lodgement date and one of these waiver scopes.
-  const paths = r.pathway ? [r.pathway] : (['AU-858', 'AU-PARTNER'] as const);
+  // Named pathways use their own contexts together.
+  const paths =
+    australiaNamedPathways(r) ?? (['AU-858', 'AU-PARTNER'] as const);
   const uses = paths
     .filter((path) => path !== 'AU-CITIZENSHIP')
     .map((path) => visitorVisaUse(r, visa, visitorLodgement(r, path)));
@@ -288,8 +302,14 @@ function partnerSummaryUsesProposed(
 }
 
 export function australiaGeneralNoFurtherStayField(r: VisitorScope) {
-  if (r.pathway === 'AU-CITIZENSHIP') return false;
-  if (r.pathway !== 'AU-PARTNER') return true;
+  const named = australiaNamedPathways(r);
+  // Every visa pathway but the partner one reads the general answer.
+  if (
+    !named ||
+    named.some((id) => id !== 'AU-CITIZENSHIP' && id !== 'AU-PARTNER')
+  )
+    return true;
+  if (!named.includes('AU-PARTNER')) return false;
   const lodgement = visitorLodgement(r, 'AU-PARTNER');
   return partnerSummaryUsesProposed(
     r,

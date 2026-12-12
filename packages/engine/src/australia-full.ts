@@ -1,7 +1,7 @@
 import {
   australiaFull2026_11 as policy,
   auRegionalParameters as regional,
-} from '@uk-immigration/policy-data';
+} from '@uk-immigration/policy-data/australia';
 import {
   evaluateAustraliaTimeline,
   type AuCitizenshipResidence,
@@ -11,6 +11,7 @@ import {
 import { instalmentChecks } from './australia-fees';
 import {
   australiaActiveVisitorVisas,
+  australiaNamedPathways,
   checker,
   withNoFurtherStay,
 } from './australia-check';
@@ -80,6 +81,19 @@ const titles = {
 export type AuFullPathId = keyof typeof titles;
 export const AU_FULL_PATHWAYS = Object.keys(titles) as AuFullPathId[];
 
+/**
+ * The pathways a request assesses, in assessment order: `pathways` when it
+ * has any, else `pathway`, else every pathway.
+ */
+export function australiaPathwaySet(
+  r: Pick<AuFullRequest, 'pathway' | 'pathways'>,
+): AuFullPathId[] {
+  const named = australiaNamedPathways(r);
+  return named
+    ? AU_FULL_PATHWAYS.filter((id) => named.includes(id))
+    : AU_FULL_PATHWAYS;
+}
+
 type Compliance = 'complied' | 'minor-breach' | 'not-complied';
 type Location = 'onshore' | 'offshore' | 'clearance';
 export interface AuFullRequest
@@ -96,6 +110,8 @@ export interface AuFullRequest
   };
   /** Omit to compare every pathway. The simulation date is the proposed application date unless a prior combined lodgement is supplied. */
   pathway?: AuFullPathId;
+  /** Assess only these pathways; when it has any, it takes the place of `pathway`. */
+  pathways?: AuFullPathId[];
   locationAtApplication?: Location;
   locationAtDecision?: Location;
   /** Onshore visa status at lodgement for streams requiring a substantive visa or bridging A, B or C. */
@@ -673,27 +689,85 @@ function eligibilityCheck(check: CountryCheck) {
   );
 }
 
+/** Checks the result page groups as time requirements. */
+export const australiaTimeCheck = (id: string) =>
+  id.includes('-time-') ||
+  id === 'AU-PARTNER-time' ||
+  id === 'AU-regional-lock';
+
+// The time requirements alone: met, met on the latest day the unmet ones
+// fall due, or not met. Nothing when any is unknown or there are none.
+function timeOf(
+  checks: CountryCheck[],
+  dueOf: (check: CountryCheck) => IsoDate | undefined,
+  date: IsoDate,
+): Pick<CountryPathway, 'timeStatus' | 'timeEarliestDate'> | undefined {
+  const time = checks.filter((check) => australiaTimeCheck(check.id));
+  if (!time.length || time.some((check) => check.status === 'UNKNOWN'))
+    return undefined;
+  const dues = time.filter((check) => check.status === 'NOT_MET').map(dueOf);
+  if (!dues.length) return { timeStatus: 'MET' };
+  const latest = dues.every((due) => due !== undefined)
+    ? (dues as IsoDate[]).sort().at(-1)
+    : undefined;
+  return latest && latest > date
+    ? { timeStatus: 'FUTURE', timeEarliestDate: latest }
+    : { timeStatus: 'NOT_MET' };
+}
+
+// The request for one pathway lodged on a later date. Visitor visa evidence is
+// read for that pathway at the original lodgement; other named pathways are
+// not carried over.
+function projectedRequest(
+  r: AuFullRequest,
+  id: AuFullPathId,
+  date: IsoDate,
+): AuFullRequest {
+  const single = { ...r, pathway: id, pathways: undefined };
+  return {
+    ...single,
+    simulationDate: date,
+    visas: australiaActiveVisitorVisas(single),
+  };
+}
+
+// Resolve the original and proposed lodgements before projecting a future date.
+function prepared(r: AuFullRequest): AuFullRequest {
+  const sameLodgement =
+    !r.partnerApplication || r.partnerApplication.lodged === r.simulationDate;
+  return {
+    ...r,
+    partner: {
+      ...r.partner,
+      section48History:
+        r.partner?.section48History ??
+        (sameLodgement ? r.section48History : undefined),
+    },
+  };
+}
+
 export function evaluateAustraliaFull(
   r: AuFullRequest,
   onProjection?: (request: AuFullRequest) => void,
 ): CountryResult {
-  // Resolve the original and proposed lodgements before projecting a future date.
-  const sameLodgement =
-    !r.partnerApplication || r.partnerApplication.lodged === r.simulationDate;
+  return assess(prepared(r), true, r.simulationDate, onProjection);
+}
+
+/**
+ * One pathway's checks on a later lodgement day, as a projected date is
+ * rechecked: answers given for the simulation date, visitor visa evidence for
+ * that pathway at the original lodgement.
+ */
+export function projectAustraliaPathway(
+  r: AuFullRequest,
+  id: AuFullPathId,
+  date: IsoDate,
+): CountryPathway {
   return assess(
-    {
-      ...r,
-      partner: {
-        ...r.partner,
-        section48History:
-          r.partner?.section48History ??
-          (sameLodgement ? r.section48History : undefined),
-      },
-    },
-    true,
+    projectedRequest(prepared(r), id, date),
+    false,
     r.simulationDate,
-    onProjection,
-  );
+  ).columns[0].pathways[0];
 }
 
 function assess(
@@ -703,7 +777,7 @@ function assess(
   onProjection?: (request: AuFullRequest) => void,
 ): CountryResult {
   const L = textFor(r);
-  const ids = r.pathway ? [r.pathway] : AU_FULL_PATHWAYS;
+  const ids = australiaPathwaySet(r);
   let pilots: PilotPathway[] = [];
   let citizenshipPilot: PilotPathway | undefined;
   let citizenshipResidence: AuCitizenshipResidence | undefined;
@@ -796,7 +870,8 @@ function assess(
     const unknown = decisive.some((c) => c.status === 'UNKNOWN');
     const pilotDue =
       trusted?.status === 'FUTURE' ? trusted.earliestDate : undefined;
-    const dates = failed.map((c) => {
+    // When an unmet check is projected to be met.
+    const dueOf = (c: CountryCheck) => {
       if (c.id === 'AU-PARTNER-time') return partnerWaitDate(r);
       if (c.id === 'AU-regional-lock') return lock?.due;
       if (
@@ -808,7 +883,8 @@ function assess(
           r.citizenship?.permanentAtDecision === true)
       )
         return pilotDue;
-    });
+    };
+    const dates = failed.map(dueOf);
     const due = dates.every((date) => date !== undefined)
       ? dates.sort().at(-1)
       : undefined;
@@ -820,13 +896,19 @@ function assess(
     if (project && due && due > r.simulationDate) {
       // A current nomination or test may expire before the projected residence date.
       // Recheck that one date; it is an eligibility date only if all requirements pass.
-      const visas = australiaActiveVisitorVisas({ ...r, pathway: id });
-      const projected = { ...r, pathway: id, simulationDate: due, visas };
+      const projected = projectedRequest(r, id, due);
       onProjection?.(projected);
       const then = assess(projected, false, answerDate).columns[0].pathways[0]
         .status;
       status = then === 'MET' ? 'FUTURE' : then;
     }
+    // Shown when other requirements change the outcome; an unknown time
+    // requirement is already listed as a gap.
+    const time = timeOf(checks, dueOf, r.simulationDate);
+    const timeDiffers =
+      time &&
+      (time.timeStatus !== status ||
+        time.timeEarliestDate !== (status === 'FUTURE' ? due : undefined));
     const generalResidence =
       id === 'AU-CITIZENSHIP' &&
       r.dateOfBirth !== undefined &&
@@ -876,6 +958,7 @@ function assess(
         : status === 'FUTURE'
           ? { earliestDate: due }
           : {}),
+      ...(timeDiffers && time),
       ...(pendingDetails.length ? { pendingDetails } : {}),
     };
   });
