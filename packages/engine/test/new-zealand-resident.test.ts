@@ -2448,24 +2448,29 @@ describe('the date the time requirements alone are met', () => {
 
   it('waits for a Religious Worker’s 5 years with commitment shown by investment', () => {
     // SRC-073: a permanent resident visa 5 years after the first resident day.
+    // Resident since 2022-03-01, so the 5 years end on 2027-03-01, before
+    // investment is suspended (RV2.5 Note, 2027-05-30), and the date follows
+    // the days on the visa alone.
     const invest: Prv = {
       otherCommitments: ['investment'],
       qualifyingNzInvestmentNzd: 1_000_000,
       investmentMonthsAfterGrant: 24,
     };
     const religious: Partial<NzFullRequest> = {
-      ...recent,
-      residentVisa: { granted: '2025-11-01', category: 'religious-worker' },
+      simulationDate: '2023-06-01',
+      firstArrival: '2022-03-01',
+      residentVisa: { granted: '2022-03-01', category: 'religious-worker' },
     };
     const path = prv({ ...invest, conditions: 'confirmed' }, religious);
+    expect(check(path, 'NZ-P2-1').status).toBe('NOT_MET');
     expect(check(path, 'NZ-P2-2').status).toBe('MET');
-    expect(time(path)).toEqual(['NOT_MET', undefined, 'FUTURE', '2030-11-01']);
+    expect(time(path)).toEqual(['NOT_MET', undefined, 'FUTURE', '2027-03-01']);
     const on = (simulationDate: string) =>
       prv(
         { ...invest, conditions: 'confirmed' },
         { ...religious, simulationDate },
       ).status;
-    expect([on('2030-10-31'), on('2030-11-01')]).toEqual(['NOT_MET', 'MET']);
+    expect([on('2027-02-28'), on('2027-03-01')]).toEqual(['NOT_MET', 'MET']);
   });
 
   // review214-3: resident since 2023-06-01 on a Religious Worker visa, so the
