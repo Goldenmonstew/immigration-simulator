@@ -251,6 +251,16 @@ const renderedElements = [
       'g',
     ),
   },
+  // bverwg.de decisions: the "BVerwG-RD" suffix the site appends to each
+  // "Zitiervorschlag" (the div.text-wrapper holding the ECLI); the rest of
+  // the citation, date and case number included, still counts.
+  {
+    hosts: ['www.bverwg.de'],
+    tag: 'div',
+    match: (tag) => hasClass(tag, 'text-wrapper'),
+    text: /\[ECLI:DE:BVerwG:/,
+    pattern: /(?<= - )BVerwG-RD\b/g,
+  },
   // Visitor counters and the site-wide "Last updated".
   {
     hosts: ['www.jpn.gov.my'],
