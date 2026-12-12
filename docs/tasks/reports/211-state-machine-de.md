@@ -2,7 +2,7 @@
 
 德国整份问卷（20 条路径）迁入任务 206 定下的无头问卷状态机契约，网页 `/germany/simulate` 改为按状态机渲染，问卷逻辑只剩一份；iOS App 可以把状态机打包进 JavaScriptCore，为"定居许可""入籍"各建一个旅程模板。网页现有行为不变（见第 2 节的新旧页面对照）。没有改政策数字与引擎结论，没有新增 SRC 或 PD 编号。契约见 [docs/questionnaire-machine.md](../../questionnaire-machine.md)。
 
-任务分两部分并行：引擎给德国路径补"仅按时间条件"的 `timeStatus`/`timeEarliestDate`（代号 engine，`635eaa0d`、`2c354b6e`，统筹以 `6cb17de0` 合入）；状态机、网页与文档（代号 machine，其余提交）。合入后补做了依赖引擎的 `timeOnly` 测试与 JavaScriptCore 计时，并按统筹验收修了两处（`run` 对未完成草稿不抛错、折叠分段的展开与原页面一致）。
+任务分两部分并行：引擎给德国路径补"仅按时间条件"的 `timeStatus`/`timeEarliestDate`（代号 engine，`635eaa0d`、`2c354b6e`，统筹以 `6cb17de0` 合入）；状态机、网页与文档（代号 machine，其余提交）。合入后补做了依赖引擎的 `timeOnly` 测试与 JavaScriptCore 计时，并按统筹验收修了两处（`run` 对未完成草稿不抛错、折叠分段的展开与原页面一致）。引擎第二轮由统筹以 `df6b2b19` 合入；状态机与网页部分经只读审核 review211-machine-1 后修了四处（第 1.5 节）。
 
 ## 1. 做了什么
 
@@ -103,7 +103,55 @@
 
 - 状态机另导出 `germanySectionQuestionIds(draft, step)`（不属于契约，App 可以不理会），给出各分段顶层全部题目的 ID（含隐藏的）；问卷页按它匹配上次检查的错误。改答案把报错的题隐藏后分段不再收起，与原页面一致。
 
-### 本报告的提交 `Docs: 任务 211 报告（并入引擎部分与第二轮）`
+### `273b8cc5` `Docs: 任务 211 报告（并入引擎部分与第二轮）`
+
+### `927bff02` `Fix: R07 满期日遇计划中超过 § 12b 上限的出境时不给`（engine 第二轮）
+
+- `packages/engine/src/germany-full.ts`：R07 按已确认计入起点给出的满期日（覆盖规则判为未满足、时间线没跑或因文书冲突作废时的 `due`）要看计划中的出境——晚于模拟日、在满期日之前出发、超过 StAG § 12b Abs. 1 Satz 1 出境上限（参数 `naturalisationAbsenceMonths`）的出境会中断惯常居住，这时不给日期；短于上限的、满期日当天或之后出发的、模拟日之前的出境不影响。模拟日的判断不变。
+- 测试：审核复现的两例（瑞士权利只填出境、保留文书后有确认起点），计划中 8 个月出境不给日期、2 个月不变，满期日当天出发与模拟日前的出境不影响。
+
+### `59468c14` `Fix: 给出时间条件日期时附推算前提，未答问题按较长期限推算时写明`（engine 第二轮）
+
+- 给出 `timeEarliestDate` 时，路径 `assumptions` 附上这个日期依据的推算前提，与路径 FUTURE 时相同（时间线的 `assumptions`、R03 按月填报就业一句）；R07 由已确认计入起点算出的满期日附一句依据（StAG § 10 Abs. 1 Satz 1、§ 12b Abs. 1 Satz 1）；只按时间条件"已满足"（无日期）时不附。
+- R02 未答"在德完成培训"（AufenthG § 18c Abs. 1 Satz 2）、R03 蓝卡档位未定或没有 B1 证明（§ 18c Abs. 2 Satz 3）而给出日期时，加一句日期按较长期限推算、回答后可能提前（期限取参数 `skilledYears`、`skilledContributionMonths`、`skilledTrainedYears`、`skilledTrainedContributionMonths`、`blueCardMonths`、`blueCardB1Months`）；`germany-mobility.ts` 的 `blueTier` 改为导出。路径 FUTURE 时原有的 `assumptions` 不变。
+
+### `bb7a357b` `Fix: 蓝卡档位未定时只在就业月数决定日期时写明较长期限`（engine 第二轮）
+
+- R03 蓝卡档位未定时，"按较长期限推算"一句只在就业月数还不够（`DE-C19-months` 为 `NOT_MET`，日期由月数决定）时附上；月数在两档都已足够、日期由将来生效的蓝卡决定时不附。R02 不变。
+
+### `2d6d2266` `Test: 时间条件性质测试扩到多张许可、空档与出境`（engine 第二轮）
+
+- 性质测试的生成器扩到每条路径 12 组：起点到模拟日分成至多三张许可、部分之间有空档，加一次过去的短途出境与一次至多十个月的计划出境，R02 随机不答或答"在德完成培训"，R03 随机不定蓝卡档位；另断言其他条件未满足或待确认时的 `assumptions` 与其他条件都满足时相同。
+
+### `66fcdda3` `Test: 更新德国草稿的来源链接基线`（engine 第二轮）
+
+- `source-page-links` 快照只有 `baseline de / old draft and share assessment / de` 一条变化（6 个哈希）：该草稿 R03（时间条件 2027-05-01）附上时间线的推算前提，R07 不变；其他快照无变化。
+
+### `df6b2b19` `Merge: 合入任务 211 引擎分支第二轮（R07 满期日看计划出境、日期附推算前提）`（统筹）
+
+### `f24a1609` `Docs: 任务 211 暂停，报告写明当前进度与下一步`
+
+### `cdcafab1` `Merge: 合入 main（任务 215 英国 HC 791、任务 216 新西兰 RV2.5）`（统筹）
+
+- `pnpm baselines:update` 退出码 0，基线没有变化。
+
+### `87daf568` `Fix: 模拟日之后才生效、没有核查记录的许可在按日核对时按待确认处理`
+
+- 状态机按某一天核对阻断项时，模拟日之后才生效、`titles` 里又没有种类与生效日都相同的一行的许可，补一条只含 `{kind, from}` 的占位核查：文书按模拟日核查，那一天还没拿到的文书没有核查答案，`DE-C63-current`（R03 还有 `DE-C19`）得到 `UNKNOWN`，不阻断；许可本身的到期日与续期照常并入。只改状态机，不改引擎。
+
+### `558aef8c` `Fix: 路径 FUTURE 的满足日期也按那一天核对阻断项`
+
+- 路径 FUTURE 时其他条件是按模拟日评估的，`requirementsMet` 日期也用同一个 `blockersOn` 按那一天核对；MET 的日期就是模拟日，不重算。
+
+### `0bd5fa78` `Fix: 未完成的德国草稿不给可回写的日期`
+
+- 草稿有任一可见步骤过不了校验时，所有日期 `writeBack: false`，`blockedBy` 照常列出；完成的草稿不变。契约第 6 节写明。
+
+### `9174ffa8` `Fix: 德国规范化答案略去空的组，存取往返后不变`
+
+- `activeAnswers` 的规范化把空的组（五段之下、不是列表行的对象）一律按未答略去；五段与列表行照旧保留。
+
+### 本轮报告与契约的提交 `Docs: 任务 211 审核修正后的契约与报告`
 
 ### 1.1 可作范围的值与名称
 
@@ -141,7 +189,7 @@
 
 | 情形 | 类型 | 文案 | 回写 |
 |---|---|---|---|
-| R01–R08（含 R05-fast）、R15 路径 `MET`（`earliestDate` 为模拟日）或 `FUTURE` | `requirementsMet` | `de.result.earliest` | 是 |
+| R01–R08（含 R05-fast）、R15 路径 `MET`（`earliestDate` 为模拟日）或 `FUTURE` | `requirementsMet` | `de.result.earliest` | `MET` 是；`FUTURE` 按那一天单路径重算引擎，核对本路径阻断项，有 `NOT_MET` 即否 |
 | 上述路径给出 `timeEarliestDate`（其他条件未满足或待确认） | `timeOnly` | `country.timeDate` | 按那一天单路径重算引擎，核对本路径阻断项，有 `NOT_MET` 即否 |
 | 时间条件在模拟日已满足（`timeStatus: 'MET'`，引擎不给日期） | 不给日期，只给 `timeStatus` | — | — |
 | R00 的 `earliestDate` | `obligationMet` | `de.result.earliest`（网页对 R00 也用这个键） | 否 |
@@ -157,13 +205,13 @@
 | 入籍 | R07 | NOT_MET，`timeStatus` FUTURE | `timeOnly` 2028-01-02 | 是；StAG § 11 排除时否，`blockedBy: ['DE-C53']`；不是外国人时 `['DE-C46']` |
 | — | R03（蓝卡 2027-01-04 才生效，0 个月蓝卡就业） | NOT_MET（模拟日 `DE-C19` 不满足） | `timeOnly` 2029-04-04（生效后 27 个月） | 是：那一天已持卡，不阻断 |
 
-各路径阻断项（法条与 SRC 见契约第 6 节，状态机里逐项注释）：定居路径 R01–R06、R15 都有 `DE-C06`（安全方面的拒绝理由与驱逐利益）与 `DE-C63-current`（本路径所依赖的许可仍有效）；R03 另有 `DE-C19`（决定日持蓝卡），R04 另有 `DE-C22`（与德国公民的家庭关系），R05 与 R05-fast 另有 `DE-C24-title`、`DE-C24-notice`（保护身份未被撤回、BAMF 无撤销通知），R06 另有 `DE-C27`（不属于欧盟长期居留排除的身份），R15 另有 `DE-C42-family`（共同生活已结束且原配偶持永久许可）。R07 为 `DE-C46`（只在不是外国人或无国籍人时）、`DE-C47`、`DE-C52`、`DE-C53`、`DE-C53-bar`、`DE-C63-current`；R08 另加 `DE-C56`、`DE-C57`。`DE-C46` 混有身份证明与代理（准备事项），按 `NOT_MET` 的原因判断；`DE-C06-authority` 与 `DE-C06` 同条件失败，只列后者；`DE-C21-job`、`DE-C02` 按准备事项不列。`UNKNOWN` 不阻断。
+各路径阻断项（法条与 SRC 见契约第 6 节，状态机里逐项注释）：定居路径 R01–R06、R15 都有 `DE-C06`（安全方面的拒绝理由与驱逐利益）与 `DE-C63-current`（本路径所依赖的许可仍有效）；R03 另有 `DE-C19`（决定日持蓝卡），R04 另有 `DE-C22`（与德国公民的家庭关系），R05 与 R05-fast 另有 `DE-C24-title`、`DE-C24-notice`（保护身份未被撤回、BAMF 无撤销通知），R06 另有 `DE-C27`（不属于欧盟长期居留排除的身份），R15 另有 `DE-C42-family`（共同生活已结束且原配偶持永久许可）。R07 为 `DE-C46`（只在不是外国人或无国籍人时）、`DE-C47`、`DE-C52`、`DE-C53`、`DE-C53-bar`、`DE-C63-current`；R08 另加 `DE-C56`、`DE-C57`。`DE-C46` 混有身份证明与代理（准备事项），按 `NOT_MET` 的原因判断；`DE-C06-authority` 与 `DE-C06` 同条件失败，只列后者；`DE-C21-job`、`DE-C02` 按准备事项不列。`UNKNOWN` 不阻断。按那一天核对时，模拟日之后才生效、`titles` 里没有核查记录的许可按待确认处理（`87daf568`）。草稿有任一可见步骤过不了校验时，所有日期都不可回写（`0bd5fa78`）。
 
 ### 1.3 导出的函数与 JSON 形状
 
 | 模块 | 导出 |
 |---|---|
-| `apps/web/lib/germany-machine.ts` | `germanyMachine`（契约全部函数），网页与城镇游戏用的 `germanyResult`、`classifyGermanyChecks` |
+| `apps/web/lib/germany-machine.ts` | `germanyMachine`（契约全部函数），网页与城镇游戏用的 `germanyResult`、`classifyGermanyChecks`，问卷页用的 `germanySectionQuestionIds(draft, step)`（各分段顶层全部题目的 ID，不属于契约） |
 | `apps/web/lib/germany-draft.ts` | 新增 `GermanyPathwayId`、`germanyScopeRoutes`、`germanyStepErrors`、`readEarlierAnswers`、`isRecord`；`createGermanyDraft(today, scope?)` |
 | `apps/web/lib/germany-rule-sets.ts` | `germanyRuleSets` |
 | `apps/web/lib/machine.ts` | `FieldType` 新增 `month`；`Question` 的 `date` 新增 `alternative?`，新增 `month` 成员 |
@@ -175,6 +223,10 @@
 { "version": 1, "answerFormat": "explicit", "step": 0, "completed": false,
   "simulationDate": "2026-12-09", "routes": ["R07"], "common": {}, "settlement": {},
   "mobility": {}, "citizenship": {}, "fees": {}, "scope": ["DE-R07"] }
+
+// activeAnswers：展开的草稿答案，含 routes、simulationDate，不含 scope（与加拿大的 { answers, goals, simulationDate } 不同）
+{ "citizenship": {}, "common": {}, "fees": {}, "mobility": {}, "routes": ["R07"],
+  "settlement": {}, "simulationDate": "2026-12-09" }
 
 // 可空日期题与年月题
 { "id": "de-titles-0-validTo", "type": "date", "max": "9999-12-31",
@@ -211,6 +263,18 @@
 
 取题与编辑都在 1 ms 内；`run` 在关 JIT 时为 0.06–0.2 秒，主要花在引擎评估与按日重算上（每个 `timeOnly` 日期多一次单路径评估）。
 
+### 1.5 审核修正（review211-machine-1）
+
+状态机与网页部分的只读审核 review211-machine-1 列出 1 条问题（P1）与若干风险和文档意见，逐条处理如下。
+
+| 审核意见（要点） | 处理 |
+|---|---|
+| 问题（P1）：按某一天单路径重算时，当前许可换成以后才生效、种类不同的许可，`titles` 里没有这一种类，引擎得到 false，`DE-C63-current`（R03 还有 `DE-C19`）误判阻断。复现：定居模板，模拟日 2026-11-23，首次入境 2023-01-02，技术人员许可 2023-01-02、蓝卡 2027-06-01，`titles` 只有技术人员一行（`validTo: null`）→ R01 2028-01-23、R03 2029-09-01、R06 2028-01-02 都不可回写，去掉 `titles` 后可回写；入籍模板 R07 的 `titles` 行带生效日时同样 | `87daf568`：为这类许可补只含 `{kind, from}` 的占位核查，得到待确认，只有那一天当前文书真的失效才阻断；只改状态机。回归含两例；为蓝卡单填一行且有其他失效事由时仍阻断 |
+| 路径 FUTURE 的 `requirementsMet` 只按模拟日判断，那一天可能已有结构性障碍：R04 父母一方、德国孩子 2009-03-01 出生、家庭团聚许可 2024-06-01 起，日期 2027-06-01 可回写，但那一天孩子已满 18 岁，`DE-C22` 为 `NOT_MET`；R08 的 `DE-C57` 同理 | `558aef8c`：FUTURE 时同样按那一天核对，MET 不重算。R04 回归（孩子 2012-03-01 出生时仍可回写）。R08：引擎对已终结的关系不推算日期（`citizenshipTimeOverride` 给出布尔值，路径不会是 FUTURE），关系存续时 `DE-C57` 恒为满足，构造不出回归，代码对 R08 一样生效 |
+| 未完成的草稿略去会被拒收的整条答案，结构性 `NOT_MET` 可能变成 `UNKNOWN` 而放行回写（R07 `titles` 一行 `noOtherLossEvent: false` 被阻断，再加一行没选种类的文书后同一日期可回写） | `0bd5fa78`：任一可见步骤过不了校验时所有日期不可回写，`blockedBy` 照常列出；契约第 6 节写明 |
+| `activeAnswers` 存取往返后改变：组里加一行空的数字行后 encode 再 decode，`common.housing` 从没有变成 `{}` | `9174ffa8`：查明往返前这些组因空行被规范化略去；往返时存储不存空行、待答的是否题写 `null`，读回只剩待答题的组时，宽松读取读成 `{}`，严格读取对普通组略去，但对 `mobility` 下直接读取的 `freedom`（R18）读回 `{}`。规范化答案改为空的组一律略去（五段与列表行保留）；回归含宽松读取（已完成但缺首次入境日的草稿改回未完成）与 R18 严格读取 |
+| 文档：契约写明德国 `activeAnswers` 的形状、FUTURE 日期也按当天核对、未完成草稿不可回写；报告补写引擎第二轮各提交、导出表补 `germanySectionQuestionIds`、已知限制补宽松恢复两点 | 本轮文档提交：契约第 3、6 节；本报告第 1、1.2、1.3、3、4、5 节 |
+| 建议 3：用户按问卷填了许可的实际到期日（即使已申请续期）时，R01、R03、R06、R07 多半没有只按时间条件的日期 | 不实现，记入第 4 节第 9 条 |
 
 ## 2. 怎么验证的
 
@@ -231,6 +295,12 @@
 - 来源：德国结果引用的来源（SRC-100–109、SRC-150、SRC-410–439、SRC-655–658）逐条对照 `docs/SOURCES.md`，都是法令、政府指引或议会记录，没有需要登记为 `secondary` 的来源。
 - 全量门禁：第一轮（`7c48d622` 之后）`VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 与 `pnpm --filter web build` 退出码都为 0。第二轮在 `e0f8159b` 之后（只差本报告与契约文档的一行表格）再跑一次：lint、typecheck 通过，`apps/error-report` 3 项，政策参数 69 项，引擎 80 个文件 7,762 项通过（1 项原本就跳过），游戏 1,632 项，网页 93 个文件 4,958 项，`node --test scripts/` 34 项，退出码 0；`pnpm --filter web build` 退出码 0（96 个静态页面）。快照只有引擎部分说明过的 `source-page-links` 一条变化（`2c354b6e`），状态机与网页部分没有改动快照。
 
+### 审核修正（review211-machine-1）
+
+- 相关测试：`pnpm --filter web exec vitest run --maxWorkers=4 --testTimeout=60000 test/germany test/source-page-links test/compare-snapshot-compat test/task175-compat test/progress-page test/share-backup test/game-drafts`，10 个文件 532 项通过，快照没有变化（网页 `germanyResult` 不受这几处修改影响）。`germany-machine.test.ts` 由 26 项增至 30 项。改动文件的 `eslint` 与 `prettier --check`、网页 `tsc --noEmit` 退出码 0。全量门禁与 e2e 由统筹跑。
+- 改坏验证（每项先写回归、在修前的代码上跑过并失败，再修）：P1 两例修前为 `writeBack: false`，`blockedBy` 为 `DE-C63-current`（R03 另有 `DE-C19`）；R04 修前 `writeBack: true`、`blockedBy` 为空；未完成草稿加行后修前 `writeBack: true`；存取往返修前宽松读取得到 `common.housing: {}`、R18 严格读取得到 `mobility.freedom: {}`。
+- 存取往返另用临时探针（不提交）核对了 15 种草稿：住房组与 R18 自由流动组各加空行，有无范围、已有其他答案、停在不显示的步骤、已完成而缺必填题等，改后规范化答案都与往返前相同；唯一不同的是含读不出的出生日期的那份，差在这条被丢弃并列入 `dropped` 的答案。
+
 ## 3. 没做或没验证的
 
 - 没有跑 e2e（统筹跑），没有在浏览器里看页面：新旧页面 DOM 逐字节相同（上一节），视觉验收由统筹做；引擎新出的"时间条件"一行在结果页与"我的进度"页的样子也没有在浏览器里看。
@@ -242,7 +312,8 @@
 - R16、R17 不给日期，所以没有为它们列阻断项（统筹同意）。
 - 时间条件在模拟日已满足（`timeStatus` MET）时引擎不给日期，状态机也不给 `timeOnly`，只给 `timeStatus`。
 - 未完成的草稿：`run` 略去会被拒收的整条顶层答案（例如一行出境缺返回日期时整个出境记录按未答），结果偏向"待确认"，不是按已填的部分逐行评估。
-- 宽松恢复里没有版本号的旧时间线草稿换写为 `migrated`，`migrateLegacyGermanyDraft` 本来就会略去读不了的旧行或数值，没有逐项列入 `dropped`；`migrated` 只覆盖两道旧题与无版本的旧草稿，更早的字段改名如有遗漏，会作为不认识的键被宽松读取略去（不列入 `dropped`）。
+- 宽松恢复里没有版本号的旧时间线草稿换写为 `migrated`：`migrateLegacyGermanyDraft` 遇到读不了的行会把整个列表略去（按未答，不当作更少的记录），读不了的数值也略去，状态仍记 `migrated`，不逐项列入 `dropped`。`migrated` 只覆盖两道旧题与无版本的旧草稿；不认识的键（如更早的字段改名有遗漏）被宽松读取略去，也不列入 `dropped`。App 新建的草稿都有版本号、只含问卷里的题，不受影响。
+- 审核修正一轮：没有跑全量门禁与 e2e（统筹跑）；R08 的 `DE-C57` 按那一天核对没有回归（构造不出路径 FUTURE，见第 1.5 节）；占位核查并入许可本身到期日与续期答案的情形没有专门回归。
 - 引擎部分：R08 覆盖规则、R06 欧盟流动、R03 核定持卡几种 `changed` 情形不给日期。
 
 ## 4. 发现与建议（范围外，不实现）
@@ -255,23 +326,18 @@
 6. `run` 对没有路径的草稿仍让引擎评估全部 20 条路径再过滤（为与网页的 `germanyResult` 共用一份评估）；App 草稿都锁定范围，影响不大。
 7. 状态机经 `source-link.ts` 带上全部国家的来源表（`sources.ts`、`source-pages.ts`），与加拿大相同，单国打包还能再瘦身（任务 206 报告第 4 节第 2 条）。
 8. `de.error.months` 在全站词典里没有被引用，可以清理。
+9. 审核建议 3：用户按问卷填了许可的实际到期日（即使已申请续期）时，R01、R03、R06、R07 多半没有只按时间条件的日期，App 回写对这种常见填法没有结果。建议 App 侧在没有日期时提示，或另立引擎任务按续期假设推算。
 
-## 5. 当前进度与下一步（2026-12-09 按用户要求暂停）
+## 5. 当前进度与下一步（2026-12-12，审核修正 review211-machine-1 之后）
 
 **已完成（全部在本地分支 `claude/211-state-machine-de-3bec03`，未推送、未开 PR）**
 
-- 状态机与网页两轮（见第 1 节）；引擎两轮，第二轮在 `claude/211-state-machine-de-engine` 上完成后由统筹合入（`df6b2b19`），第 1 节尚未逐条补写，要点如下：
-  - `927bff02` `Fix: R07 满期日遇计划中超过 § 12b 上限的出境时不给`：按已确认计入起点给出的满期日（`naturalisationDue`）遇模拟日之后、满期日之前出发且超过 StAG § 12b Abs. 1 Satz 1 上限（参数 `naturalisationAbsenceMonths`）的出境时不给。
-  - `59468c14` `Fix: 给出时间条件日期时附推算前提，未答问题按较长期限推算时写明`：给出 `timeEarliestDate` 时 `assumptions` 附与路径 FUTURE 时相同的推算前提；R07 满期日另写一句依据；R02 未答在德培训、R03 蓝卡档位未定而按较长期限算出日期时加一句说明。
-  - `bb7a357b` `Fix: 蓝卡档位未定时只在就业月数决定日期时写明较长期限`。
-  - `2d6d2266` `Test: 时间条件性质测试扩到多张许可、空档与出境`；`66fcdda3` 基线（`source-page-links` 德国一条，原因是该草稿 R03 附上推算前提）。
-- 合入后核对：引擎 `index`、`germany-time-only`、`germany-full` 104 项，网页德国、来源链接、对照快照、"我的进度"、加拿大状态机、日期上限、游戏草稿 347 项，全部通过。两个子 agent 各自最后一次全量门禁退出码 0；合入后的全量门禁还没跑。
-- 审核：引擎部分由 Claude Opus 子 agent 只读审核一轮（agy 额度用完期间代替），结论"通过"，所列风险 1、5 及 2 的说明已在引擎第二轮修正；风险 2（未答问题沿用较长期限）与 3（R07 走满期日时即使其他条件满足路径仍为 NOT_MET）是既有口径，记为已知限制。状态机与网页部分尚未审核。
+- 状态机与网页两轮、引擎两轮（第 1 节逐条列出，引擎第二轮由统筹以 `df6b2b19` 合入）；统筹已合入 `origin/main`（`cdcafab1`，任务 215、216），`pnpm baselines:update` 退出码 0、基线没有变化。
+- 审核：引擎部分由 Claude Opus 子 agent 只读审核一轮（agy 额度用完期间代替），结论"通过"，风险 1、5 及 2 的说明已在引擎第二轮修正，风险 2（未答问题沿用较长期限）与 3（R07 走满期日时即使其他条件满足路径仍为 NOT_MET）是既有口径，记为已知限制。状态机与网页部分的只读审核 review211-machine-1 的问题（P1）与其余意见已按第 1.5 节修正（`87daf568`、`558aef8c`、`0bd5fa78`、`9174ffa8` 与本轮文档），建议 3 记入第 4 节。
+- 本轮相关测试 532 项通过（第 2 节）；全量门禁、`pnpm --filter web build` 与 e2e 尚未在本轮之后跑（统筹跑完后补写）。
 
 **下一步**
 
-1. 用 `claude-api --read-only` 只读审核状态机与网页部分（给代码与需求，不给统筹结论）；按审核意见修正，可修的风险也修。
-2. 把 `origin/main` 合进分支，运行 `pnpm baselines:update`，解决与澳、爱、日、新各分支在 `machine.ts`、契约文档、两个 `package.json` 的 `exports`、`packages/engine/test/index.test.ts`、`PROGRESS.md` 上的冲突。
-3. 全量门禁、`pnpm --filter web build`、全量 e2e 各跑一次；浏览器里看 `/germany/simulate` 各步、结果页新出现的"时间条件"一行与推算前提、"我的进度"页。
-4. 推分支、开 PR、等 CI 的 `check` 与 `e2e`。
-5. agy 额度恢复后（约 12-12 晚）做一轮 Gemini 正式审核，通过后合并，核对线上德国问卷，在本报告补合入 main 的提交号、审核记录，并按第 1 节格式补写引擎第二轮。
+1. 统筹跑全量门禁、`pnpm --filter web build`、全量 e2e；浏览器里看 `/germany/simulate` 各步、结果页的"时间条件"一行与推算前提、"我的进度"页。
+2. 对本轮修正复审（按统筹安排）。
+3. 推分支、开 PR、等 CI 的 `check` 与 `e2e`；agy（Gemini）正式审核通过后合并，核对线上德国问卷，在本报告补合入 main 的提交号与审核记录。

@@ -96,6 +96,8 @@
 
 德国的 `germanyMachine` 满足 `QuestionnaireMachine<GermanyDraft, GermanyPathwayId>`（`country: 'de'`）。网页的 `germanyModule`（`lib/germany-module.ts`）新建草稿与结果加工（`germanyResult`）都调用它，问卷页 `app/germany/simulate` 按 `steps` 与 `getQuestions` 渲染，编辑都经 `applyEdit`；校验仍用返回文案键的 `validateGermanyStep`，与 `validateStep` 用的 `germanyStepErrors` 是同一份提交时的校验。网页的分享链接、本机草稿与保存的方案照旧用 `activeGermanyAnswers`、`storeGermanyAnswers` 与严格读取 `decodeGermanyDraft`。
 
+德国的 `activeAnswers(draft)` 形状与加拿大的 `{ answers, goals, simulationDate }` 不同：是展开的草稿答案（`activeGermanyAnswers` 去掉 `version`、`answerFormat`、`step`、`completed`、`scope`），即草稿根上的答案（含 `routes`、`simulationDate`、`firstEntry`、`permits` 等）与 `common`、`settlement`、`mobility`、`citizenship`、`fees` 五段，不含 `scope`；只含可见的答案，去掉未定义的答案、数字列表的空行和空的组（五段与列表行即使为空也保留），对象键按字母排序。只翻页、经 `encodeStoredDraft` 与 `decodeStoredDraft` 存取往返（没有丢弃答案时）都不改变它。
+
 ## 4. 步骤、分段与题目
 
 ```ts
@@ -252,7 +254,7 @@ interface SourceView {
 
 | 情形 | 类型 | 文案 | 回写 |
 |---|---|---|---|
-| R01–R08（含 R05-fast）、R15 的路径 `MET`（`earliestDate` 为模拟日）或 `FUTURE`（`earliestDate`） | `requirementsMet` | `de.result.earliest` | 是 |
+| R01–R08（含 R05-fast）、R15 的路径 `MET`（`earliestDate` 为模拟日）或 `FUTURE`（`earliestDate`） | `requirementsMet` | `de.result.earliest` | `MET` 是；`FUTURE` 时其他条件是按模拟日评估的，按那一天核对本路径的阻断项，有 `NOT_MET` 即否 |
 | 上述路径给出 `timeEarliestDate`（只按时间条件，其他条件未满足或待确认） | `timeOnly` | `country.timeDate` | 按那一天核对本路径的阻断项，有 `NOT_MET` 即否 |
 | 上述路径的时间条件在模拟日已满足（`timeStatus` 为 `MET`，引擎不给 `timeEarliestDate`） | 不给日期，只给 `timeStatus` | — | — |
 | R00 的 `earliestDate`（及 `timeEarliestDate`） | `obligationMet` | `de.result.earliest`（及 `country.timeDate`） | 否 |
@@ -278,7 +280,9 @@ interface SourceView {
 - `DE-C56` 的 `NOT_MET` 也可能来自机关拒绝不计长期分居期间的决定；分居影响的是与德国公民的共同生活，按结构性处理。
 - `DE-C21-job`（岗位、合同、执业许可与 § 19f 排除）、`DE-C02`（入境签证）按准备事项处理，不列入。
 
-阻断项按日期当天核对：例如蓝卡在模拟日之后才生效时，`DE-C19` 在模拟日为 `NOT_MET`，到只按时间推算的日期已持卡，就不阻断那一天。
+阻断项按日期当天核对：例如蓝卡在模拟日之后才生效时，`DE-C19` 在模拟日为 `NOT_MET`，到只按时间推算的日期已持卡，就不阻断那一天；路径 `FUTURE` 时德国孩子在模拟日未成年、到 `requirementsMet` 那天已成年，R04 被 `DE-C22` 阻断。
+
+逐份文书（`titles`）是按模拟日核查的：模拟日之后才生效、`titles` 里又没有种类与生效日都相同的一行的许可，在那一天按只含种类与生效日的占位核查评估——失效事由与出境没有答案，`DE-C63-current`（R03 还有 `DE-C19`）按待确认处理，不阻断；许可本身的到期日与续期答案照常并入（那一天已过到期日、又答了没有续期时仍为 `NOT_MET`）。为这份许可单填的一行（带生效日）照常评估，有失效事由即阻断。这只是状态机按日核对的做法，引擎在模拟日的结果不变。
 
 `run` 也接受还没完成的草稿（App 可能在完成前计算）：校验在前进时会拒收的答案（必填缺失、读不出的日期或年月、负数或非整数、未填完的行或记录等，即 `germanyStepErrors` 报错的题）连同它所在的整条答案略去再评估，列表或组按未答处理；模拟日期读不出时按 `today` 评估。略去的答案可能藏着结构性障碍（例如 `titles` 里一份有失效事由的文书，再加一行没选种类的文书后整条 `titles` 被略去），所以草稿有任一可见步骤过不了校验时，所有日期都不可回写（`writeBack: false`），`blockedBy` 照常列出。已完成的草稿没有这样的答案，结果与网页相同，回写按上面的规则判断。
 
