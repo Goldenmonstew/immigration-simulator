@@ -1,7 +1,7 @@
 import {
   germany2026_11,
   germanyFull2026_11,
-} from '@uk-immigration/policy-data';
+} from '@uk-immigration/policy-data/germany';
 import type { CefrLevel } from '@uk-immigration/policy-data';
 import type { CountryCheck } from './country-result';
 import { addDays, addMonths, addYears, daysBetween } from './dates';
@@ -756,7 +756,7 @@ function blueLanguage(req: DeFullRequest): string | undefined {
     : undefined;
 }
 
-function blueTier(req: DeFullRequest): Answer {
+export function blueTier(req: DeFullRequest): Answer {
   const selected = req.mobility?.blueCard?.fastTrack;
   if (selected !== undefined) return selected;
   const level = blueLanguage(req);

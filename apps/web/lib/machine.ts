@@ -36,7 +36,8 @@ export type FieldType =
   | 'number'
   | 'group'
   | 'set'
-  | 'list';
+  | 'list'
+  | 'month';
 
 /**
  * `unanswered`: left blank. `answered`: has a value. `none`: the user
@@ -66,7 +67,16 @@ export type Question = QuestionBase &
   (
     | { type: 'boolean' | 'choice'; options: Option[]; value?: string }
     | { type: 'multiChoice'; options: Option[]; value: string[] }
-    | { type: 'date'; value?: string; max: IsoDate }
+    | {
+        type: 'date';
+        value?: string;
+        max: IsoDate;
+        /**
+         * An answer in place of a date, such as "valid on the simulation
+         * date": `set` its value to choose it, which `value` then holds.
+         */
+        alternative?: Option;
+      }
     | { type: 'text'; value?: string }
     | {
         type: 'number';
@@ -85,11 +95,16 @@ export type Question = QuestionBase &
     | { type: 'set'; children: Question[] }
     | {
         type: 'list';
-        /** Each row is a `group` (a record) or a `date`; `removeRow` takes its id. */
+        /**
+         * Each row is a `group` (a record), a `date`, a `number` or a `choice`
+         * (a choice row always has a value); `removeRow` takes its id.
+         */
         rows: Question[];
         /** Whether `confirmNone` applies: some lists always have a row. */
         canConfirmNone: boolean;
       }
+    /** A year and month, `YYYY-MM`. */
+    | { type: 'month'; value?: string }
   );
 
 export interface SectionView {
@@ -115,7 +130,7 @@ export interface StepView {
 // ---------- Edits and navigation ----------
 
 export type EditAction =
-  /** A value for a `boolean`, `choice`, `multiChoice`, `date`, `text` or `number` question; null clears it. */
+  /** A value for a `boolean`, `choice`, `multiChoice`, `date`, `month`, `text` or `number` question; null clears it. */
   | {
       type: 'set';
       id: string;

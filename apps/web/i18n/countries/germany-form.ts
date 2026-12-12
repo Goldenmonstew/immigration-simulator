@@ -992,6 +992,18 @@ export const deFormZh = {
     '其他欧盟成员国签发的学习目的居留许可期间（按一半计入，§ 9b Abs. 2 Satz 1 Nr. 2 Buchst. c、Satz 2）',
   'de.option.euPeriod.protection':
     '在其他欧盟成员国享有国际保护身份的期间（§ 9b Abs. 2 Satz 1 Nr. 2 Buchst. d）',
+  // Read with the questionnaire by the result column's rule set, the
+  // validation and the result dates.
+  'de.policy.title': '德国现行法律',
+  'de.error.date': '请填写有效日期。',
+  'de.error.futureFact': '已发生事项的日期不能晚于模拟日期。',
+  'de.error.order': '这个日期不能早于开始的日期。',
+  'de.error.score': '请填写 0 至 33 之间的整数题数。',
+  'de.error.jobSeekingEnd':
+    '求职许可（§ 20）有法定的最长期限，请填写许可上的到期日。',
+  'de.error.opportunityCardEnd':
+    '机会卡（§ 20a Abs. 5）有法定的最长期限，请填写卡上的到期日。',
+  'de.result.earliest': '预计满足评估条件的日期',
 } as const;
 
 export const deFormEn: Record<keyof typeof deFormZh, string> = {
@@ -2214,4 +2226,15 @@ export const deFormEn: Record<keyof typeof deFormZh, string> = {
     'Study residence title issued by another member state (counts at half, § 9b Abs. 2 Satz 1 Nr. 2 lit. c, Satz 2)',
   'de.option.euPeriod.protection':
     'International protection status in another member state (§ 9b Abs. 2 Satz 1 Nr. 2 lit. d)',
+  'de.policy.title': 'Current German law',
+  'de.error.date': 'Enter a valid date.',
+  'de.error.futureFact':
+    'An event that has already occurred must be dated on or before the simulation date.',
+  'de.error.order': 'This date cannot be before the start date.',
+  'de.error.score': 'Enter a whole number of correct answers from 0 to 33.',
+  'de.error.jobSeekingEnd':
+    'A § 20 job-seeking permit has a statutory maximum; enter the expiry date on the permit.',
+  'de.error.opportunityCardEnd':
+    'A § 20a opportunity card has a statutory maximum (Abs. 5); enter the expiry date on the card.',
+  'de.result.earliest': 'Projected date the assessed requirements are met',
 };

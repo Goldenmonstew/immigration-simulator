@@ -1,4 +1,4 @@
-import { germany2026_11 as de } from '@uk-immigration/policy-data';
+import { germany2026_11 as de } from '@uk-immigration/policy-data/germany';
 import type { SourceRef } from '@uk-immigration/policy-data';
 import { addDays, addMonths, addYears, daysBetween } from './dates';
 import { Days, HORIZON_YEARS, afterYears, monthSpan } from './pilot';
