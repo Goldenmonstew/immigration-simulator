@@ -2326,6 +2326,9 @@
 | 3513 | 审核修正（review214-2 第 3 项）：`prvHeldDate` 与 `ok()` 同口径，宗教工作者还须满首次居民入境后 5 年（`religiousFrom`，SRC-073）。测试：宗教工作者、投资方式已满足时给 2030-11-01，前一天与当天重算路径分别为 `NOT_MET`、`MET` | `packages/engine/src/new-zealand.ts`、`packages/engine/test/new-zealand-resident.test.ts` |
 | 3514 | 审核修正（review214-2 第 4 项，只改文档）：契约文档新西兰小节改为与代码一致——只有投资、经营、旧投资者方式不看区间天数，税务用 41 天区间推算，安家与普通路线用标准推算；随同者家属不影响同表日期。报告新增"审核修正（review214-2）"一节，1.7、第 2–4 节按本轮更新 | `docs/questionnaire-machine.md`、`docs/tasks/reports/214-state-machine-nz.md` |
 | 3515 | 暂停记录：用户要求暂停，报告新增"0. 当前进度"一节，写明已完成的提交、两轮审核结果（第 2 轮修正后尚未复核）、已做与未做的验证和接续步骤；分支未推送、未开 PR | `docs/tasks/reports/214-state-machine-nz.md`、`PROGRESS.md` |
+| 3516 | 合入 main（任务 215、216，`57bf19f2`）：任务 216 的投资与经营暂停日（RV2.5 Note，2027-05-30）并入年限满期日——只看持签的日期须早于暂停日，否则退回税务或标准推算；测试改用较早获签情形并补暂停后的断言；原组件的提示日期替换移进状态机；契约文档新西兰小节与报告第 0 节同步；基线 6 例指纹变化只来自两个新字段 | `packages/engine/src/new-zealand-resident.ts`、`packages/engine/test/new-zealand-resident.test.ts`、`apps/web/lib/new-zealand-machine.ts`、`docs/questionnaire-machine.md`、`docs/tasks/reports/214-state-machine-nz.md`、`PROGRESS.md` |
+| 3517 | 审核修正（review214-3 第 1 项）：同表 PRV 的年限满期日取最晚的一天 D 后，有单独评估的家属时以 D 为评估日复核一次——主申请人（按 D 重算其 PRV）与每位单独评估的家属（`includedPrv(ctx, member, D)`）的 `NZ-P2-1`、`NZ-P2-2`（投资类为 `NZ-P2-3`）都为 `MET` 才给 D，否则同表路径不给（不往后找新日期）；随同者与不单独评估的家属照旧不参与，没有单独评估的家属时仍是主申请人自己的日期、不复核。按共同日期重算抽成 `jointPrvOn`，与 `jointPrvResult` 共用。测试：主申请人自己的日期靠投资且早于暂停日、伴侣的日期在暂停日之后（审核 probe3/6），与区间路线在伴侣日期那天区间天数不足（probe8）两例不给；任务 216 的暂停日用例（probe9）补断言不给。改坏验证：去掉复核时这 4 项失败。基线无变化。原在文件末尾的 3516 一行移回本节 | `packages/engine/src/new-zealand-resident.ts`、`packages/engine/test/new-zealand-resident.test.ts`、`PROGRESS.md` |
+
 ## 2026-12-11 任务 215
 
 | # | 改动描述 | 涉及文件 |
@@ -2379,4 +2382,3 @@
 | 3146 | 审核修正（review216-3 风险 2、建议 2）：政策页的投资与经营样例补上居留历史（参照 `recent`，改为 2023-11-01 获批、此后一直在境、标准首入），NZ-P2-1 的待定细节恢复为 `PD-545`，NZ-P2-2 相对 origin/main 只多出 PD-660、PD-661（该样例 NZ-P2-2 为满足，不带 PD-222）；测试改为逐项精确断言；基线无变化 | `apps/web/lib/new-zealand-policy.ts`、`apps/web/test/new-zealand.test.tsx` |
 | 3147 | 审核修正（review216-3 建议 3）：`docs/pending-details.md` 的 PD-660、PD-661"当前结果与解锁条件"栏补"同时列入 NZ-P2-2 的待定细节；合并申请按预测递交日判断，预测递交日不早于暂停日时不列" | `docs/pending-details.md` |
 | 3148 | 任务 216 报告补"审核修正（review216-3）"一节：预测说明暂停原因的新增条件与复现用例、政策页样例补居留历史后的待定细节对比、PD-660／661 说明补充及验证结果 | `docs/tasks/reports/216-source-refresh.md` |
-| 3516 | 合入 main（任务 215、216，`57bf19f2`）：任务 216 的投资与经营暂停日（RV2.5 Note，2027-05-30）并入年限满期日——只看持签的日期须早于暂停日，否则退回税务或标准推算；测试改用较早获签情形并补暂停后的断言；原组件的提示日期替换移进状态机；契约文档新西兰小节与报告第 0 节同步；基线 6 例指纹变化只来自两个新字段 | `packages/engine/src/new-zealand-resident.ts`、`packages/engine/test/new-zealand-resident.test.ts`、`apps/web/lib/new-zealand-machine.ts`、`docs/questionnaire-machine.md`、`docs/tasks/reports/214-state-machine-nz.md`、`PROGRESS.md` |

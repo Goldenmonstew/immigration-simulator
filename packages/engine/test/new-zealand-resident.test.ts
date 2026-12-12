@@ -2672,6 +2672,89 @@ describe('the date the time requirements alone are met', () => {
       expect(check(linked, 'NZ-P2-PARTNER').status).toBe('MET');
       expect(linked.timeEarliestDate).toBe('2027-11-01');
     });
+
+    // review214-3: the latest date is checked again for everyone assessed in
+    // their own right.
+    const grantedOn = (granted: string) => ({
+      ...application,
+      firstArrival: granted,
+      residentVisa: { granted, category: 'general' as const },
+    });
+
+    it('is not given when an own date rests on investment and the joint date falls after its suspension', () => {
+      // The principal's own date rests on investment (RV2.5.10) before it is
+      // suspended (RV2.5 Note, 2027-05-30); by the partner's date the
+      // principal's days in each part are short (RV2.5.1).
+      const invest: Prv = {
+        otherCommitments: ['investment'],
+        qualifyingNzInvestmentNzd: 1_000_000,
+        investmentMonthsAfterGrant: 24,
+      };
+      const principal: Partial<NzFullRequest> = {
+        firstArrival: '2025-01-01',
+        residentVisa: { granted: '2025-01-01', category: 'general' },
+        trips: [{ departed: '2025-03-01', returned: '2026-02-15' }],
+      };
+      const own = grantedOn('2025-07-01');
+      expect(
+        prv({ ...invest, conditions: 'outstanding' }, principal)
+          .timeEarliestDate,
+      ).toBe('2027-01-01');
+      expect(
+        prv(prvReady, { ...own, dateOfBirth: partner.dateOfBirth })
+          .earliestDate,
+      ).toBe('2027-07-01');
+      expect(
+        check(
+          prv(invest, { ...principal, simulationDate: '2027-07-01' }),
+          'NZ-P2-2',
+        ).status,
+      ).toBe('NOT_MET');
+      const path = prv(
+        { ...invest, conditions: 'outstanding' },
+        {
+          ...principal,
+          common: {
+            ...base.common,
+            dependants: [{ ...partner, prvApplication: own }],
+          },
+        },
+      );
+      expect(check(path, 'NZ-P2-2').status).toBe('MET');
+      expect(time(path)).toEqual(['NOT_MET', undefined, undefined, undefined]);
+    });
+
+    it('is not given when the days in each part are short on the joint date', () => {
+      // The days in each part are counted back from the application date
+      // (RV2.5.1): met on the principal's own date, not on the partner's.
+      const req = {
+        ...mid,
+        trips: [
+          { departed: '2026-06-01', returned: '2026-07-31' },
+          { departed: '2026-12-10', returned: '2027-05-20' },
+        ],
+      };
+      const own = grantedOn('2026-05-25');
+      const alone = prv({ conditions: 'outstanding' }, req).timeEarliestDate!;
+      const later = prv(prvReady, {
+        ...own,
+        dateOfBirth: partner.dateOfBirth,
+      }).earliestDate!;
+      expect(later > alone).toBe(true);
+      expect(metOn({}, req, alone)).toEqual(['MET', 'MET']);
+      expect(metOn({}, req, later)).toEqual(['MET', 'NOT_MET']);
+      const path = prv(
+        { conditions: 'outstanding' },
+        {
+          ...req,
+          common: {
+            ...base.common,
+            dependants: [{ ...partner, prvApplication: own }],
+          },
+        },
+      );
+      expect(time(path)).toEqual(['NOT_MET', undefined, undefined, undefined]);
+    });
   });
 });
 
@@ -2818,6 +2901,10 @@ describe('task 216 (review216-2): joint applications with a partner or child who
           expect.arrayContaining([{ srcId: 'SRC-072', locator: 'RV2.5 Note' }]),
         );
         expect(readings(path)).toEqual({ notes: [], pds: [], onCheck: [] });
+        // review214-3: nor is 2027-11-01 given for the time requirements
+        // alone, as the principal's commitment is not met on it.
+        expect(path.timeStatus).toBeUndefined();
+        expect(path.timeEarliestDate).toBeUndefined();
       }
     },
   );

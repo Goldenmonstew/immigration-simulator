@@ -1607,11 +1607,33 @@ function includedPrv(ctx: NzContext, member: NzDependantAnswers, date: string) {
   );
 }
 
+// The principal and the given members assessed for a joint application made
+// on `date`, with the answers read as given.
+function jointPrvOn(
+  ctx: NzContext,
+  resident: NzResidentAnswers,
+  members: NzDependantAnswers[],
+  date: string,
+) {
+  const later = createNzContext(
+    { ...ctx.time, simulationDate: date },
+    ctx.answers,
+  );
+  return [
+    assessPrv(later, resident, true, ctx.date).path,
+    ...members.map((member) => includedPrv(ctx, member, date)?.path),
+  ];
+}
+
 // A joint application can be filed for its time requirements once everyone
 // assessed in their own right meets theirs: the latest of the principal's
 // date and each such member's own date or MET today. Linked members follow
 // their original principal and do not move it, whatever their other answers
-// (RV1.20).
+// (RV1.20). An own date can rest on investment or a business before their
+// suspension (RV2.5 Note), or on parts counted back from that date
+// (RV2.5.1), so with members assessed in their own right the latest date is
+// given only if the principal and each of them still meet the time
+// requirements on it; no later date is looked for.
 function jointPrvPath(
   ctx: NzContext,
   resident: NzResidentAnswers,
@@ -1623,21 +1645,43 @@ function jointPrvPath(
     nzJointPrvIncludesMember(person.relation),
   );
   const assessed = members.map((member) => includedPrv(ctx, member, ctx.date));
+  const inOwnRight = assessed.map(
+    (own, index) =>
+      !!own && !isLinkedPrv({}, members[index].prvApplication?.prv ?? {}),
+  );
   const dates = assessed.map((own, index) =>
-    !own ||
-    own.path.status === 'MET' ||
-    isLinkedPrv({}, members[index].prvApplication?.prv ?? {})
+    !own || !inOwnRight[index] || own.path.status === 'MET'
       ? ctx.date
       : own.path.status === 'FUTURE'
         ? own.path.earliestDate
         : own.timeDate,
   );
-  const timeDate =
+  const jointDate =
     principalTimeDate && dates.every((date) => date)
       ? dates.reduce<string>(
           (latest, date) => (date! > latest ? date! : latest),
           principalTimeDate,
         )
+      : undefined;
+  // NZ-P2-1 (RV2.5(a)(i), (b)) and NZ-P2-2 (RV2.5.1–RV2.5.20), or NZ-P2-3
+  // for investors (RV2.10).
+  const timeMet = (path: CountryPathway | undefined) => {
+    const time = path?.checks.filter(({ id }) =>
+      ['NZ-P2-1', 'NZ-P2-2', 'NZ-P2-3'].includes(id),
+    );
+    return !!time?.length && time.every(({ status }) => status === 'MET');
+  };
+  const timeDate =
+    jointDate &&
+    (jointDate <= ctx.date ||
+      !inOwnRight.includes(true) ||
+      jointPrvOn(
+        ctx,
+        resident,
+        members.filter((_, index) => inOwnRight[index]),
+        jointDate,
+      ).every(timeMet))
+      ? jointDate
       : undefined;
   return withTimeDate(
     ctx,
@@ -1777,14 +1821,7 @@ function jointPrvResult(
   }
 
   // Recheck the whole application on the first date everyone could file together.
-  const later = createNzContext(
-    { ...ctx.time, simulationDate: date },
-    ctx.answers,
-  );
-  const projected = [
-    assessPrv(later, resident, true, ctx.date).path,
-    ...members.map((member) => includedPrv(ctx, member, date)?.path),
-  ];
+  const projected = jointPrvOn(ctx, resident, members, date);
   if (!allDatesKnown || projected.some((result) => result?.status !== 'MET')) {
     // Once any child ages out or a resident's expiry grace ends, waiting longer cannot help.
     const agedOut = projected[0]?.checks.some(
