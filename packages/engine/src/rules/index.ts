@@ -20,8 +20,11 @@ import {
   clProtectionStatus,
   clScope,
   clSwChild,
+  clSwFiveYear,
   clSwGoingRate,
+  clSwOneOff,
   clSwPartner5Y,
+  clSwResidence10Y,
   clSwResidence5Y,
   clSwSalary,
 } from './current-law';
@@ -78,6 +81,9 @@ export const RULES: Record<RuleSetId, Rule[]> = {
   'current-law-2026-11': [
     clScope,
     clSwResidence5Y,
+    clSwFiveYear,
+    clSwOneOff,
+    clSwResidence10Y,
     clSwSalary,
     clSwGoingRate,
     clSwPartner5Y,

@@ -8,6 +8,18 @@ import type { ImmigrationEpisode } from '../src/types';
 import { runRule } from '../src/rule';
 import { run, timeline } from './helpers';
 
+// Review215-1 (decision 4): Statement of Changes HC 791 (SRC-814 APP SW11,
+// SW 21.2, p16) states the Skilled Worker groups: care workers (SW 21.2(b)(i))
+// and Table 3a jobs (SW 21.2(b)(ii)), with a grant applied for before the
+// cut-off (SW 21.2(a)). PD-036, PD-038, PD-039 and PD-650 are closed for these
+// rules; each rewritten expectation below says what changed.
+const NO_PD = { pendingDetails: undefined };
+/** Keeps an absent pendingDetails as a key, so NO_PD can match it. */
+const pd = <T extends { pendingDetails?: string[] }>(r: T) => ({
+  ...r,
+  pendingDetails: r.pendingDetails,
+});
+
 function care(
   validFrom: string,
   extra: Partial<ImmigrationEpisode> = {},
@@ -34,12 +46,15 @@ describe('ES-TRANSITIONAL-CARE-WORKER', () => {
     expect(
       run(esTransitionalCareWorker, { episodes: [care('2025-05-11')] }).status,
     ).toBe('PASS');
+    // Review215-1: SW 21.2(a) turns on the application date, which the grant
+    // date cannot show; still UNKNOWN, no longer pending PD-036.
     for (const grant of ['2025-05-12', '2025-05-14']) {
       expect(
-        run(esTransitionalCareWorker, { episodes: [care(grant)] }),
+        pd(run(esTransitionalCareWorker, { episodes: [care(grant)] })),
       ).toMatchObject({
         status: 'UNKNOWN',
-        pendingDetails: ['PD-036'],
+        ...NO_PD,
+        explanation: expect.stringContaining('SW 21.2(a)'),
       });
     }
   });
@@ -58,12 +73,14 @@ describe('ES-TRANSITIONAL-CARE-WORKER', () => {
       }).status,
     ).toBe('FAIL');
     expect(
-      run(esTransitionalCareWorker, {
-        episodes: [
-          care('2025-06-01', { sponsorshipCertificateDate: '2025-05-01' }),
-        ],
-      }),
-    ).toMatchObject({ status: 'UNKNOWN', pendingDetails: ['PD-036'] });
+      pd(
+        run(esTransitionalCareWorker, {
+          episodes: [
+            care('2025-06-01', { sponsorshipCertificateDate: '2025-05-01' }),
+          ],
+        }),
+      ),
+    ).toMatchObject({ status: 'UNKNOWN', ...NO_PD }); // review215-1, as above
   });
 
   test('salary: £24,999 fails, missing is unknown', () => {
@@ -132,7 +149,10 @@ describe('ES-TRANSITIONAL-CARE-WORKER', () => {
     ).toBe('FAIL');
   });
 
-  test('care worker before the cut-off who returned after it is unknown (PD-036)', () => {
+  // Review215-1: the earlier care work is outside the continuous period, so
+  // only the application for the 2025-08-01 grant counts (SW 21.2(a)); that
+  // is unknown from its start date. Was pending PD-036.
+  test('care worker before the cut-off who returned after it is unknown (SW 21.2(a))', () => {
     const result = run(esTransitionalCareWorker, {
       episodes: [
         care('2023-02-01', { validTo: '2024-01-31' }),
@@ -140,8 +160,44 @@ describe('ES-TRANSITIONAL-CARE-WORKER', () => {
       ],
     });
     expect(result.status).toBe('UNKNOWN');
-    expect(result.pendingDetails).toEqual(['PD-036']);
+    expect(result.pendingDetails).toBeUndefined();
+    expect(result.explanation).toContain('SW 21.2(a)');
   });
+
+  test.each(['zh-CN', 'en'] as const)(
+    'review215-1: earlier Table 3 / 3a jobs count towards the care worker group (SW 21.2(b)(i)) (%s)',
+    (locale) => {
+      const rule = (episodes: ImmigrationEpisode[]) =>
+        runRule(esTransitionalCareWorker, {
+          timeline: timeline({ episodes }),
+          simulationDate: '2028-01-01',
+          locale,
+        });
+      // A nursing auxiliary (Table 3a) from 2024, then a care worker.
+      const moved = rule([
+        care('2024-03-01', { socCode: '6131', validTo: '2025-08-31' }),
+        care('2025-09-01'),
+      ]);
+      expect(moved.status).toBe('PASS');
+      expect(moved.explanation).toContain('2024-03-01');
+      // A permission before it that started after the cut-off rules out an
+      // application before it.
+      const late = rule([
+        care('2025-06-01', {
+          route: 'STUDENT',
+          socCode: undefined,
+          validTo: '2025-08-31',
+        }),
+        care('2025-09-01'),
+      ]);
+      expect(pd(late)).toMatchObject({ status: 'FAIL', ...NO_PD });
+      expect(late.explanation).toContain('2025-06-01');
+      expect(late.sources).toContainEqual({
+        srcId: 'SRC-814',
+        locator: 'APP SW11, SW 21.2, p16',
+      });
+    },
+  );
 
   test('other occupations do not apply', () => {
     expect(run(esTransitionalCareWorker).status).toBe('FAIL');
@@ -180,9 +236,11 @@ describe('ES-TRANSITIONAL-HEALTH-EDUCATION', () => {
 
   test('cut-off: 2025-05-11 applies; a first permission from 2025-05-12 is pending unless its CoS is later (review205-1)', () => {
     expect(at([job('2025-05-11')]).status).toBe('PASS');
-    expect(at([job('2025-05-12')])).toMatchObject({
+    // Review215-1: SW 21.2(a) settles which date governs (PD-036, PD-650);
+    // the application date is unknown, so UNKNOWN without the PDs.
+    expect(pd(at([job('2025-05-12')]))).toMatchObject({
       status: 'UNKNOWN',
-      pendingDetails: ['PD-036', 'PD-650'],
+      ...NO_PD,
     });
     expect(
       at([
@@ -191,15 +249,22 @@ describe('ES-TRANSITIONAL-HEALTH-EDUCATION', () => {
     ).toBe('FAIL');
   });
 
-  test('in the UK before the cut-off but in the job only after it is pending (PD-039, PD-650)', () => {
-    const switched = at([
-      job('2023-09-01', '6131', { route: 'STUDENT', socCode: undefined }),
-      job('2025-06-01'),
-    ]);
-    expect(switched).toMatchObject({
-      status: 'UNKNOWN',
-      pendingDetails: ['PD-039', 'PD-650'],
+  // Review215-1: SW 21.2(a) counts an application before the cut-off, not
+  // coming to the UK (PD-039, PD-650 closed). A switch from another route
+  // with no CoS date is unknown; a CoS on or after the cut-off fails.
+  test('in the UK before the cut-off but in the job only after it turns on the application (SW 21.2(a))', () => {
+    const student = job('2023-09-01', '6131', {
+      route: 'STUDENT',
+      socCode: undefined,
     });
+    const switched = at([student, job('2025-06-01')]);
+    expect(pd(switched)).toMatchObject({ status: 'UNKNOWN', ...NO_PD });
+    expect(
+      at([
+        student,
+        job('2025-06-01', '6131', { sponsorshipCertificateDate: '2025-05-20' }),
+      ]).status,
+    ).toBe('FAIL');
   });
 
   // SRC-813 Appendix 4, Recommendation 4 Response (p13) and Recommendation
@@ -223,8 +288,12 @@ describe('ES-TRANSITIONAL-HEALTH-EDUCATION', () => {
     locator: 'Appendix 4, Recommendation 16 Response, p21',
   };
 
+  // Review215-1: task 205 reported the conflict between p44 ("came to the
+  // UK") and SRC-813 ("joined the route"). HC 791 SW 21.2(a) settles it by
+  // the application date, so the result cites SRC-814 and no longer the two
+  // documents or PD-039 / PD-650.
   test.each(['zh-CN', 'en'] as const)(
-    'task 205: the government response says joined the route, p44 says came to the UK (%s)',
+    'task 205: came to the UK before the cut-off, joined the job after it, now under SW 21.2(a) (%s)',
     (locale) => {
       const rule = inLocale(
         [
@@ -234,16 +303,16 @@ describe('ES-TRANSITIONAL-HEALTH-EDUCATION', () => {
         locale,
       );
       expect(rule.status).toBe('UNKNOWN');
-      expect(rule.pendingDetails).toEqual(['PD-039', 'PD-650']);
-      expect(rule.sources).toEqual([
-        ...esTransitionalHealthEducation.meta.sources,
-        REC_4,
-        REC_16,
-      ]);
+      expect(rule.pendingDetails).toBeUndefined();
+      expect(rule.sources).toEqual(esTransitionalHealthEducation.meta.sources);
+      expect(rule.sources).toContainEqual({
+        srcId: 'SRC-814',
+        locator: 'APP SW11, SW 21.2, p16',
+      });
       expect(rule.explanation).toContain(
         locale === 'en'
-          ? 'p44 requires having come to the UK before the cut-off, while the government responses to Recommendations 4 and 16 (SRC-813) refer to having joined, or entered or switched into, the route before it.'
-          : 'p44 以截止前"来到英国"为条件，SRC-813 对 Recommendation 4、16 的回应则写截止前"加入"或"进入或转入"该路线',
+          ? 'SRC-814 SW 21.2(a) turns on an application made before the cut-off'
+          : 'SRC-814 SW 21.2(a) 以截止前递交的申请为准',
       );
     },
   );
@@ -288,10 +357,12 @@ describe('ES-TRANSITIONAL-HEALTH-EDUCATION', () => {
     expect(after.sources).toEqual(esTransitionalHealthEducation.meta.sources);
   });
 
-  test('another Table 3a occupation is pending (PD-038); others do not apply', () => {
-    expect(at([job('2024-03-01', '6133')])).toMatchObject({
-      status: 'UNKNOWN',
-      pendingDetails: ['PD-038'],
+  // Review215-1: SW 21.2(b)(ii) names all of Table 3a, not only the two p44
+  // examples (PD-038 closed), so another Table 3a occupation passes.
+  test('another Table 3a occupation applies; others do not apply', () => {
+    expect(pd(at([job('2024-03-01', '6133')]))).toMatchObject({
+      status: 'PASS',
+      ...NO_PD,
     });
     // RQF 6+ Table 3 nurse and a care worker are not this arrangement.
     expect(at([job('2024-03-01', '2231')]).status).toBe('FAIL');
@@ -316,20 +387,17 @@ describe('ES-TRANSITIONAL-HEALTH-EDUCATION', () => {
   test.each(['zh-CN', 'en'] as const)(
     'review205-1: a first permission in the job on or after the cut-off follows the care worker rule (%s)',
     (locale) => {
+      // Review215-1: the application date governs (SW 21.2(a)); unknown from
+      // the start date, so UNKNOWN without PD-036 / PD-650, citing SRC-814.
       const direct = inLocale([job('2025-06-01')], locale);
-      expect(direct).toMatchObject({
-        status: 'UNKNOWN',
-        pendingDetails: ['PD-036', 'PD-650'],
-      });
-      expect(direct.sources).toEqual([
-        ...esTransitionalHealthEducation.meta.sources,
-        REC_4,
-        REC_16,
-      ]);
+      expect(pd(direct)).toMatchObject({ status: 'UNKNOWN', ...NO_PD });
+      expect(direct.sources).toEqual(
+        esTransitionalHealthEducation.meta.sources,
+      );
       expect(direct.explanation).toContain(
         locale === 'en'
-          ? 'That date alone cannot rule out an application before it, and which date governs across the cut-off (application, grant or arrival) remains unsettled, as for care workers (PD-036).'
-          : '仅凭许可日期无法排除在截止前申请，跨截止点时以申请、获批还是入境日为准未定，与 care worker 同一口径（PD-036）',
+          ? 'the permission start date alone cannot show whether it was'
+          : '仅凭许可起始日无法确定申请是否早于截止点',
       );
       // A CoS before the cut-off does not settle it; one on or after does.
       expect(
@@ -352,10 +420,11 @@ describe('ES-TRANSITIONAL-HEALTH-EDUCATION', () => {
       );
       expect(cos.status).toBe('FAIL');
       expect(cos.pendingDetails).toBeUndefined();
+      // Review215-1: cites SW 21.2(a) in place of the Recommendation 16 Response.
       expect(cos.sources).toEqual([
         { srcId: 'SRC-001', locator: 'p44' },
         { srcId: 'SRC-004', locator: 'SW 1.2(d)' },
-        REC_16,
+        { srcId: 'SRC-814', locator: 'APP SW11, SW 21.2, p16' },
       ]);
       expect(cos.explanation).toContain('SW 1.2(d)');
     },
@@ -500,10 +569,11 @@ describe('ES-TRANSITIONAL-HEALTH-EDUCATION', () => {
         locale,
       );
       expect(later.status).toBe('FAIL');
-      // Not settled by the dates: the occupation examples still decide.
+      // Review215-1: no longer decided by the p44 examples (PD-038 closed):
+      // 6133 is in Table 3a, so the dates decide as for 6131.
+      expect(inLocale([job('2024-03-01', '6133')], locale).status).toBe('PASS');
       for (const episodes of [
         [job('2025-06-01', '6133')],
-        [job('2024-03-01', '6133')],
         [
           job('2023-09-01', '6131', {
             route: 'STUDENT',
@@ -513,10 +583,85 @@ describe('ES-TRANSITIONAL-HEALTH-EDUCATION', () => {
           job('2025-06-01', '6133'),
         ],
       ])
-        expect(inLocale(episodes, locale)).toMatchObject({
+        expect(pd(inLocale(episodes, locale))).toMatchObject({
           status: 'UNKNOWN',
-          pendingDetails: ['PD-038'],
+          ...NO_PD,
         });
     },
   );
+});
+
+// Review215-2 risk 4: SW 21.2(a) looks at the 5-year qualifying period, as
+// CL-SW-FIVE-YEAR does, not at the first grant of a longer continuous run.
+// Suggestion 4: an open result names the CoS date the user can add.
+describe('review215-2: the SW 21.2(a) window and the CoS hint', () => {
+  const grant = (
+    validFrom: string,
+    validTo: string,
+    socCode: string,
+    extra: Partial<ImmigrationEpisode> = {},
+  ): ImmigrationEpisode => ({
+    route: 'SKILLED_WORKER',
+    role: 'MAIN',
+    validFrom,
+    validTo,
+    socCode,
+    salary: 26000,
+    ...extra,
+  });
+  // In the job since 2019, renewed from the cut-off day.
+  const long = (socCode: string, cos?: string) => [
+    grant('2019-01-01', '2025-05-11', socCode),
+    grant('2025-05-12', '2031-05-11', socCode, {
+      ...(cos ? { sponsorshipCertificateDate: cos } : {}),
+    }),
+  ];
+  const WINDOW = {
+    'zh-CN': '5 年合格期（2026-01-01 起）内最早的许可自 2025-05-12 起',
+    en: 'The earliest permission in the 5-year qualifying period (from 2026-01-01) starts on 2025-05-12',
+  };
+  const HINT = {
+    'zh-CN': '可补填 2025-05-12 起那段许可的 CoS 签发日',
+    en: 'You can add the CoS issue date for the permission from 2025-05-12',
+  };
+
+  for (const [name, rule, socCode] of [
+    ['ES-TRANSITIONAL-CARE-WORKER', esTransitionalCareWorker, '6135'],
+    ['ES-TRANSITIONAL-HEALTH-EDUCATION', esTransitionalHealthEducation, '6131'],
+  ] as const) {
+    test.each(['zh-CN', 'en'] as const)(
+      `${name}: grants before the 5-year period do not count (%s)`,
+      (locale) => {
+        const at = (episodes: ImmigrationEpisode[], simulationDate: string) =>
+          runRule(rule, {
+            timeline: timeline({ episodes }),
+            simulationDate,
+            locale,
+          });
+        // The 2019 grant is still within the 5 years to 2029-01-01.
+        expect(at(long(socCode, '2025-05-12'), '2029-01-01').status).toBe(
+          'PASS',
+        );
+        // From 2026-01-01 only the 2025-05-12 grant is in the period; its
+        // CoS on the cut-off day rules out an earlier application.
+        const late = at(long(socCode, '2025-05-12'), '2031-01-01');
+        expect(pd(late)).toMatchObject({ status: 'FAIL', ...NO_PD });
+        expect(late.explanation).toContain(WINDOW[locale]);
+        expect(late.explanation).toContain('SW 1.2(d)');
+        // Without the CoS date it is open, and the hint names the grant.
+        const open = at(long(socCode), '2031-01-01');
+        expect(pd(open)).toMatchObject({ status: 'UNKNOWN', ...NO_PD });
+        expect(open.explanation).toContain(WINDOW[locale]);
+        expect(open.explanation).toContain(HINT[locale]);
+        // A single grant from the cut-off day: the hint, without the window.
+        const single = at(
+          [grant('2025-05-12', '2030-05-11', socCode)],
+          '2029-01-01',
+        );
+        expect(single.status).toBe('UNKNOWN');
+        expect(single.explanation).toContain(HINT[locale]);
+        expect(single.explanation).not.toContain(WINDOW[locale]);
+      },
+    );
+  }
 });

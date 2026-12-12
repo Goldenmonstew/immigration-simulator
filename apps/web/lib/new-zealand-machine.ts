@@ -15,6 +15,7 @@ import {
   type NzFullRequest,
   type NzTrip,
 } from '@uk-immigration/engine/new-zealand';
+import { nzResidentParameters } from '@uk-immigration/policy-data/new-zealand';
 import { en as nzEn, zhCN as nzZh } from '../i18n/countries/new-zealand';
 import { machineEn, machineZh } from '../i18n/machine';
 import { MAX_DATE, validDate } from './dates';
@@ -79,6 +80,17 @@ type Key = keyof (typeof dictionaries)['zh-CN'];
 // Undefined for a key the dictionary does not have, such as a missing hint.
 const say = (key: string, locale: Locale): string =>
   dictionaries[locale][key as Key];
+// Dates in hints come from the policy parameters.
+const hintDates = {
+  '{approvedBefore}': nzResidentParameters.commitmentApprovedBefore.value,
+  '{suspendedFrom}': nzResidentParameters.commitmentSuspendedFrom.value,
+};
+const withDates = (text: string | undefined) =>
+  text &&
+  Object.entries(hintDates).reduce(
+    (filled, [token, date]) => filled.replaceAll(token, date),
+    text,
+  );
 
 // ---------- Results ----------
 
@@ -476,7 +488,9 @@ function fieldQuestion(
       id,
       label,
       field.required,
-      field.type === 'group' ? undefined : text(`nz.h.${field.label}`),
+      field.type === 'group'
+        ? undefined
+        : withDates(text(`nz.h.${field.label}`)),
     ),
     ...(windowNotice && { windowNotice }),
   };

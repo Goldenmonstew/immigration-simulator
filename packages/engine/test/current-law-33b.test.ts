@@ -37,8 +37,10 @@ function current(
 }
 
 test('A1#2 ISL uses the latest permission CoS, excluding the removal date and unconfirmed job criteria', () => {
+  // Task 215: a grant from 2026-12-31 assessed before HC 791 deletes the
+  // list on 2027-01-01.
   const latest = permit({
-    validFrom: '2027-01-01',
+    validFrom: '2026-12-31',
     socCode: '2112',
     salary: 41000,
   });
@@ -46,10 +48,16 @@ test('A1#2 ISL uses the latest permission CoS, excluding the removal date and un
   const options = (sponsorshipCertificateDate?: string, socCode = '2112') => ({
     episodes: [previous, { ...latest, sponsorshipCertificateDate, socCode }],
   });
-  const filing = '2027-01-01';
+  const filing = '2026-12-31';
   expect(run(clSwSalary, options('2026-12-30'), filing)).toMatchObject({
     status: 'PASS',
     explanation: expect.stringContaining('row B'),
+  });
+  // Filed from the deletion date, SW 11.1 read by the filing date needs a
+  // previous Skilled Worker grant on the list, which there is not (PD-655).
+  expect(run(clSwSalary, options('2026-12-30'), '2027-01-01')).toMatchObject({
+    status: 'UNKNOWN',
+    pendingDetails: ['PD-655'],
   });
   expect(run(clSwGoingRate, options('2026-12-30'), filing).status).toBe('PASS');
   expect(run(clSwSalary, options('2026-12-31'), filing).status).toBe('FAIL');
@@ -91,7 +99,20 @@ test('A1#4 a permission starting after the change may have been granted under th
   expect(run(clSwSalary, facts(), filing).status).toBe('UNKNOWN');
   expect(run(clSwGoingRate, facts(), filing).status).toBe('UNKNOWN');
   expect(run(clSwSalary, facts('2024-04-04'), filing).status).toBe('FAIL');
-  expect(run(clSwSalary, facts('2024-04-03'), '2030-04-04').status).toBe(
+  // Task 215: HC 791 (APP SW2) moves the SW 4.2(b)(ii) deadline from
+  // 2030-04-04 to 2035-04-04 for applications from 2027-01-27.
+  const longer = (date: string) => ({
+    episodes: [
+      { ...first, sponsorshipCertificateDate: date, validTo: '2036-01-01' },
+    ],
+  });
+  expect(run(clSwSalary, longer('2024-04-03'), '2030-04-04').status).toBe(
+    'PASS',
+  );
+  expect(run(clSwSalary, longer('2024-04-03'), '2035-04-03').status).toBe(
+    'PASS',
+  );
+  expect(run(clSwSalary, longer('2024-04-03'), '2035-04-04').status).toBe(
     'FAIL',
   );
 });
@@ -528,7 +549,12 @@ test('review33b-2 a joint forecast keeps the date while the principal’s B2 is 
   expect(
     onTheDay.rules.find((r) => r.id === 'CL-SW-PARTNER-5Y')?.status,
   ).not.toBe('PASS');
-  const qualified = timeline({ ...principal, english: { cefrLevel: 'B2' } });
+  // Task 215: on a day after 2027-01-27 HC 791 also asks about a refusal.
+  const qualified = timeline({
+    ...principal,
+    english: { cefrLevel: 'B2' },
+    skilledWorkerFiveYear: { date: '2027-05-04', refused: false },
+  });
   expect(current(partner, '2027-05-04', qualified).outcome).toBe(
     'LIKELY_ELIGIBLE',
   );
@@ -576,9 +602,19 @@ test('review33b-1 / task 53: a confirmed Option D or I is an ISL job (SW 4.2), a
     socCode: '2112',
     salary: 41000,
   });
+  // Task 215: for a CoS from 2027-01-01 HC 791 deletes the list; SW 11.1
+  // then needs the previous grant sponsored on it, not the same sponsor.
   const renewal = run(clSwSalary, { episodes: [before, after] }, '2027-06-01');
-  expect(renewal.status).toBe('UNKNOWN');
-  expect(renewal.assumptions?.join()).toContain('SW 11.2');
+  expect(renewal).toMatchObject({
+    status: 'PASS',
+    explanation: expect.stringContaining('row B'),
+  });
+  const notListedBefore = run(
+    clSwSalary,
+    { episodes: [{ ...before, socCode: '2136' }, after] },
+    '2027-06-01',
+  );
+  expect(notListedBefore.explanation).not.toContain('row B');
   // review53-1: an undeclared previous grant keeps the exception open; one
   // confirmed off the list does not.
   const scotlandBefore = permit({

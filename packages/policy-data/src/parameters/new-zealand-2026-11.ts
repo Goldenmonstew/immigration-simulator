@@ -136,6 +136,23 @@ export const nzResidentParameters = {
       },
     ],
   },
+  // RV2.5 as effective 30/11/2026: the investment (RV2.5.10(a)(ii)) and
+  // business (RV2.5.15(a)) commitments need a resident visa approved before
+  // this date.
+  commitmentApprovedBefore: {
+    value: '2026-11-30',
+    sources: [{ srcId: 'SRC-072', locator: 'RV2.5.10(a)(ii); RV2.5.15(a)' }],
+  },
+  // RV2.5 Note: RV2.5.10 and RV2.5.15 are suspended from this date. A
+  // permanent resident visa application is decided under the residence
+  // instructions applicable when it was made (SRC-071 s72(1)).
+  commitmentSuspendedFrom: {
+    value: '2027-05-30',
+    sources: [
+      { srcId: 'SRC-072', locator: 'RV2.5 Note' },
+      { srcId: 'SRC-071', locator: 's72(1); s4 residence class visa' },
+    ],
+  },
   citizenship: {
     value: {
       childReviewAge: 14,

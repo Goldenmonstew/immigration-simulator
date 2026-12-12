@@ -1,7 +1,7 @@
 import { RULE_SETS } from '@uk-immigration/engine';
 import { RULE_SET_IDS } from '@uk-immigration/policy-data';
 import type { GameState, Locale } from '../../types';
-import { ukRules } from './rules';
+import { settlementNotRefused, ukRules } from './rules';
 
 const ruleSets = RULE_SET_IDS.map((id) => RULE_SETS[id]);
 const currentLaw = ruleSets.find(
@@ -31,7 +31,7 @@ export function ukEndingAssessment(state: GameState, locale: Locale) {
 
 export function ukGameDraft(state: GameState) {
   return {
-    timeline: state.timeline,
+    timeline: settlementNotRefused(state.timeline, state.date),
     simulationDate: state.date,
     completed: true,
     screening: {

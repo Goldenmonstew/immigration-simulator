@@ -11,6 +11,12 @@ import { en as de } from './countries/germany';
 import { myEn as my } from './countries/malaysia';
 import type { zhCN } from './zh-CN';
 import { machineEn } from './machine';
+import { currentLaw2026_11 } from '@uk-immigration/policy-data';
+
+const hc791From =
+  currentLaw2026_11.values.skilledWorkerEarnedSettlementFrom.value;
+const islDeletedFrom =
+  currentLaw2026_11.values.skilledWorkerIslDeletedFrom.value;
 
 export const en: Record<keyof typeof zhCN, string> = {
   ...machineEn,
@@ -38,6 +44,19 @@ export const en: Record<keyof typeof zhCN, string> = {
     'Confirm these details for the settlement filing date of {date}.',
   'swSettlement.reviewDate':
     'Your earlier answers were for a different date. Confirm the details below for {date}, or leave them unknown if you cannot confirm them yet.',
+  'swFiveYear.principal': 'Principal applicant’s settlement under HC 791',
+  'swFiveYear.refused':
+    'Has a Skilled Worker settlement application made on or after {from} been refused?',
+  'swFiveYear.refusedHint':
+    'Applications from {from} are decided under Statement of Changes HC 791: generally {ten} years, with {five} years in cases such as a salary of at least £{salary}. Once any Skilled Worker settlement application made on or after {from} has been refused, a {five}-year application is no longer possible (SW 19.2(e)(i)).',
+  'swFiveYear.appliedBefore':
+    'Was any Skilled Worker permission in the last {five} years granted on an application made before {cutoff}?',
+  'swFiveYear.appliedBeforeHint':
+    'The transitional arrangement for care workers and Appendix Skilled Occupations Table 3a jobs needs the period to include a grant applied for before {cutoff} (SW 21.2(a)). Asked only when the permission start and Certificate of Sponsorship (CoS) dates do not settle it.',
+  'swFiveYear.careEarnings':
+    'In the {months} months to the filing date of {date}, did you earn at least £{earnings} from your sponsor?',
+  'swFiveYear.careEarningsHint':
+    'Count earnings as in SW 23A.5–23A.7. Unpaid absence or reduced pay in those {months} months for a reason in Part Suitability SUI 36.1, such as maternity or sick leave, adjusts the period under those paragraphs.',
   'swRowE.principal': 'Principal applicant’s settlement salary',
   'swRowE.retainedApplication':
     'Was this permission granted on a Tier 2 (General) application made before the route closed?',
@@ -352,8 +371,7 @@ export const en: Record<keyof typeof zhCN, string> = {
     'Immigration route held when settlement was granted',
   'episodes.immigrationSalaryList':
     'Was the job on the Immigration Salary List for this grant?',
-  'episodes.immigrationSalaryListHint':
-    'The Immigration Salary List is a government list of occupations; jobs on it can use a lower salary threshold. Check your SOC code against the version in force when this CoS was issued, including any regional or job conditions in the entry. Leave it blank if unsure: the simulator infers what it can from the SOC code and the list entry and marks the rest as to be confirmed.',
+  'episodes.immigrationSalaryListHint': `The Immigration Salary List is a government list of occupations; jobs on it can use a lower salary threshold. Check your SOC code against the version in force when this CoS was issued, including any regional or job conditions in the entry. Leave it blank if unsure: the simulator infers what it can from the SOC code and the list entry and marks the rest as to be confirmed. HC 791 deletes the list from ${islDeletedFrom}; for a settlement application made on or after that date, a "yes" or "no" is still checked under each reading of the rules and marked as to be confirmed where they may give different results.`,
   'episodes.immigrationSalaryListLink':
     'See Appendix Immigration Salary List (GOV.UK)',
   'episodes.dependantOf': 'Dependant relationship',
@@ -753,6 +771,7 @@ export const en: Record<keyof typeof zhCN, string> = {
     'Do you need to repay asylum support costs?',
   'result.protectionNotice':
     'Protection route conclusions reflect only the published policy framework. Article 31 safeguards, whether time before the routes launch will count, and repayment and public funds details have not yet been published. Read these conclusions alongside the pending details.',
+  'result.swHc791Notice': `Under Statement of Changes HC 791, Skilled Worker settlement applications made on or after ${hc791From} are subject to its new requirements (SRC-814 Implementation, p6).`,
   'episodes.hint':
     'Enter the start and end dates of each grant of immigration permission. Leave the list empty if you have none.',
   'episodes.item': 'Permission period',

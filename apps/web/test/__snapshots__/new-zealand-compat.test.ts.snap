@@ -15,46 +15,46 @@ exports[`baseline nz / engine, old draft and share / AIP resident 1`] = `
 
 exports[`baseline nz / engine, old draft and share / PRV only, confirmed offshore grant and … 1`] = `
 {
-  "direct": "7bff2780ab41aba642d5a579fdf7c081e10801547467d1df768f2759b298dd8e",
-  "legacy": "7e074c7e4da11eea7f9533f39673a61bb701798a27036c819dd4b599ad1ed26a",
-  "saved": "7e074c7e4da11eea7f9533f39673a61bb701798a27036c819dd4b599ad1ed26a",
-  "shared": "7e074c7e4da11eea7f9533f39673a61bb701798a27036c819dd4b599ad1ed26a",
+  "direct": "bd1b4ab9bb8999a2c7072233028e9e2e61d89a11976b7ce8e39f3b0562c57002",
+  "legacy": "dec96e79098565811512cc4b7d6877c67c0a4c6291a129d79c990907465bfd12",
+  "saved": "dec96e79098565811512cc4b7d6877c67c0a4c6291a129d79c990907465bfd12",
+  "shared": "dec96e79098565811512cc4b7d6877c67c0a4c6291a129d79c990907465bfd12",
 }
 `;
 
 exports[`baseline nz / engine, old draft and share / PRV only, confirmed offshore grant with… 1`] = `
 {
-  "direct": "b561327c9aa5cc8cff1b1432f1f665070d8691c64cc8d04a0e872800a4597781",
-  "legacy": "769c0ffa07214534134dd13d855e9715dd374ba1e24b7c1a244bc3d11e55145c",
-  "saved": "769c0ffa07214534134dd13d855e9715dd374ba1e24b7c1a244bc3d11e55145c",
-  "shared": "769c0ffa07214534134dd13d855e9715dd374ba1e24b7c1a244bc3d11e55145c",
+  "direct": "a72c46ec6d1ef6e987267023039908a575546233aafbd260151233844d6b87bb",
+  "legacy": "a4a8d93c216fc6225aae8fb1f13cc2140dc5251bdc50ee0810177a3e2970d7a1",
+  "saved": "a4a8d93c216fc6225aae8fb1f13cc2140dc5251bdc50ee0810177a3e2970d7a1",
+  "shared": "a4a8d93c216fc6225aae8fb1f13cc2140dc5251bdc50ee0810177a3e2970d7a1",
 }
 `;
 
 exports[`baseline nz / engine, old draft and share / PRV only, grant on first arrival and no… 1`] = `
 {
-  "direct": "57e535cccefd9aae173fcbd8d6829330fa489019ccc40b1a46a128dcd2719d8f",
-  "legacy": "5a60333c7e182e3df798f2b434cff451a8fb28f71b9369ab6b44776f4ed42ebf",
-  "saved": "5a60333c7e182e3df798f2b434cff451a8fb28f71b9369ab6b44776f4ed42ebf",
-  "shared": "5a60333c7e182e3df798f2b434cff451a8fb28f71b9369ab6b44776f4ed42ebf",
+  "direct": "019db427175bf53ff14c335dd0afa85e707339a0698310df29f4caecef6d24b1",
+  "legacy": "4710b5bd704c997689b1a90991d1856804966f0c00248bdeae2e8027bd030699",
+  "saved": "4710b5bd704c997689b1a90991d1856804966f0c00248bdeae2e8027bd030699",
+  "shared": "4710b5bd704c997689b1a90991d1856804966f0c00248bdeae2e8027bd030699",
 }
 `;
 
 exports[`baseline nz / engine, old draft and share / PRV only, onshore grant after temporary… 1`] = `
 {
-  "direct": "57e535cccefd9aae173fcbd8d6829330fa489019ccc40b1a46a128dcd2719d8f",
-  "legacy": "5a60333c7e182e3df798f2b434cff451a8fb28f71b9369ab6b44776f4ed42ebf",
-  "saved": "5a60333c7e182e3df798f2b434cff451a8fb28f71b9369ab6b44776f4ed42ebf",
-  "shared": "5a60333c7e182e3df798f2b434cff451a8fb28f71b9369ab6b44776f4ed42ebf",
+  "direct": "019db427175bf53ff14c335dd0afa85e707339a0698310df29f4caecef6d24b1",
+  "legacy": "4710b5bd704c997689b1a90991d1856804966f0c00248bdeae2e8027bd030699",
+  "saved": "4710b5bd704c997689b1a90991d1856804966f0c00248bdeae2e8027bd030699",
+  "shared": "4710b5bd704c997689b1a90991d1856804966f0c00248bdeae2e8027bd030699",
 }
 `;
 
 exports[`baseline nz / engine, old draft and share / all paths with missing evidence 1`] = `
 {
-  "direct": "95ef6bac40a5c2bf4ead265ecaec5b4698bbb3f5aeb228a9a5f70e36159be0c2",
-  "legacy": "5930c4ae863d6512446902be132144f8bf2134017bc9da619ac4b22ec3f38852",
-  "saved": "5930c4ae863d6512446902be132144f8bf2134017bc9da619ac4b22ec3f38852",
-  "shared": "5930c4ae863d6512446902be132144f8bf2134017bc9da619ac4b22ec3f38852",
+  "direct": "fd060c4696510036a1d6d7d776a6339dd93c4c6c1a01b18a2a8bf7aea21495a8",
+  "legacy": "6b917804077d6226e446293e3cec0189ce0bda6f897ca48c452b42244beef404",
+  "saved": "6b917804077d6226e446293e3cec0189ce0bda6f897ca48c452b42244beef404",
+  "shared": "6b917804077d6226e446293e3cec0189ce0bda6f897ca48c452b42244beef404",
 }
 `;
 
@@ -73,46 +73,46 @@ exports[`baseline nz / engine, old draft and share / already holds permanent res
 
 exports[`baseline nz / engine, old draft and share / answered onshore during a listed trip 1`] = `
 {
-  "direct": "eb1ba7ec38f6bff29a8e053e8e045d17badf1f7d1194481385ace39522062966",
-  "legacy": "4ce91497c87ee624f8f3ab44bf2bd2be1bd3a5d340beda78a052a128212b4d0b",
-  "saved": "4ce91497c87ee624f8f3ab44bf2bd2be1bd3a5d340beda78a052a128212b4d0b",
-  "shared": "4ce91497c87ee624f8f3ab44bf2bd2be1bd3a5d340beda78a052a128212b4d0b",
+  "direct": "3f991e49acc98d571fc4902e02bdc3a774cf3f377c1d339d3ad0b58143590a7d",
+  "legacy": "0e618162655f7024d6910e754c6b0daf908a10fe7d17ef7c82c7dfad0809dfc1",
+  "saved": "0e618162655f7024d6910e754c6b0daf908a10fe7d17ef7c82c7dfad0809dfc1",
+  "shared": "0e618162655f7024d6910e754c6b0daf908a10fe7d17ef7c82c7dfad0809dfc1",
 }
 `;
 
 exports[`baseline nz / engine, old draft and share / answered overseas on arrival day 1`] = `
 {
-  "direct": "eb1ba7ec38f6bff29a8e053e8e045d17badf1f7d1194481385ace39522062966",
-  "legacy": "4ce91497c87ee624f8f3ab44bf2bd2be1bd3a5d340beda78a052a128212b4d0b",
-  "saved": "4ce91497c87ee624f8f3ab44bf2bd2be1bd3a5d340beda78a052a128212b4d0b",
-  "shared": "4ce91497c87ee624f8f3ab44bf2bd2be1bd3a5d340beda78a052a128212b4d0b",
+  "direct": "3f991e49acc98d571fc4902e02bdc3a774cf3f377c1d339d3ad0b58143590a7d",
+  "legacy": "0e618162655f7024d6910e754c6b0daf908a10fe7d17ef7c82c7dfad0809dfc1",
+  "saved": "0e618162655f7024d6910e754c6b0daf908a10fe7d17ef7c82c7dfad0809dfc1",
+  "shared": "0e618162655f7024d6910e754c6b0daf908a10fe7d17ef7c82c7dfad0809dfc1",
 }
 `;
 
 exports[`baseline nz / engine, old draft and share / legacy Australian citizenship basis 1`] = `
 {
-  "direct": "546cbe5305ee302a9e7b2597f52c32b6495104a7d4a7faa39e2ebfe54e2a3440",
-  "legacy": "bf5919be47df574e60d333e586450a137a2745ac754c0e476c03cf64da77323f",
-  "saved": "bf5919be47df574e60d333e586450a137a2745ac754c0e476c03cf64da77323f",
-  "shared": "bf5919be47df574e60d333e586450a137a2745ac754c0e476c03cf64da77323f",
+  "direct": "3db496985f655e0aafa4d207459799882d740533ecb03259163d7f5145f420cb",
+  "legacy": "a9e3158a44b2dcc44c4ff9d1f96eea2db14bd0d15679c07185ce06aedfccda3b",
+  "saved": "a9e3158a44b2dcc44c4ff9d1f96eea2db14bd0d15679c07185ce06aedfccda3b",
+  "shared": "a9e3158a44b2dcc44c4ff9d1f96eea2db14bd0d15679c07185ce06aedfccda3b",
 }
 `;
 
 exports[`baseline nz / engine, old draft and share / legacy Australian travel variation basis 1`] = `
 {
-  "direct": "fb5630398d29187b2f4a10b7147a9db3d83f2a1be366ee1377737366cd9412c4",
-  "legacy": "150881c789e8c9df8a69b2d49a1d0b5191cc59145ee677b4405f8f5b515ec373",
-  "saved": "150881c789e8c9df8a69b2d49a1d0b5191cc59145ee677b4405f8f5b515ec373",
-  "shared": "150881c789e8c9df8a69b2d49a1d0b5191cc59145ee677b4405f8f5b515ec373",
+  "direct": "e5a485308b5e88e705492a42f6b2d1a692ec8dc51395c079d3e506acc4fbf3b8",
+  "legacy": "6a2aa14fb5655bbdcf64235b67904489559e05093469861d5cc9e3262067c3f2",
+  "saved": "6a2aa14fb5655bbdcf64235b67904489559e05093469861d5cc9e3262067c3f2",
+  "shared": "6a2aa14fb5655bbdcf64235b67904489559e05093469861d5cc9e3262067c3f2",
 }
 `;
 
 exports[`baseline nz / engine, old draft and share / legacy unstamped tax answers 1`] = `
 {
-  "direct": "b561327c9aa5cc8cff1b1432f1f665070d8691c64cc8d04a0e872800a4597781",
-  "legacy": "769c0ffa07214534134dd13d855e9715dd374ba1e24b7c1a244bc3d11e55145c",
-  "saved": "769c0ffa07214534134dd13d855e9715dd374ba1e24b7c1a244bc3d11e55145c",
-  "shared": "769c0ffa07214534134dd13d855e9715dd374ba1e24b7c1a244bc3d11e55145c",
+  "direct": "a72c46ec6d1ef6e987267023039908a575546233aafbd260151233844d6b87bb",
+  "legacy": "a4a8d93c216fc6225aae8fb1f13cc2140dc5251bdc50ee0810177a3e2970d7a1",
+  "saved": "a4a8d93c216fc6225aae8fb1f13cc2140dc5251bdc50ee0810177a3e2970d7a1",
+  "shared": "a4a8d93c216fc6225aae8fb1f13cc2140dc5251bdc50ee0810177a3e2970d7a1",
 }
 `;
 
@@ -127,25 +127,25 @@ exports[`baseline nz / engine, old draft and share / linked PRV applicant 1`] = 
 
 exports[`baseline nz / engine, old draft and share / mixed return records on one departure 1`] = `
 {
-  "direct": "cd9d3c9d5d650d9348f72d64d6045071803213aa05a3e729f268e160d8207562",
-  "legacy": "a52baf01ce5df725b01600b333ee7f7f69d68ffac56a4306c33bcb39e3403c5e",
-  "saved": "a52baf01ce5df725b01600b333ee7f7f69d68ffac56a4306c33bcb39e3403c5e",
-  "shared": "a52baf01ce5df725b01600b333ee7f7f69d68ffac56a4306c33bcb39e3403c5e",
+  "direct": "4352b547209dddd1400bb0f19f796e6eb8417106d9525565ccf5614b055b311c",
+  "legacy": "36ba8041a11dd8c3c991e2b512fc009e58676053abd10bf4beb143400f2bf307",
+  "saved": "36ba8041a11dd8c3c991e2b512fc009e58676053abd10bf4beb143400f2bf307",
+  "shared": "36ba8041a11dd8c3c991e2b512fc009e58676053abd10bf4beb143400f2bf307",
 }
 `;
 
 exports[`baseline nz / engine, old draft and share / open trip 1`] = `
 {
-  "direct": "951fcf7ed252a729580dd468b0ff37854d271a3d2158a7012c1d0d6dc2e27771",
-  "legacy": "15e4ef709ada597b48628fe6902dd7597413d52f81a2f5f74fd0ed87bc6a0a25",
-  "saved": "15e4ef709ada597b48628fe6902dd7597413d52f81a2f5f74fd0ed87bc6a0a25",
-  "shared": "15e4ef709ada597b48628fe6902dd7597413d52f81a2f5f74fd0ed87bc6a0a25",
+  "direct": "992e2010067ddf25266a1c47f492ceceb4630774762f37aad55a646adcedaa65",
+  "legacy": "8a762df9241a78e3f4fe9293d96e1e6fbb313798f03b9d30db87226300913af9",
+  "saved": "8a762df9241a78e3f4fe9293d96e1e6fbb313798f03b9d30db87226300913af9",
+  "shared": "8a762df9241a78e3f4fe9293d96e1e6fbb313798f03b9d30db87226300913af9",
 }
 `;
 
 exports[`baseline nz / engine, old draft and share / other visas with filled evidence 1`] = `
 {
-  "direct": "9ad3c5a50f560e83927a5cf5d2dc99bce4067f61c4a0a77e9a1593da749fc185",
+  "direct": "d0353a7618be4598039654bffa8a39ebae20c7ecb75ffbcc57c643b16a2b8f3e",
   "legacy": "9b79265d4e8f0fbba0117aa00ef1fa68aaf24555a5458d3ad0b1e3c5075b3f91",
   "saved": "9b79265d4e8f0fbba0117aa00ef1fa68aaf24555a5458d3ad0b1e3c5075b3f91",
   "shared": "9b79265d4e8f0fbba0117aa00ef1fa68aaf24555a5458d3ad0b1e3c5075b3f91",
@@ -154,79 +154,79 @@ exports[`baseline nz / engine, old draft and share / other visas with filled evi
 
 exports[`baseline nz / engine, old draft and share / resident visa expires overseas 1`] = `
 {
-  "direct": "cde5373a7d210794ac4756e43e989a6ec1e920b3e4c94a41916847a1606b0b03",
-  "legacy": "979b94bc2c9a675560608d105e39012c7940d037ad67f3689ee1213c8f31e433",
-  "saved": "979b94bc2c9a675560608d105e39012c7940d037ad67f3689ee1213c8f31e433",
-  "shared": "979b94bc2c9a675560608d105e39012c7940d037ad67f3689ee1213c8f31e433",
+  "direct": "e76a8f6ff52ddbb5b5ac8b0893daa65f3eeddeeb475cb56515c36431390729bf",
+  "legacy": "d01e4f55ea8eed39ed321dbe0168161836adce0ab6a059a193db6e79d8cb73ea",
+  "saved": "d01e4f55ea8eed39ed321dbe0168161836adce0ab6a059a193db6e79d8cb73ea",
+  "shared": "d01e4f55ea8eed39ed321dbe0168161836adce0ab6a059a193db6e79d8cb73ea",
 }
 `;
 
 exports[`baseline nz / engine, old draft and share / resident with no trips 1`] = `
 {
-  "direct": "c4e2d153e1d6ec94063dd1aecf785d943cfbed30e31f2411e0e1f2928d9fd027",
-  "legacy": "a8fe27bc68a98f95907ba672848f22284b058f2a44d074ad47d09b7c8d7f212a",
-  "saved": "a8fe27bc68a98f95907ba672848f22284b058f2a44d074ad47d09b7c8d7f212a",
-  "shared": "a8fe27bc68a98f95907ba672848f22284b058f2a44d074ad47d09b7c8d7f212a",
+  "direct": "22bbcdc8162a68880c5991fce5089085e59b5b8a181079f6fdd1de3e70cf8a8f",
+  "legacy": "4c698c77f07848423069996a9e48e37478b9ca097ed77f460362b76864c88dee",
+  "saved": "4c698c77f07848423069996a9e48e37478b9ca097ed77f460362b76864c88dee",
+  "shared": "4c698c77f07848423069996a9e48e37478b9ca097ed77f460362b76864c88dee",
 }
 `;
 
 exports[`baseline nz / engine, old draft and share / returned trip 1`] = `
 {
-  "direct": "2493eeac22bcdf9306ffc6f00db1890de58ec8b45eb58ebef8d4d5956f865e81",
-  "legacy": "7e27713749d93d110c378756b3d2faf5b209330784ce87f386f8ca789646261d",
-  "saved": "7e27713749d93d110c378756b3d2faf5b209330784ce87f386f8ca789646261d",
-  "shared": "7e27713749d93d110c378756b3d2faf5b209330784ce87f386f8ca789646261d",
+  "direct": "f17da4e10dd3ec84b9af2141a179868289c71a853dd77629353fbb29c5809b73",
+  "legacy": "b353b56b6898874607513a156eda8bb5cd91045366b2fcfe12b03cc2ab0cb998",
+  "saved": "b353b56b6898874607513a156eda8bb5cd91045366b2fcfe12b03cc2ab0cb998",
+  "shared": "b353b56b6898874607513a156eda8bb5cd91045366b2fcfe12b03cc2ab0cb998",
 }
 `;
 
 exports[`baseline nz / engine, old draft and share / tax answers after changing the date 1`] = `
 {
-  "direct": "64e7a0143baad6ff1b0ce6a95ee942a2f117d2ecfa586c6d80bcd28ba61a683e",
-  "legacy": "7b9256302e29cb9542fd1b37b5dba93d63fd1c991f88c1bc16129f6ecbf85029",
-  "saved": "7b9256302e29cb9542fd1b37b5dba93d63fd1c991f88c1bc16129f6ecbf85029",
-  "shared": "7b9256302e29cb9542fd1b37b5dba93d63fd1c991f88c1bc16129f6ecbf85029",
+  "direct": "c8388da4c78e601158e34d86777e1e9c550fac41e8cb4ccd009a613c6c43e6d1",
+  "legacy": "716007d7d3bccc8768c9e5818d5bf41de59fef0978e280011141c41976fa740c",
+  "saved": "716007d7d3bccc8768c9e5818d5bf41de59fef0978e280011141c41976fa740c",
+  "shared": "716007d7d3bccc8768c9e5818d5bf41de59fef0978e280011141c41976fa740c",
 }
 `;
 
 exports[`baseline nz / family home after changing the application date to 2026-10-23 1`] = `
 {
-  "direct": "3491f8d24036091a62a197e9e20e1e4e82b684306c59fdb4dd95fab8d26a0e75",
-  "legacy": "b5c70b62f34a40aa4e5efda99b50a4912f0b9abde7f89b68c19754c82e21ee5b",
-  "saved": "b5c70b62f34a40aa4e5efda99b50a4912f0b9abde7f89b68c19754c82e21ee5b",
-  "shared": "b5c70b62f34a40aa4e5efda99b50a4912f0b9abde7f89b68c19754c82e21ee5b",
+  "direct": "f3180df4749bd91e01f61ad3837aa4eab92f8deeb4d5eba71e009997134d9d9c",
+  "legacy": "c05d677775c0b04a1256014e52ac74cd4f62846cec35c1092cbd828e096d0f5d",
+  "saved": "c05d677775c0b04a1256014e52ac74cd4f62846cec35c1092cbd828e096d0f5d",
+  "shared": "c05d677775c0b04a1256014e52ac74cd4f62846cec35c1092cbd828e096d0f5d",
 }
 `;
 
 exports[`baseline nz / family home after changing the application date to 2026-11-23 1`] = `
 {
-  "direct": "3491f8d24036091a62a197e9e20e1e4e82b684306c59fdb4dd95fab8d26a0e75",
-  "legacy": "b5c70b62f34a40aa4e5efda99b50a4912f0b9abde7f89b68c19754c82e21ee5b",
-  "saved": "b5c70b62f34a40aa4e5efda99b50a4912f0b9abde7f89b68c19754c82e21ee5b",
-  "shared": "b5c70b62f34a40aa4e5efda99b50a4912f0b9abde7f89b68c19754c82e21ee5b",
+  "direct": "f3180df4749bd91e01f61ad3837aa4eab92f8deeb4d5eba71e009997134d9d9c",
+  "legacy": "c05d677775c0b04a1256014e52ac74cd4f62846cec35c1092cbd828e096d0f5d",
+  "saved": "c05d677775c0b04a1256014e52ac74cd4f62846cec35c1092cbd828e096d0f5d",
+  "shared": "c05d677775c0b04a1256014e52ac74cd4f62846cec35c1092cbd828e096d0f5d",
 }
 `;
 
 exports[`baseline nz / family home after changing the application date to 2026-12-23 1`] = `
 {
-  "direct": "708c5fc5bba450afc6e448f369e0ab3ff641797e756b5a6f6de96c2f18cc29d9",
-  "legacy": "f5d254fc493876acba76041d48a13a8565a68f67091193c21a5caacbefb042ff",
-  "saved": "f5d254fc493876acba76041d48a13a8565a68f67091193c21a5caacbefb042ff",
-  "shared": "f5d254fc493876acba76041d48a13a8565a68f67091193c21a5caacbefb042ff",
+  "direct": "39716a4c0540716d07c91a08101b3c3b73f9cbd93a55e7b066ccad1202a29455",
+  "legacy": "afd9a3cc8fa9606cec2219ebed8cfc92024c5eda40a5804d4d73053f402d54c6",
+  "saved": "afd9a3cc8fa9606cec2219ebed8cfc92024c5eda40a5804d4d73053f402d54c6",
+  "shared": "afd9a3cc8fa9606cec2219ebed8cfc92024c5eda40a5804d4d73053f402d54c6",
 }
 `;
 
 exports[`baseline nz / game save and old and current ending links / nurse 1`] = `
 {
-  "newEnding": "9a0f70fc5ed0ba5af6a4954822ee3a62aa631dc0bf091e34b4be9a5176ec6833",
-  "oldEnding": "e2e30bb323cc459d28718a1a116ff8b53a5748fbc1eb88d0461a2c1ce13bfeb8",
-  "state": "ebf9db4082f454b2f0999d099d591c76b86fbfb950819d05466e7c334b11ab56",
+  "newEnding": "8dc4908ce5ac48af3f96ae6b08b1badf9d7e03e0de2381af44255e18d51ff6ba",
+  "oldEnding": "5c372e4c7e5d05bb18853871fa4868f5a7f0810cf04a33d6ee70177a7a6f97d9",
+  "state": "8a5b5a249211c7005565b66cf7312f48080e49387dc04e3c5ecec70f3a10c4bd",
 }
 `;
 
 exports[`baseline nz / game save and old and current ending links / partner 1`] = `
 {
-  "newEnding": "441a6c0c6ada544fd5c2d078746b6415246dd9930474f3dfa3502d6e348bfe22",
-  "oldEnding": "e78c19ea44b116aeae84991e64b44cecadf462f702d9c63efa94b8b9371ab1fb",
-  "state": "4686131015ab306727df280b355de75a1d158c40b160c329dd2e760daf606251",
+  "newEnding": "1191c2a0db5a98bc35d1cc4de37c21b48c721280b6122b80089cffa4e5795190",
+  "oldEnding": "f967b29b607549261de40cfb6fbaa5cac48f5dd6dc37ca9587d24de95e4b5a1f",
+  "state": "e2d8aa61d13fdd22ebc25a14c499db575741c3dec083105ac5f6d4e5c8d843f9",
 }
 `;
