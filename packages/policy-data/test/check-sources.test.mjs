@@ -1145,6 +1145,109 @@ test('task 217: the bverwg.de citation suffix "BVerwG-RD" is markup-only', () =>
     expect(status(before, after, at)).toBe('changed');
 });
 
+test('task 218: the GOV.UK "Updated:" date in the page metadata is a rendered date', () => {
+  const metadata = (published, updated, note = '') =>
+    `<div data-module="metadata" class="gem-c-metadata gem-c-metadata--inverse"><dl class="gem-c-metadata__list"><dt class="gem-c-metadata__term">From:</dt><dd class="gem-c-metadata__definition"><a href='/government/organisations/home-office' class='govuk-link'>Home Office</a></dd><dt class="gem-c-metadata__term">Published:</dt><dd class="gem-c-metadata__definition">${published}</dd><dt class="gem-c-metadata__term">Updated:</dt><dd class="gem-c-metadata__definition" data-module="ga4-link-tracker" data-ga4-link='{"event_name":"navigation","type":"content history","section":"Top"}'>
+      ${updated} - ${note}<a href='/guidance/immigration-rules/updates' class='govuk-link'>See all updates</a>
+    </dd></dl></div>`;
+  const url =
+    'https://www.gov.uk/guidance/immigration-rules/immigration-rules-appendix-long-residence';
+  expect(
+    status(
+      page(metadata('25 February 2016', '30 November 2026')),
+      page(metadata('25 February 2016', '10 December 2026')),
+      url,
+    ),
+  ).toBe('markup-only');
+  for (const [before, after, at] of [
+    // The "Published:" date.
+    [
+      page(metadata('25 February 2016', '30 November 2026')),
+      page(metadata('26 February 2016', '30 November 2026')),
+      url,
+    ],
+    // Other text in the "Updated:" item.
+    [
+      page(metadata('25 February 2016', '30 November 2026')),
+      page(metadata('25 February 2016', '10 December 2026', 'Rules amended ')),
+      url,
+    ],
+    // The same wording in the body.
+    [
+      page('<p>30 November 2026 - Statement of changes</p>'),
+      page('<p>10 December 2026 - Statement of changes</p>'),
+      url,
+    ],
+    [
+      page(metadata('25 February 2016', '30 November 2026')),
+      page(metadata('25 February 2016', '10 December 2026')),
+      'https://example.gov/x',
+    ],
+  ])
+    expect(status(before, after, at)).toBe('changed');
+});
+
+test('task 218: GOV.UK Content API timestamps are not content', () => {
+  const content = ({
+    updated = '2026-11-30T10:00:00.000Z',
+    manual = '2026-11-30T09:30:00.000Z',
+    published = '2026-11-30T09:30:00.000Z',
+    body = '<p>Rule text.</p>',
+    history = [],
+  } = {}) =>
+    JSON.stringify({
+      title: 'Immigration Rules Appendix Graduate',
+      public_updated_at: published,
+      updated_at: updated,
+      details: {
+        body,
+        change_history: [
+          { note: 'Rules amended.', public_timestamp: '2026-11-30T09:30:00Z' },
+          ...history,
+        ],
+      },
+      links: {
+        manual: [{ title: 'Immigration Rules', public_updated_at: manual }],
+      },
+    });
+  const json = (before, after, url) =>
+    changedStatus('policy-sources/a.json', before, after, url);
+  const url =
+    'https://www.gov.uk/api/content/guidance/immigration-rules/immigration-rules-appendix-graduate';
+  const later = {
+    updated: '2026-12-10T10:00:00.000Z',
+    manual: '2026-12-10T09:30:00.000Z',
+  };
+  expect(json(content(), content(later), url)).toBe('markup-only');
+  for (const [before, after, at] of [
+    [content(), content({ ...later, body: '<p>New rule text.</p>' }), url],
+    [
+      content(),
+      content({
+        ...later,
+        history: [
+          {
+            note: 'Rules amended again.',
+            public_timestamp: '2026-12-10T09:30:00Z',
+          },
+        ],
+      }),
+      url,
+    ],
+    [
+      content(),
+      content({ ...later, published: '2026-12-10T09:30:00.000Z' }),
+      url,
+    ],
+    [
+      content(),
+      content({ updated: '2026-12-10T10:00:00.000Z' }),
+      'https://example.gov/api/x',
+    ],
+  ])
+    expect(json(before, after, at)).toBe('changed');
+});
+
 test('review120-4: entities are decoded once; &amp;euro; is not €', () => {
   expect(
     status(page('<p>Fee &euro;100</p>'), page('<p>Fee &amp;euro;100</p>')),
