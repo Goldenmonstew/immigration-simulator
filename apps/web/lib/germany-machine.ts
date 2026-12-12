@@ -140,17 +140,16 @@ export const germanyResult = (draft: GermanyDraft, locale: Locale) =>
 // date, month or number, a row or record left incomplete) is left out with
 // the whole answer it belongs to, so a list or group is read as unanswered,
 // and an unreadable simulation date is today. A finished draft has nothing
-// to leave out.
-function assessed(
-  draft: GermanyDraft,
-  locale: Locale,
-  today: string,
-): DeFullRequest {
+// to leave out. Leaving answers out can hide a structural barrier, so an
+// unfinished draft writes no date back.
+function assessed(draft: GermanyDraft, locale: Locale, today: string) {
   const request = germanyRequest(draft, locale) as DeFullRequest & Answers;
   if (!validDate(request.simulationDate)) request.simulationDate = today;
+  let unfinished = false;
   for (const step of sequence(draft)) {
     const errors = Object.keys(germanyStepErrors(draft, step));
     if (!errors.length) continue;
+    unfinished = true;
     for (const { fields, prefix, home } of stepSections(draft, step, locale))
       for (const { name } of fields) {
         const id = `${prefix}-${name}`;
@@ -165,7 +164,7 @@ function assessed(
         else request[name] = undefined;
       }
   }
-  return request;
+  return { request: request as DeFullRequest, unfinished };
 }
 
 // The routes whose dates come from the residence timeline (the engine's
@@ -281,6 +280,7 @@ function blockersOn(request: DeFullRequest, route: DeFullRoute, date: string) {
 function datesOf(
   pathway: CountryPathway,
   request: DeFullRequest,
+  unfinished: boolean,
   locale: Locale,
 ): DateView[] {
   const route = pathway.id.slice('DE-'.length) as DeFullRoute;
@@ -300,7 +300,7 @@ function datesOf(
       type: retention ? 'obligationMet' : 'requirementsMet',
       date: pathway.earliestDate,
       label: say('de.result.earliest', locale),
-      writeBack: !retention && !blockedBy.length,
+      writeBack: !retention && !unfinished && !blockedBy.length,
       blockedBy,
     });
   }
@@ -312,7 +312,7 @@ function datesOf(
       type: retention ? 'obligationMet' : 'timeOnly',
       date: pathway.timeEarliestDate,
       label: say('country.timeDate', locale),
-      writeBack: !retention && !blockedBy.length,
+      writeBack: !retention && !unfinished && !blockedBy.length,
       blockedBy,
     });
   }
@@ -336,6 +336,7 @@ function checkView(check: CountryCheck): CheckView {
 function pathwayView(
   pathway: CountryPathway,
   request: DeFullRequest,
+  unfinished: boolean,
   locale: Locale,
 ): PathwayView {
   return {
@@ -347,7 +348,7 @@ function pathwayView(
     notChecked: pathway.notChecked ?? [],
     pendingDetails: pathway.pendingDetails ?? [],
     ...(pathway.timeStatus && { timeStatus: pathway.timeStatus }),
-    dates: datesOf(pathway, request, locale),
+    dates: datesOf(pathway, request, unfinished, locale),
     checks: pathway.checks.map(checkView),
   };
 }
@@ -357,7 +358,7 @@ function run(
   locale: Locale,
   today: string,
 ): MachineResult {
-  const request = assessed(draft, locale, today);
+  const { request, unfinished } = assessed(draft, locale, today);
   const result = classified(request);
   return {
     policyAsOf: result.policyAsOf,
@@ -368,7 +369,7 @@ function run(
       // Only the draft's routes, also when it has none.
       pathways: column.pathways
         .filter(({ id }) => draft.routes.some((route) => id === `DE-${route}`))
-        .map((pathway) => pathwayView(pathway, request, locale)),
+        .map((pathway) => pathwayView(pathway, request, unfinished, locale)),
     })),
     resultNotes: [],
   };

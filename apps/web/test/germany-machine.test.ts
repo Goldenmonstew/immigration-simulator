@@ -1373,6 +1373,44 @@ test('a date every requirement is met on is checked for barriers on that day', (
   ]);
 });
 
+// An unfinished draft is assessed without the answers its steps would
+// reject, which can hide a structural barrier: none of its dates is written
+// back, and its barriers are still listed.
+test('a draft with an answer its steps would reject writes no date back', () => {
+  const lost = timeline({
+    routes: ['R07'],
+    scope: naturalisation,
+    mobility: {
+      titles: [
+        {
+          kind: 'skilled',
+          from: '2023-01-02',
+          validTo: null,
+          noOtherLossEvent: false,
+          trips: [],
+        },
+      ],
+    },
+  });
+  const blocked = {
+    type: 'timeOnly',
+    date: '2028-01-02',
+    label: t('country.timeDate', 'en'),
+    writeBack: false,
+    blockedBy: ['DE-C63-current'],
+  };
+  expect(dateOf(lost, 'DE-R07')).toEqual([blocked]);
+  // A document added without its kind leaves out every document.
+  const added = edit(lost, { type: 'addRow', id: 'de-titles' });
+  expect(machine.validateStep(added, 1, 'en', today)).toHaveProperty(
+    'de-titles-1-kind',
+  );
+  expect(dateOf(added, 'DE-R07')).toEqual([{ ...blocked, blockedBy: [] }]);
+  expect(dateOf(edit(lost, set('de-birthDate', 'x')), 'DE-R07')).toEqual([
+    blocked,
+  ]);
+});
+
 // The routes whose questions hold every list, with a row in each so that an
 // edit can reach them. Resident since 2010, so the time requirements are met
 // and no date is assessed again.
