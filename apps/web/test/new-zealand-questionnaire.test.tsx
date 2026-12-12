@@ -2354,7 +2354,9 @@ test.each([
       const compared = beforeGrant(shared);
       for (const locale of ['en', 'zh-CN'] as const) {
         expect(nz.run(shared, locale)).toEqual(nz.run(local, locale));
-        expect(nz.run(compared, locale)).toEqual(nz.run(localBeforeGrant, locale));
+        expect(nz.run(compared, locale)).toEqual(
+          nz.run(localBeforeGrant, locale),
+        );
       }
     }
   },
@@ -2376,3 +2378,133 @@ test.each(['', 'yes', { '2026-05-01': '' }, { '': true }])(
     expect(decodeDraft(nz, link)).toBeUndefined();
   },
 );
+
+describe('task 216: investment and business commitments after RV2.5 effective 30/11/2026', () => {
+  const invest = {
+    otherCommitments: ['investment'],
+    qualifyingNzInvestmentNzd: 1_000_000,
+    investmentMonthsAfterGrant: 24,
+  };
+  const business = {
+    otherCommitments: ['business'],
+    businessFoundedOrPurchased: true,
+    successfulBusinessMonthsImmediatelyBeforeApplication: 12,
+    goingConcernAccountsCertified: true,
+  };
+  // Too few resident days in the earlier 12-month portion, so the claimed
+  // commitment decides NZ-P2-2. Each grant date falls on a day in New Zealand.
+  const draftFor = (
+    commitment: object,
+    simulationDate: string,
+    granted: string,
+  ) => {
+    const start = residentDraft(['prv']);
+    return withAnswers(
+      { ...start, simulationDate },
+      {
+        firstArrival: '2019-01-01',
+        residentVisa: { granted, category: 'general' },
+        travelConditionsEnd: '2030-01-01',
+        trips: [
+          { departed: '2025-06-01', returned: '2026-01-01' },
+          { departed: '2026-12-15', returned: '2027-05-01' },
+        ],
+        resident: {
+          ...start.answers.resident,
+          prv: { ...prv, ...commitment },
+        },
+      },
+    );
+  };
+
+  test.each([
+    ['investment', '2027-05-29', '2020-01-01', 'MET', invest],
+    ['investment', '2027-05-29', '2026-11-30', 'NOT_MET', invest],
+    ['investment', '2027-05-30', '2020-01-01', 'NOT_MET', invest],
+    ['business', '2027-05-29', '2026-11-29', 'MET', business],
+    ['business', '2027-05-29', '2026-11-30', 'NOT_MET', business],
+    ['business', '2027-05-30', '2020-01-01', 'NOT_MET', business],
+  ])(
+    '%s filed %s with a resident visa granted %s is %s in the local draft and #s/#draft links',
+    (_, simulationDate, granted, expected, commitment) => {
+      const local = readStoredDraft(
+        nz,
+        JSON.parse(
+          JSON.stringify(draftFor(commitment, simulationDate, granted)),
+        ),
+      )!;
+      const encoded = encodeDraft(nz, local);
+      const inputs = [
+        local,
+        ...['#s=', '#draft='].flatMap((prefix) => [
+          linkedResultDraft(nz, prefix + encoded)!.draft!,
+          readWhatIfDraft(nz, prefix + encoded).draft!,
+        ]),
+      ];
+      for (const locale of ['zh-CN', 'en'] as const)
+        for (const input of inputs) {
+          const path = nz
+            .run(input, locale)
+            .columns[0].pathways.find(({ id }) => id === 'NZ-PRV')!;
+          const check = path.checks.find(({ id }) => id === 'NZ-P2-2')!;
+          expect(check.status).toBe(expected);
+          // PD-660: stated for applications made before the suspension.
+          expect(
+            path.assumptions.some((text) =>
+              text.includes(
+                locale === 'en'
+                  ? 'an application made before 2027-05-30 is checked against the instructions before the suspension'
+                  : '2027-05-30 前递交的申请按暂停前的条文核对',
+              ),
+            ),
+          ).toBe(simulationDate < '2027-05-30');
+          // PD-661: which grant date the approval limit uses.
+          expect(
+            path.assumptions.some((text) =>
+              text.includes(
+                locale === 'en'
+                  ? 'uses the date granted entered under Resident visa in the questionnaire'
+                  : '按问卷「居民签证（Resident Visa）」一项填写的获批日期判断',
+              ),
+            ),
+          ).toBe(simulationDate < '2027-05-30');
+          expect(check.explanation).toContain(
+            locale === 'en'
+              ? 'The newer investment route (RV2.5.10(a)(ii)) and business (RV2.5.15) count only if your resident visa was approved before 2026-11-30'
+              : '新投资方式（RV2.5.10(a)(ii)）和经营（RV2.5.15）只适用于 2026-11-30 前获批居民签证的人',
+          );
+          expect(check.explanation).toContain(
+            locale === 'en'
+              ? 'made on or after 2027-05-30'
+              : '2027-05-30 起递交的申请不能再用',
+          );
+        }
+    },
+  );
+
+  test('the result page lists how the claimed commitment was read', () => {
+    const draft = draftFor(invest, '2027-05-29', '2020-01-01');
+    const html = renderToStaticMarkup(
+      <ResultView country={nz} result={nz.run(draft, 'zh-CN')} draft={draft} />,
+    );
+    expect(html).toContain(
+      '原文没有直说此前递交、该日及以后才决定的申请能否仍用投资或经营方式（PD-660）',
+    );
+  });
+
+  test('an old draft without the resident visa grant date is not assessed, and the engine leaves it UNKNOWN', () => {
+    const draft = draftFor(invest, '2027-05-29', '2020-01-01');
+    const old = withAnswers(draft, { residentVisa: { category: 'general' } });
+    expect(
+      readStoredDraft(nz, JSON.parse(JSON.stringify(old))),
+    ).toBeUndefined();
+    expect(decodeDraft(nz, encodeDraft(nz, old))).toBeUndefined();
+    for (const locale of ['zh-CN', 'en'] as const) {
+      const check = nz
+        .run(old, locale)
+        .columns[0].pathways.find(({ id }) => id === 'NZ-PRV')!
+        .checks.find(({ id }) => id === 'NZ-P2-2')!;
+      expect(check.status).toBe('UNKNOWN');
+    }
+  });
+});

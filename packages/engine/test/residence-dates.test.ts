@@ -910,7 +910,17 @@ test('review33a-3 #4 overlapping grants keep the intervening Student period in t
   ).toBe('FAIL');
   expect(projected.earliestDate).toBe('2031-05-02');
   expect(current(facts, '2031-05-01').outcome).toBe('LIKELY_NOT_ELIGIBLE');
-  const filed = current(facts, projected.earliestDate!);
+  // Task 215: HC 791 asks about a refusal on a day after 2027-01-27.
+  const filed = current(
+    {
+      ...facts,
+      skilledWorkerFiveYear: {
+        date: projected.earliestDate!,
+        refused: false,
+      },
+    },
+    projected.earliestDate!,
+  );
   expect(filed.outcome).toBe('LIKELY_ELIGIBLE');
   expect(filed.decidedBy).toContain('CL-SW-RESIDENCE-5Y');
   // review33a-4 / SRC-059: the Student grant replaced the older Skilled
@@ -1212,7 +1222,12 @@ test('review33a-5 #2 a recorded Skilled Worker renewal keeps the residence forec
     });
   }
 
-  const confirmed = { ...principal, lifeInTheUk: { passed: true as const } };
+  // Task 215: HC 791 asks about a refusal on a day after 2027-01-27.
+  const confirmed = {
+    ...principal,
+    lifeInTheUk: { passed: true as const },
+    skilledWorkerFiveYear: { date: forecast.earliestDate!, refused: false },
+  };
   expect(current(confirmed, '2027-12-03').outcome).toBe('LIKELY_NOT_ELIGIBLE');
   expect(current(confirmed, forecast.earliestDate!).outcome).toBe(
     'LIKELY_ELIGIBLE',
