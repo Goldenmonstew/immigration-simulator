@@ -2367,3 +2367,9 @@
 | 3151 | 任务 217 报告 `docs/tasks/reports/217-ca-ircc-refresh.md`：四段，含 SRC-271 e 的正文变化与所引两段未变的比对、d 只多维护公告；SRC-247（IRD 全站维护，HTTP 503）与 SRC-435（Cloudflare 验证不出页面，按约定不绕过）仍无法比较 | `docs/tasks/reports/217-ca-ircc-refresh.md` |
 | 3152 | 任务 217 报告补"补充复查"一节：SRC-247 IRD 恢复后重抓，正文只多年末停业公告；SRC-435 由用户在本人浏览器打开并另存后比对，判决正文与快照逐字相同，只是引用建议末尾新增 "BVerwG-RD"；两项都不登记新快照 | `docs/tasks/reports/217-ca-ircc-refresh.md` |
 | 3153 | 任务 217 后续：check-sources 加 bverwg.de 判决页引用建议后缀 "BVerwG-RD" 的误报规则（div.text-wrapper 内含 ECLI 的引用建议，只去掉 " - " 后的后缀），附测试 | `packages/policy-data/scripts/check-sources.mjs`、`packages/policy-data/test/check-sources.test.mjs` |
+
+## 2026-12-12 任务 218
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 3154 | 来源检查忽略 GOV.UK 页面元数据 "Updated:" 一项的日期（只认带 "See all updates" 的 dd.gem-c-metadata__definition）与 Content API 的 `updated_at`、`links.*[].public_updated_at`，附测试；每次 Statement of Changes 不再让 Immigration Rules 26 个快照一起报正文变 | `packages/policy-data/scripts/check-sources.mjs`、`packages/policy-data/test/check-sources.test.mjs` |

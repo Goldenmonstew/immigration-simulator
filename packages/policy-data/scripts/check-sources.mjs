@@ -261,6 +261,16 @@ const renderedElements = [
     text: /\[ECLI:DE:BVerwG:/,
     pattern: /(?<= - )BVerwG-RD\b/g,
   },
+  // GOV.UK manuals: every Statement of Changes moves the "Updated:" date of
+  // every page in the Immigration Rules at once. Only that date (the dd with
+  // "See all updates") is blanked; other metadata and the body still count.
+  {
+    hosts: ['www.gov.uk'],
+    tag: 'dd',
+    match: (tag) => hasClass(tag, 'gem-c-metadata__definition'),
+    text: /See all updates/,
+    pattern: new RegExp(`${day}(?= - )`, 'g'),
+  },
   // Visitor counters and the site-wide "Last updated".
   {
     hosts: ['www.jpn.gov.my'],
@@ -374,6 +384,17 @@ export function writtenQuestionBody(json) {
   });
 }
 
+// GOV.UK Content API: every Statement of Changes bumps `updated_at` and the
+// linked manual's `public_updated_at` on every page; everything else counts.
+export function govukContentBody(json) {
+  const content = JSON.parse(json);
+  delete content.updated_at;
+  for (const items of Object.values(content.links)) {
+    for (const item of items) delete item.public_updated_at;
+  }
+  return JSON.stringify(content);
+}
+
 // The second comparison layer when the bytes differ: the content a reader
 // sees. Undefined means bytes only (PDF, XML, other JSON, plain text), with
 // just two results, unchanged or changed.
@@ -384,6 +405,9 @@ export function normalizerFor(snapshot, url) {
     }
     if (url.startsWith('https://questions-statements-api.parliament.uk/')) {
       return writtenQuestionBody;
+    }
+    if (url.startsWith('https://www.gov.uk/api/content/')) {
+      return govukContentBody;
     }
     return undefined;
   }
