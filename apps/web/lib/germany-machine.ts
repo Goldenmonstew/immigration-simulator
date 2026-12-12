@@ -245,10 +245,28 @@ const structural: Record<string, (request: DeFullRequest) => boolean> = {
 };
 
 // The barriers on a date: the route assessed again with that simulation
-// date.
+// date. The documents are reviewed as on the simulation date, so a permit
+// that takes effect later and has no review of its own is to be confirmed
+// on the date: it is reviewed with only its kind and start, and its own end
+// date still applies.
 function blockersOn(request: DeFullRequest, route: DeFullRoute, date: string) {
   const listed = blockers[route] ?? [];
-  const onDate = { ...request, simulationDate: date, routes: [route] };
+  const titles = request.mobility?.titles;
+  const unreviewed = (request.permits ?? [])
+    .filter(
+      ({ kind, from }) =>
+        from > request.simulationDate &&
+        !titles?.some((title) => title.kind === kind && title.from === from),
+    )
+    .map(({ kind, from }) => ({ kind, from }));
+  const onDate: DeFullRequest = {
+    ...request,
+    simulationDate: date,
+    routes: [route],
+    ...(titles && {
+      mobility: { ...request.mobility, titles: [...titles, ...unreviewed] },
+    }),
+  };
   const [pathway] = evaluateGermanyFull(onDate).columns[0].pathways;
   return pathway.checks
     .filter(

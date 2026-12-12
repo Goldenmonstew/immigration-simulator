@@ -1263,6 +1263,61 @@ test('a barrier that ends before the residence-only date does not block it', () 
   ]);
 });
 
+// The documents are reviewed as on the simulation date (AufenthG §§ 51,
+// 81 Abs. 4): a permit that takes effect later has no review of its own, so
+// on a later date it is to be confirmed rather than lost. A review given for
+// it still counts.
+test('a later permit without a review of its own does not block a residence-only date', () => {
+  const later = (
+    patch: Partial<GermanyDraft>,
+    titles?: NonNullable<GermanyDraft['mobility']>['titles'],
+  ) =>
+    pathways(
+      timeline({
+        permits: [
+          { kind: 'skilled', from: '2023-01-02' },
+          { kind: 'blue-card', from: '2027-06-01' },
+        ],
+        blueCardEmploymentMonths: 0,
+        mobility: titles ? { titles } : {},
+        ...patch,
+      }),
+    ).flatMap(({ id, dates }) =>
+      dates.map(({ date, writeBack, blockedBy }) => [
+        id,
+        date,
+        writeBack,
+        blockedBy,
+      ]),
+    );
+  const held = { validTo: null, noOtherLossEvent: true, trips: [] };
+  const settled: Partial<GermanyDraft> = {
+    routes: ['R01', 'R02', 'R03', 'R06'],
+    scope: settlement,
+  };
+  const written = [
+    ['DE-R01', '2028-01-23', true, []],
+    ['DE-R03', '2029-09-01', true, []],
+    ['DE-R06', '2028-01-02', true, []],
+  ];
+  expect(later(settled)).toEqual(written);
+  expect(later(settled, [{ kind: 'skilled', ...held }])).toEqual(written);
+  const naturalised: Partial<GermanyDraft> = {
+    routes: ['R07'],
+    scope: naturalisation,
+  };
+  expect(
+    later(naturalised, [{ kind: 'skilled', from: '2023-01-02', ...held }]),
+  ).toEqual([['DE-R07', '2028-01-02', true, []]]);
+  // A review of the later card itself is assessed on the date.
+  expect(
+    later(naturalised, [
+      { kind: 'skilled', from: '2023-01-02', ...held },
+      { kind: 'blue-card', from: '2027-06-01', noOtherLossEvent: false },
+    ]),
+  ).toEqual([['DE-R07', '2028-01-02', false, ['DE-C63-current']]]);
+});
+
 // The routes whose questions hold every list, with a row in each so that an
 // edit can reach them. Resident since 2010, so the time requirements are met
 // and no date is assessed again.
