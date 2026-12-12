@@ -181,7 +181,9 @@ test('Germany questionnaire, result, what-if comparison, share link, and saved s
       result.getByRole('heading', { name, exact: true }).first(),
     ).toBeVisible();
   }
-  await expect(result.locator('time[datetime="2027-05-23"]')).toBeVisible();
+  // The settlement route's projected date, and the naturalisation route's
+  // date on its time requirements alone.
+  await expect(result.locator('time[datetime="2027-05-23"]')).toHaveCount(2);
   const originalText = await result.innerText();
 
   // Save scenario and verify persistence across reload
