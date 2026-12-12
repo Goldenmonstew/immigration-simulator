@@ -288,15 +288,22 @@ function datesOf(
   if (!retention && !datedRoutes.includes(route)) return [];
   const dates: DateView[] = [];
   // Every assessed requirement is met on this date (MET on the simulation
-  // date, or FUTURE); it is not an application date.
-  if (pathway.earliestDate)
+  // date, or FUTURE); it is not an application date. A FUTURE pathway's
+  // other conditions are assessed on the simulation date, so its date is
+  // checked on the day itself.
+  if (pathway.earliestDate) {
+    const blockedBy =
+      retention || pathway.status !== 'FUTURE'
+        ? []
+        : blockersOn(request, route, pathway.earliestDate);
     dates.push({
       type: retention ? 'obligationMet' : 'requirementsMet',
       date: pathway.earliestDate,
       label: say('de.result.earliest', locale),
-      writeBack: !retention,
-      blockedBy: [],
+      writeBack: !retention && !blockedBy.length,
+      blockedBy,
     });
+  }
   if (pathway.timeEarliestDate) {
     const blockedBy = retention
       ? []

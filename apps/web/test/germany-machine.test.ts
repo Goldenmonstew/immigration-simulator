@@ -1318,6 +1318,61 @@ test('a later permit without a review of its own does not block a residence-only
   ).toEqual([['DE-R07', '2028-01-02', false, ['DE-C63-current']]]);
 });
 
+// A FUTURE pathway's other conditions are assessed on the simulation date,
+// so its date is checked on the day itself too: there the German child is
+// of age (AufenthG § 28 Abs. 1–3).
+test('a date every requirement is met on is checked for barriers on that day', () => {
+  const parent: GermanyDraft = {
+    ...sampleDraft(),
+    routes: ['R04'],
+    scope: ['DE-R04'],
+    firstEntry: '2024-06-01',
+    permits: [{ kind: 'german-family', from: '2024-06-01' }],
+    settlement: {
+      germanFamilyBasis: 'parent',
+      germanChildBirthDate: '2009-03-01',
+      germanFamilyLifeInGermany: true,
+      familyChildUnmarried: true,
+      parentCareRecognised: true,
+    },
+    mobility: {
+      titles: [
+        {
+          kind: 'german-family',
+          validTo: null,
+          noOtherLossEvent: true,
+          trips: [],
+        },
+      ],
+    },
+  };
+  const [r04] = pathways(parent);
+  expect(r04.status).toBe('FUTURE');
+  expect(r04.dates).toEqual([
+    {
+      type: 'requirementsMet',
+      date: '2027-06-01',
+      label: t('de.result.earliest', 'en'),
+      writeBack: false,
+      blockedBy: ['DE-C22'],
+    },
+  ]);
+  // Still a minor on that day.
+  expect(
+    pathways({
+      ...parent,
+      settlement: { ...parent.settlement, germanChildBirthDate: '2012-03-01' },
+    })[0].dates,
+  ).toEqual([
+    expect.objectContaining({
+      type: 'requirementsMet',
+      date: '2027-06-01',
+      writeBack: true,
+      blockedBy: [],
+    }),
+  ]);
+});
+
 // The routes whose questions hold every list, with a row in each so that an
 // edit can reach them. Resident since 2010, so the time requirements are met
 // and no date is assessed again.
